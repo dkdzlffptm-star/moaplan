@@ -329,7 +329,7 @@ try {
   record('후보 장소 투표 보드', (await page.getByText(/Day 1 저녁 어디 갈까요/).count()) > 0);
   record('이동 동선 지도·구간 거리', (await page.getByText(/이동 동선 지도/).count()) > 0 && (await page.getByText(/총 \d/).count()) > 0);
   record('휴무일 자동 경고', (await page.getByText(/휴무 주의/).count()) > 0, '샘플 성수·오사카 일정');
-  await page.getByRole('button', { name: /지도|접기/ }).first().click().catch(() => undefined);
+  await page.getByRole('button', { name: '접기', exact: true }).first().click().catch(() => undefined);
   await page.waitForTimeout(300);
 
   // 일괄 순서 변경 (당일 2개 묶음 이동)

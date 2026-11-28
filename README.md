@@ -616,7 +616,8 @@ Supabase → Authentication → Sign In / Providers → **Anonymous sign-ins** �
 | `npx tsc --noEmit` | ✅ 오류 0 |
 | `npm run build` | ✅ 성공 (dist 생성) |
 | Playwright 화면 검증 (`verify:ui`) | ✅ **42개 시나리오 통과** · 콘솔/페이지 오류 0 · 실패 요청 0 |
-| GitHub Pages 배포 검증 (`verify:pages`) | ✅ **42개 시나리오 통과** — 실제 지도 타일·번호 핀·동선, 지도에서 장소 추가, 공유 초대·참여 확인 반영, 투표(복수·마감·1인 1표), 퍼가기 검색/필터/정렬, 보관함 지도 핀→일정 이동 |
+| GitHub Pages 배포 검증 (`verify:pages`) | ✅ **43개 시나리오 통과** — 실제 지도 타일·번호 핀·동선, 타일 실패 폴백, 지도에서 장소 추가, 공유 초대·참여 확인 반영, 투표(복수·마감·1인 1표), 퍼가기 검색/필터/정렬, 보관함 지도 핀→일정 이동 |
+| 실제 배포본 검증 (`verify:live`) | ✅ **11개 시나리오 통과** — https://dkdzlffptm-star.github.io/moaplan/ 에서 지도·지도 추가·공유/약속 라이브·투표·퍼가기 필터·보관함 지도 핀 확인 · 콘솔 오류 0 |
 | 스크린샷 (기존) | `preview_login.png`, `preview_home.png`, `preview_timeline.png`, `preview_ai_result.png`, `preview_split.png`, `preview_share.png`, `preview_settings.png`, `preview_pro.png`, `preview_legal_privacy.png`, `preview_delete_step1.png`, `preview_delete_step2.png` 등 |
 | 스크린샷 (v2/v3) | `preview_v2_home.png`, `preview_v2_detail.png`, `preview_v2_stash.png`, `preview_v2_explore.png`, `preview_v2_bulk.png`, `preview_v2_flight.png`, `preview_v2_photobook.png`, `preview_v2_photobook_album.png`, `preview_v2_split_budget.png`, `preview_v2_pdf.png`, `preview_v2_pro.png` |
 

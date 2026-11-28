@@ -1,0 +1,158 @@
+import { chromium } from 'playwright';
+import path from 'node:path';
+
+const ROOT = process.cwd();
+const BASE = 'https://dkdzlffptm-star.github.io/moaplan';
+const results = [];
+const consoleErrors = [];
+const record = (step, ok, detail = '') => {
+  results.push({ step, ok, detail });
+  console.log(`${ok ? 'PASS' : 'FAIL'} · ${step}${detail ? ` — ${detail}` : ''}`);
+};
+
+const browser = await chromium.launch({ args: ['--no-sandbox', '--disable-dev-shm-usage'] });
+const context = await browser.newContext({
+  viewport: { width: 390, height: 844 },
+  deviceScaleFactor: 2,
+  isMobile: true,
+  hasTouch: true,
+  locale: 'ko-KR',
+  timezoneId: 'Asia/Seoul',
+});
+const page = await context.newPage();
+page.on('console', (m) => {
+  if (m.type() === 'error') consoleErrors.push(m.text());
+});
+page.on('pageerror', (e) => consoleErrors.push(String(e)));
+
+const shot = async (name) => {
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: path.join(ROOT, `live_${name}.png`) });
+};
+
+try {
+  await page.goto(`${BASE}/`, { waitUntil: 'networkidle' });
+  const browse = page.getByText('로그인 없이 둘러보기', { exact: false }).first();
+  if (await browse.isVisible().catch(() => false)) {
+    await browse.click();
+    await page.waitForTimeout(800);
+  }
+  record('라이브 첫 화면', (await page.locator('body').innerText()).includes('모아플랜'));
+
+  await page.getByText('성수동 토요일 데이트 코스', { exact: false }).first().click();
+  await page.waitForTimeout(1200);
+  await page.locator('[data-map-tiles="ok"]').first().waitFor({ timeout: 15000 }).catch(() => undefined);
+  const tiles = await page.locator('[data-map-tiles]').first().getAttribute('data-map-tiles');
+  const pins = await page.locator('.mp-pin').count();
+  record('실제 지도 타일·번호 핀', tiles === 'ok' && pins >= 5, `tiles=${tiles} · pins=${pins}`);
+  await page.locator('.leaflet-container').first().scrollIntoViewIfNeeded();
+  await page.waitForTimeout(800);
+  await shot('plan_map');
+
+  await page.getByTestId('map-add-place').first().click();
+  await page.getByTestId('map-picker').waitFor();
+  await page.getByTestId('map-picker-search').fill('경복궁');
+  await page.waitForTimeout(400);
+  await page.getByTestId('map-picker-result').first().click();
+  await page.waitForTimeout(600);
+  await shot('map_picker');
+  await page.getByTestId('map-picker-save').click();
+  await page.waitForTimeout(1000);
+  record('지도에서 일정 장소 추가', (await page.locator('body').innerText()).includes('경복궁'));
+
+  await page.getByRole('button', { name: '공유', exact: true }).first().click();
+  await page.getByTestId('share-guest-name').fill('하늘');
+  await page.getByTestId('share-invite').click();
+  await page.waitForTimeout(800);
+  record('지인 공유 초대', (await page.getByTestId('share-guest-list').innerText()).includes('하늘'));
+  await shot('share');
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(400);
+  record('약속 라이브에 공유 지인', (await page.getByTestId('live-guests').innerText()).includes('하늘'));
+
+  await page.goto(`${BASE}/#/s/seongsu-saturday`, { waitUntil: 'networkidle' });
+  await page.getByTestId('share-join-name').fill('하늘');
+  await page.getByTestId('share-join').click();
+  await page.waitForTimeout(800);
+  const shareChips = await page.getByTestId('share-guest-chip').allInnerTexts();
+  record('공유 링크 참여 확인', shareChips.some((t) => t.includes('하늘') && t.includes('확인함')), shareChips.join(' / '));
+  await shot('share_join');
+
+  await page.goto(`${BASE}/#/plan/plan_seongsu`, { waitUntil: 'networkidle' });
+  await page.waitForTimeout(900);
+  const liveText = await page.getByTestId('live-guests').innerText();
+  record('참여 확인 → 약속 라이브 자동 반영', /하늘:\s*확인함/.test(liveText), liveText.replace(/\n/g, ' '));
+  await page.getByTestId('live-guests').scrollIntoViewIfNeeded();
+  await shot('livebar');
+
+  await page.getByTestId('poll-create').click();
+  await page.getByTestId('poll-question').fill('Day 1 카페 어디 갈까요?');
+  await page.getByTestId('poll-mode-multi').click();
+  await page.getByPlaceholder('선택지 1').fill('어니언 성수');
+  await page.getByPlaceholder('선택지 2').fill('대림창고');
+  await page.getByTestId('poll-save').click();
+  await page.waitForTimeout(900);
+  const lastPoll = page.getByTestId('poll-card').last();
+  await lastPoll.getByRole('button', { name: '어니언 성수 선택' }).click();
+  await lastPoll.getByRole('button', { name: '대림창고 선택' }).click();
+  await lastPoll.getByTestId('poll-vote-submit').click();
+  await page.waitForTimeout(800);
+  const pollText = await lastPoll.innerText();
+  const voterText = await lastPoll.getByTestId('poll-voter-summary').innerText();
+  record(
+    '새 투표(복수)·1인 1표·투표자 명단',
+    pollText.includes('총 2표') && voterText.includes('투표 완료') && voterText.includes('미투표'),
+    `${pollText.match(/총 \d+표/)?.[0]} · ${voterText.replace(/\n/g, ' ')}`,
+  );
+  await lastPoll.getByTestId('poll-revote').click();
+  await lastPoll.getByTestId('poll-vote-submit').click();
+  await page.waitForTimeout(700);
+  record('이중 투표 방지', (await lastPoll.innerText()).includes('총 2표'));
+  await lastPoll.scrollIntoViewIfNeeded();
+  await shot('poll');
+
+  await page.goto(`${BASE}/#/explore`, { waitUntil: 'networkidle' });
+  await page.waitForTimeout(800);
+  const total = await page.getByTestId('explore-result').count();
+  await page.getByTestId('explore-category-overseas').click();
+  await page.getByTestId('explore-budget-high').click();
+  await page.waitForTimeout(500);
+  const overseasHigh = await page.getByTestId('explore-result').count();
+  record('퍼가기 12개 코스·분류/예산 필터', total >= 12 && overseasHigh >= 2, `전체 ${total} · 해외+30만원+ ${overseasHigh}`);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await shot('explore');
+
+  await page.goto(`${BASE}/#/stash`, { waitUntil: 'networkidle' });
+  await page.waitForTimeout(1500);
+  await page.locator('[data-map-tiles]').first().waitFor({ timeout: 12000 }).catch(() => undefined);
+  const stashPins = await page.locator('.mp-pin').count();
+  await page.getByTestId('stash-map-add').click();
+  await page.getByTestId('map-picker').waitFor();
+  await page.waitForTimeout(700);
+  const mapEl = page.locator('[data-testid="map-picker"] .leaflet-container').first();
+  const box = await mapEl.boundingBox();
+  if (box) await mapEl.click({ position: { x: box.width * 0.3, y: box.height * 0.25 } });
+  await page
+    .waitForFunction(() => (document.querySelector('[data-testid="map-picker-name"]')?.value?.length ?? 0) > 0, null, { timeout: 8000 })
+    .catch(() => undefined);
+  await page.getByTestId('map-picker-name').fill('성수 팝업 스팟');
+  await page.getByTestId('map-picker-save').click();
+  await page.waitForTimeout(1200);
+  const stashText = await page.locator('body').innerText();
+  const stashPinsAfter = await page.locator('.mp-pin').count();
+  record(
+    '보관함 지도 핀 추가',
+    stashPins >= 3 && stashText.includes('성수 팝업 스팟') && stashPinsAfter > stashPins,
+    `핀 ${stashPins}→${stashPinsAfter}`,
+  );
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(500);
+  await shot('stash');
+} finally {
+  await browser.close();
+}
+
+const failed = results.filter((r) => !r.ok).length;
+console.log(`\n${results.length - failed}/${results.length} PASS · console errors ${consoleErrors.length}`);
+console.log(consoleErrors.slice(0, 5).join('\n'));
+process.exit(failed > 0 ? 1 : 0);
