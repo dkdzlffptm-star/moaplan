@@ -102,6 +102,10 @@ npm run preview     # 빌드 결과를 http://localhost:4173 에서 확인
 
 ---
 
+> **지도 타일 참고**: API 키 없이 쓰도록 OpenStreetMap 표준 타일(실패 시 Esri World Street Map)을 사용합니다.
+> 개인·프로토타입 사용에는 충분하지만, 스토어 출시로 사용자가 늘면 OSM 타일 사용 정책(대량 요청 제한)에 맞춰
+> MapTiler·Carto·Stadia 등 키 기반 타일 제공자로 바꾸는 것을 권장합니다. (`src/components/map/LeafletMap.tsx` 한 곳만 수정)
+
 ## 3. 기술 스택
 
 - **React 18 + TypeScript + Vite 6** — 빠른 HMR, 정적 배포 최적화
