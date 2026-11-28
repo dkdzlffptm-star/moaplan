@@ -72,7 +72,9 @@ export function LoginScreen({ onLogin }: { onLogin: (user: AppUser) => void }) {
       if (user) {
         onLogin(user);
         toast.show(
-          dataMode === 'demo' ? '데모 모드로 로그인했어요. 데이터는 이 기기에만 저장됩니다.' : '로그인되었습니다.',
+          dataMode === 'demo'
+            ? '정식 소셜 로그인은 출시 후 연결돼요. 지금은 기기 안 데모 계정으로 시작합니다.'
+            : '로그인되었습니다.',
           'success',
         );
       }
@@ -119,14 +121,33 @@ export function LoginScreen({ onLogin }: { onLogin: (user: AppUser) => void }) {
             ))}
           </div>
 
-          <div className="mt-8 w-full max-w-[330px] space-y-2.5">
+          <div className="mt-8 w-full max-w-[330px] space-y-2">
+            <button
+              type="button"
+              disabled={busy !== null}
+              onClick={browse}
+              className="btn-primary disabled:opacity-50"
+            >
+              {busy === 'guest' ? '불러오는 중…' : '로그인 없이 둘러보기'}
+              <ArrowRight size={16} />
+            </button>
+            <p className="pb-1 text-center text-[10.5px] font-medium text-ink-faint">
+              가입 없이 바로 시작 · 일정·지도·공유·투표 모두 체험
+            </p>
+
+            <div className="flex items-center gap-2 pb-0.5">
+              <span className="h-px flex-1 bg-[#E5E8EB]" />
+              <span className="text-[10px] font-semibold text-ink-faint">또는 계정으로</span>
+              <span className="h-px flex-1 bg-[#E5E8EB]" />
+            </div>
+
             {PROVIDERS.map((p) => (
               <button
                 key={p.id}
                 type="button"
                 disabled={busy !== null}
                 onClick={() => signIn(p.id)}
-                className={`flex w-full items-center justify-center gap-2.5 rounded-xl py-3.5 text-[15px] font-bold transition-transform active:scale-[0.985] disabled:opacity-50 ${p.className}`}
+                className={`flex w-full items-center justify-center gap-2 rounded-xl py-3 text-[14px] font-bold transition-transform active:scale-[0.985] disabled:opacity-50 ${p.className}`}
               >
                 {busy === p.id ? (
                   <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
@@ -134,18 +155,17 @@ export function LoginScreen({ onLogin }: { onLogin: (user: AppUser) => void }) {
                   p.icon
                 )}
                 {p.label}
+                {dataMode === 'demo' && (
+                  <span className="rounded bg-black/5 px-1.5 py-0.5 text-[9px] font-bold opacity-70">출시 예정</span>
+                )}
               </button>
             ))}
 
-            <button
-              type="button"
-              disabled={busy !== null}
-              onClick={browse}
-              className="flex w-full items-center justify-center gap-1.5 py-3.5 text-[14px] font-semibold text-ink-soft transition-colors active:text-ink"
-            >
-              {busy === 'guest' ? '불러오는 중…' : '로그인 없이 둘러보기'}
-              <ArrowRight size={15} />
-            </button>
+            <p className="pt-0.5 text-center text-[10px] leading-relaxed text-ink-faint">
+              {dataMode === 'demo'
+                ? 'Google·카카오·Apple 인증은 정식 출시 후 연결돼요. 지금은 모든 버튼이 기기 안 데모 계정으로 시작합니다.'
+                : '계정으로 로그인하면 여러 기기에서 같은 일정을 볼 수 있어요.'}
+            </p>
           </div>
 
           {dataMode === 'demo' && (

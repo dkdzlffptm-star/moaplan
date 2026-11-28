@@ -164,6 +164,17 @@ body.modal-open {
   background: transparent;
   font-family: inherit;
   outline: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* 지도 위에서 길게 눌러도 텍스트 선택·컨텍스트 메뉴가 뜨지 않게 한다. */
+.mp-leaflet,
+.mp-leaflet * {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 .mp-leaflet .leaflet-control-attribution {

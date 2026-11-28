@@ -1,6 +1,7 @@
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
+import { registerOverlay } from '../../lib/overlay';
 
 interface SheetProps {
   open: boolean;
@@ -12,10 +13,13 @@ interface SheetProps {
 }
 
 export function Sheet({ open, onClose, title, subtitle, children, footer }: SheetProps) {
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
+
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') closeRef.current();
     };
     document.addEventListener('keydown', onKey);
     document.body.classList.add('modal-open');
@@ -23,7 +27,13 @@ export function Sheet({ open, onClose, title, subtitle, children, footer }: Shee
       document.removeEventListener('keydown', onKey);
       document.body.classList.remove('modal-open');
     };
-  }, [open, onClose]);
+  }, [open]);
+
+  // 안드로이드 뒤로가기 → 이 시트부터 닫기
+  useEffect(() => {
+    if (!open) return;
+    return registerOverlay(() => closeRef.current());
+  }, [open]);
 
   if (!open) return null;
 

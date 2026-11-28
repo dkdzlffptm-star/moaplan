@@ -3,7 +3,7 @@ import { CheckCircle2, ChevronLeft, Copy, Heart, LogIn, MapPin, Pencil, Plane, S
 import { Logo } from './Logo';
 import { Sheet } from './ui/Sheet';
 import { useToast } from './ui/Toast';
-import { db } from '../services/db';
+import { db, dataMode } from '../services/db';
 import { CATEGORY_META, GUEST_STATUS_META, type AppUser, type Plan, type PlanItem } from '../types';
 import { addDays, dayCount, formatRange, formatShort } from '../lib/date';
 import { copyText, won } from '../lib/format';
@@ -122,6 +122,11 @@ export function ShareScreen({
         <span className="text-[40px]">🔒</span>
         <p className="mt-3 text-[16px] font-bold text-ink">공유가 종료된 일정이에요</p>
         <p className="mt-1 text-[12.5px] leading-relaxed text-ink-mute">링크가 만료되었거나 공개가 꺼져 있어요.</p>
+        {dataMode === 'demo' && (
+          <p className="mt-1 text-[10.5px] leading-relaxed text-ink-faint">
+            지금은 데모라 공유 링크를 만든 기기에서만 열려요. 정식 출시 후에는 서버 동기화로 다른 폰에서도 바로 열립니다.
+          </p>
+        )}
         <button type="button" className="btn-primary mt-5 max-w-[220px]" onClick={() => navigate('/')}>
           모아플랜 둘러보기
         </button>
@@ -204,6 +209,11 @@ export function ShareScreen({
           <p className="mt-1 text-[10.5px] leading-relaxed text-ink-mute">
             이름을 적고 확인하면 일정 주최자의 약속 라이브에 &lsquo;확인함&rsquo;으로 자동 반영돼요. (1인 1회)
           </p>
+          {dataMode === 'demo' && (
+            <p className="mt-1.5 rounded-lg bg-[#FFF9EC] px-2 py-1.5 text-[9.5px] leading-relaxed text-[#7A5A12]">
+              데모 안내: 실시간 반영은 같은 기기·브라우저에서만 확인돼요. 정식 출시 후 여러 폰에서 함께 반영됩니다.
+            </p>
+          )}
           <div className="mt-2 flex gap-1.5">
             <input
               className="input py-2.5 text-[14px]"

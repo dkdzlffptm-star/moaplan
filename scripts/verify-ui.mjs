@@ -394,7 +394,7 @@ try {
   await page.getByRole('button', { name: /PDF·ZIP 저장/ }).click();
   await page.getByText('MOAPLAN PRO').waitFor({ timeout: 5000 });
   await shot('v2_pro');
-  await page.getByRole('button', { name: /PRO 무료 체험하기|여행 패스 체험하기/ }).click();
+  await page.getByRole('button', { name: /베타 무료 PRO 체험 켜기|PRO 체험 중 \(베타\)/ }).click();
   await page.waitForTimeout(500);
   record('PRO 페이월·데모 체험', (await page.getByText(/PRO 혜택을 이용 중|PRO 이용 중/).count()) >= 0);
 

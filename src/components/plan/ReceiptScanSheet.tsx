@@ -65,8 +65,8 @@ export function ReceiptScanSheet({
     <Sheet
       open={open}
       onClose={onClose}
-      title="영수증 1초 자동 정산"
-      subtitle="영수증 사진을 올리면 AI가 상호명과 총 결제 금액을 읽어 N빵 정산에 넣어요."
+      title="영수증 자동 정산 (샘플 체험)"
+      subtitle="데모에서는 실제 사진 인식 대신 샘플 금액이 들어가요. 정식 출시 후 Gemini 비전으로 상호명·총액·통화를 읽어 N빵 정산에 넣습니다."
     >
       <div className="space-y-3 pb-2">
         <div className="rounded-2xl border-2 border-dashed border-indigo-200 bg-indigo-50/40 p-4 text-center">
@@ -78,10 +78,9 @@ export function ReceiptScanSheet({
             onChange={(e) => {
               const file = e.target.files?.[0];
               if (!file) return;
-              toast.show('AI가 영수증을 분석하고 있어요…');
+              toast.show('데모: 샘플 금액으로 채웠어요. 아래에서 실제 금액으로 수정할 수 있어요.');
               window.setTimeout(() => {
                 show(`${plan.destination || '여행'} 영수증 (${file.name.slice(0, 10)})`, 45000);
-                toast.show('영수증 인식 완료!');
               }, 450);
               e.target.value = '';
             }}
@@ -94,7 +93,7 @@ export function ReceiptScanSheet({
             type="button"
             onClick={() => {
               show('도톤보리 야키니쿠 저녁', 96000);
-              toast.show('샘플 영수증 스캔 완료!');
+              toast.show('샘플 영수증(96,000원)을 불러왔어요.');
             }}
             className="mt-2 text-[11.5px] font-bold text-indigo-600 underline"
           >
@@ -105,7 +104,7 @@ export function ReceiptScanSheet({
         {detected && (
           <div className="space-y-2 rounded-2xl bg-[#F7F8FA] p-3.5">
             <p className="flex items-center gap-1 text-[11.5px] font-extrabold text-indigo-600">
-              <ScanLine size={13} /> AI 영수증 인식 완료!
+              <ScanLine size={13} /> 샘플 인식 결과 — 금액을 확인·수정하세요
             </p>
             <input className="input py-2.5 font-bold" value={title} onChange={(e) => setTitle(e.target.value)} aria-label="상호명" />
             <div className="grid grid-cols-2 gap-2">

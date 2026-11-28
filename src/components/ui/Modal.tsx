@@ -1,5 +1,6 @@
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { registerOverlay } from '../../lib/overlay';
 
 interface ModalProps {
   open: boolean;
@@ -10,10 +11,13 @@ interface ModalProps {
 }
 
 export function Modal({ open, onClose, children, label, dismissable = true }: ModalProps) {
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
+
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && dismissable) onClose();
+      if (e.key === 'Escape' && dismissable) closeRef.current();
     };
     document.addEventListener('keydown', onKey);
     document.body.classList.add('modal-open');
@@ -21,7 +25,15 @@ export function Modal({ open, onClose, children, label, dismissable = true }: Mo
       document.removeEventListener('keydown', onKey);
       document.body.classList.remove('modal-open');
     };
-  }, [open, onClose, dismissable]);
+  }, [open, dismissable]);
+
+  // 안드로이드 뒤로가기 → 이 모달부터 닫기
+  useEffect(() => {
+    if (!open) return;
+    return registerOverlay(() => {
+      if (dismissable) closeRef.current();
+    });
+  }, [open, dismissable]);
 
   if (!open) return null;
 

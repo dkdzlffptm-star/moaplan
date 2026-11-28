@@ -36,7 +36,12 @@ import { FlightCards, PinnedInfoCard } from './FlightCards';
 import { PollCards } from './PollCard';
 import { LiveBar } from './LiveBar';
 
-function mapUrl(kind: 'kakao' | 'google', query: string): string {
+function mapUrl(kind: 'kakao' | 'google', query: string, coords?: { lat: number; lng: number } | null): string {
+  if (coords) {
+    return kind === 'kakao'
+      ? `https://map.kakao.com/link/map/${encodeURIComponent(query)},${coords.lat},${coords.lng}`
+      : `https://www.google.com/maps/search/?api=1&query=${coords.lat},${coords.lng}`;
+  }
   const q = encodeURIComponent(query);
   return kind === 'kakao'
     ? `https://map.kakao.com/?q=${q}`
@@ -54,7 +59,7 @@ interface TimelineActions {
   onEditPinned: () => void;
   onVotePoll: (pollId: string, optionIds: string[]) => void;
   onTogglePollClosed: (pollId: string, closed: boolean) => void;
-  onConfirmPoll: (pollId: string) => void;
+  onConfirmPoll: (pollId: string, pick: { optionId: string; day: number; time: string }) => void;
   onCreatePoll: () => void;
   onOpenMapPicker: () => void;
   onOpenBulk: () => void;
@@ -83,6 +88,8 @@ function SortableItem({
   const closed = isClosedOnDay(plan.start_date, item.day_index, item.closed_day);
   const weekday = weekdayKo(plan.start_date, item.day_index);
   const query = `${item.title} ${item.address || plan.destination}`.trim();
+  const coords =
+    typeof item.lat === 'number' && typeof item.lng === 'number' ? { lat: item.lat, lng: item.lng } : null;
 
   return (
     <div
@@ -168,37 +175,47 @@ function SortableItem({
           <button
             type="button"
             onClick={() => actions.onLike(item)}
-            className="flex items-center gap-1 rounded-lg bg-[#F7F8FA] px-2 py-1 text-[10.5px] font-semibold text-ink-soft"
+            className="flex min-h-[30px] items-center gap-1 rounded-lg bg-[#F7F8FA] px-2.5 py-1.5 text-[11px] font-semibold text-ink-soft"
             aria-label={`${item.title} 좋아요`}
           >
-            <Heart size={10} /> {item.likes}
+            <Heart size={11} /> {item.likes}
           </button>
           <button
             type="button"
             onClick={() => actions.onOpenPlanB(item)}
-            className="flex items-center gap-1 rounded-lg bg-indigo-50 px-2 py-1 text-[10.5px] font-bold text-indigo-600"
+            className="flex min-h-[30px] items-center gap-1 rounded-lg bg-indigo-50 px-2.5 py-1.5 text-[11px] font-bold text-indigo-600"
           >
-            <RefreshCw size={10} /> 플랜 B
+            <RefreshCw size={11} /> 플랜 B
           </button>
           <button
             type="button"
             onClick={() => actions.onOpenVoucher(item)}
-            className="flex items-center gap-1 rounded-lg bg-[#F7F8FA] px-2 py-1 text-[10.5px] font-semibold text-ink-soft"
+            className="flex min-h-[30px] items-center gap-1 rounded-lg bg-[#F7F8FA] px-2.5 py-1.5 text-[11px] font-semibold text-ink-soft"
           >
-            <Ticket size={10} /> {item.voucher ? 'QR' : '바우처+'}
+            <Ticket size={11} /> {item.voucher ? 'QR' : '바우처+'}
           </button>
           <button
             type="button"
             onClick={() => actions.onOpenPhoto(item)}
-            className="flex items-center gap-1 rounded-lg bg-emerald-50 px-2 py-1 text-[10.5px] font-semibold text-emerald-700"
+            className="flex min-h-[30px] items-center gap-1 rounded-lg bg-emerald-50 px-2.5 py-1.5 text-[11px] font-semibold text-emerald-700"
           >
-            <Camera size={10} /> 사진
+            <Camera size={11} /> 사진
           </button>
           <span className="ml-auto flex items-center gap-1">
-            <a href={mapUrl('kakao', query)} target="_blank" rel="noreferrer" className="rounded-lg bg-[#FEE500]/80 px-1.5 py-1 text-[10px] font-bold text-[#5B4A00]">
+            <a
+              href={mapUrl('kakao', query, coords)}
+              target="_blank"
+              rel="noreferrer"
+              className="flex min-h-[30px] items-center rounded-lg bg-[#FEE500]/80 px-2 py-1.5 text-[10.5px] font-bold text-[#5B4A00]"
+            >
               카카오
             </a>
-            <a href={mapUrl('google', query)} target="_blank" rel="noreferrer" className="rounded-lg bg-brand-50 px-1.5 py-1 text-[10px] font-bold text-brand">
+            <a
+              href={mapUrl('google', query, coords)}
+              target="_blank"
+              rel="noreferrer"
+              className="flex min-h-[30px] items-center rounded-lg bg-brand-50 px-2 py-1.5 text-[10.5px] font-bold text-brand"
+            >
               구글
             </a>
           </span>
@@ -217,6 +234,9 @@ export function TimelineTab({
   memberNames,
   participants,
   me,
+  voterOptions,
+  onSwitchVoter,
+  days,
   onEdit,
   onAdd,
   onReorder,
@@ -230,6 +250,9 @@ export function TimelineTab({
   memberNames: string[];
   participants: string[];
   me: Voter;
+  voterOptions?: string[];
+  onSwitchVoter?: (name: string) => void;
+  days?: number;
   onEdit: (item: PlanItem) => void;
   onAdd: () => void;
   onReorder: (orderedIds: string[]) => void;
@@ -291,6 +314,9 @@ export function TimelineTab({
         day={dayIndex}
         participants={participants}
         me={me}
+        voterOptions={voterOptions}
+        onSwitchVoter={onSwitchVoter}
+        days={days}
         onVote={actions.onVotePoll}
         onToggleClosed={actions.onTogglePollClosed}
         onConfirmWinner={actions.onConfirmPoll}

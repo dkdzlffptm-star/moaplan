@@ -4,7 +4,7 @@ import type { Plan, PlanPoll } from '../../types';
 import { Sheet } from '../ui/Sheet';
 import { useToast } from '../ui/Toast';
 import { uid } from '../../lib/format';
-import { hasVoted, myBallot, pollTotal, pollWinner, unattributedVotes, voterSummary, type Voter } from '../../lib/polls';
+import { hasVoted, myBallot, pollTotal, pollWinner, pollWinners, unattributedVotes, voterSummary, type Voter } from '../../lib/polls';
 
 /**
  * 일정 안의 투표 목록.
@@ -16,6 +16,9 @@ export function PollCards({
   day,
   participants,
   me,
+  voterOptions,
+  onSwitchVoter,
+  days,
   onVote,
   onToggleClosed,
   onConfirmWinner,
@@ -25,14 +28,21 @@ export function PollCards({
   day: number;
   participants: string[];
   me: Voter;
+  voterOptions?: string[];
+  onSwitchVoter?: (name: string) => void;
+  days?: number;
   onVote: (pollId: string, optionIds: string[]) => void;
   onToggleClosed: (pollId: string, closed: boolean) => void;
-  onConfirmWinner: (pollId: string) => void;
+  onConfirmWinner: (pollId: string, pick: { optionId: string; day: number; time: string }) => void;
   onCreate: () => void;
 }) {
   const polls = plan.polls ?? [];
   const [drafts, setDrafts] = useState<Record<string, string[]>>({});
   const [editing, setEditing] = useState<Record<string, boolean>>({});
+  const [confirming, setConfirming] = useState<{ pollId: string; optionId: string } | null>(null);
+  const [confirmDay, setConfirmDay] = useState(day);
+  const [confirmTime, setConfirmTime] = useState('18:30');
+  const confirmPoll = polls.find((poll) => poll.id === confirming?.pollId) ?? null;
 
   useEffect(() => {
     setDrafts((prev) => {
@@ -50,6 +60,7 @@ export function PollCards({
       {polls.map((poll) => {
         const total = pollTotal(poll);
         const winner = pollWinner(poll);
+        const tied = pollWinners(poll);
         const mine = myBallot(poll, me);
         const voted = hasVoted(poll, me);
         const summary = voterSummary(poll, participants);
@@ -115,6 +126,11 @@ export function PollCards({
                     </span>
                   )}
                   <span className="text-[10px] text-ink-faint">총 {total}표 · 1인 1표</span>
+                  {tied.length > 1 && (
+                    <span className="chip border border-amber-200 bg-amber-50 text-[10px] font-bold text-amber-700">
+                      공동 1위 {tied.length}곳
+                    </span>
+                  )}
                 </div>
               </div>
             </div>
@@ -255,18 +271,137 @@ export function PollCards({
               )}
             </div>
 
+            {voterOptions && onSwitchVoter && voterOptions.length > 1 && (
+              <div className="mt-1.5 flex items-center justify-between gap-2 rounded-lg border border-dashed border-[#DDE3EA] px-2 py-1.5">
+                <span className="text-[9.5px] font-semibold leading-tight text-ink-faint">
+                  데모: 다른 참여자로 바꿔 1인 1표를 확인
+                </span>
+                <select
+                  className="shrink-0 rounded-md border border-[#E5E8EB] bg-white px-1.5 py-1 text-[10px] font-semibold text-ink-soft"
+                  value={me.name}
+                  onChange={(e) => onSwitchVoter(e.target.value)}
+                  aria-label="투표자 선택"
+                  data-testid="poll-voter-select"
+                >
+                  {voterOptions.map((name) => (
+                    <option key={name} value={name}>
+                      {name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+
             {!poll.closed && winner && winner.votes > 0 && (
               <button
                 type="button"
-                onClick={() => onConfirmWinner(poll.id)}
+                onClick={() => {
+                  setConfirming({ pollId: poll.id, optionId: tied[0]?.id ?? winner.id });
+                  setConfirmDay(day);
+                  setConfirmTime('18:30');
+                }}
                 className="mt-2 w-full rounded-xl bg-ink py-2 text-[11.5px] font-bold text-white active:bg-[#2A323C]"
+                data-testid="poll-confirm-open"
               >
-                1위 &lsquo;{winner.name}&rsquo;을(를) Day {day} 일정에 확정하기
+                {tied.length > 1
+                  ? `공동 1위 ${tied.length}곳 중 하나를 골라 일정에 확정하기`
+                  : `1위 ‘${winner.name}’(을)를 일정에 확정하기`}
               </button>
             )}
           </section>
         );
       })}
+
+      <Sheet
+        open={confirmPoll !== null}
+        onClose={() => setConfirming(null)}
+        title="투표 1위 일정 확정"
+        subtitle="확정할 장소와 Day·시간을 고르면 타임라인에 바로 들어가요."
+        footer={
+          <button
+            type="button"
+            className="btn-primary"
+            disabled={!confirming}
+            onClick={() => {
+              if (!confirming || !confirmPoll) return;
+              onConfirmWinner(confirmPoll.id, { optionId: confirming.optionId, day: confirmDay, time: confirmTime });
+              setConfirming(null);
+            }}
+            data-testid="poll-confirm-save"
+          >
+            <Check size={16} /> 이 장소로 확정하기
+          </button>
+        }
+      >
+        {confirmPoll && (
+          <div className="space-y-3 pb-2">
+            <div className="rounded-xl bg-[#F7F8FA] p-3">
+              <p className="text-[10.5px] font-semibold text-ink-mute">확정할 장소</p>
+              <p className="mt-0.5 text-[13.5px] font-extrabold text-ink">
+                {confirmPoll.options.find((option) => option.id === confirming?.optionId)?.name ?? '-'}
+                <span className="ml-1.5 text-[11px] font-bold text-brand">
+                  {confirmPoll.options.find((option) => option.id === confirming?.optionId)?.votes ?? 0}표
+                </span>
+              </p>
+            </div>
+            {pollWinners(confirmPoll).length > 1 && (
+              <div>
+                <span className="label">동점 후보 중 확정할 곳</span>
+                <div className="space-y-1.5">
+                  {pollWinners(confirmPoll).map((option) => {
+                    const active = confirming?.optionId === option.id;
+                    return (
+                      <button
+                        key={option.id}
+                        type="button"
+                        onClick={() => setConfirming((prev) => (prev ? { ...prev, optionId: option.id } : prev))}
+                        aria-pressed={active}
+                        className={`flex w-full items-center justify-between rounded-xl border px-3 py-2.5 text-left ${
+                          active ? 'border-brand bg-brand-50/70' : 'border-[#E5E8EB] bg-white'
+                        }`}
+                      >
+                        <span className="text-[12.5px] font-bold text-ink">{option.name}</span>
+                        <span className="text-[11px] font-semibold text-ink-mute">{option.votes}표</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            <div>
+              <span className="label">어느 날에 넣을까요?</span>
+              <div className="no-scrollbar flex gap-1.5 overflow-x-auto pb-1">
+                {Array.from({ length: Math.max(1, days ?? 1) }, (_, idx) => idx + 1).map((d) => (
+                  <button
+                    key={d}
+                    type="button"
+                    onClick={() => setConfirmDay(d)}
+                    className={`shrink-0 rounded-lg px-3 py-2 text-[11.5px] font-bold ${
+                      confirmDay === d ? 'bg-brand text-white' : 'bg-[#F2F4F6] text-ink-soft'
+                    }`}
+                  >
+                    Day {d}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <label className="label" htmlFor="poll-confirm-time">
+                시간
+              </label>
+              <input
+                id="poll-confirm-time"
+                type="time"
+                className="input px-3"
+                value={confirmTime}
+                onChange={(e) => setConfirmTime(e.target.value)}
+              />
+            </div>
+          </div>
+        )}
+      </Sheet>
 
       <button
         type="button"

@@ -53,7 +53,8 @@ export function distanceLabel(km: number): string {
   if (!Number.isFinite(km) || km <= 0) return '바로 인접';
   const dist = km < 1 ? `${Math.round(km * 1000)}m` : `${km.toFixed(1)}km`;
   if (km < 1.5) return `${dist} · 도보 약 ${Math.max(2, Math.round(km * 15))}분`;
-  return `${dist} · 이동 약 ${Math.max(5, Math.round(km * 3.5))}분`;
+  if (km < 8) return `${dist} · 차량 약 ${Math.max(5, Math.round(km * 3.5))}분`;
+  return `${dist} · 대중교통 약 ${Math.max(10, Math.round(km * 4))}분`;
 }
 
 /** 최단 동선(그리디) 정렬: 첫 항목을 유지하고 가까운 곳부터 이어 붙인다. */

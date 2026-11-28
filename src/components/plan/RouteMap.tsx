@@ -1,5 +1,5 @@
-import { useMemo } from 'react';
-import { Map as MapIcon, Plus } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { Hand, Lock, Map as MapIcon, Plus } from 'lucide-react';
 import type { Plan, PlanItem } from '../../types';
 import { coordOf, dayDistanceKm, distanceLabel, haversineKm } from '../../lib/geo';
 import { LeafletMap, type MapMarker } from '../map/LeafletMap';
@@ -25,6 +25,7 @@ export function RouteMap({
   onAddPlace?: () => void;
 }) {
   const totalKm = useMemo(() => dayDistanceKm(plan, items), [plan, items]);
+  const [locked, setLocked] = useState(true);
 
   const { markers, route, offMap } = useMemo(() => {
     if (items.length === 0) {
@@ -90,10 +91,22 @@ export function RouteMap({
             height={226}
             label={`Day ${day} 이동 동선 지도`}
             fit="markers"
+            draggable={!locked}
             className="rounded-none"
           />
+          <button
+            type="button"
+            onClick={() => setLocked((prev) => !prev)}
+            className={`absolute bottom-2 right-2 z-[500] flex items-center gap-1 rounded-full px-2.5 py-1.5 text-[10px] font-bold shadow-sm ${
+              locked ? 'bg-white/95 text-ink-soft' : 'bg-ink text-white'
+            }`}
+            data-testid="map-drag-toggle"
+          >
+            {locked ? <Hand size={11} /> : <Lock size={11} />}
+            {locked ? '지도 조작' : '이동 잠금'}
+          </button>
           <p className="border-t border-[#F2F4F6] px-3 py-1.5 text-[10px] text-ink-faint">
-            번호 핀을 누르면 장소 정보가 보여요 · 실제 도로·지명 지도
+            번호 핀을 누르면 장소 정보가 보여요 · 거리·시간은 직선거리 기준 예상치예요
             {offMap.length > 0 && ` · ✈ 장거리 ${offMap.map((o) => `${o.idx + 1}번`).join(', ')}은(는) 지도 밖`}
           </p>
         </div>

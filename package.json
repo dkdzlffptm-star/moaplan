@@ -16,6 +16,7 @@
     "assets:generate": "npx @capacitor/assets generate --android",
     "android:aab": "npm run build && npx cap sync android && cd android && ./gradlew bundleRelease",
     "verify:pages": "node scripts/verify-pages.mjs",
+    "verify:qa": "node scripts/verify-improvements.mjs",
     "verify:live": "node scripts/live-check.mjs",
     "build:pages": "GITHUB_PAGES=1 npm run build",
     "deploy:pages": "node scripts/deploy-pages.mjs"

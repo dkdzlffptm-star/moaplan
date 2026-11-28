@@ -86,6 +86,8 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
   const [paywallOpen, setPaywallOpen] = useState(false);
   const [paywallHeadline, setPaywallHeadline] = useState<string | undefined>(undefined);
   const [photoItemId, setPhotoItemId] = useState<string | null>(null);
+  /** 데모에서 다른 참여자로 투표해 1인 1표를 확인하기 위한 선택 */
+  const [demoVoter, setDemoVoter] = useState('');
 
   const load = useCallback(async () => {
     try {
@@ -156,6 +158,10 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
     const names = [...members.map((m) => m.name), ...(plan?.share_guests ?? []).map((g) => g.name)];
     return [...new Set(names.filter(Boolean))];
   }, [members, plan?.share_guests]);
+  const pollVoter = useMemo(
+    () => (demoVoter ? { id: `demo:${demoVoter}`, name: demoVoter } : me),
+    [demoVoter, me],
+  );
   const spent = useMemo(() => expenses.reduce((sum, e) => sum + e.amount, 0), [expenses]);
 
   const patchPlan = async (patch: PlanPatch) => {
@@ -268,7 +274,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
       return;
     }
     const polls = (plan.polls ?? []).map((poll) =>
-      poll.id === pollId ? castBallot(poll, me, optionIds) : poll,
+      poll.id === pollId ? castBallot(poll, pollVoter, optionIds) : poll,
     );
     void patchPlan({ polls });
     const picked = target.options.filter((option) => optionIds.includes(option.id)).map((option) => option.name);
@@ -282,28 +288,29 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
     toast.show(closed ? '투표를 마감했어요. 결과만 볼 수 있어요.' : '투표를 다시 열었어요.', 'success');
   };
 
-  const confirmPollWinner = async (pollId: string) => {
+  const confirmPollWinner = async (pollId: string, pick: { optionId: string; day: number; time: string }) => {
     if (!plan) return;
     const poll = (plan.polls ?? []).find((row) => row.id === pollId);
     if (!poll || poll.options.length === 0) return;
-    const winner = pollWinner(poll);
-    if (!winner || winner.votes <= 0) {
+    const chosen = poll.options.find((option) => option.id === pick.optionId) ?? pollWinner(poll);
+    if (!chosen || chosen.votes <= 0) {
       toast.show('아직 표가 없어요.', 'error');
       return;
     }
+    const targetDay = Math.min(Math.max(1, pick.day), Math.max(1, dayCount(plan.start_date, plan.end_date)));
     await db.addItem(plan.id, {
-      day_index: day,
-      time: '18:30',
-      title: winner.name,
-      category: winner.category || 'food',
-      memo: `투표 1위(${winner.votes}표)로 확정됨`,
-      cost: winner.cost || 0,
+      day_index: targetDay,
+      time: pick.time || '18:30',
+      title: chosen.name,
+      category: chosen.category || 'food',
+      memo: `투표 1위(${chosen.votes}표)로 확정됨`,
+      cost: chosen.cost || 0,
     });
     await db.updatePlan(plan.id, {
       polls: (plan.polls ?? []).map((row) => (row.id === pollId ? { ...row, closed: true } : row)),
     });
     await load();
-    toast.show(`'${winner.name}'을(를) Day ${day} 일정에 확정했어요.`, 'success');
+    toast.show(`'${chosen.name}'을(를) Day ${targetDay} ${pick.time} 일정에 확정했어요.`, 'success');
   };
 
   const likeItem = async (item: PlanItem) => {
@@ -333,13 +340,20 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
     setVoucherItem(null);
   };
 
-  const savePhotos = async (photos: PlanPhoto[]) => {
-    if (!plan) return;
+  const savePhotos = async (photos: PlanPhoto[]): Promise<boolean> => {
+    if (!plan) return false;
     try {
       const updated = await db.updatePlan(plan.id, { photos });
       setPlan(updated);
+      return true;
     } catch (error) {
-      toast.show(error instanceof Error ? error.message : '사진을 저장하지 못했어요.', 'error');
+      const message = error instanceof Error ? error.message : '';
+      if (/quota|storage|공간/i.test(message)) {
+        toast.show('이 기기의 임시 저장 공간이 가득 찼어요. 사진을 몇 장 지우거나 더 작은 사진으로 다시 시도해 주세요.', 'error');
+      } else {
+        toast.show(message || '사진을 저장하지 못했어요.', 'error');
+      }
+      return false;
     }
   };
 
@@ -486,7 +500,8 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
     onEditPinned: () => setPinnedOpen(true),
     onVotePoll: votePoll,
     onTogglePollClosed: togglePollClosed,
-    onConfirmPoll: (pollId: string) => void confirmPollWinner(pollId),
+    onConfirmPoll: (pollId: string, pick: { optionId: string; day: number; time: string }) =>
+      void confirmPollWinner(pollId, pick),
     onCreatePoll: () => setPollEditorOpen(true),
     onOpenMapPicker: () => setMapPickerOpen(true),
     onOpenBulk: () => setBulkOpen(true),
@@ -611,7 +626,10 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
             showMap={showMap}
             memberNames={memberNames.length > 0 ? memberNames : [plan.live_status ? Object.keys(plan.live_status)[0] ?? '나' : '나']}
             participants={participants.length > 0 ? participants : [user.name]}
-            me={me}
+            me={pollVoter}
+            voterOptions={dataMode === 'demo' ? (participants.length > 0 ? participants : [user.name]) : undefined}
+            onSwitchVoter={dataMode === 'demo' ? setDemoVoter : undefined}
+            days={dayCount(plan.start_date, plan.end_date)}
             onEdit={openEdit}
             onAdd={openAdd}
             onReorder={reorder}
@@ -737,6 +755,12 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
         subtitle="링크를 아는 사람은 이 일정을 보고 장소에 좋아요를 남길 수 있어요."
       >
         <div className="space-y-3 pb-2">
+          {dataMode === 'demo' && (
+            <p className="rounded-xl bg-[#FFF9EC] p-2.5 text-[10px] leading-relaxed text-[#7A5A12]" data-testid="share-demo-note">
+              데모에서는 링크를 연 기기가 같을 때만 약속 라이브가 실시간 반영돼요. 정식 출시 후에는 초대 링크로 다른 폰에서도 함께 보고
+              상태가 자동으로 반영됩니다.
+            </p>
+          )}
           <div className="rounded-2xl border border-brand-100 bg-brand-50/40 p-3" data-testid="share-guest-panel">
             <p className="text-[12.5px] font-extrabold text-ink">지인에게 공유</p>
             <p className="mt-0.5 text-[10.5px] leading-relaxed text-ink-mute">

@@ -32,7 +32,7 @@ export function PhotobookTab({
   pro: boolean;
   openItemId?: string | null;
   onOpenItemHandled?: () => void;
-  onSavePhotos: (photos: PlanPhoto[]) => Promise<void>;
+  onSavePhotos: (photos: PlanPhoto[]) => Promise<boolean>;
   onOpenPaywall: (headline: string) => void;
 }) {
   const toast = useToast();
@@ -44,6 +44,9 @@ export function PhotobookTab({
   const totalOrig = photos.reduce((sum, p) => sum + (p.orig_kb || 3500), 0);
   const totalComp = photos.reduce((sum, p) => sum + (p.comp_kb || 140), 0);
   const savedPct = totalOrig > 0 ? Math.round((1 - totalComp / totalOrig) * 100) : 95;
+  const usedBytes = photos.reduce((sum, p) => sum + (p.data_url?.length ?? 0), 0);
+  const usedMb = usedBytes / (1024 * 1024);
+  const remaining = Math.max(0, 30 - photos.length);
 
   const grouped = useMemo(() => {
     const map = new Map<string, PlanPhoto[]>();
@@ -88,6 +91,14 @@ export function PhotobookTab({
         <p className="mt-1 text-[11px] text-emerald-100">
           기기에서 WebP 압축 · 용량 {savedPct}% 절감 ({Math.max(0, totalOrig / 1024).toFixed(1)}MB → {(totalComp / 1024).toFixed(2)}MB)
         </p>
+        <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[10px] font-semibold">
+          <span className="rounded-full bg-white/15 px-2 py-0.5">
+            {pro ? 'PRO: 장수 제한 없음' : `무료 ${remaining}장 남음`}
+          </span>
+          <span className={`rounded-full px-2 py-0.5 ${usedMb > 2.6 ? 'bg-rose-500/80 text-white' : 'bg-white/15'}`}>
+            기기 저장 약 {usedMb.toFixed(1)}MB / 4MB
+          </span>
+        </div>
       </div>
 
       <div className="grid grid-cols-2 gap-2">
@@ -174,9 +185,11 @@ export function PhotobookTab({
         photos={photos}
         onOpenPaywall={onOpenPaywall}
         onSave={async (photo) => {
-          await onSavePhotos([photo, ...photos]);
+          const ok = await onSavePhotos([photo, ...photos]);
+          if (!ok) return false;
           setUploadOpen(false);
           toast.show(`포토북에 저장했어요. (용량 ${photo.saved_pct}% 절감)`, 'success');
+          return true;
         }}
       />
 
@@ -224,7 +237,7 @@ function PhotoUploadSheet({
   pro: boolean;
   photos: PlanPhoto[];
   onOpenPaywall: (headline: string) => void;
-  onSave: (photo: PlanPhoto) => Promise<void>;
+  onSave: (photo: PlanPhoto) => Promise<boolean>;
 }) {
   const toast = useToast();
   const fileRef = useRef<HTMLInputElement>(null);
@@ -292,7 +305,16 @@ function PhotoUploadSheet({
       data_url: preview.data_url,
       created_at: new Date().toISOString(),
     };
-    await onSave(photo);
+    const usedBytes = photos.reduce((sum, p) => sum + (p.data_url?.length ?? 0), 0);
+    if (usedBytes + preview.data_url.length > 3_400_000) {
+      toast.show(
+        '이 기기의 임시 저장 공간(약 4MB)이 거의 찼어요. 사진을 몇 장 지우거나 더 작은 사진으로 올려 주세요.',
+        'error',
+      );
+      return;
+    }
+    const ok = await onSave(photo);
+    if (!ok) return;
     setPreview(null);
     setCaption('');
   };

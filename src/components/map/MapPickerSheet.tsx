@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Check, Loader2, MapPin, Search, Sparkles, X } from 'lucide-react';
+import { Loader2, MapPin, Search, Sparkles, X } from 'lucide-react';
 import { Sheet } from '../ui/Sheet';
 import { useToast } from '../ui/Toast';
 import { LeafletMap, type MapMarker } from './LeafletMap';
@@ -210,7 +210,7 @@ export function MapPickerSheet({
       title={mode === 'plan' ? '지도에서 장소 추가' : '지도에서 보관함에 추가'}
       subtitle={
         mode === 'plan'
-          ? '지도를 탭하거나 검색해서 핀을 찍으면 그 자리에 일정 장소가 추가돼요.'
+          ? '지도를 탭하거나, 지도를 옮긴 뒤 가운데 선택을 눌러 핀을 찍으면 그 자리에 일정 장소가 추가돼요.'
           : '지도에서 핀을 찍고 메모·카테고리를 적어 공동 보관함에 바로 저장해요.'
       }
       footer={
@@ -298,12 +298,13 @@ export function MapPickerSheet({
           markers={markers}
           picked={pick}
           onPick={(lat, lng) => void handleMapPick(lat, lng)}
+          onMove={(lat, lng) => setCenter({ lat, lng })}
+          draggable
           fit="none"
           height={264}
           label="장소를 고르는 지도"
           className="border border-[#E9EDF2]"
         />
-
         <div className="flex items-center justify-between gap-2 rounded-xl bg-[#F7F8FA] px-3 py-2">
           <p className="min-w-0 truncate text-[11px] text-ink-mute">
             {pick ? (
@@ -314,7 +315,14 @@ export function MapPickerSheet({
               '지도를 탭하면 그 위치에 핀이 꽂혀요'
             )}
           </p>
-          {pick && <Check size={15} className="shrink-0 text-[#0F8A4B]" />}
+          <button
+            type="button"
+            onClick={() => void handleMapPick(center.lat, center.lng)}
+            className="shrink-0 rounded-lg bg-brand px-2.5 py-1.5 text-[10.5px] font-bold text-white"
+            data-testid="map-picker-center"
+          >
+            지도 가운데 선택
+          </button>
         </div>
 
         <div>

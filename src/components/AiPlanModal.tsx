@@ -171,7 +171,7 @@ export function AiPlanModal({
         <div className="animate-fade-up space-y-4">
           <div className="rounded-2xl bg-gradient-to-br from-[#EEF5FF] to-[#F5F1FF] p-4">
             <div className="flex items-center gap-1.5 text-[11.5px] font-bold text-brand">
-              <Sparkles size={13} /> AI가 만든 코스
+              <Sparkles size={13} /> AI가 만든 코스 <span className="rounded bg-white/70 px-1 py-0.5 text-[9px] font-bold text-ink-mute">데모</span>
             </div>
             <h3 className="mt-1.5 text-[18px] font-extrabold leading-snug text-ink">{result.title}</h3>
             <p className="mt-1.5 text-[12.5px] leading-relaxed text-ink-soft">{result.summary}</p>
@@ -319,8 +319,8 @@ export function AiPlanModal({
           <div className="flex items-start gap-2 rounded-xl bg-[#F7F8FA] p-3 text-[11.5px] leading-relaxed text-ink-mute">
             <Sparkles size={14} className="mt-0.5 shrink-0 text-brand" />
             <span>
-              데모 모드에서는 앱 안에서 문구를 분석해 코스를 만들어요. Supabase Edge Function을 연결하면 Gemini 2.5 Flash가
-              더 세밀한 동선을 제안합니다.
+              지금은 데모라 기기 안 <strong className="font-bold text-ink-soft">규칙 기반 생성기</strong>로 코스를 만들어요. 조건·취향·실제
+              영업시간까지 반영하는 Gemini AI는 정식 출시 후 연결되며, 그때까지는 무료로 체험할 수 있어요.
             </span>
           </div>
         </div>

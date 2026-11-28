@@ -1,14 +1,18 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
   ChevronLeft,
   ChevronRight,
+  CreditCard,
   Crown,
   Database,
+  Download,
   FileText,
   Info,
+  RefreshCw,
   ShieldCheck,
   Trash2,
+  Upload,
   UserRound,
 } from 'lucide-react';
 import { BottomNav } from './BottomNav';
@@ -18,6 +22,7 @@ import { Modal } from './ui/Modal';
 import { useToast } from './ui/Toast';
 import { db, dataMode, modeLabel } from '../services/db';
 import { usePro } from '../lib/pro';
+import { todayISO } from '../lib/date';
 import type { AppUser } from '../types';
 
 const PROVIDER_LABEL: Record<AppUser['provider'], string> = {
@@ -46,6 +51,7 @@ export function SettingsScreen({
   const [confirmText, setConfirmText] = useState('');
   const [deleting, setDeleting] = useState(false);
   const [stats, setStats] = useState<{ plans: number; items: number }>({ plans: 0, items: 0 });
+  const backupRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     (async () => {
@@ -87,6 +93,51 @@ export function SettingsScreen({
       onSignedOut();
     } catch (error) {
       toast.show(error instanceof Error ? error.message : '로그아웃에 실패했어요.', 'error');
+    }
+  };
+
+  /** 데모 저장소(localStorage)에 있는 일정·사진을 JSON 한 파일로 내려받는다. */
+  const exportBackup = () => {
+    try {
+      const items: Record<string, string> = {};
+      for (let i = 0; i < localStorage.length; i += 1) {
+        const key = localStorage.key(i);
+        if (key && key.startsWith('moaplan.')) items[key] = localStorage.getItem(key) ?? '';
+      }
+      const payload = {
+        app: 'moaplan',
+        version: '0.2.0',
+        exported_at: new Date().toISOString(),
+        items,
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `moaplan-backup-${todayISO()}.json`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+      toast.show('일정 백업 파일을 저장했어요. 브라우저 캐시를 지우기 전에 보관해 두세요.', 'success');
+    } catch {
+      toast.show('백업 파일을 만들지 못했어요.', 'error');
+    }
+  };
+
+  const restoreBackup = async (file?: File) => {
+    if (!file) return;
+    try {
+      const parsed = JSON.parse(await file.text()) as { items?: Record<string, unknown> };
+      const items = parsed?.items;
+      if (!items || typeof items !== 'object') throw new Error('invalid');
+      const keys = Object.keys(items).filter((key) => key.startsWith('moaplan.'));
+      if (keys.length === 0) throw new Error('empty');
+      keys.forEach((key) => localStorage.setItem(key, String(items[key])));
+      toast.show(`${keys.length}개 항목을 복원했어요. 화면을 새로 고칩니다.`, 'success');
+      window.setTimeout(() => window.location.reload(), 700);
+    } catch {
+      toast.show('백업 파일을 읽지 못했어요. 모아플랜에서 저장한 JSON 파일인지 확인해 주세요.', 'error');
     }
   };
 
@@ -147,9 +198,52 @@ export function SettingsScreen({
         </button>
 
         <section className="card overflow-hidden">
-          <MenuRow icon={<FileText size={17} />} label="이용약관" onClick={() => setLegal('terms')} />
+          <div className="px-4 pb-1 pt-3 text-[10.5px] font-extrabold tracking-wide text-ink-faint">구독</div>
+          <MenuRow
+            icon={<CreditCard size={17} />}
+            label="현재 이용권"
+            value={pro ? 'PRO (베타 체험)' : '무료'}
+            onClick={() =>
+              toast.show(
+                pro
+                  ? '지금은 결제 없는 베타 PRO 체험 중이에요. 정식 출시 후 Google Play 구독으로 전환됩니다.'
+                  : '무료 이용 중이에요. 포토북 장소당 3장, 일정당 30장까지 올릴 수 있어요.',
+              )
+            }
+          />
           <Divider />
-          <MenuRow icon={<ShieldCheck size={17} />} label="개인정보처리방침" onClick={() => setLegal('privacy')} />
+          <MenuRow
+            icon={<RefreshCw size={17} />}
+            label="구매 복원"
+            onClick={() =>
+              toast.show(
+                dataMode === 'demo'
+                  ? '데모에서는 복원할 결제 내역이 없어요. 정식 출시 후 Google Play 구매 복원을 지원합니다.'
+                  : 'Google Play 계정의 구매 내역을 확인해 복원합니다.',
+              )
+            }
+          />
+        </section>
+
+        <section className="card overflow-hidden">
+          <div className="px-4 pb-1 pt-3 text-[10.5px] font-extrabold tracking-wide text-ink-faint">내 데이터</div>
+          <MenuRow
+            icon={<Download size={17} />}
+            label="일정 백업 파일 저장 (JSON)"
+            onClick={exportBackup}
+          />
+          <Divider />
+          <MenuRow icon={<Upload size={17} />} label="백업 파일에서 복원" onClick={() => backupRef.current?.click()} />
+          <input
+            ref={backupRef}
+            type="file"
+            accept="application/json,.json"
+            className="hidden"
+            onChange={(e) => {
+              void restoreBackup(e.target.files?.[0]);
+              e.target.value = '';
+            }}
+          />
           <Divider />
           <MenuRow
             icon={<Database size={17} />}
@@ -158,13 +252,19 @@ export function SettingsScreen({
             onClick={() =>
               toast.show(
                 dataMode === 'demo'
-                  ? '데모 모드예요. 모든 일정은 이 기기 브라우저에만 저장되고 서버로 전송되지 않아요.'
+                  ? '데모 모드예요. 모든 일정은 이 기기 브라우저(localStorage)에만 저장되고 서버로 전송되지 않아요. 브라우저 데이터를 지우면 사라지니 백업을 받아 두세요.'
                   : 'Supabase와 연결되어 기기 간에 일정이 동기화돼요.',
               )
             }
           />
           <Divider />
-          <MenuRow icon={<Info size={17} />} label="앱 버전" value="0.2.0 (v3 기능)" onClick={() => undefined} />
+          <MenuRow icon={<Info size={17} />} label="앱 버전" value="0.2.0 (v4 기능)" onClick={() => undefined} />
+        </section>
+
+        <section className="card overflow-hidden">
+          <MenuRow icon={<FileText size={17} />} label="이용약관" onClick={() => setLegal('terms')} />
+          <Divider />
+          <MenuRow icon={<ShieldCheck size={17} />} label="개인정보처리방침" onClick={() => setLegal('privacy')} />
         </section>
 
         <section className="card overflow-hidden">
@@ -175,8 +275,9 @@ export function SettingsScreen({
 
         {dataMode === 'demo' && (
           <p className="px-1 text-[10.5px] leading-relaxed text-ink-faint">
-            지금은 데모 버전이에요. Supabase 환경변수를 설정하면 로그인과 데이터가 서버에 저장되고, 여러 기기에서 같은 일정을 볼 수
-            있어요.
+            지금은 데모 버전이에요. 일정·사진은 이 기기 브라우저에만 임시 저장되며, 브라우저 데이터를 지우면 사라져요. 위의{' '}
+            <strong className="font-bold text-ink-soft">일정 백업 파일 저장</strong>으로 미리 보관해 두세요. Supabase 환경변수를
+            설정하면 로그인과 데이터가 서버에 저장되고, 여러 기기에서 같은 일정을 볼 수 있어요.
           </p>
         )}
         <p className="pb-2 text-center text-[10.5px] text-ink-faint">© 2026 MoaPlan · 문의 dkdzlffptm@gmail.com</p>

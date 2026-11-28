@@ -15,7 +15,7 @@ import { BottomNav } from './BottomNav';
 import { usePro } from '../lib/pro';
 import { ProModal } from './ProModal';
 import { useToast } from './ui/Toast';
-import { db } from '../services/db';
+import { db, dataMode } from '../services/db';
 import { navigate } from '../lib/router';
 import { formatDay, formatRange, dday, todayISO } from '../lib/date';
 import type { AppUser, Plan } from '../types';
@@ -97,8 +97,24 @@ export function HomeScreen({
   const [filter, setFilter] = useState<Filter>('all');
   const [proOpen, setProOpen] = useState(false);
   const [stashCount, setStashCount] = useState(0);
+  const [guideOpen, setGuideOpen] = useState(() => {
+    try {
+      return localStorage.getItem('moaplan.guide.v1') !== 'done';
+    } catch {
+      return true;
+    }
+  });
   const toast = useToast();
   const pro = usePro();
+
+  const dismissGuide = () => {
+    setGuideOpen(false);
+    try {
+      localStorage.setItem('moaplan.guide.v1', 'done');
+    } catch {
+      /* 저장을 못 해도 이번 화면에서는 닫힌다 */
+    }
+  };
 
   useEffect(() => {
     let alive = true;
@@ -179,6 +195,55 @@ export function HomeScreen({
           </p>
         </section>
 
+        {guideOpen && plans !== null && plans.length > 0 && (
+          <section className="mt-3 rounded-2xl border border-[#DCE9FF] bg-white p-3.5 shadow-card" data-testid="start-guide">
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <p className="text-[12.5px] font-extrabold text-ink">모아플랜 3단계 시작 가이드</p>
+                <p className="mt-0.5 text-[10.5px] text-ink-mute">샘플 일정으로 1분이면 핵심 기능을 다 써 볼 수 있어요.</p>
+              </div>
+              <button
+                type="button"
+                onClick={dismissGuide}
+                className="rounded-full p-1 text-ink-faint active:bg-[#F2F4F6]"
+                aria-label="시작 가이드 닫기"
+              >
+                ✕
+              </button>
+            </div>
+            <ol className="mt-2 space-y-1.5">
+              {[
+                '샘플 일정을 열어 타임라인과 지도를 봐요',
+                '지도에서 핀을 찍어 장소를 추가해요',
+                '공유 링크로 친구를 초대하고 투표해요',
+              ].map((step, idx) => (
+                <li key={step} className="flex items-start gap-2 text-[11.5px] leading-relaxed text-ink-soft">
+                  <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-brand-50 text-[9px] font-extrabold text-brand">
+                    {idx + 1}
+                  </span>
+                  {step}
+                </li>
+              ))}
+            </ol>
+            <div className="mt-2.5 flex gap-1.5">
+              <button
+                type="button"
+                onClick={() => {
+                  const first = plans[0];
+                  if (first) onOpenPlan(first);
+                  dismissGuide();
+                }}
+                className="flex-1 rounded-xl bg-brand py-2 text-[11.5px] font-bold text-white"
+              >
+                샘플 일정 열어 보기
+              </button>
+              <button type="button" onClick={dismissGuide} className="rounded-xl bg-[#F2F4F6] px-3 py-2 text-[11.5px] font-bold text-ink-soft">
+                확인했어요
+              </button>
+            </div>
+          </section>
+        )}
+
         <button
           type="button"
           onClick={onOpenAi}
@@ -247,7 +312,7 @@ export function HomeScreen({
           </div>
         </div>
 
-        <section className="mt-2.5 space-y-2.5">
+        <section className="mt-1.5 space-y-2.5">
           {plans === null && (
             <>
               {[0, 1, 2].map((i) => (
@@ -286,7 +351,9 @@ export function HomeScreen({
         </section>
 
         <p className="mt-6 text-center text-[10.5px] leading-relaxed text-ink-faint">
-          일정은 자동 저장돼요. 공유 링크로 친구와 함께 볼 수 있어요.
+          {dataMode === 'demo'
+            ? '지금은 데모라 이 기기에 임시 저장돼요. 브라우저 데이터를 지우면 사라지니 마이페이지에서 백업해 두세요.'
+            : '일정은 자동 저장돼요. 공유 링크로 친구와 함께 볼 수 있어요.'}
         </p>
       </main>
 

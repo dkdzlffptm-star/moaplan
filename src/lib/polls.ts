@@ -116,7 +116,14 @@ export function voterSummary(poll: PlanPoll, participants: string[]): {
 }
 
 export function pollWinner(poll: PlanPoll) {
-  return [...poll.options].sort((a, b) => (b.votes || 0) - (a.votes || 0))[0];
+  return pollWinners(poll)[0];
+}
+
+/** 최다 득표 후보 전부 (동점 확인용) */
+export function pollWinners(poll: PlanPoll) {
+  const top = Math.max(0, ...poll.options.map((option) => Number(option.votes) || 0));
+  if (top <= 0) return [];
+  return poll.options.filter((option) => (Number(option.votes) || 0) === top);
 }
 
 export function pollTotal(poll: PlanPoll): number {

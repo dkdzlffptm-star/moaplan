@@ -53,7 +53,11 @@ export interface LeafletMapProps {
   route?: { lat: number; lng: number }[];
   picked?: { lat: number; lng: number } | null;
   onPick?: (lat: number, lng: number) => void;
+  /** 지도 중심이 바뀌었을 때(드래그·줌 후) 알림 */
+  onMove?: (lat: number, lng: number) => void;
   interactive?: boolean;
+  /** 드래그·핀치 줌 허용 여부. false면 페이지 스크롤이 지도에 갇히지 않는다. */
+  draggable?: boolean;
   fit?: 'markers' | 'none';
   height?: number;
   className?: string;
@@ -67,7 +71,9 @@ export function LeafletMap({
   route = [],
   picked = null,
   onPick,
+  onMove,
   interactive = true,
+  draggable,
   fit = 'markers',
   height = 240,
   className = '',
@@ -80,10 +86,13 @@ export function LeafletMap({
   const tileLayerRef = useRef<L.TileLayer | null>(null);
   const lastFitKey = useRef('');
   const pickRef = useRef(onPick);
+  const moveRef = useRef(onMove);
   const [tiles, setTiles] = useState<'loading' | 'ok' | 'error'>('loading');
   const [ready, setReady] = useState(false);
 
   pickRef.current = onPick;
+  moveRef.current = onMove;
+  const canDrag = draggable ?? interactive;
 
   // 지도 생성 (한 번만)
   useEffect(() => {
@@ -91,9 +100,9 @@ export function LeafletMap({
     if (!host) return;
     const map = L.map(host, {
       zoomControl: false,
-      dragging: interactive,
-      touchZoom: interactive,
-      doubleClickZoom: interactive,
+      dragging: canDrag,
+      touchZoom: canDrag,
+      doubleClickZoom: canDrag,
       scrollWheelZoom: false,
       boxZoom: false,
       keyboard: interactive,
@@ -145,6 +154,10 @@ export function LeafletMap({
 
     map.on('click', (event: L.LeafletMouseEvent) => {
       pickRef.current?.(event.latlng.lat, event.latlng.lng);
+    });
+    map.on('moveend', () => {
+      const c = map.getCenter();
+      moveRef.current?.(c.lat, c.lng);
     });
 
     mapRef.current = map;
@@ -257,6 +270,21 @@ export function LeafletMap({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [center.lat, center.lng, zoom, ready]);
 
+  // 드래그 잠금/해제를 동적으로 반영한다.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !ready) return;
+    if (canDrag) {
+      map.dragging.enable();
+      map.touchZoom.enable();
+      map.doubleClickZoom.enable();
+    } else {
+      map.dragging.disable();
+      map.touchZoom.disable();
+      map.doubleClickZoom.disable();
+    }
+  }, [canDrag, ready]);
+
   return (
     <div
       className={`relative isolate overflow-hidden rounded-xl ${className}`}
@@ -265,8 +293,7 @@ export function LeafletMap({
       aria-label={label}
     >
       <div className="mp-map-fallback absolute inset-0" aria-hidden="true" />
-      <div ref={hostRef} className="mp-leaflet absolute inset-0 z-[1]" />
-      {tiles !== 'ok' && (
+      <div ref={hostRef} className="mp-leaflet absolute inset-0 z-[1]" />      {tiles !== 'ok' && (
         <div className="pointer-events-none absolute inset-x-2 top-2 z-[500] rounded-lg bg-white/90 px-2 py-1 text-center text-[10px] font-semibold text-ink-mute shadow-sm">
           {tiles === 'loading' ? '지도 타일 불러오는 중…' : '지도 타일을 불러오지 못해 위치 핀만 표시 중'}
         </div>
