@@ -913,6 +913,17 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
             type="button"
             onClick={() => {
               setMoreOpen(false);
+              setShareOpen(true);
+            }}
+            className="flex w-full items-center gap-3 rounded-xl p-3 text-left active:bg-[#F7F8FA]"
+          >
+            <Share2 size={17} className="text-ink-soft" />
+            <span className="text-[13.5px] font-semibold text-ink">지인에게 공유 (링크·초대)</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setMoreOpen(false);
               void copyLink();
             }}
             className="flex w-full items-center gap-3 rounded-xl p-3 text-left active:bg-[#F7F8FA]"
