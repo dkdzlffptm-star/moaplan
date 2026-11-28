@@ -1,111 +1,332 @@
-import { useEffect, useState } from 'react';
-import { Plus, Vote } from 'lucide-react';
-import type { Plan, PollOption } from '../../types';
+import { useEffect, useMemo, useState } from 'react';
+import { Check, ListChecks, Lock, Plus, RotateCcw, Trash2, Unlock, Vote } from 'lucide-react';
+import type { Plan, PlanPoll } from '../../types';
 import { Sheet } from '../ui/Sheet';
 import { useToast } from '../ui/Toast';
 import { uid } from '../../lib/format';
+import { hasVoted, myBallot, pollTotal, pollWinner, voterSummary, type Voter } from '../../lib/polls';
 
-export function PollCard({
+/**
+ * 일정 안의 투표 목록.
+ * - 단일/복수 선택, 마감·재오픈, 참여자별 투표 완료/미투표 확인
+ * - 1인 1표: 다시 투표하면 이전 표가 빠지고 새 표로 교체된다(표 수 부풀리기 불가).
+ */
+export function PollCards({
   plan,
   day,
+  participants,
+  me,
   onVote,
-  onAddOption,
-  onConfirm,
+  onToggleClosed,
+  onConfirmWinner,
+  onCreate,
 }: {
   plan: Plan;
   day: number;
-  onVote: (optionId: string) => void;
-  onAddOption: () => void;
-  onConfirm: () => void;
+  participants: string[];
+  me: Voter;
+  onVote: (pollId: string, optionIds: string[]) => void;
+  onToggleClosed: (pollId: string, closed: boolean) => void;
+  onConfirmWinner: (pollId: string) => void;
+  onCreate: () => void;
 }) {
-  const poll = plan.poll;
-  if (!poll || poll.options.length === 0) return null;
-  const total = poll.options.reduce((sum, o) => sum + (o.votes || 0), 0) || 1;
-  const sorted = [...poll.options].sort((a, b) => (b.votes || 0) - (a.votes || 0));
-  const winner = sorted[0];
+  const polls = plan.polls ?? [];
+  const [drafts, setDrafts] = useState<Record<string, string[]>>({});
+  const [editing, setEditing] = useState<Record<string, boolean>>({});
+
+  useEffect(() => {
+    setDrafts((prev) => {
+      const next: Record<string, string[]> = {};
+      polls.forEach((poll) => {
+        next[poll.id] = prev[poll.id] ?? [];
+      });
+      return next;
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [polls.map((p) => p.id).join(',')]);
 
   return (
-    <section className="card border border-brand-100 p-3.5" aria-label="후보 장소 투표">
-      <div className="mb-2 flex items-center justify-between gap-2">
-        <span className="flex min-w-0 items-center gap-1 text-[12px] font-extrabold text-ink">
-          <Vote size={14} className="shrink-0 text-brand" />
-          <span className="truncate">{poll.question}</span>
-        </span>
-        <button type="button" onClick={onAddOption} className="flex shrink-0 items-center gap-0.5 text-[11px] font-bold text-brand">
-          <Plus size={11} /> 후보
-        </button>
-      </div>
-      <div className="mb-2.5 space-y-1.5">
-        {poll.options.map((opt) => {
-          const pct = Math.round(((opt.votes || 0) / total) * 100);
-          const top = opt.id === winner.id && opt.votes > 0;
-          return (
-            <button
-              key={opt.id}
-              type="button"
-              onClick={() => onVote(opt.id)}
-              className={`relative w-full overflow-hidden rounded-xl border px-3 py-2 text-left transition active:scale-[0.99] ${
-                top ? 'border-brand bg-brand-50/40' : 'border-[#E5E8EB] bg-[#FAFBFC]'
-              }`}
-              aria-label={`${opt.name}에 투표`}
-            >
-              <span
-                className={`absolute inset-y-0 left-0 ${top ? 'bg-brand-100/80' : 'bg-[#E9EDF2]'} transition-all`}
-                style={{ width: `${pct}%` }}
-                aria-hidden="true"
-              />
-              <span className="relative flex items-center justify-between gap-2 text-[12px]">
-                <span className="truncate font-bold text-ink">
-                  {top ? '🏆 ' : ''}
-                  {opt.name}
+    <div className="space-y-2">
+      {polls.map((poll) => {
+        const total = pollTotal(poll);
+        const winner = pollWinner(poll);
+        const mine = myBallot(poll, me);
+        const voted = hasVoted(poll, me);
+        const summary = voterSummary(poll, participants);
+        const draft = drafts[poll.id] ?? [];
+        const isEditing = editing[poll.id] ?? false;
+        const canVote = !poll.closed && (poll.multi || draft.length <= 1);
+        const pickedNames = poll.options
+          .filter((option) => (mine?.option_ids ?? []).includes(option.id))
+          .map((option) => option.name);
+
+        const togglePick = (optionId: string) => {
+          if (poll.closed || (voted && !isEditing)) return;
+          setDrafts((prev) => {
+            const current = prev[poll.id] ?? [];
+            if (poll.multi) {
+              return {
+                ...prev,
+                [poll.id]: current.includes(optionId)
+                  ? current.filter((id) => id !== optionId)
+                  : [...current, optionId],
+              };
+            }
+            return { ...prev, [poll.id]: [optionId] };
+          });
+        };
+
+        const submit = () => {
+          if (draft.length === 0) return;
+          onVote(poll.id, draft);
+          setEditing((prev) => ({ ...prev, [poll.id]: false }));
+          setDrafts((prev) => ({ ...prev, [poll.id]: [] }));
+        };
+
+        return (
+          <section
+            key={poll.id}
+            className={`card border p-3.5 ${poll.closed ? 'border-[#E5E8EB] bg-[#FAFBFC]' : 'border-brand-100'}`}
+            aria-label={`투표: ${poll.question}`}
+            data-testid="poll-card"
+            data-poll-id={poll.id}
+            data-poll-multi={poll.multi ? 'true' : 'false'}
+            data-poll-closed={poll.closed ? 'true' : 'false'}
+          >
+            <div className="flex items-start gap-1.5">
+              <Vote size={14} className="mt-0.5 shrink-0 text-brand" />
+              <div className="min-w-0 flex-1">
+                <h3 className="text-[13px] font-extrabold leading-snug text-ink">{poll.question}</h3>
+                <div className="mt-1 flex flex-wrap items-center gap-1">
+                  <span
+                    className={`chip border text-[10px] ${
+                      poll.multi
+                        ? 'border-[#D8DBFF] bg-[#EEF0FF] text-[#4B45C6]'
+                        : 'border-brand-200 bg-brand-50 text-brand'
+                    }`}
+                    data-testid="poll-mode-badge"
+                  >
+                    {poll.multi ? '복수 선택' : '단일 선택'}
+                  </span>
+                  {poll.closed && (
+                    <span className="chip border border-[#E5E8EB] bg-[#F2F4F6] text-[10px] text-ink-mute">
+                      <Lock size={9} /> 마감
+                    </span>
+                  )}
+                  <span className="text-[10px] text-ink-faint">총 {total}표 · 1인 1표</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-2.5 space-y-1.5">
+              {poll.options.map((option) => {
+                const pct = total > 0 ? Math.round(((option.votes || 0) / total) * 100) : 0;
+                const top = winner?.id === option.id && option.votes > 0;
+                const chosen = draft.includes(option.id);
+                const myPick = (mine?.option_ids ?? []).includes(option.id);
+                return (
+                  <button
+                    key={option.id}
+                    type="button"
+                    onClick={() => togglePick(option.id)}
+                    disabled={poll.closed || (voted && !isEditing)}
+                    aria-label={`${option.name} 선택`}
+                    aria-pressed={chosen || myPick}
+                    className={`relative w-full overflow-hidden rounded-xl border px-3 py-2 text-left transition ${
+                      chosen || myPick
+                        ? 'border-brand bg-brand-50/60'
+                        : top
+                          ? 'border-brand/40 bg-brand-50/30'
+                          : 'border-[#E5E8EB] bg-[#FAFBFC]'
+                    } ${poll.closed || (voted && !isEditing) ? '' : 'active:scale-[0.99]'}`}
+                  >
+                    <span
+                      className={`absolute inset-y-0 left-0 ${chosen || myPick ? 'bg-brand-100/80' : 'bg-[#E9EDF2]'}`}
+                      style={{ width: `${pct}%` }}
+                      aria-hidden="true"
+                    />
+                    <span className="relative flex items-center justify-between gap-2 text-[12px]">
+                      <span className="flex min-w-0 items-center gap-1">
+                        {(chosen || myPick) && <Check size={12} className="shrink-0 text-brand" />}
+                        <span className="truncate font-bold text-ink">
+                          {top ? '🏆 ' : ''}
+                          {option.name}
+                        </span>
+                        {myPick && <span className="shrink-0 rounded bg-brand px-1 text-[8.5px] font-bold text-white">내 선택</span>}
+                      </span>
+                      <span className={`shrink-0 font-bold ${top ? 'text-brand' : 'text-ink-mute'}`}>
+                        {option.votes || 0}표 ({pct}%)
+                      </span>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="mt-2 flex flex-wrap items-center gap-1.5">
+              {poll.closed ? (
+                <span className="flex items-center gap-1 rounded-lg bg-[#F2F4F6] px-2 py-1 text-[10.5px] font-semibold text-ink-mute">
+                  <Lock size={10} /> 마감됨 · 결과만 볼 수 있어요
                 </span>
-                <span className={`shrink-0 font-bold ${top ? 'text-brand' : 'text-ink-mute'}`}>
-                  {opt.votes || 0}표 ({pct}%)
-                </span>
-              </span>
-            </button>
-          );
-        })}
-      </div>
-      <button type="button" onClick={onConfirm} className="w-full rounded-xl bg-ink py-2 text-[12px] font-bold text-white active:bg-[#2A323C]">
-        1위 &lsquo;{winner.name}&rsquo; Day {day} 일정에 확정하기
+              ) : voted && !isEditing ? (
+                <>
+                  <span
+                    className="flex items-center gap-1 rounded-lg bg-[#E8F7EF] px-2 py-1 text-[10.5px] font-bold text-[#0F8A4B]"
+                    data-testid="poll-voted-state"
+                  >
+                    <Check size={11} /> 투표 완료 · {pickedNames.join(', ') || '선택'}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditing((prev) => ({ ...prev, [poll.id]: true }));
+                      setDrafts((prev) => ({ ...prev, [poll.id]: mine?.option_ids ?? [] }));
+                    }}
+                    className="flex items-center gap-1 rounded-lg bg-[#F2F4F6] px-2 py-1 text-[10.5px] font-semibold text-ink-soft"
+                    data-testid="poll-revote"
+                  >
+                    <RotateCcw size={10} /> 다시 투표하기
+                  </button>
+                </>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    onClick={submit}
+                    disabled={!canVote || draft.length === 0}
+                    className="flex items-center gap-1 rounded-lg bg-brand px-2.5 py-1.5 text-[11px] font-bold text-white disabled:opacity-40"
+                    data-testid="poll-vote-submit"
+                  >
+                    <Vote size={11} /> {draft.length > 0 ? `${draft.length}개 선택 · 투표하기` : '선택지를 골라 주세요'}
+                  </button>
+                  {isEditing && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditing((prev) => ({ ...prev, [poll.id]: false }));
+                        setDrafts((prev) => ({ ...prev, [poll.id]: [] }));
+                      }}
+                      className="rounded-lg bg-[#F2F4F6] px-2 py-1.5 text-[10.5px] font-semibold text-ink-soft"
+                    >
+                      취소
+                    </button>
+                  )}
+                  <span className="text-[9.5px] text-ink-faint">
+                    {poll.multi ? '여러 개 선택 가능 · 다시 투표하면 이전 표는 빠져요' : '하나만 선택 · 다시 투표하면 이전 표는 빠져요'}
+                  </span>
+                </>
+              )}
+              <button
+                type="button"
+                onClick={() => onToggleClosed(poll.id, !poll.closed)}
+                className="ml-auto flex shrink-0 items-center gap-1 rounded-lg border border-[#E5E8EB] bg-white px-2 py-1 text-[10px] font-semibold text-ink-soft"
+                data-testid="poll-toggle-closed"
+              >
+                {poll.closed ? (
+                  <>
+                    <Unlock size={10} /> 재오픈
+                  </>
+                ) : (
+                  <>
+                    <Lock size={10} /> 마감
+                  </>
+                )}
+              </button>
+            </div>
+
+            <div className="mt-2 space-y-1 rounded-xl bg-[#F7F8FA] p-2" data-testid="poll-voter-summary">
+              <p className="text-[10px] font-bold text-[#0F8A4B]">
+                ✅ 투표 완료 {summary.voters.length}명
+                {summary.voters.length > 0 && <span className="ml-1 font-semibold text-ink-soft">{summary.voters.join(', ')}</span>}
+              </p>
+              <p className="text-[10px] font-bold text-[#9A6A00]">
+                ⏳ 미투표 {summary.nonVoters.length}명
+                {summary.nonVoters.length > 0 ? (
+                  <span className="ml-1 font-semibold text-ink-mute">{summary.nonVoters.join(', ')}</span>
+                ) : (
+                  <span className="ml-1 font-semibold text-[#0F8A4B]">모두 투표했어요 🎉</span>
+                )}
+              </p>
+            </div>
+
+            {!poll.closed && winner && winner.votes > 0 && (
+              <button
+                type="button"
+                onClick={() => onConfirmWinner(poll.id)}
+                className="mt-2 w-full rounded-xl bg-ink py-2 text-[11.5px] font-bold text-white active:bg-[#2A323C]"
+              >
+                1위 &lsquo;{winner.name}&rsquo;을(를) Day {day} 일정에 확정하기
+              </button>
+            )}
+          </section>
+        );
+      })}
+
+      <button
+        type="button"
+        onClick={onCreate}
+        className="flex w-full items-center justify-center gap-1.5 rounded-2xl border border-dashed border-brand/40 bg-brand-50/40 py-3 text-[12px] font-bold text-brand"
+        data-testid="poll-create"
+      >
+        <Plus size={14} /> 새 투표 만들기
       </button>
-    </section>
+    </div>
   );
 }
 
-export function PollOptionSheet({
+/** 새 투표 만들기: 질문 + 선택지 자유 입력, 단일/복수 선택 */
+export function PollSheet({
   open,
   onClose,
   onSaved,
 }: {
   open: boolean;
   onClose: () => void;
-  onSaved: (option: PollOption) => Promise<void> | void;
+  onSaved: (poll: PlanPoll) => Promise<void> | void;
 }) {
   const toast = useToast();
-  const [name, setName] = useState('');
-  const [cost, setCost] = useState('25000');
+  const [question, setQuestion] = useState('');
+  const [multi, setMulti] = useState(false);
+  const [options, setOptions] = useState<string[]>(['', '']);
+
+  const reset = () => {
+    setQuestion('');
+    setMulti(false);
+    setOptions(['', '']);
+  };
 
   useEffect(() => {
-    if (!open) return;
-    setName('');
-    setCost('25000');
+    if (open) reset();
   }, [open]);
 
+  const filled = useMemo(() => options.map((o) => o.trim()).filter(Boolean), [options]);
+
   const submit = async () => {
-    if (!name.trim()) {
-      toast.show('후보 장소명을 입력해 주세요.', 'error');
+    if (!question.trim()) {
+      toast.show('투표 질문을 입력해 주세요.', 'error');
       return;
     }
+    if (filled.length < 2) {
+      toast.show('선택지를 2개 이상 입력해 주세요.', 'error');
+      return;
+    }
+    const id = uid('poll');
     await onSaved({
-      id: uid('po'),
-      name: name.trim(),
-      category: 'food',
-      votes: 1,
-      cost: Number(cost) || 0,
+      id,
+      question: question.trim(),
+      multi,
+      closed: false,
+      ballots: [],
+      created_at: new Date().toISOString(),
+      options: filled.map((name, idx) => ({
+        id: `${id}_o${idx + 1}`,
+        name,
+        category: 'etc',
+        votes: 0,
+        cost: 0,
+      })),
     });
-    toast.show('후보 장소를 투표에 올렸어요.', 'success');
+    toast.show(`'${question.trim()}' 투표를 만들었어요.`, 'success');
     onClose();
   };
 
@@ -113,17 +334,93 @@ export function PollOptionSheet({
     <Sheet
       open={open}
       onClose={onClose}
-      title="투표 후보 장소 추가"
-      subtitle="일행이 링크로 들어와 1초 만에 투표할 수 있어요."
+      title="새 투표 만들기"
+      subtitle="질문과 선택지를 자유롭게 정하고, 단일/복수 선택을 고르세요."
       footer={
-        <button type="button" className="btn-primary" onClick={submit}>
-          후보에 올리기
+        <button type="button" className="btn-primary" onClick={submit} data-testid="poll-save">
+          <ListChecks size={16} /> 투표 만들기
         </button>
       }
     >
-      <div className="space-y-3 pb-2">
-        <input className="input" placeholder="후보 장소명 (예: 성수동 수제버거)" value={name} maxLength={30} onChange={(e) => setName(e.target.value)} aria-label="후보 장소명" />
-        <input className="input" type="number" placeholder="예상 비용(원)" value={cost} onChange={(e) => setCost(e.target.value)} aria-label="예상 비용" />
+      <div className="space-y-3.5 pb-2">
+        <div>
+          <label className="label" htmlFor="poll-question">
+            질문
+          </label>
+          <input
+            id="poll-question"
+            className="input"
+            placeholder="예) Day 2 점심 어디서 먹을까요?"
+            value={question}
+            maxLength={60}
+            onChange={(e) => setQuestion(e.target.value)}
+            data-testid="poll-question"
+          />
+        </div>
+
+        <div>
+          <span className="label">선택 방식</span>
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={() => setMulti(false)}
+              aria-pressed={!multi}
+              className={`rounded-xl px-3 py-2.5 text-[12.5px] font-bold ${!multi ? 'bg-ink text-white' : 'bg-[#F2F4F6] text-ink-soft'}`}
+              data-testid="poll-mode-single"
+            >
+              하나만 선택 (단일)
+            </button>
+            <button
+              type="button"
+              onClick={() => setMulti(true)}
+              aria-pressed={multi}
+              className={`rounded-xl px-3 py-2.5 text-[12.5px] font-bold ${multi ? 'bg-[#4B45C6] text-white' : 'bg-[#F2F4F6] text-ink-soft'}`}
+              data-testid="poll-mode-multi"
+            >
+              여러 개 선택 (복수)
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <span className="label">선택지</span>
+          <div className="space-y-2">
+            {options.map((option, idx) => (
+              <div key={idx} className="flex items-center gap-1.5">
+                <input
+                  className="input"
+                  placeholder={`선택지 ${idx + 1}`}
+                  value={option}
+                  maxLength={40}
+                  onChange={(e) =>
+                    setOptions((prev) => prev.map((row, i) => (i === idx ? e.target.value : row)))
+                  }
+                  aria-label={`선택지 ${idx + 1}`}
+                />
+                <button
+                  type="button"
+                  onClick={() => setOptions((prev) => (prev.length > 2 ? prev.filter((_, i) => i !== idx) : prev))}
+                  disabled={options.length <= 2}
+                  className="shrink-0 rounded-lg bg-[#F2F4F6] p-2.5 text-ink-mute disabled:opacity-30"
+                  aria-label={`선택지 ${idx + 1} 삭제`}
+                >
+                  <Trash2 size={14} />
+                </button>
+              </div>
+            ))}
+          </div>
+          <button
+            type="button"
+            onClick={() => setOptions((prev) => [...prev, ''])}
+            className="mt-2 flex w-full items-center justify-center gap-1 rounded-xl border border-dashed border-[#D5DCE4] py-2 text-[11.5px] font-bold text-ink-soft"
+          >
+            <Plus size={13} /> 선택지 추가
+          </button>
+        </div>
+
+        <p className="rounded-xl bg-[#EEF5FF] p-2.5 text-[11px] leading-relaxed text-brand-700">
+          참여자(멤버·공유 지인)는 1인 1표씩만 집계돼요. 다시 투표하면 이전 표가 빠지고 새 선택으로 바뀌어요.
+        </p>
       </div>
     </Sheet>
   );

@@ -51,10 +51,42 @@ export interface PollOption {
   cost: number;
 }
 
+export interface PollBallot {
+  /** 표시용 이름 */
+  voter: string;
+  /** 중복 투표 방지 키 (로그인 사용자 ID) */
+  voter_id?: string;
+  /** 이 사람이 고른 선택지 (복수 선택이면 여러 개) */
+  option_ids: string[];
+  voted_at: string;
+}
+
 export interface PlanPoll {
+  id: string;
   question: string;
   options: PollOption[];
+  /** true = 여러 개 선택(복수), false = 하나만 선택(단일) */
+  multi: boolean;
+  closed: boolean;
+  /** 참여자 1인 1표 기록 — 같은 사람의 표는 항상 교체된다 */
+  ballots: PollBallot[];
+  created_at: string;
 }
+
+export type GuestStatus = 'shared' | 'confirmed' | 'moving' | 'arrived';
+
+/** 공유 링크로 초대한 지인과 약속 라이브 상태 */
+export interface ShareGuest {
+  id: string;
+  name: string;
+  role: string;
+  status: GuestStatus;
+  invited_at: string;
+  confirmed_at?: string;
+}
+
+/** 공개 코스 분류 */
+export type TemplateCategory = 'domestic' | 'overseas' | 'date' | 'food' | 'nature';
 
 export interface PlanPhoto {
   id: string;
@@ -100,12 +132,14 @@ export interface Plan {
   flights: FlightCard[];
   /** 최상단 고정 공용 정보 (숙소 비번·와이파이 등) */
   pinned_info: PinnedInfo[];
-  /** 후보 장소 실시간 투표 */
-  poll: PlanPoll | null;
+  /** 후보 장소·메뉴 실시간 투표 (여러 개 가능) */
+  polls: PlanPoll[];
   /** 장소 카드별 공용 포토북 */
   photos: PlanPhoto[];
   /** 약속 라이브: 멤버 이름 → 준비중/출발함/도착완료 */
   live_status: Record<string, string>;
+  /** 공유 링크로 초대한 지인 (이름·역할·실시간 상태) */
+  share_guests?: ShareGuest[];
   /** 공개 코스 템플릿으로 발행됨 */
   is_public_template: boolean;
   clones_count: number;
@@ -208,6 +242,9 @@ export interface StashItem {
   memo: string;
   cost: number;
   likes: number;
+  /** 지도에서 핀으로 찍은 위치 */
+  lat?: number | null;
+  lng?: number | null;
   created_at: string;
 }
 
@@ -217,6 +254,9 @@ export interface PublicTemplate {
   author: string;
   clones: number;
   tags: string[];
+  category?: TemplateCategory;
+  region?: string;
+  created_at?: string;
   plan: Plan;
   items: PlanItem[];
 }
@@ -257,3 +297,40 @@ export const CURRENCY_RATES: Record<string, { label: string; rate: number; symbo
 };
 
 export const LIVE_STATUSES = ['준비중', '출발함', '도착완료'] as const;
+
+export const GUEST_STATUS_META: Record<GuestStatus, { label: string; short: string; chip: string; dot: string }> = {
+  shared: {
+    label: '공유됨 · 확인 대기',
+    short: '확인 대기',
+    chip: 'bg-[#FFF6E5] text-[#9A6A00] border-[#F5E0AE]',
+    dot: '#D97706',
+  },
+  confirmed: {
+    label: '확인함 · 참여 확정',
+    short: '확인함',
+    chip: 'bg-brand-50 text-brand border-brand-200',
+    dot: '#3186FF',
+  },
+  moving: {
+    label: '이동 중',
+    short: '이동 중',
+    chip: 'bg-[#EEF0FF] text-[#4B45C6] border-[#D8DBFF]',
+    dot: '#6C5CE7',
+  },
+  arrived: {
+    label: '도착',
+    short: '도착',
+    chip: 'bg-[#E8F7EF] text-[#0F8A4B] border-[#BFE8D2]',
+    dot: '#12B76A',
+  },
+};
+
+export const GUEST_STATUS_ORDER: GuestStatus[] = ['shared', 'confirmed', 'moving', 'arrived'];
+
+export const TEMPLATE_CATEGORY_META: Record<TemplateCategory, { label: string; emoji: string }> = {
+  domestic: { label: '국내여행', emoji: '🇰🇷' },
+  overseas: { label: '해외여행', emoji: '✈️' },
+  date: { label: '데이트·나들이', emoji: '💛' },
+  food: { label: '맛집·카페', emoji: '🍽️' },
+  nature: { label: '힐링·자연', emoji: '🌿' },
+};

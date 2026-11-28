@@ -7,7 +7,7 @@
 - 앱 이름: `모아플랜`
 - **웹에서 바로 체험**: <https://dkdzlffptm-star.github.io/moaplan/> (GitHub Pages 배포본)
 - 기술: React 18 + Vite + TypeScript + Tailwind CSS + dnd-kit + Supabase + Capacitor 8
-- 지금 상태: **v3 기능 반영** — 지도 동선·일괄 순서 변경·항공편 카드·휴무일 경고·공용 포토북·공동 보관함·코스 퍼가기까지 **Supabase 없이 데모 모드로 모두 동작** (localStorage)
+- 지금 상태: **v4 기능 반영** — 실제 도로 지도(Leaflet·OpenStreetMap)·지도에서 장소 추가·지인 공유/약속 라이브 자동 반영·투표 고도화(단일/복수·미투표자 확인·1인 1표)·코스 퍼가기 검색/분류/필터/정렬·공동 보관함 지도 핀까지 **Supabase 없이 데모 모드로 모두 동작** (localStorage)
 - 최신 제미나이 개선사항 정리: [`GEMINI_UPDATES.md`](GEMINI_UPDATES.md)
 
 | 홈 | 타임라인 | N빵 정산 |
@@ -82,12 +82,12 @@ npm run preview     # 빌드 결과를 http://localhost:4173 에서 확인
 | --- | --- | --- |
 | 1 | **로그인 & 둘러보기** | Google / 카카오 / 애플 로그인, 게스트 둘러보기, 데모 모드 안내, 약관 동의 문구 |
 | 2 | **홈 (통합 일정 보드)** | `전체 / 일상 / 여행` 필터, D-Day 배지·태그·항목 수, 파란 `AI 10초 코스 생성` 배너, 우측 하단 `+ 새 일정` FAB, `PRO` 배지·설정 |
-| 3 | **타임라인 일정표** | 제목·날짜·공유·더보기, 여행 모드 토글, 날씨·환율 미니 바(수동 환율), `Day 1/2…` 가로 탭 + `+ 일자 추가`, 왼쪽 전용 핸들 드래그 정렬, 카카오맵/구글맵 길찾기, 하단 `일정 / 체크리스트 / N빵 정산` |
-| 4 | **장소 추가 바텀시트** | 장소 검색(자주 찾는 장소 30곳 내장) + `+ 내 장소 직접 입력`(자유 핀), 카테고리·시간·비용·주소·메모 |
+| 3 | **타임라인 일정표** | 제목·날짜·공유·더보기, 여행 모드 토글, 날씨·환율 미니 바, `Day 1/2…` 가로 탭 + `+ 일자 추가`, 드래그 정렬, **실제 도로·강·지명이 보이는 Leaflet 지도(번호 핀·점선 동선·팝업)**, 카카오맵/구글맵 길찾기, 하단 `일정 / 준비물 / N빵 정산 / 포토북` |
+| 4 | **장소 추가(목록·지도)** | 장소 검색(한국·일본 주요 스팟 50곳 내장) + `+ 내 장소 직접 입력`, **`지도에서 장소 추가`** — 지도 탭/OSM 검색/주변 추천으로 핀을 찍고 Day·시간·카테고리·비용·메모를 정해 바로 일정에 추가 |
 | 5 | **AI & 공유 & 정산** | 한 줄/카톡 2탭 AI 코스, `/s/:slug` 읽기 전용 타임라인 + 좋아요 + 복사, N빵 정산 최소 이체 |
-| 6 | **공동보관함 (공동 던져두기 보드)** | 보드 전환·멤버·초대 링크·지역 필터, 인스타 릴스/링크 던져두기, ♥ 같이 가고 싶어요, 선택한 장소로 코스 10초 생성 |
-| 7 | **코스퍼가기 (공개 템플릿)** | 인기 공개 코스 목록·태그·퍼가기 횟수, 내 일정으로 1초 복제, 공유 시트에서 내 코스 공개 발행 |
-| 8 | **일정 상세 v2** | 약속 라이브(상태·+15/+30분 밀기), 항공편 번호 카드(자동 조회·다중 보딩패스·PNR 복사), 고정 공용 정보, 후보 장소 투표, 이동 동선 지도(번호 핀·구간 거리), 영업시간·휴무일 경고, 일괄 순서 변경, 플랜 B, 바우처 지갑, 포토북(WebP 자동압축·장소별 앨범), 예산 대시보드, 영수증 스캔, PDF 요약 일정표 |
+| 6 | **공동보관함 (공동 던져두기 보드)** | 보드 전환·멤버·초대 링크·지역 필터, 인스타 릴스/링크 던져두기, **`지도에서 추가` 모드(지도 핀·보관함 지도)**, ♥ 같이 가고 싶어요, 선택한 장소로 코스 10초 생성(좌표 유지) |
+| 7 | **코스퍼가기 (공개 템플릿)** | **검색(제목·지역·태그·장소명) + 분류 칩(국내·해외·데이트·맛집·힐링) + 필터(기간·예산) + 정렬(인기·최신·비용·기간)**, 0건 빈 상태·필터 초기화, 12개 샘플 코스, 내 일정으로 1초 복제, 공유 시트에서 내 코스 공개 발행 |
+| 8 | **일정 상세 v4** | **지인에게 공유(공유 시트·이름/역할 초대·공유 링크 `#/s/{slug}`)와 약속 라이브 자동 반영(공유됨·확인 대기 → 확인함 → 이동 중 → 도착)**, **투표 고도화(새 투표 만들기·선택지 자유 편집·단일/복수 배지·마감/재오픈·투표 완료/미투표자 명단·1인 1표 교체 투표)**, 항공편 카드, 고정 공용 정보, 실제 지도 동선, 영업시간·휴무일 경고, 일괄 순서, 플랜 B, 바우처, 포토북, 예산 대시보드, 영수증 스캔, PDF 요약 |
 | + | **마이페이지** | 프로필·통계, PRO 요금제 모달(데모 PRO 체험), 약관/개인정보처리방침, 데이터 저장 방식, 로그아웃, 회원 탈퇴(2단계) |
 | + | **웹 문서 페이지** | `/privacy`, `/terms`, `/account-deletion` — Play Console 제출용 공개 URL로 사용 |
 
@@ -138,13 +138,16 @@ work/moaplan/
 │  │  ├─ LegalModal.tsx / LegalPage.tsx / AccountDeletionPage.tsx
 │  │  ├─ stash/StashScreen.tsx      # 공동 던져두기 보드·코스 조합
 │  │  ├─ explore/ExploreScreen.tsx  # 공개 코스 템플릿 퍼가기
+│  │  ├─ map/
+│  │  │  ├─ LeafletMap.tsx   # 실제 지도(OpenStreetMap 타일 + Esri 폴백, 번호 핀·동선·팝업)
+│  │  │  └─ MapPickerSheet.tsx # 지도에서 장소 추가(탭·OSM 검색·주변 추천, 일정/보관함 공용)
 │  │  ├─ plan/
 │  │  │  ├─ PlanScreen.tsx    # 헤더(PDF·공유)·Day 탭·4개 서브 탭·모달 오케스트레이션
 │  │  │  ├─ TimelineTab.tsx   # dnd-kit 정렬 + 카드 액션(좋아요·플랜B·바우처·사진)
-│  │  │  ├─ RouteMap.tsx      # 좌표 기반 SVG 이동 동선 지도
+│  │  │  ├─ RouteMap.tsx      # 실제 Leaflet 이동 동선 지도 + 지도에서 추가 버튼
 │  │  │  ├─ FlightCards.tsx   # 항공편 보딩 카드·고정 공용 정보
-│  │  │  ├─ PollCard.tsx      # 후보 장소 투표
-│  │  │  ├─ LiveBar.tsx       # 약속 라이브·시간 밀기
+│  │  │  ├─ PollCard.tsx      # 투표 목록·새 투표 만들기(단일/복수·마감·1인 1표)
+│  │  │  ├─ LiveBar.tsx       # 약속 라이브(멤버 + 공유 지인 상태)·시간 밀기
 │  │  │  ├─ BulkReorderSheet.tsx # 묶음·최단동선·Day 맞바꾸기·일괄 이동
 │  │  │  ├─ PlanBSheet.tsx / VoucherSheet.tsx / ReceiptScanSheet.tsx
 │  │  │  ├─ PhotobookTab.tsx  # WebP 압축 업로드·장소별 앨범·PRO 게이트
@@ -165,6 +168,8 @@ work/moaplan/
 │  │  ├─ settlement.ts        # 1/N 분배 + 최소 이체 알고리즘
 │  │  ├─ weather.ts           # Open-Meteo + 계절 추정 폴백
 │  │  ├─ geo.ts               # 하버사인 거리·요일/휴무·최단 동선·묶음 이동
+│  │  ├─ geocode.ts           # Nominatim 장소 검색·역지오코딩(실패 시 내장 데이터 폴백)
+│  │  ├─ polls.ts             # 투표 정규화·1인 1표 집계·투표자/미투표자 요약
 │  │  ├─ photobook.ts         # Canvas WebP 압축·샘플 추억 카드
 │  │  ├─ flights.ts           # 편명 프리셋·항공사 추정
 │  │  ├─ pro.ts               # 데모 PRO 체험 상태
@@ -179,6 +184,7 @@ work/moaplan/
 │     ├─ plan-b/index.ts         # 현장 플랜 B 대체 장소 3곳 추천
 │     └─ scan-receipt/index.ts    # 영수증·예약 캡처 비전 인식
 ├─ scripts/verify-ui.mjs      # Playwright 화면·동작 자동 검증 (42개 시나리오)
+├─ scripts/verify-pages.mjs   # GitHub Pages 서브패스 배포 검증 + 신규 기능 15개 시나리오
 ├─ codemagic.yaml             # GitHub 연동 → Android(.aab)·iOS(.ipa) 클라우드 빌드
 ├─ GEMINI_UPDATES.md          # 제미나이 최신 개선사항 원문 정리
 ├─ capacitor.config.ts
@@ -609,7 +615,8 @@ Supabase → Authentication → Sign In / Providers → **Anonymous sign-ins** �
 | --- | --- |
 | `npx tsc --noEmit` | ✅ 오류 0 |
 | `npm run build` | ✅ 성공 (dist 생성) |
-| Playwright 화면 검증 | ✅ **42개 시나리오 통과** · 콘솔/페이지 오류 0 · 실패 요청 0 |
+| Playwright 화면 검증 (`verify:ui`) | ✅ **42개 시나리오 통과** · 콘솔/페이지 오류 0 · 실패 요청 0 |
+| GitHub Pages 배포 검증 (`verify:pages`) | ✅ **42개 시나리오 통과** — 실제 지도 타일·번호 핀·동선, 지도에서 장소 추가, 공유 초대·참여 확인 반영, 투표(복수·마감·1인 1표), 퍼가기 검색/필터/정렬, 보관함 지도 핀→일정 이동 |
 | 스크린샷 (기존) | `preview_login.png`, `preview_home.png`, `preview_timeline.png`, `preview_ai_result.png`, `preview_split.png`, `preview_share.png`, `preview_settings.png`, `preview_pro.png`, `preview_legal_privacy.png`, `preview_delete_step1.png`, `preview_delete_step2.png` 등 |
 | 스크린샷 (v2/v3) | `preview_v2_home.png`, `preview_v2_detail.png`, `preview_v2_stash.png`, `preview_v2_explore.png`, `preview_v2_bulk.png`, `preview_v2_flight.png`, `preview_v2_photobook.png`, `preview_v2_photobook_album.png`, `preview_v2_split_budget.png`, `preview_v2_pdf.png`, `preview_v2_pro.png` |
 

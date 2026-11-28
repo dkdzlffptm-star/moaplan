@@ -28,11 +28,12 @@ import {
   TriangleAlert,
 } from 'lucide-react';
 import { CATEGORY_META, type Plan, type PlanItem } from '../../types';
+import type { Voter } from '../../lib/polls';
 import { won, wonCompact } from '../../lib/format';
 import { coordOf, distanceLabel, haversineKm, isClosedOnDay, weekdayKo } from '../../lib/geo';
 import { RouteMap } from './RouteMap';
 import { FlightCards, PinnedInfoCard } from './FlightCards';
-import { PollCard } from './PollCard';
+import { PollCards } from './PollCard';
 import { LiveBar } from './LiveBar';
 
 function mapUrl(kind: 'kakao' | 'google', query: string): string {
@@ -51,12 +52,15 @@ interface TimelineActions {
   onDeleteFlight: (id: string) => void;
   onCopy: (text: string) => void;
   onEditPinned: () => void;
-  onVotePoll: (optionId: string) => void;
-  onAddPollOption: () => void;
-  onConfirmPoll: () => void;
+  onVotePoll: (pollId: string, optionIds: string[]) => void;
+  onTogglePollClosed: (pollId: string, closed: boolean) => void;
+  onConfirmPoll: (pollId: string) => void;
+  onCreatePoll: () => void;
+  onOpenMapPicker: () => void;
   onOpenBulk: () => void;
   onShift: (delta: number) => void;
   onCycleLive: (name: string) => void;
+  onCycleGuest: (guestId: string) => void;
   onToggleLive: () => void;
   onToggleMap: () => void;
 }
@@ -211,6 +215,8 @@ export function TimelineTab({
   showLive,
   showMap,
   memberNames,
+  participants,
+  me,
   onEdit,
   onAdd,
   onReorder,
@@ -222,6 +228,8 @@ export function TimelineTab({
   showLive: boolean;
   showMap: boolean;
   memberNames: string[];
+  participants: string[];
+  me: Voter;
   onEdit: (item: PlanItem) => void;
   onAdd: () => void;
   onReorder: (orderedIds: string[]) => void;
@@ -264,23 +272,40 @@ export function TimelineTab({
       </div>
 
       {showLive && (
-        <LiveBar plan={plan} members={memberNames} onCycle={actions.onCycleLive} onShift={actions.onShift} />
+        <LiveBar
+          plan={plan}
+          members={memberNames}
+          guests={plan.share_guests ?? []}
+          onCycle={actions.onCycleLive}
+          onCycleGuest={actions.onCycleGuest}
+          onShift={actions.onShift}
+        />
       )}
 
       <FlightCards plan={plan} onAdd={actions.onAddFlight} onDelete={actions.onDeleteFlight} onCopy={actions.onCopy} />
 
       <PinnedInfoCard plan={plan} onEdit={actions.onEditPinned} onCopy={actions.onCopy} />
 
-      <PollCard
+      <PollCards
         plan={plan}
         day={dayIndex}
+        participants={participants}
+        me={me}
         onVote={actions.onVotePoll}
-        onAddOption={actions.onAddPollOption}
-        onConfirm={actions.onConfirmPoll}
+        onToggleClosed={actions.onTogglePollClosed}
+        onConfirmWinner={actions.onConfirmPoll}
+        onCreate={actions.onCreatePoll}
       />
 
       {local.length > 0 && (
-        <RouteMap plan={plan} items={local} day={dayIndex} show={showMap} onToggle={actions.onToggleMap} />
+        <RouteMap
+          plan={plan}
+          items={local}
+          day={dayIndex}
+          show={showMap}
+          onToggle={actions.onToggleMap}
+          onAddPlace={actions.onOpenMapPicker}
+        />
       )}
 
       {loading ? (
@@ -294,9 +319,19 @@ export function TimelineTab({
           <span className="text-[30px]">📍</span>
           <p className="mt-2 text-[14px] font-bold text-ink">이 날은 아직 일정이 없어요</p>
           <p className="mt-1 text-[12px] leading-relaxed text-ink-mute">장소를 추가하면 시간순 타임라인이 만들어져요.</p>
-          <button type="button" onClick={onAdd} className="mt-4 inline-flex items-center gap-1 rounded-xl bg-brand px-4 py-2.5 text-[13px] font-bold text-white">
-            <Plus size={15} /> 첫 장소 추가
-          </button>
+          <div className="mt-4 flex flex-col items-center gap-2">
+            <button type="button" onClick={onAdd} className="inline-flex items-center gap-1 rounded-xl bg-brand px-4 py-2.5 text-[13px] font-bold text-white">
+              <Plus size={15} /> 첫 장소 추가
+            </button>
+            <button
+              type="button"
+              onClick={actions.onOpenMapPicker}
+              className="inline-flex items-center gap-1 rounded-xl border border-brand-200 bg-brand-50 px-4 py-2.5 text-[12.5px] font-bold text-brand"
+              data-testid="map-add-place-empty"
+            >
+              <MapPin size={14} /> 지도에서 장소 선택
+            </button>
+          </div>
         </div>
       ) : (
         <div className="relative">

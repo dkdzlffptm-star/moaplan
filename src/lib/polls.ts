@@ -1,0 +1,124 @@
+import { uid } from './format';
+import type { PlanPoll, PollBallot } from '../types';
+
+export interface Voter {
+  id?: string;
+  name: string;
+}
+
+function normalizeBallot(raw: Partial<PollBallot>): PollBallot {
+  return {
+    voter: String(raw.voter ?? '지인'),
+    voter_id: raw.voter_id,
+    option_ids: Array.isArray(raw.option_ids) ? raw.option_ids.map(String) : [],
+    voted_at: raw.voted_at ?? new Date().toISOString(),
+  };
+}
+
+export function normalizePoll(raw: Partial<PlanPoll>, index = 0): PlanPoll {
+  const options = Array.isArray(raw.options) ? raw.options : [];
+  return {
+    id: raw.id ?? `poll_${index}_${uid('p')}`,
+    question: raw.question ?? '어디로 갈까요?',
+    options: options.map((option, optIdx) => ({
+      id: option.id ?? `po_${index}_${optIdx}`,
+      name: option.name ?? '선택지',
+      category: option.category ?? 'etc',
+      votes: Math.max(0, Number(option.votes ?? 0)),
+      cost: Number(option.cost ?? 0),
+    })),
+    multi: Boolean(raw.multi),
+    closed: Boolean(raw.closed),
+    ballots: (Array.isArray(raw.ballots) ? raw.ballots : []).map(normalizeBallot),
+    created_at: raw.created_at ?? new Date().toISOString(),
+  };
+}
+
+/** 예전 단일 poll 객체와 새 polls 배열을 모두 받아 배열로 만든다. */
+export function normalizePolls(source: { polls?: unknown; poll?: unknown }): PlanPoll[] {
+  const list = Array.isArray(source.polls)
+    ? (source.polls as Partial<PlanPoll>[])
+    : source.poll && typeof source.poll === 'object'
+      ? [source.poll as Partial<PlanPoll>]
+      : [];
+  return list.map((row, idx) => normalizePoll(row, idx));
+}
+
+export function ownerKey(ballot: PollBallot): string {
+  return ballot.voter_id || `name:${ballot.voter}`;
+}
+
+export function voterKey(me: Voter): string {
+  return me.id || `name:${me.name}`;
+}
+
+/** 이 사람이 이미 낸 표 (1인 1표) */
+export function myBallot(poll: PlanPoll, me: Voter): PollBallot | undefined {
+  const key = voterKey(me);
+  return (
+    poll.ballots.find((b) => ownerKey(b) === key) ??
+    poll.ballots.find((b) => b.voter === me.name)
+  );
+}
+
+export function hasVoted(poll: PlanPoll, me: Voter): boolean {
+  return Boolean(myBallot(poll, me));
+}
+
+/**
+ * 한 사람의 표를 반영한다.
+ * - 이미 낸 표가 있으면 그 표를 빼고 새 선택으로 교체한다 (이중 집계 없음).
+ * - 단일 선택이면 1개, 복수 선택이면 고른 만큼만 인정한다.
+ */
+export function castBallot(poll: PlanPoll, me: Voter, optionIds: string[]): PlanPoll {
+  if (poll.closed) return poll;
+  const valid = new Set(poll.options.map((o) => o.id));
+  const picks = [...new Set(optionIds.filter((id) => valid.has(id)))];
+  const chosen = poll.multi ? picks : picks.slice(0, 1);
+  if (chosen.length === 0) return poll;
+
+  const prev = myBallot(poll, me);
+  const counts = new Map(poll.options.map((o) => [o.id, Math.max(0, Number(o.votes) || 0)]));
+  if (prev) {
+    prev.option_ids.forEach((id) => {
+      if (counts.has(id)) counts.set(id, Math.max(0, (counts.get(id) as number) - 1));
+    });
+  }
+  chosen.forEach((id) => counts.set(id, (counts.get(id) ?? 0) + 1));
+
+  const ballots: PollBallot[] = poll.ballots
+    .filter((ballot) => ballot !== prev)
+    .concat({
+      voter: me.name,
+      voter_id: me.id,
+      option_ids: chosen,
+      voted_at: new Date().toISOString(),
+    });
+
+  return {
+    ...poll,
+    options: poll.options.map((option) => ({ ...option, votes: counts.get(option.id) ?? 0 })),
+    ballots,
+  };
+}
+
+/** 참여자별 투표 완료/미투표 상태 */
+export function voterSummary(poll: PlanPoll, participants: string[]): {
+  voters: string[];
+  nonVoters: string[];
+} {
+  const voted = new Set(poll.ballots.map((b) => b.voter));
+  const unique = [...new Set(participants.filter(Boolean))];
+  return {
+    voters: unique.filter((name) => voted.has(name)),
+    nonVoters: unique.filter((name) => !voted.has(name)),
+  };
+}
+
+export function pollWinner(poll: PlanPoll) {
+  return [...poll.options].sort((a, b) => (b.votes || 0) - (a.votes || 0))[0];
+}
+
+export function pollTotal(poll: PlanPoll): number {
+  return poll.options.reduce((sum, option) => sum + (option.votes || 0), 0);
+}

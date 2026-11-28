@@ -5,10 +5,13 @@ import type {
   NewPlanItem,
   Plan,
   PlanItem,
+  ShareGuest,
   StashBoard,
   StashItem,
 } from '../types';
 import { slugify } from '../lib/format';
+import { todayISO } from '../lib/date';
+import { normalizePolls } from '../lib/polls';
 import { supabase } from './supabaseClient';
 import type { AuthProvider, Backend, CreatePlanInput, PlanPatch } from './types';
 
@@ -61,9 +64,10 @@ function normalizePlanRow(row: Record<string, unknown>): Plan {
     budget_krw: typeof plan.budget_krw === 'number' ? plan.budget_krw : 0,
     flights: Array.isArray(plan.flights) ? plan.flights : [],
     pinned_info: Array.isArray(plan.pinned_info) ? plan.pinned_info : [],
-    poll: plan.poll ?? null,
+    polls: normalizePolls(plan as unknown as { polls?: unknown; poll?: unknown }),
     photos: Array.isArray(plan.photos) ? plan.photos : [],
     live_status: plan.live_status ?? {},
+    share_guests: Array.isArray(plan.share_guests) ? plan.share_guests : [],
     is_public_template: Boolean(plan.is_public_template),
     clones_count: Number(plan.clones_count ?? 0),
     checklist: (plan.checklist ?? []).map((c) => ({ ...c, assignee: c.assignee ?? '공통' })),
@@ -126,7 +130,7 @@ async function insertCopiedPlan(source: Plan, authorLabel: string): Promise<Plan
       pinned_info: source.pinned_info ?? [
         { id: crypto.randomUUID(), label: '참고', value: `${authorLabel}님의 공개 코스에서 퍼옴` },
       ],
-      poll: source.poll ?? null,
+      polls: (source.polls ?? []).map((poll) => ({ ...poll, id: crypto.randomUUID(), ballots: [] })),
       photos: [],
       live_status: { [user?.name || '나']: '준비중', 일행: '준비중' },
       is_public_template: false,
@@ -261,7 +265,7 @@ export const supabaseBackend: Backend = {
         budget_krw: input.kind === 'travel' ? 800000 : 150000,
         flights: [],
         pinned_info: [],
-        poll: null,
+        polls: [],
         photos: [],
         live_status: {},
         is_public_template: false,
@@ -388,6 +392,66 @@ export const supabaseBackend: Backend = {
     return mapMember(data as Record<string, unknown>, null);
   },
 
+  async inviteGuest(planId, name, role) {
+    const plan = await this.getPlan(planId);
+    if (!plan) throw new Error('일정을 찾을 수 없어요.');
+    const trimmed = name.trim();
+    if (!trimmed) throw new Error('지인 이름을 입력해 주세요.');
+    const guest: ShareGuest = {
+      id: crypto.randomUUID(),
+      name: trimmed,
+      role: role || '친구',
+      status: 'shared',
+      invited_at: new Date().toISOString(),
+    };
+    const guests = [...(plan.share_guests ?? []).filter((g) => g.name !== trimmed), guest];
+    return this.updatePlan(planId, {
+      share_guests: guests,
+      live_status: { ...(plan.live_status ?? {}), [trimmed]: plan.live_status?.[trimmed] ?? '준비중' },
+    });
+  },
+
+  async joinSharedPlan(slug, name, role = '친구') {
+    const plan = await this.getPlanBySlug(slug);
+    if (!plan) return null;
+    const trimmed = name.trim() || '지인';
+    const today = todayISO();
+    const status: ShareGuest['status'] =
+      plan.start_date <= today && today <= plan.end_date ? 'moving' : 'confirmed';
+    const existing = (plan.share_guests ?? []).find((g) => g.name === trimmed);
+    const guest: ShareGuest = existing
+      ? { ...existing, role: role || existing.role, status }
+      : {
+          id: crypto.randomUUID(),
+          name: trimmed,
+          role,
+          status,
+          invited_at: new Date().toISOString(),
+          confirmed_at: new Date().toISOString(),
+        };
+    const guests = existing
+      ? (plan.share_guests ?? []).map((g) => (g.name === trimmed ? guest : g))
+      : [...(plan.share_guests ?? []), guest];
+    const members = await this.listMembers(plan.id);
+    if (!members.some((m) => m.name === trimmed)) {
+      await this.addMember(plan.id, trimmed);
+    }
+    return this.updatePlan(plan.id, {
+      share_guests: guests,
+      live_status: { ...(plan.live_status ?? {}), [trimmed]: plan.live_status?.[trimmed] ?? '준비중' },
+    });
+  },
+
+  async setGuestStatus(planId, guestId, status) {
+    const plan = await this.getPlan(planId);
+    if (!plan) throw new Error('일정을 찾을 수 없어요.');
+    return this.updatePlan(planId, {
+      share_guests: (plan.share_guests ?? []).map((g) =>
+        g.id === guestId ? { ...g, status } : g,
+      ),
+    });
+  },
+
   async listExpenses(planId) {
     const { data, error } = await client()
       .from('expenses')
@@ -474,6 +538,8 @@ export const supabaseBackend: Backend = {
         memo: input.memo,
         cost: input.cost,
         likes_count: 1,
+        lat: input.lat ?? null,
+        lng: input.lng ?? null,
       })
       .select('*')
       .single();
@@ -490,6 +556,8 @@ export const supabaseBackend: Backend = {
       memo: String(row.memo ?? ''),
       cost: Number(row.cost ?? 0),
       likes: Number(row.likes_count ?? 0),
+      lat: typeof row.lat === 'number' ? row.lat : typeof input.lat === 'number' ? input.lat : null,
+      lng: typeof row.lng === 'number' ? row.lng : typeof input.lng === 'number' ? input.lng : null,
       created_at: String(row.created_at ?? new Date().toISOString()),
     };
   },

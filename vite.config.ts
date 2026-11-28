@@ -38,6 +38,7 @@ export default defineConfig({
         manualChunks: {
           supabase: ['@supabase/supabase-js'],
           dnd: ['@dnd-kit/core', '@dnd-kit/sortable', '@dnd-kit/utilities'],
+          leaflet: ['leaflet'],
         },
       },
     },

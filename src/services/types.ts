@@ -8,6 +8,7 @@ import type {
   PlanItem,
   PlanKind,
   PublicTemplate,
+  ShareGuest,
   StashBoard,
   StashItem,
 } from '../types';
@@ -45,9 +46,10 @@ export type PlanPatch = Partial<
     | 'budget_krw'
     | 'flights'
     | 'pinned_info'
-    | 'poll'
+    | 'polls'
     | 'photos'
     | 'live_status'
+    | 'share_guests'
     | 'is_public_template'
     | 'clones_count'
   >
@@ -66,6 +68,8 @@ export interface AddStashInput {
   source: string;
   memo: string;
   cost: number;
+  lat?: number | null;
+  lng?: number | null;
 }
 
 export interface Backend {
@@ -94,6 +98,13 @@ export interface Backend {
 
   listMembers(planId: string): Promise<Member[]>;
   addMember(planId: string, name: string): Promise<Member>;
+
+  /** 지인에게 일정 공유 링크 보내기(약속 라이브에 '공유됨'으로 등록) */
+  inviteGuest(planId: string, name: string, role: string): Promise<Plan>;
+  /** 공유 링크로 들어온 지인이 참여를 확인하면 약속 라이브에 자동 반영 */
+  joinSharedPlan(slug: string, name: string, role?: string): Promise<Plan | null>;
+  /** 공유 지인의 약속 라이브 상태 변경 */
+  setGuestStatus(planId: string, guestId: string, status: ShareGuest['status']): Promise<Plan>;
 
   listExpenses(planId: string): Promise<Expense[]>;
   addExpense(

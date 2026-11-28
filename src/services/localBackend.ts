@@ -6,11 +6,14 @@ import type {
   Plan,
   PlanItem,
   PublicTemplate,
+  ShareGuest,
   StashBoard,
   StashItem,
 } from '../types';
 import { buildSeed } from '../data/samples';
 import { slugify, uid } from '../lib/format';
+import { todayISO } from '../lib/date';
+import { normalizePolls } from '../lib/polls';
 import type { AddStashInput, AuthProvider, Backend, CreatePlanInput, PlanPatch } from './types';
 
 const STATE_KEY = 'moaplan.demo.state.v2';
@@ -59,9 +62,10 @@ function normalizePlan(raw: Plan): Plan {
     budget_krw: typeof raw.budget_krw === 'number' ? raw.budget_krw : raw.kind === 'travel' ? 800000 : 150000,
     flights: Array.isArray(raw.flights) ? raw.flights : [],
     pinned_info: Array.isArray(raw.pinned_info) ? raw.pinned_info : [],
-    poll: raw.poll ?? null,
+    polls: normalizePolls(raw as unknown as { polls?: unknown; poll?: unknown }),
     photos: Array.isArray(raw.photos) ? raw.photos : [],
     live_status: raw.live_status ?? {},
+    share_guests: Array.isArray(raw.share_guests) ? raw.share_guests : [],
     is_public_template: Boolean(raw.is_public_template),
     clones_count: Number(raw.clones_count ?? 0),
     checklist: (raw.checklist ?? []).map((c) => ({ ...c, assignee: c.assignee ?? '공통' })),
@@ -83,6 +87,20 @@ function normalizeExpense(raw: Expense): Expense {
   return { ...raw, category: raw.category ?? 'etc' };
 }
 
+function normalizeStash(raw: StashItem): StashItem {
+  return {
+    ...raw,
+    lat: typeof raw.lat === 'number' ? raw.lat : null,
+    lng: typeof raw.lng === 'number' ? raw.lng : null,
+  };
+}
+
+/** 오늘이 일정 기간 안이면 지인 상태를 '이동 중'으로 올린다. */
+function guestStatusFor(plan: Plan): ShareGuest['status'] {
+  const today = todayISO();
+  return plan.start_date <= today && today <= plan.end_date ? 'moving' : 'confirmed';
+}
+
 function readState(): DemoState {
   try {
     const raw = localStorage.getItem(STATE_KEY) ?? localStorage.getItem(LEGACY_KEY);
@@ -95,7 +113,7 @@ function readState(): DemoState {
       items: (parsed.items ?? []).map(normalizeItem),
       expenses: (parsed.expenses ?? []).map(normalizeExpense),
       boards: parsed.boards ?? [],
-      stashes: parsed.stashes ?? [],
+      stashes: (parsed.stashes ?? []).map(normalizeStash),
       templates: (parsed.templates ?? []).map((t) => ({
         ...t,
         plan: normalizePlan(t.plan),
@@ -179,9 +197,10 @@ function buildPlan(ownerId: string, input: CreatePlanInput): Plan {
     budget_krw: input.kind === 'travel' ? 800000 : 150000,
     flights: [],
     pinned_info: [],
-    poll: null,
+    polls: [],
     photos: [],
     live_status: {},
+    share_guests: [],
     is_public_template: false,
     clones_count: 0,
     created_at: new Date().toISOString(),
@@ -211,6 +230,13 @@ function copyPlanData(
       ? source.pinned_info.map((p) => ({ ...p, id: uid('pi') }))
       : [{ id: uid('pi'), label: '참고', value: `${author}님의 공개 코스에서 퍼옴` }],
     live_status: { [currentUserName()]: '준비중', 일행: '준비중' },
+    share_guests: [],
+    polls: (source.polls ?? []).map((poll) => ({
+      ...poll,
+      id: uid('poll'),
+      ballots: [],
+      options: poll.options.map((option) => ({ ...option, votes: 0 })),
+    })),
     photos: [],
     created_at: now,
     updated_at: now,
@@ -438,6 +464,85 @@ export function createLocalBackend(): Backend {
       return member;
     },
 
+    async inviteGuest(planId, name, role) {
+      const state = readState();
+      const plan = state.plans.find((p) => p.id === planId);
+      if (!plan) throw new Error('일정을 찾을 수 없어요.');
+      const trimmed = name.trim();
+      if (!trimmed) throw new Error('지인 이름을 입력해 주세요.');
+      const guests = (plan.share_guests ?? []).filter((g) => g.name !== trimmed);
+      const guest: ShareGuest = {
+        id: uid('guest'),
+        name: trimmed,
+        role: role || '친구',
+        status: 'shared',
+        invited_at: new Date().toISOString(),
+      };
+      const updated: Plan = {
+        ...plan,
+        share_guests: [...guests, guest],
+        live_status: { ...(plan.live_status ?? {}), [trimmed]: plan.live_status?.[trimmed] ?? '준비중' },
+        updated_at: new Date().toISOString(),
+      };
+      writeState({ ...state, plans: state.plans.map((p) => (p.id === planId ? updated : p)) });
+      return updated;
+    },
+
+    async joinSharedPlan(slug, name, role = '친구') {
+      const state = readState();
+      const plan = state.plans.find((p) => p.share_slug === slug);
+      if (!plan) return null;
+      const trimmed = name.trim() || '지인';
+      const status = guestStatusFor(plan);
+      const existing = (plan.share_guests ?? []).find((g) => g.name === trimmed);
+      const guest: ShareGuest = existing
+        ? { ...existing, role: role || existing.role, status }
+        : {
+            id: uid('guest'),
+            name: trimmed,
+            role,
+            status,
+            invited_at: new Date().toISOString(),
+            confirmed_at: new Date().toISOString(),
+          };
+      const guests = existing
+        ? (plan.share_guests ?? []).map((g) => (g.name === trimmed ? guest : g))
+        : [...(plan.share_guests ?? []), guest];
+      const updated: Plan = {
+        ...plan,
+        share_guests: guests,
+        live_status: { ...(plan.live_status ?? {}), [trimmed]: plan.live_status?.[trimmed] ?? '준비중' },
+        updated_at: new Date().toISOString(),
+      };
+      const hasMember = state.members.some((m) => m.plan_id === plan.id && m.name === trimmed);
+      const member: Member | null = hasMember
+        ? null
+        : { id: uid('mem'), plan_id: plan.id, name: trimmed, is_me: false };
+      writeState({
+        ...state,
+        plans: state.plans.map((p) => (p.id === plan.id ? updated : p)),
+        members: member ? [...state.members, member] : state.members,
+      });
+      return updated;
+    },
+
+    async setGuestStatus(planId, guestId, status) {
+      const state = readState();
+      const plan = state.plans.find((p) => p.id === planId);
+      if (!plan) throw new Error('일정을 찾을 수 없어요.');
+      const updated: Plan = {
+        ...plan,
+        share_guests: (plan.share_guests ?? []).map((g) =>
+          g.id === guestId
+            ? { ...g, status, confirmed_at: status === 'confirmed' ? new Date().toISOString() : g.confirmed_at }
+            : g,
+        ),
+        updated_at: new Date().toISOString(),
+      };
+      writeState({ ...state, plans: state.plans.map((p) => (p.id === planId ? updated : p)) });
+      return updated;
+    },
+
     async listExpenses(planId) {
       const state = readState();
       return state.expenses.filter((e) => e.plan_id === planId);
@@ -502,6 +607,8 @@ export function createLocalBackend(): Backend {
         memo: input.memo.trim() || '보관함에 저장됨',
         cost: input.cost || 0,
         likes: 1,
+        lat: typeof input.lat === 'number' ? input.lat : null,
+        lng: typeof input.lng === 'number' ? input.lng : null,
         created_at: new Date().toISOString(),
       };
       writeState({ ...state, stashes: [stash, ...state.stashes] });

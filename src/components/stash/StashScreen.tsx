@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { BookmarkPlus, ChevronLeft, Heart, Plus, UserPlus, X } from 'lucide-react';
+import { BookmarkPlus, ChevronLeft, Heart, Map as MapIcon, MapPin, Plus, UserPlus, X } from 'lucide-react';
 import { db } from '../../services/db';
 import { useToast } from '../ui/Toast';
 import { Sheet } from '../ui/Sheet';
@@ -8,6 +8,8 @@ import { BottomNav } from '../BottomNav';
 import { navigate } from '../../lib/router';
 import { CATEGORY_META, type ItemCategory, type StashBoard, type StashItem } from '../../types';
 import { copyText } from '../../lib/format';
+import { LeafletMap, type MapMarker } from '../map/LeafletMap';
+import { MapPickerSheet } from '../map/MapPickerSheet';
 import { addDays, todayISO } from '../../lib/date';
 import type { CreatePlanInput } from '../../services/types';
 
@@ -26,6 +28,8 @@ export function StashScreen({ onBack }: { onBack: () => void }) {
   const [region, setRegion] = useState('전체');
   const [selected, setSelected] = useState<string[]>([]);
   const [addOpen, setAddOpen] = useState(false);
+  const [mapOpen, setMapOpen] = useState(false);
+  const [showBoardMap, setShowBoardMap] = useState(true);
   const [boardOpen, setBoardOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [creating, setCreating] = useState(false);
@@ -54,6 +58,21 @@ export function StashScreen({ onBack }: { onBack: () => void }) {
   );
   const regions = useMemo(() => ['전체', ...new Set(boardStashes.map((s) => s.region))], [boardStashes]);
   const filtered = boardStashes.filter((s) => region === '전체' || s.region === region);
+  const boardPins: MapMarker[] = useMemo(
+    () =>
+      boardStashes
+        .filter((s) => typeof s.lat === 'number' && typeof s.lng === 'number')
+        .map((s) => ({
+          id: s.id,
+          lat: s.lat as number,
+          lng: s.lng as number,
+          label: s.name.slice(0, 1),
+          title: s.name,
+          sub: `${s.region} · ${s.memo}`,
+          tone: 'brand' as const,
+        })),
+    [boardStashes],
+  );
 
   const toggle = (id: string) => setSelected((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
 
@@ -80,7 +99,9 @@ export function StashScreen({ onBack }: { onBack: () => void }) {
           category: s.category,
           memo: `[${s.source}] ${s.memo}`,
           cost: s.cost,
-          is_custom_place: true,
+          is_custom_place: !(typeof s.lat === 'number' && typeof s.lng === 'number'),
+          lat: s.lat ?? null,
+          lng: s.lng ?? null,
         });
       }
       const existing = new Set([(await db.listMembers(plan.id)).map((m) => m.name)].flat());
@@ -100,20 +121,28 @@ export function StashScreen({ onBack }: { onBack: () => void }) {
   return (
     <div className="app-shell relative">
       <header className="safe-top sticky top-0 z-30 border-b border-[#EEF1F5]/70 bg-surface/95 px-4 pb-3 backdrop-blur-md">
-        <div className="flex items-start justify-between gap-2">
-          <div className="flex min-w-0 items-start gap-1">
-            <button type="button" onClick={onBack} className="-ml-2 mt-0.5 rounded-full p-2 text-ink-soft active:bg-[#EBEEF2]" aria-label="뒤로">
-              <ChevronLeft size={20} />
-            </button>
-            <div className="min-w-0">
-              <h1 className="text-[18px] font-extrabold text-ink">공동 던져두기 보드</h1>
-              <p className="mt-0.5 text-[11px] text-ink-mute">커플·친구와 릴스·맛집을 함께 쌓고 바로 코스로 조합</p>
-            </div>
+        <div className="flex items-start gap-1">
+          <button type="button" onClick={onBack} className="-ml-2 mt-0.5 rounded-full p-2 text-ink-soft active:bg-[#EBEEF2]" aria-label="뒤로">
+            <ChevronLeft size={20} />
+          </button>
+          <div className="min-w-0 flex-1">
+            <h1 className="text-[18px] font-extrabold text-ink">공동 던져두기 보드</h1>
+            <p className="mt-0.5 text-[11px] text-ink-mute">커플·친구와 릴스·맛집을 함께 쌓고 바로 코스로 조합</p>
           </div>
+        </div>
+        <div className="mt-2 grid grid-cols-2 gap-1.5">
+          <button
+            type="button"
+            onClick={() => setMapOpen(true)}
+            className="flex items-center justify-center gap-1 rounded-xl border border-brand-200 bg-white py-2 text-[11.5px] font-bold text-brand"
+            data-testid="stash-map-add"
+          >
+            <MapPin size={12} /> 지도에서 추가
+          </button>
           <button
             type="button"
             onClick={() => setAddOpen(true)}
-            className="mt-1 flex shrink-0 items-center gap-1 rounded-full bg-brand px-3 py-1.5 text-[11.5px] font-bold text-white"
+            className="flex items-center justify-center gap-1 rounded-xl bg-brand py-2 text-[11.5px] font-bold text-white"
           >
             <Plus size={12} /> 던져두기
           </button>
@@ -177,6 +206,55 @@ export function StashScreen({ onBack }: { onBack: () => void }) {
       </header>
 
       <main className="flex-1 space-y-2.5 px-4 pb-[calc(env(safe-area-inset-bottom,0px)+92px)] pt-3">
+        {activeBoard && (
+          <section className="card overflow-hidden" data-testid="stash-map-card">
+            <div className="flex items-center justify-between gap-2 border-b border-[#F2F4F6] px-3.5 py-2.5">
+              <span className="flex min-w-0 items-center gap-1.5 text-[12px] font-extrabold text-ink">
+                <MapIcon size={14} className="shrink-0 text-brand" /> 보관함 지도
+                <span className="shrink-0 rounded-full bg-brand-50 px-2 py-0.5 text-[10px] font-bold text-brand">
+                  핀 {boardPins.length}개
+                </span>
+              </span>
+              <div className="flex shrink-0 items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setMapOpen(true)}
+                  className="flex items-center gap-0.5 rounded-lg bg-brand px-2 py-1 text-[10px] font-bold text-white"
+                >
+                  <Plus size={10} /> 지도에서 추가
+                </button>
+                <button type="button" onClick={() => setShowBoardMap((v) => !v)} className="text-[11px] font-bold text-ink-mute">
+                  {showBoardMap ? '접기' : '지도 열기'}
+                </button>
+              </div>
+            </div>
+            {showBoardMap &&
+              (boardPins.length > 0 ? (
+                <LeafletMap
+                  center={{ lat: boardPins[0].lat, lng: boardPins[0].lng }}
+                  markers={boardPins}
+                  height={210}
+                  zoom={13}
+                  fit="markers"
+                  label="보관함 장소 지도"
+                  className="rounded-none"
+                />
+              ) : (
+                <div className="px-4 py-8 text-center">
+                  <p className="text-[12px] font-semibold text-ink">아직 지도에 찍은 장소가 없어요</p>
+                  <p className="mt-0.5 text-[10.5px] text-ink-mute">지도를 탭해 핀을 찍으면 보관함 카드로 바로 저장돼요.</p>
+                  <button
+                    type="button"
+                    onClick={() => setMapOpen(true)}
+                    className="mt-2.5 inline-flex items-center gap-1 rounded-xl border border-brand-200 bg-brand-50 px-3 py-2 text-[11.5px] font-bold text-brand"
+                  >
+                    <MapPin size={12} /> 지도에서 첫 장소 찍기
+                  </button>
+                </div>
+              ))}
+          </section>
+        )}
+
         {selected.length > 0 ? (
           <div className="flex items-center justify-between rounded-2xl border border-brand-200 bg-brand-50 p-3">
             <span className="text-[12px] font-bold text-brand">{selected.length}개 장소 선택됨</span>
@@ -199,9 +277,18 @@ export function StashScreen({ onBack }: { onBack: () => void }) {
           <div className="rounded-2xl border border-dashed border-[#DDE3EA] bg-white/70 px-5 py-10 text-center">
             <span className="text-[28px]">📌</span>
             <p className="mt-2 text-[13px] font-bold text-ink">이 보드에 저장된 장소가 없어요</p>
-            <button type="button" onClick={() => setAddOpen(true)} className="mt-3 rounded-xl bg-brand px-4 py-2 text-[12px] font-bold text-white">
-              + 첫 장소 던져두기
-            </button>
+            <div className="mt-3 flex flex-col items-center gap-2">
+              <button type="button" onClick={() => setAddOpen(true)} className="rounded-xl bg-brand px-4 py-2 text-[12px] font-bold text-white">
+                + 첫 장소 던져두기
+              </button>
+              <button
+                type="button"
+                onClick={() => setMapOpen(true)}
+                className="rounded-xl border border-brand-200 bg-brand-50 px-4 py-2 text-[11.5px] font-bold text-brand"
+              >
+                지도에서 핀 찍어 추가
+              </button>
+            </div>
           </div>
         )}
 
@@ -225,6 +312,11 @@ export function StashScreen({ onBack }: { onBack: () => void }) {
                   <div className="mb-1 flex flex-wrap items-center gap-1.5">
                     <span className="rounded bg-ink px-1.5 py-0.5 text-[9.5px] font-bold text-white">{s.region}</span>
                     <span className={`chip ${meta.badge} text-[10px]`}>{meta.label}</span>
+                    {typeof s.lat === 'number' && (
+                      <span className="chip bg-brand-50 text-[9.5px] font-bold text-brand">
+                        <MapPin size={9} /> 지도 핀
+                      </span>
+                    )}
                     <span className="truncate text-[9.5px] text-ink-faint">
                       {s.added_by}님이 던짐 · {s.source}
                     </span>
@@ -261,6 +353,18 @@ export function StashScreen({ onBack }: { onBack: () => void }) {
       </main>
 
       <BottomNav active="stash" />
+
+      <MapPickerSheet
+        open={mapOpen}
+        mode="stash"
+        boardId={activeBoard?.id ?? ''}
+        existingMarkers={boardPins}
+        onClose={() => setMapOpen(false)}
+        onSaved={async () => {
+          await load();
+          setShowBoardMap(true);
+        }}
+      />
 
       <AddStashSheet
         open={addOpen}

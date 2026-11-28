@@ -105,7 +105,7 @@ export default function App() {
         />
       )}
 
-      {route.name === 'plan' && <PlanScreen planId={route.id} onBack={goHome} />}
+      {route.name === 'plan' && <PlanScreen planId={route.id} onBack={goHome} user={user} />}
 
       {route.name === 'stash' && <StashScreen onBack={goHome} />}
 

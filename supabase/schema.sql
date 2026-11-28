@@ -201,10 +201,14 @@ alter table public.plans add column if not exists photos jsonb not null default 
 alter table public.plans add column if not exists live_status jsonb not null default '{}'::jsonb;
 alter table public.plans add column if not exists is_public_template boolean not null default false;
 alter table public.plans add column if not exists clones_count integer not null default 0;
+alter table public.plans add column if not exists polls jsonb not null default '[]'::jsonb;
+alter table public.plans add column if not exists share_guests jsonb not null default '[]'::jsonb;
 alter table public.plan_items add column if not exists lat double precision;
 alter table public.plan_items add column if not exists lng double precision;
 alter table public.plan_items add column if not exists open_hours text not null default '';
 alter table public.plan_items add column if not exists closed_day text not null default '연중무휴';
+alter table public.stash_items add column if not exists lat double precision;
+alter table public.stash_items add column if not exists lng double precision;
 alter table public.plan_items add column if not exists voucher jsonb;
 alter table public.expenses add column if not exists category text not null default 'etc';
 

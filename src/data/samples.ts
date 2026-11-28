@@ -1,5 +1,6 @@
 import type {
   Expense,
+  PlanPoll,
   Member,
   Plan,
   PlanItem,
@@ -7,6 +8,7 @@ import type {
   PublicTemplate,
   StashBoard,
   StashItem,
+  TemplateCategory,
 } from '../types';
 import { addDays, todayISO } from '../lib/date';
 import { makeSamplePhoto } from '../lib/photobook';
@@ -46,9 +48,10 @@ const basePlan = (over: Partial<Plan> & Pick<Plan, 'id' | 'owner_id' | 'title' |
   budget_krw: over.kind === 'travel' ? 800000 : 150000,
   flights: [],
   pinned_info: [],
-  poll: null,
+  polls: [],
   photos: [],
   live_status: {},
+  share_guests: [],
   is_public_template: false,
   clones_count: 0,
   created_at: now(),
@@ -105,6 +108,41 @@ export function buildSeed(ownerId: string, displayName: string): SeedData {
     },
   ];
 
+
+  /** 시드 투표: 선택지·투표자 명단에서 표 수를 자동 계산한다. */
+  const makePoll = (
+    id: string,
+    question: string,
+    multi: boolean,
+    options: [string, PlanItem['category'], number][],
+    ballots: [string, number[]][],
+  ): PlanPoll => {
+    const opts = options.map(([name, category, cost], idx) => ({
+      id: `${id}_o${idx + 1}`,
+      name,
+      category,
+      cost,
+      votes: 0,
+    }));
+    const rows = ballots.map(([voter, picks]) => ({
+      voter,
+      option_ids: picks.map((pick) => opts[pick].id),
+      voted_at: now(),
+    }));
+    return {
+      id,
+      question,
+      options: opts.map((option) => ({
+        ...option,
+        votes: rows.filter((row) => row.option_ids.includes(option.id)).length,
+      })),
+      multi,
+      closed: false,
+      ballots: rows,
+      created_at: now(),
+    };
+  };
+
   const plans: Plan[] = [
     basePlan({
       id: 'plan_osaka',
@@ -157,15 +195,29 @@ export function buildSeed(ownerId: string, displayName: string): SeedData {
         { id: 'pi_o2', label: '와이파이', value: 'Namba_5G / osaka2026' },
         { id: 'pi_o3', label: '항공편', value: 'KE723 (인천 09:00 출발)' },
       ],
-      poll: {
-        question: 'Day 1 저녁 어디 갈까요?',
-        options: [
-          { id: 'po_o1', name: '도톤보리 야키니쿠', category: 'food', votes: 2, cost: 45000 },
-          { id: 'po_o2', name: '신사이바시 오코노미야키', category: 'food', votes: 1, cost: 22000 },
-          { id: 'po_o3', name: '난바 스시 오마카세', category: 'food', votes: 1, cost: 65000 },
-        ],
-      },
+      polls: [
+        makePoll(
+          'poll_osaka_dinner',
+          'Day 1 저녁 어디 갈까요?',
+          false,
+          [
+            ['도톤보리 야키니쿠', 'food', 45000],
+            ['신사이바시 오코노미야키', 'food', 22000],
+            ['난바 스시 오마카세', 'food', 65000],
+          ],
+          [
+            [displayName, [0]],
+            ['지민', [0]],
+            ['현우', [1]],
+            ['수아', [2]],
+          ],
+        ),
+      ],
       live_status: { [displayName]: '출발함', 지민: '도착완료', 현우: '준비중', 수아: '준비중' },
+      share_guests: [
+        { id: 'g_o1', name: '태호', role: '동료', status: 'arrived', invited_at: now(), confirmed_at: now() },
+        { id: 'g_o2', name: '수진', role: '친구', status: 'moving', invited_at: now(), confirmed_at: now() },
+      ],
       checklist: [
         { id: 'ck_o1', text: '여권 유효기간 6개월 이상 확인', done: true, assignee: '공통' },
         { id: 'ck_o2', text: '유니버설 익스프레스 패스 예약', done: false, assignee: displayName },
@@ -190,14 +242,41 @@ export function buildSeed(ownerId: string, displayName: string): SeedData {
         { id: 'pi_s1', label: '주차장', value: '성수 공영주차장 (시간당 3,000원)' },
         { id: 'pi_s2', label: '팝업 예약명', value: '김민수 / 14:30 입장' },
       ],
-      poll: {
-        question: '저녁 2차 어디로 갈까요?',
-        options: [
-          { id: 'po_s1', name: '성수 뇨끼 & 와인 바', category: 'food', votes: 2, cost: 42000 },
-          { id: 'po_s2', name: '대림창고 옆 숨은 LP 카페', category: 'cafe', votes: 1, cost: 16000 },
-        ],
-      },
+      polls: [
+        makePoll(
+          'poll_seongsu_second',
+          '저녁 2차 어디로 갈까요?',
+          false,
+          [
+            ['성수 뇨끼 & 와인 바', 'food', 42000],
+            ['대림창고 옆 숨은 LP 카페', 'cafe', 16000],
+          ],
+          [
+            [displayName, [0]],
+            ['지훈', [0]],
+            ['지민', [1]],
+          ],
+        ),
+        makePoll(
+          'poll_seongsu_menu',
+          '성수에서 꼭 먹고 싶은 메뉴 (복수 선택)',
+          true,
+          [
+            ['어니언 팬데믹 베이커리', 'cafe', 12000],
+            ['연무장길 트러플 뇨끼', 'food', 26000],
+            ['성수 수제 아이스크림', 'cafe', 7000],
+          ],
+          [
+            [displayName, [0, 1]],
+            ['지민', [1]],
+          ],
+        ),
+      ],
       live_status: { [displayName]: '도착완료', 지민: '출발함' },
+      share_guests: [
+        { id: 'g_s1', name: '지훈', role: '친구', status: 'confirmed', invited_at: now(), confirmed_at: now() },
+        { id: 'g_s2', name: '민서', role: '친구', status: 'shared', invited_at: now() },
+      ],
       checklist: [
         { id: 'ck_s1', text: '어니언 성수 오픈 시간 확인', done: true, assignee: '공통' },
         { id: 'ck_s2', text: '돗자리·보조배터리 챙기기', done: false, assignee: '지민' },
@@ -235,6 +314,7 @@ export function buildSeed(ownerId: string, displayName: string): SeedData {
       exchange_rate: 1,
       budget_krw: 500000,
       live_status: { [displayName]: '준비중', 엄마: '준비중' },
+      share_guests: [{ id: 'g_j1', name: '누나', role: '가족', status: 'shared', invited_at: now() }],
       checklist: [{ id: 'ck_j1', text: '렌터카 예약 확인', done: true, assignee: displayName }],
     }),
   ];
@@ -569,6 +649,8 @@ export function buildSeed(ownerId: string, displayName: string): SeedData {
       memo: '트러플 뇨끼 필수, 5시 오픈런',
       cost: 42000,
       likes: 2,
+      lat: 37.5432,
+      lng: 127.0578,
       created_at: now(),
     },
     {
@@ -582,6 +664,8 @@ export function buildSeed(ownerId: string, displayName: string): SeedData {
       memo: '비 오는 날 실내 분위기 최고',
       cost: 16000,
       likes: 2,
+      lat: 37.5436,
+      lng: 127.0549,
       created_at: now(),
     },
     {
@@ -595,6 +679,8 @@ export function buildSeed(ownerId: string, displayName: string): SeedData {
       memo: '주말 예약제, 무료 시향',
       cost: 0,
       likes: 1,
+      lat: 37.5444,
+      lng: 127.0412,
       created_at: now(),
     },
     {
@@ -608,6 +694,8 @@ export function buildSeed(ownerId: string, displayName: string): SeedData {
       memo: '커스터드 푸딩 오후 3시 매진 주의',
       cost: 9000,
       likes: 3,
+      lat: 34.6712,
+      lng: 135.5058,
       created_at: now(),
     },
     {
@@ -621,6 +709,8 @@ export function buildSeed(ownerId: string, displayName: string): SeedData {
       memo: '현지인만 가는 10석 바 테이블',
       cost: 35000,
       likes: 2,
+      lat: 34.6741,
+      lng: 135.5006,
       created_at: now(),
     },
     {
@@ -634,9 +724,19 @@ export function buildSeed(ownerId: string, displayName: string): SeedData {
       memo: '조용히 독서하기 좋은 곳',
       cost: 15000,
       likes: 1,
+      lat: 37.5623,
+      lng: 126.9254,
       created_at: now(),
     },
   ];
+
+  interface TemplateMeta {
+    category: TemplateCategory;
+    region: string;
+    clones: number;
+    daysAgo: number;
+    tags: string[];
+  }
 
   const templatePlan = (
     id: string,
@@ -645,6 +745,7 @@ export function buildSeed(ownerId: string, displayName: string): SeedData {
     destination: string,
     range: number,
     author: string,
+    meta: TemplateMeta,
   ): Plan =>
     basePlan({
       id,
@@ -656,16 +757,17 @@ export function buildSeed(ownerId: string, displayName: string): SeedData {
       destination,
       share_slug: `${id}-share`,
       is_public_template: true,
-      clones_count: 0,
+      clones_count: meta.clones,
       currency: 'KRW',
       exchange_rate: 1,
+      created_at: new Date(Date.now() - meta.daysAgo * 86400000).toISOString(),
     });
 
-  const tplItems = (
-    planId: string,
-    rows: [number, string, string, PlanItem['category'], string, number][],
-  ): PlanItem[] =>
-    rows.map(([day, time, name, category, memo, cost], idx) => ({
+  /** [day, time, 이름, 카테고리, 메모, 비용, 위도, 경도] */
+  type TemplateRow = [number, string, string, PlanItem['category'], string, number, number?, number?];
+
+  const tplItems = (planId: string, rows: TemplateRow[]): PlanItem[] =>
+    rows.map(([day, time, name, category, memo, cost, lat, lng], idx) => ({
       id: `tpl_${planId}_${idx}`,
       plan_id: planId,
       day_index: day,
@@ -676,18 +778,99 @@ export function buildSeed(ownerId: string, displayName: string): SeedData {
       memo,
       address: '',
       cost,
-      is_custom_place: true,
-      likes: 1,
-      lat: null,
-      lng: null,
+      is_custom_place: false,
+      likes: Math.max(1, 3 - (idx % 3)),
+      lat: typeof lat === 'number' ? lat : null,
+      lng: typeof lng === 'number' ? lng : null,
       open_hours: '',
       closed_day: '연중무휴',
       voucher: null,
     }));
 
-  const tplSeongsu = templatePlan('tpl_seongsu_rain', '비 오는 날 성수동 실내 데이트 5시간', 'daily', '성수동', 0, '성수러버');
-  const tplBusan = templatePlan('tpl_busan', '부산 해운대·광안리 1박 2일 뚜벅이 코스', 'travel', '부산', 1, '부산토박이');
-  const tplTokyo = templatePlan('tpl_tokyo', '도쿄 시부야·시모키타자와 2박 3일 감성 투어', 'travel', '도쿄', 2, '도쿄산책자');
+  const tplSeongsu = templatePlan('tpl_seongsu_rain', '비 오는 날 성수동 실내 데이트 5시간', 'daily', '성수동', 0, '성수러버', {
+    category: 'date',
+    region: '성수동',
+    clones: 142,
+    daysAgo: 5,
+    tags: ['실내데이트', '성수동', '뚜벅이'],
+  });
+  const tplBusan = templatePlan('tpl_busan', '부산 해운대·광안리 1박 2일 뚜벅이 코스', 'travel', '부산', 1, '부산토박이', {
+    category: 'domestic',
+    region: '부산',
+    clones: 289,
+    daysAgo: 12,
+    tags: ['부산1박2일', '오션뷰', '맛집위주'],
+  });
+  const tplTokyo = templatePlan('tpl_tokyo', '도쿄 시부야·시모키타자와 2박 3일 감성 투어', 'travel', '도쿄', 2, '도쿄산책자', {
+    category: 'overseas',
+    region: '도쿄',
+    clones: 315,
+    daysAgo: 3,
+    tags: ['도쿄', '빈티지', '카페투어'],
+  });
+  const tplGangneung = templatePlan('tpl_gangneung', '강릉 커피거리·경포 2박 3일 느긋한 드라이브', 'travel', '강릉', 2, '강릉바다', {
+    category: 'domestic',
+    region: '강릉',
+    clones: 198,
+    daysAgo: 21,
+    tags: ['강릉', '커피거리', '드라이브'],
+  });
+  const tplGyeongju = templatePlan('tpl_gyeongju', '경주 불국사·황리단길 당일치기', 'travel', '경주', 0, '경주산책', {
+    category: 'domestic',
+    region: '경주',
+    clones: 87,
+    daysAgo: 30,
+    tags: ['경주', '당일치기', '한옥'],
+  });
+  const tplJeju = templatePlan('tpl_jeju3', '제주 서쪽·성산 2박 3일 렌터카 코스', 'travel', '제주', 2, '제주한달', {
+    category: 'domestic',
+    region: '제주',
+    clones: 341,
+    daysAgo: 8,
+    tags: ['제주2박3일', '협재', '성산'],
+  });
+  const tplOsaka = templatePlan('tpl_osaka_food', '오사카 미식 1박 2일 먹방 코스', 'travel', '오사카', 1, '난바먹짱', {
+    category: 'overseas',
+    region: '오사카',
+    clones: 264,
+    daysAgo: 1,
+    tags: ['오사카', '먹방', '1박2일'],
+  });
+  const tplDanang = templatePlan('tpl_danang', '다낭·호이안 2박 3일 휴양 & 야시장', 'travel', '다낭', 2, '다낭고수', {
+    category: 'overseas',
+    region: '다낭',
+    clones: 121,
+    daysAgo: 40,
+    tags: ['다낭', '호이안', '리조트'],
+  });
+  const tplYeonnam = templatePlan('tpl_yeonnam_date', '연남동 책바·골목 카페 당일 데이트', 'daily', '연남동', 0, '연남책방', {
+    category: 'date',
+    region: '연남동',
+    clones: 76,
+    daysAgo: 2,
+    tags: ['실내데이트', '연남동', '책바'],
+  });
+  const tplGwangjang = templatePlan('tpl_gwangjang', '광장시장 먹거리 완전정복 3시간', 'daily', '광장시장', 0, '야식대장', {
+    category: 'food',
+    region: '서울 종로',
+    clones: 154,
+    daysAgo: 6,
+    tags: ['광장시장', '먹거리', '야식'],
+  });
+  const tplYangyang = templatePlan('tpl_yangyang', '양양 서피비치 서핑 1박 2일', 'travel', '양양', 1, '서핑버디', {
+    category: 'nature',
+    region: '양양',
+    clones: 93,
+    daysAgo: 15,
+    tags: ['서핑', '양양', '오션뷰'],
+  });
+  const tplSokcho = templatePlan('tpl_sokcho', '속초 설악산·중앙시장 2박 3일 힐링', 'travel', '속초', 2, '설악산객', {
+    category: 'nature',
+    region: '속초',
+    clones: 64,
+    daysAgo: 45,
+    tags: ['속초', '설악산', '온천'],
+  });
 
   const templates: PublicTemplate[] = [
     {
@@ -695,11 +878,14 @@ export function buildSeed(ownerId: string, displayName: string): SeedData {
       author: '성수러버',
       clones: 142,
       tags: ['실내데이트', '성수동', '뚜벅이'],
+      category: 'date',
+      region: '성수동',
+      created_at: tplSeongsu.created_at,
       plan: tplSeongsu,
       items: tplItems('tpl_seongsu_rain', [
-        [1, '13:00', '성수 연무장길 트러플 파스타', 'food', '지하철역 도보 4분', 38000],
-        [1, '15:00', '성수 실내 복합문화전시관', 'sight', '우산 접고 1시간 반 관람', 18000],
-        [1, '17:00', '통창 뷰 LP 로스터리 카페', 'cafe', '빗소리 들으며 드립커피', 16000],
+        [1, '13:00', '성수 연무장길 트러플 파스타', 'food', '지하철역 도보 4분', 38000, 37.541, 127.058],
+        [1, '15:00', '성수 실내 복합문화전시관', 'sight', '우산 접고 1시간 반 관람', 18000, 37.5445, 127.0455],
+        [1, '17:00', '통창 뷰 LP 로스터리 카페', 'cafe', '빗소리 들으며 드립커피', 16000, 37.5434, 127.0557],
       ]),
     },
     {
@@ -707,12 +893,15 @@ export function buildSeed(ownerId: string, displayName: string): SeedData {
       author: '부산토박이',
       clones: 289,
       tags: ['부산1박2일', '오션뷰', '맛집위주'],
+      category: 'domestic',
+      region: '부산',
+      created_at: tplBusan.created_at,
       plan: tplBusan,
       items: tplItems('tpl_busan', [
-        [1, '12:00', '해운대 전통 돼지국밥', 'food', '수육백반 강추', 14000],
-        [1, '14:30', '해운대 블루라인파크 스카이캡슐', 'sight', '미포 → 청사포 사전예약 필수', 35000],
-        [1, '19:00', '광안리 드론쇼 & 오션뷰 회센터', 'food', '토요일 저녁 20시 드론쇼', 45000],
-        [2, '11:00', '전포 카페거리 브런치 & 소품샵', 'cafe', 'KTX 타기 전 여유 코스', 20000],
+        [1, '12:00', '해운대 전통 돼지국밥', 'food', '수육백반 강추', 14000, 35.1587, 129.1604],
+        [1, '14:30', '해운대 블루라인파크 스카이캡슐', 'sight', '미포 → 청사포 사전예약 필수', 35000, 35.156, 129.171],
+        [1, '19:00', '광안리 드론쇼 & 오션뷰 회센터', 'food', '토요일 저녁 20시 드론쇼', 45000, 35.1532, 129.1187],
+        [2, '11:00', '전포 카페거리 브런치 & 소품샵', 'cafe', 'KTX 타기 전 여유 코스', 20000, 35.1583, 129.0635],
       ]),
     },
     {
@@ -720,11 +909,164 @@ export function buildSeed(ownerId: string, displayName: string): SeedData {
       author: '도쿄산책자',
       clones: 315,
       tags: ['도쿄', '빈티지', '카페투어'],
+      category: 'overseas',
+      region: '도쿄',
+      created_at: tplTokyo.created_at,
       plan: tplTokyo,
       items: tplItems('tpl_tokyo', [
-        [1, '13:00', '시부야 스카이 전망대', 'sight', '일몰 시간대 2주 전 예약', 25000],
-        [1, '18:00', '오모테산도 숨은 돈카츠 맛집', 'food', '오픈 20분 전 대기 추천', 24000],
-        [2, '11:30', '시모키타자와 빈티지샵 & 수프카레', 'sight', '골목길 산책 위주 동선', 30000],
+        [1, '13:00', '시부야 스카이 전망대', 'sight', '일몰 시간대 2주 전 예약', 25000, 35.6583, 139.7016],
+        [1, '18:00', '오모테산도 숨은 돈카츠 맛집', 'food', '오픈 20분 전 대기 추천', 24000, 35.6654, 139.7129],
+        [1, '21:00', '시부야 비즈니스 호텔 2박', 'stay', '체크인 15시, 조식 미포함', 320000, 35.6617, 139.7041],
+        [2, '11:30', '시모키타자와 빈티지샵 & 수프카레', 'sight', '골목길 산책 위주 동선', 30000, 35.6616, 139.6683],
+        [3, '10:00', '아사쿠사 센소지 & 니시모노야', 'sight', '기념품은 니시모노야에서', 12000, 35.7148, 139.7967],
+      ]),
+    },
+    {
+      id: 'tpl_gangneung',
+      author: '강릉바다',
+      clones: 198,
+      tags: ['강릉', '커피거리', '드라이브'],
+      category: 'domestic',
+      region: '강릉',
+      created_at: tplGangneung.created_at,
+      plan: tplGangneung,
+      items: tplItems('tpl_gangneung', [
+        [1, '11:00', '안목해변 커피거리', 'cafe', '바다 보이는 2층 창가', 12000, 37.7716, 128.9471],
+        [1, '14:00', '경포대 & 경포호 산책', 'sight', '주차장에서 도보 5분', 0, 37.795, 128.8965],
+        [1, '18:00', '강릉 숙소 2박', 'stay', '오션뷰 펜션', 180000, 37.7519, 128.8761],
+        [2, '09:30', '초당순두부 아침', 'food', '짬뽕순두부 추천', 12000, 37.7899, 128.9146],
+        [2, '13:00', '주문진 수산시장', 'food', '회 포장 후 숙소에서', 35000, 37.8932, 128.8277],
+      ]),
+    },
+    {
+      id: 'tpl_gyeongju',
+      author: '경주산책',
+      clones: 87,
+      tags: ['경주', '당일치기', '한옥'],
+      category: 'domestic',
+      region: '경주',
+      created_at: tplGyeongju.created_at,
+      plan: tplGyeongju,
+      items: tplItems('tpl_gyeongju', [
+        [1, '09:30', '불국사 & 석굴암', 'sight', '오전에 가야 한적해요', 6000, 35.79, 129.332],
+        [1, '12:30', '황리단길 점심 & 카페', 'food', '한옥 카페 2곳 추천', 25000, 35.8353, 129.2105],
+        [1, '15:30', '대릉원·첨성대 산책', 'sight', '노을 시간대가 예뻐요', 3000, 35.8389, 129.2128],
+      ]),
+    },
+    {
+      id: 'tpl_jeju3',
+      author: '제주한달',
+      clones: 341,
+      tags: ['제주2박3일', '협재', '성산'],
+      category: 'domestic',
+      region: '제주',
+      created_at: tplJeju.created_at,
+      plan: tplJeju,
+      items: tplItems('tpl_jeju3', [
+        [1, '11:00', '제주공항 → 렌터카 픽업', 'move', '공항 셔틀 5분', 90000, 33.5104, 126.4914],
+        [1, '14:30', '협재 해변', 'sight', '에메랄드 물색, 주차 5분', 0, 33.3941, 126.2396],
+        [1, '18:00', '제주시 흑돼지 저녁', 'food', '2인 4만원대', 42000, 33.4996, 126.5312],
+        [2, '10:00', '오설록 티뮤지엄', 'cafe', '녹차 아이스크림 필수', 18000, 33.3059, 126.2896],
+        [2, '14:00', '성산일출봉', 'sight', '정상까지 40분', 5000, 33.4587, 126.9423],
+        [2, '18:00', '성산 숙소 2박', 'stay', '오션뷰 게스트하우스', 240000, 33.4628, 126.9364],
+        [3, '10:00', '해녀의집 해물뚝배기', 'food', '웨이팅 20분', 30000, 33.458, 126.936],
+      ]),
+    },
+    {
+      id: 'tpl_osaka_food',
+      author: '난바먹짱',
+      clones: 264,
+      tags: ['오사카', '먹방', '1박2일'],
+      category: 'overseas',
+      region: '오사카',
+      created_at: tplOsaka.created_at,
+      plan: tplOsaka,
+      items: tplItems('tpl_osaka_food', [
+        [1, '11:30', '구로몬 시장 먹거리 투어', 'food', '참치 초밥·타코야키', 22000, 34.665, 135.506],
+        [1, '15:00', '난바 호텔 체크인', 'stay', '짐 보관 후 산책', 160000, 34.666, 135.5012],
+        [1, '18:30', '도톤보리 & 글리코상', 'sight', '해질 무렵 네온', 0, 34.6687, 135.5013],
+        [1, '20:00', '오코노미야키 미즈노', 'food', '웨이팅 30분', 18000, 34.6685, 135.5027],
+        [2, '09:00', '신사이바시 아침 라멘', 'food', '오전 10시 오픈', 12000, 34.6727, 135.5013],
+      ]),
+    },
+    {
+      id: 'tpl_danang',
+      author: '다낭고수',
+      clones: 121,
+      tags: ['다낭', '호이안', '리조트'],
+      category: 'overseas',
+      region: '다낭',
+      created_at: tplDanang.created_at,
+      plan: tplDanang,
+      items: tplItems('tpl_danang', [
+        [1, '14:00', '다낭 리조트 체크인 2박', 'stay', '수영장·조식 포함', 260000, 16.0544, 108.244],
+        [1, '19:00', '한시장 야시장 & 쌀국수', 'food', '현금 준비', 8000, 16.0678, 108.2208],
+        [2, '09:00', '바나힐 골든브릿지', 'sight', '케이블카 왕복 포함', 45000, 15.9977, 107.988],
+        [2, '18:00', '호이안 올드타운 야경', 'sight', '등불 배 타기', 30000, 15.8801, 108.3381],
+        [3, '11:00', '미케비치 브런치', 'cafe', '바다 앞 카페', 15000, 16.0611, 108.2478],
+      ]),
+    },
+    {
+      id: 'tpl_yeonnam_date',
+      author: '연남책방',
+      clones: 76,
+      tags: ['실내데이트', '연남동', '책바'],
+      category: 'date',
+      region: '연남동',
+      created_at: tplYeonnam.created_at,
+      plan: tplYeonnam,
+      items: tplItems('tpl_yeonnam_date', [
+        [1, '14:00', '연남동 독립서점 & 책바', 'cafe', '조용한 2층 자리', 15000, 37.5623, 126.9254],
+        [1, '17:00', '연남 골목 파스타', 'food', '예약 없이 5시 오픈런', 32000, 37.5606, 126.9251],
+        [1, '19:30', '홍대 소품샵 & 디저트', 'sight', '주말 저녁 북적여요', 10000, 37.5563, 126.9236],
+      ]),
+    },
+    {
+      id: 'tpl_gwangjang',
+      author: '야식대장',
+      clones: 154,
+      tags: ['광장시장', '먹거리', '야식'],
+      category: 'food',
+      region: '서울 종로',
+      created_at: tplGwangjang.created_at,
+      plan: tplGwangjang,
+      items: tplItems('tpl_gwangjang', [
+        [1, '17:00', '광장시장 빈대떡', 'food', '줄 긴 집은 맛집', 12000, 37.57, 126.9997],
+        [1, '18:00', '육회 & 마약김밥', 'food', '현금 준비 필수', 26000, 37.5702, 126.9992],
+        [1, '19:00', '익선동 한옥 카페', 'cafe', '디저트로 마무리', 14000, 37.5745, 126.9896],
+      ]),
+    },
+    {
+      id: 'tpl_yangyang',
+      author: '서핑버디',
+      clones: 93,
+      tags: ['서핑', '양양', '오션뷰'],
+      category: 'nature',
+      region: '양양',
+      created_at: tplYangyang.created_at,
+      plan: tplYangyang,
+      items: tplItems('tpl_yangyang', [
+        [1, '11:00', '서피비치 서핑 강습', 'sight', '2시간 초보 클래스', 60000, 37.9492, 128.7566],
+        [1, '16:00', '해변 카페 노을', 'cafe', '선셋 시간대 추천', 9000, 37.9504, 128.7579],
+        [1, '19:00', '양양 숙소 1박', 'stay', '바다 앞 펜션', 120000, 37.9531, 128.7602],
+        [2, '10:00', '죽도해변 산책 & 브런치', 'food', '주차 무료', 18000, 37.971, 128.7575],
+      ]),
+    },
+    {
+      id: 'tpl_sokcho',
+      author: '설악산객',
+      clones: 64,
+      tags: ['속초', '설악산', '온천'],
+      category: 'nature',
+      region: '속초',
+      created_at: tplSokcho.created_at,
+      plan: tplSokcho,
+      items: tplItems('tpl_sokcho', [
+        [1, '13:00', '속초 중앙시장 닭강정', 'food', '줄 서는 집 기준', 20000, 38.205, 128.591],
+        [1, '15:00', '속초 숙소 2박 & 온천', 'stay', '온천 포함', 200000, 38.207, 128.5918],
+        [2, '09:00', '설악산 케이블카', 'sight', '오전 첫 차 권장', 18000, 38.171, 128.465],
+        [2, '14:00', '청초호 호수 산책', 'sight', '자전거 대여 가능', 5000, 38.199, 128.583],
+        [3, '10:00', '영랑호 바다 카페', 'cafe', '호수 전망', 12000, 38.215, 128.573],
       ]),
     },
   ];

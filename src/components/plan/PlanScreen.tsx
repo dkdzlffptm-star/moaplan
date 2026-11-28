@@ -25,10 +25,11 @@ import { TravelBar } from './TravelBar';
 import { BulkReorderSheet } from './BulkReorderSheet';
 import { FlightSheet } from './FlightCards';
 import { PinnedSheet } from './FlightCards';
-import { PollOptionSheet } from './PollCard';
+import { PollSheet } from './PollCard';
 import { PlanBSheet } from './PlanBSheet';
 import { VoucherSheet } from './VoucherSheet';
 import { PrintSummarySheet } from './PrintSummarySheet';
+import { MapPickerSheet } from '../map/MapPickerSheet';
 import { Sheet } from '../ui/Sheet';
 import { Modal } from '../ui/Modal';
 import { Switch } from '../ui/Controls';
@@ -37,9 +38,11 @@ import { ProModal } from '../ProModal';
 import { db, dataMode } from '../../services/db';
 import { addDays, dayCount, formatRange, formatShort } from '../../lib/date';
 import { addMinutes, copyText } from '../../lib/format';
+import { castBallot, pollWinner } from '../../lib/polls';
 import { navigate, shareUrl } from '../../lib/router';
 import { usePro } from '../../lib/pro';
-import type { Expense, Member, Plan, PlanItem, PlanPhoto, Voucher } from '../../types';
+import { GUEST_STATUS_META } from '../../types';
+import type { AppUser, Expense, Member, Plan, PlanItem, PlanPhoto, Voucher } from '../../types';
 import type { PlanPatch } from '../../services/types';
 
 type SubTab = 'timeline' | 'checklist' | 'split' | 'photobook';
@@ -51,7 +54,7 @@ const SUB_TABS: { value: SubTab; label: string; icon: typeof CalendarDays }[] = 
   { value: 'photobook', label: '포토북', icon: Images },
 ];
 
-export function PlanScreen({ planId, onBack }: { planId: string; onBack: () => void }) {
+export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: { planId: string; onBack: () => void; user: AppUser; initialMapPicker?: boolean }) {
   const toast = useToast();
   const pro = usePro();
   const [plan, setPlan] = useState<Plan | null>(null);
@@ -65,6 +68,8 @@ export function PlanScreen({ planId, onBack }: { planId: string; onBack: () => v
   const [showMap, setShowMap] = useState(true);
   const [showLive, setShowLive] = useState(true);
   const [shareOpen, setShareOpen] = useState(false);
+  const [guestName, setGuestName] = useState('');
+  const [guestRole, setGuestRole] = useState('친구');
   const [moreOpen, setMoreOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
@@ -73,7 +78,8 @@ export function PlanScreen({ planId, onBack }: { planId: string; onBack: () => v
   const [bulkOpen, setBulkOpen] = useState(false);
   const [flightOpen, setFlightOpen] = useState(false);
   const [pinnedOpen, setPinnedOpen] = useState(false);
-  const [pollOpen, setPollOpen] = useState(false);
+  const [pollEditorOpen, setPollEditorOpen] = useState(false);
+  const [mapPickerOpen, setMapPickerOpen] = useState(initialMapPicker);
   const [planBItem, setPlanBItem] = useState<PlanItem | null>(null);
   const [voucherItem, setVoucherItem] = useState<PlanItem | null>(null);
   const [printOpen, setPrintOpen] = useState(false);
@@ -108,6 +114,22 @@ export function PlanScreen({ planId, onBack }: { planId: string; onBack: () => v
     void load();
   }, [load]);
 
+  // 공유 지인의 참여/상태 변화를 실시간에 가깝게 반영한다.
+  // (다른 탭의 storage 이벤트 + 15초 주기 갱신)
+  useEffect(() => {
+    const onStorage = (event: StorageEvent) => {
+      if (!event.key || event.key.startsWith('moaplan.demo.state')) void load();
+    };
+    window.addEventListener('storage', onStorage);
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === 'visible') void load();
+    }, 15000);
+    return () => {
+      window.removeEventListener('storage', onStorage);
+      window.clearInterval(timer);
+    };
+  }, [load]);
+
   const days = plan ? dayCount(plan.start_date, plan.end_date) : 1;
 
   useEffect(() => {
@@ -126,6 +148,14 @@ export function PlanScreen({ planId, onBack }: { planId: string; onBack: () => v
   }, [dayItems]);
 
   const memberNames = useMemo(() => members.map((m) => m.name), [members]);
+  const me = useMemo(() => {
+    const memberName = members.find((member) => member.is_me)?.name;
+    return { id: user.id, name: memberName || user.name };
+  }, [members, user.id, user.name]);
+  const participants = useMemo(() => {
+    const names = [...members.map((m) => m.name), ...(plan?.share_guests ?? []).map((g) => g.name)];
+    return [...new Set(names.filter(Boolean))];
+  }, [members, plan?.share_guests]);
   const spent = useMemo(() => expenses.reduce((sum, e) => sum + e.amount, 0), [expenses]);
 
   const patchPlan = async (patch: PlanPatch) => {
@@ -208,6 +238,18 @@ export function PlanScreen({ planId, onBack }: { planId: string; onBack: () => v
     toast.show(`Day ${day} 일정 전체를 ${delta > 0 ? `+${delta}` : delta}분 조정했어요.`, 'success');
   };
 
+  const cycleGuest = (guestId: string) => {
+    if (!plan) return;
+    const guest = (plan.share_guests ?? []).find((g) => g.id === guestId);
+    if (!guest) return;
+    const order = ['shared', 'confirmed', 'moving', 'arrived'] as const;
+    const next = order[(order.indexOf(guest.status) + 1) % order.length];
+    void patchPlan({
+      share_guests: (plan.share_guests ?? []).map((g) => (g.id === guestId ? { ...g, status: next } : g)),
+    });
+    toast.show(`${guest.name}님 상태를 '${next === 'shared' ? '공유됨 · 확인 대기' : next === 'confirmed' ? '확인함' : next === 'moving' ? '이동 중' : '도착'}'으로 바꿨어요.`);
+  };
+
   const cycleLive = (name: string) => {
     if (!plan) return;
     const states = ['준비중', '출발함', '도착완료'];
@@ -217,20 +259,38 @@ export function PlanScreen({ planId, onBack }: { planId: string; onBack: () => v
     toast.show(`${name}님 상태: ${next}`);
   };
 
-  const votePoll = (optionId: string) => {
-    if (!plan?.poll) return;
-    const poll = {
-      ...plan.poll,
-      options: plan.poll.options.map((o) => (o.id === optionId ? { ...o, votes: (o.votes || 0) + 1 } : o)),
-    };
-    void patchPlan({ poll });
-    const picked = poll.options.find((o) => o.id === optionId);
-    toast.show(`'${picked?.name ?? ''}'에 투표했어요.`, 'success');
+  const votePoll = (pollId: string, optionIds: string[]) => {
+    if (!plan) return;
+    const target = (plan.polls ?? []).find((poll) => poll.id === pollId);
+    if (!target) return;
+    if (target.closed) {
+      toast.show('마감된 투표예요. 다시 열린 뒤 투표할 수 있어요.', 'error');
+      return;
+    }
+    const polls = (plan.polls ?? []).map((poll) =>
+      poll.id === pollId ? castBallot(poll, me, optionIds) : poll,
+    );
+    void patchPlan({ polls });
+    const picked = target.options.filter((option) => optionIds.includes(option.id)).map((option) => option.name);
+    toast.show(`${picked.join(', ') || '선택'} · 투표를 저장했어요. (1인 1표)`, 'success');
   };
 
-  const confirmPollWinner = async () => {
-    if (!plan?.poll || plan.poll.options.length === 0) return;
-    const winner = [...plan.poll.options].sort((a, b) => (b.votes || 0) - (a.votes || 0))[0];
+  const togglePollClosed = (pollId: string, closed: boolean) => {
+    if (!plan) return;
+    const polls = (plan.polls ?? []).map((poll) => (poll.id === pollId ? { ...poll, closed } : poll));
+    void patchPlan({ polls });
+    toast.show(closed ? '투표를 마감했어요. 결과만 볼 수 있어요.' : '투표를 다시 열었어요.', 'success');
+  };
+
+  const confirmPollWinner = async (pollId: string) => {
+    if (!plan) return;
+    const poll = (plan.polls ?? []).find((row) => row.id === pollId);
+    if (!poll || poll.options.length === 0) return;
+    const winner = pollWinner(poll);
+    if (!winner || winner.votes <= 0) {
+      toast.show('아직 표가 없어요.', 'error');
+      return;
+    }
     await db.addItem(plan.id, {
       day_index: day,
       time: '18:30',
@@ -239,7 +299,9 @@ export function PlanScreen({ planId, onBack }: { planId: string; onBack: () => v
       memo: `투표 1위(${winner.votes}표)로 확정됨`,
       cost: winner.cost || 0,
     });
-    await db.updatePlan(plan.id, { poll: null });
+    await db.updatePlan(plan.id, {
+      polls: (plan.polls ?? []).map((row) => (row.id === pollId ? { ...row, closed: true } : row)),
+    });
     await load();
     toast.show(`'${winner.name}'을(를) Day ${day} 일정에 확정했어요.`, 'success');
   };
@@ -310,6 +372,52 @@ export function PlanScreen({ planId, onBack }: { planId: string; onBack: () => v
     }
   };
 
+  const inviteGuest = async () => {
+    if (!plan) return;
+    const name = guestName.trim();
+    if (!name) {
+      toast.show('지인 이름을 입력해 주세요.', 'error');
+      return;
+    }
+    try {
+      const updated = await db.inviteGuest(plan.id, name, guestRole);
+      setPlan(updated);
+      const ok = await copyText(shareUrl(updated.share_slug));
+      setGuestName('');
+      toast.show(
+        ok
+          ? `${name}님께 공유 링크를 복사했어요 · 약속 라이브에 '공유됨 · 확인 대기'로 표시돼요.`
+          : `${name}님을 공유 지인으로 등록했어요.`,
+        'success',
+      );
+    } catch (error) {
+      toast.show(error instanceof Error ? error.message : '공유하지 못했어요.', 'error');
+    }
+  };
+
+  const nativeShare = async () => {
+    if (!plan) return;
+    const url = shareUrl(plan.share_slug);
+    const text = `${plan.title} 일정에 초대해요. 모아플랜에서 함께 확인해요.`;
+    try {
+      if (typeof navigator !== 'undefined' && navigator.share) {
+        await navigator.share({ title: plan.title, text, url });
+        toast.show('공유 시트로 일정을 보냈어요.', 'success');
+        return;
+      }
+      const ok = await copyText(url);
+      toast.show(ok ? '공유 링크를 복사했어요. 카톡·문자에 붙여넣어 주세요.' : '복사에 실패했어요.', ok ? 'success' : 'error');
+    } catch {
+      /* 사용자가 공유를 취소한 경우 */
+    }
+  };
+
+  const removeGuest = async (guestId: string) => {
+    if (!plan) return;
+    await patchPlan({ share_guests: (plan.share_guests ?? []).filter((guest) => guest.id !== guestId) });
+    toast.show('공유 지인 목록에서 뺐어요.');
+  };
+
   const copyLink = async () => {
     if (!plan) return;
     const ok = await copyText(shareUrl(plan.share_slug));
@@ -377,11 +485,14 @@ export function PlanScreen({ planId, onBack }: { planId: string; onBack: () => v
     onCopy: (text: string) => void copyValue(text),
     onEditPinned: () => setPinnedOpen(true),
     onVotePoll: votePoll,
-    onAddPollOption: () => setPollOpen(true),
-    onConfirmPoll: () => void confirmPollWinner(),
+    onTogglePollClosed: togglePollClosed,
+    onConfirmPoll: (pollId: string) => void confirmPollWinner(pollId),
+    onCreatePoll: () => setPollEditorOpen(true),
+    onOpenMapPicker: () => setMapPickerOpen(true),
     onOpenBulk: () => setBulkOpen(true),
     onShift: (delta: number) => void shiftTime(delta),
     onCycleLive: cycleLive,
+    onCycleGuest: cycleGuest,
     onToggleLive: () => setShowLive((v) => !v),
     onToggleMap: () => setShowMap((v) => !v),
   };
@@ -499,6 +610,8 @@ export function PlanScreen({ planId, onBack }: { planId: string; onBack: () => v
             showLive={showLive}
             showMap={showMap}
             memberNames={memberNames.length > 0 ? memberNames : [plan.live_status ? Object.keys(plan.live_status)[0] ?? '나' : '나']}
+            participants={participants.length > 0 ? participants : [user.name]}
+            me={me}
             onEdit={openEdit}
             onAdd={openAdd}
             onReorder={reorder}
@@ -588,15 +701,24 @@ export function PlanScreen({ planId, onBack }: { planId: string; onBack: () => v
         }}
       />
 
-      <PollOptionSheet
-        open={pollOpen}
-        onClose={() => setPollOpen(false)}
-        onSaved={async (option) => {
-          await patchPlan({
-            poll: plan.poll
-              ? { ...plan.poll, options: [...plan.poll.options, option] }
-              : { question: '어디로 갈까요?', options: [option] },
-          });
+      <PollSheet
+        open={pollEditorOpen}
+        onClose={() => setPollEditorOpen(false)}
+        onSaved={async (poll) => {
+          await patchPlan({ polls: [...(plan.polls ?? []), poll] });
+        }}
+      />
+
+      <MapPickerSheet
+        open={mapPickerOpen}
+        mode="plan"
+        plan={plan}
+        dayIndex={day}
+        defaultTime={defaultTime}
+        onClose={() => setMapPickerOpen(false)}
+        onSaved={async ({ day: savedDay }) => {
+          await load();
+          setDay(savedDay);
         }}
       />
 
@@ -615,6 +737,80 @@ export function PlanScreen({ planId, onBack }: { planId: string; onBack: () => v
         subtitle="링크를 아는 사람은 이 일정을 보고 장소에 좋아요를 남길 수 있어요."
       >
         <div className="space-y-3 pb-2">
+          <div className="rounded-2xl border border-brand-100 bg-brand-50/40 p-3" data-testid="share-guest-panel">
+            <p className="text-[12.5px] font-extrabold text-ink">지인에게 공유</p>
+            <p className="mt-0.5 text-[10.5px] leading-relaxed text-ink-mute">
+              이름과 역할을 적으면 공유 목록과 약속 라이브에 <strong className="text-brand">공유됨 · 확인 대기</strong>로 바로 올라가요.
+            </p>
+            <div className="mt-2 flex gap-1.5">
+              <input
+                className="input py-2.5 text-[14px]"
+                placeholder="지인 이름 (예: 지민)"
+                value={guestName}
+                maxLength={20}
+                onChange={(e) => setGuestName(e.target.value)}
+                aria-label="공유할 지인 이름"
+                data-testid="share-guest-name"
+              />
+              <select
+                className="input w-[92px] shrink-0 py-2.5 text-[13px]"
+                value={guestRole}
+                onChange={(e) => setGuestRole(e.target.value)}
+                aria-label="지인 역할"
+                data-testid="share-guest-role"
+              >
+                {['친구', '연인', '가족', '동료'].map((role) => (
+                  <option key={role} value={role}>
+                    {role}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="mt-2 grid grid-cols-2 gap-1.5">
+              <button
+                type="button"
+                onClick={() => void inviteGuest()}
+                className="flex items-center justify-center gap-1 rounded-xl bg-brand py-2.5 text-[11.5px] font-bold text-white"
+                data-testid="share-invite"
+              >
+                <Share2 size={12} /> 초대 링크 보내기
+              </button>
+              <button
+                type="button"
+                onClick={() => void nativeShare()}
+                className="flex items-center justify-center gap-1 rounded-xl border border-[#DCE6F5] bg-white py-2.5 text-[11.5px] font-bold text-brand"
+                data-testid="share-native"
+              >
+                <Share2 size={12} /> 공유 시트
+              </button>
+            </div>
+
+            {(plan.share_guests ?? []).length > 0 && (
+              <div className="mt-2.5 space-y-1" data-testid="share-guest-list">
+                <p className="text-[10.5px] font-bold text-ink-soft">공유한 지인 {(plan.share_guests ?? []).length}명</p>
+                {(plan.share_guests ?? []).map((guest) => {
+                  const meta = GUEST_STATUS_META[guest.status];
+                  return (
+                    <div key={guest.id} className="flex items-center gap-1.5 rounded-lg bg-white px-2 py-1.5">
+                      <span className="min-w-0 flex-1 truncate text-[11.5px] font-semibold text-ink">
+                        {guest.name} <span className="text-[10px] font-normal text-ink-faint">· {guest.role}</span>
+                      </span>
+                      <span className={`chip border text-[9.5px] ${meta.chip}`}>{meta.label}</span>
+                      <button
+                        type="button"
+                        onClick={() => void removeGuest(guest.id)}
+                        className="shrink-0 rounded p-0.5 text-ink-faint"
+                        aria-label={`${guest.name} 공유 해제`}
+                      >
+                        <X size={11} />
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
           <div className="flex items-center gap-2 rounded-xl bg-[#F7F8FA] p-2 pl-3">
             <Globe2 size={15} className="shrink-0 text-brand" />
             <span className="min-w-0 flex-1 truncate text-[12px] text-ink-soft">{shareUrl(plan.share_slug)}</span>

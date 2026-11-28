@@ -1,0 +1,479 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Check, Loader2, MapPin, Search, Sparkles, X } from 'lucide-react';
+import { Sheet } from '../ui/Sheet';
+import { useToast } from '../ui/Toast';
+import { LeafletMap, type MapMarker } from './LeafletMap';
+import { db } from '../../services/db';
+import { areaCenter, nearbyPlaces, searchPlaces, type PlaceResult } from '../../data/places';
+import { reverseOsm, searchOsm, type GeoResult } from '../../lib/geocode';
+import { CATEGORY_META, CATEGORY_ORDER, type ItemCategory, type Plan } from '../../types';
+import { addDays, dayCount, formatShort } from '../../lib/date';
+
+type Suggestion =
+  | (PlaceResult & { source: 'local' })
+  | (GeoResult & { category?: ItemCategory });
+
+function regionFromAddress(address: string): string {
+  const parts = address.split(/[\s,]+/).filter(Boolean);
+  if (parts.length === 0) return '기타';
+  const city = parts.find((part) => /(특별시|광역시|도)$/.test(part));
+  const district = parts.find((part) => /(구|군)$/.test(part));
+  const dong = parts.find((part) => /(동|읍|면|리)$/.test(part));
+  const shortCity = city?.replace(/(특별시|광역시)$/, '') ?? '';
+  if (shortCity && district) return `${shortCity} ${district}`;
+  if (district) return district;
+  if (dong) return dong;
+  if (city) return city;
+  return '기타';
+}
+
+export function MapPickerSheet({
+  open,
+  mode,
+  plan,
+  dayIndex = 1,
+  defaultTime = '10:00',
+  boardId,
+  existingMarkers = [],
+  onClose,
+  onSaved,
+}: {
+  open: boolean;
+  mode: 'plan' | 'stash';
+  plan?: Plan | null;
+  dayIndex?: number;
+  defaultTime?: string;
+  boardId?: string;
+  existingMarkers?: MapMarker[];
+  onClose: () => void;
+  onSaved: (result: { name: string; day: number }) => void;
+}) {
+  const toast = useToast();
+  const days = plan ? dayCount(plan.start_date, plan.end_date) : 1;
+  const baseCenter = useMemo(() => areaCenter(plan?.destination ?? ''), [plan?.destination]);
+
+  const [center, setCenter] = useState({ lat: baseCenter.lat, lng: baseCenter.lng });
+  const [pick, setPick] = useState<{ lat: number; lng: number } | null>(null);
+  const [name, setName] = useState('');
+  const [address, setAddress] = useState('');
+  const [category, setCategory] = useState<ItemCategory>('sight');
+  const [memo, setMemo] = useState('');
+  const [cost, setCost] = useState('');
+  const [region, setRegion] = useState('');
+  const [time, setTime] = useState(defaultTime);
+  const [day, setDay] = useState(dayIndex);
+  const [query, setQuery] = useState('');
+  const [remote, setRemote] = useState<GeoResult[]>([]);
+  const [searching, setSearching] = useState(false);
+  const [geoLoading, setGeoLoading] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const nameTouched = useRef(false);
+
+  useEffect(() => {
+    if (!open) return;
+    setName('');
+    setAddress('');
+    setMemo('');
+    setCost('');
+    setQuery('');
+    setRemote([]);
+    setPick(null);
+    setGeoLoading(false);
+    setSaving(false);
+    setCategory(mode === 'stash' ? 'food' : 'sight');
+    setTime(defaultTime);
+    setDay(dayIndex);
+    setRegion('');
+    setCenter({ lat: baseCenter.lat, lng: baseCenter.lng });
+    nameTouched.current = false;
+  }, [open, mode, defaultTime, dayIndex, baseCenter.lat, baseCenter.lng]);
+
+  const localResults = useMemo(() => searchPlaces(query, 5), [query]);
+
+  useEffect(() => {
+    const q = query.trim();
+    if (!open || q.length < 2) {
+      setRemote([]);
+      setSearching(false);
+      return;
+    }
+    let alive = true;
+    const timer = window.setTimeout(async () => {
+      setSearching(true);
+      const rows = await searchOsm(q, { lat: center.lat, lng: center.lng });
+      if (!alive) return;
+      setRemote(rows);
+      setSearching(false);
+    }, 550);
+    return () => {
+      alive = false;
+      window.clearTimeout(timer);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [query, open]);
+
+  const handleMapPick = async (lat: number, lng: number) => {
+    setPick({ lat, lng });
+    setAddress(`${lat.toFixed(5)}, ${lng.toFixed(5)}`);
+    setGeoLoading(true);
+    const found = await reverseOsm(lat, lng);
+    setGeoLoading(false);
+    if (found) {
+      setAddress(found.address);
+      if (!nameTouched.current || !name.trim()) {
+        const generic = /(동|구|시|읍|면|리)$/.test(found.name) || found.name.length <= 2;
+        setName(generic ? `${found.name} 근처` : found.name);
+      }
+      if (mode === 'stash') setRegion((prev) => prev || regionFromAddress(found.address));
+    } else if (!nameTouched.current) {
+      setName('지도에서 고른 장소');
+    }
+  };
+
+  const selectSuggestion = (row: Suggestion) => {
+    setPick({ lat: row.lat, lng: row.lng });
+    setCenter({ lat: row.lat, lng: row.lng });
+    setName(row.name);
+    setAddress(row.address);
+    if (row.source === 'local') setCategory(row.category);
+    if (mode === 'stash') setRegion((prev) => prev || regionFromAddress(row.address));
+    nameTouched.current = true;
+    setQuery('');
+    setRemote([]);
+  };
+
+  const nearby = useMemo(() => {
+    const anchor = pick ?? center;
+    return nearbyPlaces(anchor.lat, anchor.lng, 5);
+  }, [pick, center]);
+
+  const save = async () => {
+    if (!pick) {
+      toast.show('지도를 탭해 위치를 먼저 골라 주세요.', 'error');
+      return;
+    }
+    if (!name.trim()) {
+      toast.show('장소명을 입력해 주세요.', 'error');
+      return;
+    }
+    setSaving(true);
+    try {
+      if (mode === 'plan' && plan) {
+        await db.addItem(plan.id, {
+          day_index: day,
+          time: time || '10:00',
+          title: name.trim(),
+          category,
+          memo: memo.trim(),
+          address: address.trim(),
+          cost: Number(cost.replace(/[^0-9]/g, '')) || 0,
+          is_custom_place: false,
+          lat: pick.lat,
+          lng: pick.lng,
+        });
+        toast.show(`Day ${day} ${time}에 '${name.trim()}'을(를) 지도에서 추가했어요.`, 'success');
+      } else {
+        if (!boardId) throw new Error('보관함을 찾을 수 없어요.');
+        await db.addStash({
+          board_id: boardId,
+          name: name.trim(),
+          region: region.trim() || regionFromAddress(address) || '기타',
+          category,
+          source: '지도 핀',
+          memo: memo.trim() || '지도에서 찍은 장소',
+          cost: Number(cost.replace(/[^0-9]/g, '')) || 0,
+          lat: pick.lat,
+          lng: pick.lng,
+        });
+        toast.show(`'${name.trim()}'을(를) 지도 핀으로 보관함에 저장했어요.`, 'success');
+      }
+      onSaved({ name: name.trim(), day });
+      onClose();
+    } catch (error) {
+      toast.show(error instanceof Error ? error.message : '저장하지 못했어요.', 'error');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const markers: MapMarker[] = existingMarkers;
+
+  const suggestions: Suggestion[] = [
+    ...localResults.map((row) => ({ ...row, source: 'local' as const })),
+    ...remote.filter((row) => !localResults.some((local) => Math.abs(local.lat - row.lat) < 0.0002 && Math.abs(local.lng - row.lng) < 0.0002)),
+  ];
+
+  return (
+    <Sheet
+      open={open}
+      onClose={onClose}
+      title={mode === 'plan' ? '지도에서 장소 추가' : '지도에서 보관함에 추가'}
+      subtitle={
+        mode === 'plan'
+          ? '지도를 탭하거나 검색해서 핀을 찍으면 그 자리에 일정 장소가 추가돼요.'
+          : '지도에서 핀을 찍고 메모·카테고리를 적어 공동 보관함에 바로 저장해요.'
+      }
+      footer={
+        <div className="space-y-1.5">
+          <button
+            type="button"
+            className="btn-primary"
+            disabled={saving || !pick || !name.trim()}
+            onClick={save}
+            data-testid="map-picker-save"
+          >
+            <MapPin size={16} />
+            {saving
+              ? '저장 중…'
+              : mode === 'plan'
+                ? `Day ${day} ${time} 일정에 추가`
+                : '공동 보관함에 저장'}
+          </button>
+          <p className="text-center text-[10.5px] text-ink-faint">
+            {pick ? `${pick.lat.toFixed(5)}, ${pick.lng.toFixed(5)}` : '아직 위치를 고르지 않았어요'} · 지도 데이터 © OpenStreetMap
+          </p>
+        </div>
+      }
+    >
+      <div className="space-y-3 pb-2" data-testid="map-picker" data-picker-mode={mode}>
+        <div className="relative">
+          <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-faint" />
+          <input
+            className="input pl-9 pr-9"
+            placeholder="장소·주소 검색 (예: 경복궁, 성수 카페)"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            aria-label="지도 장소 검색"
+            data-testid="map-picker-search"
+            autoComplete="off"
+          />
+          {query && (
+            <button
+              type="button"
+              onClick={() => setQuery('')}
+              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-ink-faint"
+              aria-label="검색어 지우기"
+            >
+              <X size={14} />
+            </button>
+          )}
+        </div>
+
+        {query.trim().length > 0 && (
+          <div className="max-h-[168px] space-y-0.5 overflow-y-auto rounded-xl border border-[#EEF1F5] bg-white p-1">
+            {suggestions.length === 0 && (
+              <p className="px-3 py-4 text-center text-[11.5px] text-ink-mute">
+                {searching ? '지도에서 검색 중…' : '검색 결과가 없어요. 지도를 직접 탭해 보세요.'}
+              </p>
+            )}
+            {suggestions.map((row) => (
+              <button
+                key={row.id}
+                type="button"
+                onClick={() => selectSuggestion(row)}
+                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left active:bg-[#F7F8FA]"
+                data-testid="map-picker-result"
+              >
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#F2F4F6] text-[13px]">
+                  {row.category ? CATEGORY_META[row.category].emoji : '🌐'}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[12.5px] font-semibold text-ink">{row.name}</span>
+                  <span className="block truncate text-[10.5px] text-ink-mute">{row.address}</span>
+                </span>
+                <span className="shrink-0 text-[9px] font-bold text-ink-faint">{row.source === 'local' ? '추천' : 'OSM'}</span>
+              </button>
+            ))}
+            {searching && (
+              <p className="flex items-center gap-1 px-3 py-1.5 text-[10.5px] text-ink-faint">
+                <Loader2 size={11} className="animate-spin" /> OpenStreetMap 검색 중…
+              </p>
+            )}
+          </div>
+        )}
+
+        <LeafletMap
+          center={center}
+          zoom={baseCenter.zoom}
+          markers={markers}
+          picked={pick}
+          onPick={(lat, lng) => void handleMapPick(lat, lng)}
+          fit="none"
+          height={264}
+          label="장소를 고르는 지도"
+          className="border border-[#E9EDF2]"
+        />
+
+        <div className="flex items-center justify-between gap-2 rounded-xl bg-[#F7F8FA] px-3 py-2">
+          <p className="min-w-0 truncate text-[11px] text-ink-mute">
+            {pick ? (
+              <>
+                <strong className="text-ink">선택 위치</strong> · {geoLoading ? '주소 확인 중…' : address || '지도 핀'}
+              </>
+            ) : (
+              '지도를 탭하면 그 위치에 핀이 꽂혀요'
+            )}
+          </p>
+          {pick && <Check size={15} className="shrink-0 text-[#0F8A4B]" />}
+        </div>
+
+        <div>
+          <p className="mb-1.5 flex items-center gap-1 text-[11px] font-bold text-ink-mute">
+            <Sparkles size={11} className="text-brand" /> 주변 추천 스팟
+          </p>
+          <div className="no-scrollbar flex gap-1.5 overflow-x-auto pb-1">
+            {nearby.map((place) => (
+              <button
+                key={place.id}
+                type="button"
+                onClick={() => selectSuggestion({ ...place, source: 'local' })}
+                className="shrink-0 rounded-full border border-[#E5E8EB] bg-white px-2.5 py-1.5 text-[11px] font-semibold text-ink-soft"
+              >
+                {CATEGORY_META[place.category].emoji} {place.name}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="space-y-3 border-t border-[#F2F4F6] pt-3">
+          <div>
+            <label className="label" htmlFor="map-picker-name">
+              장소명
+            </label>
+            <input
+              id="map-picker-name"
+              className="input"
+              placeholder="지도에서 고른 장소 이름"
+              value={name}
+              maxLength={40}
+              onChange={(e) => {
+                nameTouched.current = true;
+                setName(e.target.value);
+              }}
+              data-testid="map-picker-name"
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-2">
+            <div>
+              <label className="label" htmlFor="map-picker-address">
+                주소 <span className="font-normal text-ink-faint">(선택)</span>
+              </label>
+              <input
+                id="map-picker-address"
+                className="input"
+                placeholder="지도 주소"
+                value={address}
+                onChange={(e) => setAddress(e.target.value)}
+                data-testid="map-picker-address"
+              />
+            </div>
+            <div>
+              <label className="label" htmlFor="map-picker-cost">
+                예상 비용 <span className="font-normal text-ink-faint">(원)</span>
+              </label>
+              <input
+                id="map-picker-cost"
+                className="input text-right"
+                inputMode="numeric"
+                placeholder="0"
+                value={cost}
+                onChange={(e) => setCost(e.target.value)}
+              />
+            </div>
+          </div>
+
+          <div>
+            <span className="label">카테고리</span>
+            <div className="grid grid-cols-3 gap-1.5">
+              {CATEGORY_ORDER.filter((key) => (mode === 'stash' ? key !== 'move' : true)).map((key) => {
+                const meta = CATEGORY_META[key];
+                const active = category === key;
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => setCategory(key)}
+                    aria-pressed={active}
+                    className={`rounded-xl px-1.5 py-2 text-[11.5px] font-semibold ${
+                      active ? 'bg-ink text-white shadow-sm' : 'bg-[#F2F4F6] text-ink-soft'
+                    }`}
+                  >
+                    {meta.emoji} {meta.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {mode === 'plan' ? (
+            <div className="grid grid-cols-2 gap-2">
+              <div>
+                <span className="label">Day</span>
+                <div className="no-scrollbar flex gap-1 overflow-x-auto pb-0.5">
+                  {Array.from({ length: days }, (_, idx) => idx + 1).map((d) => (
+                    <button
+                      key={d}
+                      type="button"
+                      onClick={() => setDay(d)}
+                      className={`shrink-0 rounded-lg px-2.5 py-2 text-[11px] font-bold ${
+                        day === d ? 'bg-brand text-white' : 'bg-[#F2F4F6] text-ink-soft'
+                      }`}
+                    >
+                      D{d}
+                      <span className="ml-0.5 text-[9px] font-medium opacity-70">
+                        {formatShort(addDays(plan?.start_date ?? '', d - 1))}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div>
+                <label className="label" htmlFor="map-picker-time">
+                  시간
+                </label>
+                <input
+                  id="map-picker-time"
+                  type="time"
+                  className="input px-3"
+                  value={time}
+                  onChange={(e) => setTime(e.target.value)}
+                  data-testid="map-picker-time"
+                />
+              </div>
+            </div>
+          ) : (
+            <div>
+              <label className="label" htmlFor="map-picker-region">
+                지역
+              </label>
+              <input
+                id="map-picker-region"
+                className="input"
+                placeholder="예: 성수동, 오사카"
+                value={region}
+                onChange={(e) => setRegion(e.target.value)}
+                data-testid="map-picker-region"
+              />
+            </div>
+          )}
+
+          <div>
+            <label className="label" htmlFor="map-picker-memo">
+              메모 <span className="font-normal text-ink-faint">(선택)</span>
+            </label>
+            <input
+              id="map-picker-memo"
+              className="input"
+              placeholder={mode === 'plan' ? '예) 웨이팅 30분, 2층 창가' : '예) 트러플 뇨끼 필수'}
+              value={memo}
+              maxLength={120}
+              onChange={(e) => setMemo(e.target.value)}
+              data-testid="map-picker-memo"
+            />
+          </div>
+        </div>
+      </div>
+    </Sheet>
+  );
+}

@@ -1,18 +1,25 @@
-import { Radio } from 'lucide-react';
-import type { Plan } from '../../types';
-import { LIVE_STATUSES } from '../../types';
+import { Radio, Share2 } from 'lucide-react';
+import type { Plan, ShareGuest } from '../../types';
+import { GUEST_STATUS_META, LIVE_STATUSES } from '../../types';
 
 export function LiveBar({
   plan,
   members,
+  guests,
   onCycle,
+  onCycleGuest,
   onShift,
 }: {
   plan: Plan;
   members: string[];
+  guests: ShareGuest[];
   onCycle: (name: string) => void;
+  onCycleGuest: (guestId: string) => void;
   onShift: (delta: number) => void;
 }) {
+  const sharedNames = new Set(guests.map((guest) => guest.name));
+  const memberChips = members.filter((name) => !sharedNames.has(name));
+
   return (
     <div className="rounded-2xl border border-rose-100 bg-white p-3 shadow-card" aria-label="약속 라이브">
       <div className="mb-2 flex items-center justify-between gap-2">
@@ -32,8 +39,9 @@ export function LiveBar({
           </button>
         </div>
       </div>
+
       <div className="flex flex-wrap items-center gap-1.5">
-        {members.map((name) => {
+        {memberChips.map((name) => {
           const status = plan.live_status?.[name] ?? '준비중';
           const tone =
             status === '도착완료'
@@ -53,13 +61,43 @@ export function LiveBar({
             </button>
           );
         })}
-        {members.length === 0 && (
-          <span className="flex items-center gap-1 text-[11px] text-ink-mute">
-            <Radio size={11} /> 정산 참여자를 추가하면 라이브 상태를 공유할 수 있어요.
-          </span>
-        )}
       </div>
-      <p className="mt-1.5 text-[10px] text-ink-faint">상태 순서: {LIVE_STATUSES.join(' → ')}</p>
+
+      {guests.length > 0 && (
+        <div className="mt-2 rounded-xl bg-[#FAFBFC] p-2" data-testid="live-guests">
+          <p className="mb-1.5 flex items-center gap-1 text-[10.5px] font-bold text-ink-soft">
+            <Share2 size={10} className="text-brand" /> 공유한 지인 {guests.length}명 · 실시간 반영
+          </p>
+          <div className="flex flex-wrap items-center gap-1.5">
+            {guests.map((guest) => {
+              const meta = GUEST_STATUS_META[guest.status];
+              return (
+                <button
+                  key={guest.id}
+                  type="button"
+                  onClick={() => onCycleGuest(guest.id)}
+                  className={`rounded-full border px-2.5 py-1 text-[10.5px] font-semibold ${meta.chip}`}
+                  aria-label={`${guest.name} 상태 변경 (현재 ${meta.label})`}
+                  title={`${guest.role} · 탭하면 상태가 바뀌어요`}
+                  data-testid="live-guest-chip"
+                >
+                  <span className="mr-1 inline-block h-1.5 w-1.5 rounded-full align-middle" style={{ background: meta.dot }} />
+                  {guest.name}: {meta.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {memberChips.length === 0 && guests.length === 0 && (
+        <span className="flex items-center gap-1 text-[11px] text-ink-mute">
+          <Radio size={11} /> 지인에게 공유하면 약속 라이브에 실시간으로 표시돼요.
+        </span>
+      )}
+      <p className="mt-1.5 text-[10px] text-ink-faint">
+        내 상태: {LIVE_STATUSES.join(' → ')} · 공유 지인: 공유됨 → 확인함 → 이동 중 → 도착
+      </p>
     </div>
   );
 }

@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ChevronLeft, Copy, Heart, LogIn, MapPin, Pencil, Plane, Share2, Sparkles } from 'lucide-react';
+import { CheckCircle2, ChevronLeft, Copy, Heart, LogIn, MapPin, Pencil, Plane, Share2, Sparkles, UserPlus } from 'lucide-react';
 import { Logo } from './Logo';
 import { Sheet } from './ui/Sheet';
 import { useToast } from './ui/Toast';
 import { db } from '../services/db';
-import { CATEGORY_META, type AppUser, type Plan, type PlanItem } from '../types';
+import { CATEGORY_META, GUEST_STATUS_META, type AppUser, type Plan, type PlanItem } from '../types';
 import { addDays, dayCount, formatRange, formatShort } from '../lib/date';
 import { copyText, won } from '../lib/format';
 import { navigate, shareUrl } from '../lib/router';
@@ -27,6 +27,9 @@ export function ShareScreen({
   const [liked, setLiked] = useState<Record<string, boolean>>({});
   const [copyOpen, setCopyOpen] = useState(false);
   const [copying, setCopying] = useState(false);
+  const [guestName, setGuestName] = useState('');
+  const [joinedName, setJoinedName] = useState<string | null>(null);
+  const [joining, setJoining] = useState(false);
 
   useEffect(() => {
     let alive = true;
@@ -89,6 +92,27 @@ export function ShareScreen({
       toast.show(error instanceof Error ? error.message : '복사하지 못했어요.', 'error');
     } finally {
       setCopying(false);
+    }
+  };
+
+  const joinLive = async () => {
+    if (!plan) return;
+    const name = guestName.trim();
+    if (!name) {
+      toast.show('참여 확인에 표시할 이름을 적어 주세요.', 'error');
+      return;
+    }
+    setJoining(true);
+    try {
+      const updated = await db.joinSharedPlan(plan.share_slug, name, '친구');
+      if (updated) setPlan(updated);
+      setJoinedName(name);
+      setGuestName('');
+      toast.show(`${name}님 참여를 확인했어요 · 주최자 약속 라이브에 바로 반영돼요.`, 'success');
+    } catch (error) {
+      toast.show(error instanceof Error ? error.message : '참여 확인에 실패했어요.', 'error');
+    } finally {
+      setJoining(false);
     }
   };
 
@@ -168,6 +192,55 @@ export function ShareScreen({
             </div>
           </div>
           {plan.memo && <p className="mt-3 rounded-xl bg-white/10 p-2.5 text-[11px] leading-relaxed text-white/85">{plan.memo}</p>}
+        </section>
+
+        <section className="mt-2 rounded-2xl border border-rose-100 bg-white p-3.5 shadow-card" data-testid="share-live-panel">
+          <div className="flex items-center justify-between gap-2">
+            <p className="flex items-center gap-1 text-[12px] font-extrabold text-rose-600">
+              <span className="h-2 w-2 animate-pulse rounded-full bg-rose-500" /> 약속 라이브 · 참여 확인
+            </p>
+            <span className="text-[10px] font-semibold text-ink-faint">{(plan.share_guests ?? []).length}명 공유됨</span>
+          </div>
+          <p className="mt-1 text-[10.5px] leading-relaxed text-ink-mute">
+            이름을 적고 확인하면 일정 주최자의 약속 라이브에 &lsquo;확인함&rsquo;으로 자동 반영돼요. (1인 1회)
+          </p>
+          <div className="mt-2 flex gap-1.5">
+            <input
+              className="input py-2.5 text-[14px]"
+              placeholder="내 이름 (예: 지민)"
+              value={guestName}
+              maxLength={20}
+              onChange={(e) => setGuestName(e.target.value)}
+              aria-label="참여 확인 이름"
+              data-testid="share-join-name"
+            />
+            <button
+              type="button"
+              onClick={() => void joinLive()}
+              disabled={joining}
+              className="flex shrink-0 items-center gap-1 rounded-xl bg-rose-500 px-3 py-2.5 text-[11.5px] font-bold text-white disabled:opacity-50"
+              data-testid="share-join"
+            >
+              <UserPlus size={12} /> {joining ? '확인 중…' : '참여 확인'}
+            </button>
+          </div>
+          {joinedName && (
+            <p className="mt-2 flex items-center gap-1 rounded-lg bg-[#E8F7EF] px-2 py-1.5 text-[11px] font-bold text-[#0F8A4B]" data-testid="share-joined">
+              <CheckCircle2 size={12} /> {joinedName}님 참여 확인 완료 · 약속 라이브에 반영됐어요
+            </p>
+          )}
+          {(plan.share_guests ?? []).length > 0 && (
+            <div className="mt-2 flex flex-wrap gap-1">
+              {(plan.share_guests ?? []).map((guest) => {
+                const meta = GUEST_STATUS_META[guest.status];
+                return (
+                  <span key={guest.id} className={`chip border text-[9.5px] ${meta.chip}`} data-testid="share-guest-chip">
+                    {guest.name}: {meta.label}
+                  </span>
+                );
+              })}
+            </div>
+          )}
         </section>
 
         {(plan.flights ?? []).length > 0 && (
