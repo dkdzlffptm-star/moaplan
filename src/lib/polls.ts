@@ -122,3 +122,9 @@ export function pollWinner(poll: PlanPoll) {
 export function pollTotal(poll: PlanPoll): number {
   return poll.options.reduce((sum, option) => sum + (option.votes || 0), 0);
 }
+
+/** 이전 버전에서 명단 없이 쌓인 표 (마이그레이션 안내용) */
+export function unattributedVotes(poll: PlanPoll): number {
+  const attributed = poll.ballots.reduce((sum, ballot) => sum + ballot.option_ids.length, 0);
+  return Math.max(0, pollTotal(poll) - attributed);
+}

@@ -634,7 +634,19 @@ export function createLocalBackend(): Backend {
 
     async listTemplates() {
       const state = ensureSeed(readState(), currentUserName());
-      return state.templates;
+      // 새 버전에서 추가된 기본 샘플 코스를 기존 데모 데이터에도 채워 넣는다.
+      // (사용자가 직접 발행한 템플릿은 건드리지 않고, 내장 샘플만 최신 내용으로 맞춘다.)
+      const seed = buildSeed(DEMO_ID, currentUserName());
+      const builtIn = new Map(seed.templates.map((tpl) => [tpl.id, tpl]));
+      const known = new Set(state.templates.map((tpl) => tpl.id));
+      const merged = state.templates.map((tpl) => builtIn.get(tpl.id) ?? tpl);
+      const missing = seed.templates.filter((tpl) => !known.has(tpl.id));
+      if (missing.length === 0 && merged.every((tpl, idx) => tpl === state.templates[idx])) {
+        return state.templates;
+      }
+      const next = { ...state, templates: [...merged, ...missing] };
+      writeState(next);
+      return next.templates;
     },
 
     async publishTemplate(planId) {

@@ -4,7 +4,7 @@ import type { Plan, PlanPoll } from '../../types';
 import { Sheet } from '../ui/Sheet';
 import { useToast } from '../ui/Toast';
 import { uid } from '../../lib/format';
-import { hasVoted, myBallot, pollTotal, pollWinner, voterSummary, type Voter } from '../../lib/polls';
+import { hasVoted, myBallot, pollTotal, pollWinner, unattributedVotes, voterSummary, type Voter } from '../../lib/polls';
 
 /**
  * 일정 안의 투표 목록.
@@ -53,6 +53,7 @@ export function PollCards({
         const mine = myBallot(poll, me);
         const voted = hasVoted(poll, me);
         const summary = voterSummary(poll, participants);
+        const legacyVotes = unattributedVotes(poll);
         const draft = drafts[poll.id] ?? [];
         const isEditing = editing[poll.id] ?? false;
         const canVote = !poll.closed && (poll.multi || draft.length <= 1);
@@ -247,6 +248,11 @@ export function PollCards({
                   <span className="ml-1 font-semibold text-[#0F8A4B]">모두 투표했어요 🎉</span>
                 )}
               </p>
+              {legacyVotes > 0 && (
+                <p className="text-[9.5px] leading-relaxed text-ink-faint">
+                  이전 버전에서 집계된 표 {legacyVotes}표 · 투표자 명단은 기록되지 않았어요
+                </p>
+              )}
             </div>
 
             {!poll.closed && winner && winner.votes > 0 && (
