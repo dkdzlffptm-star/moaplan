@@ -32,10 +32,13 @@
 
 ### GitHub Pages 배포 방식
 
-- `main` 브랜치에 push 하면 `.github/workflows/deploy.yml` 이 `npm ci` → `npm run build:pages`(`GITHUB_PAGES=1`, base `/moaplan/`) → Pages 업로드까지 자동으로 수행합니다.
+- 배포본은 `gh-pages` 브랜치에서 서비스됩니다. (`main` = 소스, `gh-pages` = 빌드 결과물)
+- 코드를 고친 뒤에는 **`npm run deploy:pages`** 한 번이면 됩니다. `GITHUB_PAGES=1` 빌드 → `dist/` 를 `gh-pages` 브랜치로 force-push 까지 자동으로 합니다.
+- 저장소 Settings → Pages → Source 가 `Deploy from a branch` / `gh-pages` / `/ (root)` 로 되어 있어야 합니다.
 - 서브패스 배포를 위해 `vite.config.ts` 의 `base` 가 `/moaplan/` 로 바뀌고, 빌드 끝에 `dist/404.html`(index.html 복사본)과 `.nojekyll` 을 만듭니다.
 - 라우팅은 `#/plan/xxx` 형태의 해시 경로를 씁니다. 해시는 항상 200 으로 index.html 을 받아 새로고침·링크 미리보기가 안전하고, 경로형 URL(`/moaplan/privacy`)도 `404.html` 폴백으로 그대로 열립니다.
 - 배포 전 점검: `npm run build:pages && npm run verify:pages` (Pages 와 같은 서브패스 환경을 로컬에서 재현해 화면·딥링크·자산 200 여부를 확인)
+- 참고: `.github/workflows/deploy.yml` 은 GitHub Actions 로 배포하는 대안 워크플로입니다. 현재 저장소 연결에는 `workflows` 권한이 없어 push 로는 올릴 수 없으므로, 쓰려면 GitHub 웹에서 직접 커밋한 뒤 Settings → Pages → Source 를 `GitHub Actions` 로 바꾸면 됩니다.
 
 ---
 
