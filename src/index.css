@@ -1,0 +1,146 @@
+@font-face {
+  font-family: 'Pretendard';
+  src: url('/fonts/PretendardVariable.woff2') format('woff2-variations');
+  font-weight: 45 920;
+  font-style: normal;
+  font-display: swap;
+}
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    @apply bg-surface text-ink antialiased;
+    font-family:
+      Pretendard,
+      -apple-system,
+      BlinkMacSystemFont,
+      'Apple SD Gothic Neo',
+      'Malgun Gothic',
+      'Noto Sans KR',
+      sans-serif;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: none;
+  }
+
+  /* iOS 사파리에서 입력창 포커스 시 자동 확대 방지 (16px 이상) */
+  input,
+  textarea,
+  select {
+    font-size: 16px;
+  }
+
+  button {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  ::selection {
+    background: #d9e8ff;
+  }
+}
+
+@layer components {
+  .app-shell {
+    @apply mx-auto flex min-h-full w-full max-w-[480px] flex-col bg-surface shadow-[0_0_60px_rgba(17,24,39,0.06)];
+  }
+
+  .safe-top {
+    padding-top: calc(env(safe-area-inset-top, 0px) + 10px);
+  }
+
+  .safe-bottom {
+    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 10px);
+  }
+
+  .card {
+    @apply rounded-2xl bg-white shadow-card;
+  }
+
+  .press {
+    @apply transition-transform duration-150 active:scale-[0.98];
+  }
+
+  .input {
+    @apply w-full rounded-xl border border-[#E5E8EB] bg-white px-4 py-3 text-[16px] text-ink outline-none transition-colors placeholder:text-ink-faint focus:border-brand focus:ring-2 focus:ring-brand/15;
+  }
+
+  .label {
+    @apply mb-1.5 block text-[13px] font-semibold text-ink-soft;
+  }
+
+  .btn-primary {
+    @apply flex w-full items-center justify-center gap-2 rounded-xl bg-brand px-4 py-3.5 text-[16px] font-bold text-white shadow-[0_6px_16px_rgba(49,134,255,0.25)] transition-colors active:bg-brand-600 disabled:opacity-40;
+  }
+
+  .btn-ghost {
+    @apply flex items-center justify-center gap-2 rounded-xl bg-[#F2F4F6] px-4 py-3 text-[15px] font-semibold text-ink-soft transition-colors active:bg-[#E5E8EB];
+  }
+
+  .chip {
+    @apply inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold leading-none;
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .drag-handle {
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+    cursor: grab;
+  }
+
+  .drag-handle:active {
+    cursor: grabbing;
+  }
+}
+
+/* 바텀시트/모달 뒤 배경 스크롤 잠금 */
+body.modal-open {
+  overflow: hidden;
+}
+
+/* 한 장 요약 일정표 인쇄·PDF: .print-area만 출력 */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+
+  .print-area,
+  .print-area * {
+    visibility: visible;
+  }
+
+  .print-area {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    margin: 0;
+    padding: 16px;
+    border: 0;
+    border-radius: 0;
+    background: #ffffff;
+    overflow: visible;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

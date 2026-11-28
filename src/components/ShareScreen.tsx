@@ -1,0 +1,327 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { ChevronLeft, Copy, Heart, LogIn, MapPin, Pencil, Plane, Share2, Sparkles } from 'lucide-react';
+import { Logo } from './Logo';
+import { Sheet } from './ui/Sheet';
+import { useToast } from './ui/Toast';
+import { db } from '../services/db';
+import { CATEGORY_META, type AppUser, type Plan, type PlanItem } from '../types';
+import { addDays, dayCount, formatRange, formatShort } from '../lib/date';
+import { copyText, won } from '../lib/format';
+import { navigate, shareUrl } from '../lib/router';
+
+export function ShareScreen({
+  slug,
+  user,
+  onBack,
+}: {
+  slug: string;
+  user: AppUser | null;
+  onBack: () => void;
+}) {
+  const toast = useToast();
+  const [plan, setPlan] = useState<Plan | null>(null);
+  const [items, setItems] = useState<PlanItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [missing, setMissing] = useState(false);
+  const [day, setDay] = useState(1);
+  const [liked, setLiked] = useState<Record<string, boolean>>({});
+  const [copyOpen, setCopyOpen] = useState(false);
+  const [copying, setCopying] = useState(false);
+
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      try {
+        const found = await db.getPlanBySlug(slug);
+        if (!alive) return;
+        if (!found || !found.is_public) {
+          setMissing(true);
+          return;
+        }
+        setPlan(found);
+        const list = await db.listItems(found.id);
+        if (alive) setItems(list);
+      } catch (error) {
+        if (alive) toast.show(error instanceof Error ? error.message : '공유 일정을 불러오지 못했어요.', 'error');
+      } finally {
+        if (alive) setLoading(false);
+      }
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [slug, toast]);
+
+  const days = plan ? dayCount(plan.start_date, plan.end_date) : 1;
+  const dayItems = useMemo(
+    () => items.filter((i) => i.day_index === day).sort((a, b) => a.sort_order - b.sort_order || a.time.localeCompare(b.time)),
+    [items, day],
+  );
+  const totalLikes = items.reduce((sum, i) => sum + i.likes, 0);
+
+  const like = useCallback(
+    async (item: PlanItem) => {
+      try {
+        const count = await db.likeItem(item.id);
+        setLiked((prev) => ({ ...prev, [item.id]: !prev[item.id] }));
+        setItems((prev) => prev.map((i) => (i.id === item.id ? { ...i, likes: count } : i)));
+      } catch (error) {
+        toast.show(error instanceof Error ? error.message : '좋아요를 남기지 못했어요.', 'error');
+      }
+    },
+    [toast],
+  );
+
+  const copyPlan = async () => {
+    if (!plan) return;
+    if (!user) {
+      toast.show('로그인하면 이 일정을 내 일정으로 복사할 수 있어요.');
+      navigate('/login');
+      return;
+    }
+    setCopying(true);
+    try {
+      const copied = await db.copyPlanBySlug(plan.share_slug);
+      toast.show('내 일정으로 복사했어요. 자유롭게 수정해 보세요!', 'success');
+      setCopyOpen(false);
+      navigate(`/plan/${copied.id}`);
+    } catch (error) {
+      toast.show(error instanceof Error ? error.message : '복사하지 못했어요.', 'error');
+    } finally {
+      setCopying(false);
+    }
+  };
+
+  if (missing) {
+    return (
+      <div className="app-shell items-center justify-center px-6 text-center">
+        <span className="text-[40px]">🔒</span>
+        <p className="mt-3 text-[16px] font-bold text-ink">공유가 종료된 일정이에요</p>
+        <p className="mt-1 text-[12.5px] leading-relaxed text-ink-mute">링크가 만료되었거나 공개가 꺼져 있어요.</p>
+        <button type="button" className="btn-primary mt-5 max-w-[220px]" onClick={() => navigate('/')}>
+          모아플랜 둘러보기
+        </button>
+      </div>
+    );
+  }
+
+  if (loading || !plan) {
+    return (
+      <div className="app-shell">
+        <div className="safe-top space-y-3 px-4">
+          <div className="h-36 animate-pulse rounded-2xl bg-[#DCE9FF]" />
+          <div className="h-20 animate-pulse rounded-2xl bg-white" />
+          <div className="h-20 animate-pulse rounded-2xl bg-white" />
+        </div>
+      </div>
+    );
+  }
+
+  const isOwner = user?.id === plan.owner_id;
+
+  return (
+    <div className="app-shell relative">
+      <header className="safe-top sticky top-0 z-30 flex items-center gap-2 border-b border-[#EEF1F5]/70 bg-surface/90 px-3 pb-2 backdrop-blur-md">
+        <button type="button" onClick={onBack} className="rounded-full p-2 text-ink-soft active:bg-[#EBEEF2]" aria-label="뒤로">
+          <ChevronLeft size={21} />
+        </button>
+        <button type="button" onClick={() => navigate('/')} className="flex items-center gap-1.5">
+          <Logo size={24} />
+          <span className="text-[15px] font-extrabold text-ink">모아플랜</span>
+        </button>
+        <span className="ml-auto rounded-full bg-[#EEF5FF] px-2.5 py-1 text-[10.5px] font-bold text-brand">공유된 일정</span>
+        {!user && (
+          <button
+            type="button"
+            onClick={() => navigate('/login')}
+            className="flex items-center gap-1 rounded-full bg-white px-2.5 py-1.5 text-[11px] font-bold text-ink-soft shadow-sm"
+          >
+            <LogIn size={12} /> 로그인
+          </button>
+        )}
+      </header>
+
+      <main className="flex-1 px-4 pb-[calc(env(safe-area-inset-bottom,0px)+96px)] pt-3">
+        <section className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#3186FF] to-[#1B63DE] p-4 text-white shadow-float">
+          <span className="pointer-events-none absolute -right-8 -top-10 h-32 w-32 rounded-full bg-white/10" />
+          <div className="flex items-start gap-3">
+            <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-white/15 text-[28px] ring-1 ring-white/25">
+              {plan.emoji}
+            </span>
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-1 text-[10.5px] font-semibold text-white/75">
+                <Sparkles size={11} /> {plan.kind === 'travel' ? '여행 일정' : '일상 일정'}
+              </div>
+              <h1 className="mt-1 text-[19px] font-extrabold leading-snug tracking-tight">{plan.title}</h1>
+              <p className="mt-1 text-[11.5px] text-white/80">{formatRange(plan.start_date, plan.end_date)}</p>
+              <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10.5px] text-white/80">
+                {plan.destination && (
+                  <span className="inline-flex items-center gap-0.5">
+                    <MapPin size={10} /> {plan.destination}
+                  </span>
+                )}
+                <span>{items.length}개 장소</span>
+                <span className="inline-flex items-center gap-0.5">
+                  <Heart size={10} /> {totalLikes}
+                </span>
+              </div>
+            </div>
+          </div>
+          {plan.memo && <p className="mt-3 rounded-xl bg-white/10 p-2.5 text-[11px] leading-relaxed text-white/85">{plan.memo}</p>}
+        </section>
+
+        {(plan.flights ?? []).length > 0 && (
+          <div className="mt-2 space-y-1.5 rounded-2xl bg-gradient-to-r from-[#0B1220] to-[#132B52] p-3 text-white">
+            <p className="flex items-center gap-1 text-[11px] font-bold text-brand-100">
+              <Plane size={12} /> 항공편
+            </p>
+            {plan.flights.map((fl) => (
+              <p key={fl.id} className="text-[11px] text-white/85">
+                <strong className="font-mono">{fl.code}</strong> {fl.dep_airport} {fl.dep_time} → {fl.arr_airport} {fl.arr_time}
+              </p>
+            ))}
+          </div>
+        )}
+
+        {(plan.pinned_info ?? []).length > 0 && (
+          <div className="mt-2 rounded-2xl border border-amber-200/70 bg-amber-50/80 p-3">
+            <p className="text-[11px] font-bold text-amber-900">📌 공용 정보</p>
+            <div className="mt-1 flex flex-wrap gap-1.5">
+              {plan.pinned_info.map((pi) => (
+                <span key={pi.id} className="rounded-lg bg-white px-2 py-1 text-[10.5px] text-ink-soft">
+                  <strong className="text-amber-800">{pi.label}</strong> {pi.value}
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
+
+        <div className="no-scrollbar mt-3 flex gap-1.5 overflow-x-auto pb-1">
+          {Array.from({ length: days }, (_, idx) => idx + 1).map((d) => {
+            const active = d === day;
+            return (
+              <button
+                key={d}
+                type="button"
+                onClick={() => setDay(d)}
+                className={`shrink-0 rounded-xl px-3.5 py-1.5 text-[12px] font-bold transition-colors ${
+                  active ? 'bg-ink text-white' : 'bg-white text-ink-soft'
+                }`}
+              >
+                Day {d}
+                <span className={`ml-1 text-[9.5px] font-medium ${active ? 'text-white/60' : 'text-ink-faint'}`}>
+                  {formatShort(addDays(plan.start_date, d - 1))}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="mt-2 space-y-2">
+          {dayItems.length === 0 && (
+            <div className="rounded-2xl bg-white/70 px-5 py-10 text-center text-[12.5px] text-ink-mute">
+              이 날은 등록된 장소가 없어요.
+            </div>
+          )}
+          {dayItems.map((item) => {
+            const meta = CATEGORY_META[item.category];
+            const isLiked = liked[item.id];
+            return (
+              <div key={item.id} className="flex items-start gap-2.5 rounded-2xl bg-white p-3.5 shadow-card">
+                <div className="w-[42px] shrink-0 pt-0.5">
+                  <span className="text-[12px] font-extrabold tabular-nums text-ink">{item.time}</span>
+                </div>
+                <div className="min-w-0 flex-1">
+                  <span className={`chip ${meta.badge}`}>
+                    {meta.emoji} {meta.label}
+                  </span>
+                  <h3 className="mt-1 text-[14px] font-bold leading-snug text-ink">{item.title}</h3>
+                  {item.memo && <p className="mt-0.5 text-[11.5px] leading-relaxed text-ink-mute">{item.memo}</p>}
+                  <div className="mt-1 flex items-center gap-2 text-[10.5px] text-ink-faint">
+                    {item.address && (
+                      <span className="flex min-w-0 items-center gap-0.5">
+                        <MapPin size={9} className="shrink-0" />
+                        <span className="truncate">{item.address}</span>
+                      </span>
+                    )}
+                    {item.cost > 0 && <span className="ml-auto shrink-0 font-semibold text-ink-soft">{won(item.cost)}</span>}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => like(item)}
+                  className={`flex shrink-0 flex-col items-center gap-0.5 rounded-xl px-1.5 py-1 ${
+                    isLiked ? 'text-[#F04438]' : 'text-ink-faint'
+                  }`}
+                  aria-label={`${item.title} 좋아요`}
+                  aria-pressed={isLiked}
+                >
+                  <Heart size={17} fill={isLiked ? '#F04438' : 'none'} />
+                  <span className="text-[10px] font-bold tabular-nums">{item.likes}</span>
+                </button>
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="mt-4 rounded-2xl bg-white p-3.5">
+          <h3 className="text-[12.5px] font-bold text-ink">마음에 드는 장소에 좋아요를 눌러 주세요</h3>
+          <p className="mt-1 text-[11.5px] leading-relaxed text-ink-mute">
+            투표는 일정을 만든 사람에게 바로 반영돼요. 마음에 들면 내 일정으로 복사해서 자유롭게 고칠 수 있어요.
+          </p>
+          <button
+            type="button"
+            className="mt-2 flex items-center gap-1 text-[11.5px] font-semibold text-brand"
+            onClick={async () => {
+              const ok = await copyText(shareUrl(plan.share_slug));
+              toast.show(ok ? '공유 링크를 복사했어요.' : '복사에 실패했어요.', ok ? 'success' : 'error');
+            }}
+          >
+            <Copy size={12} /> 링크 복사
+          </button>
+        </div>
+      </main>
+
+      <div className="fixed inset-x-0 bottom-0 z-30 flex justify-center">
+        <div className="safe-bottom w-full max-w-[480px] border-t border-[#EEF1F5] bg-white/95 px-4 pt-2.5 backdrop-blur-md">
+          {isOwner ? (
+            <button type="button" className="btn-primary" onClick={() => navigate(`/plan/${plan.id}`)}>
+              <Pencil size={16} /> 내 일정 편집하기
+            </button>
+          ) : (
+            <button type="button" className="btn-primary" onClick={() => setCopyOpen(true)}>
+              <Share2 size={16} /> 이 일정 내 일정으로 복사하기
+            </button>
+          )}
+        </div>
+      </div>
+
+      <Sheet
+        open={copyOpen}
+        onClose={() => setCopyOpen(false)}
+        title="내 일정으로 복사"
+        subtitle="장소·시간표·체크리스트가 그대로 복사돼요. 정산 내역은 복사되지 않아요."
+        footer={
+          <button type="button" className="btn-primary" disabled={copying} onClick={copyPlan}>
+            {copying ? '복사 중…' : '복사하고 시작하기'}
+          </button>
+        }
+      >
+        <div className="rounded-2xl bg-[#F7F8FA] p-4 pb-3">
+          <p className="text-[13.5px] font-bold text-ink">{plan.title}</p>
+          <p className="mt-1 text-[11.5px] text-ink-mute">{formatRange(plan.start_date, plan.end_date)}</p>
+          <div className="mt-2 flex items-center gap-3 text-[11px] text-ink-mute">
+            <span>장소 {items.length}개</span>
+            <span>체크리스트 {plan.checklist?.length ?? 0}개</span>
+            <span>Day {days}</span>
+          </div>
+        </div>
+        {!user && (
+          <p className="mt-3 rounded-xl bg-[#EEF5FF] p-3 text-[11.5px] leading-relaxed text-brand-700">
+            복사하려면 로그인이 필요해요. Google·카카오·애플 계정으로 3초 만에 시작할 수 있어요.
+          </p>
+        )}
+      </Sheet>
+    </div>
+  );
+}

@@ -1,0 +1,309 @@
+import { useMemo, useState } from 'react';
+import { ArrowUpDown } from 'lucide-react';
+import type { Plan, PlanItem } from '../../types';
+import { Sheet } from '../ui/Sheet';
+import { useToast } from '../ui/Toast';
+import { dayDistanceKm, moveBlock, optimizeRoute, swapPosition } from '../../lib/geo';
+import { dayCount } from '../../lib/date';
+
+export function BulkReorderSheet({
+  open,
+  onClose,
+  plan,
+  items,
+  day,
+  onReorderDay,
+  onMoveItems,
+  onDeleteItems,
+  onSwapDays,
+}: {
+  open: boolean;
+  onClose: () => void;
+  plan: Plan;
+  items: PlanItem[];
+  day: number;
+  onReorderDay: (next: PlanItem[]) => Promise<void>;
+  onMoveItems: (ids: string[], targetDay: number) => Promise<void>;
+  onDeleteItems: (ids: string[]) => Promise<void>;
+  onSwapDays: (a: number, b: number) => Promise<void>;
+}) {
+  const toast = useToast();
+  const days = dayCount(plan.start_date, plan.end_date);
+  const [daySelected, setDaySelected] = useState<string[]>([]);
+  const [crossSelected, setCrossSelected] = useState<string[]>([]);
+  const [swapA, setSwapA] = useState(1);
+  const [swapB, setSwapB] = useState(2);
+  const [targetDay, setTargetDay] = useState(day);
+  const [busy, setBusy] = useState(false);
+
+  const dayItems = useMemo(
+    () => items.filter((i) => i.day_index === day).sort((a, b) => a.sort_order - b.sort_order || a.time.localeCompare(b.time)),
+    [items, day],
+  );
+  const allSorted = useMemo(() => [...items].sort((a, b) => a.day_index - b.day_index || a.sort_order - b.sort_order), [items]);
+  const sel = new Set(daySelected);
+  const cross = new Set(crossSelected);
+
+  const apply = async (next: PlanItem[], message: string) => {
+    setBusy(true);
+    try {
+      await onReorderDay(next);
+      toast.show(message, 'success');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const shiftBlock = (direction: 'up' | 'down' | 'top' | 'bottom') => {
+    if (daySelected.length === 0) return;
+    const next = moveBlock(dayItems, sel, direction);
+    void apply(next, `선택한 ${daySelected.length}개 일정을 ${direction === 'top' ? '맨 위로' : direction === 'bottom' ? '맨 아래로' : direction === 'up' ? '한 칸 위로' : '한 칸 아래로'} 옮겼어요.`);
+  };
+
+  const swapTwo = () => {
+    if (daySelected.length !== 2) return;
+    const [a, b] = daySelected;
+    void apply(swapPosition(dayItems, a, b), '선택한 2개 일정의 위치를 맞바꿨어요.');
+  };
+
+  const optimize = () => {
+    if (dayItems.length <= 2) {
+      toast.show('최단 동선 정렬은 3곳 이상일 때 효과가 있어요.');
+      return;
+    }
+    const before = dayDistanceKm(plan, dayItems);
+    const next = optimizeRoute(plan, dayItems);
+    const after = dayDistanceKm(plan, next);
+    void apply(next, `최단 동선 정렬 완료 (${before.toFixed(1)}km → ${after.toFixed(1)}km)`);
+  };
+
+  return (
+    <Sheet open={open} onClose={onClose} title="대규모 일정 순서 변경" subtitle="당일 묶음 이동부터 Day 통째로 맞바꾸기까지 한곳에서 처리해요.">
+      <div className="space-y-3 pb-3">
+        <section className="rounded-2xl border border-brand-200 bg-brand-50/70 p-3.5">
+          <div className="mb-1.5 flex items-center justify-between">
+            <p className="text-[12px] font-extrabold text-brand">
+              1. Day {day} 당일 2개 이상 한 번에 순서 변경
+            </p>
+            <span className="text-[11px] font-bold text-ink-soft">{daySelected.length}개 선택</span>
+          </div>
+          <p className="mb-2 text-[11px] leading-relaxed text-ink-mute">
+            바꿀 일정 2개 이상을 체크한 뒤 묶음 이동하거나, 2개 선택 시 위치를 바로 맞바꿀 수 있어요.
+          </p>
+          <div className="mb-2.5 max-h-44 space-y-1.5 overflow-y-auto pr-0.5">
+            {dayItems.length === 0 && <p className="py-2 text-center text-[12px] text-ink-mute">이 날짜에 등록된 일정이 없어요.</p>}
+            {dayItems.map((item, idx) => {
+              const checked = sel.has(item.id);
+              return (
+                <label
+                  key={item.id}
+                  className={`flex cursor-pointer items-center gap-2 rounded-xl border px-2.5 py-2 text-[12px] ${
+                    checked ? 'border-brand bg-white shadow-sm' : 'border-brand-100 bg-white/70'
+                  }`}
+                >
+                  <input
+                    type="checkbox"
+                    className="h-4 w-4 shrink-0 accent-[#3186FF]"
+                    checked={checked}
+                    onChange={() =>
+                      setDaySelected((prev) => (checked ? prev.filter((x) => x !== item.id) : [...prev, item.id]))
+                    }
+                    aria-label={`${item.title} 선택`}
+                  />
+                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand text-[10px] font-bold text-white">
+                    {idx + 1}
+                  </span>
+                  <span className="shrink-0 font-semibold text-brand">{item.time}</span>
+                  <span className="truncate font-bold text-ink">{item.title}</span>
+                </label>
+              );
+            })}
+          </div>
+          <div className="mb-1.5 grid grid-cols-4 gap-1.5 text-[11px] font-bold">
+            <button type="button" disabled={daySelected.length === 0 || busy} onClick={() => shiftBlock('top')} className="rounded-xl border border-brand-200 bg-white py-2 text-ink disabled:opacity-40">
+              맨 위로
+            </button>
+            <button type="button" disabled={daySelected.length === 0 || busy} onClick={() => shiftBlock('up')} className="rounded-xl bg-brand py-2 text-white disabled:opacity-40">
+              묶음 ↑
+            </button>
+            <button type="button" disabled={daySelected.length === 0 || busy} onClick={() => shiftBlock('down')} className="rounded-xl bg-brand py-2 text-white disabled:opacity-40">
+              묶음 ↓
+            </button>
+            <button type="button" disabled={daySelected.length === 0 || busy} onClick={() => shiftBlock('bottom')} className="rounded-xl border border-brand-200 bg-white py-2 text-ink disabled:opacity-40">
+              맨 아래
+            </button>
+          </div>
+          <button
+            type="button"
+            disabled={daySelected.length !== 2 || busy}
+            onClick={swapTwo}
+            className={`w-full rounded-xl py-2 text-[12px] font-bold transition ${
+              daySelected.length === 2 ? 'bg-ink text-white' : 'bg-[#E5E8EB] text-ink-faint'
+            }`}
+          >
+            {daySelected.length === 2 ? '선택한 2개 일정 위치 바로 맞바꾸기 ↔' : '2개를 선택하면 위치 맞바꾸기 활성화'}
+          </button>
+        </section>
+
+        <section className="rounded-2xl border border-[#E5E8EB] bg-[#F7F8FA] p-3.5">
+          <p className="mb-2 text-[12px] font-bold text-ink">2. Day {day} 원클릭 전체 재정렬</p>
+          <div className="grid grid-cols-3 gap-1.5 text-[11px] font-bold">
+            <button type="button" disabled={busy} onClick={optimize} className="rounded-xl bg-brand px-2 py-2 text-white disabled:opacity-40">
+              최단 동선 정렬
+            </button>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() =>
+                void apply(
+                  [...dayItems].sort((a, b) => (a.time || '99:99').localeCompare(b.time || '99:99')),
+                  `Day ${day} 일정을 시간순으로 정렬했어요.`,
+                )
+              }
+              className="rounded-xl border border-[#E5E8EB] bg-white px-2 py-2 text-ink-soft disabled:opacity-40"
+            >
+              시간순 정렬
+            </button>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => void apply([...dayItems].reverse(), `Day ${day} 순서를 뒤집었어요.`)}
+              className="rounded-xl border border-[#E5E8EB] bg-white px-2 py-2 text-ink-soft disabled:opacity-40"
+            >
+              순서 뒤집기
+            </button>
+          </div>
+        </section>
+
+        <section className="rounded-2xl border border-[#E5E8EB] bg-[#F7F8FA] p-3.5">
+          <p className="mb-2 text-[12px] font-bold text-ink">3. 일자(Day) 통째로 맞바꾸기</p>
+          {days >= 2 ? (
+            <div className="flex items-center gap-2">
+              <select className="input flex-1 py-2 text-[12px] font-bold" value={swapA} onChange={(e) => setSwapA(Number(e.target.value))} aria-label="첫 번째 Day">
+                {Array.from({ length: days }, (_, i) => i + 1).map((d) => (
+                  <option key={d} value={d}>
+                    Day {d}
+                  </option>
+                ))}
+              </select>
+              <span className="font-bold text-ink-faint">↔</span>
+              <select className="input flex-1 py-2 text-[12px] font-bold" value={swapB} onChange={(e) => setSwapB(Number(e.target.value))} aria-label="두 번째 Day">
+                {Array.from({ length: days }, (_, i) => i + 1).map((d) => (
+                  <option key={d} value={d}>
+                    Day {d}
+                  </option>
+                ))}
+              </select>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => {
+                  if (swapA === swapB) {
+                    toast.show('서로 다른 일자를 선택해 주세요.', 'error');
+                    return;
+                  }
+                  void onSwapDays(swapA, swapB).then(() => {
+                    toast.show(`Day ${swapA}와 Day ${swapB} 일정이 통째로 맞바뀌었어요.`, 'success');
+                    onClose();
+                  });
+                }}
+                className="shrink-0 rounded-xl bg-ink px-3 py-2 text-[11px] font-bold text-white disabled:opacity-40"
+              >
+                맞바꾸기
+              </button>
+            </div>
+          ) : (
+            <p className="text-[11px] text-ink-mute">일자가 2일 이상일 때 Day 통째로 맞바꾸기를 쓸 수 있어요.</p>
+          )}
+        </section>
+
+        <section className="rounded-2xl border border-[#E5E8EB] p-3.5">
+          <div className="mb-2 flex items-center justify-between">
+            <p className="text-[12px] font-bold text-ink">4. 다른 Day로 일괄 이동 · 삭제</p>
+            <button
+              type="button"
+              onClick={() => setCrossSelected(cross.size === allSorted.length ? [] : allSorted.map((i) => i.id))}
+              className="text-[11px] font-bold text-brand"
+            >
+              {cross.size === allSorted.length && allSorted.length > 0 ? '전체 해제' : '전체 선택'}
+            </button>
+          </div>
+          <div className="mb-2.5 max-h-36 space-y-1.5 overflow-y-auto pr-0.5">
+            {allSorted.map((item) => {
+              const checked = cross.has(item.id);
+              return (
+                <label
+                  key={item.id}
+                  className={`flex cursor-pointer items-center gap-2 rounded-xl border px-2.5 py-1.5 text-[12px] ${
+                    checked ? 'border-brand bg-brand-50/40' : 'border-[#EEF1F5] bg-[#FAFBFC]'
+                  }`}
+                >
+                  <input
+                    type="checkbox"
+                    className="h-4 w-4 accent-[#3186FF]"
+                    checked={checked}
+                    onChange={() =>
+                      setCrossSelected((prev) => (checked ? prev.filter((x) => x !== item.id) : [...prev, item.id]))
+                    }
+                    aria-label={`${item.title} 이동 선택`}
+                  />
+                  <span className="shrink-0 rounded bg-ink px-1.5 py-0.5 text-[10px] font-bold text-white">D{item.day_index}</span>
+                  <span className="truncate font-semibold text-ink">{item.title}</span>
+                </label>
+              );
+            })}
+          </div>
+          <div className="flex items-center gap-1.5">
+            <select className="input flex-1 py-2 text-[12px] font-bold" value={targetDay} onChange={(e) => setTargetDay(Number(e.target.value))} aria-label="이동할 Day">
+              {Array.from({ length: days + 1 }, (_, i) => i + 1).map((d) => (
+                <option key={d} value={d}>
+                  {d > days ? `새 Day ${d} 만들어 이동` : `Day ${d}로 이동`}
+                </option>
+              ))}
+            </select>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => {
+                if (crossSelected.length === 0) {
+                  toast.show('이동할 장소를 먼저 체크해 주세요.', 'error');
+                  return;
+                }
+                void onMoveItems(crossSelected, targetDay).then(() => {
+                  toast.show(`${crossSelected.length}개 장소를 Day ${targetDay}로 옮겼어요.`, 'success');
+                  setCrossSelected([]);
+                  onClose();
+                });
+              }}
+              className="shrink-0 rounded-xl bg-brand px-3 py-2 text-[11px] font-bold text-white disabled:opacity-40"
+            >
+              이동 ({crossSelected.length})
+            </button>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => {
+                if (crossSelected.length === 0) {
+                  toast.show('삭제할 장소를 먼저 체크해 주세요.', 'error');
+                  return;
+                }
+                void onDeleteItems(crossSelected).then(() => {
+                  toast.show(`${crossSelected.length}개 장소를 삭제했어요.`);
+                  setCrossSelected([]);
+                  onClose();
+                });
+              }}
+              className="shrink-0 rounded-xl bg-[#FFECEE] px-2.5 py-2 text-[11px] font-bold text-[#D14343] disabled:opacity-40"
+            >
+              삭제
+            </button>
+          </div>
+        </section>
+
+        <p className="flex items-center justify-center gap-1 text-[10.5px] text-ink-faint">
+          <ArrowUpDown size={11} /> 순서를 바꾸면 위 이동 동선 지도와 총 이동거리도 바로 갱신돼요.
+        </p>
+      </div>
+    </Sheet>
+  );
+}

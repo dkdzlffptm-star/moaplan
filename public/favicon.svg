@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="모아플랜">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#55A2FF" />
+      <stop offset="0.55" stop-color="#2C7DF6" />
+      <stop offset="1" stop-color="#1B63DE" />
+    </linearGradient>
+    <mask id="holes">
+      <rect width="512" height="512" fill="#fff" />
+      <circle cx="256" cy="158" r="34" fill="#000" />
+      <circle cx="256" cy="312" r="7.5" fill="#000" />
+      <circle cx="228" cy="378" r="6.5" fill="#000" />
+    </mask>
+  </defs>
+
+  <rect width="512" height="512" fill="url(#bg)" />
+
+  <g mask="url(#holes)" fill="#FFFFFF">
+    <!-- 지도 핀 -->
+    <path d="M256 92c-37.6 0-68 30.4-68 68 0 48 46 82 68 112 22-30 68-64 68-112 0-37.6-30.4-68-68-68z" />
+    <!-- 핀 아래 타임라인 -->
+    <rect x="248" y="278" width="16" height="22" rx="3" />
+    <circle cx="256" cy="312" r="18" />
+    <path
+      d="M256 330c0 16-24 20-28 38-4 18 12 26 16 40 2 8 2 16 2 24"
+      fill="none"
+      stroke="#FFFFFF"
+      stroke-width="16"
+      stroke-linecap="round"
+    />
+    <circle cx="228" cy="378" r="16" />
+  </g>
+</svg>

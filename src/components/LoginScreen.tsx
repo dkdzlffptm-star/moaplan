@@ -1,0 +1,177 @@
+import { useState } from 'react';
+import { ArrowRight, Check, Sparkles } from 'lucide-react';
+import { Logo } from './Logo';
+import { LegalModal } from './LegalModal';
+import { useToast } from './ui/Toast';
+import { db, dataMode } from '../services/db';
+import type { AppUser } from '../types';
+import type { AuthProvider } from '../services/types';
+
+function GoogleIcon() {
+  return (
+    <svg width="19" height="19" viewBox="0 0 48 48" aria-hidden="true">
+      <path
+        fill="#EA4335"
+        d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"
+      />
+      <path
+        fill="#4285F4"
+        d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"
+      />
+      <path
+        fill="#34A853"
+        d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"
+      />
+    </svg>
+  );
+}
+
+function KakaoIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        fill="#191919"
+        d="M12 3C6.9 3 2.8 6.2 2.8 10.2c0 2.6 1.7 4.9 4.3 6.2-.2.7-.7 2.5-.8 2.9-.1.5.2.5.4.4.2-.1 2.6-1.8 3.7-2.5.5.1 1.1.1 1.6.1 5.1 0 9.2-3.2 9.2-7.1S17.1 3 12 3z"
+      />
+    </svg>
+  );
+}
+
+function AppleIcon() {
+  return (
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="#fff" aria-hidden="true">
+      <path d="M16.36 12.75c.02 2.44 2.14 3.25 2.17 3.27-.02.06-.34 1.16-1.12 2.29-.68 1-1.38 1.99-2.49 2.01-1.09.02-1.44-.64-2.68-.64-1.25 0-1.63.62-2.66.66-1.07.04-1.89-1.08-2.57-2.07-1.39-2.02-2.46-5.71-1.03-8.2.71-1.24 1.98-2.02 3.36-2.04 1.05-.02 2.04.71 2.68.71.64 0 1.85-.88 3.11-.75.53.02 2.02.21 2.97 1.61-.08.05-1.77 1.04-1.74 3.11zM14.6 5.9c.57-.69.95-1.66.85-2.62-.82.03-1.81.55-2.4 1.24-.53.61-.99 1.59-.86 2.53.91.07 1.84-.46 2.41-1.15z" />
+    </svg>
+  );
+}
+
+const PROVIDERS: {
+  id: AuthProvider;
+  label: string;
+  className: string;
+  icon: JSX.Element;
+}[] = [
+  { id: 'google', label: 'Google로 계속하기', className: 'bg-white border border-[#E5E8EB] text-ink', icon: <GoogleIcon /> },
+  { id: 'kakao', label: '카카오로 계속하기', className: 'bg-[#FEE500] text-[#191919]', icon: <KakaoIcon /> },
+  { id: 'apple', label: 'Apple로 계속하기', className: 'bg-[#111] text-white', icon: <AppleIcon /> },
+];
+
+export function LoginScreen({ onLogin }: { onLogin: (user: AppUser) => void }) {
+  const [busy, setBusy] = useState<string | null>(null);
+  const [legal, setLegal] = useState<'privacy' | 'terms' | null>(null);
+  const toast = useToast();
+
+  const signIn = async (provider: AuthProvider) => {
+    setBusy(provider);
+    try {
+      const user = await db.signInWithProvider(provider);
+      if (user) {
+        onLogin(user);
+        toast.show(
+          dataMode === 'demo' ? '데모 모드로 로그인했어요. 데이터는 이 기기에만 저장됩니다.' : '로그인되었습니다.',
+          'success',
+        );
+      }
+    } catch (error) {
+      toast.show(error instanceof Error ? error.message : '로그인에 실패했어요. 잠시 후 다시 시도해 주세요.', 'error');
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const browse = async () => {
+    setBusy('guest');
+    try {
+      const user = await db.signInAsGuest();
+      if (!user) throw new Error('둘러보기를 시작하지 못했어요.');
+      onLogin(user);
+      toast.show('둘러보기 모드로 시작합니다. 언제든 로그인할 수 있어요.', 'success');
+    } catch (error) {
+      toast.show(error instanceof Error ? error.message : '둘러보기를 시작하지 못했어요.', 'error');
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  return (
+    <div className="app-shell relative overflow-hidden">
+      <div className="pointer-events-none absolute -left-24 -top-28 h-72 w-72 rounded-full bg-[#DCEBFF] blur-3xl" />
+      <div className="pointer-events-none absolute -right-20 top-10 h-56 w-56 rounded-full bg-[#E8E4FF] blur-3xl" />
+
+      <div className="safe-top relative flex flex-1 flex-col px-6">
+        <div className="flex flex-1 flex-col items-center justify-center pb-8 pt-10">
+          <Logo size={84} className="animate-pop" />
+          <h1 className="mt-5 text-[30px] font-extrabold tracking-tight text-ink">모아플랜</h1>
+          <p className="mt-2 text-center text-[15px] font-medium leading-relaxed text-ink-soft">
+            일상도 여행도, 한곳에 모아
+          </p>
+
+          <div className="mt-7 flex flex-wrap justify-center gap-2">
+            {['일정 한눈에', 'AI 코스 생성', 'N빵 정산'].map((tag) => (
+              <span key={tag} className="rounded-full bg-white/80 px-3 py-1.5 text-[11.5px] font-semibold text-ink-soft shadow-sm ring-1 ring-[#E9EDF2]">
+                <Check size={11} className="mr-1 inline text-brand" strokeWidth={3} />
+                {tag}
+              </span>
+            ))}
+          </div>
+
+          <div className="mt-8 w-full max-w-[330px] space-y-2.5">
+            {PROVIDERS.map((p) => (
+              <button
+                key={p.id}
+                type="button"
+                disabled={busy !== null}
+                onClick={() => signIn(p.id)}
+                className={`flex w-full items-center justify-center gap-2.5 rounded-xl py-3.5 text-[15px] font-bold transition-transform active:scale-[0.985] disabled:opacity-50 ${p.className}`}
+              >
+                {busy === p.id ? (
+                  <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+                ) : (
+                  p.icon
+                )}
+                {p.label}
+              </button>
+            ))}
+
+            <button
+              type="button"
+              disabled={busy !== null}
+              onClick={browse}
+              className="flex w-full items-center justify-center gap-1.5 py-3.5 text-[14px] font-semibold text-ink-soft transition-colors active:text-ink"
+            >
+              {busy === 'guest' ? '불러오는 중…' : '로그인 없이 둘러보기'}
+              <ArrowRight size={15} />
+            </button>
+          </div>
+
+          {dataMode === 'demo' && (
+            <div className="mt-4 flex items-center gap-1.5 rounded-full bg-[#EEF5FF] px-3 py-1.5 text-[11px] font-semibold text-brand-700">
+              <Sparkles size={12} /> 데모 모드 · 모든 기능을 이 기기에서 사용할 수 있어요
+            </div>
+          )}
+        </div>
+
+        <div className="safe-bottom relative pb-3 text-center">
+          <p className="text-[11px] leading-relaxed text-ink-faint">
+            계속하면{' '}
+            <button type="button" className="underline underline-offset-2" onClick={() => setLegal('terms')}>
+              이용약관
+            </button>
+            {' '}및{' '}
+            <button type="button" className="underline underline-offset-2" onClick={() => setLegal('privacy')}>
+              개인정보처리방침
+            </button>
+            에 동의하게 됩니다.
+          </p>
+          <p className="mt-1 text-[10.5px] text-ink-faint">© 2026 MoaPlan</p>
+        </div>
+      </div>
+
+      <LegalModal open={legal !== null} docId={legal ?? 'privacy'} onClose={() => setLegal(null)} />
+    </div>
+  );
+}

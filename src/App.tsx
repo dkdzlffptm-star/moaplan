@@ -1,0 +1,149 @@
+import { useCallback, useEffect, useState } from 'react';
+import { LoginScreen } from './components/LoginScreen';
+import { HomeScreen } from './components/HomeScreen';
+import { PlanScreen } from './components/plan/PlanScreen';
+import { ShareScreen } from './components/ShareScreen';
+import { SettingsScreen } from './components/SettingsScreen';
+import { StashScreen } from './components/stash/StashScreen';
+import { ExploreScreen } from './components/explore/ExploreScreen';
+import { LegalPage } from './components/LegalPage';
+import { AccountDeletionPage } from './components/AccountDeletionPage';
+import { NewPlanSheet } from './components/NewPlanSheet';
+import { AiPlanModal } from './components/AiPlanModal';
+import { Logo } from './components/Logo';
+import { db } from './services/db';
+import { navigate, parseLocation, type Route } from './lib/router';
+import type { AppUser } from './types';
+
+export default function App() {
+  const [route, setRoute] = useState<Route>(() => parseLocation());
+  const [user, setUser] = useState<AppUser | null>(null);
+  const [ready, setReady] = useState(false);
+  const [newPlanOpen, setNewPlanOpen] = useState(false);
+  const [aiOpen, setAiOpen] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
+
+  useEffect(() => {
+    const sync = () => setRoute(parseLocation());
+    window.addEventListener('popstate', sync);
+    window.addEventListener('moaplan:navigate', sync);
+    return () => {
+      window.removeEventListener('popstate', sync);
+      window.removeEventListener('moaplan:navigate', sync);
+    };
+  }, []);
+
+  useEffect(() => {
+    let alive = true;
+    db.getUser()
+      .then((found) => {
+        if (alive) setUser(found);
+      })
+      .catch(() => undefined)
+      .finally(() => {
+        if (alive) setReady(true);
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const goHome = useCallback(() => {
+    navigate('/');
+    setRefreshKey((k) => k + 1);
+  }, []);
+
+  const handleLogin = (next: AppUser) => {
+    setUser(next);
+    setRefreshKey((k) => k + 1);
+    navigate('/');
+  };
+
+  if (!ready) {
+    return (
+      <div className="app-shell items-center justify-center">
+        <div className="flex flex-col items-center">
+          <Logo size={64} className="animate-pulse" />
+          <p className="mt-4 text-[13px] font-semibold text-ink-mute">모아플랜을 준비하고 있어요</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (route.name === 'legal') {
+    return <LegalPage doc={route.doc} />;
+  }
+
+  if (route.name === 'account-deletion') {
+    return <AccountDeletionPage />;
+  }
+
+  if (route.name === 'share') {
+    return (
+      <ShareScreen
+        slug={route.slug}
+        user={user}
+        onBack={() => navigate(user ? '/' : '/login')}
+      />
+    );
+  }
+
+  if (!user) {
+    return <LoginScreen onLogin={handleLogin} />;
+  }
+
+  return (
+    <>
+      {(route.name === 'home' || route.name === 'login') && (
+        <HomeScreen
+          key={refreshKey}
+          user={user}
+          onOpenPlan={(plan) => navigate(`/plan/${plan.id}`)}
+          onOpenSettings={() => navigate('/me')}
+          onNewPlan={() => setNewPlanOpen(true)}
+          onOpenAi={() => setAiOpen(true)}
+        />
+      )}
+
+      {route.name === 'plan' && <PlanScreen planId={route.id} onBack={goHome} />}
+
+      {route.name === 'stash' && <StashScreen onBack={goHome} />}
+
+      {route.name === 'explore' && <ExploreScreen onBack={goHome} />}
+
+      {route.name === 'me' && (
+        <SettingsScreen
+          user={user}
+          onBack={goHome}
+          onSignedOut={() => {
+            setUser(null);
+            navigate('/login', { replace: true });
+          }}
+        />
+      )}
+
+      <NewPlanSheet
+        open={newPlanOpen}
+        onClose={() => setNewPlanOpen(false)}
+        onCreated={(plan) => {
+          setNewPlanOpen(false);
+          navigate(`/plan/${plan.id}`);
+        }}
+        onAi={() => {
+          setNewPlanOpen(false);
+          setAiOpen(true);
+        }}
+      />
+
+      <AiPlanModal
+        open={aiOpen}
+        onClose={() => setAiOpen(false)}
+        onSaved={(plan) => {
+          setAiOpen(false);
+          setRefreshKey((k) => k + 1);
+          navigate(`/plan/${plan.id}`);
+        }}
+      />
+    </>
+  );
+}

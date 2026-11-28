@@ -1,0 +1,35 @@
+# dependencies
+node_modules/
+
+# build output
+dist/
+dist-ssr/
+*.local
+
+# environment
+.env
+.env.*
+!.env.example
+
+# Capacitor / Android
+android/
+ios/
+*.keystore
+*.jks
+key.properties
+google-services.json
+
+# verification artifacts
+playwright-report/
+test-results/
+.chrome-dl/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# verification output
+pages-verification.json
+verification.json

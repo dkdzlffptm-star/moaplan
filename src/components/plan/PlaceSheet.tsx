@@ -1,0 +1,331 @@
+import { useEffect, useMemo, useState } from 'react';
+import { ChevronLeft, MapPin, Plus, Search, Trash2 } from 'lucide-react';
+import { Sheet } from '../ui/Sheet';
+import { useToast } from '../ui/Toast';
+import { db } from '../../services/db';
+import { searchPlaces } from '../../data/places';
+import { CATEGORY_META, CATEGORY_ORDER, type ItemCategory, type PlanItem } from '../../types';
+
+const CATEGORIES = CATEGORY_ORDER;
+
+export function PlaceSheet({
+  open,
+  planId,
+  dayIndex,
+  item,
+  defaultTime,
+  onClose,
+  onSaved,
+}: {
+  open: boolean;
+  planId: string;
+  dayIndex: number;
+  item?: PlanItem | null;
+  defaultTime?: string;
+  onClose: () => void;
+  onSaved: () => void;
+}) {
+  const toast = useToast();
+  const [step, setStep] = useState<'search' | 'form'>('search');
+  const [query, setQuery] = useState('');
+  const [title, setTitle] = useState('');
+  const [category, setCategory] = useState<ItemCategory>('food');
+  const [time, setTime] = useState('10:00');
+  const [address, setAddress] = useState('');
+  const [memo, setMemo] = useState('');
+  const [cost, setCost] = useState('');
+  const [isCustom, setIsCustom] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    setQuery('');
+    setConfirmDelete(false);
+    if (item) {
+      setStep('form');
+      setTitle(item.title);
+      setCategory(item.category);
+      setTime(item.time || '10:00');
+      setAddress(item.address);
+      setMemo(item.memo);
+      setCost(item.cost ? String(item.cost) : '');
+      setIsCustom(item.is_custom_place);
+    } else {
+      setStep('search');
+      setTitle('');
+      setCategory('food');
+      setTime(defaultTime || '10:00');
+      setAddress('');
+      setMemo('');
+      setCost('');
+      setIsCustom(false);
+    }
+  }, [open, item, defaultTime]);
+
+  const results = useMemo(() => searchPlaces(query), [query]);
+
+  const pick = (name: string, cat: ItemCategory, addr: string, custom: boolean) => {
+    setTitle(name);
+    setCategory(cat);
+    setAddress(addr);
+    setIsCustom(custom);
+    setStep('form');
+  };
+
+  const save = async () => {
+    if (!title.trim()) {
+      toast.show('장소명을 입력해 주세요.', 'error');
+      return;
+    }
+    setSaving(true);
+    try {
+      const payload = {
+        title: title.trim(),
+        category,
+        time: time || '10:00',
+        address,
+        memo,
+        cost: Number(cost.replace(/[^0-9]/g, '')) || 0,
+        is_custom_place: isCustom,
+      };
+      if (item) {
+        await db.updateItem(item.id, payload);
+      } else {
+        await db.addItem(planId, { ...payload, day_index: dayIndex });
+      }
+      toast.show(item ? '장소를 수정했어요.' : '장소를 추가했어요.', 'success');
+      onSaved();
+      onClose();
+    } catch (error) {
+      toast.show(error instanceof Error ? error.message : '저장하지 못했어요.', 'error');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const remove = async () => {
+    if (!item) return;
+    if (!confirmDelete) {
+      setConfirmDelete(true);
+      return;
+    }
+    try {
+      await db.deleteItem(item.id);
+      toast.show('장소를 삭제했어요.');
+      onSaved();
+      onClose();
+    } catch (error) {
+      toast.show(error instanceof Error ? error.message : '삭제하지 못했어요.', 'error');
+    }
+  };
+
+  return (
+    <Sheet
+      open={open}
+      onClose={onClose}
+      title={item ? '장소 수정' : step === 'search' ? '장소 추가' : '장소 정보'}
+      subtitle={step === 'search' ? '검색하거나 내 장소를 직접 입력할 수 있어요.' : '시간과 카테고리를 정리해 두세요.'}
+      footer={
+        step === 'form' ? (
+          <div className="flex gap-2">
+            {item && (
+              <button
+                type="button"
+                onClick={remove}
+                className={`flex items-center justify-center gap-1 rounded-xl px-4 text-[13px] font-semibold ${
+                  confirmDelete ? 'bg-[#FFECEE] text-[#D14343]' : 'bg-[#F2F4F6] text-ink-mute'
+                }`}
+              >
+                <Trash2 size={15} /> {confirmDelete ? '정말 삭제' : '삭제'}
+              </button>
+            )}
+            <button type="button" className="btn-primary flex-1" disabled={saving} onClick={save}>
+              {saving ? '저장 중…' : item ? '수정 완료' : '이 장소 추가'}
+            </button>
+          </div>
+        ) : undefined
+      }
+    >
+      {step === 'search' ? (
+        <div className="pb-2">
+          <div className="relative">
+            <Search size={17} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-faint" />
+            <input
+              className="input pl-10"
+              placeholder="장소명, 지역으로 검색 (예: 성수 카페)"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              autoComplete="off"
+            />
+          </div>
+
+          <div className="mt-3 space-y-1">
+            {query.trim().length > 0 && (
+              <button
+                type="button"
+                onClick={() => pick(query.trim(), 'etc', '', true)}
+                className="flex w-full items-center gap-3 rounded-xl border border-dashed border-brand/40 bg-brand-50/50 p-3 text-left"
+              >
+                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand/10 text-brand">
+                  <Plus size={18} />
+                </span>
+                <span className="flex-1">
+                  <span className="block text-[13.5px] font-bold text-brand-700">‘{query.trim()}’ 내 장소로 직접 입력</span>
+                  <span className="text-[11px] text-brand-600/80">지도에 없는 장소도 자유롭게 등록할 수 있어요</span>
+                </span>
+              </button>
+            )}
+
+            {results.map((place) => {
+              const meta = CATEGORY_META[place.category];
+              return (
+                <button
+                  key={place.id}
+                  type="button"
+                  onClick={() => pick(place.name, place.category, place.address, false)}
+                  className="flex w-full items-center gap-3 rounded-xl p-3 text-left transition-colors active:bg-[#F7F8FA]"
+                >
+                  <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#F7F8FA] text-[16px]">{meta.emoji}</span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[13.5px] font-semibold text-ink">{place.name}</span>
+                    <span className="mt-0.5 flex items-center gap-0.5 truncate text-[11px] text-ink-mute">
+                      <MapPin size={10} className="shrink-0" /> {place.address}
+                    </span>
+                  </span>
+                  <span className={`chip ${meta.badge}`}>{meta.label}</span>
+                </button>
+              );
+            })}
+
+            {query.trim().length === 0 && (
+              <div className="space-y-2 pt-1">
+                <p className="text-[11.5px] font-semibold text-ink-mute">자주 찾는 장소</p>
+                {['성수', '오사카', '제주'].map((area) => (
+                  <button
+                    key={area}
+                    type="button"
+                    onClick={() => setQuery(area)}
+                    className="mr-1.5 rounded-full bg-[#F2F4F6] px-3 py-1.5 text-[12px] font-medium text-ink-soft"
+                  >
+                    {area}
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  onClick={() => pick('', 'etc', '', true)}
+                  className="mt-2 flex w-full items-center gap-2 rounded-xl border border-[#E9EDF2] p-3 text-[13px] font-semibold text-ink-soft"
+                >
+                  <Plus size={16} className="text-brand" /> 내 장소 직접 입력
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      ) : (
+        <div className="space-y-4 pb-2">
+          {!item && (
+            <button
+              type="button"
+              onClick={() => setStep('search')}
+              className="-ml-1 flex items-center gap-0.5 text-[12.5px] font-semibold text-ink-mute"
+            >
+              <ChevronLeft size={15} /> 장소 다시 검색
+            </button>
+          )}
+
+          <div>
+            <label className="label" htmlFor="place-title">
+              장소명
+            </label>
+            <input
+              id="place-title"
+              className="input"
+              placeholder="예) 어니언 성수"
+              value={title}
+              maxLength={40}
+              onChange={(e) => setTitle(e.target.value)}
+            />
+          </div>
+
+          <div>
+            <span className="label">카테고리</span>
+            <div className="grid grid-cols-3 gap-1.5">
+              {CATEGORIES.map((cat) => {
+                const meta = CATEGORY_META[cat];
+                const active = category === cat;
+                return (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => setCategory(cat)}
+                    className={`rounded-xl px-2 py-2.5 text-[12px] font-semibold transition-all ${
+                      active ? 'bg-ink text-white shadow-sm' : 'bg-[#F2F4F6] text-ink-soft'
+                    }`}
+                  >
+                    {meta.emoji} {meta.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2">
+            <div>
+              <label className="label" htmlFor="place-time">
+                시간
+              </label>
+              <input id="place-time" type="time" className="input px-3" value={time} onChange={(e) => setTime(e.target.value)} />
+            </div>
+            <div>
+              <label className="label" htmlFor="place-cost">
+                예상 비용 <span className="font-normal text-ink-faint">(원)</span>
+              </label>
+              <input
+                id="place-cost"
+                className="input px-3 text-right"
+                inputMode="numeric"
+                placeholder="0"
+                value={cost}
+                onChange={(e) => setCost(e.target.value)}
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="label" htmlFor="place-address">
+              주소 <span className="font-normal text-ink-faint">(선택)</span>
+            </label>
+            <input
+              id="place-address"
+              className="input"
+              placeholder="지도 검색용 주소"
+              value={address}
+              onChange={(e) => setAddress(e.target.value)}
+            />
+          </div>
+
+          <div>
+            <label className="label" htmlFor="place-memo">
+              메모 <span className="font-normal text-ink-faint">(선택)</span>
+            </label>
+            <textarea
+              id="place-memo"
+              className="input min-h-[64px] resize-none"
+              placeholder="예) 웨이팅 30분, 2층 창가 자리"
+              value={memo}
+              maxLength={160}
+              onChange={(e) => setMemo(e.target.value)}
+            />
+          </div>
+
+          {isCustom && (
+            <p className="rounded-xl bg-[#FFF8EC] p-2.5 text-[11px] leading-relaxed text-[#8A5A12]">
+              직접 입력한 장소는 자유 핀으로 저장돼요. 지도 검색이 되지 않을 수 있어요.
+            </p>
+          )}
+        </div>
+      )}
+    </Sheet>
+  );
+}

@@ -1,0 +1,632 @@
+# 🗺️ 모아플랜 (MoaPlan)
+
+> **일상도 여행도, 한곳에 모아.**
+> 일정 보드 · 타임라인 · AI 10초 코스 생성 · 공유 링크 투표 · N빵 정산까지 담은 모바일 퍼스트 플래너
+
+- 앱 ID: `com.moaplan.app`
+- 앱 이름: `모아플랜`
+- **웹에서 바로 체험**: <https://dkdzlffptm-star.github.io/moaplan/> (GitHub Pages 배포본)
+- 기술: React 18 + Vite + TypeScript + Tailwind CSS + dnd-kit + Supabase + Capacitor 8
+- 지금 상태: **v3 기능 반영** — 지도 동선·일괄 순서 변경·항공편 카드·휴무일 경고·공용 포토북·공동 보관함·코스 퍼가기까지 **Supabase 없이 데모 모드로 모두 동작** (localStorage)
+- 최신 제미나이 개선사항 정리: [`GEMINI_UPDATES.md`](GEMINI_UPDATES.md)
+
+| 홈 | 타임라인 | N빵 정산 |
+| --- | --- | --- |
+| ![홈](preview_home.png) | ![타임라인](preview_timeline.png) | ![N빵 정산](preview_split.png) |
+
+| AI 코스 생성 | 공유 웹 뷰 | PRO 요금제 |
+| --- | --- | --- |
+| ![AI](preview_ai_result.png) | ![공유](preview_share.png) | ![PRO](preview_pro.png) |
+
+---
+
+## 0. 웹에서 바로 체험 (설치 없이)
+
+- 앱: <https://dkdzlffptm-star.github.io/moaplan/>
+- 개인정보처리방침: <https://dkdzlffptm-star.github.io/moaplan/#/privacy>
+- 이용약관: <https://dkdzlffptm-star.github.io/moaplan/#/terms>
+- 계정 삭제 안내: <https://dkdzlffptm-star.github.io/moaplan/#/account-deletion>
+- 공유 일정 예시: <https://dkdzlffptm-star.github.io/moaplan/#/s/osaka-2n3d>
+
+> 로그인 없이 **둘러보기**를 누르면 데모 데이터(localStorage)로 모든 기능이 동작합니다.
+
+### GitHub Pages 배포 방식
+
+- `main` 브랜치에 push 하면 `.github/workflows/deploy.yml` 이 `npm ci` → `npm run build:pages`(`GITHUB_PAGES=1`, base `/moaplan/`) → Pages 업로드까지 자동으로 수행합니다.
+- 서브패스 배포를 위해 `vite.config.ts` 의 `base` 가 `/moaplan/` 로 바뀌고, 빌드 끝에 `dist/404.html`(index.html 복사본)과 `.nojekyll` 을 만듭니다.
+- 라우팅은 `#/plan/xxx` 형태의 해시 경로를 씁니다. 해시는 항상 200 으로 index.html 을 받아 새로고침·링크 미리보기가 안전하고, 경로형 URL(`/moaplan/privacy`)도 `404.html` 폴백으로 그대로 열립니다.
+- 배포 전 점검: `npm run build:pages && npm run verify:pages` (Pages 와 같은 서브패스 환경을 로컬에서 재현해 화면·딥링크·자산 200 여부를 확인)
+
+---
+
+## 1. 지금 바로 실행하기 (30초)
+
+> **Node.js 22 이상**이 필요합니다. (Capacitor 8 기준 / `node -v`로 확인)
+
+```bash
+npm install
+npm run dev
+```
+
+브라우저에서 `http://localhost:5173` 을 열고 **로그인 없이 둘러보기**를 누르면 됩니다.
+`.env` 파일이 없으면 자동으로 **데모 모드**로 동작하며, 아래 기능이 모두 오류 없이 작동합니다.
+
+- 로그인(Google·카카오·애플 버튼) / 둘러보기 / 마이페이지
+- 샘플 일정 3개: `성수동 토요일 데이트 코스`, `오사카 2박 3일 먹방 & 감성 여행`, `제주 1박 2일 힐링 드라이브`
+- 일정 생성·수정·삭제, 일자 추가, 드래그 순서 변경, 장소 검색·자유 핀 등록
+- AI 10초 코스 생성(한 줄 요청 / 카톡 붙여넣기) → 내 일정에 반영
+- 공유 링크 `/s/:shareSlug`, 장소별 좋아요(투표), 내 일정으로 복사
+- 체크리스트(담당자 지정), N빵 정산(최소 이체·현지통화 환산·예산 대시보드·영수증 스캔), 여행 모드(날씨·수동 환율)
+- 약속 라이브(상태·시간 밀기), 항공편 번호 카드(자동 조회·PNR), 고정 공용 정보, 후보 장소 투표
+- 이동 동선 지도(번호 핀·구간 거리), 영업시간·휴무일 경고, 일괄 순서 변경(묶음·최단 동선·Day 맞바꾸기)
+- 플랜 B 1초 교체, 예약 바우처 지갑, 공용 포토북(WebP 자동압축·장소별 앨범·PRO 한도)
+- 공동 던져두기 보드(`/stash`)에서 찜한 장소로 코스 생성, 공개 코스 퍼가기(`/explore`)
+- 한 장 요약 일정표 인쇄·PDF, 데모 PRO 체험, 개인정보처리방침·이용약관(한국 법령 기준 초안), 2단계 확인 후 회원 탈퇴
+
+빌드·타입 검사:
+
+```bash
+npm run typecheck   # tsc --noEmit
+npm run build       # 타입 검사 + vite build → dist/
+npm run preview     # 빌드 결과를 http://localhost:4173 에서 확인
+```
+
+---
+
+## 2. 구현된 화면과 기능
+
+| # | 화면 | 핵심 기능 |
+| --- | --- | --- |
+| 1 | **로그인 & 둘러보기** | Google / 카카오 / 애플 로그인, 게스트 둘러보기, 데모 모드 안내, 약관 동의 문구 |
+| 2 | **홈 (통합 일정 보드)** | `전체 / 일상 / 여행` 필터, D-Day 배지·태그·항목 수, 파란 `AI 10초 코스 생성` 배너, 우측 하단 `+ 새 일정` FAB, `PRO` 배지·설정 |
+| 3 | **타임라인 일정표** | 제목·날짜·공유·더보기, 여행 모드 토글, 날씨·환율 미니 바(수동 환율), `Day 1/2…` 가로 탭 + `+ 일자 추가`, 왼쪽 전용 핸들 드래그 정렬, 카카오맵/구글맵 길찾기, 하단 `일정 / 체크리스트 / N빵 정산` |
+| 4 | **장소 추가 바텀시트** | 장소 검색(자주 찾는 장소 30곳 내장) + `+ 내 장소 직접 입력`(자유 핀), 카테고리·시간·비용·주소·메모 |
+| 5 | **AI & 공유 & 정산** | 한 줄/카톡 2탭 AI 코스, `/s/:slug` 읽기 전용 타임라인 + 좋아요 + 복사, N빵 정산 최소 이체 |
+| 6 | **공동보관함 (공동 던져두기 보드)** | 보드 전환·멤버·초대 링크·지역 필터, 인스타 릴스/링크 던져두기, ♥ 같이 가고 싶어요, 선택한 장소로 코스 10초 생성 |
+| 7 | **코스퍼가기 (공개 템플릿)** | 인기 공개 코스 목록·태그·퍼가기 횟수, 내 일정으로 1초 복제, 공유 시트에서 내 코스 공개 발행 |
+| 8 | **일정 상세 v2** | 약속 라이브(상태·+15/+30분 밀기), 항공편 번호 카드(자동 조회·다중 보딩패스·PNR 복사), 고정 공용 정보, 후보 장소 투표, 이동 동선 지도(번호 핀·구간 거리), 영업시간·휴무일 경고, 일괄 순서 변경, 플랜 B, 바우처 지갑, 포토북(WebP 자동압축·장소별 앨범), 예산 대시보드, 영수증 스캔, PDF 요약 일정표 |
+| + | **마이페이지** | 프로필·통계, PRO 요금제 모달(데모 PRO 체험), 약관/개인정보처리방침, 데이터 저장 방식, 로그아웃, 회원 탈퇴(2단계) |
+| + | **웹 문서 페이지** | `/privacy`, `/terms`, `/account-deletion` — Play Console 제출용 공개 URL로 사용 |
+
+### 요금제 (PRO 모달)
+| 상품 | 가격 | 비고 |
+| --- | --- | --- |
+| 여행 패스 | **4,900원 / 1개월** | 여행 한 번만 필요할 때 |
+| Pro 월간 구독 | **3,900원 / 월** | 7일 무료 체험 |
+| Pro 연간 구독 | **29,000원 / 년** | 월간 대비 38% 절약, 7일 무료 체험 |
+
+> 현재 데모에서는 결제가 진행되지 않습니다. Play Console 등록 후 Google Play 인앱 결제(또는 RevenueCat)로 연결하세요.
+
+---
+
+## 3. 기술 스택
+
+- **React 18 + TypeScript + Vite 6** — 빠른 HMR, 정적 배포 최적화
+- **Tailwind CSS** — 모바일 퍼스트 디자인 시스템 (`#3186FF`, `#F7F8FA`, `rounded-2xl`)
+- **@dnd-kit/core · sortable · utilities** — 좌측 핸들에서만 동작하는 `touch-action: none` 드래그 정렬
+- **lucide-react** — 아이콘
+- **@supabase/supabase-js** — 인증·DB·RLS·Edge Function
+- **Capacitor 8** — Android `.aab` 패키징
+- **Pretendard Variable** — 한국어 UI 폰트(로컬 번들, 오프라인에서도 동일하게 표시)
+
+---
+
+## 4. 프로젝트 구조
+
+```
+work/moaplan/
+├─ assets/
+│  ├─ icon-only.png          # 앱 아이콘 원본 1024×1024 (Capacitor 아이콘 소스)
+│  ├─ splash.png             # 스플래시 2732×2732
+│  └─ splash-dark.png
+├─ public/
+│  ├─ favicon.svg            # 핀+타임라인 로고 SVG
+│  ├─ icon-192.png, icon-512.png, apple-touch-icon.png
+│  ├─ manifest.webmanifest   # PWA 매니페스트
+│  └─ fonts/PretendardVariable.woff2
+├─ src/
+│  ├─ App.tsx                # 라우팅 + 로그인 게이트 + 전역 모달
+│  ├─ components/
+│  │  ├─ LoginScreen.tsx
+│  │  ├─ HomeScreen.tsx
+│  │  ├─ BottomNav.tsx       # 내 일정 / 공동보관함 / 코스퍼가기 / 마이
+│  │  ├─ NewPlanSheet.tsx / AiPlanModal.tsx / ShareScreen.tsx
+│  │  ├─ SettingsScreen.tsx / ProModal.tsx
+│  │  ├─ LegalModal.tsx / LegalPage.tsx / AccountDeletionPage.tsx
+│  │  ├─ stash/StashScreen.tsx      # 공동 던져두기 보드·코스 조합
+│  │  ├─ explore/ExploreScreen.tsx  # 공개 코스 템플릿 퍼가기
+│  │  ├─ plan/
+│  │  │  ├─ PlanScreen.tsx    # 헤더(PDF·공유)·Day 탭·4개 서브 탭·모달 오케스트레이션
+│  │  │  ├─ TimelineTab.tsx   # dnd-kit 정렬 + 카드 액션(좋아요·플랜B·바우처·사진)
+│  │  │  ├─ RouteMap.tsx      # 좌표 기반 SVG 이동 동선 지도
+│  │  │  ├─ FlightCards.tsx   # 항공편 보딩 카드·고정 공용 정보
+│  │  │  ├─ PollCard.tsx      # 후보 장소 투표
+│  │  │  ├─ LiveBar.tsx       # 약속 라이브·시간 밀기
+│  │  │  ├─ BulkReorderSheet.tsx # 묶음·최단동선·Day 맞바꾸기·일괄 이동
+│  │  │  ├─ PlanBSheet.tsx / VoucherSheet.tsx / ReceiptScanSheet.tsx
+│  │  │  ├─ PhotobookTab.tsx  # WebP 압축 업로드·장소별 앨범·PRO 게이트
+│  │  │  ├─ PrintSummarySheet.tsx # 한 장 요약 인쇄/PDF
+│  │  │  ├─ PlaceSheet.tsx    # 장소 검색 + 자유 핀
+│  │  │  ├─ ChecklistTab.tsx  # 담당자 배지
+│  │  │  ├─ SplitTab.tsx      # 예산 대시보드·N빵 정산
+│  │  │  └─ TravelBar.tsx     # 날씨·환율
+│  │  └─ ui/                  # Sheet, Modal, Toast, Switch, Segmented
+│  ├─ services/
+│  │  ├─ db.ts                # 데모/Supabase 자동 선택
+│  │  ├─ localBackend.ts      # localStorage 구현 (샘플 시드 포함)
+│  │  ├─ supabaseBackend.ts   # Supabase 구현 (CRUD·공유·좋아요)
+│  │  ├─ supabaseClient.ts
+│  │  └─ aiService.ts         # Edge Function 호출 + 로컬 생성기 폴백
+│  ├─ lib/
+│  │  ├─ ai.ts                # 문구 분석 → 한국어 타임라인 생성기
+│  │  ├─ settlement.ts        # 1/N 분배 + 최소 이체 알고리즘
+│  │  ├─ weather.ts           # Open-Meteo + 계절 추정 폴백
+│  │  ├─ geo.ts               # 하버사인 거리·요일/휴무·최단 동선·묶음 이동
+│  │  ├─ photobook.ts         # Canvas WebP 압축·샘플 추억 카드
+│  │  ├─ flights.ts           # 편명 프리셋·항공사 추정
+│  │  ├─ pro.ts               # 데모 PRO 체험 상태
+│  │  ├─ date.ts / format.ts / router.ts
+│  ├─ data/                   # 샘플 일정, 장소 검색 데이터
+│  ├─ content/legal.ts        # 개인정보처리방침·이용약관 초안
+│  └─ types.ts
+├─ supabase/
+│  ├─ schema.sql              # plans·items·expenses + stash 2개 테이블 + RLS + RPC
+│  └─ functions/
+│     ├─ generate-plan/index.ts  # Gemini 2.5 Flash 코스 JSON 생성
+│     ├─ plan-b/index.ts         # 현장 플랜 B 대체 장소 3곳 추천
+│     └─ scan-receipt/index.ts    # 영수증·예약 캡처 비전 인식
+├─ scripts/verify-ui.mjs      # Playwright 화면·동작 자동 검증 (42개 시나리오)
+├─ codemagic.yaml             # GitHub 연동 → Android(.aab)·iOS(.ipa) 클라우드 빌드
+├─ GEMINI_UPDATES.md          # 제미나이 최신 개선사항 원문 정리
+├─ capacitor.config.ts
+├─ vercel.json                # SPA 라우팅·보안 헤더
+├─ .env.example
+└─ README.md
+```
+
+---
+
+## 5. 디자인 · 모바일 규칙
+
+- **모바일 퍼스트**: 데스크톱에서는 중앙 정렬 `max-width: 480px`, 모바일은 전체 화면
+- **Safe Area**: `env(safe-area-inset-top/bottom)`를 헤더·바텀시트·하단 탭에 적용
+- **입력창 확대 방지**: `input`, `textarea`, `select` 폰트 최소 `16px`
+- **컬러**: 배경 `#F7F8FA`, 카드 흰색 `rounded-2xl`, 포인트 `#3186FF`
+- **터치**: 드래그 핸들에만 `touch-action: none` · 카드 탭 영역과 분리
+- **텍스트**: 모든 UI 문구는 자연스러운 한국어
+
+---
+
+## 6. 데모 모드 vs Supabase 모드
+
+| | 데모 모드 (기본) | Supabase 모드 |
+| --- | --- | --- |
+| 조건 | `.env` 없음 | `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` 설정 |
+| 저장 | 브라우저 `localStorage` | Postgres + RLS |
+| 로그인 | 버튼 클릭 시 데모 계정/게스트 | Google·카카오·애플 OAuth, 익명 로그인 |
+| 공유 링크 | 같은 기기에서만 열림 | 링크를 아는 누구나 열람·좋아요 |
+| AI | 앱 내 규칙 기반 생성기 | Gemini 2.5 Flash Edge Function (실패 시 로컬 폴백) |
+| 공동 보관함·공개 템플릿 | 이 기기 localStorage | `stash_boards`·`stash_items` + 공개 Plan |
+| 포토북 사진 | 기기에서 WebP 압축 후 localStorage | 기기 압축 후 Storage `plan-photos`(상용 배포 시) |
+| PRO | 로컬 데모 체험 토글 | RevenueCat/Play 인앱 결제 연결 |
+
+데모 데이터 초기화: 브라우저 개발자도구 → Application → Local Storage → `moaplan.demo.state.v1` 삭제
+(또는 마이페이지 → 회원 탈퇴 → 다시 둘러보기)
+
+> `.env`를 바꾼 뒤에는 개발 서버를 **재시작**해야 반영됩니다.
+
+---
+
+## 7. 15분 상용화 가이드 (비개발자용)
+
+### 준비물 체크리스트
+- [ ] Google 계정 (Supabase·Vercel·Gemini 로그인)
+- [ ] Node.js **22 이상** + npm
+- [ ] Android Studio (최신, Android SDK 36 포함) — `.aab` 빌드용
+- [ ] Google Play 개발자 계정 (등록비 **US$25**, 1회)
+- [ ] 개인정보처리방침·계정 삭제 페이지를 공개할 도메인 (Vercel 무료 도메인으로 충분)
+
+---
+
+### STEP 1 — Supabase 프로젝트 만들기 (약 5분)
+
+1. <https://supabase.com> → **Start your project** → Google로 로그인
+2. **New project**
+   - Name: `moaplan`
+   - Database Password: 안전한 곳에 저장 (분실 시 복구 불가)
+   - Region: **Northeast Asia (Seoul)**
+3. 프로젝트가 준비되면 왼쪽 메뉴 **SQL Editor** → **New query**
+4. 이 저장소의 `supabase/schema.sql` **전체 내용을 붙여넣고 RUN**
+   - 성공하면 Table Editor에 `users`, `plans`, `plan_members`, `plan_items`, `expenses` 5개 테이블이 보입니다.
+5. 왼쪽 메뉴 **Authentication → Providers**
+   - **Google**: 사용 ON
+     - Google Cloud Console → API 및 서비스 → 사용자 인증 정보 → OAuth 클라이언트 ID(웹 애플리케이션) 생성
+     - 승인된 JavaScript 원본: `http://localhost:5173`, `https://내-도메인.vercel.app`
+     - 승인된 리디렉션 URI: `https://<프로젝트ref>.supabase.co/auth/v1/callback`
+     - 발급된 Client ID / Client Secret을 Supabase에 붙여넣고 Save
+   - **Kakao** (선택): <https://developers.kakao.com> → 애플리케이션 추가 → 카카오 로그인 ON → Redirect URI에 위와 동일한 Supabase 콜백 입력 → REST API 키와 Client Secret을 Supabase에 입력
+   - **Apple** (선택): Apple Developer Program(연 $99) 필요. 없으면 꺼 두어도 앱은 정상 동작합니다.
+6. **Authentication → Sign In / Providers → Anonymous sign-ins** 를 **ON**
+   - 로그인 없이 둘러보기(게스트)를 Supabase 모드에서도 쓰기 위해 필요합니다.
+   - 끄면 둘러보기 버튼에서 "익명 로그인이 꺼져 있어요" 안내가 나옵니다.
+7. **Authentication → URL Configuration**
+   - Site URL: `https://내-도메인.vercel.app`
+   - Redirect URLs: `http://localhost:5173/**`, `https://내-도메인.vercel.app/**`
+8. **Project Settings → API** 에서 두 값을 복사
+   - `Project URL` → `VITE_SUPABASE_URL`
+   - `anon public` 키 → `VITE_SUPABASE_ANON_KEY`
+
+> **보안 메모**: `anon` 키는 공개되어도 되는 키입니다. 실제 데이터 접근은 `schema.sql`의 **RLS 정책**이 막아 줍니다. `service_role` 키는 절대 프론트엔드에 넣지 마세요.
+
+---
+
+### STEP 2 — Gemini AI 연결 (약 3분, 선택)
+
+AI 코스는 **연결하지 않아도** 앱 내 생성기로 동작합니다. 더 자연스러운 결과를 원할 때만 연결하세요.
+
+1. <https://aistudio.google.com/apikey> → **Create API key** → 키 복사
+2. Supabase CLI 설치 후 로그인·연결
+
+```bash
+npm install -g supabase
+supabase login
+supabase link --project-ref <프로젝트ref>
+```
+
+3. 키를 **서버 시크릿**으로 저장 (프론트엔드 `.env`에 넣지 마세요)
+
+```bash
+supabase secrets set GEMINI_API_KEY=AIza...
+```
+
+4. Edge Function 배포 (AI 코스 / 플랜 B / 영수증 인식 3종)
+
+```bash
+supabase functions deploy generate-plan --no-verify-jwt
+supabase functions deploy plan-b --no-verify-jwt
+supabase functions deploy scan-receipt --no-verify-jwt
+```
+
+5. 동작 확인
+
+```bash
+curl -X POST "https://<프로젝트ref>.supabase.co/functions/v1/generate-plan" \
+  -H "Authorization: Bearer <anon-key>" \
+  -H "Content-Type: application/json" \
+  -d '{"mode":"line","text":"오사카 2박 3일 먹방 여행","kind":"travel","days":3}'
+```
+
+`{"title":"...","items":[...]}` 형태의 JSON이 오면 성공입니다.
+
+- 무료 등급(Gemini API free tier)은 분당 요청 수 제한이 있습니다. 사용자가 많아지면 결제 플랜 또는 캐싱을 고려하세요.
+- AI 요청 문구는 Google Gemini API로 전송됩니다. 개인정보처리방침 5항(처리 위탁)에 이 내용이 반영되어 있습니다.
+
+---
+
+### STEP 3 — 로컬에서 실서비스 모드 확인 (약 2분)
+
+```bash
+cp .env.example .env
+# .env 안에 VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY 입력
+
+npm install
+npm run dev
+```
+
+- 마이페이지 → **데이터 저장 방식**에 `Supabase 연결됨`이 보이면 성공
+- Google 로그인 → 새 일정 생성 → 새로고침 후에도 유지되는지 확인
+
+---
+
+### STEP 4 — Vercel로 웹 배포 (약 3분)
+
+1. 코드를 GitHub 저장소에 올립니다.
+
+```bash
+git init
+git add .
+git commit -m "feat: 모아플랜 MVP"
+git branch -M main
+git remote add origin https://github.com/<아이디>/moaplan.git
+git push -u origin main
+```
+
+2. <https://vercel.com> → **Add New → Project** → GitHub 저장소 선택
+3. 설정
+   - Framework Preset: **Vite**
+   - Build Command: `npm run build`
+   - Output Directory: `dist`
+   - Environment Variables: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`
+4. **Deploy** → `https://<프로젝트>.vercel.app` 접속
+5. Supabase **Authentication → URL Configuration**의 Site URL / Redirect URLs에 배포 주소를 추가
+6. 배포 후 아래 주소가 모두 열리는지 확인
+   - `/` 홈
+   - `/s/osaka-2n3d` 공유 뷰 (새로고침해도 404가 아니어야 함 — `vercel.json` rewrite 포함)
+   - `/privacy`, `/terms`, `/account-deletion`
+
+> 커스텀 도메인을 연결하면 Supabase URL 설정과 Google/Kakao Redirect URI에도 그 도메인을 추가해야 합니다.
+
+---
+
+### STEP 5 — Android `.aab` 만들기 (약 10분)
+
+> Capacitor 8은 **Node 22+, JDK 21**, Android SDK **36**이 필요합니다.
+> Google Play는 **2026년 8월 31일부터 신규 앱의 targetSdk 36(Android 16)** 을 요구합니다.
+
+1. Android 플랫폼 추가
+
+```bash
+npm install
+npx cap add android
+```
+
+2. 앱 아이콘·스플래시 생성 (저장소의 `assets/` 사용)
+
+```bash
+npm run assets:generate     # npx @capacitor/assets generate --android
+```
+
+3. 웹 빌드 후 네이티브에 동기화
+
+```bash
+npm run build
+npx cap sync android
+```
+
+4. Android Studio 열기
+
+```bash
+npx cap open android
+```
+
+5. SDK 설정 확인 — `android/variables.gradle`
+
+```gradle
+compileSdkVersion = 36
+targetSdkVersion = 36
+minSdkVersion = 23
+```
+
+6. 버전 설정 — `android/app/build.gradle`
+
+```gradle
+defaultConfig {
+    applicationId "com.moaplan.app"
+    versionCode 1        // 출시할 때마다 +1
+    versionName "1.0.0"
+}
+```
+
+7. **릴리스 키스토어 생성** (한 번만, 절대 분실 금지)
+
+```bash
+keytool -genkey -v -keystore moaplan-release.keystore -alias moaplan \
+  -keyalg RSA -keysize 2048 -validity 10000
+```
+
+8. `android/key.properties` 생성 (Git에 올리지 마세요)
+
+```properties
+storePassword=키스토어비밀번호
+keyPassword=키비밀번호
+keyAlias=moaplan
+storeFile=../moaplan-release.keystore
+```
+
+9. `android/app/build.gradle`에 서명 설정 추가
+
+```gradle
+def keystoreProperties = new Properties()
+def keystorePropertiesFile = rootProject.file('key.properties')
+if (keystorePropertiesFile.exists()) {
+    keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
+}
+
+android {
+    signingConfigs {
+        release {
+            keyAlias keystoreProperties['keyAlias']
+            keyPassword keystoreProperties['keyPassword']
+            storeFile keystoreProperties['storeFile'] ? file(keystoreProperties['storeFile']) : null
+            storePassword keystoreProperties['storePassword']
+        }
+    }
+    buildTypes {
+        release {
+            signingConfig signingConfigs.release
+            minifyEnabled false
+        }
+    }
+}
+```
+
+10. `.aab` 빌드
+
+```bash
+cd android
+./gradlew bundleRelease
+```
+
+결과물: `android/app/build/outputs/bundle/release/app-release.aab`
+
+> **Android 앱에서 소셜 로그인**: Supabase OAuth는 시스템 브라우저를 엽니다. 앱으로 다시 돌아오게 하려면 Android App Links(예: `https://내-도메인.vercel.app/auth-callback`)와 `@capacitor/app`의 `appUrlOpen` 리스너를 추가해야 합니다. MVP 단계에서는 **게스트(익명) 로그인으로 모든 기능을 사용**할 수 있게 해 두었고, 정식 출시 전 아래 중 하나를 권장합니다.
+> 1) 웹에서 로그인 후 앱은 익명 세션 사용
+> 2) App Links + Supabase PKCE 콜백 구현
+> 3) `@capgo/capacitor-social-login` 같은 네이티브 소셜 로그인 플러그인 사용
+
+---
+
+### STEP 5-1 — Codemagic으로 클라우드 자동 빌드 (Mac·Android Studio 없이)
+
+저장소 루트의 `codemagic.yaml`을 그대로 쓰면 GitHub에 올린 뒤 버튼 한 번으로 `.aab`·`.ipa`를 만들 수 있습니다.
+
+1. 프로젝트를 GitHub에 push
+2. <https://codemagic.io> → **Add application** → GitHub 저장소 선택
+3. **Environment variables**에 `moaplan_env` 그룹을 만들고 `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` 등록
+4. `moaplan-android-release`(또는 iOS) 워크플로 **Start new build**
+5. 산출물: `android/app/build/outputs/**/*.aab`, iOS는 `build/ios/ipa/*.ipa`
+   - iOS 서명은 Codemagic의 App Store Connect 연동과 `com.moaplan.app` Bundle ID가 필요합니다.
+
+### STEP 6 — Google Play 비공개 테스트 (12명 · 14일)
+
+> 개인 개발자 계정(2023년 11월 13일 이후 생성)은 **최소 12명의 테스터가 14일 연속 참여한 비공개 테스트**를 완료해야 프로덕션 출시를 신청할 수 있습니다. 넉넉히 **15~20명**을 모으세요.
+
+1. <https://play.google.com/console> → **개발자 계정 등록** (US$25) → 신분·주소 확인 (1~2일 소요)
+2. **앱 만들기**
+   - 앱 이름: `모아플랜`
+   - 기본 언어: 한국어
+   - 앱 또는 게임: 앱 / 무료
+3. **스토어 등록정보** 작성
+   - 간단한 설명(80자): `일상과 여행 일정을 한곳에. AI 코스 생성부터 N빵 정산까지 10초면 끝.`
+   - 자세한 설명: 주요 기능 5가지를 bullet로
+   - 앱 아이콘 512×512 (`public/icon-512.png` 사용)
+   - 특징 그래픽 1024×500
+   - 휴대전화 스크린샷 2~8장 (실기기에서 캡처 권장: 1080×1920 이상)
+4. **앱 콘텐츠**
+   - 개인정보처리방침 URL: `https://내-도메인.vercel.app/privacy`
+   - 광고 포함 여부: 아니오
+   - 콘텐츠 등급 설문 완료
+   - 타겟 연령: 만 18세 이상 (계정·공유 기능)
+   - **데이터 보안**: 이메일·이름·앱 활동 수집, 전송 중 암호화, 계정 삭제 가능 선택
+   - **계정 삭제 URL**: `https://내-도메인.vercel.app/account-deletion`
+5. **테스트 → 비공개 테스트**
+   - 트랙 생성 → 테스터 목록에 12명 이상의 Gmail 주소 입력 (또는 Google 그룹)
+   - `app-release.aab` 업로드 → 출시 노트 작성 → **테스트 시작**
+   - 테스터에게 참여 링크를 보내고 **Google 계정으로 수락(opt-in)** 하게 안내
+6. 테스터가 앱을 설치·사용하도록 안내 (14일 연속 유지)
+   - 중간에 1명이라도 opt-out 하면 12명 조건이 깨져 14일이 다시 시작됩니다.
+7. 14일이 지나면 **Dashboard → 프로덕션 액세스 신청**
+   - 비공개 테스트 운영 방식, 테스터 참여도, 받은 피드백과 개선 내용을 성실히 작성
+   - 검토는 보통 7일 이내
+
+> **심사용 계정**: 로그인이 필요한 앱은 Play Console의 앱 액세스 항목에 테스트 계정을 제공해야 합니다. 모아플랜은 **게스트 둘러보기**로 모든 기능을 확인할 수 있어, 심사에도 "로그인 없이 둘러보기"를 안내하면 됩니다.
+
+---
+
+## 8. Supabase 스키마 · 보안
+
+`schema.sql`은 5개 테이블과 다음 장치를 포함합니다.
+
+| 테이블 | 역할 | 주요 컬럼 |
+| --- | --- | --- |
+| `users` | auth.users와 1:1 프로필 | `id`, `name`, `email` |
+| `plans` | 일정(보드) | `title`, `kind(daily/travel)`, `start_date`, `end_date`, `destination`, `share_slug`, `travel_mode`, `currency`, `exchange_rate`, `checklist(jsonb)` |
+| `plan_members` | 참여자(정산 단위) | `plan_id`, `user_id`, `name`, `role(owner/member)` |
+| `plan_items` | 타임라인 장소 | `day_index`, `sort_order`, `time`, `title`, `category`, `cost`, `is_custom_place`, `likes` |
+| `expenses` | N빵 지출 | `payer_id`, `title`, `amount`, `participant_ids(uuid[])`, `category` |
+| `stash_boards` | 공동 던져두기 보드 | `name`, `members(text[])`, `is_shared`, `invite_slug` |
+| `stash_items` | 보관함 장소·링크 | `board_id`, `region`, `name`, `category`, `source`, `likes_count` |
+
+`plans`에는 v3 확장 컬럼이 추가됩니다: `budget_krw`, `flights(jsonb)`, `pinned_info(jsonb)`, `poll(jsonb)`, `photos(jsonb)`, `live_status(jsonb)`, `is_public_template`, `clones_count`.
+`plan_items`에는 `lat`, `lng`, `open_hours`, `closed_day`, `voucher(jsonb)`가 추가됩니다.
+
+**RLS (Row Level Security)**
+- 모든 테이블 RLS ON
+- 내 일정·참여 일정만 읽고 쓸 수 있고, **공개(`is_public = true`) 일정**은 공유 링크로 누구나 읽기 가능
+- 쓰기 권한은 `has_plan_write_access(plan_id)` 하나로 통일 (소유자 또는 참여자)
+- 공유 좋아요는 `like_plan_item(item_id)` SECURITY DEFINER RPC로만 증가
+- `delete_my_account()` RPC: `auth.users` 삭제 → FK CASCADE로 모든 데이터 즉시 파기
+- 공유를 끄면(`is_public = false`) 장소 조회까지 즉시 차단
+
+---
+
+## 9. AI Edge Function
+
+`supabase/functions/generate-plan/index.ts`
+
+- 모델: **Gemini 2.5 Flash** (`responseMimeType: application/json` + `responseSchema`)
+- 입력: `mode(line|chat)`, `text`, `kind(daily|travel)`, `days`, `today`
+- 출력:
+
+```json
+{
+  "title": "오사카 2박 3일 먹방 & 감성 여행",
+  "destination": "오사카",
+  "summary": "주요 명소와 맛집을 동선 순서로 묶었어요.",
+  "items": [
+    { "day_index": 1, "time": "09:20", "title": "인천공항 출발", "category": "move", "memo": "여권·탑승권 챙기기", "cost": 0 }
+  ]
+}
+```
+
+- 일수(1~7일)·카테고리·시간 형식을 서버에서 한 번 더 정규화
+- API 키는 `GEMINI_API_KEY` 시크릿으로만 보관
+- 실패·미배포·오프라인이면 앱이 **로컬 생성기**로 자동 폴백 (`src/lib/ai.ts`)
+
+---
+
+## 10. 출시 전 체크리스트
+
+- [ ] `.env`, `key.properties`, `*.keystore`가 Git에 올라가지 않았는지 확인
+- [ ] Supabase `schema.sql` 실행 + RLS 활성화 확인
+- [ ] Google/Kakao Redirect URI와 Site URL에 배포 도메인 등록
+- [ ] 익명 로그인 ON (둘러보기)
+- [ ] `https://도메인/privacy`, `/terms`, `/account-deletion` 접속 확인
+- [ ] 공유 링크를 **다른 기기/브라우저**에서 열어 좋아요·복사 확인
+- [ ] `npm run typecheck`, `npm run build`, `npm run verify:ui`(42개 시나리오) 통과
+- [ ] Android `targetSdkVersion 36`, `versionCode` 증가 확인
+- [ ] 릴리스 키스토어·비밀번호 별도 백업 (분실 시 앱 업데이트 불가)
+- [ ] Play 데이터 보안 양식·콘텐츠 등급·타겟 연령 작성
+- [ ] 비공개 테스트 12명 이상 · 14일 연속 유지
+- [ ] 테스트 계정 또는 게스트 이용 안내를 심사 노트에 기재
+
+---
+
+## 11. 자주 막히는 곳 (FAQ)
+
+**Q. `.env`를 만들었는데 Supabase에 연결되지 않아요.**
+개발 서버를 껐다 켜세요. Vite는 시작할 때 환경변수를 읽습니다. `.env`는 프로젝트 루트(`package.json`과 같은 위치)에 있어야 합니다.
+
+**Q. Google 로그인 후 `redirect_uri_mismatch`가 나요.**
+Google Cloud Console의 승인된 리디렉션 URI가 `https://<ref>.supabase.co/auth/v1/callback` 과 정확히 같은지 확인하세요. `http`/`https`, 끝 슬래시까지 일치해야 합니다.
+
+**Q. 공유 링크에서 404가 나요.**
+Vercel에 `vercel.json`이 포함되어 있는지 확인하세요. 다른 정적 호스팅(Netlify·Cloudflare Pages)을 쓴다면 SPA fallback(`/* → /index.html`)을 설정해야 합니다.
+
+**Q. AI가 항상 비슷한 코스를 만들어요.**
+Edge Function이 배포되지 않았거나 `GEMINI_API_KEY`가 없으면 로컬 생성기로 동작합니다. Supabase Functions 로그에서 오류를 확인하세요.
+
+**Q. "익명 로그인이 꺼져 있어요"가 나와요.**
+Supabase → Authentication → Sign In / Providers → **Anonymous sign-ins** 를 켜세요.
+
+**Q. 회원 탈퇴가 실패해요.**
+`schema.sql`의 `delete_my_account()` 함수가 실행되었는지, SQL Editor에서 오류 없이 생성되었는지 확인하세요. 함수는 `security definer`로 `auth.users`를 삭제합니다.
+
+**Q. Android 앱에서 로그인하면 브라우저에만 로그인돼요.**
+7장 STEP 5의 안내처럼 App Links + `appUrlOpen` 딥링크 복귀 설정이 필요합니다. 출시 전까지는 게스트 로그인으로 전체 기능을 사용할 수 있습니다.
+
+**Q. 아이콘이 바뀌지 않아요.**
+`npm run assets:generate` → `npx cap sync android` → Android Studio에서 **Rebuild** 후 재설치하세요. 런처가 이전 아이콘을 캐시하기도 합니다.
+
+---
+
+## 12. 검증 결과
+
+| 항목 | 결과 |
+| --- | --- |
+| `npx tsc --noEmit` | ✅ 오류 0 |
+| `npm run build` | ✅ 성공 (dist 생성) |
+| Playwright 화면 검증 | ✅ **42개 시나리오 통과** · 콘솔/페이지 오류 0 · 실패 요청 0 |
+| 스크린샷 (기존) | `preview_login.png`, `preview_home.png`, `preview_timeline.png`, `preview_ai_result.png`, `preview_split.png`, `preview_share.png`, `preview_settings.png`, `preview_pro.png`, `preview_legal_privacy.png`, `preview_delete_step1.png`, `preview_delete_step2.png` 등 |
+| 스크린샷 (v2/v3) | `preview_v2_home.png`, `preview_v2_detail.png`, `preview_v2_stash.png`, `preview_v2_explore.png`, `preview_v2_bulk.png`, `preview_v2_flight.png`, `preview_v2_photobook.png`, `preview_v2_photobook_album.png`, `preview_v2_split_budget.png`, `preview_v2_pdf.png`, `preview_v2_pro.png` |
+
+자동 검증 재실행:
+
+```bash
+npx playwright install chromium   # 최초 1회 (약 150MB)
+npm run build
+npm run verify:ui                 # 4173 포트에 preview 서버를 자동으로 띄우고 검증
+```
+
+> 이미 `npm run preview`가 4173 포트에서 실행 중이면 그 서버를 재사용합니다. 다른 Chromium을 쓰려면 `CHROME_PATH=/경로/to/chrome` 환경변수를 지정하세요.
+
+검증 항목: 로그인 → 둘러보기 → 홈 샘플 3개 → AI 한 줄/카톡 생성 → 저장 → 타임라인 → 여행 모드 토글 → Day 전환 → 드래그 정렬 → 자유 핀 등록 → 체크리스트 → N빵 정산·지출 추가 → 공유 링크 → 공유 뷰 좋아요 → 마이페이지 → PRO 모달 → 개인정보처리방침 → 회원 탈퇴 2단계 → 새 일정 생성 → 새로고침 유지 → 공개 약관·계정 삭제 페이지 → **공동 보관함·던져두기 저장·찜한 장소로 코스 생성 → 공개 코스 퍼가기 → 항공편 카드·고정 정보·투표·동선 지도·휴무일 경고 → 당일 묶음 순서 변경 → 항공편 자동완성 → 포토북 WebP 업로드·앨범 → 예산 대시보드 → 영수증 스캔 정산 → PDF 요약 → PRO 페이월 체험 → 공개 템플릿 발행** → 데스크톱 중앙 정렬
+
+---
+
+## 13. 라이선스 · 문의
+
+- 개인 프로젝트 · 문의: **dkdzlffptm@gmail.com**
+- 아이콘·스플래시: `assets/` (1024×1024, `#3186FF` 그라데이션 + 흰색 핀·타임라인)
+- 폰트: Pretendard (SIL Open Font License 1.1)
+- 법률 문서는 출시 전 **법률 전문가 검토**를 권장합니다.

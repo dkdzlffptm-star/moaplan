@@ -1,0 +1,574 @@
+import type {
+  AppUser,
+  Expense,
+  Member,
+  NewPlanItem,
+  Plan,
+  PlanItem,
+  PublicTemplate,
+  StashBoard,
+  StashItem,
+} from '../types';
+import { buildSeed } from '../data/samples';
+import { slugify, uid } from '../lib/format';
+import type { AddStashInput, AuthProvider, Backend, CreatePlanInput, PlanPatch } from './types';
+
+const STATE_KEY = 'moaplan.demo.state.v2';
+const LEGACY_KEY = 'moaplan.demo.state.v1';
+const SESSION_KEY = 'moaplan.demo.session.v1';
+
+interface DemoSession {
+  provider: 'google' | 'kakao' | 'apple' | 'guest';
+  name: string;
+  email: string;
+  id: string;
+}
+
+interface DemoState {
+  seeded: boolean;
+  plans: Plan[];
+  items: PlanItem[];
+  members: Member[];
+  expenses: Expense[];
+  liked: string[];
+  boards: StashBoard[];
+  stashes: StashItem[];
+  templates: PublicTemplate[];
+}
+
+const DEMO_ID = 'u_demo_moa';
+
+function emptyState(): DemoState {
+  return {
+    seeded: false,
+    plans: [],
+    items: [],
+    members: [],
+    expenses: [],
+    liked: [],
+    boards: [],
+    stashes: [],
+    templates: [],
+  };
+}
+
+/** 예전 데모 데이터에 새 필드 기본값을 채운다. */
+function normalizePlan(raw: Plan): Plan {
+  return {
+    ...raw,
+    budget_krw: typeof raw.budget_krw === 'number' ? raw.budget_krw : raw.kind === 'travel' ? 800000 : 150000,
+    flights: Array.isArray(raw.flights) ? raw.flights : [],
+    pinned_info: Array.isArray(raw.pinned_info) ? raw.pinned_info : [],
+    poll: raw.poll ?? null,
+    photos: Array.isArray(raw.photos) ? raw.photos : [],
+    live_status: raw.live_status ?? {},
+    is_public_template: Boolean(raw.is_public_template),
+    clones_count: Number(raw.clones_count ?? 0),
+    checklist: (raw.checklist ?? []).map((c) => ({ ...c, assignee: c.assignee ?? '공통' })),
+  };
+}
+
+function normalizeItem(raw: PlanItem): PlanItem {
+  return {
+    ...raw,
+    lat: typeof raw.lat === 'number' ? raw.lat : null,
+    lng: typeof raw.lng === 'number' ? raw.lng : null,
+    open_hours: raw.open_hours ?? '',
+    closed_day: raw.closed_day ?? '연중무휴',
+    voucher: raw.voucher ?? null,
+  };
+}
+
+function normalizeExpense(raw: Expense): Expense {
+  return { ...raw, category: raw.category ?? 'etc' };
+}
+
+function readState(): DemoState {
+  try {
+    const raw = localStorage.getItem(STATE_KEY) ?? localStorage.getItem(LEGACY_KEY);
+    if (!raw) return emptyState();
+    const parsed = JSON.parse(raw) as Partial<DemoState>;
+    return {
+      ...emptyState(),
+      ...parsed,
+      plans: (parsed.plans ?? []).map(normalizePlan),
+      items: (parsed.items ?? []).map(normalizeItem),
+      expenses: (parsed.expenses ?? []).map(normalizeExpense),
+      boards: parsed.boards ?? [],
+      stashes: parsed.stashes ?? [],
+      templates: (parsed.templates ?? []).map((t) => ({
+        ...t,
+        plan: normalizePlan(t.plan),
+        items: (t.items ?? []).map(normalizeItem),
+      })),
+    } as DemoState;
+  } catch {
+    return emptyState();
+  }
+}
+
+function writeState(state: DemoState) {
+  localStorage.setItem(STATE_KEY, JSON.stringify(state));
+}
+
+function readSession(): DemoSession | null {
+  try {
+    const raw = localStorage.getItem(SESSION_KEY);
+    return raw ? (JSON.parse(raw) as DemoSession) : null;
+  } catch {
+    return null;
+  }
+}
+
+function sessionToUser(session: DemoSession): AppUser {
+  return {
+    id: session.id,
+    name: session.name,
+    email: session.email,
+    provider: session.provider,
+    is_guest: session.provider === 'guest',
+  };
+}
+
+function ensureSeed(state: DemoState, name: string): DemoState {
+  if (state.seeded) return state;
+  const seed = buildSeed(DEMO_ID, name);
+  const next: DemoState = {
+    ...state,
+    ...seed,
+    seeded: true,
+    liked: state.liked,
+  };
+  writeState(next);
+  return next;
+}
+
+function currentUserName(): string {
+  const s = readSession();
+  if (!s) return '나';
+  return s.provider === 'guest' ? '나' : s.name;
+}
+
+function sortItems(items: PlanItem[]): PlanItem[] {
+  return [...items].sort((a, b) => {
+    if (a.day_index !== b.day_index) return a.day_index - b.day_index;
+    if (a.sort_order !== b.sort_order) return a.sort_order - b.sort_order;
+    return a.time.localeCompare(b.time);
+  });
+}
+
+function buildPlan(ownerId: string, input: CreatePlanInput): Plan {
+  const start = input.start_date;
+  const end = input.end_date < start ? start : input.end_date;
+  return {
+    id: uid('plan'),
+    owner_id: ownerId,
+    title: input.title.trim() || '새 일정',
+    kind: input.kind,
+    start_date: start,
+    end_date: end,
+    destination: input.destination?.trim() || '',
+    memo: input.memo?.trim() || '',
+    emoji: input.emoji || (input.kind === 'travel' ? '✈️' : '📅'),
+    share_slug: slugify(input.title || 'plan'),
+    is_public: true,
+    travel_mode: input.travel_mode ?? input.kind === 'travel',
+    currency: input.currency || (input.kind === 'travel' ? 'JPY' : 'KRW'),
+    exchange_rate: input.exchange_rate ?? (input.kind === 'travel' ? 9.4 : 1),
+    checklist: [],
+    budget_krw: input.kind === 'travel' ? 800000 : 150000,
+    flights: [],
+    pinned_info: [],
+    poll: null,
+    photos: [],
+    live_status: {},
+    is_public_template: false,
+    clones_count: 0,
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  };
+}
+
+function copyPlanData(
+  state: DemoState,
+  source: Plan,
+  sourceItems: PlanItem[],
+  author: string,
+  suffix = '(복사)',
+): { plan: Plan; items: PlanItem[] } {
+  const newId = uid('plan');
+  const now = new Date().toISOString();
+  const plan: Plan = {
+    ...source,
+    id: newId,
+    owner_id: DEMO_ID,
+    title: `${source.title.replace(/\s*\((복사|퍼옴)\)$/, '')} ${suffix}`,
+    share_slug: slugify(source.title),
+    is_public_template: false,
+    clones_count: 0,
+    checklist: (source.checklist ?? []).map((c) => ({ ...c, id: uid('ck') })),
+    pinned_info: source.pinned_info?.length
+      ? source.pinned_info.map((p) => ({ ...p, id: uid('pi') }))
+      : [{ id: uid('pi'), label: '참고', value: `${author}님의 공개 코스에서 퍼옴` }],
+    live_status: { [currentUserName()]: '준비중', 일행: '준비중' },
+    photos: [],
+    created_at: now,
+    updated_at: now,
+  };
+  const items: PlanItem[] = sourceItems.map((i) => ({
+    ...i,
+    id: uid('itm'),
+    plan_id: newId,
+    likes: 0,
+  }));
+  const member: Member = { id: uid('mem'), plan_id: newId, name: currentUserName(), is_me: true };
+  writeState({
+    ...state,
+    plans: [...state.plans, plan],
+    items: [...state.items, ...items],
+    members: [...state.members, member],
+  });
+  return { plan, items };
+}
+
+export function createLocalBackend(): Backend {
+  return {
+    mode: 'demo',
+
+    async getUser() {
+      const session = readSession();
+      if (!session) return null;
+      const state = ensureSeed(readState(), session.provider === 'guest' ? '나' : session.name);
+      writeState(state);
+      return sessionToUser(session);
+    },
+
+    async signInWithProvider(provider: AuthProvider) {
+      const session: DemoSession = {
+        provider,
+        name: '박성우',
+        email: provider === 'kakao' ? 'seongwoo@kakao.com' : 'dkdzlffptm@gmail.com',
+        id: DEMO_ID,
+      };
+      localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+      ensureSeed(readState(), session.name);
+      return sessionToUser(session);
+    },
+
+    async signInAsGuest() {
+      const session: DemoSession = {
+        provider: 'guest',
+        name: '게스트',
+        email: '',
+        id: DEMO_ID,
+      };
+      localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+      ensureSeed(readState(), '나');
+      return sessionToUser(session);
+    },
+
+    async signOut() {
+      localStorage.removeItem(SESSION_KEY);
+    },
+
+    async deleteAccount() {
+      localStorage.removeItem(SESSION_KEY);
+      localStorage.removeItem(STATE_KEY);
+      localStorage.removeItem(LEGACY_KEY);
+    },
+
+    async listPlans() {
+      const state = ensureSeed(readState(), currentUserName());
+      return [...state.plans].sort((a, b) => a.start_date.localeCompare(b.start_date));
+    },
+
+    async getPlan(id) {
+      const state = readState();
+      return state.plans.find((p) => p.id === id) || null;
+    },
+
+    async getPlanBySlug(slug) {
+      const state = readState();
+      return state.plans.find((p) => p.share_slug === slug) || null;
+    },
+
+    async createPlan(input) {
+      const state = ensureSeed(readState(), currentUserName());
+      const plan = buildPlan(DEMO_ID, input);
+      const member: Member = {
+        id: uid('mem'),
+        plan_id: plan.id,
+        name: currentUserName(),
+        is_me: true,
+      };
+      const next: DemoState = {
+        ...state,
+        plans: [...state.plans, plan],
+        members: [...state.members, member],
+      };
+      writeState(next);
+      return plan;
+    },
+
+    async updatePlan(id, patch: PlanPatch) {
+      const state = readState();
+      let updated: Plan | null = null;
+      const plans = state.plans.map((p) => {
+        if (p.id !== id) return p;
+        updated = { ...p, ...patch, updated_at: new Date().toISOString() };
+        return updated;
+      });
+      if (!updated) throw new Error('일정을 찾을 수 없어요.');
+      writeState({ ...state, plans });
+      return updated;
+    },
+
+    async deletePlan(id) {
+      const state = readState();
+      writeState({
+        ...state,
+        plans: state.plans.filter((p) => p.id !== id),
+        items: state.items.filter((i) => i.plan_id !== id),
+        members: state.members.filter((m) => m.plan_id !== id),
+        expenses: state.expenses.filter((e) => e.plan_id !== id),
+      });
+    },
+
+    async copyPlanBySlug(slug) {
+      const state = ensureSeed(readState(), currentUserName());
+      const source = state.plans.find((p) => p.share_slug === slug);
+      if (!source) throw new Error('공유 일정을 찾을 수 없어요.');
+      const sourceItems = state.items.filter((i) => i.plan_id === source.id);
+      return copyPlanData(state, source, sourceItems, '공유').plan;
+    },
+
+    async clonePlan(planId) {
+      const state = readState();
+      const source = state.plans.find((p) => p.id === planId);
+      if (!source) throw new Error('일정을 찾을 수 없어요.');
+      const sourceItems = state.items.filter((i) => i.plan_id === planId);
+      return copyPlanData(state, source, sourceItems, currentUserName()).plan;
+    },
+
+    async listItems(planId) {
+      const state = readState();
+      return sortItems(state.items.filter((i) => i.plan_id === planId));
+    },
+
+    async addItem(planId, input: NewPlanItem) {
+      const state = readState();
+      const dayItems = state.items.filter((i) => i.plan_id === planId && i.day_index === input.day_index);
+      const item: PlanItem = {
+        id: uid('itm'),
+        plan_id: planId,
+        day_index: input.day_index,
+        sort_order: dayItems.length,
+        time: input.time || '10:00',
+        title: input.title,
+        category: input.category,
+        memo: input.memo || '',
+        address: input.address || '',
+        cost: input.cost || 0,
+        is_custom_place: input.is_custom_place ?? false,
+        likes: 0,
+        lat: input.lat ?? null,
+        lng: input.lng ?? null,
+        open_hours: input.open_hours ?? '',
+        closed_day: input.closed_day ?? '연중무휴',
+        voucher: null,
+      };
+      writeState({ ...state, items: [...state.items, item] });
+      return item;
+    },
+
+    async updateItem(id, patch) {
+      const state = readState();
+      let updated: PlanItem | null = null;
+      const items = state.items.map((i) => {
+        if (i.id !== id) return i;
+        updated = { ...i, ...patch };
+        return updated;
+      });
+      if (!updated) throw new Error('항목을 찾을 수 없어요.');
+      writeState({ ...state, items });
+      return updated;
+    },
+
+    async deleteItem(id) {
+      const state = readState();
+      writeState({ ...state, items: state.items.filter((i) => i.id !== id) });
+    },
+
+    async reorderItems(planId, dayIndex, orderedIds) {
+      const state = readState();
+      const orderMap = new Map(orderedIds.map((id, idx) => [id, idx]));
+      const items = state.items.map((i) => {
+        if (i.plan_id !== planId || i.day_index !== dayIndex) return i;
+        const next = orderMap.get(i.id);
+        return typeof next === 'number' ? { ...i, sort_order: next } : i;
+      });
+      writeState({ ...state, items });
+    },
+
+    async likeItem(itemId) {
+      const state = readState();
+      const liked = new Set(state.liked);
+      let likes = 0;
+      const items = state.items.map((i) => {
+        if (i.id !== itemId) return i;
+        const isLiked = liked.has(itemId);
+        likes = Math.max(0, i.likes + (isLiked ? -1 : 1));
+        return { ...i, likes };
+      });
+      if (liked.has(itemId)) liked.delete(itemId);
+      else liked.add(itemId);
+      writeState({ ...state, items, liked: [...liked] });
+      return likes;
+    },
+
+    async listMembers(planId) {
+      const state = ensureSeed(readState(), currentUserName());
+      return state.members.filter((m) => m.plan_id === planId);
+    },
+
+    async addMember(planId, name) {
+      const state = readState();
+      const member: Member = { id: uid('mem'), plan_id: planId, name, is_me: false };
+      writeState({ ...state, members: [...state.members, member] });
+      return member;
+    },
+
+    async listExpenses(planId) {
+      const state = readState();
+      return state.expenses.filter((e) => e.plan_id === planId);
+    },
+
+    async addExpense(planId, input) {
+      const state = readState();
+      const expense: Expense = {
+        id: uid('exp'),
+        plan_id: planId,
+        payer_id: input.payer_id,
+        title: input.title,
+        amount: input.amount,
+        participant_ids: input.participant_ids,
+        category: input.category ?? 'etc',
+        created_at: new Date().toISOString(),
+      };
+      writeState({ ...state, expenses: [...state.expenses, expense] });
+      return expense;
+    },
+
+    async deleteExpense(id) {
+      const state = readState();
+      writeState({ ...state, expenses: state.expenses.filter((e) => e.id !== id) });
+    },
+
+    async listBoards() {
+      const state = ensureSeed(readState(), currentUserName());
+      return state.boards;
+    },
+
+    async createBoard(input) {
+      const state = ensureSeed(readState(), currentUserName());
+      const board: StashBoard = {
+        id: uid('board'),
+        owner_id: DEMO_ID,
+        name: input.name.trim() || '새 공동 보드',
+        members: input.members.length > 0 ? input.members : [currentUserName()],
+        is_shared: input.members.length > 1,
+        invite_slug: slugify(input.name || 'board'),
+        created_at: new Date().toISOString(),
+      };
+      writeState({ ...state, boards: [...state.boards, board] });
+      return board;
+    },
+
+    async listStashes(boardId) {
+      const state = ensureSeed(readState(), currentUserName());
+      return boardId ? state.stashes.filter((s) => s.board_id === boardId) : state.stashes;
+    },
+
+    async addStash(input: AddStashInput) {
+      const state = readState();
+      const stash: StashItem = {
+        id: uid('stash'),
+        board_id: input.board_id,
+        added_by: currentUserName(),
+        region: input.region.trim() || '기타',
+        name: input.name.trim(),
+        category: input.category,
+        source: input.source || '직접 던져두기',
+        memo: input.memo.trim() || '보관함에 저장됨',
+        cost: input.cost || 0,
+        likes: 1,
+        created_at: new Date().toISOString(),
+      };
+      writeState({ ...state, stashes: [stash, ...state.stashes] });
+      return stash;
+    },
+
+    async likeStash(id) {
+      const state = readState();
+      let likes = 0;
+      const stashes = state.stashes.map((s) => {
+        if (s.id !== id) return s;
+        likes = (s.likes || 0) + 1;
+        return { ...s, likes };
+      });
+      writeState({ ...state, stashes });
+      return likes;
+    },
+
+    async deleteStash(id) {
+      const state = readState();
+      writeState({ ...state, stashes: state.stashes.filter((s) => s.id !== id) });
+    },
+
+    async listTemplates() {
+      const state = ensureSeed(readState(), currentUserName());
+      return state.templates;
+    },
+
+    async publishTemplate(planId) {
+      const state = readState();
+      const plan = state.plans.find((p) => p.id === planId);
+      if (!plan) throw new Error('일정을 찾을 수 없어요.');
+      const existing = state.templates.find((t) => t.plan.id === planId);
+      const items = sortItems(state.items.filter((i) => i.plan_id === planId));
+      if (existing) return existing;
+      const template: PublicTemplate = {
+        id: uid('tpl'),
+        author: currentUserName(),
+        clones: 1,
+        tags: [plan.destination || '추천', plan.kind === 'travel' ? '여행코스' : '일상데이트', '내공개코스'],
+        plan: { ...plan, is_public_template: true, clones_count: 1 },
+        items,
+      };
+      writeState({
+        ...state,
+        templates: [template, ...state.templates],
+        plans: state.plans.map((p) => (p.id === planId ? { ...p, is_public_template: true } : p)),
+      });
+      return template;
+    },
+
+    async cloneTemplate(templateId) {
+      const state = ensureSeed(readState(), currentUserName());
+      const template = state.templates.find((t) => t.id === templateId);
+      if (!template) throw new Error('공개 코스를 찾을 수 없어요.');
+      const { plan } = copyPlanData(
+        state,
+        template.plan,
+        template.items,
+        template.author,
+        '(퍼옴)',
+      );
+      const templates = state.templates.map((t) =>
+        t.id === templateId ? { ...t, clones: (t.clones || 0) + 1 } : t,
+      );
+      writeState({ ...readState(), templates });
+      return plan;
+    },
+  };
+}

@@ -1,0 +1,111 @@
+import type { Expense, Member } from '../types';
+
+export interface Transfer {
+  from_id: string;
+  from_name: string;
+  to_id: string;
+  to_name: string;
+  amount: number;
+}
+
+export interface SettlementResult {
+  total: number;
+  per_person: number;
+  transfers: Transfer[];
+  paid: Record<string, number>;
+  share: Record<string, number>;
+  balance: Record<string, number>;
+}
+
+/**
+ * 금액을 참여자 수로 나눠 1원 단위까지 정확히 배분한다.
+ * 나머지는 참여자 순서대로 1원씩 더한다 (합계가 원금과 일치).
+ */
+export function splitAmount(amount: number, participants: string[]): Record<string, number> {
+  const out: Record<string, number> = {};
+  if (participants.length === 0) return out;
+  const base = Math.floor(amount / participants.length);
+  let remainder = Math.round(amount) - base * participants.length;
+  participants.forEach((id) => {
+    out[id] = base;
+  });
+  for (let i = 0; i < participants.length && remainder > 0; i += 1) {
+    out[participants[i]] += 1;
+    remainder -= 1;
+  }
+  return out;
+}
+
+/**
+ * 최소 이체 횟수에 가깝게 정산한다.
+ * 각자의 (낸 돈 - 써야 할 돈) 잔액을 구한 뒤, 가장 많이 받을 사람과 가장 많이 줄 사람을
+ * 큰 금액부터 짝지어 상계한다. 참여자 n명일 때 이체 횟수는 최대 n-1회다.
+ */
+export function settleExpenses(expenses: Expense[], members: Member[]): SettlementResult {
+  const paid: Record<string, number> = {};
+  const share: Record<string, number> = {};
+  const balance: Record<string, number> = {};
+  members.forEach((m) => {
+    paid[m.id] = 0;
+    share[m.id] = 0;
+    balance[m.id] = 0;
+  });
+
+  let total = 0;
+  expenses.forEach((e) => {
+    const participants = e.participant_ids.length > 0 ? e.participant_ids : members.map((m) => m.id);
+    total += e.amount;
+    paid[e.payer_id] = (paid[e.payer_id] || 0) + e.amount;
+    const split = splitAmount(e.amount, participants);
+    Object.entries(split).forEach(([id, value]) => {
+      share[id] = (share[id] || 0) + value;
+    });
+  });
+
+  members.forEach((m) => {
+    balance[m.id] = (paid[m.id] || 0) - (share[m.id] || 0);
+  });
+
+  const debtors = members
+    .filter((m) => balance[m.id] < -0.5)
+    .map((m) => ({ id: m.id, name: m.name, amount: -balance[m.id] }))
+    .sort((a, b) => b.amount - a.amount);
+  const creditors = members
+    .filter((m) => balance[m.id] > 0.5)
+    .map((m) => ({ id: m.id, name: m.name, amount: balance[m.id] }))
+    .sort((a, b) => b.amount - a.amount);
+
+  const transfers: Transfer[] = [];
+  let di = 0;
+  let ci = 0;
+  let guard = 0;
+  while (di < debtors.length && ci < creditors.length && guard < 200) {
+    guard += 1;
+    const d = debtors[di];
+    const c = creditors[ci];
+    const amount = Math.min(d.amount, c.amount);
+    if (amount > 0.5) {
+      transfers.push({
+        from_id: d.id,
+        from_name: d.name,
+        to_id: c.id,
+        to_name: c.name,
+        amount: Math.round(amount),
+      });
+    }
+    d.amount -= amount;
+    c.amount -= amount;
+    if (d.amount < 0.5) di += 1;
+    if (c.amount < 0.5) ci += 1;
+  }
+
+  const perPerson = members.length > 0 ? Math.round(total / members.length) : 0;
+  return {
+    total,
+    per_person: perPerson,
+    transfers,
+    paid,
+    share,
+    balance,
+  };
+}

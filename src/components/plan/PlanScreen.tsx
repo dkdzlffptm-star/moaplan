@@ -1,0 +1,898 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  CalendarDays,
+  ChevronLeft,
+  Copy,
+  FileDown,
+  Globe2,
+  Images,
+  ListChecks,
+  MapPin,
+  MoreVertical,
+  Pencil,
+  Plus,
+  Share2,
+  Trash2,
+  Wallet,
+  X,
+} from 'lucide-react';
+import { TimelineTab } from './TimelineTab';
+import { ChecklistTab } from './ChecklistTab';
+import { SplitTab } from './SplitTab';
+import { PhotobookTab } from './PhotobookTab';
+import { PlaceSheet } from './PlaceSheet';
+import { TravelBar } from './TravelBar';
+import { BulkReorderSheet } from './BulkReorderSheet';
+import { FlightSheet } from './FlightCards';
+import { PinnedSheet } from './FlightCards';
+import { PollOptionSheet } from './PollCard';
+import { PlanBSheet } from './PlanBSheet';
+import { VoucherSheet } from './VoucherSheet';
+import { PrintSummarySheet } from './PrintSummarySheet';
+import { Sheet } from '../ui/Sheet';
+import { Modal } from '../ui/Modal';
+import { Switch } from '../ui/Controls';
+import { useToast } from '../ui/Toast';
+import { ProModal } from '../ProModal';
+import { db, dataMode } from '../../services/db';
+import { addDays, dayCount, formatRange, formatShort } from '../../lib/date';
+import { addMinutes, copyText } from '../../lib/format';
+import { navigate, shareUrl } from '../../lib/router';
+import { usePro } from '../../lib/pro';
+import type { Expense, Member, Plan, PlanItem, PlanPhoto, Voucher } from '../../types';
+import type { PlanPatch } from '../../services/types';
+
+type SubTab = 'timeline' | 'checklist' | 'split' | 'photobook';
+
+const SUB_TABS: { value: SubTab; label: string; icon: typeof CalendarDays }[] = [
+  { value: 'timeline', label: '일정', icon: CalendarDays },
+  { value: 'checklist', label: '준비물', icon: ListChecks },
+  { value: 'split', label: 'N빵 정산', icon: Wallet },
+  { value: 'photobook', label: '포토북', icon: Images },
+];
+
+export function PlanScreen({ planId, onBack }: { planId: string; onBack: () => void }) {
+  const toast = useToast();
+  const pro = usePro();
+  const [plan, setPlan] = useState<Plan | null>(null);
+  const [items, setItems] = useState<PlanItem[]>([]);
+  const [members, setMembers] = useState<Member[]>([]);
+  const [expenses, setExpenses] = useState<Expense[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [notFound, setNotFound] = useState(false);
+  const [day, setDay] = useState(1);
+  const [subTab, setSubTab] = useState<SubTab>('timeline');
+  const [showMap, setShowMap] = useState(true);
+  const [showLive, setShowLive] = useState(true);
+  const [shareOpen, setShareOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
+  const [editOpen, setEditOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [placeOpen, setPlaceOpen] = useState(false);
+  const [editingItem, setEditingItem] = useState<PlanItem | null>(null);
+  const [bulkOpen, setBulkOpen] = useState(false);
+  const [flightOpen, setFlightOpen] = useState(false);
+  const [pinnedOpen, setPinnedOpen] = useState(false);
+  const [pollOpen, setPollOpen] = useState(false);
+  const [planBItem, setPlanBItem] = useState<PlanItem | null>(null);
+  const [voucherItem, setVoucherItem] = useState<PlanItem | null>(null);
+  const [printOpen, setPrintOpen] = useState(false);
+  const [paywallOpen, setPaywallOpen] = useState(false);
+  const [paywallHeadline, setPaywallHeadline] = useState<string | undefined>(undefined);
+  const [photoItemId, setPhotoItemId] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    try {
+      const found = await db.getPlan(planId);
+      if (!found) {
+        setNotFound(true);
+        return;
+      }
+      setPlan(found);
+      const [list, memberList, expenseList] = await Promise.all([
+        db.listItems(planId),
+        db.listMembers(planId),
+        db.listExpenses(planId),
+      ]);
+      setItems(list);
+      setMembers(memberList);
+      setExpenses(expenseList);
+    } catch (error) {
+      toast.show(error instanceof Error ? error.message : '일정을 불러오지 못했어요.', 'error');
+    } finally {
+      setLoading(false);
+    }
+  }, [planId, toast]);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const days = plan ? dayCount(plan.start_date, plan.end_date) : 1;
+
+  useEffect(() => {
+    if (plan && day > days) setDay(days);
+  }, [plan, day, days]);
+
+  const dayItems = useMemo(
+    () => items.filter((i) => i.day_index === day).sort((a, b) => a.sort_order - b.sort_order || a.time.localeCompare(b.time)),
+    [items, day],
+  );
+
+  const defaultTime = useMemo(() => {
+    if (dayItems.length === 0) return '10:00';
+    const last = [...dayItems].sort((a, b) => a.time.localeCompare(b.time)).slice(-1)[0];
+    return addMinutes(last.time, 90);
+  }, [dayItems]);
+
+  const memberNames = useMemo(() => members.map((m) => m.name), [members]);
+  const spent = useMemo(() => expenses.reduce((sum, e) => sum + e.amount, 0), [expenses]);
+
+  const patchPlan = async (patch: PlanPatch) => {
+    if (!plan) return;
+    try {
+      const updated = await db.updatePlan(plan.id, patch);
+      setPlan(updated);
+    } catch (error) {
+      toast.show(error instanceof Error ? error.message : '저장하지 못했어요.', 'error');
+    }
+  };
+
+  const patchItem = async (item: PlanItem, patch: Partial<PlanItem>) => {
+    setItems((prev) => prev.map((i) => (i.id === item.id ? { ...i, ...patch } : i)));
+    try {
+      await db.updateItem(item.id, patch);
+    } catch (error) {
+      toast.show(error instanceof Error ? error.message : '저장하지 못했어요.', 'error');
+      await load();
+    }
+  };
+
+  const openAdd = () => {
+    setEditingItem(null);
+    setPlaceOpen(true);
+  };
+
+  const openEdit = (item: PlanItem) => {
+    setEditingItem(item);
+    setPlaceOpen(true);
+  };
+
+  const reorder = async (orderedIds: string[]) => {
+    const orderMap = new Map(orderedIds.map((id, idx) => [id, idx]));
+    setItems((prev) => prev.map((i) => (i.day_index === day && orderMap.has(i.id) ? { ...i, sort_order: orderMap.get(i.id) as number } : i)));
+    try {
+      await db.reorderItems(planId, day, orderedIds);
+    } catch (error) {
+      toast.show(error instanceof Error ? error.message : '순서를 저장하지 못했어요.', 'error');
+    }
+  };
+
+  const applyDayOrder = async (next: PlanItem[]) => {
+    if (!plan) return;
+    const orderMap = new Map(next.map((item, idx) => [item.id, idx]));
+    setItems((prev) =>
+      prev.map((i) => (i.day_index === day && orderMap.has(i.id) ? { ...i, sort_order: orderMap.get(i.id) as number } : i)),
+    );
+    await db.reorderItems(planId, day, next.map((i) => i.id));
+  };
+
+  const moveItems = async (ids: string[], targetDay: number) => {
+    if (!plan) return;
+    if (targetDay > days) {
+      const updated = await db.updatePlan(plan.id, { end_date: addDays(plan.start_date, targetDay - 1) });
+      setPlan(updated);
+    }
+    await Promise.all(ids.map((id) => db.updateItem(id, { day_index: targetDay })));
+    setDay(targetDay);
+    await load();
+  };
+
+  const deleteItems = async (ids: string[]) => {
+    await Promise.all(ids.map((id) => db.deleteItem(id)));
+    await load();
+  };
+
+  const swapDays = async (a: number, b: number) => {
+    const targets = items.filter((i) => i.day_index === a || i.day_index === b);
+    await Promise.all(
+      targets.map((i) => db.updateItem(i.id, { day_index: i.day_index === a ? b : a })),
+    );
+    await load();
+  };
+
+  const shiftTime = async (delta: number) => {
+    const targets = items.filter((i) => i.day_index === day);
+    await Promise.all(targets.map((i) => db.updateItem(i.id, { time: addMinutes(i.time, delta) })));
+    setItems((prev) => prev.map((i) => (i.day_index === day ? { ...i, time: addMinutes(i.time, delta) } : i)));
+    toast.show(`Day ${day} 일정 전체를 ${delta > 0 ? `+${delta}` : delta}분 조정했어요.`, 'success');
+  };
+
+  const cycleLive = (name: string) => {
+    if (!plan) return;
+    const states = ['준비중', '출발함', '도착완료'];
+    const current = plan.live_status?.[name] ?? '준비중';
+    const next = states[(states.indexOf(current) + 1) % states.length];
+    void patchPlan({ live_status: { ...(plan.live_status ?? {}), [name]: next } });
+    toast.show(`${name}님 상태: ${next}`);
+  };
+
+  const votePoll = (optionId: string) => {
+    if (!plan?.poll) return;
+    const poll = {
+      ...plan.poll,
+      options: plan.poll.options.map((o) => (o.id === optionId ? { ...o, votes: (o.votes || 0) + 1 } : o)),
+    };
+    void patchPlan({ poll });
+    const picked = poll.options.find((o) => o.id === optionId);
+    toast.show(`'${picked?.name ?? ''}'에 투표했어요.`, 'success');
+  };
+
+  const confirmPollWinner = async () => {
+    if (!plan?.poll || plan.poll.options.length === 0) return;
+    const winner = [...plan.poll.options].sort((a, b) => (b.votes || 0) - (a.votes || 0))[0];
+    await db.addItem(plan.id, {
+      day_index: day,
+      time: '18:30',
+      title: winner.name,
+      category: winner.category || 'food',
+      memo: `투표 1위(${winner.votes}표)로 확정됨`,
+      cost: winner.cost || 0,
+    });
+    await db.updatePlan(plan.id, { poll: null });
+    await load();
+    toast.show(`'${winner.name}'을(를) Day ${day} 일정에 확정했어요.`, 'success');
+  };
+
+  const likeItem = async (item: PlanItem) => {
+    try {
+      const likes = await db.likeItem(item.id);
+      setItems((prev) => prev.map((i) => (i.id === item.id ? { ...i, likes } : i)));
+    } catch (error) {
+      toast.show(error instanceof Error ? error.message : '좋아요를 저장하지 못했어요.', 'error');
+    }
+  };
+
+  const replaceWithPlanB = async (option: { placeName: string; category: PlanItem['category']; memo: string; cost: number }) => {
+    if (!planBItem) return;
+    await patchItem(planBItem, {
+      title: option.placeName,
+      category: option.category,
+      memo: `[플랜 B 교체] ${option.memo}`,
+      cost: option.cost,
+    });
+    setPlanBItem(null);
+    toast.show('플랜 B 장소로 즉시 교체했어요.', 'success');
+  };
+
+  const saveVoucher = async (voucher: Voucher | null) => {
+    if (!voucherItem) return;
+    await patchItem(voucherItem, { voucher });
+    setVoucherItem(null);
+  };
+
+  const savePhotos = async (photos: PlanPhoto[]) => {
+    if (!plan) return;
+    try {
+      const updated = await db.updatePlan(plan.id, { photos });
+      setPlan(updated);
+    } catch (error) {
+      toast.show(error instanceof Error ? error.message : '사진을 저장하지 못했어요.', 'error');
+    }
+  };
+
+  const openPaywall = (headline: string) => {
+    setPaywallHeadline(headline);
+    setPaywallOpen(true);
+  };
+
+  const toggleTravel = async (next: boolean) => {
+    if (!plan) return;
+    setPlan({ ...plan, travel_mode: next });
+    try {
+      await db.updatePlan(plan.id, { travel_mode: next });
+    } catch (error) {
+      toast.show(error instanceof Error ? error.message : '설정을 저장하지 못했어요.', 'error');
+      await load();
+    }
+  };
+
+  const addDay = async () => {
+    if (!plan) return;
+    try {
+      const nextEnd = addDays(plan.end_date, 1);
+      const updated = await db.updatePlan(plan.id, { end_date: nextEnd });
+      setPlan(updated);
+      setDay(dayCount(updated.start_date, updated.end_date));
+      toast.show(`${dayCount(updated.start_date, updated.end_date)}일차를 추가했어요.`, 'success');
+    } catch (error) {
+      toast.show(error instanceof Error ? error.message : '일자를 추가하지 못했어요.', 'error');
+    }
+  };
+
+  const copyLink = async () => {
+    if (!plan) return;
+    const ok = await copyText(shareUrl(plan.share_slug));
+    toast.show(ok ? '공유 링크를 복사했어요.' : '링크 복사에 실패했어요.', ok ? 'success' : 'error');
+  };
+
+  const copyValue = async (value: string) => {
+    const ok = await copyText(value);
+    toast.show(ok ? '공용 정보를 복사했어요.' : '복사에 실패했어요.', ok ? 'success' : 'error');
+  };
+
+  const removePlan = async () => {
+    if (!plan) return;
+    try {
+      await db.deletePlan(plan.id);
+      toast.show('일정을 삭제했어요.');
+      navigate('/');
+    } catch (error) {
+      toast.show(error instanceof Error ? error.message : '삭제하지 못했어요.', 'error');
+    }
+  };
+
+  if (notFound) {
+    return (
+      <div className="app-shell items-center justify-center px-6">
+        <span className="text-[40px]">🧭</span>
+        <p className="mt-3 text-[16px] font-bold text-ink">일정을 찾을 수 없어요</p>
+        <p className="mt-1 text-[12.5px] text-ink-mute">삭제되었거나 접근 권한이 없는 일정이에요.</p>
+        <button type="button" className="btn-primary mt-5 max-w-[220px]" onClick={onBack}>
+          홈으로 돌아가기
+        </button>
+      </div>
+    );
+  }
+
+  if (loading || !plan) {
+    return (
+      <div className="app-shell">
+        <div className="safe-top px-4">
+          <div className="h-10 animate-pulse rounded-xl bg-[#EBEEF2]" />
+          <div className="mt-4 h-8 animate-pulse rounded-xl bg-[#EBEEF2]" />
+          <div className="mt-4 space-y-2">
+            {[0, 1, 2].map((i) => (
+              <div key={i} className="h-20 animate-pulse rounded-2xl bg-white" />
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const actions = {
+    onLike: likeItem,
+    onOpenPlanB: (item: PlanItem) => setPlanBItem(item),
+    onOpenVoucher: (item: PlanItem) => setVoucherItem(item),
+    onOpenPhoto: (item: PlanItem) => {
+      setPhotoItemId(item.id);
+      setSubTab('photobook');
+    },
+    onAddFlight: () => setFlightOpen(true),
+    onDeleteFlight: (id: string) => {
+      void patchPlan({ flights: (plan.flights ?? []).filter((f) => f.id !== id) });
+      toast.show('항공편 카드를 삭제했어요.');
+    },
+    onCopy: (text: string) => void copyValue(text),
+    onEditPinned: () => setPinnedOpen(true),
+    onVotePoll: votePoll,
+    onAddPollOption: () => setPollOpen(true),
+    onConfirmPoll: () => void confirmPollWinner(),
+    onOpenBulk: () => setBulkOpen(true),
+    onShift: (delta: number) => void shiftTime(delta),
+    onCycleLive: cycleLive,
+    onToggleLive: () => setShowLive((v) => !v),
+    onToggleMap: () => setShowMap((v) => !v),
+  };
+
+  return (
+    <div className="app-shell relative">
+      <header className="safe-top sticky top-0 z-30 border-b border-[#EEF1F5]/70 bg-surface/95 px-2 pb-2 backdrop-blur-md">
+        <div className="flex items-center gap-0.5">
+          <button type="button" onClick={onBack} className="rounded-full p-2 text-ink-soft active:bg-[#EBEEF2]" aria-label="뒤로">
+            <ChevronLeft size={22} />
+          </button>
+          <div className="min-w-0 flex-1 px-1">
+            <h1 className="truncate text-[16px] font-extrabold tracking-tight text-ink">{plan.title}</h1>
+            <p className="truncate text-[11px] text-ink-mute">{formatRange(plan.start_date, plan.end_date)}</p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setPrintOpen(true)}
+            className="flex items-center gap-1 rounded-full bg-[#F2F4F6] px-2.5 py-2 text-[11.5px] font-bold text-ink-soft"
+            aria-label="요약 일정표 인쇄·PDF"
+          >
+            <FileDown size={13} /> PDF
+          </button>
+          <button
+            type="button"
+            onClick={() => setShareOpen(true)}
+            className="flex items-center gap-1 rounded-full bg-white px-2.5 py-2 text-[11.5px] font-bold text-brand shadow-sm"
+          >
+            <Share2 size={13} /> 공유
+          </button>
+          <button type="button" onClick={() => setMoreOpen(true)} className="rounded-full p-2 text-ink-soft active:bg-[#EBEEF2]" aria-label="더보기">
+            <MoreVertical size={18} />
+          </button>
+        </div>
+
+        <div className="mt-1.5 flex items-center justify-between gap-2 px-2">
+          <span className="flex min-w-0 items-center gap-1 text-[11px] font-medium text-ink-mute">
+            <MapPin size={11} className="shrink-0" />
+            <span className="truncate">{plan.destination || '목적지 미정'}</span>
+            <span className="text-ink-faint">·</span>
+            <span className={`shrink-0 font-bold ${plan.kind === 'travel' ? 'text-brand' : 'text-[#0F8A4B]'}`}>
+              {plan.is_public_template ? '공개 코스' : '내 일정'}
+            </span>
+          </span>
+          <div className="flex shrink-0 items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => setShowLive((v) => !v)}
+              className={`rounded-lg border px-2 py-1 text-[10.5px] font-bold ${
+                showLive ? 'border-rose-200 bg-rose-50 text-rose-600' : 'border-[#E5E8EB] bg-white text-ink-mute'
+              }`}
+            >
+              약속 라이브
+            </button>
+            <label className="flex items-center gap-1 text-[11px] font-semibold text-ink-soft">
+              여행 모드
+              <Switch checked={plan.travel_mode} onChange={toggleTravel} label="여행 모드" />
+            </label>
+          </div>
+        </div>
+      </header>
+
+      {plan.travel_mode && (
+        <div className="pt-2">
+          <TravelBar plan={plan} onChanged={setPlan} />
+        </div>
+      )}
+
+      <div className="flex items-center gap-1 px-4 pb-1 pt-2">
+        <div className="no-scrollbar flex min-w-0 flex-1 items-center gap-1 overflow-x-auto">
+        {Array.from({ length: days }, (_, idx) => idx + 1).map((d) => {
+          const active = d === day;
+          const count = items.filter((i) => i.day_index === d).length;
+          return (
+            <button
+              key={d}
+              type="button"
+              onClick={() => setDay(d)}
+              className={`flex shrink-0 flex-col items-center rounded-xl px-3 py-1.5 transition-colors ${
+                active ? 'bg-ink text-white shadow-sm' : 'bg-white text-ink-soft'
+              }`}
+            >
+              <span className="text-[12.5px] font-extrabold leading-tight">Day {d}</span>
+              <span className={`text-[9.5px] ${active ? 'text-white/60' : 'text-ink-faint'}`}>
+                {formatShort(addDays(plan.start_date, d - 1))} · {count}
+              </span>
+            </button>
+          );
+        })}
+        <button
+          type="button"
+          onClick={addDay}
+          aria-label="일자 추가"
+          className="flex h-[46px] w-9 shrink-0 items-center justify-center rounded-xl border border-dashed border-[#D5DCE4] bg-white/60 text-ink-mute"
+        >
+          <Plus size={14} />
+        </button>
+        </div>
+        <button
+          type="button"
+          onClick={() => setBulkOpen(true)}
+          aria-label="일괄 순서 변경"
+          className="flex shrink-0 items-center gap-1 rounded-xl border border-brand-200 bg-brand-50 px-2.5 py-2.5 text-[11px] font-bold text-brand"
+        >
+          일괄
+        </button>
+      </div>
+
+      <main className="flex-1 px-4 pb-[calc(env(safe-area-inset-bottom,0px)+92px)] pt-2">
+        {subTab === 'timeline' && (
+          <TimelineTab
+            plan={plan}
+            items={dayItems}
+            loading={loading}
+            showLive={showLive}
+            showMap={showMap}
+            memberNames={memberNames.length > 0 ? memberNames : [plan.live_status ? Object.keys(plan.live_status)[0] ?? '나' : '나']}
+            onEdit={openEdit}
+            onAdd={openAdd}
+            onReorder={reorder}
+            actions={actions}
+          />
+        )}
+        {subTab === 'checklist' && <ChecklistTab plan={plan} onChanged={setPlan} />}
+        {subTab === 'split' && <SplitTab plan={plan} onPlanChanged={setPlan} />}
+        {subTab === 'photobook' && (
+          <PhotobookTab
+            plan={plan}
+            items={items}
+            memberNames={memberNames}
+            pro={pro}
+            openItemId={photoItemId}
+            onOpenItemHandled={() => setPhotoItemId(null)}
+            onSavePhotos={savePhotos}
+            onOpenPaywall={openPaywall}
+          />
+        )}
+      </main>
+
+      <nav className="fixed inset-x-0 bottom-0 z-30 flex justify-center">
+        <div className="safe-bottom w-full max-w-[480px] border-t border-[#EEF1F5] bg-white/95 px-2 pt-1.5 backdrop-blur-md">
+          <div className="flex">
+            {SUB_TABS.map((tab) => {
+              const Icon = tab.icon;
+              const active = subTab === tab.value;
+              return (
+                <button
+                  key={tab.value}
+                  type="button"
+                  onClick={() => setSubTab(tab.value)}
+                  className={`flex flex-1 flex-col items-center gap-1 rounded-lg py-1.5 text-[10.5px] font-bold transition-colors ${
+                    active ? 'text-brand' : 'text-ink-faint'
+                  }`}
+                >
+                  <Icon size={19} strokeWidth={active ? 2.4 : 1.9} />
+                  {tab.label}
+                  <span className={`h-0.5 w-5 rounded-full ${active ? 'bg-brand' : 'bg-transparent'}`} />
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </nav>
+
+      <PlaceSheet
+        open={placeOpen}
+        onClose={() => setPlaceOpen(false)}
+        planId={plan.id}
+        dayIndex={day}
+        item={editingItem}
+        defaultTime={defaultTime}
+        onSaved={async () => {
+          await load();
+        }}
+      />
+
+      <BulkReorderSheet
+        open={bulkOpen}
+        onClose={() => setBulkOpen(false)}
+        plan={plan}
+        items={items}
+        day={day}
+        onReorderDay={applyDayOrder}
+        onMoveItems={moveItems}
+        onDeleteItems={deleteItems}
+        onSwapDays={swapDays}
+      />
+
+      <FlightSheet
+        open={flightOpen}
+        plan={plan}
+        onClose={() => setFlightOpen(false)}
+        onSaved={async (flights) => {
+          await patchPlan({ flights });
+        }}
+      />
+
+      <PinnedSheet
+        open={pinnedOpen}
+        plan={plan}
+        onClose={() => setPinnedOpen(false)}
+        onSaved={async (next) => {
+          await patchPlan({ pinned_info: next });
+        }}
+      />
+
+      <PollOptionSheet
+        open={pollOpen}
+        onClose={() => setPollOpen(false)}
+        onSaved={async (option) => {
+          await patchPlan({
+            poll: plan.poll
+              ? { ...plan.poll, options: [...plan.poll.options, option] }
+              : { question: '어디로 갈까요?', options: [option] },
+          });
+        }}
+      />
+
+      <PlanBSheet open={Boolean(planBItem)} plan={plan} item={planBItem} onClose={() => setPlanBItem(null)} onPick={replaceWithPlanB} />
+
+      <VoucherSheet open={Boolean(voucherItem)} item={voucherItem} onClose={() => setVoucherItem(null)} onSaved={saveVoucher} />
+
+      <PrintSummarySheet open={printOpen} onClose={() => setPrintOpen(false)} plan={plan} items={items} totalSpent={spent} />
+
+      <ProModal open={paywallOpen} onClose={() => setPaywallOpen(false)} headline={paywallHeadline} />
+
+      <Sheet
+        open={shareOpen}
+        onClose={() => setShareOpen(false)}
+        title="일정 공유"
+        subtitle="링크를 아는 사람은 이 일정을 보고 장소에 좋아요를 남길 수 있어요."
+      >
+        <div className="space-y-3 pb-2">
+          <div className="flex items-center gap-2 rounded-xl bg-[#F7F8FA] p-2 pl-3">
+            <Globe2 size={15} className="shrink-0 text-brand" />
+            <span className="min-w-0 flex-1 truncate text-[12px] text-ink-soft">{shareUrl(plan.share_slug)}</span>
+            <button type="button" onClick={copyLink} className="flex shrink-0 items-center gap-1 rounded-lg bg-brand px-2.5 py-2 text-[11.5px] font-bold text-white">
+              <Copy size={12} /> 복사
+            </button>
+          </div>
+
+          <button
+            type="button"
+            className="btn-primary py-3 text-[13px]"
+            onClick={async () => {
+              try {
+                await db.publishTemplate(plan.id);
+                await load();
+                toast.show('내 코스를 공개 템플릿으로 발행했어요. 누구나 퍼갈 수 있어요.', 'success');
+              } catch (error) {
+                toast.show(error instanceof Error ? error.message : '발행하지 못했어요.', 'error');
+              }
+            }}
+          >
+            {plan.is_public_template ? '공개 코스로 발행됨 · 다시 발행' : '내 코스를 공개 템플릿으로 발행하기'}
+          </button>
+          <button
+            type="button"
+            className="btn-ghost w-full py-3 text-[13px]"
+            onClick={async () => {
+              try {
+                const copied = await db.clonePlan(plan.id);
+                setShareOpen(false);
+                toast.show('이 일정을 내 보드로 복제했어요.', 'success');
+                navigate(`/plan/${copied.id}`);
+              } catch (error) {
+                toast.show(error instanceof Error ? error.message : '복제하지 못했어요.', 'error');
+              }
+            }}
+          >
+            이 일정 내 보드로 복제하기
+          </button>
+
+          <button
+            type="button"
+            className="btn-ghost w-full"
+            onClick={() => {
+              setShareOpen(false);
+              navigate(`/s/${plan.share_slug}`);
+            }}
+          >
+            공유 페이지 미리 보기
+          </button>
+
+          <div className="flex items-center justify-between rounded-xl border border-[#EEF1F5] p-3">
+            <div>
+              <p className="text-[12.5px] font-semibold text-ink">공개 링크 사용</p>
+              <p className="mt-0.5 text-[11px] text-ink-mute">끄면 공유 페이지 접근이 바로 차단돼요.</p>
+            </div>
+            <Switch
+              checked={plan.is_public}
+              onChange={async (next) => {
+                const updated = await db.updatePlan(plan.id, { is_public: next });
+                setPlan(updated);
+                toast.show(next ? '공유 링크를 켰어요.' : '공유 링크를 껐어요.');
+              }}
+              label="공개 링크 사용"
+            />
+          </div>
+
+          <div className="rounded-xl bg-[#FFF8EC] p-3 text-[11px] leading-relaxed text-[#8A5A12]">
+            공유 링크에는 일정 제목·날짜·장소·메모가 포함돼요. 개인적인 메모는 공유 전에 확인해 주세요.
+          </div>
+          {dataMode === 'demo' && <p className="text-center text-[10.5px] text-ink-faint">데모 모드에서는 이 기기에서만 링크가 열려요.</p>}
+        </div>
+      </Sheet>
+
+      <Sheet open={moreOpen} onClose={() => setMoreOpen(false)} title="일정 관리">
+        <div className="space-y-1 pb-2">
+          <button
+            type="button"
+            onClick={() => {
+              setMoreOpen(false);
+              setEditOpen(true);
+            }}
+            className="flex w-full items-center gap-3 rounded-xl p-3 text-left active:bg-[#F7F8FA]"
+          >
+            <Pencil size={17} className="text-ink-soft" />
+            <span className="text-[13.5px] font-semibold text-ink">일정 정보 수정</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setMoreOpen(false);
+              void addDay();
+            }}
+            className="flex w-full items-center gap-3 rounded-xl p-3 text-left active:bg-[#F7F8FA]"
+          >
+            <Plus size={17} className="text-ink-soft" />
+            <span className="text-[13.5px] font-semibold text-ink">일자 추가 (Day {days + 1})</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setMoreOpen(false);
+              void copyLink();
+            }}
+            className="flex w-full items-center gap-3 rounded-xl p-3 text-left active:bg-[#F7F8FA]"
+          >
+            <Copy size={17} className="text-ink-soft" />
+            <span className="text-[13.5px] font-semibold text-ink">공유 링크 복사</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setMoreOpen(false);
+              setShowMap((v) => !v);
+            }}
+            className="flex w-full items-center gap-3 rounded-xl p-3 text-left active:bg-[#F7F8FA]"
+          >
+            <MapPin size={17} className="text-ink-soft" />
+            <span className="text-[13.5px] font-semibold text-ink">{showMap ? '동선 지도 접기' : '동선 지도 열기'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setMoreOpen(false);
+              setDeleteOpen(true);
+            }}
+            className="flex w-full items-center gap-3 rounded-xl p-3 text-left active:bg-[#FFF1F2]"
+          >
+            <Trash2 size={17} className="text-[#D14343]" />
+            <span className="text-[13.5px] font-semibold text-[#D14343]">일정 삭제</span>
+          </button>
+        </div>
+      </Sheet>
+
+      <EditPlanSheet
+        open={editOpen}
+        plan={plan}
+        onClose={() => setEditOpen(false)}
+        onSaved={(updated) => {
+          setPlan(updated);
+          setEditOpen(false);
+          toast.show('일정 정보를 저장했어요.', 'success');
+        }}
+      />
+
+      <Modal open={deleteOpen} onClose={() => setDeleteOpen(false)} label="일정 삭제 확인">
+        <div className="flex flex-col items-center text-center">
+          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#FFECEE] text-[#D14343]">
+            <Trash2 size={22} />
+          </span>
+          <h2 className="mt-3 text-[17px] font-bold text-ink">이 일정을 삭제할까요?</h2>
+          <p className="mt-1.5 text-[12.5px] leading-relaxed text-ink-mute">
+            장소 {items.length}개, 체크리스트, 정산 내역이 함께 삭제되며
+            <br />
+            복구할 수 없어요.
+          </p>
+          <div className="mt-5 flex w-full gap-2">
+            <button type="button" className="btn-ghost flex-1" onClick={() => setDeleteOpen(false)}>
+              <X size={15} /> 취소
+            </button>
+            <button
+              type="button"
+              className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#D14343] py-3 text-[14px] font-bold text-white"
+              onClick={removePlan}
+            >
+              <Trash2 size={15} /> 삭제
+            </button>
+          </div>
+        </div>
+      </Modal>
+    </div>
+  );
+}
+
+function EditPlanSheet({
+  open,
+  plan,
+  onClose,
+  onSaved,
+}: {
+  open: boolean;
+  plan: Plan;
+  onClose: () => void;
+  onSaved: (plan: Plan) => void;
+}) {
+  const toast = useToast();
+  const [title, setTitle] = useState(plan.title);
+  const [start, setStart] = useState(plan.start_date);
+  const [end, setEnd] = useState(plan.end_date);
+  const [destination, setDestination] = useState(plan.destination);
+  const [memo, setMemo] = useState(plan.memo);
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    setTitle(plan.title);
+    setStart(plan.start_date);
+    setEnd(plan.end_date);
+    setDestination(plan.destination);
+    setMemo(plan.memo);
+  }, [open, plan]);
+
+  const save = async () => {
+    if (!title.trim()) {
+      toast.show('제목을 입력해 주세요.', 'error');
+      return;
+    }
+    setSaving(true);
+    try {
+      const updated = await db.updatePlan(plan.id, {
+        title: title.trim(),
+        start_date: start,
+        end_date: end < start ? start : end,
+        destination: destination.trim(),
+        memo: memo.trim(),
+      });
+      onSaved(updated);
+    } catch (error) {
+      toast.show(error instanceof Error ? error.message : '저장하지 못했어요.', 'error');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <Sheet
+      open={open}
+      onClose={onClose}
+      title="일정 정보 수정"
+      footer={
+        <button type="button" className="btn-primary" disabled={saving} onClick={save}>
+          {saving ? '저장 중…' : '저장'}
+        </button>
+      }
+    >
+      <div className="space-y-4 pb-2">
+        <div>
+          <label className="label" htmlFor="edit-title">
+            제목
+          </label>
+          <input id="edit-title" className="input" value={title} maxLength={40} onChange={(e) => setTitle(e.target.value)} />
+        </div>
+        <div className="grid grid-cols-2 gap-2">
+          <div>
+            <label className="label" htmlFor="edit-start">
+              시작일
+            </label>
+            <input
+              id="edit-start"
+              type="date"
+              className="input px-3"
+              value={start}
+              onChange={(e) => {
+                setStart(e.target.value);
+                if (end < e.target.value) setEnd(e.target.value);
+              }}
+            />
+          </div>
+          <div>
+            <label className="label" htmlFor="edit-end">
+              종료일
+            </label>
+            <input id="edit-end" type="date" className="input px-3" min={start} value={end} onChange={(e) => setEnd(e.target.value)} />
+          </div>
+        </div>
+        <div>
+          <label className="label" htmlFor="edit-destination">
+            목적지
+          </label>
+          <input id="edit-destination" className="input" value={destination} maxLength={20} onChange={(e) => setDestination(e.target.value)} />
+        </div>
+        <div>
+          <label className="label" htmlFor="edit-memo">
+            메모
+          </label>
+          <textarea id="edit-memo" className="input min-h-[72px] resize-none" value={memo} maxLength={200} onChange={(e) => setMemo(e.target.value)} />
+        </div>
+      </div>
+    </Sheet>
+  );
+}

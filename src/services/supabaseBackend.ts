@@ -1,0 +1,558 @@
+import type {
+  AppUser,
+  Expense,
+  Member,
+  NewPlanItem,
+  Plan,
+  PlanItem,
+  StashBoard,
+  StashItem,
+} from '../types';
+import { slugify } from '../lib/format';
+import { supabase } from './supabaseClient';
+import type { AuthProvider, Backend, CreatePlanInput, PlanPatch } from './types';
+
+function client() {
+  if (!supabase) throw new Error('Supabase 환경변수가 설정되어 있지 않아요.');
+  return supabase;
+}
+
+async function currentUserId(): Promise<string | null> {
+  const { data } = await client().auth.getUser();
+  return data.user?.id ?? null;
+}
+
+async function mapUser(): Promise<AppUser | null> {
+  const { data } = await client().auth.getUser();
+  const u = data.user;
+  if (!u) return null;
+  const { data: profile } = await client()
+    .from('users')
+    .select('name')
+    .eq('id', u.id)
+    .maybeSingle();
+  const anonymous = (u as unknown as { is_anonymous?: boolean }).is_anonymous;
+  const provider = (u.app_metadata?.provider as AppUser['provider']) || 'google';
+  return {
+    id: u.id,
+    name:
+      (profile as { name?: string } | null)?.name ||
+      (u.user_metadata?.name as string | undefined) ||
+      (u.email ? u.email.split('@')[0] : '나'),
+    email: u.email ?? '',
+    provider: anonymous ? 'guest' : provider,
+    is_guest: Boolean(anonymous),
+  };
+}
+
+function mapMember(row: Record<string, unknown>, meId: string | null): Member {
+  return {
+    id: String(row.id),
+    plan_id: String(row.plan_id),
+    name: String(row.name ?? '참여자'),
+    is_me: Boolean(meId && row.user_id === meId),
+  };
+}
+
+function normalizePlanRow(row: Record<string, unknown>): Plan {
+  const plan = row as unknown as Plan;
+  return {
+    ...plan,
+    budget_krw: typeof plan.budget_krw === 'number' ? plan.budget_krw : 0,
+    flights: Array.isArray(plan.flights) ? plan.flights : [],
+    pinned_info: Array.isArray(plan.pinned_info) ? plan.pinned_info : [],
+    poll: plan.poll ?? null,
+    photos: Array.isArray(plan.photos) ? plan.photos : [],
+    live_status: plan.live_status ?? {},
+    is_public_template: Boolean(plan.is_public_template),
+    clones_count: Number(plan.clones_count ?? 0),
+    checklist: (plan.checklist ?? []).map((c) => ({ ...c, assignee: c.assignee ?? '공통' })),
+  };
+}
+
+function normalizeItemRow(row: Record<string, unknown>): PlanItem {
+  const item = row as unknown as PlanItem;
+  return {
+    ...item,
+    lat: typeof item.lat === 'number' ? item.lat : null,
+    lng: typeof item.lng === 'number' ? item.lng : null,
+    open_hours: item.open_hours ?? '',
+    closed_day: item.closed_day ?? '연중무휴',
+    voucher: item.voucher ?? null,
+  };
+}
+
+function normalizeExpenseRow(row: Record<string, unknown>): Expense {
+  const exp = row as unknown as Expense;
+  return { ...exp, category: exp.category ?? 'etc' };
+}
+
+async function fetchItems(planId: string): Promise<PlanItem[]> {
+  const { data, error } = await client()
+    .from('plan_items')
+    .select('*')
+    .eq('plan_id', planId)
+    .order('day_index', { ascending: true })
+    .order('sort_order', { ascending: true })
+    .order('time', { ascending: true });
+  if (error) throw error;
+  return (data ?? []).map((row) => normalizeItemRow(row as Record<string, unknown>));
+}
+
+async function insertCopiedPlan(source: Plan, authorLabel: string): Promise<Plan> {
+  const me = await currentUserId();
+  if (!me) throw new Error('로그인이 필요해요.');
+  const sourceItems = await fetchItems(source.id);
+  const user = await mapUser();
+  const { data, error } = await client()
+    .from('plans')
+    .insert({
+      owner_id: me,
+      title: `${source.title.replace(/\s*\((복사|퍼옴)\)$/, '')} (퍼옴)`,
+      kind: source.kind,
+      start_date: source.start_date,
+      end_date: source.end_date,
+      destination: source.destination,
+      memo: source.memo,
+      emoji: source.emoji,
+      share_slug: slugify(source.title),
+      is_public: true,
+      travel_mode: source.travel_mode,
+      currency: source.currency,
+      exchange_rate: source.exchange_rate,
+      checklist: (source.checklist ?? []).map((c) => ({ ...c, id: crypto.randomUUID() })),
+      budget_krw: source.budget_krw ?? 0,
+      flights: source.flights ?? [],
+      pinned_info: source.pinned_info ?? [
+        { id: crypto.randomUUID(), label: '참고', value: `${authorLabel}님의 공개 코스에서 퍼옴` },
+      ],
+      poll: source.poll ?? null,
+      photos: [],
+      live_status: { [user?.name || '나']: '준비중', 일행: '준비중' },
+      is_public_template: false,
+      clones_count: 0,
+    })
+    .select('*')
+    .single();
+  if (error) throw error;
+  const plan = normalizePlanRow(data as Record<string, unknown>);
+  if (sourceItems.length > 0) {
+    const rows = sourceItems.map((it) => ({
+      plan_id: plan.id,
+      day_index: it.day_index,
+      sort_order: it.sort_order,
+      time: it.time,
+      title: it.title,
+      category: it.category,
+      memo: it.memo,
+      address: it.address,
+      cost: it.cost,
+      is_custom_place: it.is_custom_place,
+      lat: it.lat,
+      lng: it.lng,
+      open_hours: it.open_hours,
+      closed_day: it.closed_day,
+      voucher: it.voucher,
+    }));
+    const { error: insertError } = await client().from('plan_items').insert(rows);
+    if (insertError) throw insertError;
+  }
+  await client().from('plan_members').insert({
+    plan_id: plan.id,
+    user_id: me,
+    name: user?.name || '나',
+    role: 'owner',
+  });
+  return plan;
+}
+
+export const supabaseBackend: Backend = {
+  mode: 'supabase',
+
+  getUser: mapUser,
+
+  async signInWithProvider(provider: AuthProvider) {
+    const redirectTo = `${window.location.origin}${window.location.pathname}`;
+    const { error } = await client().auth.signInWithOAuth({
+      provider,
+      options: { redirectTo, skipBrowserRedirect: false },
+    });
+    if (error) throw error;
+    return null;
+  },
+
+  async signInAsGuest() {
+    const { error } = await client().auth.signInAnonymously();
+    if (error) throw new Error('익명 로그인이 꺼져 있어요. Supabase 인증 설정에서 Anonymous sign-in을 켜 주세요.');
+    return mapUser();
+  },
+
+  async signOut() {
+    await client().auth.signOut();
+  },
+
+  async deleteAccount() {
+    const { error } = await client().rpc('delete_my_account');
+    if (error) throw error;
+    await client().auth.signOut();
+  },
+
+  async listPlans() {
+    const me = await currentUserId();
+    if (!me) return [];
+    const { data: memberships, error: memberError } = await client()
+      .from('plan_members')
+      .select('plan_id')
+      .eq('user_id', me);
+    if (memberError) throw memberError;
+    const ids = [...new Set(((memberships ?? []) as { plan_id: string }[]).map((row) => row.plan_id))];
+
+    let query = client().from('plans').select('*');
+    query = ids.length > 0 ? query.or(`owner_id.eq.${me},id.in.(${ids.join(',')})`) : query.eq('owner_id', me);
+    const { data, error } = await query.order('start_date', { ascending: true });
+    if (error) throw error;
+    return (data ?? []).map((row) => normalizePlanRow(row as Record<string, unknown>));
+  },
+
+  async getPlan(id) {
+    const me = await currentUserId();
+    const { data, error } = await client().from('plans').select('*').eq('id', id).maybeSingle();
+    if (error) throw error;
+    const plan = data ? normalizePlanRow(data as Record<string, unknown>) : null;
+    if (!plan || !me) return null;
+    if (plan.owner_id === me) return plan;
+    const { data: membership, error: memberError } = await client()
+      .from('plan_members')
+      .select('id')
+      .eq('plan_id', id)
+      .eq('user_id', me)
+      .maybeSingle();
+    if (memberError) throw memberError;
+    return membership ? plan : null;
+  },
+
+  async getPlanBySlug(slug) {
+    const { data, error } = await client().from('plans').select('*').eq('share_slug', slug).maybeSingle();
+    if (error) throw error;
+    return data ? normalizePlanRow(data as Record<string, unknown>) : null;
+  },
+
+  async createPlan(input: CreatePlanInput) {
+    const me = await currentUserId();
+    if (!me) throw new Error('로그인이 필요해요.');
+    const end = input.end_date < input.start_date ? input.start_date : input.end_date;
+    const { data, error } = await client()
+      .from('plans')
+      .insert({
+        owner_id: me,
+        title: input.title.trim() || '새 일정',
+        kind: input.kind,
+        start_date: input.start_date,
+        end_date: end,
+        destination: input.destination ?? '',
+        memo: input.memo ?? '',
+        emoji: input.emoji || (input.kind === 'travel' ? '✈️' : '📅'),
+        share_slug: slugify(input.title || 'plan'),
+        is_public: true,
+        travel_mode: input.travel_mode ?? input.kind === 'travel',
+        currency: input.currency || (input.kind === 'travel' ? 'JPY' : 'KRW'),
+        exchange_rate: input.exchange_rate ?? (input.kind === 'travel' ? 9.4 : 1),
+        checklist: [],
+        budget_krw: input.kind === 'travel' ? 800000 : 150000,
+        flights: [],
+        pinned_info: [],
+        poll: null,
+        photos: [],
+        live_status: {},
+        is_public_template: false,
+        clones_count: 0,
+      })
+      .select('*')
+      .single();
+    if (error) throw error;
+    const plan = normalizePlanRow(data as Record<string, unknown>);
+    const user = await mapUser();
+    await client().from('plan_members').insert({
+      plan_id: plan.id,
+      user_id: me,
+      name: user?.name || '나',
+      role: 'owner',
+    });
+    return plan;
+  },
+
+  async updatePlan(id, patch: PlanPatch) {
+    const { data, error } = await client().from('plans').update(patch).eq('id', id).select('*').single();
+    if (error) throw error;
+    return normalizePlanRow(data as Record<string, unknown>);
+  },
+
+  async deletePlan(id) {
+    const { error } = await client().from('plans').delete().eq('id', id);
+    if (error) throw error;
+  },
+
+  async copyPlanBySlug(slug) {
+    const source = await this.getPlanBySlug(slug);
+    if (!source) throw new Error('공유 일정을 찾을 수 없어요.');
+    return insertCopiedPlan(source, '공유');
+  },
+
+  async clonePlan(planId) {
+    const me = await currentUserId();
+    if (!me) throw new Error('로그인이 필요해요.');
+    const { data, error } = await client().from('plans').select('*').eq('id', planId).maybeSingle();
+    if (error) throw error;
+    if (!data) throw new Error('일정을 찾을 수 없어요.');
+    return insertCopiedPlan(normalizePlanRow(data as Record<string, unknown>), '내');
+  },
+
+  async listItems(planId) {
+    return fetchItems(planId);
+  },
+
+  async addItem(planId, input: NewPlanItem) {
+    const { data: last } = await client()
+      .from('plan_items')
+      .select('sort_order')
+      .eq('plan_id', planId)
+      .eq('day_index', input.day_index)
+      .order('sort_order', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    const nextOrder = ((last as { sort_order?: number } | null)?.sort_order ?? -1) + 1;
+    const { data, error } = await client()
+      .from('plan_items')
+      .insert({
+        plan_id: planId,
+        day_index: input.day_index,
+        sort_order: nextOrder,
+        time: input.time || '10:00',
+        title: input.title,
+        category: input.category,
+        memo: input.memo ?? '',
+        address: input.address ?? '',
+        cost: input.cost ?? 0,
+        is_custom_place: input.is_custom_place ?? false,
+        lat: input.lat ?? null,
+        lng: input.lng ?? null,
+        open_hours: input.open_hours ?? '',
+        closed_day: input.closed_day ?? '연중무휴',
+        voucher: null,
+      })
+      .select('*')
+      .single();
+    if (error) throw error;
+    return normalizeItemRow(data as Record<string, unknown>);
+  },
+
+  async updateItem(id, patch: Partial<PlanItem>) {
+    const { data, error } = await client().from('plan_items').update(patch).eq('id', id).select('*').single();
+    if (error) throw error;
+    return normalizeItemRow(data as Record<string, unknown>);
+  },
+
+  async deleteItem(id) {
+    const { error } = await client().from('plan_items').delete().eq('id', id);
+    if (error) throw error;
+  },
+
+  async reorderItems(_planId, _dayIndex, orderedIds) {
+    await Promise.all(
+      orderedIds.map((id, idx) =>
+        client().from('plan_items').update({ sort_order: idx }).eq('id', id),
+      ),
+    );
+  },
+
+  async likeItem(itemId) {
+    const { data, error } = await client().rpc('like_plan_item', { p_item_id: itemId });
+    if (error) throw error;
+    return Number(data ?? 0);
+  },
+
+  async listMembers(planId) {
+    const me = await currentUserId();
+    const { data, error } = await client().from('plan_members').select('*').eq('plan_id', planId);
+    if (error) throw error;
+    return ((data ?? []) as Record<string, unknown>[]).map((row) => mapMember(row, me));
+  },
+
+  async addMember(planId, name) {
+    const { data, error } = await client()
+      .from('plan_members')
+      .insert({ plan_id: planId, user_id: null, name, role: 'member' })
+      .select('*')
+      .single();
+    if (error) throw error;
+    return mapMember(data as Record<string, unknown>, null);
+  },
+
+  async listExpenses(planId) {
+    const { data, error } = await client()
+      .from('expenses')
+      .select('*')
+      .eq('plan_id', planId)
+      .order('created_at', { ascending: true });
+    if (error) throw error;
+    return (data ?? []).map((row) => normalizeExpenseRow(row as Record<string, unknown>));
+  },
+
+  async addExpense(planId, input) {
+    const { data, error } = await client()
+      .from('expenses')
+      .insert({
+        plan_id: planId,
+        payer_id: input.payer_id,
+        title: input.title,
+        amount: input.amount,
+        participant_ids: input.participant_ids,
+        category: input.category ?? 'etc',
+      })
+      .select('*')
+      .single();
+    if (error) throw error;
+    return normalizeExpenseRow(data as Record<string, unknown>);
+  },
+
+  async deleteExpense(id) {
+    const { error } = await client().from('expenses').delete().eq('id', id);
+    if (error) throw error;
+  },
+
+  async listBoards() {
+    const me = await currentUserId();
+    if (!me) return [];
+    const { data, error } = await client()
+      .from('stash_boards')
+      .select('*')
+      .order('created_at', { ascending: true });
+    if (error) throw error;
+    return (data ?? []) as StashBoard[];
+  },
+
+  async createBoard(input) {
+    const me = await currentUserId();
+    if (!me) throw new Error('로그인이 필요해요.');
+    const { data, error } = await client()
+      .from('stash_boards')
+      .insert({
+        owner_id: me,
+        name: input.name.trim() || '새 공동 보드',
+        members: input.members,
+        is_shared: input.members.length > 1,
+        invite_slug: slugify(input.name || 'board'),
+      })
+      .select('*')
+      .single();
+    if (error) throw error;
+    return data as StashBoard;
+  },
+
+  async listStashes(boardId) {
+    let query = client().from('stash_items').select('*').order('created_at', { ascending: false });
+    if (boardId) query = query.eq('board_id', boardId);
+    const { data, error } = await query;
+    if (error) throw error;
+    return (data ?? []) as StashItem[];
+  },
+
+  async addStash(input) {
+    const me = await currentUserId();
+    const user = await mapUser();
+    if (!me) throw new Error('로그인이 필요해요.');
+    const { data, error } = await client()
+      .from('stash_items')
+      .insert({
+        board_id: input.board_id,
+        user_id: me,
+        added_by: user?.name || '나',
+        region: input.region,
+        name: input.name,
+        category: input.category,
+        source: input.source,
+        memo: input.memo,
+        cost: input.cost,
+        likes_count: 1,
+      })
+      .select('*')
+      .single();
+    if (error) throw error;
+    const row = data as Record<string, unknown>;
+    return {
+      id: String(row.id),
+      board_id: String(row.board_id),
+      added_by: String(row.added_by ?? '나'),
+      region: String(row.region ?? ''),
+      name: String(row.name ?? ''),
+      category: (row.category as StashItem['category']) ?? 'etc',
+      source: String(row.source ?? ''),
+      memo: String(row.memo ?? ''),
+      cost: Number(row.cost ?? 0),
+      likes: Number(row.likes_count ?? 0),
+      created_at: String(row.created_at ?? new Date().toISOString()),
+    };
+  },
+
+  async likeStash(id) {
+    const { data, error } = await client().rpc('like_stash_item', { p_item_id: id });
+    if (error) throw error;
+    return Number(data ?? 0);
+  },
+
+  async deleteStash(id) {
+    const { error } = await client().from('stash_items').delete().eq('id', id);
+    if (error) throw error;
+  },
+
+  async listTemplates() {
+    const { data, error } = await client()
+      .from('plans')
+      .select('*')
+      .eq('is_public_template', true)
+      .order('clones_count', { ascending: false })
+      .limit(30);
+    if (error) throw error;
+    const rows = (data ?? []).map((row) => normalizePlanRow(row as Record<string, unknown>));
+    return Promise.all(
+      rows.map(async (plan) => ({
+        id: plan.id,
+        author: '모아플랜 유저',
+        clones: plan.clones_count,
+        tags: [plan.destination || '추천', plan.kind === 'travel' ? '여행코스' : '일상데이트'],
+        plan,
+        items: await fetchItems(plan.id),
+      })),
+    );
+  },
+
+  async publishTemplate(planId) {
+    const plan = await this.getPlan(planId);
+    if (!plan) throw new Error('일정을 찾을 수 없어요.');
+    const updated = await this.updatePlan(planId, {
+      is_public_template: true,
+      clones_count: Math.max(1, plan.clones_count || 0),
+    });
+    return {
+      id: updated.id,
+      author: '나',
+      clones: updated.clones_count,
+      tags: [updated.destination || '추천', updated.kind === 'travel' ? '여행코스' : '일상데이트'],
+      plan: updated,
+      items: await fetchItems(updated.id),
+    };
+  },
+
+  async cloneTemplate(templateId) {
+    const { data, error } = await client().from('plans').select('*').eq('id', templateId).maybeSingle();
+    if (error) throw error;
+    if (!data) throw new Error('공개 코스를 찾을 수 없어요.');
+    const source = normalizePlanRow(data as Record<string, unknown>);
+    const plan = await insertCopiedPlan(source, '공개 코스');
+    await client()
+      .from('plans')
+      .update({ clones_count: (source.clones_count || 0) + 1 })
+      .eq('id', templateId);
+    return plan;
+  },
+};

@@ -1,0 +1,68 @@
+workflows:
+  moaplan-android-release:
+    name: MoaPlan Android (.aab) Release
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    environment:
+      groups:
+        - moaplan_env # Codemagic 대시보드에 VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY 등록
+      node: 22.14.0
+      java: 21
+    scripts:
+      - name: Install npm dependencies
+        script: |
+          npm ci || npm install
+      - name: Build web app
+        script: |
+          npm run build
+      - name: Setup Android platform & sync Capacitor
+        script: |
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+          npx capacitor-assets generate --android || true
+          npx cap sync android
+      - name: Build Android App Bundle (.aab)
+        script: |
+          cd android
+          chmod +x gradlew
+          ./gradlew bundleRelease
+    artifacts:
+      - android/app/build/outputs/**/*.aab
+      - android/app/build/outputs/**/*.apk
+
+  moaplan-ios-release:
+    name: MoaPlan iOS (.ipa) TestFlight Release
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    environment:
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.moaplan.app
+      groups:
+        - moaplan_env # Codemagic 대시보드에 VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY 등록
+      node: 22.14.0
+      xcode: latest
+      cocoapods: default
+    scripts:
+      - name: Install npm dependencies
+        script: |
+          npm ci || npm install
+      - name: Build web app
+        script: |
+          npm run build
+      - name: Setup iOS platform & sync Capacitor
+        script: |
+          if [ ! -d "ios" ]; then
+            npx cap add ios
+          fi
+          npx capacitor-assets generate --ios || true
+          npx cap sync ios
+      - name: Apply iOS code signing & build IPA
+        script: |
+          xcode-project use-profiles
+          xcode-project build-ipa \
+            --workspace "ios/App/App.xcworkspace" \
+            --scheme "App"
+    artifacts:
+      - build/ios/ipa/*.ipa

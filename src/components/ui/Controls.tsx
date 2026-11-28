@@ -1,0 +1,61 @@
+export function Switch({
+  checked,
+  onChange,
+  label,
+}: {
+  checked: boolean;
+  onChange: (next: boolean) => void;
+  label?: string;
+}) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      aria-label={label}
+      onClick={() => onChange(!checked)}
+      className={`relative h-[26px] w-[46px] shrink-0 rounded-full transition-colors duration-200 ${
+        checked ? 'bg-brand' : 'bg-[#DDE1E6]'
+      }`}
+    >
+      <span
+        className={`absolute top-[3px] h-5 w-5 rounded-full bg-white shadow-sm transition-transform duration-200 ${
+          checked ? 'translate-x-[23px]' : 'translate-x-[3px]'
+        }`}
+      />
+    </button>
+  );
+}
+
+export function Segmented<T extends string>({
+  value,
+  options,
+  onChange,
+  size = 'md',
+}: {
+  value: T;
+  options: { value: T; label: string }[];
+  onChange: (next: T) => void;
+  size?: 'sm' | 'md';
+}) {
+  return (
+    <div className="flex rounded-xl bg-[#F2F4F6] p-1">
+      {options.map((opt) => (
+        <button
+          key={opt.value}
+          type="button"
+          onClick={() => onChange(opt.value)}
+          className={`flex-1 rounded-lg font-semibold transition-all ${
+            size === 'sm' ? 'py-1.5 text-[12.5px]' : 'py-2.5 text-[14px]'
+          } ${
+            value === opt.value
+              ? 'bg-white text-ink shadow-[0_1px_3px_rgba(17,24,39,0.08)]'
+              : 'text-ink-mute'
+          }`}
+        >
+          {opt.label}
+        </button>
+      ))}
+    </div>
+  );
+}

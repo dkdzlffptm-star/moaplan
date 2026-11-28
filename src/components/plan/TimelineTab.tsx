@@ -1,0 +1,350 @@
+import { useEffect, useMemo, useState } from 'react';
+import {
+  DndContext,
+  KeyboardSensor,
+  PointerSensor,
+  closestCenter,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+} from '@dnd-kit/core';
+import {
+  SortableContext,
+  arrayMove,
+  sortableKeyboardCoordinates,
+  useSortable,
+  verticalListSortingStrategy,
+} from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
+import {
+  Camera,
+  GripVertical,
+  Heart,
+  MapPin,
+  Pencil,
+  Plus,
+  RefreshCw,
+  Ticket,
+  TriangleAlert,
+} from 'lucide-react';
+import { CATEGORY_META, type Plan, type PlanItem } from '../../types';
+import { won, wonCompact } from '../../lib/format';
+import { coordOf, distanceLabel, haversineKm, isClosedOnDay, weekdayKo } from '../../lib/geo';
+import { RouteMap } from './RouteMap';
+import { FlightCards, PinnedInfoCard } from './FlightCards';
+import { PollCard } from './PollCard';
+import { LiveBar } from './LiveBar';
+
+function mapUrl(kind: 'kakao' | 'google', query: string): string {
+  const q = encodeURIComponent(query);
+  return kind === 'kakao'
+    ? `https://map.kakao.com/?q=${q}`
+    : `https://www.google.com/maps/search/?api=1&query=${q}`;
+}
+
+interface TimelineActions {
+  onLike: (item: PlanItem) => void;
+  onOpenPlanB: (item: PlanItem) => void;
+  onOpenVoucher: (item: PlanItem) => void;
+  onOpenPhoto: (item: PlanItem) => void;
+  onAddFlight: () => void;
+  onDeleteFlight: (id: string) => void;
+  onCopy: (text: string) => void;
+  onEditPinned: () => void;
+  onVotePoll: (optionId: string) => void;
+  onAddPollOption: () => void;
+  onConfirmPoll: () => void;
+  onOpenBulk: () => void;
+  onShift: (delta: number) => void;
+  onCycleLive: (name: string) => void;
+  onToggleLive: () => void;
+  onToggleMap: () => void;
+}
+
+function SortableItem({
+  plan,
+  item,
+  idx,
+  onEdit,
+  actions,
+}: {
+  plan: Plan;
+  item: PlanItem;
+  idx: number;
+  onEdit: (item: PlanItem) => void;
+  actions: TimelineActions;
+}) {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: item.id });
+  const meta = CATEGORY_META[item.category];
+  const closed = isClosedOnDay(plan.start_date, item.day_index, item.closed_day);
+  const weekday = weekdayKo(plan.start_date, item.day_index);
+  const query = `${item.title} ${item.address || plan.destination}`.trim();
+
+  return (
+    <div
+      ref={setNodeRef}
+      style={{ transform: CSS.Transform.toString(transform), transition }}
+      className={`relative flex items-stretch ${isDragging ? 'z-20 opacity-90' : ''}`}
+      data-item-id={item.id}
+    >
+      <div className="w-[46px] shrink-0 pr-2 pt-4 text-right">
+        <span className="text-[12.5px] font-extrabold tabular-nums tracking-tight text-ink">{item.time}</span>
+      </div>
+      <div className="relative z-10 flex w-[18px] shrink-0 justify-center pt-[19px]">
+        <span className="flex h-[18px] w-[18px] items-center justify-center rounded-full bg-brand text-[9px] font-bold text-white ring-2 ring-white">
+          {idx + 1}
+        </span>
+      </div>
+      <div
+        className={`ml-1.5 min-w-0 flex-1 rounded-2xl bg-white p-3 shadow-card transition-shadow ${
+          isDragging ? 'ring-2 ring-brand/40 shadow-lg' : ''
+        }`}
+      >
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            className="drag-handle -ml-1.5 -mt-0.5 rounded-md p-1.5 text-ink-faint active:bg-[#F2F4F6]"
+            aria-label={`${item.title} 순서 변경 핸들`}
+            {...attributes}
+            {...listeners}
+          >
+            <GripVertical size={15} />
+          </button>
+          <span className={`chip ${meta.badge}`}>
+            {meta.emoji} {meta.label}
+          </span>
+          {item.is_custom_place && <span className="chip bg-[#FFF6E5] text-[#9A6A00]">자유 핀</span>}
+          {item.voucher && (
+            <button
+              type="button"
+              onClick={() => actions.onOpenVoucher(item)}
+              className="chip border border-purple-200 bg-purple-50 text-purple-700"
+              aria-label={`${item.title} 바우처 보기`}
+            >
+              <Ticket size={10} /> 바우처
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => onEdit(item)}
+            className="ml-auto shrink-0 rounded-md p-1.5 text-ink-faint active:bg-[#F2F4F6]"
+            aria-label={`${item.title} 수정`}
+          >
+            <Pencil size={12} />
+          </button>
+        </div>
+
+        <button type="button" onClick={() => onEdit(item)} className="mt-1 block w-full text-left">
+          <h4 className="text-[14.5px] font-bold leading-snug tracking-tight text-ink">{item.title}</h4>
+          {(item.open_hours || closed) && (
+            <div className="mt-1 flex flex-wrap items-center gap-1.5">
+              {item.open_hours && <span className="chip bg-[#F2F4F6] text-[10px] text-ink-soft">🕒 {item.open_hours}</span>}
+              {closed && (
+                <span className="chip border border-rose-200 bg-rose-100 text-[10px] font-bold text-rose-700">
+                  <TriangleAlert size={10} /> {weekday}요일 휴무 주의
+                </span>
+              )}
+            </div>
+          )}
+          {item.memo && <p className="mt-1 line-clamp-2 text-[11.5px] leading-relaxed text-ink-mute">{item.memo}</p>}
+          {(item.address || item.cost > 0) && (
+            <div className="mt-1 flex items-center gap-2 text-[10.5px] text-ink-faint">
+              {item.address && (
+                <span className="flex min-w-0 items-center gap-0.5">
+                  <MapPin size={9} className="shrink-0" />
+                  <span className="truncate">{item.address}</span>
+                </span>
+              )}
+              {item.cost > 0 && <span className="ml-auto shrink-0 font-semibold text-ink-soft">{won(item.cost)}</span>}
+            </div>
+          )}
+        </button>
+
+        <div className="mt-2 flex flex-wrap items-center gap-1 border-t border-[#F7F8FA] pt-2">
+          <button
+            type="button"
+            onClick={() => actions.onLike(item)}
+            className="flex items-center gap-1 rounded-lg bg-[#F7F8FA] px-2 py-1 text-[10.5px] font-semibold text-ink-soft"
+            aria-label={`${item.title} 좋아요`}
+          >
+            <Heart size={10} /> {item.likes}
+          </button>
+          <button
+            type="button"
+            onClick={() => actions.onOpenPlanB(item)}
+            className="flex items-center gap-1 rounded-lg bg-indigo-50 px-2 py-1 text-[10.5px] font-bold text-indigo-600"
+          >
+            <RefreshCw size={10} /> 플랜 B
+          </button>
+          <button
+            type="button"
+            onClick={() => actions.onOpenVoucher(item)}
+            className="flex items-center gap-1 rounded-lg bg-[#F7F8FA] px-2 py-1 text-[10.5px] font-semibold text-ink-soft"
+          >
+            <Ticket size={10} /> {item.voucher ? 'QR' : '바우처+'}
+          </button>
+          <button
+            type="button"
+            onClick={() => actions.onOpenPhoto(item)}
+            className="flex items-center gap-1 rounded-lg bg-emerald-50 px-2 py-1 text-[10.5px] font-semibold text-emerald-700"
+          >
+            <Camera size={10} /> 사진
+          </button>
+          <span className="ml-auto flex items-center gap-1">
+            <a href={mapUrl('kakao', query)} target="_blank" rel="noreferrer" className="rounded-lg bg-[#FEE500]/80 px-1.5 py-1 text-[10px] font-bold text-[#5B4A00]">
+              카카오
+            </a>
+            <a href={mapUrl('google', query)} target="_blank" rel="noreferrer" className="rounded-lg bg-brand-50 px-1.5 py-1 text-[10px] font-bold text-brand">
+              구글
+            </a>
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function TimelineTab({
+  plan,
+  items,
+  loading,
+  showLive,
+  showMap,
+  memberNames,
+  onEdit,
+  onAdd,
+  onReorder,
+  actions,
+}: {
+  plan: Plan;
+  items: PlanItem[];
+  loading: boolean;
+  showLive: boolean;
+  showMap: boolean;
+  memberNames: string[];
+  onEdit: (item: PlanItem) => void;
+  onAdd: () => void;
+  onReorder: (orderedIds: string[]) => void;
+  actions: TimelineActions;
+}) {
+  const [local, setLocal] = useState<PlanItem[]>(items);
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  );
+
+  useEffect(() => {
+    setLocal(items);
+  }, [items]);
+
+  const total = useMemo(() => local.reduce((sum, item) => sum + item.cost, 0), [local]);
+
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+    if (!over || active.id === over.id) return;
+    const oldIndex = local.findIndex((i) => i.id === active.id);
+    const newIndex = local.findIndex((i) => i.id === over.id);
+    if (oldIndex < 0 || newIndex < 0) return;
+    const next = arrayMove(local, oldIndex, newIndex);
+    setLocal(next);
+    onReorder(next.map((i) => i.id));
+  };
+
+  const dayIndex = local[0]?.day_index ?? 1;
+
+  return (
+    <div className="space-y-3 pb-4">
+      <div className="flex items-center justify-between rounded-xl bg-white/70 px-3 py-2.5 text-[11.5px] text-ink-mute">
+        <span>
+          <strong className="font-bold text-ink">{local.length}곳</strong> · 예상 {wonCompact(total)}
+        </span>
+        <span className="flex items-center gap-1 text-[10.5px] text-ink-faint">
+          <GripVertical size={11} /> 핸들을 잡고 끌어 순서 변경
+        </span>
+      </div>
+
+      {showLive && (
+        <LiveBar plan={plan} members={memberNames} onCycle={actions.onCycleLive} onShift={actions.onShift} />
+      )}
+
+      <FlightCards plan={plan} onAdd={actions.onAddFlight} onDelete={actions.onDeleteFlight} onCopy={actions.onCopy} />
+
+      <PinnedInfoCard plan={plan} onEdit={actions.onEditPinned} onCopy={actions.onCopy} />
+
+      <PollCard
+        plan={plan}
+        day={dayIndex}
+        onVote={actions.onVotePoll}
+        onAddOption={actions.onAddPollOption}
+        onConfirm={actions.onConfirmPoll}
+      />
+
+      {local.length > 0 && (
+        <RouteMap plan={plan} items={local} day={dayIndex} show={showMap} onToggle={actions.onToggleMap} />
+      )}
+
+      {loading ? (
+        <div className="space-y-2">
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="ml-[70px] h-20 animate-pulse rounded-2xl bg-white" />
+          ))}
+        </div>
+      ) : local.length === 0 ? (
+        <div className="rounded-2xl border border-dashed border-[#DDE3EA] bg-white/60 px-5 py-10 text-center">
+          <span className="text-[30px]">📍</span>
+          <p className="mt-2 text-[14px] font-bold text-ink">이 날은 아직 일정이 없어요</p>
+          <p className="mt-1 text-[12px] leading-relaxed text-ink-mute">장소를 추가하면 시간순 타임라인이 만들어져요.</p>
+          <button type="button" onClick={onAdd} className="mt-4 inline-flex items-center gap-1 rounded-xl bg-brand px-4 py-2.5 text-[13px] font-bold text-white">
+            <Plus size={15} /> 첫 장소 추가
+          </button>
+        </div>
+      ) : (
+        <div className="relative">
+          <div className="absolute bottom-6 left-[54px] top-3 w-px bg-[#E7EBF0]" aria-hidden="true" />
+          <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+            <SortableContext items={local.map((i) => i.id)} strategy={verticalListSortingStrategy}>
+              <div>
+                {local.map((item, idx) => (
+                  <div key={item.id}>
+                    <SortableItem plan={plan} item={item} idx={idx} onEdit={onEdit} actions={actions} />
+                    {idx < local.length - 1 && (
+                      <div className="flex items-center justify-center gap-1.5 py-0.5 pl-[46px] text-[10.5px] text-ink-mute">
+                        <span className="h-3 border-l-2 border-dashed border-brand-200" />
+                        {(() => {
+                          const a = coordOf(plan, item, idx);
+                          const b = coordOf(plan, local[idx + 1], idx + 1);
+                          return (
+                            <span className="rounded-full bg-brand-50/80 px-2.5 py-0.5 font-semibold text-brand">
+                              {distanceLabel(haversineKm(a[0], a[1], b[0], b[1]))}
+                            </span>
+                          );
+                        })()}
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </SortableContext>
+          </DndContext>
+        </div>
+      )}
+
+      <div className="flex gap-2">
+        <button
+          type="button"
+          onClick={onAdd}
+          className="flex flex-1 items-center justify-center gap-1.5 rounded-2xl border border-dashed border-[#D5DCE4] bg-white/60 py-3.5 text-[13px] font-semibold text-ink-soft active:bg-white"
+        >
+          <Plus size={16} className="text-brand" /> 장소 추가 · 자유 핀
+        </button>
+        <button
+          type="button"
+          onClick={actions.onOpenBulk}
+          className="flex shrink-0 items-center gap-1 rounded-2xl border border-brand-200 bg-brand-50 px-3 py-3.5 text-[12px] font-bold text-brand"
+        >
+          일괄 순서
+        </button>
+      </div>
+    </div>
+  );
+}

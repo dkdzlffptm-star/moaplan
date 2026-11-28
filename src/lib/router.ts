@@ -1,0 +1,110 @@
+export type Route =
+  | { name: 'home' }
+  | { name: 'plan'; id: string }
+  | { name: 'share'; slug: string }
+  | { name: 'me' }
+  | { name: 'stash' }
+  | { name: 'explore' }
+  | { name: 'login' }
+  | { name: 'legal'; doc: 'privacy' | 'terms' }
+  | { name: 'account-deletion' };
+
+/**
+ * GitHub Pages 처럼 하위 경로(/moaplan/)에 배포되면 Vite 의 BASE_URL 이 '/moaplan/' 이 된다.
+ * 라우터는 이 접두사를 떼고 나서 경로를 해석하고, 이동할 때는 접두사 + 해시 경로로 다시 만든다.
+ *
+ * 해시 경로를 쓰는 이유: GitHub Pages 는 없는 경로에 404 상태의 404.html 을 돌려주기 때문에
+ * 경로형 URL 은 새로고침마다 404 가 한 번씩 찍힌다. 해시(#/plan/xxx)는 항상 200 으로
+ * index.html 을 받고, 카카오톡 등 링크 미리보기도 정상 동작한다.
+ * 경로형 URL(/moaplan/plan/xxx)도 dist/404.html 폴백으로 그대로 열린다.
+ */
+const BASE = (import.meta.env.BASE_URL || '/').replace(/\/+$/, '');
+
+function stripBase(pathname: string): string {
+  if (BASE && (pathname === BASE || pathname.startsWith(`${BASE}/`))) {
+    return pathname.slice(BASE.length) || '/';
+  }
+  return pathname;
+}
+
+function withBase(path: string): string {
+  if (!BASE) return path;
+  return path === '/' ? `${BASE}/` : `${BASE}${path}`;
+}
+
+/** 앱 내부 경로 → 실제 브라우저 URL(경로 + 해시). */
+function toBrowserUrl(inner: string, search = '', hash = ''): string {
+  if (inner === '/' || inner === '') return `${withBase('/')}${search}${hash}`;
+  return `${withBase('/')}#${inner}${search}${hash}`;
+}
+
+function fromPath(path: string): Route {
+  if (path.startsWith('/s/')) {
+    const slug = path.slice(3).split('/')[0];
+    if (slug) return { name: 'share', slug: decodeURIComponent(slug) };
+  }
+  if (path.startsWith('/plan/')) {
+    const id = path.slice(6).split('/')[0];
+    if (id) return { name: 'plan', id: decodeURIComponent(id) };
+  }
+  if (path === '/me') return { name: 'me' };
+  if (path === '/stash') return { name: 'stash' };
+  if (path === '/explore') return { name: 'explore' };
+  if (path === '/login') return { name: 'login' };
+  if (path === '/privacy') return { name: 'legal', doc: 'privacy' };
+  if (path === '/terms') return { name: 'legal', doc: 'terms' };
+  if (path === '/account-deletion' || path === '/delete-account') return { name: 'account-deletion' };
+  return { name: 'home' };
+}
+
+export function parseLocation(): Route {
+  const path = stripBase(window.location.pathname).replace(/\/+$/, '') || '/';
+  if (path !== '/') return fromPath(path);
+  // 서브패스 루트에서도 해시 경로(#/plan/xxx)를 그대로 받아 준다.
+  const hash = window.location.hash.replace(/^#/, '');
+  if (hash.startsWith('/')) return fromPath(hash.replace(/\/+$/, '') || '/');
+  return { name: 'home' };
+}
+
+export function currentUrl(): string {
+  return `${window.location.origin}${withBase('/')}`;
+}
+
+export function routePath(route: Route): string {
+  switch (route.name) {
+    case 'share':
+      return `/s/${route.slug}`;
+    case 'plan':
+      return `/plan/${route.id}`;
+    case 'me':
+      return '/me';
+    case 'stash':
+      return '/stash';
+    case 'explore':
+      return '/explore';
+    case 'login':
+      return '/login';
+    case 'legal':
+      return route.doc === 'privacy' ? '/privacy' : '/terms';
+    case 'account-deletion':
+      return '/account-deletion';
+    default:
+      return '/';
+  }
+}
+
+export function navigate(to: string, options: { replace?: boolean } = {}) {
+  const target = new URL(to, window.location.origin);
+  const next = toBrowserUrl(target.pathname, target.search, target.hash);
+  const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+  if (current !== next) {
+    if (options.replace) window.history.replaceState({}, '', next);
+    else window.history.pushState({}, '', next);
+    window.dispatchEvent(new Event('moaplan:navigate'));
+  }
+  window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+}
+
+export function shareUrl(slug: string): string {
+  return `${window.location.origin}${toBrowserUrl(`/s/${slug}`)}`;
+}
