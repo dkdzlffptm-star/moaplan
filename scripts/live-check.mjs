@@ -198,6 +198,33 @@ try {
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.waitForTimeout(500);
   await shot('stash');
+
+  // === v7 라이브: 다국어 + 기사님 화면 현지어 ===
+  await page.goto(`${BASE}/#/me`, { waitUntil: 'networkidle' });
+  await page.getByTestId('settings-lang-en').click();
+  await page.waitForTimeout(400);
+  const enMe = await page.getByText('My page').count();
+  await shot('settings_en');
+  await page.getByTestId('settings-lang-ko').click();
+  await page.waitForTimeout(300);
+  record('라이브 마이페이지 English 전환', enMe > 0);
+
+  await page.goto(`${BASE}/`, { waitUntil: 'networkidle' });
+  await page.getByText('성수동 토요일 데이트 코스', { exact: false }).first().click();
+  await page.getByText('Day 1').first().waitFor({ timeout: 10000 });
+  await page.locator('[aria-label$="수정"]').first().click();
+  await page.waitForTimeout(500);
+  await page.getByTestId('place-local-address').fill('성수동 연무장길 1-2');
+  await page.getByTestId('place-driver-view').click();
+  await page.getByTestId('driver-screen').waitFor({ timeout: 4000 });
+  const driverLangs = await page.locator('[data-testid^="driver-lang-"]').count();
+  await page.getByTestId('driver-lang-en').click();
+  await page.waitForTimeout(250);
+  const driverEn = await page.getByText('Driver, please take me to this address.').count();
+  const mapsBtn = await page.getByTestId('driver-maps').count();
+  await shot('driver_en');
+  record('라이브 기사님 화면 8개 언어·현지어 안내', driverLangs === 8 && driverEn > 0, `${driverLangs}개 언어`);
+  record('라이브 구글맵 길 안내 버튼', mapsBtn > 0);
 } finally {
   await browser.close();
 }
