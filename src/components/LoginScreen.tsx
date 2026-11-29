@@ -4,8 +4,34 @@ import { Logo } from './Logo';
 import { LegalModal } from './LegalModal';
 import { useToast } from './ui/Toast';
 import { db, dataMode } from '../services/db';
+import { t, setLang, useLang, type Lang } from '../lib/i18n';
 import type { AppUser } from '../types';
 import type { AuthProvider } from '../services/types';
+
+export function LanguageSwitch({ className = '' }: { className?: string }) {
+  const lang = useLang();
+  const change = (next: Lang) => {
+    if (next !== lang) setLang(next);
+  };
+  return (
+    <div className={`inline-flex items-center rounded-full bg-white/80 p-0.5 ring-1 ring-[#E5E8EB] ${className}`} role="group" aria-label="Language">
+      {(['ko', 'en'] as Lang[]).map((code) => (
+        <button
+          key={code}
+          type="button"
+          onClick={() => change(code)}
+          aria-pressed={lang === code}
+          data-testid={`lang-${code}`}
+          className={`rounded-full px-2.5 py-1 text-[11px] font-bold transition-colors ${
+            lang === code ? 'bg-brand text-white' : 'text-ink-mute'
+          }`}
+        >
+          {code === 'ko' ? '한국어' : 'EN'}
+        </button>
+      ))}
+    </div>
+  );
+}
 
 function GoogleIcon() {
   return (
@@ -51,19 +77,20 @@ function AppleIcon() {
 
 const PROVIDERS: {
   id: AuthProvider;
-  label: string;
+  labelKey: string;
   className: string;
   icon: JSX.Element;
 }[] = [
-  { id: 'google', label: 'Google로 계속하기', className: 'bg-white border border-[#E5E8EB] text-ink', icon: <GoogleIcon /> },
-  { id: 'kakao', label: '카카오로 계속하기', className: 'bg-[#FEE500] text-[#191919]', icon: <KakaoIcon /> },
-  { id: 'apple', label: 'Apple로 계속하기', className: 'bg-[#111] text-white', icon: <AppleIcon /> },
+  { id: 'google', labelKey: 'login.google', className: 'bg-white border border-[#E5E8EB] text-ink', icon: <GoogleIcon /> },
+  { id: 'kakao', labelKey: 'login.kakao', className: 'bg-[#FEE500] text-[#191919]', icon: <KakaoIcon /> },
+  { id: 'apple', labelKey: 'login.apple', className: 'bg-[#111] text-white', icon: <AppleIcon /> },
 ];
 
 export function LoginScreen({ onLogin }: { onLogin: (user: AppUser) => void }) {
   const [busy, setBusy] = useState<string | null>(null);
   const [legal, setLegal] = useState<'privacy' | 'terms' | null>(null);
   const toast = useToast();
+  useLang();
 
   const signIn = async (provider: AuthProvider) => {
     setBusy(provider);
@@ -79,7 +106,7 @@ export function LoginScreen({ onLogin }: { onLogin: (user: AppUser) => void }) {
         );
       }
     } catch (error) {
-      toast.show(error instanceof Error ? error.message : '로그인에 실패했어요. 잠시 후 다시 시도해 주세요.', 'error');
+      toast.show(error instanceof Error ? error.message : t('login.fail'), 'error');
     } finally {
       setBusy(null);
     }
@@ -89,11 +116,11 @@ export function LoginScreen({ onLogin }: { onLogin: (user: AppUser) => void }) {
     setBusy('guest');
     try {
       const user = await db.signInAsGuest();
-      if (!user) throw new Error('둘러보기를 시작하지 못했어요.');
+      if (!user) throw new Error(t('login.browseFail'));
       onLogin(user);
       toast.show('둘러보기 모드로 시작합니다. 언제든 로그인할 수 있어요.', 'success');
     } catch (error) {
-      toast.show(error instanceof Error ? error.message : '둘러보기를 시작하지 못했어요.', 'error');
+      toast.show(error instanceof Error ? error.message : t('login.browseFail'), 'error');
     } finally {
       setBusy(null);
     }
@@ -105,15 +132,18 @@ export function LoginScreen({ onLogin }: { onLogin: (user: AppUser) => void }) {
       <div className="pointer-events-none absolute -right-20 top-10 h-56 w-56 rounded-full bg-[#E8E4FF] blur-3xl" />
 
       <div className="safe-top relative flex flex-1 flex-col px-6">
-        <div className="flex flex-1 flex-col items-center justify-center pb-8 pt-10">
+        <div className="flex items-center justify-end pt-2">
+          <LanguageSwitch />
+        </div>
+        <div className="flex flex-1 flex-col items-center justify-center pb-8 pt-4">
           <Logo size={84} className="animate-pop" />
-          <h1 className="mt-5 text-[30px] font-extrabold tracking-tight text-ink">모아플랜</h1>
+          <h1 className="mt-5 text-[30px] font-extrabold tracking-tight text-ink">{t('app.name')}</h1>
           <p className="mt-2 text-center text-[15px] font-medium leading-relaxed text-ink-soft">
-            일상도 여행도, 한곳에 모아
+            {t('login.tagline')}
           </p>
 
           <div className="mt-7 flex flex-wrap justify-center gap-2">
-            {['일정 한눈에', 'AI 코스 생성', 'N빵 정산'].map((tag) => (
+            {[t('login.tag1'), t('login.tag2'), t('login.tag3')].map((tag) => (
               <span key={tag} className="rounded-full bg-white/80 px-3 py-1.5 text-[11.5px] font-semibold text-ink-soft shadow-sm ring-1 ring-[#E9EDF2]">
                 <Check size={11} className="mr-1 inline text-brand" strokeWidth={3} />
                 {tag}
@@ -128,16 +158,16 @@ export function LoginScreen({ onLogin }: { onLogin: (user: AppUser) => void }) {
               onClick={browse}
               className="btn-primary disabled:opacity-50"
             >
-              {busy === 'guest' ? '불러오는 중…' : '로그인 없이 둘러보기'}
+              {busy === 'guest' ? t('login.browseLoading') : t('login.browse')}
               <ArrowRight size={16} />
             </button>
             <p className="pb-1 text-center text-[10.5px] font-medium text-ink-faint">
-              가입 없이 바로 시작 · 일정·지도·공유·투표 모두 체험
+              {t('login.browseHint')}
             </p>
 
             <div className="flex items-center gap-2 pb-0.5">
               <span className="h-px flex-1 bg-[#E5E8EB]" />
-              <span className="text-[10px] font-semibold text-ink-faint">또는 계정으로</span>
+              <span className="text-[10px] font-semibold text-ink-faint">{t('login.orAccount')}</span>
               <span className="h-px flex-1 bg-[#E5E8EB]" />
             </div>
 
@@ -154,38 +184,36 @@ export function LoginScreen({ onLogin }: { onLogin: (user: AppUser) => void }) {
                 ) : (
                   p.icon
                 )}
-                {p.label}
+                {t(p.labelKey)}
                 {dataMode === 'demo' && (
-                  <span className="rounded bg-black/5 px-1.5 py-0.5 text-[9px] font-bold opacity-70">출시 예정</span>
+                  <span className="rounded bg-black/5 px-1.5 py-0.5 text-[9px] font-bold opacity-70">{t('login.soon')}</span>
                 )}
               </button>
             ))}
 
             <p className="pt-0.5 text-center text-[10px] leading-relaxed text-ink-faint">
-              {dataMode === 'demo'
-                ? 'Google·카카오·Apple 인증은 정식 출시 후 연결돼요. 지금은 모든 버튼이 기기 안 데모 계정으로 시작합니다.'
-                : '계정으로 로그인하면 여러 기기에서 같은 일정을 볼 수 있어요.'}
+              {dataMode === 'demo' ? t('login.demoNote') : t('login.liveNote')}
             </p>
           </div>
 
           {dataMode === 'demo' && (
             <div className="mt-4 flex items-center gap-1.5 rounded-full bg-[#EEF5FF] px-3 py-1.5 text-[11px] font-semibold text-brand-700">
-              <Sparkles size={12} /> 데모 모드 · 모든 기능을 이 기기에서 사용할 수 있어요
+              <Sparkles size={12} /> {t('login.demoBadge')}
             </div>
           )}
         </div>
 
         <div className="safe-bottom relative pb-3 text-center">
           <p className="text-[11px] leading-relaxed text-ink-faint">
-            계속하면{' '}
+            {t('login.agreePrefix')}{' '}
             <button type="button" className="underline underline-offset-2" onClick={() => setLegal('terms')}>
-              이용약관
+              {t('login.terms')}
             </button>
-            {' '}및{' '}
+            {' '}{t('login.and')}{' '}
             <button type="button" className="underline underline-offset-2" onClick={() => setLegal('privacy')}>
-              개인정보처리방침
+              {t('login.privacy')}
             </button>
-            에 동의하게 됩니다.
+            {t('login.agreeSuffix')}
           </p>
           <p className="mt-1 text-[10.5px] text-ink-faint">© 2026 MoaPlan</p>
         </div>

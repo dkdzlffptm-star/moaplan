@@ -1,0 +1,474 @@
+/**
+ * 모아플랜 다국어(i18n) 기반.
+ *
+ * - 앱 UI 언어는 사용자가 확정한 2개 언어만 지원한다: 한국어(ko) / English(en).
+ *   (일본어·중국어는 앱 전체 UI가 아니라 '기사님께 보여주기' 현지어 변환에서만 쓴다.)
+ * - 처음 실행하면 브라우저/기기 언어를 보고 한국어권이면 ko, 그 외는 en으로 시작한다.
+ * - 사용자가 고른 언어는 기기에 저장되고, 화면의 언어 전환 버튼으로 즉시 바뀐다.
+ * - 문구는 아래 MESSAGES 사전 한 곳에 모아 두었으니, 남은 화면은 키만 추가하면 된다.
+ */
+import { useEffect, useState } from 'react';
+
+export type Lang = 'ko' | 'en';
+
+const LANG_KEY = 'moaplan.lang.v1';
+
+/** ko/en 문구 사전. 새 화면을 번역할 때 여기에 키를 추가한다. */
+const MESSAGES: Record<string, { ko: string; en: string }> = {
+  'app.name': { ko: '모아플랜', en: 'MoaPlan' },
+
+  // 하단 탭
+  'nav.home': { ko: '내 일정', en: 'Plans' },
+  'nav.stash': { ko: '공동보관함', en: 'Stash' },
+  'nav.explore': { ko: '코스퍼가기', en: 'Explore' },
+  'nav.me': { ko: '마이', en: 'My' },
+  'nav.label': { ko: '주요 메뉴', en: 'Main menu' },
+
+  // 로그인
+  'login.tagline': { ko: '일상도 여행도, 한곳에 모아', en: 'Every plan, daily or travel, in one place' },
+  'login.tag1': { ko: '일정 한눈에', en: 'All plans at a glance' },
+  'login.tag2': { ko: 'AI 코스 생성', en: 'AI itinerary' },
+  'login.tag3': { ko: 'N빵 정산', en: 'Split the bill' },
+  'login.browse': { ko: '로그인 없이 둘러보기', en: 'Try it without signing in' },
+  'login.browseLoading': { ko: '불러오는 중…', en: 'Starting…' },
+  'login.browseHint': {
+    ko: '가입 없이 바로 시작 · 일정·지도·공유·투표 모두 체험',
+    en: 'No sign-up needed · plans, map, sharing and polls are all open',
+  },
+  'login.orAccount': { ko: '또는 계정으로', en: 'or with an account' },
+  'login.google': { ko: 'Google로 계속하기', en: 'Continue with Google' },
+  'login.kakao': { ko: '카카오로 계속하기', en: 'Continue with Kakao' },
+  'login.apple': { ko: 'Apple로 계속하기', en: 'Continue with Apple' },
+  'login.soon': { ko: '출시 예정', en: 'Coming soon' },
+  'login.demoNote': {
+    ko: 'Google·카카오·Apple 인증은 정식 출시 후 연결돼요. 지금은 모든 버튼이 기기 안 데모 계정으로 시작합니다.',
+    en: 'Google, Kakao and Apple sign-in arrive with the official release. For now every button starts a demo account on this device.',
+  },
+  'login.liveNote': {
+    ko: '계정으로 로그인하면 여러 기기에서 같은 일정을 볼 수 있어요.',
+    en: 'Sign in to see the same plans on every device.',
+  },
+  'login.demoBadge': { ko: '데모 모드 · 모든 기능을 이 기기에서 사용할 수 있어요', en: 'Demo mode · every feature works on this device' },
+  'login.agreePrefix': { ko: '계속하면', en: 'By continuing you agree to the' },
+  'login.terms': { ko: '이용약관', en: 'Terms of Service' },
+  'login.and': { ko: '및', en: 'and' },
+  'login.privacy': { ko: '개인정보처리방침', en: 'Privacy Policy' },
+  'login.agreeSuffix': { ko: '에 동의하게 됩니다.', en: '.' },
+  'login.fail': { ko: '로그인에 실패했어요. 잠시 후 다시 시도해 주세요.', en: "Couldn't sign in. Please try again in a moment." },
+  'login.browseFail': { ko: '둘러보기를 시작하지 못했어요.', en: "Couldn't start the tour." },
+
+  // 홈
+  'home.greetingGuest': { ko: '오늘도 가볍게 모아볼까요?', en: 'What shall we gather today?' },
+  'home.greeting': { ko: '{name}님, 오늘도 가볍게 모아볼까요?', en: 'Hi {name}, what shall we gather today?' },
+  'home.upcoming': { ko: '다가오는 일정', en: 'Upcoming' },
+  'home.statsPrefix': { ko: '다가오는 일정 ', en: 'Upcoming ' },
+  'home.statsSuffix': { ko: '개 · 전체 {total}개', en: ' · {total} in total' },
+  'home.total': { ko: '전체', en: 'all' },
+  'home.unitPlans': { ko: '개', en: '' },
+  'home.guideTitle': { ko: '모아플랜 3단계 시작 가이드', en: 'Get started in 3 steps' },
+  'home.guideSub': { ko: '샘플 일정으로 1분이면 핵심 기능을 다 써 볼 수 있어요.', en: 'A minute with the sample plans shows you every core feature.' },
+  'home.guideStep1': { ko: '샘플 일정을 열어 타임라인과 지도를 봐요', en: 'Open a sample plan to see its timeline and map' },
+  'home.guideStep2': { ko: '지도에서 핀을 찍어 장소를 추가해요', en: 'Drop a pin on the map to add a place' },
+  'home.guideStep3': { ko: '공유 링크로 친구를 초대하고 투표해요', en: 'Invite friends with a link and vote together' },
+  'home.guideOpen': { ko: '샘플 일정 열어 보기', en: 'Open a sample plan' },
+  'home.guideDone': { ko: '확인했어요', en: 'Got it' },
+  'home.guideClose': { ko: '시작 가이드 닫기', en: 'Close the getting-started guide' },
+  'home.aiTitle': { ko: 'AI 10초 코스 생성', en: 'AI course in 10 seconds' },
+  'home.aiDesc': { ko: '한 줄 요청이나 카톡 대화로 일정표를 바로 만들어 보세요', en: 'Describe the trip in one line, or paste a Kakao chat' },
+  'home.stashTitle': { ko: '던져두기 보관함', en: 'Saved places' },
+  'home.stashSub': { ko: '찜한 맛집·릴스로 내 코스를 바로 조합', en: 'Turn saved restaurants and reels into a route' },
+  'home.stashUnit': { ko: '곳', en: ' places' },
+  'home.filterAll': { ko: '전체', en: 'All' },
+  'home.filterDaily': { ko: '일상', en: 'Everyday' },
+  'home.filterTravel': { ko: '여행', en: 'Travel' },
+  'home.emptyAll': { ko: '아직 일정이 없어요', en: 'No plans yet' },
+  'home.emptyDaily': { ko: '일상 일정이 없어요', en: 'No everyday plans yet' },
+  'home.emptyTravel': { ko: '여행 일정이 없어요', en: 'No travel plans yet' },
+  'home.emptyBody1': { ko: '장소를 모으고 시간표를 정리해 보세요.', en: 'Collect places and lay out your day.' },
+  'home.emptyBody2': { ko: 'AI가 10초 만에 코스를 만들어 드려요.', en: 'AI can draft the whole course in 10 seconds.' },
+  'home.emptyCta': { ko: '새 일정 만들기', en: 'Create a plan' },
+  'home.newPlan': { ko: '새 일정', en: 'New plan' },
+  'home.footerDemo': {
+    ko: '지금은 데모라 이 기기에 임시 저장돼요. 브라우저 데이터를 지우면 사라지니 마이페이지에서 백업해 두세요.',
+    en: 'This demo saves on this device only. Back it up in My page before clearing browser data.',
+  },
+  'home.footerLive': { ko: '일정은 자동 저장돼요. 공유 링크로 친구와 함께 볼 수 있어요.', en: 'Plans save automatically. Share a link to plan together.' },
+  'home.itemCount': { ko: '항목 {count}개', en: '{count} places' },
+  'home.loadFail': { ko: '일정을 불러오지 못했어요.', en: "Couldn't load your plans." },
+  'home.proLabel': { ko: 'PRO 요금제 보기', en: 'View PRO plans' },
+  'home.proUsing': { ko: 'PRO 이용중', en: 'PRO' },
+  'home.settings': { ko: '설정', en: 'Settings' },
+
+  // 일자 표기
+  'plan.day': { ko: 'Day {n}', en: 'Day {n}' },
+  'plan.dday': { ko: 'D-{n}', en: 'D-{n}' },
+  'plan.today': { ko: 'D-Day', en: 'Today' },
+  'plan.ongoing': { ko: '여행 {n}일차', en: 'Day {n}' },
+  'plan.past': { ko: '종료', en: 'Ended' },
+  'plan.sameDay': { ko: '당일', en: 'day trip' },
+  'plan.nights': { ko: '{nights}박 {days}일', en: '{nights} nights · {days} days' },
+
+  // 일정 화면
+  'plan.share': { ko: '공유', en: 'Share' },
+  'plan.more': { ko: '더보기', en: 'More' },
+  'plan.pdf': { ko: '요약 일정표 인쇄·PDF', en: 'Print or save PDF' },
+  'plan.back': { ko: '뒤로', en: 'Back' },
+  'plan.destEmpty': { ko: '목적지 미정', en: 'Destination not set' },
+  'plan.publicCourse': { ko: '공개 코스', en: 'Public course' },
+  'plan.myPlan': { ko: '내 일정', en: 'My plan' },
+  'plan.livePromise': { ko: '약속 라이브', en: 'Live status' },
+  'plan.travelMode': { ko: '여행 모드', en: 'Travel mode' },
+  'plan.addDay': { ko: '일자 추가', en: 'Add a day' },
+  'plan.tabTimeline': { ko: '일정', en: 'Plan' },
+  'plan.tabChecklist': { ko: '준비물', en: 'Checklist' },
+  'plan.tabSplit': { ko: 'N빵 정산', en: 'Split' },
+  'plan.tabPhotobook': { ko: '포토북', en: 'Photos' },
+  'plan.notFoundTitle': { ko: '일정을 찾을 수 없어요', en: "We couldn't find this plan" },
+  'plan.deleted': { ko: "'{title}'을(를) 삭제했어요.", en: "Deleted '{title}'." },
+  'plan.deletedMore': { ko: "'{title}' 외 {n}개를 삭제했어요.", en: "Deleted '{title}' and {n} more." },
+  'plan.undo': { ko: '실행 취소', en: 'Undo' },
+  'plan.undoN': { ko: '실행 취소 ({n})', en: 'Undo ({n})' },
+
+  'timeline.customPin': { ko: '자유 핀', en: 'Custom pin' },
+  'timeline.voucher': { ko: '바우처', en: 'Voucher' },
+  'timeline.closedWarn': { ko: '{day}요일 휴무 주의', en: 'Closed on {day}' },
+  'timeline.planB': { ko: '플랜 B', en: 'Plan B' },
+  'timeline.voucherAdd': { ko: '바우처+', en: 'Voucher+' },
+  'timeline.photo': { ko: '사진', en: 'Photos' },
+  'timeline.placesCost': { ko: '{count}곳 · 예상 {cost}', en: '{count} places · est. {cost}' },
+  'timeline.dragHint': { ko: '핸들을 잡고 끌어 순서 변경', en: 'Drag the handle to reorder' },
+  'timeline.emptyTitle': { ko: '이 날은 아직 일정이 없어요', en: 'Nothing planned for this day yet' },
+  'timeline.emptyBody': { ko: '장소를 추가하면 시간순 타임라인이 만들어져요.', en: 'Add a place and a timeline builds itself in time order.' },
+  'timeline.addFirst': { ko: '첫 장소 추가', en: 'Add the first place' },
+  'timeline.pickOnMap': { ko: '지도에서 장소 선택', en: 'Pick a place on the map' },
+  'timeline.addPlace': { ko: '장소 추가 · 자유 핀', en: 'Add a place' },
+  'timeline.bulkOrder': { ko: '일괄 순서', en: 'Reorder all' },
+  'timeline.deleteItem': { ko: '{title} 삭제', en: 'Delete {title}' },
+  'timeline.editItem': { ko: '{title} 수정', en: 'Edit {title}' },
+
+  'live.title': { ko: '약속 라이브', en: 'Live status' },
+  'live.titleTap': { ko: '약속 라이브 (탭해 상태 변경)', en: 'Live status (tap to change)' },
+  'live.minus': { ko: '-15분', en: '-15 min' },
+  'live.plus15': { ko: '+15분 밀기', en: 'Delay 15 min' },
+  'live.plus30': { ko: '+30분', en: '+30 min' },
+  'live.guests': { ko: '공유한 지인 {n}명 · 실시간 반영', en: '{n} people shared · live' },
+  'live.inviteHint': { ko: '지인에게 공유하면 약속 라이브에 실시간으로 표시돼요.', en: 'Share with friends to show them here in real time.' },
+  'live.myState': { ko: '내 상태: {mine} · 공유 지인: {guests}', en: 'My status: {mine} · Shared friends: {guests}' },
+  'live.s1': { ko: '준비중', en: 'Getting ready' },
+  'live.s2': { ko: '출발함', en: 'On the way' },
+  'live.s3': { ko: '도착완료', en: 'Arrived' },
+
+  // 공유 화면
+  'share.shared': { ko: '공유된 일정', en: 'Shared plan' },
+  'share.signIn': { ko: '로그인', en: 'Sign in' },
+  'share.travel': { ko: '여행 일정', en: 'Travel plan' },
+  'share.daily': { ko: '일상 일정', en: 'Everyday plan' },
+  'share.places': { ko: '{count}개 장소', en: '{count} places' },
+  'share.linkTitle': { ko: '링크로 받은 일정을 보고 있어요', en: "You're viewing a plan from a link" },
+  'share.linkDesc1': {
+    ko: '일정 제목·날짜·장소·메모가 링크에 담겨 있어 다른 폰에서도 그대로 열려요. 숙소 비밀번호·바우처·정산 내역은 보내지 않아요.',
+    en: 'The title, dates, places and notes travel inside the link, so it opens on any phone. Lodging passwords, vouchers and bills are not included.',
+  },
+  'share.linkDesc2': {
+    ko: '좋아요·참여 확인은 일정을 만든 사람과 서버로 연결되면 자동으로 반영돼요.',
+    en: 'Likes and RSVPs sync once you connect to the plan owner’s server.',
+  },
+  'share.linkTrim': {
+    ko: '일정이 길어 링크 용량을 줄였어요. 메모·지도 좌표는 빠지고 장소 {dropped}곳은 링크에 담지 못했어요.',
+    en: 'This plan is long, so the link was slimmed: notes and map points are left out, and {dropped} places could not fit.',
+  },
+  'share.emptyDay': { ko: '이 날은 등록된 장소가 없어요.', en: 'No places on this day yet.' },
+  'share.copyLink': { ko: '링크 복사', en: 'Copy link' },
+  'share.copied': { ko: '공유 링크를 복사했어요.', en: 'Link copied.' },
+  'share.copyFail': { ko: '복사에 실패했어요.', en: "Couldn't copy the link." },
+  'share.ctaEdit': { ko: '내 일정 편집하기', en: 'Edit my plan' },
+  'share.ctaStart': { ko: '모아플랜 시작하고 내 일정 만들기', en: 'Start MoaPlan and make my own plan' },
+  'share.ctaCopy': { ko: '이 일정 내 일정으로 복사하기', en: 'Copy this plan to mine' },
+  'share.publicOff': { ko: '공유가 종료된 일정이에요', en: 'This plan is no longer shared' },
+  'share.publicOffDesc': {
+    ko: '링크가 오래되었거나 공개가 꺼져 있어요. 일정을 만든 분에게 새 링크를 요청해 주세요.',
+    en: 'The link is old or sharing was turned off. Ask the owner for a new link.',
+  },
+  'share.browse': { ko: '모아플랜 둘러보기', en: 'Look around MoaPlan' },
+
+  // 마이페이지
+  'me.title': { ko: '마이페이지', en: 'My page' },
+  'me.guest': { ko: '게스트', en: 'Guest' },
+  'me.noEmail': { ko: '이메일 없이 둘러보는 중', en: 'Browsing without an email' },
+  'me.myPlans': { ko: '내 일정', en: 'My plans' },
+  'me.savedPlaces': { ko: '모은 장소', en: 'Saved places' },
+  'me.proUsing': { ko: '모아플랜 PRO 이용 중', en: 'MoaPlan PRO active' },
+  'me.proOpen': { ko: '모아플랜 PRO', en: 'MoaPlan PRO' },
+  'me.proBenefitsUsing': { ko: '포토북 무제한 · 플랜 B · AI 코스', en: 'Unlimited photo book · Plan B · AI courses' },
+  'me.proBenefits': { ko: 'AI 무제한 · 여행 모드 · 7일 무료 체험', en: 'Unlimited AI · travel mode · 7-day trial' },
+  'me.sectionSubscribe': { ko: '구독', en: 'Subscription' },
+  'me.sectionData': { ko: '내 데이터', en: 'My data' },
+  'me.sectionHelp': { ko: '고객센터', en: 'Help' },
+  'me.sectionLegal': { ko: '약관', en: 'Policies' },
+  'me.sectionAccount': { ko: '계정', en: 'Account' },
+  'me.sectionLanguage': { ko: '언어 · Language', en: 'Language' },
+  'me.languageLabel': { ko: '앱 표시 언어', en: 'App language' },
+  'me.languageValueKo': { ko: '한국어', en: '한국어' },
+  'me.languageValueEn': { ko: 'English', en: 'English' },
+  'me.languageNote': {
+    ko: '앱 화면은 한국어·English 두 가지를 지원해요. 해외에서 기사님께 보여줄 때는 장소 화면의 8개 언어 버튼을 쓰세요.',
+    en: 'The app speaks Korean and English. For drivers abroad, use the 8-language button on a place screen.',
+  },
+  'me.languageSwitchedKo': { ko: '한국어로 표시합니다.', en: 'Switched to Korean.' },
+  'me.languageSwitchedEn': { ko: 'Switched to English.', en: 'Switched to English.' },
+  'me.currentPlan': { ko: '현재 이용권', en: 'Current plan' },
+  'me.free': { ko: '무료', en: 'Free' },
+  'me.proBeta': { ko: 'PRO (베타 체험)', en: 'PRO (beta trial)' },
+  'me.restore': { ko: '구매 복원', en: 'Restore purchase' },
+  'me.backup': { ko: '일정 백업 파일 저장 (JSON)', en: 'Save a backup file (JSON)' },
+  'me.restoreFile': { ko: '백업 파일에서 복원', en: 'Restore from a backup file' },
+  'me.storage': { ko: '데이터 저장 방식', en: 'Where data is stored' },
+  'me.appVersion': { ko: '앱 버전', en: 'App version' },
+  'me.contact': { ko: '1:1 문의 (이메일)', en: 'Contact us by email' },
+  'me.copyEmail': { ko: '고객센터 이메일 복사', en: 'Copy support email' },
+  'me.emailCopied': { ko: '고객센터 이메일을 복사했어요. 메일 앱에서 붙여넣어 주세요.', en: 'Support email copied. Paste it into your mail app.' },
+  'me.contactValue': { ko: '24시간 접수', en: 'Any time' },
+  'me.faq': { ko: '자주 묻는 질문 (FAQ)', en: 'FAQ' },
+  'me.refund': { ko: '환불·구독 정책', en: 'Refund and subscription policy' },
+  'me.business': { ko: '사업자·운영자 정보', en: 'Operator information' },
+  'me.terms': { ko: '이용약관', en: 'Terms of Service' },
+  'me.privacy': { ko: '개인정보처리방침', en: 'Privacy Policy' },
+  'me.logout': { ko: '로그아웃', en: 'Sign out' },
+  'me.deleteAccount': { ko: '회원 탈퇴 (계정 영구 삭제)', en: 'Delete account (permanent)' },
+  'me.loggedOut': { ko: '로그아웃했어요.', en: 'Signed out.' },
+  'me.planCount': { ko: '{n}개', en: '{n}' },
+  'me.placeCount': { ko: '{n}곳', en: '{n}' },
+
+  // 기사님께 보여주기 (현지어)
+  'driver.entry': { ko: '기사님께 보여주기 (큰 글씨)', en: 'Show the driver (large text)' },
+  'driver.hint': { ko: '기사님께 보여 주세요', en: 'Show this to the driver' },
+  'driver.arrival': { ko: '{time} 도착 예정', en: 'Arrive by {time}' },
+  'driver.placeFallback': { ko: '장소', en: 'Place' },
+  'driver.addressEmpty': { ko: '주소를 함께 적어 두면 기사님이 바로 찾아요', en: 'Add an address and the driver can find it right away' },
+  'driver.langNote': { ko: '안내 문구만 선택한 언어로 바뀌어요. 장소명·주소는 원래 표기 그대로 보여요.', en: 'Only the guide line changes language. Place names and addresses stay as written.' },
+  'driver.openMaps': { ko: '구글맵으로 길 안내 열기', en: 'Open route in Google Maps' },
+  'driver.addressLabel': { ko: '목적지 주소', en: 'Destination address' },
+  'driver.copy': { ko: '문구 복사', en: 'Copy text' },
+  'driver.copied': { ko: '복사했어요. 카톡으로 보내도 좋아요.', en: 'Copied. You can paste it into a chat.' },
+
+  // 공통
+  'common.close': { ko: '닫기', en: 'Close' },
+  'common.cancel': { ko: '취소', en: 'Cancel' },
+  'common.confirm': { ko: '확인', en: 'OK' },
+  'common.save': { ko: '저장', en: 'Save' },
+  'common.delete': { ko: '삭제', en: 'Delete' },
+  'common.edit': { ko: '수정', en: 'Edit' },
+};
+
+/** 앱 UI 언어(ko/en) 감지·저장·전환 */
+let currentLang: Lang | null = null;
+const listeners = new Set<() => void>();
+
+export function detectLang(): Lang {
+  try {
+    const saved = localStorage.getItem(LANG_KEY);
+    if (saved === 'ko' || saved === 'en') return saved;
+  } catch {
+    /* 저장소를 못 읽어도 동작 */
+  }
+  if (typeof navigator === 'undefined') return 'ko';
+  const candidates = [navigator.language, ...(navigator.languages ?? [])].filter(Boolean) as string[];
+  const first = candidates.find((v) => v) ?? 'ko';
+  return first.toLowerCase().startsWith('ko') ? 'ko' : 'en';
+}
+
+export function getLang(): Lang {
+  if (!currentLang) currentLang = detectLang();
+  return currentLang;
+}
+
+export function setLang(lang: Lang) {
+  currentLang = lang;
+  try {
+    localStorage.setItem(LANG_KEY, lang);
+  } catch {
+    /* 저장 실패해도 이번 세션에는 적용 */
+  }
+  if (typeof document !== 'undefined') document.documentElement.lang = lang;
+  listeners.forEach((fn) => fn());
+}
+
+/** 언어가 바뀌면 다시 렌더링되는 훅. 문구는 t()로 읽는다. */
+export function useLang(): Lang {
+  const [lang, set] = useState<Lang>(getLang);
+  useEffect(() => {
+    const sync = () => set(getLang());
+    listeners.add(sync);
+    return () => {
+      listeners.delete(sync);
+    };
+  }, []);
+  return lang;
+}
+
+/** 사전에서 현재 언어 문구를 꺼낸다. 없으면 키를 그대로 보여 준다. */
+export function t(key: string, vars?: Record<string, string | number>): string {
+  const entry = MESSAGES[key];
+  const lang = getLang();
+  let text = entry ? entry[lang] : key;
+  if (vars) {
+    for (const [k, v] of Object.entries(vars)) text = text.replace(new RegExp(`\\{${k}\\}`, 'g'), String(v));
+  }
+  return text;
+}
+
+if (typeof document !== 'undefined') {
+  document.documentElement.lang = getLang();
+}
+
+/* ------------------------------------------------------------------ *
+ * 카테고리·통화도 언어에 맞춰 보여 준다
+ * ------------------------------------------------------------------ */
+const CATEGORY_LABELS: Record<string, { ko: string; en: string }> = {
+  food: { ko: '식당', en: 'Restaurant' },
+  cafe: { ko: '카페', en: 'Café' },
+  stay: { ko: '숙소', en: 'Stay' },
+  move: { ko: '이동', en: 'Transport' },
+  sight: { ko: '명소', en: 'Sight' },
+  etc: { ko: '기타', en: 'Etc' },
+};
+
+export function categoryLabel(category: string): string {
+  const meta = CATEGORY_LABELS[category];
+  return meta ? meta[getLang()] : category;
+}
+
+
+/* 약속 라이브 상태(데이터는 한국어로 저장됨)를 화면 언어로 보여 준다. */
+const LIVE_STATUS_LABELS: Record<string, { ko: string; en: string }> = {
+  준비중: { ko: '준비중', en: 'Getting ready' },
+  출발함: { ko: '출발함', en: 'On the way' },
+  도착완료: { ko: '도착완료', en: 'Arrived' },
+};
+
+const GUEST_STATUS_LABELS: Record<string, { ko: string; en: string }> = {
+  shared: { ko: '공유됨 · 확인 대기', en: 'Shared · awaiting' },
+  confirmed: { ko: '확인함 · 참여 확정', en: 'Confirmed' },
+  moving: { ko: '이동 중', en: 'On the way' },
+  arrived: { ko: '도착', en: 'Arrived' },
+};
+
+export function liveStatusLabel(status: string): string {
+  const meta = LIVE_STATUS_LABELS[status];
+  return meta ? meta[getLang()] : status;
+}
+
+export function guestStatusLabel(status: string): string {
+  const meta = GUEST_STATUS_LABELS[status];
+  return meta ? meta[getLang()] : status;
+}
+
+/* ------------------------------------------------------------------ *
+ * \'기사님께 보여주기\' 현지어 8종 (앱 UI 언어와 별개)
+ * ------------------------------------------------------------------ */
+export type DriverLang = 'ko' | 'en' | 'ja' | 'zh-TW' | 'zh-CN' | 'vi' | 'th' | 'id';
+
+export interface DriverPhrase {
+  /** "기사님, 이 주소로 가주세요" 같은 안내 문구 */
+  please: string;
+  /** 도착 예정 시간 앞에 붙는 말 */
+  arrival: string;
+  /** 주소가 비어 있을 때 안내 */
+  addressHint: string;
+  /** 장소명 라벨 */
+  placeLabel: string;
+  /** 현지어 주소 라벨 */
+  addressLabel: string;
+}
+
+export const DRIVER_LANGS: { code: DriverLang; label: string; short: string }[] = [
+  { code: 'ko', label: '한국어', short: '한' },
+  { code: 'en', label: 'English', short: 'EN' },
+  { code: 'ja', label: '日本語', short: '日' },
+  { code: 'zh-TW', label: '繁體中文', short: '繁' },
+  { code: 'zh-CN', label: '简体中文', short: '简' },
+  { code: 'vi', label: 'Tiếng Việt', short: 'VI' },
+  { code: 'th', label: 'ไทย', short: 'TH' },
+  { code: 'id', label: 'Bahasa Indonesia', short: 'ID' },
+];
+
+export const DRIVER_PHRASES: Record<DriverLang, DriverPhrase> = {
+  ko: {
+    please: '기사님, 이 주소로 가주세요.',
+    arrival: '도착 예정',
+    addressHint: '주소를 함께 적어 두면 기사님이 바로 찾아요',
+    addressLabel: '목적지 주소',
+    placeLabel: '장소',
+  },
+  en: {
+    please: 'Driver, please take me to this address.',
+    arrival: 'Arrive by',
+    addressHint: 'Add an address and the driver can find it right away',
+    addressLabel: 'Destination address',
+    placeLabel: 'Place',
+  },
+  ja: {
+    please: '運転手さん、この住所までお願いします。',
+    arrival: '到着予定',
+    addressHint: '住所も入力しておくと、運転手さんがすぐ見つけられます',
+    addressLabel: '目的地の住所',
+    placeLabel: '場所',
+  },
+  'zh-TW': {
+    please: '司機先生，請載我到這個地址。',
+    arrival: '預計抵達',
+    addressHint: '一起填寫地址，司機先生就能馬上找到',
+    addressLabel: '目的地地址',
+    placeLabel: '地點',
+  },
+  'zh-CN': {
+    please: '师傅，请带我到这个地址。',
+    arrival: '预计到达',
+    addressHint: '一并填写地址，师傅就能马上找到',
+    addressLabel: '目的地地址',
+    placeLabel: '地点',
+  },
+  vi: {
+    please: 'Bác tài ơi, làm ơn đưa tôi đến địa chỉ này.',
+    arrival: 'Dự kiến đến',
+    addressHint: 'Điền thêm địa chỉ để tài xế tìm được ngay',
+    addressLabel: 'Địa chỉ điểm đến',
+    placeLabel: 'Địa điểm',
+  },
+  th: {
+    please: 'คุณคนขับครับ/ค่ะ รบกวนพาไปที่อยู่นี้ด้วย',
+    arrival: 'ถึงประมาณ',
+    addressHint: 'ใส่ที่อยู่ด้วย คนขับจะหาได้ทันที',
+    addressLabel: 'ที่อยู่ปลายทาง',
+    placeLabel: 'สถานที่',
+  },
+  id: {
+    please: 'Pak/Bu Sopir, tolong antar saya ke alamat ini.',
+    arrival: 'Perkiraan tiba',
+    addressHint: 'Isi alamatnya juga agar sopir langsung menemukannya',
+    addressLabel: 'Alamat tujuan',
+    placeLabel: 'Tempat',
+  },
+};
+
+/** 기사님 화면의 현지어는 기기에 저장해 다음에 또 쓰게 한다. */
+const DRIVER_LANG_KEY = 'moaplan.driverLang.v1';
+
+export function getDriverLang(): DriverLang {
+  try {
+    const saved = localStorage.getItem(DRIVER_LANG_KEY) as DriverLang | null;
+    if (saved && DRIVER_PHRASES[saved]) return saved;
+  } catch {
+    /* 저장소를 못 읽어도 동작 */
+  }
+  // 처음에는 앱 언어에 맞춰 시작한다(한국어면 ko, 그 외 en).
+  return getLang() === 'ko' ? 'ko' : 'en';
+}
+
+export function setDriverLang(lang: DriverLang) {
+  try {
+    localStorage.setItem(DRIVER_LANG_KEY, lang);
+  } catch {
+    /* 저장 실패해도 이번 화면에는 적용 */
+  }
+}

@@ -43,22 +43,24 @@ import { castBallot, pollWinner } from '../../lib/polls';
 import { navigate, shareUrl } from '../../lib/router';
 import { encodeShareSnapshot } from '../../lib/sharePayload';
 import { usePro } from '../../lib/pro';
+import { t, useLang } from '../../lib/i18n';
 import { GUEST_STATUS_META } from '../../types';
 import type { AppUser, Expense, Member, Plan, PlanItem, PlanPhoto, Voucher } from '../../types';
 import type { PlanPatch } from '../../services/types';
 
 type SubTab = 'timeline' | 'checklist' | 'split' | 'photobook';
 
-const SUB_TABS: { value: SubTab; label: string; icon: typeof CalendarDays }[] = [
-  { value: 'timeline', label: '일정', icon: CalendarDays },
-  { value: 'checklist', label: '준비물', icon: ListChecks },
-  { value: 'split', label: 'N빵 정산', icon: Wallet },
-  { value: 'photobook', label: '포토북', icon: Images },
+const SUB_TABS: { value: SubTab; labelKey: string; icon: typeof CalendarDays }[] = [
+  { value: 'timeline', labelKey: 'plan.tabTimeline', icon: CalendarDays },
+  { value: 'checklist', labelKey: 'plan.tabChecklist', icon: ListChecks },
+  { value: 'split', labelKey: 'plan.tabSplit', icon: Wallet },
+  { value: 'photobook', labelKey: 'plan.tabPhotobook', icon: Images },
 ];
 
 export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: { planId: string; onBack: () => void; user: AppUser; initialMapPicker?: boolean }) {
   const toast = useToast();
   const pro = usePro();
+  useLang();
   const [plan, setPlan] = useState<Plan | null>(null);
   const [items, setItems] = useState<PlanItem[]>([]);
   const [members, setMembers] = useState<Member[]>([]);
@@ -95,6 +97,8 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
   const [demoVoter, setDemoVoter] = useState('');
   /** 삭제 예약(5초 실행 취소) 타이머 */
   const pendingDeletes = useRef<Map<string, number>>(new Map());
+  /** 실행 취소 큐 — 연속 삭제해도 앞의 삭제를 덮어쓰지 않는다. */
+  const undoStack = useRef<PlanItem[]>([]);
 
   const load = useCallback(async () => {
     try {
@@ -232,12 +236,32 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
     };
   }, [buildShareLink, plan]);
 
+  /** 실행 취소: 대기 중인 삭제를 모두 되살린다(연속 삭제 대응). */
+  const undoDeletes = useCallback(() => {
+    const restored = [...undoStack.current];
+    if (restored.length === 0) return;
+    restored.forEach((item) => {
+      const timer = pendingDeletes.current.get(item.id);
+      if (timer) window.clearTimeout(timer);
+      pendingDeletes.current.delete(item.id);
+    });
+    undoStack.current = [];
+    setItems((prev) => {
+      const ids = new Set(prev.map((i) => i.id));
+      const add = restored.filter((i) => !ids.has(i.id));
+      return [...prev, ...add].sort(
+        (a, b) => a.day_index - b.day_index || a.sort_order - b.sort_order || a.time.localeCompare(b.time),
+      );
+    });
+  }, []);
+
   /** 실수 삭제 방지: 화면에서 즉시 빼고 5초 뒤에 저장소에서 지운다(그 사이 실행 취소 가능). */
   const deleteItemWithUndo = useCallback(
     (item: PlanItem) => {
       setItems((prev) => prev.filter((i) => i.id !== item.id));
       const timer = window.setTimeout(async () => {
         pendingDeletes.current.delete(item.id);
+        undoStack.current = undoStack.current.filter((i) => i.id !== item.id);
         try {
           await db.deleteItem(item.id);
         } catch (error) {
@@ -246,23 +270,20 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
         }
       }, 5000);
       pendingDeletes.current.set(item.id, timer);
-      toast.show(`'${item.title}'을(를) 삭제했어요.`, 'success', {
-        action: {
-          label: '실행 취소',
-          onClick: () => {
-            const pending = pendingDeletes.current.get(item.id);
-            if (pending) window.clearTimeout(pending);
-            pendingDeletes.current.delete(item.id);
-            setItems((prev) =>
-              [...prev, item].sort(
-                (a, b) => a.day_index - b.day_index || a.sort_order - b.sort_order || a.time.localeCompare(b.time),
-              ),
-            );
+      undoStack.current = [...undoStack.current.filter((i) => i.id !== item.id), item];
+      const queued = undoStack.current.length;
+      toast.show(
+        queued > 1 ? t('plan.deletedMore', { title: item.title, n: queued - 1 }) : t('plan.deleted', { title: item.title }),
+        'success',
+        {
+          action: {
+            label: queued > 1 ? t('plan.undoN', { n: queued }) : t('plan.undo'),
+            onClick: undoDeletes,
           },
         },
-      });
+      );
     },
-    [load, toast],
+    [load, toast, undoDeletes],
   );
 
   const openAdd = () => {
@@ -642,7 +663,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
             type="button"
             onClick={() => setPrintOpen(true)}
             className="flex items-center gap-1 rounded-full bg-[#F2F4F6] px-2.5 py-2 text-[11.5px] font-bold text-ink-soft"
-            aria-label="요약 일정표 인쇄·PDF"
+            aria-label={t('plan.pdf')}
           >
             <FileDown size={13} /> PDF
           </button>
@@ -651,9 +672,9 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
             onClick={() => setShareOpen(true)}
             className="flex items-center gap-1 rounded-full bg-white px-2.5 py-2 text-[11.5px] font-bold text-brand shadow-sm"
           >
-            <Share2 size={13} /> 공유
+            <Share2 size={13} /> {t('plan.share')}
           </button>
-          <button type="button" onClick={() => setMoreOpen(true)} className="rounded-full p-2 text-ink-soft active:bg-[#EBEEF2]" aria-label="더보기">
+          <button type="button" onClick={() => setMoreOpen(true)} className="rounded-full p-2 text-ink-soft active:bg-[#EBEEF2]" aria-label={t('plan.more')}>
             <MoreVertical size={18} />
           </button>
         </div>
@@ -661,10 +682,10 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
         <div className="mt-1.5 flex items-center justify-between gap-2 px-2">
           <span className="flex min-w-0 items-center gap-1 text-[11px] font-medium text-ink-mute">
             <MapPin size={11} className="shrink-0" />
-            <span className="truncate">{plan.destination || '목적지 미정'}</span>
+            <span className="truncate">{plan.destination || t('plan.destEmpty')}</span>
             <span className="text-ink-faint">·</span>
             <span className={`shrink-0 font-bold ${plan.kind === 'travel' ? 'text-brand' : 'text-[#0F8A4B]'}`}>
-              {plan.is_public_template ? '공개 코스' : '내 일정'}
+              {plan.is_public_template ? t('plan.publicCourse') : t('plan.myPlan')}
             </span>
           </span>
           <div className="flex shrink-0 items-center gap-1.5">
@@ -675,11 +696,11 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
                 showLive ? 'border-rose-200 bg-rose-50 text-rose-600' : 'border-[#E5E8EB] bg-white text-ink-mute'
               }`}
             >
-              약속 라이브
+              {t('plan.livePromise')}
             </button>
             <label className="flex items-center gap-1 text-[11px] font-semibold text-ink-soft">
-              여행 모드
-              <Switch checked={plan.travel_mode} onChange={toggleTravel} label="여행 모드" />
+              {t('plan.travelMode')}
+              <Switch checked={plan.travel_mode} onChange={toggleTravel} label={t('plan.travelMode')} />
             </label>
           </div>
         </div>
@@ -715,7 +736,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
         <button
           type="button"
           onClick={addDay}
-          aria-label="일자 추가"
+          aria-label={t('plan.addDay')}
           className="flex h-[46px] w-9 shrink-0 items-center justify-center rounded-xl border border-dashed border-[#D5DCE4] bg-white/60 text-ink-mute"
         >
           <Plus size={14} />
@@ -763,6 +784,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
             openItemId={photoItemId}
             onOpenItemHandled={() => setPhotoItemId(null)}
             onSavePhotos={savePhotos}
+            onSetCover={(photoId) => void patchPlan({ cover_photo_id: photoId })}
             onOpenPaywall={openPaywall}
           />
         )}
@@ -784,7 +806,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
                   }`}
                 >
                   <Icon size={19} strokeWidth={active ? 2.4 : 1.9} />
-                  {tab.label}
+                  {t(tab.labelKey)}
                   <span className={`h-0.5 w-5 rounded-full ${active ? 'bg-brand' : 'bg-transparent'}`} />
                 </button>
               );
@@ -1179,6 +1201,8 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
       <EditPlanSheet
         open={editOpen}
         plan={plan}
+        items={items}
+        onItemsChanged={() => void load()}
         onClose={() => setEditOpen(false)}
         onSaved={(updated) => {
           setPlan(updated);
@@ -1219,11 +1243,15 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
 function EditPlanSheet({
   open,
   plan,
+  items,
+  onItemsChanged,
   onClose,
   onSaved,
 }: {
   open: boolean;
   plan: Plan;
+  items: PlanItem[];
+  onItemsChanged: () => void;
   onClose: () => void;
   onSaved: (plan: Plan) => void;
 }) {
@@ -1234,6 +1262,8 @@ function EditPlanSheet({
   const [destination, setDestination] = useState(plan.destination);
   const [memo, setMemo] = useState(plan.memo);
   const [saving, setSaving] = useState(false);
+  /** 기간을 줄이면 사라질 Day에 남아 있는 장소들(유령 데이터) */
+  const [shrink, setShrink] = useState<{ days: number; overflow: PlanItem[] } | null>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -1242,13 +1272,10 @@ function EditPlanSheet({
     setEnd(plan.end_date);
     setDestination(plan.destination);
     setMemo(plan.memo);
+    setShrink(null);
   }, [open, plan]);
 
-  const save = async () => {
-    if (!title.trim()) {
-      toast.show('제목을 입력해 주세요.', 'error');
-      return;
-    }
+  const commit = async (nextDays: number, strategy?: 'merge' | 'delete') => {
     setSaving(true);
     try {
       const updated = await db.updatePlan(plan.id, {
@@ -1258,6 +1285,19 @@ function EditPlanSheet({
         destination: destination.trim(),
         memo: memo.trim(),
       });
+      const overflow = items.filter((item) => item.day_index > nextDays);
+      if (strategy === 'delete') {
+        await Promise.all(overflow.map((item) => db.deleteItem(item.id)));
+      } else if (strategy === 'merge') {
+        // 사라지는 Day의 장소를 마지막 Day 뒤로 옮겨 잃지 않게 한다.
+        let order = items.filter((item) => item.day_index === nextDays).length;
+        for (const item of overflow.sort((a, b) => a.day_index - b.day_index || a.sort_order - b.sort_order)) {
+          await db.updateItem(item.id, { day_index: nextDays, sort_order: order });
+          order += 1;
+        }
+      }
+      if (overflow.length > 0) onItemsChanged();
+      setShrink(null);
       onSaved(updated);
     } catch (error) {
       toast.show(error instanceof Error ? error.message : '저장하지 못했어요.', 'error');
@@ -1266,7 +1306,24 @@ function EditPlanSheet({
     }
   };
 
+  const save = async () => {
+    if (!title.trim()) {
+      toast.show('제목을 입력해 주세요.', 'error');
+      return;
+    }
+    const nextEnd = end < start ? start : end;
+    const nextDays = dayCount(start, nextEnd);
+    const overflow = items.filter((item) => item.day_index > nextDays);
+    if (overflow.length > 0) {
+      // 바로 저장하지 않고, 남은 Day의 장소를 어떻게 할지 먼저 묻는다.
+      setShrink({ days: nextDays, overflow });
+      return;
+    }
+    await commit(nextDays);
+  };
+
   return (
+    <>
     <Sheet
       open={open}
       onClose={onClose}
@@ -1321,5 +1378,48 @@ function EditPlanSheet({
         </div>
       </div>
     </Sheet>
+
+    <Modal open={shrink !== null} onClose={() => setShrink(null)} label="기간을 줄이면 사라지는 일정" dismissable={!saving}>
+      {shrink && (
+        <div>
+          <h2 className="text-[16.5px] font-bold text-ink">Day {shrink.days + 1} 이후 장소가 사라질 수 있어요</h2>
+          <p className="mt-1 text-[12px] leading-relaxed text-ink-mute">
+            기간을 줄이면 Day {shrink.days + 1} 이후 장소 {shrink.overflow.length}개가 화면에서 보이지 않게 돼요. 어떻게 할까요?
+          </p>
+          <ul className="mt-2 space-y-1 rounded-xl bg-[#F7F8FA] p-3 text-[11.5px] text-ink-soft">
+            {shrink.overflow.slice(0, 4).map((item) => (
+              <li key={item.id}>
+                · Day {item.day_index} {item.time} {item.title}
+              </li>
+            ))}
+            {shrink.overflow.length > 4 && <li>· 외 {shrink.overflow.length - 4}개</li>}
+          </ul>
+          <div className="mt-4 space-y-2">
+            <button
+              type="button"
+              disabled={saving}
+              onClick={() => void commit(shrink.days, 'merge')}
+              className="btn-primary w-full py-3 text-[13px]"
+              data-testid="shrink-merge"
+            >
+              마지막 Day({shrink.days})로 합치기
+            </button>
+            <button
+              type="button"
+              disabled={saving}
+              onClick={() => void commit(shrink.days, 'delete')}
+              className="w-full rounded-xl bg-[#FFF1F2] py-3 text-[13px] font-bold text-[#D14343]"
+              data-testid="shrink-delete"
+            >
+              초과 일정 삭제하고 줄이기
+            </button>
+            <button type="button" className="btn-ghost w-full" onClick={() => setShrink(null)} disabled={saving}>
+              취소
+            </button>
+          </div>
+        </div>
+      )}
+    </Modal>
+    </>
   );
 }

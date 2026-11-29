@@ -1,10 +1,20 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronLeft, MapPin, Plus, Search, Trash2, X } from 'lucide-react';
+import { ChevronLeft, Copy, MapPin, Plus, Search, Trash2, X } from 'lucide-react';
 import { Sheet } from '../ui/Sheet';
 import { Modal } from '../ui/Modal';
 import { useToast } from '../ui/Toast';
 import { db } from '../../services/db';
 import { searchPlaces } from '../../data/places';
+import { copyText } from '../../lib/format';
+import {
+  DRIVER_LANGS,
+  DRIVER_PHRASES,
+  getDriverLang,
+  setDriverLang,
+  t,
+  useLang,
+  type DriverLang,
+} from '../../lib/i18n';
 import { CATEGORY_META, CATEGORY_ORDER, type ItemCategory, type PlanItem } from '../../types';
 
 const CATEGORIES = CATEGORY_ORDER;
@@ -33,6 +43,7 @@ export function PlaceSheet({
   const [category, setCategory] = useState<ItemCategory>('food');
   const [time, setTime] = useState('10:00');
   const [address, setAddress] = useState('');
+  const [localAddress, setLocalAddress] = useState('');
   const [memo, setMemo] = useState('');
   const [cost, setCost] = useState('');
   const [isCustom, setIsCustom] = useState(false);
@@ -40,6 +51,8 @@ export function PlaceSheet({
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [leaveOpen, setLeaveOpen] = useState(false);
   const [driverOpen, setDriverOpen] = useState(false);
+  const [driverLang, setDriverLangState] = useState<DriverLang>(() => getDriverLang());
+  useLang();
   const initialRef = useRef('');
 
   useEffect(() => {
@@ -53,6 +66,7 @@ export function PlaceSheet({
       setCategory(item.category);
       setTime(item.time || '10:00');
       setAddress(item.address);
+      setLocalAddress(item.local_address ?? '');
       setMemo(item.memo);
       setCost(item.cost ? String(item.cost) : '');
       setIsCustom(item.is_custom_place);
@@ -62,6 +76,7 @@ export function PlaceSheet({
       setCategory('food');
       setTime(defaultTime || '10:00');
       setAddress('');
+      setLocalAddress('');
       setMemo('');
       setCost('');
       setIsCustom(false);
@@ -72,7 +87,7 @@ export function PlaceSheet({
   useEffect(() => {
     if (!open) return;
     const timer = window.setTimeout(() => {
-      initialRef.current = JSON.stringify([step, title, category, time, address, memo, cost]);
+      initialRef.current = JSON.stringify([step, title, category, time, address, localAddress, memo, cost]);
     }, 0);
     return () => window.clearTimeout(timer);
     // 값이 바뀔 때마다 초기값을 다시 잡지 않는다(최초 1회만).
@@ -81,7 +96,7 @@ export function PlaceSheet({
 
   const dirty =
     open && step === 'form' && initialRef.current !== '' &&
-    initialRef.current !== JSON.stringify([step, title, category, time, address, memo, cost]);
+    initialRef.current !== JSON.stringify([step, title, category, time, address, localAddress, memo, cost]);
 
   const requestClose = () => {
     if (dirty) setLeaveOpen(true);
@@ -110,6 +125,7 @@ export function PlaceSheet({
         category,
         time: time || '10:00',
         address,
+        local_address: localAddress.trim(),
         memo,
         cost: Number(cost.replace(/[^0-9]/g, '')) || 0,
         is_custom_place: isCustom,
@@ -331,14 +347,28 @@ export function PlaceSheet({
             />
           </div>
 
-          {(title.trim() || address.trim()) && (
+          <div>
+            <label className="label" htmlFor="place-local-address">
+              현지어 주소 <span className="font-normal text-ink-faint">(선택 · 해외에서 기사님께 보여줄 때)</span>
+            </label>
+            <input
+              id="place-local-address"
+              className="input"
+              placeholder="예) 大阪市中央区難波1-2-3 / 1-2-3 Namba, Osaka"
+              value={localAddress}
+              onChange={(e) => setLocalAddress(e.target.value)}
+              data-testid="place-local-address"
+            />
+          </div>
+
+          {(title.trim() || address.trim() || localAddress.trim()) && (
             <button
               type="button"
               onClick={() => setDriverOpen(true)}
               className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#0B1220] py-2.5 text-[12.5px] font-bold text-white"
               data-testid="place-driver-view"
             >
-              🚕 기사님께 보여주기 (큰 글씨)
+              🚕 {t('driver.entry')}
             </button>
           )}
 
@@ -389,25 +419,168 @@ export function PlaceSheet({
     </Modal>
 
     {driverOpen && (
-      <div className="fixed inset-0 z-[980] flex flex-col bg-white" role="dialog" aria-modal="true" aria-label="기사님께 보여주기">
-        <div className="flex items-center justify-between px-4 pb-2 pt-[calc(env(safe-area-inset-top,0px)+12px)]">
-          <p className="text-[12px] font-bold text-ink-faint">기사님께 보여 주세요</p>
-          <button
-            type="button"
-            onClick={() => setDriverOpen(false)}
-            className="rounded-full p-2 text-ink-soft active:bg-[#F2F4F6]"
-            aria-label="닫기"
-          >
-            <X size={20} />
-          </button>
-        </div>
-        <div className="flex min-h-0 flex-1 flex-col justify-center gap-4 px-5 pb-[calc(env(safe-area-inset-bottom,0px)+20px)]">
-          <p className="break-words text-[34px] font-black leading-tight text-ink">{title || '장소'}</p>
-          <p className="break-words text-[24px] font-bold leading-snug text-ink-soft">{address || '주소를 함께 적어 두면 기사님이 바로 찾아요'}</p>
-          <p className="text-[15px] font-semibold text-brand">{time} 도착 예정</p>
-        </div>
-      </div>
+      <DriverScreen
+        open
+        title={title}
+        address={address}
+        localAddress={localAddress}
+        coords={{ lat: item?.lat ?? null, lng: item?.lng ?? null }}
+        time={time}
+        lang={driverLang}
+        onLang={(next) => {
+          setDriverLangState(next);
+          setDriverLang(next);
+        }}
+        onClose={() => setDriverOpen(false)}
+        onCopied={() => toast.show(t('driver.copied'), 'success')}
+      />
     )}
     </>
+  );
+}
+
+/**
+ * '기사님께 보여주기' 큰 글씨 화면.
+ * 장소명·주소는 입력한 그대로 두고, 안내 문구만 8개 언어로 바꿔 보여 준다.
+ * 해외여행(일본·대만·중국·베트남·태국·인도네시아)과 국내(한국어) 모두 한 화면에서 전환.
+ */
+function DriverScreen({
+  open,
+  title,
+  address,
+  localAddress,
+  coords,
+  time,
+  lang,
+  onLang,
+  onClose,
+  onCopied,
+}: {
+  open: boolean;
+  title: string;
+  address: string;
+  localAddress: string;
+  coords: { lat: number | null; lng: number | null };
+  time: string;
+  lang: DriverLang;
+  onLang: (next: DriverLang) => void;
+  onClose: () => void;
+  onCopied: () => void;
+}) {
+  if (!open) return null;
+  const phrase = DRIVER_PHRASES[lang];
+  const place = title.trim() || phrase.placeLabel;
+  // 현지어 주소를 적어 두었으면 그것부터, 없으면 평소 주소를 보여 준다.
+  const local = localAddress.trim();
+  const plain = address.trim();
+  const lines = [phrase.please, place, local || plain, `${phrase.arrival} ${time}`].filter(Boolean);
+  const mapQuery =
+    typeof coords.lat === 'number' && typeof coords.lng === 'number'
+      ? `${coords.lat},${coords.lng}`
+      : local || plain || place;
+  const mapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(mapQuery)}&travelmode=driving`;
+  // 글자 높이가 큰 태국어·베트남어 성조가 잘리지 않도록 언어별로 넉넉한 줄 간격을 준다.
+  const tallScript = lang === 'th' || lang === 'vi';
+  return (
+    <div
+      className="fixed inset-0 z-[980] flex flex-col bg-white"
+      role="dialog"
+      aria-modal="true"
+      aria-label={t('driver.hint')}
+      data-testid="driver-screen"
+    >
+      <div className="flex items-center justify-between px-3 pb-1 pt-[calc(env(safe-area-inset-top,0px)+10px)]">
+        <p className="text-[11.5px] font-bold text-ink-faint">{t('driver.hint')}</p>
+        <button
+          type="button"
+          onClick={onClose}
+          className="rounded-full p-2 text-ink-soft active:bg-[#F2F4F6]"
+          aria-label={t('common.close')}
+        >
+          <X size={20} />
+        </button>
+      </div>
+
+      <div className="no-scrollbar flex gap-1.5 overflow-x-auto px-3 pb-2" role="group" aria-label="Language">
+        {DRIVER_LANGS.map((item) => {
+          const on = item.code === lang;
+          return (
+            <button
+              key={item.code}
+              type="button"
+              onClick={() => onLang(item.code)}
+              aria-pressed={on}
+              data-testid={`driver-lang-${item.code}`}
+              className={`flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1.5 text-[11.5px] font-bold transition-colors ${
+                on ? 'bg-ink text-white' : 'bg-[#F2F4F6] text-ink-soft'
+              }`}
+            >
+              <span className={`text-[9.5px] font-extrabold ${on ? 'text-white/70' : 'text-ink-faint'}`}>{item.short}</span>
+              {item.label}
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="flex min-h-0 flex-1 flex-col justify-center gap-3 px-5 pb-[calc(env(safe-area-inset-bottom,0px)+16px)]">
+        <p
+          lang={lang}
+          className={`text-[17px] font-bold leading-relaxed text-brand ${tallScript ? 'leading-[1.8]' : ''}`}
+          data-testid="driver-phrase"
+        >
+          {phrase.please}
+        </p>
+        <p className="break-keep text-[34px] font-black leading-[1.25] text-ink">{place}</p>
+        {local ? (
+          <div>
+            <p lang={lang} className="text-[10.5px] font-semibold uppercase tracking-wide text-ink-faint">
+              {phrase.addressLabel}
+            </p>
+            <p lang={lang} className="break-words text-[23px] font-bold leading-[1.5] text-ink">
+              {local}
+            </p>
+            {plain && plain !== local && (
+              <p className="mt-1 break-words text-[13px] leading-relaxed text-ink-mute">{plain}</p>
+            )}
+          </div>
+        ) : (
+          <p className={`break-words text-[21px] font-bold leading-[1.5] text-ink-soft ${tallScript ? 'leading-[1.75]' : ''}`}>
+            {plain || phrase.addressHint}
+          </p>
+        )}
+        <p lang={lang} className="text-[15px] font-semibold text-ink-mute">
+          {phrase.arrival} {time}
+        </p>
+        <div className="flex flex-wrap gap-2">
+          <a
+            href={mapsUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1 rounded-xl bg-[#EEF5FF] px-3 py-2 text-[11.5px] font-bold text-brand"
+            data-testid="driver-maps"
+          >
+            <MapPin size={13} /> {t('driver.openMaps')}
+          </a>
+          <span className="inline-flex items-center rounded-xl bg-[#F7F8FA] px-3 py-2 text-[10.5px] font-medium text-ink-faint">
+            {t('driver.langNote')}
+          </span>
+        </div>
+      </div>
+
+      <div className="px-4 pb-[calc(env(safe-area-inset-bottom,0px)+14px)]">
+        <button
+          type="button"
+          onClick={() => {
+            void copyText(lines.join('\n')).then((ok) => {
+              if (ok) onCopied();
+            });
+          }}
+          className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#0B1220] py-3 text-[13px] font-bold text-white"
+          data-testid="driver-copy"
+        >
+          <Copy size={15} /> {t('driver.copy')}
+        </button>
+      </div>
+    </div>
   );
 }

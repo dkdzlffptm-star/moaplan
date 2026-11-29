@@ -4,7 +4,7 @@ import { db } from '../../services/db';
 import { useToast } from '../ui/Toast';
 import { Sheet } from '../ui/Sheet';
 import { Modal } from '../ui/Modal';
-import { settleExpenses } from '../../lib/settlement';
+import { settleExpenses, validateExactSplit } from '../../lib/settlement';
 import { EXPENSE_CATEGORY_META, CURRENCY_RATES } from '../../types';
 import { ReceiptScanSheet } from './ReceiptScanSheet';
 import { copyText, won } from '../../lib/format';
@@ -379,8 +379,14 @@ export function SplitTab({ plan, onPlanChanged }: { plan: Plan; onPlanChanged?: 
                 <p className="truncate text-[13.5px] font-semibold text-ink">{exp.title}</p>
                 <p className="mt-0.5 flex items-center gap-1 text-[11px] text-ink-mute">
                   <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: EXPENSE_CATEGORY_META[(exp.category ?? 'etc') as keyof typeof EXPENSE_CATEGORY_META].dot }} />
-                  {EXPENSE_CATEGORY_META[(exp.category ?? 'etc') as keyof typeof EXPENSE_CATEGORY_META].label} · {payer?.name ?? '알 수 없음'} 결제 · {exp.participant_ids.length}명이 나눠서
+                  {EXPENSE_CATEGORY_META[(exp.category ?? 'etc') as keyof typeof EXPENSE_CATEGORY_META].label} · {payer?.name ?? '알 수 없음'} 결제 ·{' '}
+                  {exp.split_mode === 'exact' ? '직접 분담' : `${exp.participant_ids.length}명이 나눠서`}
                 </p>
+                {exp.original_currency && exp.applied_rate ? (
+                  <p className="mt-0.5 text-[10.5px] text-ink-faint" data-testid="expense-fx">
+                    {exp.original_amount?.toLocaleString()} {exp.original_currency} · 당시 {exp.applied_rate}원
+                  </p>
+                ) : null}
               </div>
               <span className="shrink-0 text-[13px] font-extrabold text-ink">{won(exp.amount)}</span>
               <button
@@ -593,6 +599,9 @@ function AddExpenseSheet({
   const [currency, setCurrency] = useState(planCurrency || 'KRW');
   const [category, setCategory] = useState<Expense['category']>('food');
   const [saving, setSaving] = useState(false);
+  /** 균등 N빵 / 참여자별 직접 입력(차등·단독 부담) */
+  const [mode, setMode] = useState<'equal' | 'exact'>('equal');
+  const [exact, setExact] = useState<Record<string, string>>({});
 
   useEffect(() => {
     if (!open) return;
@@ -602,6 +611,8 @@ function AddExpenseSheet({
     setCurrency(planCurrency || 'KRW');
     setParticipants(members.map((m) => m.id));
     setPayerId(members.find((m) => m.is_me)?.id ?? members[0]?.id ?? '');
+    setMode('equal');
+    setExact({});
   }, [open, members, planCurrency]);
 
   const rate = currency === planCurrency ? Number(planRate) || CURRENCY_RATES[currency]?.rate || 1 : CURRENCY_RATES[currency]?.rate ?? 1;
@@ -622,6 +633,24 @@ function AddExpenseSheet({
       toast.show('결제자와 참여자를 확인해 주세요.', 'error');
       return;
     }
+    let exactAmounts: Record<string, number> | undefined;
+    if (mode === 'exact') {
+      exactAmounts = {};
+      participants.forEach((id) => {
+        const v = Math.round(Number((exact[id] ?? '').replace(/[^0-9]/g, '')) || 0);
+        if (v > 0) exactAmounts![id] = v;
+      });
+      const check = validateExactSplit(value, exactAmounts);
+      if (!check.valid) {
+        toast.show(
+          check.diff > 0
+            ? `부담액 합계가 ${won(check.diff)} 모자라요. 나머지를 더 채워 주세요.`
+            : `부담액 합계가 ${won(-check.diff)} 넘어요. 금액을 다시 확인해 주세요.`,
+          'error',
+        );
+        return;
+      }
+    }
     setSaving(true);
     try {
       await db.addExpense(planId, {
@@ -630,6 +659,11 @@ function AddExpenseSheet({
         amount: value,
         participant_ids: participants,
         category,
+        split_mode: mode,
+        exact_amounts: exactAmounts,
+        original_amount: rawValue || undefined,
+        original_currency: currency,
+        applied_rate: currency === 'KRW' ? 1 : rate,
       });
       toast.show('지출을 기록했어요. 정산을 계산했어요!', 'success');
       onSaved();
@@ -756,8 +790,62 @@ function AddExpenseSheet({
               );
             })}
           </div>
-          {participants.length > 0 && (
+          {participants.length > 0 && mode === 'equal' && (
             <p className="mt-2 text-[11px] text-ink-mute">1인당 약 {won(Math.round(krwValue / participants.length) || 0)}</p>
+          )}
+        </div>
+
+        <div>
+          <span className="label">나누는 방식</span>
+          <div className="flex rounded-xl bg-[#F2F4F6] p-1" role="group" aria-label="나누는 방식">
+            {([
+              { value: 'equal' as const, label: '균등 N빵' },
+              { value: 'exact' as const, label: '직접 입력 (차등·단독)' },
+            ]).map((item) => (
+              <button
+                key={item.value}
+                type="button"
+                onClick={() => setMode(item.value)}
+                aria-pressed={mode === item.value}
+                data-testid={`exp-split-${item.value}`}
+                className={`flex-1 rounded-lg py-2 text-[12px] font-bold transition-colors ${
+                  mode === item.value ? 'bg-white text-ink shadow-sm' : 'text-ink-mute'
+                }`}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+          {mode === 'exact' && (
+            <div className="mt-2 space-y-1.5">
+              {participants.length === 0 && <p className="text-[11.5px] text-ink-mute">먼저 함께 낸 사람을 골라 주세요.</p>}
+              {participants.map((id) => {
+                const m = members.find((mm) => mm.id === id);
+                return (
+                  <div key={id} className="flex items-center gap-2">
+                    <span className="min-w-0 flex-1 truncate text-[12.5px] font-semibold text-ink-soft">{m?.name ?? id}</span>
+                    <input
+                      className="input w-[110px] px-2 py-2 text-right text-[13px]"
+                      inputMode="numeric"
+                      placeholder="0"
+                      value={exact[id] ?? ''}
+                      onChange={(e) => setExact((prev) => ({ ...prev, [id]: e.target.value }))}
+                      aria-label={`${m?.name ?? id} 부담액`}
+                    />
+                    <span className="text-[11px] text-ink-faint">원</span>
+                  </div>
+                );
+              })}
+              {(() => {
+                const sum = participants.reduce((acc, id) => acc + (Math.round(Number((exact[id] ?? '').replace(/[^0-9]/g, '')) || 0)), 0);
+                const diff = Math.round(krwValue - sum);
+                return (
+                  <p className={`text-[11px] font-bold ${diff === 0 ? 'text-[#0F8A4B]' : 'text-[#D14343]'}`} data-testid="exp-exact-diff">
+                    {diff === 0 ? '합계가 총액과 같아요.' : diff > 0 ? `남은 금액 ${won(diff)}` : `초과 ${won(-diff)}`}
+                  </p>
+                );
+              })()}
+            </div>
           )}
         </div>
       </div>

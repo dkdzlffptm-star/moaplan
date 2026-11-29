@@ -12,6 +12,7 @@ import { LeafletMap, type MapMarker } from '../map/LeafletMap';
 import { MapPickerSheet } from '../map/MapPickerSheet';
 import { addDays, todayISO } from '../../lib/date';
 import type { CreatePlanInput } from '../../services/types';
+import { categoryLabel } from '../../lib/i18n';
 
 function nextSaturday(): string {
   const d = new Date(`${todayISO()}T00:00:00`);
@@ -33,6 +34,7 @@ export function StashScreen({ onBack }: { onBack: () => void }) {
   const [boardOpen, setBoardOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [creating, setCreating] = useState(false);
+  const [moveTarget, setMoveTarget] = useState('');
 
   const load = useCallback(async () => {
     try {
@@ -75,6 +77,35 @@ export function StashScreen({ onBack }: { onBack: () => void }) {
   );
 
   const toggle = (id: string) => setSelected((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+
+  /** 선택한 장소를 다른 보드로 통째로 옮긴다. */
+  const bulkMove = async () => {
+    if (!moveTarget || selected.length === 0) return;
+    const target = boards.find((b) => b.id === moveTarget);
+    try {
+      await Promise.all(selected.map((id) => db.moveStash(id, moveTarget)));
+      setStashes((prev) => prev.map((s) => (selected.includes(s.id) ? { ...s, board_id: moveTarget } : s)));
+      toast.show(`${selected.length}개 장소를 '${target?.name ?? '보드'}'로 옮겼어요.`, 'success');
+      setSelected([]);
+      setMoveTarget('');
+    } catch (error) {
+      toast.show(error instanceof Error ? error.message : '장소를 옮기지 못했어요.', 'error');
+    }
+  };
+
+  /** 선택한 장소를 한 번에 정리한다. */
+  const bulkDelete = async () => {
+    if (selected.length === 0) return;
+    const count = selected.length;
+    try {
+      await Promise.all(selected.map((id) => db.deleteStash(id)));
+      setStashes((prev) => prev.filter((s) => !selected.includes(s.id)));
+      setSelected([]);
+      toast.show(`${count}개 장소를 보관함에서 삭제했어요.`);
+    } catch (error) {
+      toast.show(error instanceof Error ? error.message : '삭제하지 못했어요.', 'error');
+    }
+  };
 
   const buildCourse = async () => {
     if (selected.length === 0 || !activeBoard) return;
@@ -256,16 +287,57 @@ export function StashScreen({ onBack }: { onBack: () => void }) {
         )}
 
         {selected.length > 0 ? (
-          <div className="flex items-center justify-between rounded-2xl border border-brand-200 bg-brand-50 p-3">
-            <span className="text-[12px] font-bold text-brand">{selected.length}개 장소 선택됨</span>
-            <button
-              type="button"
-              disabled={creating}
-              onClick={buildCourse}
-              className="rounded-xl bg-brand px-3 py-1.5 text-[11.5px] font-bold text-white disabled:opacity-50"
-            >
-              {creating ? '만드는 중…' : '선택한 곳으로 코스 만들기 →'}
-            </button>
+          <div className="space-y-2 rounded-2xl border border-brand-200 bg-brand-50 p-3">
+            <div className="flex items-center justify-between">
+              <span className="text-[12px] font-bold text-brand">{selected.length}개 장소 선택됨</span>
+              <button
+                type="button"
+                disabled={creating}
+                onClick={buildCourse}
+                className="rounded-xl bg-brand px-3 py-1.5 text-[11.5px] font-bold text-white disabled:opacity-50"
+              >
+                {creating ? '만드는 중…' : '선택한 곳으로 코스 만들기 →'}
+              </button>
+            </div>
+            <div className="flex items-center gap-1.5">
+              {boards.length > 1 && (
+                <>
+                  <select
+                    className="input flex-1 py-1.5 text-[11.5px]"
+                    value={moveTarget}
+                    onChange={(e) => setMoveTarget(e.target.value)}
+                    aria-label="옮길 보드"
+                    data-testid="stash-move-target"
+                  >
+                    <option value="">옮길 보드 선택</option>
+                    {boards
+                      .filter((b) => b.id !== activeBoard?.id)
+                      .map((b) => (
+                        <option key={b.id} value={b.id}>
+                          {b.name}
+                        </option>
+                      ))}
+                  </select>
+                  <button
+                    type="button"
+                    disabled={!moveTarget}
+                    onClick={() => void bulkMove()}
+                    className="shrink-0 rounded-lg bg-white px-2.5 py-1.5 text-[11.5px] font-bold text-brand disabled:opacity-40"
+                    data-testid="stash-bulk-move"
+                  >
+                    옮기기
+                  </button>
+                </>
+              )}
+              <button
+                type="button"
+                onClick={() => void bulkDelete()}
+                className="shrink-0 rounded-lg bg-[#FFF1F2] px-2.5 py-1.5 text-[11.5px] font-bold text-[#D14343]"
+                data-testid="stash-bulk-delete"
+              >
+                선택 삭제
+              </button>
+            </div>
           </div>
         ) : (
           <p className="px-1 text-[10.5px] text-ink-mute">함께 찜한 장소에 ♥ 좋아요를 누르거나 체크해서 바로 일정으로 만드세요.</p>
@@ -311,7 +383,7 @@ export function StashScreen({ onBack }: { onBack: () => void }) {
                 <div className="min-w-0 flex-1">
                   <div className="mb-1 flex flex-wrap items-center gap-1.5">
                     <span className="rounded bg-ink px-1.5 py-0.5 text-[9.5px] font-bold text-white">{s.region}</span>
-                    <span className={`chip ${meta.badge} text-[10px]`}>{meta.label}</span>
+                    <span className={`chip ${meta.badge} text-[10px]`}>{categoryLabel(s.category)}</span>
                     {typeof s.lat === 'number' && (
                       <span className="chip bg-brand-50 text-[9.5px] font-bold text-brand">
                         <MapPin size={9} /> 지도 핀
@@ -370,6 +442,7 @@ export function StashScreen({ onBack }: { onBack: () => void }) {
         open={addOpen}
         onClose={() => setAddOpen(false)}
         boardId={activeBoard?.id ?? ''}
+        existing={boardStashes}
         onSaved={async () => {
           setAddOpen(false);
           await load();
@@ -395,11 +468,13 @@ function AddStashSheet({
   open,
   onClose,
   boardId,
+  existing,
   onSaved,
 }: {
   open: boolean;
   onClose: () => void;
   boardId: string;
+  existing: StashItem[];
   onSaved: () => void;
 }) {
   const toast = useToast();
@@ -409,6 +484,8 @@ function AddStashSheet({
   const [memo, setMemo] = useState('');
   const [cost, setCost] = useState('15000');
   const [saving, setSaving] = useState(false);
+  /** 같은 보드에 같은 이름·지역 장소가 이미 있을 때 */
+  const [duplicate, setDuplicate] = useState<StashItem | null>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -417,12 +494,23 @@ function AddStashSheet({
     setCategory('food');
     setMemo('');
     setCost('15000');
+    setDuplicate(null);
   }, [open]);
 
-  const submit = async () => {
+  const submit = async (force = false) => {
     if (!name.trim()) {
       toast.show('장소명이나 링크를 입력해 주세요.', 'error');
       return;
+    }
+    if (!force) {
+      const norm = (s: string) => s.replace(/\s+/g, '').toLowerCase();
+      const same = existing.find(
+        (s) => norm(s.name) === norm(name.trim()) && norm(s.region) === norm(region.trim() || '기타'),
+      );
+      if (same) {
+        setDuplicate(same);
+        return;
+      }
     }
     setSaving(true);
     try {
@@ -452,19 +540,42 @@ function AddStashSheet({
       title="캡처·링크 던져두기"
       subtitle="인스타 릴스·블로그에서 본 맛집을 붙여넣으면 보관함에 쌓여요."
       footer={
-        <button type="button" className="btn-primary" disabled={saving} onClick={submit}>
+        <button type="button" className="btn-primary" disabled={saving} onClick={() => void submit()}>
           <BookmarkPlus size={16} /> {saving ? '저장 중…' : '보관함에 저장하기'}
         </button>
       }
     >
       <div className="space-y-3 pb-2">
+        {duplicate && (
+          <div className="rounded-xl border border-[#F5E0AE] bg-[#FFF9EC] p-3" data-testid="stash-duplicate">
+            <p className="text-[12px] font-bold text-[#8A5A12]">이미 보관함에 있는 장소예요</p>
+            <p className="mt-0.5 text-[11px] leading-relaxed text-[#7A5A12]">
+              '{duplicate.name}' ({duplicate.region}) 이 이미 이 보드에 있어요. 그래도 한 번 더 저장할까요?
+            </p>
+            <div className="mt-2 flex gap-2">
+              <button type="button" className="btn-ghost flex-1 py-2 text-[11.5px]" onClick={() => setDuplicate(null)}>
+                그만두기
+              </button>
+              <button
+                type="button"
+                className="flex-1 rounded-xl bg-brand py-2 text-[11.5px] font-bold text-white"
+                onClick={() => {
+                  setDuplicate(null);
+                  void submit(true);
+                }}
+              >
+                그래도 저장
+              </button>
+            </div>
+          </div>
+        )}
         <input className="input" placeholder="장소명 또는 인스타·블로그 링크 붙여넣기" value={name} onChange={(e) => setName(e.target.value)} aria-label="장소명 또는 링크" />
         <div className="grid grid-cols-2 gap-2">
           <input className="input" placeholder="지역 (예: 성수동, 오사카)" value={region} onChange={(e) => setRegion(e.target.value)} aria-label="지역" />
           <select className="input" value={category} onChange={(e) => setCategory(e.target.value as ItemCategory)} aria-label="카테고리">
             {(['food', 'cafe', 'sight', 'stay', 'etc'] as ItemCategory[]).map((key) => (
               <option key={key} value={key}>
-                {CATEGORY_META[key].label}
+                {categoryLabel(key)}
               </option>
             ))}
           </select>

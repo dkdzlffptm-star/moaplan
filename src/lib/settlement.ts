@@ -36,6 +36,18 @@ export function splitAmount(amount: number, participants: string[]): Record<stri
   return out;
 }
 
+/** 참여자별 직접 금액의 합계가 총액과 맞는지(±10원) 확인한다. */
+export function validateExactSplit(total: number, exact: Record<string, number>): { sum: number; diff: number; valid: boolean } {
+  const sum = Object.values(exact).reduce((acc, value) => acc + (Number(value) || 0), 0);
+  const diff = Math.round(total - sum);
+  return { sum, diff, valid: Math.abs(diff) <= 10 };
+}
+
+/** 차등 분담에서 단 한 명만 부담하는 경우(단독 부담)인지 */
+export function isSoloSplit(exact: Record<string, number>): boolean {
+  return Object.values(exact).filter((value) => (Number(value) || 0) > 0).length === 1;
+}
+
 /**
  * 최소 이체 횟수에 가깝게 정산한다.
  * 각자의 (낸 돈 - 써야 할 돈) 잔액을 구한 뒤, 가장 많이 받을 사람과 가장 많이 줄 사람을
@@ -56,6 +68,13 @@ export function settleExpenses(expenses: Expense[], members: Member[]): Settleme
     const participants = e.participant_ids.length > 0 ? e.participant_ids : members.map((m) => m.id);
     total += e.amount;
     paid[e.payer_id] = (paid[e.payer_id] || 0) + e.amount;
+    if (e.split_mode === 'exact' && e.exact_amounts) {
+      // 차등·단독 부담: 참여자별로 입력한 금액을 그대로 쓴다.
+      Object.entries(e.exact_amounts).forEach(([id, value]) => {
+        share[id] = (share[id] || 0) + (Number(value) || 0);
+      });
+      return;
+    }
     const split = splitAmount(e.amount, participants);
     Object.entries(split).forEach(([id, value]) => {
       share[id] = (share[id] || 0) + value;

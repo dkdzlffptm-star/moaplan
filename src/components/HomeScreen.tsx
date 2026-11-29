@@ -18,14 +18,15 @@ import { useToast } from './ui/Toast';
 import { db, dataMode } from '../services/db';
 import { navigate } from '../lib/router';
 import { formatDay, formatRange, dday, todayISO } from '../lib/date';
+import { t, useLang } from '../lib/i18n';
 import type { AppUser, Plan } from '../types';
 
 type Filter = 'all' | 'daily' | 'travel';
 
-const FILTERS: { value: Filter; label: string }[] = [
-  { value: 'all', label: '전체' },
-  { value: 'daily', label: '일상' },
-  { value: 'travel', label: '여행' },
+const FILTERS: { value: Filter; labelKey: string }[] = [
+  { value: 'all', labelKey: 'home.filterAll' },
+  { value: 'daily', labelKey: 'home.filterDaily' },
+  { value: 'travel', labelKey: 'home.filterTravel' },
 ];
 
 function DdayBadge({ plan }: { plan: Plan }) {
@@ -56,7 +57,7 @@ function PlanCard({ plan, count, onOpen }: { plan: Plan; count: number; onOpen: 
                 plan.kind === 'travel' ? 'bg-[#EEF0FF] text-[#4B45C6]' : 'bg-[#F2F4F6] text-ink-soft'
               }`}
             >
-              {plan.kind === 'travel' ? '여행' : '일상'}
+              {plan.kind === 'travel' ? t('home.filterTravel') : t('home.filterDaily')}
             </span>
           </div>
           <h3 className="mt-1.5 truncate text-[16px] font-bold tracking-tight text-ink">{plan.title}</h3>
@@ -69,7 +70,7 @@ function PlanCard({ plan, count, onOpen }: { plan: Plan; count: number; onOpen: 
               </span>
             )}
             <span className="inline-flex items-center gap-0.5">
-              <CalendarPlus size={11} /> 항목 {count}개
+              <CalendarPlus size={11} /> {t('home.itemCount', { count })}
             </span>
           </div>
         </div>
@@ -106,6 +107,7 @@ export function HomeScreen({
   });
   const toast = useToast();
   const pro = usePro();
+  useLang();
 
   const dismissGuide = () => {
     setGuideOpen(false);
@@ -136,7 +138,7 @@ export function HomeScreen({
       } catch (error) {
         if (!alive) return;
         setPlans([]);
-        toast.show(error instanceof Error ? error.message : '일정을 불러오지 못했어요.', 'error');
+        toast.show(error instanceof Error ? error.message : t('home.loadFail'), 'error');
       }
     })();
     return () => {
@@ -163,21 +165,21 @@ export function HomeScreen({
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Logo size={30} />
-            <span className="text-[19px] font-extrabold tracking-tight text-ink">모아플랜</span>
+            <span className="text-[19px] font-extrabold tracking-tight text-ink">{t('app.name')}</span>
             <button
               type="button"
               onClick={() => setProOpen(true)}
               className="inline-flex items-center gap-0.5 rounded-full bg-gradient-to-r from-[#3186FF] to-[#7B61FF] px-2 py-[3px] text-[9.5px] font-extrabold tracking-wider text-white shadow-sm"
-              aria-label="PRO 요금제 보기"
+              aria-label={t('home.proLabel')}
             >
-              <Crown size={9} strokeWidth={2.6} /> {pro ? 'PRO 이용중' : 'PRO'}
+              <Crown size={9} strokeWidth={2.6} /> {pro ? t('home.proUsing') : 'PRO'}
             </button>
           </div>
           <button
             type="button"
             onClick={onOpenSettings}
             className="rounded-full p-2 text-ink-soft transition-colors active:bg-[#EBEEF2]"
-            aria-label="설정"
+            aria-label={t('home.settings')}
           >
             <Settings size={20} />
           </button>
@@ -188,10 +190,12 @@ export function HomeScreen({
         <section className="pt-4">
           <p className="text-[12.5px] font-medium text-ink-mute">{formatDay(todayISO())}</p>
           <h1 className="mt-0.5 text-[22px] font-extrabold leading-tight tracking-tight text-ink">
-            {user.is_guest ? '오늘도 가볍게 모아볼까요?' : `${user.name}님, 오늘도 가볍게 모아볼까요?`}
+            {user.is_guest ? t('home.greetingGuest') : t('home.greeting', { name: user.name })}
           </h1>
           <p className="mt-1 text-[12.5px] text-ink-mute">
-            다가오는 일정 <span className="font-bold text-brand">{upcoming}</span>개 · 전체 {plans?.length ?? 0}개
+            {t('home.statsPrefix')}
+            <span className="font-bold text-brand">{upcoming}</span>
+            {t('home.statsSuffix', { total: plans?.length ?? 0 })}
           </p>
         </section>
 
@@ -199,24 +203,20 @@ export function HomeScreen({
           <section className="mt-3 rounded-2xl border border-[#DCE9FF] bg-white p-3.5 shadow-card" data-testid="start-guide">
             <div className="flex items-start justify-between gap-2">
               <div>
-                <p className="text-[12.5px] font-extrabold text-ink">모아플랜 3단계 시작 가이드</p>
-                <p className="mt-0.5 text-[10.5px] text-ink-mute">샘플 일정으로 1분이면 핵심 기능을 다 써 볼 수 있어요.</p>
+                <p className="text-[12.5px] font-extrabold text-ink">{t('home.guideTitle')}</p>
+                <p className="mt-0.5 text-[10.5px] text-ink-mute">{t('home.guideSub')}</p>
               </div>
               <button
                 type="button"
                 onClick={dismissGuide}
                 className="rounded-full p-1 text-ink-faint active:bg-[#F2F4F6]"
-                aria-label="시작 가이드 닫기"
+                aria-label={t('home.guideClose')}
               >
                 ✕
               </button>
             </div>
             <ol className="mt-2 space-y-1.5">
-              {[
-                '샘플 일정을 열어 타임라인과 지도를 봐요',
-                '지도에서 핀을 찍어 장소를 추가해요',
-                '공유 링크로 친구를 초대하고 투표해요',
-              ].map((step, idx) => (
+              {[t('home.guideStep1'), t('home.guideStep2'), t('home.guideStep3')].map((step, idx) => (
                 <li key={step} className="flex items-start gap-2 text-[11.5px] leading-relaxed text-ink-soft">
                   <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-brand-50 text-[9px] font-extrabold text-brand">
                     {idx + 1}
@@ -235,10 +235,10 @@ export function HomeScreen({
                 }}
                 className="flex-1 rounded-xl bg-brand py-2 text-[11.5px] font-bold text-white"
               >
-                샘플 일정 열어 보기
+                {t('home.guideOpen')}
               </button>
               <button type="button" onClick={dismissGuide} className="rounded-xl bg-[#F2F4F6] px-3 py-2 text-[11.5px] font-bold text-ink-soft">
-                확인했어요
+                {t('home.guideDone')}
               </button>
             </div>
           </section>
@@ -257,11 +257,11 @@ export function HomeScreen({
             </span>
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-1.5">
-                <span className="text-[15.5px] font-extrabold">AI 10초 코스 생성</span>
+                <span className="text-[15.5px] font-extrabold">{t('home.aiTitle')}</span>
                 <span className="rounded-md bg-white/20 px-1.5 py-0.5 text-[9.5px] font-extrabold tracking-wide">FREE</span>
               </div>
               <p className="mt-1 text-[11.5px] leading-snug text-white/85">
-                한 줄 요청이나 카톡 대화로 일정표를 바로 만들어 보세요
+                {t('home.aiDesc')}
               </p>
             </div>
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/15">
@@ -280,12 +280,13 @@ export function HomeScreen({
           </span>
           <span className="min-w-0 flex-1">
             <span className="flex items-center gap-1.5">
-              <span className="text-[13.5px] font-extrabold text-ink">던져두기 보관함</span>
+              <span className="text-[13.5px] font-extrabold text-ink">{t('home.stashTitle')}</span>
               <span className="rounded-full bg-amber-50 px-1.5 py-0.5 text-[9.5px] font-extrabold text-amber-700">
-                {stashCount}곳
+                {stashCount}
+                {t('home.stashUnit')}
               </span>
             </span>
-            <span className="mt-0.5 block text-[11px] text-ink-mute">찜한 맛집·릴스로 내 코스를 바로 조합</span>
+            <span className="mt-0.5 block text-[11px] text-ink-mute">{t('home.stashSub')}</span>
           </span>
           <ChevronRight size={16} className="shrink-0 text-ink-faint" />
         </button>
@@ -304,7 +305,7 @@ export function HomeScreen({
                     active ? 'bg-white text-ink shadow-sm' : 'text-ink-mute'
                   }`}
                 >
-                  {f.label}
+                  {t(f.labelKey)}
                   <span className={`text-[11px] font-semibold ${active ? 'text-brand' : 'text-ink-faint'}`}>{count}</span>
                 </button>
               );
@@ -332,15 +333,19 @@ export function HomeScreen({
             <div className="card flex flex-col items-center px-6 py-12 text-center">
               <span className="text-[38px]">🗂️</span>
               <p className="mt-3 text-[15px] font-bold text-ink">
-                {filter === 'all' ? '아직 일정이 없어요' : `${filter === 'travel' ? '여행' : '일상'} 일정이 없어요`}
+                {filter === 'all'
+                  ? t('home.emptyAll')
+                  : filter === 'travel'
+                    ? t('home.emptyTravel')
+                    : t('home.emptyDaily')}
               </p>
               <p className="mt-1 text-[12.5px] leading-relaxed text-ink-mute">
-                장소를 모으고 시간표를 정리해 보세요.
+                {t('home.emptyBody1')}
                 <br />
-                AI가 10초 만에 코스를 만들어 드려요.
+                {t('home.emptyBody2')}
               </p>
               <button type="button" onClick={onNewPlan} className="btn-ghost mt-4 px-5">
-                <Plus size={15} /> 새 일정 만들기
+                <Plus size={15} /> {t('home.emptyCta')}
               </button>
             </div>
           )}
@@ -351,9 +356,7 @@ export function HomeScreen({
         </section>
 
         <p className="mt-6 text-center text-[10.5px] leading-relaxed text-ink-faint">
-          {dataMode === 'demo'
-            ? '지금은 데모라 이 기기에 임시 저장돼요. 브라우저 데이터를 지우면 사라지니 마이페이지에서 백업해 두세요.'
-            : '일정은 자동 저장돼요. 공유 링크로 친구와 함께 볼 수 있어요.'}
+          {dataMode === 'demo' ? t('home.footerDemo') : t('home.footerLive')}
         </p>
       </main>
 
@@ -364,7 +367,7 @@ export function HomeScreen({
             onClick={onNewPlan}
             className="pointer-events-auto flex items-center gap-1.5 rounded-full bg-brand px-4 py-3.5 text-[14.5px] font-bold text-white shadow-float transition-transform active:scale-[0.97]"
           >
-            <Plus size={18} strokeWidth={2.6} /> 새 일정
+            <Plus size={18} strokeWidth={2.6} /> {t('home.newPlan')}
           </button>
         </div>
       </div>

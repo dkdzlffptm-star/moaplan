@@ -26,7 +26,17 @@ interface PackedPlan {
   fl: FlightCard[];
   ck: { t: string; d: boolean; a?: string }[];
   it: PackedItem[];
+  /** 경량화 단계(1=메모·좌표 일부 제외, 2=좌표·메모 전부 제외) */
+  lt?: number;
+  /** 길이 때문에 잘라낸 장소 수 */
+  cut?: number;
 }
+
+/**
+ * 카톡·문자·구형 Android 공유 시트가 잘라 버리는 길이를 넘지 않도록 잡은 한도.
+ * 초과하면 메모·좌표를 단계적으로 빼고, 그래도 넘치면 장소를 뒤에서부터 줄인다.
+ */
+export const SHARE_URL_LIMIT = 1800;
 
 interface PackedItem {
   t: string;
@@ -68,14 +78,16 @@ async function pipeThrough(bytes: Uint8Array, stream: ReadableWritablePair<Uint8
   return new Uint8Array(result);
 }
 
-function pack(plan: Plan, items: PlanItem[]): PackedPlan {
+function pack(plan: Plan, items: PlanItem[], level = 0): PackedPlan {
+  const lite = level >= 1;
+  const lean = level >= 2;
   return {
     t: plan.title,
     k: plan.kind,
     s: plan.start_date,
     e: plan.end_date,
     d: plan.destination ?? '',
-    m: plan.memo ?? '',
+    m: lean ? '' : plan.memo ?? '',
     em: plan.emoji || '📍',
     c: plan.currency || 'KRW',
     r: plan.exchange_rate || 1,
@@ -104,16 +116,17 @@ function pack(plan: Plan, items: PlanItem[]): PackedPlan {
         tm: item.time,
         c: item.category,
         a: item.address ?? '',
-        m: item.memo ?? '',
+        m: lean ? '' : item.memo ?? '',
         co: item.cost || 0,
         dy: item.day_index,
         so: item.sort_order,
-        la: typeof item.lat === 'number' ? item.lat : undefined,
-        ln: typeof item.lng === 'number' ? item.lng : undefined,
-        oh: item.open_hours ?? '',
-        cd: item.closed_day ?? '',
+        la: lite || lean || typeof item.lat !== 'number' ? undefined : item.lat,
+        ln: lite || lean || typeof item.lng !== 'number' ? undefined : item.lng,
+        oh: lite ? '' : item.open_hours ?? '',
+        cd: lite ? '' : item.closed_day ?? '',
         cp: item.is_custom_place ? true : undefined,
       })),
+    lt: level || undefined,
   };
 }
 
@@ -176,7 +189,28 @@ function unpack(packed: PackedPlan, slug: string): { plan: Plan; items: PlanItem
 }
 
 export async function encodeShareSnapshot(plan: Plan, items: PlanItem[]): Promise<string> {
-  const json = JSON.stringify({ v: VERSION, ...pack(plan, items) });
+  const levels = [0, 1, 2];
+  let fallback = '';
+  for (const level of levels) {
+    const code = await encodeLevel(plan, items, level);
+    if (!fallback) fallback = code;
+    if (code.length <= SHARE_URL_LIMIT) return code;
+  }
+  // 메모·좌표를 다 빼도 길면 뒤쪽 장소부터 잘라 낸다(핵심 요약본).
+  const sorted = items.slice().sort(
+    (a, b) => a.day_index - b.day_index || a.sort_order - b.sort_order || a.time.localeCompare(b.time),
+  );
+  let keep = sorted.length;
+  while (keep > 1) {
+    keep = Math.max(1, Math.floor(keep * 0.85));
+    const code = await encodeLevel(plan, sorted.slice(0, keep), 2, sorted.length - keep);
+    if (code.length <= SHARE_URL_LIMIT) return code;
+  }
+  return fallback;
+}
+
+async function encodeLevel(plan: Plan, items: PlanItem[], level: number, cut = 0): Promise<string> {
+  const json = JSON.stringify({ v: VERSION, ...pack(plan, items, level), ...(cut > 0 ? { cut } : {}) });
   const bytes = new TextEncoder().encode(json);
   const Compressor = (globalThis as unknown as { CompressionStream?: new (format: string) => TransformStream<Uint8Array, Uint8Array> })
     .CompressionStream;
@@ -191,7 +225,16 @@ export async function encodeShareSnapshot(plan: Plan, items: PlanItem[]): Promis
   return `1r${toBase64Url(bytes)}`;
 }
 
-export async function decodeShareSnapshot(code: string, slug = 'link'): Promise<{ plan: Plan; items: PlanItem[] } | null> {
+export interface DecodedSnapshot {
+  plan: Plan;
+  items: PlanItem[];
+  /** 메모·좌표를 줄여 링크에 담은 경우 */
+  trimmed: boolean;
+  /** 길이 때문에 링크에서 빠진 장소 수 */
+  dropped: number;
+}
+
+export async function decodeShareSnapshot(code: string, slug = 'link'): Promise<DecodedSnapshot | null> {
   if (!code || code.length < 6) return null;
   const mode = code.slice(0, 2);
   try {
@@ -204,9 +247,10 @@ export async function decodeShareSnapshot(code: string, slug = 'link'): Promise<
     } else if (mode !== '1r') {
       return null;
     }
-    const parsed = JSON.parse(new TextDecoder().decode(bytes)) as PackedPlan & { v?: number };
+    const parsed = JSON.parse(new TextDecoder().decode(bytes)) as PackedPlan & { v?: number; cut?: number };
     if (!parsed || parsed.v !== VERSION || !parsed.t) return null;
-    return unpack(parsed, slug);
+    const result = unpack(parsed, slug);
+    return { ...result, trimmed: Boolean(parsed.lt), dropped: parsed.cut ?? 0 };
   } catch {
     return null;
   }

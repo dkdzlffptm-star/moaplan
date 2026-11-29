@@ -67,7 +67,9 @@ function normalizePlan(raw: Plan): Plan {
     live_status: raw.live_status ?? {},
     share_guests: Array.isArray(raw.share_guests) ? raw.share_guests : [],
     is_public_template: Boolean(raw.is_public_template),
-    clones_count: Number(raw.clones_count ?? 0),
+    clones_count: Number.isFinite(Number(raw.clones_count)) ? Number(raw.clones_count) : 0,
+    cover_photo_id:
+      raw.cover_photo_id && (raw.photos ?? []).some((p) => p.id === raw.cover_photo_id) ? raw.cover_photo_id : null,
     checklist: (raw.checklist ?? []).map((c) => ({ ...c, assignee: c.assignee ?? '공통' })),
   };
 }
@@ -79,12 +81,21 @@ function normalizeItem(raw: PlanItem): PlanItem {
     lng: typeof raw.lng === 'number' ? raw.lng : null,
     open_hours: raw.open_hours ?? '',
     closed_day: raw.closed_day ?? '연중무휴',
+    local_address: raw.local_address ?? '',
     voucher: raw.voucher ?? null,
   };
 }
 
 function normalizeExpense(raw: Expense): Expense {
-  return { ...raw, category: raw.category ?? 'etc' };
+  return {
+    ...raw,
+    category: raw.category ?? 'etc',
+    split_mode: raw.split_mode === 'exact' ? 'exact' : 'equal',
+    exact_amounts: raw.exact_amounts ?? undefined,
+    applied_rate: typeof raw.applied_rate === 'number' ? raw.applied_rate : undefined,
+    original_amount: typeof raw.original_amount === 'number' ? raw.original_amount : undefined,
+    original_currency: raw.original_currency ?? undefined,
+  };
 }
 
 function normalizeStash(raw: StashItem): StashItem {
@@ -585,6 +596,11 @@ export function createLocalBackend(): Backend {
         amount: input.amount,
         participant_ids: input.participant_ids,
         category: input.category ?? 'etc',
+        split_mode: input.split_mode ?? 'equal',
+        exact_amounts: input.exact_amounts,
+        original_amount: input.original_amount,
+        original_currency: input.original_currency,
+        applied_rate: input.applied_rate,
         created_at: new Date().toISOString(),
       };
       writeState({ ...state, expenses: [...state.expenses, expense] });
@@ -657,6 +673,19 @@ export function createLocalBackend(): Backend {
     async deleteStash(id) {
       const state = readState();
       writeState({ ...state, stashes: state.stashes.filter((s) => s.id !== id) });
+    },
+
+    async moveStash(id, boardId) {
+      const state = readState();
+      let moved: StashItem | null = null;
+      const stashes = state.stashes.map((s) => {
+        if (s.id !== id) return s;
+        moved = { ...s, board_id: boardId };
+        return moved;
+      });
+      writeState({ ...state, stashes });
+      if (!moved) throw new Error('장소를 찾을 수 없어요.');
+      return moved;
     },
 
     async listTemplates() {

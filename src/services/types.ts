@@ -48,6 +48,7 @@ export type PlanPatch = Partial<
     | 'pinned_info'
     | 'polls'
     | 'photos'
+    | 'cover_photo_id'
     | 'live_status'
     | 'share_guests'
     | 'is_public_template'
@@ -119,6 +120,11 @@ export interface Backend {
       amount: number;
       participant_ids: string[];
       category?: Expense['category'];
+      split_mode?: Expense['split_mode'];
+      exact_amounts?: Record<string, number>;
+      original_amount?: number;
+      original_currency?: string;
+      applied_rate?: number;
     },
   ): Promise<Expense>;
   deleteExpense(id: string): Promise<void>;
@@ -129,6 +135,8 @@ export interface Backend {
   listStashes(boardId?: string): Promise<StashItem[]>;
   addStash(input: AddStashInput): Promise<StashItem>;
   likeStash(id: string): Promise<number>;
+  /** 보관함 장소를 다른 보드로 옮긴다 */
+  moveStash(id: string, boardId: string): Promise<StashItem>;
   deleteStash(id: string): Promise<void>;
 
   /** 내 코스 공개 템플릿 퍼가기 */

@@ -122,6 +122,8 @@ try {
 
   // 8) 장소 삭제 5초 실행 취소
   await page.getByText('Day 1').first().waitFor({ timeout: 8000 });
+  await page.locator('[data-item-id]').first().waitFor({ timeout: 8000 });
+  await page.waitForTimeout(400);
   const beforeCount = await page.locator('[data-item-id]').count();
   const deletedTitle = (await page.locator('[data-item-id] h4').first().textContent()) ?? '';
   await page.getByTestId('timeline-item-delete').first().click();
@@ -240,6 +242,110 @@ try {
   const download = await downloadPromise;
   record('일정 JSON 백업 다운로드', Boolean(download), download ? download.suggestedFilename() : '다운로드 없음');
   await shot('settings_backup');
+
+  // === v7(3차) 검증: 다국어·현지어 기사님 화면·차등 분담·실행 취소 큐·기간 축소 ===
+
+  // 17) 앱 UI 다국어 ko/en 전환
+  await page.goto(`${BASE}/me`, { waitUntil: 'networkidle' });
+  await page.getByTestId('settings-lang-en').click();
+  await page.waitForTimeout(300);
+  const enSettings = await page.getByText('My page').count();
+  await shot('i18n_settings_en');
+  await page.goto(`${BASE}/`, { waitUntil: 'networkidle' });
+  const enHome = await page.getByText('AI course in 10 seconds').first().isVisible().catch(() => false);
+  record('v7 앱 UI English 전환', enSettings > 0 && enHome, `설정 ${enSettings} · 홈 ${enHome}`);
+  await shot('i18n_home_en');
+  await page.goto(`${BASE}/me`, { waitUntil: 'networkidle' });
+  await page.getByTestId('settings-lang-ko').click();
+  await page.waitForTimeout(300);
+  record('v7 한국어 복귀', (await page.getByText('마이페이지').count()) > 0);
+
+  // 18) 기사님께 보여주기 — 현지어 주소 + 8개 언어 + 구글맵
+  await page.goto(`${BASE}/`, { waitUntil: 'networkidle' });
+  await page.getByRole('heading', { name: /오사카 2박 3일/ }).click();
+  await page.getByText('Day 1').first().waitFor({ timeout: 10000 });
+  await page.locator('[aria-label$="수정"]').first().click();
+  await page.waitForTimeout(400);
+  await page.getByTestId('place-local-address').fill('大阪市中央区難波1-2-3');
+  await page.getByTestId('place-driver-view').click();
+  await page.getByTestId('driver-screen').waitFor({ timeout: 4000 });
+  const driverLangs = await page.locator('[data-testid^="driver-lang-"]').count();
+  await page.getByTestId('driver-lang-ja').click();
+  await page.waitForTimeout(200);
+  const jaPhrase = await page.getByText('運転手さん、この住所までお願いします。').count();
+  const jaAddress = await page.getByText('大阪市中央区難波1-2-3').count();
+  const mapsBtn = await page.getByTestId('driver-maps').count();
+  record('v7 기사님 화면 현지어 8개 언어', driverLangs === 8 && jaPhrase > 0 && jaAddress > 0, `${driverLangs}개 · 일본어 문구 ${jaPhrase} · 주소 ${jaAddress}`);
+  record('v7 기사님 화면 구글맵 길 안내', mapsBtn > 0);
+  await shot('driver_ja');
+  await page.getByTestId('driver-screen').getByRole('button', { name: '닫기' }).click();
+  await page.waitForTimeout(250);
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(300);
+  if (await page.getByTestId('place-discard').count()) {
+    await page.getByTestId('place-discard').click();
+    await page.waitForTimeout(300);
+  }
+
+  // 19) N빵 직접 입력(차등·단독 부담)
+  await page.getByRole('button', { name: /N빵 정산/ }).first().click();
+  await page.waitForTimeout(400);
+  await page.getByRole('button', { name: /지출 추가/ }).first().click();
+  await page.getByTestId('exp-split-exact').click();
+  await page.waitForTimeout(250);
+  const exactDiff = await page.getByTestId('exp-exact-diff').count();
+  record('v7 N빵 차등·단독 부담 직접 입력', exactDiff > 0);
+  await shot('split_exact');
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(300);
+
+  // 20) 연속 삭제 실행 취소 큐 (앞 삭제가 덮어써지지 않는지)
+  await page.getByRole('button', { name: /^일정$/ }).first().click();
+  await page.waitForTimeout(400);
+  const undoBefore = await page.locator('[data-item-id]').count();
+  await page.getByTestId('timeline-item-delete').first().click();
+  await page.waitForTimeout(250);
+  await page.getByTestId('timeline-item-delete').first().click();
+  await page.waitForTimeout(300);
+  const undoAfterTwo = await page.locator('[data-item-id]').count();
+  const undoLabel = await page.getByTestId('toast-action').textContent();
+  await page.getByTestId('toast-action').click();
+  await page.waitForTimeout(500);
+  const undoRestored = await page.locator('[data-item-id]').count();
+  record('v7 연속 삭제 실행 취소', undoAfterTwo === undoBefore - 2 && undoRestored === undoBefore, `${undoBefore} → ${undoAfterTwo} → ${undoRestored} (${undoLabel})`);
+  await shot('undo_stack');
+
+  // 21) 일정 기간 축소 시 유령 Day 처리 선택
+  await page.getByRole('button', { name: '더보기' }).click();
+  await page.waitForTimeout(250);
+  await page.getByRole('button', { name: /일정 정보 수정/ }).click();
+  await page.waitForTimeout(400);
+  const endInput = page.locator('#edit-end');
+  const startVal = await page.locator('#edit-start').inputValue();
+  const shrunk = new Date(new Date(`${startVal}T00:00:00`).getTime() + 86400000).toISOString().slice(0, 10);
+  await endInput.fill(shrunk);
+  await page.getByRole('button', { name: /^저장$/ }).last().click();
+  const shrinkModal = await page.getByTestId('shrink-merge').count();
+  record('v7 기간 축소 시 초과 Day 처리 선택', shrinkModal > 0, `종료일 ${shrunk}`);
+  await shot('shrink_modal');
+  if (shrinkModal > 0) await page.getByTestId('shrink-merge').click();
+  await page.waitForTimeout(600);
+  const mergedCount = await page.locator('[data-item-id]').count();
+  record('v7 초과 Day 마지막 Day로 합치기', mergedCount > 0, `${mergedCount}개 유지`);
+
+  // 22) 공동보관함 다중 선택 일괄 삭제
+  await page.goto(`${BASE}/stash`, { waitUntil: 'networkidle' });
+  await page.waitForTimeout(500);
+  const stashChecks = page.locator('[aria-label$="선택"]');
+  if ((await stashChecks.count()) > 0) {
+    await stashChecks.first().click();
+    await page.waitForTimeout(250);
+    const bulkBtn = await page.getByTestId('stash-bulk-delete').count();
+    record('v7 공동보관함 선택 일괄 삭제', bulkBtn > 0);
+    await shot('stash_bulk');
+  } else {
+    record('v7 공동보관함 선택 일괄 삭제', false, '보관함 비어 있음');
+  }
 
   // 10) 로그인 화면 정직 표기
   await page.evaluate(() => localStorage.clear());

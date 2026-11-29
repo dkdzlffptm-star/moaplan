@@ -32,6 +32,7 @@ import { CATEGORY_META, type Plan, type PlanItem } from '../../types';
 import type { Voter } from '../../lib/polls';
 import { won, wonCompact } from '../../lib/format';
 import { coordOf, distanceLabel, haversineKm, isClosedOnDay, weekdayKo } from '../../lib/geo';
+import { getLang, t, useLang } from '../../lib/i18n';
 import { RouteMap } from './RouteMap';
 import { FlightCards, PinnedInfoCard } from './FlightCards';
 import { PollCards } from './PollCard';
@@ -90,6 +91,7 @@ function SortableItem({
   const meta = CATEGORY_META[item.category];
   const closed = isClosedOnDay(plan.start_date, item.day_index, item.closed_day);
   const weekday = weekdayKo(plan.start_date, item.day_index);
+  const EN_DAY: Record<string, string> = { 일: 'Sun', 월: 'Mon', 화: 'Tue', 수: 'Wed', 목: 'Thu', 금: 'Fri', 토: 'Sat' };
   const query = `${item.title} ${item.address || plan.destination}`.trim();
   const coords =
     typeof item.lat === 'number' && typeof item.lng === 'number' ? { lat: item.lat, lng: item.lng } : null;
@@ -127,7 +129,7 @@ function SortableItem({
           <span className={`chip ${meta.badge}`}>
             {meta.emoji} {meta.label}
           </span>
-          {item.is_custom_place && <span className="chip bg-[#FFF6E5] text-[#9A6A00]">자유 핀</span>}
+          {item.is_custom_place && <span className="chip bg-[#FFF6E5] text-[#9A6A00]">{t('timeline.customPin')}</span>}
           {item.voucher && (
             <button
               type="button"
@@ -135,7 +137,7 @@ function SortableItem({
               className="chip border border-purple-200 bg-purple-50 text-purple-700"
               aria-label={`${item.title} 바우처 보기`}
             >
-              <Ticket size={10} /> 바우처
+              <Ticket size={10} /> {t('timeline.voucher')}
             </button>
           )}
           <span className="ml-auto flex shrink-0 items-center">
@@ -166,7 +168,7 @@ function SortableItem({
               {item.open_hours && <span className="chip bg-[#F2F4F6] text-[10px] text-ink-soft">🕒 {item.open_hours}</span>}
               {closed && (
                 <span className="chip border border-rose-200 bg-rose-100 text-[10px] font-bold text-rose-700">
-                  <TriangleAlert size={10} /> {weekday}요일 휴무 주의
+                  <TriangleAlert size={10} /> {t('timeline.closedWarn', { day: getLang() === 'en' ? EN_DAY[weekday] ?? weekday : weekday })}
                 </span>
               )}
             </div>
@@ -199,21 +201,21 @@ function SortableItem({
             onClick={() => actions.onOpenPlanB(item)}
             className="flex min-h-[36px] items-center gap-1 rounded-lg bg-indigo-50 px-2.5 py-1.5 text-[11.5px] font-bold text-indigo-600"
           >
-            <RefreshCw size={11} /> 플랜 B
+            <RefreshCw size={11} /> {t('timeline.planB')}
           </button>
           <button
             type="button"
             onClick={() => actions.onOpenVoucher(item)}
             className="flex min-h-[36px] items-center gap-1 rounded-lg bg-[#F7F8FA] px-2.5 py-1.5 text-[11.5px] font-semibold text-ink-soft"
           >
-            <Ticket size={11} /> {item.voucher ? 'QR' : '바우처+'}
+            <Ticket size={11} /> {item.voucher ? 'QR' : t('timeline.voucherAdd')}
           </button>
           <button
             type="button"
             onClick={() => actions.onOpenPhoto(item)}
             className="flex min-h-[30px] items-center gap-1 rounded-lg bg-emerald-50 px-2.5 py-1.5 text-[11px] font-semibold text-emerald-700"
           >
-            <Camera size={11} /> 사진
+            <Camera size={11} /> {t('timeline.photo')}
           </button>
           <span className="ml-auto flex items-center gap-1">
             <a
@@ -274,6 +276,7 @@ export function TimelineTab({
   onReorder: (orderedIds: string[]) => void;
   actions: TimelineActions;
 }) {
+  useLang();
   const [local, setLocal] = useState<PlanItem[]>(items);
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
@@ -303,10 +306,12 @@ export function TimelineTab({
     <div className="space-y-3 pb-4">
       <div className="flex items-center justify-between rounded-xl bg-white/70 px-3 py-2.5 text-[11.5px] text-ink-mute">
         <span>
-          <strong className="font-bold text-ink">{local.length}곳</strong> · 예상 {wonCompact(total)}
+          <strong className="font-bold text-ink">{t('timeline.placesCost', { count: local.length, cost: wonCompact(total) }).split(' · ')[0]}</strong>
+              {getLang() === 'ko' ? ' · 예상 ' : ' · est. '}
+              {wonCompact(total)}
         </span>
         <span className="flex items-center gap-1 text-[10.5px] text-ink-faint">
-          <GripVertical size={11} /> 핸들을 잡고 끌어 순서 변경
+          <GripVertical size={11} /> {t('timeline.dragHint')}
         </span>
       </div>
 
@@ -359,11 +364,11 @@ export function TimelineTab({
       ) : local.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-[#DDE3EA] bg-white/60 px-5 py-10 text-center">
           <span className="text-[30px]">📍</span>
-          <p className="mt-2 text-[14px] font-bold text-ink">이 날은 아직 일정이 없어요</p>
-          <p className="mt-1 text-[12px] leading-relaxed text-ink-mute">장소를 추가하면 시간순 타임라인이 만들어져요.</p>
+          <p className="mt-2 text-[14px] font-bold text-ink">{t('timeline.emptyTitle')}</p>
+          <p className="mt-1 text-[12px] leading-relaxed text-ink-mute">{t('timeline.emptyBody')}</p>
           <div className="mt-4 flex flex-col items-center gap-2">
             <button type="button" onClick={onAdd} className="inline-flex items-center gap-1 rounded-xl bg-brand px-4 py-2.5 text-[13px] font-bold text-white">
-              <Plus size={15} /> 첫 장소 추가
+              <Plus size={15} /> {t('timeline.addFirst')}
             </button>
             <button
               type="button"
@@ -371,7 +376,7 @@ export function TimelineTab({
               className="inline-flex items-center gap-1 rounded-xl border border-brand-200 bg-brand-50 px-4 py-2.5 text-[12.5px] font-bold text-brand"
               data-testid="map-add-place-empty"
             >
-              <MapPin size={14} /> 지도에서 장소 선택
+              <MapPin size={14} /> {t('timeline.pickOnMap')}
             </button>
           </div>
         </div>
@@ -412,14 +417,14 @@ export function TimelineTab({
           onClick={onAdd}
           className="flex flex-1 items-center justify-center gap-1.5 rounded-2xl border border-dashed border-[#D5DCE4] bg-white/60 py-3.5 text-[13px] font-semibold text-ink-soft active:bg-white"
         >
-          <Plus size={16} className="text-brand" /> 장소 추가 · 자유 핀
+          <Plus size={16} className="text-brand" /> {t('timeline.addPlace')}
         </button>
         <button
           type="button"
           onClick={actions.onOpenBulk}
           className="flex shrink-0 items-center gap-1 rounded-2xl border border-brand-200 bg-brand-50 px-3 py-3.5 text-[12px] font-bold text-brand"
         >
-          일괄 순서
+          {t('timeline.bulkOrder')}
         </button>
       </div>
     </div>

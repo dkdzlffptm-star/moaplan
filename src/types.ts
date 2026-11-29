@@ -138,6 +138,8 @@ export interface Plan {
   polls: PlanPoll[];
   /** 장소 카드별 공용 포토북 */
   photos: PlanPhoto[];
+  /** 앨범 대표사진(홈·공유 카드에 쓰는 한 장) */
+  cover_photo_id?: string | null;
   /** 약속 라이브: 멤버 이름 → 준비중/출발함/도착완료 */
   live_status: Record<string, string>;
   /** 공유 링크로 초대한 지인 (이름·역할·실시간 상태) */
@@ -171,6 +173,8 @@ export interface PlanItem {
   likes: number;
   lat: number | null;
   lng: number | null;
+  /** 현지어로 적은 주소 — 기사님께 보여줄 때 우선 쓴다(없으면 address) */
+  local_address?: string;
   /** 영업시간 (예: 11:00~21:00) */
   open_hours: string;
   /** 휴무 요일 (월~일, 연중무휴) */
@@ -187,6 +191,16 @@ export interface Expense {
   amount: number;
   participant_ids: string[];
   category: ExpenseCategory;
+  /** 균등 N빵(equal) / 참여자별 직접 금액(exact, 차등·단독 부담) */
+  split_mode?: 'equal' | 'exact';
+  /** split_mode === 'exact'일 때 멤버별 부담액(원화) */
+  exact_amounts?: Record<string, number>;
+  /** 결제했을 때의 현지 통화 금액 (예: 3500) */
+  original_amount?: number;
+  /** 결제 통화 (예: JPY) */
+  original_currency?: string;
+  /** 지출 시점에 적용한 환율 스냅샷(1단위 → 원). 나중에 환율을 바꿔도 유지된다. */
+  applied_rate?: number;
   created_at: string;
 }
 
@@ -197,6 +211,8 @@ export interface NewPlanItem {
   category: ItemCategory;
   memo?: string;
   address?: string;
+  /** 현지어 주소 — 기사님께 보여줄 때 우선 사용 */
+  local_address?: string;
   cost?: number;
   is_custom_place?: boolean;
   lat?: number | null;

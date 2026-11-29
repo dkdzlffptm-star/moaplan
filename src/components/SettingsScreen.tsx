@@ -3,11 +3,13 @@ import {
   AlertTriangle,
   ChevronLeft,
   ChevronRight,
+  Copy,
   CreditCard,
   Crown,
   Database,
   Download,
   FileText,
+  Globe2,
   Info,
   LifeBuoy,
   Mail,
@@ -26,13 +28,15 @@ import { useToast } from './ui/Toast';
 import { db, dataMode, modeLabel } from '../services/db';
 import { usePro } from '../lib/pro';
 import { todayISO } from '../lib/date';
+import { copyText } from '../lib/format';
+import { t, setLang, useLang, getLang, type Lang } from '../lib/i18n';
 import type { AppUser } from '../types';
 
-const PROVIDER_LABEL: Record<AppUser['provider'], string> = {
-  google: 'Google 로그인',
-  kakao: '카카오 로그인',
-  apple: 'Apple 로그인',
-  guest: '게스트 (둘러보기)',
+const PROVIDER_LABEL: Record<AppUser['provider'], { ko: string; en: string }> = {
+  google: { ko: 'Google 로그인', en: 'Signed in with Google' },
+  kakao: { ko: '카카오 로그인', en: 'Signed in with Kakao' },
+  apple: { ko: 'Apple 로그인', en: 'Signed in with Apple' },
+  guest: { ko: '게스트 (둘러보기)', en: 'Guest (tour mode)' },
 };
 
 export function SettingsScreen({
@@ -46,6 +50,7 @@ export function SettingsScreen({
 }) {
   const toast = useToast();
   const pro = usePro();
+  useLang();
   const [legal, setLegal] = useState<'privacy' | 'terms' | null>(null);
   const [proOpen, setProOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
@@ -152,7 +157,7 @@ export function SettingsScreen({
         <button type="button" onClick={onBack} className="rounded-full p-2 text-ink-soft active:bg-[#EBEEF2]" aria-label="뒤로">
           <ChevronLeft size={22} />
         </button>
-        <h1 className="text-[16px] font-extrabold text-ink">마이페이지</h1>
+        <h1 className="text-[16px] font-extrabold text-ink">{t('me.title')}</h1>
       </header>
 
       <main className="flex-1 space-y-3 px-4 pb-[calc(env(safe-area-inset-bottom,0px)+92px)] pt-3">
@@ -165,24 +170,24 @@ export function SettingsScreen({
               <div className="flex items-center gap-1.5">
                 <h2 className="truncate text-[17px] font-extrabold text-ink">{user.name}</h2>
                 {user.is_guest ? (
-                  <span className="chip bg-[#F2F4F6] text-ink-mute">게스트</span>
+                  <span className="chip bg-[#F2F4F6] text-ink-mute">{t('me.guest')}</span>
                 ) : (
                   <ShieldCheck size={14} className="text-brand" />
                 )}
               </div>
-              <p className="mt-0.5 truncate text-[12px] text-ink-mute">{user.email || '이메일 없이 둘러보는 중'}</p>
-              <p className="mt-0.5 text-[10.5px] text-ink-faint">{PROVIDER_LABEL[user.provider]}</p>
+              <p className="mt-0.5 truncate text-[12px] text-ink-mute">{user.email || t('me.noEmail')}</p>
+              <p className="mt-0.5 text-[10.5px] text-ink-faint">{PROVIDER_LABEL[user.provider][getLang()]}</p>
             </div>
           </div>
 
           <div className="mt-4 grid grid-cols-2 gap-2">
             <div className="rounded-xl bg-[#F7F8FA] px-3 py-2.5">
-              <p className="text-[10.5px] font-semibold text-ink-mute">내 일정</p>
-              <p className="mt-0.5 text-[17px] font-extrabold text-ink">{stats.plans}개</p>
+              <p className="text-[10.5px] font-semibold text-ink-mute">{t('me.myPlans')}</p>
+              <p className="mt-0.5 text-[17px] font-extrabold text-ink">{t('me.planCount', { n: stats.plans })}</p>
             </div>
             <div className="rounded-xl bg-[#F7F8FA] px-3 py-2.5">
-              <p className="text-[10.5px] font-semibold text-ink-mute">모은 장소</p>
-              <p className="mt-0.5 text-[17px] font-extrabold text-ink">{stats.items}곳</p>
+              <p className="text-[10.5px] font-semibold text-ink-mute">{t('me.savedPlaces')}</p>
+              <p className="mt-0.5 text-[17px] font-extrabold text-ink">{t('me.placeCount', { n: stats.items })}</p>
             </div>
           </div>
         </section>
@@ -196,18 +201,51 @@ export function SettingsScreen({
             <Crown size={19} className="text-[#FFD76B]" />
           </span>
           <span className="flex-1">
-            <span className="block text-[14px] font-bold">{pro ? '모아플랜 PRO 이용 중' : '모아플랜 PRO'}</span>
-            <span className="mt-0.5 block text-[11px] text-white/65">{pro ? '포토북 무제한 · 플랜 B · AI 코스' : 'AI 무제한 · 여행 모드 · 7일 무료 체험'}</span>
+            <span className="block text-[14px] font-bold">{pro ? t('me.proUsing') : t('me.proOpen')}</span>
+            <span className="mt-0.5 block text-[11px] text-white/65">{pro ? t('me.proBenefitsUsing') : t('me.proBenefits')}</span>
           </span>
           <ChevronRight size={17} className="text-white/50" />
         </button>
 
         <section className="card overflow-hidden">
-          <div className="px-4 pb-1 pt-3 text-[10.5px] font-extrabold tracking-wide text-ink-faint">구독</div>
+          <div className="px-4 pb-1 pt-3 text-[10.5px] font-extrabold tracking-wide text-ink-faint">{t('me.sectionLanguage')}</div>
+          <div className="flex items-center gap-3 px-4 py-3.5">
+            <span className="text-ink-mute">
+              <Globe2 size={17} />
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="text-[13.5px] font-semibold text-ink">{t('me.languageLabel')}</p>
+              <p className="mt-0.5 text-[10.5px] leading-relaxed text-ink-faint">{t('me.languageNote')}</p>
+            </div>
+            <div className="flex shrink-0 items-center rounded-full bg-[#F2F4F6] p-0.5" role="group" aria-label="Language">
+              {(['ko', 'en'] as Lang[]).map((code) => (
+                <button
+                  key={code}
+                  type="button"
+                  onClick={() => {
+                    if (getLang() === code) return;
+                    setLang(code);
+                    toast.show(code === 'ko' ? t('me.languageSwitchedKo') : t('me.languageSwitchedEn'), 'success');
+                  }}
+                  aria-pressed={getLang() === code}
+                  data-testid={`settings-lang-${code}`}
+                  className={`rounded-full px-3 py-1.5 text-[11.5px] font-bold transition-colors ${
+                    getLang() === code ? 'bg-brand text-white' : 'text-ink-mute'
+                  }`}
+                >
+                  {code === 'ko' ? '한국어' : 'EN'}
+                </button>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="card overflow-hidden">
+          <div className="px-4 pb-1 pt-3 text-[10.5px] font-extrabold tracking-wide text-ink-faint">{t('me.sectionSubscribe')}</div>
           <MenuRow
             icon={<CreditCard size={17} />}
-            label="현재 이용권"
-            value={pro ? 'PRO (베타 체험)' : '무료'}
+            label={t('me.currentPlan')}
+            value={pro ? t('me.proBeta') : t('me.free')}
             onClick={() =>
               toast.show(
                 pro
@@ -219,7 +257,7 @@ export function SettingsScreen({
           <Divider />
           <MenuRow
             icon={<RefreshCw size={17} />}
-            label="구매 복원"
+            label={t('me.restore')}
             onClick={() =>
               toast.show(
                 dataMode === 'demo'
@@ -231,14 +269,14 @@ export function SettingsScreen({
         </section>
 
         <section className="card overflow-hidden">
-          <div className="px-4 pb-1 pt-3 text-[10.5px] font-extrabold tracking-wide text-ink-faint">내 데이터</div>
+          <div className="px-4 pb-1 pt-3 text-[10.5px] font-extrabold tracking-wide text-ink-faint">{t('me.sectionData')}</div>
           <MenuRow
             icon={<Download size={17} />}
-            label="일정 백업 파일 저장 (JSON)"
+            label={t('me.backup')}
             onClick={exportBackup}
           />
           <Divider />
-          <MenuRow icon={<Upload size={17} />} label="백업 파일에서 복원" onClick={() => backupRef.current?.click()} />
+          <MenuRow icon={<Upload size={17} />} label={t('me.restoreFile')} onClick={() => backupRef.current?.click()} />
           <input
             ref={backupRef}
             type="file"
@@ -252,7 +290,7 @@ export function SettingsScreen({
           <Divider />
           <MenuRow
             icon={<Database size={17} />}
-            label="데이터 저장 방식"
+            label={t('me.storage')}
             value={modeLabel}
             onClick={() =>
               toast.show(
@@ -263,41 +301,51 @@ export function SettingsScreen({
             }
           />
           <Divider />
-          <MenuRow icon={<Info size={17} />} label="앱 버전" value="0.2.1 (v6 QA 반영)" onClick={() => undefined} />
+          <MenuRow icon={<Info size={17} />} label={t('me.appVersion')} value="0.2.2 (v7 i18n)" onClick={() => undefined} />
         </section>
 
         <section className="card overflow-hidden">
-          <div className="px-4 pb-1 pt-3 text-[10.5px] font-extrabold tracking-wide text-ink-faint">고객센터</div>
+          <div className="px-4 pb-1 pt-3 text-[10.5px] font-extrabold tracking-wide text-ink-faint">{t('me.sectionHelp')}</div>
           <MenuRow
             icon={<Mail size={17} />}
-            label="1:1 문의 (이메일)"
-            value="24시간 접수"
+            label={t('me.contact')}
+            value={t('me.contactValue')}
             onClick={() => {
               window.location.href = 'mailto:dkdzlffptm@gmail.com?subject=' + encodeURIComponent('[모아플랜] 문의');
             }}
           />
           <Divider />
-          <MenuRow icon={<MessageCircleQuestion size={17} />} label="자주 묻는 질문 (FAQ)" onClick={() => setFaqOpen(true)} />
+          <MenuRow
+            icon={<Copy size={17} />}
+            label={t('me.copyEmail')}
+            value="dkdzlffptm@gmail.com"
+            onClick={async () => {
+              const ok = await copyText('dkdzlffptm@gmail.com');
+              toast.show(ok ? t('me.emailCopied') : t('share.copyFail'), ok ? 'success' : 'error');
+            }}
+          />
           <Divider />
-          <MenuRow icon={<LifeBuoy size={17} />} label="환불·구독 정책" onClick={() => setLegal('terms')} />
+          <MenuRow icon={<MessageCircleQuestion size={17} />} label={t('me.faq')} onClick={() => setFaqOpen(true)} />
+          <Divider />
+          <MenuRow icon={<LifeBuoy size={17} />} label={t('me.refund')} onClick={() => setLegal('terms')} />
           <Divider />
           <MenuRow
             icon={<Info size={17} />}
-            label="사업자·운영자 정보"
+            label={t('me.business')}
             onClick={() => setBusinessOpen(true)}
           />
         </section>
 
         <section className="card overflow-hidden">
-          <MenuRow icon={<FileText size={17} />} label="이용약관" onClick={() => setLegal('terms')} />
+          <MenuRow icon={<FileText size={17} />} label={t('me.terms')} onClick={() => setLegal('terms')} />
           <Divider />
-          <MenuRow icon={<ShieldCheck size={17} />} label="개인정보처리방침" onClick={() => setLegal('privacy')} />
+          <MenuRow icon={<ShieldCheck size={17} />} label={t('me.privacy')} onClick={() => setLegal('privacy')} />
         </section>
 
         <section className="card overflow-hidden">
-          <MenuRow icon={<UserRound size={17} />} label="로그아웃" onClick={logout} />
+          <MenuRow icon={<UserRound size={17} />} label={t('me.logout')} onClick={logout} />
           <Divider />
-          <MenuRow icon={<Trash2 size={17} />} label="회원 탈퇴 (계정 영구 삭제)" danger onClick={openDelete} />
+          <MenuRow icon={<Trash2 size={17} />} label={t('me.deleteAccount')} danger onClick={openDelete} />
         </section>
 
         {dataMode === 'demo' && (
@@ -320,32 +368,60 @@ export function SettingsScreen({
       <Modal open={faqOpen} onClose={() => setFaqOpen(false)} label="자주 묻는 질문">
         <h2 className="text-[17px] font-bold text-ink">자주 묻는 질문</h2>
         <div className="mt-3 space-y-2">
-          {[
-            {
-              q: '일정이 갑자기 사라졌어요',
-              a: '지금은 이 기기 브라우저에 임시 저장돼요. 브라우저 데이터를 지우면 함께 사라지니 마이페이지 → 일정 백업 파일 저장(JSON)으로 보관해 주세요. 복원은 백업 파일에서 복원으로 할 수 있어요.',
-            },
-            {
-              q: '친구 폰에서 공유 링크가 안 열려요',
-              a: '공유 시트에서 복사한 최신 링크를 보내 주세요. 링크 자체에 일정이 담겨 있어 다른 폰에서도 열려요. 좋아요·참여 확인 실시간 반영은 서버 연결 후 지원됩니다.',
-            },
-            {
-              q: 'PRO는 결제되나요?',
-              a: '지금은 결제 없는 무료 베타 체험이에요. 정식 출시 후 Google Play 인앱 결제로 전환되고, 가격·자동갱신·해지·환불 조건은 결제 화면에 표시됩니다.',
-            },
-            {
-              q: '영수증 스캔·AI 코스는 진짜인가요?',
-              a: '지금은 체험용 예시 결과예요. 실제 영수증 인식(OCR)과 AI 코스 생성은 서버 연동 후 제공되고, 그때까지는 화면에 (샘플 체험)으로 표시됩니다.',
-            },
-            {
-              q: '오프라인에서 볼 수 있나요?',
-              a: '한 번 연 일정은 기기에 저장돼 비행기 모드에서도 열려요. 공유 링크·좋아요처럼 서버가 필요한 기능은 연결 후 지원됩니다.',
-            },
-            {
-              q: '환불은 어떻게 받나요?',
-              a: '정식 출시 후에는 Google Play 정책에 따라 구매 후 7일 이내 청약철회가 가능하고, 마이페이지 → 구매 복원에서 결제 내역을 확인할 수 있어요. 그 전까지는 결제가 발생하지 않습니다.',
-            },
-          ].map((item) => (
+          {(getLang() === 'ko'
+            ? [
+                {
+                  q: '일정이 갑자기 사라졌어요',
+                  a: '지금은 이 기기 브라우저에 임시 저장돼요. 브라우저 데이터를 지우면 함께 사라지니 마이페이지 → 일정 백업 파일 저장(JSON)으로 보관해 주세요. 복원은 백업 파일에서 복원으로 할 수 있어요.',
+                },
+                {
+                  q: '친구 폰에서 공유 링크가 안 열려요',
+                  a: '공유 시트에서 복사한 최신 링크를 보내 주세요. 링크 자체에 일정이 담겨 있어 다른 폰에서도 열려요. 좋아요·참여 확인 실시간 반영은 서버 연결 후 지원됩니다.',
+                },
+                {
+                  q: 'PRO는 결제되나요?',
+                  a: '지금은 결제 없는 무료 베타 체험이에요. 정식 출시 후 Google Play 인앱 결제로 전환되고, 가격·자동갱신·해지·환불 조건은 결제 화면에 표시됩니다.',
+                },
+                {
+                  q: '영수증 스캔·AI 코스는 진짜인가요?',
+                  a: '지금은 체험용 예시 결과예요. 실제 영수증 인식(OCR)과 AI 코스 생성은 서버 연동 후 제공되고, 그때까지는 화면에 (샘플 체험)으로 표시됩니다.',
+                },
+                {
+                  q: '오프라인에서 볼 수 있나요?',
+                  a: '한 번 연 일정은 기기에 저장돼 비행기 모드에서도 열려요. 공유 링크·좋아요처럼 서버가 필요한 기능은 연결 후 지원됩니다.',
+                },
+                {
+                  q: '환불은 어떻게 받나요?',
+                  a: '정식 출시 후에는 Google Play 정책에 따라 구매 후 7일 이내 청약철회가 가능하고, 마이페이지 → 구매 복원에서 결제 내역을 확인할 수 있어요. 그 전까지는 결제가 발생하지 않습니다.',
+                },
+              ]
+            : [
+                {
+                  q: 'My plans suddenly disappeared',
+                  a: 'This demo stores plans in this browser. Clearing browser data erases them, so save a backup in My page → Save a backup file (JSON) and restore it from the same menu.',
+                },
+                {
+                  q: 'The share link will not open on my friend’s phone',
+                  a: 'Send the newest link copied from the share sheet. The plan itself travels inside the link, so it opens on another phone. Live likes and RSVPs arrive once the server is connected.',
+                },
+                {
+                  q: 'Will PRO charge me?',
+                  a: 'Not now — PRO is a free beta trial with no payment. Google Play billing arrives with the official release, and price, auto-renewal, cancellation and refund terms will be shown on the checkout screen.',
+                },
+                {
+                  q: 'Are receipt scan and AI courses real?',
+                  a: 'They return sample results for now. Real receipt OCR and AI course generation arrive with the server, and until then the screens are marked (sample).',
+                },
+                {
+                  q: 'Can I use it offline?',
+                  a: 'A plan you have opened is stored on the device and opens in airplane mode. Features that need the server, such as share links and likes, work after connecting.',
+                },
+                {
+                  q: 'How do refunds work?',
+                  a: 'After the official release you can request a refund within 7 days under Google Play policy, and check purchases in My page → Restore purchase. Nothing is charged before then.',
+                },
+              ]
+          ).map((item) => (
             <details key={item.q} className="rounded-xl border border-[#EEF1F5] p-3">
               <summary className="cursor-pointer text-[12.5px] font-bold text-ink">{item.q}</summary>
               <p className="mt-1.5 text-[11.5px] leading-relaxed text-ink-mute">{item.a}</p>

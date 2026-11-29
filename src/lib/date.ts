@@ -1,4 +1,12 @@
-const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
+import { getLang, t } from './i18n';
+
+const WEEKDAYS_KO = ['일', '월', '화', '수', '목', '금', '토'];
+const WEEKDAYS_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const MONTHS_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+function weekday(d: Date): string {
+  return getLang() === 'en' ? WEEKDAYS_EN[d.getDay()] : WEEKDAYS_KO[d.getDay()];
+}
 
 export function toISODate(d: Date): string {
   const y = d.getFullYear();
@@ -36,32 +44,35 @@ export function dday(start: string, end: string): { label: string; tone: 'upcomi
   const today = todayISO();
   const toStart = diffDays(today, start);
   const toEnd = diffDays(today, end);
-  if (toEnd < 0) return { label: '종료', tone: 'past' };
-  if (toStart > 0) return { label: `D-${toStart}`, tone: 'upcoming' };
-  if (toStart === 0) return { label: 'D-Day', tone: 'today' };
-  return { label: `여행 ${Math.abs(toStart) + 1}일차`, tone: 'ongoing' };
+  if (toEnd < 0) return { label: t('plan.past'), tone: 'past' };
+  if (toStart > 0) return { label: t('plan.dday', { n: toStart }), tone: 'upcoming' };
+  if (toStart === 0) return { label: t('plan.today'), tone: 'today' };
+  return { label: t('plan.ongoing', { n: Math.abs(toStart) + 1 }), tone: 'ongoing' };
 }
 
 export function formatDay(iso: string): string {
   const d = parseISO(iso);
-  return `${d.getMonth() + 1}월 ${d.getDate()}일 (${WEEKDAYS[d.getDay()]})`;
+  if (getLang() === 'en') return `${MONTHS_EN[d.getMonth()]} ${d.getDate()} (${weekday(d)})`;
+  return `${d.getMonth() + 1}월 ${d.getDate()}일 (${weekday(d)})`;
 }
 
 export function formatShort(iso: string): string {
   const d = parseISO(iso);
-  return `${d.getMonth() + 1}.${d.getDate()} (${WEEKDAYS[d.getDay()]})`;
+  if (getLang() === 'en') return `${MONTHS_EN[d.getMonth()]} ${d.getDate()} (${weekday(d)})`;
+  return `${d.getMonth() + 1}.${d.getDate()} (${weekday(d)})`;
 }
 
 export function formatRange(start: string, end: string): string {
   const nights = Math.max(0, diffDays(start, end));
+  if (nights === 0) return `${formatShort(start)} · ${t('plan.sameDay')}`;
   const base = `${formatShort(start)} ~ ${formatShort(end)}`;
-  if (nights === 0) return `${base} · 당일`;
-  return `${base} · ${nights}박 ${nights + 1}일`;
+  if (nights === 0) return `${base} · ${t('plan.sameDay')}`;
+  return `${base} · ${t('plan.nights', { nights, days: nights + 1 })}`;
 }
 
 export function nightLabel(start: string, end: string): string {
   const nights = Math.max(0, diffDays(start, end));
-  return nights === 0 ? '당일치기' : `${nights}박 ${nights + 1}일`;
+  return nights === 0 ? t('plan.sameDay') : t('plan.nights', { nights, days: nights + 1 });
 }
 
 export function monthDayLabel(iso: string): string {

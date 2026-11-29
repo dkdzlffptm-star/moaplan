@@ -1,5 +1,8 @@
+import { getLang } from './i18n';
+
 export function won(n: number): string {
   const v = Math.round(n);
+  if (getLang() === 'en') return `₩${v.toLocaleString('en-US')}`;
   return `${v.toLocaleString('ko-KR')}원`;
 }
 
@@ -8,9 +11,9 @@ export function wonCompact(n: number): string {
   if (v >= 10000) {
     const man = v / 10000;
     const text = man >= 10 ? Math.round(man).toLocaleString('ko-KR') : man.toFixed(1).replace(/\.0$/, '');
-    return `${text}만원`;
+    return getLang() === 'en' ? `₩${v.toLocaleString('en-US')}` : `${text}만원`;
   }
-  return `${v.toLocaleString('ko-KR')}원`;
+  return getLang() === 'en' ? `₩${v.toLocaleString('en-US')}` : `${v.toLocaleString('ko-KR')}원`;
 }
 
 export function uid(prefix = 'id'): string {

@@ -604,6 +604,12 @@ export const supabaseBackend: Backend = {
     if (error) throw error;
   },
 
+  async moveStash(id, boardId) {
+    const { data, error } = await client().from('stash_items').update({ board_id: boardId }).eq('id', id).select('*').single();
+    if (error) throw error;
+    return data as unknown as StashItem;
+  },
+
   async listTemplates() {
     const { data, error } = await client()
       .from('plans')

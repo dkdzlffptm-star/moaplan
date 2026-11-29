@@ -9,6 +9,8 @@ import { addDays, dayCount, formatRange, formatShort } from '../lib/date';
 import { copyText, won } from '../lib/format';
 import { navigate, sharePayloadCode, shareUrl } from '../lib/router';
 import { decodeShareSnapshot } from '../lib/sharePayload';
+import { categoryLabel, t, useLang } from '../lib/i18n';
+import { LanguageSwitch } from './LoginScreen';
 
 export function ShareScreen({
   slug,
@@ -20,6 +22,7 @@ export function ShareScreen({
   onBack: () => void;
 }) {
   const toast = useToast();
+  useLang();
   const [plan, setPlan] = useState<Plan | null>(null);
   const [items, setItems] = useState<PlanItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -33,6 +36,8 @@ export function ShareScreen({
   const [joining, setJoining] = useState(false);
   /** 데모에서 ?d= 스냅샷으로 열린 링크(서버에 없는 일정)인지 */
   const [fromLink, setFromLink] = useState(false);
+  /** 긴 일정이라 링크에 메모·좌표를 줄이거나 일부 장소를 빼고 담은 경우 */
+  const [linkTrim, setLinkTrim] = useState<{ trimmed: boolean; dropped: number } | null>(null);
 
   useEffect(() => {
     let alive = true;
@@ -55,6 +60,7 @@ export function ShareScreen({
             setPlan(snapshot.plan);
             setItems(snapshot.items);
             setFromLink(true);
+            if (snapshot.trimmed || snapshot.dropped > 0) setLinkTrim({ trimmed: snapshot.trimmed, dropped: snapshot.dropped });
             return;
           }
         }
@@ -143,12 +149,12 @@ export function ShareScreen({
     return (
       <div className="app-shell items-center justify-center px-6 text-center">
         <span className="text-[40px]">🔒</span>
-        <p className="mt-3 text-[16px] font-bold text-ink">공유가 종료된 일정이에요</p>
+        <p className="mt-3 text-[16px] font-bold text-ink">{t('share.publicOff')}</p>
         <p className="mt-1 text-[12.5px] leading-relaxed text-ink-mute">
-          링크가 오래되었거나 공개가 꺼져 있어요. 일정을 만든 분에게 새 링크를 요청해 주세요.
+          {t('share.publicOffDesc')}
         </p>
         <button type="button" className="btn-primary mt-5 max-w-[220px]" onClick={() => navigate('/')}>
-          모아플랜 둘러보기
+          {t('share.browse')}
         </button>
       </div>
     );
@@ -176,16 +182,17 @@ export function ShareScreen({
         </button>
         <button type="button" onClick={() => navigate('/')} className="flex items-center gap-1.5">
           <Logo size={24} />
-          <span className="text-[15px] font-extrabold text-ink">모아플랜</span>
+          <span className="text-[15px] font-extrabold text-ink">{t('app.name')}</span>
         </button>
-        <span className="ml-auto rounded-full bg-[#EEF5FF] px-2.5 py-1 text-[10.5px] font-bold text-brand">공유된 일정</span>
+        <span className="ml-auto rounded-full bg-[#EEF5FF] px-2.5 py-1 text-[10.5px] font-bold text-brand">{t('share.shared')}</span>
+        <LanguageSwitch className="ml-1 shrink-0" />
         {!user && (
           <button
             type="button"
             onClick={() => navigate('/login')}
             className="flex items-center gap-1 rounded-full bg-white px-2.5 py-1.5 text-[11px] font-bold text-ink-soft shadow-sm"
           >
-            <LogIn size={12} /> 로그인
+            <LogIn size={12} /> {t('share.signIn')}
           </button>
         )}
       </header>
@@ -199,7 +206,7 @@ export function ShareScreen({
             </span>
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-1 text-[10.5px] font-semibold text-white/75">
-                <Sparkles size={11} /> {plan.kind === 'travel' ? '여행 일정' : '일상 일정'}
+                <Sparkles size={11} /> {plan.kind === 'travel' ? t('share.travel') : t('share.daily')}
               </div>
               <h1 className="mt-1 text-[19px] font-extrabold leading-snug tracking-tight">{plan.title}</h1>
               <p className="mt-1 text-[11.5px] text-white/80">{formatRange(plan.start_date, plan.end_date)}</p>
@@ -209,7 +216,7 @@ export function ShareScreen({
                     <MapPin size={10} /> {plan.destination}
                   </span>
                 )}
-                <span>{items.length}개 장소</span>
+                <span>{t('share.places', { count: items.length })}</span>
                 <span className="inline-flex items-center gap-0.5">
                   <Heart size={10} /> {totalLikes}
                 </span>
@@ -221,14 +228,19 @@ export function ShareScreen({
 
         <section className="mt-2 rounded-2xl border border-brand-100 bg-white p-3.5 shadow-card" data-testid="share-link-mode">
           <p className="flex items-center gap-1 text-[12px] font-extrabold text-brand">
-            <Sparkles size={12} /> 링크로 받은 일정을 보고 있어요
+            <Sparkles size={12} /> {t('share.linkTitle')}
           </p>
           <p className="mt-1 text-[10.5px] leading-relaxed text-ink-mute">
-            일정 제목·날짜·장소·메모가 링크에 담겨 있어 다른 폰에서도 그대로 열려요. 숙소 비밀번호·바우처·정산 내역은 보내지 않아요.
+            {t('share.linkDesc1')}
           </p>
           <p className="mt-1 text-[10.5px] leading-relaxed text-ink-mute">
-            좋아요·참여 확인은 일정을 만든 사람과 서버로 연결되면 자동으로 반영돼요.
+            {t('share.linkDesc2')}
           </p>
+          {linkTrim && (
+            <p className="mt-1.5 rounded-lg bg-[#FFF9EC] px-2 py-1.5 text-[10px] leading-relaxed text-[#7A5A12]" data-testid="share-link-trim">
+              {t('share.linkTrim', { dropped: linkTrim.dropped })}
+            </p>
+          )}
         </section>
 
         {!fromLink && (
@@ -337,7 +349,7 @@ export function ShareScreen({
         <div className="mt-2 space-y-2">
           {dayItems.length === 0 && (
             <div className="rounded-2xl bg-white/70 px-5 py-10 text-center text-[12.5px] text-ink-mute">
-              이 날은 등록된 장소가 없어요.
+              {t('share.emptyDay')}
             </div>
           )}
           {dayItems.map((item) => {
@@ -350,7 +362,7 @@ export function ShareScreen({
                 </div>
                 <div className="min-w-0 flex-1">
                   <span className={`chip ${meta.badge}`}>
-                    {meta.emoji} {meta.label}
+                    {meta.emoji} {categoryLabel(item.category)}
                   </span>
                   <h3 className="mt-1 text-[14px] font-bold leading-snug text-ink">{item.title}</h3>
                   {item.memo && <p className="mt-0.5 text-[11.5px] leading-relaxed text-ink-mute">{item.memo}</p>}
@@ -393,10 +405,10 @@ export function ShareScreen({
             className="mt-2 flex items-center gap-1 text-[11.5px] font-semibold text-brand"
             onClick={async () => {
               const ok = await copyText(shareUrl(plan.share_slug));
-              toast.show(ok ? '공유 링크를 복사했어요.' : '복사에 실패했어요.', ok ? 'success' : 'error');
+              toast.show(ok ? t('share.copied') : t('share.copyFail'), ok ? 'success' : 'error');
             }}
           >
-            <Copy size={12} /> 링크 복사
+            <Copy size={12} /> {t('share.copyLink')}
           </button>
         </div>
       </main>
@@ -405,15 +417,15 @@ export function ShareScreen({
         <div className="safe-bottom w-full max-w-[480px] border-t border-[#EEF1F5] bg-white/95 px-4 pt-2.5 backdrop-blur-md">
           {isOwner ? (
             <button type="button" className="btn-primary" onClick={() => navigate(`/plan/${plan.id}`)}>
-              <Pencil size={16} /> 내 일정 편집하기
+              <Pencil size={16} /> {t('share.ctaEdit')}
             </button>
           ) : fromLink ? (
             <button type="button" className="btn-primary" onClick={() => navigate('/login')}>
-              <Sparkles size={16} /> 모아플랜 시작하고 내 일정 만들기
+              <Sparkles size={16} /> {t('share.ctaStart')}
             </button>
           ) : (
             <button type="button" className="btn-primary" onClick={() => setCopyOpen(true)}>
-              <Share2 size={16} /> 이 일정 내 일정으로 복사하기
+              <Share2 size={16} /> {t('share.ctaCopy')}
             </button>
           )}
         </div>

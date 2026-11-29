@@ -1,6 +1,7 @@
 import { Radio, Share2 } from 'lucide-react';
 import type { Plan, ShareGuest } from '../../types';
 import { GUEST_STATUS_META, LIVE_STATUSES } from '../../types';
+import { getLang, guestStatusLabel, liveStatusLabel, t, useLang } from '../../lib/i18n';
 
 export function LiveBar({
   plan,
@@ -17,25 +18,26 @@ export function LiveBar({
   onCycleGuest: (guestId: string) => void;
   onShift: (delta: number) => void;
 }) {
+  useLang();
   const sharedNames = new Set(guests.map((guest) => guest.name));
   const memberChips = members.filter((name) => !sharedNames.has(name));
 
   return (
-    <div className="rounded-2xl border border-rose-100 bg-white p-3 shadow-card" aria-label="약속 라이브">
+    <div className="rounded-2xl border border-rose-100 bg-white p-3 shadow-card" aria-label={t('live.title')}>
       <div className="mb-2 flex items-center justify-between gap-2">
         <span className="flex items-center gap-1 text-[12px] font-extrabold text-rose-600">
           <span className="h-2 w-2 animate-pulse rounded-full bg-rose-500" />
-          약속 라이브 (탭해 상태 변경)
+          {t('live.titleTap')}
         </span>
         <div className="flex shrink-0 items-center gap-1">
           <button type="button" onClick={() => onShift(-15)} className="rounded-lg bg-[#F2F4F6] px-2 py-1 text-[10px] font-bold text-ink-soft">
-            -15분
+            {t('live.minus')}
           </button>
           <button type="button" onClick={() => onShift(15)} className="rounded-lg bg-brand-50 px-2 py-1 text-[10px] font-bold text-brand">
-            +15분 밀기
+            {t('live.plus15')}
           </button>
           <button type="button" onClick={() => onShift(30)} className="rounded-lg bg-brand-50 px-2 py-1 text-[10px] font-bold text-brand">
-            +30분
+            {t('live.plus30')}
           </button>
         </div>
       </div>
@@ -55,9 +57,9 @@ export function LiveBar({
               type="button"
               onClick={() => onCycle(name)}
               className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold ${tone}`}
-              aria-label={`${name} 상태 변경 (현재 ${status})`}
+              aria-label={`${name}: ${liveStatusLabel(status)}`}
             >
-              {name}: {status}
+              {name}: {liveStatusLabel(status)}
             </button>
           );
         })}
@@ -66,7 +68,7 @@ export function LiveBar({
       {guests.length > 0 && (
         <div className="mt-2 rounded-xl bg-[#FAFBFC] p-2" data-testid="live-guests">
           <p className="mb-1.5 flex items-center gap-1 text-[10.5px] font-bold text-ink-soft">
-            <Share2 size={10} className="text-brand" /> 공유한 지인 {guests.length}명 · 실시간 반영
+            <Share2 size={10} className="text-brand" /> {t('live.guests', { n: guests.length })}
           </p>
           <div className="flex flex-wrap items-center gap-1.5">
             {guests.map((guest) => {
@@ -77,12 +79,12 @@ export function LiveBar({
                   type="button"
                   onClick={() => onCycleGuest(guest.id)}
                   className={`rounded-full border px-2.5 py-1 text-[10.5px] font-semibold ${meta.chip}`}
-                  aria-label={`${guest.name} 상태 변경 (현재 ${meta.label})`}
-                  title={`${guest.role} · 탭하면 상태가 바뀌어요`}
+                  aria-label={`${guest.name}: ${guestStatusLabel(guest.status)}`}
+                  title={guest.role}
                   data-testid="live-guest-chip"
                 >
                   <span className="mr-1 inline-block h-1.5 w-1.5 rounded-full align-middle" style={{ background: meta.dot }} />
-                  {guest.name}: {meta.label}
+                  {guest.name}: {guestStatusLabel(guest.status)}
                 </button>
               );
             })}
@@ -92,11 +94,14 @@ export function LiveBar({
 
       {memberChips.length === 0 && guests.length === 0 && (
         <span className="flex items-center gap-1 text-[11px] text-ink-mute">
-          <Radio size={11} /> 지인에게 공유하면 약속 라이브에 실시간으로 표시돼요.
+          <Radio size={11} /> {t('live.inviteHint')}
         </span>
       )}
       <p className="mt-1.5 text-[10px] text-ink-faint">
-        내 상태: {LIVE_STATUSES.join(' → ')} · 공유 지인: 공유됨 → 확인함 → 이동 중 → 도착
+        {t('live.myState', {
+          mine: LIVE_STATUSES.map((v) => liveStatusLabel(v)).join(' → '),
+          guests: getLang() === 'en' ? 'Shared → Confirmed → On the way → Arrived' : '공유됨 → 확인함 → 이동 중 → 도착',
+        })}
       </p>
     </div>
   );

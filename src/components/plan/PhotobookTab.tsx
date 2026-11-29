@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Camera, Download, MapPin, Trash2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Camera, Download, MapPin, Star, Trash2 } from 'lucide-react';
 import type { Plan, PlanItem, PlanPhoto } from '../../types';
 import { compressImageFile, makeSamplePhoto } from '../../lib/photobook';
 import { Sheet } from '../ui/Sheet';
@@ -24,6 +24,7 @@ export function PhotobookTab({
   openItemId,
   onOpenItemHandled,
   onSavePhotos,
+  onSetCover,
   onOpenPaywall,
 }: {
   plan: Plan;
@@ -33,6 +34,7 @@ export function PhotobookTab({
   openItemId?: string | null;
   onOpenItemHandled?: () => void;
   onSavePhotos: (photos: PlanPhoto[]) => Promise<boolean>;
+  onSetCover: (photoId: string | null) => void;
   onOpenPaywall: (headline: string) => void;
 }) {
   const toast = useToast();
@@ -40,6 +42,7 @@ export function PhotobookTab({
   const [uploadOpen, setUploadOpen] = useState(false);
   const [preselect, setPreselect] = useState<string | null>(null);
   const [viewing, setViewing] = useState<string | null>(null);
+  const [captionDraft, setCaptionDraft] = useState('');
 
   const totalOrig = photos.reduce((sum, p) => sum + (p.orig_kb || 3500), 0);
   const totalComp = photos.reduce((sum, p) => sum + (p.comp_kb || 140), 0);
@@ -77,6 +80,35 @@ export function PhotobookTab({
   }, [openItemId]);
 
   const shown = photos.find((p) => p.id === viewing) ?? null;
+
+  useEffect(() => {
+    setCaptionDraft(photos.find((p) => p.id === viewing)?.caption ?? '');
+  }, [viewing, photos]);
+
+  /** 사진을 포토북에서 뺄 때 대표사진이 가리키지 않도록 정리한다. */
+  const removePhoto = async (photo: PlanPhoto) => {
+    const next = photos.filter((p) => p.id !== photo.id);
+    if (plan.cover_photo_id === photo.id) onSetCover(next[0]?.id ?? null);
+    await onSavePhotos(next);
+    if (viewing === photo.id) setViewing(null);
+  };
+
+  /** 좌·우로 한 칸씩 순서를 바꾼다. */
+  const movePhoto = async (photo: PlanPhoto, dir: -1 | 1) => {
+    const arr = [...photos];
+    const idx = arr.findIndex((p) => p.id === photo.id);
+    const next = idx + dir;
+    if (idx < 0 || next < 0 || next >= arr.length) return;
+    [arr[idx], arr[next]] = [arr[next], arr[idx]];
+    await onSavePhotos(arr);
+  };
+
+  const saveCaption = async (photo: PlanPhoto) => {
+    const caption = captionDraft.trim().slice(0, 60);
+    if (caption === photo.caption) return;
+    await onSavePhotos(photos.map((p) => (p.id === photo.id ? { ...p, caption: caption || p.place_name } : p)));
+    toast.show('사진 설명을 저장했어요.');
+  };
 
   return (
     <div className="space-y-3 pb-4">
@@ -156,17 +188,44 @@ export function PhotobookTab({
                     <span>
                       {ph.uploader} · {ph.comp_kb}KB
                     </span>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        void onSavePhotos(photos.filter((p) => p.id !== ph.id));
-                        toast.show('사진을 포토북에서 삭제했어요.');
-                      }}
-                      className="flex items-center gap-0.5 text-[#D14343]"
-                      aria-label={`${ph.caption || ph.place_name} 삭제`}
-                    >
-                      <Trash2 size={10} /> 삭제
-                    </button>
+                    <span className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => void movePhoto(ph, -1)}
+                        className="p-1 text-ink-faint"
+                        aria-label={`${ph.caption || ph.place_name} 앞으로`}
+                      >
+                        <ArrowLeft size={11} />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void movePhoto(ph, 1)}
+                        className="p-1 text-ink-faint"
+                        aria-label={`${ph.caption || ph.place_name} 뒤로`}
+                      >
+                        <ArrowRight size={11} />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onSetCover(ph.id);
+                          toast.show('앨범 대표사진으로 지정했어요.', 'success');
+                        }}
+                        className={`p-1 ${plan.cover_photo_id === ph.id ? 'text-amber-500' : 'text-ink-faint'}`}
+                        aria-label={`${ph.caption || ph.place_name} 대표사진 지정`}
+                        aria-pressed={plan.cover_photo_id === ph.id}
+                      >
+                        <Star size={11} fill={plan.cover_photo_id === ph.id ? '#F59E0B' : 'none'} />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void removePhoto(ph)}
+                        className="flex items-center gap-0.5 text-[#D14343]"
+                        aria-label={`${ph.caption || ph.place_name} 삭제`}
+                      >
+                        <Trash2 size={10} /> 삭제
+                      </button>
+                    </span>
                   </div>
                 </div>
               </div>
@@ -210,7 +269,34 @@ export function PhotobookTab({
               </button>
             </div>
             {shown.data_url && <img src={shown.data_url} alt={shown.caption} className="max-h-[56vh] w-full rounded-2xl bg-[#F2F4F6] object-contain" />}
-            <p className="mt-2 px-1 text-[12px] font-medium text-ink-soft">{shown.caption}</p>
+            <label className="label mt-3" htmlFor="photo-caption">
+              사진 설명
+            </label>
+            <input
+              id="photo-caption"
+              className="input"
+              value={captionDraft}
+              maxLength={60}
+              placeholder="예) 첫날 저녁, 도톤보리"
+              onChange={(e) => setCaptionDraft(e.target.value)}
+              onBlur={() => void saveCaption(shown)}
+              data-testid="photo-caption-input"
+            />
+            <div className="mt-2 flex gap-2">
+              <button type="button" className="btn-ghost flex-1" onClick={() => void saveCaption(shown)}>
+                설명 저장
+              </button>
+              <button
+                type="button"
+                className="flex flex-1 items-center justify-center gap-1 rounded-xl bg-[#FFF8EC] py-2.5 text-[12px] font-bold text-[#8A5A12]"
+                onClick={() => {
+                  onSetCover(shown.id);
+                  toast.show('앨범 대표사진으로 지정했어요.', 'success');
+                }}
+              >
+                <Star size={13} /> 대표사진으로
+              </button>
+            </div>
           </div>
         )}
       </Modal>
@@ -246,6 +332,9 @@ function PhotoUploadSheet({
   const [caption, setCaption] = useState('');
   const [preview, setPreview] = useState<CompressedPreview | null>(null);
   const [busy, setBusy] = useState(false);
+  /** 사진 접근 권한을 요청하기 전에 이유를 먼저 설명한다(Play 심사 권장). */
+  const [permOpen, setPermOpen] = useState(false);
+  const permKey = 'moaplan.photoPermNotice.v1';
 
   useEffect(() => {
     if (!open) return;
@@ -357,7 +446,20 @@ function PhotoUploadSheet({
               e.target.value = '';
             }}
           />
-          <button type="button" onClick={() => fileRef.current?.click()} className="mb-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-[12px] font-bold text-white">
+          <button
+            type="button"
+            onClick={() => {
+              let seen = false;
+              try {
+                seen = localStorage.getItem(permKey) === 'done';
+              } catch {
+                seen = false;
+              }
+              if (seen) fileRef.current?.click();
+              else setPermOpen(true);
+            }}
+            className="mb-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-[12px] font-bold text-white"
+          >
             내 사진 선택 (자동 WebP 압축)
           </button>
           <p className="text-[11px] text-ink-mute">긴 변 {pro ? '1,920' : '1,080'}px · 품질 75%로 자동 압축돼요</p>
@@ -365,6 +467,35 @@ function PhotoUploadSheet({
             사진 없이 샘플 추억 카드로 테스트하기
           </button>
         </div>
+
+        <Modal open={permOpen} onClose={() => setPermOpen(false)} label="사진 접근 안내">
+          <h2 className="text-[16.5px] font-bold text-ink">사진 접근 권한이 필요해요</h2>
+          <p className="mt-1.5 text-[12px] leading-relaxed text-ink-mute">
+            고른 사진을 기기에서 WebP로 압축해 공용 포토북에 저장하려고 해요. 사진은 압축한 뒤 이 기기(또는 연결된 저장소)에만 저장되고,
+            동의하지 않으면 앨범 사진을 올릴 수 없어요(샘플 카드로 체험은 가능).
+          </p>
+          <div className="mt-4 flex gap-2">
+            <button type="button" className="btn-ghost flex-1" onClick={() => setPermOpen(false)}>
+              나중에
+            </button>
+            <button
+              type="button"
+              className="btn-primary flex-1 py-3 text-[13px]"
+              data-testid="photo-perm-continue"
+              onClick={() => {
+                try {
+                  localStorage.setItem(permKey, 'done');
+                } catch {
+                  /* 저장을 못 해도 이번에는 진행 */
+                }
+                setPermOpen(false);
+                window.setTimeout(() => fileRef.current?.click(), 120);
+              }}
+            >
+              계속하기
+            </button>
+          </div>
+        </Modal>
 
         {preview && (
           <div className="space-y-2 rounded-2xl bg-[#F7F8FA] p-3">
