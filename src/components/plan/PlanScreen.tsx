@@ -1344,9 +1344,10 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
           </div>
 
           <div className="rounded-xl bg-[#FFF8EC] p-3 text-[11px] leading-relaxed text-[#8A5A12]" data-testid="share-scope">
-            <p className="font-extrabold">링크에 담기는 정보</p>
-            <p className="mt-1">담김: 일정 제목·날짜·장소명·시간·메모·예상 비용·항공편·준비물</p>
-            <p>담기지 않음: 숙소 비밀번호(공용 정보)·바우처 예약번호·QR·정산 내역·투표·포토북</p>
+            <p className="font-extrabold">링크로 보이는 정보</p>
+            <p className="mt-1">수락 전 미리보기: 일정 제목·날짜·장소명·시간·메모·예상 비용</p>
+            <p>수락한 참여자만: 항공편·준비물·고정 공용 정보(숙소 비번 등)·약속 라이브</p>
+            <p>어디에도 담기지 않음: 바우처 예약번호·QR·정산 내역·투표·포토북</p>
             <p className="mt-1">민감한 메모는 장소 메모에 적지 말고 공용 정보에만 적어 주세요.</p>
           </div>
           {dataMode === 'demo' && (
