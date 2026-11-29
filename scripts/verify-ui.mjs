@@ -49,7 +49,10 @@ page.on('console', (msg) => {
 });
 page.on('pageerror', (err) => pageErrors.push(String(err)));
 page.on('requestfailed', (req) => {
-  failedRequests.push(`${req.method()} ${req.url()} — ${req.failure()?.errorText ?? ''}`);
+  const reason = req.failure()?.errorText ?? '';
+  // 지도 타일은 화면을 넘길 때 Leaflet 이 img 를 치우며 취소되는 것이 정상이다(ERR_ABORTED) — 실패로 세지 않는다.
+  if (req.resourceType() === 'image' && reason.includes('ERR_ABORTED')) return;
+  failedRequests.push(`${req.method()} ${req.url()} — ${reason}`);
 });
 
 async function settle(ms = 320) {

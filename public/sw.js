@@ -5,7 +5,7 @@
  * - 지도 타일 같은 외부 요청은 건드리지 않는다(오프라인 안내는 앱이 직접 표시).
  * - 새 버전이 설치되면 바로 활성화하고, 열려 있는 화면은 앱이 '새로고침' 배너로 알린다.
  */
-const VERSION = 'moaplan-v8';
+const VERSION = 'moaplan-v8.1';
 const SHELL = new URL('./', self.registration.scope).toString();
 const SHELL_INDEX = new URL('index.html', self.registration.scope).toString();
 

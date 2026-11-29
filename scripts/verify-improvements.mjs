@@ -398,16 +398,26 @@ try {
   record('v8 English 예산 단위(k KRW)', enUnit > 0 && enExploreTitle > 0, `단위 ${enUnit} · 제목 ${enExploreTitle}`);
   await shot('explore_budget_range_en');
 
-  // 26) 고해상도(레티나) 지도 타일 @2x
+  // 26) 지도 타일: API 키 없이 워터마크 없는 실제 지도
+  //     2026-11-29 CARTO 가 키를 요구하며 'API KEY REQUIRED' 워터마크 타일을 반환 → OpenStreetMap 으로 교체.
   await page.goto(`${BASE}/`, { waitUntil: 'networkidle' });
   await page.getByRole('heading', { name: /오사카 2박 3일/ }).click();
   await page.getByText('Day 1').first().waitFor({ timeout: 10000 });
   await page.waitForTimeout(1500);
-  const tileSrcs = await page.evaluate(() =>
-    [...document.querySelectorAll('img.leaflet-tile')].map((img) => img.getAttribute('src') ?? ''),
+  const tileShot = await page.evaluate(() =>
+    [...document.querySelectorAll('img.leaflet-tile')].map((img) => ({
+      src: img.getAttribute('src') ?? '',
+      w: img.naturalWidth,
+    })),
   );
-  const retina = tileSrcs.filter((src) => src.includes('@2x'));
-  record('v8 지도 레티나(@2x) 타일', retina.length > 0, `타일 ${tileSrcs.length}개 중 @2x ${retina.length}개`);
+  const osmTiles = tileShot.filter((t) => t.src.includes('tile.openstreetmap'));
+  const cartoTiles = tileShot.filter((t) => t.src.includes('cartocdn'));
+  const mapTilesState = await page.locator('[data-map-tiles]').first().getAttribute('data-map-tiles').catch(() => null);
+  record(
+    'v8.1 지도 타일 무키·워터마크 없음',
+    mapTilesState === 'ok' && osmTiles.length >= 4 && cartoTiles.length === 0 && osmTiles.every((t) => t.w === 256),
+    `tiles=${mapTilesState} · OSM ${osmTiles.length}/${tileShot.length} · CARTO ${cartoTiles.length}`,
+  );
 
   // 27) 다크모드 전환 + 입력 color-scheme
   await page.goto(`${BASE}/me`, { waitUntil: 'networkidle' });

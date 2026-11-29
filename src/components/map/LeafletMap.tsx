@@ -6,8 +6,8 @@ import { useTranslate } from '../../lib/i18n';
 
 /**
  * 실제 도로·강·지명이 보이는 Leaflet 지도.
- * - 타일: CARTO Voyager @2x(레티나) → Esri World Street → OpenStreetMap 1x 폴백 체인.
- *   `detectRetina: true`라 고해상도 폰에서는 `@2x` 타일을 받아 글자·도로가 또렷하다.
+ * - 타일: OpenStreetMap(한글 지명) → OpenStreetMap France → Esri World Street 폴백 체인(모두 API 키 없음).
+ *   `detectRetina: true`라 고해상도 폰에서는 한 단계 높은 확대 타일을 절반 크기로 그려 선·글자가 또렷하다.
  * - 타일을 다 못 불러오면 도로 패턴 폴백 배경 위에 핀·동선은 그대로 보인다.
  * - 마커는 divIcon 이라 번들러에서 기본 아이콘 경로 문제가 없다.
  */
@@ -140,7 +140,7 @@ export function LeafletMap({
         keepBuffer: 4,
       });
 
-    // 타일 서버가 막히면 다음 소스로 넘어간다(CARTO @2x → Esri → OSM).
+    // 타일 서버가 막히면 다음 소스로 넘어간다(OSM → OSM France → Esri).
     let sourceIndex = 0;
     let errorCount = 0;
     let active = makeLayer(TILE_SOURCES[sourceIndex]);

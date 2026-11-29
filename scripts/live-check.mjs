@@ -245,9 +245,11 @@ try {
   await page.getByText('Day 1').first().waitFor({ timeout: 10000 });
   await page.waitForTimeout(1500);
   const liveTiles = await page.evaluate(() =>
-    [...document.querySelectorAll('img.leaflet-tile')].map((img) => img.getAttribute('src') ?? ''),
+    [...document.querySelectorAll('img.leaflet-tile')].map((img) => ({ src: img.getAttribute('src') ?? '', w: img.naturalWidth })),
   );
-  record('라이브 레티나(@2x) 지도 타일', liveTiles.some((src) => src.includes('@2x')), `${liveTiles.length}개 타일`);
+  const liveOsm = liveTiles.filter((t) => t.src.includes('tile.openstreetmap') && t.w === 256);
+  const liveCarto = liveTiles.filter((t) => t.src.includes('cartocdn'));
+  record('라이브 지도 타일 무키·워터마크 없음', liveOsm.length >= 4 && liveCarto.length === 0, `OSM ${liveOsm.length}/${liveTiles.length} · CARTO ${liveCarto.length}`);
 
   await page.goto(`${BASE}/#/me`, { waitUntil: 'networkidle' });
   await page.getByTestId('settings-theme-dark').click();

@@ -7,7 +7,7 @@
 - 앱 이름: `모아플랜`
 - **웹에서 바로 체험**: <https://dkdzlffptm-star.github.io/moaplan/> (GitHub Pages 배포본)
 - 기술: React 18 + Vite + TypeScript + Tailwind CSS + dnd-kit + Supabase + Capacitor 8
-- 지금 상태: **v8 — 제미나이 4차 상용 QA 반영** — 한국어/English 전환(v7)에 이어 v8에서 ①코스 퍼가기 **예산 범위 직접 입력**(한국어 만원·English k KRW), ②지도 **레티나(@2x) 고해상도 타일** + Google Maps 어댑터, ③여행 날씨·항공편·정산·포토북·보관함·퍼가기까지 **잔여 한글 문구 i18n 마감**(영문 정산 복사문 포함), ④다크모드(라이트/다크/시스템), ⑤PWA 오프라인 캐시·새 버전 배너, ⑥차등 정산 금액 정리, ⑦백업 JSON 복원 검증, ⑧공유 링크에서 빠진 장소 수신자 안내, ⑨연속 삭제 실행 취소 시 복원된 Day 안내, ⑩포토북 대표사진을 홈 카드 썸네일로 연결을 반영했습니다. 실서버(Supabase·Gemini Edge Functions)·Play 결제(RevenueCat) 연동은 출시 전 남은 일입니다.
+- 지금 상태: **v8.1 — 지도 타일 긴급 교체** (CARTO API 키 워터마크 → OpenStreetMap) + 제미나이 4차 상용 QA 반영 — 한국어/English 전환(v7)에 이어 v8에서 ①코스 퍼가기 **예산 범위 직접 입력**(한국어 만원·English k KRW), ②지도 **타일 폴백 + Google Maps 어댑터**, ③여행 날씨·항공편·정산·포토북·보관함·퍼가기까지 **잔여 한글 문구 i18n 마감**(영문 정산 복사문 포함), ④다크모드(라이트/다크/시스템), ⑤PWA 오프라인 캐시·새 버전 배너, ⑥차등 정산 금액 정리, ⑦백업 JSON 복원 검증, ⑧공유 링크에서 빠진 장소 수신자 안내, ⑨연속 삭제 실행 취소 시 복원된 Day 안내, ⑩포토북 대표사진을 홈 카드 썸네일로 연결을 반영했습니다. 실서버(Supabase·Gemini Edge Functions)·Play 결제(RevenueCat) 연동은 출시 전 남은 일입니다.
 - 최신 제미나이 개선사항 정리: [`GEMINI_UPDATES.md`](GEMINI_UPDATES.md)
 
 | 홈 | 타임라인 | N빵 정산 |
@@ -22,12 +22,12 @@
 
 ## 지도 설정 (고해상도 타일 · Google Maps 선택)
 
-지도는 **키 없이도** 고해상도로 동작하고, 키를 넣으면 Google Maps로 바뀝니다. 화면 코드는 항상 `<MapView>` 하나만 쓰므로 나중에 제공자를 바꿔도 다른 화면은 그대로입니다.
+지도는 **키 없이도** 동작하고, 키를 넣으면 Google Maps로 바뀝니다. 화면 코드는 항상 `<MapView>` 하나만 쓰므로 나중에 제공자를 바꿔도 다른 화면은 그대로입니다.
 
 | 설정 | 지도 | 비고 |
 | --- | --- | --- |
-| (기본) 키 없음 | CARTO Voyager **@2x 레티나 타일** → Esri World Street → OpenStreetMap 1x 자동 폴백 | 고해상도 폰에서 도로·글자가 선명. `detectRetina: true`, `maxZoom 19` 고정 |
-| `VITE_GOOGLE_MAPS_API_KEY` 설정 | Google Maps JS API | 스크립트가 차단·실패하면 자동으로 레티나 타일로 되돌아감 |
+| (기본) 키 없음 | OpenStreetMap(한글 지명) → OpenStreetMap France → Esri World Street 자동 폴백 | 2026-11-29 CARTO 가 API 키를 요구해(워터마크) 체인에서 제외. `maxZoom 19` 고정 |
+| `VITE_GOOGLE_MAPS_API_KEY` 설정 | Google Maps JS API | 스크립트가 차단·실패하면 자동으로 타일 지도로 되돌아감 |
 
 ```bash
 # .env  (저장소에는 키를 커밋하지 마세요)
@@ -41,7 +41,7 @@ VITE_GOOGLE_MAPS_API_KEY=AIza...
 3. 애플리케이션 제한 – Android 앱: 패키지 `com.moaplan.app` + 릴리스 SHA-1 지문
 4. 결제 → **일일 할당량 상한** 설정(예: 하루 1,000회)으로 예상치 못한 과금 차단
 
-키·도메인 제한이 없으면 타인이 키를 복사해 호출할 수 있습니다. 설정 전에는 키 없이(레티나 타일) 배포하는 편이 안전합니다.
+키·도메인 제한이 없으면 타인이 키를 복사해 호출할 수 있습니다. 설정 전에는 키 없이(OpenStreetMap 타일) 배포하는 편이 안전합니다.
 
 ---
 
@@ -139,7 +139,8 @@ npm run preview     # 빌드 결과를 http://localhost:4173 에서 확인
 
 ---
 
-> **지도 타일 참고**: API 키 없이 쓰도록 OpenStreetMap 표준 타일(실패 시 Esri World Street Map)을 사용합니다.
+> **지도 타일 참고**: API 키 없이 쓰도록 OpenStreetMap 표준 타일(실패 시 OpenStreetMap France → Esri World Street Map)을 사용합니다.
+> 2026-11-29 CARTO Voyager 타일이 API 키를 요구하며 "API KEY REQUIRED" 워터마크를 돌려주기 시작해 체인에서 뺐고, Esri World Street 은 한국 14단계 이상 도로 데이터가 없어 "Map data not yet available" 회색 타일이 나와 1순위로 쓰지 않습니다.
 > 개인·프로토타입 사용에는 충분하지만, 스토어 출시로 사용자가 늘면 OSM 타일 사용 정책(대량 요청 제한)에 맞춰
 > MapTiler·Carto·Stadia 등 키 기반 타일 제공자로 바꾸는 것을 권장합니다. (`src/components/map/LeafletMap.tsx` 한 곳만 수정)
 
@@ -180,7 +181,7 @@ work/moaplan/
 │  │  ├─ stash/StashScreen.tsx      # 공동 던져두기 보드·코스 조합
 │  │  ├─ explore/ExploreScreen.tsx  # 공개 코스 템플릿 퍼가기
 │  │  ├─ map/
-│  │  │  ├─ LeafletMap.tsx   # 실제 지도(OpenStreetMap 타일 + Esri 폴백, 번호 핀·동선·팝업)
+│  │  │  ├─ LeafletMap.tsx   # 실제 지도(OpenStreetMap 타일 + 폴백, 번호 핀·동선·팝업)
 │  │  │  └─ MapPickerSheet.tsx # 지도에서 장소 추가(탭·OSM 검색·주변 추천, 일정/보관함 공용)
 │  │  ├─ plan/
 │  │  │  ├─ PlanScreen.tsx    # 헤더(PDF·공유)·Day 탭·4개 서브 탭·모달 오케스트레이션
