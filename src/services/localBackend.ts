@@ -464,6 +464,33 @@ export function createLocalBackend(): Backend {
       return member;
     },
 
+    async renameMember(planId, memberId, name) {
+      const state = readState();
+      const trimmed = name.trim();
+      if (!trimmed) throw new Error('이름을 입력해 주세요.');
+      const members = state.members.map((m) => (m.plan_id === planId && m.id === memberId ? { ...m, name: trimmed } : m));
+      writeState({ ...state, members });
+      const member = members.find((m) => m.id === memberId);
+      if (!member) throw new Error('참여자를 찾을 수 없어요.');
+      return member;
+    },
+
+    async deleteMember(planId, memberId) {
+      const state = readState();
+      const expenses = state.expenses
+        .filter((e) => !(e.plan_id === planId && e.payer_id === memberId))
+        .map((e) =>
+          e.plan_id === planId && e.participant_ids.includes(memberId)
+            ? { ...e, participant_ids: e.participant_ids.filter((id) => id !== memberId) }
+            : e,
+        );
+      writeState({
+        ...state,
+        members: state.members.filter((m) => m.id !== memberId),
+        expenses,
+      });
+    },
+
     async inviteGuest(planId, name, role) {
       const state = readState();
       const plan = state.plans.find((p) => p.id === planId);
@@ -656,13 +683,24 @@ export function createLocalBackend(): Backend {
       const existing = state.templates.find((t) => t.plan.id === planId);
       const items = sortItems(state.items.filter((i) => i.plan_id === planId));
       if (existing) return existing;
+      // 공개 발행본에는 민감정보(숙소 비밀번호·바우처·정산·투표·포토북)를 담지 않는다.
       const template: PublicTemplate = {
         id: uid('tpl'),
         author: currentUserName(),
         clones: 1,
         tags: [plan.destination || '추천', plan.kind === 'travel' ? '여행코스' : '일상데이트', '내공개코스'],
-        plan: { ...plan, is_public_template: true, clones_count: 1 },
-        items,
+        plan: {
+          ...plan,
+          is_public_template: true,
+          clones_count: 1,
+          pinned_info: [],
+          polls: [],
+          photos: [],
+          live_status: {},
+          share_guests: [],
+          budget_krw: 0,
+        },
+        items: items.map((item) => ({ ...item, voucher: null })),
       };
       writeState({
         ...state,

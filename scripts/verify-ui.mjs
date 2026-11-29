@@ -402,7 +402,9 @@ try {
   await page.getByRole('button', { name: /공유/ }).first().click();
   await page.getByText('일정 공유').waitFor({ timeout: 5000 });
   await page.getByRole('button', { name: /공개 템플릿으로 발행/ }).click();
-  await page.getByText(/공개 템플릿으로 발행/).first().waitFor({ timeout: 6000 });
+  await page.getByText('공개 발행 미리보기').waitFor({ timeout: 6000 });
+  await page.getByTestId('publish-confirm').click();
+  await page.waitForTimeout(600);
   record('공개 코스 템플릿 발행', true);
   await closeSheet();
 

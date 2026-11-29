@@ -25,6 +25,7 @@ import {
   Plus,
   RefreshCw,
   Ticket,
+  Trash2,
   TriangleAlert,
 } from 'lucide-react';
 import { CATEGORY_META, type Plan, type PlanItem } from '../../types';
@@ -75,12 +76,14 @@ function SortableItem({
   item,
   idx,
   onEdit,
+  onDelete,
   actions,
 }: {
   plan: Plan;
   item: PlanItem;
   idx: number;
   onEdit: (item: PlanItem) => void;
+  onDelete: (item: PlanItem) => void;
   actions: TimelineActions;
 }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: item.id });
@@ -114,7 +117,7 @@ function SortableItem({
         <div className="flex items-center gap-1">
           <button
             type="button"
-            className="drag-handle -ml-1.5 -mt-0.5 rounded-md p-1.5 text-ink-faint active:bg-[#F2F4F6]"
+            className="drag-handle -ml-1.5 -mt-0.5 rounded-md p-2 text-ink-faint active:bg-[#F2F4F6]"
             aria-label={`${item.title} 순서 변경 핸들`}
             {...attributes}
             {...listeners}
@@ -135,14 +138,25 @@ function SortableItem({
               <Ticket size={10} /> 바우처
             </button>
           )}
-          <button
-            type="button"
-            onClick={() => onEdit(item)}
-            className="ml-auto shrink-0 rounded-md p-1.5 text-ink-faint active:bg-[#F2F4F6]"
-            aria-label={`${item.title} 수정`}
-          >
-            <Pencil size={12} />
-          </button>
+          <span className="ml-auto flex shrink-0 items-center">
+            <button
+              type="button"
+              onClick={() => onDelete(item)}
+              className="rounded-md p-2 text-ink-faint active:bg-[#FFF1F2] active:text-[#D14343]"
+              aria-label={`${item.title} 삭제`}
+              data-testid="timeline-item-delete"
+            >
+              <Trash2 size={12} />
+            </button>
+            <button
+              type="button"
+              onClick={() => onEdit(item)}
+              className="rounded-md p-2 text-ink-faint active:bg-[#F2F4F6]"
+              aria-label={`${item.title} 수정`}
+            >
+              <Pencil size={12} />
+            </button>
+          </span>
         </div>
 
         <button type="button" onClick={() => onEdit(item)} className="mt-1 block w-full text-left">
@@ -157,9 +171,9 @@ function SortableItem({
               )}
             </div>
           )}
-          {item.memo && <p className="mt-1 line-clamp-2 text-[11.5px] leading-relaxed text-ink-mute">{item.memo}</p>}
+          {item.memo && <p className="mt-1 line-clamp-2 text-[12px] leading-relaxed text-ink-mute">{item.memo}</p>}
           {(item.address || item.cost > 0) && (
-            <div className="mt-1 flex items-center gap-2 text-[10.5px] text-ink-faint">
+            <div className="mt-1 flex items-center gap-2 text-[11.5px] text-ink-faint">
               {item.address && (
                 <span className="flex min-w-0 items-center gap-0.5">
                   <MapPin size={9} className="shrink-0" />
@@ -175,7 +189,7 @@ function SortableItem({
           <button
             type="button"
             onClick={() => actions.onLike(item)}
-            className="flex min-h-[30px] items-center gap-1 rounded-lg bg-[#F7F8FA] px-2.5 py-1.5 text-[11px] font-semibold text-ink-soft"
+            className="flex min-h-[36px] items-center gap-1 rounded-lg bg-[#F7F8FA] px-2.5 py-1.5 text-[11.5px] font-semibold text-ink-soft"
             aria-label={`${item.title} 좋아요`}
           >
             <Heart size={11} /> {item.likes}
@@ -183,14 +197,14 @@ function SortableItem({
           <button
             type="button"
             onClick={() => actions.onOpenPlanB(item)}
-            className="flex min-h-[30px] items-center gap-1 rounded-lg bg-indigo-50 px-2.5 py-1.5 text-[11px] font-bold text-indigo-600"
+            className="flex min-h-[36px] items-center gap-1 rounded-lg bg-indigo-50 px-2.5 py-1.5 text-[11.5px] font-bold text-indigo-600"
           >
             <RefreshCw size={11} /> 플랜 B
           </button>
           <button
             type="button"
             onClick={() => actions.onOpenVoucher(item)}
-            className="flex min-h-[30px] items-center gap-1 rounded-lg bg-[#F7F8FA] px-2.5 py-1.5 text-[11px] font-semibold text-ink-soft"
+            className="flex min-h-[36px] items-center gap-1 rounded-lg bg-[#F7F8FA] px-2.5 py-1.5 text-[11.5px] font-semibold text-ink-soft"
           >
             <Ticket size={11} /> {item.voucher ? 'QR' : '바우처+'}
           </button>
@@ -206,7 +220,7 @@ function SortableItem({
               href={mapUrl('kakao', query, coords)}
               target="_blank"
               rel="noreferrer"
-              className="flex min-h-[30px] items-center rounded-lg bg-[#FEE500]/80 px-2 py-1.5 text-[10.5px] font-bold text-[#5B4A00]"
+              className="flex min-h-[36px] items-center rounded-lg bg-[#FEE500]/80 px-2.5 py-1.5 text-[11px] font-bold text-[#5B4A00]"
             >
               카카오
             </a>
@@ -214,7 +228,7 @@ function SortableItem({
               href={mapUrl('google', query, coords)}
               target="_blank"
               rel="noreferrer"
-              className="flex min-h-[30px] items-center rounded-lg bg-brand-50 px-2 py-1.5 text-[10.5px] font-bold text-brand"
+              className="flex min-h-[36px] items-center rounded-lg bg-brand-50 px-2.5 py-1.5 text-[11px] font-bold text-brand"
             >
               구글
             </a>
@@ -238,6 +252,7 @@ export function TimelineTab({
   onSwitchVoter,
   days,
   onEdit,
+  onDelete,
   onAdd,
   onReorder,
   actions,
@@ -254,6 +269,7 @@ export function TimelineTab({
   onSwitchVoter?: (name: string) => void;
   days?: number;
   onEdit: (item: PlanItem) => void;
+  onDelete: (item: PlanItem) => void;
   onAdd: () => void;
   onReorder: (orderedIds: string[]) => void;
   actions: TimelineActions;
@@ -367,7 +383,7 @@ export function TimelineTab({
               <div>
                 {local.map((item, idx) => (
                   <div key={item.id}>
-                    <SortableItem plan={plan} item={item} idx={idx} onEdit={onEdit} actions={actions} />
+                    <SortableItem plan={plan} item={item} idx={idx} onEdit={onEdit} onDelete={onDelete} actions={actions} />
                     {idx < local.length - 1 && (
                       <div className="flex items-center justify-center gap-1.5 py-0.5 pl-[46px] text-[10.5px] text-ink-mute">
                         <span className="h-3 border-l-2 border-dashed border-brand-200" />

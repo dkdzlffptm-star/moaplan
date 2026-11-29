@@ -9,6 +9,9 @@ import {
   Download,
   FileText,
   Info,
+  LifeBuoy,
+  Mail,
+  MessageCircleQuestion,
   RefreshCw,
   ShieldCheck,
   Trash2,
@@ -51,6 +54,8 @@ export function SettingsScreen({
   const [confirmText, setConfirmText] = useState('');
   const [deleting, setDeleting] = useState(false);
   const [stats, setStats] = useState<{ plans: number; items: number }>({ plans: 0, items: 0 });
+  const [faqOpen, setFaqOpen] = useState(false);
+  const [businessOpen, setBusinessOpen] = useState(false);
   const backupRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
@@ -258,7 +263,29 @@ export function SettingsScreen({
             }
           />
           <Divider />
-          <MenuRow icon={<Info size={17} />} label="앱 버전" value="0.2.0 (v4 기능)" onClick={() => undefined} />
+          <MenuRow icon={<Info size={17} />} label="앱 버전" value="0.2.1 (v6 QA 반영)" onClick={() => undefined} />
+        </section>
+
+        <section className="card overflow-hidden">
+          <div className="px-4 pb-1 pt-3 text-[10.5px] font-extrabold tracking-wide text-ink-faint">고객센터</div>
+          <MenuRow
+            icon={<Mail size={17} />}
+            label="1:1 문의 (이메일)"
+            value="24시간 접수"
+            onClick={() => {
+              window.location.href = 'mailto:dkdzlffptm@gmail.com?subject=' + encodeURIComponent('[모아플랜] 문의');
+            }}
+          />
+          <Divider />
+          <MenuRow icon={<MessageCircleQuestion size={17} />} label="자주 묻는 질문 (FAQ)" onClick={() => setFaqOpen(true)} />
+          <Divider />
+          <MenuRow icon={<LifeBuoy size={17} />} label="환불·구독 정책" onClick={() => setLegal('terms')} />
+          <Divider />
+          <MenuRow
+            icon={<Info size={17} />}
+            label="사업자·운영자 정보"
+            onClick={() => setBusinessOpen(true)}
+          />
         </section>
 
         <section className="card overflow-hidden">
@@ -280,12 +307,76 @@ export function SettingsScreen({
             설정하면 로그인과 데이터가 서버에 저장되고, 여러 기기에서 같은 일정을 볼 수 있어요.
           </p>
         )}
-        <p className="pb-2 text-center text-[10.5px] text-ink-faint">© 2026 MoaPlan · 문의 dkdzlffptm@gmail.com</p>
+        <div className="px-1 pb-2 text-center text-[10px] leading-relaxed text-ink-faint">
+          <p>© 2026 MoaPlan · 운영 박성우 · 문의 dkdzlffptm@gmail.com</p>
+          <p className="mt-0.5">사업자등록번호·통신판매업 신고는 정식 출시 전 등록 후 표기됩니다.</p>
+        </div>
       </main>
 
       <BottomNav active="me" />
       <LegalModal open={legal !== null} docId={legal ?? 'privacy'} onClose={() => setLegal(null)} />
       <ProModal open={proOpen} onClose={() => setProOpen(false)} />
+
+      <Modal open={faqOpen} onClose={() => setFaqOpen(false)} label="자주 묻는 질문">
+        <h2 className="text-[17px] font-bold text-ink">자주 묻는 질문</h2>
+        <div className="mt-3 space-y-2">
+          {[
+            {
+              q: '일정이 갑자기 사라졌어요',
+              a: '지금은 이 기기 브라우저에 임시 저장돼요. 브라우저 데이터를 지우면 함께 사라지니 마이페이지 → 일정 백업 파일 저장(JSON)으로 보관해 주세요. 복원은 백업 파일에서 복원으로 할 수 있어요.',
+            },
+            {
+              q: '친구 폰에서 공유 링크가 안 열려요',
+              a: '공유 시트에서 복사한 최신 링크를 보내 주세요. 링크 자체에 일정이 담겨 있어 다른 폰에서도 열려요. 좋아요·참여 확인 실시간 반영은 서버 연결 후 지원됩니다.',
+            },
+            {
+              q: 'PRO는 결제되나요?',
+              a: '지금은 결제 없는 무료 베타 체험이에요. 정식 출시 후 Google Play 인앱 결제로 전환되고, 가격·자동갱신·해지·환불 조건은 결제 화면에 표시됩니다.',
+            },
+            {
+              q: '영수증 스캔·AI 코스는 진짜인가요?',
+              a: '지금은 체험용 예시 결과예요. 실제 영수증 인식(OCR)과 AI 코스 생성은 서버 연동 후 제공되고, 그때까지는 화면에 (샘플 체험)으로 표시됩니다.',
+            },
+            {
+              q: '오프라인에서 볼 수 있나요?',
+              a: '한 번 연 일정은 기기에 저장돼 비행기 모드에서도 열려요. 공유 링크·좋아요처럼 서버가 필요한 기능은 연결 후 지원됩니다.',
+            },
+            {
+              q: '환불은 어떻게 받나요?',
+              a: '정식 출시 후에는 Google Play 정책에 따라 구매 후 7일 이내 청약철회가 가능하고, 마이페이지 → 구매 복원에서 결제 내역을 확인할 수 있어요. 그 전까지는 결제가 발생하지 않습니다.',
+            },
+          ].map((item) => (
+            <details key={item.q} className="rounded-xl border border-[#EEF1F5] p-3">
+              <summary className="cursor-pointer text-[12.5px] font-bold text-ink">{item.q}</summary>
+              <p className="mt-1.5 text-[11.5px] leading-relaxed text-ink-mute">{item.a}</p>
+            </details>
+          ))}
+        </div>
+        <a
+          href="mailto:dkdzlffptm@gmail.com?subject=%5B%EB%AA%A8%EC%95%84%ED%94%8C%EB%9E%9C%5D%20%EB%AC%B8%EC%9D%98"
+          className="btn-primary mt-4 flex w-full items-center justify-center gap-1 py-3 text-[13px]"
+        >
+          <Mail size={15} /> 답을 못 찾았어요 · 1:1 문의
+        </a>
+      </Modal>
+
+      <Modal open={businessOpen} onClose={() => setBusinessOpen(false)} label="사업자 정보">
+        <h2 className="text-[17px] font-bold text-ink">운영자 정보</h2>
+        <div className="mt-3 space-y-1.5 rounded-xl bg-[#F7F8FA] p-3 text-[12px] leading-relaxed text-ink-soft">
+          <p>서비스명: 모아플랜 (MoaPlan)</p>
+          <p>운영: 박성우</p>
+          <p>고객센터: dkdzlffptm@gmail.com</p>
+          <p>사업자등록번호: 정식 출시 전 등록 예정</p>
+          <p>통신판매업 신고: 정식 출시 전 등록 예정</p>
+          <p>주소: 정식 출시 전 등록 예정</p>
+        </div>
+        <p className="mt-2 text-[10.5px] leading-relaxed text-ink-faint">
+          스토어 출시 전에 사업자등록·통신판매업 신고 정보를 채워 넣어야 심사에 문제가 없어요.
+        </p>
+        <button type="button" className="btn-primary mt-4 w-full py-3 text-[13px]" onClick={() => setBusinessOpen(false)}>
+          확인
+        </button>
+      </Modal>
 
       <Modal
         open={deleteOpen}

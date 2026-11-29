@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ChevronLeft, Compass, Link2, MapPin, RotateCcw, Search, Sparkles, X } from 'lucide-react';
+import { ChevronLeft, Compass, Flag, Link2, MapPin, MoreVertical, RotateCcw, Search, ShieldOff, Sparkles, X } from 'lucide-react';
 import { db } from '../../services/db';
 import { useToast } from '../ui/Toast';
+import { Modal } from '../ui/Modal';
 import { BottomNav } from '../BottomNav';
 import { navigate } from '../../lib/router';
 import { copyText, won, wonCompact } from '../../lib/format';
@@ -84,6 +85,32 @@ export function ExploreScreen({ onBack }: { onBack: () => void }) {
   const [duration, setDuration] = useState<DurationFilter>('all');
   const [budget, setBudget] = useState<BudgetFilter>('all');
   const [sort, setSort] = useState<SortKey>('popular');
+  /** 신고·작성자 숨기기 (서버 신고 테이블 연결 전에는 이 기기에서 숨긴다) */
+  const [safetyTarget, setSafetyTarget] = useState<PublicTemplate | null>(null);
+  const [reportReason, setReportReason] = useState('부적절한 내용');
+  const [safety, setSafety] = useState<{ reported: string[]; authors: string[] }>({ reported: [], authors: [] });
+  const safetyKey = 'moaplan.explore.safety';
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(safetyKey);
+      if (raw) {
+        const parsed = JSON.parse(raw) as { reported?: string[]; authors?: string[] };
+        setSafety({ reported: parsed.reported ?? [], authors: parsed.authors ?? [] });
+      }
+    } catch {
+      /* ignore */
+    }
+  }, []);
+
+  const persistSafety = (next: { reported: string[]; authors: string[] }) => {
+    setSafety(next);
+    try {
+      localStorage.setItem(safetyKey, JSON.stringify(next));
+    } catch {
+      /* ignore */
+    }
+  };
 
   useEffect(() => {
     let alive = true;
@@ -105,6 +132,8 @@ export function ExploreScreen({ onBack }: { onBack: () => void }) {
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     const rows = templates.filter((tpl) => {
+      if (safety.reported.includes(tpl.id)) return false;
+      if (tpl.author && safety.authors.includes(tpl.author)) return false;
       if (category !== 'all' && categoryOf(tpl) !== category) return false;
       if (duration !== 'all' && durationOf(tpl) !== duration) return false;
       if (budget !== 'all' && budgetOf(estimateCost(tpl)) !== budget) return false;
@@ -136,7 +165,7 @@ export function ExploreScreen({ onBack }: { onBack: () => void }) {
       return bt - at;
     });
     return sorted;
-  }, [templates, query, category, duration, budget, sort]);
+  }, [templates, query, category, duration, budget, sort, safety]);
 
   const filtering = Boolean(query.trim()) || category !== 'all' || duration !== 'all' || budget !== 'all';
   const reset = () => {
@@ -340,7 +369,21 @@ export function ExploreScreen({ onBack }: { onBack: () => void }) {
                   </span>
                   <span className="truncate text-[10.5px] text-ink-faint">by {tpl.author}</span>
                 </div>
-                <span className="shrink-0 text-[10.5px] font-bold text-brand">퍼가기 {tpl.clones}회</span>
+                <div className="flex shrink-0 items-center gap-1">
+                  <span className="text-[10.5px] font-bold text-brand">퍼가기 {tpl.clones}회</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSafetyTarget(tpl);
+                      setReportReason('부적절한 내용');
+                    }}
+                    className="rounded-md p-1 text-ink-faint active:bg-[#F2F4F6]"
+                    aria-label={`${tpl.plan.title} 신고·숨기기`}
+                    data-testid="explore-card-menu"
+                  >
+                    <MoreVertical size={14} />
+                  </button>
+                </div>
               </div>
 
               <h2 className="text-[14.5px] font-extrabold text-ink">{tpl.plan.title}</h2>
@@ -413,7 +456,7 @@ export function ExploreScreen({ onBack }: { onBack: () => void }) {
         {!loading && templates.length > 0 && (
           <div className="flex items-center justify-between px-1">
             <p className="text-[10px] leading-relaxed text-ink-faint">
-              공개 템플릿은 작성자가 공유를 허용한 코스예요. 퍼오면 내 일정 사본이 만들어지고 원본은 바뀌지 않아요.
+              공개 템플릿은 작성자가 공유를 허용한 코스예요. 퍼오면 내 일정 사본이 만들어지고 원본은 바뀌지 않아요. 부적절한 코스는 카드의 ⋯에서 신고·숨길 수 있어요.
             </p>
             {filtering && (
               <button type="button" onClick={reset} className="ml-2 flex shrink-0 items-center gap-1 text-[10.5px] font-bold text-brand">
@@ -423,6 +466,55 @@ export function ExploreScreen({ onBack }: { onBack: () => void }) {
           </div>
         )}
       </main>
+
+      <Modal open={Boolean(safetyTarget)} onClose={() => setSafetyTarget(null)} label="코스 신고·숨기기">
+        <h2 className="text-[16.5px] font-bold text-ink">이 코스를 신고할까요?</h2>
+        <p className="mt-1 text-[12px] leading-relaxed text-ink-mute">
+          신고하면 이 기기에서 바로 숨겨져요. 정식 출시 후에는 신고 내용이 운영자에게 자동 전송되고 검토 후 전체 공개가 중단됩니다.
+        </p>
+        <div className="mt-3 space-y-1.5">
+          {['부적절한 내용', '광고·스팸', '저작권 침해', '기타'].map((reason) => (
+            <button
+              key={reason}
+              type="button"
+              onClick={() => setReportReason(reason)}
+              className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-[12.5px] font-semibold ${
+                reportReason === reason ? 'bg-[#EEF5FF] text-brand' : 'bg-[#F7F8FA] text-ink-soft'
+              }`}
+            >
+              {reason}
+              {reportReason === reason && <Flag size={13} />}
+            </button>
+          ))}
+        </div>
+        <div className="mt-3 flex gap-2">
+          <button
+            type="button"
+            className="flex-1 rounded-xl bg-[#FFF1F2] py-2.5 text-[12.5px] font-bold text-[#D14343]"
+            onClick={() => {
+              if (!safetyTarget) return;
+              persistSafety({ ...safety, reported: [...new Set([...safety.reported, safetyTarget.id])] });
+              setSafetyTarget(null);
+              toast.show('신고 접수 · 이 코스를 목록에서 숨겼어요.', 'success');
+            }}
+            data-testid="explore-report-confirm"
+          >
+            <Flag size={13} className="mr-1 inline" /> 신고하고 숨기기
+          </button>
+          <button
+            type="button"
+            className="flex-1 rounded-xl bg-[#F2F4F6] py-2.5 text-[12.5px] font-bold text-ink-soft"
+            onClick={() => {
+              if (!safetyTarget) return;
+              persistSafety({ ...safety, authors: [...new Set([...safety.authors, safetyTarget.author])] });
+              setSafetyTarget(null);
+              toast.show(`'${safetyTarget.author}'님의 코스를 모두 숨겼어요.`, 'success');
+            }}
+          >
+            <ShieldOff size={13} className="mr-1 inline" /> 작성자 숨기기
+          </button>
+        </div>
+      </Modal>
 
       <BottomNav active="explore" />
     </div>

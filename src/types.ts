@@ -108,6 +108,8 @@ export interface Voucher {
   code: string;
   note: string;
   img: string;
+  /** 현장에서 사용 완료로 체크했는지 */
+  used?: boolean;
 }
 
 export interface Plan {

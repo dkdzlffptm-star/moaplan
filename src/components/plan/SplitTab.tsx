@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ArrowRight, Check, Copy, Plus, Receipt, ScanLine, Trash2, UserPlus, Users, Wallet } from 'lucide-react';
+import { ArrowRight, Check, Copy, CreditCard, Pencil, Plus, Receipt, ScanLine, Trash2, UserMinus, UserPlus, Users, Wallet } from 'lucide-react';
 import { db } from '../../services/db';
 import { useToast } from '../ui/Toast';
 import { Sheet } from '../ui/Sheet';
@@ -41,6 +41,48 @@ export function SplitTab({ plan, onPlanChanged }: { plan: Plan; onPlanChanged?: 
   const [receiptOpen, setReceiptOpen] = useState(false);
   const [budgetOpen, setBudgetOpen] = useState(false);
   const [budgetInput, setBudgetInput] = useState(String(plan.budget_krw || 0));
+  const [memberEdit, setMemberEdit] = useState<Member | null>(null);
+  const [memberName, setMemberName] = useState('');
+  const [memberConfirmRemove, setMemberConfirmRemove] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
+  const [account, setAccount] = useState('');
+  const [accountInput, setAccountInput] = useState('');
+  /** 이 기기에서 '송금 완료'로 표시한 이체 (서버 동기화 전 임시 상태) */
+  const [doneKeys, setDoneKeys] = useState<string[]>([]);
+  const doneStorageKey = `moaplan.split.done.${plan.id}`;
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(doneStorageKey);
+      setDoneKeys(raw ? (JSON.parse(raw) as string[]) : []);
+    } catch {
+      setDoneKeys([]);
+    }
+    setAccount(localStorage.getItem('moaplan.split.account') ?? '');
+  }, [doneStorageKey]);
+
+  const toggleDone = (key: string) => {
+    const next = doneKeys.includes(key) ? doneKeys.filter((k) => k !== key) : [...doneKeys, key];
+    setDoneKeys(next);
+    try {
+      localStorage.setItem(doneStorageKey, JSON.stringify(next));
+    } catch {
+      /* 저장 공간이 없으면 화면 상태만 유지 */
+    }
+  };
+
+  const saveAccount = () => {
+    const value = accountInput.trim();
+    setAccount(value);
+    try {
+      if (value) localStorage.setItem('moaplan.split.account', value);
+      else localStorage.removeItem('moaplan.split.account');
+    } catch {
+      /* ignore */
+    }
+    setAccountOpen(false);
+    toast.show(value ? '내 계좌번호를 저장했어요. 정산 복사에 함께 담겨요.' : '계좌번호를 지웠어요.', 'success');
+  };
 
   const load = useCallback(async () => {
     try {
@@ -93,7 +135,8 @@ export function SplitTab({ plan, onPlanChanged }: { plan: Plan; onPlanChanged?: 
       return;
     }
     const lines = settlement.transfers.map((t) => `· ${t.from_name} → ${t.to_name} ${won(t.amount)}`);
-    const text = `[${plan.title}] N빵 정산\n총 ${won(settlement.total)} · 1인당 ${won(settlement.per_person)}\n\n${lines.join('\n')}`;
+    const accountLine = account ? `\n\n보낼 곳: ${account}` : '';
+    const text = `[${plan.title}] N빵 정산\n총 ${won(settlement.total)} · 1인당 ${won(settlement.per_person)}\n\n${lines.join('\n')}${accountLine}`;
     const ok = await copyText(text);
     toast.show(ok ? '정산 내역을 복사했어요.' : '복사에 실패했어요.', ok ? 'success' : 'error');
   };
@@ -196,13 +239,27 @@ export function SplitTab({ plan, onPlanChanged }: { plan: Plan; onPlanChanged?: 
             <h3 className="flex items-center gap-1.5 text-[13.5px] font-bold text-ink">
               <Receipt size={15} className="text-brand" /> 최소 이체로 정산
             </h3>
-            <button
-              type="button"
-              onClick={copySummary}
-              className="flex items-center gap-1 rounded-lg bg-[#F2F4F6] px-2 py-1.5 text-[11px] font-semibold text-ink-soft"
-            >
-              <Copy size={12} /> 복사
-            </button>
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={() => {
+                  setAccountInput(account);
+                  setAccountOpen(true);
+                }}
+                className={`flex items-center gap-1 rounded-lg px-2 py-1.5 text-[11px] font-semibold ${
+                  account ? 'bg-[#E8F7EF] text-[#0F8A4B]' : 'bg-[#F2F4F6] text-ink-soft'
+                }`}
+              >
+                <CreditCard size={12} /> {account ? '계좌 저장됨' : '내 계좌'}
+              </button>
+              <button
+                type="button"
+                onClick={copySummary}
+                className="flex items-center gap-1 rounded-lg bg-[#F2F4F6] px-2 py-1.5 text-[11px] font-semibold text-ink-soft"
+              >
+                <Copy size={12} /> 복사
+              </button>
+            </div>
           </div>
 
           {settlement.transfers.length === 0 ? (
@@ -213,30 +270,54 @@ export function SplitTab({ plan, onPlanChanged }: { plan: Plan; onPlanChanged?: 
             </p>
           ) : (
             <div className="mt-2 divide-y divide-[#F2F4F6]">
-              {settlement.transfers.map((t) => (
-                <div key={`${t.from_id}-${t.to_id}`} className="flex items-center gap-2 py-2.5">
-                  <Avatar name={t.from_name} index={colorIndex(t.from_id)} />
-                  <span className="text-[13px] font-semibold text-ink">{t.from_name}</span>
-                  <ArrowRight size={13} className="text-ink-faint" />
-                  <Avatar name={t.to_name} index={colorIndex(t.to_id)} />
-                  <span className="text-[13px] font-semibold text-ink">{t.to_name}</span>
-                  <span className="ml-auto text-[13.5px] font-extrabold text-brand">{won(t.amount)}</span>
-                </div>
-              ))}
+              {settlement.transfers.map((t) => {
+                const key = `${t.from_id}-${t.to_id}`;
+                const done = doneKeys.includes(key);
+                return (
+                  <div key={key} className={`flex items-center gap-2 py-2.5 ${done ? 'opacity-60' : ''}`}>
+                    <Avatar name={t.from_name} index={colorIndex(t.from_id)} />
+                    <span className="text-[13px] font-semibold text-ink">{t.from_name}</span>
+                    <ArrowRight size={13} className="text-ink-faint" />
+                    <Avatar name={t.to_name} index={colorIndex(t.to_id)} />
+                    <span className="text-[13px] font-semibold text-ink">{t.to_name}</span>
+                    <span className="ml-auto text-[13.5px] font-extrabold text-brand">{won(t.amount)}</span>
+                    <button
+                      type="button"
+                      onClick={() => toggleDone(key)}
+                      aria-pressed={done}
+                      className={`shrink-0 rounded-lg px-2 py-1.5 text-[10.5px] font-bold ${
+                        done ? 'bg-[#E8F7EF] text-[#0F8A4B]' : 'bg-[#F2F4F6] text-ink-soft'
+                      }`}
+                      data-testid="split-transfer-done"
+                    >
+                      {done ? '송금 완료' : '송금 전'}
+                    </button>
+                  </div>
+                );
+              })}
             </div>
           )}
 
           <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-[#F2F4F6] pt-3">
             <Users size={13} className="text-ink-mute" />
             {members.map((m, idx) => (
-              <span
+              <button
                 key={m.id}
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#F7F8FA] py-1 pl-2 pr-2.5 text-[11.5px] font-medium text-ink-soft"
+                type="button"
+                onClick={() => {
+                  setMemberEdit(m);
+                  setMemberName(m.name);
+                  setMemberConfirmRemove(false);
+                }}
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#F7F8FA] py-1 pl-2 pr-2.5 text-[11.5px] font-medium text-ink-soft active:bg-[#E9EDF2]"
+                aria-label={`${m.name} 참여자 수정`}
+                data-testid="split-member-chip"
               >
                 <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: avatarColor(idx) }} />
                 {m.name}
                 {m.is_me && m.name !== '나' && <span className="text-[10px] font-bold text-brand">나</span>}
-              </span>
+                <Pencil size={9} className="text-ink-faint" />
+              </button>
             ))}
             <button
               type="button"
@@ -363,6 +444,96 @@ export function SplitTab({ plan, onPlanChanged }: { plan: Plan; onPlanChanged?: 
             취소
           </button>
           <button type="button" className="btn-primary flex-1" onClick={saveBudget}>
+            저장
+          </button>
+        </div>
+      </Modal>
+
+      <Modal
+        open={Boolean(memberEdit)}
+        onClose={() => setMemberEdit(null)}
+        label="참여자 관리"
+      >
+        <h2 className="text-[17px] font-bold text-ink">참여자 관리</h2>
+        <p className="mt-1 text-[12px] text-ink-mute">이름을 바꾸면 정산 명단·지출 기록에 함께 반영돼요.</p>
+        <input
+          className="input mt-3"
+          value={memberName}
+          maxLength={12}
+          onChange={(e) => setMemberName(e.target.value)}
+          aria-label="참여자 이름"
+        />
+        <div className="mt-3 flex gap-2">
+          <button type="button" className="btn-ghost flex-1" onClick={() => setMemberEdit(null)}>
+            닫기
+          </button>
+          <button
+            type="button"
+            className="btn-primary flex-[1.4]"
+            disabled={!memberName.trim() || !memberEdit}
+            onClick={async () => {
+              if (!memberEdit) return;
+              try {
+                await db.renameMember(plan.id, memberEdit.id, memberName.trim());
+                setMemberEdit(null);
+                await load();
+                toast.show('참여자 이름을 바꿨어요.', 'success');
+              } catch (error) {
+                toast.show(error instanceof Error ? error.message : '이름을 바꾸지 못했어요.', 'error');
+              }
+            }}
+          >
+            <Check size={15} /> 이름 저장
+          </button>
+        </div>
+        <button
+          type="button"
+          onClick={async () => {
+            if (!memberEdit) return;
+            if (!memberConfirmRemove) {
+              setMemberConfirmRemove(true);
+              return;
+            }
+            try {
+              const paidCount = expenses.filter((e) => e.payer_id === memberEdit.id).length;
+              await db.deleteMember(plan.id, memberEdit.id);
+              setMemberEdit(null);
+              await load();
+              toast.show(
+                paidCount > 0 ? `참여자를 제외했어요. 이 사람이 결제한 지출 ${paidCount}건도 함께 정리했어요.` : '참여자를 정산에서 제외했어요.',
+                'success',
+              );
+            } catch (error) {
+              toast.show(error instanceof Error ? error.message : '참여자를 제외하지 못했어요.', 'error');
+            }
+          }}
+          className={`mt-3 flex w-full items-center justify-center gap-1 rounded-xl py-2.5 text-[12.5px] font-bold ${
+            memberConfirmRemove ? 'bg-[#FFECEE] text-[#D14343]' : 'bg-[#F7F8FA] text-ink-soft'
+          }`}
+          data-testid="split-member-remove"
+        >
+          <UserMinus size={14} /> {memberConfirmRemove ? '정말 제외하기 (지출도 함께 정리)' : '정산에서 제외'}
+        </button>
+      </Modal>
+
+      <Modal open={accountOpen} onClose={() => setAccountOpen(false)} label="내 계좌번호">
+        <h2 className="text-[17px] font-bold text-ink">송금 받을 계좌</h2>
+        <p className="mt-1 text-[12px] text-ink-mute">
+          은행명과 계좌번호를 적어 두면 정산 복사할 때 함께 담겨요. 이 기기에만 저장됩니다.
+        </p>
+        <input
+          className="input mt-3"
+          placeholder="예) 카카오뱅크 3333-01-1234567 홍길동"
+          value={accountInput}
+          maxLength={60}
+          onChange={(e) => setAccountInput(e.target.value)}
+          aria-label="내 계좌번호"
+        />
+        <div className="mt-4 flex gap-2">
+          <button type="button" className="btn-ghost flex-1" onClick={() => setAccountOpen(false)}>
+            취소
+          </button>
+          <button type="button" className="btn-primary flex-1" onClick={saveAccount}>
             저장
           </button>
         </div>

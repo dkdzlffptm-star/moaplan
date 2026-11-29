@@ -98,6 +98,10 @@ export interface Backend {
 
   listMembers(planId: string): Promise<Member[]>;
   addMember(planId: string, name: string): Promise<Member>;
+  /** 참여자 이름 변경 (정산 명단에 즉시 반영) */
+  renameMember(planId: string, memberId: string, name: string): Promise<Member>;
+  /** 참여자 제외 — 이 사람이 결제한 지출도 함께 정리한다 */
+  deleteMember(planId: string, memberId: string): Promise<void>;
 
   /** 지인에게 일정 공유 링크 보내기(약속 라이브에 '공유됨'으로 등록) */
   inviteGuest(planId: string, name: string, role: string): Promise<Plan>;

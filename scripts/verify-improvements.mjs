@@ -120,7 +120,107 @@ try {
   await page.getByText('Day 1').first().waitFor({ timeout: 8000 });
   record('뒤로가기 후 새로고침 정상', true);
 
-  // 8) PRO 모달 정직성
+  // 8) 장소 삭제 5초 실행 취소
+  await page.getByText('Day 1').first().waitFor({ timeout: 8000 });
+  const beforeCount = await page.locator('[data-item-id]').count();
+  const deletedTitle = (await page.locator('[data-item-id] h4').first().textContent()) ?? '';
+  await page.getByTestId('timeline-item-delete').first().click();
+  await page.getByTestId('toast-action').waitFor({ timeout: 3000 });
+  const afterDelete = await page.locator('[data-item-id]').count();
+  await page.getByTestId('toast-action').click();
+  await page.waitForTimeout(400);
+  const afterUndo = await page.locator('[data-item-id]').count();
+  record(
+    '장소 삭제 5초 실행 취소',
+    afterDelete === beforeCount - 1 && afterUndo === beforeCount,
+    `${deletedTitle.trim()} · ${beforeCount} → ${afterDelete} → ${afterUndo}`,
+  );
+  await shot('timeline_undo');
+
+  // 9) 입력 중 이탈 경고
+  await page.locator('[aria-label$="수정"]').first().click();
+  await page.waitForTimeout(400);
+  await page.locator('#place-title').fill('이탈 경고 테스트');
+  await page.getByRole('button', { name: '닫기' }).click();
+  const discardVisible = await page.getByTestId('place-discard').count();
+  record('입력 중 이탈 경고', discardVisible > 0);
+  if (discardVisible > 0) await page.getByTestId('place-discard').click();
+  await page.waitForTimeout(300);
+
+  // 10) 바우처 모아보기
+  await page.getByRole('button', { name: '더보기' }).click();
+  await page.getByTestId('more-voucher-wallet').click();
+  await page.getByTestId('voucher-wallet').waitFor({ timeout: 4000 });
+  const walletRows = await page.getByTestId('voucher-wallet').locator('div.rounded-2xl').count();
+  record('바우처 모아보기 지갑', walletRows > 0, `${walletRows}건`);
+  await shot('voucher_wallet');
+  await page.getByRole('button', { name: '닫기' }).click();
+  await page.waitForTimeout(300);
+
+  // 11) 공유 링크에 일정 스냅샷 담기 + 다른 기기(새 컨텍스트)에서 열람
+  await page.getByRole('button', { name: /^공유$/ }).first().click();
+  await page.getByText('일정 공유').waitFor({ timeout: 4000 });
+  const shareLink = (await page.getByTestId('share-link-text').innerText()).trim();
+  const hasPayload = shareLink.includes('?d=') && shareLink.length > 120;
+  record('공유 링크 일정 스냅샷 포함', hasPayload, `${shareLink.length}자`);
+  await shot('share_scope');
+
+  // 12) 공개 발행 미리보기 → 민감정보 제외 발행
+  await page.getByTestId('publish-preview-open').click();
+  await page.getByText('공개 발행 미리보기').waitFor({ timeout: 4000 });
+  const scopeText = await page.getByText(/자동으로 빠지는 정보/).count();
+  record('공개 발행 민감정보 제외 안내', scopeText > 0);
+  await page.getByTestId('publish-confirm').click();
+  await page.waitForTimeout(600);
+  record('공개 코스 발행', (await page.getByText(/민감정보를 빼고 공개 코스로 발행/).count()) > 0);
+  await page.getByRole('button', { name: '닫기' }).click();
+  await page.waitForTimeout(300);
+
+  // 13) 다른 기기에서 공유 링크 열람 (localStorage 비어 있는 새 컨텍스트)
+  if (hasPayload) {
+    const guestContext = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      deviceScaleFactor: 2,
+      isMobile: true,
+      hasTouch: true,
+      locale: 'ko-KR',
+      timezoneId: 'Asia/Seoul',
+    });
+    const guestPage = await guestContext.newPage();
+    await guestPage.goto(shareLink, { waitUntil: 'networkidle' });
+    const linkMode = await guestPage.getByTestId('share-link-mode').count();
+    const planVisible = await guestPage.getByText(/오사카 2박 3일/).first().isVisible().catch(() => false);
+    record('다른 기기에서 공유 링크 열람', linkMode > 0 && planVisible, `배너 ${linkMode} · 일정 표시 ${planVisible}`);
+    await guestPage.evaluate(() => document.fonts.ready);
+    await guestPage.waitForTimeout(320);
+    await guestPage.screenshot({ path: path.join(ROOT, 'preview_qa_share_link_mode.png') });
+    await guestContext.close();
+  } else {
+    record('다른 기기에서 공유 링크 열람', false, '링크에 스냅샷이 없음');
+  }
+
+  // 14) 정산 참여자 관리
+  await page.getByRole('button', { name: /N빵 정산/ }).first().click();
+  await page.waitForTimeout(400);
+  await page.getByTestId('split-member-chip').first().click();
+  await page.getByText('참여자 관리').waitFor({ timeout: 4000 });
+  const removeBtn = await page.getByTestId('split-member-remove').count();
+  record('정산 참여자 이름 수정·제외', removeBtn > 0);
+  await shot('split_member');
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(300);
+
+  // 15) 마이페이지 고객센터·FAQ
+  await page.goto(`${BASE}/me`, { waitUntil: 'networkidle' });
+  const faqRow = await page.getByRole('button', { name: /자주 묻는 질문/ }).count();
+  await page.getByRole('button', { name: /자주 묻는 질문/ }).first().click();
+  await page.getByText('일정이 갑자기 사라졌어요').waitFor({ timeout: 4000 });
+  record('마이페이지 고객센터·FAQ', faqRow > 0);
+  await shot('settings_faq');
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(300);
+
+  // 16) PRO 모달 정직성
   await page.goto(`${BASE}/me`, { waitUntil: 'networkidle' });
   await page.getByRole('button', { name: /모아플랜 PRO/ }).first().click();
   await page.getByText('MOAPLAN PRO').waitFor({ timeout: 4000 });

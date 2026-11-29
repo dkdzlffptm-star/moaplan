@@ -392,6 +392,37 @@ export const supabaseBackend: Backend = {
     return mapMember(data as Record<string, unknown>, null);
   },
 
+  async renameMember(planId, memberId, name) {
+    const trimmed = name.trim();
+    if (!trimmed) throw new Error('이름을 입력해 주세요.');
+    const { data, error } = await client()
+      .from('plan_members')
+      .update({ name: trimmed })
+      .eq('id', memberId)
+      .eq('plan_id', planId)
+      .select('*')
+      .single();
+    if (error) throw error;
+    const me = await currentUserId();
+    return mapMember(data as Record<string, unknown>, me);
+  },
+
+  async deleteMember(planId, memberId) {
+    const { data: paid, error: paidError } = await client()
+      .from('expenses')
+      .select('id')
+      .eq('plan_id', planId)
+      .eq('payer_id', memberId);
+    if (paidError) throw paidError;
+    const ids = ((paid ?? []) as { id: string }[]).map((row) => row.id);
+    if (ids.length > 0) {
+      const { error } = await client().from('expenses').delete().in('id', ids);
+      if (error) throw error;
+    }
+    const { error } = await client().from('plan_members').delete().eq('id', memberId).eq('plan_id', planId);
+    if (error) throw error;
+  },
+
   async inviteGuest(planId, name, role) {
     const plan = await this.getPlan(planId);
     if (!plan) throw new Error('일정을 찾을 수 없어요.');
@@ -601,13 +632,23 @@ export const supabaseBackend: Backend = {
       is_public_template: true,
       clones_count: Math.max(1, plan.clones_count || 0),
     });
+    const templateItems = await fetchItems(updated.id);
     return {
       id: updated.id,
       author: '나',
       clones: updated.clones_count,
       tags: [updated.destination || '추천', updated.kind === 'travel' ? '여행코스' : '일상데이트'],
-      plan: updated,
-      items: await fetchItems(updated.id),
+      // 공개 발행본에는 민감정보(숙소 비밀번호·바우처·투표·포토북)를 담지 않는다.
+      plan: {
+        ...updated,
+        pinned_info: [],
+        polls: [],
+        photos: [],
+        live_status: {},
+        share_guests: [],
+        budget_krw: 0,
+      },
+      items: templateItems.map((item) => ({ ...item, voucher: null })),
     };
   },
 

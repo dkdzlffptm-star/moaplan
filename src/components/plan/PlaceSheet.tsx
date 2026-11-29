@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useState } from 'react';
-import { ChevronLeft, MapPin, Plus, Search, Trash2 } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { ChevronLeft, MapPin, Plus, Search, Trash2, X } from 'lucide-react';
 import { Sheet } from '../ui/Sheet';
+import { Modal } from '../ui/Modal';
 import { useToast } from '../ui/Toast';
 import { db } from '../../services/db';
 import { searchPlaces } from '../../data/places';
@@ -37,11 +38,15 @@ export function PlaceSheet({
   const [isCustom, setIsCustom] = useState(false);
   const [saving, setSaving] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [leaveOpen, setLeaveOpen] = useState(false);
+  const [driverOpen, setDriverOpen] = useState(false);
+  const initialRef = useRef('');
 
   useEffect(() => {
     if (!open) return;
     setQuery('');
     setConfirmDelete(false);
+    setLeaveOpen(false);
     if (item) {
       setStep('form');
       setTitle(item.title);
@@ -62,6 +67,26 @@ export function PlaceSheet({
       setIsCustom(false);
     }
   }, [open, item, defaultTime]);
+
+  // 입력 중 실수로 닫아도 내용이 사라지지 않도록, 시트를 연 시점의 값과 비교한다.
+  useEffect(() => {
+    if (!open) return;
+    const timer = window.setTimeout(() => {
+      initialRef.current = JSON.stringify([step, title, category, time, address, memo, cost]);
+    }, 0);
+    return () => window.clearTimeout(timer);
+    // 값이 바뀔 때마다 초기값을 다시 잡지 않는다(최초 1회만).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, item]);
+
+  const dirty =
+    open && step === 'form' && initialRef.current !== '' &&
+    initialRef.current !== JSON.stringify([step, title, category, time, address, memo, cost]);
+
+  const requestClose = () => {
+    if (dirty) setLeaveOpen(true);
+    else onClose();
+  };
 
   const results = useMemo(() => searchPlaces(query), [query]);
 
@@ -121,9 +146,10 @@ export function PlaceSheet({
   };
 
   return (
+    <>
     <Sheet
       open={open}
-      onClose={onClose}
+      onClose={requestClose}
       title={item ? '장소 수정' : step === 'search' ? '장소 추가' : '장소 정보'}
       subtitle={step === 'search' ? '검색하거나 내 장소를 직접 입력할 수 있어요.' : '시간과 카테고리를 정리해 두세요.'}
       footer={
@@ -305,6 +331,17 @@ export function PlaceSheet({
             />
           </div>
 
+          {(title.trim() || address.trim()) && (
+            <button
+              type="button"
+              onClick={() => setDriverOpen(true)}
+              className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#0B1220] py-2.5 text-[12.5px] font-bold text-white"
+              data-testid="place-driver-view"
+            >
+              🚕 기사님께 보여주기 (큰 글씨)
+            </button>
+          )}
+
           <div>
             <label className="label" htmlFor="place-memo">
               메모 <span className="font-normal text-ink-faint">(선택)</span>
@@ -327,5 +364,50 @@ export function PlaceSheet({
         </div>
       )}
     </Sheet>
+
+    <Modal open={leaveOpen} onClose={() => setLeaveOpen(false)} label="작성 중인 내용">
+      <h2 className="text-[16.5px] font-bold text-ink">작성 중인 내용이 있어요</h2>
+      <p className="mt-1 text-[12px] leading-relaxed text-ink-mute">
+        지금 닫으면 방금 입력한 장소명·시간·메모가 저장되지 않고 사라져요.
+      </p>
+      <div className="mt-4 flex gap-2">
+        <button type="button" className="btn-ghost flex-1" onClick={() => setLeaveOpen(false)}>
+          계속 작성
+        </button>
+        <button
+          type="button"
+          className="flex-1 rounded-xl bg-[#FFF1F2] py-3 text-[13px] font-bold text-[#D14343]"
+          onClick={() => {
+            setLeaveOpen(false);
+            onClose();
+          }}
+          data-testid="place-discard"
+        >
+          작성 취소
+        </button>
+      </div>
+    </Modal>
+
+    {driverOpen && (
+      <div className="fixed inset-0 z-[95] flex flex-col bg-white" role="dialog" aria-modal="true" aria-label="기사님께 보여주기">
+        <div className="flex items-center justify-between px-4 pb-2 pt-[calc(env(safe-area-inset-top,0px)+12px)]">
+          <p className="text-[12px] font-bold text-ink-faint">기사님께 보여 주세요</p>
+          <button
+            type="button"
+            onClick={() => setDriverOpen(false)}
+            className="rounded-full p-2 text-ink-soft active:bg-[#F2F4F6]"
+            aria-label="닫기"
+          >
+            <X size={20} />
+          </button>
+        </div>
+        <div className="flex min-h-0 flex-1 flex-col justify-center gap-4 px-5 pb-[calc(env(safe-area-inset-bottom,0px)+20px)]">
+          <p className="break-words text-[34px] font-black leading-tight text-ink">{title || '장소'}</p>
+          <p className="break-words text-[24px] font-bold leading-snug text-ink-soft">{address || '주소를 함께 적어 두면 기사님이 바로 찾아요'}</p>
+          <p className="text-[15px] font-semibold text-brand">{time} 도착 예정</p>
+        </div>
+      </div>
+    )}
+    </>
   );
 }

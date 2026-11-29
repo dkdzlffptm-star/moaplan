@@ -105,6 +105,18 @@ export function navigate(to: string, options: { replace?: boolean } = {}) {
   window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
 }
 
-export function shareUrl(slug: string): string {
-  return `${window.location.origin}${toBrowserUrl(`/s/${slug}`)}`;
+/**
+ * 공유 링크. `payload`(데모 모드의 일정 스냅샷)가 있으면 검색 파라미터 `?d=` 로 함께 보낸다.
+ * 예) https://.../moaplan/?d=1z... #/s/osaka-2n3d
+ */
+export function shareUrl(slug: string, payload?: string): string {
+  const base = `${window.location.origin}${withBase('/')}`;
+  const search = payload ? `?d=${encodeURIComponent(payload)}` : '';
+  return `${base}${search}#/s/${encodeURIComponent(slug)}`;
+}
+
+/** 현재 주소에 담겨 온 공유 스냅샷 코드 (없으면 null). */
+export function sharePayloadCode(): string | null {
+  const code = new URLSearchParams(window.location.search).get('d');
+  return code && code.trim() ? code.trim() : null;
 }

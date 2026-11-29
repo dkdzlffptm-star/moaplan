@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   CalendarDays,
   ChevronLeft,
@@ -12,6 +12,7 @@ import {
   Pencil,
   Plus,
   Share2,
+  Ticket,
   Trash2,
   Wallet,
   X,
@@ -27,7 +28,7 @@ import { FlightSheet } from './FlightCards';
 import { PinnedSheet } from './FlightCards';
 import { PollSheet } from './PollCard';
 import { PlanBSheet } from './PlanBSheet';
-import { VoucherSheet } from './VoucherSheet';
+import { VoucherSheet, VoucherWalletSheet } from './VoucherSheet';
 import { PrintSummarySheet } from './PrintSummarySheet';
 import { MapPickerSheet } from '../map/MapPickerSheet';
 import { Sheet } from '../ui/Sheet';
@@ -40,6 +41,7 @@ import { addDays, dayCount, formatRange, formatShort } from '../../lib/date';
 import { addMinutes, copyText } from '../../lib/format';
 import { castBallot, pollWinner } from '../../lib/polls';
 import { navigate, shareUrl } from '../../lib/router';
+import { encodeShareSnapshot } from '../../lib/sharePayload';
 import { usePro } from '../../lib/pro';
 import { GUEST_STATUS_META } from '../../types';
 import type { AppUser, Expense, Member, Plan, PlanItem, PlanPhoto, Voucher } from '../../types';
@@ -82,12 +84,17 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
   const [mapPickerOpen, setMapPickerOpen] = useState(initialMapPicker);
   const [planBItem, setPlanBItem] = useState<PlanItem | null>(null);
   const [voucherItem, setVoucherItem] = useState<PlanItem | null>(null);
+  const [walletOpen, setWalletOpen] = useState(false);
+  const [shareLink, setShareLink] = useState('');
+  const [publishOpen, setPublishOpen] = useState(false);
   const [printOpen, setPrintOpen] = useState(false);
   const [paywallOpen, setPaywallOpen] = useState(false);
   const [paywallHeadline, setPaywallHeadline] = useState<string | undefined>(undefined);
   const [photoItemId, setPhotoItemId] = useState<string | null>(null);
   /** 데모에서 다른 참여자로 투표해 1인 1표를 확인하기 위한 선택 */
   const [demoVoter, setDemoVoter] = useState('');
+  /** 삭제 예약(5초 실행 취소) 타이머 */
+  const pendingDeletes = useRef<Map<string, number>>(new Map());
 
   const load = useCallback(async () => {
     try {
@@ -184,6 +191,64 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
     }
   };
 
+  const buildShareLink = useCallback(
+    async (slug: string) => {
+      if (dataMode !== 'demo' || !plan) return shareUrl(slug);
+      try {
+        // 데모에서도 카톡으로 받은 지인의 폰에서 열리도록 일정 스냅샷을 링크에 압축해 담는다.
+        const code = await encodeShareSnapshot(plan, items);
+        return shareUrl(slug, code);
+      } catch {
+        return shareUrl(slug);
+      }
+    },
+    [plan, items],
+  );
+
+  useEffect(() => {
+    if (!plan) return;
+    let alive = true;
+    void buildShareLink(plan.share_slug).then((link) => {
+      if (alive) setShareLink(link);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [buildShareLink, plan]);
+
+  /** 실수 삭제 방지: 화면에서 즉시 빼고 5초 뒤에 저장소에서 지운다(그 사이 실행 취소 가능). */
+  const deleteItemWithUndo = useCallback(
+    (item: PlanItem) => {
+      setItems((prev) => prev.filter((i) => i.id !== item.id));
+      const timer = window.setTimeout(async () => {
+        pendingDeletes.current.delete(item.id);
+        try {
+          await db.deleteItem(item.id);
+        } catch (error) {
+          toast.show(error instanceof Error ? error.message : '삭제하지 못했어요.', 'error');
+          await load();
+        }
+      }, 5000);
+      pendingDeletes.current.set(item.id, timer);
+      toast.show(`'${item.title}'을(를) 삭제했어요.`, 'success', {
+        action: {
+          label: '실행 취소',
+          onClick: () => {
+            const pending = pendingDeletes.current.get(item.id);
+            if (pending) window.clearTimeout(pending);
+            pendingDeletes.current.delete(item.id);
+            setItems((prev) =>
+              [...prev, item].sort(
+                (a, b) => a.day_index - b.day_index || a.sort_order - b.sort_order || a.time.localeCompare(b.time),
+              ),
+            );
+          },
+        },
+      });
+    },
+    [load, toast],
+  );
+
   const openAdd = () => {
     setEditingItem(null);
     setPlaceOpen(true);
@@ -238,10 +303,21 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
   };
 
   const shiftTime = async (delta: number) => {
+    if (!plan) return;
     const targets = items.filter((i) => i.day_index === day);
     await Promise.all(targets.map((i) => db.updateItem(i.id, { time: addMinutes(i.time, delta) })));
     setItems((prev) => prev.map((i) => (i.day_index === day ? { ...i, time: addMinutes(i.time, delta) } : i)));
-    toast.show(`Day ${day} 일정 전체를 ${delta > 0 ? `+${delta}` : delta}분 조정했어요.`, 'success');
+    const notice = `[${plan.title}] Day ${day} 일정이 ${delta > 0 ? `${delta}분 늦어졌어요` : `${-delta}분 당겨졌어요`}. 약속 시간 확인해 주세요!`;
+    toast.show(`Day ${day} 일정 전체를 ${delta > 0 ? `+${delta}` : delta}분 조정했어요.`, 'success', {
+      action: {
+        label: '카톡 알림 멘트',
+        onClick: () => {
+          void copyText(notice).then((ok) =>
+            toast.show(ok ? '카톡에 붙여넣을 멘트를 복사했어요.' : '복사에 실패했어요.', ok ? 'success' : 'error'),
+          );
+        },
+      },
+    });
   };
 
   const cycleGuest = (guestId: string) => {
@@ -324,14 +400,29 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
 
   const replaceWithPlanB = async (option: { placeName: string; category: PlanItem['category']; memo: string; cost: number }) => {
     if (!planBItem) return;
-    await patchItem(planBItem, {
+    const target = planBItem;
+    const previous = {
+      title: target.title,
+      category: target.category,
+      memo: target.memo,
+      cost: target.cost,
+      voucher: target.voucher,
+    };
+    await patchItem(target, {
       title: option.placeName,
       category: option.category,
       memo: `[플랜 B 교체] ${option.memo}`,
       cost: option.cost,
     });
     setPlanBItem(null);
-    toast.show('플랜 B 장소로 즉시 교체했어요.', 'success');
+    toast.show('플랜 B 장소로 즉시 교체했어요.', 'success', {
+      action: {
+        label: '원래 일정 복원',
+        onClick: () => {
+          void patchItem(target, previous);
+        },
+      },
+    });
   };
 
   const saveVoucher = async (voucher: Voucher | null) => {
@@ -396,7 +487,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
     try {
       const updated = await db.inviteGuest(plan.id, name, guestRole);
       setPlan(updated);
-      const ok = await copyText(shareUrl(updated.share_slug));
+      const ok = await copyText(await buildShareLink(updated.share_slug));
       setGuestName('');
       toast.show(
         ok
@@ -411,7 +502,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
 
   const nativeShare = async () => {
     if (!plan) return;
-    const url = shareUrl(plan.share_slug);
+    const url = await buildShareLink(plan.share_slug);
     const text = `${plan.title} 일정에 초대해요. 모아플랜에서 함께 확인해요.`;
     try {
       if (typeof navigator !== 'undefined' && navigator.share) {
@@ -434,8 +525,16 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
 
   const copyLink = async () => {
     if (!plan) return;
-    const ok = await copyText(shareUrl(plan.share_slug));
-    toast.show(ok ? '공유 링크를 복사했어요.' : '링크 복사에 실패했어요.', ok ? 'success' : 'error');
+    const link = await buildShareLink(plan.share_slug);
+    const ok = await copyText(link);
+    toast.show(
+      ok
+        ? dataMode === 'demo'
+          ? '공유 링크를 복사했어요. 받은 사람 폰에서도 일정이 열려요.'
+          : '공유 링크를 복사했어요.'
+        : '링크 복사에 실패했어요.',
+      ok ? 'success' : 'error',
+    );
   };
 
   const copyValue = async (value: string) => {
@@ -631,6 +730,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
             onSwitchVoter={dataMode === 'demo' ? setDemoVoter : undefined}
             days={dayCount(plan.start_date, plan.end_date)}
             onEdit={openEdit}
+            onDelete={deleteItemWithUndo}
             onAdd={openAdd}
             onReorder={reorder}
             actions={actions}
@@ -744,9 +844,70 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
 
       <VoucherSheet open={Boolean(voucherItem)} item={voucherItem} onClose={() => setVoucherItem(null)} onSaved={saveVoucher} />
 
+      <VoucherWalletSheet
+        open={walletOpen}
+        items={items}
+        onClose={() => setWalletOpen(false)}
+        onOpen={(item) => {
+          setWalletOpen(false);
+          setVoucherItem(item);
+        }}
+        onToggleUsed={(item) => {
+          void patchItem(item, { voucher: item.voucher ? { ...item.voucher, used: !item.voucher.used } : null });
+        }}
+        onCopy={(text) => void copyValue(text)}
+      />
+
       <PrintSummarySheet open={printOpen} onClose={() => setPrintOpen(false)} plan={plan} items={items} totalSpent={spent} />
 
       <ProModal open={paywallOpen} onClose={() => setPaywallOpen(false)} headline={paywallHeadline} />
+
+      <Modal open={publishOpen} onClose={() => setPublishOpen(false)} label="공개 발행 미리보기">
+        <h2 className="text-[17px] font-bold text-ink">공개 발행 미리보기</h2>
+        <p className="mt-1 text-[12px] leading-relaxed text-ink-mute">
+          누구나 퍼갈 수 있는 코스로 올라가요. 아래 정보만 공개되고, 민감정보는 자동으로 빠져요.
+        </p>
+        <div className="mt-3 space-y-2">
+          <div className="rounded-xl bg-[#E8F7EF] p-3">
+            <p className="text-[11.5px] font-extrabold text-[#0F8A4B]">공개되는 정보</p>
+            <p className="mt-1 text-[11px] leading-relaxed text-[#0F6B3C]">
+              일정 제목·날짜·지역 · 장소 {items.length}곳(이름·시간·카테고리·주소·메모·예상 비용) · 태그
+            </p>
+          </div>
+          <div className="rounded-xl bg-[#FFF1F2] p-3">
+            <p className="text-[11.5px] font-extrabold text-[#D14343]">자동으로 빠지는 정보</p>
+            <p className="mt-1 text-[11px] leading-relaxed text-[#A32C2C]">
+              숙소 비밀번호 등 공용 정보 {(plan.pinned_info ?? []).length}개 · 바우처 {items.filter((i) => i.voucher).length}건 ·
+              투표 {(plan.polls ?? []).length}개 · 포토북 {(plan.photos ?? []).length}장 · 정산 금액
+            </p>
+          </div>
+          <p className="text-[10.5px] leading-relaxed text-ink-faint">
+            일정 제목과 장소 메모에 개인적인 내용(집 주소·연락처 등)이 없는지 확인해 주세요. 발행은 내 마이페이지에서 다시 내릴 수 있어요.
+          </p>
+        </div>
+        <div className="mt-4 flex gap-2">
+          <button type="button" className="btn-ghost flex-1" onClick={() => setPublishOpen(false)}>
+            취소
+          </button>
+          <button
+            type="button"
+            className="btn-primary flex-1 py-3 text-[13px]"
+            data-testid="publish-confirm"
+            onClick={async () => {
+              try {
+                await db.publishTemplate(plan.id);
+                await load();
+                setPublishOpen(false);
+                toast.show('민감정보를 빼고 공개 코스로 발행했어요.', 'success');
+              } catch (error) {
+                toast.show(error instanceof Error ? error.message : '발행하지 못했어요.', 'error');
+              }
+            }}
+          >
+            공개 발행
+          </button>
+        </div>
+      </Modal>
 
       <Sheet
         open={shareOpen}
@@ -837,7 +998,9 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
 
           <div className="flex items-center gap-2 rounded-xl bg-[#F7F8FA] p-2 pl-3">
             <Globe2 size={15} className="shrink-0 text-brand" />
-            <span className="min-w-0 flex-1 truncate text-[12px] text-ink-soft">{shareUrl(plan.share_slug)}</span>
+            <span className="min-w-0 flex-1 truncate text-[12px] text-ink-soft" data-testid="share-link-text">
+              {shareLink || shareUrl(plan.share_slug)}
+            </span>
             <button type="button" onClick={copyLink} className="flex shrink-0 items-center gap-1 rounded-lg bg-brand px-2.5 py-2 text-[11.5px] font-bold text-white">
               <Copy size={12} /> 복사
             </button>
@@ -846,17 +1009,10 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
           <button
             type="button"
             className="btn-primary py-3 text-[13px]"
-            onClick={async () => {
-              try {
-                await db.publishTemplate(plan.id);
-                await load();
-                toast.show('내 코스를 공개 템플릿으로 발행했어요. 누구나 퍼갈 수 있어요.', 'success');
-              } catch (error) {
-                toast.show(error instanceof Error ? error.message : '발행하지 못했어요.', 'error');
-              }
-            }}
+            onClick={() => setPublishOpen(true)}
+            data-testid="publish-preview-open"
           >
-            {plan.is_public_template ? '공개 코스로 발행됨 · 다시 발행' : '내 코스를 공개 템플릿으로 발행하기'}
+            {plan.is_public_template ? '공개 코스로 발행됨 · 미리보기 후 다시 발행' : '내 코스를 공개 템플릿으로 발행하기'}
           </button>
           <button
             type="button"
@@ -902,10 +1058,17 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
             />
           </div>
 
-          <div className="rounded-xl bg-[#FFF8EC] p-3 text-[11px] leading-relaxed text-[#8A5A12]">
-            공유 링크에는 일정 제목·날짜·장소·메모가 포함돼요. 개인적인 메모는 공유 전에 확인해 주세요.
+          <div className="rounded-xl bg-[#FFF8EC] p-3 text-[11px] leading-relaxed text-[#8A5A12]" data-testid="share-scope">
+            <p className="font-extrabold">링크에 담기는 정보</p>
+            <p className="mt-1">담김: 일정 제목·날짜·장소명·시간·메모·예상 비용·항공편·준비물</p>
+            <p>담기지 않음: 숙소 비밀번호(공용 정보)·바우처 예약번호·QR·정산 내역·투표·포토북</p>
+            <p className="mt-1">민감한 메모는 장소 메모에 적지 말고 공용 정보에만 적어 주세요.</p>
           </div>
-          {dataMode === 'demo' && <p className="text-center text-[10.5px] text-ink-faint">데모 모드에서는 이 기기에서만 링크가 열려요.</p>}
+          {dataMode === 'demo' && (
+            <p className="text-center text-[10.5px] text-ink-faint">
+              데모에서는 링크 자체에 일정이 담겨 다른 폰에서도 열려요. 좋아요·약속 라이브 실시간 반영은 서버 연결 후 지원됩니다.
+            </p>
+          )}
         </div>
       </Sheet>
 
@@ -943,6 +1106,23 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
           >
             <Share2 size={17} className="text-ink-soft" />
             <span className="text-[13.5px] font-semibold text-ink">지인에게 공유 (링크·초대)</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setMoreOpen(false);
+              setWalletOpen(true);
+            }}
+            className="flex w-full items-center gap-3 rounded-xl p-3 text-left active:bg-[#F7F8FA]"
+            data-testid="more-voucher-wallet"
+          >
+            <Ticket size={17} className="text-ink-soft" />
+            <span className="text-[13.5px] font-semibold text-ink">
+              바우처 모아보기
+              {items.filter((i) => i.voucher).length > 0 && (
+                <span className="ml-1 text-[11px] font-bold text-brand">{items.filter((i) => i.voucher).length}건</span>
+              )}
+            </span>
           </button>
           <button
             type="button"
