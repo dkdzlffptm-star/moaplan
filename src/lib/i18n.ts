@@ -48,6 +48,10 @@ const MESSAGES: Record<string, { ko: string; en: string }> = {
     ko: '계정으로 로그인하면 여러 기기에서 같은 일정을 볼 수 있어요.',
     en: 'Sign in to see the same plans on every device.',
   },
+  'login.liveNoteNoSocial': {
+    ko: '둘러보기로 시작해도 일정은 서버에 저장돼 다른 기기에서도 열려요. 계정 로그인은 출시 준비 중입니다.',
+    en: 'Even as a guest your plans are saved on the server and open on other devices. Account sign-in is coming soon.',
+  },
   'login.demoBadge': { ko: '데모 모드 · 모든 기능을 이 기기에서 사용할 수 있어요', en: 'Demo mode · every feature works on this device' },
   'login.agreePrefix': { ko: '계속하면', en: 'By continuing you agree to the' },
   'login.terms': { ko: '이용약관', en: 'Terms of Service' },

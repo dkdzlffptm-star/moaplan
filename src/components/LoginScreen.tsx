@@ -93,7 +93,21 @@ export function LoginScreen({ onLogin }: { onLogin: (user: AppUser) => void }) {
   const tr = useTranslate();
   useLang();
 
+  // 실서버라도 OAuth 공급자(Google/Kakao/Apple)를 아직 켜지 않았으면 버튼은 '출시 예정'으로 정직하게 표시한다.
+  // 공급자를 켠 뒤 .env 에 VITE_SOCIAL_LOGIN_ENABLED=1 을 넣고 다시 빌드하면 실제 로그인이 열린다.
+  const socialReady =
+    dataMode === 'supabase' && String(import.meta.env.VITE_SOCIAL_LOGIN_ENABLED ?? '') === '1';
+
   const signIn = async (provider: AuthProvider) => {
+    if (!socialReady) {
+      toast.show(
+        tr(
+          'Google·카카오·Apple 로그인은 출시 준비 중이에요. 지금은 둘러보기로 모든 기능을 쓸 수 있어요.',
+          'Google/Kakao/Apple sign-in is coming soon. Use Browse to try every feature now.',
+        ),
+      );
+      return;
+    }
     setBusy(provider);
     try {
       const user = await db.signInWithProvider(provider);
@@ -186,14 +200,14 @@ export function LoginScreen({ onLogin }: { onLogin: (user: AppUser) => void }) {
                   p.icon
                 )}
                 {t(p.labelKey)}
-                {dataMode === 'demo' && (
+                {!socialReady && (
                   <span className="rounded bg-black/5 px-1.5 py-0.5 text-[9px] font-bold opacity-70">{t('login.soon')}</span>
                 )}
               </button>
             ))}
 
             <p className="pt-0.5 text-center text-[10px] leading-relaxed text-ink-faint">
-              {dataMode === 'demo' ? t('login.demoNote') : t('login.liveNote')}
+              {dataMode === 'demo' ? t('login.demoNote') : socialReady ? t('login.liveNote') : t('login.liveNoteNoSocial')}
             </p>
           </div>
 
