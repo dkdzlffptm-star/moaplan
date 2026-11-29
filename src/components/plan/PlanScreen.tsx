@@ -37,6 +37,8 @@ import { Switch } from '../ui/Controls';
 import { useToast } from '../ui/Toast';
 import { ProModal } from '../ProModal';
 import { db, dataMode } from '../../services/db';
+import { supabase } from '../../services/supabaseClient';
+import { normalizePlan } from '../../services/supabaseBackend';
 import { addDays, dayCount, formatRange, formatShort } from '../../lib/date';
 import { addMinutes, copyText } from '../../lib/format';
 import { castBallot, pollWinner } from '../../lib/polls';
@@ -162,6 +164,57 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
       pending.clear();
     };
   }, []);
+
+  // 실서버: 이 일정의 변경(약속 라이브·장소·참여자)을 Supabase Realtime 으로 즉시 반영한다.
+  // (다른 사람이 상태를 바꾸면 새로고침 없이 내 화면에도 나타난다.)
+  useEffect(() => {
+    if (dataMode !== 'supabase' || !supabase) return;
+    const client = supabase;
+    let timer: number | undefined;
+
+    const refreshItems = () => {
+      void db
+        .listItems(planId)
+        .then((list) => setItems(list.filter((item) => !pendingDeletes.current.has(item.id))))
+        .catch(() => undefined);
+    };
+    const refreshMembers = () => {
+      void db.listMembers(planId).then(setMembers).catch(() => undefined);
+    };
+    const later = (fn: () => void) => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(fn, 250);
+    };
+
+    const channel = client
+      .channel(`moaplan-plan-${planId}`)
+      .on(
+        'postgres_changes',
+        { event: 'UPDATE', schema: 'public', table: 'plans', filter: `id=eq.${planId}` },
+        (payload) => {
+          const row = payload.new as Record<string, unknown> | null;
+          if (!row || !row.id) return;
+          const next = normalizePlan(row);
+          setPlan((prev) => (prev ? { ...prev, ...next } : prev));
+        },
+      )
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'plan_items', filter: `plan_id=eq.${planId}` },
+        () => later(refreshItems),
+      )
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'plan_members', filter: `plan_id=eq.${planId}` },
+        () => later(refreshMembers),
+      )
+      .subscribe();
+
+    return () => {
+      window.clearTimeout(timer);
+      void client.removeChannel(channel);
+    };
+  }, [planId]);
 
   const days = plan ? dayCount(plan.start_date, plan.end_date) : 1;
 
@@ -375,9 +428,14 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
     if (!guest) return;
     const order = ['shared', 'confirmed', 'moving', 'arrived'] as const;
     const next = order[(order.indexOf(guest.status) + 1) % order.length];
-    void patchPlan({
-      share_guests: (plan.share_guests ?? []).map((g) => (g.id === guestId ? { ...g, status: next } : g)),
-    });
+    void (async () => {
+      try {
+        const updated = await db.setGuestStatus(plan.id, guestId, next);
+        setPlan(updated);
+      } catch (error) {
+        toast.show(error instanceof Error ? error.message : '상태를 바꾸지 못했어요.', 'error');
+      }
+    })();
     toast.show(`${guest.name}님 상태를 '${next === 'shared' ? '공유됨 · 확인 대기' : next === 'confirmed' ? '확인함' : next === 'moving' ? '이동 중' : '도착'}'으로 바꿨어요.`);
   };
 
@@ -386,7 +444,15 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
     const states = ['준비중', '출발함', '도착완료'];
     const current = plan.live_status?.[name] ?? '준비중';
     const next = states[(states.indexOf(current) + 1) % states.length];
-    void patchPlan({ live_status: { ...(plan.live_status ?? {}), [name]: next } });
+    void (async () => {
+      try {
+        // 행 전체를 덮어쓰지 않고 이 사람 상태만 서버에서 갱신한다(서로의 상태를 지우지 않도록).
+        const live = await db.setLiveStatus(plan.id, name, next);
+        setPlan((prev) => (prev ? { ...prev, live_status: live } : prev));
+      } catch (error) {
+        toast.show(error instanceof Error ? error.message : '상태를 바꾸지 못했어요.', 'error');
+      }
+    })();
     toast.show(`${name}님 상태: ${next}`);
   };
 

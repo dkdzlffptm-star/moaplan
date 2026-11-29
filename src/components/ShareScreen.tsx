@@ -37,6 +37,8 @@ export function ShareScreen({
   const [guestName, setGuestName] = useState('');
   const [joinedName, setJoinedName] = useState<string | null>(null);
   const [joining, setJoining] = useState(false);
+  /** 이미 이 일정의 참여자인지 (수락 후 true) */
+  const [isMember, setIsMember] = useState(false);
   /** 데모에서 ?d= 스냅샷으로 열린 링크(서버에 없는 일정)인지 */
   const [fromLink, setFromLink] = useState(false);
   /** 긴 일정이라 링크에 메모·좌표를 줄이거나 일부 장소를 빼고 담은 경우 */
@@ -52,6 +54,10 @@ export function ShareScreen({
           setPlan(found);
           const list = await db.listItems(found.id);
           if (alive) setItems(list);
+          if (user) {
+            const members = await db.listMembers(found.id).catch(() => []);
+            if (alive) setIsMember(members.some((m) => m.is_me));
+          }
           return;
         }
         // 다른 기기·브라우저(데모)에서는 DB에 일정이 없다 → 링크에 담긴 스냅샷으로 연다.
@@ -78,7 +84,7 @@ export function ShareScreen({
     return () => {
       alive = false;
     };
-  }, [slug, toast]);
+  }, [slug, toast, user]);
 
   const days = plan ? dayCount(plan.start_date, plan.end_date) : 1;
   const dayItems = useMemo(
@@ -144,6 +150,31 @@ export function ShareScreen({
       toast.show(`${name}님 참여를 확인했어요 · 주최자 약속 라이브에 바로 반영돼요.`, 'success');
     } catch (error) {
       toast.show(error instanceof Error ? error.message : '참여 확인에 실패했어요.', 'error');
+    } finally {
+      setJoining(false);
+    }
+  };
+
+  /** 로그인한 사용자를 일정 참여자로 등록한다(내 일정에도 추가됨). */
+  const acceptInvite = async () => {
+    if (!plan) return;
+    if (!user) {
+      sessionStorage.setItem('moaplan.pendingShare', plan.share_slug);
+      navigate('/login');
+      return;
+    }
+    setJoining(true);
+    try {
+      const updated = await db.acceptPlanInvite(plan.share_slug);
+      if (updated) setPlan(updated);
+      setIsMember(true);
+      toast.show(
+        tr('일정에 참여했어요. 내 일정에도 추가됐어요!', 'You joined the plan. It is in your plans too!'),
+        'success',
+      );
+      navigate(`/plan/${plan.id}`);
+    } catch (error) {
+      toast.show(error instanceof Error ? error.message : tr('일정을 수락하지 못했어요.', 'Could not accept the invite.'), 'error');
     } finally {
       setJoining(false);
     }
@@ -274,33 +305,68 @@ export function ShareScreen({
             <span className="text-[10px] font-semibold text-ink-faint">{(plan.share_guests ?? []).length}명 공유됨</span>
           </div>
           <p className="mt-1 text-[10.5px] leading-relaxed text-ink-mute">
-            이름을 적고 확인하면 일정 주최자의 약속 라이브에 &lsquo;확인함&rsquo;으로 자동 반영돼요. (1인 1회)
+            {dataMode === 'supabase'
+              ? tr(
+                  '로그인한 내 계정으로 일정에 참여하면 내 일정에도 추가되고, 서로의 상태가 실시간으로 보여요.',
+                  'Join with your account: the plan is added to your plans and each other\'s status updates live.',
+                )
+              : tr(
+                  '이름을 적고 확인하면 일정 주최자의 약속 라이브에 ‘확인함’으로 자동 반영돼요. (1인 1회)',
+                  'Enter your name and the host sees you as confirmed in the live schedule. (once per person)',
+                )}
           </p>
           {dataMode === 'demo' && (
             <p className="mt-1.5 rounded-lg bg-[#FFF9EC] px-2 py-1.5 text-[9.5px] leading-relaxed text-[#7A5A12]">
               데모 안내: 실시간 반영은 같은 기기·브라우저에서만 확인돼요. 정식 출시 후 여러 폰에서 함께 반영됩니다.
             </p>
           )}
-          <div className="mt-2 flex gap-1.5">
-            <input
-              className="input py-2.5 text-[14px]"
-              placeholder="내 이름 (예: 지민)"
-              value={guestName}
-              maxLength={20}
-              onChange={(e) => setGuestName(e.target.value)}
-              aria-label="참여 확인 이름"
-              data-testid="share-join-name"
-            />
-            <button
-              type="button"
-              onClick={() => void joinLive()}
-              disabled={joining}
-              className="flex shrink-0 items-center gap-1 rounded-xl bg-rose-500 px-3 py-2.5 text-[11.5px] font-bold text-white disabled:opacity-50"
-              data-testid="share-join"
-            >
-              <UserPlus size={12} /> {joining ? '확인 중…' : '참여 확인'}
-            </button>
-          </div>
+          {dataMode === 'supabase' ? (
+            isOwner ? (
+              <p className="mt-2 rounded-lg bg-[#F2F4F6] px-2 py-1.5 text-[10.5px] font-semibold text-ink-soft">
+                {tr('내가 만든 일정이에요. 참여자는 아래 목록에 표시돼요.', 'This is your plan. Participants appear below.')}
+              </p>
+            ) : isMember ? (
+              <p className="mt-2 flex items-center gap-1 rounded-lg bg-[#E8F7EF] px-2 py-1.5 text-[11px] font-bold text-[#0F8A4B]" data-testid="share-already-member">
+                <CheckCircle2 size={12} /> {tr('이미 참여 중이에요 · 내 일정에서 볼 수 있어요', 'Already joined · open it from your plans')}
+              </p>
+            ) : (
+              <button
+                type="button"
+                onClick={() => void acceptInvite()}
+                disabled={joining}
+                className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-xl bg-rose-500 py-2.5 text-[12.5px] font-bold text-white disabled:opacity-50"
+                data-testid="share-accept"
+              >
+                <UserPlus size={13} />
+                {joining
+                  ? tr('참여하는 중…', 'Joining…')
+                  : user
+                    ? tr('일정 수락(참여하기)', 'Accept plan (join)')
+                    : tr('로그인하고 일정 수락', 'Sign in and join')}
+              </button>
+            )
+          ) : (
+            <div className="mt-2 flex gap-1.5">
+              <input
+                className="input py-2.5 text-[14px]"
+                placeholder="내 이름 (예: 지민)"
+                value={guestName}
+                maxLength={20}
+                onChange={(e) => setGuestName(e.target.value)}
+                aria-label="참여 확인 이름"
+                data-testid="share-join-name"
+              />
+              <button
+                type="button"
+                onClick={() => void joinLive()}
+                disabled={joining}
+                className="flex shrink-0 items-center gap-1 rounded-xl bg-rose-500 px-3 py-2.5 text-[11.5px] font-bold text-white disabled:opacity-50"
+                data-testid="share-join"
+              >
+                <UserPlus size={12} /> {joining ? '확인 중…' : '참여 확인'}
+              </button>
+            </div>
+          )}
           {joinedName && (
             <p className="mt-2 flex items-center gap-1 rounded-lg bg-[#E8F7EF] px-2 py-1.5 text-[11px] font-bold text-[#0F8A4B]" data-testid="share-joined">
               <CheckCircle2 size={12} /> {joinedName}님 참여 확인 완료 · 약속 라이브에 반영됐어요
@@ -444,6 +510,19 @@ export function ShareScreen({
           ) : fromLink ? (
             <button type="button" className="btn-primary" onClick={() => navigate('/login')}>
               <Sparkles size={16} /> {t('share.ctaStart')}
+            </button>
+          ) : dataMode === 'supabase' && isMember ? (
+            <button type="button" className="btn-primary" onClick={() => navigate(`/plan/${plan.id}`)} data-testid="share-open-plan">
+              <CheckCircle2 size={16} /> {tr('참여 중 · 내 일정에서 열기', 'Joined · open in my plans')}
+            </button>
+          ) : dataMode === 'supabase' ? (
+            <button type="button" className="btn-primary" onClick={() => void acceptInvite()} disabled={joining} data-testid="share-accept-cta">
+              <UserPlus size={16} />
+              {joining
+                ? tr('참여하는 중…', 'Joining…')
+                : user
+                  ? tr('일정 수락(참여하기)', 'Accept plan (join)')
+                  : tr('로그인하고 일정 수락', 'Sign in and join')}
             </button>
           ) : (
             <button type="button" className="btn-primary" onClick={() => setCopyOpen(true)}>

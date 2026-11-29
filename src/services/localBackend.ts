@@ -581,6 +581,66 @@ export function createLocalBackend(): Backend {
       return updated;
     },
 
+    async acceptPlanInvite(slug) {
+      const state = ensureSeed(readState(), currentUserName());
+      const plan = state.plans.find((p) => p.share_slug === slug);
+      if (!plan) return null;
+      const name = currentUserName();
+      const status = guestStatusFor(plan);
+      const existing = (plan.share_guests ?? []).find((g) => g.name === name);
+      const guest: ShareGuest = existing
+        ? { ...existing, status, confirmed_at: new Date().toISOString() }
+        : {
+            id: uid('guest'),
+            name,
+            role: '참여자',
+            status,
+            invited_at: new Date().toISOString(),
+            confirmed_at: new Date().toISOString(),
+          };
+      const guests = existing
+        ? (plan.share_guests ?? []).map((g) => (g.name === name ? guest : g))
+        : [...(plan.share_guests ?? []), guest];
+      const updated: Plan = {
+        ...plan,
+        share_guests: guests,
+        live_status: { ...(plan.live_status ?? {}), [name]: plan.live_status?.[name] ?? '준비중' },
+        updated_at: new Date().toISOString(),
+      };
+      const alreadyMember = state.members.some((m) => m.plan_id === plan.id && m.is_me);
+      const member: Member = {
+        id: uid('mem'),
+        plan_id: plan.id,
+        name,
+        is_me: true,
+      };
+      writeState({
+        ...state,
+        plans: state.plans.map((p) => (p.id === plan.id ? updated : p)),
+        members: alreadyMember ? state.members : [...state.members, member],
+      });
+      return updated;
+    },
+
+    async setLiveStatus(planId, name, status) {
+      const state = readState();
+      const plan = state.plans.find((p) => p.id === planId);
+      if (!plan) throw new Error('일정을 찾을 수 없어요.');
+      const live = { ...(plan.live_status ?? {}), [name]: status };
+      writeState({
+        ...state,
+        plans: state.plans.map((p) =>
+          p.id === planId ? { ...p, live_status: live, updated_at: new Date().toISOString() } : p,
+        ),
+      });
+      return live;
+    },
+
+    async seedStarterPlans() {
+      // 데모 모드는 첫 실행에 이미 샘플 데이터가 들어간다.
+      return 0;
+    },
+
     async listExpenses(planId) {
       const state = readState();
       return state.expenses.filter((e) => e.plan_id === planId);

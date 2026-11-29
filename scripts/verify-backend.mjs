@@ -70,10 +70,11 @@ try {
   await page.getByRole('heading', { name: '모아플랜' }).first().waitFor({ timeout: 15000 });
   const loginText = await page.locator('body').innerText();
   const soonBadges = await page.getByText('출시 예정').count();
+  const googleReady = loginText.includes('Google로 계속하기');
   record(
     '로그인 화면 · 실서버 모드 안내',
-    !loginText.includes('데모 모드 ·') && soonBadges >= 3,
-    `소셜 로그인 '출시 예정' 배지 ${soonBadges}개 (OAuth 미설정 상태를 정직하게 표시)`,
+    !loginText.includes('데모 모드 ·') && googleReady && soonBadges >= 2,
+    `Google 로그인 활성(배지 없음) · 카카오/Apple '출시 예정' ${soonBadges}개`,
   );
   await shot('login');
 

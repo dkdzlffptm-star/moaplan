@@ -498,3 +498,14 @@ grant execute on function public.delete_my_account() to authenticated;
 -- 참고: 공유 링크(/s/:shareSlug)는 is_public = true 인 일정만 열린다.
 --       앱에서 공개를 끄면 plan_items 조회도 즉시 차단된다.
 -- =====================================================================
+
+
+-- =====================================================================
+-- v9.1 (2026-11-30): 초대 수락 · 약속 라이브 · 첫 화면 샘플 시드 · Realtime
+--   아래 파일 내용을 순서대로 적용하세요 (모두 idempotent).
+--     supabase/migrations/2026-11-30-invite-accept-live-seed.sql
+--   - users.starter_seeded_at / seed_starter_plans()  : 신규 사용자 첫 화면 샘플 일정 1회
+--   - get_plan_by_invite() / accept_plan_invite()      : 공유 링크 미리보기 + 타인 수락(참여자 등록)
+--   - set_live_status() / set_share_guest_status()     : 약속 라이브 상태를 한 사람 단위로 안전하게 갱신
+--   - supabase_realtime publication(plans·plan_items·plan_members) : A↔B 실시간 동기화
+-- =====================================================================

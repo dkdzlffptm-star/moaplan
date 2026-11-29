@@ -108,8 +108,17 @@ export interface Backend {
   inviteGuest(planId: string, name: string, role: string): Promise<Plan>;
   /** 공유 링크로 들어온 지인이 참여를 확인하면 약속 라이브에 자동 반영 */
   joinSharedPlan(slug: string, name: string, role?: string): Promise<Plan | null>;
+  /**
+   * 공유 링크(초대) 수락 — 로그인한 사용자를 일정 참여자로 등록한다.
+   * 수락하면 내 일정 목록에도 나타나고, 주최자·참여자 양쪽 참여자 목록에 보인다.
+   */
+  acceptPlanInvite(slug: string): Promise<Plan | null>;
+  /** 약속 라이브 상태 — 한 사람 상태만 서버에서 갱신해 서로 덮어쓰지 않는다. */
+  setLiveStatus(planId: string, name: string, status: string): Promise<Record<string, string>>;
   /** 공유 지인의 약속 라이브 상태 변경 */
   setGuestStatus(planId: string, guestId: string, status: ShareGuest['status']): Promise<Plan>;
+  /** 첫 화면 기본 샘플 일정 시드 (신규 사용자 1회). 실제로 만든 일정 개수를 돌려준다. */
+  seedStarterPlans(): Promise<number>;
 
   listExpenses(planId: string): Promise<Expense[]>;
   addExpense(

@@ -40,3 +40,6 @@ backend_*.png
 
 # supabase CLI local state
 supabase/.temp/
+
+# 공유 E2E 결과
+share-invite-verification.json

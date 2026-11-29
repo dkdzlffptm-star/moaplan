@@ -49,12 +49,31 @@ export default function App() {
       })
       .catch(() => undefined)
       .finally(() => {
-        if (alive) setReady(true);
+        if (!alive) return;
+        setReady(true);
+        // OAuth 콜백(?code=...)으로 돌아온 뒤에는 주소창을 깔끔하게 되돌린다.
+        if (/(^|[?&])(code|state|error|error_description)=/.test(window.location.search)) {
+          const pending = sessionStorage.getItem('moaplan.pendingShare');
+          window.history.replaceState(
+            {},
+            '',
+            `${window.location.pathname}${pending ? `#/s/${encodeURIComponent(pending)}` : window.location.hash}`,
+          );
+        }
       });
     return () => {
       alive = false;
     };
   }, []);
+
+  // 공유 링크에서 로그인하러 간 사용자는 로그인 후 그 일정으로 돌아온다.
+  useEffect(() => {
+    if (!user) return;
+    const pending = sessionStorage.getItem('moaplan.pendingShare');
+    if (!pending) return;
+    sessionStorage.removeItem('moaplan.pendingShare');
+    navigate(`/s/${encodeURIComponent(pending)}`);
+  }, [user]);
 
   const goHome = useCallback(() => {
     navigate('/');

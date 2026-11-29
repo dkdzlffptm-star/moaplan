@@ -5,6 +5,7 @@ import type {
   NewPlanItem,
   Plan,
   PlanItem,
+  PublicTemplate,
   ShareGuest,
   StashBoard,
   StashItem,
@@ -12,6 +13,7 @@ import type {
 import { slugify } from '../lib/format';
 import { todayISO } from '../lib/date';
 import { normalizePolls } from '../lib/polls';
+import { buildTemplates } from '../data/samples';
 import { supabase } from './supabaseClient';
 import type { AuthProvider, Backend, CreatePlanInput, PlanPatch } from './types';
 
@@ -103,10 +105,9 @@ async function fetchItems(planId: string): Promise<PlanItem[]> {
   return (data ?? []).map((row) => normalizeItemRow(row as Record<string, unknown>));
 }
 
-async function insertCopiedPlan(source: Plan, authorLabel: string): Promise<Plan> {
+async function insertPlanCopy(source: Plan, sourceItems: PlanItem[], authorLabel: string): Promise<Plan> {
   const me = await currentUserId();
   if (!me) throw new Error('로그인이 필요해요.');
-  const sourceItems = await fetchItems(source.id);
   const user = await mapUser();
   const { data, error } = await client()
     .from('plans')
@@ -186,8 +187,19 @@ export const supabaseBackend: Backend = {
   },
 
   async signInAsGuest() {
-    const { error } = await client().auth.signInAnonymously();
+    const { data, error } = await client().auth.signInAnonymously();
     if (error) throw new Error('익명 로그인이 꺼져 있어요. Supabase 인증 설정에서 Anonymous sign-in을 켜 주세요.');
+    const uid = data.user?.id;
+    if (uid) {
+      // 익명 사용자끼리도 일정을 함께 쓰면 서로 구분돼야 하므로 '게스트0000' 이름을 한 번 붙여 준다.
+      const { data: profile } = await client().from('users').select('name').eq('id', uid).maybeSingle();
+      const current = (profile as { name?: string } | null)?.name;
+      if (!current || current === '나') {
+        const name = `게스트${Math.floor(1000 + Math.random() * 9000)}`;
+        await client().from('users').update({ name }).eq('id', uid);
+        await client().auth.updateUser({ data: { name } });
+      }
+    }
     return mapUser();
   },
 
@@ -299,7 +311,7 @@ export const supabaseBackend: Backend = {
   async copyPlanBySlug(slug) {
     const source = await this.getPlanBySlug(slug);
     if (!source) throw new Error('공유 일정을 찾을 수 없어요.');
-    return insertCopiedPlan(source, '공유');
+    return insertPlanCopy(source, await fetchItems(source.id), '공유');
   },
 
   async clonePlan(planId) {
@@ -308,7 +320,8 @@ export const supabaseBackend: Backend = {
     const { data, error } = await client().from('plans').select('*').eq('id', planId).maybeSingle();
     if (error) throw error;
     if (!data) throw new Error('일정을 찾을 수 없어요.');
-    return insertCopiedPlan(normalizePlanRow(data as Record<string, unknown>), '내');
+    const source = normalizePlanRow(data as Record<string, unknown>);
+    return insertPlanCopy(source, await fetchItems(source.id), '내');
   },
 
   async listItems(planId) {
@@ -475,13 +488,39 @@ export const supabaseBackend: Backend = {
   },
 
   async setGuestStatus(planId, guestId, status) {
+    const { error } = await client().rpc('set_share_guest_status', {
+      p_plan_id: planId,
+      p_guest_id: guestId,
+      p_status: status,
+    });
+    if (error) throw error;
     const plan = await this.getPlan(planId);
     if (!plan) throw new Error('일정을 찾을 수 없어요.');
-    return this.updatePlan(planId, {
-      share_guests: (plan.share_guests ?? []).map((g) =>
-        g.id === guestId ? { ...g, status } : g,
-      ),
+    return plan;
+  },
+
+  async acceptPlanInvite(slug) {
+    const { data, error } = await client().rpc('accept_plan_invite', { p_slug: slug });
+    if (error) throw error;
+    return data ? normalizePlanRow(data as Record<string, unknown>) : null;
+  },
+
+  async setLiveStatus(planId, name, status) {
+    const { data, error } = await client().rpc('set_live_status', {
+      p_plan_id: planId,
+      p_name: name,
+      p_status: status,
     });
+    if (error) throw error;
+    return (data ?? {}) as Record<string, string>;
+  },
+
+  async seedStarterPlans() {
+    const me = await currentUserId();
+    if (!me) return 0;
+    const { data, error } = await client().rpc('seed_starter_plans');
+    if (error) throw error;
+    return Number(data ?? 0);
   },
 
   async listExpenses(planId) {
@@ -617,24 +656,33 @@ export const supabaseBackend: Backend = {
   },
 
   async listTemplates() {
-    const { data, error } = await client()
-      .from('plans')
-      .select('*')
-      .eq('is_public_template', true)
-      .order('clones_count', { ascending: false })
-      .limit(30);
-    if (error) throw error;
-    const rows = (data ?? []).map((row) => normalizePlanRow(row as Record<string, unknown>));
-    return Promise.all(
-      rows.map(async (plan) => ({
-        id: plan.id,
-        author: '모아플랜 유저',
-        clones: plan.clones_count,
-        tags: [plan.destination || '추천', plan.kind === 'travel' ? '여행코스' : '일상데이트'],
-        plan,
-        items: await fetchItems(plan.id),
-      })),
-    );
+    // 기본 제공 공개 코스 12종은 서버에 계정을 만들지 않고 앱에 내장해 항상 보여 준다.
+    const builtIn = buildTemplates();
+    let fromServer: PublicTemplate[] = [];
+    try {
+      const { data, error } = await client()
+        .from('plans')
+        .select('*')
+        .eq('is_public_template', true)
+        .order('clones_count', { ascending: false })
+        .limit(30);
+      if (error) throw error;
+      const rows = (data ?? []).map((row) => normalizePlanRow(row as Record<string, unknown>));
+      fromServer = await Promise.all(
+        rows.map(async (plan) => ({
+          id: plan.id,
+          author: '모아플랜 유저',
+          clones: plan.clones_count,
+          tags: [plan.destination || '추천', plan.kind === 'travel' ? '여행코스' : '일상데이트'],
+          plan,
+          items: await fetchItems(plan.id),
+        })),
+      );
+    } catch {
+      // 서버 발행 코스를 못 읽어도 내장 코스는 보여 준다.
+      fromServer = [];
+    }
+    return [...fromServer, ...builtIn];
   },
 
   async publishTemplate(planId) {
@@ -665,11 +713,17 @@ export const supabaseBackend: Backend = {
   },
 
   async cloneTemplate(templateId) {
+    // 내장 공개 코스는 DB 행이 없으므로 앱 데이터로 바로 내 일정을 만든다.
+    const builtIn = buildTemplates().find((tpl) => tpl.id === templateId);
+    if (builtIn) {
+      return insertPlanCopy(builtIn.plan, builtIn.items, builtIn.author);
+    }
+
     const { data, error } = await client().from('plans').select('*').eq('id', templateId).maybeSingle();
     if (error) throw error;
     if (!data) throw new Error('공개 코스를 찾을 수 없어요.');
     const source = normalizePlanRow(data as Record<string, unknown>);
-    const plan = await insertCopiedPlan(source, '공개 코스');
+    const plan = await insertPlanCopy(source, await fetchItems(source.id), '공개 코스');
     await client()
       .from('plans')
       .update({ clones_count: (source.clones_count || 0) + 1 })
@@ -677,3 +731,8 @@ export const supabaseBackend: Backend = {
     return plan;
   },
 };
+
+/** Realtime 등에서 받은 plans 행을 앱의 Plan 형태로 정규화한다. */
+export function normalizePlan(row: Record<string, unknown>): Plan {
+  return normalizePlanRow(row);
+}

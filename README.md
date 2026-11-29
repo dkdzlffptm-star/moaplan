@@ -269,17 +269,26 @@ work/moaplan/
 
 ---
 
-## 6-1. 실서버(Supabase + Gemini) 연결 상태 — v9
+## 6-1. 실서버(Supabase + Gemini) 연결 상태 — v9.1
 
 | 항목 | 값 |
 | --- | --- |
 | Supabase 프로젝트 | `moaplan` · ref **`bjoecnlkgytzybbjbfaj`** · 리전 **ap-northeast-2(서울)** · 무료 플랜 |
 | Project URL | `https://bjoecnlkgytzybbjbfaj.supabase.co` |
 | 프론트 키 | **publishable** 키(`sb_publishable_…`)를 `VITE_SUPABASE_ANON_KEY` 로 사용 (레거시 anon JWT 는 2027년 초 폐지 예정) |
-| DB | `schema.sql` 적용 완료 — `users`·`plans`·`plan_members`·`plan_items`·`expenses`·`stash_boards`·`stash_items` 7개 테이블, **RLS 전부 ON**, 정책 27개, RPC `delete_my_account`·`like_plan_item`·`like_stash_item`·`has_plan_*`·`has_board_access`, 트리거 `on_auth_user_created`·`plans_touch_updated_at` |
-| Auth | **익명(게스트) 로그인 ON**, Site URL `https://dkdzlffptm-star.github.io/moaplan/`, Redirect 허용 `…/moaplan/**`·`http://localhost:5173/**`·`http://localhost:4173/**`. Google/Kakao/Apple 은 OAuth 클라이언트 등록 전까지 **꺼져 있음** |
+| DB | `schema.sql` + `supabase/migrations/2026-11-30-invite-accept-live-seed.sql` 적용 완료 — 7개 테이블, **RLS 전부 ON**, RPC `delete_my_account`·`like_plan_item`·`like_stash_item`·`has_plan_*`·`has_board_access` + **`accept_plan_invite`·`get_plan_by_invite`·`set_live_status`·`set_share_guest_status`·`seed_starter_plans`**, 트리거 `on_auth_user_created`·`plans_touch_updated_at`, **Realtime publication(`plans`·`plan_items`·`plan_members`)** |
+| Auth | **익명(게스트) 로그인 ON**, **Google OAuth ON**(Google Cloud 프로젝트 `moaplan-516222` 웹 클라이언트, 승인된 리디렉션 `https://bjoecnlkgytzybbjbfaj.supabase.co/auth/v1/callback`), Site URL `https://dkdzlffptm-star.github.io/moaplan/`, Redirect 허용 `…/moaplan/**`·`http://localhost:5173/**`·`http://localhost:4173/**`. Kakao/Apple 은 아직 꺼져 있어 화면에 '출시 예정'으로 표시 |
 | Edge Functions | `generate-plan` · `plan-b` · `scan-receipt` (JWT 검증 없이 배포, `GEMINI_API_KEY` 는 **Supabase 시크릿으로만** 보관) |
 | Gemini 모델 | `gemini-3.6-flash`(thinking low) → `gemini-3.5-flash-lite` → `gemini-3.1-flash-lite` 폴백 체인 |
+
+> Google 클라이언트 ID/Secret 은 **Google Cloud 콘솔과 Supabase 대시보드에만** 있고 저장소·번들·`.env` 에는 넣지 않습니다. 프론트는 `VITE_SOCIAL_LOGIN_ENABLED=1` 하나로 버튼을 켭니다.
+
+### 공유 · 참여 흐름 (v9.1에서 고친 것)
+- 예전에는 `plan_members` INSERT/UPDATE 가 `has_plan_write_access()` 만 허용해서 **링크로 들어온 다른 사용자가 자기 자신을 참여자로 넣을 수 없었습니다**(= "타인이 수락이 안 된다"의 원인). 이제 `accept_plan_invite(slug)` 가 `SECURITY DEFINER` 로 참여자 등록 + 약속 라이브 '확인함' 표시를 한 번에 처리합니다.
+- 약속 라이브 상태는 행 전체를 덮어쓰지 않고 `set_live_status`/`set_share_guest_status` 로 **한 사람 상태만** 갱신합니다(A·B 동시 변경에도 서로 지우지 않음).
+- Supabase Realtime 구독으로 A↔B 화면이 **새로고침 없이** 동기화됩니다(약속 라이브·장소 추가·참여자).
+- 신규 사용자는 `seed_starter_plans()` 로 첫 화면 샘플 일정 2개(성수동 데이트·오사카 2박 3일)를 **한 번만** 받습니다(삭제해도 다시 생기지 않음).
+- 탐색 탭의 기본 공개 코스 12종은 서버 계정 없이 앱에 내장되어 실서버 모드에서도 항상 보이고, 퍼가면 내 일정으로 실제 저장됩니다.
 
 ### 보안 경계
 - 프론트엔드 번들에는 **publishable 키만** 들어갑니다. `GEMINI_API_KEY`, `service_role/secret` 키, Supabase Access Token 은 저장소·번들 어디에도 없습니다(`grep` 으로 빌드 산출물 확인).
@@ -291,6 +300,7 @@ work/moaplan/
 npm run build                 # 실서버 모드 빌드(.env 필요)
 npm run verify:backend        # 로컬 preview(4188)에서 익명 로그인 → Gemini 코스 생성 → 저장 → 새로고침 유지 → 공유 링크 → 영수증 비전 인식
 VERIFY_LIVE=1 VERIFY_BASE=https://dkdzlffptm-star.github.io/moaplan npm run verify:backend   # 라이브 검증
+npm run verify:share           # 라이브에서 두 개의 독립 컨텍스트(A 주최자 ↔ B 참여자)로 공유→수락→내 일정→약속 라이브 실시간 동기화 E2E
 npm run verify:demo           # 데모(localStorage) 모드 회귀 스위트: verify:ui + verify:qa + verify:pages
 npm run verify:live           # 데모 전제 라이브 점검 — 라이브가 실서버 모드이면 안내만 출력하고 건너뜀(위 verify:backend 사용)
 ```

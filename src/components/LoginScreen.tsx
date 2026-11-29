@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowRight, Check, Sparkles } from 'lucide-react';
 import { Logo } from './Logo';
 import { LegalModal } from './LegalModal';
@@ -93,13 +93,29 @@ export function LoginScreen({ onLogin }: { onLogin: (user: AppUser) => void }) {
   const tr = useTranslate();
   useLang();
 
+  // OAuth 리디렉션이 오류로 돌아오면 이유를 알려 주고 주소창의 오류 파라미터를 정리한다.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const error = params.get('error_description') || params.get('error');
+    if (!error) return;
+    params.delete('error');
+    params.delete('error_description');
+    params.delete('error_code');
+    const query = params.toString();
+    window.history.replaceState({}, '', `${window.location.pathname}${query ? `?${query}` : ''}${window.location.hash}`);
+    toast.show(decodeURIComponent(error).replace(/\+/g, ' '), 'error');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // 실서버라도 OAuth 공급자(Google/Kakao/Apple)를 아직 켜지 않았으면 버튼은 '출시 예정'으로 정직하게 표시한다.
   // 공급자를 켠 뒤 .env 에 VITE_SOCIAL_LOGIN_ENABLED=1 을 넣고 다시 빌드하면 실제 로그인이 열린다.
   const socialReady =
     dataMode === 'supabase' && String(import.meta.env.VITE_SOCIAL_LOGIN_ENABLED ?? '') === '1';
+  // Google OAuth 는 실제로 연결됐다. 카카오·Apple 은 아직 공급자가 없어 '출시 예정'으로 남긴다.
+  const providerReady = (provider: AuthProvider) => (provider === 'google' ? socialReady : false);
 
   const signIn = async (provider: AuthProvider) => {
-    if (!socialReady) {
+    if (!providerReady(provider)) {
       toast.show(
         tr(
           'Google·카카오·Apple 로그인은 출시 준비 중이에요. 지금은 둘러보기로 모든 기능을 쓸 수 있어요.',
@@ -200,7 +216,7 @@ export function LoginScreen({ onLogin }: { onLogin: (user: AppUser) => void }) {
                   p.icon
                 )}
                 {t(p.labelKey)}
-                {!socialReady && (
+                {!providerReady(p.id) && (
                   <span className="rounded bg-black/5 px-1.5 py-0.5 text-[9px] font-bold opacity-70">{t('login.soon')}</span>
                 )}
               </button>

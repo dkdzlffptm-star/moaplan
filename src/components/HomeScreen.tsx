@@ -138,8 +138,16 @@ export function HomeScreen({
     let alive = true;
     (async () => {
       try {
-        const list = await db.listPlans();
+        let list = await db.listPlans();
         if (!alive) return;
+        // 실서버 신규 사용자: 첫 화면이 비어 있지 않도록 기본 샘플 일정을 한 번만 만든다.
+        if (list.length === 0 && dataMode === 'supabase') {
+          const created = await db.seedStarterPlans().catch(() => 0);
+          if (created > 0) {
+            list = await db.listPlans();
+            if (!alive) return;
+          }
+        }
         setPlans(list);
         db.listStashes()
           .then((rows) => {
