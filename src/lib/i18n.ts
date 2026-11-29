@@ -142,7 +142,8 @@ const MESSAGES: Record<string, { ko: string; en: string }> = {
   'timeline.addFirst': { ko: '첫 장소 추가', en: 'Add the first place' },
   'timeline.pickOnMap': { ko: '지도에서 장소 선택', en: 'Pick a place on the map' },
   'timeline.addPlace': { ko: '장소 추가 · 자유 핀', en: 'Add a place' },
-  'timeline.bulkOrder': { ko: '일괄 순서', en: 'Reorder all' },
+  'timeline.bulkOrder': { ko: '일괄 순서 변경', en: 'Reorder all' },
+  'timeline.bulk': { ko: '일괄', en: 'Bulk' },
   'timeline.deleteItem': { ko: '{title} 삭제', en: 'Delete {title}' },
   'timeline.editItem': { ko: '{title} 수정', en: 'Edit {title}' },
 

@@ -745,10 +745,10 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
         <button
           type="button"
           onClick={() => setBulkOpen(true)}
-          aria-label="일괄 순서 변경"
+          aria-label={t('timeline.bulkOrder')}
           className="flex shrink-0 items-center gap-1 rounded-xl border border-brand-200 bg-brand-50 px-2.5 py-2.5 text-[11px] font-bold text-brand"
         >
-          일괄
+          {t('timeline.bulk')}
         </button>
       </div>
 
