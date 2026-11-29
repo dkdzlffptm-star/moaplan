@@ -8,11 +8,19 @@ import { BottomNav } from '../BottomNav';
 import { navigate } from '../../lib/router';
 import { CATEGORY_META, type ItemCategory, type StashBoard, type StashItem } from '../../types';
 import { copyText } from '../../lib/format';
-import { LeafletMap, type MapMarker } from '../map/LeafletMap';
+import { MapView } from '../map/MapView';
+import type { MapMarker } from '../map/LeafletMap';
 import { MapPickerSheet } from '../map/MapPickerSheet';
 import { addDays, todayISO } from '../../lib/date';
 import type { CreatePlanInput } from '../../services/types';
-import { categoryLabel } from '../../lib/i18n';
+import { categoryLabel, useTranslate } from '../../lib/i18n';
+
+/** 저장 경로(데이터는 한국어로 저장됨)를 화면 언어로 보여 준다. */
+const STASH_SOURCE_EN: Record<string, string> = {
+  '링크 자동추출': 'auto from link',
+  '직접 던져두기': 'added by hand',
+  '보관함에 저장됨': 'saved',
+};
 
 function nextSaturday(): string {
   const d = new Date(`${todayISO()}T00:00:00`);
@@ -22,6 +30,7 @@ function nextSaturday(): string {
 }
 
 export function StashScreen({ onBack }: { onBack: () => void }) {
+  const tr = useTranslate();
   const toast = useToast();
   const [boards, setBoards] = useState<StashBoard[]>([]);
   const [stashes, setStashes] = useState<StashItem[]>([]);
@@ -43,7 +52,7 @@ export function StashScreen({ onBack }: { onBack: () => void }) {
       setStashes(s);
       setBoardId((prev) => prev ?? b.find((x) => x.is_shared)?.id ?? b[0]?.id ?? null);
     } catch (error) {
-      toast.show(error instanceof Error ? error.message : '보관함을 불러오지 못했어요.', 'error');
+      toast.show(error instanceof Error ? error.message : tr('보관함을 불러오지 못했어요.', "Couldn't load the stash."), 'error');
     } finally {
       setLoading(false);
     }
@@ -85,11 +94,11 @@ export function StashScreen({ onBack }: { onBack: () => void }) {
     try {
       await Promise.all(selected.map((id) => db.moveStash(id, moveTarget)));
       setStashes((prev) => prev.map((s) => (selected.includes(s.id) ? { ...s, board_id: moveTarget } : s)));
-      toast.show(`${selected.length}개 장소를 '${target?.name ?? '보드'}'로 옮겼어요.`, 'success');
+      toast.show(tr(`${selected.length}개 장소를 '${target?.name ?? '보드'}'로 옮겼어요.`, `Moved ${selected.length} places to '${target?.name ?? 'the board'}'.`), 'success');
       setSelected([]);
       setMoveTarget('');
     } catch (error) {
-      toast.show(error instanceof Error ? error.message : '장소를 옮기지 못했어요.', 'error');
+      toast.show(error instanceof Error ? error.message : tr('장소를 옮기지 못했어요.', "Couldn't move the places."), 'error');
     }
   };
 
@@ -101,9 +110,9 @@ export function StashScreen({ onBack }: { onBack: () => void }) {
       await Promise.all(selected.map((id) => db.deleteStash(id)));
       setStashes((prev) => prev.filter((s) => !selected.includes(s.id)));
       setSelected([]);
-      toast.show(`${count}개 장소를 보관함에서 삭제했어요.`);
+      toast.show(tr(`${count}개 장소를 보관함에서 삭제했어요.`, `Deleted ${count} places from the stash.`));
     } catch (error) {
-      toast.show(error instanceof Error ? error.message : '삭제하지 못했어요.', 'error');
+      toast.show(error instanceof Error ? error.message : tr('삭제하지 못했어요.', "Couldn't delete."), 'error');
     }
   };
 
@@ -114,7 +123,7 @@ export function StashScreen({ onBack }: { onBack: () => void }) {
     try {
       const start = nextSaturday();
       const input: CreatePlanInput = {
-        title: `${chosen[0]?.region ?? '찜한'} 찜한 맛집·스팟 맞춤 코스`,
+        title: tr(`${chosen[0]?.region ?? '찜한'} 찜한 맛집·스팟 맞춤 코스`, `Saved places course in ${chosen[0]?.region ?? 'your list'}`),
         kind: 'daily',
         start_date: start,
         end_date: start,
@@ -140,10 +149,10 @@ export function StashScreen({ onBack }: { onBack: () => void }) {
         if (!existing.has(name)) await db.addMember(plan.id, name);
       }
       setSelected([]);
-      toast.show('찜해둔 장소들로 코스를 완성했어요!', 'success');
+      toast.show(tr('찜해둔 장소들로 코스를 완성했어요!', 'Course built from your saved places!'), 'success');
       navigate(`/plan/${plan.id}`);
     } catch (error) {
-      toast.show(error instanceof Error ? error.message : '코스를 만들지 못했어요.', 'error');
+      toast.show(error instanceof Error ? error.message : tr('코스를 만들지 못했어요.', "Couldn't build the course."), 'error');
     } finally {
       setCreating(false);
     }
@@ -153,12 +162,14 @@ export function StashScreen({ onBack }: { onBack: () => void }) {
     <div className="app-shell relative">
       <header className="safe-top sticky top-0 z-30 border-b border-[#EEF1F5]/70 bg-surface/95 px-4 pb-3 backdrop-blur-md">
         <div className="flex items-start gap-1">
-          <button type="button" onClick={onBack} className="-ml-2 mt-0.5 rounded-full p-2 text-ink-soft active:bg-[#EBEEF2]" aria-label="뒤로">
+          <button type="button" onClick={onBack} className="-ml-2 mt-0.5 rounded-full p-2 text-ink-soft active:bg-[#EBEEF2]" aria-label={tr('뒤로', 'Back')}>
             <ChevronLeft size={20} />
           </button>
           <div className="min-w-0 flex-1">
-            <h1 className="text-[18px] font-extrabold text-ink">공동 던져두기 보드</h1>
-            <p className="mt-0.5 text-[11px] text-ink-mute">커플·친구와 릴스·맛집을 함께 쌓고 바로 코스로 조합</p>
+            <h1 className="text-[18px] font-extrabold text-ink">{tr('공동 던져두기 보드', 'Shared stash board')}</h1>
+            <p className="mt-0.5 text-[11px] text-ink-mute">
+              {tr('커플·친구와 릴스·맛집을 함께 쌓고 바로 코스로 조합', 'Collect reels and restaurants with friends, then build a course')}
+            </p>
           </div>
         </div>
         <div className="mt-2 grid grid-cols-2 gap-1.5">
@@ -168,14 +179,14 @@ export function StashScreen({ onBack }: { onBack: () => void }) {
             className="flex items-center justify-center gap-1 rounded-xl border border-brand-200 bg-white py-2 text-[11.5px] font-bold text-brand"
             data-testid="stash-map-add"
           >
-            <MapPin size={12} /> 지도에서 추가
+            <MapPin size={12} /> {tr('지도에서 추가', 'Add on map')}
           </button>
           <button
             type="button"
             onClick={() => setAddOpen(true)}
             className="flex items-center justify-center gap-1 rounded-xl bg-brand py-2 text-[11.5px] font-bold text-white"
           >
-            <Plus size={12} /> 던져두기
+            <Plus size={12} /> {tr('던져두기', 'Stash')}
           </button>
         </div>
 
@@ -198,24 +209,24 @@ export function StashScreen({ onBack }: { onBack: () => void }) {
             </button>
           ))}
           <button type="button" onClick={() => setBoardOpen(true)} className="shrink-0 rounded-xl bg-brand-50 px-2.5 py-1.5 text-[11.5px] font-bold text-brand">
-            + 새 보드
+            + {tr('새 보드', 'New board')}
           </button>
         </div>
 
         {activeBoard && (
           <div className="mt-1 flex items-center justify-between gap-2 rounded-xl bg-[#F2F4F6] px-3 py-1.5 text-[10.5px]">
             <span className="min-w-0 truncate text-ink-mute">
-              참여 멤버: <strong className="text-ink">{activeBoard.members.join(', ')}</strong>
+              {tr('참여 멤버', 'Members')}: <strong className="text-ink">{activeBoard.members.join(', ')}</strong>
             </span>
             <button
               type="button"
               onClick={async () => {
                 const ok = await copyText(`${window.location.origin}/stash?board=${activeBoard.invite_slug}`);
-                toast.show(ok ? '공동 보드 초대 링크를 복사했어요!' : '복사에 실패했어요.', ok ? 'success' : 'error');
+                toast.show(ok ? tr('공동 보드 초대 링크를 복사했어요!', 'Board invite link copied!') : tr('복사에 실패했어요.', "Couldn't copy."), ok ? 'success' : 'error');
               }}
               className="flex shrink-0 items-center gap-1 font-bold text-brand"
             >
-              <UserPlus size={10} /> 보드 초대
+              <UserPlus size={10} /> {tr('보드 초대', 'Invite')}
             </button>
           </div>
         )}
@@ -230,7 +241,7 @@ export function StashScreen({ onBack }: { onBack: () => void }) {
                 region === r ? 'bg-brand text-white' : 'bg-[#EBEEF2] text-ink-soft'
               }`}
             >
-              {r}
+              {r === '전체' ? tr('전체', 'All') : r}
             </button>
           ))}
         </div>
@@ -241,9 +252,9 @@ export function StashScreen({ onBack }: { onBack: () => void }) {
           <section className="card overflow-hidden" data-testid="stash-map-card">
             <div className="flex items-center justify-between gap-2 border-b border-[#F2F4F6] px-3.5 py-2.5">
               <span className="flex min-w-0 items-center gap-1.5 text-[12px] font-extrabold text-ink">
-                <MapIcon size={14} className="shrink-0 text-brand" /> 보관함 지도
+                <MapIcon size={14} className="shrink-0 text-brand" /> {tr('보관함 지도', 'Stash map')}
                 <span className="shrink-0 rounded-full bg-brand-50 px-2 py-0.5 text-[10px] font-bold text-brand">
-                  핀 {boardPins.length}개
+                  {tr('핀 {n}개', '{n} pins', { n: boardPins.length })}
                 </span>
               </span>
               <div className="flex shrink-0 items-center gap-1.5">
@@ -252,34 +263,36 @@ export function StashScreen({ onBack }: { onBack: () => void }) {
                   onClick={() => setMapOpen(true)}
                   className="flex items-center gap-0.5 rounded-lg bg-brand px-2 py-1 text-[10px] font-bold text-white"
                 >
-                  <Plus size={10} /> 지도에서 추가
+                  <Plus size={10} /> {tr('지도에서 추가', 'Add on map')}
                 </button>
                 <button type="button" onClick={() => setShowBoardMap((v) => !v)} className="text-[11px] font-bold text-ink-mute">
-                  {showBoardMap ? '접기' : '지도 열기'}
+                  {showBoardMap ? tr('접기', 'Hide') : tr('지도 열기', 'Show map')}
                 </button>
               </div>
             </div>
             {showBoardMap &&
               (boardPins.length > 0 ? (
-                <LeafletMap
+                <MapView
                   center={{ lat: boardPins[0].lat, lng: boardPins[0].lng }}
                   markers={boardPins}
                   height={210}
                   zoom={13}
                   fit="markers"
-                  label="보관함 장소 지도"
+                  label={tr('보관함 장소 지도', 'Stash places map')}
                   className="rounded-none"
                 />
               ) : (
                 <div className="px-4 py-8 text-center">
-                  <p className="text-[12px] font-semibold text-ink">아직 지도에 찍은 장소가 없어요</p>
-                  <p className="mt-0.5 text-[10.5px] text-ink-mute">지도를 탭해 핀을 찍으면 보관함 카드로 바로 저장돼요.</p>
+                  <p className="text-[12px] font-semibold text-ink">{tr('아직 지도에 찍은 장소가 없어요', 'No places on the map yet')}</p>
+                  <p className="mt-0.5 text-[10.5px] text-ink-mute">
+                    {tr('지도를 탭해 핀을 찍으면 보관함 카드로 바로 저장돼요.', 'Tap the map to drop a pin and save it here.')}
+                  </p>
                   <button
                     type="button"
                     onClick={() => setMapOpen(true)}
                     className="mt-2.5 inline-flex items-center gap-1 rounded-xl border border-brand-200 bg-brand-50 px-3 py-2 text-[11.5px] font-bold text-brand"
                   >
-                    <MapPin size={12} /> 지도에서 첫 장소 찍기
+                    <MapPin size={12} /> {tr('지도에서 첫 장소 찍기', 'Drop the first pin')}
                   </button>
                 </div>
               ))}
@@ -289,14 +302,14 @@ export function StashScreen({ onBack }: { onBack: () => void }) {
         {selected.length > 0 ? (
           <div className="space-y-2 rounded-2xl border border-brand-200 bg-brand-50 p-3">
             <div className="flex items-center justify-between">
-              <span className="text-[12px] font-bold text-brand">{selected.length}개 장소 선택됨</span>
+              <span className="text-[12px] font-bold text-brand">{tr('{n}개 장소 선택됨', '{n} places selected', { n: selected.length })}</span>
               <button
                 type="button"
                 disabled={creating}
                 onClick={buildCourse}
                 className="rounded-xl bg-brand px-3 py-1.5 text-[11.5px] font-bold text-white disabled:opacity-50"
               >
-                {creating ? '만드는 중…' : '선택한 곳으로 코스 만들기 →'}
+                {creating ? tr('만드는 중…', 'Building…') : tr('선택한 곳으로 코스 만들기 →', 'Build a course →')}
               </button>
             </div>
             <div className="flex items-center gap-1.5">
@@ -306,10 +319,10 @@ export function StashScreen({ onBack }: { onBack: () => void }) {
                     className="input flex-1 py-1.5 text-[11.5px]"
                     value={moveTarget}
                     onChange={(e) => setMoveTarget(e.target.value)}
-                    aria-label="옮길 보드"
+                    aria-label={tr('옮길 보드', 'Target board')}
                     data-testid="stash-move-target"
                   >
-                    <option value="">옮길 보드 선택</option>
+                    <option value="">{tr('옮길 보드 선택', 'Choose a board')}</option>
                     {boards
                       .filter((b) => b.id !== activeBoard?.id)
                       .map((b) => (
@@ -325,7 +338,7 @@ export function StashScreen({ onBack }: { onBack: () => void }) {
                     className="shrink-0 rounded-lg bg-white px-2.5 py-1.5 text-[11.5px] font-bold text-brand disabled:opacity-40"
                     data-testid="stash-bulk-move"
                   >
-                    옮기기
+                    {tr('옮기기', 'Move')}
                   </button>
                 </>
               )}
@@ -335,12 +348,14 @@ export function StashScreen({ onBack }: { onBack: () => void }) {
                 className="shrink-0 rounded-lg bg-[#FFF1F2] px-2.5 py-1.5 text-[11.5px] font-bold text-[#D14343]"
                 data-testid="stash-bulk-delete"
               >
-                선택 삭제
+                {tr('선택 삭제', 'Delete selected')}
               </button>
             </div>
           </div>
         ) : (
-          <p className="px-1 text-[10.5px] text-ink-mute">함께 찜한 장소에 ♥ 좋아요를 누르거나 체크해서 바로 일정으로 만드세요.</p>
+          <p className="px-1 text-[10.5px] text-ink-mute">
+            {tr('함께 찜한 장소에 ♥ 좋아요를 누르거나 체크해서 바로 일정으로 만드세요.', 'Like ♥ a saved place or tick a few to turn them into a plan.')}
+          </p>
         )}
 
         {loading && [0, 1].map((i) => <div key={i} className="h-24 animate-pulse rounded-2xl bg-white" />)}
@@ -348,17 +363,17 @@ export function StashScreen({ onBack }: { onBack: () => void }) {
         {!loading && filtered.length === 0 && (
           <div className="rounded-2xl border border-dashed border-[#DDE3EA] bg-white/70 px-5 py-10 text-center">
             <span className="text-[28px]">📌</span>
-            <p className="mt-2 text-[13px] font-bold text-ink">이 보드에 저장된 장소가 없어요</p>
+            <p className="mt-2 text-[13px] font-bold text-ink">{tr('이 보드에 저장된 장소가 없어요', 'No places on this board yet')}</p>
             <div className="mt-3 flex flex-col items-center gap-2">
               <button type="button" onClick={() => setAddOpen(true)} className="rounded-xl bg-brand px-4 py-2 text-[12px] font-bold text-white">
-                + 첫 장소 던져두기
+                + {tr('첫 장소 던져두기', 'Stash the first place')}
               </button>
               <button
                 type="button"
                 onClick={() => setMapOpen(true)}
                 className="rounded-xl border border-brand-200 bg-brand-50 px-4 py-2 text-[11.5px] font-bold text-brand"
               >
-                지도에서 핀 찍어 추가
+                {tr('지도에서 핀 찍어 추가', 'Drop a pin on the map')}
               </button>
             </div>
           </div>
@@ -376,7 +391,7 @@ export function StashScreen({ onBack }: { onBack: () => void }) {
                   className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border ${
                     checked ? 'border-brand bg-brand text-white' : 'border-[#D5DCE4] bg-white'
                   }`}
-                  aria-label={`${s.name} 선택`}
+                  aria-label={tr(`${s.name} 선택`, `Select ${s.name}`)}
                 >
                   {checked ? '✓' : ''}
                 </button>
@@ -386,21 +401,21 @@ export function StashScreen({ onBack }: { onBack: () => void }) {
                     <span className={`chip ${meta.badge} text-[10px]`}>{categoryLabel(s.category)}</span>
                     {typeof s.lat === 'number' && (
                       <span className="chip bg-brand-50 text-[9.5px] font-bold text-brand">
-                        <MapPin size={9} /> 지도 핀
+                        <MapPin size={9} /> {tr('지도 핀', 'Map pin')}
                       </span>
                     )}
                     <span className="truncate text-[9.5px] text-ink-faint">
-                      {s.added_by}님이 던짐 · {s.source}
+                      {tr('{who}님이 던짐', 'added by {who}', { who: s.added_by })} · {tr(s.source, STASH_SOURCE_EN[s.source] ?? s.source)}
                     </span>
                     <button
                       type="button"
                       onClick={async () => {
                         await db.deleteStash(s.id);
                         setStashes((prev) => prev.filter((x) => x.id !== s.id));
-                        toast.show('보관함에서 삭제했어요.');
+                        toast.show(tr('보관함에서 삭제했어요.', 'Deleted from the stash.'));
                       }}
                       className="ml-auto shrink-0 text-ink-faint"
-                      aria-label={`${s.name} 삭제`}
+                      aria-label={tr(`${s.name} 삭제`, `Delete ${s.name}`)}
                     >
                       <X size={13} />
                     </button>
@@ -415,7 +430,7 @@ export function StashScreen({ onBack }: { onBack: () => void }) {
                     }}
                     className="mt-2 inline-flex items-center gap-1 rounded-full bg-rose-50 px-2.5 py-1 text-[10.5px] font-semibold text-rose-500"
                   >
-                    <Heart size={10} /> 같이 가고 싶어요 {s.likes}
+                    <Heart size={10} /> {tr('같이 가고 싶어요 {n}', 'Want to go {n}', { n: s.likes })}
                   </button>
                 </div>
               </div>
@@ -457,7 +472,7 @@ export function StashScreen({ onBack }: { onBack: () => void }) {
           setBoardId(board.id);
           setBoardOpen(false);
           setRegion('전체');
-          toast.show(`'${board.name}' 보드를 만들었어요.`, 'success');
+          toast.show(tr(`'${board.name}' 보드를 만들었어요.`, `Created the '${board.name}' board.`), 'success');
         }}
       />
     </div>
@@ -477,6 +492,7 @@ function AddStashSheet({
   existing: StashItem[];
   onSaved: () => void;
 }) {
+  const tr = useTranslate();
   const toast = useToast();
   const [name, setName] = useState('');
   const [region, setRegion] = useState('');
@@ -499,7 +515,7 @@ function AddStashSheet({
 
   const submit = async (force = false) => {
     if (!name.trim()) {
-      toast.show('장소명이나 링크를 입력해 주세요.', 'error');
+      toast.show(tr('장소명이나 링크를 입력해 주세요.', 'Enter a place name or a link.'), 'error');
       return;
     }
     if (!force) {
@@ -517,17 +533,17 @@ function AddStashSheet({
       const isLink = name.trim().startsWith('http');
       await db.addStash({
         board_id: boardId,
-        name: isLink ? `${region.trim() || '링크'} 저장 맛집` : name.trim(),
-        region: region.trim() || '기타',
+        name: isLink ? tr(`${region.trim() || '링크'} 저장 맛집`, `Saved from a ${region.trim() || 'link'}`) : name.trim(),
+        region: region.trim() || tr('기타', 'Other'),
         category,
         source: isLink ? '링크 자동추출' : '직접 던져두기',
-        memo: memo.trim() || '보관함에 저장됨',
+        memo: memo.trim() || tr('보관함에 저장됨', 'Saved to the stash'),
         cost: Number(cost) || 0,
       });
-      toast.show('보관함에 저장했어요!', 'success');
+      toast.show(tr('보관함에 저장했어요!', 'Saved to the stash!'), 'success');
       onSaved();
     } catch (error) {
-      toast.show(error instanceof Error ? error.message : '저장하지 못했어요.', 'error');
+      toast.show(error instanceof Error ? error.message : tr('저장하지 못했어요.', "Couldn't save."), 'error');
     } finally {
       setSaving(false);
     }
@@ -537,24 +553,27 @@ function AddStashSheet({
     <Sheet
       open={open}
       onClose={onClose}
-      title="캡처·링크 던져두기"
-      subtitle="인스타 릴스·블로그에서 본 맛집을 붙여넣으면 보관함에 쌓여요."
+      title={tr('캡처·링크 던져두기', 'Stash a link or screenshot')}
+      subtitle={tr('인스타 릴스·블로그에서 본 맛집을 붙여넣으면 보관함에 쌓여요.', 'Paste a restaurant you saw on a reel or blog and it lands here.')}
       footer={
         <button type="button" className="btn-primary" disabled={saving} onClick={() => void submit()}>
-          <BookmarkPlus size={16} /> {saving ? '저장 중…' : '보관함에 저장하기'}
+          <BookmarkPlus size={16} /> {saving ? tr('저장 중…', 'Saving…') : tr('보관함에 저장하기', 'Save to the stash')}
         </button>
       }
     >
       <div className="space-y-3 pb-2">
         {duplicate && (
           <div className="rounded-xl border border-[#F5E0AE] bg-[#FFF9EC] p-3" data-testid="stash-duplicate">
-            <p className="text-[12px] font-bold text-[#8A5A12]">이미 보관함에 있는 장소예요</p>
+            <p className="text-[12px] font-bold text-[#8A5A12]">{tr('이미 보관함에 있는 장소예요', 'This place is already saved')}</p>
             <p className="mt-0.5 text-[11px] leading-relaxed text-[#7A5A12]">
-              '{duplicate.name}' ({duplicate.region}) 이 이미 이 보드에 있어요. 그래도 한 번 더 저장할까요?
+              {tr(
+                `'${duplicate.name}' (${duplicate.region}) 이 이미 이 보드에 있어요. 그래도 한 번 더 저장할까요?`,
+                `'${duplicate.name}' (${duplicate.region}) is already on this board. Save it again anyway?`,
+              )}
             </p>
             <div className="mt-2 flex gap-2">
               <button type="button" className="btn-ghost flex-1 py-2 text-[11.5px]" onClick={() => setDuplicate(null)}>
-                그만두기
+                {tr('그만두기', 'Cancel')}
               </button>
               <button
                 type="button"
@@ -564,15 +583,15 @@ function AddStashSheet({
                   void submit(true);
                 }}
               >
-                그래도 저장
+                {tr('그래도 저장', 'Save anyway')}
               </button>
             </div>
           </div>
         )}
-        <input className="input" placeholder="장소명 또는 인스타·블로그 링크 붙여넣기" value={name} onChange={(e) => setName(e.target.value)} aria-label="장소명 또는 링크" />
+        <input className="input" placeholder={tr('장소명 또는 인스타·블로그 링크 붙여넣기', 'Place name or a reel/blog link')} value={name} onChange={(e) => setName(e.target.value)} aria-label={tr('장소명 또는 링크', 'Place name or link')} />
         <div className="grid grid-cols-2 gap-2">
-          <input className="input" placeholder="지역 (예: 성수동, 오사카)" value={region} onChange={(e) => setRegion(e.target.value)} aria-label="지역" />
-          <select className="input" value={category} onChange={(e) => setCategory(e.target.value as ItemCategory)} aria-label="카테고리">
+          <input className="input" placeholder={tr('지역 (예: 성수동, 오사카)', 'Area (e.g. Seongsu, Osaka)')} value={region} onChange={(e) => setRegion(e.target.value)} aria-label={tr('지역', 'Area')} />
+          <select className="input" value={category} onChange={(e) => setCategory(e.target.value as ItemCategory)} aria-label={tr('카테고리', 'Category')}>
             {(['food', 'cafe', 'sight', 'stay', 'etc'] as ItemCategory[]).map((key) => (
               <option key={key} value={key}>
                 {categoryLabel(key)}
@@ -580,8 +599,8 @@ function AddStashSheet({
             ))}
           </select>
         </div>
-        <input className="input" placeholder="한 줄 메모 (예: 트러플 뇨끼 필수)" value={memo} onChange={(e) => setMemo(e.target.value)} aria-label="메모" />
-        <input className="input" type="number" placeholder="예상 비용(원)" value={cost} onChange={(e) => setCost(e.target.value)} aria-label="예상 비용" />
+        <input className="input" placeholder={tr('한 줄 메모 (예: 트러플 뇨끼 필수)', 'One-line note (e.g. must try the truffle gnocchi)')} value={memo} onChange={(e) => setMemo(e.target.value)} aria-label={tr('메모', 'Note')} />
+        <input className="input" type="number" placeholder={tr('예상 비용(원)', 'Est. cost (KRW)')} value={cost} onChange={(e) => setCost(e.target.value)} aria-label={tr('예상 비용', 'Estimated cost')} />
       </div>
     </Sheet>
   );
@@ -596,6 +615,7 @@ function NewBoardSheet({
   onClose: () => void;
   onSaved: (board: StashBoard) => void;
 }) {
+  const tr = useTranslate();
   const toast = useToast();
   const [name, setName] = useState('');
   const [members, setMembers] = useState('');
@@ -609,7 +629,7 @@ function NewBoardSheet({
 
   const submit = async () => {
     if (!name.trim()) {
-      toast.show('보드 이름을 입력해 주세요.', 'error');
+      toast.show(tr('보드 이름을 입력해 주세요.', 'Enter a board name.'), 'error');
       return;
     }
     setSaving(true);
@@ -618,27 +638,30 @@ function NewBoardSheet({
         .split(',')
         .map((x) => x.trim())
         .filter(Boolean);
-      const board = await db.createBoard({ name: name.trim(), members: names.length > 0 ? names : ['나', '친구'] });
+      const board = await db.createBoard({
+        name: name.trim(),
+        members: names.length > 0 ? names : [tr('나', 'Me'), tr('친구', 'Friend')],
+      });
       onSaved(board);
     } catch (error) {
-      toast.show(error instanceof Error ? error.message : '보드를 만들지 못했어요.', 'error');
+      toast.show(error instanceof Error ? error.message : tr('보드를 만들지 못했어요.', "Couldn't create the board."), 'error');
     } finally {
       setSaving(false);
     }
   };
 
   return (
-    <Modal open={open} onClose={onClose} label="새 공동 보드">
-      <h2 className="text-[17px] font-bold text-ink">새 공동 던져두기 보드</h2>
-      <p className="mt-1 text-[12px] text-ink-mute">함께할 사람을 쉼표로 구분해 넣어 주세요.</p>
-      <input className="input mt-3" placeholder="보드 이름 (예: 제주 우정여행 보드)" value={name} onChange={(e) => setName(e.target.value)} aria-label="보드 이름" />
-      <input className="input mt-2" placeholder="멤버 (예: 민수, 수진, 태호)" value={members} onChange={(e) => setMembers(e.target.value)} aria-label="멤버" />
+    <Modal open={open} onClose={onClose} label={tr('새 공동 보드', 'New shared board')}>
+      <h2 className="text-[17px] font-bold text-ink">{tr('새 공동 던져두기 보드', 'New shared board')}</h2>
+      <p className="mt-1 text-[12px] text-ink-mute">{tr('함께할 사람을 쉼표로 구분해 넣어 주세요.', 'Separate members with commas.')}</p>
+      <input className="input mt-3" placeholder={tr('보드 이름 (예: 제주 우정여행 보드)', 'Board name (e.g. Jeju trip)')} value={name} onChange={(e) => setName(e.target.value)} aria-label={tr('보드 이름', 'Board name')} />
+      <input className="input mt-2" placeholder={tr('멤버 (예: 민수, 수진, 태호)', 'Members (e.g. Minsu, Sujin)')} value={members} onChange={(e) => setMembers(e.target.value)} aria-label={tr('멤버', 'Members')} />
       <div className="mt-4 flex gap-2">
         <button type="button" className="btn-ghost flex-1" onClick={onClose}>
-          취소
+          {tr('취소', 'Cancel')}
         </button>
         <button type="button" className="btn-primary flex-1" disabled={saving} onClick={submit}>
-          만들기
+          {tr('만들기', 'Create')}
         </button>
       </div>
     </Modal>

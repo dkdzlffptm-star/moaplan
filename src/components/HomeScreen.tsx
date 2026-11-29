@@ -43,11 +43,24 @@ function DdayBadge({ plan }: { plan: Plan }) {
 }
 
 function PlanCard({ plan, count, onOpen }: { plan: Plan; count: number; onOpen: () => void }) {
+  // 포토북 대표사진(★)이 있으면 이모지 대신 그 사진을 카드 썸네일로 보여 준다.
+  const cover = plan.cover_photo_id
+    ? (plan.photos ?? []).find((p) => p.id === plan.cover_photo_id && p.data_url)
+    : undefined;
   return (
     <button type="button" onClick={onOpen} className="card press w-full p-4 text-left">
       <div className="flex items-start gap-3.5">
-        <div className="flex h-[54px] w-[54px] shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#EEF5FF] to-[#F4F0FF] text-[26px]">
-          {plan.emoji}
+        <div className="flex h-[54px] w-[54px] shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-[#EEF5FF] to-[#F4F0FF] text-[26px]">
+          {cover?.data_url ? (
+            <img
+              src={cover.data_url}
+              alt={cover.caption || plan.title}
+              className="h-full w-full object-cover object-top"
+              data-testid="plan-cover-thumb"
+            />
+          ) : (
+            plan.emoji
+          )}
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5">

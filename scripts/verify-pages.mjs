@@ -210,6 +210,9 @@ try {
     locale: 'ko-KR',
     timezoneId: 'Asia/Seoul',
   });
+  // v8: 1순위가 CARTO @2x 이므로 세 소스(CARTO → Esri → OSM)를 모두 막아 폴백을 확인한다.
+  await offlineContext.route('**://*.basemaps.cartocdn.com/**', (route) => route.abort());
+  await offlineContext.route('**://basemaps.cartocdn.com/**', (route) => route.abort());
   await offlineContext.route('**://*.tile.openstreetmap.org/**', (route) => route.abort());
   await offlineContext.route('**://server.arcgisonline.com/**', (route) => route.abort());
   const offlinePage = await offlineContext.newPage();

@@ -1,11 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
+import { MAP_MAX_ZOOM, TILE_SOURCES } from '../../lib/mapTiles';
+import { useTranslate } from '../../lib/i18n';
 
 /**
  * 실제 도로·강·지명이 보이는 Leaflet 지도.
- * - 타일: CARTO Voyager (OpenStreetMap 데이터, API 키 불필요)
- * - 타일을 못 불러오면 도로 패턴 폴백 배경 위에 핀·동선은 그대로 보인다.
+ * - 타일: CARTO Voyager @2x(레티나) → Esri World Street → OpenStreetMap 1x 폴백 체인.
+ *   `detectRetina: true`라 고해상도 폰에서는 `@2x` 타일을 받아 글자·도로가 또렷하다.
+ * - 타일을 다 못 불러오면 도로 패턴 폴백 배경 위에 핀·동선은 그대로 보인다.
  * - 마커는 divIcon 이라 번들러에서 기본 아이콘 경로 문제가 없다.
  */
 export interface MapMarker {
@@ -20,14 +23,6 @@ export interface MapMarker {
   tone?: 'brand' | 'rose' | 'muted' | 'green';
 }
 
-/** API 키 없이 쓰는 실제 도로 지도: OpenStreetMap 표준 타일 (실패 시 Esri 거리 지도로 자동 전환) */
-const TILE_URL = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
-const TILE_ATTR =
-  '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> contributors';
-const FALLBACK_TILE_URL =
-  'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}';
-const FALLBACK_TILE_ATTR =
-  'Tiles &copy; Esri &mdash; Esri, HERE, Garmin, &copy; OpenStreetMap contributors';
 
 function esc(text: string): string {
   return text.replace(/[&<>"']/g, (ch) =>
@@ -77,8 +72,9 @@ export function LeafletMap({
   fit = 'markers',
   height = 240,
   className = '',
-  label = '지도',
+  label,
 }: LeafletMapProps) {
+  const tr = useTranslate();
   const hostRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
   const markerLayerRef = useRef<L.LayerGroup | null>(null);
@@ -89,6 +85,19 @@ export function LeafletMap({
   const moveRef = useRef(onMove);
   const [tiles, setTiles] = useState<'loading' | 'ok' | 'error'>('loading');
   const [ready, setReady] = useState(false);
+  /** 오프라인이면 지도 타일 대신 안내를 띄운다(일정·바우처는 그대로 열람). */
+  const [online, setOnline] = useState(() => (typeof navigator === 'undefined' ? true : navigator.onLine));
+
+  useEffect(() => {
+    const up = () => setOnline(true);
+    const down = () => setOnline(false);
+    window.addEventListener('online', up);
+    window.addEventListener('offline', down);
+    return () => {
+      window.removeEventListener('online', up);
+      window.removeEventListener('offline', down);
+    };
+  }, []);
 
   pickRef.current = onPick;
   moveRef.current = onMove;
@@ -114,40 +123,56 @@ export function LeafletMap({
       L.control.zoom({ position: 'bottomright' }).addTo(map);
     }
 
-    const makeLayer = (url: string, attribution: string, subdomains?: string) =>
-      L.tileLayer(url, {
-        ...(subdomains ? { subdomains } : {}),
-        maxZoom: 19,
-        maxNativeZoom: 19,
-        attribution,
+    /**
+     * 타일 소스 하나를 만든다.
+     * detectRetina 는 Leaflet 내부에서 maxZoom 을 1 줄이므로, 레티나 타일은 maxZoom 을 한 단계 올려
+     * 실제로는 MAP_MAX_ZOOM(19)까지 확대되게 맞춘다.
+     */
+    const makeLayer = (source: (typeof TILE_SOURCES)[number]) =>
+      L.tileLayer(source.url, {
+        ...(source.subdomains ? { subdomains: source.subdomains } : {}),
+        maxZoom: source.retina ? MAP_MAX_ZOOM + 1 : MAP_MAX_ZOOM,
+        maxNativeZoom: MAP_MAX_ZOOM,
+        attribution: source.attribution,
         crossOrigin: true,
-        detectRetina: false,
+        detectRetina: source.retina,
+        updateWhenIdle: false,
+        keepBuffer: 4,
       });
 
+    // 타일 서버가 막히면 다음 소스로 넘어간다(CARTO @2x → Esri → OSM).
+    let sourceIndex = 0;
     let errorCount = 0;
-    let usingFallback = false;
-    const primary = makeLayer(TILE_URL, TILE_ATTR, 'abc');
-    const useFallback = () => {
-      if (usingFallback) return;
-      usingFallback = true;
-      primary.remove();
-      const fallback = makeLayer(FALLBACK_TILE_URL, FALLBACK_TILE_ATTR);
-      fallback.on('tileload', () => setTiles('ok'));
-      fallback.on('tileerror', () => setTiles((prev) => (prev === 'ok' ? prev : 'error')));
-      fallback.addTo(map);
-      tileLayerRef.current = fallback;
+    let active = makeLayer(TILE_SOURCES[sourceIndex]);
+    const useNextSource = () => {
+      if (sourceIndex >= TILE_SOURCES.length - 1) return;
+      active.remove();
+      sourceIndex += 1;
+      errorCount = 0;
+      active = makeLayer(TILE_SOURCES[sourceIndex]);
+      active.on('tileload', () => {
+        errorCount = 0;
+        setTiles('ok');
+      });
+      active.on('tileerror', () => {
+        errorCount += 1;
+        if (errorCount >= 2) useNextSource();
+        else setTiles((prev) => (prev === 'ok' ? prev : 'error'));
+      });
+      active.addTo(map);
+      tileLayerRef.current = active;
     };
-    primary.on('tileload', () => {
+    active.on('tileload', () => {
       errorCount = 0;
       setTiles('ok');
     });
-    primary.on('tileerror', () => {
+    active.on('tileerror', () => {
       errorCount += 1;
-      if (errorCount >= 2) useFallback();
+      if (errorCount >= 2) useNextSource();
       else setTiles((prev) => (prev === 'ok' ? prev : 'error'));
     });
-    primary.addTo(map);
-    const tileLayer = primary;
+    active.addTo(map);
+    const tileLayer = active;
 
     markerLayerRef.current = L.layerGroup().addTo(map);
     routeLayerRef.current = L.layerGroup().addTo(map);
@@ -290,12 +315,25 @@ export function LeafletMap({
       className={`relative isolate overflow-hidden rounded-xl ${className}`}
       style={{ height }}
       data-map-tiles={tiles}
-      aria-label={label}
+      aria-label={label ?? tr('지도', 'Map')}
     >
       <div className="mp-map-fallback absolute inset-0" aria-hidden="true" />
-      <div ref={hostRef} className="mp-leaflet absolute inset-0 z-[1]" />      {tiles !== 'ok' && (
+      <div ref={hostRef} className="mp-leaflet absolute inset-0 z-[1]" />      {!online && (
+        <div
+          className="pointer-events-none absolute inset-x-2 top-2 z-[500] rounded-lg bg-ink/90 px-2 py-1.5 text-center text-[10px] font-semibold leading-snug text-white shadow-sm"
+          data-testid="map-offline-notice"
+        >
+          {tr(
+            '오프라인 상태예요 · 지도 타일은 연결되면 표시되고, 일정·바우처는 그대로 볼 수 있어요.',
+            'You are offline. Map tiles return with connection; your plan and vouchers still work.',
+          )}
+        </div>
+      )}
+      {online && tiles !== 'ok' && (
         <div className="pointer-events-none absolute inset-x-2 top-2 z-[500] rounded-lg bg-white/90 px-2 py-1 text-center text-[10px] font-semibold text-ink-mute shadow-sm">
-          {tiles === 'loading' ? '지도 타일 불러오는 중…' : '지도 타일을 불러오지 못해 위치 핀만 표시 중'}
+          {tiles === 'loading'
+            ? tr('지도 타일 불러오는 중…', 'Loading map tiles…')
+            : tr('지도 타일을 불러오지 못해 위치 핀만 표시 중', 'Map tiles unavailable — showing pins only')}
         </div>
       )}
     </div>

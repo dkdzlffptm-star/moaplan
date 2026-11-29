@@ -127,6 +127,7 @@ const MESSAGES: Record<string, { ko: string; en: string }> = {
   'plan.deleted': { ko: "'{title}'을(를) 삭제했어요.", en: "Deleted '{title}'." },
   'plan.deletedMore': { ko: "'{title}' 외 {n}개를 삭제했어요.", en: "Deleted '{title}' and {n} more." },
   'plan.undo': { ko: '실행 취소', en: 'Undo' },
+  'plan.undoDayMoved': { ko: 'Day {day}에서 지운 항목을 되살렸어요.', en: 'Restored on Day {day}.' },
   'plan.undoN': { ko: '실행 취소 ({n})', en: 'Undo ({n})' },
 
   'timeline.customPin': { ko: '자유 핀', en: 'Custom pin' },
@@ -174,6 +175,10 @@ const MESSAGES: Record<string, { ko: string; en: string }> = {
     ko: '좋아요·참여 확인은 일정을 만든 사람과 서버로 연결되면 자동으로 반영돼요.',
     en: 'Likes and RSVPs sync once you connect to the plan owner’s server.',
   },
+  'share.linkDroppedBanner': {
+    ko: '일정이 길어 뒤쪽 {dropped}개 장소는 이 링크에 담지 못했어요. 전체 일정은 앱에서 확인해 주세요.',
+    en: 'This plan is long, so {dropped} later places are not in this link. Open the app for the full plan.',
+  },
   'share.linkTrim': {
     ko: '일정이 길어 링크 용량을 줄였어요. 메모·지도 좌표는 빠지고 장소 {dropped}곳은 링크에 담지 못했어요.',
     en: 'This plan is long, so the link was slimmed: notes and map points are left out, and {dropped} places could not fit.',
@@ -207,6 +212,15 @@ const MESSAGES: Record<string, { ko: string; en: string }> = {
   'me.sectionHelp': { ko: '고객센터', en: 'Help' },
   'me.sectionLegal': { ko: '약관', en: 'Policies' },
   'me.sectionAccount': { ko: '계정', en: 'Account' },
+  'me.sectionTheme': { ko: '화면', en: 'Display' },
+  'me.themeLabel': { ko: '화면 테마', en: 'Appearance' },
+  'me.themeNote': {
+    ko: '밤에도 눈이 편한 어두운 화면을 쓸 수 있어요. 시스템을 고르면 기기 설정을 따라가요.',
+    en: 'Use a dark screen for night. Choose System to follow this device.',
+  },
+  'me.themeLight': { ko: '라이트', en: 'Light' },
+  'me.themeDark': { ko: '다크', en: 'Dark' },
+  'me.themeSystem': { ko: '시스템', en: 'System' },
   'me.sectionLanguage': { ko: '언어 · Language', en: 'Language' },
   'me.languageLabel': { ko: '앱 표시 언어', en: 'App language' },
   'me.languageValueKo': { ko: '한국어', en: '한국어' },
@@ -223,6 +237,15 @@ const MESSAGES: Record<string, { ko: string; en: string }> = {
   'me.restore': { ko: '구매 복원', en: 'Restore purchase' },
   'me.backup': { ko: '일정 백업 파일 저장 (JSON)', en: 'Save a backup file (JSON)' },
   'me.restoreFile': { ko: '백업 파일에서 복원', en: 'Restore from a backup file' },
+  'me.restored': { ko: '{n}개 항목을 복원했어요. 화면을 새로 고칩니다.', en: 'Restored {n} items. Reloading now.' },
+  'me.restoreInvalid': {
+    ko: '모아플랜 백업 파일이 아니거나 내용이 손상됐어요. 기존 데이터는 그대로 두었습니다.',
+    en: 'This is not a valid MoaPlan backup. Your existing data was left untouched.',
+  },
+  'me.restoreFailed': {
+    ko: '복원 중 저장 공간이 부족했어요. 원래 데이터로 되돌렸습니다. 사진을 몇 장 지운 뒤 다시 시도해 주세요.',
+    en: 'Storage ran out while restoring, so we rolled back to your previous data. Free up some space and try again.',
+  },
   'me.storage': { ko: '데이터 저장 방식', en: 'Where data is stored' },
   'me.appVersion': { ko: '앱 버전', en: 'App version' },
   'me.contact': { ko: '1:1 문의 (이메일)', en: 'Contact us by email' },
@@ -249,6 +272,10 @@ const MESSAGES: Record<string, { ko: string; en: string }> = {
   'driver.langNote': { ko: '안내 문구만 선택한 언어로 바뀌어요. 장소명·주소는 원래 표기 그대로 보여요.', en: 'Only the guide line changes language. Place names and addresses stay as written.' },
   'driver.openMaps': { ko: '구글맵으로 길 안내 열기', en: 'Open route in Google Maps' },
   'driver.addressLabel': { ko: '목적지 주소', en: 'Destination address' },
+  'driver.localEmpty': {
+    ko: '현지어 주소가 비어 있어 원래 주소를 그대로 보여 줘요. 장소 편집에서 「현지어 주소」를 채우면 기사님이 더 쉽게 찾아요.',
+    en: 'No local-language address yet, so the original address is shown. Add one in the place editor so the driver finds it faster.',
+  },
   'driver.copy': { ko: '문구 복사', en: 'Copy text' },
   'driver.copied': { ko: '복사했어요. 카톡으로 보내도 좋아요.', en: 'Copied. You can paste it into a chat.' },
 
@@ -305,6 +332,31 @@ export function useLang(): Lang {
     };
   }, []);
   return lang;
+}
+
+/**
+ * 사전에 키를 만들 만큼 길지 않은 화면 문구는 한국어/English를 나란히 적어 바로 쓴다.
+ * (예: tr('날씨 불러오는 중…', 'Loading weather…'))
+ * 언어가 바뀌면 useTranslate()가 다시 그려 준다.
+ */
+export function tr(ko: string, en: string, vars?: Record<string, string | number>): string {
+  let text = getLang() === 'ko' ? ko : en;
+  if (vars) {
+    for (const [k, v] of Object.entries(vars)) text = text.split(`{${k}}`).join(String(v));
+  }
+  return text;
+}
+
+/** 언어가 바뀌면 자동으로 다시 그려지는 tr(). 화면 컴포넌트에서 const tr = useTranslate() 로 쓴다. */
+export function useTranslate() {
+  const lang = useLang();
+  return (ko: string, en: string, vars?: Record<string, string | number>) => {
+    let text = lang === 'ko' ? ko : en;
+    if (vars) {
+      for (const [k, v] of Object.entries(vars)) text = text.split(`{${k}}`).join(String(v));
+    }
+    return text;
+  };
 }
 
 /** 사전에서 현재 언어 문구를 꺼낸다. 없으면 키를 그대로 보여 준다. */

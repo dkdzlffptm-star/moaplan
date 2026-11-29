@@ -5,8 +5,10 @@ import { useToast } from '../ui/Toast';
 import { db } from '../../services/db';
 import { fetchWeather, type WeatherInfo } from '../../lib/weather';
 import { CURRENCY_RATES, type Plan } from '../../types';
+import { useTranslate } from '../../lib/i18n';
 
 export function TravelBar({ plan, onChanged }: { plan: Plan; onChanged: (plan: Plan) => void }) {
+  const tr = useTranslate();
   const toast = useToast();
   const [weather, setWeather] = useState<WeatherInfo | null>(null);
   const [loading, setLoading] = useState(false);
@@ -46,21 +48,27 @@ export function TravelBar({ plan, onChanged }: { plan: Plan; onChanged: (plan: P
   const save = async () => {
     const numeric = Number(rate.replace(/[^0-9.]/g, ''));
     if (!numeric || numeric <= 0) {
-      toast.show('환율을 숫자로 입력해 주세요.', 'error');
+      toast.show(tr('환율을 숫자로 입력해 주세요.', 'Enter the rate as a number.'), 'error');
       return;
     }
     try {
       const updated = await db.updatePlan(plan.id, { currency, exchange_rate: numeric });
       onChanged(updated);
       setOpen(false);
-      toast.show('환율을 저장했어요.', 'success');
+      toast.show(tr('환율을 저장했어요.', 'Exchange rate saved.'), 'success');
     } catch (error) {
-      toast.show(error instanceof Error ? error.message : '저장하지 못했어요.', 'error');
+      toast.show(error instanceof Error ? error.message : tr('저장하지 못했어요.', "Couldn't save."), 'error');
     }
   };
 
   const symbol = CURRENCY_RATES[plan.currency]?.symbol ?? plan.currency;
-  const rateLabel = plan.currency === 'KRW' ? '원화 사용' : `1 ${plan.currency} = ${plan.exchange_rate.toLocaleString('ko-KR')}원`;
+  const rateLabel =
+    plan.currency === 'KRW'
+      ? tr('원화 사용', 'Using KRW')
+      : tr(
+          `1 ${plan.currency} = ${plan.exchange_rate.toLocaleString()}원`,
+          `1 ${plan.currency} = ₩${plan.exchange_rate.toLocaleString('en-US')}`,
+        );
 
   return (
     <>
@@ -76,7 +84,9 @@ export function TravelBar({ plan, onChanged }: { plan: Plan; onChanged: (plan: P
           ) : (
             <>
               <CloudSun size={15} className="text-ink-faint" />
-              <span className="text-ink-mute">{loading ? '날씨 불러오는 중…' : plan.destination || '목적지 미설정'}</span>
+              <span className="text-ink-mute">
+                {loading ? tr('날씨 불러오는 중…', 'Loading weather…') : plan.destination || tr('목적지 미설정', 'No destination')}
+              </span>
             </>
           )}
         </span>
@@ -93,18 +103,18 @@ export function TravelBar({ plan, onChanged }: { plan: Plan; onChanged: (plan: P
       <Sheet
         open={open}
         onClose={() => setOpen(false)}
-        title="환율 직접 설정"
-        subtitle="여행지 통화를 고르고 오늘 환율로 맞춰 두세요."
+        title={tr('환율 직접 설정', 'Set the exchange rate')}
+        subtitle={tr('여행지 통화를 고르고 오늘 환율로 맞춰 두세요.', 'Pick the local currency and set today’s rate.')}
         footer={
           <button type="button" className="btn-primary" onClick={save}>
-            <RefreshCw size={15} /> 환율 저장
+            <RefreshCw size={15} /> {tr('환율 저장', 'Save rate')}
           </button>
         }
       >
         <div className="space-y-4 pb-2">
           <div>
             <label className="label" htmlFor="travel-currency">
-              통화
+              {tr('통화', 'Currency')}
             </label>
             <select id="travel-currency" className="input" value={currency} onChange={(e) => changeCurrency(e.target.value)}>
               {Object.entries(CURRENCY_RATES).map(([code, info]) => (
@@ -116,7 +126,7 @@ export function TravelBar({ plan, onChanged }: { plan: Plan; onChanged: (plan: P
           </div>
           <div>
             <label className="label" htmlFor="travel-rate">
-              1 {currency} = ? 원
+              {tr(`1 ${currency} = ? 원`, `1 ${currency} = ? KRW`)}
             </label>
             <input
               id="travel-rate"
@@ -126,11 +136,17 @@ export function TravelBar({ plan, onChanged }: { plan: Plan; onChanged: (plan: P
               onChange={(e) => setRate(e.target.value)}
             />
             <p className="mt-1.5 text-[11px] leading-relaxed text-ink-mute">
-              예) 100엔이 940원이면 1 JPY = 9.4원으로 입력하세요. 예상 비용은 원화로 표시돼요.
+              {tr(
+                '예) 100엔이 940원이면 1 JPY = 9.4원으로 입력하세요. 예상 비용은 원화로 표시돼요.',
+                'e.g. if 100 JPY is ₩940, enter 9.4. Estimated costs show in KRW.',
+              )}
             </p>
           </div>
           <div className="rounded-xl bg-[#F7F8FA] p-3 text-[11.5px] leading-relaxed text-ink-mute">
-            환율은 자동 갱신되지 않아요. 출발 전 실제 환율로 한 번 더 확인해 주세요.
+            {tr(
+              '환율은 자동 갱신되지 않아요. 출발 전 실제 환율로 한 번 더 확인해 주세요.',
+              'The rate does not update automatically — check the real rate before you go.',
+            )}
           </div>
         </div>
       </Sheet>

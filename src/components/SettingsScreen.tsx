@@ -14,8 +14,11 @@ import {
   LifeBuoy,
   Mail,
   MessageCircleQuestion,
+  Monitor,
+  Moon,
   RefreshCw,
   ShieldCheck,
+  Sun,
   Trash2,
   Upload,
   UserRound,
@@ -28,6 +31,7 @@ import { useToast } from './ui/Toast';
 import { db, dataMode, modeLabel } from '../services/db';
 import { usePro } from '../lib/pro';
 import { todayISO } from '../lib/date';
+import { getThemeMode, setThemeMode, type ThemeMode } from '../lib/theme';
 import { copyText } from '../lib/format';
 import { t, setLang, useLang, getLang, type Lang } from '../lib/i18n';
 import type { AppUser } from '../types';
@@ -62,6 +66,7 @@ export function SettingsScreen({
   const [faqOpen, setFaqOpen] = useState(false);
   const [businessOpen, setBusinessOpen] = useState(false);
   const backupRef = useRef<HTMLInputElement | null>(null);
+  const [theme, setTheme] = useState<ThemeMode>(getThemeMode);
 
   useEffect(() => {
     (async () => {
@@ -135,19 +140,51 @@ export function SettingsScreen({
     }
   };
 
+  /**
+   * 백업 JSON 복원.
+   * 다른 앱 파일이나 깨진 파일로 기존 데이터를 덮어써 앱이 하얗게 죽는 일이 없도록,
+   * **쓰기 전에 전부 검사**하고 하나라도 이상하면 아무것도 바꾸지 않는다.
+   */
   const restoreBackup = async (file?: File) => {
     if (!file) return;
+    let entries: [string, string][] = [];
     try {
-      const parsed = JSON.parse(await file.text()) as { items?: Record<string, unknown> };
+      const parsed = JSON.parse(await file.text()) as { app?: string; items?: Record<string, unknown> };
       const items = parsed?.items;
-      if (!items || typeof items !== 'object') throw new Error('invalid');
-      const keys = Object.keys(items).filter((key) => key.startsWith('moaplan.'));
-      if (keys.length === 0) throw new Error('empty');
-      keys.forEach((key) => localStorage.setItem(key, String(items[key])));
-      toast.show(`${keys.length}개 항목을 복원했어요. 화면을 새로 고칩니다.`, 'success');
+      if (!items || typeof items !== 'object' || Array.isArray(items)) throw new Error('invalid');
+      entries = Object.entries(items).filter(
+        ([key, value]) => key.startsWith('moaplan.') && typeof value === 'string',
+      ) as [string, string][];
+      if (entries.length === 0) throw new Error('empty');
+      // 일정 데이터가 들어 있으면 구조까지 확인한다(배열이어야 하는 plans 등).
+      entries
+        .filter(([key]) => key.startsWith('moaplan.demo.state.'))
+        .forEach(([, value]) => {
+          const state = JSON.parse(value) as { plans?: unknown; items?: unknown };
+          if (!state || typeof state !== 'object' || !Array.isArray(state.plans)) throw new Error('bad-state');
+          if (state.items !== undefined && !Array.isArray(state.items)) throw new Error('bad-state');
+        });
+    } catch {
+      toast.show(t('me.restoreInvalid'), 'error');
+      return;
+    }
+    // 기존 값은 되돌릴 수 있게 잠시 들고 있는다.
+    const previous = new Map<string, string | null>();
+    try {
+      entries.forEach(([key]) => previous.set(key, localStorage.getItem(key)));
+      entries.forEach(([key, value]) => localStorage.setItem(key, value));
+      toast.show(t('me.restored', { n: entries.length }), 'success');
       window.setTimeout(() => window.location.reload(), 700);
     } catch {
-      toast.show('백업 파일을 읽지 못했어요. 모아플랜에서 저장한 JSON 파일인지 확인해 주세요.', 'error');
+      previous.forEach((value, key) => {
+        try {
+          if (value === null) localStorage.removeItem(key);
+          else localStorage.setItem(key, value);
+        } catch {
+          /* 되돌리기 실패는 무시 */
+        }
+      });
+      toast.show(t('me.restoreFailed'), 'error');
     }
   };
 
@@ -241,6 +278,44 @@ export function SettingsScreen({
         </section>
 
         <section className="card overflow-hidden">
+          <div className="px-4 pb-1 pt-3 text-[10.5px] font-extrabold tracking-wide text-ink-faint">{t('me.sectionTheme')}</div>
+          <div className="flex items-center gap-3 px-4 py-3.5">
+            <span className="text-ink-mute">
+              {theme === 'dark' ? <Moon size={17} /> : theme === 'light' ? <Sun size={17} /> : <Monitor size={17} />}
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="text-[13.5px] font-semibold text-ink">{t('me.themeLabel')}</p>
+              <p className="mt-0.5 text-[10.5px] leading-relaxed text-ink-faint">{t('me.themeNote')}</p>
+            </div>
+            <div className="flex shrink-0 items-center rounded-full bg-[#F2F4F6] p-0.5" role="group" aria-label={t('me.themeLabel')}>
+              {(
+                [
+                  { code: 'light' as const, label: t('me.themeLight') },
+                  { code: 'dark' as const, label: t('me.themeDark') },
+                  { code: 'system' as const, label: t('me.themeSystem') },
+                ]
+              ).map((item) => (
+                <button
+                  key={item.code}
+                  type="button"
+                  onClick={() => {
+                    setThemeMode(item.code);
+                    setTheme(item.code);
+                  }}
+                  aria-pressed={theme === item.code}
+                  data-testid={`settings-theme-${item.code}`}
+                  className={`rounded-full px-2 py-1.5 text-[10.5px] font-bold transition-colors ${
+                    theme === item.code ? 'bg-brand text-white' : 'text-ink-mute'
+                  }`}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="card overflow-hidden">
           <div className="px-4 pb-1 pt-3 text-[10.5px] font-extrabold tracking-wide text-ink-faint">{t('me.sectionSubscribe')}</div>
           <MenuRow
             icon={<CreditCard size={17} />}
@@ -301,7 +376,7 @@ export function SettingsScreen({
             }
           />
           <Divider />
-          <MenuRow icon={<Info size={17} />} label={t('me.appVersion')} value="0.2.2 (v7 i18n)" onClick={() => undefined} />
+          <MenuRow icon={<Info size={17} />} label={t('me.appVersion')} value="0.2.3 (v8)" onClick={() => undefined} />
         </section>
 
         <section className="card overflow-hidden">

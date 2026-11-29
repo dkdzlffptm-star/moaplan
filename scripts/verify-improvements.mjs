@@ -1,6 +1,7 @@
 import { preview } from 'vite';
 import { chromium } from 'playwright';
 import path from 'node:path';
+import { writeFile, unlink } from 'node:fs/promises';
 
 const ROOT = process.cwd();
 const BASE = 'http://127.0.0.1:4173';
@@ -346,6 +347,152 @@ try {
   } else {
     record('v7 공동보관함 선택 일괄 삭제', false, '보관함 비어 있음');
   }
+
+  // === v8(4차) 검증: 예산 범위 직접 입력·레티나 지도·다크모드·영문 마감·백업 검증 ===
+
+  // 23) 코스 퍼가기 예산 범위 직접 입력 (한국어: 만원 단위)
+  await page.goto(`${BASE}/explore`, { waitUntil: 'networkidle' });
+  await page.locator('[data-testid="explore-result"]').first().waitFor({ timeout: 8000 });
+  const totalTemplates = await page.locator('[data-testid="explore-result"]').count();
+  await page.getByTestId('explore-budget-range-toggle').click();
+  await page.waitForTimeout(200);
+  await page.getByTestId('explore-budget-min').fill('1');
+  await page.getByTestId('explore-budget-max').fill('1000');
+  await page.getByTestId('explore-budget-apply').click();
+  await page.waitForTimeout(400);
+  const wideRange = await page.locator('[data-testid="explore-result"]').count();
+  await page.getByTestId('explore-budget-min').fill('200');
+  await page.getByTestId('explore-budget-max').fill('300');
+  await page.getByTestId('explore-budget-apply').click();
+  await page.waitForTimeout(400);
+  const narrowRange = await page.locator('[data-testid="explore-result"]').count();
+  const rangeEmpty = await page.getByTestId('explore-empty').count();
+  record(
+    'v8 코스 퍼가기 예산 범위 직접 입력',
+    wideRange === totalTemplates && narrowRange === 0 && rangeEmpty > 0,
+    `전체 ${totalTemplates} · 1~1000만원 ${wideRange} · 200~300만원 ${narrowRange}`,
+  );
+
+  // 24) 최소>최대 역전 입력은 자동 교정
+  await page.getByTestId('explore-budget-min').fill('50');
+  await page.getByTestId('explore-budget-max').fill('10');
+  await page.getByTestId('explore-budget-apply').click();
+  await page.waitForTimeout(500);
+  const swappedMin = await page.getByTestId('explore-budget-min').inputValue();
+  const swappedMax = await page.getByTestId('explore-budget-max').inputValue();
+  record('v8 예산 범위 역전 입력 자동 교정', swappedMin === '10' && swappedMax === '50', `${swappedMin} ~ ${swappedMax}`);
+  await page.getByTestId('explore-budget-range-clear').click();
+  await page.waitForTimeout(300);
+  await shot('explore_budget_range');
+
+  // 25) English 예산 단위는 k KRW(천원)
+  await page.goto(`${BASE}/me`, { waitUntil: 'networkidle' });
+  await page.getByTestId('settings-lang-en').click();
+  await page.waitForTimeout(300);
+  await page.goto(`${BASE}/explore`, { waitUntil: 'networkidle' });
+  await page.locator('[data-testid="explore-result"]').first().waitFor({ timeout: 8000 });
+  await page.getByTestId('explore-budget-range-toggle').click();
+  await page.waitForTimeout(200);
+  const enUnit = await page.getByText('k KRW').count();
+  const enExploreTitle = await page.getByText('Copy a public course').count();
+  record('v8 English 예산 단위(k KRW)', enUnit > 0 && enExploreTitle > 0, `단위 ${enUnit} · 제목 ${enExploreTitle}`);
+  await shot('explore_budget_range_en');
+
+  // 26) 고해상도(레티나) 지도 타일 @2x
+  await page.goto(`${BASE}/`, { waitUntil: 'networkidle' });
+  await page.getByRole('heading', { name: /오사카 2박 3일/ }).click();
+  await page.getByText('Day 1').first().waitFor({ timeout: 10000 });
+  await page.waitForTimeout(1500);
+  const tileSrcs = await page.evaluate(() =>
+    [...document.querySelectorAll('img.leaflet-tile')].map((img) => img.getAttribute('src') ?? ''),
+  );
+  const retina = tileSrcs.filter((src) => src.includes('@2x'));
+  record('v8 지도 레티나(@2x) 타일', retina.length > 0, `타일 ${tileSrcs.length}개 중 @2x ${retina.length}개`);
+
+  // 27) 다크모드 전환 + 입력 color-scheme
+  await page.goto(`${BASE}/me`, { waitUntil: 'networkidle' });
+  await page.getByTestId('settings-theme-dark').click();
+  await page.waitForTimeout(300);
+  const themeState = await page.evaluate(() => ({
+    dark: document.documentElement.classList.contains('dark'),
+    scheme: document.documentElement.style.colorScheme,
+    bg: getComputedStyle(document.body).backgroundColor,
+  }));
+  record('v8 다크모드 전환', themeState.dark && themeState.scheme === 'dark', `${themeState.bg}`);
+  await shot('settings_dark');
+  await page.goto(`${BASE}/`, { waitUntil: 'networkidle' });
+  await shot('home_dark');
+  await page.goto(`${BASE}/me`, { waitUntil: 'networkidle' });
+  await page.getByTestId('settings-theme-light').click();
+  await page.waitForTimeout(300);
+  record('v8 라이트모드 복귀', await page.evaluate(() => !document.documentElement.classList.contains('dark')));
+
+  // 28) English 세부 화면(항공편·지도·정산) 마감
+  await page.goto(`${BASE}/me`, { waitUntil: 'networkidle' });
+  await page.getByTestId('settings-lang-en').click();
+  await page.waitForTimeout(300);
+  await page.goto(`${BASE}/`, { waitUntil: 'networkidle' });
+  await page.getByRole('heading', { name: /오사카 2박 3일/ }).click();
+  await page.getByText('Day 1').first().waitFor({ timeout: 10000 });
+  await page.waitForTimeout(500);
+  const enFlight = await page.getByText('Flight cards').count();
+  const enLeg = await page.getByText('Outbound').count();
+  record('v8 English 항공편 카드', enFlight > 0 && enLeg > 0, `카드 ${enFlight} · 구간 ${enLeg}`);
+  await page.getByRole('button', { name: /^Split$/ }).first().click();
+  await page.waitForTimeout(500);
+  const enSplit = await page.getByText('Spent vs budget').count();
+  record('v8 English 정산 화면', enSplit > 0, `문구 ${enSplit}`);
+  await shot('split_en');
+  // 영문 정산 복사문 토스트
+  await page.getByRole('button', { name: /^Copy$/ }).first().click();
+  await page.waitForTimeout(500);
+  const enCopyToast =
+    (await page.getByText('Split details copied.').count()) + (await page.getByText('Nothing to settle.').count());
+  record('v8 English 정산 복사문', enCopyToast > 0, `토스트 ${enCopyToast}`);
+
+  // 29) 오프라인 지도 안내
+  await page.getByRole('button', { name: /^Plan$/ }).first().click();
+  await page.waitForTimeout(500);
+  await page.evaluate(() => window.dispatchEvent(new Event('offline')));
+  await page.waitForTimeout(300);
+  const offlineNotice = await page.getByTestId('map-offline-notice').count();
+  record('v8 오프라인 지도 안내', offlineNotice > 0);
+  await shot('map_offline');
+  await page.evaluate(() => window.dispatchEvent(new Event('online')));
+
+  // 30) 차등 정산 금액 입력 정리(숫자만)
+  await page.getByRole('button', { name: /^Split$/ }).first().click();
+  await page.waitForTimeout(400);
+  await page.getByRole('button', { name: /Add expense/ }).first().click();
+  await page.getByTestId('exp-split-exact').click();
+  await page.waitForTimeout(300);
+  const exactInput = page.locator('input[aria-label*="Share for"], input[aria-label$="부담액"]').first();
+  if (await exactInput.count()) {
+    await exactInput.fill('12a-3');
+    await page.waitForTimeout(200);
+    const cleaned = await exactInput.inputValue();
+    record('v8 차등 분담 금액 숫자 정리', cleaned === '123', `'12a-3' → '${cleaned}'`);
+  } else {
+    record('v8 차등 분담 금액 숫자 정리', false, '부담액 입력 없음');
+  }
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(300);
+
+  // 31) 백업 복원 스키마 검증(깨진 파일은 기존 데이터를 건드리지 않음)
+  await page.goto(`${BASE}/me`, { waitUntil: 'networkidle' });
+  const invalidPath = path.join(ROOT, 'tmp-invalid-backup.json');
+  await writeFile(invalidPath, JSON.stringify({ app: 'other', items: { hello: 'world' } }), 'utf8');
+  await page.locator('input[type="file"][accept*="json"]').setInputFiles(invalidPath);
+  await page.waitForTimeout(700);
+  const invalidToast = await page.getByText(/not a valid MoaPlan backup/).count();
+  const stillLoggedIn = (await page.getByText('My page').count()) > 0;
+  record('v8 백업 복원 스키마 검증', invalidToast > 0 && stillLoggedIn, `토스트 ${invalidToast}`);
+  await shot('settings_restore_invalid');
+  await unlink(invalidPath).catch(() => undefined);
+
+  // 한국어 복귀
+  await page.getByTestId('settings-lang-ko').click();
+  await page.waitForTimeout(300);
 
   // 10) 로그인 화면 정직 표기
   await page.evaluate(() => localStorage.clear());

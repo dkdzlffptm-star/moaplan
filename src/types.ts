@@ -345,10 +345,10 @@ export const GUEST_STATUS_META: Record<GuestStatus, { label: string; short: stri
 
 export const GUEST_STATUS_ORDER: GuestStatus[] = ['shared', 'confirmed', 'moving', 'arrived'];
 
-export const TEMPLATE_CATEGORY_META: Record<TemplateCategory, { label: string; emoji: string }> = {
-  domestic: { label: '국내여행', emoji: '🇰🇷' },
-  overseas: { label: '해외여행', emoji: '✈️' },
-  date: { label: '데이트·나들이', emoji: '💛' },
-  food: { label: '맛집·카페', emoji: '🍽️' },
-  nature: { label: '힐링·자연', emoji: '🌿' },
+export const TEMPLATE_CATEGORY_META: Record<TemplateCategory, { label: string; en: string; emoji: string }> = {
+  domestic: { label: '국내여행', en: 'Korea', emoji: '🇰🇷' },
+  overseas: { label: '해외여행', en: 'Overseas', emoji: '✈️' },
+  date: { label: '데이트·나들이', en: 'Date & outing', emoji: '💛' },
+  food: { label: '맛집·카페', en: 'Food & café', emoji: '🍽️' },
+  nature: { label: '힐링·자연', en: 'Nature', emoji: '🌿' },
 };

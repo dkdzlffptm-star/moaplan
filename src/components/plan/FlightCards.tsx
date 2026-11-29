@@ -5,6 +5,7 @@ import { FLIGHT_PRESETS, QUICK_FLIGHTS, guessAirline } from '../../lib/flights';
 import { copyText, uid } from '../../lib/format';
 import { Sheet } from '../ui/Sheet';
 import { useToast } from '../ui/Toast';
+import { useTranslate } from '../../lib/i18n';
 
 export function FlightCards({
   plan,
@@ -17,15 +18,16 @@ export function FlightCards({
   onDelete: (id: string) => void;
   onCopy: (text: string) => void;
 }) {
+  const tr = useTranslate();
   const flights = plan.flights ?? [];
   return (
-    <section className="space-y-2" aria-label="항공편 번호 카드">
+    <section className="space-y-2" aria-label={tr('항공편 번호 카드', 'Flight cards')}>
       <div className="flex items-center justify-between px-0.5">
         <span className="flex items-center gap-1 text-[12px] font-extrabold text-ink">
-          <Plane size={14} className="text-brand" /> 항공편 번호 카드 ({flights.length})
+          <Plane size={14} className="text-brand" /> {tr('항공편 번호 카드', 'Flight cards')} ({flights.length})
         </span>
         <button type="button" onClick={onAdd} className="rounded-full bg-brand-50 px-2.5 py-1 text-[11px] font-bold text-brand">
-          + 편명 번호로 추가
+          + {tr('편명 번호로 추가', 'Add by flight no.')}
         </button>
       </div>
 
@@ -35,7 +37,7 @@ export function FlightCards({
           onClick={onAdd}
           className="w-full rounded-2xl border border-dashed border-brand-200 bg-brand-50/40 py-3 text-[12px] font-bold text-brand"
         >
-          + 항공편 번호(예: KE723, OZ112)를 입력해 자동 등록하기
+          + {tr('항공편 번호(예: KE723, OZ112)를 입력해 자동 등록하기', 'Enter a flight number (e.g. KE723) to add it')}
         </button>
       ) : (
         flights.map((fl) => (
@@ -43,7 +45,7 @@ export function FlightCards({
             <div className="mb-2 flex items-center justify-between">
               <div className="flex min-w-0 items-center gap-1.5">
                 <span className="shrink-0 rounded-full bg-brand-500/30 px-2 py-0.5 text-[10px] font-bold text-brand-100">
-                  {fl.leg}
+                  {tr(fl.leg, FLIGHT_LEG_EN[fl.leg] ?? fl.leg)}
                 </span>
                 <span className="shrink-0 font-mono text-[12px] font-bold">{fl.code}</span>
                 <span className="truncate text-[11px] text-white/70">{fl.airline}</span>
@@ -52,7 +54,7 @@ export function FlightCards({
                 type="button"
                 onClick={() => onDelete(fl.id)}
                 className="shrink-0 rounded p-1 text-white/50 active:bg-white/10"
-                aria-label={`${fl.code} 항공편 카드 삭제`}
+                aria-label={tr(`${fl.code} 항공편 카드 삭제`, `Delete flight card ${fl.code}`)}
               >
                 <X size={13} />
               </button>
@@ -63,9 +65,9 @@ export function FlightCards({
                 <p className="truncate text-[10.5px] text-white/70">{fl.dep_airport}</p>
               </div>
               <div className="flex min-w-0 flex-1 flex-col items-center px-1">
-                <span className="text-[9.5px] text-brand-100">{fl.duration || '직항'}</span>
+                <span className="text-[9.5px] text-brand-100">{fl.duration ? tr(fl.duration, FLIGHT_DURATION_EN[fl.duration] ?? fl.duration) : tr('직항', 'Direct')}</span>
                 <span className="my-1 w-full border-t border-dashed border-brand-200/60" />
-                <span className="truncate text-[9.5px] text-white/70">{fl.baggage || '수하물'}</span>
+                <span className="truncate text-[9.5px] text-white/70">{fl.baggage || tr('수하물', 'Baggage')}</span>
               </div>
               <div className="min-w-0 text-right">
                 <p className="text-[14px] font-extrabold">{fl.arr_time}</p>
@@ -76,12 +78,12 @@ export function FlightCards({
               <div className="flex min-w-0 items-center gap-2.5">
                 {fl.gate && (
                   <span>
-                    게이트 <strong className="text-white">{fl.gate}</strong>
+                    {tr('게이트', 'Gate')} <strong className="text-white">{fl.gate}</strong>
                   </span>
                 )}
                 {fl.seat && (
                   <span>
-                    좌석 <strong className="text-white">{fl.seat}</strong>
+                    {tr('좌석', 'Seat')} <strong className="text-white">{fl.seat}</strong>
                   </span>
                 )}
               </div>
@@ -113,6 +115,7 @@ export function FlightSheet({
   onClose: () => void;
   onSaved: (flights: FlightCard[]) => Promise<void> | void;
 }) {
+  const tr = useTranslate();
   const toast = useToast();
   const [code, setCode] = useState('');
   const [lookup, setLookup] = useState('');
@@ -163,17 +166,17 @@ export function FlightSheet({
       setGate(preset.gate);
       setSeat(preset.seat);
       setBaggage(preset.baggage);
-      toast.show(`${next} (${preset.airline}) 정보를 자동 입력했어요.`, 'success');
+      toast.show(tr(`${next} (${preset.airline}) 정보를 자동 입력했어요.`, `Filled in the details for ${next} (${preset.airline}).`), 'success');
     } else {
       setAirline(guessAirline(next));
-      toast.show(`${next} 편명을 입력했어요. 출도착 정보를 확인해 주세요.`);
+      toast.show(tr(`${next} 편명을 입력했어요. 출도착 정보를 확인해 주세요.`, `${next} added — please check the departure and arrival details.`));
     }
   };
 
   const submit = async () => {
     const finalCode = code.trim().toUpperCase();
     if (!finalCode || !depAirport.trim() || !arrAirport.trim()) {
-      toast.show('편명과 출발·도착 공항을 입력해 주세요.', 'error');
+      toast.show(tr('편명과 출발·도착 공항을 입력해 주세요.', 'Enter the flight number and both airports.'), 'error');
       return;
     }
     setSaving(true);
@@ -195,10 +198,10 @@ export function FlightSheet({
         ref: ref.trim().toUpperCase(),
       };
       await onSaved([...(plan.flights ?? []), flight]);
-      toast.show(`${finalCode} 항공편 카드를 추가했어요.`, 'success');
+      toast.show(tr(`${finalCode} 항공편 카드를 추가했어요.`, `Added a flight card for ${finalCode}.`), 'success');
       onClose();
     } catch (error) {
-      toast.show(error instanceof Error ? error.message : '저장하지 못했어요.', 'error');
+      toast.show(error instanceof Error ? error.message : tr('저장하지 못했어요.', "Couldn't save."), 'error');
     } finally {
       setSaving(false);
     }
@@ -208,24 +211,24 @@ export function FlightSheet({
     <Sheet
       open={open}
       onClose={onClose}
-      title="항공편 번호 조회 · 카드 추가"
-      subtitle="편명을 조회하면 항공사·터미널·시간·수하물이 자동으로 채워져요."
+      title={tr('항공편 번호 조회 · 카드 추가', 'Look up a flight and add a card')}
+      subtitle={tr('편명을 조회하면 항공사·터미널·시간·수하물이 자동으로 채워져요.', 'The airline, terminal, times and baggage fill in automatically.')}
       footer={
         <button type="button" className="btn-primary" disabled={saving} onClick={submit}>
-          {saving ? '저장 중…' : '항공편 번호 카드 등록'}
+          {saving ? tr('저장 중…', 'Saving…') : tr('항공편 번호 카드 등록', 'Add flight card')}
         </button>
       }
     >
       <div className="space-y-3 pb-2">
         <div className="rounded-2xl border border-brand-100 bg-brand-50/70 p-3">
           <label className="mb-1.5 block text-[11px] font-bold text-brand" htmlFor="fl-lookup">
-            편명 번호 입력 시 출도착·터미널 자동 완성
+            {tr('편명 번호 입력 시 출도착·터미널 자동 완성', 'Enter a flight number to auto-fill times and terminal')}
           </label>
           <div className="flex gap-1.5">
             <input
               id="fl-lookup"
               className="input flex-1 py-2 font-mono uppercase"
-              placeholder="예: KE723, OZ112, 7C1302"
+              placeholder={tr('예: KE723, OZ112, 7C1302', 'e.g. KE723, OZ112, 7C1302')}
               value={lookup}
               onChange={(e) => setLookup(e.target.value)}
               onKeyDown={(e) => {
@@ -240,7 +243,7 @@ export function FlightSheet({
               onClick={() => fill(lookup)}
               className="shrink-0 rounded-xl bg-brand px-3 py-2 text-[12px] font-bold text-white"
             >
-              번호 조회
+              {tr('번호 조회', 'Look up')}
             </button>
           </div>
           <div className="mt-2 flex flex-wrap gap-1">
@@ -258,29 +261,29 @@ export function FlightSheet({
         </div>
 
         <div className="grid grid-cols-3 gap-2">
-          <select className="input px-2 py-2.5 text-[13px]" value={leg} onChange={(e) => setLeg(e.target.value as FlightCard['leg'])} aria-label="구간">
-            <option value="출국편">출국편</option>
-            <option value="귀국편">귀국편</option>
-            <option value="경유편">경유편</option>
+          <select className="input px-2 py-2.5 text-[13px]" value={leg} onChange={(e) => setLeg(e.target.value as FlightCard['leg'])} aria-label={tr('구간', 'Leg')}>
+            <option value="출국편">{tr('출국편', 'Outbound')}</option>
+            <option value="귀국편">{tr('귀국편', 'Return')}</option>
+            <option value="경유편">{tr('경유편', 'Connection')}</option>
           </select>
-          <input className="input py-2.5 font-mono uppercase" placeholder="편명" value={code} onChange={(e) => setCode(e.target.value)} aria-label="편명" />
-          <input className="input py-2.5" placeholder="항공사" value={airline} onChange={(e) => setAirline(e.target.value)} aria-label="항공사" />
+          <input className="input py-2.5 font-mono uppercase" placeholder={tr('편명', 'Flight no.')} value={code} onChange={(e) => setCode(e.target.value)} aria-label={tr('편명', 'Flight number')} />
+          <input className="input py-2.5" placeholder={tr('항공사', 'Airline')} value={airline} onChange={(e) => setAirline(e.target.value)} aria-label={tr('항공사', 'Airline')} />
         </div>
         <div className="grid grid-cols-2 gap-2">
-          <input className="input py-2.5" placeholder="출발 공항·터미널" value={depAirport} onChange={(e) => setDepAirport(e.target.value)} aria-label="출발 공항" />
-          <input type="time" className="input py-2.5" value={depTime} onChange={(e) => setDepTime(e.target.value)} aria-label="출발 시간" />
+          <input className="input py-2.5" placeholder={tr('출발 공항·터미널', 'Departure airport')} value={depAirport} onChange={(e) => setDepAirport(e.target.value)} aria-label={tr('출발 공항', 'Departure airport')} />
+          <input type="time" className="input py-2.5" value={depTime} onChange={(e) => setDepTime(e.target.value)} aria-label={tr('출발 시간', 'Departure time')} />
         </div>
         <div className="grid grid-cols-2 gap-2">
-          <input className="input py-2.5" placeholder="도착 공항·터미널" value={arrAirport} onChange={(e) => setArrAirport(e.target.value)} aria-label="도착 공항" />
-          <input type="time" className="input py-2.5" value={arrTime} onChange={(e) => setArrTime(e.target.value)} aria-label="도착 시간" />
+          <input className="input py-2.5" placeholder={tr('도착 공항·터미널', 'Arrival airport')} value={arrAirport} onChange={(e) => setArrAirport(e.target.value)} aria-label={tr('도착 공항', 'Arrival airport')} />
+          <input type="time" className="input py-2.5" value={arrTime} onChange={(e) => setArrTime(e.target.value)} aria-label={tr('도착 시간', 'Arrival time')} />
         </div>
         <div className="grid grid-cols-3 gap-2">
-          <input className="input py-2.5" placeholder="게이트" value={gate} onChange={(e) => setGate(e.target.value)} aria-label="게이트" />
-          <input className="input py-2.5" placeholder="좌석" value={seat} onChange={(e) => setSeat(e.target.value)} aria-label="좌석" />
-          <input className="input py-2.5 font-mono uppercase" placeholder="PNR" value={ref} onChange={(e) => setRef(e.target.value)} aria-label="예약번호" />
+          <input className="input py-2.5" placeholder={tr('게이트', 'Gate')} value={gate} onChange={(e) => setGate(e.target.value)} aria-label={tr('게이트', 'Gate')} />
+          <input className="input py-2.5" placeholder={tr('좌석', 'Seat')} value={seat} onChange={(e) => setSeat(e.target.value)} aria-label={tr('좌석', 'Seat')} />
+          <input className="input py-2.5 font-mono uppercase" placeholder="PNR" value={ref} onChange={(e) => setRef(e.target.value)} aria-label={tr('예약번호', 'Booking reference')} />
         </div>
-        <input className="input py-2.5" placeholder="수하물 (예: 위탁 23kg · 기내 10kg)" value={baggage} onChange={(e) => setBaggage(e.target.value)} aria-label="수하물" />
-        <input className="input py-2.5" placeholder="비행 시간 (예: 1시간 50분)" value={duration} onChange={(e) => setDuration(e.target.value)} aria-label="비행 시간" />
+        <input className="input py-2.5" placeholder={tr('수하물 (예: 위탁 23kg · 기내 10kg)', 'Baggage (e.g. 23kg checked · 10kg cabin)')} value={baggage} onChange={(e) => setBaggage(e.target.value)} aria-label={tr('수하물', 'Baggage')} />
+        <input className="input py-2.5" placeholder={tr('비행 시간 (예: 1시간 50분)', 'Flight time (e.g. 1h 50m)')} value={duration} onChange={(e) => setDuration(e.target.value)} aria-label={tr('비행 시간', 'Flight time')} />
       </div>
     </Sheet>
   );
@@ -295,19 +298,22 @@ export function PinnedInfoCard({
   onEdit: () => void;
   onCopy: (value: string) => void;
 }) {
+  const tr = useTranslate();
   const list = plan.pinned_info ?? [];
   return (
-    <section className="rounded-2xl border border-amber-200/80 bg-amber-50/80 p-3" aria-label="고정 공용 정보">
+    <section className="rounded-2xl border border-amber-200/80 bg-amber-50/80 p-3" aria-label={tr('고정 공용 정보', 'Pinned shared info')}>
       <div className="mb-2 flex items-center justify-between">
         <span className="flex items-center gap-1 text-[12px] font-extrabold text-amber-900">
-          📌 고정 공용 정보 (탭해 복사)
+          📌 {tr('고정 공용 정보 (탭해 복사)', 'Pinned info (tap to copy)')}
         </span>
         <button type="button" onClick={onEdit} className="text-[11px] font-bold text-amber-700 underline-offset-2 active:underline">
-          + 편집
+          + {tr('편집', 'Edit')}
         </button>
       </div>
       {list.length === 0 ? (
-        <p className="text-[11px] text-amber-700/70">숙소 비번, 와이파이, 주차 정보를 고정해 두세요.</p>
+        <p className="text-[11px] text-amber-700/70">
+          {tr('숙소 비번, 와이파이, 주차 정보를 고정해 두세요.', 'Pin the lodging password, Wi-Fi or parking info.')}
+        </p>
       ) : (
         <div className="flex flex-wrap gap-1.5">
           {list.map((pi) => (
@@ -339,6 +345,7 @@ export function PinnedSheet({
   onClose: () => void;
   onSaved: (next: Plan['pinned_info']) => Promise<void> | void;
 }) {
+  const tr = useTranslate();
   const toast = useToast();
   const [label, setLabel] = useState('');
   const [value, setValue] = useState('');
@@ -352,23 +359,28 @@ export function PinnedSheet({
 
   const add = async () => {
     if (!label.trim() || !value.trim()) {
-      toast.show('항목명과 내용을 입력해 주세요.', 'error');
+      toast.show(tr('항목명과 내용을 입력해 주세요.', 'Enter a label and a value.'), 'error');
       return;
     }
     await onSaved([...list, { id: uid('pi'), label: label.trim(), value: value.trim() }]);
     setLabel('');
     setValue('');
-    toast.show('공용 정보를 최상단에 고정했어요.', 'success');
+    toast.show(tr('공용 정보를 최상단에 고정했어요.', 'Pinned to the top of the plan.'), 'success');
   };
 
   return (
-    <Sheet open={open} onClose={onClose} title="고정 공용 정보" subtitle="일행 모두가 계속 묻는 정보를 일정 맨 위에 고정해 두세요.">
+    <Sheet
+      open={open}
+      onClose={onClose}
+      title={tr('고정 공용 정보', 'Pinned shared info')}
+      subtitle={tr('일행 모두가 계속 묻는 정보를 일정 맨 위에 고정해 두세요.', 'Pin what everyone keeps asking about to the top of the plan.')}
+    >
       <div className="space-y-3 pb-2">
         <div className="space-y-2">
-          <input className="input" placeholder="항목명 (예: 숙소 비번, 렌터카 번호)" value={label} maxLength={20} onChange={(e) => setLabel(e.target.value)} aria-label="항목명" />
-          <input className="input" placeholder="내용 (예: 1234*, 12가 3456)" value={value} maxLength={40} onChange={(e) => setValue(e.target.value)} aria-label="내용" />
+          <input className="input" placeholder={tr('항목명 (예: 숙소 비번, 렌터카 번호)', 'Label (e.g. lodging password)')} value={label} maxLength={20} onChange={(e) => setLabel(e.target.value)} aria-label={tr('항목명', 'Label')} />
+          <input className="input" placeholder={tr('내용 (예: 1234*, 12가 3456)', 'Value (e.g. 1234*)')} value={value} maxLength={40} onChange={(e) => setValue(e.target.value)} aria-label={tr('내용', 'Value')} />
           <button type="button" onClick={add} className="w-full rounded-xl bg-amber-500 py-2.5 text-[13px] font-bold text-white">
-            고정 카드에 추가
+            {tr('고정 카드에 추가', 'Add to pinned')}
           </button>
         </div>
         <div className="space-y-1.5">
@@ -382,16 +394,22 @@ export function PinnedSheet({
                 onClick={() => onSaved(list.filter((x) => x.id !== pi.id))}
                 className="shrink-0 text-[11px] font-bold text-[#D14343]"
               >
-                삭제
+                {tr('삭제', 'Delete')}
               </button>
             </div>
           ))}
-          {list.length === 0 && <p className="py-4 text-center text-[12px] text-ink-mute">아직 고정된 정보가 없어요.</p>}
+          {list.length === 0 && <p className="py-4 text-center text-[12px] text-ink-mute">{tr('아직 고정된 정보가 없어요.', 'Nothing pinned yet.')}</p>}
         </div>
       </div>
     </Sheet>
   );
 }
+
+/** 비행 시간 표기 중 자주 쓰는 값의 영문 표기 (없으면 그대로) */
+const FLIGHT_DURATION_EN: Record<string, string> = { 직항: 'Direct' };
+
+/** 구간(출국편·귀국편·경유편) 영문 표기 */
+const FLIGHT_LEG_EN: Record<string, string> = { 출국편: 'Outbound', 귀국편: 'Return', 경유편: 'Connection' };
 
 export function copyValue(text: string): Promise<boolean> {
   return copyText(text);

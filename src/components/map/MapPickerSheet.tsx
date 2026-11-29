@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Loader2, MapPin, Search, Sparkles, X } from 'lucide-react';
 import { Sheet } from '../ui/Sheet';
 import { useToast } from '../ui/Toast';
-import { LeafletMap, type MapMarker } from './LeafletMap';
+import { MapView } from './MapView';
+import type { MapMarker } from './LeafletMap';
 import { db } from '../../services/db';
 import { areaCenter, nearbyPlaces, searchPlaces, type PlaceResult } from '../../data/places';
 import { reverseOsm, searchOsm, type GeoResult } from '../../lib/geocode';
@@ -292,7 +293,7 @@ export function MapPickerSheet({
           </div>
         )}
 
-        <LeafletMap
+        <MapView
           center={center}
           zoom={baseCenter.zoom}
           markers={markers}

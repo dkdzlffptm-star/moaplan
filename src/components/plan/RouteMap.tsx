@@ -2,7 +2,9 @@ import { useMemo, useState } from 'react';
 import { Hand, Lock, Map as MapIcon, Plus } from 'lucide-react';
 import type { Plan, PlanItem } from '../../types';
 import { coordOf, dayDistanceKm, distanceLabel, haversineKm } from '../../lib/geo';
-import { LeafletMap, type MapMarker } from '../map/LeafletMap';
+import { MapView } from '../map/MapView';
+import type { MapMarker } from '../map/LeafletMap';
+import { tr as trText, useLang } from '../../lib/i18n';
 
 /**
  * 실제 도로·강·지명이 보이는 동선 지도.
@@ -24,6 +26,7 @@ export function RouteMap({
   onToggle: () => void;
   onAddPlace?: () => void;
 }) {
+  const lang = useLang();
   const totalKm = useMemo(() => dayDistanceKm(plan, items), [plan, items]);
   const [locked, setLocked] = useState(true);
 
@@ -44,13 +47,13 @@ export function RouteMap({
         lng: row.lng,
         index: row.idx + 1,
         title: items[row.idx].title,
-        sub: `${items[row.idx].time} · ${items[row.idx].memo || items[row.idx].address || '메모 없음'}`,
+        sub: `${items[row.idx].time} · ${items[row.idx].memo || items[row.idx].address || trText('메모 없음', 'No note')}`,
         tone: 'brand' as const,
       })),
       route: keep.map((row) => ({ lat: row.lat, lng: row.lng })),
       offMap: rows.filter((row) => row.km > 30),
     };
-  }, [plan, items]);
+  }, [plan, items, lang]);
 
   const center = markers[0] ?? { lat: 37.5444, lng: 127.0557 };
 
@@ -59,9 +62,11 @@ export function RouteMap({
       <div className="flex items-center justify-between gap-2 border-b border-[#F2F4F6] px-3.5 py-2.5">
         <div className="flex min-w-0 items-center gap-1.5">
           <MapIcon size={15} className="shrink-0 text-brand" />
-          <span className="truncate text-[12px] font-extrabold text-ink">Day {day} 이동 동선 지도</span>
+          <span className="truncate text-[12px] font-extrabold text-ink">
+            {trText('Day {n} 이동 동선 지도', 'Day {n} route map', { n: day })}
+          </span>
           <span className="shrink-0 rounded-full bg-brand-50 px-2 py-0.5 text-[10.5px] font-bold text-brand">
-            총 {totalKm < 1 ? `${Math.round(totalKm * 1000)}m` : `${totalKm.toFixed(1)}km`}
+            {trText('총', 'Total')} {totalKm < 1 ? `${Math.round(totalKm * 1000)}m` : `${totalKm.toFixed(1)}km`}
           </span>
         </div>
         <div className="flex shrink-0 items-center gap-1">
@@ -72,24 +77,24 @@ export function RouteMap({
               className="flex items-center gap-0.5 rounded-lg bg-brand px-2 py-1 text-[10px] font-bold text-white"
               data-testid="map-add-place"
             >
-              <Plus size={10} /> 지도에서 추가
+              <Plus size={10} /> {trText('지도에서 추가', 'Add on map')}
             </button>
           )}
           <button type="button" onClick={onToggle} className="text-[11px] font-bold text-ink-mute">
-            {show ? '접기' : '지도 열기'}
+            {show ? trText('접기', 'Hide') : trText('지도 열기', 'Show map')}
           </button>
         </div>
       </div>
 
       {show && (
         <div className="relative">
-          <LeafletMap
+          <MapView
             center={center}
             zoom={14}
             markers={markers}
             route={route}
             height={226}
-            label={`Day ${day} 이동 동선 지도`}
+            label={trText('Day {n} 이동 동선 지도', 'Day {n} route map', { n: day })}
             fit="markers"
             draggable={!locked}
             className="rounded-none"
@@ -103,11 +108,14 @@ export function RouteMap({
             data-testid="map-drag-toggle"
           >
             {locked ? <Hand size={11} /> : <Lock size={11} />}
-            {locked ? '지도 조작' : '이동 잠금'}
+            {locked ? trText('지도 조작', 'Pan map') : trText('이동 잠금', 'Lock map')}
           </button>
           <p className="border-t border-[#F2F4F6] px-3 py-1.5 text-[10px] text-ink-faint">
-            번호 핀을 누르면 장소 정보가 보여요 · 거리·시간은 직선거리 기준 예상치예요
-            {offMap.length > 0 && ` · ✈ 장거리 ${offMap.map((o) => `${o.idx + 1}번`).join(', ')}은(는) 지도 밖`}
+            {trText('번호 핀을 누르면 장소 정보가 보여요 · 거리·시간은 직선거리 기준 예상치예요', 'Tap a numbered pin for place details · distances are straight-line estimates')}
+            {offMap.length > 0 &&
+              trText(' · ✈ 장거리 {n}은(는) 지도 밖', ' · ✈ Long hops outside the map: {n}', {
+                n: offMap.map((o) => `${o.idx + 1}`).join(', '),
+              })}
           </p>
         </div>
       )}

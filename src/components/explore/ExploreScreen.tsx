@@ -1,5 +1,18 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ChevronLeft, Compass, Flag, Link2, MapPin, MoreVertical, RotateCcw, Search, ShieldOff, Sparkles, X } from 'lucide-react';
+import {
+  ChevronLeft,
+  Compass,
+  Flag,
+  Link2,
+  MapPin,
+  MoreVertical,
+  RotateCcw,
+  Search,
+  ShieldOff,
+  SlidersHorizontal,
+  Sparkles,
+  X,
+} from 'lucide-react';
 import { db } from '../../services/db';
 import { useToast } from '../ui/Toast';
 import { Modal } from '../ui/Modal';
@@ -8,6 +21,7 @@ import { navigate } from '../../lib/router';
 import { copyText, won, wonCompact } from '../../lib/format';
 import { dayCount, nightLabel } from '../../lib/date';
 import { isOverseas } from '../../data/places';
+import { useLang, useTranslate, type Lang } from '../../lib/i18n';
 import {
   TEMPLATE_CATEGORY_META,
   type PublicTemplate,
@@ -19,35 +33,52 @@ type DurationFilter = 'all' | 'day' | '1n2' | '2n3';
 type BudgetFilter = 'all' | 'low' | 'mid' | 'high';
 type SortKey = 'popular' | 'latest' | 'cheap' | 'short';
 
-const CATEGORY_FILTERS: { value: CategoryFilter; label: string; emoji: string }[] = [
-  { value: 'all', label: '전체', emoji: '✨' },
-  { value: 'domestic', label: '국내여행', emoji: '🇰🇷' },
-  { value: 'overseas', label: '해외여행', emoji: '✈️' },
-  { value: 'date', label: '데이트·나들이', emoji: '💛' },
-  { value: 'food', label: '맛집·카페', emoji: '🍽️' },
-  { value: 'nature', label: '힐링·자연', emoji: '🌿' },
+const CATEGORY_FILTERS: { value: CategoryFilter; ko: string; en: string; emoji: string }[] = [
+  { value: 'all', ko: '전체', en: 'All', emoji: '✨' },
+  { value: 'domestic', ko: '국내여행', en: 'Korea', emoji: '🇰🇷' },
+  { value: 'overseas', ko: '해외여행', en: 'Overseas', emoji: '✈️' },
+  { value: 'date', ko: '데이트·나들이', en: 'Date & outing', emoji: '💛' },
+  { value: 'food', ko: '맛집·카페', en: 'Food & café', emoji: '🍽️' },
+  { value: 'nature', ko: '힐링·자연', en: 'Nature', emoji: '🌿' },
 ];
 
-const DURATION_FILTERS: { value: DurationFilter; label: string }[] = [
-  { value: 'all', label: '전체' },
-  { value: 'day', label: '당일' },
-  { value: '1n2', label: '1박 2일' },
-  { value: '2n3', label: '2박 3일+' },
+const DURATION_FILTERS: { value: DurationFilter; ko: string; en: string }[] = [
+  { value: 'all', ko: '전체', en: 'All' },
+  { value: 'day', ko: '당일', en: 'Day trip' },
+  { value: '1n2', ko: '1박 2일', en: '1 night' },
+  { value: '2n3', ko: '2박 3일+', en: '2+ nights' },
 ];
 
-const BUDGET_FILTERS: { value: BudgetFilter; label: string }[] = [
-  { value: 'all', label: '전체' },
-  { value: 'low', label: '10만원 이하' },
-  { value: 'mid', label: '10~30만원' },
-  { value: 'high', label: '30만원+' },
+const BUDGET_FILTERS: { value: BudgetFilter; ko: string; en: string }[] = [
+  { value: 'all', ko: '전체', en: 'All' },
+  { value: 'low', ko: '10만원 이하', en: '≤ ₩100k' },
+  { value: 'mid', ko: '10~30만원', en: '₩100k–300k' },
+  { value: 'high', ko: '30만원+', en: '₩300k+' },
 ];
 
-const SORTS: { value: SortKey; label: string }[] = [
-  { value: 'popular', label: '인기순' },
-  { value: 'latest', label: '최신순' },
-  { value: 'cheap', label: '비용 낮은 순' },
-  { value: 'short', label: '일정 짧은 순' },
+const SORTS: { value: SortKey; ko: string; en: string }[] = [
+  { value: 'popular', ko: '인기순', en: 'Popular' },
+  { value: 'latest', ko: '최신순', en: 'Newest' },
+  { value: 'cheap', ko: '비용 낮은 순', en: 'Lowest cost' },
+  { value: 'short', ko: '일정 짧은 순', en: 'Shortest' },
 ];
+
+/**
+ * 예산 범위 입력값(문자열) → 원.
+ * - 한국어: 만원 단위(30 → 300,000원)
+ * - English: 천원(k KRW) 단위(30 → ₩30,000)
+ * 비었거나 0 이하면 null(제한 없음).
+ */
+function unitToWon(value: string, lang: Lang): number | null {
+  const n = Number(String(value).replace(/[^0-9]/g, ''));
+  if (!Number.isFinite(n) || n <= 0) return null;
+  return Math.round(n) * (lang === 'ko' ? 10000 : 1000);
+}
+
+/** 원 → 입력 단위 값(문자열). 최소>최대를 바꿔 넣을 때 쓴다. */
+function wonToUnit(wonAmount: number, lang: Lang): string {
+  return String(Math.round(wonAmount / (lang === 'ko' ? 10000 : 1000)));
+}
 
 function categoryOf(tpl: PublicTemplate): TemplateCategory {
   if (tpl.category) return tpl.category;
@@ -76,6 +107,8 @@ function budgetOf(cost: number): BudgetFilter {
 }
 
 export function ExploreScreen({ onBack }: { onBack: () => void }) {
+  const tr = useTranslate();
+  const lang = useLang();
   const toast = useToast();
   const [templates, setTemplates] = useState<PublicTemplate[]>([]);
   const [loading, setLoading] = useState(true);
@@ -84,12 +117,20 @@ export function ExploreScreen({ onBack }: { onBack: () => void }) {
   const [category, setCategory] = useState<CategoryFilter>('all');
   const [duration, setDuration] = useState<DurationFilter>('all');
   const [budget, setBudget] = useState<BudgetFilter>('all');
+  /** 사용자가 직접 넣는 예산 범위(만원 단위 문자열). */
+  const [minMan, setMinMan] = useState('');
+  const [maxMan, setMaxMan] = useState('');
+  const [rangeOpen, setRangeOpen] = useState(false);
   const [sort, setSort] = useState<SortKey>('popular');
   /** 신고·작성자 숨기기 (서버 신고 테이블 연결 전에는 이 기기에서 숨긴다) */
   const [safetyTarget, setSafetyTarget] = useState<PublicTemplate | null>(null);
   const [reportReason, setReportReason] = useState('부적절한 내용');
   const [safety, setSafety] = useState<{ reported: string[]; authors: string[] }>({ reported: [], authors: [] });
   const safetyKey = 'moaplan.explore.safety';
+
+  const minWon = unitToWon(minMan, lang);
+  const maxWon = unitToWon(maxMan, lang);
+  const rangeActive = minWon !== null || maxWon !== null;
 
   useEffect(() => {
     try {
@@ -119,7 +160,7 @@ export function ExploreScreen({ onBack }: { onBack: () => void }) {
         if (alive) setTemplates(rows);
       })
       .catch((error) => {
-        if (alive) toast.show(error instanceof Error ? error.message : '공개 코스를 불러오지 못했어요.', 'error');
+        if (alive) toast.show(error instanceof Error ? error.message : tr('공개 코스를 불러오지 못했어요.', "Couldn't load public courses."), 'error');
       })
       .finally(() => {
         if (alive) setLoading(false);
@@ -127,6 +168,8 @@ export function ExploreScreen({ onBack }: { onBack: () => void }) {
     return () => {
       alive = false;
     };
+    // 언어가 바뀌면 토스트 문구만 달라지므로 의존성에서 뺀다.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [toast]);
 
   const filtered = useMemo(() => {
@@ -136,7 +179,13 @@ export function ExploreScreen({ onBack }: { onBack: () => void }) {
       if (tpl.author && safety.authors.includes(tpl.author)) return false;
       if (category !== 'all' && categoryOf(tpl) !== category) return false;
       if (duration !== 'all' && durationOf(tpl) !== duration) return false;
-      if (budget !== 'all' && budgetOf(estimateCost(tpl)) !== budget) return false;
+      const cost = estimateCost(tpl);
+      if (rangeActive) {
+        if (minWon !== null && cost < minWon) return false;
+        if (maxWon !== null && cost > maxWon) return false;
+      } else if (budget !== 'all' && budgetOf(cost) !== budget) {
+        return false;
+      }
       if (!q) return true;
       const haystack = [
         tpl.plan.title,
@@ -165,25 +214,67 @@ export function ExploreScreen({ onBack }: { onBack: () => void }) {
       return bt - at;
     });
     return sorted;
-  }, [templates, query, category, duration, budget, sort, safety]);
+  }, [templates, query, category, duration, budget, rangeActive, minWon, maxWon, sort, safety]);
 
-  const filtering = Boolean(query.trim()) || category !== 'all' || duration !== 'all' || budget !== 'all';
+  const filtering =
+    Boolean(query.trim()) || category !== 'all' || duration !== 'all' || budget !== 'all' || rangeActive;
+
   const reset = () => {
     setQuery('');
     setCategory('all');
     setDuration('all');
     setBudget('all');
+    setMinMan('');
+    setMaxMan('');
+    setRangeOpen(false);
     setSort('popular');
   };
+
+  /** 직접 입력한 범위를 적용한다. 최소>최대면 서로 바꿔 준다. */
+  const applyRange = () => {
+    const lo = unitToWon(minMan, lang);
+    const hi = unitToWon(maxMan, lang);
+    if (lo === null && hi === null) {
+      toast.show(tr('최소 또는 최대 금액을 입력해 주세요.', 'Enter a minimum or maximum amount.'), 'error');
+      return;
+    }
+    if (lo !== null && hi !== null && lo > hi) {
+      setMinMan(wonToUnit(hi, lang));
+      setMaxMan(wonToUnit(lo, lang));
+      toast.show(tr('최소가 최대보다 커서 두 값을 바꿨어요.', 'Minimum was above maximum, so we swapped them.'), 'success');
+    }
+    setBudget('all');
+    setRangeOpen(true);
+  };
+
+  const clearRange = () => {
+    setMinMan('');
+    setMaxMan('');
+    setRangeOpen(false);
+  };
+
+  // 칩이 좁은 화면(360~390px)에서 잘리지 않도록 단위를 한 번만 붙인다.
+  const rangeLabel = (() => {
+    const amount = (wonAmount: number) =>
+      lang === 'ko' ? `${Math.round(wonAmount / 10000)}` : `₩${Math.round(wonAmount / 1000)}k`;
+    if (minWon !== null && maxWon !== null) {
+      return lang === 'ko'
+        ? `${amount(minWon)}~${amount(maxWon)}만원`
+        : `${amount(minWon)}–${amount(maxWon)}`;
+    }
+    if (minWon !== null) return tr(`${amount(minWon)}만원 이상`, `${amount(minWon)} and up`);
+    if (maxWon !== null) return tr(`${amount(maxWon)}만원 이하`, `Up to ${amount(maxWon)}`);
+    return '';
+  })();
 
   const clone = async (tpl: PublicTemplate) => {
     setCloning(tpl.id);
     try {
       const plan = await db.cloneTemplate(tpl.id);
-      toast.show('공개 코스를 내 일정으로 1초 만에 퍼왔어요!', 'success');
+      toast.show(tr('공개 코스를 내 일정으로 1초 만에 퍼왔어요!', 'Copied this course to your plans!'), 'success');
       navigate(`/plan/${plan.id}`);
     } catch (error) {
-      toast.show(error instanceof Error ? error.message : '퍼오지 못했어요.', 'error');
+      toast.show(error instanceof Error ? error.message : tr('퍼오지 못했어요.', "Couldn't copy the course."), 'error');
     } finally {
       setCloning(null);
     }
@@ -193,12 +284,19 @@ export function ExploreScreen({ onBack }: { onBack: () => void }) {
     <div className="app-shell relative">
       <header className="safe-top sticky top-0 z-30 border-b border-[#EEF1F5]/70 bg-surface/95 px-4 pb-3 backdrop-blur-md">
         <div className="flex items-start gap-1">
-          <button type="button" onClick={onBack} className="-ml-2 mt-0.5 rounded-full p-2 text-ink-soft active:bg-[#EBEEF2]" aria-label="뒤로">
+          <button
+            type="button"
+            onClick={onBack}
+            className="-ml-2 mt-0.5 rounded-full p-2 text-ink-soft active:bg-[#EBEEF2]"
+            aria-label={tr('뒤로', 'Back')}
+          >
             <ChevronLeft size={20} />
           </button>
           <div className="min-w-0">
-            <h1 className="text-[18px] font-extrabold text-ink">공개 코스 템플릿 퍼가기</h1>
-            <p className="mt-0.5 text-[11px] text-ink-mute">검색·분류·필터로 검증된 인기 코스를 찾아 1초 만에 내 일정으로</p>
+            <h1 className="text-[18px] font-extrabold text-ink">{tr('공개 코스 템플릿 퍼가기', 'Copy a public course')}</h1>
+            <p className="mt-0.5 text-[11px] text-ink-mute">
+              {tr('검색·분류·필터로 검증된 인기 코스를 찾아 1초 만에 내 일정으로', 'Find a proven course by search and filters, then copy it in one tap')}
+            </p>
           </div>
         </div>
 
@@ -206,10 +304,10 @@ export function ExploreScreen({ onBack }: { onBack: () => void }) {
           <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-faint" />
           <input
             className="input py-2.5 pl-9 pr-9 text-[14px]"
-            placeholder="제목·지역·태그·장소명 검색 (예: 부산, 카페, 협재)"
+            placeholder={tr('제목·지역·태그·장소명 검색 (예: 부산, 카페, 협재)', 'Search title, area, tag or place (e.g. Busan, café)')}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            aria-label="공개 코스 검색"
+            aria-label={tr('공개 코스 검색', 'Search public courses')}
             data-testid="explore-search"
           />
           {query && (
@@ -217,7 +315,7 @@ export function ExploreScreen({ onBack }: { onBack: () => void }) {
               type="button"
               onClick={() => setQuery('')}
               className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-ink-faint"
-              aria-label="검색어 지우기"
+              aria-label={tr('검색어 지우기', 'Clear search')}
             >
               <X size={14} />
             </button>
@@ -238,7 +336,7 @@ export function ExploreScreen({ onBack }: { onBack: () => void }) {
                   active ? 'border-ink bg-ink text-white' : 'border-[#E5E8EB] bg-white text-ink-soft'
                 }`}
               >
-                {item.emoji} {item.label}
+                {item.emoji} {tr(item.ko, item.en)}
               </button>
             );
           })}
@@ -246,7 +344,7 @@ export function ExploreScreen({ onBack }: { onBack: () => void }) {
 
         <div className="mt-1.5 space-y-1">
           <div className="flex items-center gap-1.5">
-            <span className="w-[30px] shrink-0 text-[10px] font-bold text-ink-faint">기간</span>
+            <span className="w-[30px] shrink-0 text-[10px] font-bold text-ink-faint">{tr('기간', 'Length')}</span>
             <div className="no-scrollbar flex gap-1 overflow-x-auto">
               {DURATION_FILTERS.map((item) => {
                 const active = duration === item.value;
@@ -261,51 +359,121 @@ export function ExploreScreen({ onBack }: { onBack: () => void }) {
                       active ? 'bg-brand text-white' : 'bg-[#F2F4F6] text-ink-soft'
                     }`}
                   >
-                    {item.label}
+                    {tr(item.ko, item.en)}
                   </button>
                 );
               })}
             </div>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="w-[30px] shrink-0 text-[10px] font-bold text-ink-faint">예산</span>
+            <span className="w-[30px] shrink-0 text-[10px] font-bold text-ink-faint">{tr('예산', 'Budget')}</span>
             <div className="no-scrollbar flex gap-1 overflow-x-auto">
               {BUDGET_FILTERS.map((item) => {
-                const active = budget === item.value;
+                const active = !rangeActive && budget === item.value;
                 return (
                   <button
                     key={item.value}
                     type="button"
-                    onClick={() => setBudget(item.value)}
+                    onClick={() => {
+                      setBudget(item.value);
+                      if (item.value !== 'all') clearRange();
+                    }}
                     aria-pressed={active}
                     data-testid={`explore-budget-${item.value}`}
                     className={`shrink-0 rounded-lg px-2 py-1 text-[10.5px] font-semibold ${
                       active ? 'bg-brand text-white' : 'bg-[#F2F4F6] text-ink-soft'
                     }`}
                   >
-                    {item.label}
+                    {tr(item.ko, item.en)}
                   </button>
                 );
               })}
+              <button
+                type="button"
+                onClick={() => setRangeOpen((prev) => !prev)}
+                aria-pressed={rangeActive}
+                aria-expanded={rangeOpen}
+                data-testid="explore-budget-range-toggle"
+                className={`flex shrink-0 items-center gap-0.5 rounded-lg px-2 py-1 text-[10.5px] font-semibold ${
+                  rangeActive ? 'bg-brand text-white' : 'border border-[#E5E8EB] bg-white text-ink-soft'
+                }`}
+              >
+                <SlidersHorizontal size={10} />
+                {rangeActive ? rangeLabel : tr('직접 입력', 'Custom')}
+              </button>
             </div>
           </div>
+
+          {(rangeOpen || rangeActive) && (
+            <div
+              className="flex items-center gap-1 rounded-xl bg-[#F7F8FA] px-2 py-1.5"
+              data-testid="explore-budget-range"
+            >
+              <span className="shrink-0 text-[10px] font-bold text-ink-faint">{tr('예산 범위', 'Budget range')}</span>
+              <input
+                type="number"
+                inputMode="numeric"
+                min={0}
+                className="w-[52px] rounded-lg border border-[#E5E8EB] bg-white px-1.5 py-1 text-right text-[11px] font-semibold text-ink"
+                placeholder="0"
+                value={minMan}
+                onChange={(e) => setMinMan(e.target.value)}
+                aria-label={tr('최소 금액(만원)', 'Minimum (thousand KRW)')}
+                data-testid="explore-budget-min"
+              />
+              <span className="text-[10px] text-ink-faint">~</span>
+              <input
+                type="number"
+                inputMode="numeric"
+                min={0}
+                className="w-[52px] rounded-lg border border-[#E5E8EB] bg-white px-1.5 py-1 text-right text-[11px] font-semibold text-ink"
+                placeholder="0"
+                value={maxMan}
+                onChange={(e) => setMaxMan(e.target.value)}
+                aria-label={tr('최대 금액(만원)', 'Maximum (thousand KRW)')}
+                data-testid="explore-budget-max"
+              />
+              <span className="shrink-0 text-[9.5px] font-semibold text-ink-mute">
+                {tr('만원', 'k KRW')}
+              </span>
+              <button
+                type="button"
+                onClick={applyRange}
+                className="ml-auto shrink-0 rounded-lg bg-brand px-2.5 py-1 text-[10.5px] font-bold text-white"
+                data-testid="explore-budget-apply"
+              >
+                {tr('적용', 'Apply')}
+              </button>
+              {(rangeActive || minMan || maxMan) && (
+                <button
+                  type="button"
+                  onClick={clearRange}
+                  className="shrink-0 rounded-lg bg-white px-2 py-1 text-[10px] font-bold text-ink-soft"
+                  aria-label={tr('예산 범위 초기화', 'Clear budget range')}
+                  data-testid="explore-budget-range-clear"
+                >
+                  <RotateCcw size={10} />
+                </button>
+              )}
+            </div>
+          )}
         </div>
 
         <div className="mt-2 flex items-center justify-between gap-2">
-          <p className="text-[10.5px] font-semibold text-ink-mute" data-testid="explore-count">
-            코스 {filtered.length}개
-            {filtering && <span className="ml-1 text-brand">· 필터 적용 중</span>}
+          <p className="min-w-0 truncate text-[10.5px] font-semibold text-ink-mute" data-testid="explore-count">
+            {tr('코스 {n}개', '{n} courses', { n: filtered.length })}
+            {filtering && <span className="ml-1 text-brand">· {tr('필터 적용 중', 'filtered')}</span>}
           </p>
           <select
-            className="rounded-lg border border-[#E5E8EB] bg-white px-2 py-1 text-[11px] font-semibold text-ink-soft"
+            className="shrink-0 rounded-lg border border-[#E5E8EB] bg-white px-2 py-1 text-[11px] font-semibold text-ink-soft"
             value={sort}
             onChange={(e) => setSort(e.target.value as SortKey)}
-            aria-label="정렬"
+            aria-label={tr('정렬', 'Sort')}
             data-testid="explore-sort"
           >
             {SORTS.map((item) => (
               <option key={item.value} value={item.value}>
-                {item.label}
+                {tr(item.ko, item.en)}
               </option>
             ))}
           </select>
@@ -318,8 +486,10 @@ export function ExploreScreen({ onBack }: { onBack: () => void }) {
         {!loading && templates.length === 0 && (
           <div className="rounded-2xl border border-dashed border-[#DDE3EA] bg-white/70 px-5 py-10 text-center">
             <span className="text-[28px]">🧭</span>
-            <p className="mt-2 text-[13px] font-bold text-ink">아직 공개된 코스가 없어요</p>
-            <p className="mt-1 text-[11.5px] text-ink-mute">내 일정의 공유 버튼에서 공개 템플릿으로 발행해 보세요.</p>
+            <p className="mt-2 text-[13px] font-bold text-ink">{tr('아직 공개된 코스가 없어요', 'No public courses yet')}</p>
+            <p className="mt-1 text-[11.5px] text-ink-mute">
+              {tr('내 일정의 공유 버튼에서 공개 템플릿으로 발행해 보세요.', 'Publish one from the share button on your plan.')}
+            </p>
           </div>
         )}
 
@@ -329,11 +499,15 @@ export function ExploreScreen({ onBack }: { onBack: () => void }) {
             data-testid="explore-empty"
           >
             <span className="text-[30px]">🔍</span>
-            <p className="mt-2 text-[13.5px] font-bold text-ink">조건에 맞는 코스가 없어요</p>
+            <p className="mt-2 text-[13.5px] font-bold text-ink">{tr('조건에 맞는 코스가 없어요', 'No courses match your filters')}</p>
             <p className="mt-1 text-[11.5px] leading-relaxed text-ink-mute">
-              {query.trim() ? `'${query.trim()}'` : '선택한 필터'}에 맞는 코스가 없습니다.
+              {query.trim()
+                ? tr(`'${query.trim()}'에 맞는 코스가 없습니다.`, `Nothing matches “${query.trim()}”.`)
+                : rangeActive
+                  ? tr(`${rangeLabel} 예산에 맞는 코스가 없습니다.`, `No courses within ${rangeLabel}.`)
+                  : tr('선택한 필터에 맞는 코스가 없습니다.', 'No courses match the selected filters.')}
               <br />
-              검색어나 필터를 바꿔 보세요.
+              {tr('검색어나 필터를 바꿔 보세요.', 'Try another keyword or filter.')}
             </p>
             <button
               type="button"
@@ -341,7 +515,7 @@ export function ExploreScreen({ onBack }: { onBack: () => void }) {
               className="mt-3 inline-flex items-center gap-1 rounded-xl bg-brand px-4 py-2.5 text-[12px] font-bold text-white"
               data-testid="explore-reset"
             >
-              <RotateCcw size={12} /> 필터 초기화
+              <RotateCcw size={12} /> {tr('필터 초기화', 'Reset filters')}
             </button>
           </div>
         )}
@@ -362,15 +536,17 @@ export function ExploreScreen({ onBack }: { onBack: () => void }) {
               <div className="mb-1.5 flex items-center justify-between gap-2">
                 <div className="flex min-w-0 flex-wrap items-center gap-1.5">
                   <span className={`chip ${tpl.plan.kind === 'travel' ? 'bg-brand-50 text-brand' : 'bg-[#E8F7EF] text-[#0F8A4B]'}`}>
-                    {tpl.plan.kind === 'travel' ? '여행' : '일상'}
+                    {tpl.plan.kind === 'travel' ? tr('여행', 'Travel') : tr('일상', 'Everyday')}
                   </span>
                   <span className="chip bg-[#F4F0FF] text-[#6741D9]">
-                    {meta.emoji} {meta.label}
+                    {meta.emoji} {tr(meta.label, meta.en)}
                   </span>
                   <span className="truncate text-[10.5px] text-ink-faint">by {tpl.author}</span>
                 </div>
                 <div className="flex shrink-0 items-center gap-1">
-                  <span className="text-[10.5px] font-bold text-brand">퍼가기 {tpl.clones}회</span>
+                  <span className="text-[10.5px] font-bold text-brand">
+                    {tr('퍼가기 {n}회', '{n} copies', { n: tpl.clones })}
+                  </span>
                   <button
                     type="button"
                     onClick={() => {
@@ -378,7 +554,7 @@ export function ExploreScreen({ onBack }: { onBack: () => void }) {
                       setReportReason('부적절한 내용');
                     }}
                     className="rounded-md p-1 text-ink-faint active:bg-[#F2F4F6]"
-                    aria-label={`${tpl.plan.title} 신고·숨기기`}
+                    aria-label={tr(`${tpl.plan.title} 신고·숨기기`, `Report or hide ${tpl.plan.title}`)}
                     data-testid="explore-card-menu"
                   >
                     <MoreVertical size={14} />
@@ -390,12 +566,14 @@ export function ExploreScreen({ onBack }: { onBack: () => void }) {
 
               <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[10.5px] text-ink-mute">
                 <span className="inline-flex items-center gap-0.5">
-                  <MapPin size={10} /> {tpl.region ?? tpl.plan.destination ?? '전국'}
+                  <MapPin size={10} /> {tpl.region ?? tpl.plan.destination ?? tr('전국', 'Anywhere')}
                 </span>
                 <span>·</span>
                 <span>{nightLabel(tpl.plan.start_date, tpl.plan.end_date)}</span>
                 <span>·</span>
-                <span className="font-semibold text-ink-soft">예상 경비 {wonCompact(cost)}</span>
+                <span className="font-semibold text-ink-soft">
+                  {tr('예상 경비', 'Est. cost')} {wonCompact(cost)}
+                </span>
               </div>
 
               <div className="mt-1.5 flex flex-wrap gap-1">
@@ -416,29 +594,36 @@ export function ExploreScreen({ onBack }: { onBack: () => void }) {
                     {it.cost > 0 ? ` · ${won(it.cost)}` : ''}
                   </p>
                 ))}
-                {tpl.items.length > 3 && <p className="text-[10px] text-ink-faint">+ 외 {tpl.items.length - 3}개 장소</p>}
+                {tpl.items.length > 3 && (
+                  <p className="text-[10px] text-ink-faint">{tr(`+ 외 ${tpl.items.length - 3}개 장소`, `+ ${tpl.items.length - 3} more places`)}</p>
+                )}
                 {tpl.items.length === 0 && (
                   <p className="flex items-center gap-1 text-[10.5px] text-ink-faint">
-                    <Sparkles size={10} /> 장소 정보 없이 일정만 공개된 코스예요
+                    <Sparkles size={10} /> {tr('장소 정보 없이 일정만 공개된 코스예요', 'This course shares the schedule only')}
                   </p>
                 )}
               </div>
 
               <div className="mt-1.5 flex items-center justify-between text-[9.5px] text-ink-faint">
-                <span>Day {days} · 장소 {tpl.items.length}개</span>
-                <span>{tpl.created_at ? new Date(tpl.created_at).toLocaleDateString('ko-KR') : ''}</span>
+                <span>
+                  {tr('Day {d} · 장소 {n}개', 'Day {d} · {n} places', { d: days, n: tpl.items.length })}
+                </span>
+                <span>{tpl.created_at ? new Date(tpl.created_at).toLocaleDateString() : ''}</span>
               </div>
 
               <div className="mt-2.5 grid grid-cols-2 gap-2">
                 <button
                   type="button"
                   onClick={async () => {
-                    const ok = await copyText(`${window.location.origin}/explore?tpl=${tpl.id}`);
-                    toast.show(ok ? '공개 코스 링크를 복사했어요.' : '복사에 실패했어요.', ok ? 'success' : 'error');
+                    const ok = await copyText(`${window.location.origin}${window.location.pathname}#/explore?tpl=${tpl.id}`);
+                    toast.show(
+                      ok ? tr('공개 코스 링크를 복사했어요.', 'Course link copied.') : tr('복사에 실패했어요.', "Couldn't copy."),
+                      ok ? 'success' : 'error',
+                    );
                   }}
                   className="flex items-center justify-center gap-1 rounded-xl bg-[#F2F4F6] py-2 text-[11.5px] font-bold text-ink-soft"
                 >
-                  <Link2 size={12} /> 링크 공유
+                  <Link2 size={12} /> {tr('링크 공유', 'Share link')}
                 </button>
                 <button
                   type="button"
@@ -446,7 +631,7 @@ export function ExploreScreen({ onBack }: { onBack: () => void }) {
                   onClick={() => clone(tpl)}
                   className="flex items-center justify-center gap-1 rounded-xl bg-brand py-2 text-[11.5px] font-bold text-white disabled:opacity-50"
                 >
-                  <Compass size={12} /> 내 일정으로 퍼가기
+                  <Compass size={12} /> {tr('내 일정으로 퍼가기', 'Copy to my plans')}
                 </button>
               </div>
             </article>
@@ -456,34 +641,45 @@ export function ExploreScreen({ onBack }: { onBack: () => void }) {
         {!loading && templates.length > 0 && (
           <div className="flex items-center justify-between px-1">
             <p className="text-[10px] leading-relaxed text-ink-faint">
-              공개 템플릿은 작성자가 공유를 허용한 코스예요. 퍼오면 내 일정 사본이 만들어지고 원본은 바뀌지 않아요. 부적절한 코스는 카드의 ⋯에서 신고·숨길 수 있어요.
+              {tr(
+                '공개 템플릿은 작성자가 공유를 허용한 코스예요. 퍼오면 내 일정 사본이 만들어지고 원본은 바뀌지 않아요. 부적절한 코스는 카드의 ⋯에서 신고·숨길 수 있어요.',
+                'Public courses are shared by their authors. Copying makes your own plan and leaves the original untouched. Use ⋯ on a card to report or hide one.',
+              )}
             </p>
             {filtering && (
               <button type="button" onClick={reset} className="ml-2 flex shrink-0 items-center gap-1 text-[10.5px] font-bold text-brand">
-                <RotateCcw size={10} /> 초기화
+                <RotateCcw size={10} /> {tr('초기화', 'Reset')}
               </button>
             )}
           </div>
         )}
       </main>
 
-      <Modal open={Boolean(safetyTarget)} onClose={() => setSafetyTarget(null)} label="코스 신고·숨기기">
-        <h2 className="text-[16.5px] font-bold text-ink">이 코스를 신고할까요?</h2>
+      <Modal open={Boolean(safetyTarget)} onClose={() => setSafetyTarget(null)} label={tr('코스 신고·숨기기', 'Report or hide course')}>
+        <h2 className="text-[16.5px] font-bold text-ink">{tr('이 코스를 신고할까요?', 'Report this course?')}</h2>
         <p className="mt-1 text-[12px] leading-relaxed text-ink-mute">
-          신고하면 이 기기에서 바로 숨겨져요. 정식 출시 후에는 신고 내용이 운영자에게 자동 전송되고 검토 후 전체 공개가 중단됩니다.
+          {tr(
+            '신고하면 이 기기에서 바로 숨겨져요. 정식 출시 후에는 신고 내용이 운영자에게 자동 전송되고 검토 후 전체 공개가 중단됩니다.',
+            'Reporting hides it on this device right away. After launch, reports are sent to the operator and reviewed.',
+          )}
         </p>
         <div className="mt-3 space-y-1.5">
-          {['부적절한 내용', '광고·스팸', '저작권 침해', '기타'].map((reason) => (
+          {[
+            { ko: '부적절한 내용', en: 'Inappropriate' },
+            { ko: '광고·스팸', en: 'Spam' },
+            { ko: '저작권 침해', en: 'Copyright' },
+            { ko: '기타', en: 'Other' },
+          ].map((reason) => (
             <button
-              key={reason}
+              key={reason.ko}
               type="button"
-              onClick={() => setReportReason(reason)}
+              onClick={() => setReportReason(reason.ko)}
               className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-[12.5px] font-semibold ${
-                reportReason === reason ? 'bg-[#EEF5FF] text-brand' : 'bg-[#F7F8FA] text-ink-soft'
+                reportReason === reason.ko ? 'bg-[#EEF5FF] text-brand' : 'bg-[#F7F8FA] text-ink-soft'
               }`}
             >
-              {reason}
-              {reportReason === reason && <Flag size={13} />}
+              {tr(reason.ko, reason.en)}
+              {reportReason === reason.ko && <Flag size={13} />}
             </button>
           ))}
         </div>
@@ -495,11 +691,11 @@ export function ExploreScreen({ onBack }: { onBack: () => void }) {
               if (!safetyTarget) return;
               persistSafety({ ...safety, reported: [...new Set([...safety.reported, safetyTarget.id])] });
               setSafetyTarget(null);
-              toast.show('신고 접수 · 이 코스를 목록에서 숨겼어요.', 'success');
+              toast.show(tr('신고 접수 · 이 코스를 목록에서 숨겼어요.', 'Reported · hidden from this list.'), 'success');
             }}
             data-testid="explore-report-confirm"
           >
-            <Flag size={13} className="mr-1 inline" /> 신고하고 숨기기
+            <Flag size={13} className="mr-1 inline" /> {tr('신고하고 숨기기', 'Report and hide')}
           </button>
           <button
             type="button"
@@ -508,10 +704,10 @@ export function ExploreScreen({ onBack }: { onBack: () => void }) {
               if (!safetyTarget) return;
               persistSafety({ ...safety, authors: [...new Set([...safety.authors, safetyTarget.author])] });
               setSafetyTarget(null);
-              toast.show(`'${safetyTarget.author}'님의 코스를 모두 숨겼어요.`, 'success');
+              toast.show(tr(`'${safetyTarget.author}'님의 코스를 모두 숨겼어요.`, `All courses by ${safetyTarget.author} are hidden.`), 'success');
             }}
           >
-            <ShieldOff size={13} className="mr-1 inline" /> 작성자 숨기기
+            <ShieldOff size={13} className="mr-1 inline" /> {tr('작성자 숨기기', 'Hide author')}
           </button>
         </div>
       </Modal>

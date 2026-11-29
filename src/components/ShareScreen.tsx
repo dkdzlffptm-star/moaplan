@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { CheckCircle2, ChevronLeft, Copy, Heart, LogIn, MapPin, Pencil, Plane, Share2, Sparkles, UserPlus } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, ChevronLeft, Copy, Heart, LogIn, MapPin, Pencil, Plane, Share2, Sparkles, UserPlus } from 'lucide-react';
 import { Logo } from './Logo';
 import { Sheet } from './ui/Sheet';
 import { useToast } from './ui/Toast';
@@ -198,6 +198,17 @@ export function ShareScreen({
       </header>
 
       <main className="flex-1 px-4 pb-[calc(env(safe-area-inset-bottom,0px)+96px)] pt-3">
+        {linkTrim && linkTrim.dropped > 0 && (
+          <div
+            className="mb-2 flex items-start gap-1.5 rounded-xl border border-[#F5DFA8] bg-[#FFF9EC] px-3 py-2 text-[11px] font-semibold leading-relaxed text-[#7A5A12]"
+            data-testid="share-link-truncated-banner"
+          >
+            <AlertTriangle size={13} className="mt-0.5 shrink-0" />
+            <span>
+              {t('share.linkDroppedBanner', { dropped: linkTrim.dropped })}
+            </span>
+          </div>
+        )}
         <section className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#3186FF] to-[#1B63DE] p-4 text-white shadow-float">
           <span className="pointer-events-none absolute -right-8 -top-10 h-32 w-32 rounded-full bg-white/10" />
           <div className="flex items-start gap-3">

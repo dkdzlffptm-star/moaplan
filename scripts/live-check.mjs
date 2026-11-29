@@ -225,6 +225,53 @@ try {
   await shot('driver_en');
   record('라이브 기사님 화면 8개 언어·현지어 안내', driverLangs === 8 && driverEn > 0, `${driverLangs}개 언어`);
   record('라이브 구글맵 길 안내 버튼', mapsBtn > 0);
+
+  // === v8 라이브: 예산 범위·레티나 지도·다크모드·영문 마감 ===
+  await page.goto(`${BASE}/#/explore`, { waitUntil: 'networkidle' });
+  await page.locator('[data-testid="explore-result"]').first().waitFor({ timeout: 15000 });
+  await page.getByTestId('explore-budget-range-toggle').click();
+  await page.waitForTimeout(300);
+  await page.getByTestId('explore-budget-min').fill('200');
+  await page.getByTestId('explore-budget-max').fill('300');
+  await page.getByTestId('explore-budget-apply').click();
+  await page.waitForTimeout(600);
+  const liveRangeEmpty = await page.getByTestId('explore-empty').count();
+  const liveRangeChip = (await page.getByTestId('explore-budget-range-toggle').innerText()).replace(/\s+/g, '');
+  await shot('explore_budget_range');
+  record('라이브 예산 범위 직접 입력', liveRangeEmpty > 0 && liveRangeChip.includes('200~300만원'), liveRangeChip);
+
+  await page.goto(`${BASE}/`, { waitUntil: 'networkidle' });
+  await page.getByText('성수동 토요일 데이트 코스', { exact: false }).first().click();
+  await page.getByText('Day 1').first().waitFor({ timeout: 10000 });
+  await page.waitForTimeout(1500);
+  const liveTiles = await page.evaluate(() =>
+    [...document.querySelectorAll('img.leaflet-tile')].map((img) => img.getAttribute('src') ?? ''),
+  );
+  record('라이브 레티나(@2x) 지도 타일', liveTiles.some((src) => src.includes('@2x')), `${liveTiles.length}개 타일`);
+
+  await page.goto(`${BASE}/#/me`, { waitUntil: 'networkidle' });
+  await page.getByTestId('settings-theme-dark').click();
+  await page.waitForTimeout(400);
+  const liveDark = await page.evaluate(() => document.documentElement.classList.contains('dark'));
+  await shot('settings_dark');
+  record('라이브 다크모드', liveDark);
+  await page.getByTestId('settings-theme-light').click();
+  await page.waitForTimeout(300);
+
+  // English 세부 화면(항공편·정산) 마감 확인
+  await page.getByTestId('settings-lang-en').click();
+  await page.waitForTimeout(400);
+  await page.goto(`${BASE}/`, { waitUntil: 'networkidle' });
+  await page.getByRole('heading', { name: /오사카 2박 3일/ }).click();
+  await page.getByText('Day 1').first().waitFor({ timeout: 10000 });
+  const liveEnFlight = await page.getByText('Flight cards').count();
+  await page.getByRole('button', { name: /^Split$/ }).first().click();
+  await page.waitForTimeout(500);
+  const liveEnSplit = await page.getByText('Spent vs budget').count();
+  record('라이브 English 항공편·정산 문구', liveEnFlight > 0 && liveEnSplit > 0, `항공 ${liveEnFlight} · 정산 ${liveEnSplit}`);
+  await page.goto(`${BASE}/#/me`, { waitUntil: 'networkidle' });
+  await page.getByTestId('settings-lang-ko').click();
+  await page.waitForTimeout(300);
 } finally {
   await browser.close();
 }

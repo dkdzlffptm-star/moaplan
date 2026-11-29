@@ -8,6 +8,7 @@ import { settleExpenses, validateExactSplit } from '../../lib/settlement';
 import { EXPENSE_CATEGORY_META, CURRENCY_RATES } from '../../types';
 import { ReceiptScanSheet } from './ReceiptScanSheet';
 import { copyText, won } from '../../lib/format';
+import { useTranslate } from '../../lib/i18n';
 import type { Expense, Member, Plan } from '../../types';
 
 function avatarColor(index: number): string {
@@ -30,6 +31,7 @@ function Avatar({ name, size = 24, index = 0 }: { name: string; size?: number; i
 }
 
 export function SplitTab({ plan, onPlanChanged }: { plan: Plan; onPlanChanged?: (plan: Plan) => void }) {
+  const tr = useTranslate();
   const toast = useToast();
   const [members, setMembers] = useState<Member[]>([]);
   const [expenses, setExpenses] = useState<Expense[]>([]);
@@ -81,7 +83,12 @@ export function SplitTab({ plan, onPlanChanged }: { plan: Plan; onPlanChanged?: 
       /* ignore */
     }
     setAccountOpen(false);
-    toast.show(value ? '내 계좌번호를 저장했어요. 정산 복사에 함께 담겨요.' : '계좌번호를 지웠어요.', 'success');
+    toast.show(
+      value
+        ? tr('내 계좌번호를 저장했어요. 정산 복사에 함께 담겨요.', 'Account saved. It is included when you copy the split.')
+        : tr('계좌번호를 지웠어요.', 'Account cleared.'),
+      'success',
+    );
   };
 
   const load = useCallback(async () => {
@@ -90,7 +97,7 @@ export function SplitTab({ plan, onPlanChanged }: { plan: Plan; onPlanChanged?: 
       setMembers(m);
       setExpenses(e);
     } catch (error) {
-      toast.show(error instanceof Error ? error.message : '정산 정보를 불러오지 못했어요.', 'error');
+      toast.show(error instanceof Error ? error.message : tr('정산 정보를 불러오지 못했어요.', "Couldn't load the split."), 'error');
     } finally {
       setLoading(false);
     }
@@ -119,9 +126,9 @@ export function SplitTab({ plan, onPlanChanged }: { plan: Plan; onPlanChanged?: 
       const updated = await db.updatePlan(plan.id, { budget_krw: Number(budgetInput) || 0 });
       onPlanChanged?.(updated);
       setBudgetOpen(false);
-      toast.show('목표 예산을 저장했어요.', 'success');
+      toast.show(tr('목표 예산을 저장했어요.', 'Budget saved.'), 'success');
     } catch (error) {
-      toast.show(error instanceof Error ? error.message : '예산을 저장하지 못했어요.', 'error');
+      toast.show(error instanceof Error ? error.message : tr('예산을 저장하지 못했어요.', "Couldn't save the budget."), 'error');
     }
   };
   const colorIndex = (id: string) => {
@@ -131,14 +138,20 @@ export function SplitTab({ plan, onPlanChanged }: { plan: Plan; onPlanChanged?: 
 
   const copySummary = async () => {
     if (settlement.transfers.length === 0) {
-      toast.show('정산할 금액이 없어요.');
+      toast.show(tr('정산할 금액이 없어요.', 'Nothing to settle.'));
       return;
     }
     const lines = settlement.transfers.map((t) => `· ${t.from_name} → ${t.to_name} ${won(t.amount)}`);
-    const accountLine = account ? `\n\n보낼 곳: ${account}` : '';
-    const text = `[${plan.title}] N빵 정산\n총 ${won(settlement.total)} · 1인당 ${won(settlement.per_person)}\n\n${lines.join('\n')}${accountLine}`;
+    // 복사문은 지금 보고 있는 언어로 만든다(한국어/English 템플릿 분리).
+    const accountLine = account
+      ? tr(`\n\n보낼 곳: ${account}`, `\n\nSend to: ${account}`)
+      : '';
+    const text = tr(
+      `[${plan.title}] N빵 정산\n총 ${won(settlement.total)} · 1인당 ${won(settlement.per_person)}\n\n${lines.join('\n')}${accountLine}`,
+      `[${plan.title}] Bill split\nTotal ${won(settlement.total)} · ${won(settlement.per_person)} each\n\n${lines.join('\n')}${accountLine}`,
+    );
     const ok = await copyText(text);
-    toast.show(ok ? '정산 내역을 복사했어요.' : '복사에 실패했어요.', ok ? 'success' : 'error');
+    toast.show(ok ? tr('정산 내역을 복사했어요.', 'Split details copied.') : tr('복사에 실패했어요.', "Couldn't copy."), ok ? 'success' : 'error');
   };
 
   const addMember = async () => {
@@ -149,9 +162,9 @@ export function SplitTab({ plan, onPlanChanged }: { plan: Plan; onPlanChanged?: 
       setNewMember('');
       setMemberOpen(false);
       await load();
-      toast.show(`${name}님을 참여자로 추가했어요.`, 'success');
+      toast.show(tr(`${name}님을 참여자로 추가했어요.`, `Added ${name} to the split.`), 'success');
     } catch (error) {
-      toast.show(error instanceof Error ? error.message : '참여자를 추가하지 못했어요.', 'error');
+      toast.show(error instanceof Error ? error.message : tr('참여자를 추가하지 못했어요.', "Couldn't add the member."), 'error');
     }
   };
 
@@ -164,9 +177,9 @@ export function SplitTab({ plan, onPlanChanged }: { plan: Plan; onPlanChanged?: 
       await db.deleteExpense(id);
       setConfirmDelete(null);
       await load();
-      toast.show('지출을 삭제했어요.');
+      toast.show(tr('지출을 삭제했어요.', 'Expense deleted.'));
     } catch (error) {
-      toast.show(error instanceof Error ? error.message : '삭제하지 못했어요.', 'error');
+      toast.show(error instanceof Error ? error.message : tr('삭제하지 못했어요.', "Couldn't delete it."), 'error');
     }
   };
 
@@ -174,7 +187,7 @@ export function SplitTab({ plan, onPlanChanged }: { plan: Plan; onPlanChanged?: 
     <div className="space-y-3 pb-4">
       <div className="card p-4">
         <div className="mb-1.5 flex items-center justify-between">
-          <span className="text-[12px] font-extrabold text-ink">총 예산 대비 지출 현황</span>
+          <span className="text-[12px] font-extrabold text-ink">{tr('총 예산 대비 지출 현황', 'Spent vs budget')}</span>
           <button
             type="button"
             onClick={() => {
@@ -183,13 +196,13 @@ export function SplitTab({ plan, onPlanChanged }: { plan: Plan; onPlanChanged?: 
             }}
             className="text-[11px] font-bold text-brand"
           >
-            예산 수정
+            {tr('예산 수정', 'Edit budget')}
           </button>
         </div>
         <div className="mb-1.5 flex items-baseline justify-between">
           <span className={`text-[17px] font-extrabold ${over ? 'text-[#D14343]' : 'text-ink'}`}>{won(settlement.total)}</span>
           <span className="text-[11.5px] text-ink-mute">
-            목표 {won(budget)} ({usedPct}%)
+            {tr('목표 {v} ({p}%)', 'Budget {v} ({p}%)', { v: won(budget), p: usedPct })}
           </span>
         </div>
         <div className="mb-2 h-2.5 w-full overflow-hidden rounded-full bg-[#EEF1F5]">
@@ -216,28 +229,28 @@ export function SplitTab({ plan, onPlanChanged }: { plan: Plan; onPlanChanged?: 
             </div>
           </>
         )}
-        {over && <p className="mt-2 text-[11px] font-semibold text-[#D14343]">예산을 {won(settlement.total - budget)} 초과했어요.</p>}
+        {over && <p className="mt-2 text-[11px] font-semibold text-[#D14343]">{tr('예산을 {v} 초과했어요.', 'Over budget by {v}.', { v: won(settlement.total - budget) })}</p>}
       </div>
 
       <div className="card overflow-hidden">
         <div className="bg-gradient-to-br from-brand to-[#1B63DE] p-4 text-white">
           <div className="flex items-center gap-1.5 text-[11.5px] font-semibold text-white/80">
-            <Wallet size={13} /> 함께 쓴 돈
+            <Wallet size={13} /> {tr('함께 쓴 돈', 'Spent together')}
           </div>
           <p className="mt-1 text-[26px] font-extrabold tracking-tight">{won(settlement.total)}</p>
           <div className="mt-1 flex items-center gap-2 text-[11.5px] text-white/80">
-            <span>{members.length}명</span>
+            <span>{tr('{n}명', '{n} people', { n: members.length })}</span>
             <span className="h-1 w-1 rounded-full bg-white/40" />
-            <span>1인당 약 {won(settlement.per_person)}</span>
+            <span>{tr('1인당 약 {v}', 'About {v} each', { v: won(settlement.per_person) })}</span>
             <span className="h-1 w-1 rounded-full bg-white/40" />
-            <span>지출 {expenses.length}건</span>
+            <span>{tr('지출 {n}건', '{n} expenses', { n: expenses.length })}</span>
           </div>
         </div>
 
         <div className="p-4">
           <div className="flex items-center justify-between">
             <h3 className="flex items-center gap-1.5 text-[13.5px] font-bold text-ink">
-              <Receipt size={15} className="text-brand" /> 최소 이체로 정산
+              <Receipt size={15} className="text-brand" /> {tr('최소 이체로 정산', 'Settle with fewest transfers')}
             </h3>
             <div className="flex items-center gap-1">
               <button
@@ -250,14 +263,14 @@ export function SplitTab({ plan, onPlanChanged }: { plan: Plan; onPlanChanged?: 
                   account ? 'bg-[#E8F7EF] text-[#0F8A4B]' : 'bg-[#F2F4F6] text-ink-soft'
                 }`}
               >
-                <CreditCard size={12} /> {account ? '계좌 저장됨' : '내 계좌'}
+                <CreditCard size={12} /> {account ? tr('계좌 저장됨', 'Account saved') : tr('내 계좌', 'My account')}
               </button>
               <button
                 type="button"
                 onClick={copySummary}
                 className="flex items-center gap-1 rounded-lg bg-[#F2F4F6] px-2 py-1.5 text-[11px] font-semibold text-ink-soft"
               >
-                <Copy size={12} /> 복사
+                <Copy size={12} /> {tr('복사', 'Copy')}
               </button>
             </div>
           </div>
@@ -265,8 +278,8 @@ export function SplitTab({ plan, onPlanChanged }: { plan: Plan; onPlanChanged?: 
           {settlement.transfers.length === 0 ? (
             <p className="mt-3 rounded-xl bg-[#F7F8FA] p-3 text-center text-[12px] leading-relaxed text-ink-mute">
               {expenses.length === 0
-                ? '지출을 추가하면 누가 누구에게 얼마 보낼지 자동으로 계산해 드려요.'
-                : '서로 낼 돈이 같아서 정산할 금액이 없어요. 🎉'}
+                ? tr('지출을 추가하면 누가 누구에게 얼마 보낼지 자동으로 계산해 드려요.', 'Add an expense and we work out who pays whom.')
+                : tr('서로 낼 돈이 같아서 정산할 금액이 없어요. 🎉', 'Everyone is even — nothing to settle. 🎉')}
             </p>
           ) : (
             <div className="mt-2 divide-y divide-[#F2F4F6]">
@@ -290,7 +303,7 @@ export function SplitTab({ plan, onPlanChanged }: { plan: Plan; onPlanChanged?: 
                       }`}
                       data-testid="split-transfer-done"
                     >
-                      {done ? '송금 완료' : '송금 전'}
+                      {done ? tr('송금 완료', 'Sent') : tr('송금 전', 'Not sent')}
                     </button>
                   </div>
                 );
@@ -310,12 +323,12 @@ export function SplitTab({ plan, onPlanChanged }: { plan: Plan; onPlanChanged?: 
                   setMemberConfirmRemove(false);
                 }}
                 className="inline-flex items-center gap-1.5 rounded-full bg-[#F7F8FA] py-1 pl-2 pr-2.5 text-[11.5px] font-medium text-ink-soft active:bg-[#E9EDF2]"
-                aria-label={`${m.name} 참여자 수정`}
+                aria-label={tr(`${m.name} 참여자 수정`, `Edit ${m.name}`)}
                 data-testid="split-member-chip"
               >
                 <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: avatarColor(idx) }} />
                 {m.name}
-                {m.is_me && m.name !== '나' && <span className="text-[10px] font-bold text-brand">나</span>}
+                {m.is_me && m.name !== '나' && <span className="text-[10px] font-bold text-brand">{tr('나', 'me')}</span>}
                 <Pencil size={9} className="text-ink-faint" />
               </button>
             ))}
@@ -324,7 +337,7 @@ export function SplitTab({ plan, onPlanChanged }: { plan: Plan; onPlanChanged?: 
               onClick={() => setMemberOpen(true)}
               className="inline-flex items-center gap-0.5 rounded-full border border-dashed border-[#D5DCE4] px-2 py-1 text-[11.5px] font-semibold text-ink-mute"
             >
-              <UserPlus size={11} /> 추가
+              <UserPlus size={11} /> {tr('추가', 'Add')}
             </button>
           </div>
         </div>
@@ -335,7 +348,7 @@ export function SplitTab({ plan, onPlanChanged }: { plan: Plan; onPlanChanged?: 
           type="button"
           onClick={() => {
             if (members.length === 0) {
-              toast.show('먼저 참여자를 추가해 주세요.');
+              toast.show(tr('먼저 참여자를 추가해 주세요.', 'Add a member first.'));
               setMemberOpen(true);
               return;
             }
@@ -343,13 +356,13 @@ export function SplitTab({ plan, onPlanChanged }: { plan: Plan; onPlanChanged?: 
           }}
           className="flex items-center justify-center gap-1.5 rounded-xl bg-indigo-600 py-3 text-[13px] font-bold text-white shadow-card"
         >
-          <ScanLine size={16} /> 영수증 1초 스캔
+          <ScanLine size={16} /> {tr('영수증 1초 스캔', 'Scan a receipt')}
         </button>
         <button
           type="button"
           onClick={() => {
             if (members.length === 0) {
-              toast.show('먼저 참여자를 추가해 주세요.');
+              toast.show(tr('먼저 참여자를 추가해 주세요.', 'Add a member first.'));
               setMemberOpen(true);
               return;
             }
@@ -357,7 +370,7 @@ export function SplitTab({ plan, onPlanChanged }: { plan: Plan; onPlanChanged?: 
           }}
           className="btn-primary py-3 text-[14px]"
         >
-          <Plus size={16} /> 지출 추가
+          <Plus size={16} /> {tr('지출 추가', 'Add expense')}
         </button>
       </div>
 
@@ -366,8 +379,8 @@ export function SplitTab({ plan, onPlanChanged }: { plan: Plan; onPlanChanged?: 
         {!loading && expenses.length === 0 && (
           <div className="rounded-2xl bg-white/70 px-5 py-8 text-center">
             <span className="text-[26px]">🧾</span>
-            <p className="mt-2 text-[13px] font-semibold text-ink-soft">숙소·식비·티켓을 기록해 보세요</p>
-            <p className="mt-0.5 text-[11.5px] text-ink-mute">참여자별로 나눠서 정확하게 계산해 드려요.</p>
+            <p className="mt-2 text-[13px] font-semibold text-ink-soft">{tr('숙소·식비·티켓을 기록해 보세요', 'Log stays, meals and tickets')}</p>
+            <p className="mt-0.5 text-[11.5px] text-ink-mute">{tr('참여자별로 나눠서 정확하게 계산해 드려요.', 'We split it per person.')}</p>
           </div>
         )}
         {expenses.map((exp) => {
@@ -379,12 +392,14 @@ export function SplitTab({ plan, onPlanChanged }: { plan: Plan; onPlanChanged?: 
                 <p className="truncate text-[13.5px] font-semibold text-ink">{exp.title}</p>
                 <p className="mt-0.5 flex items-center gap-1 text-[11px] text-ink-mute">
                   <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: EXPENSE_CATEGORY_META[(exp.category ?? 'etc') as keyof typeof EXPENSE_CATEGORY_META].dot }} />
-                  {EXPENSE_CATEGORY_META[(exp.category ?? 'etc') as keyof typeof EXPENSE_CATEGORY_META].label} · {payer?.name ?? '알 수 없음'} 결제 ·{' '}
-                  {exp.split_mode === 'exact' ? '직접 분담' : `${exp.participant_ids.length}명이 나눠서`}
+                  {EXPENSE_CATEGORY_META[(exp.category ?? 'etc') as keyof typeof EXPENSE_CATEGORY_META].label} · {tr('{n} 결제', 'paid by {n}', { n: payer?.name ?? tr('알 수 없음', 'Unknown') })} ·{' '}
+                  {exp.split_mode === 'exact'
+                    ? tr('직접 분담', 'Custom shares')
+                    : tr('{n}명이 나눠서', 'split by {n}', { n: exp.participant_ids.length })}
                 </p>
                 {exp.original_currency && exp.applied_rate ? (
                   <p className="mt-0.5 text-[10.5px] text-ink-faint" data-testid="expense-fx">
-                    {exp.original_amount?.toLocaleString()} {exp.original_currency} · 당시 {exp.applied_rate}원
+                    {exp.original_amount?.toLocaleString()} {exp.original_currency} · {tr('당시 {r}원', 'rate {r} KRW', { r: exp.applied_rate })}
                   </p>
                 ) : null}
               </div>
@@ -395,9 +410,9 @@ export function SplitTab({ plan, onPlanChanged }: { plan: Plan; onPlanChanged?: 
                 className={`shrink-0 rounded-md px-1 py-1 text-[10.5px] font-bold ${
                   confirmDelete === exp.id ? 'bg-[#FFECEE] text-[#D14343]' : 'text-ink-faint'
                 }`}
-                aria-label={`${exp.title} 삭제`}
+                aria-label={tr(`${exp.title} 삭제`, `Delete ${exp.title}`)}
               >
-                {confirmDelete === exp.id ? '삭제?' : <Trash2 size={13} />}
+                {confirmDelete === exp.id ? tr('삭제?', 'Delete?') : <Trash2 size={13} />}
               </button>
             </div>
           );
@@ -434,23 +449,25 @@ export function SplitTab({ plan, onPlanChanged }: { plan: Plan; onPlanChanged?: 
         }}
       />
 
-      <Modal open={budgetOpen} onClose={() => setBudgetOpen(false)} label="목표 예산 설정">
-        <h2 className="text-[17px] font-bold text-ink">목표 총 예산 (원)</h2>
-        <p className="mt-1 text-[12px] text-ink-mute">현지 통화 지출은 자동으로 원화 환산해 비교해요.</p>
+      <Modal open={budgetOpen} onClose={() => setBudgetOpen(false)} label={tr('목표 예산 설정', 'Set a budget')}>
+        <h2 className="text-[17px] font-bold text-ink">{tr('목표 총 예산 (원)', 'Total budget (KRW)')}</h2>
+        <p className="mt-1 text-[12px] text-ink-mute">
+          {tr('현지 통화 지출은 자동으로 원화 환산해 비교해요.', 'Foreign spending is converted to KRW for comparison.')}
+        </p>
         <input
           className="input mt-3 text-right text-[19px] font-bold"
           type="number"
           step={10000}
           value={budgetInput}
           onChange={(e) => setBudgetInput(e.target.value)}
-          aria-label="목표 예산"
+          aria-label={tr('목표 예산', 'Budget')}
         />
         <div className="mt-4 flex gap-2">
           <button type="button" className="btn-ghost flex-1" onClick={() => setBudgetOpen(false)}>
-            취소
+            {tr('취소', 'Cancel')}
           </button>
           <button type="button" className="btn-primary flex-1" onClick={saveBudget}>
-            저장
+            {tr('저장', 'Save')}
           </button>
         </div>
       </Modal>
@@ -458,20 +475,22 @@ export function SplitTab({ plan, onPlanChanged }: { plan: Plan; onPlanChanged?: 
       <Modal
         open={Boolean(memberEdit)}
         onClose={() => setMemberEdit(null)}
-        label="참여자 관리"
+        label={tr('참여자 관리', 'Manage members')}
       >
-        <h2 className="text-[17px] font-bold text-ink">참여자 관리</h2>
-        <p className="mt-1 text-[12px] text-ink-mute">이름을 바꾸면 정산 명단·지출 기록에 함께 반영돼요.</p>
+        <h2 className="text-[17px] font-bold text-ink">{tr('참여자 관리', 'Manage members')}</h2>
+        <p className="mt-1 text-[12px] text-ink-mute">
+          {tr('이름을 바꾸면 정산 명단·지출 기록에 함께 반영돼요.', 'Renaming updates the split and every expense.')}
+        </p>
         <input
           className="input mt-3"
           value={memberName}
           maxLength={12}
           onChange={(e) => setMemberName(e.target.value)}
-          aria-label="참여자 이름"
+          aria-label={tr('참여자 이름', 'Member name')}
         />
         <div className="mt-3 flex gap-2">
           <button type="button" className="btn-ghost flex-1" onClick={() => setMemberEdit(null)}>
-            닫기
+            {tr('닫기', 'Close')}
           </button>
           <button
             type="button"
@@ -483,13 +502,13 @@ export function SplitTab({ plan, onPlanChanged }: { plan: Plan; onPlanChanged?: 
                 await db.renameMember(plan.id, memberEdit.id, memberName.trim());
                 setMemberEdit(null);
                 await load();
-                toast.show('참여자 이름을 바꿨어요.', 'success');
+                toast.show(tr('참여자 이름을 바꿨어요.', 'Member renamed.'), 'success');
               } catch (error) {
-                toast.show(error instanceof Error ? error.message : '이름을 바꾸지 못했어요.', 'error');
+                toast.show(error instanceof Error ? error.message : tr('이름을 바꾸지 못했어요.', "Couldn't rename."), 'error');
               }
             }}
           >
-            <Check size={15} /> 이름 저장
+            <Check size={15} /> {tr('이름 저장', 'Save name')}
           </button>
         </div>
         <button
@@ -506,11 +525,16 @@ export function SplitTab({ plan, onPlanChanged }: { plan: Plan; onPlanChanged?: 
               setMemberEdit(null);
               await load();
               toast.show(
-                paidCount > 0 ? `참여자를 제외했어요. 이 사람이 결제한 지출 ${paidCount}건도 함께 정리했어요.` : '참여자를 정산에서 제외했어요.',
+                paidCount > 0
+                  ? tr(
+                      `참여자를 제외했어요. 이 사람이 결제한 지출 ${paidCount}건도 함께 정리했어요.`,
+                      `Member removed. ${paidCount} expenses paid by them were cleaned up too.`,
+                    )
+                  : tr('참여자를 정산에서 제외했어요.', 'Member removed from the split.'),
                 'success',
               );
             } catch (error) {
-              toast.show(error instanceof Error ? error.message : '참여자를 제외하지 못했어요.', 'error');
+              toast.show(error instanceof Error ? error.message : tr('참여자를 제외하지 못했어요.', "Couldn't remove the member."), 'error');
             }
           }}
           className={`mt-3 flex w-full items-center justify-center gap-1 rounded-xl py-2.5 text-[12.5px] font-bold ${
@@ -518,22 +542,25 @@ export function SplitTab({ plan, onPlanChanged }: { plan: Plan; onPlanChanged?: 
           }`}
           data-testid="split-member-remove"
         >
-          <UserMinus size={14} /> {memberConfirmRemove ? '정말 제외하기 (지출도 함께 정리)' : '정산에서 제외'}
+          <UserMinus size={14} /> {memberConfirmRemove ? tr('정말 제외하기 (지출도 함께 정리)', 'Really remove (with their expenses)') : tr('정산에서 제외', 'Remove from split')}
         </button>
       </Modal>
 
-      <Modal open={accountOpen} onClose={() => setAccountOpen(false)} label="내 계좌번호">
-        <h2 className="text-[17px] font-bold text-ink">송금 받을 계좌</h2>
+      <Modal open={accountOpen} onClose={() => setAccountOpen(false)} label={tr('내 계좌번호', 'My account')}>
+        <h2 className="text-[17px] font-bold text-ink">{tr('송금 받을 계좌', 'Account to receive')}</h2>
         <p className="mt-1 text-[12px] text-ink-mute">
-          은행명과 계좌번호를 적어 두면 정산 복사할 때 함께 담겨요. 이 기기에만 저장됩니다.
+          {tr(
+            '은행명과 계좌번호를 적어 두면 정산 복사할 때 함께 담겨요. 이 기기에만 저장됩니다.',
+            'Add your bank and account number to include it when you copy the split. It stays on this device.',
+          )}
         </p>
         <input
           className="input mt-3"
-          placeholder="예) 카카오뱅크 3333-01-1234567 홍길동"
+          placeholder={tr('예) 카카오뱅크 3333-01-1234567 홍길동', 'e.g. Kakao Bank 3333-01-1234567')}
           value={accountInput}
           maxLength={60}
           onChange={(e) => setAccountInput(e.target.value)}
-          aria-label="내 계좌번호"
+          aria-label={tr('내 계좌번호', 'My account')}
         />
         <div className="mt-4 flex gap-2">
           <button type="button" className="btn-ghost flex-1" onClick={() => setAccountOpen(false)}>
@@ -545,12 +572,14 @@ export function SplitTab({ plan, onPlanChanged }: { plan: Plan; onPlanChanged?: 
         </div>
       </Modal>
 
-      <Modal open={memberOpen} onClose={() => setMemberOpen(false)} label="참여자 추가">
-        <h2 className="text-[17px] font-bold text-ink">함께 정산할 사람 추가</h2>
-        <p className="mt-1 text-[12px] text-ink-mute">이름만 입력하면 돼요. 로그인 없이도 참여자로 넣을 수 있어요.</p>
+      <Modal open={memberOpen} onClose={() => setMemberOpen(false)} label={tr('참여자 추가', 'Add a member')}>
+        <h2 className="text-[17px] font-bold text-ink">{tr('함께 정산할 사람 추가', 'Add someone to split with')}</h2>
+        <p className="mt-1 text-[12px] text-ink-mute">
+          {tr('이름만 입력하면 돼요. 로그인 없이도 참여자로 넣을 수 있어요.', 'A name is enough — no sign-in needed.')}
+        </p>
         <input
           className="input mt-3"
-          placeholder="예) 지민"
+          placeholder={tr('예) 지민', 'e.g. Jimin')}
           value={newMember}
           maxLength={12}
           onChange={(e) => setNewMember(e.target.value)}
@@ -563,10 +592,10 @@ export function SplitTab({ plan, onPlanChanged }: { plan: Plan; onPlanChanged?: 
         />
         <div className="mt-4 flex gap-2">
           <button type="button" className="btn-ghost flex-1" onClick={() => setMemberOpen(false)}>
-            취소
+            {tr('취소', 'Cancel')}
           </button>
           <button type="button" className="btn-primary flex-1" onClick={addMember} disabled={!newMember.trim()}>
-            <Check size={16} /> 추가
+            <Check size={16} /> {tr('추가', 'Add')}
           </button>
         </div>
       </Modal>
@@ -602,6 +631,7 @@ function AddExpenseSheet({
   /** 균등 N빵 / 참여자별 직접 입력(차등·단독 부담) */
   const [mode, setMode] = useState<'equal' | 'exact'>('equal');
   const [exact, setExact] = useState<Record<string, string>>({});
+  const tr = useTranslate();
 
   useEffect(() => {
     if (!open) return;
@@ -620,32 +650,44 @@ function AddExpenseSheet({
   const krwValue = currency === 'KRW' ? rawValue : Math.round(rawValue * rate);
 
   const toggle = (id: string) => {
-    setParticipants((prev) => (prev.includes(id) ? prev.filter((p) => p !== id) : [...prev, id]));
+    setParticipants((prev) => {
+      if (prev.includes(id)) {
+        // 체크를 해제한 사람의 직접 입력 금액은 함께 지운다(합계 검증이 영원히 어긋나지 않게).
+        setExact((amounts) => {
+          if (!(id in amounts)) return amounts;
+          const next = { ...amounts };
+          delete next[id];
+          return next;
+        });
+        return prev.filter((p) => p !== id);
+      }
+      return [...prev, id];
+    });
   };
 
   const submit = async () => {
     const value = krwValue;
     if (!title.trim() || !value) {
-      toast.show('항목명과 금액을 입력해 주세요.', 'error');
+      toast.show(tr('항목명과 금액을 입력해 주세요.', 'Enter a title and an amount.'), 'error');
       return;
     }
     if (!payerId || participants.length === 0) {
-      toast.show('결제자와 참여자를 확인해 주세요.', 'error');
+      toast.show(tr('결제자와 참여자를 확인해 주세요.', 'Check the payer and the split members.'), 'error');
       return;
     }
     let exactAmounts: Record<string, number> | undefined;
     if (mode === 'exact') {
       exactAmounts = {};
       participants.forEach((id) => {
-        const v = Math.round(Number((exact[id] ?? '').replace(/[^0-9]/g, '')) || 0);
+        const v = Math.max(0, Math.round(Number((exact[id] ?? '').replace(/[^0-9]/g, '')) || 0));
         if (v > 0) exactAmounts![id] = v;
       });
       const check = validateExactSplit(value, exactAmounts);
       if (!check.valid) {
         toast.show(
           check.diff > 0
-            ? `부담액 합계가 ${won(check.diff)} 모자라요. 나머지를 더 채워 주세요.`
-            : `부담액 합계가 ${won(-check.diff)} 넘어요. 금액을 다시 확인해 주세요.`,
+            ? tr(`부담액 합계가 ${won(check.diff)} 모자라요. 나머지를 더 채워 주세요.`, `Shares are ${won(check.diff)} short. Fill in the rest.`)
+            : tr(`부담액 합계가 ${won(-check.diff)} 넘어요. 금액을 다시 확인해 주세요.`, `Shares are ${won(-check.diff)} over the total. Check the amounts.`),
           'error',
         );
         return;
@@ -665,10 +707,10 @@ function AddExpenseSheet({
         original_currency: currency,
         applied_rate: currency === 'KRW' ? 1 : rate,
       });
-      toast.show('지출을 기록했어요. 정산을 계산했어요!', 'success');
+      toast.show(tr('지출을 기록했어요. 정산을 계산했어요!', 'Expense saved and the split is updated!'), 'success');
       onSaved();
     } catch (error) {
-      toast.show(error instanceof Error ? error.message : '저장하지 못했어요.', 'error');
+      toast.show(error instanceof Error ? error.message : tr('저장하지 못했어요.', "Couldn't save."), 'error');
     } finally {
       setSaving(false);
     }
@@ -678,23 +720,23 @@ function AddExpenseSheet({
     <Sheet
       open={open}
       onClose={onClose}
-      title="지출 추가"
-      subtitle="결제자와 참여자를 고르면 1/N로 자동 계산해요."
+      title={tr('지출 추가', 'Add expense')}
+      subtitle={tr('결제자와 참여자를 고르면 1/N로 자동 계산해요.', 'Pick who paid and who shares it — we do the math.')}
       footer={
         <button type="button" className="btn-primary" disabled={saving} onClick={submit}>
-          {saving ? '저장 중…' : '저장하고 정산하기'}
+          {saving ? tr('저장 중…', 'Saving…') : tr('저장하고 정산하기', 'Save and split')}
         </button>
       }
     >
       <div className="space-y-4 pb-2">
         <div>
           <label className="label" htmlFor="exp-title">
-            항목명
+            {tr('항목명', 'Title')}
           </label>
           <input
             id="exp-title"
             className="input"
-            placeholder="예) 난바 호텔 2박"
+            placeholder={tr('예) 난바 호텔 2박', 'e.g. Namba hotel, 2 nights')}
             value={title}
             maxLength={40}
             onChange={(e) => setTitle(e.target.value)}
@@ -702,10 +744,10 @@ function AddExpenseSheet({
         </div>
         <div>
           <label className="label" htmlFor="exp-amount">
-            금액 (현지 통화 자동 환산)
+            {tr('금액 (현지 통화 자동 환산)', 'Amount (foreign currency converted')}
           </label>
           <div className="grid grid-cols-3 gap-2">
-            <select className="input px-2 py-3 font-bold" value={currency} onChange={(e) => setCurrency(e.target.value)} aria-label="통화">
+            <select className="input px-2 py-3 font-bold" value={currency} onChange={(e) => setCurrency(e.target.value)} aria-label={tr('통화', 'Currency')}>
               {Object.entries(CURRENCY_RATES).map(([code, meta]) => (
                 <option key={code} value={code}>
                   {code} {meta.symbol}
@@ -723,7 +765,7 @@ function AddExpenseSheet({
           </div>
           {currency !== 'KRW' && rawValue > 0 && (
             <p className="mt-1.5 text-[11px] font-bold text-brand">
-              자동 환산: {rawValue.toLocaleString()} {currency} ≈ {won(krwValue)}
+              {tr('자동 환산', 'Converted')}: {rawValue.toLocaleString()} {currency} ≈ {won(krwValue)}
             </p>
           )}
           <div className="mt-1.5 flex flex-wrap gap-1.5">
@@ -734,14 +776,14 @@ function AddExpenseSheet({
                 onClick={() => setAmount(String(Number(amount.replace(/[^0-9.]/g, '')) + v))}
                 className="rounded-lg bg-[#F2F4F6] px-2 py-1 text-[11px] font-semibold text-ink-soft"
               >
-                +{v / 10000}만
+                {tr(`+${v / 10000}만`, `+₩${v.toLocaleString('en-US')}`)}
               </button>
             ))}
           </div>
         </div>
         <div>
           <label className="label" htmlFor="exp-category">
-            분류
+            {tr('분류', 'Category')}
           </label>
           <select
             id="exp-category"
@@ -758,19 +800,19 @@ function AddExpenseSheet({
         </div>
         <div>
           <label className="label" htmlFor="exp-payer">
-            결제한 사람
+            {tr('결제한 사람', 'Paid by')}
           </label>
           <select id="exp-payer" className="input" value={payerId} onChange={(e) => setPayerId(e.target.value)}>
             {members.map((m) => (
               <option key={m.id} value={m.id}>
                 {m.name}
-                {m.is_me ? ' (나)' : ''}
+                {m.is_me ? tr(' (나)', ' (me)') : ''}
               </option>
             ))}
           </select>
         </div>
         <div>
-          <span className="label">함께 낸 사람</span>
+          <span className="label">{tr('함께 낸 사람', 'Shared by')}</span>
           <div className="flex flex-wrap gap-1.5">
             {members.map((m, idx) => {
               const active = participants.includes(m.id);
@@ -791,16 +833,16 @@ function AddExpenseSheet({
             })}
           </div>
           {participants.length > 0 && mode === 'equal' && (
-            <p className="mt-2 text-[11px] text-ink-mute">1인당 약 {won(Math.round(krwValue / participants.length) || 0)}</p>
+            <p className="mt-2 text-[11px] text-ink-mute">{tr('1인당 약 {v}', 'About {v} each', { v: won(Math.round(krwValue / participants.length) || 0) })}</p>
           )}
         </div>
 
         <div>
-          <span className="label">나누는 방식</span>
-          <div className="flex rounded-xl bg-[#F2F4F6] p-1" role="group" aria-label="나누는 방식">
+          <span className="label">{tr('나누는 방식', 'How to split')}</span>
+          <div className="flex rounded-xl bg-[#F2F4F6] p-1" role="group" aria-label={tr('나누는 방식', 'How to split')}>
             {([
-              { value: 'equal' as const, label: '균등 N빵' },
-              { value: 'exact' as const, label: '직접 입력 (차등·단독)' },
+              { value: 'equal' as const, label: tr('균등 N빵', 'Equally') },
+              { value: 'exact' as const, label: tr('직접 입력 (차등·단독)', 'Custom shares') },
             ]).map((item) => (
               <button
                 key={item.value}
@@ -818,7 +860,7 @@ function AddExpenseSheet({
           </div>
           {mode === 'exact' && (
             <div className="mt-2 space-y-1.5">
-              {participants.length === 0 && <p className="text-[11.5px] text-ink-mute">먼저 함께 낸 사람을 골라 주세요.</p>}
+              {participants.length === 0 && <p className="text-[11.5px] text-ink-mute">{tr('먼저 함께 낸 사람을 골라 주세요.', 'Pick who shared it first.')}</p>}
               {participants.map((id) => {
                 const m = members.find((mm) => mm.id === id);
                 return (
@@ -829,10 +871,12 @@ function AddExpenseSheet({
                       inputMode="numeric"
                       placeholder="0"
                       value={exact[id] ?? ''}
-                      onChange={(e) => setExact((prev) => ({ ...prev, [id]: e.target.value }))}
-                      aria-label={`${m?.name ?? id} 부담액`}
+                      onChange={(e) =>
+                        setExact((prev) => ({ ...prev, [id]: e.target.value.replace(/[^0-9]/g, '') }))
+                      }
+                      aria-label={tr(`${m?.name ?? id} 부담액`, `Share for ${m?.name ?? id}`)}
                     />
-                    <span className="text-[11px] text-ink-faint">원</span>
+                    <span className="text-[11px] text-ink-faint">{tr('원', 'KRW')}</span>
                   </div>
                 );
               })}
@@ -841,7 +885,11 @@ function AddExpenseSheet({
                 const diff = Math.round(krwValue - sum);
                 return (
                   <p className={`text-[11px] font-bold ${diff === 0 ? 'text-[#0F8A4B]' : 'text-[#D14343]'}`} data-testid="exp-exact-diff">
-                    {diff === 0 ? '합계가 총액과 같아요.' : diff > 0 ? `남은 금액 ${won(diff)}` : `초과 ${won(-diff)}`}
+                    {diff === 0
+                      ? tr('합계가 총액과 같아요.', 'Shares match the total.')
+                      : diff > 0
+                        ? tr(`남은 금액 ${won(diff)}`, `${won(diff)} left to assign`)
+                        : tr(`초과 ${won(-diff)}`, `${won(-diff)} over`)}
                   </p>
                 );
               })()}

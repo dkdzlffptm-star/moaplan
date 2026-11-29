@@ -480,7 +480,8 @@ function DriverScreen({
       : local || plain || place;
   const mapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(mapQuery)}&travelmode=driving`;
   // 글자 높이가 큰 태국어·베트남어 성조가 잘리지 않도록 언어별로 넉넉한 줄 간격을 준다.
-  const tallScript = lang === 'th' || lang === 'vi';
+  // 태국어·베트남어 성조와 일본어·중국어 문장부호가 잘리지 않도록 넉넉한 줄 간격을 준다.
+  const tallScript = lang !== 'ko' && lang !== 'en';
   return (
     <div
       className="fixed inset-0 z-[980] flex flex-col bg-white"
@@ -546,6 +547,14 @@ function DriverScreen({
         ) : (
           <p className={`break-words text-[21px] font-bold leading-[1.5] text-ink-soft ${tallScript ? 'leading-[1.75]' : ''}`}>
             {plain || phrase.addressHint}
+          </p>
+        )}
+        {!local && lang !== 'ko' && (
+          <p
+            className="rounded-xl bg-[#FFF9EC] px-3 py-2 text-[11.5px] font-semibold leading-relaxed text-[#7A5A12]"
+            data-testid="driver-local-address-hint"
+          >
+            {t('driver.localEmpty')}
           </p>
         )}
         <p lang={lang} className="text-[15px] font-semibold text-ink-mute">

@@ -2,7 +2,15 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
 import { ToastProvider } from './components/ui/Toast';
+import { UpdateBanner } from './components/ui/UpdateBanner';
+import { initTheme } from './lib/theme';
+import { registerServiceWorker } from './lib/pwa';
 import './index.css';
+
+// 흰 화면이 번쩍이지 않도록 렌더링 전에 테마를 먼저 적용한다.
+initTheme();
+// 오프라인에서도 일정·바우처를 열 수 있게 서비스 워커를 등록한다(배포 빌드에서만).
+registerServiceWorker();
 
 const root = document.getElementById('root');
 if (!root) throw new Error('root 엘리먼트를 찾을 수 없습니다.');
@@ -11,6 +19,7 @@ createRoot(root).render(
   <StrictMode>
     <ToastProvider>
       <App />
+      <UpdateBanner />
     </ToastProvider>
   </StrictMode>,
 );

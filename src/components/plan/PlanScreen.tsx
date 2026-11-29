@@ -68,6 +68,9 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
   const [day, setDay] = useState(1);
+  /** 실행 취소 때 현재 Day를 콜백 밖에서 비교하려고 최신 값을 들고 있는다. */
+  const dayRef = useRef(day);
+  dayRef.current = day;
   const [subTab, setSubTab] = useState<SubTab>('timeline');
   const [showMap, setShowMap] = useState(true);
   const [showLive, setShowLive] = useState(true);
@@ -253,7 +256,13 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
         (a, b) => a.day_index - b.day_index || a.sort_order - b.sort_order || a.time.localeCompare(b.time),
       );
     });
-  }, []);
+    // 다른 Day에서 지운 항목을 되살렸다면 그 Day로 이동해 결과가 보이게 한다.
+    const firstDay = restored[0]?.day_index;
+    if (typeof firstDay === 'number' && firstDay !== dayRef.current) {
+      setDay(firstDay);
+      toast.show(t('plan.undoDayMoved', { day: firstDay }), 'success');
+    }
+  }, [toast]);
 
   /** 실수 삭제 방지: 화면에서 즉시 빼고 5초 뒤에 저장소에서 지운다(그 사이 실행 취소 가능). */
   const deleteItemWithUndo = useCallback(
@@ -273,7 +282,9 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
       undoStack.current = [...undoStack.current.filter((i) => i.id !== item.id), item];
       const queued = undoStack.current.length;
       toast.show(
-        queued > 1 ? t('plan.deletedMore', { title: item.title, n: queued - 1 }) : t('plan.deleted', { title: item.title }),
+        queued > 1
+          ? t('plan.deletedMore', { title: item.title, n: queued - 1 })
+          : t('plan.deleted', { title: item.title }),
         'success',
         {
           action: {

@@ -7,7 +7,7 @@
 - 앱 이름: `모아플랜`
 - **웹에서 바로 체험**: <https://dkdzlffptm-star.github.io/moaplan/> (GitHub Pages 배포본)
 - 기술: React 18 + Vite + TypeScript + Tailwind CSS + dnd-kit + Supabase + Capacitor 8
-- 지금 상태: **v6 2차 QA 반영** — 제미나이 2차 교차검증(상용 출시 기준) 26건 중 프론트엔드 개선을 반영했습니다: 공유 링크에 일정 스냅샷 압축(다른 폰에서도 열림)·삭제 5초 실행 취소·입력 중 이탈 경고·정산 참여자 관리/송금 완료/계좌 복사·바우처 QR 풀스크린/모아보기/사진 자동압축·플랜 B 원복·공개 발행 민감정보 자동 제외·UGC 신고/숨기기·고객센터/FAQ/사업자 정보·기사님께 보여주기. 실서버·결제·AI 연동은 출시 전 남은 일입니다.
+- 지금 상태: **v8 — 제미나이 4차 상용 QA 반영** — 한국어/English 전환(v7)에 이어 v8에서 ①코스 퍼가기 **예산 범위 직접 입력**(한국어 만원·English k KRW), ②지도 **레티나(@2x) 고해상도 타일** + Google Maps 어댑터, ③여행 날씨·항공편·정산·포토북·보관함·퍼가기까지 **잔여 한글 문구 i18n 마감**(영문 정산 복사문 포함), ④다크모드(라이트/다크/시스템), ⑤PWA 오프라인 캐시·새 버전 배너, ⑥차등 정산 금액 정리, ⑦백업 JSON 복원 검증, ⑧공유 링크에서 빠진 장소 수신자 안내, ⑨연속 삭제 실행 취소 시 복원된 Day 안내, ⑩포토북 대표사진을 홈 카드 썸네일로 연결을 반영했습니다. 실서버(Supabase·Gemini Edge Functions)·Play 결제(RevenueCat) 연동은 출시 전 남은 일입니다.
 - 최신 제미나이 개선사항 정리: [`GEMINI_UPDATES.md`](GEMINI_UPDATES.md)
 
 | 홈 | 타임라인 | N빵 정산 |
@@ -17,6 +17,31 @@
 | AI 코스 생성 | 공유 웹 뷰 | PRO 요금제 |
 | --- | --- | --- |
 | ![AI](preview_ai_result.png) | ![공유](preview_share.png) | ![PRO](preview_pro.png) |
+
+---
+
+## 지도 설정 (고해상도 타일 · Google Maps 선택)
+
+지도는 **키 없이도** 고해상도로 동작하고, 키를 넣으면 Google Maps로 바뀝니다. 화면 코드는 항상 `<MapView>` 하나만 쓰므로 나중에 제공자를 바꿔도 다른 화면은 그대로입니다.
+
+| 설정 | 지도 | 비고 |
+| --- | --- | --- |
+| (기본) 키 없음 | CARTO Voyager **@2x 레티나 타일** → Esri World Street → OpenStreetMap 1x 자동 폴백 | 고해상도 폰에서 도로·글자가 선명. `detectRetina: true`, `maxZoom 19` 고정 |
+| `VITE_GOOGLE_MAPS_API_KEY` 설정 | Google Maps JS API | 스크립트가 차단·실패하면 자동으로 레티나 타일로 되돌아감 |
+
+```bash
+# .env  (저장소에는 키를 커밋하지 마세요)
+VITE_GOOGLE_MAPS_API_KEY=AIza...
+```
+
+**Google Cloud Console에서 반드시 함께 설정하세요** (키는 웹 번들에 그대로 노출됩니다):
+
+1. API 제한: **Maps JavaScript API**만 허용
+2. 애플리케이션 제한 – 웹사이트: `https://dkdzlffptm-star.github.io/*` (+ 로컬 개발용 `http://localhost:*`)
+3. 애플리케이션 제한 – Android 앱: 패키지 `com.moaplan.app` + 릴리스 SHA-1 지문
+4. 결제 → **일일 할당량 상한** 설정(예: 하루 1,000회)으로 예상치 못한 과금 차단
+
+키·도메인 제한이 없으면 타인이 키를 복사해 호출할 수 있습니다. 설정 전에는 키 없이(레티나 타일) 배포하는 편이 안전합니다.
 
 ---
 
