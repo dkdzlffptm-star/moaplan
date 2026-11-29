@@ -107,11 +107,20 @@ try {
   const pageG = await ctxG.newPage();
   await pageG.goto(`${BASE}/`, { waitUntil: 'domcontentloaded' });
   await pageG.getByRole('button', { name: /Google/ }).first().waitFor({ timeout: 20000 });
+  await pageG.waitForTimeout(1500);
   await pageG.getByRole('button', { name: /Google/ }).first().click();
-  const wentGoogle = await pageG
-    .waitForURL(/accounts\.google\.com/, { timeout: 25000 })
+  let wentGoogle = await pageG
+    .waitForURL(/accounts\.google\.com/, { timeout: 20000 })
     .then(() => true)
     .catch(() => false);
+  if (!wentGoogle) {
+    // 첫 클릭이 앱 초기화와 겹쳐 무시될 수 있다 — 한 번만 더 시도한다.
+    await pageG.getByRole('button', { name: /Google/ }).first().click().catch(() => undefined);
+    wentGoogle = await pageG
+      .waitForURL(/accounts\.google\.com/, { timeout: 20000 })
+      .then(() => true)
+      .catch(() => false);
+  }
   const oauthUrl = pageG.url();
   const redirectedToGoogle =
     wentGoogle &&

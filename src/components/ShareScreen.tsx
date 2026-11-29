@@ -222,17 +222,17 @@ export function ShareScreen({
         <button type="button" onClick={onBack} className="rounded-full p-2 text-ink-soft active:bg-[#EBEEF2]" aria-label="뒤로">
           <ChevronLeft size={21} />
         </button>
-        <button type="button" onClick={() => navigate('/')} className="flex items-center gap-1.5">
+        <button type="button" onClick={() => navigate('/')} className="flex shrink-0 items-center gap-1.5">
           <Logo size={24} />
-          <span className="text-[15px] font-extrabold text-ink">{t('app.name')}</span>
+          <span className="hidden text-[15px] font-extrabold text-ink min-[380px]:inline">{t('app.name')}</span>
         </button>
-        <span className="ml-auto rounded-full bg-[#EEF5FF] px-2.5 py-1 text-[10.5px] font-bold text-brand">{t('share.shared')}</span>
+        <span className="ml-auto hidden rounded-full bg-[#EEF5FF] px-2.5 py-1 text-[10.5px] font-bold text-brand min-[400px]:inline">{t('share.shared')}</span>
         <LanguageSwitch className="ml-1 shrink-0" />
         {!user && (
           <button
             type="button"
             onClick={() => navigate('/login')}
-            className="flex items-center gap-1 rounded-full bg-white px-2.5 py-1.5 text-[11px] font-bold text-ink-soft shadow-sm"
+            className="flex shrink-0 items-center gap-1 rounded-full bg-white px-2.5 py-1.5 text-[11px] font-bold text-ink-soft shadow-sm"
           >
             <LogIn size={12} /> {t('share.signIn')}
           </button>
