@@ -122,6 +122,53 @@ try {
   await page.evaluate(() => window.scrollTo(0, 0));
   await shot('explore');
 
+  // v6: 공유 링크 타 기기 열람 · 삭제 실행 취소 · 바우처 모아보기 · 공개 발행 미리보기
+  await page.goto(`${BASE}/#/plan/plan_osaka`, { waitUntil: 'networkidle' });
+  await page.waitForTimeout(1200);
+  await page.getByTestId('timeline-item-delete').first().waitFor({ timeout: 15000 });
+  await page.waitForTimeout(400);
+
+  const beforeDel = await page.locator('[data-item-id]').count();
+  await page.getByTestId('timeline-item-delete').first().click();
+  await page.getByTestId('toast-action').waitFor({ timeout: 5000 });
+  const afterDel = await page.locator('[data-item-id]').count();
+  await page.getByTestId('toast-action').click();
+  await page.waitForTimeout(400);
+  const afterUndo = await page.locator('[data-item-id]').count();
+  record('라이브 장소 삭제 실행 취소', afterDel === beforeDel - 1 && afterUndo === beforeDel, `${beforeDel} → ${afterDel} → ${afterUndo}`);
+
+  await page.getByRole('button', { name: '더보기' }).click();
+  await page.getByTestId('more-voucher-wallet').click();
+  await page.getByTestId('voucher-wallet').waitFor({ timeout: 6000 });
+  const voucherRows = await page.getByTestId('voucher-wallet').locator('div.rounded-2xl').count();
+  record('라이브 바우처 모아보기', voucherRows > 0, `${voucherRows}건`);
+  await shot('voucher_wallet');
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(300);
+
+  await page.getByRole('button', { name: /^공유$/ }).first().click();
+  await page.getByText('일정 공유').waitFor({ timeout: 6000 });
+  const liveShareLink = (await page.getByTestId('share-link-text').innerText()).trim();
+  const liveHasPayload = liveShareLink.includes('?d=');
+  await page.getByTestId('publish-preview-open').click();
+  const publishScope = await page.getByText(/자동으로 빠지는 정보/).count();
+  record('라이브 공개 발행 민감정보 제외 안내', publishScope > 0);
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(300);
+
+  if (liveHasPayload) {
+    const guest = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: 'ko-KR' });
+    const guestPage = await guest.newPage();
+    await guestPage.goto(liveShareLink, { waitUntil: 'networkidle' });
+    const linkMode = await guestPage.getByTestId('share-link-mode').count();
+    const titleVisible = await guestPage.getByText(/오사카 2박 3일/).first().isVisible().catch(() => false);
+    record('라이브 공유 링크 타 기기 열람', linkMode > 0 && titleVisible, `${liveShareLink.length}자`);
+    await guestPage.screenshot({ path: path.join(ROOT, 'live_share_link_mode.png') });
+    await guest.close();
+  } else {
+    record('라이브 공유 링크 타 기기 열람', false, '링크에 스냅샷 없음');
+  }
+
   await page.goto(`${BASE}/#/stash`, { waitUntil: 'networkidle' });
   await page.waitForTimeout(1500);
   await page.locator('[data-map-tiles]').first().waitFor({ timeout: 12000 }).catch(() => undefined);
