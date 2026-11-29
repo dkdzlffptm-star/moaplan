@@ -13,15 +13,23 @@ import { AiPlanModal } from './components/AiPlanModal';
 import { Logo } from './components/Logo';
 import { db } from './services/db';
 import { navigate, parseLocation, type Route } from './lib/router';
+import { useLang } from './lib/i18n';
 import type { AppUser } from './types';
 
 export default function App() {
+  const lang = useLang();
   const [route, setRoute] = useState<Route>(() => parseLocation());
   const [user, setUser] = useState<AppUser | null>(null);
   const [ready, setReady] = useState(false);
   const [newPlanOpen, setNewPlanOpen] = useState(false);
   const [aiOpen, setAiOpen] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
+
+  useEffect(() => {
+    // 브라우저 탭·PWA 제목도 화면 언어를 따른다.
+    document.title =
+      lang === 'ko' ? '모아플랜 — 일상·여행 일정을 한곳에' : 'MoaPlan — everyday and travel plans in one place';
+  }, [lang]);
 
   useEffect(() => {
     const sync = () => setRoute(parseLocation());

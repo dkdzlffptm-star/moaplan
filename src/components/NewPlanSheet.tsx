@@ -5,6 +5,7 @@ import { Segmented } from './ui/Controls';
 import { useToast } from './ui/Toast';
 import { db } from '../services/db';
 import { addDays, todayISO } from '../lib/date';
+import { useTranslate } from '../lib/i18n';
 import type { Plan, PlanKind } from '../types';
 
 function defaultDates(kind: PlanKind): { start: string; end: string } {
@@ -31,6 +32,7 @@ export function NewPlanSheet({
   onAi: () => void;
 }) {
   const toast = useToast();
+  const tr = useTranslate();
   const [step, setStep] = useState<'pick' | 'form'>('pick');
   const [kind, setKind] = useState<PlanKind>('daily');
   const [title, setTitle] = useState('');
@@ -62,11 +64,11 @@ export function NewPlanSheet({
 
   const submit = async () => {
     if (!title.trim()) {
-      toast.show('일정 제목을 입력해 주세요.', 'error');
+      toast.show(tr('일정 제목을 입력해 주세요.', 'Enter a plan title.'), 'error');
       return;
     }
     if (end < start) {
-      toast.show('종료일이 시작일보다 빨라요.', 'error');
+      toast.show(tr('종료일이 시작일보다 빨라요.', 'The end date is before the start date.'), 'error');
       return;
     }
     setSaving(true);
@@ -80,7 +82,7 @@ export function NewPlanSheet({
         memo,
         emoji: kind === 'travel' ? '✈️' : '📅',
       });
-      toast.show('일정을 만들었어요. 장소를 추가해 보세요!', 'success');
+      toast.show(tr('일정을 만들었어요. 장소를 추가해 보세요!', 'Plan created. Add your first place!'), 'success');
       onCreated(plan);
     } catch (error) {
       toast.show(error instanceof Error ? error.message : '일정을 만들지 못했어요.', 'error');

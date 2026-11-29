@@ -50,7 +50,7 @@ export async function generatePlan(request: AiRequest): Promise<GeneratedPlan> {
     kind: request.kind,
     days: request.days,
   };
-  const fallback = generatePlanLocal(localOptions);
+  const fallback: GeneratedPlan = { ...generatePlanLocal(localOptions), source: 'local' };
 
   if (supabase) {
     try {
@@ -63,7 +63,7 @@ export async function generatePlan(request: AiRequest): Promise<GeneratedPlan> {
           today: new Date().toISOString().slice(0, 10),
         },
       });
-      if (!error) return normalize(data, fallback);
+      if (!error) return { ...normalize(data, fallback), source: 'gemini' };
     } catch {
       /* Edge Function 미배포 · 오프라인 → 로컬 생성기로 대체 */
     }
@@ -72,4 +72,74 @@ export async function generatePlan(request: AiRequest): Promise<GeneratedPlan> {
   // 데모 모드에서도 '생성 중' 흐름이 자연스럽게 보이도록 최소 지연
   await new Promise((resolve) => setTimeout(resolve, 850));
   return fallback;
+}
+
+export interface ReceiptScanResult {
+  title: string;
+  amount: number;
+  category: 'food' | 'cafe' | 'stay' | 'move' | 'etc';
+  note: string;
+  source: 'gemini' | 'local';
+}
+
+/** 영수증·예약 캡처 사진을 Gemini 비전(scan-receipt Edge Function)으로 읽는다. */
+export async function scanReceipt(
+  dataUrl: string,
+  mimeType: string,
+): Promise<ReceiptScanResult | null> {
+  if (!supabase) return null;
+  try {
+    const image = dataUrl.replace(/^data:[^,]+,/, '');
+    const { data, error } = await supabase.functions.invoke('scan-receipt', {
+      body: { image, mimeType },
+    });
+    if (error || !data || typeof data.title !== 'string') return null;
+    return {
+      title: String(data.title ?? '').trim(),
+      amount: Math.max(0, Math.round(Number(data.amount) || 0)),
+      category: ['food', 'cafe', 'stay', 'move', 'etc'].includes(String(data.category))
+        ? (data.category as ReceiptScanResult['category'])
+        : 'etc',
+      note: String(data.note ?? ''),
+      source: 'gemini',
+    };
+  } catch {
+    return null;
+  }
+}
+
+export interface PlanBOption {
+  placeName: string;
+  category: ItemCategory;
+  memo: string;
+  cost: number;
+  source?: 'gemini' | 'local';
+}
+
+/** 현장 상황(비·웨이팅·휴무)에 맞는 대체 장소 3곳을 Gemini(plan-b)로 추천받는다. */
+export async function suggestPlanB(input: {
+  placeName: string;
+  destination: string;
+  reason: 'rain' | 'waiting' | 'closed';
+}): Promise<PlanBOption[] | null> {
+  if (!supabase) return null;
+  try {
+    const { data, error } = await supabase.functions.invoke('plan-b', { body: input });
+    const options = (data as { options?: unknown })?.options;
+    if (error || !Array.isArray(options) || options.length === 0) return null;
+    return options.slice(0, 3).map((raw) => {
+      const row = raw as Record<string, unknown>;
+      return {
+        placeName: String(row.placeName ?? '').trim(),
+        category: VALID_CATEGORIES.includes(row.category as ItemCategory)
+          ? (row.category as ItemCategory)
+          : 'etc',
+        memo: String(row.memo ?? ''),
+        cost: Math.max(0, Math.round(Number(row.cost) || 0)),
+        source: 'gemini' as const,
+      };
+    });
+  } catch {
+    return null;
+  }
 }

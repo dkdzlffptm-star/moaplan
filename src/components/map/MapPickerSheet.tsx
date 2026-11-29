@@ -9,6 +9,7 @@ import { areaCenter, nearbyPlaces, searchPlaces, type PlaceResult } from '../../
 import { reverseOsm, searchOsm, type GeoResult } from '../../lib/geocode';
 import { CATEGORY_META, CATEGORY_ORDER, type ItemCategory, type Plan } from '../../types';
 import { addDays, dayCount, formatShort } from '../../lib/date';
+import { useTranslate } from '../../lib/i18n';
 
 type Suggestion =
   | (PlaceResult & { source: 'local' })
@@ -50,6 +51,7 @@ export function MapPickerSheet({
   onSaved: (result: { name: string; day: number }) => void;
 }) {
   const toast = useToast();
+  const tr = useTranslate();
   const days = plan ? dayCount(plan.start_date, plan.end_date) : 1;
   const baseCenter = useMemo(() => areaCenter(plan?.destination ?? ''), [plan?.destination]);
 
@@ -150,11 +152,11 @@ export function MapPickerSheet({
 
   const save = async () => {
     if (!pick) {
-      toast.show('지도를 탭해 위치를 먼저 골라 주세요.', 'error');
+      toast.show(tr('지도를 탭해 위치를 먼저 골라 주세요.', 'Tap the map to pick a location first.'), 'error');
       return;
     }
     if (!name.trim()) {
-      toast.show('장소명을 입력해 주세요.', 'error');
+      toast.show(tr('장소명을 입력해 주세요.', 'Enter a place name.'), 'error');
       return;
     }
     setSaving(true);

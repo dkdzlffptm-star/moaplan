@@ -1,16 +1,17 @@
 // =====================================================================
-// 모아플랜 · AI 코스 생성 Edge Function (Gemini 2.5 Flash)
+// 모아플랜 · AI 코스 생성 Edge Function (Gemini 3.6 Flash · 폴백 체인)
 // 배포: supabase functions deploy generate-plan --no-verify-jwt
 // 환경변수: supabase secrets set GEMINI_API_KEY=...
+//          (선택) supabase secrets set GEMINI_MODEL=gemini-3.6-flash,gemini-3.5-flash-lite
 // =====================================================================
+
+import { callGemini, firstText } from '../_shared/gemini.ts';
 
 const CORS_HEADERS: Record<string, string> = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
 };
-
-const MODEL = 'gemini-2.5-flash';
 
 const RESPONSE_SCHEMA = {
   type: 'OBJECT',
@@ -112,32 +113,24 @@ Deno.serve(async (req: Request) => {
 
     const prompt = buildPrompt({ mode, text, kind, days, today });
 
-    const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${apiKey}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ role: 'user', parts: [{ text: prompt }] }],
-          generationConfig: {
-            temperature: 0.7,
-            topP: 0.95,
-            maxOutputTokens: 4096,
-            responseMimeType: 'application/json',
-            responseSchema: RESPONSE_SCHEMA,
-          },
-        }),
+    const result = await callGemini(apiKey, {
+      contents: [{ role: 'user', parts: [{ text: prompt }] }],
+      generationConfig: {
+        temperature: 0.7,
+        topP: 0.95,
+        maxOutputTokens: 4096,
+        thinkingConfig: { thinkingLevel: 'low' },
+        responseMimeType: 'application/json',
+        responseSchema: RESPONSE_SCHEMA,
       },
-    );
+    });
 
-    if (!res.ok) {
-      const detail = (await res.text()).slice(0, 600);
-      console.error('Gemini error', res.status, detail);
-      return json({ error: 'AI 생성에 실패했어요. 잠시 후 다시 시도해 주세요.', detail }, 502);
+    if (!result.ok) {
+      console.error('Gemini error', result.status, result.detail);
+      return json({ error: 'AI 생성에 실패했어요. 잠시 후 다시 시도해 주세요.', detail: result.detail }, 502);
     }
 
-    const data = await res.json();
-    const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+    const raw = firstText(result.data);
     if (!raw) {
       return json({ error: 'AI 응답이 비어 있어요.' }, 502);
     }

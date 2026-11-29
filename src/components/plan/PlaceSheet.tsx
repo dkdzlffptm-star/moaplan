@@ -13,6 +13,7 @@ import {
   setDriverLang,
   t,
   useLang,
+  useTranslate,
   type DriverLang,
 } from '../../lib/i18n';
 import { CATEGORY_META, CATEGORY_ORDER, type ItemCategory, type PlanItem } from '../../types';
@@ -37,6 +38,7 @@ export function PlaceSheet({
   onSaved: () => void;
 }) {
   const toast = useToast();
+  const tr = useTranslate();
   const [step, setStep] = useState<'search' | 'form'>('search');
   const [query, setQuery] = useState('');
   const [title, setTitle] = useState('');
@@ -115,7 +117,7 @@ export function PlaceSheet({
 
   const save = async () => {
     if (!title.trim()) {
-      toast.show('장소명을 입력해 주세요.', 'error');
+      toast.show(tr('장소명을 입력해 주세요.', 'Enter a place name.'), 'error');
       return;
     }
     setSaving(true);
@@ -153,7 +155,7 @@ export function PlaceSheet({
     }
     try {
       await db.deleteItem(item.id);
-      toast.show('장소를 삭제했어요.');
+      toast.show(tr('장소를 삭제했어요.', 'Place deleted.'));
       onSaved();
       onClose();
     } catch (error) {

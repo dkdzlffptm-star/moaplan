@@ -117,9 +117,9 @@ export function ExploreScreen({ onBack }: { onBack: () => void }) {
   const [category, setCategory] = useState<CategoryFilter>('all');
   const [duration, setDuration] = useState<DurationFilter>('all');
   const [budget, setBudget] = useState<BudgetFilter>('all');
-  /** 사용자가 직접 넣는 예산 범위(만원 단위 문자열). */
-  const [minMan, setMinMan] = useState('');
-  const [maxMan, setMaxMan] = useState('');
+  /** 사용자가 직접 넣는 예산 범위(원 단위로 보관). 입력 칸 표시 단위만 언어에 따라 만원/천원으로 바뀐다. */
+  const [minWonInput, setMinWonInput] = useState<number | null>(null);
+  const [maxWonInput, setMaxWonInput] = useState<number | null>(null);
   const [rangeOpen, setRangeOpen] = useState(false);
   const [sort, setSort] = useState<SortKey>('popular');
   /** 신고·작성자 숨기기 (서버 신고 테이블 연결 전에는 이 기기에서 숨긴다) */
@@ -128,8 +128,8 @@ export function ExploreScreen({ onBack }: { onBack: () => void }) {
   const [safety, setSafety] = useState<{ reported: string[]; authors: string[] }>({ reported: [], authors: [] });
   const safetyKey = 'moaplan.explore.safety';
 
-  const minWon = unitToWon(minMan, lang);
-  const maxWon = unitToWon(maxMan, lang);
+  const minWon = minWonInput;
+  const maxWon = maxWonInput;
   const rangeActive = minWon !== null || maxWon !== null;
 
 
@@ -225,23 +225,23 @@ export function ExploreScreen({ onBack }: { onBack: () => void }) {
     setCategory('all');
     setDuration('all');
     setBudget('all');
-    setMinMan('');
-    setMaxMan('');
+    setMinWonInput(null);
+    setMaxWonInput(null);
     setRangeOpen(false);
     setSort('popular');
   };
 
   /** 직접 입력한 범위를 적용한다. 최소>최대면 서로 바꿔 준다. */
   const applyRange = () => {
-    const lo = unitToWon(minMan, lang);
-    const hi = unitToWon(maxMan, lang);
+    const lo = minWonInput;
+    const hi = maxWonInput;
     if (lo === null && hi === null) {
       toast.show(tr('최소 또는 최대 금액을 입력해 주세요.', 'Enter a minimum or maximum amount.'), 'error');
       return;
     }
     if (lo !== null && hi !== null && lo > hi) {
-      setMinMan(wonToUnit(hi, lang));
-      setMaxMan(wonToUnit(lo, lang));
+      setMinWonInput(hi);
+      setMaxWonInput(lo);
       toast.show(tr('최소가 최대보다 커서 두 값을 바꿨어요.', 'Minimum was above maximum, so we swapped them.'), 'success');
     }
     setBudget('all');
@@ -249,8 +249,8 @@ export function ExploreScreen({ onBack }: { onBack: () => void }) {
   };
 
   const clearRange = () => {
-    setMinMan('');
-    setMaxMan('');
+    setMinWonInput(null);
+    setMaxWonInput(null);
     setRangeOpen(false);
   };
 
@@ -417,8 +417,8 @@ export function ExploreScreen({ onBack }: { onBack: () => void }) {
                 min={0}
                 className="w-[52px] rounded-lg border border-[#E5E8EB] bg-white px-1.5 py-1 text-right text-[11px] font-semibold text-ink"
                 placeholder="0"
-                value={minMan}
-                onChange={(e) => setMinMan(e.target.value)}
+                value={minWonInput === null ? '' : wonToUnit(minWonInput, lang)}
+                onChange={(e) => setMinWonInput(unitToWon(e.target.value, lang))}
                 aria-label={tr('최소 금액(만원)', 'Minimum (thousand KRW)')}
                 data-testid="explore-budget-min"
               />
@@ -429,8 +429,8 @@ export function ExploreScreen({ onBack }: { onBack: () => void }) {
                 min={0}
                 className="w-[52px] rounded-lg border border-[#E5E8EB] bg-white px-1.5 py-1 text-right text-[11px] font-semibold text-ink"
                 placeholder="0"
-                value={maxMan}
-                onChange={(e) => setMaxMan(e.target.value)}
+                value={maxWonInput === null ? '' : wonToUnit(maxWonInput, lang)}
+                onChange={(e) => setMaxWonInput(unitToWon(e.target.value, lang))}
                 aria-label={tr('최대 금액(만원)', 'Maximum (thousand KRW)')}
                 data-testid="explore-budget-max"
               />
@@ -445,7 +445,7 @@ export function ExploreScreen({ onBack }: { onBack: () => void }) {
               >
                 {tr('적용', 'Apply')}
               </button>
-              {(rangeActive || minMan || maxMan) && (
+              {(rangeActive || minWonInput !== null || maxWonInput !== null) && (
                 <button
                   type="button"
                   onClick={clearRange}

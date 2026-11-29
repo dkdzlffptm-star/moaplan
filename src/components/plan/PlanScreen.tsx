@@ -43,7 +43,7 @@ import { castBallot, pollWinner } from '../../lib/polls';
 import { navigate, shareUrl } from '../../lib/router';
 import { encodeShareSnapshot } from '../../lib/sharePayload';
 import { usePro } from '../../lib/pro';
-import { t, useLang } from '../../lib/i18n';
+import { t, useLang, useTranslate } from '../../lib/i18n';
 import { GUEST_STATUS_META } from '../../types';
 import type { AppUser, Expense, Member, Plan, PlanItem, PlanPhoto, Voucher } from '../../types';
 import type { PlanPatch } from '../../services/types';
@@ -59,6 +59,7 @@ const SUB_TABS: { value: SubTab; labelKey: string; icon: typeof CalendarDays }[]
 
 export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: { planId: string; onBack: () => void; user: AppUser; initialMapPicker?: boolean }) {
   const toast = useToast();
+  const tr = useTranslate();
   const pro = usePro();
   useLang();
   const [plan, setPlan] = useState<Plan | null>(null);
@@ -394,7 +395,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
     const target = (plan.polls ?? []).find((poll) => poll.id === pollId);
     if (!target) return;
     if (target.closed) {
-      toast.show('마감된 투표예요. 다시 열린 뒤 투표할 수 있어요.', 'error');
+      toast.show(tr('마감된 투표예요. 다시 열린 뒤 투표할 수 있어요.', 'This poll is closed. Vote again after it reopens.'), 'error');
       return;
     }
     const polls = (plan.polls ?? []).map((poll) =>
@@ -418,7 +419,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
     if (!poll || poll.options.length === 0) return;
     const chosen = poll.options.find((option) => option.id === pick.optionId) ?? pollWinner(poll);
     if (!chosen || chosen.votes <= 0) {
-      toast.show('아직 표가 없어요.', 'error');
+      toast.show(tr('아직 표가 없어요.', 'No votes yet.'), 'error');
       return;
     }
     const targetDay = Math.min(Math.max(1, pick.day), Math.max(1, dayCount(plan.start_date, plan.end_date)));
@@ -463,9 +464,9 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
       cost: option.cost,
     });
     setPlanBItem(null);
-    toast.show('플랜 B 장소로 즉시 교체했어요.', 'success', {
+    toast.show(tr('플랜 B 장소로 즉시 교체했어요.', 'Switched to the Plan B place.'), 'success', {
       action: {
-        label: '원래 일정 복원',
+        label: tr('원래 일정 복원', 'Restore original'),
         onClick: () => {
           void patchItem(target, previous);
         },
@@ -488,9 +489,15 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
     } catch (error) {
       const message = error instanceof Error ? error.message : '';
       if (/quota|storage|공간/i.test(message)) {
-        toast.show('이 기기의 임시 저장 공간이 가득 찼어요. 사진을 몇 장 지우거나 더 작은 사진으로 다시 시도해 주세요.', 'error');
+        toast.show(
+          tr(
+            '이 기기의 임시 저장 공간이 가득 찼어요. 사진을 몇 장 지우거나 더 작은 사진으로 다시 시도해 주세요.',
+            'This device is out of storage. Delete a few photos or try a smaller one.',
+          ),
+          'error',
+        );
       } else {
-        toast.show(message || '사진을 저장하지 못했어요.', 'error');
+        toast.show(message || tr('사진을 저장하지 못했어요.', "Couldn't save the photo."), 'error');
       }
       return false;
     }
@@ -529,7 +536,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
     if (!plan) return;
     const name = guestName.trim();
     if (!name) {
-      toast.show('지인 이름을 입력해 주세요.', 'error');
+      toast.show(tr('지인 이름을 입력해 주세요.', "Enter a friend's name."), 'error');
       return;
     }
     try {
@@ -539,12 +546,16 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
       setGuestName('');
       toast.show(
         ok
-          ? `${name}님께 공유 링크를 복사했어요 · 약속 라이브에 '공유됨 · 확인 대기'로 표시돼요.`
-          : `${name}님을 공유 지인으로 등록했어요.`,
+          ? tr(
+              '{name}님께 공유 링크를 복사했어요 · 약속 라이브에 \'공유됨 · 확인 대기\'로 표시돼요.',
+              'Copied the share link for {name} · shown as \'Shared · awaiting reply\' in the live schedule.',
+              { name },
+            )
+          : tr('{name}님을 공유 지인으로 등록했어요.', 'Added {name} to your share list.', { name }),
         'success',
       );
     } catch (error) {
-      toast.show(error instanceof Error ? error.message : '공유하지 못했어요.', 'error');
+      toast.show(error instanceof Error ? error.message : tr('공유하지 못했어요.', "Couldn't share."), 'error');
     }
   };
 
@@ -555,11 +566,16 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
     try {
       if (typeof navigator !== 'undefined' && navigator.share) {
         await navigator.share({ title: plan.title, text, url });
-        toast.show('공유 시트로 일정을 보냈어요.', 'success');
+        toast.show(tr('공유 시트로 일정을 보냈어요.', 'Sent the plan to the share sheet.'), 'success');
         return;
       }
       const ok = await copyText(url);
-      toast.show(ok ? '공유 링크를 복사했어요. 카톡·문자에 붙여넣어 주세요.' : '복사에 실패했어요.', ok ? 'success' : 'error');
+      toast.show(
+        ok
+          ? tr('공유 링크를 복사했어요. 카톡·문자에 붙여넣어 주세요.', 'Share link copied. Paste it into a message.')
+          : tr('복사에 실패했어요.', 'Copy failed.'),
+        ok ? 'success' : 'error',
+      );
     } catch {
       /* 사용자가 공유를 취소한 경우 */
     }
@@ -568,7 +584,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
   const removeGuest = async (guestId: string) => {
     if (!plan) return;
     await patchPlan({ share_guests: (plan.share_guests ?? []).filter((guest) => guest.id !== guestId) });
-    toast.show('공유 지인 목록에서 뺐어요.');
+    toast.show(tr('공유 지인 목록에서 뺐어요.', 'Removed from the share list.'));
   };
 
   const copyLink = async () => {
@@ -578,23 +594,23 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
     toast.show(
       ok
         ? dataMode === 'demo'
-          ? '공유 링크를 복사했어요. 받은 사람 폰에서도 일정이 열려요.'
-          : '공유 링크를 복사했어요.'
-        : '링크 복사에 실패했어요.',
+          ? tr('공유 링크를 복사했어요. 받은 사람 폰에서도 일정이 열려요.', 'Share link copied. It also opens on the recipient\'s phone.')
+          : tr('공유 링크를 복사했어요.', 'Share link copied.')
+        : tr('링크 복사에 실패했어요.', 'Could not copy the link.'),
       ok ? 'success' : 'error',
     );
   };
 
   const copyValue = async (value: string) => {
     const ok = await copyText(value);
-    toast.show(ok ? '공용 정보를 복사했어요.' : '복사에 실패했어요.', ok ? 'success' : 'error');
+    toast.show(ok ? tr('공용 정보를 복사했어요.', 'Shared info copied.') : tr('복사에 실패했어요.', 'Copy failed.'), ok ? 'success' : 'error');
   };
 
   const removePlan = async () => {
     if (!plan) return;
     try {
       await db.deletePlan(plan.id);
-      toast.show('일정을 삭제했어요.');
+      toast.show(tr('일정을 삭제했어요.', 'Plan deleted.'));
       navigate('/');
     } catch (error) {
       toast.show(error instanceof Error ? error.message : '삭제하지 못했어요.', 'error');
@@ -641,7 +657,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
     onAddFlight: () => setFlightOpen(true),
     onDeleteFlight: (id: string) => {
       void patchPlan({ flights: (plan.flights ?? []).filter((f) => f.id !== id) });
-      toast.show('항공편 카드를 삭제했어요.');
+      toast.show(tr('항공편 카드를 삭제했어요.', 'Flight card deleted.'));
     },
     onCopy: (text: string) => void copyValue(text),
     onEditPinned: () => setPinnedOpen(true),
@@ -947,7 +963,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
                 await db.publishTemplate(plan.id);
                 await load();
                 setPublishOpen(false);
-                toast.show('민감정보를 빼고 공개 코스로 발행했어요.', 'success');
+                toast.show(tr('민감정보를 빼고 공개 코스로 발행했어요.', 'Published as a public course without sensitive details.'), 'success');
               } catch (error) {
                 toast.show(error instanceof Error ? error.message : '발행하지 못했어요.', 'error');
               }
@@ -1070,7 +1086,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
               try {
                 const copied = await db.clonePlan(plan.id);
                 setShareOpen(false);
-                toast.show('이 일정을 내 보드로 복제했어요.', 'success');
+                toast.show(tr('이 일정을 내 보드로 복제했어요.', 'Copied this plan to your board.'), 'success');
                 navigate(`/plan/${copied.id}`);
               } catch (error) {
                 toast.show(error instanceof Error ? error.message : '복제하지 못했어요.', 'error');
@@ -1218,7 +1234,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
         onSaved={(updated) => {
           setPlan(updated);
           setEditOpen(false);
-          toast.show('일정 정보를 저장했어요.', 'success');
+          toast.show(tr('일정 정보를 저장했어요.', 'Plan details saved.'), 'success');
         }}
       />
 
@@ -1267,6 +1283,7 @@ function EditPlanSheet({
   onSaved: (plan: Plan) => void;
 }) {
   const toast = useToast();
+  const tr = useTranslate();
   const [title, setTitle] = useState(plan.title);
   const [start, setStart] = useState(plan.start_date);
   const [end, setEnd] = useState(plan.end_date);
@@ -1319,7 +1336,7 @@ function EditPlanSheet({
 
   const save = async () => {
     if (!title.trim()) {
-      toast.show('제목을 입력해 주세요.', 'error');
+      toast.show(tr('제목을 입력해 주세요.', 'Enter a title.'), 'error');
       return;
     }
     const nextEnd = end < start ? start : end;

@@ -4,7 +4,7 @@ import { Logo } from './Logo';
 import { LegalModal } from './LegalModal';
 import { useToast } from './ui/Toast';
 import { db, dataMode } from '../services/db';
-import { t, setLang, useLang, type Lang } from '../lib/i18n';
+import { t, setLang, useLang, useTranslate, type Lang } from '../lib/i18n';
 import type { AppUser } from '../types';
 import type { AuthProvider } from '../services/types';
 
@@ -90,6 +90,7 @@ export function LoginScreen({ onLogin }: { onLogin: (user: AppUser) => void }) {
   const [busy, setBusy] = useState<string | null>(null);
   const [legal, setLegal] = useState<'privacy' | 'terms' | null>(null);
   const toast = useToast();
+  const tr = useTranslate();
   useLang();
 
   const signIn = async (provider: AuthProvider) => {
@@ -118,7 +119,7 @@ export function LoginScreen({ onLogin }: { onLogin: (user: AppUser) => void }) {
       const user = await db.signInAsGuest();
       if (!user) throw new Error(t('login.browseFail'));
       onLogin(user);
-      toast.show('둘러보기 모드로 시작합니다. 언제든 로그인할 수 있어요.', 'success');
+      toast.show(tr('둘러보기 모드로 시작합니다. 언제든 로그인할 수 있어요.', 'Starting in guest mode. You can sign in anytime.'), 'success');
     } catch (error) {
       toast.show(error instanceof Error ? error.message : t('login.browseFail'), 'error');
     } finally {

@@ -4,6 +4,7 @@ import type { Plan, PlanPoll } from '../../types';
 import { Sheet } from '../ui/Sheet';
 import { useToast } from '../ui/Toast';
 import { uid } from '../../lib/format';
+import { useTranslate } from '../../lib/i18n';
 import { hasVoted, myBallot, pollTotal, pollWinner, pollWinners, unattributedVotes, voterSummary, type Voter } from '../../lib/polls';
 
 /**
@@ -426,6 +427,7 @@ export function PollSheet({
   onSaved: (poll: PlanPoll) => Promise<void> | void;
 }) {
   const toast = useToast();
+  const tr = useTranslate();
   const [question, setQuestion] = useState('');
   const [multi, setMulti] = useState(false);
   const [options, setOptions] = useState<string[]>(['', '']);
@@ -444,11 +446,11 @@ export function PollSheet({
 
   const submit = async () => {
     if (!question.trim()) {
-      toast.show('투표 질문을 입력해 주세요.', 'error');
+      toast.show(tr('투표 질문을 입력해 주세요.', 'Enter a poll question.'), 'error');
       return;
     }
     if (filled.length < 2) {
-      toast.show('선택지를 2개 이상 입력해 주세요.', 'error');
+      toast.show(tr('선택지를 2개 이상 입력해 주세요.', 'Enter at least two options.'), 'error');
       return;
     }
     const id = uid('poll');

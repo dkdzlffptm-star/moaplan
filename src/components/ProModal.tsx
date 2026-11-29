@@ -3,6 +3,7 @@ import { Check, Crown, RefreshCw, Sparkles, X } from 'lucide-react';
 import { Modal } from './ui/Modal';
 import { useToast } from './ui/Toast';
 import { setPro, usePro } from '../lib/pro';
+import { useTranslate } from '../lib/i18n';
 
 interface PlanOption {
   id: string;
@@ -58,6 +59,7 @@ const COMPARE: { label: string; free: string; pro: string }[] = [
 export function ProModal({ open, onClose, headline }: { open: boolean; onClose: () => void; headline?: string }) {
   const [selected, setSelected] = useState('monthly');
   const toast = useToast();
+  const tr = useTranslate();
   const pro = usePro();
   const chosen = OPTIONS.find((o) => o.id === selected) ?? OPTIONS[1];
 
@@ -162,7 +164,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
         className="btn-primary mt-4"
         onClick={() => {
           if (pro) {
-            toast.show('이미 PRO 베타 체험을 이용 중이에요.');
+            toast.show(tr('이미 PRO 베타 체험을 이용 중이에요.', 'You are already in the PRO beta trial.'));
             return;
           }
           setPro(true);
@@ -176,7 +178,14 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
       <div className="mt-2 flex items-center justify-between gap-2">
         <button
           type="button"
-          onClick={() => toast.show('데모에서는 복원할 결제 내역이 없어요. 정식 출시 후 Google Play 구매 복원을 지원합니다.')}
+          onClick={() =>
+            toast.show(
+              tr(
+                '데모에서는 복원할 결제 내역이 없어요. 정식 출시 후 Google Play 구매 복원을 지원합니다.',
+                'Nothing to restore in the demo. Google Play purchase restore arrives with the official release.',
+              ),
+            )
+          }
           className="flex items-center gap-1 text-[11px] font-semibold text-ink-mute underline underline-offset-2"
         >
           <RefreshCw size={11} /> 구매 복원

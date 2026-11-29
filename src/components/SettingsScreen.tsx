@@ -33,7 +33,7 @@ import { usePro } from '../lib/pro';
 import { todayISO } from '../lib/date';
 import { getThemeMode, setThemeMode, type ThemeMode } from '../lib/theme';
 import { copyText } from '../lib/format';
-import { t, setLang, useLang, getLang, type Lang } from '../lib/i18n';
+import { t, setLang, useLang, getLang, useTranslate, type Lang } from '../lib/i18n';
 import type { AppUser } from '../types';
 
 const PROVIDER_LABEL: Record<AppUser['provider'], { ko: string; en: string }> = {
@@ -53,6 +53,7 @@ export function SettingsScreen({
   onSignedOut: () => void;
 }) {
   const toast = useToast();
+  const tr = useTranslate();
   const pro = usePro();
   useLang();
   const [legal, setLegal] = useState<'privacy' | 'terms' | null>(null);
@@ -92,7 +93,7 @@ export function SettingsScreen({
     try {
       await db.deleteAccount();
       setDeleteOpen(false);
-      toast.show('계정과 모든 데이터를 삭제했어요.', 'success');
+      toast.show(tr('계정과 모든 데이터를 삭제했어요.', 'Your account and all data were deleted.'), 'success');
       onSignedOut();
     } catch (error) {
       toast.show(error instanceof Error ? error.message : '탈퇴 처리에 실패했어요.', 'error');
@@ -104,7 +105,7 @@ export function SettingsScreen({
   const logout = async () => {
     try {
       await db.signOut();
-      toast.show('로그아웃했어요.');
+      toast.show(tr('로그아웃했어요.', 'Signed out.'));
       onSignedOut();
     } catch (error) {
       toast.show(error instanceof Error ? error.message : '로그아웃에 실패했어요.', 'error');
@@ -134,9 +135,15 @@ export function SettingsScreen({
       link.click();
       link.remove();
       URL.revokeObjectURL(url);
-      toast.show('일정 백업 파일을 저장했어요. 브라우저 캐시를 지우기 전에 보관해 두세요.', 'success');
+      toast.show(
+        tr(
+          '일정 백업 파일을 저장했어요. 브라우저 캐시를 지우기 전에 보관해 두세요.',
+          'Backup file saved. Keep it before clearing your browser data.',
+        ),
+        'success',
+      );
     } catch {
-      toast.show('백업 파일을 만들지 못했어요.', 'error');
+      toast.show(tr('백업 파일을 만들지 못했어요.', "Couldn't create the backup file."), 'error');
     }
   };
 

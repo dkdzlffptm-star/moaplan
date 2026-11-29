@@ -125,14 +125,15 @@ export function LeafletMap({
 
     /**
      * 타일 소스 하나를 만든다.
-     * detectRetina 는 Leaflet 내부에서 maxZoom 을 1 줄이므로, 레티나 타일은 maxZoom 을 한 단계 올려
-     * 실제로는 MAP_MAX_ZOOM(19)까지 확대되게 맞춘다.
+     * detectRetina 는 Leaflet 내부에서 `maxZoom` 을 1 줄이고 타일 주소의 z 를 1 올린다(zoomOffset).
+     * 그래서 maxNativeZoom 을 MAP_MAX_ZOOM(19) 그대로 두면 레티나 폰에서 화면 확대 19일 때
+     * OSM 에 없는 z=20 을 요청해 404 → 엉뚱하게 Esri 로 폴백한다. 레티나 소스는 18 로 맞춘다.
      */
     const makeLayer = (source: (typeof TILE_SOURCES)[number]) =>
       L.tileLayer(source.url, {
         ...(source.subdomains ? { subdomains: source.subdomains } : {}),
         maxZoom: source.retina ? MAP_MAX_ZOOM + 1 : MAP_MAX_ZOOM,
-        maxNativeZoom: MAP_MAX_ZOOM,
+        maxNativeZoom: source.retina ? MAP_MAX_ZOOM - 1 : MAP_MAX_ZOOM,
         attribution: source.attribution,
         crossOrigin: true,
         detectRetina: source.retina,
@@ -143,36 +144,36 @@ export function LeafletMap({
     // 타일 서버가 막히면 다음 소스로 넘어간다(OSM → OSM France → Esri).
     let sourceIndex = 0;
     let errorCount = 0;
-    let active = makeLayer(TILE_SOURCES[sourceIndex]);
-    const useNextSource = () => {
-      if (sourceIndex >= TILE_SOURCES.length - 1) return;
-      active.remove();
-      sourceIndex += 1;
+    let active: L.TileLayer | null = null;
+    const attach = (index: number) => {
+      if (active) active.remove();
+      const source = TILE_SOURCES[index];
+      if (!source) return;
+      sourceIndex = index;
       errorCount = 0;
-      active = makeLayer(TILE_SOURCES[sourceIndex]);
-      active.on('tileload', () => {
+      const layer = makeLayer(source);
+      layer.on('tileload', () => {
         errorCount = 0;
         setTiles('ok');
       });
-      active.on('tileerror', () => {
+      layer.on('tileerror', () => {
+        // 지하철·터널처럼 잠깐 끊긴 것뿐이면 폴백하지 않는다(연결이 돌아오면 같은 소스가 채운다).
+        if (!navigator.onLine) return;
         errorCount += 1;
-        if (errorCount >= 2) useNextSource();
+        if (errorCount >= 4 && sourceIndex < TILE_SOURCES.length - 1) attach(sourceIndex + 1);
         else setTiles((prev) => (prev === 'ok' ? prev : 'error'));
       });
-      active.addTo(map);
-      tileLayerRef.current = active;
+      layer.addTo(map);
+      active = layer;
+      tileLayerRef.current = layer;
     };
-    active.on('tileload', () => {
-      errorCount = 0;
-      setTiles('ok');
-    });
-    active.on('tileerror', () => {
-      errorCount += 1;
-      if (errorCount >= 2) useNextSource();
-      else setTiles((prev) => (prev === 'ok' ? prev : 'error'));
-    });
-    active.addTo(map);
-    const tileLayer = active;
+    attach(0);
+
+    // 통신이 돌아오면 1순위(한글 지명 OSM)로 되돌린다.
+    const backOnline = () => {
+      if (sourceIndex > 0) attach(0);
+    };
+    window.addEventListener('online', backOnline);
 
     markerLayerRef.current = L.layerGroup().addTo(map);
     routeLayerRef.current = L.layerGroup().addTo(map);
@@ -186,7 +187,6 @@ export function LeafletMap({
     });
 
     mapRef.current = map;
-    tileLayerRef.current = tileLayer;
     setReady(true);
 
     const invalidate = () => map.invalidateSize({ animate: false });
@@ -199,6 +199,7 @@ export function LeafletMap({
       window.clearTimeout(timer);
       observer.disconnect();
       window.removeEventListener('resize', invalidate);
+      window.removeEventListener('online', backOnline);
       map.remove();
       mapRef.current = null;
       markerLayerRef.current = null;

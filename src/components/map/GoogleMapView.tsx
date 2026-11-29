@@ -83,7 +83,7 @@ export function GoogleMapView({
   const hostRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<GoogleMap | null>(null);
   const markerRefs = useRef<any[]>([]);
-  const lineRef = useRef<any | null>(null);
+  const lineRef = useRef<any[]>([]);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
   const canDrag = draggable ?? interactive;
@@ -121,7 +121,8 @@ export function GoogleMapView({
       alive = false;
       markerRefs.current.forEach((m) => m.setMap?.(null));
       markerRefs.current = [];
-      lineRef.current?.setMap?.(null);
+      lineRef.current.forEach((line) => line.setMap?.(null));
+      lineRef.current = [];
       mapRef.current = null;
     };
     // center/zoom 은 최초 1회만 사용한다.
@@ -200,15 +201,32 @@ export function GoogleMapView({
     const maps = window.google?.maps;
     const map = mapRef.current;
     if (!maps || !map) return;
-    lineRef.current?.setMap?.(null);
+    lineRef.current.forEach((line) => line.setMap?.(null));
+    lineRef.current = [];
     if (route.length < 2) return;
-    lineRef.current = new maps.Polyline({
-      map,
-      path: route.map((p) => ({ lat: p.lat, lng: p.lng })),
-      strokeColor: '#3186FF',
-      strokeOpacity: 0.95,
-      strokeWeight: 4,
-    });
+    const path = route.map((p) => ({ lat: p.lat, lng: p.lng }));
+    // Leaflet 지도와 같은 모양으로: 흰 테두리 위에 파란 점선.
+    lineRef.current = [
+      new maps.Polyline({
+        map,
+        path,
+        strokeColor: '#FFFFFF',
+        strokeOpacity: 0.85,
+        strokeWeight: 8,
+      }),
+      new maps.Polyline({
+        map,
+        path,
+        strokeOpacity: 0,
+        icons: [
+          {
+            icon: { path: 'M 0,-1 0,1', strokeColor: '#3186FF', strokeOpacity: 0.95, scale: 4 },
+            offset: '0',
+            repeat: '16px',
+          },
+        ],
+      }),
+    ];
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [routeKey, ready]);
 

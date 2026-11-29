@@ -7,7 +7,7 @@
 - 앱 이름: `모아플랜`
 - **웹에서 바로 체험**: <https://dkdzlffptm-star.github.io/moaplan/> (GitHub Pages 배포본)
 - 기술: React 18 + Vite + TypeScript + Tailwind CSS + dnd-kit + Supabase + Capacitor 8
-- 지금 상태: **v8.1 — 지도 타일 긴급 교체** (CARTO API 키 워터마크 → OpenStreetMap) + 제미나이 4차 상용 QA 반영 — 한국어/English 전환(v7)에 이어 v8에서 ①코스 퍼가기 **예산 범위 직접 입력**(한국어 만원·English k KRW), ②지도 **타일 폴백 + Google Maps 어댑터**, ③여행 날씨·항공편·정산·포토북·보관함·퍼가기까지 **잔여 한글 문구 i18n 마감**(영문 정산 복사문 포함), ④다크모드(라이트/다크/시스템), ⑤PWA 오프라인 캐시·새 버전 배너, ⑥차등 정산 금액 정리, ⑦백업 JSON 복원 검증, ⑧공유 링크에서 빠진 장소 수신자 안내, ⑨연속 삭제 실행 취소 시 복원된 Day 안내, ⑩포토북 대표사진을 홈 카드 썸네일로 연결을 반영했습니다. 실서버(Supabase·Gemini Edge Functions)·Play 결제(RevenueCat) 연동은 출시 전 남은 일입니다.
+- 지금 상태: **v9 — 실서버(Supabase + Gemini) 연동 완료** (2026-11-29). Supabase 프로젝트 `moaplan`(`bjoecnlkgytzybbjbfaj`, 서울 `ap-northeast-2`, 무료 플랜)에 `schema.sql`(테이블 7개·RLS 27정책·RPC 4종) 적용, **익명(게스트) 로그인 활성화**, Edge Function 3종(`generate-plan`·`plan-b`·`scan-receipt`)을 **Gemini 3.6 Flash**로 배포했습니다. 앱은 실제 서버 로그인·저장·공유 링크·AI 코스 생성·영수증 비전 인식을 실서버로 수행하고, 실패 시에만 앱 내 규칙 기반 생성기로 폴백합니다. 제미나이 4차 상용 QA 반영(v8: 예산 범위·레티나 타일·i18n 마감·다크모드·PWA)과 v8.1 지도 타일 교체(CARTO → OpenStreetMap)는 그대로 유지됩니다. 출시 전 남은 일은 **Google/Kakao/Apple OAuth 설정, Play 인앱 결제(RevenueCat), 포토북 Storage 이전**입니다.
 - 최신 제미나이 개선사항 정리: [`GEMINI_UPDATES.md`](GEMINI_UPDATES.md)
 
 | 홈 | 타임라인 | N빵 정산 |
@@ -222,7 +222,8 @@ work/moaplan/
 ├─ supabase/
 │  ├─ schema.sql              # plans·items·expenses + stash 2개 테이블 + RLS + RPC
 │  └─ functions/
-│     ├─ generate-plan/index.ts  # Gemini 2.5 Flash 코스 JSON 생성
+│     ├─ _shared/gemini.ts        # Gemini 3.6 Flash 호출 + 모델 폴백 체인
+│     ├─ generate-plan/index.ts  # Gemini 3.6 Flash 코스 JSON 생성
 │     ├─ plan-b/index.ts         # 현장 플랜 B 대체 장소 3곳 추천
 │     └─ scan-receipt/index.ts    # 영수증·예약 캡처 비전 인식
 ├─ scripts/verify-ui.mjs      # Playwright 화면·동작 자동 검증 (42개 시나리오)
@@ -256,7 +257,7 @@ work/moaplan/
 | 저장 | 브라우저 `localStorage` | Postgres + RLS |
 | 로그인 | 버튼 클릭 시 데모 계정/게스트 | Google·카카오·애플 OAuth, 익명 로그인 |
 | 공유 링크 | 같은 기기에서만 열림 | 링크를 아는 누구나 열람·좋아요 |
-| AI | 앱 내 규칙 기반 생성기 | Gemini 2.5 Flash Edge Function (실패 시 로컬 폴백) |
+| AI | 앱 내 규칙 기반 생성기 (결과에 '앱 내 생성기' 표시) | Gemini 3.6 Flash Edge Function (결과에 'Gemini' 표시, 실패 시에만 로컬 폴백) |
 | 공동 보관함·공개 템플릿 | 이 기기 localStorage | `stash_boards`·`stash_items` + 공개 Plan |
 | 포토북 사진 | 기기에서 WebP 압축 후 localStorage | 기기 압축 후 Storage `plan-photos`(상용 배포 시) |
 | PRO | 로컬 데모 체험 토글 | RevenueCat/Play 인앱 결제 연결 |
@@ -265,6 +266,34 @@ work/moaplan/
 (또는 마이페이지 → 회원 탈퇴 → 다시 둘러보기)
 
 > `.env`를 바꾼 뒤에는 개발 서버를 **재시작**해야 반영됩니다.
+
+---
+
+## 6-1. 실서버(Supabase + Gemini) 연결 상태 — v9
+
+| 항목 | 값 |
+| --- | --- |
+| Supabase 프로젝트 | `moaplan` · ref **`bjoecnlkgytzybbjbfaj`** · 리전 **ap-northeast-2(서울)** · 무료 플랜 |
+| Project URL | `https://bjoecnlkgytzybbjbfaj.supabase.co` |
+| 프론트 키 | **publishable** 키(`sb_publishable_…`)를 `VITE_SUPABASE_ANON_KEY` 로 사용 (레거시 anon JWT 는 2027년 초 폐지 예정) |
+| DB | `schema.sql` 적용 완료 — `users`·`plans`·`plan_members`·`plan_items`·`expenses`·`stash_boards`·`stash_items` 7개 테이블, **RLS 전부 ON**, 정책 27개, RPC `delete_my_account`·`like_plan_item`·`like_stash_item`·`has_plan_*`·`has_board_access`, 트리거 `on_auth_user_created`·`plans_touch_updated_at` |
+| Auth | **익명(게스트) 로그인 ON**, Site URL `https://dkdzlffptm-star.github.io/moaplan/`, Redirect 허용 `…/moaplan/**`·`http://localhost:5173/**`·`http://localhost:4173/**`. Google/Kakao/Apple 은 OAuth 클라이언트 등록 전까지 **꺼져 있음** |
+| Edge Functions | `generate-plan` · `plan-b` · `scan-receipt` (JWT 검증 없이 배포, `GEMINI_API_KEY` 는 **Supabase 시크릿으로만** 보관) |
+| Gemini 모델 | `gemini-3.6-flash`(thinking low) → `gemini-3.5-flash-lite` → `gemini-3.1-flash-lite` 폴백 체인 |
+
+### 보안 경계
+- 프론트엔드 번들에는 **publishable 키만** 들어갑니다. `GEMINI_API_KEY`, `service_role/secret` 키, Supabase Access Token 은 저장소·번들 어디에도 없습니다(`grep` 으로 빌드 산출물 확인).
+- `.env` 는 `.gitignore` 에 포함되어 있어 커밋되지 않습니다. CLI 배포용 자격증명은 저장소 밖(`/workspace/.secrets/`, chmod 600)에만 둡니다.
+- `schema.sql` 의 RLS 로 비로그인 사용자는 공개(`is_public = true`) 일정만 읽을 수 있고, 쓰기는 소유자·참여자로 제한됩니다(비로그인 INSERT → 401 확인).
+
+### 실서버 검증 명령
+```bash
+npm run build                 # 실서버 모드 빌드(.env 필요)
+npm run verify:backend        # 로컬 preview(4188)에서 익명 로그인 → Gemini 코스 생성 → 저장 → 새로고침 유지 → 공유 링크 → 영수증 비전 인식
+VERIFY_LIVE=1 VERIFY_BASE=https://dkdzlffptm-star.github.io/moaplan npm run verify:backend   # 라이브 검증
+npm run verify:demo           # 데모(localStorage) 모드 회귀 스위트: verify:ui + verify:qa + verify:pages
+```
+> `verify:ui`·`verify:qa`·`verify:pages` 는 **샘플 데이터가 있는 데모 모드** 전제입니다. 실서버 모드 빌드에서 그대로 돌리면 샘플 일정이 없어 실패하므로, 회귀 검증은 `npm run verify:demo`(환경변수를 비워 데모로 빌드)로 돌립니다.
 
 ---
 
@@ -336,6 +365,8 @@ supabase secrets set GEMINI_API_KEY=AIza...
 supabase functions deploy generate-plan --no-verify-jwt
 supabase functions deploy plan-b --no-verify-jwt
 supabase functions deploy scan-receipt --no-verify-jwt
+# 참고: 이 저장소는 위 3종을 이미 배포했고 GEMINI_API_KEY 시크릿도 등록되어 있습니다.
+#       _shared/gemini.ts 를 고치면 세 함수를 모두 다시 배포해야 합니다.
 ```
 
 5. 동작 확인
@@ -585,7 +616,9 @@ cd android
 
 `supabase/functions/generate-plan/index.ts`
 
-- 모델: **Gemini 2.5 Flash** (`responseMimeType: application/json` + `responseSchema`)
+- 모델: **Gemini 3.6 Flash** (`thinkingLevel: low`, `responseMimeType: application/json` + `responseSchema`)
+- 폴백: 503·429·404(모델 제공 중단)면 `gemini-3.5-flash-lite → gemini-3.1-flash-lite`로 자동 재시도 (`supabase/functions/_shared/gemini.ts`). 모델 목록은 `GEMINI_MODEL` 시크릿(쉼표 구분)으로 교체 가능
+- 실측(서울 리전 Edge Function 경유): 코스 생성 6.7~13.3초 · 플랜 B 2.9초 · 영수증 인식 1.7초
 - 입력: `mode(line|chat)`, `text`, `kind(daily|travel)`, `days`, `today`
 - 출력:
 
@@ -659,7 +692,10 @@ Supabase → Authentication → Sign In / Providers → **Anonymous sign-ins** �
 | `npm run build` | ✅ 성공 (dist 생성) |
 | Playwright 화면 검증 (`verify:ui`) | ✅ **42개 시나리오 통과** · 콘솔/페이지 오류 0 · 실패 요청 0 |
 | GitHub Pages 배포 검증 (`verify:pages`) | ✅ **43개 시나리오 통과** — 실제 지도 타일·번호 핀·동선, 타일 실패 폴백, 지도에서 장소 추가, 공유 초대·참여 확인 반영, 투표(복수·마감·1인 1표), 퍼가기 검색/필터/정렬, 보관함 지도 핀→일정 이동 |
-| 실제 배포본 검증 (`verify:live`) | ✅ **11개 시나리오 통과** — https://dkdzlffptm-star.github.io/moaplan/ 에서 지도·지도 추가·공유/약속 라이브·투표·퍼가기 필터·보관함 지도 핀 확인 · 콘솔 오류 0 |
+| 실서버 연동 검증 (`verify:backend`, 로컬) | ✅ **10/10 통과** — 익명 로그인 · `Supabase 연결됨` 표시 · Gemini 코스 생성 6.7~10.2초 · 서버 저장 · 새로고침 유지 · 공유 링크 · 영수증 비전 인식(26,500원) · 콘솔 오류 0 |
+| 실서버 연동 검증 (라이브) | ✅ **10/10 통과** — https://dkdzlffptm-star.github.io/moaplan/ 에서 동일 흐름 재확인(Gemini 13.3초, 공유 링크 비로그인 열람, 영수증 인식) · 콘솔 오류 0 |
+| 데모 모드 회귀 (`verify:demo`) | ✅ `verify:ui` 42/42 · `verify:qa` 49/49 · `verify:pages` 43/43 |
+| API 레벨 검증 | ✅ 일정·멤버·장소·지출 생성/조회, `like_plan_item` RPC, 비로그인 INSERT 401 차단, `is_public=false` 시 비로그인 조회 차단 |
 | 스크린샷 (기존) | `preview_login.png`, `preview_home.png`, `preview_timeline.png`, `preview_ai_result.png`, `preview_split.png`, `preview_share.png`, `preview_settings.png`, `preview_pro.png`, `preview_legal_privacy.png`, `preview_delete_step1.png`, `preview_delete_step2.png` 등 |
 | 스크린샷 (v2/v3) | `preview_v2_home.png`, `preview_v2_detail.png`, `preview_v2_stash.png`, `preview_v2_explore.png`, `preview_v2_bulk.png`, `preview_v2_flight.png`, `preview_v2_photobook.png`, `preview_v2_photobook_album.png`, `preview_v2_split_budget.png`, `preview_v2_pdf.png`, `preview_v2_pro.png` |
 
@@ -694,7 +730,9 @@ npm run verify:ui                 # 4173 포트에 preview 서버를 자동으�
 | 모바일 동작 | 모든 모달·시트가 안드로이드 뒤로가기로 닫히도록 오버레이 히스토리 스택 추가, 카드 액션 터치 영역 확대 |
 | 공유 | 지인 공유 시트·공유 웹 뷰에 "데모는 같은 기기·브라우저에서만 실시간 반영" 안내 |
 
-**출시 전 남은 백엔드 작업(이 환경에서는 불가):** Supabase 실DB·Storage 연동, Gemini Edge Function(`generate-plan`·`scan-receipt`·`plan-b`), Google Play 인앱 결제(RevenueCat), OAuth, PWA 서비스워커·오프라인 캐시. README 7장의 순서대로 연결하면 됩니다.
+**v9에서 해결됨:** Supabase 실DB·RLS·익명 로그인, Gemini Edge Function 3종(`generate-plan`·`plan-b`·`scan-receipt`)과 프론트 연결(AI 코스·영수증 스캔·플랜 B가 실제 Gemini 호출), PWA 서비스워커·오프라인 캐시.
+
+**출시 전 남은 일:** ① Google/Kakao/Apple **OAuth 클라이언트 등록**(현재는 게스트 로그인만 실제 동작), ② Google Play 인앱 결제(RevenueCat), ③ 포토북 사진을 JSONB → **Storage 버킷**으로 이전, ④ 신규 사용자용 **샘플 코스 시드**(현재 Supabase 모드는 빈 홈에서 시작)와 공개 템플릿 12종 시드.
 
 ---
 

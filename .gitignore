@@ -33,5 +33,10 @@ Thumbs.db
 # verification output
 pages-verification.json
 verification.json
+backend-verification.json
 pages_*.png
 live_*.png
+backend_*.png
+
+# supabase CLI local state
+supabase/.temp/

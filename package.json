@@ -19,7 +19,11 @@
     "verify:qa": "node scripts/verify-improvements.mjs",
     "verify:live": "node scripts/live-check.mjs",
     "build:pages": "GITHUB_PAGES=1 npm run build",
-    "deploy:pages": "node scripts/deploy-pages.mjs"
+    "deploy:pages": "node scripts/deploy-pages.mjs",
+    "verify:backend": "node scripts/verify-backend.mjs",
+    "build:demo": "VITE_SUPABASE_URL= VITE_SUPABASE_ANON_KEY= npm run build",
+    "build:pages:demo": "VITE_SUPABASE_URL= VITE_SUPABASE_ANON_KEY= GITHUB_PAGES=1 npm run build",
+    "verify:demo": "npm run build:demo && npm run verify:ui && npm run verify:qa && npm run build:pages:demo && npm run verify:pages"
   },
   "dependencies": {
     "@capacitor/android": "^8.6.3",

@@ -9,7 +9,7 @@ import { addDays, dayCount, formatRange, formatShort } from '../lib/date';
 import { copyText, won } from '../lib/format';
 import { navigate, sharePayloadCode, shareUrl } from '../lib/router';
 import { decodeShareSnapshot } from '../lib/sharePayload';
-import { categoryLabel, t, useLang } from '../lib/i18n';
+import { categoryLabel, t, useLang, useTranslate } from '../lib/i18n';
 import { LanguageSwitch } from './LoginScreen';
 
 export function ShareScreen({
@@ -23,10 +23,13 @@ export function ShareScreen({
 }) {
   const toast = useToast();
   useLang();
+  const tr = useTranslate();
   const [plan, setPlan] = useState<Plan | null>(null);
   const [items, setItems] = useState<PlanItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [missing, setMissing] = useState(false);
+  /** 링크에 실린 일정 코드가 잘려 풀리지 않은 경우(카톡 복사 중 유실 등) */
+  const [linkBroken, setLinkBroken] = useState(false);
   const [day, setDay] = useState(1);
   const [liked, setLiked] = useState<Record<string, boolean>>({});
   const [copyOpen, setCopyOpen] = useState(false);
@@ -63,6 +66,7 @@ export function ShareScreen({
             if (snapshot.trimmed || snapshot.dropped > 0) setLinkTrim({ trimmed: snapshot.trimmed, dropped: snapshot.dropped });
             return;
           }
+          if (alive) setLinkBroken(true);
         }
         setMissing(true);
       } catch (error) {
@@ -86,7 +90,7 @@ export function ShareScreen({
   const like = useCallback(
     async (item: PlanItem) => {
       if (fromLink) {
-        toast.show('링크로 받은 일정이에요. 좋아요·참여 확인은 서버 연결 후 지원돼요.');
+        toast.show(tr('링크로 받은 일정이에요. 좋아요·참여 확인은 서버 연결 후 지원돼요.', 'This plan came from a link. Likes and attendance need the server.'));
         return;
       }
       try {
@@ -103,14 +107,14 @@ export function ShareScreen({
   const copyPlan = async () => {
     if (!plan) return;
     if (!user) {
-      toast.show('로그인하면 이 일정을 내 일정으로 복사할 수 있어요.');
+      toast.show(tr('로그인하면 이 일정을 내 일정으로 복사할 수 있어요.', 'Sign in to copy this plan to your own.'));
       navigate('/login');
       return;
     }
     setCopying(true);
     try {
       const copied = await db.copyPlanBySlug(plan.share_slug);
-      toast.show('내 일정으로 복사했어요. 자유롭게 수정해 보세요!', 'success');
+      toast.show(tr('내 일정으로 복사했어요. 자유롭게 수정해 보세요!', 'Copied to your plans. Edit it freely!'), 'success');
       setCopyOpen(false);
       navigate(`/plan/${copied.id}`);
     } catch (error) {
@@ -123,12 +127,12 @@ export function ShareScreen({
   const joinLive = async () => {
     if (!plan) return;
     if (fromLink) {
-      toast.show('참여 확인은 일정을 만든 사람과 같은 서버에 연결되면 지원돼요.');
+      toast.show(tr('참여 확인은 일정을 만든 사람과 같은 서버에 연결되면 지원돼요.', 'Attendance check needs the same server as the plan owner.'));
       return;
     }
     const name = guestName.trim();
     if (!name) {
-      toast.show('참여 확인에 표시할 이름을 적어 주세요.', 'error');
+      toast.show(tr('참여 확인에 표시할 이름을 적어 주세요.', 'Enter the name to show for your attendance.'), 'error');
       return;
     }
     setJoining(true);
@@ -148,13 +152,20 @@ export function ShareScreen({
   if (missing) {
     return (
       <div className="app-shell items-center justify-center px-6 text-center">
-        <span className="text-[40px]">🔒</span>
-        <p className="mt-3 text-[16px] font-bold text-ink">{t('share.publicOff')}</p>
-        <p className="mt-1 text-[12.5px] leading-relaxed text-ink-mute">
-          {t('share.publicOffDesc')}
+        <span className="text-[40px]">{linkBroken ? '🔗' : '🔒'}</span>
+        <p className="mt-3 text-[16px] font-bold text-ink">
+          {linkBroken ? tr('공유 링크가 손상되었어요', 'This share link is damaged') : t('share.publicOff')}
         </p>
-        <button type="button" className="btn-primary mt-5 max-w-[220px]" onClick={() => navigate('/')}>
-          {t('share.browse')}
+        <p className="mt-1 text-[12.5px] leading-relaxed text-ink-mute">
+          {linkBroken
+            ? tr(
+                '링크가 일부 잘렸거나 만료된 것 같아요. 보낸 사람에게 링크를 다시 받아 주세요.',
+                'Part of the link was lost, or it expired. Please ask the sender for a fresh link.',
+              )
+            : t('share.publicOffDesc')}
+        </p>
+        <button type="button" className="btn-primary mt-5 max-w-[220px]" onClick={() => navigate(user ? '/' : '/login')}>
+          {linkBroken ? tr('홈으로 가기', 'Go home') : t('share.browse')}
         </button>
       </div>
     );

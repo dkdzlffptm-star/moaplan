@@ -30,10 +30,10 @@ begin
   values (
     new.id,
     coalesce(
-      new.raw_user_meta_data ->> 'name',
-      new.raw_user_meta_data ->> 'full_name',
-      new.raw_user_meta_data ->> 'nickname',
-      split_part(coalesce(new.email, ''), '@', 1),
+      nullif(new.raw_user_meta_data ->> 'name', ''),
+      nullif(new.raw_user_meta_data ->> 'full_name', ''),
+      nullif(new.raw_user_meta_data ->> 'nickname', ''),
+      nullif(split_part(coalesce(new.email, ''), '@', 1), ''),
       '나'
     ),
     new.email
@@ -211,6 +211,14 @@ alter table public.stash_items add column if not exists lat double precision;
 alter table public.stash_items add column if not exists lng double precision;
 alter table public.plan_items add column if not exists voucher jsonb;
 alter table public.expenses add column if not exists category text not null default 'etc';
+-- v6~v8에서 추가된 앱 필드 (현지어 주소·차등 정산·환율 스냅샷·포토북 대표사진)
+alter table public.plans add column if not exists cover_photo_id text;
+alter table public.plan_items add column if not exists local_address text not null default '';
+alter table public.expenses add column if not exists split_mode text not null default 'equal';
+alter table public.expenses add column if not exists exact_amounts jsonb not null default '{}'::jsonb;
+alter table public.expenses add column if not exists original_amount numeric;
+alter table public.expenses add column if not exists original_currency text;
+alter table public.expenses add column if not exists applied_rate numeric;
 
 -- =====================================================================
 -- 접근 권한 판별 함수

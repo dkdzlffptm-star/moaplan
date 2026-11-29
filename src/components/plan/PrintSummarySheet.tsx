@@ -5,6 +5,7 @@ import { copyText, won } from '../../lib/format';
 import { dayCount, formatShort } from '../../lib/date';
 import { weekdayKo } from '../../lib/geo';
 import { useToast } from '../ui/Toast';
+import { useTranslate } from '../../lib/i18n';
 
 export function PrintSummarySheet({
   open,
@@ -20,6 +21,7 @@ export function PrintSummarySheet({
   totalSpent: number;
 }) {
   const toast = useToast();
+  const tr = useTranslate();
   const days = dayCount(plan.start_date, plan.end_date);
 
   const summaryText = () => {
@@ -40,14 +42,22 @@ export function PrintSummarySheet({
   };
 
   return (
-    <Sheet open={open} onClose={onClose} title="한 장 요약 일정표" subtitle="인쇄하거나 PDF로 저장해 가족·부모님께 공유하세요.">
+    <Sheet
+      open={open}
+      onClose={onClose}
+      title={tr('한 장 요약 일정표', 'One-page summary')}
+      subtitle={tr(
+        '인쇄하거나 PDF로 저장해 가족·부모님께 공유하세요.',
+        'Print it or save as a PDF to share with family.',
+      )}
+    >
       <div className="space-y-3 pb-2">
         <div className="print-area rounded-2xl border border-[#E5E8EB] bg-white p-4">
           <div className="mb-3 border-b border-[#F2F4F6] pb-3">
-            <p className="text-[10.5px] font-bold text-brand">모아플랜 (MoaPlan) 요약 일정표</p>
+            <p className="text-[10.5px] font-bold text-brand">{tr('모아플랜 (MoaPlan) 요약 일정표', 'MoaPlan summary')}</p>
             <h3 className="text-[17px] font-extrabold text-ink">{plan.title}</h3>
             <p className="text-[11px] text-ink-mute">
-              {plan.start_date} · {plan.destination || '장소 미정'}
+              {plan.start_date} · {plan.destination || tr('장소 미정', 'Destination TBD')}
             </p>
           </div>
 
@@ -66,7 +76,7 @@ export function PrintSummarySheet({
 
           {(plan.pinned_info ?? []).length > 0 && (
             <div className="mb-3 rounded-xl bg-amber-50/70 p-2.5 text-[11px]">
-              <strong>고정 공용 정보: </strong>
+              <strong>{tr('고정 공용 정보', 'Shared info')}: </strong>
               {plan.pinned_info.map((p) => `${p.label}(${p.value})`).join(' · ')}
             </div>
           )}
@@ -108,7 +118,7 @@ export function PrintSummarySheet({
             type="button"
             onClick={async () => {
               const ok = await copyText(summaryText());
-              toast.show(ok ? '전체 요약 텍스트를 복사했어요.' : '복사에 실패했어요.', ok ? 'success' : 'error');
+              toast.show(ok ? tr('전체 요약 텍스트를 복사했어요.', 'Summary text copied.') : tr('복사에 실패했어요.', 'Copy failed.'), ok ? 'success' : 'error');
             }}
             className="btn-ghost py-2.5 text-[12px]"
           >

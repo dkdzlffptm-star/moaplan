@@ -235,6 +235,8 @@ export interface GeneratedPlan {
   destination: string;
   summary: string;
   items: GeneratedItem[];
+  /** 실제 Gemini(Edge Function) 응답인지, 앱 내 규칙 기반 생성기 결과인지 */
+  source?: 'gemini' | 'local';
 }
 
 /** 커플·친구 공동 던져두기 보드 */

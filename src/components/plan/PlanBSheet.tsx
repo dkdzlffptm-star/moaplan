@@ -1,16 +1,11 @@
-import { useEffect, useState } from 'react';
-import { RefreshCw } from 'lucide-react';
-import type { ItemCategory, Plan, PlanItem } from '../../types';
+import { useEffect, useMemo, useState } from 'react';
+import { RefreshCw, Sparkles } from 'lucide-react';
+import type { Plan, PlanItem } from '../../types';
 import { Sheet } from '../ui/Sheet';
+import { dataMode } from '../../services/db';
+import { suggestPlanB, type PlanBOption } from '../../services/aiService';
 
 type Reason = 'rain' | 'waiting' | 'closed';
-
-interface PlanBOption {
-  placeName: string;
-  category: ItemCategory;
-  memo: string;
-  cost: number;
-}
 
 function optionsFor(plan: Plan, reason: Reason): PlanBOption[] {
   const dest = plan.destination || '근처';
@@ -49,11 +44,40 @@ export function PlanBSheet({
   onPick: (option: PlanBOption) => Promise<void> | void;
 }) {
   const [reason, setReason] = useState<Reason>('rain');
+  const [aiOptions, setAiOptions] = useState<PlanBOption[] | null>(null);
+  const [asking, setAsking] = useState(false);
+  const live = dataMode === 'supabase';
+
   useEffect(() => {
-    if (open) setReason('rain');
+    if (open) {
+      setReason('rain');
+      setAiOptions(null);
+    }
   }, [open]);
+
+  // 실서버 모드에서는 Gemini(plan-b)에게 현장 상황에 맞는 대체안을 물어본다. 실패하면 아래 규칙 기반 추천을 그대로 쓴다.
+  useEffect(() => {
+    if (!open || !item || !live) return;
+    let alive = true;
+    setAsking(true);
+    setAiOptions(null);
+    suggestPlanB({ placeName: item.title, destination: plan.destination || '', reason })
+      .then((options) => {
+        if (!alive) return;
+        if (options && options.length > 0) setAiOptions(options);
+      })
+      .finally(() => {
+        if (alive) setAsking(false);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [open, item, reason, live, plan.destination]);
+
+  const localOptions = useMemo(() => (item ? optionsFor(plan, reason) : []), [plan, reason, item]);
   if (!item) return null;
-  const options = optionsFor(plan, reason);
+  const options = aiOptions && aiOptions.length > 0 ? aiOptions : localOptions;
+  const fromAi = Boolean(aiOptions && aiOptions.length > 0);
 
   return (
     <Sheet
@@ -81,6 +105,12 @@ export function PlanBSheet({
             </button>
           ))}
         </div>
+        {live && (
+          <p className="flex items-center gap-1.5 text-[11px] font-semibold text-indigo-600">
+            <Sparkles size={12} />
+            {asking ? 'Gemini가 지금 상황에 맞는 대체안을 찾는 중…' : fromAi ? 'Gemini 추천 (실제 방문 전 영업 여부 확인)' : '앱 내 규칙 기반 추천'}
+          </p>
+        )}
         <div className="space-y-2">
           {options.map((opt) => (
             <div key={opt.placeName} className="flex items-center justify-between gap-2 rounded-2xl border border-[#E5E8EB] p-3">

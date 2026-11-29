@@ -5,6 +5,7 @@ import { Sheet } from '../ui/Sheet';
 import { useToast } from '../ui/Toast';
 import { compressImageFile } from '../../lib/photobook';
 import { copyText } from '../../lib/format';
+import { useTranslate } from '../../lib/i18n';
 
 export function VoucherSheet({
   open,
@@ -18,6 +19,7 @@ export function VoucherSheet({
   onSaved: (voucher: Voucher | null) => Promise<void> | void;
 }) {
   const toast = useToast();
+  const tr = useTranslate();
   const [code, setCode] = useState('');
   const [note, setNote] = useState('');
   const [img, setImg] = useState('');
@@ -139,7 +141,7 @@ export function VoucherSheet({
               type="button"
               onClick={async () => {
                 await onSaved(null);
-                toast.show('바우처를 지웠어요.');
+                toast.show(tr('바우처를 지웠어요.', 'Voucher deleted.'));
                 onClose();
               }}
               className="w-full rounded-xl bg-[#FFF1F2] py-2.5 text-[12.5px] font-bold text-[#D14343]"

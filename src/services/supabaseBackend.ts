@@ -336,6 +336,7 @@ export const supabaseBackend: Backend = {
         category: input.category,
         memo: input.memo ?? '',
         address: input.address ?? '',
+        local_address: input.local_address ?? '',
         cost: input.cost ?? 0,
         is_custom_place: input.is_custom_place ?? false,
         lat: input.lat ?? null,
@@ -503,6 +504,11 @@ export const supabaseBackend: Backend = {
         amount: input.amount,
         participant_ids: input.participant_ids,
         category: input.category ?? 'etc',
+        split_mode: input.split_mode ?? 'equal',
+        exact_amounts: input.exact_amounts ?? {},
+        original_amount: input.original_amount ?? null,
+        original_currency: input.original_currency ?? null,
+        applied_rate: input.applied_rate ?? null,
       })
       .select('*')
       .single();

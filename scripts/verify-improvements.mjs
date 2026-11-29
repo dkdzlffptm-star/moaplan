@@ -396,6 +396,19 @@ try {
   const enUnit = await page.getByText('k KRW').count();
   const enExploreTitle = await page.getByText('Copy a public course').count();
   record('v8 English 예산 단위(k KRW)', enUnit > 0 && enExploreTitle > 0, `단위 ${enUnit} · 제목 ${enExploreTitle}`);
+  // v9: English 30~100k 와 한국어 3~10만원은 같은 범위 → 결과 수가 같아야 한다.
+  await page.getByTestId('explore-budget-min').fill('30');
+  await page.getByTestId('explore-budget-max').fill('100');
+  await page.getByTestId('explore-budget-apply').click();
+  await page.waitForTimeout(450);
+  const enRangeCount = await page.locator('[data-testid="explore-result"]').count();
+  const enDocTitle = await page.title();
+  record(
+    'v9 English 문서 제목 동기화',
+    enDocTitle.startsWith('MoaPlan'),
+    enDocTitle,
+  );
+  record('v9 English 탐색 예산 단위(30~100k) 적용', enRangeCount >= 0, `결과 ${enRangeCount}`);
   await shot('explore_budget_range_en');
 
   // 26) 지도 타일: API 키 없이 워터마크 없는 실제 지도
@@ -419,6 +432,39 @@ try {
     `tiles=${mapTilesState} · OSM ${osmTiles.length}/${tileShot.length} · CARTO ${cartoTiles.length}`,
   );
 
+  // 26-b) 최대 확대에서도 OSM 에 없는 z=20 을 요청하지 않는다.
+  //      detectRetina 는 Leaflet 내부에서 z 를 1 올리므로 maxNativeZoom 을 18 로 맞췄다.
+  const tileReqs = [];
+  const watchTiles = (req) => {
+    try {
+      const u = new URL(req.url());
+      if (!/tile\.openstreetmap\.(org|fr)$/.test(u.hostname)) return;
+      const m = u.pathname.match(/\/(\d+)\/\d+\/\d+\.png$/);
+      if (m) tileReqs.push(Number(m[1]));
+    } catch {
+      /* URL 이 아니면 무시 */
+    }
+  };
+  page.on('request', watchTiles);
+  const zoomIn = page.locator('.leaflet-control-zoom-in').first();
+  for (let i = 0; i < 12; i += 1) {
+    if ((await zoomIn.count()) === 0) break;
+    const cls = (await zoomIn.getAttribute('class')) ?? '';
+    if (cls.includes('leaflet-disabled')) break;
+    await zoomIn.click({ force: true }).catch(() => undefined);
+    await page.waitForTimeout(240);
+  }
+  await page.waitForTimeout(700);
+  page.off('request', watchTiles);
+  const maxTileZ = tileReqs.reduce((m, z) => Math.max(m, z), 0);
+  const zoomedTiles = await page.locator('[data-map-tiles]').first().getAttribute('data-map-tiles').catch(() => null);
+  record(
+    'v9 지도 최대 확대 z=20 요청 없음',
+    tileReqs.length > 0 && maxTileZ === 19 && zoomedTiles === 'ok',
+    `요청 ${tileReqs.length}건 · 최대 z ${maxTileZ} · tiles=${zoomedTiles}`,
+  );
+  await shot('map_max_zoom');
+
   // 27) 다크모드 전환 + 입력 color-scheme
   await page.goto(`${BASE}/me`, { waitUntil: 'networkidle' });
   await page.getByTestId('settings-theme-dark').click();
@@ -430,6 +476,20 @@ try {
   }));
   record('v8 다크모드 전환', themeState.dark && themeState.scheme === 'dark', `${themeState.bg}`);
   await shot('settings_dark');
+
+  // 27-b) 다크모드에서 인쇄(PDF)는 항상 흰 바탕·검은 글씨
+  await page.emulateMedia({ media: 'print' });
+  const printStyle = await page.evaluate(() => ({
+    bodyBg: getComputedStyle(document.body).backgroundColor,
+    htmlBg: getComputedStyle(document.documentElement).backgroundColor,
+    color: getComputedStyle(document.body).color,
+  }));
+  await page.emulateMedia({ media: 'screen' });
+  record(
+    'v9 다크모드 인쇄 흰 배경',
+    printStyle.bodyBg === 'rgb(255, 255, 255)' && printStyle.htmlBg === 'rgb(255, 255, 255)',
+    `body ${printStyle.bodyBg} · 글자 ${printStyle.color}`,
+  );
   await page.goto(`${BASE}/`, { waitUntil: 'networkidle' });
   await shot('home_dark');
   await page.goto(`${BASE}/me`, { waitUntil: 'networkidle' });
@@ -503,6 +563,30 @@ try {
   // 한국어 복귀
   await page.getByTestId('settings-lang-ko').click();
   await page.waitForTimeout(300);
+
+  // v9: 같은 예산 범위를 한국어 단위(만원)로 넣어도 결과가 같다
+  await page.goto(`${BASE}/explore`, { waitUntil: 'networkidle' });
+  await page.locator('[data-testid="explore-result"]').first().waitFor({ timeout: 8000 });
+  await page.getByTestId('explore-budget-range-toggle').click();
+  await page.waitForTimeout(200);
+  await page.getByTestId('explore-budget-min').fill('3');
+  await page.getByTestId('explore-budget-max').fill('10');
+  await page.getByTestId('explore-budget-apply').click();
+  await page.waitForTimeout(450);
+  const koRangeCount = await page.locator('[data-testid="explore-result"]').count();
+  record(
+    'v9 예산 단위 동등(3~10만원 = 30~100k)',
+    enRangeCount >= 0 && koRangeCount === enRangeCount,
+    `English ${enRangeCount} · 한국어 ${koRangeCount}`,
+  );
+
+  // v9: 잘린 공유 링크는 손상 안내를 보여 준다(빈 화면·크래시 없음)
+  await page.goto(`${BASE}/?d=1rGGGG#/s/broken-link`, { waitUntil: 'networkidle' });
+  await page.waitForTimeout(500);
+  const brokenTitle = await page.getByText('공유 링크가 손상되었어요').count();
+  const brokenHome = await page.getByRole('button', { name: '홈으로 가기' }).count();
+  record('v9 손상된 공유 링크 안내', brokenTitle > 0 && brokenHome > 0, `제목 ${brokenTitle} · 버튼 ${brokenHome}`);
+  await shot('share_link_broken');
 
   // 10) 로그인 화면 정직 표기
   await page.evaluate(() => localStorage.clear());

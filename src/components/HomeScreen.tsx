@@ -47,16 +47,19 @@ function PlanCard({ plan, count, onOpen }: { plan: Plan; count: number; onOpen: 
   const cover = plan.cover_photo_id
     ? (plan.photos ?? []).find((p) => p.id === plan.cover_photo_id && p.data_url)
     : undefined;
+  // 저장소 정리 등으로 사진 데이터가 사라졌으면 깨진 이미지 대신 이모지를 보여 준다.
+  const [coverBroken, setCoverBroken] = useState(false);
   return (
     <button type="button" onClick={onOpen} className="card press w-full p-4 text-left">
       <div className="flex items-start gap-3.5">
         <div className="flex h-[54px] w-[54px] shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-[#EEF5FF] to-[#F4F0FF] text-[26px]">
-          {cover?.data_url ? (
+          {cover?.data_url && !coverBroken ? (
             <img
               src={cover.data_url}
               alt={cover.caption || plan.title}
               className="h-full w-full object-cover object-top"
               data-testid="plan-cover-thumb"
+              onError={() => setCoverBroken(true)}
             />
           ) : (
             plan.emoji

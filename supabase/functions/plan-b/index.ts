@@ -1,16 +1,16 @@
 // =====================================================================
-// 모아플랜 · 현장 플랜 B 대체 장소 추천 Edge Function (Gemini 2.5 Flash)
+// 모아플랜 · 현장 플랜 B 대체 장소 추천 Edge Function (Gemini 3.6 Flash · 폴백 체인)
 // 배포: supabase functions deploy plan-b --no-verify-jwt
 // 환경변수: supabase secrets set GEMINI_API_KEY=...
 // =====================================================================
+
+import { callGemini, firstText } from '../_shared/gemini.ts';
 
 const CORS_HEADERS: Record<string, string> = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
 };
-
-const MODEL = 'gemini-2.5-flash';
 
 const RESPONSE_SCHEMA = {
   type: 'OBJECT',
@@ -79,30 +79,23 @@ Deno.serve(async (req: Request) => {
 4. memo에는 대체 이유와 주의점을 한 문장으로.
 5. 모든 텍스트는 자연스러운 한국어, 응답은 지정된 JSON 스키마만.`;
 
-    const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${apiKey}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ role: 'user', parts: [{ text: prompt }] }],
-          generationConfig: {
-            temperature: 0.6,
-            maxOutputTokens: 1024,
-            responseMimeType: 'application/json',
-            responseSchema: RESPONSE_SCHEMA,
-          },
-        }),
+    const result = await callGemini(apiKey, {
+      contents: [{ role: 'user', parts: [{ text: prompt }] }],
+      generationConfig: {
+        temperature: 0.6,
+        maxOutputTokens: 1024,
+        thinkingConfig: { thinkingLevel: 'low' },
+        responseMimeType: 'application/json',
+        responseSchema: RESPONSE_SCHEMA,
       },
-    );
+    });
 
-    if (!res.ok) {
-      const detail = (await res.text()).slice(0, 500);
-      return json({ error: '대체 장소 추천에 실패했어요.', detail }, 502);
+    if (!result.ok) {
+      console.error('Gemini error', result.status, result.detail);
+      return json({ error: '대체 장소 추천에 실패했어요.', detail: result.detail }, 502);
     }
 
-    const data = await res.json();
-    const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+    const raw = firstText(result.data);
     if (!raw) return json({ error: 'AI 응답이 비어 있어요.' }, 502);
 
     const parsed = JSON.parse(raw);

@@ -45,6 +45,8 @@ export function setThemeMode(mode: ThemeMode) {
 }
 
 const listeners = new Set<(mode: ThemeMode) => void>();
+/** 시스템 테마 리스너를 한 번만 등록하기 위한 플래그(React StrictMode·HMR 중복 방지). */
+let systemListenerBound = false;
 
 export function onThemeChange(fn: (mode: ThemeMode) => void): () => void {
   listeners.add(fn);
@@ -57,12 +59,15 @@ export function onThemeChange(fn: (mode: ThemeMode) => void): () => void {
 export function initTheme(): ThemeMode {
   const saved = getThemeMode();
   applyTheme(saved);
-  try {
-    window.matchMedia?.('(prefers-color-scheme: dark)').addEventListener('change', () => {
-      if (getThemeMode() === 'system') applyTheme('system');
-    });
-  } catch {
-    /* 구형 브라우저는 무시 */
+  if (!systemListenerBound) {
+    systemListenerBound = true;
+    try {
+      window.matchMedia?.('(prefers-color-scheme: dark)').addEventListener('change', () => {
+        if (getThemeMode() === 'system') applyTheme('system');
+      });
+    } catch {
+      /* 구형 브라우저는 무시 */
+    }
   }
   return saved;
 }

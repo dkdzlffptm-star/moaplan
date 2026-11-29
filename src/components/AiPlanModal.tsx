@@ -3,11 +3,12 @@ import { Clock, MapPin, RefreshCw, Sparkles, Wand2 } from 'lucide-react';
 import { Sheet } from './ui/Sheet';
 import { Segmented } from './ui/Controls';
 import { useToast } from './ui/Toast';
-import { db } from '../services/db';
+import { db, dataMode } from '../services/db';
 import { generatePlan } from '../services/aiService';
 import { CATEGORY_META, type GeneratedPlan, type Plan, type PlanKind } from '../types';
 import { addDays, todayISO } from '../lib/date';
 import { won, wonCompact } from '../lib/format';
+import { useTranslate } from '../lib/i18n';
 
 const LINE_EXAMPLES = [
   '오사카 2박 3일 먹방 & 감성 여행',
@@ -44,6 +45,7 @@ export function AiPlanModal({
   onSaved: (plan: Plan) => void;
 }) {
   const toast = useToast();
+  const tr = useTranslate();
   const [tab, setTab] = useState<'line' | 'chat'>('line');
   const [text, setText] = useState('');
   const [kind, setKind] = useState<PlanKind>('travel');
@@ -92,7 +94,7 @@ export function AiPlanModal({
   const run = async () => {
     const input = text.trim();
     if (input.length < 4) {
-      toast.show('하고 싶은 일정을 조금 더 자세히 적어 주세요.', 'error');
+      toast.show(tr('하고 싶은 일정을 조금 더 자세히 적어 주세요.', 'Describe the plan a little more.'), 'error');
       return;
     }
     setLoading(true);
@@ -133,7 +135,7 @@ export function AiPlanModal({
           is_custom_place: false,
         });
       }
-      toast.show('AI 코스를 내 일정에 담았어요.', 'success');
+      toast.show(tr('AI 코스를 내 일정에 담았어요.', 'AI course added to your plans.'), 'success');
       onSaved(plan);
     } catch (error) {
       toast.show(error instanceof Error ? error.message : '일정을 저장하지 못했어요.', 'error');
@@ -171,7 +173,10 @@ export function AiPlanModal({
         <div className="animate-fade-up space-y-4">
           <div className="rounded-2xl bg-gradient-to-br from-[#EEF5FF] to-[#F5F1FF] p-4">
             <div className="flex items-center gap-1.5 text-[11.5px] font-bold text-brand">
-              <Sparkles size={13} /> AI가 만든 코스 <span className="rounded bg-white/70 px-1 py-0.5 text-[9px] font-bold text-ink-mute">데모</span>
+              <Sparkles size={13} /> AI가 만든 코스
+              <span className="rounded bg-white/70 px-1 py-0.5 text-[9px] font-bold text-ink-mute">
+                {result.source === 'gemini' ? 'Gemini' : '앱 내 생성기'}
+              </span>
             </div>
             <h3 className="mt-1.5 text-[18px] font-extrabold leading-snug text-ink">{result.title}</h3>
             <p className="mt-1.5 text-[12.5px] leading-relaxed text-ink-soft">{result.summary}</p>
@@ -319,8 +324,17 @@ export function AiPlanModal({
           <div className="flex items-start gap-2 rounded-xl bg-[#F7F8FA] p-3 text-[11.5px] leading-relaxed text-ink-mute">
             <Sparkles size={14} className="mt-0.5 shrink-0 text-brand" />
             <span>
-              지금은 데모라 기기 안 <strong className="font-bold text-ink-soft">규칙 기반 생성기</strong>로 코스를 만들어요. 조건·취향·실제
-              영업시간까지 반영하는 Gemini AI는 정식 출시 후 연결되며, 그때까지는 무료로 체험할 수 있어요.
+              {dataMode === 'supabase' ? (
+                <>
+                  <strong className="font-bold text-ink-soft">Gemini</strong>가 요청·취향·동선을 고려해 초안을 만들어요. 실제 영업시간·예약은 방문 전에
+                  한 번 더 확인해 주세요. 네트워크나 AI 사용량 문제로 응답이 없으면 앱 내 생성기가 대신 만들어요.
+                </>
+              ) : (
+                <>
+                  지금은 데모라 기기 안 <strong className="font-bold text-ink-soft">규칙 기반 생성기</strong>로 코스를 만들어요. 조건·취향·실제
+                  영업시간까지 반영하는 Gemini AI는 실서버 연결 후 동작합니다.
+                </>
+              )}
             </span>
           </div>
         </div>

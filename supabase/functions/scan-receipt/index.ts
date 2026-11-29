@@ -1,18 +1,18 @@
 // =====================================================================
-// 모아플랜 · 영수증/예약 캡처 인식 Edge Function (Gemini 2.5 Flash 비전)
+// 모아플랜 · 영수증/예약 캡처 인식 Edge Function (Gemini 3.6 Flash 비전 · 폴백 체인)
 // 배포: supabase functions deploy scan-receipt --no-verify-jwt
 // 환경변수: supabase secrets set GEMINI_API_KEY=...
 // 요청: { image: base64(데이터 URL 접두어 제외), mimeType: 'image/jpeg' }
 // 응답: { title, amount, category, note }
 // =====================================================================
 
+import { callGemini, firstText } from '../_shared/gemini.ts';
+
 const CORS_HEADERS: Record<string, string> = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
 };
-
-const MODEL = 'gemini-2.5-flash';
 
 const RESPONSE_SCHEMA = {
   type: 'OBJECT',
@@ -57,35 +57,28 @@ Deno.serve(async (req: Request) => {
 4. note: 날짜·결제수단·좌석 등 20자 이내 요약. 없으면 빈 문자열.
 읽을 수 없는 항목은 추측하지 말고 비워 둬. 응답은 지정된 JSON 스키마만.`;
 
-    const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${apiKey}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [
-            {
-              role: 'user',
-              parts: [{ text: prompt }, { inlineData: { mimeType, data: base64 } }],
-            },
-          ],
-          generationConfig: {
-            temperature: 0.2,
-            maxOutputTokens: 512,
-            responseMimeType: 'application/json',
-            responseSchema: RESPONSE_SCHEMA,
-          },
-        }),
+    const result = await callGemini(apiKey, {
+      contents: [
+        {
+          role: 'user',
+          parts: [{ text: prompt }, { inlineData: { mimeType, data: base64 } }],
+        },
+      ],
+      generationConfig: {
+        temperature: 0.2,
+        maxOutputTokens: 1024,
+        thinkingConfig: { thinkingLevel: 'low' },
+        responseMimeType: 'application/json',
+        responseSchema: RESPONSE_SCHEMA,
       },
-    );
+    });
 
-    if (!res.ok) {
-      const detail = (await res.text()).slice(0, 500);
-      return json({ error: '영수증 인식에 실패했어요.', detail }, 502);
+    if (!result.ok) {
+      console.error('Gemini error', result.status, result.detail);
+      return json({ error: '영수증 인식에 실패했어요.', detail: result.detail }, 502);
     }
 
-    const data = await res.json();
-    const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+    const raw = firstText(result.data);
     if (!raw) return json({ error: 'AI 응답이 비어 있어요.' }, 502);
 
     const parsed = JSON.parse(raw);

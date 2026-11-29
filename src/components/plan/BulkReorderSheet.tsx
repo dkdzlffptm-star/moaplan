@@ -5,6 +5,7 @@ import { Sheet } from '../ui/Sheet';
 import { useToast } from '../ui/Toast';
 import { dayDistanceKm, moveBlock, optimizeRoute, swapPosition } from '../../lib/geo';
 import { dayCount } from '../../lib/date';
+import { useTranslate } from '../../lib/i18n';
 
 export function BulkReorderSheet({
   open,
@@ -28,6 +29,7 @@ export function BulkReorderSheet({
   onSwapDays: (a: number, b: number) => Promise<void>;
 }) {
   const toast = useToast();
+  const tr = useTranslate();
   const days = dayCount(plan.start_date, plan.end_date);
   const [daySelected, setDaySelected] = useState<string[]>([]);
   const [crossSelected, setCrossSelected] = useState<string[]>([]);
@@ -68,7 +70,7 @@ export function BulkReorderSheet({
 
   const optimize = () => {
     if (dayItems.length <= 2) {
-      toast.show('최단 동선 정렬은 3곳 이상일 때 효과가 있어요.');
+      toast.show(tr('최단 동선 정렬은 3곳 이상일 때 효과가 있어요.', 'Shortest-route sorting works best with 3 or more places.'));
       return;
     }
     const before = dayDistanceKm(plan, dayItems);
@@ -199,7 +201,7 @@ export function BulkReorderSheet({
                 disabled={busy}
                 onClick={() => {
                   if (swapA === swapB) {
-                    toast.show('서로 다른 일자를 선택해 주세요.', 'error');
+                    toast.show(tr('서로 다른 일자를 선택해 주세요.', 'Pick two different days.'), 'error');
                     return;
                   }
                   void onSwapDays(swapA, swapB).then(() => {
@@ -266,7 +268,7 @@ export function BulkReorderSheet({
               disabled={busy}
               onClick={() => {
                 if (crossSelected.length === 0) {
-                  toast.show('이동할 장소를 먼저 체크해 주세요.', 'error');
+                  toast.show(tr('이동할 장소를 먼저 체크해 주세요.', 'Select the places to move first.'), 'error');
                   return;
                 }
                 void onMoveItems(crossSelected, targetDay).then(() => {
@@ -284,7 +286,7 @@ export function BulkReorderSheet({
               disabled={busy}
               onClick={() => {
                 if (crossSelected.length === 0) {
-                  toast.show('삭제할 장소를 먼저 체크해 주세요.', 'error');
+                  toast.show(tr('삭제할 장소를 먼저 체크해 주세요.', 'Select the places to delete first.'), 'error');
                   return;
                 }
                 void onDeleteItems(crossSelected).then(() => {
