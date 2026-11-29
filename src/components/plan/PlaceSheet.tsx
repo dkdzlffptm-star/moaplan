@@ -389,7 +389,7 @@ export function PlaceSheet({
     </Modal>
 
     {driverOpen && (
-      <div className="fixed inset-0 z-[95] flex flex-col bg-white" role="dialog" aria-modal="true" aria-label="기사님께 보여주기">
+      <div className="fixed inset-0 z-[980] flex flex-col bg-white" role="dialog" aria-modal="true" aria-label="기사님께 보여주기">
         <div className="flex items-center justify-between px-4 pb-2 pt-[calc(env(safe-area-inset-top,0px)+12px)]">
           <p className="text-[12px] font-bold text-ink-faint">기사님께 보여 주세요</p>
           <button

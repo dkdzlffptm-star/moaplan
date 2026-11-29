@@ -38,7 +38,7 @@ export function Sheet({ open, onClose, title, subtitle, children, footer }: Shee
   if (!open) return null;
 
   return createPortal(
-    <div className="fixed inset-0 z-[60] flex justify-center bg-[#0B1220]/45 animate-fade-in" onClick={onClose}>
+    <div className="fixed inset-0 z-[900] flex justify-center bg-[#0B1220]/45 animate-fade-in" onClick={onClose}>
       <div
         className="absolute bottom-0 flex max-h-[92dvh] w-full max-w-[480px] flex-col overflow-hidden rounded-t-[24px] bg-white shadow-sheet animate-sheet-up"
         onClick={(e) => e.stopPropagation()}

@@ -104,11 +104,13 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
         return;
       }
       setPlan(found);
-      const [list, memberList, expenseList] = await Promise.all([
+      const [rawList, memberList, expenseList] = await Promise.all([
         db.listItems(planId),
         db.listMembers(planId),
         db.listExpenses(planId),
       ]);
+      // 실행 취소 대기(5초) 중인 항목은 새로고침해도 되살리지 않는다.
+      const list = rawList.filter((item) => !pendingDeletes.current.has(item.id));
       setItems(list);
       setMembers(memberList);
       setExpenses(expenseList);
@@ -127,17 +129,31 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
   // (다른 탭의 storage 이벤트 + 15초 주기 갱신)
   useEffect(() => {
     const onStorage = (event: StorageEvent) => {
+      // 삭제 실행 취소 대기 중에는 새로고침하지 않는다(지운 카드가 되살아나지 않도록).
+      if (pendingDeletes.current.size > 0) return;
       if (!event.key || event.key.startsWith('moaplan.demo.state')) void load();
     };
     window.addEventListener('storage', onStorage);
     const timer = window.setInterval(() => {
-      if (document.visibilityState === 'visible') void load();
+      if (document.visibilityState === 'visible' && pendingDeletes.current.size === 0) void load();
     }, 15000);
     return () => {
       window.removeEventListener('storage', onStorage);
       window.clearInterval(timer);
     };
   }, [load]);
+
+  // 화면을 떠나면 대기 중인 삭제를 바로 저장한다(되살아남 방지).
+  useEffect(() => {
+    const pending = pendingDeletes.current;
+    return () => {
+      pending.forEach((timer, id) => {
+        window.clearTimeout(timer);
+        void db.deleteItem(id);
+      });
+      pending.clear();
+    };
+  }, []);
 
   const days = plan ? dayCount(plan.start_date, plan.end_date) : 1;
 
@@ -918,8 +934,8 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
         <div className="space-y-3 pb-2">
           {dataMode === 'demo' && (
             <p className="rounded-xl bg-[#FFF9EC] p-2.5 text-[10px] leading-relaxed text-[#7A5A12]" data-testid="share-demo-note">
-              데모에서는 링크를 연 기기가 같을 때만 약속 라이브가 실시간 반영돼요. 정식 출시 후에는 초대 링크로 다른 폰에서도 함께 보고
-              상태가 자동으로 반영됩니다.
+              링크에는 일정이 함께 담겨 <strong>다른 폰에서도 바로 열려요.</strong> 좋아요·약속 라이브 실시간 반영은 지금은 같은
+              기기에서만 되고, 정식 출시 후 서버 연결로 다른 폰에서도 자동 반영됩니다.
             </p>
           )}
           <div className="rounded-2xl border border-brand-100 bg-brand-50/40 p-3" data-testid="share-guest-panel">

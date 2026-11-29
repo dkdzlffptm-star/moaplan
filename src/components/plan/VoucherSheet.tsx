@@ -151,7 +151,7 @@ export function VoucherSheet({
       </Sheet>
 
       {zoomOpen && (
-        <div className="fixed inset-0 z-[95] flex flex-col bg-white" role="dialog" aria-modal="true" aria-label="바우처 크게 보기">
+        <div className="fixed inset-0 z-[980] flex flex-col bg-white" role="dialog" aria-modal="true" aria-label="바우처 크게 보기">
           <div className="flex items-center justify-between px-4 pb-2 pt-[calc(env(safe-area-inset-top,0px)+12px)]">
             <div className="min-w-0">
               <p className="truncate text-[14px] font-extrabold text-ink">{item.title}</p>

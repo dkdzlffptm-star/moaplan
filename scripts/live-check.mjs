@@ -131,6 +131,9 @@ try {
   const beforeDel = await page.locator('[data-item-id]').count();
   await page.getByTestId('timeline-item-delete').first().click();
   await page.getByTestId('toast-action').waitFor({ timeout: 5000 });
+  await page
+    .waitForFunction((n) => document.querySelectorAll('[data-item-id]').length === n - 1, beforeDel, { timeout: 5000 })
+    .catch(() => undefined);
   const afterDel = await page.locator('[data-item-id]').count();
   await page.getByTestId('toast-action').click();
   await page.waitForTimeout(400);

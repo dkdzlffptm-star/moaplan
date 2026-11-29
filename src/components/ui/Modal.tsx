@@ -39,7 +39,7 @@ export function Modal({ open, onClose, children, label, dismissable = true }: Mo
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[70] flex items-center justify-center bg-[#0B1220]/50 px-5 animate-fade-in"
+      className="fixed inset-0 z-[940] flex items-center justify-center bg-[#0B1220]/50 px-5 animate-fade-in"
       onClick={() => dismissable && onClose()}
     >
       <div
