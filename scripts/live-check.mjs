@@ -236,7 +236,7 @@ try {
   await page.getByTestId('explore-budget-apply').click();
   await page.waitForTimeout(600);
   const liveRangeEmpty = await page.getByTestId('explore-empty').count();
-  const liveRangeChip = (await page.getByTestId('explore-budget-range-toggle').innerText()).replace(/\s+/g, '');
+  const liveRangeChip = (await page.getByTestId('explore-count').innerText()).replace(/\s+/g, '');
   await shot('explore_budget_range');
   record('라이브 예산 범위 직접 입력', liveRangeEmpty > 0 && liveRangeChip.includes('200~300만원'), liveRangeChip);
 

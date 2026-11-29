@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   ChevronLeft,
   Compass,
@@ -131,8 +131,7 @@ export function ExploreScreen({ onBack }: { onBack: () => void }) {
   const minWon = unitToWon(minMan, lang);
   const maxWon = unitToWon(maxMan, lang);
   const rangeActive = minWon !== null || maxWon !== null;
-  /** 범위 칩이 좁은 화면에서 잘리지 않도록 활성화되면 그 칩이 보이게 스크롤한다. */
-  const rangeChipRef = useRef<HTMLButtonElement | null>(null);
+
 
   useEffect(() => {
     try {
@@ -269,11 +268,6 @@ export function ExploreScreen({ onBack }: { onBack: () => void }) {
     return '';
   })();
 
-  useEffect(() => {
-    if (!rangeActive) return;
-    rangeChipRef.current?.scrollIntoView({ inline: 'nearest', block: 'nearest' });
-  }, [rangeActive, rangeLabel]);
-
   const clone = async (tpl: PublicTemplate) => {
     setCloning(tpl.id);
     try {
@@ -400,14 +394,13 @@ export function ExploreScreen({ onBack }: { onBack: () => void }) {
                 onClick={() => setRangeOpen((prev) => !prev)}
                 aria-pressed={rangeActive}
                 aria-expanded={rangeOpen}
-                ref={rangeChipRef}
                 data-testid="explore-budget-range-toggle"
                 className={`flex shrink-0 items-center gap-0.5 rounded-lg px-2 py-1 text-[10.5px] font-semibold ${
                   rangeActive ? 'bg-brand text-white' : 'border border-[#E5E8EB] bg-white text-ink-soft'
                 }`}
               >
                 <SlidersHorizontal size={10} />
-                {rangeActive ? rangeLabel : tr('직접 입력', 'Custom')}
+                {tr('직접 입력', 'Custom')}
               </button>
             </div>
           </div>
@@ -470,6 +463,7 @@ export function ExploreScreen({ onBack }: { onBack: () => void }) {
         <div className="mt-2 flex items-center justify-between gap-2">
           <p className="min-w-0 truncate text-[10.5px] font-semibold text-ink-mute" data-testid="explore-count">
             {tr('코스 {n}개', '{n} courses', { n: filtered.length })}
+            {rangeActive && <span className="ml-1 text-brand">· {rangeLabel}</span>}
             {filtering && <span className="ml-1 text-brand">· {tr('필터 적용 중', 'filtered')}</span>}
           </p>
           <select
