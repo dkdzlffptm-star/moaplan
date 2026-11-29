@@ -39,6 +39,23 @@ try {
   }
   record('라이브 첫 화면', (await page.locator('body').innerText()).includes('모아플랜'));
 
+  // 2026-11-29부터 라이브는 실서버(Supabase) 모드입니다. 이 스크립트의 나머지 단계는
+  // 데모 모드의 샘플 일정(성수동·오사카·제주)을 전제하므로, 실서버 모드에서는 건너뜁니다.
+  // 실서버 라이브 검증: VERIFY_LIVE=1 VERIFY_BASE=https://dkdzlffptm-star.github.io/moaplan npm run verify:backend
+  await page.goto(`${BASE}/#/me`, { waitUntil: 'networkidle' });
+  await page.waitForTimeout(1500);
+  const liveMode = (await page.locator('body').innerText()).includes('Supabase 연결됨');
+  if (liveMode) {
+    record('라이브가 실서버(Supabase) 모드 → 데모 전제 검증은 건너뜀', true, 'verify:backend 로 라이브 검증');
+    console.log('\n※ 이 라이브 배포는 실서버 모드입니다. 라이브 연동 검증은 아래를 쓰세요:');
+    console.log('   VERIFY_LIVE=1 VERIFY_BASE=' + BASE + ' npm run verify:backend\n');
+    await page.screenshot({ path: path.join(ROOT, 'live_supabase_mode.png') });
+    await browser.close();
+    process.exit(0);
+  }
+  await page.goto(`${BASE}/`, { waitUntil: 'networkidle' });
+  await page.getByText('AI 10초 코스 생성').first().waitFor({ timeout: 15000 });
+
   await page.getByText('성수동 토요일 데이트 코스', { exact: false }).first().click();
   await page.waitForTimeout(1200);
   await page.locator('[data-map-tiles="ok"]').first().waitFor({ timeout: 15000 }).catch(() => undefined);

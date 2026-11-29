@@ -292,6 +292,7 @@ npm run build                 # 실서버 모드 빌드(.env 필요)
 npm run verify:backend        # 로컬 preview(4188)에서 익명 로그인 → Gemini 코스 생성 → 저장 → 새로고침 유지 → 공유 링크 → 영수증 비전 인식
 VERIFY_LIVE=1 VERIFY_BASE=https://dkdzlffptm-star.github.io/moaplan npm run verify:backend   # 라이브 검증
 npm run verify:demo           # 데모(localStorage) 모드 회귀 스위트: verify:ui + verify:qa + verify:pages
+npm run verify:live           # 데모 전제 라이브 점검 — 라이브가 실서버 모드이면 안내만 출력하고 건너뜀(위 verify:backend 사용)
 ```
 > `verify:ui`·`verify:qa`·`verify:pages` 는 **샘플 데이터가 있는 데모 모드** 전제입니다. 실서버 모드 빌드에서 그대로 돌리면 샘플 일정이 없어 실패하므로, 회귀 검증은 `npm run verify:demo`(환경변수를 비워 데모로 빌드)로 돌립니다.
 
