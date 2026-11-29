@@ -6,6 +6,7 @@ import {
   FileDown,
   Globe2,
   Images,
+  LogOut,
   ListChecks,
   MapPin,
   MoreVertical,
@@ -46,6 +47,7 @@ import { navigate, shareUrl } from '../../lib/router';
 import { encodeShareSnapshot } from '../../lib/sharePayload';
 import { usePro } from '../../lib/pro';
 import { t, useLang, useTranslate } from '../../lib/i18n';
+import { GUEST_TO_LIVE, liveStatusOf, nextLiveState, type LivePerson } from '../../lib/liveStatus';
 import { GUEST_STATUS_META } from '../../types';
 import type { AppUser, Expense, Member, Plan, PlanItem, PlanPhoto, Voucher } from '../../types';
 import type { PlanPatch } from '../../services/types';
@@ -83,6 +85,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
   const [moreOpen, setMoreOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [leaveOpen, setLeaveOpen] = useState(false);
   const [placeOpen, setPlaceOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<PlanItem | null>(null);
   const [bulkOpen, setBulkOpen] = useState(false);
@@ -238,6 +241,51 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
     const memberName = members.find((member) => member.is_me)?.name;
     return { id: user.id, name: memberName || user.name };
   }, [members, user.id, user.name]);
+  /** 이 일정의 주최자(나)인지 — 주최자만 일정 삭제·링크 재발급·멤버 내보내기를 할 수 있다. */
+  const isOwner = Boolean(
+    plan && (plan.owner_id === user.id || members.some((member) => member.is_me && member.is_owner)),
+  );
+  /**
+   * 약속 라이브 참여자 — 사람 단위(user_id)로 합쳐서 계산한다.
+   * 위 '내 상태'는 항상 로그인한 본인, 아래 '함께하는 멤버'는 본인을 뺀 나머지.
+   * (이름 키를 그대로 쓰면 본인/주최자 시점이 뒤집히고 동명이인이 섞인다.)
+   */
+  const livePeople = useMemo<LivePerson[]>(() => {
+    const guests = plan?.share_guests ?? [];
+    const guestByName = new Map(guests.map((guest) => [guest.name, guest]));
+    const selfMember = members.find((member) => member.is_me);
+    const rows: LivePerson[] = members.map((member) => {
+      const guest = guestByName.get(member.name);
+      const key = member.user_id || member.name;
+      const status =
+        liveStatusOf(plan?.live_status, [member.user_id, member.name]) ??
+        (guest ? GUEST_TO_LIVE[guest.status] : '준비중');
+      return {
+        key,
+        userId: member.user_id ?? null,
+        name: member.name,
+        isMe: Boolean(member.is_me) || (!selfMember && member.name === user.name),
+        status,
+        guest,
+      };
+    });
+    // 계정 없이 이름만 등록된 지인(참여자 행이 없는 초대)도 함께 보여 준다.
+    const memberNamesSet = new Set(members.map((member) => member.name));
+    for (const guest of guests) {
+      if (memberNamesSet.has(guest.name)) continue;
+      rows.push({
+        key: guest.name,
+        userId: null,
+        name: guest.name,
+        isMe: false,
+        status: liveStatusOf(plan?.live_status, [guest.name]) ?? GUEST_TO_LIVE[guest.status],
+        guest,
+      });
+    }
+    return rows;
+  }, [members, plan, user.name]);
+  const liveSelf = useMemo(() => livePeople.find((person) => person.isMe) ?? null, [livePeople]);
+  const liveOthers = useMemo(() => livePeople.filter((person) => !person.isMe), [livePeople]);
   const participants = useMemo(() => {
     const names = [...members.map((m) => m.name), ...(plan?.share_guests ?? []).map((g) => g.name)];
     return [...new Set(names.filter(Boolean))];
@@ -439,21 +487,21 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
     toast.show(`${guest.name}님 상태를 '${next === 'shared' ? '공유됨 · 확인 대기' : next === 'confirmed' ? '확인함' : next === 'moving' ? '이동 중' : '도착'}'으로 바꿨어요.`);
   };
 
-  const cycleLive = (name: string) => {
+  const cycleLive = (person: LivePerson) => {
     if (!plan) return;
-    const states = ['준비중', '출발함', '도착완료'];
-    const current = plan.live_status?.[name] ?? '준비중';
-    const next = states[(states.indexOf(current) + 1) % states.length];
+    const next = nextLiveState(person.status);
     void (async () => {
       try {
         // 행 전체를 덮어쓰지 않고 이 사람 상태만 서버에서 갱신한다(서로의 상태를 지우지 않도록).
-        const live = await db.setLiveStatus(plan.id, name, next);
+        const live = await db.setLiveStatus(plan.id, { userId: person.userId ?? null, name: person.name }, next);
         setPlan((prev) => (prev ? { ...prev, live_status: live } : prev));
       } catch (error) {
         toast.show(error instanceof Error ? error.message : '상태를 바꾸지 못했어요.', 'error');
       }
     })();
-    toast.show(`${name}님 상태: ${next}`);
+    // 이름만 등록된 지인은 초대 목록의 상태도 같이 옮겨 준다.
+    if (person.guest) cycleGuest(person.guest.id);
+    toast.show(`${person.isMe ? '내' : `${person.name}님`} 상태: ${next}`);
   };
 
   const votePoll = (pollId: string, optionIds: string[]) => {
@@ -683,6 +731,45 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
     }
   };
 
+  /** 초대받은 일정에서 스스로 나간다(주최자는 나갈 수 없다). */
+  const leaveThisPlan = async () => {
+    if (!plan) return;
+    try {
+      await db.leavePlan(plan.id);
+      setLeaveOpen(false);
+      toast.show(t('plan.leaveDone'));
+      navigate('/');
+    } catch (error) {
+      toast.show(error instanceof Error ? error.message : '나가지 못했어요.', 'error');
+    }
+  };
+
+  /** 주최자: 초대 링크를 새로 발급해 예전 링크를 무효화한다. */
+  const rotateLink = async () => {
+    if (!plan) return;
+    try {
+      const slug = await db.rotateShareSlug(plan.id);
+      setShareLink(await buildShareLink(slug));
+      await load();
+      toast.show(t('plan.rotateDone'), 'success');
+    } catch (error) {
+      toast.show(error instanceof Error ? error.message : '링크를 다시 만들지 못했어요.', 'error');
+    }
+  };
+
+  /** 주최자: 참여자를 일정에서 내보낸다. */
+  const kickMember = async (userId: string, name: string) => {
+    if (!plan) return;
+    try {
+      const updated = await db.removeMember(plan.id, userId);
+      setPlan(updated);
+      await load();
+      toast.show(t('plan.removeMemberDone', { name }));
+    } catch (error) {
+      toast.show(error instanceof Error ? error.message : '내보내지 못했어요.', 'error');
+    }
+  };
+
   if (notFound) {
     return (
       <div className="app-shell items-center justify-center px-6">
@@ -735,7 +822,11 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
     onOpenMapPicker: () => setMapPickerOpen(true),
     onOpenBulk: () => setBulkOpen(true),
     onShift: (delta: number) => void shiftTime(delta),
-    onCycleLive: cycleLive,
+    onCycleSelf: () => {
+      if (liveSelf) cycleLive(liveSelf);
+    },
+    onCycleOther: (person: LivePerson) => cycleLive(person),
+    canEditOthers: isOwner,
     onCycleGuest: cycleGuest,
     onToggleLive: () => setShowLive((v) => !v),
     onToggleMap: () => setShowMap((v) => !v),
@@ -772,26 +863,35 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
           </button>
         </div>
 
-        <div className="mt-1.5 flex items-center justify-between gap-2 px-2">
-          <span className="flex min-w-0 items-center gap-1 text-[11px] font-medium text-ink-mute">
+        <div className="mt-1.5 flex items-center justify-between gap-1.5 px-2">
+          <span className="flex min-w-0 flex-1 items-center gap-1 text-[11px] font-medium text-ink-mute">
             <MapPin size={11} className="shrink-0" />
             <span className="truncate">{plan.destination || t('plan.destEmpty')}</span>
             <span className="text-ink-faint">·</span>
-            <span className={`shrink-0 font-bold ${plan.kind === 'travel' ? 'text-brand' : 'text-[#0F8A4B]'}`}>
-              {plan.is_public_template ? t('plan.publicCourse') : t('plan.myPlan')}
+            <span
+              className={`shrink-0 whitespace-nowrap font-bold ${
+                plan.is_public_template ? 'text-[#6A4DD1]' : plan.kind === 'travel' ? 'text-brand' : 'text-[#0F8A4B]'
+              }`}
+              data-testid="plan-owner-badge"
+            >
+              {plan.is_public_template
+                ? t('plan.publicCourse')
+                : isOwner
+                  ? t('plan.myPlan')
+                  : t('plan.sharedPlan')}
             </span>
           </span>
-          <div className="flex shrink-0 items-center gap-1.5">
+          <div className="flex shrink-0 items-center gap-1">
             <button
               type="button"
               onClick={() => setShowLive((v) => !v)}
-              className={`rounded-lg border px-2 py-1 text-[10.5px] font-bold ${
+              className={`shrink-0 rounded-lg border px-2 py-1 text-[10.5px] font-bold ${
                 showLive ? 'border-rose-200 bg-rose-50 text-rose-600' : 'border-[#E5E8EB] bg-white text-ink-mute'
               }`}
             >
               {t('plan.livePromise')}
             </button>
-            <label className="flex items-center gap-1 text-[11px] font-semibold text-ink-soft">
+            <label className="flex shrink-0 items-center gap-1 whitespace-nowrap text-[11px] font-semibold text-ink-soft">
               {t('plan.travelMode')}
               <Switch checked={plan.travel_mode} onChange={toggleTravel} label={t('plan.travelMode')} />
             </label>
@@ -853,7 +953,9 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
             loading={loading}
             showLive={showLive}
             showMap={showMap}
-            memberNames={memberNames.length > 0 ? memberNames : [plan.live_status ? Object.keys(plan.live_status)[0] ?? '나' : '나']}
+            liveSelf={liveSelf}
+            liveOthers={liveOthers}
+            canEditOthers={isOwner}
             participants={participants.length > 0 ? participants : [user.name]}
             me={pollVoter}
             voterOptions={dataMode === 'demo' ? (participants.length > 0 ? participants : [user.name]) : undefined}
@@ -1137,14 +1239,66 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
             </button>
           </div>
 
-          <button
-            type="button"
-            className="btn-primary py-3 text-[13px]"
-            onClick={() => setPublishOpen(true)}
-            data-testid="publish-preview-open"
-          >
-            {plan.is_public_template ? '공개 코스로 발행됨 · 미리보기 후 다시 발행' : '내 코스를 공개 템플릿으로 발행하기'}
-          </button>
+          {isOwner && (
+            <div className="rounded-2xl border border-[#EEF1F5] p-3" data-testid="share-owner-controls">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="text-[12.5px] font-extrabold text-ink">{t('plan.membersTitle')}</p>
+                  <p className="mt-0.5 text-[10.5px] leading-relaxed text-ink-mute">
+                    링크를 다시 만들면 예전 링크는 바로 막혀요. 내보낸 사람은 이 일정에서 빠져요.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => void rotateLink()}
+                  className="shrink-0 rounded-xl border border-brand-200 bg-brand-50 px-2.5 py-2 text-[11px] font-bold text-brand"
+                  data-testid="share-rotate-link"
+                >
+                  {t('plan.rotateLink')}
+                </button>
+              </div>
+              <div className="mt-2 space-y-1">
+                {liveOthers.map((person) => (
+                  <div key={person.key} className="flex items-center gap-1.5 rounded-lg bg-[#F7F8FA] px-2 py-1.5">
+                    <span className="min-w-0 flex-1 truncate text-[11.5px] font-semibold text-ink">
+                      {person.name}
+                      {!person.guest && !members.some((m) => m.name === person.name && m.user_id) && (
+                        <span className="ml-1 text-[10px] font-normal text-ink-faint">· 초대만 보냄</span>
+                      )}
+                    </span>
+                    <span className="chip border-[#E5E8EB] bg-white text-[9.5px] text-ink-soft">{person.status}</span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const member = members.find((m) => m.name === person.name && m.user_id);
+                        if (member?.user_id) void kickMember(member.user_id, person.name);
+                        else if (person.guest) void removeGuest(person.guest.id);
+                      }}
+                      className="shrink-0 rounded px-1.5 py-0.5 text-[10px] font-bold text-[#D14343] active:bg-[#FFF1F2]"
+                      aria-label={`${person.name} ${t('plan.removeMember')}`}
+                      data-testid="share-remove-member"
+                    >
+                      {t('plan.removeMember')}
+                    </button>
+                  </div>
+                ))}
+                {liveOthers.length === 0 && (
+                  <p className="py-1 text-[11px] text-ink-faint">아직 함께하는 사람이 없어요. 위 링크를 보내 보세요.</p>
+                )}
+              </div>
+            </div>
+          )}
+
+          {isOwner && (
+            <button
+              type="button"
+              className="btn-primary py-3 text-[13px]"
+              onClick={() => setPublishOpen(true)}
+              data-testid="publish-preview-open"
+            >
+              {plan.is_public_template ? '공개 코스로 발행됨 · 미리보기 후 다시 발행' : '내 코스를 공개 템플릿으로 발행하기'}
+            </button>
+          )}
           <button
             type="button"
             className="btn-ghost w-full py-3 text-[13px]"
@@ -1173,7 +1327,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
             공유 페이지 미리 보기
           </button>
 
-          <div className="flex items-center justify-between rounded-xl border border-[#EEF1F5] p-3">
+          <div className={`flex items-center justify-between rounded-xl border border-[#EEF1F5] p-3 ${isOwner ? '' : 'hidden'}`}>
             <div>
               <p className="text-[12.5px] font-semibold text-ink">공개 링크 사용</p>
               <p className="mt-0.5 text-[11px] text-ink-mute">끄면 공유 페이지 접근이 바로 차단돼요.</p>
@@ -1277,17 +1431,33 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
             <MapPin size={17} className="text-ink-soft" />
             <span className="text-[13.5px] font-semibold text-ink">{showMap ? '동선 지도 접기' : '동선 지도 열기'}</span>
           </button>
-          <button
-            type="button"
-            onClick={() => {
-              setMoreOpen(false);
-              setDeleteOpen(true);
-            }}
-            className="flex w-full items-center gap-3 rounded-xl p-3 text-left active:bg-[#FFF1F2]"
-          >
-            <Trash2 size={17} className="text-[#D14343]" />
-            <span className="text-[13.5px] font-semibold text-[#D14343]">일정 삭제</span>
-          </button>
+          {isOwner ? (
+            <button
+              type="button"
+              onClick={() => {
+                setMoreOpen(false);
+                setDeleteOpen(true);
+              }}
+              className="flex w-full items-center gap-3 rounded-xl p-3 text-left active:bg-[#FFF1F2]"
+              data-testid="more-delete-plan"
+            >
+              <Trash2 size={17} className="text-[#D14343]" />
+              <span className="text-[13.5px] font-semibold text-[#D14343]">일정 삭제</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                setMoreOpen(false);
+                setLeaveOpen(true);
+              }}
+              className="flex w-full items-center gap-3 rounded-xl p-3 text-left active:bg-[#FFF1F2]"
+              data-testid="more-leave-plan"
+            >
+              <LogOut size={17} className="text-[#D14343]" />
+              <span className="text-[13.5px] font-semibold text-[#D14343]">{t('plan.leave')}</span>
+            </button>
+          )}
         </div>
       </Sheet>
 
@@ -1303,6 +1473,29 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
           toast.show(tr('일정 정보를 저장했어요.', 'Plan details saved.'), 'success');
         }}
       />
+
+      <Modal open={leaveOpen} onClose={() => setLeaveOpen(false)} label="일정에서 나가기 확인">
+        <div className="flex flex-col items-center text-center">
+          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#FFF1F2] text-[#D14343]">
+            <LogOut size={22} />
+          </span>
+          <h2 className="mt-3 text-[17px] font-bold text-ink">{t('plan.leaveTitle')}</h2>
+          <p className="mt-1.5 text-[12.5px] leading-relaxed text-ink-mute">{t('plan.leaveBody')}</p>
+          <div className="mt-5 flex w-full gap-2">
+            <button type="button" className="btn-ghost flex-1" onClick={() => setLeaveOpen(false)}>
+              <X size={15} /> 취소
+            </button>
+            <button
+              type="button"
+              className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#D14343] py-3 text-[14px] font-bold text-white"
+              onClick={() => void leaveThisPlan()}
+              data-testid="leave-confirm"
+            >
+              <LogOut size={15} /> {t('plan.leave')}
+            </button>
+          </div>
+        </div>
+      </Modal>
 
       <Modal open={deleteOpen} onClose={() => setDeleteOpen(false)} label="일정 삭제 확인">
         <div className="flex flex-col items-center text-center">

@@ -37,6 +37,7 @@ import { RouteMap } from './RouteMap';
 import { FlightCards, PinnedInfoCard } from './FlightCards';
 import { PollCards } from './PollCard';
 import { LiveBar } from './LiveBar';
+import type { LivePerson } from '../../lib/liveStatus';
 
 function mapUrl(kind: 'kakao' | 'google', query: string, coords?: { lat: number; lng: number } | null): string {
   if (coords) {
@@ -66,7 +67,9 @@ interface TimelineActions {
   onOpenMapPicker: () => void;
   onOpenBulk: () => void;
   onShift: (delta: number) => void;
-  onCycleLive: (name: string) => void;
+  onCycleSelf: () => void;
+  onCycleOther: (person: LivePerson) => void;
+  canEditOthers: boolean;
   onCycleGuest: (guestId: string) => void;
   onToggleLive: () => void;
   onToggleMap: () => void;
@@ -247,7 +250,9 @@ export function TimelineTab({
   loading,
   showLive,
   showMap,
-  memberNames,
+  liveSelf,
+  liveOthers,
+  canEditOthers,
   participants,
   me,
   voterOptions,
@@ -264,7 +269,9 @@ export function TimelineTab({
   loading: boolean;
   showLive: boolean;
   showMap: boolean;
-  memberNames: string[];
+  liveSelf: LivePerson | null;
+  liveOthers: LivePerson[];
+  canEditOthers: boolean;
   participants: string[];
   me: Voter;
   voterOptions?: string[];
@@ -318,40 +325,80 @@ export function TimelineTab({
       {showLive && (
         <LiveBar
           plan={plan}
-          members={memberNames}
-          guests={plan.share_guests ?? []}
-          onCycle={actions.onCycleLive}
-          onCycleGuest={actions.onCycleGuest}
+          self={liveSelf}
+          others={liveOthers}
+          canEditOthers={canEditOthers}
+          onCycleSelf={actions.onCycleSelf}
+          onCycleOther={actions.onCycleOther}
           onShift={actions.onShift}
         />
       )}
 
-      <FlightCards plan={plan} onAdd={actions.onAddFlight} onDelete={actions.onDeleteFlight} onCopy={actions.onCopy} />
+      {/* 비어 있는 항공편·고정 정보·투표는 큰 점선 박스 대신 1줄 칩으로 — 첫 화면에 Day 타임라인이 바로 보이도록 */}
+      {(() => {
+        const flights = plan.flights ?? [];
+        const pinned = plan.pinned_info ?? [];
+        const polls = plan.polls ?? [];
+        const chips: { key: string; label: string; testId: string; onClick: () => void }[] = [];
+        if (flights.length === 0) {
+          chips.push({
+            key: 'flight',
+            label: getLang() === 'en' ? '+ Flight' : '+ 항공편',
+            testId: 'quick-chip-flight',
+            onClick: actions.onAddFlight,
+          });
+        }
+        if (pinned.length === 0) {
+          chips.push({
+            key: 'pinned',
+            label: getLang() === 'en' ? '+ Shared info' : '+ 고정 정보',
+            testId: 'quick-chip-pinned',
+            onClick: actions.onEditPinned,
+          });
+        }
+        if (polls.length === 0) {
+          chips.push({
+            key: 'poll',
+            label: getLang() === 'en' ? '+ New poll' : '+ 새 투표',
+            testId: 'quick-chip-poll',
+            onClick: actions.onCreatePoll,
+          });
+        }
+        if (chips.length === 0) return null;
+        return (
+          <div className="flex flex-wrap items-center gap-1.5" data-testid="quick-chips">
+            {chips.map((chip) => (
+              <button
+                key={chip.key}
+                type="button"
+                onClick={chip.onClick}
+                className="inline-flex items-center gap-1 rounded-full border border-[#E1E6EC] bg-white px-2.5 py-1 text-[11px] font-bold text-ink-soft active:bg-[#F7F8FA]"
+                data-testid={chip.testId}
+              >
+                <Plus size={11} className="text-brand" /> {chip.label.replace('+ ', '')}
+              </button>
+            ))}
+          </div>
+        );
+      })()}
 
-      <PinnedInfoCard plan={plan} onEdit={actions.onEditPinned} onCopy={actions.onCopy} />
+      <FlightCards plan={plan} onAdd={actions.onAddFlight} onDelete={actions.onDeleteFlight} onCopy={actions.onCopy} hideWhenEmpty />
 
-      <PollCards
-        plan={plan}
-        day={dayIndex}
-        participants={participants}
-        me={me}
-        voterOptions={voterOptions}
-        onSwitchVoter={onSwitchVoter}
-        days={days}
-        onVote={actions.onVotePoll}
-        onToggleClosed={actions.onTogglePollClosed}
-        onConfirmWinner={actions.onConfirmPoll}
-        onCreate={actions.onCreatePoll}
-      />
+      <PinnedInfoCard plan={plan} onEdit={actions.onEditPinned} onCopy={actions.onCopy} hideWhenEmpty />
 
-      {local.length > 0 && (
-        <RouteMap
+      {(plan.polls ?? []).length > 0 && (
+        <PollCards
           plan={plan}
-          items={local}
           day={dayIndex}
-          show={showMap}
-          onToggle={actions.onToggleMap}
-          onAddPlace={actions.onOpenMapPicker}
+          participants={participants}
+          me={me}
+          voterOptions={voterOptions}
+          onSwitchVoter={onSwitchVoter}
+          days={days}
+          onVote={actions.onVotePoll}
+          onToggleClosed={actions.onTogglePollClosed}
+          onConfirmWinner={actions.onConfirmPoll}
+          onCreate={actions.onCreatePoll}
         />
       )}
 
@@ -409,6 +456,17 @@ export function TimelineTab({
             </SortableContext>
           </DndContext>
         </div>
+      )}
+
+      {local.length > 0 && (
+        <RouteMap
+          plan={plan}
+          items={local}
+          day={dayIndex}
+          show={showMap}
+          onToggle={actions.onToggleMap}
+          onAddPlace={actions.onOpenMapPicker}
+        />
       )}
 
       <div className="flex gap-2">

@@ -88,6 +88,15 @@ export interface ShareGuest {
 /** 공개 코스 분류 */
 export type TemplateCategory = 'domestic' | 'overseas' | 'date' | 'food' | 'nature';
 
+/**
+ * 약속 라이브 한 사람의 상태.
+ * 새 형식은 로그인 사용자 ID를 키로 쓰고 값을 객체로 저장한다.
+ * ({ [user_id]: { name, status, updated_at } })
+ * 예전 데이터는 이름을 키로 상태 문자열만 저장했으므로 읽을 때 함께 처리한다.
+ */
+export type LiveStatusValue = string | { name?: string; status?: string; updated_at?: string };
+export type LiveStatusMap = Record<string, LiveStatusValue>;
+
 export interface PlanPhoto {
   id: string;
   item_id: string | null;
@@ -140,10 +149,12 @@ export interface Plan {
   photos: PlanPhoto[];
   /** 앨범 대표사진(홈·공유 카드에 쓰는 한 장) */
   cover_photo_id?: string | null;
-  /** 약속 라이브: 멤버 이름 → 준비중/출발함/도착완료 */
-  live_status: Record<string, string>;
+  /** 약속 라이브: 사용자 ID(레거시는 이름) → 준비중/출발함/도착완료 */
+  live_status: LiveStatusMap;
   /** 공유 링크로 초대한 지인 (이름·역할·실시간 상태) */
   share_guests?: ShareGuest[];
+  /** 공유 링크 미리보기(수락 전)로 받은 일정 — 민감정보가 빠져 있다 */
+  is_preview?: boolean;
   /** 공개 코스 템플릿으로 발행됨 */
   is_public_template: boolean;
   clones_count: number;
@@ -154,8 +165,12 @@ export interface Plan {
 export interface Member {
   id: string;
   plan_id: string;
+  /** 로그인 사용자 ID — 약속 라이브 상태의 키. 초대 전 이름만 등록한 참여자는 null */
+  user_id?: string | null;
   name: string;
   is_me: boolean;
+  /** 일정을 만든 사람(주최자) 여부 */
+  is_owner?: boolean;
 }
 
 export interface PlanItem {

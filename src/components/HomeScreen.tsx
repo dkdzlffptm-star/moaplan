@@ -42,7 +42,7 @@ function DdayBadge({ plan }: { plan: Plan }) {
   return <span className={`chip ${tone} font-extrabold`}>{info.label}</span>;
 }
 
-function PlanCard({ plan, count, onOpen }: { plan: Plan; count: number; onOpen: () => void }) {
+function PlanCard({ plan, count, isShared, onOpen }: { plan: Plan; count: number; isShared: boolean; onOpen: () => void }) {
   // 포토북 대표사진(★)이 있으면 이모지 대신 그 사진을 카드 썸네일로 보여 준다.
   const cover = plan.cover_photo_id
     ? (plan.photos ?? []).find((p) => p.id === plan.cover_photo_id && p.data_url)
@@ -75,6 +75,11 @@ function PlanCard({ plan, count, onOpen }: { plan: Plan; count: number; onOpen: 
             >
               {plan.kind === 'travel' ? t('home.filterTravel') : t('home.filterDaily')}
             </span>
+            {isShared && (
+              <span className="chip bg-[#FFF4E5] text-[#9A6A00]" data-testid="plan-shared-badge">
+                {t('home.sharedBadge')}
+              </span>
+            )}
           </div>
           <h3 className="mt-1.5 truncate text-[16px] font-bold tracking-tight text-ink">{plan.title}</h3>
           <p className="mt-0.5 truncate text-[12.5px] text-ink-mute">{formatRange(plan.start_date, plan.end_date)}</p>
@@ -181,6 +186,8 @@ export function HomeScreen({
   }, [plans]);
 
   const visible = sorted.filter((p) => filter === 'all' || p.kind === filter);
+  /** 초대만 받은 사용자는 시작 가이드 문구를 초대 일정 중심으로 바꾼다. */
+  const allShared = (plans ?? []).length > 0 && (plans ?? []).every((p) => p.owner_id !== user.id);
   const upcoming = sorted.filter((p) => p.end_date >= todayISO()).length;
 
   return (
@@ -210,7 +217,7 @@ export function HomeScreen({
         </div>
       </header>
 
-      <main className="flex-1 px-4 pb-[calc(env(safe-area-inset-bottom,0px)+96px)]">
+      <main className="flex-1 px-4 pb-[calc(env(safe-area-inset-bottom,0px)+150px)]">
         <section className="pt-4">
           <p className="text-[12.5px] font-medium text-ink-mute">{formatDay(todayISO())}</p>
           <h1 className="mt-0.5 text-[22px] font-extrabold leading-tight tracking-tight text-ink">
@@ -227,7 +234,7 @@ export function HomeScreen({
           <section className="mt-3 rounded-2xl border border-[#DCE9FF] bg-white p-3.5 shadow-card" data-testid="start-guide">
             <div className="flex items-start justify-between gap-2">
               <div>
-                <p className="text-[12.5px] font-extrabold text-ink">{t('home.guideTitle')}</p>
+                <p className="text-[12.5px] font-extrabold text-ink">{allShared ? t('home.guideTitleShared') : t('home.guideTitle')}</p>
                 <p className="mt-0.5 text-[10.5px] text-ink-mute">{t('home.guideSub')}</p>
               </div>
               <button
@@ -375,7 +382,13 @@ export function HomeScreen({
           )}
 
           {visible.map((plan) => (
-            <PlanCard key={plan.id} plan={plan} count={counts[plan.id] ?? 0} onOpen={() => onOpenPlan(plan)} />
+            <PlanCard
+              key={plan.id}
+              plan={plan}
+              count={counts[plan.id] ?? 0}
+              isShared={plan.owner_id !== user.id}
+              onOpen={() => onOpenPlan(plan)}
+            />
           ))}
         </section>
 

@@ -111,6 +111,10 @@ export default function App() {
         slug={route.slug}
         user={user}
         onBack={() => navigate(user ? '/' : '/login')}
+        onUser={(next) => {
+          setUser(next);
+          setRefreshKey((k) => k + 1);
+        }}
       />
     );
   }

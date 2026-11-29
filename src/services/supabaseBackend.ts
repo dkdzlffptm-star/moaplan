@@ -13,6 +13,7 @@ import type {
 import { slugify } from '../lib/format';
 import { todayISO } from '../lib/date';
 import { normalizePolls } from '../lib/polls';
+import { liveStatusOf, withLiveStatus } from '../lib/liveStatus';
 import { buildTemplates } from '../data/samples';
 import { supabase } from './supabaseClient';
 import type { AuthProvider, Backend, CreatePlanInput, PlanPatch } from './types';
@@ -54,8 +55,10 @@ function mapMember(row: Record<string, unknown>, meId: string | null): Member {
   return {
     id: String(row.id),
     plan_id: String(row.plan_id),
+    user_id: row.user_id ? String(row.user_id) : null,
     name: String(row.name ?? '참여자'),
     is_me: Boolean(meId && row.user_id === meId),
+    is_owner: row.role === 'owner',
   };
 }
 
@@ -133,7 +136,7 @@ async function insertPlanCopy(source: Plan, sourceItems: PlanItem[], authorLabel
       ],
       polls: (source.polls ?? []).map((poll) => ({ ...poll, id: crypto.randomUUID(), ballots: [] })),
       photos: [],
-      live_status: { [user?.name || '나']: '준비중', 일행: '준비중' },
+      live_status: { [me]: { name: user?.name || '나', status: '준비중' } },
       is_public_template: false,
       clones_count: 0,
     })
@@ -248,9 +251,19 @@ export const supabaseBackend: Backend = {
   },
 
   async getPlanBySlug(slug) {
+    // 주최자·참여자는 표에서 바로 읽는다(전체 정보).
     const { data, error } = await client().from('plans').select('*').eq('share_slug', slug).maybeSingle();
     if (error) throw error;
-    return data ? normalizePlanRow(data as Record<string, unknown>) : null;
+    if (data) return normalizePlanRow(data as Record<string, unknown>);
+    // 수락 전 미리보기(비로그인 포함): 서버가 공개 항목만 골라 주는 RPC 로 읽는다.
+    // 숙소 비번·와이파이 등 pinned_info 와 바우처·투표·포토북은 내려오지 않는다.
+    const preview = await client().rpc('get_plan_by_invite', { p_slug: slug });
+    if (preview.error) {
+      // RPC 가 아직 배포되지 않은 서버라면 예전처럼 읽기 권한에 맡긴다.
+      return null;
+    }
+    const row = preview.data as Record<string, unknown> | null;
+    return row && row.id ? { ...normalizePlanRow(row), is_preview: true } : null;
   },
 
   async createPlan(input: CreatePlanInput) {
@@ -450,9 +463,10 @@ export const supabaseBackend: Backend = {
       invited_at: new Date().toISOString(),
     };
     const guests = [...(plan.share_guests ?? []).filter((g) => g.name !== trimmed), guest];
+    // 아직 계정이 없는 초대 지인이라 이름 키로 둔다(수락하면 user_id 키로 옮겨진다).
     return this.updatePlan(planId, {
       share_guests: guests,
-      live_status: { ...(plan.live_status ?? {}), [trimmed]: plan.live_status?.[trimmed] ?? '준비중' },
+      live_status: withLiveStatus(plan.live_status, trimmed, trimmed, liveStatusOf(plan.live_status, [trimmed]) ?? '준비중'),
     });
   },
 
@@ -483,7 +497,7 @@ export const supabaseBackend: Backend = {
     }
     return this.updatePlan(plan.id, {
       share_guests: guests,
-      live_status: { ...(plan.live_status ?? {}), [trimmed]: plan.live_status?.[trimmed] ?? '준비중' },
+      live_status: withLiveStatus(plan.live_status, trimmed, trimmed, liveStatusOf(plan.live_status, [trimmed]) ?? '준비중'),
     });
   },
 
@@ -499,20 +513,52 @@ export const supabaseBackend: Backend = {
     return plan;
   },
 
-  async acceptPlanInvite(slug) {
-    const { data, error } = await client().rpc('accept_plan_invite', { p_slug: slug });
+  async acceptPlanInvite(slug, name) {
+    const { data, error } = await client().rpc('accept_plan_invite', {
+      p_slug: slug,
+      p_name: name?.trim() ? name.trim() : null,
+    });
     if (error) throw error;
     return data ? normalizePlanRow(data as Record<string, unknown>) : null;
   },
 
-  async setLiveStatus(planId, name, status) {
-    const { data, error } = await client().rpc('set_live_status', {
+  async setMyName(name) {
+    const trimmed = name.trim();
+    if (!trimmed) throw new Error('이름을 입력해 주세요.');
+    const me = await currentUserId();
+    if (!me) throw new Error('로그인이 필요해요.');
+    const { error } = await client().rpc('set_my_display_name', { p_name: trimmed });
+    if (error) throw error;
+    return mapUser();
+  },
+
+  async setLiveStatus(planId, target, status) {
+    const { data, error } = await client().rpc('set_participant_status', {
       p_plan_id: planId,
-      p_name: name,
       p_status: status,
+      p_user_id: target.userId ?? null,
     });
     if (error) throw error;
-    return (data ?? {}) as Record<string, string>;
+    return (data ?? {}) as Plan['live_status'];
+  },
+
+  async leavePlan(planId) {
+    const { error } = await client().rpc('leave_plan', { p_plan_id: planId });
+    if (error) throw error;
+  },
+
+  async rotateShareSlug(planId) {
+    const { data, error } = await client().rpc('rotate_share_slug', { p_plan_id: planId });
+    if (error) throw error;
+    return String(data ?? '');
+  },
+
+  async removeMember(planId, userId) {
+    const { error } = await client().rpc('remove_plan_member', { p_plan_id: planId, p_user_id: userId });
+    if (error) throw error;
+    const plan = await this.getPlan(planId);
+    if (!plan) throw new Error('일정을 찾을 수 없어요.');
+    return plan;
   },
 
   async seedStarterPlans() {
@@ -660,14 +706,10 @@ export const supabaseBackend: Backend = {
     const builtIn = buildTemplates();
     let fromServer: PublicTemplate[] = [];
     try {
-      const { data, error } = await client()
-        .from('plans')
-        .select('*')
-        .eq('is_public_template', true)
-        .order('clones_count', { ascending: false })
-        .limit(30);
+      // 발행된 공개 코스는 서버 RPC 가 공개 항목만 골라서 돌려준다(숙소 비번 등 민감정보 제외).
+      const { data, error } = await client().rpc('list_public_templates');
       if (error) throw error;
-      const rows = (data ?? []).map((row) => normalizePlanRow(row as Record<string, unknown>));
+      const rows = (Array.isArray(data) ? data : []).map((row) => normalizePlanRow(row as Record<string, unknown>));
       fromServer = await Promise.all(
         rows.map(async (plan) => ({
           id: plan.id,
@@ -719,7 +761,7 @@ export const supabaseBackend: Backend = {
       return insertPlanCopy(builtIn.plan, builtIn.items, builtIn.author);
     }
 
-    const { data, error } = await client().from('plans').select('*').eq('id', templateId).maybeSingle();
+    const { data, error } = await client().rpc('get_public_template', { p_plan_id: templateId });
     if (error) throw error;
     if (!data) throw new Error('공개 코스를 찾을 수 없어요.');
     const source = normalizePlanRow(data as Record<string, unknown>);

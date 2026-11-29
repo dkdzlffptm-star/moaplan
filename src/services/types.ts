@@ -2,6 +2,7 @@ import type {
   AppUser,
   Expense,
   ItemCategory,
+  LiveStatusMap,
   Member,
   NewPlanItem,
   Plan,
@@ -73,6 +74,12 @@ export interface AddStashInput {
   lng?: number | null;
 }
 
+/** 약속 라이브 상태를 바꿀 대상 — 로그인 사용자 ID(권장) 또는 이름 */
+export interface LiveTarget {
+  userId?: string | null;
+  name: string;
+}
+
 export interface Backend {
   mode: 'demo' | 'supabase';
   getUser(): Promise<AppUser | null>;
@@ -111,12 +118,21 @@ export interface Backend {
   /**
    * 공유 링크(초대) 수락 — 로그인한 사용자를 일정 참여자로 등록한다.
    * 수락하면 내 일정 목록에도 나타나고, 주최자·참여자 양쪽 참여자 목록에 보인다.
+   * name 을 주면 그 이름으로 일행에게 보인다(닉네임 1줄 참여).
    */
-  acceptPlanInvite(slug: string): Promise<Plan | null>;
+  acceptPlanInvite(slug: string, name?: string): Promise<Plan | null>;
+  /** 내 표시 이름(일행에게 보일 이름) 변경 */
+  setMyName(name: string): Promise<AppUser | null>;
   /** 약속 라이브 상태 — 한 사람 상태만 서버에서 갱신해 서로 덮어쓰지 않는다. */
-  setLiveStatus(planId: string, name: string, status: string): Promise<Record<string, string>>;
+  setLiveStatus(planId: string, target: LiveTarget, status: string): Promise<LiveStatusMap>;
   /** 공유 지인의 약속 라이브 상태 변경 */
   setGuestStatus(planId: string, guestId: string, status: ShareGuest['status']): Promise<Plan>;
+  /** 초대받은 일정에서 스스로 나가기(주최자는 나갈 수 없다) */
+  leavePlan(planId: string): Promise<void>;
+  /** 주최자 전용 — 초대 링크를 새로 발급해 예전 링크를 무효화한다. 새 slug 반환 */
+  rotateShareSlug(planId: string): Promise<string>;
+  /** 주최자 전용 — 참여자를 일정에서 내보낸다 */
+  removeMember(planId: string, userId: string): Promise<Plan>;
   /** 첫 화면 기본 샘플 일정 시드 (신규 사용자 1회). 실제로 만든 일정 개수를 돌려준다. */
   seedStarterPlans(): Promise<number>;
 

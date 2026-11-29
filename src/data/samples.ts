@@ -879,13 +879,13 @@ export function buildSeed(ownerId: string, displayName: string): SeedData {
   ];
 
   const members: Member[] = [
-    { id: 'mem_o_me', plan_id: 'plan_osaka', name: displayName, is_me: true },
+    { id: 'mem_o_me', plan_id: 'plan_osaka', name: displayName, is_me: true, is_owner: true },
     { id: 'mem_o_jimin', plan_id: 'plan_osaka', name: '지민', is_me: false },
     { id: 'mem_o_hyunwoo', plan_id: 'plan_osaka', name: '현우', is_me: false },
     { id: 'mem_o_sua', plan_id: 'plan_osaka', name: '수아', is_me: false },
-    { id: 'mem_s_me', plan_id: 'plan_seongsu', name: displayName, is_me: true },
+    { id: 'mem_s_me', plan_id: 'plan_seongsu', name: displayName, is_me: true, is_owner: true },
     { id: 'mem_s_jimin', plan_id: 'plan_seongsu', name: '지민', is_me: false },
-    { id: 'mem_j_me', plan_id: 'plan_jeju', name: displayName, is_me: true },
+    { id: 'mem_j_me', plan_id: 'plan_jeju', name: displayName, is_me: true, is_owner: true },
     { id: 'mem_j_mom', plan_id: 'plan_jeju', name: '엄마', is_me: false },
   ];
 

@@ -1,5 +1,18 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { AlertTriangle, CheckCircle2, ChevronLeft, Copy, Heart, LogIn, MapPin, Pencil, Plane, Share2, Sparkles, UserPlus } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  AlertTriangle,
+  CheckCircle2,
+  ChevronLeft,
+  Copy,
+  Heart,
+  LogIn,
+  MapPin,
+  Pencil,
+  Plane,
+  Share2,
+  Sparkles,
+  UserPlus,
+} from 'lucide-react';
 import { Logo } from './Logo';
 import { Sheet } from './ui/Sheet';
 import { useToast } from './ui/Toast';
@@ -12,14 +25,23 @@ import { decodeShareSnapshot } from '../lib/sharePayload';
 import { categoryLabel, t, useLang, useTranslate } from '../lib/i18n';
 import { LanguageSwitch } from './LoginScreen';
 
+/** 카카오톡 인앱 브라우저인지 — 여기서는 Google OAuth 가 원천 차단된다. */
+function detectKakaoTalk(): boolean {
+  if (typeof navigator === 'undefined') return false;
+  return /KAKAOTALK/i.test(navigator.userAgent);
+}
+
 export function ShareScreen({
   slug,
   user,
   onBack,
+  onUser,
 }: {
   slug: string;
   user: AppUser | null;
   onBack: () => void;
+  /** 닉네임으로 바로 참여할 때 익명 로그인 결과를 앱 전체에 알린다 */
+  onUser?: (user: AppUser) => void;
 }) {
   const toast = useToast();
   useLang();
@@ -34,15 +56,19 @@ export function ShareScreen({
   const [liked, setLiked] = useState<Record<string, boolean>>({});
   const [copyOpen, setCopyOpen] = useState(false);
   const [copying, setCopying] = useState(false);
-  const [guestName, setGuestName] = useState('');
+  const [nickname, setNickname] = useState('');
   const [joinedName, setJoinedName] = useState<string | null>(null);
   const [joining, setJoining] = useState(false);
   /** 이미 이 일정의 참여자인지 (수락 후 true) */
   const [isMember, setIsMember] = useState(false);
+  /** 이 화면에서 방금 참여했는지 — 자동 이동이 토스트를 가리지 않도록 */
+  const acceptedHere = useRef(false);
   /** 데모에서 ?d= 스냅샷으로 열린 링크(서버에 없는 일정)인지 */
   const [fromLink, setFromLink] = useState(false);
   /** 긴 일정이라 링크에 메모·좌표를 줄이거나 일부 장소를 빼고 담은 경우 */
   const [linkTrim, setLinkTrim] = useState<{ trimmed: boolean; dropped: number } | null>(null);
+  const [inKakaoTalk] = useState(detectKakaoTalk);
+  const nicknameRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     let alive = true;
@@ -56,7 +82,13 @@ export function ShareScreen({
           if (alive) setItems(list);
           if (user) {
             const members = await db.listMembers(found.id).catch(() => []);
-            if (alive) setIsMember(members.some((m) => m.is_me));
+            if (!alive) return;
+            const mine = members.some((m) => m.is_me);
+            setIsMember(mine);
+            // 초대받아 이미 참여 중이면 미리보기 대신 일정 화면으로 바로 들어간다.
+            // (주최자는 자기 공유 페이지를 미리 볼 수 있어야 하므로 제외)
+            const owner = Boolean(user && found.owner_id && found.owner_id === user.id);
+            if (mine && !owner && !acceptedHere.current) navigate(`/plan/${found.id}`, { replace: true });
           }
           return;
         }
@@ -86,12 +118,19 @@ export function ShareScreen({
     };
   }, [slug, toast, user]);
 
+  // 로그인하고 돌아온 사용자는 이름을 미리 채워 둔다(닉네임 한 줄만 확인하면 참여).
+  useEffect(() => {
+    if (!user) return;
+    setNickname((prev) => prev || (user.is_guest ? '' : user.name));
+  }, [user]);
+
   const days = plan ? dayCount(plan.start_date, plan.end_date) : 1;
   const dayItems = useMemo(
     () => items.filter((i) => i.day_index === day).sort((a, b) => a.sort_order - b.sort_order || a.time.localeCompare(b.time)),
     [items, day],
   );
   const totalLikes = items.reduce((sum, i) => sum + i.likes, 0);
+  const guestCount = (plan?.share_guests ?? []).length;
 
   const like = useCallback(
     async (item: PlanItem) => {
@@ -130,54 +169,57 @@ export function ShareScreen({
     }
   };
 
-  const joinLive = async () => {
+  /**
+   * 닉네임 한 줄 → 바로 참여.
+   * 비로그인은 익명 세션을 자동으로 만들기 때문에 Google 로그인(테스트 중 403) 없이도 3초 안에 끝난다.
+   */
+  const joinWithNickname = async () => {
     if (!plan) return;
     if (fromLink) {
       toast.show(tr('참여 확인은 일정을 만든 사람과 같은 서버에 연결되면 지원돼요.', 'Attendance check needs the same server as the plan owner.'));
       return;
     }
-    const name = guestName.trim();
+    const name = (nickname.trim() || (user && !user.is_guest ? user.name : '')).trim();
     if (!name) {
-      toast.show(tr('참여 확인에 표시할 이름을 적어 주세요.', 'Enter the name to show for your attendance.'), 'error');
+      toast.show(tr('일행에게 보일 이름을 한 줄 적어 주세요.', 'Type the name your group will see.'), 'error');
+      nicknameRef.current?.focus();
       return;
     }
     setJoining(true);
     try {
+      if (!user) {
+        const guest = await db.signInAsGuest();
+        if (!guest) throw new Error(tr('참여 준비에 실패했어요. 잠시 뒤 다시 시도해 주세요.', 'Could not start the join. Please try again.'));
+        onUser?.(guest);
+      }
+      if (dataMode === 'supabase') {
+        await db.setMyName(name);
+        const updated = await db.acceptPlanInvite(plan.share_slug, name);
+        if (!updated) throw new Error(tr('일정을 수락하지 못했어요.', 'Could not accept the invite.'));
+        acceptedHere.current = true;
+        setIsMember(true);
+        setJoinedName(name);
+        toast.show(tr(`${name}님으로 일정에 참여했어요. 내 일정에도 추가됐어요!`, `You joined as ${name}. It's in your plans too!`), 'success');
+        navigate(`/plan/${updated.id}`);
+        return;
+      }
+      // 데모: 서버가 없으므로 이 브라우저의 일정에 참여 기록만 남긴다.
       const updated = await db.joinSharedPlan(plan.share_slug, name, '친구');
       if (updated) setPlan(updated);
       setJoinedName(name);
-      setGuestName('');
-      toast.show(`${name}님 참여를 확인했어요 · 주최자 약속 라이브에 바로 반영돼요.`, 'success');
-    } catch (error) {
-      toast.show(error instanceof Error ? error.message : '참여 확인에 실패했어요.', 'error');
-    } finally {
-      setJoining(false);
-    }
-  };
-
-  /** 로그인한 사용자를 일정 참여자로 등록한다(내 일정에도 추가됨). */
-  const acceptInvite = async () => {
-    if (!plan) return;
-    if (!user) {
-      sessionStorage.setItem('moaplan.pendingShare', plan.share_slug);
-      navigate('/login');
-      return;
-    }
-    setJoining(true);
-    try {
-      const updated = await db.acceptPlanInvite(plan.share_slug);
-      if (updated) setPlan(updated);
       setIsMember(true);
-      toast.show(
-        tr('일정에 참여했어요. 내 일정에도 추가됐어요!', 'You joined the plan. It is in your plans too!'),
-        'success',
-      );
-      navigate(`/plan/${plan.id}`);
+      toast.show(tr(`${name}님 참여를 확인했어요 · 주최자 약속 라이브에 바로 반영돼요.`, `Confirmed attendance as ${name}.`), 'success');
     } catch (error) {
       toast.show(error instanceof Error ? error.message : tr('일정을 수락하지 못했어요.', 'Could not accept the invite.'), 'error');
     } finally {
       setJoining(false);
     }
+  };
+
+  /** Google 로그인(베타 테스터 전용) — 로그인 후 이 화면으로 돌아온다. */
+  const signInWithGoogle = () => {
+    if (plan) sessionStorage.setItem('moaplan.pendingShare', plan.share_slug);
+    navigate('/login');
   };
 
   if (missing) {
@@ -189,10 +231,7 @@ export function ShareScreen({
         </p>
         <p className="mt-1 text-[12.5px] leading-relaxed text-ink-mute">
           {linkBroken
-            ? tr(
-                '링크가 일부 잘렸거나 만료된 것 같아요. 보낸 사람에게 링크를 다시 받아 주세요.',
-                'Part of the link was lost, or it expired. Please ask the sender for a fresh link.',
-              )
+            ? tr('링크가 일부 잘렸거나 만료된 것 같아요. 보낸 사람에게 링크를 다시 받아 주세요.', 'Part of the link was lost, or it expired. Please ask the sender for a fresh link.')
             : t('share.publicOffDesc')}
         </p>
         <button type="button" className="btn-primary mt-5 max-w-[220px]" onClick={() => navigate(user ? '/' : '/login')}>
@@ -214,7 +253,8 @@ export function ShareScreen({
     );
   }
 
-  const isOwner = user?.id === plan.owner_id;
+  const isOwner = Boolean(user && plan.owner_id && user.id === plan.owner_id);
+  const canJoin = !isOwner && !isMember && !fromLink;
 
   return (
     <div className="app-shell relative">
@@ -226,7 +266,9 @@ export function ShareScreen({
           <Logo size={24} />
           <span className="hidden text-[15px] font-extrabold text-ink min-[380px]:inline">{t('app.name')}</span>
         </button>
-        <span className="ml-auto hidden rounded-full bg-[#EEF5FF] px-2.5 py-1 text-[10.5px] font-bold text-brand min-[400px]:inline">{t('share.shared')}</span>
+        <span className="ml-auto shrink-0 rounded-full bg-[#EEF5FF] px-2.5 py-1 text-[10.5px] font-bold text-brand" data-testid="share-badge">
+          {t('share.shared')}
+        </span>
         <LanguageSwitch className="ml-1 shrink-0" />
         {!user && (
           <button
@@ -246,11 +288,20 @@ export function ShareScreen({
             data-testid="share-link-truncated-banner"
           >
             <AlertTriangle size={13} className="mt-0.5 shrink-0" />
-            <span>
-              {t('share.linkDroppedBanner', { dropped: linkTrim.dropped })}
-            </span>
+            <span>{t('share.linkDroppedBanner', { dropped: linkTrim.dropped })}</span>
           </div>
         )}
+
+        {inKakaoTalk && canJoin && (
+          <div
+            className="mb-2 flex items-start gap-1.5 rounded-xl border border-[#F5DFA8] bg-[#FFF9EC] px-3 py-2 text-[11px] font-semibold leading-relaxed text-[#7A5A12]"
+            data-testid="share-kakao-banner"
+          >
+            <AlertTriangle size={13} className="mt-0.5 shrink-0" />
+            <span>{t('share.kakaoBlock')}</span>
+          </div>
+        )}
+
         <section className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#3186FF] to-[#1B63DE] p-4 text-white shadow-float">
           <span className="pointer-events-none absolute -right-8 -top-10 h-32 w-32 rounded-full bg-white/10" />
           <div className="flex items-start gap-3">
@@ -279,113 +330,92 @@ export function ShareScreen({
           {plan.memo && <p className="mt-3 rounded-xl bg-white/10 p-2.5 text-[11px] leading-relaxed text-white/85">{plan.memo}</p>}
         </section>
 
+        {/* 1순위 행동: 닉네임 한 줄 → 바로 참여 (Google 로그인은 보조) */}
+        {!fromLink && (
+          <section className="mt-2 rounded-2xl border border-rose-100 bg-white p-3.5 shadow-card" data-testid="share-live-panel">
+            <div className="flex items-center justify-between gap-2">
+              <p className="flex items-center gap-1 text-[12px] font-extrabold text-rose-600">
+                <span className="h-2 w-2 animate-pulse rounded-full bg-rose-500" /> 약속 라이브 · 참여 확인
+              </p>
+              <span className="shrink-0 rounded-full bg-[#F7F8FA] px-2 py-0.5 text-[10px] font-semibold text-ink-faint" data-testid="share-guest-count">
+                {guestCount > 0 ? tr(`${guestCount}명 참여 중`, `${guestCount} joined`) : t('share.waiting')}
+              </span>
+            </div>
+
+            {isOwner ? (
+              <p className="mt-2 rounded-lg bg-[#F2F4F6] px-2 py-1.5 text-[10.5px] font-semibold text-ink-soft">
+                {tr('내가 만든 일정이에요. 참여자는 약속 라이브에 표시돼요.', 'This is your plan. Participants appear in the live status.')}
+              </p>
+            ) : isMember || joinedName ? (
+              <p className="mt-2 flex items-center gap-1 rounded-lg bg-[#E8F7EF] px-2 py-1.5 text-[11px] font-bold text-[#0F8A4B]" data-testid="share-already-member">
+                <CheckCircle2 size={12} />{' '}
+                {joinedName
+                  ? tr(`${joinedName}님으로 참여했어요`, `Joined as ${joinedName}`)
+                  : tr('이미 참여 중이에요 · 내 일정에서 볼 수 있어요', 'Already joined · open it from your plans')}
+              </p>
+            ) : (
+              <div className="mt-2 space-y-1.5">
+                <label className="flex items-center gap-1 text-[11px] font-bold text-ink" htmlFor="share-nickname">
+                  <UserPlus size={12} className="text-rose-500" /> {t('share.nickname')}
+                </label>
+                <input
+                  id="share-nickname"
+                  ref={nicknameRef}
+                  className="input py-2.5 text-[15px] font-semibold"
+                  placeholder={t('share.nicknameHint')}
+                  value={nickname}
+                  maxLength={20}
+                  onChange={(e) => setNickname(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      void joinWithNickname();
+                    }
+                  }}
+                  autoComplete="nickname"
+                  data-testid="share-nickname"
+                />
+                <p className="text-[10.5px] leading-relaxed text-ink-mute">{t('share.joinDesc')}</p>
+              </div>
+            )}
+
+            {guestCount > 0 && (
+              <div className="mt-2 flex flex-wrap gap-1">
+                {(plan.share_guests ?? []).map((guest) => {
+                  const meta = GUEST_STATUS_META[guest.status];
+                  return (
+                    <span key={guest.id} className={`chip border text-[9.5px] ${meta.chip}`} data-testid="share-guest-chip">
+                      {guest.name}: {meta.label}
+                    </span>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+        )}
+
         <section className="mt-2 rounded-2xl border border-brand-100 bg-white p-3.5 shadow-card" data-testid="share-link-mode">
           <p className="flex items-center gap-1 text-[12px] font-extrabold text-brand">
             <Sparkles size={12} /> {t('share.linkTitle')}
           </p>
-          <p className="mt-1 text-[10.5px] leading-relaxed text-ink-mute">
-            {t('share.linkDesc1')}
-          </p>
-          <p className="mt-1 text-[10.5px] leading-relaxed text-ink-mute">
-            {t('share.linkDesc2')}
-          </p>
+          <p className="mt-1 text-[10.5px] leading-relaxed text-ink-mute">{t('share.linkDesc1')}</p>
+          <p className="mt-1 text-[10.5px] leading-relaxed text-ink-mute">{t('share.linkDesc2')}</p>
           {linkTrim && (
             <p className="mt-1.5 rounded-lg bg-[#FFF9EC] px-2 py-1.5 text-[10px] leading-relaxed text-[#7A5A12]" data-testid="share-link-trim">
               {t('share.linkTrim', { dropped: linkTrim.dropped })}
             </p>
           )}
-        </section>
-
-        {!fromLink && (
-        <section className="mt-2 rounded-2xl border border-rose-100 bg-white p-3.5 shadow-card" data-testid="share-live-panel">
-          <div className="flex items-center justify-between gap-2">
-            <p className="flex items-center gap-1 text-[12px] font-extrabold text-rose-600">
-              <span className="h-2 w-2 animate-pulse rounded-full bg-rose-500" /> 약속 라이브 · 참여 확인
-            </p>
-            <span className="text-[10px] font-semibold text-ink-faint">{(plan.share_guests ?? []).length}명 공유됨</span>
-          </div>
-          <p className="mt-1 text-[10.5px] leading-relaxed text-ink-mute">
-            {dataMode === 'supabase'
-              ? tr(
-                  '로그인한 내 계정으로 일정에 참여하면 내 일정에도 추가되고, 서로의 상태가 실시간으로 보여요.',
-                  'Join with your account: the plan is added to your plans and each other\'s status updates live.',
-                )
-              : tr(
-                  '이름을 적고 확인하면 일정 주최자의 약속 라이브에 ‘확인함’으로 자동 반영돼요. (1인 1회)',
-                  'Enter your name and the host sees you as confirmed in the live schedule. (once per person)',
-                )}
-          </p>
-          {dataMode === 'demo' && (
-            <p className="mt-1.5 rounded-lg bg-[#FFF9EC] px-2 py-1.5 text-[9.5px] leading-relaxed text-[#7A5A12]">
-              데모 안내: 실시간 반영은 같은 기기·브라우저에서만 확인돼요. 정식 출시 후 여러 폰에서 함께 반영됩니다.
-            </p>
-          )}
-          {dataMode === 'supabase' ? (
-            isOwner ? (
-              <p className="mt-2 rounded-lg bg-[#F2F4F6] px-2 py-1.5 text-[10.5px] font-semibold text-ink-soft">
-                {tr('내가 만든 일정이에요. 참여자는 아래 목록에 표시돼요.', 'This is your plan. Participants appear below.')}
-              </p>
-            ) : isMember ? (
-              <p className="mt-2 flex items-center gap-1 rounded-lg bg-[#E8F7EF] px-2 py-1.5 text-[11px] font-bold text-[#0F8A4B]" data-testid="share-already-member">
-                <CheckCircle2 size={12} /> {tr('이미 참여 중이에요 · 내 일정에서 볼 수 있어요', 'Already joined · open it from your plans')}
-              </p>
-            ) : (
-              <button
-                type="button"
-                onClick={() => void acceptInvite()}
-                disabled={joining}
-                className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-xl bg-rose-500 py-2.5 text-[12.5px] font-bold text-white disabled:opacity-50"
-                data-testid="share-accept"
-              >
-                <UserPlus size={13} />
-                {joining
-                  ? tr('참여하는 중…', 'Joining…')
-                  : user
-                    ? tr('일정 수락(참여하기)', 'Accept plan (join)')
-                    : tr('로그인하고 일정 수락', 'Sign in and join')}
-              </button>
-            )
-          ) : (
-            <div className="mt-2 flex gap-1.5">
-              <input
-                className="input py-2.5 text-[14px]"
-                placeholder="내 이름 (예: 지민)"
-                value={guestName}
-                maxLength={20}
-                onChange={(e) => setGuestName(e.target.value)}
-                aria-label="참여 확인 이름"
-                data-testid="share-join-name"
-              />
-              <button
-                type="button"
-                onClick={() => void joinLive()}
-                disabled={joining}
-                className="flex shrink-0 items-center gap-1 rounded-xl bg-rose-500 px-3 py-2.5 text-[11.5px] font-bold text-white disabled:opacity-50"
-                data-testid="share-join"
-              >
-                <UserPlus size={12} /> {joining ? '확인 중…' : '참여 확인'}
-              </button>
-            </div>
-          )}
-          {joinedName && (
-            <p className="mt-2 flex items-center gap-1 rounded-lg bg-[#E8F7EF] px-2 py-1.5 text-[11px] font-bold text-[#0F8A4B]" data-testid="share-joined">
-              <CheckCircle2 size={12} /> {joinedName}님 참여 확인 완료 · 약속 라이브에 반영됐어요
-            </p>
-          )}
-          {(plan.share_guests ?? []).length > 0 && (
-            <div className="mt-2 flex flex-wrap gap-1">
-              {(plan.share_guests ?? []).map((guest) => {
-                const meta = GUEST_STATUS_META[guest.status];
-                return (
-                  <span key={guest.id} className={`chip border text-[9.5px] ${meta.chip}`} data-testid="share-guest-chip">
-                    {guest.name}: {meta.label}
-                  </span>
-                );
-              })}
-            </div>
+          {canJoin && !user && (
+            <button
+              type="button"
+              onClick={signInWithGoogle}
+              className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-xl border border-[#E5E8EB] bg-white py-2.5 text-[11.5px] font-bold text-ink-soft"
+              data-testid="share-google"
+            >
+              <LogIn size={12} /> {t('share.googleBeta')}
+            </button>
           )}
         </section>
-        )}
 
         {(plan.flights ?? []).length > 0 && (
           <div className="mt-2 space-y-1.5 rounded-2xl bg-gradient-to-r from-[#0B1220] to-[#132B52] p-3 text-white">
@@ -400,8 +430,9 @@ export function ShareScreen({
           </div>
         )}
 
-        {(plan.pinned_info ?? []).length > 0 && (
-          <div className="mt-2 rounded-2xl border border-amber-200/70 bg-amber-50/80 p-3">
+        {/* 숙소 비번 등 공용 정보는 수락한 멤버에게만 보여 준다. */}
+        {(plan.pinned_info ?? []).length > 0 && (isMember || joinedName || isOwner) && (
+          <div className="mt-2 rounded-2xl border border-amber-200/70 bg-amber-50/80 p-3" data-testid="share-pinned">
             <p className="text-[11px] font-bold text-amber-900">📌 공용 정보</p>
             <div className="mt-1 flex flex-wrap gap-1.5">
               {plan.pinned_info.map((pi) => (
@@ -436,9 +467,7 @@ export function ShareScreen({
 
         <div className="mt-2 space-y-2">
           {dayItems.length === 0 && (
-            <div className="rounded-2xl bg-white/70 px-5 py-10 text-center text-[12.5px] text-ink-mute">
-              {t('share.emptyDay')}
-            </div>
+            <div className="rounded-2xl bg-white/70 px-5 py-10 text-center text-[12.5px] text-ink-mute">{t('share.emptyDay')}</div>
           )}
           {dayItems.map((item) => {
             const meta = CATEGORY_META[item.category];
@@ -465,18 +494,16 @@ export function ShareScreen({
                   </div>
                 </div>
                 {!fromLink && (
-                <button
-                  type="button"
-                  onClick={() => like(item)}
-                  className={`flex shrink-0 flex-col items-center gap-0.5 rounded-xl px-1.5 py-1 ${
-                    isLiked ? 'text-[#F04438]' : 'text-ink-faint'
-                  }`}
-                  aria-label={`${item.title} 좋아요`}
-                  aria-pressed={isLiked}
-                >
-                  <Heart size={17} fill={isLiked ? '#F04438' : 'none'} />
-                  <span className="text-[10px] font-bold tabular-nums">{item.likes}</span>
-                </button>
+                  <button
+                    type="button"
+                    onClick={() => like(item)}
+                    className={`flex shrink-0 flex-col items-center gap-0.5 rounded-xl px-1.5 py-1 ${isLiked ? 'text-[#F04438]' : 'text-ink-faint'}`}
+                    aria-label={`${item.title} 좋아요`}
+                    aria-pressed={isLiked}
+                  >
+                    <Heart size={17} fill={isLiked ? '#F04438' : 'none'} />
+                    <span className="text-[10px] font-bold tabular-nums">{item.likes}</span>
+                  </button>
                 )}
               </div>
             );
@@ -488,19 +515,32 @@ export function ShareScreen({
           <p className="mt-1 text-[11.5px] leading-relaxed text-ink-mute">
             투표는 일정을 만든 사람에게 바로 반영돼요. 마음에 들면 내 일정으로 복사해서 자유롭게 고칠 수 있어요.
           </p>
-          <button
-            type="button"
-            className="mt-2 flex items-center gap-1 text-[11.5px] font-semibold text-brand"
-            onClick={async () => {
-              const ok = await copyText(shareUrl(plan.share_slug));
-              toast.show(ok ? t('share.copied') : t('share.copyFail'), ok ? 'success' : 'error');
-            }}
-          >
-            <Copy size={12} /> {t('share.copyLink')}
-          </button>
+          <div className="mt-2 flex items-center gap-3">
+            <button
+              type="button"
+              className="flex items-center gap-1 text-[11.5px] font-semibold text-brand"
+              onClick={async () => {
+                const ok = await copyText(shareUrl(plan.share_slug));
+                toast.show(ok ? t('share.copied') : t('share.copyFail'), ok ? 'success' : 'error');
+              }}
+            >
+              <Copy size={12} /> {t('share.copyLink')}
+            </button>
+            {!isOwner && !fromLink && (
+              <button
+                type="button"
+                className="flex items-center gap-1 text-[11.5px] font-semibold text-ink-soft"
+                onClick={() => setCopyOpen(true)}
+                data-testid="share-copy-open"
+              >
+                <Share2 size={12} /> {t('share.ctaCopy')}
+              </button>
+            )}
+          </div>
         </div>
       </main>
 
+      {/* 하단 고정 단일 CTA */}
       <div className="fixed inset-x-0 bottom-0 z-30 flex justify-center">
         <div className="safe-bottom w-full max-w-[480px] border-t border-[#EEF1F5] bg-white/95 px-4 pt-2.5 backdrop-blur-md">
           {isOwner ? (
@@ -511,22 +551,24 @@ export function ShareScreen({
             <button type="button" className="btn-primary" onClick={() => navigate('/login')}>
               <Sparkles size={16} /> {t('share.ctaStart')}
             </button>
-          ) : dataMode === 'supabase' && isMember ? (
+          ) : isMember || joinedName ? (
             <button type="button" className="btn-primary" onClick={() => navigate(`/plan/${plan.id}`)} data-testid="share-open-plan">
               <CheckCircle2 size={16} /> {tr('참여 중 · 내 일정에서 열기', 'Joined · open in my plans')}
             </button>
-          ) : dataMode === 'supabase' ? (
-            <button type="button" className="btn-primary" onClick={() => void acceptInvite()} disabled={joining} data-testid="share-accept-cta">
+          ) : (
+            <button
+              type="button"
+              className="btn-primary"
+              onClick={() => void joinWithNickname()}
+              disabled={joining}
+              data-testid="share-accept-cta"
+            >
               <UserPlus size={16} />
               {joining
                 ? tr('참여하는 중…', 'Joining…')
-                : user
-                  ? tr('일정 수락(참여하기)', 'Accept plan (join)')
-                  : tr('로그인하고 일정 수락', 'Sign in and join')}
-            </button>
-          ) : (
-            <button type="button" className="btn-primary" onClick={() => setCopyOpen(true)}>
-              <Share2 size={16} /> {t('share.ctaCopy')}
+                : nickname.trim()
+                  ? t('share.joinNow', { name: nickname.trim() })
+                  : t('share.joinPlain')}
             </button>
           )}
         </div>

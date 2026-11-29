@@ -12,14 +12,18 @@ export function FlightCards({
   onAdd,
   onDelete,
   onCopy,
+  hideWhenEmpty = false,
 }: {
   plan: Plan;
   onAdd: () => void;
   onDelete: (id: string) => void;
   onCopy: (text: string) => void;
+  /** 비어 있으면 아무것도 그리지 않는다(타임라인이 1줄 칩으로 대신 안내) */
+  hideWhenEmpty?: boolean;
 }) {
   const tr = useTranslate();
   const flights = plan.flights ?? [];
+  if (hideWhenEmpty && flights.length === 0) return null;
   return (
     <section className="space-y-2" aria-label={tr('항공편 번호 카드', 'Flight cards')}>
       <div className="flex items-center justify-between px-0.5">
@@ -293,13 +297,17 @@ export function PinnedInfoCard({
   plan,
   onEdit,
   onCopy,
+  hideWhenEmpty = false,
 }: {
   plan: Plan;
   onEdit: () => void;
   onCopy: (value: string) => void;
+  /** 비어 있으면 아무것도 그리지 않는다(타임라인이 1줄 칩으로 대신 안내) */
+  hideWhenEmpty?: boolean;
 }) {
   const tr = useTranslate();
   const list = plan.pinned_info ?? [];
+  if (hideWhenEmpty && list.length === 0) return null;
   return (
     <section className="rounded-2xl border border-amber-200/80 bg-amber-50/80 p-3" aria-label={tr('고정 공용 정보', 'Pinned shared info')}>
       <div className="mb-2 flex items-center justify-between">

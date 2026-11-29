@@ -7,7 +7,7 @@
 - 앱 이름: `모아플랜`
 - **웹에서 바로 체험**: <https://dkdzlffptm-star.github.io/moaplan/> (GitHub Pages 배포본)
 - 기술: React 18 + Vite + TypeScript + Tailwind CSS + dnd-kit + Supabase + Capacitor 8
-- 지금 상태: **v9 — 실서버(Supabase + Gemini) 연동 완료** (2026-11-29). Supabase 프로젝트 `moaplan`(`bjoecnlkgytzybbjbfaj`, 서울 `ap-northeast-2`, 무료 플랜)에 `schema.sql`(테이블 7개·RLS 27정책·RPC 4종) 적용, **익명(게스트) 로그인 활성화**, Edge Function 3종(`generate-plan`·`plan-b`·`scan-receipt`)을 **Gemini 3.6 Flash**로 배포했습니다. 앱은 실제 서버 로그인·저장·공유 링크·AI 코스 생성·영수증 비전 인식을 실서버로 수행하고, 실패 시에만 앱 내 규칙 기반 생성기로 폴백합니다. 제미나이 4차 상용 QA 반영(v8: 예산 범위·레티나 타일·i18n 마감·다크모드·PWA)과 v8.1 지도 타일 교체(CARTO → OpenStreetMap)는 그대로 유지됩니다. 출시 전 남은 일은 **Google/Kakao/Apple OAuth 설정, Play 인앱 결제(RevenueCat), 포토북 Storage 이전**입니다.
+- 지금 상태: **v9.2 — 제미나이 6차 듀얼 계정 QA 반영** (2026-11-30). Supabase 프로젝트 `moaplan`(`bjoecnlkgytzybbjbfaj`, 서울 `ap-northeast-2`, 무료 플랜)에 `schema.sql`(테이블 7개·RLS 27정책·RPC 4종) 적용, **익명(게스트) 로그인 활성화**, Edge Function 3종(`generate-plan`·`plan-b`·`scan-receipt`)을 **Gemini 3.6 Flash**로 배포했습니다. 앱은 실제 서버 로그인·저장·공유 링크·AI 코스 생성·영수증 비전 인식을 실서버로 수행하고, 실패 시에만 앱 내 규칙 기반 생성기로 폴백합니다. 제미나이 4차 상용 QA 반영(v8: 예산 범위·레티나 타일·i18n 마감·다크모드·PWA)과 v8.1 지도 타일 교체(CARTO → OpenStreetMap)는 그대로 유지됩니다. 출시 전 남은 일은 **Google/Kakao/Apple OAuth 설정, Play 인앱 결제(RevenueCat), 포토북 Storage 이전**입니다.
 - 최신 제미나이 개선사항 정리: [`GEMINI_UPDATES.md`](GEMINI_UPDATES.md)
 
 | 홈 | 타임라인 | N빵 정산 |
@@ -289,6 +289,27 @@ work/moaplan/
 - Supabase Realtime 구독으로 A↔B 화면이 **새로고침 없이** 동기화됩니다(약속 라이브·장소 추가·참여자).
 - 신규 사용자는 `seed_starter_plans()` 로 첫 화면 샘플 일정 2개(성수동 데이트·오사카 2박 3일)를 **한 번만** 받습니다(삭제해도 다시 생기지 않음).
 - 탐색 탭의 기본 공개 코스 12종은 서버 계정 없이 앱에 내장되어 실서버 모드에서도 항상 보이고, 퍼가면 내 일정으로 실제 저장됩니다.
+
+### v9.2 — 6차 듀얼 계정 QA P0/P1 반영 (2026-11-30)
+적용 SQL: `supabase/migrations/2026-11-30-v92-permissions-live-userid.sql` (idempotent, 실서버 적용 완료)
+
+| QA | 고친 것 | 구현 |
+| --- | --- | --- |
+| #2 | **참여자 시점 뒤집힘** — 위 '내 상태'는 항상 로그인 본인, 아래 '함께하는 멤버'는 본인을 뺀 사람 | `PlanScreen` 이 `members.is_me`/`share_guests` 를 사람 단위로 합쳐 `LiveBar` 에 전달 |
+| #13 | **약속 라이브 키를 이름 → `user_id`** 로 전환(레거시 이름 키는 읽을 때 폴백) — 동명이인·이름 변경에도 상태 1:1 | `live_status = { "<user_id>": {name,status,updated_at} }` · `set_participant_status` / `set_my_display_name` RPC · `src/lib/liveStatus.ts` |
+| #1 | **여행 모드 토글 잘림** — 스위치 44px 트랙·`overflow-hidden`·thumb 보정, 헤더 우측 그룹 `shrink-0` | `ui/Controls.tsx` · `PlanScreen` 헤더 2행 |
+| #3 | **첫 화면 세로 과밀** — 비어 있는 항공편·고정정보·투표는 1줄 칩(`+ 항공편` `+ 고정 정보` `+ 새 투표`), 동선 지도는 타임라인 아래로 | `TimelineTab` 퀵칩 · `RouteMap` 위치 이동 (390/360px 에서 Day 1 카드 첫 화면 노출) |
+| #4·#5·#11 | **지인 진입 이탈 방어** — 공유 링크에서 '닉네임 1줄 → 바로 참여'(익명 로그인 자동)를 1순위 CTA 로, Google 은 '베타 테스터 전용' 보조 버튼, 카톡 인앱(UA `KAKAOTALK`) 배너 | `ShareScreen` · `accept_plan_invite(slug, name)` |
+| #6 | **권한 경계** — 참여자는 일정 제목·날짜·공개설정·초대 slug 변경 불가(트리거), 주최자 멤버 행 삭제 불가, 일정 삭제는 주최자만 | `guard_plan_meta_update` 트리거 · `plan_members` DELETE/UPDATE 정책 = 본인 또는 주최자 |
+| #7 | **이 일정에서 나가기** — 참여자용 RPC + 더보기 메뉴(주최자에게는 '일정 삭제') | `leave_plan(plan_id)` |
+| #17 | **초대 링크 재발급 · 참여자 내보내기** — 주최자 전용, 예전 링크 즉시 무효화 | `rotate_share_slug` · `remove_plan_member` · 공유 시트의 '함께하는 멤버' 관리 |
+| #23 | **미리보기 민감정보 차단** — 수락 전/비로그인에는 제목·날짜·장소만. `pinned_info`(숙소 비번)·항공 예약번호·투표·포토북·초대 명단 미반환 | `get_plan_by_invite` 화이트리스트 + `plans` SELECT 도 주최자·참여자로 제한, 공개 코스는 `list_public_templates`/`get_public_template` RPC |
+| #8·#9·#10·#18·#25 | 미리보기 중복 수락 버튼 제거(하단 단일 CTA), 홈 '공유받음' 배지, 헤더 '내 일정/공유받은 일정' 구분, 참여 중 링크 재방문 시 자동 이동, 초대만 받은 사용자의 시작 가이드 문구 | `ShareScreen` · `HomeScreen` · `PlanScreen` |
+
+검증(2026-11-30, 라이브 `https://dkdzlffptm-star.github.io/moaplan/`):
+- `npm run verify:ui` — 데모 회귀 **42/42 통과**
+- `npm run verify:share` — 2-컨텍스트 A↔B E2E **40/40 통과** (비로그인 미리보기 숙소 비번 미노출 · 닉네임 1줄 참여 · B 화면 시점 · A↔B 실시간 · B는 A 일정/멤버 삭제 불가 · 나가기 · 360/390px 토글·첫 화면)
+- 번들에 publishable 키 외 비밀키 없음, 이번 검증이 만든 익명 테스트 계정/일정은 삭제 완료
 
 ### 보안 경계
 - 프론트엔드 번들에는 **publishable 키만** 들어갑니다. `GEMINI_API_KEY`, `service_role/secret` 키, Supabase Access Token 은 저장소·번들 어디에도 없습니다(`grep` 으로 빌드 산출물 확인).

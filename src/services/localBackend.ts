@@ -14,6 +14,7 @@ import { buildSeed } from '../data/samples';
 import { slugify, uid } from '../lib/format';
 import { todayISO } from '../lib/date';
 import { normalizePolls } from '../lib/polls';
+import { liveStatusOf, withLiveStatus } from '../lib/liveStatus';
 import type { AddStashInput, AuthProvider, Backend, CreatePlanInput, PlanPatch } from './types';
 
 const STATE_KEY = 'moaplan.demo.state.v2';
@@ -175,7 +176,11 @@ function ensureSeed(state: DemoState, name: string): DemoState {
 function currentUserName(): string {
   const s = readSession();
   if (!s) return '나';
-  return s.provider === 'guest' ? '나' : s.name;
+  const name = (s.name ?? '').trim();
+  if (!name) return '나';
+  // 익명 게스트가 일행에게 보일 이름을 직접 정하지 않았을 때만 '나'로 부른다.
+  if (s.provider === 'guest' && (name === '게스트' || name === '나')) return '나';
+  return name;
 }
 
 function sortItems(items: PlanItem[]): PlanItem[] {
@@ -240,7 +245,7 @@ function copyPlanData(
     pinned_info: source.pinned_info?.length
       ? source.pinned_info.map((p) => ({ ...p, id: uid('pi') }))
       : [{ id: uid('pi'), label: '참고', value: `${author}님의 공개 코스에서 퍼옴` }],
-    live_status: { [currentUserName()]: '준비중', 일행: '준비중' },
+    live_status: withLiveStatus(source.live_status, DEMO_ID, currentUserName(), '준비중'),
     share_guests: [],
     polls: (source.polls ?? []).map((poll) => ({
       ...poll,
@@ -258,7 +263,7 @@ function copyPlanData(
     plan_id: newId,
     likes: 0,
   }));
-  const member: Member = { id: uid('mem'), plan_id: newId, name: currentUserName(), is_me: true };
+  const member: Member = { id: uid('mem'), plan_id: newId, user_id: DEMO_ID, name: currentUserName(), is_me: true, is_owner: true };
   writeState({
     ...state,
     plans: [...state.plans, plan],
@@ -335,8 +340,10 @@ export function createLocalBackend(): Backend {
       const member: Member = {
         id: uid('mem'),
         plan_id: plan.id,
+        user_id: DEMO_ID,
         name: currentUserName(),
         is_me: true,
+        is_owner: true,
       };
       const next: DemoState = {
         ...state,
@@ -470,7 +477,7 @@ export function createLocalBackend(): Backend {
 
     async addMember(planId, name) {
       const state = readState();
-      const member: Member = { id: uid('mem'), plan_id: planId, name, is_me: false };
+      const member: Member = { id: uid('mem'), plan_id: planId, user_id: null, name, is_me: false };
       writeState({ ...state, members: [...state.members, member] });
       return member;
     },
@@ -519,7 +526,7 @@ export function createLocalBackend(): Backend {
       const updated: Plan = {
         ...plan,
         share_guests: [...guests, guest],
-        live_status: { ...(plan.live_status ?? {}), [trimmed]: plan.live_status?.[trimmed] ?? '준비중' },
+        live_status: withLiveStatus(plan.live_status, trimmed, trimmed, liveStatusOf(plan.live_status, [trimmed]) ?? '준비중'),
         updated_at: new Date().toISOString(),
       };
       writeState({ ...state, plans: state.plans.map((p) => (p.id === planId ? updated : p)) });
@@ -549,7 +556,7 @@ export function createLocalBackend(): Backend {
       const updated: Plan = {
         ...plan,
         share_guests: guests,
-        live_status: { ...(plan.live_status ?? {}), [trimmed]: plan.live_status?.[trimmed] ?? '준비중' },
+        live_status: withLiveStatus(plan.live_status, trimmed, trimmed, liveStatusOf(plan.live_status, [trimmed]) ?? '준비중'),
         updated_at: new Date().toISOString(),
       };
       const hasMember = state.members.some((m) => m.plan_id === plan.id && m.name === trimmed);
@@ -581,52 +588,81 @@ export function createLocalBackend(): Backend {
       return updated;
     },
 
-    async acceptPlanInvite(slug) {
+    async acceptPlanInvite(slug, name) {
       const state = ensureSeed(readState(), currentUserName());
       const plan = state.plans.find((p) => p.share_slug === slug);
       if (!plan) return null;
-      const name = currentUserName();
+      const display = (name ?? currentUserName()).trim() || currentUserName();
+      if (name && name.trim()) await this.setMyName(display);
       const status = guestStatusFor(plan);
-      const existing = (plan.share_guests ?? []).find((g) => g.name === name);
+      const existing = (plan.share_guests ?? []).find((g) => g.name === display);
       const guest: ShareGuest = existing
         ? { ...existing, status, confirmed_at: new Date().toISOString() }
         : {
             id: uid('guest'),
-            name,
+            name: display,
             role: '참여자',
             status,
             invited_at: new Date().toISOString(),
             confirmed_at: new Date().toISOString(),
           };
       const guests = existing
-        ? (plan.share_guests ?? []).map((g) => (g.name === name ? guest : g))
+        ? (plan.share_guests ?? []).map((g) => (g.name === display ? guest : g))
         : [...(plan.share_guests ?? []), guest];
       const updated: Plan = {
         ...plan,
         share_guests: guests,
-        live_status: { ...(plan.live_status ?? {}), [name]: plan.live_status?.[name] ?? '준비중' },
+        live_status: withLiveStatus(
+          plan.live_status,
+          DEMO_ID,
+          display,
+          liveStatusOf(plan.live_status, [DEMO_ID]) ?? '준비중',
+        ),
         updated_at: new Date().toISOString(),
       };
-      const alreadyMember = state.members.some((m) => m.plan_id === plan.id && m.is_me);
-      const member: Member = {
-        id: uid('mem'),
-        plan_id: plan.id,
-        name,
-        is_me: true,
-      };
+      // 이름만 있던 참여자 행이 있으면 내 계정(DEMO_ID) 행으로 바꿔 중복을 만들지 않는다.
+      let claimed = false;
+      const members = state.members.map((m) => {
+        if (m.plan_id !== plan.id || m.is_me || claimed) return m;
+        if (m.name === display) {
+          claimed = true;
+          return { ...m, user_id: DEMO_ID, name: display, is_me: true };
+        }
+        return m;
+      });
+      if (!claimed && !members.some((m) => m.plan_id === plan.id && m.is_me)) {
+        members.push({ id: uid('mem'), plan_id: plan.id, user_id: DEMO_ID, name: display, is_me: true });
+      }
       writeState({
         ...state,
         plans: state.plans.map((p) => (p.id === plan.id ? updated : p)),
-        members: alreadyMember ? state.members : [...state.members, member],
+        members,
       });
       return updated;
     },
 
-    async setLiveStatus(planId, name, status) {
+    async setMyName(name) {
+      const trimmed = name.trim();
+      if (!trimmed) throw new Error('이름을 입력해 주세요.');
+      const s = readSession();
+      if (!s) return null;
+      const session: DemoSession = { ...s, name: trimmed };
+      localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+      // 이미 참여 중인 일정의 참여자 이름도 함께 바꾼다.
+      const state = readState();
+      const members = state.members.map((m) =>
+        m.is_me ? { ...m, user_id: DEMO_ID, name: trimmed } : m,
+      );
+      writeState({ ...state, members });
+      return sessionToUser(session);
+    },
+
+    async setLiveStatus(planId, target, status) {
       const state = readState();
       const plan = state.plans.find((p) => p.id === planId);
       if (!plan) throw new Error('일정을 찾을 수 없어요.');
-      const live = { ...(plan.live_status ?? {}), [name]: status };
+      const key = target.userId || target.name;
+      const live = withLiveStatus(plan.live_status, key, target.name, status);
       writeState({
         ...state,
         plans: state.plans.map((p) =>
@@ -634,6 +670,86 @@ export function createLocalBackend(): Backend {
         ),
       });
       return live;
+    },
+
+    async leavePlan(planId) {
+      const state = readState();
+      const plan = state.plans.find((p) => p.id === planId);
+      if (!plan) throw new Error('일정을 찾을 수 없어요.');
+      if (plan.owner_id === DEMO_ID) throw new Error('주최자는 나갈 수 없어요. 일정 삭제를 사용해 주세요.');
+      const mine = state.members.find((m) => m.plan_id === planId && m.is_me);
+      const name = mine?.name ?? currentUserName();
+      const expenses = state.expenses
+        .filter((e) => !(e.plan_id === planId && mine && e.payer_id === mine.id))
+        .map((e) =>
+          e.plan_id === planId && mine && e.participant_ids.includes(mine.id)
+            ? { ...e, participant_ids: e.participant_ids.filter((id) => id !== mine.id) }
+            : e,
+        );
+      const live = { ...(plan.live_status ?? {}) };
+      delete live[DEMO_ID];
+      delete live[name];
+      writeState({
+        ...state,
+        members: state.members.filter((m) => !(m.plan_id === planId && m.is_me)),
+        expenses,
+        plans: state.plans.map((p) =>
+          p.id === planId
+            ? {
+                ...p,
+                live_status: live,
+                share_guests: (p.share_guests ?? []).filter((g) => g.name !== name),
+                updated_at: new Date().toISOString(),
+              }
+            : p,
+        ),
+      });
+    },
+
+    async rotateShareSlug(planId) {
+      const state = readState();
+      const plan = state.plans.find((p) => p.id === planId);
+      if (!plan) throw new Error('일정을 찾을 수 없어요.');
+      if (plan.owner_id !== DEMO_ID) throw new Error('주최자만 링크를 다시 만들 수 있어요.');
+      const slug = `${slugify(plan.title || 'plan')}-${Math.random().toString(36).slice(2, 7)}`;
+      writeState({
+        ...state,
+        plans: state.plans.map((p) => (p.id === planId ? { ...p, share_slug: slug, updated_at: new Date().toISOString() } : p)),
+      });
+      return slug;
+    },
+
+    async removeMember(planId, userId) {
+      const state = readState();
+      const plan = state.plans.find((p) => p.id === planId);
+      if (!plan) throw new Error('일정을 찾을 수 없어요.');
+      if (plan.owner_id !== DEMO_ID) throw new Error('주최자만 참여자를 내보낼 수 있어요.');
+      const target = state.members.find((m) => m.plan_id === planId && m.user_id === userId);
+      if (!target) throw new Error('참여자를 찾을 수 없어요.');
+      if (target.is_owner) throw new Error('주최자는 내보낼 수 없어요.');
+      const expenses = state.expenses
+        .filter((e) => !(e.plan_id === planId && e.payer_id === target.id))
+        .map((e) =>
+          e.plan_id === planId && e.participant_ids.includes(target.id)
+            ? { ...e, participant_ids: e.participant_ids.filter((id) => id !== target.id) }
+            : e,
+        );
+      const live = { ...(plan.live_status ?? {}) };
+      delete live[target.name];
+      if (target.user_id) delete live[target.user_id];
+      const updated: Plan = {
+        ...plan,
+        live_status: live,
+        share_guests: (plan.share_guests ?? []).filter((g) => g.name !== target.name),
+        updated_at: new Date().toISOString(),
+      };
+      writeState({
+        ...state,
+        plans: state.plans.map((p) => (p.id === planId ? updated : p)),
+        members: state.members.filter((m) => m.id !== target.id),
+        expenses,
+      });
+      return updated;
     },
 
     async seedStarterPlans() {

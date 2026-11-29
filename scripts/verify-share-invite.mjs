@@ -1,25 +1,30 @@
 /**
- * 실서버 라이브 E2E: 공유 링크 → 타인 수락 → 내 일정 반영 → 약속 라이브 실시간 동기화
+ * 실서버 라이브 E2E: 공유 링크 → 닉네임 1줄 참여 → 시점 확인 → 실시간 동기화 → 권한 경계 → 나가기
  *
- * 두 개의 독립 브라우저 컨텍스트(사용자 A 주최자 / 사용자 B 참여자)로 실제 라이브 서버를 상대한다.
- *   실행: npm run verify:share
+ * 두 개의 독립 브라우저 컨텍스트(사용자 A 주최자 / 사용자 B 초대받은 지인)로 실제 라이브 서버를 상대한다.
+ *   실행: npm run verify:share                 (라이브 https://dkdzlffptm-star.github.io/moaplan/)
+ *   로컬: PREVIEW=1 npm run verify:share        (dist/ 를 4173 에서 띄워 같은 검증)
  *   다른 주소: VERIFY_BASE=http://127.0.0.1:4173 npm run verify:share
  *
- * 확인 순서
- *  1) A: 게스트 로그인 → 첫 화면 기본 샘플 일정 2개(시드) 확인
- *  2) A: 일정 열기 → 공유 시트에서 초대 링크 추출
- *  3) B(별도 컨텍스트): 링크 열기 → 로그인 → "일정 수락(참여하기)" → 일정 화면 진입
- *  4) B: '내 일정' 목록에 그 일정이 추가됨
- *  5) A: 참여자 목록(약속 라이브)에 B 표시
- *  6) B 상태 변경 → A 화면에 실시간 반영 / A 상태 변경 → B 화면에 실시간 반영
- *  7) A 장소 추가 → B 화면에 실시간 반영
- *  8) 공개 코스(탐색) 12종 노출
+ * 확인 순서 (제미나이 6차 QA P0/P1)
+ *  1) A: Google 로그인 버튼이 실제 OAuth 로 이동
+ *  2) A: 게스트 로그인 → 첫 화면 기본 샘플 일정 2개(시드)
+ *  3) A: 390px/360px 에서 '여행 모드' 토글 잘림 없음 + 비어 있는 항공편·고정정보·투표가 1줄 칩
+ *     → Day 1 타임라인 카드가 첫 화면에 보임
+ *  4) A: 고정 공용 정보(숙소 비번)를 추가 → 공유 링크 추출
+ *  5) B(비로그인): 미리보기에 숙소 비번 미노출 · 닉네임 1줄 → 바로 참여(익명 로그인 자동)
+ *  6) B: 상단 '내 상태' = B 본인, 하단 '함께하는 멤버' = A (시점 정상) · 헤더 '공유받은 일정'
+ *  7) B: 홈 '내 일정'에 '공유받음' 배지
+ *  8) A: 참여자 목록에 B · 실시간: B 상태 → A 반영, A가 B 상태 변경 → B 반영
+ *  9) 권한: B는 A가 만든 일정 삭제·제목 변경·A 멤버 삭제 불가(REST 0행) · 이 일정에서 나가기 가능
+ * 10) B가 나가면 A 목록에서 사라짐
+ * 11) 공개 코스(탐색) 12종 노출
  */
+import { preview } from 'vite';
 import { chromium } from 'playwright';
-import { writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
-const BASE = (process.env.VERIFY_BASE || 'https://dkdzlffptm-star.github.io/moaplan').replace(/\/$/, '');
 const ROOT = process.cwd();
 const results = [];
 const consoleErrors = [];
@@ -29,13 +34,35 @@ const record = (step, ok, detail = '') => {
   console.log(`${ok ? 'PASS' : 'FAIL'} · ${step}${detail ? ` — ${detail}` : ''}`);
 };
 
+/** .env 의 공개 키(브라우저에 노출되는 publishable 키) — anon REST 검증용 */
+async function readPublicEnv() {
+  const raw = await readFile(path.join(ROOT, '.env'), 'utf8').catch(() => '');
+  const env = {};
+  for (const line of raw.split('\n')) {
+    const match = line.match(/^([A-Z_]+)=(.*)$/);
+    if (match) env[match[1]] = match[2].trim();
+  }
+  return { url: env.VITE_SUPABASE_URL ?? '', key: env.VITE_SUPABASE_ANON_KEY ?? '' };
+}
+
+let server = null;
+let BASE = (process.env.VERIFY_BASE || '').replace(/\/$/, '');
+if (!BASE && process.env.PREVIEW === '1') {
+  BASE = 'http://127.0.0.1:4173';
+  const inUse = await fetch(`${BASE}/`).then(() => true).catch(() => false);
+  if (!inUse) {
+    server = await preview({ root: ROOT, preview: { host: '127.0.0.1', port: 4173, strictPort: true }, logLevel: 'warn' });
+  }
+}
+if (!BASE) BASE = 'https://dkdzlffptm-star.github.io/moaplan';
+
 const launchOptions = { args: ['--no-sandbox', '--disable-dev-shm-usage', '--font-render-hinting=none'] };
 if (process.env.CHROME_PATH) launchOptions.executablePath = process.env.CHROME_PATH;
 
 const browser = await chromium.launch(launchOptions);
-const newContext = async () => {
+const newContext = async (viewport = { width: 390, height: 844 }) => {
   const context = await browser.newContext({
-    viewport: { width: 390, height: 844 },
+    viewport,
     deviceScaleFactor: 2,
     isMobile: true,
     hasTouch: true,
@@ -53,7 +80,6 @@ const newContext = async () => {
 
 const shot = async (page, name) => {
   try {
-    // 로그인 화면의 무한 애니메이션(로고 팝·펄스)이 캡처를 막지 않게 잠시 꺼 둔다.
     await page.addStyleTag({ content: '*{animation:none!important;transition:none!important}' }).catch(() => undefined);
     await page.screenshot({ path: path.join(ROOT, `live_share_${name}.png`), timeout: 15000 });
   } catch (error) {
@@ -65,40 +91,78 @@ const waitText = async (page, text, timeout = 15000) => {
   await page.getByText(text, { exact: false }).first().waitFor({ timeout });
 };
 
-const guestChipText = async (page) => {
-  const chip = page.getByTestId('live-guest-chip').first();
+const chipText = async (page, testId) => {
+  const chip = page.getByTestId(testId).first();
   await chip.waitFor({ timeout: 8000 });
   return (await chip.innerText()).replace(/\s+/g, ' ').trim();
 };
 
-/** 약속 라이브 지인 칩이 특정 상태 문구로 바뀔 때까지 (새로고침 없이) 기다린다. */
-const waitChipStatus = async (page, keyword, timeout = 12000) => {
+/** 특정 칩이 문구를 포함할 때까지 (새로고침 없이) 기다린다 — 실시간 반영 확인용 */
+const waitChip = async (page, testId, keyword, timeout = 15000) => {
   const deadline = Date.now() + timeout;
   let last = '';
   while (Date.now() < deadline) {
-    last = await guestChipText(page).catch(() => '');
+    last = await chipText(page, testId).catch(() => '');
     if (last.includes(keyword)) return last;
     await page.waitForTimeout(400);
   }
   return last;
 };
 
+/** 브라우저 세션의 액세스 토큰(권한 경계 REST 검증용) */
+const accessToken = async (page) => {
+  return page.evaluate(() => {
+    for (let i = 0; i < localStorage.length; i += 1) {
+      const key = localStorage.key(i);
+      if (!key || !key.includes('auth-token')) continue;
+      try {
+        const value = JSON.parse(localStorage.getItem(key) ?? '{}');
+        if (value.access_token) return value.access_token;
+      } catch {
+        /* 무시 */
+      }
+    }
+    return '';
+  });
+};
+
+/** 화면 배치 측정 — 토글 잘림·첫 화면 타임라인 노출 확인 */
+const measurePlanScreen = async (page) => {
+  return page.evaluate(() => {
+    const viewportWidth = window.innerWidth;
+    const viewportHeight = window.innerHeight;
+    const sw = document.querySelector('[role="switch"][aria-label="여행 모드"]');
+    const swRect = sw ? sw.getBoundingClientRect() : null;
+    const cards = [...document.querySelectorAll('div[data-item-id]')];
+    const firstCard = cards[0] ?? null;
+    const cardRect = firstCard ? firstCard.getBoundingClientRect() : null;
+    return {
+      viewportWidth,
+      viewportHeight,
+      scrollWidth: document.documentElement.scrollWidth,
+      switchLeft: swRect ? Math.round(swRect.left) : null,
+      switchRight: swRect ? Math.round(swRect.right) : null,
+      cardTop: cardRect ? Math.round(cardRect.top) : null,
+      cardBottom: cardRect ? Math.round(cardRect.bottom) : null,
+      cardCount: cards.length,
+    };
+  });
+};
+
+const env = await readPublicEnv();
+
 try {
   // ── 사용자 A ─────────────────────────────────────────────
   const ctxA = await newContext();
   const pageA = await ctxA.newPage();
   await pageA.goto(`${BASE}/`, { waitUntil: 'domcontentloaded' });
-  await pageA.getByRole('heading', { name: '모아플랜' }).first().waitFor({ timeout: 20000 });
+  await pageA.getByRole('heading', { name: '모아플랜' }).first().waitFor({ timeout: 25000 });
 
-  const googleBadge = await pageA
-    .locator('button', { hasText: 'Google' })
-    .first()
-    .innerText()
-    .catch(() => '');
+  const googleBadge = await pageA.locator('button', { hasText: 'Google' }).first().innerText().catch(() => '');
   record(
-    'Google 로그인 버튼 활성화(출시 예정 배지 없음)',
+    'A · Google 로그인 버튼 활성화(출시 예정 배지 없음)',
     googleBadge.includes('Google') && !googleBadge.includes('출시 예정'),
-    `버튼 문구: ${googleBadge.replace(/\s+/g, ' ').trim()}`,
+    googleBadge.replace(/\s+/g, ' ').trim(),
   );
   await shot(pageA, 'a_login');
 
@@ -106,20 +170,13 @@ try {
   const ctxG = await newContext();
   const pageG = await ctxG.newPage();
   await pageG.goto(`${BASE}/`, { waitUntil: 'domcontentloaded' });
-  await pageG.getByRole('button', { name: /Google/ }).first().waitFor({ timeout: 20000 });
+  await pageG.getByRole('button', { name: /Google/ }).first().waitFor({ timeout: 25000 });
   await pageG.waitForTimeout(1500);
   await pageG.getByRole('button', { name: /Google/ }).first().click();
-  let wentGoogle = await pageG
-    .waitForURL(/accounts\.google\.com/, { timeout: 20000 })
-    .then(() => true)
-    .catch(() => false);
+  let wentGoogle = await pageG.waitForURL(/accounts\.google\.com/, { timeout: 20000 }).then(() => true).catch(() => false);
   if (!wentGoogle) {
-    // 첫 클릭이 앱 초기화와 겹쳐 무시될 수 있다 — 한 번만 더 시도한다.
     await pageG.getByRole('button', { name: /Google/ }).first().click().catch(() => undefined);
-    wentGoogle = await pageG
-      .waitForURL(/accounts\.google\.com/, { timeout: 20000 })
-      .then(() => true)
-      .catch(() => false);
+    wentGoogle = await pageG.waitForURL(/accounts\.google\.com/, { timeout: 20000 }).then(() => true).catch(() => false);
   }
   const oauthUrl = pageG.url();
   const redirectedToGoogle =
@@ -127,34 +184,84 @@ try {
     oauthUrl.includes('accounts.google.com') &&
     oauthUrl.includes('client_id=183058174665-') &&
     oauthUrl.toLowerCase().includes('bjoecnlkgytzybbjbfaj.supabase.co%2fauth%2fv1%2fcallback');
-  record(
-    'Google 로그인 → 실제 OAuth 화면 리디렉션',
-    redirectedToGoogle,
-    oauthUrl.slice(0, 140),
-  );
-  await shot(pageG, 'google_oauth');
+  record('A · Google 로그인 → 실제 OAuth 화면 리디렉션', redirectedToGoogle, oauthUrl.slice(0, 140));
+  await shot(pageG, 'a_google_oauth');
   await ctxG.close();
 
   await pageA.getByRole('button', { name: /로그인 없이 둘러보기/ }).click();
-  await waitText(pageA, 'AI 10초 코스 생성', 25000);
+  await waitText(pageA, 'AI 10초 코스 생성', 30000);
 
   // 1) 첫 화면 기본 샘플 시드
   const seongsuShown = await pageA
     .getByText('성수동 실내 데이트 5시간', { exact: false })
     .first()
-    .waitFor({ timeout: 25000 })
+    .waitFor({ timeout: 30000 })
     .then(() => true)
     .catch(() => false);
   const osakaShown = (await pageA.getByText('오사카 2박 3일 먹방 여행', { exact: false }).count()) > 0;
-  record('신규 사용자 첫 화면 · 기본 샘플 일정 2개 자동 생성', seongsuShown && osakaShown, `성수동 ${seongsuShown} / 오사카 ${osakaShown}`);
+  record('A · 신규 사용자 첫 화면 · 기본 샘플 일정 2개 자동 생성', seongsuShown && osakaShown, `성수동 ${seongsuShown} / 오사카 ${osakaShown}`);
   await shot(pageA, 'a_home_seed');
 
-  // 2) 일정 열기 → 공유 링크
+  const tokenA = await accessToken(pageA);
+
+  // 2) 일정 열기 — 390px 첫 화면 밀도·토글
   await pageA.getByText('오사카 2박 3일 먹방 여행', { exact: false }).first().click();
   await pageA.waitForURL(/#\/plan\//, { timeout: 15000 });
-  await pageA.waitForTimeout(1200);
+  await pageA.waitForTimeout(1500);
   const planUrlA = pageA.url();
   const planId = planUrlA.split('#/plan/')[1]?.split(/[/?#]/)[0] ?? '';
+
+  const ownerBadge = (await pageA.getByTestId('plan-owner-badge').innerText().catch(() => '')).trim();
+  record('A · 주최자 헤더 표기(내 일정)', ownerBadge.includes('내 일정'), ownerBadge);
+
+  const selfA0 = await chipText(pageA, 'live-self-chip');
+  const hostName = selfA0.split('·')[0].trim();
+
+  const chips = await pageA.getByTestId('quick-chips').innerText().catch(() => '');
+  record('A · 비어 있는 항공편·고정정보·투표가 1줄 칩', /항공편/.test(chips) && /고정 정보/.test(chips) && /새 투표/.test(chips), chips.replace(/\s+/g, ' ').trim());
+
+  const m390 = await measurePlanScreen(pageA);
+  record(
+    'A · 390px 여행 모드 토글 잘림 없음',
+    m390.switchRight !== null && m390.switchRight <= m390.viewportWidth && m390.scrollWidth <= m390.viewportWidth + 1,
+    `토글 right ${m390.switchRight} / 화면 ${m390.viewportWidth} / scrollWidth ${m390.scrollWidth}`,
+  );
+  record(
+    'A · 390px Day 1 타임라인 카드가 첫 화면에 노출',
+    m390.cardTop !== null && m390.cardTop < m390.viewportHeight - 64 && m390.cardCount > 0,
+    `첫 카드 top ${m390.cardTop}px / 화면 ${m390.viewportHeight}px · 카드 ${m390.cardCount}개`,
+  );
+  await shot(pageA, 'a_plan_first_screen');
+
+  await pageA.setViewportSize({ width: 360, height: 780 });
+  await pageA.waitForTimeout(600);
+  const m360 = await measurePlanScreen(pageA);
+  record(
+    'A · 360px 여행 모드 토글 잘림 없음',
+    m360.switchRight !== null && m360.switchRight <= m360.viewportWidth && m360.scrollWidth <= m360.viewportWidth + 1,
+    `토글 right ${m360.switchRight} / 화면 ${m360.viewportWidth} / scrollWidth ${m360.scrollWidth}`,
+  );
+  record(
+    'A · 360px Day 1 타임라인 카드가 첫 화면에 노출',
+    m360.cardTop !== null && m360.cardTop < m360.viewportHeight - 64,
+    `첫 카드 top ${m360.cardTop}px / 화면 ${m360.viewportHeight}px`,
+  );
+  await shot(pageA, 'a_plan_360');
+  await pageA.setViewportSize({ width: 390, height: 844 });
+  await pageA.waitForTimeout(400);
+
+  // 3) 고정 공용 정보(숙소 비번) 추가 → 공유 링크 추출
+  const PIN_SECRET = '4821';
+  await pageA.getByTestId('quick-chip-pinned').click();
+  await pageA.getByText('고정 공용 정보', { exact: false }).first().waitFor({ timeout: 8000 });
+  await pageA.getByLabel('항목명', { exact: true }).fill('숙소 비번');
+  await pageA.getByLabel('내용', { exact: true }).fill(PIN_SECRET);
+  await pageA.getByRole('button', { name: /고정 카드에 추가/ }).click();
+  await pageA.waitForTimeout(1200);
+  await pageA.keyboard.press('Escape');
+  await pageA.waitForTimeout(600);
+  const pinnedOnA = await pageA.getByText(PIN_SECRET, { exact: false }).count();
+  record('A · 고정 공용 정보(숙소 비번) 저장', pinnedOnA > 0, `화면에 ${PIN_SECRET} 표시 ${pinnedOnA}건`);
 
   await pageA.locator('button', { hasText: '공유' }).first().click();
   const link = (await pageA.getByTestId('share-link-text').innerText({ timeout: 10000 })).trim();
@@ -163,89 +270,249 @@ try {
   await pageA.keyboard.press('Escape');
   await pageA.waitForTimeout(500);
 
-  // ── 사용자 B (독립 컨텍스트) ─────────────────────────────
+  // 3-1) 비로그인 REST: 미리보기 RPC 에 pinned_info 가 내려오지 않아야 한다.
+  if (env.url && env.key) {
+    const slug = link.split('#/s/')[1]?.split(/[?/#]/)[0] ?? '';
+    const rpc = await fetch(`${env.url}/rest/v1/rpc/get_plan_by_invite`, {
+      method: 'POST',
+      headers: { apikey: env.key, Authorization: `Bearer ${env.key}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_slug: decodeURIComponent(slug) }),
+    })
+      .then((r) => r.json())
+      .catch(() => null);
+    const keys = rpc && typeof rpc === 'object' ? Object.keys(rpc) : [];
+    record(
+      'anon · get_plan_by_invite 응답에 숙소 비번·민감 컬럼 없음',
+      Boolean(rpc) && !keys.includes('pinned_info') && !keys.includes('flights') && !JSON.stringify(rpc).includes(PIN_SECRET),
+      `키: ${keys.slice(0, 8).join(',')}…`,
+    );
+    const direct = await fetch(`${env.url}/rest/v1/plans?select=id,pinned_info&id=eq.${planId}`, {
+      headers: { apikey: env.key, Authorization: `Bearer ${env.key}` },
+    })
+      .then((r) => r.json())
+      .catch(() => null);
+    record('anon · plans 표 직접 조회 차단(0행)', Array.isArray(direct) && direct.length === 0, JSON.stringify(direct)?.slice(0, 80));
+  }
+
+  // ── 사용자 B (완전히 새 브라우저 컨텍스트 = 비로그인 지인) ─────────────
   const ctxB = await newContext();
   const pageB = await ctxB.newPage();
   await pageB.goto(link, { waitUntil: 'domcontentloaded' });
-  await waitText(pageB, '오사카 2박 3일 먹방 여행', 20000);
-  const acceptCta = pageB.getByTestId('share-accept-cta');
-  const ctaText = (await acceptCta.innerText()).replace(/\s+/g, ' ').trim();
-  record('B · 공유 링크로 일정 미리보기 열림', ctaText.length > 0, `CTA: ${ctaText}`);
+  await waitText(pageB, '오사카 2박 3일 먹방 여행', 25000);
+
+  const previewText = await pageB.locator('body').innerText();
+  record(
+    'B · 비로그인 미리보기에 숙소 비번 미노출',
+    !previewText.includes(PIN_SECRET) && (await pageB.getByTestId('share-pinned').count()) === 0,
+    `숙소 비번 노출 ${previewText.includes(PIN_SECRET)}`,
+  );
+  record('B · 공유 배지·미리보기 열림', (await pageB.getByTestId('share-badge').count()) > 0, '');
+  record(
+    'B · 수락 버튼 중복 없음(하단 단일 CTA)',
+    (await pageB.getByTestId('share-accept-cta').count()) === 1,
+    `share-accept-cta ${await pageB.getByTestId('share-accept-cta').count()}개`,
+  );
+  const nickInput = pageB.getByTestId('share-nickname');
+  record('B · 닉네임 1줄 입력칸이 1순위로 노출', await nickInput.isVisible().catch(() => false), '');
+  record('B · Google 로그인은 보조 버튼(베타 표기)', /베타/.test(await pageB.getByTestId('share-google').innerText().catch(() => '')), '');
   await shot(pageB, 'b_share_preview');
 
-  // 로그인하고 수락 → 로그인 화면 → 둘러보기(익명) → 공유 화면으로 복귀
-  await acceptCta.click();
-  await pageB.waitForURL(/#\/login/, { timeout: 15000 });
-  await pageB.getByRole('heading', { name: '모아플랜' }).first().waitFor({ timeout: 15000 });
-  await pageB.getByRole('button', { name: /로그인 없이 둘러보기/ }).click();
-  await pageB.waitForURL(/#\/s\//, { timeout: 25000 });
-  await pageB.getByTestId('share-accept-cta').waitFor({ timeout: 20000 });
-  await pageB.waitForTimeout(1200);
-  const acceptText = (await pageB.getByTestId('share-accept-cta').innerText()).replace(/\s+/g, ' ').trim();
-  record('B · 로그인 후 공유 화면 복귀 · 수락 버튼 노출', acceptText.includes('수락'), acceptText);
-  await shot(pageB, 'b_after_login');
+  // 3-2) 카카오톡 인앱 브라우저(UA) 안내 배너 — Google 로그인이 막히는 환경
+  const ctxK = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 2,
+    isMobile: true,
+    hasTouch: true,
+    locale: 'ko-KR',
+    timezoneId: 'Asia/Seoul',
+    userAgent:
+      'Mozilla/5.0 (Linux; Android 13; SM-G991N) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/120.0.0.0 Mobile Safari/537.36 KAKAOTALK/10.4.3',
+  });
+  const pageK = await ctxK.newPage();
+  await pageK.goto(link, { waitUntil: 'domcontentloaded' });
+  await waitText(pageK, '오사카 2박 3일 먹방 여행', 25000);
+  const kakaoBanner = await pageK.getByTestId('share-kakao-banner').innerText().catch(() => '');
+  record(
+    '카톡 인앱(UA) · 닉네임 참여 안내 배너 + 닉네임 참여 가능',
+    /카톡/.test(kakaoBanner) && (await pageK.getByTestId('share-accept-cta').count()) === 1,
+    kakaoBanner.replace(/\s+/g, ' ').slice(0, 80),
+  );
+  await shot(pageK, 'k_kakao_banner');
+  await ctxK.close();
 
-  // 3) 일정 수락
+  // 4) 닉네임 한 줄 → 바로 참여 (익명 로그인 자동)
+  const NICK = '지민';
+  await nickInput.fill(NICK);
+  const ctaText = (await pageB.getByTestId('share-accept-cta').innerText()).replace(/\s+/g, ' ').trim();
+  record('B · CTA 가 입력한 닉네임으로 바뀜', ctaText.includes(NICK), ctaText);
+  await shot(pageB, 'b_nickname_ready');
   await pageB.getByTestId('share-accept-cta').click();
-  await pageB.waitForURL(/#\/plan\//, { timeout: 20000 });
-  await pageB.waitForTimeout(1500);
+  await pageB.waitForURL(/#\/plan\//, { timeout: 30000 });
+  await pageB.waitForTimeout(1800);
   const planIdB = pageB.url().split('#/plan/')[1]?.split(/[/?#]/)[0] ?? '';
-  record('B · 일정 수락 후 일정 화면 진입', planIdB === planId, `plan ${planIdB}`);
+  record('B · 닉네임 1줄로 바로 참여(익명 로그인 자동) → 일정 진입', planIdB === planId, `plan ${planIdB}`);
+  const tokenB = await accessToken(pageB);
+  record('B · 익명 세션 자동 발급', Boolean(tokenB), tokenB ? 'token ok' : 'no token');
   await waitText(pageB, '구로몬 시장 먹거리 투어', 15000);
-  record('B · 수락한 일정의 장소가 그대로 보임', true);
-  await shot(pageB, 'b_plan_accepted');
 
-  // 4) B 내 일정 목록 반영
+  // 5) 시점 확인 — 위·아래가 뒤집히지 않아야 한다
+  const selfB = await chipText(pageB, 'live-self-chip');
+  const othersB = await pageB.getByTestId('live-guests').innerText();
+  record('B · 상단 내 상태 = B 본인', selfB.includes(NICK), selfB);
+  record(
+    'B · 하단 함께하는 멤버에 A(주최자) 표시 · B 는 없음',
+    othersB.includes(hostName) && !othersB.includes(NICK),
+    `${othersB.replace(/\s+/g, ' ').trim()} (주최자 ${hostName})`,
+  );
+  const badgeB = (await pageB.getByTestId('plan-owner-badge').innerText().catch(() => '')).trim();
+  record('B · 헤더 표기(공유받은 일정)', badgeB.includes('공유받은'), badgeB);
+  await shot(pageB, 'b_plan_joined');
+
+  // 5-1) 이미 참여한 지인이 옛 링크를 다시 열면 일정 화면으로 바로 이동
+  await pageB.goto(link, { waitUntil: 'domcontentloaded' });
+  const autoMoved = await pageB
+    .waitForURL(/#\/plan\//, { timeout: 20000 })
+    .then(() => true)
+    .catch(() => false);
+  record('B · 이미 참여 중인 링크 재방문 → 일정 화면 자동 이동', autoMoved, pageB.url().split('#')[1] ?? '');
+
+  // 6) B 홈 '내 일정' + 공유받음 배지
   await pageB.goto(`${BASE}/#/`, { waitUntil: 'domcontentloaded' });
   await waitText(pageB, '오사카 2박 3일 먹방 여행', 25000);
-  const bHome = await pageB.locator('body').innerText();
-  record("B · '내 일정' 목록에 추가됨", bHome.includes('오사카 2박 3일 먹방 여행'));
-  await shot(pageB, 'b_home_with_shared_plan');
-
-  // B 가 다시 일정으로 (실시간 확인용)
+  record(
+    "B · '내 일정'에 추가 + '공유받음' 배지",
+    (await pageB.getByTestId('plan-shared-badge').count()) > 0,
+    `배지 ${await pageB.getByTestId('plan-shared-badge').count()}개`,
+  );
+  await shot(pageB, 'b_home_shared');
   await pageB.getByText('오사카 2박 3일 먹방 여행', { exact: false }).first().click();
   await pageB.waitForURL(/#\/plan\//, { timeout: 15000 });
   await pageB.waitForTimeout(1500);
-  const chipB = await guestChipText(pageB);
-  const guestName = chipB.split(':')[0].trim();
-  record('B · 약속 라이브 참여자 칩 표시', Boolean(guestName), chipB);
 
-  // 5) A 화면에 B 참여자 표시 (새로고침 후 실제 서버 상태)
+  // 7) A 화면: 참여자 목록에 B (새로고침 후 실제 서버 상태)
   await pageA.reload({ waitUntil: 'domcontentloaded' });
-  await pageA.waitForTimeout(2500);
-  const guestTextA = await pageA.getByTestId('live-guests').innerText().catch(() => '');
-  record('A · 참여자 목록에 B 표시', guestTextA.includes(guestName), guestTextA.replace(/\s+/g, ' ').trim());
+  await pageA.waitForTimeout(2600);
+  const selfA = await chipText(pageA, 'live-self-chip');
+  const othersA = await pageA.getByTestId('live-guests').innerText();
+  record('A · 상단 내 상태 = A 본인', selfA.includes(hostName), `${selfA} (내 이름 ${hostName})`);
+  record('A · 하단 함께하는 멤버에 B(지민) 표시', othersA.includes(NICK), othersA.replace(/\s+/g, ' ').trim());
   await shot(pageA, 'a_live_with_guest');
 
-  // 6-1) B 상태 변경 → A 실시간 반영 (새로고침 없이)
-  await pageB.getByTestId('live-guest-chip').first().click();
-  const afterB = await waitChipStatus(pageA, '이동 중', 15000);
-  record('B → A 약속 라이브 실시간 동기화', afterB.includes('이동 중'), afterB);
+  // 8) 실시간 동기화 — B 본인 상태 → A 화면
+  await pageB.getByTestId('live-self-chip').click();
+  const afterB = await waitChip(pageA, 'live-other-chip', '출발함', 18000);
+  record('B → A 약속 라이브 실시간 동기화', afterB.includes('출발함'), afterB);
   await shot(pageA, 'a_realtime_from_b');
 
-  // 6-2) A 상태 변경 → B 실시간 반영
-  await pageA.getByTestId('live-guest-chip').first().click();
-  const afterA = await waitChipStatus(pageB, '도착', 15000);
-  record('A → B 약속 라이브 실시간 동기화', afterA.includes('도착'), afterA);
+  // A(주최자)가 B 상태를 대신 변경 → B 화면
+  await pageA.getByTestId('live-other-chip').first().click();
+  const afterA = await waitChip(pageB, 'live-self-chip', '도착완료', 18000);
+  record('A → B 약속 라이브 실시간 동기화', afterA.includes('도착완료'), afterA);
   await shot(pageB, 'b_realtime_from_a');
 
-  // 7) A 장소 추가 → B 실시간 반영
-  await pageA.getByRole('button', { name: '장소 추가' }).first().click();
-  const searchInput = pageA.getByPlaceholder('장소명, 지역으로 검색 (예: 성수 카페)');
-  await searchInput.fill('실시간 확인 장소');
-  await pageA.getByText('내 장소로 직접 입력', { exact: false }).first().click();
-  await pageA.getByRole('button', { name: /이 장소 추가/ }).click();
-  await pageA.waitForTimeout(1500);
-  const itemSeen = await pageB
-    .getByText('실시간 확인 장소', { exact: false })
-    .first()
-    .waitFor({ timeout: 15000 })
-    .then(() => true)
-    .catch(() => false);
-  record('A 장소 추가 → B 화면 실시간 반영', itemSeen);
-  await shot(pageB, 'b_realtime_item');
+  // 9) 권한 경계 — B 는 A 의 일정 삭제·메타 수정·멤버 삭제 불가
+  if (env.url && env.key && tokenA) {
+    const headers = { apikey: env.key, Authorization: `Bearer ${tokenA}`, 'Content-Type': 'application/json' };
+    const ownerId = await fetch(`${env.url}/rest/v1/plan_members?select=user_id,role&plan_id=eq.${planId}&role=eq.owner`, { headers })
+      .then((r) => r.json())
+      .then((rows) => rows?.[0]?.user_id ?? '')
+      .catch(() => '');
+    const bHeaders = { apikey: env.key, Authorization: `Bearer ${tokenB}`, 'Content-Type': 'application/json' };
+    const patchPlan = await fetch(`${env.url}/rest/v1/plans?id=eq.${planId}`, {
+      method: 'PATCH',
+      headers: { ...bHeaders, Prefer: 'return=representation' },
+      body: JSON.stringify({ title: 'B가 바꾼 제목' }),
+    })
+      .then((r) => r.json())
+      .catch(() => null);
+    const patched = Array.isArray(patchPlan) ? patchPlan.length : 0;
+    const titleAfter = await fetch(`${env.url}/rest/v1/plans?select=title&id=eq.${planId}`, { headers })
+      .then((r) => r.json())
+      .then((rows) => rows?.[0]?.title ?? '')
+      .catch(() => '');
+    record('B · A 일정 제목 변경 차단', patched === 0 && !String(titleAfter).includes('B가 바꾼'), `수정행 ${patched} / 제목 "${titleAfter}"`);
 
-  // 8) 공개 코스(탐색) 12종
+    const kick = await fetch(`${env.url}/rest/v1/plan_members?plan_id=eq.${planId}&user_id=eq.${ownerId}`, {
+      method: 'DELETE',
+      headers: { ...bHeaders, Prefer: 'return=representation' },
+    })
+      .then((r) => r.json())
+      .catch(() => null);
+    const kicked = Array.isArray(kick) ? kick.length : 0;
+    const ownerStill = await fetch(`${env.url}/rest/v1/plan_members?select=user_id&plan_id=eq.${planId}&role=eq.owner`, { headers })
+      .then((r) => r.json())
+      .then((rows) => (Array.isArray(rows) ? rows.length : 0))
+      .catch(() => 0);
+    record('B · 주최자 A 를 멤버에서 삭제 불가', kicked === 0 && ownerStill === 1, `삭제행 ${kicked} / 주최자 남음 ${ownerStill}`);
+
+    const del = await fetch(`${env.url}/rest/v1/plans?id=eq.${planId}`, {
+      method: 'DELETE',
+      headers: { ...bHeaders, Prefer: 'return=representation' },
+    })
+      .then((r) => r.json())
+      .catch(() => null);
+    const deleted = Array.isArray(del) ? del.length : 0;
+    const stillThere = await fetch(`${env.url}/rest/v1/plans?select=id&id=eq.${planId}`, { headers })
+      .then((r) => r.json())
+      .then((rows) => (Array.isArray(rows) ? rows.length : 0))
+      .catch(() => 0);
+    record('B · 일정 자체 삭제 불가', deleted === 0 && stillThere === 1, `삭제행 ${deleted} / 일정 남음 ${stillThere}`);
+  } else {
+    record('B · 권한 경계 REST 검증', false, '.env 공개 키 또는 세션 토큰 없음');
+  }
+
+  // UI 상 B 에게는 '일정 삭제' 대신 '이 일정에서 나가기'
+  await pageB.getByRole('button', { name: '더보기' }).click().catch(async () => {
+    await pageB.locator('button[aria-label="더보기"]').first().click();
+  });
+  await pageB.waitForTimeout(700);
+  record(
+    "B · 일정 관리에 '이 일정에서 나가기'만 있고 '일정 삭제' 없음",
+    (await pageB.getByTestId('more-leave-plan').count()) === 1 && (await pageB.getByTestId('more-delete-plan').count()) === 0,
+    '',
+  );
+  await shot(pageB, 'b_more_menu');
+
+  // 10) B 나가기
+  await pageB.getByTestId('more-leave-plan').click();
+  await pageB.getByTestId('leave-confirm').waitFor({ timeout: 8000 });
+  await shot(pageB, 'b_leave_confirm');
+  await pageB.getByTestId('leave-confirm').click();
+  await pageB.waitForURL(/#\/$|#\/?$/, { timeout: 20000 }).catch(() => undefined);
+  await pageB.waitForTimeout(2500);
+  await pageB.locator('body').innerText();
+  await shot(pageB, 'b_after_leave');
+  // 나간 뒤: 참여 행이 사라졌고(서버), 홈에 '공유받음' 카드가 없어야 한다.
+  const bSub = (() => {
+    try {
+      return JSON.parse(Buffer.from(tokenB.split('.')[1], 'base64url').toString()).sub ?? '';
+    } catch {
+      return '';
+    }
+  })();
+  let leftRows = -1;
+  if (env.url && env.key && bSub) {
+    const rows = await fetch(`${env.url}/rest/v1/plan_members?select=plan_id&user_id=eq.${bSub}`, {
+      headers: { apikey: env.key, Authorization: `Bearer ${tokenB}` },
+    })
+      .then((r) => r.json())
+      .catch(() => null);
+    leftRows = Array.isArray(rows) ? rows.filter((row) => row.plan_id === planId).length : -1;
+  }
+  const sharedBadges = await pageB.getByTestId('plan-shared-badge').count();
+  record(
+    'B · 이 일정에서 나가기 → 참여 해제(내 일정에서 사라짐)',
+    leftRows === 0 && sharedBadges === 0,
+    `남은 참여행 ${leftRows} · 공유받음 배지 ${sharedBadges} · url ${pageB.url()}`,
+  );
+
+  await pageA.reload({ waitUntil: 'domcontentloaded' });
+  await pageA.waitForTimeout(2600);
+  const othersAfterLeave = await pageA.getByTestId('live-guests').innerText();
+  record('A · B 가 나간 뒤 참여자 목록에서 사라짐', !othersAfterLeave.includes(NICK), othersAfterLeave.replace(/\s+/g, ' ').trim());
+  await shot(pageA, 'a_after_leave');
+
+  // 11) 공개 코스(탐색) 12종
   await pageA.goto(`${BASE}/#/explore`, { waitUntil: 'domcontentloaded' });
   await pageA.waitForTimeout(3000);
   const cards = await pageA.locator('body').innerText();
@@ -269,10 +536,12 @@ try {
 
   await pageA.goto(`${BASE}/#/`, { waitUntil: 'domcontentloaded' });
   await pageA.waitForTimeout(2500);
-  const pageText = await pageA.locator('body').innerText();
-  record('실서버 모드 표시(데모 아님)', pageText.includes('일정은 자동 저장돼요'), '');
+  record('실서버 모드 표시(데모 아님)', (await pageA.locator('body').innerText()).includes('일정은 자동 저장돼요'), '');
+
+  // 정리용 정보 기록
+  results.push({ step: 'meta', ok: true, detail: JSON.stringify({ base: BASE, planId, tokenA: Boolean(tokenA), tokenB: Boolean(tokenB) }) });
 } catch (error) {
-  record('E2E 실행', false, error instanceof Error ? error.message : String(error));
+  record('E2E 실행', false, error instanceof Error ? error.message.split('\n').slice(0, 3).join(' ') : String(error));
 } finally {
   const failed = results.filter((r) => !r.ok);
   const summary = {
@@ -287,5 +556,6 @@ try {
   console.log(`\n${summary.passed} passed / ${summary.failed} failed`);
   if (consoleErrors.length) console.log('console errors:', [...new Set(consoleErrors)].slice(0, 10));
   await browser.close();
+  if (server) await server.httpServer.close();
   process.exit(failed.length === 0 ? 0 : 1);
 }
