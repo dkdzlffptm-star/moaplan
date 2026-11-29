@@ -375,6 +375,68 @@ if (typeof document !== 'undefined') {
 }
 
 /* ------------------------------------------------------------------ *
+ * 저장된 데이터 안의 한국어 표기를 화면 언어에 맞춰 바꾼다
+ * (항공사·공항·수하물·비행시간·날씨처럼 사전 데이터에 들어 있는 값)
+ * ------------------------------------------------------------------ */
+const EN_DATA_REPLACEMENTS: [RegExp, string][] = [
+  [/대한항공/g, 'Korean Air'],
+  [/아시아나항공/g, 'Asiana Airlines'],
+  [/제주항공/g, 'Jeju Air'],
+  [/진에어/g, 'Jin Air'],
+  [/티웨이항공/g, 'Tway Air'],
+  [/에어부산/g, 'Air Busan'],
+  [/에어서울/g, 'Air Seoul'],
+  [/인천/g, 'Incheon'],
+  [/간사이/g, 'Kansai'],
+  [/김포/g, 'Gimpo'],
+  [/나리타/g, 'Narita'],
+  [/하네다/g, 'Haneda'],
+  [/오사카/g, 'Osaka'],
+  [/도쿄/g, 'Tokyo'],
+  [/후쿠오카/g, 'Fukuoka'],
+  [/삿포로/g, 'Sapporo'],
+  [/오키나와/g, 'Okinawa'],
+  [/타이베이/g, 'Taipei'],
+  [/방콕/g, 'Bangkok'],
+  [/다낭/g, 'Da Nang'],
+  [/호치민/g, 'Ho Chi Minh'],
+  [/싱가포르/g, 'Singapore'],
+  [/홍콩/g, 'Hong Kong'],
+  [/제주/g, 'Jeju'],
+  [/부산/g, 'Busan'],
+  [/대구/g, 'Daegu'],
+  [/청주/g, 'Cheongju'],
+  [/(\d+)시간\s*(\d+)분/g, '$1h $2m'],
+  [/(\d+)시간/g, '$1h'],
+  [/(\d+)분/g, '$1m'],
+  [/위탁\s*(\d+)\s*kg/g, '$1kg checked'],
+  [/기내\s*(\d+)\s*kg/g, '$1kg cabin'],
+  [/출국편/g, 'Outbound'],
+  [/귀국편/g, 'Return'],
+  [/경유편/g, 'Connection'],
+  [/맑음/g, 'Clear'],
+  [/대체로 맑음/g, 'Mostly clear'],
+  [/구름 조금/g, 'Partly cloudy'],
+  [/흐림/g, 'Cloudy'],
+  [/안개/g, 'Fog'],
+  [/이슬비/g, 'Drizzle'],
+  [/강한 비/g, 'Heavy rain'],
+  [/비/g, 'Rain'],
+  [/많은 눈/g, 'Heavy snow'],
+  [/눈/g, 'Snow'],
+  [/강한 소나기/g, 'Heavy showers'],
+  [/소나기/g, 'Showers'],
+];
+
+/** 저장된 값(항공사·공항·수하물·비행시간·날씨)을 English 모드에서만 영문 표기로 바꾼다. */
+export function dataText(text: string): string {
+  if (!text || getLang() !== 'en') return text;
+  let out = text;
+  for (const [pattern, replacement] of EN_DATA_REPLACEMENTS) out = out.replace(pattern, replacement);
+  return out;
+}
+
+/* ------------------------------------------------------------------ *
  * 카테고리·통화도 언어에 맞춰 보여 준다
  * ------------------------------------------------------------------ */
 const CATEGORY_LABELS: Record<string, { ko: string; en: string }> = {

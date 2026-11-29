@@ -5,7 +5,7 @@ import { useToast } from '../ui/Toast';
 import { db } from '../../services/db';
 import { fetchWeather, type WeatherInfo } from '../../lib/weather';
 import { CURRENCY_RATES, type Plan } from '../../types';
-import { useTranslate } from '../../lib/i18n';
+import { dataText, useTranslate } from '../../lib/i18n';
 
 export function TravelBar({ plan, onChanged }: { plan: Plan; onChanged: (plan: Plan) => void }) {
   const tr = useTranslate();
@@ -78,8 +78,8 @@ export function TravelBar({ plan, onChanged }: { plan: Plan; onChanged: (plan: P
             <>
               <span className="text-[16px]">{weather.emoji}</span>
               <span className="font-extrabold text-ink">{weather.temp}°</span>
-              <span className="text-ink-soft">{weather.text}</span>
-              <span className="text-[10.5px] text-ink-faint">{weather.location}</span>
+              <span className="text-ink-soft">{dataText(weather.text)}</span>
+              <span className="text-[10.5px] text-ink-faint">{dataText(weather.location)}</span>
             </>
           ) : (
             <>

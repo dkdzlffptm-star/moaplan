@@ -5,7 +5,7 @@ import { FLIGHT_PRESETS, QUICK_FLIGHTS, guessAirline } from '../../lib/flights';
 import { copyText, uid } from '../../lib/format';
 import { Sheet } from '../ui/Sheet';
 import { useToast } from '../ui/Toast';
-import { useTranslate } from '../../lib/i18n';
+import { dataText, useTranslate } from '../../lib/i18n';
 
 export function FlightCards({
   plan,
@@ -48,7 +48,7 @@ export function FlightCards({
                   {tr(fl.leg, FLIGHT_LEG_EN[fl.leg] ?? fl.leg)}
                 </span>
                 <span className="shrink-0 font-mono text-[12px] font-bold">{fl.code}</span>
-                <span className="truncate text-[11px] text-white/70">{fl.airline}</span>
+                <span className="truncate text-[11px] text-white/70">{dataText(fl.airline)}</span>
               </div>
               <button
                 type="button"
@@ -62,16 +62,16 @@ export function FlightCards({
             <div className="flex items-center justify-between gap-2 rounded-xl bg-white/10 px-3 py-2">
               <div className="min-w-0">
                 <p className="text-[14px] font-extrabold">{fl.dep_time}</p>
-                <p className="truncate text-[10.5px] text-white/70">{fl.dep_airport}</p>
+                <p className="truncate text-[10.5px] text-white/70">{dataText(fl.dep_airport)}</p>
               </div>
               <div className="flex min-w-0 flex-1 flex-col items-center px-1">
-                <span className="text-[9.5px] text-brand-100">{fl.duration ? tr(fl.duration, FLIGHT_DURATION_EN[fl.duration] ?? fl.duration) : tr('직항', 'Direct')}</span>
+                <span className="text-[9.5px] text-brand-100">{fl.duration ? tr(fl.duration, FLIGHT_DURATION_EN[fl.duration] ?? dataText(fl.duration)) : tr('직항', 'Direct')}</span>
                 <span className="my-1 w-full border-t border-dashed border-brand-200/60" />
-                <span className="truncate text-[9.5px] text-white/70">{fl.baggage || tr('수하물', 'Baggage')}</span>
+                <span className="truncate text-[9.5px] text-white/70">{fl.baggage ? dataText(fl.baggage) : tr('수하물', 'Baggage')}</span>
               </div>
               <div className="min-w-0 text-right">
                 <p className="text-[14px] font-extrabold">{fl.arr_time}</p>
-                <p className="truncate text-[10.5px] text-white/70">{fl.arr_airport}</p>
+                <p className="truncate text-[10.5px] text-white/70">{dataText(fl.arr_airport)}</p>
               </div>
             </div>
             <div className="mt-2 flex items-center justify-between gap-2 text-[10px] text-white/70">
