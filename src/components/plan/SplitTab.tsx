@@ -336,11 +336,14 @@ export function SplitTab({ plan, onPlanChanged }: { plan: Plan; onPlanChanged?: 
                       const balance = settlement.balance[m.id] ?? 0;
                       return (
                         <div key={m.id} className="flex items-center gap-1.5 py-1.5 text-[11px]" data-testid="split-balance-row">
-                          <Avatar name={m.name} size={18} index={colorIndex(m.id)} />
-                          <span className="min-w-0 flex-1 truncate font-semibold text-ink">{m.name}</span>
-                          <span className="shrink-0 text-[10px] text-ink-faint">{tr('냄', 'paid')} {wonCompact(settlement.paid[m.id] ?? 0)}</span>
-                          <span className="shrink-0 text-[10px] text-ink-faint">{tr('부담', 'share')} {wonCompact(settlement.share[m.id] ?? 0)}</span>
-                          <span className={`shrink-0 font-extrabold ${balance < -0.5 ? 'text-[#D14343]' : balance > 0.5 ? 'text-[#0F8A4B]' : 'text-ink-faint'}`}>
+                          <Avatar name={m.name} size={20} index={colorIndex(m.id)} />
+                          <div className="min-w-0 flex-1">
+                            <p className="truncate text-[11.5px] font-semibold text-ink">{m.name}</p>
+                            <p className="truncate whitespace-nowrap text-[9.5px] text-ink-faint">
+                              {tr('냄', 'paid')} {wonCompact(settlement.paid[m.id] ?? 0)} · {tr('부담', 'share')} {wonCompact(settlement.share[m.id] ?? 0)}
+                            </p>
+                          </div>
+                          <span className={`shrink-0 whitespace-nowrap text-[11.5px] font-extrabold ${balance < -0.5 ? 'text-[#D14343]' : balance > 0.5 ? 'text-[#0F8A4B]' : 'text-ink-faint'}`}>
                             {balance > 0.5 ? '+' : ''}{wonCompact(Math.round(balance))}
                           </span>
                           {idx < 0 ? null : null}
@@ -409,18 +412,18 @@ export function SplitTab({ plan, onPlanChanged }: { plan: Plan; onPlanChanged?: 
                 const key = transferKey(t.from_id, t.to_id);
                 const done = isSettled(t.from_id, t.to_id);
                 return (
-                  <div key={key} className={`flex items-center gap-2 py-2.5 ${done ? 'opacity-60' : ''}`}>
-                    <Avatar name={t.from_name} index={colorIndex(t.from_id)} />
-                    <span className="text-[13px] font-semibold text-ink">{t.from_name}</span>
-                    <ArrowRight size={13} className="text-ink-faint" />
-                    <Avatar name={t.to_name} index={colorIndex(t.to_id)} />
-                    <span className="text-[13px] font-semibold text-ink">{t.to_name}</span>
-                    <span className="ml-auto text-[13.5px] font-extrabold text-brand">{won(t.amount)}</span>
+                  <div key={key} className={`flex items-center gap-1.5 py-2.5 ${done ? 'opacity-60' : ''}`}>
+                    <Avatar name={t.from_name} index={colorIndex(t.from_id)} size={20} />
+                    <span className="max-w-[90px] truncate whitespace-nowrap text-[12.5px] font-semibold text-ink">{t.from_name}</span>
+                    <ArrowRight size={12} className="shrink-0 text-ink-faint" />
+                    <Avatar name={t.to_name} index={colorIndex(t.to_id)} size={20} />
+                    <span className="max-w-[90px] truncate whitespace-nowrap text-[12.5px] font-semibold text-ink">{t.to_name}</span>
+                    <span className="ml-auto shrink-0 whitespace-nowrap text-[12.5px] font-extrabold text-brand">{won(t.amount)}</span>
                     <button
                       type="button"
                       onClick={() => void toggleDone(t.from_id, t.to_id)}
                       aria-pressed={done}
-                      className={`shrink-0 rounded-lg px-2 py-1.5 text-[10.5px] font-bold ${
+                      className={`shrink-0 whitespace-nowrap rounded-lg px-1.5 py-1.5 text-[10px] font-bold ${
                         done ? 'bg-[#E8F7EF] text-[#0F8A4B]' : 'bg-[#F2F4F6] text-ink-soft'
                       }`}
                       data-testid="split-transfer-done"
