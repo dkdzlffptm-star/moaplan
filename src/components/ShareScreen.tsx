@@ -471,6 +471,7 @@ export function ShareScreen({
                 )}
                 <label className="flex items-center gap-1 pt-0.5 text-[11px] font-bold text-ink" htmlFor="share-handle">
                   <AtSign size={12} className="text-rose-500" /> {tr('내 고유 아이디', 'My unique handle')}
+                  <span className="ml-0.5 text-[10px] font-medium text-ink-faint">{tr('(자동으로 정해져요 · 나중에 변경 가능)', '(set for you · editable later)')}</span>
                 </label>
                 <div className="relative">
                   <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[14px] font-bold text-ink-faint">@</span>

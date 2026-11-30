@@ -790,6 +790,27 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
           `Invite sent to ${sent.name} (@${sent.handle}). They join the roster as soon as they accept.`,
         ),
         'success',
+        {
+          // 앱 알림(푸시)이 없어 상대가 앱을 열어야만 보인다 — 카톡으로 한 줄 알려 줄 수 있게 복사해 준다.
+          action: {
+            label: tr('카톡으로 알려주기', 'Tell them on KakaoTalk'),
+            onClick: () => {
+              void copyText(
+                tr(
+                  `모아플랜에서 ${sent.name}님을 초대했어요. 앱을 열고 홈의 '초대받은 일정'에서 수락해 주세요!`,
+                  `I invited you on MoaPlan. Open the app and accept it under 'Invited plans' on Home!`,
+                ),
+              ).then((ok) =>
+                toast.show(
+                  ok
+                    ? tr('카톡에 붙여넣을 알림 멘트를 복사했어요.', 'Copied a note to paste into KakaoTalk.')
+                    : tr('복사에 실패했어요.', 'Copy failed.'),
+                  ok ? 'success' : 'error',
+                ),
+              );
+            },
+          },
+        },
       );
       setInviteQuery('');
       setInviteHits([]);
@@ -819,6 +840,11 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
       await db.cancelInvite(id);
       toast.show(tr('보낸 초대를 취소했어요.', 'Invite canceled.'));
       await refreshPendingInvites();
+      // 취소한 사람은 바로 다시 초대할 수 있어야 한다 — 검색 결과의 '초대됨' 배지를 즉시 되돌린다.
+      const q = inviteQuery.trim().replace(/^@+/, '');
+      if (plan && q.length >= 2) {
+        setInviteHits(await db.searchProfiles(q, plan.id).catch(() => []));
+      }
     } catch (error) {
       toast.show(error instanceof Error ? error.message : tr('초대를 취소하지 못했어요.', 'Could not cancel the invite.'), 'error');
     }
@@ -1497,7 +1523,25 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
             )}
 
             {inviteQuery.trim().replace(/^@+/, '').length >= 2 && !inviteSearching && inviteHits.length === 0 && (
-              <p className="mt-1.5 text-[10.5px] text-ink-faint">{tr('찾는 사람이 없어요. 닉네임이나 @아이디를 확인해 주세요.', 'No one found. Check the nickname or @handle.')}</p>
+              <div className="mt-1.5 rounded-xl bg-white/70 px-2.5 py-2" data-testid="invite-empty">
+                <p className="text-[10.5px] leading-relaxed text-ink-faint">
+                  {tr(
+                    '찾는 사람이 없어요. 닉네임이나 @아이디를 확인해 주세요.',
+                    'No one found. Check the nickname or @handle.',
+                  )}
+                </p>
+                <p className="mt-0.5 text-[10.5px] leading-relaxed text-ink-mute">
+                  {tr('아직 가입하지 않은 친구라면 링크로 보내면 돼요.', "If they're not on MoaPlan yet, just send the link.")}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => void nativeShare()}
+                  className="mt-1.5 flex w-full items-center justify-center gap-1 rounded-lg bg-brand py-2 text-[11px] font-bold text-white"
+                  data-testid="invite-empty-share"
+                >
+                  <Share2 size={11} /> {tr('링크로 초대하기', 'Invite with a link')}
+                </button>
+              </div>
             )}
 
             {pendingInvites.length > 0 && (
@@ -1528,8 +1572,8 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
             <p className="text-[12.5px] font-extrabold text-ink">{tr('링크로 초대', 'Invite with a link')}</p>
             <p className="mt-0.5 text-[10.5px] leading-relaxed text-ink-mute">
               {tr(
-                '이름을 미리 적지 않아도 돼요. 링크를 받은 사람이 자기 닉네임으로 수락하면 그 이름 그대로 명단에 들어와요.',
-                'No name to fill in — whoever opens the link joins the roster with the nickname they set themselves.',
+                '이름을 미리 적지 않아도 돼요. 링크로 열면 일정을 바로 볼 수 있고, 함께 장소를 추가하려면 받은 사람이 자기 닉네임으로 참여하면 돼요.',
+                'No name to fill in — the link shows the plan as-is, and whoever wants to add places joins with the nickname they set themselves.',
               )}
             </p>
             <button
