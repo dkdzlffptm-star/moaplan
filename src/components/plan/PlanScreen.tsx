@@ -53,7 +53,6 @@ import { usePro } from '../../lib/pro';
 import { t, useLang, useTranslate } from '../../lib/i18n';
 import { GUEST_TO_LIVE, liveStatusOf, nextLiveState, type LivePerson } from '../../lib/liveStatus';
 import { isGroupSize, toRosterPeople } from '../../lib/group';
-import { GUEST_STATUS_META } from '../../types';
 import type {
   AppUser,
   Expense,
@@ -103,8 +102,6 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
   const [showMap, setShowMap] = useState(true);
   const [showLive, setShowLive] = useState(true);
   const [shareOpen, setShareOpen] = useState(false);
-  const [guestName, setGuestName] = useState('');
-  const [guestRole, setGuestRole] = useState('친구');
   const [inviteQuery, setInviteQuery] = useState('');
   const [inviteHits, setInviteHits] = useState<ProfileHit[]>([]);
   const [inviteSearching, setInviteSearching] = useState(false);
@@ -739,33 +736,6 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
       toast.show(`${dayCount(updated.start_date, updated.end_date)}일차를 추가했어요.`, 'success');
     } catch (error) {
       toast.show(error instanceof Error ? error.message : '일자를 추가하지 못했어요.', 'error');
-    }
-  };
-
-  const inviteGuest = async () => {
-    if (!plan) return;
-    const name = guestName.trim();
-    if (!name) {
-      toast.show(tr('지인 이름을 입력해 주세요.', "Enter a friend's name."), 'error');
-      return;
-    }
-    try {
-      const updated = await db.inviteGuest(plan.id, name, guestRole);
-      setPlan(updated);
-      const ok = await copyText(await buildShareLink(updated.share_slug));
-      setGuestName('');
-      toast.show(
-        ok
-          ? tr(
-              '{name}님께 공유 링크를 복사했어요 · 약속 라이브에 \'공유됨 · 확인 대기\'로 표시돼요.',
-              'Copied the share link for {name} · shown as \'Shared · awaiting reply\' in the live schedule.',
-              { name },
-            )
-          : tr('{name}님을 공유 지인으로 등록했어요.', 'Added {name} to your share list.', { name }),
-        'success',
-      );
-    } catch (error) {
-      toast.show(error instanceof Error ? error.message : tr('공유하지 못했어요.', "Couldn't share."), 'error');
     }
   };
 
@@ -1554,78 +1524,22 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
             )}
           </div>
 
-          <div className="rounded-2xl border border-brand-100 bg-brand-50/40 p-3" data-testid="share-guest-panel">
-            <p className="text-[12.5px] font-extrabold text-ink">지인에게 공유</p>
+          <div className="rounded-2xl border border-brand-100 bg-brand-50/40 p-3" data-testid="share-link-panel">
+            <p className="text-[12.5px] font-extrabold text-ink">{tr('링크로 초대', 'Invite with a link')}</p>
             <p className="mt-0.5 text-[10.5px] leading-relaxed text-ink-mute">
-              이름과 역할을 적으면 공유 목록과 약속 라이브에 <strong className="text-brand">공유됨 · 확인 대기</strong>로 바로 올라가요.
+              {tr(
+                '이름을 미리 적지 않아도 돼요. 링크를 받은 사람이 자기 닉네임으로 수락하면 그 이름 그대로 명단에 들어와요.',
+                'No name to fill in — whoever opens the link joins the roster with the nickname they set themselves.',
+              )}
             </p>
-            <div className="mt-2 flex gap-1.5">
-              <input
-                className="input py-2.5 text-[14px]"
-                placeholder="지인 이름 (예: 지민)"
-                value={guestName}
-                maxLength={20}
-                onChange={(e) => setGuestName(e.target.value)}
-                aria-label="공유할 지인 이름"
-                data-testid="share-guest-name"
-              />
-              <select
-                className="input w-[92px] shrink-0 py-2.5 text-[13px]"
-                value={guestRole}
-                onChange={(e) => setGuestRole(e.target.value)}
-                aria-label="지인 역할"
-                data-testid="share-guest-role"
-              >
-                {['친구', '연인', '가족', '동료'].map((role) => (
-                  <option key={role} value={role}>
-                    {role}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className="mt-2 grid grid-cols-2 gap-1.5">
-              <button
-                type="button"
-                onClick={() => void inviteGuest()}
-                className="flex items-center justify-center gap-1 rounded-xl bg-brand py-2.5 text-[11.5px] font-bold text-white"
-                data-testid="share-invite"
-              >
-                <Share2 size={12} /> 초대 링크 보내기
-              </button>
-              <button
-                type="button"
-                onClick={() => void nativeShare()}
-                className="flex items-center justify-center gap-1 rounded-xl border border-[#DCE6F5] bg-white py-2.5 text-[11.5px] font-bold text-brand"
-                data-testid="share-native"
-              >
-                <Share2 size={12} /> 공유 시트
-              </button>
-            </div>
-
-            {(plan.share_guests ?? []).length > 0 && (
-              <div className="mt-2.5 space-y-1" data-testid="share-guest-list">
-                <p className="text-[10.5px] font-bold text-ink-soft">공유한 지인 {(plan.share_guests ?? []).length}명</p>
-                {(plan.share_guests ?? []).map((guest) => {
-                  const meta = GUEST_STATUS_META[guest.status];
-                  return (
-                    <div key={guest.id} className="flex items-center gap-1.5 rounded-lg bg-white px-2 py-1.5">
-                      <span className="min-w-0 flex-1 truncate text-[11.5px] font-semibold text-ink">
-                        {guest.name} <span className="text-[10px] font-normal text-ink-faint">· {guest.role}</span>
-                      </span>
-                      <span className={`chip border text-[9.5px] ${meta.chip}`}>{meta.label}</span>
-                      <button
-                        type="button"
-                        onClick={() => void removeGuest(guest.id)}
-                        className="shrink-0 rounded p-0.5 text-ink-faint"
-                        aria-label={`${guest.name} 공유 해제`}
-                      >
-                        <X size={11} />
-                      </button>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
+            <button
+              type="button"
+              onClick={() => void nativeShare()}
+              className="mt-2 flex w-full items-center justify-center gap-1 rounded-xl bg-brand py-2.5 text-[11.5px] font-bold text-white"
+              data-testid="share-native"
+            >
+              <Share2 size={12} /> {tr('카톡·문자로 링크 보내기', 'Send the link (KakaoTalk · SMS)')}
+            </button>
           </div>
 
           <div className="flex items-center gap-2 rounded-xl bg-[#F7F8FA] p-2 pl-3">

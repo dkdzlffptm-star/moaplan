@@ -118,8 +118,6 @@ export interface Backend {
   /** 참여자 제외 — 이 사람이 결제한 지출도 함께 정리한다 */
   deleteMember(planId: string, memberId: string): Promise<void>;
 
-  /** 지인에게 일정 공유 링크 보내기(약속 라이브에 '공유됨'으로 등록) */
-  inviteGuest(planId: string, name: string, role: string): Promise<Plan>;
   /** 공유 링크로 들어온 지인이 참여를 확인하면 약속 라이브에 자동 반영 */
   joinSharedPlan(slug: string, name: string, role?: string): Promise<Plan | null>;
   /**

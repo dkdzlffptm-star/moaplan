@@ -469,26 +469,6 @@ export const supabaseBackend: Backend = {
     if (error) throw error;
   },
 
-  async inviteGuest(planId, name, role) {
-    const plan = await this.getPlan(planId);
-    if (!plan) throw new Error('일정을 찾을 수 없어요.');
-    const trimmed = name.trim();
-    if (!trimmed) throw new Error('지인 이름을 입력해 주세요.');
-    const guest: ShareGuest = {
-      id: crypto.randomUUID(),
-      name: trimmed,
-      role: role || '친구',
-      status: 'shared',
-      invited_at: new Date().toISOString(),
-    };
-    const guests = [...(plan.share_guests ?? []).filter((g) => g.name !== trimmed), guest];
-    // 아직 계정이 없는 초대 지인이라 이름 키로 둔다(수락하면 user_id 키로 옮겨진다).
-    return this.updatePlan(planId, {
-      share_guests: guests,
-      live_status: withLiveStatus(plan.live_status, trimmed, trimmed, liveStatusOf(plan.live_status, [trimmed]) ?? '준비중'),
-    });
-  },
-
   async joinSharedPlan(slug, name, role = '친구') {
     const plan = await this.getPlanBySlug(slug);
     if (!plan) return null;

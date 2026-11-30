@@ -605,30 +605,6 @@ export function createLocalBackend(): Backend {
       });
     },
 
-    async inviteGuest(planId, name, role) {
-      const state = readState();
-      const plan = state.plans.find((p) => p.id === planId);
-      if (!plan) throw new Error('일정을 찾을 수 없어요.');
-      const trimmed = name.trim();
-      if (!trimmed) throw new Error('지인 이름을 입력해 주세요.');
-      const guests = (plan.share_guests ?? []).filter((g) => g.name !== trimmed);
-      const guest: ShareGuest = {
-        id: uid('guest'),
-        name: trimmed,
-        role: role || '친구',
-        status: 'shared',
-        invited_at: new Date().toISOString(),
-      };
-      const updated: Plan = {
-        ...plan,
-        share_guests: [...guests, guest],
-        live_status: withLiveStatus(plan.live_status, trimmed, trimmed, liveStatusOf(plan.live_status, [trimmed]) ?? '준비중'),
-        updated_at: new Date().toISOString(),
-      };
-      writeState({ ...state, plans: state.plans.map((p) => (p.id === planId ? updated : p)) });
-      return updated;
-    },
-
     async joinSharedPlan(slug, name, role = '친구') {
       const state = readState();
       const plan = state.plans.find((p) => p.share_slug === slug);

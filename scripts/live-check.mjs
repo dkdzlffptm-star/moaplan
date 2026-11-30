@@ -78,29 +78,21 @@ try {
   record('지도에서 일정 장소 추가', (await page.locator('body').innerText()).includes('경복궁'));
 
   await page.getByRole('button', { name: '공유', exact: true }).first().click();
-  await page.getByTestId('share-guest-name').fill('하늘');
-  await page.getByTestId('share-invite').click();
-  await page.waitForTimeout(800);
-  record('지인 공유 초대', (await page.getByTestId('share-guest-list').innerText()).includes('하늘'));
+  await page.getByTestId('share-link-panel').waitFor({ timeout: 8000 });
+  record(
+    '공유 시트 · 이름 수동 입력 없음(닉네임·@아이디 / 링크만)',
+    (await page.getByTestId('share-guest-name').count()) === 0 &&
+      (await page.getByTestId('share-guest-role').count()) === 0 &&
+      (await page.getByTestId('invite-search').count()) === 1 &&
+      (await page.getByTestId('share-native').count()) === 1,
+  );
   await shot('share');
   await page.keyboard.press('Escape');
   await page.waitForTimeout(400);
-  record('약속 라이브에 공유 지인', (await page.getByTestId('live-guests').innerText()).includes('하늘'));
-
-  await page.goto(`${BASE}/#/s/seongsu-saturday`, { waitUntil: 'networkidle' });
-  await page.getByTestId('share-join-name').fill('하늘');
-  await page.getByTestId('share-join').click();
-  await page.waitForTimeout(800);
-  const shareChips = await page.getByTestId('share-guest-chip').allInnerTexts();
-  record('공유 링크 참여 확인', shareChips.some((t) => t.includes('하늘') && t.includes('확인함')), shareChips.join(' / '));
-  await shot('share_join');
-
-  await page.goto(`${BASE}/#/plan/plan_seongsu`, { waitUntil: 'networkidle' });
-  await page.waitForTimeout(900);
-  const liveText = await page.getByTestId('live-guests').innerText();
-  record('참여 확인 → 약속 라이브 자동 반영', /하늘:\s*확인함/.test(liveText), liveText.replace(/\n/g, ' '));
+  record('약속 라이브 표시', (await page.getByTestId('live-guests').innerText()).trim().length > 0);
   await page.getByTestId('live-guests').scrollIntoViewIfNeeded();
   await shot('livebar');
+  // 실제 지인 참여(닉네임 수락)는 실서버 2계정 E2E(verify:share / verify:invite)에서 검증한다.
 
   await page.getByTestId('poll-create').click();
   await page.getByTestId('poll-question').fill('Day 1 카페 어디 갈까요?');

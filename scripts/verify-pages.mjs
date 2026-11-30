@@ -243,19 +243,27 @@ try {
   const addedText = await planBody();
   record('지도에서 일정 장소 추가', addedText.includes('경복궁'), short(addedText.slice(addedText.indexOf('경복궁') - 40, addedText.indexOf('경복궁') + 40)));
 
-  // 6-3) 지인 공유 + 약속 라이브 자동 반영
+  // 6-3) 공유 시트 — v9.5: 이름 수동 입력 없이 닉네임·@아이디 초대 / 링크 공유만
   await page.getByRole('button', { name: '공유', exact: true }).first().click();
-  await page.getByTestId('share-guest-name').fill('하늘');
-  await page.getByTestId('share-guest-role').selectOption('동료');
-  await page.getByTestId('share-invite').click();
-  await page.waitForTimeout(700);
-  const guestListText = await page.getByTestId('share-guest-list').innerText().catch(() => '');
-  record('지인 공유 초대(공유됨 · 확인 대기)', guestListText.includes('하늘') && guestListText.includes('공유됨'), short(guestListText));
+  await page.getByTestId('share-link-panel').waitFor({ timeout: 5000 });
+  const manualNameGone = (await page.getByTestId('share-guest-name').count()) === 0;
+  const handleInviteShown = await page.getByTestId('invite-search').isVisible().catch(() => false);
+  const shareLinkText = (await page.getByTestId('share-link-text').innerText().catch(() => '')).trim();
+  record(
+    '공유 시트 · 이름 수동 입력 제거(닉네임·@아이디 초대만)',
+    manualNameGone && handleInviteShown,
+    `이름 입력칸 ${manualNameGone ? '없음' : '있음'} · 닉네임 검색 ${handleInviteShown}`,
+  );
+  record(
+    '공유 시트 · 링크 공유(공유 시트 버튼 + 링크 복사)',
+    /#\/s\//.test(shareLinkText) && (await page.getByTestId('share-native').count()) === 1,
+    short(shareLinkText),
+  );
   await page.screenshot({ path: path.join(SHOT_DIR, 'pages_08_share.png') });
   await page.keyboard.press('Escape');
   await page.waitForTimeout(400);
   const liveText = await page.getByTestId('live-guests').innerText().catch(() => '');
-  record('약속 라이브에 공유 지인 표시', liveText.includes('하늘') && liveText.includes('확인 대기'), short(liveText));
+  record('약속 라이브 표시 유지', liveText.trim().length > 0, short(liveText));
 
   // 주최자가 자기 공유 링크를 열면 미리보기 + '일정 열기' (참여 폼은 초대받은 지인에게만)
   // 실제 지인 참여 흐름은 실서버 E2E(verify:share 2-컨텍스트 40/40)에서 검증한다.
@@ -265,7 +273,7 @@ try {
   await page.getByRole('button', { name: /편집하기/ }).click();
   await page.waitForTimeout(900);
   const liveAfterJoin = await page.getByTestId('live-guests').innerText().catch(() => '');
-  record('공유 링크에서 돌아오면 약속 라이브 유지', liveAfterJoin.includes('하늘'), short(liveAfterJoin));
+  record('공유 링크에서 돌아오면 약속 라이브 유지', liveAfterJoin.trim().length > 0, short(liveAfterJoin));
 
   // 6-4) 투표: 다시 투표해도 1인 1표 유지
   const firstPoll = page.getByTestId('poll-card').first();
