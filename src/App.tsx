@@ -12,7 +12,7 @@ import { NewPlanSheet } from './components/NewPlanSheet';
 import { AiPlanModal } from './components/AiPlanModal';
 import { ProfileSetupModal } from './components/ProfileSetupModal';
 import { Logo } from './components/Logo';
-import { db } from './services/db';
+import { db, dataMode } from './services/db';
 import { navigate, parseLocation, type Route } from './lib/router';
 import { useLang } from './lib/i18n';
 import type { AppUser } from './types';
@@ -124,7 +124,8 @@ export default function App() {
     return <LoginScreen onLogin={handleLogin} />;
   }
 
-  const needsProfile = Boolean(!user.handle || user.needs_setup);
+  // 닉네임·@아이디는 서버에 계정이 있는 경우에만 필수 — 둘러보기(데모) 모드에서는 막지 않는다.
+  const needsProfile = dataMode === 'supabase' && Boolean(!user.handle || user.needs_setup);
 
   return (
     <>
