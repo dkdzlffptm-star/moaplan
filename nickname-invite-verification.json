@@ -1,0 +1,231 @@
+{
+  "base": "http://127.0.0.1:4173",
+  "ranAt": "2026-11-30T21:35:14.037Z",
+  "pass": 44,
+  "fail": 0,
+  "consoleErrors": [
+    "[console] Failed to load resource: the server responded with a status of 403 ()"
+  ],
+  "results": [
+    {
+      "step": "① A · 첫 로그인에 닉네임·@아이디 설정 모달이 먼저 뜬다",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "① A · 닉네임과 @아이디가 서버에 저장됨",
+      "ok": true,
+      "detail": "name=검증알파407438 handle=qaalpha407438"
+    },
+    {
+      "step": "② B · A와 겹치는 닉네임 → \"이미 사용 중인 닉네임\" 안내",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "② B · 겹치는 동안 저장 버튼 비활성(저장 거부)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "② 서버 · 겹치는 닉네임 저장 거부(nickname already taken)",
+      "ok": true,
+      "detail": "HTTP 400 · {\"code\":\"P0001\",\"details\":null,\"hint\":null,\"message\":\"nickname already taken\"}"
+    },
+    {
+      "step": "② B · 고유 닉네임은 사용 가능 표시",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "② B · 고유 닉네임·아이디로 설정 완료",
+      "ok": true,
+      "detail": "name=검증베타407438 handle=qabeta407438"
+    },
+    {
+      "step": "③ A · 초대할 일정 생성",
+      "ok": true,
+      "detail": "닉네임 초대 검증 407438 · a95f5714-e5c2-4a0a-a116-d3751b9feb73"
+    },
+    {
+      "step": "③ A · 공유 시트에 \"닉네임·아이디로 바로 초대\" 칸",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "③ A · B를 닉네임으로 검색(이름 수동 입력 없음)",
+      "ok": true,
+      "detail": "hit invite-hit-qabeta407438"
+    },
+    {
+      "step": "③ A · 보낸 초대가 \"수락을 기다리는 초대\"에 표시",
+      "ok": true,
+      "detail": "수락을 기다리는 초대 검증베타407438@qabeta407438 대기"
+    },
+    {
+      "step": "③ B · 홈에 A의 초대 카드 도착",
+      "ok": true,
+      "detail": "초대받은 일정 1 📅 닉네임 초대 검증 407438 12.1 (화) ~ 12.3 (목) · 2박 3일 검증알파407438 @qaalpha407438님이 초대했어"
+    },
+    {
+      "step": "③ B · 초대 카드에 주최자 닉네임·@아이디 표시",
+      "ok": true,
+      "detail": "초대받은 일정 1 📅 닉네임 초대 검증 407438 12.1 (화) ~ 12.3 (목) · 2박 3일 검증알파407438 @qaalpha407438님이 초대했어"
+    },
+    {
+      "step": "③ B · 수락하면 그 일정으로 바로 이동",
+      "ok": true,
+      "detail": "a95f5714-e5c2-4a0a-a116-d3751b9feb73 vs a95f5714-e5c2-4a0a-a116-d3751b9feb73"
+    },
+    {
+      "step": "③ 서버 · B가 B가 정한 닉네임 그대로 명단에 추가(이름 재입력 없음)",
+      "ok": true,
+      "detail": "명단: 검증알파407438, 검증베타407438"
+    },
+    {
+      "step": "③ B · 화면 상단 \"내 상태\"가 B 닉네임",
+      "ok": true,
+      "detail": "검증베타407438 · 준비중"
+    },
+    {
+      "step": "③ A · 참여자 목록에 B가 실시간으로 보임",
+      "ok": true,
+      "detail": "함께하는 멤버 링크를 다시 만들면 예전 링크는 바로 막혀요. 내보낸 사람은 이 일정에서 빠져요. 초대 링크 다시 만들기 검증베타407438 준비중 내보내기"
+    },
+    {
+      "step": "④ B · 새 일정 생성",
+      "ok": true,
+      "detail": "상호 초대 검증 407438 · 568f64da-4d61-4d3a-becb-a30112dd6b38"
+    },
+    {
+      "step": "④ B · A를 닉네임으로 검색",
+      "ok": true,
+      "detail": "hit invite-hit-qaalpha407438"
+    },
+    {
+      "step": "④ B · A에게 보낸 초대 대기 표시",
+      "ok": true,
+      "detail": "수락을 기다리는 초대 검증알파407438@qaalpha407438 대기"
+    },
+    {
+      "step": "④ A · 홈에 B의 초대 도착",
+      "ok": true,
+      "detail": "초대받은 일정 1 📅 상호 초대 검증 407438 12.1 (화) ~ 12.3 (목) · 2박 3일 검증베타407438 @qabeta407438님이 초대했어요 "
+    },
+    {
+      "step": "④ 서버 · A가 자동으로 B의 일정 명단에 추가",
+      "ok": true,
+      "detail": "명단: 검증베타407438, 검증알파407438"
+    },
+    {
+      "step": "④ B 화면 · 약속 라이브에 A 표시",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "④ A 화면 · 내 상태가 A 닉네임",
+      "ok": true,
+      "detail": "검증알파407438 · 준비중"
+    },
+    {
+      "step": "④ A↔B · 약속 라이브가 서로 반영",
+      "ok": true,
+      "detail": "A 상태 변화 후 B 화면에 검증알파407438 표시 true"
+    },
+    {
+      "step": "④ N빵 · 정산 참여자에 A·B 모두 표시(공유 일정)",
+      "ok": true,
+      "detail": "검증베타407438 | 검증알파407438\n나"
+    },
+    {
+      "step": "⑤ A · 세 번째 일정 공유 링크 생성",
+      "ok": true,
+      "detail": "http://127.0.0.1:4173/#/s/%EB%A7%81%ED%81%AC-%EC%9E%90%EB%8F%99-%EC%B0%B8%EC%97%AC-407438-0k9t"
+    },
+    {
+      "step": "⑤ 링크 진입 · 닉네임이 있는 B는 이름 입력칸 없이 참여 버튼",
+      "ok": true,
+      "detail": "입력칸 0개 · 버튼 \"검증베타407438(@qabeta407438)님으로 참여\""
+    },
+    {
+      "step": "⑤ 서버 · B가 이름 재입력 없이 그 일정 명단에 자동 참여",
+      "ok": true,
+      "detail": "명단: 검증알파407438, 검증베타407438"
+    },
+    {
+      "step": "⑥ 서버 · 다른 사람 @아이디(대문자 입력) 저장 거부",
+      "ok": true,
+      "detail": "HTTP 400"
+    },
+    {
+      "step": "⑥ 서버 · 앞뒤 공백만 다른 같은 닉네임 저장 거부",
+      "ok": true,
+      "detail": "HTTP 400"
+    },
+    {
+      "step": "⑥ 서버 · 예약어 아이디 거부",
+      "ok": true,
+      "detail": "HTTP 400"
+    },
+    {
+      "step": "⑥ 서버 · 형식에 맞지 않는 아이디 거부",
+      "ok": true,
+      "detail": "HTTP 400"
+    },
+    {
+      "step": "⑥ 서버 · 대소문자만 다른 닉네임 저장 거부",
+      "ok": true,
+      "detail": "A=QaCase407438 → B=qacase407438 · HTTP 400"
+    },
+    {
+      "step": "⑥ 정리 · A 닉네임 원복",
+      "ok": true,
+      "detail": "{\"id\":\"a6b306a7-8ca9-4350-8241-d6921d7b6948\",\"name\":\"검증알파407438\",\"handle\":\"qaalp"
+    },
+    {
+      "step": "⑥ 사전 확인 · 둘 다 사용 불가로 응답(UI 안내용)",
+      "ok": true,
+      "detail": "{\"name_ok\":false,\"handle_ok\":false}"
+    },
+    {
+      "step": "설정 · 마이페이지에 내 @아이디 표시",
+      "ok": true,
+      "detail": "@qabeta407438"
+    },
+    {
+      "step": "설정 · 마이페이지에서 닉네임 수정 모달이 현재 값으로 열림",
+      "ok": true,
+      "detail": "\"검증베타407438\""
+    },
+    {
+      "step": "설정 · 수정 중에도 겹치는 닉네임은 차단",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "설정 · 같은 닉네임으로 저장(유지) 성공",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "⑦ 정리 · 테스트 계정 B 삭제",
+      "ok": true,
+      "detail": "HTTP 204"
+    },
+    {
+      "step": "⑦ 정리 · 테스트 계정 A 삭제(만든 일정·명단 cascade)",
+      "ok": true,
+      "detail": "HTTP 204"
+    },
+    {
+      "step": "⑦ 정리 · 테스트 일정이 서버에서 사라짐",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "step": "⑦ 번들 · service_role/Gemini/DB 비밀번호 0건",
+      "ok": true,
+      "detail": "5개 번들 파일 스캔 · 적중 0건"
+    }
+  ]
+}

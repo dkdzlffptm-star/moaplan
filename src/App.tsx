@@ -10,6 +10,7 @@ import { LegalPage } from './components/LegalPage';
 import { AccountDeletionPage } from './components/AccountDeletionPage';
 import { NewPlanSheet } from './components/NewPlanSheet';
 import { AiPlanModal } from './components/AiPlanModal';
+import { ProfileSetupModal } from './components/ProfileSetupModal';
 import { Logo } from './components/Logo';
 import { db } from './services/db';
 import { navigate, parseLocation, type Route } from './lib/router';
@@ -123,6 +124,8 @@ export default function App() {
     return <LoginScreen onLogin={handleLogin} />;
   }
 
+  const needsProfile = Boolean(!user.handle || user.needs_setup);
+
   return (
     <>
       {(route.name === 'home' || route.name === 'login') && (
@@ -146,6 +149,7 @@ export default function App() {
         <SettingsScreen
           user={user}
           onBack={goHome}
+          onProfileUpdated={(next) => setUser(next)}
           onSignedOut={() => {
             setUser(null);
             navigate('/login', { replace: true });
@@ -175,6 +179,9 @@ export default function App() {
           navigate(`/plan/${plan.id}`);
         }}
       />
+
+      {/* 최초 1회 닉네임·@아이디 설정 — 일행에게 보일 이름과 초대받을 아이디 */}
+      <ProfileSetupModal open={needsProfile} user={user} firstTime onDone={(next) => setUser(next)} />
     </>
   );
 }

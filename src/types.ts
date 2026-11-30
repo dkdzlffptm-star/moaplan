@@ -10,7 +10,54 @@ export interface AppUser {
   email: string;
   provider: 'google' | 'kakao' | 'apple' | 'guest';
   is_guest: boolean;
+  /** 고유 @아이디 — 닉네임 기반 초대에 쓴다. 아직 정하지 않았으면 null */
+  handle?: string | null;
+  /** 최초 닉네임·아이디 설정이 아직 필요함 */
+  needs_setup?: boolean;
 }
+
+/** 닉네임·@아이디 검색 결과 — 이메일 등 민감정보는 서버가 내려보내지 않는다. */
+export interface ProfileHit {
+  id: string;
+  name: string;
+  handle: string;
+  is_self: boolean;
+  /** 공유 시트에서 버튼 상태로 그대로 쓴다 */
+  relation_status: 'self' | 'member' | 'invited' | 'available';
+}
+
+/** 나에게 온 초대 (홈 '초대받은 일정') */
+export interface PlanInvite {
+  id: string;
+  plan_id: string;
+  title: string;
+  emoji: string;
+  kind: PlanKind;
+  start_date: string;
+  end_date: string;
+  destination: string;
+  inviter_name: string;
+  inviter_handle?: string | null;
+  role: 'member' | 'guide';
+  created_at: string;
+}
+
+/** 주최자가 보낸 대기 중인 초대 (공유 시트에 표시) */
+export interface PendingInvite {
+  id: string;
+  name: string;
+  handle?: string | null;
+  role: string;
+  created_at: string;
+}
+
+export interface InviteResult {
+  id: string;
+  status: string;
+  name: string;
+  handle: string;
+}
+
 
 export interface ChecklistEntry {
   id: string;

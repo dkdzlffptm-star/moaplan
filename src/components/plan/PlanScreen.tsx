@@ -1,17 +1,20 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  AtSign,
   CalendarDays,
   ChevronLeft,
   Copy,
   FileDown,
   Globe2,
   Images,
+  Loader2,
   LogOut,
   ListChecks,
   MapPin,
   MoreVertical,
   Pencil,
   Plus,
+  Search,
   Share2,
   Ticket,
   Trash2,
@@ -51,7 +54,19 @@ import { t, useLang, useTranslate } from '../../lib/i18n';
 import { GUEST_TO_LIVE, liveStatusOf, nextLiveState, type LivePerson } from '../../lib/liveStatus';
 import { isGroupSize, toRosterPeople } from '../../lib/group';
 import { GUEST_STATUS_META } from '../../types';
-import type { AppUser, Expense, Member, NoticeCheck, Plan, PlanItem, PlanNotice, PlanPhoto, Voucher } from '../../types';
+import type {
+  AppUser,
+  Expense,
+  Member,
+  NoticeCheck,
+  PendingInvite,
+  Plan,
+  PlanItem,
+  PlanNotice,
+  PlanPhoto,
+  ProfileHit,
+  Voucher,
+} from '../../types';
 import type { PlanPatch } from '../../services/types';
 
 type SubTab = 'timeline' | 'checklist' | 'split' | 'photobook';
@@ -90,6 +105,11 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
   const [shareOpen, setShareOpen] = useState(false);
   const [guestName, setGuestName] = useState('');
   const [guestRole, setGuestRole] = useState('친구');
+  const [inviteQuery, setInviteQuery] = useState('');
+  const [inviteHits, setInviteHits] = useState<ProfileHit[]>([]);
+  const [inviteSearching, setInviteSearching] = useState(false);
+  const [pendingInvites, setPendingInvites] = useState<PendingInvite[]>([]);
+  const [invitingHandle, setInvitingHandle] = useState<string | null>(null);
   const [moreOpen, setMoreOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
@@ -749,6 +769,91 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
     }
   };
 
+  /** 이 일정에 보낸 대기 중인 @아이디 초대 */
+  const refreshPendingInvites = useCallback(async () => {
+    if (!plan) return;
+    try {
+      setPendingInvites(await db.listPlanInvites(plan.id));
+    } catch {
+      setPendingInvites([]);
+    }
+  }, [plan]);
+
+  useEffect(() => {
+    if (!shareOpen || !plan) return;
+    void refreshPendingInvites();
+  }, [shareOpen, plan, refreshPendingInvites]);
+
+  // @아이디·닉네임 검색 — 350ms 디바운스 후 서버에서 찾는다.
+  useEffect(() => {
+    if (!shareOpen || !plan) return;
+    const q = inviteQuery.trim().replace(/^@+/, '');
+    if (q.length < 2) {
+      setInviteHits([]);
+      setInviteSearching(false);
+      return;
+    }
+    setInviteSearching(true);
+    const timer = window.setTimeout(async () => {
+      try {
+        setInviteHits(await db.searchProfiles(q, plan.id));
+      } catch {
+        setInviteHits([]);
+      } finally {
+        setInviteSearching(false);
+      }
+    }, 350);
+    return () => {
+      window.clearTimeout(timer);
+      setInviteSearching(false);
+    };
+  }, [shareOpen, inviteQuery, plan]);
+
+  const inviteByHandle = async (hit: ProfileHit) => {
+    if (!plan) return;
+    setInvitingHandle(hit.handle);
+    try {
+      const sent = await db.inviteByHandle(plan.id, hit.handle);
+      toast.show(
+        tr(
+          `${sent.name}님(@${sent.handle})에게 초대를 보냈어요. 상대가 수락하면 명단에 자동으로 들어와요.`,
+          `Invite sent to ${sent.name} (@${sent.handle}). They join the roster as soon as they accept.`,
+        ),
+        'success',
+      );
+      setInviteQuery('');
+      setInviteHits([]);
+      await refreshPendingInvites();
+    } catch (error) {
+      const raw = error instanceof Error ? error.message : '';
+      const lower = raw.toLowerCase();
+      const friendly = lower.includes('already a member')
+        ? tr('이미 참여 중인 멤버예요.', 'Already a member of this plan.')
+        : lower.includes('already invited')
+          ? tr('이미 초대를 보냈어요. 상대의 수락을 기다리는 중이에요.', 'Already invited — waiting for them to accept.')
+          : lower.includes('no one uses that handle')
+            ? tr('해당 아이디를 찾을 수 없어요.', 'No one uses that handle.')
+            : lower.includes('yourself')
+              ? tr('자기 자신은 초대할 수 없어요.', 'You cannot invite yourself.')
+              : lower.includes('only the host')
+                ? tr('일정을 만든 사람만 초대할 수 있어요.', 'Only the host can invite people.')
+                : raw || tr('초대를 보내지 못했어요.', 'Could not send the invite.');
+      toast.show(friendly, 'error');
+    } finally {
+      setInvitingHandle(null);
+    }
+  };
+
+  const cancelPendingInvite = async (id: string) => {
+    try {
+      await db.cancelInvite(id);
+      toast.show(tr('보낸 초대를 취소했어요.', 'Invite canceled.'));
+      await refreshPendingInvites();
+    } catch (error) {
+      toast.show(error instanceof Error ? error.message : tr('초대를 취소하지 못했어요.', 'Could not cancel the invite.'), 'error');
+    }
+  };
+
   const nativeShare = async () => {
     if (!plan) return;
     const url = await buildShareLink(plan.share_slug);
@@ -1344,6 +1449,111 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
               기기에서만 되고, 정식 출시 후 서버 연결로 다른 폰에서도 자동 반영됩니다.
             </p>
           )}
+          <div className="rounded-2xl border border-[#DCE9FF] bg-white p-3" data-testid="share-handle-invite">
+            <p className="flex items-center gap-1 text-[12.5px] font-extrabold text-ink">
+              <AtSign size={13} className="text-brand" /> {tr('닉네임·아이디로 바로 초대', 'Invite by nickname or handle')}
+            </p>
+            <p className="mt-0.5 text-[10.5px] leading-relaxed text-ink-mute">
+              {tr(
+                '일행의 닉네임이나 @아이디를 찾아 초대하면, 상대가 수락할 때 이름을 다시 적지 않고 자동으로 명단에 들어와요.',
+                'Find their nickname or @handle and invite them — they join the roster automatically when they accept.',
+              )}
+            </p>
+            <div className="relative mt-2">
+              <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-faint" />
+              <input
+                className="input py-2.5 pl-8 text-[14px]"
+                placeholder={tr('닉네임 또는 @아이디', 'Nickname or @handle')}
+                value={inviteQuery}
+                onChange={(e) => setInviteQuery(e.target.value)}
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
+                aria-label={tr('닉네임 또는 @아이디로 일행 찾기', 'Find someone by nickname or @handle')}
+                data-testid="invite-search"
+              />
+              {inviteSearching && (
+                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-faint">
+                  <Loader2 size={14} className="animate-spin" />
+                </span>
+              )}
+            </div>
+
+            {inviteQuery.trim().replace(/^@+/, '').length === 1 && (
+              <p className="mt-1.5 text-[10.5px] text-ink-faint">{tr('두 글자 이상 적어 주세요.', 'Type at least 2 characters.')}</p>
+            )}
+
+            {inviteHits.length > 0 && (
+              <div className="mt-1.5 space-y-1" data-testid="invite-results">
+                {inviteHits.map((hit) => {
+                  const state = hit.relation_status;
+                  const disabled = state !== 'available' || invitingHandle === hit.handle;
+                  return (
+                    <div key={hit.id} className="flex items-center gap-2 rounded-xl bg-[#F7F8FA] px-2.5 py-2" data-testid={`invite-hit-${hit.handle}`}>
+                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white text-[11px] font-extrabold text-brand">
+                        {hit.name.slice(0, 1)}
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-[12px] font-bold text-ink">{hit.name}</p>
+                        <p className="truncate text-[10px] font-semibold text-ink-faint">@{hit.handle}</p>
+                      </div>
+                      {state === 'available' ? (
+                        <button
+                          type="button"
+                          disabled={disabled}
+                          onClick={() => void inviteByHandle(hit)}
+                          className="shrink-0 rounded-lg bg-brand px-2.5 py-1.5 text-[11px] font-bold text-white disabled:opacity-50"
+                          data-testid={`invite-send-${hit.handle}`}
+                        >
+                          {invitingHandle === hit.handle ? <Loader2 size={12} className="animate-spin" /> : tr('초대', 'Invite')}
+                        </button>
+                      ) : (
+                        <span
+                          className={`shrink-0 rounded-full px-2 py-1 text-[9.5px] font-bold ${
+                            state === 'self'
+                              ? 'bg-[#F2F4F6] text-ink-mute'
+                              : state === 'member'
+                                ? 'bg-[#E8F7EF] text-[#0F8A4B]'
+                                : 'bg-[#FFF4E5] text-[#9A6A00]'
+                          }`}
+                        >
+                          {state === 'self' ? tr('나', 'Me') : state === 'member' ? tr('참여 중', 'Member') : tr('초대됨', 'Invited')}
+                        </span>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
+            {inviteQuery.trim().replace(/^@+/, '').length >= 2 && !inviteSearching && inviteHits.length === 0 && (
+              <p className="mt-1.5 text-[10.5px] text-ink-faint">{tr('찾는 사람이 없어요. 닉네임이나 @아이디를 확인해 주세요.', 'No one found. Check the nickname or @handle.')}</p>
+            )}
+
+            {pendingInvites.length > 0 && (
+              <div className="mt-2 space-y-1" data-testid="pending-invites">
+                <p className="text-[10.5px] font-bold text-ink-soft">{tr('수락을 기다리는 초대', 'Waiting for a reply')}</p>
+                {pendingInvites.map((invite) => (
+                  <div key={invite.id} className="flex items-center gap-1.5 rounded-lg bg-[#FFF9EC] px-2 py-1.5">
+                    <span className="min-w-0 flex-1 truncate text-[11px] font-semibold text-ink">
+                      {invite.name}
+                      {invite.handle ? <span className="ml-1 text-[10px] font-normal text-ink-faint">@{invite.handle}</span> : null}
+                    </span>
+                    <span className="shrink-0 rounded-full bg-white px-1.5 py-0.5 text-[9px] font-bold text-[#9A6A00]">{tr('대기', 'Pending')}</span>
+                    <button
+                      type="button"
+                      onClick={() => void cancelPendingInvite(invite.id)}
+                      className="shrink-0 rounded p-0.5 text-ink-faint"
+                      aria-label={tr('초대 취소', 'Cancel invite')}
+                    >
+                      <X size={11} />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
           <div className="rounded-2xl border border-brand-100 bg-brand-50/40 p-3" data-testid="share-guest-panel">
             <p className="text-[12.5px] font-extrabold text-ink">지인에게 공유</p>
             <p className="mt-0.5 text-[10.5px] leading-relaxed text-ink-mute">

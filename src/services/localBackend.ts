@@ -23,12 +23,57 @@ import type { AddStashInput, AuthProvider, Backend, CreatePlanInput, PlanPatch }
 const STATE_KEY = 'moaplan.demo.state.v2';
 const LEGACY_KEY = 'moaplan.demo.state.v1';
 const SESSION_KEY = 'moaplan.demo.session.v1';
+const PROFILE_KEY = 'moaplan.demo.profile.v1';
+
+/** 데모에서 마지막으로 정한 닉네임·아이디(로그아웃 후 다시 들어와도 유지) */
+function readDemoProfile(): { name: string; handle: string } | null {
+  try {
+    const raw = localStorage.getItem(PROFILE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as { name?: string; handle?: string };
+    if (!parsed.handle) return null;
+    return { name: parsed.name || '나', handle: parsed.handle };
+  } catch {
+    return null;
+  }
+}
+
+function writeDemoProfile(name: string, handle: string) {
+  try {
+    localStorage.setItem(PROFILE_KEY, JSON.stringify({ name, handle }));
+  } catch {
+    /* 저장 실패는 무시 */
+  }
+}
 
 interface DemoSession {
   provider: 'google' | 'kakao' | 'apple' | 'guest';
   name: string;
   email: string;
   id: string;
+  handle?: string | null;
+}
+
+/** 데모에서 @아이디로 초대할 수 있는 가상의 친구들 */
+const DEMO_PEOPLE: { id: string; name: string; handle: string }[] = [
+  { id: 'u_demo_minsu', name: '민수', handle: 'minsu' },
+  { id: 'u_demo_jimin', name: '지민', handle: 'jimin' },
+  { id: 'u_demo_hyunwoo', name: '현우', handle: 'hyunwoo' },
+  { id: 'u_demo_sujin', name: '수진', handle: 'sujin' },
+];
+
+interface DemoInvite {
+  id: string;
+  plan_id: string;
+  inviter_id: string;
+  inviter_name: string;
+  inviter_handle: string;
+  invitee_id: string;
+  invitee_name: string;
+  invitee_handle: string;
+  role: 'member' | 'guide';
+  status: 'pending' | 'accepted' | 'declined' | 'canceled';
+  created_at: string;
 }
 
 interface DemoState {
@@ -43,6 +88,7 @@ interface DemoState {
   templates: PublicTemplate[];
   notices: PlanNotice[];
   noticeChecks: NoticeCheck[];
+  invites: DemoInvite[];
 }
 
 const DEMO_ID = 'u_demo_moa';
@@ -60,6 +106,7 @@ function emptyState(): DemoState {
     templates: [],
     notices: [],
     noticeChecks: [],
+    invites: [],
   };
 }
 
@@ -181,6 +228,8 @@ function sessionToUser(session: DemoSession): AppUser {
     email: session.email,
     provider: session.provider,
     is_guest: session.provider === 'guest',
+    handle: session.handle ?? null,
+    needs_setup: !session.handle,
   };
 }
 
@@ -320,11 +369,13 @@ export function createLocalBackend(): Backend {
     },
 
     async signInWithProvider(provider: AuthProvider) {
+      const saved = readDemoProfile();
       const session: DemoSession = {
         provider,
-        name: '박성우',
+        name: saved?.name ?? '박성우',
         email: provider === 'kakao' ? 'seongwoo@kakao.com' : 'dkdzlffptm@gmail.com',
         id: DEMO_ID,
+        handle: saved?.handle ?? null,
       };
       localStorage.setItem(SESSION_KEY, JSON.stringify(session));
       ensureSeed(readState(), session.name);
@@ -332,11 +383,13 @@ export function createLocalBackend(): Backend {
     },
 
     async signInAsGuest() {
+      const saved = readDemoProfile();
       const session: DemoSession = {
         provider: 'guest',
-        name: '게스트',
+        name: saved?.name ?? '게스트',
         email: '',
         id: DEMO_ID,
+        handle: saved?.handle ?? null,
       };
       localStorage.setItem(SESSION_KEY, JSON.stringify(session));
       ensureSeed(readState(), '나');
@@ -635,8 +688,13 @@ export function createLocalBackend(): Backend {
       const state = ensureSeed(readState(), currentUserName());
       const plan = state.plans.find((p) => p.share_slug === slug);
       if (!plan) return null;
-      const display = (name ?? currentUserName()).trim() || currentUserName();
-      if (name && name.trim()) await this.setMyName(display);
+      const s = readSession();
+      // 이미 닉네임을 정한 사람은 저장된 이름으로 자동 참여한다(다시 입력 불필요).
+      const typed = name?.trim() ?? '';
+      if (typed && !s?.handle) {
+        await this.setMyName(typed);
+      }
+      const display = (readSession()?.name ?? currentUserName()).trim() || currentUserName();
       const status = guestStatusFor(plan);
       const existing = (plan.share_guests ?? []).find((g) => g.name === display);
       const guest: ShareGuest = existing
@@ -698,15 +756,217 @@ export function createLocalBackend(): Backend {
       if (!trimmed) throw new Error('이름을 입력해 주세요.');
       const s = readSession();
       if (!s) return null;
-      const session: DemoSession = { ...s, name: trimmed };
+      const handle = s.handle || 'moa' + DEMO_ID.replace(/[^a-z0-9]/g, '').slice(-6);
+      return this.setMyProfile(trimmed, handle);
+    },
+
+    async setMyProfile(name, handle) {
+      const vName = name.trim();
+      const vHandle = handle.trim().replace(/^@+/, '').toLowerCase();
+      const s = readSession();
+      if (!s) throw new Error('로그인이 필요해요.');
+      if (vName.length < 1 || vName.length > 20) throw new Error('닉네임은 1~20자로 정해 주세요.');
+      if (!/^[a-z0-9_]{3,20}$/.test(vHandle)) throw new Error('아이디는 영문 소문자·숫자·밑줄 3~20자로 정해 주세요.');
+      const reserved = ['admin', 'moaplan', 'support', 'guest', 'system', 'official', 'help', 'everyone'];
+      if (reserved.includes(vHandle)) throw new Error('사용할 수 없는 아이디예요.');
+      if (DEMO_PEOPLE.some((p) => p.name.toLowerCase() === vName.toLowerCase())) {
+        throw new Error('이미 사용 중인 닉네임이에요.');
+      }
+      if (DEMO_PEOPLE.some((p) => p.handle === vHandle)) {
+        throw new Error('이미 사용 중인 아이디예요.');
+      }
+
+      const session: DemoSession = { ...s, name: vName, handle: vHandle };
       localStorage.setItem(SESSION_KEY, JSON.stringify(session));
-      // 이미 참여 중인 일정의 참여자 이름도 함께 바꾼다.
+      writeDemoProfile(vName, vHandle);
+
+      // 이미 참여 중인 일정의 참여자 이름·약속 라이브 이름도 함께 바꾼다.
       const state = readState();
       const members = state.members.map((m) =>
-        m.is_me ? { ...m, user_id: DEMO_ID, name: trimmed } : m,
+        m.is_me ? { ...m, user_id: DEMO_ID, name: vName } : m,
       );
-      writeState({ ...state, members });
+      const plans = state.plans.map((p) =>
+        p.live_status && p.live_status[DEMO_ID]
+          ? {
+              ...p,
+              live_status: withLiveStatus(p.live_status, DEMO_ID, vName, liveStatusOf(p.live_status, [DEMO_ID]) ?? '준비중'),
+            }
+          : p,
+      );
+      writeState({ ...state, members, plans });
       return sessionToUser(session);
+    },
+
+    async checkProfile(name, handle) {
+      const vName = name.trim().toLowerCase();
+      const vHandle = handle.trim().replace(/^@+/, '').toLowerCase();
+      const reserved = ['admin', 'moaplan', 'support', 'guest', 'system', 'official', 'help', 'everyone'];
+      return {
+        name_ok:
+          vName.length >= 1 &&
+          vName.length <= 20 &&
+          !DEMO_PEOPLE.some((p) => p.name.toLowerCase() === vName),
+        handle_ok:
+          /^[a-z0-9_]{3,20}$/.test(vHandle) &&
+          !reserved.includes(vHandle) &&
+          !DEMO_PEOPLE.some((p) => p.handle === vHandle),
+      };
+    },
+
+    async searchProfiles(query, planId) {
+      const q = query.trim().replace(/^@+/, '').toLowerCase();
+      if (q.length < 2) return [];
+      const s = readSession();
+      const state = readState();
+      const me = s?.handle ? [{ id: DEMO_ID, name: s.name, handle: s.handle }] : [];
+      const people = [...me, ...DEMO_PEOPLE];
+      return people
+        .filter((p) => p.handle.toLowerCase().startsWith(q) || p.name.toLowerCase().includes(q))
+        .slice(0, 8)
+        .map((p) => {
+          const self = p.id === DEMO_ID;
+          const member = Boolean(
+            planId &&
+              state.members.some((m) => m.plan_id === planId && (m.user_id === p.id || m.name === p.name)),
+          );
+          const invited = Boolean(
+            planId &&
+              state.invites?.some(
+                (i) => i.plan_id === planId && i.invitee_id === p.id && i.status === 'pending',
+              ),
+          );
+          return {
+            id: p.id,
+            name: p.name,
+            handle: p.handle,
+            is_self: self,
+            relation_status: self
+              ? ('self' as const)
+              : member
+                ? ('member' as const)
+                : invited
+                  ? ('invited' as const)
+                  : ('available' as const),
+          };
+        });
+    },
+
+    async inviteByHandle(planId, handle, role = 'member') {
+      const s = readSession();
+      if (!s) throw new Error('로그인이 필요해요.');
+      const state = readState();
+      const plan = state.plans.find((p) => p.id === planId);
+      if (!plan) throw new Error('일정을 찾을 수 없어요.');
+      const vHandle = handle.trim().replace(/^@+/, '').toLowerCase();
+      if (!s.handle) throw new Error('먼저 내 닉네임·아이디를 정해 주세요.');
+      if (vHandle === s.handle) throw new Error('자기 자신은 초대할 수 없어요.');
+      const target = DEMO_PEOPLE.find((p) => p.handle === vHandle);
+      if (!target) throw new Error('해당 아이디를 찾을 수 없어요.');
+      if (state.members.some((m) => m.plan_id === planId && m.name === target.name)) {
+        throw new Error('이미 참여 중인 멤버예요.');
+      }
+      if (
+        state.invites?.some(
+          (i) => i.plan_id === planId && i.invitee_id === target.id && i.status === 'pending',
+        )
+      ) {
+        throw new Error('이미 초대를 보냈어요.');
+      }
+      const invite: DemoInvite = {
+        id: uid('inv'),
+        plan_id: planId,
+        inviter_id: DEMO_ID,
+        inviter_name: s.name,
+        inviter_handle: s.handle,
+        invitee_id: target.id,
+        invitee_name: target.name,
+        invitee_handle: target.handle,
+        role,
+        status: 'pending',
+        created_at: new Date().toISOString(),
+      };
+      writeState({ ...state, invites: [...(state.invites ?? []), invite] });
+      return { id: invite.id, status: 'pending', name: target.name, handle: target.handle };
+    },
+
+    async listMyInvites() {
+      const state = readState();
+      const rows = (state.invites ?? []).filter((i) => i.invitee_id === DEMO_ID && i.status === 'pending');
+      return rows.map((i) => {
+        const plan = state.plans.find((p) => p.id === i.plan_id);
+        return {
+          id: i.id,
+          plan_id: i.plan_id,
+          title: plan?.title ?? '일정',
+          emoji: plan?.emoji ?? '📅',
+          kind: plan?.kind ?? 'daily',
+          start_date: plan?.start_date ?? '',
+          end_date: plan?.end_date ?? '',
+          destination: plan?.destination ?? '',
+          inviter_name: i.inviter_name,
+          inviter_handle: i.inviter_handle,
+          role: i.role,
+          created_at: i.created_at,
+        };
+      });
+    },
+
+    async respondInvite(inviteId, action) {
+      const state = readState();
+      const invite = (state.invites ?? []).find((i) => i.id === inviteId && i.invitee_id === DEMO_ID);
+      if (!invite) throw new Error('초대를 찾을 수 없어요.');
+      if (invite.status !== 'pending') throw new Error('이미 처리된 초대예요.');
+      const invites = (state.invites ?? []).map((i) =>
+        i.id === inviteId
+          ? { ...i, status: action === 'accept' ? ('accepted' as const) : ('declined' as const) }
+          : i,
+      );
+      if (action === 'decline') {
+        writeState({ ...state, invites });
+        return null;
+      }
+      const plan = state.plans.find((p) => p.id === invite.plan_id);
+      if (!plan) throw new Error('일정을 찾을 수 없어요.');
+      const members = state.members.some((m) => m.plan_id === plan.id && m.user_id === DEMO_ID)
+        ? state.members
+        : [
+            ...state.members,
+            {
+              id: uid('mem'),
+              plan_id: plan.id,
+              user_id: DEMO_ID,
+              name: invite.invitee_name,
+              is_me: true,
+              role: 'member' as const,
+              live_status: '준비중',
+              group_tag: '',
+            },
+          ];
+      writeState({ ...state, invites, members });
+      return plan;
+    },
+
+    async listPlanInvites(planId) {
+      const state = readState();
+      return (state.invites ?? [])
+        .filter((i) => i.plan_id === planId && i.status === 'pending')
+        .map((i) => ({
+          id: i.id,
+          name: i.invitee_name,
+          handle: i.invitee_handle,
+          role: i.role,
+          created_at: i.created_at,
+        }));
+    },
+
+    async cancelInvite(inviteId) {
+      const state = readState();
+      writeState({
+        ...state,
+        invites: (state.invites ?? []).map((i) =>
+          i.id === inviteId && i.status === 'pending' ? { ...i, status: 'canceled' as const } : i,
+        ),
+      });
     },
 
     async setLiveStatus(planId, target, status) {

@@ -3,12 +3,15 @@ import {
   ArrowUpRight,
   BookmarkPlus,
   CalendarPlus,
+  Check,
   ChevronRight,
   Crown,
+  MailPlus,
   MapPin,
   Plus,
   Settings,
   Sparkles,
+  X,
 } from 'lucide-react';
 import { Logo } from './Logo';
 import { BottomNav } from './BottomNav';
@@ -18,8 +21,8 @@ import { useToast } from './ui/Toast';
 import { db, dataMode } from '../services/db';
 import { navigate } from '../lib/router';
 import { formatDay, formatRange, dday, todayISO } from '../lib/date';
-import { t, useLang } from '../lib/i18n';
-import type { AppUser, Plan } from '../types';
+import { t, useLang, useTranslate } from '../lib/i18n';
+import type { AppUser, Plan, PlanInvite } from '../types';
 
 type Filter = 'all' | 'daily' | 'travel';
 
@@ -119,6 +122,8 @@ export function HomeScreen({
   const [filter, setFilter] = useState<Filter>('all');
   const [proOpen, setProOpen] = useState(false);
   const [stashCount, setStashCount] = useState(0);
+  const [invites, setInvites] = useState<PlanInvite[]>([]);
+  const [inviteBusy, setInviteBusy] = useState<string | null>(null);
   const [guideOpen, setGuideOpen] = useState(() => {
     try {
       return localStorage.getItem('moaplan.guide.v1') !== 'done';
@@ -128,6 +133,7 @@ export function HomeScreen({
   });
   const toast = useToast();
   const pro = usePro();
+  const tr = useTranslate();
   useLang();
 
   const dismissGuide = () => {
@@ -174,6 +180,45 @@ export function HomeScreen({
       alive = false;
     };
   }, [toast]);
+
+  // @아이디로 받은 초대 — 홈에 바로 보여 주고 수락/거절할 수 있다.
+  useEffect(() => {
+    let alive = true;
+    const load = () => {
+      db.listMyInvites()
+        .then((rows) => {
+          if (alive) setInvites(rows);
+        })
+        .catch(() => undefined);
+    };
+    load();
+    const onFocus = () => load();
+    window.addEventListener('focus', onFocus);
+    document.addEventListener('visibilitychange', onFocus);
+    return () => {
+      alive = false;
+      window.removeEventListener('focus', onFocus);
+      document.removeEventListener('visibilitychange', onFocus);
+    };
+  }, []);
+
+  const respondInvite = async (invite: PlanInvite, accept: boolean) => {
+    setInviteBusy(invite.id);
+    try {
+      const joined = await db.respondInvite(invite.id, accept ? 'accept' : 'decline');
+      setInvites((prev) => prev.filter((row) => row.id !== invite.id));
+      if (accept && joined) {
+        toast.show(tr(`${invite.inviter_name}님의 일정에 참여했어요.`, `You joined ${invite.inviter_name}'s plan.`), 'success');
+        onOpenPlan(joined);
+      } else {
+        toast.show(tr('초대를 거절했어요.', 'Invite declined.'));
+      }
+    } catch (error) {
+      toast.show(error instanceof Error ? error.message : tr('초대를 처리하지 못했어요.', 'Could not handle the invite.'), 'error');
+    } finally {
+      setInviteBusy(null);
+    }
+  };
 
   const sorted = useMemo(() => {
     const today = todayISO();
@@ -229,6 +274,53 @@ export function HomeScreen({
             {t('home.statsSuffix', { total: plans?.length ?? 0 })}
           </p>
         </section>
+
+        {invites.length > 0 && (
+          <section className="mt-3 space-y-2" data-testid="home-invites">
+            <p className="flex items-center gap-1.5 text-[12.5px] font-extrabold text-ink">
+              <MailPlus size={14} className="text-brand" /> {tr('초대받은 일정', 'Invitations')}
+              <span className="rounded-full bg-brand-50 px-1.5 py-0.5 text-[10px] font-extrabold text-brand">{invites.length}</span>
+            </p>
+            {invites.map((invite) => (
+              <div key={invite.id} className="card p-3.5" data-testid="invite-card">
+                <div className="flex items-start gap-2.5">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#EEF5FF] to-[#F4F0FF] text-[22px]">
+                    {invite.emoji}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-[14.5px] font-extrabold text-ink">{invite.title}</p>
+                    <p className="mt-0.5 truncate text-[11px] text-ink-mute">{formatRange(invite.start_date, invite.end_date)}</p>
+                    <p className="mt-1 truncate text-[10.5px] font-semibold text-brand">
+                      {invite.inviter_name}
+                      {invite.inviter_handle ? <span className="font-bold"> @{invite.inviter_handle}</span> : null}
+                      {tr('님이 초대했어요', ' invited you')}
+                    </p>
+                  </div>
+                </div>
+                <div className="mt-2.5 flex gap-1.5">
+                  <button
+                    type="button"
+                    disabled={inviteBusy === invite.id}
+                    onClick={() => void respondInvite(invite, false)}
+                    className="flex-1 rounded-xl bg-[#F2F4F6] py-2 text-[12px] font-bold text-ink-soft disabled:opacity-50"
+                    data-testid="invite-decline"
+                  >
+                    <X size={12} className="mr-0.5 inline" /> {tr('거절', 'Decline')}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={inviteBusy === invite.id}
+                    onClick={() => void respondInvite(invite, true)}
+                    className="flex flex-1 items-center justify-center gap-1 rounded-xl bg-brand py-2 text-[12px] font-bold text-white disabled:opacity-50"
+                    data-testid="invite-accept"
+                  >
+                    <Check size={12} strokeWidth={3} /> {inviteBusy === invite.id ? tr('처리 중…', 'Working…') : tr('수락', 'Accept')}
+                  </button>
+                </div>
+              </div>
+            ))}
+          </section>
+        )}
 
         {guideOpen && plans !== null && plans.length > 0 && (
           <section className="mt-3 rounded-2xl border border-[#DCE9FF] bg-white p-3.5 shadow-card" data-testid="start-guide">

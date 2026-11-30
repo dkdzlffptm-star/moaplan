@@ -5,8 +5,10 @@ import type {
   NewPlanItem,
   NoticeCheck,
   Plan,
+  PlanInvite,
   PlanItem,
   PlanNotice,
+  ProfileHit,
   PublicTemplate,
   SettledTransfer,
   ShareGuest,
@@ -35,22 +37,27 @@ async function mapUser(): Promise<AppUser | null> {
   const { data } = await client().auth.getUser();
   const u = data.user;
   if (!u) return null;
-  const { data: profile } = await client()
-    .from('users')
-    .select('name')
-    .eq('id', u.id)
-    .maybeSingle();
+  // my_profile RPC 는 handle·needs_setup 까지 한 번에 준다(이메일은 본인 것만).
+  const { data: profileRow } = await client().rpc('my_profile');
+  const profile = (profileRow ?? null) as {
+    name?: string;
+    handle?: string | null;
+    email?: string;
+    needs_setup?: boolean;
+  } | null;
   const anonymous = (u as unknown as { is_anonymous?: boolean }).is_anonymous;
   const provider = (u.app_metadata?.provider as AppUser['provider']) || 'google';
   return {
     id: u.id,
     name:
-      (profile as { name?: string } | null)?.name ||
+      profile?.name ||
       (u.user_metadata?.name as string | undefined) ||
       (u.email ? u.email.split('@')[0] : '나'),
     email: u.email ?? '',
     provider: anonymous ? 'guest' : provider,
     is_guest: Boolean(anonymous),
+    handle: profile?.handle ?? null,
+    needs_setup: profile?.needs_setup ?? !profile?.handle,
   };
 }
 
@@ -539,9 +546,112 @@ export const supabaseBackend: Backend = {
     if (!trimmed) throw new Error('이름을 입력해 주세요.');
     const me = await currentUserId();
     if (!me) throw new Error('로그인이 필요해요.');
-    const { error } = await client().rpc('set_my_display_name', { p_name: trimmed });
+    const { data } = await client().rpc('my_profile');
+    const handle = (data as { handle?: string | null } | null)?.handle ?? null;
+    if (handle) return this.setMyProfile(trimmed, handle);
+    // 아직 아이디가 없으면 임시 아이디로 저장한다(마이페이지에서 변경).
+    const temp = 'moa' + me.replace(/-/g, '').slice(0, 7);
+    return this.setMyProfile(trimmed, temp);
+  },
+
+  async setMyProfile(name, handle) {
+    const { data, error } = await client().rpc('set_my_profile', {
+      p_name: name.trim(),
+      p_handle: handle.trim().replace(/^@+/, '').toLowerCase(),
+    });
     if (error) throw error;
-    return mapUser();
+    const row = (data ?? {}) as { name?: string; handle?: string };
+    const user = await mapUser();
+    return user ? { ...user, name: row.name ?? user.name, handle: row.handle ?? user.handle } : null;
+  },
+
+  async checkProfile(name, handle) {
+    const { data, error } = await client().rpc('check_profile_available', {
+      p_name: name.trim(),
+      p_handle: handle.trim().replace(/^@+/, '').toLowerCase(),
+    });
+    if (error) throw error;
+    const row = (data ?? {}) as { name_ok?: boolean; handle_ok?: boolean };
+    return { name_ok: Boolean(row.name_ok), handle_ok: Boolean(row.handle_ok) };
+  },
+
+  async searchProfiles(query, planId) {
+    const { data, error } = await client().rpc('search_profiles', {
+      p_query: query.trim().replace(/^@+/, ''),
+      p_plan_id: planId ?? null,
+    });
+    if (error) throw error;
+    return ((data ?? []) as Record<string, unknown>[]).map((row) => ({
+      id: String(row.id),
+      name: String(row.name ?? '참여자'),
+      handle: String(row.handle ?? ''),
+      is_self: Boolean(row.is_self),
+      relation_status: (row.relation_status as ProfileHit['relation_status']) ?? 'available',
+    }));
+  },
+
+  async inviteByHandle(planId, handle, role = 'member') {
+    const { data, error } = await client().rpc('invite_member_by_handle', {
+      p_plan_id: planId,
+      p_handle: handle.trim().replace(/^@+/, '').toLowerCase(),
+      p_role: role,
+    });
+    if (error) throw error;
+    const row = (data ?? {}) as { id?: string; status?: string; name?: string; handle?: string };
+    return {
+      id: String(row.id ?? ''),
+      status: String(row.status ?? 'pending'),
+      name: String(row.name ?? ''),
+      handle: String(row.handle ?? handle),
+    };
+  },
+
+  async listMyInvites() {
+    const { data, error } = await client().rpc('list_my_invites');
+    if (error) throw error;
+    const rows = Array.isArray(data) ? data : [];
+    return (rows as Record<string, unknown>[]).map((row) => ({
+      id: String(row.id),
+      plan_id: String(row.plan_id),
+      title: String(row.title ?? '일정'),
+      emoji: String(row.emoji ?? '📅'),
+      kind: (row.kind as PlanInvite['kind']) ?? 'daily',
+      start_date: String(row.start_date ?? ''),
+      end_date: String(row.end_date ?? ''),
+      destination: String(row.destination ?? ''),
+      inviter_name: String(row.inviter_name ?? '주최자'),
+      inviter_handle: (row.inviter_handle as string | null) ?? null,
+      role: (row.role as PlanInvite['role']) ?? 'member',
+      created_at: String(row.created_at ?? ''),
+    }));
+  },
+
+  async respondInvite(inviteId, action) {
+    const { data, error } = await client().rpc('respond_plan_invite', {
+      p_invite_id: inviteId,
+      p_action: action,
+    });
+    if (error) throw error;
+    if (action === 'decline') return null;
+    return data ? normalizePlanRow(data as Record<string, unknown>) : null;
+  },
+
+  async listPlanInvites(planId) {
+    const { data, error } = await client().rpc('list_plan_invites', { p_plan_id: planId });
+    if (error) throw error;
+    const rows = Array.isArray(data) ? data : [];
+    return (rows as Record<string, unknown>[]).map((row) => ({
+      id: String(row.id),
+      name: String(row.name ?? ''),
+      handle: (row.handle as string | null) ?? null,
+      role: String(row.role ?? 'member'),
+      created_at: String(row.created_at ?? ''),
+    }));
+  },
+
+  async cancelInvite(inviteId) {
+    const { error } = await client().rpc('cancel_plan_invite', { p_invite_id: inviteId });
+    if (error) throw error;
   },
 
   async setLiveStatus(planId, target, status) {

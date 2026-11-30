@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
+  AtSign,
   ChevronLeft,
   ChevronRight,
   Copy,
@@ -16,6 +17,7 @@ import {
   MessageCircleQuestion,
   Monitor,
   Moon,
+  Pencil,
   RefreshCw,
   ShieldCheck,
   Sun,
@@ -27,6 +29,7 @@ import { BottomNav } from './BottomNav';
 import { LegalModal } from './LegalModal';
 import { ProModal } from './ProModal';
 import { Modal } from './ui/Modal';
+import { ProfileSetupModal } from './ProfileSetupModal';
 import { useToast } from './ui/Toast';
 import { db, dataMode, modeLabel } from '../services/db';
 import { usePro } from '../lib/pro';
@@ -47,15 +50,18 @@ export function SettingsScreen({
   user,
   onBack,
   onSignedOut,
+  onProfileUpdated,
 }: {
   user: AppUser;
   onBack: () => void;
   onSignedOut: () => void;
+  onProfileUpdated?: (user: AppUser) => void;
 }) {
   const toast = useToast();
   const tr = useTranslate();
   const pro = usePro();
   useLang();
+  const [profileOpen, setProfileOpen] = useState(false);
   const [legal, setLegal] = useState<'privacy' | 'terms' | null>(null);
   const [proOpen, setProOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
@@ -219,6 +225,11 @@ export function SettingsScreen({
                   <ShieldCheck size={14} className="text-brand" />
                 )}
               </div>
+              {user.handle ? (
+                <p className="mt-0.5 truncate text-[12px] font-semibold text-brand" data-testid="me-handle">
+                  @{user.handle}
+                </p>
+              ) : null}
               <p className="mt-0.5 truncate text-[12px] text-ink-mute">{user.email || t('me.noEmail')}</p>
               <p className="mt-0.5 text-[10.5px] text-ink-faint">{PROVIDER_LABEL[user.provider][getLang()]}</p>
             </div>
@@ -235,6 +246,30 @@ export function SettingsScreen({
             </div>
           </div>
         </section>
+
+        <button
+          type="button"
+          onClick={() => setProfileOpen(true)}
+          className="card flex w-full items-center gap-3 px-4 py-3.5 text-left"
+          data-testid="me-edit-profile"
+        >
+          <span className="text-brand">
+            <AtSign size={17} />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-[13.5px] font-semibold text-ink">
+              {tr('닉네임·아이디', 'Nickname & handle')}
+            </span>
+            <span className="mt-0.5 block text-[10.5px] leading-relaxed text-ink-faint">
+              {user.handle
+                ? tr('일행이 이 닉네임이나 @아이디로 나를 초대해요. 겹치는 이름은 쓸 수 없어요.', 'Your group invites you by this nickname or @handle. Names are unique.')
+                : tr('닉네임과 @아이디를 정하면 이름을 적지 않고 초대받을 수 있어요.', 'Set a nickname and @handle so people can invite you without typing your name.')}
+            </span>
+          </span>
+          <span className="flex shrink-0 items-center gap-1 rounded-lg bg-brand-50 px-2 py-1.5 text-[11px] font-bold text-brand">
+            <Pencil size={11} /> {tr('수정', 'Edit')}
+          </span>
+        </button>
 
         <button
           type="button"
@@ -610,6 +645,16 @@ export function SettingsScreen({
           </div>
         )}
       </Modal>
+
+      <ProfileSetupModal
+        open={profileOpen}
+        user={user}
+        onClose={() => setProfileOpen(false)}
+        onDone={(next) => {
+          setProfileOpen(false);
+          onProfileUpdated?.(next);
+        }}
+      />
     </div>
   );
 }

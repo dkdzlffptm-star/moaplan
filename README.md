@@ -7,7 +7,7 @@
 - 앱 이름: `모아플랜`
 - **웹에서 바로 체험**: <https://dkdzlffptm-star.github.io/moaplan/> (GitHub Pages 배포본)
 - 기술: React 18 + Vite + TypeScript + Tailwind CSS + dnd-kit + Supabase + Capacitor 8
-- 지금 상태: **v9.3 — 1인 ~ 15인+ 단체·패키지 여행 규모 확장** (2026-11-30). Supabase 프로젝트 `moaplan`(`bjoecnlkgytzybbjbfaj`, 서울 `ap-northeast-2`, 무료 플랜)에 `schema.sql`(테이블 7개·RLS 27정책·RPC 4종)과 v9.1~v9.3 마이그레이션을 적용했고, **익명(게스트) 로그인 활성화**, Edge Function 3종(`generate-plan`·`plan-b`·`scan-receipt`)을 **Gemini 3.6 Flash**로 배포했습니다. v9.3에서는 단체 공지·인원 체크(`plan_notices`)·가이드 역할·조/호차 태그·15명+ 정산 요약을 추가하고, 약속 라이브 상태를 `plan_members` 행으로 옮겨 15명+에서도 작은 변경 1건만 전송되게 했습니다. 출시 전 남은 일은 **Google/Kakao/Apple OAuth 설정, Play 인앱 결제(RevenueCat), 포토북 Storage 이전**입니다.
+- 지금 상태: **v9.4 — 고유 닉네임·@아이디 + 닉네임 기반 자동 초대** (2026-12-01). Supabase 프로젝트 `moaplan`(`bjoecnlkgytzybbjbfaj`, 서울 `ap-northeast-2`, 무료 플랜)에 `schema.sql`(테이블 7개·RLS 27정책·RPC 4종)과 v9.1~v9.3 마이그레이션을 적용했고, **익명(게스트) 로그인 활성화**, Edge Function 3종(`generate-plan`·`plan-b`·`scan-receipt`)을 **Gemini 3.6 Flash**로 배포했습니다. v9.3에서는 단체 공지·인원 체크(`plan_notices`)·가이드 역할·조/호차 태그·15명+ 정산 요약을 추가하고, 약속 라이브 상태를 `plan_members` 행으로 옮겨 15명+에서도 작은 변경 1건만 전송되게 했습니다. 출시 전 남은 일은 **Google/Kakao/Apple OAuth 설정, Play 인앱 결제(RevenueCat), 포토북 Storage 이전**입니다.
 - 최신 제미나이 개선사항 정리: [`GEMINI_UPDATES.md`](GEMINI_UPDATES.md)
 
 | 홈 | 타임라인 | N빵 정산 |
@@ -310,6 +310,23 @@ work/moaplan/
 - `npm run verify:ui` — 데모 회귀 **42/42 통과**
 - `npm run verify:share` — 2-컨텍스트 A↔B E2E **40/40 통과** (비로그인 미리보기 숙소 비번 미노출 · 닉네임 1줄 참여 · B 화면 시점 · A↔B 실시간 · B는 A 일정/멤버 삭제 불가 · 나가기 · 360/390px 토글·첫 화면)
 - 번들에 publishable 키 외 비밀키 없음, 이번 검증이 만든 익명 테스트 계정/일정은 삭제 완료
+
+### v9.4 — 고유 닉네임·@아이디 + 닉네임 기반 자동 초대 (2026-12-01)
+적용 SQL: `supabase/migrations/2026-12-01-nickname-invite.sql` + `2026-12-01-nickname-invite-fix-trigger.sql` (실서버 적용 완료)
+
+사용자 지시: **"닉네임설정시 겹치는 닉네임은 설정안되게 해줘"** · "이름 수동 입력 없이 닉네임/아이디로 초대"
+
+| 항목 | 구현 |
+| --- | --- |
+| 고유 닉네임 | `users_nickname_lower_uidx` UNIQUE(`lower(btrim(name))`) — 대소문자·앞뒤 공백 무시. 겹치면 저장 거부(`nickname already taken`). 기존 동명 사용자는 마이그레이션에서 `이름 N` 으로 정리 |
+| 고유 @아이디 | `users.handle` + `users_handle_lower_uidx` UNIQUE(`lower(handle)`), `^[a-z0-9_]{3,20}$`, 예약어(`admin`·`moaplan`…) 차단 |
+| 최초 설정 | 로그인 직후 `ProfileSetupModal` — 닉네임·@아이디를 400ms 디바운스로 사전 확인(`check_profile_available`), 겹치면 빨간 안내 + 저장 버튼 비활성 |
+| 초대 | `plan_invites` 테이블 + RPC `invite_member_by_handle`·`respond_plan_invite`·`list_my_invites`·`list_plan_invites`·`cancel_plan_invite`. 공유 시트의 **닉네임/@아이디 검색 → 초대**(`search_profiles`, 이메일·전화번호 미반환, 분당 60회 제한) |
+| 수락 | 홈 '초대받은 일정' 카드 → **수락 한 번으로 저장된 닉네임 그대로** `plan_members` 추가(이름 재입력 없음). 링크(`accept_plan_invite`)도 같은 규칙 |
+| 마이페이지 | `SettingsScreen` 에 닉네임·@아이디 표시 + 수정 모달(중복 차단 동일). 바꾸면 함께 쓰는 일정 명단·약속 라이브 이름도 갱신 |
+| 신규 가입 트리거 | 닉네임 UNIQUE 도입 후 이름이 같은 신규 사용자가 가입하면 500(`duplicate key`)이 나 **익명 로그인 자체가 막히던 문제** 수정 — `handle_new_user` 가 겹치지 않는 기본 이름을 만든다 |
+
+검증(라이브 `https://dkdzlffptm-star.github.io/moaplan/`): `npm run verify:invite` — 2계정 A↔B E2E **44/44 통과**(①~⑦: 최초 설정·중복 차단·닉네임 초대·수락 자동 명단·반대 초대·약속 라이브·N빵·링크 자동 참여·REST 정규화/예약어 차단·정리/번들 스캔)
 
 ### v9.3 — 1인 / 2~6인 / 15인+ 단체·패키지 여행 규모 확장 (2026-11-30)
 적용 SQL: `supabase/migrations/2026-11-30-v93-group-scale.sql` (idempotent, 실서버 적용 완료)

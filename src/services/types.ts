@@ -1,15 +1,19 @@
 import type {
   AppUser,
   Expense,
+  InviteResult,
   ItemCategory,
   LiveStatusMap,
   Member,
   NewPlanItem,
   NoticeCheck,
+  PendingInvite,
   Plan,
+  PlanInvite,
   PlanItem,
   PlanKind,
   PlanNotice,
+  ProfileHit,
   PublicTemplate,
   SettledTransfer,
   ShareGuest,
@@ -126,6 +130,22 @@ export interface Backend {
   acceptPlanInvite(slug: string, name?: string): Promise<Plan | null>;
   /** 내 표시 이름(일행에게 보일 이름) 변경 */
   setMyName(name: string): Promise<AppUser | null>;
+  /** 닉네임(고유)과 @아이디(고유)를 함께 저장 — 최초 설정·마이페이지 수정 */
+  setMyProfile(name: string, handle: string): Promise<AppUser | null>;
+  /** 닉네임·아이디가 아직 비어 있는지 미리 확인 */
+  checkProfile(name: string, handle: string): Promise<{ name_ok: boolean; handle_ok: boolean }>;
+  /** 닉네임 또는 @아이디로 사람 찾기 (이메일 등 비노출) */
+  searchProfiles(query: string, planId?: string | null): Promise<ProfileHit[]>;
+  /** @아이디로 일정에 초대 — 상대가 수락하면 참여자로 자동 추가된다 */
+  inviteByHandle(planId: string, handle: string, role?: 'member' | 'guide'): Promise<InviteResult>;
+  /** 나에게 온 대기 중 초대 */
+  listMyInvites(): Promise<PlanInvite[]>;
+  /** 초대 수락/거절 — 수락하면 일정(Plan)을 돌려준다 */
+  respondInvite(inviteId: string, action: 'accept' | 'decline'): Promise<Plan | null>;
+  /** 주최자: 이 일정에 보낸 대기 중 초대 */
+  listPlanInvites(planId: string): Promise<PendingInvite[]>;
+  /** 주최자: 보낸 초대 취소 */
+  cancelInvite(inviteId: string): Promise<void>;
   /** 약속 라이브 상태 — 한 사람 상태만 서버에서 갱신해 서로 덮어쓰지 않는다. */
   setLiveStatus(planId: string, target: LiveTarget, status: string): Promise<LiveStatusMap>;
   /** 공유 지인의 약속 라이브 상태 변경 */
