@@ -84,15 +84,35 @@ export async function reverseOsm(lat: number, lng: number): Promise<{ name: stri
       format: 'jsonv2',
       'accept-language': 'ko,en',
       zoom: '18',
+      addressdetails: '1',
     });
-    const row = await fetchJson<{ display_name?: string; name?: string }>(
-      `${ENDPOINT}/reverse?${params.toString()}`,
-      controller.signal,
-    );
+    const row = await fetchJson<{
+      display_name?: string;
+      name?: string;
+      address?: Record<string, string>;
+    }>(`${ENDPOINT}/reverse?${params.toString()}`, controller.signal);
     if (!row?.display_name) return null;
+    // display_name 은 '가게 이름, 도로, 동, 구, 시' 순서라 주소로 쓰면 가게 이름이 앞에 붙는다.
+    // addressdetails 의 구성 요소로 도로명 주소를 만든다.
+    const a = row.address ?? {};
+    const street = [a.road ?? a.pedestrian ?? a.footway ?? a.path, a.house_number]
+      .filter(Boolean)
+      .join(' ')
+      .trim();
+    const parts = [
+      street,
+      a.neighbourhood ?? a.suburb,
+      a.city_district ?? a.borough ?? a.county,
+      a.city ?? a.town ?? a.village ?? a.municipality,
+      a.state,
+    ]
+      .map((part) => (part ?? '').trim())
+      .filter(Boolean);
+    const unique = parts.filter((part, idx) => parts.indexOf(part) === idx);
+    const composed = unique.length >= 2 ? unique.join(', ') : '';
     return {
       name: row.name?.trim() || shortName(row.display_name),
-      address: row.display_name,
+      address: composed || row.display_name,
     };
   } finally {
     clearTimeout(timer);
