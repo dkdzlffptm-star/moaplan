@@ -175,9 +175,27 @@ const joinAs = async (link, name, keepOpen) => {
   const page = await ctx.newPage();
   await page.goto(link, { waitUntil: 'domcontentloaded' });
   await waitText(page, TITLE, 30000);
-  await page.getByTestId('share-nickname').fill(name);
-  await page.getByTestId('share-accept-cta').click();
-  await page.waitForURL(/#\/plan\//, { timeout: 30000 });
+  const attemptJoin = async () => {
+    const nick = page.getByTestId('share-nickname');
+    if (await nick.count()) {
+      await nick.fill(name);
+      await page.waitForTimeout(400);
+    }
+    await page.getByTestId('share-accept-cta').click();
+    await page.waitForURL(/#\/plan\//, { timeout: 30000 });
+  };
+  try {
+    await attemptJoin();
+  } catch {
+    // 네트워크 지연·일시 오류로 화면 전환만 늦는 경우가 있어 한 번만 다시 시도한다.
+    await page.waitForTimeout(1500);
+    if (!/#\/plan\//.test(page.url())) {
+      await page.reload({ waitUntil: 'domcontentloaded' }).catch(() => undefined);
+      await waitText(page, TITLE, 30000).catch(() => undefined);
+      await page.waitForTimeout(1200);
+    }
+    if (!/#\/plan\//.test(page.url())) await attemptJoin();
+  }
   await page.waitForTimeout(1200);
   const token = await tokenOf(page);
   if (token) joinedTokens.push(token);
