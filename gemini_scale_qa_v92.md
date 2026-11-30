@@ -253,7 +253,7 @@ useEffect(() => {
 | #2 photos JSONB 비대화 | 부분 반영 | 단체 일정 사진 상한(12장)·장당 압축 유지, 포토북은 탭 진입 시 로드. Storage 분리는 출시 전 남은 일(README 유지) |
 | #3 15+ 칩 폭주 | 반영 | 7인 이상이면 `GroupLiveBoard`(미도착/도착/전체 요약 · 필터 · 검색 · 접기/펼치기). 1~6인은 기존 칩 그대로 |
 | #4 공지·출석/탑승 체크 | 반영 | `plan_notices` + `plan_notice_checks` 테이블, 공지 카드(타임라인 상단) · 1탭 확인 · 인솔자 대리 체크 · 미확인 N명 · 명단 복사 |
-| #5 동시 투표 유실 | 반영 | `cast_poll_vote` 원자적 RPC(행 잠금 + 본인 ballot만 병합). 미투표자 수·진행률 표시 추가 |
+| #5 동시 투표 유실 | 반영 | `cast_poll_vote` 원자적 RPC(행 잠금 + 본인 ballot만 병합). 미투표자 수·진행률 표시 추가. ※ 제미나이 원문 SQL은 `UPDATE ... SET polls = (select jsonb_agg(...))` 형태라 Postgres가 `aggregate functions are not allowed in UPDATE`로 거부합니다. 집계를 변수(`v_next`)에서 먼저 끝낸 뒤 UPDATE 하도록 고쳐 적용했습니다 |
 | #6 15+ 정산 | 반영 | 7인 이상 '총무 정산' 요약(1인당·입금 완료/미입금·미입금자 복사), 참여자별 낸 돈/부담/잔액 표 + 미정산 필터, 송금 완료를 서버 공유 상태로 |
 | #7 Realtime 중 15초 폴링 | 반영 | 구독 `SUBSCRIBED` 면 폴링 중지, 끊김 시 30초 폴백. 폴링도 일정(사진 포함) 전체 대신 장소·명단·지출만 갱신 |
 | #8 역할·조 태그 | 반영 | role `guide` 추가 + `set_member_role`(주최자 전용) · `set_member_group`(조/호차) · 명단 시트에서 지정, 검색에 조 태그 포함 |
