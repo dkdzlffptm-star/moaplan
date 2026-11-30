@@ -20,6 +20,7 @@ import type {
   StashBoard,
   StashItem,
 } from '../types';
+import type { MapLinkInfo } from '../lib/mapLinks';
 
 export type AuthProvider = 'google' | 'kakao' | 'apple';
 
@@ -172,6 +173,13 @@ export interface Backend {
   setTransferSettled(planId: string, key: string, done: boolean): Promise<Record<string, SettledTransfer>>;
   /** 동시 투표에서 표가 유실되지 않도록 서버에서 원자적으로 합친다 */
   votePoll(planId: string, pollId: string, voter: { id: string; name: string }, optionIds: string[]): Promise<Plan['polls']>;
+
+  /**
+   * 지도 앱에서 복사한 공유 링크(또는 공유 문구)를 장소 정보로 바꾼다.
+   * 단축 링크는 서버(Edge Function parse-map-link)가 리다이렉트를 따라가 해석하고,
+   * 서버가 없거나 응답이 없으면 앱 안에서 주소·이름 줄만이라도 읽는다.
+   */
+  parseMapLink(text: string): Promise<MapLinkInfo>;
 
   listExpenses(planId: string): Promise<Expense[]>;
   addExpense(

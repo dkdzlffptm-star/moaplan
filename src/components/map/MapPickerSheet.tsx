@@ -7,6 +7,7 @@ import type { MapMarker } from './LeafletMap';
 import { db } from '../../services/db';
 import { areaCenter, nearbyPlaces, searchPlaces, type PlaceResult } from '../../data/places';
 import { reverseOsm, searchOsm, type GeoResult } from '../../lib/geocode';
+import { MapOpenRow } from './MapOpenRow';
 import { CATEGORY_META, CATEGORY_ORDER, type ItemCategory, type Plan } from '../../types';
 import { addDays, dayCount, formatShort } from '../../lib/date';
 import { useTranslate } from '../../lib/i18n';
@@ -164,7 +165,8 @@ export function MapPickerSheet({
       if (mode === 'plan' && plan) {
         await db.addItem(plan.id, {
           day_index: day,
-          time: time || '10:00',
+          // 시간은 선택 — 비워 두면 '시간 미정'으로 그날 맨 뒤에 붙는다.
+          time,
           title: name.trim(),
           category,
           memo: memo.trim(),
@@ -174,7 +176,15 @@ export function MapPickerSheet({
           lat: pick.lat,
           lng: pick.lng,
         });
-        toast.show(`Day ${day} ${time}에 '${name.trim()}'을(를) 지도에서 추가했어요.`, 'success');
+        toast.show(
+          time
+            ? `Day ${day} ${time}에 '${name.trim()}'을(를) 지도에서 추가했어요.`
+            : tr(
+                `'${name.trim()}'(을)를 Day ${day} 맨 뒤에 추가했어요. 핸들을 끌어 순서를 바꿔 보세요`,
+                `Added '${name.trim()}' at the end of Day ${day}. Drag the handle to change the order.`,
+              ),
+          'success',
+        );
       } else {
         if (!boardId) throw new Error('보관함을 찾을 수 없어요.');
         await db.addStash({
@@ -229,7 +239,7 @@ export function MapPickerSheet({
             {saving
               ? '저장 중…'
               : mode === 'plan'
-                ? `Day ${day} ${time} 일정에 추가`
+                ? `Day ${day} ${time || tr('시간 미정', 'TBD')} 일정에 추가`
                 : '공동 보관함에 저장'}
           </button>
           <p className="text-center text-[10.5px] text-ink-faint">
@@ -440,17 +450,37 @@ export function MapPickerSheet({
                 </div>
               </div>
               <div>
-                <label className="label" htmlFor="map-picker-time">
-                  시간
-                </label>
-                <input
-                  id="map-picker-time"
-                  type="time"
-                  className="input px-3"
-                  value={time}
-                  onChange={(e) => setTime(e.target.value)}
-                  data-testid="map-picker-time"
-                />
+                <div className="mb-1 flex items-end justify-between gap-1">
+                  <label className="label mb-0" htmlFor="map-picker-time">
+                    시간 <span className="font-normal text-ink-faint">(선택)</span>
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => setTime(time ? '' : defaultTime || '10:00')}
+                    aria-pressed={!time}
+                    className="pb-0.5 text-[10.5px] font-bold text-brand"
+                    data-testid="map-picker-time-toggle"
+                  >
+                    {time ? '시간 미정으로' : '시간 넣기'}
+                  </button>
+                </div>
+                {time ? (
+                  <input
+                    id="map-picker-time"
+                    type="time"
+                    className="input px-3"
+                    value={time}
+                    onChange={(e) => setTime(e.target.value)}
+                    data-testid="map-picker-time"
+                  />
+                ) : (
+                  <div
+                    className="flex h-[42px] items-center justify-center gap-1 rounded-xl border border-dashed border-[#D5DCE4] bg-[#F7F8FA] text-[11.5px] font-semibold text-ink-mute"
+                    data-testid="map-picker-time-unset"
+                  >
+                    🕒 {tr('시간 미정', 'Time TBD')}
+                  </div>
+                )}
               </div>
             </div>
           ) : (
@@ -483,6 +513,14 @@ export function MapPickerSheet({
               data-testid="map-picker-memo"
             />
           </div>
+
+          {mode === 'plan' && (
+            <MapOpenRow
+              target={{ title: name, address, lat: pick?.lat, lng: pick?.lng }}
+              size="sm"
+              testIdPrefix="map-picker-open"
+            />
+          )}
         </div>
       </div>
     </Sheet>

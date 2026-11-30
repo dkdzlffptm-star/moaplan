@@ -1,11 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronLeft, Copy, MapPin, Plus, Search, Trash2, X } from 'lucide-react';
+import { ChevronLeft, Copy, Link2, Loader2, MapPin, Plus, Search, Trash2, X } from 'lucide-react';
 import { Sheet } from '../ui/Sheet';
 import { Modal } from '../ui/Modal';
 import { useToast } from '../ui/Toast';
 import { db } from '../../services/db';
 import { searchPlaces } from '../../data/places';
 import { copyText } from '../../lib/format';
+import { reverseOsm } from '../../lib/geocode';
+import { isShortMapLink } from '../../lib/mapLinks';
+import { MapOpenRow } from '../map/MapOpenRow';
 import {
   DRIVER_LANGS,
   DRIVER_PHRASES,
@@ -49,6 +52,11 @@ export function PlaceSheet({
   const [memo, setMemo] = useState('');
   const [cost, setCost] = useState('');
   const [isCustom, setIsCustom] = useState(false);
+  const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
+  const [linkOpen, setLinkOpen] = useState(false);
+  const [linkText, setLinkText] = useState('');
+  const [linkBusy, setLinkBusy] = useState(false);
+  const [linkUrl, setLinkUrl] = useState('');
   const [saving, setSaving] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [leaveOpen, setLeaveOpen] = useState(false);
@@ -62,16 +70,25 @@ export function PlaceSheet({
     setQuery('');
     setConfirmDelete(false);
     setLeaveOpen(false);
+    setLinkOpen(false);
+    setLinkText('');
+    setLinkBusy(false);
+    setLinkUrl('');
     if (item) {
       setStep('form');
       setTitle(item.title);
       setCategory(item.category);
-      setTime(item.time || '10:00');
+      setTime(item.time || '');
       setAddress(item.address);
       setLocalAddress(item.local_address ?? '');
       setMemo(item.memo);
       setCost(item.cost ? String(item.cost) : '');
       setIsCustom(item.is_custom_place);
+      setCoords(
+        typeof item.lat === 'number' && typeof item.lng === 'number'
+          ? { lat: item.lat, lng: item.lng }
+          : null,
+      );
     } else {
       setStep('search');
       setTitle('');
@@ -82,6 +99,7 @@ export function PlaceSheet({
       setMemo('');
       setCost('');
       setIsCustom(false);
+      setCoords(null);
     }
   }, [open, item, defaultTime]);
 
@@ -89,7 +107,7 @@ export function PlaceSheet({
   useEffect(() => {
     if (!open) return;
     const timer = window.setTimeout(() => {
-      initialRef.current = JSON.stringify([step, title, category, time, address, localAddress, memo, cost]);
+      initialRef.current = JSON.stringify([step, title, category, time, address, localAddress, memo, cost, linkUrl]);
     }, 0);
     return () => window.clearTimeout(timer);
     // 값이 바뀔 때마다 초기값을 다시 잡지 않는다(최초 1회만).
@@ -98,7 +116,7 @@ export function PlaceSheet({
 
   const dirty =
     open && step === 'form' && initialRef.current !== '' &&
-    initialRef.current !== JSON.stringify([step, title, category, time, address, localAddress, memo, cost]);
+    initialRef.current !== JSON.stringify([step, title, category, time, address, localAddress, memo, cost, linkUrl]);
 
   const requestClose = () => {
     if (dirty) setLeaveOpen(true);
@@ -112,6 +130,9 @@ export function PlaceSheet({
     setCategory(cat);
     setAddress(addr);
     setIsCustom(custom);
+    // 다른 장소를 다시 고르면 링크로 받은 좌표·링크는 지운다.
+    setCoords(null);
+    setLinkUrl('');
     setStep('form');
   };
 
@@ -125,25 +146,111 @@ export function PlaceSheet({
       const payload = {
         title: title.trim(),
         category,
-        time: time || '10:00',
+        // 시간은 선택 — 비워 두면 '시간 미정'으로 저장되고 그날 맨 뒤에 붙는다.
+        time,
         address,
         local_address: localAddress.trim(),
-        memo,
+        // 링크에서 이름을 못 찾았을 때는 원래 공유 링크를 메모에 남긴다.
+        memo:
+          linkUrl && !memo.includes(linkUrl)
+            ? [memo.trim(), linkUrl].filter(Boolean).join(' ').slice(0, 160)
+            : memo.trim(),
         cost: Number(cost.replace(/[^0-9]/g, '')) || 0,
         is_custom_place: isCustom,
+        ...(coords ? { lat: coords.lat, lng: coords.lng } : {}),
       };
       if (item) {
         await db.updateItem(item.id, payload);
+        toast.show(
+          time
+            ? tr('장소를 수정했어요.', 'Place updated.')
+            : tr('장소를 수정했어요 · 시간은 미정이에요.', 'Place updated · time left open.'),
+          'success',
+        );
       } else {
         await db.addItem(planId, { ...payload, day_index: dayIndex });
+        toast.show(
+          time
+            ? tr('장소를 추가했어요.', 'Place added.')
+            : tr(
+                '맨 뒤에 추가했어요. 핸들을 끌어 순서를 바꿔 보세요',
+                'Added at the end. Drag the handle to change the order.',
+              ),
+          'success',
+        );
       }
-      toast.show(item ? '장소를 수정했어요.' : '장소를 추가했어요.', 'success');
       onSaved();
       onClose();
     } catch (error) {
       toast.show(error instanceof Error ? error.message : '저장하지 못했어요.', 'error');
     } finally {
       setSaving(false);
+    }
+  };
+
+  /**
+   * 지도 앱에서 복사한 공유 링크(또는 공유 문구)를 읽어 장소 정보를 채운다.
+   * - 단축 링크는 서버(Edge Function)가 리다이렉트를 따라가 해석한다.
+   * - 서버가 없으면 앱 안에서 주소·이름 줄만이라도 읽어 폼을 채운다.
+   */
+  const applyLink = async (raw: string) => {
+    const text = raw.trim();
+    if (!text) {
+      toast.show(tr('링크를 붙여넣어 주세요.', 'Paste a link first.'), 'error');
+      return;
+    }
+    setLinkBusy(true);
+    try {
+      const info = await db.parseMapLink(text);
+      let name = (info.name || '').trim();
+      let address = (info.address || '').trim();
+      const lat = typeof info.lat === 'number' ? info.lat : null;
+      const lng = typeof info.lng === 'number' ? info.lng : null;
+
+      if (lat !== null && lng !== null && !address) {
+        const reverse = await reverseOsm(lat, lng);
+        if (reverse) {
+          address = reverse.address;
+          if (!name) name = reverse.name;
+        }
+      }
+
+      if (!name && !address && lat === null) {
+        toast.show(
+          info.message === 'short_link_needs_server' || isShortMapLink(info.resolved_url || text)
+            ? tr(
+                '단축 링크를 지금은 열 수 없어요. 지도 앱에서 장소를 열어 공유 → 링크 복사를 다시 해 보시거나, 장소명을 직접 입력해 주세요.',
+                "Couldn't open that short link. Copy the link again from the place page, or type the name yourself.",
+              )
+            : tr(
+                '링크에서 장소 정보를 찾지 못했어요. 장소명을 직접 입력해 주세요.',
+                "Couldn't find place details in that link. Enter the name yourself.",
+              ),
+          'error',
+        );
+        return;
+      }
+
+      if (name) {
+        setTitle(name);
+        setIsCustom(false);
+      }
+      if (address) setAddress(address);
+      if (lat !== null && lng !== null) setCoords({ lat, lng });
+      if (!name && info.resolved_url) setLinkUrl(info.resolved_url);
+      setStep('form');
+      setLinkOpen(false);
+      setLinkText('');
+      toast.show(
+        name
+          ? tr('링크에서 장소 정보를 채웠어요.', 'Filled the place details from the link.')
+          : tr('링크를 읽었어요. 장소명만 입력해 주세요.', 'Link read. Just add a place name.'),
+        'success',
+      );
+    } catch (error) {
+      toast.show(error instanceof Error ? error.message : tr('링크를 읽지 못했어요.', "Couldn't read the link."), 'error');
+    } finally {
+      setLinkBusy(false);
     }
   };
 
@@ -203,6 +310,78 @@ export function PlaceSheet({
               autoComplete="off"
             />
           </div>
+
+          {/* 지도 앱에서 본 장소를 그대로 붙여넣어 추가 */}
+          <div className="mt-2">
+            {!linkOpen ? (
+              <button
+                type="button"
+                onClick={() => setLinkOpen(true)}
+                className="flex w-full items-center gap-2 rounded-xl border border-[#E5E8EB] bg-white p-2.5 text-left active:bg-[#F7F8FA]"
+                data-testid="place-link-open"
+              >
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#F2F4F6] text-ink-soft">
+                  <Link2 size={15} />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[12.5px] font-bold text-ink">{tr('지도 링크 붙여넣기', 'Paste a map link')}</span>
+                  <span className="block truncate text-[10.5px] text-ink-mute">
+                    {tr(
+                      '네이버지도·카카오맵·구글맵에서 복사한 링크를 넣으면 장소 정보가 자동으로 채워져요',
+                      'Paste a link copied from Naver, Kakao or Google Maps and the details fill in.',
+                    )}
+                  </span>
+                </span>
+              </button>
+            ) : (
+              <div className="rounded-xl border border-brand-200 bg-brand-50/50 p-2.5" data-testid="place-link-panel">
+                <div className="flex items-center justify-between">
+                  <p className="text-[12px] font-bold text-brand-700">{tr('지도 링크 붙여넣기', 'Paste a map link')}</p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setLinkOpen(false);
+                      setLinkText('');
+                    }}
+                    className="rounded-full p-1 text-ink-faint"
+                    aria-label={tr('닫기', 'Close')}
+                  >
+                    <X size={13} />
+                  </button>
+                </div>
+                <textarea
+                  className="input mt-1.5 min-h-[64px] resize-none text-[12px]"
+                  placeholder={tr(
+                    'https://naver.me/… · http://kko.to/… · https://maps.app.goo.gl/…\n(공유할 때 함께 복사된 장소명·주소 줄을 같이 붙여넣어도 돼요)',
+                    'https://naver.me/… · http://kko.to/… · https://maps.app.goo.gl/…\n(Place name and address lines copied with it are fine too)',
+                  )}
+                  value={linkText}
+                  onChange={(e) => setLinkText(e.target.value)}
+                  data-testid="place-link-input"
+                  autoFocus
+                />
+                <button
+                  type="button"
+                  onClick={() => void applyLink(linkText)}
+                  disabled={linkBusy || !linkText.trim()}
+                  className="btn-primary mt-1.5 flex items-center justify-center gap-1 py-2.5 text-[12.5px]"
+                  data-testid="place-link-apply"
+                >
+                  {linkBusy ? <Loader2 size={14} className="animate-spin" /> : <Link2 size={14} />}
+                  {linkBusy ? tr('링크 읽는 중…', 'Reading link…') : tr('링크 읽어서 채우기', 'Read link')}
+                </button>
+              </div>
+            )}
+          </div>
+
+          {query.trim().length > 0 && (
+            <MapOpenRow
+              className="mt-2"
+              size="sm"
+              target={{ title: query.trim() }}
+              testIdPrefix="place-search-map"
+            />
+          )}
 
           <div className="mt-3 space-y-1">
             {query.trim().length > 0 && (
@@ -316,10 +495,38 @@ export function PlaceSheet({
 
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <label className="label" htmlFor="place-time">
-                시간
-              </label>
-              <input id="place-time" type="time" className="input px-3" value={time} onChange={(e) => setTime(e.target.value)} />
+              <div className="mb-1 flex items-end justify-between gap-1">
+                <span className="label mb-0">
+                  <label htmlFor="place-time">{tr('시간', 'Time')}</label>{' '}
+                  <span className="font-normal text-ink-faint">{tr('(선택)', '(optional)')}</span>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setTime(time ? '' : defaultTime || '10:00')}
+                  aria-pressed={!time}
+                  className="pb-0.5 text-[10.5px] font-bold text-brand"
+                  data-testid="place-time-toggle"
+                >
+                  {time ? tr('시간 미정으로', 'Leave time open') : tr('시간 넣기', 'Set a time')}
+                </button>
+              </div>
+              {time ? (
+                <input
+                  id="place-time"
+                  type="time"
+                  className="input px-3"
+                  value={time}
+                  onChange={(e) => setTime(e.target.value)}
+                  data-testid="place-time"
+                />
+              ) : (
+                <div
+                  className="flex h-[42px] items-center justify-center gap-1 rounded-xl border border-dashed border-[#D5DCE4] bg-[#F7F8FA] text-[11.5px] font-semibold text-ink-mute"
+                  data-testid="place-time-unset"
+                >
+                  🕒 {tr('시간 미정', 'Time TBD')}
+                </div>
+              )}
             </div>
             <div>
               <label className="label" htmlFor="place-cost">
@@ -335,6 +542,14 @@ export function PlaceSheet({
               />
             </div>
           </div>
+          {!time && (
+            <p className="-mt-2 text-[10.5px] leading-relaxed text-ink-faint" data-testid="place-time-hint">
+              {tr(
+                '시간을 넣지 않으면 그날 맨 뒤에 추가돼요. 나중에 장소를 눌러 시간을 넣을 수 있어요.',
+                'Without a time it is added at the end of the day. Tap the place later to set a time.',
+              )}
+            </p>
+          )}
 
           <div>
             <label className="label" htmlFor="place-address">
@@ -362,6 +577,27 @@ export function PlaceSheet({
               data-testid="place-local-address"
             />
           </div>
+
+          <MapOpenRow
+            target={{ title, address, lat: coords?.lat ?? item?.lat, lng: coords?.lng ?? item?.lng }}
+            testIdPrefix="place-map"
+          />
+
+          {coords && (
+            <p className="-mt-2 flex items-center gap-1 text-[10.5px] text-ink-faint" data-testid="place-coords">
+              <MapPin size={10} className="text-brand" />
+              {tr('지도 위치', 'Map pin')} · {coords.lat.toFixed(5)}, {coords.lng.toFixed(5)}
+            </p>
+          )}
+
+          {linkUrl && (
+            <p className="-mt-2 flex items-center gap-1 truncate text-[10.5px] text-ink-faint" data-testid="place-link-saved">
+              <Link2 size={10} className="shrink-0 text-brand" />
+              <a href={linkUrl} target="_blank" rel="noreferrer" className="truncate underline decoration-dotted">
+                {linkUrl}
+              </a>
+            </p>
+          )}
 
           {(title.trim() || address.trim() || localAddress.trim()) && (
             <button

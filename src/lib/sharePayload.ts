@@ -110,7 +110,7 @@ function pack(plan: Plan, items: PlanItem[], level = 0): PackedPlan {
     ck: (plan.checklist ?? []).map((c) => ({ t: c.text, d: c.done, a: c.assignee })),
     it: items
       .slice()
-      .sort((a, b) => a.day_index - b.day_index || a.sort_order - b.sort_order || a.time.localeCompare(b.time))
+      .sort((a, b) => a.day_index - b.day_index || a.sort_order - b.sort_order || (a.time || '99:99').localeCompare(b.time || '99:99'))
       .map((item) => ({
         t: item.title,
         tm: item.time,
@@ -198,7 +198,7 @@ export async function encodeShareSnapshot(plan: Plan, items: PlanItem[]): Promis
   }
   // 메모·좌표를 다 빼도 길면 뒤쪽 장소부터 잘라 낸다(핵심 요약본).
   const sorted = items.slice().sort(
-    (a, b) => a.day_index - b.day_index || a.sort_order - b.sort_order || a.time.localeCompare(b.time),
+    (a, b) => a.day_index - b.day_index || a.sort_order - b.sort_order || (a.time || '99:99').localeCompare(b.time || '99:99'),
   );
   let keep = sorted.length;
   while (keep > 1) {

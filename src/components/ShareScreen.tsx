@@ -25,6 +25,7 @@ import { addDays, dayCount, formatRange, formatShort } from '../lib/date';
 import { copyText, won } from '../lib/format';
 import { navigate, sharePayloadCode, shareUrl } from '../lib/router';
 import { decodeShareSnapshot } from '../lib/sharePayload';
+import { compareDayItems, timeText } from '../lib/itemOrder';
 import { suggestHandle } from './ProfileSetupModal';
 import { categoryLabel, t, useLang, useTranslate } from '../lib/i18n';
 import { LanguageSwitch } from './LoginScreen';
@@ -165,7 +166,7 @@ export function ShareScreen({
 
   const days = plan ? dayCount(plan.start_date, plan.end_date) : 1;
   const dayItems = useMemo(
-    () => items.filter((i) => i.day_index === day).sort((a, b) => a.sort_order - b.sort_order || a.time.localeCompare(b.time)),
+    () => items.filter((i) => i.day_index === day).sort(compareDayItems),
     [items, day],
   );
   const totalLikes = items.reduce((sum, i) => sum + i.likes, 0);
@@ -606,7 +607,7 @@ export function ShareScreen({
             return (
               <div key={item.id} className="flex items-start gap-2.5 rounded-2xl bg-white p-3.5 shadow-card">
                 <div className="w-[42px] shrink-0 pt-0.5">
-                  <span className="text-[12px] font-extrabold tabular-nums text-ink">{item.time}</span>
+                  <span className={`tabular-nums ${item.time ? 'text-[12px] font-extrabold text-ink' : 'text-[10px] font-bold text-ink-faint'}`}>{timeText(item.time)}</span>
                 </div>
                 <div className="min-w-0 flex-1">
                   <span className={`chip ${meta.badge}`}>

@@ -261,7 +261,8 @@ export interface PlanItem {
   plan_id: string;
   day_index: number;
   sort_order: number;
-  time: string; // HH:mm
+  /** HH:mm — 빈 문자열이면 '시간 미정'(사용자가 나중에 정할 수 있다) */
+  time: string;
   title: string;
   category: ItemCategory;
   memo: string;
@@ -304,7 +305,8 @@ export interface Expense {
 
 export interface NewPlanItem {
   day_index: number;
-  time: string;
+  /** HH:mm — 비우면 '시간 미정'으로 저장되고 그날 맨 뒤에 붙는다 */
+  time?: string;
   title: string;
   category: ItemCategory;
   memo?: string;

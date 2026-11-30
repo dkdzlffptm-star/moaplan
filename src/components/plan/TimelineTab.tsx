@@ -31,26 +31,15 @@ import {
 import { CATEGORY_META, type Plan, type PlanItem, type PlanNotice, type NoticeCheck } from '../../types';
 import type { Voter } from '../../lib/polls';
 import { won, wonCompact } from '../../lib/format';
+import { hasTime } from '../../lib/itemOrder';
 import { coordOf, distanceLabel, haversineKm, isClosedOnDay, weekdayKo } from '../../lib/geo';
-import { getLang, t, useLang } from '../../lib/i18n';
+import { getLang, t, tr, useLang } from '../../lib/i18n';
 import { RouteMap } from './RouteMap';
 import { FlightCards, PinnedInfoCard } from './FlightCards';
 import { PollCards } from './PollCard';
 import { LiveBar } from './LiveBar';
 import { NoticeStrip } from './NoticeStrip';
 import type { LivePerson } from '../../lib/liveStatus';
-
-function mapUrl(kind: 'kakao' | 'google', query: string, coords?: { lat: number; lng: number } | null): string {
-  if (coords) {
-    return kind === 'kakao'
-      ? `https://map.kakao.com/link/map/${encodeURIComponent(query)},${coords.lat},${coords.lng}`
-      : `https://www.google.com/maps/search/?api=1&query=${coords.lat},${coords.lng}`;
-  }
-  const q = encodeURIComponent(query);
-  return kind === 'kakao'
-    ? `https://map.kakao.com/?q=${q}`
-    : `https://www.google.com/maps/search/?api=1&query=${q}`;
-}
 
 interface TimelineActions {
   onLike: (item: PlanItem) => void;
@@ -66,6 +55,8 @@ interface TimelineActions {
   onConfirmPoll: (pollId: string, pick: { optionId: string; day: number; time: string }) => void;
   onCreatePoll: () => void;
   onOpenMapPicker: () => void;
+  /** 장소 상세 지도 시트(기본 지도·네이버·카카오·구글) */
+  onOpenItemMap: (item: PlanItem) => void;
   onOpenBulk: () => void;
   onShift: (delta: number) => void;
   onCycleSelf: () => void;
@@ -106,9 +97,7 @@ function SortableItem({
   const closed = isClosedOnDay(plan.start_date, item.day_index, item.closed_day);
   const weekday = weekdayKo(plan.start_date, item.day_index);
   const EN_DAY: Record<string, string> = { 일: 'Sun', 월: 'Mon', 화: 'Tue', 수: 'Wed', 목: 'Thu', 금: 'Fri', 토: 'Sat' };
-  const query = `${item.title} ${item.address || plan.destination}`.trim();
-  const coords =
-    typeof item.lat === 'number' && typeof item.lng === 'number' ? { lat: item.lat, lng: item.lng } : null;
+  const timed = hasTime(item);
 
   return (
     <div
@@ -118,7 +107,12 @@ function SortableItem({
       data-item-id={item.id}
     >
       <div className="w-[46px] shrink-0 pr-2 pt-4 text-right">
-        <span className="text-[12.5px] font-extrabold tabular-nums tracking-tight text-ink">{item.time}</span>
+        <span
+          className={`tabular-nums tracking-tight ${timed ? 'text-[12.5px] font-extrabold text-ink' : 'text-[10.5px] font-bold text-ink-faint'}`}
+          data-testid={timed ? 'item-time' : 'item-time-missing'}
+        >
+          {timed ? item.time : tr('미정', 'TBD')}
+        </span>
       </div>
       <div className="relative z-10 flex w-[18px] shrink-0 justify-center pt-[19px]">
         <span className="flex h-[18px] w-[18px] items-center justify-center rounded-full bg-brand text-[9px] font-bold text-white ring-2 ring-white">
@@ -144,6 +138,11 @@ function SortableItem({
             {meta.emoji} {meta.label}
           </span>
           {item.is_custom_place && <span className="chip bg-[#FFF6E5] text-[#9A6A00]">{t('timeline.customPin')}</span>}
+          {!timed && (
+            <span className="chip bg-[#FFF6E5] text-[10px] text-[#9A6A00]" data-testid="item-time-badge">
+              🕒 {tr('시간 미정', 'Time TBD')}
+            </span>
+          )}
           {item.voucher && (
             <button
               type="button"
@@ -232,22 +231,15 @@ function SortableItem({
             <Camera size={11} /> {t('timeline.photo')}
           </button>
           <span className="ml-auto flex items-center gap-1">
-            <a
-              href={mapUrl('kakao', query, coords)}
-              target="_blank"
-              rel="noreferrer"
-              className="flex min-h-[36px] items-center rounded-lg bg-[#FEE500]/80 px-2.5 py-1.5 text-[11px] font-bold text-[#5B4A00]"
+            <button
+              type="button"
+              onClick={() => actions.onOpenItemMap(item)}
+              className="flex min-h-[36px] items-center gap-1 rounded-lg bg-[#F2F4F6] px-2.5 py-1.5 text-[11px] font-bold text-ink-soft"
+              data-testid="item-map-open"
+              aria-label={tr(`${item.title} 지도로 보기`, `View ${item.title} on a map`)}
             >
-              카카오
-            </a>
-            <a
-              href={mapUrl('google', query, coords)}
-              target="_blank"
-              rel="noreferrer"
-              className="flex min-h-[36px] items-center rounded-lg bg-brand-50 px-2.5 py-1.5 text-[11px] font-bold text-brand"
-            >
-              구글
-            </a>
+              <MapPin size={11} /> {tr('지도', 'Map')}
+            </button>
           </span>
         </div>
       </div>

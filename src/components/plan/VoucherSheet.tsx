@@ -5,6 +5,7 @@ import { Sheet } from '../ui/Sheet';
 import { useToast } from '../ui/Toast';
 import { compressImageFile } from '../../lib/photobook';
 import { copyText } from '../../lib/format';
+import { timeText } from '../../lib/itemOrder';
 import { useTranslate } from '../../lib/i18n';
 
 export function VoucherSheet({
@@ -74,7 +75,7 @@ export function VoucherSheet({
         open={open}
         onClose={onClose}
         title="예약 바우처 지갑"
-        subtitle={`${item.title} · ${item.time}`}
+        subtitle={`${item.title} · ${timeText(item.time)}`}
         footer={
           <button type="button" className="btn-primary" disabled={saving || compressing} onClick={save}>
             <Ticket size={16} /> {compressing ? '사진 압축 중…' : saving ? '저장 중…' : item.voucher ? '바우처 수정 저장' : '바우처 저장하기'}
@@ -157,7 +158,7 @@ export function VoucherSheet({
           <div className="flex items-center justify-between px-4 pb-2 pt-[calc(env(safe-area-inset-top,0px)+12px)]">
             <div className="min-w-0">
               <p className="truncate text-[14px] font-extrabold text-ink">{item.title}</p>
-              <p className="text-[11px] text-ink-mute">{item.time} · 현장 제시용</p>
+              <p className="text-[11px] text-ink-mute">{timeText(item.time)} · 현장 제시용</p>
             </div>
             <button type="button" onClick={() => setZoomOpen(false)} className="rounded-full p-2 text-ink-soft active:bg-[#F2F4F6]" aria-label="닫기">
               <X size={20} />
@@ -208,7 +209,7 @@ export function VoucherWalletSheet({
 }) {
   const vouchers = items
     .filter((item) => item.voucher)
-    .sort((a, b) => a.day_index - b.day_index || a.time.localeCompare(b.time));
+    .sort((a, b) => a.day_index - b.day_index || (a.time || '99:99').localeCompare(b.time || '99:99'));
   const remaining = vouchers.filter((item) => !item.voucher?.used).length;
 
   return (
@@ -236,7 +237,7 @@ export function VoucherWalletSheet({
               <div className="flex items-start gap-2">
                 <div className="min-w-0 flex-1">
                   <p className={`truncate text-[13px] font-bold ${used ? 'text-ink-faint line-through' : 'text-ink'}`}>
-                    Day {item.day_index} · {item.time} · {item.title}
+                    Day {item.day_index} · {timeText(item.time)} · {item.title}
                   </p>
                   <p className="mt-0.5 truncate font-mono text-[11.5px] text-ink-soft">{item.voucher?.code}</p>
                   {item.voucher?.note && <p className="mt-0.5 line-clamp-1 text-[11px] text-ink-mute">{item.voucher.note}</p>}

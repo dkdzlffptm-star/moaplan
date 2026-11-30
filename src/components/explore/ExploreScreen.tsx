@@ -21,6 +21,7 @@ import { navigate } from '../../lib/router';
 import { copyText, won, wonCompact } from '../../lib/format';
 import { dayCount, nightLabel } from '../../lib/date';
 import { isOverseas } from '../../data/places';
+import { timeText } from '../../lib/itemOrder';
 import { useLang, useTranslate, type Lang } from '../../lib/i18n';
 import {
   TEMPLATE_CATEGORY_META,
@@ -590,7 +591,7 @@ export function ExploreScreen({ onBack }: { onBack: () => void }) {
                 {tpl.items.slice(0, 3).map((it) => (
                   <p key={it.id} className="truncate text-[11px] text-ink-soft">
                     <strong>
-                      D{it.day_index} {it.time}
+                      D{it.day_index} {timeText(it.time)}
                     </strong>{' '}
                     · {it.title}
                     {it.cost > 0 ? ` · ${won(it.cost)}` : ''}

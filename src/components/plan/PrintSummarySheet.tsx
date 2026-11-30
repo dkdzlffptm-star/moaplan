@@ -4,6 +4,7 @@ import { Sheet } from '../ui/Sheet';
 import { copyText, won } from '../../lib/format';
 import { dayCount, formatShort } from '../../lib/date';
 import { weekdayKo } from '../../lib/geo';
+import { timeText } from '../../lib/itemOrder';
 import { useToast } from '../ui/Toast';
 import { useTranslate } from '../../lib/i18n';
 
@@ -32,7 +33,7 @@ export function PrintSummarySheet({
       items
         .filter((it) => it.day_index === d)
         .sort((a, b) => a.sort_order - b.sort_order)
-        .forEach((it, idx) => lines.push(` ${idx + 1}. ${it.time || ''} ${it.title}`));
+        .forEach((it, idx) => lines.push(` ${idx + 1}. ${it.time ? it.time : '시간 미정'} ${it.title}`));
     }
     if ((plan.pinned_info ?? []).length > 0) {
       lines.push(`\n고정 정보: ${plan.pinned_info.map((p) => `${p.label}(${p.value})`).join(' · ')}`);
@@ -95,7 +96,7 @@ export function PrintSummarySheet({
                     {list.map((it, idx) => (
                       <p key={it.id} className="text-[11.5px] text-ink-soft">
                         <strong>
-                          {idx + 1}. {it.time}
+                          {idx + 1}. <span className={it.time ? '' : 'text-ink-faint'}>{timeText(it.time)}</span>
                         </strong>{' '}
                         {it.title}
                         {it.open_hours ? <span className="text-ink-faint"> ({it.open_hours})</span> : ''}

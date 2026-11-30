@@ -1,0 +1,229 @@
+/**
+ * 지도 앱(네이버지도 · 카카오맵 · 구글맵) 열기 링크와 공유 링크 파싱.
+ *
+ * - `mapAppUrl()` : 장소명·좌표로 각 지도 앱의 '찾기' 주소를 만든다.
+ *   (모바일에서는 앱의 유니버설 링크로 이어져 지도 앱이 바로 열린다.)
+ * - `parseMapLinkClient()` : 서버(Edge Function `parse-map-link`) 없이도
+ *   긴 주소에 이미 들어 있는 값(장소명·좌표)과, 공유할 때 함께 복사되는
+ *   글의 장소명·주소 줄을 읽는다. 단축 링크(naver.me·kko.to·maps.app.goo.gl)는
+ *   서버가 리다이렉트를 따라가야 알 수 있으므로 여기서는 '모르는 링크'로 남긴다.
+ */
+
+export type MapApp = 'naver' | 'kakao' | 'google';
+
+export type MapLinkProvider = MapApp | 'unknown';
+
+export interface MapTarget {
+  title?: string;
+  address?: string;
+  lat?: number | null;
+  lng?: number | null;
+}
+
+export interface MapLinkInfo {
+  ok: boolean;
+  provider: MapLinkProvider;
+  name: string;
+  address: string;
+  lat: number | null;
+  lng: number | null;
+  place_id: string;
+  resolved_url: string;
+  /** 값이 어디서 채워졌는지 (url·redirect·og·text·geocode) */
+  filled?: Record<string, string>;
+  message?: string;
+}
+
+export const MAP_APP_META: Record<MapApp, { label: string; short: string; color: string; icon: string }> = {
+  naver: { label: '네이버지도', short: '네이버', color: '#03C75A', icon: 'N' },
+  kakao: { label: '카카오맵', short: '카카오', color: '#FEE500', icon: 'K' },
+  google: { label: '구글맵', short: '구글', color: '#3186FF', icon: 'G' },
+};
+
+export const MAP_APPS: MapApp[] = ['naver', 'kakao', 'google'];
+
+function hasCoords(target: MapTarget): target is MapTarget & { lat: number; lng: number } {
+  return typeof target.lat === 'number' && typeof target.lng === 'number';
+}
+
+/** 지도 앱에서 이 장소를 여는 주소. 좌표가 있으면 핀으로, 없으면 이름·주소 검색으로 연다. */
+export function mapAppUrl(app: MapApp, target: MapTarget): string {
+  const query = [target.title?.trim(), target.address?.trim()].filter(Boolean).join(' ');
+  const q = encodeURIComponent(query);
+  const lat = target.lat;
+  const lng = target.lng;
+
+  if (app === 'naver') {
+    if (hasCoords(target) && query) {
+      // 좌표 + 이름을 함께 주면 지도 앱이 장소를 콕 집어 연다.
+      return `https://map.naver.com/p/search/${q}?c=${lng},${lat},17,0,0,0,dh`;
+    }
+    if (hasCoords(target)) return `https://map.naver.com/p?c=${lng},${lat},17,0,0,0,dh`;
+    return `https://map.naver.com/p/search/${q}`;
+  }
+
+  if (app === 'kakao') {
+    if (hasCoords(target)) {
+      const name = encodeURIComponent(target.title?.trim() || '모아플랜 장소');
+      return `https://map.kakao.com/link/map/${name},${lat},${lng}`;
+    }
+    return `https://map.kakao.com/link/search/${q}`;
+  }
+
+  if (hasCoords(target)) return `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
+  return `https://www.google.com/maps/search/?api=1&query=${q}`;
+}
+
+/** 붙여넣은 글에서 첫 링크와 나머지 줄(장소명·주소 후보)을 나눈다. */
+export function splitPastedText(input: string): { url: string; lines: string[] } {
+  const text = String(input ?? '').trim();
+  const match = text.match(/https?:\/\/[^\s<>"']+/i);
+  const url = match ? match[0].replace(/[),.]+$/, '') : '';
+  const rest = url ? text.replace(url, ' ') : text;
+  const lines = rest
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .map((line) => line.replace(/^\[[^\]]{1,12}\]\s*/, '').trim())
+    .filter((line) => line.length > 0)
+    .filter((line) => !/^(https?:)?\/\//.test(line))
+    .filter((line) => !/(공유|복사|지도|카카오맵|네이버지도|구글 ?지도)$/.test(line) || line.includes(' '));
+  return { url, lines };
+}
+
+export function looksLikeAddress(line: string): boolean {
+  if (line.length < 4) return false;
+  if (/[0-9]/.test(line) && /(로|길|동|읍|면|구|시|군|층|번지|road|street|st\.|ave)/i.test(line)) return true;
+  if (/(시|도)\s+\S+(시|군|구)/.test(line)) return true;
+  return false;
+}
+
+function pickTextHints(lines: string[]): { name: string; address: string } {
+  let name = '';
+  let address = '';
+  for (const line of lines) {
+    const addressish = looksLikeAddress(line);
+    if (addressish && !address) {
+      address = line;
+      continue;
+    }
+    if (!addressish && !name && line.length <= 60) name = line;
+  }
+  if (!name && address) {
+    const first = lines.find((line) => line !== address);
+    if (first) name = first;
+  }
+  return { name, address };
+}
+
+export function providerOfUrl(url: string): MapLinkProvider {
+  let host = '';
+  try {
+    host = new URL(url).hostname.toLowerCase();
+  } catch {
+    return 'unknown';
+  }
+  if (host === 'naver.me' || host.endsWith('naver.com')) return 'naver';
+  if (host === 'kko.to' || host.endsWith('kakao.com')) return 'kakao';
+  if (host === 'maps.app.goo.gl' || host === 'goo.gl' || /(^|\.)google\.[a-z]{2,3}(\.[a-z]{2})?$/.test(host)) {
+    return 'google';
+  }
+  return 'unknown';
+}
+
+function decode(value: string): string {
+  try {
+    return decodeURIComponent(value.replace(/\+/g, ' ')).trim();
+  } catch {
+    return value;
+  }
+}
+
+function coordsIn(url: string): { lat: number | null; lng: number | null } {
+  const d3 = url.match(/!3d(-?\d+\.\d+)/);
+  const d4 = url.match(/!4d(-?\d+\.\d+)/);
+  if (d3 && d4) return { lat: Number(d3[1]), lng: Number(d4[1]) };
+  const naverLat = url.match(/[?&]lat=(-?\d+(?:\.\d+)?)/);
+  const naverLng = url.match(/[?&]lng=(-?\d+(?:\.\d+)?)/);
+  if (naverLat && naverLng) return { lat: Number(naverLat[1]), lng: Number(naverLng[1]) };
+  // 네이버 지도 화면: ?c=lng,lat,17 또는 @lat,lng,17z
+  const c = url.match(/[?&]c=(-?\d+\.\d+),\s*(-?\d+\.\d+)/);
+  if (c) return { lat: Number(c[2]), lng: Number(c[1]) };
+  const at = url.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/);
+  if (at) return { lat: Number(at[1]), lng: Number(at[2]) };
+  const kakao = decode(url).match(/link\/(?:map|to)\/[^,]+,\s*(-?\d+\.\d+),\s*(-?\d+\.\d+)/);
+  if (kakao) return { lat: Number(kakao[1]), lng: Number(kakao[2]) };
+  const q = decode(url).match(/[?&](?:q|query)=(-?\d+\.\d+),\s*(-?\d+\.\d+)/);
+  if (q) return { lat: Number(q[1]), lng: Number(q[2]) };
+  return { lat: null, lng: null };
+}
+
+function nameInUrl(url: string, provider: MapLinkProvider): string {
+  if (provider === 'google') {
+    const place = url.match(/\/maps\/place\/([^/@?]+)/);
+    if (place?.[1]) return decode(place[1]);
+    const q = url.match(/[?&](?:q|query)=([^&]+)/);
+    if (q?.[1]) {
+      const value = decode(q[1]);
+      if (!/^-?\d+\.\d+,\s*-?\d+\.\d+$/.test(value)) return value;
+    }
+  }
+  if (provider === 'kakao') {
+    const link = url.match(/link\/(?:map|to)\/([^,]+),/);
+    if (link?.[1]) return decode(link[1]);
+    const search = url.match(/link\/search\/([^?]+)/);
+    if (search?.[1]) return decode(search[1]);
+  }
+  if (provider === 'naver') {
+    const search = url.match(/\/p\/search\/([^/?]+)/) ?? url.match(/[?&]query=([^&]+)/);
+    if (search?.[1]) {
+      const value = decode(search[1]);
+      if (!/^-?\d+\.\d+,\s*-?\d+\.\d+$/.test(value)) return value;
+    }
+  }
+  return '';
+}
+
+/** 단축 링크 여부 — 서버(Edge Function)가 리다이렉트를 따라가야만 풀 수 있다. */
+export function isShortMapLink(url: string): boolean {
+  const host = (() => {
+    try {
+      return new URL(url).hostname.toLowerCase();
+    } catch {
+      return '';
+    }
+  })();
+  return host === 'naver.me' || host === 'kko.to' || host === 'maps.app.goo.gl' || host === 'goo.gl';
+}
+
+/** 서버 없이 붙여넣은 글에서 바로 읽을 수 있는 만큼만 채운다. */
+export function parseMapLinkClient(input: string): MapLinkInfo {
+  const { url, lines } = splitPastedText(input);
+  const hints = pickTextHints(lines);
+  const provider = url ? providerOfUrl(url) : 'unknown';
+  const coords = url ? coordsIn(url) : { lat: null, lng: null };
+  const name = nameInUrl(url, provider) || hints.name;
+  const address = hints.address;
+  const ok = Boolean(name || address || coords.lat !== null);
+  return {
+    ok,
+    provider,
+    name,
+    address,
+    lat: coords.lat,
+    lng: coords.lng,
+    place_id: '',
+    resolved_url: url,
+    filled: {
+      name: nameInUrl(url, provider) ? 'url' : hints.name ? 'text' : '',
+      address: hints.address ? 'text' : '',
+      coords: coords.lat !== null ? 'url' : '',
+    },
+    message: !url
+      ? undefined
+      : ok
+        ? undefined
+        : isShortMapLink(url)
+          ? 'short_link_needs_server'
+          : 'no_data',
+  };
+}

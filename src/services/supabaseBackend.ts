@@ -19,6 +19,7 @@ import { slugify } from '../lib/format';
 import { todayISO } from '../lib/date';
 import { normalizePolls } from '../lib/polls';
 import { liveStatusOf, withLiveStatus } from '../lib/liveStatus';
+import { parseMapLinkClient, type MapLinkInfo } from '../lib/mapLinks';
 import { buildTemplates } from '../data/samples';
 import { supabase } from './supabaseClient';
 import type { AuthProvider, Backend, CreatePlanInput, PlanPatch } from './types';
@@ -105,6 +106,7 @@ function normalizeItemRow(row: Record<string, unknown>): PlanItem {
     lat: typeof item.lat === 'number' ? item.lat : null,
     lng: typeof item.lng === 'number' ? item.lng : null,
     open_hours: item.open_hours ?? '',
+    time: item.time ?? '',
     closed_day: item.closed_day ?? '연중무휴',
     voucher: item.voucher ?? null,
   };
@@ -376,7 +378,7 @@ export const supabaseBackend: Backend = {
         plan_id: planId,
         day_index: input.day_index,
         sort_order: nextOrder,
-        time: input.time || '10:00',
+        time: input.time ?? '10:00',
         title: input.title,
         category: input.category,
         memo: input.memo ?? '',
@@ -758,6 +760,35 @@ export const supabaseBackend: Backend = {
     const { data, error } = await client().rpc('seed_starter_plans');
     if (error) throw error;
     return Number(data ?? 0);
+  },
+
+  async parseMapLink(text) {
+    const local = parseMapLinkClient(text);
+    try {
+      // 단축 링크(naver.me·kko.to·maps.app.goo.gl)는 서버가 리다이렉트를 따라가야 풀린다.
+      const timeout = new Promise<{ data: null; error: Error }>((resolve) =>
+        setTimeout(() => resolve({ data: null, error: new Error('timeout') }), 15000),
+      );
+      const { data, error } = await Promise.race([
+        client().functions.invoke('parse-map-link', { body: { text } }),
+        timeout,
+      ]);
+      if (error) throw error;
+      const info = (data ?? null) as MapLinkInfo | null;
+      if (!info || typeof info !== 'object') return local;
+      return {
+        ...local,
+        ...info,
+        name: info.name || local.name,
+        address: info.address || local.address,
+        lat: typeof info.lat === 'number' ? info.lat : local.lat,
+        lng: typeof info.lng === 'number' ? info.lng : local.lng,
+        ok: Boolean(info.ok || local.ok),
+      };
+    } catch {
+      // 서버가 없거나 닿지 않으면 앱 안에서 읽은 값으로 계속한다.
+      return { ...local, message: local.message ?? 'server_unavailable' };
+    }
   },
 
   async listExpenses(planId) {

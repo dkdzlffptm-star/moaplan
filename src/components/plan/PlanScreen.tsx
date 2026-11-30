@@ -36,6 +36,7 @@ import { PlanBSheet } from './PlanBSheet';
 import { VoucherSheet, VoucherWalletSheet } from './VoucherSheet';
 import { PrintSummarySheet } from './PrintSummarySheet';
 import { MapPickerSheet } from '../map/MapPickerSheet';
+import { ItemMapSheet } from '../map/ItemMapSheet';
 import { Sheet } from '../ui/Sheet';
 import { Modal } from '../ui/Modal';
 import { Switch } from '../ui/Controls';
@@ -46,6 +47,7 @@ import { supabase } from '../../services/supabaseClient';
 import { normalizePlan } from '../../services/supabaseBackend';
 import { addDays, dayCount, formatRange, formatShort } from '../../lib/date';
 import { addMinutes, copyText } from '../../lib/format';
+import { compareDayItems, hasTime, timeText } from '../../lib/itemOrder';
 import { pollWinner } from '../../lib/polls';
 import { navigate, shareUrl } from '../../lib/router';
 import { encodeShareSnapshot } from '../../lib/sharePayload';
@@ -118,6 +120,8 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
   const [pinnedOpen, setPinnedOpen] = useState(false);
   const [pollEditorOpen, setPollEditorOpen] = useState(false);
   const [mapPickerOpen, setMapPickerOpen] = useState(initialMapPicker);
+  /** 장소 상세 지도 시트(기본 지도·네이버·카카오·구글) */
+  const [itemMapItem, setItemMapItem] = useState<PlanItem | null>(null);
   const [planBItem, setPlanBItem] = useState<PlanItem | null>(null);
   const [voucherItem, setVoucherItem] = useState<PlanItem | null>(null);
   const [walletOpen, setWalletOpen] = useState(false);
@@ -282,13 +286,15 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
   }, [plan, day, days]);
 
   const dayItems = useMemo(
-    () => items.filter((i) => i.day_index === day).sort((a, b) => a.sort_order - b.sort_order || a.time.localeCompare(b.time)),
+    () => items.filter((i) => i.day_index === day).sort(compareDayItems),
     [items, day],
   );
 
   const defaultTime = useMemo(() => {
-    if (dayItems.length === 0) return '10:00';
-    const last = [...dayItems].sort((a, b) => a.time.localeCompare(b.time)).slice(-1)[0];
+    // 시간 미정 항목은 '다음 시간' 계산에서 뺀다.
+    const timed = dayItems.filter((item) => hasTime(item));
+    if (timed.length === 0) return '10:00';
+    const last = [...timed].sort((a, b) => a.time.localeCompare(b.time)).slice(-1)[0];
     return addMinutes(last.time, 90);
   }, [dayItems]);
 
@@ -432,7 +438,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
       const ids = new Set(prev.map((i) => i.id));
       const add = restored.filter((i) => !ids.has(i.id));
       return [...prev, ...add].sort(
-        (a, b) => a.day_index - b.day_index || a.sort_order - b.sort_order || a.time.localeCompare(b.time),
+        compareDayItems,
       );
     });
     // 다른 Day에서 지운 항목을 되살렸다면 그 Day로 이동해 결과가 보이게 한다.
@@ -531,20 +537,28 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
 
   const shiftTime = async (delta: number) => {
     if (!plan) return;
-    const targets = items.filter((i) => i.day_index === day);
+    // 시간 미정 항목은 시간 계산에서 빠진다(순서는 그대로).
+    const targets = items.filter((i) => i.day_index === day && hasTime(i));
+    const skipped = items.filter((i) => i.day_index === day && !hasTime(i)).length;
     await Promise.all(targets.map((i) => db.updateItem(i.id, { time: addMinutes(i.time, delta) })));
-    setItems((prev) => prev.map((i) => (i.day_index === day ? { ...i, time: addMinutes(i.time, delta) } : i)));
+    setItems((prev) =>
+      prev.map((i) => (i.day_index === day && hasTime(i) ? { ...i, time: addMinutes(i.time, delta) } : i)),
+    );
     const notice = `[${plan.title}] Day ${day} 일정이 ${delta > 0 ? `${delta}분 늦어졌어요` : `${-delta}분 당겨졌어요`}. 약속 시간 확인해 주세요!`;
-    toast.show(`Day ${day} 일정 전체를 ${delta > 0 ? `+${delta}` : delta}분 조정했어요.`, 'success', {
-      action: {
-        label: '카톡 알림 멘트',
-        onClick: () => {
-          void copyText(notice).then((ok) =>
-            toast.show(ok ? '카톡에 붙여넣을 멘트를 복사했어요.' : '복사에 실패했어요.', ok ? 'success' : 'error'),
-          );
+    toast.show(
+      `Day ${day} 일정 전체를 ${delta > 0 ? `+${delta}` : delta}분 조정했어요.${skipped ? ` (시간 미정 ${skipped}곳은 그대로)` : ''}`,
+      'success',
+      {
+        action: {
+          label: '카톡 알림 멘트',
+          onClick: () => {
+            void copyText(notice).then((ok) =>
+              toast.show(ok ? '카톡에 붙여넣을 멘트를 복사했어요.' : '복사에 실패했어요.', ok ? 'success' : 'error'),
+            );
+          },
         },
       },
-    });
+    );
   };
 
   const cycleGuest = (guestId: string) => {
@@ -1070,6 +1084,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
       void confirmPollWinner(pollId, pick),
     onCreatePoll: () => setPollEditorOpen(true),
     onOpenMapPicker: () => setMapPickerOpen(true),
+    onOpenItemMap: (item: PlanItem) => setItemMapItem(item),
     onOpenBulk: () => setBulkOpen(true),
     onShift: (delta: number) => void shiftTime(delta),
     onCycleSelf: () => {
@@ -1361,6 +1376,13 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
           await load();
           setDay(savedDay);
         }}
+      />
+
+      <ItemMapSheet
+        open={Boolean(itemMapItem)}
+        item={itemMapItem}
+        destination={plan.destination}
+        onClose={() => setItemMapItem(null)}
       />
 
       <PlanBSheet open={Boolean(planBItem)} plan={plan} item={planBItem} onClose={() => setPlanBItem(null)} onPick={replaceWithPlanB} />
@@ -2034,7 +2056,7 @@ function EditPlanSheet({
           <ul className="mt-2 space-y-1 rounded-xl bg-[#F7F8FA] p-3 text-[11.5px] text-ink-soft">
             {shrink.overflow.slice(0, 4).map((item) => (
               <li key={item.id}>
-                · Day {item.day_index} {item.time} {item.title}
+                · Day {item.day_index} {timeText(item.time)} {item.title}
               </li>
             ))}
             {shrink.overflow.length > 4 && <li>· 외 {shrink.overflow.length - 4}개</li>}

@@ -5,6 +5,7 @@ import { coordOf, dayDistanceKm, distanceLabel, haversineKm } from '../../lib/ge
 import { MapView } from '../map/MapView';
 import type { MapMarker } from '../map/LeafletMap';
 import { tr as trText, useLang } from '../../lib/i18n';
+import { timeText } from '../../lib/itemOrder';
 
 /**
  * 실제 도로·강·지명이 보이는 동선 지도.
@@ -47,7 +48,7 @@ export function RouteMap({
         lng: row.lng,
         index: row.idx + 1,
         title: items[row.idx].title,
-        sub: `${items[row.idx].time} · ${items[row.idx].memo || items[row.idx].address || trText('메모 없음', 'No note')}`,
+        sub: `${timeText(items[row.idx].time)} · ${items[row.idx].memo || items[row.idx].address || trText('메모 없음', 'No note')}`,
         tone: 'brand' as const,
       })),
       route: keep.map((row) => ({ lat: row.lat, lng: row.lng })),

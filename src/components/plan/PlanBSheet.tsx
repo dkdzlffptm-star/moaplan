@@ -4,6 +4,7 @@ import type { Plan, PlanItem } from '../../types';
 import { Sheet } from '../ui/Sheet';
 import { dataMode } from '../../services/db';
 import { suggestPlanB, type PlanBOption } from '../../services/aiService';
+import { timeText } from '../../lib/itemOrder';
 
 type Reason = 'rain' | 'waiting' | 'closed';
 
@@ -84,7 +85,7 @@ export function PlanBSheet({
       open={open}
       onClose={onClose}
       title="현장 플랜 B 1초 교체"
-      subtitle={`현재: ${item.title} (${item.time})`}
+      subtitle={`현재: ${item.title} (${timeText(item.time)})`}
     >
       <div className="space-y-3 pb-2">
         <div className="grid grid-cols-3 gap-1.5 text-[11.5px] font-bold">

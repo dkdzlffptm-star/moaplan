@@ -7,7 +7,7 @@
 - 앱 이름: `모아플랜`
 - **웹에서 바로 체험**: <https://dkdzlffptm-star.github.io/moaplan/> (GitHub Pages 배포본)
 - 기술: React 18 + Vite + TypeScript + Tailwind CSS + dnd-kit + Supabase + Capacitor 8
-- 지금 상태: **v9.4 — 고유 닉네임·@아이디 + 닉네임 기반 자동 초대** (2026-12-01). Supabase 프로젝트 `moaplan`(`bjoecnlkgytzybbjbfaj`, 서울 `ap-northeast-2`, 무료 플랜)에 `schema.sql`(테이블 7개·RLS 27정책·RPC 4종)과 v9.1~v9.3 마이그레이션을 적용했고, **익명(게스트) 로그인 활성화**, Edge Function 3종(`generate-plan`·`plan-b`·`scan-receipt`)을 **Gemini 3.6 Flash**로 배포했습니다. v9.3에서는 단체 공지·인원 체크(`plan_notices`)·가이드 역할·조/호차 태그·15명+ 정산 요약을 추가하고, 약속 라이브 상태를 `plan_members` 행으로 옮겨 15명+에서도 작은 변경 1건만 전송되게 했습니다. 출시 전 남은 일은 **Google/Kakao/Apple OAuth 설정, Play 인앱 결제(RevenueCat), 포토북 Storage 이전**입니다.
+- 지금 상태: **v9.6 — 장소 추가 시간 선택(시간 미정) · 네이버/카카오/구글맵 열기 · 지도 공유 링크 붙여넣기** (2026-12-01). Supabase 프로젝트 `moaplan`(`bjoecnlkgytzybbjbfaj`, 서울 `ap-northeast-2`, 무료 플랜)에 `schema.sql`(테이블 7개·RLS 27정책·RPC 4종)과 v9.1~v9.5 마이그레이션을 적용했고, **익명(게스트) 로그인 활성화**, Edge Function 4종(`generate-plan`·`plan-b`·`scan-receipt`·`parse-map-link`)을 배포했습니다. 출시 전 남은 일은 **Google/Kakao/Apple OAuth 설정, Play 인앱 결제(RevenueCat), 포토북 Storage 이전**입니다.
 - 최신 제미나이 개선사항 정리: [`GEMINI_UPDATES.md`](GEMINI_UPDATES.md)
 
 | 홈 | 타임라인 | N빵 정산 |
@@ -310,6 +310,26 @@ work/moaplan/
 - `npm run verify:ui` — 데모 회귀 **42/42 통과**
 - `npm run verify:share` — 2-컨텍스트 A↔B E2E **40/40 통과** (비로그인 미리보기 숙소 비번 미노출 · 닉네임 1줄 참여 · B 화면 시점 · A↔B 실시간 · B는 A 일정/멤버 삭제 불가 · 나가기 · 360/390px 토글·첫 화면)
 - 번들에 publishable 키 외 비밀키 없음, 이번 검증이 만든 익명 테스트 계정/일정은 삭제 완료
+
+### v9.6 — 장소 추가 시 시간 선택 + 지도 앱 열기·공유 링크 붙여넣기 (2026-12-01)
+사용자 지시: **"장소 추가할 때 시간 입력이 필수가 아니게(필요 시 시간 입력) 해줘. 시간을 안 넣으면 그날 맨 뒤에 붙고 순서를 끌어 바꾸라고 안내해 줘. 네이버·카카오·구글맵 앱으로 찾기(열기) 버튼과, 지도 앱에서 복사한 공유 링크를 붙여넣으면 장소 정보가 자동으로 채워지게 해줘"**
+
+| 항목 | 구현 |
+| --- | --- |
+| 시간은 선택 | `plan_items.time` 이 빈 문자열이면 **시간 미정** — `NewPlanItem.time?`(선택), 두 백엔드 모두 `input.time ?? '10:00'` 로 빈 값을 보존. 장소 추가(직접 입력·지도에서 선택)와 수정 모두 `[시간 미정으로]/[시간 넣기]` 토글 + `place-time-unset` 안내 박스 |
+| 맨 뒤 배치 + 안내 | 시간 없이 추가하면 `sort_order = max+1` 로 그날 맨 뒤에 붙고 토스트 「맨 뒤에 추가했어요. 핸들을 끌어 순서를 바꿔 보세요」. 공동보관함에서 코스로 담을 때도 시간 없이 순서대로 담고 안내 |
+| 카드 표시 | 왼쪽 시간칸 `미정`(흐리게) + 카드 배지 `🕒 시간 미정`. 정렬은 `compareDayItems()` — 순서(핸들) 우선, 같은 순서일 때만 시간, 시간 미정은 항상 뒤. '일정 전체 시간 조정'은 시간 미정 항목을 건너뛰고 몇 곳을 건너뛰었는지 알려 줌 |
+| 지도 앱으로 찾기 | `mapAppUrl()` + `MapOpenRow` — 장소 추가 폼·지도 선택 시트·검색 단계에서 **네이버지도 / 카카오맵 / 구글맵** 버튼(좌표가 있으면 핀, 없으면 이름·주소 검색). 타임라인 카드의 `카카오/구글` 두 버튼은 **지도** 한 버튼으로 정리 |
+| 지도로 보기 4택 | `ItemMapSheet` — 장소 상세에서 **기본 지도(앱 안 지도) / 네이버지도 / 카카오맵 / 구글맵** 탭 선택 |
+| 공유 링크 붙여넣기 | 장소 추가 첫 화면의 「지도 링크 붙여넣기」 → 붙여넣은 글에서 첫 URL·장소명·주소 줄을 읽고, Edge Function `parse-map-link` 가 단축 링크를 풀어 이름·주소·좌표를 채움. 좌표만 있으면 Nominatim 역지오코딩으로 주소 보완, 이름을 못 찾으면 원래 링크를 메모에 남김 |
+| `parse-map-link` (Edge Function) | `naver.me`·`map.naver.com`·`place.naver.com`·`kko.to`·`map.kakao.com`·`place.map.kakao.com`·`maps.app.goo.gl`·`google.com/maps` 만 허용(SSRF 차단) · 리다이렉트 체인에서 `pinId`/`itemId`/`lat`/`lng`/`title`/`!3d·!4d`/`@lat,lng` 파싱 · 카카오는 `place.map.kakao.com/{id}` OG 메타(장소명·주소)와 정적 지도 OG 주소의 좌표(`m=lng,lat`) 사용 · 실패 시 글의 이름·주소 줄, 그다음 Nominatim |
+| 서버 없이(데모) | `parseMapLinkClient()` 가 긴 주소·공유 문구만으로 이름·주소·좌표를 읽고, 단축 링크면 「지도 앱에서 공유 → 링크 복사를 다시」 안내 |
+
+검증(2026-12-01):
+- **신규 E2E `npm run verify:maplink` — 11/11 통과**: 시간 미정 추가→맨 뒤·토스트·배지 → 수정에서 시간 입력 → 카카오 긴 링크(이름·주소·좌표 자동) → 네이버/카카오/구글 열기 버튼 href → 구글 긴 링크 → 지도 4택 시트 → 알아볼 수 없는 링크 안내 · 콘솔 오류 0
+- 데모 회귀: `verify:ui` 42/42 · `verify:qa` 49/49 · `verify:pages` 44/44
+- 실서버 E2E(로컬 4173, Supabase 빌드): `verify:share` 41/41 · `verify:invite` 44/44
+- Edge Function 실호출(배포본, anon 키): 네이버 `naver.me/F366jmiD` → 롸카두들 내쉬빌 핫치킨 압구정 (37.5256, 127.0365) / 카카오 `kko.to/AVTawmGJQZ` → 롸카두들 압구정점 · 서울 강남구 신사동 646-8 1층 (37.52560, 127.03643) / 구글 `maps.app.goo.gl/GvtisKcNShpubHse8` → 멘야 이노이치 (35.00133, 135.76696) / 네이버 공유 문구(이름·주소 포함) → 광화문 · 서울 종로구 효자로 12
 
 ### v9.5 — 「지인 이름 수동 입력 초대」 제거 · 초대는 두 경로만 (2026-12-01)
 사용자 지시: **"주최자가 초대할 때 상대 이름을 수동으로 입력해 명단에 미리 올리는 흐름을 없애고, 닉네임·@아이디 검색 초대와 링크 공유 두 가지만 남겨줘"**
@@ -710,6 +730,12 @@ cd android
 
 `supabase/functions/generate-plan/index.ts`
 
+> 지도 공유 링크 해석은 AI 가 아닌 **`supabase/functions/parse-map-link/index.ts`**(v9.6)가 맡습니다.
+> `POST { url | text }` → `{ ok, provider, name, address, lat, lng, place_id, resolved_url }`.
+> 네이버지도·카카오맵·구글맵 호스트만 허용(SSRF 차단)하고, 단축 링크(naver.me·kko.to·maps.app.goo.gl)는
+> 리다이렉트 체인을 따라가 좌표·장소 ID 를 읽습니다. 카카오는 `place.map.kakao.com/{id}` OG 메타와
+> 정적 지도 OG 주소의 좌표를 쓰고, 그래도 비면 Nominatim 으로 보완합니다.
+> 배포: Management API `POST /v1/projects/{ref}/functions`(또는 `supabase functions deploy parse-map-link --no-verify-jwt`).
 - 모델: **Gemini 3.6 Flash** (`thinkingLevel: low`, `responseMimeType: application/json` + `responseSchema`)
 - 폴백: 503·429·404(모델 제공 중단)면 `gemini-3.5-flash-lite → gemini-3.1-flash-lite`로 자동 재시도 (`supabase/functions/_shared/gemini.ts`). 모델 목록은 `GEMINI_MODEL` 시크릿(쉼표 구분)으로 교체 가능
 - 실측(서울 리전 Edge Function 경유): 코스 생성 6.7~13.3초 · 플랜 B 2.9초 · 영수증 인식 1.7초
@@ -785,6 +811,7 @@ Supabase → Authentication → Sign In / Providers → **Anonymous sign-ins** �
 | `npx tsc --noEmit` | ✅ 오류 0 |
 | `npm run build` | ✅ 성공 (dist 생성) |
 | Playwright 화면 검증 (`verify:ui`) | ✅ **42개 시나리오 통과** · 콘솔/페이지 오류 0 · 실패 요청 0 |
+| 신규 기능 E2E (`verify:maplink`, v9.6) | ✅ **11/11 통과** — 시간 미정 추가(맨 뒤·토스트·배지)·수정에서 시간 입력·카카오/구글 공유 링크 자동 채움·네이버/카카오/구글 열기 버튼·지도 4택 시트·알 수 없는 링크 안내 |
 | GitHub Pages 배포 검증 (`verify:pages`) | ✅ **43개 시나리오 통과** — 실제 지도 타일·번호 핀·동선, 타일 실패 폴백, 지도에서 장소 추가, 공유 초대·참여 확인 반영, 투표(복수·마감·1인 1표), 퍼가기 검색/필터/정렬, 보관함 지도 핀→일정 이동 |
 | 실서버 연동 검증 (`verify:backend`, 로컬) | ✅ **10/10 통과** — 익명 로그인 · `Supabase 연결됨` 표시 · Gemini 코스 생성 6.7~10.2초 · 서버 저장 · 새로고침 유지 · 공유 링크 · 영수증 비전 인식(26,500원) · 콘솔 오류 0 |
 | 실서버 연동 검증 (라이브) | ✅ **10/10 통과** — https://dkdzlffptm-star.github.io/moaplan/ 에서 동일 흐름 재확인(Gemini 13.3초, 공유 링크 비로그인 열람, 영수증 인식) · 콘솔 오류 0 |

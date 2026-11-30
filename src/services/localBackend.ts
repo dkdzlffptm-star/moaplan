@@ -18,6 +18,7 @@ import { slugify, uid } from '../lib/format';
 import { todayISO } from '../lib/date';
 import { normalizePolls, castBallot } from '../lib/polls';
 import { liveStatusOf, withLiveStatus } from '../lib/liveStatus';
+import { parseMapLinkClient } from '../lib/mapLinks';
 import type { AddStashInput, AuthProvider, Backend, CreatePlanInput, PlanPatch } from './types';
 
 const STATE_KEY = 'moaplan.demo.state.v2';
@@ -494,7 +495,7 @@ export function createLocalBackend(): Backend {
         plan_id: planId,
         day_index: input.day_index,
         sort_order: dayItems.length,
-        time: input.time || '10:00',
+        time: input.time ?? '10:00',
         title: input.title,
         category: input.category,
         memo: input.memo || '',
@@ -1184,6 +1185,11 @@ export function createLocalBackend(): Backend {
         ),
       });
       return polls;
+    },
+
+    async parseMapLink(text) {
+      // 둘러보기(데모) 모드에서는 서버 없이 긴 주소·공유 문구에 적힌 값만 읽는다.
+      return parseMapLinkClient(text);
     },
 
     async listExpenses(planId) {

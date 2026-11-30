@@ -6,6 +6,7 @@ import { useToast } from '../ui/Toast';
 import { dayDistanceKm, moveBlock, optimizeRoute, swapPosition } from '../../lib/geo';
 import { dayCount } from '../../lib/date';
 import { useTranslate } from '../../lib/i18n';
+import { compareDayItems, timeText } from '../../lib/itemOrder';
 
 export function BulkReorderSheet({
   open,
@@ -39,7 +40,7 @@ export function BulkReorderSheet({
   const [busy, setBusy] = useState(false);
 
   const dayItems = useMemo(
-    () => items.filter((i) => i.day_index === day).sort((a, b) => a.sort_order - b.sort_order || a.time.localeCompare(b.time)),
+    () => items.filter((i) => i.day_index === day).sort(compareDayItems),
     [items, day],
   );
   const allSorted = useMemo(() => [...items].sort((a, b) => a.day_index - b.day_index || a.sort_order - b.sort_order), [items]);
@@ -115,7 +116,7 @@ export function BulkReorderSheet({
                   <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand text-[10px] font-bold text-white">
                     {idx + 1}
                   </span>
-                  <span className="shrink-0 font-semibold text-brand">{item.time}</span>
+                  <span className={`shrink-0 font-semibold ${item.time ? 'text-brand' : 'text-ink-faint'}`}>{timeText(item.time)}</span>
                   <span className="truncate font-bold text-ink">{item.title}</span>
                 </label>
               );

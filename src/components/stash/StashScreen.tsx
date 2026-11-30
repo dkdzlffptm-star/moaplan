@@ -134,7 +134,8 @@ export function StashScreen({ onBack }: { onBack: () => void }) {
         const s = chosen[idx];
         await db.addItem(plan.id, {
           day_index: 1,
-          time: `${String(12 + idx * 2).padStart(2, '0')}:00`,
+          // 시간은 선택 — 보관함에서 담을 때는 시간 없이 순서대로 넣고, 나중에 정할 수 있게 한다.
+          time: '',
           title: s.name,
           category: s.category,
           memo: `[${s.source}] ${s.memo}`,
@@ -149,7 +150,13 @@ export function StashScreen({ onBack }: { onBack: () => void }) {
         if (!existing.has(name)) await db.addMember(plan.id, name);
       }
       setSelected([]);
-      toast.show(tr('찜해둔 장소들로 코스를 완성했어요!', 'Course built from your saved places!'), 'success');
+      toast.show(
+        tr(
+          '찜해둔 장소들로 코스를 완성했어요! 시간은 미정으로 넣었으니 핸들을 끌어 순서를 바꾸거나 눌러서 시간을 정해 보세요.',
+          'Course built from your saved places! Times are left open — drag to reorder or tap a place to set a time.',
+        ),
+        'success',
+      );
       navigate(`/plan/${plan.id}`);
     } catch (error) {
       toast.show(error instanceof Error ? error.message : tr('코스를 만들지 못했어요.', "Couldn't build the course."), 'error');
