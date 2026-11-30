@@ -150,6 +150,8 @@ const measurePlanScreen = async (page) => {
 };
 
 const env = await readPublicEnv();
+/** 끝나고 테스트 계정을 지우기 위해 모아 두는 토큰 */
+const cleanupTokens = [];
 
 /** v9.4 — 서버 계정 모드에서는 로그인 직후 닉네임·@아이디를 먼저 정한다(첫 화면을 막는다). */
 const completeProfileSetup = async (page, tag) => {
@@ -222,6 +224,7 @@ try {
   await shot(pageA, 'a_home_seed');
 
   const tokenA = await accessToken(pageA);
+  if (tokenA) cleanupTokens.push(tokenA);
 
   // 2) 일정 열기 — 390px 첫 화면 밀도·토글
   await pageA.getByText('오사카 2박 3일 먹방 여행', { exact: false }).first().click();
@@ -360,7 +363,8 @@ try {
   await ctxK.close();
 
   // 4) 닉네임 한 줄 → 바로 참여 (익명 로그인 자동)
-  const NICK = '지민';
+  // v9.4 — 닉네임은 서버에서 고유해야 하므로 실행마다 꼬리를 붙인다.
+  const NICK = `지민${String(Date.now()).slice(-6)}`;
   await nickInput.fill(NICK);
   const ctaText = (await pageB.getByTestId('share-accept-cta').innerText()).replace(/\s+/g, ' ').trim();
   record('B · CTA 가 입력한 닉네임으로 바뀜', ctaText.includes(NICK), ctaText);
@@ -371,6 +375,7 @@ try {
   const planIdB = pageB.url().split('#/plan/')[1]?.split(/[/?#]/)[0] ?? '';
   record('B · 닉네임 1줄로 바로 참여(익명 로그인 자동) → 일정 진입', planIdB === planId, `plan ${planIdB}`);
   const tokenB = await accessToken(pageB);
+  if (tokenB) cleanupTokens.push(tokenB);
   record('B · 익명 세션 자동 발급', Boolean(tokenB), tokenB ? 'token ok' : 'no token');
   await waitText(pageB, '구로몬 시장 먹거리 투어', 15000);
 
@@ -414,7 +419,7 @@ try {
   const selfA = await chipText(pageA, 'live-self-chip');
   const othersA = await pageA.getByTestId('live-guests').innerText();
   record('A · 상단 내 상태 = A 본인', selfA.includes(hostName), `${selfA} (내 이름 ${hostName})`);
-  record('A · 하단 함께하는 멤버에 B(지민) 표시', othersA.includes(NICK), othersA.replace(/\s+/g, ' ').trim());
+  record('A · 하단 함께하는 멤버에 B(닉네임) 표시', othersA.includes(NICK), othersA.replace(/\s+/g, ' ').trim());
   await shot(pageA, 'a_live_with_guest');
 
   // 8) 실시간 동기화 — B 본인 상태 → A 화면
@@ -572,6 +577,17 @@ try {
     consoleErrors: [...new Set(consoleErrors)].slice(0, 20),
   };
   await writeFile(path.join(ROOT, 'share-invite-verification.json'), JSON.stringify(summary, null, 2));
+  // 테스트 계정 정리(일정은 cascade 로 함께 사라진다) — 실사용자 데이터는 건드리지 않는다.
+  if (env.url && env.key) {
+    for (const token of cleanupTokens) {
+      await fetch(`${env.url}/rest/v1/rpc/delete_my_account`, {
+        method: 'POST',
+        headers: { apikey: env.key, Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: '{}',
+      }).catch(() => undefined);
+    }
+    console.log(`정리: 테스트 계정 ${cleanupTokens.length}개 삭제`);
+  }
   console.log(`\n${summary.passed} passed / ${summary.failed} failed`);
   if (consoleErrors.length) console.log('console errors:', [...new Set(consoleErrors)].slice(0, 10));
   await browser.close();

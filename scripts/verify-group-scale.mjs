@@ -52,7 +52,9 @@ if (!BASE) BASE = 'https://dkdzlffptm-star.github.io/moaplan';
 
 const PARTICIPANTS = 15;
 const TITLE = `단체 패키지 QA ${new Date().toISOString().slice(11, 19).replace(/:/g, '')}`;
-const nick = (index) => `참가자${String(index).padStart(2, '0')}`;
+/** 실행마다 한 번만 정해지는 꼬리 — 닉네임은 서버에서 고유해야 한다(v9.4) */
+const RUN_TAG = String(Date.now()).slice(-4);
+const nick = (index) => `참가자${String(index).padStart(2, '0')}${RUN_TAG}`;
 
 const launchOptions = { args: ['--no-sandbox', '--disable-dev-shm-usage', '--font-render-hinting=none'] };
 if (process.env.CHROME_PATH) launchOptions.executablePath = process.env.CHROME_PATH;
@@ -106,6 +108,7 @@ const tokenOf = async (page) =>
 
 const env = await readPublicEnv();
 const createdPlanIds = [];
+const joinedTokens = [];
 let ctxA = null;
 
 /** v9.4 — 서버 계정 모드에서는 로그인 직후 닉네임·@아이디를 먼저 정한다(첫 화면을 막는다). */
@@ -166,7 +169,7 @@ const createPlan = async (page, title) => {
   return planId;
 };
 
-/** 참가자 한 명이 공유 링크로 닉네임 참여 */
+/** 참가자 한 명이 공유 링크로 닉네임 참여 (토큰은 끝에서 계정을 지우려고 모아 둔다) */
 const joinAs = async (link, name, keepOpen) => {
   const ctx = await newContext();
   const page = await ctx.newPage();
@@ -176,6 +179,8 @@ const joinAs = async (link, name, keepOpen) => {
   await page.getByTestId('share-accept-cta').click();
   await page.waitForURL(/#\/plan\//, { timeout: 30000 });
   await page.waitForTimeout(1200);
+  const token = await tokenOf(page);
+  if (token) joinedTokens.push(token);
   if (!keepOpen) {
     await ctx.close();
     return null;
@@ -492,7 +497,7 @@ try {
   record('1인 일정 · 단체 보드 없이 기존 약속 라이브 유지', soloGroup === 0 && soloGuests === 1, `단체보드 ${soloGroup} · 기존 ${soloGuests}`);
   await shot(pageA, 'solo_plan');
 
-  // ── 정리: 테스트가 만든 일정 삭제 ─────────────────────────────────
+  // ── 정리: 테스트가 만든 일정·계정 삭제 ───────────────────────────────
   if (env.url && tokenA) {
     for (const id of createdPlanIds) {
       await fetch(`${env.url}/rest/v1/plans?id=eq.${id}`, {
@@ -501,6 +506,15 @@ try {
       }).catch(() => undefined);
     }
   }
+  for (const token of [...joinedTokens, tokenA]) {
+    if (!token) continue;
+    await fetch(`${env.url}/rest/v1/rpc/delete_my_account`, {
+      method: 'POST',
+      headers: { apikey: env.key, Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: '{}',
+    }).catch(() => undefined);
+  }
+  record('정리 · 테스트 계정·일정 삭제', true, `계정 ${joinedTokens.length + 1}개`);
 
   console.log(`\n=== 요약 ===`);
   console.log(`통과 ${results.filter((r) => r.ok).length} · 실패 ${results.filter((r) => !r.ok).length}`);
