@@ -3,9 +3,12 @@ import type {
   Expense,
   Member,
   NewPlanItem,
+  NoticeCheck,
   Plan,
   PlanItem,
+  PlanNotice,
   PublicTemplate,
+  SettledTransfer,
   ShareGuest,
   StashBoard,
   StashItem,
@@ -13,7 +16,7 @@ import type {
 import { buildSeed } from '../data/samples';
 import { slugify, uid } from '../lib/format';
 import { todayISO } from '../lib/date';
-import { normalizePolls } from '../lib/polls';
+import { normalizePolls, castBallot } from '../lib/polls';
 import { liveStatusOf, withLiveStatus } from '../lib/liveStatus';
 import type { AddStashInput, AuthProvider, Backend, CreatePlanInput, PlanPatch } from './types';
 
@@ -38,6 +41,8 @@ interface DemoState {
   boards: StashBoard[];
   stashes: StashItem[];
   templates: PublicTemplate[];
+  notices: PlanNotice[];
+  noticeChecks: NoticeCheck[];
 }
 
 const DEMO_ID = 'u_demo_moa';
@@ -53,6 +58,8 @@ function emptyState(): DemoState {
     boards: [],
     stashes: [],
     templates: [],
+    notices: [],
+    noticeChecks: [],
   };
 }
 
@@ -67,6 +74,10 @@ function normalizePlan(raw: Plan): Plan {
     photos: Array.isArray(raw.photos) ? raw.photos : [],
     live_status: raw.live_status ?? {},
     share_guests: Array.isArray(raw.share_guests) ? raw.share_guests : [],
+    split_settled:
+      raw.split_settled && typeof raw.split_settled === 'object' && !Array.isArray(raw.split_settled)
+        ? raw.split_settled
+        : {},
     is_public_template: Boolean(raw.is_public_template),
     clones_count: Number.isFinite(Number(raw.clones_count)) ? Number(raw.clones_count) : 0,
     cover_photo_id:
@@ -99,6 +110,16 @@ function normalizeExpense(raw: Expense): Expense {
   };
 }
 
+function normalizeMember(raw: Member): Member {
+  return {
+    ...raw,
+    role: raw.role === 'owner' || raw.role === 'guide' ? raw.role : 'member',
+    live_status: raw.live_status ?? '준비중',
+    live_updated_at: raw.live_updated_at ?? null,
+    group_tag: raw.group_tag ?? '',
+  };
+}
+
 function normalizeStash(raw: StashItem): StashItem {
   return {
     ...raw,
@@ -123,7 +144,10 @@ function readState(): DemoState {
       ...parsed,
       plans: (parsed.plans ?? []).map(normalizePlan),
       items: (parsed.items ?? []).map(normalizeItem),
+      members: (parsed.members ?? []).map(normalizeMember),
       expenses: (parsed.expenses ?? []).map(normalizeExpense),
+      notices: parsed.notices ?? [],
+      noticeChecks: parsed.noticeChecks ?? [],
       boards: parsed.boards ?? [],
       stashes: (parsed.stashes ?? []).map(normalizeStash),
       templates: (parsed.templates ?? []).map((t) => ({
@@ -263,7 +287,17 @@ function copyPlanData(
     plan_id: newId,
     likes: 0,
   }));
-  const member: Member = { id: uid('mem'), plan_id: newId, user_id: DEMO_ID, name: currentUserName(), is_me: true, is_owner: true };
+  const member: Member = {
+    id: uid('mem'),
+    plan_id: newId,
+    user_id: DEMO_ID,
+    name: currentUserName(),
+    is_me: true,
+    is_owner: true,
+    role: 'owner',
+    live_status: '준비중',
+    group_tag: '',
+  };
   writeState({
     ...state,
     plans: [...state.plans, plan],
@@ -477,7 +511,16 @@ export function createLocalBackend(): Backend {
 
     async addMember(planId, name) {
       const state = readState();
-      const member: Member = { id: uid('mem'), plan_id: planId, user_id: null, name, is_me: false };
+      const member: Member = {
+        id: uid('mem'),
+        plan_id: planId,
+        user_id: null,
+        name,
+        is_me: false,
+        role: 'member',
+        live_status: '준비중',
+        group_tag: '',
+      };
       writeState({ ...state, members: [...state.members, member] });
       return member;
     },
@@ -562,7 +605,7 @@ export function createLocalBackend(): Backend {
       const hasMember = state.members.some((m) => m.plan_id === plan.id && m.name === trimmed);
       const member: Member | null = hasMember
         ? null
-        : { id: uid('mem'), plan_id: plan.id, name: trimmed, is_me: false };
+        : { id: uid('mem'), plan_id: plan.id, name: trimmed, is_me: false, role: 'member', live_status: '준비중', group_tag: '' };
       writeState({
         ...state,
         plans: state.plans.map((p) => (p.id === plan.id ? updated : p)),
@@ -631,7 +674,16 @@ export function createLocalBackend(): Backend {
         return m;
       });
       if (!claimed && !members.some((m) => m.plan_id === plan.id && m.is_me)) {
-        members.push({ id: uid('mem'), plan_id: plan.id, user_id: DEMO_ID, name: display, is_me: true });
+        members.push({
+          id: uid('mem'),
+          plan_id: plan.id,
+          user_id: DEMO_ID,
+          name: display,
+          is_me: true,
+          role: 'member',
+          live_status: liveStatusOf(plan.live_status, [DEMO_ID]) ?? '준비중',
+          group_tag: '',
+        });
       }
       writeState({
         ...state,
@@ -663,10 +715,20 @@ export function createLocalBackend(): Backend {
       if (!plan) throw new Error('일정을 찾을 수 없어요.');
       const key = target.userId || target.name;
       const live = withLiveStatus(plan.live_status, key, target.name, status);
+      // 참여자 행이 있으면 그 행만 바꿔 15명+에서도 작은 변경 1건만 남긴다.
+      const members = state.members.map((m) =>
+        m.plan_id === planId && ((target.userId && m.user_id === target.userId) || (!target.userId && m.name === target.name))
+          ? { ...m, live_status: status, live_updated_at: new Date().toISOString() }
+          : m,
+      );
+      const hasRow = members.some(
+        (m) => m.plan_id === planId && ((target.userId && m.user_id === target.userId) || (!target.userId && m.name === target.name)),
+      );
       writeState({
         ...state,
+        members,
         plans: state.plans.map((p) =>
-          p.id === planId ? { ...p, live_status: live, updated_at: new Date().toISOString() } : p,
+          p.id === planId && !hasRow ? { ...p, live_status: live, updated_at: new Date().toISOString() } : p,
         ),
       });
       return live;
@@ -755,6 +817,137 @@ export function createLocalBackend(): Backend {
     async seedStarterPlans() {
       // 데모 모드는 첫 실행에 이미 샘플 데이터가 들어간다.
       return 0;
+    },
+
+    async listNotices(planId) {
+      const state = readState();
+      return state.notices
+        .filter((n) => n.plan_id === planId)
+        .sort((a, b) => b.created_at.localeCompare(a.created_at));
+    },
+
+    async listNoticeChecks(planId) {
+      return readState().noticeChecks.filter((c) => c.plan_id === planId);
+    },
+
+    async postNotice(planId, text, kind) {
+      const state = readState();
+      const plan = state.plans.find((p) => p.id === planId);
+      if (!plan) throw new Error('일정을 찾을 수 없어요.');
+      const me = state.members.find((m) => m.plan_id === planId && m.is_me);
+      if (!(plan.owner_id === DEMO_ID || me?.role === 'guide')) {
+        throw new Error('인솔자·가이드만 공지를 올릴 수 있어요.');
+      }
+      const trimmed = text.trim();
+      if (!trimmed) throw new Error('공지 내용을 입력해 주세요.');
+      const notice: PlanNotice = {
+        id: uid('notice'),
+        plan_id: planId,
+        kind: kind === 'check' ? 'check' : 'notice',
+        text: trimmed.slice(0, 200),
+        pinned: true,
+        created_by: DEMO_ID,
+        created_at: new Date().toISOString(),
+      };
+      writeState({ ...state, notices: [notice, ...state.notices] });
+      return notice;
+    },
+
+    async deleteNotice(planId, noticeId) {
+      const state = readState();
+      const plan = state.plans.find((p) => p.id === planId);
+      if (!plan) throw new Error('일정을 찾을 수 없어요.');
+      const me = state.members.find((m) => m.plan_id === planId && m.is_me);
+      if (!(plan.owner_id === DEMO_ID || me?.role === 'guide')) {
+        throw new Error('인솔자·가이드만 공지를 지울 수 있어요.');
+      }
+      writeState({
+        ...state,
+        notices: state.notices.filter((n) => !(n.id === noticeId && n.plan_id === planId)),
+        noticeChecks: state.noticeChecks.filter((c) => c.notice_id !== noticeId),
+      });
+    },
+
+    async toggleNoticeCheck(noticeId, userId, checked) {
+      const state = readState();
+      const notice = state.notices.find((n) => n.id === noticeId);
+      if (!notice) throw new Error('공지를 찾을 수 없어요.');
+      const plan = state.plans.find((p) => p.id === notice.plan_id);
+      const target = userId || DEMO_ID;
+      const me = state.members.find((m) => m.plan_id === notice.plan_id && m.is_me);
+      const staff = Boolean(plan && (plan.owner_id === DEMO_ID || me?.role === 'guide'));
+      if (target !== DEMO_ID && !staff) throw new Error('인솔자·가이드만 대신 체크할 수 있어요.');
+      const others = state.noticeChecks.filter((c) => !(c.notice_id === noticeId && c.user_id === target));
+      const noticeChecks = checked
+        ? [
+            ...others,
+            {
+              notice_id: noticeId,
+              plan_id: notice.plan_id,
+              user_id: target,
+              checked_by: DEMO_ID,
+              checked_at: new Date().toISOString(),
+            },
+          ]
+        : others;
+      writeState({ ...state, noticeChecks });
+    },
+
+    async setMemberRole(planId, userId, role) {
+      const state = readState();
+      const plan = state.plans.find((p) => p.id === planId);
+      if (!plan) throw new Error('일정을 찾을 수 없어요.');
+      if (plan.owner_id !== DEMO_ID) throw new Error('주최자만 가이드를 지정할 수 있어요.');
+      const members = state.members.map((m) =>
+        m.plan_id === planId && m.user_id === userId && m.role !== 'owner' ? { ...m, role } : m,
+      );
+      writeState({ ...state, members });
+    },
+
+    async setMemberGroup(planId, userId, tag) {
+      const state = readState();
+      const plan = state.plans.find((p) => p.id === planId);
+      if (!plan) throw new Error('일정을 찾을 수 없어요.');
+      const me = state.members.find((m) => m.plan_id === planId && m.is_me);
+      if (!(plan.owner_id === DEMO_ID || me?.role === 'guide')) {
+        throw new Error('인솔자·가이드만 조를 지정할 수 있어요.');
+      }
+      const members = state.members.map((m) =>
+        m.plan_id === planId && m.user_id === userId ? { ...m, group_tag: tag.trim().slice(0, 12) } : m,
+      );
+      writeState({ ...state, members });
+    },
+
+    async setTransferSettled(planId, key, done) {
+      const state = readState();
+      const plan = state.plans.find((p) => p.id === planId);
+      if (!plan) throw new Error('일정을 찾을 수 없어요.');
+      const next: Record<string, SettledTransfer> = { ...(plan.split_settled ?? {}) };
+      if (done) next[key] = { done_at: new Date().toISOString(), by: DEMO_ID };
+      else delete next[key];
+      writeState({
+        ...state,
+        plans: state.plans.map((p) =>
+          p.id === planId ? { ...p, split_settled: next, updated_at: new Date().toISOString() } : p,
+        ),
+      });
+      return next;
+    },
+
+    async votePoll(planId, pollId, voter, optionIds) {
+      const state = readState();
+      const plan = state.plans.find((p) => p.id === planId);
+      if (!plan) throw new Error('일정을 찾을 수 없어요.');
+      const polls = (plan.polls ?? []).map((poll) =>
+        poll.id === pollId ? castBallot(poll, voter, optionIds) : poll,
+      );
+      writeState({
+        ...state,
+        plans: state.plans.map((p) =>
+          p.id === planId ? { ...p, polls, updated_at: new Date().toISOString() } : p,
+        ),
+      });
+      return polls;
     },
 
     async listExpenses(planId) {

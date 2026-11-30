@@ -28,7 +28,7 @@ import {
   Trash2,
   TriangleAlert,
 } from 'lucide-react';
-import { CATEGORY_META, type Plan, type PlanItem } from '../../types';
+import { CATEGORY_META, type Plan, type PlanItem, type PlanNotice, type NoticeCheck } from '../../types';
 import type { Voter } from '../../lib/polls';
 import { won, wonCompact } from '../../lib/format';
 import { coordOf, distanceLabel, haversineKm, isClosedOnDay, weekdayKo } from '../../lib/geo';
@@ -37,6 +37,7 @@ import { RouteMap } from './RouteMap';
 import { FlightCards, PinnedInfoCard } from './FlightCards';
 import { PollCards } from './PollCard';
 import { LiveBar } from './LiveBar';
+import { NoticeStrip } from './NoticeStrip';
 import type { LivePerson } from '../../lib/liveStatus';
 
 function mapUrl(kind: 'kakao' | 'google', query: string, coords?: { lat: number; lng: number } | null): string {
@@ -73,6 +74,16 @@ interface TimelineActions {
   onCycleGuest: (guestId: string) => void;
   onToggleLive: () => void;
   onToggleMap: () => void;
+  /** 단체(7명+) — 요약·명단·공지 */
+  isGroup: boolean;
+  isStaff: boolean;
+  groupTotal: number;
+  notices: PlanNotice[];
+  noticeChecks: NoticeCheck[];
+  onOpenGroup: () => void;
+  onToggleNoticeCheck: (noticeId: string, userId: string | null, checked: boolean) => void;
+  myUserId: string;
+  myName: string;
 }
 
 function SortableItem({
@@ -331,6 +342,27 @@ export function TimelineTab({
           onCycleSelf={actions.onCycleSelf}
           onCycleOther={actions.onCycleOther}
           onShift={actions.onShift}
+          groupTotal={actions.groupTotal}
+          onOpenRoster={actions.onOpenGroup}
+        />
+      )}
+
+      {/* 단체 공지·인원 체크 — 공지가 있거나 인솔자·가이드가 단체 일정이면 맨 위에 한 줄 */}
+      {(actions.notices.length > 0 || (actions.isGroup && actions.isStaff)) && (
+        <NoticeStrip
+          notices={actions.notices}
+          checks={actions.noticeChecks}
+          people={[
+            { userId: actions.myUserId, name: actions.myName },
+            ...liveOthers
+              .filter((person) => person.userId)
+              .map((person) => ({ userId: person.userId, name: person.name })),
+          ]}
+          myUserId={actions.myUserId}
+          isStaff={actions.isStaff}
+          isGroup={actions.isGroup}
+          onOpenBoard={actions.onOpenGroup}
+          onToggleCheck={actions.onToggleNoticeCheck}
         />
       )}
 

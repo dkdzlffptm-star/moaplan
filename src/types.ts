@@ -155,6 +155,8 @@ export interface Plan {
   share_guests?: ShareGuest[];
   /** 공유 링크 미리보기(수락 전)로 받은 일정 — 민감정보가 빠져 있다 */
   is_preview?: boolean;
+  /** 정산 송금 완료 상태(15명+ 총무 관리) — 기기 로컬이 아니라 일정에 함께 저장된다 */
+  split_settled?: Record<string, SettledTransfer>;
   /** 공개 코스 템플릿으로 발행됨 */
   is_public_template: boolean;
   clones_count: number;
@@ -171,6 +173,40 @@ export interface Member {
   is_me: boolean;
   /** 일정을 만든 사람(주최자) 여부 */
   is_owner?: boolean;
+  /** owner(인솔자·방장) / guide(가이드·총무) / member(참가자) */
+  role?: 'owner' | 'guide' | 'member';
+  /** 이 사람의 약속 라이브 상태 — 준비중/출발함/도착완료 (15명+에서도 이 행만 갱신) */
+  live_status?: string;
+  live_updated_at?: string | null;
+  /** 조·호차 태그 (예: 1호차, A조) — 동명이인 구분과 단체 이동에 쓴다 */
+  group_tag?: string;
+}
+
+/** 인솔자·가이드가 띄우는 단체 공지와 인원 체크(출석·버스 탑승) */
+export interface PlanNotice {
+  id: string;
+  plan_id: string;
+  /** notice = 공지 / check = 인원 체크(참가자 1탭 확인) */
+  kind: 'notice' | 'check';
+  text: string;
+  pinned: boolean;
+  created_by?: string | null;
+  created_at: string;
+}
+
+/** 공지·인원 체크를 확인한 참여자 1명 */
+export interface NoticeCheck {
+  notice_id: string;
+  plan_id: string;
+  user_id: string;
+  checked_by?: string | null;
+  checked_at: string;
+}
+
+/** 정산 송금 완료(일정 공유 상태) — 키는 "보내는 참여자 id>받는 참여자 id" */
+export interface SettledTransfer {
+  done_at?: string;
+  by?: string | null;
 }
 
 export interface PlanItem {

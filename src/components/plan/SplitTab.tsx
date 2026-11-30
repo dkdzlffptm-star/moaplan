@@ -5,9 +5,10 @@ import { useToast } from '../ui/Toast';
 import { Sheet } from '../ui/Sheet';
 import { Modal } from '../ui/Modal';
 import { settleExpenses, validateExactSplit } from '../../lib/settlement';
+import { GROUP_MIN, transferKey } from '../../lib/group';
 import { EXPENSE_CATEGORY_META, CURRENCY_RATES } from '../../types';
 import { ReceiptScanSheet } from './ReceiptScanSheet';
-import { copyText, won } from '../../lib/format';
+import { copyText, won, wonCompact } from '../../lib/format';
 import { useTranslate } from '../../lib/i18n';
 import type { Expense, Member, Plan } from '../../types';
 
@@ -49,29 +50,10 @@ export function SplitTab({ plan, onPlanChanged }: { plan: Plan; onPlanChanged?: 
   const [accountOpen, setAccountOpen] = useState(false);
   const [account, setAccount] = useState('');
   const [accountInput, setAccountInput] = useState('');
-  /** 이 기기에서 '송금 완료'로 표시한 이체 (서버 동기화 전 임시 상태) */
-  const [doneKeys, setDoneKeys] = useState<string[]>([]);
-  const doneStorageKey = `moaplan.split.done.${plan.id}`;
-
-  useEffect(() => {
-    try {
-      const raw = localStorage.getItem(doneStorageKey);
-      setDoneKeys(raw ? (JSON.parse(raw) as string[]) : []);
-    } catch {
-      setDoneKeys([]);
-    }
-    setAccount(localStorage.getItem('moaplan.split.account') ?? '');
-  }, [doneStorageKey]);
-
-  const toggleDone = (key: string) => {
-    const next = doneKeys.includes(key) ? doneKeys.filter((k) => k !== key) : [...doneKeys, key];
-    setDoneKeys(next);
-    try {
-      localStorage.setItem(doneStorageKey, JSON.stringify(next));
-    } catch {
-      /* 저장 공간이 없으면 화면 상태만 유지 */
-    }
-  };
+  /** 단체(7명+): 미정산만 보기 · 참여자별 잔액 펼치기 */
+  const [pendingOnly, setPendingOnly] = useState(false);
+  const [showBalances, setShowBalances] = useState(false);
+  const [balanceOnly, setBalanceOnly] = useState(true);
 
   const saveAccount = () => {
     const value = accountInput.trim();
@@ -96,6 +78,7 @@ export function SplitTab({ plan, onPlanChanged }: { plan: Plan; onPlanChanged?: 
       const [m, e] = await Promise.all([db.listMembers(plan.id), db.listExpenses(plan.id)]);
       setMembers(m);
       setExpenses(e);
+      setAccount(localStorage.getItem('moaplan.split.account') ?? '');
     } catch (error) {
       toast.show(error instanceof Error ? error.message : tr('정산 정보를 불러오지 못했어요.', "Couldn't load the split."), 'error');
     } finally {
@@ -108,6 +91,40 @@ export function SplitTab({ plan, onPlanChanged }: { plan: Plan; onPlanChanged?: 
   }, [load]);
 
   const settlement = useMemo(() => settleExpenses(expenses, members), [expenses, members]);
+  /** 단체(7명+) — 송금 완료는 기기 로컬이 아니라 일정 공유 상태(plan.split_settled)로 관리한다. */
+  const isGroup = members.length >= GROUP_MIN;
+  const settled = plan.split_settled ?? {};
+  const isSettled = (fromId: string, toId: string) => Boolean(settled[transferKey(fromId, toId)]);
+  const pendingTransfers = settlement.transfers.filter((t) => !isSettled(t.from_id, t.to_id));
+  const doneCount = settlement.transfers.length - pendingTransfers.length;
+  const pendingAmount = pendingTransfers.reduce((sum, t) => sum + t.amount, 0);
+  const pendingPayers = [...new Set(pendingTransfers.map((t) => t.from_name))];
+  const unsettledMembers = members.filter((m) => Math.abs(settlement.balance[m.id] ?? 0) > 0.5);
+  const shownTransfers = pendingOnly ? pendingTransfers : settlement.transfers;
+
+  const toggleDone = async (fromId: string, toId: string) => {
+    const key = transferKey(fromId, toId);
+    try {
+      const next = await db.setTransferSettled(plan.id, key, !settled[key]);
+      onPlanChanged?.({ ...plan, split_settled: next });
+    } catch (error) {
+      toast.show(error instanceof Error ? error.message : tr('송금 상태를 저장하지 못했어요.', "Couldn't save the transfer status."), 'error');
+    }
+  };
+
+  const copyPending = async () => {
+    if (pendingTransfers.length === 0) {
+      toast.show(tr('미정산이 없어요 🎉', 'Nothing pending 🎉'));
+      return;
+    }
+    const lines = pendingTransfers.map((t) => `· ${t.from_name} → ${t.to_name} ${won(t.amount)}`);
+    const text = `[${plan.title}] 미정산 ${pendingTransfers.length}건 · ${won(pendingAmount)}\n${lines.join('\n')}`;
+    const ok = await copyText(text);
+    toast.show(
+      ok ? tr('미정산 명단을 복사했어요. 총무가 카톡에 붙여넣을 수 있어요.', 'Pending transfers copied for the treasurer.') : tr('복사에 실패했어요.', 'Copy failed.'),
+      ok ? 'success' : 'error',
+    );
+  };
   const budget = Number(plan.budget_krw) || 0;
   const usedPct = budget > 0 ? Math.min(100, Math.round((settlement.total / budget) * 100)) : 0;
   const over = budget > 0 && settlement.total > budget;
@@ -248,11 +265,114 @@ export function SplitTab({ plan, onPlanChanged }: { plan: Plan; onPlanChanged?: 
         </div>
 
         <div className="p-4">
+          {isGroup && (
+            <div className="mb-3 rounded-2xl border border-[#E9EDF2] bg-[#FBFCFD] p-3" data-testid="split-group-summary">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="flex items-center gap-1.5 text-[13px] font-extrabold text-ink">
+                  <Users size={14} className="text-brand" /> {tr('총무 정산 요약', 'Treasurer summary')}
+                </h3>
+                <span className="rounded-full bg-[#F2F4F6] px-2 py-0.5 text-[10px] font-bold text-ink-soft">
+                  {tr('{n}명', '{n} people', { n: members.length })}
+                </span>
+              </div>
+              <div className="mt-2 grid grid-cols-3 gap-1.5 text-center">
+                <div className="rounded-xl bg-white py-1.5">
+                  <p className="text-[13px] font-extrabold text-ink">{won(settlement.per_person)}</p>
+                  <p className="text-[9.5px] font-bold text-ink-faint">{tr('1인당', 'Per person')}</p>
+                </div>
+                <div className="rounded-xl bg-white py-1.5">
+                  <p className="text-[13px] font-extrabold text-[#0F8A4B]">{doneCount}/{settlement.transfers.length}</p>
+                  <p className="text-[9.5px] font-bold text-[#0F8A4B]">{tr('송금 완료', 'Settled')}</p>
+                </div>
+                <div className="rounded-xl bg-white py-1.5">
+                  <p className="text-[13px] font-extrabold text-[#D14343]">{won(pendingAmount)}</p>
+                  <p className="text-[9.5px] font-bold text-[#D14343]">{tr('미정산', 'Pending')}</p>
+                </div>
+              </div>
+              <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-[#E9EDF2]">
+                <span
+                  className="block h-full rounded-full bg-[#0F8A4B]"
+                  style={{ width: `${settlement.transfers.length > 0 ? Math.round((doneCount / settlement.transfers.length) * 100) : 0}%` }}
+                />
+              </div>
+              <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={copyPending}
+                  className="flex items-center gap-1 rounded-lg bg-white px-2 py-1 text-[10.5px] font-bold text-ink-soft shadow-sm"
+                  data-testid="split-copy-pending"
+                >
+                  <Copy size={10} /> {tr('미정산 {n}명 복사', 'Copy {n} pending', { n: pendingPayers.length })}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowBalances((v) => !v)}
+                  className="ml-auto text-[10.5px] font-bold text-brand"
+                  data-testid="split-balances-toggle"
+                >
+                  {showBalances ? tr('참여자별 접기', 'Hide members') : tr('참여자별 낸 돈·잔액', 'Member balances')}
+                </button>
+              </div>
+              {showBalances && (
+                <div className="mt-2 rounded-xl bg-white p-2" data-testid="split-balance-table">
+                  <div className="mb-1 flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => setBalanceOnly(true)}
+                      className={`rounded-md px-2 py-0.5 text-[10px] font-bold ${balanceOnly ? 'bg-[#FFF1F2] text-[#D14343]' : 'bg-[#F2F4F6] text-ink-soft'}`}
+                    >
+                      {tr('미정산 {n}', 'Pending {n}', { n: unsettledMembers.length })}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setBalanceOnly(false)}
+                      className={`rounded-md px-2 py-0.5 text-[10px] font-bold ${!balanceOnly ? 'bg-ink text-white' : 'bg-[#F2F4F6] text-ink-soft'}`}
+                    >
+                      {tr('전체 {n}', 'All {n}', { n: members.length })}
+                    </button>
+                  </div>
+                  <div className="max-h-52 divide-y divide-[#F2F4F6] overflow-y-auto">
+                    {(balanceOnly ? unsettledMembers : members).map((m, idx) => {
+                      const balance = settlement.balance[m.id] ?? 0;
+                      return (
+                        <div key={m.id} className="flex items-center gap-1.5 py-1.5 text-[11px]" data-testid="split-balance-row">
+                          <Avatar name={m.name} size={18} index={colorIndex(m.id)} />
+                          <span className="min-w-0 flex-1 truncate font-semibold text-ink">{m.name}</span>
+                          <span className="shrink-0 text-[10px] text-ink-faint">{tr('냄', 'paid')} {wonCompact(settlement.paid[m.id] ?? 0)}</span>
+                          <span className="shrink-0 text-[10px] text-ink-faint">{tr('부담', 'share')} {wonCompact(settlement.share[m.id] ?? 0)}</span>
+                          <span className={`shrink-0 font-extrabold ${balance < -0.5 ? 'text-[#D14343]' : balance > 0.5 ? 'text-[#0F8A4B]' : 'text-ink-faint'}`}>
+                            {balance > 0.5 ? '+' : ''}{wonCompact(Math.round(balance))}
+                          </span>
+                          {idx < 0 ? null : null}
+                        </div>
+                      );
+                    })}
+                    {(balanceOnly ? unsettledMembers : members).length === 0 && (
+                      <p className="py-3 text-center text-[11px] text-ink-faint">{tr('모두 정산됐어요 🎉', 'Everyone is settled 🎉')}</p>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
           <div className="flex items-center justify-between">
             <h3 className="flex items-center gap-1.5 text-[13.5px] font-bold text-ink">
               <Receipt size={15} className="text-brand" /> {tr('최소 이체로 정산', 'Settle with fewest transfers')}
             </h3>
             <div className="flex items-center gap-1">
+              {isGroup && settlement.transfers.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setPendingOnly((v) => !v)}
+                  className={`flex items-center gap-1 rounded-lg px-2 py-1.5 text-[10.5px] font-bold ${
+                    pendingOnly ? 'bg-[#FFF1F2] text-[#D14343]' : 'bg-[#F2F4F6] text-ink-soft'
+                  }`}
+                  aria-pressed={pendingOnly}
+                  data-testid="split-pending-filter"
+                >
+                  {pendingOnly ? tr('미정산 {n}건', '{n} pending', { n: pendingTransfers.length }) : tr('미정산만', 'Pending only')}
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => {
@@ -275,17 +395,19 @@ export function SplitTab({ plan, onPlanChanged }: { plan: Plan; onPlanChanged?: 
             </div>
           </div>
 
-          {settlement.transfers.length === 0 ? (
+          {shownTransfers.length === 0 ? (
             <p className="mt-3 rounded-xl bg-[#F7F8FA] p-3 text-center text-[12px] leading-relaxed text-ink-mute">
-              {expenses.length === 0
-                ? tr('지출을 추가하면 누가 누구에게 얼마 보낼지 자동으로 계산해 드려요.', 'Add an expense and we work out who pays whom.')
-                : tr('서로 낼 돈이 같아서 정산할 금액이 없어요. 🎉', 'Everyone is even — nothing to settle. 🎉')}
+              {pendingOnly && settlement.transfers.length > 0
+                ? tr('미정산이 없어요. 모두 송금 완료! 🎉', 'Nothing pending — everyone has paid 🎉')
+                : expenses.length === 0
+                  ? tr('지출을 추가하면 누가 누구에게 얼마 보낼지 자동으로 계산해 드려요.', 'Add an expense and we work out who pays whom.')
+                  : tr('서로 낼 돈이 같아서 정산할 금액이 없어요. 🎉', 'Everyone is even — nothing to settle. 🎉')}
             </p>
           ) : (
             <div className="mt-2 divide-y divide-[#F2F4F6]">
-              {settlement.transfers.map((t) => {
-                const key = `${t.from_id}-${t.to_id}`;
-                const done = doneKeys.includes(key);
+              {shownTransfers.map((t) => {
+                const key = transferKey(t.from_id, t.to_id);
+                const done = isSettled(t.from_id, t.to_id);
                 return (
                   <div key={key} className={`flex items-center gap-2 py-2.5 ${done ? 'opacity-60' : ''}`}>
                     <Avatar name={t.from_name} index={colorIndex(t.from_id)} />
@@ -296,7 +418,7 @@ export function SplitTab({ plan, onPlanChanged }: { plan: Plan; onPlanChanged?: 
                     <span className="ml-auto text-[13.5px] font-extrabold text-brand">{won(t.amount)}</span>
                     <button
                       type="button"
-                      onClick={() => toggleDone(key)}
+                      onClick={() => void toggleDone(t.from_id, t.to_id)}
                       aria-pressed={done}
                       className={`shrink-0 rounded-lg px-2 py-1.5 text-[10.5px] font-bold ${
                         done ? 'bg-[#E8F7EF] text-[#0F8A4B]' : 'bg-[#F2F4F6] text-ink-soft'
@@ -313,7 +435,7 @@ export function SplitTab({ plan, onPlanChanged }: { plan: Plan; onPlanChanged?: 
 
           <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-[#F2F4F6] pt-3">
             <Users size={13} className="text-ink-mute" />
-            {members.map((m, idx) => (
+            {(isGroup ? members.slice(0, 6) : members).map((m, idx) => (
               <button
                 key={m.id}
                 type="button"
@@ -332,6 +454,11 @@ export function SplitTab({ plan, onPlanChanged }: { plan: Plan; onPlanChanged?: 
                 <Pencil size={9} className="text-ink-faint" />
               </button>
             ))}
+            {isGroup && members.length > 6 && (
+              <span className="rounded-full bg-[#F2F4F6] px-2 py-1 text-[10.5px] font-bold text-ink-soft">
+                {tr('외 {n}명', '+{n}', { n: members.length - 6 })}
+              </span>
+            )}
             <button
               type="button"
               onClick={() => setMemberOpen(true)}

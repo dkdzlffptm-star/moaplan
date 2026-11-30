@@ -28,6 +28,7 @@ import { BulkReorderSheet } from './BulkReorderSheet';
 import { FlightSheet } from './FlightCards';
 import { PinnedSheet } from './FlightCards';
 import { PollSheet } from './PollCard';
+import { GroupBoardSheet, type RosterPerson } from './GroupBoardSheet';
 import { PlanBSheet } from './PlanBSheet';
 import { VoucherSheet, VoucherWalletSheet } from './VoucherSheet';
 import { PrintSummarySheet } from './PrintSummarySheet';
@@ -42,14 +43,15 @@ import { supabase } from '../../services/supabaseClient';
 import { normalizePlan } from '../../services/supabaseBackend';
 import { addDays, dayCount, formatRange, formatShort } from '../../lib/date';
 import { addMinutes, copyText } from '../../lib/format';
-import { castBallot, pollWinner } from '../../lib/polls';
+import { pollWinner } from '../../lib/polls';
 import { navigate, shareUrl } from '../../lib/router';
 import { encodeShareSnapshot } from '../../lib/sharePayload';
 import { usePro } from '../../lib/pro';
 import { t, useLang, useTranslate } from '../../lib/i18n';
 import { GUEST_TO_LIVE, liveStatusOf, nextLiveState, type LivePerson } from '../../lib/liveStatus';
+import { isGroupSize, toRosterPeople } from '../../lib/group';
 import { GUEST_STATUS_META } from '../../types';
-import type { AppUser, Expense, Member, Plan, PlanItem, PlanPhoto, Voucher } from '../../types';
+import type { AppUser, Expense, Member, NoticeCheck, Plan, PlanItem, PlanNotice, PlanPhoto, Voucher } from '../../types';
 import type { PlanPatch } from '../../services/types';
 
 type SubTab = 'timeline' | 'checklist' | 'split' | 'photobook';
@@ -70,6 +72,12 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
   const [items, setItems] = useState<PlanItem[]>([]);
   const [members, setMembers] = useState<Member[]>([]);
   const [expenses, setExpenses] = useState<Expense[]>([]);
+  const [notices, setNotices] = useState<PlanNotice[]>([]);
+  const [noticeChecks, setNoticeChecks] = useState<NoticeCheck[]>([]);
+  /** 단체(7명+) 명단·공지 시트 */
+  const [groupOpen, setGroupOpen] = useState(false);
+  /** Realtime 구독이 정상이면 15초 폴링을 멈춘다(단체 15명+ DB 부하 절감) */
+  const [rtHealthy, setRtHealthy] = useState(false);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
   const [day, setDay] = useState(1);
@@ -117,16 +125,20 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
         return;
       }
       setPlan(found);
-      const [rawList, memberList, expenseList] = await Promise.all([
+      const [rawList, memberList, expenseList, noticeList, checkList] = await Promise.all([
         db.listItems(planId),
         db.listMembers(planId),
         db.listExpenses(planId),
+        db.listNotices(planId),
+        db.listNoticeChecks(planId),
       ]);
       // 실행 취소 대기(5초) 중인 항목은 새로고침해도 되살리지 않는다.
       const list = rawList.filter((item) => !pendingDeletes.current.has(item.id));
       setItems(list);
       setMembers(memberList);
       setExpenses(expenseList);
+      setNotices(noticeList);
+      setNoticeChecks(checkList);
     } catch (error) {
       toast.show(error instanceof Error ? error.message : '일정을 불러오지 못했어요.', 'error');
     } finally {
@@ -139,7 +151,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
   }, [load]);
 
   // 공유 지인의 참여/상태 변화를 실시간에 가깝게 반영한다.
-  // (다른 탭의 storage 이벤트 + 15초 주기 갱신)
+  // (데모: 다른 탭의 storage 이벤트 / 실서버: Realtime이 끊겼을 때만 30초 폴링)
   useEffect(() => {
     const onStorage = (event: StorageEvent) => {
       // 삭제 실행 취소 대기 중에는 새로고침하지 않는다(지운 카드가 되살아나지 않도록).
@@ -147,14 +159,20 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
       if (!event.key || event.key.startsWith('moaplan.demo.state')) void load();
     };
     window.addEventListener('storage', onStorage);
-    const timer = window.setInterval(() => {
-      if (document.visibilityState === 'visible' && pendingDeletes.current.size === 0) void load();
-    }, 15000);
     return () => {
       window.removeEventListener('storage', onStorage);
-      window.clearInterval(timer);
     };
   }, [load]);
+
+  useEffect(() => {
+    // 실서버에서 Realtime이 붙어 있으면 폴링하지 않는다 — 15명+ 단체의 불필요한 DB 조회를 막는다.
+    if (dataMode === 'supabase' && rtHealthy) return;
+    const period = dataMode === 'supabase' ? 30000 : 15000;
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === 'visible' && pendingDeletes.current.size === 0) void load();
+    }, period);
+    return () => window.clearInterval(timer);
+  }, [load, rtHealthy]);
 
   // 화면을 떠나면 대기 중인 삭제를 바로 저장한다(되살아남 방지).
   useEffect(() => {
@@ -184,6 +202,14 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
     const refreshMembers = () => {
       void db.listMembers(planId).then(setMembers).catch(() => undefined);
     };
+    const refreshNotices = () => {
+      void Promise.all([db.listNotices(planId), db.listNoticeChecks(planId)])
+        .then(([nextNotices, nextChecks]) => {
+          setNotices(nextNotices);
+          setNoticeChecks(nextChecks);
+        })
+        .catch(() => undefined);
+    };
     const later = (fn: () => void) => {
       window.clearTimeout(timer);
       timer = window.setTimeout(fn, 250);
@@ -211,10 +237,23 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
         { event: '*', schema: 'public', table: 'plan_members', filter: `plan_id=eq.${planId}` },
         () => later(refreshMembers),
       )
-      .subscribe();
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'plan_notices', filter: `plan_id=eq.${planId}` },
+        () => later(refreshNotices),
+      )
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'plan_notice_checks', filter: `plan_id=eq.${planId}` },
+        () => later(refreshNotices),
+      )
+      .subscribe((status) => {
+        setRtHealthy(status === 'SUBSCRIBED');
+      });
 
     return () => {
       window.clearTimeout(timer);
+      setRtHealthy(false);
       void client.removeChannel(channel);
     };
   }, [planId]);
@@ -258,7 +297,8 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
       const guest = guestByName.get(member.name);
       const key = member.user_id || member.name;
       const status =
-        liveStatusOf(plan?.live_status, [member.user_id, member.name]) ??
+        (member.user_id ? member.live_status : undefined) ||
+        liveStatusOf(plan?.live_status, [member.user_id, member.name]) ||
         (guest ? GUEST_TO_LIVE[guest.status] : '준비중');
       return {
         key,
@@ -266,6 +306,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
         name: member.name,
         isMe: Boolean(member.is_me) || (!selfMember && member.name === user.name),
         status,
+        groupTag: member.group_tag ?? '',
         guest,
       };
     });
@@ -286,6 +327,25 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
   }, [members, plan, user.name]);
   const liveSelf = useMemo(() => livePeople.find((person) => person.isMe) ?? null, [livePeople]);
   const liveOthers = useMemo(() => livePeople.filter((person) => !person.isMe), [livePeople]);
+  /** 인솔자·가이드 — 공지·인원 체크·남의 상태 변경을 할 수 있다 */
+  const isStaff = useMemo(
+    () => isOwner || members.some((member) => member.is_me && member.role === 'guide'),
+    [isOwner, members],
+  );
+  /** 명단·공지 시트에 보이는 사람 단위 목록 */
+  const rosterPeople: RosterPerson[] = useMemo(() => {
+    const rows = toRosterPeople(livePeople, members);
+    return rows.map((person) => ({
+      key: person.key,
+      userId: person.userId,
+      name: person.name,
+      status: person.status,
+      isMe: person.isMe,
+      role: person.isMe && isOwner ? 'owner' : person.role,
+      groupTag: person.groupTag,
+    }));
+  }, [livePeople, members, isOwner]);
+  const isGroup = isGroupSize(rosterPeople.length);
   const participants = useMemo(() => {
     const names = [...members.map((m) => m.name), ...(plan?.share_guests ?? []).map((g) => g.name)];
     return [...new Set(names.filter(Boolean))];
@@ -495,12 +555,22 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
         // 행 전체를 덮어쓰지 않고 이 사람 상태만 서버에서 갱신한다(서로의 상태를 지우지 않도록).
         const live = await db.setLiveStatus(plan.id, { userId: person.userId ?? null, name: person.name }, next);
         setPlan((prev) => (prev ? { ...prev, live_status: live } : prev));
+        // 참여자 행(라이브 상태)도 화면에 바로 반영한다.
+        setMembers((prev) =>
+          prev.map((member) =>
+            member.plan_id === plan.id &&
+            ((person.userId && member.user_id === person.userId) || (!person.userId && member.name === person.name))
+              ? { ...member, live_status: next, live_updated_at: new Date().toISOString() }
+              : member,
+          ),
+        );
       } catch (error) {
         toast.show(error instanceof Error ? error.message : '상태를 바꾸지 못했어요.', 'error');
       }
     })();
-    // 이름만 등록된 지인은 초대 목록의 상태도 같이 옮겨 준다.
-    if (person.guest) cycleGuest(person.guest.id);
+    // 이름만 등록된 지인(계정 없는 초대)은 초대 목록의 상태도 같이 옮겨 준다.
+    // (계정이 있는 참여자는 plan_members 행만 바뀌어 plans 행 브로드캐스트가 없다.)
+    if (person.guest && !person.userId) cycleGuest(person.guest.id);
     toast.show(`${person.isMe ? '내' : `${person.name}님`} 상태: ${next}`);
   };
 
@@ -512,12 +582,18 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
       toast.show(tr('마감된 투표예요. 다시 열린 뒤 투표할 수 있어요.', 'This poll is closed. Vote again after it reopens.'), 'error');
       return;
     }
-    const polls = (plan.polls ?? []).map((poll) =>
-      poll.id === pollId ? castBallot(poll, pollVoter, optionIds) : poll,
-    );
-    void patchPlan({ polls });
     const picked = target.options.filter((option) => optionIds.includes(option.id)).map((option) => option.name);
     toast.show(`${picked.join(', ') || '선택'} · 투표를 저장했어요. (1인 1표)`, 'success');
+    // 15명+ 동시 투표에서 표가 유실되지 않도록 서버에서 원자적으로 합친다.
+    void (async () => {
+      try {
+        const polls = await db.votePoll(plan.id, pollId, { id: pollVoter.id, name: pollVoter.name }, optionIds);
+        setPlan((prev) => (prev ? { ...prev, polls } : prev));
+      } catch (error) {
+        toast.show(error instanceof Error ? error.message : tr('투표를 저장하지 못했어요.', "Couldn't save the vote."), 'error');
+        await load();
+      }
+    })();
   };
 
   const togglePollClosed = (pollId: string, closed: boolean) => {
@@ -770,6 +846,79 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
     }
   };
 
+  /** 인솔자·가이드 → 참여자: 조·호차 태그 */
+  const setMemberTag = async (userId: string, tag: string) => {
+    if (!plan) return;
+    setMembers((prev) => prev.map((member) => (member.user_id === userId ? { ...member, group_tag: tag } : member)));
+    try {
+      await db.setMemberGroup(plan.id, userId, tag);
+    } catch (error) {
+      toast.show(error instanceof Error ? error.message : '조를 저장하지 못했어요.', 'error');
+      await load();
+    }
+  };
+
+  /** 주최자 → 가이드(부인솔자) 지정 */
+  const setMemberRole = async (userId: string, role: 'guide' | 'member') => {
+    if (!plan) return;
+    try {
+      await db.setMemberRole(plan.id, userId, role);
+      await load();
+      toast.show(
+        role === 'guide'
+          ? tr('가이드로 지정했어요. 공지·인원 체크를 함께 맡을 수 있어요.', 'Now a guide — they can post notices and check people in.')
+          : tr('가이드에서 해제했어요.', 'Guide role removed.'),
+        'success',
+      );
+    } catch (error) {
+      toast.show(error instanceof Error ? error.message : '역할을 바꾸지 못했어요.', 'error');
+    }
+  };
+
+  /** 단체 공지·인원 체크 올리기 */
+  const postNotice = async (text: string, kind: 'notice' | 'check'): Promise<boolean> => {
+    if (!plan) return false;
+    try {
+      const notice = await db.postNotice(plan.id, text, kind);
+      setNotices((prev) => [notice, ...prev]);
+      return true;
+    } catch (error) {
+      toast.show(error instanceof Error ? error.message : tr('공지를 올리지 못했어요.', "Couldn't post the notice."), 'error');
+      return false;
+    }
+  };
+
+  const removeNotice = async (noticeId: string) => {
+    if (!plan) return;
+    const previous = notices;
+    setNotices((prev) => prev.filter((notice) => notice.id !== noticeId));
+    setNoticeChecks((prev) => prev.filter((check) => check.notice_id !== noticeId));
+    try {
+      await db.deleteNotice(plan.id, noticeId);
+    } catch (error) {
+      setNotices(previous);
+      toast.show(error instanceof Error ? error.message : tr('공지를 지우지 못했어요.', "Couldn't delete the notice."), 'error');
+    }
+  };
+
+  /** 공지 확인·인원 체크 — userId 를 주면 인솔자·가이드의 대리 체크 */
+  const toggleNoticeCheck = (noticeId: string, userId: string | null, checked: boolean) => {
+    const target = userId ?? user.id;
+    const previous = noticeChecks;
+    setNoticeChecks((prev) => {
+      const rest = prev.filter((check) => !(check.notice_id === noticeId && check.user_id === target));
+      if (!checked) return rest;
+      return [
+        ...rest,
+        { notice_id: noticeId, plan_id: planId, user_id: target, checked_by: user.id, checked_at: new Date().toISOString() },
+      ];
+    });
+    void db.toggleNoticeCheck(noticeId, userId, checked).catch((error) => {
+      setNoticeChecks(previous);
+      toast.show(error instanceof Error ? error.message : tr('체크를 저장하지 못했어요.', "Couldn't save the check."), 'error');
+    });
+  };
+
   if (notFound) {
     return (
       <div className="app-shell items-center justify-center px-6">
@@ -830,6 +979,16 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
     onCycleGuest: cycleGuest,
     onToggleLive: () => setShowLive((v) => !v),
     onToggleMap: () => setShowMap((v) => !v),
+    // 단체(7명+) 명단·공지
+    isGroup,
+    isStaff,
+    groupTotal: rosterPeople.length,
+    notices,
+    noticeChecks,
+    onOpenGroup: () => setGroupOpen(true),
+    onToggleNoticeCheck: toggleNoticeCheck,
+    myUserId: user.id,
+    myName: me.name,
   };
 
   return (
@@ -841,7 +1000,14 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
           </button>
           <div className="min-w-0 flex-1 px-1">
             <h1 className="truncate text-[16px] font-extrabold tracking-tight text-ink">{plan.title}</h1>
-            <p className="truncate text-[11px] text-ink-mute">{formatRange(plan.start_date, plan.end_date)}</p>
+            <p className="truncate text-[11px] text-ink-mute">
+              {formatRange(plan.start_date, plan.end_date)}
+              {isGroup && (
+                <span className="ml-1 font-bold text-brand" data-testid="plan-group-count">
+                  · {rosterPeople.length}명
+                </span>
+              )}
+            </p>
           </div>
           <button
             type="button"
@@ -996,6 +1162,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
                   key={tab.value}
                   type="button"
                   onClick={() => setSubTab(tab.value)}
+                  data-testid={`plan-subtab-${tab.value}`}
                   className={`flex flex-1 flex-col items-center gap-1 rounded-lg py-1.5 text-[10.5px] font-bold transition-colors ${
                     active ? 'text-brand' : 'text-ink-faint'
                   }`}
@@ -1009,6 +1176,28 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
           </div>
         </div>
       </nav>
+
+      <GroupBoardSheet
+        open={groupOpen}
+        onClose={() => setGroupOpen(false)}
+        plan={plan}
+        people={rosterPeople}
+        myUserId={user.id}
+        isStaff={isStaff}
+        isOwner={isOwner}
+        notices={notices}
+        checks={noticeChecks}
+        onCycleStatus={(person) => {
+          const live = livePeople.find((row) => row.key === person.key);
+          if (live) cycleLive(live);
+        }}
+        onSetTag={setMemberTag}
+        onSetRole={setMemberRole}
+        onKick={kickMember}
+        onPostNotice={postNotice}
+        onDeleteNotice={removeNotice}
+        onToggleCheck={toggleNoticeCheck}
+      />
 
       <PlaceSheet
         open={placeOpen}

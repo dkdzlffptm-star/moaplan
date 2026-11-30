@@ -81,6 +81,8 @@ export interface LivePerson {
   name: string;
   isMe: boolean;
   status: string;
+  /** 조·호차 태그 (예: 1호차, A조) */
+  groupTag?: string;
   /** 초대 목록에 같은 이름의 기록이 있으면 그 기록(상태 표시용) */
   guest?: ShareGuest;
 }

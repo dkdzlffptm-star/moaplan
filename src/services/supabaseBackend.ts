@@ -3,9 +3,12 @@ import type {
   Expense,
   Member,
   NewPlanItem,
+  NoticeCheck,
   Plan,
   PlanItem,
+  PlanNotice,
   PublicTemplate,
+  SettledTransfer,
   ShareGuest,
   StashBoard,
   StashItem,
@@ -52,6 +55,7 @@ async function mapUser(): Promise<AppUser | null> {
 }
 
 function mapMember(row: Record<string, unknown>, meId: string | null): Member {
+  const role = (row.role === 'owner' || row.role === 'guide' ? row.role : 'member') as Member['role'];
   return {
     id: String(row.id),
     plan_id: String(row.plan_id),
@@ -59,6 +63,10 @@ function mapMember(row: Record<string, unknown>, meId: string | null): Member {
     name: String(row.name ?? '참여자'),
     is_me: Boolean(meId && row.user_id === meId),
     is_owner: row.role === 'owner',
+    role,
+    live_status: typeof row.live_status === 'string' && row.live_status ? row.live_status : undefined,
+    live_updated_at: (row.live_updated_at as string | null) ?? null,
+    group_tag: typeof row.group_tag === 'string' ? row.group_tag : '',
   };
 }
 
@@ -73,6 +81,10 @@ function normalizePlanRow(row: Record<string, unknown>): Plan {
     photos: Array.isArray(plan.photos) ? plan.photos : [],
     live_status: plan.live_status ?? {},
     share_guests: Array.isArray(plan.share_guests) ? plan.share_guests : [],
+    split_settled:
+      plan.split_settled && typeof plan.split_settled === 'object' && !Array.isArray(plan.split_settled)
+        ? plan.split_settled
+        : {},
     is_public_template: Boolean(plan.is_public_template),
     clones_count: Number(plan.clones_count ?? 0),
     checklist: (plan.checklist ?? []).map((c) => ({ ...c, assignee: c.assignee ?? '공통' })),
@@ -559,6 +571,95 @@ export const supabaseBackend: Backend = {
     const plan = await this.getPlan(planId);
     if (!plan) throw new Error('일정을 찾을 수 없어요.');
     return plan;
+  },
+
+  /** 단체 공지·인원 체크 목록 */
+  async listNotices(planId: string): Promise<PlanNotice[]> {
+    const { data, error } = await client()
+      .from('plan_notices')
+      .select('*')
+      .eq('plan_id', planId)
+      .order('created_at', { ascending: false });
+    if (error) throw error;
+    return ((data ?? []) as Record<string, unknown>[]).map((row) => ({
+      id: String(row.id),
+      plan_id: String(row.plan_id),
+      kind: row.kind === 'check' ? 'check' : 'notice',
+      text: String(row.text ?? ''),
+      pinned: Boolean(row.pinned),
+      created_by: row.created_by ? String(row.created_by) : null,
+      created_at: String(row.created_at ?? ''),
+    }));
+  },
+
+  async listNoticeChecks(planId: string): Promise<NoticeCheck[]> {
+    const { data, error } = await client().from('plan_notice_checks').select('*').eq('plan_id', planId);
+    if (error) throw error;
+    return ((data ?? []) as Record<string, unknown>[]).map((row) => ({
+      notice_id: String(row.notice_id),
+      plan_id: String(row.plan_id),
+      user_id: String(row.user_id),
+      checked_by: row.checked_by ? String(row.checked_by) : null,
+      checked_at: String(row.checked_at ?? ''),
+    }));
+  },
+
+  async postNotice(planId: string, text: string, kind: 'notice' | 'check'): Promise<PlanNotice> {
+    const { data, error } = await client().rpc('post_plan_notice', { p_plan_id: planId, p_text: text, p_kind: kind });
+    if (error) throw error;
+    const row = (data ?? {}) as Record<string, unknown>;
+    return {
+      id: String(row.id ?? ''),
+      plan_id: String(row.plan_id ?? planId),
+      kind: row.kind === 'check' ? 'check' : 'notice',
+      text: String(row.text ?? text),
+      pinned: Boolean(row.pinned),
+      created_by: row.created_by ? String(row.created_by) : null,
+      created_at: String(row.created_at ?? new Date().toISOString()),
+    };
+  },
+
+  async deleteNotice(planId: string, noticeId: string): Promise<void> {
+    const { error } = await client().rpc('delete_plan_notice', { p_plan_id: planId, p_notice_id: noticeId });
+    if (error) throw error;
+  },
+
+  async toggleNoticeCheck(noticeId: string, userId: string | null, checked: boolean): Promise<void> {
+    const { error } = await client().rpc('toggle_notice_check', {
+      p_notice_id: noticeId,
+      p_user_id: userId,
+      p_checked: checked,
+    });
+    if (error) throw error;
+  },
+
+  async setMemberRole(planId: string, userId: string, role: 'guide' | 'member'): Promise<void> {
+    const { error } = await client().rpc('set_member_role', { p_plan_id: planId, p_user_id: userId, p_role: role });
+    if (error) throw error;
+  },
+
+  async setMemberGroup(planId: string, userId: string, tag: string): Promise<void> {
+    const { error } = await client().rpc('set_member_group', { p_plan_id: planId, p_user_id: userId, p_tag: tag });
+    if (error) throw error;
+  },
+
+  async setTransferSettled(planId: string, key: string, done: boolean): Promise<Record<string, SettledTransfer>> {
+    const { data, error } = await client().rpc('set_transfer_settled', { p_plan_id: planId, p_key: key, p_done: done });
+    if (error) throw error;
+    return ((data ?? {}) as Record<string, SettledTransfer>) ?? {};
+  },
+
+  /** 동시 투표에서 표가 유실되지 않도록 서버에서 원자적으로 합친다(1인 1표 교체). */
+  async votePoll(planId: string, pollId: string, voter: { id: string; name: string }, optionIds: string[]): Promise<Plan['polls']> {
+    const { data, error } = await client().rpc('cast_poll_vote', {
+      p_plan_id: planId,
+      p_poll_id: pollId,
+      p_option_ids: optionIds,
+      p_voter_name: voter.name,
+      p_voter_key: voter.id,
+    });
+    if (error) throw error;
+    return normalizePolls({ polls: data });
   },
 
   async seedStarterPlans() {

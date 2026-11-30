@@ -3,7 +3,7 @@ import { Check, ListChecks, Lock, Plus, RotateCcw, Trash2, Unlock, Vote } from '
 import type { Plan, PlanPoll } from '../../types';
 import { Sheet } from '../ui/Sheet';
 import { useToast } from '../ui/Toast';
-import { uid } from '../../lib/format';
+import { uid, copyText } from '../../lib/format';
 import { useTranslate } from '../../lib/i18n';
 import { hasVoted, myBallot, pollTotal, pollWinner, pollWinners, unattributedVotes, voterSummary, type Voter } from '../../lib/polls';
 
@@ -38,7 +38,10 @@ export function PollCards({
   onCreate: () => void;
 }) {
   const polls = plan.polls ?? [];
+  const toast = useToast();
+  const tr = useTranslate();
   const [drafts, setDrafts] = useState<Record<string, string[]>>({});
+  const [showVoters, setShowVoters] = useState<Record<string, boolean>>({});
   const [editing, setEditing] = useState<Record<string, boolean>>({});
   const [confirming, setConfirming] = useState<{ pollId: string; optionId: string } | null>(null);
   const [confirmDay, setConfirmDay] = useState(day);
@@ -253,18 +256,65 @@ export function PollCards({
             </div>
 
             <div className="mt-2 space-y-1 rounded-xl bg-[#F7F8FA] p-2" data-testid="poll-voter-summary">
+              <div className="flex items-center justify-between gap-1">
+                <p className="text-[10px] font-bold text-[#0F8A4B]">
+                  {tr('투표', 'Voted')} {summary.voters.length}/{participants.length}
+                </p>
+                {summary.nonVoters.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const text = `[${plan.title}] '${poll.question}' 투표 부탁드려요!\n아직 ${summary.nonVoters.length}명: ${summary.nonVoters.join(', ')}\n모아플랜 일정에서 바로 투표할 수 있어요.`;
+                      void copyText(text).then((ok) =>
+                        toast.show(
+                          ok ? tr('미투표자에게 보낼 멘트를 복사했어요.', 'A nudge message was copied.') : tr('복사에 실패했어요.', 'Copy failed.'),
+                          ok ? 'success' : 'error',
+                        ),
+                      );
+                    }}
+                    className="shrink-0 rounded-md bg-white px-1.5 py-0.5 text-[9.5px] font-bold text-ink-soft shadow-sm"
+                    data-testid="poll-copy-nudge"
+                  >
+                    {tr('미투표 알림 복사', 'Copy nudge')}
+                  </button>
+                )}
+              </div>
+              <div className="h-1.5 overflow-hidden rounded-full bg-[#E9EDF2]">
+                <span
+                  className="block h-full rounded-full bg-[#0F8A4B]"
+                  style={{ width: `${participants.length > 0 ? Math.round((summary.voters.length / participants.length) * 100) : 0}%` }}
+                />
+              </div>
               <p className="text-[10px] font-bold text-[#0F8A4B]">
-                ✅ 투표 완료 {summary.voters.length}명
-                {summary.voters.length > 0 && <span className="ml-1 font-semibold text-ink-soft">{summary.voters.join(', ')}</span>}
-              </p>
-              <p className="text-[10px] font-bold text-[#9A6A00]">
-                ⏳ 미투표 {summary.nonVoters.length}명
-                {summary.nonVoters.length > 0 ? (
-                  <span className="ml-1 font-semibold text-ink-mute">{summary.nonVoters.join(', ')}</span>
-                ) : (
-                  <span className="ml-1 font-semibold text-[#0F8A4B]">모두 투표했어요 🎉</span>
+                ✅ {tr('투표 완료', 'Voted')} {summary.voters.length}{tr('명', '')}
+                {summary.voters.length > 0 && (
+                  <span className="ml-1 font-semibold text-ink-soft">
+                    {(showVoters[poll.id] ? summary.voters : summary.voters.slice(0, 6)).join(', ')}
+                    {!showVoters[poll.id] && summary.voters.length > 6 ? ` 외 ${summary.voters.length - 6}명` : ''}
+                  </span>
                 )}
               </p>
+              <p className="text-[10px] font-bold text-[#9A6A00]">
+                ⏳ {tr('미투표', 'Waiting')} {summary.nonVoters.length}{tr('명', '')}
+                {summary.nonVoters.length > 0 ? (
+                  <span className="ml-1 font-semibold text-ink-mute">
+                    {(showVoters[poll.id] ? summary.nonVoters : summary.nonVoters.slice(0, 6)).join(', ')}
+                    {!showVoters[poll.id] && summary.nonVoters.length > 6 ? ` 외 ${summary.nonVoters.length - 6}명` : ''}
+                  </span>
+                ) : (
+                  <span className="ml-1 font-semibold text-[#0F8A4B]">{tr('모두 투표했어요 🎉', 'Everyone voted 🎉')}</span>
+                )}
+              </p>
+              {(summary.voters.length > 6 || summary.nonVoters.length > 6) && (
+                <button
+                  type="button"
+                  onClick={() => setShowVoters((prev) => ({ ...prev, [poll.id]: !prev[poll.id] }))}
+                  className="text-[9.5px] font-bold text-brand"
+                  data-testid="poll-voters-toggle"
+                >
+                  {showVoters[poll.id] ? tr('명단 접기', 'Hide names') : tr('명단 전체 보기', 'Show all names')}
+                </button>
+              )}
               {legacyVotes > 0 && (
                 <p className="text-[9.5px] leading-relaxed text-ink-faint">
                   이전 버전에서 집계된 표 {legacyVotes}표 · 투표자 명단은 기록되지 않았어요

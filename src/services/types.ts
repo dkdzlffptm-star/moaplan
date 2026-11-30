@@ -5,10 +5,13 @@ import type {
   LiveStatusMap,
   Member,
   NewPlanItem,
+  NoticeCheck,
   Plan,
   PlanItem,
   PlanKind,
+  PlanNotice,
   PublicTemplate,
+  SettledTransfer,
   ShareGuest,
   StashBoard,
   StashItem,
@@ -135,6 +138,22 @@ export interface Backend {
   removeMember(planId: string, userId: string): Promise<Plan>;
   /** 첫 화면 기본 샘플 일정 시드 (신규 사용자 1회). 실제로 만든 일정 개수를 돌려준다. */
   seedStarterPlans(): Promise<number>;
+
+  /** 단체 공지·인원 체크 — 15명+ 단체 여행의 공지와 출석/탑승 확인 */
+  listNotices(planId: string): Promise<PlanNotice[]>;
+  listNoticeChecks(planId: string): Promise<NoticeCheck[]>;
+  postNotice(planId: string, text: string, kind: 'notice' | 'check'): Promise<PlanNotice>;
+  deleteNotice(planId: string, noticeId: string): Promise<void>;
+  /** 공지를 확인/체크한다. userId 를 주면 인솔자·가이드의 대리 체크 */
+  toggleNoticeCheck(noticeId: string, userId: string | null, checked: boolean): Promise<void>;
+  /** 주최자 전용 — 가이드(부인솔자) 지정 */
+  setMemberRole(planId: string, userId: string, role: 'guide' | 'member'): Promise<void>;
+  /** 인솔자·가이드 — 조/호차 태그 설정 */
+  setMemberGroup(planId: string, userId: string, tag: string): Promise<void>;
+  /** 정산 송금 완료를 일정 공유 상태로 저장한다 */
+  setTransferSettled(planId: string, key: string, done: boolean): Promise<Record<string, SettledTransfer>>;
+  /** 동시 투표에서 표가 유실되지 않도록 서버에서 원자적으로 합친다 */
+  votePoll(planId: string, pollId: string, voter: { id: string; name: string }, optionIds: string[]): Promise<Plan['polls']>;
 
   listExpenses(planId: string): Promise<Expense[]>;
   addExpense(

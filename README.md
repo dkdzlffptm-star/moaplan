@@ -7,7 +7,7 @@
 - 앱 이름: `모아플랜`
 - **웹에서 바로 체험**: <https://dkdzlffptm-star.github.io/moaplan/> (GitHub Pages 배포본)
 - 기술: React 18 + Vite + TypeScript + Tailwind CSS + dnd-kit + Supabase + Capacitor 8
-- 지금 상태: **v9.2 — 제미나이 6차 듀얼 계정 QA 반영** (2026-11-30). Supabase 프로젝트 `moaplan`(`bjoecnlkgytzybbjbfaj`, 서울 `ap-northeast-2`, 무료 플랜)에 `schema.sql`(테이블 7개·RLS 27정책·RPC 4종) 적용, **익명(게스트) 로그인 활성화**, Edge Function 3종(`generate-plan`·`plan-b`·`scan-receipt`)을 **Gemini 3.6 Flash**로 배포했습니다. 앱은 실제 서버 로그인·저장·공유 링크·AI 코스 생성·영수증 비전 인식을 실서버로 수행하고, 실패 시에만 앱 내 규칙 기반 생성기로 폴백합니다. 제미나이 4차 상용 QA 반영(v8: 예산 범위·레티나 타일·i18n 마감·다크모드·PWA)과 v8.1 지도 타일 교체(CARTO → OpenStreetMap)는 그대로 유지됩니다. 출시 전 남은 일은 **Google/Kakao/Apple OAuth 설정, Play 인앱 결제(RevenueCat), 포토북 Storage 이전**입니다.
+- 지금 상태: **v9.3 — 1인 ~ 15인+ 단체·패키지 여행 규모 확장** (2026-11-30). Supabase 프로젝트 `moaplan`(`bjoecnlkgytzybbjbfaj`, 서울 `ap-northeast-2`, 무료 플랜)에 `schema.sql`(테이블 7개·RLS 27정책·RPC 4종)과 v9.1~v9.3 마이그레이션을 적용했고, **익명(게스트) 로그인 활성화**, Edge Function 3종(`generate-plan`·`plan-b`·`scan-receipt`)을 **Gemini 3.6 Flash**로 배포했습니다. v9.3에서는 단체 공지·인원 체크(`plan_notices`)·가이드 역할·조/호차 태그·15명+ 정산 요약을 추가하고, 약속 라이브 상태를 `plan_members` 행으로 옮겨 15명+에서도 작은 변경 1건만 전송되게 했습니다. 출시 전 남은 일은 **Google/Kakao/Apple OAuth 설정, Play 인앱 결제(RevenueCat), 포토북 Storage 이전**입니다.
 - 최신 제미나이 개선사항 정리: [`GEMINI_UPDATES.md`](GEMINI_UPDATES.md)
 
 | 홈 | 타임라인 | N빵 정산 |
@@ -311,6 +311,31 @@ work/moaplan/
 - `npm run verify:share` — 2-컨텍스트 A↔B E2E **40/40 통과** (비로그인 미리보기 숙소 비번 미노출 · 닉네임 1줄 참여 · B 화면 시점 · A↔B 실시간 · B는 A 일정/멤버 삭제 불가 · 나가기 · 360/390px 토글·첫 화면)
 - 번들에 publishable 키 외 비밀키 없음, 이번 검증이 만든 익명 테스트 계정/일정은 삭제 완료
 
+### v9.3 — 1인 / 2~6인 / 15인+ 단체·패키지 여행 규모 확장 (2026-11-30)
+적용 SQL: `supabase/migrations/2026-11-30-v93-group-scale.sql` (idempotent, 실서버 적용 완료)
+제미나이 7차 QA: [`gemini_scale_qa_v92.md`](gemini_scale_qa_v92.md) (규모별 적합성·P0/P1 8건·데이터 모델안)
+
+| 과제 | 추가·고친 것 | 구현 |
+| --- | --- | --- |
+| 대규모 라이브(15명+ 배지 폭주) | 7명 이상이면 칩 대신 **미도착/도착/전체 요약 카운터 + 필터 + 이름·조 검색 + 접기/펼치기**. 1~6인(1인 여행 포함)은 기존 칩 화면 그대로 | `lib/group.ts` · `LiveBar` · `verify:group` |
+| 인솔자 공지·인원 체크 | `plan_notices` + `plan_notice_checks`. 타임라인 맨 위 공지 카드(진행률·미확인 명단), 참가자 **1탭 확인**, 인솔자·가이드 **대리 체크**, 탑승/출석 체크 공지 | `NoticeStrip` · `GroupBoardSheet` · RPC `post_plan_notice`·`toggle_notice_check` |
+| 역할·조 배정 | `plan_members.role`에 `guide`(부인솔자) 추가, `group_tag`(1호차·A조). 주최자만 가이드 지정, 가이드도 공지·체크·상태 변경 가능 | `set_member_role`·`set_member_group`·명단 시트 |
+| 15명+ N빵 정산 | **총무 정산 요약**(1인당·송금 완료 x/y·미정산 금액), **미정산만 보기**, 참여자별 낸 돈·부담·잔액 표, **미정산자 명단 복사**. 송금 완료를 기기 로컬에서 `plans.split_settled`(일정 공유 상태)로 옮겨 인솔자도 본다 | `SplitTab` · RPC `set_transfer_settled` |
+| 다수 투표 유실 | 원자적 RPC `cast_poll_vote`(행 잠금 후 본인 ballot만 교체) + 투표 진행률·미투표자 접기·**미투표 알림 멘트 복사** | `PollCard` · `votePoll` |
+| DB·Realtime 부하 | 약속 라이브 상태를 `plans.live_status` JSONB → **`plan_members.live_status` 행**으로 승격(상태 변경 시 plans 행·사진·투표를 브로드캐스트하지 않음). Realtime이 붙으면 15초 폴링 중지, 끊기면 30초 폴백 | 마이그레이션 · `PlanScreen` |
+| 초대·명단 관리 | 명단 검색·필터·태그·가이드 지정·내보내기·**명단 복사**, 참여자 수 헤더 표시 | `GroupBoardSheet` · `PlanScreen` |
+
+**규모별 적용 판단**
+
+| 규모 | 상태 | 비고 |
+| --- | --- | --- |
+| 1인 단독 | ✅ 그대로 사용 | 단체 UI가 전혀 나오지 않음(검증: `1인 일정 · 단체 보드 없이 기존 약속 라이브 유지`) |
+| 2~6인 가족·친구 | ✅ 적합 | 기존 칩·고정 정보·정산으로 충분 |
+| 8~20인 단체·패키지 | ✅ 사용 가능(v9.3) | 공지·인원 체크·요약·미정산 관리로 인솔 가능 |
+| 30~40인 대형 | ⚠️ 조건부 | 명단·공지는 동작. 다만 **익명 로그인 rate limit**(기본 1시간 30회/IP → 현재 100회로 올림), **포토북 Storage 이전**, 토큰 없는 푸시 알림은 남은 일 |
+
+> 40명이 같은 버스·와이파이(같은 IP)에서 한꺼번에 참여하면 Supabase 익명 로그인 제한에 걸립니다. 대시보드 `Authentication → Rate Limits → Anonymous users`(현재 **100/hour**로 조정)에서 조절하거나, 지인에게는 Google 로그인 참여를 안내하세요.
+
 ### 보안 경계
 - 프론트엔드 번들에는 **publishable 키만** 들어갑니다. `GEMINI_API_KEY`, `service_role/secret` 키, Supabase Access Token 은 저장소·번들 어디에도 없습니다(`grep` 으로 빌드 산출물 확인).
 - `.env` 는 `.gitignore` 에 포함되어 있어 커밋되지 않습니다. CLI 배포용 자격증명은 저장소 밖(`/workspace/.secrets/`, chmod 600)에만 둡니다.
@@ -322,6 +347,7 @@ npm run build                 # 실서버 모드 빌드(.env 필요)
 npm run verify:backend        # 로컬 preview(4188)에서 익명 로그인 → Gemini 코스 생성 → 저장 → 새로고침 유지 → 공유 링크 → 영수증 비전 인식
 VERIFY_LIVE=1 VERIFY_BASE=https://dkdzlffptm-star.github.io/moaplan npm run verify:backend   # 라이브 검증
 npm run verify:share           # 라이브에서 두 개의 독립 컨텍스트(A 주최자 ↔ B 참여자)로 공유→수락→내 일정→약속 라이브 실시간 동기화 E2E
+npm run verify:group           # 라이브에서 주최자 + 15명 참가자(16명) 단체 E2E: 요약·공지·인원체크·가이드·정산·투표·1인 회귀
 npm run verify:demo           # 데모(localStorage) 모드 회귀 스위트: verify:ui + verify:qa + verify:pages
 npm run verify:live           # 데모 전제 라이브 점검 — 라이브가 실서버 모드이면 안내만 출력하고 건너뜀(위 verify:backend 사용)
 ```
@@ -727,6 +753,7 @@ Supabase → Authentication → Sign In / Providers → **Anonymous sign-ins** �
 | 실서버 연동 검증 (`verify:backend`, 로컬) | ✅ **10/10 통과** — 익명 로그인 · `Supabase 연결됨` 표시 · Gemini 코스 생성 6.7~10.2초 · 서버 저장 · 새로고침 유지 · 공유 링크 · 영수증 비전 인식(26,500원) · 콘솔 오류 0 |
 | 실서버 연동 검증 (라이브) | ✅ **10/10 통과** — https://dkdzlffptm-star.github.io/moaplan/ 에서 동일 흐름 재확인(Gemini 13.3초, 공유 링크 비로그인 열람, 영수증 인식) · 콘솔 오류 0 |
 | 데모 모드 회귀 (`verify:demo`) | ✅ `verify:ui` 42/42 · `verify:qa` 49/49 · `verify:pages` 43/43 |
+| 단체·패키지 여행 E2E (`verify:group`, v9.3) | ✅ **28/28 통과** — 주최자 + 15명(총 16명) 실제 서버 참여 · 7명+ 요약·필터·명단 접기 · 공지 1탭 확인·대리 체크(1/16→2/16) · 가이드 역할 위임(공지 발행)·참가자 차단 · 조/호차 태그 · 상태 변경이 `plans` 행을 건드리지 않음 · 16명 1인당 20,000원·미정산 15명·송금 완료 공유(1/15) · 투표 2/16 집계 · 1인 일정은 단체 UI 없음 · 콘솔 오류 0 |
 | API 레벨 검증 | ✅ 일정·멤버·장소·지출 생성/조회, `like_plan_item` RPC, 비로그인 INSERT 401 차단, `is_public=false` 시 비로그인 조회 차단 |
 | 스크린샷 (기존) | `preview_login.png`, `preview_home.png`, `preview_timeline.png`, `preview_ai_result.png`, `preview_split.png`, `preview_share.png`, `preview_settings.png`, `preview_pro.png`, `preview_legal_privacy.png`, `preview_delete_step1.png`, `preview_delete_step2.png` 등 |
 | 스크린샷 (v2/v3) | `preview_v2_home.png`, `preview_v2_detail.png`, `preview_v2_stash.png`, `preview_v2_explore.png`, `preview_v2_bulk.png`, `preview_v2_flight.png`, `preview_v2_photobook.png`, `preview_v2_photobook_album.png`, `preview_v2_split_budget.png`, `preview_v2_pdf.png`, `preview_v2_pro.png` |

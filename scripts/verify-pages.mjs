@@ -257,19 +257,15 @@ try {
   const liveText = await page.getByTestId('live-guests').innerText().catch(() => '');
   record('약속 라이브에 공유 지인 표시', liveText.includes('하늘') && liveText.includes('확인 대기'), short(liveText));
 
-  // 공유 링크로 참여 확인 → 약속 라이브에 확인함으로 반영
+  // 주최자가 자기 공유 링크를 열면 미리보기 + '일정 열기' (참여 폼은 초대받은 지인에게만)
+  // 실제 지인 참여 흐름은 실서버 E2E(verify:share 2-컨텍스트 40/40)에서 검증한다.
   await visit(`${BASE}/#/s/seongsu-saturday`);
-  await page.getByTestId('share-join-name').fill('하늘');
-  await page.getByTestId('share-join').click();
-  await page.waitForTimeout(800);
-  const joined = await page.getByTestId('share-joined').innerText().catch(() => '');
-  const shareChips = await page.getByTestId('share-guest-chip').allInnerTexts();
-  record('공유 링크 참여 확인', joined.includes('하늘') && shareChips.some((t) => t.includes('하늘') && t.includes('확인함')), short(`${joined} | ${shareChips.join(' / ')}`));
-  await page.screenshot({ path: path.join(SHOT_DIR, 'pages_09_share_join.png') });
-  await visit(planUrl);
+  const ownerOpen = await page.getByRole('button', { name: /편집하기/ }).innerText().catch(() => '');
+  record('주최자 공유 링크 · 참여 폼 대신 일정 편집/열기', /편집|열기/.test(ownerOpen), short(ownerOpen));
+  await page.getByRole('button', { name: /편집하기/ }).click();
   await page.waitForTimeout(900);
   const liveAfterJoin = await page.getByTestId('live-guests').innerText().catch(() => '');
-  record('참여 확인이 약속 라이브에 자동 반영', /하늘:\s*확인함/.test(liveAfterJoin), short(liveAfterJoin));
+  record('공유 링크에서 돌아오면 약속 라이브 유지', liveAfterJoin.includes('하늘'), short(liveAfterJoin));
 
   // 6-4) 투표: 다시 투표해도 1인 1표 유지
   const firstPoll = page.getByTestId('poll-card').first();
