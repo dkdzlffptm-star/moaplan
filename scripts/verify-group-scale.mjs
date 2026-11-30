@@ -108,6 +108,21 @@ const env = await readPublicEnv();
 const createdPlanIds = [];
 let ctxA = null;
 
+/** v9.4 — 서버 계정 모드에서는 로그인 직후 닉네임·@아이디를 먼저 정한다(첫 화면을 막는다). */
+const completeProfileSetup = async (page, tag) => {
+  const input = page.getByTestId('profile-name');
+  const shown = await input.waitFor({ timeout: 8000 }).then(() => true).catch(() => false);
+  if (!shown) return false;
+  const suffix = String(Date.now()).slice(-6);
+  await input.fill(`${tag}${suffix}`);
+  await page.getByTestId('profile-handle').fill(`qa${tag.toLowerCase()}${suffix}`);
+  await page.waitForTimeout(1100);
+  await page.getByTestId('profile-save').click();
+  await page.getByTestId('profile-name').waitFor({ state: 'detached', timeout: 20000 }).catch(() => undefined);
+  await page.waitForTimeout(1300);
+  return true;
+};
+
 /** 인솔자 A 로그인 + 단체 일정 생성 */
 const signInOwner = async () => {
   ctxA = await newContext();
@@ -130,6 +145,7 @@ const signInOwner = async () => {
     await page.getByRole('button', { name: /로그인 없이 둘러보기/ }).click().catch(() => undefined);
     await waitText(page, 'AI 10초 코스 생성', 30000);
   }
+  await completeProfileSetup(page, '단체');
   return page;
 };
 

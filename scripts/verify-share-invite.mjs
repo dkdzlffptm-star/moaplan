@@ -151,6 +151,21 @@ const measurePlanScreen = async (page) => {
 
 const env = await readPublicEnv();
 
+/** v9.4 — 서버 계정 모드에서는 로그인 직후 닉네임·@아이디를 먼저 정한다(첫 화면을 막는다). */
+const completeProfileSetup = async (page, tag) => {
+  const input = page.getByTestId('profile-name');
+  const shown = await input.waitFor({ timeout: 8000 }).then(() => true).catch(() => false);
+  if (!shown) return false;
+  const suffix = String(Date.now()).slice(-6);
+  await input.fill(`점검${tag}${suffix}`);
+  await page.getByTestId('profile-handle').fill(`qa${tag.toLowerCase()}${suffix}`);
+  await page.waitForTimeout(1100);
+  await page.getByTestId('profile-save').click();
+  await page.getByTestId('profile-name').waitFor({ state: 'detached', timeout: 20000 }).catch(() => undefined);
+  await page.waitForTimeout(1300);
+  return true;
+};
+
 try {
   // ── 사용자 A ─────────────────────────────────────────────
   const ctxA = await newContext();
@@ -190,6 +205,10 @@ try {
 
   await pageA.getByRole('button', { name: /로그인 없이 둘러보기/ }).click();
   await waitText(pageA, 'AI 10초 코스 생성', 30000);
+  // v9.4 — 첫 로그인에는 닉네임·@아이디 설정 모달이 먼저 뜬다.
+  const aProfile = await completeProfileSetup(pageA, 'A');
+  record('A · 첫 로그인 닉네임·@아이디 설정 완료', aProfile, '');
+  await pageA.waitForTimeout(800);
 
   // 1) 첫 화면 기본 샘플 시드
   const seongsuShown = await pageA

@@ -134,8 +134,9 @@ export function ShareScreen({
   }, [user]);
 
   // 아직 프로필이 없는 사람만 닉네임·아이디 중복을 미리 확인한다.
+  // (비로그인 방문자는 익명 세션이 아직 없어 서버가 'login required' 로 거절하므로 건너뛰고, 참여 버튼에서 검사한다.)
   useEffect(() => {
-    if (user?.handle) return;
+    if (user?.handle || !user) return;
     const vName = nickname.trim();
     const vHandle = handle.trim().replace(/^@+/, '').toLowerCase();
     if (!vName || !/^[a-z0-9_]{3,20}$/.test(vHandle)) {
@@ -160,7 +161,7 @@ export function ShareScreen({
       window.clearTimeout(timer);
       setChecking(false);
     };
-  }, [user?.handle, nickname, handle]);
+  }, [user, user?.handle, nickname, handle]);
 
   const days = plan ? dayCount(plan.start_date, plan.end_date) : 1;
   const dayItems = useMemo(
