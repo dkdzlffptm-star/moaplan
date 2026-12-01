@@ -285,7 +285,18 @@ export function KakaoMapView({
     let frame = 0;
     const resize = () => {
       window.cancelAnimationFrame(frame);
-      frame = window.requestAnimationFrame(() => map.relayout());
+      frame = window.requestAnimationFrame(() => {
+        // relayout 은 컨테이너가 커진 만큼 중심을 아래로 밀 수 있다 → 보고 있던 중심·레벨을 되돌린다.
+        const centerBefore = map.getCenter?.();
+        const levelBefore = map.getLevel?.();
+        map.relayout();
+        applyingRef.current = true;
+        if (centerBefore) map.setCenter(centerBefore);
+        if (typeof levelBefore === 'number') map.setLevel(levelBefore);
+        window.setTimeout(() => {
+          applyingRef.current = false;
+        }, 0);
+      });
     };
     const observer = new ResizeObserver(resize);
     observer.observe(host);

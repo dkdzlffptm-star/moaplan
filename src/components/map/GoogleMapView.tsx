@@ -410,7 +410,16 @@ export function GoogleMapView({
       frame = window.requestAnimationFrame(() => {
         const g = (window as unknown as { google?: { maps?: { event?: { trigger?: (m: unknown, e: string) => void } } } })
           .google?.maps;
+        // 크기가 바뀐 뒤에도 보던 중심·줌을 그대로 유지한다.
+        const centerBefore = map.getCenter?.();
+        const zoomBefore = map.getZoom?.();
         g?.event?.trigger?.(map, 'resize');
+        applyingRef.current = true;
+        if (centerBefore) map.setCenter(centerBefore);
+        if (typeof zoomBefore === 'number') map.setZoom(zoomBefore);
+        window.setTimeout(() => {
+          applyingRef.current = false;
+        }, 0);
       });
     };
     const observer = new ResizeObserver(resize);
