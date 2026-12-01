@@ -485,7 +485,7 @@ try {
     `줌 ${zoomBefore} → ${dayZoom} · 중심 ${centerBefore} → ${centerAfter}`,
   );
 
-  /* ── 4. 국내 Day 복귀(로컬) — 3택·선택값 복원 ─────────── */
+  /* ── 4. 국내 Day 복귀 — 3택·선택값 복원 ──────────────── */
   if (!LIVE_BASE) {
     await dayButton(1).click();
     await page.waitForTimeout(2800);
@@ -516,6 +516,18 @@ try {
     );
     await page.keyboard.press('Escape').catch(() => undefined);
     await page.waitForTimeout(700);
+  } else {
+    // 라이브: 해외 일정에서 홈으로 돌아가 국내 일정을 다시 연다 → 3택이 돌아오고 골라 둔 카카오맵이 복원되어야 한다.
+    await openLivePlan(/성수동/);
+    const backTabs = await tabsOf('map-provider');
+    const backActive = (await page.getByTestId('map-provider-kakao').getAttribute('aria-pressed')) ?? '';
+    const backProv = await providerName();
+    record(
+      '라이브 국내 일정 복귀 · 3택 즉시 복원',
+      backTabs.basic === 1 && backTabs.google === 1 && backTabs.kakao === 1 && backTabs.switch === 1,
+      `기본 ${backTabs.basic} · 구글 ${backTabs.google} · 카카오 ${backTabs.kakao}`,
+    );
+    record('라이브 국내 일정 복귀 · 골라 둔 카카오맵 복원', backActive === 'true' && backProv === 'kakao', `활성=${backActive} · provider=${backProv}`);
   }
 
   // 구글맵 쪽 메시지(키 할당량·차단, 구글 오류 대화상자의 내부 예외)는 우리 코드 오류가 아니므로 따로 센다.
