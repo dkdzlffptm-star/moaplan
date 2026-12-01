@@ -44,14 +44,17 @@ async function shot(page, name) {
 
 async function signInGuest(page, name, handle) {
   await page.goto(`${BASE}/`, { waitUntil: 'domcontentloaded' });
-  await page.getByRole('heading', { name: '모아플랜' }).first().waitFor({ timeout: 45000 });
-  await page
-    .getByRole('button', { name: /로그인 없이 둘러보기/ })
-    .first()
-    .click({ timeout: 15000 })
-    .catch(() => undefined);
+  await page.getByRole('button', { name: /로그인 없이 둘러보기/ }).first().waitFor({ timeout: 45000 }).catch(() => undefined);
+  await page.waitForTimeout(1800);
+  // 버튼이 그려지기 전(하이드레이션 전)에 누르면 아무 일도 일어나지 않으므로, 프로필이 뜰 때까지 다시 누른다.
+  const deadline = Date.now() + 75000;
+  while (Date.now() < deadline) {
+    if (await page.getByTestId('profile-name').count()) break;
+    await page.getByRole('button', { name: /로그인 없이 둘러보기/ }).first().click({ timeout: 15000 }).catch(() => undefined);
+    await page.waitForTimeout(3000);
+  }
   const input = page.getByTestId('profile-name');
-  await input.waitFor({ timeout: 25000 });
+  await input.waitFor({ timeout: 30000 });
   await input.fill(name);
   await page.getByTestId('profile-handle').fill(handle);
   await page.waitForTimeout(1700);
@@ -114,6 +117,38 @@ context.on('page', (p) => {
 });
 const page = await context.newPage();
 let token = '';
+
+async function addFlight(code) {
+  await page.waitForTimeout(1800);
+  const chip = page.getByTestId('quick-chip-flight');
+  if (await chip.count()) await chip.first().click();
+  else await page.getByRole('button', { name: /편명 번호로 추가/ }).first().click();
+  await page.locator('#fl-lookup').waitFor({ timeout: 20000 });
+  await page.locator('#fl-lookup').fill(code);
+  await page.getByRole('button', { name: '번호 조회' }).click();
+  await page.waitForTimeout(900);
+  await page.getByRole('button', { name: '항공편 번호 카드 등록' }).click({ timeout: 20000 });
+  await page.waitForTimeout(4500);
+}
+
+async function addFlightManual(code, depTime, arrTime) {
+  await page.waitForTimeout(1500);
+  const chip = page.getByTestId('quick-chip-flight');
+  if (await chip.count()) await chip.first().click();
+  else await page.getByRole('button', { name: /편명 번호로 추가/ }).first().click();
+  await page.locator('#fl-lookup').waitFor({ timeout: 20000 });
+  await page.locator('#fl-lookup').fill(code);
+  await page.getByRole('button', { name: '번호 조회' }).click();
+  await page.waitForTimeout(700);
+  const inputs = page.locator('input');
+  await page.locator('input[placeholder="출발 공항·터미널"]').fill('ICN 인천 T2');
+  await page.locator('input[aria-label="출발 시간"]').fill(depTime);
+  await page.locator('input[placeholder="도착 공항·터미널"]').fill('BKK 수완나품');
+  await page.locator('input[aria-label="도착 시간"]').fill(arrTime);
+  void inputs;
+  await page.getByRole('button', { name: '항공편 번호 카드 등록' }).click({ timeout: 20000 });
+  await page.waitForTimeout(4500);
+}
 
 try {
   const signed = await signInGuest(page, NAME, HANDLE);
@@ -234,9 +269,23 @@ try {
   record('④ 항공편 추가 → 도착 공항 일정 자동', arr, '간사이국제공항 도착');
   await shot(page, '06_flight_airports');
 
+  // 같은 항공편을 한 번 더 등록해도 공항 일정이 중복되지 않는다
+  await addFlight('KE723');
+  const depCount = (await page.locator('body').innerText()).split('인천국제공항 출발').length - 1;
+  record('④ 같은 항공편 재등록 → 공항 일정 중복 없음', depCount === 1, `${depCount}건`);
+
+  // 자정을 넘기는 항공편 → 도착 공항은 다음 Day 로
+  await addFlightManual('KE999', '22:00', '01:30');
+  await page.getByRole('button', { name: /^Day 2/ }).first().click();
+  await page.waitForTimeout(1500);
+  const day2 = await page.locator('body').innerText();
+  record('④ 자정 넘김 항공편 → 도착 공항이 다음 Day', day2.includes('방콕 수완나품국제공항 도착'), 'Day 2');
+
   // ── 회귀: 일정 수·공유 시트 ─────────────────────────────────
+  await page.getByRole('button', { name: /^Day 1/ }).first().click();
+  await page.waitForTimeout(1500);
   const itemCount = await page.locator('[data-item-id]').count();
-  record('회귀 · 타임라인 항목 렌더', itemCount >= 4, `${itemCount}건`);
+  record('회귀 · 타임라인 항목 렌더(Day 1)', itemCount >= 4, `${itemCount}건`);
   const share = page.locator('header button', { hasText: '공유' }).first();
   if (await share.count()) {
     await share.click();

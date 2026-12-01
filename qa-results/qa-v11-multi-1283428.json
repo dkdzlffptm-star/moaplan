@@ -1,0 +1,46 @@
+{
+ "base": "https://dkdzlffptm-star.github.io/moaplan",
+ "at": "2026-12-01T13:22:39.704Z",
+ "results": [
+  {
+   "step": "③ 단체 호스트 게스트 로그인",
+   "ok": true,
+   "detail": "단체여행1283428 (@gp1283428)"
+  },
+  {
+   "step": "③ 호스트 메모 핀 저장",
+   "ok": true,
+   "detail": "1건"
+  },
+  {
+   "step": "③ 호스트 공항 자동 일정",
+   "ok": true,
+   "detail": "KE723"
+  },
+  {
+   "step": "③ 참여자1 링크 참여·일정 열람",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "③ 참여자2 링크 참여·일정 열람",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "③ 참여자1 화면에 호스트 메모 핀·공항 일정",
+   "ok": true,
+   "detail": "메모 1건 · 공항 true"
+  },
+  {
+   "step": "③ 참여자2 화면에 호스트 메모 핀·공항 일정",
+   "ok": true,
+   "detail": "메모 1건 · 공항 true"
+  },
+  {
+   "step": "정리 · 테스트 계정 삭제(일정·저장 장소 cascade)",
+   "ok": true,
+   "detail": "3/3명"
+  }
+ ]
+}

@@ -1,0 +1,16 @@
+import { chromium } from 'playwright';
+const BASE = 'https://dkdzlffptm-star.github.io/moaplan';
+const b = await chromium.launch({ args: ['--no-sandbox'] });
+const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: 'ko-KR' });
+const p = await ctx.newPage();
+p.on('console', (m) => console.log('CONSOLE', m.type(), m.text().slice(0, 200)));
+p.on('pageerror', (e) => console.log('PAGEERROR', String(e).slice(0, 250)));
+await p.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
+await p.getByRole('button', { name: /로그인 없이 둘러보기/ }).first().click();
+await p.waitForTimeout(9000);
+console.log('URL', p.url());
+console.log('profile-name count', await p.getByTestId('profile-name').count());
+console.log('body', (await p.locator('body').innerText()).slice(0, 900));
+await p.screenshot({ path: '/workspace/work/moaplan/v11_live_dbg2.png' });
+await ctx.close();
+await b.close();

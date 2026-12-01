@@ -1,0 +1,86 @@
+{
+ "base": "https://dkdzlffptm-star.github.io/moaplan",
+ "at": "2026-12-01T13:19:53.416Z",
+ "results": [
+  {
+   "step": "① A(국내 커플 주최자) 게스트 로그인",
+   "ok": true,
+   "detail": "국내커플0902551 (@cp0902551)"
+  },
+  {
+   "step": "① 국내 검색(경복궁) — 카카오/지도 결과",
+   "ok": true,
+   "detail": "📸 경복궁 서울 종로구 사직로 161 추천"
+  },
+  {
+   "step": "① A 메모 핀 추가",
+   "ok": true,
+   "detail": "1건"
+  },
+  {
+   "step": "① A 국내 일정에 국제선 공항 자동",
+   "ok": true,
+   "detail": "KE723"
+  },
+  {
+   "step": "① B 링크 참여",
+   "ok": true,
+   "detail": "https://dkdzlffptm-star.github.io/moaplan/#/s/v11-%EA%B5%AD%"
+  },
+  {
+   "step": "① B 화면에 A의 메모 핀 표시",
+   "ok": true,
+   "detail": "1건"
+  },
+  {
+   "step": "① B 화면에 A의 공항 자동 일정 표시",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "① B가 추가한 메모 핀이 A에게 보임",
+   "ok": true,
+   "detail": "2건"
+  },
+  {
+   "step": "② 해외 자유여행 게스트 로그인",
+   "ok": true,
+   "detail": "해외여행0902551 (@tr0902551)"
+  },
+  {
+   "step": "② 한국어 해외 검색(도톤보리)",
+   "ok": true,
+   "detail": "2건 · 📸 도톤보리 일본 오사카시 주오구 도톤보리 추천"
+  },
+  {
+   "step": "② 지도 높이 드래그",
+   "ok": true,
+   "detail": "376px"
+  },
+  {
+   "step": "② 국제선 공항 자동(인천·나리타)",
+   "ok": true,
+   "detail": "KE703"
+  },
+  {
+   "step": "② 새로고침 후에도 지도 높이 유지",
+   "ok": true,
+   "detail": "376px"
+  },
+  {
+   "step": "③ 단체 호스트 게스트 로그인",
+   "ok": true,
+   "detail": "단체여행0902551 (@gp0902551)"
+  },
+  {
+   "step": "예외",
+   "ok": false,
+   "detail": "page.waitForTimeout: Target page, context or browser has been closed"
+  },
+  {
+   "step": "정리 · 테스트 계정 삭제(일정·저장 장소 cascade)",
+   "ok": true,
+   "detail": "5/5명"
+  }
+ ]
+}

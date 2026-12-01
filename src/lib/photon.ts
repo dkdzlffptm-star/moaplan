@@ -184,17 +184,51 @@ export const KO_TO_EN_PLACES: Record<string, string> = {
   오페라하우스: 'Sydney Opera House',
 };
 
-/** "오사카 도톤보리 맛집" → "Osaka Dotonbori 맛집" 처럼 아는 지명만 영문으로 바꾼다. */
+/** 지명 사전에 없어도 검색에 도움이 되는 일반 명사 */
+const KO_GENERIC_WORDS: Record<string, string> = {
+  스카이: 'Sky',
+  타워: 'Tower',
+  빌딩: 'Building',
+  시장: 'Market',
+  신사: 'Shrine',
+  사찰: 'Temple',
+  절: 'Temple',
+  성: 'Castle',
+  공원: 'Park',
+  해변: 'Beach',
+  해수욕장: 'Beach',
+  역: 'Station',
+  공항: 'Airport',
+  박물관: 'Museum',
+  미술관: 'Museum',
+  전망대: 'Observatory',
+  호텔: 'Hotel',
+  리조트: 'Resort',
+  카페: 'Cafe',
+  맛집: 'Restaurant',
+  라멘: 'Ramen',
+};
+
+/**
+ * "오사카 도톤보리 맛집" → "Osaka Dotonbori Restaurant" 처럼 아는 지명·일반명사를 영문으로 바꾼다.
+ * 한 토큰이라도 바뀌면 남은 한글 토큰은 버린다 — "우메다 스카이 빌딩" → "Umeda Sky Building"
+ * 처럼 Photon 이 이해하는 영문 검색어가 되게 하기 위해서다.
+ */
 export function toLatinQuery(query: string): string {
   const tokens = query.trim().split(/\s+/);
+  let changed = false;
   const mapped = tokens.map((token) => {
     const clean = token.replace(/[^\uAC00-\uD7A3a-zA-Z0-9]/g, '');
     if (!clean) return token;
-    const hit = KO_TO_EN_PLACES[clean];
-    return hit ?? token;
+    const hit = KO_TO_EN_PLACES[clean] ?? KO_GENERIC_WORDS[clean];
+    if (hit) {
+      changed = true;
+      return hit;
+    }
+    return token;
   });
-  const changed = mapped.some((token, idx) => token !== tokens[idx]);
-  return changed ? mapped.join(' ') : query.trim();
+  if (!changed) return query.trim();
+  return mapped.filter((token) => !/[\uAC00-\uD7A3]/.test(token)).join(' ').trim() || query.trim();
 }
 
 const CATEGORY_BY_OSM: Record<string, ItemCategory> = {
