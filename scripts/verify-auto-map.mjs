@@ -335,6 +335,9 @@ try {
       await page.waitForTimeout(700);
     }
     await page.waitForTimeout(1500);
+    // 새 브라우저에는 저장된 선택값이 없어 기본값(구글 → 미가용 시 기본 지도)으로 열린다.
+    // 로컬 경로와 같은 조건(사용자가 골라 둔 값 = 카카오)을 만들어야 '시작 지도'·'카카오 타일' 검사가 의미를 갖는다.
+    await page.evaluate(() => localStorage.setItem('moaplan.map.choice.v1', 'kakao'));
   }
 
   if (!LIVE_BASE) {
