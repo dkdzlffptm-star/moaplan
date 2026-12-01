@@ -53,3 +53,7 @@ kakao_*.png
 kakao-map-verification.json
 auto_map_*.png
 auto-map-verification*.json
+
+# v13 점검 스크린샷(중간 산출물)
+v13-shots/
+preview_*.png

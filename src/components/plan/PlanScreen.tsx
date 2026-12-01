@@ -22,6 +22,7 @@ import {
   X,
 } from 'lucide-react';
 import { TimelineTab } from './TimelineTab';
+import { OverviewTable } from './OverviewTable';
 import { ChecklistTab } from './ChecklistTab';
 import { SplitTab } from './SplitTab';
 import { PhotobookTab } from './PhotobookTab';
@@ -104,6 +105,8 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
   const dayRef = useRef(day);
   dayRef.current = day;
   const [subTab, setSubTab] = useState<SubTab>('timeline');
+  /** '전체' 보기 — 모든 Day를 한 표로 모아 본다(트랩플랜 '전체' 탭 벤치마킹). */
+  const [allDays, setAllDays] = useState(false);
   const [showMap, setShowMap] = useState(true);
   const [showLive, setShowLive] = useState(true);
   const [shareOpen, setShareOpen] = useState(false);
@@ -1269,14 +1272,34 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
 
       <div className="flex items-center gap-1 px-4 pb-1 pt-2">
         <div className="no-scrollbar flex min-w-0 flex-1 items-center gap-1 overflow-x-auto">
+        <button
+          type="button"
+          onClick={() => {
+            setSubTab('timeline');
+            setAllDays(true);
+          }}
+          className={`flex shrink-0 flex-col items-center rounded-xl px-3 py-1.5 transition-colors ${
+            allDays && subTab === 'timeline' ? 'bg-ink text-white shadow-sm' : 'bg-white text-ink-soft'
+          }`}
+          data-testid="plan-tab-all"
+          aria-pressed={allDays && subTab === 'timeline'}
+        >
+          <span className="text-[12.5px] font-extrabold leading-tight">{tr('전체', 'All')}</span>
+          <span className={`text-[9.5px] ${allDays && subTab === 'timeline' ? 'text-white/60' : 'text-ink-faint'}`}>
+            {tr('{n}일 한눈에', '{n} days', { n: days })}
+          </span>
+        </button>
         {Array.from({ length: days }, (_, idx) => idx + 1).map((d) => {
-          const active = d === day;
+          const active = d === day && !allDays;
           const count = items.filter((i) => i.day_index === d).length;
           return (
             <button
               key={d}
               type="button"
-              onClick={() => setDay(d)}
+              onClick={() => {
+                setDay(d);
+                setAllDays(false);
+              }}
               className={`flex shrink-0 flex-col items-center rounded-xl px-3 py-1.5 transition-colors ${
                 active ? 'bg-ink text-white shadow-sm' : 'bg-white text-ink-soft'
               }`}
@@ -1308,7 +1331,19 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
       </div>
 
       <main className="flex-1 px-4 pb-[calc(env(safe-area-inset-bottom,0px)+92px)] pt-2">
-        {subTab === 'timeline' && (
+        {subTab === 'timeline' && allDays && (
+          <OverviewTable
+            plan={plan}
+            items={items}
+            days={days}
+            onPick={(d) => {
+              setDay(d);
+              setAllDays(false);
+              setShowMap(true);
+            }}
+          />
+        )}
+        {subTab === 'timeline' && !allDays && (
           <TimelineTab
             plan={plan}
             items={dayItems}
@@ -1328,6 +1363,9 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
             onAdd={openAdd}
             onAddMemo={openMemoAdd}
             onReorder={reorder}
+            budget={plan.budget_krw || 0}
+            spent={expenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0)}
+            onOpenBudget={() => setSubTab('split')}
             actions={actions}
           />
         )}

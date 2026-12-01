@@ -133,6 +133,8 @@ export function HomeScreen({
       return true;
     }
   });
+  /** 일정이 이미 있는 사용자는 3단계 안내를 1줄로 접어 둔다(홈 밀도 정리). */
+  const [guideExpanded, setGuideExpanded] = useState(false);
   const toast = useToast();
   const pro = usePro();
   const tr = useTranslate();
@@ -357,32 +359,55 @@ export function HomeScreen({
         )}
 
         {guideOpen && plans !== null && plans.length > 0 && (
-          <section className="mt-3 rounded-2xl border border-[#DCE9FF] bg-white p-3.5 shadow-card" data-testid="start-guide">
-            <div className="flex items-start justify-between gap-2">
-              <div>
-                <p className="text-[12.5px] font-extrabold text-ink">{allShared ? t('home.guideTitleShared') : t('home.guideTitle')}</p>
-                <p className="mt-0.5 text-[10.5px] text-ink-mute">{t('home.guideSub')}</p>
-              </div>
+          <section className="mt-3 rounded-2xl border border-[#DCE9FF] bg-white p-3 shadow-card" data-testid="start-guide">
+            <div className="flex items-center gap-2">
+              <p className="min-w-0 flex-1 truncate text-[12.5px] font-extrabold text-ink">
+                {allShared ? t('home.guideTitleShared') : t('home.guideTitle')}
+              </p>
+              {!guideExpanded && (
+                <button
+                  type="button"
+                  onClick={dismissGuide}
+                  className="shrink-0 rounded-full px-2 py-0.5 text-[10.5px] font-bold text-ink-mute active:bg-[#F2F4F6]"
+                >
+                  {t('home.guideDone')}
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setGuideExpanded((v) => !v)}
+                className="shrink-0 rounded-full bg-brand-50 px-2 py-0.5 text-[10.5px] font-bold text-brand"
+                aria-expanded={guideExpanded}
+                data-testid="guide-toggle"
+              >
+                {guideExpanded ? tr('접기', 'Hide') : tr('3단계 보기', 'Show steps')}
+              </button>
               <button
                 type="button"
                 onClick={dismissGuide}
-                className="rounded-full p-1 text-ink-faint active:bg-[#F2F4F6]"
+                className="shrink-0 rounded-full p-1 text-ink-faint active:bg-[#F2F4F6]"
                 aria-label={t('home.guideClose')}
               >
                 ✕
               </button>
             </div>
-            <ol className="mt-2 space-y-1.5">
-              {[t('home.guideStep1'), t('home.guideStep2'), t('home.guideStep3')].map((step, idx) => (
-                <li key={step} className="flex items-start gap-2 text-[11.5px] leading-relaxed text-ink-soft">
-                  <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-brand-50 text-[9px] font-extrabold text-brand">
-                    {idx + 1}
-                  </span>
-                  {step}
-                </li>
-              ))}
-            </ol>
-            <div className="mt-2.5 flex gap-1.5">
+            {guideExpanded && (
+              <>
+                <p className="mt-1 text-[10.5px] text-ink-mute">{t('home.guideSub')}</p>
+                <ol className="mt-2 space-y-1.5">
+                  {[t('home.guideStep1'), t('home.guideStep2'), t('home.guideStep3')].map((step, idx) => (
+                    <li key={step} className="flex items-start gap-2 text-[11.5px] leading-relaxed text-ink-soft">
+                      <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-brand-50 text-[9px] font-extrabold text-brand">
+                        {idx + 1}
+                      </span>
+                      {step}
+                    </li>
+                  ))}
+                </ol>
+              </>
+            )}
+            {guideExpanded && (
+            <div className="mt-2 flex gap-1.5">
               <button
                 type="button"
                 onClick={() => {
@@ -398,6 +423,7 @@ export function HomeScreen({
                 {t('home.guideDone')}
               </button>
             </div>
+            )}
           </section>
         )}
 

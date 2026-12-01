@@ -18,12 +18,15 @@ import {
 import { CSS } from '@dnd-kit/utilities';
 import {
   Camera,
+  Compass,
   GripVertical,
   Heart,
   MapPin,
+  MoreHorizontal,
   Pencil,
   Plus,
   RefreshCw,
+  Clock,
   Ticket,
   Trash2,
   TriangleAlert,
@@ -33,6 +36,7 @@ import type { Voter } from '../../lib/polls';
 import { won, wonCompact } from '../../lib/format';
 import { hasTime } from '../../lib/itemOrder';
 import { coordOf, distanceLabel, haversineKm, isClosedOnDay, weekdayKo } from '../../lib/geo';
+import { directionsUrl } from '../../lib/mapLinks';
 import { getLang, t, tr, useLang } from '../../lib/i18n';
 import { RouteMap } from './RouteMap';
 import { FlightCards, PinnedInfoCard } from './FlightCards';
@@ -86,6 +90,7 @@ function SortableItem({
   onEdit,
   onDelete,
   actions,
+  sortable = true,
 }: {
   plan: Plan;
   item: PlanItem;
@@ -93,8 +98,13 @@ function SortableItem({
   onEdit: (item: PlanItem) => void;
   onDelete: (item: PlanItem) => void;
   actions: TimelineActions;
+  sortable?: boolean;
 }) {
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: item.id });
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+    id: item.id,
+    disabled: !sortable,
+  });
+  const [more, setMore] = useState(false);
   const meta = CATEGORY_META[item.category];
   const closed = isClosedOnDay(plan.start_date, item.day_index, item.closed_day);
   const weekday = weekdayKo(plan.start_date, item.day_index);
@@ -109,45 +119,45 @@ function SortableItem({
       className={`relative flex items-stretch ${isDragging ? 'z-20 opacity-90' : ''}`}
       data-item-id={item.id}
     >
-      <div className="w-[46px] shrink-0 pr-2 pt-4 text-right">
+      <div className="w-[40px] shrink-0 pr-1.5 pt-3.5 text-right">
         <span
-          className={`tabular-nums tracking-tight ${timed ? 'text-[12.5px] font-extrabold text-ink' : 'text-[10.5px] font-bold text-ink-faint'}`}
+          className={`tabular-nums tracking-tight ${timed ? 'text-[12px] font-extrabold text-ink' : 'text-[10px] font-bold text-ink-faint'}`}
           data-testid={timed ? 'item-time' : 'item-time-missing'}
         >
           {timed ? item.time : tr('미정', 'TBD')}
         </span>
       </div>
-      <div className="relative z-10 flex w-[18px] shrink-0 justify-center pt-[19px]">
+      <div className="relative z-10 flex w-[16px] shrink-0 justify-center pt-[15px]">
         {simpleMemo ? (
-          <span className="flex h-[18px] w-[18px] items-center justify-center rounded-full bg-[#F0E6D2] text-[9px] ring-2 ring-white" data-testid="memo-card-dot">
+          <span className="flex h-[17px] w-[17px] items-center justify-center rounded-full bg-[#F0E6D2] text-[9px] ring-2 ring-white" data-testid="memo-card-dot">
             📝
           </span>
         ) : (
-          <span className="flex h-[18px] w-[18px] items-center justify-center rounded-full bg-brand text-[9px] font-bold text-white ring-2 ring-white">
+          <span className="flex h-[17px] w-[17px] items-center justify-center rounded-full bg-brand text-[9px] font-bold text-white ring-2 ring-white">
             {idx + 1}
           </span>
         )}
       </div>
       <div
-        className={`ml-1.5 min-w-0 flex-1 rounded-2xl p-3 shadow-card transition-shadow ${
+        className={`ml-1 min-w-0 flex-1 rounded-2xl px-2.5 py-2 shadow-card transition-shadow ${
           simpleMemo
             ? 'border border-[#F0E6D2] border-l-[3px] border-l-[#D9B979] bg-[#FFFDF6]'
             : 'bg-white'
         } ${isDragging ? 'ring-2 ring-brand/40 shadow-lg' : ''}`}
         data-memo={simpleMemo ? 'true' : undefined}
       >
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-0.5">
           <button
             type="button"
-            className="drag-handle -ml-1.5 -mt-0.5 rounded-md p-2 text-ink-faint active:bg-[#F2F4F6]"
+            className="drag-handle -ml-1.5 rounded-md p-1.5 text-ink-faint active:bg-[#F2F4F6]"
             aria-label={`${item.title} 순서 변경 핸들`}
             {...attributes}
             {...listeners}
           >
-            <GripVertical size={15} />
+            <GripVertical size={14} />
           </button>
           {item.memo_pin ? (
-            <span className="chip bg-[#F5F3FF] text-[#6D28D9]" data-testid="item-memo-pin">
+            <span className="chip bg-[#F5F3FF] text-[10px] text-[#6D28D9]" data-testid="item-memo-pin">
               📝 {simpleMemo ? tr('메모', 'Note') : tr('메모 핀', 'Memo pin')}
             </span>
           ) : (
@@ -155,7 +165,7 @@ function SortableItem({
               {meta.emoji} {meta.label}
             </span>
           )}
-          {item.is_custom_place && !simpleMemo && <span className="chip bg-[#FFF6E5] text-[#9A6A00]">{t('timeline.customPin')}</span>}
+          {item.is_custom_place && !simpleMemo && <span className="chip bg-[#FFF6E5] text-[10px] text-[#9A6A00]">{t('timeline.customPin')}</span>}
           {!timed && !simpleMemo && (
             <span className="chip bg-[#FFF6E5] text-[10px] text-[#9A6A00]" data-testid="item-time-badge">
               🕒 {tr('시간 미정', 'Time TBD')}
@@ -165,7 +175,7 @@ function SortableItem({
             <button
               type="button"
               onClick={() => actions.onOpenVoucher(item)}
-              className="chip border border-purple-200 bg-purple-50 text-purple-700"
+              className="chip border border-purple-200 bg-purple-50 text-[10px] text-purple-700"
               aria-label={`${item.title} 바우처 보기`}
             >
               <Ticket size={10} /> {t('timeline.voucher')}
@@ -174,8 +184,17 @@ function SortableItem({
           <span className="ml-auto flex shrink-0 items-center">
             <button
               type="button"
+              onClick={() => actions.onLike(item)}
+              className="flex items-center gap-0.5 rounded-lg px-1.5 py-1 text-[11px] font-semibold text-ink-soft active:bg-[#F7F8FA]"
+              aria-label={`${item.title} 좋아요`}
+              data-testid="item-like"
+            >
+              <Heart size={11} /> {item.likes}
+            </button>
+            <button
+              type="button"
               onClick={() => onDelete(item)}
-              className="rounded-md p-2 text-ink-faint active:bg-[#FFF1F2] active:text-[#D14343]"
+              className="rounded-md p-1.5 text-ink-faint active:bg-[#FFF1F2] active:text-[#D14343]"
               aria-label={`${item.title} 삭제`}
               data-testid="timeline-item-delete"
             >
@@ -184,7 +203,7 @@ function SortableItem({
             <button
               type="button"
               onClick={() => onEdit(item)}
-              className="rounded-md p-2 text-ink-faint active:bg-[#F2F4F6]"
+              className="rounded-md p-1.5 text-ink-faint active:bg-[#F2F4F6]"
               aria-label={`${item.title} 수정`}
             >
               <Pencil size={12} />
@@ -192,75 +211,80 @@ function SortableItem({
           </span>
         </div>
 
-        <button type="button" onClick={() => onEdit(item)} className="mt-1 block w-full text-left">
-          <h4 className="text-[14.5px] font-bold leading-snug tracking-tight text-ink">{item.title}</h4>
-          {(item.open_hours || closed) && (
-            <div className="mt-1 flex flex-wrap items-center gap-1.5">
-              {item.open_hours && <span className="chip bg-[#F2F4F6] text-[10px] text-ink-soft">🕒 {item.open_hours}</span>}
+        <button type="button" onClick={() => onEdit(item)} className="mt-0.5 block w-full text-left">
+          <h4 className="text-[14px] font-bold leading-snug tracking-tight text-ink">{item.title}</h4>
+          {(item.open_hours || closed || item.cost > 0) && (
+            <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10.5px] text-ink-soft">
+              {item.open_hours && (
+                <span className="inline-flex items-center gap-0.5 tabular-nums">
+                  <Clock size={9} className="shrink-0" /> {item.open_hours}
+                </span>
+              )}
               {closed && (
-                <span className="chip border border-rose-200 bg-rose-100 text-[10px] font-bold text-rose-700">
-                  <TriangleAlert size={10} /> {t('timeline.closedWarn', { day: getLang() === 'en' ? EN_DAY[weekday] ?? weekday : weekday })}
+                <span className="inline-flex items-center gap-0.5 font-bold text-rose-600">
+                  <TriangleAlert size={9} /> {t('timeline.closedWarn', { day: getLang() === 'en' ? EN_DAY[weekday] ?? weekday : weekday })}
                 </span>
               )}
+              {item.cost > 0 && <span className="ml-auto font-semibold tabular-nums text-ink-soft">{won(item.cost)}</span>}
             </div>
           )}
-          {item.memo && <p className="mt-1 line-clamp-2 text-[12px] leading-relaxed text-ink-mute">{item.memo}</p>}
-          {(item.address || item.cost > 0) && (
-            <div className="mt-1 flex items-center gap-2 text-[11.5px] text-ink-faint">
-              {item.address && (
-                <span className="flex min-w-0 items-center gap-0.5">
-                  <MapPin size={9} className="shrink-0" />
-                  <span className="truncate">{item.address}</span>
-                </span>
-              )}
-              {item.cost > 0 && <span className="ml-auto shrink-0 font-semibold text-ink-soft">{won(item.cost)}</span>}
+          {item.address && (
+            <div className="mt-0.5 flex items-center gap-0.5 text-[10.5px] text-ink-faint">
+              <MapPin size={9} className="shrink-0" />
+              <span className="truncate">{item.address}</span>
             </div>
           )}
+          {item.memo && <p className="mt-0.5 line-clamp-1 text-[11px] leading-relaxed text-ink-mute">{item.memo}</p>}
         </button>
 
         {!simpleMemo && (
-        <div className="mt-2 flex flex-wrap items-center gap-1 border-t border-[#F7F8FA] pt-2">
-          <button
-            type="button"
-            onClick={() => actions.onLike(item)}
-            className="flex min-h-[36px] items-center gap-1 rounded-lg bg-[#F7F8FA] px-2.5 py-1.5 text-[11.5px] font-semibold text-ink-soft"
-            aria-label={`${item.title} 좋아요`}
-          >
-            <Heart size={11} /> {item.likes}
-          </button>
-          <button
-            type="button"
-            onClick={() => actions.onOpenPlanB(item)}
-            className="flex min-h-[36px] items-center gap-1 rounded-lg bg-indigo-50 px-2.5 py-1.5 text-[11.5px] font-bold text-indigo-600"
-          >
-            <RefreshCw size={11} /> {t('timeline.planB')}
-          </button>
-          <button
-            type="button"
-            onClick={() => actions.onOpenVoucher(item)}
-            className="flex min-h-[36px] items-center gap-1 rounded-lg bg-[#F7F8FA] px-2.5 py-1.5 text-[11.5px] font-semibold text-ink-soft"
-          >
-            <Ticket size={11} /> {item.voucher ? 'QR' : t('timeline.voucherAdd')}
-          </button>
-          <button
-            type="button"
-            onClick={() => actions.onOpenPhoto(item)}
-            className="flex min-h-[30px] items-center gap-1 rounded-lg bg-emerald-50 px-2.5 py-1.5 text-[11px] font-semibold text-emerald-700"
-          >
-            <Camera size={11} /> {t('timeline.photo')}
-          </button>
-          <span className="ml-auto flex items-center gap-1">
+          <div className="mt-1.5 flex items-center gap-1 border-t border-[#F7F8FA] pt-1.5">
+            <button
+              type="button"
+              onClick={() => actions.onOpenPlanB(item)}
+              className="flex min-h-[30px] items-center gap-1 rounded-lg bg-indigo-50 px-2 py-1 text-[11px] font-bold text-indigo-600"
+            >
+              <RefreshCw size={11} /> {t('timeline.planB')}
+            </button>
             <button
               type="button"
               onClick={() => actions.onOpenItemMap(item)}
-              className="flex min-h-[36px] items-center gap-1 rounded-lg bg-[#F2F4F6] px-2.5 py-1.5 text-[11px] font-bold text-ink-soft"
+              className="flex min-h-[30px] items-center gap-1 rounded-lg bg-[#F2F4F6] px-2 py-1 text-[11px] font-bold text-ink-soft"
               data-testid="item-map-open"
               aria-label={tr(`${item.title} 지도로 보기`, `View ${item.title} on a map`)}
             >
               <MapPin size={11} /> {tr('지도', 'Map')}
             </button>
-          </span>
-        </div>
+            <button
+              type="button"
+              onClick={() => setMore((v) => !v)}
+              className="ml-auto flex min-h-[30px] items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold text-ink-faint active:bg-[#F7F8FA]"
+              aria-label={tr(`${item.title} 사진·바우처 열기`, `Photo and voucher for ${item.title}`)}
+              aria-expanded={more}
+              data-testid="item-more"
+            >
+              <MoreHorizontal size={13} />
+            </button>
+          </div>
+        )}
+
+        {!simpleMemo && more && (
+          <div className="mt-1 flex items-center gap-1" data-testid="item-more-actions">
+            <button
+              type="button"
+              onClick={() => actions.onOpenPhoto(item)}
+              className="flex min-h-[30px] items-center gap-1 rounded-lg bg-emerald-50 px-2 py-1 text-[11px] font-semibold text-emerald-700"
+            >
+              <Camera size={11} /> {t('timeline.photo')}
+            </button>
+            <button
+              type="button"
+              onClick={() => actions.onOpenVoucher(item)}
+              className="flex min-h-[30px] items-center gap-1 rounded-lg bg-purple-50 px-2 py-1 text-[11px] font-semibold text-purple-700"
+            >
+              <Ticket size={11} /> {item.voucher ? tr('바우처 보기', 'Voucher') : t('timeline.voucherAdd')}
+            </button>
+          </div>
         )}
       </div>
     </div>
@@ -286,6 +310,9 @@ export function TimelineTab({
   onAdd,
   onAddMemo,
   onReorder,
+  budget = 0,
+  spent = 0,
+  onOpenBudget,
   actions,
 }: {
   plan: Plan;
@@ -306,10 +333,16 @@ export function TimelineTab({
   onAdd: () => void;
   onAddMemo: () => void;
   onReorder: (orderedIds: string[]) => void;
+  /** 목표 예산(원) — 0이면 미설정. 설정 시 요약 바에 '남은 예산' 칩을 보여 준다. */
+  budget?: number;
+  /** 지금까지 기록된 지출 합계(원) — 정산 탭과 같은 값을 쓴다. */
+  spent?: number;
+  onOpenBudget?: () => void;
   actions: TimelineActions;
 }) {
   useLang();
   const [local, setLocal] = useState<PlanItem[]>(items);
+  const [tbdOnly, setTbdOnly] = useState(false);
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
@@ -322,9 +355,21 @@ export function TimelineTab({
   const total = useMemo(() => local.reduce((sum, item) => sum + item.cost, 0), [local]);
   const simpleMemos = useMemo(() => local.filter((i) => i.memo_pin && (i.lat == null || i.lng == null)).length, [local]);
   const placeCount = local.length - simpleMemos;
+  const isSimpleMemo = (item: PlanItem) => Boolean(item.memo_pin && (item.lat == null || item.lng == null));
+  const tbdCount = useMemo(() => local.filter((i) => !hasTime(i)).length, [local]);
+  /** 필터를 켜도 번호 핀·순서가 그대로 보이도록 원래 인덱스를 함께 넘긴다. */
+  const rows = useMemo(
+    () =>
+      local
+        .map((item, index) => ({ item, index }))
+        .filter(({ item }) => (tbdOnly ? !hasTime(item) : true)),
+    [local, tbdOnly],
+  );
+  const budgetLeft = budget > 0 ? budget - spent : 0;
 
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
+    if (tbdOnly) return;
     if (!over || active.id === over.id) return;
     const oldIndex = local.findIndex((i) => i.id === active.id);
     const newIndex = local.findIndex((i) => i.id === over.id);
@@ -338,8 +383,8 @@ export function TimelineTab({
 
   return (
     <div className="space-y-3 pb-4">
-      <div className="flex items-center justify-between rounded-xl bg-white/70 px-3 py-2.5 text-[11.5px] text-ink-mute">
-        <span>
+      <div className="flex items-center justify-between gap-2 rounded-xl bg-white/70 px-3 py-2.5 text-[11.5px] text-ink-mute">
+        <span className="min-w-0 truncate">
           <strong className="font-bold text-ink">
             {tr('장소 {n}곳', '{n} places', { n: placeCount })}
             {simpleMemos > 0 ? tr(' · 메모 {m}개', ' · {m} notes', { m: simpleMemos }) : ''}
@@ -347,9 +392,25 @@ export function TimelineTab({
               {placeCount > 0 ? (getLang() === 'ko' ? ' · 예상 ' : ' · est. ') : ''}
               {placeCount > 0 ? wonCompact(total) : ''}
         </span>
-        <span className="flex items-center gap-1 text-[10.5px] text-ink-faint">
-          <GripVertical size={11} /> {t('timeline.dragHint')}
-        </span>
+        {budget > 0 ? (
+          <button
+            type="button"
+            onClick={onOpenBudget}
+            className={`shrink-0 rounded-full px-2 py-1 text-[10.5px] font-bold tabular-nums ${
+              budgetLeft < 0 ? 'bg-[#FFF1F2] text-[#D14343]' : 'bg-brand-50 text-brand'
+            }`}
+            data-testid="budget-chip"
+            aria-label={tr('정산 탭으로 이동', 'Open the budget tab')}
+          >
+            {budgetLeft < 0
+              ? tr('{v} 초과', 'Over {v}', { v: wonCompact(Math.abs(budgetLeft)) })
+              : tr('남은 예산 {v}', '{v} left', { v: wonCompact(budgetLeft) })}
+          </button>
+        ) : (
+          <span className="flex shrink-0 items-center gap-1 text-[10.5px] text-ink-faint">
+            <GripVertical size={11} /> {t('timeline.dragHint')}
+          </span>
+        )}
       </div>
 
       {showLive && (
@@ -488,34 +549,96 @@ export function TimelineTab({
         </div>
       ) : (
         <div className="relative">
-          <div className="absolute bottom-6 left-[54px] top-3 w-px bg-[#E7EBF0]" aria-hidden="true" />
+          {tbdCount > 0 && (
+            <div className="mb-1.5 flex items-center gap-1.5 pl-[56px]" data-testid="timeline-filter">
+              <button
+                type="button"
+                onClick={() => setTbdOnly((v) => !v)}
+                className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10.5px] font-bold ${
+                  tbdOnly ? 'border-brand bg-brand text-white' : 'border-[#E1E6EC] bg-white text-ink-soft'
+                }`}
+                data-testid="filter-tbd"
+                aria-pressed={tbdOnly}
+              >
+                <Clock size={10} /> {tr('시간 미정 {n}', 'Time TBD {n}', { n: tbdCount })}
+              </button>
+              {tbdOnly && (
+                <span className="text-[10px] text-ink-faint">{tr('누르면 전체로 돌아가요', 'Tap to show all')}</span>
+              )}
+            </div>
+          )}
+          <div className="absolute bottom-6 left-[50px] top-3 w-px bg-[#E7EBF0]" aria-hidden="true" />
+          {tbdOnly ? (
+            <div>
+              {rows.map(({ item, index }) => (
+                <SortableItem
+                  key={item.id}
+                  plan={plan}
+                  item={item}
+                  idx={index}
+                  onEdit={onEdit}
+                  onDelete={onDelete}
+                  actions={actions}
+                  sortable={false}
+                />
+              ))}
+            </div>
+          ) : (
           <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
             <SortableContext items={local.map((i) => i.id)} strategy={verticalListSortingStrategy}>
               <div>
-                {local.map((item, idx) => (
-                  <div key={item.id}>
-                    <SortableItem plan={plan} item={item} idx={idx} onEdit={onEdit} onDelete={onDelete} actions={actions} />
-                    {idx < local.length - 1 &&
-                      !(item.memo_pin && (item.lat == null || item.lng == null)) &&
-                      !(local[idx + 1].memo_pin && (local[idx + 1].lat == null || local[idx + 1].lng == null)) && (
-                      <div className="flex items-center justify-center gap-1.5 py-0.5 pl-[46px] text-[10.5px] text-ink-mute">
-                        <span className="h-3 border-l-2 border-dashed border-brand-200" />
-                        {(() => {
-                          const a = coordOf(plan, item, idx);
-                          const b = coordOf(plan, local[idx + 1], idx + 1);
-                          return (
-                            <span className="rounded-full bg-brand-50/80 px-2.5 py-0.5 font-semibold text-brand">
-                              {distanceLabel(haversineKm(a[0], a[1], b[0], b[1]))}
-                            </span>
-                          );
-                        })()}
-                      </div>
-                    )}
-                  </div>
-                ))}
+                {rows.map(({ item, index }) => {
+                  const next = local[index + 1];
+                  const nextSimple = next ? isSimpleMemo(next) : false;
+                  return (
+                    <div key={item.id}>
+                      <SortableItem plan={plan} item={item} idx={index} onEdit={onEdit} onDelete={onDelete} actions={actions} />
+                      {next && !isSimpleMemo(item) && !nextSimple && (
+                        <div
+                          className="flex items-center justify-center gap-1.5 py-0.5 pl-[46px] text-[10.5px] text-ink-mute"
+                          data-testid="route-gap"
+                        >
+                          <span className="h-3 border-l-2 border-dashed border-brand-200" />
+                          {(() => {
+                            const a = coordOf(plan, item, index);
+                            const b = coordOf(plan, next, index + 1);
+                            const km = haversineKm(a[0], a[1], b[0], b[1]);
+                            return (
+                              <>
+                                <span className="rounded-full bg-brand-50/80 px-2 py-0.5 font-semibold text-brand">
+                                  {distanceLabel(km)}
+                                </span>
+                                <a
+                                  href={directionsUrl(
+                                    { title: item.title, address: item.address, lat: a[0], lng: a[1] },
+                                    { title: next.title, address: next.address, lat: b[0], lng: b[1] },
+                                    { km },
+                                  )}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="inline-flex items-center gap-0.5 rounded-full border border-brand-200 bg-white px-2 py-0.5 font-bold text-brand"
+                                  data-testid="route-go"
+                                  aria-label={tr(`${item.title}에서 ${next.title}로 길찾기`, `Directions from ${item.title} to ${next.title}`)}
+                                >
+                                  <Compass size={10} /> {tr('길찾기', 'Go')}
+                                </a>
+                              </>
+                            );
+                          })()}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
             </SortableContext>
           </DndContext>
+          )}
+          {tbdOnly && local.length > 0 && rows.length === 0 && (
+            <div className="rounded-2xl border border-dashed border-[#DDE3EA] bg-white/60 px-5 py-6 text-center text-[12px] text-ink-mute">
+              {tr('시간 미정 항목이 없어요.', 'No items without a time.')}
+            </div>
+          )}
         </div>
       )}
 

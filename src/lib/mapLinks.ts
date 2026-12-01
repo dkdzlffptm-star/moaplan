@@ -1,3 +1,5 @@
+import { isKoreaPoint } from './mapScope';
+
 /**
  * 지도 앱(네이버지도 · 카카오맵 · 구글맵) 열기 링크와 공유 링크 파싱.
  *
@@ -72,6 +74,45 @@ export function mapAppUrl(app: MapApp, target: MapTarget): string {
 
   if (hasCoords(target)) return `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
   return `https://www.google.com/maps/search/?api=1&query=${q}`;
+}
+
+/**
+ * 장소 A에서 장소 B로 가는 '바로 길찾기' 주소.
+ *
+ * - 두 지점이 모두 대한민국 안이면 카카오맵 길찾기(`link/to`)를 쓴다. 이 주소는
+ *   **현재 위치 → 도착지** 경로를 바로 열어 주므로, 여행자가 직전 장소에 서서
+ *   다음 장소로 출발하는 순간에 가장 맞는다(국내 대중교통·도보 안내가 정확).
+ * - 그 밖(해외·혼합)은 구글맵 경로를 쓴다. 출발·도착 좌표를 함께 넘겨 두 장소 사이
+ *   경로를 바로 보여 주고, 가까우면 도보·멀면 대중교통을 기본으로 둔다.
+ */
+export function directionsUrl(
+  from: MapTarget,
+  to: MapTarget,
+  opts: { km?: number; app?: MapApp } = {},
+): string {
+  const km = opts.km ?? null;
+  const walk = km !== null && km < 1.5;
+  const domestic =
+    typeof from.lat === 'number' && typeof from.lng === 'number' && typeof to.lat === 'number' && typeof to.lng === 'number'
+      ? isKoreaPoint({ lat: from.lat, lng: from.lng }) && isKoreaPoint({ lat: to.lat, lng: to.lng })
+      : false;
+  const app: MapApp = opts.app ?? (domestic ? 'kakao' : 'google');
+
+  if (app === 'kakao') {
+    if (hasCoords(to)) {
+      const name = encodeURIComponent(to.title?.trim() || '모아플랜 장소');
+      return `https://map.kakao.com/link/to/${name},${to.lat},${to.lng}`;
+    }
+    return `https://map.kakao.com/link/search/${encodeURIComponent(to.title?.trim() || '')}`;
+  }
+
+  const params = new URLSearchParams({ api: '1' });
+  if (hasCoords(from)) params.set('origin', `${from.lat},${from.lng}`);
+  else if (from.title?.trim()) params.set('origin', from.title.trim());
+  if (hasCoords(to)) params.set('destination', `${to.lat},${to.lng}`);
+  else params.set('destination', [to.title, to.address].filter(Boolean).join(' '));
+  params.set('travelmode', walk ? 'walking' : 'transit');
+  return `https://www.google.com/maps/dir/?${params.toString()}`;
 }
 
 /** 붙여넣은 글에서 첫 링크와 나머지 줄(장소명·주소 후보)을 나눈다. */
