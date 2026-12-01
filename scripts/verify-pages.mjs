@@ -90,6 +90,18 @@ const context = await browser.newContext({
   locale: 'ko-KR',
   timezoneId: 'Asia/Seoul',
 });
+/**
+ * 구글·카카오 지도 키를 넣은 빌드에서도 이 검사는 기본 지도(OSM) 기준으로 본다.
+ * (로컬 4180 은 구글 키의 리퍼러 허용 목록에 없어 RefererNotAllowedMapError 가 나고,
+ *  카카오 키도 등록 도메인이 아니라 빈 타일이 된다 → 기본 지도를 명시적으로 선택)
+ */
+await context.addInitScript(() => {
+  try {
+    localStorage.setItem('moaplan.map.choice.v1', 'basic');
+  } catch {
+    /* 무시 */
+  }
+});
 const page = await context.newPage();
 page.on('console', (msg) => {
   if (msg.type() === 'error') consoleErrors.push(msg.text());
@@ -211,6 +223,13 @@ try {
     timezoneId: 'Asia/Seoul',
   });
   // v8.1: 소스 체인(OSM → OSM France → Esri)을 모두 막아 폴백을 확인한다.
+  await offlineContext.addInitScript(() => {
+    try {
+      localStorage.setItem('moaplan.map.choice.v1', 'basic');
+    } catch {
+      /* 무시 */
+    }
+  });
   await offlineContext.route('**://*.tile.openstreetmap.org/**', (route) => route.abort());
   await offlineContext.route('**://*.tile.openstreetmap.fr/**', (route) => route.abort());
   await offlineContext.route('**://server.arcgisonline.com/**', (route) => route.abort());

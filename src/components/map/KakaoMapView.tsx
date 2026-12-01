@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { KAKAO_MAPS_API_KEY } from '../../lib/mapTiles';
+import { useTranslate } from '../../lib/i18n';
 import type { LeafletMapProps, MapMarker } from './LeafletMap';
 
 /**
@@ -7,12 +8,19 @@ import type { LeafletMapProps, MapMarker } from './LeafletMap';
  *
  * - 카카오 디벨로퍼스 > 내 애플리케이션 > 앱 키 > **JavaScript 키**.
  *   플랫폼 > Web 에 `https://dkdzlffptm-star.github.io` 를 등록하고, 제품 설정 > 카카오맵 을 **사용 ON** 해야 한다.
+ * - 카카오맵은 **대한민국 영토만** 지도를 제공한다(카카오 데브톡 공식 답변).
+ *   해외 좌표는 지도가 이동만 하고 타일이 빈 배경으로 나오므로, 국내 밖 일정에서는 안내 문구를 띄운다.
  * - `autoload=false` + `kakao.maps.load()` 로 초기화한다(동적 script 주입 시 기본 document.write 가 차단됨).
  * - 카카오는 POI 에 placeId 를 주지 않으므로, 지도 클릭은 `coord2Address` 역지오코딩으로 주소·건물명을 채운다.
  * - 확대·이동한 뷰는 사용자가 직접 되돌리기 전까지 유지한다(`viewResetKey` 가 바뀔 때만 다시 전체 보기).
  */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Kakao = any;
+
+/** 카카오맵이 타일을 제공하는 범위(대한민국 본토+제주·울릉) — 밖이면 빈 지도가 된다. */
+function inKorea(p: { lat: number; lng: number }): boolean {
+  return p.lat >= 33 && p.lat <= 38.7 && p.lng >= 124.5 && p.lng <= 131.9;
+}
 
 declare global {
   interface Window {
@@ -101,6 +109,9 @@ export function KakaoMapView({
   const [failed, setFailed] = useState(false);
   const [view, setView] = useState({ lat: center.lat, lng: center.lng, zoom });
   const canDrag = draggable ?? interactive;
+  const tr = useTranslate();
+  /** 일정 좌표 중 하나라도 국내 밖이면 카카오 타일이 비어 보인다 → 안내 문구. */
+  const overseas = [center, ...markers, ...route, ...(picked ? [picked] : [])].some((p) => !inKorea(p));
 
   const appliedViewRef = useRef<{ lat: number; lng: number; zoom: number } | null>(null);
   const userAdjustedRef = useRef(false);
@@ -318,6 +329,17 @@ export function KakaoMapView({
       aria-label={label}
     >
       <div ref={hostRef} className="absolute inset-0" />
+      {overseas && !failed && (
+        <div
+          className="pointer-events-none absolute inset-x-1.5 bottom-1.5 z-[400] rounded-lg bg-white/95 px-2.5 py-1.5 text-[10px] font-semibold leading-snug text-ink-soft shadow-sm"
+          data-testid="kakao-overseas-notice"
+        >
+          {tr(
+            '카카오맵은 국내 지도만 지원해요 · 해외 일정은 기본 지도나 구글맵을 써 주세요',
+            'Kakao Map covers Korea only · use the basic or Google map for trips abroad',
+          )}
+        </div>
+      )}
     </div>
   );
 }

@@ -49,3 +49,5 @@ maplink_live_*.png
 gmap_*.png
 mapzoom_*.png
 .certs/
+kakao_*.png
+kakao-map-verification.json

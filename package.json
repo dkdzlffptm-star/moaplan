@@ -28,7 +28,8 @@
     "verify:group": "node scripts/verify-group-scale.mjs",
     "verify:invite": "node scripts/verify-nickname-invite.mjs",
     "verify:maplink": "node scripts/verify-maplink.mjs",
-    "verify:mapzoom": "node scripts/verify-map-zoom.mjs"
+    "verify:mapzoom": "node scripts/verify-map-zoom.mjs",
+    "verify:kakao": "node scripts/verify-kakao-map.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.6.3",

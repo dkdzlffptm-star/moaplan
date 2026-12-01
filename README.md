@@ -7,7 +7,7 @@
 - 앱 이름: `모아플랜`
 - **웹에서 바로 체험**: <https://dkdzlffptm-star.github.io/moaplan/> (GitHub Pages 배포본)
 - 기술: React 18 + Vite + TypeScript + Tailwind CSS + dnd-kit + Supabase + Capacitor 8
-- 지금 상태: **v9.7 — 지도 확대·이동 유지(줌 원복 버그 수정) · 「지도에서 장소 선택」에 구글맵/POI 선택 탑재** (2026-12-01). Supabase 프로젝트 `moaplan`(`bjoecnlkgytzybbjbfaj`, 서울 `ap-northeast-2`, 무료 플랜)에 `schema.sql`(테이블 7개·RLS 27정책·RPC 4종)과 v9.1~v9.5 마이그레이션을 적용했고, **익명(게스트) 로그인 활성화**, Edge Function 4종(`generate-plan`·`plan-b`·`scan-receipt`·`parse-map-link`)을 배포했습니다. 출시 전 남은 일은 **Google/Kakao/Apple OAuth 설정, Play 인앱 결제(RevenueCat), 포토북 Storage 이전**입니다.
+- 지금 상태: **v9.8 — 카카오맵 실제 연결(JavaScript 키·SDK 도메인·카카오맵 사용 ON) + [기본 지도 | 구글맵 | 카카오맵] 3택 동작** (2026-12-01). Supabase 프로젝트 `moaplan`(`bjoecnlkgytzybbjbfaj`, 서울 `ap-northeast-2`, 무료 플랜)에 `schema.sql`(테이블 7개·RLS 27정책·RPC 4종)과 v9.1~v9.5 마이그레이션을 적용했고, **익명(게스트) 로그인 활성화**, Edge Function 4종(`generate-plan`·`plan-b`·`scan-receipt`·`parse-map-link`)을 배포했습니다. 출시 전 남은 일은 **Google/Kakao/Apple OAuth 설정, Play 인앱 결제(RevenueCat), 포토북 Storage 이전**입니다.
 - 최신 제미나이 개선사항 정리: [`GEMINI_UPDATES.md`](GEMINI_UPDATES.md)
 
 | 홈 | 타임라인 | N빵 정산 |
@@ -28,7 +28,11 @@
 | --- | --- | --- |
 | (기본) 키 없음 | OpenStreetMap(한글 지명) → OpenStreetMap France → Esri World Street 자동 폴백 | 2026-11-29 CARTO 가 API 키를 요구해(워터마크) 체인에서 제외. `maxZoom 19` 고정 |
 | `VITE_GOOGLE_MAPS_API_KEY` 설정 | Google Maps JS API | 스크립트가 차단·실패하면 자동으로 타일 지도로 되돌아감. 지도 카드의 **[기본 지도 | 구글맵] 탭**으로 그 자리에서 전환(선택값 기기 저장) |
-| `VITE_KAKAO_MAPS_API_KEY` 설정 | 카카오맵 JS SDK | **JavaScript 키** + 플랫폼 Web 도메인(`https://dkdzlffptm-star.github.io`) + 제품 설정 > 카카오맵 **사용 ON** 필요. 키가 없으면 카카오 탭이 나타나지 않는다 |
+| `VITE_KAKAO_MAPS_API_KEY` 설정 | 카카오맵 JS SDK | **JavaScript 키** + JavaScript SDK 도메인(`https://dkdzlffptm-star.github.io`, 로컬 `http://127.0.0.1:4173` 등) + 제품 설정 > 카카오맵 **사용 ON** 필요. 키가 없으면 카카오 탭이 나타나지 않는다 |
+
+> v9.8에서 카카오맵 JavaScript 키를 실제로 발급·연결했습니다: 카카오 디벨로퍼스 앱 **모아플랜**(앱 ID `1673931`) · JS 키 `08105c1c…`(도메인 제한 공개 키) · JavaScript SDK 도메인 4개(`https://dkdzlffptm-star.github.io` + 로컬 3개) · 제품 설정 > 카카오맵 **사용 ON**(이 계정의 첫 카카오맵 활성화 앱 → 일간 무료 쿼터 배정).
+>
+> ⚠️ **카카오맵은 대한민국 영토만 지도 타일을 제공합니다**(카카오 데브톡 공식 답변). 해외 일정(오사카·도쿄 등)은 지도가 이동만 하고 타일이 빈 배경으로 나오므로, `KakaoMapView` 가 국외 좌표를 감지해 "카카오맵은 국내 지도만 지원해요 · 해외 일정은 기본 지도나 구글맵을 써 주세요" 안내를 띄웁니다. 해외 여행 일정은 **기본 지도(OSM)·구글맵**을 쓰세요.
 
 > v9.6에서 실제 키를 발급해 두었습니다: 프로젝트 `moaplan-516222` · 키 이름 `moaplan-web-maps` · API 제한 `Maps JavaScript API 1개` · HTTP 리퍼러 `https://dkdzlffptm-star.github.io/*` (+ 로컬 검증용 `http://127.0.0.1:4173/*`). 결제 계정은 아직 연결하지 않았고(무료 평가판 상태), 그 상태에서도 지도 렌더링이 확인되었습니다. 사용량이 무료 한도를 넘으면 키가 `BillingNotEnabled`/할당량 오류를 내고 앱은 기본 지도로 자동 전환합니다.
 
@@ -350,13 +354,14 @@ work/moaplan/
 | 「지도에서 장소 선택」 구글맵 | `MapPickerSheet` 안 지도 위에 **[기본 지도 | 구글맵]** 탭(`MapProviderSwitch`, 타임라인 지도와 같은 선택값 공유). 지도 하단 문구도 제공자에 맞게(© OpenStreetMap / © Google) |
 | POI 선택 | `GoogleMapView` — `clickableIcons: true`, 클릭 이벤트의 `event.placeId` → `event.stop()`(기본 정보창 차단) → `PlacesService.getDetails`(이름·주소·좌표) → 실패하면 **Google Geocoder 역지오코딩 → OSM Nominatim** 폴백. 선택하면 이름·주소·좌표·placeId(`data-picked-place-id`)가 시트에 채워지고 시간 미정/시간 입력과 함께 바로 저장 |
 | 역지오코딩 | `lib/geocode.ts` 에 `reverseGoogle()`(도로명 주소 조합) + `reverseGeocode()`(구글맵 준비 시 구글 → OSM) 추가. 임의 지점 클릭도 같은 경로 |
-| 카카오맵 탭 (키 대기) | `KakaoMapView` + `[기본 지도 | 구글맵 | 카카오맵]` 3택 스위치. `autoload=false` + `kakao.maps.load()` 로더, 클릭 → `coord2Address` 역지오코딩(도로명·건물명), 핀은 `CustomOverlay`, 동선은 `Polyline`, 같은 줌 유지 규칙 적용. **키가 없으면 탭이 나타나지 않는다** — 카카오 디벨로퍼스 로그인이 없어 JavaScript 키를 못 받았고, 키를 넣고 `build:pages` 만 다시 하면 켜진다(키 없는 무효 키로 401 → 기본 지도 폴백만 확인) |
+| 카카오맵 탭 (v9.8, 키 연결 완료) | `KakaoMapView` + `[기본 지도 | 구글맵 | 카카오맵]` 3택 스위치. `autoload=false` + `kakao.maps.load()` 로더, 클릭 → `coord2Address` 역지오코딩(도로명·건물명), 핀은 `CustomOverlay`, 동선은 `Polyline`, 같은 줌 유지 규칙 적용. 앱 `모아플랜`(1673931) 의 JavaScript 키 + SDK 도메인 + 카카오맵 사용 ON 으로 **실제 동작**하며, 국내 일정에서 타일·핀·동선·역지오코딩이 확인됐다. 카카오맵은 **국내 지도만** 제공하므로 국외 일정에는 안내 문구(`data-testid="kakao-overseas-notice"`)를 띄운다 |
 | 검증 훅 | 지도 컨테이너에 `data-map-zoom`·`data-map-center`·`data-map-user-adjusted` 를 노출해 Playwright 가 실제 줌 레벨을 읽는다(구글맵은 POI 를 canvas 에 그려 DOM 로 집을 수 없어 클릭 이벤트를 지도 인스턴스로 흘려 POI 경로를 검증) |
 
 검증(2026-12-01):
 - **신규 `npm run verify:mapzoom` — 15/15 통과** (배포 도메인·구글 키 조건): 타임라인 확대 14→16 후 핀 클릭·리렌더에도 16 유지, Day 전환 시에만 12/14 로 재맞춤 · 장소 선택 기본 지도 확대 12→14 후 클릭·드래그·이름 입력에도 14 유지 · 구글맵 전환(`.gm-style`) · 휠 확대 12→15 유지 · 임의 지점 클릭 → 역지오코딩 주소 자동 · POI(placeId) 클릭 → 장소명·주소 자동(Places 미사용 시 역지오코딩 폴백)
 - **Places API 상태**: 프로젝트 `moaplan-516222` 에서 Places API 가 꺼져 있어 `nearbySearch` 가 `REQUEST_DENIED` — POI 클릭은 동작하지만 가게 이름은 역지오코딩 주소로 채워진다(켜면 가게 이름 그대로)
 - 회귀: `verify:ui` 42/42 · `verify:qa` 49/49 · `verify:pages` 44/44 · `verify:maplink` 11/11
+- **신규 `npm run verify:kakao` — 로컬 21/21 · 라이브 21/21 통과**(v9.8): 타임라인·장소 선택 양쪽 3택 노출, 카카오맵 타일 렌더, 번호 핀, 확대 후 드래그·리렌더·지도 클릭에도 줌 유지, Day 전환 시에만 재맞춤, 지도 클릭 → `coord2Address` 역지오코딩 주소 자동 입력, 국내(성수) 일정 실제 타일 6장·국외(오사카) 안내 문구, 콘솔·페이지 오류 0, 번들 비밀키 0. 스크린샷 `kakao_timeline.png`·`kakao_timeline_korea.png`·`kakao_picker.png`
 
 ### v9.6 — 장소 추가 시 시간 선택 + 지도 앱 열기·공유 링크 붙여넣기 (2026-12-01)
 사용자 지시: **"장소 추가할 때 시간 입력이 필수가 아니게(필요 시 시간 입력) 해줘. 시간을 안 넣으면 그날 맨 뒤에 붙고 순서를 끌어 바꾸라고 안내해 줘. 네이버·카카오·구글맵 앱으로 찾기(열기) 버튼과, 지도 앱에서 복사한 공유 링크를 붙여넣으면 장소 정보가 자동으로 채워지게 해줘"**

@@ -298,7 +298,8 @@ try {
 
   await page.getByRole('button', { name: /던져두기/ }).first().click();
   await page.getByLabel('장소명 또는 링크').fill('검증용 성수 브런치');
-  await page.getByLabel('지역').fill('검증용동');
+  // 지도 링크 버튼('Google 지도에서 이 지역 열기')과 겹치지 않게 정확히 '지역' 칸만 집는다.
+  await page.getByLabel('지역', { exact: true }).fill('검증용동');
   await page.getByRole('button', { name: /보관함에 저장하기/ }).click();
   await page.getByText('검증용 성수 브런치').first().waitFor({ timeout: 8000 });
   record('던져두기 저장', true);

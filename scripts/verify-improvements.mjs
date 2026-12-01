@@ -413,7 +413,9 @@ try {
 
   // 26) 지도 타일: API 키 없이 워터마크 없는 실제 지도
   //     2026-11-29 CARTO 가 키를 요구하며 'API KEY REQUIRED' 워터마크 타일을 반환 → OpenStreetMap 으로 교체.
+  //     2026-12-01 카카오·구글 키를 넣은 빌드에서는 기본 선택이 구글맵이 되므로, 이 검사는 기본 지도(OSM)를 명시적으로 고른다.
   await page.goto(`${BASE}/`, { waitUntil: 'networkidle' });
+  await page.evaluate(() => localStorage.setItem('moaplan.map.choice.v1', 'basic'));
   await page.getByRole('heading', { name: /오사카 2박 3일/ }).click();
   await page.getByText('Day 1').first().waitFor({ timeout: 10000 });
   await page.waitForTimeout(1500);

@@ -48,6 +48,14 @@ const context = await browser.newContext({
   locale: 'ko-KR',
   timezoneId: 'Asia/Seoul',
 });
+// 지도 키가 든 빌드에서도 이 검사는 기본 지도(OSM) 기준 — 로컬 포트는 구글 키 리퍼러 허용 목록 밖이다.
+await context.addInitScript(() => {
+  try {
+    localStorage.setItem('moaplan.map.choice.v1', 'basic');
+  } catch {
+    /* 무시 */
+  }
+});
 const page = await context.newPage();
 page.on('console', (msg) => {
   if (msg.type() === 'error') consoleErrors.push(msg.text());
