@@ -1,5 +1,5 @@
 import { searchOsm, searchOsmVariants, type GeoResult } from './geocode';
-import { searchPhoton, type PhotonResult } from './photon';
+import { searchPhoton, toLatinQuery, type PhotonResult } from './photon';
 import { searchWikidataKo, type WikidataResult } from './wikidata';
 import { resolvePlaceQuery } from './placeResolve';
 
@@ -57,17 +57,39 @@ function dedupe(rows: OverseasHit[], center?: { lat: number; lng: number }, quer
     .sort((a, b) => {
       // Wikidata(정확한 한국어 항목) > 이름에 검색어가 그대로 든 결과 > 지도 중심에 가까운 순
       const needle = query.replace(/\s+/g, '').toLowerCase();
+      const latin = toLatinQuery(query);
+      const latinNeedle = latin.replace(/\s+/g, '').toLowerCase();
+      const latinTokens = latin
+        .toLowerCase()
+        .split(/\s+/)
+        .filter((token) => token.length >= 3);
+      const koreanTokens = query
+        .split(/\s+/)
+        .map((token) => token.trim())
+        .filter((token) => token.length >= 2 && /[가-힣]/.test(token));
       const score = (row: OverseasHit) => {
         let s = 0;
-        if (row.source === 'wikidata') s += 4;
+        if (row.source === 'wikidata') s += 2;
         const name = row.name.replace(/\s+/g, '').toLowerCase();
-        if (needle && name.includes(needle)) s += 2;
+        const plain = row.name.toLowerCase();
+        // 한국어 이름이 검색어 그대로면 가장 정확한 결과다 (Nominatim name:ko).
+        if (needle && name.includes(needle)) s += 10;
+        // 사전 변환한 영문 전체 이름이 들어 있으면 그다음.
+        else if (latinNeedle && latinNeedle !== needle && name.includes(latinNeedle)) s += 8;
+        else {
+          s += latinTokens.reduce((acc, token) => (plain.includes(token) ? acc + 2 : acc), 0);
+          // 한국어 사용자가 검색했는데 결과 이름도 한국어면, 읽고 고르기 훨씬 쉽다.
+          if (/[가-힣]/.test(row.name)) {
+            s += 4;
+            s += koreanTokens.reduce((acc, token) => (name.includes(token) ? acc + 2 : acc), 0);
+          }
+        }
         if (center) s -= Math.min(3, distanceKm(center, row) / 12);
         return s;
       };
       return score(b) - score(a);
     })
-    .slice(0, 10);
+    .slice(0, 12);
 }
 
 function candidateQueries(candidate: {
@@ -122,7 +144,12 @@ export async function searchOverseasPlaces(params: {
 
   let merged = dedupe([...wikidataRows, ...osmRows, ...photonRows], center, q);
 
-  if (merged.length < 2 && korean && !signal?.aborted) {
+  const strongMatch =
+    korean &&
+    merged.some((row) =>
+      row.name.replace(/\s+/g, '').toLowerCase().includes(q.replace(/\s+/g, '').toLowerCase()),
+    );
+  if (merged.length < 2 && !strongMatch && korean && !signal?.aborted) {
     const candidates = await resolvePlaceQuery(q, destination);
     if (candidates.length > 0 && !signal?.aborted) {
       const queries = [...new Set(candidates.flatMap(candidateQueries))].slice(0, 5);

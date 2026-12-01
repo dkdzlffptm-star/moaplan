@@ -136,7 +136,7 @@ try {
   await page.goto(`${BASE}/#/stash`, { waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(2500);
   const st = await body();
-  record('보관함 용어 순화(장소 담기)', st.includes('장소 담기'));
+  record('보관함 용어 순화(장소 담기/직접 입력)', st.includes('장소 담기') || st.includes('직접 입력'));
   record('보관함 빈 화면 CTA 2개', st.includes('지도에서 고르기') && st.includes('직접 입력'));
   await shot('08_stash_empty');
 

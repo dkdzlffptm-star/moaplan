@@ -101,7 +101,46 @@
 
 ---
 
-## 5. 이번 실행에서 구현·검증한 것
+## 5. 이번 실행에서 구현한 것 (v12)
 
-(아래는 구현 후 실제 결과로 채운다.)
+### 5.1 무료(FREE) UX
+| 감사 ID | 구현 | 파일 |
+|---|---|---|
+| F01 | 포토북 사진 0장이면 가짜 절감 수치·중복 CTA 제거, 단일 `첫 사진 올리기` + 무료 한도 안내. 25장 이하 남으면 노란 `무료 한도까지 N장` 배지 | `PhotobookTab.tsx` |
+| F02 | 보관함 제목 `공동 장소 보관함`·버튼 `장소 담기`로 순화, 빈 화면은 `지도에서 고르기`/`직접 입력` 2개만, 현재 보드명·멤버를 헤더에 고정 | `StashScreen.tsx`, `i18n.ts` |
+| F03 | 내가 주최자이고 참여자가 나뿐이면 약속 라이브 기본 접힘(직접 열면 유지) | `PlanScreen.tsx` |
+| F04 | AI 글자 수 `0 / 1,200자`(en `0 / 1,200 chars`) | `AiPlanModal.tsx` |
+| F05 | 게스트 마이 최상단 `이 기기에만 저장돼요` 경고 + `Google로 연결`(linkIdentity) + `나중에` | `SettingsScreen.tsx`, `pro.ts`/백엔드 |
+| F06 | 홈 AI 배지 `FREE` → `무료`/`Free` | `HomeScreen.tsx` |
+| F10 | 지도 리사이즈 핸들에 `지도 크기` 칩(기존) 유지 | `MapResizeHandle.tsx` |
+| F12 | 단순 메모는 아이보리 띠 카드·📝 점·번호 핀 없음, 동선/거리 계산에서 제외, 요약은 `장소 N곳 · 메모 M개` | `TimelineTab.tsx` |
+| 신규 | **장소 추가/메모 추가 버튼 분리** + 초경량 메모 시트(프리셋, 시간 미정, Day, 지도 핀 전환) | `MemoSheet.tsx`, `TimelineTab.tsx`, `PlanScreen.tsx` |
+
+### 5.2 유료(PRO) UX
+| 감사 ID | 구현 | 파일 |
+|---|---|---|
+| P01 | PRO 비교표에서 무료 기능을 `무료 포함`으로 정직 표기. 마이 배너는 `포토북 무제한 · 고화질 · 앨범 PDF/ZIP`만 | `ProModal.tsx`, `i18n.ts` |
+| P02 | CTA를 모달 하단 sticky로 고정, 첫 화면에서 바로 보임. 3요금제에 `자동갱신 없음/언제든 해지/38% 절약` 이유 표기 | `ProModal.tsx` |
+| P03 | 상단 `PDF` → `요약 PDF`, 포토북 `PDF·ZIP 저장` → `포토북 앨범 저장` | `PlanScreen.tsx`, `PhotobookTab.tsx` |
+| P04 | 마이에 `베타 PRO 체험 중 · 결제 없음 · 체험 종료 예정일 · N일` + `베타 체험 끄기` + Google Play 관리 | `SettingsScreen.tsx`, `pro.ts` |
+| P07 | PRO 업로드 토스트 `PRO 고화질(1,920px)로 저장했어요 · 장수 제한 없음`, 헤더에 `PRO 무제한 · 고화질(1,920px)` 고정 | `PhotobookTab.tsx` |
+| 신규 | **가짜였던 PDF/ZIP 버튼을 실제 동작으로**: 인쇄용 앨범 HTML(사진·장소·설명) → PDF 저장, 원본 사진+`captions.txt` ZIP 다운로드(무압축 ZIP 직접 구현, 외부 라이브러리 없음) | `albumExport.ts`, `PhotobookTab.tsx` |
+
+### 5.3 해외 한국어 장소 검색 (트리플 격차 보완)
+- `searchOverseasPlaces` 체인: 7일 캐시 → **Nominatim(한국어 name:ko, 도시 접두어 제거 재시도)** + Photon + Wikidata 병렬 → 2건 미만이면서 정확 일치가 없을 때만 Gemini `resolve-place-query` → 변환된 현지어·영문명으로 Photon/Nominatim 재검색 → 좌표·이름 중복 제거·정렬.
+- Nominatim은 공용 서버 예절(초당 1회)과 10분 캐시 적용. Photon은 기존 1.1초 스로틀 유지.
+- Edge Function `resolve-place-query` 배포 완료(`gemini-3.6-flash` → lite 폴백). 응답은 `{local_name, en_name, city, country_code, aliases[]}`만 받고 **좌표는 AI에게 받지 않는다**.
+- 실측(로컬 빌드, 390×844):
+  - `이치란 도톤보리` → 7건 · **1.5초** · 1위 `이치란 도톤보리 샵`(Nominatim name:ko)
+  - `도쿄 시부야 스카이` → 5건 · **2.0초** · 1위 `시부야 스카이`(OSM)
+  - `우메다 스카이 빌딩` → 1건 · **2.0초** · 1위 `우메다 스카이 빌딩`(OSM, 정확 일치라 AI 생략)
+- 검색 결과에 출처(OSM/Photon)와 좌표를 그대로 표시해 사용자가 신뢰하고 고를 수 있게 유지.
+
+### 5.4 회귀·검증
+- `npx tsc --noEmit` 통과, `npm run build` 통과.
+- 데모 빌드 회귀: `verify:ui` **42/42**, `verify:qa` **49/49** 통과(라벨 변경·PRO CTA 문구에 맞춰 검증 스크립트 기대값 갱신).
+- 로컬 신규 점검 `_v12-local-check.mjs` **21/21** — 메모 추가·수정, 1인 라이브 접힘, 포토북 빈 화면, PRO 모달 정직 표기·CTA 노출, 게스트 경고, PRO 상태, 보관함, 해외 검색 2건.
+- 앨범 내보내기 `_v12-album-check.mjs` **5/5** — 무료→페이월, PRO ZIP 다운로드(9,895 bytes), PDF 인쇄 페이지(사진 1장).
+- 검색 집중 `_v12-search-check.mjs` — 세 검색어 모두 **1위가 정확**.
+- 라이브 v11 회귀: 첫 실행 20/21(우메다 검색 기대값이 'Photon 결과'에 묶여 있던 것) → 검색 체인 변경에 맞춰 기대값을 '한국어 검색으로 정확한 장소가 나온다'로 갱신.
 
