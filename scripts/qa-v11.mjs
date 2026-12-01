@@ -191,6 +191,16 @@ try {
       const nameValue = await page.getByTestId('map-picker-name').inputValue();
       record('⑤ 검색 결과 선택 → 이름·좌표 자동 채움', Boolean(nameValue.trim()), nameValue);
     }
+    // Photon 실검색: 로컬 사전에 없는 곳을 한국어로 검색 → 영문 변환 후 Photon 결과
+    await page.getByTestId('map-picker-search').fill('우메다 스카이 빌딩');
+    await page.getByTestId('map-picker-result').first().waitFor({ timeout: 25000 }).catch(() => undefined);
+    const photonTexts = await page.getByTestId('map-picker-result').allInnerTexts();
+    const photonHit = photonTexts.find((text) => /Photon/.test(text)) ?? '';
+    record(
+      '⑤ Photon 실검색(한국어→영문: 우메다 스카이 빌딩)',
+      Boolean(photonHit) && /Umeda Sky Building/i.test(photonHit),
+      photonHit.replace(/\s+/g, ' ').slice(0, 70),
+    );
   }
   await page.getByRole('button', { name: '닫기' }).first().click().catch(() => undefined);
   await page.waitForTimeout(1200);

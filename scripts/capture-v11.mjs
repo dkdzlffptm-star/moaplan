@@ -84,14 +84,20 @@ try {
   await page.getByTestId('map-picker-search').fill('우메다 스카이 빌딩');
   await page.getByTestId('map-picker-result').first().waitFor({ timeout: 25000 }).catch(() => undefined);
   await page.waitForTimeout(1500);
-  await page.getByTestId('map-picker-name').scrollIntoViewIfNeeded().catch(() => undefined);
-  await page.getByTestId('map-picker').scrollIntoViewIfNeeded().catch(() => undefined);
   await page.evaluate(() => {
     const el = document.querySelector('[data-testid="map-picker"]');
-    if (el) el.scrollTo({ top: 0 });
+    let node = el;
+    while (node) {
+      const style = window.getComputedStyle(node);
+      if (style.overflowY === 'auto' || style.overflowY === 'scroll') {
+        node.scrollTop = 0;
+        break;
+      }
+      node = node.parentElement;
+    }
     window.scrollTo(0, 0);
   });
-  await page.waitForTimeout(500);
+  await page.waitForTimeout(700);
   const results = await page.getByTestId('map-picker-result').allInnerTexts();
   console.log('search results:', results.map((t) => t.replace(/\s+/g, ' ')).slice(0, 4));
   await snap('v11_photon_search.png');
