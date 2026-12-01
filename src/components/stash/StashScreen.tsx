@@ -64,6 +64,19 @@ export function StashScreen({ onBack }: { onBack: () => void }) {
   }, [load]);
 
   const activeBoard = boards.find((b) => b.id === boardId) ?? boards[0] ?? null;
+
+  /**
+   * 보드가 하나도 없는 신규 계정 — 저장 직전에 '내 보관함'을 만들어 그 id 를 돌려준다.
+   * (v9.9 결함 L1: boardId="" 로 저장이 실패해 무반응처럼 보였다.)
+   */
+  const ensureBoardId = useCallback(async () => {
+    if (activeBoard) return activeBoard.id;
+    const board = await db.createBoard({ name: '내 보관함', members: ['나'] });
+    setBoards((prev) => [...prev, board]);
+    setBoardId(board.id);
+    toast.show(tr("'내 보관함' 보드를 만들고 장소를 저장할게요.", "Created 'My stash' and saving there."), 'success');
+    return board.id;
+  }, [activeBoard, toast, tr]);
   const boardStashes = useMemo(
     () => stashes.filter((s) => (s.board_id || boards[0]?.id) === activeBoard?.id),
     [stashes, activeBoard, boards],
@@ -454,6 +467,7 @@ export function StashScreen({ onBack }: { onBack: () => void }) {
         open={mapOpen}
         mode="stash"
         boardId={activeBoard?.id ?? ''}
+        ensureBoardId={ensureBoardId}
         existingMarkers={boardPins}
         onClose={() => setMapOpen(false)}
         onSaved={async () => {
@@ -466,6 +480,7 @@ export function StashScreen({ onBack }: { onBack: () => void }) {
         open={addOpen}
         onClose={() => setAddOpen(false)}
         boardId={activeBoard?.id ?? ''}
+        ensureBoardId={ensureBoardId}
         existing={boardStashes}
         onSaved={async () => {
           setAddOpen(false);
@@ -492,12 +507,14 @@ function AddStashSheet({
   open,
   onClose,
   boardId,
+  ensureBoardId,
   existing,
   onSaved,
 }: {
   open: boolean;
   onClose: () => void;
   boardId: string;
+  ensureBoardId?: () => Promise<string>;
   existing: StashItem[];
   onSaved: () => void;
 }) {
@@ -540,8 +557,13 @@ function AddStashSheet({
     setSaving(true);
     try {
       const isLink = name.trim().startsWith('http');
+      let targetBoard = boardId;
+      if (!targetBoard) {
+        if (!ensureBoardId) throw new Error(tr('보관함을 찾을 수 없어요. 보드를 먼저 만들어 주세요.', 'No stash board found. Create one first.'));
+        targetBoard = await ensureBoardId();
+      }
       await db.addStash({
-        board_id: boardId,
+        board_id: targetBoard,
         name: isLink ? tr(`${region.trim() || '링크'} 저장 맛집`, `Saved from a ${region.trim() || 'link'}`) : name.trim(),
         region: region.trim() || tr('기타', 'Other'),
         category,

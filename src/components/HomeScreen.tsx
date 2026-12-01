@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowUpRight,
   BookmarkPlus,
@@ -19,6 +19,8 @@ import { usePro } from '../lib/pro';
 import { ProModal } from './ProModal';
 import { useToast } from './ui/Toast';
 import { db, dataMode } from '../services/db';
+import { supabase, supabaseEnabled } from '../services/supabaseClient';
+import type { RealtimeChannel } from '@supabase/supabase-js';
 import { navigate } from '../lib/router';
 import { formatDay, formatRange, dday, todayISO } from '../lib/date';
 import { t, useLang, useTranslate } from '../lib/i18n';
@@ -182,12 +184,28 @@ export function HomeScreen({
   }, [toast]);
 
   // @아이디로 받은 초대 — 홈에 바로 보여 주고 수락/거절할 수 있다.
+  // v10: Supabase Realtime 으로 내 초대(plan_invites.invitee_id)를 즉시 수신한다.
+  //      (v9.9 결함 L4: 포커스·새로고침 때만 목록을 다시 읽어 초대 카드가 늦게 떴다.)
+  const inviteCount = useRef(0);
   useEffect(() => {
     let alive = true;
-    const load = () => {
+    const load = (announce = false) => {
       db.listMyInvites()
         .then((rows) => {
-          if (alive) setInvites(rows);
+          if (!alive) return;
+          const gained = rows.length > inviteCount.current;
+          inviteCount.current = rows.length;
+          setInvites(rows);
+          if (announce && gained) {
+            const first = rows[0];
+            toast.show(
+              tr(
+                `새 초대가 도착했어요 · ${first?.inviter_name ?? '일행'}님의 '${first?.title ?? '일정'}'`,
+                `New invitation · ${first?.inviter_name ?? 'someone'} invited you to '${first?.title ?? 'a plan'}'`,
+              ),
+              'success',
+            );
+          }
         })
         .catch(() => undefined);
     };
@@ -195,12 +213,28 @@ export function HomeScreen({
     const onFocus = () => load();
     window.addEventListener('focus', onFocus);
     document.addEventListener('visibilitychange', onFocus);
+
+    // 실서버: 내 앞으로 들어온 초대를 Realtime 으로 즉시 반영(새로고침 없이 카드 표시).
+    let channel: RealtimeChannel | null = null;
+    if (supabaseEnabled && supabase) {
+      channel = supabase
+        .channel(`moaplan-invites-${user.id}`)
+        .on(
+          'postgres_changes',
+          { event: '*', schema: 'public', table: 'plan_invites', filter: `invitee_id=eq.${user.id}` },
+          () => load(true),
+        )
+        .subscribe();
+    }
+
     return () => {
       alive = false;
       window.removeEventListener('focus', onFocus);
       document.removeEventListener('visibilitychange', onFocus);
+      if (channel && supabase) void supabase.removeChannel(channel);
     };
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user.id]);
 
   const respondInvite = async (invite: PlanInvite, accept: boolean) => {
     setInviteBusy(invite.id);

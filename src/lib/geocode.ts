@@ -1,3 +1,6 @@
+import { loadKakaoMaps } from './kakaoMaps';
+import type { ItemCategory } from '../types';
+
 /**
  * OpenStreetMap Nominatim 검색/역지오코딩.
  * API 키가 필요 없고, 네트워크가 없거나 응답이 느리면 조용히 null 을 돌려줘
@@ -30,6 +33,100 @@ async function fetchJson<T>(url: string, signal: AbortSignal): Promise<T | null>
   } catch {
     return null;
   }
+}
+
+/** 카카오 키워드 검색 결과 — 국내 상호명·주소를 바로 찾는다. */
+export interface KakaoResult {
+  id: string;
+  name: string;
+  address: string;
+  lat: number;
+  lng: number;
+  source: 'kakao';
+  category?: ItemCategory;
+}
+
+/** 카카오 category_group_code → 앱 카테고리 */
+function kakaoCategory(code: string | undefined): ItemCategory {
+  switch (code) {
+    case 'FD6':
+    case 'MT1':
+      return 'food';
+    case 'CE7':
+      return 'cafe';
+    case 'AD5':
+      return 'stay';
+    case 'AT4':
+    case 'CT1':
+    case 'PAGE':
+      return 'sight';
+    default:
+      return 'etc';
+  }
+}
+
+/**
+ * 카카오맵 키워드 검색(`services.Places().keywordSearch`).
+ * 국내 장소는 카카오가 상호명·도로명 주소를 가장 정확히 준다 — 국내 Day 검색 1순위.
+ * SDK 가 없거나 키·도메인이 막혀 있으면 빈 배열(→ 호출한 쪽이 OSM 으로 넘어간다).
+ */
+export async function searchKakao(
+  query: string,
+  center?: { lat: number; lng: number },
+): Promise<KakaoResult[]> {
+  const q = query.trim();
+  if (q.length < 2) return [];
+  let kakao: Awaited<ReturnType<typeof loadKakaoMaps>>;
+  try {
+    kakao = await loadKakaoMaps();
+  } catch {
+    return [];
+  }
+  const places = kakao?.maps?.services?.Places;
+  if (!places) return [];
+  const options: Record<string, unknown> = { size: 6 };
+  if (center) {
+    // 지금 보고 있는 지도 근처를 먼저 — x=경도, y=위도(카카오는 lng,lat 순서).
+    options.x = String(center.lng);
+    options.y = String(center.lat);
+    options.radius = 20000;
+    options.sort = 'distance';
+  }
+  return new Promise<KakaoResult[]>((resolve) => {
+    let settled = false;
+    const finish = (rows: KakaoResult[]) => {
+      if (settled) return;
+      settled = true;
+      resolve(rows);
+    };
+    window.setTimeout(() => finish([]), 6000);
+    try {
+      new places().keywordSearch(q, (data: any[], status: string) => {
+        if (status !== kakao.maps.services.Status.OK || !Array.isArray(data)) return finish([]);
+        finish(
+          data
+            .map((row): KakaoResult | null => {
+              const lat = Number(row.y);
+              const lng = Number(row.x);
+              if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+              const address = String(row.road_address_name || row.address_name || '').trim();
+              return {
+                id: `kakao_${row.id ?? `${lat}_${lng}`}`,
+                name: String(row.place_name ?? '').trim() || address,
+                address: address || String(row.place_name ?? ''),
+                lat,
+                lng,
+                source: 'kakao' as const,
+                category: kakaoCategory(row.category_group_code),
+              };
+            })
+            .filter((row): row is KakaoResult => row !== null),
+        );
+      }, options);
+    } catch {
+      finish([]);
+    }
+  });
 }
 
 export async function searchOsm(query: string, center?: { lat: number; lng: number }): Promise<GeoResult[]> {

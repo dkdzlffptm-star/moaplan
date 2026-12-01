@@ -776,6 +776,8 @@ function AddExpenseSheet({
   }, [open, members, planCurrency]);
 
   const rate = currency === planCurrency ? Number(planRate) || CURRENCY_RATES[currency]?.rate || 1 : CURRENCY_RATES[currency]?.rate ?? 1;
+  /** 여행 일정의 현지 통화(예: JPY) — 입력 통화 토글의 왼쪽 버튼. 원화 일정이면 없다. */
+  const localCurrency = planCurrency && planCurrency !== 'KRW' ? planCurrency : '';
   const rawValue = Number(amount.replace(/[^0-9.]/g, '')) || 0;
   const krwValue = currency === 'KRW' ? rawValue : Math.round(rawValue * rate);
 
@@ -874,10 +876,49 @@ function AddExpenseSheet({
         </div>
         <div>
           <label className="label" htmlFor="exp-amount">
-            {tr('금액 (현지 통화 자동 환산)', 'Amount (foreign currency converted')}
+            {currency === 'KRW'
+              ? tr('금액 (원화 KRW)', 'Amount (KRW)')
+              : tr(`금액 (${currency} 현지 통화)`, `Amount (${currency}, local currency)`)}
           </label>
+          {localCurrency && (
+            <div
+              className="mb-2 grid grid-cols-2 gap-1 rounded-xl bg-[#F2F4F6] p-1"
+              role="group"
+              aria-label={tr('입력 통화', 'Input currency')}
+              data-testid="exp-currency-toggle"
+            >
+              <button
+                type="button"
+                onClick={() => setCurrency(localCurrency)}
+                aria-pressed={currency === localCurrency}
+                className={`rounded-lg py-2 text-[12px] font-bold transition-colors ${
+                  currency === localCurrency ? 'bg-white text-ink shadow-sm' : 'text-ink-mute'
+                }`}
+                data-testid={`exp-currency-${localCurrency}`}
+              >
+                {CURRENCY_RATES[localCurrency]?.symbol ?? ''} {localCurrency} {tr('현지 통화', 'local')}
+              </button>
+              <button
+                type="button"
+                onClick={() => setCurrency('KRW')}
+                aria-pressed={currency === 'KRW'}
+                className={`rounded-lg py-2 text-[12px] font-bold transition-colors ${
+                  currency === 'KRW' ? 'bg-white text-ink shadow-sm' : 'text-ink-mute'
+                }`}
+                data-testid="exp-currency-KRW"
+              >
+                ₩ KRW {tr('원화', 'KRW')}
+              </button>
+            </div>
+          )}
           <div className="grid grid-cols-3 gap-2">
-            <select className="input px-2 py-3 font-bold" value={currency} onChange={(e) => setCurrency(e.target.value)} aria-label={tr('통화', 'Currency')}>
+            <select
+              className="input px-2 py-3 font-bold"
+              value={currency}
+              onChange={(e) => setCurrency(e.target.value)}
+              aria-label={tr('통화', 'Currency')}
+              data-testid="exp-currency-select"
+            >
               {Object.entries(CURRENCY_RATES).map(([code, meta]) => (
                 <option key={code} value={code}>
                   {code} {meta.symbol}
@@ -891,11 +932,33 @@ function AddExpenseSheet({
               placeholder="0"
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
+              data-testid="exp-amount"
             />
           </div>
           {currency !== 'KRW' && rawValue > 0 && (
-            <p className="mt-1.5 text-[11px] font-bold text-brand">
-              {tr('자동 환산', 'Converted')}: {rawValue.toLocaleString()} {currency} ≈ {won(krwValue)}
+            <div
+              className="mt-1.5 rounded-xl border border-brand-200 bg-brand-50 px-3 py-2"
+              data-testid="exp-currency-preview"
+            >
+              <p className="text-[13px] font-extrabold text-brand">
+                = {tr('약', 'about')} {won(krwValue)}
+                {participants.length > 0 && (
+                  <span className="font-bold text-brand-700">
+                    {' '}
+                    · {tr('1인당', 'each')} {won(Math.round(krwValue / participants.length) || 0)}
+                  </span>
+                )}
+              </p>
+              <p className="mt-0.5 text-[10.5px] font-semibold text-brand/90">
+                {rawValue.toLocaleString()} {currency} · 1 {currency} = {rate.toLocaleString()}원 ·{' '}
+                {tr(`정산은 원화로 합산돼요`, 'settled in KRW')}
+              </p>
+            </div>
+          )}
+          {currency === 'KRW' && rawValue > 0 && participants.length > 0 && (
+            <p className="mt-1.5 text-[11px] font-semibold text-ink-mute" data-testid="exp-currency-preview-krw">
+              {tr('원화 그대로 정산해요', 'Settled in KRW as entered')} · {tr('1인당', 'each')}{' '}
+              {won(Math.round(krwValue / participants.length) || 0)}
             </p>
           )}
           <div className="mt-1.5 flex flex-wrap gap-1.5">

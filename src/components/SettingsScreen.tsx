@@ -262,7 +262,7 @@ export function SettingsScreen({
             </span>
             <span className="mt-0.5 block text-[10.5px] leading-relaxed text-ink-faint">
               {user.handle
-                ? tr('일행이 이 닉네임이나 @아이디로 나를 초대해요. 겹치는 이름은 쓸 수 없어요.', 'Your group invites you by this nickname or @handle. Names are unique.')
+                ? tr('일행이 이 @아이디로 나를 초대해요. 닉네임은 겹쳐도 되고 @아이디만 고유해요.', 'Your group invites you by this @handle. Nicknames can repeat; only the @handle is unique.')
                 : tr('닉네임과 @아이디를 정하면 이름을 적지 않고 초대받을 수 있어요.', 'Set a nickname and @handle so people can invite you without typing your name.')}
             </span>
           </span>

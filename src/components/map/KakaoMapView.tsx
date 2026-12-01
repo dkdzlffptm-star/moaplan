@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { KAKAO_MAPS_API_KEY } from '../../lib/mapTiles';
 import { useTranslate } from '../../lib/i18n';
 import { isKoreaPoint } from '../../lib/mapScope';
+import { loadKakaoMaps } from '../../lib/kakaoMaps';
 import type { LeafletMapProps, MapMarker } from './LeafletMap';
 import { MapOfflineNotice } from './MapOfflineNotice';
 
@@ -18,46 +18,6 @@ import { MapOfflineNotice } from './MapOfflineNotice';
  * - 확대·이동한 뷰는 사용자가 직접 되돌리기 전까지 유지한다(`viewResetKey` 가 바뀔 때만 다시 전체 보기).
  */
 /* eslint-disable @typescript-eslint/no-explicit-any */
-type Kakao = any;
-
-declare global {
-  interface Window {
-    kakao?: Kakao;
-    /** 검증 스크립트가 클릭 이벤트를 흉내 낼 때 쓰는 참조. */
-    __moaplanKakaoMap?: any;
-  }
-}
-
-let loader: Promise<Kakao> | null = null;
-
-function loadKakaoMaps(): Promise<Kakao> {
-  if (window.kakao?.maps?.services) return Promise.resolve(window.kakao);
-  if (loader) return loader;
-  loader = new Promise<Kakao>((resolve, reject) => {
-    const timer = window.setTimeout(() => reject(new Error('kakao maps timeout')), 9000);
-    const script = document.createElement('script');
-    script.src = `https://dapi.kakao.com/v2/maps/sdk.js?appkey=${encodeURIComponent(
-      KAKAO_MAPS_API_KEY,
-    )}&autoload=false&libraries=services`;
-    script.async = true;
-    script.onload = () => {
-      window.clearTimeout(timer);
-      const kakao = window.kakao;
-      if (!kakao?.maps?.load) return reject(new Error('kakao maps unavailable'));
-      kakao.maps.load(() => resolve(kakao));
-    };
-    script.onerror = () => {
-      window.clearTimeout(timer);
-      reject(new Error('kakao maps load error'));
-    };
-    document.head.appendChild(script);
-  }).catch((error) => {
-    loader = null;
-    throw error;
-  });
-  return loader;
-}
-
 /** 앱의 줌(14~19, 클수록 확대) ↔ 카카오 레벨(1~14, 작을수록 확대). */
 function toKakaoLevel(zoom: number): number {
   return Math.min(14, Math.max(1, Math.round(21 - zoom)));

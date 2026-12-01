@@ -39,7 +39,8 @@ function errorMessage(raw: string, tr: (ko: string, en: string) => string): stri
 
 /**
  * 최초 닉네임·@아이디 설정(그리고 마이페이지 수정).
- * 닉네임과 아이디 모두 겹치면 저장되지 않는다(서버 UNIQUE + 사전 확인).
+ * v10: 표시 닉네임은 중복을 허용하고, @아이디만 고유하게 유지한다(QA #6).
+ *      흔한 이름('지민')이 첫 화면에서 막히지 않도록, 겹치는 사람은 `닉네임 (@아이디)` 로 구분한다.
  */
 export function ProfileSetupModal({
   open,
@@ -59,7 +60,6 @@ export function ProfileSetupModal({
   const toast = useToast();
   const [name, setName] = useState('');
   const [handle, setHandle] = useState('');
-  const [nameOk, setNameOk] = useState<boolean | null>(null);
   const [handleOk, setHandleOk] = useState<boolean | null>(null);
   const [checking, setChecking] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -73,7 +73,6 @@ export function ProfileSetupModal({
     const base = user.name && user.name !== '나' ? user.name : user.is_guest ? '게스트' : '';
     setName(base);
     setHandle(user.handle || suggestHandle(base));
-    setNameOk(null);
     setHandleOk(null);
     setTouchedHandle(Boolean(user.handle));
     setError('');
@@ -82,14 +81,15 @@ export function ProfileSetupModal({
   }, [open, user.id, user.name, user.handle, user.is_guest]);
 
   const handleFormatOk = /^[a-z0-9_]{3,20}$/.test(handle.trim().replace(/^@+/, ''));
+  /** 닉네임은 형식(1~20자)만 본다 — 중복은 허용. */
+  const nameFormatOk = name.trim().length >= 1 && name.trim().length <= 20;
 
-  // 400ms 디바운스로 닉네임·아이디 중복을 미리 확인한다.
+  // 400ms 디바운스로 @아이디 중복만 미리 확인한다(닉네임은 중복 허용).
   useEffect(() => {
     if (!open) return;
     const vName = name.trim();
     const vHandle = handle.trim().replace(/^@+/, '').toLowerCase();
-    if (!vName || !handleFormatOk) {
-      setNameOk(vName ? nameOk : null);
+    if (!nameFormatOk || !handleFormatOk) {
       setHandleOk(null);
       return;
     }
@@ -97,11 +97,9 @@ export function ProfileSetupModal({
     const timer = window.setTimeout(async () => {
       try {
         const result = await db.checkProfile(vName, vHandle);
-        setNameOk(result.name_ok);
         setHandleOk(result.handle_ok);
       } catch {
         // 확인 호출이 실패하면 제출할 때 서버가 다시 검사한다.
-        setNameOk(null);
         setHandleOk(null);
       } finally {
         setChecking(false);
@@ -112,13 +110,12 @@ export function ProfileSetupModal({
       setChecking(false);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, name, handle, handleFormatOk]);
+  }, [open, name, handle, handleFormatOk, nameFormatOk]);
 
   const canSubmit = useMemo(() => {
-    if (!name.trim() || !handleFormatOk || saving || checking) return false;
-    if (firstTime) return nameOk !== false && handleOk !== false;
-    return nameOk !== false && handleOk !== false;
-  }, [name, handleFormatOk, saving, checking, nameOk, handleOk, firstTime]);
+    if (!nameFormatOk || !handleFormatOk || saving || checking) return false;
+    return handleOk !== false;
+  }, [nameFormatOk, handleFormatOk, saving, checking, handleOk]);
 
   const submit = async () => {
     const vName = name.trim();
@@ -167,10 +164,13 @@ export function ProfileSetupModal({
           <p className="mt-1 text-[11.5px] leading-relaxed text-ink-mute">
             {firstTime
               ? tr(
-                  '일행에게 보일 이름과, 초대받을 때 쓰는 고유 아이디예요. 한 번만 정하면 다음부터는 이름을 다시 적지 않아도 돼요.',
-                  'This is the name your group sees and the unique handle people use to invite you. Set it once and you never retype it.',
+                  '일행에게 보일 이름과, 초대받을 때 쓰는 고유 아이디예요. 닉네임은 겹쳐도 되고, 초대는 @아이디로 구분해요.',
+                  'This is the name your group sees plus the unique handle people use to invite you. Nicknames can repeat — the @handle tells people apart.',
                 )
-              : tr('바꾸면 함께하는 일정의 명단에도 바로 반영돼요.', 'Changes show up in every plan you share right away.')}
+              : tr(
+                  '바꾸면 함께하는 일정의 명단에도 바로 반영돼요. 닉네임은 겹쳐도 되고 @아이디만 고유해요.',
+                  'Changes show up in every plan you share. Nicknames can repeat; only the @handle is unique.',
+                )}
           </p>
         </div>
         {!firstTime && (
@@ -199,7 +199,6 @@ export function ProfileSetupModal({
             onChange={(e) => {
               const next = e.target.value;
               setName(next);
-              setNameOk(null);
               if (!touchedHandle) {
                 setHandle(suggestHandle(next));
                 setHandleOk(null);
@@ -213,14 +212,9 @@ export function ProfileSetupModal({
             }}
             data-testid="profile-name"
           />
-          {name.trim() && nameOk === false && (
-            <span className="mt-1 block text-[10.5px] font-semibold text-[#D14343]" data-testid="profile-name-taken">
-              {tr('이미 사용 중인 닉네임이에요. 다른 닉네임을 정해 주세요.', 'That nickname is already taken. Please pick another.')}
-            </span>
-          )}
-          {name.trim() && nameOk === true && (
-            <span className="mt-1 flex items-center gap-0.5 text-[10.5px] font-semibold text-[#0F8A4B]">
-              <Check size={11} strokeWidth={3} /> {tr('사용할 수 있는 닉네임이에요', 'This nickname is available')}
+          {nameFormatOk && (
+            <span className="mt-1 flex items-center gap-0.5 text-[10.5px] font-semibold text-[#0F8A4B]" data-testid="profile-name-ok">
+              <Check size={11} strokeWidth={3} /> {tr('이 이름으로 시작할 수 있어요 · 같은 이름을 여럿이 써도 돼요', 'You can use this name — nicknames do not have to be unique')}
             </span>
           )}
         </label>

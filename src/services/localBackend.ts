@@ -746,9 +746,7 @@ export function createLocalBackend(): Backend {
       if (!/^[a-z0-9_]{3,20}$/.test(vHandle)) throw new Error('아이디는 영문 소문자·숫자·밑줄 3~20자로 정해 주세요.');
       const reserved = ['admin', 'moaplan', 'support', 'guest', 'system', 'official', 'help', 'everyone'];
       if (reserved.includes(vHandle)) throw new Error('사용할 수 없는 아이디예요.');
-      if (DEMO_PEOPLE.some((p) => p.name.toLowerCase() === vName.toLowerCase())) {
-        throw new Error('이미 사용 중인 닉네임이에요.');
-      }
+      // v10: 표시 닉네임은 중복 허용 — @아이디만 고유하다.
       if (DEMO_PEOPLE.some((p) => p.handle === vHandle)) {
         throw new Error('이미 사용 중인 아이디예요.');
       }
@@ -779,10 +777,8 @@ export function createLocalBackend(): Backend {
       const vHandle = handle.trim().replace(/^@+/, '').toLowerCase();
       const reserved = ['admin', 'moaplan', 'support', 'guest', 'system', 'official', 'help', 'everyone'];
       return {
-        name_ok:
-          vName.length >= 1 &&
-          vName.length <= 20 &&
-          !DEMO_PEOPLE.some((p) => p.name.toLowerCase() === vName),
+        // 닉네임은 형식만 본다(중복 허용).
+        name_ok: vName.length >= 1 && vName.length <= 20,
         handle_ok:
           /^[a-z0-9_]{3,20}$/.test(vHandle) &&
           !reserved.includes(vHandle) &&

@@ -1513,8 +1513,21 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
                         {hit.name.slice(0, 1)}
                       </span>
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-[12px] font-bold text-ink">{hit.name}</p>
-                        <p className="truncate text-[10px] font-semibold text-ink-faint">@{hit.handle}</p>
+                        <p className="truncate text-[12px] font-bold text-ink">
+                          {hit.name}{' '}
+                          <span className="font-semibold text-ink-mute" data-testid={`invite-hit-handle-${hit.handle}`}>
+                            (@{hit.handle})
+                          </span>
+                        </p>
+                        <p className="truncate text-[10px] font-semibold text-ink-faint">
+                          {state === 'self'
+                            ? tr('내 계정', 'My account')
+                            : state === 'member'
+                              ? tr('이미 참여 중', 'Already in this plan')
+                              : state === 'invited'
+                                ? tr('초대 보냄 · 수락 대기', 'Invited · waiting')
+                                : tr('닉네임이 같아도 @아이디로 구분해요', 'Same nicknames are told apart by @handle')}
+                        </p>
                       </div>
                       {state === 'available' ? (
                         <button

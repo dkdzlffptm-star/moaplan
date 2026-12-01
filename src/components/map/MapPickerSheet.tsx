@@ -8,7 +8,7 @@ import { MapAutoNotice } from './MapAutoNotice';
 import type { MapMarker } from './LeafletMap';
 import { db } from '../../services/db';
 import { areaCenter, nearbyPlaces, searchPlaces, type PlaceResult } from '../../data/places';
-import { reverseGeocode, searchOsm, type GeoResult } from '../../lib/geocode';
+import { reverseGeocode, searchKakao, searchOsm, type GeoResult, type KakaoResult } from '../../lib/geocode';
 import { googleMapsAvailable, kakaoMapsAvailable, useEffectiveMapChoice, type MapChoice } from '../../lib/mapProvider';
 import { MapOpenRow } from './MapOpenRow';
 import { CATEGORY_META, CATEGORY_ORDER, type ItemCategory, type Plan, type PlanItem } from '../../types';
@@ -18,7 +18,8 @@ import { anyOverseas, dayCoords, destinationOverseas, isKoreaPoint } from '../..
 
 type Suggestion =
   | (PlaceResult & { source: 'local' })
-  | (GeoResult & { category?: ItemCategory });
+  | (GeoResult & { category?: ItemCategory })
+  | (KakaoResult & { category?: ItemCategory });
 
 function regionFromAddress(address: string): string {
   const parts = address.split(/[\s,]+/).filter(Boolean);
@@ -41,6 +42,7 @@ export function MapPickerSheet({
   dayIndex = 1,
   defaultTime = '10:00',
   boardId,
+  ensureBoardId,
   planItems = [],
   existingMarkers = [],
   onClose,
@@ -54,6 +56,8 @@ export function MapPickerSheet({
   dayIndex?: number;
   defaultTime?: string;
   boardId?: string;
+  /** 보관함 보드가 하나도 없을 때 기본 보관함을 만들고 그 id 를 돌려준다. */
+  ensureBoardId?: () => Promise<string>;
   existingMarkers?: MapMarker[];
   onClose: () => void;
   onSaved: (result: { name: string; day: number }) => void;
@@ -75,7 +79,8 @@ export function MapPickerSheet({
   const [time, setTime] = useState(defaultTime);
   const [day, setDay] = useState(dayIndex);
   const [query, setQuery] = useState('');
-  const [remote, setRemote] = useState<GeoResult[]>([]);
+  const [remote, setRemote] = useState<Suggestion[]>([]);
+  const [searchSource, setSearchSource] = useState<'kakao' | 'osm' | ''>('');
   const [searching, setSearching] = useState(false);
   const [geoLoading, setGeoLoading] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -129,23 +134,37 @@ export function MapPickerSheet({
     const q = query.trim();
     if (!open || q.length < 2) {
       setRemote([]);
+      setSearchSource('');
       setSearching(false);
       return;
     }
     let alive = true;
     const timer = window.setTimeout(async () => {
       setSearching(true);
-      const rows = await searchOsm(q, { lat: center.lat, lng: center.lng });
+      const near = { lat: center.lat, lng: center.lng };
+      // 국내 Day 는 카카오 키워드 검색이 1순위(상호명·도로명 주소).
+      // 해외 Day 이거나 카카오가 0건·실패면 OSM(전세계)으로 넘어간다.
+      let rows: Suggestion[] = [];
+      let source: 'kakao' | 'osm' = 'osm';
+      if (!overseas) {
+        rows = await searchKakao(q, near);
+        source = 'kakao';
+      }
+      if (rows.length === 0) {
+        rows = await searchOsm(q, near);
+        source = 'osm';
+      }
       if (!alive) return;
       setRemote(rows);
+      setSearchSource(rows.length > 0 ? source : '');
       setSearching(false);
-    }, 550);
+    }, 450);
     return () => {
       alive = false;
       window.clearTimeout(timer);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [query, open]);
+  }, [query, open, overseas]);
 
   const handleMapPick = async (lat: number, lng: number) => {
     setPick({ lat, lng });
@@ -213,6 +232,14 @@ export function MapPickerSheet({
     return nearbyPlaces(anchor.lat, anchor.lng, 5);
   }, [pick, center]);
 
+  /** 검색 결과가 없을 때 — 지도 가운데에 바로 핀을 꽂는다(이름만 적으면 저장). */
+  const pinCenter = async () => {
+    setQuery('');
+    setRemote([]);
+    setSearchSource('');
+    await handleMapPick(center.lat, center.lng);
+  };
+
   const save = async () => {
     if (!pick) {
       toast.show(tr('지도를 탭해 위치를 먼저 골라 주세요.', 'Tap the map to pick a location first.'), 'error');
@@ -248,9 +275,14 @@ export function MapPickerSheet({
           'success',
         );
       } else {
-        if (!boardId) throw new Error('보관함을 찾을 수 없어요.');
+        // 보드가 하나도 없는 신규 계정 — 저장 전에 '내 보관함'을 만들어 연결한다.
+        let targetBoard = boardId;
+        if (!targetBoard) {
+          if (!ensureBoardId) throw new Error(tr('보관함을 찾을 수 없어요. 보관함 화면에서 보드를 먼저 만들어 주세요.', 'No stash board found. Create a board on the stash screen first.'));
+          targetBoard = await ensureBoardId();
+        }
         await db.addStash({
-          board_id: boardId,
+          board_id: targetBoard,
           name: name.trim(),
           region: region.trim() || regionFromAddress(address) || '기타',
           category,
@@ -293,7 +325,7 @@ export function MapPickerSheet({
           <button
             type="button"
             className="btn-primary"
-            disabled={saving || !pick || !name.trim()}
+            disabled={saving}
             onClick={save}
             data-testid="map-picker-save"
           >
@@ -342,9 +374,23 @@ export function MapPickerSheet({
         {query.trim().length > 0 && (
           <div className="max-h-[168px] space-y-0.5 overflow-y-auto rounded-xl border border-[#EEF1F5] bg-white p-1">
             {suggestions.length === 0 && (
-              <p className="px-3 py-4 text-center text-[11.5px] text-ink-mute">
-                {searching ? '지도에서 검색 중…' : '검색 결과가 없어요. 지도를 직접 탭해 보세요.'}
-              </p>
+              <div className="px-2 py-3 text-center" data-testid="map-picker-empty">
+                <p className="text-[11.5px] text-ink-mute">
+                  {searching
+                    ? tr('장소를 찾는 중…', 'Looking for places…')
+                    : tr('검색 결과가 없어요. 지도를 직접 탭하거나 가운데 핀을 찍어 보세요.', 'No results. Tap the map or drop a pin in the middle.')}
+                </p>
+                {!searching && (
+                  <button
+                    type="button"
+                    onClick={() => void pinCenter()}
+                    className="mt-1.5 inline-flex items-center gap-1 rounded-lg border border-brand-200 bg-brand-50 px-2.5 py-1.5 text-[11px] font-bold text-brand"
+                    data-testid="map-picker-pin-center"
+                  >
+                    <MapPin size={11} /> {tr("'{q}'를 지도 가운데에 핀으로 찍기", 'Drop a pin at the map center for "{q}"', { q: query.trim() })}
+                  </button>
+                )}
+              </div>
             )}
             {suggestions.map((row) => (
               <button
@@ -361,13 +407,19 @@ export function MapPickerSheet({
                   <span className="block truncate text-[12.5px] font-semibold text-ink">{row.name}</span>
                   <span className="block truncate text-[10.5px] text-ink-mute">{row.address}</span>
                 </span>
-                <span className="shrink-0 text-[9px] font-bold text-ink-faint">{row.source === 'local' ? '추천' : 'OSM'}</span>
+                <span className="shrink-0 text-[9px] font-bold text-ink-faint">
+                  {row.source === 'local' ? '추천' : row.source === 'kakao' ? '카카오' : 'OSM'}
+                </span>
               </button>
             ))}
             {searching && (
               <p className="flex items-center gap-1 px-3 py-1.5 text-[10.5px] text-ink-faint">
-                <Loader2 size={11} className="animate-spin" /> OpenStreetMap 검색 중…
+                <Loader2 size={11} className="animate-spin" />
+                {tr('장소 검색 중…', 'Searching places…')}
               </p>
+            )}
+            {!searching && searchSource === 'kakao' && remote.length > 0 && (
+              <p className="px-2.5 py-1 text-[9.5px] text-ink-faint">{tr('카카오맵 장소 검색 결과', 'Results from Kakao Map')}</p>
             )}
           </div>
         )}
