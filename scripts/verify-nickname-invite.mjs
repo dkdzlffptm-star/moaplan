@@ -239,30 +239,30 @@ try {
   );
   await shot(pageA, 'a_home_profile');
 
-  // ── ② B: 겹치는 닉네임 설정 차단 ───────────────────────────────
+  // ── ② B: 같은 표시 닉네임 허용, @아이디만 고유(v10) ────────────
   ctxB = await newContext();
   const pageB = await ctxB.newPage();
   await signInGuest(pageB);
   await pageB.getByTestId('profile-name').waitFor({ timeout: 20000 });
-  // 앞뒤 공백 + 다른 대소문자를 섞어도 같은 닉네임으로 잡혀야 한다.
+  // 앞뒤 공백 + 다른 대소문자를 섞어도 표시 닉네임은 자유롭게 쓸 수 있어야 한다(v10).
   await pageB.getByTestId('profile-name').fill(`  ${A_NAME}  `);
   await pageB.getByTestId('profile-handle').fill(B_HANDLE);
   await pageB.waitForTimeout(1500);
-  const takenShown = await pageB
-    .getByTestId('profile-name-taken')
+  const nameOkShown = await pageB
+    .getByTestId('profile-name-ok')
     .isVisible()
     .catch(() => false);
-  const saveDisabled = await pageB.getByTestId('profile-save').isDisabled().catch(() => false);
-  record('② B · A와 겹치는 닉네임 → "이미 사용 중인 닉네임" 안내', takenShown, '');
-  record('② B · 겹치는 동안 저장 버튼 비활성(저장 거부)', saveDisabled, '');
-  await shot(pageB, 'b_dup_nickname_blocked');
+  const saveDisabled = await pageB.getByTestId('profile-save').isDisabled().catch(() => true);
+  record('② B · A와 같은 표시 닉네임 → 사용 가능 안내(중복 허용)', nameOkShown, '');
+  record('② B · 같은 닉네임이어도 저장 버튼 활성', saveDisabled === false, `disabled=${saveDisabled}`);
+  await shot(pageB, 'b_dup_nickname_allowed');
 
-  // 서버도 직접 거부하는지 (UI 를 우회한 요청)
+  // 서버도 같은 닉네임을 허용하는지 (UI 를 우회한 요청)
   tokenB = await tokenOf(pageB);
   const dupTry = await rpc(tokenB, 'set_my_profile', { p_name: A_NAME, p_handle: B_HANDLE });
   record(
-    '② 서버 · 겹치는 닉네임 저장 거부(nickname already taken)',
-    !dupTry.ok && String(JSON.stringify(dupTry.body)).toLowerCase().includes('nickname already taken'),
+    '② 서버 · 겹치는 닉네임 저장 허용(v10)',
+    dupTry.ok && String(dupTry.body?.name ?? '') === A_NAME,
     `HTTP ${dupTry.status} · ${JSON.stringify(dupTry.body)?.slice(0, 120)}`,
   );
 
@@ -270,8 +270,8 @@ try {
   await pageB.getByTestId('profile-name').fill(B_NAME);
   await pageB.getByTestId('profile-handle').fill(B_HANDLE);
   await pageB.waitForTimeout(1500);
-  const bAvailable = await pageB.getByText('사용할 수 있는 닉네임이에요', { exact: false }).first().isVisible().catch(() => false);
-  record('② B · 고유 닉네임은 사용 가능 표시', bAvailable, '');
+  const bAvailable = await pageB.getByText('이 이름으로 시작할 수 있어요', { exact: false }).first().isVisible().catch(() => false);
+  record('② B · 내 닉네임·@아이디로 설정 가능', bAvailable, '');
   await pageB.getByTestId('profile-save').click();
   await pageB.getByTestId('profile-name').waitFor({ state: 'detached', timeout: 20000 }).catch(() => undefined);
   await pageB.waitForTimeout(1400);
@@ -462,29 +462,29 @@ try {
   );
   const nameSpace = await rpc(tokenB, 'set_my_profile', { p_name: `   ${A_NAME}   `, p_handle: B_HANDLE });
   record(
-    '⑥ 서버 · 앞뒤 공백만 다른 같은 닉네임 저장 거부',
-    !nameSpace.ok && String(JSON.stringify(nameSpace.body)).toLowerCase().includes('nickname already taken'),
+    '⑥ 서버 · 같은 닉네임(앞뒤 공백) 저장 허용(v10)',
+    nameSpace.ok && String(nameSpace.body?.name ?? '') === A_NAME,
     `HTTP ${nameSpace.status}`,
   );
   const reserved = await rpc(tokenB, 'set_my_profile', { p_name: `${B_NAME}x`, p_handle: 'admin' });
   record('⑥ 서버 · 예약어 아이디 거부', !reserved.ok && String(JSON.stringify(reserved.body)).toLowerCase().includes('reserved'), `HTTP ${reserved.status}`);
   const badHandle = await rpc(tokenB, 'set_my_profile', { p_name: `${B_NAME}y`, p_handle: 'ab' });
   record('⑥ 서버 · 형식에 맞지 않는 아이디 거부', !badHandle.ok && String(JSON.stringify(badHandle.body)).toLowerCase().includes('3-20'), `HTTP ${badHandle.status}`);
-  // 대소문자만 다른 닉네임(ASCII) 차단 — A 를 잠시 ASCII 닉네임으로 바꿔 확인하고 되돌린다.
+  // 대소문자만 다른 닉네임(ASCII)도 허용된다(v10) — @아이디만 고유.
   const caseName = `QaCase${TS}`;
   const setCase = await rpc(tokenA, 'set_my_profile', { p_name: caseName, p_handle: A_HANDLE });
   const lowerTry = await rpc(tokenB, 'set_my_profile', { p_name: caseName.toLowerCase(), p_handle: B_HANDLE });
   record(
-    '⑥ 서버 · 대소문자만 다른 닉네임 저장 거부',
-    setCase.ok && !lowerTry.ok && String(JSON.stringify(lowerTry.body)).toLowerCase().includes('nickname already taken'),
+    '⑥ 서버 · 대소문자만 다른 닉네임 저장 허용(v10)',
+    setCase.ok && lowerTry.ok,
     `A=${caseName} → B=${caseName.toLowerCase()} · HTTP ${lowerTry.status}`,
   );
   const restore = await rpc(tokenA, 'set_my_profile', { p_name: A_NAME, p_handle: A_HANDLE });
   record('⑥ 정리 · A 닉네임 원복', restore.ok && restore.body?.name === A_NAME, JSON.stringify(restore.body)?.slice(0, 80));
   const checkProfile = await rpc(tokenB, 'check_profile_available', { p_name: A_NAME, p_handle: A_HANDLE });
   record(
-    '⑥ 사전 확인 · 둘 다 사용 불가로 응답(UI 안내용)',
-    checkProfile.ok && checkProfile.body?.name_ok === false && checkProfile.body?.handle_ok === false,
+    '⑥ 사전 확인 · 닉네임 사용 가능(name_ok=true) · @아이디 불가(handle_ok=false)',
+    checkProfile.ok && checkProfile.body?.name_ok === true && checkProfile.body?.handle_ok === false,
     JSON.stringify(checkProfile.body),
   );
 
@@ -499,8 +499,8 @@ try {
   record('설정 · 마이페이지에서 닉네임 수정 모달이 현재 값으로 열림', editName === B_NAME, `"${editName}"`);
   await pageB.getByTestId('profile-name').fill(A_NAME);
   await pageB.waitForTimeout(1500);
-  const editBlocked = await pageB.getByTestId('profile-name-taken').isVisible().catch(() => false);
-  record('설정 · 수정 중에도 겹치는 닉네임은 차단', editBlocked, '');
+  const editAllowed = await pageB.getByTestId('profile-name-ok').isVisible().catch(() => false);
+  record('설정 · 수정 중에도 겹치는 닉네임 저장 가능(v10)', editAllowed, '');
   await shot(pageB, 'me_edit_profile');
   await pageB.getByTestId('profile-name').fill(B_NAME);
   await pageB.waitForTimeout(1200);

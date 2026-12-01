@@ -194,7 +194,7 @@ try {
   await page.getByRole('button', { name: /지출 추가/ }).last().click();
   await page.getByRole('dialog').waitFor({ timeout: 4000 });
   await page.getByLabel('항목명').fill('검증용 카페');
-  await page.getByLabel(/금액 \(현지 통화/).fill('40000');
+  await page.locator('#exp-amount').fill('40000');
   await shot('split_add_expense');
   await page.getByRole('button', { name: /저장하고 정산하기/ }).click();
   await page.getByText('검증용 카페').first().waitFor({ timeout: 6000 });

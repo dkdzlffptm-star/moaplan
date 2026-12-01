@@ -117,6 +117,25 @@ function normalizeExpenseRow(row: Record<string, unknown>): Expense {
   return { ...exp, category: exp.category ?? 'etc' };
 }
 
+/** stash_items 행 → 앱의 StashItem (DB 는 likes_count, 앱은 likes 를 쓴다). */
+function normalizeStashRow(row: Record<string, unknown>): StashItem {
+  return {
+    id: String(row.id),
+    board_id: String(row.board_id ?? ''),
+    added_by: String(row.added_by ?? '나'),
+    region: String(row.region ?? ''),
+    name: String(row.name ?? ''),
+    category: (row.category as StashItem['category']) ?? 'etc',
+    source: String(row.source ?? ''),
+    memo: String(row.memo ?? ''),
+    cost: Number(row.cost ?? 0),
+    likes: Number(row.likes_count ?? 0),
+    lat: typeof row.lat === 'number' ? row.lat : null,
+    lng: typeof row.lng === 'number' ? row.lng : null,
+    created_at: String(row.created_at ?? new Date().toISOString()),
+  };
+}
+
 async function fetchItems(planId: string): Promise<PlanItem[]> {
   const { data, error } = await client()
     .from('plan_items')
@@ -862,16 +881,14 @@ export const supabaseBackend: Backend = {
     if (boardId) query = query.eq('board_id', boardId);
     const { data, error } = await query;
     if (error) throw error;
-    return (data ?? []) as StashItem[];
+    return ((data ?? []) as Record<string, unknown>[]).map(normalizeStashRow);
   },
 
   async addStash(input) {
     const me = await currentUserId();
     const user = await mapUser();
     if (!me) throw new Error('로그인이 필요해요.');
-    const { data, error } = await client()
-      .from('stash_items')
-      .insert({
+    const { data, error } = await client().from('stash_items').insert({
         board_id: input.board_id,
         user_id: me,
         added_by: user?.name || '나',
@@ -888,22 +905,7 @@ export const supabaseBackend: Backend = {
       .select('*')
       .single();
     if (error) throw error;
-    const row = data as Record<string, unknown>;
-    return {
-      id: String(row.id),
-      board_id: String(row.board_id),
-      added_by: String(row.added_by ?? '나'),
-      region: String(row.region ?? ''),
-      name: String(row.name ?? ''),
-      category: (row.category as StashItem['category']) ?? 'etc',
-      source: String(row.source ?? ''),
-      memo: String(row.memo ?? ''),
-      cost: Number(row.cost ?? 0),
-      likes: Number(row.likes_count ?? 0),
-      lat: typeof row.lat === 'number' ? row.lat : typeof input.lat === 'number' ? input.lat : null,
-      lng: typeof row.lng === 'number' ? row.lng : typeof input.lng === 'number' ? input.lng : null,
-      created_at: String(row.created_at ?? new Date().toISOString()),
-    };
+    return normalizeStashRow(data as Record<string, unknown>);
   },
 
   async likeStash(id) {
@@ -920,7 +922,7 @@ export const supabaseBackend: Backend = {
   async moveStash(id, boardId) {
     const { data, error } = await client().from('stash_items').update({ board_id: boardId }).eq('id', id).select('*').single();
     if (error) throw error;
-    return data as unknown as StashItem;
+    return normalizeStashRow(data as Record<string, unknown>);
   },
 
   async listTemplates() {

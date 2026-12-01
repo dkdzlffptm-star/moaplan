@@ -432,7 +432,7 @@ try {
   await pageA.getByRole('button', { name: /지출 추가/ }).last().click();
   await pageA.getByRole('dialog').waitFor({ timeout: 5000 });
   await pageA.getByLabel('항목명').fill('단체 버스·가이드비');
-  await pageA.getByLabel(/금액 \(현지 통화/).fill('320000');
+  await pageA.locator('#exp-amount').fill('320000');
   await pageA.getByRole('button', { name: /저장하고 정산하기/ }).click();
   await pageA.waitForTimeout(2000);
   const summaryAfter = await pageA.getByTestId('split-group-summary').innerText().catch(() => '');
