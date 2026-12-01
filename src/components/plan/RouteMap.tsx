@@ -105,6 +105,8 @@ export function RouteMap({
           data-map-scope={overseas ? 'overseas' : 'domestic'}
           data-map-active={activeMap ?? ''}
         >
+          {/* 지도 위에 얹는 컨트롤(전환 탭·자동 안내·조작 버튼)은 지도 영역 안에 둔다 — 아래 안내문과 겹치지 않게 */}
+          <div className="relative">
           <MapView
             center={center}
             zoom={14}
@@ -128,7 +130,7 @@ export function RouteMap({
           <button
             type="button"
             onClick={() => setLocked((prev) => !prev)}
-            className={`absolute bottom-2 right-2 z-[500] flex items-center gap-1 rounded-full px-2.5 py-1.5 text-[10px] font-bold shadow-sm ${
+            className={`absolute right-2 top-2 z-[500] flex items-center gap-1 rounded-full px-2.5 py-1.5 text-[10px] font-bold shadow-sm ${
               locked ? 'bg-white/95 text-ink-soft' : 'bg-ink text-white'
             }`}
             data-testid="map-drag-toggle"
@@ -136,6 +138,7 @@ export function RouteMap({
             {locked ? <Hand size={11} /> : <Lock size={11} />}
             {locked ? trText('지도 조작', 'Pan map') : trText('이동 잠금', 'Lock map')}
           </button>
+          </div>
           <p className="border-t border-[#F2F4F6] px-3 py-1.5 text-[10px] text-ink-faint">
             {trText('번호 핀을 누르면 장소 정보가 보여요 · 거리·시간은 직선거리 기준 예상치예요', 'Tap a numbered pin for place details · distances are straight-line estimates')}
             {canSwitchMap && !overseas
@@ -149,10 +152,15 @@ export function RouteMap({
                 n: offMap.map((o) => `${o.idx + 1}`).join(', '),
               })}
             {canSwitchMap && overseas
-              ? trText(
-                  ' · 해외 일정이라 구글맵으로 자동 표시해요 (카카오맵은 국내만 지원)',
-                  ' · Overseas trip: shown on Google map automatically (Kakao covers Korea only)',
-                )
+              ? activeMap === 'google'
+                ? trText(
+                    ' · 해외 일정이라 구글맵으로 자동 표시해요 (카카오맵은 국내만 지원)',
+                    ' · Overseas trip: Google map shown automatically (Kakao covers Korea only)',
+                  )
+                : trText(
+                    ' · 해외 일정은 구글맵으로 자동 전환돼요. 지금은 구글맵을 못 불러와 기본 지도로 보여 드려요 (카카오맵은 국내만 지원)',
+                    ' · Overseas trips use the Google map. Google could not load, so the basic map is shown (Kakao covers Korea only)',
+                  )
               : ''}
           </p>
         </div>
