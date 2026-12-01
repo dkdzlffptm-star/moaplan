@@ -288,12 +288,34 @@ async function followChain(start: string, maxHops = 6): Promise<{ urls: string[]
   return { urls, html };
 }
 
+function composeAddress(a: Record<string, string>, displayName: string): string {
+  if (!a || Object.keys(a).length === 0) return displayName;
+  const street = [a.road ?? a.pedestrian ?? a.footway ?? a.path, a.house_number].filter(Boolean).join(' ').trim();
+  const parts = [
+    street,
+    a.neighbourhood ?? a.suburb,
+    a.city_district ?? a.borough ?? a.county,
+    a.city ?? a.town ?? a.village ?? a.municipality,
+    a.state,
+  ]
+    .map((part) => (part ?? '').trim())
+    .filter(Boolean);
+  const unique = parts.filter((part, idx) => parts.indexOf(part) === idx);
+  return unique.length >= 2 ? unique.join(', ') : displayName;
+}
+
 async function geocodeOsm(query: string): Promise<{ lat: number; lng: number; address: string; name: string } | null> {
   if (!query.trim()) return null;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 6000);
   try {
-    const params = new URLSearchParams({ q: query, format: 'jsonv2', limit: '1', 'accept-language': 'ko,en' });
+    const params = new URLSearchParams({
+      q: query,
+      format: 'jsonv2',
+      limit: '1',
+      'accept-language': 'ko,en',
+      addressdetails: '1',
+    });
     const res = await fetch(`https://nominatim.openstreetmap.org/search?${params.toString()}`, {
       headers: {
         accept: 'application/json',
@@ -303,15 +325,56 @@ async function geocodeOsm(query: string): Promise<{ lat: number; lng: number; ad
       signal: controller.signal,
     });
     if (!res.ok) return null;
-    const rows = (await res.json()) as { lat: string; lon: string; display_name?: string; name?: string }[];
+    const rows = (await res.json()) as {
+      lat: string;
+      lon: string;
+      display_name?: string;
+      name?: string;
+      address?: Record<string, string>;
+    }[];
     const row = rows?.[0];
     if (!row) return null;
     const lat = Number(row.lat);
     const lng = Number(row.lon);
     if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
-    return { lat, lng, address: row.display_name ?? '', name: row.name ?? '' };
+    return {
+      lat,
+      lng,
+      address: composeAddress(row.address ?? {}, row.display_name ?? ''),
+      name: row.name ?? '',
+    };
   } catch {
     return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/** 좌표가 이미 있을 때 주소만 역지오코딩으로 채운다(가게 이름을 주소로 쓰지 않게 도로명으로 조합). */
+async function reverseAddressOsm(lat: number, lng: number): Promise<string> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 6000);
+  try {
+    const params = new URLSearchParams({
+      lat: String(lat),
+      lon: String(lng),
+      format: 'jsonv2',
+      'accept-language': 'ko,en',
+      zoom: '18',
+      addressdetails: '1',
+    });
+    const res = await fetch(`https://nominatim.openstreetmap.org/reverse?${params.toString()}`, {
+      headers: {
+        accept: 'application/json',
+        'user-agent': 'MoaPlan/0.2 (https://dkdzlffptm-star.github.io/moaplan/)',
+      },
+      signal: controller.signal,
+    });
+    if (!res.ok) return '';
+    const row = (await res.json()) as { display_name?: string; address?: Record<string, string> };
+    return composeAddress(row.address ?? {}, row.display_name ?? '');
+  } catch {
+    return '';
   } finally {
     clearTimeout(timer);
   }
@@ -466,7 +529,14 @@ Deno.serve(async (req: Request) => {
     }
   }
 
-  // 5) 이름·주소만 있으면 Nominatim 으로 좌표·주소 보완
+  // 5) 이름·주소만 있으면 Nominatim 으로 좌표·주소 보완 (좌표가 있으면 역지오코딩으로 주소만)
+  if (!result.address && result.lat !== null && result.lng !== null) {
+    const address = await reverseAddressOsm(result.lat, result.lng);
+    if (address) {
+      result.address = address;
+      result.filled.address = 'reverse';
+    }
+  }
   if ((result.lat === null || !result.address) && (result.name || result.address)) {
     const query = [result.name, result.address].filter(Boolean).join(' ');
     const geo = await geocodeOsm(query);

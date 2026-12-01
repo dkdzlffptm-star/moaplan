@@ -7,7 +7,7 @@
 - 앱 이름: `모아플랜`
 - **웹에서 바로 체험**: <https://dkdzlffptm-star.github.io/moaplan/> (GitHub Pages 배포본)
 - 기술: React 18 + Vite + TypeScript + Tailwind CSS + dnd-kit + Supabase + Capacitor 8
-- 지금 상태: **v9.6 — 장소 추가 시간 선택(시간 미정) · 네이버/카카오/구글맵 열기 · 지도 공유 링크 붙여넣기** (2026-12-01). Supabase 프로젝트 `moaplan`(`bjoecnlkgytzybbjbfaj`, 서울 `ap-northeast-2`, 무료 플랜)에 `schema.sql`(테이블 7개·RLS 27정책·RPC 4종)과 v9.1~v9.5 마이그레이션을 적용했고, **익명(게스트) 로그인 활성화**, Edge Function 4종(`generate-plan`·`plan-b`·`scan-receipt`·`parse-map-link`)을 배포했습니다. 출시 전 남은 일은 **Google/Kakao/Apple OAuth 설정, Play 인앱 결제(RevenueCat), 포토북 Storage 이전**입니다.
+- 지금 상태: **v9.6 — 장소 추가 시간 선택(시간 미정) · 네이버/카카오/구글맵 열기 · 지도 공유 링크 붙여넣기 · 기본 지도/구글맵 전환** (2026-12-01). Supabase 프로젝트 `moaplan`(`bjoecnlkgytzybbjbfaj`, 서울 `ap-northeast-2`, 무료 플랜)에 `schema.sql`(테이블 7개·RLS 27정책·RPC 4종)과 v9.1~v9.5 마이그레이션을 적용했고, **익명(게스트) 로그인 활성화**, Edge Function 4종(`generate-plan`·`plan-b`·`scan-receipt`·`parse-map-link`)을 배포했습니다. 출시 전 남은 일은 **Google/Kakao/Apple OAuth 설정, Play 인앱 결제(RevenueCat), 포토북 Storage 이전**입니다.
 - 최신 제미나이 개선사항 정리: [`GEMINI_UPDATES.md`](GEMINI_UPDATES.md)
 
 | 홈 | 타임라인 | N빵 정산 |
@@ -27,7 +27,9 @@
 | 설정 | 지도 | 비고 |
 | --- | --- | --- |
 | (기본) 키 없음 | OpenStreetMap(한글 지명) → OpenStreetMap France → Esri World Street 자동 폴백 | 2026-11-29 CARTO 가 API 키를 요구해(워터마크) 체인에서 제외. `maxZoom 19` 고정 |
-| `VITE_GOOGLE_MAPS_API_KEY` 설정 | Google Maps JS API | 스크립트가 차단·실패하면 자동으로 타일 지도로 되돌아감 |
+| `VITE_GOOGLE_MAPS_API_KEY` 설정 | Google Maps JS API | 스크립트가 차단·실패하면 자동으로 타일 지도로 되돌아감. 지도 카드의 **[기본 지도 | 구글맵] 탭**으로 그 자리에서 전환(선택값 기기 저장) |
+
+> v9.6에서 실제 키를 발급해 두었습니다: 프로젝트 `moaplan-516222` · 키 이름 `moaplan-web-maps` · API 제한 `Maps JavaScript API 1개` · HTTP 리퍼러 `https://dkdzlffptm-star.github.io/*` (+ 로컬 검증용 `http://127.0.0.1:4173/*`). 결제 계정은 아직 연결하지 않았고(무료 평가판 상태), 그 상태에서도 지도 렌더링이 확인되었습니다. 사용량이 무료 한도를 넘으면 키가 `BillingNotEnabled`/할당량 오류를 내고 앱은 기본 지도로 자동 전환합니다.
 
 ```bash
 # .env  (저장소에는 키를 커밋하지 마세요)
@@ -324,9 +326,12 @@ work/moaplan/
 | 공유 링크 붙여넣기 | 장소 추가 첫 화면의 「지도 링크 붙여넣기」 → 붙여넣은 글에서 첫 URL·장소명·주소 줄을 읽고, Edge Function `parse-map-link` 가 단축 링크를 풀어 이름·주소·좌표를 채움. 좌표만 있으면 Nominatim 역지오코딩으로 주소 보완, 이름을 못 찾으면 원래 링크를 메모에 남김 |
 | `parse-map-link` (Edge Function) | `naver.me`·`map.naver.com`·`place.naver.com`·`kko.to`·`map.kakao.com`·`place.map.kakao.com`·`maps.app.goo.gl`·`google.com/maps` 만 허용(SSRF 차단) · 리다이렉트 체인에서 `pinId`/`itemId`/`lat`/`lng`/`title`/`!3d·!4d`/`@lat,lng` 파싱 · 카카오는 `place.map.kakao.com/{id}` OG 메타(장소명·주소)와 정적 지도 OG 주소의 좌표(`m=lng,lat`) 사용 · 실패 시 글의 이름·주소 줄, 그다음 Nominatim |
 | 서버 없이(데모) | `parseMapLinkClient()` 가 긴 주소·공유 문구만으로 이름·주소·좌표를 읽고, 단축 링크면 「지도 앱에서 공유 → 링크 복사를 다시」 안내 |
+| 2단계 · Google Maps SDK | GCP 프로젝트 `moaplan-516222` 에서 **Maps JavaScript API 사용 설정 + HTTP 리퍼러(`https://dkdzlffptm-star.github.io/*`)·API(Maps JavaScript API 1개) 제한 키 `moaplan-web-maps` 발급** → 실제 구글맵이 그려지는 것을 확인(타일 22장 · `.gm-style` 렌더 · 콘솔 오류 0). 지도 카드 상단에 **[기본 지도 | 구글맵] 전환 탭**(`lib/mapProvider.ts`, 선택값 기기 저장). 키가 차단되거나 한도에 걸리면 자동으로 기본 지도로 돌아감 |
 
 검증(2026-12-01):
 - **신규 E2E `npm run verify:maplink` — 11/11 통과**: 시간 미정 추가→맨 뒤·토스트·배지 → 수정에서 시간 입력 → 카카오 긴 링크(이름·주소·좌표 자동) → 네이버/카카오/구글 열기 버튼 href → 구글 긴 링크 → 지도 4택 시트 → 알아볼 수 없는 링크 안내 · 콘솔 오류 0
+- **Google 지도 점검 `node scripts/verify-google-maps.mjs` — 5/5 통과**: 키가 있으면 구글맵(`.gm-style` · 타일 22장), [기본 지도] 로 전환하면 OpenStreetMap 타일, 다시 [구글맵] 으로 복귀 — 콘솔 Google 오류 0
+- 다른 origin(리퍼러 미등록 포트)에서 열면 `RefererNotAllowedMapError` 로 막히는 것도 확인 — 키 제한이 실제로 동작함
 - 데모 회귀: `verify:ui` 42/42 · `verify:qa` 49/49 · `verify:pages` 44/44
 - 실서버 E2E(로컬 4173, Supabase 빌드): `verify:share` 41/41 · `verify:invite` 44/44
 - Edge Function 실호출(배포본, anon 키): 네이버 `naver.me/F366jmiD` → 롸카두들 내쉬빌 핫치킨 압구정 (37.5256, 127.0365) / 카카오 `kko.to/AVTawmGJQZ` → 롸카두들 압구정점 · 서울 강남구 신사동 646-8 1층 (37.52560, 127.03643) / 구글 `maps.app.goo.gl/GvtisKcNShpubHse8` → 멘야 이노이치 (35.00133, 135.76696) / 네이버 공유 문구(이름·주소 포함) → 광화문 · 서울 종로구 효자로 12
