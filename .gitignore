@@ -47,3 +47,5 @@ maplink_*.png
 maplink-verification.json
 maplink_live_*.png
 gmap_*.png
+mapzoom_*.png
+.certs/

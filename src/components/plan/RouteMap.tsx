@@ -3,9 +3,10 @@ import { Hand, Lock, Map as MapIcon, Plus } from 'lucide-react';
 import type { Plan, PlanItem } from '../../types';
 import { coordOf, dayDistanceKm, distanceLabel, haversineKm } from '../../lib/geo';
 import { MapView } from '../map/MapView';
+import { MapProviderSwitch } from '../map/MapProviderSwitch';
 import type { MapMarker } from '../map/LeafletMap';
 import { tr as trText, useLang } from '../../lib/i18n';
-import { googleMapsAvailable, useMapChoice } from '../../lib/mapProvider';
+import { googleMapsAvailable } from '../../lib/mapProvider';
 import { timeText } from '../../lib/itemOrder';
 
 /**
@@ -29,7 +30,6 @@ export function RouteMap({
   onAddPlace?: () => void;
 }) {
   const lang = useLang();
-  const [mapChoice, setMapChoice] = useMapChoice();
   const canSwitchMap = googleMapsAvailable();
   const totalKm = useMemo(() => dayDistanceKm(plan, items), [plan, items]);
   const [locked, setLocked] = useState(true);
@@ -100,39 +100,12 @@ export function RouteMap({
             height={226}
             label={trText('Day {n} 이동 동선 지도', 'Day {n} route map', { n: day })}
             fit="markers"
+            viewResetKey={`day-${day}`}
             draggable={!locked}
             className="rounded-none"
           />
           {canSwitchMap && (
-            <div
-              className="absolute left-2 top-2 z-[500] flex overflow-hidden rounded-full bg-white/95 p-0.5 shadow-sm"
-              role="group"
-              aria-label={trText('지도 종류 선택', 'Choose map type')}
-              data-testid="map-provider-switch"
-            >
-              {(
-                [
-                  { key: 'basic' as const, label: trText('기본 지도', 'Basic map') },
-                  { key: 'google' as const, label: trText('구글맵', 'Google map') },
-                ]
-              ).map((tab) => {
-                const active = mapChoice === tab.key;
-                return (
-                  <button
-                    key={tab.key}
-                    type="button"
-                    onClick={() => setMapChoice(tab.key)}
-                    aria-pressed={active}
-                    data-testid={`map-provider-${tab.key}`}
-                    className={`rounded-full px-2 py-1 text-[10px] font-bold transition-colors ${
-                      active ? 'bg-ink text-white' : 'text-ink-soft'
-                    }`}
-                  >
-                    {tab.label}
-                  </button>
-                );
-              })}
-            </div>
+            <MapProviderSwitch className="absolute left-2 top-2 z-[500]" />
           )}
           <button
             type="button"

@@ -3,10 +3,12 @@ import { Loader2, MapPin, Search, Sparkles, X } from 'lucide-react';
 import { Sheet } from '../ui/Sheet';
 import { useToast } from '../ui/Toast';
 import { MapView } from './MapView';
+import { MapProviderSwitch } from './MapProviderSwitch';
 import type { MapMarker } from './LeafletMap';
 import { db } from '../../services/db';
 import { areaCenter, nearbyPlaces, searchPlaces, type PlaceResult } from '../../data/places';
-import { reverseOsm, searchOsm, type GeoResult } from '../../lib/geocode';
+import { reverseGeocode, searchOsm, type GeoResult } from '../../lib/geocode';
+import { googleMapsAvailable, useMapChoice } from '../../lib/mapProvider';
 import { MapOpenRow } from './MapOpenRow';
 import { CATEGORY_META, CATEGORY_ORDER, type ItemCategory, type Plan } from '../../types';
 import { addDays, dayCount, formatShort } from '../../lib/date';
@@ -53,6 +55,8 @@ export function MapPickerSheet({
 }) {
   const toast = useToast();
   const tr = useTranslate();
+  const [mapChoice] = useMapChoice();
+  const canSwitchMap = googleMapsAvailable();
   const days = plan ? dayCount(plan.start_date, plan.end_date) : 1;
   const baseCenter = useMemo(() => areaCenter(plan?.destination ?? ''), [plan?.destination]);
 
@@ -71,6 +75,7 @@ export function MapPickerSheet({
   const [searching, setSearching] = useState(false);
   const [geoLoading, setGeoLoading] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [pickedPlaceId, setPickedPlaceId] = useState('');
   const nameTouched = useRef(false);
 
   useEffect(() => {
@@ -89,6 +94,7 @@ export function MapPickerSheet({
     setDay(dayIndex);
     setRegion('');
     setCenter({ lat: baseCenter.lat, lng: baseCenter.lng });
+    setPickedPlaceId('');
     nameTouched.current = false;
   }, [open, mode, defaultTime, dayIndex, baseCenter.lat, baseCenter.lng]);
 
@@ -118,9 +124,11 @@ export function MapPickerSheet({
 
   const handleMapPick = async (lat: number, lng: number) => {
     setPick({ lat, lng });
+    setPickedPlaceId('');
     setAddress(`${lat.toFixed(5)}, ${lng.toFixed(5)}`);
     setGeoLoading(true);
-    const found = await reverseOsm(lat, lng);
+    // 지도 제공자가 구글맵이면 구글 역지오코딩(도로명 주소) 먼저, 실패하면 OSM.
+    const found = await reverseGeocode(lat, lng);
     setGeoLoading(false);
     if (found) {
       setAddress(found.address);
@@ -134,8 +142,37 @@ export function MapPickerSheet({
     }
   };
 
+  /**
+   * 구글맵에서 POI(가게·명소)를 눌렀을 때 — placeId 로 받아온 장소명·주소·좌표를 그대로 채운다.
+   * 임의 지점이면 이름·주소가 비어 오므로 역지오코딩으로 넘긴다.
+   */
+  const handlePlacePick = async (place: {
+    lat: number;
+    lng: number;
+    name?: string;
+    address?: string;
+    placeId?: string;
+  }) => {
+    setPickedPlaceId(place.placeId ?? '');
+    const placeName = (place.name ?? '').trim();
+    const placeAddress = (place.address ?? '').trim();
+    if (!placeName && !placeAddress) {
+      // Places 상세를 못 받았을 때(Places API 꺼짐 등) — 좌표는 그대로 쓰고 주소·이름은 역지오코딩으로 채운다.
+      await handleMapPick(place.lat, place.lng);
+      // handleMapPick 이 placeId 를 비우므로 POI 로 찍은 placeId 는 다시 살려 둔다.
+      setPickedPlaceId(place.placeId ?? '');
+      return;
+    }
+    setPick({ lat: place.lat, lng: place.lng });
+    setAddress(placeAddress || `${place.lat.toFixed(5)}, ${place.lng.toFixed(5)}`);
+    setGeoLoading(false);
+    if (placeName && (!nameTouched.current || !name.trim())) setName(placeName);
+    if (mode === 'stash' && placeAddress) setRegion((prev) => prev || regionFromAddress(placeAddress));
+  };
+
   const selectSuggestion = (row: Suggestion) => {
     setPick({ lat: row.lat, lng: row.lng });
+    setPickedPlaceId('');
     setCenter({ lat: row.lat, lng: row.lng });
     setName(row.name);
     setAddress(row.address);
@@ -243,12 +280,15 @@ export function MapPickerSheet({
                 : '공동 보관함에 저장'}
           </button>
           <p className="text-center text-[10.5px] text-ink-faint">
-            {pick ? `${pick.lat.toFixed(5)}, ${pick.lng.toFixed(5)}` : '아직 위치를 고르지 않았어요'} · 지도 데이터 © OpenStreetMap
+            {pick ? `${pick.lat.toFixed(5)}, ${pick.lng.toFixed(5)}` : '아직 위치를 고르지 않았어요'} ·
+            {mapChoice === 'google'
+              ? tr('지도 데이터 © Google', 'Map data © Google')
+              : tr('지도 데이터 © OpenStreetMap', 'Map data © OpenStreetMap')}
           </p>
         </div>
       }
     >
-      <div className="space-y-3 pb-2" data-testid="map-picker" data-picker-mode={mode}>
+      <div className="space-y-3 pb-2" data-testid="map-picker" data-picker-mode={mode} data-picked-place-id={pickedPlaceId}>
         <div className="relative">
           <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-faint" />
           <input
@@ -305,19 +345,25 @@ export function MapPickerSheet({
           </div>
         )}
 
-        <MapView
-          center={center}
-          zoom={baseCenter.zoom}
-          markers={markers}
-          picked={pick}
-          onPick={(lat, lng) => void handleMapPick(lat, lng)}
-          onMove={(lat, lng) => setCenter({ lat, lng })}
-          draggable
-          fit="none"
-          height={264}
-          label="장소를 고르는 지도"
-          className="border border-[#E9EDF2]"
-        />
+        <div className="relative">
+          <MapView
+            center={center}
+            zoom={baseCenter.zoom}
+            markers={markers}
+            picked={pick}
+            onPick={(lat, lng) => void handleMapPick(lat, lng)}
+            onPlacePick={(place) => void handlePlacePick(place)}
+            onMove={(lat, lng) => setCenter({ lat, lng })}
+            draggable
+            fit="none"
+            height={264}
+            label="장소를 고르는 지도"
+            className="border border-[#E9EDF2]"
+          />
+          {canSwitchMap && (
+            <MapProviderSwitch testIdPrefix="map-picker-provider" className="absolute left-2 top-2 z-[500]" />
+          )}
+        </div>
         <div className="flex items-center justify-between gap-2 rounded-xl bg-[#F7F8FA] px-3 py-2">
           <p className="min-w-0 truncate text-[11px] text-ink-mute">
             {pick ? (

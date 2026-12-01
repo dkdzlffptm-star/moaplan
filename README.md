@@ -7,7 +7,7 @@
 - 앱 이름: `모아플랜`
 - **웹에서 바로 체험**: <https://dkdzlffptm-star.github.io/moaplan/> (GitHub Pages 배포본)
 - 기술: React 18 + Vite + TypeScript + Tailwind CSS + dnd-kit + Supabase + Capacitor 8
-- 지금 상태: **v9.6 — 장소 추가 시간 선택(시간 미정) · 네이버/카카오/구글맵 열기 · 지도 공유 링크 붙여넣기 · 기본 지도/구글맵 전환** (2026-12-01). Supabase 프로젝트 `moaplan`(`bjoecnlkgytzybbjbfaj`, 서울 `ap-northeast-2`, 무료 플랜)에 `schema.sql`(테이블 7개·RLS 27정책·RPC 4종)과 v9.1~v9.5 마이그레이션을 적용했고, **익명(게스트) 로그인 활성화**, Edge Function 4종(`generate-plan`·`plan-b`·`scan-receipt`·`parse-map-link`)을 배포했습니다. 출시 전 남은 일은 **Google/Kakao/Apple OAuth 설정, Play 인앱 결제(RevenueCat), 포토북 Storage 이전**입니다.
+- 지금 상태: **v9.7 — 지도 확대·이동 유지(줌 원복 버그 수정) · 「지도에서 장소 선택」에 구글맵/POI 선택 탑재** (2026-12-01). Supabase 프로젝트 `moaplan`(`bjoecnlkgytzybbjbfaj`, 서울 `ap-northeast-2`, 무료 플랜)에 `schema.sql`(테이블 7개·RLS 27정책·RPC 4종)과 v9.1~v9.5 마이그레이션을 적용했고, **익명(게스트) 로그인 활성화**, Edge Function 4종(`generate-plan`·`plan-b`·`scan-receipt`·`parse-map-link`)을 배포했습니다. 출시 전 남은 일은 **Google/Kakao/Apple OAuth 설정, Play 인앱 결제(RevenueCat), 포토북 Storage 이전**입니다.
 - 최신 제미나이 개선사항 정리: [`GEMINI_UPDATES.md`](GEMINI_UPDATES.md)
 
 | 홈 | 타임라인 | N빵 정산 |
@@ -44,6 +44,27 @@ VITE_GOOGLE_MAPS_API_KEY=AIza...
 4. 결제 → **일일 할당량 상한** 설정(예: 하루 1,000회)으로 예상치 못한 과금 차단
 
 키·도메인 제한이 없으면 타인이 키를 복사해 호출할 수 있습니다. 설정 전에는 키 없이(OpenStreetMap 타일) 배포하는 편이 안전합니다.
+
+### 지도에서 장소 고르기 (v9.7)
+
+- 타임라인 동선 지도와 **「지도에서 장소 선택」 시트**(일정 장소 추가·공동보관함 장소 추가) 모두 지도 위 **[기본 지도 | 구글맵]** 탭으로 전환합니다(선택값 기기 저장·모든 지도 공유).
+- 구글맵 모드에서 **확대한 뒤** 지도를 누르면 그 지점 좌표 + 역지오코딩 주소가 채워지고, **POI(가게·명소) 아이콘**을 누르면 `event.placeId` 로 장소를 잡습니다. `event.stop()` 으로 구글 기본 정보창은 뜨지 않습니다.
+- POI 이름은 **Places API** 가 켜져 있으면 가게 이름 그대로, 꺼져 있으면(현재 프로젝트 상태) 역지오코딩한 도로명 주소로 채웁니다. 가게 이름까지 자동으로 채우려면 GCP 프로젝트 `moaplan-516222` 에서 **Places API 사용 설정**이 필요합니다(사용량 과금 — 켜기 전에 사용자 확인).
+- 확대·이동한 지도는 **사용자가 직접 축소하기 전까지 유지**됩니다(핀 클릭·리렌더·지도 클릭·주소 입력에도 줌이 그대로). Day 전환처럼 명시적으로 화면을 바꿀 때만 다시 전체 보기로 맞춥니다.
+
+### 구글맵을 로컬에서 검증하는 방법 (키 리퍼러 제한 때문에)
+
+키의 HTTP 리퍼러가 `https://dkdzlffptm-star.github.io/*` 로 제한돼 있어 `127.0.0.1` 에서 열면 `RefererNotAllowedMapError` 가 나고 앱은 기본 지도로 폴백합니다. 실제 배포와 같은 조건으로 검증하려면:
+
+```bash
+# 1) pages 빌드(+구글 키)
+VITE_GOOGLE_MAPS_API_KEY=AIza... npm run build:pages
+# 2) 배포 도메인을 127.0.0.1 로 돌리는 자체 서명 인증서 준비(한 번만)
+mkdir -p .certs && openssl req -x509 -newkey rsa:2048 -nodes \
+  -keyout .certs/key.pem -out .certs/cert.pem -days 2 -subj "/CN=dkdzlffptm-star.github.io"
+# 3) https://dkdzlffptm-star.github.io:8443/moaplan/ 로 dist/ 를 내주고 검증
+MAPZOOM_HTTPS=1 VITE_GOOGLE_MAPS_API_KEY=AIza... node scripts/verify-map-zoom.mjs
+```
 
 ---
 
@@ -317,6 +338,23 @@ work/moaplan/
 - `npm run verify:ui` — 데모 회귀 **42/42 통과**
 - `npm run verify:share` — 2-컨텍스트 A↔B E2E **40/40 통과** (비로그인 미리보기 숙소 비번 미노출 · 닉네임 1줄 참여 · B 화면 시점 · A↔B 실시간 · B는 A 일정/멤버 삭제 불가 · 나가기 · 360/390px 토글·첫 화면)
 - 번들에 publishable 키 외 비밀키 없음, 이번 검증이 만든 익명 테스트 계정/일정은 삭제 완료
+
+### v9.7 — 지도 확대 원복 버그 수정 + 「지도에서 장소 선택」 구글맵·POI (2026-12-01)
+사용자 지시: **"지도에서 확대하면 확대 크기에서 다시 원복되는 오류를 고쳐줘. 타임라인 지도뿐 아니라 일정 장소 추가·공동보관함의 「지도에서 선택」에서도 [기본 지도 | 구글맵] 전환이 되고, 구글맵에서 확대해 POI(가게/명소)나 아무 지점을 누르면 장소명·주소·좌표가 자동으로 채워져야 해"**
+
+| 항목 | 구현 |
+| --- | --- |
+| 원인 | 지도는 `onMove`(드래그·줌 후 중심)를 부모 state 로 올리고, 부모가 준 `center`·`zoom` 으로 다시 `setView/setZoom` 하는 왕복 구조였다. 사용자가 확대하면 `onMove` → `setCenter` → effect 재실행 → **처음 고정값(`baseCenter.zoom`)으로 setZoom** → 확대가 원복. 핀/마커 재그리기 effect 의 `fitBounds` 도 리렌더마다 같은 일을 했다 |
+| 줌 유지 규칙 | `LeafletMap`·`GoogleMapView` 에 **프로그램 뷰 vs 사용자 조작 구분**을 넣었다 — `appliedViewRef`(우리가 맞춘 마지막 뷰)·`applyingRef`(프로그램 이동 중)·`userAdjustedRef`(사용자가 만졌는지). ① 지도가 알려온 중심과 같으면 `setView` 하지 않음 ② 줌 prop 이 실제로 바뀔 때만 줌 변경, 아니면 **현재 줌 유지** ③ 사용자가 만진 뒤에는 자동 `fitBounds` 금지 ④ `viewResetKey`(Day 전환 등)가 바뀔 때만 다시 전체 보기 |
+| 「지도에서 장소 선택」 구글맵 | `MapPickerSheet` 안 지도 위에 **[기본 지도 | 구글맵]** 탭(`MapProviderSwitch`, 타임라인 지도와 같은 선택값 공유). 지도 하단 문구도 제공자에 맞게(© OpenStreetMap / © Google) |
+| POI 선택 | `GoogleMapView` — `clickableIcons: true`, 클릭 이벤트의 `event.placeId` → `event.stop()`(기본 정보창 차단) → `PlacesService.getDetails`(이름·주소·좌표) → 실패하면 **Google Geocoder 역지오코딩 → OSM Nominatim** 폴백. 선택하면 이름·주소·좌표·placeId(`data-picked-place-id`)가 시트에 채워지고 시간 미정/시간 입력과 함께 바로 저장 |
+| 역지오코딩 | `lib/geocode.ts` 에 `reverseGoogle()`(도로명 주소 조합) + `reverseGeocode()`(구글맵 준비 시 구글 → OSM) 추가. 임의 지점 클릭도 같은 경로 |
+| 검증 훅 | 지도 컨테이너에 `data-map-zoom`·`data-map-center`·`data-map-user-adjusted` 를 노출해 Playwright 가 실제 줌 레벨을 읽는다(구글맵은 POI 를 canvas 에 그려 DOM 로 집을 수 없어 클릭 이벤트를 지도 인스턴스로 흘려 POI 경로를 검증) |
+
+검증(2026-12-01):
+- **신규 `npm run verify:mapzoom` — 15/15 통과** (배포 도메인·구글 키 조건): 타임라인 확대 14→16 후 핀 클릭·리렌더에도 16 유지, Day 전환 시에만 12/14 로 재맞춤 · 장소 선택 기본 지도 확대 12→14 후 클릭·드래그·이름 입력에도 14 유지 · 구글맵 전환(`.gm-style`) · 휠 확대 12→15 유지 · 임의 지점 클릭 → 역지오코딩 주소 자동 · POI(placeId) 클릭 → 장소명·주소 자동(Places 미사용 시 역지오코딩 폴백)
+- **Places API 상태**: 프로젝트 `moaplan-516222` 에서 Places API 가 꺼져 있어 `nearbySearch` 가 `REQUEST_DENIED` — POI 클릭은 동작하지만 가게 이름은 역지오코딩 주소로 채워진다(켜면 가게 이름 그대로)
+- 회귀: `verify:ui` 42/42 · `verify:qa` 49/49 · `verify:pages` 44/44 · `verify:maplink` 11/11
 
 ### v9.6 — 장소 추가 시 시간 선택 + 지도 앱 열기·공유 링크 붙여넣기 (2026-12-01)
 사용자 지시: **"장소 추가할 때 시간 입력이 필수가 아니게(필요 시 시간 입력) 해줘. 시간을 안 넣으면 그날 맨 뒤에 붙고 순서를 끌어 바꾸라고 안내해 줘. 네이버·카카오·구글맵 앱으로 찾기(열기) 버튼과, 지도 앱에서 복사한 공유 링크를 붙여넣으면 장소 정보가 자동으로 채워지게 해줘"**
@@ -821,6 +859,7 @@ Supabase → Authentication → Sign In / Providers → **Anonymous sign-ins** �
 | `npx tsc --noEmit` | ✅ 오류 0 |
 | `npm run build` | ✅ 성공 (dist 생성) |
 | Playwright 화면 검증 (`verify:ui`) | ✅ **42개 시나리오 통과** · 콘솔/페이지 오류 0 · 실패 요청 0 |
+| 지도 확대·POI E2E (`verify:mapzoom`, v9.7) | ✅ **15/15 통과** — 확대 후 핀 클릭·드래그·리렌더·지도 클릭에도 줌 유지, Day 전환만 재맞춤, 장소 선택 구글맵 전환·POI/임의 지점 자동 입력 |
 | 신규 기능 E2E (`verify:maplink`, v9.6) | ✅ **11/11 통과** — 시간 미정 추가(맨 뒤·토스트·배지)·수정에서 시간 입력·카카오/구글 공유 링크 자동 채움·네이버/카카오/구글 열기 버튼·지도 4택 시트·알 수 없는 링크 안내 |
 | GitHub Pages 배포 검증 (`verify:pages`) | ✅ **43개 시나리오 통과** — 실제 지도 타일·번호 핀·동선, 타일 실패 폴백, 지도에서 장소 추가, 공유 초대·참여 확인 반영, 투표(복수·마감·1인 1표), 퍼가기 검색/필터/정렬, 보관함 지도 핀→일정 이동 |
 | 실서버 연동 검증 (`verify:backend`, 로컬) | ✅ **10/10 통과** — 익명 로그인 · `Supabase 연결됨` 표시 · Gemini 코스 생성 6.7~10.2초 · 서버 저장 · 새로고침 유지 · 공유 링크 · 영수증 비전 인식(26,500원) · 콘솔 오류 0 |

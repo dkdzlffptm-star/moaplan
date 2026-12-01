@@ -41,6 +41,15 @@ function pinHtml(marker: MapMarker): string {
   return `<div class="mp-pin mp-pin--${tone}"><span>${inner}</span></div>`;
 }
 
+export interface MapPlacePick {
+  lat: number;
+  lng: number;
+  /** POI(가게·명소) 클릭일 때만 채워진다. */
+  name?: string;
+  address?: string;
+  placeId?: string;
+}
+
 export interface LeafletMapProps {
   center: { lat: number; lng: number };
   zoom?: number;
@@ -48,12 +57,22 @@ export interface LeafletMapProps {
   route?: { lat: number; lng: number }[];
   picked?: { lat: number; lng: number } | null;
   onPick?: (lat: number, lng: number) => void;
+  /**
+   * 지도 위 POI(가게·명소)나 임의 지점을 골랐을 때.
+   * Google 지도에서만 POI 정보(placeId·장소명·주소)가 함께 온다. Leaflet 은 onPick 으로 처리한다.
+   */
+  onPlacePick?: (pick: MapPlacePick) => void;
   /** 지도 중심이 바뀌었을 때(드래그·줌 후) 알림 */
   onMove?: (lat: number, lng: number) => void;
   interactive?: boolean;
   /** 드래그·핀치 줌 허용 여부. false면 페이지 스크롤이 지도에 갇히지 않는다. */
   draggable?: boolean;
   fit?: 'markers' | 'none';
+  /**
+   * 이 값이 바뀌면(예: Day 전환) 사용자가 잡아 둔 확대·이동을 풀고 다시 전체 보기로 맞춘다.
+   * 값이 그대로면 사용자가 직접 축소·이동하기 전까지 지도의 줌과 중심을 건드리지 않는다.
+   */
+  viewResetKey?: string | number;
   height?: number;
   className?: string;
   label?: string;
@@ -70,6 +89,7 @@ export function LeafletMap({
   interactive = true,
   draggable,
   fit = 'markers',
+  viewResetKey,
   height = 240,
   className = '',
   label,
@@ -83,6 +103,18 @@ export function LeafletMap({
   const lastFitKey = useRef('');
   const pickRef = useRef(onPick);
   const moveRef = useRef(onMove);
+  /**
+   * 줌 유지 장치.
+   * - appliedViewRef: 우리가 프로그램으로 맞춘 마지막 뷰. 이 값과 지도의 현재 뷰가 다르면 '사용자가 직접 움직였다'로 본다.
+   * - userAdjustedRef: 사용자가 한 번이라도 확대·이동했는지. true 인 동안에는 자동 전체보기(fitBounds)를 하지 않는다.
+   * - applyingRef: 프로그램이 지도를 움직이는 중이라는 표시(그 사이의 moveend 는 사용자 조작이 아니다).
+   */
+  const appliedViewRef = useRef<{ lat: number; lng: number; zoom: number } | null>(null);
+  const userAdjustedRef = useRef(false);
+  const applyingRef = useRef(false);
+  const zoomPropRef = useRef(zoom);
+  const [resetTick, setResetTick] = useState(0);
+  const [view, setView] = useState({ lat: center.lat, lng: center.lng, zoom });
   const [tiles, setTiles] = useState<'loading' | 'ok' | 'error'>('loading');
   const [ready, setReady] = useState(false);
   /** 오프라인이면 지도 타일 대신 안내를 띄운다(일정·바우처는 그대로 열람). */
@@ -181,11 +213,30 @@ export function LeafletMap({
     map.on('click', (event: L.LeafletMouseEvent) => {
       pickRef.current?.(event.latlng.lat, event.latlng.lng);
     });
-    map.on('moveend', () => {
+    /**
+     * 사용자 조작 여부 판별 + 화면 표시용 뷰 상태 갱신.
+     * 프로그램(setView·fitBounds)으로 움직인 결과는 appliedViewRef 와 같으므로 사용자 조작으로 치지 않는다.
+     */
+    const syncView = () => {
       const c = map.getCenter();
+      const z = map.getZoom();
+      setView({ lat: c.lat, lng: c.lng, zoom: z });
+      const applied = appliedViewRef.current;
+      if (!applyingRef.current && applied) {
+        const moved =
+          Math.abs(applied.lat - c.lat) > 1e-6 ||
+          Math.abs(applied.lng - c.lng) > 1e-6 ||
+          Math.abs(applied.zoom - z) > 0.01;
+        if (moved) userAdjustedRef.current = true;
+      }
       moveRef.current?.(c.lat, c.lng);
-    });
+    };
+    map.on('moveend', syncView);
+    map.on('zoomend', syncView);
 
+    appliedViewRef.current = { lat: center.lat, lng: center.lng, zoom };
+    zoomPropRef.current = zoom;
+    setView({ lat: center.lat, lng: center.lng, zoom });
     mapRef.current = map;
     setReady(true);
 
@@ -252,21 +303,28 @@ export function LeafletMap({
       L.marker([picked.lat, picked.lng], { icon, zIndexOffset: 500 }).addTo(layer);
     }
 
+    // 자동 전체보기는 '사용자가 지도를 직접 만지기 전'에만 한다. 확대해 둔 줌을 핀/리렌더가 풀지 않게.
     const fitKey = `${markerKey}|${pickedKey}|${fit}`;
-    if (fit === 'markers' && lastFitKey.current !== fitKey) {
+    if (fit === 'markers' && !userAdjustedRef.current && lastFitKey.current !== fitKey) {
       lastFitKey.current = fitKey;
       const points = [...markers.map((m) => [m.lat, m.lng] as [number, number])];
       if (picked) points.push([picked.lat, picked.lng]);
+      applyingRef.current = true;
       if (points.length >= 2) {
         const bounds = L.latLngBounds(points);
         map.fitBounds(bounds.pad(0.18), { maxZoom: 16, animate: false });
       } else if (points.length === 1) {
         map.setView(points[0], 15, { animate: false });
       }
+      const c = map.getCenter();
+      appliedViewRef.current = { lat: c.lat, lng: c.lng, zoom: map.getZoom() };
+      window.setTimeout(() => {
+        applyingRef.current = false;
+      }, 0);
     }
     // 꺼내 쓴 값만 의존성으로 쓴다.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [markerKey, pickedKey, fit]);
+  }, [markerKey, pickedKey, fit, resetTick]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -287,14 +345,39 @@ export function LeafletMap({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [routeKey]);
 
-  // 외부에서 중심을 바꾸면 따라간다.
+  /**
+   * 외부에서 중심을 바꾸면(예: 검색 결과 선택·가운데 선택) 그쪽으로 이동한다.
+   * 단, **줌은 prop 이 실제로 바뀌었을 때만** 적용한다. 지도가 onMove 로 알려온 중심을 그대로 되돌려
+   * setView(고정 zoom)를 부르면 사용자가 확대해 둔 배율이 원복되기 때문이다.
+   */
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !ready) return;
-    if (fit === 'markers' && markers.length > 0) return;
-    map.setView([center.lat, center.lng], zoom, { animate: false });
+    const zoomChanged = zoom !== zoomPropRef.current;
+    const current = map.getCenter();
+    const sameCenter =
+      Math.abs(current.lat - center.lat) < 1e-6 && Math.abs(current.lng - center.lng) < 1e-6;
+    if (!zoomChanged) {
+      if (fit === 'markers' && markers.length > 0) return;
+      if (sameCenter) return;
+    }
+    const nextZoom = zoomChanged ? zoom : map.getZoom();
+    zoomPropRef.current = zoom;
+    applyingRef.current = true;
+    map.setView([center.lat, center.lng], nextZoom, { animate: false });
+    appliedViewRef.current = { lat: center.lat, lng: center.lng, zoom: nextZoom };
+    window.setTimeout(() => {
+      applyingRef.current = false;
+    }, 0);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [center.lat, center.lng, zoom, ready]);
+  }, [center.lat, center.lng, zoom, ready, fit]);
+
+  // Day 전환처럼 '명시적 전환'에서만 다시 전체 보기로 맞춘다.
+  useEffect(() => {
+    userAdjustedRef.current = false;
+    lastFitKey.current = '';
+    setResetTick((tick) => tick + 1);
+  }, [viewResetKey]);
 
   // 드래그 잠금/해제를 동적으로 반영한다.
   useEffect(() => {
@@ -316,6 +399,9 @@ export function LeafletMap({
       className={`relative isolate overflow-hidden rounded-xl ${className}`}
       style={{ height }}
       data-map-tiles={tiles}
+      data-map-zoom={view.zoom}
+      data-map-center={`${view.lat.toFixed(5)},${view.lng.toFixed(5)}`}
+      data-map-user-adjusted={userAdjustedRef.current ? '1' : '0'}
       aria-label={label ?? tr('지도', 'Map')}
     >
       <div className="mp-map-fallback absolute inset-0" aria-hidden="true" />

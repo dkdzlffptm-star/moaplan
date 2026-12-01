@@ -5,8 +5,11 @@ import type { LeafletMapProps, MapMarker } from './LeafletMap';
 /**
  * Google Maps JS API 지도 (VITE_GOOGLE_MAPS_API_KEY 가 설정된 경우에만 쓰인다).
  *
- * - 키가 없거나 스크립트가 차단·실패하면 `onUnavailable()` 로 알리고, MapView 가 레티나 타일 지도로 되돌린다.
+ * - 키가 없거나 스크립트가 차단·실패하면 `onUnavailable()` 로 알리고, MapView 가 기본 지도로 되돌린다.
  * - Google 타입 정의를 번들에 넣지 않기 위해 최소한의 구조만 any 로 다룬다.
+ * - `onPlacePick` 이 있으면 지도의 POI(가게·명소) 아이콘도 누를 수 있게 하고,
+ *   `event.placeId` 로 Places 상세(장소명·주소)를 받아 넘긴다(`event.stop()` 으로 기본 인포윈도우 차단).
+ * - 확대·이동한 뷰는 사용자가 직접 되돌리기 전까지 유지한다(`viewResetKey` 가 바뀔 때만 다시 전체 보기).
  */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type GoogleMaps = any;
@@ -16,6 +19,8 @@ declare global {
   interface Window {
     google?: { maps: GoogleMaps };
     __moaplanGoogleReady?: () => void;
+    /** 검증 스크립트(scripts/verify-map-zoom.mjs)가 클릭 이벤트를 흉내 낼 때 쓰는 참조. */
+    __moaplanGoogleMap?: GoogleMap;
   }
 }
 
@@ -32,9 +37,10 @@ function loadGoogleMaps(): Promise<GoogleMaps> {
       else reject(new Error('google maps unavailable'));
     };
     const script = document.createElement('script');
+    // places: POI 클릭 시 장소명·주소를 받아오기 위한 라이브러리
     script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(
       GOOGLE_MAPS_API_KEY,
-    )}&v=weekly&loading=async&callback=__moaplanGoogleReady`;
+    )}&v=weekly&libraries=places&loading=async&callback=__moaplanGoogleReady`;
     script.async = true;
     script.onerror = () => {
       window.clearTimeout(timer);
@@ -71,10 +77,12 @@ export function GoogleMapView({
   route = [],
   picked = null,
   onPick,
+  onPlacePick,
   onMove,
   interactive = true,
   draggable,
   fit = 'markers',
+  viewResetKey,
   height = 240,
   className = '',
   label = 'Map',
@@ -86,7 +94,23 @@ export function GoogleMapView({
   const lineRef = useRef<any[]>([]);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [view, setView] = useState({ lat: center.lat, lng: center.lng, zoom });
   const canDrag = draggable ?? interactive;
+
+  // 줌 유지 장치 (LeafletMap 과 같은 규칙)
+  const appliedViewRef = useRef<{ lat: number; lng: number; zoom: number } | null>(null);
+  const userAdjustedRef = useRef(false);
+  const applyingRef = useRef(false);
+  const zoomPropRef = useRef(zoom);
+  const lastFitKey = useRef('');
+  const [resetTick, setResetTick] = useState(0);
+
+  const pickRef = useRef(onPick);
+  const placePickRef = useRef(onPlacePick);
+  const moveRef = useRef(onMove);
+  pickRef.current = onPick;
+  placePickRef.current = onPlacePick;
+  moveRef.current = onMove;
 
   useEffect(() => {
     let alive = true;
@@ -100,16 +124,70 @@ export function GoogleMapView({
           disableDefaultUI: true,
           zoomControl: interactive,
           gestureHandling: canDrag ? 'greedy' : 'none',
-          clickableIcons: false,
+          // POI 를 고를 수 있는 화면(장소 선택)에서만 아이콘 클릭을 켠다.
+          clickableIcons: Boolean(placePickRef.current),
         });
         mapRef.current = map;
+        window.__moaplanGoogleMap = map;
+        appliedViewRef.current = { lat: center.lat, lng: center.lng, zoom };
+        zoomPropRef.current = zoom;
+
+        // POI(가게·명소) 클릭 → placeId 로 상세를 받아 장소명·주소까지 채운다.
+        const placesApi = maps.places;
         map.addListener('click', (event: any) => {
-          onPick?.(event.latLng.lat(), event.latLng.lng());
+          const lat = event.latLng?.lat?.() ?? 0;
+          const lng = event.latLng?.lng?.() ?? 0;
+          const placeId: string | undefined = event.placeId;
+          if (placeId && placePickRef.current) {
+            // 기본 정보창(인포윈도우)이 뜨지 않게 막는다.
+            event.stop?.();
+            if (!placesApi) {
+              placePickRef.current({ lat, lng, placeId });
+              return;
+            }
+            const service = new placesApi.PlacesService(map);
+            service.getDetails(
+              {
+                placeId,
+                fields: ['name', 'formatted_address', 'geometry', 'vicinity', 'formatted_phone_number'],
+              },
+              (place: any, status: string) => {
+                if (status === 'OK' && place) {
+                  const loc = place.geometry?.location;
+                  placePickRef.current?.({
+                    lat: loc ? loc.lat() : lat,
+                    lng: loc ? loc.lng() : lng,
+                    name: String(place.name ?? ''),
+                    address: String(place.formatted_address ?? place.vicinity ?? ''),
+                    placeId,
+                  });
+                } else {
+                  // Places API 가 꺼져 있거나 한도 초과 → 좌표만 넘기고 주소는 역지오코딩 폴백에 맡긴다.
+                  placePickRef.current?.({ lat, lng, placeId });
+                }
+              },
+            );
+            return;
+          }
+          pickRef.current?.(lat, lng);
         });
-        map.addListener('idle', () => {
+
+        const syncView = () => {
           const c = map.getCenter();
-          if (c) onMove?.(c.lat(), c.lng());
-        });
+          const z = map.getZoom();
+          if (!c) return;
+          setView({ lat: c.lat(), lng: c.lng(), zoom: z });
+          const applied = appliedViewRef.current;
+          if (!applyingRef.current && applied) {
+            const moved =
+              Math.abs(applied.lat - c.lat()) > 1e-6 ||
+              Math.abs(applied.lng - c.lng()) > 1e-6 ||
+              Math.abs(applied.zoom - z) > 0.01;
+            if (moved) userAdjustedRef.current = true;
+          }
+          moveRef.current?.(c.lat(), c.lng());
+        };
+        map.addListener('idle', syncView);
         setReady(true);
       })
       .catch(() => {
@@ -124,6 +202,7 @@ export function GoogleMapView({
       lineRef.current.forEach((line) => line.setMap?.(null));
       lineRef.current = [];
       mapRef.current = null;
+      window.__moaplanGoogleMap = undefined;
     };
     // center/zoom 은 최초 1회만 사용한다.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -132,6 +211,7 @@ export function GoogleMapView({
   // 핀·동선 다시 그리기
   const markerKey = JSON.stringify(markers.map((m) => [m.id, m.lat, m.lng, m.index, m.label, m.title, m.tone]));
   const routeKey = JSON.stringify(route.map((p) => [p.lat, p.lng]));
+  const pickedKey = picked ? `${picked.lat.toFixed(5)},${picked.lng.toFixed(5)}` : '';
 
   useEffect(() => {
     const maps = window.google?.maps;
@@ -182,9 +262,13 @@ export function GoogleMapView({
         }),
       );
     }
-    if (fit === 'markers') {
+    // 사용자가 확대·이동한 뒤에는 자동 전체보기로 줌을 되돌리지 않는다.
+    const fitKey = `${markerKey}|${pickedKey}|${fit}`;
+    if (fit === 'markers' && !userAdjustedRef.current && lastFitKey.current !== fitKey) {
+      lastFitKey.current = fitKey;
       const points = markers.map((m) => ({ lat: m.lat, lng: m.lng }));
       if (picked) points.push({ lat: picked.lat, lng: picked.lng });
+      applyingRef.current = true;
       if (points.length >= 2) {
         const bounds = new maps.LatLngBounds();
         points.forEach((p) => bounds.extend(p));
@@ -193,9 +277,14 @@ export function GoogleMapView({
         map.setCenter(points[0]);
         map.setZoom(15);
       }
+      const c = map.getCenter();
+      if (c) appliedViewRef.current = { lat: c.lat(), lng: c.lng(), zoom: map.getZoom() };
+      window.setTimeout(() => {
+        applyingRef.current = false;
+      }, 0);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [markerKey, ready]);
+  }, [markerKey, pickedKey, ready, fit, resetTick]);
 
   useEffect(() => {
     const maps = window.google?.maps;
@@ -230,20 +319,47 @@ export function GoogleMapView({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [routeKey, ready]);
 
-  // 외부에서 중심을 바꾸면 따라간다.
+  // 외부에서 중심을 바꾸면 따라간다. 줌은 prop 이 실제로 바뀌었을 때만 적용한다.
   useEffect(() => {
-    if (!ready || !mapRef.current) return;
-    if (fit === 'markers' && markers.length > 0) return;
-    mapRef.current.setCenter({ lat: center.lat, lng: center.lng });
-    mapRef.current.setZoom(zoom);
+    const map = mapRef.current;
+    if (!map || !ready) return;
+    const zoomChanged = zoom !== zoomPropRef.current;
+    const current = map.getCenter();
+    const sameCenter =
+      !!current &&
+      Math.abs(current.lat() - center.lat) < 1e-6 &&
+      Math.abs(current.lng() - center.lng) < 1e-6;
+    if (!zoomChanged) {
+      if (fit === 'markers' && markers.length > 0) return;
+      if (sameCenter) return;
+    }
+    const nextZoom = zoomChanged ? zoom : map.getZoom();
+    zoomPropRef.current = zoom;
+    applyingRef.current = true;
+    map.setCenter({ lat: center.lat, lng: center.lng });
+    if (zoomChanged) map.setZoom(nextZoom);
+    appliedViewRef.current = { lat: center.lat, lng: center.lng, zoom: nextZoom };
+    window.setTimeout(() => {
+      applyingRef.current = false;
+    }, 0);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [center.lat, center.lng, zoom, ready]);
+  }, [center.lat, center.lng, zoom, ready, fit]);
+
+  // Day 전환 같은 명시적 전환에서만 다시 전체 보기.
+  useEffect(() => {
+    userAdjustedRef.current = false;
+    lastFitKey.current = '';
+    setResetTick((tick) => tick + 1);
+  }, [viewResetKey]);
 
   return (
     <div
       className={`relative isolate overflow-hidden rounded-xl bg-[#E8EEF4] ${className}`}
       style={{ height }}
       data-map-provider={failed ? 'google-failed' : 'google'}
+      data-map-zoom={view.zoom}
+      data-map-center={`${view.lat.toFixed(5)},${view.lng.toFixed(5)}`}
+      data-map-user-adjusted={userAdjustedRef.current ? '1' : '0'}
       aria-label={label}
     >
       <div ref={hostRef} className="absolute inset-0" />

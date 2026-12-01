@@ -74,6 +74,54 @@ export async function searchOsm(query: string, center?: { lat: number; lng: numb
   }
 }
 
+/**
+ * Google Geocoder 역지오코딩 (지도 제공자가 구글맵일 때 우선 사용).
+ * Google 스크립트가 없거나 Geocoding API 가 꺼져 있으면 null 을 돌려주고 OSM 으로 넘어간다.
+ */
+export async function reverseGoogle(
+  lat: number,
+  lng: number,
+): Promise<{ name: string; address: string } | null> {
+  const maps = (window as unknown as { google?: { maps?: any } }).google?.maps;
+  if (!maps?.Geocoder) return null;
+  return new Promise((resolve) => {
+    let settled = false;
+    const finish = (value: { name: string; address: string } | null) => {
+      if (settled) return;
+      settled = true;
+      resolve(value);
+    };
+    window.setTimeout(() => finish(null), 4500);
+    try {
+      new maps.Geocoder().geocode(
+        { location: { lat, lng } },
+        (results: any[] | null, status: string) => {
+          const first = results?.[0];
+          if (status !== 'OK' || !first) return finish(null);
+          const address: string = first.formatted_address ?? '';
+          // 장소명은 도로명(없으면 동네) 정도로 짧게 — 주소 전체를 이름으로 쓰면 목록이 지저분해진다.
+          const components: { long_name: string; types: string[] }[] = first.address_components ?? [];
+          const route = components.find((c) => c.types.includes('route'))?.long_name;
+          const neighborhood = components.find((c) =>
+            c.types.some((t) => t === 'sublocality_level_2' || t === 'sublocality' || t === 'locality'),
+          )?.long_name;
+          finish({ name: route || neighborhood || address.split(',').slice(0, 2).join(',').trim(), address });
+        },
+      );
+    } catch {
+      finish(null);
+    }
+  });
+}
+
+/** 구글맵이 준비돼 있으면 구글 역지오코딩, 아니면 OSM. 둘 다 실패하면 null. */
+export async function reverseGeocode(
+  lat: number,
+  lng: number,
+): Promise<{ name: string; address: string } | null> {
+  return (await reverseGoogle(lat, lng)) ?? (await reverseOsm(lat, lng));
+}
+
 export async function reverseOsm(lat: number, lng: number): Promise<{ name: string; address: string } | null> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 5000);
