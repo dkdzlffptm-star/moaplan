@@ -912,6 +912,10 @@ Supabase → Authentication → Sign In / Providers → **Anonymous sign-ins** �
 npx playwright install chromium   # 최초 1회 (약 150MB)
 npm run build
 npm run verify:ui                 # 4173 포트에 preview 서버를 자동으로 띄우고 검증
+npm run verify:automap            # 국내·해외 자동 지도 (AUTOMAP_STUB_GOOGLE=1 이면 구글 API 스텁으로도)
+# 라이브 배포본에서 같은 검증
+AUTOMAP_BASE=https://dkdzlffptm-star.github.io/moaplan npm run verify:automap
+KAKAO_BASE=https://dkdzlffptm-star.github.io/moaplan npm run verify:kakao
 ```
 
 > 이미 `npm run preview`가 4173 포트에서 실행 중이면 그 서버를 재사용합니다. 다른 Chromium을 쓰려면 `CHROME_PATH=/경로/to/chrome` 환경변수를 지정하세요.
