@@ -26,6 +26,7 @@ import { ChecklistTab } from './ChecklistTab';
 import { SplitTab } from './SplitTab';
 import { PhotobookTab } from './PhotobookTab';
 import { PlaceSheet } from './PlaceSheet';
+import { MemoSheet } from './MemoSheet';
 import { TravelBar } from './TravelBar';
 import { BulkReorderSheet } from './BulkReorderSheet';
 import { FlightSheet } from './FlightCards';
@@ -117,6 +118,10 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
   const [leaveOpen, setLeaveOpen] = useState(false);
   const [placeOpen, setPlaceOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<PlanItem | null>(null);
+  const [memoOpen, setMemoOpen] = useState(false);
+  const [memoEditing, setMemoEditing] = useState<PlanItem | null>(null);
+  /** 사용자가 약속 라이브를 직접 열고 닫았으면 자동 접힘을 하지 않는다. */
+  const liveTouched = useRef(false);
   const [bulkOpen, setBulkOpen] = useState(false);
   const [flightOpen, setFlightOpen] = useState(false);
   const [pinnedOpen, setPinnedOpen] = useState(false);
@@ -282,6 +287,12 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
   }, [planId]);
 
   const days = plan ? dayCount(plan.start_date, plan.end_date) : 1;
+
+  // 1인 일정(내가 주최자이고 참여자가 나뿐)이면 약속 라이브는 접어 두고, 필요할 때만 연다.
+  useEffect(() => {
+    if (liveTouched.current || !plan) return;
+    if (plan.owner_id === user.id && members.length <= 1) setShowLive(false);
+  }, [plan, members.length, user.id]);
 
   useEffect(() => {
     if (plan && day > days) setDay(days);
@@ -539,7 +550,18 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
     setPlaceOpen(true);
   };
 
+  const openMemoAdd = () => {
+    setMemoEditing(null);
+    setMemoOpen(true);
+  };
+
   const openEdit = (item: PlanItem) => {
+    // 지도 좌표가 없는 단순 메모는 장소 시트가 아니라 메모 시트로 연다.
+    if (item.memo_pin && (item.lat == null || item.lng == null)) {
+      setMemoEditing(item);
+      setMemoOpen(true);
+      return;
+    }
     setEditingItem(item);
     setPlaceOpen(true);
   };
@@ -1135,6 +1157,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
       void confirmPollWinner(pollId, pick),
     onCreatePoll: () => setPollEditorOpen(true),
     onOpenMapPicker: () => setMapPickerOpen(true),
+    onAddMemo: openMemoAdd,
     onOpenItemMap: (item: PlanItem) => setItemMapItem(item),
     onOpenBulk: () => setBulkOpen(true),
     onShift: (delta: number) => void shiftTime(delta),
@@ -1144,7 +1167,10 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
     onCycleOther: (person: LivePerson) => cycleLive(person),
     canEditOthers: isOwner,
     onCycleGuest: cycleGuest,
-    onToggleLive: () => setShowLive((v) => !v),
+    onToggleLive: () => {
+      liveTouched.current = true;
+      setShowLive((v) => !v);
+    },
     onToggleMap: () => setShowMap((v) => !v),
     // 단체(7명+) 명단·공지
     isGroup,
@@ -1182,7 +1208,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
             className="flex items-center gap-1 rounded-full bg-[#F2F4F6] px-2.5 py-2 text-[11.5px] font-bold text-ink-soft"
             aria-label={t('plan.pdf')}
           >
-            <FileDown size={13} /> PDF
+            <FileDown size={13} /> {tr('요약 PDF', 'Summary PDF')}
           </button>
           <button
             type="button"
@@ -1217,7 +1243,10 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
           <div className="flex shrink-0 items-center gap-1">
             <button
               type="button"
-              onClick={() => setShowLive((v) => !v)}
+              onClick={() => {
+                liveTouched.current = true;
+                setShowLive((v) => !v);
+              }}
               className={`shrink-0 rounded-lg border px-2 py-1 text-[10.5px] font-bold ${
                 showLive ? 'border-rose-200 bg-rose-50 text-rose-600' : 'border-[#E5E8EB] bg-white text-ink-mute'
               }`}
@@ -1297,6 +1326,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
             onEdit={openEdit}
             onDelete={deleteItemWithUndo}
             onAdd={openAdd}
+            onAddMemo={openMemoAdd}
             onReorder={reorder}
             actions={actions}
           />
@@ -1376,6 +1406,19 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
         onSaved={async () => {
           await load();
         }}
+      />
+
+      <MemoSheet
+        open={memoOpen}
+        onClose={() => setMemoOpen(false)}
+        planId={plan.id}
+        dayIndex={day}
+        days={days}
+        item={memoEditing}
+        onSaved={async () => {
+          await load();
+        }}
+        onOpenMapPin={() => setMapPickerOpen(true)}
       />
 
       <BulkReorderSheet

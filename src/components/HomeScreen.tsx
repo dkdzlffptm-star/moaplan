@@ -415,7 +415,7 @@ export function HomeScreen({
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-1.5">
                 <span className="text-[15.5px] font-extrabold">{t('home.aiTitle')}</span>
-                <span className="rounded-md bg-white/20 px-1.5 py-0.5 text-[9.5px] font-extrabold tracking-wide">FREE</span>
+                <span className="rounded-md bg-white/20 px-1.5 py-0.5 text-[9.5px] font-extrabold tracking-wide">{tr('무료', 'Free')}</span>
               </div>
               <p className="mt-1 text-[11.5px] leading-snug text-white/85">
                 {t('home.aiDesc')}

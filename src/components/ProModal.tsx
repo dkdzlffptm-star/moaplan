@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { Check, Crown, RefreshCw, Sparkles, X } from 'lucide-react';
+import { CalendarClock, Check, Crown, RefreshCw, Sparkles, X } from 'lucide-react';
 import { Modal } from './ui/Modal';
 import { useToast } from './ui/Toast';
-import { setPro, usePro } from '../lib/pro';
+import { getProInfo, PRO_TRIAL_DAYS, setPro, usePro } from '../lib/pro';
 import { useTranslate } from '../lib/i18n';
+import { formatShort, localISODate } from '../lib/date';
 
 interface PlanOption {
   id: string;
@@ -21,9 +22,9 @@ const OPTIONS: PlanOption[] = [
     id: 'travel',
     name: '여행 패스',
     price: '4,900원',
-    period: '1개월 · 1회 결제',
-    hint: '여행 한 번만 필요할 때',
-    features: ['AI 코스 생성 무제한', '여행 모드 · 환율·날씨 요약', '일정 인원 제한 없음', '광고 없이 사용'],
+    period: '30일 · 1회 결제',
+    hint: '자동 갱신 없음 · 여행 한 번만 필요할 때',
+    features: ['포토북 장수 제한 없음', '포토북 고화질(1,920px)', '포토북 앨범 PDF·ZIP 저장'],
     renew: '자동 갱신 없음',
   },
   {
@@ -31,29 +32,29 @@ const OPTIONS: PlanOption[] = [
     name: 'Pro 월간 구독',
     price: '3,900원',
     period: '매월',
-    hint: '7일 무료 체험',
-    features: ['AI 코스 생성 무제한', '일정 개수 무제한', '공유 링크 · 투표 무제한', 'N빵 정산 고급 리포트'],
+    hint: '7일 무료 체험 · 언제든 해지',
+    features: ['포토북 장수 제한 없음', '포토북 고화질(1,920px)', '포토북 앨범 PDF·ZIP 저장'],
     highlight: true,
-    renew: '매월 자동 갱신',
+    renew: '매월 자동 갱신 · 언제든 해지',
   },
   {
     id: 'yearly',
     name: 'Pro 연간 구독',
     price: '29,000원',
     period: '매년',
-    hint: '월간 대비 38% 할인 · 7일 무료 체험',
-    features: ['월간 Pro의 모든 기능', '연 1회 여행 패스 포함', '신규 기능 우선 공개', '2개월분 요금 절약'],
-    renew: '매년 자동 갱신',
+    hint: '월 2,416원 · 38% 절약 · 7일 무료 체험',
+    features: ['월간 Pro의 모든 혜택', '연 1회 여행 패스 포함', '신규 기능 우선 공개'],
+    renew: '매년 자동 갱신 · 언제든 해지',
   },
 ];
 
+/** 실제 무료/PRO 차이만 적는다. 무료로 되는 기능을 PRO 혜택처럼 쓰지 않는다. */
 const COMPARE: { label: string; free: string; pro: string }[] = [
-  { label: '일정·장소 저장', free: '무제한', pro: '무제한' },
-  { label: 'AI 10초 코스', free: '무제한 (데모)', pro: '무제한' },
-  { label: '공용 포토북', free: '장소당 3장 · 일정당 30장', pro: '무제한 · 고화질' },
-  { label: '플랜 B · 바우처 · PDF 요약', free: '기본', pro: '모두 포함' },
-  { label: '포토북 PDF · 원본 ZIP 내보내기', free: '—', pro: '포함' },
-  { label: '공유 링크 · 투표', free: '무제한', pro: '무제한' },
+  { label: '일정 · 지도 · 공유 · N빵 · AI 코스 · 여행 모드', free: '무료', pro: '무료 포함' },
+  { label: '포토북 저장 한도', free: '장소당 3장 · 일정당 30장', pro: '무제한' },
+  { label: '포토북 화질', free: '표준 (1,080px)', pro: '고화질 (1,920px)' },
+  { label: '포토북 앨범 내보내기', free: '—', pro: 'PDF · ZIP' },
+  { label: '일정표 요약 PDF · 텍스트 복사', free: '무료', pro: '무료 포함' },
 ];
 
 export function ProModal({ open, onClose, headline }: { open: boolean; onClose: () => void; headline?: string }) {
@@ -61,6 +62,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
   const toast = useToast();
   const tr = useTranslate();
   const pro = usePro();
+  const info = getProInfo();
   const chosen = OPTIONS.find((o) => o.id === selected) ?? OPTIONS[1];
 
   return (
@@ -71,13 +73,18 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
             <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#3186FF] to-[#7B61FF] px-2.5 py-1 text-[11px] font-extrabold tracking-wide text-white">
               <Crown size={12} /> MOAPLAN PRO
             </span>
-            <span className="rounded-full bg-[#FFF3D6] px-2 py-1 text-[10px] font-bold text-[#B3760A]">베타 체험 · 결제 없음</span>
+            <span className="rounded-full bg-[#FFF3D6] px-2 py-1 text-[10px] font-bold text-[#B3760A]">
+              {tr('베타 체험 · 결제 없음', 'Beta trial · no charge')}
+            </span>
           </div>
           <h2 className="pr-8 text-[20px] font-extrabold tracking-tight text-ink">
-            {headline ?? (pro ? 'PRO 혜택을 이용 중이에요' : '여행이 길어질수록, 더 편하게')}
+            {headline ?? (pro ? tr('PRO 혜택을 이용 중이에요', 'Your PRO benefits are on') : tr('추억을 더 많이, 더 선명하게', 'More memories, in higher quality'))}
           </h2>
           <p className="mt-1.5 text-[13px] leading-relaxed text-ink-mute">
-            포토북 무제한·플랜 B·AI 코스·영수증 스캔까지 모두 열려요.
+            {tr(
+              '일정·지도·공유·N빵·AI 코스·여행 모드는 계속 무료예요. PRO는 포토북을 무제한·고화질로 담고 앨범으로 꺼내는 혜택이에요.',
+              'Plans, maps, sharing, splitting, AI courses and travel mode stay free. PRO makes the photo book unlimited, high-resolution and exportable.',
+            )}
           </p>
         </div>
         <button
@@ -90,54 +97,84 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
         </button>
       </div>
 
-      <div className="mt-4 space-y-2.5">
-        {OPTIONS.map((opt) => {
-          const active = selected === opt.id;
-          return (
-            <button
-              key={opt.id}
-              type="button"
-              onClick={() => setSelected(opt.id)}
-              className={`w-full rounded-2xl border p-3.5 text-left transition-all ${
-                active ? 'border-brand bg-brand-50/70 ring-2 ring-brand/15' : 'border-[#E5E8EB] bg-white'
-              }`}
-            >
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <span
-                    className={`flex h-5 w-5 items-center justify-center rounded-full border ${
-                      active ? 'border-brand bg-brand text-white' : 'border-[#DDE1E6] bg-white'
-                    }`}
-                  >
-                    {active && <Check size={12} strokeWidth={3} />}
-                  </span>
-                  <span className="text-[15px] font-bold text-ink">{opt.name}</span>
-                  {opt.highlight && (
-                    <span className="rounded-md bg-[#FFF3D6] px-1.5 py-0.5 text-[10px] font-bold text-[#B3760A]">인기</span>
-                  )}
+      {pro ? (
+        <section className="mt-4 rounded-2xl border border-brand-200 bg-brand-50/60 p-3.5" data-testid="pro-active-card">
+          <p className="flex items-center gap-1.5 text-[13.5px] font-extrabold text-brand-700">
+            <Crown size={14} /> {tr('베타 PRO 체험 중', 'PRO beta trial active')}
+          </p>
+          <p className="mt-1 text-[11.5px] leading-relaxed text-ink-soft">
+            {tr('결제 없이 체험 중이에요. 포토북 장수 제한 없음 · 고화질(1,920px) · 앨범 PDF/ZIP을 쓸 수 있어요.', 'No payment is being taken. You have unlimited photos, HD (1,920px) and album PDF/ZIP.')}
+          </p>
+          <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[10.5px] font-semibold text-ink-mute">
+            <span className="inline-flex items-center gap-1 rounded-full bg-white px-2 py-1">
+              <CalendarClock size={11} />
+              {info.trialEndsAt
+                ? tr(`체험 종료 예정 ${formatShort(localISODate(info.trialEndsAt))} · ${info.daysLeft ?? 0}일 남음`, `Trial ends ${formatShort(localISODate(info.trialEndsAt))} · ${info.daysLeft ?? 0} days left`)
+                : tr(`켠 날부터 ${PRO_TRIAL_DAYS}일 체험`, `${PRO_TRIAL_DAYS}-day trial`)}
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              setPro(false);
+              toast.show(tr('베타 PRO 체험을 껐어요. 무료 기능은 그대로예요.', 'PRO beta trial turned off. Free features stay the same.'));
+              onClose();
+            }}
+            className="mt-2.5 rounded-xl bg-white px-3 py-2 text-[11.5px] font-bold text-ink-soft ring-1 ring-[#E5E8EB]"
+          >
+            {tr('베타 체험 끄기', 'Turn off beta trial')}
+          </button>
+        </section>
+      ) : (
+        <div className="mt-4 space-y-2.5">
+          {OPTIONS.map((opt) => {
+            const active = selected === opt.id;
+            return (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => setSelected(opt.id)}
+                className={`w-full rounded-2xl border p-3.5 text-left transition-all ${
+                  active ? 'border-brand bg-brand-50/70 ring-2 ring-brand/15' : 'border-[#E5E8EB] bg-white'
+                }`}
+              >
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <span
+                      className={`flex h-5 w-5 items-center justify-center rounded-full border ${
+                        active ? 'border-brand bg-brand text-white' : 'border-[#DDE1E6] bg-white'
+                      }`}
+                    >
+                      {active && <Check size={12} strokeWidth={3} />}
+                    </span>
+                    <span className="text-[15px] font-bold text-ink">{opt.name}</span>
+                    {opt.highlight && (
+                      <span className="rounded-md bg-[#FFF3D6] px-1.5 py-0.5 text-[10px] font-bold text-[#B3760A]">인기</span>
+                    )}
+                  </div>
+                  <div className="text-right">
+                    <div className="text-[15px] font-extrabold text-ink">{opt.price}</div>
+                    <div className="text-[10px] text-ink-mute">VAT 포함</div>
+                  </div>
                 </div>
-                <div className="text-right">
-                  <div className="text-[15px] font-extrabold text-ink">{opt.price}</div>
-                  <div className="text-[10px] text-ink-mute">VAT 포함</div>
-                </div>
-              </div>
-              <p className="mt-0.5 pl-7 text-[10px] font-medium text-ink-faint">
-                {opt.period} · {opt.renew}
-              </p>
-              {opt.hint && <p className="mt-1 pl-7 text-[11.5px] font-medium text-brand-600">{opt.hint}</p>}
-              {active && (
-                <ul className="mt-2.5 space-y-1 pl-7">
-                  {opt.features.map((f) => (
-                    <li key={f} className="flex items-center gap-1.5 text-[12px] text-ink-soft">
-                      <Check size={12} className="text-brand" strokeWidth={3} /> {f}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </button>
-          );
-        })}
-      </div>
+                <p className="mt-0.5 pl-7 text-[10px] font-medium text-ink-faint">
+                  {opt.period} · {opt.renew}
+                </p>
+                {opt.hint && <p className="mt-1 pl-7 text-[11.5px] font-medium text-brand-600">{opt.hint}</p>}
+                {active && (
+                  <ul className="mt-2.5 space-y-1 pl-7">
+                    {opt.features.map((f) => (
+                      <li key={f} className="flex items-center gap-1.5 text-[12px] text-ink-soft">
+                        <Check size={12} className="text-brand" strokeWidth={3} /> {f}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      )}
 
       <section className="mt-3 overflow-hidden rounded-2xl border border-[#EEF1F5]">
         <div className="grid grid-cols-[1.2fr_1fr_1fr] bg-[#F7F8FA] px-3 py-2 text-[10.5px] font-bold text-ink-mute">
@@ -159,48 +196,55 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
         ))}
       </section>
 
-      <button
-        type="button"
-        className="btn-primary mt-4"
-        onClick={() => {
-          if (pro) {
-            toast.show(tr('이미 PRO 베타 체험을 이용 중이에요.', 'You are already in the PRO beta trial.'));
-            return;
-          }
-          setPro(true);
-          toast.show(`${chosen.name} · 결제 없는 베타 체험을 켰어요. 포토북 무제한·고화질을 써 볼 수 있어요.`, 'success');
-          onClose();
-        }}
-      >
-        <Sparkles size={17} /> {pro ? 'PRO 체험 중 (베타)' : '베타 무료 PRO 체험 켜기'}
-      </button>
-
-      <div className="mt-2 flex items-center justify-between gap-2">
-        <button
-          type="button"
-          onClick={() =>
-            toast.show(
-              tr(
-                '데모에서는 복원할 결제 내역이 없어요. 정식 출시 후 Google Play 구매 복원을 지원합니다.',
-                'Nothing to restore in the demo. Google Play purchase restore arrives with the official release.',
-              ),
-            )
-          }
-          className="flex items-center gap-1 text-[11px] font-semibold text-ink-mute underline underline-offset-2"
-        >
-          <RefreshCw size={11} /> 구매 복원
-        </button>
-        <a
-          href="https://play.google.com/store/account/subscriptions"
-          target="_blank"
-          rel="noreferrer"
-          className="text-[11px] font-semibold text-ink-mute underline underline-offset-2"
-        >
-          Google Play 구독 관리
-        </a>
+      {/* CTA는 스크롤과 무관하게 항상 보이도록 모달 하단에 고정한다. */}
+      <div className="sticky bottom-0 -mx-5 mt-3 border-t border-[#EEF1F5] bg-white/95 px-5 pb-1 pt-3 backdrop-blur">
+        {!pro && (
+          <button
+            type="button"
+            className="btn-primary"
+            onClick={() => {
+              setPro(true);
+              const next = getProInfo();
+              toast.show(
+                tr(
+                  `${chosen.name} · 결제 없는 베타 체험을 켰어요. ${next.trialEndsAt ? formatShort(localISODate(next.trialEndsAt)) + '까지' : ''} 포토북 무제한·고화질을 써 볼 수 있어요.`,
+                  `${chosen.name} · beta trial on, no payment. Unlimited HD photo book until ${next.trialEndsAt ? formatShort(localISODate(next.trialEndsAt)) : 'the trial ends'}.`,
+                ),
+                'success',
+              );
+              onClose();
+            }}
+          >
+            <Sparkles size={17} /> {tr('베타 PRO 체험 켜기 (결제 없음)', 'Start PRO beta trial (no charge)')}
+          </button>
+        )}
+        <div className="mt-2 flex items-center justify-between gap-2">
+          <button
+            type="button"
+            onClick={() =>
+              toast.show(
+                tr(
+                  '데모에서는 복원할 결제 내역이 없어요. 정식 출시 후 Google Play 구매 복원을 지원합니다.',
+                  'Nothing to restore in the demo. Google Play purchase restore arrives with the official release.',
+                ),
+              )
+            }
+            className="flex items-center gap-1 text-[11px] font-semibold text-ink-mute underline underline-offset-2"
+          >
+            <RefreshCw size={11} /> 구매 복원
+          </button>
+          <a
+            href="https://play.google.com/store/account/subscriptions"
+            target="_blank"
+            rel="noreferrer"
+            className="text-[11px] font-semibold text-ink-mute underline underline-offset-2"
+          >
+            Google Play 구독 관리
+          </a>
+        </div>
       </div>
 
-      <div className="mt-3 rounded-xl bg-[#FFF9EC] p-2.5 text-[10.5px] leading-relaxed text-[#7A5A12]">
+      <div className="mt-2 rounded-xl bg-[#FFF9EC] p-2.5 text-[10.5px] leading-relaxed text-[#7A5A12]">
         <p>· 표시 가격은 정식 출시 예정가이며 VAT가 포함된 금액이에요.</p>
         <p>· 월간·연간은 자동 갱신되고, 여행 패스는 1회 결제예요. 해지하면 다음 결제일부터 과금되지 않아요.</p>
         <p>· 결제·해지·환불은 Google Play &gt; 정기 결제에서 처리되며, 청약철회는 결제 후 7일 이내에 요청할 수 있어요.</p>

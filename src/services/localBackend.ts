@@ -399,6 +399,10 @@ export function createLocalBackend(): Backend {
       return sessionToUser(session);
     },
 
+    async linkGoogle() {
+      throw new Error('데모 모드에서는 Google 연결을 쓸 수 없어요.');
+    },
+
     async signInAsGuest() {
       const saved = readDemoProfile();
       const session: DemoSession = {

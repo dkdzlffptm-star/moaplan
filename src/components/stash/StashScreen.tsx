@@ -187,29 +187,31 @@ export function StashScreen({ onBack }: { onBack: () => void }) {
             <ChevronLeft size={20} />
           </button>
           <div className="min-w-0 flex-1">
-            <h1 className="text-[18px] font-extrabold text-ink">{tr('공동 던져두기 보드', 'Shared stash board')}</h1>
+            <h1 className="text-[18px] font-extrabold text-ink">{tr('공동 장소 보관함', 'Shared place stash')}</h1>
             <p className="mt-0.5 text-[11px] text-ink-mute">
-              {tr('커플·친구와 릴스·맛집을 함께 쌓고 바로 코스로 조합', 'Collect reels and restaurants with friends, then build a course')}
+              {tr('마음에 든 맛집·릴스 장소를 함께 모아두고 코스로 조합', 'Collect places you like with friends, then build a course')}
             </p>
           </div>
         </div>
-        <div className="mt-2 grid grid-cols-2 gap-1.5">
-          <button
-            type="button"
-            onClick={() => setMapOpen(true)}
-            className="flex items-center justify-center gap-1 rounded-xl border border-brand-200 bg-white py-2 text-[11.5px] font-bold text-brand"
-            data-testid="stash-map-add"
-          >
-            <MapPin size={12} /> {tr('지도에서 추가', 'Add on map')}
-          </button>
-          <button
-            type="button"
-            onClick={() => setAddOpen(true)}
-            className="flex items-center justify-center gap-1 rounded-xl bg-brand py-2 text-[11.5px] font-bold text-white"
-          >
-            <Plus size={12} /> {tr('던져두기', 'Stash')}
-          </button>
-        </div>
+        {boardStashes.length > 0 && (
+          <div className="mt-2 grid grid-cols-2 gap-1.5">
+            <button
+              type="button"
+              onClick={() => setMapOpen(true)}
+              className="flex items-center justify-center gap-1 rounded-xl border border-brand-200 bg-white py-2 text-[11.5px] font-bold text-brand"
+              data-testid="stash-map-add"
+            >
+              <MapPin size={12} /> {tr('지도에서 추가', 'Add on map')}
+            </button>
+            <button
+              type="button"
+              onClick={() => setAddOpen(true)}
+              className="flex items-center justify-center gap-1 rounded-xl bg-brand py-2 text-[11.5px] font-bold text-white"
+            >
+              <Plus size={12} /> {tr('장소 담기', 'Add place')}
+            </button>
+          </div>
+        )}
 
         <div className="no-scrollbar mt-2.5 flex items-center gap-1.5 overflow-x-auto pb-1">
           {boards.map((b) => (
@@ -237,7 +239,9 @@ export function StashScreen({ onBack }: { onBack: () => void }) {
         {activeBoard && (
           <div className="mt-1 flex items-center justify-between gap-2 rounded-xl bg-[#F2F4F6] px-3 py-1.5 text-[10.5px]">
             <span className="min-w-0 truncate text-ink-mute">
-              {tr('참여 멤버', 'Members')}: <strong className="text-ink">{activeBoard.members.join(', ')}</strong>
+              <strong className="text-ink" data-testid="stash-active-board">{activeBoard.name}</strong>
+              <span className="mx-1 text-ink-faint">·</span>
+              {tr('멤버', 'Members')}: <strong className="text-ink">{activeBoard.members.join(', ')}</strong>
             </span>
             <button
               type="button"
@@ -269,7 +273,7 @@ export function StashScreen({ onBack }: { onBack: () => void }) {
       </header>
 
       <main className="flex-1 space-y-2.5 px-4 pb-[calc(env(safe-area-inset-bottom,0px)+92px)] pt-3">
-        {activeBoard && (
+        {activeBoard && boardStashes.length > 0 && (
           <section className="card overflow-hidden" data-testid="stash-map-card">
             <div className="flex items-center justify-between gap-2 border-b border-[#F2F4F6] px-3.5 py-2.5">
               <span className="flex min-w-0 items-center gap-1.5 text-[12px] font-extrabold text-ink">
@@ -385,17 +389,20 @@ export function StashScreen({ onBack }: { onBack: () => void }) {
         {!loading && filtered.length === 0 && (
           <div className="rounded-2xl border border-dashed border-[#DDE3EA] bg-white/70 px-5 py-10 text-center">
             <span className="text-[28px]">📌</span>
-            <p className="mt-2 text-[13px] font-bold text-ink">{tr('이 보드에 저장된 장소가 없어요', 'No places on this board yet')}</p>
+            <p className="mt-2 text-[13px] font-bold text-ink">{tr('아직 담은 장소가 없어요', 'No places saved yet')}</p>
+            <p className="mt-1 text-[11.5px] leading-relaxed text-ink-mute">
+              {tr('지도에서 핀을 찍거나, 링크·이름만으로도 담을 수 있어요.', 'Drop a pin on the map, or add one with just a name or link.')}
+            </p>
             <div className="mt-3 flex flex-col items-center gap-2">
-              <button type="button" onClick={() => setAddOpen(true)} className="rounded-xl bg-brand px-4 py-2 text-[12px] font-bold text-white">
-                + {tr('첫 장소 던져두기', 'Stash the first place')}
+              <button type="button" onClick={() => setMapOpen(true)} className="rounded-xl bg-brand px-4 py-2.5 text-[12px] font-bold text-white" data-testid="stash-map-add">
+                {tr('지도에서 고르기', 'Pick on the map')}
               </button>
               <button
                 type="button"
-                onClick={() => setMapOpen(true)}
+                onClick={() => setAddOpen(true)}
                 className="rounded-xl border border-brand-200 bg-brand-50 px-4 py-2 text-[11.5px] font-bold text-brand"
               >
-                {tr('지도에서 핀 찍어 추가', 'Drop a pin on the map')}
+                + {tr('직접 입력', 'Enter by hand')}
               </button>
             </div>
           </div>

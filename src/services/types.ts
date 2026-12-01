@@ -95,6 +95,8 @@ export interface Backend {
   getUser(): Promise<AppUser | null>;
   signInWithProvider(provider: AuthProvider): Promise<AppUser | null>;
   signInAsGuest(): Promise<AppUser | null>;
+  /** 게스트(익명) 계정에 Google 로그인을 연결한다 — 같은 사용자 ID로 데이터를 유지한다. */
+  linkGoogle?(): Promise<AppUser | null>;
   signOut(): Promise<void>;
   deleteAccount(): Promise<void>;
 

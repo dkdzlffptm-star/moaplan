@@ -55,6 +55,8 @@ interface TimelineActions {
   onConfirmPoll: (pollId: string, pick: { optionId: string; day: number; time: string }) => void;
   onCreatePoll: () => void;
   onOpenMapPicker: () => void;
+  /** 지도·주소 없이 시간+내용만으로 넣는 단순 메모 */
+  onAddMemo: () => void;
   /** 장소 상세 지도 시트(기본 지도·네이버·카카오·구글) */
   onOpenItemMap: (item: PlanItem) => void;
   onOpenBulk: () => void;
@@ -98,6 +100,7 @@ function SortableItem({
   const weekday = weekdayKo(plan.start_date, item.day_index);
   const EN_DAY: Record<string, string> = { 일: 'Sun', 월: 'Mon', 화: 'Tue', 수: 'Wed', 목: 'Thu', 금: 'Fri', 토: 'Sat' };
   const timed = hasTime(item);
+  const simpleMemo = Boolean(item.memo_pin && (item.lat == null || item.lng == null));
 
   return (
     <div
@@ -115,14 +118,23 @@ function SortableItem({
         </span>
       </div>
       <div className="relative z-10 flex w-[18px] shrink-0 justify-center pt-[19px]">
-        <span className="flex h-[18px] w-[18px] items-center justify-center rounded-full bg-brand text-[9px] font-bold text-white ring-2 ring-white">
-          {idx + 1}
-        </span>
+        {simpleMemo ? (
+          <span className="flex h-[18px] w-[18px] items-center justify-center rounded-full bg-[#F0E6D2] text-[9px] ring-2 ring-white" data-testid="memo-card-dot">
+            📝
+          </span>
+        ) : (
+          <span className="flex h-[18px] w-[18px] items-center justify-center rounded-full bg-brand text-[9px] font-bold text-white ring-2 ring-white">
+            {idx + 1}
+          </span>
+        )}
       </div>
       <div
-        className={`ml-1.5 min-w-0 flex-1 rounded-2xl bg-white p-3 shadow-card transition-shadow ${
-          isDragging ? 'ring-2 ring-brand/40 shadow-lg' : ''
-        }`}
+        className={`ml-1.5 min-w-0 flex-1 rounded-2xl p-3 shadow-card transition-shadow ${
+          simpleMemo
+            ? 'border border-[#F0E6D2] border-l-[3px] border-l-[#D9B979] bg-[#FFFDF6]'
+            : 'bg-white'
+        } ${isDragging ? 'ring-2 ring-brand/40 shadow-lg' : ''}`}
+        data-memo={simpleMemo ? 'true' : undefined}
       >
         <div className="flex items-center gap-1">
           <button
@@ -136,15 +148,15 @@ function SortableItem({
           </button>
           {item.memo_pin ? (
             <span className="chip bg-[#F5F3FF] text-[#6D28D9]" data-testid="item-memo-pin">
-              📝 {tr('메모 핀', 'Memo pin')}
+              📝 {simpleMemo ? tr('메모', 'Note') : tr('메모 핀', 'Memo pin')}
             </span>
           ) : (
             <span className={`chip ${meta.badge}`}>
               {meta.emoji} {meta.label}
             </span>
           )}
-          {item.is_custom_place && <span className="chip bg-[#FFF6E5] text-[#9A6A00]">{t('timeline.customPin')}</span>}
-          {!timed && (
+          {item.is_custom_place && !simpleMemo && <span className="chip bg-[#FFF6E5] text-[#9A6A00]">{t('timeline.customPin')}</span>}
+          {!timed && !simpleMemo && (
             <span className="chip bg-[#FFF6E5] text-[10px] text-[#9A6A00]" data-testid="item-time-badge">
               🕒 {tr('시간 미정', 'Time TBD')}
             </span>
@@ -206,6 +218,7 @@ function SortableItem({
           )}
         </button>
 
+        {!simpleMemo && (
         <div className="mt-2 flex flex-wrap items-center gap-1 border-t border-[#F7F8FA] pt-2">
           <button
             type="button"
@@ -248,6 +261,7 @@ function SortableItem({
             </button>
           </span>
         </div>
+        )}
       </div>
     </div>
   );
@@ -270,6 +284,7 @@ export function TimelineTab({
   onEdit,
   onDelete,
   onAdd,
+  onAddMemo,
   onReorder,
   actions,
 }: {
@@ -289,6 +304,7 @@ export function TimelineTab({
   onEdit: (item: PlanItem) => void;
   onDelete: (item: PlanItem) => void;
   onAdd: () => void;
+  onAddMemo: () => void;
   onReorder: (orderedIds: string[]) => void;
   actions: TimelineActions;
 }) {
@@ -304,6 +320,8 @@ export function TimelineTab({
   }, [items]);
 
   const total = useMemo(() => local.reduce((sum, item) => sum + item.cost, 0), [local]);
+  const simpleMemos = useMemo(() => local.filter((i) => i.memo_pin && (i.lat == null || i.lng == null)).length, [local]);
+  const placeCount = local.length - simpleMemos;
 
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
@@ -322,9 +340,12 @@ export function TimelineTab({
     <div className="space-y-3 pb-4">
       <div className="flex items-center justify-between rounded-xl bg-white/70 px-3 py-2.5 text-[11.5px] text-ink-mute">
         <span>
-          <strong className="font-bold text-ink">{t('timeline.placesCost', { count: local.length, cost: wonCompact(total) }).split(' · ')[0]}</strong>
-              {getLang() === 'ko' ? ' · 예상 ' : ' · est. '}
-              {wonCompact(total)}
+          <strong className="font-bold text-ink">
+            {tr('장소 {n}곳', '{n} places', { n: placeCount })}
+            {simpleMemos > 0 ? tr(' · 메모 {m}개', ' · {m} notes', { m: simpleMemos }) : ''}
+          </strong>
+              {placeCount > 0 ? (getLang() === 'ko' ? ' · 예상 ' : ' · est. ') : ''}
+              {placeCount > 0 ? wonCompact(total) : ''}
         </span>
         <span className="flex items-center gap-1 text-[10.5px] text-ink-faint">
           <GripVertical size={11} /> {t('timeline.dragHint')}
@@ -449,11 +470,19 @@ export function TimelineTab({
             </button>
             <button
               type="button"
+              onClick={onAddMemo}
+              className="inline-flex items-center gap-1 rounded-xl border border-[#E5C98F] bg-[#FFF9EC] px-4 py-2.5 text-[12.5px] font-bold text-[#7A5A12]"
+              data-testid="memo-add-empty"
+            >
+              📝 {tr('메모 추가', 'Add note')}
+            </button>
+            <button
+              type="button"
               onClick={actions.onOpenMapPicker}
-              className="inline-flex items-center gap-1 rounded-xl border border-brand-200 bg-brand-50 px-4 py-2.5 text-[12.5px] font-bold text-brand"
+              className="text-[11.5px] font-semibold text-brand underline underline-offset-2"
               data-testid="map-add-place-empty"
             >
-              <MapPin size={14} /> {t('timeline.pickOnMap')}
+              {t('timeline.pickOnMap')}
             </button>
           </div>
         </div>
@@ -466,7 +495,9 @@ export function TimelineTab({
                 {local.map((item, idx) => (
                   <div key={item.id}>
                     <SortableItem plan={plan} item={item} idx={idx} onEdit={onEdit} onDelete={onDelete} actions={actions} />
-                    {idx < local.length - 1 && (
+                    {idx < local.length - 1 &&
+                      !(item.memo_pin && (item.lat == null || item.lng == null)) &&
+                      !(local[idx + 1].memo_pin && (local[idx + 1].lat == null || local[idx + 1].lng == null)) && (
                       <div className="flex items-center justify-center gap-1.5 py-0.5 pl-[46px] text-[10.5px] text-ink-mute">
                         <span className="h-3 border-l-2 border-dashed border-brand-200" />
                         {(() => {
@@ -491,7 +522,7 @@ export function TimelineTab({
       {local.length > 0 && (
         <RouteMap
           plan={plan}
-          items={local}
+          items={local.filter((i) => !(i.memo_pin && (i.lat == null || i.lng == null)))}
           day={dayIndex}
           show={showMap}
           onToggle={actions.onToggleMap}
@@ -499,18 +530,27 @@ export function TimelineTab({
         />
       )}
 
-      <div className="flex gap-2">
+      <div className="flex gap-1.5">
         <button
           type="button"
           onClick={onAdd}
-          className="flex flex-1 items-center justify-center gap-1.5 rounded-2xl border border-dashed border-[#D5DCE4] bg-white/60 py-3.5 text-[13px] font-semibold text-ink-soft active:bg-white"
+          className="flex flex-1 items-center justify-center gap-1.5 rounded-2xl border border-dashed border-[#D5DCE4] bg-white/60 py-3.5 text-[12.5px] font-semibold text-ink-soft active:bg-white"
+          data-testid="timeline-add-place"
         >
           <Plus size={16} className="text-brand" /> {t('timeline.addPlace')}
         </button>
         <button
           type="button"
+          onClick={onAddMemo}
+          className="flex flex-1 items-center justify-center gap-1.5 rounded-2xl border border-[#E5C98F] bg-[#FFF9EC] py-3.5 text-[12.5px] font-bold text-[#7A5A12] active:bg-[#FFF3D6]"
+          data-testid="timeline-add-memo"
+        >
+          📝 {tr('메모 추가', 'Add note')}
+        </button>
+        <button
+          type="button"
           onClick={actions.onOpenBulk}
-          className="flex shrink-0 items-center gap-1 rounded-2xl border border-brand-200 bg-brand-50 px-3 py-3.5 text-[12px] font-bold text-brand"
+          className="flex shrink-0 items-center gap-1 rounded-2xl border border-brand-200 bg-brand-50 px-2.5 py-3.5 text-[11.5px] font-bold text-brand"
         >
           {t('timeline.bulkOrder')}
         </button>

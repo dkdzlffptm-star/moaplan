@@ -266,7 +266,7 @@ export function AiPlanModal({
               maxLength={1200}
             />
             <div className="mt-1.5 flex items-center justify-between">
-              <span className="text-[10.5px] text-ink-faint">{text.length}/1200</span>
+              <span className="text-[10.5px] text-ink-faint">{`${text.length} / 1,200${tr('자', ' chars')}`}</span>
               {tab === 'chat' && (
                 <button type="button" className="text-[11px] font-semibold text-brand" onClick={() => setText(CHAT_SAMPLE)}>
                   예시 붙여넣기

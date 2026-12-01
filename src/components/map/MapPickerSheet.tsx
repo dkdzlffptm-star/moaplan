@@ -9,8 +9,10 @@ import { MapResizeHandle, useMapHeight } from './MapResizeHandle';
 import type { MapMarker } from './LeafletMap';
 import { db } from '../../services/db';
 import { areaCenter, nearbyPlaces, searchPlaces, type PlaceResult } from '../../data/places';
-import { reverseGeocode, searchKakao, searchOsm, type GeoResult, type KakaoResult } from '../../lib/geocode';
-import { searchPhoton, type PhotonResult } from '../../lib/photon';
+import { reverseGeocode, searchKakao, type GeoResult, type KakaoResult } from '../../lib/geocode';
+import { type PhotonResult } from '../../lib/photon';
+import { searchOverseasPlaces } from '../../lib/overseasSearch';
+import type { WikidataResult } from '../../lib/wikidata';
 import { googleMapsAvailable, kakaoMapsAvailable, useEffectiveMapChoice, type MapChoice } from '../../lib/mapProvider';
 import { MapOpenRow } from './MapOpenRow';
 import {
@@ -29,7 +31,8 @@ type Suggestion =
   | (PlaceResult & { source: 'local' })
   | (GeoResult & { category?: ItemCategory })
   | (KakaoResult & { category?: ItemCategory })
-  | (PhotonResult & { category?: ItemCategory });
+  | (PhotonResult & { category?: ItemCategory })
+  | (WikidataResult & { category?: ItemCategory });
 
 /** 메모 핀 빠른 프리셋 — 상호가 없는 위치에 남기는 짧은 메모 */
 const MEMO_PRESETS = [
@@ -200,15 +203,21 @@ export function MapPickerSheet({
         rows = await searchKakao(q, near);
         source = 'kakao';
       }
-      // 해외(또는 카카오가 0건) — Photon 이 전세계 지명·관광지·맛집을 빠르게 찾는다.
+      // 해외(또는 카카오가 0건) — 한국어 질의를 Photon·Nominatim·Wikidata에서 동시에 찾고,
+      // 결과가 부족하면 Gemini가 한국어 이름을 현지어·영문명으로 바꿔 한 번 더 찾는다.
       if (rows.length === 0) {
-        rows = await searchPhoton(q, near);
-        if (rows.length > 0) source = 'photon';
-      }
-      // Photon 이 비면 Nominatim(OSM) 으로 한 번 더.
-      if (rows.length === 0) {
-        rows = await searchOsm(q, near);
-        source = 'osm';
+        const found = await searchOverseasPlaces({
+          query: q,
+          center: near,
+          destination: plan?.destination ?? '',
+        });
+        rows = found as Suggestion[];
+        if (found.length > 0) {
+          source = found[0].source === 'osm' ? 'osm' : 'photon';
+          if (found.some((row) => row.source === 'wikidata') && !found.some((row) => row.source === 'osm')) {
+            source = 'photon';
+          }
+        }
       }
       if (!alive) return;
       setRemote(rows);

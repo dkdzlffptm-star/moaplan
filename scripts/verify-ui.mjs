@@ -288,15 +288,15 @@ try {
   await shot('v2_home', true);
   record(
     'v2 홈: 던져두기 카드·하단 4탭',
-    (await page.getByText('던져두기 보관함').count()) > 0 && (await page.getByRole('button', { name: /공동보관함/ }).count()) > 0,
+    (await page.getByText('장소 보관함').count()) > 0 && (await page.getByRole('button', { name: /공동보관함/ }).count()) > 0,
   );
 
   await page.getByRole('button', { name: /공동보관함/ }).first().click();
-  await page.getByText('공동 던져두기 보드').waitFor({ timeout: 8000 });
+  await page.getByText('공동 장소 보관함').waitFor({ timeout: 8000 });
   await shot('v2_stash');
   record('공동 보관함 화면', (await page.getByText(/보드 초대/).count()) > 0);
 
-  await page.getByRole('button', { name: /던져두기/ }).first().click();
+  await page.getByRole('button', { name: /장소 담기/ }).first().click();
   await page.getByLabel('장소명 또는 링크').fill('검증용 성수 브런치');
   // 지도 링크 버튼('Google 지도에서 이 지역 열기')과 겹치지 않게 정확히 '지역' 칸만 집는다.
   await page.getByLabel('지역', { exact: true }).fill('검증용동');
@@ -361,11 +361,11 @@ try {
   await page.getByRole('button', { name: /포토북/ }).last().click();
   await page.waitForTimeout(400);
   await shot('v2_photobook');
-  await page.getByRole('button', { name: /사진 올리기/ }).first().click();
+  await page.getByRole('button', { name: /사진 올리기|첫 사진 올리기/ }).first().click();
   await page.getByRole('button', { name: /샘플 추억 카드로 테스트/ }).click();
   await page.waitForTimeout(400);
   await page.getByRole('button', { name: /공용 포토북에 올리기/ }).click();
-  await page.getByText(/포토북에 저장/).first().waitFor({ timeout: 6000 });
+  await page.getByText(/사진을 저장했어요|고화질\(1,920px\)로 저장/).first().waitFor({ timeout: 6000 });
   await page.waitForTimeout(600);
   await shot('v2_photobook_album');
   const albumCount = await page.getByText(/Day \d+ · /).count();
@@ -395,10 +395,10 @@ try {
   // PRO 페이월 (포토북 내보내기 → 데모 PRO 체험)
   await page.getByRole('button', { name: /포토북/ }).last().click();
   await page.waitForTimeout(300);
-  await page.getByRole('button', { name: /PDF·ZIP 저장/ }).click();
+  await page.getByRole('button', { name: /포토북 앨범 저장|PDF·ZIP 저장/ }).click();
   await page.getByText('MOAPLAN PRO').waitFor({ timeout: 5000 });
   await shot('v2_pro');
-  await page.getByRole('button', { name: /베타 무료 PRO 체험 켜기|PRO 체험 중 \(베타\)/ }).click();
+  await page.getByRole('button', { name: /베타 PRO 체험 켜기|PRO 체험 중/ }).click();
   await page.waitForTimeout(500);
   record('PRO 페이월·데모 체험', (await page.getByText(/PRO 혜택을 이용 중|PRO 이용 중/).count()) >= 0);
 

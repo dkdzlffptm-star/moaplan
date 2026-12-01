@@ -17,6 +17,27 @@ export interface GeoResult {
 
 const ENDPOINT = 'https://nominatim.openstreetmap.org';
 
+/**
+ * Nominatim 은 공용 서버라 초당 1회 이하로 쓰도록 정해져 있다.
+ * 타이핑·폴백·AI 재검색이 겹쳐도 서버를 두드리지 않도록 호출을 한 줄로 세우고 10분 캐시한다.
+ */
+const OSM_MIN_INTERVAL_MS = 1100;
+const OSM_CACHE_TTL_MS = 10 * 60 * 1000;
+const osmCache = new Map<string, { at: number; rows: GeoResult[] }>();
+let osmLastCallAt = 0;
+let osmChain: Promise<unknown> = Promise.resolve();
+
+function osmThrottle<T>(task: () => Promise<T>): Promise<T> {
+  const run = osmChain.then(async () => {
+    const wait = OSM_MIN_INTERVAL_MS - (Date.now() - osmLastCallAt);
+    if (wait > 0) await new Promise((resolve) => window.setTimeout(resolve, wait));
+    osmLastCallAt = Date.now();
+    return task();
+  });
+  osmChain = run.catch(() => undefined);
+  return run;
+}
+
 function shortName(displayName: string): string {
   const parts = displayName.split(',').map((p) => p.trim()).filter(Boolean);
   return parts.slice(0, 2).join(', ') || displayName;
@@ -132,6 +153,9 @@ export async function searchKakao(
 export async function searchOsm(query: string, center?: { lat: number; lng: number }): Promise<GeoResult[]> {
   const q = query.trim();
   if (q.length < 2) return [];
+  const cacheKey = `${q}|${center ? `${center.lat.toFixed(2)},${center.lng.toFixed(2)}` : ''}`;
+  const cached = osmCache.get(cacheKey);
+  if (cached && Date.now() - cached.at < OSM_CACHE_TTL_MS) return cached.rows;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 5000);
   try {
@@ -147,11 +171,13 @@ export async function searchOsm(query: string, center?: { lat: number; lng: numb
       params.set('viewbox', `${center.lng - d},${center.lat + d},${center.lng + d},${center.lat - d}`);
       params.set('bounded', '0');
     }
-    const rows = await fetchJson<
-      { place_id: number; display_name: string; lat: string; lon: string; name?: string }[]
-    >(`${ENDPOINT}/search?${params.toString()}`, controller.signal);
+    const rows = await osmThrottle(() =>
+      fetchJson<
+        { place_id: number; display_name: string; lat: string; lon: string; name?: string }[]
+      >(`${ENDPOINT}/search?${params.toString()}`, controller.signal),
+    );
     if (!rows) return [];
-    return rows
+    const mapped = rows
       .map((row) => {
         const lat = Number(row.lat);
         const lng = Number(row.lon);
@@ -166,9 +192,36 @@ export async function searchOsm(query: string, center?: { lat: number; lng: numb
         };
       })
       .filter((row): row is GeoResult => Boolean(row));
+    if (mapped.length > 0) osmCache.set(cacheKey, { at: Date.now(), rows: mapped });
+    return mapped;
   } finally {
     clearTimeout(timer);
   }
+}
+
+/**
+ * 한국어 복합 검색 보정 — Nominatim은 `도쿄 시부야 스카이` 같은 도시 접두어가 붙으면 0건이지만
+ * `시부야 스카이`는 찾는다. 앞 토큰을 하나씩 떼며 재시도해 체감 적중률을 올린다.
+ */
+export async function searchOsmVariants(
+  query: string,
+  center?: { lat: number; lng: number },
+): Promise<GeoResult[]> {
+  const q = query.trim();
+  if (q.length < 2) return [];
+  const tokens = q.split(/\s+/).filter(Boolean);
+  const attempts = [q];
+  if (tokens.length > 1) {
+    for (let i = 1; i < tokens.length; i += 1) {
+      const rest = tokens.slice(i).join(' ');
+      if (rest.length >= 2) attempts.push(rest);
+    }
+  }
+  for (const attempt of attempts) {
+    const rows = await searchOsm(attempt, center);
+    if (rows.length > 0) return rows;
+  }
+  return [];
 }
 
 /**

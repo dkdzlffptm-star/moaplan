@@ -1,0 +1,144 @@
+import { searchOsm, searchOsmVariants, type GeoResult } from './geocode';
+import { searchPhoton, type PhotonResult } from './photon';
+import { searchWikidataKo, type WikidataResult } from './wikidata';
+import { resolvePlaceQuery } from './placeResolve';
+
+export type OverseasHit = PhotonResult | GeoResult | WikidataResult;
+
+const CACHE_PREFIX = 'moaplan.overseasSearch.v2.';
+const TTL = 7 * 24 * 60 * 60 * 1000;
+
+function readCache(key: string): OverseasHit[] | null {
+  try {
+    const raw = localStorage.getItem(CACHE_PREFIX + key);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as { at: number; rows: OverseasHit[] };
+    if (!parsed?.at || Date.now() - parsed.at > TTL) return null;
+    return Array.isArray(parsed.rows) ? parsed.rows : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeCache(key: string, rows: OverseasHit[]) {
+  try {
+    localStorage.setItem(CACHE_PREFIX + key, JSON.stringify({ at: Date.now(), rows }));
+  } catch {
+    /* ignore */
+  }
+}
+
+const hasHangul = (value: string) => /[가-힣]/.test(value);
+
+function distanceKm(a: { lat: number; lng: number }, b: { lat: number; lng: number }): number {
+  const R = 6371;
+  const dLat = ((b.lat - a.lat) * Math.PI) / 180;
+  const dLng = ((b.lng - a.lng) * Math.PI) / 180;
+  const s =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos((a.lat * Math.PI) / 180) * Math.cos((b.lat * Math.PI) / 180) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.min(1, Math.sqrt(s)));
+}
+
+/** 같은 장소를 여러 소스가 돌려줄 때 좌표·이름으로 하나만 남긴다. */
+function dedupe(rows: OverseasHit[], center?: { lat: number; lng: number }, query = ''): OverseasHit[] {
+  const out: OverseasHit[] = [];
+  for (const row of rows) {
+    const dup = out.some(
+      (x) =>
+        (Math.abs(x.lat - row.lat) < 0.0009 && Math.abs(x.lng - row.lng) < 0.0009) ||
+        (x.name.replace(/\s+/g, '').toLowerCase() === row.name.replace(/\s+/g, '').toLowerCase() &&
+          Math.abs(x.lat - row.lat) < 0.02 &&
+          Math.abs(x.lng - row.lng) < 0.02),
+    );
+    if (!dup) out.push(row);
+  }
+  return out
+    .sort((a, b) => {
+      // Wikidata(정확한 한국어 항목) > 이름에 검색어가 그대로 든 결과 > 지도 중심에 가까운 순
+      const needle = query.replace(/\s+/g, '').toLowerCase();
+      const score = (row: OverseasHit) => {
+        let s = 0;
+        if (row.source === 'wikidata') s += 4;
+        const name = row.name.replace(/\s+/g, '').toLowerCase();
+        if (needle && name.includes(needle)) s += 2;
+        if (center) s -= Math.min(3, distanceKm(center, row) / 12);
+        return s;
+      };
+      return score(b) - score(a);
+    })
+    .slice(0, 10);
+}
+
+function candidateQueries(candidate: {
+  local_name: string;
+  en_name: string;
+  city: string;
+  aliases: string[];
+}): string[] {
+  const city = candidate.city.trim();
+  const names = [candidate.en_name, candidate.local_name, ...candidate.aliases]
+    .map((v) => v.trim())
+    .filter((v) => v.length >= 2);
+  const out: string[] = [];
+  for (const name of names) {
+    out.push(city && !name.toLowerCase().includes(city.toLowerCase()) ? `${name} ${city}` : name);
+    out.push(name);
+  }
+  return [...new Set(out)].slice(0, 4);
+}
+
+/**
+ * 해외(또는 OSM) 장소 검색 — 한국어 질의를 무료 소스 여러 곳에서 동시에 찾고,
+ * 결과가 부족할 때만 Gemini에게 이름 변환을 한 번 부탁한다.
+ *
+ *   1) 캐시(7일) → 2) Photon + Nominatim(한국어는 도시 접두어 제거 재시도) + Wikidata 병렬
+ *   → 3) 2건 미만이면 Gemini 이름 변환 → 변환된 현지어·영문명으로 Photon/Nominatim 재검색
+ *   → 4) 좌표 중복 제거·정렬
+ */
+export async function searchOverseasPlaces(params: {
+  query: string;
+  center?: { lat: number; lng: number };
+  destination?: string;
+  signal?: AbortSignal;
+}): Promise<OverseasHit[]> {
+  const { query, center, destination = '', signal } = params;
+  const q = query.trim();
+  if (q.length < 2) return [];
+
+  const key = `${destination.toLowerCase()}|${q.toLowerCase()}|${
+    center ? `${center.lat.toFixed(2)},${center.lng.toFixed(2)}` : ''
+  }`;
+  const cached = readCache(key);
+  if (cached) return cached;
+
+  const korean = hasHangul(q);
+
+  const [photonRows, osmRows, wikidataRows] = await Promise.all([
+    searchPhoton(q, center).catch(() => [] as PhotonResult[]),
+    (korean ? searchOsmVariants(q, center) : searchOsm(q, center)).catch(() => [] as GeoResult[]),
+    korean ? searchWikidataKo(q).catch(() => [] as WikidataResult[]) : Promise.resolve([] as WikidataResult[]),
+  ]);
+
+  let merged = dedupe([...wikidataRows, ...osmRows, ...photonRows], center, q);
+
+  if (merged.length < 2 && korean && !signal?.aborted) {
+    const candidates = await resolvePlaceQuery(q, destination);
+    if (candidates.length > 0 && !signal?.aborted) {
+      const queries = [...new Set(candidates.flatMap(candidateQueries))].slice(0, 5);
+      const extra = await Promise.all(
+        queries.map(async (cq) => {
+          const [p, o] = await Promise.all([
+            searchPhoton(cq, center).catch(() => [] as PhotonResult[]),
+            searchOsm(cq, center).catch(() => [] as GeoResult[]),
+          ]);
+          return [...o, ...p];
+        }),
+      );
+      merged = dedupe([...merged, ...extra.flat()], center, q);
+    }
+  }
+
+  if (merged.length > 0) writeCache(key, merged);
+  return merged;
+}

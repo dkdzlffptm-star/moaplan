@@ -32,8 +32,8 @@ import { Modal } from './ui/Modal';
 import { ProfileSetupModal } from './ProfileSetupModal';
 import { useToast } from './ui/Toast';
 import { db, dataMode, modeLabel } from '../services/db';
-import { usePro } from '../lib/pro';
-import { todayISO } from '../lib/date';
+import { getProInfo, setPro, usePro } from '../lib/pro';
+import { formatShort, localISODate, todayISO } from '../lib/date';
 import { getThemeMode, setThemeMode, type ThemeMode } from '../lib/theme';
 import { copyText } from '../lib/format';
 import { t, setLang, useLang, getLang, useTranslate, type Lang } from '../lib/i18n';
@@ -74,6 +74,27 @@ export function SettingsScreen({
   const [businessOpen, setBusinessOpen] = useState(false);
   const backupRef = useRef<HTMLInputElement | null>(null);
   const [theme, setTheme] = useState<ThemeMode>(getThemeMode);
+  const [guestWarnOpen, setGuestWarnOpen] = useState(true);
+  const [linking, setLinking] = useState(false);
+  const proInfo = getProInfo();
+
+  const linkGoogle = async () => {
+    setLinking(true);
+    try {
+      await db.linkGoogle?.();
+      // OAuth 로 이동하면 페이지가 새로 뜨고, 돌아왔을 때 provider 가 google 로 바뀐다.
+      toast.show(tr('Google 계정으로 이동해 연결을 마쳐 주세요.', 'Continue on Google to finish linking.'), 'success');
+    } catch (error) {
+      toast.show(
+        error instanceof Error && /manual linking|disabled/i.test(error.message)
+          ? tr('지금은 Google 연결 설정이 꺼져 있어요. 로그아웃 화면에서 Google 로그인을 이용해 주세요.', 'Google linking is not enabled yet. Please use Google sign-in from the login screen.')
+          : tr('Google 연결을 시작하지 못했어요. 잠시 후 다시 시도해 주세요.', "Couldn't start Google linking. Please try again."),
+        'error',
+      );
+    } finally {
+      setLinking(false);
+    }
+  };
 
   useEffect(() => {
     (async () => {
@@ -128,7 +149,7 @@ export function SettingsScreen({
       }
       const payload = {
         app: 'moaplan',
-        version: '0.2.0',
+        version: '0.3.1',
         exported_at: new Date().toISOString(),
         items,
       };
@@ -211,6 +232,33 @@ export function SettingsScreen({
       </header>
 
       <main className="flex-1 space-y-3 px-4 pb-[calc(env(safe-area-inset-bottom,0px)+92px)] pt-3">
+        {user.is_guest && guestWarnOpen && (
+          <section className="rounded-2xl border border-[#F3D9A4] bg-[#FFF9EC] p-3.5" data-testid="guest-save-warning">
+            <p className="flex items-center gap-1.5 text-[13px] font-extrabold text-[#7A5A12]">
+              <AlertTriangle size={14} /> {t('me.guestWarnTitle')}
+            </p>
+            <p className="mt-1 text-[11.5px] leading-relaxed text-[#7A5A12]/85">{t('me.guestWarnBody')}</p>
+            <div className="mt-2.5 flex gap-1.5">
+              <button
+                type="button"
+                disabled={linking || dataMode !== 'supabase'}
+                onClick={() => void linkGoogle()}
+                className="flex flex-1 items-center justify-center gap-1 rounded-xl bg-[#3186FF] py-2 text-[12px] font-bold text-white disabled:opacity-60"
+                data-testid="guest-link-google"
+              >
+                {linking ? tr('연결 중…', 'Linking…') : t('me.guestWarnCta')}
+              </button>
+              <button
+                type="button"
+                onClick={() => setGuestWarnOpen(false)}
+                className="rounded-xl bg-white px-3 py-2 text-[12px] font-bold text-[#7A5A12] ring-1 ring-[#F3D9A4]"
+              >
+                {t('me.guestWarnLater')}
+              </button>
+            </div>
+          </section>
+        )}
+
         <section className="card p-4">
           <div className="flex items-center gap-3">
             <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#3186FF] to-[#7B61FF] text-[22px] font-extrabold text-white">
@@ -285,6 +333,39 @@ export function SettingsScreen({
           </span>
           <ChevronRight size={17} className="text-white/50" />
         </button>
+
+        {pro && (
+          <section className="card px-4 py-3" data-testid="me-pro-status">
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <p className="text-[12.5px] font-extrabold text-ink">{t('me.proStatusTitle')} · <span className="font-semibold text-ink-mute">{tr('결제 없음', 'no charge')}</span></p>
+                <p className="mt-0.5 text-[11px] leading-relaxed text-ink-mute">
+                  {proInfo.trialEndsAt
+                    ? `${t('me.proTrialEnds')} ${formatShort(localISODate(proInfo.trialEndsAt))} · ${proInfo.daysLeft ?? 0}일`
+                    : tr('포토북 무제한 · 고화질 · 앨범 PDF/ZIP', 'Unlimited photo book · HD · album PDF/ZIP')}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setPro(false);
+                  toast.show(tr('베타 PRO 체험을 껐어요. 무료 기능은 그대로예요.', 'PRO beta trial turned off. Free features stay the same.'));
+                }}
+                className="shrink-0 rounded-lg bg-[#F2F4F6] px-2 py-1.5 text-[10.5px] font-bold text-ink-soft"
+              >
+                {t('me.proTrialOff')}
+              </button>
+            </div>
+            <a
+              href="https://play.google.com/store/account/subscriptions"
+              target="_blank"
+              rel="noreferrer"
+              className="mt-1.5 inline-block text-[10.5px] font-semibold text-brand underline underline-offset-2"
+            >
+              {t('me.proManage')}
+            </a>
+          </section>
+        )}
 
         <section className="card overflow-hidden">
           <div className="px-4 pb-1 pt-3 text-[10.5px] font-extrabold tracking-wide text-ink-faint">{t('me.sectionLanguage')}</div>
@@ -418,7 +499,7 @@ export function SettingsScreen({
             }
           />
           <Divider />
-          <MenuRow icon={<Info size={17} />} label={t('me.appVersion')} value="0.2.5 (v9.3)" onClick={() => undefined} />
+          <MenuRow icon={<Info size={17} />} label={t('me.appVersion')} value="0.3.1 (v12)" onClick={() => undefined} />
         </section>
 
         <section className="card overflow-hidden">

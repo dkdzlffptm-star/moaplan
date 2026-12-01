@@ -252,6 +252,16 @@ export const supabaseBackend: Backend = {
     return null;
   },
 
+  async linkGoogle() {
+    const redirectTo = `${window.location.origin}${window.location.pathname}`;
+    const { error } = await client().auth.linkIdentity({
+      provider: 'google',
+      options: { redirectTo },
+    });
+    if (error) throw error;
+    return null;
+  },
+
   async signInAsGuest() {
     const { data, error } = await client().auth.signInAnonymously();
     if (error) throw new Error('익명 로그인이 꺼져 있어요. Supabase 인증 설정에서 Anonymous sign-in을 켜 주세요.');

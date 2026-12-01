@@ -1,0 +1,114 @@
+{
+ "base": "http://127.0.0.1:4173",
+ "results": [
+  {
+   "step": "게스트 시작",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "홈 AI 배지가 FREE가 아님",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "일정 진입",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "타임라인 메모 추가 버튼",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "1인 일정 약속 라이브 기본 접힘",
+   "ok": true,
+   "detail": "접힘"
+  },
+  {
+   "step": "메모 카드 생성",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "메모 카드에 📝 메모 배지",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "요약 장소/메모 분리",
+   "ok": true,
+   "detail": "장소 3곳 · 메모 1개"
+  },
+  {
+   "step": "메모 카드 탭 → 메모 수정 시트",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "포토북 빈 화면에 0.0MB 수치 없음",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "포토북 빈 화면 단일 CTA",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "PRO 비교표 정직 표기(무료 포함)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "PRO 모달에 기본 기능 무료 안내",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "PRO CTA가 스크롤 없이 보임",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "마이 게스트 저장 경고",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "마이 PRO 상태 카드",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "마이 PRO 배너 정직 문구",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "보관함 용어 순화(장소 담기)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "보관함 빈 화면 CTA 2개",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "해외 한국어 검색 \"이치란 도톤보리\"",
+   "ok": true,
+   "detail": "7건 · 1.5s · 🌐 이치란 도톤보리 샵 이치란 도톤보리 샵, Sennichimae Shopping St, Dotonbori 1, Chūō Ward, 오사카시,"
+  },
+  {
+   "step": "해외 한국어 검색 \"도쿄 시부야 스카이\"",
+   "ok": true,
+   "detail": "5건 · 2.0s · 🌐 시부야 스카이 시부야 스카이, B3F, 시부야2초메, 시부야, 시부야구, 도쿄도, 150-0002, 일본 OSM"
+  }
+ ],
+ "errors": [
+  "Maps Demo Key limit reached: Your daily quota for Maps JavaScript 2D has been met. To continue without interruption and get higher limits, upgrade your account. https://console.cloud.google.com/google/maps-apis/onboard;setup=gmpDemo?project=183058174665",
+  "Uncaught (in promise) TypeError: Failed to execute 'observe' on 'IntersectionObserver': parameter 1 is not of type 'Element'."
+ ]
+}

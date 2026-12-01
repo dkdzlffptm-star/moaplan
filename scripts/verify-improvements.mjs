@@ -233,7 +233,7 @@ try {
   record('PRO 모달 가격·환불·갱신 고지', hasNotice);
   record('PRO 모달 무료 vs PRO 비교표', hasCompare);
   await shot('pro_honest');
-  await page.getByRole('button', { name: /베타 무료 PRO 체험 켜기/ }).click();
+  await page.getByRole('button', { name: /베타 PRO 체험 켜기/ }).click();
   await page.waitForTimeout(500);
   record('베타 PRO 체험 켜기', true, '헤더 배지 PRO 이용중');
 

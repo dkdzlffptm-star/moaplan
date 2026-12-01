@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Camera, Download, MapPin, Star, Trash2 } from 'lucide-react';
 import type { Plan, PlanItem, PlanPhoto } from '../../types';
 import { compressImageFile, makeSamplePhoto } from '../../lib/photobook';
+import { downloadAlbumZip, printAlbum } from '../../lib/albumExport';
 import { Sheet } from '../ui/Sheet';
 import { Modal } from '../ui/Modal';
 import { useToast } from '../ui/Toast';
@@ -44,6 +45,7 @@ export function PhotobookTab({
   const [uploadOpen, setUploadOpen] = useState(false);
   const [preselect, setPreselect] = useState<string | null>(null);
   const [viewing, setViewing] = useState<string | null>(null);
+  const [exportOpen, setExportOpen] = useState(false);
   const [captionDraft, setCaptionDraft] = useState('');
 
   const totalOrig = photos.reduce((sum, p) => sum + (p.orig_kb || 3500), 0);
@@ -122,19 +124,34 @@ export function PhotobookTab({
           </span>
         </div>
         <p className="text-[14px] font-extrabold">{tr('장소별로 자동 정리되는 우리만의 추억 앨범', 'Our album, sorted by place automatically')}</p>
-        <p className="mt-1 text-[11px] text-emerald-100">
-          {tr('기기에서 WebP 압축', 'WebP compressed on device')} · {tr('용량 {p}% 절감', '{p}% smaller', { p: savedPct })} ({Math.max(0, totalOrig / 1024).toFixed(1)}MB → {(totalComp / 1024).toFixed(2)}MB)
-        </p>
+        {photos.length > 0 ? (
+          <p className="mt-1 text-[11px] text-emerald-100">
+            {tr('기기에서 WebP 압축', 'WebP compressed on device')} · {tr('용량 {p}% 절감', '{p}% smaller', { p: savedPct })} ({Math.max(0, totalOrig / 1024).toFixed(1)}MB → {(totalComp / 1024).toFixed(2)}MB)
+          </p>
+        ) : (
+          <p className="mt-1 text-[11px] text-emerald-100">
+            {tr('사진을 올리면 장소·시간순으로 자동 정리되고, 기기에서 가볍게 압축해요.', 'Add photos and they are sorted by place and time, compressed on device.')}
+          </p>
+        )}
         <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[10px] font-semibold">
-          <span className="rounded-full bg-white/15 px-2 py-0.5">
-            {pro ? tr('PRO: 장수 제한 없음', 'PRO: no photo limit') : tr('무료 {n}장 남음', '{n} free left', { n: remaining })}
-          </span>
-          <span className={`rounded-full px-2 py-0.5 ${usedMb > 2.6 ? 'bg-rose-500/80 text-white' : 'bg-white/15'}`}>
-            {tr('기기 저장 약 {v}MB / 4MB', 'Device storage {v}MB / 4MB', { v: usedMb.toFixed(1) })}
-          </span>
+          {pro ? (
+            <span className="rounded-full bg-white/20 px-2 py-0.5">{tr('PRO 무제한 · 고화질(1,920px)', 'PRO unlimited · HD (1,920px)')}</span>
+          ) : (
+            <span className={`rounded-full px-2 py-0.5 ${remaining <= 5 ? 'bg-amber-300/90 text-amber-950' : 'bg-white/15'}`}>
+              {remaining <= 5
+                ? tr('무료 한도까지 {n}장 남았어요 · PRO는 무제한', '{n} left in the free limit · PRO is unlimited', { n: remaining })
+                : tr('무료로 일정당 30장까지', 'Up to 30 photos per plan for free')}
+            </span>
+          )}
+          {photos.length > 0 && (
+            <span className={`rounded-full px-2 py-0.5 ${usedMb > 2.6 ? 'bg-rose-500/80 text-white' : 'bg-white/15'}`}>
+              {tr('기기 저장 약 {v}MB / 4MB', 'Device storage {v}MB / 4MB', { v: usedMb.toFixed(1) })}
+            </span>
+          )}
         </div>
       </div>
 
+      {photos.length > 0 && (
       <div className="grid grid-cols-2 gap-2">
         <button
           type="button"
@@ -147,24 +164,33 @@ export function PhotobookTab({
           type="button"
           onClick={() => {
             if (!pro) {
-              onOpenPaywall(tr('PDF 포토북 · 원본 ZIP 저장은 PRO 전용이에요!', 'PDF photo books and ZIP export are PRO only.'));
+              onOpenPaywall(tr('포토북 앨범 PDF·ZIP 저장은 PRO 전용이에요!', 'Album PDF/ZIP export is PRO only.'));
               return;
             }
-            toast.show(tr('PRO: 장소별 PDF 포토북 내보내기를 준비했어요.', 'PRO: per-place PDF export is ready.'), 'success');
+            if (photos.length === 0) {
+              toast.show(tr('먼저 사진을 올려 주세요.', 'Add photos first.'), 'error');
+              return;
+            }
+            setExportOpen(true);
           }}
           className="flex items-center justify-center gap-1.5 rounded-xl border border-[#E5E8EB] bg-white py-2.5 text-[12px] font-bold text-ink-soft"
         >
-          <Download size={14} /> {tr('PDF·ZIP 저장', 'Save PDF/ZIP')} {pro ? '' : '(PRO)'}
+          <Download size={14} /> {tr('포토북 앨범 저장', 'Save photo album')} {pro ? '' : '(PRO)'}
         </button>
       </div>
+      )}
 
       {photos.length === 0 && (
         <div className="rounded-2xl border border-dashed border-[#DDE3EA] bg-white/70 px-5 py-10 text-center">
           <span className="text-[30px]">📷</span>
           <p className="mt-2 text-[13px] font-bold text-ink">{tr('아직 올라온 사진이 없어요', 'No photos yet')}</p>
-          <p className="mt-1 text-[12px] text-ink-mute">{tr('사진을 올리면 장소·시간순으로 자동 정리돼요.', 'Photos are sorted by place and time automatically.')}</p>
-          <button type="button" onClick={() => openUpload(null)} className="mt-4 rounded-xl bg-brand px-4 py-2 text-[12.5px] font-bold text-white">
-            + {tr('첫 추억 올리기', 'Add the first photo')}
+          <p className="mt-1 text-[12px] leading-relaxed text-ink-mute">
+            {tr('사진을 올리면 장소·시간순으로 자동 정리돼요.', 'Photos are sorted by place and time automatically.')}
+            <br />
+            {pro ? tr('PRO: 장수 제한 없이 고화질로 담아요.', 'PRO: unlimited photos in high resolution.') : tr('무료로 일정당 30장까지 올릴 수 있어요.', 'Free plans include up to 30 photos.')}
+          </p>
+          <button type="button" onClick={() => openUpload(null)} className="mt-4 rounded-xl bg-brand px-5 py-2.5 text-[13px] font-bold text-white" data-testid="photobook-first-upload">
+            + {tr('첫 사진 올리기', 'Add the first photo')}
           </button>
         </div>
       )}
@@ -302,6 +328,47 @@ export function PhotobookTab({
           </div>
         )}
       </Modal>
+
+      <Modal open={exportOpen} onClose={() => setExportOpen(false)} label={tr('포토북 앨범 저장', 'Save photo album')}>
+        <h2 className="text-[17px] font-extrabold text-ink">{tr('포토북 앨범 저장', 'Save photo album')}</h2>
+        <p className="mt-1 text-[12px] leading-relaxed text-ink-mute">
+          {tr('사진과 장소·설명을 한 권으로 묶어요. 인쇄 창에서 PDF로 저장하거나, 원본 ZIP으로 받을 수 있어요.', 'Bundle photos, places and captions. Save as PDF from the print dialog or download the original ZIP.')}
+        </p>
+        <div className="mt-3 space-y-2">
+          <button
+            type="button"
+            onClick={() => {
+              const ok = printAlbum(plan, photos);
+              setExportOpen(false);
+              toast.show(
+                ok
+                  ? tr('인쇄 창에서 PDF로 저장을 골라 주세요.', 'Choose Save as PDF in the print dialog.')
+                  : tr('팝업이 차단됐어요. 브라우저의 팝업 허용 후 다시 시도해 주세요.', 'Popup blocked. Allow popups and try again.'),
+                ok ? 'success' : 'error',
+              );
+            }}
+            className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-brand py-2.5 text-[12.5px] font-bold text-white"
+            data-testid="album-export-pdf"
+          >
+            <Download size={14} /> {tr('PDF 앨범 만들기 (인쇄)', 'Make PDF album (print)')}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              downloadAlbumZip(plan, photos);
+              setExportOpen(false);
+              toast.show(tr('포토북 ZIP을 내려받았어요.', 'Photo book ZIP downloaded.'), 'success');
+            }}
+            className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-brand-200 bg-brand-50 py-2.5 text-[12.5px] font-bold text-brand"
+            data-testid="album-export-zip"
+          >
+            <Download size={14} /> {tr('원본 사진 ZIP 받기', 'Download original ZIP')}
+          </button>
+        </div>
+        <p className="mt-2 text-[10.5px] leading-relaxed text-ink-faint">
+          {tr('ZIP에는 사진 원본과 captions.txt(장소·설명 목록)가 들어 있어요.', 'The ZIP includes the original photos and captions.txt.')}
+        </p>
+      </Modal>
     </div>
   );
 }
@@ -410,6 +477,12 @@ function PhotoUploadSheet({
     }
     const ok = await onSave(photo);
     if (!ok) return;
+    toast.show(
+      pro
+        ? tr('PRO 고화질(1,920px)로 저장했어요 · 장수 제한 없음', 'Saved in PRO HD (1,920px) · no photo limit')
+        : tr('사진을 저장했어요. 무료는 일정당 30장까지 담을 수 있어요.', 'Photo saved. Free plans hold up to 30 photos.'),
+      'success',
+    );
     setPreview(null);
     setCaption('');
   };
