@@ -118,7 +118,7 @@ try {
   // 수정해서 시간 넣기
   await rows.nth(rowCount - 1).locator('button[aria-label$="수정"]').first().click();
   await page.getByTestId('place-time-unset').waitFor({ timeout: 4000 });
-  await page.getByTestId('place-time-toggle').click();
+  await page.getByTestId('place-time-unset').click();
   await page.locator('#place-time').fill('15:30');
   await page.getByRole('button', { name: '수정 완료' }).click();
   await page.waitForTimeout(1200);

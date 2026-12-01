@@ -450,36 +450,38 @@ export function MapPickerSheet({
                 </div>
               </div>
               <div>
-                <div className="mb-1 flex items-end justify-between gap-1">
-                  <label className="label mb-0" htmlFor="map-picker-time">
-                    시간 <span className="font-normal text-ink-faint">(선택)</span>
-                  </label>
-                  <button
-                    type="button"
-                    onClick={() => setTime(time ? '' : defaultTime || '10:00')}
-                    aria-pressed={!time}
-                    className="pb-0.5 text-[10.5px] font-bold text-brand"
-                    data-testid="map-picker-time-toggle"
-                  >
-                    {time ? '시간 미정으로' : '시간 넣기'}
-                  </button>
+                <div className="label flex items-baseline gap-1">
+                  <label htmlFor="map-picker-time">시간</label>
+                  <span className="font-normal text-ink-faint">(선택)</span>
                 </div>
                 {time ? (
-                  <input
-                    id="map-picker-time"
-                    type="time"
-                    className="input px-3"
-                    value={time}
-                    onChange={(e) => setTime(e.target.value)}
-                    data-testid="map-picker-time"
-                  />
+                  <>
+                    <input
+                      id="map-picker-time"
+                      type="time"
+                      className="input px-3"
+                      value={time}
+                      onChange={(e) => setTime(e.target.value)}
+                      data-testid="map-picker-time"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setTime('')}
+                      className="mt-1 text-[10.5px] font-semibold text-ink-faint underline decoration-dotted"
+                      data-testid="map-picker-time-toggle"
+                    >
+                      시간 미정으로 두기
+                    </button>
+                  </>
                 ) : (
-                  <div
-                    className="flex h-[42px] items-center justify-center gap-1 rounded-xl border border-dashed border-[#D5DCE4] bg-[#F7F8FA] text-[11.5px] font-semibold text-ink-mute"
+                  <button
+                    type="button"
+                    onClick={() => setTime(defaultTime || '10:00')}
+                    className="flex h-[42px] w-full items-center justify-center gap-1 rounded-xl border border-dashed border-[#D5DCE4] bg-[#F7F8FA] text-[11.5px] font-semibold text-ink-mute"
                     data-testid="map-picker-time-unset"
                   >
                     🕒 {tr('시간 미정', 'Time TBD')}
-                  </div>
+                  </button>
                 )}
               </div>
             </div>

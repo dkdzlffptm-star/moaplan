@@ -495,37 +495,39 @@ export function PlaceSheet({
 
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <div className="mb-1 flex items-end justify-between gap-1">
-                <span className="label mb-0">
-                  <label htmlFor="place-time">{tr('시간', 'Time')}</label>{' '}
-                  <span className="font-normal text-ink-faint">{tr('(선택)', '(optional)')}</span>
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setTime(time ? '' : defaultTime || '10:00')}
-                  aria-pressed={!time}
-                  className="pb-0.5 text-[10.5px] font-bold text-brand"
-                  data-testid="place-time-toggle"
-                >
-                  {time ? tr('시간 미정으로', 'Leave time open') : tr('시간 넣기', 'Set a time')}
-                </button>
+              <div className="label flex items-baseline gap-1">
+                <label htmlFor="place-time">{tr('시간', 'Time')}</label>
+                <span className="font-normal text-ink-faint">{tr('(선택)', '(optional)')}</span>
               </div>
               {time ? (
-                <input
-                  id="place-time"
-                  type="time"
-                  className="input px-3"
-                  value={time}
-                  onChange={(e) => setTime(e.target.value)}
-                  data-testid="place-time"
-                />
+                <>
+                  <input
+                    id="place-time"
+                    type="time"
+                    className="input px-3"
+                    value={time}
+                    onChange={(e) => setTime(e.target.value)}
+                    data-testid="place-time"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setTime('')}
+                    className="mt-1 text-[10.5px] font-semibold text-ink-faint underline decoration-dotted"
+                    data-testid="place-time-toggle"
+                  >
+                    {tr('시간 미정으로 두기', 'Leave the time open')}
+                  </button>
+                </>
               ) : (
-                <div
-                  className="flex h-[42px] items-center justify-center gap-1 rounded-xl border border-dashed border-[#D5DCE4] bg-[#F7F8FA] text-[11.5px] font-semibold text-ink-mute"
+                <button
+                  type="button"
+                  onClick={() => setTime(defaultTime || '10:00')}
+                  className="flex h-[42px] w-full items-center justify-center gap-1 rounded-xl border border-dashed border-[#D5DCE4] bg-[#F7F8FA] text-[11.5px] font-semibold text-ink-mute"
                   data-testid="place-time-unset"
+                  aria-label={tr('시간 미정 — 눌러서 시간 넣기', 'Time TBD — tap to set a time')}
                 >
                   🕒 {tr('시간 미정', 'Time TBD')}
-                </div>
+                </button>
               )}
             </div>
             <div>
