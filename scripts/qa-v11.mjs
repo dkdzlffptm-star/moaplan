@@ -179,8 +179,11 @@ try {
     // ＋ 버튼은 결과를 고르지 않고 바로 1탭 추가하는 경로
     const beforeItems = await page.locator('[data-item-id]').count();
     await page.getByTestId('map-picker-quick-add').first().click();
-    await page.waitForTimeout(2400);
-    const rows = await page.locator('[data-item-id]').count();
+    let rows = beforeItems;
+    for (let i = 0; i < 10 && rows <= beforeItems; i += 1) {
+      await page.waitForTimeout(800);
+      rows = await page.locator('[data-item-id]').count();
+    }
     record('⑤ 검색 결과 ＋ 1탭 추가', rows > beforeItems, `${beforeItems} → ${rows}`);
     // 결과를 누르면 지도 이동 + 핀 + 폼 자동 채움
     await page.getByTestId('map-picker-search').fill('시부야');
@@ -192,10 +195,15 @@ try {
       record('⑤ 검색 결과 선택 → 이름·좌표 자동 채움', Boolean(nameValue.trim()), nameValue);
     }
     // Photon 실검색: 로컬 사전에 없는 곳을 한국어로 검색 → 영문 변환 후 Photon 결과
-    await page.getByTestId('map-picker-search').fill('우메다 스카이 빌딩');
-    await page.getByTestId('map-picker-result').first().waitFor({ timeout: 25000 }).catch(() => undefined);
-    const photonTexts = await page.getByTestId('map-picker-result').allInnerTexts();
-    const photonHit = photonTexts.find((text) => /Photon/.test(text)) ?? '';
+    let photonTexts = [];
+    let photonHit = '';
+    for (let attempt = 0; attempt < 2 && !photonHit; attempt += 1) {
+      await page.getByTestId('map-picker-search').fill('우메다 스카이 빌딩');
+      await page.getByTestId('map-picker-result').first().waitFor({ timeout: 25000 }).catch(() => undefined);
+      await page.waitForTimeout(1200);
+      photonTexts = await page.getByTestId('map-picker-result').allInnerTexts();
+      photonHit = photonTexts.find((text) => /Photon/.test(text)) ?? '';
+    }
     record(
       '⑤ Photon 실검색(한국어→영문: 우메다 스카이 빌딩)',
       Boolean(photonHit) && /Umeda Sky Building/i.test(photonHit),
@@ -249,8 +257,26 @@ try {
   const afterSaved = await page.locator('[data-item-id]').count();
   record('② 내 저장 장소 ＋ 1탭으로 일정 추가', afterSaved > beforeSaved, `${beforeSaved} → ${afterSaved}`);
   await shot(page, '04_saved_places');
+  await page.getByRole('button', { name: '닫기' }).first().click().catch(() => undefined);
+  await page.getByTestId('map-picker').waitFor({ state: 'detached', timeout: 10000 }).catch(() => undefined);
+  await page.waitForTimeout(1500);
+
+  // 장소 추가(일반) 화면에서도 내 저장 장소를 바로 넣을 수 있다
+  await page.locator('button', { hasText: '장소 추가' }).last().scrollIntoViewIfNeeded().catch(() => undefined);
+  await page.locator('button', { hasText: '장소 추가' }).last().click({ timeout: 15000 });
+  const placeSaved = page.getByTestId('place-saved-places');
+  const placeSavedShown = await placeSaved.waitFor({ timeout: 15000 }).then(() => true).catch(() => false);
+  record('② 「장소 추가」 화면의 내 저장 장소', placeSavedShown, placeSavedShown ? (await placeSaved.innerText()).replace(/\s+/g, ' ').slice(0, 50) : '');
+  if (placeSavedShown) {
+    const beforePlace = await page.locator('[data-item-id]').count();
+    await page.getByTestId('place-saved-quick-add').first().click();
+    await page.waitForTimeout(2800);
+    const afterPlace = await page.locator('[data-item-id]').count();
+    record('② 「장소 추가」에서 내 저장 장소 ＋ 1탭 추가', afterPlace > beforePlace, `${beforePlace} → ${afterPlace}`);
+  }
 
   // ── ③ 메모 핀 ──────────────────────────────────────────────
+  await openPicker();
   await page.getByTestId('pin-mode-memo').click();
   await page.getByTestId('memo-preset').first().click();
   await page.getByTestId('map-picker-center').click();

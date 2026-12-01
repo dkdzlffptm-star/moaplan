@@ -410,11 +410,12 @@ work/moaplan/
 마이그레이션: `supabase/migrations/2026-12-01-v11-saved-places-memo-pin.sql`(saved_places·RLS·memo_pin·flight_id/flight_leg·유니크 인덱스, 실서버 적용 완료)
 
 검증(2026-12-01, 라이브 `https://dkdzlffptm-star.github.io/moaplan/` — 실제 게스트 계정·실서버):
-- **`npm run verify:v11`(=`node scripts/qa-v11.mjs`) — 라이브 19/19 통과**
+- **`npm run verify:v11`(=`node scripts/qa-v11.mjs`) — 라이브 21/21 통과**
   - ⑤ 한국어 해외 검색: "도톤보리" 2건 · ＋ 1탭 추가(0→1) · 결과 선택 시 이름 자동 채움
   - ⑤ Photon 실검색: "우메다 스카이 빌딩" → `Umeda Sky Building (Photon)` 결과 1건(한국어→영문 사전 변환 확인)
   - ① 동선 지도 핸들 드래그 226px→356px · `localStorage` 저장값 일치 · 새로고침 후 유지
-  - ② 「내 장소에도 저장」 → 다시 연 시트의 내 저장 장소에 표시 · ＋ 1탭 추가(2→3)
+  - ② 「내 장소에도 저장」 → 다시 연 지도 시트의 내 저장 장소에 표시 · ＋ 1탭 추가(2→3)
+  - ② 「장소 추가」 화면에서도 내 저장 장소 목록 · ＋ 1탭 추가(3→4)
   - ③ 메모 핀 저장 → 타임라인 `📝` 배지
   - ④ KE723 → **인천국제공항 출발 · 간사이국제공항 도착** 자동 생성 · 같은 편 재등록 시 중복 0 · 자정 넘김(22:00→01:30) 도착편은 **Day 2**로
   - 회귀: Day 1 항목 7건 렌더 · 공유 시트 열림 · 테스트 계정 삭제(cascade) HTTP 204
@@ -423,7 +424,7 @@ work/moaplan/
   - ② 해외 자유여행(1계정): "도톤보리" 검색·메모 핀·지도 높이 드래그(376px) → 새로고침 후 유지 · KE703으로 인천·나리타 자동
   - ③ 다인 그룹(3계정): 호스트가 메모 핀·공항 일정 추가 → 참여자 2명 화면에 동일하게 표시
   - 정리: 이번 실행에서 만든 게스트 계정 전부 삭제 → 서버 `auth.users 9 · plans 12 · saved_places 0 · stash_items 0`(v10 기준 복귀, 저장 장소·임시 일정 0건)
-- 회귀(로컬 데모 빌드): `verify:ui` **42/42** · `verify:qa` **49/49**
+- 회귀(로컬 데모 빌드): `verify:ui` **42/42** · `verify:qa` **49/49** · `verify:automap` **32/32**
 - 스크린샷: `v11_map_resize.png`(지도 높이 확대) · `v11_photon_search.png`(Photon 해외 검색·1탭 ＋) · `v11_memo_pin.png`(📝 메모 핀) · `v11_flight_airports.png`(출발·도착 공항 자동) · `v11_saved_places.png`(내 저장 장소) · `v11_multi_4_group_host.png`(3계정 단체)
 - 참고: 검증 중 Google Maps JS **무료 데모 일일 할당량**이 소진되어 구글맵 타일은 기본 지도(OSM)로 폴백된 상태였다(설계된 폴백). 카카오맵·구글맵의 `relayout/resize` 코드는 추가했으나, 이번 실행에서는 타일 할당량 때문에 실제 확대 유지까지 확인하지 못했다(다음 실행에서 확인 필요).
 

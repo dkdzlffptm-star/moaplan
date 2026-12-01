@@ -20,7 +20,7 @@ import {
   useTranslate,
   type DriverLang,
 } from '../../lib/i18n';
-import { CATEGORY_META, CATEGORY_ORDER, type ItemCategory, type PlanItem } from '../../types';
+import { CATEGORY_META, CATEGORY_ORDER, type ItemCategory, type PlanItem, type SavedPlace } from '../../types';
 
 const CATEGORIES = CATEGORY_ORDER;
 
@@ -67,6 +67,8 @@ export function PlaceSheet({
   const [remote, setRemote] = useState<PhotonResult[]>([]);
   const [remoteSource, setRemoteSource] = useState<'kakao' | 'photon' | 'osm' | ''>('');
   const [searching, setSearching] = useState(false);
+  /** 지도에서 저장한 '내 장소' — 장소 추가 화면에서도 바로 고를 수 있게 */
+  const [savedPlaces, setSavedPlaces] = useState<SavedPlace[]>([]);
   useLang();
   const initialRef = useRef('');
 
@@ -108,6 +110,22 @@ export function PlaceSheet({
     }
   }, [open, item, defaultTime]);
 
+  useEffect(() => {
+    if (!open || item) return;
+    let alive = true;
+    void db
+      .listSavedPlaces()
+      .then((rows) => {
+        if (alive) setSavedPlaces(rows);
+      })
+      .catch(() => {
+        if (alive) setSavedPlaces([]);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [open, item]);
+
   // 입력 중 실수로 닫아도 내용이 사라지지 않도록, 시트를 연 시점의 값과 비교한다.
   useEffect(() => {
     if (!open) return;
@@ -145,6 +163,31 @@ export function PlaceSheet({
     setCoords(coords ?? null);
     setLinkUrl('');
     setStep('form');
+  };
+
+  /** 저장한 장소를 지금 Day·시간에 바로 넣는다(시트 닫기). */
+  const addSavedPlaceNow = async (place: SavedPlace) => {
+    if (typeof place.lat !== 'number' || typeof place.lng !== 'number') return;
+    try {
+      await db.addItem(planId, {
+        day_index: dayIndex,
+        time: time || '10:00',
+        title: place.name,
+        category: place.category,
+        memo: place.memo,
+        address: place.address,
+        local_address: place.local_address ?? '',
+        cost: 0,
+        is_custom_place: true,
+        lat: place.lat,
+        lng: place.lng,
+      });
+      toast.show(tr(`'${place.name}'을(를) 내 장소에서 바로 추가했어요.`, `Added “${place.name}” from your places.`), 'success');
+      onSaved();
+      onClose();
+    } catch (error) {
+      toast.show(error instanceof Error ? error.message : tr('추가하지 못했어요.', "Couldn't add it."), 'error');
+    }
   };
 
   // 검색어가 바뀌면 지도 검색(국내 카카오 → 해외 Photon → OSM)도 함께 찾는다.
@@ -521,6 +564,55 @@ export function PlaceSheet({
                     </button>
                   );
                 })}
+              </div>
+            )}
+
+            {query.trim().length === 0 && savedPlaces.length > 0 && (
+              <div className="rounded-xl border border-[#E9EDF2] bg-white p-2" data-testid="place-saved-places">
+                <p className="flex items-center gap-1 px-1 pb-1 text-[11px] font-bold text-ink">
+                  <MapPin size={12} className="text-brand" />
+                  {tr('내 저장 장소', 'My saved places')}
+                  <span className="rounded-full bg-brand-50 px-1.5 text-[9.5px] font-bold text-brand">{savedPlaces.length}</span>
+                  <span className="ml-auto text-[9.5px] font-medium text-ink-faint">
+                    {tr('＋는 바로 추가', 'Tap + to add now')}
+                  </span>
+                </p>
+                <div className="max-h-[150px] space-y-0.5 overflow-y-auto">
+                  {savedPlaces.slice(0, 20).map((place) => (
+                    <div key={place.id} className="flex items-stretch gap-1 rounded-lg active:bg-[#F7F8FA]">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (typeof place.lat === 'number' && typeof place.lng === 'number') {
+                            pick(place.name, place.category, place.address, true, { lat: place.lat, lng: place.lng });
+                            setMemo(place.memo);
+                          }
+                        }}
+                        className="flex min-w-0 flex-1 items-center gap-2 px-1.5 py-1.5 text-left"
+                        data-testid="place-saved-select"
+                      >
+                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#F7F8FA] text-[13px]">
+                          {CATEGORY_META[place.category].emoji}
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-[12.5px] font-semibold text-ink">{place.name}</span>
+                          <span className="block truncate text-[10.5px] text-ink-mute">
+                            {place.region || place.address || place.memo}
+                          </span>
+                        </span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void addSavedPlaceNow(place)}
+                        className="w-9 shrink-0 text-[16px] font-black text-brand"
+                        aria-label={tr(`${place.name} 바로 추가`, `Add ${place.name} now`)}
+                        data-testid="place-saved-quick-add"
+                      >
+                        +
+                      </button>
+                    </div>
+                  ))}
+                </div>
               </div>
             )}
 
