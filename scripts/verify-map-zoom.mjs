@@ -79,24 +79,35 @@ const zoomIn = async (scope) => {
 try {
   await page.goto(`${BASE}/`, { waitUntil: 'networkidle' });
   await page.getByRole('button', { name: /로그인 없이 둘러보기/ }).click();
-  await page.waitForTimeout(900);
-  // 실서버(라이브)에서는 첫 진입에 닉네임 설정 시트·시작 가이드가 먼저 뜬다.
-  const profileSave = page.getByTestId('profile-save');
-  if (await profileSave.count()) {
-    await profileSave.click();
-    await page.waitForTimeout(900);
+  await page.waitForTimeout(700);
+  // 실서버(라이브)에서는 게스트 로그인이 끝난 뒤 닉네임 설정 시트·시작 가이드가 뜬다.
+  if (LIVE_BASE) {
+    const profileSave = page.getByTestId('profile-save');
+    await profileSave.waitFor({ timeout: 15000 }).catch(() => undefined);
+    if (await profileSave.count()) {
+      await profileSave.click();
+      await page.waitForTimeout(1000);
+    }
+    const guide = page.getByRole('button', { name: '확인했어요' });
+    await guide.waitFor({ timeout: 5000 }).catch(() => undefined);
+    if (await guide.count()) {
+      await guide.click();
+      await page.waitForTimeout(500);
+    }
   }
-  const guide = page.getByRole('button', { name: '확인했어요' });
-  if (await guide.count()) await guide.click();
-  await page.waitForTimeout(500);
   /**
    * 지도 선택값은 addInitScript 로 넣지 않는다.
    * 구글맵이 페이지 안에 iframe 을 만들면 init script 가 그 프레임에서도 실행돼(localStorage 는 같은 출처가 공유)
    * 방금 고른 값이 'basic' 으로 되돌아가 버린다(테스트 도구의 부작용).
    */
   await page.evaluate(() => localStorage.setItem('moaplan.map.choice.v1', 'basic'));
-  await page.goto(`${BASE}/#/plan/plan_osaka`, { waitUntil: 'networkidle' });
-  await page.getByText('Day 1').first().waitFor({ timeout: 12000 });
+  if (LIVE_BASE) {
+    // 라이브(실서버)는 일정 id 가 계정마다 달라서 카드를 눌러 연다.
+    await page.getByRole('heading', { name: /오사카 2박 3일/ }).click();
+  } else {
+    await page.goto(`${BASE}/#/plan/plan_osaka`, { waitUntil: 'networkidle' });
+  }
+  await page.getByText('Day 1').first().waitFor({ timeout: 20000 });
   await page.waitForTimeout(1800);
 
   // ── 1. 타임라인 동선 지도(기본 지도)
