@@ -98,6 +98,7 @@ try {
     const kakaoLabel = /카카오/.test(pickerText);
     rec.record('② 국내 임의 장소 키워드 검색 · 결과 표시', hits > 0, `결과 ${hits}건 · 카카오 표기=${kakaoLabel}`);
     rec.record('② 카카오 키워드 검색이 1순위로 쓰임', hits > 0 && kakaoLabel, pickerText.slice(0, 90));
+    if (hits > 0) await shot(a.page, 'v10_kakao_results');
     if (hits > 0) {
       await a.page.getByTestId('map-picker-result').first().click();
       await a.page.waitForTimeout(1200);
@@ -174,6 +175,7 @@ try {
       const row = a.page.getByTestId(`invite-hit-${B.handle}`);
       const shown = await row.count();
       const text = shown ? (await row.innerText()).replace(/\s+/g, ' ') : '';
+      if (shown) await shot(a.page, 'v10_nickname_dup');
       await a.page.keyboard.press('Escape');
       return { shown, text };
     })();
@@ -182,7 +184,6 @@ try {
       hit.shown > 0 && hit.text.includes(dupName) && hit.text.includes(`(@${B.handle})`),
       hit.text || '검색 결과 없음',
     );
-    await shot(a.page, 'v10_nickname_dup');
   } else {
     /* ── ③ 초대 Realtime + ④ 통화 토글 ─────────────────────────── */
     const A = { name: `초대${RUN}`, handle: `v10host${RUN}`.toLowerCase() };
