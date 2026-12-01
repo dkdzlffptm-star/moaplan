@@ -142,5 +142,10 @@
 - 로컬 신규 점검 `_v12-local-check.mjs` **21/21** — 메모 추가·수정, 1인 라이브 접힘, 포토북 빈 화면, PRO 모달 정직 표기·CTA 노출, 게스트 경고, PRO 상태, 보관함, 해외 검색 2건.
 - 앨범 내보내기 `_v12-album-check.mjs` **5/5** — 무료→페이월, PRO ZIP 다운로드(9,895 bytes), PDF 인쇄 페이지(사진 1장).
 - 검색 집중 `_v12-search-check.mjs` — 세 검색어 모두 **1위가 정확**.
-- 라이브 v11 회귀: 첫 실행 20/21(우메다 검색 기대값이 'Photon 결과'에 묶여 있던 것) → 검색 체인 변경에 맞춰 기대값을 '한국어 검색으로 정확한 장소가 나온다'로 갱신.
+- 라이브 v11 회귀: 1차 20/21(우메다 검색 기대값이 'Photon 결과'에 묶여 있던 것) → 검색 체인이 Nominatim/Wikidata까지 쓰도록 바뀐 것에 맞춰 기대값을 '한국어 검색으로 정확한 장소가 나온다'로 갱신 → **21/21 통과**.
+- 라이브 무료→PRO E2E `_v12-local-check.mjs` **21/21**: 게스트 경고·메모 추가/수정·1인 라이브 접힘·포토북 빈 화면·PRO 정직 표기·CTA 노출·PRO 상태·보관함·해외 검색 2건.
+- 라이브 앨범 `_v12-album-check.mjs` **5/5**: 무료→페이월, PRO ZIP(9,895 bytes), PDF 인쇄 페이지(사진 1장).
+- 게스트 Google 연결: Supabase `security_manual_linking_enabled=false`라 CTA가 무반응이던 것을 **프로젝트 Auth 설정에서 manual linking 활성화**로 고쳤고, 실제로 `accounts.google.com` 동의 화면으로 이동하는 것까지 확인(같은 사용자 ID에 연결되어 데이터 유지).
+- 테스트 계정 정리: 이번 실행이 만든 게스트는 모두 `delete_my_account`로 삭제(204). DB `users` 9명은 12/01 이전 계정 그대로이고, 12/02 생성 계정은 0명. 기존 12/01 QA 계정은 건드리지 않음.
+- 남은 외부 이슈: 라이브 콘솔에 `Google Maps Demo Key limit reached`(일일 쿼터)가 뜬다. 앱 코드가 아니라 키 쿼터 문제이며, 카카오/Leaflet 폴백으로 지도는 계속 뜬다. `Uncaught (in promise) TypeError: IntersectionObserver ...`는 서드파티(지도 SDK 추정)에서 나오며 기능 동작에는 영향 없음(재현 시 별도 조사 필요).
 
