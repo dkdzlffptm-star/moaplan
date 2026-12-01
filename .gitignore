@@ -45,3 +45,5 @@ supabase/.temp/
 share-invite-verification.json
 maplink_*.png
 maplink-verification.json
+maplink_live_*.png
+gmap_*.png

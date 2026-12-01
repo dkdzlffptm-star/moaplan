@@ -60,6 +60,11 @@ VITE_GOOGLE_MAPS_API_KEY=AIza...
 ### GitHub Pages 배포 방식
 
 - 배포본은 `gh-pages` 브랜치에서 서비스됩니다. (`main` = 소스, `gh-pages` = 빌드 결과물)
+- Google 지도 키는 저장소에 넣지 않고 배포할 때만 환경변수로 넘깁니다:
+  ```bash
+  VITE_GOOGLE_MAPS_API_KEY=AIza... npm run deploy:pages
+  ```
+  (키 없이 배포하면 기본 지도(OpenStreetMap)만 나오고 전환 탭은 숨겨집니다.)
 - 코드를 고친 뒤에는 **`npm run deploy:pages`** 한 번이면 됩니다. `GITHUB_PAGES=1` 빌드 → `dist/` 를 `gh-pages` 브랜치로 force-push 까지 자동으로 합니다.
 - 저장소 Settings → Pages → Source 가 `Deploy from a branch` / `gh-pages` / `/ (root)` 로 되어 있어야 합니다.
 - 서브패스 배포를 위해 `vite.config.ts` 의 `base` 가 `/moaplan/` 로 바뀌고, 빌드 끝에 `dist/404.html`(index.html 복사본)과 `.nojekyll` 을 만듭니다.

@@ -63,6 +63,26 @@ try {
   await page.getByText('Day 1').first().waitFor({ timeout: 15000 });
   await page.locator('[data-item-id]').first().waitFor({ timeout: 10000 });
 
+  // 0) 라이브 지도: [기본 지도 | 구글맵] 전환
+  await page.waitForTimeout(7000);
+  await page.getByTestId('map-provider-switch').scrollIntoViewIfNeeded();
+  await page.waitForTimeout(3000);
+  const liveGoogle = await page.locator('.gm-style').count();
+  const liveGmTiles = await page.locator('.gm-style img').count();
+  await shot('google_map');
+  await page.getByTestId('map-provider-basic').click();
+  await page.waitForTimeout(2500);
+  const liveBasicTiles = await page.locator('.leaflet-tile').count();
+  await shot('basic_map');
+  await page.getByTestId('map-provider-google').click();
+  await page.waitForTimeout(3000);
+  const liveBackGoogle = await page.locator('.gm-style').count();
+  record(
+    '라이브 · 기본 지도 ↔ 구글맵 전환',
+    liveGoogle > 0 && liveGmTiles > 0 && liveBasicTiles > 0 && liveBackGoogle > 0,
+    `google(.gm-style ${liveGoogle}, 타일 ${liveGmTiles}) · basic 타일 ${liveBasicTiles} · 복귀 ${liveBackGoogle}`,
+  );
+
   // 1) 시간 없이 추가
   await page.getByRole('button', { name: /장소 추가/ }).first().click();
   await page.getByPlaceholder(/장소명, 지역으로 검색/).fill('라이브검증시간없음');
