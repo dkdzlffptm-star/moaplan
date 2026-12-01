@@ -6,7 +6,7 @@ import { MapView } from '../map/MapView';
 import { MapProviderSwitch } from '../map/MapProviderSwitch';
 import type { MapMarker } from '../map/LeafletMap';
 import { tr as trText, useLang } from '../../lib/i18n';
-import { googleMapsAvailable } from '../../lib/mapProvider';
+import { googleMapsAvailable, kakaoMapsAvailable } from '../../lib/mapProvider';
 import { timeText } from '../../lib/itemOrder';
 
 /**
@@ -30,7 +30,7 @@ export function RouteMap({
   onAddPlace?: () => void;
 }) {
   const lang = useLang();
-  const canSwitchMap = googleMapsAvailable();
+  const canSwitchMap = googleMapsAvailable() || kakaoMapsAvailable();
   const totalKm = useMemo(() => dayDistanceKm(plan, items), [plan, items]);
   const [locked, setLocked] = useState(true);
 
@@ -121,7 +121,10 @@ export function RouteMap({
           <p className="border-t border-[#F2F4F6] px-3 py-1.5 text-[10px] text-ink-faint">
             {trText('번호 핀을 누르면 장소 정보가 보여요 · 거리·시간은 직선거리 기준 예상치예요', 'Tap a numbered pin for place details · distances are straight-line estimates')}
             {canSwitchMap
-              ? trText(' · 기본 지도는 OpenStreetMap, 구글맵은 Google Maps 기준이에요', ' · Basic map uses OpenStreetMap; Google map uses Google Maps')
+              ? trText(
+                  ' · 기본 지도는 OpenStreetMap, 구글맵·카카오맵은 각 서비스 기준이에요',
+                  ' · Basic map uses OpenStreetMap; Google and Kakao maps use their own data',
+                )
               : ''}
             {offMap.length > 0 &&
               trText(' · ✈ 장거리 {n}은(는) 지도 밖', ' · ✈ Long hops outside the map: {n}', {

@@ -1,0 +1,63 @@
+
+> moaplan@0.2.7 verify:pages
+> node scripts/verify-pages.mjs
+
+PASS · 서브패스 루트(/moaplan/) 렌더링 — 한국어 EN 모아플랜  일상도 여행도, 한곳에 모아  일정 한눈에 AI 코스 생성 N빵 정산 로그인 없이 둘러보기  가입 없이
+PASS · 홈 화면 진입 — 모아플랜 PRO  12월 1일 (화)  오늘도 가볍게 모아볼까요?  다가오는 일정 3개 · 전체 3개  모아플랜 3단계 시작 
+PASS · 일정 상세 이동 URL — http://127.0.0.1:4180/moaplan/#/plan/plan_seongsu
+PASS · 일정 상세 렌더링 — 성수동 토요일 데이트 코스  12.5 (토) · 당일  PDF 공유 성수동 · 내 일정 약속 라이브 여행 모드 Day 1 12
+PASS · 딥링크 새로고침(해시) — HTTP 200 · 성수동 토요일 데이트 코스  12.5 (토) · 당일  PDF 공유 성수동 · 내 일정 약속 라이브 여행 모드 Day 1 12
+PASS · 딥링크 새로고침 콘솔 에러 없음
+PASS · 개인정보처리방침 딥링크(/#/privacy) — HTTP 200 · 모아플랜 공식 문서 개인정보처리방침  최종 업데이트 2026년 11월 28일  모아플랜(이하 "서비스")은 「개인정보 보호법」
+PASS · 이용약관 딥링크(/#/terms) — HTTP 200 · 모아플랜 공식 문서 이용약관  최종 업데이트 2026년 11월 28일  본 약관은 모아플랜(이하 "회사")이 제공하는 일정 관
+PASS · 계정 삭제 안내 딥링크(/#/account-deletion) — HTTP 200 · 모아플랜 계정 및 데이터 삭제 모아플랜 계정 삭제 안내  모아플랜은 이용자가 언제든 자신의 계정과 데이터를 삭제할 수 있도록 
+PASS · 공유 웹 뷰 딥링크(/#/s/osaka-2n3d) — HTTP 200 · 모아플랜 공유된 일정 한국어 EN 🍜 여행 일정 오사카 2박 3일 먹방 & 감성 여행  12.22 (화) ~ 12.24 (목
+PASS · 공동 보관함 딥링크(/#/stash) — HTTP 200 · 공동 던져두기 보드  커플·친구와 릴스·맛집을 함께 쌓고 바로 코스로 조합  지도에서 추가 던져두기 🔒 내 개인 보관함 👥
+PASS · 코스 퍼가기 딥링크(/#/explore) — HTTP 200 · 공개 코스 템플릿 퍼가기  검색·분류·필터로 검증된 인기 코스를 찾아 1초 만에 내 일정으로  ✨ 전체 🇰🇷 국내여행 ✈️
+PASS · 실제 지도 렌더링(타일·핀·동선) — tiles=ok · pins=5 · route=2 · 358x226
+PASS · 타일 실패 시 폴백 지도(핀 유지) — tiles=error · pins=5
+PASS · 지도 장소 검색·선택 — 1건 · 경복궁
+PASS · 지도에서 일정 장소 추가 —  사진 지도 8.3km · 대중교통 약 33분 20:00 6 📸 명소 경복궁 서울 종로구 사직로 161 0 플랜 B 바우처+
+PASS · 공유 시트 · 이름 수동 입력 제거(닉네임·@아이디 초대만) — 이름 입력칸 없음 · 닉네임 검색 true
+PASS · 공유 시트 · 링크 공유(공유 시트 버튼 + 링크 복사) — http://127.0.0.1:4180/moaplan/?d=1zjdRda9tmFADgv_JyrjZ4ayTZsh39hd7tphc
+PASS · 약속 라이브 표시 유지 — 함께하는 멤버 3명 · 실시간 반영 탭해 상태 변경  지민: 출발함 지훈: 확인함 민서: 확인 대기  약속 상태: 준비중 → 
+PASS · 주최자 공유 링크 · 참여 폼 대신 일정 편집/열기 — 내 일정 편집하기
+PASS · 공유 링크에서 돌아오면 약속 라이브 유지 — 함께하는 멤버 3명 · 실시간 반영 탭해 상태 변경  지민: 출발함 지훈: 확인함 민서: 확인 대기  약속 상태: 준비중 → 
+PASS · 투표 다시 투표(표 수 부풀림 없음) — 총 3표 → 총 3표
+PASS · 새 투표 만들기(질문·선택지·복수 선택 배지) — Day 1 카페 어디 갈까요? 복수 선택 총 0표 · 1인 1표 어니언 성수 0표 (0%) 대림창고 0표 (0%) 선택지를 골
+PASS · 복수 선택 투표 + 투표 완료/미투표자 표시 — 총 2표 | 투표 1/4  미투표 알림 복사  ✅ 투표 완료 1명나  ⏳ 미투표 3명지민, 지훈, 민서
+PASS · 이중 투표 방지(재투표 후에도 총 2표) — 총 2표
+PASS · 투표 마감
+PASS · 투표 재오픈
+PASS · 코스 퍼가기 목록(다양한 카테고리) — 12개
+PASS · 퍼가기 검색(장소명) — 1건 · 여행 🇰🇷 국내여행 by 제주한달 퍼가기 341회 제주 서쪽·성산 2박 3일 렌터카 코스 제주 · 2박 3일 · 예상 경비
+PASS · 퍼가기 분류·기간 필터 — 국내 4 · 국내+당일 1
+PASS · 필터 0건 빈 상태 안내
+PASS · 필터 초기화 — 12개
+PASS · 퍼가기 정렬(최신·비용·기간) — latest=tpl_osaka_food · cheap=tpl_gyeongju · short=tpl_gwangjang
+PASS · 보관함 지도 표시 — 핀 3개
+PASS · 보관함에 지도 핀 장소 저장 — 역지오코딩=통일로32길, 인왕궁아파트 · 핀 3→4
+PASS · 보관함 장소를 내 일정으로 이동 — url=http://127.0.0.1:4180/moaplan/#/plan/plan_mx45hj84hfu5rf2 · pins=1
+PASS · 경로형 URL 폴백(/moaplan/privacy) — HTTP 404 · 모아플랜 공식 문서 개인정보처리방침  최종 업데이트 2026년 11월 28일  모아플랜(이하 "서비스")은 「개인정보 보호법」
+PASS · 정적 자산 /manifest.webmanifest — HTTP 200
+PASS · 정적 자산 /icon-192.png — HTTP 200
+PASS · 정적 자산 /icon-512.png — HTTP 200
+PASS · 정적 자산 /favicon.svg — HTTP 200
+PASS · 정적 자산 /favicon-32.png — HTTP 200
+PASS · 정적 자산 /apple-touch-icon.png — HTTP 200
+PASS · 정적 자산 /fonts/PretendardVariable.woff2 — HTTP 200
+
+{
+  "base": "http://127.0.0.1:4180/moaplan",
+  "ranAt": "2026-12-01T03:41:50.804Z",
+  "passed": 44,
+  "failed": 0,
+  "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "pageErrors": [],
+  "failedRequests": [
+    "HTTP 404 http://127.0.0.1:4180/moaplan/privacy"
+  ],
+  "failedAssetRequests": []
+}

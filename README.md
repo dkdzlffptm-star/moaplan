@@ -28,6 +28,7 @@
 | --- | --- | --- |
 | (기본) 키 없음 | OpenStreetMap(한글 지명) → OpenStreetMap France → Esri World Street 자동 폴백 | 2026-11-29 CARTO 가 API 키를 요구해(워터마크) 체인에서 제외. `maxZoom 19` 고정 |
 | `VITE_GOOGLE_MAPS_API_KEY` 설정 | Google Maps JS API | 스크립트가 차단·실패하면 자동으로 타일 지도로 되돌아감. 지도 카드의 **[기본 지도 | 구글맵] 탭**으로 그 자리에서 전환(선택값 기기 저장) |
+| `VITE_KAKAO_MAPS_API_KEY` 설정 | 카카오맵 JS SDK | **JavaScript 키** + 플랫폼 Web 도메인(`https://dkdzlffptm-star.github.io`) + 제품 설정 > 카카오맵 **사용 ON** 필요. 키가 없으면 카카오 탭이 나타나지 않는다 |
 
 > v9.6에서 실제 키를 발급해 두었습니다: 프로젝트 `moaplan-516222` · 키 이름 `moaplan-web-maps` · API 제한 `Maps JavaScript API 1개` · HTTP 리퍼러 `https://dkdzlffptm-star.github.io/*` (+ 로컬 검증용 `http://127.0.0.1:4173/*`). 결제 계정은 아직 연결하지 않았고(무료 평가판 상태), 그 상태에서도 지도 렌더링이 확인되었습니다. 사용량이 무료 한도를 넘으면 키가 `BillingNotEnabled`/할당량 오류를 내고 앱은 기본 지도로 자동 전환합니다.
 
@@ -349,6 +350,7 @@ work/moaplan/
 | 「지도에서 장소 선택」 구글맵 | `MapPickerSheet` 안 지도 위에 **[기본 지도 | 구글맵]** 탭(`MapProviderSwitch`, 타임라인 지도와 같은 선택값 공유). 지도 하단 문구도 제공자에 맞게(© OpenStreetMap / © Google) |
 | POI 선택 | `GoogleMapView` — `clickableIcons: true`, 클릭 이벤트의 `event.placeId` → `event.stop()`(기본 정보창 차단) → `PlacesService.getDetails`(이름·주소·좌표) → 실패하면 **Google Geocoder 역지오코딩 → OSM Nominatim** 폴백. 선택하면 이름·주소·좌표·placeId(`data-picked-place-id`)가 시트에 채워지고 시간 미정/시간 입력과 함께 바로 저장 |
 | 역지오코딩 | `lib/geocode.ts` 에 `reverseGoogle()`(도로명 주소 조합) + `reverseGeocode()`(구글맵 준비 시 구글 → OSM) 추가. 임의 지점 클릭도 같은 경로 |
+| 카카오맵 탭 (키 대기) | `KakaoMapView` + `[기본 지도 | 구글맵 | 카카오맵]` 3택 스위치. `autoload=false` + `kakao.maps.load()` 로더, 클릭 → `coord2Address` 역지오코딩(도로명·건물명), 핀은 `CustomOverlay`, 동선은 `Polyline`, 같은 줌 유지 규칙 적용. **키가 없으면 탭이 나타나지 않는다** — 카카오 디벨로퍼스 로그인이 없어 JavaScript 키를 못 받았고, 키를 넣고 `build:pages` 만 다시 하면 켜진다(키 없는 무효 키로 401 → 기본 지도 폴백만 확인) |
 | 검증 훅 | 지도 컨테이너에 `data-map-zoom`·`data-map-center`·`data-map-user-adjusted` 를 노출해 Playwright 가 실제 줌 레벨을 읽는다(구글맵은 POI 를 canvas 에 그려 DOM 로 집을 수 없어 클릭 이벤트를 지도 인스턴스로 흘려 POI 경로를 검증) |
 
 검증(2026-12-01):

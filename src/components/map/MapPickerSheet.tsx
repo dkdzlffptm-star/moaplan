@@ -8,7 +8,7 @@ import type { MapMarker } from './LeafletMap';
 import { db } from '../../services/db';
 import { areaCenter, nearbyPlaces, searchPlaces, type PlaceResult } from '../../data/places';
 import { reverseGeocode, searchOsm, type GeoResult } from '../../lib/geocode';
-import { googleMapsAvailable, useMapChoice } from '../../lib/mapProvider';
+import { googleMapsAvailable, kakaoMapsAvailable, useMapChoice } from '../../lib/mapProvider';
 import { MapOpenRow } from './MapOpenRow';
 import { CATEGORY_META, CATEGORY_ORDER, type ItemCategory, type Plan } from '../../types';
 import { addDays, dayCount, formatShort } from '../../lib/date';
@@ -56,7 +56,7 @@ export function MapPickerSheet({
   const toast = useToast();
   const tr = useTranslate();
   const [mapChoice] = useMapChoice();
-  const canSwitchMap = googleMapsAvailable();
+  const canSwitchMap = googleMapsAvailable() || kakaoMapsAvailable();
   const days = plan ? dayCount(plan.start_date, plan.end_date) : 1;
   const baseCenter = useMemo(() => areaCenter(plan?.destination ?? ''), [plan?.destination]);
 
@@ -283,7 +283,9 @@ export function MapPickerSheet({
             {pick ? `${pick.lat.toFixed(5)}, ${pick.lng.toFixed(5)}` : '아직 위치를 고르지 않았어요'} ·
             {mapChoice === 'google'
               ? tr('지도 데이터 © Google', 'Map data © Google')
-              : tr('지도 데이터 © OpenStreetMap', 'Map data © OpenStreetMap')}
+              : mapChoice === 'kakao'
+                ? tr('지도 데이터 © Kakao', 'Map data © Kakao')
+                : tr('지도 데이터 © OpenStreetMap', 'Map data © OpenStreetMap')}
           </p>
         </div>
       }

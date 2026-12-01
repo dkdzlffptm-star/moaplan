@@ -53,6 +53,12 @@ export const MAP_MAX_ZOOM = 19;
 /** Google Maps JS API 키. 비어 있으면 타일 지도로 동작한다. */
 export const GOOGLE_MAPS_API_KEY = String(import.meta.env.VITE_GOOGLE_MAPS_API_KEY ?? '').trim();
 
+/**
+ * 카카오맵 JS SDK 키(JavaScript 키). 비어 있으면 카카오맵 탭이 나타나지 않는다.
+ * 카카오 디벨로퍼스 > 내 애플리케이션 > 앱 키 > JavaScript 키 · 플랫폼 Web 에 배포 도메인 등록 · 제품 설정 > 카카오맵 사용 ON.
+ */
+export const KAKAO_MAPS_API_KEY = String(import.meta.env.VITE_KAKAO_MAPS_API_KEY ?? '').trim();
+
 export type MapProviderKind = 'google' | 'leaflet';
 
 export const MAP_PROVIDER: MapProviderKind = GOOGLE_MAPS_API_KEY ? 'google' : 'leaflet';

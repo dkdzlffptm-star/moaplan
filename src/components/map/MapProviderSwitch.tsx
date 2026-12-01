@@ -1,12 +1,12 @@
 import { useTranslate } from '../../lib/i18n';
-import { googleMapsAvailable, useMapChoice, type MapChoice } from '../../lib/mapProvider';
+import { googleMapsAvailable, kakaoMapsAvailable, useMapChoice, type MapChoice } from '../../lib/mapProvider';
 
 /**
- * 지도 화면 위에 얹는 [기본 지도 | 구글맵] 전환 탭.
+ * 지도 화면 위에 얹는 [기본 지도 | 구글맵 | 카카오맵] 전환 탭.
  *
  * - 선택값은 `lib/mapProvider.ts` 가 기기에 저장하고 **모든 지도 화면이 함께** 쓴다.
  *   (타임라인 동선 지도, 지도에서 장소 선택, 보관함 지도 …)
- * - `VITE_GOOGLE_MAPS_API_KEY` 가 없으면 아무것도 그리지 않는다.
+ * - 키가 없는 지도(구글·카카오)는 탭에 나타나지 않는다. 둘 다 없으면 아무것도 그리지 않는다.
  * - 한 화면에 두 지도(시트 뒤 타임라인 지도 + 시트 안 지도)가 있어도 되도록 testId 접두사를 받는다.
  */
 export function MapProviderSwitch({
@@ -20,11 +20,14 @@ export function MapProviderSwitch({
 }) {
   const tr = useTranslate();
   const [choice, setChoice] = useMapChoice();
-  if (!googleMapsAvailable()) return null;
+  const hasGoogle = googleMapsAvailable();
+  const hasKakao = kakaoMapsAvailable();
+  if (!hasGoogle && !hasKakao) return null;
 
   const tabs: { key: MapChoice; label: string }[] = [
     { key: 'basic', label: tr('기본 지도', 'Basic map') },
-    { key: 'google', label: tr('구글맵', 'Google map') },
+    ...(hasGoogle ? [{ key: 'google' as const, label: tr('구글맵', 'Google map') }] : []),
+    ...(hasKakao ? [{ key: 'kakao' as const, label: tr('카카오맵', 'Kakao map') }] : []),
   ];
 
   return (

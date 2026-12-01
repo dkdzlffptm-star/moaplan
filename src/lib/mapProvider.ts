@@ -1,15 +1,15 @@
 import { useEffect, useState } from 'react';
-import { GOOGLE_MAPS_API_KEY } from './mapTiles';
+import { GOOGLE_MAPS_API_KEY, KAKAO_MAPS_API_KEY } from './mapTiles';
 
 /**
  * 지도 제공자 선택.
  *
- * 사용자 지시(2단계): 지도 화면에 **기본 지도 / 구글맵** 전환 탭을 둔다.
- * - `VITE_GOOGLE_MAPS_API_KEY` 가 없으면 '기본 지도'(OpenStreetMap 타일)만 쓸 수 있다.
- * - 키가 있으면 처음에는 구글맵으로 열고, 사용자가 고른 값은 기기에 저장해 모든 지도에 함께 적용한다.
- * - 구글맵이 차단·한도 초과로 실패하면 `MapView` 가 자동으로 기본 지도로 되돌린다.
+ * 사용자 지시(2단계): 지도 화면에 **기본 지도 / 구글맵 / 카카오맵** 전환 탭을 둔다.
+ * - 키가 없으면 그 지도는 고를 수 없다('기본 지도' = OpenStreetMap 타일).
+ * - 키가 있는 지도가 있으면 처음에는 그 지도(구글 우선)로 열고, 사용자가 고른 값은 기기에 저장해 모든 지도에 함께 적용한다.
+ * - 외부 지도(구글·카카오)가 차단·한도 초과로 실패하면 `MapView` 가 자동으로 기본 지도로 되돌린다.
  */
-export type MapChoice = 'basic' | 'google';
+export type MapChoice = 'basic' | 'google' | 'kakao';
 
 const STORAGE_KEY = 'moaplan.map.choice.v1';
 const EVENT = 'moaplan:map-choice';
@@ -18,15 +18,26 @@ export function googleMapsAvailable(): boolean {
   return Boolean(GOOGLE_MAPS_API_KEY);
 }
 
+export function kakaoMapsAvailable(): boolean {
+  return Boolean(KAKAO_MAPS_API_KEY);
+}
+
+export function mapChoiceAvailable(choice: MapChoice): boolean {
+  if (choice === 'google') return googleMapsAvailable();
+  if (choice === 'kakao') return kakaoMapsAvailable();
+  return true;
+}
+
 export function getMapChoice(): MapChoice {
-  if (!googleMapsAvailable()) return 'basic';
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved === 'basic' || saved === 'google') return saved;
+    if ((saved === 'basic' || saved === 'google' || saved === 'kakao') && mapChoiceAvailable(saved)) return saved;
   } catch {
     /* localStorage 접근 불가 → 기본값 */
   }
-  return 'google';
+  if (googleMapsAvailable()) return 'google';
+  if (kakaoMapsAvailable()) return 'kakao';
+  return 'basic';
 }
 
 export function setMapChoice(choice: MapChoice) {
