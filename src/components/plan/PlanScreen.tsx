@@ -1369,6 +1369,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
         open={mapPickerOpen}
         mode="plan"
         plan={plan}
+        planItems={items}
         dayIndex={day}
         defaultTime={defaultTime}
         onClose={() => setMapPickerOpen(false)}

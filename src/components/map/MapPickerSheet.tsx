@@ -4,15 +4,17 @@ import { Sheet } from '../ui/Sheet';
 import { useToast } from '../ui/Toast';
 import { MapView } from './MapView';
 import { MapProviderSwitch } from './MapProviderSwitch';
+import { MapAutoNotice } from './MapAutoNotice';
 import type { MapMarker } from './LeafletMap';
 import { db } from '../../services/db';
 import { areaCenter, nearbyPlaces, searchPlaces, type PlaceResult } from '../../data/places';
 import { reverseGeocode, searchOsm, type GeoResult } from '../../lib/geocode';
-import { googleMapsAvailable, kakaoMapsAvailable, useMapChoice } from '../../lib/mapProvider';
+import { googleMapsAvailable, kakaoMapsAvailable, useEffectiveMapChoice, type MapChoice } from '../../lib/mapProvider';
 import { MapOpenRow } from './MapOpenRow';
-import { CATEGORY_META, CATEGORY_ORDER, type ItemCategory, type Plan } from '../../types';
+import { CATEGORY_META, CATEGORY_ORDER, type ItemCategory, type Plan, type PlanItem } from '../../types';
 import { addDays, dayCount, formatShort } from '../../lib/date';
 import { useTranslate } from '../../lib/i18n';
+import { anyOverseas, dayCoords, destinationOverseas, isKoreaPoint } from '../../lib/mapScope';
 
 type Suggestion =
   | (PlaceResult & { source: 'local' })
@@ -39,6 +41,7 @@ export function MapPickerSheet({
   dayIndex = 1,
   defaultTime = '10:00',
   boardId,
+  planItems = [],
   existingMarkers = [],
   onClose,
   onSaved,
@@ -46,6 +49,8 @@ export function MapPickerSheet({
   open: boolean;
   mode: 'plan' | 'stash';
   plan?: Plan | null;
+  /** 일정의 전체 장소 — 시트에서 고른 Day 의 국내·해외를 판별해 지도를 자동 전환한다. */
+  planItems?: PlanItem[];
   dayIndex?: number;
   defaultTime?: string;
   boardId?: string;
@@ -55,7 +60,6 @@ export function MapPickerSheet({
 }) {
   const toast = useToast();
   const tr = useTranslate();
-  const [mapChoice] = useMapChoice();
   const canSwitchMap = googleMapsAvailable() || kakaoMapsAvailable();
   const days = plan ? dayCount(plan.start_date, plan.end_date) : 1;
   const baseCenter = useMemo(() => areaCenter(plan?.destination ?? ''), [plan?.destination]);
@@ -77,6 +81,27 @@ export function MapPickerSheet({
   const [saving, setSaving] = useState(false);
   const [pickedPlaceId, setPickedPlaceId] = useState('');
   const nameTouched = useRef(false);
+
+  /**
+   * 대상 Day 의 국내·해외 판별.
+   * - 그 Day 의 장소(좌표가 비면 목적지 기반 추정 좌표) + 보관함 핀 + 방금 찍은 핀 중
+   *   해외 좌표가 하나라도 있으면 해외 → 카카오맵 탭을 숨기고 구글맵으로 자동 전환.
+   * - 아무 좌표도 없으면 일정 목적지(보관함은 초기 중심)로 판단한다.
+   */
+  const dayItems = useMemo(
+    () => (plan && planItems.length > 0 ? planItems.filter((item) => item.day_index === day) : []),
+    [plan, planItems, day],
+  );
+  const overseas = useMemo(() => {
+    const points: Array<{ lat: number; lng: number }> = [];
+    if (plan && dayItems.length > 0) points.push(...dayCoords(plan, dayItems));
+    points.push(...existingMarkers);
+    if (pick) points.push(pick);
+    if (points.length > 0) return anyOverseas(points);
+    return plan ? destinationOverseas(plan.destination) : !isKoreaPoint(center);
+  }, [plan, dayItems, existingMarkers, pick, center]);
+  const mapChoice = useEffectiveMapChoice(overseas);
+  const [activeMap, setActiveMap] = useState<MapChoice | null>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -347,7 +372,7 @@ export function MapPickerSheet({
           </div>
         )}
 
-        <div className="relative">
+        <div className="relative" data-map-scope={overseas ? 'overseas' : 'domestic'} data-map-active={activeMap ?? ''}>
           <MapView
             center={center}
             zoom={baseCenter.zoom}
@@ -361,9 +386,23 @@ export function MapPickerSheet({
             height={264}
             label="장소를 고르는 지도"
             className="border border-[#E9EDF2]"
+            overseas={overseas}
+            onProvider={setActiveMap}
           />
+          {canSwitchMap && !overseas && (
+            <MapProviderSwitch
+              testIdPrefix="map-picker-provider"
+              className="absolute left-2 top-2 z-[500]"
+              overseas={overseas}
+            />
+          )}
           {canSwitchMap && (
-            <MapProviderSwitch testIdPrefix="map-picker-provider" className="absolute left-2 top-2 z-[500]" />
+            <MapAutoNotice
+              overseas={overseas}
+              provider={activeMap}
+              testId="map-picker-auto-notice"
+              className="absolute left-2 top-2 z-[500]"
+            />
           )}
         </div>
         <div className="flex items-center justify-between gap-2 rounded-xl bg-[#F7F8FA] px-3 py-2">

@@ -398,6 +398,7 @@ export function LeafletMap({
     <div
       className={`relative isolate overflow-hidden rounded-xl ${className}`}
       style={{ height }}
+      data-map-provider="basic"
       data-map-tiles={tiles}
       data-map-zoom={view.zoom}
       data-map-center={`${view.lat.toFixed(5)},${view.lng.toFixed(5)}`}

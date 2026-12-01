@@ -51,3 +51,5 @@ mapzoom_*.png
 .certs/
 kakao_*.png
 kakao-map-verification.json
+auto_map_*.png
+auto-map-verification*.json

@@ -11,6 +11,7 @@ import { copyText } from '../../lib/format';
 import { MapView } from '../map/MapView';
 import type { MapMarker } from '../map/LeafletMap';
 import { MapPickerSheet } from '../map/MapPickerSheet';
+import { anyOverseas } from '../../lib/mapScope';
 import { addDays, todayISO } from '../../lib/date';
 import type { CreatePlanInput } from '../../services/types';
 import { categoryLabel, useTranslate } from '../../lib/i18n';
@@ -287,6 +288,7 @@ export function StashScreen({ onBack }: { onBack: () => void }) {
                   fit="markers"
                   label={tr('보관함 장소 지도', 'Stash places map')}
                   className="rounded-none"
+                  overseas={anyOverseas(boardPins)}
                 />
               ) : (
                 <div className="px-4 py-8 text-center">

@@ -223,7 +223,20 @@ try {
   await page.waitForTimeout(600);
   await shot('link_unknown');
 
-  record('콘솔 에러 없음', consoleErrors.length === 0, consoleErrors.slice(0, 3).join(' | '));
+  /**
+   * 구글맵 자체 메시지는 우리 코드 오류가 아니다.
+   *  - 리퍼러 제한: 로컬 4174 포트는 구글 키 허용 목록 밖(테스트 환경 한정)
+   *  - 일일 할당량: 무료 데모 키 한도 초과
+   * 둘 다 MapView 가 기본 지도로 폴백하므로 앱 오류로 세지 않고 따로 표시한다.
+   */
+  const googleNoise = (text) => /Google Maps JavaScript API error|RefererNotAllowed|Maps Demo Key limit|BillingNotEnabled/i.test(text);
+  const appErrors = consoleErrors.filter((text) => !googleNoise(text));
+  const googleErrors = consoleErrors.length - appErrors.length;
+  record(
+    '콘솔 에러 없음(구글맵 자체 메시지 제외)',
+    appErrors.length === 0,
+    `${appErrors.length}건${googleErrors ? ` · 구글맵 메시지 ${googleErrors}건 제외` : ''}${appErrors.length ? ` · ${appErrors.slice(0, 2).join(' | ')}` : ''}`,
+  );
 } catch (error) {
   record('E2E 실행', false, error instanceof Error ? error.message : String(error));
   await shot('error').catch(() => undefined);

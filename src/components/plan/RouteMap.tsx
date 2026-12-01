@@ -4,9 +4,11 @@ import type { Plan, PlanItem } from '../../types';
 import { coordOf, dayDistanceKm, distanceLabel, haversineKm } from '../../lib/geo';
 import { MapView } from '../map/MapView';
 import { MapProviderSwitch } from '../map/MapProviderSwitch';
+import { MapAutoNotice } from '../map/MapAutoNotice';
 import type { MapMarker } from '../map/LeafletMap';
 import { tr as trText, useLang } from '../../lib/i18n';
-import { googleMapsAvailable, kakaoMapsAvailable } from '../../lib/mapProvider';
+import { googleMapsAvailable, kakaoMapsAvailable, type MapChoice } from '../../lib/mapProvider';
+import { dayMapOverseas } from '../../lib/mapScope';
 import { timeText } from '../../lib/itemOrder';
 
 /**
@@ -31,6 +33,13 @@ export function RouteMap({
 }) {
   const lang = useLang();
   const canSwitchMap = googleMapsAvailable() || kakaoMapsAvailable();
+  /**
+   * 국내·해외 자동 판별: 이 Day 의 장소가 전부 대한민국 영토 안이면 [기본 지도 | 구글맵 | 카카오맵] 3택,
+   * 해외 좌표가 하나라도 섞이면(또는 Day 가 비었는데 목적지가 해외면) 구글맵으로 자동 전환한다.
+   * Day 탭을 옮기면 `items` 가 바뀌어 그 자리에서 다시 판별된다.
+   */
+  const overseas = useMemo(() => dayMapOverseas(plan, items), [plan, items]);
+  const [activeMap, setActiveMap] = useState<MapChoice | null>(null);
   const totalKm = useMemo(() => dayDistanceKm(plan, items), [plan, items]);
   const [locked, setLocked] = useState(true);
 
@@ -91,7 +100,11 @@ export function RouteMap({
       </div>
 
       {show && (
-        <div className="relative">
+        <div
+          className="relative"
+          data-map-scope={overseas ? 'overseas' : 'domestic'}
+          data-map-active={activeMap ?? ''}
+        >
           <MapView
             center={center}
             zoom={14}
@@ -103,9 +116,14 @@ export function RouteMap({
             viewResetKey={`day-${day}`}
             draggable={!locked}
             className="rounded-none"
+            overseas={overseas}
+            onProvider={setActiveMap}
           />
+          {canSwitchMap && !overseas && (
+            <MapProviderSwitch className="absolute left-2 top-2 z-[500]" overseas={overseas} />
+          )}
           {canSwitchMap && (
-            <MapProviderSwitch className="absolute left-2 top-2 z-[500]" />
+            <MapAutoNotice overseas={overseas} provider={activeMap} className="absolute left-2 top-2 z-[500]" />
           )}
           <button
             type="button"
@@ -120,7 +138,7 @@ export function RouteMap({
           </button>
           <p className="border-t border-[#F2F4F6] px-3 py-1.5 text-[10px] text-ink-faint">
             {trText('번호 핀을 누르면 장소 정보가 보여요 · 거리·시간은 직선거리 기준 예상치예요', 'Tap a numbered pin for place details · distances are straight-line estimates')}
-            {canSwitchMap
+            {canSwitchMap && !overseas
               ? trText(
                   ' · 기본 지도는 OpenStreetMap, 구글맵·카카오맵은 각 서비스 기준이에요',
                   ' · Basic map uses OpenStreetMap; Google and Kakao maps use their own data',
@@ -130,6 +148,12 @@ export function RouteMap({
               trText(' · ✈ 장거리 {n}은(는) 지도 밖', ' · ✈ Long hops outside the map: {n}', {
                 n: offMap.map((o) => `${o.idx + 1}`).join(', '),
               })}
+            {canSwitchMap && overseas
+              ? trText(
+                  ' · 해외 일정이라 구글맵으로 자동 표시해요 (카카오맵은 국내만 지원)',
+                  ' · Overseas trip: shown on Google map automatically (Kakao covers Korea only)',
+                )
+              : ''}
           </p>
         </div>
       )}

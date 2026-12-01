@@ -6,6 +6,7 @@ import { MAP_APP_META, MAP_APPS, mapAppUrl, type MapApp } from '../../lib/mapLin
 import { timeText } from '../../lib/itemOrder';
 import { tr } from '../../lib/i18n';
 import { areaCenter } from '../../data/places';
+import { destinationOverseas, isKoreaPoint } from '../../lib/mapScope';
 import type { PlanItem } from '../../types';
 
 type Choice = 'basic' | MapApp;
@@ -37,6 +38,9 @@ export function ItemMapSheet({
       : null;
   const fallback = useMemo(() => areaCenter(item?.address || destination || ''), [item?.address, destination]);
   const center = coords ?? { lat: fallback.lat, lng: fallback.lng };
+  /** 이 장소가 해외면 카카오맵 대신 구글맵으로 그린다(사용자 선택값은 그대로 둔다).
+   *  좌표가 없을 때는 장소 주소로만 판단한다(일정 목적지로 추정하면 국내 장소까지 해외로 오판할 수 있다). */
+  const overseas = coords ? !isKoreaPoint(coords) : destinationOverseas(item?.address || '');
 
   if (!item) return null;
 
@@ -85,6 +89,7 @@ export function ItemMapSheet({
               height={260}
               label={tr('장소 지도', 'Place map')}
               className="border border-[#E9EDF2]"
+              overseas={overseas}
             />
             <p className="flex items-start gap-1 rounded-xl bg-[#F7F8FA] px-3 py-2 text-[11px] leading-relaxed text-ink-mute">
               <MapPin size={12} className="mt-0.5 shrink-0 text-brand" />

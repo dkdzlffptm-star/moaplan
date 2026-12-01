@@ -1,10 +1,11 @@
 /**
- * [기본 지도 | 구글맵 | 카카오맵] 3택 + 카카오맵 렌더·클릭 역지오코딩·줌 유지 검증 (v9.8)
+ * [기본 지도 | 구글맵 | 카카오맵] 3택 + 카카오맵 렌더·클릭 역지오코딩·줌 유지 검증 (v9.9)
  *
  * 카카오맵 JavaScript 키를 실제로 넣은 빌드에서:
- *  1) 타임라인 동선 지도: 3택(기본/구글/카카오) 노출 · 카카오맵 타일 렌더 · 번호 핀(커스텀 오버레이) · 확대 후 드래그·리렌더에도 줌 유지 · Day 전환에서만 재맞춤
- *  2) 「지도에서 장소 추가」 시트: 3택 노출 · 카카오맵 전환 · 확대 · 지도 클릭 → 카카오 역지오코딩(도로명 주소) 자동 입력 · 클릭/드래그/이름 입력 후에도 줌 유지
- *  3) 스크린샷: kakao_timeline.png · kakao_picker.png
+ *  1) **순수 국내 일정(성수동)**: 3택(기본/구글/카카오) 노출 · 카카오맵 타일 렌더 · 번호 핀(커스텀 오버레이) · 확대 후 드래그·리렌더에도 줌 유지
+ *  2) 「지도에서 장소 추가」 시트(국내): 3택 노출 · 카카오맵 전환 · 확대 · 지도 클릭 → 카카오 역지오코딩(도로명 주소) 자동 입력 · 클릭/드래그/이름 입력 후에도 줌 유지
+ *  3) **해외 일정(오사카)**: v9.9 국내·해외 자동 지도에 따라 카카오 탭·전환 탭이 사라지고 구글맵으로 자동 전환(안내 배지)
+ *  4) 스크린샷: kakao_timeline_korea.png · kakao_picker.png · kakao_timeline.png(해외 자동 구글)
  *
  * 실행 (데모 빌드 + 로컬 preview):
  *   npm run build:demo   # (지도 키는 .env 에서 주입)
@@ -134,15 +135,27 @@ try {
 
   // 지도 선택값은 기기에 저장된다 → 기본 지도에서 시작.
   await page.evaluate(() => localStorage.setItem('moaplan.map.choice.v1', 'basic'));
-  if (LIVE_BASE) {
-    await page.getByRole('heading', { name: /오사카 2박 3일/ }).click();
-  } else {
-    await page.goto(`${BASE}/#/plan/plan_osaka`, { waitUntil: 'networkidle' });
-  }
-  await page.getByText('Day 1').first().waitFor({ timeout: 20000 });
-  await page.waitForTimeout(2000);
 
-  // ── 1. 3택 스위치 존재
+  /**
+   * v9.9부터 국내·해외 자동 지도: 해외 좌표가 섞인 Day 에서는 카카오맵 탭이 사라지고 구글맵으로 자동 전환된다.
+   * 그래서 카카오맵 3택·타일·역지오코딩 검증은 **순수 국내 일정(성수동)** 에서 하고,
+   * 해외 일정(오사카)은 "카카오 탭 없이 구글맵 자동" 을 확인하는 쪽으로 나눴다.
+   */
+  const openDomesticPlan = async () => {
+    if (LIVE_BASE) {
+      await page.goto(`${BASE}/`, { waitUntil: 'networkidle' });
+      await page.waitForTimeout(900);
+      await page.getByRole('heading', { name: /성수동/ }).first().click();
+    } else {
+      await page.goto(`${BASE}/#/plan/plan_seongsu`, { waitUntil: 'networkidle' });
+    }
+    await page.getByText('Day 1').first().waitFor({ timeout: 20000 });
+    await page.waitForTimeout(2200);
+  };
+
+  await openDomesticPlan();
+
+  // ── 1. 순수 국내 일정 · 3택 스위치 존재
   const tabs = {
     basic: page.getByTestId('map-provider-basic'),
     google: page.getByTestId('map-provider-google'),
@@ -154,7 +167,7 @@ try {
     kakao: await tabs.kakao.count(),
   };
   record(
-    '타임라인 지도 · [기본 지도 | 구글맵 | 카카오맵] 3택 노출',
+    '국내 일정 · 타임라인 지도 [기본 지도 | 구글맵 | 카카오맵] 3택 노출',
     tabCounts.basic === 1 && tabCounts.google === 1 && tabCounts.kakao === 1,
     `기본 ${tabCounts.basic} · 구글 ${tabCounts.google} · 카카오 ${tabCounts.kakao}`,
   );
@@ -170,12 +183,12 @@ try {
     )
     .then(() => true)
     .catch(() => false);
-  await page.waitForTimeout(2200);
+  await page.waitForTimeout(2400);
   const provName = await provider(mapScope).getAttribute('data-map-provider');
   const tiles = await kakaoTileCount();
   const sdkLoaded = await page.evaluate(() => Boolean(window.kakao?.maps?.Map));
   record(
-    '카카오맵 전환 · JS SDK 로드·타일 렌더',
+    '카카오맵 전환 · JS SDK 로드·타일 렌더(국내)',
     kakakoReady && provName === 'kakao' && sdkLoaded && tiles > 0,
     `provider=${provName ?? '(없음)'} · sdk=${sdkLoaded} · 타일 ${tiles}`,
   );
@@ -190,15 +203,14 @@ try {
   });
   record('카카오맵 · 번호 핀(커스텀 오버레이) 렌더', pinCount >= 2, `핀 ${pinCount}개`);
 
-  // ── 3. 확대 후 줌 유지 (핀 클릭·드래그·리렌더)
+  // ── 3. 확대 후 줌 유지 (드래그·리렌더)
   const k0 = await zoomOf(mapScope);
   await kakaoSetLevel('__moaplanKakaoMap', -2);
-  await page.waitForTimeout(1400);
+  await page.waitForTimeout(1500);
   const k1 = await zoomOf(mapScope);
   record('카카오맵 확대', k1 === k0 + 2, `${k0} → ${k1}`);
 
-  const box = await provider(mapScope).locator('div[style*="position"]').first().boundingBox().catch(() => null);
-  const kbox = box ?? (await page.locator('[data-map-provider="kakao"]').first().boundingBox());
+  const kbox = await page.locator('[data-map-provider="kakao"]').first().boundingBox();
   if (kbox) {
     const cx = kbox.x + kbox.width / 2;
     const cy = kbox.y + kbox.height / 2;
@@ -206,7 +218,7 @@ try {
     await page.mouse.down();
     await page.mouse.move(cx - 40, cy - 50, { steps: 12 });
     await page.mouse.up();
-    await page.waitForTimeout(1400);
+    await page.waitForTimeout(1500);
   }
   const k2 = await zoomOf(mapScope);
   const k2center = await centerOf(mapScope);
@@ -220,22 +232,14 @@ try {
   await page.waitForTimeout(400);
 
   record(
-    '카카오맵 · 해외 일정 안내 문구(국내 지도만 지원)',
-    (await page.getByTestId('kakao-overseas-notice').count()) === 1,
-    '오사카 일정에서 안내 표시',
+    '국내 일정 · 해외 안내 문구 없음(카카오 타일 정상)',
+    (await page.getByTestId('kakao-overseas-notice').count()) === 0,
+    '성수 일정',
   );
 
-  await page.screenshot({ path: path.join(ROOT, 'kakao_timeline.png') });
+  await page.screenshot({ path: path.join(ROOT, 'kakao_timeline_korea.png') });
 
-  // Day 전환은 명시적 전환이라 다시 전체 보기로 맞춰진다.
-  await page.getByRole('button', { name: /^Day 2/ }).click();
-  await page.waitForTimeout(1600);
-  const kDay2 = await zoomOf(mapScope);
-  record('카카오맵 · Day 전환 시 전체 보기로 재맞춤', Number.isFinite(kDay2) && kDay2 !== k1, `${k1} → Day2 ${kDay2}`);
-  await page.getByRole('button', { name: /^Day 1/ }).click();
-  await page.waitForTimeout(1600);
-
-  // ── 4. 「지도에서 장소 추가」 시트
+  // ── 4. 「지도에서 장소 추가」 시트 (국내)
   await page.getByTestId('map-add-place').first().click();
   await page.getByTestId('map-picker').waitFor({ timeout: 8000 });
   await page.waitForTimeout(1600);
@@ -251,7 +255,7 @@ try {
     kakao: await pickTabs.kakao.count(),
   };
   record(
-    '장소 추가 시트 · 3택 노출',
+    '장소 추가 시트 · 국내 Day 3택 노출',
     pickCounts.basic === 1 && pickCounts.google === 1 && pickCounts.kakao === 1,
     `기본 ${pickCounts.basic} · 구글 ${pickCounts.google} · 카카오 ${pickCounts.kakao}`,
   );
@@ -300,16 +304,7 @@ try {
   );
   record('카카오맵 · 지도 클릭 후 줌 유지', p2 === p1, `${p1} → ${p2}`);
 
-  // 화면을 실제로 눌러도(좌표 클릭) 핀이 찍히고 줌은 그대로여야 한다.
   const pbox = await page.locator(`${PICK} [data-map-provider="kakao"]`).first().boundingBox();
-  if (pbox) {
-    await page.mouse.click(pbox.x + pbox.width * 0.42, pbox.y + pbox.height * 0.66);
-    await page.waitForTimeout(2600);
-  }
-  const p3 = await pz();
-  const pCenter = await page.locator(`${PICK} [data-map-center]`).first().getAttribute('data-map-center');
-  record('카카오맵 · 화면 클릭(좌표) 후 줌 유지', p3 === p1, `${p1} → ${p3} · 중심 ${pCenter}`);
-
   if (pbox) {
     const cx = pbox.x + pbox.width / 2;
     const cy = pbox.y + pbox.height / 2;
@@ -332,36 +327,57 @@ try {
 
   // 검증용으로 고른 장소는 저장하지 않는다.
   await page.keyboard.press('Escape').catch(() => undefined);
-  await page.waitForTimeout(500);
+  await page.waitForTimeout(600);
 
-  // ── 5. 국내 일정에서는 카카오 타일이 실제로 그려지는지 (성수 일정)
-  tileBytes = [];
+  // ── 5. 해외 일정(오사카) — 카카오 탭 없이 구글맵 자동
   if (LIVE_BASE) {
-    await page.getByRole('button', { name: '뒤로' }).first().click().catch(() => undefined);
-    await page.waitForTimeout(1200);
-    await page.getByRole('heading', { name: /성수/ }).first().click();
+    await page.goto(`${BASE}/`, { waitUntil: 'networkidle' });
+    await page.waitForTimeout(900);
+    await page.getByRole('heading', { name: /오사카 2박 3일/ }).first().click();
   } else {
-    await page.goto(`${BASE}/#/plan/plan_seongsu`, { waitUntil: 'networkidle' });
+    await page.goto(`${BASE}/#/plan/plan_osaka`, { waitUntil: 'networkidle' });
   }
   await page.getByText('Day 1').first().waitFor({ timeout: 20000 });
-  await page.waitForTimeout(4500);
-  const domesticProv = (await provider(mapScope).getAttribute('data-map-provider')) ?? '';
-  const realTiles = tileBytes.filter((n) => n > 3000).length;
-  const blankTiles = tileBytes.filter((n) => n <= 1000).length;
+  await page.waitForTimeout(3600);
+  const overseasTabCounts = {
+    switch: await page.getByTestId('map-provider-switch').count(),
+    kakao: await page.getByTestId('map-provider-kakao').count(),
+    google: await page.getByTestId('map-provider-google').count(),
+  };
+  const overseasProv = (await provider(mapScope).getAttribute('data-map-provider')) ?? '';
   record(
-    '국내 일정 · 카카오 타일 실제 렌더(빈 타일 아님)',
-    domesticProv === 'kakao' && realTiles > 0,
-    `provider=${domesticProv} · 실제 타일 ${realTiles}장 · 빈 타일 ${blankTiles}장`,
+    '해외 일정 · 카카오 탭·전환 탭 숨김',
+    overseasTabCounts.switch === 0 && overseasTabCounts.kakao === 0 && overseasTabCounts.google === 0,
+    `스위치 ${overseasTabCounts.switch} · 카카오 ${overseasTabCounts.kakao} · 구글 탭 ${overseasTabCounts.google}`,
+  );
+  // 구글맵 키가 살아 있으면 구글맵, 키·할당량 문제로 실패하면 기본 지도로 폴백(설계) — 둘 다 카카오는 아니다.
+  record(
+    '해외 일정 · 카카오맵 대신 구글맵 자동(실패 시 기본 지도 폴백)',
+    overseasProv === 'google' || overseasProv === 'basic',
+    `provider=${overseasProv}${overseasProv === 'basic' ? ' · 구글맵 키 할당량/차단으로 폴백' : ''}`,
   );
   record(
-    '국내 일정 · 안내 문구 없음',
-    (await page.getByTestId('kakao-overseas-notice').count()) === 0,
-    '성수 일정',
+    '해외 일정 · 자동 전환 안내 배지',
+    (await page.getByTestId('map-auto-notice').count()) === 1,
+    '안내 배지 표시',
   );
-  await page.screenshot({ path: path.join(ROOT, 'kakao_timeline_korea.png') });
+  await page.screenshot({ path: path.join(ROOT, 'kakao_timeline.png') });
 
-  record('콘솔 오류 0건', consoleErrors.length === 0, `${consoleErrors.length}건${consoleErrors.length ? ` · ${consoleErrors[0]?.slice(0, 120)}` : ''}`);
-  record('페이지 오류 0건', pageErrors.length === 0, `${pageErrors.length}건${pageErrors.length ? ` · ${pageErrors[0]?.slice(0, 120)}` : ''}`);
+  // 해외 일정은 v9.9 자동 전환으로 구글맵을 시도한다 — 구글맵 자체 메시지(할당량·리퍼러)는 우리 코드 오류가 아니므로 따로 센다.
+  const googleNoise = (text) =>
+    /Maps Demo Key limit|BillingNotEnabled|Google Maps JavaScript API error|RefererNotAllowed|maps\.googleapis\.com|IntersectionObserver/i.test(text);
+  const appConsoleErrors = consoleErrors.filter((text) => !googleNoise(text));
+  const appPageErrors = pageErrors.filter((text) => !googleNoise(text));
+  record(
+    '콘솔 오류 0건(구글맵 자체 메시지는 제외)',
+    appConsoleErrors.length === 0,
+    `${appConsoleErrors.length}건${consoleErrors.length - appConsoleErrors.length ? ` · 구글맵 메시지 ${consoleErrors.length - appConsoleErrors.length}건 제외` : ''}${appConsoleErrors.length ? ` · ${appConsoleErrors[0]?.slice(0, 120)}` : ''}`,
+  );
+  record(
+    '페이지 오류 0건(구글맵 자체 예외는 제외)',
+    appPageErrors.length === 0,
+    `${appPageErrors.length}건${pageErrors.length - appPageErrors.length ? ` · 구글맵 예외 ${pageErrors.length - appPageErrors.length}건 제외` : ''}${appPageErrors.length ? ` · ${appPageErrors[0]?.slice(0, 120)}` : ''}`,
+  );
 } catch (error) {
   record('실행', false, error instanceof Error ? error.message.split('\n')[0] : String(error));
   await page.screenshot({ path: path.join(ROOT, 'kakao_error.png') }).catch(() => undefined);

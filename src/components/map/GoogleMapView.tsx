@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { GOOGLE_MAPS_API_KEY, MAP_MAX_ZOOM } from '../../lib/mapTiles';
 import type { LeafletMapProps, MapMarker } from './LeafletMap';
+import { MapOfflineNotice } from './MapOfflineNotice';
 
 /**
  * Google Maps JS API 지도 (VITE_GOOGLE_MAPS_API_KEY 가 설정된 경우에만 쓰인다).
@@ -19,6 +20,8 @@ declare global {
   interface Window {
     google?: { maps: GoogleMaps };
     __moaplanGoogleReady?: () => void;
+    /** 구글맵 인증·할당량 실패 시 구글이 부르는 공식 훅. */
+    gm_authFailure?: () => void;
     /** 검증 스크립트(scripts/verify-map-zoom.mjs)가 클릭 이벤트를 흉내 낼 때 쓰는 참조. */
     __moaplanGoogleMap?: GoogleMap;
   }
@@ -132,6 +135,30 @@ export function GoogleMapView({
         appliedViewRef.current = { lat: center.lat, lng: center.lng, zoom };
         zoomPropRef.current = zoom;
 
+        /**
+         * 구글맵이 키 오류·일일 할당량 초과·결제 미설정 등으로 실패하면 지도 자리에
+         * 회색 오류 상자(`gm-err-container`)만 그린다. 그대로 두면 사용자는 빈 화면을 보게 되므로,
+         * 감지해서 `onUnavailable()` 로 알리고 기본 지도(OpenStreetMap)로 되돌린다.
+         * (`gm_authFailure` 는 구글이 인증 실패 시 부르는 공식 훅, 나머지는 오류 상자 출현 감시)
+         */
+        window.gm_authFailure = () => {
+          setFailed(true);
+          onUnavailable();
+        };
+        [400, 1500, 4000].forEach((ms) => {
+          window.setTimeout(() => {
+            if (!alive || !hostRef.current) return;
+            const host = hostRef.current;
+            // ① 오류 상자가 그려졌거나 ② 지도 캔버스(.gm-style)가 아예 안 생겼으면(할당량 소진 등으로
+            //    빈 화면) 더 기다리지 않고 기본 지도로 넘긴다. 400ms 는 정상 생성 직후 확인용이라 건너뛴다.
+            const blank = ms >= 1500 && !host.querySelector('.gm-style');
+            if (host.querySelector('.gm-err-container') || blank) {
+              setFailed(true);
+              onUnavailable();
+            }
+          }, ms);
+        });
+
         // POI(가게·명소) 클릭 → placeId 로 상세를 받아 장소명·주소까지 채운다.
         const placesApi = maps.places;
         map.addListener('click', (event: any) => {
@@ -207,6 +234,21 @@ export function GoogleMapView({
     // center/zoom 은 최초 1회만 사용한다.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  /**
+   * 드래그·줌 허용 여부를 지도에 반영한다.
+   * 타임라인 동선 지도는 기본이 '이동 잠금'이고 「지도 조작」 버튼으로 푸는데,
+   * 이 옵션을 최초 생성 때만 주면 버튼을 눌러도 스크롤·핀치가 잠긴 채로 남는다.
+   * (Leaflet·Kakao 는 각각 enable/disable · setDraggable 로 이미 반영하고 있었음)
+   */
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    map.setOptions({
+      gestureHandling: canDrag ? 'greedy' : 'none',
+      draggable: canDrag,
+    });
+  }, [canDrag, ready]);
 
   // 핀·동선 다시 그리기
   const markerKey = JSON.stringify(markers.map((m) => [m.id, m.lat, m.lng, m.index, m.label, m.title, m.tone]));
@@ -363,6 +405,7 @@ export function GoogleMapView({
       aria-label={label}
     >
       <div ref={hostRef} className="absolute inset-0" />
+      <MapOfflineNotice />
     </div>
   );
 }

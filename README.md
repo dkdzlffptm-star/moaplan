@@ -7,7 +7,7 @@
 - 앱 이름: `모아플랜`
 - **웹에서 바로 체험**: <https://dkdzlffptm-star.github.io/moaplan/> (GitHub Pages 배포본)
 - 기술: React 18 + Vite + TypeScript + Tailwind CSS + dnd-kit + Supabase + Capacitor 8
-- 지금 상태: **v9.8 — 카카오맵 실제 연결(JavaScript 키·SDK 도메인·카카오맵 사용 ON) + [기본 지도 | 구글맵 | 카카오맵] 3택 동작** (2026-12-01). Supabase 프로젝트 `moaplan`(`bjoecnlkgytzybbjbfaj`, 서울 `ap-northeast-2`, 무료 플랜)에 `schema.sql`(테이블 7개·RLS 27정책·RPC 4종)과 v9.1~v9.5 마이그레이션을 적용했고, **익명(게스트) 로그인 활성화**, Edge Function 4종(`generate-plan`·`plan-b`·`scan-receipt`·`parse-map-link`)을 배포했습니다. 출시 전 남은 일은 **Google/Kakao/Apple OAuth 설정, Play 인앱 결제(RevenueCat), 포토북 Storage 이전**입니다.
+- 지금 상태: **v9.9 — Day 별 국내·해외 자동 지도(국내 Day는 [기본 지도 | 구글맵 | 카카오맵] 3택, 해외·혼합 Day는 카카오 탭 없이 구글맵 자동)** (2026-12-01). Supabase 프로젝트 `moaplan`(`bjoecnlkgytzybbjbfaj`, 서울 `ap-northeast-2`, 무료 플랜)에 `schema.sql`(테이블 7개·RLS 27정책·RPC 4종)과 v9.1~v9.5 마이그레이션을 적용했고, **익명(게스트) 로그인 활성화**, Edge Function 4종(`generate-plan`·`plan-b`·`scan-receipt`·`parse-map-link`)을 배포했습니다. 출시 전 남은 일은 **Google/Kakao/Apple OAuth 설정, Play 인앱 결제(RevenueCat), 포토북 Storage 이전**입니다.
 - 최신 제미나이 개선사항 정리: [`GEMINI_UPDATES.md`](GEMINI_UPDATES.md)
 
 | 홈 | 타임라인 | N빵 정산 |
@@ -27,12 +27,17 @@
 | 설정 | 지도 | 비고 |
 | --- | --- | --- |
 | (기본) 키 없음 | OpenStreetMap(한글 지명) → OpenStreetMap France → Esri World Street 자동 폴백 | 2026-11-29 CARTO 가 API 키를 요구해(워터마크) 체인에서 제외. `maxZoom 19` 고정 |
-| `VITE_GOOGLE_MAPS_API_KEY` 설정 | Google Maps JS API | 스크립트가 차단·실패하면 자동으로 타일 지도로 되돌아감. 지도 카드의 **[기본 지도 | 구글맵] 탭**으로 그 자리에서 전환(선택값 기기 저장) |
+| `VITE_GOOGLE_MAPS_API_KEY` 설정 | Google Maps JS API | 스크립트가 차단·실패하면 자동으로 타일 지도로 되돌아감. 지도 카드의 **[기본 지도 | 구글맵] 탭**으로 그 자리에서 전환(선택값 기기 저장). **해외·혼합 Day 에서는 이 지도가 자동으로 선택된다**(v9.9) |
 | `VITE_KAKAO_MAPS_API_KEY` 설정 | 카카오맵 JS SDK | **JavaScript 키** + JavaScript SDK 도메인(`https://dkdzlffptm-star.github.io`, 로컬 `http://127.0.0.1:4173` 등) + 제품 설정 > 카카오맵 **사용 ON** 필요. 키가 없으면 카카오 탭이 나타나지 않는다 |
 
 > v9.8에서 카카오맵 JavaScript 키를 실제로 발급·연결했습니다: 카카오 디벨로퍼스 앱 **모아플랜**(앱 ID `1673931`) · JS 키 `08105c1c…`(도메인 제한 공개 키) · JavaScript SDK 도메인 4개(`https://dkdzlffptm-star.github.io` + 로컬 3개) · 제품 설정 > 카카오맵 **사용 ON**(이 계정의 첫 카카오맵 활성화 앱 → 일간 무료 쿼터 배정).
 >
-> ⚠️ **카카오맵은 대한민국 영토만 지도 타일을 제공합니다**(카카오 데브톡 공식 답변). 해외 일정(오사카·도쿄 등)은 지도가 이동만 하고 타일이 빈 배경으로 나오므로, `KakaoMapView` 가 국외 좌표를 감지해 "카카오맵은 국내 지도만 지원해요 · 해외 일정은 기본 지도나 구글맵을 써 주세요" 안내를 띄웁니다. 해외 여행 일정은 **기본 지도(OSM)·구글맵**을 쓰세요.
+> ⚠️ **카카오맵은 대한민국 영토만 지도 타일을 제공합니다**(카카오 데브톡 공식 답변). 해외 일정(오사카·도쿄 등)은 지도가 이동만 하고 타일이 빈 배경으로 나옵니다.
+>
+> **v9.9 — 국내·해외 자동 지도**: 보고 있는 **Day의 장소 좌표**(장소 선택 시트는 **대상 Day·중심 좌표**)를 `lib/mapScope.ts` 가 판별해
+> - **전부 대한민국 영토 안** → [기본 지도 | 구글맵 | 카카오맵] 3택을 그대로 노출하고 사용자가 고른 값을 쓴다(기기에 저장).
+> - **해외 좌표가 하나라도 섞이면**(예: Day 1 서울·인천공항 → Day 2 인천공항+오사카, 또는 도쿄) → **카카오 탭과 전환 탭을 숨기고 구글맵으로 자동 전환**. Day 탭을 옮기면 그 자리에서 다시 판별한다. 구글맵 키가 없거나 로딩에 실패하면 내부적으로 기본 지도(OSM)로 폴백하고 배지 문구도 '해외 일정 · 기본 지도'로 바뀐다.
+> - 자동 전환 중에도 **사용자가 저장한 선택값은 건드리지 않으므로**, 국내 Day로 돌아오면 카카오맵이 그대로 복원된다.
 
 > v9.6에서 실제 키를 발급해 두었습니다: 프로젝트 `moaplan-516222` · 키 이름 `moaplan-web-maps` · API 제한 `Maps JavaScript API 1개` · HTTP 리퍼러 `https://dkdzlffptm-star.github.io/*` (+ 로컬 검증용 `http://127.0.0.1:4173/*`). 결제 계정은 아직 연결하지 않았고(무료 평가판 상태), 그 상태에서도 지도 렌더링이 확인되었습니다. 사용량이 무료 한도를 넘으면 키가 `BillingNotEnabled`/할당량 오류를 내고 앱은 기본 지도로 자동 전환합니다.
 
@@ -344,6 +349,29 @@ work/moaplan/
 - `npm run verify:share` — 2-컨텍스트 A↔B E2E **40/40 통과** (비로그인 미리보기 숙소 비번 미노출 · 닉네임 1줄 참여 · B 화면 시점 · A↔B 실시간 · B는 A 일정/멤버 삭제 불가 · 나가기 · 360/390px 토글·첫 화면)
 - 번들에 publishable 키 외 비밀키 없음, 이번 검증이 만든 익명 테스트 계정/일정은 삭제 완료
 
+### v9.9 — Day 별 국내·해외 자동 지도 (2026-12-01)
+사용자 승인: **"국내면 기본·구글·카카오 3택, 해외(또는 국내+해외 혼합)면 카카오 탭을 숨기고 구글맵으로 자동 전환. Day 탭을 옮겨도 즉시 바뀌고 확대한 줌은 유지"**
+
+| 항목 | 구현 |
+| --- | --- |
+| 판별 | **`lib/mapScope.ts`** — `KOREA_BOUNDS`(위도 33~38.7 · 경도 124.5~131.9, 본토+제주·울릉·독도) 안이면 국내. `dayMapOverseas(plan, dayItems)` = 그 Day 장소 좌표(좌표가 비면 `coordOf` 목적지 추정) 중 **하나라도** 국외면 해외. 장소가 하나도 없는 Day 는 목적지로 판단. 장소 선택 시트는 **대상 Day 장소 + 보관함 핀 + 방금 찍은 핀**으로 판별 |
+| 적용 | **`lib/mapProvider.ts` `resolveMapChoice(choice, overseas)`** — 해외면 `google`(키 없으면 `basic`) 고정, 국내면 저장된 선택값. `MapView` 가 이 값을 쓰고 실제 그려진 지도를 `onProvider` 로 알려 준다(폴백 반영) |
+| UI | 국내 Day: `MapProviderSwitch`(3택). 해외·혼합 Day: 스위치를 그리지 않고 `MapAutoNotice` 배지(항공기 아이콘 + '해외 일정 · 구글맵 자동')만 표시. 지도 카드 하단 문구도 '해외 일정이라 구글맵으로 자동 표시해요(카카오맵은 국내만 지원)'로 바뀐다. 컨테이너에 `data-map-scope="domestic|overseas"`·`data-map-active`(실제 지도) 노출 |
+| 적용 화면 | 타임라인 동선 지도(`RouteMap`) · 「지도에서 장소 추가」(`MapPickerSheet`, 시트 안 Day 를 바꾸면 즉시 재판별) · 장소 상세 지도(`ItemMapSheet`) · 공동 보관함 지도(`StashScreen`) |
+| 폴백 | 구글맵이 할당량 초과·리퍼러 제한·결제 미설정으로 실패하면 구글이 지도 자리에 `gm-err-container` 오류 상자를 그리거나 캔버스를 만들지 않는다 → `GoogleMapView` 가 이를 감지(`gm_authFailure` + 1.5/4초 검사)해 **기본 지도로 되돌린다**. `gm-style` 이 아예 없으면 '빈 화면'으로 보고 같은 폴백 |
+| 부수 수정 | ① `GoogleMapView` 가 `gestureHandling/draggable` 을 **최초 1회만** 줘서 「지도 조작」을 눌러도 구글맵이 잠긴 채였던 문제 — `canDrag` 변화에 맞춰 `setOptions` 로 반영. ② 오프라인 안내를 구글·카카오 지도에도 표시(`MapOfflineNotice` 공용 컴포넌트) |
+
+검증(2026-12-01, 로컬 데모 4173 — 구글·카카오 키가 등록된 도메인):
+- **신규 `npm run verify:automap` — 실네트워크 32/32 · 구글 스텁 33/33 통과**
+  - 국내 Day(서울): 3택 노출, 카카오 타일 렌더(8장), 기본/구글/카카오 탭 전환
+  - 해외 Day·혼합 Day(인천공항+오사카): 전환 탭·카카오 탭 0개, `data-map-scope=overseas`, 안내 배지, 사용자 선택값(카카오) 보존
+  - Day 전환: 국내→해외 즉시 자동, 해외→국내 복귀 시 3택과 카카오 복원, Day 전환에서만 재맞춤(줌·중심 변화 확인)
+  - 장소 추가 시트: 혼합 Day 에서 자동, 시트 안 D1(국내)로 바꾸면 3택 복원
+  - 구글맵 휠 확대 후 리렌더에도 줌 유지, 번들 비밀키 0, 검증용 3일 일정은 끝나면 삭제(장소 6개 정리 확인)
+  - 같은 날 구글 키의 **무료 데모 일일 할당량(Maps JavaScript 2D)이 소진**되어 실제 구글 타일이 뜨지 않는 시간대에는, `AUTOMAP_STUB_GOOGLE=1`(구글 JS API 응답을 최소 스텁으로 대체)로 **구글맵을 골랐을 때의 동작(자동 선택·핀·줌 유지)** 을 결정적으로 확인했고, 실네트워크 실행에서는 **할당량 실패 → 기본 지도 폴백**이 설계대로 동작함을 확인했다
+- 회귀: `verify:ui` 42/42 · `verify:qa` 49/49 · `verify:pages` 44/44 · `verify:maplink` 11/11 · `verify:mapzoom` 14/14(구글 전용 3단계는 할당량 소진으로 생략) · `verify:kakao` 19/19
+- 스크린샷: `auto_map_domestic.png`(국내 Day 3택) · `auto_map_overseas.png`(해외 Day 자동) · `auto_map_mixed.png`(혼합 Day) · `kakao_timeline_korea.png` · `kakao_picker.png`
+
 ### v9.7 — 지도 확대 원복 버그 수정 + 「지도에서 장소 선택」 구글맵·POI (2026-12-01)
 사용자 지시: **"지도에서 확대하면 확대 크기에서 다시 원복되는 오류를 고쳐줘. 타임라인 지도뿐 아니라 일정 장소 추가·공동보관함의 「지도에서 선택」에서도 [기본 지도 | 구글맵] 전환이 되고, 구글맵에서 확대해 POI(가게/명소)나 아무 지점을 누르면 장소명·주소·좌표가 자동으로 채워져야 해"**
 
@@ -354,7 +382,7 @@ work/moaplan/
 | 「지도에서 장소 선택」 구글맵 | `MapPickerSheet` 안 지도 위에 **[기본 지도 | 구글맵]** 탭(`MapProviderSwitch`, 타임라인 지도와 같은 선택값 공유). 지도 하단 문구도 제공자에 맞게(© OpenStreetMap / © Google) |
 | POI 선택 | `GoogleMapView` — `clickableIcons: true`, 클릭 이벤트의 `event.placeId` → `event.stop()`(기본 정보창 차단) → `PlacesService.getDetails`(이름·주소·좌표) → 실패하면 **Google Geocoder 역지오코딩 → OSM Nominatim** 폴백. 선택하면 이름·주소·좌표·placeId(`data-picked-place-id`)가 시트에 채워지고 시간 미정/시간 입력과 함께 바로 저장 |
 | 역지오코딩 | `lib/geocode.ts` 에 `reverseGoogle()`(도로명 주소 조합) + `reverseGeocode()`(구글맵 준비 시 구글 → OSM) 추가. 임의 지점 클릭도 같은 경로 |
-| 카카오맵 탭 (v9.8, 키 연결 완료) | `KakaoMapView` + `[기본 지도 | 구글맵 | 카카오맵]` 3택 스위치. `autoload=false` + `kakao.maps.load()` 로더, 클릭 → `coord2Address` 역지오코딩(도로명·건물명), 핀은 `CustomOverlay`, 동선은 `Polyline`, 같은 줌 유지 규칙 적용. 앱 `모아플랜`(1673931) 의 JavaScript 키 + SDK 도메인 + 카카오맵 사용 ON 으로 **실제 동작**하며, 국내 일정에서 타일·핀·동선·역지오코딩이 확인됐다. 카카오맵은 **국내 지도만** 제공하므로 국외 일정에는 안내 문구(`data-testid="kakao-overseas-notice"`)를 띄운다 |
+| 카카오맵 탭 (v9.8, 키 연결 완료) | `KakaoMapView` + `[기본 지도 | 구글맵 | 카카오맵]` 3택 스위치. `autoload=false` + `kakao.maps.load()` 로더, 클릭 → `coord2Address` 역지오코딩(도로명·건물명), 핀은 `CustomOverlay`, 동선은 `Polyline`, 같은 줌 유지 규칙 적용. 앱 `모아플랜`(1673931) 의 JavaScript 키 + SDK 도메인 + 카카오맵 사용 ON 으로 **실제 동작**하며, 국내 일정에서 타일·핀·동선·역지오코딩이 확인됐다. 카카오맵은 **국내 지도만** 제공하므로 v9.9 부터는 국외 좌표가 있는 Day 에서 카카오 탭 자체가 사라지고 구글맵으로 자동 전환되며, 국내 지도에서 사용자가 직접 국외로 끌어 이동한 경우에만 안내 문구(`data-testid="kakao-overseas-notice"`)를 띄운다 |
 | 검증 훅 | 지도 컨테이너에 `data-map-zoom`·`data-map-center`·`data-map-user-adjusted` 를 노출해 Playwright 가 실제 줌 레벨을 읽는다(구글맵은 POI 를 canvas 에 그려 DOM 로 집을 수 없어 클릭 이벤트를 지도 인스턴스로 흘려 POI 경로를 검증) |
 
 검증(2026-12-01):
@@ -866,6 +894,7 @@ Supabase → Authentication → Sign In / Providers → **Anonymous sign-ins** �
 | `npx tsc --noEmit` | ✅ 오류 0 |
 | `npm run build` | ✅ 성공 (dist 생성) |
 | Playwright 화면 검증 (`verify:ui`) | ✅ **42개 시나리오 통과** · 콘솔/페이지 오류 0 · 실패 요청 0 |
+| 국내·해외 자동 지도 E2E (`verify:automap`, v9.9) | ✅ **실네트워크 32/32 · 구글 스텁 33/33 통과** — 국내 Day 3택/카카오 렌더, 해외·혼합 Day 자동 구글(탭 숨김·배지), Day 전환 자동/복원, 구글맵 확대 줌 유지, 구글 실패 시 기본 지도 폴백 |
 | 지도 확대·POI E2E (`verify:mapzoom`, v9.7) | ✅ **15/15 통과** — 확대 후 핀 클릭·드래그·리렌더·지도 클릭에도 줌 유지, Day 전환만 재맞춤, 장소 선택 구글맵 전환·POI/임의 지점 자동 입력 |
 | 신규 기능 E2E (`verify:maplink`, v9.6) | ✅ **11/11 통과** — 시간 미정 추가(맨 뒤·토스트·배지)·수정에서 시간 입력·카카오/구글 공유 링크 자동 채움·네이버/카카오/구글 열기 버튼·지도 4택 시트·알 수 없는 링크 안내 |
 | GitHub Pages 배포 검증 (`verify:pages`) | ✅ **43개 시나리오 통과** — 실제 지도 타일·번호 핀·동선, 타일 실패 폴백, 지도에서 장소 추가, 공유 초대·참여 확인 반영, 투표(복수·마감·1인 1표), 퍼가기 검색/필터/정렬, 보관함 지도 핀→일정 이동 |
