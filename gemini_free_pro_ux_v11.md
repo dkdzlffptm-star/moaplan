@@ -155,7 +155,7 @@
 - 라이브 무료·PRO **계정을 따로** 만든 분리 점검 `_v12-dual-check.mjs` **11/11**:
   - FREE: 일정 진입, 포토북 `무료로 일정당 30장까지`, PRO 무제한 배지 없음, PRO 상태 카드 없음, 게스트 저장 경고, PRO 모달 체험 CTA.
   - PRO: 마이 상태 카드, `결제 없음·체험 종료 예정`, `베타 체험 끄기`, 포토북 `PRO 무제한 · 고화질`, 빈 포토북의 PRO 안내.
-- 최종 라이브 번들 `index-BkN8zBZJ.js`(앱 0.3.1 · v12.1).
+- 최종 라이브 번들 `index-BeeQHUFw.js`(앱 0.3.1 · v12.1).
 - 게스트 Google 연결: Supabase `security_manual_linking_enabled=false`라 CTA가 무반응이던 것을 **프로젝트 Auth 설정에서 manual linking 활성화**로 고쳤고, 실제로 `accounts.google.com` 동의 화면으로 이동하는 것까지 확인(같은 사용자 ID에 연결되어 데이터 유지).
 - 테스트 계정 정리: 이번 실행이 만든 게스트는 모두 `delete_my_account`로 삭제(204). DB `users` 9명은 12/01 이전 계정 그대로이고, 12/02 생성 계정은 0명. 기존 12/01 QA 계정은 건드리지 않음.
 - 남은 외부 이슈: 라이브 콘솔에 `Google Maps Demo Key limit reached`(일일 쿼터)가 뜬다. 앱 코드가 아니라 키 쿼터 문제이며, 카카오/Leaflet 폴백으로 지도는 계속 뜬다. `Uncaught (in promise) TypeError: IntersectionObserver ...`는 서드파티(지도 SDK 추정)에서 나오며 기능 동작에는 영향 없음(재현 시 별도 조사 필요).
