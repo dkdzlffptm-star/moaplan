@@ -280,6 +280,39 @@ export interface PlanItem {
   closed_day: string;
   /** 예약 바우처 지갑 */
   voucher: Voucher | null;
+  /** 상호가 없는 위치에 남기는 메모 핀(📝) — 지도에 점선 번호 대신 메모 핀으로 표시 */
+  memo_pin?: boolean;
+  /** 항공편 카드에서 자동 추가된 공항 일정이면 그 카드 id (중복 방지 키) */
+  flight_id?: string | null;
+  /** dep = 출발 공항, arr = 도착 공항 */
+  flight_leg?: 'dep' | 'arr' | null;
+}
+
+/** 지도에 없는 나만의 장소(카페·맛집·숙소 등) — 사용자별 저장 */
+export interface SavedPlace {
+  id: string;
+  user_id: string;
+  name: string;
+  category: ItemCategory;
+  memo: string;
+  address: string;
+  /** 현지어 주소(기사님께 보여주기) */
+  local_address?: string;
+  region: string;
+  lat: number | null;
+  lng: number | null;
+  created_at: string;
+}
+
+export interface NewSavedPlace {
+  name: string;
+  category: ItemCategory;
+  memo?: string;
+  address?: string;
+  local_address?: string;
+  region?: string;
+  lat?: number | null;
+  lng?: number | null;
 }
 
 export interface Expense {
@@ -319,6 +352,11 @@ export interface NewPlanItem {
   lng?: number | null;
   open_hours?: string;
   closed_day?: string;
+  /** 메모 핀(상호 없는 위치 메모) 여부 */
+  memo_pin?: boolean;
+  /** 항공편 카드에서 자동 추가되는 공항 일정 표식 */
+  flight_id?: string | null;
+  flight_leg?: 'dep' | 'arr' | null;
 }
 
 export interface GeneratedItem {

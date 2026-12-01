@@ -1,0 +1,27 @@
+{
+ "base": "http://127.0.0.1:4173",
+ "name": "v11테스터125932",
+ "at": "2026-12-01T13:00:33.425Z",
+ "results": [
+  {
+   "step": "게스트 로그인·프로필 설정",
+   "ok": true,
+   "detail": "v11테스터125932"
+  },
+  {
+   "step": "여행 일정 생성(2일, 오사카)",
+   "ok": true,
+   "detail": "a1c66314-6c54-494b-8348-b4c203c41a13"
+  },
+  {
+   "step": "예외",
+   "ok": false,
+   "detail": "locator.waitFor: Timeout 15000ms exceeded."
+  },
+  {
+   "step": "정리 · 테스트 게스트 계정 삭제(일정·저장 장소 cascade)",
+   "ok": true,
+   "detail": "HTTP 204"
+  }
+ ]
+}

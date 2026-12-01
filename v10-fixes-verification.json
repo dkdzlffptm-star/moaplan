@@ -1,0 +1,42 @@
+{
+  "name": "v10-fixes",
+  "at": "2026-12-01T11:51:57.183Z",
+  "results": [
+    {
+      "step": "① 신규 계정 · 보관함 보드 0개",
+      "ok": true,
+      "detail": "boards=0"
+    },
+    {
+      "step": "② 국내 임의 장소 키워드 검색 · 결과 표시",
+      "ok": true,
+      "detail": "결과 3건 · 카카오 표기=true"
+    },
+    {
+      "step": "② 카카오 키워드 검색이 1순위로 쓰임",
+      "ok": true,
+      "detail": "📌 어니언왁싱 압구정점 서울 강남구 압구정로34길 11 카카오 🍜 세븐패티버거 압구정로데오점 서울 강남구 선릉로 815 카카오 ☕ 어니언 성수 서울 성동구 아"
+    },
+    {
+      "step": "① 보관함 첫 저장 · 시트 닫힘 + 목록 반영",
+      "ok": true,
+      "detail": "시트 닫힘=true · 저장 1건 · 이름=\"어니언왁싱 압구정점\""
+    },
+    {
+      "step": "① 보드 0개 → 기본 보관함 자동 생성",
+      "ok": true,
+      "detail": "보드 1개 · [{\"name\":\"내 보관함\"}]"
+    },
+    {
+      "step": "① 저장된 장소가 카드로 보임(무반응 아님)",
+      "ok": true,
+      "detail": "공동 던져두기 보드 커플·친구와 릴스·맛집을 함께 쌓고 바로 코스로 조합 지도에서 추가 던져두기 🔒 내 보관함 + 새 보드 참여 멤버: 나 보드 초대 전체 강남"
+    },
+    {
+      "step": "검증 스크립트 실행",
+      "ok": false,
+      "detail": "TimeoutError: locator.click: Timeout 20000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: /새 일정/ }).first()\n"
+    }
+  ],
+  "consoleErrors": []
+}

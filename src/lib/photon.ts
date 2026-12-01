@@ -1,0 +1,330 @@
+import type { ItemCategory } from '../types';
+
+/**
+ * Photon(photon.komoot.io) 무료 글로벌 장소 검색.
+ *
+ * - API 키가 필요 없고 CORS 를 허용해 브라우저에서 바로 부를 수 있다.
+ * - OpenStreetMap 데이터를 미리 인덱싱해 Nominatim 보다 응답이 빠르고, 오타·부분어에도 잘 맞는다.
+ * - 해외 도시·관광지·맛집·숙소를 한국어로 검색해도 결과가 나오도록,
+ *   자주 가는 해외 지명의 한국어 → 영문 표기 사전을 함께 적용한다.
+ *   (예: "오사카 도톤보리" → "Osaka Dotonbori")
+ *
+ * Photon 은 초당 1회 수준의 예절 사용을 권장하므로 호출 간격을 두고,
+ * 같은 검색어는 10분간 캐시해 타이핑마다 서버를 두드리지 않는다.
+ */
+export interface PhotonResult {
+  id: string;
+  name: string;
+  address: string;
+  lat: number;
+  lng: number;
+  source: 'photon';
+  category?: ItemCategory;
+}
+
+const ENDPOINT = 'https://photon.komoot.io/api/';
+const MIN_INTERVAL_MS = 1100;
+const CACHE_TTL_MS = 10 * 60 * 1000;
+
+const cache = new Map<string, { at: number; rows: PhotonResult[] }>();
+let lastCallAt = 0;
+let chain: Promise<unknown> = Promise.resolve();
+
+function sleep(ms: number) {
+  return new Promise<void>((resolve) => {
+    window.setTimeout(resolve, ms);
+  });
+}
+
+/** Photon 호출을 한 줄로 세워 최소 간격을 지킨다(동시 타이핑·여러 시트 대비). */
+function throttle<T>(task: () => Promise<T>): Promise<T> {
+  const run = chain.then(async () => {
+    const wait = MIN_INTERVAL_MS - (Date.now() - lastCallAt);
+    if (wait > 0) await sleep(wait);
+    lastCallAt = Date.now();
+    return task();
+  });
+  chain = run.catch(() => undefined);
+  return run;
+}
+
+/**
+ * 해외 지명·명소의 한국어 표기 → 검색용 영문 표기.
+ * 완벽한 번역기가 아니라, 한국어로 입력해도 해외 결과가 나오게 하는 최소 사전이다.
+ * (사전에 없으면 원문 그대로 검색하고, Nominatim 폴백이 다시 한 번 시도한다.)
+ */
+export const KO_TO_EN_PLACES: Record<string, string> = {
+  // 도시·지역
+  오사카: 'Osaka',
+  도쿄: 'Tokyo',
+  교토: 'Kyoto',
+  나라: 'Nara',
+  고베: 'Kobe',
+  후쿠오카: 'Fukuoka',
+  오키나와: 'Okinawa',
+  삿포로: 'Sapporo',
+  하코다테: 'Hakodate',
+  나고야: 'Nagoya',
+  요코하마: 'Yokohama',
+  가마쿠라: 'Kamakura',
+  하카타: 'Hakata',
+  벳푸: 'Beppu',
+  유후인: 'Yufuin',
+  구마모토: 'Kumamoto',
+  가고시마: 'Kagoshima',
+  마쓰야마: 'Matsuyama',
+  다카마쓰: 'Takamatsu',
+  히로시마: 'Hiroshima',
+  긴자: 'Ginza',
+  시부야: 'Shibuya',
+  신주쿠: 'Shinjuku',
+  아사쿠사: 'Asakusa',
+  우메다: 'Umeda',
+  난바: 'Namba',
+  하라주쿠: 'Harajuku',
+  아키하바라: 'Akihabara',
+  롯폰기: 'Roppongi',
+  이케부쿠로: 'Ikebukuro',
+  도톤보리: 'Dotonbori',
+  신사이바시: 'Shinsaibashi',
+  덴노지: 'Tennoji',
+  기온: 'Gion',
+  아라시야마: 'Arashiyama',
+  후시미: 'Fushimi',
+  방콕: 'Bangkok',
+  치앙마이: 'Chiang Mai',
+  푸켓: 'Phuket',
+  파타야: 'Pattaya',
+  코사무이: 'Koh Samui',
+  다낭: 'Da Nang',
+  호이안: 'Hoi An',
+  하노이: 'Hanoi',
+  호치민: 'Ho Chi Minh City',
+  나트랑: 'Nha Trang',
+  달랏: 'Da Lat',
+  푸꾸옥: 'Phu Quoc',
+  하롱베이: 'Ha Long Bay',
+  싱가포르: 'Singapore',
+  타이베이: 'Taipei',
+  가오슝: 'Kaohsiung',
+  타이중: 'Taichung',
+  홍콩: 'Hong Kong',
+  마카오: 'Macau',
+  세부: 'Cebu',
+  보라카이: 'Boracay',
+  칼리보: 'Kalibo',
+  마닐라: 'Manila',
+  팔라완: 'Palawan',
+  엘니도: 'El Nido',
+  괌: 'Guam',
+  사이판: 'Saipan',
+  하와이: 'Hawaii',
+  호놀룰루: 'Honolulu',
+  발리: 'Bali',
+  자카르타: 'Jakarta',
+  코타키나발루: 'Kota Kinabalu',
+  쿠알라룸푸르: 'Kuala Lumpur',
+  파리: 'Paris',
+  런던: 'London',
+  로마: 'Rome',
+  밀라노: 'Milan',
+  베네치아: 'Venice',
+  베니스: 'Venice',
+  피렌체: 'Florence',
+  바르셀로나: 'Barcelona',
+  마드리드: 'Madrid',
+  프라하: 'Prague',
+  비엔나: 'Vienna',
+  베를린: 'Berlin',
+  암스테르담: 'Amsterdam',
+  취리히: 'Zurich',
+  이스탄불: 'Istanbul',
+  두바이: 'Dubai',
+  뉴욕: 'New York',
+  로스앤젤레스: 'Los Angeles',
+  샌프란시스코: 'San Francisco',
+  시애틀: 'Seattle',
+  시카고: 'Chicago',
+  라스베이거스: 'Las Vegas',
+  밴쿠버: 'Vancouver',
+  토론토: 'Toronto',
+  시드니: 'Sydney',
+  멜버른: 'Melbourne',
+  오클랜드: 'Auckland',
+  카이로: 'Cairo',
+  케이프타운: 'Cape Town',
+  상파울루: 'Sao Paulo',
+  // 명소
+  에펠탑: 'Eiffel Tower',
+  루브르: 'Louvre Museum',
+  개선문: 'Arc de Triomphe',
+  몽생미셸: 'Mont Saint-Michel',
+  도쿄타워: 'Tokyo Tower',
+  도쿄스카이트리: 'Tokyo Skytree',
+  센소지: 'Senso-ji',
+  후지산: 'Mount Fuji',
+  유니버설스튜디오: 'Universal Studios',
+  디즈니랜드: 'Disneyland',
+  디즈니씨: 'Tokyo DisneySea',
+  오사카성: 'Osaka Castle',
+  금각사: 'Kinkaku-ji',
+  은각사: 'Ginkaku-ji',
+  청수사: 'Kiyomizu-dera',
+  도리이: 'Torii',
+  마리나베이샌즈: 'Marina Bay Sands',
+  센토사: 'Sentosa',
+  타이베이101: 'Taipei 101',
+  빅토리아피크: 'Victoria Peak',
+  그랜드캐니언: 'Grand Canyon',
+  타임스퀘어: 'Times Square',
+  자유의여신상: 'Statue of Liberty',
+  콜로세움: 'Colosseum',
+  사그라다파밀리아: 'Sagrada Familia',
+  스톤헨지: 'Stonehenge',
+  오페라하우스: 'Sydney Opera House',
+};
+
+/** "오사카 도톤보리 맛집" → "Osaka Dotonbori 맛집" 처럼 아는 지명만 영문으로 바꾼다. */
+export function toLatinQuery(query: string): string {
+  const tokens = query.trim().split(/\s+/);
+  const mapped = tokens.map((token) => {
+    const clean = token.replace(/[^\uAC00-\uD7A3a-zA-Z0-9]/g, '');
+    if (!clean) return token;
+    const hit = KO_TO_EN_PLACES[clean];
+    return hit ?? token;
+  });
+  const changed = mapped.some((token, idx) => token !== tokens[idx]);
+  return changed ? mapped.join(' ') : query.trim();
+}
+
+const CATEGORY_BY_OSM: Record<string, ItemCategory> = {
+  restaurant: 'food',
+  fast_food: 'food',
+  food_court: 'food',
+  biergarten: 'food',
+  pub: 'food',
+  bar: 'food',
+  cafe: 'cafe',
+  ice_cream: 'cafe',
+  bakery: 'cafe',
+  hotel: 'stay',
+  hostel: 'stay',
+  guest_house: 'stay',
+  motel: 'stay',
+  apartment: 'stay',
+  resort: 'stay',
+  chalet: 'stay',
+  attraction: 'sight',
+  viewpoint: 'sight',
+  museum: 'sight',
+  gallery: 'sight',
+  zoo: 'sight',
+  theme_park: 'sight',
+  artwork: 'sight',
+  station: 'move',
+  aerodrome: 'move',
+  bus_station: 'move',
+  ferry_terminal: 'move',
+};
+
+function categoryOf(props: Record<string, unknown>): ItemCategory {
+  const value = String(props.osm_value ?? '');
+  if (CATEGORY_BY_OSM[value]) return CATEGORY_BY_OSM[value];
+  const tourism = String(props.osm_key ?? '') === 'tourism' ? value : '';
+  if (tourism === 'hotel') return 'stay';
+  return 'etc';
+}
+
+function rowOf(feature: {
+  properties?: Record<string, unknown>;
+  geometry?: { coordinates?: number[] };
+}): PhotonResult | null {
+  const coords = feature.geometry?.coordinates;
+  if (!Array.isArray(coords) || coords.length < 2) return null;
+  const lng = Number(coords[0]);
+  const lat = Number(coords[1]);
+  if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+  const props = feature.properties ?? {};
+  const name =
+    String(props.name ?? '').trim() ||
+    String(props.street ?? '').trim() ||
+    String(props.city ?? '').trim();
+  if (!name) return null;
+  const street = [props.street, props.housenumber].filter(Boolean).join(' ').trim();
+  const address = [street, props.district, props.city, props.state, props.country]
+    .map((part) => String(part ?? '').trim())
+    .filter(Boolean)
+    .filter((part, idx, arr) => arr.indexOf(part) === idx)
+    .join(', ');
+  return {
+    id: `photon_${String(props.osm_type ?? 'n')}${String(props.osm_id ?? `${lat}_${lng}`)}`,
+    name,
+    address: address || name,
+    lat,
+    lng,
+    source: 'photon',
+    category: categoryOf(props),
+  };
+}
+
+async function fetchPhoton(q: string, center?: { lat: number; lng: number }, signal?: AbortSignal) {
+  const params = new URLSearchParams({ q, limit: '8', lang: 'en' });
+  if (center) {
+    params.set('lat', String(center.lat));
+    params.set('lon', String(center.lng));
+  }
+  const res = await fetch(`${ENDPOINT}?${params.toString()}`, {
+    signal,
+    headers: { Accept: 'application/json' },
+  });
+  if (!res.ok) return [];
+  const body = (await res.json()) as { features?: unknown };
+  if (!Array.isArray(body.features)) return [];
+  return body.features
+    .map((feature) => rowOf(feature as { properties?: Record<string, unknown>; geometry?: { coordinates?: number[] } }))
+    .filter((row): row is PhotonResult => Boolean(row));
+}
+
+/**
+ * 해외·전 세계 장소 검색. 한국어 검색어는 영문 표기로 바꿔 한 번 더 찾고,
+ * 두 결과를 합쳐 중복을 제거한다.
+ */
+export async function searchPhoton(
+  query: string,
+  center?: { lat: number; lng: number },
+  timeoutMs = 6000,
+): Promise<PhotonResult[]> {
+  const q = query.trim();
+  if (q.length < 2) return [];
+  const latin = toLatinQuery(q);
+  const cacheKey = `${q}|${latin}|${center ? `${center.lat.toFixed(2)},${center.lng.toFixed(2)}` : ''}`;
+  const hit = cache.get(cacheKey);
+  if (hit && Date.now() - hit.at < CACHE_TTL_MS) return hit.rows;
+
+  const controller = new AbortController();
+  const timer = window.setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const rows = await throttle(async () => {
+      const first = await fetchPhoton(q, center, controller.signal).catch(() => []);
+      if (first.length > 0 || latin === q) return first;
+      return fetchPhoton(latin, center, controller.signal).catch(() => []);
+    });
+    const mixed = await (async () => {
+      // 1차 결과가 적으면(2건 미만) 번역어로 한 번 더 보강한다.
+      if (rows.length >= 2 || latin === q) return rows;
+      const extra = await throttle(() => fetchPhoton(latin, center, controller.signal).catch(() => []));
+      return [...rows, ...extra];
+    })();
+    const seen = new Set<string>();
+    const unique = mixed.filter((row) => {
+      const key = `${row.lat.toFixed(4)},${row.lng.toFixed(4)},${row.name}`;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+    cache.set(cacheKey, { at: Date.now(), rows: unique });
+    return unique;
+  } finally {
+    window.clearTimeout(timer);
+  }
+}

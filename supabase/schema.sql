@@ -210,6 +210,38 @@ alter table public.plan_items add column if not exists closed_day text not null 
 alter table public.stash_items add column if not exists lat double precision;
 alter table public.stash_items add column if not exists lng double precision;
 alter table public.plan_items add column if not exists voucher jsonb;
+alter table public.plan_items add column if not exists memo_pin boolean not null default false;
+alter table public.plan_items add column if not exists flight_id text;
+alter table public.plan_items add column if not exists flight_leg text check (flight_leg in ('dep', 'arr'));
+create unique index if not exists plan_items_flight_leg_uidx
+  on public.plan_items (plan_id, flight_id, flight_leg) where flight_id is not null;
+
+-- 7. saved_places : 지도에 없는 나만의 장소(사용자별)
+create table if not exists public.saved_places (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references public.users (id) on delete cascade,
+  name text not null,
+  category text not null default 'etc'
+    check (category in ('food', 'cafe', 'stay', 'move', 'sight', 'etc')),
+  memo text not null default '',
+  address text not null default '',
+  local_address text not null default '',
+  region text not null default '',
+  lat double precision,
+  lng double precision,
+  created_at timestamptz not null default now()
+);
+create index if not exists saved_places_user_idx on public.saved_places (user_id, created_at desc);
+alter table public.saved_places enable row level security;
+drop policy if exists "saved_places_select" on public.saved_places;
+create policy "saved_places_select" on public.saved_places for select using (user_id = auth.uid());
+drop policy if exists "saved_places_insert" on public.saved_places;
+create policy "saved_places_insert" on public.saved_places for insert with check (user_id = auth.uid());
+drop policy if exists "saved_places_update" on public.saved_places;
+create policy "saved_places_update" on public.saved_places for update using (user_id = auth.uid()) with check (user_id = auth.uid());
+drop policy if exists "saved_places_delete" on public.saved_places;
+create policy "saved_places_delete" on public.saved_places for delete using (user_id = auth.uid());
+grant select, insert, update, delete on public.saved_places to anon, authenticated;
 alter table public.expenses add column if not exists category text not null default 'etc';
 -- v6~v8에서 추가된 앱 필드 (현지어 주소·차등 정산·환율 스냅샷·포토북 대표사진)
 alter table public.plans add column if not exists cover_photo_id text;

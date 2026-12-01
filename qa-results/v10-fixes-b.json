@@ -1,0 +1,72 @@
+{
+ "name": "v10-fixes-b",
+ "at": "2026-12-01T12:23:54.529Z",
+ "results": [
+  {
+   "step": "③ A · 초대용 일정 생성",
+   "ok": true,
+   "detail": "818fa5d3-1588-4e65-85b7-a13a0157e36b"
+  },
+  {
+   "step": "⑤ 초대 검색 결과에 `닉네임 (@아이디)` 표기",
+   "ok": true,
+   "detail": "게 게스트19455 (@v10guest19455) 닉네임이 같아도 @아이디로 구분해요 초대"
+  },
+  {
+   "step": "③ A · @아이디 초대 발송",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "③ B 홈 · 새로고침 없이 초대 카드 표시(Realtime)",
+   "ok": true,
+   "detail": "0초"
+  },
+  {
+   "step": "③ 초대 수락 → 일정 입장",
+   "ok": true,
+   "detail": "✈️ v10 초대실시간 19455 12.2 (수) ~ 12.3 (목) · 1박 2일 초대19455 @v10host19455님이"
+  },
+  {
+   "step": "④ 해외 일정 생성",
+   "ok": true,
+   "detail": "7bc9f465-41cb-4eda-9824-792165372216"
+  },
+  {
+   "step": "④ 일정 통화 JPY·환율 9.4",
+   "ok": true,
+   "detail": "[{\"currency\":\"JPY\",\"exchange_rate\":\"9.4000\"}]"
+  },
+  {
+   "step": "④ 지출 입력 · 현지 통화 ↔ 원화 토글 노출",
+   "ok": true,
+   "detail": "¥ JPY 현지 통화 ₩ KRW 원화"
+  },
+  {
+   "step": "④ 현지 통화 입력 → 원화 환산·1인당 프리뷰",
+   "ok": true,
+   "detail": "= 약 1,504,000원 · 1인당 1,504,000원 160,000 JPY · 1 JPY = 9.4원 · 정산은 원화로 합산돼요"
+  },
+  {
+   "step": "④ 원화 토글 · 원화 그대로 정산 안내",
+   "ok": true,
+   "detail": "원화 그대로 정산해요 · 1인당 160,000원"
+  },
+  {
+   "step": "④ 정산 합산이 원화 기준으로 저장",
+   "ok": true,
+   "detail": "{\"amount\":1504000,\"original_amount\":\"160000\",\"original_currency\":\"JPY\",\"applied_rate\":\"9.4\"}"
+  },
+  {
+   "step": "④ 화면 총액이 1,504,000원",
+   "ok": true,
+   "detail": "v10 통화토글 19455 12.2 (수) ~ 12.3 (목) · 1박 2일 PDF 공유 오사카 · 내 일정 약속 라이브 여행"
+  },
+  {
+   "step": "정리 · 테스트 계정·일정·보관함 삭제 후 원상 복구",
+   "ok": true,
+   "detail": "before={\"auth_users\":9,\"users\":9,\"plans\":11,\"stash_items\":0} after={\"auth_users\":9,\"users\":9,\"plans\":11,\"stash_items\":0}"
+  }
+ ],
+ "consoleErrors": []
+}

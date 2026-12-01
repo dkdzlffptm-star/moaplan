@@ -3,6 +3,7 @@ import { Hand, Lock, Map as MapIcon, Plus } from 'lucide-react';
 import type { Plan, PlanItem } from '../../types';
 import { coordOf, dayDistanceKm, distanceLabel, haversineKm } from '../../lib/geo';
 import { MapView } from '../map/MapView';
+import { MapResizeHandle, useMapHeight } from '../map/MapResizeHandle';
 import { MapProviderSwitch } from '../map/MapProviderSwitch';
 import { MapAutoNotice } from '../map/MapAutoNotice';
 import type { MapMarker } from '../map/LeafletMap';
@@ -42,6 +43,8 @@ export function RouteMap({
   const [activeMap, setActiveMap] = useState<MapChoice | null>(null);
   const totalKm = useMemo(() => dayDistanceKm(plan, items), [plan, items]);
   const [locked, setLocked] = useState(true);
+  /** 손가락·마우스로 조절한 지도 높이 — 기기에 저장돼 다음에도 그대로다. */
+  const [mapHeight, setMapHeight, resetMapHeight] = useMapHeight('moaplan.mapHeight.route', 226);
 
   const { markers, route, offMap } = useMemo(() => {
     if (items.length === 0) {
@@ -54,15 +57,19 @@ export function RouteMap({
     const visible = rows.filter((row) => row.km <= 30);
     const keep = visible.length >= 2 ? visible : rows;
     return {
-      markers: keep.map((row) => ({
-        id: items[row.idx].id,
-        lat: row.lat,
-        lng: row.lng,
-        index: row.idx + 1,
-        title: items[row.idx].title,
-        sub: `${timeText(items[row.idx].time)} · ${items[row.idx].memo || items[row.idx].address || trText('메모 없음', 'No note')}`,
-        tone: 'brand' as const,
-      })),
+      markers: keep.map((row) => {
+        const item = items[row.idx];
+        const memoPin = Boolean(item.memo_pin);
+        return {
+          id: item.id,
+          lat: row.lat,
+          lng: row.lng,
+          // 메모 핀은 번호 대신 📝 로 표시해 '장소'와 구분한다.
+          ...(memoPin ? { label: '📝', tone: 'memo' as const } : { index: row.idx + 1, tone: 'brand' as const }),
+          title: item.title,
+          sub: `${timeText(item.time)} · ${item.memo || item.address || trText('메모 없음', 'No note')}`,
+        };
+      }),
       route: keep.map((row) => ({ lat: row.lat, lng: row.lng })),
       offMap: rows.filter((row) => row.km > 30),
     };
@@ -112,7 +119,7 @@ export function RouteMap({
             zoom={14}
             markers={markers}
             route={route}
-            height={226}
+            height={mapHeight}
             label={trText('Day {n} 이동 동선 지도', 'Day {n} route map', { n: day })}
             fit="markers"
             viewResetKey={`day-${day}`}
@@ -139,8 +146,14 @@ export function RouteMap({
             {locked ? trText('지도 조작', 'Pan map') : trText('이동 잠금', 'Lock map')}
           </button>
           </div>
+          <MapResizeHandle
+            height={mapHeight}
+            onHeight={setMapHeight}
+            onReset={resetMapHeight}
+            testId="route-map-resize"
+          />
           <p className="border-t border-[#F2F4F6] px-3 py-1.5 text-[10px] text-ink-faint">
-            {trText('번호 핀을 누르면 장소 정보가 보여요 · 거리·시간은 직선거리 기준 예상치예요', 'Tap a numbered pin for place details · distances are straight-line estimates')}
+            {trText('번호 핀을 누르면 장소 정보가 보여요 · 📝는 메모 핀 · 거리는 직선거리 예상치예요', 'Tap a numbered pin for details · 📝 marks a memo pin · distances are straight-line estimates')}
             {canSwitchMap && !overseas
               ? trText(
                   ' · 기본 지도는 OpenStreetMap, 구글맵·카카오맵은 각 서비스 기준이에요',

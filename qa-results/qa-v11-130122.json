@@ -1,0 +1,37 @@
+{
+ "base": "http://127.0.0.1:4173",
+ "name": "v11테스터130122",
+ "at": "2026-12-01T13:02:09.928Z",
+ "results": [
+  {
+   "step": "게스트 로그인·프로필 설정",
+   "ok": true,
+   "detail": "v11테스터130122"
+  },
+  {
+   "step": "여행 일정 생성(2일, 오사카)",
+   "ok": true,
+   "detail": "d09596a3-c34b-4734-95b6-ecdf20696d1f"
+  },
+  {
+   "step": "⑤ 해외 장소 검색(한국어 \"도톤보리\") 결과",
+   "ok": true,
+   "detail": "2건 · 📸 도톤보리 일본 오사카시 주오구 도톤보리 추천"
+  },
+  {
+   "step": "⑤ 검색 결과 선택 → 이름·좌표 자동 채움",
+   "ok": true,
+   "detail": "도톤보리"
+  },
+  {
+   "step": "예외",
+   "ok": false,
+   "detail": "locator.click: Timeout 30000ms exceeded."
+  },
+  {
+   "step": "정리 · 테스트 게스트 계정 삭제(일정·저장 장소 cascade)",
+   "ok": true,
+   "detail": "HTTP 204"
+  }
+ ]
+}

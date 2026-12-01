@@ -8,6 +8,8 @@ import type {
   PlanItem,
   PlanNotice,
   PublicTemplate,
+  SavedPlace,
+  NewSavedPlace,
   SettledTransfer,
   ShareGuest,
   StashBoard,
@@ -86,6 +88,7 @@ interface DemoState {
   liked: string[];
   boards: StashBoard[];
   stashes: StashItem[];
+  savedPlaces: SavedPlace[];
   templates: PublicTemplate[];
   notices: PlanNotice[];
   noticeChecks: NoticeCheck[];
@@ -104,6 +107,7 @@ function emptyState(): DemoState {
     liked: [],
     boards: [],
     stashes: [],
+    savedPlaces: [],
     templates: [],
     notices: [],
     noticeChecks: [],
@@ -143,6 +147,9 @@ function normalizeItem(raw: PlanItem): PlanItem {
     closed_day: raw.closed_day ?? '연중무휴',
     local_address: raw.local_address ?? '',
     voucher: raw.voucher ?? null,
+    memo_pin: Boolean(raw.memo_pin),
+    flight_id: raw.flight_id ?? null,
+    flight_leg: raw.flight_leg ?? null,
   };
 }
 
@@ -198,6 +205,15 @@ function readState(): DemoState {
       noticeChecks: parsed.noticeChecks ?? [],
       boards: parsed.boards ?? [],
       stashes: (parsed.stashes ?? []).map(normalizeStash),
+      savedPlaces: (parsed.savedPlaces ?? []).map((place) => ({
+        ...place,
+        memo: place.memo ?? '',
+        address: place.address ?? '',
+        local_address: place.local_address ?? '',
+        region: place.region ?? '',
+        lat: typeof place.lat === 'number' ? place.lat : null,
+        lng: typeof place.lng === 'number' ? place.lng : null,
+      })),
       templates: (parsed.templates ?? []).map((t) => ({
         ...t,
         plan: normalizePlan(t.plan),
@@ -508,6 +524,9 @@ export function createLocalBackend(): Backend {
         open_hours: input.open_hours ?? '',
         closed_day: input.closed_day ?? '연중무휴',
         voucher: null,
+        memo_pin: input.memo_pin ?? false,
+        flight_id: input.flight_id ?? null,
+        flight_leg: input.flight_leg ?? null,
       };
       writeState({ ...state, items: [...state.items, item] });
       return item;
@@ -556,6 +575,36 @@ export function createLocalBackend(): Backend {
       else liked.add(itemId);
       writeState({ ...state, items, liked: [...liked] });
       return likes;
+    },
+
+    async listSavedPlaces() {
+      const state = readState();
+      return [...(state.savedPlaces ?? [])].sort((a, b) => (a.created_at < b.created_at ? 1 : -1));
+    },
+
+    async addSavedPlace(input: NewSavedPlace) {
+      const state = readState();
+      const me = readSession();
+      const place: SavedPlace = {
+        id: uid('sp'),
+        user_id: me?.id ?? DEMO_ID,
+        name: input.name,
+        category: input.category,
+        memo: input.memo ?? '',
+        address: input.address ?? '',
+        local_address: input.local_address ?? '',
+        region: input.region ?? '',
+        lat: input.lat ?? null,
+        lng: input.lng ?? null,
+        created_at: new Date().toISOString(),
+      };
+      writeState({ ...state, savedPlaces: [place, ...(state.savedPlaces ?? [])] });
+      return place;
+    },
+
+    async deleteSavedPlace(id) {
+      const state = readState();
+      writeState({ ...state, savedPlaces: (state.savedPlaces ?? []).filter((place) => place.id !== id) });
     },
 
     async listMembers(planId) {

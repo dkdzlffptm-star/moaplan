@@ -1,0 +1,82 @@
+{
+ "name": "s4",
+ "at": "2026-12-01T11:03:16.998Z",
+ "results": [
+  {
+   "step": "무료 사용자 · 게스트 가입",
+   "ok": true,
+   "detail": "@sky99520"
+  },
+  {
+   "step": "AI 코스 생성 · 결과 표시",
+   "ok": true,
+   "detail": "29초 · Gemini 응답"
+  },
+  {
+   "step": "AI 코스 생성 · 일정 항목 렌더",
+   "ok": true,
+   "detail": "장소 목록 표시"
+  },
+  {
+   "step": "AI 코스 · 내 일정에 반영",
+   "ok": true,
+   "detail": "7c8abac3-8bf3-4dc2-888f-7b2950c82e1d"
+  },
+  {
+   "step": "무료 · 기본 PDF(인쇄 요약) 열림",
+   "ok": true,
+   "detail": "0분 내 상태 하늘99520 · 준비중 함께하는 멤버 지인에게 공유하면 약속 라이브에 실시간으로 표시돼요. 약속 상태: 준비중 → 출발함 → 도착완료 · 탭해서 바꿔요 항공편 고정"
+  },
+  {
+   "step": "무료 · 포토북에 PRO 표기",
+   "ok": true,
+   "detail": "30장"
+  },
+  {
+   "step": "무료 · 포토북 PDF 클릭 시 PRO 안내",
+   "ok": true,
+   "detail": "/ 30장 장소별로 자동 정리되는 우리만의 추억 앨범 기기에서 WebP 압축 · 용량 95% 절감 (0.0MB → 0.00MB) 무료 30장 남음 기기 저장 약 0.0MB / 4MB 사진 올리기 PDF·ZIP 저장 "
+  },
+  {
+   "step": "PRO 체험 · 포토북 PDF 잠금 해제",
+   "ok": true,
+   "detail": "PRO 안내 토스트"
+  },
+  {
+   "step": "PRO 체험 · 사진 한도 표기가 무제한으로",
+   "ok": true,
+   "detail": "무제한"
+  },
+  {
+   "step": "플랜 B · 현장 대체안 시트 열림",
+   "ok": true,
+   "detail": "어 순서 변경 약속 라이브 -15분 +15분 밀기 +30분 내 상태 하늘99520 · 준비중 함께하는 멤버 지인에게 공유하면 약속 라이브에 실시간으로 표시돼요. 약속 상태: 준비중 → 출발함 → 도착완료 · 탭해서 "
+  },
+  {
+   "step": "공유 링크 생성",
+   "ok": true,
+   "detail": "https://dkdzlffptm-star.github.io/moaplan/#/s/%EC%98%A4%EC%82%AC%EC%B9%B4-2%EB%B0%95-3%EC%9D%BC-%EC%8B%9D%EB%8F%84%EB%9D%BD-%EB%B0%8F-usj--nkhk"
+  },
+  {
+   "step": "비로그인 · 공유 페이지 열람",
+   "ok": true,
+   "detail": "모아플랜 공유된 일정 한국어 EN 로그인 ✈️ 여행 일정 오사카 2박 3일 식도락 및 USJ 여행 12.15 (화) ~ 12.17 (목) · 2"
+  },
+  {
+   "step": "비로그인 · 참여 폼 노출",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "비로그인 → 닉네임 한 줄로 일정 참여",
+   "ok": true,
+   "detail": "게스트참여99520"
+  },
+  {
+   "step": "서버 · AI 일정 + 참여자 저장",
+   "ok": true,
+   "detail": "[{\"name\":\"하늘99520\",\"role\":\"owner\"},{\"name\":\"게스트참여99520\",\"role\":\"member\"}]"
+  }
+ ],
+ "consoleErrors": []
+}

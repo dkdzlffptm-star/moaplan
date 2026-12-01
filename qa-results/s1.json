@@ -1,0 +1,127 @@
+{
+ "name": "s1",
+ "at": "2026-12-01T11:09:26.964Z",
+ "results": [
+  {
+   "step": "A · 게스트 가입 + 닉네임·@아이디 설정",
+   "ok": true,
+   "detail": "@minji99182 · ok"
+  },
+  {
+   "step": "중복 검사 · 이미 쓰는 닉네임 차단",
+   "ok": true,
+   "detail": "닉네임 경고=true"
+  },
+  {
+   "step": "중복 검사 · 이미 쓰는 @아이디 차단",
+   "ok": true,
+   "detail": "아이디 경고=true"
+  },
+  {
+   "step": "중복 검사 · 같은 값으로는 저장 버튼 잠김",
+   "ok": true,
+   "detail": "disabled=true"
+  },
+  {
+   "step": "B · 게스트 가입 + 닉네임·@아이디 설정",
+   "ok": true,
+   "detail": "@junho99182"
+  },
+  {
+   "step": "A · 국내 1박2일 일정 생성",
+   "ok": true,
+   "detail": "planId=d5e36183-df0f-4ec9-bebd-80e9e1dada11"
+  },
+  {
+   "step": "A · 빈 일정에서 지도로 첫 장소 추가",
+   "ok": true,
+   "detail": "검색 결과 선택"
+  },
+  {
+   "step": "국내 Day · [기본 지도 | 구글맵 | 카카오맵] 3택 노출",
+   "ok": true,
+   "detail": "기본 1 · 구글 1 · 카카오 1"
+  },
+  {
+   "step": "국내 Day · 해외 자동 전환 배지 없음",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "지도 탭 · 카카오맵 전환·타일 렌더",
+   "ok": true,
+   "detail": "provider=kakao · 타일 13"
+  },
+  {
+   "step": "지도 탭 · 구글맵 전환(실패 시 기본 지도 폴백)",
+   "ok": true,
+   "detail": "provider=google"
+  },
+  {
+   "step": "지도 탭 · 기본 지도 전환",
+   "ok": true,
+   "detail": "provider=basic"
+  },
+  {
+   "step": "A · @아이디로 초대 발송",
+   "ok": true,
+   "detail": "초대 발송"
+  },
+  {
+   "step": "B · 홈 초대 카드에서 수락",
+   "ok": true,
+   "detail": "✈️ 국내 1박2일 QA 99182 12.2 (수) ~ 12.3 (목) · 1박 2일 민지99182 @minji99182님이 초대했어요 거절 수락"
+  },
+  {
+   "step": "B · 수락 직후 본인 닉네임으로 명단 자동 입장(이름 다시 안 적음)",
+   "ok": true,
+   "detail": "준호99182 · 준비중"
+  },
+  {
+   "step": "A · 새로고침 후 참여자 2명 반영",
+   "ok": true,
+   "detail": "준호 표시"
+  },
+  {
+   "step": "B · 지도로 장소 추가",
+   "ok": true,
+   "detail": "남산서울타워"
+  },
+  {
+   "step": "A · B가 추가한 장소가 새로고침 없이 반영",
+   "ok": true,
+   "detail": "0초 후 표시 (실시간)"
+  },
+  {
+   "step": "B · 내 상태 1탭 변경",
+   "ok": true,
+   "detail": "준호99182 · 준비중 → 준호99182 · 출발함"
+  },
+  {
+   "step": "A · B의 상태 변경이 새로고침 없이 반영",
+   "ok": true,
+   "detail": "1초 후 표시"
+  },
+  {
+   "step": "A · 공유 링크 생성(#/s/)",
+   "ok": true,
+   "detail": "https://dkdzlffptm-star.github.io/moaplan/#/s/%EA%B5%AD%EB%82%B4-1%EB%B0%952%EC%9D%BC-qa-99182-5uvt"
+  },
+  {
+   "step": "비로그인 · 공유 링크로 일정 열람",
+   "ok": true,
+   "detail": "모아플랜 공유된 일정 한국어 EN 로그인 ✈️ 여행 일정 국내 1박2일 QA 99182 12.2 (수) ~ 12.3 (목) · 1박 2일 서울·인천 2개 장소 0"
+  },
+  {
+   "step": "비로그인 · 참여(닉네임) CTA 노출",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "서버 · 참여자 2명(owner+member) 저장",
+   "ok": true,
+   "detail": "[{\"name\":\"민지99182\",\"role\":\"owner\"},{\"name\":\"준호99182\",\"role\":\"member\"}]"
+  }
+ ],
+ "consoleErrors": []
+}

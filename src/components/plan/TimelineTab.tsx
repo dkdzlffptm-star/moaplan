@@ -134,9 +134,15 @@ function SortableItem({
           >
             <GripVertical size={15} />
           </button>
-          <span className={`chip ${meta.badge}`}>
-            {meta.emoji} {meta.label}
-          </span>
+          {item.memo_pin ? (
+            <span className="chip bg-[#F5F3FF] text-[#6D28D9]" data-testid="item-memo-pin">
+              📝 {tr('메모 핀', 'Memo pin')}
+            </span>
+          ) : (
+            <span className={`chip ${meta.badge}`}>
+              {meta.emoji} {meta.label}
+            </span>
+          )}
           {item.is_custom_place && <span className="chip bg-[#FFF6E5] text-[#9A6A00]">{t('timeline.customPin')}</span>}
           {!timed && (
             <span className="chip bg-[#FFF6E5] text-[10px] text-[#9A6A00]" data-testid="item-time-badge">

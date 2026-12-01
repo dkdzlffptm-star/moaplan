@@ -58,6 +58,7 @@ import { isGroupSize, toRosterPeople } from '../../lib/group';
 import type {
   AppUser,
   Expense,
+  FlightCard,
   Member,
   NoticeCheck,
   PendingInvite,
@@ -69,6 +70,7 @@ import type {
   Voucher,
 } from '../../types';
 import type { PlanPatch } from '../../services/types';
+import { flightNeedsAirportItems, isAutoAirportItem, toNewPlanItem } from '../../lib/airports';
 
 type SubTab = 'timeline' | 'checklist' | 'split' | 'photobook';
 
@@ -387,6 +389,56 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
     } catch (error) {
       toast.show(error instanceof Error ? error.message : '저장하지 못했어요.', 'error');
     }
+  };
+
+  /**
+   * 항공편 카드 저장 — 새로 추가된 항공편이면 출발·도착 공항 일정을 타임라인에 자동으로 넣는다.
+   * (출발 공항 = 출발일 Day, 도착 공항 = 도착일 Day, 공항 좌표 포함 → 지도 동선에도 연결)
+   */
+  const saveFlights = async (flights: FlightCard[]) => {
+    if (!plan) return;
+    const previous = plan.flights ?? [];
+    const beforeIds = new Set(previous.map((flight) => flight.id));
+    const added = flights.filter((flight) => !beforeIds.has(flight.id));
+    await patchPlan({ flights });
+    if (added.length === 0) return;
+    let list = items;
+    const inserted: string[] = [];
+    for (const flight of added) {
+      const rows = flightNeedsAirportItems(plan, list, flight);
+      for (const row of rows) {
+        try {
+          const created = await db.addItem(plan.id, toNewPlanItem(row));
+          list = [...list, created];
+          inserted.push(row.title);
+        } catch {
+          /* 공항을 못 찾는 등 한 건이 실패해도 항공편 카드 저장은 유지한다 */
+        }
+      }
+    }
+    if (inserted.length > 0) {
+      await load();
+      toast.show(
+        tr(
+          `공항 일정 ${inserted.length}건을 자동으로 넣었어요: ${inserted.join(', ')}`,
+          `Added ${inserted.length} airport stop(s): ${inserted.join(', ')}`,
+        ),
+        'success',
+      );
+    }
+  };
+
+  /** 항공편 카드 삭제 — 그 항공편으로 자동 추가한 공항 일정도 함께 정리한다. */
+  const removeFlight = async (id: string) => {
+    if (!plan) return;
+    const target = (plan.flights ?? []).find((flight) => flight.id === id);
+    const next = (plan.flights ?? []).filter((flight) => flight.id !== id);
+    await patchPlan({ flights: next });
+    if (!target) return;
+    const autoItems = items.filter((item) => isAutoAirportItem(item, target));
+    await Promise.all(autoItems.map((item) => db.deleteItem(item.id).catch(() => undefined)));
+    if (autoItems.length > 0) await load();
+    toast.show(tr('항공편 카드를 삭제했어요.', 'Flight card deleted.'));
   };
 
   const patchItem = async (item: PlanItem, patch: Partial<PlanItem>) => {
@@ -1073,8 +1125,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
     },
     onAddFlight: () => setFlightOpen(true),
     onDeleteFlight: (id: string) => {
-      void patchPlan({ flights: (plan.flights ?? []).filter((f) => f.id !== id) });
-      toast.show(tr('항공편 카드를 삭제했어요.', 'Flight card deleted.'));
+      void removeFlight(id);
     },
     onCopy: (text: string) => void copyValue(text),
     onEditPinned: () => setPinnedOpen(true),
@@ -1344,7 +1395,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
         plan={plan}
         onClose={() => setFlightOpen(false)}
         onSaved={async (flights) => {
-          await patchPlan({ flights });
+          await saveFlights(flights);
         }}
       />
 

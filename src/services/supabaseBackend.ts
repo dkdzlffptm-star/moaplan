@@ -10,6 +10,7 @@ import type {
   PlanNotice,
   ProfileHit,
   PublicTemplate,
+  SavedPlace,
   SettledTransfer,
   ShareGuest,
   StashBoard,
@@ -109,6 +110,25 @@ function normalizeItemRow(row: Record<string, unknown>): PlanItem {
     time: item.time ?? '',
     closed_day: item.closed_day ?? '연중무휴',
     voucher: item.voucher ?? null,
+    memo_pin: Boolean(item.memo_pin),
+    flight_id: (item.flight_id as string | null | undefined) ?? null,
+    flight_leg: (item.flight_leg as 'dep' | 'arr' | null | undefined) ?? null,
+  };
+}
+
+function normalizeSavedPlace(row: Record<string, unknown>): SavedPlace {
+  return {
+    id: String(row.id),
+    user_id: String(row.user_id ?? ''),
+    name: String(row.name ?? ''),
+    category: (row.category as SavedPlace['category']) ?? 'etc',
+    memo: String(row.memo ?? ''),
+    address: String(row.address ?? ''),
+    local_address: String(row.local_address ?? ''),
+    region: String(row.region ?? ''),
+    lat: typeof row.lat === 'number' ? row.lat : null,
+    lng: typeof row.lng === 'number' ? row.lng : null,
+    created_at: String(row.created_at ?? new Date().toISOString()),
   };
 }
 
@@ -201,6 +221,9 @@ async function insertPlanCopy(source: Plan, sourceItems: PlanItem[], authorLabel
       open_hours: it.open_hours,
       closed_day: it.closed_day,
       voucher: it.voucher,
+      memo_pin: Boolean(it.memo_pin),
+      flight_id: it.flight_id ?? null,
+      flight_leg: it.flight_leg ?? null,
     }));
     const { error: insertError } = await client().from('plan_items').insert(rows);
     if (insertError) throw insertError;
@@ -409,6 +432,9 @@ export const supabaseBackend: Backend = {
         lng: input.lng ?? null,
         open_hours: input.open_hours ?? '',
         closed_day: input.closed_day ?? '연중무휴',
+        memo_pin: input.memo_pin ?? false,
+        flight_id: input.flight_id ?? null,
+        flight_leg: input.flight_leg ?? null,
         voucher: null,
       })
       .select('*')
@@ -440,6 +466,42 @@ export const supabaseBackend: Backend = {
     const { data, error } = await client().rpc('like_plan_item', { p_item_id: itemId });
     if (error) throw error;
     return Number(data ?? 0);
+  },
+
+  async listSavedPlaces() {
+    const { data, error } = await client()
+      .from('saved_places')
+      .select('*')
+      .order('created_at', { ascending: false });
+    if (error) throw error;
+    return ((data ?? []) as Record<string, unknown>[]).map(normalizeSavedPlace);
+  },
+
+  async addSavedPlace(input) {
+    const me = await currentUserId();
+    if (!me) throw new Error('로그인이 필요해요.');
+    const { data, error } = await client()
+      .from('saved_places')
+      .insert({
+        user_id: me,
+        name: input.name,
+        category: input.category,
+        memo: input.memo ?? '',
+        address: input.address ?? '',
+        local_address: input.local_address ?? '',
+        region: input.region ?? '',
+        lat: input.lat ?? null,
+        lng: input.lng ?? null,
+      })
+      .select('*')
+      .single();
+    if (error) throw error;
+    return normalizeSavedPlace(data as Record<string, unknown>);
+  },
+
+  async deleteSavedPlace(id) {
+    const { error } = await client().from('saved_places').delete().eq('id', id);
+    if (error) throw error;
   },
 
   async listMembers(planId) {

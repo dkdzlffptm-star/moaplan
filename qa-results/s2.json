@@ -1,0 +1,97 @@
+{
+ "name": "s2",
+ "at": "2026-12-01T11:13:32.897Z",
+ "results": [
+  {
+   "step": "A · 게스트 가입",
+   "ok": true,
+   "detail": "@tripa76582"
+  },
+  {
+   "step": "A · 국내+해외 2일 일정 생성",
+   "ok": true,
+   "detail": "planId=1ed0f9f7-b5c6-41dc-87f9-a33e026b0cd5"
+  },
+  {
+   "step": "Day 1 국내 · 3택(기본/구글/카카오) 노출",
+   "ok": true,
+   "detail": "기본 1 · 구글 1 · 카카오 1"
+  },
+  {
+   "step": "Day 1 국내 · 카카오맵으로 전환",
+   "ok": true,
+   "detail": "타일 13"
+  },
+  {
+   "step": "Day 2 · 해외 장소 추가",
+   "ok": true,
+   "detail": "도톤보리"
+  },
+  {
+   "step": "Day 2 해외 · 카카오·전환 탭 숨김",
+   "ok": true,
+   "detail": "기본 0 · 구글 0 · 카카오 0 (추가 전 provider=)"
+  },
+  {
+   "step": "Day 2 해외 · 구글맵 자동(실패 시 기본 지도 폴백)",
+   "ok": true,
+   "detail": "provider=google"
+  },
+  {
+   "step": "Day 2 해외 · 자동 전환 안내 배지",
+   "ok": true,
+   "detail": "배지 1개"
+  },
+  {
+   "step": "Day 1 복귀 · 3택 복원 + 사용자가 고른 카카오맵 유지",
+   "ok": true,
+   "detail": "카카오탭 1 · provider=kakao"
+  },
+  {
+   "step": "B · 게스트 가입",
+   "ok": true,
+   "detail": "@tripb76582"
+  },
+  {
+   "step": "A · @아이디로 B 초대",
+   "ok": true,
+   "detail": "초대 발송"
+  },
+  {
+   "step": "B · 초대 수락",
+   "ok": true,
+   "detail": "✈️ 혼합 4인 QA 76582 12.2 (수) ~ 12.3 (목) · 1박 2일 여행A76582 @tripa76582님이 초대했어요 거절 수락"
+  },
+  {
+   "step": "C · 공유 링크 + 닉네임 한 줄 참여",
+   "ok": true,
+   "detail": "여행C76582"
+  },
+  {
+   "step": "D · 공유 링크 + 닉네임 한 줄 참여",
+   "ok": true,
+   "detail": "여행D76582"
+  },
+  {
+   "step": "A · 4인 명단 반영(나 + 3명)",
+   "ok": true,
+   "detail": "여행B76582:true 여행C76582:true 여행D76582:true"
+  },
+  {
+   "step": "서버 · 참여자 4명 저장",
+   "ok": true,
+   "detail": "[\"여행D76582\",\"여행A76582\",\"여행B76582\",\"여행C76582\"]"
+  },
+  {
+   "step": "N빵 정산 4인",
+   "ok": null,
+   "detail": "SKIP 시간 예산 초과"
+  },
+  {
+   "step": "S2 실행 예외",
+   "ok": false,
+   "detail": "locator.click: Timeout 30000ms exceeded."
+  }
+ ],
+ "consoleErrors": []
+}

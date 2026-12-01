@@ -20,7 +20,7 @@ export interface MapMarker {
   label?: string;
   title?: string;
   sub?: string;
-  tone?: 'brand' | 'rose' | 'muted' | 'green';
+  tone?: 'brand' | 'rose' | 'muted' | 'green' | 'memo';
 }
 
 

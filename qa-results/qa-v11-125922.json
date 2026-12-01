@@ -1,0 +1,12 @@
+{
+ "base": "http://127.0.0.1:4173",
+ "name": "v11테스터125922",
+ "at": "2026-12-01T12:59:25.221Z",
+ "results": [
+  {
+   "step": "예외",
+   "ok": false,
+   "detail": "page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:4173/"
+  }
+ ]
+}

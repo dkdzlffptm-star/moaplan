@@ -6,7 +6,8 @@ import { useToast } from '../ui/Toast';
 import { db } from '../../services/db';
 import { searchPlaces } from '../../data/places';
 import { copyText } from '../../lib/format';
-import { reverseOsm } from '../../lib/geocode';
+import { reverseOsm, searchKakao, searchOsm } from '../../lib/geocode';
+import { searchPhoton, type PhotonResult } from '../../lib/photon';
 import { isShortMapLink } from '../../lib/mapLinks';
 import { MapOpenRow } from '../map/MapOpenRow';
 import {
@@ -62,6 +63,10 @@ export function PlaceSheet({
   const [leaveOpen, setLeaveOpen] = useState(false);
   const [driverOpen, setDriverOpen] = useState(false);
   const [driverLang, setDriverLangState] = useState<DriverLang>(() => getDriverLang());
+  /** 전세계 지도 검색(Photon·카카오·OSM) — 해외 장소도 검색창에서 바로 찾는다. */
+  const [remote, setRemote] = useState<PhotonResult[]>([]);
+  const [remoteSource, setRemoteSource] = useState<'kakao' | 'photon' | 'osm' | ''>('');
+  const [searching, setSearching] = useState(false);
   useLang();
   const initialRef = useRef('');
 
@@ -125,16 +130,72 @@ export function PlaceSheet({
 
   const results = useMemo(() => searchPlaces(query), [query]);
 
-  const pick = (name: string, cat: ItemCategory, addr: string, custom: boolean) => {
+  const pick = (
+    name: string,
+    cat: ItemCategory,
+    addr: string,
+    custom: boolean,
+    coords?: { lat: number; lng: number },
+  ) => {
     setTitle(name);
     setCategory(cat);
     setAddress(addr);
     setIsCustom(custom);
     // 다른 장소를 다시 고르면 링크로 받은 좌표·링크는 지운다.
-    setCoords(null);
+    setCoords(coords ?? null);
     setLinkUrl('');
     setStep('form');
   };
+
+  // 검색어가 바뀌면 지도 검색(국내 카카오 → 해외 Photon → OSM)도 함께 찾는다.
+  useEffect(() => {
+    const q = query.trim();
+    if (!open || step !== 'search' || q.length < 2) {
+      setRemote([]);
+      setRemoteSource('');
+      setSearching(false);
+      return;
+    }
+    let alive = true;
+    const timer = window.setTimeout(() => {
+      setSearching(true);
+      void (async () => {
+        let rows: PhotonResult[] = [];
+        let source: 'kakao' | 'photon' | 'osm' = 'osm';
+        if (/[\uAC00-\uD7A3]/.test(q)) {
+          const kakao = await searchKakao(q);
+          if (kakao.length > 0) {
+            rows = kakao.map((row) => ({ ...row, source: 'photon' as const }));
+            source = 'kakao';
+          }
+        }
+        if (rows.length === 0) {
+          rows = await searchPhoton(q);
+          if (rows.length > 0) source = 'photon';
+        }
+        if (rows.length === 0) {
+          const osm = await searchOsm(q);
+          rows = osm.map((row) => ({
+            id: row.id,
+            name: row.name,
+            address: row.address,
+            lat: row.lat,
+            lng: row.lng,
+            source: 'photon' as const,
+          }));
+          source = 'osm';
+        }
+        if (!alive) return;
+        setRemote(rows.slice(0, 6));
+        setRemoteSource(rows.length > 0 ? source : '');
+        setSearching(false);
+      })();
+    }, 450);
+    return () => {
+      alive = false;
+      window.clearTimeout(timer);
+    };
+  }, [query, open, step]);
 
   const save = async () => {
     if (!title.trim()) {
@@ -420,6 +481,48 @@ export function PlaceSheet({
                 </button>
               );
             })}
+
+            {query.trim().length >= 2 && (
+              <div className="mt-1 border-t border-[#F2F4F6] pt-1" data-testid="place-remote-results">
+                <p className="flex items-center gap-1 px-1 py-1 text-[10.5px] font-bold text-ink-faint">
+                  {searching ? <Loader2 size={10} className="animate-spin" /> : '🌐'}
+                  {searching
+                    ? tr('전세계 장소 검색 중…', 'Searching places worldwide…')
+                    : remoteSource === 'kakao'
+                      ? tr('카카오맵 검색 결과', 'From Kakao Map')
+                      : remoteSource === 'photon'
+                        ? tr('전세계 지도 검색 결과 (Photon)', 'Worldwide results (Photon)')
+                        : remoteSource === 'osm'
+                          ? tr('OpenStreetMap 검색 결과', 'From OpenStreetMap')
+                          : tr('지도 검색 결과가 없어요 · 아래에서 직접 입력할 수 있어요', 'No map results · add it manually below')}
+                </p>
+                {remote.map((row) => {
+                  const meta = CATEGORY_META[row.category ?? 'etc'];
+                  return (
+                    <button
+                      key={row.id}
+                      type="button"
+                      onClick={() =>
+                        pick(row.name, row.category ?? 'sight', row.address, false, { lat: row.lat, lng: row.lng })
+                      }
+                      className="flex w-full items-center gap-3 rounded-xl p-2.5 text-left active:bg-[#F7F8FA]"
+                      data-testid="place-remote-result"
+                    >
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#F7F8FA] text-[15px]">
+                        {meta.emoji}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-[13px] font-semibold text-ink">{row.name}</span>
+                        <span className="mt-0.5 flex items-center gap-0.5 truncate text-[10.5px] text-ink-mute">
+                          <MapPin size={9} className="shrink-0" /> {row.address}
+                        </span>
+                      </span>
+                      <span className="chip bg-brand-50 text-[10px] text-brand">{tr('선택', 'Use')}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
 
             {query.trim().length === 0 && (
               <div className="space-y-2 pt-1">

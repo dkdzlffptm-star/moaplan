@@ -62,6 +62,7 @@ const TONE_COLOR: Record<string, string> = {
   rose: '#F04452',
   muted: '#8B95A1',
   green: '#0F8A4B',
+  memo: '#7C3AED',
 };
 
 function labelOf(marker: MapMarker): string {
@@ -393,6 +394,34 @@ export function GoogleMapView({
     lastFitKey.current = '';
     setResetTick((tick) => tick + 1);
   }, [viewResetKey]);
+
+  /**
+   * 지도 높이를 드래그로 바꾸면 컨테이너 크기가 달라진다.
+   * 구글맵은 스스로 다시 그리지 않으므로 resize 이벤트를 보내야 타일·핀이
+   * 새 크기에 맞게 채워진다(현재 중심·줌은 그대로 유지된다).
+   */
+  useEffect(() => {
+    const host = hostRef.current;
+    const map = mapRef.current;
+    if (!ready || !host || !map) return;
+    let frame = 0;
+    const resize = () => {
+      window.cancelAnimationFrame(frame);
+      frame = window.requestAnimationFrame(() => {
+        const g = (window as unknown as { google?: { maps?: { event?: { trigger?: (m: unknown, e: string) => void } } } })
+          .google?.maps;
+        g?.event?.trigger?.(map, 'resize');
+      });
+    };
+    const observer = new ResizeObserver(resize);
+    observer.observe(host);
+    window.addEventListener('resize', resize);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', resize);
+      window.cancelAnimationFrame(frame);
+    };
+  }, [ready]);
 
   return (
     <div

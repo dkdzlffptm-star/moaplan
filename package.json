@@ -32,7 +32,8 @@
     "verify:kakao": "node scripts/verify-kakao-map.mjs",
     "verify:automap": "node scripts/verify-auto-map.mjs",
     "verify:v10:a": "V10_PART=a node scripts/verify-v10-fixes.mjs",
-    "verify:v10:b": "V10_PART=b node scripts/verify-v10-fixes.mjs"
+    "verify:v10:b": "V10_PART=b node scripts/verify-v10-fixes.mjs",
+    "verify:v11": "node scripts/qa-v11.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.6.3",

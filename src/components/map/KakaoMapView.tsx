@@ -28,6 +28,7 @@ const TONE_BG: Record<string, string> = {
   rose: '#F04452',
   muted: '#8B95A1',
   green: '#0F8A4B',
+  memo: '#7C3AED',
 };
 
 function pinHtml(marker: MapMarker): string {
@@ -275,6 +276,26 @@ export function KakaoMapView({
     lastFitKey.current = '';
     setResetTick((tick) => tick + 1);
   }, [viewResetKey]);
+
+  /** 높이 드래그로 컨테이너가 커지면 카카오맵은 relayout() 으로 다시 그려야 한다. */
+  useEffect(() => {
+    const host = hostRef.current;
+    const map = mapRef.current;
+    if (!ready || !host || !map?.relayout) return;
+    let frame = 0;
+    const resize = () => {
+      window.cancelAnimationFrame(frame);
+      frame = window.requestAnimationFrame(() => map.relayout());
+    };
+    const observer = new ResizeObserver(resize);
+    observer.observe(host);
+    window.addEventListener('resize', resize);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', resize);
+      window.cancelAnimationFrame(frame);
+    };
+  }, [ready]);
 
   return (
     <div

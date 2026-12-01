@@ -7,7 +7,7 @@
 - 앱 이름: `모아플랜`
 - **웹에서 바로 체험**: <https://dkdzlffptm-star.github.io/moaplan/> (GitHub Pages 배포본)
 - 기술: React 18 + Vite + TypeScript + Tailwind CSS + dnd-kit + Supabase + Capacitor 8
-- 지금 상태: **v10 — v9.9 다중 페르소나 QA 5대 수정(보관함 첫 저장·카카오 키워드 검색·초대 Realtime·N빵 통화 토글·닉네임 중복 허용) + v9.9 Day 별 국내·해외 자동 지도** (2026-12-01). Supabase 프로젝트 `moaplan`(`bjoecnlkgytzybbjbfaj`, 서울 `ap-northeast-2`, 무료 플랜)에 `schema.sql`(테이블 7개·RLS 27정책·RPC 4종)과 v9.1~v9.5 마이그레이션을 적용했고, **익명(게스트) 로그인 활성화**, Edge Function 4종(`generate-plan`·`plan-b`·`scan-receipt`·`parse-map-link`)을 배포했습니다. 출시 전 남은 일은 **Google/Kakao/Apple OAuth 설정, Play 인앱 결제(RevenueCat), 포토북 Storage 이전**입니다.
+- 지금 상태: **v11 — 5대 신기능(지도 높이 드래그·내 장소 저장·메모 핀·항공편 공항 자동 일정·해외 장소 검색 Photon)** (2026-12-01). Supabase 프로젝트 `moaplan`(`bjoecnlkgytzybbjbfaj`, 서울 `ap-northeast-2`, 무료 플랜)에 `schema.sql`(테이블 7개·RLS 27정책·RPC 4종)과 v9.1~v9.5 마이그레이션을 적용했고, **익명(게스트) 로그인 활성화**, Edge Function 4종(`generate-plan`·`plan-b`·`scan-receipt`·`parse-map-link`)을 배포했습니다. 출시 전 남은 일은 **Google/Kakao/Apple OAuth 설정, Play 인앱 결제(RevenueCat), 포토북 Storage 이전**입니다.
 - 최신 제미나이 개선사항 정리: [`GEMINI_UPDATES.md`](GEMINI_UPDATES.md)
 
 | 홈 | 타임라인 | N빵 정산 |
@@ -395,6 +395,29 @@ work/moaplan/
   - 정리: 이번 실행에서 새로 생긴 계정·일정·보관함 전부 삭제 → `auth.users 9 · users 9 · plans 11 · stash_items 0` 원상 복구
 - 회귀(라이브): `verify:automap` **26/26** · `verify:kakao` **20/20** · `verify:ui` **42/42** · `verify:qa` **49/49**
 - 스크린샷: `v10_1_stash_first_save.png` · `v10_2_kakao_keyword_search.png` · `v10_3_invite_realtime.png` · `v10_4_split_currency_toggle.png` · `v10_5_nickname_duplicate.png` · 결과 JSON `v10-fixes-verification-a.json`·`-b.json`
+
+### v11 — 5대 신기능: 지도 리사이즈 · 내 장소 · 메모 핀 · 항공편 공항 자동 · 해외 검색 (2026-12-01)
+근거: 사용자 요청 5가지 + 제미나이 `어플(모아플랜) 개발` 방 설계 라운드(v11). 설계 표·회귀 TOP 10은 대화 기록 참고.
+
+| # | 기능 | 구현 | 화면 |
+| --- | --- | --- | --- |
+| 1 | **지도 높이 드래그 리사이즈** | `components/map/MapResizeHandle.tsx` — `useMapHeight(storageKey, 기본높이)` 훅 + 핸들(`role=separator`, `touch-action:none`, 포인터 캡처). 드래그하는 동안 `clientY` 차이로 높이를 바꾸고 140~화면 82%로 제한, 손을 떼면 높이를 `localStorage`에 저장(`moaplan.mapHeight.route·picker·item`), 더블클릭/Home 키로 기본값 복원, ↑↓ 키로 24px 조절. 지도는 높이 변화를 스스로 감지해 다시 그린다 — Leaflet `ResizeObserver→invalidateSize`, Google `ResizeObserver→maps.event.trigger(map,'resize')`, Kakao `ResizeObserver→map.relayout()`(중심·줌 유지) | 타임라인 동선 지도 · 지도에서 장소 추가 시트 · 장소 상세 지도 |
+| 2 | **지도에 없는 나만의 장소 저장** | 신규 `saved_places` 테이블(사용자별 RLS 4정책, `user_id=auth.uid()`) + `db.listSavedPlaces/addSavedPlace/deleteSavedPlace`(Supabase·localStorage 양쪽). 지도 시트에서 핀을 찍고 **「내 장소에도 저장」** 을 켜면 이름·카테고리·메모·주소·좌표가 저장되고, 같은 시트의 **「내 저장 장소」** 목록에서 행을 누르면 지도 이동+핀+폼 자동 채움, **＋** 를 누르면 그 Day·시간에 **1탭 추가**, × 로 삭제 | 지도에서 장소 추가 |
+| 3 | **메모 핀(상호 없는 위치 메모)** | `plan_items.memo_pin boolean` 추가. 시트 상단 **[📍 장소 | 📝 메모 핀]** 전환, 메모 핀은 이름칸이 메모 내용이 되고 프리셋 칩(사진 포인트·10분 휴식·미팅 장소·노을 명당·화장실·택시 승강장)을 제공. 저장하면 지도에 번호 대신 **📝 보라 핀**(Leaflet/Google/Kakao 공통 tone `memo`), 타임라인 카드에 `📝 메모 핀` 배지 | 지도 시트 · 동선 지도 · 타임라인 |
+| 4 | **항공편 → 출발·도착 공항 자동 일정** | `lib/airports.ts` — 주요 공항 **50개**(IATA·한글/영문 별칭·좌표). 항공편 카드를 저장하면 `flightNeedsAirportItems()` 가 출발 공항(출국편=첫날, 귀국편=마지막 날, 경유편=첫날, 출발 시간)과 도착 공항(도착 시간이 출발보다 이르면 자정 넘김으로 보고 다음 Day) 일정을 좌표와 함께 `plan_items`에 자동 추가하고 지도 동선에 연결한다. 중복 방지는 `flight_id + flight_leg` 유니크 인덱스(+ 옛 데이터는 메모 문구)로 하고, 카드 삭제 시 그 카드에서 자동 추가된 공항 일정만 함께 정리한다 | 항공편 카드 · 타임라인 · 동선 지도 |
+| 5 | **해외 장소 검색 대폭 개선** | `lib/photon.ts` — **Photon(photon.komoot.io, 키 불필요, CORS 허용)** 1순위 + Nominatim 폴백. 1.1초 최소 간격 스로틀·10분 캐시·동시 요청 직렬화. 한국어 지명을 영문 표기로 바꾸는 사전(`KO_TO_EN_PLACES`, 도시·명소 150여 개)으로 **"도톤보리"·"오사카"** 같은 한국어 검색도 해외 결과가 나온다. 검색 결과 행의 **＋** 로 **1탭 추가**, 행을 누르면 지도 이동+핀+폼 자동 채움, 0건이면 「지도 가운데에 핀으로 찍기」. 장소 추가(`PlaceSheet`) 검색에도 국내 카카오 → Photon → OSM 결과를 붙여 해외 장소를 검색창에서 바로 등록할 수 있다 | 지도 시트 · 장소 추가 시트 |
+
+마이그레이션: `supabase/migrations/2026-12-01-v11-saved-places-memo-pin.sql`(saved_places·RLS·memo_pin·flight_id/flight_leg·유니크 인덱스, 실서버 적용 완료)
+
+검증(2026-12-01):
+- **신규 `npm run verify:v11`(=`node scripts/qa-v11.mjs`) — 로컬 16/16 통과**, 라이브 결과는 아래
+  - ⑤ 한국어 "도톤보리" 검색 → 결과 2건 · ＋ 1탭 추가(0→1) · 결과 선택 시 이름 자동 채움("시부야 스카이")
+  - ① 동선 지도 핸들 드래그 226px→356px · localStorage 저장값 일치
+  - ② 「내 장소에도 저장」 → 다시 연 시트의 내 저장 장소에 표시 · ＋ 1탭 추가(2→3)
+  - ③ 메모 핀 저장 → 타임라인 `📝` 배지 1건
+  - ④ KE723 추가 → **인천국제공항 출발 · 간사이국제공항 도착** 일정 자동 생성
+  - 회귀: 타임라인 6건 렌더 · 공유 시트 열림 · 테스트 계정 삭제(cascade) HTTP 204
+- 스크린샷: `v11_map_resized.png` · `v11_overseas_search.png` · `v11_saved_places.png` · `v11_memo_pin.png` · `v11_flight_airports.png`
 
 ### v9.7 — 지도 확대 원복 버그 수정 + 「지도에서 장소 선택」 구글맵·POI (2026-12-01)
 사용자 지시: **"지도에서 확대하면 확대 크기에서 다시 원복되는 오류를 고쳐줘. 타임라인 지도뿐 아니라 일정 장소 추가·공동보관함의 「지도에서 선택」에서도 [기본 지도 | 구글맵] 전환이 되고, 구글맵에서 확대해 POI(가게/명소)나 아무 지점을 누르면 장소명·주소·좌표가 자동으로 채워져야 해"**

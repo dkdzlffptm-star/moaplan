@@ -283,6 +283,18 @@ body.modal-open {
   background: #12b76a;
 }
 
+/* 메모 핀(상호 없는 위치 메모) — 번호 대신 📝, 보라색 */
+.mp-pin--memo {
+  background: #7c3aed;
+  font-size: 14px;
+}
+
+/* 지도 높이 조절 핸들 — 손가락 드래그가 페이지 스크롤로 새지 않게 */
+.map-resize-handle {
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
 .mp-pin--pick {
   width: 34px;
   height: 34px;

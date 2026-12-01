@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { ExternalLink, MapPin, Navigation } from 'lucide-react';
 import { Sheet } from '../ui/Sheet';
 import { MapView } from './MapView';
+import { MapResizeHandle, useMapHeight } from './MapResizeHandle';
 import { MAP_APP_META, MAP_APPS, mapAppUrl, type MapApp } from '../../lib/mapLinks';
 import { timeText } from '../../lib/itemOrder';
 import { tr } from '../../lib/i18n';
@@ -27,6 +28,7 @@ export function ItemMapSheet({
   onClose: () => void;
 }) {
   const [choice, setChoice] = useState<Choice>('basic');
+  const [mapHeight, setMapHeight, resetMapHeight] = useMapHeight('moaplan.mapHeight.item', 260);
 
   useEffect(() => {
     if (open) setChoice('basic');
@@ -86,10 +88,16 @@ export function ItemMapSheet({
               markers={coords ? [{ id: item.id, lat: coords.lat, lng: coords.lng, index: 1, title: item.title }] : []}
               picked={coords}
               fit={coords ? 'none' : 'markers'}
-              height={260}
+              height={mapHeight}
               label={tr('장소 지도', 'Place map')}
               className="border border-[#E9EDF2]"
               overseas={overseas}
+            />
+            <MapResizeHandle
+              height={mapHeight}
+              onHeight={setMapHeight}
+              onReset={resetMapHeight}
+              testId="item-map-resize"
             />
             <p className="flex items-start gap-1 rounded-xl bg-[#F7F8FA] px-3 py-2 text-[11px] leading-relaxed text-ink-mute">
               <MapPin size={12} className="mt-0.5 shrink-0 text-brand" />

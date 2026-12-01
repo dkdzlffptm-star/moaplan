@@ -15,6 +15,8 @@ import type {
   PlanNotice,
   ProfileHit,
   PublicTemplate,
+  SavedPlace,
+  NewSavedPlace,
   SettledTransfer,
   ShareGuest,
   StashBoard,
@@ -111,6 +113,11 @@ export interface Backend {
   deleteItem(id: string): Promise<void>;
   reorderItems(planId: string, dayIndex: number, orderedIds: string[]): Promise<void>;
   likeItem(itemId: string): Promise<number>;
+
+  /** 내가 저장한 장소(지도에 없는 나만의 장소) */
+  listSavedPlaces(): Promise<SavedPlace[]>;
+  addSavedPlace(input: NewSavedPlace): Promise<SavedPlace>;
+  deleteSavedPlace(id: string): Promise<void>;
 
   listMembers(planId: string): Promise<Member[]>;
   addMember(planId: string, name: string): Promise<Member>;
