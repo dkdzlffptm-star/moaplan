@@ -1,0 +1,80 @@
+{
+ "name": "v10-fixes-a",
+ "at": "2026-12-01T12:20:07.990Z",
+ "results": [
+  {
+   "step": "① 신규 계정 · 보관함 보드 0개",
+   "ok": true,
+   "detail": "boards=0"
+  },
+  {
+   "step": "② 국내 임의 장소 키워드 검색 · 결과 표시",
+   "ok": true,
+   "detail": "결과 3건 · 카카오 표기=true"
+  },
+  {
+   "step": "② 카카오 키워드 검색이 1순위로 쓰임",
+   "ok": true,
+   "detail": "📌 어니언왁싱 압구정점 서울 강남구 압구정로34길 11 카카오 🍜 세븐패티버거 압구정로데오점 서울 강남구 선릉로 815 카카오 ☕ 어니언 성수 서울 성동구 아"
+  },
+  {
+   "step": "① 보관함 첫 저장 · 시트 닫힘 + 목록 반영",
+   "ok": true,
+   "detail": "시트 닫힘=true · 저장 1건 · 이름=\"어니언왁싱 압구정점\""
+  },
+  {
+   "step": "① 보드 0개 → 기본 보관함 자동 생성",
+   "ok": true,
+   "detail": "보드 1개 · [{\"name\":\"내 보관함\"}]"
+  },
+  {
+   "step": "① 저장된 장소가 카드로 보임(무반응 아님)",
+   "ok": true,
+   "detail": "공동 던져두기 보드 커플·친구와 릴스·맛집을 함께 쌓고 바로 코스로 조합 지도에서 추가 던져두기 🔒 내 보관함 + 새 보드 참여 멤버: 나 보"
+  },
+  {
+   "step": "② 국내 일정 생성",
+   "ok": true,
+   "detail": "89618f2d-818d-4624-8dee-1374bf89477a"
+  },
+  {
+   "step": "② 국내 상호명 검색(경복궁) 결과",
+   "ok": true,
+   "detail": "결과 1건"
+  },
+  {
+   "step": "② 검색 0건 · 가운데 핀 버튼 안내",
+   "ok": true,
+   "detail": "핀 버튼=1"
+  },
+  {
+   "step": "② 검색 없이 핀 + 이름만으로 저장",
+   "ok": true,
+   "detail": "시트 닫힘=true · 일정 장소 1개"
+  },
+  {
+   "step": "⑤ 같은 표시 닉네임 2계정 모두 저장",
+   "ok": true,
+   "detail": "B={\"shown\":true,\"saved\":true,\"nameTaken\":false,\"handleTaken\":false,\"error\":\"\"} · C={\"shown\":true,\"saved\":true,\"nameTaken\":false,\"handleTaken\":false,\"error\":\"\"}"
+  },
+  {
+   "step": "⑤ 서버에 같은 닉네임 2명 공존",
+   "ok": true,
+   "detail": "같은 이름 2명"
+  },
+  {
+   "step": "⑤ 초대 검색 결과에 `닉네임 (@아이디)` 동시 표기",
+   "ok": true,
+   "detail": "지 지민57218 (@v10jimina57218) 닉네임이 같아도 @아이디로 구분해요 초대"
+  },
+  {
+   "step": "정리 · 테스트 계정·일정·보관함 삭제 후 원상 복구",
+   "ok": true,
+   "detail": "before={\"auth_users\":9,\"users\":9,\"plans\":11,\"stash_items\":0} after={\"auth_users\":9,\"users\":9,\"plans\":11,\"stash_items\":0}"
+  }
+ ],
+ "consoleErrors": [
+  "Maps Demo Key limit reached: Your daily quota for Maps JavaScript 2D has been met. To continue without interruption and get higher limits, upgrade your account. https://console.cloud.google.com/google/maps-apis/onboard;setup=gmpDemo?project=183058174665",
+  "[pageerror] Uncaught (in promise) TypeError: Failed to execute 'observe' on 'IntersectionObserver': parameter 1 is not of type 'Element'."
+ ]
+}

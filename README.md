@@ -7,7 +7,7 @@
 - 앱 이름: `모아플랜`
 - **웹에서 바로 체험**: <https://dkdzlffptm-star.github.io/moaplan/> (GitHub Pages 배포본)
 - 기술: React 18 + Vite + TypeScript + Tailwind CSS + dnd-kit + Supabase + Capacitor 8
-- 지금 상태: **v9.9 — Day 별 국내·해외 자동 지도(국내 Day는 [기본 지도 | 구글맵 | 카카오맵] 3택, 해외·혼합 Day는 카카오 탭 없이 구글맵 자동)** (2026-12-01). Supabase 프로젝트 `moaplan`(`bjoecnlkgytzybbjbfaj`, 서울 `ap-northeast-2`, 무료 플랜)에 `schema.sql`(테이블 7개·RLS 27정책·RPC 4종)과 v9.1~v9.5 마이그레이션을 적용했고, **익명(게스트) 로그인 활성화**, Edge Function 4종(`generate-plan`·`plan-b`·`scan-receipt`·`parse-map-link`)을 배포했습니다. 출시 전 남은 일은 **Google/Kakao/Apple OAuth 설정, Play 인앱 결제(RevenueCat), 포토북 Storage 이전**입니다.
+- 지금 상태: **v10 — v9.9 다중 페르소나 QA 5대 수정(보관함 첫 저장·카카오 키워드 검색·초대 Realtime·N빵 통화 토글·닉네임 중복 허용) + v9.9 Day 별 국내·해외 자동 지도** (2026-12-01). Supabase 프로젝트 `moaplan`(`bjoecnlkgytzybbjbfaj`, 서울 `ap-northeast-2`, 무료 플랜)에 `schema.sql`(테이블 7개·RLS 27정책·RPC 4종)과 v9.1~v9.5 마이그레이션을 적용했고, **익명(게스트) 로그인 활성화**, Edge Function 4종(`generate-plan`·`plan-b`·`scan-receipt`·`parse-map-link`)을 배포했습니다. 출시 전 남은 일은 **Google/Kakao/Apple OAuth 설정, Play 인앱 결제(RevenueCat), 포토북 Storage 이전**입니다.
 - 최신 제미나이 개선사항 정리: [`GEMINI_UPDATES.md`](GEMINI_UPDATES.md)
 
 | 홈 | 타임라인 | N빵 정산 |
@@ -371,6 +371,30 @@ work/moaplan/
   - 같은 날 구글 키의 **무료 데모 일일 할당량(Maps JavaScript 2D)이 소진**되어 실제 구글 타일이 뜨지 않는 시간대에는, `AUTOMAP_STUB_GOOGLE=1`(구글 JS API 응답을 최소 스텁으로 대체)로 **구글맵을 골랐을 때의 동작(자동 선택·핀·줌 유지)** 을 결정적으로 확인했고, 실네트워크 실행에서는 **할당량 실패 → 기본 지도 폴백**이 설계대로 동작함을 확인했다
 - 회귀: `verify:ui` 42/42 · `verify:qa` 49/49 · `verify:pages` 44/44 · `verify:maplink` 11/11 · `verify:mapzoom` 14/14(구글 전용 3단계는 할당량 소진으로 생략) · `verify:kakao` 19/19
 - 스크린샷: `auto_map_domestic.png`(국내 Day 3택) · `auto_map_overseas.png`(해외 Day 자동) · `auto_map_mixed.png`(혼합 Day) · `kakao_timeline_korea.png` · `kakao_picker.png`
+
+### v10 — 다중 페르소나 QA 5대 결함 수정 (2026-12-01)
+근거: `gemini_multi_persona_qa_v99.md`(v9.9 라이브 다계정 QA + 제미나이 7차 24건). 사용자 요청: **"QA에서 나온 5가지 핵심 수정사항을 지금 바로 반영해 재배포"**
+
+| # | 심각도 | 수정 | 구현 |
+| --- | --- | --- | --- |
+| 1 | P0 | 공동보관함 첫 저장 무반응 | 보드가 0개인 계정에서 저장하면 `boardId=""` 로 실패했다. `StashScreen` 이 `ensureBoardId()` 로 **'내 보관함' 보드를 자동 생성**해 연결하고(지도 시트·던져두기 시트 공통), 실패는 토스트로 알린다. 목록 정규화(`likes_count`→`likes`)로 카드의 'undefined' 표시도 고쳤다 |
+| 2 | P1 | 국내 임의 장소 검색 0건(구글 지오코딩 미활성) | `lib/geocode.ts` 에 **`searchKakao()`**(`kakao.maps.services.Places().keywordSearch`, 카테고리 FD6/CE7/AT4/AD5 매핑) 추가. 국내 Day 검색은 카카오 1순위 → 0건·실패면 OSM 폴백. 결과에 '카카오' 표기. 검색 0건이면 **「'{검색어}'를 지도 가운데에 핀으로 찍기」** 버튼으로 바로 저장 경로를 열고, 저장 버튼은 눌렀을 때 누락 항목을 토스트로 안내한다(비활성으로 무반응이던 문제) |
+| 3 | P1 | 초대가 새로고침 때만 보임 | `HomeScreen` 이 `plan_invites`(invitee_id=내 id)를 **Supabase Realtime** 으로 구독하고, 도착 시 토스트 + 카드 즉시 표시. `plan_invites` 를 `supabase_realtime` publication 에 추가(RLS 로 본인 초대만 수신). 포커스·visibilitychange 재조회는 보조로 유지 |
+| 4 | P1 | N빵 현지 통화 오해 | 지출 입력에 **`[¥ JPY 현지 통화 | ₩ KRW 원화]` 토글**(여행 일정의 현지 통화가 KRW 가 아닐 때) + 입력 즉시 **굵은 환산·1인당 프리뷰**(`= 약 1,504,000원 · 1인당 376,500원`, `1 JPY = 9.4원`) + 라벨을 선택 통화로 표기. 정산 합산·저장은 원화(`amount`), 원본 금액·통화·적용 환율은 `original_*` 로 함께 저장 |
+| 5 | — | 흔한 닉네임이 첫 화면에서 막힘 | **표시 닉네임 중복 허용 · @아이디만 고유**: `users_nickname_lower_uidx` 제거, `check_profile_available`/`set_my_profile` 에서 닉네임 중복 검사 제거(형식 1~20자만), 프론트(최초 설정·마이페이지)도 닉네임 경고·차단 해제. 초대 검색 결과는 **`닉네임 (@아이디)`** 를 한 줄로 보여 동명이인을 구분한다 |
+
+마이그레이션: `supabase/migrations/2026-12-01-v10-nickname-open-and-invite-realtime.sql`(이미 실서버 적용)
+
+검증(2026-12-01, 라이브 `https://dkdzlffptm-star.github.io/moaplan/` — 실제 게스트 계정으로 실서버 E2E):
+- **신규 `V10_PART=a|b node scripts/verify-v10-fixes.mjs` — 27/27 통과** (A: ①·②·⑤ 14건 · B: ③·④ 13건)
+  - ① 보드 0개 계정 → 지도 저장 시 `내 보관함` 자동 생성(보드 1개) + `stash_items` 1건 + 카드 표시, 시트 닫힘
+  - ② '성수동 어니언' 검색 **카카오 결과 3건**(어니언 성수 포함) · '경복궁' 1건 · 0건 검색에서 가운데 핀 버튼 → 핀+이름 저장 → 일정 장소 1개
+  - ③ A가 @아이디로 초대 → B 홈에 **새로고침 없이 0초**에 초대 카드 + 토스트, 수락 시 일정 입장
+  - ④ JPY 일정에서 160,000 입력 → `= 약 1,504,000원 · 1인당 … · 1 JPY = 9.4원` 프리뷰, KRW 토글 시 '원화 그대로', 저장 결과 `amount=1,504,000 · original 160,000 JPY · rate 9.4`
+  - ⑤ 같은 닉네임 2계정 모두 저장(서버에 동명 2명) · 초대 검색에 `지민73445 (@v10jimina73445)` 표시
+  - 정리: 이번 실행에서 새로 생긴 계정·일정·보관함 전부 삭제 → `auth.users 9 · users 9 · plans 11 · stash_items 0` 원상 복구
+- 회귀(라이브): `verify:automap` **26/26** · `verify:kakao` **20/20** · `verify:ui` **42/42** · `verify:qa` **49/49**
+- 스크린샷: `v10_1_stash_first_save.png` · `v10_2_kakao_keyword_search.png` · `v10_3_invite_realtime.png` · `v10_4_split_currency_toggle.png` · `v10_5_nickname_duplicate.png` · 결과 JSON `v10-fixes-verification-a.json`·`-b.json`
 
 ### v9.7 — 지도 확대 원복 버그 수정 + 「지도에서 장소 선택」 구글맵·POI (2026-12-01)
 사용자 지시: **"지도에서 확대하면 확대 크기에서 다시 원복되는 오류를 고쳐줘. 타임라인 지도뿐 아니라 일정 장소 추가·공동보관함의 「지도에서 선택」에서도 [기본 지도 | 구글맵] 전환이 되고, 구글맵에서 확대해 POI(가게/명소)나 아무 지점을 누르면 장소명·주소·좌표가 자동으로 채워져야 해"**
