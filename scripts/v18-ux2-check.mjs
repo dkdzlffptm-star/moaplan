@@ -80,6 +80,16 @@ try {
     await page.getByRole('button', { name: '일정 만들기' }).click();
     await page.waitForURL(/#\/plan\//, { timeout: 40000 });
     await page.waitForTimeout(2500);
+    // 삭제·실행취소 실측용 항목 두 개(지도 없이 메모로) — 하나는 이탈 확정 검증에 쓴다.
+    for (const text of ['UX 삭제 검증 메모', 'UX 이탈 검증 메모']) {
+      await page.getByRole('button', { name: /메모 추가/ }).first().click({ timeout: 15000 }).catch(() => undefined);
+      await page.waitForTimeout(900);
+      if (await page.getByTestId('memo-text').count()) {
+        await page.getByTestId('memo-text').fill(text);
+        await page.getByTestId('memo-save').click({ timeout: 10000 }).catch(() => undefined);
+        await page.waitForTimeout(2200);
+      }
+    }
   } else {
     await page.getByText('오사카', { exact: false }).first().click({ timeout: 20000 });
     await page.waitForURL(/#\/plan\//, { timeout: 30000 });
@@ -179,6 +189,26 @@ try {
       await page.waitForTimeout(3500);
       const persisted = !(await body(page)).includes(targetTitle);
       rec('새로고침 후에도 삭제 유지', persisted, targetTitle);
+
+      // 실행취소 대기 중 이탈 → 즉시 확정(기존 v18 동작이 8초 창에서도 유지되는지)
+      const leaveBtn = page.getByTestId('timeline-item-delete').first();
+      if (await leaveBtn.count()) {
+        const leaveTitle = (await leaveBtn.getAttribute('aria-label'))?.replace(/ 삭제$/, '') || '';
+        const planUrl = page.url();
+        const homeUrl = `${BASE}/`;
+        await leaveBtn.click();
+        await page.waitForTimeout(500);
+        await page.goto(homeUrl, { waitUntil: 'domcontentloaded' });
+        await page.waitForTimeout(2500);
+        await page.goto(planUrl, { waitUntil: 'domcontentloaded' });
+        await page.waitForTimeout(3000);
+        await page.reload({ waitUntil: 'domcontentloaded' });
+        await page.waitForTimeout(3500);
+        const goneAfterLeave = !(await body(page)).includes(leaveTitle);
+        rec('대기 중 이탈 → 삭제 즉시 확정', goneAfterLeave, leaveTitle);
+      } else {
+        rec('이탈 확정용 항목 있음', null, '항목 없음');
+      }
     } else {
       rec('재삭제용 항목 있음', false, before.slice(0, 40));
     }
