@@ -40,6 +40,7 @@ import { VoucherSheet, VoucherWalletSheet } from './VoucherSheet';
 import { PrintSummarySheet } from './PrintSummarySheet';
 import { MapPickerSheet } from '../map/MapPickerSheet';
 import { ItemMapSheet } from '../map/ItemMapSheet';
+import { destinationOverseas } from '../../lib/mapScope';
 import { Sheet } from '../ui/Sheet';
 import { Modal } from '../ui/Modal';
 import { Switch } from '../ui/Controls';
@@ -1480,6 +1481,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
         dayIndex={day}
         item={editingItem}
         defaultTime={defaultTime}
+        overseas={destinationOverseas(plan.destination)}
         onSaved={async () => {
           await load();
         }}

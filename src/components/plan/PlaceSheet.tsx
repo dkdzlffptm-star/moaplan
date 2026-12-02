@@ -7,11 +7,13 @@ import { db } from '../../services/db';
 import { searchPlaces } from '../../data/places';
 import { copyText } from '../../lib/format';
 import { reverseOsm, searchKakao, searchOsm } from '../../lib/geocode';
-import { searchPhoton, type PhotonResult } from '../../lib/photon';
+import { reverseLocalAddress, searchPhoton, type PhotonResult } from '../../lib/photon';
 import { placePhotoKey } from '../../lib/placePhoto';
 import { usePlaceThumbnails } from '../../hooks/usePlaceThumbnails';
 import { PlaceThumb } from '../place/PlaceThumb';
 import { isShortMapLink } from '../../lib/mapLinks';
+import { searchOverseasPlaces } from '../../lib/overseasSearch';
+import { isKoreaPoint } from '../../lib/mapScope';
 import { MapOpenRow } from '../map/MapOpenRow';
 import {
   DRIVER_LANGS,
@@ -33,6 +35,7 @@ export function PlaceSheet({
   dayIndex,
   item,
   defaultTime,
+  overseas = false,
   onClose,
   onSaved,
 }: {
@@ -41,6 +44,8 @@ export function PlaceSheet({
   dayIndex: number;
   item?: PlanItem | null;
   defaultTime?: string;
+  /** 해외 일정이면 해외 소스(Photon·Nominatim·Wikidata)를 먼저 찾고 카카오(국내)는 건너뛴다. */
+  overseas?: boolean;
   onClose: () => void;
   onSaved: () => void;
 }) {
@@ -149,7 +154,11 @@ export function PlaceSheet({
     else onClose();
   };
 
-  const results = useMemo(() => searchPlaces(query), [query]);
+  // 해외 일정에서는 추천 목록도 그 나라 장소만 남긴다(서울 동명 식당이 섞이지 않게).
+  const results = useMemo(() => {
+    const rows = searchPlaces(query);
+    return overseas ? rows.filter((row) => !isKoreaPoint(row)) : rows;
+  }, [query, overseas]);
 
   // 검색 결과(추천·카카오·Photon·OSM) 썸네일 — 실제 사진 → 위치 미니맵 → 카테고리 순으로 채운다.
   const { photos: thumbPhotos, loadingMap: thumbLoading } = usePlaceThumbnails(
@@ -172,6 +181,14 @@ export function PlaceSheet({
     setTitle(name);
     setCategory(cat);
     setAddress(addr);
+    // 해외 장소의 영문·현지어 주소는 '기사님께 보여주기'에 그대로 쓸 수 있으므로 현지어 주소로도 채운다.
+    if (overseas && addr && !/[가-힣]/.test(addr)) setLocalAddress(addr);
+    else if (overseas && coords) {
+      // 주소가 한국어(예: '일본 오사카부 …')면 좌표로 현지어 주소를 따로 받아 채운다.
+      void reverseLocalAddress(coords.lat, coords.lng).then((local) => {
+        if (local) setLocalAddress((prev) => prev || local);
+      });
+    }
     setIsCustom(custom);
     // 다른 장소를 다시 고르면 링크로 받은 좌표·링크는 지운다.
     setCoords(coords ?? null);
@@ -219,7 +236,21 @@ export function PlaceSheet({
       void (async () => {
         let rows: PhotonResult[] = [];
         let source: 'kakao' | 'photon' | 'osm' = 'osm';
-        if (/[\uAC00-\uD7A3]/.test(q)) {
+        if (overseas) {
+          // 해외 일정: 한국어 질의를 현지어·영문으로 바꿔 Photon/Nominatim/Wikidata에서 먼저 찾는다.
+          const found = await searchOverseasPlaces({ query: q, destination: '' });
+          if (found.length > 0) {
+            rows = found.map((row) => ({
+              id: row.id,
+              name: row.name,
+              address: row.address,
+              lat: row.lat,
+              lng: row.lng,
+              source: 'photon' as const,
+            }));
+            source = found[0].source === 'osm' ? 'osm' : 'photon';
+          }
+        } else if (/[\uAC00-\uD7A3]/.test(q)) {
           const kakao = await searchKakao(q);
           if (kakao.length > 0) {
             rows = kakao.map((row) => ({ ...row, source: 'photon' as const }));
@@ -252,7 +283,7 @@ export function PlaceSheet({
       alive = false;
       window.clearTimeout(timer);
     };
-  }, [query, open, step]);
+  }, [query, open, step, overseas]);
 
   const save = async () => {
     if (!title.trim()) {
@@ -556,7 +587,9 @@ export function PlaceSheet({
                     : remoteSource === 'kakao'
                       ? tr('카카오맵 검색 결과', 'From Kakao Map')
                       : remoteSource === 'photon'
-                        ? tr('전세계 지도 검색 결과 (Photon)', 'Worldwide results (Photon)')
+                        ? overseas
+                          ? tr('해외 장소 검색 결과', 'Places for this trip')
+                          : tr('전세계 지도 검색 결과 (Photon)', 'Worldwide results (Photon)')
                         : remoteSource === 'osm'
                           ? tr('OpenStreetMap 검색 결과', 'From OpenStreetMap')
                           : tr('지도 검색 결과가 없어요 · 아래에서 직접 입력할 수 있어요', 'No map results · add it manually below')}

@@ -443,6 +443,11 @@ export function HomeScreen({
                 >
                   {hero.kind === 'travel' ? t('home.filterTravel') : t('home.filterDaily')}
                 </span>
+                {hero.owner_id !== user.id && (
+                  <span className="chip bg-[#FFF4E5] text-[#9A6A00]" data-testid="plan-shared-badge">
+                    {t('home.sharedBadge')}
+                  </span>
+                )}
               </span>
               <span className="inline-flex items-center gap-0.5 text-[11px] font-bold text-brand">
                 {t('home.upcoming')}

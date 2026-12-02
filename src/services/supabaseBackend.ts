@@ -18,6 +18,7 @@ import type {
   StashItem,
 } from '../types';
 import { slugify } from '../lib/format';
+import { currencyForDestination, rateForCurrency } from '../lib/planCurrency';
 import { todayISO } from '../lib/date';
 import { normalizePolls } from '../lib/polls';
 import { liveStatusOf, withLiveStatus } from '../lib/liveStatus';
@@ -369,9 +370,9 @@ export const supabaseBackend: Backend = {
         emoji: input.emoji || (input.kind === 'travel' ? '✈️' : '📅'),
         share_slug: slugify(input.title || 'plan'),
         is_public: true,
-        travel_mode: input.travel_mode ?? input.kind === 'travel',
-        currency: input.currency || (input.kind === 'travel' ? 'JPY' : 'KRW'),
-        exchange_rate: input.exchange_rate ?? (input.kind === 'travel' ? 9.4 : 1),
+        travel_mode: input.travel_mode ?? (input.kind === 'travel' && currencyForDestination(input.destination) !== 'KRW'),
+        currency: input.currency || currencyForDestination(input.destination),
+        exchange_rate: input.exchange_rate ?? rateForCurrency(input.currency || currencyForDestination(input.destination)),
         checklist: [],
         budget_krw: input.kind === 'travel' ? 800000 : 150000,
         flights: [],

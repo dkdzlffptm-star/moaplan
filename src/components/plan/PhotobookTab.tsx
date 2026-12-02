@@ -192,6 +192,48 @@ export function PhotobookTab({
           <button type="button" onClick={() => openUpload(null)} className="mt-4 rounded-xl bg-brand px-5 py-2.5 text-[13px] font-bold text-white" data-testid="photobook-first-upload">
             + {tr('첫 사진 올리기', 'Add the first photo')}
           </button>
+
+          {/* 사진이 0장이어도 PRO로 무엇이 달라지는지 미리 보여 준다(무료 기능은 그대로 무료). */}
+          {!pro && (
+            <div className="mt-4 rounded-xl border border-hairline bg-[#FAFBFD] p-3 text-left" data-testid="photobook-pro-preview">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[11.5px] font-extrabold text-ink">{tr('사진을 담으면 이렇게 남아요', 'When you add photos')}</span>
+                <span className="rounded-full bg-brand-50 px-1.5 py-0.5 text-[9.5px] font-bold text-brand">
+                  {tr('베타 체험 · 결제 없음', 'Beta trial · no charge')}
+                </span>
+              </div>
+              <div className="mt-2 grid grid-cols-2 gap-1.5">
+                <div className="rounded-lg border border-[#E6E9EF] bg-white px-2 py-1.5">
+                  <p className="text-[10px] font-bold text-ink-mute">{tr('무료', 'Free')}</p>
+                  <p className="mt-0.5 text-[11px] font-semibold leading-snug text-ink-soft">
+                    {tr('일정당 30장', '30 photos per plan')}
+                    <br />
+                    {tr('표준 화질 1,080px', 'Standard 1,080px')}
+                  </p>
+                </div>
+                <div className="rounded-lg border border-brand-200 bg-brand-50/60 px-2 py-1.5">
+                  <p className="text-[10px] font-bold text-brand">PRO</p>
+                  <p className="mt-0.5 text-[11px] font-semibold leading-snug text-brand-700">
+                    {tr('장수 제한 없음', 'Unlimited photos')}
+                    <br />
+                    {tr('고화질 1,920px · PDF/ZIP', '1,920px · PDF/ZIP')}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() =>
+                  onOpenPaywall(
+                    tr('포토북을 무제한·고화질로 담아 보세요.', 'Keep every photo, in high resolution.'),
+                  )
+                }
+                className="mt-2 flex w-full items-center justify-center gap-1 rounded-lg border border-hairline bg-white py-2 text-[11.5px] font-bold text-ink-soft active:bg-subtle"
+                data-testid="photobook-pro-preview-cta"
+              >
+                {tr('PRO 혜택·가격 보기', 'See PRO benefits & price')}
+              </button>
+            </div>
+          )}
         </div>
       )}
 

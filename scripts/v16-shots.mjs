@@ -99,29 +99,36 @@ try {
   await page.keyboard.press('Escape').catch(() => undefined);
   await page.waitForTimeout(1000);
 
+  // 포토북(사진 0장) — PRO 가치 미리보기
+  await page.getByTestId('plan-subtab-photobook').click({ timeout: 12000 }).catch(() => undefined);
+  await page.waitForTimeout(1800);
+  await snap('07_photobook_pro_preview');
+  await page.getByTestId('plan-subtab-timeline').click({ timeout: 12000 }).catch(() => undefined);
+  await page.waitForTimeout(1200);
+
   // ── 국내 일정: 카카오 검색 ──
   await openPlan(/성수/);
   await openAddPlace();
   const search2 = page.locator('input[placeholder*="장소명"]').first();
   await search2.fill('성수 카페').catch(() => undefined);
   await page.waitForTimeout(8000);
-  await snap('07_search_domestic_kakao');
+  await snap('08_search_domestic_kakao');
   await search2.fill('경복궁').catch(() => undefined);
   await page.waitForTimeout(8000);
-  await snap('08_search_domestic_photo');
+  await snap('09_search_domestic_photo');
   await page.keyboard.press('Escape').catch(() => undefined);
   await page.waitForTimeout(1000);
 
   // ── 전 화면 스윕 ──
   await page.goto(`${BASE}/#/stash`, { waitUntil: 'domcontentloaded' }).catch(() => undefined);
   await page.waitForTimeout(3500);
-  await snap('09_stash');
+  await snap('10_stash');
   await page.goto(`${BASE}/#/explore`, { waitUntil: 'domcontentloaded' }).catch(() => undefined);
   await page.waitForTimeout(3500);
-  await snap('10_explore');
+  await snap('11_explore');
   await page.goto(`${BASE}/#/me`, { waitUntil: 'domcontentloaded' }).catch(() => undefined);
   await page.waitForTimeout(3000);
-  await snap('11_settings');
+  await snap('12_settings');
 } catch (error) {
   console.error('FAILED', error);
   await page.screenshot({ path: path.join(ROOT, 'v16_error.png') }).catch(() => undefined);

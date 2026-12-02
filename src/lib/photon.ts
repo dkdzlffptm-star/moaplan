@@ -362,3 +362,41 @@ export async function searchPhoton(
     window.clearTimeout(timer);
   }
 }
+
+/**
+ * 좌표의 '현지어' 주소(도도부현/도시/구/거리)를 만든다.
+ * 해외 일정에서 장소를 고를 때 '기사님께 보여주기'에 쓸 수 있게 폼의 현지어 주소를 미리 채운다.
+ * Photon 은 현지 문자(예: 大阪府 大阪市 中央区 道頓堀)를 그대로 돌려준다. 한글이 섞이면 빈 값.
+ */
+export async function reverseLocalAddress(
+  lat: number,
+  lng: number,
+  timeoutMs = 3500,
+): Promise<string> {
+  if (!Number.isFinite(lat) || !Number.isFinite(lng)) return '';
+  const controller = new AbortController();
+  const timer = window.setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const props = await throttle(async () => {
+      const res = await fetch(
+        `https://photon.komoot.io/reverse?lon=${lng}&lat=${lat}&limit=1`,
+        { signal: controller.signal, headers: { Accept: 'application/json' } },
+      );
+      if (!res.ok) return null;
+      const body = (await res.json()) as {
+        features?: Array<{ properties?: Record<string, string | undefined> }>;
+      };
+      return body.features?.[0]?.properties ?? null;
+    });
+    if (!props) return '';
+    const parts = [props.state, props.city ?? props.county, props.district ?? props.locality, props.street]
+      .map((v) => (typeof v === 'string' ? v.trim() : ''))
+      .filter(Boolean);
+    const address = [...new Set(parts)].join(' ');
+    return address && !/[가-힣]/.test(address) ? address : '';
+  } catch {
+    return '';
+  } finally {
+    window.clearTimeout(timer);
+  }
+}
