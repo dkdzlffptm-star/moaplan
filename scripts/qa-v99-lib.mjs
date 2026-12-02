@@ -188,7 +188,7 @@ export async function createPlan(page, { title, days = 2, destination = '', kind
 
 export async function openShare(page) {
   await page
-    .locator('header button', { hasText: '공유' })
+    .locator('header button[aria-label="공유"], header button:has-text("공유")')
     .first()
     .click({ timeout: 15000 });
   await page.getByTestId('share-link-text').waitFor({ timeout: 20000 }).catch(() => undefined);

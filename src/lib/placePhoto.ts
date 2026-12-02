@@ -350,6 +350,17 @@ async function lookupCommonsGeosearch(
   } | null;
 
   const pages = data?.query?.pages ? Object.values(data.query.pages) : [];
+  const normPlace = normalizeText(name);
+  const tokens = tokenizeName(name);
+
+  type Candidate = {
+    photo: PlacePhoto;
+    fullMatch: boolean;
+    matched: number;
+    meters: number;
+  };
+  const candidates: Candidate[] = [];
+
   for (const page of pages) {
     const info = page.imageinfo?.[0];
     const thumbUrl = info?.thumburl ?? info?.url;
@@ -361,30 +372,40 @@ async function lookupCommonsGeosearch(
 
     if (isBlockedMedia(combined, thumbUrl)) continue;
 
-    // 120m 안의 사진이라도 이름이 맞아야 그 장소 사진으로 인정한다.
-    // 이름 한 토막만 우연히 같으면(예: Ebisu 동상 ≠ Ebisu Sky Walk) 40m 이내일 때만 쓴다.
-    const normPlace = normalizeText(name);
     const normCand = normalizeText(combined);
     const fullMatch = normPlace.length >= 2 && normCand.includes(normPlace);
-    const tokens = tokenizeName(name);
     const matched = tokens.filter((tok) => tok.length >= 2 && normCand.includes(tok)).length;
+    // 이름이 전체로 일치하거나, 의미 있는 토막이 둘 이상 맞을 때만 그 장소 사진으로 본다.
+    // (한 토막만 같은 사진은 예: Ebisu 동상 ≠ Ebisu Sky Walk — 잘못 붙이느니 위치 미니맵이 낫다)
+    if (!fullMatch && matched < 2) continue;
+
     const photoLat = page.coordinates?.[0]?.lat;
     const photoLng = page.coordinates?.[0]?.lon;
     const meters =
       typeof photoLat === 'number' && typeof photoLng === 'number'
         ? haversineMeters(lat, lng, photoLat, photoLng)
-        : null;
-    const nameOk = fullMatch || matched >= 2 || (matched === 1 && meters !== null && meters <= 40);
-    if (!nameOk) continue;
+        : Number.MAX_SAFE_INTEGER;
 
-    return {
-      url: thumbUrl,
-      kind: 'photo',
-      credit: extractCredit(info?.extmetadata) ?? 'Wikimedia Commons',
-      pageUrl: info?.descriptionurl,
-    };
+    candidates.push({
+      photo: {
+        url: thumbUrl,
+        kind: 'photo',
+        credit: extractCredit(info?.extmetadata) ?? 'Wikimedia Commons',
+        pageUrl: info?.descriptionurl,
+      },
+      fullMatch,
+      matched,
+      meters,
+    });
   }
-  return null;
+
+  // 검색할 때마다 다른 사진이 뜨지 않도록: 전체 일치 → 토막 많이 일치 → 가까운 순으로 고정
+  candidates.sort((a, b) => {
+    if (a.fullMatch !== b.fullMatch) return a.fullMatch ? -1 : 1;
+    if (a.matched !== b.matched) return b.matched - a.matched;
+    return a.meters - b.meters;
+  });
+  return candidates[0]?.photo ?? null;
 }
 
 /** 좌표가 속한 z=16 OSM 타일 URL — 미니맵 프리뷰의 배경이자 로드 확인용. */

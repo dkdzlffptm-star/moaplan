@@ -183,7 +183,7 @@ const createPlan = async (page, title) => {
 };
 
 const openShareSheet = async (page) => {
-  await page.locator('button', { hasText: '공유' }).first().click();
+  await page.locator('button[aria-label="공유"], button:has-text("공유")').first().click();
   await page.getByTestId('share-handle-invite').waitFor({ timeout: 10000 });
   await page.waitForTimeout(600);
 };

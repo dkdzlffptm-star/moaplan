@@ -290,7 +290,7 @@ try {
   const pinnedOnA = await pageA.getByText(PIN_SECRET, { exact: false }).count();
   record('A · 고정 공용 정보(숙소 비번) 저장', pinnedOnA > 0, `화면에 ${PIN_SECRET} 표시 ${pinnedOnA}건`);
 
-  await pageA.locator('button', { hasText: '공유' }).first().click();
+  await pageA.locator('button[aria-label="공유"], button:has-text("공유")').first().click();
   const link = (await pageA.getByTestId('share-link-text').innerText({ timeout: 10000 })).trim();
   record('A · 공유 링크 생성', /#\/s\//.test(link), link);
   await shot(pageA, 'a_share_sheet');

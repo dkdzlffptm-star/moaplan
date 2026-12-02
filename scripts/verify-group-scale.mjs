@@ -213,7 +213,7 @@ try {
   const tokenA = await tokenOf(pageA);
   const ownerName = (await pageA.getByTestId('live-self-chip').innerText()).split('·')[0].trim();
 
-  await pageA.locator('button', { hasText: '공유' }).first().click();
+  await pageA.locator('button[aria-label="공유"], button:has-text("공유")').first().click();
   const link = (await pageA.getByTestId('share-link-text').innerText({ timeout: 10000 })).trim();
   record('A · 공유 링크 생성', /#\/s\//.test(link), link);
   await pageA.keyboard.press('Escape');

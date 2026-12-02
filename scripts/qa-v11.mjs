@@ -322,7 +322,7 @@ try {
   await page.waitForTimeout(1500);
   const itemCount = await page.locator('[data-item-id]').count();
   record('회귀 · 타임라인 항목 렌더(Day 1)', itemCount >= 4, `${itemCount}건`);
-  const share = page.locator('header button', { hasText: '공유' }).first();
+  const share = page.locator('header button[aria-label="공유"], header button:has-text("공유")').first();
   if (await share.count()) {
     await share.click();
     await page.waitForTimeout(1200);
