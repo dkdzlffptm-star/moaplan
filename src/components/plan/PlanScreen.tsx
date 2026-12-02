@@ -95,6 +95,39 @@ const SUB_TABS: { value: SubTab; labelKey: string; icon: typeof CalendarDays }[]
   { value: 'photobook', labelKey: 'plan.tabPhotobook', icon: Images },
 ];
 
+/**
+ * 5초 실행취소 대기 중에 앱이 닫히면 pagehide 의 비동기 삭제가 취소될 수 있다.
+ * 확정 대기 중인 삭제 id 를 기기에 남겨 두고, 다음 진입 때 한 번 더 지운다.
+ */
+const PENDING_DELETES_KEY = 'moaplan.pendingDeletes.v1';
+
+function readPendingDeleteIds(): string[] {
+  try {
+    const raw = localStorage.getItem(PENDING_DELETES_KEY);
+    const list = raw ? (JSON.parse(raw) as unknown) : [];
+    return Array.isArray(list) ? list.filter((v): v is string => typeof v === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+function writePendingDeleteIds(ids: string[]) {
+  try {
+    if (ids.length === 0) localStorage.removeItem(PENDING_DELETES_KEY);
+    else localStorage.setItem(PENDING_DELETES_KEY, JSON.stringify([...new Set(ids)].slice(-50)));
+  } catch {
+    /* 저장 공간이 없으면 조용히 넘어간다 */
+  }
+}
+
+function queuePendingDelete(id: string) {
+  writePendingDeleteIds([...readPendingDeleteIds(), id]);
+}
+
+function unqueuePendingDelete(id: string) {
+  writePendingDeleteIds(readPendingDeleteIds().filter((v) => v !== id));
+}
+
 export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: { planId: string; onBack: () => void; user: AppUser; initialMapPicker?: boolean }) {
   const toast = useToast();
   const tr = useTranslate();
@@ -549,10 +582,21 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
   // 5초 실행취소 대기 중에 화면을 떠나거나 앱을 닫으면 삭제가 서버에 반영되지 않아
   // '삭제했는데 다시 나타나는' 문제가 생긴다 — 떠나는 순간 대기 중인 삭제를 확정한다.
   useEffect(() => {
+    // 지난번에 닫히며 끝내지 못한 삭제가 있으면 지금 한 번 더 지운다.
+    readPendingDeleteIds().forEach((id) => {
+      void db
+        .deleteItem(id)
+        .then(() => unqueuePendingDelete(id))
+        .catch(() => undefined);
+    });
+
     const flushPendingDeletes = () => {
       pendingDeletes.current.forEach((timer, id) => {
         window.clearTimeout(timer);
-        void db.deleteItem(id).catch(() => undefined);
+        void db
+          .deleteItem(id)
+          .then(() => unqueuePendingDelete(id))
+          .catch(() => undefined);
       });
       pendingDeletes.current.clear();
       undoStack.current = [];
@@ -572,6 +616,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
       const timer = pendingDeletes.current.get(item.id);
       if (timer) window.clearTimeout(timer);
       pendingDeletes.current.delete(item.id);
+      unqueuePendingDelete(item.id);
     });
     undoStack.current = [];
     setItems((prev) => {
@@ -593,11 +638,13 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
   const deleteItemWithUndo = useCallback(
     (item: PlanItem) => {
       setItems((prev) => prev.filter((i) => i.id !== item.id));
+      queuePendingDelete(item.id);
       const timer = window.setTimeout(async () => {
         pendingDeletes.current.delete(item.id);
         undoStack.current = undoStack.current.filter((i) => i.id !== item.id);
         try {
           await db.deleteItem(item.id);
+          unqueuePendingDelete(item.id);
         } catch (error) {
           toast.show(error instanceof Error ? error.message : '삭제하지 못했어요.', 'error');
           await load();
