@@ -96,6 +96,7 @@ try {
   await page.getByText('Day 1').first().waitFor({ timeout: 15000 });
   await page.waitForTimeout(1400);
   const day1CountBefore = await page.locator('[data-item-id]').count();
+  const movedTitle = (await page.locator('[data-item-id] h4').first().innerText()).trim();
   await page.getByTestId('item-more').first().click({ timeout: 10000 });
   await page.waitForTimeout(500);
   const moveChips = await page.getByTestId('item-move-days').count();
@@ -106,8 +107,9 @@ try {
   const day1CountAfter = await page.locator('[data-item-id]').count();
   record('Day 1 카드 수 감소', day1CountAfter === day1CountBefore - 1, `${day1CountBefore} → ${day1CountAfter}`);
   await page.getByRole('button', { name: /^Day 2/ }).first().click();
-  await page.waitForTimeout(1400);
-  record('이동한 항목이 Day 2에 보임', (await page.locator('[data-item-id]').count()) === 5 || (await body()).includes('간사이 국제공항'));
+  await page.waitForTimeout(1600);
+  const day2Count = await page.locator('[data-item-id]').count();
+  record('이동한 항목이 Day 2에 보임', day2Count > 0 && (await body()).includes(movedTitle), `Day 2 카드 ${day2Count}장 · "${movedTitle}"`);
   await shot('v14_day_moved');
 
   // ── IMP-10 AI 초안 선택 적용 + 되돌리기 ─────────────
@@ -117,7 +119,10 @@ try {
   await page.waitForTimeout(900);
   await page.locator('textarea').first().fill('오사카 2박 3일 먹방 여행');
   await page.getByRole('button', { name: /AI 코스 만들기/ }).click();
-  await page.waitForTimeout(4000);
+  for (let i = 0; i < 40; i += 1) {
+    if (await page.getByTestId('ai-item-row').count()) break;
+    await page.waitForTimeout(1000);
+  }
   const rows = await page.getByTestId('ai-item-row').count();
   record('AI 미리보기 체크박스', rows > 0, `${rows}개`);
   await shot('v14_ai_select');
@@ -128,7 +133,10 @@ try {
     record('선택 개수 반영 버튼', /선택 \d+개 반영/.test(label) && label.includes(String(rows - 1)), label);
   }
   await page.getByTestId('ai-apply').click();
-  await page.waitForTimeout(3000);
+  for (let i = 0; i < 20; i += 1) {
+    if (await page.getByTestId('ai-undo-bar').count()) break;
+    await page.waitForTimeout(500);
+  }
   record('저장 후 되돌리기 바', (await page.getByTestId('ai-undo-bar').count()) > 0);
   await shot('v14_ai_undo');
   await page.getByTestId('ai-undo-bar').getByRole('button', { name: /되돌리기/ }).click();

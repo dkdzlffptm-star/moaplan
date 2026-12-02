@@ -101,3 +101,9 @@
 - 데모 회귀: `verify:ui` **42/42**, `verify:qa` **49/49**, `verify:maplink` **11/11**
 - 신규 `_v14-local-check` **11/11**: 코멘트 등록·뱃지 1, Day 2 이동(카드 6→5), AI 미리보기 15개 중 1개 해제 → `선택 14개 반영`, 되돌리기 바 5초 → 실행
 - 마이그레이션 적용: `plan_item_comments` 테이블·RLS 활성 확인(Management API `database/query`)
+- 라이브(v14 번들 `index-C2IUNjQc.js`)에서 같은 점검: `_v13-local-check` **16/16**, `_v14-local-check` **11/11**(코멘트 등록이 실서버 RLS로 통과, AI는 Gemini 응답으로 15개 초안)
+- 라이브 회귀: `qa-v11` **21/21**, `verify-share-invite` **전 항목 통과**(공유 수락·실시간 동기화·권한 경계·나가기·탐색 12종)
+- 테스트 계정 정리: 실행마다 `delete_my_account`(204), 종료 후 DB `users` 9명·12/02 생성 0명·`plan_item_comments` 0건 확인
+
+### 부수 수정 — v12 '약속 라이브 자동 접힘' 경합
+`verify:share`가 A/B 화면에서 `live-self-chip`을 못 찾아 실패했다. 원인은 v12의 자동 접힘 로직이 **참여자 목록이 도착하기 전(빈 배열)** 에도 실행돼, 동행이 있는 일정까지 새로고침 때 접힌 채로 남는 경합이었다. `membersReady` 플래그를 두고 목록을 불러온 뒤에만 판단하며, 참여자가 2명 이상이면 다시 펼치도록 고쳤다(사용자가 직접 토글한 값은 그대로 존중).

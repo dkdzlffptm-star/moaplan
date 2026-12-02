@@ -92,6 +92,8 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
   const [plan, setPlan] = useState<Plan | null>(null);
   const [items, setItems] = useState<PlanItem[]>([]);
   const [members, setMembers] = useState<Member[]>([]);
+  /** 참여자 목록을 한 번이라도 불러왔는지 — 로드 전 빈 배열로 약속 라이브를 접지 않으려고 */
+  const [membersReady, setMembersReady] = useState(false);
   const [expenses, setExpenses] = useState<Expense[]>([]);
   const [notices, setNotices] = useState<PlanNotice[]>([]);
   const [noticeChecks, setNoticeChecks] = useState<NoticeCheck[]>([]);
@@ -176,6 +178,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
       const list = rawList.filter((item) => !pendingDeletes.current.has(item.id));
       setItems(list);
       setMembers(memberList);
+      setMembersReady(true);
       setExpenses(expenseList);
       setNotices(noticeList);
       setNoticeChecks(checkList);
@@ -306,10 +309,12 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
   const days = plan ? dayCount(plan.start_date, plan.end_date) : 1;
 
   // 1인 일정(내가 주최자이고 참여자가 나뿐)이면 약속 라이브는 접어 두고, 필요할 때만 연다.
+  // 참여자 목록이 도착하기 전(빈 배열)에 접으면, 동행이 있는 일정도 새로고침 때 접힌 채로 남는다.
   useEffect(() => {
-    if (liveTouched.current || !plan) return;
-    if (plan.owner_id === user.id && members.length <= 1) setShowLive(false);
-  }, [plan, members.length, user.id]);
+    if (liveTouched.current || !plan || !membersReady) return;
+    const solo = plan.owner_id === user.id && members.length <= 1 && (plan.share_guests?.length ?? 0) === 0;
+    setShowLive(!solo);
+  }, [plan, members.length, membersReady, user.id]);
 
   useEffect(() => {
     if (plan && day > days) setDay(days);

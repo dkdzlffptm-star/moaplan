@@ -236,6 +236,11 @@ try {
   const ownerBadge = (await pageA.getByTestId('plan-owner-badge').innerText().catch(() => '')).trim();
   record('A · 주최자 헤더 표기(내 일정)', ownerBadge.includes('내 일정'), ownerBadge);
 
+  // v12부터 1인 일정은 '약속 라이브'가 기본 접힘이라, 시점 검사를 위해 한 번 펼친다.
+  if ((await pageA.getByTestId('live-self-chip').count()) === 0) {
+    await pageA.getByRole('button', { name: /약속 라이브/ }).first().click();
+    await pageA.waitForTimeout(900);
+  }
   const selfA0 = await chipText(pageA, 'live-self-chip');
   const hostName = selfA0.split('·')[0].trim();
 
@@ -380,6 +385,10 @@ try {
   await waitText(pageB, '구로몬 시장 먹거리 투어', 15000);
 
   // 5) 시점 확인 — 위·아래가 뒤집히지 않아야 한다
+  if ((await pageB.getByTestId('live-self-chip').count()) === 0) {
+    await pageB.getByRole('button', { name: /약속 라이브/ }).first().click();
+    await pageB.waitForTimeout(900);
+  }
   const selfB = await chipText(pageB, 'live-self-chip');
   const othersB = await pageB.getByTestId('live-guests').innerText();
   record('B · 상단 내 상태 = B 본인', selfB.includes(NICK), selfB);
@@ -532,6 +541,11 @@ try {
 
   await pageA.reload({ waitUntil: 'domcontentloaded' });
   await pageA.waitForTimeout(2600);
+  // B가 나가면 다시 1인 일정이라 약속 라이브가 기본 접힘 — 목록 확인을 위해 펼친다.
+  if ((await pageA.getByTestId('live-guests').count()) === 0) {
+    await pageA.getByRole('button', { name: /약속 라이브/ }).first().click();
+    await pageA.waitForTimeout(900);
+  }
   const othersAfterLeave = await pageA.getByTestId('live-guests').innerText();
   record('A · B 가 나간 뒤 참여자 목록에서 사라짐', !othersAfterLeave.includes(NICK), othersAfterLeave.replace(/\s+/g, ' ').trim());
   await shot(pageA, 'a_after_leave');
