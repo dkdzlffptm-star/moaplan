@@ -98,6 +98,10 @@
 
 ## 6. 검증
 
-- `npx tsc --noEmit` 통과
-- `verify:ui` 42/42, `verify:qa` 49/49, `qa-v11` 21/21, `_v13` 16/16, `_v14` 11/11, `verify:share` 41/41 (모두 PASS)
-- 콘솔의 `IntersectionObserver observe` 오류·날씨 API `ERR_ABORTED`·Maps Demo Key quota 안내는 **변경 전 코드에서도 있던 기존 항목**(변경 무관)
+- `npx tsc --noEmit` 통과, 프로덕션 빌드 성공
+- 로컬 전체 회귀(데모 빌드): `verify:ui` 42/42 · `verify:qa` 49/49 · `qa-v11` 21/21 · `_v13` 16/16 · `_v14` 11/11 · `verify:share` 41/41 — **전부 통과**
+- 라이브(`https://dkdzlffptm-star.github.io/moaplan/`, v15 배포 완료): `VERIFY_LIVE=1 npm run verify:backend` **9/10 통과**
+  - 유일한 FAIL은 Google Maps Demo Key 일일 한도 콘솔 안내 2건(외부 요인, 앱 오류 아님)
+  - 검증 스크립트 2곳을 함께 보완: 첫 로그인 게스트의 프로필 설정 모달 완료 후 진행, AI 결과 제목을 모달 내부 h3에서 읽도록 수정(기존에는 홈 뒷배경 제목을 잘못 읽어 실패)
+- 라이브 전/후 스크린샷: `v15_before_*.png` / `v15_*.png` (홈·일정·타임라인·준비물·정산·포토북·보관함·탐색·설정, 390×844 @2x)
+- 테스트 게스트 계정 정리: 오늘(12/02) 생성된 테스트 계정 12개 전부 삭제(RPC/SQL cascade) — 12/01 이전 계정은 건드리지 않음
