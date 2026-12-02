@@ -37,32 +37,88 @@ async function currentUserId(): Promise<string | null> {
   return data.user?.id ?? null;
 }
 
+/**
+ * 오프라인에서도 로그인 화면으로 튕기지 않도록 마지막 사용자 정보를 기기에 남겨 둔다.
+ * (세션 토큰은 Supabase가 이미 localStorage에 보관한다. 여기서는 표시용 이름·핸들만.)
+ */
+const USER_CACHE_KEY = 'moaplan.user.cache.v1';
+
+function readCachedUser(): AppUser | null {
+  try {
+    const raw = localStorage.getItem(USER_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as AppUser;
+    return parsed && parsed.id ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+function cacheUser(user: AppUser): void {
+  try {
+    localStorage.setItem(USER_CACHE_KEY, JSON.stringify(user));
+  } catch {
+    /* 저장 공간이 없어도 앱은 그대로 동작한다 */
+  }
+}
+
+function isOffline(): boolean {
+  return typeof navigator !== 'undefined' && !navigator.onLine;
+}
+
 async function mapUser(): Promise<AppUser | null> {
-  const { data } = await client().auth.getUser();
-  const u = data.user;
-  if (!u) return null;
+  const cached = readCachedUser();
+  type AuthUserShape = {
+    id: string;
+    email?: string;
+    user_metadata?: Record<string, unknown>;
+    app_metadata?: Record<string, unknown>;
+    is_anonymous?: boolean;
+  };
+  let authUser: AuthUserShape | null = null;
+  try {
+    const { data } = await client().auth.getUser();
+    authUser = data.user;
+    if (!authUser && isOffline()) {
+      // getUser()는 네트워크를 탄다. 오프라인이면 기기에 남은 세션을 그대로 쓴다.
+      const { data: sessionData } = await client().auth.getSession();
+      authUser = sessionData.session?.user ?? null;
+    }
+  } catch {
+    if (isOffline() && cached) return cached;
+  }
+  if (!authUser) return isOffline() ? cached : null;
+
   // my_profile RPC 는 handle·needs_setup 까지 한 번에 준다(이메일은 본인 것만).
-  const { data: profileRow } = await client().rpc('my_profile');
-  const profile = (profileRow ?? null) as {
+  // 오프라인이면 RPC를 건너뛰고 기기에 남은 정보로 그린다.
+  let profile: {
     name?: string;
     handle?: string | null;
     email?: string;
     needs_setup?: boolean;
-  } | null;
-  const anonymous = (u as unknown as { is_anonymous?: boolean }).is_anonymous;
-  const provider = (u.app_metadata?.provider as AppUser['provider']) || 'google';
-  return {
-    id: u.id,
+  } | null = null;
+  if (!isOffline()) {
+    const { data: profileRow } = await client().rpc('my_profile');
+    profile = (profileRow ?? null) as typeof profile;
+  } else if (cached) {
+    profile = { name: cached.name, handle: cached.handle, email: cached.email, needs_setup: cached.needs_setup };
+  }
+  const anonymous = authUser.is_anonymous;
+  const provider = (authUser.app_metadata?.provider as AppUser['provider']) || 'google';
+  const resolved: AppUser = {
+    id: authUser.id,
     name:
       profile?.name ||
-      (u.user_metadata?.name as string | undefined) ||
-      (u.email ? u.email.split('@')[0] : '나'),
-    email: u.email ?? '',
+      (authUser.user_metadata?.name as string | undefined) ||
+      (authUser.email ? authUser.email.split('@')[0] : '나'),
+    email: authUser.email ?? '',
     provider: anonymous ? 'guest' : provider,
     is_guest: Boolean(anonymous),
     handle: profile?.handle ?? null,
     needs_setup: profile?.needs_setup ?? !profile?.handle,
   };
+  cacheUser(resolved);
+  return resolved;
 }
 
 function mapMember(row: Record<string, unknown>, meId: string | null): Member {

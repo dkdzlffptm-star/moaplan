@@ -17,24 +17,30 @@ interface PlanOption {
   renew: string;
 }
 
+const PASS_FEATURES = [
+  '오프라인 팩 — 비행기·지하철에서도 일정·숙소 비번·동선 열람',
+  '다통화 정산 리포트 — 엑셀 CSV · PDF/인쇄',
+  '포토북 무제한 · 고화질(1,920px) · 앨범 PDF/ZIP',
+];
+
 const OPTIONS: PlanOption[] = [
   {
     id: 'travel',
     name: '여행 패스',
     price: '4,900원',
-    period: '30일 · 1회 결제',
-    hint: '여행 한 번만 필요할 때',
-    features: ['포토북 장수 제한 없음', '포토북 고화질(1,920px)', '포토북 앨범 PDF·ZIP 저장'],
-    renew: '자동 갱신 없음',
+    period: '1회 결제 · 30일',
+    hint: '이번 여행 한 번이면 충분해요 · 자동 갱신 없음',
+    features: PASS_FEATURES,
+    highlight: true,
+    renew: '해지할 것도 없어요',
   },
   {
     id: 'monthly',
     name: 'Pro 월간 구독',
     price: '3,900원',
     period: '매월 자동 갱신',
-    hint: '7일 무료 체험',
-    features: ['포토북 장수 제한 없음', '포토북 고화질(1,920px)', '포토북 앨범 PDF·ZIP 저장'],
-    highlight: true,
+    hint: '여행이 잦다면 · 7일 무료 체험',
+    features: ['여행 패스의 모든 혜택', '여행이 끝나도 매달 이어서'],
     renew: '언제든 해지',
   },
   {
@@ -48,42 +54,51 @@ const OPTIONS: PlanOption[] = [
   },
 ];
 
-/** 실제 무료/PRO 차이만 적는다. 무료로 되는 기능을 PRO 혜택처럼 쓰지 않는다. */
+/**
+ * 실제 무료/여행 패스 차이만 적는다.
+ * 무료로 되는 기능(실시간 공동편집·AI 코스·N빵·영수증 스캔·포토북 30장·기사님 화면)을
+ * 유료 혜택처럼 쓰지 않고, '여행 중 편의'만 패스에 둔다.
+ */
 const COMPARE: { label: string; free: string; pro: string }[] = [
-  { label: '일정 · 지도 · 공유 · N빵 · AI 코스 · 여행 모드', free: '무료', pro: '무료 포함' },
-  { label: '포토북 저장 한도', free: '장소당 3장 · 일정당 30장', pro: '무제한' },
-  { label: '포토북 화질', free: '표준 (1,080px)', pro: '고화질 (1,920px)' },
+  { label: '일정·지도·실시간 공동편집·AI 코스·N빵·여행 모드', free: '무료', pro: '무료 포함' },
+  { label: '영수증 스캔·기사님 화면·포토북 30장', free: '무료', pro: '무료 포함' },
+  { label: '오프라인 팩', free: '미리보기', pro: '저장 · HTML 열람' },
+  { label: '다통화 정산 리포트', free: '미리보기', pro: '엑셀 CSV · PDF' },
+  { label: '포토북 한도·화질', free: '일정당 30장 · 1,080px', pro: '무제한 · 1,920px' },
   { label: '포토북 앨범 내보내기', free: '—', pro: 'PDF · ZIP' },
   { label: '일정표 요약 PDF · 텍스트 복사', free: '무료', pro: '무료 포함' },
 ];
 
 export function ProModal({ open, onClose, headline }: { open: boolean; onClose: () => void; headline?: string }) {
-  const [selected, setSelected] = useState('monthly');
+  const [selected, setSelected] = useState('travel');
   const toast = useToast();
   const tr = useTranslate();
   const pro = usePro();
   const info = getProInfo();
-  const chosen = OPTIONS.find((o) => o.id === selected) ?? OPTIONS[1];
+  const chosen = OPTIONS.find((o) => o.id === selected) ?? OPTIONS[0];
 
   return (
-    <Modal open={open} onClose={onClose} label="모아플랜 PRO 요금제">
+    <Modal open={open} onClose={onClose} label="모아플랜 여행 패스 요금제">
       <div className="flex items-start justify-between">
         <div>
           <div className="mb-2 flex flex-wrap items-center gap-1.5">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#3186FF] to-[#7B61FF] px-2.5 py-1 text-[11px] font-extrabold tracking-wide text-white">
-              <Crown size={12} /> MOAPLAN PRO
+              <Crown size={12} /> MOAPLAN TRAVEL PASS
             </span>
             <span className="rounded-full bg-[#FFF3D6] px-2 py-1 text-[10px] font-bold text-[#B3760A]">
               {tr('베타 체험 · 결제 없음', 'Beta trial · no charge')}
             </span>
           </div>
-          <h2 className="pr-8 text-[20px] font-extrabold tracking-tight text-ink">
-            {headline ?? (pro ? tr('PRO 혜택을 이용 중이에요', 'Your PRO benefits are on') : tr('추억을 더 많이, 더 선명하게', 'More memories, in higher quality'))}
+          <h2 className="pr-8 text-[20px] font-extrabold leading-snug tracking-tight text-ink">
+            {headline ??
+              (pro
+                ? tr('여행 패스 혜택을 쓰고 있어요', 'Your Travel Pass benefits are on')
+                : tr('이번 여행 한 번, 4,900원으로 끝내세요', 'One trip, one ₩4,900 pass'))}
           </h2>
-          <p className="mt-1.5 text-[13px] leading-relaxed text-ink-mute">
+          <p className="mt-1.5 text-[12.5px] leading-relaxed text-ink-mute">
             {tr(
-              '일정·지도·공유·N빵·AI 코스·여행 모드는 계속 무료예요. PRO는 포토북을 무제한·고화질로 담고 앨범으로 꺼내는 혜택이에요.',
-              'Plans, maps, sharing, splitting, AI courses and travel mode stay free. PRO makes the photo book unlimited, high-resolution and exportable.',
+              '일정·지도·공유·N빵·AI 코스·영수증 스캔은 계속 무료예요. 여행 패스는 인터넷이 끊겼을 때를 위한 오프라인 팩과, 총무가 바로 쓰는 다통화 정산 리포트를 더해요.',
+              'Plans, maps, sharing, splitting, AI courses and receipt scan stay free. Travel Pass adds an offline pack for when the signal drops and a multi-currency settlement report for the treasurer.',
             )}
           </p>
         </div>
@@ -100,10 +115,13 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
       {pro ? (
         <section className="mt-4 rounded-2xl border border-brand-200 bg-brand-50/60 p-3.5" data-testid="pro-active-card">
           <p className="flex items-center gap-1.5 text-[13.5px] font-extrabold text-brand-700">
-            <Crown size={14} /> {tr('베타 PRO 체험 중', 'PRO beta trial active')}
+            <Crown size={14} /> {tr('베타 여행 패스 체험 중', 'Travel Pass beta trial active')}
           </p>
           <p className="mt-1 text-[11.5px] leading-relaxed text-ink-soft">
-            {tr('결제 없이 체험 중이에요. 포토북 장수 제한 없음 · 고화질(1,920px) · 앨범 PDF/ZIP을 쓸 수 있어요.', 'No payment is being taken. You have unlimited photos, HD (1,920px) and album PDF/ZIP.')}
+            {tr(
+              '결제 없이 체험 중이에요. 오프라인 팩 저장, 다통화 정산 리포트(CSV·PDF), 포토북 무제한·고화질을 쓸 수 있어요.',
+              'No payment is being taken. Offline packs, settlement reports (CSV/PDF) and unlimited HD photo books are unlocked.',
+            )}
           </p>
           <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[10.5px] font-semibold text-ink-mute">
             <span className="inline-flex items-center gap-1 rounded-full bg-white px-2 py-1">
@@ -117,7 +135,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
             type="button"
             onClick={() => {
               setPro(false);
-              toast.show(tr('베타 PRO 체험을 껐어요. 무료 기능은 그대로예요.', 'PRO beta trial turned off. Free features stay the same.'));
+              toast.show(tr('베타 체험을 껐어요. 무료 기능은 그대로예요.', 'Beta trial turned off. Free features stay the same.'));
               onClose();
             }}
             className="mt-2.5 rounded-xl bg-white px-3 py-2 text-[11.5px] font-bold text-ink-soft ring-1 ring-[#E5E8EB]"
@@ -137,6 +155,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
                 className={`w-full rounded-2xl border p-3.5 text-left transition-all ${
                   active ? 'border-brand bg-brand-50/70 ring-2 ring-brand/15' : 'border-[#E5E8EB] bg-white'
                 }`}
+                data-testid={`pro-option-${opt.id}`}
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
@@ -149,7 +168,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
                     </span>
                     <span className="text-[15px] font-bold text-ink">{opt.name}</span>
                     {opt.highlight && (
-                      <span className="rounded-md bg-[#FFF3D6] px-1.5 py-0.5 text-[10px] font-bold text-[#B3760A]">인기</span>
+                      <span className="rounded-md bg-[#FFF3D6] px-1.5 py-0.5 text-[10px] font-bold text-[#B3760A]">추천</span>
                     )}
                   </div>
                   <div className="text-right">
@@ -164,8 +183,8 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
                 {active && (
                   <ul className="mt-2.5 space-y-1 pl-7">
                     {opt.features.map((f) => (
-                      <li key={f} className="flex items-center gap-1.5 text-[12px] text-ink-soft">
-                        <Check size={12} className="text-brand" strokeWidth={3} /> {f}
+                      <li key={f} className="flex items-start gap-1.5 text-[12px] leading-snug text-ink-soft">
+                        <Check size={12} className="mt-0.5 shrink-0 text-brand" strokeWidth={3} /> {f}
                       </li>
                     ))}
                   </ul>
@@ -177,15 +196,15 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
       )}
 
       <section className="mt-3 overflow-hidden rounded-2xl border border-[#EEF1F5]">
-        <div className="grid grid-cols-[1.2fr_1fr_1fr] bg-[#F7F8FA] px-3 py-2 text-[10.5px] font-bold text-ink-mute">
+        <div className="grid grid-cols-[1.25fr_1fr_1fr] bg-[#F7F8FA] px-3 py-2 text-[10.5px] font-bold text-ink-mute">
           <span>혜택</span>
           <span className="text-center">무료</span>
-          <span className="text-center text-brand">PRO</span>
+          <span className="text-center text-brand">여행 패스</span>
         </div>
         {COMPARE.map((row, idx) => (
           <div
             key={row.label}
-            className={`grid grid-cols-[1.2fr_1fr_1fr] items-center px-3 py-2 text-[11px] ${
+            className={`grid grid-cols-[1.25fr_1fr_1fr] items-center px-3 py-2 text-[11px] ${
               idx % 2 === 0 ? 'bg-white' : 'bg-[#FBFCFD]'
             }`}
           >
@@ -195,6 +214,16 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
           </div>
         ))}
       </section>
+
+      <div className="mt-2 rounded-xl bg-[#FFF9EC] p-2.5 text-[10.5px] leading-relaxed text-[#7A5A12]">
+        <p>· 여행 패스는 4,900원 1회 결제로 30일 동안 쓰고 자동 갱신되지 않아요.</p>
+        <p>· 표시 가격은 정식 출시 예정가이며 VAT가 포함된 금액이에요. 월간·연간만 자동 갱신돼요.</p>
+        <p>· 결제·해지·환불은 Google Play에서 처리되며, 청약철회는 결제 후 7일 이내에 요청할 수 있어요.</p>
+        <p>· 지금은 베타 버전이라 버튼을 눌러도 실제 결제가 발생하지 않아요.</p>
+      </div>
+      <p className="mt-2 text-center text-[10.5px] leading-relaxed text-ink-faint">
+        정식 출시 후 Google Play 인앱 결제로 청구됩니다.
+      </p>
 
       {/* CTA는 스크롤과 무관하게 항상 보이도록 모달 하단에 고정한다. */}
       <div className="sticky bottom-0 -mx-5 mt-3 border-t border-[#EEF1F5] bg-white/95 px-5 pb-1 pt-3 backdrop-blur">
@@ -207,15 +236,16 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
               const next = getProInfo();
               toast.show(
                 tr(
-                  `${chosen.name} · 결제 없는 베타 체험을 켰어요. ${next.trialEndsAt ? formatShort(localISODate(next.trialEndsAt)) + '까지' : ''} 포토북 무제한·고화질을 써 볼 수 있어요.`,
-                  `${chosen.name} · beta trial on, no payment. Unlimited HD photo book until ${next.trialEndsAt ? formatShort(localISODate(next.trialEndsAt)) : 'the trial ends'}.`,
+                  `${chosen.name} 베타 체험을 켰어요. ${next.trialEndsAt ? formatShort(localISODate(next.trialEndsAt)) + '까지' : ''} 오프라인 팩·정산 리포트·포토북 무제한을 써 볼 수 있어요.`,
+                  `${chosen.name} beta trial on. Unlimited photo book, offline packs and reports until ${next.trialEndsAt ? formatShort(localISODate(next.trialEndsAt)) : 'the trial ends'}.`,
                 ),
                 'success',
               );
               onClose();
             }}
+            data-testid="pro-trial-start"
           >
-            <Sparkles size={17} /> {tr('베타 PRO 체험 켜기 (결제 없음)', 'Start PRO beta trial (no charge)')}
+            <Sparkles size={17} /> {tr('베타 체험 켜기 (결제 없음)', 'Start beta trial (no charge)')}
           </button>
         )}
         <div className="mt-2 flex items-center justify-between gap-2">
@@ -244,15 +274,6 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
         </div>
       </div>
 
-      <div className="mt-2 rounded-xl bg-[#FFF9EC] p-2.5 text-[10.5px] leading-relaxed text-[#7A5A12]">
-        <p>· 표시 가격은 정식 출시 예정가이며 VAT가 포함된 금액이에요.</p>
-        <p>· 월간·연간은 자동 갱신되고, 여행 패스는 1회 결제예요. 해지하면 다음 결제일부터 과금되지 않아요.</p>
-        <p>· 결제·해지·환불은 Google Play &gt; 정기 결제에서 처리되며, 청약철회는 결제 후 7일 이내에 요청할 수 있어요.</p>
-        <p>· 지금은 베타 버전이라 버튼을 눌러도 실제 결제가 발생하지 않아요.</p>
-      </div>
-      <p className="mt-2 text-center text-[10.5px] leading-relaxed text-ink-faint">
-        정식 출시 후 Google Play 인앱 결제로 청구됩니다.
-      </p>
     </Modal>
   );
 }

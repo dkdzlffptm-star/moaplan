@@ -135,11 +135,11 @@ export function PhotobookTab({
         )}
         <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[10px] font-semibold">
           {pro ? (
-            <span className="rounded-full bg-white/20 px-2 py-0.5">{tr('PRO 무제한 · 고화질(1,920px)', 'PRO unlimited · HD (1,920px)')}</span>
+            <span className="rounded-full bg-white/20 px-2 py-0.5">{tr('여행 패스 무제한 · 고화질(1,920px)', 'Travel Pass unlimited · HD (1,920px)')}</span>
           ) : (
             <span className={`rounded-full px-2 py-0.5 ${remaining <= 5 ? 'bg-amber-300/90 text-amber-950' : 'bg-white/15'}`}>
               {remaining <= 5
-                ? tr('무료 한도까지 {n}장 남았어요 · PRO는 무제한', '{n} left in the free limit · PRO is unlimited', { n: remaining })
+                ? tr('무료 한도까지 {n}장 남았어요 · 여행 패스는 무제한', '{n} left in the free limit · Travel Pass is unlimited', { n: remaining })
                 : tr('무료로 일정당 30장까지', 'Up to 30 photos per plan for free')}
             </span>
           )}
@@ -164,7 +164,7 @@ export function PhotobookTab({
           type="button"
           onClick={() => {
             if (!pro) {
-              onOpenPaywall(tr('포토북 앨범 PDF·ZIP 저장은 PRO 전용이에요!', 'Album PDF/ZIP export is PRO only.'));
+              onOpenPaywall(tr('포토북 앨범 PDF·ZIP 저장은 여행 패스 전용이에요!', 'Album PDF/ZIP export is part of the Travel Pass.'));
               return;
             }
             if (photos.length === 0) {
@@ -175,7 +175,7 @@ export function PhotobookTab({
           }}
           className="flex items-center justify-center gap-1.5 rounded-xl border border-[#E5E8EB] bg-white py-2.5 text-[12px] font-bold text-ink-soft"
         >
-          <Download size={14} /> {tr('포토북 앨범 저장', 'Save photo album')} {pro ? '' : '(PRO)'}
+          <Download size={14} /> {tr('포토북 앨범 저장', 'Save photo album')} {pro ? '' : '(여행 패스)'}
         </button>
       </div>
       )}
@@ -187,13 +187,13 @@ export function PhotobookTab({
           <p className="mt-1 text-[12px] leading-relaxed text-ink-mute">
             {tr('사진을 올리면 장소·시간순으로 자동 정리돼요.', 'Photos are sorted by place and time automatically.')}
             <br />
-            {pro ? tr('PRO: 장수 제한 없이 고화질로 담아요.', 'PRO: unlimited photos in high resolution.') : tr('무료로 일정당 30장까지 올릴 수 있어요.', 'Free plans include up to 30 photos.')}
+            {pro ? tr('여행 패스: 장수 제한 없이 고화질로 담아요.', 'Travel Pass: unlimited photos in high resolution.') : tr('무료로 일정당 30장까지 올릴 수 있어요.', 'Free plans include up to 30 photos.')}
           </p>
           <button type="button" onClick={() => openUpload(null)} className="mt-4 rounded-xl bg-brand px-5 py-2.5 text-[13px] font-bold text-white" data-testid="photobook-first-upload">
             + {tr('첫 사진 올리기', 'Add the first photo')}
           </button>
 
-          {/* 사진이 0장이어도 PRO로 무엇이 달라지는지 미리 보여 준다(무료 기능은 그대로 무료). */}
+          {/* 사진이 0장이어도 여행 패스로 무엇이 달라지는지 미리 보여 준다(무료 기능은 그대로 무료). */}
           {!pro && (
             <div className="mt-4 rounded-xl border border-hairline bg-[#FAFBFD] p-3 text-left" data-testid="photobook-pro-preview">
               <div className="flex items-center justify-between gap-2">
@@ -212,7 +212,7 @@ export function PhotobookTab({
                   </p>
                 </div>
                 <div className="rounded-lg border border-brand-200 bg-brand-50/60 px-2 py-1.5">
-                  <p className="text-[10px] font-bold text-brand">PRO</p>
+                  <p className="text-[10px] font-bold text-brand">여행 패스</p>
                   <p className="mt-0.5 text-[11px] font-semibold leading-snug text-brand-700">
                     {tr('장수 제한 없음', 'Unlimited photos')}
                     <br />
@@ -230,7 +230,7 @@ export function PhotobookTab({
                 className="mt-2 flex w-full items-center justify-center gap-1 rounded-lg border border-hairline bg-white py-2 text-[11.5px] font-bold text-ink-soft active:bg-subtle"
                 data-testid="photobook-pro-preview-cta"
               >
-                {tr('PRO 혜택·가격 보기', 'See PRO benefits & price')}
+                {tr('여행 패스 혜택·가격 보기', 'See Travel Pass benefits & price')}
               </button>
             </div>
           )}
@@ -521,7 +521,7 @@ function PhotoUploadSheet({
     if (!ok) return;
     toast.show(
       pro
-        ? tr('PRO 고화질(1,920px)로 저장했어요 · 장수 제한 없음', 'Saved in PRO HD (1,920px) · no photo limit')
+        ? tr('여행 패스 고화질(1,920px)로 저장했어요 · 장수 제한 없음', 'Saved in Travel Pass HD (1,920px) · no photo limit')
         : tr('사진을 저장했어요. 무료는 일정당 30장까지 담을 수 있어요.', 'Photo saved. Free plans hold up to 30 photos.'),
       'success',
     );
@@ -640,7 +640,7 @@ function PhotoUploadSheet({
           <input className="input py-2.5" placeholder={tr('한 줄 추억 메모', 'One-line memory')} value={caption} maxLength={40} onChange={(e) => setCaption(e.target.value)} aria-label={tr('추억 메모', 'Memory note')} />
         </div>
         <p className="text-[10.5px] text-ink-faint">
-          {tr('무료: 장소당 3장 · 일정당 30장 / PRO: 무제한·고화질', 'Free: 3 per place · 30 per plan / PRO: unlimited, high resolution')}
+          {tr('무료: 장소당 3장 · 일정당 30장 / 여행 패스: 무제한·고화질', 'Free: 3 per place · 30 per plan / Travel Pass: unlimited, high resolution')}
         </p>
       </div>
     </Sheet>

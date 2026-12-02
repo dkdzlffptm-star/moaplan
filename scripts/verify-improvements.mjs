@@ -225,15 +225,15 @@ try {
 
   // 16) PRO 모달 정직성
   await page.goto(`${BASE}/me`, { waitUntil: 'networkidle' });
-  await page.getByRole('button', { name: /모아플랜 PRO/ }).first().click();
-  await page.getByText('MOAPLAN PRO').waitFor({ timeout: 4000 });
+  await page.getByRole('button', { name: /모아플랜 여행 패스|모아플랜 PRO/ }).first().click();
+  await page.getByText('MOAPLAN TRAVEL PASS').waitFor({ timeout: 4000 });
   await page.waitForTimeout(300);
   const hasNotice = (await page.getByText(/VAT가 포함된 금액/).count()) > 0;
-  const hasCompare = (await page.getByText('무제한 · 고화질').count()) > 0;
+  const hasCompare = (await page.getByText(/오프라인 팩|무제한 · 1,920px/).count()) > 0;
   record('PRO 모달 가격·환불·갱신 고지', hasNotice);
   record('PRO 모달 무료 vs PRO 비교표', hasCompare);
   await shot('pro_honest');
-  await page.getByRole('button', { name: /베타 PRO 체험 켜기/ }).click();
+  await page.getByRole('button', { name: /베타 체험 켜기/ }).click();
   await page.waitForTimeout(500);
   record('베타 PRO 체험 켜기', true, '헤더 배지 PRO 이용중');
 

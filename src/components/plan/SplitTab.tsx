@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ArrowRight, Check, Copy, CreditCard, Pencil, Plus, Receipt, ScanLine, Trash2, UserMinus, UserPlus, Users, Wallet } from 'lucide-react';
+import { ArrowRight, Check, Copy, CreditCard, FileSpreadsheet, Pencil, Plus, Receipt, ScanLine, Trash2, UserMinus, UserPlus, Users, Wallet } from 'lucide-react';
 import { db } from '../../services/db';
 import { useToast } from '../ui/Toast';
 import { Sheet } from '../ui/Sheet';
@@ -8,6 +8,8 @@ import { settleExpenses, validateExactSplit } from '../../lib/settlement';
 import { GROUP_MIN, transferKey } from '../../lib/group';
 import { EXPENSE_CATEGORY_META, CURRENCY_RATES } from '../../types';
 import { ReceiptScanSheet } from './ReceiptScanSheet';
+import { SettlementReportSheet } from './SettlementReportSheet';
+import { usePro } from '../../lib/pro';
 import { copyText, won, wonCompact } from '../../lib/format';
 import { useTranslate } from '../../lib/i18n';
 import type { Expense, Member, Plan } from '../../types';
@@ -31,9 +33,10 @@ function Avatar({ name, size = 24, index = 0 }: { name: string; size?: number; i
   );
 }
 
-export function SplitTab({ plan, onPlanChanged }: { plan: Plan; onPlanChanged?: (plan: Plan) => void }) {
+export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; onPlanChanged?: (plan: Plan) => void; onOpenPaywall?: (headline: string) => void }) {
   const tr = useTranslate();
   const toast = useToast();
+  const pro = usePro();
   const [members, setMembers] = useState<Member[]>([]);
   const [expenses, setExpenses] = useState<Expense[]>([]);
   const [loading, setLoading] = useState(true);
@@ -48,6 +51,7 @@ export function SplitTab({ plan, onPlanChanged }: { plan: Plan; onPlanChanged?: 
   const [memberName, setMemberName] = useState('');
   const [memberConfirmRemove, setMemberConfirmRemove] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
+  const [reportOpen, setReportOpen] = useState(false);
   const [account, setAccount] = useState('');
   const [accountInput, setAccountInput] = useState('');
   /** 단체(7명+): 미정산만 보기 · 참여자별 잔액 펼치기 */
@@ -91,6 +95,12 @@ export function SplitTab({ plan, onPlanChanged }: { plan: Plan; onPlanChanged?: 
   }, [load]);
 
   const settlement = useMemo(() => settleExpenses(expenses, members), [expenses, members]);
+  /** 리포트에 담기는 통화 종류 — 원화 포함 */
+  const reportCurrencyCount = useMemo(() => {
+    const set = new Set<string>();
+    expenses.forEach((e) => set.add(e.original_currency || 'KRW'));
+    return set.size;
+  }, [expenses]);
   /** 단체(7명+) — 송금 완료는 기기 로컬이 아니라 일정 공유 상태(plan.split_settled)로 관리한다. */
   const isGroup = members.length >= GROUP_MIN;
   const settled = plan.split_settled ?? {};
@@ -466,12 +476,52 @@ export function SplitTab({ plan, onPlanChanged }: { plan: Plan; onPlanChanged?: 
               type="button"
               onClick={() => setMemberOpen(true)}
               className="inline-flex items-center gap-0.5 rounded-full border border-dashed border-[#D5DCE4] px-2 py-1 text-[11.5px] font-semibold text-ink-mute"
+              data-testid="split-member-add"
             >
               <UserPlus size={11} /> {tr('추가', 'Add')}
             </button>
           </div>
         </div>
       </div>
+
+      {/* 여행 패스 훅 — 총무가 단톡방에 올릴 다통화 정산 리포트(무료는 전체 미리보기) */}
+      <button
+        type="button"
+        onClick={() => setReportOpen(true)}
+        className="card w-full p-3.5 text-left active:bg-[#FBFCFD]"
+        data-testid="settlement-report-card"
+      >
+        <div className="flex items-start gap-2.5">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#EEF5FF] text-brand">
+            <FileSpreadsheet size={17} />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="flex items-center gap-1.5">
+              <span className="text-[13px] font-extrabold text-ink">{tr('다통화 정산 리포트', 'Multi-currency report')}</span>
+              {pro ? (
+                <span className="rounded-full bg-[#E8F7EF] px-1.5 py-0.5 text-[9px] font-bold text-[#0F8A4B]">{tr('패스 사용 중', 'Pass active')}</span>
+              ) : (
+                <span className="rounded-full bg-[#FFF3D6] px-1.5 py-0.5 text-[9px] font-bold text-[#B3760A]">{tr('미리보기 무료', 'Free preview')}</span>
+              )}
+            </span>
+            <span className="mt-0.5 block text-[10.5px] leading-relaxed text-ink-mute">
+              {tr(
+                '통화별 합계·적용 환율·참여자 부담·최소 이체를 엑셀 CSV와 PDF 한 장으로',
+                'Currency totals, rates, shares and fewest transfers in Excel CSV or a one-page PDF',
+              )}
+            </span>
+          </span>
+          <span className="shrink-0 rounded-lg bg-[#F2F4F6] px-2 py-1 text-[10px] font-bold text-ink-soft">
+            {tr(`${reportCurrencyCount}종 · ${expenses.length}건`, `${reportCurrencyCount} cur · ${expenses.length}`)}
+          </span>
+        </div>
+        <div className="mt-2 flex flex-wrap items-center gap-1.5">
+          <span className="rounded-md bg-[#F7F8FA] px-1.5 py-0.5 text-[9.5px] font-bold text-ink-soft">엑셀 CSV</span>
+          <span className="rounded-md bg-[#F7F8FA] px-1.5 py-0.5 text-[9.5px] font-bold text-ink-soft">PDF · 인쇄</span>
+          <span className="rounded-md bg-[#F7F8FA] px-1.5 py-0.5 text-[9.5px] font-bold text-ink-soft">{tr('총무 공유용', 'for the treasurer')}</span>
+          <span className="ml-auto text-[10.5px] font-bold text-brand">{tr('리포트 보기', 'Open report')} ›</span>
+        </div>
+      </button>
 
       <div className="grid grid-cols-2 gap-2">
         <button
@@ -578,6 +628,20 @@ export function SplitTab({ plan, onPlanChanged }: { plan: Plan; onPlanChanged?: 
             category: input.category,
           });
           await load();
+        }}
+      />
+
+      <SettlementReportSheet
+        open={reportOpen}
+        onClose={() => setReportOpen(false)}
+        plan={plan}
+        members={members}
+        expenses={expenses}
+        account={account}
+        pro={pro}
+        settled={plan.split_settled ?? {}}
+        onUpgrade={() => {
+          onOpenPaywall?.(tr('여행 패스로 정산 리포트를 내보내세요', 'Export the settlement report with Travel Pass'));
         }}
       />
 
@@ -715,6 +779,7 @@ export function SplitTab({ plan, onPlanChanged }: { plan: Plan; onPlanChanged?: 
           value={newMember}
           maxLength={12}
           onChange={(e) => setNewMember(e.target.value)}
+          data-testid="split-member-name"
           onKeyDown={(e) => {
             if (e.key === 'Enter') {
               e.preventDefault();
@@ -726,7 +791,13 @@ export function SplitTab({ plan, onPlanChanged }: { plan: Plan; onPlanChanged?: 
           <button type="button" className="btn-ghost flex-1" onClick={() => setMemberOpen(false)}>
             {tr('취소', 'Cancel')}
           </button>
-          <button type="button" className="btn-primary flex-1" onClick={addMember} disabled={!newMember.trim()}>
+          <button
+            type="button"
+            className="btn-primary flex-1"
+            onClick={addMember}
+            disabled={!newMember.trim()}
+            data-testid="split-member-add-save"
+          >
             <Check size={16} /> {tr('추가', 'Add')}
           </button>
         </div>

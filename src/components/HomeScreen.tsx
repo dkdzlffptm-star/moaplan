@@ -4,6 +4,7 @@ import {
   CalendarPlus,
   Check,
   ChevronRight,
+  CloudDownload,
   Crown,
   MailPlus,
   MapPin,
@@ -23,6 +24,7 @@ import type { RealtimeChannel } from '@supabase/supabase-js';
 import { navigate } from '../lib/router';
 import { formatDay, formatRange, dday, todayISO } from '../lib/date';
 import { t, useLang, useTranslate } from '../lib/i18n';
+import { OFFLINE_PACK_EVENT, listOfflinePacks, type OfflinePackMeta } from '../lib/offlinePack';
 import type { AppUser, Plan, PlanInvite } from '../types';
 
 type Filter = 'all' | 'daily' | 'travel';
@@ -123,6 +125,8 @@ export function HomeScreen({
   const [filter, setFilter] = useState<Filter>('all');
   const [proOpen, setProOpen] = useState(false);
   const [stashCount, setStashCount] = useState(0);
+  /** 이 기기에 저장한 오프라인 팩 — 서버에 못 붙어도 여기서 일정으로 들어갈 수 있다. */
+  const [offlinePacks, setOfflinePacks] = useState<OfflinePackMeta[]>(() => listOfflinePacks());
   const [invites, setInvites] = useState<PlanInvite[]>([]);
   const [inviteBusy, setInviteBusy] = useState<string | null>(null);
   const [guideOpen, setGuideOpen] = useState(() => {
@@ -147,6 +151,16 @@ export function HomeScreen({
       /* 저장을 못 해도 이번 화면에서는 닫힌다 */
     }
   };
+
+  useEffect(() => {
+    const refresh = () => setOfflinePacks(listOfflinePacks());
+    window.addEventListener(OFFLINE_PACK_EVENT, refresh);
+    window.addEventListener('storage', refresh);
+    return () => {
+      window.removeEventListener(OFFLINE_PACK_EVENT, refresh);
+      window.removeEventListener('storage', refresh);
+    };
+  }, []);
 
   useEffect(() => {
     let alive = true;
@@ -176,7 +190,10 @@ export function HomeScreen({
       } catch (error) {
         if (!alive) return;
         setPlans([]);
-        toast.show(error instanceof Error ? error.message : t('home.loadFail'), 'error');
+        // 오프라인이면 오류 토스트 대신 아래 '오프라인 저장한 일정' 카드로 안내한다.
+        if (!(typeof navigator !== 'undefined' && !navigator.onLine)) {
+          toast.show(error instanceof Error ? error.message : t('home.loadFail'), 'error');
+        }
       }
     })();
     return () => {
@@ -473,6 +490,38 @@ export function HomeScreen({
               <span className="truncate">{t('home.itemCount', { count: counts[hero.id] ?? 0 })}</span>
             </span>
           </button>
+        )}
+
+        {offlinePacks.length > 0 && (
+          <section className="mt-2.5 rounded-[16px] border border-[#DCE7F7] bg-[#F4F9FF] p-2.5" data-testid="home-offline-packs">
+            <div className="flex items-center gap-1.5 px-0.5">
+              <CloudDownload size={12} className="text-[#1B6BE8]" />
+              <span className="text-[11px] font-extrabold text-[#1B6BE8]">{tr('오프라인 저장한 일정', 'Saved offline')}</span>
+              <span className="ml-auto text-[9.5px] font-bold text-[#1B6BE8]/70">{tr('인터넷 없이 열려요', 'opens without internet')}</span>
+            </div>
+            <div className="mt-1.5 space-y-1">
+              {offlinePacks.slice(0, 2).map((pack) => (
+                <button
+                  key={pack.planId}
+                  type="button"
+                  onClick={() => navigate(`/plan/${pack.planId}`)}
+                  className="flex w-full items-center gap-2 rounded-xl bg-white px-2.5 py-2 text-left shadow-sm active:bg-[#F7F8FA]"
+                  data-testid="home-offline-pack"
+                >
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[11.5px] font-bold text-ink">{pack.title}</span>
+                    <span className="block truncate text-[9.5px] text-ink-mute">
+                      {pack.startDate} ~ {pack.endDate} · {tr(`장소 ${pack.placeCount}곳`, `${pack.placeCount} places`)}
+                    </span>
+                  </span>
+                  <span className="shrink-0 text-[10px] font-bold text-[#1B6BE8]">{tr('열기', 'Open')} ›</span>
+                </button>
+              ))}
+              {offlinePacks.length > 2 && (
+                <p className="px-1 text-[9.5px] text-ink-faint">{tr(`외 ${offlinePacks.length - 2}개`, `+${offlinePacks.length - 2} more`)}</p>
+              )}
+            </div>
+          </section>
         )}
 
         {/* 빠른 시작 2타일 — 기존 대형 배너 2개를 50:50으로 압축 (v15) */}

@@ -7,7 +7,7 @@
 - 앱 이름: `모아플랜`
 - **웹에서 바로 체험**: <https://dkdzlffptm-star.github.io/moaplan/> (GitHub Pages 배포본)
 - 기술: React 18 + Vite + TypeScript + Tailwind CSS + dnd-kit + Supabase + Capacitor 8
-- 지금 상태: **v11 — 5대 신기능(지도 높이 드래그·내 장소 저장·메모 핀·항공편 공항 자동 일정·해외 장소 검색 Photon)** (2026-12-01). Supabase 프로젝트 `moaplan`(`bjoecnlkgytzybbjbfaj`, 서울 `ap-northeast-2`, 무료 플랜)에 `schema.sql`(테이블 7개·RLS 27정책·RPC 4종)과 v9.1~v9.5 마이그레이션을 적용했고, **익명(게스트) 로그인 활성화**, Edge Function 4종(`generate-plan`·`plan-b`·`scan-receipt`·`parse-map-link`)을 배포했습니다. 출시 전 남은 일은 **Google/Kakao/Apple OAuth 설정, Play 인앱 결제(RevenueCat), 포토북 Storage 이전**입니다.
+- 지금 상태: **v17 — 여행 패스(4,900원) 중심 요금제 + 오프라인 팩 + 다통화 정산 리포트** (2026-12-02, `0.4.0`). Supabase 프로젝트 `moaplan`(`bjoecnlkgytzybbjbfaj`, 서울 `ap-northeast-2`, 무료 플랜)에 `schema.sql`(테이블 7개·RLS 27정책·RPC 4종)과 v9.1~v9.5 마이그레이션을 적용했고, **익명(게스트) 로그인 활성화**, Edge Function 4종(`generate-plan`·`plan-b`·`scan-receipt`·`parse-map-link`)을 배포했습니다. 출시 전 남은 일은 **Google/Kakao/Apple OAuth 설정, Play 인앱 결제(RevenueCat), 포토북 Storage 이전**입니다.
 - 최신 제미나이 개선사항 정리: [`GEMINI_UPDATES.md`](GEMINI_UPDATES.md)
 
 | 홈 | 타임라인 | N빵 정산 |
@@ -17,6 +17,23 @@
 | AI 코스 생성 | 공유 웹 뷰 | PRO 요금제 |
 | --- | --- | --- |
 | ![AI](preview_ai_result.png) | ![공유](preview_share.png) | ![PRO](preview_pro.png) |
+
+---
+
+## v17 · 여행 패스(4,900원) · 오프라인 팩 · 다통화 정산 리포트
+
+무료 기능(실시간 공동편집·AI 코스·N빵 기본·영수증 스캔·포토북 30장·기사님 화면)은 **그대로 무료**로 두고, "여행 중"에만 값이 생기는 두 가지를 여행 패스(1회 결제 4,900원 · 30일)에 담았다.
+
+| 기능 | 무료 | 여행 패스 |
+| --- | --- | --- |
+| 오프라인 팩 | 화면 미리보기 | **원클릭 저장 · 단독 HTML 열람** |
+| 다통화 정산 리포트 | 전체 미리보기 | **엑셀 CSV(UTF-8 BOM) · PDF/인쇄** |
+| 포토북 | 일정당 30장 · 1,080px | 무제한 · 1,920px · PDF/ZIP |
+
+- **오프라인 팩** (`lib/offlinePack.ts`, `components/plan/OfflinePackSheet.tsx`, `OfflinePackView.tsx`): 타임라인·장소·현지어 주소·고정 정보(숙소 비번)·항공편·바우처 번호·동선 좌표를 localStorage에 저장한다. 좌표는 외부 타일 없이 SVG 동선 스케치로 그려 네트워크가 없어도 보인다. `.html` 파일로도 내려받아 파일 앱에서 바로 열 수 있다(외부 요청 0). 서비스 워커가 앱 껍데기를 캐시하므로 비행기 모드에서 앱을 다시 열면 저장된 팩으로 일정이 뜬다. 홈에는 '오프라인 저장한 일정' 카드가 생긴다.
+- **다통화 정산 리포트** (`lib/settlementReport.ts`, `components/plan/SettlementReportSheet.tsx`): 지출마다 저장된 `original_amount`·`original_currency`·`applied_rate` 스냅샷으로 통화별 합계·실효 환율·참여자별 부담·최소 이체를 계산한다. 엑셀 CSV는 BOM+CRLF로 한글 깨짐을 막고, PDF/인쇄 리포트는 A4 한 장에 요약→통화→이체→참여자→상세 순서로 담는다.
+- **요금제 UI**: `ProModal`을 여행 패스 중심(추천·기본 선택)으로 재구성하고 월간/연간은 보조 옵션으로 내렸다. 비교표에는 무료/패스만 정직하게 적었다. 베타 체험(결제 없음, 7일)은 그대로 유지한다.
+- **검증**: 로컬·라이브 390×844에서 무료 잠금 → 베타 체험 → 저장·CSV/PDF 다운로드 → `context.setOffline(true)` 재진입까지 실측. 결과는 `qa-results/v17-pass.json`, 화면은 `v17_*.png`. 제미나이 설계 검토: [`gemini_v17_design_qa.md`](gemini_v17_design_qa.md).
 
 ---
 

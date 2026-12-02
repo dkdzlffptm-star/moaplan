@@ -149,7 +149,7 @@ export function SettingsScreen({
       }
       const payload = {
         app: 'moaplan',
-        version: '0.3.3',
+        version: '0.4.0',
         exported_at: new Date().toISOString(),
         items,
       };
@@ -349,7 +349,7 @@ export function SettingsScreen({
                 type="button"
                 onClick={() => {
                   setPro(false);
-                  toast.show(tr('베타 PRO 체험을 껐어요. 무료 기능은 그대로예요.', 'PRO beta trial turned off. Free features stay the same.'));
+                  toast.show(tr('베타 여행 패스 체험을 껐어요. 무료 기능은 그대로예요.', 'Travel Pass beta trial turned off. Free features stay the same.'));
                 }}
                 className="shrink-0 rounded-lg bg-[#F2F4F6] px-2 py-1.5 text-[10.5px] font-bold text-ink-soft"
               >
@@ -447,8 +447,8 @@ export function SettingsScreen({
             onClick={() =>
               toast.show(
                 pro
-                  ? '지금은 결제 없는 베타 PRO 체험 중이에요. 정식 출시 후 Google Play 구독으로 전환됩니다.'
-                  : '무료 이용 중이에요. 포토북 장소당 3장, 일정당 30장까지 올릴 수 있어요.',
+                  ? '지금은 결제 없는 베타 여행 패스 체험 중이에요. 정식 출시 후 4,900원 1회 결제(30일)로 바뀝니다.'
+                  : '무료 이용 중이에요. 오프라인 팩·다통화 정산 리포트·포토북 무제한은 여행 패스에 포함돼요.',
               )
             }
           />
@@ -499,7 +499,7 @@ export function SettingsScreen({
             }
           />
           <Divider />
-          <MenuRow icon={<Info size={17} />} label={t('me.appVersion')} value="0.3.3 (v14)" onClick={() => undefined} />
+          <MenuRow icon={<Info size={17} />} label={t('me.appVersion')} value="0.4.0 (v17)" onClick={() => undefined} />
         </section>
 
         <section className="card overflow-hidden">
@@ -577,8 +577,8 @@ export function SettingsScreen({
                   a: '공유 시트에서 복사한 최신 링크를 보내 주세요. 링크 자체에 일정이 담겨 있어 다른 폰에서도 열려요. 좋아요·참여 확인 실시간 반영은 서버 연결 후 지원됩니다.',
                 },
                 {
-                  q: 'PRO는 결제되나요?',
-                  a: '지금은 결제 없는 무료 베타 체험이에요. 정식 출시 후 Google Play 인앱 결제로 전환되고, 가격·자동갱신·해지·환불 조건은 결제 화면에 표시됩니다.',
+                  q: '여행 패스는 결제되나요?',
+                  a: '지금은 결제 없는 무료 베타 체험이에요. 정식 출시 후 여행 패스는 4,900원 1회 결제(30일)이고, 월간·연간만 자동 갱신됩니다. 가격·해지·환불 조건은 결제 화면에 표시됩니다.',
                 },
                 {
                   q: '영수증 스캔·AI 코스는 진짜인가요?',
@@ -603,8 +603,8 @@ export function SettingsScreen({
                   a: 'Send the newest link copied from the share sheet. The plan itself travels inside the link, so it opens on another phone. Live likes and RSVPs arrive once the server is connected.',
                 },
                 {
-                  q: 'Will PRO charge me?',
-                  a: 'Not now — PRO is a free beta trial with no payment. Google Play billing arrives with the official release, and price, auto-renewal, cancellation and refund terms will be shown on the checkout screen.',
+                  q: 'Will Travel Pass charge me?',
+                  a: 'Not now — it is a free beta trial with no payment. After release the Travel Pass is a one-time ₩4,900 for 30 days; only monthly and yearly auto-renew. Price, cancellation and refund terms appear on the checkout screen.',
                 },
                 {
                   q: 'Are receipt scan and AI courses real?',

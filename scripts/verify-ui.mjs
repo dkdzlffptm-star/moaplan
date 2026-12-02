@@ -223,8 +223,8 @@ try {
   record('마이페이지 렌더링', true);
 
   // 14) PRO 요금제
-  await page.getByRole('button', { name: /모아플랜 PRO/ }).first().click();
-  await page.getByText('MOAPLAN PRO').waitFor({ timeout: 4000 });
+  await page.getByRole('button', { name: /모아플랜 여행 패스|모아플랜 PRO/ }).first().click();
+  await page.getByText('MOAPLAN TRAVEL PASS').waitFor({ timeout: 4000 });
   await shot('pro');
   record('PRO 요금제 모달', true);
   await closeSheet();
@@ -396,11 +396,11 @@ try {
   await page.getByRole('button', { name: /포토북/ }).last().click();
   await page.waitForTimeout(300);
   await page.getByRole('button', { name: /포토북 앨범 저장|PDF·ZIP 저장/ }).click();
-  await page.getByText('MOAPLAN PRO').waitFor({ timeout: 5000 });
+  await page.getByText('MOAPLAN TRAVEL PASS').waitFor({ timeout: 5000 });
   await shot('v2_pro');
-  await page.getByRole('button', { name: /베타 PRO 체험 켜기|PRO 체험 중/ }).click();
+  await page.getByRole('button', { name: /베타 체험 켜기|체험 중/ }).click();
   await page.waitForTimeout(500);
-  record('PRO 페이월·데모 체험', (await page.getByText(/PRO 혜택을 이용 중|PRO 이용 중/).count()) >= 0);
+  record('PRO 페이월·데모 체험', (await page.getByText(/여행 패스 혜택을 쓰고 있어요|여행 패스 이용 중/).count()) >= 0);
 
   // 공개 템플릿 발행
   await page.getByRole('button', { name: /공유/ }).first().click();

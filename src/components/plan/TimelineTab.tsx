@@ -21,8 +21,10 @@ import {
   BedDouble,
   Bookmark,
   Camera,
+  CloudDownload,
   Coffee,
   Compass,
+  Crown,
   GripVertical,
   Heart,
   MapPin,
@@ -82,6 +84,9 @@ interface TimelineActions {
   onCycleGuest: (guestId: string) => void;
   onToggleLive: () => void;
   onToggleMap: () => void;
+  /** 오프라인 팩(여행 패스) — 저장 시트 열기, 저장된 시각(없으면 null) */
+  onOpenOfflinePack: () => void;
+  offlineSavedAt: string | null;
   /** 단체(7명+) — 요약·명단·공지 */
   isGroup: boolean;
   isStaff: boolean;
@@ -488,6 +493,42 @@ export function TimelineTab({
           groupTotal={actions.groupTotal}
           onOpenRoster={actions.onOpenGroup}
         />
+      )}
+
+      {/* 여행 패스 훅 — 비행기·지하철에서도 열리는 오프라인 사본(무료는 미리보기·저장 안내) */}
+      {(plan.kind === 'travel' || actions.offlineSavedAt) && (
+        <button
+          type="button"
+          onClick={actions.onOpenOfflinePack}
+          className="flex w-full items-center gap-2 rounded-box border border-[#DCE7F7] bg-[#F4F9FF] px-3 py-2 text-left active:bg-[#EAF3FF]"
+          data-testid="offline-pack-strip"
+        >
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white text-[#1B6BE8] shadow-sm">
+            <CloudDownload size={15} />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="flex items-center gap-1 text-[11.5px] font-extrabold text-[#1B6BE8]">
+              {tr('오프라인 팩', 'Offline pack')}
+              {actions.offlineSavedAt ? (
+                <span className="rounded-full bg-[#E8F7EF] px-1.5 py-0.5 text-[9px] font-bold text-[#0F8A4B]">
+                  {tr('저장됨', 'Saved')}
+                </span>
+              ) : (
+                <span className="flex items-center gap-0.5 rounded-full bg-[#FFF3D6] px-1.5 py-0.5 text-[9px] font-bold text-[#B3760A]">
+                  <Crown size={8} /> {tr('여행 패스', 'Travel Pass')}
+                </span>
+              )}
+            </span>
+            <span className="block truncate text-[10px] text-ink-mute">
+              {actions.offlineSavedAt
+                ? tr('인터넷 없이 일정·숙소 비번·동선 열기', 'Open plans, door codes and routes without internet')
+                : tr('비행기·지하철에서도 일정·숙소 비번·동선', 'Plans, door codes and routes on a plane')}
+            </span>
+          </span>
+          <span className="shrink-0 rounded-lg bg-white px-2 py-1 text-[10px] font-bold text-[#1B6BE8] shadow-sm">
+            {actions.offlineSavedAt ? tr('열기', 'Open') : tr('저장', 'Save')}
+          </span>
+        </button>
       )}
 
       {/* 단체 공지·인원 체크 — 공지가 있거나 인솔자·가이드가 단체 일정이면 맨 위에 한 줄 */}

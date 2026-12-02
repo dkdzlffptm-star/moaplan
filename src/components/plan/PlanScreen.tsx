@@ -3,6 +3,7 @@ import {
   AtSign,
   CalendarDays,
   ChevronLeft,
+  CloudDownload,
   Copy,
   FileDown,
   Globe2,
@@ -38,6 +39,8 @@ import { GroupBoardSheet, type RosterPerson } from './GroupBoardSheet';
 import { PlanBSheet } from './PlanBSheet';
 import { VoucherSheet, VoucherWalletSheet } from './VoucherSheet';
 import { PrintSummarySheet } from './PrintSummarySheet';
+import { OfflinePackSheet } from './OfflinePackSheet';
+import { OfflinePackView } from './OfflinePackView';
 import { MapPickerSheet } from '../map/MapPickerSheet';
 import { ItemMapSheet } from '../map/ItemMapSheet';
 import { destinationOverseas } from '../../lib/mapScope';
@@ -56,6 +59,12 @@ import { pollWinner } from '../../lib/polls';
 import { navigate, shareUrl } from '../../lib/router';
 import { encodeShareSnapshot } from '../../lib/sharePayload';
 import { usePro } from '../../lib/pro';
+import {
+  loadOfflinePack,
+  notifyOfflinePackChanged,
+  saveOfflinePack,
+  type OfflinePack,
+} from '../../lib/offlinePack';
 import { t, useLang, useTranslate } from '../../lib/i18n';
 import { GUEST_TO_LIVE, liveStatusOf, nextLiveState, type LivePerson } from '../../lib/liveStatus';
 import { isGroupSize, toRosterPeople } from '../../lib/group';
@@ -148,6 +157,10 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
   const [paywallOpen, setPaywallOpen] = useState(false);
   const [paywallHeadline, setPaywallHeadline] = useState<string | undefined>(undefined);
   const [photoItemId, setPhotoItemId] = useState<string | null>(null);
+  /** 오프라인 팩(여행 패스) — 저장된 사본, 저장 시트, 사본 열람 화면 */
+  const [offlineSheetOpen, setOfflineSheetOpen] = useState(false);
+  const [savedPack, setSavedPack] = useState<OfflinePack | null>(() => loadOfflinePack(planId));
+  const [packView, setPackView] = useState<{ pack: OfflinePack; preview: boolean } | null>(null);
   /** 데모에서 다른 참여자로 투표해 1인 1표를 확인하기 위한 선택 */
   const [demoVoter, setDemoVoter] = useState('');
   /** 삭제 예약(5초 실행 취소) 타이머 */
@@ -161,8 +174,23 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
 
   const load = useCallback(async () => {
     try {
+      // 오프라인이면 서버를 기다리지 않고 저장된 사본으로 바로 연다(비행기 모드 재진입).
+      if (typeof navigator !== 'undefined' && !navigator.onLine) {
+        const pack = loadOfflinePack(planId);
+        if (pack) {
+          setPackView({ pack, preview: false });
+          setLoading(false);
+          return;
+        }
+      }
       const found = await db.getPlan(planId);
       if (!found) {
+        // 오프라인이면 서버에 "없음"을 물을 수 없다 — 저장해 둔 사본으로 연다.
+        const pack = typeof navigator !== 'undefined' && !navigator.onLine ? loadOfflinePack(planId) : null;
+        if (pack) {
+          setPackView({ pack, preview: false });
+          return;
+        }
         setNotFound(true);
         return;
       }
@@ -189,7 +217,14 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
       });
       setCommentCounts(counts);
     } catch (error) {
-      toast.show(error instanceof Error ? error.message : '일정을 불러오지 못했어요.', 'error');
+      // 네트워크가 끊긴 채 다시 연 경우: 저장된 오프라인 팩이 있으면 그걸로 바로 연다.
+      const pack = loadOfflinePack(planId);
+      if (pack && typeof navigator !== 'undefined' && !navigator.onLine) {
+        setPackView({ pack, preview: false });
+      } else {
+        setNotFound(true);
+        toast.show(error instanceof Error ? error.message : '일정을 불러오지 못했어요.', 'error');
+      }
     } finally {
       setLoading(false);
     }
@@ -841,6 +876,30 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
     setPaywallOpen(true);
   };
 
+  /** 오프라인 팩 저장 — 미리보기 화면에서 저장할 때도 같은 경로를 쓴다. */
+  const savePackFromView = (pack: OfflinePack) => {
+    const saved: OfflinePack = {
+      ...pack,
+      savedAt: new Date().toISOString(),
+      savedBy: members.find((m) => m.is_me)?.name ?? pack.savedBy,
+    };
+    const result = saveOfflinePack(saved);
+    if (!result.ok) {
+      toast.show(
+        tr(
+          '기기에 저장하지 못했어요. 브라우저 저장 공간을 확인해 주세요.',
+          "Couldn't save on this device. Check the browser storage.",
+        ),
+        'error',
+      );
+      return;
+    }
+    notifyOfflinePackChanged();
+    setSavedPack(saved);
+    setPackView({ pack: saved, preview: false });
+    toast.show(tr('오프라인 팩을 저장했어요. 인터넷이 끊겨도 열려요.', 'Offline pack saved. It opens without internet.'), 'success');
+  };
+
   const toggleTravel = async (next: boolean) => {
     if (!plan) return;
     setPlan({ ...plan, travel_mode: next });
@@ -1146,12 +1205,37 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
     });
   };
 
+  if (packView) {
+    return (
+      <OfflinePackView
+        pack={packView.pack}
+        preview={packView.preview}
+        onClose={() => {
+          setPackView(null);
+          if (notFound) onBack();
+        }}
+        onSave={pro ? () => savePackFromView(packView.pack) : undefined}
+        onUpgrade={() => openPaywall('여행 패스로 오프라인 팩을 저장하세요')}
+      />
+    );
+  }
+
   if (notFound) {
     return (
       <div className="app-shell items-center justify-center px-6">
         <span className="text-[40px]">🧭</span>
         <p className="mt-3 text-[16px] font-bold text-ink">일정을 찾을 수 없어요</p>
         <p className="mt-1 text-[12.5px] text-ink-mute">삭제되었거나 접근 권한이 없는 일정이에요.</p>
+        {savedPack && (
+          <button
+            type="button"
+            className="btn-secondary mt-4 max-w-[260px]"
+            onClick={() => setPackView({ pack: savedPack, preview: false })}
+            data-testid="offline-pack-open-saved"
+          >
+            <CloudDownload size={15} /> {tr('저장된 오프라인 팩 열기', 'Open the saved offline pack')}
+          </button>
+        )}
         <button type="button" className="btn-primary mt-5 max-w-[220px]" onClick={onBack}>
           홈으로 돌아가기
         </button>
@@ -1212,6 +1296,8 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
       setShowLive((v) => !v);
     },
     onToggleMap: () => setShowMap((v) => !v),
+    onOpenOfflinePack: () => setOfflineSheetOpen(true),
+    offlineSavedAt: savedPack?.savedAt ?? null,
     // 단체(7명+) 명단·공지
     isGroup,
     isStaff,
@@ -1411,7 +1497,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
           />
         )}
         {subTab === 'checklist' && <ChecklistTab plan={plan} onChanged={setPlan} />}
-        {subTab === 'split' && <SplitTab plan={plan} onPlanChanged={setPlan} />}
+        {subTab === 'split' && <SplitTab plan={plan} onPlanChanged={setPlan} onOpenPaywall={openPaywall} />}
         {subTab === 'photobook' && (
           <PhotobookTab
             plan={plan}
@@ -1587,6 +1673,27 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
       />
 
       <PrintSummarySheet open={printOpen} onClose={() => setPrintOpen(false)} plan={plan} items={items} totalSpent={spent} />
+
+      <OfflinePackSheet
+        open={offlineSheetOpen}
+        onClose={() => setOfflineSheetOpen(false)}
+        plan={plan}
+        items={items}
+        expenses={expenses}
+        members={members}
+        pro={pro}
+        savedPack={savedPack}
+        onSaved={(pack) => setSavedPack(pack)}
+        onOpenPack={() => {
+          setOfflineSheetOpen(false);
+          if (savedPack) setPackView({ pack: savedPack, preview: false });
+        }}
+        onPreview={(pack) => {
+          setOfflineSheetOpen(false);
+          setPackView({ pack, preview: true });
+        }}
+        onUpgrade={() => openPaywall('여행 패스로 오프라인 팩을 저장하세요')}
+      />
 
       <ProModal open={paywallOpen} onClose={() => setPaywallOpen(false)} headline={paywallHeadline} />
 
@@ -1935,6 +2042,30 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
 
       <Sheet open={moreOpen} onClose={() => setMoreOpen(false)} title="일정 관리">
         <div className="space-y-1 pb-2">
+          <button
+            type="button"
+            onClick={() => {
+              setMoreOpen(false);
+              setOfflineSheetOpen(true);
+            }}
+            className="flex w-full items-center gap-3 rounded-xl border border-[#DCE7F7] bg-[#F4F9FF] p-3 text-left"
+            data-testid="more-offline-pack"
+          >
+            <CloudDownload size={17} className="text-[#1B6BE8]" />
+            <span className="min-w-0 flex-1">
+              <span className="block text-[13.5px] font-semibold text-ink">
+                오프라인 팩
+                {savedPack ? (
+                  <span className="ml-1.5 rounded-full bg-[#E8F7EF] px-1.5 py-0.5 text-[9.5px] font-bold text-[#0F8A4B]">저장됨</span>
+                ) : (
+                  <span className="ml-1.5 rounded-full bg-[#FFF3D6] px-1.5 py-0.5 text-[9.5px] font-bold text-[#B3760A]">여행 패스</span>
+                )}
+              </span>
+              <span className="mt-0.5 block text-[10.5px] leading-relaxed text-ink-mute">
+                비행기·지하철에서도 일정·숙소 비번·동선을 열어요
+              </span>
+            </span>
+          </button>
           <button
             type="button"
             onClick={() => {
