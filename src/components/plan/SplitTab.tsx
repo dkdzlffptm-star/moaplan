@@ -7,7 +7,8 @@ import { Modal } from '../ui/Modal';
 import { settleExpenses, validateExactSplit } from '../../lib/settlement';
 import { GROUP_MIN, transferKey } from '../../lib/group';
 import { EXPENSE_CATEGORY_META, CURRENCY_RATES } from '../../types';
-import { ReceiptScanSheet } from './ReceiptScanSheet';
+import { ReceiptScanSheet, type ReceiptScanPrefill } from './ReceiptScanSheet';
+import { CurrencyConvertCard } from './CurrencyConvertCard';
 import { SettlementReportSheet } from './SettlementReportSheet';
 import { usePro } from '../../lib/pro';
 import { copyText, won, wonCompact } from '../../lib/format';
@@ -45,6 +46,8 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
   const [newMember, setNewMember] = useState('');
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
   const [receiptOpen, setReceiptOpen] = useState(false);
+  /** 영수증 스캔 결과를 지출 추가 시트로 넘길 때의 초기값 */
+  const [addInitial, setAddInitial] = useState<ReceiptScanPrefill | null>(null);
   const [budgetOpen, setBudgetOpen] = useState(false);
   const [budgetInput, setBudgetInput] = useState(String(plan.budget_krw || 0));
   const [memberEdit, setMemberEdit] = useState<Member | null>(null);
@@ -603,13 +606,18 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
 
       <AddExpenseSheet
         open={addOpen}
-        onClose={() => setAddOpen(false)}
+        onClose={() => {
+          setAddOpen(false);
+          setAddInitial(null);
+        }}
         planId={plan.id}
         planCurrency={plan.currency}
         planRate={plan.exchange_rate}
         members={members}
+        initial={addInitial}
         onSaved={async () => {
           setAddOpen(false);
+          setAddInitial(null);
           await load();
         }}
       />
@@ -626,8 +634,17 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
             amount: input.amount,
             participant_ids: members.map((m) => m.id),
             category: input.category,
+            original_amount: input.original_amount,
+            original_currency: input.original_currency,
+            applied_rate: input.applied_rate,
           });
           await load();
+        }}
+        onDetail={(prefill) => {
+          // 스캔 값(항목명·현지 금액·통화·분류)을 그대로 지출 추가 시트에 채워 연다.
+          setReceiptOpen(false);
+          setAddInitial(prefill);
+          setAddOpen(true);
         }}
       />
 
@@ -813,6 +830,7 @@ function AddExpenseSheet({
   planCurrency,
   planRate,
   members,
+  initial,
   onSaved,
 }: {
   open: boolean;
@@ -821,6 +839,8 @@ function AddExpenseSheet({
   planCurrency: string;
   planRate: number;
   members: Member[];
+  /** 영수증 스캔에서 넘어온 초기값 — 열 때만 채운다 */
+  initial?: ReceiptScanPrefill | null;
   onSaved: () => void;
 }) {
   const toast = useToast();
@@ -838,15 +858,16 @@ function AddExpenseSheet({
 
   useEffect(() => {
     if (!open) return;
-    setTitle('');
-    setAmount('');
-    setCategory('food');
-    setCurrency(planCurrency || 'KRW');
+    setTitle(initial?.title ?? '');
+    setAmount(initial?.amount ?? '');
+    setCategory(initial?.category ?? 'food');
+    setCurrency(initial?.currency ?? planCurrency ?? 'KRW');
     setParticipants(members.map((m) => m.id));
     setPayerId(members.find((m) => m.is_me)?.id ?? members[0]?.id ?? '');
     setMode('equal');
     setExact({});
-  }, [open, members, planCurrency]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, members, planCurrency, initial]);
 
   const rate = currency === planCurrency ? Number(planRate) || CURRENCY_RATES[currency]?.rate || 1 : CURRENCY_RATES[currency]?.rate ?? 1;
   /** 여행 일정의 현지 통화(예: JPY) — 입력 통화 토글의 왼쪽 버튼. 원화 일정이면 없다. */
@@ -1037,30 +1058,14 @@ function AddExpenseSheet({
             />
           </div>
           {currency !== 'KRW' && rawValue > 0 && (
-            <div
-              className="mt-2 rounded-2xl border-2 border-brand-300 bg-brand-50 px-3.5 py-3"
-              data-testid="exp-currency-preview"
-            >
-              <p className="flex items-center gap-1.5 text-[11px] font-extrabold text-brand">
-                <ArrowRight size={13} strokeWidth={3} />
-                {tr(`${currency} ${normalizedValue.toLocaleString()}을(를) 원화로 바꾸면`, `${normalizedValue.toLocaleString()} ${currency} in KRW`)}
-              </p>
-              <p className="mt-0.5 text-[30px] font-black leading-[1.15] tracking-tight text-brand tabular-nums">
-                ≈ {tr('약', 'about')} {won(krwValue)}
-              </p>
-              <p className="mt-1 text-[11.5px] font-bold text-ink-soft">
-                {tr('정산은 이 원화 금액으로 합산돼요', 'Settled at this KRW amount')}
-                {participants.length > 0 && (
-                  <span>
-                    {' '}
-                    · {tr('1인당', 'each')} {won(Math.round(krwValue / participants.length) || 0)}
-                  </span>
-                )}
-              </p>
-              <p className="mt-0.5 text-[10.5px] font-semibold text-ink-mute">
-                1 {currency} = {rate.toLocaleString()}원
-              </p>
-            </div>
+            <CurrencyConvertCard
+              className="mt-2"
+              currency={currency}
+              amount={normalizedValue}
+              rate={rate}
+              krwValue={krwValue}
+              eachCount={participants.length}
+            />
           )}
           {currency === 'KRW' && rawValue > 0 && (
             <div

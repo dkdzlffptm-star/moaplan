@@ -77,6 +77,10 @@ export async function generatePlan(request: AiRequest): Promise<GeneratedPlan> {
 export interface ReceiptScanResult {
   title: string;
   amount: number;
+  /** 영수증에 적힌 결제 통화 (예: JPY). 판단 못 하면 KRW */
+  currency: string;
+  /** 영수증에 원화 금액이 함께 찍혀 있으면 그 값 */
+  amount_krw?: number;
   category: 'food' | 'cafe' | 'stay' | 'move' | 'etc';
   note: string;
   source: 'gemini' | 'local';
@@ -86,17 +90,20 @@ export interface ReceiptScanResult {
 export async function scanReceipt(
   dataUrl: string,
   mimeType: string,
+  hintCurrency?: string,
 ): Promise<ReceiptScanResult | null> {
   if (!supabase) return null;
   try {
     const image = dataUrl.replace(/^data:[^,]+,/, '');
     const { data, error } = await supabase.functions.invoke('scan-receipt', {
-      body: { image, mimeType },
+      body: { image, mimeType, hintCurrency },
     });
     if (error || !data || typeof data.title !== 'string') return null;
     return {
       title: String(data.title ?? '').trim(),
-      amount: Math.max(0, Math.round(Number(data.amount) || 0)),
+      amount: Math.max(0, Math.round((Number(data.amount) || 0) * 100) / 100),
+      currency: String(data.currency ?? 'KRW').toUpperCase(),
+      amount_krw: Math.max(0, Math.round(Number(data.amount_krw) || 0)),
       category: ['food', 'cafe', 'stay', 'move', 'etc'].includes(String(data.category))
         ? (data.category as ReceiptScanResult['category'])
         : 'etc',
