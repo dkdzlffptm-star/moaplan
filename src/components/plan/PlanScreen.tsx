@@ -44,6 +44,7 @@ import { OfflinePackView } from './OfflinePackView';
 import { MapPickerSheet } from '../map/MapPickerSheet';
 import { ItemMapSheet } from '../map/ItemMapSheet';
 import { destinationOverseas } from '../../lib/mapScope';
+import { searchOsm } from '../../lib/geocode';
 import { Sheet } from '../ui/Sheet';
 import { Modal } from '../ui/Modal';
 import { Switch } from '../ui/Controls';
@@ -545,6 +546,24 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
     };
   }, [buildShareLink, plan]);
 
+  // 5초 실행취소 대기 중에 화면을 떠나거나 앱을 닫으면 삭제가 서버에 반영되지 않아
+  // '삭제했는데 다시 나타나는' 문제가 생긴다 — 떠나는 순간 대기 중인 삭제를 확정한다.
+  useEffect(() => {
+    const flushPendingDeletes = () => {
+      pendingDeletes.current.forEach((timer, id) => {
+        window.clearTimeout(timer);
+        void db.deleteItem(id).catch(() => undefined);
+      });
+      pendingDeletes.current.clear();
+      undoStack.current = [];
+    };
+    window.addEventListener('pagehide', flushPendingDeletes);
+    return () => {
+      window.removeEventListener('pagehide', flushPendingDeletes);
+      flushPendingDeletes();
+    };
+  }, []);
+
   /** 실행 취소: 대기 중인 삭제를 모두 되살린다(연속 삭제 대응). */
   const undoDeletes = useCallback(() => {
     const restored = [...undoStack.current];
@@ -824,22 +843,51 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
       memo: target.memo,
       cost: target.cost,
       voucher: target.voucher,
+      lat: target.lat ?? null,
+      lng: target.lng ?? null,
+      address: target.address ?? '',
+      local_address: target.local_address ?? '',
+      is_custom_place: target.is_custom_place ?? false,
     };
+    // 새 장소의 좌표를 찾지 못하면 예전 장소 좌표를 그대로 두지 않는다(지도·길찾기가 엉뚱한 곳을 가리킴).
+    let geo: { lat: number; lng: number; address: string } | null = null;
+    try {
+      const center =
+        typeof target.lat === 'number' && typeof target.lng === 'number'
+          ? { lat: target.lat, lng: target.lng }
+          : undefined;
+      const rows = await searchOsm(option.placeName, center);
+      const hit = rows[0];
+      if (hit) geo = { lat: hit.lat, lng: hit.lng, address: hit.address };
+    } catch {
+      /* 오프라인이면 좌표 없이 진행한다 */
+    }
     await patchItem(target, {
       title: option.placeName,
       category: option.category,
       memo: `[플랜 B 교체] ${option.memo}`,
       cost: option.cost,
+      lat: geo?.lat ?? null,
+      lng: geo?.lng ?? null,
+      address: geo?.address ?? '',
+      local_address: '',
+      is_custom_place: !geo,
     });
     setPlanBItem(null);
-    toast.show(tr('플랜 B 장소로 즉시 교체했어요.', 'Switched to the Plan B place.'), 'success', {
-      action: {
-        label: tr('원래 일정 복원', 'Restore original'),
-        onClick: () => {
-          void patchItem(target, previous);
+    toast.show(
+      geo
+        ? tr('플랜 B 장소로 교체하고 지도 위치도 옮겼어요.', 'Switched to the Plan B place and moved the map pin.')
+        : tr('플랜 B 장소로 교체했어요. 지도 위치는 다시 지정해 주세요.', 'Switched to the Plan B place. Set its map location again.'),
+      'success',
+      {
+        action: {
+          label: tr('원래 일정 복원', 'Restore original'),
+          onClick: () => {
+            void patchItem(target, previous);
+          },
         },
       },
-    });
+    );
   };
 
   const saveVoucher = async (voucher: Voucher | null) => {

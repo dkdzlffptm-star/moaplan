@@ -851,8 +851,11 @@ function AddExpenseSheet({
   const rate = currency === planCurrency ? Number(planRate) || CURRENCY_RATES[currency]?.rate || 1 : CURRENCY_RATES[currency]?.rate ?? 1;
   /** 여행 일정의 현지 통화(예: JPY) — 입력 통화 토글의 왼쪽 버튼. 원화 일정이면 없다. */
   const localCurrency = planCurrency && planCurrency !== 'KRW' ? planCurrency : '';
+  // 통화별 최소 단위: 엔·원·동은 소수점이 없다. 입력값은 저장 전에 이 단위로 맞춘다.
+  const zeroDecimal = currency === 'KRW' || currency === 'JPY' || currency === 'VND';
   const rawValue = Number(amount.replace(/[^0-9.]/g, '')) || 0;
-  const krwValue = currency === 'KRW' ? rawValue : Math.round(rawValue * rate);
+  const normalizedValue = zeroDecimal ? Math.round(rawValue) : Math.round(rawValue * 100) / 100;
+  const krwValue = currency === 'KRW' ? normalizedValue : Math.round(normalizedValue * rate);
 
   const toggle = (id: string) => {
     setParticipants((prev) => {
@@ -872,6 +875,10 @@ function AddExpenseSheet({
 
   const submit = async () => {
     const value = krwValue;
+    if (/-/.test(amount)) {
+      toast.show(tr('금액은 0보다 커야 해요. 음수는 기록할 수 없어요.', 'The amount must be greater than 0.'), 'error');
+      return;
+    }
     if (!title.trim() || !value) {
       toast.show(tr('항목명과 금액을 입력해 주세요.', 'Enter a title and an amount.'), 'error');
       return;
@@ -902,13 +909,13 @@ function AddExpenseSheet({
     try {
       await db.addExpense(planId, {
         payer_id: payerId,
-        title: currency === 'KRW' ? title.trim() : `${title.trim()} (${rawValue.toLocaleString()} ${currency})`,
+        title: currency === 'KRW' ? title.trim() : `${title.trim()} (${normalizedValue.toLocaleString()} ${currency})`,
         amount: value,
         participant_ids: participants,
         category,
         split_mode: mode,
         exact_amounts: exactAmounts,
-        original_amount: rawValue || undefined,
+        original_amount: normalizedValue || undefined,
         original_currency: currency,
         applied_rate: currency === 'KRW' ? 1 : rate,
       });
