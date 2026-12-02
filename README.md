@@ -7,7 +7,7 @@
 - 앱 이름: `모아플랜`
 - **웹에서 바로 체험**: <https://dkdzlffptm-star.github.io/moaplan/> (GitHub Pages 배포본)
 - 기술: React 18 + Vite + TypeScript + Tailwind CSS + dnd-kit + Supabase + Capacitor 8
-- 지금 상태: **v17 — 여행 패스(4,900원) 중심 요금제 + 오프라인 팩 + 다통화 정산 리포트** (2026-12-02, `0.4.0`). Supabase 프로젝트 `moaplan`(`bjoecnlkgytzybbjbfaj`, 서울 `ap-northeast-2`, 무료 플랜)에 `schema.sql`(테이블 7개·RLS 27정책·RPC 4종)과 v9.1~v9.5 마이그레이션을 적용했고, **익명(게스트) 로그인 활성화**, Edge Function 4종(`generate-plan`·`plan-b`·`scan-receipt`·`parse-map-link`)을 배포했습니다. 출시 전 남은 일은 **Google/Kakao/Apple OAuth 설정, Play 인앱 결제(RevenueCat), 포토북 Storage 이전**입니다.
+- 지금 상태: **v18 — v17 기능 + 페르소나 실전 QA 수정(플랜B 좌표 동기화·삭제 확정·금액 검증)** (2026-12-03, `0.4.1`). Supabase 프로젝트 `moaplan`(`bjoecnlkgytzybbjbfaj`, 서울 `ap-northeast-2`, 무료 플랜)에 `schema.sql`(테이블 7개·RLS 27정책·RPC 4종)과 v9.1~v9.5 마이그레이션을 적용했고, **익명(게스트) 로그인 활성화**, Edge Function 4종(`generate-plan`·`plan-b`·`scan-receipt`·`parse-map-link`)을 배포했습니다. 출시 전 남은 일은 **Google/Kakao/Apple OAuth 설정, Play 인앱 결제(RevenueCat), 포토북 Storage 이전**입니다.
 - 최신 제미나이 개선사항 정리: [`GEMINI_UPDATES.md`](GEMINI_UPDATES.md)
 
 | 홈 | 타임라인 | N빵 정산 |
@@ -34,6 +34,21 @@
 - **다통화 정산 리포트** (`lib/settlementReport.ts`, `components/plan/SettlementReportSheet.tsx`): 지출마다 저장된 `original_amount`·`original_currency`·`applied_rate` 스냅샷으로 통화별 합계·실효 환율·참여자별 부담·최소 이체를 계산한다. 엑셀 CSV는 BOM+CRLF로 한글 깨짐을 막고, PDF/인쇄 리포트는 A4 한 장에 요약→통화→이체→참여자→상세 순서로 담는다.
 - **요금제 UI**: `ProModal`을 여행 패스 중심(추천·기본 선택)으로 재구성하고 월간/연간은 보조 옵션으로 내렸다. 비교표에는 무료/패스만 정직하게 적었다. 베타 체험(결제 없음, 7일)은 그대로 유지한다.
 - **검증**: 로컬·라이브 390×844에서 무료 잠금 → 베타 체험 → 저장·CSV/PDF 다운로드 → `context.setOffline(true)` 재진입까지 실측. 결과는 `qa-results/v17-pass.json`, 화면은 `v17_*.png`. 제미나이 설계 검토: [`gemini_v17_design_qa.md`](gemini_v17_design_qa.md).
+
+---
+
+## v18 · 제미나이 페르소나 실전 QA (2026-12-03)
+
+제미나이 웹 Pro로 페르소나 12명·테스트 케이스 60개·엣지 12개를 뽑고, P0/P1을 라이브 390×844·다계정으로 실측했다. 산출물: [`gemini_v17_persona_testcases.md`](gemini_v17_persona_testcases.md), 결과: [`v18-live-qa.md`](v18-live-qa.md).
+
+| 수정 | 내용 | 검증 |
+| --- | --- | --- |
+| **P1 플랜B 좌표** | 교체 시 새 장소명으로 지오코딩해 좌표·주소 갱신, 못 찾으면 이전 핀 제거(`lat/lng null`) + "지도 위치 다시 지정" 안내. 복원 시 좌표까지 원복 | 라이브 `34.6873→null→34.6873` |
+| **P1 삭제 확정** | 5초 실행취소 대기 중 화면 이탈·`pagehide`에 대기 삭제를 즉시 확정(유령 항목 방지) | 삭제→홈 이동→DB `2→1` |
+| **P2 음수 금액** | `-100` 입력을 오류로 차단(기존엔 조용히 `100`으로 저장) | 저장 0건 + 안내 토스트 |
+| **P2 통화 단위** | KRW·JPY·VND 정수, 그 외 소수 2자리로 저장 전 정규화 | `12.345 JPY → 12 JPY` |
+
+회귀: `verify:ui` 42/42 · `verify:qa` 49/49 · `verify:share` 41/41 · `v17-pass-check` 27/27. 화면 `v18_01~v18_07*.png`.
 
 ---
 
