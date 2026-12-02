@@ -250,16 +250,16 @@ export function SplitTab({ plan, onPlanChanged }: { plan: Plan; onPlanChanged?: 
       </div>
 
       <div className="card overflow-hidden">
-        <div className="bg-gradient-to-br from-brand to-[#1B63DE] p-4 text-white">
-          <div className="flex items-center gap-1.5 text-[11.5px] font-semibold text-white/80">
-            <Wallet size={13} /> {tr('함께 쓴 돈', 'Spent together')}
+        <div className="p-4">
+          <div className="flex items-center gap-1.5 text-[11.5px] font-semibold text-ink-mute">
+            <Wallet size={13} className="text-brand" /> {tr('함께 쓴 돈', 'Spent together')}
           </div>
-          <p className="mt-1 text-[26px] font-extrabold tracking-tight">{won(settlement.total)}</p>
-          <div className="mt-1 flex items-center gap-2 text-[11.5px] text-white/80">
+          <p className="tnum mt-0.5 text-t1 text-ink">{won(settlement.total)}</p>
+          <div className="mt-1 flex items-center gap-2 text-[11.5px] text-ink-mute">
             <span>{tr('{n}명', '{n} people', { n: members.length })}</span>
-            <span className="h-1 w-1 rounded-full bg-white/40" />
+            <span className="h-1 w-1 rounded-full bg-strongline" />
             <span>{tr('1인당 약 {v}', 'About {v} each', { v: won(settlement.per_person) })}</span>
-            <span className="h-1 w-1 rounded-full bg-white/40" />
+            <span className="h-1 w-1 rounded-full bg-strongline" />
             <span>{tr('지출 {n}건', '{n} expenses', { n: expenses.length })}</span>
           </div>
         </div>
@@ -484,7 +484,7 @@ export function SplitTab({ plan, onPlanChanged }: { plan: Plan; onPlanChanged?: 
             }
             setReceiptOpen(true);
           }}
-          className="flex items-center justify-center gap-1.5 rounded-xl bg-indigo-600 py-3 text-[13px] font-bold text-white shadow-card"
+          className="btn-secondary min-h-[46px]"
         >
           <ScanLine size={16} /> {tr('영수증 1초 스캔', 'Scan a receipt')}
         </button>
@@ -507,9 +507,11 @@ export function SplitTab({ plan, onPlanChanged }: { plan: Plan; onPlanChanged?: 
       <div className="space-y-1.5">
         {loading && <div className="h-16 animate-pulse rounded-2xl bg-white" />}
         {!loading && expenses.length === 0 && (
-          <div className="rounded-2xl bg-white/70 px-5 py-8 text-center">
-            <span className="text-[26px]">🧾</span>
-            <p className="mt-2 text-[13px] font-semibold text-ink-soft">{tr('숙소·식비·티켓을 기록해 보세요', 'Log stays, meals and tickets')}</p>
+          <div className="empty-art py-7">
+            <span className="empty-art-icon">
+              <Receipt size={24} />
+            </span>
+            <p className="text-[13px] font-semibold text-ink-soft">{tr('숙소·식비·티켓을 기록해 보세요', 'Log stays, meals and tickets')}</p>
             <p className="mt-0.5 text-[11.5px] text-ink-mute">{tr('참여자별로 나눠서 정확하게 계산해 드려요.', 'We split it per person.')}</p>
           </div>
         )}

@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  ArrowUpRight,
-  BookmarkPlus,
+  Bookmark,
   CalendarPlus,
   Check,
   ChevronRight,
@@ -55,7 +54,7 @@ function PlanCard({ plan, count, isShared, onOpen }: { plan: Plan; count: number
   // 저장소 정리 등으로 사진 데이터가 사라졌으면 깨진 이미지 대신 이모지를 보여 준다.
   const [coverBroken, setCoverBroken] = useState(false);
   return (
-    <button type="button" onClick={onOpen} className="card press w-full p-4 text-left">
+    <button type="button" onClick={onOpen} className="list-card press w-full p-4 text-left">
       <div className="flex items-start gap-3.5">
         <div className="flex h-[54px] w-[54px] shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-[#EEF5FF] to-[#F4F0FF] text-[26px]">
           {cover?.data_url && !coverBroken ? (
@@ -270,6 +269,8 @@ export function HomeScreen({
   /** 초대만 받은 사용자는 시작 가이드 문구를 초대 일정 중심으로 바꾼다. */
   const allShared = (plans ?? []).length > 0 && (plans ?? []).every((p) => p.owner_id !== user.id);
   const upcoming = sorted.filter((p) => p.end_date >= todayISO()).length;
+  /** v15: 가장 임박한 일정을 히어로 카드로 승격 — 목록에서는 중복 숨김 */
+  const hero = sorted.find((p) => p.end_date >= todayISO()) ?? null;
 
   return (
     <div className="app-shell relative">
@@ -281,7 +282,7 @@ export function HomeScreen({
             <button
               type="button"
               onClick={() => setProOpen(true)}
-              className="inline-flex items-center gap-0.5 rounded-full bg-gradient-to-r from-[#3186FF] to-[#7B61FF] px-2 py-[3px] text-[9.5px] font-extrabold tracking-wider text-white shadow-sm"
+              className="inline-flex items-center gap-0.5 rounded-full bg-brand-50 px-2 py-[3px] text-[9.5px] font-extrabold tracking-wider text-brand"
               aria-label={t('home.proLabel')}
             >
               <Crown size={9} strokeWidth={2.6} /> {pro ? t('home.proUsing') : 'PRO'}
@@ -427,55 +428,91 @@ export function HomeScreen({
           </section>
         )}
 
-        <button
-          type="button"
-          onClick={onOpenAi}
-          className="press relative mt-3.5 w-full overflow-hidden rounded-2xl bg-gradient-to-br from-[#3186FF] via-[#2B7CF6] to-[#1B63DE] p-4 text-left text-white shadow-float"
-        >
-          <span className="pointer-events-none absolute -right-6 -top-8 h-28 w-28 rounded-full bg-white/10" />
-          <span className="pointer-events-none absolute -bottom-10 right-8 h-24 w-24 rounded-full bg-white/10" />
-          <div className="relative flex items-center gap-3">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/15 ring-1 ring-white/25 backdrop-blur">
-              <Sparkles size={22} />
+        {hero && plans !== null && (
+          <button
+            type="button"
+            onClick={() => onOpenPlan(hero)}
+            className="hero-card press mt-3.5 block w-full text-left"
+            data-testid="home-hero"
+          >
+            <span className="flex items-center justify-between">
+              <span className="flex items-center gap-1.5">
+                <DdayBadge plan={hero} />
+                <span
+                  className={`chip ${hero.kind === 'travel' ? 'bg-[#EEF0FF] text-[#4B45C6]' : 'bg-subtle text-ink-soft'}`}
+                >
+                  {hero.kind === 'travel' ? t('home.filterTravel') : t('home.filterDaily')}
+                </span>
+              </span>
+              <span className="inline-flex items-center gap-0.5 text-[11px] font-bold text-brand">
+                {t('home.upcoming')}
+                <ChevronRight size={13} />
+              </span>
             </span>
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-1.5">
-                <span className="text-[15.5px] font-extrabold">{t('home.aiTitle')}</span>
-                <span className="rounded-md bg-white/20 px-1.5 py-0.5 text-[9.5px] font-extrabold tracking-wide">{tr('무료', 'Free')}</span>
-              </div>
-              <p className="mt-1 text-[11.5px] leading-snug text-white/85">
-                {t('home.aiDesc')}
-              </p>
+            <div className="mt-2.5 flex items-center gap-2.5">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-box bg-gradient-to-br from-brand-50 to-[#F4F0FF] text-[24px]">
+                {hero.emoji}
+              </span>
+              <span className="min-w-0 flex-1">
+                <h3 className="truncate text-[18px] font-extrabold leading-snug tracking-[-0.02em] text-ink">
+                  {hero.title}
+                </h3>
+                <span className="mt-0.5 block truncate text-[12px] font-medium text-ink-mute">
+                  {formatRange(hero.start_date, hero.end_date)}
+                  {hero.destination ? ` · ${hero.destination}` : ''}
+                </span>
+              </span>
             </div>
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/15">
-              <ArrowUpRight size={17} />
+            <span className="mt-3 flex items-center gap-1.5 rounded-box bg-subtle px-3 py-2 text-[11.5px] font-semibold text-ink-soft">
+              <MapPin size={12} className="shrink-0 text-brand" />
+              <span className="truncate">{t('home.itemCount', { count: counts[hero.id] ?? 0 })}</span>
             </span>
-          </div>
-        </button>
+          </button>
+        )}
 
-        <button
-          type="button"
-          onClick={() => navigate('/stash')}
-          className="press mt-2.5 flex w-full items-center gap-3 rounded-2xl border border-[#F1E3C8] bg-white p-3.5 text-left shadow-card"
-        >
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
-            <BookmarkPlus size={20} />
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="flex items-center gap-1.5">
-              <span className="text-[13.5px] font-extrabold text-ink">{t('home.stashTitle')}</span>
-              <span className="rounded-full bg-amber-50 px-1.5 py-0.5 text-[9.5px] font-extrabold text-amber-700">
+        {/* 빠른 시작 2타일 — 기존 대형 배너 2개를 50:50으로 압축 (v15) */}
+        <div className="mt-2.5 grid grid-cols-2 gap-2.5">
+          <button
+            type="button"
+            onClick={onOpenAi}
+            className="list-card press flex min-h-[96px] flex-col justify-between p-3.5 text-left"
+            data-testid="home-quick-ai"
+          >
+            <span className="flex w-full items-center justify-between">
+              <span className="flex h-9 w-9 items-center justify-center rounded-[12px] bg-brand text-white">
+                <Sparkles size={16} />
+              </span>
+              <span className="rounded-full bg-surface px-1.5 py-0.5 text-[9.5px] font-extrabold text-brand">{tr('무료', 'Free')}</span>
+            </span>
+            <span className="mt-2.5 block">
+              <span className="block text-[13.5px] font-extrabold text-ink">{t('home.aiTitle')}</span>
+              <span className="mt-0.5 line-clamp-1 block text-[11px] text-ink-mute">{t('home.aiDesc')}</span>
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={() => navigate('/stash')}
+            className="list-card press flex min-h-[96px] flex-col justify-between p-3.5 text-left"
+            data-testid="home-quick-stash"
+          >
+            <span className="flex w-full items-center justify-between">
+              <span className="flex h-9 w-9 items-center justify-center rounded-[12px] bg-warn-soft text-warn">
+                <Bookmark size={16} />
+              </span>
+              <span className="tnum text-[11px] font-bold text-ink-mute">
                 {stashCount}
                 {t('home.stashUnit')}
               </span>
             </span>
-            <span className="mt-0.5 block text-[11px] text-ink-mute">{t('home.stashSub')}</span>
-          </span>
-          <ChevronRight size={16} className="shrink-0 text-ink-faint" />
-        </button>
+            <span className="mt-2.5 block">
+              <span className="block text-[13.5px] font-extrabold text-ink">{t('home.stashTitle')}</span>
+              <span className="mt-0.5 line-clamp-1 block text-[11px] text-ink-mute">{t('home.stashSub')}</span>
+            </span>
+          </button>
+        </div>
 
         <div className="sticky top-[calc(env(safe-area-inset-top,0px)+56px)] z-20 -mx-4 mt-4 bg-surface/95 px-4 py-2 backdrop-blur-md">
-          <div className="flex rounded-xl bg-[#EBEEF2] p-1">
+          <div className="seg grid-cols-3">
             {FILTERS.map((f) => {
               const count = f.value === 'all' ? sorted.length : sorted.filter((p) => p.kind === f.value).length;
               const active = filter === f.value;
@@ -484,12 +521,11 @@ export function HomeScreen({
                   key={f.value}
                   type="button"
                   onClick={() => setFilter(f.value)}
-                  className={`flex flex-1 items-center justify-center gap-1 rounded-lg py-2 text-[13px] font-bold transition-all ${
-                    active ? 'bg-white text-ink shadow-sm' : 'text-ink-mute'
-                  }`}
+                  className="seg-item"
+                  data-active={active}
                 >
                   {t(f.labelKey)}
-                  <span className={`text-[11px] font-semibold ${active ? 'text-brand' : 'text-ink-faint'}`}>{count}</span>
+                  <span className={`tnum text-[11px] font-semibold ${active ? 'text-brand' : 'text-ink-faint'}`}>{count}</span>
                 </button>
               );
             })}
@@ -513,9 +549,11 @@ export function HomeScreen({
           )}
 
           {plans !== null && visible.length === 0 && (
-            <div className="card flex flex-col items-center px-6 py-12 text-center">
-              <span className="text-[38px]">🗂️</span>
-              <p className="mt-3 text-[15px] font-bold text-ink">
+            <div className="empty-art" data-testid="home-empty">
+              <span className="empty-art-icon">
+                <CalendarPlus size={24} />
+              </span>
+              <p className="text-[15px] font-bold text-ink">
                 {filter === 'all'
                   ? t('home.emptyAll')
                   : filter === 'travel'
@@ -533,15 +571,17 @@ export function HomeScreen({
             </div>
           )}
 
-          {visible.map((plan) => (
-            <PlanCard
-              key={plan.id}
-              plan={plan}
-              count={counts[plan.id] ?? 0}
-              isShared={plan.owner_id !== user.id}
-              onOpen={() => onOpenPlan(plan)}
-            />
-          ))}
+          {visible.map((plan) =>
+            plan.id === hero?.id && (filter === 'all' || plan.kind === filter) ? null : (
+              <PlanCard
+                key={plan.id}
+                plan={plan}
+                count={counts[plan.id] ?? 0}
+                isShared={plan.owner_id !== user.id}
+                onOpen={() => onOpenPlan(plan)}
+              />
+            ),
+          )}
         </section>
 
         <p className="mt-6 text-center text-[10.5px] leading-relaxed text-ink-faint">
@@ -554,7 +594,7 @@ export function HomeScreen({
           <button
             type="button"
             onClick={onNewPlan}
-            className="pointer-events-auto flex items-center gap-1.5 rounded-full bg-brand px-4 py-3.5 text-[14.5px] font-bold text-white shadow-float transition-transform active:scale-[0.97]"
+            className="pointer-events-auto flex items-center gap-1.5 rounded-full bg-brand px-4 py-3.5 text-[14.5px] font-bold text-white shadow-fab transition-transform active:scale-[0.97]"
           >
             <Plus size={18} strokeWidth={2.6} /> {t('home.newPlan')}
           </button>

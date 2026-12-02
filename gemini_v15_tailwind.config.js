@@ -1,0 +1,128 @@
+/** @type {import('tailwindcss').Config} */
+export default {
+  darkMode: 'class',
+  content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
+  theme: {
+    extend: {
+      fontFamily: {
+        sans: [
+          'Pretendard Variable',
+          'Pretendard',
+          '-apple-system',
+          'BlinkMacSystemFont',
+          'system-ui',
+          'sans-serif',
+        ],
+      },
+      colors: {
+        canvas: {
+          DEFAULT: '#F4F6F9',
+          dark: '#0E1116',
+        },
+        surface: {
+          DEFAULT: '#FFFFFF',
+          dark: '#161B22',
+        },
+        subtle: {
+          DEFAULT: '#EEF1F6',
+          dark: '#1F2630',
+        },
+        elevated: {
+          DEFAULT: '#FFFFFF',
+          dark: '#242C37',
+        },
+        hairline: {
+          DEFAULT: '#E6E9EF',
+          dark: '#28313E',
+        },
+        strongline: {
+          DEFAULT: '#D1D6DF',
+          dark: '#394556',
+        },
+        ink: {
+          1: '#191F28',
+          2: '#4E5968',
+          3: '#8B95A1',
+          4: '#B0B8C1',
+          '1-dark': '#F2F4F7',
+          '2-dark': '#B8C1CE',
+          '3-dark': '#7E8999',
+          '4-dark': '#4D5664',
+        },
+        brand: {
+          DEFAULT: '#3186FF',
+          dark: '#4B96FF',
+          press: '#1B6CE5',
+          soft: '#EBF3FF',
+          'soft-dark': '#172A45',
+        },
+        ok: {
+          DEFAULT: '#14A44D',
+          dark: '#34D374',
+          soft: '#E9F8EF',
+          'soft-dark': '#132E20',
+        },
+        warn: {
+          DEFAULT: '#E58A00',
+          dark: '#FBB03B',
+          soft: '#FFF4E2',
+          'soft-dark': '#332510',
+        },
+        danger: {
+          DEFAULT: '#F04452',
+          dark: '#FF6470',
+          soft: '#FFECEE',
+          'soft-dark': '#38181C',
+        },
+        cat: {
+          'food-bg': '#FFF1E8',
+          'food-ink': '#D95B16',
+          'food-bg-dark': '#362015',
+          'food-ink-dark': '#FF965C',
+          'cafe-bg': '#F7F1E7',
+          'cafe-ink': '#8C5A2B',
+          'cafe-bg-dark': '#2F251A',
+          'cafe-ink-dark': '#D8A878',
+          'spot-bg': '#EBF3FF',
+          'spot-ink': '#226CE0',
+          'spot-bg-dark': '#172944',
+          'spot-ink-dark': '#6FA8FF',
+          'stay-bg': '#F3EEFF',
+          'stay-ink': '#6E46D6',
+          'stay-bg-dark': '#261C40',
+          'stay-ink-dark': '#B194FF',
+          'move-bg': '#E8F7F2',
+          'move-ink': '#0F8A65',
+          'move-bg-dark': '#132E26',
+          'move-ink-dark': '#4AD4A9',
+        },
+      },
+      fontSize: {
+        t1: ['26px', { lineHeight: '34px', letterSpacing: '-0.03em', fontWeight: '700' }],
+        t2: ['22px', { lineHeight: '30px', letterSpacing: '-0.025em', fontWeight: '700' }],
+        t3: ['18px', { lineHeight: '25px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        t4: ['16px', { lineHeight: '22px', letterSpacing: '-0.015em', fontWeight: '600' }],
+        t5: ['14px', { lineHeight: '20px', letterSpacing: '-0.01em', fontWeight: '500' }],
+        t6: ['13px', { lineHeight: '18px', letterSpacing: '-0.005em', fontWeight: '500' }],
+        t7: ['11px', { lineHeight: '15px', letterSpacing: '0em', fontWeight: '600' }],
+      },
+      borderRadius: {
+        hero: '24px',
+        card: '20px',
+        box: '14px',
+        btn: '14px',
+        pill: '9999px',
+      },
+      boxShadow: {
+        card: '0 2px 8px rgba(25, 31, 40, 0.04)',
+        hero: '0 6px 20px rgba(49, 134, 255, 0.08)',
+        sheet: '0 -8px 32px rgba(25, 31, 40, 0.12)',
+        fab: '0 6px 18px rgba(49, 134, 255, 0.28)',
+      },
+      transitionTimingFunction: {
+        sheet: 'cubic-bezier(0.22, 1, 0.36, 1)',
+      },
+    },
+  },
+  plugins: [],
+};

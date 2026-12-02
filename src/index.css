@@ -66,7 +66,21 @@
   }
 
   .card {
-    @apply rounded-2xl bg-white shadow-card;
+    @apply rounded-card border border-hairline bg-white shadow-card;
+  }
+
+  /* 다가오는 일정 히어로 · 강조 카드 (v15) */
+  .hero-card {
+    @apply rounded-hero border border-[#DDE8FA] bg-white p-5 shadow-hero transition-transform duration-150 ease-out active:scale-[0.985];
+  }
+
+  html.dark .hero-card {
+    border-color: #243b5e;
+    box-shadow: none;
+  }
+
+  .list-card {
+    @apply rounded-card border border-hairline bg-white shadow-card transition-transform duration-150 ease-out active:scale-[0.985];
   }
 
   .press {
@@ -74,7 +88,7 @@
   }
 
   .input {
-    @apply w-full rounded-xl border border-[#E5E8EB] bg-white px-4 py-3 text-[16px] text-ink outline-none transition-colors placeholder:text-ink-faint focus:border-brand focus:ring-2 focus:ring-brand/15;
+    @apply w-full rounded-box border border-hairline bg-white px-4 py-3 text-[16px] text-ink outline-none transition-colors placeholder:text-ink-faint focus:border-brand focus:ring-2 focus:ring-brand/15;
   }
 
   .label {
@@ -82,11 +96,61 @@
   }
 
   .btn-primary {
-    @apply flex w-full items-center justify-center gap-2 rounded-xl bg-brand px-4 py-3.5 text-[16px] font-bold text-white shadow-[0_6px_16px_rgba(49,134,255,0.25)] transition-colors active:bg-brand-600 disabled:opacity-40;
+    @apply flex min-h-[46px] w-full items-center justify-center gap-2 rounded-btn bg-brand px-4 py-3 text-[16px] font-bold text-white shadow-[0_6px_16px_rgba(49,134,255,0.22)] transition-all duration-150 active:scale-[0.98] active:bg-brand-600 disabled:opacity-40;
   }
 
   .btn-ghost {
-    @apply flex items-center justify-center gap-2 rounded-xl bg-[#F2F4F6] px-4 py-3 text-[15px] font-semibold text-ink-soft transition-colors active:bg-[#E5E8EB];
+    @apply flex min-h-[44px] items-center justify-center gap-2 rounded-btn border border-hairline bg-subtle px-4 py-2.5 text-[15px] font-semibold text-ink-soft transition-all duration-150 active:scale-[0.98] active:bg-[#E4E8EE];
+  }
+
+  .btn-secondary {
+    @apply flex min-h-[46px] items-center justify-center gap-1.5 rounded-btn border border-hairline bg-subtle px-4 text-t4 font-semibold text-ink transition-all duration-150 active:scale-[0.98] disabled:opacity-40;
+  }
+
+  /* 44px 터치 타겟 아이콘 버튼 (v15) */
+  .icon-btn {
+    @apply inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full text-ink-soft transition-all duration-150 active:scale-95 active:bg-subtle;
+  }
+
+  /* 세그먼트 컨트롤 — 버튼에 data-active 를 넣는다 */
+  .seg {
+    @apply grid rounded-btn border border-hairline/60 bg-subtle p-1;
+  }
+
+  .seg-item {
+    @apply flex min-h-[38px] items-center justify-center gap-1.5 rounded-[10px] text-t5 font-semibold text-ink-mute transition-all duration-150;
+  }
+
+  .seg-item[data-active='true'] {
+    @apply bg-white text-ink shadow-[0_1px_4px_rgba(25,31,40,0.08)];
+  }
+
+  html.dark .seg-item[data-active='true'] {
+    @apply bg-elevated-dark text-white;
+    box-shadow: none;
+  }
+
+  /* 필·뱃지 공통 (v15) */
+  .pill {
+    @apply inline-flex h-7 items-center justify-center gap-1 rounded-full border border-transparent bg-subtle px-2.5 text-t7 font-semibold text-ink-soft;
+  }
+
+  .pill-brand {
+    @apply bg-brand-50 text-brand;
+  }
+
+  /* 빈 상태 (v15) — 이모지 대신 원형 틴트 + 라인 아이콘 */
+  .empty-art {
+    @apply flex flex-col items-center justify-center rounded-card border border-hairline bg-white px-5 py-9 text-center;
+  }
+
+  .empty-art-icon {
+    @apply mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-subtle text-ink-mute;
+  }
+
+  /* 숫자(시간·금액·D-day) 정렬 안정화 */
+  .tnum {
+    font-variant-numeric: tabular-nums;
   }
 
   .chip {
@@ -339,7 +403,44 @@ html.dark .bg-surface\/90 {
 
 html.dark .card {
   background-color: #161c24;
-  border-color: #232a34;
+  border-color: #28313e;
+}
+
+/* v15 신규 토큰(subtle·hairline·strongline)의 다크모드 */
+html.dark .bg-subtle {
+  background-color: #1f2630;
+}
+
+html.dark .bg-subtle\/80,
+html.dark .bg-subtle\/70 {
+  background-color: rgba(31, 38, 48, 0.8);
+}
+
+html.dark .border-hairline,
+html.dark .border-hairline\/60,
+html.dark .border-hairline\/80 {
+  border-color: #28313e;
+}
+
+html.dark .border-strongline {
+  border-color: #394556;
+}
+
+html.dark .hero-card {
+  background-color: #161c24;
+}
+
+html.dark .list-card {
+  background-color: #161c24;
+}
+
+html.dark .pill,
+html.dark .empty-art-icon {
+  background-color: #1f2630;
+}
+
+html.dark .pill-brand {
+  background-color: #16263c;
 }
 
 html.dark .bg-white:not([class*='bg-white/']) {

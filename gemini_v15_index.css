@@ -1,0 +1,109 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body {
+    @apply bg-canvas text-ink-1 antialiased selection:bg-brand-soft selection:text-brand;
+    @apply dark:bg-canvas-dark dark:text-ink-1-dark dark:selection:bg-brand-soft-dark dark:selection:text-brand-dark;
+    font-feature-settings: 'tnum' on, 'lnum' on;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+@layer components {
+  /* 기본 카드 */
+  .card {
+    @apply rounded-card bg-surface border border-hairline shadow-card p-4;
+    @apply dark:bg-surface-dark dark:border-hairline-dark dark:shadow-none;
+  }
+
+  /* 다가오는 일정 / 핵심 요약 히어로 카드 */
+  .hero-card {
+    @apply rounded-hero bg-surface border border-[#DDE8FA] shadow-hero p-5 transition-transform duration-150 ease-out active:scale-[0.985];
+    @apply dark:bg-surface-dark dark:border-[#243B5E] dark:shadow-none;
+  }
+
+  /* 일정/장소/코스 리스트 카드 */
+  .list-card {
+    @apply rounded-card bg-surface border border-hairline shadow-card p-4 transition-transform duration-150 ease-out active:scale-[0.985];
+    @apply dark:bg-surface-dark dark:border-hairline-dark dark:shadow-none;
+  }
+
+  /* 세그먼트 컨트롤 */
+  .seg {
+    @apply grid p-1 rounded-btn bg-subtle border border-hairline/60;
+    @apply dark:bg-subtle-dark dark:border-hairline-dark;
+  }
+  .seg-item {
+    @apply min-h-[38px] rounded-[10px] text-t5 font-semibold text-ink-3 transition-all duration-150 flex items-center justify-center gap-1.5;
+    @apply dark:text-ink-3-dark;
+  }
+  .seg-item[data-active='true'] {
+    @apply bg-surface text-ink-1 shadow-[0_1px_4px_rgba(25,31,40,0.06)];
+    @apply dark:bg-elevated-dark dark:text-ink-1-dark dark:shadow-none;
+  }
+
+  /* 필 뱃지 & 필터 칩 */
+  .pill {
+    @apply inline-flex items-center justify-center gap-1 rounded-pill px-2.5 h-7 text-t7 font-semibold bg-subtle text-ink-2 border border-transparent transition-colors duration-150;
+    @apply dark:bg-subtle-dark dark:text-ink-2-dark;
+  }
+  .pill-brand {
+    @apply bg-brand-soft text-brand dark:bg-brand-soft-dark dark:text-brand-dark;
+  }
+  .pill-active {
+    @apply bg-ink-1 text-white dark:bg-ink-1-dark dark:text-canvas-dark;
+  }
+
+  /* 44px 터치 타겟 보장 아이콘 버튼 */
+  .icon-btn {
+    @apply inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-full text-ink-2 transition-colors duration-150 hover:bg-subtle active:bg-subtle active:scale-95;
+    @apply dark:text-ink-2-dark dark:hover:bg-subtle-dark dark:active:bg-subtle-dark;
+  }
+
+  /* 주요 액션 버튼 (48px 기본, 최소 44px) */
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-1.5 min-h-[46px] px-4 rounded-btn bg-brand text-white text-t4 font-semibold transition-all duration-150 active:bg-brand-press active:scale-[0.98] disabled:opacity-40;
+    @apply dark:bg-brand-dark dark:text-[#0B1220] dark:active:bg-brand;
+  }
+
+  /* 보조 액션 버튼 */
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-1.5 min-h-[46px] px-4 rounded-btn bg-subtle text-ink-1 text-t4 font-semibold border border-hairline/80 transition-all duration-150 active:scale-[0.98] disabled:opacity-40;
+    @apply dark:bg-subtle-dark dark:text-ink-1-dark dark:border-hairline-dark;
+  }
+
+  /* 바텀시트 */
+  .sheet {
+    @apply fixed inset-x-0 bottom-0 z-50 mx-auto w-full max-w-[390px] rounded-t-hero bg-surface border-t border-hairline shadow-sheet px-5 pt-3 pb-[max(20px,env(safe-area-inset-bottom))] transition-transform duration-200 ease-sheet;
+    @apply dark:bg-elevated-dark dark:border-hairline-dark dark:shadow-none;
+  }
+  .sheet-handle {
+    @apply mx-auto mb-4 h-1 w-9 rounded-pill bg-strongline dark:bg-strongline-dark;
+  }
+
+  /* 하단 탭 / 서브탭 */
+  .subtab {
+    @apply fixed inset-x-0 bottom-0 z-40 mx-auto w-full max-w-[390px] bg-surface/95 backdrop-blur-sm border-t border-hairline px-2 pt-1.5 pb-[max(8px,env(safe-area-inset-bottom))];
+    @apply dark:bg-surface-dark/95 dark:border-hairline-dark;
+  }
+  .subtab-item {
+    @apply flex flex-col items-center justify-center gap-0.5 min-h-[48px] text-t7 font-medium text-ink-3 transition-colors duration-150;
+    @apply dark:text-ink-3-dark;
+  }
+  .subtab-item[data-active='true'] {
+    @apply text-brand font-bold dark:text-brand-dark;
+  }
+
+  /* 빈 상태 컨테이너 */
+  .empty-art {
+    @apply flex flex-col items-center justify-center text-center py-9 px-5 rounded-card bg-surface border border-hairline;
+    @apply dark:bg-surface-dark dark:border-hairline-dark;
+  }
+  .empty-art-icon {
+    @apply mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-subtle text-ink-3;
+    @apply dark:bg-subtle-dark dark:text-ink-3-dark;
+  }
+}

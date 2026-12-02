@@ -3,14 +3,18 @@ import {
   ChevronLeft,
   Compass,
   Flag,
+  Heart,
   Link2,
   MapPin,
+  Map as MapIcon,
   MoreVertical,
+  Palmtree,
   RotateCcw,
   Search,
   ShieldOff,
   SlidersHorizontal,
   Sparkles,
+  Utensils,
   X,
 } from 'lucide-react';
 import { db } from '../../services/db';
@@ -34,13 +38,13 @@ type DurationFilter = 'all' | 'day' | '1n2' | '2n3';
 type BudgetFilter = 'all' | 'low' | 'mid' | 'high';
 type SortKey = 'popular' | 'latest' | 'cheap' | 'short';
 
-const CATEGORY_FILTERS: { value: CategoryFilter; ko: string; en: string; emoji: string }[] = [
-  { value: 'all', ko: '전체', en: 'All', emoji: '✨' },
-  { value: 'domestic', ko: '국내여행', en: 'Korea', emoji: '🇰🇷' },
-  { value: 'overseas', ko: '해외여행', en: 'Overseas', emoji: '✈️' },
-  { value: 'date', ko: '데이트·나들이', en: 'Date & outing', emoji: '💛' },
-  { value: 'food', ko: '맛집·카페', en: 'Food & café', emoji: '🍽️' },
-  { value: 'nature', ko: '힐링·자연', en: 'Nature', emoji: '🌿' },
+const CATEGORY_FILTERS: { value: CategoryFilter; ko: string; en: string; Icon: typeof Compass }[] = [
+  { value: 'all', ko: '전체', en: 'All', Icon: Sparkles },
+  { value: 'domestic', ko: '국내여행', en: 'Korea', Icon: MapIcon },
+  { value: 'overseas', ko: '해외여행', en: 'Overseas', Icon: Compass },
+  { value: 'date', ko: '데이트·나들이', en: 'Date & outing', Icon: Heart },
+  { value: 'food', ko: '맛집·카페', en: 'Food & café', Icon: Utensils },
+  { value: 'nature', ko: '힐링·자연', en: 'Nature', Icon: Palmtree },
 ];
 
 const DURATION_FILTERS: { value: DurationFilter; ko: string; en: string }[] = [
@@ -334,11 +338,11 @@ export function ExploreScreen({ onBack }: { onBack: () => void }) {
                 onClick={() => setCategory(item.value)}
                 aria-pressed={active}
                 data-testid={`explore-category-${item.value}`}
-                className={`shrink-0 rounded-full border px-3 py-1.5 text-[11.5px] font-bold ${
-                  active ? 'border-ink bg-ink text-white' : 'border-[#E5E8EB] bg-white text-ink-soft'
+                className={`inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-full border px-3 text-[11.5px] font-bold ${
+                  active ? 'border-ink bg-ink text-white' : 'border-hairline bg-white text-ink-soft'
                 }`}
               >
-                {item.emoji} {tr(item.ko, item.en)}
+                <item.Icon size={12} /> {tr(item.ko, item.en)}
               </button>
             );
           })}
@@ -541,9 +545,7 @@ export function ExploreScreen({ onBack }: { onBack: () => void }) {
                   <span className={`chip ${tpl.plan.kind === 'travel' ? 'bg-brand-50 text-brand' : 'bg-[#E8F7EF] text-[#0F8A4B]'}`}>
                     {tpl.plan.kind === 'travel' ? tr('여행', 'Travel') : tr('일상', 'Everyday')}
                   </span>
-                  <span className="chip bg-[#F4F0FF] text-[#6741D9]">
-                    {meta.emoji} {tr(meta.label, meta.en)}
-                  </span>
+                  <span className="chip bg-[#F4F0FF] text-[#6741D9]">{tr(meta.label, meta.en)}</span>
                   <span className="truncate text-[10.5px] text-ink-faint">by {tpl.author}</span>
                 </div>
                 <div className="flex shrink-0 items-center gap-1">

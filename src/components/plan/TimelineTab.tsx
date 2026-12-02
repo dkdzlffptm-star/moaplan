@@ -17,7 +17,10 @@ import {
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import {
+  BedDouble,
+  Bookmark,
   Camera,
+  Coffee,
   Compass,
   GripVertical,
   Heart,
@@ -29,8 +32,10 @@ import {
   RefreshCw,
   Clock,
   Ticket,
+  TrainFront,
   Trash2,
   TriangleAlert,
+  Utensils,
 } from 'lucide-react';
 import { CATEGORY_META, type Plan, type PlanItem, type PlanNotice, type NoticeCheck } from '../../types';
 import type { Voter } from '../../lib/polls';
@@ -87,6 +92,16 @@ interface TimelineActions {
   myUserId: string;
   myName: string;
 }
+
+/** v15: 카테고리 칩은 이모지 대신 lucide 라인 아이콘 + 저채도 틴트 */
+const CATEGORY_ICON: Record<string, typeof MapPin> = {
+  food: Utensils,
+  cafe: Coffee,
+  stay: BedDouble,
+  move: TrainFront,
+  sight: Compass,
+  etc: Bookmark,
+};
 
 function SortableItem({
   plan,
@@ -171,9 +186,14 @@ function SortableItem({
               📝 {simpleMemo ? tr('메모', 'Note') : tr('메모 핀', 'Memo pin')}
             </span>
           ) : (
-            <span className={`chip ${meta.badge}`}>
-              {meta.emoji} {meta.label}
-            </span>
+            (() => {
+              const CatIcon = CATEGORY_ICON[item.category] ?? Bookmark;
+              return (
+                <span className={`chip ${meta.badge}`}>
+                  <CatIcon size={10} /> {meta.label}
+                </span>
+              );
+            })()
           )}
           {item.is_custom_place && !simpleMemo && <span className="chip bg-[#FFF6E5] text-[10px] text-[#9A6A00]">{t('timeline.customPin')}</span>}
           {!timed && !simpleMemo && (
@@ -425,7 +445,7 @@ export function TimelineTab({
 
   return (
     <div className="space-y-3 pb-4">
-      <div className="flex items-center justify-between gap-2 rounded-xl bg-white/70 px-3 py-2.5 text-[11.5px] text-ink-mute">
+      <div className="flex items-center justify-between gap-2 rounded-box border border-hairline bg-white px-3 py-2.5 text-[11.5px] text-ink-mute">
         <span className="min-w-0 truncate">
           <strong className="font-bold text-ink">
             {tr('장소 {n}곳', '{n} places', { n: placeCount })}
@@ -559,13 +579,15 @@ export function TimelineTab({
       {loading ? (
         <div className="space-y-2">
           {[0, 1, 2].map((i) => (
-            <div key={i} className="ml-[70px] h-20 animate-pulse rounded-2xl bg-white" />
+            <div key={i} className="ml-[70px] h-20 animate-pulse rounded-card bg-white" />
           ))}
         </div>
       ) : local.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-[#DDE3EA] bg-white/60 px-5 py-10 text-center">
-          <span className="text-[30px]">📍</span>
-          <p className="mt-2 text-[14px] font-bold text-ink">{t('timeline.emptyTitle')}</p>
+        <div className="empty-art">
+          <span className="empty-art-icon">
+            <MapPin size={24} />
+          </span>
+          <p className="text-[14px] font-bold text-ink">{t('timeline.emptyTitle')}</p>
           <p className="mt-1 text-[12px] leading-relaxed text-ink-mute">{t('timeline.emptyBody')}</p>
           <div className="mt-4 flex flex-col items-center gap-2">
             <button type="button" onClick={onAdd} className="inline-flex items-center gap-1 rounded-xl bg-brand px-4 py-2.5 text-[13px] font-bold text-white">

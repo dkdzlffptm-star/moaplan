@@ -25,14 +25,13 @@ export function BottomNav({ active }: { active: Tab }) {
                 key={tab.key}
                 type="button"
                 onClick={() => navigate(tab.path)}
-                className={`flex flex-1 flex-col items-center gap-0.5 rounded-lg py-1.5 text-[10px] font-bold transition-colors ${
+                className={`flex min-h-[48px] flex-1 flex-col items-center justify-center gap-0.5 rounded-lg py-1.5 text-[10px] font-bold transition-colors ${
                   on ? 'text-brand' : 'text-ink-faint'
                 }`}
                 aria-current={on ? 'page' : undefined}
               >
-                <Icon size={19} strokeWidth={on ? 2.4 : 1.9} />
+                <Icon size={20} strokeWidth={on ? 2.4 : 1.8} />
                 {t(tab.labelKey)}
-                <span className={`h-0.5 w-5 rounded-full ${on ? 'bg-brand' : 'bg-transparent'}`} />
               </button>
             );
           })}

@@ -1227,12 +1227,12 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
     <div className="app-shell relative">
       <header className="safe-top sticky top-0 z-30 border-b border-[#EEF1F5]/70 bg-surface/95 px-2 pb-2 backdrop-blur-md">
         <div className="flex items-center gap-0.5">
-          <button type="button" onClick={onBack} className="rounded-full p-2 text-ink-soft active:bg-[#EBEEF2]" aria-label="뒤로">
+          <button type="button" onClick={onBack} className="icon-btn" aria-label="뒤로">
             <ChevronLeft size={22} />
           </button>
-          <div className="min-w-0 flex-1 px-1">
+          <div className="min-w-0 flex-1 px-0.5">
             <h1 className="truncate text-[16px] font-extrabold tracking-tight text-ink">{plan.title}</h1>
-            <p className="truncate text-[11px] text-ink-mute">
+            <p className="tnum truncate text-[11px] text-ink-mute">
               {formatRange(plan.start_date, plan.end_date)}
               {isGroup && (
                 <span className="ml-1 font-bold text-brand" data-testid="plan-group-count">
@@ -1244,7 +1244,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
           <button
             type="button"
             onClick={() => setPrintOpen(true)}
-            className="flex items-center gap-1 rounded-full bg-[#F2F4F6] px-2.5 py-2 text-[11.5px] font-bold text-ink-soft"
+            className="flex shrink-0 items-center gap-1 rounded-full bg-subtle px-2.5 py-2 text-[11.5px] font-bold text-ink-soft"
             aria-label={t('plan.pdf')}
           >
             <FileDown size={13} /> {tr('요약 PDF', 'Summary PDF')}
@@ -1252,12 +1252,13 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
           <button
             type="button"
             onClick={() => setShareOpen(true)}
-            className="flex items-center gap-1 rounded-full bg-white px-2.5 py-2 text-[11.5px] font-bold text-brand shadow-sm"
+            className="icon-btn text-brand"
+            aria-label={t('plan.share')}
           >
-            <Share2 size={13} /> {t('plan.share')}
+            <Share2 size={19} />
           </button>
-          <button type="button" onClick={() => setMoreOpen(true)} className="rounded-full p-2 text-ink-soft active:bg-[#EBEEF2]" aria-label={t('plan.more')}>
-            <MoreVertical size={18} />
+          <button type="button" onClick={() => setMoreOpen(true)} className="icon-btn" aria-label={t('plan.more')}>
+            <MoreVertical size={19} />
           </button>
         </div>
 
@@ -1314,14 +1315,16 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
             setSubTab('timeline');
             setAllDays(true);
           }}
-          className={`flex shrink-0 flex-col items-center rounded-xl px-3 py-1.5 transition-colors ${
-            allDays && subTab === 'timeline' ? 'bg-ink text-white shadow-sm' : 'bg-white text-ink-soft'
+          className={`flex min-h-[44px] shrink-0 flex-col items-center justify-center rounded-box border px-3 transition-colors ${
+            allDays && subTab === 'timeline'
+              ? 'border-ink bg-ink text-white'
+              : 'border-hairline bg-white text-ink-soft'
           }`}
           data-testid="plan-tab-all"
           aria-pressed={allDays && subTab === 'timeline'}
         >
           <span className="text-[12.5px] font-extrabold leading-tight">{tr('전체', 'All')}</span>
-          <span className={`text-[9.5px] ${allDays && subTab === 'timeline' ? 'text-white/60' : 'text-ink-faint'}`}>
+          <span className={`tnum text-[9.5px] ${allDays && subTab === 'timeline' ? 'text-white/60' : 'text-ink-faint'}`}>
             {tr('{n}일 한눈에', '{n} days', { n: days })}
           </span>
         </button>
@@ -1336,12 +1339,12 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
                 setDay(d);
                 setAllDays(false);
               }}
-              className={`flex shrink-0 flex-col items-center rounded-xl px-3 py-1.5 transition-colors ${
-                active ? 'bg-ink text-white shadow-sm' : 'bg-white text-ink-soft'
+              className={`flex min-h-[44px] shrink-0 flex-col items-center justify-center rounded-box border px-3 transition-colors ${
+                active ? 'border-ink bg-ink text-white' : 'border-hairline bg-white text-ink-soft'
               }`}
             >
               <span className="text-[12.5px] font-extrabold leading-tight">Day {d}</span>
-              <span className={`text-[9.5px] ${active ? 'text-white/60' : 'text-ink-faint'}`}>
+              <span className={`tnum text-[9.5px] ${active ? 'text-white/60' : 'text-ink-faint'}`}>
                 {formatShort(addDays(plan.start_date, d - 1))} · {count}
               </span>
             </button>
@@ -1351,7 +1354,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
           type="button"
           onClick={addDay}
           aria-label={t('plan.addDay')}
-          className="flex h-[46px] w-9 shrink-0 items-center justify-center rounded-xl border border-dashed border-[#D5DCE4] bg-white/60 text-ink-mute"
+          className="flex min-h-[44px] w-11 shrink-0 items-center justify-center rounded-box border border-dashed border-strongline bg-white/60 text-ink-mute"
         >
           <Plus size={14} />
         </button>
@@ -1360,7 +1363,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
           type="button"
           onClick={() => setBulkOpen(true)}
           aria-label={t('timeline.bulkOrder')}
-          className="flex shrink-0 items-center gap-1 rounded-xl border border-brand-200 bg-brand-50 px-2.5 py-2.5 text-[11px] font-bold text-brand"
+          className="flex min-h-[44px] shrink-0 items-center gap-1 rounded-box border border-brand-200 bg-brand-50 px-2.5 text-[11px] font-bold text-brand"
         >
           {t('timeline.bulk')}
         </button>
@@ -1435,13 +1438,12 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
                   type="button"
                   onClick={() => setSubTab(tab.value)}
                   data-testid={`plan-subtab-${tab.value}`}
-                  className={`flex flex-1 flex-col items-center gap-1 rounded-lg py-1.5 text-[10.5px] font-bold transition-colors ${
+                  className={`flex flex-1 flex-col items-center gap-0.5 rounded-lg py-1.5 text-[10.5px] font-bold transition-colors ${
                     active ? 'text-brand' : 'text-ink-faint'
                   }`}
                 >
-                  <Icon size={19} strokeWidth={active ? 2.4 : 1.9} />
+                  <Icon size={20} strokeWidth={active ? 2.4 : 1.8} />
                   {t(tab.labelKey)}
-                  <span className={`h-0.5 w-5 rounded-full ${active ? 'bg-brand' : 'bg-transparent'}`} />
                 </button>
               );
             })}

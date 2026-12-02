@@ -24,7 +24,49 @@ export default {
           mute: '#8B95A1',
           faint: '#B0B8C1',
         },
-        surface: '#F7F8FA',
+        surface: '#F4F6F9',
+        /* ── v15 디자인 시스템 (제미나이 협업 설계안) ─────────────────
+         * 표면 3계층: canvas(배경) → surface(카드/시트) → subtle(서브배경)
+         * 보더: hairline(1px 카드 외곽선) / strongline(포커스·선택 강조)
+         * 텍스트 4단계는 기존 ink(DEFAULT/soft/mute/faint)를 그대로 쓰고,
+         * 다크모드용 -dark 토큰을 함께 둔다. */
+        canvas: { DEFAULT: '#F4F6F9', dark: '#0E1116' },
+        subtle: { DEFAULT: '#EEF1F6', dark: '#1F2630' },
+        elevated: { DEFAULT: '#FFFFFF', dark: '#242C37' },
+        hairline: { DEFAULT: '#E6E9EF', dark: '#28313E' },
+        strongline: { DEFAULT: '#D1D6DF', dark: '#394556' },
+        ok: { DEFAULT: '#14A44D', dark: '#34D374', soft: '#E9F8EF', 'soft-dark': '#132E20' },
+        warn: { DEFAULT: '#E58A00', dark: '#FBB03B', soft: '#FFF4E2', 'soft-dark': '#332510' },
+        danger: { DEFAULT: '#F04452', dark: '#FF6470', soft: '#FFECEE', 'soft-dark': '#38181C' },
+        /* 카테고리 6종 — 이모지 대신 lucide 아이콘 + 저채도 틴트 */
+        cat: {
+          'food-bg': '#FFF1E8', 'food-ink': '#D95B16', 'food-bg-dark': '#362015', 'food-ink-dark': '#FF965C',
+          'cafe-bg': '#F7F1E7', 'cafe-ink': '#8C5A2B', 'cafe-bg-dark': '#2F251A', 'cafe-ink-dark': '#D8A878',
+          'sight-bg': '#EBF3FF', 'sight-ink': '#226CE0', 'sight-bg-dark': '#172944', 'sight-ink-dark': '#6FA8FF',
+          'stay-bg': '#F3EEFF', 'stay-ink': '#6E46D6', 'stay-bg-dark': '#261C40', 'stay-ink-dark': '#B194FF',
+          'move-bg': '#E8F7F2', 'move-ink': '#0F8A65', 'move-bg-dark': '#132E26', 'move-ink-dark': '#4AD4A9',
+          'etc-bg': '#EEF1F6', 'etc-ink': '#4E5968', 'etc-bg-dark': '#1F2630', 'etc-ink-dark': '#B8C1CE',
+        },
+      },
+      fontSize: {
+        /* 타이포 7단계 — 숫자(시간·금액·D-day)는 tabular-nums 와 함께 쓴다. */
+        t1: ['26px', { lineHeight: '34px', letterSpacing: '-0.03em', fontWeight: '700' }],
+        t2: ['22px', { lineHeight: '30px', letterSpacing: '-0.025em', fontWeight: '700' }],
+        t3: ['18px', { lineHeight: '25px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        t4: ['16px', { lineHeight: '22px', letterSpacing: '-0.015em', fontWeight: '600' }],
+        t5: ['14px', { lineHeight: '20px', letterSpacing: '-0.01em', fontWeight: '500' }],
+        t6: ['13px', { lineHeight: '18px', letterSpacing: '-0.005em', fontWeight: '500' }],
+        t7: ['11px', { lineHeight: '15px', letterSpacing: '0em', fontWeight: '600' }],
+      },
+      borderRadius: {
+        hero: '24px',
+        card: '20px',
+        box: '14px',
+        btn: '14px',
+        /* 기존 키 유지 */
+        '2xl': '1rem',
+        '3xl': '1.25rem',
+        '4xl': '1.75rem',
       },
       fontFamily: {
         sans: [
@@ -37,15 +79,12 @@ export default {
           'sans-serif',
         ],
       },
-      borderRadius: {
-        '2xl': '1rem',
-        '3xl': '1.25rem',
-        '4xl': '1.75rem',
-      },
       boxShadow: {
-        card: '0 1px 2px rgba(17, 24, 39, 0.04), 0 4px 16px rgba(17, 24, 39, 0.04)',
+        card: '0 1px 2px rgba(17, 24, 39, 0.03), 0 4px 14px rgba(17, 24, 39, 0.05)',
         float: '0 8px 24px rgba(49, 134, 255, 0.28)',
         sheet: '0 -8px 32px rgba(17, 24, 39, 0.12)',
+        hero: '0 6px 20px rgba(49, 134, 255, 0.09)',
+        fab: '0 6px 18px rgba(49, 134, 255, 0.28)',
       },
       keyframes: {
         'fade-up': {
