@@ -91,9 +91,24 @@ const tokenOf = async () =>
 async function signInGuest() {
   await page.goto(`${BASE}/`, { waitUntil: 'domcontentloaded' });
   await page.getByRole('heading', { name: '모아플랜' }).first().waitFor({ timeout: 45000 });
-  await page.getByRole('button', { name: /로그인 없이 둘러보기/ }).first().click({ timeout: 15000 });
+  // 하이드레이션 전에 누르면 아무 일도 일어나지 않는다 — 프로필이 뜰 때까지 다시 누른다.
+  const deadline = Date.now() + 75000;
+  while (Date.now() < deadline) {
+    if (await page.getByTestId('profile-name').count()) break;
+    if (await page.getByText('AI 10초 코스 생성', { exact: false }).count()) break;
+    await page
+      .getByRole('button', { name: /로그인 없이 둘러보기/ })
+      .first()
+      .click({ timeout: 15000 })
+      .catch(() => undefined);
+    await page.waitForTimeout(3000);
+  }
   const input = page.getByTestId('profile-name');
-  await input.waitFor({ timeout: 20000 });
+  if (!(await input.count())) {
+    // 이미 프로필이 있는 계정 재사용 등으로 홈이 먼저 뜬 경우
+    await page.getByText('AI 10초 코스 생성', { exact: false }).first().waitFor({ timeout: 20000 }).catch(() => undefined);
+    return;
+  }
   await input.fill(`패스${RUN}`);
   await page.getByTestId('profile-handle').fill(`pass${RUN}`);
   await page.waitForTimeout(1500);

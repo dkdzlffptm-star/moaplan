@@ -126,7 +126,7 @@ export function HomeScreen({
   const [proOpen, setProOpen] = useState(false);
   const [stashCount, setStashCount] = useState(0);
   /** 이 기기에 저장한 오프라인 팩 — 서버에 못 붙어도 여기서 일정으로 들어갈 수 있다. */
-  const [offlinePacks, setOfflinePacks] = useState<OfflinePackMeta[]>(() => listOfflinePacks());
+  const [offlinePacks, setOfflinePacks] = useState<OfflinePackMeta[]>(() => listOfflinePacks(user.id));
   const [invites, setInvites] = useState<PlanInvite[]>([]);
   const [inviteBusy, setInviteBusy] = useState<string | null>(null);
   const [guideOpen, setGuideOpen] = useState(() => {
@@ -153,14 +153,14 @@ export function HomeScreen({
   };
 
   useEffect(() => {
-    const refresh = () => setOfflinePacks(listOfflinePacks());
+    const refresh = () => setOfflinePacks(listOfflinePacks(user.id));
     window.addEventListener(OFFLINE_PACK_EVENT, refresh);
     window.addEventListener('storage', refresh);
     return () => {
       window.removeEventListener(OFFLINE_PACK_EVENT, refresh);
       window.removeEventListener('storage', refresh);
     };
-  }, []);
+  }, [user.id]);
 
   useEffect(() => {
     let alive = true;
@@ -302,7 +302,7 @@ export function HomeScreen({
               className="inline-flex items-center gap-0.5 rounded-full bg-brand-50 px-2 py-[3px] text-[9.5px] font-extrabold tracking-wider text-brand"
               aria-label={t('home.proLabel')}
             >
-              <Crown size={9} strokeWidth={2.6} /> {pro ? t('home.proUsing') : 'PRO'}
+              <Crown size={9} strokeWidth={2.6} /> {pro ? t('home.proUsing') : tr('여행 패스', 'Travel Pass')}
             </button>
           </div>
           <button

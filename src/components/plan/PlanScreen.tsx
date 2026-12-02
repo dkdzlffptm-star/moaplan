@@ -159,7 +159,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
   const [photoItemId, setPhotoItemId] = useState<string | null>(null);
   /** 오프라인 팩(여행 패스) — 저장된 사본, 저장 시트, 사본 열람 화면 */
   const [offlineSheetOpen, setOfflineSheetOpen] = useState(false);
-  const [savedPack, setSavedPack] = useState<OfflinePack | null>(() => loadOfflinePack(planId));
+  const [savedPack, setSavedPack] = useState<OfflinePack | null>(() => loadOfflinePack(planId, user.id));
   const [packView, setPackView] = useState<{ pack: OfflinePack; preview: boolean } | null>(null);
   /** 데모에서 다른 참여자로 투표해 1인 1표를 확인하기 위한 선택 */
   const [demoVoter, setDemoVoter] = useState('');
@@ -176,7 +176,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
     try {
       // 오프라인이면 서버를 기다리지 않고 저장된 사본으로 바로 연다(비행기 모드 재진입).
       if (typeof navigator !== 'undefined' && !navigator.onLine) {
-        const pack = loadOfflinePack(planId);
+        const pack = loadOfflinePack(planId, user.id);
         if (pack) {
           setPackView({ pack, preview: false });
           setLoading(false);
@@ -186,7 +186,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
       const found = await db.getPlan(planId);
       if (!found) {
         // 오프라인이면 서버에 "없음"을 물을 수 없다 — 저장해 둔 사본으로 연다.
-        const pack = typeof navigator !== 'undefined' && !navigator.onLine ? loadOfflinePack(planId) : null;
+        const pack = typeof navigator !== 'undefined' && !navigator.onLine ? loadOfflinePack(planId, user.id) : null;
         if (pack) {
           setPackView({ pack, preview: false });
           return;
@@ -218,7 +218,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
       setCommentCounts(counts);
     } catch (error) {
       // 네트워크가 끊긴 채 다시 연 경우: 저장된 오프라인 팩이 있으면 그걸로 바로 연다.
-      const pack = loadOfflinePack(planId);
+      const pack = loadOfflinePack(planId, user.id);
       if (pack && typeof navigator !== 'undefined' && !navigator.onLine) {
         setPackView({ pack, preview: false });
       } else {
@@ -228,7 +228,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
     } finally {
       setLoading(false);
     }
-  }, [planId, toast]);
+  }, [planId, toast, user.id]);
 
   useEffect(() => {
     void load();
@@ -1683,6 +1683,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
         members={members}
         pro={pro}
         savedPack={savedPack}
+        userId={user.id}
         onSaved={(pack) => setSavedPack(pack)}
         onOpenPack={() => {
           setOfflineSheetOpen(false);

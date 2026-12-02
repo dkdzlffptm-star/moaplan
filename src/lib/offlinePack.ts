@@ -66,6 +66,8 @@ export interface OfflinePin {
 
 export interface OfflinePack {
   version: number;
+  /** 저장한 사용자 — 같은 기기를 쓰는 다른 계정에 민감한 사본이 보이지 않게 한다. */
+  userId: string;
   planId: string;
   title: string;
   kind: string;
@@ -87,6 +89,7 @@ export interface OfflinePack {
 }
 
 export interface OfflinePackMeta {
+  userId: string;
   planId: string;
   title: string;
   destination: string;
@@ -109,6 +112,7 @@ export function buildOfflinePack(
   expenses: Expense[] = [],
   members: Member[] = [],
   savedBy = '',
+  userId = '',
 ): OfflinePack {
   const days = dayCount(plan.start_date, plan.end_date);
   const dayRows: OfflineDay[] = [];
@@ -154,6 +158,7 @@ export function buildOfflinePack(
 
   return {
     version: OFFLINE_PACK_VERSION,
+    userId,
     planId: plan.id,
     title: plan.title,
     kind: plan.kind,
@@ -190,12 +195,13 @@ function packKey(planId: string) {
   return `${KEY_PREFIX}${planId}`;
 }
 
-export function loadOfflinePack(planId: string): OfflinePack | null {
+export function loadOfflinePack(planId: string, userId?: string): OfflinePack | null {
   try {
     const raw = localStorage.getItem(packKey(planId));
     if (!raw) return null;
     const parsed = JSON.parse(raw) as OfflinePack;
     if (!parsed || parsed.version !== OFFLINE_PACK_VERSION) return null;
+    if (userId && parsed.userId && parsed.userId !== userId) return null;
     return parsed;
   } catch {
     return null;
@@ -225,6 +231,7 @@ export function saveOfflinePack(pack: OfflinePack): { ok: boolean; bytes: number
 
 function toMeta(pack: OfflinePack, bytes: number): OfflinePackMeta {
   return {
+    userId: pack.userId,
     planId: pack.planId,
     title: pack.title,
     destination: pack.destination,
@@ -238,7 +245,8 @@ function toMeta(pack: OfflinePack, bytes: number): OfflinePackMeta {
 }
 
 /** 저장된 팩 목록(최신순). index가 없거나 깨졌으면 실제 저장 키를 훑어 복구한다. */
-export function listOfflinePacks(): OfflinePackMeta[] {
+export function listOfflinePacks(userId?: string): OfflinePackMeta[] {
+  const owned = (rows: OfflinePackMeta[]) => (userId ? rows.filter((row) => !row.userId || row.userId === userId) : rows);
   let rows: OfflinePackMeta[] = [];
   try {
     const raw = localStorage.getItem(INDEX_KEY);
@@ -247,12 +255,12 @@ export function listOfflinePacks(): OfflinePackMeta[] {
   } catch {
     rows = [];
   }
-  const valid = rows.filter((row) => row && row.planId && localStorage.getItem(packKey(row.planId)));
+  const valid = owned(rows.filter((row) => row && row.planId && localStorage.getItem(packKey(row.planId))));
   if (valid.length > 0) return valid;
   if (rows.length > 0) {
     // index에는 있는데 실제 데이터가 사라진 경우만 복구를 시도한다.
     try {
-      const rest = rows.filter((row) => row && row.planId && localStorage.getItem(packKey(row.planId)));
+      const rest = owned(rows.filter((row) => row && row.planId && localStorage.getItem(packKey(row.planId))));
       if (rest.length > 0) return rest;
     } catch {
       /* ignore */
@@ -263,7 +271,7 @@ export function listOfflinePacks(): OfflinePackMeta[] {
     for (let i = 0; i < localStorage.length; i += 1) {
       const key = localStorage.key(i);
       if (!key || !key.startsWith(KEY_PREFIX)) continue;
-      const pack = loadOfflinePack(key.slice(KEY_PREFIX.length));
+      const pack = loadOfflinePack(key.slice(KEY_PREFIX.length), userId);
       if (!pack) continue;
       const raw = localStorage.getItem(key) ?? '';
       recovered.push(toMeta(pack, new TextEncoder().encode(raw).length));
@@ -273,6 +281,21 @@ export function listOfflinePacks(): OfflinePackMeta[] {
   }
   recovered.sort((a, b) => (a.savedAt < b.savedAt ? 1 : -1));
   return recovered;
+}
+
+/** 계정을 지울 때 그 사용자의 오프라인 사본도 기기에서 함께 지운다. */
+export function clearOfflinePacksForUser(userId: string): number {
+  let removed = 0;
+  try {
+    const rows = listOfflinePacks(userId);
+    rows.forEach((row) => {
+      if (localStorage.getItem(packKey(row.planId))) removed += 1;
+      deleteOfflinePack(row.planId);
+    });
+  } catch {
+    /* ignore */
+  }
+  return removed;
 }
 
 export function deleteOfflinePack(planId: string): void {

@@ -33,6 +33,7 @@ import { ProfileSetupModal } from './ProfileSetupModal';
 import { useToast } from './ui/Toast';
 import { db, dataMode, modeLabel } from '../services/db';
 import { getProInfo, setPro, usePro } from '../lib/pro';
+import { clearOfflinePacksForUser } from '../lib/offlinePack';
 import { formatShort, localISODate, todayISO } from '../lib/date';
 import { getThemeMode, setThemeMode, type ThemeMode } from '../lib/theme';
 import { copyText } from '../lib/format';
@@ -119,6 +120,8 @@ export function SettingsScreen({
     setDeleting(true);
     try {
       await db.deleteAccount();
+      // 숙소 비번·예약번호가 담긴 오프라인 사본도 이 기기에서 함께 지운다.
+      clearOfflinePacksForUser(user.id);
       setDeleteOpen(false);
       toast.show(tr('계정과 모든 데이터를 삭제했어요.', 'Your account and all data were deleted.'), 'success');
       onSignedOut();

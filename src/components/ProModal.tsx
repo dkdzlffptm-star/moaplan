@@ -226,7 +226,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
       </p>
 
       {/* CTA는 스크롤과 무관하게 항상 보이도록 모달 하단에 고정한다. */}
-      <div className="sticky bottom-0 -mx-5 mt-3 border-t border-[#EEF1F5] bg-white/95 px-5 pb-1 pt-3 backdrop-blur">
+      <div className="sticky -bottom-5 -mx-5 mt-3 border-t border-[#EEF1F5] bg-white px-5 pb-6 pt-3">
         {!pro && (
           <button
             type="button"

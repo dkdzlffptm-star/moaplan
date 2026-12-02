@@ -139,3 +139,28 @@ const blob = new Blob([bom + csvContent], { type: 'text/csv;charset=utf-8;' });
 
 3. **"구독 피로도 제로 및 일회성 구매 우대" (No Subscription Traps)**
    * 여행은 연속적이지 않다. 다가오는 여행 1회에 집중된 '4,900원/30일 패스'를 메인으로 배치하고 자동 갱신 결제를 유도하지 않는다. 유저가 '돈을 뜯긴다'는 느낌 대신 '이번 여행에 4,900원짜리 보험 하나 들었다'는 느낌을 주어야 한다.
+---
+
+## 7. 이번 구현에 반영한 것 (Pickle)
+
+- **요금제**: `ProModal` 기본 선택을 여행 패스(4,900원·1회 결제·30일)로 바꾸고, 월간/연간은 보조 옵션으로 내렸다. 비교표는 무료/여행 패스만 적고, 무료 기능(실시간 공동편집·AI 코스·N빵·영수증 스캔·포토북 30장·기사님 화면)은 그대로 무료로 남겼다. 베타 체험(7일·결제 없음)은 유지.
+- **오프라인 팩**: `lib/offlinePack.ts` + `OfflinePackSheet` + `OfflinePackView`. localStorage에 텍스트만(사진·바우처 이미지 제외), 2.5MB 상한과 quota 오류를 사용자 문구로 안내. 좌표는 외부 타일 없이 SVG 동선 스케치. 단독 HTML 뷰어(외부 요청·스크립트 0)도 제공. 서비스 워커 캐시(`moaplan-v17`)로 앱 재진입 시 저장된 팩을 연다. 홈에 '오프라인 저장한 일정' 카드를 두어 서버에 못 붙어도 들어갈 수 있게 했다. 사본은 저장한 `userId`로 스코프해 같은 기기의 다른 계정에 숙소 비번이 보이지 않게 했고, 계정 삭제 시 함께 지운다.
+- **다통화 리포트**: `lib/settlementReport.ts` + `SettlementReportSheet`. 지출의 `applied_rate` 스냅샷으로 통화별 현지 합계·실효 환율·원화 합계를 계산. CSV는 UTF-8 BOM+CRLF, 요약→통화→참여자→최소 이체→상세 순서. PDF는 새 창에서 A4 리포트를 그리고 바로 인쇄 대화상자를 연다(팝업 차단 시 안내). 내보내기 버튼은 시트 하단 고정(footer)으로 옮겨 스크롤 없이 닿게 했다.
+- **무료 존중**: 두 기능 모두 무료 사용자가 전체 화면을 미리 볼 수 있고, '저장/내보내기'에서만 여행 패스로 연결한다.
+- **접근성/회귀**: 기존 PRO 셀렉터를 쓰던 `verify:ui`·`verify:qa`를 새 문구에 맞게 고쳤다.
+
+## 8. 최종 실측 (2026-12-02, 라이브)
+
+| 항목 | 결과 |
+| --- | --- |
+| `npx tsc --noEmit` / `npm run build` | 통과 |
+| 배포 | `main` push + `deploy:pages` → `https://dkdzlffptm-star.github.io/moaplan/` (bundle `index-o2NnB6Qa.js`, SW `moaplan-v17`) |
+| v17 라이브 플로우 (`scripts/v17-pass-check.mjs`, 390×844) | **27/27** — 무료 잠금·미리보기 → 베타 체험 → 오프라인 저장·HTML → CSV BOM·내용 → PDF/인쇄 → 홈 카드 → `context.setOffline(true)` 새로고침 후 팩 열람 |
+| `verify:share` (라이브 E2E) | 41/41 |
+| `qa-v11` (라이브) | 21/21 |
+| `verify:ui` / `verify:qa` (데모 빌드) | 42/42 / 49/49 |
+| `_v13` / `_v14` (데모 빌드) | 16/16 / 11/11 |
+
+남은 콘솔 오류는 이번 변경과 무관한 기존 항목(Google Maps Geocoding API 미활성 안내)과, 오프라인 검증 중 의도적으로 끊은 네트워크의 fetch 실패뿐이다.
+
+산출물: `v17_01_plan_top.png` ~ `v17_11_home_offline.png`, `qa-results/v17-pass.json`.

@@ -50,6 +50,7 @@ export function OfflinePackSheet({
   members,
   pro,
   savedPack,
+  userId,
   onSaved,
   onOpenPack,
   onPreview,
@@ -63,6 +64,7 @@ export function OfflinePackSheet({
   members: Member[];
   pro: boolean;
   savedPack: OfflinePack | null;
+  userId: string;
   onSaved: (pack: OfflinePack) => void;
   onOpenPack: () => void;
   onPreview: (pack: OfflinePack) => void;
@@ -73,7 +75,7 @@ export function OfflinePackSheet({
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [busy, setBusy] = useState(false);
 
-  const built = useMemo(() => buildOfflinePack(plan, items, expenses, members), [plan, items, expenses, members]);
+  const built = useMemo(() => buildOfflinePack(plan, items, expenses, members, '', userId), [plan, items, expenses, members, userId]);
   const pinCount = built.pins.length;
   const flightCount = built.flights.length;
   const coordCount = built.days.reduce((sum, d) => sum + d.stops.filter((s) => s.lat != null).length, 0);
@@ -87,7 +89,7 @@ export function OfflinePackSheet({
 
   const doSave = () => {
     setBusy(true);
-    const pack = { ...built, savedAt: new Date().toISOString(), savedBy: members.find((m) => m.is_me)?.name ?? '' };
+    const pack = { ...built, savedAt: new Date().toISOString(), savedBy: members.find((m) => m.is_me)?.name ?? '', userId };
     const result = saveOfflinePack(pack);
     setBusy(false);
     if (!result.ok) {
