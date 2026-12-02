@@ -12,6 +12,9 @@ import { areaCenter, nearbyPlaces, searchPlaces, type PlaceResult } from '../../
 import { reverseGeocode, searchKakao, type GeoResult, type KakaoResult } from '../../lib/geocode';
 import { type PhotonResult } from '../../lib/photon';
 import { searchOverseasPlaces } from '../../lib/overseasSearch';
+import { placePhotoKey } from '../../lib/placePhoto';
+import { usePlaceThumbnails } from '../../hooks/usePlaceThumbnails';
+import { PlaceThumb } from '../place/PlaceThumb';
 import type { WikidataResult } from '../../lib/wikidata';
 import { googleMapsAvailable, kakaoMapsAvailable, useEffectiveMapChoice, type MapChoice } from '../../lib/mapProvider';
 import { MapOpenRow } from './MapOpenRow';
@@ -493,6 +496,19 @@ export function MapPickerSheet({
     ...localResults.map((row) => ({ ...row, source: 'local' as const })),
     ...remote.filter((row) => !localResults.some((local) => Math.abs(local.lat - row.lat) < 0.0002 && Math.abs(local.lng - row.lng) < 0.0002)),
   ];
+  const suggestionThumbKey = (row: Suggestion) =>
+    placePhotoKey({ name: row.name, lat: row.lat, lng: row.lng, wikidataId: row.source === 'wikidata' ? row.id : undefined });
+  // 결과 목록이 바뀌면 이전 썸네일 요청은 취소되고, 사진이 없으면 위치 미니맵으로 폴백한다.
+  const { photos: suggestionPhotos, loadingMap: suggestionLoading } = usePlaceThumbnails(
+    suggestions.map((row) => ({
+      name: row.name,
+      lat: row.lat,
+      lng: row.lng,
+      address: row.address,
+      category: row.category,
+      wikidataId: row.source === 'wikidata' ? row.id : undefined,
+    })),
+  );
 
   return (
     <Sheet
@@ -584,7 +600,7 @@ export function MapPickerSheet({
         </div>
 
         {query.trim().length > 0 && (
-          <div className="max-h-[168px] space-y-0.5 overflow-y-auto rounded-xl border border-[#EEF1F5] bg-white p-1">
+          <div className="max-h-[272px] space-y-1 overflow-y-auto rounded-xl border border-[#EEF1F5] bg-white p-1">
             {suggestions.length === 0 && (
               <div className="px-2 py-3 text-center" data-testid="map-picker-empty">
                 <p className="text-[11.5px] text-ink-mute">
@@ -604,39 +620,48 @@ export function MapPickerSheet({
                 )}
               </div>
             )}
-            {suggestions.map((row) => (
-              <div key={row.id} className="flex items-stretch gap-1 rounded-lg active:bg-[#F7F8FA]">
-                <button
-                  type="button"
-                  onClick={() => selectSuggestion(row)}
-                  className="flex min-w-0 flex-1 items-center gap-2 px-2.5 py-2 text-left"
-                  data-testid="map-picker-result"
-                >
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#F2F4F6] text-[13px]">
-                    {row.category ? CATEGORY_META[row.category].emoji : '🌐'}
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[12.5px] font-semibold text-ink">{row.name}</span>
-                    <span className="block truncate text-[10.5px] text-ink-mute">{row.address}</span>
-                  </span>
-                  <span className="shrink-0 text-[9px] font-bold text-ink-faint">
-                    {row.source === 'local' ? '추천' : row.source === 'kakao' ? '카카오' : row.source === 'photon' ? 'Photon' : 'OSM'}
-                  </span>
-                </button>
-                {mode === 'plan' && (
+            {suggestions.map((row) => {
+              const thumbKey = suggestionThumbKey(row);
+              return (
+                <div key={row.id} className="flex items-center gap-1 rounded-lg active:bg-[#F7F8FA]">
                   <button
                     type="button"
-                    onClick={() => void quickAdd(row)}
-                    disabled={Boolean(quickBusyId)}
-                    className="flex w-9 shrink-0 items-center justify-center text-[15px] font-black text-brand active:bg-brand-50"
-                    aria-label={tr(`${row.name} 바로 추가`, `Add ${row.name} now`)}
-                    data-testid="map-picker-quick-add"
+                    onClick={() => selectSuggestion(row)}
+                    className="flex min-h-[60px] min-w-0 flex-1 items-center gap-2.5 px-1.5 py-1.5 text-left"
+                    data-testid="map-picker-result"
                   >
-                    {quickBusyId === row.id ? <Loader2 size={13} className="animate-spin" /> : '+'}
+                    <PlaceThumb
+                      photo={suggestionPhotos[thumbKey] ?? null}
+                      loading={Boolean(suggestionLoading[thumbKey])}
+                      category={row.category ?? 'etc'}
+                      lat={row.lat}
+                      lng={row.lng}
+                      size={44}
+                      alt={row.name}
+                    />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[12.5px] font-semibold text-ink">{row.name}</span>
+                      <span className="mt-0.5 block truncate text-[10.5px] text-ink-mute">{row.address}</span>
+                    </span>
+                    <span className="shrink-0 rounded-md bg-subtle px-1.5 py-0.5 text-[9px] font-bold text-ink-faint dark:bg-white/10">
+                      {row.source === 'local' ? '추천' : row.source === 'kakao' ? '카카오' : row.source === 'photon' ? 'Photon' : row.source === 'wikidata' ? 'Wikidata' : 'OSM'}
+                    </span>
                   </button>
-                )}
-              </div>
-            ))}
+                  {mode === 'plan' && (
+                    <button
+                      type="button"
+                      onClick={() => void quickAdd(row)}
+                      disabled={Boolean(quickBusyId)}
+                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-[16px] font-black text-brand active:bg-brand-50"
+                      aria-label={tr(`${row.name} 바로 추가`, `Add ${row.name} now`)}
+                      data-testid="map-picker-quick-add"
+                    >
+                      {quickBusyId === row.id ? <Loader2 size={13} className="animate-spin" /> : '+'}
+                    </button>
+                  )}
+                </div>
+              );
+            })}
             {searching && (
               <p className="flex items-center gap-1 px-3 py-1.5 text-[10.5px] text-ink-faint">
                 <Loader2 size={11} className="animate-spin" />

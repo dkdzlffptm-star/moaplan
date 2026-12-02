@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Hand, Lock, Map as MapIcon, Plus } from 'lucide-react';
+import { ChevronDown, ChevronUp, Hand, Lock, Map as MapIcon, Plus } from 'lucide-react';
 import type { Plan, PlanItem } from '../../types';
 import { coordOf, dayDistanceKm, distanceLabel, haversineKm } from '../../lib/geo';
 import { MapView } from '../map/MapView';
@@ -89,19 +89,28 @@ export function RouteMap({
             {trText('총', 'Total')} {totalKm < 1 ? `${Math.round(totalKm * 1000)}m` : `${totalKm.toFixed(1)}km`}
           </span>
         </div>
-        <div className="flex shrink-0 items-center gap-1">
+        <div className="flex shrink-0 items-center gap-1.5">
           {onAddPlace && (
             <button
               type="button"
               onClick={onAddPlace}
-              className="flex items-center gap-0.5 rounded-lg bg-brand px-2 py-1 text-[10px] font-bold text-white"
+              className="inline-flex h-8 shrink-0 items-center gap-1 whitespace-nowrap rounded-btn bg-brand px-2.5 text-[11px] font-bold leading-none text-white active:bg-brand-600"
               data-testid="map-add-place"
+              aria-label={trText('지도에서 장소 고르기', 'Pick a place on the map')}
             >
-              <Plus size={10} /> {trText('지도에서 추가', 'Add on map')}
+              <Plus size={13} strokeWidth={2.5} className="shrink-0" />
+              {trText('지도 추가', 'Add on map')}
             </button>
           )}
-          <button type="button" onClick={onToggle} className="text-[11px] font-bold text-ink-mute">
-            {show ? trText('접기', 'Hide') : trText('지도 열기', 'Show map')}
+          <button
+            type="button"
+            onClick={onToggle}
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-btn border border-hairline bg-white text-ink-soft active:bg-subtle dark:border-white/15 dark:bg-white/5 dark:text-white/80"
+            aria-label={show ? trText('지도 접기', 'Hide map') : trText('지도 열기', 'Show map')}
+            aria-expanded={show}
+            title={show ? trText('지도 접기', 'Hide map') : trText('지도 열기', 'Show map')}
+          >
+            {show ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
           </button>
         </div>
       </div>

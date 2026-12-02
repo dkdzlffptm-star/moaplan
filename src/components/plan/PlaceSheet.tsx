@@ -8,6 +8,9 @@ import { searchPlaces } from '../../data/places';
 import { copyText } from '../../lib/format';
 import { reverseOsm, searchKakao, searchOsm } from '../../lib/geocode';
 import { searchPhoton, type PhotonResult } from '../../lib/photon';
+import { placePhotoKey } from '../../lib/placePhoto';
+import { usePlaceThumbnails } from '../../hooks/usePlaceThumbnails';
+import { PlaceThumb } from '../place/PlaceThumb';
 import { isShortMapLink } from '../../lib/mapLinks';
 import { MapOpenRow } from '../map/MapOpenRow';
 import {
@@ -147,6 +150,17 @@ export function PlaceSheet({
   };
 
   const results = useMemo(() => searchPlaces(query), [query]);
+
+  // 검색 결과(추천·카카오·Photon·OSM) 썸네일 — 실제 사진 → 위치 미니맵 → 카테고리 순으로 채운다.
+  const { photos: thumbPhotos, loadingMap: thumbLoading } = usePlaceThumbnails(
+    [...results, ...remote].map((row) => ({
+      name: row.name,
+      lat: row.lat,
+      lng: row.lng,
+      address: row.address,
+      category: row.category,
+    })),
+  );
 
   const pick = (
     name: string,
@@ -511,9 +525,17 @@ export function PlaceSheet({
                   key={place.id}
                   type="button"
                   onClick={() => pick(place.name, place.category, place.address, false)}
-                  className="flex w-full items-center gap-3 rounded-xl p-3 text-left transition-colors active:bg-[#F7F8FA]"
+                  className="flex w-full items-center gap-3 rounded-xl p-2.5 text-left transition-colors active:bg-[#F7F8FA]"
                 >
-                  <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#F7F8FA] text-[16px]">{meta.emoji}</span>
+                  <PlaceThumb
+                    photo={thumbPhotos[placePhotoKey(place)] ?? null}
+                    loading={Boolean(thumbLoading[placePhotoKey(place)])}
+                    category={place.category}
+                    lat={place.lat}
+                    lng={place.lng}
+                    size={44}
+                    alt={place.name}
+                  />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[13.5px] font-semibold text-ink">{place.name}</span>
                     <span className="mt-0.5 flex items-center gap-0.5 truncate text-[11px] text-ink-mute">
@@ -540,7 +562,6 @@ export function PlaceSheet({
                           : tr('지도 검색 결과가 없어요 · 아래에서 직접 입력할 수 있어요', 'No map results · add it manually below')}
                 </p>
                 {remote.map((row) => {
-                  const meta = CATEGORY_META[row.category ?? 'etc'];
                   return (
                     <button
                       key={row.id}
@@ -551,9 +572,15 @@ export function PlaceSheet({
                       className="flex w-full items-center gap-3 rounded-xl p-2.5 text-left active:bg-[#F7F8FA]"
                       data-testid="place-remote-result"
                     >
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#F7F8FA] text-[15px]">
-                        {meta.emoji}
-                      </span>
+                      <PlaceThumb
+                        photo={thumbPhotos[placePhotoKey(row)] ?? null}
+                        loading={Boolean(thumbLoading[placePhotoKey(row)])}
+                        category={row.category ?? 'etc'}
+                        lat={row.lat}
+                        lng={row.lng}
+                        size={44}
+                        alt={row.name}
+                      />
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-[13px] font-semibold text-ink">{row.name}</span>
                         <span className="mt-0.5 flex items-center gap-0.5 truncate text-[10.5px] text-ink-mute">

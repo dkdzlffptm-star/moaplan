@@ -1,0 +1,454 @@
+import type { ItemCategory } from '../types';
+
+/**
+ * 장소 검색 결과 썸네일 — 무료 소스(Wikimedia Commons·Wikipedia·Wikidata)만 쓴다.
+ *
+ * 원칙(제미나이 v16 설계안):
+ *   1) 실제 그 장소의 사진이 확인되면 사진
+ *   2) 없으면 실제 좌표의 OSM 타일 1장을 잘라 만든 미니맵 프리뷰
+ *   3) 그것도 안 되면 카테고리 비주얼(PlaceThumb)
+ * 무관한 사진을 붙이지 않는다 — 이름 토큰이 제목·설명에 없으면 버린다.
+ *
+ * 서버가 없는 정적 앱이라 브라우저 fetch + localStorage(7일) 캐시로 동작하고,
+ * 검색 목록이 바뀌면 AbortController 로 진행 중인 요청을 취소한다.
+ */
+export type PlaceCategory = ItemCategory;
+
+export type PlacePhotoKind = 'photo' | 'minimap' | 'category';
+
+export interface PlacePhoto {
+  url: string;
+  kind: PlacePhotoKind;
+  credit?: string;
+  pageUrl?: string;
+}
+
+export interface FindPlacePhotoInput {
+  name: string;
+  lat?: number | null;
+  lng?: number | null;
+  address?: string;
+  category?: PlaceCategory;
+  /** Wikidata Q id (예: `Q12345`, 기존 검색 결과의 `wd_Q12345` 도 허용) */
+  wikidataId?: string;
+  signal?: AbortSignal;
+}
+
+interface CachedPhotoEntry {
+  photo: PlacePhoto | null;
+  expiresAt: number;
+}
+
+const CACHE_PREFIX = 'moaplan:place-photo:v1:';
+const CACHE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+const REQUEST_TIMEOUT_MS = 3500;
+const MAX_CONCURRENCY = 4;
+
+/** 지도·로고·표지판 같은 '장소 사진이 아닌' 파일을 거른다. */
+const BLOCKED_MEDIA_KEYWORDS = [
+  'map',
+  'logo',
+  'icon',
+  'diagram',
+  'plan',
+  'sign',
+  'banner',
+  'flag',
+  'coat_of_arms',
+  'emblem',
+  'symbol',
+  'locator',
+  'route',
+  'chart',
+  'qr',
+  'watermark',
+];
+
+const memoryCache = new Map<string, CachedPhotoEntry>();
+
+let activeWorkers = 0;
+const pendingQueue: Array<() => void> = [];
+
+function runWithConcurrency<T>(task: () => Promise<T>, signal?: AbortSignal): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    if (signal?.aborted) {
+      reject(signal.reason ?? new DOMException('Aborted', 'AbortError'));
+      return;
+    }
+
+    const execute = () => {
+      if (signal?.aborted) {
+        reject(signal.reason ?? new DOMException('Aborted', 'AbortError'));
+        return;
+      }
+      activeWorkers += 1;
+
+      Promise.resolve()
+        .then(task)
+        .then(resolve, reject)
+        .finally(() => {
+          activeWorkers = Math.max(0, activeWorkers - 1);
+          const next = pendingQueue.shift();
+          if (next) next();
+        });
+    };
+
+    if (activeWorkers < MAX_CONCURRENCY) execute();
+    else pendingQueue.push(execute);
+  });
+}
+
+function normalizeText(value: string): string {
+  return value
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\s]+/gu, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function tokenizeName(name: string): string[] {
+  const norm = normalizeText(name);
+  if (!norm) return [];
+  const rawTokens = norm.split(' ');
+  const stopWords = new Set([
+    '점',
+    '지점',
+    '본점',
+    '역',
+    '동',
+    '구',
+    '시',
+    '카페',
+    '맛집',
+    '식당',
+    '호텔',
+    '스카이',
+    'sky',
+    'cafe',
+    'coffee',
+    'hotel',
+    'restaurant',
+    'shop',
+    'store',
+    'the',
+  ]);
+  const meaningful = rawTokens.filter((t) => t.length >= 2 && !stopWords.has(t));
+  return meaningful.length > 0 ? meaningful : rawTokens.filter((t) => t.length >= 1);
+}
+
+function isBlockedMedia(titleOrDesc: string, url?: string): boolean {
+  const hay = `${titleOrDesc} ${url ?? ''}`.toLowerCase();
+  return BLOCKED_MEDIA_KEYWORDS.some((kw) => {
+    const escaped = kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return new RegExp(`(^|[^\\p{L}\\p{N}_])${escaped}([^\\p{L}\\p{N}_]|$)`, 'iu').test(hay);
+  });
+}
+
+function hasNameMatch(placeName: string, candidateText: string): boolean {
+  const normPlace = normalizeText(placeName);
+  const normCand = normalizeText(candidateText);
+  if (!normPlace || !normCand) return false;
+  if (normPlace.length >= 2 && normCand.includes(normPlace)) return true;
+
+  const tokens = tokenizeName(placeName);
+  if (tokens.length === 0) return false;
+  return tokens.some((tok) => tok.length >= 2 && normCand.includes(tok));
+}
+
+function isValidCoord(lat?: number | null, lng?: number | null): lat is number {
+  return (
+    typeof lat === 'number' &&
+    typeof lng === 'number' &&
+    Number.isFinite(lat) &&
+    Number.isFinite(lng) &&
+    lat >= -85.05112878 &&
+    lat <= 85.05112878 &&
+    lng >= -180 &&
+    lng <= 180
+  );
+}
+
+/** 검색 결과 행과 캐시가 같은 키를 쓰도록 컴포넌트에서도 이 함수를 쓴다. */
+export function placePhotoKey(item: { name: string; lat?: number | null; lng?: number | null; wikidataId?: string }): string {
+  return `${item.name}|${item.lat ?? ''}|${item.lng ?? ''}|${item.wikidataId ?? ''}`;
+}
+
+function buildCacheKey(input: FindPlacePhotoInput): string {
+  const normName = normalizeText(input.name);
+  const latKey = typeof input.lat === 'number' && Number.isFinite(input.lat) ? input.lat.toFixed(3) : 'na';
+  const lngKey = typeof input.lng === 'number' && Number.isFinite(input.lng) ? input.lng.toFixed(3) : 'na';
+  const wdKey = input.wikidataId ? input.wikidataId.trim().toUpperCase() : '';
+  return `${CACHE_PREFIX}${latKey}:${lngKey}:${normName}:${wdKey}`;
+}
+
+function readCache(key: string): PlacePhoto | null | undefined {
+  const now = Date.now();
+  const mem = memoryCache.get(key);
+  if (mem) {
+    if (mem.expiresAt > now) return mem.photo;
+    memoryCache.delete(key);
+  }
+
+  try {
+    const raw = window.localStorage.getItem(key);
+    if (!raw) return undefined;
+    const parsed = JSON.parse(raw) as CachedPhotoEntry;
+    if (!parsed || typeof parsed.expiresAt !== 'number' || parsed.expiresAt <= now) {
+      window.localStorage.removeItem(key);
+      return undefined;
+    }
+    memoryCache.set(key, parsed);
+    return parsed.photo;
+  } catch {
+    return undefined;
+  }
+}
+
+function writeCache(key: string, photo: PlacePhoto | null): void {
+  const entry: CachedPhotoEntry = { photo, expiresAt: Date.now() + CACHE_TTL_MS };
+  memoryCache.set(key, entry);
+  try {
+    window.localStorage.setItem(key, JSON.stringify(entry));
+  } catch {
+    /* 저장 공간이 없어도 검색은 계속된다 */
+  }
+}
+
+async function fetchJsonWithTimeout(url: string, signal?: AbortSignal): Promise<unknown> {
+  const controller = new AbortController();
+  const timer = window.setTimeout(() => {
+    controller.abort(new DOMException('Timeout', 'TimeoutError'));
+  }, REQUEST_TIMEOUT_MS);
+
+  const onParentAbort = () => {
+    controller.abort(signal?.reason ?? new DOMException('Aborted', 'AbortError'));
+  };
+  signal?.addEventListener('abort', onParentAbort, { once: true });
+
+  try {
+    const res = await fetch(url, { signal: controller.signal, headers: { Accept: 'application/json' } });
+    if (!res.ok) return null;
+    return await res.json();
+  } catch {
+    return null;
+  } finally {
+    window.clearTimeout(timer);
+    signal?.removeEventListener('abort', onParentAbort);
+  }
+}
+
+function extractDescription(extmetadata?: Record<string, { value?: string }>): string {
+  if (!extmetadata) return '';
+  const desc = extmetadata.ImageDescription?.value ?? '';
+  const objName = extmetadata.ObjectName?.value ?? '';
+  return `${objName} ${desc}`.replace(/<[^>]*>/g, ' ');
+}
+
+function extractCredit(extmetadata?: Record<string, { value?: string }>): string | undefined {
+  if (!extmetadata) return undefined;
+  const artist = extmetadata.Artist?.value?.replace(/<[^>]*>/g, '').trim();
+  const license = extmetadata.LicenseShortName?.value?.trim();
+  const parts = [artist, license].filter(Boolean);
+  return parts.length > 0 ? parts.slice(0, 2).join(' · ') : undefined;
+}
+
+function haversineMeters(lat1: number, lng1: number, lat2: number, lng2: number): number {
+  const R = 6371000;
+  const dLat = ((lat2 - lat1) * Math.PI) / 180;
+  const dLng = ((lng2 - lng1) * Math.PI) / 180;
+  const s =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos((lat1 * Math.PI) / 180) * Math.cos((lat2 * Math.PI) / 180) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.min(1, Math.sqrt(s)));
+}
+
+async function lookupWikidataP18(wikidataId: string, signal?: AbortSignal): Promise<PlacePhoto | null> {
+  const cleanId = wikidataId.trim().replace(/^wd_/i, '').toUpperCase();
+  if (!/^Q\d+$/.test(cleanId)) return null;
+
+  const url = `https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${encodeURIComponent(
+    cleanId,
+  )}&props=claims&format=json&origin=*`;
+  const data = (await fetchJsonWithTimeout(url, signal)) as {
+    entities?: Record<string, { claims?: { P18?: Array<{ mainsnak?: { datavalue?: { value?: string } } }> } }>;
+  } | null;
+
+  const fileName = data?.entities?.[cleanId]?.claims?.P18?.[0]?.mainsnak?.datavalue?.value;
+  if (!fileName || isBlockedMedia(fileName)) return null;
+
+  const encodedFile = encodeURIComponent(fileName.replace(/ /g, '_'));
+  return {
+    url: `https://commons.wikimedia.org/wiki/Special:FilePath/${encodedFile}?width=240`,
+    kind: 'photo',
+    credit: 'Wikidata / Wikimedia Commons',
+    pageUrl: `https://commons.wikimedia.org/wiki/File:${encodedFile}`,
+  };
+}
+
+async function lookupWikipediaPageImage(
+  lang: 'ko' | 'en',
+  name: string,
+  signal?: AbortSignal,
+): Promise<PlacePhoto | null> {
+  const query = name.trim();
+  if (!query) return null;
+
+  const url =
+    `https://${lang}.wikipedia.org/w/api.php?action=query&format=json&origin=*` +
+    `&generator=search&gsrsearch=${encodeURIComponent(query)}&gsrlimit=3` +
+    `&prop=pageimages&piprop=thumbnail|original&pithumbsize=240`;
+
+  const data = (await fetchJsonWithTimeout(url, signal)) as {
+    query?: {
+      pages?: Record<string, { title?: string; thumbnail?: { source?: string }; original?: { source?: string } }>;
+    };
+  } | null;
+
+  const pages = data?.query?.pages ? Object.values(data.query.pages) : [];
+  for (const page of pages) {
+    const title = page.title ?? '';
+    const thumbUrl = page.thumbnail?.source ?? page.original?.source;
+    if (!thumbUrl || !hasNameMatch(query, title) || isBlockedMedia(title, thumbUrl)) continue;
+    return {
+      url: thumbUrl,
+      kind: 'photo',
+      credit: `${lang.toUpperCase()} Wikipedia`,
+      pageUrl: `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(title.replace(/ /g, '_'))}`,
+    };
+  }
+  return null;
+}
+
+async function lookupCommonsGeosearch(
+  name: string,
+  lat: number,
+  lng: number,
+  signal?: AbortSignal,
+): Promise<PlacePhoto | null> {
+  const url =
+    `https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*` +
+    `&generator=geosearch&ggscoord=${encodeURIComponent(`${lat}|${lng}`)}` +
+    `&ggsradius=120&ggsnamespace=6&ggslimit=6` +
+    `&prop=imageinfo|coordinates&iiprop=url|extmetadata&iiurlwidth=240`;
+
+  const data = (await fetchJsonWithTimeout(url, signal)) as {
+    query?: {
+      pages?: Record<
+        string,
+        {
+          title?: string;
+          coordinates?: Array<{ lat?: number; lon?: number }>;
+          imageinfo?: Array<{
+            thumburl?: string;
+            url?: string;
+            descriptionurl?: string;
+            extmetadata?: Record<string, { value?: string }>;
+          }>;
+        }
+      >;
+    };
+  } | null;
+
+  const pages = data?.query?.pages ? Object.values(data.query.pages) : [];
+  for (const page of pages) {
+    const info = page.imageinfo?.[0];
+    const thumbUrl = info?.thumburl ?? info?.url;
+    if (!thumbUrl) continue;
+
+    const title = page.title ?? '';
+    const desc = extractDescription(info?.extmetadata);
+    const combined = `${title} ${desc}`;
+
+    if (isBlockedMedia(combined, thumbUrl)) continue;
+
+    // 120m 안의 사진이라도 이름이 맞아야 그 장소 사진으로 인정한다.
+    // 이름 한 토막만 우연히 같으면(예: Ebisu 동상 ≠ Ebisu Sky Walk) 40m 이내일 때만 쓴다.
+    const normPlace = normalizeText(name);
+    const normCand = normalizeText(combined);
+    const fullMatch = normPlace.length >= 2 && normCand.includes(normPlace);
+    const tokens = tokenizeName(name);
+    const matched = tokens.filter((tok) => tok.length >= 2 && normCand.includes(tok)).length;
+    const photoLat = page.coordinates?.[0]?.lat;
+    const photoLng = page.coordinates?.[0]?.lon;
+    const meters =
+      typeof photoLat === 'number' && typeof photoLng === 'number'
+        ? haversineMeters(lat, lng, photoLat, photoLng)
+        : null;
+    const nameOk = fullMatch || matched >= 2 || (matched === 1 && meters !== null && meters <= 40);
+    if (!nameOk) continue;
+
+    return {
+      url: thumbUrl,
+      kind: 'photo',
+      credit: extractCredit(info?.extmetadata) ?? 'Wikimedia Commons',
+      pageUrl: info?.descriptionurl,
+    };
+  }
+  return null;
+}
+
+/** 좌표가 속한 z=16 OSM 타일 URL — 미니맵 프리뷰의 배경이자 로드 확인용. */
+export function miniMapTileUrl(lat: number, lng: number): string {
+  const z = 16;
+  const tileCount = Math.pow(2, z);
+  const latRad = (lat * Math.PI) / 180;
+  const x = Math.floor(((lng + 180) / 360) * tileCount);
+  const y = Math.floor(((1 - Math.log(Math.tan(latRad) + 1 / Math.cos(latRad)) / Math.PI) / 2) * tileCount);
+  return `https://tile.openstreetmap.org/${z}/${x}/${y}.png`;
+}
+
+/** 좌표를 z=16 OSM 타일과 박스(size px) 안 핀 중심 배경 위치로 바꾼다. */
+export function miniMapStyle(
+  lat: number,
+  lng: number,
+  size = 48,
+): { backgroundImage: string; backgroundSize: string; backgroundPosition: string } {
+  const z = 16;
+  const tileCount = Math.pow(2, z);
+  const latRad = (lat * Math.PI) / 180;
+
+  const xFloat = ((lng + 180) / 360) * tileCount;
+  const yFloat = ((1 - Math.log(Math.tan(latRad) + 1 / Math.cos(latRad)) / Math.PI) / 2) * tileCount;
+
+  const xTile = Math.floor(xFloat);
+  const yTile = Math.floor(yFloat);
+
+  const tileSizePx = 256;
+  const fracX = xFloat - xTile;
+  const fracY = yFloat - yTile;
+
+  const offsetX = Math.round(size / 2 - fracX * tileSizePx);
+  const offsetY = Math.round(size / 2 - fracY * tileSizePx);
+
+  return {
+    backgroundImage: `url("https://tile.openstreetmap.org/${z}/${xTile}/${yTile}.png")`,
+    backgroundSize: `${tileSizePx}px ${tileSizePx}px`,
+    backgroundPosition: `${offsetX}px ${offsetY}px`,
+  };
+}
+
+export async function findPlacePhoto(input: FindPlacePhotoInput): Promise<PlacePhoto | null> {
+  const cacheKey = buildCacheKey(input);
+  const cached = readCache(cacheKey);
+  if (cached !== undefined) return cached;
+
+  return runWithConcurrency(async () => {
+    const rechecked = readCache(cacheKey);
+    if (rechecked !== undefined) return rechecked;
+
+    const { name, lat, lng, wikidataId, signal } = input;
+    let found: PlacePhoto | null = null;
+
+    if (wikidataId) found = await lookupWikidataP18(wikidataId, signal);
+    if (!found && typeof lat === 'number' && typeof lng === 'number' && isValidCoord(lat, lng)) {
+      found = await lookupCommonsGeosearch(name, lat, lng, signal);
+    }
+    if (!found) found = await lookupWikipediaPageImage('ko', name, signal);
+    if (!found) found = await lookupWikipediaPageImage('en', name, signal);
+
+    if (signal?.aborted) throw signal.reason ?? new DOMException('Aborted', 'AbortError');
+
+    writeCache(cacheKey, found);
+    return found;
+  }, input.signal);
+}

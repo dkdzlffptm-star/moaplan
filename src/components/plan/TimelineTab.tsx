@@ -17,6 +17,7 @@ import {
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import {
+  ArrowUpDown,
   BedDouble,
   Bookmark,
   Camera,
@@ -728,29 +729,38 @@ export function TimelineTab({
         />
       )}
 
-      <div className="flex gap-1.5">
+      <div className="timeline-action-bar flex items-stretch gap-1.5 pt-1">
+        {/* 주 액션 — 장소 추가(지도 검색·자유 핀 포함) */}
         <button
           type="button"
           onClick={onAdd}
-          className="flex flex-1 items-center justify-center gap-1.5 rounded-2xl border border-dashed border-[#D5DCE4] bg-white/60 py-3.5 text-[12.5px] font-semibold text-ink-soft active:bg-white"
+          className="flex min-h-[46px] min-w-0 flex-1 items-center justify-center gap-1.5 rounded-btn bg-brand px-3 text-[13px] font-bold leading-none text-white shadow-sm transition-colors active:bg-brand-600"
           data-testid="timeline-add-place"
         >
-          <Plus size={16} className="text-brand" /> {t('timeline.addPlace')}
+          <Plus size={17} strokeWidth={2.5} className="shrink-0" />
+          <span className="truncate">{t('timeline.addPlace')}</span>
         </button>
+        {/* 보조 — 메모 추가(지도·주소 없는 짧은 기록) */}
         <button
           type="button"
           onClick={onAddMemo}
-          className="flex flex-1 items-center justify-center gap-1.5 rounded-2xl border border-[#E5C98F] bg-[#FFF9EC] py-3.5 text-[12.5px] font-bold text-[#7A5A12] active:bg-[#FFF3D6]"
+          className="flex min-h-[46px] shrink-0 items-center justify-center gap-1 rounded-btn border border-[#E5C98F] bg-[#FFF9EC] px-3 text-[12.5px] font-bold leading-none text-[#7A5A12] active:bg-[#FFF3D6] dark:border-amber-400/30 dark:bg-amber-500/15 dark:text-amber-200"
           data-testid="timeline-add-memo"
+          aria-label={tr('메모 추가', 'Add note')}
         >
-          📝 {tr('메모 추가', 'Add note')}
+          <Pencil size={14} className="shrink-0" />
+          <span>{tr('메모', 'Note')}</span>
         </button>
+        {/* 보조 — 일괄 순서 변경(아이콘 전용, 이름은 aria-label·title로 유지) */}
         <button
           type="button"
           onClick={actions.onOpenBulk}
-          className="flex shrink-0 items-center gap-1 rounded-2xl border border-brand-200 bg-brand-50 px-2.5 py-3.5 text-[11.5px] font-bold text-brand"
+          className="flex h-[46px] w-[46px] shrink-0 items-center justify-center rounded-btn border border-hairline bg-white text-ink-soft transition-colors active:bg-subtle dark:border-white/15 dark:bg-white/5 dark:text-white/80"
+          data-testid="timeline-bulk-order"
+          aria-label={t('timeline.bulkOrder')}
+          title={t('timeline.bulkOrder')}
         >
-          {t('timeline.bulkOrder')}
+          <ArrowUpDown size={18} strokeWidth={2} aria-hidden="true" />
         </button>
       </div>
     </div>

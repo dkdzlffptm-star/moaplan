@@ -112,6 +112,11 @@
     @apply inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full text-ink-soft transition-all duration-150 active:scale-95 active:bg-subtle;
   }
 
+  /* 타임라인 하단 액션 바 (v16) — 주 액션 + 보조 액션이 한 줄에, 44px 이상 터치 */
+  .timeline-action-bar {
+    padding-bottom: max(0.25rem, env(safe-area-inset-bottom, 0px));
+  }
+
   /* 세그먼트 컨트롤 — 버튼에 data-active 를 넣는다 */
   .seg {
     @apply grid rounded-btn border border-hairline/60 bg-subtle p-1;
