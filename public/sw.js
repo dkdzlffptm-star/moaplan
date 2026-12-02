@@ -5,7 +5,7 @@
  * - 지도 타일 같은 외부 요청은 건드리지 않는다(오프라인 안내는 앱이 직접 표시).
  * - 새 버전이 설치되면 바로 활성화하고, 열려 있는 화면은 앱이 '새로고침' 배너로 알린다.
  */
-const VERSION = 'moaplan-v17';
+const VERSION = 'moaplan-v17.1';
 const SHELL = new URL('./', self.registration.scope).toString();
 const SHELL_INDEX = new URL('index.html', self.registration.scope).toString();
 
@@ -13,8 +13,25 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     (async () => {
       const cache = await caches.open(VERSION);
-      // 첫 설치 때는 앱 껍데기만 담아 둔다(나머지는 쓰면서 캐시).
-      await cache.addAll([SHELL, SHELL_INDEX]).catch(() => undefined);
+      // 앱 껍데기와, 그 HTML이 가리키는 현재 빌드의 번들·폰트를 함께 담아 둔다.
+      // (오프라인에서 새로고침해도 옛 번들/빈 껍데기가 뜨지 않도록 설치 시점에 고정한다.)
+      try {
+        const res = await fetch(SHELL_INDEX, { cache: 'no-store' });
+        if (res.ok) {
+          const html = await res.text();
+          const put = () => new Response(html, { headers: res.headers });
+          await cache.put(SHELL_INDEX, put());
+          await cache.put(SHELL, put());
+          const assetUrls = [...html.matchAll(/(?:src|href)="([^"]+)"/g)]
+            .map((m) => new URL(m[1], self.registration.scope).toString())
+            .filter((u) => u.startsWith(self.registration.scope) && /\.(js|css|woff2)$/.test(u));
+          await cache.addAll(assetUrls).catch(() => undefined);
+        } else {
+          await cache.addAll([SHELL, SHELL_INDEX]).catch(() => undefined);
+        }
+      } catch {
+        await cache.addAll([SHELL, SHELL_INDEX]).catch(() => undefined);
+      }
       await self.skipWaiting();
     })(),
   );

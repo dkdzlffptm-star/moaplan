@@ -219,6 +219,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
         <p>· 여행 패스는 4,900원 1회 결제로 30일 동안 쓰고 자동 갱신되지 않아요.</p>
         <p>· 표시 가격은 정식 출시 예정가이며 VAT가 포함된 금액이에요. 월간·연간만 자동 갱신돼요.</p>
         <p>· 결제·해지·환불은 Google Play에서 처리되며, 청약철회는 결제 후 7일 이내에 요청할 수 있어요.</p>
+        <p>· 패스가 끝나도 이미 저장한 오프라인 팩은 계속 열려요. 새로 저장·내보내기만 패스가 필요해요.</p>
         <p>· 지금은 베타 버전이라 버튼을 눌러도 실제 결제가 발생하지 않아요.</p>
       </div>
       <p className="mt-2 text-center text-[10.5px] leading-relaxed text-ink-faint">

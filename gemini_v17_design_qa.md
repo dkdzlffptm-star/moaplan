@@ -154,7 +154,7 @@ const blob = new Blob([bom + csvContent], { type: 'text/csv;charset=utf-8;' });
 | 항목 | 결과 |
 | --- | --- |
 | `npx tsc --noEmit` / `npm run build` | 통과 |
-| 배포 | `main` push + `deploy:pages` → `https://dkdzlffptm-star.github.io/moaplan/` (bundle `index-o2NnB6Qa.js`, SW `moaplan-v17`) |
+| 배포 | `main` push + `deploy:pages` → `https://dkdzlffptm-star.github.io/moaplan/` (bundle `index-BPZjpAMZ.js`, SW `moaplan-v17.1`) |
 | v17 라이브 플로우 (`scripts/v17-pass-check.mjs`, 390×844) | **27/27** — 무료 잠금·미리보기 → 베타 체험 → 오프라인 저장·HTML → CSV BOM·내용 → PDF/인쇄 → 홈 카드 → `context.setOffline(true)` 새로고침 후 팩 열람 |
 | `verify:share` (라이브 E2E) | 41/41 |
 | `qa-v11` (라이브) | 21/21 |
@@ -164,3 +164,18 @@ const blob = new Blob([bom + csvContent], { type: 'text/csv;charset=utf-8;' });
 남은 콘솔 오류는 이번 변경과 무관한 기존 항목(Google Maps Geocoding API 미활성 안내)과, 오프라인 검증 중 의도적으로 끊은 네트워크의 fetch 실패뿐이다.
 
 산출물: `v17_01_plan_top.png` ~ `v17_11_home_offline.png`, `qa-results/v17-pass.json`.
+
+
+## 9. 제미나이 웹 Pro 2차 검토 (2026-12-02, 같은 대화)
+
+v17 구현 요약을 웹 Pro에 보내 P0/P1만 짚어 달라고 했다. 돌아온 3가지와 처리:
+
+1. **SW 구버전 캐시로 오프라인 재진입 실패 위험** — 타당. `sw.js`를 v17.1로 올리고, 설치 시 `index.html`이 가리키는 현재 빌드의 JS·CSS·폰트를 함께 프리캐시하도록 바꿨다. 활성화 때 이전 캐시는 삭제한다. 수정 후 라이브에서 `context.setOffline(true)` → 새로고침 → 저장된 팩 열람을 다시 통과(27/27).
+2. **무료 전체 미리보기가 '공짜 기능'으로 오인될 위험** — 의도한 트레이드오프다. v16에서 합의한 "Show, don't hide" 원칙(잠금 화면 대신 완성된 미리보기)을 지키되, 화면에 항상 `미리보기` 배지와 "저장/내보내기는 여행 패스" 문구를 붙였다. 이 문구가 약하다고 판단되면 사용자 결정으로 배지·CTA를 더 강하게 바꿀 수 있다(현재는 제품 판단으로 유지).
+3. **패스 만료 후 경계·다통화 반올림** — 만료 후에도 **이미 저장한 팩은 계속 열린다**(여행 중 잠금 사고 방지), 새로 저장·내보내기만 패스가 필요하다. 이 내용을 요금제 모달에 명시했다. 금액은 원화 정수로 합산하고, 통화별 환율은 실제 원화 합계÷현지 합계로 표시하며, 1원 미만은 정산 함수가 참여자 순서대로 배분해 총액과 일치한다.
+
+## 10. 남은 한계
+
+- 무료 사용자의 미리보기 강도는 제품 판단(위 2번). 필요하면 `OfflinePackView`·`SettlementReportSheet`의 배지/CTA 문구만 조정하면 된다.
+- iOS Safari/인앱 웹뷰의 HTML 다운로드는 `<a download>` 동작이 기기마다 다르다. 현재는 Blob+anchor로 내려받고, 실패 시 토스트로 안내한다. Capacitor 앱에서는 Filesystem/Share 플러그인으로 보완하는 것이 다음 후보.
+- 오프라인 지도는 좌표 스케치다. 실제 타일 오프라인 캐시(여행 전 타일 프리페치)는 타일 제공자 약관·용량 문제로 넣지 않았다.
