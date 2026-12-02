@@ -6,6 +6,7 @@ import type {
   NoticeCheck,
   Plan,
   PlanItem,
+  PlanItemComment,
   PlanNotice,
   PublicTemplate,
   SavedPlace,
@@ -83,6 +84,8 @@ interface DemoState {
   seeded: boolean;
   plans: Plan[];
   items: PlanItem[];
+  /** 일정 항목별 한 줄 코멘트(없던 저장소도 읽히도록 선택 필드) */
+  itemComments?: PlanItemComment[];
   members: Member[];
   expenses: Expense[];
   liked: string[];
@@ -563,6 +566,42 @@ export function createLocalBackend(): Backend {
         return typeof next === 'number' ? { ...i, sort_order: next } : i;
       });
       writeState({ ...state, items });
+    },
+
+    async listItemComments(itemId) {
+      const state = readState();
+      return (state.itemComments ?? [])
+        .filter((c) => c.item_id === itemId)
+        .sort((a, b) => a.created_at.localeCompare(b.created_at));
+    },
+
+    async listPlanItemComments(planId) {
+      const state = readState();
+      return (state.itemComments ?? []).filter((c) => c.plan_id === planId);
+    },
+
+    async addItemComment(itemId, body) {
+      const trimmed = body.trim();
+      if (trimmed.length < 1 || trimmed.length > 140) throw new Error('코멘트는 1~140자로 적어 주세요.');
+      const state = readState();
+      const target = state.items.find((it) => it.id === itemId);
+      if (!target) throw new Error('항목을 찾을 수 없어요.');
+      const comment: PlanItemComment = {
+        id: uid('cmt'),
+        plan_id: target.plan_id,
+        item_id: itemId,
+        user_id: DEMO_ID,
+        author_name: currentUserName(),
+        body: trimmed,
+        created_at: new Date().toISOString(),
+      };
+      writeState({ ...state, itemComments: [...(state.itemComments ?? []), comment] });
+      return comment;
+    },
+
+    async deleteItemComment(id) {
+      const state = readState();
+      writeState({ ...state, itemComments: (state.itemComments ?? []).filter((c) => c.id !== id) });
     },
 
     async likeItem(itemId) {

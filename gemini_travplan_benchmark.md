@@ -83,3 +83,21 @@
 | `verify:maplink` (지도 앱·시간 미정) | **11/11** |
 | `_v13-local-check` (신규 기능) | **16/16** — 가이드 접힘, 카드 162px·⋯ 위계, 구간 길찾기(해외=구글 경로/국내=카카오), 시간 미정 필터, 전체 표(Day 3·16행) 및 Day 점프, 예산 칩(남은 예산 14만원)→정산 이동 |
 | `qa-v11` · `verify:share` (라이브) | 아래 라이브 점검 절 참고 |
+
+---
+
+## 6. v14 — 나머지 개선안을 '제미나이 코드 초안'으로 반영 (사용자 지시: "코딩도 제미나이 시켜")
+
+사용자가 토큰 절약을 위해 구현 코드도 제미나이에게 시키라고 했으므로, 같은 계정의 새 채팅에 **실제 파일·컴포넌트 계약**(Db 인터페이스, supabaseBackend/localBackend 패턴, Sheet·Toast API, RLS 도우미 `has_plan_write_access`)을 그대로 전달하고 파일별 코드 초안을 받아 적용했다. 초안은 그대로 붙이지 않고 우리 저장소 규칙(색·i18n·strict TS)에 맞게 조정했다.
+
+| ID | 제미나이 초안 | 적용에서 조정한 부분 |
+|---|---|---|
+| IMP-08 한 줄 코멘트 | `supabase/migrations/20261202_item_comments.sql`, `PlanItemComment` 타입, Db 3메서드, local/supabase 구현, `ItemCommentSheet.tsx`, 카드 💬 뱃지 | ① `has_plan_write_access`·public 스키마·`drop policy if exists`로 재실행 안전하게 ② 로컬 상태 타입 이름이 `LocalState`가 아니라 `DemoState` ③ 시트 import 경로(`../../lib/i18n`)와 색 토큰(ink/brand) ④ **카드 뱃지 개수를 한 번에 채우려고 `listPlanItemComments(planId)` 1개를 추가**(항목마다 조회하면 15건이면 15요청) ⑤ 부모 인라인 콜백으로 인한 무한 렌더를 ref+useCallback으로 차단 |
+| IMP-09 Day 간 이동 | 카드 ⋯ 안 Day 칩 + `moveItemToDay` | 우리 카드 구조(⋯ 확장 영역)에 맞춰 배치, 실패 시 이전 상태 롤백 + 토스트 |
+| IMP-10 AI 선택 적용 | 체크박스(Set 키)·Day 전체 선택·`선택 N개 반영`·5초 되돌리기 바 | 기존 `save()`가 계획을 새로 만들므로 '선택된 항목만 addItem + 만든 id 모아 되돌리기'로 재작성, 되돌리기 바는 Sheet 바깥에 두어 닫힌 뒤에도 5초 노출 |
+
+### 검증 (v14)
+- `npx tsc --noEmit` · `npm run build` 통과
+- 데모 회귀: `verify:ui` **42/42**, `verify:qa` **49/49**, `verify:maplink` **11/11**
+- 신규 `_v14-local-check` **11/11**: 코멘트 등록·뱃지 1, Day 2 이동(카드 6→5), AI 미리보기 15개 중 1개 해제 → `선택 14개 반영`, 되돌리기 바 5초 → 실행
+- 마이그레이션 적용: `plan_item_comments` 테이블·RLS 활성 확인(Management API `database/query`)

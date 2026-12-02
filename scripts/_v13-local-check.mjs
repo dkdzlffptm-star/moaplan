@@ -7,7 +7,7 @@
 import { preview } from 'vite';
 import { chromium } from 'playwright';
 import path from 'node:path';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 
 const ROOT = '/workspace/work/moaplan';
 const BASE = (process.env.BASE || 'http://127.0.0.1:4173').replace(/\/$/, '');
@@ -23,6 +23,14 @@ if (!inUse) {
     logLevel: 'warn',
   });
 }
+
+const env = {};
+try {
+  for (const line of readFileSync(path.join(ROOT, '.env'), 'utf8').split('\n')) {
+    const m = line.match(/^([A-Z0-9_]+)=(.*)$/);
+    if (m) env[m[1]] = m[2].trim();
+  }
+} catch { /* .env 없으면 데모 모드 */ }
 
 const results = [];
 const record = (step, ok, detail = '') => {
@@ -169,6 +177,27 @@ try {
 } catch (error) {
   record('스크립트 실행', false, String(error).slice(0, 200));
 } finally {
+  // 실서버(라이브)에서 만든 게스트는 이 실행이 끝나면 지운다.
+  try {
+    const access = await page.evaluate(() => {
+      for (let i = 0; i < localStorage.length; i += 1) {
+        const k = localStorage.key(i);
+        if (!k || !k.includes('auth-token')) continue;
+        try { const v = JSON.parse(localStorage.getItem(k) ?? '{}'); if (v.access_token) return v.access_token; } catch {}
+      }
+      return '';
+    });
+    if (access && env.VITE_SUPABASE_URL && env.VITE_SUPABASE_ANON_KEY) {
+      const res = await fetch(`${env.VITE_SUPABASE_URL}/rest/v1/rpc/delete_my_account`, {
+        method: 'POST',
+        headers: { apikey: env.VITE_SUPABASE_ANON_KEY, Authorization: `Bearer ${access}`, 'Content-Type': 'application/json' },
+        body: '{}',
+      });
+      console.log('cleanup guest account:', res.status);
+    }
+  } catch (e) {
+    console.log('cleanup failed', String(e));
+  }
   const pass = results.filter((r) => r.ok).length;
   console.log(`\n=== v13 요약: ${pass}/${results.length} ===`);
   if (errors.length) console.log('console errors:', errors.slice(0, 3).join(' | '));

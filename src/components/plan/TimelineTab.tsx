@@ -22,6 +22,7 @@ import {
   GripVertical,
   Heart,
   MapPin,
+  MessageCircle,
   MoreHorizontal,
   Pencil,
   Plus,
@@ -63,6 +64,10 @@ interface TimelineActions {
   onAddMemo: () => void;
   /** 장소 상세 지도 시트(기본 지도·네이버·카카오·구글) */
   onOpenItemMap: (item: PlanItem) => void;
+  /** 한 줄 코멘트 시트 */
+  onOpenComments: (item: PlanItem) => void;
+  /** 다른 Day로 이동 */
+  onMoveToDay: (item: PlanItem, day: number) => void;
   onOpenBulk: () => void;
   onShift: (delta: number) => void;
   onCycleSelf: () => void;
@@ -91,6 +96,8 @@ function SortableItem({
   onDelete,
   actions,
   sortable = true,
+  commentCount = 0,
+  totalDays = 1,
 }: {
   plan: Plan;
   item: PlanItem;
@@ -99,6 +106,9 @@ function SortableItem({
   onDelete: (item: PlanItem) => void;
   actions: TimelineActions;
   sortable?: boolean;
+  /** 이 항목의 한 줄 코멘트 수 (💬 뱃지) */
+  commentCount?: number;
+  totalDays?: number;
 }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: item.id,
@@ -182,6 +192,17 @@ function SortableItem({
             </button>
           )}
           <span className="ml-auto flex shrink-0 items-center">
+            <button
+              type="button"
+              onClick={() => actions.onOpenComments(item)}
+              className={`flex items-center gap-0.5 rounded-lg px-1.5 py-1 text-[11px] font-semibold ${
+                commentCount > 0 ? 'text-ink-soft' : 'text-ink-faint'
+              } active:bg-[#F7F8FA]`}
+              aria-label={tr(`${item.title} 한 줄 코멘트`, `Comments on ${item.title}`)}
+              data-testid="item-comment"
+            >
+              <MessageCircle size={11} /> {commentCount > 0 ? commentCount : ''}
+            </button>
             <button
               type="button"
               onClick={() => actions.onLike(item)}
@@ -286,6 +307,24 @@ function SortableItem({
             </button>
           </div>
         )}
+
+        {!simpleMemo && more && totalDays > 1 && (
+          <div className="mt-1 flex items-center gap-1 overflow-x-auto pb-0.5" data-testid="item-move-days">
+            <span className="shrink-0 text-[10px] font-semibold text-ink-faint">{tr('다른 날로', 'Move to')}</span>
+            {Array.from({ length: totalDays }, (_, i) => i + 1)
+              .filter((d) => d !== item.day_index)
+              .map((d) => (
+                <button
+                  key={d}
+                  type="button"
+                  onClick={() => actions.onMoveToDay(item, d)}
+                  className="shrink-0 whitespace-nowrap rounded-full border border-[#E1E6EC] bg-white px-2 py-0.5 text-[10.5px] font-bold text-ink-soft active:bg-[#F2F4F6]"
+                >
+                  Day {d}
+                </button>
+              ))}
+          </div>
+        )}
       </div>
     </div>
   );
@@ -313,6 +352,7 @@ export function TimelineTab({
   budget = 0,
   spent = 0,
   onOpenBudget,
+  commentCounts = {},
   actions,
 }: {
   plan: Plan;
@@ -338,6 +378,8 @@ export function TimelineTab({
   /** 지금까지 기록된 지출 합계(원) — 정산 탭과 같은 값을 쓴다. */
   spent?: number;
   onOpenBudget?: () => void;
+  /** 항목 id → 코멘트 수 */
+  commentCounts?: Record<string, number>;
   actions: TimelineActions;
 }) {
   useLang();
@@ -580,6 +622,8 @@ export function TimelineTab({
                   onDelete={onDelete}
                   actions={actions}
                   sortable={false}
+                  commentCount={commentCounts[item.id] ?? 0}
+                  totalDays={days ?? 1}
                 />
               ))}
             </div>
@@ -592,7 +636,16 @@ export function TimelineTab({
                   const nextSimple = next ? isSimpleMemo(next) : false;
                   return (
                     <div key={item.id}>
-                      <SortableItem plan={plan} item={item} idx={index} onEdit={onEdit} onDelete={onDelete} actions={actions} />
+                      <SortableItem
+                        plan={plan}
+                        item={item}
+                        idx={index}
+                        onEdit={onEdit}
+                        onDelete={onDelete}
+                        actions={actions}
+                        commentCount={commentCounts[item.id] ?? 0}
+                        totalDays={days ?? 1}
+                      />
                       {next && !isSimpleMemo(item) && !nextSimple && (
                         <div
                           className="flex items-center justify-center gap-1.5 py-0.5 pl-[46px] text-[10.5px] text-ink-mute"

@@ -7,6 +7,7 @@ import type {
   Plan,
   PlanInvite,
   PlanItem,
+  PlanItemComment,
   PlanNotice,
   ProfileHit,
   PublicTemplate,
@@ -128,6 +129,18 @@ function normalizeSavedPlace(row: Record<string, unknown>): SavedPlace {
     region: String(row.region ?? ''),
     lat: typeof row.lat === 'number' ? row.lat : null,
     lng: typeof row.lng === 'number' ? row.lng : null,
+    created_at: String(row.created_at ?? new Date().toISOString()),
+  };
+}
+
+function normalizeItemComment(row: Record<string, unknown>): PlanItemComment {
+  return {
+    id: String(row.id ?? ''),
+    plan_id: String(row.plan_id ?? ''),
+    item_id: String(row.item_id ?? ''),
+    user_id: String(row.user_id ?? ''),
+    author_name: typeof row.author_name === 'string' && row.author_name.length > 0 ? row.author_name : '나',
+    body: String(row.body ?? ''),
     created_at: String(row.created_at ?? new Date().toISOString()),
   };
 }
@@ -476,6 +489,54 @@ export const supabaseBackend: Backend = {
     const { data, error } = await client().rpc('like_plan_item', { p_item_id: itemId });
     if (error) throw error;
     return Number(data ?? 0);
+  },
+
+  async listItemComments(itemId) {
+    const { data, error } = await client()
+      .from('plan_item_comments')
+      .select('*')
+      .eq('item_id', itemId)
+      .order('created_at', { ascending: true });
+    if (error) throw error;
+    return ((data ?? []) as Record<string, unknown>[]).map(normalizeItemComment);
+  },
+
+  async listPlanItemComments(planId) {
+    const { data, error } = await client()
+      .from('plan_item_comments')
+      .select('*')
+      .eq('plan_id', planId)
+      .order('created_at', { ascending: true });
+    if (error) throw error;
+    return ((data ?? []) as Record<string, unknown>[]).map(normalizeItemComment);
+  },
+
+  async addItemComment(itemId, body) {
+    const trimmed = body.trim();
+    if (trimmed.length < 1 || trimmed.length > 140) throw new Error('코멘트는 1~140자로 적어 주세요.');
+    const me = await currentUserId();
+    if (!me) throw new Error('로그인이 필요해요.');
+    // item_id로 일정 id를 먼저 확인해 NOT NULL 제약을 지킨다.
+    const { data: itemRow, error: itemError } = await client()
+      .from('plan_items')
+      .select('plan_id')
+      .eq('id', itemId)
+      .single();
+    if (itemError) throw itemError;
+    const { data: profile } = await client().from('users').select('name').eq('id', me).maybeSingle();
+    const authorName = String((profile as { name?: string } | null)?.name || '나');
+    const { data, error } = await client()
+      .from('plan_item_comments')
+      .insert({ plan_id: (itemRow as { plan_id: string }).plan_id, item_id: itemId, user_id: me, author_name: authorName, body: trimmed })
+      .select('*')
+      .single();
+    if (error) throw error;
+    return normalizeItemComment(data as Record<string, unknown>);
+  },
+
+  async deleteItemComment(id) {
+    const { error } = await client().from('plan_item_comments').delete().eq('id', id);
+    if (error) throw error;
   },
 
   async listSavedPlaces() {

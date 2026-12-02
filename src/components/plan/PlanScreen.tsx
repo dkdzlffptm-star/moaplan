@@ -28,6 +28,7 @@ import { SplitTab } from './SplitTab';
 import { PhotobookTab } from './PhotobookTab';
 import { PlaceSheet } from './PlaceSheet';
 import { MemoSheet } from './MemoSheet';
+import { ItemCommentSheet } from './ItemCommentSheet';
 import { TravelBar } from './TravelBar';
 import { BulkReorderSheet } from './BulkReorderSheet';
 import { FlightSheet } from './FlightCards';
@@ -122,6 +123,9 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
   const [placeOpen, setPlaceOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<PlanItem | null>(null);
   const [memoOpen, setMemoOpen] = useState(false);
+  /** 한 줄 코멘트 시트에 열 항목과, 카드 뱃지용 코멘트 수 */
+  const [commentItem, setCommentItem] = useState<PlanItem | null>(null);
+  const [commentCounts, setCommentCounts] = useState<Record<string, number>>({});
   const [memoEditing, setMemoEditing] = useState<PlanItem | null>(null);
   /** 사용자가 약속 라이브를 직접 열고 닫았으면 자동 접힘을 하지 않는다. */
   const liveTouched = useRef(false);
@@ -148,6 +152,10 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
   /** 실행 취소 큐 — 연속 삭제해도 앞의 삭제를 덮어쓰지 않는다. */
   const undoStack = useRef<PlanItem[]>([]);
 
+  const handleCommentCount = useCallback((itemId: string, count: number) => {
+    setCommentCounts((prev) => (prev[itemId] === count ? prev : { ...prev, [itemId]: count }));
+  }, []);
+
   const load = useCallback(async () => {
     try {
       const found = await db.getPlan(planId);
@@ -156,12 +164,13 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
         return;
       }
       setPlan(found);
-      const [rawList, memberList, expenseList, noticeList, checkList] = await Promise.all([
+      const [rawList, memberList, expenseList, noticeList, checkList, commentList] = await Promise.all([
         db.listItems(planId),
         db.listMembers(planId),
         db.listExpenses(planId),
         db.listNotices(planId),
         db.listNoticeChecks(planId),
+        db.listPlanItemComments(planId).catch(() => []),
       ]);
       // 실행 취소 대기(5초) 중인 항목은 새로고침해도 되살리지 않는다.
       const list = rawList.filter((item) => !pendingDeletes.current.has(item.id));
@@ -170,6 +179,11 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
       setExpenses(expenseList);
       setNotices(noticeList);
       setNoticeChecks(checkList);
+      const counts: Record<string, number> = {};
+      commentList.forEach((c) => {
+        counts[c.item_id] = (counts[c.item_id] ?? 0) + 1;
+      });
+      setCommentCounts(counts);
     } catch (error) {
       toast.show(error instanceof Error ? error.message : '일정을 불러오지 못했어요.', 'error');
     } finally {
@@ -576,6 +590,21 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
       await db.reorderItems(planId, day, orderedIds);
     } catch (error) {
       toast.show(error instanceof Error ? error.message : '순서를 저장하지 못했어요.', 'error');
+    }
+  };
+
+  /** 카드 ⋯ 의 'Day N' 칩 — 그 날 맨 뒤로 옮긴다(트랩플랜 Day 간 드래그의 최소 구현). */
+  const moveItemToDay = async (item: PlanItem, targetDay: number) => {
+    if (!plan || targetDay === item.day_index) return;
+    const sortOrder = items.filter((i) => i.day_index === targetDay).length;
+    const previous = items;
+    setItems((prev) => prev.map((i) => (i.id === item.id ? { ...i, day_index: targetDay, sort_order: sortOrder } : i)));
+    try {
+      await db.updateItem(item.id, { day_index: targetDay, sort_order: sortOrder });
+      toast.show(tr('Day {d}로 옮겼어요.', 'Moved to Day {d}.', { d: targetDay }), 'success');
+    } catch (error) {
+      setItems(previous);
+      toast.show(error instanceof Error ? error.message : '옮기지 못했어요.', 'error');
     }
   };
 
@@ -1162,6 +1191,8 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
     onOpenMapPicker: () => setMapPickerOpen(true),
     onAddMemo: openMemoAdd,
     onOpenItemMap: (item: PlanItem) => setItemMapItem(item),
+    onOpenComments: (item: PlanItem) => setCommentItem(item),
+    onMoveToDay: (item: PlanItem, targetDay: number) => void moveItemToDay(item, targetDay),
     onOpenBulk: () => setBulkOpen(true),
     onShift: (delta: number) => void shiftTime(delta),
     onCycleSelf: () => {
@@ -1363,6 +1394,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
             onAdd={openAdd}
             onAddMemo={openMemoAdd}
             onReorder={reorder}
+            commentCounts={commentCounts}
             budget={plan.budget_krw || 0}
             spent={expenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0)}
             onOpenBudget={() => setSubTab('split')}
@@ -1444,6 +1476,15 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
         onSaved={async () => {
           await load();
         }}
+      />
+
+      <ItemCommentSheet
+        open={Boolean(commentItem)}
+        onClose={() => setCommentItem(null)}
+        itemId={commentItem?.id ?? ''}
+        itemTitle={commentItem?.title ?? ''}
+        currentUserId={user.id}
+        onCountChange={handleCommentCount}
       />
 
       <MemoSheet

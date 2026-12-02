@@ -149,7 +149,7 @@ export function SettingsScreen({
       }
       const payload = {
         app: 'moaplan',
-        version: '0.3.2',
+        version: '0.3.3',
         exported_at: new Date().toISOString(),
         items,
       };
@@ -499,7 +499,7 @@ export function SettingsScreen({
             }
           />
           <Divider />
-          <MenuRow icon={<Info size={17} />} label={t('me.appVersion')} value="0.3.2 (v13)" onClick={() => undefined} />
+          <MenuRow icon={<Info size={17} />} label={t('me.appVersion')} value="0.3.3 (v14)" onClick={() => undefined} />
         </section>
 
         <section className="card overflow-hidden">

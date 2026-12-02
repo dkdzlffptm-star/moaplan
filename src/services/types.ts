@@ -11,6 +11,7 @@ import type {
   Plan,
   PlanInvite,
   PlanItem,
+  PlanItemComment,
   PlanKind,
   PlanNotice,
   ProfileHit,
@@ -115,6 +116,13 @@ export interface Backend {
   deleteItem(id: string): Promise<void>;
   reorderItems(planId: string, dayIndex: number, orderedIds: string[]): Promise<void>;
   likeItem(itemId: string): Promise<number>;
+
+  /** 일정 항목별 한 줄 코멘트 (IMP-08) */
+  listItemComments(itemId: string): Promise<PlanItemComment[]>;
+  /** 카드의 💬 개수 뱃지를 한 번에 채우기 위한 일정 단위 조회 */
+  listPlanItemComments(planId: string): Promise<PlanItemComment[]>;
+  addItemComment(itemId: string, body: string): Promise<PlanItemComment>;
+  deleteItemComment(id: string): Promise<void>;
 
   /** 내가 저장한 장소(지도에 없는 나만의 장소) */
   listSavedPlaces(): Promise<SavedPlace[]>;

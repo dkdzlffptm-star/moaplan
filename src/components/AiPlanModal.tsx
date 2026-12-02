@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Clock, MapPin, RefreshCw, Sparkles, Wand2 } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Clock, MapPin, RefreshCw, Sparkles, Undo2, Wand2 } from 'lucide-react';
 import { Sheet } from './ui/Sheet';
 import { Segmented } from './ui/Controls';
 import { useToast } from './ui/Toast';
@@ -54,6 +54,12 @@ export function AiPlanModal({
   const [stepIndex, setStepIndex] = useState(0);
   const [result, setResult] = useState<GeneratedPlan | null>(null);
   const [saving, setSaving] = useState(false);
+  /** 미리보기에서 고른 항목 — key = `${day_index}-${index}` */
+  const [selectedKeys, setSelectedKeys] = useState<Set<string>>(() => new Set());
+  /** 저장 직후 5초 되돌리기 상태 */
+  const [undoState, setUndoState] = useState<{ ids: string[]; count: number } | null>(null);
+  const [undoing, setUndoing] = useState(false);
+  const undoTimer = useRef<number | null>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -64,6 +70,7 @@ export function AiPlanModal({
     setResult(null);
     setLoading(false);
     setSaving(false);
+    setSelectedKeys(new Set());
   }, [open]);
 
   useEffect(() => {
@@ -91,6 +98,58 @@ export function AiPlanModal({
     return [...map.entries()].sort((a, b) => a[0] - b[0]);
   }, [result]);
 
+  // 새 초안이 오면 모든 항목을 기본 선택한다.
+  useEffect(() => {
+    if (!result) {
+      setSelectedKeys(new Set());
+      return;
+    }
+    const next = new Set<string>();
+    grouped.forEach(([day, list]) => list.forEach((_, idx) => next.add(`${day}-${idx}`)));
+    setSelectedKeys(next);
+  }, [result, grouped]);
+
+  useEffect(() => {
+    return () => {
+      if (undoTimer.current !== null) window.clearTimeout(undoTimer.current);
+    };
+  }, []);
+
+  const toggleItem = (key: string) => {
+    setSelectedKeys((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+  };
+
+  const toggleDay = (day: number, count: number) => {
+    setSelectedKeys((prev) => {
+      const next = new Set(prev);
+      const keys = Array.from({ length: count }, (_, idx) => `${day}-${idx}`);
+      const all = keys.every((k) => next.has(k));
+      keys.forEach((k) => (all ? next.delete(k) : next.add(k)));
+      return next;
+    });
+  };
+
+  const undo = async () => {
+    if (!undoState || undoing) return;
+    if (undoTimer.current !== null) window.clearTimeout(undoTimer.current);
+    undoTimer.current = null;
+    setUndoing(true);
+    try {
+      await Promise.all(undoState.ids.map((id) => db.deleteItem(id)));
+      setUndoState(null);
+      toast.show(tr('방금 담은 항목을 되돌렸어요.', 'Reverted the items just added.'), 'success');
+    } catch (error) {
+      toast.show(error instanceof Error ? error.message : tr('되돌리지 못했어요.', "Couldn't undo."), 'error');
+    } finally {
+      setUndoing(false);
+    }
+  };
+
   const run = async () => {
     const input = text.trim();
     if (input.length < 4) {
@@ -110,8 +169,9 @@ export function AiPlanModal({
   };
 
   const save = async () => {
-    if (!result) return;
+    if (!result || saving || selectedKeys.size === 0) return;
     setSaving(true);
+    const createdIds: string[] = [];
     try {
       const start = kind === 'travel' ? addDays(todayISO(), 14) : upcomingSaturday();
       const end = addDays(start, Math.max(0, days - 1));
@@ -124,19 +184,31 @@ export function AiPlanModal({
         memo: result.summary,
         emoji: kind === 'travel' ? '✈️' : '✨',
       });
-      for (const item of result.items) {
-        await db.addItem(plan.id, {
-          day_index: item.day_index,
-          time: item.time,
-          title: item.title,
-          category: item.category,
-          memo: item.memo,
-          cost: item.cost,
-          is_custom_place: false,
-        });
+      // 고른 항목만 담는다(체크 해제한 장소는 건너뛴다).
+      for (const [day, list] of grouped) {
+        for (let idx = 0; idx < list.length; idx += 1) {
+          if (!selectedKeys.has(`${day}-${idx}`)) continue;
+          const item = list[idx];
+          const created = await db.addItem(plan.id, {
+            day_index: item.day_index,
+            time: item.time,
+            title: item.title,
+            category: item.category,
+            memo: item.memo,
+            cost: item.cost,
+            is_custom_place: false,
+          });
+          createdIds.push(created.id);
+        }
       }
-      toast.show(tr('AI 코스를 내 일정에 담았어요.', 'AI course added to your plans.'), 'success');
       onSaved(plan);
+      onClose();
+      if (undoTimer.current !== null) window.clearTimeout(undoTimer.current);
+      setUndoState({ ids: createdIds, count: createdIds.length });
+      undoTimer.current = window.setTimeout(() => {
+        setUndoState(null);
+        undoTimer.current = null;
+      }, 5000);
     } catch (error) {
       toast.show(error instanceof Error ? error.message : '일정을 저장하지 못했어요.', 'error');
     } finally {
@@ -147,6 +219,7 @@ export function AiPlanModal({
   const dayCount = result ? new Set(result.items.map((i) => i.day_index)).size : 0;
 
   return (
+    <>
     <Sheet
       open={open}
       onClose={onClose}
@@ -158,8 +231,14 @@ export function AiPlanModal({
             <button type="button" className="btn-ghost flex-1" onClick={() => setResult(null)}>
               <RefreshCw size={15} /> 다시 만들기
             </button>
-            <button type="button" className="btn-primary flex-[1.4]" disabled={saving} onClick={save}>
-              {saving ? '저장 중…' : '내 일정에 반영'}
+            <button
+              type="button"
+              className="btn-primary flex-[1.4]"
+              disabled={saving || selectedKeys.size === 0}
+              onClick={save}
+              data-testid="ai-apply"
+            >
+              {saving ? '저장 중…' : tr(`선택 ${selectedKeys.size}개 반영`, `Apply ${selectedKeys.size}`)}
             </button>
           </div>
         ) : (
@@ -192,34 +271,60 @@ export function AiPlanModal({
           </div>
 
           <div className="space-y-4">
-            {grouped.map(([day, items]) => (
-              <div key={day}>
-                <div className="mb-2 flex items-center gap-2">
-                  <span className="rounded-lg bg-ink px-2 py-1 text-[11px] font-bold text-white">DAY {day}</span>
-                  <span className="text-[12px] font-semibold text-ink-mute">{items.length}개 일정</span>
+            {grouped.map(([day, list]) => {
+              const allSelected = list.length > 0 && list.every((_, idx) => selectedKeys.has(`${day}-${idx}`));
+              return (
+                <div key={day}>
+                  <div className="mb-2 flex items-center gap-2">
+                    <span className="rounded-lg bg-ink px-2 py-1 text-[11px] font-bold text-white">DAY {day}</span>
+                    <span className="text-[12px] font-semibold text-ink-mute">{list.length}개 일정</span>
+                    <button
+                      type="button"
+                      onClick={() => toggleDay(day, list.length)}
+                      className="ml-auto text-[11px] font-bold text-brand"
+                      data-testid={`ai-day-toggle-${day}`}
+                    >
+                      {allSelected ? tr('전체 해제', 'Deselect all') : tr('전체 선택', 'Select all')}
+                    </button>
+                  </div>
+                  <div className="space-y-1.5">
+                    {list.map((item, idx) => {
+                      const meta = CATEGORY_META[item.category];
+                      const key = `${day}-${idx}`;
+                      const checked = selectedKeys.has(key);
+                      return (
+                        <label
+                          key={`${day}-${idx}-${item.title}`}
+                          className={`flex cursor-pointer items-center gap-2.5 rounded-xl p-2.5 ring-1 transition-colors ${
+                            checked ? 'bg-white ring-[#EEF1F5]' : 'bg-[#F7F8FA] opacity-60 ring-[#F1F4F8]'
+                          }`}
+                          data-testid="ai-item-row"
+                        >
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={() => toggleItem(key)}
+                            className="h-4 w-4 shrink-0 rounded border-[#D5DCE4] accent-[#3186FF]"
+                            aria-label={item.title}
+                          />
+                          <span className="w-9 shrink-0 text-[11.5px] font-bold tabular-nums text-ink-mute">{item.time}</span>
+                          <span className={`chip shrink-0 ${meta.badge}`}>
+                            {meta.emoji} {meta.label}
+                          </span>
+                          <div className="min-w-0 flex-1">
+                            <p className="truncate text-[13px] font-semibold text-ink">{item.title}</p>
+                            {item.memo && <p className="mt-0.5 truncate text-[11px] text-ink-mute">{item.memo}</p>}
+                          </div>
+                          {item.cost > 0 && (
+                            <span className="shrink-0 text-[11.5px] font-semibold text-ink-soft">{wonCompact(item.cost)}</span>
+                          )}
+                        </label>
+                      );
+                    })}
+                  </div>
                 </div>
-                <div className="space-y-1.5">
-                  {items.map((item, idx) => {
-                    const meta = CATEGORY_META[item.category];
-                    return (
-                      <div key={`${day}-${idx}-${item.title}`} className="flex items-center gap-3 rounded-xl bg-white p-3 ring-1 ring-[#EEF1F5]">
-                        <span className="w-9 shrink-0 text-[11.5px] font-bold tabular-nums text-ink-mute">{item.time}</span>
-                        <span className={`chip shrink-0 ${meta.badge}`}>
-                          {meta.emoji} {meta.label}
-                        </span>
-                        <div className="min-w-0 flex-1">
-                          <p className="truncate text-[13.5px] font-semibold text-ink">{item.title}</p>
-                          {item.memo && <p className="mt-0.5 truncate text-[11px] text-ink-mute">{item.memo}</p>}
-                        </div>
-                        {item.cost > 0 && (
-                          <span className="shrink-0 text-[11.5px] font-semibold text-ink-soft">{wonCompact(item.cost)}</span>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
           <p className="text-center text-[10.5px] leading-relaxed text-ink-faint">
             실제 영업시간·가격은 방문 전에 확인해 주세요. 생성 후 언제든 수정할 수 있어요.
@@ -340,6 +445,24 @@ export function AiPlanModal({
         </div>
       )}
     </Sheet>
+    {undoState && (
+      <div
+        role="status"
+        data-testid="ai-undo-bar"
+        className="fixed bottom-5 left-1/2 z-[950] flex w-[calc(100%-32px)] max-w-[420px] -translate-x-1/2 items-center justify-between gap-3 rounded-2xl bg-ink px-4 py-3 text-[12.5px] text-white shadow-float"
+      >
+        <span className="truncate">{tr(`${undoState.count}개 항목을 담았어요.`, `Added ${undoState.count} items.`)}</span>
+        <button
+          type="button"
+          onClick={() => void undo()}
+          disabled={undoing}
+          className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-white/15 px-2.5 py-1 text-[11.5px] font-bold text-white disabled:opacity-50"
+        >
+          <Undo2 size={13} /> {tr('되돌리기', 'Undo')}
+        </button>
+      </div>
+    )}
+    </>
   );
 }
 

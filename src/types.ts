@@ -288,6 +288,17 @@ export interface PlanItem {
   flight_leg?: 'dep' | 'arr' | null;
 }
 
+/** 일정 항목별 한 줄 코멘트 — 카드의 💬 뱃지에서 경량 시트로 읽고 쓴다 */
+export interface PlanItemComment {
+  id: string;
+  plan_id: string;
+  item_id: string;
+  user_id: string;
+  author_name: string;
+  body: string;
+  created_at: string;
+}
+
 /** 지도에 없는 나만의 장소(카페·맛집·숙소 등) — 사용자별 저장 */
 export interface SavedPlace {
   id: string;
