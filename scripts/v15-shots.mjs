@@ -97,7 +97,7 @@ try {
   await page.goto(`${BASE}/#/explore`, { waitUntil: 'domcontentloaded' }).catch(() => undefined);
   await page.waitForTimeout(4000);
   await snap('10_explore');
-  await page.goto(`${BASE}/#/settings`, { waitUntil: 'domcontentloaded' }).catch(() => undefined);
+  await page.goto(`${BASE}/#/me`, { waitUntil: 'domcontentloaded' }).catch(() => undefined);
   await page.waitForTimeout(3500);
   await snap('11_settings');
   await page.goto(`${BASE}/`, { waitUntil: 'domcontentloaded' });
