@@ -289,6 +289,7 @@ async function lookupWikipediaPageImage(
   lang: 'ko' | 'en',
   name: string,
   signal?: AbortSignal,
+  near?: { lat: number; lng: number },
 ): Promise<PlacePhoto | null> {
   const query = name.trim();
   if (!query) return null;
@@ -296,11 +297,19 @@ async function lookupWikipediaPageImage(
   const url =
     `https://${lang}.wikipedia.org/w/api.php?action=query&format=json&origin=*` +
     `&generator=search&gsrsearch=${encodeURIComponent(query)}&gsrlimit=3` +
-    `&prop=pageimages&piprop=thumbnail|original&pithumbsize=240`;
+    `&prop=pageimages|coordinates&piprop=thumbnail|original&pithumbsize=240&coprimary=primary`;
 
   const data = (await fetchJsonWithTimeout(url, signal)) as {
     query?: {
-      pages?: Record<string, { title?: string; thumbnail?: { source?: string }; original?: { source?: string } }>;
+      pages?: Record<
+        string,
+        {
+          title?: string;
+          thumbnail?: { source?: string };
+          original?: { source?: string };
+          coordinates?: Array<{ lat?: number; lon?: number }>;
+        }
+      >;
     };
   } | null;
 
@@ -309,6 +318,20 @@ async function lookupWikipediaPageImage(
     const title = page.title ?? '';
     const thumbUrl = page.thumbnail?.source ?? page.original?.source;
     if (!thumbUrl || !hasNameMatch(query, title) || isBlockedMedia(title, thumbUrl)) continue;
+
+    // 문서 좌표가 지금 장소에서 멀면 동명이인 문서다.
+    // (예: 서울 '도톤보리' 식당에 오사카 도톤보리 사진을 붙이면 안 된다)
+    const docLat = page.coordinates?.[0]?.lat;
+    const docLng = page.coordinates?.[0]?.lon;
+    if (
+      near &&
+      typeof docLat === 'number' &&
+      typeof docLng === 'number' &&
+      haversineMeters(near.lat, near.lng, docLat, docLng) > 5000
+    ) {
+      continue;
+    }
+
     return {
       url: thumbUrl,
       kind: 'photo',
@@ -464,8 +487,9 @@ export async function findPlacePhoto(input: FindPlacePhotoInput): Promise<PlaceP
     if (!found && typeof lat === 'number' && typeof lng === 'number' && isValidCoord(lat, lng)) {
       found = await lookupCommonsGeosearch(name, lat, lng, signal);
     }
-    if (!found) found = await lookupWikipediaPageImage('ko', name, signal);
-    if (!found) found = await lookupWikipediaPageImage('en', name, signal);
+    const near = typeof lat === 'number' && typeof lng === 'number' ? { lat, lng } : undefined;
+    if (!found) found = await lookupWikipediaPageImage('ko', name, signal, near);
+    if (!found) found = await lookupWikipediaPageImage('en', name, signal, near);
 
     if (signal?.aborted) throw signal.reason ?? new DOMException('Aborted', 'AbortError');
 
