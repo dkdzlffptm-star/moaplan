@@ -83,6 +83,13 @@ try {
   await page.getByText('AI 10초 코스 생성').first().waitFor({ timeout: 20000 });
   record('게스트(익명) 로그인', true);
 
+  // 1-1) 첫 로그인 게스트는 닉네임 설정 모달이 떠 있다 — 완료하지 않으면 뒤의 클릭이 막힌다.
+  if (await page.getByTestId('profile-save').count()) {
+    await page.getByTestId('profile-name').fill('백엔드검증').catch(() => undefined);
+    await page.getByTestId('profile-save').click({ timeout: 10000 }).catch(() => undefined);
+    await page.waitForTimeout(3000);
+  }
+
   // 2) 마이페이지에 Supabase 연결 표시
   await page.goto(`${BASE}/#/me`, { waitUntil: 'networkidle' });
   await page
@@ -103,12 +110,13 @@ try {
   await page.getByText('AI가 만든 코스').waitFor({ timeout: 60000 });
   const aiSeconds = ((Date.now() - started) / 1000).toFixed(1);
   const badge = await page.getByText('AI가 만든 코스').first().locator('..').innerText().catch(() => '');
-  const title = (await page.locator('h3').first().innerText()).trim();
+  // 홈 뒷배경의 첫 h3가 아니라 AI 결과 모달 안의 제목을 읽는다.
+  const title = (await page.getByRole('dialog').locator('h3').first().innerText()).trim();
   record('AI 코스 생성 (Gemini)', badge.includes('Gemini'), `${aiSeconds}초 · ${title} · ${badge.replace(/\s+/g, ' ')}`);
   await shot('ai_result');
 
-  // 4) 내 일정에 반영 → 저장 후 일정 화면으로 이동
-  await page.getByRole('button', { name: /내 일정에 반영/ }).click();
+  // 4) 내 일정에 반영 → 저장 후 일정 화면으로 이동 (CTA 라벨은 '선택 N개 반영'으로 변함)
+  await page.getByRole('button', { name: /반영/ }).first().click({ timeout: 30000 });
   await page.getByRole('dialog').waitFor({ state: 'hidden', timeout: 90000 });
   await page.getByText('Day 1').first().waitFor({ timeout: 30000 });
   await page.waitForTimeout(1200);

@@ -64,9 +64,11 @@ try {
   await page.mouse.wheel(0, 700);
   await snap('02_home_list');
 
-  const planCard = page.locator('main button.card').filter({ hasNotText: '초대' }).first();
-  if (await planCard.count()) {
-    await planCard.click({ timeout: 15000 }).catch(() => undefined);
+  const planCard = page.getByTestId('home-hero').first();
+  const planCardFallback = page.locator('main button', { hasText: '오사카' }).first();
+  const target = (await planCard.count()) ? planCard : planCardFallback;
+  if (await target.count()) {
+    await target.click({ timeout: 15000 }).catch(() => undefined);
     await page.waitForURL(/#\/plan\//, { timeout: 40000 }).catch(() => undefined);
     await page.waitForTimeout(4500);
     await snap('03_plan_top');
