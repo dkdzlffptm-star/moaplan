@@ -19,6 +19,8 @@ interface ToastItem {
   message: string;
   tone: ToastTone;
   action?: ToastAction;
+  /** 표시 시간 — 되돌림 버튼이 사라지기까지의 남은 시간을 막대로 보여 준다. */
+  duration: number;
 }
 
 interface ToastContextValue {
@@ -37,8 +39,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 
   const show = useCallback((message: string, tone: ToastTone = 'default', options: ToastOptions = {}) => {
     if (timer.current) window.clearTimeout(timer.current);
-    setToast({ id: Date.now(), message, tone, action: options.action });
     const duration = options.duration ?? (options.action ? 5200 : 2600);
+    setToast({ id: Date.now(), message, tone, action: options.action, duration });
     timer.current = window.setTimeout(() => setToast(null), duration);
   }, []);
 
@@ -59,7 +61,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         {toast && (
           <div
             key={toast.id}
-            className={`animate-fade-up flex items-center gap-3 rounded-xl px-4 py-3 text-[13.5px] font-semibold shadow-lg backdrop-blur ${
+            className={`animate-fade-up relative flex items-center gap-3 overflow-hidden rounded-xl px-4 py-3 text-[13.5px] font-semibold shadow-lg backdrop-blur ${
               toast.tone === 'error'
                 ? 'bg-[#3B1F22]/95 text-[#FFD9DC]'
                 : toast.tone === 'success'
@@ -77,11 +79,18 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                   toast.action?.onClick();
                   setToast(null);
                 }}
-                className="shrink-0 rounded-lg bg-white/15 px-2.5 py-1.5 text-[12.5px] font-extrabold text-white underline-offset-2 active:bg-white/25"
+                className="shrink-0 rounded-lg bg-white/15 px-3 py-2 text-[13px] font-extrabold text-white underline-offset-2 active:bg-white/25"
                 data-testid="toast-action"
               >
                 {toast.action.label}
               </button>
+            )}
+            {toast.action && (
+              <span
+                aria-hidden="true"
+                className="toast-progress pointer-events-none absolute inset-x-0 bottom-0 h-[3px] bg-white/45"
+                style={{ animationDuration: `${toast.duration}ms` }}
+              />
             )}
           </div>
         )}

@@ -551,3 +551,15 @@ html.dark .leaflet-bar a {
   background: #1b222c;
   color: #e7eaee;
 }
+
+/* 토스트 되돌림 버튼의 남은 시간 막대 — 8초 안에 누르면 된다는 것을 눈으로 보여 준다. */
+@keyframes toast-progress {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+.toast-progress {
+  transform-origin: left center;
+  animation-name: toast-progress;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}

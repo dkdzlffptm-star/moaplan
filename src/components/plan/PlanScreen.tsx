@@ -96,7 +96,13 @@ const SUB_TABS: { value: SubTab; labelKey: string; icon: typeof CalendarDays }[]
 ];
 
 /**
- * 5초 실행취소 대기 중에 앱이 닫히면 pagehide 의 비동기 삭제가 취소될 수 있다.
+ * 삭제 후 실행취소를 기다리는 시간.
+ * 고령자 등 손이 느린 사용자도 여유 있게 되돌릴 수 있도록 5초 → 8초로 늘렸다.
+ */
+const DELETE_UNDO_MS = 8000;
+
+/**
+ * 8초 실행취소 대기 중에 앱이 닫히면 pagehide 의 비동기 삭제가 취소될 수 있다.
  * 확정 대기 중인 삭제 id 를 기기에 남겨 두고, 다음 진입 때 한 번 더 지운다.
  */
 const PENDING_DELETES_KEY = 'moaplan.pendingDeletes.v1';
@@ -197,7 +203,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
   const [packView, setPackView] = useState<{ pack: OfflinePack; preview: boolean } | null>(null);
   /** 데모에서 다른 참여자로 투표해 1인 1표를 확인하기 위한 선택 */
   const [demoVoter, setDemoVoter] = useState('');
-  /** 삭제 예약(5초 실행 취소) 타이머 */
+  /** 삭제 예약(8초 실행 취소) 타이머 */
   const pendingDeletes = useRef<Map<string, number>>(new Map());
   /** 실행 취소 큐 — 연속 삭제해도 앞의 삭제를 덮어쓰지 않는다. */
   const undoStack = useRef<PlanItem[]>([]);
@@ -237,7 +243,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
         db.listNoticeChecks(planId),
         db.listPlanItemComments(planId).catch(() => []),
       ]);
-      // 실행 취소 대기(5초) 중인 항목은 새로고침해도 되살리지 않는다.
+      // 실행 취소 대기(8초) 중인 항목은 새로고침해도 되살리지 않는다.
       const list = rawList.filter((item) => !pendingDeletes.current.has(item.id));
       setItems(list);
       setMembers(memberList);
@@ -579,7 +585,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
     };
   }, [buildShareLink, plan]);
 
-  // 5초 실행취소 대기 중에 화면을 떠나거나 앱을 닫으면 삭제가 서버에 반영되지 않아
+  // 8초 실행취소 대기 중에 화면을 떠나거나 앱을 닫으면 삭제가 서버에 반영되지 않아
   // '삭제했는데 다시 나타나는' 문제가 생긴다 — 떠나는 순간 대기 중인 삭제를 확정한다.
   useEffect(() => {
     // 지난번에 닫히며 끝내지 못한 삭제가 있으면 지금 한 번 더 지운다.
@@ -634,7 +640,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
     }
   }, [toast]);
 
-  /** 실수 삭제 방지: 화면에서 즉시 빼고 5초 뒤에 저장소에서 지운다(그 사이 실행 취소 가능). */
+  /** 실수 삭제 방지: 화면에서 즉시 빼고 8초 뒤에 저장소에서 지운다(그 사이 실행 취소 가능). */
   const deleteItemWithUndo = useCallback(
     (item: PlanItem) => {
       setItems((prev) => prev.filter((i) => i.id !== item.id));
@@ -649,7 +655,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
           toast.show(error instanceof Error ? error.message : '삭제하지 못했어요.', 'error');
           await load();
         }
-      }, 5000);
+      }, DELETE_UNDO_MS);
       pendingDeletes.current.set(item.id, timer);
       undoStack.current = [...undoStack.current.filter((i) => i.id !== item.id), item];
       const queued = undoStack.current.length;
@@ -659,6 +665,8 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
           : t('plan.deleted', { title: item.title }),
         'success',
         {
+          // 토스트도 삭제 대기와 같은 8초 동안 남겨, 버튼이 먼저 사라져 헛클릭하게 만들지 않는다.
+          duration: DELETE_UNDO_MS,
           action: {
             label: queued > 1 ? t('plan.undoN', { n: queued }) : t('plan.undo'),
             onClick: undoDeletes,
