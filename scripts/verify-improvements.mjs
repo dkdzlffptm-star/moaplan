@@ -60,7 +60,8 @@ try {
   const guide = await page.getByTestId('start-guide').count();
   record('첫 진입 3단계 시작 가이드', guide > 0, `가이드 ${guide}개`);
   await shot('home_guide');
-  await page.getByRole('button', { name: '확인했어요' }).click();
+  // v21: 안내 카드를 한 줄로 줄이면서 '확인했어요' 글자 버튼을 없애고 ✕(시작 가이드 닫기)만 남겼다.
+  await page.getByRole('button', { name: /시작 가이드 닫기/ }).click();
   await page.waitForTimeout(250);
   record('가이드 닫기·저장', (await page.getByTestId('start-guide').count()) === 0);
 
@@ -583,6 +584,10 @@ try {
   // v9: 같은 예산 범위를 한국어 단위(만원)로 넣어도 결과가 같다
   await page.goto(`${BASE}/explore`, { waitUntil: 'networkidle' });
   await page.locator('[data-testid="explore-result"]').first().waitFor({ timeout: 8000 });
+  if (!(await page.getByTestId('explore-budget-range-toggle').count())) {
+    await page.getByTestId('explore-filter-toggle').click();
+    await page.waitForTimeout(250);
+  }
   await page.getByTestId('explore-budget-range-toggle').click();
   await page.waitForTimeout(200);
   await page.getByTestId('explore-budget-min').fill('3');

@@ -1010,6 +1010,8 @@ Supabase → Authentication → Sign In / Providers → **Anonymous sign-ins** �
 
 | 항목 | 결과 |
 | --- | --- |
+| v21 슈퍼앱 2차 실측 (`scripts/v21-superapp2-check.mjs`, 라이브 390×844) | ✅ **29/29 통과** — 1탭 새 일정·연속 장소 추가·빈 일정 AI/인기 코스·준비물 묶음·첫 지출 배너·코스 필터 접힘·시간 '미정' 터치·홈 순서 · 콘솔 오류 0 |
+| v21 회귀 | ✅ v20 22/22 · v19 16/16+9/9 · v17 27/27 · verify:share 41/41 · verify:ui 42/42 · verify:qa 49/49 · v18-ux2 14/14 · v18-receipt 12/12 (모두 라이브/데모 실측) |
 | `npx tsc --noEmit` | ✅ 오류 0 |
 | `npm run build` | ✅ 성공 (dist 생성) |
 | Playwright 화면 검증 (`verify:ui`) | ✅ **42개 시나리오 통과** · 콘솔/페이지 오류 0 · 실패 요청 0 |

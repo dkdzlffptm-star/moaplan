@@ -310,7 +310,8 @@ try {
   rec('run', '스크립트 실행', false, error instanceof Error ? error.message.split('\n')[0] : String(error));
   await page.screenshot({ path: path.join(ROOT, `${PREFIX}_error.png`) }).catch(() => undefined);
 } finally {
-  if (LIVE) {
+  // 로컬(dist) 실행도 같은 Supabase를 쓰므로 계정이 생긴다 — 라이브/로컬 모두 지운다.
+  {
     try {
       const env = {};
       for (const line of readFileSync(path.join(ROOT, '.env'), 'utf8').split('\n')) {
