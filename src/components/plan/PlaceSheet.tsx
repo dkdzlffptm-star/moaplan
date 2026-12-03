@@ -93,6 +93,8 @@ export function PlaceSheet({
   const [linkBusy, setLinkBusy] = useState(false);
   const [linkUrl, setLinkUrl] = useState('');
   const [saving, setSaving] = useState(false);
+  /** '내 장소' + 를 연달아 눌러도 한 번만 저장되게 하는 잠금 */
+  const quickAddBusy = useRef(false);
   /** 연속 추가 — 저장해도 시트를 닫지 않고 검색 화면으로 돌아가 다음 장소를 바로 넣는다. */
   const [continueAdd, setContinueAdd] = useState(() => {
     try {
@@ -277,6 +279,9 @@ export function PlaceSheet({
   /** 저장한 장소를 지금 Day·시간에 바로 넣는다(시트 닫기). */
   const addSavedPlaceNow = async (place: SavedPlace) => {
     if (typeof place.lat !== 'number' || typeof place.lng !== 'number') return;
+    // '+' 를 연달아 눌러 같은 장소가 두 번 들어가지 않게 한 번만 처리한다.
+    if (quickAddBusy.current) return;
+    quickAddBusy.current = true;
     try {
       await db.addItem(planId, {
         day_index: dayIndex,
@@ -296,6 +301,8 @@ export function PlaceSheet({
       onClose();
     } catch (error) {
       toast.show(error instanceof Error ? error.message : tr('추가하지 못했어요.', "Couldn't add it."), 'error');
+    } finally {
+      quickAddBusy.current = false;
     }
   };
 
