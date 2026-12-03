@@ -109,9 +109,11 @@ try {
   rec('5 준비물 추가', (await body()).includes('여권'), '');
   await shot('03_checklist');
 
-  // ── 5-1) 항공편 추가 (편명 자동완성)
+  // ── 5-1) 항공편 추가 (편명 자동완성) — v20: 도구 시트 안
   await page.getByTestId('plan-subtab-timeline').click({ timeout: 12000 });
   await page.waitForTimeout(1200);
+  await page.getByTestId('plan-tools').click({ timeout: 12000 }).catch(() => undefined);
+  await page.waitForTimeout(900);
   await page.getByTestId('quick-chip-flight').first().click({ timeout: 12000 }).catch(() => undefined);
   await page.waitForTimeout(1400);
   const flFocused = await page.evaluate(() => document.activeElement?.id ?? '');

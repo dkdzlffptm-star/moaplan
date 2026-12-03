@@ -294,8 +294,10 @@ try {
   await pageA.setViewportSize({ width: 390, height: 844 });
   await pageA.waitForTimeout(400);
 
-  // 3) 고정 공용 정보(숙소 비번) 추가 → 공유 링크 추출
+  // 3) 고정 공용 정보(숙소 비번) 추가 → 공유 링크 추출 (v20: 도구 시트 안)
   const PIN_SECRET = '4821';
+  await pageA.getByTestId('plan-tools').click({ timeout: 10000 }).catch(() => undefined);
+  await pageA.waitForTimeout(900);
   await pageA.getByTestId('quick-chip-pinned').click();
   await pageA.getByText('고정 공용 정보', { exact: false }).first().waitFor({ timeout: 8000 });
   await pageA.getByLabel('항목명', { exact: true }).fill('숙소 비번');

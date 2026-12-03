@@ -171,16 +171,31 @@ try {
     return { rows: rows.length, thumbs: thumbs.length, photo: kinds.filter((k) => k === 'photo').length, kinds, badges };
   });
   rec('P1', '국내 검색 결과에 실제 장소 사진 표시', domestic.photo > 0, `사진 ${domestic.photo}/${domestic.thumbs} · kinds=${[...new Set(domestic.kinds)].join(',')}`);
-  rec('P2', '사진 없는 곳은 지도/사진없음 배지로 구분', domestic.badges.some((b) => /지도 위치|사진 없음/.test(b)) || domestic.kinds.includes('minimap'), domestic.badges.slice(0, 4).join(' | '));
+  const domesticNoPhoto = domestic.kinds.filter((k) => k !== 'photo').length;
+  rec(
+    'P2',
+    '사진 없는 곳은 지도/사진없음 배지로 구분',
+    domesticNoPhoto === 0 ? true : domestic.badges.some((b) => /지도 위치|사진 없음/.test(b)),
+    domesticNoPhoto === 0 ? '모두 실제 사진 — 배지 필요 없음' : domestic.badges.filter(Boolean).slice(0, 3).join(' | '),
+  );
   await shot('06_search_domestic');
 
-  const firstPhoto = page.locator('[data-testid="place-thumb-btn"]').filter({ has: page.locator('[data-thumb="photo"]') }).first();
+  // 카카오 사진이 있으면 그것부터 열어 출처 표기까지 확인한다.
+  const kakaoThumb = page
+    .locator('[data-testid="place-thumb-btn"]')
+    .filter({ has: page.locator('img[src*="daumcdn"], img[src*="kakaocdn"]') })
+    .first();
+  const firstPhoto =
+    (await kakaoThumb.count()) > 0
+      ? kakaoThumb
+      : page.locator('[data-testid="place-thumb-btn"]').filter({ has: page.locator('[data-thumb="photo"]') }).first();
   if (await firstPhoto.count()) {
     await firstPhoto.click({ timeout: 8000 }).catch(() => undefined);
-    await page.waitForTimeout(900);
+    await page.waitForTimeout(1100);
     const opened = (await page.getByTestId('place-photo-viewer').count()) > 0;
     const src = opened ? await page.getByTestId('place-photo-viewer-img').getAttribute('src') : '';
-    rec('P3', '사진 탭 → 크게 보기 시트', opened && Boolean(src), (src || '').slice(0, 52));
+    const credit = opened ? (await page.getByTestId('place-photo-viewer').innerText()).replace(/\s+/g, ' ') : '';
+    rec('P3', '사진 탭 → 크게 보기 시트(출처 표기)', opened && Boolean(src) && /사진 출처/.test(credit), `${(src || '').slice(0, 40)} · ${credit.match(/사진 출처[:：]? ?([^원]*)/)?.[1]?.trim() ?? ''}`);
     await shot('07_photo_viewer');
     await page.getByRole('dialog').getByRole('button', { name: /닫기|Close/ }).first().click({ timeout: 6000 }).catch(() => undefined);
     await page.waitForTimeout(500);
@@ -230,9 +245,22 @@ try {
   const overseas = await page.evaluate(() => {
     const thumbs = [...document.querySelectorAll('[data-testid="place-thumb-btn"]')];
     const kinds = thumbs.map((t) => t.querySelector('[data-thumb]')?.getAttribute('data-thumb') ?? 'none');
-    return { thumbs: thumbs.length, photo: kinds.filter((k) => k === 'photo').length, kinds: [...new Set(kinds)] };
+    const badges = thumbs.map((t) => (t.innerText || '').replace(/\s+/g, ' ').trim());
+    return {
+      thumbs: thumbs.length,
+      photo: kinds.filter((k) => k === 'photo').length,
+      kinds: [...new Set(kinds)],
+      minimapWithBadge: thumbs.filter((t) => t.querySelector('[data-thumb="minimap"]') && /지도 위치/.test(t.innerText || '')).length,
+      minimaps: kinds.filter((k) => k === 'minimap').length,
+    };
   });
   rec('P4', '해외 검색 결과에 실제 장소 사진 표시', overseas.photo > 0, `사진 ${overseas.photo}/${overseas.thumbs} · kinds=${overseas.kinds.join(',')}`);
+  rec(
+    'P5',
+    '사진 없는 해외 결과는 미니맵 + 지도 위치 배지',
+    overseas.minimaps === 0 ? true : overseas.minimapWithBadge === overseas.minimaps,
+    `미니맵 ${overseas.minimapWithBadge}/${overseas.minimaps} 배지`,
+  );
   await shot('09_search_overseas');
   await page.keyboard.press('Escape');
   await page.waitForTimeout(700);
