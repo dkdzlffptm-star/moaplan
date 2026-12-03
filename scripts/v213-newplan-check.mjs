@@ -279,6 +279,15 @@ try {
   rec('S2', '추천 선택 — 베트남 다낭 · VND', /다낭/.test(danangSummary) && /VND/.test(danangSummary), danangSummary);
   await shot('09_newplan_search');
 
+  // 사전에 있는 다른 도시(프라하)를 직접 입력 — 통화까지 함께 정해지는지
+  await page.getByTestId('newplan-dest-input').fill('프라하');
+  await page.waitForTimeout(600);
+  const pragueSuggest = page.locator('[data-testid="newplan-dest-suggest-prague"]');
+  if (await pragueSuggest.count()) await pragueSuggest.click({ timeout: 6000 }).catch(() => undefined);
+  await page.waitForTimeout(500);
+  const pragueSummary = await page.getByTestId('newplan-dest-summary').innerText().catch(() => '');
+  rec('S3', '직접 입력 "프라하" — 체코 프라하 · CZK', /프라하/.test(pragueSummary) && /CZK/.test(pragueSummary), pragueSummary);
+
   // 빠른 시작(미정)이 여전히 1탭으로 만들어지는지
   await page.goto(`${BASE}/#/`, { waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(2000);

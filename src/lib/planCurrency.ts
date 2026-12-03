@@ -12,13 +12,21 @@ import { destinationOverseas } from './mapScope';
 const DESTINATION_CURRENCY: Array<{ currency: string; words: string[] }> = [
   { currency: 'JPY', words: ['일본', '도쿄', '오사카', '교토', '후쿠오카', '삿포로', '오키나와', '나고야', '나라', '시부야', '신주쿠', '유니버설', 'japan', 'tokyo', 'osaka', 'kyoto', 'fukuoka', 'sapporo', 'okinawa'] },
   { currency: 'USD', words: ['미국', '뉴욕', '로스앤젤레스', '엘에이', '하와이', '괌', '사이판', '라스베가스', '샌프란시스코', 'usa', 'new york', 'hawaii', 'guam', 'saipan'] },
-  { currency: 'EUR', words: ['프랑스', '파리', '이탈리아', '로마', '밀라노', '스페인', '바르셀로나', '독일', '베를린', '포르투갈', '리스본', '유럽', 'france', 'paris', 'italy', 'rome', 'spain', 'germany', 'europe'] },
+  { currency: 'EUR', words: ['프랑스', '파리', '이탈리아', '로마', '밀라노', '스페인', '바르셀로나', '독일', '베를린', '포르투갈', '리스본', '네덜란드', '암스테르담', '오스트리아', '비엔나', '벨기에', '브뤼셀', '그리스', '아테네', '핀란드', '헬싱키', '크로아티아', '유럽', 'france', 'paris', 'italy', 'rome', 'spain', 'germany', 'europe'] },
   { currency: 'CNY', words: ['중국', '상하이', '베이징', '칭다오', '광저우', 'china', 'shanghai', 'beijing'] },
   { currency: 'HKD', words: ['홍콩', 'hong kong', 'hongkong'] },
   { currency: 'THB', words: ['태국', '방콕', '푸켓', '치앙마이', 'thailand', 'bangkok', 'phuket'] },
   { currency: 'VND', words: ['베트남', '하노이', '다낭', '호치민', '나트랑', '푸꾸옥', 'vietnam', 'hanoi', 'danang', 'ho chi minh'] },
   { currency: 'TWD', words: ['대만', '타이베이', '가오슝', 'taiwan', 'taipei'] },
   { currency: 'SGD', words: ['싱가포르', 'singapore'] },
+  { currency: 'CZK', words: ['체코', '프라하', 'czech', 'prague'] },
+  { currency: 'CHF', words: ['스위스', '취리히', '인터라켄', 'switzerland', 'zurich'] },
+  { currency: 'DKK', words: ['덴마크', '코펜하겐', 'denmark', 'copenhagen'] },
+  { currency: 'SEK', words: ['스웨덴', '스톡홀름', 'sweden', 'stockholm'] },
+  { currency: 'PLN', words: ['폴란드', '바르샤바', 'poland', 'warsaw'] },
+  { currency: 'HUF', words: ['헝가리', '부다페스트', 'hungary', 'budapest'] },
+  { currency: 'RUB', words: ['러시아', '모스크바', 'russia', 'moscow'] },
+  { currency: 'CAD', words: ['캐나다', '토론토', '밴쿠버', 'canada', 'toronto', 'vancouver'] },
 ];
 
 export function currencyForDestination(destination?: string | null): string {

@@ -270,6 +270,50 @@ export const DESTINATIONS: TripDestination[] = [
   overseas('dubai', '아랍에미리트', 'United Arab Emirates', '두바이', 'Dubai', {
     lat: 25.2048, lng: 55.2708, zoom: 11, currency: 'AED', driverLang: 'en', airport: 'DXB', flag: '🇦🇪',
   }),
+
+  /* ─────────────── 직접 입력에서 자주 찾는 유럽·미주 도시 (인기 칩에는 넣지 않는다) */
+  overseas('prague', '체코', 'Czechia', '프라하', 'Prague', {
+    lat: 50.0755, lng: 14.4378, currency: 'CZK', driverLang: 'en', flag: '🇨🇿',
+  }),
+  overseas('vienna', '오스트리아', 'Austria', '비엔나', 'Vienna', {
+    lat: 48.2082, lng: 16.3738, currency: 'EUR', driverLang: 'en', flag: '🇦🇹', aliases: ['빈'],
+  }),
+  overseas('amsterdam', '네덜란드', 'Netherlands', '암스테르담', 'Amsterdam', {
+    lat: 52.3676, lng: 4.9041, currency: 'EUR', driverLang: 'en', flag: '🇳🇱',
+  }),
+  overseas('lisbon', '포르투갈', 'Portugal', '리스본', 'Lisbon', {
+    lat: 38.7223, lng: -9.1393, currency: 'EUR', driverLang: 'en', flag: '🇵🇹',
+  }),
+  overseas('athens', '그리스', 'Greece', '아테네', 'Athens', {
+    lat: 37.9838, lng: 23.7275, currency: 'EUR', driverLang: 'en', flag: '🇬🇷', aliases: ['산토리니'],
+  }),
+  overseas('brussels', '벨기에', 'Belgium', '브뤼셀', 'Brussels', {
+    lat: 50.8503, lng: 4.3517, currency: 'EUR', driverLang: 'en', flag: '🇧🇪',
+  }),
+  overseas('zurich', '스위스', 'Switzerland', '취리히', 'Zurich', {
+    lat: 47.3769, lng: 8.5417, currency: 'CHF', driverLang: 'en', flag: '🇨🇭', aliases: ['인터라켄', '루체른'],
+  }),
+  overseas('warsaw', '폴란드', 'Poland', '바르샤바', 'Warsaw', {
+    lat: 52.2297, lng: 21.0122, currency: 'PLN', driverLang: 'en', flag: '🇵🇱',
+  }),
+  overseas('budapest', '헝가리', 'Hungary', '부다페스트', 'Budapest', {
+    lat: 47.4979, lng: 19.0402, currency: 'HUF', driverLang: 'en', flag: '🇭🇺',
+  }),
+  overseas('copenhagen', '덴마크', 'Denmark', '코펜하겐', 'Copenhagen', {
+    lat: 55.6761, lng: 12.5683, currency: 'DKK', driverLang: 'en', flag: '🇩🇰',
+  }),
+  overseas('stockholm', '스웨덴', 'Sweden', '스톡홀름', 'Stockholm', {
+    lat: 59.3293, lng: 18.0686, currency: 'SEK', driverLang: 'en', flag: '🇸🇪',
+  }),
+  overseas('moscow', '러시아', 'Russia', '모스크바', 'Moscow', {
+    lat: 55.7558, lng: 37.6173, zoom: 11, currency: 'RUB', driverLang: 'en', flag: '🇷🇺',
+  }),
+  overseas('toronto', '캐나다', 'Canada', '토론토', 'Toronto', {
+    lat: 43.6532, lng: -79.3832, currency: 'CAD', driverLang: 'en', flag: '🇨🇦',
+  }),
+  overseas('vancouver', '캐나다', 'Canada', '밴쿠버', 'Vancouver', {
+    lat: 49.2827, lng: -123.1207, currency: 'CAD', driverLang: 'en', flag: '🇨🇦',
+  }),
 ];
 
 const POPULAR_DOMESTIC = DESTINATIONS.filter((d) => d.scope === 'domestic' && d.popular);

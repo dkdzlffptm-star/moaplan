@@ -475,6 +475,14 @@ export const CURRENCY_RATES: Record<string, { label: string; rate: number; symbo
   IDR: { label: '인도네시아 루피아', rate: 0.085, symbol: 'Rp' },
   AED: { label: '아랍에미리트 디르함', rate: 376, symbol: 'د.إ' },
   TRY: { label: '튀르키예 리라', rate: 35, symbol: '₺' },
+  CAD: { label: '캐나다 달러', rate: 990, symbol: 'C$' },
+  CHF: { label: '스위스 프랑', rate: 1730, symbol: 'CHF' },
+  CZK: { label: '체코 코루나', rate: 62, symbol: 'Kč' },
+  DKK: { label: '덴마크 크로네', rate: 200, symbol: 'kr' },
+  SEK: { label: '스웨덴 크로나', rate: 130, symbol: 'kr' },
+  PLN: { label: '폴란드 즈워티', rate: 345, symbol: 'zł' },
+  HUF: { label: '헝가리 포린트', rate: 3.8, symbol: 'Ft' },
+  RUB: { label: '러시아 루블', rate: 15, symbol: '₽' },
 };
 
 export const LIVE_STATUSES = ['준비중', '출발함', '도착완료'] as const;
