@@ -5,7 +5,7 @@ import { resolvePlaceQuery } from './placeResolve';
 
 export type OverseasHit = PhotonResult | GeoResult | WikidataResult;
 
-const CACHE_PREFIX = 'moaplan.overseasSearch.v2.';
+const CACHE_PREFIX = 'moaplan.overseasSearch.v3.';
 const TTL = 7 * 24 * 60 * 60 * 1000;
 
 function readCache(key: string): OverseasHit[] | null {
@@ -55,7 +55,8 @@ function dedupe(rows: OverseasHit[], center?: { lat: number; lng: number }, quer
   }
   return out
     .sort((a, b) => {
-      // Wikidata(정확한 한국어 항목) > 이름에 검색어가 그대로 든 결과 > 지도 중심에 가까운 순
+      // 같은 동네(30km)에 몰려 있는 결과를 우선한다 — 검색한 지역이 한 곳인데
+      // 이름만 같은 먼 대륙의 결과가 섞여 들어오는 것을 막는다 (예: '시부야 라멘' → 미국 조지아의 동명 식당).
       const needle = query.replace(/\s+/g, '').toLowerCase();
       const latin = toLatinQuery(query);
       const latinNeedle = latin.replace(/\s+/g, '').toLowerCase();
@@ -85,6 +86,15 @@ function dedupe(rows: OverseasHit[], center?: { lat: number; lng: number }, quer
           }
         }
         if (center) s -= Math.min(3, distanceKm(center, row) / 12);
+        // 주변에 같은 검색 결과가 몰려 있으면 그 동네가 검색 의도일 가능성이 높다.
+        const near = out.filter((other) => other !== row && distanceKm(other, row) < 30).length;
+        s += Math.min(3, near * 1.5);
+        // 이름만 같고 엉뚱한 대륙에 있는 결과보다 주소가 검색어의 지역과 맞는 결과를 위로 올린다.
+        const address = (row.address ?? '').toLowerCase();
+        if (address) {
+          if (latinTokens.some((token) => address.includes(token))) s += 3;
+          if (koreanTokens.some((token) => address.includes(token))) s += 3;
+        }
         return s;
       };
       return score(b) - score(a);

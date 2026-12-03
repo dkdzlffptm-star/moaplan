@@ -343,6 +343,23 @@ export function PlaceSheet({
           if (kakao.length > 0) {
             rows = kakao.map((row) => ({ ...row, source: 'photon' as const }));
             source = 'kakao';
+          } else {
+            // 국내 검색이 비었고 한국어로 찾았다면 해외일 수 있다 — 해외 소스(현지어·영문 변환 포함)로 한 번 더 찾는다.
+            // (예: 목적지를 안 정한 여행 일정에서 '시부야 라멘'을 찾을 때 시애틀 동명 식당이 먼저 나오던 문제)
+            const found = await searchOverseasPlaces({ query: q, destination: '' });
+            if (found.length > 0) {
+              rows = found.map((row) => ({
+                id: row.id,
+                name: row.name,
+                address: row.address,
+                lat: row.lat,
+                lng: row.lng,
+                source: 'photon' as const,
+                ...('image' in row && row.image ? { image: row.image } : {}),
+                ...('website' in row && row.website ? { website: row.website } : {}),
+              }));
+              source = found[0].source === 'osm' ? 'osm' : 'photon';
+            }
           }
         }
         if (rows.length === 0) {
