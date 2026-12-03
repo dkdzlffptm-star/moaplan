@@ -589,7 +589,7 @@ export function TimelineTab({
                 key={chip.key}
                 type="button"
                 onClick={chip.onClick}
-                className="inline-flex items-center gap-1 rounded-full border border-[#E1E6EC] bg-white px-2.5 py-1 text-[11px] font-bold text-ink-soft active:bg-[#F7F8FA]"
+                className="inline-flex min-h-[36px] items-center gap-1 rounded-full border border-[#E1E6EC] bg-white px-3 text-[11.5px] font-bold text-ink-soft active:bg-[#F7F8FA]"
                 data-testid={chip.testId}
               >
                 <Plus size={11} className="text-brand" /> {chip.label.replace('+ ', '')}

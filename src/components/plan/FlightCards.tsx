@@ -234,6 +234,7 @@ export function FlightSheet({
               className="input flex-1 py-2 font-mono uppercase"
               placeholder={tr('예: KE723, OZ112, 7C1302', 'e.g. KE723, OZ112, 7C1302')}
               value={lookup}
+              autoFocus
               onChange={(e) => setLookup(e.target.value)}
               onKeyDown={(e) => {
                 if (e.key === 'Enter') {

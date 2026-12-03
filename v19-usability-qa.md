@@ -39,13 +39,15 @@ base: https://dkdzlffptm-star.github.io/moaplan/ (0.4.2 / v19)
 | 7 | **탐색 필터 칩** | 24~26px, `맛집·카페` 우측 456px(화면 밖) | **36px**, 두 줄로 줄바꿈해 전부 화면 안(최대 317px) | `explore/ExploreScreen.tsx` |
 | 8 | **일정 제목** | 146px에서 `오사카 2박 3일 먹방 …`로 잘림 | 두 줄 표시(`line-clamp-2 break-keep`)로 전체 제목 노출 | `plan/PlanScreen.tsx` |
 | 9 | **준비물 체크·삭제 터치** | 체크 원 22×22, 삭제 22×22 | 체크 **44×44**(원은 22px 유지), 삭제 **40×40** | `plan/ChecklistTab.tsx` |
+| 10 | **항공편 추가 자동 포커스** | 시트를 열어도 활성 요소 없음 | 편명 입력란(`fl-lookup`) 자동 포커스 | `plan/FlightCards.tsx` |
+| 11 | **타임라인 빠른 칩 높이** | `+ 항공편`·`+ 고정 정보`·`+ 새 투표` 28px | **36px**(`min-h-[36px] px-3`) | `plan/TimelineTab.tsx` |
 
 ## 3. 검증 (라이브 390×844)
 
 - `BASE=https://dkdzlffptm-star.github.io/moaplan node scripts/v19-usability-check.mjs` → **16/16 통과**
   (H2 스위치 화면 안 · H4 노브 노출 · H3 제목 · D1 Day 힌트 · T1 아이콘 40px · C1·C2 준비물 · S1 정산 CTA · E1 지출 포커스 · A1 장소 포커스 · M1 메모 포커스 · M2 설정 하단 · X1 탐색 칩)
-- `BASE=… node scripts/v19-flow-check.mjs` → **8/8 통과**
-  일정 생성(탭 3회) → 장소 검색(자동 포커스, 결과 6건) → 장소 저장 → 메모 → 준비물 → 지출(자동 포커스) → 공유 시트 → 오프라인 팩
+- `BASE=… node scripts/v19-flow-check.mjs` → **9/9 통과**
+  일정 생성(탭 3회) → 장소 검색(자동 포커스, 결과 6건) → 장소 저장 → 메모 → 준비물 → 항공편(편명 자동 포커스·공항 자동완성) → 지출(자동 포커스) → 공유 시트 → 오프라인 팩
 - 회귀(모두 라이브/데모 실측)
   - `npm run verify:ui` **42/42** (데모 빌드)
   - `npm run verify:qa` **49/49** (데모 빌드)
@@ -73,4 +75,5 @@ base: https://dkdzlffptm-star.github.io/moaplan/ (0.4.2 / v19)
 - 서버 최종: `auth.users 2` — **박성우**(dkdzlffptm@gmail.com), **게스트**(moa6e6744d, 11-29 생성, `오키나와여항` 일정 소유), `plans 4`.
 - 이번 실행에서 만든 게스트는 모두 `delete_my_account`로 삭제했고, 남아 있던 오늘 생성 테스트 계정 14개(사용성·probe·영수증검증·나·게스트2334)도 확인 후 삭제했다.
 - **주의 보고**: 보호 계정 `꾸꾸르르르`는 이번 점검 시작 시점의 `auth.users`(16명)에 **이미 없었다**. 삭제한 14개 id는 오늘 04:13~04:58 UTC 생성분으로 한정했고 그 안에 없었다. 이전 라운드 정리에서 사라진 것으로 보이며, 필요하면 새로 만들어야 한다.
+- 라이브 회귀 실행이 남긴 `영수증검증*` 계정 2개도 확인 후 삭제했다(최종 `auth.users 2`, `plans 4`).
 - 콘솔에 `Maps Demo Key limit reached (Maps JavaScript 2D 일일 한도)`가 계속 찍힌다. 앱은 기본 지도로 폴백하지만, 구글맵 탭을 쓰는 사용자는 오늘 지도가 비어 보일 수 있다(키/한도 확인 필요).

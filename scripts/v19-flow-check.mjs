@@ -105,6 +105,20 @@ try {
   rec('5 준비물 추가', (await body()).includes('여권'), '');
   await shot('03_checklist');
 
+  // ── 5-1) 항공편 추가 (편명 자동완성)
+  await page.getByTestId('plan-subtab-timeline').click({ timeout: 12000 });
+  await page.waitForTimeout(1200);
+  await page.getByTestId('quick-chip-flight').first().click({ timeout: 12000 }).catch(() => undefined);
+  await page.waitForTimeout(1400);
+  const flFocused = await page.evaluate(() => document.activeElement?.id ?? '');
+  await page.locator('#fl-lookup').fill('KE723').catch(() => undefined);
+  await page.getByRole('button', { name: /번호 조회/ }).first().click({ timeout: 8000 }).catch(() => undefined);
+  await page.waitForTimeout(1200);
+  await page.getByRole('button', { name: /카드 등록/ }).last().click({ timeout: 8000 }).catch(() => undefined);
+  await page.waitForTimeout(2200);
+  rec('5-1 항공편 추가', /인천|간사이|KE723/.test(await body()), `편명 자동 포커스=${flFocused || '없음'}`);
+  await shot('03b_flight');
+
   // ── 5) 지출 추가 (자동 포커스 → 저장)
   await page.getByTestId('plan-subtab-split').click({ timeout: 12000 });
   await page.waitForTimeout(1500);
