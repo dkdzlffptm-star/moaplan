@@ -214,18 +214,6 @@ try {
     return `팩 ${packs}개`;
   });
 
-  await step('A7', '비행기 모드에서 일정 열기', async () => {
-    await ctx.setOffline(true);
-    await page.goto(planUrl, { waitUntil: 'domcontentloaded' });
-    await page.waitForTimeout(4000);
-    await shot('07_offline_plan');
-    const text = await body();
-    await ctx.setOffline(false);
-    await page.waitForTimeout(1500);
-    if (!/오프라인|사본|일정|장소/.test(text)) throw new Error(text.slice(0, 140));
-    return text.slice(0, 140);
-  });
-
   // 5) 준비물 삭제
   await step('B1', '준비물 추가 → 삭제', async () => {
     await page.goto(planUrl, { waitUntil: 'domcontentloaded' });
@@ -283,7 +271,7 @@ try {
   await step('B3', '포토북 — 내 사진 선택 업로드', async () => {
     await tap(page.getByTestId('plan-subtab-photobook'), '포토북 탭');
     await page.waitForTimeout(1600);
-    const open = page.getByRole('button', { name: /사진 추가|내 사진 선택|추억/ }).first();
+    const open = page.getByRole('button', { name: /첫 사진 올리기|사진 올리기|내 사진 선택/ }).first();
     if (await open.count()) await open.click({ timeout: 8000 }).catch(() => undefined);
     await page.waitForTimeout(1200);
     const fileInput = page.locator('input[type="file"]').last();
@@ -374,6 +362,20 @@ try {
     if (!download) throw new Error('다운로드 이벤트 없음');
     return download.suggestedFilename();
   });
+  // 마지막) 비행기 모드 — 네트워크를 끄므로 뒤 단계가 없도록 맨 끝에서 확인한다.
+  await step('A7', '비행기 모드에서 일정 열기', async () => {
+    await ctx.setOffline(true);
+    await page.goto(planUrl, { waitUntil: 'domcontentloaded' });
+    await page.waitForTimeout(4000);
+    await shot('07_offline_plan');
+    const text = await body();
+    await ctx.setOffline(false);
+    await page.waitForTimeout(1500);
+    if (!/오프라인|사본|일정|장소/.test(text)) throw new Error(text.slice(0, 140));
+    return text.slice(0, 140);
+  });
+
+
 } finally {
   const pass = results.filter((r) => r.ok === true).length;
   const fail = results.filter((r) => r.ok === false).length;
