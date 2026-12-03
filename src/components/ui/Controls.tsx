@@ -18,9 +18,10 @@ export function Switch({
         checked ? 'bg-brand' : 'bg-[#DDE1E6]'
       }`}
     >
+      {/* left를 명시해야 노브가 스위치 안에 있다 — button의 기본 가운데 정렬 때문에 노브가 오른쪽 밖으로 밀려 잘렸다. */}
       <span
-        className={`absolute top-[3px] h-5 w-5 rounded-full bg-white shadow-sm transition-transform duration-200 ${
-          checked ? 'translate-x-[21px]' : 'translate-x-[3px]'
+        className={`absolute left-[3px] top-[3px] h-5 w-5 rounded-full bg-white shadow-sm transition-transform duration-200 ${
+          checked ? 'translate-x-[18px]' : 'translate-x-0'
         }`}
       />
     </button>

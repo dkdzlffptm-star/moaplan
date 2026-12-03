@@ -109,6 +109,21 @@ try {
     };
   });
   rec('H2', '여행 모드 스위치가 화면 안(우측 12px 여백)', header.switchBox ? header.switchBox.right <= header.innerWidth - 12 : null, JSON.stringify(header.switchBox));
+  // 켜짐/꺼짐을 눈으로 구분하는 흰 노브가 스위치 밖으로 밀려 잘리지 않는지.
+  const knob = await page.evaluate(() => {
+    const sw = document.querySelector('header [role="switch"]');
+    const k = sw?.querySelector('span');
+    if (!sw || !k) return null;
+    const a = sw.getBoundingClientRect();
+    const b = k.getBoundingClientRect();
+    return {
+      swRight: Math.round(a.right),
+      knobLeft: Math.round(b.left),
+      knobRight: Math.round(b.right),
+      visible: Math.round(Math.min(b.right, a.right) - Math.max(b.left, a.left)),
+    };
+  });
+  rec('H4', '스위치 노브가 스위치 안에 보임(잘림 없음)', knob ? knob.visible >= 16 : null, JSON.stringify(knob));
   rec('H3', '일정 제목이 잘리지 않음', header.titleClipped === false, `${header.titleText} · 폭 ${header.titleBox?.w}px`);
   await shot(page, 'plan_header');
 
