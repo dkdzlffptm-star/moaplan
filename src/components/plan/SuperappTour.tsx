@@ -10,7 +10,7 @@ import { tr } from '../../lib/i18n';
  *  - 상단 `?` 버튼으로 언제든 다시 열 수 있다.
  *  - 화면을 잠그지 않는다: 딤 위에서도 스크롤·뒤로가기는 그대로 동작하고, '건너뛰기'는 항상 있다.
  */
-const STORAGE_PREFIX = 'moaplan:tour:v20:';
+const STORAGE_PREFIX = 'moaplan:tour:v20';
 
 export interface TourStep {
   /** 스포트라이트를 비출 요소 (CSS selector) */
@@ -19,23 +19,24 @@ export interface TourStep {
   body: string;
 }
 
-export function tourStorageKey(planId: string): string {
-  return `${STORAGE_PREFIX}${planId}`;
+/** 안내는 기기당 한 번만 — 어느 일정에서 닫았든 다시 자동으로 뜨지 않는다(? 로는 언제든). */
+export function tourStorageKey(): string {
+  return STORAGE_PREFIX;
 }
 
-export function isTourDone(planId: string): boolean {
+export function isTourDone(_planId?: string): boolean {
   try {
     // 회귀 테스트는 '이미 쓰던 사용자'로 실행한다(가이드가 클릭을 가리지 않도록).
     if (window.localStorage.getItem('moaplan:tour:optout') === '1') return true;
-    return window.localStorage.getItem(tourStorageKey(planId)) === 'done';
+    return window.localStorage.getItem(tourStorageKey()) === 'done';
   } catch {
     return true; // 저장이 막힌 브라우저에서는 방해하지 않는다
   }
 }
 
-export function markTourDone(planId: string): void {
+export function markTourDone(_planId?: string): void {
   try {
-    window.localStorage.setItem(tourStorageKey(planId), 'done');
+    window.localStorage.setItem(tourStorageKey(), 'done');
   } catch {
     /* ignore */
   }
