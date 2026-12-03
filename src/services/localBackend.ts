@@ -1350,17 +1350,51 @@ export function createLocalBackend(): Backend {
 
     async createBoard(input) {
       const state = ensureSeed(readState(), currentUserName());
+      const myName = currentUserName();
+      const names = Array.from(new Set([myName, ...input.members].map((n) => n.trim()).filter(Boolean)));
       const board: StashBoard = {
         id: uid('board'),
         owner_id: DEMO_ID,
         name: input.name.trim() || '새 공동 보드',
-        members: input.members.length > 0 ? input.members : [currentUserName()],
-        is_shared: input.members.length > 1,
+        members: names.length > 0 ? names : [myName],
+        is_shared: names.length > 1,
         invite_slug: slugify(input.name || 'board'),
         created_at: new Date().toISOString(),
       };
       writeState({ ...state, boards: [...state.boards, board] });
       return board;
+    },
+
+    async getBoardByInvite(slug) {
+      const state = ensureSeed(readState(), currentUserName());
+      const board = state.boards.find((b) => b.invite_slug === slug.trim());
+      return board ?? null;
+    },
+
+    async joinBoard(slug) {
+      const state = ensureSeed(readState(), currentUserName());
+      const myName = currentUserName();
+      let joined: StashBoard | null = null;
+      const boards = state.boards.map((b) => {
+        if (b.invite_slug !== slug.trim()) return b;
+        joined = {
+          ...b,
+          members: b.members.includes(myName) ? b.members : [...b.members, myName],
+          is_shared: true,
+        };
+        return joined;
+      });
+      if (joined) writeState({ ...state, boards });
+      return joined;
+    },
+
+    async leaveBoard(boardId) {
+      const state = ensureSeed(readState(), currentUserName());
+      const myName = currentUserName();
+      const boards = state.boards.map((b) =>
+        b.id === boardId ? { ...b, members: b.members.filter((n) => n !== myName) } : b,
+      );
+      writeState({ ...state, boards });
     },
 
     async listStashes(boardId) {

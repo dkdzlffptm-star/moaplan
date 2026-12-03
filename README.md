@@ -7,7 +7,7 @@
 - 앱 이름: `모아플랜`
 - **웹에서 바로 체험**: <https://dkdzlffptm-star.github.io/moaplan/> (GitHub Pages 배포본)
 - 기술: React 18 + Vite + TypeScript + Tailwind CSS + dnd-kit + Supabase + Capacitor 8
-- 지금 상태: **v21.1 — 시간순 자동 정렬(장소·메모) + 사용성 다듬기(카테고리 자동 추정·연속 추가 상태·수정 시간 기본값·Day 이동 시간 자리)** (2026-12-03, `0.6.1`). v20의 도구 시트·장소 실제 사진·3단계 가이드는 그대로. Supabase 프로젝트 `moaplan`(`bjoecnlkgytzybbjbfaj`, 서울 `ap-northeast-2`, 무료 플랜)에 `schema.sql`(테이블 7개·RLS 27정책·RPC 4종)과 v9.1~v9.5 마이그레이션을 적용했고, **익명(게스트) 로그인 활성화**, Edge Function 4종(`generate-plan`·`plan-b`·`scan-receipt`·`parse-map-link`)을 배포했습니다. 출시 전 남은 일은 **Google/Kakao/Apple OAuth 설정, Play 인앱 결제(RevenueCat), 포토북 Storage 이전**입니다.
+- 지금 상태: **v21.2 — 공동보관함 초대(링크로 수락·멤버 공유) 전면 수정 + 실사용 전수 점검에서 나온 결함 수정** (2026-12-04, `0.6.2`). v20의 도구 시트·장소 실제 사진·3단계 가이드는 그대로. Supabase 프로젝트 `moaplan`(`bjoecnlkgytzybbjbfaj`, 서울 `ap-northeast-2`, 무료 플랜)에 `schema.sql`(테이블 7개·RLS 27정책·RPC 4종)과 v9.1~v9.5 마이그레이션을 적용했고, **익명(게스트) 로그인 활성화**, Edge Function 4종(`generate-plan`·`plan-b`·`scan-receipt`·`parse-map-link`)을 배포했습니다. 출시 전 남은 일은 **Google/Kakao/Apple OAuth 설정, Play 인앱 결제(RevenueCat), 포토북 Storage 이전**입니다.
 - 최신 제미나이 개선사항 정리: [`GEMINI_UPDATES.md`](GEMINI_UPDATES.md)
 
 | 홈 | 타임라인 | N빵 정산 |
@@ -17,6 +17,22 @@
 | AI 코스 생성 | 공유 웹 뷰 | PRO 요금제 |
 | --- | --- | --- |
 | ![AI](preview_ai_result.png) | ![공유](preview_share.png) | ![PRO](preview_pro.png) |
+
+---
+
+## v21.2 · 공동보관함 초대 + 실사용 전수 점검 (2026-12-04, `0.6.2`)
+
+사용자 보고: "모아플랜 어플에서 공동보관함 초대기능이 안되네... 이렇게 실제사용시 안되는 기능들을 찾아서 개선해줘".
+
+| # | 문제(실측) | 원인 | 수정 |
+| --- | --- | --- | --- |
+| 1 | **공동보관함 초대가 아예 불가능** — 초대 링크를 열면 `404 There isn't a GitHub Pages site here` | ① 링크를 `${origin}/stash?board=slug` 로 조립해 하위 경로(`/moaplan/`)가 빠지고 해시 라우팅도 아님 ② 앱에 `board` 파라미터를 읽는 코드가 없음 ③ DB에 보드 멤버십 모델이 없어(`has_board_access`=소유자만) 링크가 맞아도 B는 보드를 볼 수 없음 | 링크를 `#/stash?board=slug` 로 교체, 라우터·앱에 초대 수락 화면/로그인 후 복귀/수락 후 보드 열기 구현, `stash_board_members` 테이블 + `get_stash_board_by_invite`·`join_stash_board`·`leave_stash_board` RPC + RLS 확장, 보드/장소 Realtime 구독 |
+| 2 | 새 보드를 만들 때 쉼표로 적은 이름이 **계정 없는 유령 멤버**로 남음 | 이름 문자열을 members 에 직접 저장 | 보드 만들면 바로 초대 링크 시트가 열리고, 멤버는 초대를 수락한 계정만 추가 |
+| 3 | '기사님께 보여주기' 큰 글씨 화면에서 **뒤로가기·Esc 로 닫히지 않음** | 오버레이 뒤로가기 등록 없음 | Esc·안드로이드 뒤로가기 등록 |
+| 4 | 일정을 여는 순간 **한 번만 실패해도 '일정을 찾을 수 없어요'에 갇힘** | 불러오기 실패 시 재시도 경로 없음 | '다시 시도' 버튼 추가 + 문구에 일시적 연결 끊김 가능성 안내 |
+| 5 | 공동보관함에서 나가기 불가 | 기능 없음 | 초대받은 멤버용 '나가기' + 확인 모달 |
+
+검증: `verify-stash-invite`(초대 A→B 전 과정), `audit-app`(전 영역 25개), `audit-app2`(오프라인 팩·코스 만들기·퍼가기·백업 12개), 회귀 `verify:share` 41·`v21` 29·`verify-time-sort` 11.
 
 ---
 

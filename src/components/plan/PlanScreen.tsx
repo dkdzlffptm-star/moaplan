@@ -1393,7 +1393,18 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
       <div className="app-shell items-center justify-center px-6">
         <span className="text-[40px]">🧭</span>
         <p className="mt-3 text-[16px] font-bold text-ink">일정을 찾을 수 없어요</p>
-        <p className="mt-1 text-[12.5px] text-ink-mute">삭제되었거나 접근 권한이 없는 일정이에요.</p>
+        <p className="mt-1 text-[12.5px] text-ink-mute">삭제되었거나 접근 권한이 없거나, 잠시 연결이 끊겼을 수 있어요.</p>
+        <button
+          type="button"
+          className="btn-secondary mt-4 max-w-[260px]"
+          data-testid="plan-retry"
+          onClick={() => {
+            setNotFound(false);
+            void load();
+          }}
+        >
+          다시 시도
+        </button>
         {savedPack && (
           <button
             type="button"

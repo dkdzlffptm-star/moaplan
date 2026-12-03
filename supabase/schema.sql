@@ -192,6 +192,17 @@ create table if not exists public.stash_items (
 
 create index if not exists stash_items_board_idx on public.stash_items (board_id);
 
+-- 공동보관함 멤버십 — 초대 링크로 수락한 사람(소유자 포함)만 보드를 읽고 담을 수 있다. (2026-12-04)
+create table if not exists public.stash_board_members (
+  board_id uuid not null references public.stash_boards (id) on delete cascade,
+  user_id uuid not null references public.users (id) on delete cascade,
+  role text not null default 'member' check (role in ('owner', 'member')),
+  created_at timestamptz not null default now(),
+  primary key (board_id, user_id)
+);
+
+create index if not exists stash_board_members_user_idx on public.stash_board_members (user_id);
+
 -- 기존 프로젝트에 컬럼만 추가하는 경우 (idempotent)
 alter table public.plans add column if not exists budget_krw integer not null default 0;
 alter table public.plans add column if not exists flights jsonb not null default '[]'::jsonb;
@@ -437,14 +448,25 @@ security definer
 set search_path = public
 as $$
   select exists (
-    select 1 from public.stash_boards b
-    where b.id = p_board_id and b.owner_id = auth.uid()
-  );
+           select 1 from public.stash_boards b
+            where b.id = p_board_id and b.owner_id = auth.uid()
+         )
+      or exists (
+           select 1 from public.stash_board_members m
+            where m.board_id = p_board_id and m.user_id = auth.uid()
+         );
 $$;
 
+-- 주의: INSERT ... RETURNING 도 SELECT 정책을 통과해야 하므로 정책 안에서 직접 판정한다.
 drop policy if exists "stash_boards_select" on public.stash_boards;
 create policy "stash_boards_select" on public.stash_boards
-  for select using (owner_id = auth.uid());
+  for select using (
+    owner_id = auth.uid()
+    or exists (
+      select 1 from public.stash_board_members m
+       where m.board_id = stash_boards.id and m.user_id = auth.uid()
+    )
+  );
 
 drop policy if exists "stash_boards_insert" on public.stash_boards;
 create policy "stash_boards_insert" on public.stash_boards
@@ -473,6 +495,25 @@ create policy "stash_items_update" on public.stash_items
 drop policy if exists "stash_items_delete" on public.stash_items;
 create policy "stash_items_delete" on public.stash_items
   for delete using (public.has_board_access(board_id));
+
+-- 보드 멤버십 정책 (2026-12-04)
+alter table public.stash_board_members enable row level security;
+
+drop policy if exists "stash_board_members_select" on public.stash_board_members;
+create policy "stash_board_members_select" on public.stash_board_members
+  for select using (user_id = auth.uid());
+
+drop policy if exists "stash_board_members_insert_self" on public.stash_board_members;
+create policy "stash_board_members_insert_self" on public.stash_board_members
+  for insert with check (user_id = auth.uid());
+
+drop policy if exists "stash_board_members_delete_self" on public.stash_board_members;
+create policy "stash_board_members_delete_self" on public.stash_board_members
+  for delete using (user_id = auth.uid());
+
+-- 초대 링크 미리보기(로그인 전) / 수락 / 나가기 — SECURITY DEFINER RPC (2026-12-04)
+-- get_stash_board_by_invite(text), join_stash_board(text), leave_stash_board(uuid)
+-- 전체 정의는 supabase/migrations/2026-12-04-stash-board-invite.sql 참고.
 
 -- 던져두기 좋아요(♥ 같이 가고 싶어요)
 create or replace function public.like_stash_item(p_item_id uuid)

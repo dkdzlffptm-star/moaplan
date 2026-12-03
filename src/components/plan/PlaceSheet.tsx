@@ -10,6 +10,7 @@ import { addMinutes, copyText } from '../../lib/format';
 import { reverseOsm, searchKakao, searchOsm } from '../../lib/geocode';
 import { reverseLocalAddress, searchPhoton, type PhotonResult } from '../../lib/photon';
 import { placePhotoKey } from '../../lib/placePhoto';
+import { registerOverlay } from '../../lib/overlay';
 import { usePlaceThumbnails } from '../../hooks/usePlaceThumbnails';
 import { PlaceThumb } from '../place/PlaceThumb';
 import { PlacePhotoViewer } from '../place/PlacePhotoViewer';
@@ -1180,6 +1181,20 @@ function DriverScreen({
   onClose: () => void;
   onCopied: () => void;
 }) {
+  // 안드로이드 뒤로가기·Esc 로도 닫힌다(큰 글씨 화면에 간힌 채 나가지 못하던 문제).
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    document.addEventListener('keydown', onKey);
+    const unregister = registerOverlay(onClose);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      unregister();
+    };
+  }, [open, onClose]);
+
   if (!open) return null;
   const phrase = DRIVER_PHRASES[lang];
   const place = title.trim() || phrase.placeLabel;

@@ -1,0 +1,99 @@
+{
+ "at": "2026-12-03T22:22:20.652Z",
+ "base": "https://dkdzlffptm-star.github.io/moaplan",
+ "results": [
+  {
+   "id": "S0",
+   "label": "게스트 로그인",
+   "ok": true,
+   "detail": "모아플랜 여행 패스 12월 4일 (금) 오늘도 가볍게 모아볼까요? 다가오는 일정 2개 · 전체 2개 D-1 일상 다가오는 일정 🌧️ 성수동 실내 데이트 5시간 12.5 (토) · 당일 · 성수동 항목 3개 모아플랜 3단계 시작 가이드 3단계 보기 ✕ 무료 AI 10초 코스 생성 한 줄 요청이나 카톡 대화로 일정표를 바로 만들어 보세요 0곳 장소 보관함 맛집·릴스에서 본 장소를 모아 코스로 조합 전체 2 일상 1 여행 1 🍜 D-20 여행 오사카 2박 3일 먹방 여행 12.24 (목) ~ 12.26 (토) · 2박 3일 오사카 항목 6개 일정은 자동 저장돼요. 공유 링크로 친구와 함께 볼 수 있어요. 새 일정 내 일정 공동보관함 코스퍼가기 마이 환영해요, 이차378405님! @a23784051로 초대받을 "
+  },
+  {
+   "id": "A1",
+   "label": "여행 일정 + 장소 3곳",
+   "ok": true,
+   "detail": "3곳 · https://dkdzlffptm-star.github.io/moaplan/#/plan/fde8a516-2690-4c68-a28a-8c3d13254637"
+  },
+  {
+   "id": "A2",
+   "label": "Day 추가(+)",
+   "ok": true,
+   "detail": "Day 4 생성"
+  },
+  {
+   "id": "A3",
+   "label": "순서·일차 한번에 정리 시트",
+   "ok": true,
+   "detail": "여행 계획 12.25 (금) ~ 12.28 (월) · 3박 4일 목적지 미정 · 내 일정 지금 상태 여행 모드 전체 4일 한눈에 Day 1 12.25 (금) · 3 Day 2 12.26 (토) · 0 Day 3 12"
+  },
+  {
+   "id": "A4",
+   "label": "여행 패스 베타 체험 켜기",
+   "ok": true,
+   "detail": "여행 계획 12.25 (금) ~ 12.28 (월) · 3박 4일 목적지 미정 · 내 일정 지금 상태 여행 모드 전체 4일 한눈에 Day 1 12.25 (금) · 3 Day 2 12.26 (토) · 0 Day 3 12"
+  },
+  {
+   "id": "A5",
+   "label": "오프라인 팩 저장",
+   "ok": true,
+   "detail": "여행 계획 12.25 (금) ~ 12.28 (월) · 3박 4일 목적지 미정 · 내 일정 지금 상태 여행 모드 전체 4일 한눈에 Day 1 12.25 (금) · 3 Day 2 12.26 (토) · 0 Day 3 12.27 (일) · 0 Day 4 12"
+  },
+  {
+   "id": "A6",
+   "label": "홈에 저장된 오프라인 팩 표시",
+   "ok": true,
+   "detail": "팩 1개"
+  },
+  {
+   "id": "A7",
+   "label": "비행기 모드에서 일정 열기",
+   "ok": true,
+   "detail": "오프라인 팩 여행 계획 오프라인 2026-12-25 ~ 2026-12-28 · 장소 3곳 인터넷 없이 여는 사본이에요 · 12. 4. 오전 07:20 저장 Day 1 2026-12-25 (금) 1 10:00오사카성 기타 · 휴무 연중무휴 2 11:30"
+  },
+  {
+   "id": "B1",
+   "label": "준비물 추가 → 삭제",
+   "ok": false,
+   "detail": "없음: 준비물 탭 · 화면: "
+  },
+  {
+   "id": "B2",
+   "label": "N빵 — 통화 전환·영수증 스캔 프리필",
+   "ok": false,
+   "detail": "없음: 정산 탭 · 화면: "
+  },
+  {
+   "id": "B3",
+   "label": "포토북 — 내 사진 선택 업로드",
+   "ok": false,
+   "detail": "없음: 포토북 탭 · 화면: "
+  },
+  {
+   "id": "B4",
+   "label": "일정 삭제 → 홈에서 사라짐",
+   "ok": false,
+   "detail": "없음: 도구 · 화면: "
+  },
+  {
+   "id": "C1",
+   "label": "공동보관함 — 장소 2곳 → 코스 만들기",
+   "ok": true,
+   "detail": "https://dkdzlffptm-star.github.io/moaplan/#/plan/311d199b-93e0-4035-9bfc-7ce1bd3de6a9"
+  },
+  {
+   "id": "C2",
+   "label": "코스 퍼가기 — 탐색에서 내 일정으로",
+   "ok": true,
+   "detail": "https://dkdzlffptm-star.github.io/moaplan/#/plan/61929408-7407-4079-8272-f436122964fd"
+  },
+  {
+   "id": "D1",
+   "label": "설정 — 일정 백업 파일 저장",
+   "ok": true,
+   "detail": "moaplan-backup-2026-12-04.json"
+  }
+ ],
+ "consoleErrors": [
+  "Uncaught (in promise) TypeError: Failed to execute 'observe' on 'IntersectionObserver': parameter 1 is not of type 'Element'."
+ ]
+}

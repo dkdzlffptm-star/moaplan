@@ -208,6 +208,21 @@ function normalizeExpenseRow(row: Record<string, unknown>): Expense {
   return { ...exp, category: exp.category ?? 'etc' };
 }
 
+/** stash_boards 행 → 앱의 StashBoard (초대 미리보기 RPC 는 owner_name·item_count 를 더해 준다). */
+function normalizeBoardRow(row: Record<string, unknown>): StashBoard {
+  return {
+    id: String(row.id),
+    owner_id: String(row.owner_id ?? ''),
+    name: String(row.name ?? ''),
+    members: Array.isArray(row.members) ? (row.members as string[]) : [],
+    is_shared: Boolean(row.is_shared),
+    invite_slug: String(row.invite_slug ?? ''),
+    created_at: String(row.created_at ?? new Date().toISOString()),
+    owner_name: typeof row.owner_name === 'string' ? row.owner_name : undefined,
+    item_count: typeof row.item_count === 'number' ? row.item_count : undefined,
+  };
+}
+
 /** stash_items 행 → 앱의 StashItem (DB 는 likes_count, 앱은 likes 를 쓴다). */
 function normalizeStashRow(row: Record<string, unknown>): StashItem {
   return {
@@ -1129,19 +1144,54 @@ export const supabaseBackend: Backend = {
   async createBoard(input) {
     const me = await currentUserId();
     if (!me) throw new Error('로그인이 필요해요.');
+    const user = await mapUser();
+    const myName = (user?.name ?? '').trim() || '나';
+    const names = Array.from(new Set([myName, ...input.members.map((n) => n.trim())].filter(Boolean)));
     const { data, error } = await client()
       .from('stash_boards')
       .insert({
         owner_id: me,
         name: input.name.trim() || '새 공동 보드',
-        members: input.members,
-        is_shared: input.members.length > 1,
+        members: names,
+        is_shared: names.length > 1,
         invite_slug: slugify(input.name || 'board'),
       })
       .select('*')
       .single();
     if (error) throw error;
-    return data as StashBoard;
+    // 소유자도 멤버 행으로 남긴다(초대 수락 RPC 가 멤버 목록을 이름으로 맞출 때 기준).
+    const owner = data as StashBoard;
+    await client()
+      .from('stash_board_members')
+      .insert({ board_id: owner.id, user_id: me, role: 'owner' })
+      .then(({ error: memberError }) => {
+        // 정책·마이그레이션이 아직 없는 서버여도 보드 생성 자체는 성공으로 둔다(소유자 판정은 owner_id 로도 된다).
+        if (memberError) console.warn('stash_board_members insert skipped', memberError.message);
+      });
+    return owner;
+  },
+
+  async getBoardByInvite(slug) {
+    if (!slug || !slug.trim()) return null;
+    const { data, error } = await client().rpc('get_stash_board_by_invite', { p_slug: slug.trim() });
+    if (error) throw error;
+    const row = data as Record<string, unknown> | null;
+    if (!row || !row.id) return null;
+    return normalizeBoardRow(row);
+  },
+
+  async joinBoard(slug) {
+    if (!slug || !slug.trim()) return null;
+    const { data, error } = await client().rpc('join_stash_board', { p_slug: slug.trim() });
+    if (error) throw error;
+    const row = data as Record<string, unknown> | null;
+    if (!row || !row.id) return null;
+    return normalizeBoardRow(row);
+  },
+
+  async leaveBoard(boardId) {
+    const { error } = await client().rpc('leave_stash_board', { p_board_id: boardId });
+    if (error) throw error;
   },
 
   async listStashes(boardId) {

@@ -397,6 +397,10 @@ export interface StashBoard {
   is_shared: boolean;
   invite_slug: string;
   created_at: string;
+  /** 초대 미리보기에서만 내려오는 보드 주인 표시 이름 */
+  owner_name?: string;
+  /** 초대 미리보기에서만 내려오는 담긴 장소 수 */
+  item_count?: number;
 }
 
 /** 던져두기 보관함에 저장된 장소·링크 */

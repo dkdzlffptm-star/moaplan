@@ -1,7 +1,7 @@
 {
   "name": "moaplan",
   "private": true,
-  "version": "0.6.1",
+  "version": "0.6.2",
   "type": "module",
   "description": "모아플랜 - 일상과 여행 일정을 한곳에 모아 관리하는 모바일 퍼스트 플래너",
   "scripts": {
@@ -33,7 +33,10 @@
     "verify:automap": "node scripts/verify-auto-map.mjs",
     "verify:v10:a": "V10_PART=a node scripts/verify-v10-fixes.mjs",
     "verify:v10:b": "V10_PART=b node scripts/verify-v10-fixes.mjs",
-    "verify:v11": "node scripts/qa-v11.mjs"
+    "verify:v11": "node scripts/qa-v11.mjs",
+    "verify:stash": "node scripts/verify-stash-invite.mjs",
+    "audit:app": "node scripts/audit-app.mjs",
+    "audit:app2": "node scripts/audit-app2.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.6.3",

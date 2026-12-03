@@ -3,7 +3,7 @@ export type Route =
   | { name: 'plan'; id: string }
   | { name: 'share'; slug: string }
   | { name: 'me' }
-  | { name: 'stash' }
+  | { name: 'stash'; invite?: string }
   | { name: 'explore' }
   | { name: 'login' }
   | { name: 'legal'; doc: 'privacy' | 'terms' }
@@ -38,7 +38,7 @@ function toBrowserUrl(inner: string, search = '', hash = ''): string {
   return `${withBase('/')}#${inner}${search}${hash}`;
 }
 
-function fromPath(path: string): Route {
+function fromPath(path: string, params: URLSearchParams = new URLSearchParams()): Route {
   if (path.startsWith('/s/')) {
     const slug = path.slice(3).split('/')[0];
     if (slug) return { name: 'share', slug: decodeURIComponent(slug) };
@@ -48,7 +48,10 @@ function fromPath(path: string): Route {
     if (id) return { name: 'plan', id: decodeURIComponent(id) };
   }
   if (path === '/me') return { name: 'me' };
-  if (path === '/stash') return { name: 'stash' };
+  if (path === '/stash') {
+    const board = (params.get('board') || '').trim();
+    return { name: 'stash', invite: board || undefined };
+  }
   if (path === '/explore') return { name: 'explore' };
   if (path === '/login') return { name: 'login' };
   if (path === '/privacy') return { name: 'legal', doc: 'privacy' };
@@ -59,10 +62,14 @@ function fromPath(path: string): Route {
 
 export function parseLocation(): Route {
   const path = stripBase(window.location.pathname).replace(/\/+$/, '') || '/';
-  if (path !== '/') return fromPath(path);
-  // 서브패스 루트에서도 해시 경로(#/plan/xxx)를 그대로 받아 준다.
+  const search = new URLSearchParams(window.location.search);
+  if (path !== '/') return fromPath(path, search);
+  // 서브패스 루트에서도 해시 경로(#/plan/xxx, #/stash?board=xxx)를 그대로 받아 준다.
   const hash = window.location.hash.replace(/^#/, '');
-  if (hash.startsWith('/')) return fromPath(hash.replace(/\/+$/, '') || '/');
+  if (hash.startsWith('/')) {
+    const [hashPath, hashQuery = ''] = hash.split('?');
+    return fromPath(hashPath.replace(/\/+$/, '') || '/', new URLSearchParams(hashQuery));
+  }
   return { name: 'home' };
 }
 
@@ -113,6 +120,16 @@ export function shareUrl(slug: string, payload?: string): string {
   const base = `${window.location.origin}${withBase('/')}`;
   const search = payload ? `?d=${encodeURIComponent(payload)}` : '';
   return `${base}${search}#/s/${encodeURIComponent(slug)}`;
+}
+
+/**
+ * 공동보관함 초대 링크.
+ * GitHub Pages 하위 경로(/moaplan/)와 해시 라우팅을 그대로 지켜야 링크가 열린다.
+ * 예) https://dkdzlffptm-star.github.io/moaplan/#/stash?board=jeju-9f2c
+ */
+export function stashInviteUrl(slug: string): string {
+  const base = `${window.location.origin}${withBase('/')}`;
+  return `${base}#/stash?board=${encodeURIComponent(slug)}`;
 }
 
 /** 현재 주소에 담겨 온 공유 스냅샷 코드 (없으면 null). */

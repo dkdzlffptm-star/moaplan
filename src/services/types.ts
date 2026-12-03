@@ -219,6 +219,12 @@ export interface Backend {
   /** 커플·친구 공동 던져두기 보드 */
   listBoards(): Promise<StashBoard[]>;
   createBoard(input: CreateBoardInput): Promise<StashBoard>;
+  /** 초대 링크 미리보기 — 로그인하지 않아도 보드 이름·멤버·장소 수만 읽는다 */
+  getBoardByInvite(slug: string): Promise<StashBoard | null>;
+  /** 초대 수락 — 이 사용자를 보드 멤버로 등록하고 보드를 돌려준다(여러 번 눌러도 안전) */
+  joinBoard(slug: string): Promise<StashBoard | null>;
+  /** 초대받은 보드에서 나가기(보드 주인은 나갈 수 없다) */
+  leaveBoard(boardId: string): Promise<void>;
   listStashes(boardId?: string): Promise<StashItem[]>;
   addStash(input: AddStashInput): Promise<StashItem>;
   likeStash(id: string): Promise<number>;

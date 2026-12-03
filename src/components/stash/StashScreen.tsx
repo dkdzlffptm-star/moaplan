@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { BookmarkPlus, ChevronLeft, Heart, Map as MapIcon, MapPin, Plus, UserPlus, X } from 'lucide-react';
-import { db } from '../../services/db';
+import { BookmarkPlus, ChevronLeft, Copy, DoorOpen, Heart, Link2, Map as MapIcon, MapPin, Plus, Share2, UserPlus, X } from 'lucide-react';
+import { db, dataMode } from '../../services/db';
+import { supabase, supabaseEnabled } from '../../services/supabaseClient';
 import { useToast } from '../ui/Toast';
 import { Sheet } from '../ui/Sheet';
 import { Modal } from '../ui/Modal';
 import { BottomNav } from '../BottomNav';
-import { navigate } from '../../lib/router';
-import { CATEGORY_META, type ItemCategory, type StashBoard, type StashItem } from '../../types';
+import { navigate, stashInviteUrl } from '../../lib/router';
+import { CATEGORY_META, type AppUser, type ItemCategory, type StashBoard, type StashItem } from '../../types';
 import { copyText } from '../../lib/format';
 import { MapView } from '../map/MapView';
 import type { MapMarker } from '../map/LeafletMap';
@@ -30,7 +31,15 @@ function nextSaturday(): string {
   return addDays(todayISO(), add === 0 ? 7 : add);
 }
 
-export function StashScreen({ onBack }: { onBack: () => void }) {
+export function StashScreen({
+  onBack,
+  user,
+  inviteSlug,
+}: {
+  onBack: () => void;
+  user: AppUser;
+  inviteSlug?: string;
+}) {
   const tr = useTranslate();
   const toast = useToast();
   const [boards, setBoards] = useState<StashBoard[]>([]);
@@ -45,6 +54,14 @@ export function StashScreen({ onBack }: { onBack: () => void }) {
   const [loading, setLoading] = useState(true);
   const [creating, setCreating] = useState(false);
   const [moveTarget, setMoveTarget] = useState('');
+  /** 초대 링크로 들어온 보드 미리보기 */
+  const [invitePreview, setInvitePreview] = useState<StashBoard | null>(null);
+  const [inviteError, setInviteError] = useState('');
+  const [inviteLoading, setInviteLoading] = useState(Boolean(inviteSlug));
+  const [joining, setJoining] = useState(false);
+  /** 초대 링크를 보여 주는 시트 */
+  const [inviteBoard, setInviteBoard] = useState<StashBoard | null>(null);
+  const [leaveConfirm, setLeaveConfirm] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -62,6 +79,106 @@ export function StashScreen({ onBack }: { onBack: () => void }) {
   useEffect(() => {
     void load();
   }, [load]);
+
+  // 다른 사람이 보드에 장소를 담거나 멤버가 늘면 새로고침 없이 반영한다.
+  useEffect(() => {
+    const onFocus = () => void load();
+    window.addEventListener('focus', onFocus);
+    document.addEventListener('visibilitychange', onFocus);
+    return () => {
+      window.removeEventListener('focus', onFocus);
+      document.removeEventListener('visibilitychange', onFocus);
+    };
+  }, [load]);
+
+  useEffect(() => {
+    const client = supabase;
+    if (!supabaseEnabled || !client || !boardId) return;
+    const channel = client
+      .channel(`moaplan-stash-${boardId}`)
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'stash_items', filter: `board_id=eq.${boardId}` },
+        () => void load(),
+      )
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'stash_boards', filter: `id=eq.${boardId}` },
+        () => void load(),
+      )
+      .subscribe();
+    return () => {
+      void client.removeChannel(channel);
+    };
+  }, [boardId, load]);
+
+  /** 초대 링크(#/stash?board=slug)로 들어온 경우: 보드 미리보기를 읽어 수락 시트를 띄운다. */
+  useEffect(() => {
+    if (!inviteSlug) {
+      setInviteLoading(false);
+      return;
+    }
+    let alive = true;
+    setInviteLoading(true);
+    setInviteError('');
+    db.getBoardByInvite(inviteSlug)
+      .then((found) => {
+        if (!alive) return;
+        if (!found) {
+          setInviteError(tr('초대 링크를 찾을 수 없어요. 보낸 사람에게 새 링크를 받아 주세요.', 'This invite link was not found. Ask the sender for a new one.'));
+          return;
+        }
+        setInvitePreview(found);
+      })
+      .catch((error) => {
+        if (!alive) return;
+        setInviteError(error instanceof Error ? error.message : tr('초대를 불러오지 못했어요.', "Couldn't load the invite."));
+      })
+      .finally(() => {
+        if (alive) setInviteLoading(false);
+      });
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [inviteSlug]);
+
+  /** 초대 수락 — 멤버로 등록하고 그 보드를 연다. */
+  const acceptInvite = async () => {
+    if (!inviteSlug) return;
+    setJoining(true);
+    try {
+      const joined = await db.joinBoard(inviteSlug);
+      if (!joined) throw new Error(tr('초대를 찾을 수 없어요.', 'Invite not found.'));
+      await load();
+      setBoardId(joined.id);
+      setRegion('전체');
+      setInvitePreview(null);
+      navigate('/stash', { replace: true });
+      toast.show(tr(`'${joined.name}' 보관함에 참여했어요. 함께 장소를 담아 보세요!`, `Joined '${joined.name}'. Start saving places together!`), 'success');
+    } catch (error) {
+      toast.show(error instanceof Error ? error.message : tr('초대를 수락하지 못했어요.', "Couldn't accept the invite."), 'error');
+    } finally {
+      setJoining(false);
+    }
+  };
+
+  const openInvite = (board: StashBoard) => setInviteBoard(board);
+
+  const leaveBoard = async () => {
+    const board = boards.find((b) => b.id === boardId) ?? boards[0] ?? null;
+    if (!board) return;
+    try {
+      await db.leaveBoard(board.id);
+      setBoards((prev) => prev.filter((b) => b.id !== board.id));
+      setBoardId(null);
+      setLeaveConfirm(false);
+      toast.show(tr('보관함에서 나왔어요.', 'Left the stash board.'));
+      await load();
+    } catch (error) {
+      toast.show(error instanceof Error ? error.message : tr('나가지 못했어요.', "Couldn't leave the board."), 'error');
+    }
+  };
 
   const activeBoard = boards.find((b) => b.id === boardId) ?? boards[0] ?? null;
 
@@ -241,18 +358,28 @@ export function StashScreen({ onBack }: { onBack: () => void }) {
             <span className="min-w-0 truncate text-ink-mute">
               <strong className="text-ink" data-testid="stash-active-board">{activeBoard.name}</strong>
               <span className="mx-1 text-ink-faint">·</span>
-              {tr('멤버', 'Members')}: <strong className="text-ink">{activeBoard.members.join(', ')}</strong>
+              {tr('멤버', 'Members')}: <strong className="text-ink" data-testid="stash-board-members">{activeBoard.members.join(', ')}</strong>
             </span>
-            <button
-              type="button"
-              onClick={async () => {
-                const ok = await copyText(`${window.location.origin}/stash?board=${activeBoard.invite_slug}`);
-                toast.show(ok ? tr('공동 보드 초대 링크를 복사했어요!', 'Board invite link copied!') : tr('복사에 실패했어요.', "Couldn't copy."), ok ? 'success' : 'error');
-              }}
-              className="flex shrink-0 items-center gap-1 font-bold text-brand"
-            >
-              <UserPlus size={10} /> {tr('보드 초대', 'Invite')}
-            </button>
+            <div className="flex shrink-0 items-center gap-2">
+              {dataMode === 'supabase' && activeBoard.owner_id !== user.id && (
+                <button
+                  type="button"
+                  onClick={() => setLeaveConfirm(true)}
+                  className="flex items-center gap-1 font-bold text-ink-mute"
+                  data-testid="stash-leave-board"
+                >
+                  <DoorOpen size={10} /> {tr('나가기', 'Leave')}
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => openInvite(activeBoard)}
+                className="flex items-center gap-1 font-bold text-brand"
+                data-testid="stash-invite-open"
+              >
+                <UserPlus size={10} /> {tr('보드 초대', 'Invite')}
+              </button>
+            </div>
           </div>
         )}
 
@@ -498,14 +625,106 @@ export function StashScreen({ onBack }: { onBack: () => void }) {
       <NewBoardSheet
         open={boardOpen}
         onClose={() => setBoardOpen(false)}
+        myName={user.name}
         onSaved={async (board) => {
           setBoards((prev) => [...prev, board]);
           setBoardId(board.id);
           setBoardOpen(false);
           setRegion('전체');
           toast.show(tr(`'${board.name}' 보드를 만들었어요.`, `Created the '${board.name}' board.`), 'success');
+          // 만든 직후 바로 초대 링크를 보낼 수 있게 열어 준다(예전에는 링크가 어디 있는지도 몰랐다).
+          setInviteBoard(board);
         }}
       />
+
+      <InviteBoardSheet board={inviteBoard} onClose={() => setInviteBoard(null)} />
+
+      {/* 초대 링크로 들어온 사람 — 미리보기 후 수락 */}
+      <Sheet
+        open={Boolean(invitePreview) || Boolean(inviteError) || (inviteLoading && Boolean(inviteSlug))}
+        onClose={() => setInvitePreview(null)}
+        title={invitePreview ? tr(`${invitePreview.owner_name ?? '친구'}님의 보관함에 초대받았어요`, `You're invited to ${invitePreview.owner_name ?? 'a friend'}'s stash`) : tr('공동보관함 초대', 'Stash invite')}
+        subtitle={invitePreview ? tr('수락하면 함께 장소를 담고 코스를 만들 수 있어요.', 'Accept to save places and build courses together.') : undefined}
+        footer={
+          invitePreview ? (
+            boards.some((b) => b.id === invitePreview.id) ? (
+              <button
+                type="button"
+                className="btn-primary"
+                data-testid="stash-invite-open-board"
+                onClick={() => {
+                  setBoardId(invitePreview.id);
+                  setInvitePreview(null);
+                  navigate('/stash', { replace: true });
+                }}
+              >
+                {tr('보관함 열기', 'Open the stash')}
+              </button>
+            ) : (
+              <div className="flex gap-2">
+                <button type="button" className="btn-ghost flex-1" data-testid="stash-invite-later" onClick={() => setInvitePreview(null)}>
+                  {tr('나중에', 'Later')}
+                </button>
+                <button
+                  type="button"
+                  className="btn-primary flex-1"
+                  disabled={joining}
+                  data-testid="stash-invite-accept"
+                  onClick={() => void acceptInvite()}
+                >
+                  {joining ? tr('참여 중…', 'Joining…') : tr('초대 수락하고 함께 담기', 'Accept & join')}
+                </button>
+              </div>
+            )
+          ) : undefined
+        }
+      >
+        <div className="space-y-3 pb-3" data-testid="stash-invite-sheet">
+          {inviteLoading && <div className="h-16 animate-pulse rounded-2xl bg-[#F2F4F6]" />}
+          {inviteError && (
+            <div className="rounded-2xl border border-[#F5D3D3] bg-[#FFF5F5] p-4 text-center" data-testid="stash-invite-error">
+              <span className="text-[26px]">🔗</span>
+              <p className="mt-1 text-[12.5px] font-bold text-[#B23B3B]">{inviteError}</p>
+              <p className="mt-1 text-[11px] leading-relaxed text-[#8A5555]">
+                {tr('링크가 일부 잘렸거나 보드가 삭제됐을 수 있어요.', 'The link may be truncated, or the board was deleted.')}
+              </p>
+            </div>
+          )}
+          {invitePreview && (
+            <>
+              <div className="rounded-2xl border border-brand-200 bg-brand-50/60 p-3.5">
+                <p className="text-[14px] font-extrabold text-ink" data-testid="stash-invite-board-name">{invitePreview.name}</p>
+                <p className="mt-1 text-[11.5px] text-ink-soft">
+                  {tr('함께 담은 장소 {n}곳', '{n} places saved', { n: invitePreview.item_count ?? 0 })}
+                  <span className="mx-1 text-ink-faint">·</span>
+                  {tr('멤버', 'Members')}: {invitePreview.members.length > 0 ? invitePreview.members.join(', ') : tr('나 혼자', 'just me')}
+                </p>
+              </div>
+              <p className="px-1 text-[11px] leading-relaxed text-ink-mute">
+                {tr(
+                  '수락하면 이 보관함이 내 보관함 목록에 추가되고, 서로 담은 장소가 바로 보여요.',
+                  'Once you accept, this stash appears in your list and you see each other\'s places right away.',
+                )}
+              </p>
+            </>
+          )}
+        </div>
+      </Sheet>
+
+      <Modal open={leaveConfirm} onClose={() => setLeaveConfirm(false)} label={tr('보관함에서 나가기', 'Leave the stash board')}>
+        <h2 className="text-[17px] font-bold text-ink">{tr('이 보관함에서 나갈까요?', 'Leave this stash board?')}</h2>
+        <p className="mt-1 text-[12px] leading-relaxed text-ink-mute">
+          {tr('담긴 장소는 보드에 그대로 남고, 내 목록에서만 사라져요.', 'Saved places stay on the board; it just disappears from your list.')}
+        </p>
+        <div className="mt-4 flex gap-2">
+          <button type="button" className="btn-ghost flex-1" onClick={() => setLeaveConfirm(false)}>
+            {tr('취소', 'Cancel')}
+          </button>
+          <button type="button" className="flex-1 rounded-xl bg-[#D14343] py-3 text-[13.5px] font-bold text-white" onClick={() => void leaveBoard()} data-testid="stash-leave-confirm">
+            {tr('나가기', 'Leave')}
+          </button>
+        </div>
+      </Modal>
     </div>
   );
 }
@@ -644,25 +863,101 @@ function AddStashSheet({
   );
 }
 
+function InviteBoardSheet({ board, onClose }: { board: StashBoard | null; onClose: () => void }) {
+  const tr = useTranslate();
+  const toast = useToast();
+  const [copied, setCopied] = useState(false);
+  const link = board ? stashInviteUrl(board.invite_slug) : '';
+
+  useEffect(() => {
+    setCopied(false);
+  }, [board?.id]);
+
+  const copy = async () => {
+    const ok = await copyText(link);
+    setCopied(ok);
+    toast.show(
+      ok
+        ? tr('초대 링크를 복사했어요. 카톡·문자로 붙여넣어 보내세요!', 'Invite link copied — paste it into your chat app!')
+        : tr('복사에 실패했어요. 링크를 길게 눌러 직접 복사해 주세요.', "Couldn't copy. Press and hold the link to copy it."),
+      ok ? 'success' : 'error',
+    );
+  };
+
+  const share = async () => {
+    if (typeof navigator !== 'undefined' && navigator.share) {
+      try {
+        await navigator.share({
+          title: board?.name ?? tr('공동보관함 초대', 'Stash invite'),
+          text: tr(`'${board?.name ?? '공동보관함'}'에 함께 장소를 담아요!`, `Let's save places in '${board?.name ?? 'our stash'}' together!`),
+          url: link,
+        });
+        return;
+      } catch {
+        // 사용자가 공유 창을 닫은 경우에는 복사로 대신한다.
+      }
+    }
+    await copy();
+  };
+
+  return (
+    <Sheet
+      open={Boolean(board)}
+      onClose={onClose}
+      title={tr('보드 초대 링크', 'Board invite link')}
+      subtitle={tr('링크를 받은 사람은 로그인 후 바로 이 보관함에 참여할 수 있어요.', 'Anyone with this link can join the stash after signing in.')}
+      footer={
+        <div className="flex gap-2">
+          <button type="button" className="btn-ghost flex-1" onClick={() => void copy()} data-testid="stash-invite-copy">
+            <Copy size={15} /> {copied ? tr('복사됨', 'Copied') : tr('링크 복사', 'Copy link')}
+          </button>
+          <button type="button" className="btn-primary flex-1" onClick={() => void share()} data-testid="stash-invite-share">
+            <Share2 size={15} /> {tr('공유하기', 'Share')}
+          </button>
+        </div>
+      }
+    >
+      <div className="space-y-3 pb-3">
+        <div className="rounded-2xl border border-brand-200 bg-brand-50/60 p-3.5">
+          <p className="text-[13px] font-extrabold text-ink">{board?.name}</p>
+          <p className="mt-0.5 text-[11px] text-ink-soft">
+            {tr('멤버', 'Members')}: {board?.members?.length ? board.members.join(', ') : tr('나', 'me')}
+          </p>
+          <p className="mt-2 break-all rounded-xl bg-white px-2.5 py-2 text-[10.5px] leading-relaxed text-ink-soft" data-testid="stash-invite-link">
+            {link}
+          </p>
+        </div>
+        <p className="flex items-start gap-1.5 px-1 text-[11px] leading-relaxed text-ink-mute">
+          <Link2 size={13} className="mt-0.5 shrink-0 text-brand" />
+          {tr(
+            '링크를 받은 사람이 열어 수락하면 이 보관함이 그 사람 목록에 추가되고, 서로 담은 장소가 실시간으로 보여요.',
+            'When they open the link and accept, the stash is added to their list and both of you see new places live.',
+          )}
+        </p>
+      </div>
+    </Sheet>
+  );
+}
+
 function NewBoardSheet({
   open,
   onClose,
+  myName,
   onSaved,
 }: {
   open: boolean;
   onClose: () => void;
+  myName: string;
   onSaved: (board: StashBoard) => void;
 }) {
   const tr = useTranslate();
   const toast = useToast();
   const [name, setName] = useState('');
-  const [members, setMembers] = useState('');
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     if (!open) return;
     setName('');
-    setMembers('');
   }, [open]);
 
   const submit = async () => {
@@ -672,13 +967,10 @@ function NewBoardSheet({
     }
     setSaving(true);
     try {
-      const names = members
-        .split(',')
-        .map((x) => x.trim())
-        .filter(Boolean);
       const board = await db.createBoard({
         name: name.trim(),
-        members: names.length > 0 ? names : [tr('나', 'Me'), tr('친구', 'Friend')],
+        // 멤버는 초대 링크로 들어온 사람이 수락할 때 채워진다(이름을 직접 입력하면 계정 없는 유령 멤버가 생기던 문제를 덮었다).
+        members: [myName || tr('나', 'Me')],
       });
       onSaved(board);
     } catch (error) {
@@ -691,15 +983,23 @@ function NewBoardSheet({
   return (
     <Modal open={open} onClose={onClose} label={tr('새 공동 보드', 'New shared board')}>
       <h2 className="text-[17px] font-bold text-ink">{tr('새 공동 던져두기 보드', 'New shared board')}</h2>
-      <p className="mt-1 text-[12px] text-ink-mute">{tr('함께할 사람을 쉼표로 구분해 넣어 주세요.', 'Separate members with commas.')}</p>
-      <input className="input mt-3" placeholder={tr('보드 이름 (예: 제주 우정여행 보드)', 'Board name (e.g. Jeju trip)')} value={name} onChange={(e) => setName(e.target.value)} aria-label={tr('보드 이름', 'Board name')} />
-      <input className="input mt-2" placeholder={tr('멤버 (예: 민수, 수진, 태호)', 'Members (e.g. Minsu, Sujin)')} value={members} onChange={(e) => setMembers(e.target.value)} aria-label={tr('멤버', 'Members')} />
+      <p className="mt-1 text-[12px] leading-relaxed text-ink-mute">
+        {tr('보드를 만든 뒤 초대 링크를 보내면 함께 담을 수 있어요.', 'Create the board, then send the invite link to save places together.')}
+      </p>
+      <input
+        className="input mt-3"
+        placeholder={tr('보드 이름 (예: 제주 우정여행 보드)', 'Board name (e.g. Jeju trip)')}
+        value={name}
+        onChange={(e) => setName(e.target.value)}
+        aria-label={tr('보드 이름', 'Board name')}
+        data-testid="stash-board-name"
+      />
       <div className="mt-4 flex gap-2">
         <button type="button" className="btn-ghost flex-1" onClick={onClose}>
           {tr('취소', 'Cancel')}
         </button>
-        <button type="button" className="btn-primary flex-1" disabled={saving} onClick={submit}>
-          {tr('만들기', 'Create')}
+        <button type="button" className="btn-primary flex-1" disabled={saving} onClick={submit} data-testid="stash-board-create">
+          {saving ? tr('만드는 중…', 'Creating…') : tr('만들기', 'Create')}
         </button>
       </div>
     </Modal>

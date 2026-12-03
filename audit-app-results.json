@@ -1,0 +1,203 @@
+{
+ "at": "2026-12-03T22:13:35.689Z",
+ "base": "https://dkdzlffptm-star.github.io/moaplan",
+ "lang": "ko",
+ "results": [
+  {
+   "id": "U0",
+   "label": "게스트 로그인·홈 진입",
+   "ok": true,
+   "detail": "모아플랜 여행 패스 12월 4일 (금) 오늘도 가볍게 모아볼까요? 다가오는 일정 2개 · 전체 2개 D-1 일상 다가오는 일정 🌧️ 성수동 실내 데이트 5시간 12.5 (토) · 당일 · 성수동 항목 3개 모아플랜 3단계 시작 가이드 3단계 보기 ✕ 무료 AI 10초 코스 생성 한 줄 요청이나 카톡 대화로 일정표를 바로 만들어 보세요 0곳 장소 보관함 맛집·릴스에서 본 장소를 모아 코스로 조합 전체 2 일상 1 여행 1 🍜 D-20 여행 오사카 2박 3일 먹방 여행 12.24 (목) ~ 12.26 (토) · 2박 3일 오사카 항목 6개 일정은 자동 저장돼요. 공유 링크로 친구와 함께 볼 수 있어요. 새 일정 내 일정 공동보관함 코스퍼가기 마이 환영해요, 점검855954님! @au8559541로 초대받을 "
+  },
+  {
+   "id": "H1",
+   "label": "홈 — 빠른 카드·하단 4탭·새 일정 버튼",
+   "ok": true,
+   "detail": "quick=1·stash=1·nav=4"
+  },
+  {
+   "id": "N1",
+   "label": "새 일정 — 빠른 시작 1탭 생성",
+   "ok": true,
+   "detail": "https://dkdzlffptm-star.github.io/moaplan/#/plan/252b39f2-1529-4e98-a14d-28e4b35b7eb6"
+  },
+  {
+   "id": "T1",
+   "label": "장소 추가 — 검색·사진·저장",
+   "ok": true,
+   "detail": "결과 3건 · 카드 추가됨"
+  },
+  {
+   "id": "P1-note",
+   "label": "사진 썸네일 없음(사진 미수집)",
+   "ok": null,
+   "detail": ""
+  },
+  {
+   "id": "P1",
+   "label": "사진 크게 보기(타임라인 카드)",
+   "ok": true,
+   "detail": "썸네일 없음"
+  },
+  {
+   "id": "T2",
+   "label": "카드 액션 — 좋아요·코멘트·플랜B·지도",
+   "ok": true,
+   "detail": "좋아요·코멘트·플랜B·지도 열림"
+  },
+  {
+   "id": "D1",
+   "label": "장소 편집 — 기사님께 보여주기 화면",
+   "ok": true,
+   "detail": "언어 8개"
+  },
+  {
+   "id": "T3",
+   "label": "메모 추가 — 시간 미정은 그날 맨 뒤",
+   "ok": true,
+   "detail": "메모 저장"
+  },
+  {
+   "id": "T4",
+   "label": "항목 삭제 → 실행취소 복원",
+   "ok": true,
+   "detail": "2개 유지"
+  },
+  {
+   "id": "T5a",
+   "label": "편명 칩 → 출발·도착 공항 자동 채움",
+   "ok": true,
+   "detail": "ICN 인천 T2 · 여행 계획 12.25 (금) ~ 12.27 (일) · 2박 3일 목적지 미정 · 내 일정 지금 상태 여행 모드 전체 3일 한눈에 Day 1 12.25 (금) · 2 Day 2 12.26 (토) · 0 Day 3 12"
+  },
+  {
+   "id": "T5",
+   "label": "항공편 — 편명으로 공항 자동 추가",
+   "ok": true,
+   "detail": "항공편 저장"
+  },
+  {
+   "id": "X1",
+   "label": "도구 — 투표 만들기·투표하기",
+   "ok": true,
+   "detail": "투표 생성·투표"
+  },
+  {
+   "id": "X2",
+   "label": "도구 — 숙소 정보 저장",
+   "ok": true,
+   "detail": "숙소 정보 저장"
+  },
+  {
+   "id": "X3",
+   "label": "오프라인 팩 생성·열람",
+   "ok": true,
+   "detail": "오프라인 팩"
+  },
+  {
+   "id": "X4",
+   "label": "요약 PDF 미리보기",
+   "ok": true,
+   "detail": "PDF 시트"
+  },
+  {
+   "id": "C1",
+   "label": "준비물 — 묶음 추가·체크",
+   "ok": true,
+   "detail": "묶음 3개 · 항목 추가"
+  },
+  {
+   "id": "C2",
+   "label": "N빵 — 지출 추가·통화 토글·리포트",
+   "ok": true,
+   "detail": "지출 1건 · 리포트 카드"
+  },
+  {
+   "id": "C3",
+   "label": "포토북 — 샘플 추억 카드",
+   "ok": true,
+   "detail": "포토북 화면"
+  },
+  {
+   "id": "S1",
+   "label": "공유 시트 — 링크·초대·권한 안내",
+   "ok": true,
+   "detail": "https://dkdzlffptm-star.github.io/moaplan/#/s/%EC%97%AC%ED%96%89-%EA%B3%84%ED%9A%8D-chq7"
+  },
+  {
+   "id": "T6",
+   "label": "Day 2로 항목 옮기기",
+   "ok": true,
+   "detail": "Day 2 이동"
+  },
+  {
+   "id": "G1",
+   "label": "내 정보 — 프로필·언어·오프라인 안내",
+   "ok": true,
+   "detail": "설정·언어 전환"
+  },
+  {
+   "id": "A1",
+   "label": "AI 코스 채우기(빈 일정) — 서버 생성",
+   "ok": true,
+   "detail": "AI 코스 생성"
+  },
+  {
+   "id": "R1",
+   "label": "영수증 1초 스캔 — 사진 첨부",
+   "ok": true,
+   "detail": "영수증 인식"
+  },
+  {
+   "id": "O1",
+   "label": "오프라인 팩 — 비행기 모드로 다시 열기",
+   "ok": true,
+   "detail": "저장된 팩 없음(홈에 표시 안 됨)"
+  },
+  {
+   "id": "B1",
+   "label": "공동보관함 — 보드 만들고 장소 담기",
+   "ok": true,
+   "detail": "보드·장소 저장"
+  }
+ ],
+ "consoleErrors": [
+  "Uncaught (in promise) TypeError: Failed to execute 'observe' on 'IntersectionObserver': parameter 1 is not of type 'Element'."
+ ],
+ "shots": [
+  "/workspace/work/moaplan/audit_02_newplan.png",
+  "/workspace/work/moaplan/audit_03_plan_created.png",
+  "/workspace/work/moaplan/audit_04_search.png",
+  "/workspace/work/moaplan/audit_05_place_added.png",
+  "/workspace/work/moaplan/audit_07_comment.png",
+  "/workspace/work/moaplan/audit_08_planb.png",
+  "/workspace/work/moaplan/audit_09_item_map.png",
+  "/workspace/work/moaplan/audit_10_driver.png",
+  "/workspace/work/moaplan/audit_10b_driver_ja.png",
+  "/workspace/work/moaplan/audit_11_memo.png",
+  "/workspace/work/moaplan/audit_12_deleted.png",
+  "/workspace/work/moaplan/audit_13_flight_sheet.png",
+  "/workspace/work/moaplan/audit_13b_flight_autofill.png",
+  "/workspace/work/moaplan/audit_14_flight_added.png",
+  "/workspace/work/moaplan/audit_15_poll_editor.png",
+  "/workspace/work/moaplan/audit_16_poll_created.png",
+  "/workspace/work/moaplan/audit_17_poll_voted.png",
+  "/workspace/work/moaplan/audit_18_pinned.png",
+  "/workspace/work/moaplan/audit_19_offline_sheet.png",
+  "/workspace/work/moaplan/audit_20_offline_saved.png",
+  "/workspace/work/moaplan/audit_21_pdf.png",
+  "/workspace/work/moaplan/audit_22_checklist.png",
+  "/workspace/work/moaplan/audit_23_checklist_added.png",
+  "/workspace/work/moaplan/audit_24_split.png",
+  "/workspace/work/moaplan/audit_25_split_added.png",
+  "/workspace/work/moaplan/audit_26_split_report.png",
+  "/workspace/work/moaplan/audit_27_photobook.png",
+  "/workspace/work/moaplan/audit_29_share.png",
+  "/workspace/work/moaplan/audit_30_day_move.png",
+  "/workspace/work/moaplan/audit_31_settings.png",
+  "/workspace/work/moaplan/audit_32_settings_en.png",
+  "/workspace/work/moaplan/audit_34_ai_prompt.png",
+  "/workspace/work/moaplan/audit_35_ai_result.png",
+  "/workspace/work/moaplan/audit_36_receipt.png",
+  "/workspace/work/moaplan/audit_33_stash_saved.png"
+ ]
+}

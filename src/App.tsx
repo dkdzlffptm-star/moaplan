@@ -76,6 +76,21 @@ export default function App() {
     navigate(`/s/${encodeURIComponent(pending)}`);
   }, [user]);
 
+  // 공동보관함 초대 링크(#/stash?board=slug)를 로그인 전에 열었다면, 로그인 후 그 초대로 돌아온다.
+  useEffect(() => {
+    if (route.name === 'stash' && route.invite) {
+      sessionStorage.setItem('moaplan.pendingStashInvite', route.invite);
+    }
+  }, [route]);
+
+  useEffect(() => {
+    if (!user) return;
+    const pendingStash = sessionStorage.getItem('moaplan.pendingStashInvite');
+    if (!pendingStash) return;
+    sessionStorage.removeItem('moaplan.pendingStashInvite');
+    navigate(`/stash?board=${encodeURIComponent(pendingStash)}`);
+  }, [user]);
+
   const goHome = useCallback(() => {
     navigate('/');
     setRefreshKey((k) => k + 1);
@@ -142,7 +157,9 @@ export default function App() {
 
       {route.name === 'plan' && <PlanScreen planId={route.id} onBack={goHome} user={user} />}
 
-      {route.name === 'stash' && <StashScreen onBack={goHome} />}
+      {route.name === 'stash' && (
+        <StashScreen key={route.invite ?? 'stash'} onBack={goHome} user={user} inviteSlug={route.invite} />
+      )}
 
       {route.name === 'explore' && <ExploreScreen onBack={goHome} />}
 
