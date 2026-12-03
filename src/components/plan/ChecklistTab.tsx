@@ -89,7 +89,7 @@ export function ChecklistTab({ plan, onChanged }: { plan: Plan; onChanged: (plan
         </select>
         <input
           className="input flex-1"
-          placeholder="예) 여권, 상비약, 렌터카 예약"
+          placeholder="예) 여권, 상비약"
           value={text}
           maxLength={60}
           onChange={(e) => setText(e.target.value)}
@@ -124,12 +124,16 @@ export function ChecklistTab({ plan, onChanged }: { plan: Plan; onChanged: (plan
             <button
               type="button"
               onClick={() => persist(list.map((c) => (c.id === item.id ? { ...c, done: !c.done } : c)))}
-              className={`flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full border-2 transition-colors ${
-                item.done ? 'border-brand bg-brand text-white' : 'border-[#D5DCE4] bg-white'
-              }`}
+              className="-ml-2 flex h-11 w-11 shrink-0 items-center justify-center"
               aria-label={item.done ? `${item.text} 완료 취소` : `${item.text} 완료`}
             >
-              {item.done && <Check size={13} strokeWidth={3.2} />}
+              <span
+                className={`flex h-[22px] w-[22px] items-center justify-center rounded-full border-2 transition-colors ${
+                  item.done ? 'border-brand bg-brand text-white' : 'border-[#D5DCE4] bg-white'
+                }`}
+              >
+                {item.done && <Check size={13} strokeWidth={3.2} />}
+              </span>
             </button>
             <span className={`min-w-0 flex-1 truncate text-[13.5px] ${item.done ? 'text-ink-faint line-through' : 'font-medium text-ink'}`}>
               {item.text}
@@ -147,7 +151,7 @@ export function ChecklistTab({ plan, onChanged }: { plan: Plan; onChanged: (plan
             <button
               type="button"
               onClick={() => persist(list.filter((c) => c.id !== item.id))}
-              className="rounded-md p-1 text-ink-faint active:bg-[#F2F4F6]"
+              className="-mr-1.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-ink-faint active:bg-[#F2F4F6]"
               aria-label={`${item.text} 삭제`}
             >
               <Trash2 size={14} />

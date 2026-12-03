@@ -158,6 +158,14 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
   const dayRef = useRef(day);
   dayRef.current = day;
   const [subTab, setSubTab] = useState<SubTab>('timeline');
+  /** Day 탭 줄이 가로로 넘칠 때 오른쪽에 "더 있음" 페이드를 보여 주기 위한 상태 */
+  const dayStripRef = useRef<HTMLDivElement | null>(null);
+  const [dayStripHint, setDayStripHint] = useState(false);
+  const syncDayStrip = useCallback(() => {
+    const el = dayStripRef.current;
+    if (!el) return;
+    setDayStripHint(el.scrollWidth - el.clientWidth - el.scrollLeft > 8);
+  }, []);
   /** '전체' 보기 — 모든 Day를 한 표로 모아 본다(트랩플랜 '전체' 탭 벤치마킹). */
   const [allDays, setAllDays] = useState(false);
   const [showMap, setShowMap] = useState(true);
@@ -395,6 +403,24 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
   useEffect(() => {
     if (plan && day > days) setDay(days);
   }, [plan, day, days]);
+
+  // Day 탭 줄의 가로 넘침 여부를 다시 잰다(일차 수·탭·화면 폭이 바뀔 때).
+  // 일정 데이터·폰트가 늦게 도착해 폭이 바뀌는 경우가 있어 레이아웃 변화도 감시한다.
+  useEffect(() => {
+    const el = dayStripRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => syncDayStrip());
+    ro.observe(el);
+    const timers = [80, 400, 1200].map((ms) => window.setTimeout(syncDayStrip, ms));
+    el.addEventListener('scroll', syncDayStrip, { passive: true });
+    window.addEventListener('resize', syncDayStrip);
+    return () => {
+      ro.disconnect();
+      timers.forEach((t) => window.clearTimeout(t));
+      el.removeEventListener('scroll', syncDayStrip);
+      window.removeEventListener('resize', syncDayStrip);
+    };
+  }, [syncDayStrip, days, subTab, plan?.id, loading]);
 
   const dayItems = useMemo(
     () => items.filter((i) => i.day_index === day).sort(compareDayItems),
@@ -1421,7 +1447,10 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
             <ChevronLeft size={22} />
           </button>
           <div className="min-w-0 flex-1 px-0.5">
-            <h1 className="truncate text-[16px] font-extrabold tracking-tight text-ink">{plan.title}</h1>
+            {/* 긴 일정 제목도 두 줄까지 보여 준다 — 한 줄 자르면 어떤 여행인지 구분이 안 된다. */}
+            <h1 className="line-clamp-2 break-keep text-[16px] font-extrabold leading-tight tracking-tight text-ink">
+              {plan.title}
+            </h1>
             <p className="tnum truncate text-[11px] text-ink-mute">
               {formatRange(plan.start_date, plan.end_date)}
               {isGroup && (
@@ -1497,8 +1526,14 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
         </div>
       )}
 
+      {subTab === 'timeline' && (
       <div className="flex items-center gap-1 px-4 pb-1 pt-2">
-        <div className="no-scrollbar flex min-w-0 flex-1 items-center gap-1 overflow-x-auto">
+        <div className="relative flex min-w-0 flex-1 items-center">
+        <div
+          ref={dayStripRef}
+          onScroll={syncDayStrip}
+          className="no-scrollbar flex min-w-0 flex-1 items-center gap-1 overflow-x-auto"
+        >
         <button
           type="button"
           onClick={() => {
@@ -1549,6 +1584,14 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
           <Plus size={14} />
         </button>
         </div>
+        {/* 오른쪽에 더 볼 일자가 있다는 힌트 — 3일 넘는 일정에서 Day 칩이 잘려 보이던 문제 */}
+        {dayStripHint && (
+          <div
+            data-testid="day-strip-hint"
+            className="pointer-events-none absolute right-0 top-0 h-full w-8 rounded-r-box bg-gradient-to-l from-surface via-surface/80 to-transparent"
+          />
+        )}
+        </div>
         <button
           type="button"
           onClick={() => setBulkOpen(true)}
@@ -1558,6 +1601,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
           {t('timeline.bulk')}
         </button>
       </div>
+      )}
 
       <main className="flex-1 px-4 pb-[calc(env(safe-area-inset-bottom,0px)+92px)] pt-2">
         {subTab === 'timeline' && allDays && (

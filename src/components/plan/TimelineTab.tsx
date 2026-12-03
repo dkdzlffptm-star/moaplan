@@ -177,7 +177,7 @@ function SortableItem({
         } ${isDragging ? 'ring-2 ring-brand/40 shadow-lg' : ''}`}
         data-memo={simpleMemo ? 'true' : undefined}
       >
-        <div className="flex items-center gap-0.5">
+        <div className="flex flex-wrap items-center gap-0.5">
           <button
             type="button"
             className="drag-handle -ml-1.5 rounded-md p-1.5 text-ink-faint active:bg-[#F2F4F6]"
@@ -221,39 +221,40 @@ function SortableItem({
             <button
               type="button"
               onClick={() => actions.onOpenComments(item)}
-              className={`flex items-center gap-0.5 rounded-lg px-1.5 py-1 text-[11px] font-semibold ${
+              className={`flex min-h-[44px] min-w-[44px] items-center justify-center gap-0.5 rounded-lg px-1 text-[11px] font-semibold ${
                 commentCount > 0 ? 'text-ink-soft' : 'text-ink-faint'
               } active:bg-[#F7F8FA]`}
               aria-label={tr(`${item.title} 한 줄 코멘트`, `Comments on ${item.title}`)}
               data-testid="item-comment"
             >
-              <MessageCircle size={11} /> {commentCount > 0 ? commentCount : ''}
+              <MessageCircle size={12} /> {commentCount > 0 ? commentCount : ''}
             </button>
             <button
               type="button"
               onClick={() => actions.onLike(item)}
-              className="flex items-center gap-0.5 rounded-lg px-1.5 py-1 text-[11px] font-semibold text-ink-soft active:bg-[#F7F8FA]"
+              className="flex min-h-[44px] min-w-[44px] items-center justify-center gap-0.5 rounded-lg text-[11px] font-semibold text-ink-soft active:bg-[#F7F8FA]"
               aria-label={`${item.title} 좋아요`}
               data-testid="item-like"
             >
-              <Heart size={11} /> {item.likes}
-            </button>
-            <button
-              type="button"
-              onClick={() => onDelete(item)}
-              className="rounded-md p-1.5 text-ink-faint active:bg-[#FFF1F2] active:text-[#D14343]"
-              aria-label={`${item.title} 삭제`}
-              data-testid="timeline-item-delete"
-            >
-              <Trash2 size={12} />
+              <Heart size={12} /> {item.likes}
             </button>
             <button
               type="button"
               onClick={() => onEdit(item)}
-              className="rounded-md p-1.5 text-ink-faint active:bg-[#F2F4F6]"
+              className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-md text-ink-faint active:bg-[#F2F4F6]"
               aria-label={`${item.title} 수정`}
             >
-              <Pencil size={12} />
+              <Pencil size={13} />
+            </button>
+            {/* 삭제는 맨 끝에 둔다 — 좋아요·수정과 떨어져 있어야 스크롤 중 오터치가 줄어든다. */}
+            <button
+              type="button"
+              onClick={() => onDelete(item)}
+              className="-mr-1 flex min-h-[40px] min-w-[40px] items-center justify-center rounded-md text-ink-faint active:bg-[#FFF1F2] active:text-[#D14343]"
+              aria-label={`${item.title} 삭제`}
+              data-testid="timeline-item-delete"
+            >
+              <Trash2 size={13} />
             </button>
           </span>
         </div>
@@ -289,14 +290,14 @@ function SortableItem({
             <button
               type="button"
               onClick={() => actions.onOpenPlanB(item)}
-              className="flex min-h-[30px] items-center gap-1 rounded-lg bg-indigo-50 px-2 py-1 text-[11px] font-bold text-indigo-600"
+              className="flex min-h-[36px] items-center gap-1 rounded-lg bg-indigo-50 px-2.5 text-[11px] font-bold text-indigo-600"
             >
               <RefreshCw size={11} /> {t('timeline.planB')}
             </button>
             <button
               type="button"
               onClick={() => actions.onOpenItemMap(item)}
-              className="flex min-h-[30px] items-center gap-1 rounded-lg bg-[#F2F4F6] px-2 py-1 text-[11px] font-bold text-ink-soft"
+              className="flex min-h-[36px] items-center gap-1 rounded-lg bg-[#F2F4F6] px-2.5 text-[11px] font-bold text-ink-soft"
               data-testid="item-map-open"
               aria-label={tr(`${item.title} 지도로 보기`, `View ${item.title} on a map`)}
             >
@@ -305,7 +306,7 @@ function SortableItem({
             <button
               type="button"
               onClick={() => setMore((v) => !v)}
-              className="ml-auto flex min-h-[30px] items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold text-ink-faint active:bg-[#F7F8FA]"
+              className="ml-auto flex min-h-[40px] min-w-[40px] items-center justify-center gap-1 rounded-lg px-2 text-[11px] font-semibold text-ink-faint active:bg-[#F7F8FA]"
               aria-label={tr(`${item.title} 사진·바우처 열기`, `Photo and voucher for ${item.title}`)}
               aria-expanded={more}
               data-testid="item-more"

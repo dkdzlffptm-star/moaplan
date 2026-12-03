@@ -457,6 +457,8 @@ export function PlaceSheet({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               autoComplete="off"
+              // 시트를 열면 바로 칠 수 있게 — 검색창을 한 번 더 누르게 하지 않는다.
+              autoFocus
             />
           </div>
 

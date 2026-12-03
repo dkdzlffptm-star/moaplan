@@ -22,18 +22,36 @@ const body = {
 };
 
 const started = Date.now();
-const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${KEY}`, {
-  method: 'POST',
-  headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify(body),
-});
-const json = await res.json();
-if (!res.ok) {
-  console.error('HTTP', res.status, JSON.stringify(json).slice(0, 800));
+// 503(과부하)·429(분당 한도)는 잠깐 뒤 다시 시도한다. 모델이 thinking 토큰만 쓰고 빈 답을 주면 한 번 더.
+let json = null;
+let res = null;
+let text = '';
+for (let attempt = 1; attempt <= 6; attempt += 1) {
+  res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${KEY}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  json = await res.json();
+  if (!res.ok) {
+    console.error(`HTTP ${res.status} (try ${attempt})`, JSON.stringify(json).slice(0, 300));
+    if (res.status === 503 || res.status === 429) {
+      await new Promise((r) => setTimeout(r, 4000 * attempt));
+      continue;
+    }
+    process.exit(1);
+  }
+  const candTry = json.candidates?.[0];
+  text = (candTry?.content?.parts ?? []).map((p) => p.text ?? '').join('');
+  if (text.trim()) break;
+  console.error(`빈 응답 (try ${attempt}) finish=${candTry?.finishReason} tokens=${json.usageMetadata?.totalTokenCount}`);
+  await new Promise((r) => setTimeout(r, 2000));
+}
+if (!text.trim()) {
+  console.error('제미나이 응답이 비어 있습니다.');
   process.exit(1);
 }
 const cand = json.candidates?.[0];
-const text = (cand?.content?.parts ?? []).map((p) => p.text ?? '').join('');
 writeFileSync(path.isAbsolute(OUT) ? OUT : path.join(ROOT, OUT), text);
 console.log(
   `ok ${(Date.now() - started) / 1000}s model=${MODEL} finish=${cand?.finishReason} chars=${text.length} tokens=${json.usageMetadata?.totalTokenCount}`,

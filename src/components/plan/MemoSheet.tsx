@@ -132,6 +132,7 @@ export function MemoSheet({
             maxLength={80}
             onChange={(e) => setText(e.target.value)}
             data-testid="memo-text"
+            autoFocus
           />
           <div className="mt-1 flex items-center justify-between text-[10.5px] text-ink-faint">
             <span>{tr('간단히 한 줄이면 충분해요', 'One short line is enough')}</span>

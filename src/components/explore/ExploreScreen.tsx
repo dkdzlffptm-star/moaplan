@@ -328,7 +328,7 @@ export function ExploreScreen({ onBack }: { onBack: () => void }) {
           )}
         </div>
 
-        <div className="no-scrollbar mt-2 flex gap-1.5 overflow-x-auto pb-1">
+        <div className="mt-2 flex flex-wrap gap-1.5">
           {CATEGORY_FILTERS.map((item) => {
             const active = category === item.value;
             return (
@@ -351,7 +351,7 @@ export function ExploreScreen({ onBack }: { onBack: () => void }) {
         <div className="mt-1.5 space-y-1">
           <div className="flex items-center gap-1.5">
             <span className="w-[30px] shrink-0 text-[10px] font-bold text-ink-faint">{tr('기간', 'Length')}</span>
-            <div className="no-scrollbar flex gap-1 overflow-x-auto">
+            <div className="flex flex-1 flex-wrap gap-1">
               {DURATION_FILTERS.map((item) => {
                 const active = duration === item.value;
                 return (
@@ -361,7 +361,7 @@ export function ExploreScreen({ onBack }: { onBack: () => void }) {
                     onClick={() => setDuration(item.value)}
                     aria-pressed={active}
                     data-testid={`explore-duration-${item.value}`}
-                    className={`shrink-0 rounded-lg px-2 py-1 text-[10.5px] font-semibold ${
+                    className={`min-h-[36px] shrink-0 rounded-lg px-2.5 text-[11px] font-semibold ${
                       active ? 'bg-brand text-white' : 'bg-[#F2F4F6] text-ink-soft'
                     }`}
                   >
@@ -373,7 +373,7 @@ export function ExploreScreen({ onBack }: { onBack: () => void }) {
           </div>
           <div className="flex items-center gap-1.5">
             <span className="w-[30px] shrink-0 text-[10px] font-bold text-ink-faint">{tr('예산', 'Budget')}</span>
-            <div className="no-scrollbar flex gap-1 overflow-x-auto">
+            <div className="flex flex-1 flex-wrap gap-1">
               {BUDGET_FILTERS.map((item) => {
                 const active = !rangeActive && budget === item.value;
                 return (
@@ -386,7 +386,7 @@ export function ExploreScreen({ onBack }: { onBack: () => void }) {
                     }}
                     aria-pressed={active}
                     data-testid={`explore-budget-${item.value}`}
-                    className={`shrink-0 rounded-lg px-2 py-1 text-[10.5px] font-semibold ${
+                    className={`min-h-[36px] shrink-0 rounded-lg px-2.5 text-[11px] font-semibold ${
                       active ? 'bg-brand text-white' : 'bg-[#F2F4F6] text-ink-soft'
                     }`}
                   >
@@ -400,7 +400,7 @@ export function ExploreScreen({ onBack }: { onBack: () => void }) {
                 aria-pressed={rangeActive}
                 aria-expanded={rangeOpen}
                 data-testid="explore-budget-range-toggle"
-                className={`flex shrink-0 items-center gap-0.5 rounded-lg px-2 py-1 text-[10.5px] font-semibold ${
+                className={`flex min-h-[36px] shrink-0 items-center gap-0.5 rounded-lg px-2.5 text-[11px] font-semibold ${
                   rangeActive ? 'bg-brand text-white' : 'border border-[#E5E8EB] bg-white text-ink-soft'
                 }`}
               >

@@ -214,7 +214,7 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
   };
 
   return (
-    <div className="space-y-3 pb-4">
+    <div className="space-y-3 pb-24">
       <div className="card p-4">
         <div className="mb-1.5 flex items-center justify-between">
           <span className="text-[12px] font-extrabold text-ink">{tr('총 예산 대비 지출 현황', 'Spent vs budget')}</span>
@@ -526,7 +526,8 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
         </div>
       </button>
 
-      <div className="grid grid-cols-2 gap-2">
+      <div className="sticky bottom-[calc(env(safe-area-inset-bottom,0px)+62px)] z-20 -mx-4 border-t border-[#EEF1F5] bg-surface/95 px-4 py-2 backdrop-blur-md">
+        <div className="grid grid-cols-2 gap-2">
         <button
           type="button"
           onClick={() => {
@@ -555,6 +556,7 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
         >
           <Plus size={16} /> {tr('지출 추가', 'Add expense')}
         </button>
+        </div>
       </div>
 
       <div className="space-y-1.5">
@@ -1055,6 +1057,7 @@ function AddExpenseSheet({
               onChange={(e) => setAmount(e.target.value)}
               aria-label={currency === 'KRW' ? tr('원화 금액', 'Amount in KRW') : tr(`${currency} 현지 통화 금액`, `Amount in ${currency}`)}
               data-testid="exp-amount"
+              autoFocus
             />
           </div>
           {currency !== 'KRW' && rawValue > 0 && (
