@@ -171,8 +171,14 @@ try {
   );
   rec('S2', '시간 미정 장소는 그날 맨 뒤', rows[rows.length - 1]?.time === '미정', rows[rows.length - 1]?.time ?? '');
   await shot('01_after_add');
-  // 리포트용 대표 스크린샷(라이브 390×844)
+  // 리포트용 대표 스크린샷(라이브 390×844) — 목록 맨 위(09:00·11:00)가 보이게 올린다.
+  await page.locator('[data-item-id]').first().scrollIntoViewIfNeeded().catch(() => undefined);
+  await page.waitForTimeout(600);
   await page.screenshot({ path: path.join(ROOT, 'v21_time_sort.png'), timeout: 20000 }).catch(() => undefined);
+  // 아래쪽(15:00 → 미정)도 한 장 — 순서 전체를 두 장으로 남긴다.
+  await page.locator('[data-item-id]').last().scrollIntoViewIfNeeded().catch(() => undefined);
+  await page.waitForTimeout(600);
+  await page.screenshot({ path: path.join(ROOT, 'v21_time_sort_tail.png'), timeout: 20000 }).catch(() => undefined);
 
   // 15:00 → 08:00 으로 수정
   const target = page.locator('[data-item-id]', { hasText: '장소15시' }).first();
@@ -248,7 +254,7 @@ try {
     }
   }
 
-  const realErrors = consoleErrors.filter((line) => !/RefererNotAllowed|Google Maps JavaScript API|maps.googleapis/.test(line));
+  const realErrors = consoleErrors.filter((line) => !/RefererNotAllowed|Google Maps JavaScript API|maps.googleapis|Maps Demo Key limit/.test(line));
   rec('X1', '콘솔 에러 없음(지도 키 리퍼러 경고 제외)', realErrors.length === 0, realErrors.slice(0, 2).join(' / '));
 } catch (error) {
   rec('ERR', '실행 오류', false, error instanceof Error ? error.message.split('\n')[0] : String(error));

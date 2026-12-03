@@ -86,9 +86,41 @@ async function closeSheet() {
   }
 }
 
+async function openSheet(testid) {
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    await page.getByTestId(testid).click({ timeout: 10000 }).catch(() => undefined);
+    await page.waitForTimeout(700);
+    if (await page.getByRole('dialog').count()) return true;
+  }
+  return false;
+}
+
+/** 라이브는 저장 뒤 목록을 다시 받아오는 데 시간이 걸린다 — 화면에 반영될 때까지 기다린다. */
+async function waitRowTime(title, expected) {
+  for (let i = 0; i < 16; i += 1) {
+    const row = (await readRows()).find((r) => r.title === title);
+    if (row && row.time === (expected || '미정')) return true;
+    await page.waitForTimeout(350);
+  }
+  return false;
+}
+
+async function waitRowTitle(title) {
+  for (let i = 0; i < 16; i += 1) {
+    if ((await readRows()).some((r) => r.title === title)) return true;
+    await page.waitForTimeout(350);
+  }
+  return false;
+}
+
+async function waitToast() {
+  // 저장이 끝나면 토스트가 뜬다 — 서버가 느린 라이브에서도 여기서 기다린다.
+  await page.locator('[role="status"]').first().waitFor({ timeout: 15000 }).catch(() => undefined);
+  await page.waitForTimeout(500);
+}
+
 async function openPlaceForm(title, opts = {}) {
-  await page.getByTestId('timeline-add-place').click({ timeout: 12000 });
-  await page.waitForTimeout(750);
+  await openSheet('timeline-add-place');
   await page.locator('input[placeholder*="장소명"]').first().fill(title);
   await page.waitForTimeout(600);
   await page.getByRole('button', { name: /내 장소로 직접 입력/ }).first().click({ timeout: 8000 });
@@ -109,7 +141,7 @@ async function openPlaceForm(title, opts = {}) {
 
 async function savePlace({ keepOpen = false } = {}) {
   await page.getByRole('button', { name: /이 장소 추가/ }).last().click({ timeout: 10000 });
-  await page.waitForTimeout(1800);
+  await waitToast();
   if (!keepOpen) await closeSheet();
   await page.waitForTimeout(600);
 }
@@ -117,23 +149,26 @@ async function savePlace({ keepOpen = false } = {}) {
 async function addPlace(title, time) {
   await openPlaceForm(title, { time });
   await savePlace();
+  await waitRowTitle(title);
 }
 
 async function addMemo(text, time) {
-  await page.getByTestId('timeline-add-memo').click({ timeout: 12000 });
+  await openSheet('timeline-add-memo');
   await page.getByTestId('memo-text').fill(text);
   if (time) {
     await page.getByTestId('memo-anytime').click({ timeout: 6000 });
     await page.getByTestId('memo-time').fill(time);
   }
   await page.getByTestId('memo-save').click({ timeout: 8000 });
-  await page.waitForTimeout(1900);
+  await waitToast();
+  await waitRowTitle(text);
 }
 
 /** 카드의 수정 창을 열어 시간을 바꾼다. time='' 이면 미정으로. */
 async function editTime(title, time) {
   const card = page.locator('[data-item-id]', { hasText: title }).first();
-  await card.locator('button[aria-label$="수정"]').first().click({ timeout: 8000 });
+  await card.locator('button[aria-label$="수정"]').first().click({ timeout: 10000 });
+  await page.getByRole('dialog').first().waitFor({ timeout: 10000 }).catch(() => undefined);
   await page.waitForTimeout(900);
   const isMemo = (await page.getByTestId('memo-time').count()) > 0 || /메모 수정/.test(await page.getByRole('dialog').innerText().catch(() => ''));
   if (isMemo) {
@@ -157,7 +192,8 @@ async function editTime(title, time) {
     }
     await page.getByRole('button', { name: /수정 완료/ }).click({ timeout: 8000 });
   }
-  await page.waitForTimeout(2000);
+  await waitToast();
+  await waitRowTime(title, time);
 }
 
 try {
@@ -357,7 +393,8 @@ try {
   // 저장 중(disabled) 상태에서 한 번 더 누른다 — 두 번 저장되면 안 된다.
   await page.waitForTimeout(70);
   await saveBtn.click({ force: true, timeout: 1200 }).catch(() => undefined);
-  await page.waitForTimeout(2600);
+  await waitToast();
+  await waitRowTitle('P연타');
   await closeSheet();
   // 시트가 닫히며 두 번째 클릭이 하단 탭에 닿을 수 있다 — 타임라인으로 돌아온다.
   await page.getByTestId('plan-subtab-timeline').click({ timeout: 8000 }).catch(() => undefined);
@@ -444,7 +481,7 @@ try {
   );
   await shot('06_final');
 
-  const realErrors = consoleErrors.filter((line) => !/RefererNotAllowed|Google Maps JavaScript API|maps.googleapis/.test(line));
+  const realErrors = consoleErrors.filter((line) => !/RefererNotAllowed|Google Maps JavaScript API|maps.googleapis|Maps Demo Key limit/.test(line));
   rec('X1', '콘솔 에러 없음(지도 키 경고 제외)', realErrors.length === 0, realErrors.slice(0, 3).join(' / '));
 } catch (error) {
   rec('ERR', '실행 오류', false, error instanceof Error ? error.message.split('\n')[0] : String(error));

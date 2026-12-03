@@ -171,7 +171,7 @@ try {
     rec('U5', "'미정'을 누르면 수정 창", false, '미정 카드 없음');
   }
 
-  const realErrors = consoleErrors.filter((line) => !/RefererNotAllowed|Google Maps JavaScript API|maps.googleapis/.test(line));
+  const realErrors = consoleErrors.filter((line) => !/RefererNotAllowed|Google Maps JavaScript API|maps.googleapis|Maps Demo Key limit/.test(line));
   rec('X1', '콘솔 에러 없음(지도 키 경고 제외)', realErrors.length === 0, realErrors.slice(0, 2).join(' / '));
 } catch (error) {
   rec('ERR', '실행 오류', false, error instanceof Error ? error.message.split('\n')[0] : String(error));
