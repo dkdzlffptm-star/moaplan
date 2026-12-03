@@ -502,7 +502,7 @@ export function SettingsScreen({
             }
           />
           <Divider />
-          <MenuRow icon={<Info size={17} />} label={t('me.appVersion')} value="0.6.2 (v21.2)" onClick={() => undefined} />
+          <MenuRow icon={<Info size={17} />} label={t('me.appVersion')} value="0.6.3 (v21.3)" onClick={() => undefined} />
         </section>
 
         <section className="card overflow-hidden">

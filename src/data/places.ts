@@ -1,4 +1,5 @@
 import type { ItemCategory } from '../types';
+import { findDestination } from './destinations';
 
 export interface PlaceResult {
   id: string;
@@ -84,16 +85,25 @@ export const AREA_CENTERS: Record<string, { lat: number; lng: number; zoom: numb
 
 const OVERSEAS_KEYWORDS = ['오사카', '도쿄', '파리', '방콕', '다낭', '후쿠오카', '교토', '베트남', '태국', '일본', '프랑스', '하와이', '싱가포르'];
 
-/** 목적지 문자열로 지도 중심을 추정한다. 모르는 곳이면 서울. */
+/**
+ * 목적지 문자열로 지도 중심을 추정한다.
+ * 새 일정에서 고른 나라·도시 사전(`data/destinations.ts`)의 좌표를 먼저 쓰고,
+ * 사전에 없는 곳은 예전처럼 화면에 있던 지역 이름으로, 그래도 모르면 서울.
+ */
 export function areaCenter(destination: string): { lat: number; lng: number; zoom: number } {
   const text = destination || '';
+  const known = findDestination(text);
+  if (known) return { lat: known.lat, lng: known.lng, zoom: known.zoom };
   for (const [key, value] of Object.entries(AREA_CENTERS)) {
     if (text.includes(key)) return value;
   }
   return AREA_CENTERS['서울'];
 }
 
+/** 나라·도시 사전이 아는 곳이면 그 판정을, 모르면 예전 키워드 사전을 쓴다. */
 export function isOverseas(destination: string): boolean {
+  const known = findDestination(destination);
+  if (known) return known.scope === 'overseas';
   return OVERSEAS_KEYWORDS.some((word) => (destination || '').includes(word));
 }
 

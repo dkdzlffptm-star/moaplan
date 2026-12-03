@@ -1,0 +1,339 @@
+/**
+ * 나라·도시 사전 — 새 일정에서 목적지를 고를 때 쓰는 한 곳.
+ *
+ * 목적지 문자열 하나로 아래가 **서로 어긋나지 않게** 함께 정해지도록 모아 둔다.
+ *   - 국내/해외 판별 (`data/places.ts` isOverseas · areaCenter 가 이 사전을 먼저 본다)
+ *   - 기본 통화 (`lib/planCurrency.ts` 가 이 사전을 먼저 본다 · `types.ts` CURRENCY_RATES)
+ *   - 지도 중심·확대 (`areaCenter`) → 해외 장소 검색의 중심 좌표(`lib/overseasSearch.ts`)
+ *   - 기사님 화면 기본 언어 (`lib/i18n.ts` DRIVER_LANGS)
+ *   - 도착 공항 기본값 (`lib/airports.ts` 코드)
+ *
+ * 이전에는 해외 키워드가 12개뿐이라 '타이베이'·'뉴욕' 같은 목적지가 국내로 판정돼
+ * 카카오맵이 열리고 통화도 KRW 로 남는 문제가 있었다. 그래서 인기 목적지를 좌표까지 적어 둔다.
+ */
+export type DestinationScope = 'domestic' | 'overseas';
+
+/** 기사님 화면 현지어 코드 (`lib/i18n.ts` DriverLang 과 같은 값) */
+export type DestinationLang = 'ko' | 'en' | 'ja' | 'zh-TW' | 'zh-CN' | 'vi' | 'th' | 'id';
+
+export interface TripDestination {
+  id: string;
+  scope: DestinationScope;
+  /** 나라 (국내는 '대한민국') */
+  country: string;
+  countryEn: string;
+  /** 도시 */
+  city: string;
+  cityEn: string;
+  /** 일정에 저장하는 목적지 문자열 — 국내 '제주', 해외 '일본 오사카' */
+  label: string;
+  currency: string;
+  lat: number;
+  lng: number;
+  zoom: number;
+  /** 기사님께 보여주기 기본 언어 */
+  driverLang: DestinationLang;
+  /** 도착 공항 기본값 (IATA, `lib/airports.ts`) — 없는 도시는 비운다 */
+  airport?: string;
+  /** 국기 이모지 */
+  flag: string;
+  /** 새 일정 화면 인기 칩에 노출 */
+  popular?: boolean;
+  /** 검색 별칭 (한글·영문) */
+  aliases?: string[];
+}
+
+const KR = { country: '대한민국', countryEn: 'South Korea', scope: 'domestic' as const, currency: 'KRW', driverLang: 'ko' as const, flag: '🇰🇷' };
+
+function domestic(
+  id: string,
+  city: string,
+  cityEn: string,
+  lat: number,
+  lng: number,
+  zoom: number,
+  extra: Partial<TripDestination> = {},
+): TripDestination {
+  return { ...KR, id, city, cityEn, label: city, lat, lng, zoom, ...extra };
+}
+
+function overseas(
+  id: string,
+  country: string,
+  countryEn: string,
+  city: string,
+  cityEn: string,
+  data: {
+    lat: number;
+    lng: number;
+    zoom?: number;
+    currency: string;
+    driverLang: DestinationLang;
+    airport?: string;
+    flag: string;
+    popular?: boolean;
+    aliases?: string[];
+  },
+): TripDestination {
+  return {
+    id,
+    scope: 'overseas',
+    country,
+    countryEn,
+    city,
+    cityEn,
+    label: `${country} ${city}`,
+    zoom: data.zoom ?? 12,
+    ...data,
+  };
+}
+
+export const DESTINATIONS: TripDestination[] = [
+  /* ───────────────────────────── 국내 */
+  domestic('seoul', '서울', 'Seoul', 37.5665, 126.978, 12, { airport: 'GMP', popular: true }),
+  domestic('busan', '부산', 'Busan', 35.1796, 129.0756, 12, { airport: 'PUS', popular: true }),
+  domestic('jeju', '제주', 'Jeju', 33.4996, 126.5312, 10, { airport: 'CJU', popular: true }),
+  domestic('gangneung', '강릉', 'Gangneung', 37.7519, 128.8761, 11, { popular: true }),
+  domestic('gyeongju', '경주', 'Gyeongju', 35.8562, 129.2247, 11, { popular: true }),
+  domestic('yeosu', '여수', 'Yeosu', 34.7604, 127.6622, 12, { popular: true }),
+  domestic('yangyang', '양양', 'Yangyang', 38.0754, 128.619, 10),
+  domestic('jeonju', '전주', 'Jeonju', 35.8242, 127.148, 12),
+  domestic('daegu', '대구', 'Daegu', 35.8714, 128.6014, 12, { airport: 'TAE' }),
+  domestic('incheon', '인천', 'Incheon', 37.4563, 126.7052, 12, { airport: 'ICN' }),
+  domestic('suwon', '수원', 'Suwon', 37.2636, 127.0286, 12),
+  domestic('cheongju', '청주', 'Cheongju', 36.6424, 127.489, 12, { airport: 'CJJ' }),
+  domestic('gwangju', '광주', 'Gwangju', 35.1595, 126.8526, 12, { airport: 'KWJ' }),
+  domestic('chuncheon', '춘천', 'Chuncheon', 37.8813, 127.73, 12),
+  domestic('pohang', '포항', 'Pohang', 36.019, 129.3435, 12),
+  domestic('geoje', '거제', 'Geoje', 34.8806, 128.6211, 11),
+
+  /* ───────────────────────────── 일본 */
+  overseas('tokyo', '일본', 'Japan', '도쿄', 'Tokyo', {
+    lat: 35.6812, lng: 139.7671, zoom: 11, currency: 'JPY', driverLang: 'ja', airport: 'NRT', flag: '🇯🇵', popular: true,
+    aliases: ['동경', '시부야', '신주쿠', '아사쿠사'],
+  }),
+  overseas('osaka', '일본', 'Japan', '오사카', 'Osaka', {
+    lat: 34.6937, lng: 135.5023, currency: 'JPY', driverLang: 'ja', airport: 'KIX', flag: '🇯🇵', popular: true,
+    aliases: ['난바', '도톤보리', '우메다'],
+  }),
+  overseas('fukuoka', '일본', 'Japan', '후쿠오카', 'Fukuoka', {
+    lat: 33.5904, lng: 130.4017, currency: 'JPY', driverLang: 'ja', airport: 'FUK', flag: '🇯🇵', popular: true,
+    aliases: ['하카타', '텐진'],
+  }),
+  overseas('sapporo', '일본', 'Japan', '삿포로', 'Sapporo', {
+    lat: 43.0618, lng: 141.3545, zoom: 11, currency: 'JPY', driverLang: 'ja', airport: 'CTS', flag: '🇯🇵',
+  }),
+  overseas('okinawa', '일본', 'Japan', '오키나와', 'Okinawa', {
+    lat: 26.2124, lng: 127.6809, zoom: 11, currency: 'JPY', driverLang: 'ja', airport: 'OKA', flag: '🇯🇵',
+    aliases: ['나하'],
+  }),
+  overseas('kyoto', '일본', 'Japan', '교토', 'Kyoto', {
+    lat: 35.0116, lng: 135.7681, currency: 'JPY', driverLang: 'ja', airport: 'KIX', flag: '🇯🇵',
+  }),
+  overseas('nagoya', '일본', 'Japan', '나고야', 'Nagoya', {
+    lat: 35.1815, lng: 136.9066, currency: 'JPY', driverLang: 'ja', airport: 'NGO', flag: '🇯🇵',
+  }),
+  overseas('hiroshima', '일본', 'Japan', '히로시마', 'Hiroshima', {
+    lat: 34.3853, lng: 132.4553, currency: 'JPY', driverLang: 'ja', airport: 'HIJ', flag: '🇯🇵',
+  }),
+
+  /* ───────────────────────────── 베트남 */
+  overseas('danang', '베트남', 'Vietnam', '다낭', 'Da Nang', {
+    lat: 16.0544, lng: 108.2022, currency: 'VND', driverLang: 'vi', airport: 'DAD', flag: '🇻🇳', popular: true,
+    aliases: ['호이안'],
+  }),
+  overseas('nhatrang', '베트남', 'Vietnam', '나트랑', 'Nha Trang', {
+    lat: 12.2388, lng: 109.1967, currency: 'VND', driverLang: 'vi', airport: 'CXR', flag: '🇻🇳', popular: true,
+  }),
+  overseas('hanoi', '베트남', 'Vietnam', '하노이', 'Hanoi', {
+    lat: 21.0278, lng: 105.8342, currency: 'VND', driverLang: 'vi', airport: 'HAN', flag: '🇻🇳',
+  }),
+  overseas('hochiminh', '베트남', 'Vietnam', '호치민', 'Ho Chi Minh', {
+    lat: 10.8231, lng: 106.6297, currency: 'VND', driverLang: 'vi', airport: 'SGN', flag: '🇻🇳',
+    aliases: ['사이공'],
+  }),
+  overseas('phuquoc', '베트남', 'Vietnam', '푸꾸옥', 'Phu Quoc', {
+    lat: 10.2899, lng: 103.984, currency: 'VND', driverLang: 'vi', airport: 'PQC', flag: '🇻🇳',
+  }),
+
+  /* ───────────────────────────── 태국 */
+  overseas('bangkok', '태국', 'Thailand', '방콕', 'Bangkok', {
+    lat: 13.7563, lng: 100.5018, zoom: 11, currency: 'THB', driverLang: 'th', airport: 'BKK', flag: '🇹🇭', popular: true,
+  }),
+  overseas('phuket', '태국', 'Thailand', '푸켓', 'Phuket', {
+    lat: 7.8804, lng: 98.3923, currency: 'THB', driverLang: 'th', airport: 'HKT', flag: '🇹🇭',
+  }),
+  overseas('chiangmai', '태국', 'Thailand', '치앙마이', 'Chiang Mai', {
+    lat: 18.7883, lng: 98.9853, currency: 'THB', driverLang: 'th', airport: 'CNX', flag: '🇹🇭',
+  }),
+
+  /* ───────────────────────────── 대만·중화권 */
+  overseas('taipei', '대만', 'Taiwan', '타이베이', 'Taipei', {
+    lat: 25.033, lng: 121.5654, currency: 'TWD', driverLang: 'zh-TW', airport: 'TPE', flag: '🇹🇼', popular: true,
+    aliases: ['台北', '시먼딩', '지우펀'],
+  }),
+  overseas('kaohsiung', '대만', 'Taiwan', '가오슝', 'Kaohsiung', {
+    lat: 22.6273, lng: 120.3014, currency: 'TWD', driverLang: 'zh-TW', airport: 'KHH', flag: '🇹🇼',
+  }),
+  overseas('hongkong', '홍콩', 'Hong Kong', '홍콩', 'Hong Kong', {
+    lat: 22.3193, lng: 114.1694, currency: 'HKD', driverLang: 'zh-TW', airport: 'HKG', flag: '🇭🇰', popular: true,
+    aliases: ['홍콩섬', '카우룽'],
+  }),
+  overseas('macau', '마카오', 'Macau', '마카오', 'Macau', {
+    lat: 22.1987, lng: 113.5439, currency: 'HKD', driverLang: 'zh-TW', airport: 'MFM', flag: '🇲🇴',
+  }),
+  overseas('shanghai', '중국', 'China', '상하이', 'Shanghai', {
+    lat: 31.2304, lng: 121.4737, zoom: 11, currency: 'CNY', driverLang: 'zh-CN', flag: '🇨🇳',
+  }),
+  overseas('beijing', '중국', 'China', '베이징', 'Beijing', {
+    lat: 39.9042, lng: 116.4074, zoom: 11, currency: 'CNY', driverLang: 'zh-CN', flag: '🇨🇳',
+  }),
+  overseas('qingdao', '중국', 'China', '칭다오', 'Qingdao', {
+    lat: 36.0671, lng: 120.3826, currency: 'CNY', driverLang: 'zh-CN', flag: '🇨🇳',
+  }),
+
+  /* ───────────────────────────── 동남아시아 */
+  overseas('singapore', '싱가포르', 'Singapore', '싱가포르', 'Singapore', {
+    lat: 1.3521, lng: 103.8198, currency: 'SGD', driverLang: 'en', airport: 'SIN', flag: '🇸🇬', popular: true,
+  }),
+  overseas('bali', '인도네시아', 'Indonesia', '발리', 'Bali', {
+    lat: -8.6705, lng: 115.2126, zoom: 11, currency: 'IDR', driverLang: 'id', airport: 'DPS', flag: '🇮🇩', popular: true,
+    aliases: ['덴파사르'],
+  }),
+  overseas('kotakinabalu', '말레이시아', 'Malaysia', '코타키나발루', 'Kota Kinabalu', {
+    lat: 5.9804, lng: 116.0735, currency: 'MYR', driverLang: 'en', airport: 'BKI', flag: '🇲🇾',
+    aliases: ['코타키나바루'],
+  }),
+  overseas('kualalumpur', '말레이시아', 'Malaysia', '쿠알라룸푸르', 'Kuala Lumpur', {
+    lat: 3.139, lng: 101.6869, currency: 'MYR', driverLang: 'en', airport: 'KUL', flag: '🇲🇾',
+  }),
+  overseas('cebu', '필리핀', 'Philippines', '세부', 'Cebu', {
+    lat: 10.3157, lng: 123.8854, currency: 'PHP', driverLang: 'en', airport: 'CEB', flag: '🇵🇭', popular: true,
+  }),
+  overseas('boracay', '필리핀', 'Philippines', '보라카이', 'Boracay', {
+    lat: 11.9674, lng: 121.9248, currency: 'PHP', driverLang: 'en', airport: 'MPH', flag: '🇵🇭',
+  }),
+  overseas('manila', '필리핀', 'Philippines', '마닐라', 'Manila', {
+    lat: 14.5995, lng: 120.9842, currency: 'PHP', driverLang: 'en', airport: 'MNL', flag: '🇵🇭',
+  }),
+
+  /* ───────────────────────────── 미주·태평양 */
+  overseas('newyork', '미국', 'United States', '뉴욕', 'New York', {
+    lat: 40.7128, lng: -74.006, zoom: 11, currency: 'USD', driverLang: 'en', airport: 'JFK', flag: '🇺🇸', popular: true,
+  }),
+  overseas('la', '미국', 'United States', '로스앤젤레스', 'Los Angeles', {
+    lat: 34.0522, lng: -118.2437, zoom: 11, currency: 'USD', driverLang: 'en', airport: 'LAX', flag: '🇺🇸',
+    aliases: ['엘에이', 'LA'],
+  }),
+  overseas('sanfrancisco', '미국', 'United States', '샌프란시스코', 'San Francisco', {
+    lat: 37.7749, lng: -122.4194, currency: 'USD', driverLang: 'en', airport: 'SFO', flag: '🇺🇸',
+  }),
+  overseas('hawaii', '미국', 'United States', '하와이', 'Hawaii', {
+    lat: 21.3069, lng: -157.8583, zoom: 11, currency: 'USD', driverLang: 'en', flag: '🇺🇸',
+    aliases: ['호놀룰루', 'honolulu'],
+  }),
+  overseas('lasvegas', '미국', 'United States', '라스베가스', 'Las Vegas', {
+    lat: 36.1699, lng: -115.1398, zoom: 11, currency: 'USD', driverLang: 'en', flag: '🇺🇸',
+  }),
+  overseas('guam', '미국', 'United States', '괌', 'Guam', {
+    lat: 13.4443, lng: 144.7937, zoom: 11, currency: 'USD', driverLang: 'en', airport: 'GUM', flag: '🇬🇺', popular: true,
+  }),
+  overseas('saipan', '미국', 'United States', '사이판', 'Saipan', {
+    lat: 15.1778, lng: 145.7509, zoom: 11, currency: 'USD', driverLang: 'en', airport: 'SPN', flag: '🇲🇵',
+  }),
+  overseas('sydney', '호주', 'Australia', '시드니', 'Sydney', {
+    lat: -33.8688, lng: 151.2093, zoom: 11, currency: 'AUD', driverLang: 'en', airport: 'SYD', flag: '🇦🇺',
+  }),
+  overseas('auckland', '뉴질랜드', 'New Zealand', '오클랜드', 'Auckland', {
+    lat: -36.8485, lng: 174.7633, zoom: 11, currency: 'NZD', driverLang: 'en', airport: 'AKL', flag: '🇳🇿',
+  }),
+
+  /* ───────────────────────────── 유럽·중동 */
+  overseas('paris', '프랑스', 'France', '파리', 'Paris', {
+    lat: 48.8566, lng: 2.3522, zoom: 11, currency: 'EUR', driverLang: 'en', airport: 'CDG', flag: '🇫🇷', popular: true,
+  }),
+  overseas('london', '영국', 'United Kingdom', '런던', 'London', {
+    lat: 51.5074, lng: -0.1278, zoom: 11, currency: 'GBP', driverLang: 'en', airport: 'LHR', flag: '🇬🇧',
+  }),
+  overseas('rome', '이탈리아', 'Italy', '로마', 'Rome', {
+    lat: 41.9028, lng: 12.4964, currency: 'EUR', driverLang: 'en', airport: 'FCO', flag: '🇮🇹',
+  }),
+  overseas('barcelona', '스페인', 'Spain', '바르셀로나', 'Barcelona', {
+    lat: 41.3874, lng: 2.1686, currency: 'EUR', driverLang: 'en', airport: 'BCN', flag: '🇪🇸',
+  }),
+  overseas('berlin', '독일', 'Germany', '베를린', 'Berlin', {
+    lat: 52.52, lng: 13.405, zoom: 11, currency: 'EUR', driverLang: 'en', flag: '🇩🇪',
+  }),
+  overseas('istanbul', '튀르키예', 'Türkiye', '이스탄불', 'Istanbul', {
+    lat: 41.0082, lng: 28.9784, zoom: 11, currency: 'TRY', driverLang: 'en', airport: 'IST', flag: '🇹🇷',
+  }),
+  overseas('dubai', '아랍에미리트', 'United Arab Emirates', '두바이', 'Dubai', {
+    lat: 25.2048, lng: 55.2708, zoom: 11, currency: 'AED', driverLang: 'en', airport: 'DXB', flag: '🇦🇪',
+  }),
+];
+
+const POPULAR_DOMESTIC = DESTINATIONS.filter((d) => d.scope === 'domestic' && d.popular);
+const POPULAR_OVERSEAS = DESTINATIONS.filter((d) => d.scope === 'overseas' && d.popular);
+
+export function popularDestinations(scope: DestinationScope): TripDestination[] {
+  return scope === 'domestic' ? POPULAR_DOMESTIC : POPULAR_OVERSEAS;
+}
+
+const normalize = (value: string) => value.toLowerCase().replace(/\s+/g, '');
+
+interface LookupRow {
+  key: string;
+  dest: TripDestination;
+}
+
+/** 긴 이름부터 검사해 '일본'보다 '오사카'가 먼저 잡히게 한다. */
+const LOOKUP: LookupRow[] = DESTINATIONS.flatMap((dest) => {
+  const keys = [dest.label, dest.city, dest.cityEn, dest.country, dest.countryEn, ...(dest.aliases ?? [])]
+    .map((key) => normalize(key))
+    // 짧은 이름은 오검색이 많아 2글자부터 쓰되, '괌'처럼 한 글자 도시는 그대로 둔다.
+    .filter((key) => key.length >= 2 || key === normalize(dest.city));
+  return [...new Set(keys)].map((key) => ({ key, dest }));
+}).sort((a, b) => b.key.length - a.key.length);
+
+/**
+ * 목적지 문자열에서 나라·도시를 찾는다.
+ * 모르는 곳이면 null — 부르는 쪽이 기존 키워드 사전으로 넘어간다.
+ */
+export function findDestination(text?: string | null): TripDestination | null {
+  const raw = (text ?? '').trim();
+  if (!raw) return null;
+  const hay = normalize(raw);
+  for (const row of LOOKUP) {
+    if (hay.includes(row.key)) return row.dest;
+  }
+  return null;
+}
+
+/** 목적지의 지도 중심 — 모르면 null(부르는 쪽이 서울로 떨어뜨린다). */
+export function destinationCenter(text?: string | null): { lat: number; lng: number; zoom: number } | null {
+  const dest = findDestination(text);
+  if (!dest) return null;
+  return { lat: dest.lat, lng: dest.lng, zoom: dest.zoom };
+}
+
+/** 새 일정 화면의 '나라·도시 직접 입력' — 이름·영문·별칭으로 찾는다. */
+export function searchDestinations(query: string, scope?: DestinationScope, limit = 6): TripDestination[] {
+  const q = normalize(query);
+  if (q.length < 1) return [];
+  const pool = scope ? DESTINATIONS.filter((dest) => dest.scope === scope) : DESTINATIONS;
+  const hits = pool.filter((dest) =>
+    [dest.label, dest.city, dest.cityEn, dest.country, dest.countryEn, ...(dest.aliases ?? [])]
+      .map(normalize)
+      .some((key) => key.includes(q)),
+  );
+  // 검색어로 시작하는 도시 → 인기 → 이름순
+  return hits
+    .sort((a, b) => {
+      const aStarts = normalize(a.city).startsWith(q) ? 0 : 1;
+      const bStarts = normalize(b.city).startsWith(q) ? 0 : 1;
+      if (aStarts !== bStarts) return aStarts - bStarts;
+      if (Boolean(a.popular) !== Boolean(b.popular)) return a.popular ? -1 : 1;
+      return a.city.localeCompare(b.city, 'ko');
+    })
+    .slice(0, limit);
+}

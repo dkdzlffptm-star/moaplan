@@ -467,6 +467,14 @@ export const CURRENCY_RATES: Record<string, { label: string; rate: number; symbo
   TWD: { label: '대만 달러', rate: 43, symbol: 'NT$' },
   HKD: { label: '홍콩 달러', rate: 176, symbol: 'HK$' },
   SGD: { label: '싱가포르 달러', rate: 1030, symbol: 'S$' },
+  GBP: { label: '영국 파운드', rate: 1790, symbol: '£' },
+  AUD: { label: '호주 달러', rate: 900, symbol: 'A$' },
+  NZD: { label: '뉴질랜드 달러', rate: 830, symbol: 'NZ$' },
+  PHP: { label: '필리핀 페소', rate: 24, symbol: '₱' },
+  MYR: { label: '말레이시아 링깃', rate: 320, symbol: 'RM' },
+  IDR: { label: '인도네시아 루피아', rate: 0.085, symbol: 'Rp' },
+  AED: { label: '아랍에미리트 디르함', rate: 376, symbol: 'د.إ' },
+  TRY: { label: '튀르키예 리라', rate: 35, symbol: '₺' },
 };
 
 export const LIVE_STATUSES = ['준비중', '출발함', '도착완료'] as const;

@@ -1,4 +1,5 @@
 import { CURRENCY_RATES } from '../types';
+import { findDestination } from '../data/destinations';
 import { destinationOverseas } from './mapScope';
 
 /**
@@ -23,6 +24,9 @@ const DESTINATION_CURRENCY: Array<{ currency: string; words: string[] }> = [
 export function currencyForDestination(destination?: string | null): string {
   const text = (destination ?? '').trim().toLowerCase();
   if (!text) return 'KRW';
+  // 새 일정에서 고른 나라·도시는 통화까지 사전에 정해져 있다 (예: 타이베이 → TWD).
+  const known = findDestination(text);
+  if (known) return known.currency;
   for (const row of DESTINATION_CURRENCY) {
     if (row.words.some((word) => text.includes(word))) return row.currency;
   }

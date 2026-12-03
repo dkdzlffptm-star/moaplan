@@ -1548,7 +1548,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
           </button>
         </div>
 
-        <div className="mt-0.5 flex items-center justify-between gap-1.5 px-2">
+        <div className="mt-0.5 flex items-center justify-between gap-1.5 px-2" data-plan-destination={plan.destination} data-plan-currency={plan.currency}>
           <span className="flex min-w-0 flex-1 items-center gap-1 text-[11px] font-medium text-ink-mute">
             <MapPin size={11} className="shrink-0" />
             <span className="truncate">{plan.destination || t('plan.destEmpty')}</span>
@@ -1788,6 +1788,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
         item={editingItem}
         defaultTime={defaultTime}
         overseas={destinationOverseas(plan.destination)}
+        destination={plan.destination}
         onSaved={async () => {
           await load();
         }}

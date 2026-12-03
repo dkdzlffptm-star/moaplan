@@ -18,6 +18,7 @@ import type { PlacePhoto } from '../../lib/placePhoto';
 import { isShortMapLink } from '../../lib/mapLinks';
 import { searchOverseasPlaces } from '../../lib/overseasSearch';
 import { isKoreaPoint } from '../../lib/mapScope';
+import { destinationCenter } from '../../data/destinations';
 import { guessCategory } from '../../lib/placeCategory';
 import { MapOpenRow } from '../map/MapOpenRow';
 import {
@@ -61,6 +62,7 @@ export function PlaceSheet({
   item,
   defaultTime,
   overseas = false,
+  destination = '',
   onClose,
   onSaved,
 }: {
@@ -71,6 +73,8 @@ export function PlaceSheet({
   defaultTime?: string;
   /** 해외 일정이면 해외 소스(Photon·Nominatim·Wikidata)를 먼저 찾고 카카오(국내)는 건너뛴다. */
   overseas?: boolean;
+  /** 일정 목적지 — 해외 검색을 그 도시 근처로 좁히고, 이름 변환에도 함께 넘긴다. */
+  destination?: string;
   onClose: () => void;
   onSaved: () => void;
 }) {
@@ -233,6 +237,9 @@ export function PlaceSheet({
     return overseas ? rows.filter((row) => !isKoreaPoint(row)) : rows;
   }, [query, overseas]);
 
+  /** 목적지 도시의 좌표 — 해외 검색 결과를 그 동네 근처로 정렬하는 중심. */
+  const searchCenter = useMemo(() => destinationCenter(destination) ?? undefined, [destination]);
+
   // 검색 결과(추천·카카오·Photon·OSM) 썸네일 — 실제 사진 → 위치 미니맵 → 카테고리 순으로 채운다.
   const { photos: thumbPhotos, loadingMap: thumbLoading } = usePlaceThumbnails(
     [...results, ...remote].map((row) => ({
@@ -324,7 +331,7 @@ export function PlaceSheet({
         let source: 'kakao' | 'photon' | 'osm' = 'osm';
         if (overseas) {
           // 해외 일정: 한국어 질의를 현지어·영문으로 바꿔 Photon/Nominatim/Wikidata에서 먼저 찾는다.
-          const found = await searchOverseasPlaces({ query: q, destination: '' });
+          const found = await searchOverseasPlaces({ query: q, destination, center: searchCenter });
           if (found.length > 0) {
             rows = found.map((row) => ({
               id: row.id,
@@ -346,7 +353,7 @@ export function PlaceSheet({
           } else {
             // 국내 검색이 비었고 한국어로 찾았다면 해외일 수 있다 — 해외 소스(현지어·영문 변환 포함)로 한 번 더 찾는다.
             // (예: 목적지를 안 정한 여행 일정에서 '시부야 라멘'을 찾을 때 시애틀 동명 식당이 먼저 나오던 문제)
-            const found = await searchOverseasPlaces({ query: q, destination: '' });
+            const found = await searchOverseasPlaces({ query: q, destination, center: searchCenter });
             if (found.length > 0) {
               rows = found.map((row) => ({
                 id: row.id,
@@ -388,7 +395,7 @@ export function PlaceSheet({
       alive = false;
       window.clearTimeout(timer);
     };
-  }, [query, open, step, overseas]);
+  }, [query, open, step, overseas, destination, searchCenter]);
 
   const save = async () => {
     if (!title.trim()) {

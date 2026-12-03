@@ -1,12 +1,24 @@
-import { useEffect, useState } from 'react';
-import { CalendarDays, ChevronLeft, PenLine, Sparkles, Wand2 } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { CalendarDays, ChevronDown, ChevronLeft, ChevronUp, PenLine, Plane, Sparkles, Wand2 } from 'lucide-react';
 import { Sheet } from './ui/Sheet';
 import { Segmented } from './ui/Controls';
 import { useToast } from './ui/Toast';
 import { db } from '../services/db';
 import { addDays, formatDay, formatShort, monthDayLabel, nightLabel, todayISO } from '../lib/date';
-import { useTranslate } from '../lib/i18n';
-import type { Plan, PlanKind } from '../types';
+import { DRIVER_LANGS, setDriverLang, useTranslate } from '../lib/i18n';
+import { CURRENCY_RATES, type FlightCard, type Plan, type PlanKind } from '../types';
+import {
+  findDestination,
+  popularDestinations,
+  searchDestinations,
+  type DestinationScope,
+  type TripDestination,
+} from '../data/destinations';
+import { findAirport } from '../lib/airports';
+import { airportItemsForFlight, toNewPlanItem } from '../lib/airports';
+import { FLIGHT_PRESETS, guessAirline } from '../lib/flights';
+import { currencyForDestination } from '../lib/planCurrency';
+import { uid } from '../lib/format';
 
 function defaultDates(kind: PlanKind): { start: string; end: string } {
   const today = todayISO();
@@ -74,6 +86,15 @@ const QUICK_PRESETS: QuickPreset[] = [
   },
 ];
 
+const ICN_LABEL = 'ICN 인천국제공항';
+
+/** 공항 코드 → 'KIX 간사이국제공항' 처럼 사람이 읽는 기본값 */
+function airportLabel(code?: string): string {
+  if (!code) return '';
+  const airport = findAirport(code);
+  return airport ? `${airport.code} ${airport.name}` : code;
+}
+
 export function NewPlanSheet({
   open,
   onClose,
@@ -92,8 +113,19 @@ export function NewPlanSheet({
   const [title, setTitle] = useState('');
   const [start, setStart] = useState(defaultDates('daily').start);
   const [end, setEnd] = useState(defaultDates('daily').end);
-  const [destination, setDestination] = useState('');
+  /** 미정 / 국내 / 해외 — 고른 뒤에만 칩과 입력칸을 펼친다(빠른 생성 흐름을 가볍게). */
+  const [destScope, setDestScope] = useState<'none' | DestinationScope>('none');
+  const [destInfo, setDestInfo] = useState<TripDestination | null>(null);
+  const [destQuery, setDestQuery] = useState('');
   const [memo, setMemo] = useState('');
+  const [flightOpen, setFlightOpen] = useState(false);
+  const [flCode, setFlCode] = useState('');
+  const [flLeg, setFlLeg] = useState<'출국편' | '귀국편'>('출국편');
+  const [flAirline, setFlAirline] = useState('');
+  const [flDep, setFlDep] = useState(ICN_LABEL);
+  const [flDepTime, setFlDepTime] = useState('09:00');
+  const [flArr, setFlArr] = useState('');
+  const [flArrTime, setFlArrTime] = useState('10:50');
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -101,8 +133,18 @@ export function NewPlanSheet({
       setStep('pick');
       setKind('daily');
       setTitle('');
-      setDestination('');
+      setDestScope('none');
+      setDestInfo(null);
+      setDestQuery('');
       setMemo('');
+      setFlightOpen(false);
+      setFlCode('');
+      setFlLeg('출국편');
+      setFlAirline('');
+      setFlDep(ICN_LABEL);
+      setFlDepTime('09:00');
+      setFlArr('');
+      setFlArrTime('10:50');
       const d = defaultDates('daily');
       setStart(d.start);
       setEnd(d.end);
@@ -116,6 +158,64 @@ export function NewPlanSheet({
     setEnd(d.end);
   };
 
+  /** 목적지 문자열 — 사전에서 고른 도시가 있으면 '일본 오사카', 아니면 직접 입력한 글자. */
+  const destinationValue = destInfo?.label ?? destQuery.trim();
+  /** 직접 입력한 글자도 나라·도시 사전으로 한 번 더 확인한다(예: '다낭'만 입력). */
+  const typedDestination = useMemo(
+    () => (destInfo ? null : findDestination(destQuery)),
+    [destInfo, destQuery],
+  );
+  const resolvedDest = destInfo ?? typedDestination;
+  const overseasDestination =
+    resolvedDest?.scope === 'overseas' || (destScope === 'overseas' && destinationValue.length > 0);
+  const currencyCode = (resolvedDest?.currency ?? currencyForDestination(destinationValue)) || 'KRW';
+  const driverLang = resolvedDest?.driverLang ?? (overseasDestination ? 'en' : 'ko');
+
+  const suggestions = useMemo(
+    () => (destQuery.trim().length >= 1 && !destInfo ? searchDestinations(destQuery, destScope === 'none' ? undefined : destScope) : []),
+    [destQuery, destScope, destInfo],
+  );
+
+  const chooseDestination = (dest: TripDestination) => {
+    setDestInfo(dest);
+    setDestQuery('');
+    if (dest.scope === 'overseas') {
+      // 해외 도시를 고르면 여행 모드(환율·날씨·항공편)가 함께 켜진다. 날짜는 건드리지 않는다.
+      setKind('travel');
+      setFlArr(airportLabel(dest.airport));
+      setFlightOpen(false);
+    } else {
+      setFlArr('');
+      setFlightOpen(false);
+    }
+  };
+
+  const clearDestination = () => {
+    setDestInfo(null);
+    setDestQuery('');
+    setFlightOpen(false);
+    setFlArr('');
+  };
+
+  /** 편명을 조회하면 항공사·터미널·시간이 자동으로 채워진다 (기존 항공편 시트와 같은 사전). */
+  const fillFlight = (raw: string) => {
+    const code = raw.trim().toUpperCase();
+    if (!code) return;
+    setFlCode(code);
+    const preset = FLIGHT_PRESETS[code];
+    if (preset) {
+      setFlLeg(preset.leg === '귀국편' ? '귀국편' : '출국편');
+      setFlAirline(preset.airline);
+      setFlDep(preset.dep_airport);
+      setFlDepTime(preset.dep_time);
+      setFlArr(preset.arr_airport);
+      setFlArrTime(preset.arr_time);
+      toast.show(tr(`${code} (${preset.airline}) 정보를 자동 입력했어요.`, `Filled in the details for ${code} (${preset.airline}).`), 'success');
+    } else {
+      setFlAirline(guessAirline(code));
+    }
+  };
+
   const submit = async () => {
     if (!title.trim()) {
       toast.show(tr('일정 제목을 입력해 주세요.', 'Enter a plan title.'), 'error');
@@ -125,6 +225,15 @@ export function NewPlanSheet({
       toast.show(tr('종료일이 시작일보다 빨라요.', 'The end date is before the start date.'), 'error');
       return;
     }
+    /** 항공편은 편명을 넣었을 때만 함께 넣는다 — 비워 두면 가벼운 일정 생성 그대로. */
+    const withFlight = flightOpen && overseasDestination && flCode.trim().length > 0;
+    if (withFlight && (!flDep.trim() || !flArr.trim())) {
+      toast.show(
+        tr('출발·도착 공항을 입력하거나 항공편 넣기를 접어 주세요.', 'Enter both airports, or collapse the flight section.'),
+        'error',
+      );
+      return;
+    }
     setSaving(true);
     try {
       const plan = await db.createPlan({
@@ -132,12 +241,56 @@ export function NewPlanSheet({
         kind,
         start_date: start,
         end_date: end,
-        destination,
+        destination: destinationValue,
         memo,
-        emoji: kind === 'travel' ? '✈️' : '📅',
+        currency: currencyCode,
+        travel_mode: overseasDestination ? true : kind === 'travel' && currencyCode !== 'KRW',
+        emoji: kind === 'travel' || overseasDestination ? '✈️' : '📅',
       });
-      toast.show(tr('일정을 만들었어요. 장소를 추가해 보세요!', 'Plan created. Add your first place!'), 'success');
-      onCreated(plan);
+      // 기사님께 보여주기 화면의 기본 현지어를 목적지에 맞춰 둔다(일본 → 日本語).
+      if (overseasDestination) setDriverLang(driverLang);
+
+      let created = plan;
+      let airportCount = 0;
+      if (withFlight) {
+        const flight: FlightCard = {
+          id: uid('fl'),
+          code: flCode.trim().toUpperCase(),
+          leg: flLeg,
+          airline: flAirline.trim(),
+          dep_airport: flDep.trim(),
+          dep_time: flDepTime,
+          arr_airport: flArr.trim(),
+          arr_time: flArrTime,
+          duration: '직항',
+          gate: '',
+          seat: '',
+          baggage: '',
+          ref: '',
+        };
+        try {
+          created = await db.updatePlan(plan.id, { flights: [flight] });
+          // 출발·도착 공항을 Day 1 / 귀국일(자정 넘김은 다음 Day)에 자동 배치 — 시간순 정렬은 저장 시 서버가 한다.
+          for (const row of airportItemsForFlight(created, flight)) {
+            try {
+              await db.addItem(created.id, toNewPlanItem(row));
+              airportCount += 1;
+            } catch {
+              /* 공항을 못 찾는 등 한 건이 실패해도 일정 생성은 유지한다 */
+            }
+          }
+        } catch {
+          /* 항공편 저장에 실패해도 일정은 만들어진 상태로 연다 */
+        }
+      }
+
+      toast.show(
+        airportCount > 0
+          ? tr(`일정을 만들고 공항 일정 ${airportCount}건을 함께 넣었어요.`, `Plan created with ${airportCount} airport stop(s).`)
+          : tr('일정을 만들었어요. 장소를 추가해 보세요!', 'Plan created. Add your first place!'),
+        'success',
+      );
+      onCreated(created);
     } catch (error) {
       toast.show(error instanceof Error ? error.message : '일정을 만들지 못했어요.', 'error');
     } finally {
@@ -172,6 +325,13 @@ export function NewPlanSheet({
     }
   };
 
+  const chipBase =
+    'flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-1.5 text-[11.5px] font-semibold transition-colors';
+  const chipOn = 'border-brand bg-brand text-white';
+  const chipOff = 'border-[#E5E8EB] bg-white text-ink-soft active:bg-[#F7F8FA]';
+  const driverLabel = DRIVER_LANGS.find((row) => row.code === driverLang)?.label ?? driverLang;
+  const currencyMeta = CURRENCY_RATES[currencyCode];
+
   return (
     <Sheet
       open={open}
@@ -180,7 +340,7 @@ export function NewPlanSheet({
       subtitle={step === 'pick' ? '어떤 방식으로 시작할까요?' : '나중에 언제든 수정할 수 있어요.'}
       footer={
         step === 'form' ? (
-          <button type="button" className="btn-primary" disabled={saving} onClick={submit}>
+          <button type="button" className="btn-primary" disabled={saving} onClick={submit} data-testid="newplan-submit">
             {saving ? '만드는 중…' : '일정 만들기'}
           </button>
         ) : undefined
@@ -233,13 +393,14 @@ export function NewPlanSheet({
             type="button"
             onClick={() => setStep('form')}
             className="flex w-full items-center gap-3.5 rounded-2xl border border-[#E9EDF2] bg-white p-4 text-left transition-colors active:bg-[#F7F8FA]"
+            data-testid="newplan-manual"
           >
             <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#F2F4F6] text-ink-soft">
               <PenLine size={22} />
             </span>
             <span className="flex-1">
               <span className="block text-[15.5px] font-bold text-ink">직접 만들기</span>
-              <span className="mt-0.5 block text-[12.5px] text-ink-mute">빈 일정에서 장소를 하나씩 추가해요</span>
+              <span className="mt-0.5 block text-[12.5px] text-ink-mute">날짜·나라·도시를 고르고 장소를 하나씩 추가해요</span>
             </span>
             <ChevronLeft size={18} className="rotate-180 text-ink-faint" />
           </button>
@@ -264,7 +425,7 @@ export function NewPlanSheet({
 
           <div className="mt-1 flex items-start gap-2 rounded-xl bg-[#F7F8FA] p-3 text-[11.5px] leading-relaxed text-ink-mute">
             <CalendarDays size={14} className="mt-0.5 shrink-0" />
-            여행 일정은 날짜와 목적지를 넣으면 여행 모드(날씨·환율)가 자동으로 켜져요.
+            여행 일정은 나라·도시를 고르면 통화·지도·기사님 화면 언어까지 자동으로 맞춰져요.
           </div>
         </div>
       ) : (
@@ -356,18 +517,244 @@ export function NewPlanSheet({
             {end > start ? ` ~ ${formatDay(end)} · ${nightLabel(start, end)}` : ''}
           </p>
 
-          <div>
-            <label className="label" htmlFor="plan-destination">
+          {/* ─────────────── 나라·도시 선택 */}
+          <div data-testid="newplan-dest">
+            <span className="label">
               목적지 <span className="font-normal text-ink-faint">(선택)</span>
-            </label>            <input
-              id="plan-destination"
-              className="input"
-              placeholder="예) 오사카, 성수동"
-              value={destination}
-              maxLength={20}
-              onChange={(e) => setDestination(e.target.value)}
-            />
+            </span>
+            <div className="flex gap-1.5" role="group" aria-label={tr('목적지 구분', 'Destination type')}>
+              {[
+                { value: 'none' as const, ko: '미정', en: 'Not set' },
+                { value: 'domestic' as const, ko: '국내', en: 'Korea' },
+                { value: 'overseas' as const, ko: '해외', en: 'Overseas' },
+              ].map((opt) => (
+                <button
+                  key={opt.value}
+                  type="button"
+                  data-testid={`newplan-dest-scope-${opt.value}`}
+                  aria-pressed={destScope === opt.value}
+                  onClick={() => {
+                    setDestScope(opt.value);
+                    clearDestination();
+                  }}
+                  className={`flex-1 rounded-xl border py-2 text-[12.5px] font-bold transition-colors ${
+                    destScope === opt.value
+                      ? 'border-brand bg-brand-50 text-brand'
+                      : 'border-[#E5E8EB] bg-white text-ink-mute active:bg-[#F7F8FA]'
+                  }`}
+                >
+                  {tr(opt.ko, opt.en)}
+                </button>
+              ))}
+            </div>
+
+            {destScope !== 'none' && (
+              <div className="mt-2 space-y-2">
+                <div className="no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-0.5" data-testid="newplan-dest-chips">
+                  {popularDestinations(destScope).map((dest) => {
+                    const on = destInfo?.id === dest.id;
+                    return (
+                      <button
+                        key={dest.id}
+                        type="button"
+                        data-testid={`newplan-dest-${dest.id}`}
+                        aria-pressed={on}
+                        onClick={() => (on ? clearDestination() : chooseDestination(dest))}
+                        className={`${chipBase} ${on ? chipOn : chipOff}`}
+                      >
+                        <span className="text-[12px]">{dest.flag}</span>
+                        {dest.city}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="relative">
+                  <input
+                    className="input px-3 py-2.5 text-[13px]"
+                    placeholder={
+                      destScope === 'overseas'
+                        ? tr('나라·도시 직접 입력 (예: 다낭, 타이베이, 파리)', 'Type a country or city (e.g. Da Nang)')
+                        : tr('도시 직접 입력 (예: 여수, 전주)', 'Type a city (e.g. Yeosu)')
+                    }
+                    value={destQuery}
+                    maxLength={20}
+                    aria-label={tr('나라·도시 입력', 'Country or city')}
+                    data-testid="newplan-dest-input"
+                    onChange={(e) => {
+                      setDestQuery(e.target.value);
+                      setDestInfo(null);
+                    }}
+                  />
+                  {suggestions.length > 0 && (
+                    <div className="mt-1.5 space-y-1 rounded-xl border border-[#E9EDF2] bg-white p-1 shadow-card" data-testid="newplan-dest-suggest">
+                      {suggestions.map((dest) => (
+                        <button
+                          key={dest.id}
+                          type="button"
+                          data-testid={`newplan-dest-suggest-${dest.id}`}
+                          onClick={() => chooseDestination(dest)}
+                          className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left active:bg-[#F7F8FA]"
+                        >
+                          <span className="text-[14px]">{dest.flag}</span>
+                          <span className="min-w-0 flex-1">
+                            <span className="block text-[12.5px] font-bold text-ink">{dest.city}</span>
+                            <span className="block text-[10.5px] text-ink-mute">
+                              {dest.country} · {dest.currency}
+                            </span>
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {destinationValue.length > 0 && (
+              <div
+                className="mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 rounded-xl bg-[#F4F9FF] px-3 py-2 text-[11.5px] font-semibold text-[#1B6BE8]"
+                data-testid="newplan-dest-summary"
+              >
+                <span>{resolvedDest ? `${resolvedDest.flag} ${resolvedDest.label}` : `📍 ${destinationValue}`}</span>
+                <span className="text-[#1B6BE8]/60">·</span>
+                <span>
+                  {currencyMeta ? `${currencyMeta.symbol} ${currencyCode}` : currencyCode}
+                </span>
+                {resolvedDest?.airport && (
+                  <>
+                    <span className="text-[#1B6BE8]/60">·</span>
+                    <span>{tr('도착 공항', 'Arrival')} {resolvedDest.airport}</span>
+                  </>
+                )}
+                {overseasDestination && (
+                  <>
+                    <span className="text-[#1B6BE8]/60">·</span>
+                    <span>{tr('기사님 화면', 'Driver view')} {driverLabel}</span>
+                  </>
+                )}
+                <button
+                  type="button"
+                  onClick={clearDestination}
+                  className="ml-auto text-[11px] font-bold text-[#1B6BE8]/70 underline underline-offset-2"
+                  data-testid="newplan-dest-clear"
+                >
+                  {tr('지우기', 'Clear')}
+                </button>
+              </div>
+            )}
           </div>
+
+          {/* ─────────────── 해외일 때만: 항공편 함께 넣기 */}
+          {overseasDestination && (
+            <div className="overflow-hidden rounded-2xl border border-brand/25 bg-brand-50/50" data-testid="newplan-flight-section">
+              <button
+                type="button"
+                onClick={() => setFlightOpen((v) => !v)}
+                aria-expanded={flightOpen}
+                data-testid="newplan-flight-toggle"
+                className="flex w-full items-center justify-between gap-2 px-3 py-2.5 text-left"
+              >
+                <span className="flex min-w-0 items-center gap-1.5 text-[12.5px] font-bold text-brand">
+                  <Plane size={14} className="shrink-0" />
+                  <span className="truncate">
+                    ✈️ {tr('항공편도 함께 넣기', 'Add the flight too')}{' '}
+                    <span className="font-semibold text-ink-mute">({tr('선택', 'optional')})</span>
+                  </span>
+                </span>
+                {flightOpen ? <ChevronUp size={16} className="shrink-0 text-brand" /> : <ChevronDown size={16} className="shrink-0 text-brand" />}
+              </button>
+
+              {flightOpen && (
+                <div className="space-y-2 border-t border-brand/15 px-3 pb-3 pt-2.5">
+                  <div className="flex gap-1.5">
+                    <input
+                      className="input flex-1 py-2 font-mono uppercase"
+                      placeholder={tr('편명 (예: KE723)', 'Flight no. (e.g. KE723)')}
+                      value={flCode}
+                      aria-label={tr('편명', 'Flight number')}
+                      data-testid="newplan-flight-code"
+                      onChange={(e) => {
+                        setFlCode(e.target.value);
+                        setFlAirline(guessAirline(e.target.value.toUpperCase()));
+                      }}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => fillFlight(flCode)}
+                      disabled={!flCode.trim()}
+                      data-testid="newplan-flight-lookup"
+                      className="shrink-0 rounded-xl bg-brand px-3 py-2 text-[12px] font-bold text-white disabled:opacity-40"
+                    >
+                      {tr('조회', 'Look up')}
+                    </button>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <select
+                      className="input px-2 py-2.5 text-[12.5px]"
+                      value={flLeg}
+                      aria-label={tr('구간', 'Leg')}
+                      data-testid="newplan-flight-leg"
+                      onChange={(e) => setFlLeg(e.target.value as '출국편' | '귀국편')}
+                    >
+                      <option value="출국편">{tr('출국편', 'Outbound')}</option>
+                      <option value="귀국편">{tr('귀국편', 'Return')}</option>
+                    </select>
+                    <input
+                      className="input py-2.5 text-[12.5px]"
+                      placeholder={tr('항공사', 'Airline')}
+                      value={flAirline}
+                      aria-label={tr('항공사', 'Airline')}
+                      data-testid="newplan-flight-airline"
+                      onChange={(e) => setFlAirline(e.target.value)}
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <input
+                      className="input py-2.5 text-[12.5px]"
+                      placeholder={tr('출발 공항', 'Departure airport')}
+                      value={flDep}
+                      aria-label={tr('출발 공항', 'Departure airport')}
+                      data-testid="newplan-flight-dep"
+                      onChange={(e) => setFlDep(e.target.value)}
+                    />
+                    <input
+                      type="time"
+                      className="input py-2.5 text-[12.5px]"
+                      value={flDepTime}
+                      aria-label={tr('출발 시간', 'Departure time')}
+                      data-testid="newplan-flight-dep-time"
+                      onChange={(e) => setFlDepTime(e.target.value)}
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <input
+                      className="input py-2.5 text-[12.5px]"
+                      placeholder={tr('도착 공항', 'Arrival airport')}
+                      value={flArr}
+                      aria-label={tr('도착 공항', 'Arrival airport')}
+                      data-testid="newplan-flight-arr"
+                      onChange={(e) => setFlArr(e.target.value)}
+                    />
+                    <input
+                      type="time"
+                      className="input py-2.5 text-[12.5px]"
+                      value={flArrTime}
+                      aria-label={tr('도착 시간', 'Arrival time')}
+                      data-testid="newplan-flight-arr-time"
+                      onChange={(e) => setFlArrTime(e.target.value)}
+                    />
+                  </div>
+                  <p className="text-[10.5px] leading-relaxed text-ink-mute" data-testid="newplan-flight-hint">
+                    {tr(
+                      '출발·도착 공항 일정이 1일차·귀국일에 시간순으로 자동으로 들어가요. 비워 두면 항공편 없이 일정만 만들어져요.',
+                      'Departure and arrival airport stops are added to day 1 / return day in time order. Leave it empty to create the plan without a flight.',
+                    )}
+                  </p>
+                </div>
+              )}
+            </div>
+          )}
 
           <div>
             <label className="label" htmlFor="plan-memo">
@@ -387,3 +774,4 @@ export function NewPlanSheet({
     </Sheet>
   );
 }
+
