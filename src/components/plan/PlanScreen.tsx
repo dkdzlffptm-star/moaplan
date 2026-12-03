@@ -453,7 +453,10 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
     const timed = dayItems.filter((item) => hasTime(item));
     if (timed.length === 0) return '10:00';
     const last = [...timed].sort((a, b) => a.time.localeCompare(b.time)).slice(-1)[0];
-    return addMinutes(last.time, 90);
+    const next = addMinutes(last.time, 90);
+    // 밤 일정은 90분을 더하면 자정을 넘어 00:xx 로 되돌아온다 — 그러면 새 장소가 그날 맨 위로 튄다.
+    // 그럴 때는 23:30 으로 두고, 사용자가 필요하면 직접 고치게 한다.
+    return next <= last.time ? '23:30' : next;
   }, [dayItems]);
 
   const memberNames = useMemo(() => members.map((m) => m.name), [members]);
@@ -755,15 +758,23 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
     }
   };
 
-  /** 카드 ⋯ 의 'Day N' 칩 — 그 날 맨 뒤로 옮긴다(트랩플랜 Day 간 드래그의 최소 구현). */
+  /**
+   * 카드 ⋯ 의 'Day N' 칩 — 그 날로 옮긴다.
+   * 시간이 있는 항목은 옮긴 날의 시간 위치에 놓는다(새로 넣을 때와 같은 규칙).
+   */
   const moveItemToDay = async (item: PlanItem, targetDay: number) => {
     if (!plan || targetDay === item.day_index) return;
-    const sortOrder = items.filter((i) => i.day_index === targetDay).length;
     const previous = items;
-    setItems((prev) => prev.map((i) => (i.id === item.id ? { ...i, day_index: targetDay, sort_order: sortOrder } : i)));
+    setItems((prev) => prev.map((i) => (i.id === item.id ? { ...i, day_index: targetDay } : i)));
     try {
-      await db.updateItem(item.id, { day_index: targetDay, sort_order: sortOrder });
-      toast.show(tr('Day {d}로 옮겼어요.', 'Moved to Day {d}.', { d: targetDay }), 'success');
+      await db.updateItem(item.id, { day_index: targetDay });
+      await load();
+      toast.show(
+        hasTime(item)
+          ? tr('Day {d} {t} 순서로 옮겼어요.', 'Moved to Day {d} at {t}.', { d: targetDay, t: item.time })
+          : tr('Day {d} 맨 뒤로 옮겼어요.', 'Moved to the end of Day {d}.', { d: targetDay }),
+        'success',
+      );
     } catch (error) {
       setItems(previous);
       toast.show(error instanceof Error ? error.message : '옮기지 못했어요.', 'error');
@@ -785,7 +796,10 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
       const updated = await db.updatePlan(plan.id, { end_date: addDays(plan.start_date, targetDay - 1) });
       setPlan(updated);
     }
-    await Promise.all(ids.map((id) => db.updateItem(id, { day_index: targetDay })));
+    // 같은 날로 여러 개를 옮기면 자리 계산이 겹치지 않도록 하나씩 넣는다.
+    for (const id of ids) {
+      await db.updateItem(id, { day_index: targetDay });
+    }
     setDay(targetDay);
     await load();
   };
@@ -797,9 +811,10 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
 
   const swapDays = async (a: number, b: number) => {
     const targets = items.filter((i) => i.day_index === a || i.day_index === b);
-    await Promise.all(
-      targets.map((i) => db.updateItem(i.id, { day_index: i.day_index === a ? b : a })),
-    );
+    // 두 날을 맞바꾸면서 같은 날로 여러 개가 들어가므로 하나씩 옮긴다.
+    for (const i of targets) {
+      await db.updateItem(i.id, { day_index: i.day_index === a ? b : a });
+    }
     await load();
   };
 
@@ -808,7 +823,10 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
     // 시간 미정 항목은 시간 계산에서 빠진다(순서는 그대로).
     const targets = items.filter((i) => i.day_index === day && hasTime(i));
     const skipped = items.filter((i) => i.day_index === day && !hasTime(i)).length;
-    await Promise.all(targets.map((i) => db.updateItem(i.id, { time: addMinutes(i.time, delta) })));
+    // 모두 같은 만큼 밈기므로 순서는 그대로다 — sort_order 를 함께 보내 자동 정렬이 끼어들지 않게 한다.
+    await Promise.all(
+      targets.map((i) => db.updateItem(i.id, { time: addMinutes(i.time, delta), sort_order: i.sort_order })),
+    );
     setItems((prev) =>
       prev.map((i) => (i.day_index === day && hasTime(i) ? { ...i, time: addMinutes(i.time, delta) } : i)),
     );

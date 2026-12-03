@@ -23,6 +23,7 @@ import { todayISO } from '../lib/date';
 import { normalizePolls } from '../lib/polls';
 import { liveStatusOf, withLiveStatus } from '../lib/liveStatus';
 import { parseMapLinkClient, type MapLinkInfo } from '../lib/mapLinks';
+import { orderWithTimePlacement } from '../lib/timeOrder';
 import { buildTemplates } from '../data/samples';
 import { supabase } from './supabaseClient';
 import type { AuthProvider, Backend, CreatePlanInput, PlanPatch } from './types';
@@ -485,22 +486,34 @@ export const supabaseBackend: Backend = {
   },
 
   async addItem(planId, input: NewPlanItem) {
-    const { data: last } = await client()
+    // v21 후속: 시간을 넣었으면 그날 시간 위치에 끼워 넣고, 뒤 항목의 순서를 한 칸씩 민다.
+    // (비워 두면 예전처럼 맨 뒤 — 시간 미정은 그날 마지막에 모인다.)
+    const { data: dayData, error: dayError } = await client()
       .from('plan_items')
-      .select('sort_order')
+      .select('id,time,sort_order')
       .eq('plan_id', planId)
       .eq('day_index', input.day_index)
-      .order('sort_order', { ascending: false })
-      .limit(1)
-      .maybeSingle();
-    const nextOrder = ((last as { sort_order?: number } | null)?.sort_order ?? -1) + 1;
+      .order('sort_order', { ascending: true });
+    if (dayError) throw dayError;
+    const dayRows = ((dayData ?? []) as { id: string; time: string | null; sort_order: number }[])
+      .sort((a, b) => a.sort_order - b.sort_order)
+      .map((row) => ({ id: row.id, time: row.time ?? '', sort_order: row.sort_order }));
+    const NEW_ID = '__new__';
+    const time = input.time ?? '10:00';
+    const ordered = orderWithTimePlacement([...dayRows, { id: NEW_ID, time, sort_order: dayRows.length }], NEW_ID, time);
+    const nextOrder = Math.max(0, ordered.findIndex((row) => row.id === NEW_ID));
+    const before = new Map(dayRows.map((row) => [row.id, row.sort_order]));
+    const shifted = ordered
+      .map((row, idx) => ({ id: row.id, sort_order: idx }))
+      .filter((row) => row.id !== NEW_ID && before.get(row.id) !== row.sort_order);
+
     const { data, error } = await client()
       .from('plan_items')
       .insert({
         plan_id: planId,
         day_index: input.day_index,
         sort_order: nextOrder,
-        time: input.time ?? '10:00',
+        time,
         title: input.title,
         category: input.category,
         memo: input.memo ?? '',
@@ -520,12 +533,77 @@ export const supabaseBackend: Backend = {
       .select('*')
       .single();
     if (error) throw error;
+    // 새 항목을 넣은 뒤 뒤쪽 항목들의 순서를 다시 매긴다(실패해도 새 항목은 남는다).
+    if (shifted.length > 0) {
+      const results = await Promise.all(
+        shifted.map((row) => client().from('plan_items').update({ sort_order: row.sort_order }).eq('id', row.id)),
+      );
+      const failed = results.find((row) => row.error);
+      if (failed?.error) throw failed.error;
+    }
     return normalizeItemRow(data as Record<string, unknown>);
   },
 
   async updateItem(id, patch: Partial<PlanItem>) {
-    const { data, error } = await client().from('plan_items').update(patch).eq('id', id).select('*').single();
+    // 순서를 직접 지정했거나(드래그·Day 이동) 시간·날짜가 그대로면 예전처럼 한 번에 저장한다.
+    const wantsPlacement = patch.sort_order === undefined && (patch.time !== undefined || patch.day_index !== undefined);
+    if (!wantsPlacement) {
+      const { data, error } = await client().from('plan_items').update(patch).eq('id', id).select('*').single();
+      if (error) throw error;
+      return normalizeItemRow(data as Record<string, unknown>);
+    }
+
+    const { data: currentData, error: currentError } = await client()
+      .from('plan_items')
+      .select('plan_id,day_index,time')
+      .eq('id', id)
+      .maybeSingle();
+    if (currentError) throw currentError;
+    if (!currentData) throw new Error('항목을 찾을 수 없어요.');
+    const current = currentData as { plan_id: string; day_index: number; time: string | null };
+    const timeChanged = patch.time !== undefined && (patch.time ?? '') !== (current.time ?? '');
+    const dayChanged = patch.day_index !== undefined && patch.day_index !== current.day_index;
+    if (!timeChanged && !dayChanged) {
+      const { data, error } = await client().from('plan_items').update(patch).eq('id', id).select('*').single();
+      if (error) throw error;
+      return normalizeItemRow(data as Record<string, unknown>);
+    }
+
+    // 옮길 날의 목록을 지금 순서대로 읽어 새 자리를 계산한다.
+    const targetDay = dayChanged ? (patch.day_index as number) : current.day_index;
+    const targetTime = patch.time !== undefined ? (patch.time ?? '') : (current.time ?? '');
+    const { data: dayData, error: dayError } = await client()
+      .from('plan_items')
+      .select('id,time,sort_order')
+      .eq('plan_id', current.plan_id)
+      .eq('day_index', targetDay)
+      .order('sort_order', { ascending: true });
+    if (dayError) throw dayError;
+    const rows = ((dayData ?? []) as { id: string; time: string | null; sort_order: number }[])
+      .sort((a, b) => a.sort_order - b.sort_order)
+      .map((row) => ({ id: row.id, time: row.id === id ? targetTime : (row.time ?? ''), sort_order: row.sort_order }));
+    if (!rows.some((row) => row.id === id)) rows.push({ id, time: targetTime, sort_order: rows.length });
+    const ordered = orderWithTimePlacement(rows, id, targetTime);
+    const nextOrder = Math.max(0, ordered.findIndex((row) => row.id === id));
+    const before = new Map(rows.map((row) => [row.id, row.sort_order]));
+    const shifted = ordered
+      .map((row, idx) => ({ id: row.id, sort_order: idx }))
+      .filter((row) => row.id !== id && before.get(row.id) !== row.sort_order);
+
+    const { data, error } = await client()
+      .from('plan_items')
+      .update({ ...patch, sort_order: nextOrder })
+      .eq('id', id)
+      .select('*')
+      .single();
     if (error) throw error;
+    if (shifted.length > 0) {
+      const results = await Promise.all(
+        shifted.map((row) => client().from('plan_items').update({ sort_order: row.sort_order }).eq('id', row.id)),
+      );
+      const failed = results.find((row) => row.error);
+      if (failed?.error) throw failed.error;
+    }
     return normalizeItemRow(data as Record<string, unknown>);
   },
 

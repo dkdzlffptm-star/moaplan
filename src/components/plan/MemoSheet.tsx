@@ -71,7 +71,14 @@ export function MemoSheet({
           day_index: day,
           memo_pin: true,
         });
-        toast.show(tr('메모를 수정했어요.', 'Note updated.'), 'success');
+        toast.show(
+          anytime
+            ? tr('메모를 수정했어요 · 시간은 미정이에요.', 'Note updated · time left open.')
+            : (item.time ?? '') === time
+              ? tr('메모를 수정했어요.', 'Note updated.')
+              : tr(`메모를 수정했어요 · ${time} 순서로 옮겼어요.`, `Note updated · moved to ${time}.`),
+          'success',
+        );
       } else {
         await db.addItem(planId, {
           day_index: day,
@@ -89,7 +96,7 @@ export function MemoSheet({
         toast.show(
           anytime
             ? tr('메모를 추가했어요. 시간은 나중에 정할 수 있어요.', 'Note added. You can set a time later.')
-            : tr('메모를 추가했어요.', 'Note added.'),
+            : tr(`메모를 추가했어요 · ${time} 순서에 넣었어요.`, `Note added · slotted in at ${time}.`),
           'success',
         );
       }

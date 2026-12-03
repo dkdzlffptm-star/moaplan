@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { ChevronRight } from 'lucide-react';
 import { CATEGORY_META, type Plan, type PlanItem } from '../../types';
-import { hasTime } from '../../lib/itemOrder';
+import { compareDayItems, hasTime } from '../../lib/itemOrder';
 import { won, wonCompact } from '../../lib/format';
 import { formatShort, addDays } from '../../lib/date';
 import { useLang, useTranslate } from '../../lib/i18n';
@@ -35,14 +35,9 @@ export function OverviewTable({
       if (list) list.push(item);
       else map.set(item.day_index, [item]);
     });
-    map.forEach((list) =>
-      list.sort((a, b) => {
-        const at = hasTime(a) ? a.time : '99:99';
-        const bt = hasTime(b) ? b.time : '99:99';
-        if (at !== bt) return at < bt ? -1 : 1;
-        return a.sort_order - b.sort_order;
-      }),
-    );
+    // 타임라인과 같은 순서로 — 시간순으로 저장된 순서(드래그로 바꾼 순서 포함)를 그대로 쓴다.
+    // (표만 시간으로 다시 정렬하면 드래그한 일정에서 타임라인과 순서가 어긋난다.)
+    map.forEach((list) => list.sort(compareDayItems));
     return [...map.entries()].sort((a, b) => a[0] - b[0]);
   }, [items, days]);
 

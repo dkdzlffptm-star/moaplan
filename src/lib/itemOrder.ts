@@ -1,17 +1,20 @@
 import type { PlanItem } from '../types';
 import { tr } from './i18n';
+import { hasClockTime } from './timeOrder';
 
 /**
  * 일정 항목의 시간 표기·정렬 규칙.
  *
  * 사용자가 확정한 규칙: **장소를 추가할 때 시간은 선택**이다.
  * - 시간을 넣지 않으면 `time` 이 빈 문자열('')로 저장되고, 그날 **맨 뒤**에 붙는다.
+ * - 시간을 넣으면 그 시간 위치에 놓인다(v21 후속 — 저장할 때 `sort_order` 를 시간 위치로 다시 매긴다).
  * - 화면에는 '시간 미정'으로 보이고, 나중에 수정해서 시간을 넣을 수 있다.
- * - 같은 순서(sort_order)일 때만 시간으로 비교하되, 시간 미정 항목은 항상 뒤로 보낸다.
+ * - 화면 정렬은 순서(sort_order)를 먼저 보고, 같은 순서일 때만 시간으로 비교한다.
+ *   (드래그로 직접 바꾼 순서를 저장된 그대로 보여 주기 위해서다.)
  */
 
 export function hasTime(item: { time?: string | null }): boolean {
-  return Boolean((item.time ?? '').trim());
+  return hasClockTime(item.time);
 }
 
 /** 화면·공유·인쇄에 쓰는 시간 문자열 (없으면 '시간 미정') */

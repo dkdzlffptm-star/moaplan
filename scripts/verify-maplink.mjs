@@ -56,6 +56,14 @@ await context.addInitScript(() => {
     /* 무시 */
   }
 });
+// v20 첫 사용 가이드가 클릭을 가리지 않도록 '이미 쓰던 사용자'로 실행한다.
+await context.addInitScript(() => {
+  try {
+    window.localStorage.setItem('moaplan:tour:optout', '1');
+  } catch {
+    /* ignore */
+  }
+});
 const page = await context.newPage();
 page.on('console', (msg) => {
   if (msg.type() === 'error') consoleErrors.push(msg.text());
@@ -130,8 +138,10 @@ try {
   await page.locator('#place-time').fill('15:30');
   await page.getByRole('button', { name: '수정 완료' }).click();
   await page.waitForTimeout(1200);
-  const updatedTime = (await rows.nth(rowCount - 1).getByTestId('item-time').innerText().catch(() => '')).trim();
-  record('수정에서 시간을 넣으면 시간이 표시됨', updatedTime === '15:30', `표시 "${updatedTime}"`);
+  // v21 후속: 시간을 넣으면 그 시간 자리로 이동하므로, 마지막 행이 아니라 제목으로 찾는다.
+  const editedRow = page.locator('[data-item-id]', { hasText: '테스트무시간' }).first();
+  const updatedTime = (await editedRow.getByTestId('item-time').innerText().catch(() => '')).trim();
+  record('수정에서 시간을 넣으면 시간 자리로 이동하며 시간이 표시됨', updatedTime === '15:30', `표시 "${updatedTime}"`);
 
   // ---------------------------------------------------------------
   // 2) 지도 링크 붙여넣기 (카카오 긴 링크) → 이름·주소·좌표 자동 채움

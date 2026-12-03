@@ -111,6 +111,7 @@ function SortableItem({
   plan,
   item,
   idx,
+  placeNo,
   onEdit,
   onDelete,
   actions,
@@ -121,6 +122,8 @@ function SortableItem({
   plan: Plan;
   item: PlanItem;
   idx: number;
+  /** 지도 마커 번호와 같은 '장소 번호' — 메모는 번호를 쓰지 않으므로 장소만 1,2,3… 으로 센다. */
+  placeNo?: number;
   onEdit: (item: PlanItem) => void;
   onDelete: (item: PlanItem) => void;
   actions: TimelineActions;
@@ -149,12 +152,25 @@ function SortableItem({
       data-item-id={item.id}
     >
       <div className="w-[40px] shrink-0 pr-1.5 pt-3.5 text-right">
-        <span
-          className={`tabular-nums tracking-tight ${timed ? 'text-[12px] font-extrabold text-ink' : 'text-[10px] font-bold text-ink-faint'}`}
-          data-testid={timed ? 'item-time' : 'item-time-missing'}
-        >
-          {timed ? item.time : tr('미정', 'TBD')}
-        </span>
+        {timed ? (
+          <span
+            className="tabular-nums tracking-tight text-[12px] font-extrabold text-ink"
+            data-testid="item-time"
+          >
+            {item.time}
+          </span>
+        ) : (
+          // 시간 미정 — '미정'을 누르면 바로 그 항목의 수정 창이 열려 시간을 넣을 수 있다.
+          <button
+            type="button"
+            onClick={() => onEdit(item)}
+            className="tabular-nums rounded-md px-1 py-0.5 text-[10px] font-bold text-ink-faint underline decoration-dotted underline-offset-2 active:bg-[#F2F4F6]"
+            data-testid="item-time-missing"
+            aria-label={tr(`${item.title} 시간 정하기`, `Set a time for ${item.title}`)}
+          >
+            {tr('미정', 'TBD')}
+          </button>
+        )}
       </div>
       <div className="relative z-10 flex w-[16px] shrink-0 justify-center pt-[15px]">
         {simpleMemo ? (
@@ -162,8 +178,11 @@ function SortableItem({
             📝
           </span>
         ) : (
-          <span className="flex h-[17px] w-[17px] items-center justify-center rounded-full bg-brand text-[9px] font-bold text-white ring-2 ring-white">
-            {idx + 1}
+          <span
+            className="flex h-[17px] w-[17px] items-center justify-center rounded-full bg-brand text-[9px] font-bold text-white ring-2 ring-white"
+            data-testid="item-number"
+          >
+            {placeNo ?? idx + 1}
           </span>
         )}
       </div>
@@ -431,6 +450,21 @@ export function TimelineTab({
   const placeCount = local.length - simpleMemos;
   const isSimpleMemo = (item: PlanItem) => Boolean(item.memo_pin && (item.lat == null || item.lng == null));
   const tbdCount = useMemo(() => local.filter((i) => !hasTime(i)).length, [local]);
+  /**
+   * 장소 번호(1,2,3…) — 지도 마커와 같은 규칙으로 메모는 세지 않는다.
+   * (예전에는 타임라인이 전체 인덱스로 번호를 매겨, 중간에 메모가 끼면 지도 번호와 어긋났다.)
+   */
+  const placeNumbers = useMemo(() => {
+    const numbers = new Map<string, number>();
+    let count = 0;
+    local.forEach((item) => {
+      if (isSimpleMemo(item)) return;
+      count += 1;
+      numbers.set(item.id, count);
+    });
+    return numbers;
+  }, [local]);
+
   /** 필터를 켜도 번호 핀·순서가 그대로 보이도록 원래 인덱스를 함께 넘긴다. */
   const rows = useMemo(
     () =>
@@ -646,6 +680,7 @@ export function TimelineTab({
                   plan={plan}
                   item={item}
                   idx={index}
+                  placeNo={placeNumbers.get(item.id)}
                   onEdit={onEdit}
                   onDelete={onDelete}
                   actions={actions}
@@ -668,6 +703,7 @@ export function TimelineTab({
                         plan={plan}
                         item={item}
                         idx={index}
+                        placeNo={placeNumbers.get(item.id)}
                         onEdit={onEdit}
                         onDelete={onDelete}
                         actions={actions}

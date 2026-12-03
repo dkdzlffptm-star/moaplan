@@ -6,7 +6,7 @@ import { Switch } from '../ui/Controls';
 import { useToast } from '../ui/Toast';
 import { db } from '../../services/db';
 import { searchPlaces } from '../../data/places';
-import { copyText } from '../../lib/format';
+import { addMinutes, copyText } from '../../lib/format';
 import { reverseOsm, searchKakao, searchOsm } from '../../lib/geocode';
 import { reverseLocalAddress, searchPhoton, type PhotonResult } from '../../lib/photon';
 import { placePhotoKey } from '../../lib/placePhoto';
@@ -17,6 +17,7 @@ import type { PlacePhoto } from '../../lib/placePhoto';
 import { isShortMapLink } from '../../lib/mapLinks';
 import { searchOverseasPlaces } from '../../lib/overseasSearch';
 import { isKoreaPoint } from '../../lib/mapScope';
+import { guessCategory } from '../../lib/placeCategory';
 import { MapOpenRow } from '../map/MapOpenRow';
 import {
   DRIVER_LANGS,
@@ -31,6 +32,26 @@ import {
 import { CATEGORY_META, CATEGORY_ORDER, type ItemCategory, type PlanItem, type SavedPlace } from '../../types';
 
 const CATEGORIES = CATEGORY_ORDER;
+
+/** 마지막으로 직접 고른 카테고리 — 다음에 '내 장소 직접 입력'할 때 그 카테고리로 시작한다. */
+const CATEGORY_MEMORY_KEY = 'moaplan:place:category';
+
+function readCategoryMemory(): ItemCategory | null {
+  try {
+    const raw = localStorage.getItem(CATEGORY_MEMORY_KEY);
+    return raw && (CATEGORIES as string[]).includes(raw) ? (raw as ItemCategory) : null;
+  } catch {
+    return null;
+  }
+}
+
+function rememberCategory(category: ItemCategory) {
+  try {
+    localStorage.setItem(CATEGORY_MEMORY_KEY, category);
+  } catch {
+    /* 저장을 못 해도 이번 시트에서는 적용된다 */
+  }
+}
 
 export function PlaceSheet({
   open,
@@ -58,6 +79,8 @@ export function PlaceSheet({
   const [query, setQuery] = useState('');
   const [title, setTitle] = useState('');
   const [category, setCategory] = useState<ItemCategory>('food');
+  /** 사용자가 카테고리를 직접 골랐는지 — 골랐으면 이름으로 짐작해 덮어쓰지 않는다. */
+  const [categoryTouched, setCategoryTouched] = useState(false);
   const [time, setTime] = useState('10:00');
   const [address, setAddress] = useState('');
   const [localAddress, setLocalAddress] = useState('');
@@ -94,6 +117,16 @@ export function PlaceSheet({
   const [viewer, setViewer] = useState<{ photo: PlacePhoto; name: string; address: string } | null>(null);
   useLang();
   const initialRef = useRef('');
+  /** 시트를 열 때의 기본 시간 — 다른 항목이 추가돼 defaultTime 이 바뀌어도 입력 중인 폼을 리셋하지 않는다. */
+  const defaultTimeRef = useRef(defaultTime || '10:00');
+  defaultTimeRef.current = defaultTime || '10:00';
+
+  /** 연속 추가에서 다음 장소의 기본 시간 — 방금 넣은 시간 +90분(자정을 넘으면 23:30). */
+  const nextTimeAfter = (saved: string) => {
+    if (!saved) return '';
+    const next = addMinutes(saved, 90);
+    return next <= saved ? '23:30' : next;
+  };
 
   const setContinueMode = (next: boolean) => {
     setContinueAdd(next);
@@ -124,6 +157,7 @@ export function PlaceSheet({
       setMemo(item.memo);
       setCost(item.cost ? String(item.cost) : '');
       setIsCustom(item.is_custom_place);
+      setCategoryTouched(true);
       setCoords(
         typeof item.lat === 'number' && typeof item.lng === 'number'
           ? { lat: item.lat, lng: item.lng }
@@ -132,8 +166,9 @@ export function PlaceSheet({
     } else {
       setStep('search');
       setTitle('');
-      setCategory('food');
-      setTime(defaultTime || '10:00');
+      setCategory(readCategoryMemory() ?? 'food');
+      setCategoryTouched(false);
+      setTime(defaultTimeRef.current);
       setAddress('');
       setLocalAddress('');
       setMemo('');
@@ -141,7 +176,9 @@ export function PlaceSheet({
       setIsCustom(false);
       setCoords(null);
     }
-  }, [open, item, defaultTime]);
+    // defaultTime 은 '열 때'의 값만 쓴다(입력 중 리셋 방지) — 의존성에서 뺀다.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, item]);
 
   useEffect(() => {
     if (!open || item) return;
@@ -158,6 +195,14 @@ export function PlaceSheet({
       alive = false;
     };
   }, [open, item]);
+
+  // 이름만 보고 카테고리를 짐작한다 — '내 장소 직접 입력'은 늘 '기타'로 들어가던 문제.
+  // 사용자가 카테고리를 직접 고른 뒤에는(직접 수정 포함) 짐작으로 덮어쓰지 않는다.
+  useEffect(() => {
+    if (!open || item || categoryTouched || !isCustom) return;
+    const guess = guessCategory(title);
+    if (guess) setCategory(guess);
+  }, [open, item, categoryTouched, isCustom, title]);
 
   // 입력 중 실수로 닫아도 내용이 사라지지 않도록, 시트를 연 시점의 값과 비교한다.
   useEffect(() => {
@@ -345,9 +390,12 @@ export function PlaceSheet({
       };
       if (item) {
         await db.updateItem(item.id, payload);
+        const moved = (item.time ?? '') !== (time ?? '');
         toast.show(
           time
-            ? tr('장소를 수정했어요.', 'Place updated.')
+            ? moved
+              ? tr(`장소를 수정했어요 · ${time} 순서로 옮겼어요.`, `Place updated · moved to ${time}.`)
+              : tr('장소를 수정했어요.', 'Place updated.')
             : tr('장소를 수정했어요 · 시간은 미정이에요.', 'Place updated · time left open.'),
           'success',
         );
@@ -363,8 +411,10 @@ export function PlaceSheet({
           setStep('search');
           setQuery('');
           setTitle('');
-          setCategory('food');
-          setTime(defaultTime || '10:00');
+          // 이어서 넣는 장소는 방금 저장한 시간 +90분으로 시작한다(밤 일정은 23:30에서 멈춤).
+          // 카테고리는 마지막 선택을 그대로 두고, 이름으로 짐작하는 규칙만 다시 켠다.
+          setCategoryTouched(false);
+          setTime(nextTimeAfter(time));
           setAddress('');
           setLocalAddress('');
           setMemo('');
@@ -374,7 +424,7 @@ export function PlaceSheet({
           setLinkUrl('');
           setLinkOpen(false);
           setLinkText('');
-          initialRef.current = JSON.stringify(['search', '', 'food', defaultTime || '10:00', '', '', '', '', '']);
+          initialRef.current = JSON.stringify(['search', '', 'food', nextTimeAfter(time), '', '', '', '', '']);
           toast.show(
             time
               ? tr(`${nextCount}곳 담았어요 · 다음 장소를 검색하세요.`, `${nextCount} added · search the next place.`)
@@ -387,7 +437,7 @@ export function PlaceSheet({
         } else {
           toast.show(
             time
-              ? tr('장소를 추가했어요.', 'Place added.')
+              ? tr(`장소를 추가했어요 · ${time} 순서에 넣었어요.`, `Place added · slotted in at ${time}.`)
               : tr(
                   '맨 뒤에 추가했어요. 핸들을 끌어 순서를 바꿔 보세요',
                   'Added at the end. Drag the handle to change the order.',
@@ -492,7 +542,16 @@ export function PlaceSheet({
       open={open}
       onClose={requestClose}
       title={item ? '장소 수정' : step === 'search' ? '장소 추가' : '장소 정보'}
-      subtitle={step === 'search' ? '검색하거나 내 장소를 직접 입력할 수 있어요.' : '시간과 카테고리를 정리해 두세요.'}
+      subtitle={
+        step === 'search'
+          ? '검색하거나 내 장소를 직접 입력할 수 있어요.'
+          : !item && continueAdd
+            ? tr(
+                `연속 추가 ${addedCount + 1}번째 장소 · ${time || '시간 미정'} · 저장해도 이 창은 열려 있어요`,
+                `Place ${addedCount + 1} · ${time || 'time TBD'} · this sheet stays open`,
+              )
+            : '시간과 카테고리를 정리해 두세요.'
+      }
       footer={
         step === 'form' ? (
           <div className="space-y-2">
@@ -635,7 +694,7 @@ export function PlaceSheet({
             {query.trim().length > 0 && (
               <button
                 type="button"
-                onClick={() => pick(query.trim(), 'etc', '', true)}
+                onClick={() => pick(query.trim(), readCategoryMemory() ?? 'etc', '', true)}
                 className="flex w-full items-center gap-3 rounded-xl border border-dashed border-brand/40 bg-brand-50/50 p-3 text-left"
               >
                 <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand/10 text-brand">
@@ -830,7 +889,7 @@ export function PlaceSheet({
                 ))}
                 <button
                   type="button"
-                  onClick={() => pick('', 'etc', '', true)}
+                  onClick={() => pick('', readCategoryMemory() ?? 'etc', '', true)}
                   className="mt-2 flex w-full items-center gap-2 rounded-xl border border-[#E9EDF2] p-3 text-[13px] font-semibold text-ink-soft"
                 >
                   <Plus size={16} className="text-brand" /> 내 장소 직접 입력
@@ -875,7 +934,11 @@ export function PlaceSheet({
                   <button
                     key={cat}
                     type="button"
-                    onClick={() => setCategory(cat)}
+                    onClick={() => {
+                      setCategory(cat);
+                      setCategoryTouched(true);
+                      rememberCategory(cat);
+                    }}
                     className={`rounded-xl px-2 py-2.5 text-[12px] font-semibold transition-all ${
                       active ? 'bg-ink text-white shadow-sm' : 'bg-[#F2F4F6] text-ink-soft'
                     }`}

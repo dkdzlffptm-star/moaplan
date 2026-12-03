@@ -23,6 +23,7 @@ import { todayISO } from '../lib/date';
 import { normalizePolls, castBallot } from '../lib/polls';
 import { liveStatusOf, withLiveStatus } from '../lib/liveStatus';
 import { parseMapLinkClient } from '../lib/mapLinks';
+import { orderWithTimePlacement } from '../lib/timeOrder';
 import type { AddStashInput, AuthProvider, Backend, CreatePlanInput, PlanPatch } from './types';
 
 const STATE_KEY = 'moaplan.demo.state.v2';
@@ -285,6 +286,13 @@ function sortItems(items: PlanItem[]): PlanItem[] {
   });
 }
 
+/** 그날 항목을 현재 순서(sort_order)대로 — 시간 위치 계산의 출발점 */
+function dayRows(state: DemoState, planId: string, dayIndex: number): PlanItem[] {
+  return state.items
+    .filter((i) => i.plan_id === planId && i.day_index === dayIndex)
+    .sort((a, b) => a.sort_order - b.sort_order || (a.time || '99:99').localeCompare(b.time || '99:99'));
+}
+
 function buildPlan(ownerId: string, input: CreatePlanInput): Plan {
   const start = input.start_date;
   const end = input.end_date < start ? start : input.end_date;
@@ -513,12 +521,12 @@ export function createLocalBackend(): Backend {
 
     async addItem(planId, input: NewPlanItem) {
       const state = readState();
-      const dayItems = state.items.filter((i) => i.plan_id === planId && i.day_index === input.day_index);
+      const siblings = dayRows(state, planId, input.day_index);
       const item: PlanItem = {
         id: uid('itm'),
         plan_id: planId,
         day_index: input.day_index,
-        sort_order: dayItems.length,
+        sort_order: siblings.length,
         time: input.time ?? '10:00',
         title: input.title,
         category: input.category,
@@ -536,21 +544,44 @@ export function createLocalBackend(): Backend {
         flight_id: input.flight_id ?? null,
         flight_leg: input.flight_leg ?? null,
       };
-      writeState({ ...state, items: [...state.items, item] });
-      return item;
+      // v21 후속: 시간을 넣었으면 그날 시간 위치에, 비워 두면 맨 뒤에 놓는다.
+      const ordered = orderWithTimePlacement([...siblings, item], item.id, item.time);
+      const orderMap = new Map(ordered.map((row, idx) => [row.id, idx]));
+      const placed: PlanItem = { ...item, sort_order: orderMap.get(item.id) ?? item.sort_order };
+      const items = [...state.items, placed].map((row) =>
+        row.plan_id === planId && row.day_index === input.day_index && orderMap.has(row.id)
+          ? { ...row, sort_order: orderMap.get(row.id) as number }
+          : row,
+      );
+      writeState({ ...state, items });
+      return placed;
     },
 
     async updateItem(id, patch) {
       const state = readState();
-      let updated: PlanItem | null = null;
-      const items = state.items.map((i) => {
-        if (i.id !== id) return i;
-        updated = { ...i, ...patch };
-        return updated;
-      });
-      if (!updated) throw new Error('항목을 찾을 수 없어요.');
+      const target = state.items.find((i) => i.id === id);
+      if (!target) throw new Error('항목을 찾을 수 없어요.');
+      const merged: PlanItem = { ...target, ...patch };
+      let items = state.items.map((i) => (i.id === id ? merged : i));
+      const timeChanged = patch.time !== undefined && (patch.time ?? '') !== (target.time ?? '');
+      const dayChanged = patch.day_index !== undefined && patch.day_index !== target.day_index;
+      // 드래그·Day 이동처럼 순서를 직접 지정한 경우는 그대로 두고,
+      // 시간이나 날짜가 바뀔 때만 그날 시간 위치로 다시 놓는다.
+      if ((timeChanged || dayChanged) && patch.sort_order === undefined) {
+        const siblings = items
+          .filter((i) => i.plan_id === merged.plan_id && i.day_index === merged.day_index)
+          .sort((a, b) => a.sort_order - b.sort_order || (a.time || '99:99').localeCompare(b.time || '99:99'));
+        const ordered = orderWithTimePlacement(siblings, merged.id, merged.time);
+        const orderMap = new Map(ordered.map((row, idx) => [row.id, idx]));
+        items = items.map((row) =>
+          row.plan_id === merged.plan_id && row.day_index === merged.day_index && orderMap.has(row.id)
+            ? { ...row, sort_order: orderMap.get(row.id) as number }
+            : row,
+        );
+        merged.sort_order = orderMap.get(merged.id) ?? merged.sort_order;
+      }
       writeState({ ...state, items });
-      return updated;
+      return merged;
     },
 
     async deleteItem(id) {
