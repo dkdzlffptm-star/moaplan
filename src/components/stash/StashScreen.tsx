@@ -157,7 +157,15 @@ export function StashScreen({
       navigate('/stash', { replace: true });
       toast.show(tr(`'${joined.name}' 보관함에 참여했어요. 함께 장소를 담아 보세요!`, `Joined '${joined.name}'. Start saving places together!`), 'success');
     } catch (error) {
-      toast.show(error instanceof Error ? error.message : tr('초대를 수락하지 못했어요.', "Couldn't accept the invite."), 'error');
+      const raw = error instanceof Error ? error.message : '';
+      if (/login required|not authenticated|JWT/i.test(raw)) {
+        // 세션이 풀린 채 수락을 누른 경우 — 링크를 기억해 두고 로그인으로 보낸다(App 이 로그인 뒤 되돌린다).
+        sessionStorage.setItem('moaplan.pendingStashInvite', inviteSlug);
+        toast.show(tr('로그인이 필요해요. 로그인하면 이 초대로 돌아옮니다.', 'Please sign in — we will bring you back to this invite.'), 'error');
+        navigate('/login');
+        return;
+      }
+      toast.show(raw || tr('초대를 수락하지 못했어요.', "Couldn't accept the invite."), 'error');
     } finally {
       setJoining(false);
     }
