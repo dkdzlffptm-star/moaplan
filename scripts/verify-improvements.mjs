@@ -358,6 +358,11 @@ try {
   await page.goto(`${BASE}/explore`, { waitUntil: 'networkidle' });
   await page.locator('[data-testid="explore-result"]').first().waitFor({ timeout: 8000 });
   const totalTemplates = await page.locator('[data-testid="explore-result"]').count();
+  // v21: 기간·예산 필터는 기본으로 접혀 있다 — 필요할 때 펼친다.
+  if (!(await page.getByTestId('explore-budget-range-toggle').count())) {
+    await page.getByTestId('explore-filter-toggle').click();
+    await page.waitForTimeout(250);
+  }
   await page.getByTestId('explore-budget-range-toggle').click();
   await page.waitForTimeout(200);
   await page.getByTestId('explore-budget-min').fill('1');
@@ -395,6 +400,10 @@ try {
   await page.waitForTimeout(300);
   await page.goto(`${BASE}/explore`, { waitUntil: 'networkidle' });
   await page.locator('[data-testid="explore-result"]').first().waitFor({ timeout: 8000 });
+  if (!(await page.getByTestId('explore-budget-range-toggle').count())) {
+    await page.getByTestId('explore-filter-toggle').click();
+    await page.waitForTimeout(250);
+  }
   await page.getByTestId('explore-budget-range-toggle').click();
   await page.waitForTimeout(200);
   const enUnit = await page.getByText('k KRW').count();

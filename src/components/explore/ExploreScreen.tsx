@@ -122,6 +122,8 @@ export function ExploreScreen({ onBack }: { onBack: () => void }) {
   const [category, setCategory] = useState<CategoryFilter>('all');
   const [duration, setDuration] = useState<DurationFilter>('all');
   const [budget, setBudget] = useState<BudgetFilter>('all');
+  /** 기간·예산 필터 패널 — 기본은 접어 첫 코스 카드가 첫 화면에 보이게 한다. */
+  const [filtersOpen, setFiltersOpen] = useState(false);
   /** 사용자가 직접 넣는 예산 범위(원 단위로 보관). 입력 칸 표시 단위만 언어에 따라 만원/천원으로 바뀐다. */
   const [minWonInput, setMinWonInput] = useState<number | null>(null);
   const [maxWonInput, setMaxWonInput] = useState<number | null>(null);
@@ -136,6 +138,7 @@ export function ExploreScreen({ onBack }: { onBack: () => void }) {
   const minWon = minWonInput;
   const maxWon = maxWonInput;
   const rangeActive = minWon !== null || maxWon !== null;
+  const activeFilterCount = (duration !== 'all' ? 1 : 0) + (budget !== 'all' ? 1 : 0) + (rangeActive ? 1 : 0);
 
 
   useEffect(() => {
@@ -348,6 +351,48 @@ export function ExploreScreen({ onBack }: { onBack: () => void }) {
           })}
         </div>
 
+        {/* 기간·예산 상세 필터는 기본으로 접어 두고, 필요할 때만 펼친다(첫 코스 카드를 가리지 않게). */}
+        <div className="mt-1.5 flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => setFiltersOpen((v) => !v)}
+            aria-expanded={filtersOpen}
+            className={`inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-lg border px-2.5 text-[11px] font-bold ${
+              filtersOpen ? 'border-brand bg-brand-50 text-brand' : 'border-[#E5E8EB] bg-white text-ink-soft'
+            }`}
+            data-testid="explore-filter-toggle"
+          >
+            <SlidersHorizontal size={11} />
+            {tr('기간·예산 필터', 'Length & budget')}
+            {activeFilterCount > 0 && (
+              <span className="rounded-full bg-brand px-1.5 py-0.5 text-[9px] font-extrabold text-white">{activeFilterCount}</span>
+            )}
+            {filtersOpen ? '▴' : '▾'}
+          </button>
+          {activeFilterCount > 0 && (
+            <span className="min-w-0 truncate text-[10.5px] font-semibold text-brand" data-testid="explore-filter-summary">
+              {[duration !== 'all' ? tr(DURATION_FILTERS.find((d) => d.value === duration)?.ko ?? '', DURATION_FILTERS.find((d) => d.value === duration)?.en ?? '') : '', rangeActive ? rangeLabel : budget !== 'all' ? tr(BUDGET_FILTERS.find((b) => b.value === budget)?.ko ?? '', BUDGET_FILTERS.find((b) => b.value === budget)?.en ?? '') : '']
+                .filter(Boolean)
+                .join(' · ')}
+            </span>
+          )}
+          {activeFilterCount > 0 && (
+            <button
+              type="button"
+              onClick={() => {
+                setDuration('all');
+                setBudget('all');
+                clearRange();
+              }}
+              className="ml-auto shrink-0 rounded-lg px-2 py-1 text-[10px] font-bold text-ink-mute active:bg-[#F2F4F6]"
+              data-testid="explore-filter-clear"
+            >
+              {tr('해제', 'Clear')}
+            </button>
+          )}
+        </div>
+
+        {filtersOpen && (
         <div className="mt-1.5 space-y-1">
           <div className="flex items-center gap-1.5">
             <span className="w-[30px] shrink-0 text-[10px] font-bold text-ink-faint">{tr('기간', 'Length')}</span>
@@ -464,6 +509,7 @@ export function ExploreScreen({ onBack }: { onBack: () => void }) {
             </div>
           )}
         </div>
+        )}
 
         <div className="mt-2 flex items-center justify-between gap-2">
           <p className="min-w-0 truncate text-[10.5px] font-semibold text-ink-mute" data-testid="explore-count">

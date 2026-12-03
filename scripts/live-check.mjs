@@ -124,6 +124,11 @@ try {
   await page.waitForTimeout(800);
   const total = await page.getByTestId('explore-result').count();
   await page.getByTestId('explore-category-overseas').click();
+  // v21: 기간·예산 필터는 기본으로 접혀 있다 — 필요할 때 펼친다.
+  if (!(await page.getByTestId('explore-budget-high').count())) {
+    await page.getByTestId('explore-filter-toggle').click();
+    await page.waitForTimeout(250);
+  }
   await page.getByTestId('explore-budget-high').click();
   await page.waitForTimeout(500);
   const overseasHigh = await page.getByTestId('explore-result').count();
@@ -238,6 +243,10 @@ try {
   // === v8 라이브: 예산 범위·레티나 지도·다크모드·영문 마감 ===
   await page.goto(`${BASE}/#/explore`, { waitUntil: 'networkidle' });
   await page.locator('[data-testid="explore-result"]').first().waitFor({ timeout: 15000 });
+  if (!(await page.getByTestId('explore-budget-range-toggle').count())) {
+    await page.getByTestId('explore-filter-toggle').click();
+    await page.waitForTimeout(250);
+  }
   await page.getByTestId('explore-budget-range-toggle').click();
   await page.waitForTimeout(300);
   await page.getByTestId('explore-budget-min').fill('200');

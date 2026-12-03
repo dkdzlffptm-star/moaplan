@@ -262,6 +262,37 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
         {over && <p className="mt-2 text-[11px] font-semibold text-[#D14343]">{tr('예산을 {v} 초과했어요.', 'Over budget by {v}.', { v: won(settlement.total - budget) })}</p>}
       </div>
 
+      {/* 지출 0건: 아래로 한참 내려야 '지출 추가'를 만날 수 있던 문제 — 예산 카드 바로 밑에 첫 지출 버튼을 둔다. */}
+      {!loading && expenses.length === 0 && (
+        <div
+          className="flex items-center gap-2.5 rounded-2xl border border-dashed border-[#DCE9FF] bg-[#F4F9FF] px-3.5 py-3"
+          data-testid="split-empty-banner"
+        >
+          <span className="text-[18px]">🧾</span>
+          <div className="min-w-0 flex-1">
+            <p className="text-[12.5px] font-bold text-ink">{tr('아직 지출이 없어요', 'No expenses yet')}</p>
+            <p className="mt-0.5 text-[10.5px] leading-snug text-ink-mute">
+              {tr('첫 지출만 넣으면 1인당·송금액을 바로 계산해요.', 'Add one expense and we split it instantly.')}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              if (members.length === 0) {
+                toast.show(tr('먼저 참여자를 추가해 주세요.', 'Add a member first.'));
+                setMemberOpen(true);
+                return;
+              }
+              setAddOpen(true);
+            }}
+            className="shrink-0 rounded-xl bg-brand px-3 py-2.5 text-[11.5px] font-bold text-white"
+            data-testid="split-empty-add"
+          >
+            <Plus size={12} className="mr-0.5 inline" /> {tr('첫 지출', 'First one')}
+          </button>
+        </div>
+      )}
+
       <div className="card overflow-hidden">
         <div className="p-4">
           <div className="flex items-center gap-1.5 text-[11.5px] font-semibold text-ink-mute">
@@ -562,7 +593,7 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
       <div className="space-y-1.5">
         {loading && <div className="h-16 animate-pulse rounded-2xl bg-white" />}
         {!loading && expenses.length === 0 && (
-          <div className="empty-art py-7">
+          <div className="empty-art py-7" data-testid="split-empty">
             <span className="empty-art-icon">
               <Receipt size={24} />
             </span>

@@ -375,6 +375,8 @@ export function TimelineTab({
   onDelete,
   onAdd,
   onAddMemo,
+  onFillAi,
+  onFillCourse,
   onReorder,
   budget = 0,
   spent = 0,
@@ -399,6 +401,9 @@ export function TimelineTab({
   onDelete: (item: PlanItem) => void;
   onAdd: () => void;
   onAddMemo: () => void;
+  /** 빈 날 한 번에 채우기 — AI 코스 / 인기 공개 코스 */
+  onFillAi?: () => void;
+  onFillCourse?: () => void;
   onReorder: (orderedIds: string[]) => void;
   /** 목표 예산(원) — 0이면 미설정. 설정 시 요약 바에 '남은 예산' 칩을 보여 준다. */
   budget?: number;
@@ -553,26 +558,63 @@ export function TimelineTab({
           </span>
           <p className="text-[14px] font-bold text-ink">{t('timeline.emptyTitle')}</p>
           <p className="mt-1 text-[12px] leading-relaxed text-ink-mute">{t('timeline.emptyBody')}</p>
-          <div className="mt-4 flex flex-col items-center gap-2">
-            <button type="button" onClick={onAdd} className="inline-flex items-center gap-1 rounded-xl bg-brand px-4 py-2.5 text-[13px] font-bold text-white">
+          <div className="mt-4 flex w-full max-w-[280px] flex-col items-center gap-2">
+            <button
+              type="button"
+              onClick={onAdd}
+              className="inline-flex w-full items-center justify-center gap-1 rounded-xl bg-brand px-4 py-2.5 text-[13px] font-bold text-white"
+            >
               <Plus size={15} /> {t('timeline.addFirst')}
             </button>
-            <button
-              type="button"
-              onClick={onAddMemo}
-              className="inline-flex items-center gap-1 rounded-xl border border-[#E5C98F] bg-[#FFF9EC] px-4 py-2.5 text-[12.5px] font-bold text-[#7A5A12]"
-              data-testid="memo-add-empty"
-            >
-              📝 {tr('메모 추가', 'Add note')}
-            </button>
-            <button
-              type="button"
-              onClick={actions.onOpenMapPicker}
-              className="text-[11.5px] font-semibold text-brand underline underline-offset-2"
-              data-testid="map-add-place-empty"
-            >
-              {t('timeline.pickOnMap')}
-            </button>
+            <div className="grid w-full grid-cols-2 gap-1.5">
+              <button
+                type="button"
+                onClick={onAddMemo}
+                className="inline-flex min-h-[44px] items-center justify-center gap-1 rounded-xl border border-[#E5C98F] bg-[#FFF9EC] px-2 text-[12px] font-bold text-[#7A5A12]"
+                data-testid="memo-add-empty"
+              >
+                📝 {tr('메모 추가', 'Add note')}
+              </button>
+              <button
+                type="button"
+                onClick={actions.onOpenMapPicker}
+                className="inline-flex min-h-[44px] items-center justify-center gap-1 rounded-xl border border-hairline bg-white px-2 text-[12px] font-bold text-ink-soft"
+                data-testid="map-add-place-empty"
+              >
+                🗺️ {tr('지도에서 선택', 'On map')}
+              </button>
+            </div>
+            {(onFillAi || onFillCourse) && (
+              <div className="mt-1 w-full" data-testid="empty-quick-fill">
+                <p className="mb-1.5 flex items-center gap-1.5 text-[10.5px] font-semibold text-ink-faint">
+                  <span className="h-px flex-1 bg-[#E7EBF0]" />
+                  {tr('또는 한 번에 채우기', 'or fill it at once')}
+                  <span className="h-px flex-1 bg-[#E7EBF0]" />
+                </p>
+                <div className="grid grid-cols-2 gap-1.5">
+                  {onFillAi && (
+                    <button
+                      type="button"
+                      onClick={onFillAi}
+                      className="inline-flex min-h-[44px] items-center justify-center gap-1 rounded-xl bg-[#EEF5FF] px-2 text-[11.5px] font-bold text-brand"
+                      data-testid="empty-ai-fill"
+                    >
+                      ✨ {tr('AI 코스', 'AI course')}
+                    </button>
+                  )}
+                  {onFillCourse && (
+                    <button
+                      type="button"
+                      onClick={onFillCourse}
+                      className="inline-flex min-h-[44px] items-center justify-center gap-1 rounded-xl bg-[#F4F0FF] px-2 text-[11.5px] font-bold text-[#5B45C6]"
+                      data-testid="empty-course-fill"
+                    >
+                      🧭 {tr('인기 코스', 'Popular')}
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
           </div>
         </div>
       ) : (

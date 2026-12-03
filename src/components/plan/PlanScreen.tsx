@@ -45,6 +45,8 @@ import { PlanBSheet } from './PlanBSheet';
 import { VoucherSheet, VoucherWalletSheet } from './VoucherSheet';
 import { PrintSummarySheet } from './PrintSummarySheet';
 import { SuperappTour, isTourDone, markTourDone, tourSteps } from './SuperappTour';
+import { CourseFillSheet } from './CourseFillSheet';
+import { AiPlanModal } from '../AiPlanModal';
 import { OfflinePackSheet } from './OfflinePackSheet';
 import { OfflinePackView } from './OfflinePackView';
 import { MapPickerSheet } from '../map/MapPickerSheet';
@@ -187,6 +189,9 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [leaveOpen, setLeaveOpen] = useState(false);
   const [placeOpen, setPlaceOpen] = useState(false);
+  /** 빈 일정 한 번에 채우기 — AI 코스 / 인기 공개 코스 */
+  const [aiFillOpen, setAiFillOpen] = useState(false);
+  const [courseFillOpen, setCourseFillOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<PlanItem | null>(null);
   const [memoOpen, setMemoOpen] = useState(false);
   /** 한 줄 코멘트 시트에 열 항목과, 카드 뱃지용 코멘트 수 */
@@ -1672,6 +1677,8 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
             onDelete={deleteItemWithUndo}
             onAdd={openAdd}
             onAddMemo={openMemoAdd}
+            onFillAi={() => setAiFillOpen(true)}
+            onFillCourse={() => setCourseFillOpen(true)}
             onReorder={reorder}
             commentCounts={commentCounts}
             budget={plan.budget_krw || 0}
@@ -1755,6 +1762,24 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
         onSaved={async () => {
           await load();
         }}
+      />
+
+      <AiPlanModal
+        open={aiFillOpen}
+        targetPlan={plan}
+        onClose={() => setAiFillOpen(false)}
+        onSaved={async () => {
+          setAiFillOpen(false);
+          await load();
+        }}
+      />
+
+      <CourseFillSheet
+        open={courseFillOpen}
+        onClose={() => setCourseFillOpen(false)}
+        plan={plan}
+        days={days}
+        onFilled={() => void load()}
       />
 
       <ItemCommentSheet

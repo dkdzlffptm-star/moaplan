@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, Copy, Link2, Loader2, MapPin, Plus, Search, Trash2, X } from 'lucide-react';
 import { Sheet } from '../ui/Sheet';
 import { Modal } from '../ui/Modal';
+import { Switch } from '../ui/Controls';
 import { useToast } from '../ui/Toast';
 import { db } from '../../services/db';
 import { searchPlaces } from '../../data/places';
@@ -69,6 +70,16 @@ export function PlaceSheet({
   const [linkBusy, setLinkBusy] = useState(false);
   const [linkUrl, setLinkUrl] = useState('');
   const [saving, setSaving] = useState(false);
+  /** 연속 추가 — 저장해도 시트를 닫지 않고 검색 화면으로 돌아가 다음 장소를 바로 넣는다. */
+  const [continueAdd, setContinueAdd] = useState(() => {
+    try {
+      return localStorage.getItem('moaplan:place:continue') === '1';
+    } catch {
+      return false;
+    }
+  });
+  /** 이번 시트에서 연속 추가로 담은 개수 */
+  const [addedCount, setAddedCount] = useState(0);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [leaveOpen, setLeaveOpen] = useState(false);
   const [driverOpen, setDriverOpen] = useState(false);
@@ -84,9 +95,19 @@ export function PlaceSheet({
   useLang();
   const initialRef = useRef('');
 
+  const setContinueMode = (next: boolean) => {
+    setContinueAdd(next);
+    try {
+      localStorage.setItem('moaplan:place:continue', next ? '1' : '0');
+    } catch {
+      /* 저장을 못 해도 이번 시트에서는 적용된다 */
+    }
+  };
+
   useEffect(() => {
     if (!open) return;
     setQuery('');
+    setAddedCount(0);
     setConfirmDelete(false);
     setLeaveOpen(false);
     setLinkOpen(false);
@@ -330,20 +351,52 @@ export function PlaceSheet({
             : tr('장소를 수정했어요 · 시간은 미정이에요.', 'Place updated · time left open.'),
           'success',
         );
+        onSaved();
+        onClose();
       } else {
         await db.addItem(planId, { ...payload, day_index: dayIndex });
-        toast.show(
-          time
-            ? tr('장소를 추가했어요.', 'Place added.')
-            : tr(
-                '맨 뒤에 추가했어요. 핸들을 끌어 순서를 바꿔 보세요',
-                'Added at the end. Drag the handle to change the order.',
-              ),
-          'success',
-        );
+        onSaved();
+        if (continueAdd) {
+          // 연속 추가: 시트를 닫지 않고 다음 장소를 바로 검색한다.
+          const nextCount = addedCount + 1;
+          setAddedCount(nextCount);
+          setStep('search');
+          setQuery('');
+          setTitle('');
+          setCategory('food');
+          setTime(defaultTime || '10:00');
+          setAddress('');
+          setLocalAddress('');
+          setMemo('');
+          setCost('');
+          setIsCustom(false);
+          setCoords(null);
+          setLinkUrl('');
+          setLinkOpen(false);
+          setLinkText('');
+          initialRef.current = JSON.stringify(['search', '', 'food', defaultTime || '10:00', '', '', '', '', '']);
+          toast.show(
+            time
+              ? tr(`${nextCount}곳 담았어요 · 다음 장소를 검색하세요.`, `${nextCount} added · search the next place.`)
+              : tr(
+                  `${nextCount}곳 담았어요(맨 뒤) · 다음 장소를 검색하세요.`,
+                  `${nextCount} added at the end · search the next place.`,
+                ),
+            'success',
+          );
+        } else {
+          toast.show(
+            time
+              ? tr('장소를 추가했어요.', 'Place added.')
+              : tr(
+                  '맨 뒤에 추가했어요. 핸들을 끌어 순서를 바꿔 보세요',
+                  'Added at the end. Drag the handle to change the order.',
+                ),
+            'success',
+          );
+          onClose();
+        }
       }
-      onSaved();
-      onClose();
     } catch (error) {
       toast.show(error instanceof Error ? error.message : '저장하지 못했어요.', 'error');
     } finally {
@@ -442,21 +495,51 @@ export function PlaceSheet({
       subtitle={step === 'search' ? '검색하거나 내 장소를 직접 입력할 수 있어요.' : '시간과 카테고리를 정리해 두세요.'}
       footer={
         step === 'form' ? (
-          <div className="flex gap-2">
-            {item && (
-              <button
-                type="button"
-                onClick={remove}
-                className={`flex items-center justify-center gap-1 rounded-xl px-4 text-[13px] font-semibold ${
-                  confirmDelete ? 'bg-[#FFECEE] text-[#D14343]' : 'bg-[#F2F4F6] text-ink-mute'
+          <div className="space-y-2">
+            {!item && (
+              <div
+                className={`flex items-center justify-between gap-2 rounded-xl px-3 py-2 transition-colors ${
+                  continueAdd ? 'bg-brand-50' : 'bg-[#F7F8FA]'
                 }`}
               >
-                <Trash2 size={15} /> {confirmDelete ? '정말 삭제' : '삭제'}
-              </button>
+                <button
+                  type="button"
+                  onClick={() => setContinueMode(!continueAdd)}
+                  aria-pressed={continueAdd}
+                  className="min-w-0 flex-1 text-left"
+                  data-testid="place-continue-row"
+                >
+                  <span className={`block text-[12.5px] font-bold ${continueAdd ? 'text-brand' : 'text-ink-soft'}`}>
+                    {tr('연속으로 추가', 'Keep adding')}
+                    {addedCount > 0 && (
+                      <span className="ml-1 rounded-full bg-brand px-1.5 py-0.5 text-[10px] font-extrabold text-white">
+                        {tr(`${addedCount}곳 담음`, `${addedCount} added`)}
+                      </span>
+                    )}
+                  </span>
+                  <span className="mt-0.5 block text-[10.5px] leading-snug text-ink-faint">
+                    {tr('저장해도 이 창이 열려 있어 다음 장소를 바로 넣어요', 'Stay on this sheet to add the next place')}
+                  </span>
+                </button>
+                <Switch checked={continueAdd} onChange={setContinueMode} label={tr('연속으로 추가', 'Keep adding')} />
+              </div>
             )}
-            <button type="button" className="btn-primary flex-1" disabled={saving} onClick={save}>
-              {saving ? '저장 중…' : item ? '수정 완료' : '이 장소 추가'}
-            </button>
+            <div className="flex gap-2">
+              {item && (
+                <button
+                  type="button"
+                  onClick={remove}
+                  className={`flex items-center justify-center gap-1 rounded-xl px-4 text-[13px] font-semibold ${
+                    confirmDelete ? 'bg-[#FFECEE] text-[#D14343]' : 'bg-[#F2F4F6] text-ink-mute'
+                  }`}
+                >
+                  <Trash2 size={15} /> {confirmDelete ? '정말 삭제' : '삭제'}
+                </button>
+              )}
+              <button type="button" className="btn-primary flex-1" disabled={saving} onClick={save}>
+                {saving ? '저장 중…' : item ? '수정 완료' : '이 장소 추가'}
+              </button>
+            </div>
           </div>
         ) : undefined
       }
@@ -809,26 +892,27 @@ export function PlaceSheet({
               <div className="label flex items-baseline gap-1">
                 <label htmlFor="place-time">{tr('시간', 'Time')}</label>
                 <span className="font-normal text-ink-faint">{tr('(선택)', '(optional)')}</span>
-              </div>
-              {time ? (
-                <>
-                  <input
-                    id="place-time"
-                    type="time"
-                    className="input px-3"
-                    value={time}
-                    onChange={(e) => setTime(e.target.value)}
-                    data-testid="place-time"
-                  />
+                {time && (
                   <button
                     type="button"
                     onClick={() => setTime('')}
-                    className="mt-1 text-[10.5px] font-semibold text-ink-faint underline decoration-dotted"
+                    className="ml-auto -my-2.5 flex min-h-[40px] items-center rounded-lg px-2 text-[10.5px] font-bold text-ink-mute underline decoration-dotted active:bg-[#F2F4F6]"
+                    aria-label={tr('시간 미정으로 두기', 'Leave the time open')}
                     data-testid="place-time-toggle"
                   >
-                    {tr('시간 미정으로 두기', 'Leave the time open')}
+                    {tr('미정', 'TBD')}
                   </button>
-                </>
+                )}
+              </div>
+              {time ? (
+                <input
+                  id="place-time"
+                  type="time"
+                  className="input px-3"
+                  value={time}
+                  onChange={(e) => setTime(e.target.value)}
+                  data-testid="place-time"
+                />
               ) : (
                 <button
                   type="button"

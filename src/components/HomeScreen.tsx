@@ -376,21 +376,59 @@ export function HomeScreen({
           </section>
         )}
 
+        {hero && plans !== null && (
+          <button
+            type="button"
+            onClick={() => onOpenPlan(hero)}
+            className="hero-card press mt-3.5 block w-full text-left"
+            data-testid="home-hero"
+          >
+            <span className="flex items-center justify-between">
+              <span className="flex items-center gap-1.5">
+                <DdayBadge plan={hero} />
+                <span
+                  className={`chip ${hero.kind === 'travel' ? 'bg-[#EEF0FF] text-[#4B45C6]' : 'bg-subtle text-ink-soft'}`}
+                >
+                  {hero.kind === 'travel' ? t('home.filterTravel') : t('home.filterDaily')}
+                </span>
+                {hero.owner_id !== user.id && (
+                  <span className="chip bg-[#FFF4E5] text-[#9A6A00]" data-testid="plan-shared-badge">
+                    {t('home.sharedBadge')}
+                  </span>
+                )}
+              </span>
+              <span className="inline-flex items-center gap-0.5 text-[11px] font-bold text-brand">
+                {t('home.upcoming')}
+                <ChevronRight size={13} />
+              </span>
+            </span>
+            <div className="mt-2.5 flex items-center gap-2.5">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-box bg-gradient-to-br from-brand-50 to-[#F4F0FF] text-[24px]">
+                {hero.emoji}
+              </span>
+              <span className="min-w-0 flex-1">
+                <h3 className="truncate text-[18px] font-extrabold leading-snug tracking-[-0.02em] text-ink">
+                  {hero.title}
+                </h3>
+                <span className="mt-0.5 block truncate text-[12px] font-medium text-ink-mute">
+                  {formatRange(hero.start_date, hero.end_date)}
+                  {hero.destination ? ` · ${hero.destination}` : ''}
+                </span>
+              </span>
+            </div>
+            <span className="mt-3 flex items-center gap-1.5 rounded-box bg-subtle px-3 py-2 text-[11.5px] font-semibold text-ink-soft">
+              <MapPin size={12} className="shrink-0 text-brand" />
+              <span className="truncate">{t('home.itemCount', { count: counts[hero.id] ?? 0 })}</span>
+            </span>
+          </button>
+        )}
+
         {guideOpen && plans !== null && plans.length > 0 && (
-          <section className="mt-3 rounded-2xl border border-[#DCE9FF] bg-white p-3 shadow-card" data-testid="start-guide">
+          <section className="mt-2.5 rounded-2xl border border-[#DCE9FF] bg-white px-3 py-2 shadow-card" data-testid="start-guide">
             <div className="flex items-center gap-2">
-              <p className="min-w-0 flex-1 truncate text-[12.5px] font-extrabold text-ink">
+              <p className="min-w-0 flex-1 truncate text-[12px] font-extrabold text-ink">
                 {allShared ? t('home.guideTitleShared') : t('home.guideTitle')}
               </p>
-              {!guideExpanded && (
-                <button
-                  type="button"
-                  onClick={dismissGuide}
-                  className="shrink-0 rounded-full px-2 py-0.5 text-[10.5px] font-bold text-ink-mute active:bg-[#F2F4F6]"
-                >
-                  {t('home.guideDone')}
-                </button>
-              )}
               <button
                 type="button"
                 onClick={() => setGuideExpanded((v) => !v)}
@@ -443,53 +481,6 @@ export function HomeScreen({
             </div>
             )}
           </section>
-        )}
-
-        {hero && plans !== null && (
-          <button
-            type="button"
-            onClick={() => onOpenPlan(hero)}
-            className="hero-card press mt-3.5 block w-full text-left"
-            data-testid="home-hero"
-          >
-            <span className="flex items-center justify-between">
-              <span className="flex items-center gap-1.5">
-                <DdayBadge plan={hero} />
-                <span
-                  className={`chip ${hero.kind === 'travel' ? 'bg-[#EEF0FF] text-[#4B45C6]' : 'bg-subtle text-ink-soft'}`}
-                >
-                  {hero.kind === 'travel' ? t('home.filterTravel') : t('home.filterDaily')}
-                </span>
-                {hero.owner_id !== user.id && (
-                  <span className="chip bg-[#FFF4E5] text-[#9A6A00]" data-testid="plan-shared-badge">
-                    {t('home.sharedBadge')}
-                  </span>
-                )}
-              </span>
-              <span className="inline-flex items-center gap-0.5 text-[11px] font-bold text-brand">
-                {t('home.upcoming')}
-                <ChevronRight size={13} />
-              </span>
-            </span>
-            <div className="mt-2.5 flex items-center gap-2.5">
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-box bg-gradient-to-br from-brand-50 to-[#F4F0FF] text-[24px]">
-                {hero.emoji}
-              </span>
-              <span className="min-w-0 flex-1">
-                <h3 className="truncate text-[18px] font-extrabold leading-snug tracking-[-0.02em] text-ink">
-                  {hero.title}
-                </h3>
-                <span className="mt-0.5 block truncate text-[12px] font-medium text-ink-mute">
-                  {formatRange(hero.start_date, hero.end_date)}
-                  {hero.destination ? ` · ${hero.destination}` : ''}
-                </span>
-              </span>
-            </div>
-            <span className="mt-3 flex items-center gap-1.5 rounded-box bg-subtle px-3 py-2 text-[11.5px] font-semibold text-ink-soft">
-              <MapPin size={12} className="shrink-0 text-brand" />
-              <span className="truncate">{t('home.itemCount', { count: counts[hero.id] ?? 0 })}</span>
-            </span>
-          </button>
         )}
 
         {offlinePacks.length > 0 && (
@@ -649,6 +640,7 @@ export function HomeScreen({
             type="button"
             onClick={onNewPlan}
             className="pointer-events-auto flex items-center gap-1.5 rounded-full bg-brand px-4 py-3.5 text-[14.5px] font-bold text-white shadow-fab transition-transform active:scale-[0.97]"
+            data-testid="home-new-plan"
           >
             <Plus size={18} strokeWidth={2.6} /> {t('home.newPlan')}
           </button>

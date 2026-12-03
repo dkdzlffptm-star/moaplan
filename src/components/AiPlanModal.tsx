@@ -6,7 +6,7 @@ import { useToast } from './ui/Toast';
 import { db, dataMode } from '../services/db';
 import { generatePlan } from '../services/aiService';
 import { CATEGORY_META, type GeneratedPlan, type Plan, type PlanKind } from '../types';
-import { addDays, todayISO } from '../lib/date';
+import { addDays, dayCount as daySpan, todayISO } from '../lib/date';
 import { won, wonCompact } from '../lib/format';
 import { useTranslate } from '../lib/i18n';
 
@@ -39,13 +39,17 @@ export function AiPlanModal({
   open,
   onClose,
   onSaved,
+  targetPlan,
 }: {
   open: boolean;
   onClose: () => void;
   onSaved: (plan: Plan) => void;
+  /** 이미 있는(비어 있는) 일정을 채울 때 — 새 일정을 만들지 않고 이 일정에 장소만 담는다. */
+  targetPlan?: Plan | null;
 }) {
   const toast = useToast();
   const tr = useTranslate();
+  const targetDays = targetPlan ? daySpan(targetPlan.start_date, targetPlan.end_date) : 0;
   const [tab, setTab] = useState<'line' | 'chat'>('line');
   const [text, setText] = useState('');
   const [kind, setKind] = useState<PlanKind>('travel');
@@ -65,13 +69,13 @@ export function AiPlanModal({
     if (!open) return;
     setTab('line');
     setText('');
-    setKind('travel');
-    setDays(3);
+    setKind(targetPlan?.kind ?? 'travel');
+    setDays(targetDays > 0 ? targetDays : 3);
     setResult(null);
     setLoading(false);
     setSaving(false);
     setSelectedKeys(new Set());
-  }, [open]);
+  }, [open, targetPlan?.kind, targetDays]);
 
   useEffect(() => {
     if (!loading) return;
@@ -175,22 +179,26 @@ export function AiPlanModal({
     try {
       const start = kind === 'travel' ? addDays(todayISO(), 14) : upcomingSaturday();
       const end = addDays(start, Math.max(0, days - 1));
-      const plan = await db.createPlan({
-        title: result.title,
-        kind,
-        start_date: start,
-        end_date: end,
-        destination: result.destination,
-        memo: result.summary,
-        emoji: kind === 'travel' ? '✈️' : '✨',
-      });
+      // 비어 있는 일정을 채우는 경우: 새 일정을 만들지 않고 그 일정에 장소만 담는다.
+      const plan = targetPlan
+        ? targetPlan
+        : await db.createPlan({
+            title: result.title,
+            kind,
+            start_date: start,
+            end_date: end,
+            destination: result.destination,
+            memo: result.summary,
+            emoji: kind === 'travel' ? '✈️' : '✨',
+          });
+      const dayLimit = targetPlan ? Math.max(1, daySpan(targetPlan.start_date, targetPlan.end_date)) : days;
       // 고른 항목만 담는다(체크 해제한 장소는 건너뛴다).
       for (const [day, list] of grouped) {
         for (let idx = 0; idx < list.length; idx += 1) {
           if (!selectedKeys.has(`${day}-${idx}`)) continue;
           const item = list[idx];
           const created = await db.addItem(plan.id, {
-            day_index: item.day_index,
+            day_index: targetPlan ? Math.min(Math.max(1, item.day_index), dayLimit) : item.day_index,
             time: item.time,
             title: item.title,
             category: item.category,
@@ -223,8 +231,15 @@ export function AiPlanModal({
     <Sheet
       open={open}
       onClose={onClose}
-      title="AI 10초 코스 생성"
-      subtitle="한 줄 요청이나 카톡 대화를 붙여넣으면 일정표가 완성돼요."
+      title={targetPlan ? tr('AI로 이 일정 채우기', 'Fill this plan with AI') : 'AI 10초 코스 생성'}
+      subtitle={
+        targetPlan
+          ? tr(
+              `한 줄로 요청하면 “${targetPlan.title}”에 장소가 담겨요.`,
+              `Describe the trip and places are added to “${targetPlan.title}”.`,
+            )
+          : '한 줄 요청이나 카톡 대화를 붙여넣으면 일정표가 완성돼요.'
+      }
       footer={
         result ? (
           <div className="flex gap-2">
@@ -395,6 +410,8 @@ export function AiPlanModal({
             </div>
           )}
 
+          {!targetPlan && (
+            <>
           <div>
             <span className="label">일정 종류</span>
             <Segmented
@@ -425,6 +442,8 @@ export function AiPlanModal({
               ))}
             </div>
           </div>
+            </>
+          )}
 
           <div className="flex items-start gap-2 rounded-xl bg-[#F7F8FA] p-3 text-[11.5px] leading-relaxed text-ink-mute">
             <Sparkles size={14} className="mt-0.5 shrink-0 text-brand" />
