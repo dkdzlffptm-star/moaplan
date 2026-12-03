@@ -69,6 +69,14 @@ const newContext = async (viewport = { width: 390, height: 844 }) => {
     locale: 'ko-KR',
     timezoneId: 'Asia/Seoul',
   });
+  // v20: 첫 방문 가이드가 클릭을 가리지 않도록 '이미 쓰던 사용자'로 실행한다.
+  await context.addInitScript(() => {
+    try {
+      window.localStorage.setItem('moaplan:tour:optout', '1');
+    } catch {
+      /* ignore */
+    }
+  });
   context.on('page', (p) => {
     p.on('console', (msg) => {
       if (msg.type() === 'error') consoleErrors.push(`[console] ${msg.text()}`);
@@ -244,8 +252,17 @@ try {
   const selfA0 = await chipText(pageA, 'live-self-chip');
   const hostName = selfA0.split('·')[0].trim();
 
+  // v20: 여행 도구(항공편·숙소 정보·투표)는 도구 시트 안으로 옮겼다.
+  await pageA.getByTestId('plan-tools').click({ timeout: 10000 }).catch(() => undefined);
+  await pageA.waitForTimeout(900);
   const chips = await pageA.getByTestId('quick-chips').innerText().catch(() => '');
-  record('A · 비어 있는 항공편·고정정보·투표가 1줄 칩', /항공편/.test(chips) && /고정 정보/.test(chips) && /새 투표/.test(chips), chips.replace(/\s+/g, ' ').trim());
+  record(
+    'A · 여행 도구(항공편·숙소 정보·투표) 칩',
+    /항공편/.test(chips) && /숙소 정보/.test(chips) && /투표/.test(chips),
+    chips.replace(/\s+/g, ' ').trim(),
+  );
+  await pageA.keyboard.press('Escape');
+  await pageA.waitForTimeout(700);
 
   const m390 = await measurePlanScreen(pageA);
   record(

@@ -31,6 +31,7 @@ export function PlaceThumb({
   size = 48,
   alt = '',
   className = '',
+  badge = false,
 }: {
   photo: PlacePhoto | null;
   loading?: boolean;
@@ -40,6 +41,8 @@ export function PlaceThumb({
   size?: number;
   alt?: string;
   className?: string;
+  /** 사진이 아닐 때 '지도 위치'·'사진 없음'을 분명히 표시한다(오혜 방지) */
+  badge?: boolean;
 }) {
   const [imgFailed, setImgFailed] = useState(false);
   const [mapFailed, setMapFailed] = useState(false);
@@ -113,6 +116,11 @@ export function PlaceThumb({
           className="hidden"
         />
         <span className="pointer-events-none absolute left-1/2 top-1/2 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-brand shadow-sm" />
+        {badge && (
+          <span className="pointer-events-none absolute inset-x-0 bottom-0 bg-[#0B1220]/60 py-[1px] text-center text-[8px] font-bold leading-tight text-white">
+            지도 위치
+          </span>
+        )}
       </span>
     );
   }
@@ -122,10 +130,15 @@ export function PlaceThumb({
     <span
       style={boxStyle}
       aria-hidden="true"
-      className={`inline-flex shrink-0 items-center justify-center rounded-box text-[18px] ${CATEGORY_TINT[category] ?? CATEGORY_TINT.etc} ${className}`}
+      className={`relative inline-flex shrink-0 items-center justify-center rounded-box text-[18px] ${CATEGORY_TINT[category] ?? CATEGORY_TINT.etc} ${className}`}
       data-thumb="category"
     >
       {meta.emoji}
+      {badge && (
+        <span className="pointer-events-none absolute inset-x-0 bottom-0 bg-[#0B1220]/45 py-[1px] text-center text-[8px] font-bold leading-tight text-white">
+          사진 없음
+        </span>
+      )}
     </span>
   );
 }

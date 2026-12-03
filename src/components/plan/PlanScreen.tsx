@@ -3,22 +3,27 @@ import {
   AtSign,
   CalendarDays,
   ChevronLeft,
+  CircleHelp,
   CloudDownload,
   Copy,
   FileDown,
   Globe2,
   Images,
-  Loader2,
-  LogOut,
   ListChecks,
+  ListOrdered,
+  Loader2,
+  LockKeyhole,
+  LogOut,
   MapPin,
   MoreVertical,
   Pencil,
+  Plane,
   Plus,
   Search,
   Share2,
   Ticket,
   Trash2,
+  Vote,
   Wallet,
   X,
 } from 'lucide-react';
@@ -39,6 +44,7 @@ import { GroupBoardSheet, type RosterPerson } from './GroupBoardSheet';
 import { PlanBSheet } from './PlanBSheet';
 import { VoucherSheet, VoucherWalletSheet } from './VoucherSheet';
 import { PrintSummarySheet } from './PrintSummarySheet';
+import { SuperappTour, isTourDone, markTourDone, tourSteps } from './SuperappTour';
 import { OfflinePackSheet } from './OfflinePackSheet';
 import { OfflinePackView } from './OfflinePackView';
 import { MapPickerSheet } from '../map/MapPickerSheet';
@@ -202,6 +208,8 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
   const [shareLink, setShareLink] = useState('');
   const [publishOpen, setPublishOpen] = useState(false);
   const [printOpen, setPrintOpen] = useState(false);
+  /** 초보자 3단계 가이드 — 처음 열 때 한 번, 상단 ? 로 다시 열기 */
+  const [tourOpen, setTourOpen] = useState(false);
   const [paywallOpen, setPaywallOpen] = useState(false);
   const [paywallHeadline, setPaywallHeadline] = useState<string | undefined>(undefined);
   const [photoItemId, setPhotoItemId] = useState<string | null>(null);
@@ -281,6 +289,14 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
   useEffect(() => {
     void load();
   }, [load]);
+
+  // 처음 여는 일정이면 3단계 가이드를 한 번 보여 준다(한 번 닫으면 다시 안 뜨고, ? 버튼으로 재시작).
+  useEffect(() => {
+    if (loading || notFound) return;
+    if (!plan || isTourDone(plan.id)) return;
+    const timer = window.setTimeout(() => setTourOpen(true), 900);
+    return () => window.clearTimeout(timer);
+  }, [loading, notFound, plan]);
 
   // 공유 지인의 참여/상태 변화를 실시간에 가깝게 반영한다.
   // (데모: 다른 탭의 storage 이벤트 / 실서버: Realtime이 끊겼을 때만 30초 폴링)
@@ -1463,25 +1479,42 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
           <button
             type="button"
             onClick={() => setPrintOpen(true)}
-            className="flex shrink-0 items-center gap-1 rounded-full bg-subtle px-2.5 py-2 text-[11.5px] font-bold text-ink-soft"
+            className="icon-btn shrink-0"
             aria-label={t('plan.pdf')}
+            data-testid="plan-pdf"
           >
-            <FileDown size={13} /> {tr('요약 PDF', 'Summary PDF')}
+            <FileDown size={18} />
           </button>
           <button
             type="button"
             onClick={() => setShareOpen(true)}
             className="icon-btn text-brand"
             aria-label={t('plan.share')}
+            data-testid="plan-share"
           >
             <Share2 size={19} />
           </button>
-          <button type="button" onClick={() => setMoreOpen(true)} className="icon-btn" aria-label={t('plan.more')}>
+          <button
+            type="button"
+            onClick={() => setTourOpen(true)}
+            className="icon-btn"
+            aria-label={tr('사용법 보기', 'How to use')}
+            data-testid="plan-help"
+          >
+            <CircleHelp size={18} />
+          </button>
+          <button
+            type="button"
+            onClick={() => setMoreOpen(true)}
+            className="icon-btn"
+            aria-label={t('plan.more')}
+            data-testid="plan-tools"
+          >
             <MoreVertical size={19} />
           </button>
         </div>
 
-        <div className="mt-1.5 flex items-center justify-between gap-1.5 px-2">
+        <div className="mt-0.5 flex items-center justify-between gap-1.5 px-2">
           <span className="flex min-w-0 flex-1 items-center gap-1 text-[11px] font-medium text-ink-mute">
             <MapPin size={11} className="shrink-0" />
             <span className="truncate">{plan.destination || t('plan.destEmpty')}</span>
@@ -1506,11 +1539,15 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
                 liveTouched.current = true;
                 setShowLive((v) => !v);
               }}
-              className={`shrink-0 rounded-lg border px-2 py-1 text-[10.5px] font-bold ${
+              aria-label={`${tr('지금 상태', 'Live status')} (${t('plan.livePromise')})`}
+              aria-pressed={showLive}
+              data-testid="plan-live-toggle"
+              className={`flex shrink-0 items-center gap-1 rounded-full border px-2 py-[3px] text-[10.5px] font-bold ${
                 showLive ? 'border-rose-200 bg-rose-50 text-rose-600' : 'border-[#E5E8EB] bg-white text-ink-mute'
               }`}
             >
-              {t('plan.livePromise')}
+              <span className={`h-1.5 w-1.5 rounded-full ${showLive ? 'bg-rose-500' : 'bg-[#C7CDD4]'}`} />
+              {tr('지금 상태', 'Live')}
             </button>
             <label className="flex shrink-0 items-center gap-1 whitespace-nowrap text-[11px] font-semibold text-ink-soft">
               {t('plan.travelMode')}
@@ -1603,7 +1640,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
       </div>
       )}
 
-      <main className="flex-1 px-4 pb-[calc(env(safe-area-inset-bottom,0px)+92px)] pt-2">
+      <main className="flex-1 px-4 pb-[calc(env(safe-area-inset-bottom,0px)+92px)] pt-1.5">
         {subTab === 'timeline' && allDays && (
           <OverviewTable
             plan={plan}
@@ -1820,6 +1857,16 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
       />
 
       <PrintSummarySheet open={printOpen} onClose={() => setPrintOpen(false)} plan={plan} items={items} totalSpent={spent} />
+
+      {/* 처음 쓰는 사람을 위한 3단계 가이드 — 한 번 닫으면 다시 안 뜨고 ? 로 열 수 있다 */}
+      <SuperappTour
+        open={tourOpen}
+        steps={tourSteps()}
+        onClose={() => {
+          setTourOpen(false);
+          markTourDone(plan.id);
+        }}
+      />
 
       <OfflinePackSheet
         open={offlineSheetOpen}
@@ -2188,7 +2235,70 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
         </div>
       </Sheet>
 
-      <Sheet open={moreOpen} onClose={() => setMoreOpen(false)} title="일정 관리">
+      <Sheet
+        open={moreOpen}
+        onClose={() => setMoreOpen(false)}
+        title={tr('도구', 'Tools')}
+        subtitle={tr('여행 준비와 일정 관리를 한곳에 모았어요', 'Everything for the trip, in one place')}
+      >
+        {(plan.kind === 'travel' || plan.travel_mode) && (
+          <div className="pb-3">
+            <p className="mb-1.5 px-0.5 text-[11px] font-bold text-ink-faint">{tr('여행 도구', 'Trip tools')}</p>
+            <div className="grid grid-cols-3 gap-1.5" data-testid="quick-chips">
+              {(
+                [
+                  {
+                    key: 'flight',
+                    label: tr('항공편', 'Flight'),
+                    sub: (plan.flights ?? []).length > 0 ? tr('등록됨', 'Added') : tr('추가', 'Add'),
+                    testId: 'quick-chip-flight',
+                    icon: <Plane size={16} />,
+                    onClick: () => {
+                      setMoreOpen(false);
+                      setFlightOpen(true);
+                    },
+                  },
+                  {
+                    key: 'pinned',
+                    label: tr('숙소 정보', 'Stay info'),
+                    sub: (plan.pinned_info ?? []).length > 0 ? tr('등록됨', 'Added') : tr('추가', 'Add'),
+                    testId: 'quick-chip-pinned',
+                    icon: <LockKeyhole size={16} />,
+                    onClick: () => {
+                      setMoreOpen(false);
+                      setPinnedOpen(true);
+                    },
+                  },
+                  {
+                    key: 'poll',
+                    label: tr('투표', 'Vote'),
+                    sub: (plan.polls ?? []).length > 0 ? tr('진행 중', 'Live') : tr('만들기', 'New'),
+                    testId: 'quick-chip-poll',
+                    icon: <Vote size={16} />,
+                    onClick: () => {
+                      setMoreOpen(false);
+                      setPollEditorOpen(true);
+                    },
+                  },
+                ] as const
+              ).map((tool) => (
+                <button
+                  key={tool.key}
+                  type="button"
+                  onClick={tool.onClick}
+                  className="flex min-h-[64px] flex-col items-start justify-center gap-0.5 rounded-xl border border-[#E7EBF0] bg-white px-2.5 py-2 text-left active:bg-[#F7F8FA]"
+                  data-testid={tool.testId}
+                >
+                  <span className="flex items-center gap-1 text-[12px] font-bold text-ink">
+                    <span className="text-brand">{tool.icon}</span> {tool.label}
+                  </span>
+                  <span className="text-[10px] text-ink-faint">{tool.sub}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
         <div className="space-y-1 pb-2">
           <button
             type="button"
@@ -2200,7 +2310,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
             data-testid="more-offline-pack"
           >
             <CloudDownload size={17} className="text-[#1B6BE8]" />
-            <span className="min-w-0 flex-1">
+            <span className="min-w-0 flex-1" data-testid="offline-pack-strip">
               <span className="block text-[13.5px] font-semibold text-ink">
                 오프라인 팩
                 {savedPack ? (
@@ -2213,6 +2323,47 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
                 비행기·지하철에서도 일정·숙소 비번·동선을 열어요
               </span>
             </span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setMoreOpen(false);
+              setBulkOpen(true);
+            }}
+            className="flex w-full items-center gap-3 rounded-xl p-3 text-left active:bg-[#F7F8FA]"
+            data-testid="more-bulk-order"
+          >
+            <ListOrdered size={17} className="text-ink-soft" />
+            <span className="min-w-0 flex-1">
+              <span className="block text-[13.5px] font-semibold text-ink">{tr('순서·일자 한번에 정리', 'Reorder all at once')}</span>
+              <span className="mt-0.5 block text-[10.5px] text-ink-mute">
+                {tr('여러 장소를 골라 순서 바꾸기·다른 날로 옮기기', 'Move or reorder many places at once')}
+              </span>
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setMoreOpen(false);
+              setPrintOpen(true);
+            }}
+            className="flex w-full items-center gap-3 rounded-xl p-3 text-left active:bg-[#F7F8FA]"
+            data-testid="more-print-pdf"
+          >
+            <FileDown size={17} className="text-ink-soft" />
+            <span className="text-[13.5px] font-semibold text-ink">{tr('요약 PDF', 'Summary PDF')}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setMoreOpen(false);
+              setTourOpen(true);
+            }}
+            className="flex w-full items-center gap-3 rounded-xl p-3 text-left active:bg-[#F7F8FA]"
+            data-testid="more-tour"
+          >
+            <CircleHelp size={17} className="text-ink-soft" />
+            <span className="text-[13.5px] font-semibold text-ink">{tr('사용법 다시 보기', 'Show the tour again')}</span>
           </button>
           <button
             type="button"

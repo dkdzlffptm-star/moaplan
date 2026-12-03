@@ -44,6 +44,10 @@ const ctx = await browser.newContext({
   locale: 'ko-KR',
   timezoneId: 'Asia/Seoul',
 });
+// v20: 첫 방문 가이드가 클릭을 가리지 않도록 '이미 쓰던 사용자'로 실행한다.
+await ctx.addInitScript(() => {
+  try { window.localStorage.setItem('moaplan:tour:optout', '1'); } catch { /* ignore */ }
+});
 const page = await ctx.newPage();
 const consoleErrors = [];
 page.on('console', (m) => {

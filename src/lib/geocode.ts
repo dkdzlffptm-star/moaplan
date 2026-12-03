@@ -13,6 +13,10 @@ export interface GeoResult {
   lat: number;
   lng: number;
   source: 'osm';
+  /** OSM 에 사진(image 태그)이 있으면 그 주소 — 그 장소의 실제 사진이다. */
+  image?: string;
+  /** OSM 에 등록된 공식 홈페이지 — 대표 이미지(og:image)를 확인하는 데 쓴다. */
+  website?: string;
 }
 
 const ENDPOINT = 'https://nominatim.openstreetmap.org';
@@ -65,6 +69,10 @@ export interface KakaoResult {
   lng: number;
   source: 'kakao';
   category?: ItemCategory;
+  /** 카카오 장소 페이지 주소(place.map.kakao.com/…) — 실제 사진을 받아 오는 열쇠 */
+  placeUrl?: string;
+  /** 카카오가 준 업종 이름(예: 카페, 한식) */
+  categoryName?: string;
 }
 
 /** 카카오 category_group_code → 앱 카테고리 */
@@ -139,6 +147,8 @@ export async function searchKakao(
                 lng,
                 source: 'kakao' as const,
                 category: kakaoCategory(row.category_group_code),
+                placeUrl: String(row.place_url ?? '').trim() || undefined,
+                categoryName: String(row.category_group_name ?? '').trim() || undefined,
               };
             })
             .filter((row): row is KakaoResult => row !== null),
@@ -165,6 +175,7 @@ export async function searchOsm(query: string, center?: { lat: number; lng: numb
       limit: '6',
       'accept-language': 'ko,en',
       addressdetails: '1',
+      extratags: '1',
     });
     if (center) {
       const d = 0.6;
@@ -173,7 +184,14 @@ export async function searchOsm(query: string, center?: { lat: number; lng: numb
     }
     const rows = await osmThrottle(() =>
       fetchJson<
-        { place_id: number; display_name: string; lat: string; lon: string; name?: string }[]
+        {
+          place_id: number;
+          display_name: string;
+          lat: string;
+          lon: string;
+          name?: string;
+          extratags?: Record<string, string>;
+        }[]
       >(`${ENDPOINT}/search?${params.toString()}`, controller.signal),
     );
     if (!rows) return [];
@@ -182,6 +200,8 @@ export async function searchOsm(query: string, center?: { lat: number; lng: numb
         const lat = Number(row.lat);
         const lng = Number(row.lon);
         if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+        const image = row.extratags?.image?.trim();
+        const website = row.extratags?.website?.trim() || row.extratags?.['contact:website']?.trim();
         return {
           id: `osm_${row.place_id}`,
           name: row.name?.trim() || shortName(row.display_name),
@@ -189,6 +209,8 @@ export async function searchOsm(query: string, center?: { lat: number; lng: numb
           lat,
           lng,
           source: 'osm' as const,
+          ...(image && /^https?:\/\//i.test(image) ? { image } : {}),
+          ...(website && /^https?:\/\//i.test(website) ? { website } : {}),
         };
       })
       .filter((row): row is GeoResult => Boolean(row));

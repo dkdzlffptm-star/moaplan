@@ -21,10 +21,8 @@ import {
   BedDouble,
   Bookmark,
   Camera,
-  CloudDownload,
   Coffee,
   Compass,
-  Crown,
   GripVertical,
   Heart,
   MapPin,
@@ -290,7 +288,9 @@ function SortableItem({
             <button
               type="button"
               onClick={() => actions.onOpenPlanB(item)}
+              aria-label={`${t('timeline.planB')} (${tr('플랜 B', 'Plan B')})`}
               className="flex min-h-[36px] items-center gap-1 rounded-lg bg-indigo-50 px-2.5 text-[11px] font-bold text-indigo-600"
+              data-testid="item-plan-b"
             >
               <RefreshCw size={11} /> {t('timeline.planB')}
             </button>
@@ -451,8 +451,8 @@ export function TimelineTab({
   const dayIndex = local[0]?.day_index ?? 1;
 
   return (
-    <div className="space-y-3 pb-4">
-      <div className="flex items-center justify-between gap-2 rounded-box border border-hairline bg-white px-3 py-2.5 text-[11.5px] text-ink-mute">
+    <div className="space-y-3 pb-4" data-tour="timeline">
+      <div className="flex items-center justify-between gap-2 rounded-box border border-hairline bg-white px-3 py-2 text-[11.5px] text-ink-mute">
         <span className="min-w-0 truncate">
           <strong className="font-bold text-ink">
             {tr('장소 {n}곳', '{n} places', { n: placeCount })}
@@ -460,6 +460,11 @@ export function TimelineTab({
           </strong>
               {placeCount > 0 ? (getLang() === 'ko' ? ' · 예상 ' : ' · est. ') : ''}
               {placeCount > 0 ? wonCompact(total) : ''}
+          {actions.offlineSavedAt && (
+            <span className="ml-1.5 rounded-full bg-[#E8F7EF] px-1.5 py-0.5 text-[9px] font-bold text-[#0F8A4B]">
+              {tr('오프라인 저장됨', 'Offline saved')}
+            </span>
+          )}
         </span>
         {budget > 0 ? (
           <button
@@ -496,42 +501,6 @@ export function TimelineTab({
         />
       )}
 
-      {/* 여행 패스 훅 — 비행기·지하철에서도 열리는 오프라인 사본(무료는 미리보기·저장 안내) */}
-      {(plan.kind === 'travel' || actions.offlineSavedAt) && (
-        <button
-          type="button"
-          onClick={actions.onOpenOfflinePack}
-          className="flex w-full items-center gap-2 rounded-box border border-[#DCE7F7] bg-[#F4F9FF] px-3 py-2 text-left active:bg-[#EAF3FF]"
-          data-testid="offline-pack-strip"
-        >
-          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white text-[#1B6BE8] shadow-sm">
-            <CloudDownload size={15} />
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="flex items-center gap-1 text-[11.5px] font-extrabold text-[#1B6BE8]">
-              {tr('오프라인 팩', 'Offline pack')}
-              {actions.offlineSavedAt ? (
-                <span className="rounded-full bg-[#E8F7EF] px-1.5 py-0.5 text-[9px] font-bold text-[#0F8A4B]">
-                  {tr('저장됨', 'Saved')}
-                </span>
-              ) : (
-                <span className="flex items-center gap-0.5 rounded-full bg-[#FFF3D6] px-1.5 py-0.5 text-[9px] font-bold text-[#B3760A]">
-                  <Crown size={8} /> {tr('여행 패스', 'Travel Pass')}
-                </span>
-              )}
-            </span>
-            <span className="block truncate text-[10px] text-ink-mute">
-              {actions.offlineSavedAt
-                ? tr('인터넷 없이 일정·숙소 비번·동선 열기', 'Open plans, door codes and routes without internet')
-                : tr('비행기·지하철에서도 일정·숙소 비번·동선', 'Plans, door codes and routes on a plane')}
-            </span>
-          </span>
-          <span className="shrink-0 rounded-lg bg-white px-2 py-1 text-[10px] font-bold text-[#1B6BE8] shadow-sm">
-            {actions.offlineSavedAt ? tr('열기', 'Open') : tr('저장', 'Save')}
-          </span>
-        </button>
-      )}
-
       {/* 단체 공지·인원 체크 — 공지가 있거나 인솔자·가이드가 단체 일정이면 맨 위에 한 줄 */}
       {(actions.notices.length > 0 || (actions.isGroup && actions.isStaff)) && (
         <NoticeStrip
@@ -550,54 +519,6 @@ export function TimelineTab({
           onToggleCheck={actions.onToggleNoticeCheck}
         />
       )}
-
-      {/* 비어 있는 항공편·고정 정보·투표는 큰 점선 박스 대신 1줄 칩으로 — 첫 화면에 Day 타임라인이 바로 보이도록 */}
-      {(() => {
-        const flights = plan.flights ?? [];
-        const pinned = plan.pinned_info ?? [];
-        const polls = plan.polls ?? [];
-        const chips: { key: string; label: string; testId: string; onClick: () => void }[] = [];
-        if (flights.length === 0) {
-          chips.push({
-            key: 'flight',
-            label: getLang() === 'en' ? '+ Flight' : '+ 항공편',
-            testId: 'quick-chip-flight',
-            onClick: actions.onAddFlight,
-          });
-        }
-        if (pinned.length === 0) {
-          chips.push({
-            key: 'pinned',
-            label: getLang() === 'en' ? '+ Shared info' : '+ 고정 정보',
-            testId: 'quick-chip-pinned',
-            onClick: actions.onEditPinned,
-          });
-        }
-        if (polls.length === 0) {
-          chips.push({
-            key: 'poll',
-            label: getLang() === 'en' ? '+ New poll' : '+ 새 투표',
-            testId: 'quick-chip-poll',
-            onClick: actions.onCreatePoll,
-          });
-        }
-        if (chips.length === 0) return null;
-        return (
-          <div className="flex flex-wrap items-center gap-1.5" data-testid="quick-chips">
-            {chips.map((chip) => (
-              <button
-                key={chip.key}
-                type="button"
-                onClick={chip.onClick}
-                className="inline-flex min-h-[36px] items-center gap-1 rounded-full border border-[#E1E6EC] bg-white px-3 text-[11.5px] font-bold text-ink-soft active:bg-[#F7F8FA]"
-                data-testid={chip.testId}
-              >
-                <Plus size={11} className="text-brand" /> {chip.label.replace('+ ', '')}
-              </button>
-            ))}
-          </div>
-        );
-      })()}
 
       <FlightCards plan={plan} onAdd={actions.onAddFlight} onDelete={actions.onDeleteFlight} onCopy={actions.onCopy} hideWhenEmpty />
 

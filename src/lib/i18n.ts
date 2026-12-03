@@ -166,7 +166,7 @@ const MESSAGES: Record<string, { ko: string; en: string }> = {
   'timeline.customPin': { ko: '자유 핀', en: 'Custom pin' },
   'timeline.voucher': { ko: '바우처', en: 'Voucher' },
   'timeline.closedWarn': { ko: '{day}요일 휴무 주의', en: 'Closed on {day}' },
-  'timeline.planB': { ko: '플랜 B', en: 'Plan B' },
+  'timeline.planB': { ko: '대안', en: 'Backup' },
   'timeline.voucherAdd': { ko: '바우처+', en: 'Voucher+' },
   'timeline.photo': { ko: '사진', en: 'Photos' },
   'timeline.placesCost': { ko: '{count}곳 · 예상 {cost}', en: '{count} places · est. {cost}' },

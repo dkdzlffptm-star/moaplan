@@ -72,7 +72,7 @@ export function TravelBar({ plan, onChanged }: { plan: Plan; onChanged: (plan: P
 
   return (
     <>
-      <div className="mx-4 mb-2 flex items-center gap-2 rounded-2xl bg-white px-3 py-2.5 shadow-card">
+      <div className="mx-4 mb-1.5 flex items-center gap-2 rounded-2xl bg-white px-3 py-1.5 shadow-card">
         <span className="flex items-center gap-1 text-[12.5px]">
           {weather ? (
             <>

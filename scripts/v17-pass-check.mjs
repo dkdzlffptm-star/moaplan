@@ -71,6 +71,10 @@ context.on('page', (p) => {
   });
   p.on('pageerror', (err) => consoleErrors.push(`[pageerror] ${String(err)}`));
 });
+// v20: 첫 방문 가이드가 클릭을 가리지 않도록 '이미 쓰던 사용자'로 실행한다.
+await context.addInitScript(() => {
+  try { window.localStorage.setItem('moaplan:tour:optout', '1'); } catch { /* ignore */ }
+});
 const page = await context.newPage();
 let token = '';
 const tokenOf = async () =>
@@ -188,7 +192,9 @@ try {
   const timelineBody = await bodyText(page);
   record('타임라인에 장소 2곳 추가', /도톤보리/.test(timelineBody) && /오사카성/.test(timelineBody), '');
 
-  // 고정 정보(숙소 비번) — 오프라인 팩의 핵심
+  // 고정 정보(숙소 비번) — 오프라인 팩의 핵심 (v20: 도구 시트 안에 있다)
+  await page.getByTestId('plan-tools').click({ timeout: 15000 }).catch(() => undefined);
+  await page.waitForTimeout(900);
   await page.getByTestId('quick-chip-pinned').click({ timeout: 15000 }).catch(() => undefined);
   await page.waitForTimeout(1000);
   await page.getByLabel('항목명').fill('숙소 비번');
@@ -202,6 +208,8 @@ try {
   await shot(page, '01_plan_top');
 
   // ── 무료 사용자: 오프라인 팩은 미리보기, 저장은 여행 패스 ──
+  await page.getByTestId('plan-tools').click({ timeout: 15000 }).catch(() => undefined);
+  await page.waitForTimeout(900);
   await page.getByTestId('offline-pack-strip').first().click({ timeout: 15000 });
   await page.waitForTimeout(1200);
   const gateText = await bodyText(page);
@@ -331,6 +339,8 @@ try {
   // ── 여행 패스: 오프라인 팩 저장 + HTML 다운로드 ──
   await page.getByTestId('plan-subtab-timeline').click({ timeout: 12000 });
   await page.waitForTimeout(1500);
+  await page.getByTestId('plan-tools').click({ timeout: 12000 }).catch(() => undefined);
+  await page.waitForTimeout(900);
   await page.getByTestId('offline-pack-strip').first().click({ timeout: 12000 });
   await page.waitForTimeout(1200);
   await page.getByTestId('offline-pack-save').click({ timeout: 12000 });

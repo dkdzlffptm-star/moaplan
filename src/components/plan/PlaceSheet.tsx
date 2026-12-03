@@ -11,6 +11,8 @@ import { reverseLocalAddress, searchPhoton, type PhotonResult } from '../../lib/
 import { placePhotoKey } from '../../lib/placePhoto';
 import { usePlaceThumbnails } from '../../hooks/usePlaceThumbnails';
 import { PlaceThumb } from '../place/PlaceThumb';
+import { PlacePhotoViewer } from '../place/PlacePhotoViewer';
+import type { PlacePhoto } from '../../lib/placePhoto';
 import { isShortMapLink } from '../../lib/mapLinks';
 import { searchOverseasPlaces } from '../../lib/overseasSearch';
 import { isKoreaPoint } from '../../lib/mapScope';
@@ -77,6 +79,8 @@ export function PlaceSheet({
   const [searching, setSearching] = useState(false);
   /** 지도에서 저장한 '내 장소' — 장소 추가 화면에서도 바로 고를 수 있게 */
   const [savedPlaces, setSavedPlaces] = useState<SavedPlace[]>([]);
+  /** 썸네일을 눌러 크게 보는 사진 */
+  const [viewer, setViewer] = useState<{ photo: PlacePhoto; name: string; address: string } | null>(null);
   useLang();
   const initialRef = useRef('');
 
@@ -168,8 +172,16 @@ export function PlaceSheet({
       lng: row.lng,
       address: row.address,
       category: row.category,
+      ...('placeUrl' in row && row.placeUrl ? { placeUrl: row.placeUrl } : {}),
+      ...('website' in row && row.website ? { website: row.website } : {}),
     })),
   );
+
+  /** 썸네일을 누르면 사진 크게 보기 — 사진이 없으면 아무 일도 하지 않는다(미니맵은 확대 의미 없음). */
+  const openViewer = (photo: PlacePhoto | null | undefined, name: string, address: string) => {
+    if (!photo || photo.kind !== 'photo' || !photo.url) return;
+    setViewer({ photo, name, address });
+  };
 
   const pick = (
     name: string,
@@ -247,6 +259,8 @@ export function PlaceSheet({
               lat: row.lat,
               lng: row.lng,
               source: 'photon' as const,
+              ...('image' in row && row.image ? { image: row.image } : {}),
+              ...('website' in row && row.website ? { website: row.website } : {}),
             }));
             source = found[0].source === 'osm' ? 'osm' : 'photon';
           }
@@ -560,15 +574,35 @@ export function PlaceSheet({
                   onClick={() => pick(place.name, place.category, place.address, false)}
                   className="flex w-full items-center gap-3 rounded-xl p-2.5 text-left transition-colors active:bg-[#F7F8FA]"
                 >
-                  <PlaceThumb
-                    photo={thumbPhotos[placePhotoKey(place)] ?? null}
-                    loading={Boolean(thumbLoading[placePhotoKey(place)])}
-                    category={place.category}
-                    lat={place.lat}
-                    lng={place.lng}
-                    size={44}
-                    alt={place.name}
-                  />
+                  <span
+                    role="button"
+                    tabIndex={thumbPhotos[placePhotoKey(place)]?.kind === 'photo' ? 0 : -1}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      openViewer(thumbPhotos[placePhotoKey(place)], place.name, place.address);
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        openViewer(thumbPhotos[placePhotoKey(place)], place.name, place.address);
+                      }
+                    }}
+                    aria-label={`${place.name} 사진 크게 보기`}
+                    className="shrink-0 rounded-box"
+                    data-testid="place-thumb-btn"
+                  >
+                    <PlaceThumb
+                      photo={thumbPhotos[placePhotoKey(place)] ?? null}
+                      loading={Boolean(thumbLoading[placePhotoKey(place)])}
+                      category={place.category}
+                      lat={place.lat}
+                      lng={place.lng}
+                      size={68}
+                      alt={place.name}
+                      badge
+                    />
+                  </span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[13.5px] font-semibold text-ink">{place.name}</span>
                     <span className="mt-0.5 flex items-center gap-0.5 truncate text-[11px] text-ink-mute">
@@ -607,15 +641,35 @@ export function PlaceSheet({
                       className="flex w-full items-center gap-3 rounded-xl p-2.5 text-left active:bg-[#F7F8FA]"
                       data-testid="place-remote-result"
                     >
-                      <PlaceThumb
-                        photo={thumbPhotos[placePhotoKey(row)] ?? null}
-                        loading={Boolean(thumbLoading[placePhotoKey(row)])}
-                        category={row.category ?? 'etc'}
-                        lat={row.lat}
-                        lng={row.lng}
-                        size={44}
-                        alt={row.name}
-                      />
+                      <span
+                        role="button"
+                        tabIndex={thumbPhotos[placePhotoKey(row)]?.kind === 'photo' ? 0 : -1}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          openViewer(thumbPhotos[placePhotoKey(row)], row.name, row.address);
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            openViewer(thumbPhotos[placePhotoKey(row)], row.name, row.address);
+                          }
+                        }}
+                        aria-label={`${row.name} 사진 크게 보기`}
+                        className="shrink-0 rounded-box"
+                        data-testid="place-thumb-btn"
+                      >
+                        <PlaceThumb
+                          photo={thumbPhotos[placePhotoKey(row)] ?? null}
+                          loading={Boolean(thumbLoading[placePhotoKey(row)])}
+                          category={row.category ?? 'etc'}
+                          lat={row.lat}
+                          lng={row.lng}
+                          size={68}
+                          alt={row.name}
+                          badge
+                        />
+                      </span>
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-[13px] font-semibold text-ink">{row.name}</span>
                         <span className="mt-0.5 flex items-center gap-0.5 truncate text-[10.5px] text-ink-mute">
@@ -891,6 +945,14 @@ export function PlaceSheet({
         </div>
       )}
     </Sheet>
+
+    {/* 사진 크게 보기 — 썸네일을 누르면 사진·주소·출처를 함께 보여 준다 */}
+    <PlacePhotoViewer
+      photo={viewer?.photo ?? null}
+      name={viewer?.name ?? ''}
+      address={viewer?.address ?? ''}
+      onClose={() => setViewer(null)}
+    />
 
     <Modal open={leaveOpen} onClose={() => setLeaveOpen(false)} label="작성 중인 내용">
       <h2 className="text-[16.5px] font-bold text-ink">작성 중인 내용이 있어요</h2>

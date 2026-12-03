@@ -1,3 +1,4 @@
+import { supabase, supabaseEnabled } from '../services/supabaseClient';
 import type { ItemCategory } from '../types';
 
 /**
@@ -21,6 +22,10 @@ export interface PlacePhoto {
   kind: PlacePhotoKind;
   credit?: string;
   pageUrl?: string;
+  /** 크게 보기용 큰 사진(없으면 url) */
+  fullUrl?: string;
+  /** 사진 출처 — 화면에 '사진 없음'을 분명히 하기 위해 함께 둔다 */
+  source?: 'kakao' | 'osm' | 'website' | 'wikimedia' | 'wikipedia';
 }
 
 export interface FindPlacePhotoInput {
@@ -31,6 +36,12 @@ export interface FindPlacePhotoInput {
   category?: PlaceCategory;
   /** Wikidata Q id (예: `Q12345`, 기존 검색 결과의 `wd_Q12345` 도 허용) */
   wikidataId?: string;
+  /** 카카오 장소 페이지 주소 — 국내 장소 실제 사진의 열쇠 */
+  placeUrl?: string;
+  /** OSM/공식 홈페이지 주소 — 대표 이미지(og:image) 확인용 */
+  website?: string;
+  /** OSM image 태그 — 이미 그 장소로 태깅된 사진 */
+  imageUrl?: string;
   signal?: AbortSignal;
 }
 
@@ -169,8 +180,16 @@ function isValidCoord(lat?: number | null, lng?: number | null): lat is number {
 }
 
 /** 검색 결과 행과 캐시가 같은 키를 쓰도록 컴포넌트에서도 이 함수를 쓴다. */
-export function placePhotoKey(item: { name: string; lat?: number | null; lng?: number | null; wikidataId?: string }): string {
-  return `${item.name}|${item.lat ?? ''}|${item.lng ?? ''}|${item.wikidataId ?? ''}`;
+export function placePhotoKey(item: {
+  name: string;
+  lat?: number | null;
+  lng?: number | null;
+  wikidataId?: string;
+  placeUrl?: string;
+  website?: string;
+  imageUrl?: string;
+}): string {
+  return `${item.name}|${item.lat ?? ''}|${item.lng ?? ''}|${item.wikidataId ?? ''}|${item.placeUrl ?? ''}`;
 }
 
 function buildCacheKey(input: FindPlacePhotoInput): string {
@@ -178,7 +197,9 @@ function buildCacheKey(input: FindPlacePhotoInput): string {
   const latKey = typeof input.lat === 'number' && Number.isFinite(input.lat) ? input.lat.toFixed(3) : 'na';
   const lngKey = typeof input.lng === 'number' && Number.isFinite(input.lng) ? input.lng.toFixed(3) : 'na';
   const wdKey = input.wikidataId ? input.wikidataId.trim().toUpperCase() : '';
-  return `${CACHE_PREFIX}${latKey}:${lngKey}:${normName}:${wdKey}`;
+  const placeKey = input.placeUrl ? input.placeUrl.replace(/^https?:\/\//, '').slice(-24) : '';
+  const siteKey = input.website ? input.website.replace(/^https?:\/\//, '').slice(0, 40) : '';
+  return `${CACHE_PREFIX}${latKey}:${lngKey}:${normName}:${wdKey}:${placeKey}:${siteKey}`;
 }
 
 function readCache(key: string): PlacePhoto | null | undefined {
@@ -282,6 +303,7 @@ async function lookupWikidataP18(wikidataId: string, signal?: AbortSignal): Prom
     kind: 'photo',
     credit: 'Wikidata / Wikimedia Commons',
     pageUrl: `https://commons.wikimedia.org/wiki/File:${encodedFile}`,
+    source: 'wikimedia',
   };
 }
 
@@ -337,6 +359,7 @@ async function lookupWikipediaPageImage(
       kind: 'photo',
       credit: `${lang.toUpperCase()} Wikipedia`,
       pageUrl: `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(title.replace(/ /g, '_'))}`,
+      source: 'wikipedia',
     };
   }
   return null;
@@ -415,6 +438,7 @@ async function lookupCommonsGeosearch(
         kind: 'photo',
         credit: extractCredit(info?.extmetadata) ?? 'Wikimedia Commons',
         pageUrl: info?.descriptionurl,
+        source: 'wikimedia',
       },
       fullMatch,
       matched,
@@ -431,8 +455,61 @@ async function lookupCommonsGeosearch(
   return candidates[0]?.photo ?? null;
 }
 
-/** 좌표가 속한 z=16 OSM 타일 URL — 미니맵 프리뷰의 배경이자 로드 확인용. */
-export function miniMapTileUrl(lat: number, lng: number): string {
+/** Edge Function(resolve-place-photo) 응답 — 카카오 장소 상세·공식 홈페이지 대표 이미지. */
+interface ResolvePhotoPayload {
+  ok?: boolean;
+  photo?: { url?: string; fullUrl?: string; source?: string; credit?: string; pageUrl?: string } | null;
+  reason?: string;
+}
+
+async function callPhotoResolver(
+  body: { placeUrl?: string; website?: string; name?: string },
+  signal?: AbortSignal,
+  timeoutMs = 6000,
+): Promise<ResolvePhotoPayload | null> {
+  if (!supabaseEnabled || !supabase) return null;
+  if (signal?.aborted) return null;
+  const client = supabase;
+  const invoke = client.functions
+    .invoke('resolve-place-photo', { body })
+    .then(({ data, error }) => (error ? null : (data as ResolvePhotoPayload | null)))
+    .catch(() => null);
+
+  const timeout = new Promise<null>((resolve) => window.setTimeout(() => resolve(null), timeoutMs));
+  return Promise.race([invoke, timeout]);
+}
+
+/** 카카오 장소 상세의 실제 사진(대표 사진·리뷰 사진) — 국내 장소 사진 확보율을 크게 올린다. */
+async function lookupKakaoPhoto(placeUrl: string, signal?: AbortSignal): Promise<PlacePhoto | null> {
+  const data = await callPhotoResolver({ placeUrl }, signal);
+  const url = data?.photo?.url;
+  if (!url || !/^https:\/\//i.test(url)) return null;
+  return {
+    url,
+    fullUrl: data?.photo?.fullUrl ?? url,
+    kind: 'photo',
+    credit: data?.photo?.credit ?? '카카오맵',
+    pageUrl: data?.photo?.pageUrl,
+    source: 'kakao',
+  };
+}
+
+/** 공식 홈페이지의 og:image — 해외 호텔·식당처럼 위키에 없는 장소를 보완한다. */
+async function lookupWebsitePhoto(website: string, signal?: AbortSignal): Promise<PlacePhoto | null> {
+  const data = await callPhotoResolver({ website }, signal);
+  const url = data?.photo?.url;
+  if (!url || !/^https?:\/\//i.test(url)) return null;
+  return {
+    url,
+    fullUrl: data?.photo?.fullUrl ?? url,
+    kind: 'photo',
+    credit: data?.photo?.credit,
+    pageUrl: data?.photo?.pageUrl ?? website,
+    source: 'website',
+  };
+}
+
+/** 좌표가 속한 z=16 OSM 타일 URL — 미니맵 프리뷰의 배경이자 로드 확인용. */export function miniMapTileUrl(lat: number, lng: number): string {
   const z = 16;
   const tileCount = Math.pow(2, z);
   const latRad = (lat * Math.PI) / 180;
@@ -480,16 +557,23 @@ export async function findPlacePhoto(input: FindPlacePhotoInput): Promise<PlaceP
     const rechecked = readCache(cacheKey);
     if (rechecked !== undefined) return rechecked;
 
-    const { name, lat, lng, wikidataId, signal } = input;
+    const { name, lat, lng, wikidataId, signal, placeUrl, website } = input;
     let found: PlacePhoto | null = null;
 
-    if (wikidataId) found = await lookupWikidataP18(wikidataId, signal);
+    // 1) 국내 장소 — 카카오 장소 상세의 실제 사진(가장 정확하고 빠른 길)
+    if (placeUrl) found = await lookupKakaoPhoto(placeUrl, signal);
+
+    // (OSM image 태그는 그 장소가 아닌 로고·간판 사진이 섞여 있어 쓰지 않는다 — 공식 홈페이지 대표 이미지로 대신한다)
+
+    if (!found && wikidataId) found = await lookupWikidataP18(wikidataId, signal);
     if (!found && typeof lat === 'number' && typeof lng === 'number' && isValidCoord(lat, lng)) {
       found = await lookupCommonsGeosearch(name, lat, lng, signal);
     }
     const near = typeof lat === 'number' && typeof lng === 'number' ? { lat, lng } : undefined;
     if (!found) found = await lookupWikipediaPageImage('ko', name, signal, near);
     if (!found) found = await lookupWikipediaPageImage('en', name, signal, near);
+    // 3) 공식 홈페이지 대표 이미지 — 해외 소규모 장소 보완
+    if (!found && website) found = await lookupWebsitePhoto(website, signal);
 
     if (signal?.aborted) throw signal.reason ?? new DOMException('Aborted', 'AbortError');
 

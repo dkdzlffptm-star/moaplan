@@ -84,7 +84,7 @@ export function PlanBSheet({
     <Sheet
       open={open}
       onClose={onClose}
-      title="현장 플랜 B 1초 교체"
+      title="대안 장소로 1초 교체"
       subtitle={`현재: ${item.title} (${timeText(item.time)})`}
     >
       <div className="space-y-3 pb-2">

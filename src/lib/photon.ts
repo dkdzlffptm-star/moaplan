@@ -20,6 +20,12 @@ export interface PhotonResult {
   lng: number;
   source: 'photon';
   category?: ItemCategory;
+  /** 카카오 장소 페이지 주소(국내 결과를 해외 소스로 변환해도 유지) */
+  placeUrl?: string;
+  /** OSM 사진(image 태그) — 있으면 그 장소의 실제 사진 */
+  image?: string;
+  /** OSM 공식 홈페이지 — 대표 이미지(og:image) 확인용 */
+  website?: string;
 }
 
 const ENDPOINT = 'https://photon.komoot.io/api/';
@@ -298,6 +304,8 @@ function rowOf(feature: {
     lng,
     source: 'photon',
     category: categoryOf(props),
+    ...(typeof props.image === 'string' && /^https?:\/\//i.test(props.image) ? { image: props.image } : {}),
+    ...(typeof props.website === 'string' && /^https?:\/\//i.test(props.website) ? { website: props.website } : {}),
   };
 }
 
