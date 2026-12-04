@@ -316,14 +316,15 @@ try {
       await page.keyboard.press('Escape');
       await page.waitForTimeout(500);
     }
+    // v21.4 — 시트를 연 뒤 이름만 적고 1탭으로 연속 담기(창은 열린 채).
+    await page.getByTestId('stash-add-open').first().click({ timeout: 12000 });
     for (const name of ['스시집', '라멘집']) {
-      const entry = page.getByRole('button', { name: /직접 입력|장소 담기/ }).first();
-      await entry.click({ timeout: 12000 });
-      await page.getByLabel('장소명 또는 링크').fill(`${name}${stamp}`);
-      await page.getByLabel('지역').fill('오사카');
-      await page.getByRole('button', { name: /보관함에 저장하기/ }).click({ timeout: 10000 });
-      await page.waitForTimeout(2200);
+      await page.getByTestId('stash-add-search').fill(`${name}${stamp}`);
+      await page.getByTestId('stash-add-direct').click({ timeout: 10000 });
+      await page.waitForTimeout(2400);
     }
+    await page.getByTestId('stash-add-done').click({ timeout: 8000 });
+    await page.waitForTimeout(1800);
     const checks = page.locator('button[aria-label$="선택"]');
     await checks.nth(0).click({ timeout: 8000 });
     await checks.nth(1).click({ timeout: 8000 });

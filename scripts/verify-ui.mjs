@@ -300,11 +300,12 @@ try {
   await shot('v2_stash');
   record('공동 보관함 화면', (await page.getByText(/보드 초대/).count()) > 0);
 
+  // v21.4 — '장소 담기' 시트에서 이름만 적고 1탭으로 담는다(폼 없이).
   await page.getByRole('button', { name: /장소 담기/ }).first().click();
-  await page.getByLabel('장소명 또는 링크').fill('검증용 성수 브런치');
-  // 지도 링크 버튼('Google 지도에서 이 지역 열기')과 겹치지 않게 정확히 '지역' 칸만 집는다.
-  await page.getByLabel('지역', { exact: true }).fill('검증용동');
-  await page.getByRole('button', { name: /보관함에 저장하기/ }).click();
+  await page.getByTestId('stash-add-search').fill('검증용 성수 브런치');
+  await page.getByTestId('stash-add-direct').click();
+  await page.waitForTimeout(900);
+  await page.getByTestId('stash-add-done').click();
   await page.getByText('검증용 성수 브런치').first().waitFor({ timeout: 8000 });
   record('던져두기 저장', true);
 

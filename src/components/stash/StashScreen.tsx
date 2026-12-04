@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { BookmarkPlus, ChevronLeft, Copy, DoorOpen, Heart, Link2, Map as MapIcon, MapPin, Plus, Share2, UserPlus, X } from 'lucide-react';
+import { ChevronLeft, Copy, DoorOpen, Heart, Link2, Map as MapIcon, MapPin, Plus, Share2, UserPlus, X } from 'lucide-react';
 import { db, dataMode } from '../../services/db';
 import { supabase, supabaseEnabled } from '../../services/supabaseClient';
 import { useToast } from '../ui/Toast';
@@ -7,11 +7,12 @@ import { Sheet } from '../ui/Sheet';
 import { Modal } from '../ui/Modal';
 import { BottomNav } from '../BottomNav';
 import { navigate, stashInviteUrl } from '../../lib/router';
-import { CATEGORY_META, type AppUser, type ItemCategory, type StashBoard, type StashItem } from '../../types';
+import { CATEGORY_META, type AppUser, type StashBoard, type StashItem } from '../../types';
 import { copyText } from '../../lib/format';
 import { MapView } from '../map/MapView';
 import type { MapMarker } from '../map/LeafletMap';
 import { MapPickerSheet } from '../map/MapPickerSheet';
+import { StashAddSheet } from './StashAddSheet';
 import { anyOverseas } from '../../lib/mapScope';
 import { addDays, todayISO } from '../../lib/date';
 import type { CreatePlanInput } from '../../services/types';
@@ -22,6 +23,9 @@ const STASH_SOURCE_EN: Record<string, string> = {
   '링크 자동추출': 'auto from link',
   '직접 던져두기': 'added by hand',
   '보관함에 저장됨': 'saved',
+  '장소 검색': 'from search',
+  '지도 핀': 'map pin',
+  '메모 핀': 'memo pin',
 };
 
 function nextSaturday(): string {
@@ -318,25 +322,24 @@ export function StashScreen({
             </p>
           </div>
         </div>
-        {boardStashes.length > 0 && (
-          <div className="mt-2 grid grid-cols-2 gap-1.5">
-            <button
-              type="button"
-              onClick={() => setMapOpen(true)}
-              className="flex items-center justify-center gap-1 rounded-xl border border-brand-200 bg-white py-2 text-[11.5px] font-bold text-brand"
-              data-testid="stash-map-add"
-            >
-              <MapPin size={12} /> {tr('지도에서 추가', 'Add on map')}
-            </button>
-            <button
-              type="button"
-              onClick={() => setAddOpen(true)}
-              className="flex items-center justify-center gap-1 rounded-xl bg-brand py-2 text-[11.5px] font-bold text-white"
-            >
-              <Plus size={12} /> {tr('장소 담기', 'Add place')}
-            </button>
-          </div>
-        )}
+        <div className="mt-2 grid grid-cols-2 gap-1.5">
+          <button
+            type="button"
+            onClick={() => setMapOpen(true)}
+            className="flex items-center justify-center gap-1 rounded-xl border border-brand-200 bg-white py-2 text-[11.5px] font-bold text-brand"
+            data-testid="stash-map-add"
+          >
+            <MapPin size={12} /> {tr('지도에서 담기', 'Add on map')}
+          </button>
+          <button
+            type="button"
+            onClick={() => setAddOpen(true)}
+            className="flex items-center justify-center gap-1 rounded-xl bg-brand py-2 text-[11.5px] font-bold text-white"
+            data-testid="stash-add-open"
+          >
+            <Plus size={12} /> {tr('장소 담기', 'Add place')}
+          </button>
+        </div>
 
         <div className="no-scrollbar mt-2.5 flex items-center gap-1.5 overflow-x-auto pb-1">
           {boards.map((b) => (
@@ -526,18 +529,22 @@ export function StashScreen({
             <span className="text-[28px]">📌</span>
             <p className="mt-2 text-[13px] font-bold text-ink">{tr('아직 담은 장소가 없어요', 'No places saved yet')}</p>
             <p className="mt-1 text-[11.5px] leading-relaxed text-ink-mute">
-              {tr('지도에서 핀을 찍거나, 링크·이름만으로도 담을 수 있어요.', 'Drop a pin on the map, or add one with just a name or link.')}
+              {tr('검색해서 담기를 누르고 장소를 고르면 그 자리에서 바로 담겨요.', 'Tap search, pick a place, and it is saved right away.')}
             </p>
             <div className="mt-3 flex flex-col items-center gap-2">
-              <button type="button" onClick={() => setMapOpen(true)} className="rounded-xl bg-brand px-4 py-2.5 text-[12px] font-bold text-white" data-testid="stash-map-add">
-                {tr('지도에서 고르기', 'Pick on the map')}
-              </button>
               <button
                 type="button"
                 onClick={() => setAddOpen(true)}
+                className="rounded-xl bg-brand px-4 py-2.5 text-[12px] font-bold text-white"
+              >
+                {tr('검색해서 바로 담기', 'Search & save')}
+              </button>
+              <button
+                type="button"
+                onClick={() => setMapOpen(true)}
                 className="rounded-xl border border-brand-200 bg-brand-50 px-4 py-2 text-[11.5px] font-bold text-brand"
               >
-                + {tr('직접 입력', 'Enter by hand')}
+                {tr('지도에서 고르기', 'Pick on the map')}
               </button>
             </div>
           </div>
@@ -565,7 +572,7 @@ export function StashScreen({
                     <span className={`chip ${meta.badge} text-[10px]`}>{categoryLabel(s.category)}</span>
                     {typeof s.lat === 'number' && (
                       <span className="chip bg-brand-50 text-[9.5px] font-bold text-brand">
-                        <MapPin size={9} /> {tr('지도 핀', 'Map pin')}
+                        <MapPin size={9} /> {tr('지도 위치', 'On map')}
                       </span>
                     )}
                     <span className="truncate text-[9.5px] text-ink-faint">
@@ -585,7 +592,9 @@ export function StashScreen({
                     </button>
                   </div>
                   <h3 className="text-[13.5px] font-bold text-ink">{s.name}</h3>
-                  <p className="mt-0.5 text-[11.5px] text-ink-mute">{s.memo}</p>
+                  {s.memo && s.memo !== '보관함에 저장됨' && s.memo !== 'Saved to the stash' && (
+                    <p className="mt-0.5 text-[11.5px] text-ink-mute">{s.memo}</p>
+                  )}
                   <button
                     type="button"
                     onClick={async () => {
@@ -618,18 +627,16 @@ export function StashScreen({
         }}
       />
 
-      <AddStashSheet
+      <StashAddSheet
         open={addOpen}
         onClose={() => setAddOpen(false)}
         boardId={activeBoard?.id ?? ''}
         ensureBoardId={ensureBoardId}
         existing={boardStashes}
-        onSaved={async () => {
-          setAddOpen(false);
+        onAdded={async () => {
           await load();
         }}
       />
-
       <NewBoardSheet
         open={boardOpen}
         onClose={() => setBoardOpen(false)}
@@ -734,140 +741,6 @@ export function StashScreen({
         </div>
       </Modal>
     </div>
-  );
-}
-
-function AddStashSheet({
-  open,
-  onClose,
-  boardId,
-  ensureBoardId,
-  existing,
-  onSaved,
-}: {
-  open: boolean;
-  onClose: () => void;
-  boardId: string;
-  ensureBoardId?: () => Promise<string>;
-  existing: StashItem[];
-  onSaved: () => void;
-}) {
-  const tr = useTranslate();
-  const toast = useToast();
-  const [name, setName] = useState('');
-  const [region, setRegion] = useState('');
-  const [category, setCategory] = useState<ItemCategory>('food');
-  const [memo, setMemo] = useState('');
-  const [cost, setCost] = useState('15000');
-  const [saving, setSaving] = useState(false);
-  /** 같은 보드에 같은 이름·지역 장소가 이미 있을 때 */
-  const [duplicate, setDuplicate] = useState<StashItem | null>(null);
-
-  useEffect(() => {
-    if (!open) return;
-    setName('');
-    setRegion('');
-    setCategory('food');
-    setMemo('');
-    setCost('15000');
-    setDuplicate(null);
-  }, [open]);
-
-  const submit = async (force = false) => {
-    if (!name.trim()) {
-      toast.show(tr('장소명이나 링크를 입력해 주세요.', 'Enter a place name or a link.'), 'error');
-      return;
-    }
-    if (!force) {
-      const norm = (s: string) => s.replace(/\s+/g, '').toLowerCase();
-      const same = existing.find(
-        (s) => norm(s.name) === norm(name.trim()) && norm(s.region) === norm(region.trim() || '기타'),
-      );
-      if (same) {
-        setDuplicate(same);
-        return;
-      }
-    }
-    setSaving(true);
-    try {
-      const isLink = name.trim().startsWith('http');
-      let targetBoard = boardId;
-      if (!targetBoard) {
-        if (!ensureBoardId) throw new Error(tr('보관함을 찾을 수 없어요. 보드를 먼저 만들어 주세요.', 'No stash board found. Create one first.'));
-        targetBoard = await ensureBoardId();
-      }
-      await db.addStash({
-        board_id: targetBoard,
-        name: isLink ? tr(`${region.trim() || '링크'} 저장 맛집`, `Saved from a ${region.trim() || 'link'}`) : name.trim(),
-        region: region.trim() || tr('기타', 'Other'),
-        category,
-        source: isLink ? '링크 자동추출' : '직접 던져두기',
-        memo: memo.trim() || tr('보관함에 저장됨', 'Saved to the stash'),
-        cost: Number(cost) || 0,
-      });
-      toast.show(tr('보관함에 저장했어요!', 'Saved to the stash!'), 'success');
-      onSaved();
-    } catch (error) {
-      toast.show(error instanceof Error ? error.message : tr('저장하지 못했어요.', "Couldn't save."), 'error');
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  return (
-    <Sheet
-      open={open}
-      onClose={onClose}
-      title={tr('캡처·링크 던져두기', 'Stash a link or screenshot')}
-      subtitle={tr('인스타 릴스·블로그에서 본 맛집을 붙여넣으면 보관함에 쌓여요.', 'Paste a restaurant you saw on a reel or blog and it lands here.')}
-      footer={
-        <button type="button" className="btn-primary" disabled={saving} onClick={() => void submit()}>
-          <BookmarkPlus size={16} /> {saving ? tr('저장 중…', 'Saving…') : tr('보관함에 저장하기', 'Save to the stash')}
-        </button>
-      }
-    >
-      <div className="space-y-3 pb-2">
-        {duplicate && (
-          <div className="rounded-xl border border-[#F5E0AE] bg-[#FFF9EC] p-3" data-testid="stash-duplicate">
-            <p className="text-[12px] font-bold text-[#8A5A12]">{tr('이미 보관함에 있는 장소예요', 'This place is already saved')}</p>
-            <p className="mt-0.5 text-[11px] leading-relaxed text-[#7A5A12]">
-              {tr(
-                `'${duplicate.name}' (${duplicate.region}) 이 이미 이 보드에 있어요. 그래도 한 번 더 저장할까요?`,
-                `'${duplicate.name}' (${duplicate.region}) is already on this board. Save it again anyway?`,
-              )}
-            </p>
-            <div className="mt-2 flex gap-2">
-              <button type="button" className="btn-ghost flex-1 py-2 text-[11.5px]" onClick={() => setDuplicate(null)}>
-                {tr('그만두기', 'Cancel')}
-              </button>
-              <button
-                type="button"
-                className="flex-1 rounded-xl bg-brand py-2 text-[11.5px] font-bold text-white"
-                onClick={() => {
-                  setDuplicate(null);
-                  void submit(true);
-                }}
-              >
-                {tr('그래도 저장', 'Save anyway')}
-              </button>
-            </div>
-          </div>
-        )}
-        <input className="input" placeholder={tr('장소명 또는 인스타·블로그 링크 붙여넣기', 'Place name or a reel/blog link')} value={name} onChange={(e) => setName(e.target.value)} aria-label={tr('장소명 또는 링크', 'Place name or link')} />
-        <div className="grid grid-cols-2 gap-2">
-          <input className="input" placeholder={tr('지역 (예: 성수동, 오사카)', 'Area (e.g. Seongsu, Osaka)')} value={region} onChange={(e) => setRegion(e.target.value)} aria-label={tr('지역', 'Area')} />
-          <select className="input" value={category} onChange={(e) => setCategory(e.target.value as ItemCategory)} aria-label={tr('카테고리', 'Category')}>
-            {(['food', 'cafe', 'sight', 'stay', 'etc'] as ItemCategory[]).map((key) => (
-              <option key={key} value={key}>
-                {categoryLabel(key)}
-              </option>
-            ))}
-          </select>
-        </div>
-        <input className="input" placeholder={tr('한 줄 메모 (예: 트러플 뇨끼 필수)', 'One-line note (e.g. must try the truffle gnocchi)')} value={memo} onChange={(e) => setMemo(e.target.value)} aria-label={tr('메모', 'Note')} />
-        <input className="input" type="number" placeholder={tr('예상 비용(원)', 'Est. cost (KRW)')} value={cost} onChange={(e) => setCost(e.target.value)} aria-label={tr('예상 비용', 'Estimated cost')} />
-      </div>
-    </Sheet>
   );
 }
 

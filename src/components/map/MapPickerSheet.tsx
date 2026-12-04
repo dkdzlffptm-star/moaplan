@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { BookmarkPlus, Loader2, MapPin, Search, Sparkles, X } from 'lucide-react';
+import { BookmarkPlus, Check, ChevronDown, ChevronUp, Loader2, MapPin, Plus, Search, Sparkles, X } from 'lucide-react';
 import { Sheet } from '../ui/Sheet';
 import { useToast } from '../ui/Toast';
 import { MapView } from './MapView';
@@ -29,6 +29,8 @@ import {
 import { addDays, dayCount, formatShort } from '../../lib/date';
 import { useTranslate } from '../../lib/i18n';
 import { anyOverseas, dayCoords, destinationOverseas, isKoreaPoint } from '../../lib/mapScope';
+import { guessCategory } from '../../lib/placeCategory';
+import { regionFromAddress } from '../../lib/region';
 
 type Suggestion =
   | (PlaceResult & { source: 'local' })
@@ -47,18 +49,11 @@ const MEMO_PRESETS = [
   { emoji: '🚕', label: '택시 승강장' },
 ];
 
-function regionFromAddress(address: string): string {
-  const parts = address.split(/[\s,]+/).filter(Boolean);
-  if (parts.length === 0) return '기타';
-  const city = parts.find((part) => /(특별시|광역시|도)$/.test(part));
-  const district = parts.find((part) => /(구|군)$/.test(part));
-  const dong = parts.find((part) => /(동|읍|면|리)$/.test(part));
-  const shortCity = city?.replace(/(특별시|광역시)$/, '') ?? '';
-  if (shortCity && district) return `${shortCity} ${district}`;
-  if (district) return district;
-  if (dong) return dong;
-  if (city) return city;
-  return '기타';
+/** 같은 장소인지 비교하는 열쇠 — 보관함에 이미 담긴 곳은 '담김 ✓'로 보여 준다. */
+export function stashKeyOf(name: string, lat?: number | null, lng?: number | null): string {
+  const normalized = (name ?? '').replace(/\s+/g, '').toLowerCase();
+  if (typeof lat === 'number' && typeof lng === 'number') return `${normalized}@${lat.toFixed(3)},${lng.toFixed(3)}`;
+  return normalized;
 }
 
 export function MapPickerSheet({
@@ -120,6 +115,10 @@ export function MapPickerSheet({
   /** 이번에 추가하면서 '내 장소'에도 저장할지 */
   const [saveToMine, setSaveToMine] = useState(false);
   const [quickBusyId, setQuickBusyId] = useState('');
+  /** 보관함 모드 — 이번에 검색에서 1탭으로 담은 곳(목록에 '담김 ✓' 표시) */
+  const [stashAdded, setStashAdded] = useState<string[]>([]);
+  /** 보관함 모드 — 주소·카테고리·메모 등 부가 입력은 접어 두고 필요할 때만 펼친다. */
+  const [showDetails, setShowDetails] = useState(false);
   const nameTouched = useRef(false);
 
   /**
@@ -163,6 +162,8 @@ export function MapPickerSheet({
     setPinMode('place');
     setSaveToMine(false);
     setQuickBusyId('');
+    setStashAdded([]);
+    setShowDetails(false);
     nameTouched.current = false;
   }, [open, mode, defaultTime, dayIndex, baseCenter.lat, baseCenter.lng]);
 
@@ -492,6 +493,48 @@ export function MapPickerSheet({
 
   const markers: MapMarker[] = existingMarkers;
 
+  /** 보관함에 이미 담긴 곳 — 보드 핀 + 이번에 1탭으로 담은 곳. */
+  const stashSavedKeys = useMemo(
+    () =>
+      new Set([
+        ...existingMarkers.map((marker) => stashKeyOf(marker.title ?? '', marker.lat, marker.lng)),
+        ...stashAdded,
+      ]),
+    [existingMarkers, stashAdded],
+  );
+
+  /** 검색 결과의 담기 버튼 — 보관함에는 폼 없이 그 자리에서 바로 저장한다(창은 열린 채로). */
+  const quickAddStash = async (row: Suggestion) => {
+    if (mode !== 'stash') return;
+    setQuickBusyId(row.id);
+    try {
+      let targetBoard = boardId;
+      if (!targetBoard) {
+        if (!ensureBoardId) throw new Error(tr('보관함을 찾을 수 없어요. 보관함 화면에서 보드를 먼저 만들어 주세요.', 'No stash board found. Create a board on the stash screen first.'));
+        targetBoard = await ensureBoardId();
+      }
+      await db.addStash({
+        board_id: targetBoard,
+        name: row.name,
+        region: regionFromAddress(row.address),
+        // 카테고리는 검색 결과·이름에서 짐작하고, 필요하면 '자세히'에서 나중에 고칠 수 있다.
+        category: row.category ?? guessCategory(row.name) ?? 'food',
+        source: '장소 검색',
+        memo: '',
+        cost: 0,
+        lat: row.lat,
+        lng: row.lng,
+      });
+      setStashAdded((prev) => [...prev, stashKeyOf(row.name, row.lat, row.lng)]);
+      toast.show(tr(`‘${row.name}’ 담았어요 · 이 창을 닫지 않고 계속 담을 수 있어요.`, `Saved “${row.name}” — keep adding without closing.`), 'success');
+      onSaved({ name: row.name, day });
+    } catch (error) {
+      toast.show(error instanceof Error ? error.message : tr('담지 못했어요.', "Couldn't save it."), 'error');
+    } finally {
+      setQuickBusyId('');
+    }
+  };
+
   const suggestions: Suggestion[] = [
     ...localResults.map((row) => ({ ...row, source: 'local' as const })),
     ...remote.filter((row) => !localResults.some((local) => Math.abs(local.lat - row.lat) < 0.0002 && Math.abs(local.lng - row.lng) < 0.0002)),
@@ -514,11 +557,11 @@ export function MapPickerSheet({
     <Sheet
       open={open}
       onClose={onClose}
-      title={mode === 'plan' ? '지도에서 장소 추가' : '지도에서 보관함에 추가'}
+      title={mode === 'plan' ? '지도에서 장소 추가' : '지도에서 보관함에 담기'}
       subtitle={
         mode === 'plan'
           ? '지도에서 장소를 찾거나 핀을 찍어 추가하세요 · 상호가 없으면 📝 메모 핀 · 지도 높이는 핸들로 조절해요.'
-          : '지도에서 핀을 찍고 메모·카테고리를 적어 공동 보관함에 바로 저장해요.'
+          : '검색 결과를 누르면 바로 담겨요 · 지도는 탭해서 핀만 찍으면 돼요.'
       }
       footer={
         <div className="space-y-1.5">
@@ -536,7 +579,7 @@ export function MapPickerSheet({
                 ? pinMode === 'memo'
                   ? tr(`Day ${day} ${time || '시간 미정'}에 메모 핀 남기기`, `Drop a memo pin on Day ${day}`)
                   : tr(`Day ${day} ${time || '시간 미정'} 일정에 추가`, `Add to Day ${day} ${time || 'TBD'}`)
-                : tr('공동 보관함에 저장', 'Save to stash')}
+                : tr('이 위치 담기', 'Save this spot')}
           </button>
           <p className="text-center text-[10.5px] text-ink-faint">
             {pick ? `${pick.lat.toFixed(5)}, ${pick.lng.toFixed(5)}` : '아직 위치를 고르지 않았어요'} ·
@@ -626,9 +669,10 @@ export function MapPickerSheet({
                 <div key={row.id} className="flex items-center gap-1 rounded-lg active:bg-[#F7F8FA]">
                   <button
                     type="button"
-                    onClick={() => selectSuggestion(row)}
+                    onClick={() => (mode === 'stash' ? void quickAddStash(row) : selectSuggestion(row))}
                     className="flex min-h-[60px] min-w-0 flex-1 items-center gap-2.5 px-1.5 py-1.5 text-left"
                     data-testid="map-picker-result"
+                    data-name={row.name}
                   >
                     <PlaceThumb
                       photo={suggestionPhotos[thumbKey] ?? null}
@@ -643,11 +687,13 @@ export function MapPickerSheet({
                       <span className="block truncate text-[12.5px] font-semibold text-ink">{row.name}</span>
                       <span className="mt-0.5 block truncate text-[10.5px] text-ink-mute">{row.address}</span>
                     </span>
-                    <span className="shrink-0 rounded-md bg-subtle px-1.5 py-0.5 text-[9px] font-bold text-ink-faint dark:bg-white/10">
-                      {row.source === 'local' ? '추천' : row.source === 'kakao' ? '카카오' : row.source === 'photon' ? 'Photon' : row.source === 'wikidata' ? 'Wikidata' : 'OSM'}
-                    </span>
+                    {mode === 'plan' && (
+                      <span className="shrink-0 rounded-md bg-subtle px-1.5 py-0.5 text-[9px] font-bold text-ink-faint dark:bg-white/10">
+                        {row.source === 'local' ? '추천' : row.source === 'kakao' ? '카카오' : row.source === 'photon' ? 'Photon' : row.source === 'wikidata' ? 'Wikidata' : 'OSM'}
+                      </span>
+                    )}
                   </button>
-                  {mode === 'plan' && (
+                  {mode === 'plan' ? (
                     <button
                       type="button"
                       onClick={() => void quickAdd(row)}
@@ -657,6 +703,25 @@ export function MapPickerSheet({
                       data-testid="map-picker-quick-add"
                     >
                       {quickBusyId === row.id ? <Loader2 size={13} className="animate-spin" /> : '+'}
+                    </button>
+                  ) : stashSavedKeys.has(stashKeyOf(row.name, row.lat, row.lng)) ? (
+                    <span
+                      className="flex h-9 shrink-0 items-center gap-0.5 whitespace-nowrap rounded-full bg-brand-50 px-2 text-[10.5px] font-bold text-brand"
+                      data-testid="map-picker-quick-added"
+                    >
+                      <Check size={11} /> {tr('담김', 'Saved')}
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => void quickAddStash(row)}
+                      disabled={Boolean(quickBusyId)}
+                      className="flex h-9 shrink-0 items-center gap-0.5 whitespace-nowrap rounded-full bg-brand px-2.5 text-[11px] font-bold text-white active:opacity-80 disabled:opacity-50"
+                      aria-label={tr(`${row.name} 바로 담기`, `Save ${row.name} now`)}
+                      data-testid="map-picker-quick-add"
+                    >
+                      {quickBusyId === row.id ? <Loader2 size={11} className="animate-spin" /> : <Plus size={11} />}
+                      {tr('담기', 'Save')}
                     </button>
                   )}
                 </div>
@@ -863,7 +928,20 @@ export function MapPickerSheet({
             </div>
           )}
 
-          {pinMode === 'place' && (
+          {mode === 'stash' && (
+            <button
+              type="button"
+              onClick={() => setShowDetails((v) => !v)}
+              aria-expanded={showDetails}
+              className="flex w-full items-center justify-between rounded-xl bg-[#F7F8FA] px-3 py-2.5 text-[11.5px] font-bold text-ink-soft"
+              data-testid="map-picker-details-toggle"
+            >
+              <span>{tr('지역·카테고리·메모 더 적기 (선택)', 'Area, category, note (optional)')}</span>
+              {showDetails ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+            </button>
+          )}
+
+          {pinMode === 'place' && (mode === 'plan' || showDetails) && (
             <>
               <div className="grid grid-cols-2 gap-2">
                 <div>
@@ -977,7 +1055,7 @@ export function MapPickerSheet({
                 )}
               </div>
             </div>
-          ) : (
+          ) : showDetails ? (
             <div>
               <label className="label" htmlFor="map-picker-region">
                 지역
@@ -991,8 +1069,9 @@ export function MapPickerSheet({
                 data-testid="map-picker-region"
               />
             </div>
-          )}
+          ) : null}
 
+          {(mode === 'plan' || showDetails) && (
           <div>
             <label className="label" htmlFor="map-picker-memo">
               {pinMode === 'memo' ? tr('자세히', 'Details') : tr('메모', 'Note')}{' '}
@@ -1014,6 +1093,7 @@ export function MapPickerSheet({
               data-testid="map-picker-memo"
             />
           </div>
+          )}
 
           {mode === 'plan' && pinMode === 'place' && (
             <label

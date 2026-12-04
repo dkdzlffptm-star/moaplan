@@ -1,0 +1,104 @@
+{
+ "at": "2026-12-04T04:09:31.100Z",
+ "base": "http://127.0.0.1:4199",
+ "results": [
+  {
+   "step": "게스트 로그인",
+   "ok": true,
+   "detail": "profile"
+  },
+  {
+   "step": "보관함 상단 「검색해서 담기」 노출",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "보드 생성",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "검색 결과 표시",
+   "ok": true,
+   "detail": "8건"
+  },
+  {
+   "step": "‘어니언 성수’ 1탭 저장",
+   "ok": true,
+   "detail": "data-saved=1"
+  },
+  {
+   "step": "저장 후에도 시트 유지(연속 담기)",
+   "ok": true,
+   "detail": "시트=1"
+  },
+  {
+   "step": "담은 개수 표시",
+   "ok": true,
+   "detail": "이번에 1곳 담았어요"
+  },
+  {
+   "step": "‘대림창고’ 연속 1탭 저장",
+   "ok": true,
+   "detail": "이번에 2곳 담았어요"
+  },
+  {
+   "step": "직접 입력(이름만) 1탭 버튼",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "이름만으로 바로 담김",
+   "ok": true,
+   "detail": "이번에 3곳 담았어요"
+  },
+  {
+   "step": "보드에 1·2번째 장소 표시",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "보드에 이름만 담은 장소 표시",
+   "ok": true,
+   "detail": "matches=1"
+  },
+  {
+   "step": "지도 담기 — 부가 입력 기본 접힘",
+   "ok": true,
+   "detail": "접힘=true"
+  },
+  {
+   "step": "지도 시트 검색 결과 + 담기 버튼",
+   "ok": true,
+   "detail": "결과 10 · 담기 8 · 담김 2"
+  },
+  {
+   "step": "지도 시트에서 1탭 담기",
+   "ok": true,
+   "detail": " · 담김 2→3"
+  },
+  {
+   "step": "지도 핀 1탭 저장",
+   "ok": true,
+   "detail": "공동 장소 보관함 마음에 든 맛집·릴스 장소를 함께 모아두고 코스로 조합 지도에서 담기 검색해서 담기 🔒 빠른보드293898 + 새 보드 빠른보드293898·멤버: 빠른293898 보드 초대 전체 37.56650 성동구 기타 보관함 지도 핀 4개 지도에서 추가 접기 지 서 대 어 + "
+  },
+  {
+   "step": "좋아요 동작",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "보드 초대 링크 열림",
+   "ok": true,
+   "detail": "http://127.0.0.1:4199/#/stash?board=%EB%B9%A0%EB%A5%B8%EB%B3%B4%EB%93%9C293898-vo5j"
+  },
+  {
+   "step": "선택한 장소로 코스 만들기",
+   "ok": true,
+   "detail": "http://127.0.0.1:4199/#/plan/e0715443-0f60-459d-a57f-556306b6265d"
+  }
+ ],
+ "consoleErrors": [
+  "Uncaught (in promise) TypeError: Failed to execute 'observe' on 'IntersectionObserver': parameter 1 is not of type 'Element'. |     at A (https://maps.googleapis.com/maps-api-v3/api/js/67/3d/intl/ko_ALL/main.js:275:173) |     at _.Oo (https://maps.googleapis.com/maps-api-v3/api/js/67/3d/intl/ko_ALL/main.js:274:495)"
+ ]
+}

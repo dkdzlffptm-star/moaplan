@@ -1,0 +1,608 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { BookmarkPlus, Check, ChevronDown, ChevronUp, Link2, Loader2, MapPin, Plus, Search, X } from 'lucide-react';
+import { Sheet } from '../ui/Sheet';
+import { useToast } from '../ui/Toast';
+import { db } from '../../services/db';
+import { searchPlaces } from '../../data/places';
+import { searchKakao, type KakaoResult } from '../../lib/geocode';
+import { searchOverseasPlaces, type OverseasHit } from '../../lib/overseasSearch';
+import { guessCategory } from '../../lib/placeCategory';
+import { regionFromAddress } from '../../lib/region';
+import { isKoreaPoint } from '../../lib/mapScope';
+import { categoryLabel, useTranslate } from '../../lib/i18n';
+import { CATEGORY_META, CATEGORY_ORDER, type ItemCategory, type StashItem } from '../../types';
+import { stashKeyOf } from '../map/MapPickerSheet';
+
+type QuickRow = {
+  key: string;
+  name: string;
+  address: string;
+  category: ItemCategory;
+  lat?: number;
+  lng?: number;
+  source: '추천' | '카카오' | 'Photon' | 'OSM' | 'Wikidata';
+};
+
+const isUrl = (value: string) => /^https?:\/\//i.test(value.trim());
+
+/**
+ * 보관함에 장소를 1탭으로 담는 시트 (v21.4).
+ *
+ * 이전에는 '직접 입력' 폼에서 이름·지역·카테고리·메모·비용을 모두 적고 저장을 눌러야 했고,
+ * 지도 시트에서도 같은 폼을 거쳐야 했다. 이제는
+ *   - 검색 결과를 누르면 그 자리에서 저장(지역·카테고리·좌표 자동) → 창은 열린 채로 다음 장소
+ *   - '이름만으로 바로 담기'로 지도에 없는 곳도 한 번에
+ *   - 지역·카테고리·메모는 '더 적기'를 펼쳤을 때만(선택)
+ * 처럼 담는 데 필요한 정보만 남겼다.
+ */
+export function StashAddSheet({
+  open,
+  onClose,
+  boardId,
+  ensureBoardId,
+  existing,
+  onAdded,
+}: {
+  open: boolean;
+  onClose: () => void;
+  boardId: string;
+  ensureBoardId?: () => Promise<string>;
+  existing: StashItem[];
+  /** 저장 직후 목록을 새로 읽는다(시트는 닫지 않는다). */
+  onAdded: () => Promise<void> | void;
+}) {
+  const tr = useTranslate();
+  const toast = useToast();
+  const [query, setQuery] = useState('');
+  const [remote, setRemote] = useState<QuickRow[]>([]);
+  const [searching, setSearching] = useState(false);
+  const [busyKey, setBusyKey] = useState('');
+  const [addedCount, setAddedCount] = useState(0);
+  /** 이번 시트에서 담은 곳 — 목록이 새로고침되기 전에도 '담김 ✓'로 바로 보여 준다. */
+  const [addedKeys, setAddedKeys] = useState<string[]>([]);
+  /** 지역·카테고리·메모까지 적는 선택 입력 */
+  const [detailsOpen, setDetailsOpen] = useState(false);
+  const [formName, setFormName] = useState('');
+  const [formRegion, setFormRegion] = useState('');
+  const [formCategory, setFormCategory] = useState<ItemCategory>('food');
+  const [formMemo, setFormMemo] = useState('');
+  const [formCost, setFormCost] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [linkBusy, setLinkBusy] = useState(false);
+  const searchRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    setQuery('');
+    setRemote([]);
+    setSearching(false);
+    setBusyKey('');
+    setAddedCount(0);
+    setAddedKeys([]);
+    setDetailsOpen(false);
+    setFormName('');
+    setFormRegion('');
+    setFormCategory('food');
+    setFormMemo('');
+    setFormCost('');
+    setSaving(false);
+    setLinkBusy(false);
+  }, [open]);
+
+  // 이 보드에 이미 담긴 곳 — 검색 결과에 '담김 ✓'로 보여 준다.
+  const savedKeys = useMemo(
+    () => new Set([...existing.map((item) => stashKeyOf(item.name, item.lat, item.lng)), ...addedKeys]),
+    [existing, addedKeys],
+  );
+
+  const localRows: QuickRow[] = useMemo(
+    () =>
+      searchPlaces(query, 5).map((place) => ({
+        key: `local:${place.id}`,
+        name: place.name,
+        address: place.address,
+        category: place.category,
+        lat: place.lat,
+        lng: place.lng,
+        source: '추천' as const,
+      })),
+    [query],
+  );
+
+  // 검색어가 바뀌면 카카오(국내) → 해외 소스(Photon·OSM·Wikidata) 순으로 찾는다.
+  useEffect(() => {
+    const q = query.trim();
+    if (!open || q.length < 2 || isUrl(q)) {
+      setRemote([]);
+      setSearching(false);
+      return;
+    }
+    let alive = true;
+    const timer = window.setTimeout(() => {
+      setSearching(true);
+      void (async () => {
+        let rows: QuickRow[] = [];
+        try {
+          const kakao = await searchKakao(q);
+          if (kakao.length > 0) rows = kakao.map((row: KakaoResult) => toRow(row, '카카오'));
+        } catch {
+          rows = [];
+        }
+        if (rows.length === 0) {
+          try {
+            const found = await searchOverseasPlaces({ query: q });
+            rows = found.map((row: OverseasHit) =>
+              toRow(row, row.source === 'osm' ? 'OSM' : row.source === 'wikidata' ? 'Wikidata' : 'Photon'),
+            );
+          } catch {
+            rows = [];
+          }
+        }
+        if (!alive) return;
+        setRemote(rows.slice(0, 6));
+        setSearching(false);
+      })();
+    }, 450);
+    return () => {
+      alive = false;
+      window.clearTimeout(timer);
+    };
+  }, [query, open]);
+
+  const rows: QuickRow[] = useMemo(() => {
+    const merged = [...localRows];
+    for (const row of remote) {
+      const dup = merged.some(
+        (local) =>
+          (typeof local.lat === 'number' &&
+            typeof row.lat === 'number' &&
+            Math.abs(local.lat - row.lat) < 0.0002 &&
+            Math.abs((local.lng ?? 0) - (row.lng ?? 0)) < 0.0002) ||
+          local.name.replace(/\s+/g, '') === row.name.replace(/\s+/g, ''),
+      );
+      if (!dup) merged.push(row);
+    }
+    return merged.slice(0, 8);
+  }, [localRows, remote]);
+
+  const addedNames = useMemo(() => existing.slice(0, 3).map((item) => item.name), [existing]);
+
+  /** 저장할 보드 — 보드가 하나도 없는 신규 계정이면 그 자리에서 '내 보관함'을 만든다. */
+  const targetBoard = async () => {
+    if (boardId) return boardId;
+    if (!ensureBoardId) {
+      throw new Error(tr('보관함을 찾을 수 없어요. 보드를 먼저 만들어 주세요.', 'No stash board found. Create one first.'));
+    }
+    return ensureBoardId();
+  };
+
+  /** 검색 결과·이름만 입력 → 폼 없이 바로 저장. */
+  const quickSave = async (payload: {
+    key: string;
+    name: string;
+    region: string;
+    category: ItemCategory;
+    memo: string;
+    cost?: number;
+    lat?: number;
+    lng?: number;
+    source: string;
+  }) => {
+    if (busyKey) return;
+    if (savedKeys.has(payload.key)) {
+      toast.show(tr('이미 담은 장소예요.', 'This place is already saved.'));
+      return;
+    }
+    setBusyKey(payload.key);
+    try {
+      const board = await targetBoard();
+      await db.addStash({
+        board_id: board,
+        name: payload.name,
+        region: payload.region || '기타',
+        category: payload.category,
+        source: payload.source,
+        memo: payload.memo,
+        cost: payload.cost ?? 0,
+        lat: payload.lat ?? null,
+        lng: payload.lng ?? null,
+      });
+      setAddedKeys((prev) => [...prev, payload.key]);
+      setAddedCount((prev) => prev + 1);
+      toast.show(tr(`‘${payload.name}’ 담았어요 · 계속 담을 수 있어요.`, `Saved “${payload.name}” — keep adding.`), 'success');
+      await onAdded();
+    } catch (error) {
+      toast.show(error instanceof Error ? error.message : tr('담지 못했어요.', "Couldn't save it."), 'error');
+    } finally {
+      setBusyKey('');
+    }
+  };
+
+  const addRow = (row: QuickRow) =>
+    void quickSave({
+      key: stashKeyOf(row.name, row.lat, row.lng),
+      name: row.name,
+      region: regionFromAddress(row.address),
+      category: row.category ?? guessCategory(row.name) ?? 'food',
+      memo: '',
+      lat: row.lat,
+      lng: row.lng,
+      source: '장소 검색',
+    });
+
+  const addByName = () => {
+    const name = query.trim();
+    if (!name) return;
+    void quickSave({
+      key: stashKeyOf(name),
+      name,
+      region: '기타',
+      category: guessCategory(name) ?? 'food',
+      memo: '',
+      source: '직접 던져두기',
+    });
+  };
+
+  /** 지도 앱 공유 링크를 읽어 바로 담는다(예전 '링크 던져두기' 그대로, 폼 없이). */
+  const addByLink = async () => {
+    const raw = query.trim();
+    if (!raw || linkBusy) return;
+    setLinkBusy(true);
+    try {
+      const info = await db.parseMapLink(raw);
+      const name = (info.name || '').trim();
+      const address = (info.address || '').trim();
+      const lat = typeof info.lat === 'number' ? info.lat : undefined;
+      const lng = typeof info.lng === 'number' ? info.lng : undefined;
+      if (!name && !address) {
+        toast.show(
+          tr(
+            '링크에서 장소 정보를 찾지 못했어요. 장소 이름을 직접 적어 주세요.',
+            "Couldn't read that link. Type the place name instead.",
+          ),
+          'error',
+        );
+        return;
+      }
+      await quickSave({
+        key: stashKeyOf(name || address, lat, lng),
+        name: name || tr('링크에서 담은 장소', 'Saved from a link'),
+        region: regionFromAddress(address),
+        category: guessCategory(name) ?? 'food',
+        memo: '',
+        lat,
+        lng,
+        source: '링크 자동추출',
+      });
+    } catch (error) {
+      toast.show(error instanceof Error ? error.message : tr('링크를 읽지 못했어요.', "Couldn't read the link."), 'error');
+    } finally {
+      setLinkBusy(false);
+    }
+  };
+
+  /** '더 적기' 폼 — 적은 값만 반영하고, 저장하면 시트를 닫는다(직접 입력은 한 번에 끝). */
+  const saveForm = async () => {
+    const name = formName.trim() || query.trim();
+    if (!name) {
+      toast.show(tr('장소명을 입력해 주세요.', 'Enter a place name.'), 'error');
+      return;
+    }
+    setSaving(true);
+    try {
+      const board = await targetBoard();
+      await db.addStash({
+        board_id: board,
+        name,
+        region: formRegion.trim() || '기타',
+        category: formCategory,
+        source: '직접 던져두기',
+        memo: formMemo.trim(),
+        cost: Number(formCost.replace(/[^0-9]/g, '')) || 0,
+      });
+      setAddedCount((prev) => prev + 1);
+      toast.show(tr('보관함에 담았어요!', 'Saved to the stash!'), 'success');
+      await onAdded();
+      onClose();
+    } catch (error) {
+      toast.show(error instanceof Error ? error.message : tr('저장하지 못했어요.', "Couldn't save."), 'error');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const openDetails = () => {
+    setFormName(query.trim());
+    setFormRegion('');
+    setFormCategory(guessCategory(query) ?? 'food');
+    setFormMemo('');
+    setFormCost('');
+    setDetailsOpen(true);
+    window.setTimeout(() => searchRef.current?.blur(), 0);
+  };
+
+  const urlMode = isUrl(query);
+
+  return (
+    <Sheet
+      open={open}
+      onClose={onClose}
+      title={tr('장소 담기', 'Save a place')}
+      subtitle={tr(
+        '검색 결과를 누르면 바로 담겨요 · 창을 닫지 않고 여러 곳을 담을 수 있어요',
+        'Tap a result to save it right away — add as many as you like without closing',
+      )}
+      footer={
+        <div className="flex items-center gap-3">
+          <div className="min-w-0 flex-1" data-testid="stash-add-count">
+            {addedCount > 0 ? (
+              <span className="text-[12px] font-bold text-brand">{tr(`이번에 ${addedCount}곳 담았어요`, `${addedCount} saved now`)}</span>
+            ) : (
+              <span className="text-[10.5px] leading-snug text-ink-faint">
+                {tr('지역·카테고리는 자동으로 채워요', 'Area and category fill in automatically')}
+              </span>
+            )}
+          </div>
+          <button
+            type="button"
+            className="shrink-0 rounded-btn bg-brand px-5 py-2.5 text-[13.5px] font-bold text-white shadow-[0_4px_12px_rgba(49,134,255,0.22)] active:bg-brand-600"
+            onClick={onClose}
+            data-testid="stash-add-done"
+          >
+            {tr('완료', 'Done')}
+          </button>
+        </div>
+      }
+    >
+      <div className="space-y-3 pb-2" data-testid="stash-add-sheet">
+        <div className="relative">
+          <Search size={17} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-faint" />
+          <input
+            ref={searchRef}
+            className="input pl-10 pr-9"
+            placeholder={tr('장소명·주소 검색 (예: 성수 카페, 오사카 라멘)', 'Search a place (e.g. Seongsu cafe)')}
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            autoComplete="off"
+            autoFocus
+            aria-label={tr('장소 검색', 'Search places')}
+            data-testid="stash-add-search"
+          />
+          {query && (
+            <button
+              type="button"
+              onClick={() => setQuery('')}
+              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-ink-faint"
+              aria-label={tr('검색어 지우기', 'Clear search')}
+            >
+              <X size={14} />
+            </button>
+          )}
+        </div>
+
+        {addedCount > 0 && addedNames.length > 0 && (
+          <div className="flex items-center gap-1.5 rounded-xl bg-brand-50/70 px-2.5 py-1.5 text-[10.5px] text-brand">
+            <Check size={11} className="shrink-0" />
+            <span className="truncate">
+              {tr('방금 담음', 'Just saved')}: {addedNames.join(' · ')}
+            </span>
+          </div>
+        )}
+
+        {/* 검색 결과 — 누르면 그 자리에서 저장 */}
+        {query.trim().length >= 2 && !urlMode && (
+          <div className="space-y-1" data-testid="stash-add-results">
+            {rows.map((row) => {
+              const key = stashKeyOf(row.name, row.lat, row.lng);
+              const saved = savedKeys.has(key);
+              const busy = busyKey === key;
+              return (
+                <button
+                  key={row.key}
+                  type="button"
+                  onClick={() => (saved ? undefined : addRow(row))}
+                  disabled={saved || Boolean(busyKey)}
+                  className={`flex w-full items-center gap-2.5 rounded-xl border p-2.5 text-left transition-colors ${
+                    saved ? 'border-brand-200 bg-brand-50/50' : 'border-[#EEF1F5] bg-white active:bg-[#F7F8FA]'
+                  }`}
+                  data-testid="stash-add-result"
+                  data-name={row.name}
+                  data-saved={saved ? '1' : '0'}
+                >
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#F2F4F6] text-[15px]">
+                    {CATEGORY_META[row.category]?.emoji ?? '📍'}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[13px] font-semibold text-ink">{row.name}</span>
+                    <span className="mt-0.5 flex items-center gap-0.5 truncate text-[10.5px] text-ink-mute">
+                      <MapPin size={9} className="shrink-0" /> {row.address || tr('주소 없음', 'No address')}
+                    </span>
+                    <span className="mt-0.5 block truncate text-[9.5px] text-ink-faint">
+                      {regionFromAddress(row.address)} · {categoryLabel(row.category)}
+                    </span>
+                  </span>
+                  {saved ? (
+                    <span className="flex shrink-0 items-center gap-0.5 rounded-full bg-brand px-2 py-1 text-[10px] font-bold text-white">
+                      <Check size={10} /> {tr('담김', 'Saved')}
+                    </span>
+                  ) : (
+                    <span
+                      className="flex shrink-0 items-center gap-0.5 rounded-full border border-brand-200 bg-white px-2 py-1 text-[10px] font-bold text-brand"
+                      data-testid="stash-add-add"
+                    >
+                      {busy ? <Loader2 size={10} className="animate-spin" /> : <Plus size={10} />}
+                      {tr('담기', 'Save')}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+            {searching && rows.length === 0 && (
+              <p className="flex items-center justify-center gap-1 px-2 py-3 text-[11px] text-ink-faint">
+                <Loader2 size={12} className="animate-spin" /> {tr('장소를 찾는 중…', 'Looking for places…')}
+              </p>
+            )}
+            {rows.length > 0 && (
+              <p className="px-1 text-[9.5px] text-ink-faint">
+                {tr('카카오맵 · OpenStreetMap 검색 결과 · 누르면 바로 담겨요', 'Kakao Map · OpenStreetMap · tap to save')}
+              </p>
+            )}
+          </div>
+        )}
+
+        {/* 지도에 없는 곳 — 이름만으로 바로 담기 */}
+        {query.trim().length > 0 && !urlMode && (
+          <button
+            type="button"
+            onClick={addByName}
+            disabled={savedKeys.has(stashKeyOf(query.trim())) || Boolean(busyKey)}
+            className="flex w-full items-center gap-2.5 rounded-xl border border-dashed border-brand/40 bg-brand-50/40 p-2.5 text-left disabled:opacity-60"
+            data-testid="stash-add-direct"
+          >
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand/10 text-brand">
+              {savedKeys.has(stashKeyOf(query.trim())) ? <Check size={16} /> : <Plus size={16} />}
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-[12.5px] font-bold text-brand-700">
+                {savedKeys.has(stashKeyOf(query.trim()))
+                  ? tr('이미 담았어요', 'Already saved')
+                  : tr(`‘${query.trim()}’ 이름만으로 바로 담기`, `Save “${query.trim()}” with just the name`)}
+              </span>
+              <span className="text-[10.5px] text-brand-600/80">
+                {tr('지도에 없어도 이름만 있으면 담겨요', 'Not on the map? A name is enough')}
+              </span>
+            </span>
+          </button>
+        )}
+
+        {/* 지도 링크 붙여넣기 — 읽어서 바로 담기 */}
+        {urlMode && (
+          <div className="rounded-xl border border-brand-200 bg-brand-50/50 p-2.5" data-testid="stash-add-link-panel">
+            <p className="flex items-center gap-1 text-[12px] font-bold text-brand-700">
+              <Link2 size={12} /> {tr('링크에서 장소 정보를 읽어 바로 담기', 'Read the link and save it now')}
+            </p>
+            <p className="mt-1 break-all rounded-lg bg-white px-2 py-1.5 text-[10px] text-ink-mute">{query.trim()}</p>
+            <button
+              type="button"
+              onClick={() => void addByLink()}
+              disabled={linkBusy}
+              className="btn-primary mt-1.5 flex w-full items-center justify-center gap-1 py-2 text-[12px]"
+              data-testid="stash-add-link"
+            >
+              {linkBusy ? <Loader2 size={13} className="animate-spin" /> : <BookmarkPlus size={13} />}
+              {linkBusy ? tr('링크 읽는 중…', 'Reading link…') : tr('링크 읽어서 담기', 'Read & save')}
+            </button>
+          </div>
+        )}
+
+        {/* 선택 입력 — 지역·카테고리·메모는 펼쳤을 때만 */}
+        {!detailsOpen ? (
+          <button
+            type="button"
+            onClick={openDetails}
+            className="flex w-full items-center justify-between rounded-xl bg-[#F7F8FA] px-3 py-2.5 text-[11.5px] font-bold text-ink-soft"
+            data-testid="stash-add-details-toggle"
+          >
+            <span>{tr('지역·카테고리·메모까지 적기 (선택)', 'Add area, category, note (optional)')}</span>
+            <ChevronDown size={14} />
+          </button>
+        ) : (
+          <div className="space-y-2.5 rounded-xl border border-[#EEF1F5] p-3" data-testid="stash-add-details">
+            <div className="flex items-center justify-between">
+              <p className="text-[11.5px] font-bold text-ink-mute">{tr('직접 입력', 'Enter by hand')}</p>
+              <button
+                type="button"
+                onClick={() => setDetailsOpen(false)}
+                className="flex items-center gap-0.5 text-[10.5px] font-bold text-ink-faint"
+              >
+                {tr('접기', 'Hide')} <ChevronUp size={12} />
+              </button>
+            </div>
+            <input
+              className="input"
+              placeholder={tr('장소명 또는 인스타·블로그 링크', 'Place name or a reel/blog link')}
+              value={formName}
+              onChange={(e) => setFormName(e.target.value)}
+              aria-label={tr('장소명 또는 링크', 'Place name or link')}
+              data-testid="stash-add-name"
+            />
+            <div className="grid grid-cols-2 gap-2">
+              <input
+                className="input"
+                placeholder={tr('지역 (예: 성수동, 오사카)', 'Area (e.g. Seongsu, Osaka)')}
+                value={formRegion}
+                onChange={(e) => setFormRegion(e.target.value)}
+                aria-label={tr('지역', 'Area')}
+                data-testid="stash-add-region"
+              />
+              <select
+                className="input"
+                value={formCategory}
+                onChange={(e) => setFormCategory(e.target.value as ItemCategory)}
+                aria-label={tr('카테고리', 'Category')}
+                data-testid="stash-add-category"
+              >
+                {CATEGORY_ORDER.map((key) => (
+                  <option key={key} value={key}>
+                    {categoryLabel(key)}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <input
+              className="input"
+              placeholder={tr('한 줄 메모 (예: 트러플 뇨끼 필수)', 'One-line note (e.g. try the truffle gnocchi)')}
+              value={formMemo}
+              onChange={(e) => setFormMemo(e.target.value)}
+              aria-label={tr('메모', 'Note')}
+              data-testid="stash-add-memo"
+            />
+            <input
+              className="input"
+              inputMode="numeric"
+              placeholder={tr('예상 비용(원) — 비워도 돼요', 'Est. cost (KRW) — optional')}
+              value={formCost}
+              onChange={(e) => setFormCost(e.target.value)}
+              aria-label={tr('예상 비용', 'Estimated cost')}
+              data-testid="stash-add-cost"
+            />
+            <button
+              type="button"
+              className="btn-primary w-full py-2.5 text-[12.5px]"
+              disabled={saving}
+              onClick={() => void saveForm()}
+              data-testid="stash-add-save"
+            >
+              {saving ? tr('저장 중…', 'Saving…') : tr('보관함에 저장하기', 'Save to the stash')}
+            </button>
+          </div>
+        )}
+
+        {!detailsOpen && !query.trim() && (
+          <p className="px-1 text-[10px] leading-relaxed text-ink-faint">
+            {tr(
+              '인스타·블로그·지도 링크를 붙여넣으면 장소 정보를 읽어 바로 담아요.',
+              'Paste an Instagram, blog or map link and we save it straight away.',
+            )}
+          </p>
+        )}
+      </div>
+    </Sheet>
+  );
+}
+
+function toRow(
+  row: { id?: string; name: string; address: string; lat: number; lng: number; category?: ItemCategory },
+  source: QuickRow['source'],
+): QuickRow {
+  return {
+    key: `${source}:${row.id ?? `${row.lat.toFixed(4)},${row.lng.toFixed(4)}`}`,
+    name: row.name,
+    address: row.address,
+    category: row.category ?? guessCategory(row.name) ?? (isKoreaPoint(row) ? 'food' : 'sight'),
+    lat: row.lat,
+    lng: row.lng,
+    source,
+  };
+}
+

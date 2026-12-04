@@ -183,15 +183,27 @@ async function main() {
     record('B 초대 수락 → 보드 열림', joinedBody.includes(BOARD), `${B.url()} · ${joinedBody.slice(0, 160)}`);
     record('B 화면 보드 이름 표시', (await B.getByTestId('stash-active-board').innerText().catch(() => '')) === BOARD, '');
 
-    // ---------- B: 보드에 장소 담기 ----------
-    await B.getByRole('button', { name: /직접 입력/ }).first().click({ timeout: 20000 });
-    await B.getByLabel('장소명 또는 링크').fill(PLACE);
-    await B.getByLabel('지역').fill('성수동');
-    await B.getByLabel('메모').fill('B가 담은 곳');
-    await B.getByRole('button', { name: /보관함에 저장하기/ }).click();
-    await B.waitForTimeout(3200);
+    // ---------- B: 보드에 장소 담기 (v21.4 — 검색해서 1탭) ----------
+    await B.getByTestId('stash-add-open').first().click({ timeout: 20000 });
+    await B.getByTestId('stash-add-search').fill(PLACE);
+    await B.getByTestId('stash-add-direct').click({ timeout: 15000 });
+    await B.waitForTimeout(3000);
+    record('B 1탭 담기 — 시트 유지', (await B.getByTestId('stash-add-sheet').count()) === 1, '');
+    await B.getByTestId('stash-add-done').click({ timeout: 10000 });
+    await B.waitForTimeout(2800);
     await shot(B, '06_b_place_added');
     record('B 보드에 장소 저장', (await bodyText(B)).includes(PLACE), (await bodyText(B)).slice(0, 200));
+
+    // 예전 '직접 입력' 폼(지역·메모까지)도 그대로 동작해야 한다.
+    const detailPlace = `${PLACE}상세`;
+    await B.getByTestId('stash-add-open').first().click({ timeout: 20000 });
+    await B.getByTestId('stash-add-details-toggle').click({ timeout: 12000 });
+    await B.getByLabel('장소명 또는 링크').fill(detailPlace);
+    await B.getByLabel('지역').fill('성수동');
+    await B.getByLabel('메모').fill('B가 담은 곳');
+    await B.getByRole('button', { name: /보관함에 저장하기/ }).click({ timeout: 12000 });
+    await B.waitForTimeout(3200);
+    record('B 상세 입력(지역·메모) 저장', (await bodyText(B)).includes(detailPlace), (await bodyText(B)).slice(-160));
 
     // ---------- A: 새로고침 후 B의 장소·이름 확인 ----------
     await A.goto(`${BASE}/#/stash`, { waitUntil: 'domcontentloaded' });

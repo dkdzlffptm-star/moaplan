@@ -545,11 +545,13 @@ try {
     await page.waitForTimeout(2600);
     await page.keyboard.press('Escape');
     await page.waitForTimeout(600);
-    await page.getByRole('button', { name: /직접 입력/ }).first().click({ timeout: 10000 });
-    await page.getByLabel('장소명 또는 링크').fill(`보관함장소${stamp}`);
-    await page.getByLabel('지역').fill('성수동');
-    await page.getByRole('button', { name: /보관함에 저장하기/ }).click({ timeout: 10000 });
+    // v21.4 — '검색해서 담기' 시트에서 이름만 적고 1탭으로 담는다.
+    await page.getByTestId('stash-add-open').first().click({ timeout: 10000 });
+    await page.getByTestId('stash-add-search').fill(`보관함장소${stamp}`);
+    await page.getByTestId('stash-add-direct').click({ timeout: 10000 });
     await page.waitForTimeout(2400);
+    await page.getByTestId('stash-add-done').click({ timeout: 8000 });
+    await page.waitForTimeout(1600);
     await shot('33_stash_saved');
     if (!(await has(new RegExp(`보관함장소${stamp}`)))) throw new Error('장소가 저장되지 않음');
     return '보드·장소 저장';
