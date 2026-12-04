@@ -1784,6 +1784,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
         open={placeOpen}
         onClose={() => setPlaceOpen(false)}
         planId={plan.id}
+        plan={plan}
         dayIndex={day}
         item={editingItem}
         defaultTime={defaultTime}
@@ -1825,6 +1826,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
         open={memoOpen}
         onClose={() => setMemoOpen(false)}
         planId={plan.id}
+        plan={plan}
         dayIndex={day}
         days={days}
         item={memoEditing}
@@ -2360,7 +2362,12 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
           </div>
         )}
 
-        <div className="space-y-1 pb-2">
+        <div className="pb-2">
+          <p className="mb-1 mt-3 flex items-center gap-1.5 px-1 text-[11px] font-bold text-ink-faint" data-testid="tools-group-prep">
+            {tr('여행 준비·공유', 'Trip prep & sharing')}
+            <span className="h-px flex-1 bg-[#EEF1F5]" />
+          </p>
+          <div className="space-y-1">
           <button
             type="button"
             onClick={() => {
@@ -2389,43 +2396,47 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
             type="button"
             onClick={() => {
               setMoreOpen(false);
-              setBulkOpen(true);
+              setWalletOpen(true);
             }}
             className="flex w-full items-center gap-3 rounded-xl p-3 text-left active:bg-[#F7F8FA]"
-            data-testid="more-bulk-order"
+            data-testid="more-voucher-wallet"
           >
-            <ListOrdered size={17} className="text-ink-soft" />
-            <span className="min-w-0 flex-1">
-              <span className="block text-[13.5px] font-semibold text-ink">{tr('순서·일자 한번에 정리', 'Reorder all at once')}</span>
-              <span className="mt-0.5 block text-[10.5px] text-ink-mute">
-                {tr('여러 장소를 골라 순서 바꾸기·다른 날로 옮기기', 'Move or reorder many places at once')}
-              </span>
+            <Ticket size={17} className="text-ink-soft" />
+            <span className="text-[13.5px] font-semibold text-ink">
+              바우처 모아보기
+              {items.filter((i) => i.voucher).length > 0 && (
+                <span className="ml-1 text-[11px] font-bold text-brand">{items.filter((i) => i.voucher).length}건</span>
+              )}
             </span>
           </button>
           <button
             type="button"
             onClick={() => {
               setMoreOpen(false);
-              setPrintOpen(true);
+              setShareOpen(true);
             }}
             className="flex w-full items-center gap-3 rounded-xl p-3 text-left active:bg-[#F7F8FA]"
-            data-testid="more-print-pdf"
           >
-            <FileDown size={17} className="text-ink-soft" />
-            <span className="text-[13.5px] font-semibold text-ink">{tr('요약 PDF', 'Summary PDF')}</span>
+            <Share2 size={17} className="text-ink-soft" />
+            <span className="text-[13.5px] font-semibold text-ink">지인에게 공유 (링크·초대)</span>
           </button>
           <button
             type="button"
             onClick={() => {
               setMoreOpen(false);
-              setTourOpen(true);
+              void copyLink();
             }}
             className="flex w-full items-center gap-3 rounded-xl p-3 text-left active:bg-[#F7F8FA]"
-            data-testid="more-tour"
           >
-            <CircleHelp size={17} className="text-ink-soft" />
-            <span className="text-[13.5px] font-semibold text-ink">{tr('사용법 다시 보기', 'Show the tour again')}</span>
+            <Copy size={17} className="text-ink-soft" />
+            <span className="text-[13.5px] font-semibold text-ink">공유 링크 복사</span>
           </button>
+          </div>
+          <p className="mb-1 mt-3 flex items-center gap-1.5 px-1 text-[11px] font-bold text-ink-faint" data-testid="tools-group-manage">
+            {tr('일정 관리', 'Manage the day')}
+            <span className="h-px flex-1 bg-[#EEF1F5]" />
+          </p>
+          <div className="space-y-1">
           <button
             type="button"
             onClick={() => {
@@ -2452,40 +2463,18 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
             type="button"
             onClick={() => {
               setMoreOpen(false);
-              setShareOpen(true);
+              setBulkOpen(true);
             }}
             className="flex w-full items-center gap-3 rounded-xl p-3 text-left active:bg-[#F7F8FA]"
+            data-testid="more-bulk-order"
           >
-            <Share2 size={17} className="text-ink-soft" />
-            <span className="text-[13.5px] font-semibold text-ink">지인에게 공유 (링크·초대)</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setMoreOpen(false);
-              setWalletOpen(true);
-            }}
-            className="flex w-full items-center gap-3 rounded-xl p-3 text-left active:bg-[#F7F8FA]"
-            data-testid="more-voucher-wallet"
-          >
-            <Ticket size={17} className="text-ink-soft" />
-            <span className="text-[13.5px] font-semibold text-ink">
-              바우처 모아보기
-              {items.filter((i) => i.voucher).length > 0 && (
-                <span className="ml-1 text-[11px] font-bold text-brand">{items.filter((i) => i.voucher).length}건</span>
-              )}
+            <ListOrdered size={17} className="text-ink-soft" />
+            <span className="min-w-0 flex-1">
+              <span className="block text-[13.5px] font-semibold text-ink">{tr('순서·일자 한번에 정리', 'Reorder all at once')}</span>
+              <span className="mt-0.5 block text-[10.5px] text-ink-mute">
+                {tr('여러 장소를 골라 순서 바꾸기·다른 날로 옮기기', 'Move or reorder many places at once')}
+              </span>
             </span>
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setMoreOpen(false);
-              void copyLink();
-            }}
-            className="flex w-full items-center gap-3 rounded-xl p-3 text-left active:bg-[#F7F8FA]"
-          >
-            <Copy size={17} className="text-ink-soft" />
-            <span className="text-[13.5px] font-semibold text-ink">공유 링크 복사</span>
           </button>
           <button
             type="button"
@@ -2497,6 +2486,36 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
           >
             <MapPin size={17} className="text-ink-soft" />
             <span className="text-[13.5px] font-semibold text-ink">{showMap ? '동선 지도 접기' : '동선 지도 열기'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setMoreOpen(false);
+              setPrintOpen(true);
+            }}
+            className="flex w-full items-center gap-3 rounded-xl p-3 text-left active:bg-[#F7F8FA]"
+            data-testid="more-print-pdf"
+          >
+            <FileDown size={17} className="text-ink-soft" />
+            <span className="text-[13.5px] font-semibold text-ink">{tr('요약 PDF', 'Summary PDF')}</span>
+          </button>
+          </div>
+          <p className="mb-1 mt-3 flex items-center gap-1.5 px-1 text-[11px] font-bold text-ink-faint" data-testid="tools-group-help">
+            {tr('도움말·정리', 'Help & housekeeping')}
+            <span className="h-px flex-1 bg-[#EEF1F5]" />
+          </p>
+          <div className="space-y-1">
+          <button
+            type="button"
+            onClick={() => {
+              setMoreOpen(false);
+              setTourOpen(true);
+            }}
+            className="flex w-full items-center gap-3 rounded-xl p-3 text-left active:bg-[#F7F8FA]"
+            data-testid="more-tour"
+          >
+            <CircleHelp size={17} className="text-ink-soft" />
+            <span className="text-[13.5px] font-semibold text-ink">{tr('사용법 다시 보기', 'Show the tour again')}</span>
           </button>
           {isOwner ? (
             <button
@@ -2525,6 +2544,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
               <span className="text-[13.5px] font-semibold text-[#D14343]">{t('plan.leave')}</span>
             </button>
           )}
+          </div>
         </div>
       </Sheet>
 

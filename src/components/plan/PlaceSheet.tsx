@@ -17,6 +17,7 @@ import { PlacePhotoViewer } from '../place/PlacePhotoViewer';
 import type { PlacePhoto } from '../../lib/placePhoto';
 import { isShortMapLink } from '../../lib/mapLinks';
 import { searchOverseasPlaces } from '../../lib/overseasSearch';
+import { flightTimingMessage, flightTimingWarning } from '../../lib/flightTiming';
 import { isKoreaPoint } from '../../lib/mapScope';
 import { destinationCenter } from '../../data/destinations';
 import { guessCategory } from '../../lib/placeCategory';
@@ -25,13 +26,14 @@ import {
   DRIVER_LANGS,
   DRIVER_PHRASES,
   getDriverLang,
+  getLang,
   setDriverLang,
   t,
   useLang,
   useTranslate,
   type DriverLang,
 } from '../../lib/i18n';
-import { CATEGORY_META, CATEGORY_ORDER, type ItemCategory, type PlanItem, type SavedPlace } from '../../types';
+import { CATEGORY_META, CATEGORY_ORDER, type ItemCategory, type Plan, type PlanItem, type SavedPlace } from '../../types';
 
 const CATEGORIES = CATEGORY_ORDER;
 
@@ -58,6 +60,7 @@ function rememberCategory(category: ItemCategory) {
 export function PlaceSheet({
   open,
   planId,
+  plan = null,
   dayIndex,
   item,
   defaultTime,
@@ -68,6 +71,8 @@ export function PlaceSheet({
 }: {
   open: boolean;
   planId: string;
+  /** 항공편 도착·출발 시각과 견줘 소프트 경고를 띄우는 데 쓴다. */
+  plan?: Plan | null;
   dayIndex: number;
   item?: PlanItem | null;
   defaultTime?: string;
@@ -240,6 +245,15 @@ export function PlaceSheet({
   /** 목적지 도시의 좌표 — 해외 검색 결과를 그 동네 근처로 정렬하는 중심. */
   const searchCenter = useMemo(() => destinationCenter(destination) ?? undefined, [destination]);
 
+  /**
+   * 항공편 도착 전·출발 후 시간에 일정을 넣으면 조용히 알려 준다(저장은 막지 않는다).
+   * 예: 10:50 도착인 날에 09:00 장소 → "그 전에는 이동이 어려울 수 있어요"
+   */
+  const flightWarn = useMemo(
+    () => flightTimingWarning(plan, dayIndex, step === 'form' ? time : '', item?.flight_id ?? null),
+    [plan, dayIndex, time, step, item],
+  );
+
   // 검색 결과(추천·카카오·Photon·OSM) 썸네일 — 실제 사진 → 위치 미니맵 → 카테고리 순으로 채운다.
   const { photos: thumbPhotos, loadingMap: thumbLoading } = usePlaceThumbnails(
     [...results, ...remote].map((row) => ({
@@ -343,7 +357,8 @@ export function PlaceSheet({
               ...('image' in row && row.image ? { image: row.image } : {}),
               ...('website' in row && row.website ? { website: row.website } : {}),
             }));
-            source = found[0].source === 'osm' ? 'osm' : 'photon';
+            // 해외 일정은 소스가 OSM·Photon·Wikidata 로 섞여도 '이 여행지의 장소'로 묶어 부른다.
+            source = 'photon';
           }
         } else if (/[\uAC00-\uD7A3]/.test(q)) {
           const kakao = await searchKakaoRelaxed(q);
@@ -627,7 +642,7 @@ export function PlaceSheet({
                   <Trash2 size={15} /> {confirmDelete ? '정말 삭제' : '삭제'}
                 </button>
               )}
-              <button type="button" className="btn-primary flex-1" disabled={saving} onClick={save}>
+              <button type="button" className="btn-primary flex-1" disabled={saving} onClick={save} data-testid="place-save">
                 {saving ? '저장 중…' : item ? '수정 완료' : '이 장소 추가'}
               </button>
             </div>
@@ -1034,6 +1049,14 @@ export function PlaceSheet({
               />
             </div>
           </div>
+          {flightWarn && (
+            <p
+              className="-mt-2 flex items-start gap-1 rounded-xl border border-[#F3DFB8] bg-[#FFF8EC] px-2.5 py-2 text-[11px] font-semibold leading-relaxed text-[#8A5A12]"
+              data-testid="flight-time-warning"
+            >
+              <span>{flightTimingMessage(flightWarn, getLang())}</span>
+            </p>
+          )}
           {!time && (
             <p className="-mt-2 text-[10.5px] leading-relaxed text-ink-faint" data-testid="place-time-hint">
               {tr(

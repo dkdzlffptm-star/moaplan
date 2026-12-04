@@ -32,6 +32,48 @@ export function slugify(text: string): string {
   return `${base || 'plan'}-${rand}`;
 }
 
+/** 한글 자모 → 로마자 (국어의 로마자 표기법을 단순화한 것). */
+const HANGUL_INITIAL = ['g', 'kk', 'n', 'd', 'tt', 'r', 'm', 'b', 'pp', 's', 'ss', '', 'j', 'jj', 'ch', 'k', 't', 'p', 'h'];
+const HANGUL_MEDIAL = ['a', 'ae', 'ya', 'yae', 'eo', 'e', 'yeo', 'ye', 'o', 'wa', 'wae', 'oe', 'yo', 'u', 'wo', 'we', 'wi', 'yu', 'eu', 'ui', 'i'];
+const HANGUL_FINAL = ['', 'k', 'k', 'k', 'n', 'n', 'n', 't', 'l', 'k', 'm', 'l', 'l', 'l', 'p', 'l', 'm', 'p', 'p', 't', 't', 'ng', 't', 't', 'k', 't', 'p', 't'];
+
+/** '오사카' → 'osaka' 처럼 한글을 ASCII 로 옮긴다(링크에 쓸 수 있게). */
+export function romanizeHangul(text: string): string {
+  let out = '';
+  for (const ch of text) {
+    const code = ch.codePointAt(0) ?? 0;
+    if (code >= 0xac00 && code <= 0xd7a3) {
+      const index = code - 0xac00;
+      const initial = Math.floor(index / (21 * 28));
+      const medial = Math.floor((index % (21 * 28)) / 28);
+      const final = index % 28;
+      out += `${HANGUL_INITIAL[initial]}${HANGUL_MEDIAL[medial]}${HANGUL_FINAL[final]}`;
+    } else {
+      out += ch;
+    }
+  }
+  return out;
+}
+
+/**
+ * 공유·초대 링크용 ASCII 슬러그 — '오사카 맛집' → 'osaka-matjip-9f2c'.
+ * 예전 한글 슬러그(퍼센트 인코딩으로 길어지던 `%EC%98%A4…`) 대신 짧고 읽히는 링크를 만든다.
+ * 기존 글자(a-z0-9)만 있으면 그대로 쓰고, 한글은 로마자로 옮긴다.
+ */
+export function slugifyAscii(text: string): string {
+  const base = romanizeHangul(text)
+    .toLowerCase()
+    .replace(/[^a-z0-9\s-]/g, '')
+    .trim()
+    .replace(/\s+/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 24)
+    .replace(/-+$/g, '');
+  const rand = Math.random().toString(36).slice(2, 6);
+  return `${base || 'board'}-${rand}`;
+}
+
 export function clampTime(t: string): string {
   const m = t.match(/(\d{1,2})[:시.]?\s*(\d{1,2})?/);
   if (!m) return '';

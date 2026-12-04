@@ -17,7 +17,7 @@ import type {
   StashBoard,
   StashItem,
 } from '../types';
-import { slugify } from '../lib/format';
+import { slugify, slugifyAscii } from '../lib/format';
 import { currencyForDestination, rateForCurrency } from '../lib/planCurrency';
 import { todayISO } from '../lib/date';
 import { normalizePolls } from '../lib/polls';
@@ -1154,7 +1154,7 @@ export const supabaseBackend: Backend = {
         name: input.name.trim() || '새 공동 보드',
         members: names,
         is_shared: names.length > 1,
-        invite_slug: slugify(input.name || 'board'),
+        invite_slug: slugifyAscii(input.name || 'board'),
       })
       .select('*')
       .single();

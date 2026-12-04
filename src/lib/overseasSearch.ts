@@ -1,7 +1,7 @@
 import { searchOsm, searchOsmVariants, type GeoResult } from './geocode';
 import { searchPhoton, toLatinQuery, type PhotonResult } from './photon';
 import { searchWikidataKo, type WikidataResult } from './wikidata';
-import { resolvePlaceQuery } from './placeResolve';
+import { resolvePlaceQuery, type PlaceQueryCandidate } from './placeResolve';
 
 export type OverseasHit = PhotonResult | GeoResult | WikidataResult;
 
@@ -41,7 +41,14 @@ function distanceKm(a: { lat: number; lng: number }, b: { lat: number; lng: numb
 }
 
 /** 같은 장소를 여러 소스가 돌려줄 때 좌표·이름으로 하나만 남긴다. */
-function dedupe(rows: OverseasHit[], center?: { lat: number; lng: number }, query = ''): OverseasHit[] {
+function dedupe(
+  rows: OverseasHit[],
+  center?: { lat: number; lng: number },
+  query = '',
+  /** 번역으로 찾은 브랜드 이름(예: ichiran) — 이름이 맞으면 잘리지 않게 크게 올린다. */
+  boost: string[] = [],
+  limit = 12,
+): OverseasHit[] {
   const out: OverseasHit[] = [];
   for (const row of rows) {
     const dup = out.some(
@@ -85,6 +92,8 @@ function dedupe(rows: OverseasHit[], center?: { lat: number; lng: number }, quer
             s += koreanTokens.reduce((acc, token) => (name.includes(token) ? acc + 2 : acc), 0);
           }
         }
+        // 번역해서 확인한 브랜드 이름이 결과에 있으면 최우선 — 주변 라멘집 더미에 묻히지 않게 한다.
+        if (boost.length > 0 && boost.some((needle) => name.includes(needle))) s += 20;
         if (center) s -= Math.min(3, distanceKm(center, row) / 12);
         // 주변에 같은 검색 결과가 몰려 있으면 그 동네가 검색 의도일 가능성이 높다.
         const near = out.filter((other) => other !== row && distanceKm(other, row) < 30).length;
@@ -99,7 +108,47 @@ function dedupe(rows: OverseasHit[], center?: { lat: number; lng: number }, quer
       };
       return score(b) - score(a);
     })
-    .slice(0, 12);
+    .slice(0, limit);
+}
+
+const GENERIC_BRAND = new Set(['ramen', 'restaurant', 'cafe', 'hotel', 'sushi', 'bar', 'shop', 'store', 'market', 'food', 'coffee', 'noodle', 'noodles', 'japanese', 'osaka']);
+
+/** 'Ichiran Dotonbori Shop' → 'ichiran', '一蘭 道頓堀店' → '一蘭' — 브랜드(체인) 이름만 뽑는다. */
+function brandTokens(candidates: { local_name: string; en_name: string; aliases: string[] }[]): string[] {
+  const out = new Set<string>();
+  for (const c of candidates) {
+    for (const raw of [c.local_name, c.en_name, ...c.aliases]) {
+      const token = (raw.trim().split(/\s+/)[0] ?? '')
+        .toLowerCase()
+        .replace(/[^0-9a-z\uAC00-\uD7A3\u3040-\u30FF\u4E00-\u9FFF]/g, '');
+      if (!token) continue;
+      if (/^[0-9a-z]+$/.test(token)) {
+        if (token.length >= 3 && !GENERIC_BRAND.has(token)) out.add(token);
+      } else if (token.length >= 2) {
+        out.add(token);
+      }
+    }
+  }
+  return [...out].slice(0, 8);
+}
+
+/**
+ * 번역된 후보로 실제 검색할 질의.
+ * Photon 은 'Ichiran Osaka'처럼 **체인 이름 + 도시**를 잘 찾는다. 지점명 전체
+ * ("Ichiran Dotonbori Main Building Osaka")만 보내면 아무것도 못 찾아 정작 매장이 빠졌다.
+ */
+function searchQueries(candidates: PlaceQueryCandidate[]): string[] {
+  const city = candidates.find((c) => c.city.trim())?.city.trim() ?? '';
+  const brandNames = [...new Set(
+    candidates
+      .flatMap((c) => [c.en_name, ...c.aliases])
+      .map((v) => v.trim())
+      .filter((v) => v.length >= 3 && /^[A-Za-z0-9 ]+$/.test(v) && !GENERIC_BRAND.has(v.toLowerCase())),
+  )]
+    .sort((a, b) => a.length - b.length)
+    .slice(0, 2)
+    .map((name) => (city && !name.toLowerCase().includes(city.toLowerCase()) ? `${name} ${city}` : name));
+  return [...new Set([...brandNames, ...candidates.flatMap(candidateQueries)])].slice(0, 6);
 }
 
 function candidateQueries(candidate: {
@@ -182,19 +231,28 @@ export async function searchOverseasPlaces(params: {
   const nameHitNear = center
     ? nameRows.some((row) => distanceKm(center, row) <= 120)
     : nameRows.length > 0;
-  const nameHit = nameHitNear || strongMatch;
-  // 검색어의 고유 이름(예: '이치란')이 결과 이름에 있으면 그 결과를 먼저 보여 준다.
+  // 중심(목적지)이 있으면 '가까운 이름 일치'만 인정한다 — 이름만 같은 먼 도시 결과로 번역을 건너뛰면
+  // '이치란 라멘'(오사카)에서 도톤보리 지점을 끝까지 찾지 못한다.
+  const nameHit = center ? nameHitNear : nameRows.length > 0 || strongMatch;
+  // 검색어의 고유 이름(예: '이치란')이 결과 이름에 있으면 먼저 — 그중에서도 목적지에서 가까운 곳부터.
+  // (예전에는 이름이 맞는 결과끼리 거리를 보지 않아, 오사카에서 찾은 '이치란'이 후쿠오카 지점보다
+  //  아래로 밀리거나 반대로 먼 지점이 위에 남았다.)
   if (specificTokens.length > 0) {
-    const tokenScore = (row: OverseasHit) => {
+    const nameMatches = (row: OverseasHit) => {
       const name = row.name.replace(/\s+/g, '').toLowerCase();
-      return specificTokens.some((token) => name.includes(token.toLowerCase())) ? 1 : 0;
+      return specificTokens.some((token) => name.includes(token.toLowerCase()));
     };
-    merged = [...merged].sort((a, b) => tokenScore(b) - tokenScore(a));
+    merged = [...merged].sort((a, b) => {
+      const tokenDiff = Number(nameMatches(b)) - Number(nameMatches(a));
+      if (tokenDiff !== 0) return tokenDiff;
+      if (center) return distanceKm(center, a) - distanceKm(center, b);
+      return 0;
+    });
   }
   if (!nameHit && korean && !signal?.aborted) {
     const candidates = await resolvePlaceQuery(q, destination);
     if (candidates.length > 0 && !signal?.aborted) {
-      const queries = [...new Set(candidates.flatMap(candidateQueries))].slice(0, 5);
+      const queries = searchQueries(candidates);
       const extra = await Promise.all(
         queries.map(async (cq) => {
           const [p, o] = await Promise.all([
@@ -204,18 +262,23 @@ export async function searchOverseasPlaces(params: {
           return [...o, ...p];
         }),
       );
-      merged = dedupe([...merged, ...extra.flat()], center, q);
-      // 번역해서 찾은 이름(예: Ichiran)이 있으면 그 결과를 맨 위로 — 'Ramen Kiou' 같은
-      // 주변 라멘집과 점수가 비슷해 목록 아래로 밀리던 문제를 막는다.
-      const brandNeedles = candidates
-        .flatMap((c) => [c.en_name, c.local_name, ...c.aliases])
-        .map((v) => v.replace(/\s+/g, '').toLowerCase())
-        .filter((v) => v.length >= 3);
+      // 체인 이름(예: ichiran·一蘭)으로 결과를 알아본다 — 지점명이 길어도 같은 브랜드면 위로.
+      const brandNeedles = [
+        ...brandTokens(candidates),
+        ...candidates
+          .flatMap((c) => [c.en_name, c.local_name, ...c.aliases])
+          .map((v) => v.replace(/\s+/g, '').toLowerCase())
+          .filter((v) => v.length >= 3),
+      ];
+      // 브랜드 결과가 목록 밖으로 잘리지 않도록 점수에 미리 반영해 넉넉히 받는다.
+      merged = dedupe([...merged, ...extra.flat()], center, q, brandNeedles, 16);
+      // 가까운 브랜드(2) > 먼 브랜드(1) > 나머지(0) — '이치란'은 후쿠오카 지점보다 오사카 지점이 먼저.
       const brandScore = (row: OverseasHit) => {
         const name = row.name.replace(/\s+/g, '').toLowerCase();
-        return brandNeedles.some((needle) => name.includes(needle)) ? 1 : 0;
+        if (!brandNeedles.some((needle) => name.includes(needle))) return 0;
+        return center && distanceKm(center, row) <= 150 ? 2 : 1;
       };
-      merged = [...merged].sort((a, b) => brandScore(b) - brandScore(a));
+      merged = [...merged].sort((a, b) => brandScore(b) - brandScore(a)).slice(0, 12);
     }
   }
 

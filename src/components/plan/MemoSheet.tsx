@@ -3,8 +3,9 @@ import { Clock, MapPin, NotebookPen } from 'lucide-react';
 import { Sheet } from '../ui/Sheet';
 import { useToast } from '../ui/Toast';
 import { db } from '../../services/db';
-import { useTranslate } from '../../lib/i18n';
-import type { PlanItem } from '../../types';
+import { getLang, useTranslate } from '../../lib/i18n';
+import { flightTimingMessage, flightTimingWarning } from '../../lib/flightTiming';
+import type { Plan, PlanItem } from '../../types';
 
 const PRESETS: { ko: string; en: string }[] = [
   { ko: '호텔 체크인', en: 'Hotel check-in' },
@@ -23,6 +24,7 @@ export function MemoSheet({
   open,
   onClose,
   planId,
+  plan = null,
   dayIndex,
   days,
   item,
@@ -32,6 +34,8 @@ export function MemoSheet({
   open: boolean;
   onClose: () => void;
   planId: string;
+  /** 항공편 도착·출발 시각과 견줘 소프트 경고를 띄운다. */
+  plan?: Plan | null;
   dayIndex: number;
   days: number;
   /** 수정 모드 — 기존 단순 메모를 넘기면 값이 채워진다. */
@@ -55,6 +59,8 @@ export function MemoSheet({
     setAnytime(!(item?.time ?? ''));
     setTime(item?.time || '12:00');
   }, [open, item, dayIndex]);
+
+  const flightWarn = flightTimingWarning(plan, day, anytime ? '' : time);
 
   const save = async () => {
     const value = text.trim();
@@ -190,6 +196,14 @@ export function MemoSheet({
           {anytime && (
             <p className="mt-1.5 text-[10.5px] leading-relaxed text-ink-faint">
               {tr('시간 미정으로 두면 그날 맨 아래에 붙고, 나중에 시간을 정할 수 있어요.', 'Anytime notes sit at the end of the day and can get a time later.')}
+            </p>
+          )}
+          {!anytime && flightWarn && (
+            <p
+              className="mt-2 flex items-start gap-1 rounded-xl border border-[#F3DFB8] bg-[#FFF8EC] px-2.5 py-2 text-[11px] font-semibold leading-relaxed text-[#8A5A12]"
+              data-testid="memo-flight-time-warning"
+            >
+              <span>{flightTimingMessage(flightWarn, getLang())}</span>
             </p>
           )}
         </div>

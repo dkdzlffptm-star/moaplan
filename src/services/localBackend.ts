@@ -17,7 +17,7 @@ import type {
   StashItem,
 } from '../types';
 import { buildSeed } from '../data/samples';
-import { slugify, uid } from '../lib/format';
+import { slugify, slugifyAscii, uid } from '../lib/format';
 import { currencyForDestination, rateForCurrency } from '../lib/planCurrency';
 import { todayISO } from '../lib/date';
 import { normalizePolls, castBallot } from '../lib/polls';
@@ -1358,7 +1358,7 @@ export function createLocalBackend(): Backend {
         name: input.name.trim() || '새 공동 보드',
         members: names.length > 0 ? names : [myName],
         is_shared: names.length > 1,
-        invite_slug: slugify(input.name || 'board'),
+        invite_slug: slugifyAscii(input.name || 'board'),
         created_at: new Date().toISOString(),
       };
       writeState({ ...state, boards: [...state.boards, board] });
