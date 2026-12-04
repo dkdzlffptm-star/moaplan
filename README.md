@@ -7,7 +7,7 @@
 - 앱 이름: `모아플랜`
 - **웹에서 바로 체험**: <https://dkdzlffptm-star.github.io/moaplan/> (GitHub Pages 배포본)
 - 기술: React 18 + Vite + TypeScript + Tailwind CSS + dnd-kit + Supabase + Capacitor 8
-- 지금 상태: **v21.5 — 카카오맵 확대(+)·축소(−) 수정과 장소명 → 설명 시트 / ＋ 담기 분리** (2026-12-04, `0.6.5`). v20의 도구 시트·장소 실제 사진·3단계 가이드는 그대로. Supabase 프로젝트 `moaplan`(`bjoecnlkgytzybbjbfaj`, 서울 `ap-northeast-2`, 무료 플랜)에 `schema.sql`(테이블 7개·RLS 27정책·RPC 4종)과 v9.1~v9.5 마이그레이션을 적용했고, **익명(게스트) 로그인 활성화**, Edge Function 4종(`generate-plan`·`plan-b`·`scan-receipt`·`parse-map-link`)을 배포했습니다. 출시 전 남은 일은 **Google/Kakao/Apple OAuth 설정, Play 인앱 결제(RevenueCat), 포토북 Storage 이전**입니다.
+- 지금 상태: **v21.6 — 장소 설명 시트의 작은 지도를 누르면 전체 화면 지도** (2026-12-04, `0.6.6`). v21.5의 카카오맵 확대·장소명 설명 시트, v20의 도구 시트·장소 실제 사진·3단계 가이드는 그대로. Supabase 프로젝트 `moaplan`(`bjoecnlkgytzybbjbfaj`, 서울 `ap-northeast-2`, 무료 플랜)에 `schema.sql`(테이블 7개·RLS 27정책·RPC 4종)과 v9.1~v9.5 마이그레이션을 적용했고, **익명(게스트) 로그인 활성화**, Edge Function 4종(`generate-plan`·`plan-b`·`scan-receipt`·`parse-map-link`)을 배포했습니다. 출시 전 남은 일은 **Google/Kakao/Apple OAuth 설정, Play 인앱 결제(RevenueCat), 포토북 Storage 이전**입니다.
 - 최신 제미나이 개선사항 정리: [`GEMINI_UPDATES.md`](GEMINI_UPDATES.md)
 
 | 홈 | 타임라인 | N빵 정산 |
@@ -17,6 +17,28 @@
 | AI 코스 생성 | 공유 웹 뷰 | PRO 요금제 |
 | --- | --- | --- |
 | ![AI](preview_ai_result.png) | ![공유](preview_share.png) | ![PRO](preview_pro.png) |
+
+---
+
+## v21.6 · 장소 설명 시트의 작은 지도 → 전체 화면 지도 (2026-12-04, `0.6.6`)
+
+사용자 요청: "장소설명란에 지도가 조그맣게 나오는데 클릭하면 지도를 전체 볼 수없니?".
+
+| # | 이전 (v21.5) | 이후 (v21.6) |
+| --- | --- | --- |
+| 1 | 장소 설명 시트의 96px **작은 지도(지도 위치 미니맵)는 그냥 그림**이었다 | 미니맵 오른쪽 위에 **⤢ 확대 배지**를 얹고, **탭하면 전체 화면 지도**가 열린다 |
+| 2 | 사진이 표시되는 장소는 지도를 볼 방법이 없었다 | 좌표 줄 오른쪽에 **`⤢ 지도 크게 보기`** 버튼 — 사진이 있든 없든 어떤 장소든 전체 지도를 열 수 있다 |
+| 3 | 지도가 작아 위치를 확인하기 어려웠다 | 전체 화면 지도 — **이 장소 핀**, 드래그 이동, **`＋`/`−` 확대·축소**, **[기본 지도 | 구글맵 | 카카오맵] 전환**, 해외 장소는 구글맵 자동(기존 규칙 그대로) |
+| 4 | 큰 지도를 열면 아래 시트를 잃었다 | 닫기(`X`)·Escape·안드로이드 뒤로가기 → **전체 지도만 닫히고 장소 설명 시트는 그대로** (그 자리에서 `이 장소 담기` 계속 가능) |
+
+- 새 파일: `src/components/map/PlaceFullMap.tsx`(전체 화면 지도 — `registerOverlay` 로 뒤로가기 스택에 쌓여 자기만 닫힌다), `scripts/v216-place-full-map-check.mjs`(라이브 390×844 실측 22항목).
+- 확장: `PlaceDetailSheet`(미니맵 탭·`지도 크게 보기`·`escapeDisabled` 로 겹친 시트 보호), `lib/placePhoto.ts`(작은 지도가 아래·오른쪽에서 흰 칸으로 비지 않게 옆 타일을 한 겹 더 깔고 OSM 땅색을 바탕으로), `SettingsScreen`(버전 표기).
+- 전체 지도는 **배율 15**(카카오 레벨 6)로 연다 — 카카오맵은 앱 배율 16(레벨 5)에서 타일이 비어 보이는 지역이 있어, 세 지도 모두 읽기 좋은 한 단계 바깥에서 시작하고 `＋` 로 더 확대한다.
+- 실측(라이브 390×844): `verify:v216`(v216 실측 스크립트) **22/22** — 작은 지도 탭·`지도 크게 보기`로 열림, 핀, 기본 지도 ＋/−·드래그·배율 유지, 카카오 ＋/−, X·Escape·뒤로가기로 전체 지도만 닫힘 + 시트 유지 + `이 장소 담기` 동작, 사진 있는 장소(경복궁)도 열림.
+- 회귀(라이브): `verify:v215` **30/30** · `verify:v214` **20/20** · `verify:stash` **18/18** · `verify:share` **41/41**. 데모 빌드: `verify:ui` **42/42** · `verify:qa` **49/49**.
+  - v21.5 실측 스크립트의 '기본 지도 확대/축소' 단계는 기기에 저장된 지도(기본값 = 구글맵)로 열리는 것을 전제하지 않아, 구글맵이 정상 동작하는 날에는 실패로 찍혔다 → **기본 지도 탭을 먼저 누른 뒤 재도록** 고쳤다(앱 동작 변경 없음).
+- 대표 스크린샷: `v216_place_full_map.png`(전체 지도 — 핀·전환 탭·안내), `v216_place_full_map_kakao.png`(카카오맵 ＋/−), `v216_place_sheet_minimap.png`(설명 시트 — 미니맵 확대 배지·지도 크게 보기), `v216_place_full_map_photo_place.png`(사진 있는 장소).
+- DB 정리: 실측 후 테스트 게스트 계정 삭제 — `auth.users` 2 · `public.users` 2, 보호 계정(`박성우`, `게스트(moa6e6744d)`)만 남김.
 
 ---
 

@@ -518,12 +518,18 @@ async function lookupWebsitePhoto(website: string, signal?: AbortSignal): Promis
   return `https://tile.openstreetmap.org/${z}/${x}/${y}.png`;
 }
 
-/** 좌표를 z=16 OSM 타일과 박스(size px) 안 핀 중심 배경 위치로 바꾼다. */
+/**
+ * 좌표를 z=16 OSM 타일과 박스(size px) 안 핀 중심 배경 위치로 바꾼다.
+ *
+ * 타일 한 장(256px)이 박스보다 작게 보이는 경우가 있어(중심을 맞추다 보면 타일 끝이 박스 안에서 끝난다)
+ * 그 방향의 옆 타일을 한 겹 더 깐다. 그래야 96px 썸네일 아래쪽이 흰 칸으로 비지 않는다.
+ * 핀(가운데 점)은 항상 박스 정중앙 = 실제 좌표다.
+ */
 export function miniMapStyle(
   lat: number,
   lng: number,
   size = 48,
-): { backgroundImage: string; backgroundSize: string; backgroundPosition: string } {
+): { backgroundImage: string; backgroundSize: string; backgroundPosition: string; backgroundColor: string } {
   const z = 16;
   const tileCount = Math.pow(2, z);
   const latRad = (lat * Math.PI) / 180;
@@ -541,10 +547,22 @@ export function miniMapStyle(
   const offsetX = Math.round(size / 2 - fracX * tileSizePx);
   const offsetY = Math.round(size / 2 - fracY * tileSizePx);
 
+  const layers: { x: number; y: number; px: number; py: number }[] = [
+    { x: xTile, y: yTile, px: offsetX, py: offsetY },
+  ];
+  const needRight = offsetX + tileSizePx < size;
+  const needBottom = offsetY + tileSizePx < size;
+  if (needRight) layers.push({ x: xTile + 1, y: yTile, px: offsetX + tileSizePx, py: offsetY });
+  if (needBottom) layers.push({ x: xTile, y: yTile + 1, px: offsetX, py: offsetY + tileSizePx });
+  if (needRight && needBottom)
+    layers.push({ x: xTile + 1, y: yTile + 1, px: offsetX + tileSizePx, py: offsetY + tileSizePx });
+
   return {
-    backgroundImage: `url("https://tile.openstreetmap.org/${z}/${xTile}/${yTile}.png")`,
-    backgroundSize: `${tileSizePx}px ${tileSizePx}px`,
-    backgroundPosition: `${offsetX}px ${offsetY}px`,
+    backgroundImage: layers.map((l) => `url("https://tile.openstreetmap.org/${z}/${l.x}/${l.y}.png")`).join(','),
+    backgroundSize: layers.map(() => `${tileSizePx}px ${tileSizePx}px`).join(','),
+    backgroundPosition: layers.map((l) => `${l.px}px ${l.py}px`).join(','),
+    // 옆 타일이 늦게 오거나 막혀도 흰 칸이 보이지 않도록 OSM 땅색을 깖다.
+    backgroundColor: '#F2EFE9',
   };
 }
 

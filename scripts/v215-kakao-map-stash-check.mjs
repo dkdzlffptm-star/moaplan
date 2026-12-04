@@ -221,6 +221,10 @@ async function main() {
     record('지도 전환 탭(기본·구글·카카오)', tabs >= 3, `${tabs}개`);
 
     // 기본 지도 — 확대/축소
+    // 처음 열 때는 기기에 저장된 지도(키가 있으면 기본값 = 구글맵)로 그려진다.
+    // '기본 지도' 확대·축소를 재는 단계이므로 먼저 기본 지도 탭을 눌러 확실히 Leaflet 으로 그린 뒤 잰다.
+    await page.getByTestId('map-picker-provider-basic').click({ timeout: 10000 }).catch(() => undefined);
+    await page.waitForTimeout(2400);
     const basicBefore = await zoomOf();
     await picker().locator('.leaflet-control-zoom-in').click({ timeout: 8000 }).catch(() => undefined);
     await page.waitForTimeout(1000);

@@ -1,0 +1,118 @@
+{
+ "at": "2026-12-04T08:51:26.179Z",
+ "base": "https://dkdzlffptm-star.github.io/moaplan",
+ "live": true,
+ "results": [
+  {
+   "step": "게스트 로그인",
+   "ok": true,
+   "detail": "profile"
+  },
+  {
+   "step": "장소명 → 설명 시트 · 작은 지도(미니맵) 표시",
+   "ok": true,
+   "detail": "어니언 성수"
+  },
+  {
+   "step": "미니맵 썸네일이 탭 가능한 버튼",
+   "ok": true,
+   "detail": "버튼=1"
+  },
+  {
+   "step": "작은 지도 탭 → 전체 지도 열림",
+   "ok": true,
+   "detail": "이름=어니언 성수"
+  },
+  {
+   "step": "전체 지도가 이 장소 좌표로 열림",
+   "ok": true,
+   "detail": "지도=google · 핀=0 · 좌표=true"
+  },
+  {
+   "step": "전체 지도가 화면을 덮음(전체 화면)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "전체 지도에 지도 전환 탭(기본·구글·카카오)",
+   "ok": true,
+   "detail": "4개"
+  },
+  {
+   "step": "기본 지도로 전환 + 이 장소 핀",
+   "ok": true,
+   "detail": "basic · 핀=1"
+  },
+  {
+   "step": "기본 지도 ＋ / − 확대·축소",
+   "ok": true,
+   "detail": "15→16→15"
+  },
+  {
+   "step": "전체 지도 드래그 이동",
+   "ok": true,
+   "detail": "37.54461,127.05568 → 37.54243,127.05886"
+  },
+  {
+   "step": "드래그 후에도 배율 유지",
+   "ok": true,
+   "detail": "15 → 15"
+  },
+  {
+   "step": "카카오맵 전환 + ＋/− 확대·축소",
+   "ok": true,
+   "detail": "kakao · 15→16→15"
+  },
+  {
+   "step": "전체 지도에서 기본 지도로 되돌리기",
+   "ok": true,
+   "detail": "basic · zoom=15"
+  },
+  {
+   "step": "X 로 닫으면 전체 지도만 닫힘",
+   "ok": true,
+   "detail": "지도=0 · 시트=true"
+  },
+  {
+   "step": "`지도 크게 보기` 버튼 → 전체 지도",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "Escape → 전체 지도만 닫힘",
+   "ok": true,
+   "detail": "지도=0 · 시트=true"
+  },
+  {
+   "step": "뒤로가기 → 전체 지도만 닫힘 · 시트 유지",
+   "ok": true,
+   "detail": "지도=0 · 시트=true"
+  },
+  {
+   "step": "전체 지도 닫은 뒤 `이 장소 담기` 동작",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "설명 시트 닫아도 장소 담기 시트 유지",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "사진 있는 장소(경복궁) — '지도 크게 보기'로 전체 지도",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "사진 장소 전체 지도 — 이름·핀 일치",
+   "ok": true,
+   "detail": "경복궁"
+  },
+  {
+   "step": "사진 장소 — 닫으면 설명 시트 유지",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "consoleErrors": []
+}
