@@ -12,6 +12,7 @@ import { isKoreaPoint } from '../../lib/mapScope';
 import { categoryLabel, useTranslate } from '../../lib/i18n';
 import { CATEGORY_META, CATEGORY_ORDER, type ItemCategory, type StashItem } from '../../types';
 import { stashKeyOf } from '../map/MapPickerSheet';
+import { PlaceDetailSheet } from '../place/PlaceDetailSheet';
 
 type QuickRow = {
   key: string;
@@ -26,14 +27,12 @@ type QuickRow = {
 const isUrl = (value: string) => /^https?:\/\//i.test(value.trim());
 
 /**
- * 보관함에 장소를 1탭으로 담는 시트 (v21.4).
+ * 보관함에 장소를 담는 시트 (v21.5).
  *
- * 이전에는 '직접 입력' 폼에서 이름·지역·카테고리·메모·비용을 모두 적고 저장을 눌러야 했고,
- * 지도 시트에서도 같은 폼을 거쳐야 했다. 이제는
- *   - 검색 결과를 누르면 그 자리에서 저장(지역·카테고리·좌표 자동) → 창은 열린 채로 다음 장소
- *   - '이름만으로 바로 담기'로 지도에 없는 곳도 한 번에
- *   - 지역·카테고리·메모는 '더 적기'를 펼쳤을 때만(선택)
- * 처럼 담는 데 필요한 정보만 남겼다.
+ * - 검색 결과 카드를 누르면 **바로 담기지 않고** 장소 설명 시트가 열린다(사진·카테고리·주소·좌표·지도 앱).
+ *   담기는 카드 오른쪽 **`+ 담기` 버튼** 또는 설명 시트의 **`이 장소 담기`** 로만 한다.
+ * - 이미 담은 곳은 `담김 ✓` 로 바뀌고, 시트는 열린 채로 다음 장소를 이어서 담는다.
+ * - '이름만으로 바로 담기'로 지도에 없는 곳도 한 번에, 지역·카테고리·메모는 '더 적기'를 펼쳤을 때만.
  */
 export function StashAddSheet({
   open,
@@ -69,6 +68,8 @@ export function StashAddSheet({
   const [formCost, setFormCost] = useState('');
   const [saving, setSaving] = useState(false);
   const [linkBusy, setLinkBusy] = useState(false);
+  /** 장소명을 눌렀을 때 여는 장소 설명 시트 — 이 시트 안에서 담지는 않는다. */
+  const [detailRow, setDetailRow] = useState<QuickRow | null>(null);
   const searchRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
@@ -87,6 +88,7 @@ export function StashAddSheet({
     setFormCost('');
     setSaving(false);
     setLinkBusy(false);
+    setDetailRow(null);
   }, [open]);
 
   // 이 보드에 이미 담긴 곳 — 검색 결과에 '담김 ✓'로 보여 준다.
@@ -324,14 +326,16 @@ export function StashAddSheet({
   const urlMode = isUrl(query);
 
   return (
-    <Sheet
-      open={open}
-      onClose={onClose}
-      title={tr('장소 담기', 'Save a place')}
-      subtitle={tr(
-        '검색 결과를 누르면 바로 담겨요 · 창을 닫지 않고 여러 곳을 담을 수 있어요',
-        'Tap a result to save it right away — add as many as you like without closing',
-      )}
+    <>
+      <Sheet
+        open={open}
+        onClose={onClose}
+        title={tr('장소 담기', 'Save a place')}
+        subtitle={tr(
+          '장소명을 누르면 설명을 볼 수 있어요 · ＋ 담기를 눌러야 보관함에 담겨요',
+          'Tap a name to see details · use + Save to keep it',
+        )}
+        escapeDisabled={Boolean(detailRow)}
       footer={
         <div className="flex items-center gap-3">
           <div className="min-w-0 flex-1" data-testid="stash-add-count">
@@ -397,44 +401,56 @@ export function StashAddSheet({
               const saved = savedKeys.has(key);
               const busy = busyKey === key;
               return (
-                <button
+                <div
                   key={row.key}
-                  type="button"
-                  onClick={() => (saved ? undefined : addRow(row))}
-                  disabled={saved || Boolean(busyKey)}
-                  className={`flex w-full items-center gap-2.5 rounded-xl border p-2.5 text-left transition-colors ${
-                    saved ? 'border-brand-200 bg-brand-50/50' : 'border-[#EEF1F5] bg-white active:bg-[#F7F8FA]'
+                  className={`flex items-stretch gap-1 rounded-xl border transition-colors ${
+                    saved ? 'border-brand-200 bg-brand-50/50' : 'border-[#EEF1F5] bg-white'
                   }`}
                   data-testid="stash-add-result"
                   data-name={row.name}
                   data-saved={saved ? '1' : '0'}
                 >
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#F2F4F6] text-[15px]">
-                    {CATEGORY_META[row.category]?.emoji ?? '📍'}
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[13px] font-semibold text-ink">{row.name}</span>
-                    <span className="mt-0.5 flex items-center gap-0.5 truncate text-[10.5px] text-ink-mute">
-                      <MapPin size={9} className="shrink-0" /> {row.address || tr('주소 없음', 'No address')}
+                  <button
+                    type="button"
+                    onClick={() => setDetailRow(row)}
+                    className="flex min-w-0 flex-1 items-center gap-2.5 p-2.5 text-left active:bg-[#F7F8FA]"
+                    data-testid="stash-add-result-body"
+                    aria-label={tr(`${row.name} 설명 보기`, `See details for ${row.name}`)}
+                  >
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#F2F4F6] text-[15px]">
+                      {CATEGORY_META[row.category]?.emoji ?? '📍'}
                     </span>
-                    <span className="mt-0.5 block truncate text-[9.5px] text-ink-faint">
-                      {regionFromAddress(row.address)} · {categoryLabel(row.category)}
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[13px] font-semibold text-ink">{row.name}</span>
+                      <span className="mt-0.5 flex items-center gap-0.5 truncate text-[10.5px] text-ink-mute">
+                        <MapPin size={9} className="shrink-0" /> {row.address || tr('주소 없음', 'No address')}
+                      </span>
+                      <span className="mt-0.5 block truncate text-[9.5px] text-ink-faint">
+                        {regionFromAddress(row.address)} · {categoryLabel(row.category)}
+                      </span>
                     </span>
-                  </span>
+                  </button>
                   {saved ? (
-                    <span className="flex shrink-0 items-center gap-0.5 rounded-full bg-brand px-2 py-1 text-[10px] font-bold text-white">
+                    <span
+                      className="mr-2 flex h-7 shrink-0 items-center gap-0.5 self-center rounded-full bg-brand px-2 text-[10px] font-bold text-white"
+                      data-testid="stash-add-saved"
+                    >
                       <Check size={10} /> {tr('담김', 'Saved')}
                     </span>
                   ) : (
-                    <span
-                      className="flex shrink-0 items-center gap-0.5 rounded-full border border-brand-200 bg-white px-2 py-1 text-[10px] font-bold text-brand"
+                    <button
+                      type="button"
+                      onClick={() => addRow(row)}
+                      disabled={Boolean(busyKey)}
+                      className="mr-2 flex h-7 shrink-0 items-center gap-0.5 self-center rounded-full border border-brand-200 bg-white px-2 text-[10px] font-bold text-brand active:bg-brand-50 disabled:opacity-50"
                       data-testid="stash-add-add"
+                      aria-label={tr(`${row.name} 바로 담기`, `Save ${row.name} now`)}
                     >
                       {busy ? <Loader2 size={10} className="animate-spin" /> : <Plus size={10} />}
                       {tr('담기', 'Save')}
-                    </span>
+                    </button>
                   )}
-                </button>
+                </div>
               );
             })}
             {searching && rows.length === 0 && (
@@ -444,7 +460,7 @@ export function StashAddSheet({
             )}
             {rows.length > 0 && (
               <p className="px-1 text-[9.5px] text-ink-faint">
-                {tr('카카오맵 · OpenStreetMap 검색 결과 · 누르면 바로 담겨요', 'Kakao Map · OpenStreetMap · tap to save')}
+                {tr('카카오맵 · OpenStreetMap 검색 결과 · 장소명을 누르면 설명, ＋ 담기로 저장', 'Kakao Map · OpenStreetMap · tap a name for details, + to save')}
               </p>
             )}
           </div>
@@ -587,7 +603,30 @@ export function StashAddSheet({
           </p>
         )}
       </div>
-    </Sheet>
+      </Sheet>
+
+      <PlaceDetailSheet
+        open={Boolean(detailRow)}
+        onClose={() => setDetailRow(null)}
+        place={
+          detailRow
+            ? {
+                name: detailRow.name,
+                address: detailRow.address,
+                category: detailRow.category ?? guessCategory(detailRow.name) ?? 'food',
+                lat: detailRow.lat,
+                lng: detailRow.lng,
+                source: detailRow.source,
+              }
+            : null
+        }
+        saved={Boolean(detailRow && savedKeys.has(stashKeyOf(detailRow.name, detailRow.lat, detailRow.lng)))}
+        busy={Boolean(detailRow && busyKey === stashKeyOf(detailRow.name, detailRow.lat, detailRow.lng))}
+        onSave={() => {
+          if (detailRow) addRow(detailRow);
+        }}
+      />
+    </>
   );
 }
 

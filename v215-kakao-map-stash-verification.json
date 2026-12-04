@@ -1,0 +1,158 @@
+{
+ "at": "2026-12-04T07:04:56.229Z",
+ "base": "https://dkdzlffptm-star.github.io/moaplan",
+ "live": true,
+ "results": [
+  {
+   "step": "게스트 로그인",
+   "ok": true,
+   "detail": "profile"
+  },
+  {
+   "step": "검색 결과 표시",
+   "ok": true,
+   "detail": "8건"
+  },
+  {
+   "step": "장소명 클릭 → 설명 시트 열림",
+   "ok": true,
+   "detail": "시트=1 · 어니언 성수"
+  },
+  {
+   "step": "장소명 클릭만으로는 담기지 않음",
+   "ok": true,
+   "detail": "data-saved=0"
+  },
+  {
+   "step": "설명 시트 — 전체 주소·좌표·지도 앱",
+   "ok": true,
+   "detail": "주소=서울 성동구 아차산로9길 8 · 좌표=37.54460, 127.05570 · 앱=3"
+  },
+  {
+   "step": "설명 시트에서 담기 → 담김 ✓",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "설명 닫아도 장소 담기 시트 유지",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "카드 ＋ 담기 → 담김 ✓ · 시트 유지",
+   "ok": true,
+   "detail": "이번에 2곳 담았어요"
+  },
+  {
+   "step": "설명 시트 담기(서울숲)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "이름만으로 바로 담기 유지",
+   "ok": true,
+   "detail": "이번에 4곳 담았어요"
+  },
+  {
+   "step": "보드에 담은 장소 표시",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "지도 전환 탭(기본·구글·카카오)",
+   "ok": true,
+   "detail": "4개"
+  },
+  {
+   "step": "기본 지도 확대/축소",
+   "ok": true,
+   "detail": "12→13→12"
+  },
+  {
+   "step": "카카오맵 확대(+)·축소(−) 버튼",
+   "ok": true,
+   "detail": "kakao · 12→13→11"
+  },
+  {
+   "step": "카카오맵 휠 확대",
+   "ok": true,
+   "detail": "11→12"
+  },
+  {
+   "step": "카카오맵 더블클릭 확대",
+   "ok": true,
+   "detail": "12→13"
+  },
+  {
+   "step": "지도 탭 → 핀 + 주소/이름 채움",
+   "ok": true,
+   "detail": "이름=경희궁,시립미술관 · zoom=13→13"
+  },
+  {
+   "step": "지도 크기 조절(카카오) + 배율 유지",
+   "ok": true,
+   "detail": "높이 264→374 · zoom 13→13"
+  },
+  {
+   "step": "지도 가운데 선택",
+   "ok": true,
+   "detail": "이름=경희궁,시립미술관"
+  },
+  {
+   "step": "주변 추천 스팟 선택",
+   "ok": true,
+   "detail": "이름=경복궁"
+  },
+  {
+   "step": "지도 전환 후 배율 유지",
+   "ok": true,
+   "detail": "13→13"
+  },
+  {
+   "step": "구글맵 전환(실패 시 기본 지도 + 안내)",
+   "ok": true,
+   "detail": "basic · 안내=1"
+  },
+  {
+   "step": "카카오맵 재전환 + 확대 버튼",
+   "ok": true,
+   "detail": "kakao"
+  },
+  {
+   "step": "지도 검색 결과 표시",
+   "ok": true,
+   "detail": "11건"
+  },
+  {
+   "step": "지도 검색 — 장소명 → 설명 시트(담기지 않음)",
+   "ok": true,
+   "detail": "뚝섬한강공원 · 시트=1"
+  },
+  {
+   "step": "설명 시트에서 담기 → 담김 ✓",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "설명 닫아도 지도 시트 유지",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "지도 검색 — ＋ 담기 → 담김 ✓",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "부가 정보(지역·카테고리) 펼치기",
+   "ok": true,
+   "detail": "지역=true"
+  },
+  {
+   "step": "이 위치 담기 → 보관함 저장",
+   "ok": true,
+   "detail": "닫힘=true"
+  }
+ ],
+ "consoleErrors": []
+}

@@ -10,22 +10,33 @@ interface SheetProps {
   subtitle?: string;
   children: ReactNode;
   footer?: ReactNode;
+  /**
+   * 시트 위에 또 다른 시트(장소 설명 등)가 열려 있을 때 부모 시트가 Escape 로 함께 닫히지 않게 한다.
+   */
+  escapeDisabled?: boolean;
 }
 
-export function Sheet({ open, onClose, title, subtitle, children, footer }: SheetProps) {
+/** 겹쳐 열린 시트 수 — 하나가 닫혀도 아래 시트가 열려 있으면 본문 스크롤 잠금을 유지한다. */
+let openSheetCount = 0;
+
+export function Sheet({ open, onClose, title, subtitle, children, footer, escapeDisabled = false }: SheetProps) {
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
+  const escapeRef = useRef(escapeDisabled);
+  escapeRef.current = escapeDisabled;
 
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') closeRef.current();
+      if (e.key === 'Escape' && !escapeRef.current) closeRef.current();
     };
     document.addEventListener('keydown', onKey);
+    openSheetCount += 1;
     document.body.classList.add('modal-open');
     return () => {
       document.removeEventListener('keydown', onKey);
-      document.body.classList.remove('modal-open');
+      openSheetCount = Math.max(0, openSheetCount - 1);
+      if (openSheetCount === 0) document.body.classList.remove('modal-open');
     };
   }, [open]);
 

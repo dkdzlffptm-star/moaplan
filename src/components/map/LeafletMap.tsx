@@ -62,8 +62,8 @@ export interface LeafletMapProps {
    * Google 지도에서만 POI 정보(placeId·장소명·주소)가 함께 온다. Leaflet 은 onPick 으로 처리한다.
    */
   onPlacePick?: (pick: MapPlacePick) => void;
-  /** 지도 중심이 바뀌었을 때(드래그·줌 후) 알림 */
-  onMove?: (lat: number, lng: number) => void;
+  /** 지도 중심이 바뀌었을 때(드래그·줌 후) 알림 — zoom 은 지도 제공자가 알려 주는 현재 배율 */
+  onMove?: (lat: number, lng: number, zoom?: number) => void;
   interactive?: boolean;
   /** 드래그·핀치 줌 허용 여부. false면 페이지 스크롤이 지도에 갇히지 않는다. */
   draggable?: boolean;
@@ -229,7 +229,7 @@ export function LeafletMap({
           Math.abs(applied.zoom - z) > 0.01;
         if (moved) userAdjustedRef.current = true;
       }
-      moveRef.current?.(c.lat, c.lng);
+      moveRef.current?.(c.lat, c.lng, z);
     };
     map.on('moveend', syncView);
     map.on('zoomend', syncView);

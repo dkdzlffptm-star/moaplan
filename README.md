@@ -7,7 +7,7 @@
 - 앱 이름: `모아플랜`
 - **웹에서 바로 체험**: <https://dkdzlffptm-star.github.io/moaplan/> (GitHub Pages 배포본)
 - 기술: React 18 + Vite + TypeScript + Tailwind CSS + dnd-kit + Supabase + Capacitor 8
-- 지금 상태: **v21.4 — 공동보관함에 장소를 검색해서 1탭으로 바로 담기** (2026-12-04, `0.6.4`). v20의 도구 시트·장소 실제 사진·3단계 가이드는 그대로. Supabase 프로젝트 `moaplan`(`bjoecnlkgytzybbjbfaj`, 서울 `ap-northeast-2`, 무료 플랜)에 `schema.sql`(테이블 7개·RLS 27정책·RPC 4종)과 v9.1~v9.5 마이그레이션을 적용했고, **익명(게스트) 로그인 활성화**, Edge Function 4종(`generate-plan`·`plan-b`·`scan-receipt`·`parse-map-link`)을 배포했습니다. 출시 전 남은 일은 **Google/Kakao/Apple OAuth 설정, Play 인앱 결제(RevenueCat), 포토북 Storage 이전**입니다.
+- 지금 상태: **v21.5 — 카카오맵 확대(+)·축소(−) 수정과 장소명 → 설명 시트 / ＋ 담기 분리** (2026-12-04, `0.6.5`). v20의 도구 시트·장소 실제 사진·3단계 가이드는 그대로. Supabase 프로젝트 `moaplan`(`bjoecnlkgytzybbjbfaj`, 서울 `ap-northeast-2`, 무료 플랜)에 `schema.sql`(테이블 7개·RLS 27정책·RPC 4종)과 v9.1~v9.5 마이그레이션을 적용했고, **익명(게스트) 로그인 활성화**, Edge Function 4종(`generate-plan`·`plan-b`·`scan-receipt`·`parse-map-link`)을 배포했습니다. 출시 전 남은 일은 **Google/Kakao/Apple OAuth 설정, Play 인앱 결제(RevenueCat), 포토북 Storage 이전**입니다.
 - 최신 제미나이 개선사항 정리: [`GEMINI_UPDATES.md`](GEMINI_UPDATES.md)
 
 | 홈 | 타임라인 | N빵 정산 |
@@ -17,6 +17,36 @@
 | AI 코스 생성 | 공유 웹 뷰 | PRO 요금제 |
 | --- | --- | --- |
 | ![AI](preview_ai_result.png) | ![공유](preview_share.png) | ![PRO](preview_pro.png) |
+
+---
+
+## v21.5 · 카카오맵 확대·지도 담기 전수 수정 + 장소명 설명 시트 (2026-12-04, `0.6.5`)
+
+사용자 요청: "지도에서 보관함담기시 카카오맵은 확대가안되 지도 담기기능 전수 테스트해서 수정해주고" · "장소검색해서 담을때 담기버튼 눌러야담게해주고 장소명클릭하면 설명띄워쥴래".
+
+### 1. 카카오맵 확대 불가 — 원인과 수정
+
+| 원인 | 내용 |
+| --- | --- |
+| 확대 UI가 없었다 | `KakaoMapView` 는 지도를 그리기만 하고 **＋/− 버튼을 하나도 그리지 않았다**. 기본 지도(Leaflet)·구글맵은 각자 확대 버튼이 있어 카카오맵만 확대할 방법이 눈에 보이지 않았다 |
+| 휠 확대가 꺼져 있었다 | 지도 생성 옵션이 `scrollwheel: false` 로 고정돼 있어 마우스 휠·트랙패드로 확대되지 않았다 |
+
+- 카카오맵 위에 **`＋`·`−` 확대/축소 버튼**(`data-testid="map-zoom-in"`·`map-zoom-out`)을 추가하고, 휠 확대를 켰다. 레벨은 앱 배율(7~19)에 맞춰 `2~14` 로 제한한다.
+- **배율 유지**: 지도에서 확대/축소한 배율을 `MapPickerSheet` 가 기억해, 지도 종류를 바꾸거나 핀을 찍고 지도 크기를 조절해도 보던 배율이 그대로다.
+- 지도 높이 조절(ResizeObserver → `relayout()`)·핀치·더블클릭 확대도 함께 실측했다.
+- 구글맵이 할당량·키 문제로 실패해 기본 지도로 폴백하면 **`구글맵을 불러오지 못해 기본 지도로 표시 중`** 안내를 띄운다(빈 화면·엉뚱한 탭 강조 방지).
+
+### 2. 장소 담기 — 장소명은 설명, 담기는 버튼으로만
+
+| # | 이전 (v21.4) | 이후 (v21.5) |
+| --- | --- | --- |
+| 1 | 보관함 「장소 담기」 검색 결과 카드 **전체가 담기 버튼**이었다 — 설명을 볼 방법 없이 누르면 바로 저장 | 카드 **오른쪽 `＋ 담기` 버튼으로만** 담긴다. **장소명(카드 본문)을 누르면 장소 설명 시트**가 열린다 |
+| 2 | 장소 정보가 이름·주소 두 줄뿐이었다 | 설명 시트 — **사진(없으면 위치 미니맵)·카테고리·지역·전체 주소·좌표·네이버/카카오/구글 지도 열기**, 하단 **`이 장소 담기`**(이미 담았으면 `담김 ✓`) |
+| 3 | 지도 시트(보관함 모드)도 검색 결과를 누르면 바로 담겼다 | 카드 본문 = **지도 이동·핀 + 설명 시트**(담기지 않음), `＋ 담기` = 바로 담기. 기존 `담김 ✓`·연속 담기 유지 |
+| 4 | 겹친 시트에서 Escape 를 누르면 두 시트가 함께 닫혔다 | 설명 시트가 열려 있는 동안 부모 시트는 Escape 로 닫히지 않고, 본문 스크롤 잠금도 유지된다 |
+
+- 새 파일: `src/components/place/PlaceDetailSheet.tsx`(장소 설명 시트 — StashAddSheet·MapPickerSheet 공용), `scripts/v215-kakao-map-stash-check.mjs`(라이브 390×844 실측 30항목).
+- 확장: `KakaoMapView`(확대 버튼·휠), `MapPickerSheet`(설명 시트·배율 유지·폴백 안내), `StashAddSheet`(카드 본문/＋ 분리), `Sheet`(겹친 시트 Escape·스크롤 잠금), `LeafletMap`·`GoogleMapView`(onMove 에 현재 배율 전달).
 
 ---
 

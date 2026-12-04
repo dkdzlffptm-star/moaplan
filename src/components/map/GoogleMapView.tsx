@@ -213,7 +213,7 @@ export function GoogleMapView({
               Math.abs(applied.zoom - z) > 0.01;
             if (moved) userAdjustedRef.current = true;
           }
-          moveRef.current?.(c.lat(), c.lng());
+          moveRef.current?.(c.lat(), c.lng(), z);
         };
         map.addListener('idle', syncView);
         setReady(true);

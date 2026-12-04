@@ -155,19 +155,27 @@ async function main() {
 
     const first = page.getByTestId('stash-add-result').nth(0);
     const firstName = (await first.getAttribute('data-name')) ?? '';
-    await first.click();
-    await page.waitForTimeout(2600);
+    // v21.5 — 장소명(카드 본문)은 설명 시트를 열 뿐 담지 않는다.
+    await first.getByTestId('stash-add-result-body').click();
+    await page.waitForTimeout(1400);
+    const detailOpened = (await page.getByTestId('place-detail-sheet').count()) === 1;
+    const notSavedByBody = (await first.getAttribute('data-saved')) === '0';
+    record(`‘${firstName}’ 장소명 → 설명 시트(담기지 않음)`, detailOpened && notSavedByBody, `시트=${detailOpened} · data-saved=${await first.getAttribute('data-saved')}`);
+    await page.getByTestId('place-detail-save').click();
+    await page.waitForTimeout(2400);
     const stillOpen = await page.getByTestId('stash-add-sheet').count();
     const firstSaved = (await first.getAttribute('data-saved')) === '1';
     const countOne = (await page.getByTestId('stash-add-count').innerText().catch(() => '')).replace(/\s+/g, ' ');
-    record(`‘${firstName}’ 1탭 저장`, firstSaved, `data-saved=${await first.getAttribute('data-saved')}`);
+    record(`‘${firstName}’ 설명 시트에서 담기`, firstSaved, `data-saved=${await first.getAttribute('data-saved')}`);
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(900);
     record('저장 후에도 시트 유지(연속 담기)', stillOpen === 1, `시트=${stillOpen}`);
     record('담은 개수 표시', /1곳/.test(countOne), countOne);
     await shot(page, 'v214_stash_quick_add.png');
 
     const second = page.getByTestId('stash-add-result').nth(1);
     const secondName = (await second.getAttribute('data-name')) ?? '';
-    await second.click();
+    await second.getByTestId('stash-add-add').click();
     await page.waitForTimeout(2600);
     const countTwo = (await page.getByTestId('stash-add-count').innerText().catch(() => '')).replace(/\s+/g, ' ');
     record(`‘${secondName}’ 연속 1탭 저장`, /2곳/.test(countTwo), countTwo);

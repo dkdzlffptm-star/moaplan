@@ -15,6 +15,7 @@ import { searchOverseasPlaces } from '../../lib/overseasSearch';
 import { placePhotoKey } from '../../lib/placePhoto';
 import { usePlaceThumbnails } from '../../hooks/usePlaceThumbnails';
 import { PlaceThumb } from '../place/PlaceThumb';
+import { PlaceDetailSheet } from '../place/PlaceDetailSheet';
 import type { WikidataResult } from '../../lib/wikidata';
 import { googleMapsAvailable, kakaoMapsAvailable, useEffectiveMapChoice, type MapChoice } from '../../lib/mapProvider';
 import { MapOpenRow } from './MapOpenRow';
@@ -92,6 +93,8 @@ export function MapPickerSheet({
   const baseCenter = useMemo(() => areaCenter(plan?.destination ?? ''), [plan?.destination]);
 
   const [center, setCenter] = useState({ lat: baseCenter.lat, lng: baseCenter.lng });
+  /** 지도 배율 — 확대·축소하거나 다른 지도로 바꿔도 보던 배율을 유지한다. */
+  const [mapZoom, setMapZoom] = useState(baseCenter.zoom);
   const [pick, setPick] = useState<{ lat: number; lng: number } | null>(null);
   const [name, setName] = useState('');
   const [address, setAddress] = useState('');
@@ -117,6 +120,8 @@ export function MapPickerSheet({
   const [quickBusyId, setQuickBusyId] = useState('');
   /** 보관함 모드 — 이번에 검색에서 1탭으로 담은 곳(목록에 '담김 ✓' 표시) */
   const [stashAdded, setStashAdded] = useState<string[]>([]);
+  /** 보관함 모드 — 장소명을 누르면 여는 장소 설명 시트(담기는 ＋ 버튼으로만). */
+  const [detailSuggestion, setDetailSuggestion] = useState<Suggestion | null>(null);
   /** 보관함 모드 — 주소·카테고리·메모 등 부가 입력은 접어 두고 필요할 때만 펼친다. */
   const [showDetails, setShowDetails] = useState(false);
   const nameTouched = useRef(false);
@@ -158,12 +163,14 @@ export function MapPickerSheet({
     setDay(dayIndex);
     setRegion('');
     setCenter({ lat: baseCenter.lat, lng: baseCenter.lng });
+    setMapZoom(baseCenter.zoom);
     setPickedPlaceId('');
     setPinMode('place');
     setSaveToMine(false);
     setQuickBusyId('');
     setStashAdded([]);
     setShowDetails(false);
+    setDetailSuggestion(null);
     nameTouched.current = false;
   }, [open, mode, defaultTime, dayIndex, baseCenter.lat, baseCenter.lng]);
 
@@ -294,6 +301,23 @@ export function MapPickerSheet({
     nameTouched.current = true;
     setQuery('');
     setRemote([]);
+  };
+
+  /**
+   * 보관함 모드에서 장소명을 누를 때 — 지도만 그 위치로 옮기고 핀을 꽂은 뒤,
+   * 장소 설명 시트를 띄운다. **담기지 않는다**(담기는 ＋ 담기 버튼 또는 설명 시트의 버튼으로만).
+   * 검색어는 지우지 않아 설명을 닫고 바로 다음 장소를 이어서 고를 수 있다.
+   */
+  const openStashDetail = (row: Suggestion) => {
+    setPick({ lat: row.lat, lng: row.lng });
+    setPickedPlaceId('');
+    setCenter({ lat: row.lat, lng: row.lng });
+    setName(row.name);
+    setAddress(row.address);
+    if (row.source === 'local') setCategory(row.category);
+    setRegion((prev) => prev || regionFromAddress(row.address));
+    nameTouched.current = true;
+    setDetailSuggestion(row);
   };
 
   const nearby = useMemo(() => {
@@ -561,8 +585,9 @@ export function MapPickerSheet({
       subtitle={
         mode === 'plan'
           ? '지도에서 장소를 찾거나 핀을 찍어 추가하세요 · 상호가 없으면 📝 메모 핀 · 지도 높이는 핸들로 조절해요.'
-          : '검색 결과를 누르면 바로 담겨요 · 지도는 탭해서 핀만 찍으면 돼요.'
+          : '＋ 담기로 담고, 장소명을 누르면 설명을 볼 수 있어요 · 지도는 탭해서 핀만 찍으면 돼요.'
       }
+      escapeDisabled={Boolean(detailSuggestion)}
       footer={
         <div className="space-y-1.5">
           <button
@@ -669,10 +694,15 @@ export function MapPickerSheet({
                 <div key={row.id} className="flex items-center gap-1 rounded-lg active:bg-[#F7F8FA]">
                   <button
                     type="button"
-                    onClick={() => (mode === 'stash' ? void quickAddStash(row) : selectSuggestion(row))}
+                    onClick={() => (mode === 'stash' ? openStashDetail(row) : selectSuggestion(row))}
                     className="flex min-h-[60px] min-w-0 flex-1 items-center gap-2.5 px-1.5 py-1.5 text-left"
                     data-testid="map-picker-result"
                     data-name={row.name}
+                    aria-label={
+                      mode === 'stash'
+                        ? tr(`${row.name} 설명 보기`, `See details for ${row.name}`)
+                        : tr(`${row.name} 위치 보기`, `See ${row.name} on the map`)
+                    }
                   >
                     <PlaceThumb
                       photo={suggestionPhotos[thumbKey] ?? null}
@@ -805,12 +835,15 @@ export function MapPickerSheet({
         <div className="relative" data-map-scope={overseas ? 'overseas' : 'domestic'} data-map-active={activeMap ?? ''}>
           <MapView
             center={center}
-            zoom={baseCenter.zoom}
+            zoom={mapZoom}
             markers={markers}
             picked={pick}
             onPick={(lat, lng) => void handleMapPick(lat, lng)}
             onPlacePick={(place) => void handlePlacePick(place)}
-            onMove={(lat, lng) => setCenter({ lat, lng })}
+            onMove={(lat, lng, zoom) => {
+              setCenter({ lat, lng });
+              if (typeof zoom === 'number' && zoom !== mapZoom) setMapZoom(zoom);
+            }}
             draggable
             fit="none"
             height={mapHeight}
@@ -833,6 +866,16 @@ export function MapPickerSheet({
               testId="map-picker-auto-notice"
               className="absolute left-2 top-2 z-[500]"
             />
+          )}
+          {!overseas && activeMap === 'basic' && mapChoice !== 'basic' && (
+            <div
+              className="pointer-events-none absolute bottom-2 left-2 z-[500] max-w-[70%] rounded-lg bg-white/95 px-2 py-1 text-[9.5px] font-semibold leading-snug text-ink-soft shadow-sm"
+              data-testid="map-picker-fallback-notice"
+            >
+              {mapChoice === 'google'
+                ? tr('구글맵을 불러오지 못해 기본 지도로 표시 중', 'Google map unavailable — showing the basic map')
+                : tr('카카오맵을 불러오지 못해 기본 지도로 표시 중', 'Kakao map unavailable — showing the basic map')}
+            </div>
           )}
         </div>
         <MapResizeHandle
@@ -861,7 +904,7 @@ export function MapPickerSheet({
           </button>
         </div>
 
-        <div>
+        <div data-testid="map-picker-nearby">
           <p className="mb-1.5 flex items-center gap-1 text-[11px] font-bold text-ink-mute">
             <Sparkles size={11} className="text-brand" /> 주변 추천 스팟
           </p>
@@ -1129,6 +1172,41 @@ export function MapPickerSheet({
           )}
         </div>
       </div>
+
+      <PlaceDetailSheet
+        open={Boolean(detailSuggestion) && mode === 'stash'}
+        onClose={() => setDetailSuggestion(null)}
+        place={
+          detailSuggestion
+            ? {
+                name: detailSuggestion.name,
+                address: detailSuggestion.address,
+                category: detailSuggestion.category ?? guessCategory(detailSuggestion.name) ?? 'food',
+                lat: detailSuggestion.lat,
+                lng: detailSuggestion.lng,
+                region: regionFromAddress(detailSuggestion.address),
+                source:
+                  detailSuggestion.source === 'local'
+                    ? tr('추천', 'Suggested')
+                    : detailSuggestion.source === 'kakao'
+                      ? '카카오'
+                      : detailSuggestion.source === 'photon'
+                        ? 'Photon'
+                        : detailSuggestion.source === 'wikidata'
+                          ? 'Wikidata'
+                          : 'OSM',
+              }
+            : null
+        }
+        saved={Boolean(
+          detailSuggestion && stashSavedKeys.has(stashKeyOf(detailSuggestion.name, detailSuggestion.lat, detailSuggestion.lng)),
+        )}
+        busy={Boolean(detailSuggestion && quickBusyId === detailSuggestion.id)}
+        onSave={() => {
+          if (detailSuggestion) void quickAddStash(detailSuggestion);
+        }}
+        testIdPrefix="map-picker-detail"
+      />
     </Sheet>
   );
 }

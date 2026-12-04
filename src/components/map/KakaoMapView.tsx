@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
+import { Minus, Plus } from 'lucide-react';
 import { useTranslate } from '../../lib/i18n';
 import { isKoreaPoint } from '../../lib/mapScope';
 import { loadKakaoMaps } from '../../lib/kakaoMaps';
+import { MAP_MAX_ZOOM } from '../../lib/mapTiles';
 import type { LeafletMapProps, MapMarker } from './LeafletMap';
 import { MapOfflineNotice } from './MapOfflineNotice';
 
@@ -18,9 +20,17 @@ import { MapOfflineNotice } from './MapOfflineNotice';
  * - 확대·이동한 뷰는 사용자가 직접 되돌리기 전까지 유지한다(`viewResetKey` 가 바뀔 때만 다시 전체 보기).
  */
 /* eslint-disable @typescript-eslint/no-explicit-any */
-/** 앱의 줌(14~19, 클수록 확대) ↔ 카카오 레벨(1~14, 작을수록 확대). */
+/** 앱의 줌(7~19, 클수록 확대) ↔ 카카오 레벨(1~14, 작을수록 확대). */
 function toKakaoLevel(zoom: number): number {
   return Math.min(14, Math.max(1, Math.round(21 - zoom)));
+}
+
+/** 카카오 레벨 한계 — 1은 앱 최대 확대(19)보다 더 당겨지므로 2부터 허용한다. */
+const MIN_KAKAO_LEVEL = Math.max(1, 21 - MAP_MAX_ZOOM);
+const MAX_KAKAO_LEVEL = 14;
+
+function clampKakaoLevel(level: number): number {
+  return Math.min(MAX_KAKAO_LEVEL, Math.max(MIN_KAKAO_LEVEL, Math.round(level)));
 }
 
 const TONE_BG: Record<string, string> = {
@@ -66,6 +76,8 @@ export function KakaoMapView({
   const lineRefs = useRef<any[]>([]);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
+  /** 지금 카카오 레벨(1~14). 확대·축소 버튼의 비활성 표시에 쓴다. */
+  const [level, setLevel] = useState(() => toKakaoLevel(zoom));
   const [view, setView] = useState({ lat: center.lat, lng: center.lng, zoom });
   const canDrag = draggable ?? interactive;
   const tr = useTranslate();
@@ -95,7 +107,8 @@ export function KakaoMapView({
           center: new kakao.maps.LatLng(center.lat, center.lng),
           level: toKakaoLevel(zoom),
           draggable: canDrag,
-          scrollwheel: false,
+          // 휠·트랙패드 확대 — 예전에는 false 로 꺼 두어 카카오맵만 확대가 안 됐다.
+          scrollwheel: canDrag,
         });
         mapRef.current = map;
         window.__moaplanKakaoMap = map;
@@ -109,6 +122,7 @@ export function KakaoMapView({
           const lng = c.getLng();
           const appZoom = 21 - lv;
           setView({ lat, lng, zoom: appZoom });
+          setLevel(lv);
           const applied = appliedViewRef.current;
           if (!applyingRef.current && applied) {
             const moved =
@@ -117,7 +131,7 @@ export function KakaoMapView({
               Math.abs(applied.zoom - appZoom) > 0.01;
             if (moved) userAdjustedRef.current = true;
           }
-          moveRef.current?.(lat, lng);
+          moveRef.current?.(lat, lng, appZoom);
         };
         kakao.maps.event.addListener(map, 'idle', syncView);
 
@@ -277,6 +291,30 @@ export function KakaoMapView({
     setResetTick((tick) => tick + 1);
   }, [viewResetKey]);
 
+  /** 확대·축소 버튼 — 지도 위 +/− (카카오맵에는 기본 확대 버튼이 없다). */
+  const zoomBy = (delta: number) => {
+    const map = mapRef.current;
+    if (!map || !mapRef.current) return;
+    const next = clampKakaoLevel(map.getLevel() + delta);
+    if (next === map.getLevel()) return;
+    applyingRef.current = true;
+    map.setLevel(next);
+    const c = map.getCenter();
+    appliedViewRef.current = { lat: c.getLat(), lng: c.getLng(), zoom: 21 - next };
+    window.setTimeout(() => {
+      applyingRef.current = false;
+    }, 400);
+  };
+
+  /** 드래그 잠금/해제와 확대 허용을 지도에 반영한다. */
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !ready) return;
+    map.setDraggable?.(canDrag);
+    map.setZoomable?.(canDrag);
+    map.setOptions?.({ scrollwheel: canDrag, disableDoubleClickZoom: !canDrag });
+  }, [canDrag, ready]);
+
   /** 높이 드래그로 컨테이너가 커지면 카카오맵은 relayout() 으로 다시 그려야 한다. */
   useEffect(() => {
     const host = hostRef.current;
@@ -319,6 +357,35 @@ export function KakaoMapView({
       aria-label={label}
     >
       <div ref={hostRef} className="absolute inset-0" />
+      {interactive && !failed && (
+        <div
+          className="absolute bottom-2 right-2 z-[450] flex flex-col overflow-hidden rounded-lg border border-[#E5E8EB] bg-white/95 shadow-sm"
+          data-testid="map-zoom-controls"
+          data-map-provider-controls="kakao"
+        >
+          <button
+            type="button"
+            onClick={() => zoomBy(-1)}
+            disabled={level <= MIN_KAKAO_LEVEL}
+            aria-label={tr('지도 확대', 'Zoom in')}
+            data-testid="map-zoom-in"
+            className="flex h-8 w-8 items-center justify-center text-ink-soft active:bg-[#F2F4F6] disabled:opacity-35"
+          >
+            <Plus size={16} strokeWidth={2.6} />
+          </button>
+          <span className="h-px w-full bg-[#E5E8EB]" />
+          <button
+            type="button"
+            onClick={() => zoomBy(1)}
+            disabled={level >= MAX_KAKAO_LEVEL}
+            aria-label={tr('지도 축소', 'Zoom out')}
+            data-testid="map-zoom-out"
+            className="flex h-8 w-8 items-center justify-center text-ink-soft active:bg-[#F2F4F6] disabled:opacity-35"
+          >
+            <Minus size={16} strokeWidth={2.6} />
+          </button>
+        </div>
+      )}
       <MapOfflineNotice />
       {overseas && !failed && (
         <div
