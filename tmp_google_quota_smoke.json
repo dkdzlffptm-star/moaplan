@@ -1,0 +1,75 @@
+{
+  "base": "https://dkdzlffptm-star.github.io/moaplan",
+  "ranAt": "2026-12-02T08:16:35.374Z",
+  "steps": [
+    {
+      "step": "게스트 계정 준비",
+      "ok": true,
+      "detail": "토큰 확보"
+    },
+    {
+      "step": "해외 장소 검색(도톤보리)",
+      "ok": true,
+      "detail": "결과 2건"
+    },
+    {
+      "step": "해외 Day 화면 판별값 overseas",
+      "ok": true,
+      "detail": "scope=overseas · provider=google · active=google"
+    },
+    {
+      "step": "해외 Day 세 탭 숨김(카카오 없음)",
+      "ok": true,
+      "detail": "카카오 탭 0"
+    },
+    {
+      "step": "해외 Day 자동 전환 안내 배지",
+      "ok": true,
+      "detail": "배지 1"
+    },
+    {
+      "step": "구글맵 타일 렌더(할당량 회복)",
+      "ok": true,
+      "detail": "provider=google · gm-style 1 · active=google"
+    },
+    {
+      "step": "구글 데모 키 할당량 오류 메시지",
+      "ok": true,
+      "detail": "없음"
+    },
+    {
+      "step": "구글맵 타일 이미지 로드",
+      "ok": true,
+      "detail": "이미지 19장 · .gm-style 1 · canvas 1"
+    },
+    {
+      "step": "구글맵 높이 드래그",
+      "ok": true,
+      "detail": "226px → 346px (실측 226→346px)"
+    },
+    {
+      "step": "구글맵 리사이즈 후 줌 유지",
+      "ok": true,
+      "detail": "15 → 15"
+    },
+    {
+      "step": "구글맵 리사이즈 후 중심 유지(200m 이내)",
+      "ok": true,
+      "detail": "34.66870,135.50130 → 34.66870,135.50130 (Δ0.00000°)"
+    },
+    {
+      "step": "구글맵 리사이즈 후 타일 유지",
+      "ok": true,
+      "detail": "이미지 19장 · provider=google"
+    },
+    {
+      "step": "정리 · 계정 삭제",
+      "ok": true,
+      "detail": "HTTP 204"
+    }
+  ],
+  "console": [
+    "warning: As of February 21st, 2024, google.maps.Marker is deprecated. Please use google.maps.marker.AdvancedMarkerElement instead. At this time, google.maps.Marker is not scheduled to be discontinued, but google.maps.marker.AdvancedMarkerElement is recommended over google.maps.Marker. While google.m"
+  ],
+  "pageErrors": []
+}

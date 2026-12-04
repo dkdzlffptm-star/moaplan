@@ -1,0 +1,4 @@
+PASS · 0 게스트 진입 — http://127.0.0.1:4199
+FAIL · ERR 실행 오류 — locator.click: Timeout 12000ms exceeded.
+
+=== 시간순 자동 정렬 실측 (local) === 통과 1 · 실패 1

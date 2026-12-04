@@ -1,0 +1,87 @@
+{
+ "at": "2026-12-04T13:16:20.269Z",
+ "base": "https://dkdzlffptm-star.github.io/moaplan",
+ "live": true,
+ "results": [
+  {
+   "step": "0 로그인",
+   "ok": true,
+   "detail": "검증072795"
+  },
+  {
+   "step": "1a 오사카 2박 3일 + KE723 일정 생성",
+   "ok": true,
+   "detail": "https://dkdzlffptm-star.github.io/moaplan/#/plan/62e4b96f-75ec-4337-a406-91fc7c0b0166"
+  },
+  {
+   "step": "1b 항공편 도착 일정이 타임라인에 있음",
+   "ok": true,
+   "detail": "오사카 2박 3일 12.25 (금) ~ 12.27 (일) · 2박 3일 일본 오사카 · 내 일정 지금 상태 여행 모드 ☀️ 9° 맑음 오사카 ¥ 1 JPY = 9.4원 전체 3일 한눈에 Day 1 12.25 (금) "
+  },
+  {
+   "step": "1c 09:00 장소 → 도착 전 소프트 경고",
+   "ok": true,
+   "detail": "✈️ 10:50 도착 예정이라 그 전에는 이동이 어려울 수 있어요"
+  },
+  {
+   "step": "1d 경고는 떠도 저장은 막지 않는다",
+   "ok": true,
+   "detail": "타임라인에 장소 있음 · 시트 닫힘"
+  },
+  {
+   "step": "2 12:30 장소 → 경고 없음",
+   "ok": true,
+   "detail": "(경고 없음)"
+  },
+  {
+   "step": "3a 이치란 라멘 → 1번 결과가 실제 이치란 매장",
+   "ok": true,
+   "detail": "Ichiran Ramen Soemoncho, Chūō Ward, Osaka, Osaka Prefecture, Japan선택"
+  },
+  {
+   "step": "3b 1번 결과가 오사카(도톤보리 등) 지점",
+   "ok": true,
+   "detail": "Ichiran Ramen Soemoncho, Chūō Ward, Osaka, Osaka Prefecture, Japan선택"
+  },
+  {
+   "step": "3c 목록에 이치란 결과가 2건 이상",
+   "ok": true,
+   "detail": "6건 · Ichiran Ramen Soemoncho, Chūō Ward, Osak / Ichiran Ichiran, National Highway Route  / Ichiran Ichiran, 八幡南山106-3, National Hig / 지도 위치Ramen Kiou Hankyu Higashidori, Kita"
+  },
+  {
+   "step": "4a 도구 시트 3개 그룹 표시",
+   "ok": true,
+   "detail": "여행 준비·공유 / 일정 관리 / 도움말·정리"
+  },
+  {
+   "step": "4b 여행 준비·공유가 일정 관리보다 위",
+   "ok": true,
+   "detail": "prep.y=266.15625 manage.y=508.71875"
+  },
+  {
+   "step": "5a 초대 링크가 짧은 ASCII 슬러그",
+   "ok": true,
+   "detail": "https://dkdzlffptm-star.github.io/moaplan/#/stash?board=osaka-matjip-rtrz (slug=osaka-matjip-rtrz, 73자)"
+  },
+  {
+   "step": "5b 슬러그에 보드 이름이 로마자로 남음",
+   "ok": true,
+   "detail": "osaka-matjip-rtrz"
+  },
+  {
+   "step": "6 빈 일정 첫 화면에 주요 액션 보임",
+   "ok": true,
+   "detail": "y=372 h=40 / 화면 844"
+  }
+ ],
+ "shots": [
+  "/workspace/work/moaplan/v219_01_plan_flight.png",
+  "/workspace/work/moaplan/v219_02_flight_warning.png",
+  "/workspace/work/moaplan/v219_03_no_warning.png",
+  "/workspace/work/moaplan/v219_04_ichiran_search.png",
+  "/workspace/work/moaplan/v219_05_tools_grouped.png",
+  "/workspace/work/moaplan/v219_06_stash_ascii_link.png",
+  "/workspace/work/moaplan/v219_07_empty_first_screen.png"
+ ],
+ "consoleErrors": []
+}

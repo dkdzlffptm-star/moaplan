@@ -1,0 +1,57 @@
+PASS · 첫 진입 3단계 시작 가이드 — 가이드 1개
+PASS · 가이드 닫기·저장
+PASS · 지도 드래그 잠금 토글 — 지도 조작 → 이동 잠금
+PASS · 데모 투표자 선택 노출 — 나 / 지민 / 현우 / 수아 / 태호 / 수진
+PASS · 투표자 전환 후 1인 1표 반영 — 투표 5/6 ·  · 미투표 알림 복사 ·  · ✅ 투표 완료 5명나, 지민, 현우, 수아, 수진 ·  · ⏳ 미투표 1명태호
+PASS · 투표 1위 Day·시간 지정 확정 — Day 선택지 3개
+PASS · 뒤로가기로 시트 닫기 — url 동일
+PASS · 뒤로가기 후 새로고침 정상
+PASS · 장소 삭제 5초 실행 취소 — 간사이 국제공항 도착 · 7 → 6 → 7
+PASS · 입력 중 이탈 경고
+PASS · 바우처 모아보기 지갑 — 2건
+PASS · 공유 링크 일정 스냅샷 포함 — 1533자
+PASS · 공개 발행 민감정보 제외 안내
+PASS · 공개 코스 발행
+PASS · 다른 기기에서 공유 링크 열람 — 배너 1 · 일정 표시 true
+PASS · 정산 참여자 이름 수정·제외
+PASS · 마이페이지 고객센터·FAQ
+PASS · PRO 모달 가격·환불·갱신 고지
+PASS · PRO 모달 무료 vs PRO 비교표
+PASS · 베타 PRO 체험 켜기 — 헤더 배지 PRO 이용중
+PASS · 일정 JSON 백업 다운로드 — moaplan-backup-2026-12-04.json
+PASS · v7 앱 UI English 전환 — 설정 1 · 홈 true
+PASS · v7 한국어 복귀
+PASS · v7 기사님 화면 현지어 8개 언어 — 8개 · 일본어 문구 1 · 주소 1
+PASS · v7 기사님 화면 구글맵 길 안내
+PASS · v7 N빵 차등·단독 부담 직접 입력
+PASS · v7 연속 삭제 실행 취소 — 7 → 5 → 7 (실행 취소 (2))
+PASS · v7 기간 축소 시 초과 Day 처리 선택 — 종료일 2026-12-25
+PASS · v7 초과 Day 마지막 Day로 합치기 — 16개 유지
+PASS · v7 공동보관함 선택 일괄 삭제
+PASS · v8 코스 퍼가기 예산 범위 직접 입력 — 전체 13 · 1~1000만원 13 · 200~300만원 0
+PASS · v8 예산 범위 역전 입력 자동 교정 — 10 ~ 50
+PASS · v8 English 예산 단위(k KRW) — 단위 1 · 제목 1
+PASS · v9 English 문서 제목 동기화 — MoaPlan — everyday and travel plans in one place
+PASS · v9 English 탐색 예산 단위(30~100k) 적용 — 결과 4
+PASS · v8.1 지도 타일 무키·워터마크 없음 — tiles=ok · OSM 14/14 · CARTO 0
+PASS · v9 지도 최대 확대 z=20 요청 없음 — 요청 48건 · 최대 z 19 · tiles=ok
+PASS · v8 다크모드 전환 — rgb(16, 20, 26)
+PASS · v9 다크모드 인쇄 흰 배경 — body rgb(255, 255, 255) · 글자 rgb(17, 24, 39)
+PASS · v8 라이트모드 복귀
+PASS · v8 English 항공편 카드 — 카드 1 · 구간 1
+PASS · v8 English 정산 화면 — 문구 1
+PASS · v8 English 정산 복사문 — 토스트 1
+PASS · v8 오프라인 지도 안내
+PASS · v8 차등 분담 금액 숫자 정리 — '12a-3' → '123'
+PASS · v8 백업 복원 스키마 검증 — 토스트 1
+PASS · v9 예산 단위 동등(3~10만원 = 30~100k) — English 4 · 한국어 4
+PASS · v9 손상된 공유 링크 안내 — 제목 1 · 버튼 1
+PASS · 로그인 화면 소셜 로그인 출시 예정 표기 — 배지 3개
+
+=== 요약 ===
+통과 49 · 실패 0
+console errors: 4
+- Maps Demo Key limit reached: Your daily quota for Maps JavaScript 2D has been met. To continue without interruption and get higher limits, upgrade your account. https://console.cloud.google.com/google/maps-apis/onboard;setup=gmpDemo?project=183058174665
+- Maps Demo Key limit reached: Your daily quota for Maps JavaScript 2D has been met. To continue without interruption and get higher limits, upgrade your account. https://console.cloud.google.com/google/maps-apis/onboard;setup=gmpDemo?project=183058174665
+- Maps Demo Key limit reached: Your daily quota for Maps JavaScript 2D has been met. To continue without interruption and get higher limits, upgrade your account. https://console.cloud.google.com/google/maps-apis/onboard;setup=gmpDemo?project=183058174665
+- Maps Demo Key limit reached: Your daily quota for Maps JavaScript 2D has been met. To continue without interruption and get higher limits, upgrade your account. https://console.cloud.google.com/google/maps-apis/onboard;setup=gmpDemo?project=183058174665

@@ -1,0 +1,51 @@
+PASS · 로그인 화면 렌더링
+PASS · 홈 화면·샘플 일정 렌더링 — 카드 3개: 성수동 토요일 데이트 코스 / 제주 1박 2일 힐링 드라이브 / 오사카 2박 3일 먹방 & 감성 여행
+PASS · AI 코스 생성 결과 — Day 섹션 3개
+PASS · 카톡 붙여넣기 → 일정 생성 — Day 섹션 2개
+PASS · 타임라인 화면 렌더링
+PASS · 여행 모드 토글 — OFF 시 환율 바 숨김
+PASS · 일자 탭 전환
+PASS · 드래그 핸들로 순서 변경 — 11:30, 24시간,14,000원,13:30, 15:00~11:00 → 13:30, 15:00~11:00,15:00, 09:00~18:00,22,000원
+PASS · 장소 검색·자유 핀 등록
+PASS · 체크리스트 탭
+PASS · N빵 정산 계산 표시 — 이체 표시 3건
+PASS · 지출 추가·재정산
+PASS · 공유 링크 시트 — http://127.0.0.1:4173/?d=1zrVZra9tmFP4rL-dDPylDFzsXfevKPrSBMVgHG6MUNXFcE6cOjhoopWAnSuvF3uKC3DiJ7Kng5jIUqiR2qkDCYD9H73lhP2G8viiybMVszF9kXc55nvOc5xzpNayDKgmggwpYb-GGg1dtIlO3RhRsXBN6fEXdE3KP-G4VjTOCuw778AsIsAwq6HltPZUFAdZABVmUp6ckeUpOggCp8IUZEGAxnB8EWAEV-HP8-Pfvv1ogwAKo8Oi7n0CAPKhzXyUEeAaqJHZ_AixlQf35NWR4oqXs0-XUjKzwoNwix5r_pneqZfLZzAt-hVYKrGax2ql_0QEBsqk0Z3Bp-Z1T9pvHGaVWn2qZ_Gouz2t_-OBbgg0Pzy3yWO7f1TMrPJM4p4oiz53PhwLmH_5IfNfgBTXa5LHUf6AfI4lqkscsvsxreib3gl_CsuW7BkmK9NIAAdKa3lUpMcsFTGk8qSLfBwGeaem0luY30TLYZpHIynKa_PWF-J5LN9pEEpfTXKXUEqhw_-sHc_I8vBGGtUkMa5OYrI3_pRCjzZhSQ_JI8jh5onqGtUn0AkLayH1txGFtpJn_RZonAiwsd93Tdfmu419WCFo22z_2PZfjTvuuhQcmwUYbN4uE7dWw4fVcq-dfpgTQuEAXHfa201W6m8eyablEzw00WgQbHdxuMdOgdgm3W4RVjvkB6yWs3fQSLWnZtX4mulG_TbNrsj2TKCI9quBBlbC9OtrGSAgeFejn61AUH0NsVgm9aLPdOvHdAja3RsJY3cB9tytBRg8koBsWdU3C6h7bMgmet1nR6RWs83mUFFUR-wO5pmuvYMCaR93O7kIOVFGAxVfdBbLWO8s979_kXgzo-h2HfrToHw7BsoXNT3yt-GcuPXQIKzn4oR1AJ3ve4NBLudxiHzoaP0xClrsbIkREiiUS2NjvnKJt8Z7WTgndMdA9CUhIt_Wv5NZTAxKD2HDoMBMpEWUixzHBeovaFTwqEG6cbY8eOmzbI_SqxMouHhVwsxPwmQ71I5N-rvcJjU8xzCgpRhkpUUYCLKz2fD7gRncM9rZFL9q8QfeI7xXooYM3Jm4WA06z4zmFQ--ySuIOXfDGpFse_exh7ZpttAj_d1iiW4FBZXGsS-KxpdmoCslYh5wX8LCB-ycEm1W0bMJqhQA3ZIyUvtCHvavM6cliD-8R3kiLmibWWwSbDqs4A_DBa2jEBZPjQ_Rm5wIl5AlD-8P3jwjfqWhXseyElsM47f8dC1mKsoidWCzbvamjrolli-C7a1Z7P8mGkahhdEWMosdOKduvoG1gu0TdTwTtAt0qhkyojDPhmC0pjYg-MoRh-3e_kdA4C4oUYzo__GwIcDrAUyY0GfddemLScqvfZjJFelNHyyX80w4oyGOLDaIj7VWi-PHtDfD9iw623qNdw4NqAJuIae94XCkZgY3v626HVSrcH16F-O0CbVbQPZ64cMfDjqgd293eOwOta_rR4h8bdGcvwAyN939-6Shxy_WJAFkdVPnNPw#/s/osaka-2n3d
+PASS · 공유 웹 뷰·좋아요
+PASS · 마이페이지 렌더링
+PASS · PRO 요금제 모달
+PASS · 개인정보처리방침 모달
+PASS · 회원 탈퇴 2단계 확인 모달
+PASS · 회원 탈퇴 후 로그인 화면 복귀
+PASS · 새 일정 생성 → 타임라인 — 검증용 새 일정
+PASS · 새로고침 후 일정 유지 — localStorage 복원
+PASS · 공개 개인정보처리방침 페이지 — http://127.0.0.1:4173/privacy
+PASS · 공개 계정 삭제 안내 페이지 — http://127.0.0.1:4173/account-deletion
+PASS · v2 홈: 던져두기 카드·하단 4탭
+PASS · 공동 보관함 화면
+PASS · 던져두기 저장
+PASS · 찜한 장소로 코스 생성 — 장소 1건 표시
+PASS · 공개 코스 퍼가기 — 제주 서쪽·성산 2박 3일 렌터카 코스 (퍼옴)
+PASS · 항공편 번호 카드
+PASS · 고정 공용 정보 카드
+PASS · 후보 장소 투표 보드
+PASS · 이동 동선 지도·구간 거리
+PASS · 휴무일 자동 경고 — 샘플 성수·오사카 일정
+PASS · 당일 묶음 순서 변경
+PASS · 항공편 번호 자동완성·추가
+PASS · 포토북 압축 업로드·앨범 — 앨범 그룹 3개
+PASS · 예산 대비 지출 대시보드
+PASS · 영수증 1초 스캔 → 정산 반영
+PASS · 요약 일정표 인쇄·PDF
+PASS · PRO 페이월·데모 체험
+PASS · 공개 코스 템플릿 발행
+PASS · 데스크톱 중앙 정렬 — left 480px · width 480px
+
+=== 요약 ===
+통과 42 · 실패 0
+console errors: 4 page errors: 1 failed requests: 0
+Maps Demo Key limit reached: Your daily quota for Maps JavaScript 2D has been met. To continue without interruption and get higher limits, upgrade your account. https://console.cloud.google.com/google/maps-apis/onboard;setup=gmpDemo?project=183058174665
+Maps Demo Key limit reached: Your daily quota for Maps JavaScript 2D has been met. To continue without interruption and get higher limits, upgrade your account. https://console.cloud.google.com/google/maps-apis/onboard;setup=gmpDemo?project=183058174665
+Maps Demo Key limit reached: Your daily quota for Maps JavaScript 2D has been met. To continue without interruption and get higher limits, upgrade your account. https://console.cloud.google.com/google/maps-apis/onboard;setup=gmpDemo?project=183058174665
+Maps Demo Key limit reached: Your daily quota for Maps JavaScript 2D has been met. To continue without interruption and get higher limits, upgrade your account. https://console.cloud.google.com/google/maps-apis/onboard;setup=gmpDemo?project=183058174665
+Uncaught (in promise) TypeError: Failed to execute 'observe' on 'IntersectionObserver': parameter 1 is not of type 'Element'.

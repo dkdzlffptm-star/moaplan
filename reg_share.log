@@ -1,0 +1,47 @@
+PASS · A · Google 로그인 버튼 활성화(출시 예정 배지 없음) — Google로 계속하기
+PASS · A · Google 로그인 → 실제 OAuth 화면 리디렉션 — https://accounts.google.com/v3/signin/identifier?opparams=%253Fredirect_to%253Dhttps%25253A%25252F%25252Fdkdzlffptm-star.github.io%25252Fmoa
+PASS · A · 첫 로그인 닉네임·@아이디 설정 완료
+PASS · A · 신규 사용자 첫 화면 · 기본 샘플 일정 2개 자동 생성 — 성수동 true / 오사카 true
+PASS · A · 주최자 헤더 표기(내 일정) — 내 일정
+PASS · A · 여행 도구(항공편·숙소 정보·투표) 칩 — 항공편 추가 숙소 정보 추가 투표 만들기
+PASS · A · 390px 여행 모드 토글 잘림 없음 — 토글 right 374 / 화면 390 / scrollWidth 390
+PASS · A · 390px Day 1 타임라인 카드가 첫 화면에 노출 — 첫 카드 top 448px / 화면 844px · 카드 3개
+PASS · A · 360px 여행 모드 토글 잘림 없음 — 토글 right 344 / 화면 360 / scrollWidth 360
+PASS · A · 360px Day 1 타임라인 카드가 첫 화면에 노출 — 첫 카드 top 448px / 화면 780px
+PASS · A · 고정 공용 정보(숙소 비번) 저장 — 화면에 4821 표시 1건
+PASS · A · 공유 링크 생성 — https://dkdzlffptm-star.github.io/moaplan/#/s/osaka-2n3d-ceec6
+PASS · anon · get_plan_by_invite 응답에 숙소 비번·민감 컬럼 없음 — 키: id,kind,memo,emoji,title,currency,end_date,is_public…
+PASS · anon · plans 표 직접 조회 차단(0행) — []
+PASS · B · 비로그인 미리보기에 숙소 비번 미노출 — 숙소 비번 노출 false
+PASS · B · 공유 배지·미리보기 열림
+PASS · B · 수락 버튼 중복 없음(하단 단일 CTA) — share-accept-cta 1개
+PASS · B · 닉네임 1줄 입력칸이 1순위로 노출
+PASS · B · Google 로그인은 보조 버튼(베타 표기)
+PASS · 카톡 인앱(UA) · 닉네임 참여 안내 배너 + 닉네임 참여 가능 — 카톡에서는 구글 로그인이 막혀 있어요. 닉네임으로 바로 참여하거나, 오른쪽 위 ⋯에서 외부 브라우저로 열어 주세요.
+PASS · B · CTA 가 입력한 닉네임으로 바뀜 — 지민580320 이름으로 바로 참여
+PASS · B · 닉네임 1줄로 바로 참여(익명 로그인 자동) → 일정 진입 — plan c3022c83-38c5-468e-adf4-34514e2e5a4f
+PASS · B · 익명 세션 자동 발급 — token ok
+PASS · B · 상단 내 상태 = B 본인 — 지민580320 · 준비중
+PASS · B · 하단 함께하는 멤버에 A(주최자) 표시 · B 는 없음 — 함께하는 멤버 1명 · 실시간 반영 탭해 상태 변경 점검A562453: 준비중 약속 상태: 준비중 → 출발함 → 도착완료 · 탭해서 바꿔요 (주최자 점검A562453)
+PASS · B · 헤더 표기(공유받은 일정) — 공유받은 일정
+PASS · B · 이미 참여 중인 링크 재방문 → 일정 화면 자동 이동 — /plan/c3022c83-38c5-468e-adf4-34514e2e5a4f
+PASS · B · '내 일정'에 추가 + '공유받음' 배지 — 배지 1개
+PASS · A · 상단 내 상태 = A 본인 — 점검A562453 · 준비중 (내 이름 점검A562453)
+PASS · A · 하단 함께하는 멤버에 B(닉네임) 표시 — 함께하는 멤버 1명 · 실시간 반영 탭해 상태 변경 지민580320: 준비중 약속 상태: 준비중 → 출발함 → 도착완료 · 탭해서 바꿔요
+PASS · B → A 약속 라이브 실시간 동기화 — 지민580320: 출발함
+PASS · A → B 약속 라이브 실시간 동기화 — 지민580320 · 도착완료
+PASS · B · A 일정 제목 변경 차단 — 수정행 0 / 제목 "오사카 2박 3일 먹방 여행"
+PASS · B · 주최자 A 를 멤버에서 삭제 불가 — 삭제행 0 / 주최자 남음 1
+PASS · B · 일정 자체 삭제 불가 — 삭제행 0 / 일정 남음 1
+PASS · B · 일정 관리에 '이 일정에서 나가기'만 있고 '일정 삭제' 없음
+PASS · B · 이 일정에서 나가기 → 참여 해제(내 일정에서 사라짐) — 남은 참여행 0 · 공유받음 배지 0 · url https://dkdzlffptm-star.github.io/moaplan/
+PASS · A · B 가 나간 뒤 참여자 목록에서 사라짐 — 함께하는 멤버 지인에게 공유하면 약속 라이브에 실시간으로 표시돼요. 약속 상태: 준비중 → 출발함 → 도착완료 · 탭해서 바꿔요
+PASS · 탐색 · 공개 코스 12종 실서버 노출 — 12/12
+PASS · 실서버 모드 표시(데모 아님)
+정리: 테스트 계정 2개 삭제
+
+41 passed / 0 failed
+console errors: [
+  '[console] Maps Demo Key limit reached: Your daily quota for Maps JavaScript 2D has been met. To continue without interruption and get higher limits, upgrade your account. https://console.cloud.google.com/google/maps-apis/onboard;setup=gmpDemo?project=183058174665',
+  "[pageerror] Uncaught (in promise) TypeError: Failed to execute 'observe' on 'IntersectionObserver': parameter 1 is not of type 'Element'."
+]

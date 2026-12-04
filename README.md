@@ -7,7 +7,7 @@
 - 앱 이름: `모아플랜`
 - **웹에서 바로 체험**: <https://dkdzlffptm-star.github.io/moaplan/> (GitHub Pages 배포본)
 - 기술: React 18 + Vite + TypeScript + Tailwind CSS + dnd-kit + Supabase + Capacitor 8
-- 지금 상태: **v21.8 — 실제 사용자 여정에서 찾은 "왜 이렇지?" 5건 보완** (2026-12-04, `0.6.8`). 제목 자동 채움, 항공 일정의 대안 제거, 장거리 구간 표기, 공유 시트 위계, 보관함 여행지 힌트. v21.7의 보관함 지역 검색, v21.6의 전체 화면 지도, v21.5의 카카오맵 확대·장소명 설명 시트, v20의 도구 시트·장소 실제 사진·3단계 가이드는 그대로. Supabase 프로젝트 `moaplan`(`bjoecnlkgytzybbjbfaj`, 서울 `ap-northeast-2`, 무료 플랜)에 `schema.sql`(테이블 7개·RLS 27정책·RPC 4종)과 v9.1~v9.5 마이그레이션을 적용했고, **익명(게스트) 로그인 활성화**, Edge Function 4종(`generate-plan`·`plan-b`·`scan-receipt`·`parse-map-link`)을 배포했습니다. 출시 전 남은 일은 **Google/Kakao/Apple OAuth 설정, Play 인앱 결제(RevenueCat), 포토북 Storage 이전**입니다.
+- 지금 상태: **v21.9 — 항공편 도착 전 소프트 경고 · 해외 한국어 상호 현지 지점 매칭 · 보관함 초대 링크 ASCII 슬러그 · 도구 시트 그룹** (2026-12-04, `0.6.9`). 제목 자동 채움, 항공 일정의 대안 제거, 장거리 구간 표기, 공유 시트 위계, 보관함 여행지 힌트. v21.7의 보관함 지역 검색, v21.6의 전체 화면 지도, v21.5의 카카오맵 확대·장소명 설명 시트, v20의 도구 시트·장소 실제 사진·3단계 가이드는 그대로. Supabase 프로젝트 `moaplan`(`bjoecnlkgytzybbjbfaj`, 서울 `ap-northeast-2`, 무료 플랜)에 `schema.sql`(테이블 7개·RLS 27정책·RPC 4종)과 v9.1~v9.5 마이그레이션을 적용했고, **익명(게스트) 로그인 활성화**, Edge Function 4종(`generate-plan`·`plan-b`·`scan-receipt`·`parse-map-link`)을 배포했습니다. 출시 전 남은 일은 **Google/Kakao/Apple OAuth 설정, Play 인앱 결제(RevenueCat), 포토북 Storage 이전**입니다.
 - 최신 제미나이 개선사항 정리: [`GEMINI_UPDATES.md`](GEMINI_UPDATES.md)
 
 | 홈 | 타임라인 | N빵 정산 |
@@ -17,6 +17,29 @@
 | AI 코스 생성 | 공유 웹 뷰 | PRO 요금제 |
 | --- | --- | --- |
 | ![AI](preview_ai_result.png) | ![공유](preview_share.png) | ![PRO](preview_pro.png) |
+
+---
+
+## v21.9 · 남은 개선 4건 + 해외 검색 간헐 실패 수정 (2026-12-04, `0.6.9`)
+
+사용자 요청: "응 같이 손봐주고, 그 이후에는 현재 어플에서 불필요한 기능이 있는지 파악해서 불필요한 기능이 있다면 제거하는것에 대해서도 검토해줄래?"
+
+v21.8 보고에서 "다음에 다듬을 점"으로 남겨 둔 3건에 도구 시트 정리를 더해 반영하고, 그 과정에서 드러난 **해외 검색 간헐 실패**까지 고쳤다.
+
+| # | 사용자가 겪은 일 | 원인 | 보완 |
+| --- | --- | --- | --- |
+| 1 | 10:50 도착하는 날에 09:00 장소를 넣어도 **아무 말 없이 저장**됐다 — 공항에 닿기도 전 일정 | 항공편 도착 시각을 일정 입력과 비교하는 곳이 없었다 | 장소·메모 입력의 시간과 그날 항공편 도착·출발 시각을 견줘 **`✈️ 10:50 도착 예정이라 그 전에는 이동이 어려울 수 있어요`** 소프트 경고(저장은 막지 않음). 여행지에서 떠나는 편 이후 시간도 같은 방식(`lib/flightTiming.ts`) |
+| 2 | '오사카 맛집' 보드/일정에서 **'이치란 라멘'을 찾으면 후쿠오카 지점**이 1번, 정작 오사카 지점은 목록에 없거나 아래 | ① 이름이 하나라도 맞으면(먼 도시여도) 이름 변환을 건너뛰어, 도톤보리 지점을 찾지 못했다 ② 번역 질의가 `Ichiran Dotonbori Shop Osaka` 같은 긴 지점명뿐이라 Photon 이 못 찾았다 ③ 정렬이 이름 일치 여부만 보고 **거리를 보지 않았다** | ① 목적지 120km 안의 이름 일치만 인정 ② 체인 이름+도시 질의(`Ichiran Osaka`)를 먼저 보내고 ③ 이름 일치끼리는 **목적지에서 가까운 순**으로. 번역된 브랜드 결과는 점수에 미리 반영해 목록 밖으로 잘리지 않게 (`lib/overseasSearch.ts`) |
+| 3 | 보관함 초대 링크가 `#/stash?board=%EC%98%A4%EC%82%AC%EC%B9%B4...` 처럼 길고 지저분 | 슬러그가 한글을 그대로 담아 퍼센트 인코딩됐다 | 한글을 로마자로 옮긴 **ASCII 슬러그**(`오사카 맛집` → `osaka-matjip-9f2c`). 기존 한글 슬러그 보드는 그대로 열린다(조회 방식 불변) (`lib/format.ts` `slugifyAscii`) |
+| 4 | 도구(⋯) 시트가 14줄 평면 목록 — 여행 준비와 일정 관리가 섞여 있었다 | 그룹 구분이 없었다 | **여행 준비·공유 / 일정 관리 / 도움말·정리** 3그룹으로 구분(항목·동작은 그대로). 빈 일정 첫 화면은 `첫 장소 추가`가 스크롤 없이 보이는 것을 실측 확인(y=372) |
+| 5 | (과정에서 발견) '이치란'이 **어떤 날은 나오고 어떤 날은 안 나왔다** | Photon 호출이 1.1초 간격으로 줄을 서는데 **타임아웃이 호출 시점부터** 돌아, 뒤에 선 질의가 요청도 못 보내고 끊겼다 | 타임아웃을 **실제 요청 시점**부터 세게 바꾸고, 이름 변환·브랜드 질의를 한 번 더 시도(`lib/photon.ts`, `lib/overseasSearch.ts`). 질의는 4개로 줄이고 Nominatim 은 앞의 2개에만(`lib/overseasSearch.ts`) |
+
+- 새 파일: `scripts/v219-check.mjs`(라이브·로컬 390×844 실측 14항목), `scripts/_probe-ichiran.mjs`(검색 순서 전후 비교 프로브), `lib/flightTiming.ts`.
+- 실측(라이브): `verify:v219` **14/14** — 09:00 장소에 도착 전 경고 + 저장 성공 / 12:30 은 경고 없음 / `이치란 라멘` 1번이 오사카 지점 / 초대 링크 `#/stash?board=osaka-matjip-xxxx` / 도구 3그룹 / 빈 일정 첫 화면.
+- 회귀: 라이브 `verify:v218` **10/10** · `verify:v217` **12/12** · `verify:v216` **22/22** · `verify:v215` **30/30** · 공동보관함 초대 **18/18**(새 ASCII 슬러그로 A→B 수락·서로 담기까지), 로컬 `verify:share` **41/41**, 데모 `verify:ui` **42/42** · `verify:qa` **49/49** (실패 0).
+- 대표 스크린샷: `v219_02_flight_warning.png`(도착 전 경고), `v219_03_no_warning.png`(12:30 경고 없음), `v219_04_ichiran_search.png`(이치란 도톤보리 1번), `v219_06_stash_ascii_link.png`(짧은 초대 링크), `v219_05_tools_grouped.png`(도구 3그룹), `v219_07_empty_first_screen.png`(빈 일정 첫 화면), 전후 비교 `ichiran_before.json` · `ichiran_probe.json`.
+- DB 정리: 실측 후 테스트 게스트 계정 전부 삭제 — `auth.users` 2 · `public.users` 2, 보호 계정(`박성우`, 게스트 `6e6744d7`)만 남김. 보호 계정 데이터 그대로(`plans` 5 · `stash_items` 9 · `stash_boards` 1).
+- **불필요·중복 기능 정리 검토**: [`gemini_feature_pruning_review.md`](gemini_feature_pruning_review.md) — 제미나이 2회 감사 + 코드 대조. 요약: ①바로 정리 가능 6건(도구 시트 중복 5줄 + 홈 보관함 타일) ②통합 권장 5건(공유 시트 '공개' 3종 등) ③유지 권장 9건(공동보관함·정산·해외 검색·항공편·투표·기사님 화면·오프라인 팩·포토북·백업). **코드는 지우지 않았다** — 사용자가 고르면 반영.
 
 ---
 

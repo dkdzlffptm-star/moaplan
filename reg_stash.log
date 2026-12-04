@@ -1,0 +1,13 @@
+local dist server on http://127.0.0.1:4199
+FAIL · A 게스트 로그인
+
+=== 공동보관함 초대 실측 === 통과 0 · 실패 1
+[A] Failed to load module script: Expected a JavaScript-or-Wasm module script but the server responded with a MIME type of "text/html". Strict MIME type checking is enforced for module scripts per HTML spec.
+FATAL locator.click: Timeout 20000ms exceeded.
+Call log:
+  - waiting for getByRole('button', { name: /새 보드/ }).first()
+
+    at main (/workspace/work/moaplan/scripts/verify-stash-invite.mjs:137:59) {
+  log: [ "  - waiting for getByRole('button', { name: /새 보드/ }).first()" ],
+  name: 'TimeoutError'
+}

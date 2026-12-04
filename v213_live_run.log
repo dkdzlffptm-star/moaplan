@@ -1,0 +1,56 @@
+PASS · 0 게스트 진입 — https://dkdzlffptm-star.github.io/moaplan
+PASS · N1 빠른 시작 3종 유지(오늘·이번 주말·2박 3일)
+PASS · N2 목적지 구분 — 미정·국내·해외 3택 — 3개
+PASS · N3 미정일 때는 도시 칩·항공편 영역이 숨겨짐
+PASS · N4 미정 — 목적지 없이 바로 생성(목적지 미정 · KRW · 환율 바 없음) — {"destination":"","currency":"KRW"}
+PASS · D1 국내 칩 — 서울·부산·제주·강릉 — [true,true,true,true]
+PASS · D2 국내(제주) — 요약에 제주 + ₩ KRW — 🇰🇷 제주
+·
+₩ KRW
+·
+도착 공항 CJU
+지우기
+PASS · D3 국내 — 항공편 영역은 숨김
+PASS · D4 국내 생성 — 목적지 "제주" · 통화 KRW — {"destination":"제주","currency":"KRW"}
+PASS · D5a 국내 Day 에 장소 추가(지도 확인용)
+PASS · D5 국내 지도 — 국내 범위(카카오맵 선택 가능) — scope=domestic kakao=1
+PASS · O1 해외 칩 — 오사카·도쿄·후쿠오카·다낭·방콕·타이베이·뉴욕·파리 — [true,true,true,true,true,true,true,true]
+PASS · O2 해외(오사카) — 요약에 일본 오사카 · ¥ JPY · 도착 공항 KIX · 기사님 日本語 — 🇯🇵 일본 오사카
+·
+¥ JPY
+·
+도착 공항 KIX
+·
+기사님 화면 日本語
+지우기
+PASS · O3 해외 — 항공편 함께 넣기 토글 노출
+PASS · O4 항공편 펼치면 도착 공항이 목적지 공항으로 미리 채워짐 — KIX 간사이국제공항
+PASS · O5 편명 조회 — 출발·도착 공항/시간 자동 입력 — ICN 인천 T2 09:00 → KIX 간사이 T1 10:50
+PASS · O6 해외 생성 — 목적지 "일본 오사카" 저장 — 오사카 검증 12.5 (토) · 당일 일본 오사카 · 내 일정 지금 상태 여행 모드 ☀️ 10° 맑음 오사카 ¥ 1 JPY = 9.4원 전체 1일 한눈에 Day 1 12.5 (토) · 2 일괄 장소 2곳 · 예상 0원 남은 예산 80만원 항공편 번호 
+PASS · O7 해외 생성 — 환율 바가 JPY(1 JPY = 9.4원) — 1 JPY = 9.4원
+PASS · O8 항공편 카드 저장
+PASS · O9 출발·도착 공항 일정 자동 추가 — ["인천 인천국제공항 출발","오사카 간사이국제공항 도착"]
+PASS · O10 공항 일정이 시간순(출발 → 도착)으로 배치 — {"depIdx":0,"arrIdx":1,"first":"09:00 1 이동 자유 핀 0 인천 인천국제공항 출발 인천국제공항 (I"}
+PASS · O11 기사님 화면 기본 언어가 일본어(ja)로 저장 — ja
+PASS · O12 해외 지도 — 카카오맵 탭 숨김(구글/기본 지도) — scope=overseas
+PASS · O13 해외 일정 장소 검색 — "도톤보리"가 해외 결과로 표시(목적지 오사카 연동) — 6건 · 오사카 검증 12.5 (토) · 당일 일본 오사카 · 내 일정 지금 상태 여행 모드 ☀️ 10° 맑음 오사카 ¥ 1 JPY = 9.4원 전체 1일 한눈에 Day 1 12.5 (토) · 2 일괄 장소 2곳 · 예상 0원 남은 예산 80만원 항공편 번호 카드 (1) + 편명 번호로 추가 출
+PASS · S1 직접 입력 "다낭" — 나라·도시 추천 표시 — 1건
+PASS · S2 추천 선택 — 베트남 다낭 · VND — 🇻🇳 베트남 다낭
+·
+₫ VND
+·
+도착 공항 DAD
+·
+기사님 화면 Tiếng Việt
+지우기
+PASS · S3 직접 입력 "프라하" — 체코 프라하 · CZK — 🇨🇿 체코 프라하
+·
+Kč CZK
+·
+기사님 화면 English
+지우기
+PASS · Q1 빠른 시작(오늘) 1탭 생성 유지 — https://dkdzlffptm-star.github.io/moaplan/#/plan/8e2eebdd-2335-43a4-9f69-cd852d2df6f7
+게스트 계정 삭제: HTTP 204
+
+=== v21.3 새 일정 나라·도시·항공편 실측 (live) === 통과 28 · 실패 0 · 콘솔에러 1
+Maps Demo Key limit reached: Your daily quota for Maps JavaScript 2D has been met. To continue without interruption and get higher limits, upgrade your account. https://console.cloud.google.com/google/maps-apis/onboard;setup=gmpDemo?project=183058174665

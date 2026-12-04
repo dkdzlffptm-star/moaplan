@@ -1,5 +1,5 @@
 {
- "at": "2026-12-04T12:07:02.749Z",
+ "at": "2026-12-04T13:17:32.491Z",
  "base": "https://dkdzlffptm-star.github.io/moaplan",
  "live": true,
  "results": [
@@ -16,7 +16,7 @@
   {
    "step": "1b 제목을 그대로 두고 만들기 → 일정 생성",
    "ok": true,
-   "detail": "https://dkdzlffptm-star.github.io/moaplan/#/plan/93d57ade-d17c-480b-a36d-48075027119d"
+   "detail": "https://dkdzlffptm-star.github.io/moaplan/#/plan/03541e5e-7b09-4b47-bccd-ec34b7e8d0f2"
   },
   {
    "step": "2 항공편·공항 카드에 대안 버튼 없음",
@@ -51,7 +51,7 @@
   {
    "step": "5b 오사카 근처 이치란 결과가 함께 나온다",
    "ok": true,
-   "detail": "4건 · 🍜Ramen Kiou Hankyu Higashidori, Kita Wa / 🍜Ramen 辻 鎗屋町通, Chūō Ward, Osaka, Osaka  / 🍜Ramen Yashichi Shin Midou Suji Street, / 🍜RAMEN HOUSE SAIKA Uemachi Suji Street,"
+   "detail": "5건 · 🍜Ichiran Ramen Soemoncho, Chūō Ward, Os / 📸Ichiran Ichiran, National Highway Rout / 📸Ichiran Ichiran, 八幡南山106-3, National H / 🍜Ramen Kiou Hankyu Higashidori, Kita Wa / 🍜Ramen 辻 鎗屋町通, Chūō Ward, Osaka, Osaka "
   }
  ],
  "shots": [
