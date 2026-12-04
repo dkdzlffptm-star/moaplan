@@ -40,7 +40,8 @@
     "audit:app2": "node scripts/audit-app2.mjs",
     "verify:v215": "node scripts/v215-kakao-map-stash-check.mjs",
     "verify:v216": "node scripts/v216-place-full-map-check.mjs",
-    "verify:v217": "node scripts/v217-stash-region-search-check.mjs"
+    "verify:v217": "node scripts/v217-stash-region-search-check.mjs",
+    "verify:v218": "node scripts/v218-check.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.6.3",
