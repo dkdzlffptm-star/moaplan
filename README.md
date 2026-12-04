@@ -36,7 +36,7 @@
 
 - 새 파일: `scripts/v218-check.mjs`(라이브·로컬 390×844 실측 10항목), `scripts/v218-journey.mjs`(2계정 여정 주행 — 불편 기록·스크린샷), 감사 프롬프트·결과 `.v218_gemini_prompt.md` · `.v218_gemini_review1.md`.
 - 실측(로컬 dist): `v218-check` **10/10** — 제목 자동 채움(`오사카 2박 3일`)·제목 없이 생성, 항공 카드 대안 0개, 1000분+ 구간 0건, 항공 출발↔도착 구간 0개, 발행 버튼 보조 스타일, 보드 힌트 표시 + 오사카 결과 표시.
-- 대표 스크린샷: `v218_journey_02b_newplan_manual.png`(목적지·항공편 폼), `v218_journey_05b_submit_no_title.png`(제목 없이 눌렀을 때), `v218_journey_08_timeline_two.png`(타임라인·구간), `v218_journey_10_planb.png`(공항 카드에 붙던 대안), `v218_journey_14_tools.png`, `v218_journey_27b_a_after_reload.png`(동행이 담은 장소 2개), `v218_journey_30_share_sheet.png`(공유 시트 위계), `v218_v218_title_autofilled.png` · `v218_stash_osaka_hint.png`(보완 후).
+- 대표 스크린샷: `v218_journey_02b_newplan_manual.png`(목적지·항공편 폼), `v218_journey_05b_submit_no_title.png`(제목 없이 눌렀을 때), `v218_journey_08_timeline_two.png`(타임라인·구간), `v218_journey_10_planb.png`(공항 카드에 붙던 대안), `v218_journey_14_tools.png`, `v218_journey_27b_a_after_reload.png`(동행이 담은 장소 2개), `v218_journey_30_share_sheet.png`(공유 시트 위계), `v218_title_autofilled.png` · `v218_stash_osaka_hint.png` · `v218_share_sheet.png`(보완 후).
 - 남은 것: '이치란'처럼 **한국어 상호 → 현지 지점** 변환은 아직 완벽하지 않다(오사카 근처 결과는 나오지만 정확한 지점이 항상 1순위는 아님). 항공편 도착 전 시각에 장소를 넣어도 **경고가 없다** — 다음 라운드 후보.
 
 ---

@@ -99,7 +99,7 @@ try {
   await page.waitForTimeout(900);
   const titleValue = await page.locator('#plan-title').inputValue().catch(() => '');
   rec('1a 목적지를 고르면 제목이 자동으로 채워진다', /오사카/.test(titleValue), `제목="${titleValue}"`);
-  await shot('v218_title_autofilled');
+  await shot('title_autofilled');
   await page.getByTestId('newplan-submit').click({ timeout: 15000 });
   const deadline = Date.now() + 45000;
   let made = false;
@@ -116,7 +116,7 @@ try {
     await page.waitForTimeout(600);
   }
   const planBody = await bodyText();
-  await shot('v218_plan_created');
+  await shot('plan_created');
 
   // ---------- 2. 항공편·공항 항목에 '대안' 없음 ----------
   await page.getByTestId('timeline-add-place').click({ timeout: 20000 }).catch(() => undefined);
@@ -162,7 +162,7 @@ try {
     return gaps.filter((g) => /인천|간사이/.test(g.parentElement?.textContent ?? '')).length;
   });
   rec('3b 같은 항공편 출발↔도착 사이에 구간 표시 없음', depArrSameFlight === 0, `공항 사이 구간 ${depArrSameFlight}개`);
-  await shot('v218_route_gap');
+  await shot('route_gap');
   // 열린 시트·오버레이를 모두 닫은 뒤 공유로 간다.
   for (let i = 0; i < 3; i += 1) {
     if ((await page.getByRole('dialog').count()) === 0) break;
@@ -173,7 +173,7 @@ try {
   // ---------- 4. 공유 시트 위계 ----------
   await page.getByTestId('plan-share').click({ timeout: 15000 });
   await page.waitForTimeout(1500);
-  await shot('v218_share_sheet');
+  await shot('share_sheet');
   const publish = page.getByTestId('publish-preview-open');
   const publishClass = (await publish.getAttribute('class').catch(() => '')) ?? '';
   rec('4a 공개 발행은 보조 버튼(테두리·흰 바탕)', /border/.test(publishClass) && !/btn-primary/.test(publishClass), publishClass.slice(0, 80));
@@ -210,11 +210,11 @@ try {
   );
   const osakaRow = rows.find((r) => /오사카|Osaka|大阪|도톤보리|난바|신사이바시/.test(r.text));
   rec('5b 오사카 근처 이치란 결과가 함께 나온다', Boolean(osakaRow), `${rows.length}건 · ${rows.map((r) => r.text.slice(0, 40)).join(' / ')}`);
-  await shot('v218_stash_osaka_hint');
+  await shot('stash_osaka_hint');
   void planBody;
 } catch (error) {
   rec('중단', false, String(error && error.message ? error.message : error));
-  await shot('v218_fail');
+  await shot('fail');
 } finally {
   const file = path.join(ROOT, `v218-verification${LIVE ? '-live' : ''}.json`);
   writeFileSync(file, JSON.stringify({ at: new Date().toISOString(), base: BASE, live: LIVE, results, shots, consoleErrors: [...new Set(consoleErrors)].slice(0, 20) }, null, 1));

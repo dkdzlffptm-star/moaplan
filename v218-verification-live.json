@@ -1,0 +1,65 @@
+{
+ "at": "2026-12-04T11:48:36.904Z",
+ "base": "https://dkdzlffptm-star.github.io/moaplan",
+ "live": true,
+ "results": [
+  {
+   "step": "로그인",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "1a 목적지를 고르면 제목이 자동으로 채워진다",
+   "ok": true,
+   "detail": "제목=\"오사카 2박 3일\""
+  },
+  {
+   "step": "1b 제목을 그대로 두고 만들기 → 일정 생성",
+   "ok": true,
+   "detail": "https://dkdzlffptm-star.github.io/moaplan/#/plan/0fa61222-c818-4e7f-a5a3-cfc1c452b92b"
+  },
+  {
+   "step": "2 항공편·공항 카드에 대안 버튼 없음",
+   "ok": true,
+   "detail": "대안 있는 항공 카드 0개"
+  },
+  {
+   "step": "3a 구간에 비현실적인 시간(대중교통 1000분+) 없음",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "3b 같은 항공편 출발↔도착 사이에 구간 표시 없음",
+   "ok": true,
+   "detail": "공항 사이 구간 0개"
+  },
+  {
+   "step": "4a 공개 발행은 보조 버튼(테두리·흰 바탕)",
+   "ok": true,
+   "detail": "mt-2 w-full rounded-xl border border-[#DDE3EA] bg-white py-2.5 text-[12px] font-"
+  },
+  {
+   "step": "4b 링크 공유(카톡·문자)는 주 버튼",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "5a 보드 여행지 힌트 표시(오사카 근처 우선)",
+   "ok": true,
+   "detail": "오사카 근저를 먼저 보여 드려요"
+  },
+  {
+   "step": "5b 오사카 근처 이치란 결과가 함께 나온다",
+   "ok": true,
+   "detail": "4건 · 🍜Ramen Kiou Hankyu Higashidori, Kita Wa / 🍜Ramen 辻 鎗屋町通, Chūō Ward, Osaka, Osaka  / 🍜Ramen Yashichi Shin Midou Suji Street, / 🍜RAMEN HOUSE SAIKA Uemachi Suji Street,"
+  }
+ ],
+ "shots": [
+  "/workspace/work/moaplan/v218_v218_title_autofilled.png",
+  "/workspace/work/moaplan/v218_v218_plan_created.png",
+  "/workspace/work/moaplan/v218_v218_route_gap.png",
+  "/workspace/work/moaplan/v218_v218_share_sheet.png",
+  "/workspace/work/moaplan/v218_v218_stash_osaka_hint.png"
+ ],
+ "consoleErrors": []
+}

@@ -1,0 +1,64 @@
+{
+ "at": "2026-12-04T10:44:26.239Z",
+ "base": "https://dkdzlffptm-star.github.io/moaplan",
+ "part": "1",
+ "results": [
+  {
+   "step": "A1 게스트 로그인",
+   "ok": true,
+   "detail": "profile"
+  },
+  {
+   "step": "A2 새 일정 시트 — 빠른 시작 3종",
+   "ok": true,
+   "detail": "빠른 시작 3개"
+  },
+  {
+   "step": "A3 직접 만들기 → 목적지 영역",
+   "ok": true,
+   "detail": "목적지 y=554"
+  },
+  {
+   "step": "A4 해외(오사카) 선택 → 통화·공항·기사님 언어 요약",
+   "ok": true,
+   "detail": "🇯🇵 일본 오사카 · ¥ JPY · 도착 공항 KIX · 기사님 화면 日本語 지우기"
+  },
+  {
+   "step": "A5 항공편 편명 조회 → 공항 자동 채움",
+   "ok": true,
+   "detail": "출발=ICN 인천 T2"
+  },
+  {
+   "step": "A5b 여행 일정 생성까지 탭 수",
+   "ok": true,
+   "detail": "5탭 (새 일정→직접 만들기→해외→오사카→항공편→만들기)"
+  },
+  {
+   "step": "A6 일정 생성",
+   "ok": false,
+   "detail": "https://dkdzlffptm-star.github.io/moaplan/"
+  },
+  {
+   "step": "A7 빈 일정 — 장소 추가 진입점",
+   "ok": false,
+   "detail": "장소추가 y=null · AI채우기 y=null"
+  },
+  {
+   "step": "PART1 중단",
+   "ok": false,
+   "detail": "보이지 않음: 장소 추가"
+  }
+ ],
+ "frictions": [],
+ "shots": [
+  "/workspace/work/moaplan/v218_journey_01_home.png",
+  "/workspace/work/moaplan/v218_journey_02_newplan_top.png",
+  "/workspace/work/moaplan/v218_journey_02b_newplan_manual.png",
+  "/workspace/work/moaplan/v218_journey_03_newplan_overseas.png",
+  "/workspace/work/moaplan/v218_journey_04_newplan_summary.png",
+  "/workspace/work/moaplan/v218_journey_05_newplan_flight.png",
+  "/workspace/work/moaplan/v218_journey_06_plan_empty.png",
+  "/workspace/work/moaplan/v218_journey_fail.png"
+ ],
+ "consoleErrors": []
+}

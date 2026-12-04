@@ -1,6 +1,6 @@
 {
- "at": "2026-12-04T09:57:59.318Z",
- "base": "http://127.0.0.1:4199",
+ "at": "2026-12-04T11:54:35.362Z",
+ "base": "https://dkdzlffptm-star.github.io/moaplan",
  "results": [
   {
    "step": "게스트 로그인",
@@ -75,7 +75,7 @@
   {
    "step": "지도 시트 검색 결과 + 담기 버튼",
    "ok": true,
-   "detail": "결과 10 · 담기 8 · 담김 2"
+   "detail": "결과 11 · 담기 9 · 담김 2"
   },
   {
    "step": "지도 시트에서 1탭 담기",
@@ -85,7 +85,7 @@
   {
    "step": "지도 핀 1탭 저장",
    "ok": true,
-   "detail": "공동 장소 보관함 마음에 든 맛집·릴스 장소를 함께 모아두고 코스로 조합 지도에서 담기 장소 담기 🔒 빠른보드200197 + 새 보드 빠른보드200197·멤버: 빠른200197 보드 초대 전체 37.56662 성동구 기타 보관함 지도 핀 4개 지도에서 추가 접기 지 서 대 어 + − "
+   "detail": "공동 장소 보관함 마음에 든 맛집·릴스 장소를 함께 모아두고 코스로 조합 지도에서 담기 장소 담기 🔒 빠른보드196335 + 새 보드 빠른보드196335·멤버: 빠른196335 보드 초대 전체 37.56650 성동구 기타 보관함 지도 핀 4개 지도에서 추가 접기 지 서 대 어 + − "
   },
   {
    "step": "좋아요 동작",
@@ -95,12 +95,12 @@
   {
    "step": "보드 초대 링크 열림",
    "ok": true,
-   "detail": "http://127.0.0.1:4199/#/stash?board=%EB%B9%A0%EB%A5%B8%EB%B3%B4%EB%93%9C200197-lgse"
+   "detail": "https://dkdzlffptm-star.github.io/moaplan/#/stash?board=%EB%B9%A0%EB%A5%B8%EB%B3%B4%EB%93%9C196335-8qzi"
   },
   {
    "step": "선택한 장소로 코스 만들기",
    "ok": true,
-   "detail": "http://127.0.0.1:4199/#/plan/e53fd189-e7cd-453b-a08d-c237b7f6c5e0"
+   "detail": "https://dkdzlffptm-star.github.io/moaplan/#/plan/e4ab3fd5-e809-4c5d-a082-ee67a7ed7b2c"
   }
  ],
  "consoleErrors": [

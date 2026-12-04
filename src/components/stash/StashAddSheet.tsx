@@ -200,7 +200,16 @@ export function StashAddSheet({
       return tokens.some((token) => name.includes(token.toLowerCase())) ? 1 : 0;
     };
     const rank = (row: QuickRow) => (nameHit(row) && nearHint(row) ? 3 : nearHint(row) ? 2 : nameHit(row) ? 1 : 0);
-    const ordered = [...remote].sort((a, b) => rank(b) - rank(a) || regionScore(b) - regionScore(a));
+    // 여행지 힌트가 있는데 150km 넘게 떨어진 결과(예: 오사카 보드의 창원 라멘집)는 목록에서 뺀다.
+    const inScope = (row: QuickRow) => {
+      if (!hint || row.lat == null || row.lng == null) return true;
+      const dy = (row.lat - hint.lat) * 111;
+      const dx = (row.lng - hint.lng) * 88;
+      return Math.sqrt(dx * dx + dy * dy) <= 150;
+    };
+    const ordered = [...remote]
+      .filter(inScope)
+      .sort((a, b) => rank(b) - rank(a) || regionScore(b) - regionScore(a));
     for (const row of ordered) {
       const dup = merged.some((kept) => isSamePlace(kept, row));
       if (!dup) merged.push(row);

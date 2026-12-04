@@ -1,0 +1,27 @@
+{
+ "at": "2026-12-04T10:35:08.491Z",
+ "base": "https://dkdzlffptm-star.github.io/moaplan",
+ "part": "1",
+ "results": [
+  {
+   "step": "A1 게스트 로그인",
+   "ok": true,
+   "detail": "profile"
+  },
+  {
+   "step": "PART1 중단",
+   "ok": false,
+   "detail": "locator.click: Timeout 15000ms exceeded.\nCall log:\n  - waiting for getByTestId('home-new-plan').first()\n    - locator resolved to <button type=\"button\" data-testid=\"home-new-plan\" class=\"pointer-events-auto flex items-center gap-1.5 rounded-full bg-brand px-4 py-3.5 text-[14.5px] font-bold text-white shadow-fab transition-transform active:scale-[0.97]\">…</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stab"
+  }
+ ],
+ "frictions": [],
+ "shots": [
+  "/workspace/work/moaplan/v218_journey_01_home.png",
+  "/workspace/work/moaplan/v218_journey_fail.png"
+ ],
+ "consoleErrors": [
+  "Access to fetch at 'https://bjoecnlkgytzybbjbfaj.supabase.co/rest/v1/users?select=name&id=eq.7b12d17a-f6f7-4e95-b911-0b1c1f64587d' from origin 'https://dkdzlffptm-star.github.io' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
+  "Access to fetch at 'https://bjoecnlkgytzybbjbfaj.supabase.co/rest/v1/rpc/check_profile_available' from origin 'https://dkdzlffptm-star.github.io' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
+  "Access to fetch at 'https://bjoecnlkgytzybbjbfaj.supabase.co/rest/v1/plan_members?select=plan_id&user_id=eq.7b12d17a-f6f7-4e95-b911-0b1c1f64587d' from origin 'https://dkdzlffptm-star.github.io' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resou"
+ ]
+}

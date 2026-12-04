@@ -1,0 +1,28 @@
+{
+ "at": "2026-12-04T10:50:47.802Z",
+ "base": "https://dkdzlffptm-star.github.io/moaplan",
+ "part": "2",
+ "results": [
+  {
+   "step": "C0 두 계정 로그인",
+   "ok": true,
+   "detail": "A=profile B=home"
+  },
+  {
+   "step": "C1 보드 생성 + 초대 링크 노출",
+   "ok": true,
+   "detail": "https://dkdzlffptm-star.github.io/moaplan/#/stash?board=%EC%98%A4%EC%82%AC%EC%B9%B4-%EB%A7%9B%EC%A7%91-345375-wt2b"
+  },
+  {
+   "step": "PART2 중단",
+   "ok": false,
+   "detail": "locator.waitFor: Timeout 12000ms exceeded.\nCall log:\n  - waiting for getByTestId('stash-add-search') to be visible\n"
+  }
+ ],
+ "frictions": [],
+ "shots": [
+  "/workspace/work/moaplan/v218_journey_20_stash_board.png",
+  "/workspace/work/moaplan/v218_journey_21_stash_invite.png"
+ ],
+ "consoleErrors": []
+}

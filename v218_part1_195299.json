@@ -1,0 +1,95 @@
+{
+ "planUrl": "https://dkdzlffptm-star.github.io/moaplan/#/plan/144bab17-a7b1-42fa-a738-7eaf6818c8b4",
+ "results": [
+  {
+   "step": "A1 게스트 로그인",
+   "ok": true,
+   "detail": "profile"
+  },
+  {
+   "step": "A2 새 일정 시트 — 빠른 시작 3종",
+   "ok": true,
+   "detail": "빠른 시작 3개"
+  },
+  {
+   "step": "A3 직접 만들기 → 목적지 영역",
+   "ok": true,
+   "detail": "목적지 y=554"
+  },
+  {
+   "step": "A4 해외(오사카) 선택 → 통화·공항·기사님 언어 요약",
+   "ok": true,
+   "detail": "🇯🇵 일본 오사카 · ¥ JPY · 도착 공항 KIX · 기사님 화면 日本語 지우기"
+  },
+  {
+   "step": "A5 항공편 편명 조회 → 공항 자동 채움",
+   "ok": true,
+   "detail": "출발=ICN 인천 T2"
+  },
+  {
+   "step": "A5c 제목 없이 만들기 — 막힘 확인",
+   "ok": false,
+   "detail": "제목을 입력해 주세요 토스트 · 화면 유지"
+  },
+  {
+   "step": "A5b 여행 일정 생성까지 탭 수",
+   "ok": true,
+   "detail": "6탭 (새 일정→직접 만들기→해외→오사카→항공편→만들기)"
+  },
+  {
+   "step": "A6 일정 생성",
+   "ok": true,
+   "detail": "https://dkdzlffptm-star.github.io/moaplan/#/plan/144bab17-a7b1-42fa-a738-7eaf6818c8b4"
+  },
+  {
+   "step": "A7 빈 일정 — 장소 추가 진입점",
+   "ok": true,
+   "detail": "장소추가 y=1272 · AI채우기 y=null"
+  },
+  {
+   "step": "A7b 항공편 카드가 1일차에 자동 배치",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "B1 장소 검색·추가(오사카성)",
+   "ok": true,
+   "detail": "오사카성 Osaka Castle · 일본 오사카부 오사카시 주오구에 위치한 성 선택"
+  },
+  {
+   "step": "B2 두 번째 장소(도톤보리)",
+   "ok": true,
+   "detail": "지도 위치 도톤보리 교 Dōtonbori Bridge 선택"
+  },
+  {
+   "step": "B3 구간 거리·길찾기 표시",
+   "ok": true,
+   "detail": "872.3km · 대중교통 약 3489분 길찾기"
+  },
+  {
+   "step": "B4 플랜B 시트",
+   "ok": true,
+   "detail": "오사카 먹방 여행 12.5 (토) · 당일 일본 오사카 · 내 일정 지금 상태 여행 모드 ☀️ 11° 맑음 오사카 ¥ 1 JPY = 9.4원 전체 1일 한눈에 Day 1 12.5 (토) · 4 일괄 장소 4곳 · 예"
+  },
+  {
+   "step": "B5 코멘트 남기기",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "B6 카드에서 지도 보기",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "B7 전체표",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "B8 도구 시트",
+   "ok": true,
+   "detail": "오사카 먹방 여행 12.5 (토) · 당일 일본 오사카 · 내 일정 지금 상태 여행 모드 ☀️ 11° 맑음 오사카 ¥ 1 JPY = 9.4원 전체 1일 한눈에 Day 1 12.5 (토) · 4 일괄 1일 · 4곳 누르면 그 날로 이동 Day 1 12.5 (토) 4개 09:00 인천 인천"
+  }
+ ]
+}

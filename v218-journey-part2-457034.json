@@ -1,0 +1,61 @@
+{
+ "at": "2026-12-04T10:53:32.490Z",
+ "base": "https://dkdzlffptm-star.github.io/moaplan",
+ "part": "2",
+ "results": [
+  {
+   "step": "C0 두 계정 로그인",
+   "ok": true,
+   "detail": "A=profile B=profile"
+  },
+  {
+   "step": "C1 보드 생성 + 초대 링크 노출",
+   "ok": true,
+   "detail": "https://dkdzlffptm-star.github.io/moaplan/#/stash?board=%EC%98%A4%EC%82%AC%EC%B9%B4-%EB%A7%9B%EC%A7%91-457034-w13u"
+  },
+  {
+   "step": "C2 보관함 장소 검색",
+   "ok": true,
+   "detail": "1건"
+  },
+  {
+   "step": "C3 B 초대 수락 → 보드 열람",
+   "ok": true,
+   "detail": "공동 장소 보관함 마음에 든 맛집·릴스 장소를 함께 모아두고 코스로 조합 지도에서 담기 장소 담기 👥 오사카 맛집 457034 + 새 보드 오사카 맛집 457034·멤버: 여행가457034, 동행457034 나가기 보드 초대 전체 창원 보관함 지도 "
+  },
+  {
+   "step": "C4 B가 장소 담기",
+   "ok": true,
+   "detail": "5건"
+  },
+  {
+   "step": "C5 A 화면에 B의 장소 실시간 표시",
+   "ok": false,
+   "detail": "공동 장소 보관함 마음에 든 맛집·릴스 장소를 함께 모아두고 코스로 조합 지도에서 담기 장소 담기 👥 오사카 맛집 457034 + 새 보드 오사카 맛집 457034·멤버: 여행가457034, 동행457034 보드 초대 전체 Chūō 창원 보관함 지도 핀 2개 지도에서 추가 접기 D 수"
+  },
+  {
+   "step": "C6 보관함 카드 상호작용",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "PART2 중단",
+   "ok": false,
+   "detail": "보이지 않음: 공유"
+  }
+ ],
+ "frictions": [],
+ "shots": [
+  "/workspace/work/moaplan/v218_journey_20_stash_board.png",
+  "/workspace/work/moaplan/v218_journey_21_stash_invite.png",
+  "/workspace/work/moaplan/v218_journey_22_stash_search.png",
+  "/workspace/work/moaplan/v218_journey_23_stash_detail.png",
+  "/workspace/work/moaplan/v218_journey_24_b_invite.png",
+  "/workspace/work/moaplan/v218_journey_25_b_joined.png",
+  "/workspace/work/moaplan/v218_journey_26_b_added.png",
+  "/workspace/work/moaplan/v218_journey_27_a_realtime.png",
+  "/workspace/work/moaplan/v218_journey_28_stash_card.png",
+  "/workspace/work/moaplan/v218_journey_29_plan_for_share.png"
+ ],
+ "consoleErrors": []
+}
