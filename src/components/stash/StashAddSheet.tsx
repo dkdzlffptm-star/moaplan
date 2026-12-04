@@ -4,7 +4,7 @@ import { Sheet } from '../ui/Sheet';
 import { useToast } from '../ui/Toast';
 import { db } from '../../services/db';
 import { searchPlaces } from '../../data/places';
-import { searchKakao, type KakaoResult } from '../../lib/geocode';
+import { isSamePlace, searchKakaoRelaxed, type KakaoResult } from '../../lib/geocode';
 import { searchOverseasPlaces, type OverseasHit } from '../../lib/overseasSearch';
 import { guessCategory } from '../../lib/placeCategory';
 import { regionFromAddress } from '../../lib/region';
@@ -111,7 +111,11 @@ export function StashAddSheet({
     [query],
   );
 
-  // 검색어가 바뀌면 카카오(국내) → 해외 소스(Photon·OSM·Wikidata) 순으로 찾는다.
+  /**
+   * 검색어가 바뀌면 카카오(국내) → 해외 소스(Photon·OSM·Wikidata) 순으로 찾는다.
+   * 카카오가 0건이면 '서대문구 나오스시'처럼 지역명이 붙은 질의에서 지역명을 떼어 한 번 더 찾는다
+   * (`searchKakaoRelaxed`) — 같은 상호의 다른 지역 장소도 함께 보여 준다.
+   */
   useEffect(() => {
     const q = query.trim();
     if (!open || q.length < 2 || isUrl(q)) {
@@ -125,7 +129,7 @@ export function StashAddSheet({
       void (async () => {
         let rows: QuickRow[] = [];
         try {
-          const kakao = await searchKakao(q);
+          const kakao = await searchKakaoRelaxed(q);
           if (kakao.length > 0) rows = kakao.map((row: KakaoResult) => toRow(row, '카카오'));
         } catch {
           rows = [];
@@ -151,21 +155,28 @@ export function StashAddSheet({
     };
   }, [query, open]);
 
+  /**
+   * 화면에 보여 줄 결과 — 추천(내장) + 지도 검색을 합친다.
+   *
+   * 중복은 **같은 이름이 아니라 같은 자리(좌표 150m 이내)** 일 때만 지운다.
+   * 예전에는 이름만 같으면 지워서, 부산 해운대 '나오스시'가 먼저 나오면 서울 서대문 '나오스시'가
+   * 검색 결과에서 통째로 사라졌다.
+   */
   const rows: QuickRow[] = useMemo(() => {
-    const merged = [...localRows];
-    for (const row of remote) {
-      const dup = merged.some(
-        (local) =>
-          (typeof local.lat === 'number' &&
-            typeof row.lat === 'number' &&
-            Math.abs(local.lat - row.lat) < 0.0002 &&
-            Math.abs((local.lng ?? 0) - (row.lng ?? 0)) < 0.0002) ||
-          local.name.replace(/\s+/g, '') === row.name.replace(/\s+/g, ''),
-      );
+    const merged: QuickRow[] = [...localRows];
+    // 검색어에 들어 있는 지역명(구·동·역)이 주소에 있는 결과를 먼저 — '서대문구 스시' 같은 복합 질의용.
+    const tokens = query
+      .trim()
+      .split(/\s+/)
+      .filter((token) => token.length >= 2 && /[가-힣]/.test(token));
+    const regionScore = (row: QuickRow) => (tokens.some((token) => row.address.includes(token)) ? 1 : 0);
+    const ordered = [...remote].sort((a, b) => regionScore(b) - regionScore(a));
+    for (const row of ordered) {
+      const dup = merged.some((kept) => isSamePlace(kept, row));
       if (!dup) merged.push(row);
     }
     return merged.slice(0, 8);
-  }, [localRows, remote]);
+  }, [localRows, remote, query]);
 
   const addedNames = useMemo(() => existing.slice(0, 3).map((item) => item.name), [existing]);
 

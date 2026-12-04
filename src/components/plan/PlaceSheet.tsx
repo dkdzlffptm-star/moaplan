@@ -7,7 +7,7 @@ import { useToast } from '../ui/Toast';
 import { db } from '../../services/db';
 import { searchPlaces } from '../../data/places';
 import { addMinutes, copyText } from '../../lib/format';
-import { reverseOsm, searchKakao, searchOsm } from '../../lib/geocode';
+import { reverseOsm, searchKakaoRelaxed, searchOsm } from '../../lib/geocode';
 import { reverseLocalAddress, searchPhoton, type PhotonResult } from '../../lib/photon';
 import { placePhotoKey } from '../../lib/placePhoto';
 import { registerOverlay } from '../../lib/overlay';
@@ -346,7 +346,7 @@ export function PlaceSheet({
             source = found[0].source === 'osm' ? 'osm' : 'photon';
           }
         } else if (/[\uAC00-\uD7A3]/.test(q)) {
-          const kakao = await searchKakao(q);
+          const kakao = await searchKakaoRelaxed(q);
           if (kakao.length > 0) {
             rows = kakao.map((row) => ({ ...row, source: 'photon' as const }));
             source = 'kakao';

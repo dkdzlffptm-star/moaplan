@@ -9,7 +9,7 @@ import { MapResizeHandle, useMapHeight } from './MapResizeHandle';
 import type { MapMarker } from './LeafletMap';
 import { db } from '../../services/db';
 import { areaCenter, nearbyPlaces, searchPlaces, type PlaceResult } from '../../data/places';
-import { reverseGeocode, searchKakao, type GeoResult, type KakaoResult } from '../../lib/geocode';
+import { reverseGeocode, searchKakaoRelaxed, type GeoResult, type KakaoResult } from '../../lib/geocode';
 import { type PhotonResult } from '../../lib/photon';
 import { searchOverseasPlaces } from '../../lib/overseasSearch';
 import { placePhotoKey } from '../../lib/placePhoto';
@@ -211,7 +211,7 @@ export function MapPickerSheet({
       let source: 'kakao' | 'photon' | 'osm' = 'osm';
       // 국내 Day 는 카카오 키워드 검색이 1순위(상호명·도로명 주소).
       if (!overseas) {
-        rows = await searchKakao(q, near);
+        rows = await searchKakaoRelaxed(q, near);
         source = 'kakao';
       }
       // 해외(또는 카카오가 0건) — 한국어 질의를 Photon·Nominatim·Wikidata에서 동시에 찾고,
