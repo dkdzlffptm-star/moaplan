@@ -79,7 +79,11 @@ const MESSAGES: Record<string, { ko: string; en: string }> = {
   'home.guideOpen': { ko: '샘플 일정 열어 보기', en: 'Open a sample plan' },
   'home.guideDone': { ko: '확인했어요', en: 'Got it' },
   'home.guideClose': { ko: '시작 가이드 닫기', en: 'Close the getting-started guide' },
-  'home.aiTitle': { ko: 'AI 10초 코스 생성', en: 'AI course in 10 seconds' },
+  'home.guideSharedLine': {
+    ko: '초대받은 일정을 열어 일행과 함께 장소를 추가해 보세요.',
+    en: 'Open the plan you were invited to and add places together.',
+  },
+  'home.aiTitle': { ko: 'AI 10초 코스', en: 'AI course in 10 sec' },
   'home.aiDesc': { ko: '한 줄 요청이나 카톡 대화로 일정표를 바로 만들어 보세요', en: 'Describe the trip in one line, or paste a Kakao chat' },
   'home.stashTitle': { ko: '장소 보관함', en: 'Place stash' },
   'home.stashSub': { ko: '맛집·릴스에서 본 장소를 모아 코스로 조합', en: 'Collect places from reels and restaurants into a route' },

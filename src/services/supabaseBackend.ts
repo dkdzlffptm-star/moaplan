@@ -17,7 +17,7 @@ import type {
   StashBoard,
   StashItem,
 } from '../types';
-import { slugify, slugifyAscii } from '../lib/format';
+import { asciiSlugBase, slugifyAscii } from '../lib/format';
 import { currencyForDestination, rateForCurrency } from '../lib/planCurrency';
 import { todayISO } from '../lib/date';
 import { normalizePolls } from '../lib/polls';
@@ -269,7 +269,7 @@ async function insertPlanCopy(source: Plan, sourceItems: PlanItem[], authorLabel
       destination: source.destination,
       memo: source.memo,
       emoji: source.emoji,
-      share_slug: slugify(source.title),
+      share_slug: slugifyAscii(source.title, 'plan'),
       is_public: true,
       travel_mode: source.travel_mode,
       currency: source.currency,
@@ -440,7 +440,7 @@ export const supabaseBackend: Backend = {
         destination: input.destination ?? '',
         memo: input.memo ?? '',
         emoji: input.emoji || (input.kind === 'travel' ? '✈️' : '📅'),
-        share_slug: slugify(input.title || 'plan'),
+        share_slug: slugifyAscii(input.title || 'plan', 'plan'),
         is_public: true,
         travel_mode: input.travel_mode ?? (input.kind === 'travel' && currencyForDestination(input.destination) !== 'KRW'),
         currency: input.currency || currencyForDestination(input.destination),
@@ -954,7 +954,10 @@ export const supabaseBackend: Backend = {
   },
 
   async rotateShareSlug(planId) {
-    const { data, error } = await client().rpc('rotate_share_slug', { p_plan_id: planId });
+    // 링크를 다시 만들 때도 짧은 ASCII 슬러그를 쓴다(서버는 한글을 로마자로 옮길 수 없어 본문을 넘긴다).
+    const plan = await this.getPlan(planId).catch(() => null);
+    const base = plan ? asciiSlugBase(plan.title || 'plan', 'plan') : null;
+    const { data, error } = await client().rpc('rotate_share_slug', { p_plan_id: planId, p_base: base });
     if (error) throw error;
     return String(data ?? '');
   },

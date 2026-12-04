@@ -128,7 +128,7 @@ export async function signInGuest(page) {
   const deadline = Date.now() + 45000;
   while (Date.now() < deadline) {
     if (await page.getByTestId('profile-name').count()) return true;
-    if (await page.getByText('AI 10초 코스 생성', { exact: false }).count()) return true;
+    if (await page.getByText('AI 10초 코스', { exact: false }).count()) return true;
     await page.waitForTimeout(1000);
     if (!/로그인 없이 둘러보기/.test(await page.locator('body').innerText().catch(() => ''))) continue;
   }
@@ -163,7 +163,7 @@ export async function persona(browser, rec, { name, handle, viewport }) {
   const page = await ctx.newPage();
   await signInGuest(page);
   const profile = await completeProfile(page, name, handle);
-  await waitText(page, 'AI 10초 코스 생성', 40000).catch(() => undefined);
+  await waitText(page, 'AI 10초 코스', 40000).catch(() => undefined);
   const token = await tokenOf(page);
   return { ctx, page, name, handle, token, profile };
 }

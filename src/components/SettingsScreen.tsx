@@ -76,6 +76,8 @@ export function SettingsScreen({
   const backupRef = useRef<HTMLInputElement | null>(null);
   const [theme, setTheme] = useState<ThemeMode>(getThemeMode);
   const [guestWarnOpen, setGuestWarnOpen] = useState(true);
+  /** 백업·저장소·버전은 '고급' 안으로 접어 둔다. */
+  const [advancedOpen, setAdvancedOpen] = useState(false);
   const [linking, setLinking] = useState(false);
   const proInfo = getProInfo();
 
@@ -152,7 +154,7 @@ export function SettingsScreen({
       }
       const payload = {
         app: 'moaplan',
-        version: '0.6.0',
+        version: '0.7.0',
         exported_at: new Date().toISOString(),
         items,
       };
@@ -469,40 +471,57 @@ export function SettingsScreen({
           />
         </section>
 
-        <section className="card overflow-hidden">
-          <div className="px-4 pb-1 pt-3 text-[10.5px] font-extrabold tracking-wide text-ink-faint">{t('me.sectionData')}</div>
-          <MenuRow
-            icon={<Download size={17} />}
-            label={t('me.backup')}
-            onClick={exportBackup}
-          />
-          <Divider />
-          <MenuRow icon={<Upload size={17} />} label={t('me.restoreFile')} onClick={() => backupRef.current?.click()} />
-          <input
-            ref={backupRef}
-            type="file"
-            accept="application/json,.json"
-            className="hidden"
-            onChange={(e) => {
-              void restoreBackup(e.target.files?.[0]);
-              e.target.value = '';
-            }}
-          />
-          <Divider />
-          <MenuRow
-            icon={<Database size={17} />}
-            label={t('me.storage')}
-            value={modeLabel}
-            onClick={() =>
-              toast.show(
-                dataMode === 'demo'
-                  ? '데모 모드예요. 모든 일정은 이 기기 브라우저(localStorage)에만 저장되고 서버로 전송되지 않아요. 브라우저 데이터를 지우면 사라지니 백업을 받아 두세요.'
-                  : 'Supabase와 연결되어 기기 간에 일정이 동기화돼요.',
-              )
-            }
-          />
-          <Divider />
-          <MenuRow icon={<Info size={17} />} label={t('me.appVersion')} value="0.6.9 (v21.9)" onClick={() => undefined} />
+        <section className="card overflow-hidden" data-testid="me-advanced">
+          <button
+            type="button"
+            onClick={() => setAdvancedOpen((v) => !v)}
+            className="flex w-full items-center gap-3 px-4 py-3.5 text-left active:bg-[#F7F8FA]"
+            aria-expanded={advancedOpen}
+            data-testid="me-advanced-toggle"
+          >
+            <span className="text-ink-mute">
+              <Database size={17} />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-[13.5px] font-semibold text-ink">{tr('고급', 'Advanced')}</span>
+              <span className="mt-0.5 block text-[10.5px] leading-relaxed text-ink-faint">
+                {tr('일정 백업·복원, 저장소, 앱 버전', 'Backup and restore, storage, app version')}
+              </span>
+            </span>
+            <ChevronRight size={16} className={`shrink-0 text-ink-faint transition-transform ${advancedOpen ? 'rotate-90' : ''}`} />
+          </button>
+          {advancedOpen && (
+            <div className="border-t border-[#F2F4F6]" data-testid="me-advanced-body">
+              <MenuRow icon={<Download size={17} />} label={t('me.backup')} onClick={exportBackup} />
+              <Divider />
+              <MenuRow icon={<Upload size={17} />} label={t('me.restoreFile')} onClick={() => backupRef.current?.click()} />
+              <input
+                ref={backupRef}
+                type="file"
+                accept="application/json,.json"
+                className="hidden"
+                onChange={(e) => {
+                  void restoreBackup(e.target.files?.[0]);
+                  e.target.value = '';
+                }}
+              />
+              <Divider />
+              <MenuRow
+                icon={<Database size={17} />}
+                label={t('me.storage')}
+                value={modeLabel}
+                onClick={() =>
+                  toast.show(
+                    dataMode === 'demo'
+                      ? '데모 모드예요. 모든 일정은 이 기기 브라우저(localStorage)에만 저장되고 서버로 전송되지 않아요. 브라우저 데이터를 지우면 사라지니 백업을 받아 두세요.'
+                      : 'Supabase와 연결되어 기기 간에 일정이 동기화돼요.',
+                  )
+                }
+              />
+              <Divider />
+              <MenuRow icon={<Info size={17} />} label={t('me.appVersion')} value="0.7.0 (v22.0)" onClick={() => undefined} />
+            </div>
+          )}
         </section>
 
         <section className="card overflow-hidden">
@@ -552,7 +571,7 @@ export function SettingsScreen({
         {dataMode === 'demo' && (
           <p className="px-1 text-[10.5px] leading-relaxed text-ink-faint">
             지금은 데모 버전이에요. 일정·사진은 이 기기 브라우저에만 임시 저장되며, 브라우저 데이터를 지우면 사라져요. 위의{' '}
-            <strong className="font-bold text-ink-soft">일정 백업 파일 저장</strong>으로 미리 보관해 두세요. Supabase 환경변수를
+            <strong className="font-bold text-ink-soft">고급 → 일정 백업 파일 저장</strong>으로 미리 보관해 두세요. Supabase 환경변수를
             설정하면 로그인과 데이터가 서버에 저장되고, 여러 기기에서 같은 일정을 볼 수 있어요.
           </p>
         )}
@@ -573,7 +592,7 @@ export function SettingsScreen({
             ? [
                 {
                   q: '일정이 갑자기 사라졌어요',
-                  a: '지금은 이 기기 브라우저에 임시 저장돼요. 브라우저 데이터를 지우면 함께 사라지니 마이페이지 → 일정 백업 파일 저장(JSON)으로 보관해 주세요. 복원은 백업 파일에서 복원으로 할 수 있어요.',
+                  a: '지금은 이 기기 브라우저에 임시 저장돼요. 브라우저 데이터를 지우면 함께 사라지니 마이페이지 → 고급 → 일정 백업 파일 저장(JSON)으로 보관해 주세요. 복원은 같은 곳의 백업 파일에서 복원으로 할 수 있어요.',
                 },
                 {
                   q: '친구 폰에서 공유 링크가 안 열려요',
@@ -599,7 +618,7 @@ export function SettingsScreen({
             : [
                 {
                   q: 'My plans suddenly disappeared',
-                  a: 'This demo stores plans in this browser. Clearing browser data erases them, so save a backup in My page → Save a backup file (JSON) and restore it from the same menu.',
+                  a: 'This demo stores plans in this browser. Clearing browser data erases them, so save a backup in My page → Advanced → Save a backup file (JSON) and restore it from the same menu.',
                 },
                 {
                   q: 'The share link will not open on my friend’s phone',

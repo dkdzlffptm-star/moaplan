@@ -214,7 +214,7 @@ try {
   await ctxG.close();
 
   await pageA.getByRole('button', { name: /로그인 없이 둘러보기/ }).click();
-  await waitText(pageA, 'AI 10초 코스 생성', 30000);
+  await waitText(pageA, 'AI 10초 코스', 30000);
   // v9.4 — 첫 로그인에는 닉네임·@아이디 설정 모달이 먼저 뜬다.
   const aProfile = await completeProfileSetup(pageA, 'A');
   record('A · 첫 로그인 닉네임·@아이디 설정 완료', aProfile, '');

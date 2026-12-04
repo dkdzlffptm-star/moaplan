@@ -47,7 +47,7 @@ try {
   await page.goto(BASE, { waitUntil: 'networkidle' });
   const title = await page.title();
   await page.getByRole('button', { name: /로그인 없이 둘러보기/ }).click();
-  await page.getByText('AI 10초 코스 생성').first().waitFor({ timeout: 20000 });
+  await page.getByText('AI 10초 코스').first().waitFor({ timeout: 20000 });
   // 실서버는 첫 로그인 때 닉네임·@아이디 설정 시트가 먼저 뜬다.
   const profileSave = page.getByTestId('profile-save');
   if (await profileSave.count()) {

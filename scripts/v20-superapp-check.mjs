@@ -145,16 +145,17 @@ try {
   const toolIds = {
     offline: await page.getByTestId('offline-pack-strip').count(),
     bulk: await page.getByTestId('more-bulk-order').count(),
-    pdf: await page.getByTestId('more-print-pdf').count(),
     tour: await page.getByTestId('more-tour').count(),
   };
-  rec('U3', '도구 시트 — 오프라인·일괄정리·요약PDF·사용법', Object.values(toolIds).every((n) => n > 0), JSON.stringify(toolIds));
-  rec('U4', '도구 시트에 일정 관리(수정·공유·삭제) 유지', /일정 정보 수정/.test(toolsText) && /지인에게 공유/.test(toolsText) && /일정 삭제/.test(toolsText), '');
+  rec('U3', '도구 시트 — 오프라인·일괄정리·사용법', Object.values(toolIds).every((n) => n > 0), JSON.stringify(toolIds));
+  rec('U4', '도구 시트에 일정 관리(수정·삭제) 유지, 중복 공유 줄 없음', /일정 정보 수정/.test(toolsText) && !/지인에게 공유/.test(toolsText) && /일정 삭제/.test(toolsText), '');
   await shot('05_tools_domestic');
 
-  await page.getByTestId('more-print-pdf').click({ timeout: 8000 }).catch(() => undefined);
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(500);
+  await page.getByTestId('plan-pdf').click({ timeout: 8000 }).catch(() => undefined);
   await page.waitForTimeout(1500);
-  rec('U5', '요약 PDF 시트가 도구에서 열림', (await page.getByRole('dialog').count()) > 0, '');
+  rec('U5', '요약 PDF 시트가 헤더 PDF에서 열림', (await page.getByRole('dialog').count()) > 0, '');
   await page.keyboard.press('Escape');
   await page.waitForTimeout(600);
 

@@ -115,7 +115,7 @@ try {
   // ── IMP-10 AI 초안 선택 적용 + 되돌리기 ─────────────
   await page.getByLabel('뒤로').first().click();
   await page.waitForTimeout(1500);
-  await page.getByText(/AI 10초 코스 생성/).first().click();
+  await page.getByText(/AI 10초 코스/).first().click();
   await page.waitForTimeout(900);
   await page.locator('textarea').first().fill('오사카 2박 3일 먹방 여행');
   await page.getByRole('button', { name: /AI 코스 만들기/ }).click();

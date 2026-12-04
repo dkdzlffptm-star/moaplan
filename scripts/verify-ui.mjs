@@ -87,13 +87,13 @@ try {
 
   // 2) 둘러보기
   await page.getByRole('button', { name: /로그인 없이 둘러보기/ }).click();
-  await page.getByText('AI 10초 코스 생성').first().waitFor({ timeout: 10000 });
+  await page.getByText('AI 10초 코스').first().waitFor({ timeout: 10000 });
   await shot('home', true);
   const sampleCards = await page.locator('h3').allTextContents();
   record('홈 화면·샘플 일정 렌더링', sampleCards.length >= 3, `카드 ${sampleCards.length}개: ${sampleCards.join(' / ')}`);
 
   // 3) AI 모달 (한 줄 요청)
-  await page.getByRole('button', { name: /AI 10초 코스 생성/ }).first().click();
+  await page.getByRole('button', { name: /AI 10초 코스/ }).first().click();
   await page.getByRole('dialog').waitFor({ timeout: 5000 });
   await page.locator('textarea').first().fill('오사카 2박 3일 먹방 & 감성 여행, 유니버설은 둘째 날');
   await shot('ai');
@@ -255,7 +255,7 @@ try {
 
   // 17) 새 일정 직접 만들기
   await page.getByRole('button', { name: /로그인 없이 둘러보기/ }).click();
-  await page.getByText('AI 10초 코스 생성').first().waitFor({ timeout: 10000 });
+  await page.getByText('AI 10초 코스').first().waitFor({ timeout: 10000 });
   await page.getByRole('button', { name: /새 일정/ }).first().click();
   await page.getByRole('button', { name: /직접 만들기/ }).click();
   await page.getByLabel('제목').fill('검증용 새 일정');
@@ -288,11 +288,13 @@ try {
   await page.evaluate(() => localStorage.clear());
   await page.goto(`${BASE}/`, { waitUntil: 'networkidle' });
   await page.getByRole('button', { name: /로그인 없이 둘러보기/ }).click();
-  await page.getByText('AI 10초 코스 생성').first().waitFor({ timeout: 10000 });
+  await page.getByText('AI 10초 코스').first().waitFor({ timeout: 10000 });
   await shot('v2_home', true);
   record(
-    'v2 홈: 던져두기 카드·하단 4탭',
-    (await page.getByText('장소 보관함').count()) > 0 && (await page.getByRole('button', { name: /공동보관함/ }).count()) > 0,
+    'v2 홈: AI 코스 타일·하단 4탭',
+    (await page.getByTestId('home-quick-ai').count()) > 0 &&
+      (await page.getByTestId('home-quick-stash').count()) === 0 &&
+      (await page.getByRole('button', { name: /공동보관함/ }).count()) > 0,
   );
 
   await page.getByRole('button', { name: /공동보관함/ }).first().click();
@@ -410,6 +412,8 @@ try {
   // 공개 템플릿 발행
   await page.getByRole('button', { name: /공유/ }).first().click();
   await page.getByText('일정 공유').waitFor({ timeout: 5000 });
+  await page.getByTestId('share-scope-toggle').click();
+  await page.waitForTimeout(400);
   await page.getByRole('button', { name: /공개 템플릿으로 발행/ }).click();
   await page.getByText('공개 발행 미리보기').waitFor({ timeout: 6000 });
   await page.getByTestId('publish-confirm').click();
@@ -422,7 +426,7 @@ try {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`${BASE}/`, { waitUntil: 'networkidle' });
   await page.getByRole('button', { name: /로그인 없이 둘러보기/ }).click();
-  await page.getByText('AI 10초 코스 생성').first().waitFor({ timeout: 10000 });
+  await page.getByText('AI 10초 코스').first().waitFor({ timeout: 10000 });
   await page.waitForTimeout(2900);
   await page.waitForTimeout(400);
   await page.screenshot({ path: SHOT('desktop') });

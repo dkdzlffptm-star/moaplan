@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ChevronLeft, Copy, DoorOpen, Heart, Link2, Map as MapIcon, MapPin, Plus, Share2, UserPlus, X } from 'lucide-react';
+import { ChevronLeft, Compass, Copy, DoorOpen, Heart, Link2, Map as MapIcon, MapPin, Plus, Share2, UserPlus, X } from 'lucide-react';
 import { db, dataMode } from '../../services/db';
 import { supabase, supabaseEnabled } from '../../services/supabaseClient';
 import { useToast } from '../ui/Toast';
@@ -7,7 +7,7 @@ import { Sheet } from '../ui/Sheet';
 import { Modal } from '../ui/Modal';
 import { BottomNav } from '../BottomNav';
 import { navigate, stashInviteUrl } from '../../lib/router';
-import { CATEGORY_META, type AppUser, type StashBoard, type StashItem } from '../../types';
+import { CATEGORY_META, type AppUser, type Plan, type StashBoard, type StashItem } from '../../types';
 import { copyText } from '../../lib/format';
 import { MapView } from '../map/MapView';
 import type { MapMarker } from '../map/LeafletMap';
@@ -15,7 +15,7 @@ import { MapPickerSheet } from '../map/MapPickerSheet';
 import { StashAddSheet } from './StashAddSheet';
 import { anyOverseas, isKoreaPoint } from '../../lib/mapScope';
 import { findDestination, destinationCenter } from '../../data/destinations';
-import { addDays, todayISO } from '../../lib/date';
+import { addDays, formatRange, todayISO } from '../../lib/date';
 import type { CreatePlanInput } from '../../services/types';
 import { categoryLabel, useTranslate } from '../../lib/i18n';
 
@@ -27,6 +27,7 @@ const STASH_SOURCE_EN: Record<string, string> = {
   '장소 검색': 'from search',
   '지도 핀': 'map pin',
   '메모 핀': 'memo pin',
+  '일정에서 퍼옴': 'from a plan',
 };
 
 function nextSaturday(): string {
@@ -67,6 +68,10 @@ export function StashScreen({
   /** 초대 링크를 보여 주는 시트 */
   const [inviteBoard, setInviteBoard] = useState<StashBoard | null>(null);
   const [leaveConfirm, setLeaveConfirm] = useState(false);
+  /** 일정 → 보관함 '코스 퍼가기' 시트 */
+  const [importOpen, setImportOpen] = useState(false);
+  const [importPlans, setImportPlans] = useState<Plan[] | null>(null);
+  const [importingPlanId, setImportingPlanId] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -326,6 +331,63 @@ export function StashScreen({
     }
   };
 
+  /** 일정 → 보관함 '코스 퍼가기' — 고른 일정의 장소를 지금 보드에 담는다. */
+  const openImport = async () => {
+    setImportOpen(true);
+    if (importPlans) return;
+    try {
+      setImportPlans(await db.listPlans());
+    } catch (error) {
+      toast.show(error instanceof Error ? error.message : tr('일정을 불러오지 못했어요.', "Couldn't load your plans."), 'error');
+      setImportPlans([]);
+    }
+  };
+
+  const importPlanPlaces = async (plan: Plan) => {
+    setImportingPlanId(plan.id);
+    try {
+      const boardId = await ensureBoardId();
+      const rows = await db.listItems(plan.id);
+      const have = new Set(boardStashes.map((s) => s.name.trim()));
+      const regionFallback = plan.destination?.trim() || tr('기타', 'Other');
+      const targets = rows.filter((item) => {
+        const key = item.title?.trim();
+        if (!key || have.has(key)) return false;
+        have.add(key);
+        return true;
+      });
+      // 장소가 많아도 한 번에 담아 기다림을 줄인다.
+      await Promise.all(
+        targets.map((item) =>
+          db.addStash({
+            board_id: boardId,
+            region: regionFallback,
+            name: item.title,
+            category: item.category,
+            source: '일정에서 퍼옴',
+            memo: item.memo || plan.title,
+            cost: item.cost || 0,
+            lat: item.lat ?? null,
+            lng: item.lng ?? null,
+          }),
+        ),
+      );
+      const added = targets.length;
+      await load();
+      setImportOpen(false);
+      toast.show(
+        added > 0
+          ? tr(`'${plan.title}'의 장소 ${added}곳을 보관함에 담았어요.`, `Added ${added} places from '${plan.title}' to the stash.`)
+          : tr('이미 보관함에 있는 장소예요.', 'Those places are already in the stash.'),
+        added > 0 ? 'success' : undefined,
+      );
+    } catch (error) {
+      toast.show(error instanceof Error ? error.message : tr('장소를 담지 못했어요.', "Couldn't save the places."), 'error');
+    } finally {
+      setImportingPlanId(null);
+    }
+  };
+
   return (
     <div className="app-shell relative">
       <header className="safe-top sticky top-0 z-30 border-b border-[#EEF1F5]/70 bg-surface/95 px-4 pb-3 backdrop-blur-md">
@@ -356,6 +418,14 @@ export function StashScreen({
             data-testid="stash-add-open"
           >
             <Plus size={12} /> {tr('장소 담기', 'Add place')}
+          </button>
+          <button
+            type="button"
+            onClick={() => void openImport()}
+            className="col-span-2 flex items-center justify-center gap-1 rounded-xl border border-brand-200 bg-white py-1.5 text-[11px] font-bold text-brand"
+            data-testid="stash-course-import"
+          >
+            <Compass size={11} /> {tr('일정에서 코스 퍼가기', 'Copy places from a plan')}
           </button>
         </div>
 
@@ -631,6 +701,44 @@ export function StashScreen({
       </main>
 
       <BottomNav active="stash" />
+
+      <Sheet
+        open={importOpen}
+        onClose={() => setImportOpen(false)}
+        title={tr('일정에서 코스 퍼가기', 'Copy places from a plan')}
+        subtitle={tr('내 일정의 장소를 지금 보관함에 담아 둘 수 있어요.', 'Save the places from one of your plans to this stash.')}
+      >
+        <div className="space-y-2 pb-3" data-testid="stash-import-sheet">
+          {importPlans === null && <div className="h-16 animate-pulse rounded-2xl bg-[#F2F4F6]" />}
+          {importPlans !== null && importPlans.length === 0 && (
+            <p className="rounded-2xl bg-[#F7F8FA] px-4 py-6 text-center text-[12px] text-ink-mute">
+              {tr('아직 일정이 없어요. 일정을 먼저 만들어 보세요.', 'No plans yet. Create one first.')}
+            </p>
+          )}
+          {(importPlans ?? []).map((plan) => (
+            <button
+              key={plan.id}
+              type="button"
+              disabled={importingPlanId !== null}
+              onClick={() => void importPlanPlaces(plan)}
+              className="flex w-full items-center gap-2.5 rounded-2xl border border-[#EEF1F5] bg-white p-3 text-left active:bg-[#F7F8FA] disabled:opacity-60"
+              data-testid="stash-import-plan"
+            >
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#EEF5FF] to-[#F4F0FF] text-[20px]">{plan.emoji}</span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[13px] font-bold text-ink">{plan.title}</span>
+                <span className="mt-0.5 block truncate text-[10.5px] text-ink-mute">{formatRange(plan.start_date, plan.end_date)}</span>
+              </span>
+              <span className="shrink-0 text-[10.5px] font-bold text-brand">
+                {importingPlanId === plan.id ? tr('담는 중…', 'Adding…') : tr('장소 담기', 'Add places')}
+              </span>
+            </button>
+          ))}
+          <p className="px-1 text-[10.5px] leading-relaxed text-ink-faint">
+            {tr('공개 코스는 하단 ‘코스퍼가기’ 탭에서 통째로 내 일정으로 퍼올 수 있어요.', 'For public courses, use the Explore tab to copy a whole course into your plans.')}
+          </p>
+        </div>
+      </Sheet>
 
       <MapPickerSheet
         open={mapOpen}

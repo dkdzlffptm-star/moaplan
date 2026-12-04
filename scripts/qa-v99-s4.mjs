@@ -43,7 +43,7 @@ try {
   rec.record('무료 사용자 · 게스트 가입', f.profile.saved === true, `@${F.handle}`);
 
   /* ── AI 코스 생성 ──────────────────────────────────────── */
-  await f.page.getByText('AI 10초 코스 생성', { exact: false }).first().click();
+  await f.page.getByText('AI 10초 코스', { exact: false }).first().click();
   await f.page.waitForTimeout(1500);
   const textarea = f.page.locator('textarea').first();
   await textarea.fill('오사카 2박 3일 먹방 여행, 유니버설은 둘째 날에');

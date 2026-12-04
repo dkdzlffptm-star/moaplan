@@ -439,7 +439,7 @@ export function NewPlanSheet({
             </span>
             <span className="flex-1">
               <span className="flex items-center gap-1.5 text-[15.5px] font-bold text-ink">
-                AI 10초 코스 생성
+                AI 10초 코스
                 <span className="rounded-md bg-brand px-1.5 py-0.5 text-[10px] font-extrabold text-white">NEW</span>
               </span>
               <span className="mt-0.5 block text-[12.5px] text-ink-soft">“오사카 2박 3일 먹방 여행” 한 줄이면 끝</span>

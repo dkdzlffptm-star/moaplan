@@ -56,11 +56,10 @@ export function romanizeHangul(text: string): string {
 }
 
 /**
- * 공유·초대 링크용 ASCII 슬러그 — '오사카 맛집' → 'osaka-matjip-9f2c'.
- * 예전 한글 슬러그(퍼센트 인코딩으로 길어지던 `%EC%98%A4…`) 대신 짧고 읽히는 링크를 만든다.
- * 기존 글자(a-z0-9)만 있으면 그대로 쓰고, 한글은 로마자로 옮긴다.
+ * 공유·초대 링크용 ASCII 슬러그 본문 — '오사카 맛집' → 'osaka-matjip'.
+ * 한글은 로마자로 옮기고, 링크에 쓸 수 없는 글자는 빼며, 24자로 자른다.
  */
-export function slugifyAscii(text: string): string {
+export function asciiSlugBase(text: string, fallback = 'board'): string {
   const base = romanizeHangul(text)
     .toLowerCase()
     .replace(/[^a-z0-9\s-]/g, '')
@@ -70,8 +69,17 @@ export function slugifyAscii(text: string): string {
     .replace(/^-+|-+$/g, '')
     .slice(0, 24)
     .replace(/-+$/g, '');
+  return base || fallback;
+}
+
+/**
+ * 공유·초대 링크용 ASCII 슬러그 — '오사카 맛집' → 'osaka-matjip-9f2c'.
+ * 예전 한글 슬러그(퍼센트 인코딩으로 길어지던 `%EC%98%A4…`) 대신 짧고 읽히는 링크를 만든다.
+ * 일정 공유(#/s/…)와 보관함 초대(#/stash?board=…)가 같은 규칙을 쓴다.
+ */
+export function slugifyAscii(text: string, fallback = 'board'): string {
   const rand = Math.random().toString(36).slice(2, 6);
-  return `${base || 'board'}-${rand}`;
+  return `${asciiSlugBase(text, fallback)}-${rand}`;
 }
 
 export function clampTime(t: string): string {

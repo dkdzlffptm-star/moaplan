@@ -179,6 +179,9 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
   const [showMap, setShowMap] = useState(true);
   const [showLive, setShowLive] = useState(true);
   const [shareOpen, setShareOpen] = useState(false);
+  /** 공유 시트의 '공개 범위'는 기본으로 접어 둔다 — 링크 보내기가 첫 행동이 되게. */
+  const [shareScopeOpen, setShareScopeOpen] = useState(false);
+  const [shareInfoOpen, setShareInfoOpen] = useState(false);
   const [inviteQuery, setInviteQuery] = useState('');
   const [inviteHits, setInviteHits] = useState<ProfileHit[]>([]);
   const [inviteSearching, setInviteSearching] = useState(false);
@@ -1530,15 +1533,6 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
           </button>
           <button
             type="button"
-            onClick={() => setTourOpen(true)}
-            className="icon-btn"
-            aria-label={tr('사용법 보기', 'How to use')}
-            data-testid="plan-help"
-          >
-            <CircleHelp size={18} />
-          </button>
-          <button
-            type="button"
             onClick={() => setMoreOpen(true)}
             className="icon-btn"
             aria-label={t('plan.more')}
@@ -2223,39 +2217,6 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
             </div>
           )}
 
-          {isOwner && (
-            <div className="rounded-xl border border-[#EEF1F5] p-3">
-              <p className="text-[12.5px] font-semibold text-ink">공개 코스로 올리기 <span className="ml-1 text-[10.5px] font-medium text-ink-faint">선택</span></p>
-              <p className="mt-0.5 text-[10.5px] leading-relaxed text-ink-mute">
-                공개하면 탐색 탭에서 누구나 이 코스를 보고 내 일정에 담을 수 있어요. 링크를 받은 사람에게만 보이게 하려면 위 링크만 보내면 돼요.
-              </p>
-              <button
-                type="button"
-                className="mt-2 w-full rounded-xl border border-[#DDE3EA] bg-white py-2.5 text-[12px] font-bold text-ink-soft active:bg-[#F7F8FA]"
-                onClick={() => setPublishOpen(true)}
-                data-testid="publish-preview-open"
-              >
-                {plan.is_public_template ? '공개 코스로 발행됨 · 미리보기 후 다시 발행' : '공개 템플릿으로 발행하기'}
-              </button>
-            </div>
-          )}
-          <button
-            type="button"
-            className="btn-ghost w-full py-3 text-[13px]"
-            onClick={async () => {
-              try {
-                const copied = await db.clonePlan(plan.id);
-                setShareOpen(false);
-                toast.show(tr('이 일정을 내 보드로 복제했어요.', 'Copied this plan to your board.'), 'success');
-                navigate(`/plan/${copied.id}`);
-              } catch (error) {
-                toast.show(error instanceof Error ? error.message : '복제하지 못했어요.', 'error');
-              }
-            }}
-          >
-            이 일정 내 보드로 복제하기
-          </button>
-
           <button
             type="button"
             className="btn-ghost w-full"
@@ -2267,28 +2228,88 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
             공유 페이지 미리 보기
           </button>
 
-          <div className={`flex items-center justify-between rounded-xl border border-[#EEF1F5] p-3 ${isOwner ? '' : 'hidden'}`}>
-            <div>
-              <p className="text-[12.5px] font-semibold text-ink">공개 링크 사용</p>
-              <p className="mt-0.5 text-[11px] text-ink-mute">끄면 공유 페이지 접근이 바로 차단돼요.</p>
+          {isOwner && (
+            <div className="overflow-hidden rounded-xl border border-[#EEF1F5]" data-testid="share-public-scope">
+              <button
+                type="button"
+                onClick={() => setShareScopeOpen((v) => !v)}
+                className="flex w-full items-center gap-2 px-3 py-2.5 text-left active:bg-[#F7F8FA]"
+                aria-expanded={shareScopeOpen}
+                data-testid="share-scope-toggle"
+              >
+                <Globe2 size={15} className="shrink-0 text-ink-mute" />
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[12.5px] font-semibold text-ink">{tr('공개 범위', 'Sharing scope')}</span>
+                  <span className="mt-0.5 block text-[10.5px] text-ink-mute" data-testid="share-scope-summary">
+                    {plan.is_public_template
+                      ? tr('탐색 탭에 공개 코스로 발행됨', 'Published to the Explore tab')
+                      : plan.is_public
+                        ? tr('링크를 받은 사람만 볼 수 있어요', 'Only people with the link can see it')
+                        : tr('공유 링크가 꺼져 있어요', 'The share link is off')}
+                  </span>
+                </span>
+                <span className="shrink-0 text-[11px] font-bold text-brand">{shareScopeOpen ? tr('접기', 'Hide') : tr('설정', 'Set')}</span>
+              </button>
+              {shareScopeOpen && (
+                <div className="space-y-2 border-t border-[#F2F4F6] px-3 py-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="text-[12px] font-semibold text-ink">{tr('공유 링크 열어 두기', 'Keep the share link on')}</p>
+                      <p className="mt-0.5 text-[10.5px] leading-relaxed text-ink-mute">
+                        {tr('끄면 링크를 받은 사람도 일정을 열 수 없어요.', 'When off, even people with the link cannot open it.')}
+                      </p>
+                    </div>
+                    <Switch
+                      checked={plan.is_public}
+                      onChange={async (next) => {
+                        const updated = await db.updatePlan(plan.id, { is_public: next });
+                        setPlan(updated);
+                        toast.show(next ? tr('공유 링크를 켰어요.', 'Share link turned on.') : tr('공유 링크를 껐어요.', 'Share link turned off.'));
+                      }}
+                      label={tr('공유 링크 열어 두기', 'Keep the share link on')}
+                    />
+                  </div>
+                  <div className="rounded-xl bg-[#F7F8FA] p-2.5">
+                    <p className="text-[11.5px] font-semibold text-ink">
+                      {tr('탐색 탭에 공개 코스로 올리기', 'Publish as a public course')}
+                      <span className="ml-1 text-[10px] font-medium text-ink-faint">{tr('선택', 'optional')}</span>
+                    </p>
+                    <p className="mt-0.5 text-[10.5px] leading-relaxed text-ink-mute">
+                      {tr('링크를 모르는 사람도 탐색 탭에서 보고 퍼갈 수 있어요. 링크 공유만 하려면 그대로 두세요.', 'Anyone can find and copy it from Explore. Leave this off to share by link only.')}
+                    </p>
+                    <button
+                      type="button"
+                      className="mt-1.5 w-full rounded-xl border border-[#DDE3EA] bg-white py-2 text-[11.5px] font-bold text-ink-soft active:bg-[#F7F8FA]"
+                      onClick={() => setPublishOpen(true)}
+                      data-testid="publish-preview-open"
+                    >
+                      {plan.is_public_template ? tr('공개 코스로 발행됨 · 다시 발행', 'Published · publish again') : tr('공개 템플릿으로 발행하기', 'Publish as a public template')}
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
-            <Switch
-              checked={plan.is_public}
-              onChange={async (next) => {
-                const updated = await db.updatePlan(plan.id, { is_public: next });
-                setPlan(updated);
-                toast.show(next ? '공유 링크를 켰어요.' : '공유 링크를 껐어요.');
-              }}
-              label="공개 링크 사용"
-            />
-          </div>
+          )}
 
-          <div className="rounded-xl bg-[#FFF8EC] p-3 text-[11px] leading-relaxed text-[#8A5A12]" data-testid="share-scope">
-            <p className="font-extrabold">링크로 보이는 정보</p>
-            <p className="mt-1">수락 전 미리보기: 일정 제목·날짜·장소명·시간·메모·예상 비용</p>
-            <p>수락한 참여자만: 항공편·준비물·고정 공용 정보(숙소 비번 등)·약속 라이브</p>
-            <p>어디에도 담기지 않음: 바우처 예약번호·QR·정산 내역·투표·포토북</p>
-            <p className="mt-1">민감한 메모는 장소 메모에 적지 말고 공용 정보에만 적어 주세요.</p>
+          <div className="rounded-xl border border-[#EEF1F5]">
+            <button
+              type="button"
+              onClick={() => setShareInfoOpen((v) => !v)}
+              className="flex w-full items-center justify-between px-3 py-2.5 text-left active:bg-[#F7F8FA]"
+              aria-expanded={shareInfoOpen}
+              data-testid="share-info-toggle"
+            >
+              <span className="text-[12px] font-semibold text-ink">{tr('링크로 보이는 정보', 'What the link shows')}</span>
+              <span className="text-[11px] font-bold text-brand">{shareInfoOpen ? tr('접기', 'Hide') : tr('보기', 'View')}</span>
+            </button>
+            {shareInfoOpen && (
+              <div className="space-y-1 border-t border-[#F2F4F6] px-3 py-2.5 text-[10.5px] leading-relaxed text-ink-mute" data-testid="share-scope">
+                <p>수락 전 미리보기: 일정 제목·날짜·장소명·시간·메모·예상 비용</p>
+                <p>수락한 참여자만: 항공편·준비물·고정 공용 정보(숙소 비번 등)·약속 라이브</p>
+                <p>어디에도 담기지 않음: 바우처 예약번호·QR·정산 내역·투표·포토북</p>
+                <p className="pt-0.5 text-[#8A5A12]">민감한 메모는 장소 메모에 적지 말고 공용 정보에만 적어 주세요.</p>
+              </div>
+            )}
           </div>
           {dataMode === 'demo' && (
             <p className="text-center text-[10.5px] text-ink-faint">
@@ -2364,7 +2385,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
 
         <div className="pb-2">
           <p className="mb-1 mt-3 flex items-center gap-1.5 px-1 text-[11px] font-bold text-ink-faint" data-testid="tools-group-prep">
-            {tr('여행 준비·공유', 'Trip prep & sharing')}
+            {tr('여행 준비', 'Trip prep')}
             <span className="h-px flex-1 bg-[#EEF1F5]" />
           </p>
           <div className="space-y-1">
@@ -2409,28 +2430,6 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
               )}
             </span>
           </button>
-          <button
-            type="button"
-            onClick={() => {
-              setMoreOpen(false);
-              setShareOpen(true);
-            }}
-            className="flex w-full items-center gap-3 rounded-xl p-3 text-left active:bg-[#F7F8FA]"
-          >
-            <Share2 size={17} className="text-ink-soft" />
-            <span className="text-[13.5px] font-semibold text-ink">지인에게 공유 (링크·초대)</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setMoreOpen(false);
-              void copyLink();
-            }}
-            className="flex w-full items-center gap-3 rounded-xl p-3 text-left active:bg-[#F7F8FA]"
-          >
-            <Copy size={17} className="text-ink-soft" />
-            <span className="text-[13.5px] font-semibold text-ink">공유 링크 복사</span>
-          </button>
           </div>
           <p className="mb-1 mt-3 flex items-center gap-1.5 px-1 text-[11px] font-bold text-ink-faint" data-testid="tools-group-manage">
             {tr('일정 관리', 'Manage the day')}
@@ -2452,17 +2451,6 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
             type="button"
             onClick={() => {
               setMoreOpen(false);
-              void addDay();
-            }}
-            className="flex w-full items-center gap-3 rounded-xl p-3 text-left active:bg-[#F7F8FA]"
-          >
-            <Plus size={17} className="text-ink-soft" />
-            <span className="text-[13.5px] font-semibold text-ink">일자 추가 (Day {days + 1})</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setMoreOpen(false);
               setBulkOpen(true);
             }}
             className="flex w-full items-center gap-3 rounded-xl p-3 text-left active:bg-[#F7F8FA]"
@@ -2475,29 +2463,6 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
                 {tr('여러 장소를 골라 순서 바꾸기·다른 날로 옮기기', 'Move or reorder many places at once')}
               </span>
             </span>
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setMoreOpen(false);
-              setShowMap((v) => !v);
-            }}
-            className="flex w-full items-center gap-3 rounded-xl p-3 text-left active:bg-[#F7F8FA]"
-          >
-            <MapPin size={17} className="text-ink-soft" />
-            <span className="text-[13.5px] font-semibold text-ink">{showMap ? '동선 지도 접기' : '동선 지도 열기'}</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setMoreOpen(false);
-              setPrintOpen(true);
-            }}
-            className="flex w-full items-center gap-3 rounded-xl p-3 text-left active:bg-[#F7F8FA]"
-            data-testid="more-print-pdf"
-          >
-            <FileDown size={17} className="text-ink-soft" />
-            <span className="text-[13.5px] font-semibold text-ink">{tr('요약 PDF', 'Summary PDF')}</span>
           </button>
           </div>
           <p className="mb-1 mt-3 flex items-center gap-1.5 px-1 text-[11px] font-bold text-ink-faint" data-testid="tools-group-help">

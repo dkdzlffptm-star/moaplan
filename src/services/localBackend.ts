@@ -17,7 +17,7 @@ import type {
   StashItem,
 } from '../types';
 import { buildSeed } from '../data/samples';
-import { slugify, slugifyAscii, uid } from '../lib/format';
+import { slugifyAscii, uid } from '../lib/format';
 import { currencyForDestination, rateForCurrency } from '../lib/planCurrency';
 import { todayISO } from '../lib/date';
 import { normalizePolls, castBallot } from '../lib/polls';
@@ -306,7 +306,7 @@ function buildPlan(ownerId: string, input: CreatePlanInput): Plan {
     destination: input.destination?.trim() || '',
     memo: input.memo?.trim() || '',
     emoji: input.emoji || (input.kind === 'travel' ? '✈️' : '📅'),
-    share_slug: slugify(input.title || 'plan'),
+    share_slug: slugifyAscii(input.title || 'plan', 'plan'),
     is_public: true,
     travel_mode: input.travel_mode ?? (input.kind === 'travel' && currencyForDestination(input.destination) !== 'KRW'),
     currency: input.currency || currencyForDestination(input.destination),
@@ -340,7 +340,7 @@ function copyPlanData(
     id: newId,
     owner_id: DEMO_ID,
     title: `${source.title.replace(/\s*\((복사|퍼옴)\)$/, '')} ${suffix}`,
-    share_slug: slugify(source.title),
+    share_slug: slugifyAscii(source.title, 'plan'),
     is_public_template: false,
     clones_count: 0,
     checklist: (source.checklist ?? []).map((c) => ({ ...c, id: uid('ck') })),
@@ -1130,7 +1130,7 @@ export function createLocalBackend(): Backend {
       const plan = state.plans.find((p) => p.id === planId);
       if (!plan) throw new Error('일정을 찾을 수 없어요.');
       if (plan.owner_id !== DEMO_ID) throw new Error('주최자만 링크를 다시 만들 수 있어요.');
-      const slug = `${slugify(plan.title || 'plan')}-${Math.random().toString(36).slice(2, 7)}`;
+      const slug = slugifyAscii(plan.title || 'plan', 'plan');
       writeState({
         ...state,
         plans: state.plans.map((p) => (p.id === planId ? { ...p, share_slug: slug, updated_at: new Date().toISOString() } : p)),

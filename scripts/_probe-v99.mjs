@@ -26,7 +26,7 @@ page.on('pageerror', (e) => errors.push(String(e)));
 await page.goto(`${BASE}/`, { waitUntil: 'domcontentloaded' });
 await page.getByRole('heading', { name: '모아플랜' }).first().waitFor({ timeout: 30000 });
 await page.getByRole('button', { name: /로그인 없이 둘러보기/ }).click();
-const ok = await page.getByText('AI 10초 코스 생성', { exact: false }).first().waitFor({ timeout: 30000 }).then(() => true).catch(() => false);
+const ok = await page.getByText('AI 10초 코스', { exact: false }).first().waitFor({ timeout: 30000 }).then(() => true).catch(() => false);
 console.log('guest home ready:', ok);
 const profile = await page.getByTestId('profile-name').waitFor({ timeout: 5000 }).then(() => true).catch(() => false);
 console.log('profile setup shown:', profile);

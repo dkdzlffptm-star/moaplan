@@ -54,7 +54,7 @@ try {
     process.exit(0);
   }
   await page.goto(`${BASE}/`, { waitUntil: 'networkidle' });
-  await page.getByText('AI 10초 코스 생성').first().waitFor({ timeout: 15000 });
+  await page.getByText('AI 10초 코스').first().waitFor({ timeout: 15000 });
 
   await page.getByText('성수동 토요일 데이트 코스', { exact: false }).first().click();
   await page.waitForTimeout(1200);

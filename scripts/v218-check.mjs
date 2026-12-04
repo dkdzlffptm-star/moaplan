@@ -174,6 +174,9 @@ try {
   await page.getByTestId('plan-share').click({ timeout: 15000 });
   await page.waitForTimeout(1500);
   await shot('share_sheet');
+  // v22: 공개 발행 버튼은 '공개 범위'를 펼치면 나온다.
+  await page.getByTestId('share-scope-toggle').click({ timeout: 8000 }).catch(() => undefined);
+  await page.waitForTimeout(500);
   const publish = page.getByTestId('publish-preview-open');
   const publishClass = (await publish.getAttribute('class').catch(() => '')) ?? '';
   rec('4a 공개 발행은 보조 버튼(테두리·흰 바탕)', /border/.test(publishClass) && !/btn-primary/.test(publishClass), publishClass.slice(0, 80));

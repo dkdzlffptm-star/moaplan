@@ -80,7 +80,7 @@ try {
 
   // 1) 게스트(익명) 로그인
   await page.getByRole('button', { name: /로그인 없이 둘러보기/ }).click();
-  await page.getByText('AI 10초 코스 생성').first().waitFor({ timeout: 20000 });
+  await page.getByText('AI 10초 코스').first().waitFor({ timeout: 20000 });
   record('게스트(익명) 로그인', true);
 
   // 1-1) 첫 로그인 게스트는 닉네임 설정 모달이 떠 있다 — 완료하지 않으면 뒤의 클릭이 막힌다.
@@ -99,10 +99,10 @@ try {
   record('데이터 저장 방식 = Supabase 연결됨', meText.includes('Supabase 연결됨'), meText.split('\n').slice(0, 3).join(' / '));
   await shot('settings');
   await page.goto(`${BASE}/`, { waitUntil: 'networkidle' });
-  await page.getByText('AI 10초 코스 생성').first().waitFor({ timeout: 25000 });
+  await page.getByText('AI 10초 코스').first().waitFor({ timeout: 25000 });
 
   // 3) AI 코스 생성 (실제 Gemini Edge Function)
-  await page.getByRole('button', { name: /AI 10초 코스 생성/ }).first().click();
+  await page.getByRole('button', { name: /AI 10초 코스/ }).first().click();
   await page.getByRole('dialog').waitFor({ timeout: 8000 });
   await page.locator('textarea').first().fill('부산 1박 2일 해운대·광안리 먹방 코스');
   const started = Date.now();

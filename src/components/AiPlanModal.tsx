@@ -231,7 +231,7 @@ export function AiPlanModal({
     <Sheet
       open={open}
       onClose={onClose}
-      title={targetPlan ? tr('AI로 이 일정 채우기', 'Fill this plan with AI') : 'AI 10초 코스 생성'}
+      title={targetPlan ? tr('AI 10초 코스로 채우기', 'Fill with a 10-sec AI course') : 'AI 10초 코스'}
       subtitle={
         targetPlan
           ? tr(
@@ -258,7 +258,7 @@ export function AiPlanModal({
           </div>
         ) : (
           <button type="button" className="btn-primary" disabled={loading} onClick={run}>
-            {loading ? '코스 생성 중…' : <><Wand2 size={17} /> AI 코스 만들기</>}
+            {loading ? '코스 생성 중…' : <><Wand2 size={17} /> AI 10초 코스 만들기</>}
           </button>
         )
       }

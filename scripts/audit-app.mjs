@@ -115,7 +115,7 @@ try {
         signed = true;
         break;
       }
-      if (/다가오는 일정|AI 10초 코스 생성/.test(await body())) {
+      if (/다가오는 일정|AI 10초 코스/.test(await body())) {
         signed = true;
         break;
       }

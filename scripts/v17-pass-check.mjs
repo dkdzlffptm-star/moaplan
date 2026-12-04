@@ -99,7 +99,7 @@ async function signInGuest() {
   const deadline = Date.now() + 75000;
   while (Date.now() < deadline) {
     if (await page.getByTestId('profile-name').count()) break;
-    if (await page.getByText('AI 10초 코스 생성', { exact: false }).count()) break;
+    if (await page.getByText('AI 10초 코스', { exact: false }).count()) break;
     await page
       .getByRole('button', { name: /로그인 없이 둘러보기/ })
       .first()
@@ -110,7 +110,7 @@ async function signInGuest() {
   const input = page.getByTestId('profile-name');
   if (!(await input.count())) {
     // 이미 프로필이 있는 계정 재사용 등으로 홈이 먼저 뜬 경우
-    await page.getByText('AI 10초 코스 생성', { exact: false }).first().waitFor({ timeout: 20000 }).catch(() => undefined);
+    await page.getByText('AI 10초 코스', { exact: false }).first().waitFor({ timeout: 20000 }).catch(() => undefined);
     return;
   }
   await input.fill(`패스${RUN}`);
@@ -118,7 +118,7 @@ async function signInGuest() {
   await page.waitForTimeout(1500);
   await page.getByTestId('profile-save').click();
   await page.waitForTimeout(2500);
-  await page.getByText('AI 10초 코스 생성', { exact: false }).first().waitFor({ timeout: 30000 }).catch(() => undefined);
+  await page.getByText('AI 10초 코스', { exact: false }).first().waitFor({ timeout: 30000 }).catch(() => undefined);
 }
 
 async function createPlan() {

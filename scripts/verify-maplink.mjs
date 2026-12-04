@@ -90,7 +90,7 @@ try {
   if (demoBadge === 0) throw new Error('데모 모드 빌드가 아니에요 — build:demo 로 다시 빌드하세요.');
 
   await page.getByRole('button', { name: /로그인 없이 둘러보기/ }).click();
-  await page.getByText('AI 10초 코스 생성').first().waitFor({ timeout: 12000 });
+  await page.getByText('AI 10초 코스').first().waitFor({ timeout: 12000 });
   const guide = page.getByRole('button', { name: '확인했어요' });
   if (await guide.count()) await guide.click();
 

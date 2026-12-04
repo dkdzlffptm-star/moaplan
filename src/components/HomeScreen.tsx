@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Bookmark,
   CalendarPlus,
   Check,
   ChevronRight,
@@ -124,7 +123,6 @@ export function HomeScreen({
   const [counts, setCounts] = useState<Record<string, number>>({});
   const [filter, setFilter] = useState<Filter>('all');
   const [proOpen, setProOpen] = useState(false);
-  const [stashCount, setStashCount] = useState(0);
   /** 이 기기에 저장한 오프라인 팩 — 서버에 못 붙어도 여기서 일정으로 들어갈 수 있다. */
   const [offlinePacks, setOfflinePacks] = useState<OfflinePackMeta[]>(() => listOfflinePacks(user.id));
   const [invites, setInvites] = useState<PlanInvite[]>([]);
@@ -136,8 +134,6 @@ export function HomeScreen({
       return true;
     }
   });
-  /** 일정이 이미 있는 사용자는 3단계 안내를 1줄로 접어 둔다(홈 밀도 정리). */
-  const [guideExpanded, setGuideExpanded] = useState(false);
   const toast = useToast();
   const pro = usePro();
   const tr = useTranslate();
@@ -177,11 +173,6 @@ export function HomeScreen({
           }
         }
         setPlans(list);
-        db.listStashes()
-          .then((rows) => {
-            if (alive) setStashCount(rows.length);
-          })
-          .catch(() => undefined);
         const pairs = await Promise.all(
           list.map(async (plan) => [plan.id, (await db.listItems(plan.id)).length] as const),
         );
@@ -424,62 +415,26 @@ export function HomeScreen({
         )}
 
         {guideOpen && plans !== null && plans.length > 0 && (
-          <section className="mt-2.5 rounded-2xl border border-[#DCE9FF] bg-white px-3 py-2 shadow-card" data-testid="start-guide">
-            <div className="flex items-center gap-2">
-              <p className="min-w-0 flex-1 truncate text-[12px] font-extrabold text-ink">
-                {allShared ? t('home.guideTitleShared') : t('home.guideTitle')}
-              </p>
-              <button
-                type="button"
-                onClick={() => setGuideExpanded((v) => !v)}
-                className="shrink-0 rounded-full bg-brand-50 px-2 py-0.5 text-[10.5px] font-bold text-brand"
-                aria-expanded={guideExpanded}
-                data-testid="guide-toggle"
-              >
-                {guideExpanded ? tr('접기', 'Hide') : tr('3단계 보기', 'Show steps')}
-              </button>
-              <button
-                type="button"
-                onClick={dismissGuide}
-                className="shrink-0 rounded-full p-1 text-ink-faint active:bg-[#F2F4F6]"
-                aria-label={t('home.guideClose')}
-              >
-                ✕
-              </button>
-            </div>
-            {guideExpanded && (
-              <>
-                <p className="mt-1 text-[10.5px] text-ink-mute">{t('home.guideSub')}</p>
-                <ol className="mt-2 space-y-1.5">
-                  {[t('home.guideStep1'), t('home.guideStep2'), t('home.guideStep3')].map((step, idx) => (
-                    <li key={step} className="flex items-start gap-2 text-[11.5px] leading-relaxed text-ink-soft">
-                      <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-brand-50 text-[9px] font-extrabold text-brand">
-                        {idx + 1}
-                      </span>
-                      {step}
-                    </li>
-                  ))}
-                </ol>
-              </>
-            )}
-            {guideExpanded && (
-            <div className="mt-2 flex gap-1.5">
-              <button
-                type="button"
-                onClick={() => {
-                  const first = plans[0];
-                  if (first) onOpenPlan(first);
-                  dismissGuide();
-                }}
-                className="flex-1 rounded-xl bg-brand py-2 text-[11.5px] font-bold text-white"
-              >
-                {t('home.guideOpen')}
-              </button>
-              <button type="button" onClick={dismissGuide} className="rounded-xl bg-[#F2F4F6] px-3 py-2 text-[11.5px] font-bold text-ink-soft">
-                {t('home.guideDone')}
-              </button>
-            </div>
-            )}
+          <section
+            className="mt-2.5 flex items-center gap-2 rounded-2xl border border-[#DCE9FF] bg-white px-3 py-2 shadow-card"
+            data-testid="start-guide"
+          >
+            <p className="min-w-0 flex-1 text-[11px] leading-relaxed text-ink-soft">
+              {allShared
+                ? t('home.guideSharedLine')
+                : tr(
+                    '일행과 함께 쓰려면 일정의 공유 버튼에서 ‘링크로 초대’를 보내세요.',
+                    'To plan together, open Share on a plan and send “Invite with a link”.',
+                  )}
+            </p>
+            <button
+              type="button"
+              onClick={dismissGuide}
+              className="shrink-0 rounded-full p-1 text-ink-faint active:bg-[#F2F4F6]"
+              aria-label={t('home.guideClose')}
+            >
+              ✕
+            </button>
           </section>
         )}
 
@@ -515,46 +470,25 @@ export function HomeScreen({
           </section>
         )}
 
-        {/* 빠른 시작 2타일 — 기존 대형 배너 2개를 50:50으로 압축 (v15) */}
-        <div className="mt-2.5 grid grid-cols-2 gap-2.5">
-          <button
-            type="button"
-            onClick={onOpenAi}
-            className="list-card press flex min-h-[96px] flex-col justify-between p-3.5 text-left"
-            data-testid="home-quick-ai"
-          >
-            <span className="flex w-full items-center justify-between">
-              <span className="flex h-9 w-9 items-center justify-center rounded-[12px] bg-brand text-white">
-                <Sparkles size={16} />
-              </span>
+        {/* 빠른 시작 — AI 10초 코스 한 타일만 남긴다(보관함은 하단 탭과 같은 목적지라 중복). */}
+        <button
+          type="button"
+          onClick={onOpenAi}
+          className="list-card press mt-2.5 flex min-h-[76px] w-full items-center gap-3 p-3.5 text-left"
+          data-testid="home-quick-ai"
+        >
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-brand text-white">
+            <Sparkles size={18} />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="flex items-center gap-1.5 text-[13.5px] font-extrabold text-ink">
+              {t('home.aiTitle')}
               <span className="rounded-full bg-surface px-1.5 py-0.5 text-[9.5px] font-extrabold text-brand">{tr('무료', 'Free')}</span>
             </span>
-            <span className="mt-2.5 block">
-              <span className="block text-[13.5px] font-extrabold text-ink">{t('home.aiTitle')}</span>
-              <span className="mt-0.5 line-clamp-1 block text-[11px] text-ink-mute">{t('home.aiDesc')}</span>
-            </span>
-          </button>
-          <button
-            type="button"
-            onClick={() => navigate('/stash')}
-            className="list-card press flex min-h-[96px] flex-col justify-between p-3.5 text-left"
-            data-testid="home-quick-stash"
-          >
-            <span className="flex w-full items-center justify-between">
-              <span className="flex h-9 w-9 items-center justify-center rounded-[12px] bg-warn-soft text-warn">
-                <Bookmark size={16} />
-              </span>
-              <span className="tnum text-[11px] font-bold text-ink-mute">
-                {stashCount}
-                {t('home.stashUnit')}
-              </span>
-            </span>
-            <span className="mt-2.5 block">
-              <span className="block text-[13.5px] font-extrabold text-ink">{t('home.stashTitle')}</span>
-              <span className="mt-0.5 line-clamp-1 block text-[11px] text-ink-mute">{t('home.stashSub')}</span>
-            </span>
-          </button>
-        </div>
+            <span className="mt-0.5 line-clamp-1 block text-[11px] text-ink-mute">{t('home.aiDesc')}</span>
+          </span>
+          <ChevronRight size={16} className="shrink-0 text-ink-faint" />
+        </button>
 
         <div className="sticky top-[calc(env(safe-area-inset-top,0px)+56px)] z-20 -mx-4 mt-4 bg-surface/95 px-4 py-2 backdrop-blur-md">
           <div className="seg grid-cols-3">

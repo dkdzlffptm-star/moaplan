@@ -78,7 +78,7 @@ async function signInGuest(page) {
     while (Date.now() < deadline) {
       if (await page.getByTestId('profile-name').count()) return { ok: true, mode: 'profile' };
       const body = await bodyText(page);
-      if (/AI 10초 코스 생성|다가오는 일정/.test(body)) return { ok: true, mode: 'home' };
+      if (/AI 10초 코스|다가오는 일정/.test(body)) return { ok: true, mode: 'home' };
       if (/시작하지 못했어요|Too many|rate limit|잠시 뒤/.test(body)) return { ok: false, error: body.slice(0, 200) };
       await page.waitForTimeout(1200);
     }

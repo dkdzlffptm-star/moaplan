@@ -142,7 +142,7 @@ const signInGuest = async (page) => {
   await page.getByRole('heading', { name: '모아플랜' }).first().waitFor({ timeout: 30000 });
   await page.getByRole('button', { name: /로그인 없이 둘러보기/ }).click();
   const home = await page
-    .getByText('AI 10초 코스 생성', { exact: false })
+    .getByText('AI 10초 코스', { exact: false })
     .first()
     .waitFor({ timeout: 30000 })
     .then(() => true)
@@ -150,7 +150,7 @@ const signInGuest = async (page) => {
   if (!home) {
     await page.reload({ waitUntil: 'domcontentloaded' });
     await page.getByRole('button', { name: /로그인 없이 둘러보기/ }).click().catch(() => undefined);
-    await waitText(page, 'AI 10초 코스 생성', 30000);
+    await waitText(page, 'AI 10초 코스', 30000);
   }
 };
 
@@ -551,7 +551,7 @@ try {
 }
 
 function AI_HOME_TEXT() {
-  return 'AI 10초 코스 생성';
+  return 'AI 10초 코스';
 }
 
 /** 지운 계정의 일정이 남지 않았는지 확인(공개 일정 RPC 로는 사라져야 한다) */

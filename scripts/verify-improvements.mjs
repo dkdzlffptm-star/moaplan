@@ -54,7 +54,7 @@ async function shot(name) {
 try {
   await page.goto(`${BASE}/`, { waitUntil: 'networkidle' });
   await page.getByRole('button', { name: /로그인 없이 둘러보기/ }).click();
-  await page.getByText('AI 10초 코스 생성').first().waitFor({ timeout: 10000 });
+  await page.getByText('AI 10초 코스').first().waitFor({ timeout: 10000 });
 
   // 1) 첫 진입 3단계 가이드
   const guide = await page.getByTestId('start-guide').count();
@@ -173,7 +173,9 @@ try {
   record('공유 링크 일정 스냅샷 포함', hasPayload, `${shareLink.length}자`);
   await shot('share_scope');
 
-  // 12) 공개 발행 미리보기 → 민감정보 제외 발행
+  // 12) 공개 발행 미리보기 → 민감정보 제외 발행 (v22: '공개 범위'를 펼친 뒤)
+  await page.getByTestId('share-scope-toggle').click();
+  await page.waitForTimeout(400);
   await page.getByTestId('publish-preview-open').click();
   await page.getByText('공개 발행 미리보기').waitFor({ timeout: 4000 });
   const scopeText = await page.getByText(/자동으로 빠지는 정보/).count();

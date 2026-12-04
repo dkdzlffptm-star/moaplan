@@ -51,7 +51,7 @@ page.on('pageerror', (err) => {
 try {
   await page.goto(`${BASE}/`, { waitUntil: 'networkidle' });
   await page.getByRole('button', { name: /로그인 없이 둘러보기/ }).click();
-  await page.getByText('AI 10초 코스 생성').first().waitFor({ timeout: 12000 });
+  await page.getByText('AI 10초 코스').first().waitFor({ timeout: 12000 });
   const guide = page.getByRole('button', { name: '확인했어요' });
   if (await guide.count()) await guide.click();
   await page.getByRole('heading', { name: /오사카 2박 3일/ }).click();

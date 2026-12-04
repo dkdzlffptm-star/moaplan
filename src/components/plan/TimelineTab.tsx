@@ -224,6 +224,17 @@ function SortableItem({
               🕒 {tr('시간 미정', 'Time TBD')}
             </span>
           )}
+          {commentCount > 0 && (
+            <button
+              type="button"
+              onClick={() => actions.onOpenComments(item)}
+              className="chip border border-[#DDE3EA] bg-white text-[10px] font-bold text-ink-soft"
+              aria-label={tr(`${item.title} 코멘트 ${commentCount}개 보기`, `View ${commentCount} comments on ${item.title}`)}
+              data-testid="item-comment-badge"
+            >
+              💬 {commentCount}
+            </button>
+          )}
           {item.voucher && (
             <button
               type="button"
@@ -235,17 +246,17 @@ function SortableItem({
             </button>
           )}
           <span className="ml-auto flex shrink-0 items-center">
-            <button
-              type="button"
-              onClick={() => actions.onOpenComments(item)}
-              className={`flex min-h-[44px] min-w-[44px] items-center justify-center gap-0.5 rounded-lg px-1 text-[11px] font-semibold ${
-                commentCount > 0 ? 'text-ink-soft' : 'text-ink-faint'
-              } active:bg-[#F7F8FA]`}
-              aria-label={tr(`${item.title} 한 줄 코멘트`, `Comments on ${item.title}`)}
-              data-testid="item-comment"
-            >
-              <MessageCircle size={12} /> {commentCount > 0 ? commentCount : ''}
-            </button>
+            {simpleMemo && (
+              <button
+                type="button"
+                onClick={() => actions.onOpenComments(item)}
+                className="flex min-h-[44px] min-w-[44px] items-center justify-center gap-0.5 rounded-lg text-[11px] font-semibold text-ink-faint active:bg-[#F7F8FA]"
+                aria-label={tr(`${item.title} 한 줄 코멘트`, `Comments on ${item.title}`)}
+                data-testid="item-comment"
+              >
+                <MessageCircle size={12} /> {commentCount > 0 ? commentCount : ''}
+              </button>
+            )}
             <button
               type="button"
               onClick={() => actions.onLike(item)}
@@ -340,6 +351,15 @@ function SortableItem({
 
         {!simpleMemo && more && (
           <div className="mt-1 flex items-center gap-1" data-testid="item-more-actions">
+            <button
+              type="button"
+              onClick={() => actions.onOpenComments(item)}
+              className="flex min-h-[30px] items-center gap-1 rounded-lg bg-[#F2F4F6] px-2 py-1 text-[11px] font-semibold text-ink-soft"
+              aria-label={tr(`${item.title} 한 줄 코멘트`, `Comments on ${item.title}`)}
+              data-testid="item-comment"
+            >
+              <MessageCircle size={11} /> {commentCount > 0 ? tr(`코멘트 ${commentCount}`, `Comments ${commentCount}`) : tr('코멘트', 'Comments')}
+            </button>
             <button
               type="button"
               onClick={() => actions.onOpenPhoto(item)}
@@ -636,7 +656,7 @@ export function TimelineTab({
                       className="inline-flex min-h-[44px] items-center justify-center gap-1 rounded-xl bg-[#EEF5FF] px-2 text-[11.5px] font-bold text-brand"
                       data-testid="empty-ai-fill"
                     >
-                      ✨ {tr('AI 코스', 'AI course')}
+                      ✨ {tr('AI 10초 코스', 'AI 10-sec course')}
                     </button>
                   )}
                   {onFillCourse && (

@@ -135,7 +135,7 @@ const signInOwner = async () => {
   await page.waitForTimeout(800);
   await page.getByRole('button', { name: /로그인 없이 둘러보기/ }).click();
   const ready = await page
-    .getByText('AI 10초 코스 생성', { exact: false })
+    .getByText('AI 10초 코스', { exact: false })
     .first()
     .waitFor({ timeout: 30000 })
     .then(() => true)
@@ -146,7 +146,7 @@ const signInOwner = async () => {
     // 한 번만 다시 시도(네트워크 지연·배너 간섭)
     await page.reload({ waitUntil: 'domcontentloaded' });
     await page.getByRole('button', { name: /로그인 없이 둘러보기/ }).click().catch(() => undefined);
-    await waitText(page, 'AI 10초 코스 생성', 30000);
+    await waitText(page, 'AI 10초 코스', 30000);
   }
   await completeProfileSetup(page, '단체');
   return page;
@@ -506,7 +506,7 @@ try {
 
   // ── 1인 일정: 단체 UI 없음 ────────────────────────────────────────
   await pageA.goto(`${BASE}/#/`, { waitUntil: 'domcontentloaded' });
-  await waitText(pageA, 'AI 10초 코스 생성', 25000);
+  await waitText(pageA, 'AI 10초 코스', 25000);
   const soloTitle = `혼자 여행 QA ${Date.now().toString().slice(-4)}`;
   const soloId = await createPlan(pageA, soloTitle);
   await pageA.waitForTimeout(1500);
