@@ -207,8 +207,11 @@ try {
   const hintText = hintVisible ? (await page.getByTestId('stash-add-hint').innerText()).replace(/\s+/g, ' ') : '';
   rec('5a 보드 여행지 힌트 표시(오사카 근처 우선)', hintVisible && /오사카/.test(hintText), hintText);
   await page.getByTestId('stash-add-search').fill('이치란 라멘');
-  // 해외 검색은 이름 변환까지 거치면 9초를 넘길 때가 있다(라이브 실측 2026-12-04: 12~14초).
-  await page.waitForTimeout(16000);
+  // 해외 검색은 이름 변환까지 거치면 9~20초 걸릴 때가 있다 — 결과가 나올 때까지 폴링한다.
+  for (let i = 0; i < 9; i += 1) {
+    await page.waitForTimeout(3000);
+    if ((await page.getByTestId('stash-add-result').count()) > 0) break;
+  }
   const rows = await page.getByTestId('stash-add-result').evaluateAll((els) =>
     els.map((el) => ({ name: el.getAttribute('data-name') ?? '', text: (el.textContent ?? '').replace(/\s+/g, ' ') })),
   );

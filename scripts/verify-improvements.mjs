@@ -156,7 +156,7 @@ try {
   await page.waitForTimeout(300);
 
   // 10) 바우처 모아보기
-  await page.getByRole('button', { name: '더보기' }).click();
+  await page.getByTestId('plan-tools').click();
   await page.getByTestId('more-voucher-wallet').click();
   await page.getByTestId('voucher-wallet').waitFor({ timeout: 4000 });
   const walletRows = await page.getByTestId('voucher-wallet').locator('div.rounded-2xl').count();
@@ -328,7 +328,7 @@ try {
   await shot('undo_stack');
 
   // 21) 일정 기간 축소 시 유령 Day 처리 선택
-  await page.getByRole('button', { name: '더보기' }).click();
+  await page.getByTestId('plan-tools').click();
   await page.waitForTimeout(250);
   await page.getByRole('button', { name: /일정 정보 수정/ }).click();
   await page.waitForTimeout(400);

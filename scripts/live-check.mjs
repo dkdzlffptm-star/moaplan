@@ -154,7 +154,7 @@ try {
   const afterUndo = await page.locator('[data-item-id]').count();
   record('라이브 장소 삭제 실행 취소', afterDel === beforeDel - 1 && afterUndo === beforeDel, `${beforeDel} → ${afterDel} → ${afterUndo}`);
 
-  await page.getByRole('button', { name: '더보기' }).click();
+  await page.getByTestId('plan-tools').click();
   await page.getByTestId('more-voucher-wallet').click();
   await page.getByTestId('voucher-wallet').waitFor({ timeout: 6000 });
   const voucherRows = await page.getByTestId('voucher-wallet').locator('div.rounded-2xl').count();

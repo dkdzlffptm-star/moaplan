@@ -76,7 +76,7 @@ async function signInGuest(page) {
     while (Date.now() < deadline) {
       if (await page.getByTestId('profile-name').count()) return { ok: true, mode: 'profile' };
       const body = await bodyText(page);
-      if (/AI 10초 코스|다가오는 일정/.test(body)) return { ok: true, mode: 'home' };
+      if ((await page.getByTestId('home-new-plan').count()) > 0 && (await page.getByRole('dialog').count()) === 0) return { ok: true, mode: 'home' };
       if (/시작하지 못했어요|Too many|rate limit|잠시 뒤/.test(body)) return { ok: false, error: body.slice(0, 200) };
       await page.waitForTimeout(1200);
     }
@@ -177,7 +177,9 @@ async function main() {
       await page.getByTestId('profile-handle').fill(HANDLE);
       await page.waitForTimeout(1500);
       await page.getByTestId('profile-save').click();
-      await page.waitForTimeout(2400);
+      await page.waitForTimeout(3500);
+      await page.getByTestId('home-new-plan').waitFor({ timeout: 15000 }).catch(() => undefined);
+      await page.waitForTimeout(1200);
     }
 
     await page.goto(`${BASE}/#/stash`, { waitUntil: 'domcontentloaded' });

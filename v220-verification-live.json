@@ -1,16 +1,16 @@
 {
- "at": "2026-12-04T14:52:02.199Z",
+ "at": "2026-12-04T15:02:30.857Z",
  "base": "https://dkdzlffptm-star.github.io/moaplan",
  "live": true,
  "accounts": [
-  "검증A826392",
-  "검증B826392"
+  "검증A448787",
+  "검증B448787"
  ],
  "results": [
   {
    "step": "0a 계정 A 로그인",
    "ok": true,
-   "detail": "검증A826392"
+   "detail": "검증A448787"
   },
   {
    "step": "1a 홈 장소 보관함 퀵타일 제거",
@@ -30,7 +30,7 @@
   {
    "step": "2a 샘플 일정 열기",
    "ok": true,
-   "detail": "https://dkdzlffptm-star.github.io/moaplan/#/plan/d698cc14-1238-452e-8a6b-4033c5183f1e"
+   "detail": "https://dkdzlffptm-star.github.io/moaplan/#/plan/62034b42-1908-46bd-b5e4-09c67297950a"
   },
   {
    "step": "2b 카드 상단에 코멘트 아이콘 없음(⋯만)",
@@ -65,7 +65,7 @@
   {
    "step": "3d 복제하면 새 일정이 열림",
    "ok": true,
-   "detail": "https://dkdzlffptm-star.github.io/moaplan/#/plan/30be6029-a8f5-4c0c-99c5-9470608085a0"
+   "detail": "https://dkdzlffptm-star.github.io/moaplan/#/plan/5a30908c-2e80-402f-87cb-0c3854e4a882"
   },
   {
    "step": "4a 공개 3종이 한 곳(공개 범위)으로",
@@ -100,7 +100,7 @@
   {
    "step": "5a 한글 제목 일정 생성",
    "ok": true,
-   "detail": "https://dkdzlffptm-star.github.io/moaplan/#/plan/c6caf97b-ca51-407c-867e-129d45b477f0"
+   "detail": "https://dkdzlffptm-star.github.io/moaplan/#/plan/96fdf83e-fb05-46d9-a489-59f57316bd1c"
   },
   {
    "step": "5a-2 빈 날 하단 고정 바 숨김(중복 액션 제거)",
@@ -110,12 +110,12 @@
   {
    "step": "5b 일정 공유 링크가 짧은 ASCII 슬러그",
    "ok": true,
-   "detail": "https://dkdzlffptm-star.github.io/moaplan/#/s/geomjeung-osaka-yagyeong-iw60 (slug=geomjeung-osaka-yagyeong-iw60, 75자)"
+   "detail": "https://dkdzlffptm-star.github.io/moaplan/#/s/geomjeung-osaka-yagyeong-dstg (slug=geomjeung-osaka-yagyeong-dstg, 75자)"
   },
   {
    "step": "5c 슬러그에 제목이 로마자로 남음",
    "ok": true,
-   "detail": "geomjeung-osaka-yagyeong-iw60"
+   "detail": "geomjeung-osaka-yagyeong-dstg"
   },
   {
    "step": "6 마이 고급 안에 백업·복원·버전",
@@ -128,9 +128,14 @@
    "detail": "내 일정 장소 가져오기"
   },
   {
-   "step": "7b 퍼올 일정 목록 표시",
+   "step": "7b 퍼올 일정 목록에 장소 수 표시",
    "ok": true,
-   "detail": "4개 일정"
+   "detail": "4개 일정 · 🌧️ 성수동 실내 데이트 5시간 12.5 (토) · 당일· 장소 3곳 장소 담기 🌧️ 성수동 실내 데이트 5시간 (퍼옴) 12.5 (토) · 당일· 장소 3곳 장소 담기 📅 검증 오사카 야경 여행 12.12 (토) · 당일· 장소 0곳 장소 없음"
+  },
+  {
+   "step": "7b-2 장소 없는 일정은 담기 잠금",
+   "ok": true,
+   "detail": "장소 없음 true · 잠긴 일정 1"
   },
   {
    "step": "7c 일정 장소를 보관함에 담음",
@@ -140,12 +145,12 @@
   {
    "step": "8a 다른 계정에서 공유 일정 열림",
    "ok": true,
-   "detail": "모아플랜 공유된 일정 한국어 EN 로그인 📅 일상 일정 검증 오사카 야경 여행 12.5 (토) · 당일 0개 장소 0 약속 라이브 · 참여 확인 초대 대기 중 일행에게 보일 이름 내 고유 아이디 (자동으로 정해져요"
+   "detail": "모아플랜 공유된 일정 한국어 EN 로그인 📅 일상 일정 검증 오사카 야경 여행 12.12 (토) · 당일 0개 장소 0 약속 라이브 · 참여 확인 초대 대기 중 일행에게 보일 이름 내 고유 아이디 (자동으로 정해져"
   },
   {
    "step": "8b 참여 수락 후 일정 열람",
    "ok": true,
-   "detail": "https://dkdzlffptm-star.github.io/moaplan/#/plan/c6caf97b-ca51-407c-867e-129d45b477f0"
+   "detail": "https://dkdzlffptm-star.github.io/moaplan/#/plan/96fdf83e-fb05-46d9-a489-59f57316bd1c"
   }
  ],
  "shots": [

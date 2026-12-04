@@ -214,7 +214,7 @@ try {
   await ctxG.close();
 
   await pageA.getByRole('button', { name: /로그인 없이 둘러보기/ }).click();
-  await waitText(pageA, 'AI 10초 코스', 30000);
+  await pageA.getByTestId('home-new-plan').waitFor({ timeout: 40000 }).catch(() => undefined);
   // v9.4 — 첫 로그인에는 닉네임·@아이디 설정 모달이 먼저 뜬다.
   const aProfile = await completeProfileSetup(pageA, 'A');
   record('A · 첫 로그인 닉네임·@아이디 설정 완료', aProfile, '');
@@ -514,9 +514,7 @@ try {
   }
 
   // UI 상 B 에게는 '일정 삭제' 대신 '이 일정에서 나가기'
-  await pageB.getByRole('button', { name: '더보기' }).click().catch(async () => {
-    await pageB.locator('button[aria-label="더보기"]').first().click();
-  });
+  await pageB.getByTestId('plan-tools').click();
   await pageB.waitForTimeout(700);
   record(
     "B · 일정 관리에 '이 일정에서 나가기'만 있고 '일정 삭제' 없음",
