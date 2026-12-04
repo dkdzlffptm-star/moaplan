@@ -60,3 +60,7 @@ preview_*.png
 v14-shots/
 qa-results/
 v11_*.png
+
+# v22.1 정밀 테스트 중간 산출물
+v221_dbg_*.png
+.probe/

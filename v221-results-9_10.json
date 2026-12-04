@@ -1,0 +1,121 @@
+{
+ "base": "http://127.0.0.1:4179",
+ "total": 15,
+ "passed": 15,
+ "failed": 0,
+ "shots": [
+  "/workspace/work/moaplan/v221_11_split.png",
+  "/workspace/work/moaplan/v221_12_report_gate.png",
+  "/workspace/work/moaplan/v221_13_photobook.png",
+  "/workspace/work/moaplan/v221_14_driver.png",
+  "/workspace/work/moaplan/v221_21_final_home.png"
+ ],
+ "consoleErrors": [],
+ "results": [
+  {
+   "area": "N빵",
+   "name": "정산 탭 진입",
+   "ok": true,
+   "paid": "common",
+   "detail": ""
+  },
+  {
+   "area": "N빵",
+   "name": "참여자 추가(지민)",
+   "ok": true,
+   "paid": "common",
+   "detail": ""
+  },
+  {
+   "area": "N빵",
+   "name": "원화 지출 저장",
+   "ok": true,
+   "paid": "common",
+   "detail": ""
+  },
+  {
+   "area": "N빵",
+   "name": "엔화 지출 입력 시 원화 환산 미리보기",
+   "ok": true,
+   "paid": "common",
+   "detail": "₩ 원화 그대로 정산해요 · 1인당 900원"
+  },
+  {
+   "area": "N빵",
+   "name": "1인당·잔액·이체 목록 표시",
+   "ok": true,
+   "paid": "common",
+   "detail": "성수동 실내 데이트 5시간 12.5 (토) · 당일 성수동 · 내 일정 지금 상태 여행 모드 총 예산 대비 지출 현황 예산 수정 121,800원 목표 150,000원 (81%) 식비 100% 함께 쓴 돈 121,800원 2명 1인당 약 60,900원 지출 2건 최소 이체로 정산 내 계좌"
+  },
+  {
+   "area": "N빵",
+   "name": "무료 계정은 정산 리포트가 유료로 잠김",
+   "ok": true,
+   "paid": "common",
+   "detail": "다통화 정산 리포트 통화별 합계·환율·최소 이체를 한 장으로 정리했어요. MOAPLAN · TRAVEL PASS 성수동 실내 데이트 5시간 12.5 (토) · 당일 · 성수동 · 참여자 2명 미리보기 총 지출 121"
+  },
+  {
+   "area": "N빵",
+   "name": "리포트 미리보기(통화·참여자)는 보임",
+   "ok": true,
+   "paid": "common",
+   "detail": ""
+  },
+  {
+   "area": "준비물",
+   "name": "준비물 추천 묶음 표시",
+   "ok": true,
+   "paid": "common",
+   "detail": "3개 묶음"
+  },
+  {
+   "area": "준비물",
+   "name": "묶음 추가 후 항목 표시",
+   "ok": true,
+   "paid": "common",
+   "detail": "공용 준비물 체크\n\n0 / 9 완료\n\n0%\n공통\n정밀A518596\n지민\n\n담당자 배지를 탭하면 챙길 사람을 바로 바꿀 수 있어요.\n\n추천 묶음으로 한 번에 담기\n(중복은 건너뜀)\n"
+  },
+  {
+   "area": "준비물",
+   "name": "준비물 체크 토글",
+   "ok": true,
+   "paid": "common",
+   "detail": "항목 9개 → 완료 1개"
+  },
+  {
+   "area": "포토북",
+   "name": "무료 한도(30장) 안내",
+   "ok": true,
+   "paid": "common",
+   "detail": "성수동 실내 데이트 5시간 12.5 (토) · 당일 성수동 · 내 일정 지금 상태 여행 모드 공용 포토북 · WebP 자동압축 0 / 30장 장소별로 자동 정리되는 우리만의 추억 "
+  },
+  {
+   "area": "포토북",
+   "name": "앨범 내보내기는 유료 안내",
+   "ok": true,
+   "paid": "common",
+   "detail": ""
+  },
+  {
+   "area": "기사님",
+   "name": "기사님 화면 8개 언어 전환 버튼",
+   "ok": true,
+   "paid": "common",
+   "detail": "8개"
+  },
+  {
+   "area": "기사님",
+   "name": "일본어 문구로 전환",
+   "ok": true,
+   "paid": "common",
+   "detail": "運転手さん、この住所までお願いします。"
+  },
+  {
+   "area": "기사님",
+   "name": "태국어 문구로 전환",
+   "ok": true,
+   "paid": "common",
+   "detail": ""
+  }
+ ]
+}

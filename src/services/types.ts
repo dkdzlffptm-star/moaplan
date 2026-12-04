@@ -150,6 +150,8 @@ export interface Backend {
   setMyProfile(name: string, handle: string): Promise<AppUser | null>;
   /** 닉네임·아이디가 아직 비어 있는지 미리 확인 */
   checkProfile(name: string, handle: string): Promise<{ name_ok: boolean; handle_ok: boolean }>;
+  /** 여행 패스 권한을 계정에 저장/해제한다(없는 서버면 조용히 무시). */
+  setProUntil(until: string | null, kind?: 'trial' | 'pass'): Promise<void>;
   /** 닉네임 또는 @아이디로 사람 찾기 (이메일 등 비노출) */
   searchProfiles(query: string, planId?: string | null): Promise<ProfileHit[]>;
   /** @아이디로 일정에 초대 — 상대가 수락하면 참여자로 자동 추가된다 */

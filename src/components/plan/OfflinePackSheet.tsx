@@ -87,6 +87,20 @@ export function OfflinePackSheet({
     }
   }, [built]);
 
+  /**
+   * 저장한 팩과 지금 일정이 다른지 — 여행 중 일정을 고치고 다시 저장하지 않은 채
+   * 비행기에 타면 현지에서 옛 일정을 보게 된다. 내용이 달라졌으면 저장 시트에서 바로 알린다.
+   */
+  const signatureOf = (pack: { title: string; days: { day: number; stops: { time: string; title: string; memo: string; localAddress: string; voucherCode: string }[] }[]; pins: { label: string; value: string }[]; flights: { code: string; depTime: string; arrTime: string }[]; checklist: { text: string; done: boolean }[] }) =>
+    JSON.stringify({
+      t: pack.title,
+      d: pack.days.map((d) => [d.day, d.stops.map((x) => [x.time, x.title, x.memo, x.localAddress, x.voucherCode])]),
+      p: pack.pins.map((x) => [x.label, x.value]),
+      f: pack.flights.map((x) => [x.code, x.depTime, x.arrTime]),
+      c: pack.checklist.map((x) => [x.text, x.done]),
+    });
+  const stale = Boolean(savedPack) && signatureOf(savedPack as never) !== signatureOf(built as never);
+
   const doSave = () => {
     setBusy(true);
     const pack = { ...built, savedAt: new Date().toISOString(), savedBy: members.find((m) => m.is_me)?.name ?? '', userId };
@@ -196,6 +210,18 @@ export function OfflinePackSheet({
             <p className="mt-0.5 text-[11px] text-ink-soft">
               {fmtSaved(savedPack.savedAt)} · {trText(`장소 ${savedPack.placeCount}곳 · ${savedPack.days.length}일`, `${savedPack.placeCount} places · ${savedPack.days.length} days`)}
             </p>
+            {stale && (
+              <div className="mt-2 rounded-xl border border-[#F3DFB8] bg-[#FFF8EC] px-2.5 py-2" data-testid="offline-pack-stale">
+                <p className="text-[11px] font-bold text-[#8A5A12]">
+                  {trText('저장한 뒤 일정이 바뀌었어요', 'The plan changed after you saved')}
+                </p>
+                <p className="mt-0.5 text-[10.5px] leading-relaxed text-[#8A5A12]/80">
+                  {pro
+                    ? trText('지금 일정으로 새로 저장하면 현지에서 최신 일정을 볼 수 있어요.', 'Save again to see the latest plan offline.')
+                    : trText('여행 패스로 다시 저장하면 최신 일정이 담겨요.', 'Travel Pass can refresh this pack with the latest plan.')}
+                </p>
+              </div>
+            )}
             <div className="mt-2.5 grid grid-cols-2 gap-1.5">
               <button type="button" className="btn-primary py-2.5 text-[12px]" onClick={onOpenPack} data-testid="offline-pack-open">
                 <ExternalLink size={13} /> {trText('오프라인으로 열기', 'Open offline')}

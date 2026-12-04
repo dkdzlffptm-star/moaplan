@@ -314,6 +314,50 @@ export const DESTINATIONS: TripDestination[] = [
   overseas('vancouver', '캐나다', 'Canada', '밴쿠버', 'Vancouver', {
     lat: 49.2827, lng: -123.1207, currency: 'CAD', driverLang: 'en', flag: '🇨🇦',
   }),
+  /* ───────────── 자주 가는데 사전에 없어 '국내'로 잘못 판정되던 도시 (v22.1) */
+  overseas('seattle', '미국', 'United States', '시애틀', 'Seattle', {
+    lat: 47.6062, lng: -122.3321, currency: 'USD', driverLang: 'en', flag: '🇺🇸', airport: 'SEA',
+  }),
+  overseas('boston', '미국', 'United States', '보스턴', 'Boston', {
+    lat: 42.3601, lng: -71.0589, currency: 'USD', driverLang: 'en', flag: '🇺🇸', airport: 'BOS',
+  }),
+  overseas('washington', '미국', 'United States', '워싱턴', 'Washington', {
+    lat: 38.9072, lng: -77.0369, currency: 'USD', driverLang: 'en', flag: '🇺🇸', airport: 'IAD',
+    aliases: ['워싱턴 dc', 'washington dc'],
+  }),
+  overseas('chicago', '미국', 'United States', '시카고', 'Chicago', {
+    lat: 41.8781, lng: -87.6298, currency: 'USD', driverLang: 'en', flag: '🇺🇸', airport: 'ORD',
+  }),
+  overseas('miami', '미국', 'United States', '마이애미', 'Miami', {
+    lat: 25.7617, lng: -80.1918, currency: 'USD', driverLang: 'en', flag: '🇺🇸', airport: 'MIA',
+  }),
+  overseas('madrid', '스페인', 'Spain', '마드리드', 'Madrid', {
+    lat: 40.4168, lng: -3.7038, currency: 'EUR', driverLang: 'en', flag: '🇪🇸', airport: 'MAD',
+  }),
+  overseas('milan', '이탈리아', 'Italy', '밀라노', 'Milan', {
+    lat: 45.4642, lng: 9.19, currency: 'EUR', driverLang: 'en', flag: '🇮🇹', airport: 'MXP',
+  }),
+  overseas('munich', '독일', 'Germany', '뮌헨', 'Munich', {
+    lat: 48.1351, lng: 11.582, currency: 'EUR', driverLang: 'en', flag: '🇩🇪', airport: 'MUC',
+  }),
+  overseas('frankfurt', '독일', 'Germany', '프랑크푸르트', 'Frankfurt', {
+    lat: 50.1109, lng: 8.6821, currency: 'EUR', driverLang: 'en', flag: '🇩🇪', airport: 'FRA',
+  }),
+  overseas('oslo', '노르웨이', 'Norway', '오슬로', 'Oslo', {
+    lat: 59.9139, lng: 10.7522, currency: 'NOK', driverLang: 'en', flag: '🇳🇴', airport: 'OSL',
+  }),
+  overseas('helsinki', '핀란드', 'Finland', '헬싱키', 'Helsinki', {
+    lat: 60.1699, lng: 24.9384, currency: 'EUR', driverLang: 'en', flag: '🇫🇮', airport: 'HEL',
+  }),
+  overseas('havana', '쿠바', 'Cuba', '하바나', 'Havana', {
+    lat: 23.1136, lng: -82.3666, currency: 'USD', driverLang: 'en', flag: '🇨🇺',
+  }),
+  overseas('cairo', '이집트', 'Egypt', '카이로', 'Cairo', {
+    lat: 30.0444, lng: 31.2357, currency: 'USD', driverLang: 'en', flag: '🇪🇬', airport: 'CAI',
+  }),
+  overseas('zagreb', '크로아티아', 'Croatia', '자그레브', 'Zagreb', {
+    lat: 45.815, lng: 15.9819, currency: 'EUR', driverLang: 'en', flag: '🇭🇷', airport: 'ZAG',
+  }),
 ];
 
 const POPULAR_DOMESTIC = DESTINATIONS.filter((d) => d.scope === 'domestic' && d.popular);
@@ -330,14 +374,22 @@ interface LookupRow {
   dest: TripDestination;
 }
 
-/** 긴 이름부터 검사해 '일본'보다 '오사카'가 먼저 잡히게 한다. */
-const LOOKUP: LookupRow[] = DESTINATIONS.flatMap((dest) => {
+/**
+ * 긴 이름부터 검사해 '일본'보다 '오사카'가 먼저 잡히게 한다.
+ * countryOnly 는 나라 이름만으로 만든 키다 — '미국 시애틀'처럼 사전에 없는 도시를 적었을 때
+ * 나라 키('미국')가 먼저 잡혀 뉴욕으로 둔갑하던 문제를 막으려고 따로 표시해 둔다.
+ */
+interface LookupRowEx extends LookupRow {
+  countryOnly: boolean;
+}
+const LOOKUP: LookupRowEx[] = DESTINATIONS.flatMap((dest) => {
+  const countryKeys = new Set([normalize(dest.country), normalize(dest.countryEn)]);
   const keys = [dest.label, dest.city, dest.cityEn, dest.country, dest.countryEn, ...(dest.aliases ?? [])]
     .map((key) => normalize(key))
     // 짧은 이름은 오검색이 많아 2글자부터 쓰되, '괌'처럼 한 글자 도시는 그대로 둔다.
     .filter((key) => key.length >= 2 || key === normalize(dest.city));
-  return [...new Set(keys)].map((key) => ({ key, dest }));
-}).sort((a, b) => b.key.length - a.key.length);
+  return [...new Set(keys)].map((key) => ({ key, dest, countryOnly: countryKeys.has(key) }));
+}).sort((a, b) => Number(a.countryOnly) - Number(b.countryOnly) || b.key.length - a.key.length);
 
 /**
  * 목적지 문자열에서 나라·도시를 찾는다.
@@ -348,7 +400,11 @@ export function findDestination(text?: string | null): TripDestination | null {
   if (!raw) return null;
   const hay = normalize(raw);
   for (const row of LOOKUP) {
-    if (hay.includes(row.key)) return row.dest;
+    if (!hay.includes(row.key)) continue;
+    // 나라 이름만 맞은 경우에는 입력이 나라 이름뿐일 때만 인정한다.
+    // ('미국 시애틀' → 나라 키 '미국' 때문에 뉴욕이 되던 문제)
+    if (row.countryOnly && hay !== row.key) continue;
+    return row.dest;
   }
   return null;
 }

@@ -1,0 +1,92 @@
+{
+ "base": "http://127.0.0.1:4179",
+ "total": 11,
+ "passed": 11,
+ "failed": 0,
+ "shots": [
+  "/workspace/work/moaplan/v221_23_ai_course.png",
+  "/workspace/work/moaplan/v221_22_popular_course.png",
+  "/workspace/work/moaplan/v221_24_plan_extras.png",
+  "/workspace/work/moaplan/v221_21_final_home.png"
+ ],
+ "consoleErrors": [],
+ "results": [
+  {
+   "area": "AI코스",
+   "name": "한 줄 요청으로 코스 생성",
+   "ok": true,
+   "paid": "common",
+   "detail": "결과 12개"
+  },
+  {
+   "area": "AI코스",
+   "name": "생성한 코스를 일정에 적용",
+   "ok": true,
+   "paid": "common",
+   "detail": ""
+  },
+  {
+   "area": "인기코스",
+   "name": "인기 코스 목록 표시",
+   "ok": true,
+   "paid": "common",
+   "detail": "6개"
+  },
+  {
+   "area": "인기코스",
+   "name": "코스를 빈 날에 채우기",
+   "ok": true,
+   "paid": "common",
+   "detail": ""
+  },
+  {
+   "area": "지도선택",
+   "name": "지도에서 장소 고르기 시트 열림",
+   "ok": true,
+   "paid": "common",
+   "detail": ""
+  },
+  {
+   "area": "지도선택",
+   "name": "지도에서 고른 장소를 일정에 바로 추가",
+   "ok": true,
+   "paid": "common",
+   "detail": "검색 결과 7건"
+  },
+  {
+   "area": "투표",
+   "name": "투표 만들기",
+   "ok": true,
+   "paid": "common",
+   "detail": ""
+  },
+  {
+   "area": "투표",
+   "name": "투표 참여",
+   "ok": true,
+   "paid": "common",
+   "detail": ""
+  },
+  {
+   "area": "숙소정보",
+   "name": "숙소 비번 고정 정보 추가",
+   "ok": true,
+   "paid": "common",
+   "detail": "입력 2칸"
+  },
+  {
+   "area": "타임라인",
+   "name": "♥ 같이 가고 싶어요 토글",
+   "ok": true,
+   "paid": "common",
+   "detail": "0 → 1"
+  },
+  {
+   "area": "타임라인",
+   "name": "항목을 다른 Day로 이동",
+   "ok": true,
+   "paid": "common",
+   "detail": ""
+  }
+ ]
+}

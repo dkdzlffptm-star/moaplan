@@ -15,6 +15,7 @@ import { Logo } from './components/Logo';
 import { db, dataMode } from './services/db';
 import { navigate, parseLocation, type Route } from './lib/router';
 import { useLang } from './lib/i18n';
+import { restoreEntitlement } from './lib/pro';
 import type { AppUser } from './types';
 
 export default function App() {
@@ -46,6 +47,8 @@ export default function App() {
     let alive = true;
     db.getUser()
       .then((found) => {
+        // 계정에 저장된 여행 패스 권한이 이 기기보다 길면 복원한다(기기 변경·재설치).
+        if (found?.pro_until) restoreEntitlement(found.pro_until, found.pro_kind);
         if (alive) setUser(found);
       })
       .catch(() => undefined)

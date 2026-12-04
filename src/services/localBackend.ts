@@ -852,6 +852,10 @@ export function createLocalBackend(): Backend {
       return updated;
     },
 
+    async setProUntil() {
+      /* 데모(기기 저장) 모드에서는 계정이 없으므로 아무것도 하지 않는다. */
+    },
+
     async setMyName(name) {
       const trimmed = name.trim();
       if (!trimmed) throw new Error('이름을 입력해 주세요.');

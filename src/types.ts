@@ -14,6 +14,9 @@ export interface AppUser {
   handle?: string | null;
   /** 최초 닉네임·아이디 설정이 아직 필요함 */
   needs_setup?: boolean;
+  /** 여행 패스/체험 종료 시각(계정에 저장된 권한) — 기기를 바꿔도 복원된다 */
+  pro_until?: string | null;
+  pro_kind?: string | null;
 }
 
 /** 닉네임·@아이디 검색 결과 — 이메일 등 민감정보는 서버가 내려보내지 않는다. */

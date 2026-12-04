@@ -154,7 +154,7 @@ export function SettingsScreen({
       }
       const payload = {
         app: 'moaplan',
-        version: '0.7.0',
+        version: '0.7.1',
         exported_at: new Date().toISOString(),
         items,
       };
@@ -343,10 +343,13 @@ export function SettingsScreen({
           <section className="card px-4 py-3" data-testid="me-pro-status">
             <div className="flex items-start justify-between gap-2">
               <div>
-                <p className="text-[12.5px] font-extrabold text-ink">{t('me.proStatusTitle')} · <span className="font-semibold text-ink-mute">{tr('결제 없음', 'no charge')}</span></p>
-                <p className="mt-0.5 text-[11px] leading-relaxed text-ink-mute">
-                  {proInfo.trialEndsAt
-                    ? `${t('me.proTrialEnds')} ${formatShort(localISODate(proInfo.trialEndsAt))} · ${proInfo.daysLeft ?? 0}일`
+                <p className="text-[12.5px] font-extrabold text-ink">
+                  {proInfo.kind === 'pass' ? tr('여행 패스 사용 중', 'Travel Pass active') : t('me.proStatusTitle')} ·{' '}
+                  <span className="font-semibold text-ink-mute">{tr('결제 없음', 'no charge')}</span>
+                </p>
+                <p className="mt-0.5 text-[11px] leading-relaxed text-ink-mute" data-testid="me-pro-until">
+                  {proInfo.until
+                    ? `${proInfo.kind === 'pass' ? tr('패스 종료', 'Pass ends') : t('me.proTrialEnds')} ${formatShort(localISODate(proInfo.until))} · ${proInfo.daysLeft ?? 0}일 남음`
                     : tr('포토북 무제한 · 고화질 · 앨범 PDF/ZIP', 'Unlimited photo book · HD · album PDF/ZIP')}
                 </p>
               </div>
@@ -354,21 +357,24 @@ export function SettingsScreen({
                 type="button"
                 onClick={() => {
                   setPro(false);
-                  toast.show(tr('베타 여행 패스 체험을 껐어요. 무료 기능은 그대로예요.', 'Travel Pass beta trial turned off. Free features stay the same.'));
+                  void db.setProUntil(null);
+                  toast.show(tr('여행 패스 체험을 껐어요. 무료 기능은 그대로예요.', 'Travel Pass trial turned off. Free features stay the same.'));
                 }}
                 className="shrink-0 rounded-lg bg-[#F2F4F6] px-2 py-1.5 text-[10.5px] font-bold text-ink-soft"
               >
                 {t('me.proTrialOff')}
               </button>
             </div>
-            <a
-              href="https://play.google.com/store/account/subscriptions"
-              target="_blank"
-              rel="noreferrer"
-              className="mt-1.5 inline-block text-[10.5px] font-semibold text-brand underline underline-offset-2"
-            >
-              {t('me.proManage')}
-            </a>
+            <div className="mt-1.5 flex flex-wrap items-center gap-3">
+              <a
+                href="https://play.google.com/store/account/subscriptions"
+                target="_blank"
+                rel="noreferrer"
+                className="inline-block text-[10.5px] font-semibold text-brand underline underline-offset-2"
+              >
+                {t('me.proManage')}
+              </a>
+            </div>
           </section>
         )}
 
@@ -519,7 +525,7 @@ export function SettingsScreen({
                 }
               />
               <Divider />
-              <MenuRow icon={<Info size={17} />} label={t('me.appVersion')} value="0.7.0 (v22.0)" onClick={() => undefined} />
+              <MenuRow icon={<Info size={17} />} label={t('me.appVersion')} value="0.7.1 (v22.1)" onClick={() => undefined} />
             </div>
           )}
         </section>
@@ -768,15 +774,17 @@ function MenuRow({
   value,
   onClick,
   danger,
+  testId,
 }: {
   icon: React.ReactNode;
   label: string;
   value?: string;
   onClick: () => void;
   danger?: boolean;
+  testId?: string;
 }) {
   return (
-    <button type="button" onClick={onClick} className="flex w-full items-center gap-3 px-4 py-3.5 text-left active:bg-[#F7F8FA]">
+    <button type="button" onClick={onClick} data-testid={testId} className="flex w-full items-center gap-3 px-4 py-3.5 text-left active:bg-[#F7F8FA]">
       <span className={danger ? 'text-[#D14343]' : 'text-ink-mute'}>{icon}</span>
       <span className={`flex-1 text-[13.5px] font-semibold ${danger ? 'text-[#D14343]' : 'text-ink'}`}>{label}</span>
       {value && <span className="text-[11.5px] text-ink-faint">{value}</span>}

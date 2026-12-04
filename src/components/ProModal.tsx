@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { CalendarClock, Check, Crown, RefreshCw, Sparkles, X } from 'lucide-react';
 import { Modal } from './ui/Modal';
 import { useToast } from './ui/Toast';
-import { getProInfo, PRO_TRIAL_DAYS, setPro, usePro } from '../lib/pro';
+import { currentEntitlement, getProInfo, PRO_PASS_DAYS, PRO_TRIAL_DAYS, restoreEntitlement, setPro, startPass, startTrial, usePro } from '../lib/pro';
+import { db } from '../services/db';
 import { useTranslate } from '../lib/i18n';
 import { formatShort, localISODate } from '../lib/date';
 
@@ -114,8 +115,11 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
 
       {pro ? (
         <section className="mt-4 rounded-2xl border border-brand-200 bg-brand-50/60 p-3.5" data-testid="pro-active-card">
-          <p className="flex items-center gap-1.5 text-[13.5px] font-extrabold text-brand-700">
-            <Crown size={14} /> {tr('베타 여행 패스 체험 중', 'Travel Pass beta trial active')}
+          <p className="flex items-center gap-1.5 text-[13.5px] font-extrabold text-brand-700" data-testid="pro-active-title">
+            <Crown size={14} />{' '}
+            {info.kind === 'pass'
+              ? tr('여행 패스 사용 중', 'Travel Pass active')
+              : tr('베타 여행 패스 체험 중', 'Travel Pass beta trial active')}
           </p>
           <p className="mt-1 text-[11.5px] leading-relaxed text-ink-soft">
             {tr(
@@ -126,8 +130,11 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
           <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[10.5px] font-semibold text-ink-mute">
             <span className="inline-flex items-center gap-1 rounded-full bg-white px-2 py-1">
               <CalendarClock size={11} />
-              {info.trialEndsAt
-                ? tr(`체험 종료 예정 ${formatShort(localISODate(info.trialEndsAt))} · ${info.daysLeft ?? 0}일 남음`, `Trial ends ${formatShort(localISODate(info.trialEndsAt))} · ${info.daysLeft ?? 0} days left`)
+              {info.until
+                ? tr(
+                    `${info.kind === 'pass' ? '패스' : '체험'} 종료 ${formatShort(localISODate(info.until))} · ${info.daysLeft ?? 0}일 남음`,
+                    `${info.kind === 'pass' ? 'Pass' : 'Trial'} ends ${formatShort(localISODate(info.until))} · ${info.daysLeft ?? 0} days left`,
+                  )
                 : tr(`켠 날부터 ${PRO_TRIAL_DAYS}일 체험`, `${PRO_TRIAL_DAYS}-day trial`)}
             </span>
           </div>
@@ -220,7 +227,8 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
         <p>· 표시 가격은 정식 출시 예정가이며 VAT가 포함된 금액이에요. 월간·연간만 자동 갱신돼요.</p>
         <p>· 결제·해지·환불은 Google Play에서 처리되며, 청약철회는 결제 후 7일 이내에 요청할 수 있어요.</p>
         <p>· 패스가 끝나도 이미 저장한 오프라인 팩은 계속 열려요. 새로 저장·내보내기만 패스가 필요해요.</p>
-        <p>· 지금은 베타 버전이라 버튼을 눌러도 실제 결제가 발생하지 않아요.</p>
+        <p>· 지금은 베타 버전이라 버튼을 눌러도 실제 결제 없이 30일 패스가 켜져요(정식 출시 후 Google Play 결제).</p>
+        <p>· 패스는 계정에도 저장돼, 기기를 바꾸거나 앱을 다시 설치해도 '구매 복원'으로 되살릴 수 있어요.</p>
       </div>
       <p className="mt-2 text-center text-[10.5px] leading-relaxed text-ink-faint">
         정식 출시 후 Google Play 인앱 결제로 청구됩니다.
@@ -233,12 +241,15 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
             type="button"
             className="btn-primary"
             onClick={() => {
-              setPro(true);
+              if (chosen.id === 'travel') startPass();
+              else startTrial();
               const next = getProInfo();
+              const ent = currentEntitlement();
+              if (ent) void db.setProUntil(ent.until, ent.kind);
               toast.show(
                 tr(
-                  `${chosen.name} 베타 체험을 켰어요. ${next.trialEndsAt ? formatShort(localISODate(next.trialEndsAt)) + '까지' : ''} 오프라인 팩·정산 리포트·포토북 무제한을 써 볼 수 있어요.`,
-                  `${chosen.name} beta trial on. Unlimited photo book, offline packs and reports until ${next.trialEndsAt ? formatShort(localISODate(next.trialEndsAt)) : 'the trial ends'}.`,
+                  `${chosen.id === 'travel' ? `여행 패스 ${PRO_PASS_DAYS}일` : `베타 체험 ${PRO_TRIAL_DAYS}일`}을 켰어요. ${next.until ? formatShort(localISODate(next.until)) + '까지' : ''} 오프라인 팩·정산 리포트·포토북 무제한을 써 볼 수 있어요.`,
+                  `${chosen.id === 'travel' ? `${PRO_PASS_DAYS}-day Travel Pass` : `${PRO_TRIAL_DAYS}-day beta trial`} on until ${next.until ? formatShort(localISODate(next.until)) : 'it ends'}.`,
                 ),
                 'success',
               );
@@ -246,20 +257,30 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
             }}
             data-testid="pro-trial-start"
           >
-            <Sparkles size={17} /> {tr('베타 체험 켜기 (결제 없음)', 'Start beta trial (no charge)')}
+            <Sparkles size={17} />{' '}
+            {chosen.id === 'travel'
+              ? tr('여행 패스 30일 켜기 (베타 · 결제 없음)', 'Start 30-day pass (beta, no charge)')
+              : tr('베타 체험 켜기 (결제 없음)', 'Start beta trial (no charge)')}
           </button>
         )}
         <div className="mt-2 flex items-center justify-between gap-2">
           <button
             type="button"
-            onClick={() =>
-              toast.show(
-                tr(
-                  '데모에서는 복원할 결제 내역이 없어요. 정식 출시 후 Google Play 구매 복원을 지원합니다.',
-                  'Nothing to restore in the demo. Google Play purchase restore arrives with the official release.',
-                ),
-              )
-            }
+            onClick={async () => {
+              try {
+                const me = await db.getUser();
+                const restored = restoreEntitlement(me?.pro_until ?? null, me?.pro_kind ?? null);
+                toast.show(
+                  restored
+                    ? tr('계정에 저장된 여행 패스를 이 기기에 복원했어요.', 'Restored the Travel Pass saved on your account.')
+                    : tr('복원할 여행 패스가 없어요. 이 계정에 저장된 권한이 없습니다.', 'Nothing to restore for this account.'),
+                  restored ? 'success' : 'error',
+                );
+              } catch {
+                toast.show(tr('복원하지 못했어요. 연결을 확인해 주세요.', "Couldn't restore. Check your connection."), 'error');
+              }
+            }}
+            data-testid="pro-restore"
             className="flex items-center gap-1 text-[11px] font-semibold text-ink-mute underline underline-offset-2"
           >
             <RefreshCw size={11} /> 구매 복원

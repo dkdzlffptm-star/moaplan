@@ -10,7 +10,7 @@ import { CURRENCY_RATES, EXPENSE_CATEGORY_META } from '../types';
 import { settleExpenses, type Transfer } from './settlement';
 import { transferKey } from './group';
 import { getLang } from './i18n';
-import { formatRange } from './date';
+import { formatRange, localISODate } from './date';
 
 export interface ReportCurrency {
   code: string;
@@ -254,7 +254,8 @@ export function downloadSettlementCsv(report: SettlementReport): boolean {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `${safe(report.title)}-${KO() ? '정산리포트' : 'settlement'}-${report.generatedAt.slice(0, 10)}.csv`;
+    // 파일 이름 날짜는 기기 시간대 기준 — 새벽에 만들면 UTC 날짜가 하루 앞서 보이던 문제를 고친다.
+  a.download = `${safe(report.title)}-${KO() ? '정산리포트' : 'settlement'}-${localISODate(new Date(report.generatedAt))}.csv`;
     a.rel = 'noopener';
     document.body.appendChild(a);
     a.click();

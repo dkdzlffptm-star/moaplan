@@ -97,6 +97,8 @@ async function mapUser(): Promise<AppUser | null> {
     handle?: string | null;
     email?: string;
     needs_setup?: boolean;
+    pro_until?: string | null;
+    pro_kind?: string | null;
   } | null = null;
   if (!isOffline()) {
     const { data: profileRow } = await client().rpc('my_profile');
@@ -117,6 +119,8 @@ async function mapUser(): Promise<AppUser | null> {
     is_guest: Boolean(anonymous),
     handle: profile?.handle ?? null,
     needs_setup: profile?.needs_setup ?? !profile?.handle,
+    pro_until: profile?.pro_until ?? null,
+    pro_kind: profile?.pro_kind ?? null,
   };
   cacheUser(resolved);
   return resolved;
@@ -823,6 +827,15 @@ export const supabaseBackend: Backend = {
     });
     if (error) throw error;
     return data ? normalizePlanRow(data as Record<string, unknown>) : null;
+  },
+
+  async setProUntil(until, kind = 'trial') {
+    try {
+      const { error } = await client().rpc('set_my_pro', { p_until: until, p_kind: kind });
+      if (error) throw error;
+    } catch {
+      /* 서버 마이그레이션 전이거나 오프라인 — 기기 기록은 이미 저장돼 있다. */
+    }
   },
 
   async setMyName(name) {
