@@ -47,6 +47,10 @@
 
 - 새 파일: `src/components/place/PlaceDetailSheet.tsx`(장소 설명 시트 — StashAddSheet·MapPickerSheet 공용), `scripts/v215-kakao-map-stash-check.mjs`(라이브 390×844 실측 30항목).
 - 확장: `KakaoMapView`(확대 버튼·휠), `MapPickerSheet`(설명 시트·배율 유지·폴백 안내), `StashAddSheet`(카드 본문/＋ 분리), `Sheet`(겹친 시트 Escape·스크롤 잠금), `LeafletMap`·`GoogleMapView`(onMove 에 현재 배율 전달).
+- 실측(라이브 390×844): `verify:v215` **30/30** — 설명 시트 열림/담기/닫힘, ＋ 담기·연속 담기, 기본 지도 확대·축소, 카카오맵 ＋/−·휠·더블클릭, 지도 탭 핀·가운데 선택·주변 추천·크기 조절·배율 유지, 구글맵 폴백 안내, 지도 검색 설명/＋, 부가 정보, `이 위치 담기`.
+- 회귀(라이브): `verify:v214` 20/20 · `verify:stash` 18/18 · `verify:share` 41/41 · `v213-newplan-check` 28/28. 데모 빌드: `verify:ui` 42/42 · `verify:qa` 49/49.
+- 대표 스크린샷: `v215_kakao_map_zoom.png`(카카오맵 ＋/−·지도 크기), `v215_place_detail_sheet.png`(장소명 → 설명 시트), `v215_search_buttons.png`(카드 = 설명, ＋ = 담기), `v215_map_search_saved.png`(지도 시트 담김 ✓).
+- DB 정리: 실측 후 테스트 게스트 계정 삭제 — `auth.users`·`public.users` 모두 보호 계정 2개(`박성우`, `게스트(moa6e6744d)`)만 남김.
 
 ---
 
