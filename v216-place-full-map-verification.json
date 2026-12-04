@@ -1,5 +1,5 @@
 {
- "at": "2026-12-04T09:45:53.115Z",
+ "at": "2026-12-04T10:05:13.937Z",
  "base": "https://dkdzlffptm-star.github.io/moaplan",
  "live": true,
  "results": [
@@ -26,7 +26,7 @@
   {
    "step": "전체 지도가 이 장소 좌표로 열림",
    "ok": true,
-   "detail": "지도=google · 핀=0 · 좌표=true"
+   "detail": "지도=basic · 핀=1 · 좌표=true"
   },
   {
    "step": "전체 지도가 화면을 덮음(전체 화면)",

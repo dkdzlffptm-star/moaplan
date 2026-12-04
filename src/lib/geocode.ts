@@ -185,8 +185,12 @@ export function isSamePlace(
  * `구/동/역 + 상호명` 처럼 지역명이 붙은 복합 검색어의 대안 질의.
  *
  * 카카오 키워드 검색은 대개 '서대문구 나오스시'도 찾지만, '나오스시집'처럼 뒤에 말이 붙으면
- * ZERO_RESULT 가 된다. 그때 지역 접두어·'맛집/식당/집' 같은 꼬리말을 하나씩 떼어 다시 찾는다.
- * (앞에서부터 신뢰도가 높은 순서다.)
+ * ZERO_RESULT 가 된다. 그때 **국내 지역명(구·동·역)·꼬리말(맛집·식당·집)** 을 떼어 다시 찾는다.
+ *
+ * 해외 검색을 망치지 않도록 두 가지를 지킨다.
+ *  - 앞 토큰을 떼는 것은 **국내 지역명일 때만** — '오사카 라멘'의 '오사카'는 떼지 않는다
+ *    (떼면 국내 라멘집이 나와, 해외 소스로 넘어가는 폴백을 막아 버린다).
+ *  - 남는 말이 2글자 짜리 범주어('라멘'·'스시')면 재검색하지 않는다 — 상호명이 남을 때만.
  */
 export function koreanPlaceQueryVariants(query: string): string[] {
   const q = query.trim();
@@ -197,20 +201,17 @@ export function koreanPlaceQueryVariants(query: string): string[] {
     if (text.length >= 2 && !out.includes(text)) out.push(text);
   };
   const stripTail = (value: string) => value.replace(/\s*(?:맛집|식당|음식점|카페|본점|지점|집)$/u, '').trim();
-  const tokens = q.split(/\s+/).filter(Boolean);
   push(q);
-  push(stripTail(q));
-  if (tokens.length > 1) {
-    // 앞의 지역명을 하나씩 뗀다: '서대문구 나오스시' → '나오스시'
-    for (let i = 1; i < tokens.length; i += 1) {
-      const rest = tokens.slice(i).join(' ');
-      push(rest);
-      push(stripTail(rest));
-    }
-    // 뒤의 꼬리말을 하나씩 뗀다: '나오스시 맛집' → '나오스시'
-    for (let i = tokens.length - 1; i > 0; i -= 1) push(tokens.slice(0, i).join(' '));
+  // 꼬리말을 뗀 형태: '나오스시집' → '나오스시'
+  const tail = stripTail(q);
+  if (tail !== q && tail.length >= 3) push(tail);
+  const tokens = q.split(/\s+/).filter(Boolean);
+  // 앞의 국내 지역명을 뗀 형태: '서대문구 나오스시' → '나오스시'
+  if (tokens.length >= 2 && /(?:구|동|역|시|읍|면|로|길|가)$/u.test(tokens[0])) {
+    const rest = stripTail(tokens.slice(1).join(' '));
+    if (rest.length >= 3) push(rest);
   }
-  return out.slice(0, 5);
+  return out.slice(0, 3);
 }
 
 /**

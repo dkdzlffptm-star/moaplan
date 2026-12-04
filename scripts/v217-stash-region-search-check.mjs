@@ -9,7 +9,8 @@
  *     (예전에는 이름만 같다고 중복을 지워, 먼저 온 부산만 남고 서대문구가 사라졌다.)
  *  2) '서대문구 나오스시'·'서대문 나오스시' — 서대문구 지점이 결과에 나온다.
  *  3) '나오스시집' — 카카오가 0건인 질의도 지역명·꼬리말을 떼어 다시 찾아 서대문구 지점이 나온다.
- *  4) 서대문구 행 → 장소 설명(주소·좌표·지도 앱) → `지도 크게 보기` 전체 지도 → `이 장소 담기` → 담김 ✓.
+ *  4) '오사카 라멘' — 카카오 0건일 때 국내 라멘집으로 가로채지 않고 해외 결과로 넘어간다(폴백 보존).
+ *  5) 서대문구 행 → 장소 설명(주소·좌표·지도 앱) → `지도 크게 보기` 전체 지도 → `이 장소 담기` → 담김 ✓.
  */
 import { chromium } from 'playwright';
 import http from 'node:http';
@@ -191,7 +192,20 @@ async function main() {
       `${relaxed.length}건 · ${relaxed.map((r) => r.text.slice(0, 46)).join(' / ')}`,
     );
 
-    // ---------- 5. 서대문구 행 → 장소 설명 → 지도 크게 보기 → 담기 ----------
+    // ---------- 5. 해외 질의를 국내 결과로 가로채지 않는다 ----------
+    // (카카오는 '오사카 라멘'에 0건 — 이때 지역명을 떼고 '라멘'으로 재검색하면 서울 라멘집이 나와
+    //  해외 소스 폴백이 막힌다. 국내 지역명일 때만 떼도록 막아 둔 것을 확인한다.)
+    await page.getByTestId('stash-add-search').fill('오사카 라멘');
+    await page.waitForTimeout(9000);
+    const overseas = await readRows(page);
+    const overseasHit = overseas.some((row) => /오사카|Osaka|일본|나카스|하카타|Nakasu|도쿄|Tokyo/.test(row.text));
+    record(
+      "'오사카 라멘' — 국내 라멘집으로 막히지 않고 해외 결과로 넘어감",
+      overseasHit,
+      `${overseas.length}건 · ${overseas.map((r) => r.text.slice(0, 38)).join(' / ')}`,
+    );
+
+    // ---------- 6. 서대문구 행 → 장소 설명 → 지도 크게 보기 → 담기 ----------
     await page.getByTestId('stash-add-search').fill('서대문구 나오스시');
     await page.waitForTimeout(5500);
     let target = page.getByTestId('stash-add-result').filter({ hasText: '서대문구' }).first();

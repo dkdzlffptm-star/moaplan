@@ -1,5 +1,5 @@
 {
- "at": "2026-12-04T09:44:18.309Z",
+ "at": "2026-12-04T10:02:16.882Z",
  "base": "https://dkdzlffptm-star.github.io/moaplan",
  "live": true,
  "results": [
@@ -32,6 +32,11 @@
    "step": "'나오스시집'(카카오 0건) — 꼬리말을 떼어 서대문구 지점 표시",
    "ok": true,
    "detail": "2건 · 🍜나오스시 부산 해운대구 좌동순환로 502해운대구 · 식당담기 / 🍜나오스시 서울 서대문구 가재울미래로 2서대문구 · 식당담기"
+  },
+  {
+   "step": "'오사카 라멘' — 국내 라멘집으로 막히지 않고 해외 결과로 넘어감",
+   "ok": true,
+   "detail": "6건 · 🍜라멘(La.men) 라멘(La.men), 180, 길주로, 중동, / 🍜이치란 라멘 이치란 라멘, 2, Nakasu 5, 나카스, 하카타 / 🍜Osaka Ramen Bradshaw Terrace, Casuar / 🍜Osaka ramen Mariscal Sucre, Gil Ramí / 🍜OSAKA Ramen & Sushi Untere Torgasse  / 🍜Osaka Ramen House Beechmont Avenue 8"
   },
   {
    "step": "서대문구 행 → 장소 설명 시트(이름·주소·좌표·지도 앱)",

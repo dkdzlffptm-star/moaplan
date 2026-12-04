@@ -1,5 +1,5 @@
 {
- "at": "2026-12-04T09:47:49.686Z",
+ "at": "2026-12-04T10:04:15.016Z",
  "base": "https://dkdzlffptm-star.github.io/moaplan",
  "live": true,
  "results": [
@@ -96,7 +96,7 @@
   {
    "step": "지도 가운데 선택",
    "ok": true,
-   "detail": "이름=99, 세종대로"
+   "detail": "이름=경희궁,시립미술관"
   },
   {
    "step": "주변 추천 스팟 선택",
@@ -111,7 +111,7 @@
   {
    "step": "구글맵 전환(실패 시 기본 지도 + 안내)",
    "ok": true,
-   "detail": "google · 안내=0"
+   "detail": "basic · 안내=1"
   },
   {
    "step": "카카오맵 재전환 + 확대 버튼",
