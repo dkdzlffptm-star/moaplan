@@ -1,5 +1,5 @@
 {
- "at": "2026-12-04T13:17:32.491Z",
+ "at": "2026-12-04T14:08:13.636Z",
  "base": "https://dkdzlffptm-star.github.io/moaplan",
  "live": true,
  "results": [
@@ -16,7 +16,7 @@
   {
    "step": "1b 제목을 그대로 두고 만들기 → 일정 생성",
    "ok": true,
-   "detail": "https://dkdzlffptm-star.github.io/moaplan/#/plan/03541e5e-7b09-4b47-bccd-ec34b7e8d0f2"
+   "detail": "https://dkdzlffptm-star.github.io/moaplan/#/plan/169daa00-6b76-4cf7-9040-0d9b6f7f4f7c"
   },
   {
    "step": "2 항공편·공항 카드에 대안 버튼 없음",
@@ -36,7 +36,7 @@
   {
    "step": "4a 공개 발행은 보조 버튼(테두리·흰 바탕)",
    "ok": true,
-   "detail": "mt-2 w-full rounded-xl border border-[#DDE3EA] bg-white py-2.5 text-[12px] font-"
+   "detail": "mt-1.5 w-full rounded-xl border border-[#DDE3EA] bg-white py-2 text-[11.5px] fon"
   },
   {
    "step": "4b 링크 공유(카톡·문자)는 주 버튼",
@@ -51,7 +51,7 @@
   {
    "step": "5b 오사카 근처 이치란 결과가 함께 나온다",
    "ok": true,
-   "detail": "5건 · 🍜Ichiran Ramen Soemoncho, Chūō Ward, Os / 📸Ichiran Ichiran, National Highway Rout / 📸Ichiran Ichiran, 八幡南山106-3, National H / 🍜Ramen Kiou Hankyu Higashidori, Kita Wa / 🍜Ramen 辻 鎗屋町通, Chūō Ward, Osaka, Osaka "
+   "detail": "4건 · 🍜Ichiran Ramen Soemoncho, Chūō Ward, Os / 📸Ichiran Ichiran, National Highway Rout / 📸Ichiran Ichiran, 八幡南山106-3, National H / 🍜Ramen Kiou Hankyu Higashidori, Kita Wa"
   }
  ],
  "shots": [

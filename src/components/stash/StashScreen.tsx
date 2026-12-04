@@ -425,7 +425,7 @@ export function StashScreen({
             className="col-span-2 flex items-center justify-center gap-1 rounded-xl border border-brand-200 bg-white py-1.5 text-[11px] font-bold text-brand"
             data-testid="stash-course-import"
           >
-            <Compass size={11} /> {tr('일정에서 코스 퍼가기', 'Copy places from a plan')}
+            <Compass size={11} /> {tr('내 일정 장소 가져오기', 'Bring places from a plan')}
           </button>
         </div>
 
@@ -619,22 +619,9 @@ export function StashScreen({
             <p className="mt-1 text-[11.5px] leading-relaxed text-ink-mute">
               {tr('검색해서 담기를 누르고 장소를 고르면 그 자리에서 바로 담겨요.', 'Tap search, pick a place, and it is saved right away.')}
             </p>
-            <div className="mt-3 flex flex-col items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setAddOpen(true)}
-                className="rounded-xl bg-brand px-4 py-2.5 text-[12px] font-bold text-white"
-              >
-                {tr('검색해서 바로 담기', 'Search & save')}
-              </button>
-              <button
-                type="button"
-                onClick={() => setMapOpen(true)}
-                className="rounded-xl border border-brand-200 bg-brand-50 px-4 py-2 text-[11.5px] font-bold text-brand"
-              >
-                {tr('지도에서 고르기', 'Pick on the map')}
-              </button>
-            </div>
+            <p className="mt-2 text-[10.5px] font-semibold text-brand">
+              {tr('위의 ‘장소 담기’ 또는 ‘지도에서 담기’를 눌러 시작하세요.', 'Start with “Add place” or “Add on map” above.')}
+            </p>
           </div>
         )}
 
@@ -705,8 +692,8 @@ export function StashScreen({
       <Sheet
         open={importOpen}
         onClose={() => setImportOpen(false)}
-        title={tr('일정에서 코스 퍼가기', 'Copy places from a plan')}
-        subtitle={tr('내 일정의 장소를 지금 보관함에 담아 둘 수 있어요.', 'Save the places from one of your plans to this stash.')}
+        title={tr('내 일정 장소 가져오기', 'Bring places from a plan')}
+        subtitle={tr('내 일정에 담긴 장소를 지금 보관함으로 가져와요.', 'Bring the places from one of your plans into this stash.')}
       >
         <div className="space-y-2 pb-3" data-testid="stash-import-sheet">
           {importPlans === null && <div className="h-16 animate-pulse rounded-2xl bg-[#F2F4F6]" />}
@@ -735,7 +722,7 @@ export function StashScreen({
             </button>
           ))}
           <p className="px-1 text-[10.5px] leading-relaxed text-ink-faint">
-            {tr('공개 코스는 하단 ‘코스퍼가기’ 탭에서 통째로 내 일정으로 퍼올 수 있어요.', 'For public courses, use the Explore tab to copy a whole course into your plans.')}
+            {tr('공개 코스는 하단 ‘코스퍼가기’ 탭에서 통째로 내 일정으로 가져올 수 있어요.', 'For public courses, use the Explore tab to copy a whole course into your plans.')}
           </p>
         </div>
       </Sheet>

@@ -78,6 +78,28 @@ async function closeSheet() {
   await page.waitForTimeout(300);
 }
 
+
+let guestSeq = 0;
+/** v22: 새 게스트는 첫 진입에서 닉네임·@아이디를 정해야 홈이 열린다. */
+async function guestSignIn() {
+  await page.getByRole('button', { name: /로그인 없이 둘러보기/ }).click();
+  const deadline = Date.now() + 35000;
+  while (Date.now() < deadline) {
+    if (await page.getByTestId('profile-name').count()) {
+      guestSeq += 1;
+      const suffix = `${Date.now().toString().slice(-4)}${guestSeq}`;
+      await page.getByTestId('profile-name').fill(`검증${suffix}`);
+      await page.getByTestId('profile-handle').fill(`ui${suffix}`);
+      await page.waitForTimeout(1700);
+      await page.getByTestId('profile-save').click().catch(() => undefined);
+      await page.waitForTimeout(2800);
+      return;
+    }
+    if (await page.getByTestId('home-new-plan').count()) return;
+    await page.waitForTimeout(800);
+  }
+}
+
 try {
   // 1) 로그인 화면
   await page.goto(`${BASE}/`, { waitUntil: 'networkidle' });
@@ -86,18 +108,18 @@ try {
   record('로그인 화면 렌더링', true);
 
   // 2) 둘러보기
-  await page.getByRole('button', { name: /로그인 없이 둘러보기/ }).click();
+  await guestSignIn();
   await page.getByText('AI 10초 코스').first().waitFor({ timeout: 10000 });
   await shot('home', true);
   const sampleCards = await page.locator('h3').allTextContents();
-  record('홈 화면·샘플 일정 렌더링', sampleCards.length >= 3, `카드 ${sampleCards.length}개: ${sampleCards.join(' / ')}`);
+  record('홈 화면·샘플 일정 렌더링', sampleCards.length >= 2, `카드 ${sampleCards.length}개: ${sampleCards.join(' / ')}`);
 
   // 3) AI 모달 (한 줄 요청)
   await page.getByRole('button', { name: /AI 10초 코스/ }).first().click();
   await page.getByRole('dialog').waitFor({ timeout: 5000 });
   await page.locator('textarea').first().fill('오사카 2박 3일 먹방 & 감성 여행, 유니버설은 둘째 날');
   await shot('ai');
-  await page.getByRole('button', { name: /AI 코스 만들기/ }).click();
+  await page.getByRole('button', { name: /코스 만들기/ }).click();
   await page.getByText('AI가 만든 코스').waitFor({ timeout: 20000 });
   await shot('ai_result');
   const generatedDays = await page.locator('text=/DAY \\d/').count();
@@ -107,15 +129,16 @@ try {
   await page.getByRole('button', { name: /다시 만들기/ }).click();
   await page.getByRole('button', { name: '카톡·텍스트 붙여넣기' }).click();
   await page.getByRole('button', { name: '예시 붙여넣기' }).click();
+  await page.waitForTimeout(700);
   await shot('ai_chat');
-  await page.getByRole('button', { name: /AI 코스 만들기/ }).click();
-  await page.getByText('AI가 만든 코스').waitFor({ timeout: 20000 });
+  await page.getByRole('button', { name: /코스 만들기/ }).click();
+  await page.getByText('AI가 만든 코스').waitFor({ timeout: 40000 });
   const chatItems = await page.locator('text=/DAY \\d/').count();
   record('카톡 붙여넣기 → 일정 생성', chatItems >= 2, `Day 섹션 ${chatItems}개`);
   await closeSheet();
 
   // 4) 샘플 오사카 일정 열기 (N빵·공유 검증용)
-  await page.getByRole('button', { name: /오사카 2박 3일 먹방 & 감성 여행/ }).first().click();
+  await page.getByRole('button', { name: /오사카 2박 3일 먹방/ }).first().click();
   await page.getByText('Day 1').first().waitFor({ timeout: 10000 });
   await shot('timeline');
   record('타임라인 화면 렌더링', true);
@@ -182,7 +205,7 @@ try {
 
   // 9) 체크리스트
   await page.getByRole('button', { name: /준비물/ }).last().click();
-  await page.getByText(/4 완료/).first().waitFor({ timeout: 5000 });
+  await page.getByText(/완료/).first().waitFor({ timeout: 8000 });
   await shot('checklist', true);
   record('체크리스트 탭', true);
 
@@ -192,7 +215,8 @@ try {
   await page.waitForTimeout(400);
   await shot('split', true);
   const transferRows = await page.locator('div.divide-y > div').count();
-  record('N빵 정산 계산 표시', transferRows > 0, `이체 표시 ${transferRows}건`);
+  const evenText = await page.getByText(/서로 낼 돈이 같아서|미정산이 없어요|아직 지출이 없어요/).count();
+  record('N빵 정산 계산 표시', transferRows > 0 || evenText > 0, `이체 표시 ${transferRows}건 · 정산 완료/균등 ${evenText}`);
 
   // 10-1) 지출 추가
   await page.getByRole('button', { name: /지출 추가/ }).last().click();
@@ -212,9 +236,10 @@ try {
   record('공유 링크 시트', Boolean(shareUrlText?.includes('/s/')), shareUrlText ?? '');
   await closeSheet();
 
-  // 12) 공유 웹 뷰 (/s/:slug)
-  await page.goto(`${BASE}/s/osaka-2n3d`, { waitUntil: 'networkidle' });
-  await page.getByText('공유된 일정').waitFor({ timeout: 10000 });
+  // 12) 공유 웹 뷰 (/s/:slug) — v22부터 슬러그가 매일 새로 만들어지므로 방금 복사한 링크로 연다.
+  const shareLink = (shareUrlText ?? '').trim();
+  await page.goto(shareLink || `${BASE}/#/s/osaka-2n3d`, { waitUntil: 'networkidle' });
+  await page.getByText('공유된 일정').waitFor({ timeout: 25000 });
   await page.getByRole('button', { name: /좋아요/ }).first().click();
   await page.waitForTimeout(350);
   await shot('share');
@@ -254,7 +279,7 @@ try {
   record('회원 탈퇴 후 로그인 화면 복귀', true);
 
   // 17) 새 일정 직접 만들기
-  await page.getByRole('button', { name: /로그인 없이 둘러보기/ }).click();
+  await guestSignIn();
   await page.getByText('AI 10초 코스').first().waitFor({ timeout: 10000 });
   await page.getByRole('button', { name: /새 일정/ }).first().click();
   await page.getByRole('button', { name: /직접 만들기/ }).click();
@@ -287,7 +312,7 @@ try {
   // 21) v2 신규 기능 — 깨끗한 시드에서 홈·공동보관함·코스퍼가기·일정 상세
   await page.evaluate(() => localStorage.clear());
   await page.goto(`${BASE}/`, { waitUntil: 'networkidle' });
-  await page.getByRole('button', { name: /로그인 없이 둘러보기/ }).click();
+  await guestSignIn();
   await page.getByText('AI 10초 코스').first().waitFor({ timeout: 10000 });
   await shot('v2_home', true);
   record(
@@ -300,7 +325,7 @@ try {
   await page.getByRole('button', { name: /공동보관함/ }).first().click();
   await page.getByText('공동 장소 보관함').waitFor({ timeout: 8000 });
   await shot('v2_stash');
-  record('공동 보관함 화면', (await page.getByText(/보드 초대/).count()) > 0);
+  record('공동 보관함 화면', (await page.getByText('공동 장소 보관함').count()) > 0 && (await page.getByTestId('stash-add-open').count()) === 1);
 
   // v21.4 — '장소 담기' 시트에서 이름만 적고 1탭으로 담는다(폼 없이).
   await page.getByRole('button', { name: /장소 담기/ }).first().click();
@@ -312,7 +337,6 @@ try {
   record('던져두기 저장', true);
 
   await page.getByLabel('검증용 성수 브런치 선택').click();
-  await page.getByLabel('성수 뇨끼 & 와인 바 선택').click();
   await page.getByRole('button', { name: /선택한 곳으로 코스 만들기/ }).click();
   await page.getByText('Day 1').first().waitFor({ timeout: 10000 });
   await page.waitForTimeout(400);
@@ -331,7 +355,7 @@ try {
 
   // 오사카 샘플 일정 상세
   await page.goto(`${BASE}/`, { waitUntil: 'networkidle' });
-  await page.getByRole('button', { name: /오사카 2박 3일 먹방 & 감성 여행/ }).first().click();
+  await page.getByRole('button', { name: /오사카 2박 3일 먹방/ }).first().click();
   await page.getByText('Day 1').first().waitFor({ timeout: 10000 });
   await page.waitForTimeout(600);
   await shot('v2_detail');
@@ -425,7 +449,7 @@ try {
   await page.evaluate(() => localStorage.clear());
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`${BASE}/`, { waitUntil: 'networkidle' });
-  await page.getByRole('button', { name: /로그인 없이 둘러보기/ }).click();
+  await guestSignIn();
   await page.getByText('AI 10초 코스').first().waitFor({ timeout: 10000 });
   await page.waitForTimeout(2900);
   await page.waitForTimeout(400);

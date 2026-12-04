@@ -230,7 +230,22 @@ try {
   const removed = ['공유 링크 복사', '지인에게 공유', '요약 PDF', '일자 추가', '동선 지도'].filter((word) => toolsText.includes(word));
   rec('3a 도구 시트 중복 5줄 제거', removed.length === 0, removed.length ? `남음: ${removed.join(', ')}` : '5줄 모두 없음');
   rec('3b 도구 시트 핵심 기능 유지', /오프라인 팩/.test(toolsText) && /사용법 다시 보기/.test(toolsText) && /일정 정보 수정/.test(toolsText), toolsText.slice(0, 120));
+  rec('3c 일정 복제 입구 유지', /이 일정 복제/.test(toolsText) && (await page.getByTestId('more-clone-plan').count()) === 1, '');
   await shot(page, 'tools');
+  // 복제가 실제로 새 일정을 만든다.
+  const beforeUrl = page.url();
+  await page.getByTestId('more-clone-plan').click({ timeout: 12000 });
+  {
+    const deadline = Date.now() + 45000;
+    while (Date.now() < deadline && page.url() === beforeUrl) await page.waitForTimeout(1200);
+    await page.waitForTimeout(2200);
+    if (await page.getByTestId('tour-overlay').count()) {
+      await page.getByTestId('tour-skip-x').click({ timeout: 8000 }).catch(() => undefined);
+      await page.waitForTimeout(500);
+    }
+    const clonedBody = await bodyText();
+    rec('3d 복제하면 새 일정이 열림', page.url() !== beforeUrl && /(퍼옴|복사)/.test(clonedBody), page.url());
+  }
   await closeSheets(page);
 
   // ---------- 4. 공유 시트: 공개 3종 정리 · 보드 복제 제거 ----------
@@ -246,11 +261,28 @@ try {
   rec('4c 펼치면 스위치 + 발행 한 줄', (await page.getByTestId('publish-preview-open').count()) === 1 && /공유 링크 열어 두기/.test(scopeText) && /탐색 탭에 공개 코스로 올리기/.test(scopeText), '');
   rec('4d 링크로 보이는 정보는 접힘', (await page.getByTestId('share-scope').count()) === 0 && (await page.getByTestId('share-info-toggle').count()) === 1, '');
   await shot(page, 'share_scope');
+  // 4e: 링크를 끄면 상단에 경고 + 보내기/복사가 잠기고, 한 번에 다시 켤 수 있다.
+  await page.getByRole('switch', { name: /공유 링크 열어 두기/ }).click({ timeout: 10000 });
+  await page.waitForTimeout(1200);
+  const offBanner = await page.getByTestId('share-link-off-banner').count();
+  const nativeDisabled = await page.getByTestId('share-native').isDisabled().catch(() => false);
+  rec('4e 링크를 끄면 보내기·복사 잠금 + 경고', offBanner === 1 && nativeDisabled, `배너 ${offBanner} · 보내기 잠금 ${nativeDisabled}`);
+  await shot(page, 'share_link_off');
+  if (offBanner) {
+    await page.getByTestId('share-link-on').click({ timeout: 8000 });
+    await page.waitForTimeout(1200);
+    rec('4f 한 번에 링크 다시 켜기', (await page.getByTestId('share-link-off-banner').count()) === 0 && !(await page.getByTestId('share-native').isDisabled().catch(() => true)), '');
+  }
   await closeSheets(page);
 
   // ---------- 5. 일정 공유 링크 ASCII ----------
   const koreanTitle = '검증 오사카 야경 여행';
   rec('5a 한글 제목 일정 생성', await createKoreanPlan(page, koreanTitle), page.url());
+  rec(
+    '5a-2 빈 날 하단 고정 바 숨김(중복 액션 제거)',
+    (await page.getByTestId('timeline-add-place').count()) === 0 && (await page.getByTestId('empty-ai-fill').count()) === 1,
+    `하단 장소추가 ${await page.getByTestId('timeline-add-place').count()} · 빈 상태 AI ${await page.getByTestId('empty-ai-fill').count()}`,
+  );
   await page.getByTestId('plan-share').click({ timeout: 15000 });
   await page.waitForTimeout(1300);
   const shareLink = (await page.getByTestId('share-link-text').innerText().catch(() => '')).trim();
@@ -275,7 +307,8 @@ try {
   await page.goto(`${BASE}/#/stash`, { waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(3200);
   const importBtn = page.getByTestId('stash-course-import');
-  rec('7a 보관함에 코스 퍼가기 입구', (await importBtn.count()) === 1, '');
+  const importText = (await importBtn.innerText().catch(() => '')).replace(/\s+/g, ' ');
+  rec('7a 보관함에 일정 장소 가져오기 입구', (await importBtn.count()) === 1 && /내 일정 장소 가져오기/.test(importText), importText);
   if (await importBtn.count()) {
     await importBtn.click({ timeout: 15000 });
     await page.waitForTimeout(1400);

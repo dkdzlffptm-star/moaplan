@@ -485,7 +485,7 @@ try {
     const box = page.locator('textarea').first();
     await box.fill('오사카 2박 3일 먹방 여행');
     await shot('34_ai_prompt');
-    await page.getByRole('button', { name: /AI 코스 만들기|코스 생성/ }).last().click({ timeout: 10000 });
+    await page.getByRole('button', { name: /코스 만들기|코스 생성/ }).last().click({ timeout: 10000 });
     // 서버(제미나이) 응답을 기다린다.
     let ok = false;
     for (let i = 0; i < 30; i += 1) {

@@ -254,7 +254,7 @@ export function OfflinePackSheet({
               </p>
               <p className="mt-1 text-[11px] leading-relaxed text-[#7A5A12]/90">
                 {trText(
-                  '무료로도 일정·지도·공유·N빵·AI 코스는 그대로 써요. 여행 패스는 "인터넷이 끊겼을 때"를 위한 4,900원 1회 결제예요.',
+                  '무료로도 일정·지도·공유·N빵·AI 10초 코스는 그대로 써요. 여행 패스는 "인터넷이 끊겼을 때"를 위한 4,900원 1회 결제예요.',
                   'Plans, maps, sharing, splitting and AI courses stay free. Travel Pass is a ₩4,900 one-time add-on for when the internet drops.',
                 )}
               </p>

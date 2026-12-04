@@ -60,7 +60,7 @@ const OPTIONS: PlanOption[] = [
  * 유료 혜택처럼 쓰지 않고, '여행 중 편의'만 패스에 둔다.
  */
 const COMPARE: { label: string; free: string; pro: string }[] = [
-  { label: '일정·지도·실시간 공동편집·AI 코스·N빵·여행 모드', free: '무료', pro: '무료 포함' },
+  { label: '일정·지도·실시간 공동편집·AI 10초 코스·N빵·여행 모드', free: '무료', pro: '무료 포함' },
   { label: '영수증 스캔·기사님 화면·포토북 30장', free: '무료', pro: '무료 포함' },
   { label: '오프라인 팩', free: '미리보기', pro: '저장 · HTML 열람' },
   { label: '다통화 정산 리포트', free: '미리보기', pro: '엑셀 CSV · PDF' },
@@ -97,7 +97,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
           </h2>
           <p className="mt-1.5 text-[12.5px] leading-relaxed text-ink-mute">
             {tr(
-              '일정·지도·공유·N빵·AI 코스·영수증 스캔은 계속 무료예요. 여행 패스는 인터넷이 끊겼을 때를 위한 오프라인 팩과, 총무가 바로 쓰는 다통화 정산 리포트를 더해요.',
+              '일정·지도·공유·N빵·AI 10초 코스·영수증 스캔은 계속 무료예요. 여행 패스는 인터넷이 끊겼을 때를 위한 오프라인 팩과, 총무가 바로 쓰는 다통화 정산 리포트를 더해요.',
               'Plans, maps, sharing, splitting, AI courses and receipt scan stay free. Travel Pass adds an offline pack for when the signal drops and a multi-currency settlement report for the treasurer.',
             )}
           </p>

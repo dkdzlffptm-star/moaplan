@@ -48,7 +48,7 @@ try {
   const textarea = f.page.locator('textarea').first();
   await textarea.fill('오사카 2박 3일 먹방 여행, 유니버설은 둘째 날에');
   const t0 = Date.now();
-  await f.page.getByRole('button', { name: /AI 코스 만들기/ }).click();
+  await f.page.getByRole('button', { name: /코스 만들기/ }).click();
   const genDeadline = Date.now() + 90000;
   let generated = false;
   while (Date.now() < genDeadline) {

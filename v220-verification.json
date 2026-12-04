@@ -1,16 +1,16 @@
 {
- "at": "2026-12-04T13:57:14.308Z",
+ "at": "2026-12-04T14:48:58.620Z",
  "base": "http://127.0.0.1:4198",
  "live": false,
  "accounts": [
-  "검증A543732",
-  "검증B543732"
+  "검증A638063",
+  "검증B638063"
  ],
  "results": [
   {
    "step": "0a 계정 A 로그인",
    "ok": true,
-   "detail": "검증A543732"
+   "detail": "검증A638063"
   },
   {
    "step": "1a 홈 장소 보관함 퀵타일 제거",
@@ -30,7 +30,7 @@
   {
    "step": "2a 샘플 일정 열기",
    "ok": true,
-   "detail": "http://127.0.0.1:4198/#/plan/785892d3-f594-4035-9778-b1c653fe24b7"
+   "detail": "http://127.0.0.1:4198/#/plan/2149065e-66f2-45b0-9eaf-2c98600c4e15"
   },
   {
    "step": "2b 카드 상단에 코멘트 아이콘 없음(⋯만)",
@@ -58,6 +58,16 @@
    "detail": "도구 여행 준비와 일정 관리를 한곳에 모았어요 여행 준비 오프라인 팩여행 패스 비행기·지하철에서도 일정·숙소 비번·동선을 열어요 바우처 모아보기 일정 관리 일정 정보 수정 순서·일자 한번에 정리 여러 장소를 골라 순"
   },
   {
+   "step": "3c 일정 복제 입구 유지",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "3d 복제하면 새 일정이 열림",
+   "ok": true,
+   "detail": "http://127.0.0.1:4198/#/plan/331ee37c-f15c-4233-8301-6d175516a98d"
+  },
+  {
    "step": "4a 공개 3종이 한 곳(공개 범위)으로",
    "ok": true,
    "detail": "접힌 상태에서는 발행 버튼 없음"
@@ -78,34 +88,49 @@
    "detail": ""
   },
   {
-   "step": "5a 한글 제목 일정 생성",
+   "step": "4e 링크를 끄면 보내기·복사 잠금 + 경고",
    "ok": true,
-   "detail": "http://127.0.0.1:4198/#/plan/8a9d2f1d-d64e-4363-a676-fe8dadeb9c02"
+   "detail": "배너 1 · 보내기 잠금 true"
   },
   {
-   "step": "5b 일정 공유 링크가 짧은 ASCII 슬러그",
-   "ok": true,
-   "detail": "http://127.0.0.1:4198/#/s/geomjeung-osaka-yagyeong-gvpb (slug=geomjeung-osaka-yagyeong-gvpb, 55자)"
-  },
-  {
-   "step": "5c 슬러그에 제목이 로마자로 남음",
-   "ok": true,
-   "detail": "geomjeung-osaka-yagyeong-gvpb"
-  },
-  {
-   "step": "6 마이 고급 안에 백업·복원·버전",
-   "ok": true,
-   "detail": "일정 백업 파일 저장 (JSON) 백업 파일에서 복원 데이터 저장 방식 Supabase 연결됨 앱 버전 0.7.0 (v22.0)"
-  },
-  {
-   "step": "7a 보관함에 코스 퍼가기 입구",
+   "step": "4f 한 번에 링크 다시 켜기",
    "ok": true,
    "detail": ""
   },
   {
+   "step": "5a 한글 제목 일정 생성",
+   "ok": true,
+   "detail": "http://127.0.0.1:4198/#/plan/42f13d6d-ab33-4cfa-b09f-3f0405858559"
+  },
+  {
+   "step": "5a-2 빈 날 하단 고정 바 숨김(중복 액션 제거)",
+   "ok": true,
+   "detail": "하단 장소추가 0 · 빈 상태 AI 1"
+  },
+  {
+   "step": "5b 일정 공유 링크가 짧은 ASCII 슬러그",
+   "ok": true,
+   "detail": "http://127.0.0.1:4198/#/s/geomjeung-osaka-yagyeong-92y9 (slug=geomjeung-osaka-yagyeong-92y9, 55자)"
+  },
+  {
+   "step": "5c 슬러그에 제목이 로마자로 남음",
+   "ok": true,
+   "detail": "geomjeung-osaka-yagyeong-92y9"
+  },
+  {
+   "step": "6 마이 고급 안에 백업·복원·버전",
+   "ok": true,
+   "detail": "일정 백업 파일 저장 (JSON) 백업 파일에서 복원 데이터 저장 방식 클라우드 동기화됨 앱 버전 0.7.0 (v22.0)"
+  },
+  {
+   "step": "7a 보관함에 일정 장소 가져오기 입구",
+   "ok": true,
+   "detail": "내 일정 장소 가져오기"
+  },
+  {
    "step": "7b 퍼올 일정 목록 표시",
    "ok": true,
-   "detail": "3개 일정"
+   "detail": "4개 일정"
   },
   {
    "step": "7c 일정 장소를 보관함에 담음",
@@ -120,7 +145,7 @@
   {
    "step": "8b 참여 수락 후 일정 열람",
    "ok": true,
-   "detail": "http://127.0.0.1:4198/#/plan/8a9d2f1d-d64e-4363-a676-fe8dadeb9c02"
+   "detail": "http://127.0.0.1:4198/#/plan/42f13d6d-ab33-4cfa-b09f-3f0405858559"
   }
  ],
  "shots": [
@@ -129,6 +154,7 @@
   "/workspace/work/moaplan/v220_tools.png",
   "/workspace/work/moaplan/v220_share_sheet.png",
   "/workspace/work/moaplan/v220_share_scope.png",
+  "/workspace/work/moaplan/v220_share_link_off.png",
   "/workspace/work/moaplan/v220_share_ascii.png",
   "/workspace/work/moaplan/v220_settings_advanced.png",
   "/workspace/work/moaplan/v220_stash_import.png",

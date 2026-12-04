@@ -118,7 +118,7 @@ try {
   await page.getByText(/AI 10초 코스/).first().click();
   await page.waitForTimeout(900);
   await page.locator('textarea').first().fill('오사카 2박 3일 먹방 여행');
-  await page.getByRole('button', { name: /AI 코스 만들기/ }).click();
+  await page.getByRole('button', { name: /코스 만들기/ }).click();
   for (let i = 0; i < 40; i += 1) {
     if (await page.getByTestId('ai-item-row').count()) break;
     await page.waitForTimeout(1000);

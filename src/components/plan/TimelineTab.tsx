@@ -340,7 +340,7 @@ function SortableItem({
               type="button"
               onClick={() => setMore((v) => !v)}
               className="ml-auto flex min-h-[40px] min-w-[40px] items-center justify-center gap-1 rounded-lg px-2 text-[11px] font-semibold text-ink-faint active:bg-[#F7F8FA]"
-              aria-label={tr(`${item.title} 사진·바우처 열기`, `Photo and voucher for ${item.title}`)}
+              aria-label={tr(`${item.title} 더보기 (코멘트·사진·바우처·다른 날)`, `More for ${item.title} (comments, photo, voucher, move day)`)}
               aria-expanded={more}
               data-testid="item-more"
             >
@@ -793,6 +793,8 @@ export function TimelineTab({
         />
       )}
 
+      {/* 장소가 없는 날은 빈 상태 카드에 같은 액션이 있으므로 하단 고정 바를 숨긴다. */}
+      {local.length > 0 && (
       <div className="timeline-action-bar flex items-stretch gap-1.5 pt-1">
         {/* 주 액션 — 장소 추가(지도 검색·자유 핀 포함) */}
         <button
@@ -827,6 +829,7 @@ export function TimelineTab({
           <ArrowUpDown size={18} strokeWidth={2} aria-hidden="true" />
         </button>
       </div>
+      )}
     </div>
   );
 }

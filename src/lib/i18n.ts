@@ -27,7 +27,7 @@ const MESSAGES: Record<string, { ko: string; en: string }> = {
   // 로그인
   'login.tagline': { ko: '일상도 여행도, 한곳에 모아', en: 'Every plan, daily or travel, in one place' },
   'login.tag1': { ko: '일정 한눈에', en: 'All plans at a glance' },
-  'login.tag2': { ko: 'AI 코스 생성', en: 'AI itinerary' },
+  'login.tag2': { ko: 'AI 10초 코스', en: 'AI course in 10 sec' },
   'login.tag3': { ko: 'N빵 정산', en: 'Split the bill' },
   'login.browse': { ko: '로그인 없이 둘러보기', en: 'Try it without signing in' },
   'login.browseLoading': { ko: '불러오는 중…', en: 'Starting…' },
@@ -84,7 +84,7 @@ const MESSAGES: Record<string, { ko: string; en: string }> = {
     en: 'Open the plan you were invited to and add places together.',
   },
   'home.aiTitle': { ko: 'AI 10초 코스', en: 'AI course in 10 sec' },
-  'home.aiDesc': { ko: '한 줄 요청이나 카톡 대화로 일정표를 바로 만들어 보세요', en: 'Describe the trip in one line, or paste a Kakao chat' },
+  'home.aiDesc': { ko: '한 줄 요청으로 일정표를 바로 만들어요', en: 'Make a plan from one line' },
   'home.stashTitle': { ko: '장소 보관함', en: 'Place stash' },
   'home.stashSub': { ko: '맛집·릴스에서 본 장소를 모아 코스로 조합', en: 'Collect places from reels and restaurants into a route' },
   'home.stashUnit': { ko: '곳', en: ' places' },

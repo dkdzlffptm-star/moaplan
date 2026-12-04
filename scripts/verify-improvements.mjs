@@ -58,7 +58,7 @@ try {
 
   // 1) 첫 진입 3단계 가이드
   const guide = await page.getByTestId('start-guide').count();
-  record('첫 진입 3단계 시작 가이드', guide > 0, `가이드 ${guide}개`);
+  record('홈 도움말 1줄 안내', guide > 0, `가이드 ${guide}개`);
   await shot('home_guide');
   // v21: 안내 카드를 한 줄로 줄이면서 '확인했어요' 글자 버튼을 없애고 ✕(시작 가이드 닫기)만 남겼다.
   await page.getByRole('button', { name: /시작 가이드 닫기/ }).click();
@@ -244,7 +244,11 @@ try {
   await page.waitForTimeout(500);
   record('베타 PRO 체험 켜기', true, '헤더 배지 PRO 이용중');
 
-  // 9) 백업 파일 저장
+  // 9) 백업 파일 저장 (v22: 마이 → 고급 안)
+  if (await page.getByTestId('me-advanced-toggle').count()) {
+    await page.getByTestId('me-advanced-toggle').click();
+    await page.waitForTimeout(400);
+  }
   const downloadPromise = page.waitForEvent('download', { timeout: 5000 }).catch(() => null);
   await page.getByRole('button', { name: /일정 백업 파일 저장/ }).click();
   const download = await downloadPromise;
@@ -260,7 +264,7 @@ try {
   const enSettings = await page.getByText('My page').count();
   await shot('i18n_settings_en');
   await page.goto(`${BASE}/`, { waitUntil: 'networkidle' });
-  const enHome = await page.getByText('AI course in 10 seconds').first().isVisible().catch(() => false);
+  const enHome = await page.getByText('AI course in 10 sec').first().isVisible().catch(() => false);
   record('v7 앱 UI English 전환', enSettings > 0 && enHome, `설정 ${enSettings} · 홈 ${enHome}`);
   await shot('i18n_home_en');
   await page.goto(`${BASE}/me`, { waitUntil: 'networkidle' });
@@ -569,6 +573,10 @@ try {
 
   // 31) 백업 복원 스키마 검증(깨진 파일은 기존 데이터를 건드리지 않음)
   await page.goto(`${BASE}/me`, { waitUntil: 'networkidle' });
+  if (await page.getByTestId('me-advanced-toggle').count()) {
+    await page.getByTestId('me-advanced-toggle').click();
+    await page.waitForTimeout(500);
+  }
   const invalidPath = path.join(ROOT, 'tmp-invalid-backup.json');
   await writeFile(invalidPath, JSON.stringify({ app: 'other', items: { hello: 'world' } }), 'utf8');
   await page.locator('input[type="file"][accept*="json"]').setInputFiles(invalidPath);

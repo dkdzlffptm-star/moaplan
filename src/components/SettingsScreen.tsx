@@ -509,7 +509,7 @@ export function SettingsScreen({
               <MenuRow
                 icon={<Database size={17} />}
                 label={t('me.storage')}
-                value={modeLabel}
+                value={dataMode === 'supabase' ? tr('클라우드 동기화됨', 'Cloud sync on') : modeLabel}
                 onClick={() =>
                   toast.show(
                     dataMode === 'demo'
@@ -603,8 +603,8 @@ export function SettingsScreen({
                   a: '지금은 결제 없는 무료 베타 체험이에요. 정식 출시 후 여행 패스는 4,900원 1회 결제(30일)이고, 월간·연간만 자동 갱신됩니다. 가격·해지·환불 조건은 결제 화면에 표시됩니다.',
                 },
                 {
-                  q: '영수증 스캔·AI 코스는 진짜인가요?',
-                  a: '지금은 체험용 예시 결과예요. 실제 영수증 인식(OCR)과 AI 코스 생성은 서버 연동 후 제공되고, 그때까지는 화면에 (샘플 체험)으로 표시됩니다.',
+                  q: '영수증 스캔·AI 10초 코스는 진짜인가요?',
+                  a: '지금은 체험용 예시 결과예요. 실제 영수증 인식(OCR)과 AI 10초 코스는 서버 연동 후 제공되고, 그때까지는 화면에 (샘플 체험)으로 표시됩니다.',
                 },
                 {
                   q: '오프라인에서 볼 수 있나요?',
@@ -629,8 +629,8 @@ export function SettingsScreen({
                   a: 'Not now — it is a free beta trial with no payment. After release the Travel Pass is a one-time ₩4,900 for 30 days; only monthly and yearly auto-renew. Price, cancellation and refund terms appear on the checkout screen.',
                 },
                 {
-                  q: 'Are receipt scan and AI courses real?',
-                  a: 'They return sample results for now. Real receipt OCR and AI course generation arrive with the server, and until then the screens are marked (sample).',
+                  q: 'Are receipt scan and the AI course real?',
+                  a: 'They return sample results for now. Real receipt OCR and the AI course arrive with the server, and until then the screens are marked (sample).',
                 },
                 {
                   q: 'Can I use it offline?',

@@ -1,22 +1,22 @@
 {
- "at": "2026-12-04T13:16:20.269Z",
+ "at": "2026-12-04T14:02:25.453Z",
  "base": "https://dkdzlffptm-star.github.io/moaplan",
  "live": true,
  "results": [
   {
    "step": "0 로그인",
    "ok": true,
-   "detail": "검증072795"
+   "detail": "검증840804"
   },
   {
    "step": "1a 오사카 2박 3일 + KE723 일정 생성",
    "ok": true,
-   "detail": "https://dkdzlffptm-star.github.io/moaplan/#/plan/62e4b96f-75ec-4337-a406-91fc7c0b0166"
+   "detail": "https://dkdzlffptm-star.github.io/moaplan/#/plan/f3ecdbbc-0fe5-467a-8bb1-a6ba166c7549"
   },
   {
    "step": "1b 항공편 도착 일정이 타임라인에 있음",
    "ok": true,
-   "detail": "오사카 2박 3일 12.25 (금) ~ 12.27 (일) · 2박 3일 일본 오사카 · 내 일정 지금 상태 여행 모드 ☀️ 9° 맑음 오사카 ¥ 1 JPY = 9.4원 전체 3일 한눈에 Day 1 12.25 (금) "
+   "detail": "오사카 2박 3일 12.25 (금) ~ 12.27 (일) · 2박 3일 일본 오사카 · 내 일정 지금 상태 여행 모드 ☀️ 8° 맑음 오사카 ¥ 1 JPY = 9.4원 전체 3일 한눈에 Day 1 12.25 (금) "
   },
   {
    "step": "1c 09:00 장소 → 도착 전 소프트 경고",
@@ -51,22 +51,22 @@
   {
    "step": "4a 도구 시트 3개 그룹 표시",
    "ok": true,
-   "detail": "여행 준비·공유 / 일정 관리 / 도움말·정리"
+   "detail": "여행 준비 / 일정 관리 / 도움말·정리"
   },
   {
    "step": "4b 여행 준비·공유가 일정 관리보다 위",
    "ok": true,
-   "detail": "prep.y=266.15625 manage.y=508.71875"
+   "detail": "prep.y=414.1875 manage.y=560.25"
   },
   {
    "step": "5a 초대 링크가 짧은 ASCII 슬러그",
    "ok": true,
-   "detail": "https://dkdzlffptm-star.github.io/moaplan/#/stash?board=osaka-matjip-rtrz (slug=osaka-matjip-rtrz, 73자)"
+   "detail": "https://dkdzlffptm-star.github.io/moaplan/#/stash?board=osaka-matjip-4dd7 (slug=osaka-matjip-4dd7, 73자)"
   },
   {
    "step": "5b 슬러그에 보드 이름이 로마자로 남음",
    "ok": true,
-   "detail": "osaka-matjip-rtrz"
+   "detail": "osaka-matjip-4dd7"
   },
   {
    "step": "6 빈 일정 첫 화면에 주요 액션 보임",

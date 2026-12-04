@@ -7,7 +7,7 @@ import { tr } from '../../lib/i18n';
  * 초보자 3단계 가이드 — "처음 열어도 3분 안에 쓰는 법을 알게" 하는 장치.
  *
  *  - 일정 화면을 처음 열면 한 번 자동으로 뜨고, 건너뛰기/완료하면 다시 뜨지 않는다(localStorage).
- *  - 상단 `?` 버튼으로 언제든 다시 열 수 있다.
+ *  - 도구(⋯) 시트의 '사용법 다시 보기'로 언제든 다시 열 수 있다.
  *  - 화면을 잠그지 않는다: 딤 위에서도 스크롤·뒤로가기는 그대로 동작하고, '건너뛰기'는 항상 있다.
  */
 const STORAGE_PREFIX = 'moaplan:tour:v20';
@@ -253,7 +253,7 @@ export function SuperappTour({
             className="mt-1 w-full py-1.5 text-[11px] font-semibold text-ink-faint"
             data-testid="tour-skip"
           >
-            {tr('건너뛰기 · 상단 ? 로 다시 볼 수 있어요', 'Skip · tap ? anytime')}
+            {tr('건너뛰기 · 도구(⋯) › 사용법 다시 보기에서 언제든 볼 수 있어요', 'Skip · find it again in ⋯ › Show the tour')}
           </button>
         </div>
       </div>

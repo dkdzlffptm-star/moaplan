@@ -541,7 +541,7 @@ export function ExploreScreen({ onBack }: { onBack: () => void }) {
             <span className="text-[28px]">🧭</span>
             <p className="mt-2 text-[13px] font-bold text-ink">{tr('아직 공개된 코스가 없어요', 'No public courses yet')}</p>
             <p className="mt-1 text-[11.5px] text-ink-mute">
-              {tr('내 일정의 공유 버튼에서 공개 템플릿으로 발행해 보세요.', 'Publish one from the share button on your plan.')}
+              {tr('일정의 공유 → 공개 범위에서 공개 코스로 발행해 보세요.', 'Publish one from Share → Sharing scope on your plan.')}
             </p>
           </div>
         )}

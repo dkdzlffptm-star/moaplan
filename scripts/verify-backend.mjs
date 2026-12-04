@@ -106,7 +106,7 @@ try {
   await page.getByRole('dialog').waitFor({ timeout: 8000 });
   await page.locator('textarea').first().fill('부산 1박 2일 해운대·광안리 먹방 코스');
   const started = Date.now();
-  await page.getByRole('button', { name: /AI 코스 만들기/ }).click();
+  await page.getByRole('button', { name: /코스 만들기/ }).click();
   await page.getByText('AI가 만든 코스').waitFor({ timeout: 60000 });
   const aiSeconds = ((Date.now() - started) / 1000).toFixed(1);
   const badge = await page.getByText('AI가 만든 코스').first().locator('..').innerText().catch(() => '');

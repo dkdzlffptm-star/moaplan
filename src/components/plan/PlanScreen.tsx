@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  AlertTriangle,
   AtSign,
   CalendarDays,
   ChevronLeft,
@@ -1208,6 +1209,10 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
 
   const nativeShare = async () => {
     if (!plan) return;
+    if (!plan.is_public) {
+      toast.show(tr('공유 링크가 꺼져 있어요. 아래 공개 범위에서 링크를 켜 주세요.', 'The share link is off. Turn it on under Sharing scope.'), 'error');
+      return;
+    }
     const url = await buildShareLink(plan.share_slug);
     const text = `${plan.title} 일정에 초대해요. 모아플랜에서 함께 확인해요.`;
     try {
@@ -1236,6 +1241,10 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
 
   const copyLink = async () => {
     if (!plan) return;
+    if (!plan.is_public) {
+      toast.show(tr('공유 링크가 꺼져 있어요. 아래 공개 범위에서 링크를 켜 주세요.', 'The share link is off. Turn it on under Sharing scope.'), 'error');
+      return;
+    }
     const link = await buildShareLink(plan.share_slug);
     const ok = await copyText(link);
     toast.show(
@@ -1246,6 +1255,18 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
         : tr('링크 복사에 실패했어요.', 'Could not copy the link.'),
       ok ? 'success' : 'error',
     );
+  };
+
+  /** 공유 링크가 꺼진 상태에서 상단 안내의 한 번 누르기로 다시 켠다. */
+  const enableShareLink = async () => {
+    if (!plan) return;
+    try {
+      const updated = await db.updatePlan(plan.id, { is_public: true });
+      setPlan(updated);
+      toast.show(tr('공유 링크를 다시 켰어요.', 'Share link turned back on.'), 'success');
+    } catch (error) {
+      toast.show(error instanceof Error ? error.message : tr('링크를 켜지 못했어요.', "Couldn't turn the link on."), 'error');
+    }
   };
 
   const copyValue = async (value: string) => {
@@ -2003,6 +2024,25 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
               기기에서만 되고, 정식 출시 후 서버 연결로 다른 폰에서도 자동 반영됩니다.
             </p>
           )}
+          {!plan.is_public && (
+            <div
+              className="flex items-start gap-2 rounded-xl border border-[#F5DFA8] bg-[#FFF9EC] p-2.5 text-[11px] font-semibold leading-relaxed text-[#7A5A12]"
+              data-testid="share-link-off-banner"
+            >
+              <AlertTriangle size={14} className="mt-0.5 shrink-0" />
+              <span className="min-w-0 flex-1">
+                {tr('공유 링크가 꺼져 있어 받은 사람이 일정을 열 수 없어요.', 'The share link is off, so others cannot open this plan.')}
+              </span>
+              <button
+                type="button"
+                onClick={() => void enableShareLink()}
+                className="shrink-0 rounded-lg bg-[#7A5A12] px-2 py-1 text-[10.5px] font-bold text-white"
+                data-testid="share-link-on"
+              >
+                {tr('링크 켜기', 'Turn on')}
+              </button>
+            </div>
+          )}
           <div className="rounded-2xl border border-[#DCE9FF] bg-white p-3" data-testid="share-handle-invite">
             <p className="flex items-center gap-1 text-[12.5px] font-extrabold text-ink">
               <AtSign size={13} className="text-brand" /> {tr('닉네임·아이디로 바로 초대', 'Invite by nickname or handle')}
@@ -2150,7 +2190,8 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
             <button
               type="button"
               onClick={() => void nativeShare()}
-              className="mt-2 flex w-full items-center justify-center gap-1 rounded-xl bg-brand py-2.5 text-[11.5px] font-bold text-white"
+              disabled={!plan.is_public}
+              className="mt-2 flex w-full items-center justify-center gap-1 rounded-xl bg-brand py-2.5 text-[11.5px] font-bold text-white disabled:cursor-not-allowed disabled:bg-[#C7CDD4]"
               data-testid="share-native"
             >
               <Share2 size={12} /> {tr('카톡·문자로 링크 보내기', 'Send the link (KakaoTalk · SMS)')}
@@ -2162,7 +2203,13 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
             <span className="min-w-0 flex-1 truncate text-[12px] text-ink-soft" data-testid="share-link-text">
               {shareLink || shareUrl(plan.share_slug)}
             </span>
-            <button type="button" onClick={copyLink} className="flex shrink-0 items-center gap-1 rounded-lg bg-brand px-2.5 py-2 text-[11.5px] font-bold text-white">
+            <button
+              type="button"
+              onClick={copyLink}
+              disabled={!plan.is_public}
+              className="flex shrink-0 items-center gap-1 rounded-lg bg-brand px-2.5 py-2 text-[11.5px] font-bold text-white disabled:cursor-not-allowed disabled:bg-[#C7CDD4]"
+              data-testid="share-copy"
+            >
               <Copy size={12} /> 복사
             </button>
           </div>
@@ -2461,6 +2508,29 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
               <span className="block text-[13.5px] font-semibold text-ink">{tr('순서·일자 한번에 정리', 'Reorder all at once')}</span>
               <span className="mt-0.5 block text-[10.5px] text-ink-mute">
                 {tr('여러 장소를 골라 순서 바꾸기·다른 날로 옮기기', 'Move or reorder many places at once')}
+              </span>
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={async () => {
+              setMoreOpen(false);
+              try {
+                const copied = await db.clonePlan(plan.id);
+                toast.show(tr('이 일정을 새 일정으로 복제했어요.', 'Duplicated this plan.'), 'success');
+                navigate(`/plan/${copied.id}`);
+              } catch (error) {
+                toast.show(error instanceof Error ? error.message : tr('복제하지 못했어요.', "Couldn't duplicate the plan."), 'error');
+              }
+            }}
+            className="flex w-full items-center gap-3 rounded-xl p-3 text-left active:bg-[#F7F8FA]"
+            data-testid="more-clone-plan"
+          >
+            <Copy size={17} className="text-ink-soft" />
+            <span className="min-w-0 flex-1">
+              <span className="block text-[13.5px] font-semibold text-ink">{tr('이 일정 복제', 'Duplicate this plan')}</span>
+              <span className="mt-0.5 block text-[10.5px] text-ink-mute">
+                {tr('장소·체크리스트·항공편까지 새 일정으로 복사해요', 'Copy places, checklist and flights into a new plan')}
               </span>
             </span>
           </button>
