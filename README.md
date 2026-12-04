@@ -7,7 +7,7 @@
 - 앱 이름: `모아플랜`
 - **웹에서 바로 체험**: <https://dkdzlffptm-star.github.io/moaplan/> (GitHub Pages 배포본)
 - 기술: React 18 + Vite + TypeScript + Tailwind CSS + dnd-kit + Supabase + Capacitor 8
-- 지금 상태: **v21.2 — 공동보관함 초대(링크로 수락·멤버 공유) 전면 수정 + 실사용 전수 점검에서 나온 결함 수정** (2026-12-04, `0.6.2`). v20의 도구 시트·장소 실제 사진·3단계 가이드는 그대로. Supabase 프로젝트 `moaplan`(`bjoecnlkgytzybbjbfaj`, 서울 `ap-northeast-2`, 무료 플랜)에 `schema.sql`(테이블 7개·RLS 27정책·RPC 4종)과 v9.1~v9.5 마이그레이션을 적용했고, **익명(게스트) 로그인 활성화**, Edge Function 4종(`generate-plan`·`plan-b`·`scan-receipt`·`parse-map-link`)을 배포했습니다. 출시 전 남은 일은 **Google/Kakao/Apple OAuth 설정, Play 인앱 결제(RevenueCat), 포토북 Storage 이전**입니다.
+- 지금 상태: **v21.3 — 새 일정에 나라·도시 선택 + 해외일 때 항공편도 함께 넣기** (2026-12-04, `0.6.3`). v20의 도구 시트·장소 실제 사진·3단계 가이드는 그대로. Supabase 프로젝트 `moaplan`(`bjoecnlkgytzybbjbfaj`, 서울 `ap-northeast-2`, 무료 플랜)에 `schema.sql`(테이블 7개·RLS 27정책·RPC 4종)과 v9.1~v9.5 마이그레이션을 적용했고, **익명(게스트) 로그인 활성화**, Edge Function 4종(`generate-plan`·`plan-b`·`scan-receipt`·`parse-map-link`)을 배포했습니다. 출시 전 남은 일은 **Google/Kakao/Apple OAuth 설정, Play 인앱 결제(RevenueCat), 포토북 Storage 이전**입니다.
 - 최신 제미나이 개선사항 정리: [`GEMINI_UPDATES.md`](GEMINI_UPDATES.md)
 
 | 홈 | 타임라인 | N빵 정산 |
@@ -17,6 +17,27 @@
 | AI 코스 생성 | 공유 웹 뷰 | PRO 요금제 |
 | --- | --- | --- |
 | ![AI](preview_ai_result.png) | ![공유](preview_share.png) | ![PRO](preview_pro.png) |
+
+---
+
+## v21.3 · 새 일정 나라·도시 선택 + 해외 항공편 동시 추가 (2026-12-04, `0.6.3`)
+
+사용자 승인: "새 일정 만들 때 나라 및 도시 선택 기능 추가" + "해외를 선택한 경우 항공편도 함께 추가할 수 있는 옵션(국내/미정일 때는 숨겨서 가벼운 약속 생성에 방해되지 않게)".
+
+| # | 이전 | 이후 (v21.3) |
+| --- | --- | --- |
+| 1 | 목적지가 **자유 입력 한 칸**뿐이라 '오사카'를 타이핑해야 했고, 통화·지도·기사님 언어는 따로 맞춰야 했다 | 목적지 **미정 · 국내 · 해외 3택** → 고른 뒤에만 **인기 칩**(국내 서울·부산·제주·강릉·경주·여수 / 해외 도쿄·오사카·후쿠오카·다낭·나트랑·방콕·타이베이·싱가포르·홍콩·발리·세부·괌·뉴욕·파리)과 **직접 입력 검색**이 펼쳐진다 |
+| 2 | 목적지를 넣어도 기본 통화·지도 중심이 목적지와 따로 놀았다 | 칩/검색으로 고르면 **통화(JPY·VND·THB·TWD·USD·EUR 등)·지도 중심·도착 공항·기사님 화면 언어**가 한 번에 정해지고, 요약 줄에 `🇯🇵 일본 오사카 · ¥ JPY · 도착 공항 KIX · 기사님 화면 日本語`로 보여 준다 |
+| 3 | 해외 여행을 만들어도 항공편은 일정을 연 뒤 도구에서 따로 넣어야 했다 | 해외를 고르면 **`✈️ 항공편도 함께 넣기 (선택)`** 이 나타난다 — 편명(예: KE723) 조회로 출발·도착 공항·시간이 채워지고, 일정 생성과 동시에 **출발 공항 = 1일차, 도착 공항 = 도착일(자정 넘김은 다음 Day)** 에 시간순으로 자동 배치된다. 국내·미정일 때는 영역 자체가 숨는다(편명을 비우면 항공편 없이 바로 생성) |
+| 4 | '타이베이'·'뉴욕' 같은 목적지가 **국내로 판정**돼 카카오맵이 열리고 통화가 KRW로 남았다(해외 키워드 12개뿐) | `data/destinations.ts` **나라·도시 사전(국내 16 · 해외 60곳)** 을 새로 두고 `isOverseas`·`areaCenter`·`currencyForDestination`이 이 사전을 먼저 본다. 사전에 없는 도시도 나라 이름이 있으면 해외로 판별 |
+| 5 | 해외 장소 검색이 목적지를 모른 채 전 세계를 뒤져 동명 장소가 섞였다 | `PlaceSheet` 가 일정 목적지를 함께 넘겨 **목적지 도시 좌표를 중심으로 정렬**하고, 이름 변환(Gemini)에도 목적지를 넘긴다 |
+| 6 | 통화 10종 | 여행지에 맞춰 **26종**(GBP·AUD·NZD·PHP·MYR·IDR·AED·TRY·CAD·CHF·CZK·DKK·SEK·PLN·HUF·RUB 추가) |
+
+- 새 파일: `src/data/destinations.ts`(나라·도시 사전 — 좌표·통화·도착 공항·기사님 언어·국기), `scripts/v213-newplan-check.mjs`(라이브 390×844 실측 28항목).
+- 확장: `NewPlanSheet`(목적지 3택·칩·검색·요약·항공편 토글), `PlaceSheet`(`destination` prop → 검색 중심), `PlanScreen`(목적지·통화 `data-plan-*` 표식), `places.ts`·`planCurrency.ts`(사전 우선), `types.ts`(통화).
+- 실측: `v213-newplan-check` **28/28**(라이브·로컬) — 미정 생성 / 국내(제주) KRW·국내 지도·항공편 숨김 / 해외(오사카) JPY·공항 2건 자동·시간순·카카오 숨김·기사님 ja / 직접 입력(다낭·프라하) / 빠른 시작 1탭 유지.
+- 회귀(라이브 최종 빌드): `v21` 29/29 · `verify:share` 41/41 · `verify-time-sort` 11/11 · `verify-stash` 16/16. 데모 빌드: `verify:ui` 42/42 · `verify:qa` 49/49 (콘솔에는 Google Maps 데모 키 일일 한도 문구만).
+- 대표 스크린샷: `v213_newplan_overseas.png`, `v213_created_flight.png`, `v213_newplan_domestic.png`, `v213_newplan_search.png`.
 
 ---
 
