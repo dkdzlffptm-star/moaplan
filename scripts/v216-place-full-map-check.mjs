@@ -210,7 +210,7 @@ async function main() {
     record('작은 지도 탭 → 전체 지도 열림', (await fullMap().count()) === 1 && fullName.includes(placeName), `이름=${fullName}`);
 
     const pinCount = await waitFor(
-      () => page.locator('[data-testid="place-detail-full-map"] .mp-pin--pick').count(),
+      () => page.locator('[data-testid="place-detail-full-map"] .mp-pin').count(),
       (n) => n >= 1,
       4000,
     );
@@ -237,7 +237,7 @@ async function main() {
     await page.getByTestId('place-detail-full-map-provider-basic').click({ timeout: 10000 });
     const basicProvider = await waitFor(provider, (p) => p === 'basic', 10000);
     const pinOnBasic = await waitFor(
-      () => page.locator('[data-testid="place-detail-full-map"] .mp-pin--pick').count(),
+      () => page.locator('[data-testid="place-detail-full-map"] .mp-pin').count(),
       (n) => n >= 1,
       8000,
     );

@@ -46,6 +46,14 @@ export function PlaceFullMap({
   const coords = hasCoords ? { lat: lat as number, lng: lng as number } : null;
   const fallback = useMemo(() => areaCenter(address || name || ''), [address, name]);
   const center = coords ?? { lat: fallback.lat, lng: fallback.lng };
+  /** 이 장소 핀 — 다른 지도(동선 지도)와 같은 번호 핀 모양으로 세 지도에 같은 색·숫자로 찍힌다. */
+  const markers = useMemo(
+    () =>
+      coords
+        ? [{ id: 'place', lat: coords.lat, lng: coords.lng, index: 1, title: name, sub: address }]
+        : [],
+    [coords?.lat, coords?.lng, name, address],
+  );
   /** 해외 장소면 카카오맵(국내 전용) 대신 구글맵으로 자동 전환한다 — 다른 지도 화면과 같은 규칙. */
   const overseas = coords ? !isKoreaPoint(coords) : destinationOverseas(address || name);
   const canSwitchMap = googleMapsAvailable() || kakaoMapsAvailable();
@@ -115,8 +123,7 @@ export function PlaceFullMap({
           // 카카오맵은 너무 가까운 배율(레벨 5 = 앱 16)에서 타일이 비어 보이는 지역이 있어
           // 세 지도 모두 읽기 좋은 한 단계 바깥(15 ≈ 카카오 레벨 6)에서 연다. ＋ 로 더 확대할 수 있다.
           zoom={coords ? 15 : Math.max(11, fallback.zoom - 2)}
-          markers={[]}
-          picked={coords}
+          markers={markers}
           fit="none"
           height={height}
           label={tr('{name} 위치 지도', 'Map of {name}', { name })}
