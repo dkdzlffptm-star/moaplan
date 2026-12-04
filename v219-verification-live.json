@@ -1,22 +1,22 @@
 {
- "at": "2026-12-04T15:03:49.879Z",
+ "at": "2026-12-04T23:01:00.646Z",
  "base": "https://dkdzlffptm-star.github.io/moaplan",
  "live": true,
  "results": [
   {
    "step": "0 로그인",
    "ok": true,
-   "detail": "검증555648"
+   "detail": "검증156065"
   },
   {
    "step": "1a 오사카 2박 3일 + KE723 일정 생성",
    "ok": true,
-   "detail": "https://dkdzlffptm-star.github.io/moaplan/#/plan/60959565-a52d-46f6-9649-07ed0f20b8a1"
+   "detail": "https://dkdzlffptm-star.github.io/moaplan/#/plan/cf956d75-e5fc-45b6-ae6d-90c0fff1c7af"
   },
   {
    "step": "1b 항공편 도착 일정이 타임라인에 있음",
    "ok": true,
-   "detail": "오사카 2박 3일 12.26 (토) ~ 12.28 (월) · 2박 3일 일본 오사카 · 내 일정 지금 상태 여행 모드 ☀️ 8° 맑음 오사카 ¥ 1 JPY = 9.4원 전체 3일 한눈에 Day 1 12.26 (토) "
+   "detail": "오사카 2박 3일 12.26 (토) ~ 12.28 (월) · 2박 3일 일본 오사카 · 내 일정 지금 상태 여행 모드 ☀️ 7° 맑음 오사카 ¥ 1 JPY = 9.4원 전체 3일 한눈에 Day 1 12.26 (토) "
   },
   {
    "step": "1c 09:00 장소 → 도착 전 소프트 경고",
@@ -61,12 +61,12 @@
   {
    "step": "5a 초대 링크가 짧은 ASCII 슬러그",
    "ok": true,
-   "detail": "https://dkdzlffptm-star.github.io/moaplan/#/stash?board=osaka-matjip-oz0q (slug=osaka-matjip-oz0q, 73자)"
+   "detail": "https://dkdzlffptm-star.github.io/moaplan/#/stash?board=osaka-matjip-q3vk (slug=osaka-matjip-q3vk, 73자)"
   },
   {
    "step": "5b 슬러그에 보드 이름이 로마자로 남음",
    "ok": true,
-   "detail": "osaka-matjip-oz0q"
+   "detail": "osaka-matjip-q3vk"
   },
   {
    "step": "6 빈 일정 첫 화면에 주요 액션 보임",

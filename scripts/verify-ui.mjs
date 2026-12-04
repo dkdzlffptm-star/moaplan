@@ -429,9 +429,9 @@ try {
   await page.getByRole('button', { name: /포토북 앨범 저장|PDF·ZIP 저장/ }).click();
   await page.getByText('MOAPLAN TRAVEL PASS').waitFor({ timeout: 5000 });
   await shot('v2_pro');
-  await page.getByRole('button', { name: /베타 체험 켜기|체험 중/ }).click();
+  await page.getByTestId('pro-trial-start').click();
   await page.waitForTimeout(500);
-  record('PRO 페이월·데모 체험', (await page.getByText(/여행 패스 혜택을 쓰고 있어요|여행 패스 이용 중/).count()) >= 0);
+  record('PRO 페이월·데모 체험', /켰어요|까지|남음/.test((await page.locator('body').innerText()).replace(/\s+/g, ' ')));
 
   // 공개 템플릿 발행
   await page.getByRole('button', { name: /공유/ }).first().click();

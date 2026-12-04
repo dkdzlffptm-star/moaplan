@@ -358,11 +358,15 @@ export function SettingsScreen({
                 onClick={() => {
                   setPro(false);
                   void db.setProUntil(null);
-                  toast.show(tr('여행 패스 체험을 껐어요. 무료 기능은 그대로예요.', 'Travel Pass trial turned off. Free features stay the same.'));
+                  toast.show(
+                    proInfo.kind === 'pass'
+                      ? tr('여행 패스를 껐어요. 무료 기능은 그대로이고, 다시 켜거나 복원할 수 있어요.', 'Travel Pass turned off. Free features stay, and you can turn it back on or restore it.')
+                      : tr('여행 패스 체험을 껐어요. 무료 기능은 그대로예요.', 'Travel Pass trial turned off. Free features stay the same.'),
+                  );
                 }}
                 className="shrink-0 rounded-lg bg-[#F2F4F6] px-2 py-1.5 text-[10.5px] font-bold text-ink-soft"
               >
-                {t('me.proTrialOff')}
+                {proInfo.kind === 'pass' ? tr('패스 끄기', 'Turn off pass') : t('me.proTrialOff')}
               </button>
             </div>
             <div className="mt-1.5 flex flex-wrap items-center gap-3">

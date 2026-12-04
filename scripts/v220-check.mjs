@@ -300,7 +300,7 @@ try {
   await page.getByTestId('me-advanced-toggle').click({ timeout: 15000 });
   await page.waitForTimeout(700);
   const advancedText = (await page.getByTestId('me-advanced-body').innerText().catch(() => '')).replace(/\s+/g, ' ');
-  rec('6 마이 고급 안에 백업·복원·버전', advancedClosed === 0 && !versionClosed && /일정 백업 파일 저장/.test(advancedText) && /0\.7\.0 \(v22\.0\)/.test(advancedText), advancedText.slice(0, 150));
+  rec('6 마이 고급 안에 백업·복원·버전', advancedClosed === 0 && !versionClosed && /일정 백업 파일 저장/.test(advancedText) && /0\.7\.\d \(v22\.\d\)/.test(advancedText), advancedText.slice(0, 150));
   await shot(page, 'settings_advanced');
 
   // ---------- 7. 보관함 '일정에서 코스 퍼가기' ----------

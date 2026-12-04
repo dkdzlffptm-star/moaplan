@@ -1,0 +1,100 @@
+{
+ "base": "https://dkdzlffptm-star.github.io/moaplan",
+ "total": 12,
+ "passed": 12,
+ "failed": 0,
+ "shots": [
+  "/workspace/work/moaplan/v221_24_photobook_upload.png",
+  "/workspace/work/moaplan/v221_25_offline_reload.png",
+  "/workspace/work/moaplan/v221_21_final_home.png"
+ ],
+ "consoleErrors": [
+  "TypeError: Failed to fetch\n    at https://dkdzlffptm-star.github.io/moaplan/assets/supabase-HjnBQAiQ.js:28:2946\n    at Rn (https://dkdzlffptm-star.github.io/moaplan/assets/supabase-HjnBQAiQ.js:28:9796)\n    at v (https://dkdzlffptm-star.github.io/moaplan/assets/supabase-HjnBQAiQ.js:28:9545)\n    at ht"
+ ],
+ "results": [
+  {
+   "area": "영수증",
+   "name": "영수증 사진에서 금액·통화 인식",
+   "ok": true,
+   "paid": "common",
+   "detail": ""
+  },
+  {
+   "area": "영수증",
+   "name": "인식 결과로 지출 입력 이어받기",
+   "ok": true,
+   "paid": "common",
+   "detail": ""
+  },
+  {
+   "area": "포토북",
+   "name": "사진 업로드·자동 압축 저장",
+   "ok": true,
+   "paid": "common",
+   "detail": "성수동 실내 데이트 5시간 12.5 (토) · 당일 성수동 · 내 일정 지금 상태 여행 모드 공용 포토북 · WebP 자동압축 1 / 30장 장소별로 자동 정리되"
+  },
+  {
+   "area": "여행패스",
+   "name": "오프라인 팩 저장(다시 확인)",
+   "ok": true,
+   "paid": "common",
+   "detail": ""
+  },
+  {
+   "area": "여행패스",
+   "name": "저장 뒤 일정이 바뀌면 새로 저장 안내",
+   "ok": true,
+   "paid": "common",
+   "detail": "배너 1개"
+  },
+  {
+   "area": "여행패스",
+   "name": "새로 저장하면 안내가 사라짐",
+   "ok": true,
+   "paid": "common",
+   "detail": ""
+  },
+  {
+   "area": "여행패스",
+   "name": "오프라인(비행기 모드)에서 앱이 저장한 팩으로 열림",
+   "ok": true,
+   "paid": "common",
+   "detail": "모아플랜 여행 패스 12월 5일 (토) 오늘도 가볍게 모아볼까요? 다가오는 일정 0개 · 전체 0개 오프라인 저장한 일정 인터넷 없이 열려요 성수동 실내 데이트 5시간 2026-12-05 ~ 2026-12-05 · "
+  },
+  {
+   "area": "공유",
+   "name": "@아이디로 사람 초대 보내기",
+   "ok": true,
+   "paid": "common",
+   "detail": "검색 영역 1 · 핸들 vb728446"
+  },
+  {
+   "area": "공유",
+   "name": "초대받은 사람 홈에 초대 카드",
+   "ok": true,
+   "paid": "common",
+   "detail": ""
+  },
+  {
+   "area": "공유",
+   "name": "초대 수락하면 일정이 열림",
+   "ok": true,
+   "paid": "common",
+   "detail": "https://dkdzlffptm-star.github.io/moaplan/#/plan/2a92e18b-d3fa-46f6-b07b-580b3c2b2dab"
+  },
+  {
+   "area": "공유",
+   "name": "공유 링크 다시 만들기(새 슬러그)",
+   "ok": true,
+   "paid": "common",
+   "detail": "seongsu-date-72e87 → seongsudong-silnae-deite-bf6f71"
+  },
+  {
+   "area": "공유",
+   "name": "예전 링크는 무효 처리",
+   "ok": true,
+   "paid": "common",
+   "detail": "🔒 공유가 종료된 일정이에요 링크가 오래되었거나 공개가 꺼져 있어요. 일정을 만든 분에게 새 링크를 요청해 주세요. 모아플랜 둘러보기"
+  }
+ ]
+}

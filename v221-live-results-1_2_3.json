@@ -1,0 +1,141 @@
+{
+ "base": "https://dkdzlffptm-star.github.io/moaplan",
+ "total": 18,
+ "passed": 18,
+ "failed": 0,
+ "shots": [
+  "/workspace/work/moaplan/v221_01_home.png",
+  "/workspace/work/moaplan/v221_02_weird_title.png",
+  "/workspace/work/moaplan/v221_03_tokyo_plan.png",
+  "/workspace/work/moaplan/v221_21_final_home.png"
+ ],
+ "consoleErrors": [],
+ "results": [
+  {
+   "area": "온보딩",
+   "name": "A 게스트 로그인·프로필 저장",
+   "ok": true,
+   "paid": "common",
+   "detail": "정밀A249128/va249128"
+  },
+  {
+   "area": "홈",
+   "name": "홈이 그려지고 새 일정 버튼 있음",
+   "ok": true,
+   "paid": "common",
+   "detail": ""
+  },
+  {
+   "area": "홈",
+   "name": "하단 탭 4개(일정·보관함·탐색·마이)",
+   "ok": true,
+   "paid": "common",
+   "detail": "탭 4개"
+  },
+  {
+   "area": "홈",
+   "name": "AI 10초 코스 입구 표시",
+   "ok": true,
+   "paid": "common",
+   "detail": ""
+  },
+  {
+   "area": "홈",
+   "name": "시작 가이드 1줄",
+   "ok": true,
+   "paid": "common",
+   "detail": ""
+  },
+  {
+   "area": "홈",
+   "name": "가로 스크롤 없음(390px)",
+   "ok": true,
+   "paid": "common",
+   "detail": ""
+  },
+  {
+   "area": "새일정",
+   "name": "빠른 시작 프리셋 4종 이상",
+   "ok": true,
+   "paid": "common",
+   "detail": ""
+  },
+  {
+   "area": "새일정",
+   "name": "수동 만들기 입구",
+   "ok": true,
+   "paid": "common",
+   "detail": ""
+  },
+  {
+   "area": "새일정",
+   "name": "종료일이 시작일보다 빠르면 생성 거부",
+   "ok": true,
+   "paid": "common",
+   "detail": "https://dkdzlffptm-star.github.io/moaplan/#/home"
+  },
+  {
+   "area": "새일정",
+   "name": "날짜 요약에 고른 날짜 표시",
+   "ok": true,
+   "paid": "common",
+   "detail": "📅 12월 10일 (목)"
+  },
+  {
+   "area": "새일정",
+   "name": "특수문자 제목 그대로 표시(스크립트 실행 없음)",
+   "ok": true,
+   "paid": "common",
+   "detail": ""
+  },
+  {
+   "area": "새일정",
+   "name": "당일 일정 Day 1만 존재",
+   "ok": true,
+   "paid": "common",
+   "detail": ""
+  },
+  {
+   "area": "새일정",
+   "name": "80자 제목 일정 생성",
+   "ok": true,
+   "paid": "common",
+   "detail": ""
+  },
+  {
+   "area": "새일정",
+   "name": "긴 제목이 레이아웃을 깨지 않음(가로 스크롤 없음)",
+   "ok": true,
+   "paid": "common",
+   "detail": ""
+  },
+  {
+   "area": "새일정",
+   "name": "해외(도쿄) + 항공편 KE723 포함 생성",
+   "ok": true,
+   "paid": "common",
+   "detail": ""
+  },
+  {
+   "area": "새일정",
+   "name": "해외 일정은 여행 모드(환율·항공편 카드)",
+   "ok": true,
+   "paid": "common",
+   "detail": "도쿄 정밀 검사 12.12 (토) ~ 12.14 (월) · 2박 3일 일본 도쿄 · 내 일정 지금 상태 여행 모드 ☀️ 6° 맑음 도쿄 ¥ 1 JPY = 9.4원 전체 3일 한눈에 Day 1 12.12 (토) · 2 Day 2 12.13 (일) · 0 Day 3 12.14 (월) · 0"
+  },
+  {
+   "area": "새일정",
+   "name": "항공편 카드 2장(출국·도착)",
+   "ok": true,
+   "paid": "common",
+   "detail": ""
+  },
+  {
+   "area": "새일정",
+   "name": "자동 배치된 공항 일정이 타임라인에 있음",
+   "ok": true,
+   "paid": "common",
+   "detail": ""
+  }
+ ]
+}

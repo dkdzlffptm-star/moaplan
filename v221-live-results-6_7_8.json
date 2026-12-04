@@ -1,0 +1,135 @@
+{
+ "base": "https://dkdzlffptm-star.github.io/moaplan",
+ "total": 17,
+ "passed": 17,
+ "failed": 0,
+ "shots": [
+  "/workspace/work/moaplan/v221_07_stash_invite.png",
+  "/workspace/work/moaplan/v221_08_share_off.png",
+  "/workspace/work/moaplan/v221_09_share_b.png",
+  "/workspace/work/moaplan/v221_10_stash_b.png",
+  "/workspace/work/moaplan/v221_21_final_home.png"
+ ],
+ "consoleErrors": [],
+ "results": [
+  {
+   "area": "보관함",
+   "name": "새 보드 생성·활성 보드 표시",
+   "ok": true,
+   "paid": "common",
+   "detail": "정밀 보드 431679"
+  },
+  {
+   "area": "보관함",
+   "name": "보드 생성 직후 초대 링크 안내",
+   "ok": true,
+   "paid": "common",
+   "detail": "https://dkdzlffptm-star.github.io/moaplan/#/stash?board=jeongmil-bodeu-431679-kpxk"
+  },
+  {
+   "area": "보관함",
+   "name": "보관함 검색 결과(오사카 라멘)",
+   "ok": true,
+   "paid": "common",
+   "detail": "결과 6건"
+  },
+  {
+   "area": "보관함",
+   "name": "결과에서 1탭으로 담기",
+   "ok": true,
+   "paid": "common",
+   "detail": "이번에 1곳 담았어요"
+  },
+  {
+   "area": "보관함",
+   "name": "지도에 없어도 이름만으로 바로 담기",
+   "ok": true,
+   "paid": "common",
+   "detail": ""
+  },
+  {
+   "area": "보관함",
+   "name": "보관함 초대 링크가 짧은 ASCII 슬러그",
+   "ok": true,
+   "paid": "common",
+   "detail": "jeongmil-bodeu-431679-kpxk (82자)"
+  },
+  {
+   "area": "공유",
+   "name": "공유 시트 열기",
+   "ok": true,
+   "paid": "common",
+   "detail": ""
+  },
+  {
+   "area": "공유",
+   "name": "일정 공유 링크 ASCII 슬러그",
+   "ok": true,
+   "paid": "common",
+   "detail": "https://dkdzlffptm-star.github.io/moaplan/#/s/seongsu-date-5b0c3"
+  },
+  {
+   "area": "공유",
+   "name": "공유 시트에 복사·카톡 보내기",
+   "ok": true,
+   "paid": "common",
+   "detail": ""
+  },
+  {
+   "area": "공유",
+   "name": "공개 범위는 접힌 한 곳",
+   "ok": true,
+   "paid": "common",
+   "detail": ""
+  },
+  {
+   "area": "공유",
+   "name": "링크를 끄면 경고 + 보내기 잠금",
+   "ok": true,
+   "paid": "common",
+   "detail": ""
+  },
+  {
+   "area": "공유",
+   "name": "한 번에 링크 다시 켜기",
+   "ok": true,
+   "paid": "common",
+   "detail": ""
+  },
+  {
+   "area": "공유",
+   "name": "B 게스트 로그인",
+   "ok": true,
+   "paid": "common",
+   "detail": ""
+  },
+  {
+   "area": "공유",
+   "name": "B가 공유 링크를 열면 일정 미리보기",
+   "ok": true,
+   "paid": "common",
+   "detail": "모아플랜 공유된 일정 한국어 EN 🌧️ 일상 일정 성수동 실내 데이트 5시간 12.5 (토) · 당일 성수동 3개 장소 0 비 오는 날에도 좋은 실내 위주 코스예요. 마음에 안 드는 곳은 지우고 내 일정으로 바꿔 "
+  },
+  {
+   "area": "공유",
+   "name": "B가 참여 수락 후 일정 열람",
+   "ok": true,
+   "paid": "common",
+   "detail": "https://dkdzlffptm-star.github.io/moaplan/#/plan/211518c0-2b7f-4e94-864c-5dd32971add5"
+  },
+  {
+   "area": "보관함",
+   "name": "B가 초대 링크를 열면 보드 미리보기",
+   "ok": true,
+   "paid": "common",
+   "detail": "공동 장소 보관함 마음에 든 맛집·릴스 장소를 함께 모아두고 코스로 조합 지도에서 담기 장소 담기 내 일정 장소 가져오기 + 새 보드 전체 함께 찜한 장소에 ♥ 좋아요를 누르거나 체크해서 바로 일정으로 만드세요. \ud83d"
+  },
+  {
+   "area": "보관함",
+   "name": "B가 수락하면 보드가 목록에 보임",
+   "ok": true,
+   "paid": "common",
+   "detail": ""
+  }
+ ]
+}

@@ -1,0 +1,120 @@
+{
+ "base": "https://dkdzlffptm-star.github.io/moaplan",
+ "total": 15,
+ "passed": 15,
+ "failed": 0,
+ "shots": [
+  "/workspace/work/moaplan/v221_18_settings.png",
+  "/workspace/work/moaplan/v221_19_english.png",
+  "/workspace/work/moaplan/v221_20_invalid_slug.png",
+  "/workspace/work/moaplan/v221_21_final_home.png"
+ ],
+ "consoleErrors": [],
+ "results": [
+  {
+   "area": "설정",
+   "name": "마이 화면 표시(이름·언어·테마)",
+   "ok": true,
+   "paid": "common",
+   "detail": "마이페이지 지금은 이 기기에만 저장돼요 브라우저 기록을 지우거나 기기를 바꾸면 게스트 일정이 사라질 수 있어요. Google로 연결하면 같은 계정으로 이어서 쓸 수 있어요. Google로 연결 나중에 정 정밀A603"
+  },
+  {
+   "area": "설정",
+   "name": "고급(백업·버전) 접힘",
+   "ok": true,
+   "paid": "common",
+   "detail": ""
+  },
+  {
+   "area": "설정",
+   "name": "고급 안에 앱 버전 0.7.1 (v22.1)",
+   "ok": true,
+   "paid": "common",
+   "detail": "일정 백업 파일 저장 (JSON)\n백업 파일에서 복원\n데이터 저장 방식\n클라우드 동기화됨\n앱 버전\n0.7.1 (v22.1)"
+  },
+  {
+   "area": "설정",
+   "name": "고급 안에 백업·복원·저장 방식",
+   "ok": true,
+   "paid": "common",
+   "detail": "일정 백업 파일 저장 (JSON)\n백업 파일에서 복원\n데이터 저장 방식\n클라우드 동기화됨\n앱 버전\n0.7.1 (v22.1)"
+  },
+  {
+   "area": "여행패스",
+   "name": "기간이 지난 패스는 무료로 표시",
+   "ok": true,
+   "paid": "common",
+   "detail": ""
+  },
+  {
+   "area": "여행패스",
+   "name": "구매 복원 입구는 항상 제공",
+   "ok": true,
+   "paid": "common",
+   "detail": ""
+  },
+  {
+   "area": "여행패스",
+   "name": "복원할 권한이 없으면 정직하게 안내",
+   "ok": true,
+   "paid": "common",
+   "detail": ""
+  },
+  {
+   "area": "설정",
+   "name": "일정 백업 JSON 내려받기",
+   "ok": true,
+   "paid": "common",
+   "detail": "moaplan-backup-2026-12-05.json"
+  },
+  {
+   "area": "다국어",
+   "name": "영어로 전환하면 UI가 영어",
+   "ok": true,
+   "paid": "common",
+   "detail": "My page Saved on this device only Clearing browser data or switching devices can lose guest plans. Link Google to keep t"
+  },
+  {
+   "area": "다국어",
+   "name": "한국어로 되돌리기",
+   "ok": true,
+   "paid": "common",
+   "detail": ""
+  },
+  {
+   "area": "설정",
+   "name": "다크 테마 전환(배경색 변화)",
+   "ok": true,
+   "paid": "common",
+   "detail": "rgb(16, 20, 26)"
+  },
+  {
+   "area": "접근성",
+   "name": "작은 버튼(32px 미만) 과다하지 않음",
+   "ok": true,
+   "paid": "common",
+   "detail": "5개"
+  },
+  {
+   "area": "오류",
+   "name": "없는 공유 링크는 안내 화면",
+   "ok": true,
+   "paid": "common",
+   "detail": "🔒 공유가 종료된 일정이에요 링크가 오래되었거나 공개가 꺼져 있어요. 일정을 만든 분에게 새 링크를 요청해 주세요. 모아플랜 둘러보기"
+  },
+  {
+   "area": "품질",
+   "name": "콘솔 치명 오류 0건",
+   "ok": true,
+   "paid": "common",
+   "detail": ""
+  },
+  {
+   "area": "품질",
+   "name": "홈 390px 가로 스크롤 없음",
+   "ok": true,
+   "paid": "common",
+   "detail": ""
+  }
+ ]
+}

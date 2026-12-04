@@ -1,16 +1,16 @@
 {
- "at": "2026-12-04T15:02:30.857Z",
+ "at": "2026-12-04T22:59:13.893Z",
  "base": "https://dkdzlffptm-star.github.io/moaplan",
  "live": true,
  "accounts": [
-  "검증A448787",
-  "검증B448787"
+  "검증A056443",
+  "검증B056443"
  ],
  "results": [
   {
    "step": "0a 계정 A 로그인",
    "ok": true,
-   "detail": "검증A448787"
+   "detail": "검증A056443"
   },
   {
    "step": "1a 홈 장소 보관함 퀵타일 제거",
@@ -30,7 +30,7 @@
   {
    "step": "2a 샘플 일정 열기",
    "ok": true,
-   "detail": "https://dkdzlffptm-star.github.io/moaplan/#/plan/62034b42-1908-46bd-b5e4-09c67297950a"
+   "detail": "https://dkdzlffptm-star.github.io/moaplan/#/plan/cff00a64-fe80-425a-9549-59779c13c977"
   },
   {
    "step": "2b 카드 상단에 코멘트 아이콘 없음(⋯만)",
@@ -65,7 +65,7 @@
   {
    "step": "3d 복제하면 새 일정이 열림",
    "ok": true,
-   "detail": "https://dkdzlffptm-star.github.io/moaplan/#/plan/5a30908c-2e80-402f-87cb-0c3854e4a882"
+   "detail": "https://dkdzlffptm-star.github.io/moaplan/#/plan/388f8a22-1fac-4d5b-b25f-99d17ebaf098"
   },
   {
    "step": "4a 공개 3종이 한 곳(공개 범위)으로",
@@ -100,7 +100,7 @@
   {
    "step": "5a 한글 제목 일정 생성",
    "ok": true,
-   "detail": "https://dkdzlffptm-star.github.io/moaplan/#/plan/96fdf83e-fb05-46d9-a489-59f57316bd1c"
+   "detail": "https://dkdzlffptm-star.github.io/moaplan/#/plan/4a0567ba-e2c3-4e3d-966b-9e989c37960b"
   },
   {
    "step": "5a-2 빈 날 하단 고정 바 숨김(중복 액션 제거)",
@@ -110,17 +110,17 @@
   {
    "step": "5b 일정 공유 링크가 짧은 ASCII 슬러그",
    "ok": true,
-   "detail": "https://dkdzlffptm-star.github.io/moaplan/#/s/geomjeung-osaka-yagyeong-dstg (slug=geomjeung-osaka-yagyeong-dstg, 75자)"
+   "detail": "https://dkdzlffptm-star.github.io/moaplan/#/s/geomjeung-osaka-yagyeong-we94 (slug=geomjeung-osaka-yagyeong-we94, 75자)"
   },
   {
    "step": "5c 슬러그에 제목이 로마자로 남음",
    "ok": true,
-   "detail": "geomjeung-osaka-yagyeong-dstg"
+   "detail": "geomjeung-osaka-yagyeong-we94"
   },
   {
    "step": "6 마이 고급 안에 백업·복원·버전",
    "ok": true,
-   "detail": "일정 백업 파일 저장 (JSON) 백업 파일에서 복원 데이터 저장 방식 클라우드 동기화됨 앱 버전 0.7.0 (v22.0)"
+   "detail": "일정 백업 파일 저장 (JSON) 백업 파일에서 복원 데이터 저장 방식 클라우드 동기화됨 앱 버전 0.7.1 (v22.1)"
   },
   {
    "step": "7a 보관함에 일정 장소 가져오기 입구",
@@ -150,7 +150,7 @@
   {
    "step": "8b 참여 수락 후 일정 열람",
    "ok": true,
-   "detail": "https://dkdzlffptm-star.github.io/moaplan/#/plan/96fdf83e-fb05-46d9-a489-59f57316bd1c"
+   "detail": "https://dkdzlffptm-star.github.io/moaplan/#/plan/4a0567ba-e2c3-4e3d-966b-9e989c37960b"
   }
  ],
  "shots": [

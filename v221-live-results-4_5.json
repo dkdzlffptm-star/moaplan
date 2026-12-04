@@ -1,0 +1,155 @@
+{
+ "base": "https://dkdzlffptm-star.github.io/moaplan",
+ "total": 20,
+ "passed": 20,
+ "failed": 0,
+ "shots": [
+  "/workspace/work/moaplan/v221_04_timeline_sorted.png",
+  "/workspace/work/moaplan/v221_05_overview.png",
+  "/workspace/work/moaplan/v221_06_search.png",
+  "/workspace/work/moaplan/v221_21_final_home.png"
+ ],
+ "consoleErrors": [],
+ "results": [
+  {
+   "area": "타임라인",
+   "name": "해외 장소 검색(시부야 스카이) 추가",
+   "ok": true,
+   "paid": "common",
+   "detail": "결과 6건"
+  },
+  {
+   "area": "타임라인",
+   "name": "한국어 상호(이치란)로 현지 지점 추가",
+   "ok": true,
+   "paid": "common",
+   "detail": "결과 6건"
+  },
+  {
+   "area": "타임라인",
+   "name": "시간 미정 메모는 그날 맨 뒤",
+   "ok": true,
+   "paid": "common",
+   "detail": "미정 1건 · 마지막 카드 \"미정 📝 📝 메모 0 체크인 준비\""
+  },
+  {
+   "area": "타임라인",
+   "name": "시간 미정 항목은 \"미정\"으로 표시",
+   "ok": true,
+   "paid": "common",
+   "detail": "1건"
+  },
+  {
+   "area": "타임라인",
+   "name": "09:00 장소가 10:00 앞에 정렬",
+   "ok": true,
+   "paid": "common",
+   "detail": ""
+  },
+  {
+   "area": "타임라인",
+   "name": "항목 시간 표기(09:00)",
+   "ok": true,
+   "paid": "common",
+   "detail": ""
+  },
+  {
+   "area": "타임라인",
+   "name": "카드마다 지도·대안·⋯ 입구",
+   "ok": true,
+   "paid": "common",
+   "detail": ""
+  },
+  {
+   "area": "타임라인",
+   "name": "⋯ 메뉴에 Day 이동·수정·삭제",
+   "ok": true,
+   "paid": "common",
+   "detail": ""
+  },
+  {
+   "area": "타임라인",
+   "name": "한 줄 코멘트 등록 후 배지 표시",
+   "ok": true,
+   "paid": "common",
+   "detail": ""
+  },
+  {
+   "area": "타임라인",
+   "name": "삭제하면 실행취소 버튼 표시",
+   "ok": true,
+   "paid": "common",
+   "detail": ""
+  },
+  {
+   "area": "타임라인",
+   "name": "실행취소로 항목 복구",
+   "ok": true,
+   "paid": "common",
+   "detail": "3 → 3"
+  },
+  {
+   "area": "타임라인",
+   "name": "일괄 순서 시트(위로·아래로·맨 위/아래)",
+   "ok": true,
+   "paid": "common",
+   "detail": "대규모 일정 순서 변경 당일 묶음 이동부터 Day 통째로 맞바꾸기까지 한곳에서 처리해요. 1. Day 1 당일 2개 이상 한 번에 순서 변경 0개 선택 바꿀 일정 2개 이상을 체크"
+  },
+  {
+   "area": "타임라인",
+   "name": "전체 탭에서 한눈에 표",
+   "ok": true,
+   "paid": "common",
+   "detail": ""
+  },
+  {
+   "area": "타임라인",
+   "name": "Day 추가(+) 동작",
+   "ok": true,
+   "paid": "common",
+   "detail": "10 → 이후"
+  },
+  {
+   "area": "검색",
+   "name": "국내 일정 생성",
+   "ok": true,
+   "paid": "common",
+   "detail": ""
+  },
+  {
+   "area": "검색",
+   "name": "회귀: 서대문구 나오스시 검색",
+   "ok": true,
+   "paid": "common",
+   "detail": "결과 1건"
+  },
+  {
+   "area": "검색",
+   "name": "나오스시 장소 카드에 주소 표시",
+   "ok": true,
+   "paid": "common",
+   "detail": ""
+  },
+  {
+   "area": "검색",
+   "name": "국내 인기 장소(광장시장) 추가",
+   "ok": true,
+   "paid": "common",
+   "detail": "결과 6건"
+  },
+  {
+   "area": "검색",
+   "name": "결과 없는 검색은 추가되지 않음",
+   "ok": true,
+   "paid": "common",
+   "detail": ""
+  },
+  {
+   "area": "검색",
+   "name": "장소 설명 시트에 담기/지도 입구",
+   "ok": true,
+   "paid": "common",
+   "detail": ""
+  }
+ ]
+}
