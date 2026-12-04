@@ -1,5 +1,5 @@
 {
- "at": "2026-12-04T11:48:36.904Z",
+ "at": "2026-12-04T12:07:02.749Z",
  "base": "https://dkdzlffptm-star.github.io/moaplan",
  "live": true,
  "results": [
@@ -16,7 +16,7 @@
   {
    "step": "1b 제목을 그대로 두고 만들기 → 일정 생성",
    "ok": true,
-   "detail": "https://dkdzlffptm-star.github.io/moaplan/#/plan/0fa61222-c818-4e7f-a5a3-cfc1c452b92b"
+   "detail": "https://dkdzlffptm-star.github.io/moaplan/#/plan/93d57ade-d17c-480b-a36d-48075027119d"
   },
   {
    "step": "2 항공편·공항 카드에 대안 버튼 없음",
@@ -55,11 +55,11 @@
   }
  ],
  "shots": [
-  "/workspace/work/moaplan/v218_v218_title_autofilled.png",
-  "/workspace/work/moaplan/v218_v218_plan_created.png",
-  "/workspace/work/moaplan/v218_v218_route_gap.png",
-  "/workspace/work/moaplan/v218_v218_share_sheet.png",
-  "/workspace/work/moaplan/v218_v218_stash_osaka_hint.png"
+  "/workspace/work/moaplan/v218_title_autofilled.png",
+  "/workspace/work/moaplan/v218_plan_created.png",
+  "/workspace/work/moaplan/v218_route_gap.png",
+  "/workspace/work/moaplan/v218_share_sheet.png",
+  "/workspace/work/moaplan/v218_stash_osaka_hint.png"
  ],
  "consoleErrors": []
 }
