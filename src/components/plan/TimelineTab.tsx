@@ -304,15 +304,18 @@ function SortableItem({
 
         {!simpleMemo && (
           <div className="mt-1.5 flex items-center gap-1 border-t border-[#F7F8FA] pt-1.5">
-            <button
-              type="button"
-              onClick={() => actions.onOpenPlanB(item)}
-              aria-label={`${t('timeline.planB')} (${tr('플랜 B', 'Plan B')})`}
-              className="flex min-h-[36px] items-center gap-1 rounded-lg bg-indigo-50 px-2.5 text-[11px] font-bold text-indigo-600"
-              data-testid="item-plan-b"
-            >
-              <RefreshCw size={11} /> {t('timeline.planB')}
-            </button>
+            {/* 항공편·공항 일정에는 '대안'을 두지 않는다 — 출발 공항을 전시관으로 바꾸는 제안은 의미가 없다. */}
+            {!item.flight_id && (
+              <button
+                type="button"
+                onClick={() => actions.onOpenPlanB(item)}
+                aria-label={`${t('timeline.planB')} (${tr('플랜 B', 'Plan B')})`}
+                className="flex min-h-[36px] items-center gap-1 rounded-lg bg-indigo-50 px-2.5 text-[11px] font-bold text-indigo-600"
+                data-testid="item-plan-b"
+              >
+                <RefreshCw size={11} /> {t('timeline.planB')}
+              </button>
+            )}
             <button
               type="button"
               onClick={() => actions.onOpenItemMap(item)}
@@ -710,7 +713,7 @@ export function TimelineTab({
                         commentCount={commentCounts[item.id] ?? 0}
                         totalDays={days ?? 1}
                       />
-                      {next && !isSimpleMemo(item) && !nextSimple && (
+                      {next && !isSimpleMemo(item) && !nextSimple && !(item.flight_id && item.flight_id === next.flight_id) && (
                         <div
                           className="flex items-center justify-center gap-1.5 py-0.5 pl-[46px] text-[10.5px] text-ink-mute"
                           data-testid="route-gap"

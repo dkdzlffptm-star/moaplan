@@ -2222,14 +2222,20 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
           )}
 
           {isOwner && (
-            <button
-              type="button"
-              className="btn-primary py-3 text-[13px]"
-              onClick={() => setPublishOpen(true)}
-              data-testid="publish-preview-open"
-            >
-              {plan.is_public_template ? '공개 코스로 발행됨 · 미리보기 후 다시 발행' : '내 코스를 공개 템플릿으로 발행하기'}
-            </button>
+            <div className="rounded-xl border border-[#EEF1F5] p-3">
+              <p className="text-[12.5px] font-semibold text-ink">공개 코스로 올리기 <span className="ml-1 text-[10.5px] font-medium text-ink-faint">선택</span></p>
+              <p className="mt-0.5 text-[10.5px] leading-relaxed text-ink-mute">
+                공개하면 탐색 탭에서 누구나 이 코스를 보고 내 일정에 담을 수 있어요. 링크를 받은 사람에게만 보이게 하려면 위 링크만 보내면 돼요.
+              </p>
+              <button
+                type="button"
+                className="mt-2 w-full rounded-xl border border-[#DDE3EA] bg-white py-2.5 text-[12px] font-bold text-ink-soft active:bg-[#F7F8FA]"
+                onClick={() => setPublishOpen(true)}
+                data-testid="publish-preview-open"
+              >
+                {plan.is_public_template ? '공개 코스로 발행됨 · 미리보기 후 다시 발행' : '공개 템플릿으로 발행하기'}
+              </button>
+            </div>
           )}
           <button
             type="button"

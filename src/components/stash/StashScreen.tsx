@@ -13,7 +13,8 @@ import { MapView } from '../map/MapView';
 import type { MapMarker } from '../map/LeafletMap';
 import { MapPickerSheet } from '../map/MapPickerSheet';
 import { StashAddSheet } from './StashAddSheet';
-import { anyOverseas } from '../../lib/mapScope';
+import { anyOverseas, isKoreaPoint } from '../../lib/mapScope';
+import { findDestination, destinationCenter } from '../../data/destinations';
 import { addDays, todayISO } from '../../lib/date';
 import type { CreatePlanInput } from '../../services/types';
 import { categoryLabel, useTranslate } from '../../lib/i18n';
@@ -193,7 +194,6 @@ export function StashScreen({
   };
 
   const activeBoard = boards.find((b) => b.id === boardId) ?? boards[0] ?? null;
-
   /**
    * 보드가 하나도 없는 신규 계정 — 저장 직전에 '내 보관함'을 만들어 그 id 를 돌려준다.
    * (v9.9 결함 L1: boardId="" 로 저장이 실패해 무반응처럼 보였다.)
@@ -210,6 +210,24 @@ export function StashScreen({
     () => stashes.filter((s) => (s.board_id || boards[0]?.id) === activeBoard?.id),
     [stashes, activeBoard, boards],
   );
+  /**
+   * 이 보드의 여행지 힌트 — 보드 이름('오사카 맛집')이나 이미 담은 장소들로 찾는다.
+   * '오사카 맛집' 보드에서 '이치란 라멘'을 찾았는데 창원 지점만 나오던 문제를 막는다.
+   */
+  const stashHint = useMemo(() => {
+    const name = activeBoard?.name ?? '';
+    const dest = findDestination(name);
+    const center = destinationCenter(name);
+    if (dest && center) return { label: dest.city, lat: center.lat, lng: center.lng };
+    const pins = boardStashes.filter((s) => typeof s.lat === 'number' && typeof s.lng === 'number');
+    const abroad = pins.filter((s) => !isKoreaPoint({ lat: s.lat as number, lng: s.lng as number }));
+    if (pins.length > 0 && abroad.length * 2 >= pins.length) {
+      const lat = abroad.reduce((sum, s) => sum + (s.lat as number), 0) / abroad.length;
+      const lng = abroad.reduce((sum, s) => sum + (s.lng as number), 0) / abroad.length;
+      return { label: name.replace(/\s*\d+$/, '') || '여행지', lat, lng };
+    }
+    return null;
+  }, [activeBoard, boardStashes]);
   const regions = useMemo(() => ['전체', ...new Set(boardStashes.map((s) => s.region))], [boardStashes]);
   const filtered = boardStashes.filter((s) => region === '전체' || s.region === region);
   const boardPins: MapMarker[] = useMemo(
@@ -633,6 +651,7 @@ export function StashScreen({
         boardId={activeBoard?.id ?? ''}
         ensureBoardId={ensureBoardId}
         existing={boardStashes}
+        hint={stashHint}
         onAdded={async () => {
           await load();
         }}

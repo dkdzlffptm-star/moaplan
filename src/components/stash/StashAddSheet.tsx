@@ -41,6 +41,7 @@ export function StashAddSheet({
   ensureBoardId,
   existing,
   onAdded,
+  hint,
 }: {
   open: boolean;
   onClose: () => void;
@@ -49,6 +50,8 @@ export function StashAddSheet({
   existing: StashItem[];
   /** 저장 직후 목록을 새로 읽는다(시트는 닫지 않는다). */
   onAdded: () => Promise<void> | void;
+  /** 이 보드의 여행지 — '오사카 맛집' 보드에서 '이치란 라멘'을 찾으면 창원 지점만 나오던 문제를 막는다. */
+  hint?: { label: string; lat: number; lng: number } | null;
 }) {
   const tr = useTranslate();
   const toast = useToast();
@@ -134,7 +137,21 @@ export function StashAddSheet({
         } catch {
           rows = [];
         }
-        if (rows.length === 0) {
+        // 여행지 힌트가 있는 보드(예: '오사카 맛집')는 국내 결과가 있어도 해외 결과를 **함께** 찾는다.
+        // 예전에는 카카오가 1건이라도 주면 해외를 건너뛰어, '이치란 라멘'이 창원 지점 하나로 끝났다.
+        if (hint) {
+          try {
+            const found = await searchOverseasPlaces({ query: q, center: { lat: hint.lat, lng: hint.lng }, destination: hint.label });
+            rows = [
+              ...rows,
+              ...found.map((row: OverseasHit) =>
+                toRow(row, row.source === 'osm' ? 'OSM' : row.source === 'wikidata' ? 'Wikidata' : 'Photon'),
+              ),
+            ];
+          } catch {
+            /* 해외 소스가 죽어도 국내 결과는 보여 준다 */
+          }
+        } else if (rows.length === 0) {
           try {
             const found = await searchOverseasPlaces({ query: q });
             rows = found.map((row: OverseasHit) =>
@@ -170,13 +187,26 @@ export function StashAddSheet({
       .split(/\s+/)
       .filter((token) => token.length >= 2 && /[가-힣]/.test(token));
     const regionScore = (row: QuickRow) => (tokens.some((token) => row.address.includes(token)) ? 1 : 0);
-    const ordered = [...remote].sort((a, b) => regionScore(b) - regionScore(a));
+    // 여행지 힌트(오사카 등)가 있으면 그 근처 결과를 먼저 — 창원 이치란보다 오사카 이치란이 위로.
+    const nearHint = (row: QuickRow) => {
+      if (!hint || row.lat == null || row.lng == null) return 0;
+      const dy = (row.lat - hint.lat) * 111;
+      const dx = (row.lng - hint.lng) * 88;
+      return Math.sqrt(dx * dx + dy * dy) <= 60 ? 1 : 0;
+    };
+    // 검색어의 이름이 결과 이름에 들어 있으면 먼저 — '이치란 라멘'에서 'Ramen Kiou'보다 '이치란'이 위.
+    const nameHit = (row: QuickRow) => {
+      const name = row.name.replace(/\s+/g, '').toLowerCase();
+      return tokens.some((token) => name.includes(token.toLowerCase())) ? 1 : 0;
+    };
+    const rank = (row: QuickRow) => (nameHit(row) && nearHint(row) ? 3 : nearHint(row) ? 2 : nameHit(row) ? 1 : 0);
+    const ordered = [...remote].sort((a, b) => rank(b) - rank(a) || regionScore(b) - regionScore(a));
     for (const row of ordered) {
       const dup = merged.some((kept) => isSamePlace(kept, row));
       if (!dup) merged.push(row);
     }
     return merged.slice(0, 8);
-  }, [localRows, remote, query]);
+  }, [localRows, remote, query, hint]);
 
   const addedNames = useMemo(() => existing.slice(0, 3).map((item) => item.name), [existing]);
 
@@ -394,6 +424,15 @@ export function StashAddSheet({
             </button>
           )}
         </div>
+
+        {hint && (
+          <div className="flex items-center gap-1.5 rounded-xl bg-[#F7F8FA] px-2.5 py-1.5 text-[10.5px] text-ink-soft" data-testid="stash-add-hint">
+            <MapPin size={11} className="shrink-0 text-brand" />
+            <span className="truncate">
+              {tr(`${hint.label} 근저를 먼저 보여 드려요`, `Showing places near ${hint.label} first`)}
+            </span>
+          </div>
+        )}
 
         {addedCount > 0 && addedNames.length > 0 && (
           <div className="flex items-center gap-1.5 rounded-xl bg-brand-50/70 px-2.5 py-1.5 text-[10.5px] text-brand">

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { CalendarDays, ChevronDown, ChevronLeft, ChevronUp, PenLine, Plane, Sparkles, Wand2 } from 'lucide-react';
 import { Sheet } from './ui/Sheet';
 import { Segmented } from './ui/Controls';
@@ -111,6 +111,10 @@ export function NewPlanSheet({
   const [step, setStep] = useState<'pick' | 'form'>('pick');
   const [kind, setKind] = useState<PlanKind>('daily');
   const [title, setTitle] = useState('');
+  /** 사용자가 직접 적은 제목인가 — 목적지·기간으로 지어 주는 제안이 이를 덮어쓰지 않게. */
+  const titleTouched = useRef(false);
+  /** 사용자가 날짜를 직접 골랐는가 — 여행지를 고를 때 날짜를 여행 길이로 바꿀지 판단한다. */
+  const datesTouched = useRef(false);
   const [start, setStart] = useState(defaultDates('daily').start);
   const [end, setEnd] = useState(defaultDates('daily').end);
   /** 미정 / 국내 / 해외 — 고른 뒤에만 칩과 입력칸을 펼친다(빠른 생성 흐름을 가볍게). */
@@ -133,6 +137,8 @@ export function NewPlanSheet({
       setStep('pick');
       setKind('daily');
       setTitle('');
+      titleTouched.current = false;
+      datesTouched.current = false;
       setDestScope('none');
       setDestInfo(null);
       setDestQuery('');
@@ -179,6 +185,18 @@ export function NewPlanSheet({
   const chooseDestination = (dest: TripDestination) => {
     setDestInfo(dest);
     setDestQuery('');
+    // 여행지를 고르면 날짜도 여행 길이로 — 사용자가 날짜를 직접 고치지 않았을 때만.
+    if (dest.scope === 'overseas' && !datesTouched.current) {
+      const d = defaultDates('travel');
+      setStart(d.start);
+      setEnd(d.end);
+    }
+    // 목적지를 고르면 제목을 한 번 제안한다 — 비어 있거나 앞서 자동으로 채운 제목일 때만.
+    if (!titleTouched.current) {
+      const dates = dest.scope === 'overseas' && !datesTouched.current ? defaultDates('travel') : { start, end };
+      const nights = nightLabel(dates.start, dates.end);
+      setTitle(nights ? `${dest.city} ${nights}` : `${dest.city} 여행`);
+    }
     if (dest.scope === 'overseas') {
       // 해외 도시를 고르면 여행 모드(환율·날씨·항공편)가 함께 켜진다. 날짜는 건드리지 않는다.
       setKind('travel');
@@ -195,6 +213,7 @@ export function NewPlanSheet({
     setDestQuery('');
     setFlightOpen(false);
     setFlArr('');
+    if (!titleTouched.current) setTitle('');
   };
 
   /** 편명을 조회하면 항공사·터미널·시간이 자동으로 채워진다 (기존 항공편 시트와 같은 사전). */
@@ -217,14 +236,19 @@ export function NewPlanSheet({
   };
 
   const submit = async () => {
-    if (!title.trim()) {
-      toast.show(tr('일정 제목을 입력해 주세요.', 'Enter a plan title.'), 'error');
-      return;
-    }
     if (end < start) {
       toast.show(tr('종료일이 시작일보다 빨라요.', 'The end date is before the start date.'), 'error');
       return;
     }
+    /** 제목을 비워 둠 — 막지 않고 목적지·기간으로 지어 준다(나중에 도구에서 수정). */
+    const city = resolvedDest?.city ?? destinationValue.split(' ').pop() ?? '';
+    const fallbackTitle = city
+      ? `${city} ${nightLabel(start, end)}`.trim()
+      : kind === 'travel'
+        ? tr('여행 계획', 'Trip plan')
+        : tr('새 일정', 'New plan');
+    const planTitle = title.trim() || fallbackTitle;
+    if (!title.trim()) setTitle(planTitle);
     /** 항공편은 편명을 넣었을 때만 함께 넣는다 — 비워 두면 가벼운 일정 생성 그대로. */
     const withFlight = flightOpen && overseasDestination && flCode.trim().length > 0;
     if (withFlight && (!flDep.trim() || !flArr.trim())) {
@@ -237,7 +261,7 @@ export function NewPlanSheet({
     setSaving(true);
     try {
       const plan = await db.createPlan({
-        title,
+        title: planTitle,
         kind,
         start_date: start,
         end_date: end,
@@ -460,7 +484,10 @@ export function NewPlanSheet({
               placeholder="예) 성수동 토요일 데이트 코스"
               value={title}
               maxLength={40}
-              onChange={(e) => setTitle(e.target.value)}
+              onChange={(e) => {
+                titleTouched.current = true;
+                setTitle(e.target.value);
+              }}
             />
             <div className="no-scrollbar mt-1.5 flex gap-1.5 overflow-x-auto">
               {[
@@ -472,7 +499,10 @@ export function NewPlanSheet({
                 <button
                   key={hint.ko}
                   type="button"
-                  onClick={() => setTitle(tr(hint.ko, hint.en))}
+                  onClick={() => {
+                    titleTouched.current = true;
+                    setTitle(tr(hint.ko, hint.en));
+                  }}
                   className="shrink-0 rounded-full border border-[#E5E8EB] bg-white px-2.5 py-1 text-[11px] font-semibold text-ink-soft active:bg-[#F7F8FA]"
                 >
                   {tr(hint.ko, hint.en)}
@@ -492,6 +522,7 @@ export function NewPlanSheet({
                 className="input px-3"
                 value={start}
                 onChange={(e) => {
+                  datesTouched.current = true;
                   setStart(e.target.value);
                   if (end < e.target.value) setEnd(e.target.value);
                 }}
@@ -507,7 +538,10 @@ export function NewPlanSheet({
                 className="input px-3"
                 value={end}
                 min={start}
-                onChange={(e) => setEnd(e.target.value)}
+                onChange={(e) => {
+                  datesTouched.current = true;
+                  setEnd(e.target.value);
+                }}
               />
             </div>
           </div>

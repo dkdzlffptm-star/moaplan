@@ -159,7 +159,39 @@ export async function searchOverseasPlaces(params: {
     merged.some((row) =>
       row.name.replace(/\s+/g, '').toLowerCase().includes(q.replace(/\s+/g, '').toLowerCase()),
     );
-  if (merged.length < 2 && !strongMatch && korean && !signal?.aborted) {
+  /**
+   * '이치란 라멘'처럼 **고유 이름**이 결과 어디에도 없으면 번역을 한 번 거친다.
+   * 예전에는 결과가 2건만 넘어도(|merged| ≥ 2) 번역을 건너뛰어, '라멘'만 보고 주변 라멘집을
+   * 잔뜩 보여 주면서 정작 '이치란(Ichiran)'은 끝까지 찾지 못했다.
+   */
+  const generic = new Set(['맛집', '식당', '라멘', '카페', '호텔', '숙소', '여행', '코스', '스카이', '타워', '시장', '공원', '역', '공항']);
+  const specificTokens = q
+    .split(/\s+/)
+    .map((token) => token.replace(/[^\uAC00-\uD7A3a-zA-Z0-9]/g, ''))
+    .filter((token) => token.length >= 2 && !generic.has(token));
+  const latinNeedle = toLatinQuery(q).replace(/\s+/g, '').toLowerCase();
+  const genericLatin = new Set(['ramen', 'restaurant', 'cafe', 'hotel', 'resort', 'sky', 'tower', 'market', 'park', 'station', 'airport', 'building', 'shrine', 'temple', 'castle', 'beach', 'museum', 'observatory', 'food', 'stay', 'sight']);
+  const nameRows = merged.filter((row) => {
+    const name = row.name.replace(/\s+/g, '').toLowerCase();
+    return (
+      specificTokens.some((token) => name.includes(token.toLowerCase())) ||
+      (latinNeedle.length >= 3 && !genericLatin.has(latinNeedle) && name.includes(latinNeedle))
+    );
+  });
+  // 이름이 맞아도 전부 멀리 있으면(예: 오사카 보드에서 '이치란' → 후쿠오카 지점) 번역을 한 번 더 거친다.
+  const nameHitNear = center
+    ? nameRows.some((row) => distanceKm(center, row) <= 120)
+    : nameRows.length > 0;
+  const nameHit = nameHitNear || strongMatch;
+  // 검색어의 고유 이름(예: '이치란')이 결과 이름에 있으면 그 결과를 먼저 보여 준다.
+  if (specificTokens.length > 0) {
+    const tokenScore = (row: OverseasHit) => {
+      const name = row.name.replace(/\s+/g, '').toLowerCase();
+      return specificTokens.some((token) => name.includes(token.toLowerCase())) ? 1 : 0;
+    };
+    merged = [...merged].sort((a, b) => tokenScore(b) - tokenScore(a));
+  }
+  if (!nameHit && korean && !signal?.aborted) {
     const candidates = await resolvePlaceQuery(q, destination);
     if (candidates.length > 0 && !signal?.aborted) {
       const queries = [...new Set(candidates.flatMap(candidateQueries))].slice(0, 5);
@@ -173,6 +205,17 @@ export async function searchOverseasPlaces(params: {
         }),
       );
       merged = dedupe([...merged, ...extra.flat()], center, q);
+      // 번역해서 찾은 이름(예: Ichiran)이 있으면 그 결과를 맨 위로 — 'Ramen Kiou' 같은
+      // 주변 라멘집과 점수가 비슷해 목록 아래로 밀리던 문제를 막는다.
+      const brandNeedles = candidates
+        .flatMap((c) => [c.en_name, c.local_name, ...c.aliases])
+        .map((v) => v.replace(/\s+/g, '').toLowerCase())
+        .filter((v) => v.length >= 3);
+      const brandScore = (row: OverseasHit) => {
+        const name = row.name.replace(/\s+/g, '').toLowerCase();
+        return brandNeedles.some((needle) => name.includes(needle)) ? 1 : 0;
+      };
+      merged = [...merged].sort((a, b) => brandScore(b) - brandScore(a));
     }
   }
 
