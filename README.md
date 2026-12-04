@@ -33,7 +33,7 @@
 | 5 | 카드마다 `보관함에 저장됨`이라는 똑같은 한 줄이 붙었다 | 기본 문구는 카드에서 숨기고, 사용자가 적은 메모만 보여 준다. 좌표가 있는 곳의 칩 이름도 `지도 핀` → **`지도 위치`**(검색으로 담은 곳도 좌표가 있다) |
 
 - 새 파일: `src/components/stash/StashAddSheet.tsx`(1탭 담기 시트), `src/lib/region.ts`(주소 → 짧은 지역명), `scripts/v214-stash-quick-check.mjs`(라이브 390×844 실측 19항목).
-- 확장: `StashScreen`(상단 `지도에서 담기`·`장소 담기` 고정 노출, 빈 화면 CTA 정리, 카드 메모 정리), `MapPickerSheet`(보관함 모드 검색 결과 1탭 담기·`담김` 표시·부가 입력 접힘·`이 위치 담기`), `index.css` 변경 없음.
+- 확장: `StashScreen`(상단 `지도에서 담기`·`장소 담기` 고정 노출, 빈 화면 CTA 정리, 카드 메모 정리), `MapPickerSheet`(보관함 모드 검색 결과 1탭 담기·`담김` 표시·부가 입력 접힘·`이 위치 담기`).
 - 실측(라이브): `verify:v214` **19/19** — '성수' 검색 → 어니언 성수 1탭 저장 → 시트 유지 → 대림창고 연속 저장 → 이름만 담기 → 보드에 3곳 표시 / 지도 시트 접힘·검색 1탭·핀 1탭 / 좋아요·초대 링크·코스 만들기 회귀.
 - 회귀(라이브): `verify:stash` 18/18 · `verify:share` 41/41 · `v213-newplan-check` 28/28. 데모 빌드: `verify:ui` 42/42 · `verify:qa` 49/49.
 - 대표 스크린샷: `v214_stash_quick_add.png`(검색 결과 1탭 담기·담김 표시), `v214_stash_board_added.png`(보드에 담긴 3곳), `v214_stash_map_sheet.png` / `v214_stash_map_search.png`(지도 담기 간소화).
