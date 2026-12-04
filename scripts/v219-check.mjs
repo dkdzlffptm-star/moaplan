@@ -154,9 +154,17 @@ async function addPlaceAt(time, shotName = '') {
   const warningText = warned ? (await warning.innerText()).replace(/\s+/g, ' ') : '';
   if (shotName) await shot(shotName);
   await page.getByTestId('place-save').click({ timeout: 15000 });
-  await page.waitForTimeout(3400);
+  // 저장 → 목록 반영까지 기다린다(라이브는 서버 왕복이 있어 3초로는 모자랄 때가 있다).
+  let saved = false;
+  for (let i = 0; i < 14; i += 1) {
+    await page.waitForTimeout(1000);
+    if (/오사카성/.test(await bodyText())) {
+      saved = true;
+      break;
+    }
+  }
   const sheetClosed = (await page.getByTestId('place-save').count()) === 0;
-  return { warning: warned, warningText, sheetClosed };
+  return { warning: warned, warningText, sheetClosed, saved };
 }
 
 try {
@@ -172,8 +180,7 @@ try {
   const early = await addPlaceAt('09:00', '02_flight_warning');
   rec('1c 09:00 장소 → 도착 전 소프트 경고', early.warning && /10:50 도착 예정이라/.test(early.warningText), early.warningText || '(경고 없음)');
   await closeSheets();
-  const earlySaved = /오사카성/.test(await bodyText());
-  rec('1d 경고는 떠도 저장은 막지 않는다', earlySaved && early.sheetClosed, `타임라인에 장소 ${earlySaved ? '있음' : '없음'} · 시트 ${early.sheetClosed ? '닫힘' : '열림'}`);
+  rec('1d 경고는 떠도 저장은 막지 않는다', early.saved && early.sheetClosed, `타임라인에 장소 ${early.saved ? '있음' : '없음'} · 시트 ${early.sheetClosed ? '닫힘' : '열림'}`);
 
   const later = await addPlaceAt('12:30', '03_no_warning');
   rec('2 12:30 장소 → 경고 없음', !later.warning, later.warningText || '(경고 없음)');

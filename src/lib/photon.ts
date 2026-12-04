@@ -343,18 +343,30 @@ export async function searchPhoton(
   const hit = cache.get(cacheKey);
   if (hit && Date.now() - hit.at < CACHE_TTL_MS) return hit.rows;
 
-  const controller = new AbortController();
-  const timer = window.setTimeout(() => controller.abort(), timeoutMs);
+  // 타임아웃은 '줄을 서서 기다린 뒤 실제 요청을 보낸 시점'부터 센다.
+  // (호출과 동시에 타이머를 켜면, 앞선 요청에 밀린 4번째 질의가 요청도 못 보내고 끊겨
+  //  해외 검색이 간헐적으로 비었다 — '이치란'이 어떤 날은 안 나오던 원인.)
+  const runFetch = async (text: string) => {
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      return await fetchPhoton(text, center, controller.signal);
+    } catch {
+      return [];
+    } finally {
+      window.clearTimeout(timer);
+    }
+  };
   try {
     const rows = await throttle(async () => {
-      const first = await fetchPhoton(q, center, controller.signal).catch(() => []);
+      const first = await runFetch(q);
       if (first.length > 0 || latin === q) return first;
-      return fetchPhoton(latin, center, controller.signal).catch(() => []);
+      return runFetch(latin);
     });
     const mixed = await (async () => {
       // 1차 결과가 적으면(2건 미만) 번역어로 한 번 더 보강한다.
       if (rows.length >= 2 || latin === q) return rows;
-      const extra = await throttle(() => fetchPhoton(latin, center, controller.signal).catch(() => []));
+      const extra = await throttle(() => runFetch(latin));
       return [...rows, ...extra];
     })();
     const seen = new Set<string>();
@@ -366,8 +378,8 @@ export async function searchPhoton(
     });
     cache.set(cacheKey, { at: Date.now(), rows: unique });
     return unique;
-  } finally {
-    window.clearTimeout(timer);
+  } catch {
+    return [];
   }
 }
 

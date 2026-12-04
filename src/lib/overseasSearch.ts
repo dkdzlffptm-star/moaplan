@@ -148,7 +148,8 @@ function searchQueries(candidates: PlaceQueryCandidate[]): string[] {
     .sort((a, b) => a.length - b.length)
     .slice(0, 2)
     .map((name) => (city && !name.toLowerCase().includes(city.toLowerCase()) ? `${name} ${city}` : name));
-  return [...new Set([...brandNames, ...candidates.flatMap(candidateQueries)])].slice(0, 6);
+  // Photon 은 초당 1회 수준으로 줄을 세워 부르므로 질의를 4개로 줄인다(체인 이름 + 도시가 가장 잘 맞는다).
+  return [...new Set([...brandNames, ...candidates.flatMap(candidateQueries)])].slice(0, 4);
 }
 
 function candidateQueries(candidate: {
@@ -250,14 +251,18 @@ export async function searchOverseasPlaces(params: {
     });
   }
   if (!nameHit && korean && !signal?.aborted) {
-    const candidates = await resolvePlaceQuery(q, destination);
+    let candidates = await resolvePlaceQuery(q, destination);
+    // 이름 변환은 Edge Function 이 하는데, 처음 호출이 느리면(콜드 스타트) 4.5초에 끊겨 빈손이 된다.
+    // 그때 한 번만 더 물어본다 — 이 한 번이 '이치란'이 어떤 날은 안 나오던 간헐 실패를 막는다.
+    if (candidates.length === 0 && !signal?.aborted) candidates = await resolvePlaceQuery(q, destination, 6000);
     if (candidates.length > 0 && !signal?.aborted) {
       const queries = searchQueries(candidates);
       const extra = await Promise.all(
-        queries.map(async (cq) => {
+        queries.map(async (cq, index) => {
           const [p, o] = await Promise.all([
             searchPhoton(cq, center).catch(() => [] as PhotonResult[]),
-            searchOsm(cq, center).catch(() => [] as GeoResult[]),
+            // Nominatim 은 느리다 — 앞의 두 질의에만 함께 물어 응답 시간을 지킨다.
+            index < 2 ? searchOsm(cq, center).catch(() => [] as GeoResult[]) : Promise.resolve([] as GeoResult[]),
           ]);
           return [...o, ...p];
         }),
@@ -279,6 +284,19 @@ export async function searchOverseasPlaces(params: {
         return center && distanceKm(center, row) <= 150 ? 2 : 1;
       };
       merged = [...merged].sort((a, b) => brandScore(b) - brandScore(a)).slice(0, 12);
+      // 번역은 됐는데 브랜드 결과가 하나도 없으면, 네트워크가 잠깐 비었을 수 있다 — 체인 이름으로 한 번 더.
+      const brandHit = merged.some((row) => {
+        const name = row.name.replace(/\s+/g, '').toLowerCase();
+        return brandNeedles.some((needle) => name.includes(needle));
+      });
+      if (!brandHit && queries[0] && !signal?.aborted) {
+        const retry = await searchPhoton(queries[0], center).catch(() => [] as PhotonResult[]);
+        if (retry.length > 0) {
+          merged = dedupe([...merged, ...retry], center, q, brandNeedles, 16)
+            .sort((a, b) => brandScore(b) - brandScore(a))
+            .slice(0, 12);
+        }
+      }
     }
   }
 
