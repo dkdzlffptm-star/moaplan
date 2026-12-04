@@ -1,6 +1,6 @@
 {
- "at": "2026-12-04T08:35:46.247Z",
- "base": "https://dkdzlffptm-star.github.io/moaplan",
+ "at": "2026-12-04T09:34:52.961Z",
+ "base": "http://127.0.0.1:4199",
  "results": [
   {
    "step": "게스트 로그인",
@@ -75,7 +75,7 @@
   {
    "step": "지도 시트 검색 결과 + 담기 버튼",
    "ok": true,
-   "detail": "결과 11 · 담기 9 · 담김 2"
+   "detail": "결과 10 · 담기 8 · 담김 2"
   },
   {
    "step": "지도 시트에서 1탭 담기",
@@ -85,7 +85,7 @@
   {
    "step": "지도 핀 1탭 저장",
    "ok": true,
-   "detail": "공동 장소 보관함 마음에 든 맛집·릴스 장소를 함께 모아두고 코스로 조합 지도에서 담기 장소 담기 🔒 빠른보드266949 + 새 보드 빠른보드266949·멤버: 빠른266949 보드 초대 전체 서울 중구 성동구 기타 보관함 지도 핀 4개 지도에서 추가 접기 지 서 대 어 키보드 단축키"
+   "detail": "공동 장소 보관함 마음에 든 맛집·릴스 장소를 함께 모아두고 코스로 조합 지도에서 담기 장소 담기 🔒 빠른보드838975 + 새 보드 빠른보드838975·멤버: 빠른838975 보드 초대 전체 37.56650 성동구 기타 보관함 지도 핀 4개 지도에서 추가 접기 지 서 대 어 + − "
   },
   {
    "step": "좋아요 동작",
@@ -95,13 +95,15 @@
   {
    "step": "보드 초대 링크 열림",
    "ok": true,
-   "detail": "https://dkdzlffptm-star.github.io/moaplan/#/stash?board=%EB%B9%A0%EB%A5%B8%EB%B3%B4%EB%93%9C266949-i3fh"
+   "detail": "http://127.0.0.1:4199/#/stash?board=%EB%B9%A0%EB%A5%B8%EB%B3%B4%EB%93%9C838975-8888"
   },
   {
    "step": "선택한 장소로 코스 만들기",
    "ok": true,
-   "detail": "https://dkdzlffptm-star.github.io/moaplan/#/plan/c9a52c71-dead-4294-85f0-c598f4bc32d3"
+   "detail": "http://127.0.0.1:4199/#/plan/36b07726-6707-4cae-b740-40e064ba2513"
   }
  ],
- "consoleErrors": []
+ "consoleErrors": [
+  "Uncaught (in promise) TypeError: Failed to execute 'observe' on 'IntersectionObserver': parameter 1 is not of type 'Element'. |     at A (https://maps.googleapis.com/maps-api-v3/api/js/67/3d/intl/ko_ALL/main.js:275:173) |     at _.Oo (https://maps.googleapis.com/maps-api-v3/api/js/67/3d/intl/ko_ALL/main.js:274:495)"
+ ]
 }

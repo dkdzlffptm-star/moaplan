@@ -7,7 +7,7 @@
 - 앱 이름: `모아플랜`
 - **웹에서 바로 체험**: <https://dkdzlffptm-star.github.io/moaplan/> (GitHub Pages 배포본)
 - 기술: React 18 + Vite + TypeScript + Tailwind CSS + dnd-kit + Supabase + Capacitor 8
-- 지금 상태: **v21.6 — 장소 설명 시트의 작은 지도를 누르면 전체 화면 지도** (2026-12-04, `0.6.6`). v21.5의 카카오맵 확대·장소명 설명 시트, v20의 도구 시트·장소 실제 사진·3단계 가이드는 그대로. Supabase 프로젝트 `moaplan`(`bjoecnlkgytzybbjbfaj`, 서울 `ap-northeast-2`, 무료 플랜)에 `schema.sql`(테이블 7개·RLS 27정책·RPC 4종)과 v9.1~v9.5 마이그레이션을 적용했고, **익명(게스트) 로그인 활성화**, Edge Function 4종(`generate-plan`·`plan-b`·`scan-receipt`·`parse-map-link`)을 배포했습니다. 출시 전 남은 일은 **Google/Kakao/Apple OAuth 설정, Play 인앱 결제(RevenueCat), 포토북 Storage 이전**입니다.
+- 지금 상태: **v21.7 — 보관함 장소 검색에서 같은 상호의 다른 지역 장소가 사라지던 문제 수정** (2026-12-04, `0.6.7`). v21.6의 전체 화면 지도, v21.5의 카카오맵 확대·장소명 설명 시트, v20의 도구 시트·장소 실제 사진·3단계 가이드는 그대로. Supabase 프로젝트 `moaplan`(`bjoecnlkgytzybbjbfaj`, 서울 `ap-northeast-2`, 무료 플랜)에 `schema.sql`(테이블 7개·RLS 27정책·RPC 4종)과 v9.1~v9.5 마이그레이션을 적용했고, **익명(게스트) 로그인 활성화**, Edge Function 4종(`generate-plan`·`plan-b`·`scan-receipt`·`parse-map-link`)을 배포했습니다. 출시 전 남은 일은 **Google/Kakao/Apple OAuth 설정, Play 인앱 결제(RevenueCat), 포토북 Storage 이전**입니다.
 - 최신 제미나이 개선사항 정리: [`GEMINI_UPDATES.md`](GEMINI_UPDATES.md)
 
 | 홈 | 타임라인 | N빵 정산 |
@@ -17,6 +17,38 @@
 | AI 코스 생성 | 공유 웹 뷰 | PRO 요금제 |
 | --- | --- | --- |
 | ![AI](preview_ai_result.png) | ![공유](preview_share.png) | ![PRO](preview_pro.png) |
+
+---
+
+## v21.7 · 보관함 장소 검색 — 같은 상호 다른 지역 장소 누락 수정 (2026-12-04, `0.6.7`)
+
+사용자 제보: "보관함에서 장소검색시 왜 서대문구 나오스시 식당이 검색안될까?".
+
+### 1. 원인 (라이브에서 재현·확정)
+
+| # | 사실 | 근거 |
+| --- | --- |
+| 1 | 보관함 `+ 장소 담기`에서 **"나오스시"를 치면 결과가 1건**만 나오고, 그것은 **부산 해운대구 좌동순환로 502** 지점이었다. 서울 서대문구(가재울미래로 2) 지점은 목록에 없었다 | 라이브 390×844 재현 |
+| 2 | 같은 화면에서 카카오 키워드 검색을 직접 호출하면 **"나오스시"에 2건**(부산 해운대 / 서울 서대문구)을 정상 반환한다 → 카카오 키·도메인·SDK·Edge Function 은 정상 | `kakao.maps.services.Places().keywordSearch` 원시 응답 |
+| 3 | **앱이 결과를 합치는 단계에서 이름만 같은 다른 지역 장소를 중복으로 지웠다** — `StashAddSheet` 의 병합 로직이 `local.name.replace(/\s+/g,'') === row.name.replace(/\s+/g,'')` 로 판정. '나오스시'는 부산·서울 두 곳이 같은 상호라, 카카오가 먼저 준 부산만 남고 서대문구가 삭제됐다 | `src/components/stash/StashAddSheet.tsx` 157~166행 |
+| 4 | `구/동/역 + 상호명` 복합 질의는 대체로 정상이었다 — "서대문구 나오스시"·"서대문 나오스시"·"남가좌동 나오스시"·"가재울 나오스시"·"명지대 나오스시"·"서대문구 나오스시 맛집" 모두 카카오가 1건(서대문구)을 반환 | 라이브 실측 |
+| 5 | 다만 상호 뒤에 말이 붙으면 카카오가 0건이 된다 — **"나오스시집"은 `ZERO_RESULT`** → 이때는 해외 소스로 넘어가 엉뚱한 동명 해외 식당이 나올 수 있었다 | 라이브 실측 |
+| 6 | 일정 내 장소 추가(`PlaceSheet`)·지도에서 담기(`MapPickerSheet`)는 이름이 아니라 **좌표로만** 중복을 걸러 두 지점이 모두 보였다 → **보관함 담기에서만** 생긴 누락 | 코드 비교 |
+
+### 2. 수정
+
+| # | 항목 | 내용 |
+| --- | --- | --- |
+| 1 | 중복 판정 | `geocode.isSamePlace()` — 이름이 같아도 **좌표가 150m 넘게 떨어져 있으면 다른 장소**로 본다. 좌표가 없을 때만 이름으로 판정 |
+| 2 | 복합 검색어 일반화 | `geocode.koreanPlaceQueryVariants()` + `searchKakaoRelaxed()` — 카카오가 0건이면 지역 접두어(`서대문구`)와 꼬리말(`맛집`·`식당`·`집` 등)을 하나씩 떼어 재검색(전체 7초 예산). **보관함 담기·일정 장소 추가·지도 담기 공용** |
+| 3 | 정렬 | 검색어의 지역명이 주소에 들어 있는 결과를 먼저 — `서대문구 스시` 같은 복합 질의에서 그 지역이 위로 |
+| 4 | 버전 | `0.6.7 (v21.7)`, `verify:v216`·`verify:v217` 스크립트 등록 |
+
+- 새 파일: `scripts/v217-stash-region-search-check.mjs`(라이브 390×844 실측 11항목), `scripts/_probe-naosushi.mjs`(원인 진단용 카카오 원시 응답 프로브).
+- 실측(라이브 390×844): `verify:v217` **11/11** — "나오스시"에서 **서대문구·부산 두 지점이 모두 표시**, "서대문구 나오스시"·"서대문 나오스시" 서대문구 표시, "나오스시집"(카카오 0건)도 꼬리말을 떼어 표시, 서대문구 행 → 장소 설명(서울 서대문구 가재울미래로 2 · 37.57497, 126.91528 · 지도 앱 3) → `지도 크게 보기` → `이 장소 담기` 담김 ✓ → 보드 표시.
+- 회귀: 라이브 `verify:v216` **22/22** · `verify:v215` **30/30**, 로컬 dist `verify:v214` **20/20** · `verify:stash` **18/18** · `verify:share` **41/41**, 데모 빌드 `verify:ui` **42/42** · `verify:qa` **49/49** (실패 0).
+- 대표 스크린샷: `v217_naosushi_search.png`(검색 "나오스시" — 부산·서울 서대문 두 지점), `v217_naosushi_detail.png`(서대문구 행 → 장소 설명).
+- DB 정리: 실측 후 테스트 게스트 계정 삭제 — `auth.users` 21→2 · `public.users` 21→2, 보호 계정(`박성우`, `게스트(moa6e6744d)`)만 남김.
 
 ---
 
