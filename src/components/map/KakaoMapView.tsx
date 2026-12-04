@@ -299,6 +299,8 @@ export function KakaoMapView({
     if (next === map.getLevel()) return;
     applyingRef.current = true;
     map.setLevel(next);
+    // 버튼으로 확대·축소한 것도 '사용자가 직접 맞춘 뷰' — 핀·리렌더 때문에 자동 전체보기로 되돌리지 않는다.
+    userAdjustedRef.current = true;
     const c = map.getCenter();
     appliedViewRef.current = { lat: c.getLat(), lng: c.getLng(), zoom: 21 - next };
     window.setTimeout(() => {
