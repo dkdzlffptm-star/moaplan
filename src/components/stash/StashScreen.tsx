@@ -71,6 +71,7 @@ export function StashScreen({
   /** 일정 → 보관함 '코스 퍼가기' 시트 */
   const [importOpen, setImportOpen] = useState(false);
   const [importPlans, setImportPlans] = useState<Plan[] | null>(null);
+  const [importCounts, setImportCounts] = useState<Record<string, number> | null>(null);
   const [importingPlanId, setImportingPlanId] = useState<string | null>(null);
 
   const load = useCallback(async () => {
@@ -336,10 +337,16 @@ export function StashScreen({
     setImportOpen(true);
     if (importPlans) return;
     try {
-      setImportPlans(await db.listPlans());
+      const list = await db.listPlans();
+      setImportPlans(list);
+      const pairs = await Promise.all(
+        list.map(async (plan) => [plan.id, (await db.listItems(plan.id).catch(() => [])).length] as const),
+      );
+      setImportCounts(Object.fromEntries(pairs));
     } catch (error) {
       toast.show(error instanceof Error ? error.message : tr('일정을 불러오지 못했어요.', "Couldn't load your plans."), 'error');
       setImportPlans([]);
+      setImportCounts({});
     }
   };
 
@@ -702,11 +709,14 @@ export function StashScreen({
               {tr('아직 일정이 없어요. 일정을 먼저 만들어 보세요.', 'No plans yet. Create one first.')}
             </p>
           )}
-          {(importPlans ?? []).map((plan) => (
+          {(importPlans ?? []).map((plan) => {
+            const count = importCounts?.[plan.id];
+            const empty = count === 0;
+            return (
             <button
               key={plan.id}
               type="button"
-              disabled={importingPlanId !== null}
+              disabled={importingPlanId !== null || empty || count === undefined}
               onClick={() => void importPlanPlaces(plan)}
               className="flex w-full items-center gap-2.5 rounded-2xl border border-[#EEF1F5] bg-white p-3 text-left active:bg-[#F7F8FA] disabled:opacity-60"
               data-testid="stash-import-plan"
@@ -714,13 +724,25 @@ export function StashScreen({
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#EEF5FF] to-[#F4F0FF] text-[20px]">{plan.emoji}</span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[13px] font-bold text-ink">{plan.title}</span>
-                <span className="mt-0.5 block truncate text-[10.5px] text-ink-mute">{formatRange(plan.start_date, plan.end_date)}</span>
+                <span className="mt-0.5 block truncate text-[10.5px] text-ink-mute">
+                  {formatRange(plan.start_date, plan.end_date)}
+                  {count !== undefined && (
+                    <span className={empty ? 'ml-1 text-ink-faint' : 'ml-1 text-brand'}>
+                      · {tr(`장소 ${count}곳`, `${count} places`)}
+                    </span>
+                  )}
+                </span>
               </span>
-              <span className="shrink-0 text-[10.5px] font-bold text-brand">
-                {importingPlanId === plan.id ? tr('담는 중…', 'Adding…') : tr('장소 담기', 'Add places')}
+              <span className={`shrink-0 text-[10.5px] font-bold ${empty ? 'text-ink-faint' : 'text-brand'}`}>
+                {importingPlanId === plan.id
+                  ? tr('담는 중…', 'Adding…')
+                  : empty
+                    ? tr('장소 없음', 'No places')
+                    : tr('장소 담기', 'Add places')}
               </span>
             </button>
-          ))}
+            );
+          })}
           <p className="px-1 text-[10.5px] leading-relaxed text-ink-faint">
             {tr('공개 코스는 하단 ‘코스퍼가기’ 탭에서 통째로 내 일정으로 가져올 수 있어요.', 'For public courses, use the Explore tab to copy a whole course into your plans.')}
           </p>

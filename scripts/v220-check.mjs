@@ -311,13 +311,20 @@ try {
   rec('7a 보관함에 일정 장소 가져오기 입구', (await importBtn.count()) === 1 && /내 일정 장소 가져오기/.test(importText), importText);
   if (await importBtn.count()) {
     await importBtn.click({ timeout: 15000 });
-    await page.waitForTimeout(1400);
+    await page.waitForTimeout(3200);
     const rows = await page.getByTestId('stash-import-plan').count();
-    rec('7b 퍼올 일정 목록 표시', rows > 0, `${rows}개 일정`);
+    const sheetText = (await page.getByTestId('stash-import-sheet').innerText().catch(() => '')).replace(/\s+/g, ' ');
+    rec('7b 퍼올 일정 목록에 장소 수 표시', rows > 0 && /장소 \d+곳/.test(sheetText), `${rows}개 일정 · ${sheetText.slice(0, 140)}`);
+    rec(
+      '7b-2 장소 없는 일정은 담기 잠금',
+      /장소 없음/.test(sheetText) && (await page.locator('[data-testid="stash-import-plan"][disabled]').count()) > 0,
+      `장소 없음 ${/장소 없음/.test(sheetText)} · 잠긴 일정 ${await page.locator('[data-testid="stash-import-plan"][disabled]').count()}`,
+    );
     await shot(page, 'stash_import');
-    if (rows > 0) {
-      // 목록 맨 끝(가장 오래된 샘플 일정)은 장소가 들어 있어 담김 여부를 확인하기 좋다.
-      await page.getByTestId('stash-import-plan').last().click({ timeout: 15000 });
+    const usable = page.locator('[data-testid="stash-import-plan"]:not([disabled])');
+    const usableCount = await usable.count();
+    if (usableCount > 0) {
+      await usable.last().click({ timeout: 15000 });
       // 여러 장소를 담는 동안 시트가 열려 있으므로 닫힐 때까지(최대 15초) 기다린다.
       for (let i = 0; i < 15; i += 1) {
         await page.waitForTimeout(1000);
@@ -330,9 +337,11 @@ try {
         /보관함에 담았어요|이미 보관함에 있는 장소/.test(after) && (await page.getByTestId('stash-import-plan').count()) === 0,
         after.match(/[^.]{0,50}보관함에 담았어요/)?.[0] ?? after.match(/[^.]{0,40}이미 보관함에 있는 장소/)?.[0] ?? '',
       );
+    } else {
+      rec('7c 일정 장소를 보관함에 담음', false, '담을 수 있는 일정 없음');
     }
   } else {
-    rec('7b 퍼올 일정 목록 표시', false, '입구 없음');
+    rec('7b 퍼올 일정 목록에 장소 수 표시', false, '입구 없음');
   }
 
   // ---------- 8. 다른 계정으로 공유 링크 열기·참여 ----------

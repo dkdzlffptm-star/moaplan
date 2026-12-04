@@ -2048,10 +2048,12 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
               <AtSign size={13} className="text-brand" /> {tr('닉네임·아이디로 바로 초대', 'Invite by nickname or handle')}
             </p>
             <p className="mt-0.5 text-[10.5px] leading-relaxed text-ink-mute">
-              {tr(
-                '일행의 닉네임이나 @아이디를 찾아 초대하면, 상대가 수락할 때 이름을 다시 적지 않고 자동으로 명단에 들어와요.',
-                'Find their nickname or @handle and invite them — they join the roster automatically when they accept.',
-              )}
+              {plan.is_public
+                ? tr(
+                    '일행의 닉네임이나 @아이디를 찾아 초대하면, 상대가 수락할 때 이름을 다시 적지 않고 자동으로 명단에 들어와요.',
+                    'Find their nickname or @handle and invite them — they join the roster automatically when they accept.',
+                  )
+                : tr('공유 링크를 켜면 닉네임·아이디로도 초대할 수 있어요.', 'Turn the share link on to invite by nickname or handle.')}
             </p>
             <div className="relative mt-2">
               <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-faint" />
@@ -2060,6 +2062,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
                 placeholder={tr('닉네임 또는 @아이디', 'Nickname or @handle')}
                 value={inviteQuery}
                 onChange={(e) => setInviteQuery(e.target.value)}
+                disabled={!plan.is_public}
                 autoCapitalize="none"
                 autoCorrect="off"
                 spellCheck={false}

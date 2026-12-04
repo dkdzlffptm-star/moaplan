@@ -245,7 +245,7 @@ function SortableItem({
               <Ticket size={10} /> {t('timeline.voucher')}
             </button>
           )}
-          <span className="ml-auto flex shrink-0 items-center">
+          <span className="ml-auto flex shrink-0 items-center gap-1">
             {simpleMemo && (
               <button
                 type="button"
@@ -278,7 +278,7 @@ function SortableItem({
             <button
               type="button"
               onClick={() => onDelete(item)}
-              className="-mr-1 flex min-h-[40px] min-w-[40px] items-center justify-center rounded-md text-ink-faint active:bg-[#FFF1F2] active:text-[#D14343]"
+              className="-mr-1 ml-0.5 flex min-h-[40px] min-w-[40px] items-center justify-center rounded-md border-l border-[#F2F4F6] pl-1 text-ink-faint active:bg-[#FFF1F2] active:text-[#D14343]"
               aria-label={`${item.title} 삭제`}
               data-testid="timeline-item-delete"
             >

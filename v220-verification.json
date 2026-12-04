@@ -1,16 +1,16 @@
 {
- "at": "2026-12-04T14:48:58.620Z",
+ "at": "2026-12-04T14:59:39.175Z",
  "base": "http://127.0.0.1:4198",
  "live": false,
  "accounts": [
-  "검증A638063",
-  "검증B638063"
+  "검증A277301",
+  "검증B277301"
  ],
  "results": [
   {
    "step": "0a 계정 A 로그인",
    "ok": true,
-   "detail": "검증A638063"
+   "detail": "검증A277301"
   },
   {
    "step": "1a 홈 장소 보관함 퀵타일 제거",
@@ -30,7 +30,7 @@
   {
    "step": "2a 샘플 일정 열기",
    "ok": true,
-   "detail": "http://127.0.0.1:4198/#/plan/2149065e-66f2-45b0-9eaf-2c98600c4e15"
+   "detail": "http://127.0.0.1:4198/#/plan/6ec70955-07b3-4af3-8ccb-e7b99b3452d3"
   },
   {
    "step": "2b 카드 상단에 코멘트 아이콘 없음(⋯만)",
@@ -65,7 +65,7 @@
   {
    "step": "3d 복제하면 새 일정이 열림",
    "ok": true,
-   "detail": "http://127.0.0.1:4198/#/plan/331ee37c-f15c-4233-8301-6d175516a98d"
+   "detail": "http://127.0.0.1:4198/#/plan/173c7d80-dc93-4f97-abb4-06449afc4cda"
   },
   {
    "step": "4a 공개 3종이 한 곳(공개 범위)으로",
@@ -100,7 +100,7 @@
   {
    "step": "5a 한글 제목 일정 생성",
    "ok": true,
-   "detail": "http://127.0.0.1:4198/#/plan/42f13d6d-ab33-4cfa-b09f-3f0405858559"
+   "detail": "http://127.0.0.1:4198/#/plan/428b1e75-6c80-47ec-b2e2-f680c589414d"
   },
   {
    "step": "5a-2 빈 날 하단 고정 바 숨김(중복 액션 제거)",
@@ -110,12 +110,12 @@
   {
    "step": "5b 일정 공유 링크가 짧은 ASCII 슬러그",
    "ok": true,
-   "detail": "http://127.0.0.1:4198/#/s/geomjeung-osaka-yagyeong-92y9 (slug=geomjeung-osaka-yagyeong-92y9, 55자)"
+   "detail": "http://127.0.0.1:4198/#/s/geomjeung-osaka-yagyeong-r192 (slug=geomjeung-osaka-yagyeong-r192, 55자)"
   },
   {
    "step": "5c 슬러그에 제목이 로마자로 남음",
    "ok": true,
-   "detail": "geomjeung-osaka-yagyeong-92y9"
+   "detail": "geomjeung-osaka-yagyeong-r192"
   },
   {
    "step": "6 마이 고급 안에 백업·복원·버전",
@@ -128,9 +128,14 @@
    "detail": "내 일정 장소 가져오기"
   },
   {
-   "step": "7b 퍼올 일정 목록 표시",
+   "step": "7b 퍼올 일정 목록에 장소 수 표시",
    "ok": true,
-   "detail": "4개 일정"
+   "detail": "4개 일정 · 🌧️ 성수동 실내 데이트 5시간 (퍼옴) 12.5 (토) · 당일· 장소 3곳 장소 담기 🌧️ 성수동 실내 데이트 5시간 12.5 (토) · 당일· 장소 3곳 장소 담기 📅 검증 오사카 야경 여행 12.5 (토) · 당일· 장소 0곳 장소 없음 "
+  },
+  {
+   "step": "7b-2 장소 없는 일정은 담기 잠금",
+   "ok": true,
+   "detail": "장소 없음 true · 잠긴 일정 1"
   },
   {
    "step": "7c 일정 장소를 보관함에 담음",
@@ -145,7 +150,7 @@
   {
    "step": "8b 참여 수락 후 일정 열람",
    "ok": true,
-   "detail": "http://127.0.0.1:4198/#/plan/42f13d6d-ab33-4cfa-b09f-3f0405858559"
+   "detail": "http://127.0.0.1:4198/#/plan/428b1e75-6c80-47ec-b2e2-f680c589414d"
   }
  ],
  "shots": [

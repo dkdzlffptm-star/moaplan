@@ -102,6 +102,16 @@ try {
   await page.getByTestId('share-scope-toggle').click({ timeout: 10000 });
   await page.waitForTimeout(700);
   await shot('08_share_scope');
+  const shareSwitch = page.getByRole('switch', { name: /공유 링크 열어 두기/ });
+  if (await shareSwitch.count()) {
+    await shareSwitch.click({ timeout: 8000 }).catch(() => undefined);
+    await page.waitForTimeout(1100);
+    await shot('08b_share_off');
+    if (await page.getByTestId('share-link-on').count()) {
+      await page.getByTestId('share-link-on').click({ timeout: 8000 }).catch(() => undefined);
+      await page.waitForTimeout(900);
+    }
+  }
   await close();
 
   // 빈 일정 첫 화면 (AI 10초 코스)
