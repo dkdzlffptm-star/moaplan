@@ -1,0 +1,209 @@
+{
+ "version": "v22.4",
+ "base": "https://dkdzlffptm-star.github.io/moaplan",
+ "viewport": "390x844",
+ "total": 32,
+ "passed": 32,
+ "failed": 0,
+ "shots": [
+  "/workspace/work/moaplan/v224_01_bohol_plan.png",
+  "/workspace/work/moaplan/v224_02_napaling_added.png",
+  "/workspace/work/moaplan/v224_03_stash_napaling.png",
+  "/workspace/work/moaplan/v224_04_philippines_country.png",
+  "/workspace/work/moaplan/v224_05_tokyo_regression.png"
+ ],
+ "results": [
+  {
+   "area": "계정",
+   "name": "게스트 로그인·프로필 저장",
+   "ok": true,
+   "detail": "보홀046842/bh046842"
+  },
+  {
+   "area": "새 일정",
+   "name": "보홀 검색 결과 선택",
+   "ok": true,
+   "detail": "결과 1건 · 고른 결과: 🇵🇭 보홀 필리핀 · PHP"
+  },
+  {
+   "area": "새 일정",
+   "name": "요약에 필리핀 보홀",
+   "ok": true,
+   "detail": "🇵🇭 필리핀 보홀 · ₱ PHP · 도착 공항 TAG · 기사님 화면 English 지우기"
+  },
+  {
+   "area": "새 일정",
+   "name": "요약에 PHP(₱)",
+   "ok": true,
+   "detail": "🇵🇭 필리핀 보홀 · ₱ PHP · 도착 공항 TAG · 기사님 화면 English 지우기"
+  },
+  {
+   "area": "새 일정",
+   "name": "요약에 도착 공항 TAG",
+   "ok": true,
+   "detail": "🇵🇭 필리핀 보홀 · ₱ PHP · 도착 공항 TAG · 기사님 화면 English 지우기"
+  },
+  {
+   "area": "일정 상단",
+   "name": "목적지 필리핀 보홀",
+   "ok": true,
+   "detail": "dest=필리핀 보홀"
+  },
+  {
+   "area": "일정 상단",
+   "name": "통화 PHP",
+   "ok": true,
+   "detail": "currency=PHP"
+  },
+  {
+   "area": "일정 상단",
+   "name": "현지 시각 배지(보홀 현지)",
+   "ok": true,
+   "detail": "보홀 현지 11:24 · 한국보다 1시간 느림"
+  },
+  {
+   "area": "일정 상단",
+   "name": "배지 시각이 Asia/Manila(11:24)",
+   "ok": true,
+   "detail": "보홀 현지 11:24 · 한국보다 1시간 느림"
+  },
+  {
+   "area": "환율 바",
+   "name": "환율 바에 ₱ PHP",
+   "ok": true,
+   "detail": "🌦️ 31° 이슬비 보홀 ₱ 1 PHP = 24원"
+  },
+  {
+   "area": "환율 바",
+   "name": "기본 환율 1 PHP = 24원",
+   "ok": true,
+   "detail": "🌦️ 31° 이슬비 보홀 ₱ 1 PHP = 24원"
+  },
+  {
+   "area": "레이아웃",
+   "name": "390px 가로 스크롤 없음(보홀 일정)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "area": "나팔링 검색",
+   "name": "검색 결과 있음",
+   "ok": true,
+   "detail": "결과 1건 · 고른 결과: 나팔링 리프 Tangnan, Panglao, Bohol, Philippines 선택"
+  },
+  {
+   "area": "나팔링 검색",
+   "name": "첫 결과가 나팔링(보홀)",
+   "ok": true,
+   "detail": "나팔링 리프 Tangnan, Panglao, Bohol, Philippines 선택"
+  },
+  {
+   "area": "나팔링 검색",
+   "name": "첫 결과 주소가 필리핀 보홀",
+   "ok": true,
+   "detail": "나팔링 리프 Tangnan, Panglao, Bohol, Philippines 선택"
+  },
+  {
+   "area": "나팔링 검색",
+   "name": "결과가 1건 이상(주변 명소 포함 가능)",
+   "ok": true,
+   "detail": "results=1"
+  },
+  {
+   "area": "타임라인",
+   "name": "나팔링 리프가 일정에 담김",
+   "ok": true,
+   "detail": "보홀 046842 12.26 (토) ~ 12.28 (월) · 2박 3일 필리핀 보홀 · 내 일정 지금 상태 여행 모드 보홀 현지 11:24 · 한국보다 1시간 느림 🌦️ 31° 이슬비 보홀 ₱ 1 PHP = 24원 전체 3일 한눈에 Day 1 12.26 (토) · 1 Day 2 12.27 (일) · 0 Day 3 12.28 (월) · 0 일괄 장소 1곳 · 예상 0원 남은 예산 80만원 10:00 1 명소 0 나팔링 리프 Tangnan, Panglao, Bohol, Philippines 대안 지도 Day 1 이동 동선 지도 총 0m 지도 추가 1 + − Leaflet | © OpenStreetMap contributors 해외 일정 · 기본 지도 지도 조작 지도 크기 번호 핀을 누르면 장소 정보가 보여요 "
+  },
+  {
+   "area": "타임라인",
+   "name": "카드에 현지 주소(Panglao)",
+   "ok": true,
+   "detail": "보홀 046842 12.26 (토) ~ 12.28 (월) · 2박 3일 필리핀 보홀 · 내 일정 지금 상태 여행 모드 보홀 현지 11:24 · 한국보다 1시간 느림 🌦️ 31° 이슬비 보홀 ₱ 1 PHP = 24원 전체 3일 한눈에 Day 1 12.26 (토) · 1 Day 2 12.27 (일) · 0 Day 3 12.28 (월) · 0 일괄 장소 1곳 · 예상 0원 남은 예산 80만원 10:00 1 명소 0 나팔링 리프 Tangnan, Panglao, Bohol, Philippines 대안 지도 Day 1 이동 동선 지도 총 0m 지도 추가 1 + − Leaflet | © OpenStreetMap contributors 해외 일정 · 기본 지도 지도 조작 지도 크기 번호 핀을 누르면 장소 정보가 보여요 "
+  },
+  {
+   "area": "보관함",
+   "name": "'나팔링' 검색 결과",
+   "ok": true,
+   "detail": "1건 · 📸 나팔링 리프 Tangnan, Panglao, Bohol, Philippines Tangnan · 명소 담기"
+  },
+  {
+   "area": "보관함",
+   "name": "보관함 첫 결과가 나팔링",
+   "ok": true,
+   "detail": "📸 나팔링 리프 Tangnan, Panglao, Bohol, Philippines Tangnan · 명소 담기"
+  },
+  {
+   "area": "나라 전체",
+   "name": "'필리핀' 검색에 나라 전체 항목",
+   "ok": true,
+   "detail": "결과 6건 · 고른 결과: 🇵🇭 필리핀 전체 나라 전체 · 통화·현지 시간만 연동"
+  },
+  {
+   "area": "나라 전체",
+   "name": "요약에 PHP",
+   "ok": true,
+   "detail": "🇵🇭 필리핀 · ₱ PHP · 기사님 화면 English 지우기"
+  },
+  {
+   "area": "나라 전체",
+   "name": "요약에 공항 없음(도시에서 고르게)",
+   "ok": true,
+   "detail": "🇵🇭 필리핀 · ₱ PHP · 기사님 화면 English 지우기"
+  },
+  {
+   "area": "나라 전체",
+   "name": "목적지 '필리핀'",
+   "ok": true,
+   "detail": "dest=필리핀"
+  },
+  {
+   "area": "나라 전체",
+   "name": "통화 PHP",
+   "ok": true,
+   "detail": "currency=PHP"
+  },
+  {
+   "area": "나라 전체",
+   "name": "현지 시각 배지(필리핀 현지)",
+   "ok": true,
+   "detail": "필리핀 현지 11:24 · 한국보다 1시간 느림"
+  },
+  {
+   "area": "나라 전체",
+   "name": "필리핀 환율 바",
+   "ok": true,
+   "detail": "필리핀 046842 12.26 (토) ~ 12.28 (월) · 2박 3일 필리핀 · 내 일정 지금 상태 여행 모드 필리핀 현지 11:24 · 한국보다 1시간 느림 🌦️ 29° 이슬비 필리핀 ₱ 1 PHP = 24원 전체 3일 한눈에 Day 1 12.26 (토) · 0 Day 2 12.27 (일) · 0 Day 3 12.28 (월) · 0 일괄 장소 0곳 남은 예산 80만원 이 날은 아직 일정이 없어요 장소를 추가하면 시간순 타임라인이 만들어져요. 첫 장소 추가 📝 메모 추가 🗺️ 지도에서 선택 또는 한 번에 채우기 ✨ AI 1"
+  },
+  {
+   "area": "회귀",
+   "name": "도쿄로 바꾸면 목적지 일본 도쿄",
+   "ok": true,
+   "detail": "dest=일본 도쿄"
+  },
+  {
+   "area": "회귀",
+   "name": "통화 JPY",
+   "ok": true,
+   "detail": "currency=JPY"
+  },
+  {
+   "area": "회귀",
+   "name": "배지가 도쿄 현지 시각",
+   "ok": true,
+   "detail": "도쿄 현지 12:24 · 한국과 같은 시간"
+  },
+  {
+   "area": "콘솔",
+   "name": "콘솔 오류 없음",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "area": "정리",
+   "name": "테스트 계정 삭제",
+   "ok": true,
+   "detail": "HTTP 204"
+  }
+ ]
+}

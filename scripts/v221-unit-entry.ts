@@ -250,7 +250,8 @@ async function main() {
   eq('통화', '취리히 → CHF', planCurrency.currencyForDestination('취리히'), 'CHF');
   eq('통화', '대문자 TOKYO → JPY', planCurrency.currencyForDestination('TOKYO'), 'JPY');
   eq('목적지', '사전에 추가한 시애틀 인식', dests.findDestination('시애틀')?.label, '미국 시애틀');
-  eq('목적지', '나라 이름만이면 그 나라 기본 도시', dests.findDestination('일본')?.label, '일본 도쿄');
+  // v22.4: 나라 이름만 고르면 '나라 전체' 항목(통화·현지 시간 연동) — 이전에는 기본 도시(도쿄)였다.
+  eq('목적지', '나라 이름만이면 나라 전체 항목', dests.findDestination('일본')?.label, '일본');
   eq('목적지', '사전에 없는 도시는 다른 도시로 둔갑하지 않음', dests.findDestination('미국 애틀랜타'), null);
   truthy('목적지', '시애틀 지도 중심이 실제 좌표', Math.abs(places.areaCenter('시애틀').lat - 47.6) < 1, 'paid');
   eq('목적지', '시애틀은 해외 판정', places.isOverseas('시애틀'), true);
