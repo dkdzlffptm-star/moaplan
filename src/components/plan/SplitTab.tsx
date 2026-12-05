@@ -217,7 +217,9 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
     <div className="space-y-3 pb-24">
       <div className="card p-4">
         <div className="mb-1.5 flex items-center justify-between">
-          <span className="text-[12px] font-extrabold text-ink">{tr('총 예산 대비 지출 현황', 'Spent vs budget')}</span>
+          <span className="text-[12px] font-extrabold text-ink">
+            {budget > 0 ? tr('총 예산 대비 지출 현황', 'Spent vs budget') : tr('지출 현황', 'Spending')}
+          </span>
           <button
             type="button"
             onClick={() => {
@@ -225,18 +227,24 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
               setBudgetOpen(true);
             }}
             className="text-[11px] font-bold text-brand"
+            data-testid="split-budget-edit"
           >
-            {tr('예산 수정', 'Edit budget')}
+            {budget > 0 ? tr('예산 수정', 'Edit budget') : tr('예산 설정', 'Set budget')}
           </button>
         </div>
         <div className="mb-1.5 flex items-baseline justify-between">
           <span className={`text-[17px] font-extrabold ${over ? 'text-[#D14343]' : 'text-ink'}`}>{won(settlement.total)}</span>
           <span className="text-[11.5px] text-ink-mute">
-            {tr('목표 {v} ({p}%)', 'Budget {v} ({p}%)', { v: won(budget), p: usedPct })}
+            {budget > 0
+              ? tr('목표 {v} ({p}%)', 'Budget {v} ({p}%)', { v: won(budget), p: usedPct })
+              : tr('목표 예산 없음', 'No budget set')}
           </span>
         </div>
         <div className="mb-2 h-2.5 w-full overflow-hidden rounded-full bg-[#EEF1F5]">
-          <div className={`h-full rounded-full transition-all ${over ? 'bg-[#D14343]' : 'bg-brand'}`} style={{ width: `${Math.max(2, usedPct)}%` }} />
+          <div
+            className={`h-full rounded-full transition-all ${over ? 'bg-[#D14343]' : 'bg-brand'}`}
+            style={{ width: budget > 0 ? `${Math.max(2, usedPct)}%` : '0%' }}
+          />
         </div>
         {settlement.total > 0 && catEntries.length > 0 && (
           <>
@@ -1002,7 +1010,7 @@ function AddExpenseSheet({
           <input
             id="exp-title"
             className="input"
-            placeholder={tr('예) 난바 호텔 2박', 'e.g. Namba hotel, 2 nights')}
+            placeholder={tr('예) 숙소, 현지 식당, 투어비', 'e.g. Hotel, dinner, tour')}
             value={title}
             maxLength={40}
             onChange={(e) => setTitle(e.target.value)}

@@ -245,7 +245,10 @@ export function MapPickerSheet({
   const handleMapPick = async (lat: number, lng: number) => {
     setPick({ lat, lng });
     setPickedPlaceId('');
-    setAddress(`${lat.toFixed(5)}, ${lng.toFixed(5)}`);
+    // 주소는 역지오코딩이 돌려줄 때만 채운다.
+    // 예전에는 좌표(`64.14596, -21.94210`)를 먼저 넣고 실패하면 그대로 남겨, 타임라인 카드 주소에
+    // 위경도가 그대로 찍혔다(v22.6 교차검증 지적). 실패하면 비워 두고 '지도 핀'으로 보여 준다.
+    setAddress('');
     setGeoLoading(true);
     // 지도 제공자가 구글맵이면 구글 역지오코딩(도로명 주소) 먼저, 실패하면 OSM.
     const found = await reverseGeocode(lat, lng);
@@ -284,7 +287,7 @@ export function MapPickerSheet({
       return;
     }
     setPick({ lat: place.lat, lng: place.lng });
-    setAddress(placeAddress || `${place.lat.toFixed(5)}, ${place.lng.toFixed(5)}`);
+    setAddress(placeAddress);
     setGeoLoading(false);
     if (placeName && (!nameTouched.current || !name.trim())) setName(placeName);
     if (mode === 'stash' && placeAddress) setRegion((prev) => prev || regionFromAddress(placeAddress));
@@ -608,9 +611,11 @@ export function MapPickerSheet({
           </button>
           <p className="text-center text-[10.5px] text-ink-faint">
             {pick ? `${pick.lat.toFixed(5)}, ${pick.lng.toFixed(5)}` : '아직 위치를 고르지 않았어요'} ·
-            {mapChoice === 'google'
+            {/* 지도 제공자는 실제로 그려진 지도(activeMap)를 따른다 — 해외에서 구글맵이 실패해
+                기본 지도(OSM)로 폴백했는데 '© Google'로 적히던 표기 불일치(v22.6). */}
+            {(activeMap ?? mapChoice) === 'google'
               ? tr('지도 데이터 © Google', 'Map data © Google')
-              : mapChoice === 'kakao'
+              : (activeMap ?? mapChoice) === 'kakao'
                 ? tr('지도 데이터 © Kakao', 'Map data © Kakao')
                 : tr('지도 데이터 © OpenStreetMap', 'Map data © OpenStreetMap')}
           </p>
@@ -647,7 +652,9 @@ export function MapPickerSheet({
             placeholder={
               pinMode === 'memo'
                 ? tr('메모 위치 찾기 (예: 오사카 도톤보리)', 'Find a spot for the memo (e.g. Dotonbori)')
-                : tr('장소·주소 검색 (예: 경복궁, 성수 카페, 도톤보리)', 'Search places (e.g. Gyeongbokgung, Dotonbori)')
+                : overseas
+                  ? tr('현지 장소·주소 검색 (예: 하르파, Blue Lagoon)', 'Search local places (e.g. Harpa, Blue Lagoon)')
+                  : tr('장소·주소 검색 (예: 경복궁, 성수 카페, 도톤보리)', 'Search places (e.g. Gyeongbokgung, Dotonbori)')
             }
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -908,18 +915,30 @@ export function MapPickerSheet({
           <p className="mb-1.5 flex items-center gap-1 text-[11px] font-bold text-ink-mute">
             <Sparkles size={11} className="text-brand" /> 주변 추천 스팟
           </p>
-          <div className="no-scrollbar flex gap-1.5 overflow-x-auto pb-1">
-            {nearby.map((place) => (
-              <button
-                key={place.id}
-                type="button"
-                onClick={() => selectSuggestion({ ...place, source: 'local' })}
-                className="shrink-0 rounded-full border border-[#E5E8EB] bg-white px-2.5 py-1.5 text-[11px] font-semibold text-ink-soft"
-              >
-                {CATEGORY_META[place.category].emoji} {place.name}
-              </button>
-            ))}
-          </div>
+          {nearby.length > 0 ? (
+            <div className="no-scrollbar flex gap-1.5 overflow-x-auto pb-1">
+              {nearby.map((place) => (
+                <button
+                  key={place.id}
+                  type="button"
+                  onClick={() => selectSuggestion({ ...place, source: 'local' })}
+                  className="shrink-0 rounded-full border border-[#E5E8EB] bg-white px-2.5 py-1.5 text-[11px] font-semibold text-ink-soft"
+                >
+                  {CATEGORY_META[place.category].emoji} {place.name}
+                </button>
+              ))}
+            </div>
+          ) : (
+            <p
+              className="rounded-xl bg-[#F7F8FA] px-3 py-2 text-[11px] font-semibold leading-relaxed text-ink-mute"
+              data-testid="map-picker-nearby-empty"
+            >
+              {tr(
+                '이 근처에 미리 담아 둔 추천 스팟은 없어요. 지도를 눌러 원하는 위치를 직접 골라 주세요.',
+                'No saved suggestions nearby — tap the map to pick the spot yourself.',
+              )}
+            </p>
+          )}
         </div>
 
         <div className="space-y-3 border-t border-[#F2F4F6] pt-3">

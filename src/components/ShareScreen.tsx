@@ -5,6 +5,7 @@ import {
   Check,
   CheckCircle2,
   ChevronLeft,
+  Clock,
   Copy,
   Heart,
   Loader2,
@@ -27,7 +28,8 @@ import { navigate, sharePayloadCode, shareUrl } from '../lib/router';
 import { decodeShareSnapshot } from '../lib/sharePayload';
 import { compareDayItems, timeText } from '../lib/itemOrder';
 import { suggestHandle } from './ProfileSetupModal';
-import { categoryLabel, t, useLang, useTranslate } from '../lib/i18n';
+import { categoryLabel, getLang, t, useLang, useTranslate } from '../lib/i18n';
+import { destinationCityLabel, isOverseasPlan, localTimeHHMM, offsetDiffLabel, planTimezone } from '../lib/timezone';
 import { LanguageSwitch } from './LoginScreen';
 
 /** 카카오톡 인앱 브라우저인지 — 여기서는 Google OAuth 가 원천 차단된다. */
@@ -78,6 +80,12 @@ export function ShareScreen({
   const [linkTrim, setLinkTrim] = useState<{ trimmed: boolean; dropped: number } | null>(null);
   const [inKakaoTalk] = useState(detectKakaoTalk);
   const nicknameRef = useRef<HTMLInputElement | null>(null);
+  /** 공유 미리보기에도 현지 시각을 보여 준다 — 30초마다 갱신. */
+  const [clock, setClock] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = window.setInterval(() => setClock(Date.now()), 30000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     let alive = true;
@@ -171,6 +179,14 @@ export function ShareScreen({
   );
   const totalLikes = items.reduce((sum, i) => sum + i.likes, 0);
   const guestCount = (plan?.share_guests ?? []).length;
+  /**
+   * 공유 미리보기에도 일정 화면과 같은 현지 시각·통화를 보여 준다.
+   * 예전에는 이 미리보기에만 배지가 없어, 같은 링크를 받은 일행이 10:00을 한국 시간으로 읽을 수 있었다(v22.6).
+   */
+  const planTz = plan ? planTimezone(plan) : '';
+  const overseasPlan = Boolean(plan && isOverseasPlan(plan));
+  const cityLabel = plan ? destinationCityLabel(plan.destination) : '';
+  const currencyCode = plan?.currency && plan.currency !== 'KRW' ? plan.currency : '';
 
   const like = useCallback(
     async (item: PlanItem) => {
@@ -380,10 +396,25 @@ export function ShareScreen({
               </div>
               <h1 className="mt-1 text-[19px] font-extrabold leading-snug tracking-tight">{plan.title}</h1>
               <p className="mt-1 text-[11.5px] text-white/80">{formatRange(plan.start_date, plan.end_date)}</p>
+              {overseasPlan && (
+                <p className="mt-1 flex flex-wrap items-center gap-1 text-[10.5px] font-semibold text-white/85" data-testid="share-local-time">
+                  <Clock size={10} className="shrink-0" />
+                  <span>
+                    {cityLabel} {tr('현지', 'local')} {localTimeHHMM(planTz, clock)}
+                  </span>
+                  <span className="text-white/60">· {offsetDiffLabel(planTz, getLang(), clock)}</span>
+                </p>
+              )}
               <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10.5px] text-white/80">
                 {plan.destination && (
                   <span className="inline-flex items-center gap-0.5">
                     <MapPin size={10} /> {plan.destination}
+                  </span>
+                )}
+                {currencyCode && (
+                  <span data-testid="share-currency">
+                    {tr('통화', 'Currency')} {currencyCode}
+                    {plan.exchange_rate > 0 ? ` · 1 ${currencyCode} = ${plan.exchange_rate.toLocaleString()}원` : ''}
                   </span>
                 )}
                 <span>{t('share.places', { count: items.length })}</span>
@@ -396,6 +427,139 @@ export function ShareScreen({
           {plan.memo && <p className="mt-3 rounded-xl bg-white/10 p-2.5 text-[11px] leading-relaxed text-white/85">{plan.memo}</p>}
         </section>
 
+        {(plan.flights ?? []).length > 0 && (
+          <div className="mt-2 space-y-1.5 rounded-2xl bg-gradient-to-r from-[#0B1220] to-[#132B52] p-3 text-white">
+            <p className="flex items-center gap-1 text-[11px] font-bold text-brand-100">
+              <Plane size={12} /> 항공편
+            </p>
+            {plan.flights.map((fl) => (
+              <p key={fl.id} className="text-[11px] text-white/85">
+                <strong className="font-mono">{fl.code}</strong> {fl.dep_airport} {fl.dep_time} → {fl.arr_airport} {fl.arr_time}
+              </p>
+            ))}
+          </div>
+        )}
+
+        {/* 숙소 비번 등 공용 정보는 수락한 멤버에게만 보여 준다. */}
+        {(plan.pinned_info ?? []).length > 0 && (isMember || joinedName || isOwner) && (
+          <div className="mt-2 rounded-2xl border border-amber-200/70 bg-amber-50/80 p-3" data-testid="share-pinned">
+            <p className="text-[11px] font-bold text-amber-900">📌 공용 정보</p>
+            <div className="mt-1 flex flex-wrap gap-1.5">
+              {plan.pinned_info.map((pi) => (
+                <span key={pi.id} className="rounded-lg bg-white px-2 py-1 text-[10.5px] text-ink-soft">
+                  <strong className="text-amber-800">{pi.label}</strong> {pi.value}
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {overseasPlan && (
+          <p
+            className="mt-3 rounded-xl bg-[#F2F7FF] px-3 py-2 text-[10.5px] font-semibold leading-relaxed text-[#1B63DE]"
+            data-testid="share-local-time-note"
+          >
+            {tr(
+              `아래 시간은 모두 ${cityLabel} 현지 시각이에요.`,
+              `All times below are local time in ${cityLabel}.`,
+            )}
+          </p>
+        )}
+
+        <div className="no-scrollbar mt-3 flex gap-1.5 overflow-x-auto pb-1">
+          {Array.from({ length: days }, (_, idx) => idx + 1).map((d) => {
+            const active = d === day;
+            return (
+              <button
+                key={d}
+                type="button"
+                onClick={() => setDay(d)}
+                className={`shrink-0 rounded-xl px-3.5 py-1.5 text-[12px] font-bold transition-colors ${
+                  active ? 'bg-ink text-white' : 'bg-white text-ink-soft'
+                }`}
+              >
+                Day {d}
+                <span className={`ml-1 text-[9.5px] font-medium ${active ? 'text-white/60' : 'text-ink-faint'}`}>
+                  {formatShort(addDays(plan.start_date, d - 1))}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="mt-2 space-y-2">
+          {dayItems.length === 0 && (
+            <div className="rounded-2xl bg-white/70 px-5 py-10 text-center text-[12.5px] text-ink-mute">{t('share.emptyDay')}</div>
+          )}
+          {dayItems.map((item) => {
+            const meta = CATEGORY_META[item.category];
+            const isLiked = liked[item.id];
+            return (
+              <div key={item.id} className="flex items-start gap-2.5 rounded-2xl bg-white p-3.5 shadow-card">
+                <div className="w-[42px] shrink-0 pt-0.5">
+                  <span className={`tabular-nums ${item.time ? 'text-[12px] font-extrabold text-ink' : 'text-[10px] font-bold text-ink-faint'}`}>{timeText(item.time)}</span>
+                </div>
+                <div className="min-w-0 flex-1">
+                  <span className={`chip ${meta.badge}`}>
+                    {meta.emoji} {categoryLabel(item.category)}
+                  </span>
+                  <h3 className="mt-1 text-[14px] font-bold leading-snug text-ink">{item.title}</h3>
+                  {item.memo && <p className="mt-0.5 text-[11.5px] leading-relaxed text-ink-mute">{item.memo}</p>}
+                  <div className="mt-1 flex items-center gap-2 text-[10.5px] text-ink-faint">
+                    {item.address && (
+                      <span className="flex min-w-0 items-center gap-0.5">
+                        <MapPin size={9} className="shrink-0" />
+                        <span className="truncate">{item.address}</span>
+                      </span>
+                    )}
+                    {item.cost > 0 && <span className="ml-auto shrink-0 font-semibold text-ink-soft">{won(item.cost)}</span>}
+                  </div>
+                </div>
+                {!fromLink && (
+                  <button
+                    type="button"
+                    onClick={() => like(item)}
+                    className={`flex shrink-0 flex-col items-center gap-0.5 rounded-xl px-1.5 py-1 ${isLiked ? 'text-[#F04438]' : 'text-ink-faint'}`}
+                    aria-label={`${item.title} 좋아요`}
+                    aria-pressed={isLiked}
+                  >
+                    <Heart size={17} fill={isLiked ? '#F04438' : 'none'} />
+                    <span className="text-[10px] font-bold tabular-nums">{item.likes}</span>
+                  </button>
+                )}
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="mt-4 rounded-2xl bg-white p-3.5">
+          <h3 className="text-[12.5px] font-bold text-ink">마음에 드는 장소에 좋아요를 눌러 주세요</h3>
+          <p className="mt-1 text-[11.5px] leading-relaxed text-ink-mute">
+            투표는 일정을 만든 사람에게 바로 반영돼요. 마음에 들면 내 일정으로 복사해서 자유롭게 고칠 수 있어요.
+          </p>
+          <div className="mt-2 flex items-center gap-3">
+            <button
+              type="button"
+              className="flex items-center gap-1 text-[11.5px] font-semibold text-brand"
+              onClick={async () => {
+                const ok = await copyText(shareUrl(plan.share_slug));
+                toast.show(ok ? t('share.copied') : t('share.copyFail'), ok ? 'success' : 'error');
+              }}
+            >
+              <Copy size={12} /> {t('share.copyLink')}
+            </button>
+            {!isOwner && !fromLink && (
+              <button
+                type="button"
+                className="flex items-center gap-1 text-[11.5px] font-semibold text-ink-soft"
+                onClick={() => setCopyOpen(true)}
+                data-testid="share-copy-open"
+              >
+                <Share2 size={12} /> {t('share.ctaCopy')}
+              </button>
+            )}
+          </div>
+        </div>
         {/* 1순위 행동: 닉네임 한 줄 → 바로 참여 (Google 로그인은 보조) */}
         {!fromLink && (
           <section className="mt-2 rounded-2xl border border-rose-100 bg-white p-3.5 shadow-card" data-testid="share-live-panel">
@@ -549,127 +713,7 @@ export function ShareScreen({
           )}
         </section>
 
-        {(plan.flights ?? []).length > 0 && (
-          <div className="mt-2 space-y-1.5 rounded-2xl bg-gradient-to-r from-[#0B1220] to-[#132B52] p-3 text-white">
-            <p className="flex items-center gap-1 text-[11px] font-bold text-brand-100">
-              <Plane size={12} /> 항공편
-            </p>
-            {plan.flights.map((fl) => (
-              <p key={fl.id} className="text-[11px] text-white/85">
-                <strong className="font-mono">{fl.code}</strong> {fl.dep_airport} {fl.dep_time} → {fl.arr_airport} {fl.arr_time}
-              </p>
-            ))}
-          </div>
-        )}
 
-        {/* 숙소 비번 등 공용 정보는 수락한 멤버에게만 보여 준다. */}
-        {(plan.pinned_info ?? []).length > 0 && (isMember || joinedName || isOwner) && (
-          <div className="mt-2 rounded-2xl border border-amber-200/70 bg-amber-50/80 p-3" data-testid="share-pinned">
-            <p className="text-[11px] font-bold text-amber-900">📌 공용 정보</p>
-            <div className="mt-1 flex flex-wrap gap-1.5">
-              {plan.pinned_info.map((pi) => (
-                <span key={pi.id} className="rounded-lg bg-white px-2 py-1 text-[10.5px] text-ink-soft">
-                  <strong className="text-amber-800">{pi.label}</strong> {pi.value}
-                </span>
-              ))}
-            </div>
-          </div>
-        )}
-
-        <div className="no-scrollbar mt-3 flex gap-1.5 overflow-x-auto pb-1">
-          {Array.from({ length: days }, (_, idx) => idx + 1).map((d) => {
-            const active = d === day;
-            return (
-              <button
-                key={d}
-                type="button"
-                onClick={() => setDay(d)}
-                className={`shrink-0 rounded-xl px-3.5 py-1.5 text-[12px] font-bold transition-colors ${
-                  active ? 'bg-ink text-white' : 'bg-white text-ink-soft'
-                }`}
-              >
-                Day {d}
-                <span className={`ml-1 text-[9.5px] font-medium ${active ? 'text-white/60' : 'text-ink-faint'}`}>
-                  {formatShort(addDays(plan.start_date, d - 1))}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-
-        <div className="mt-2 space-y-2">
-          {dayItems.length === 0 && (
-            <div className="rounded-2xl bg-white/70 px-5 py-10 text-center text-[12.5px] text-ink-mute">{t('share.emptyDay')}</div>
-          )}
-          {dayItems.map((item) => {
-            const meta = CATEGORY_META[item.category];
-            const isLiked = liked[item.id];
-            return (
-              <div key={item.id} className="flex items-start gap-2.5 rounded-2xl bg-white p-3.5 shadow-card">
-                <div className="w-[42px] shrink-0 pt-0.5">
-                  <span className={`tabular-nums ${item.time ? 'text-[12px] font-extrabold text-ink' : 'text-[10px] font-bold text-ink-faint'}`}>{timeText(item.time)}</span>
-                </div>
-                <div className="min-w-0 flex-1">
-                  <span className={`chip ${meta.badge}`}>
-                    {meta.emoji} {categoryLabel(item.category)}
-                  </span>
-                  <h3 className="mt-1 text-[14px] font-bold leading-snug text-ink">{item.title}</h3>
-                  {item.memo && <p className="mt-0.5 text-[11.5px] leading-relaxed text-ink-mute">{item.memo}</p>}
-                  <div className="mt-1 flex items-center gap-2 text-[10.5px] text-ink-faint">
-                    {item.address && (
-                      <span className="flex min-w-0 items-center gap-0.5">
-                        <MapPin size={9} className="shrink-0" />
-                        <span className="truncate">{item.address}</span>
-                      </span>
-                    )}
-                    {item.cost > 0 && <span className="ml-auto shrink-0 font-semibold text-ink-soft">{won(item.cost)}</span>}
-                  </div>
-                </div>
-                {!fromLink && (
-                  <button
-                    type="button"
-                    onClick={() => like(item)}
-                    className={`flex shrink-0 flex-col items-center gap-0.5 rounded-xl px-1.5 py-1 ${isLiked ? 'text-[#F04438]' : 'text-ink-faint'}`}
-                    aria-label={`${item.title} 좋아요`}
-                    aria-pressed={isLiked}
-                  >
-                    <Heart size={17} fill={isLiked ? '#F04438' : 'none'} />
-                    <span className="text-[10px] font-bold tabular-nums">{item.likes}</span>
-                  </button>
-                )}
-              </div>
-            );
-          })}
-        </div>
-
-        <div className="mt-4 rounded-2xl bg-white p-3.5">
-          <h3 className="text-[12.5px] font-bold text-ink">마음에 드는 장소에 좋아요를 눌러 주세요</h3>
-          <p className="mt-1 text-[11.5px] leading-relaxed text-ink-mute">
-            투표는 일정을 만든 사람에게 바로 반영돼요. 마음에 들면 내 일정으로 복사해서 자유롭게 고칠 수 있어요.
-          </p>
-          <div className="mt-2 flex items-center gap-3">
-            <button
-              type="button"
-              className="flex items-center gap-1 text-[11.5px] font-semibold text-brand"
-              onClick={async () => {
-                const ok = await copyText(shareUrl(plan.share_slug));
-                toast.show(ok ? t('share.copied') : t('share.copyFail'), ok ? 'success' : 'error');
-              }}
-            >
-              <Copy size={12} /> {t('share.copyLink')}
-            </button>
-            {!isOwner && !fromLink && (
-              <button
-                type="button"
-                className="flex items-center gap-1 text-[11.5px] font-semibold text-ink-soft"
-                onClick={() => setCopyOpen(true)}
-                data-testid="share-copy-open"
-              >
-                <Share2 size={12} /> {t('share.ctaCopy')}
-              </button>
-            )}
-          </div>
-        </div>
       </main>
 
       {/* 하단 고정 단일 CTA */}

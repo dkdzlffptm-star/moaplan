@@ -1,0 +1,239 @@
+{
+ "version": "v22.6",
+ "total": 33,
+ "passed": 33,
+ "failed": 0,
+ "results": [
+  {
+   "id": "U-001",
+   "area": "주변 추천",
+   "name": "레이캬비크 지도에서 파리·방콕·연남동이 뜨지 않음",
+   "ok": true,
+   "detail": "actual=[] expected=[]"
+  },
+  {
+   "id": "U-002",
+   "area": "주변 추천",
+   "name": "코론 지도에서 엉뚱한 도시 스팟 0",
+   "ok": true,
+   "detail": "actual=0 expected=0"
+  },
+  {
+   "id": "U-003",
+   "area": "주변 추천",
+   "name": "퍼스 지도에서 엉뚱한 도시 스팟 0",
+   "ok": true,
+   "detail": "actual=0 expected=0"
+  },
+  {
+   "id": "U-004",
+   "area": "주변 추천",
+   "name": "서울 성수에서는 가까운 국내 스팟을 보여 줌",
+   "ok": true,
+   "detail": "[\"어니언 성수\",\"성수동 돈카츠\",\"성수 카페 거리\",\"대림창고\",\"연무장길\"]"
+  },
+  {
+   "id": "U-005",
+   "area": "주변 추천",
+   "name": "성수 첫 추천이 성수·서울 권역",
+   "ok": true,
+   "detail": "어니언 성수"
+  },
+  {
+   "id": "U-006",
+   "area": "주변 추천",
+   "name": "추천 스팟은 모두 40km 안",
+   "ok": true,
+   "detail": "0,0,0,0,0"
+  },
+  {
+   "id": "U-007",
+   "area": "주변 추천",
+   "name": "도쿄에서는 도쿄 스팟만",
+   "ok": true,
+   "detail": "[\"아사쿠사 센소지\",\"오모테산도\",\"시부야 스카이\",\"시모키타자와\"]"
+  },
+  {
+   "id": "U-008",
+   "area": "주변 추천",
+   "name": "파리에서는 에펠탑 1곳",
+   "ok": true,
+   "detail": "actual=[\"파리 에펠탑\"] expected=[\"파리 에펠탑\"]"
+  },
+  {
+   "id": "U-009",
+   "area": "주변 추천",
+   "name": "서울–도쿄 거리(하버사인) ≈ 1160km",
+   "ok": true,
+   "detail": "actual=1159.4465897823632 expected=1160±30"
+  },
+  {
+   "id": "U-010",
+   "area": "주변 추천",
+   "name": "같은 좌표 거리 0km",
+   "ok": true,
+   "detail": "actual=0 expected=0±0.001"
+  },
+  {
+   "id": "U-011",
+   "area": "공유 스냅샷",
+   "name": "링크 코드가 만들어짐",
+   "ok": true,
+   "detail": "len=482"
+  },
+  {
+   "id": "U-012",
+   "area": "공유 스냅샷",
+   "name": "카톡 한도를 넘지 않음(1800자)",
+   "ok": true,
+   "detail": "len=482"
+  },
+  {
+   "id": "U-013",
+   "area": "공유 스냅샷",
+   "name": "링크를 열면 목적지 메타가 살아 있음",
+   "ok": true,
+   "detail": "actual=\"Atlantic/Reykjavik\" expected=\"Atlantic/Reykjavik\""
+  },
+  {
+   "id": "U-014",
+   "area": "공유 스냅샷",
+   "name": "링크를 열면 통화 ISK",
+   "ok": true,
+   "detail": "actual=\"ISK\" expected=\"ISK\""
+  },
+  {
+   "id": "U-015",
+   "area": "공유 스냅샷",
+   "name": "링크를 연 화면의 현지 시간대",
+   "ok": true,
+   "detail": "actual=\"Atlantic/Reykjavik\" expected=\"Atlantic/Reykjavik\""
+  },
+  {
+   "id": "U-016",
+   "area": "공유 스냅샷",
+   "name": "링크를 연 화면의 해외 판정",
+   "ok": true,
+   "detail": "actual=true expected=true"
+  },
+  {
+   "id": "U-017",
+   "area": "공유 스냅샷",
+   "name": "장소도 그대로",
+   "ok": true,
+   "detail": "actual=1 expected=1"
+  },
+  {
+   "id": "U-018",
+   "area": "공유 스냅샷",
+   "name": "숙소 비번 등 민감정보는 담지 않음",
+   "ok": true,
+   "detail": "actual=[] expected=[]"
+  },
+  {
+   "id": "U-019",
+   "area": "공유 스냅샷",
+   "name": "메타 없는 국내 일정도 열림",
+   "ok": true,
+   "detail": "actual=\"제주\" expected=\"제주\""
+  },
+  {
+   "id": "U-020",
+   "area": "공유 스냅샷",
+   "name": "메타 없는 국내 일정은 메타 null",
+   "ok": true,
+   "detail": "actual=null expected=null"
+  },
+  {
+   "id": "U-021",
+   "area": "공유 스냅샷",
+   "name": "국내 일정 현지 시간대는 한국",
+   "ok": true,
+   "detail": "actual=\"Asia/Seoul\" expected=\"Asia/Seoul\""
+  },
+  {
+   "id": "U-022",
+   "area": "공유 스냅샷",
+   "name": "사전 도시(도쿄)는 메타 없이도 Asia/Tokyo",
+   "ok": true,
+   "detail": "actual=\"Asia/Tokyo\" expected=\"Asia/Tokyo\""
+  },
+  {
+   "id": "U-023",
+   "area": "공유 스냅샷",
+   "name": "장소 12곳 링크도 한도 안",
+   "ok": true,
+   "detail": "len=724"
+  },
+  {
+   "id": "U-024",
+   "area": "공유 스냅샷",
+   "name": "길이를 줄여도 현지 시간대 유지",
+   "ok": true,
+   "detail": "actual=\"Atlantic/Reykjavik\" expected=\"Atlantic/Reykjavik\""
+  },
+  {
+   "id": "U-025",
+   "area": "회귀",
+   "name": "레이캬비크는 사전에 없다(전 세계 검색 도시)",
+   "ok": true,
+   "detail": "actual=null expected=null"
+  },
+  {
+   "id": "U-026",
+   "area": "회귀",
+   "name": "나라 이름만으로도 레이캬비크 시간대는 찾는다",
+   "ok": true,
+   "detail": "actual=\"Atlantic/Reykjavik\" expected=\"Atlantic/Reykjavik\""
+  },
+  {
+   "id": "U-027",
+   "area": "공유 스냅샷",
+   "name": "다중 시간대 나라는 메타 시간대가 이긴다(테네리페=카나리아)",
+   "ok": true,
+   "detail": "actual=\"Atlantic/Canary\" expected=\"Atlantic/Canary\""
+  },
+  {
+   "id": "U-028",
+   "area": "공유 스냅샷",
+   "name": "메타가 없으면 테네리페가 마드리드로 계산된다(1시간 오차) — 메타를 링크에 싣는 이유",
+   "ok": true,
+   "detail": "Europe/Madrid"
+  },
+  {
+   "id": "U-029",
+   "area": "공유 스냅샷",
+   "name": "링크로도 테네리페 현지 시간대 유지",
+   "ok": true,
+   "detail": "actual=\"Atlantic/Canary\" expected=\"Atlantic/Canary\""
+  },
+  {
+   "id": "U-030",
+   "area": "공유 스냅샷",
+   "name": "링크로도 통화 EUR 유지",
+   "ok": true,
+   "detail": "actual=\"EUR\" expected=\"EUR\""
+  },
+  {
+   "id": "U-031",
+   "area": "회귀",
+   "name": "도쿄 Asia/Tokyo",
+   "ok": true,
+   "detail": "actual=\"Asia/Tokyo\" expected=\"Asia/Tokyo\""
+  },
+  {
+   "id": "U-032",
+   "area": "회귀",
+   "name": "제주는 국내(현지 배지 없음)",
+   "ok": true,
+   "detail": "actual=false expected=false"
+  },
+  {
+   "id": "U-033",
+   "area": "회귀",
+   "name": "통화 표에 ISK 있음",
+   "ok": true,
+   "detail": "{\"label\":\"아이슬란드 크로나\",\"rate\":9.8,\"symbol\":\"kr\"}"
+  }
+ ]
+}

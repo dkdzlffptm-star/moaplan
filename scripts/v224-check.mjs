@@ -150,7 +150,7 @@ async function addPlace(target, query, opts = {}) {
     await target.getByRole('button', { name: /장소 추가/ }).first().click({ timeout: 15000 });
   }
   await wait(target, 1100);
-  const search = target.getByPlaceholder(/장소명, 지역으로 검색/);
+  const search = target.getByPlaceholder(/장소명, 지역으로 검색|현지 장소·주소 검색/);
   await search.fill(query);
   const deadline = Date.now() + 35000;
   let found = 0;

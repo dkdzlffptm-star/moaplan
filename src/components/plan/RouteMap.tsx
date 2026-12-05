@@ -86,7 +86,9 @@ export function RouteMap({
             {trText('Day {n} 이동 동선 지도', 'Day {n} route map', { n: day })}
           </span>
           <span className="shrink-0 rounded-full bg-brand-50 px-2 py-0.5 text-[10.5px] font-bold text-brand">
-            {trText('총', 'Total')} {totalKm < 1 ? `${Math.round(totalKm * 1000)}m` : `${totalKm.toFixed(1)}km`}
+            {markers.length < 2
+              ? trText('장소 {n}곳', '{n} place(s)', { n: markers.length })
+              : `${trText('총', 'Total')} ${totalKm < 1 ? `${Math.round(totalKm * 1000)}m` : `${totalKm.toFixed(1)}km`}`}
           </span>
         </div>
         <div className="flex shrink-0 items-center gap-1.5">

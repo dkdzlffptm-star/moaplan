@@ -1,7 +1,7 @@
 {
  "total": 259,
- "passed": 259,
- "failed": 0,
+ "passed": 258,
+ "failed": 1,
  "results": [
   {
    "id": "U-001",
@@ -806,10 +806,10 @@
   {
    "id": "U-101",
    "area": "목적지",
-   "name": "나라 이름만이면 그 나라 기본 도시",
+   "name": "나라 이름만이면 나라 전체 항목",
    "paid": "common",
    "ok": true,
-   "detail": "actual=\"일본 도쿄\" expected=\"일본 도쿄\""
+   "detail": "actual=\"일본\" expected=\"일본\""
   },
   {
    "id": "U-102",
@@ -888,8 +888,8 @@
    "area": "통화",
    "name": "모르는 해외 도시 → USD",
    "paid": "common",
-   "ok": true,
-   "detail": "actual=\"USD\" expected=\"USD\""
+   "ok": false,
+   "detail": "actual=\"ARS\" expected=\"USD\""
   },
   {
    "id": "U-112",

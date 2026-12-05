@@ -130,11 +130,28 @@ export function searchPlaces(query: string, limit = 6): PlaceResult[] {
   ).slice(0, limit);
 }
 
-/** 기준 좌표에서 가까운 순서로 정렬한 추천 스팟 */
-export function nearbyPlaces(lat: number, lng: number, limit = 6): PlaceResult[] {
-  return [...PLACES]
-    .map((p) => ({ p, d: (p.lat - lat) ** 2 + (p.lng - lng) ** 2 }))
-    .sort((a, b) => a.d - b.d)
+/** 두 좌표 사이 거리(km) — 하버사인. 반경 판정에 쓴다. */
+export function distanceKm(aLat: number, aLng: number, bLat: number, bLng: number): number {
+  const toRad = (deg: number) => (deg * Math.PI) / 180;
+  const dLat = toRad(bLat - aLat);
+  const dLng = toRad(bLng - aLng);
+  const h =
+    Math.sin(dLat / 2) ** 2 + Math.cos(toRad(aLat)) * Math.cos(toRad(bLat)) * Math.sin(dLng / 2) ** 2;
+  return 6371 * 2 * Math.asin(Math.min(1, Math.sqrt(h)));
+}
+
+/**
+ * 기준 좌표에서 가까운 순서로 정렬한 추천 스팟 — **반경(maxKm) 안에 있는 것만**.
+ *
+ * 사전(PLACES)은 국내·일본 몇 곳뿐이라, 반경을 두지 않으면 레이캬비크·코론 지도에서도
+ * '가장 가까운' 파리 에펠탑·방콕 왓아룬이 '주변 추천 스팟'으로 떴다(v22.6 교차검증 지적).
+ * 근처에 아는 곳이 없으면 빈 배열을 돌려주고, 화면은 추천 대신 지도에서 직접 고르게 안내한다.
+ */
+export function nearbyPlaces(lat: number, lng: number, limit = 6, maxKm = 40): PlaceResult[] {
+  return PLACES
+    .map((p) => ({ p, km: distanceKm(lat, lng, p.lat, p.lng) }))
+    .filter((row) => row.km <= maxKm)
+    .sort((a, b) => a.km - b.km)
     .slice(0, limit)
     .map((row) => row.p);
 }

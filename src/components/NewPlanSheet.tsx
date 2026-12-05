@@ -474,7 +474,7 @@ export function NewPlanSheet({
             <input
               id="plan-title"
               className="input"
-              placeholder="예) 성수동 토요일 데이트 코스"
+              placeholder={kind === 'travel' ? '예) 레이캬비크 3박 4일' : '예) 성수동 토요일 데이트 코스'}
               value={title}
               maxLength={40}
               onChange={(e) => {
@@ -483,12 +483,20 @@ export function NewPlanSheet({
               }}
             />
             <div className="no-scrollbar mt-1.5 flex gap-1.5 overflow-x-auto">
-              {[
-                { ko: '데이트', en: 'Date' },
-                { ko: '친구 모임', en: 'Meetup' },
-                { ko: '가족 외식', en: 'Family meal' },
-                { ko: '당일치기', en: 'Day trip' },
-              ].map((hint) => (
+              {(kind === 'travel'
+                ? [
+                    { ko: '주말 여행', en: 'Weekend trip' },
+                    { ko: '휴가', en: 'Vacation' },
+                    { ko: '신혼여행', en: 'Honeymoon' },
+                    { ko: '출장', en: 'Business trip' },
+                  ]
+                : [
+                    { ko: '데이트', en: 'Date' },
+                    { ko: '친구 모임', en: 'Meetup' },
+                    { ko: '가족 외식', en: 'Family meal' },
+                    { ko: '당일치기', en: 'Day trip' },
+                  ]
+              ).map((hint) => (
                 <button
                   key={hint.ko}
                   type="button"

@@ -1,0 +1,574 @@
+{
+ "total": 81,
+ "passed": 79,
+ "failed": 2,
+ "results": [
+  {
+   "id": "U-001",
+   "area": "주소",
+   "name": "일본 오사카 도톤보리",
+   "ok": true,
+   "detail": "actual=\"osaka\" expected=\"osaka\""
+  },
+  {
+   "id": "U-002",
+   "area": "주소",
+   "name": "일본 도쿄 시부야",
+   "ok": true,
+   "detail": "actual=\"tokyo\" expected=\"tokyo\""
+  },
+  {
+   "id": "U-003",
+   "area": "주소",
+   "name": "프랑스 파리 샹드마르스",
+   "ok": true,
+   "detail": "actual=\"paris\" expected=\"paris\""
+  },
+  {
+   "id": "U-004",
+   "area": "주소",
+   "name": "미국 뉴욕 맨해튼",
+   "ok": true,
+   "detail": "actual=\"newyork\" expected=\"newyork\""
+  },
+  {
+   "id": "U-005",
+   "area": "주소",
+   "name": "태국 방콕 왕나",
+   "ok": true,
+   "detail": "actual=\"bangkok\" expected=\"bangkok\""
+  },
+  {
+   "id": "U-006",
+   "area": "주소",
+   "name": "미국 시애틀 파이크플레이스(좌표 함께)",
+   "ok": true,
+   "detail": "actual=\"seattle\" expected=\"seattle\""
+  },
+  {
+   "id": "U-007",
+   "area": "주소",
+   "name": "미국 워싱턴 dc",
+   "ok": true,
+   "detail": "actual=\"washington\" expected=\"washington\""
+  },
+  {
+   "id": "U-008",
+   "area": "주소",
+   "name": "주소만으로 워싱턴주는 도시가 겹침(좌표 없음)",
+   "ok": true,
+   "detail": "actual=\"washington\" expected=\"washington\""
+  },
+  {
+   "id": "U-009",
+   "area": "주소",
+   "name": "대만 타이베이",
+   "ok": true,
+   "detail": "actual=\"taipei\" expected=\"taipei\""
+  },
+  {
+   "id": "U-010",
+   "area": "주소",
+   "name": "미국 하와이 호놀룰루",
+   "ok": true,
+   "detail": "actual=\"hawaii\" expected=\"hawaii\""
+  },
+  {
+   "id": "U-011",
+   "area": "주소",
+   "name": "베트남 다낭",
+   "ok": true,
+   "detail": "actual=\"danang\" expected=\"danang\""
+  },
+  {
+   "id": "U-012",
+   "area": "주소",
+   "name": "일본 후쿠오카 하카타",
+   "ok": true,
+   "detail": "actual=\"fukuoka\" expected=\"fukuoka\""
+  },
+  {
+   "id": "U-013",
+   "area": "주소",
+   "name": "영문 Paris",
+   "ok": true,
+   "detail": "actual=\"paris\" expected=\"paris\""
+  },
+  {
+   "id": "U-014",
+   "area": "주소",
+   "name": "영문 Tokyo",
+   "ok": true,
+   "detail": "actual=\"tokyo\" expected=\"tokyo\""
+  },
+  {
+   "id": "U-015",
+   "area": "주소",
+   "name": "프랑스 니스(사전에 없음) — 국가만",
+   "ok": false,
+   "detail": "actual=\"city-fr-nice\" expected=null"
+  },
+  {
+   "id": "U-016",
+   "area": "국내",
+   "name": "서울 성수 카페",
+   "ok": true,
+   "detail": "actual=null expected=null"
+  },
+  {
+   "id": "U-017",
+   "area": "국내",
+   "name": "부산 해운대",
+   "ok": true,
+   "detail": "actual=null expected=null"
+  },
+  {
+   "id": "U-018",
+   "area": "국내",
+   "name": "제주 협재",
+   "ok": true,
+   "detail": "actual=null expected=null"
+  },
+  {
+   "id": "U-019",
+   "area": "국내",
+   "name": "경주 황리단길",
+   "ok": true,
+   "detail": "actual=null expected=null"
+  },
+  {
+   "id": "U-020",
+   "area": "국내",
+   "name": "인천공항",
+   "ok": true,
+   "detail": "actual=null expected=null"
+  },
+  {
+   "id": "U-021",
+   "area": "국내",
+   "name": "빈 주소·좌표 없음",
+   "ok": true,
+   "detail": "actual=null expected=null"
+  },
+  {
+   "id": "U-022",
+   "area": "국내",
+   "name": "null 입력",
+   "ok": true,
+   "detail": "actual=null expected=null"
+  },
+  {
+   "id": "U-023",
+   "area": "장소명",
+   "name": "장소명 도톤보리(별칭)",
+   "ok": true,
+   "detail": "actual=\"osaka\" expected=\"osaka\""
+  },
+  {
+   "id": "U-024",
+   "area": "장소명",
+   "name": "장소명 시부야 스카이",
+   "ok": true,
+   "detail": "actual=\"tokyo\" expected=\"tokyo\""
+  },
+  {
+   "id": "U-025",
+   "area": "장소명",
+   "name": "장소명 에펠탑(사전 밖 별칭)",
+   "ok": true,
+   "detail": "actual=null expected=null"
+  },
+  {
+   "id": "U-026",
+   "area": "장소명",
+   "name": "장소명만 있고 사전에 없음",
+   "ok": true,
+   "detail": "actual=null expected=null"
+  },
+  {
+   "id": "U-027",
+   "area": "장소명",
+   "name": "제목이 오사카지만 주소는 서울",
+   "ok": true,
+   "detail": "actual=null expected=null"
+  },
+  {
+   "id": "U-028",
+   "area": "좌표",
+   "name": "에펠탑 48.8584,2.2945",
+   "ok": true,
+   "detail": "actual=\"paris\" expected=\"paris\""
+  },
+  {
+   "id": "U-029",
+   "area": "좌표",
+   "name": "도톤보리 34.6687,135.5013",
+   "ok": true,
+   "detail": "actual=\"osaka\" expected=\"osaka\""
+  },
+  {
+   "id": "U-030",
+   "area": "좌표",
+   "name": "시부야 35.6583,139.7016",
+   "ok": true,
+   "detail": "actual=\"tokyo\" expected=\"tokyo\""
+  },
+  {
+   "id": "U-031",
+   "area": "좌표",
+   "name": "방콕 왓아룬 13.7437,100.4889",
+   "ok": true,
+   "detail": "actual=\"bangkok\" expected=\"bangkok\""
+  },
+  {
+   "id": "U-032",
+   "area": "좌표",
+   "name": "뉴욕 센트럴파크 40.7829,-73.9654",
+   "ok": true,
+   "detail": "actual=\"newyork\" expected=\"newyork\""
+  },
+  {
+   "id": "U-033",
+   "area": "좌표",
+   "name": "시애틀 47.6205,-122.3493",
+   "ok": true,
+   "detail": "actual=\"seattle\" expected=\"seattle\""
+  },
+  {
+   "id": "U-034",
+   "area": "좌표",
+   "name": "서울 경복궁",
+   "ok": true,
+   "detail": "actual=null expected=null"
+  },
+  {
+   "id": "U-035",
+   "area": "좌표",
+   "name": "제주 성산",
+   "ok": true,
+   "detail": "actual=null expected=null"
+  },
+  {
+   "id": "U-036",
+   "area": "좌표",
+   "name": "태평양 한가운데 0,0",
+   "ok": true,
+   "detail": "actual=null expected=null"
+  },
+  {
+   "id": "U-037",
+   "area": "좌표",
+   "name": "오사카 교외 100km(인정)",
+   "ok": true,
+   "detail": "actual=\"osaka\" expected=\"osaka\""
+  },
+  {
+   "id": "U-038",
+   "area": "좌표",
+   "name": "시드니",
+   "ok": true,
+   "detail": "actual=\"sydney\" expected=\"sydney\""
+  },
+  {
+   "id": "U-039",
+   "area": "좌표",
+   "name": "괌",
+   "ok": true,
+   "detail": "actual=\"guam\" expected=\"guam\""
+  },
+  {
+   "id": "U-040",
+   "area": "좌표",
+   "name": "잘못된 좌표(NaN)",
+   "ok": true,
+   "detail": "actual=null expected=null"
+  },
+  {
+   "id": "U-041",
+   "area": "거리",
+   "name": "서울-부산 대략 325km",
+   "ok": true,
+   "detail": "actual=true"
+  },
+  {
+   "id": "U-042",
+   "area": "거리",
+   "name": "같은 좌표 0km",
+   "ok": true,
+   "detail": "actual=true"
+  },
+  {
+   "id": "U-043",
+   "area": "거리",
+   "name": "에펠탑 최근접 도시 파리",
+   "ok": true,
+   "detail": "actual=\"paris\" expected=\"paris\""
+  },
+  {
+   "id": "U-044",
+   "area": "거리",
+   "name": "에펠탑-파리 10km 이내",
+   "ok": true,
+   "detail": "actual=true"
+  },
+  {
+   "id": "U-045",
+   "area": "여러 장소",
+   "name": "오사카 2 : 파리 1 → 오사카",
+   "ok": true,
+   "detail": "actual=\"osaka\" expected=\"osaka\""
+  },
+  {
+   "id": "U-046",
+   "area": "여러 장소",
+   "name": "동률이면 나중 장소(오사카)",
+   "ok": true,
+   "detail": "actual=\"osaka\" expected=\"osaka\""
+  },
+  {
+   "id": "U-047",
+   "area": "여러 장소",
+   "name": "국내 장소만 → 제안 없음",
+   "ok": true,
+   "detail": "actual=null expected=null"
+  },
+  {
+   "id": "U-048",
+   "area": "여러 장소",
+   "name": "빈 목록",
+   "ok": true,
+   "detail": "actual=null expected=null"
+  },
+  {
+   "id": "U-049",
+   "area": "제안",
+   "name": "목적지 미정 + 오사카 장소 → 제안",
+   "ok": true,
+   "detail": "actual=\"osaka\" expected=\"osaka\""
+  },
+  {
+   "id": "U-050",
+   "area": "제안",
+   "name": "목적지가 있으면 제안 없음",
+   "ok": true,
+   "detail": "actual=null expected=null"
+  },
+  {
+   "id": "U-051",
+   "area": "제안",
+   "name": "목적지가 공백뿐이면 제안",
+   "ok": true,
+   "detail": "actual=\"osaka\" expected=\"osaka\""
+  },
+  {
+   "id": "U-052",
+   "area": "제안",
+   "name": "국내 장소만이면 제안 없음",
+   "ok": true,
+   "detail": "actual=null expected=null"
+  },
+  {
+   "id": "U-053",
+   "area": "제안",
+   "name": "장소 없음",
+   "ok": true,
+   "detail": "actual=null expected=null"
+  },
+  {
+   "id": "U-054",
+   "area": "제안",
+   "name": "일정 없음",
+   "ok": true,
+   "detail": "actual=null expected=null"
+  },
+  {
+   "id": "U-055",
+   "area": "제안",
+   "name": "닫은 뒤 같은 도시는 다시 제안하지 않음",
+   "ok": true,
+   "detail": "actual=null expected=null"
+  },
+  {
+   "id": "U-056",
+   "area": "제안",
+   "name": "닫은 도시 기억값",
+   "ok": true,
+   "detail": "actual=\"osaka\" expected=\"osaka\""
+  },
+  {
+   "id": "U-057",
+   "area": "제안",
+   "name": "다른 도시는 여전히 제안",
+   "ok": true,
+   "detail": "actual=\"paris\" expected=\"paris\""
+  },
+  {
+   "id": "U-058",
+   "area": "제안",
+   "name": "다른 일정에는 영향 없음",
+   "ok": true,
+   "detail": "actual=\"osaka\" expected=\"osaka\""
+  },
+  {
+   "id": "U-059",
+   "area": "패치",
+   "name": "해외: 목적지 라벨",
+   "ok": true,
+   "detail": "actual=\"일본 오사카\" expected=\"일본 오사카\""
+  },
+  {
+   "id": "U-060",
+   "area": "패치",
+   "name": "해외: 통화 JPY",
+   "ok": true,
+   "detail": "actual=\"JPY\" expected=\"JPY\""
+  },
+  {
+   "id": "U-061",
+   "area": "패치",
+   "name": "해외: 기본 환율 9.4",
+   "ok": true,
+   "detail": "actual=9.4 expected=9.4"
+  },
+  {
+   "id": "U-062",
+   "area": "패치",
+   "name": "해외: 여행 모드 켬",
+   "ok": true,
+   "detail": "actual=true expected=true"
+  },
+  {
+   "id": "U-063",
+   "area": "패치",
+   "name": "해외: 종류 여행",
+   "ok": true,
+   "detail": "actual=\"travel\" expected=\"travel\""
+  },
+  {
+   "id": "U-064",
+   "area": "패치",
+   "name": "파리: EUR",
+   "ok": true,
+   "detail": "actual=[\"EUR\",1490] expected=[\"EUR\",1490]"
+  },
+  {
+   "id": "U-065",
+   "area": "패치",
+   "name": "국내: 목적지 부산",
+   "ok": true,
+   "detail": "actual=\"부산\" expected=\"부산\""
+  },
+  {
+   "id": "U-066",
+   "area": "패치",
+   "name": "국내: KRW·환율 1·여행 모드 끔",
+   "ok": true,
+   "detail": "actual=[\"KRW\",1,false] expected=[\"KRW\",1,false]"
+  },
+  {
+   "id": "U-067",
+   "area": "패치",
+   "name": "국내: 종류는 바꾸지 않음",
+   "ok": true,
+   "detail": "actual=undefined expected=undefined"
+  },
+  {
+   "id": "U-068",
+   "area": "패치",
+   "name": "미정: 목적지만 비움",
+   "ok": false,
+   "detail": "actual={\"destination\":\"\",\"destination_meta\":null} expected={\"destination\":\"\"}"
+  },
+  {
+   "id": "U-069",
+   "area": "연동",
+   "name": "미정 일정 시간대 = 한국",
+   "ok": true,
+   "detail": "actual=\"Asia/Seoul\" expected=\"Asia/Seoul\""
+  },
+  {
+   "id": "U-070",
+   "area": "연동",
+   "name": "오사카로 바꾸면 Asia/Tokyo",
+   "ok": true,
+   "detail": "actual=\"Asia/Tokyo\" expected=\"Asia/Tokyo\""
+  },
+  {
+   "id": "U-071",
+   "area": "연동",
+   "name": "파리로 바꾸면 Europe/Paris",
+   "ok": true,
+   "detail": "actual=\"Europe/Paris\" expected=\"Europe/Paris\""
+  },
+  {
+   "id": "U-072",
+   "area": "연동",
+   "name": "부산은 한국 시간",
+   "ok": true,
+   "detail": "actual=\"Asia/Seoul\" expected=\"Asia/Seoul\""
+  },
+  {
+   "id": "U-073",
+   "area": "연동",
+   "name": "미정 일정은 현지 배지 대상 아님",
+   "ok": true,
+   "detail": "actual=true"
+  },
+  {
+   "id": "U-074",
+   "area": "연동",
+   "name": "오사카 일정은 현지 배지 대상",
+   "ok": true,
+   "detail": "actual=true"
+  },
+  {
+   "id": "U-075",
+   "area": "연동",
+   "name": "현지 시각 배지용 도시명",
+   "ok": true,
+   "detail": "actual=\"파리\" expected=\"파리\""
+  },
+  {
+   "id": "U-076",
+   "area": "회귀",
+   "name": "시간대 빠진 목적지 0개",
+   "ok": true,
+   "detail": "actual=[] expected=[]"
+  },
+  {
+   "id": "U-077",
+   "area": "회귀",
+   "name": "샘플 장소 64곳의 국내/해외 추정 불일치 0",
+   "ok": true,
+   "detail": "actual=[] expected=[]"
+  },
+  {
+   "id": "U-078",
+   "area": "회귀",
+   "name": "샘플 도톤보리 → 오사카",
+   "ok": true,
+   "detail": "actual=\"osaka\" expected=\"osaka\""
+  },
+  {
+   "id": "U-079",
+   "area": "회귀",
+   "name": "샘플 파리 에펠탑 → 파리",
+   "ok": true,
+   "detail": "actual=\"paris\" expected=\"paris\""
+  },
+  {
+   "id": "U-080",
+   "area": "회귀",
+   "name": "샘플 서울숲 → 국내(서울)",
+   "ok": true,
+   "detail": "actual=\"domestic\" expected=\"domestic\""
+  },
+  {
+   "id": "U-081",
+   "area": "여러 장소",
+   "name": "중복 담긴 도시도 다수결",
+   "ok": true,
+   "detail": "actual=\"osaka\" expected=\"osaka\""
+  }
+ ]
+}

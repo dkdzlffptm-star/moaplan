@@ -656,7 +656,11 @@ export function PlaceSheet({
             <Search size={17} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-faint" />
             <input
               className="input pl-10"
-              placeholder="장소명, 지역으로 검색 (예: 성수 카페)"
+              placeholder={
+                overseas
+                  ? tr('현지 장소·주소 검색 (예: 하르파, Blue Lagoon)', 'Search local places (e.g. Harpa, Blue Lagoon)')
+                  : '장소명, 지역으로 검색 (예: 성수 카페)'
+              }
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               autoComplete="off"
@@ -937,8 +941,13 @@ export function PlaceSheet({
 
             {query.trim().length === 0 && (
               <div className="space-y-2 pt-1">
-                <p className="text-[11.5px] font-semibold text-ink-mute">자주 찾는 장소</p>
-                {['성수', '오사카', '제주'].map((area) => (
+                <p className="text-[11.5px] font-semibold text-ink-mute">
+                  {overseas ? tr('이 여행지에서 찾기', 'Search in this destination') : '자주 찾는 장소'}
+                </p>
+                {(overseas
+                  ? [destination.split(' ').filter(Boolean).slice(-1)[0] || destination].filter(Boolean)
+                  : ['성수', '오사카', '제주']
+                ).map((area) => (
                   <button
                     key={area}
                     type="button"
@@ -948,6 +957,11 @@ export function PlaceSheet({
                     {area}
                   </button>
                 ))}
+                {overseas && (
+                  <p className="text-[10.5px] leading-relaxed text-ink-faint" data-testid="place-overseas-hint">
+                    현지어·영문 이름으로 더 잘 찾아져요. 지도에서 직접 골라도 돼요.
+                  </p>
+                )}
                 <button
                   type="button"
                   onClick={() => pick('', readCategoryMemory() ?? 'etc', '', true)}

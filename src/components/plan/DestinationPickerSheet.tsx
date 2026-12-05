@@ -44,6 +44,9 @@ export function DestinationPickerSheet({
     setQuery('');
   }, [open, plan.destination]);
 
+  /** 이미 그 도시가 목적지인가 — 같은 도시를 다시 '설정'하는 헛걸음을 막는다(v22.6). */
+  const unchanged = Boolean(chosen) && plan.destination.trim() === chosen?.label;
+
   const choose = (dest: TripDestination) => {
     setChosen(dest);
     setScope(dest.scope);
@@ -99,12 +102,16 @@ export function DestinationPickerSheet({
           <button
             type="button"
             className="btn-primary w-full"
-            disabled={saving || !chosen}
+            disabled={saving || !chosen || unchanged}
             onClick={() => void save(chosen)}
             data-testid="destpicker-submit"
           >
             <MapPin size={15} />{' '}
-            {chosen ? tr(`${withRo(chosen.city)} 설정`, `Set ${chosen.cityEn}`) : tr('도시 선택', 'Choose a city')}
+            {!chosen
+              ? tr('도시 선택', 'Choose a city')
+              : unchanged
+                ? tr('지금 목적지예요', 'This is the current destination')
+                : tr(`${withRo(chosen.city)} 설정`, `Set ${chosen.cityEn}`)}
           </button>
           {plan.destination.trim() && (
             <button

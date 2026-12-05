@@ -456,7 +456,9 @@ export const supabaseBackend: Backend = {
         currency: input.currency || currencyForDestination(input.destination),
         exchange_rate: input.exchange_rate ?? rateForCurrency(input.currency || currencyForDestination(input.destination)),
         checklist: [],
-        budget_krw: input.kind === 'travel' ? 800000 : 150000,
+        // 목표 예산은 사용자가 정산 탭에서 정한다 — 만들 때 임의의 80만원을 넣으면
+    // 설정한 적 없는 '남은 예산 80만원'이 타임라인에 떠서 지출 계산을 오해하게 한다(v22.6).
+    budget_krw: 0,
         flights: [],
         pinned_info: [],
         polls: [],

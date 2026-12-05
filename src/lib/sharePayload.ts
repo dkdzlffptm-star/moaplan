@@ -1,4 +1,4 @@
-import type { FlightCard, Plan, PlanItem } from '../types';
+import type { DestinationMeta, FlightCard, Plan, PlanItem } from '../types';
 
 /**
  * 데모 모드(localStorage)에서도 카톡으로 링크를 받은 지인의 폰에서 일정이 열리도록,
@@ -26,6 +26,12 @@ interface PackedPlan {
   fl: FlightCard[];
   ck: { t: string; d: boolean; a?: string }[];
   it: PackedItem[];
+  /**
+   * 목적지 좌표·확정 시간대 — 링크를 받은 사람의 화면도 같은 도시의 현지 시각·통화로 열리게 한다.
+   * 서버에서 여는 링크는 DB의 plans.destination_meta 를 쓰지만, 서버 없이 링크만으로 여는
+   * (데모·지인 폰) 경우에는 이 값이 없으면 한국 시간(KST)·KRW로 보였다(v22.6).
+   */
+  dm?: { city?: string; cityEn?: string; country?: string; countryEn?: string; cc?: string; flag?: string; lat?: number; lng?: number; tz?: string; currency?: string } | null;
   /** 경량화 단계(1=메모·좌표 일부 제외, 2=좌표·메모 전부 제외) */
   lt?: number;
   /** 길이 때문에 잘라낸 장소 수 */
@@ -108,6 +114,21 @@ function pack(plan: Plan, items: PlanItem[], level = 0): PackedPlan {
       ref: f.ref,
     })),
     ck: (plan.checklist ?? []).map((c) => ({ t: c.text, d: c.done, a: c.assignee })),
+    // 링크에는 좌표·시간대·나라 이름만 담는다(숙소 비번 같은 민감정보 아님). 길이도 수십 바이트.
+    dm: plan.destination_meta
+      ? {
+          city: plan.destination_meta.city,
+          cityEn: plan.destination_meta.cityEn,
+          country: plan.destination_meta.country,
+          countryEn: plan.destination_meta.countryEn,
+          cc: plan.destination_meta.cc,
+          flag: plan.destination_meta.flag,
+          lat: plan.destination_meta.lat,
+          lng: plan.destination_meta.lng,
+          tz: plan.destination_meta.tz,
+          currency: plan.destination_meta.currency,
+        }
+      : null,
     it: items
       .slice()
       .sort((a, b) => a.day_index - b.day_index || a.sort_order - b.sort_order || (a.time || '99:99').localeCompare(b.time || '99:99'))
@@ -140,6 +161,22 @@ function unpack(packed: PackedPlan, slug: string): { plan: Plan; items: PlanItem
     start_date: packed.s,
     end_date: packed.e,
     destination: packed.d ?? '',
+    /** 링크에 실린 목적지 메타 — 없으면 목적지 문자열로 다시 찾는다(옛 링크 호환). */
+    destination_meta: packed.dm
+      ? ({
+          ...(packed.dm as DestinationMeta),
+          city: packed.dm.city ?? '',
+          cityEn: packed.dm.cityEn ?? '',
+          country: packed.dm.country ?? '',
+          countryEn: packed.dm.countryEn ?? '',
+          cc: packed.dm.cc ?? '',
+          flag: packed.dm.flag ?? '',
+          lat: typeof packed.dm.lat === 'number' ? packed.dm.lat : 0,
+          lng: typeof packed.dm.lng === 'number' ? packed.dm.lng : 0,
+          tz: packed.dm.tz ?? '',
+          currency: packed.dm.currency ?? '',
+        } as DestinationMeta)
+      : null,
     memo: packed.m ?? '',
     emoji: packed.em || '📍',
     share_slug: slug,

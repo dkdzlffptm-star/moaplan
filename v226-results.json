@@ -1,0 +1,207 @@
+{
+ "version": "v22.6",
+ "base": "http://127.0.0.1:4227",
+ "at": "2026-12-05T05:05:35.811Z",
+ "total": 31,
+ "passed": 31,
+ "failed": 0,
+ "consoleErrors": [],
+ "shots": [
+  "/workspace/work/moaplan/v226_01_newplan_travel_chips.png",
+  "/workspace/work/moaplan/v226_02_split_no_budget.png",
+  "/workspace/work/moaplan/v226_03_mappicker_nearby_empty.png",
+  "/workspace/work/moaplan/v226_04_timeline_no_coords.png",
+  "/workspace/work/moaplan/v226_05_place_search_overseas.png",
+  "/workspace/work/moaplan/v226_06_destpicker_current.png",
+  "/workspace/work/moaplan/v226_07_share_guest.png",
+  "/workspace/work/moaplan/v226_08_domestic_nearby.png"
+ ],
+ "results": [
+  {
+   "area": "계정",
+   "name": "게스트 로그인·프로필 저장",
+   "ok": true,
+   "detail": "검증031914/v226031914"
+  },
+  {
+   "area": "해외 일정",
+   "name": "레이캬비크 검색 결과 선택",
+   "ok": true,
+   "detail": "🇮🇸 레이캬비크 아이슬란드 · ISK 전 세계"
+  },
+  {
+   "area": "해외 일정",
+   "name": "여행 종류로 자동 전환",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "area": "해외 일정",
+   "name": "제목 칩이 여행용(주말 여행·휴가)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "area": "해외 일정",
+   "name": "여행인데 일상 칩(데이트·가족 외식) 없음",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "area": "해외 일정",
+   "name": "일정 생성",
+   "ok": true,
+   "detail": "http://127.0.0.1:4227/#/plan/85aa81cd-a96f-4092-be99-6e77a3d65068"
+  },
+  {
+   "area": "예산",
+   "name": "만들자마자 '남은 예산 80만원' 없음",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "area": "예산",
+   "name": "정산 탭에 '목표 예산 없음'",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "area": "예산",
+   "name": "정산 탭에 '예산 설정' 버튼",
+   "ok": true,
+   "detail": "예산 설정"
+  },
+  {
+   "area": "지도 추천",
+   "name": "레이캬비크에서 파리 에펠탑이 뜨지 않음",
+   "ok": true,
+   "detail": "주변 추천 스팟 이 근처에 미리 담아 둔 추천 스팟은 없어요. 지도를 눌러 원하는 위치를 직접 골라 주세요."
+  },
+  {
+   "area": "지도 추천",
+   "name": "추천 스팟이 없으면 안내 문구",
+   "ok": true,
+   "detail": "주변 추천 스팟 이 근처에 미리 담아 둔 추천 스팟은 없어요. 지도를 눌러 원하는 위치를 직접 골라 주세요."
+  },
+  {
+   "area": "지도 추천",
+   "name": "검색 힌트가 현지 기준",
+   "ok": true,
+   "detail": "현지 장소·주소 검색 (예: 하르파, Blue Lagoon)"
+  },
+  {
+   "area": "주소",
+   "name": "카드에 위경도(64.14…)가 주소로 찍히지 않음",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "area": "동선",
+   "name": "장소 1곳이면 '총 0m' 대신 '장소 1곳'",
+   "ok": true,
+   "detail": "장소 1곳"
+  },
+  {
+   "area": "장소 검색",
+   "name": "해외 일정은 '이 여행지에서 찾기'",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "area": "장소 검색",
+   "name": "자주 찾는 국내 기본값(성수·오사카·제주) 없음",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "area": "장소 검색",
+   "name": "현지어·영문 힌트",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "area": "지출",
+   "name": "'난바 호텔 2박' 예시가 사라지고 중립 문구",
+   "ok": true,
+   "detail": "예) 숙소, 현지 식당, 투어비"
+  },
+  {
+   "area": "목적지 변경",
+   "name": "현재 목적지면 '지금 목적지예요' + 비활성",
+   "ok": true,
+   "detail": "지금 목적지예요 / disabled=true"
+  },
+  {
+   "area": "목적지 변경",
+   "name": "다른 도시를 고르면 다시 설정 가능",
+   "ok": true,
+   "detail": "도쿄로 설정 / disabled=false"
+  },
+  {
+   "area": "공유",
+   "name": "초대 링크 생성",
+   "ok": true,
+   "detail": "http://127.0.0.1:4227/#/s/reikyabikeu-031914-zrsx"
+  },
+  {
+   "area": "공유 미리보기",
+   "name": "현지 시각 배지 표시",
+   "ok": true,
+   "detail": "레이캬비크 현지 05:05 · 한국보다 9시간 느림"
+  },
+  {
+   "area": "공유 미리보기",
+   "name": "현지 시각이 Atlantic/Reykjavik(05:05)",
+   "ok": true,
+   "detail": "레이캬비크 현지 05:05 · 한국보다 9시간 느림"
+  },
+  {
+   "area": "공유 미리보기",
+   "name": "한국보다 9시간 느림 표기",
+   "ok": true,
+   "detail": "레이캬비크 현지 05:05 · 한국보다 9시간 느림"
+  },
+  {
+   "area": "공유 미리보기",
+   "name": "통화 ISK·환율 표시",
+   "ok": true,
+   "detail": "통화 ISK · 1 ISK = 9.8원"
+  },
+  {
+   "area": "공유 미리보기",
+   "name": "아래 시간이 현지 시각이라는 안내",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "area": "공유 미리보기",
+   "name": "첫 화면에 일정(Day)이 보이고 참여 폼은 아래",
+   "ok": true,
+   "detail": "day.y=287.4375 join.y=546.0625"
+  },
+  {
+   "area": "공유 미리보기",
+   "name": "일정 장소 카드가 첫 화면에 보임",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "area": "국내 회귀",
+   "name": "국내 일정에서는 주변 추천 스팟이 그대로",
+   "ok": true,
+   "detail": "주변 추천 스팟 📸 익선동 한옥거리 📸 경복궁 🍜 광장시장 ☕ 한남동 카페거리 ☕ 연남동 책바 거리"
+  },
+  {
+   "area": "레이아웃",
+   "name": "390px 가로 스크롤 없음",
+   "ok": true,
+   "detail": "overflow=0px"
+  },
+  {
+   "area": "콘솔",
+   "name": "콘솔 오류 0",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}
