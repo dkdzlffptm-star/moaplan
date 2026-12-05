@@ -1,0 +1,250 @@
+{
+ "base": "https://dkdzlffptm-star.github.io/moaplan",
+ "total": 33,
+ "passed": 33,
+ "failed": 0,
+ "shots": [
+  "/workspace/work/moaplan/v222_01_hawaii_local_time.png",
+  "/workspace/work/moaplan/v222_02_timeline_now.png",
+  "/workspace/work/moaplan/v222_03_flight_timezone.png",
+  "/workspace/work/moaplan/v222_04_flight_next_day.png",
+  "/workspace/work/moaplan/v222_05_home_dday.png",
+  "/workspace/work/moaplan/v222_06_domestic_no_badge.png",
+  "/workspace/work/moaplan/v222_07_offline_pack_timezone.png",
+  "/workspace/work/moaplan/v222_08_final_home.png"
+ ],
+ "consoleErrors": [],
+ "results": [
+  {
+   "area": "계정",
+   "name": "게스트 A 로그인·프로필 저장",
+   "ok": true,
+   "paid": "common",
+   "detail": "현지A866508/tz866508"
+  },
+  {
+   "area": "해외 일정",
+   "name": "하와이 일정 생성·열림",
+   "ok": true,
+   "paid": "common",
+   "detail": "https://dkdzlffptm-star.github.io/moaplan/#/plan/acb1685c-8d4f-4917-9ac8-5aa22cf3a1a9"
+  },
+  {
+   "area": "해외 일정",
+   "name": "목적지가 미국 하와이",
+   "ok": true,
+   "paid": "common",
+   "detail": "dest=미국 하와이"
+  },
+  {
+   "area": "현지 시각",
+   "name": "해외 일정에 현지 시각 배지 표시",
+   "ok": true,
+   "paid": "common",
+   "detail": "하와이 현지 15:08 12.4 (금) · 한국보다 19시간 느림"
+  },
+  {
+   "area": "현지 시각",
+   "name": "배지에 도시(하와이)·현지 문구",
+   "ok": true,
+   "paid": "common",
+   "detail": "하와이 현지 15:08 12.4 (금) · 한국보다 19시간 느림"
+  },
+  {
+   "area": "현지 시각",
+   "name": "배지 시각이 호놀룰루 현재 시각",
+   "ok": true,
+   "paid": "common",
+   "detail": "하와이 현지 15:08 12.4 (금) · 한국보다 19시간 느림 · HST 15:08"
+  },
+  {
+   "area": "현지 시각",
+   "name": "시차 문구(한국보다 19시간 느림)",
+   "ok": true,
+   "paid": "common",
+   "detail": "하와이 현지 15:08 12.4 (금) · 한국보다 19시간 느림"
+  },
+  {
+   "area": "현지 시각",
+   "name": "현지 날짜가 기기 날짜와 다르면 날짜 표시",
+   "ok": true,
+   "paid": "common",
+   "detail": "12.4 · KST 2026-12-05"
+  },
+  {
+   "area": "현지 날짜",
+   "name": "오늘 Day 탭이 현지 날짜 기준(Day 1)",
+   "ok": true,
+   "paid": "common",
+   "detail": "day=1"
+  },
+  {
+   "area": "현지 날짜",
+   "name": "현지 오늘 Day가 자동 선택됨",
+   "ok": true,
+   "paid": "common",
+   "detail": "active=true"
+  },
+  {
+   "area": "현지 날짜",
+   "name": "기기(한국) 날짜 기준 Day 2가 아니라 Day 1",
+   "ok": true,
+   "paid": "common",
+   "detail": "KST=2026-12-05 HST=2026-12-04 · day2=false"
+  },
+  {
+   "area": "지금 상태",
+   "name": "현지 현재 시각 항목에 지금 배지",
+   "ok": true,
+   "paid": "common",
+   "detail": "하와이 현지 866508 12.4 (금) ~ 12.6 (일) · 2박 3일 미국 하와이 · 내 일정 지금 상태 여행 모드 하와이 현지 15:08 12.4 (금) · 한국보다 19시간 느림 미국 하와이 $ 1 USD = 1,380원 전체 3일 한눈에 D"
+  },
+  {
+   "area": "지금 상태",
+   "name": "지금 항목 카드 강조",
+   "ok": true,
+   "paid": "common",
+   "detail": ""
+  },
+  {
+   "area": "지금 상태",
+   "name": "다음 항목에 다음 배지",
+   "ok": true,
+   "paid": "common",
+   "detail": ""
+  },
+  {
+   "area": "지금 상태",
+   "name": "지난 항목은 흐리게",
+   "ok": true,
+   "paid": "common",
+   "detail": ""
+  },
+  {
+   "area": "항공편",
+   "name": "항공편 카드 1개 추가",
+   "ok": true,
+   "paid": "common",
+   "detail": ""
+  },
+  {
+   "area": "항공편",
+   "name": "출발·도착 공항 시간대 표시(UTC+9/UTC-8)",
+   "ok": true,
+   "paid": "common",
+   "detail": "출국편 OZ272 13:00UTC+9 ICN 인천 T1 비행 12시간 수하물 08:00UTC-8 SEA 시애틀 현지 시각 기준 · 출발·도착 공항 시간대(서머타임 포함)를 반영해요"
+  },
+  {
+   "area": "항공편",
+   "name": "ICN 13:00→SEA 08:00 은 다음 날 아님",
+   "ok": true,
+   "paid": "common",
+   "detail": "출국편 OZ272 13:00UTC+9 ICN 인천 T1 비행 12시간 수하물 08:00UTC-8 SEA 시애틀 현지 시각 기준 · 출발·도착 공항 시간대(서머타임 포함)를 반영해요"
+  },
+  {
+   "area": "항공편",
+   "name": "현지 시각 기준 안내",
+   "ok": true,
+   "paid": "common",
+   "detail": ""
+  },
+  {
+   "area": "항공편",
+   "name": "항공편 카드 2개",
+   "ok": true,
+   "paid": "common",
+   "detail": ""
+  },
+  {
+   "area": "항공편",
+   "name": "자정 넘는 도착에 +1일",
+   "ok": true,
+   "paid": "common",
+   "detail": "출국편 KE651 23:30UTC+9 ICN 인천 T2 비행 5시간 40분 수하물 +1일03:10UTC+7 BKK 방콕 현지 시각 기준 · 출발·도착 공항 시간대(서머타임 포함)를 반영해요"
+  },
+  {
+   "area": "항공편",
+   "name": "방콕 도착 UTC+7 표시",
+   "ok": true,
+   "paid": "common",
+   "detail": "출국편 KE651 23:30UTC+9 ICN 인천 T2 비행 5시간 40분 수하물 +1일03:10UTC+7 BKK 방콕 현지 시각 기준 · 출발·도착 공항 시간대(서머타임 포함)를 반영해요"
+  },
+  {
+   "area": "홈 D-day",
+   "name": "하와이 일정 카드 찾음",
+   "ok": true,
+   "paid": "common",
+   "detail": "D-Day 여행 다가오는 일정 ✈️ 하와이 현지 866508 12.4 (금) ~ 12.6 (일) · 2박 3일 · 미국 하와이 항목 7개"
+  },
+  {
+   "area": "홈 D-day",
+   "name": "현지 날짜 기준 D-Day",
+   "ok": true,
+   "paid": "common",
+   "detail": "D-Day 여행 다가오는 일정 ✈️ 하와이 현지 866508 12.4 (금) ~ 12.6 (일) · 2박 3일 · 미국 하와이 항목 7개"
+  },
+  {
+   "area": "홈 D-day",
+   "name": "기기 날짜 기준 여행 2일차가 아님",
+   "ok": true,
+   "paid": "common",
+   "detail": "D-Day 여행 다가오는 일정 ✈️ 하와이 현지 866508 12.4 (금) ~ 12.6 (일) · 2박 3일 · 미국 하와이 항목 7개"
+  },
+  {
+   "area": "국내 일정",
+   "name": "부산 일정 생성·열림",
+   "ok": true,
+   "paid": "common",
+   "detail": "https://dkdzlffptm-star.github.io/moaplan/#/plan/27de8fb6-d9da-4706-a7bb-d9b34cfae374"
+  },
+  {
+   "area": "국내 일정",
+   "name": "현지 시각 배지 없음",
+   "ok": true,
+   "paid": "common",
+   "detail": ""
+  },
+  {
+   "area": "국내 일정",
+   "name": "오늘 Day 탭 표시",
+   "ok": true,
+   "paid": "common",
+   "detail": "day=1"
+  },
+  {
+   "area": "오프라인 팩",
+   "name": "팩 상단에 현지 시간대 안내",
+   "ok": true,
+   "paid": "common",
+   "detail": "모든 시간은 여행지 현지 시각 기준이에요 · 하와이 · UTC-10"
+  },
+  {
+   "area": "오프라인 팩",
+   "name": "하와이 현지·UTC-10 표기",
+   "ok": true,
+   "paid": "common",
+   "detail": "모든 시간은 여행지 현지 시각 기준이에요 · 하와이 · UTC-10"
+  },
+  {
+   "area": "품질",
+   "name": "홈 390px 가로 스크롤 없음",
+   "ok": true,
+   "paid": "common",
+   "detail": ""
+  },
+  {
+   "area": "품질",
+   "name": "콘솔 치명 오류 0건",
+   "ok": true,
+   "paid": "common",
+   "detail": ""
+  },
+  {
+   "area": "정리",
+   "name": "테스트 게스트 계정 삭제",
+   "ok": true,
+   "paid": "common",
+   "detail": "204"
+  }
+ ]
+}
