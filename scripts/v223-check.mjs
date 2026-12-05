@@ -159,7 +159,21 @@ async function addPlace(target, query, opts = {}) {
     await closeSheets(target);
     return { added: false, results: 0 };
   }
-  await target.getByTestId('place-remote-result').nth(opts.index ?? 0).click({ timeout: 15000 });
+  const rows = target.getByTestId('place-remote-result');
+  const results = await rows.count();
+  // 검색 결과 1번이 국내 동명 업소일 수 있다 — 해외 장소를 기대하는 검사는 나라·도시가 보이는 결과를 고른다.
+  let pickIndex = opts.index ?? 0;
+  if (opts.prefer) {
+    for (let i = 0; i < results; i += 1) {
+      const text = await rows.nth(i).innerText().catch(() => '');
+      if (opts.prefer.test(text)) {
+        pickIndex = i;
+        break;
+      }
+    }
+  }
+  const chosenText = (await rows.nth(pickIndex).innerText().catch(() => '')).replace(/\s+/g, ' ');
+  await rows.nth(pickIndex).click({ timeout: 15000 });
   await wait(target, 1200);
   if (opts.time) {
     if (!(await target.locator('#place-time').count())) {
@@ -172,7 +186,7 @@ async function addPlace(target, query, opts = {}) {
   await wait(target, 2000);
   await closeSheets(target);
   await wait(target, 900);
-  return { added: true, results: found };
+  return { added: true, results: found, chosen: chosenText, pickIndex };
 }
 
 const tzParts = (tz) => {
@@ -376,12 +390,30 @@ async function main() {
     await shot(pageA, '06_cleared');
 
     // ===================================================================
+    // 2b. 국내 도시 선택 — 원화·카카오맵·현지 배지 없음
+    // ===================================================================
+    await pageA.getByTestId('plan-destination-open').click({ timeout: 15000 });
+    await wait(pageA, 800);
+    await pageA.getByTestId('destpicker-scope-domestic').click({ timeout: 12000 });
+    await wait(pageA, 500);
+    await pageA.getByTestId('destpicker-busan').click({ timeout: 12000 });
+    await wait(pageA, 600);
+    const domPreview = (await pageA.getByTestId('destpicker-preview').innerText().catch(() => '')).replace(/\s+/g, ' ');
+    rec('국내 도시', '국내 미리보기(카카오맵·원화)', /부산/.test(domPreview) && /카카오맵|원화/.test(domPreview), domPreview);
+    await pageA.getByTestId('destpicker-submit').click({ timeout: 15000 });
+    await wait(pageA, 2000);
+    rec('국내 도시', '목적지 부산 저장', (await destOf(pageA)) === '부산', `dest=${await destOf(pageA)}`);
+    rec('국내 도시', '통화 KRW', (await currencyOf(pageA)) === 'KRW', `currency=${await currencyOf(pageA)}`);
+    rec('국내 도시', '현지 시각 배지 없음', (await pageA.getByTestId('plan-local-time').count()) === 0, '');
+    await shot(pageA, '06b_domestic_busan');
+
+    // ===================================================================
     // 3. 미정 일정 + 해외 장소 → 자동 제안 배너 → 1탭 적용
     // ===================================================================
     const planB = await createPlanNoDest(pageA, `자동제안 ${stamp}`);
     rec('자동 제안', '목적지 미정 일정 생성', planB && (await destOf(pageA)) === '', `dest=${await destOf(pageA)}`);
-    const added = await addPlace(pageA, '도톤보리', { time: '18:00' });
-    rec('자동 제안', '해외 장소(도톤보리) 추가', added.added, `결과 ${added.results}건`);
+    const added = await addPlace(pageA, '오사카 도톤보리', { time: '18:00', prefer: /일본|Japan|오사카|Osaka/ });
+    rec('자동 제안', '해외 장소(도톤보리) 추가', added.added, `결과 ${added.results}건 · 고른 결과 #${added.pickIndex}: ${added.chosen}`);
     const bar = pageA.getByTestId('dest-suggest-bar');
     const barText = (await bar.innerText().catch(() => '')).replace(/\s+/g, ' ');
     rec('자동 제안', '제안 배너 표시', (await bar.count()) === 1, barText);
@@ -404,7 +436,7 @@ async function main() {
     // ===================================================================
     const planC = await createPlanNoDest(pageA, `닫기기억 ${stamp}`);
     rec('닫기 기억', '목적지 미정 일정 생성', planC, '');
-    await addPlace(pageA, '왓아룬', { time: '10:00' });
+    await addPlace(pageA, '왓아룬', { time: '10:00', prefer: /태국|Thailand|방콕|Bangkok/ });
     const bar2 = pageA.getByTestId('dest-suggest-bar');
     const barText2 = (await bar2.innerText().catch(() => '')).replace(/\s+/g, ' ');
     rec('닫기 기억', '방콕 장소로 제안 배너', (await bar2.count()) === 1 && /방콕/.test(barText2), barText2);
@@ -418,8 +450,8 @@ async function main() {
 
     const planD = await createPlanNoDest(pageA, `국내장소 ${stamp}`);
     rec('국내 장소', '목적지 미정 일정 생성', planD, '');
-    const dom = await addPlace(pageA, '광장시장', { time: '12:00' });
-    rec('국내 장소', '국내 장소 추가', dom.added, `결과 ${dom.results}건`);
+    const dom = await addPlace(pageA, '광장시장', { time: '12:00', prefer: /서울|대한민국|Korea/ });
+    rec('국내 장소', '국내 장소 추가', dom.added, `결과 ${dom.results}건 · 고른 결과 #${dom.pickIndex}: ${dom.chosen}`);
     rec('국내 장소', '국내 장소에는 제안 배너 없음', (await pageA.getByTestId('dest-suggest-bar').count()) === 0, '');
     rec('국내 장소', '목적지는 미정 그대로', (await destOf(pageA)) === '', `dest=${await destOf(pageA)}`);
     await shot(pageA, '09_domestic_no_banner');

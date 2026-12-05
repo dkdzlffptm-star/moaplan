@@ -37,7 +37,7 @@ v22.2에서 해외여행 현지 시간대(도시별 IANA 시간대)를 넣었지
 | 6 | 추정 규칙 | ① 좌표가 대한민국 밖이고 사전 도시 150km 이내면 그 도시 ② 주소 → 현지 주소 → 장소명 순서로 도시·나라·별칭 사전(`data/destinations.ts`) ③ 주소가 여럿 섞이면 **주소에 먼저 나오는** 이름(`firstDestinationInText`) — '일본 오사카시 주오구 도톤보리' → 오사카, '파리 에펠탑' → 파리, '미국 워싱턴주 시애틀'(좌표 동반) → 시애틀. **국내 장소에는 배너를 띄우지 않는다** |
 | 7 | 버전 | `0.7.3 (v22.3)` |
 
-- 검증: `scripts/v223-unit-entry.ts` **81/81**(주소·좌표·별칭·국내/해외 경계·다수결·닫기 기억·저장 패치·시간대 연동·샘플 장소 64곳 대조), `scripts/v223-check.mjs` 로컬 390×844 UI **50/50**.
+- 검증: `scripts/v223-unit-entry.ts` **81/81**(주소·좌표·별칭·국내/해외 경계·다수결·닫기 기억·저장 패치·시간대 연동·샘플 장소 64곳 대조), `scripts/v223-check.mjs` 라이브 390×844 UI **54/54**(로컬도 54/54). 회귀: v22.2 UI 33/33(로컬·라이브), v22.0 29/29(로컬).
 - 새 파일: `src/lib/destinationGuess.ts`, `src/components/plan/DestinationPickerSheet.tsx`, `src/components/plan/DestinationSuggestBar.tsx`, `src/components/plan/DestinationChooser.tsx`.
 - 대표 화면: `v223_01_empty_destination.png`, `v223_03_picker_bangkok.png`, `v223_04_applied_bangkok.png`, `v223_07_suggest_banner.png`, `v223_08_suggest_applied.png`.
 - 테스트 게스트 계정은 전부 삭제하고 보호 계정 `박성우`·`게스트(moa6e6744d)` 2개만 남겼다.
