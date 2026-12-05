@@ -1,7 +1,7 @@
 {
  "version": "v22.7",
  "base": "https://dkdzlffptm-star.github.io/moaplan",
- "ran_at": "2026-12-05T07:58:13.396Z",
+ "ran_at": "2026-12-05T09:18:26.788Z",
  "total": 28,
  "passed": 28,
  "failed": 0,
@@ -20,7 +20,7 @@
    "area": "계정",
    "name": "게스트 로그인·프로필 저장",
    "ok": true,
-   "detail": "검증351858/v227351858"
+   "detail": "검증149894/v227149894"
   },
   {
    "area": "새 일정",
@@ -92,7 +92,7 @@
    "area": "일정 생성",
    "name": "항공편과 함께 일정 생성",
    "ok": true,
-   "detail": "https://dkdzlffptm-star.github.io/moaplan/#/plan/fae6e114-c669-4e20-8561-1a0444375c53"
+   "detail": "https://dkdzlffptm-star.github.io/moaplan/#/plan/661f34a9-b3ee-43fb-bf4c-2ae81ebf447d"
   },
   {
    "area": "일정 생성",
