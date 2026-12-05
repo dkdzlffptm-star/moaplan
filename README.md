@@ -7,7 +7,8 @@
 - 앱 이름: `모아플랜`
 - **웹에서 바로 체험**: <https://dkdzlffptm-star.github.io/moaplan/> (GitHub Pages 배포본)
 - 기술: React 18 + Vite + TypeScript + Tailwind CSS + dnd-kit + Supabase + Capacitor 8
-- 지금 상태: **v22.1 — 전 기능 정밀 379건 테스트·유료(여행 패스) 관점 보완: 패스 기간이 실제로 끝나고, 계정에 붙어 기기를 바꿔도 복원되며, 오프라인 팩이 낡으면 알려 준다** (2026-12-05, `0.7.1`). v22.0의 중복·불필요 기능 정리와 ASCII 공유 링크, v21.7 보관함 지역 검색, v21.6 전체 화면 지도, v21.5 카카오맵 확대는 그대로. 제목 자동 채움, 항공 일정의 대안 제거, 장거리 구간 표기, 공유 시트 위계, 보관함 여행지 힌트. v21.7의 보관함 지역 검색, v21.6의 전체 화면 지도, v21.5의 카카오맵 확대·장소명 설명 시트, v20의 도구 시트·장소 실제 사진·3단계 가이드는 그대로. Supabase 프로젝트 `moaplan`(`bjoecnlkgytzybbjbfaj`, 서울 `ap-northeast-2`, 무료 플랜)에 `schema.sql`(테이블 7개·RLS 27정책·RPC 4종)과 v9.1~v9.5 마이그레이션을 적용했고, **익명(게스트) 로그인 활성화**, Edge Function 4종(`generate-plan`·`plan-b`·`scan-receipt`·`parse-map-link`)을 배포했습니다. 출시 전 남은 일은 **Google/Kakao/Apple OAuth 설정, Play 인앱 결제(RevenueCat), 포토북 Storage 이전**입니다.
+- 지금 상태: **v22.2 — 해외여행 현지 시간대: 여행지 현지 시각 배지, 현지 날짜 기준 Day·D-day·지금/다음 일정, 공항 시간대를 반영한 항공편 시차·+1일, 오프라인 팩 현지 시각 안내** (2026-12-05, `0.7.2`). v22.1의 여행 패스 기간·계정 복원·오프라인 팩 최신화 안내, v22.0의 기능 정리, v21.7 보관함 지역 검색은 그대로다.
+- 서버: Supabase 프로젝트 `moaplan`(`bjoecnlkgytzybbjbfaj`, 서울 `ap-northeast-2`, 무료 플랜)에 `schema.sql`(테이블 7개·RLS 27정책·RPC 4종)과 v9.1~v9.5 마이그레이션을 적용했고, **익명(게스트) 로그인 활성화**, Edge Function 6종(`generate-plan`·`plan-b`·`scan-receipt`·`parse-map-link`·`resolve-place-query`·`resolve-place-photo`)을 배포했습니다. 출시 전 남은 일은 **Google/Kakao/Apple OAuth 설정, Play 인앱 결제(RevenueCat), 포토북 Storage 이전**입니다.
 - 최신 제미나이 개선사항 정리: [`GEMINI_UPDATES.md`](GEMINI_UPDATES.md)
 
 | 홈 | 타임라인 | N빵 정산 |
@@ -17,6 +18,29 @@
 | AI 코스 생성 | 공유 웹 뷰 | PRO 요금제 |
 | --- | --- | --- |
 | ![AI](preview_ai_result.png) | ![공유](preview_share.png) | ![PRO](preview_pro.png) |
+
+---
+
+## v22.2 · 해외여행 현지 시간대 (2026-12-05, `0.7.2`)
+
+사용자 요청: "그리고 해외여행시 시간은 현지시간으로 맞춰주겠니?"
+
+일정에 적는 `14:00` 은 기기 시간이 아니라 **여행지 현지 시각**이다. 기기가 한국(KST)에 있어도 파리·뉴욕·호놀룰루 일정의 오늘 날짜와 지금 진행 항목을 현지 시계로 판정한다. 서머타임(DST)은 `Intl` 이 날짜별로 자동 계산한다.
+
+| # | 고친 것 | 내용 |
+| --- | --- | --- |
+| 1 | 목적지 시간대 사전 | 74개 해외 도시 + 16개 국내 도시에 IANA 시간대(`Asia/Tokyo`, `Europe/Paris`, `America/Los_Angeles`, `Pacific/Honolulu` …). 사전에 없는 도시는 나라 기본 시간대로 보완 |
+| 2 | 현지 시각 배지 | 해외 일정 상단에 `하와이 현지 14:20 · 12.4 (금) · 한국보다 19시간 느림` 처럼 현지 시각·날짜·시차를 표시. 30초마다 갱신 |
+| 3 | 현지 날짜 기준 판정 | Day 탭 `오늘` 표시·자동 선택, 홈 D-day(`D-Day`/`여행 N일차`), 종료 판정을 여행지 현지 날짜로 |
+| 4 | 지금/다음 일정 | 현지 오늘 타임라인에서 지난 항목은 흐리게, 진행 중 항목은 `● 지금`, 바로 다음은 `다음` 배지 |
+| 5 | 항공편 시차 | 출발·도착 공항 시간대(`UTC+9 → UTC-8`)와 `+1일` 도착 표시. `ICN 13:00 → SEA 08:00` 같은 편이 다음 날로 밀리던 판정 수정, 공항 일정은 실제 순간 순서로 정렬 |
+| 6 | 오프라인 팩 | 팩 상단과 HTML에 `모든 시간은 여행지 현지 시각 기준 · 하와이 · UTC-10` 안내 |
+| 7 | 기타 | `'Vietnam Da Lat'` 이 로스앤젤레스(LA)로 둔갑하던 짧은 영문 별칭 오검색 수정, AI 코스의 `today` 를 UTC가 아닌 기기 날짜로 |
+
+- 검증: `scripts/v222-unit-entry.ts` **365/365**(시차·서머타임·자정 넘김·항공편 날짜·지금 판정), `scripts/v222-check.mjs` 라이브 UI **33/33**.
+- 회귀: v22.1 정밀 UI 119/120(나머지 1건은 버전 표기 기대값 `0.7.1` → `0.7.2` 의도된 변경), v22.0 29/29, 기존 `verify:ui`·`verify:qa`는 변경 전 v22.1에서도 같은 환경 실패(지도 데모 키 한도·가이드 오버레이)임을 대조 확인.
+- 대표 화면: `v222_01_hawaii_local_time.png`, `v222_02_timeline_now.png`, `v222_04_flight_next_day.png`, `v222_05_home_dday.png`, `v222_07_offline_pack_timezone.png`.
+- 테스트 게스트 계정은 전부 삭제하고 보호 계정 `박성우`·`게스트(moa6e6744d)` 2개만 남겼다.
 
 ---
 

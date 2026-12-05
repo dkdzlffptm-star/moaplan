@@ -45,6 +45,9 @@ import { hasTime } from '../../lib/itemOrder';
 import { coordOf, distanceLabel, haversineKm, isClosedOnDay, weekdayKo } from '../../lib/geo';
 import { directionsUrl } from '../../lib/mapLinks';
 import { getLang, t, tr, useLang } from '../../lib/i18n';
+import { useLocalClock } from '../../hooks/useLocalClock';
+import { planTimezone, planTodayDayIndex, zonedMinutes } from '../../lib/timezone';
+import { timelineNowStates, type ItemNowState } from '../../lib/nowState';
 import { RouteMap } from './RouteMap';
 import { FlightCards, PinnedInfoCard } from './FlightCards';
 import { PollCards } from './PollCard';
@@ -118,6 +121,7 @@ function SortableItem({
   sortable = true,
   commentCount = 0,
   totalDays = 1,
+  nowState,
 }: {
   plan: Plan;
   item: PlanItem;
@@ -131,6 +135,8 @@ function SortableItem({
   /** 이 항목의 한 줄 코멘트 수 (💬 뱃지) */
   commentCount?: number;
   totalDays?: number;
+  /** 현지 오늘일 때만 넘어온다 — 지남·지금·다음 */
+  nowState?: ItemNowState;
 }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: item.id,
@@ -154,7 +160,9 @@ function SortableItem({
       <div className="w-[40px] shrink-0 pr-1.5 pt-3.5 text-right">
         {timed ? (
           <span
-            className="tabular-nums tracking-tight text-[12px] font-extrabold text-ink"
+            className={`tabular-nums tracking-tight text-[12px] font-extrabold ${
+              nowState === 'now' ? 'text-brand' : nowState === 'past' ? 'text-ink-faint' : 'text-ink'
+            }`}
             data-testid="item-time"
           >
             {item.time}
@@ -191,8 +199,10 @@ function SortableItem({
           simpleMemo
             ? 'border border-[#F0E6D2] border-l-[3px] border-l-[#D9B979] bg-[#FFFDF6]'
             : 'bg-white'
-        } ${isDragging ? 'ring-2 ring-brand/40 shadow-lg' : ''}`}
+        } ${nowState === 'now' ? 'ring-2 ring-brand/60 shadow-md' : nowState === 'past' ? 'opacity-55' : ''} ${isDragging ? 'ring-2 ring-brand/40 shadow-lg' : ''}`}
         data-memo={simpleMemo ? 'true' : undefined}
+        data-now-state={nowState}
+        data-testid={nowState === 'now' ? 'item-now' : nowState === 'past' ? 'item-past' : undefined}
       >
         <div className="flex flex-wrap items-center gap-0.5">
           <button
@@ -222,6 +232,16 @@ function SortableItem({
           {!timed && !simpleMemo && (
             <span className="chip bg-[#FFF6E5] text-[10px] text-[#9A6A00]" data-testid="item-time-badge">
               🕒 {tr('시간 미정', 'Time TBD')}
+            </span>
+          )}
+          {nowState === 'now' && (
+            <span className="chip bg-brand text-[10px] font-extrabold text-white" data-testid="item-now-badge">
+              ● {tr('지금', 'Now')}
+            </span>
+          )}
+          {nowState === 'next' && (
+            <span className="chip bg-[#EEF5FF] text-[10px] font-bold text-brand" data-testid="item-next-badge">
+              {tr('다음', 'Next')}
             </span>
           )}
           {commentCount > 0 && (
@@ -425,6 +445,7 @@ export function TimelineTab({
   onOpenBudget,
   commentCounts = {},
   actions,
+  dayNumber,
 }: {
   plan: Plan;
   items: PlanItem[];
@@ -455,6 +476,8 @@ export function TimelineTab({
   /** 항목 id → 코멘트 수 */
   commentCounts?: Record<string, number>;
   actions: TimelineActions;
+  /** 보고 있는 Day 번호 — 항목이 없는 날에도 '오늘' 판정을 하려면 필요하다. */
+  dayNumber?: number;
 }) {
   useLang();
   const [local, setLocal] = useState<PlanItem[]>(items);
@@ -511,6 +534,18 @@ export function TimelineTab({
   };
 
   const dayIndex = local[0]?.day_index ?? 1;
+
+  // 현지 오늘 타임라인에서만 '지난·지금·다음'을 표시한다.
+  // 일정의 14:00 은 여행지 현지 시각이므로 기기 시간이 아니라 현지 시계로 판정한다.
+  const clock = useLocalClock(30_000);
+  const tz = planTimezone(plan);
+  const todayDay = planTodayDayIndex(plan, clock);
+  const viewingDay = dayNumber ?? dayIndex;
+  const isLocalToday = todayDay === viewingDay;
+  const nowStates = useMemo(() => {
+    if (!isLocalToday) return {} as Record<string, ItemNowState>;
+    return timelineNowStates(local, zonedMinutes(clock, tz));
+  }, [isLocalToday, local, clock, tz]);
 
   return (
     <div className="space-y-3 pb-4" data-tour="timeline">
@@ -710,6 +745,7 @@ export function TimelineTab({
                   sortable={false}
                   commentCount={commentCounts[item.id] ?? 0}
                   totalDays={days ?? 1}
+                  nowState={nowStates[item.id]}
                 />
               ))}
             </div>
@@ -732,6 +768,7 @@ export function TimelineTab({
                         actions={actions}
                         commentCount={commentCounts[item.id] ?? 0}
                         totalDays={days ?? 1}
+                        nowState={nowStates[item.id]}
                       />
                       {next && !isSimpleMemo(item) && !nextSimple && !(item.flight_id && item.flight_id === next.flight_id) && (
                         <div

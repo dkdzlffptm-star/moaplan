@@ -1,4 +1,5 @@
 import { generatePlanLocal, type GenerateOptions } from '../lib/ai';
+import { todayISO } from '../lib/date';
 import type { GeneratedItem, GeneratedPlan, ItemCategory, PlanKind } from '../types';
 import { supabase } from './supabaseClient';
 
@@ -60,7 +61,7 @@ export async function generatePlan(request: AiRequest): Promise<GeneratedPlan> {
           text: request.text,
           kind: request.kind,
           days: request.days,
-          today: new Date().toISOString().slice(0, 10),
+          today: todayISO(),
         },
       });
       if (!error) return { ...normalize(data, fallback), source: 'gemini' };

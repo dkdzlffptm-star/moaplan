@@ -4,6 +4,7 @@ import {
   AtSign,
   CalendarDays,
   ChevronLeft,
+  Clock,
   CircleHelp,
   CloudDownload,
   Copy,
@@ -63,6 +64,16 @@ import { db, dataMode } from '../../services/db';
 import { supabase } from '../../services/supabaseClient';
 import { normalizePlan } from '../../services/supabaseBackend';
 import { addDays, dayCount, formatRange, formatShort } from '../../lib/date';
+import { useLocalClock } from '../../hooks/useLocalClock';
+import {
+  destinationCityLabel,
+  isOverseasPlan,
+  localTimeHHMM,
+  localTodayISO,
+  offsetDiffLabel,
+  planTimezone,
+  planTodayDayIndex,
+} from '../../lib/timezone';
 import { addMinutes, copyText } from '../../lib/format';
 import { compareDayItems, hasTime, timeText } from '../../lib/itemOrder';
 import { pollWinner } from '../../lib/polls';
@@ -75,7 +86,7 @@ import {
   saveOfflinePack,
   type OfflinePack,
 } from '../../lib/offlinePack';
-import { t, useLang, useTranslate } from '../../lib/i18n';
+import { getLang, t, useLang, useTranslate } from '../../lib/i18n';
 import { GUEST_TO_LIVE, liveStatusOf, nextLiveState, type LivePerson } from '../../lib/liveStatus';
 import { isGroupSize, toRosterPeople } from '../../lib/group';
 import type {
@@ -93,7 +104,7 @@ import type {
   Voucher,
 } from '../../types';
 import type { PlanPatch } from '../../services/types';
-import { flightNeedsAirportItems, isAutoAirportItem, toNewPlanItem } from '../../lib/airports';
+import { chronologicalDayOrder, flightNeedsAirportItems, isAutoAirportItem, toNewPlanItem } from '../../lib/airports';
 
 type SubTab = 'timeline' | 'checklist' | 'split' | 'photobook';
 
@@ -166,6 +177,12 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
   /** 실행 취소 때 현재 Day를 콜백 밖에서 비교하려고 최신 값을 들고 있는다. */
   const dayRef = useRef(day);
   dayRef.current = day;
+  /** 사용자가 Day 탭을 직접 골랐으면 '오늘 Day' 자동 이동을 하지 않는다. */
+  const dayTouched = useRef(false);
+  const autoDayKey = useRef<string | null>(null);
+  const clock = useLocalClock(30_000);
+  const planTz = planTimezone(plan);
+  const planToday = plan ? localTodayISO(planTz, clock) : '';
   const [subTab, setSubTab] = useState<SubTab>('timeline');
   /** Day 탭 줄이 가로로 넘칠 때 오른쪽에 "더 있음" 페이드를 보여 주기 위한 상태 */
   const dayStripRef = useRef<HTMLDivElement | null>(null);
@@ -429,6 +446,19 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
     if (plan && day > days) setDay(days);
   }, [plan, day, days]);
 
+  // 해외 일정은 여행지 현지 날짜의 Day를 처음에 펼친다 — 기기가 한국이어도 파리의 '오늘'을 본다.
+  // (사용자가 Day 탭을 직접 누른 뒤에는 건드리지 않는다.)
+  useEffect(() => {
+    if (!plan || dayTouched.current) return;
+    const todayIndex = planTodayDayIndex(plan, clock);
+    const key = `${plan.id}|${plan.destination}|${planToday}|${todayIndex}`;
+    if (autoDayKey.current === key) return;
+    autoDayKey.current = key;
+    if (todayIndex && todayIndex >= 1 && todayIndex <= dayCount(plan.start_date, plan.end_date)) {
+      setDay(todayIndex);
+    }
+  }, [plan, planToday, clock]);
+
   // Day 탭 줄의 가로 넘침 여부를 다시 잰다(일차 수·탭·화면 폭이 바뀔 때).
   // 일정 데이터·폰트가 늦게 도착해 폭이 바뀌는 경우가 있어 레이아웃 변화도 감시한다.
   useEffect(() => {
@@ -567,6 +597,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
     if (added.length === 0) return;
     let list = items;
     const inserted: string[] = [];
+    const insertedIds: string[] = [];
     for (const flight of added) {
       const rows = flightNeedsAirportItems(plan, list, flight);
       for (const row of rows) {
@@ -574,12 +605,27 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
           const created = await db.addItem(plan.id, toNewPlanItem(row));
           list = [...list, created];
           inserted.push(row.title);
+          insertedIds.push(created.id);
         } catch {
           /* 공항을 못 찾는 등 한 건이 실패해도 항공편 카드 저장은 유지한다 */
         }
       }
     }
     if (inserted.length > 0) {
+      // 공항 일정은 출발지·도착지 시간대가 달라 시계 숫자만으로는 순서가 뒤집힌다
+      // ('인천 13:00 출발' 뒤에 '시애틀 08:00 도착'이 와야 한다). 실제 순간 순서로 다시 놓는다.
+      try {
+        const updatedPlan: Plan = { ...plan, flights };
+        const affectedDays = new Set(
+          list.filter((item) => insertedIds.includes(item.id)).map((item) => item.day_index),
+        );
+        for (const dayIndex of affectedDays) {
+          const ordered = chronologicalDayOrder(updatedPlan, list, dayIndex);
+          await db.reorderItems(plan.id, dayIndex, ordered);
+        }
+      } catch {
+        /* 순서 재배치는 실패해도 공항 일정 자체는 남긴다 */
+      }
       await load();
       toast.show(
         tr(
@@ -1604,6 +1650,24 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
             </label>
           </div>
         </div>
+
+        {/* 해외 일정: 지금 여행지가 몇 시인지 — 타임라인의 모든 시간이 현지 시각 기준임을 알린다. */}
+        {isOverseasPlan(plan) && (
+          <div
+            className="mt-1 flex items-center gap-1.5 rounded-full bg-[#F2F7FF] px-2.5 py-1 text-[11px] text-ink-soft"
+            data-testid="plan-local-time"
+            title={`${planTz} · ${destinationCityLabel(plan.destination)}`}
+          >
+            <Clock size={11} className="shrink-0 text-brand" />
+            <span className="font-extrabold text-ink" data-testid="plan-local-time-value">
+              {destinationCityLabel(plan.destination)} {tr('현지', 'local')} {localTimeHHMM(planTz, clock)}
+            </span>
+            {planToday !== localTodayISO(undefined, clock) && (
+              <span className="tnum text-ink-faint">{formatShort(planToday)}</span>
+            )}
+            <span className="truncate text-ink-faint">· {offsetDiffLabel(planTz, getLang(), clock)}</span>
+          </div>
+        )}
       </header>
 
       {plan.travel_mode && (
@@ -1647,16 +1711,20 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
               key={d}
               type="button"
               onClick={() => {
+                dayTouched.current = true;
                 setDay(d);
                 setAllDays(false);
               }}
               className={`flex min-h-[44px] shrink-0 flex-col items-center justify-center rounded-box border px-3 transition-colors ${
                 active ? 'border-ink bg-ink text-white' : 'border-hairline bg-white text-ink-soft'
               }`}
+              data-testid={addDays(plan.start_date, d - 1) === planToday ? 'day-tab-today' : undefined}
+              data-day={d}
+              data-active={active ? 'true' : 'false'}
             >
               <span className="text-[12.5px] font-extrabold leading-tight">Day {d}</span>
               <span className={`tnum text-[9.5px] ${active ? 'text-white/60' : 'text-ink-faint'}`}>
-                {formatShort(addDays(plan.start_date, d - 1))} · {count}
+                {addDays(plan.start_date, d - 1) === planToday ? tr('오늘', 'Today') : formatShort(addDays(plan.start_date, d - 1))} · {count}
               </span>
             </button>
           );
@@ -1725,6 +1793,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
             onFillCourse={() => setCourseFillOpen(true)}
             onReorder={reorder}
             commentCounts={commentCounts}
+            dayNumber={day}
             budget={plan.budget_krw || 0}
             spent={expenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0)}
             onOpenBudget={() => setSubTab('split')}

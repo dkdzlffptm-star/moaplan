@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { Copy, Plane, X } from 'lucide-react';
 import type { FlightCard, Plan } from '../../types';
 import { FLIGHT_PRESETS, QUICK_FLIGHTS, guessAirline } from '../../lib/flights';
+import { flightArrivalDayOffset, flightDurationMinutes, flightTimezones } from '../../lib/airports';
+import { formatMinutes, parseDurationMinutes, utcOffsetLabel, zonedDateTimeToInstant } from '../../lib/timezone';
 import { copyText, uid } from '../../lib/format';
 import { Sheet } from '../ui/Sheet';
 import { useToast } from '../ui/Toast';
@@ -44,8 +46,29 @@ export function FlightCards({
           + {tr('항공편 번호(예: KE723, OZ112)를 입력해 자동 등록하기', 'Enter a flight number (e.g. KE723) to add it')}
         </button>
       ) : (
-        flights.map((fl) => (
-          <div key={fl.id} className="rounded-2xl bg-gradient-to-r from-[#0B1220] to-[#132B52] p-3.5 text-white shadow-card">
+        flights.map((fl) => {
+          // 항공편 시각은 공항 현지 시각이다. 출발·도착 공항의 시간대를 함께 보여 주고,
+          // 시차 때문에 날짜가 넘어가는편(+1일)은 도착 시각 옆에 표시한다.
+          const zones = flightTimezones(fl);
+          const dayDelta = flightArrivalDayOffset(plan, fl);
+          // 귀국편은 여행 마지막 날, 나머지는 첫날 기준으로 그날의 서머타임까지 반영한다.
+          const flightDate = fl.leg === '귀국편' ? plan.end_date : plan.start_date;
+          const depInstant = zones && fl.dep_time
+            ? zonedDateTimeToInstant(flightDate, fl.dep_time, zones.dep)
+            : null;
+          const arrInstant = zones && fl.arr_time
+            ? zonedDateTimeToInstant(flightDate, fl.arr_time, zones.arr)
+            : null;
+          const computed = flightDurationMinutes(plan, fl);
+          const durationLabel = parseDurationMinutes(fl.duration) != null
+            ? tr(fl.duration, FLIGHT_DURATION_EN[fl.duration] ?? dataText(fl.duration))
+            : computed != null
+              ? tr(`비행 ${formatMinutes(computed)}`, `${formatMinutes(computed, 'en')} flight`)
+              : fl.duration
+                ? tr(fl.duration, FLIGHT_DURATION_EN[fl.duration] ?? dataText(fl.duration))
+                : tr('직항', 'Direct');
+          return (
+          <div key={fl.id} className="rounded-2xl bg-gradient-to-r from-[#0B1220] to-[#132B52] p-3.5 text-white shadow-card" data-testid="flight-card">
             <div className="mb-2 flex items-center justify-between">
               <div className="flex min-w-0 items-center gap-1.5">
                 <span className="shrink-0 rounded-full bg-brand-500/30 px-2 py-0.5 text-[10px] font-bold text-brand-100">
@@ -65,19 +88,43 @@ export function FlightCards({
             </div>
             <div className="flex items-center justify-between gap-2 rounded-xl bg-white/10 px-3 py-2">
               <div className="min-w-0">
-                <p className="text-[14px] font-extrabold">{fl.dep_time}</p>
+                <p className="text-[14px] font-extrabold" data-testid="flight-dep-time">
+                  {fl.dep_time}
+                  {zones && (
+                    <span className="ml-1 align-middle text-[9px] font-semibold text-white/55">
+                      {utcOffsetLabel(zones.dep, depInstant ?? undefined)}
+                    </span>
+                  )}
+                </p>
                 <p className="truncate text-[10.5px] text-white/70">{dataText(fl.dep_airport)}</p>
               </div>
               <div className="flex min-w-0 flex-1 flex-col items-center px-1">
-                <span className="text-[9.5px] text-brand-100">{fl.duration ? tr(fl.duration, FLIGHT_DURATION_EN[fl.duration] ?? dataText(fl.duration)) : tr('직항', 'Direct')}</span>
+                <span className="text-[9.5px] text-brand-100">{durationLabel}</span>
                 <span className="my-1 w-full border-t border-dashed border-brand-200/60" />
                 <span className="truncate text-[9.5px] text-white/70">{fl.baggage ? dataText(fl.baggage) : tr('수하물', 'Baggage')}</span>
               </div>
               <div className="min-w-0 text-right">
-                <p className="text-[14px] font-extrabold">{fl.arr_time}</p>
+                <p className="text-[14px] font-extrabold" data-testid="flight-arr-time">
+                  {dayDelta > 0 && (
+                    <span className="mr-1 rounded bg-white/20 px-1 py-0.5 align-middle text-[9px] font-bold text-white" data-testid="flight-arr-next-day">
+                      +{dayDelta}{tr('일', 'd')}
+                    </span>
+                  )}
+                  {fl.arr_time}
+                  {zones && (
+                    <span className="ml-1 align-middle text-[9px] font-semibold text-white/55">
+                      {utcOffsetLabel(zones.arr, arrInstant ?? undefined)}
+                    </span>
+                  )}
+                </p>
                 <p className="truncate text-[10.5px] text-white/70">{dataText(fl.arr_airport)}</p>
               </div>
             </div>
+            {zones && (
+              <p className="mt-1.5 text-[9px] leading-relaxed text-white/45" data-testid="flight-local-time-note">
+                {tr('현지 시각 기준 · 출발·도착 공항 시간대(서머타임 포함)를 반영해요', 'Local airport times · daylight saving included')}
+              </p>
+            )}
             <div className="mt-2 flex items-center justify-between gap-2 text-[10px] text-white/70">
               <div className="flex min-w-0 items-center gap-2.5">
                 {fl.gate && (
@@ -102,7 +149,8 @@ export function FlightCards({
               )}
             </div>
           </div>
-        ))
+          );
+        })
       )}
     </section>
   );

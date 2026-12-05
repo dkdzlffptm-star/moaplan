@@ -1,0 +1,2927 @@
+{
+ "total": 365,
+ "passed": 365,
+ "failed": 0,
+ "results": [
+  {
+   "id": "U-001",
+   "area": "날짜",
+   "name": "toISODate 로컬 날짜",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"2026-12-05\" expected=\"2026-12-05\""
+  },
+  {
+   "id": "U-002",
+   "area": "날짜",
+   "name": "parseISO 12월 31일",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=31 expected=31"
+  },
+  {
+   "id": "U-003",
+   "area": "날짜",
+   "name": "addDays 월말 넘김",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"2026-02-01\" expected=\"2026-02-01\""
+  },
+  {
+   "id": "U-004",
+   "area": "날짜",
+   "name": "addDays 윤년 2월",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"2028-02-29\" expected=\"2028-02-29\""
+  },
+  {
+   "id": "U-005",
+   "area": "날짜",
+   "name": "addDays 음수(연초 역산)",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"2025-12-31\" expected=\"2025-12-31\""
+  },
+  {
+   "id": "U-006",
+   "area": "날짜",
+   "name": "diffDays 같은 날",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=0 expected=0"
+  },
+  {
+   "id": "U-007",
+   "area": "날짜",
+   "name": "diffDays 연말→연초",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=1 expected=1"
+  },
+  {
+   "id": "U-008",
+   "area": "날짜",
+   "name": "dayCount 같은 날=1",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=1 expected=1"
+  },
+  {
+   "id": "U-009",
+   "area": "날짜",
+   "name": "dayCount 2박3일",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=3 expected=3"
+  },
+  {
+   "id": "U-010",
+   "area": "날짜",
+   "name": "dayCount 종료일이 앞서도 1",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=1 expected=1"
+  },
+  {
+   "id": "U-011",
+   "area": "날짜",
+   "name": "dday 미래",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"upcoming\" expected=\"upcoming\""
+  },
+  {
+   "id": "U-012",
+   "area": "날짜",
+   "name": "dday 오늘 시작",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"today\" expected=\"today\""
+  },
+  {
+   "id": "U-013",
+   "area": "날짜",
+   "name": "dday 진행 중",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"ongoing\" expected=\"ongoing\""
+  },
+  {
+   "id": "U-014",
+   "area": "날짜",
+   "name": "dday 지난 일정",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"past\" expected=\"past\""
+  },
+  {
+   "id": "U-015",
+   "area": "날짜",
+   "name": "nightLabel 2박3일",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"2박 3일\" expected=\"2박 3일\""
+  },
+  {
+   "id": "U-016",
+   "area": "날짜",
+   "name": "nightLabel 당일",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"당일\" expected=\"당일\""
+  },
+  {
+   "id": "U-017",
+   "area": "날짜",
+   "name": "formatRange 시작~끝 포함",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=true"
+  },
+  {
+   "id": "U-018",
+   "area": "금액",
+   "name": "won 반올림",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"1,235원\" expected=\"1,235원\""
+  },
+  {
+   "id": "U-019",
+   "area": "금액",
+   "name": "won 0",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"0원\" expected=\"0원\""
+  },
+  {
+   "id": "U-020",
+   "area": "금액",
+   "name": "won 음수",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"-500원\" expected=\"-500원\""
+  },
+  {
+   "id": "U-021",
+   "area": "금액",
+   "name": "wonCompact 9999",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"9,999원\" expected=\"9,999원\""
+  },
+  {
+   "id": "U-022",
+   "area": "금액",
+   "name": "wonCompact 10000",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"1만원\" expected=\"1만원\""
+  },
+  {
+   "id": "U-023",
+   "area": "금액",
+   "name": "wonCompact 12345",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"1.2만원\" expected=\"1.2만원\""
+  },
+  {
+   "id": "U-024",
+   "area": "금액",
+   "name": "wonCompact 100000",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"10만원\" expected=\"10만원\""
+  },
+  {
+   "id": "U-025",
+   "area": "금액",
+   "name": "wonCompact 1234567",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"123만원\" expected=\"123만원\""
+  },
+  {
+   "id": "U-026",
+   "area": "금액",
+   "name": "en won",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"₩1,234\" expected=\"₩1,234\""
+  },
+  {
+   "id": "U-027",
+   "area": "링크",
+   "name": "romanizeHangul 오사카",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"osaka\" expected=\"osaka\""
+  },
+  {
+   "id": "U-028",
+   "area": "링크",
+   "name": "romanizeHangul 한글+영문",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"jejuJeju\" expected=\"jejuJeju\""
+  },
+  {
+   "id": "U-029",
+   "area": "링크",
+   "name": "asciiSlugBase 공백·특수문자",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"osaka-matjip-b\" expected=\"osaka-matjip-b\""
+  },
+  {
+   "id": "U-030",
+   "area": "링크",
+   "name": "asciiSlugBase 빈 문자열 fallback",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"board\" expected=\"board\""
+  },
+  {
+   "id": "U-031",
+   "area": "링크",
+   "name": "asciiSlugBase 24자 제한",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=24 expected=24"
+  },
+  {
+   "id": "U-032",
+   "area": "링크",
+   "name": "slugifyAscii 난수 4자 접미",
+   "paid": "link",
+   "ok": true,
+   "detail": "actual=true"
+  },
+  {
+   "id": "U-033",
+   "area": "링크",
+   "name": "slugifyAscii 두 번 호출 다른 값",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=true"
+  },
+  {
+   "id": "U-034",
+   "area": "시간",
+   "name": "clampTime 9:5",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"09:05\" expected=\"09:05\""
+  },
+  {
+   "id": "U-035",
+   "area": "시간",
+   "name": "clampTime 25:00 → 09:00",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"09:00\" expected=\"09:00\""
+  },
+  {
+   "id": "U-036",
+   "area": "시간",
+   "name": "clampTime 12시 30분",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"12:30\" expected=\"12:30\""
+  },
+  {
+   "id": "U-037",
+   "area": "시간",
+   "name": "clampTime 문자 없음",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"\" expected=\"\""
+  },
+  {
+   "id": "U-038",
+   "area": "시간",
+   "name": "timeToMinutes 09:30",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=570 expected=570"
+  },
+  {
+   "id": "U-039",
+   "area": "시간",
+   "name": "addMinutes 23:30+60 자정 넘김",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"00:30\" expected=\"00:30\""
+  },
+  {
+   "id": "U-040",
+   "area": "시간",
+   "name": "addMinutes 00:15-30 어제로",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"23:45\" expected=\"23:45\""
+  },
+  {
+   "id": "U-041",
+   "area": "시간",
+   "name": "prettyTime 00:30",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"오전 12:30\" expected=\"오전 12:30\""
+  },
+  {
+   "id": "U-042",
+   "area": "시간",
+   "name": "prettyTime 12:00",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"오후 12시\" expected=\"오후 12시\""
+  },
+  {
+   "id": "U-043",
+   "area": "시간",
+   "name": "prettyTime 15:05",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"오후 3:05\" expected=\"오후 3:05\""
+  },
+  {
+   "id": "U-044",
+   "area": "시간",
+   "name": "prettyTime 빈 값",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"\" expected=\"\""
+  },
+  {
+   "id": "U-045",
+   "area": "정렬",
+   "name": "시간 있는 항목은 시간 위치로",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=[\"a\",\"c\",\"b\"] expected=[\"a\",\"c\",\"b\"]"
+  },
+  {
+   "id": "U-046",
+   "area": "정렬",
+   "name": "시간 미정은 맨 뒤",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=[\"b\",\"c\",\"a\"] expected=[\"b\",\"c\",\"a\"]"
+  },
+  {
+   "id": "U-047",
+   "area": "정렬",
+   "name": "미정 항목 앞에 삽입",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=[\"a\",\"b\",\"c\"] expected=[\"a\",\"b\",\"c\"]"
+  },
+  {
+   "id": "U-048",
+   "area": "정렬",
+   "name": "새 항목 10:00 삽입 위치",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=[\"a\",\"n\",\"b\",\"c\"] expected=[\"a\",\"n\",\"b\",\"c\"]"
+  },
+  {
+   "id": "U-049",
+   "area": "정렬",
+   "name": "같은 시간은 기존 뒤",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=[\"a\",\"n\",\"b\"] expected=[\"a\",\"n\",\"b\"]"
+  },
+  {
+   "id": "U-050",
+   "area": "정렬",
+   "name": "없는 id는 원본 유지",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=[\"a\"] expected=[\"a\"]"
+  },
+  {
+   "id": "U-051",
+   "area": "정렬",
+   "name": "한 자리 시각 9:30도 비교",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=[\"n\",\"a\"] expected=[\"n\",\"a\"]"
+  },
+  {
+   "id": "U-052",
+   "area": "정렬",
+   "name": "잘못된 시간 문자열은 뒤",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=[\"a\",\"n\"] expected=[\"a\",\"n\"]"
+  },
+  {
+   "id": "U-053",
+   "area": "정렬",
+   "name": "hasClockTime 공백",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=false expected=false"
+  },
+  {
+   "id": "U-054",
+   "area": "정렬",
+   "name": "hasClockTime 값",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=true expected=true"
+  },
+  {
+   "id": "U-055",
+   "area": "정렬",
+   "name": "sortPlanItems 일차→순서",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=[\"a\",\"b\",\"c\"] expected=[\"a\",\"b\",\"c\"]"
+  },
+  {
+   "id": "U-056",
+   "area": "정렬",
+   "name": "sortPlanItems 같은 순서면 시간",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=[\"a\",\"b\"] expected=[\"a\",\"b\"]"
+  },
+  {
+   "id": "U-057",
+   "area": "정렬",
+   "name": "timeText 미정",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"시간 미정\" expected=\"시간 미정\""
+  },
+  {
+   "id": "U-058",
+   "area": "정렬",
+   "name": "dayItemsOf 다른 날 제외",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=[\"b\"] expected=[\"b\"]"
+  },
+  {
+   "id": "U-059",
+   "area": "N빵",
+   "name": "10000원 3명",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual={\"a\":3334,\"b\":3333,\"c\":3333} expected={\"a\":3334,\"b\":3333,\"c\":3333}"
+  },
+  {
+   "id": "U-060",
+   "area": "N빵",
+   "name": "1원 3명 합계 보존",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=1 expected=1"
+  },
+  {
+   "id": "U-061",
+   "area": "N빵",
+   "name": "0원 3명",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual={\"a\":0,\"b\":0,\"c\":0} expected={\"a\":0,\"b\":0,\"c\":0}"
+  },
+  {
+   "id": "U-062",
+   "area": "N빵",
+   "name": "참여자 0명",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual={} expected={}"
+  },
+  {
+   "id": "U-063",
+   "area": "N빵",
+   "name": "음수(환불) 분배 합계",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=-1000 expected=-1000"
+  },
+  {
+   "id": "U-064",
+   "area": "N빵",
+   "name": "7명 1000원 합계",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=1000 expected=1000"
+  },
+  {
+   "id": "U-065",
+   "area": "N빵",
+   "name": "7명 1000원 차액 1원 이내",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=1 expected=1"
+  },
+  {
+   "id": "U-066",
+   "area": "N빵",
+   "name": "1명이면 전액",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual={\"a\":4900} expected={\"a\":4900}"
+  },
+  {
+   "id": "U-067",
+   "area": "N빵",
+   "name": "소수 금액 반올림",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=101 expected=101"
+  },
+  {
+   "id": "U-068",
+   "area": "N빵",
+   "name": "큰 금액 합계 보존",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=1234567 expected=1234567"
+  },
+  {
+   "id": "U-069",
+   "area": "N빵",
+   "name": "validateExactSplit 일치",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=true expected=true"
+  },
+  {
+   "id": "U-070",
+   "area": "N빵",
+   "name": "validateExactSplit 10원 차이는 허용",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=true expected=true"
+  },
+  {
+   "id": "U-071",
+   "area": "N빵",
+   "name": "validateExactSplit 11원 차이는 거부",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=false expected=false"
+  },
+  {
+   "id": "U-072",
+   "area": "N빵",
+   "name": "isSoloSplit 한 명만 부담",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=true expected=true"
+  },
+  {
+   "id": "U-073",
+   "area": "N빵",
+   "name": "isSoloSplit 두 명",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=false expected=false"
+  },
+  {
+   "id": "U-074",
+   "area": "N빵",
+   "name": "3명 3만원 1인당",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=10000 expected=10000"
+  },
+  {
+   "id": "U-075",
+   "area": "N빵",
+   "name": "3명 3만원 이체 2건",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=2 expected=2"
+  },
+  {
+   "id": "U-076",
+   "area": "N빵",
+   "name": "3명 잔액 합 0",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=0 expected=0"
+  },
+  {
+   "id": "U-077",
+   "area": "N빵",
+   "name": "이체 금액 합=총액",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=20000 expected=20000"
+  },
+  {
+   "id": "U-078",
+   "area": "N빵",
+   "name": "서로 같은 금액이면 이체 없음",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=0 expected=0"
+  },
+  {
+   "id": "U-079",
+   "area": "N빵",
+   "name": "지출 없으면 0",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=0 expected=0"
+  },
+  {
+   "id": "U-080",
+   "area": "N빵",
+   "name": "지출 없으면 이체 없음",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=0 expected=0"
+  },
+  {
+   "id": "U-081",
+   "area": "N빵",
+   "name": "차등 분담 부담액 그대로",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual={\"m1\":3000,\"m2\":7000} expected={\"m1\":3000,\"m2\":7000}"
+  },
+  {
+   "id": "U-082",
+   "area": "N빵",
+   "name": "차등 분담 이체 7000원",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=7000 expected=7000"
+  },
+  {
+   "id": "U-083",
+   "area": "N빵",
+   "name": "8명 이체 최대 7건 이하",
+   "paid": "paid",
+   "ok": true,
+   "detail": "actual=true"
+  },
+  {
+   "id": "U-084",
+   "area": "N빵",
+   "name": "8명 이체 합계 보존",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=108024 expected=108024"
+  },
+  {
+   "id": "U-085",
+   "area": "N빵",
+   "name": "환불(음수)도 잔액 합 0",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=0 expected=0"
+  },
+  {
+   "id": "U-086",
+   "area": "통화",
+   "name": "목적지 없음 → KRW",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"KRW\" expected=\"KRW\""
+  },
+  {
+   "id": "U-087",
+   "area": "통화",
+   "name": "서울 → KRW",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"KRW\" expected=\"KRW\""
+  },
+  {
+   "id": "U-088",
+   "area": "통화",
+   "name": "부산 → KRW",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"KRW\" expected=\"KRW\""
+  },
+  {
+   "id": "U-089",
+   "area": "통화",
+   "name": "제주 → KRW",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"KRW\" expected=\"KRW\""
+  },
+  {
+   "id": "U-090",
+   "area": "통화",
+   "name": "도쿄 → JPY",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"JPY\" expected=\"JPY\""
+  },
+  {
+   "id": "U-091",
+   "area": "통화",
+   "name": "오사카 3박 → JPY",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"JPY\" expected=\"JPY\""
+  },
+  {
+   "id": "U-092",
+   "area": "통화",
+   "name": "파리 → EUR",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"EUR\" expected=\"EUR\""
+  },
+  {
+   "id": "U-093",
+   "area": "통화",
+   "name": "뉴욕 → USD",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"USD\" expected=\"USD\""
+  },
+  {
+   "id": "U-094",
+   "area": "통화",
+   "name": "방콕 → THB",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"THB\" expected=\"THB\""
+  },
+  {
+   "id": "U-095",
+   "area": "통화",
+   "name": "하노이 → VND",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"VND\" expected=\"VND\""
+  },
+  {
+   "id": "U-096",
+   "area": "통화",
+   "name": "타이베이 → TWD",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"TWD\" expected=\"TWD\""
+  },
+  {
+   "id": "U-097",
+   "area": "통화",
+   "name": "프라하 → CZK",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"CZK\" expected=\"CZK\""
+  },
+  {
+   "id": "U-098",
+   "area": "통화",
+   "name": "취리히 → CHF",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"CHF\" expected=\"CHF\""
+  },
+  {
+   "id": "U-099",
+   "area": "통화",
+   "name": "대문자 TOKYO → JPY",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"JPY\" expected=\"JPY\""
+  },
+  {
+   "id": "U-100",
+   "area": "목적지",
+   "name": "사전에 추가한 시애틀 인식",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"미국 시애틀\" expected=\"미국 시애틀\""
+  },
+  {
+   "id": "U-101",
+   "area": "목적지",
+   "name": "나라 이름만이면 그 나라 기본 도시",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"일본 도쿄\" expected=\"일본 도쿄\""
+  },
+  {
+   "id": "U-102",
+   "area": "목적지",
+   "name": "사전에 없는 도시는 다른 도시로 둔갑하지 않음",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=null expected=null"
+  },
+  {
+   "id": "U-103",
+   "area": "목적지",
+   "name": "시애틀 지도 중심이 실제 좌표",
+   "paid": "paid",
+   "ok": true,
+   "detail": "actual=true"
+  },
+  {
+   "id": "U-104",
+   "area": "목적지",
+   "name": "시애틀은 해외 판정",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=true expected=true"
+  },
+  {
+   "id": "U-105",
+   "area": "목적지",
+   "name": "카이로는 해외 판정",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=true expected=true"
+  },
+  {
+   "id": "U-106",
+   "area": "목적지",
+   "name": "밀라노는 해외 판정",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=true expected=true"
+  },
+  {
+   "id": "U-107",
+   "area": "목적지",
+   "name": "서울은 국내 판정",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=false expected=false"
+  },
+  {
+   "id": "U-108",
+   "area": "통화",
+   "name": "시애틀 → USD",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"USD\" expected=\"USD\""
+  },
+  {
+   "id": "U-109",
+   "area": "통화",
+   "name": "마드리드 → EUR",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"EUR\" expected=\"EUR\""
+  },
+  {
+   "id": "U-110",
+   "area": "통화",
+   "name": "런던 → GBP",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"GBP\" expected=\"GBP\""
+  },
+  {
+   "id": "U-111",
+   "area": "통화",
+   "name": "모르는 해외 도시 → USD",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"USD\" expected=\"USD\""
+  },
+  {
+   "id": "U-112",
+   "area": "통화",
+   "name": "환율 JPY",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=true expected=true"
+  },
+  {
+   "id": "U-113",
+   "area": "통화",
+   "name": "환율 모르는 통화 1",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=1 expected=1"
+  },
+  {
+   "id": "U-114",
+   "area": "지도",
+   "name": "서울-부산 직선거리 300~340km",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=true"
+  },
+  {
+   "id": "U-115",
+   "area": "지도",
+   "name": "같은 좌표 거리 0",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=0 expected=0"
+  },
+  {
+   "id": "U-116",
+   "area": "지도",
+   "name": "distanceLabel 1km 미만",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=true"
+  },
+  {
+   "id": "U-117",
+   "area": "지도",
+   "name": "weekdayKo 2026-12-05 토요일",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"토\" expected=\"토\""
+  },
+  {
+   "id": "U-118",
+   "area": "지도",
+   "name": "isClosedOnDay 월 휴무-월요일",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=true expected=true"
+  },
+  {
+   "id": "U-119",
+   "area": "지도",
+   "name": "isClosedOnDay 연중무휴",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=false expected=false"
+  },
+  {
+   "id": "U-120",
+   "area": "지도",
+   "name": "dayDistanceKm 2구간 합",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=true"
+  },
+  {
+   "id": "U-121",
+   "area": "지도",
+   "name": "moveBlock top",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=[\"c\",\"a\",\"b\"] expected=[\"c\",\"a\",\"b\"]"
+  },
+  {
+   "id": "U-122",
+   "area": "지도",
+   "name": "moveBlock bottom",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=[\"b\",\"c\",\"a\"] expected=[\"b\",\"c\",\"a\"]"
+  },
+  {
+   "id": "U-123",
+   "area": "지도",
+   "name": "moveBlock up 연속 선택",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=[\"b\",\"c\",\"a\"] expected=[\"b\",\"c\",\"a\"]"
+  },
+  {
+   "id": "U-124",
+   "area": "지도",
+   "name": "swapPosition",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=[\"b\",\"a\"] expected=[\"b\",\"a\"]"
+  },
+  {
+   "id": "U-125",
+   "area": "항공",
+   "name": "findAirport 인천",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"ICN\" expected=\"ICN\""
+  },
+  {
+   "id": "U-126",
+   "area": "항공",
+   "name": "findAirport ICN",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"ICN\" expected=\"ICN\""
+  },
+  {
+   "id": "U-127",
+   "area": "항공",
+   "name": "findAirport 김포",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"GMP\" expected=\"GMP\""
+  },
+  {
+   "id": "U-128",
+   "area": "항공",
+   "name": "findAirport 나리타",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"NRT\" expected=\"NRT\""
+  },
+  {
+   "id": "U-129",
+   "area": "항공",
+   "name": "findAirport 간사이",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"KIX\" expected=\"KIX\""
+  },
+  {
+   "id": "U-130",
+   "area": "항공",
+   "name": "findAirport 없는 이름",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=null expected=null"
+  },
+  {
+   "id": "U-131",
+   "area": "항공",
+   "name": "guessAirline KE",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"대한항공\" expected=\"대한항공\""
+  },
+  {
+   "id": "U-132",
+   "area": "항공",
+   "name": "guessAirline OZ",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"아시아나항공\" expected=\"아시아나항공\""
+  },
+  {
+   "id": "U-133",
+   "area": "항공",
+   "name": "guessAirline 7C",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"제주항공\" expected=\"제주항공\""
+  },
+  {
+   "id": "U-134",
+   "area": "항공",
+   "name": "guessAirline TW",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"티웨이항공\" expected=\"티웨이항공\""
+  },
+  {
+   "id": "U-135",
+   "area": "항공",
+   "name": "guessAirline 모르는 코드",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"\" expected=\"\""
+  },
+  {
+   "id": "U-136",
+   "area": "항공",
+   "name": "공항 일정 2개 생성",
+   "paid": "paid",
+   "ok": true,
+   "detail": "actual=true"
+  },
+  {
+   "id": "U-137",
+   "area": "항공",
+   "name": "출발 공항 일정 Day1",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=1 expected=1"
+  },
+  {
+   "id": "U-138",
+   "area": "항공",
+   "name": "출발 일정에 공항 코드",
+   "paid": "paid",
+   "ok": true,
+   "detail": "actual=true"
+  },
+  {
+   "id": "U-139",
+   "area": "항공",
+   "name": "autoAirportItem 식별",
+   "paid": "paid",
+   "ok": true,
+   "detail": "actual=true"
+  },
+  {
+   "id": "U-140",
+   "area": "항공",
+   "name": "flightNeedsAirportItems 미생성 시 2건",
+   "paid": "paid",
+   "ok": true,
+   "detail": "actual=true"
+  },
+  {
+   "id": "U-141",
+   "area": "항공",
+   "name": "자정 넘는 도착은 다음 날",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=2 expected=2"
+  },
+  {
+   "id": "U-142",
+   "area": "항공",
+   "name": "toNewPlanItem 제목 존재",
+   "paid": "paid",
+   "ok": true,
+   "detail": "actual=true"
+  },
+  {
+   "id": "U-143",
+   "area": "공유",
+   "name": "스냅샷 코드 생성",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=true"
+  },
+  {
+   "id": "U-144",
+   "area": "공유",
+   "name": "스냅샷 길이 제한 이내",
+   "paid": "paid",
+   "ok": true,
+   "detail": "actual=true"
+  },
+  {
+   "id": "U-145",
+   "area": "공유",
+   "name": "스냅샷 제목 왕복",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"오사카\" expected=\"오사카\""
+  },
+  {
+   "id": "U-146",
+   "area": "공유",
+   "name": "스냅샷 장소 왕복",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"도톤보리\" expected=\"도톤보리\""
+  },
+  {
+   "id": "U-147",
+   "area": "공유",
+   "name": "깨진 스냅샷은 null",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=null expected=null"
+  },
+  {
+   "id": "U-148",
+   "area": "오프라인",
+   "name": "팩 일수 3",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=3 expected=3"
+  },
+  {
+   "id": "U-149",
+   "area": "오프라인",
+   "name": "팩 장소 수(메모 핀 제외)",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=2 expected=2"
+  },
+  {
+   "id": "U-150",
+   "area": "오프라인",
+   "name": "팩 지출 합",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=12000 expected=12000"
+  },
+  {
+   "id": "U-151",
+   "area": "오프라인",
+   "name": "현지어 주소 우선",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"大阪市中央区\" expected=\"大阪市中央区\""
+  },
+  {
+   "id": "U-152",
+   "area": "오프라인",
+   "name": "한글 아닌 주소는 현지어로 추론",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"Osaka Japan\" expected=\"Osaka Japan\""
+  },
+  {
+   "id": "U-153",
+   "area": "오프라인",
+   "name": "다음 장소까지 거리 계산",
+   "paid": "paid",
+   "ok": true,
+   "detail": "actual=true"
+  },
+  {
+   "id": "U-154",
+   "area": "오프라인",
+   "name": "항공편 포함",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=1 expected=1"
+  },
+  {
+   "id": "U-155",
+   "area": "오프라인",
+   "name": "숙소 비번 포함",
+   "paid": "paid",
+   "ok": true,
+   "detail": "actual=\"1234\" expected=\"1234\""
+  },
+  {
+   "id": "U-156",
+   "area": "오프라인",
+   "name": "팩 저장 성공",
+   "paid": "paid",
+   "ok": true,
+   "detail": "actual=true expected=true"
+  },
+  {
+   "id": "U-157",
+   "area": "오프라인",
+   "name": "저장 바이트 기록",
+   "paid": "paid",
+   "ok": true,
+   "detail": "actual=true"
+  },
+  {
+   "id": "U-158",
+   "area": "오프라인",
+   "name": "다른 사용자 조회 차단",
+   "paid": "paid",
+   "ok": true,
+   "detail": "actual=null expected=null"
+  },
+  {
+   "id": "U-159",
+   "area": "오프라인",
+   "name": "같은 사용자 조회",
+   "paid": "paid",
+   "ok": true,
+   "detail": "actual=true"
+  },
+  {
+   "id": "U-160",
+   "area": "오프라인",
+   "name": "목록에 1개",
+   "paid": "paid",
+   "ok": true,
+   "detail": "actual=1 expected=1"
+  },
+  {
+   "id": "U-161",
+   "area": "오프라인",
+   "name": "formatBytes KB",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"2 KB\" expected=\"2 KB\""
+  },
+  {
+   "id": "U-162",
+   "area": "오프라인",
+   "name": "점 1개면 경로 없음",
+   "paid": "paid",
+   "ok": true,
+   "detail": "actual=\"\" expected=\"\""
+  },
+  {
+   "id": "U-163",
+   "area": "오프라인",
+   "name": "스케치 점 2개",
+   "paid": "paid",
+   "ok": true,
+   "detail": "actual=2 expected=2"
+  },
+  {
+   "id": "U-164",
+   "area": "오프라인",
+   "name": "같은 날 2곳 경로 생성",
+   "paid": "paid",
+   "ok": true,
+   "detail": "actual=true"
+  },
+  {
+   "id": "U-165",
+   "area": "오프라인",
+   "name": "다른 날 점은 경로 없음",
+   "paid": "paid",
+   "ok": true,
+   "detail": "actual=\"\" expected=\"\""
+  },
+  {
+   "id": "U-166",
+   "area": "오프라인",
+   "name": "HTML 단독 문서",
+   "paid": "paid",
+   "ok": true,
+   "detail": "actual=true"
+  },
+  {
+   "id": "U-167",
+   "area": "오프라인",
+   "name": "HTML 외부 요청 없음",
+   "paid": "paid",
+   "ok": true,
+   "detail": "actual=true"
+  },
+  {
+   "id": "U-168",
+   "area": "오프라인",
+   "name": "HTML 제목 포함",
+   "paid": "paid",
+   "ok": true,
+   "detail": "actual=true"
+  },
+  {
+   "id": "U-169",
+   "area": "오프라인",
+   "name": "HTML 숙소 비번 포함",
+   "paid": "paid",
+   "ok": true,
+   "detail": "actual=true"
+  },
+  {
+   "id": "U-170",
+   "area": "오프라인",
+   "name": "HTML 바우처 포함",
+   "paid": "paid",
+   "ok": true,
+   "detail": "actual=true"
+  },
+  {
+   "id": "U-171",
+   "area": "오프라인",
+   "name": "HTML 제목 XSS 이스케이프",
+   "paid": "paid",
+   "ok": true,
+   "detail": "actual=true"
+  },
+  {
+   "id": "U-172",
+   "area": "오프라인",
+   "name": "HTML 장소 XSS 이스케이프",
+   "paid": "paid",
+   "ok": true,
+   "detail": "actual=true"
+  },
+  {
+   "id": "U-173",
+   "area": "리포트",
+   "name": "총액 3건 합",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=78920 expected=78920"
+  },
+  {
+   "id": "U-174",
+   "area": "리포트",
+   "name": "통화 3종",
+   "paid": "paid",
+   "ok": true,
+   "detail": "actual=3 expected=3"
+  },
+  {
+   "id": "U-175",
+   "area": "리포트",
+   "name": "JPY 현지 합계",
+   "paid": "paid",
+   "ok": true,
+   "detail": "actual=1800 expected=1800"
+  },
+  {
+   "id": "U-176",
+   "area": "리포트",
+   "name": "JPY 적용 환율",
+   "paid": "paid",
+   "ok": true,
+   "detail": "actual=9.4 expected=9.4"
+  },
+  {
+   "id": "U-177",
+   "area": "리포트",
+   "name": "JPY 원화 합계",
+   "paid": "paid",
+   "ok": true,
+   "detail": "actual=16920 expected=16920"
+  },
+  {
+   "id": "U-178",
+   "area": "리포트",
+   "name": "krwOnly 아님",
+   "paid": "paid",
+   "ok": true,
+   "detail": "actual=false expected=false"
+  },
+  {
+   "id": "U-179",
+   "area": "리포트",
+   "name": "참여자 잔액 합 0",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=0 expected=0"
+  },
+  {
+   "id": "U-180",
+   "area": "리포트",
+   "name": "받을 계좌 반영",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"국민 123-456\" expected=\"국민 123-456\""
+  },
+  {
+   "id": "U-181",
+   "area": "리포트",
+   "name": "CSV 줄바꿈 CRLF",
+   "paid": "paid",
+   "ok": true,
+   "detail": "actual=true"
+  },
+  {
+   "id": "U-182",
+   "area": "리포트",
+   "name": "CSV 통화별 합계 절",
+   "paid": "paid",
+   "ok": true,
+   "detail": "actual=true"
+  },
+  {
+   "id": "U-183",
+   "area": "리포트",
+   "name": "CSV 최소 이체 절",
+   "paid": "paid",
+   "ok": true,
+   "detail": "actual=true"
+  },
+  {
+   "id": "U-184",
+   "area": "리포트",
+   "name": "CSV 지출 상세 절",
+   "paid": "paid",
+   "ok": true,
+   "detail": "actual=true"
+  },
+  {
+   "id": "U-185",
+   "area": "리포트",
+   "name": "CSV 쉼표·따옴표 이스케이프",
+   "paid": "paid",
+   "ok": true,
+   "detail": "actual=true"
+  },
+  {
+   "id": "U-186",
+   "area": "리포트",
+   "name": "원화 전용 리포트 krwOnly",
+   "paid": "paid",
+   "ok": true,
+   "detail": "actual=true expected=true"
+  },
+  {
+   "id": "U-187",
+   "area": "리포트",
+   "name": "송금 완료 표시",
+   "paid": "paid",
+   "ok": true,
+   "detail": "actual=true expected=true"
+  },
+  {
+   "id": "U-188",
+   "area": "리포트",
+   "name": "formatMoney JPY 소수 없음",
+   "paid": "paid",
+   "ok": true,
+   "detail": "actual=\"¥1,800\" expected=\"¥1,800\""
+  },
+  {
+   "id": "U-189",
+   "area": "리포트",
+   "name": "formatMoney USD 소액 2자리",
+   "paid": "paid",
+   "ok": true,
+   "detail": "actual=\"$8.50\" expected=\"$8.50\""
+  },
+  {
+   "id": "U-190",
+   "area": "리포트",
+   "name": "formatMoney KRW",
+   "paid": "paid",
+   "ok": true,
+   "detail": "actual=\"16,920원\" expected=\"16,920원\""
+  },
+  {
+   "id": "U-191",
+   "area": "다국어",
+   "name": "tr 한국어",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"안녕\" expected=\"안녕\""
+  },
+  {
+   "id": "U-192",
+   "area": "다국어",
+   "name": "tr 영어",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"Hi\" expected=\"Hi\""
+  },
+  {
+   "id": "U-193",
+   "area": "다국어",
+   "name": "tr 치환",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"3명\" expected=\"3명\""
+  },
+  {
+   "id": "U-194",
+   "area": "다국어",
+   "name": "기사님 언어 8개",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=8 expected=8"
+  },
+  {
+   "id": "U-195",
+   "area": "다국어",
+   "name": "기사님 문구 8개 언어",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=8 expected=8"
+  },
+  {
+   "id": "U-196",
+   "area": "다국어",
+   "name": "기사님 8개 언어 모두 안내 문구",
+   "paid": "paid",
+   "ok": true,
+   "detail": "actual=true"
+  },
+  {
+   "id": "U-197",
+   "area": "다국어",
+   "name": "기사님 8개 언어 모두 주소 라벨",
+   "paid": "paid",
+   "ok": true,
+   "detail": "actual=true"
+  },
+  {
+   "id": "U-198",
+   "area": "다국어",
+   "name": "기사님 8개 언어 문구 서로 다름",
+   "paid": "paid",
+   "ok": true,
+   "detail": "actual=true"
+  },
+  {
+   "id": "U-199",
+   "area": "다국어",
+   "name": "기사님 언어 저장·복원",
+   "paid": "paid",
+   "ok": true,
+   "detail": "actual=true"
+  },
+  {
+   "id": "U-200",
+   "area": "다국어",
+   "name": "카테고리 라벨",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"식당\" expected=\"식당\""
+  },
+  {
+   "id": "U-201",
+   "area": "카테고리",
+   "name": "스시 → food",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"food\" expected=\"food\""
+  },
+  {
+   "id": "U-202",
+   "area": "카테고리",
+   "name": "카페 → cafe",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"cafe\" expected=\"cafe\""
+  },
+  {
+   "id": "U-203",
+   "area": "카테고리",
+   "name": "호텔 → stay",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"stay\" expected=\"stay\""
+  },
+  {
+   "id": "U-204",
+   "area": "카테고리",
+   "name": "공항 → move",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"move\" expected=\"move\""
+  },
+  {
+   "id": "U-205",
+   "area": "카테고리",
+   "name": "전망대 → sight",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"sight\" expected=\"sight\""
+  },
+  {
+   "id": "U-206",
+   "area": "카테고리",
+   "name": "빈 문자열 null",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=null expected=null"
+  },
+  {
+   "id": "U-207",
+   "area": "카테고리",
+   "name": "단어 없으면 null",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=null expected=null"
+  },
+  {
+   "id": "U-208",
+   "area": "지도범위",
+   "name": "서울은 국내",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=true expected=true"
+  },
+  {
+   "id": "U-209",
+   "area": "지도범위",
+   "name": "부산은 국내",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=true expected=true"
+  },
+  {
+   "id": "U-210",
+   "area": "지도범위",
+   "name": "도쿄는 해외",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=false expected=false"
+  },
+  {
+   "id": "U-211",
+   "area": "지도범위",
+   "name": "좌표 없음은 해외 아님",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=false expected=false"
+  },
+  {
+   "id": "U-212",
+   "area": "지도범위",
+   "name": "섞이면 해외",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=true expected=true"
+  },
+  {
+   "id": "U-213",
+   "area": "지도범위",
+   "name": "목적지 오사카 해외",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=true expected=true"
+  },
+  {
+   "id": "U-214",
+   "area": "지도범위",
+   "name": "목적지 서울 국내",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=false expected=false"
+  },
+  {
+   "id": "U-215",
+   "area": "지도범위",
+   "name": "목적지 비어 있으면 국내",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=false expected=false"
+  },
+  {
+   "id": "U-216",
+   "area": "지역",
+   "name": "서울특별시 성동구",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"서울 성동구\" expected=\"서울 성동구\""
+  },
+  {
+   "id": "U-217",
+   "area": "지역",
+   "name": "부산광역시 해운대구",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"부산 해운대구\" expected=\"부산 해운대구\""
+  },
+  {
+   "id": "U-218",
+   "area": "지역",
+   "name": "오사카시 주오구는 도시까지",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"오사카\" expected=\"오사카\""
+  },
+  {
+   "id": "U-219",
+   "area": "지역",
+   "name": "빈 주소",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"기타\" expected=\"기타\""
+  },
+  {
+   "id": "U-220",
+   "area": "지역",
+   "name": "동만 있는 주소",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"역삼동\" expected=\"역삼동\""
+  },
+  {
+   "id": "U-221",
+   "area": "라이브",
+   "name": "준비중 → 출발함",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"출발함\" expected=\"출발함\""
+  },
+  {
+   "id": "U-222",
+   "area": "라이브",
+   "name": "출발함 → 도착완료",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"도착완료\" expected=\"도착완료\""
+  },
+  {
+   "id": "U-223",
+   "area": "라이브",
+   "name": "도착완료 → 준비중",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"준비중\" expected=\"준비중\""
+  },
+  {
+   "id": "U-224",
+   "area": "라이브",
+   "name": "없음 → 출발함",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"출발함\" expected=\"출발함\""
+  },
+  {
+   "id": "U-225",
+   "area": "라이브",
+   "name": "withLiveStatus 상태 저장",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"도착완료\" expected=\"도착완료\""
+  },
+  {
+   "id": "U-226",
+   "area": "라이브",
+   "name": "withoutLiveStatus 제거",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual={\"u2\":\"준비중\"} expected={\"u2\":\"준비중\"}"
+  },
+  {
+   "id": "U-227",
+   "area": "라이브",
+   "name": "liveStatusOf 첫 키",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"출발함\" expected=\"출발함\""
+  },
+  {
+   "id": "U-228",
+   "area": "단체",
+   "name": "7명 이상 단체",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=true expected=true"
+  },
+  {
+   "id": "U-229",
+   "area": "단체",
+   "name": "6명은 단체 아님",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=false expected=false"
+  },
+  {
+   "id": "U-230",
+   "area": "단체",
+   "name": "상태 집계",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=4 expected=4"
+  },
+  {
+   "id": "U-231",
+   "area": "단체",
+   "name": "상태 집계 도착",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=1 expected=1"
+  },
+  {
+   "id": "U-232",
+   "area": "단체",
+   "name": "상태 집계 미도착",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=2 expected=2"
+  },
+  {
+   "id": "U-233",
+   "area": "단체",
+   "name": "역할 라벨",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"가이드\" expected=\"가이드\""
+  },
+  {
+   "id": "U-234",
+   "area": "단체",
+   "name": "transferKey",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"a>b\" expected=\"a>b\""
+  },
+  {
+   "id": "U-235",
+   "area": "단체",
+   "name": "명단 텍스트 머리말",
+   "paid": "paid",
+   "ok": true,
+   "detail": "actual=true"
+  },
+  {
+   "id": "U-236",
+   "area": "단체",
+   "name": "명단 조 태그",
+   "paid": "paid",
+   "ok": true,
+   "detail": "actual=true"
+  },
+  {
+   "id": "U-237",
+   "area": "단체",
+   "name": "공지 확인 현황",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual={\"done\":1,\"total\":2,\"doneNames\":[\"A\"],\"missingNames\":[\"B\"]} expected={\"done\":1,\"total\":2,\"doneNames\":[\"A\"],\"missingNames\":[\"B\"]}"
+  },
+  {
+   "id": "U-238",
+   "area": "유료",
+   "name": "기본은 무료",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=false expected=false"
+  },
+  {
+   "id": "U-239",
+   "area": "유료",
+   "name": "체험을 켜면 PRO",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=true expected=true"
+  },
+  {
+   "id": "U-240",
+   "area": "유료",
+   "name": "체험은 7일",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=7 expected=7"
+  },
+  {
+   "id": "U-241",
+   "area": "유료",
+   "name": "체험 종류 표시",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"trial\" expected=\"trial\""
+  },
+  {
+   "id": "U-242",
+   "area": "유료",
+   "name": "체험 종료일 있음",
+   "paid": "paid",
+   "ok": true,
+   "detail": "actual=true"
+  },
+  {
+   "id": "U-243",
+   "area": "유료",
+   "name": "여행 패스는 30일",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=30 expected=30"
+  },
+  {
+   "id": "U-244",
+   "area": "유료",
+   "name": "패스 종류 표시",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"pass\" expected=\"pass\""
+  },
+  {
+   "id": "U-245",
+   "area": "유료",
+   "name": "패스 종료일 있음",
+   "paid": "paid",
+   "ok": true,
+   "detail": "actual=true"
+  },
+  {
+   "id": "U-246",
+   "area": "유료",
+   "name": "패스 중 체험 켜도 패스 유지",
+   "paid": "paid",
+   "ok": true,
+   "detail": "actual=true"
+  },
+  {
+   "id": "U-247",
+   "area": "유료",
+   "name": "패스 재구매는 기간을 이어서",
+   "paid": "paid",
+   "ok": true,
+   "detail": "actual=true"
+  },
+  {
+   "id": "U-248",
+   "area": "유료",
+   "name": "기간이 지나면 무료로 떨어짐",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=false expected=false"
+  },
+  {
+   "id": "U-249",
+   "area": "유료",
+   "name": "만료 상태 표시",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=true expected=true"
+  },
+  {
+   "id": "U-250",
+   "area": "유료",
+   "name": "만료 후 남은 일수 0",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=0 expected=0"
+  },
+  {
+   "id": "U-251",
+   "area": "유료",
+   "name": "예전 기록은 7일 체험으로 해석",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=true expected=true"
+  },
+  {
+   "id": "U-252",
+   "area": "유료",
+   "name": "예전 기록 남은 일수 4일",
+   "paid": "paid",
+   "ok": true,
+   "detail": "actual=true"
+  },
+  {
+   "id": "U-253",
+   "area": "유료",
+   "name": "예전 기록도 7일 지나면 만료",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=false expected=false"
+  },
+  {
+   "id": "U-254",
+   "area": "유료",
+   "name": "기기 기록이 없으면 복원 전 무료",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=false expected=false"
+  },
+  {
+   "id": "U-255",
+   "area": "유료",
+   "name": "계정 권한 복원 성공",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=true expected=true"
+  },
+  {
+   "id": "U-256",
+   "area": "유료",
+   "name": "복원 후 PRO",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=true expected=true"
+  },
+  {
+   "id": "U-257",
+   "area": "유료",
+   "name": "복원한 종류 유지",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"pass\" expected=\"pass\""
+  },
+  {
+   "id": "U-258",
+   "area": "유료",
+   "name": "이미 지난 계정 권한은 무시",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=false expected=false"
+  },
+  {
+   "id": "U-259",
+   "area": "유료",
+   "name": "서버에 저장할 현재 권한",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"pass\" expected=\"pass\""
+  },
+  {
+   "id": "U-260",
+   "area": "시간대",
+   "name": "KST 09:00Z → 18:00",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"18:00\" expected=\"18:00\""
+  },
+  {
+   "id": "U-261",
+   "area": "시간대",
+   "name": "파리 겨울 09:00Z → 10:00",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"10:00\" expected=\"10:00\""
+  },
+  {
+   "id": "U-262",
+   "area": "시간대",
+   "name": "방콕 09:00Z → 16:00",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"16:00\" expected=\"16:00\""
+  },
+  {
+   "id": "U-263",
+   "area": "시간대",
+   "name": "뉴욕 겨울 09:00Z → 04:00",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"04:00\" expected=\"04:00\""
+  },
+  {
+   "id": "U-264",
+   "area": "시간대",
+   "name": "시드니 여름 09:00Z → 20:00",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"20:00\" expected=\"20:00\""
+  },
+  {
+   "id": "U-265",
+   "area": "시간대",
+   "name": "호놀룰루 09:00Z → 전날 23:00",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"23:00\" expected=\"23:00\""
+  },
+  {
+   "id": "U-266",
+   "area": "시간대",
+   "name": "호놀룰루 현지 날짜는 하루 전",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"2026-12-04\" expected=\"2026-12-04\""
+  },
+  {
+   "id": "U-267",
+   "area": "시간대",
+   "name": "도쿄는 한국과 같은 시각",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"18:00\" expected=\"18:00\""
+  },
+  {
+   "id": "U-268",
+   "area": "시간대",
+   "name": "파리 서머타임 07-01 09:00Z → 11:00",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"11:00\" expected=\"11:00\""
+  },
+  {
+   "id": "U-269",
+   "area": "시간대",
+   "name": "뉴욕 서머타임 07-01 09:00Z → 05:00",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"05:00\" expected=\"05:00\""
+  },
+  {
+   "id": "U-270",
+   "area": "시간대",
+   "name": "런던 서머타임 07-01 09:00Z → 10:00",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"10:00\" expected=\"10:00\""
+  },
+  {
+   "id": "U-271",
+   "area": "시간대",
+   "name": "파리 서머타임 오프셋 +120",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=120 expected=120"
+  },
+  {
+   "id": "U-272",
+   "area": "시간대",
+   "name": "파리 겨울 오프셋 +60",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=60 expected=60"
+  },
+  {
+   "id": "U-273",
+   "area": "시간대",
+   "name": "시드니 오프셋 +660",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=660 expected=660"
+  },
+  {
+   "id": "U-274",
+   "area": "시간대",
+   "name": "인도 오프셋 +330",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=330 expected=330"
+  },
+  {
+   "id": "U-275",
+   "area": "시간대",
+   "name": "UTC+9 표기",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"UTC+9\" expected=\"UTC+9\""
+  },
+  {
+   "id": "U-276",
+   "area": "시간대",
+   "name": "UTC+1 표기(파리 겨울)",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"UTC+1\" expected=\"UTC+1\""
+  },
+  {
+   "id": "U-277",
+   "area": "시간대",
+   "name": "UTC+5:30 표기(인도)",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"UTC+5:30\" expected=\"UTC+5:30\""
+  },
+  {
+   "id": "U-278",
+   "area": "시간대",
+   "name": "UTC-10 표기(호놀룰루)",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"UTC-10\" expected=\"UTC-10\""
+  },
+  {
+   "id": "U-279",
+   "area": "시간대",
+   "name": "한국-파리 겨울 시차 -8시간",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=-480 expected=-480"
+  },
+  {
+   "id": "U-280",
+   "area": "시간대",
+   "name": "한국-파리 여름 시차 -7시간",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=-420 expected=-420"
+  },
+  {
+   "id": "U-281",
+   "area": "시간대",
+   "name": "시차 문구(느림)",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"한국보다 8시간 느림\" expected=\"한국보다 8시간 느림\""
+  },
+  {
+   "id": "U-282",
+   "area": "시간대",
+   "name": "시차 문구(빠름)",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"한국보다 2시간 빠름\" expected=\"한국보다 2시간 빠름\""
+  },
+  {
+   "id": "U-283",
+   "area": "시간대",
+   "name": "시차 문구(같음)",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"한국과 같은 시간\" expected=\"한국과 같은 시간\""
+  },
+  {
+   "id": "U-284",
+   "area": "시간대",
+   "name": "자정 넘김 KST 12-06 01:00",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"01:00\" expected=\"01:00\""
+  },
+  {
+   "id": "U-285",
+   "area": "시간대",
+   "name": "자정 넘김 KST 날짜",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"2026-12-06\" expected=\"2026-12-06\""
+  },
+  {
+   "id": "U-286",
+   "area": "시간대",
+   "name": "같은 순간 파리는 아직 12-05",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"2026-12-05\" expected=\"2026-12-05\""
+  },
+  {
+   "id": "U-287",
+   "area": "시간대",
+   "name": "같은 순간 시드니는 12-06",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"2026-12-06\" expected=\"2026-12-06\""
+  },
+  {
+   "id": "U-288",
+   "area": "시간대",
+   "name": "현지 오늘(파리)",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"2026-12-05\" expected=\"2026-12-05\""
+  },
+  {
+   "id": "U-289",
+   "area": "시간대",
+   "name": "현지 오늘(서울)",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"2026-12-06\" expected=\"2026-12-06\""
+  },
+  {
+   "id": "U-290",
+   "area": "시간대",
+   "name": "현지 시각 조회",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"16:00\" expected=\"16:00\""
+  },
+  {
+   "id": "U-291",
+   "area": "시간대",
+   "name": "현지→순간 파리 여름 12:00 = 10:00Z",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"2026-07-01T10:00:00.000Z\" expected=\"2026-07-01T10:00:00.000Z\""
+  },
+  {
+   "id": "U-292",
+   "area": "시간대",
+   "name": "현지→순간 파리 겨울 12:00 = 11:00Z",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"2026-12-05T11:00:00.000Z\" expected=\"2026-12-05T11:00:00.000Z\""
+  },
+  {
+   "id": "U-293",
+   "area": "시간대",
+   "name": "현지→순간 서울 09:00 = 00:00Z",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"2026-12-05T00:00:00.000Z\" expected=\"2026-12-05T00:00:00.000Z\""
+  },
+  {
+   "id": "U-294",
+   "area": "시간대",
+   "name": "목적지 '프랑스 파리' → Europe/Paris",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"Europe/Paris\" expected=\"Europe/Paris\""
+  },
+  {
+   "id": "U-295",
+   "area": "시간대",
+   "name": "목적지 '일본 오사카' → Asia/Tokyo",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"Asia/Tokyo\" expected=\"Asia/Tokyo\""
+  },
+  {
+   "id": "U-296",
+   "area": "시간대",
+   "name": "목적지 '태국 방콕' → Asia/Bangkok",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"Asia/Bangkok\" expected=\"Asia/Bangkok\""
+  },
+  {
+   "id": "U-297",
+   "area": "시간대",
+   "name": "목적지 '미국 뉴욕' → America/New_York",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"America/New_York\" expected=\"America/New_York\""
+  },
+  {
+   "id": "U-298",
+   "area": "시간대",
+   "name": "목적지 '미국 시애틀' → America/Los_Angeles",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"America/Los_Angeles\" expected=\"America/Los_Angeles\""
+  },
+  {
+   "id": "U-299",
+   "area": "시간대",
+   "name": "목적지 '미국 하와이' → Pacific/Honolulu",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"Pacific/Honolulu\" expected=\"Pacific/Honolulu\""
+  },
+  {
+   "id": "U-300",
+   "area": "시간대",
+   "name": "목적지 '호주 시드니' → Australia/Sydney",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"Australia/Sydney\" expected=\"Australia/Sydney\""
+  },
+  {
+   "id": "U-301",
+   "area": "시간대",
+   "name": "목적지 '대한민국 제주' → Asia/Seoul",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"Asia/Seoul\" expected=\"Asia/Seoul\""
+  },
+  {
+   "id": "U-302",
+   "area": "시간대",
+   "name": "목적지 '제주' → Asia/Seoul",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"Asia/Seoul\" expected=\"Asia/Seoul\""
+  },
+  {
+   "id": "U-303",
+   "area": "시간대",
+   "name": "사전에 없는 프랑스 도시도 나라 시간대",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"Europe/Paris\" expected=\"Europe/Paris\""
+  },
+  {
+   "id": "U-304",
+   "area": "시간대",
+   "name": "사전에 없는 베트남 도시도 나라 시간대",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"Asia/Ho_Chi_Minh\" expected=\"Asia/Ho_Chi_Minh\""
+  },
+  {
+   "id": "U-305",
+   "area": "시간대",
+   "name": "목적지 없으면 한국",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"Asia/Seoul\" expected=\"Asia/Seoul\""
+  },
+  {
+   "id": "U-306",
+   "area": "시간대",
+   "name": "일상 일정은 한국",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"Asia/Seoul\" expected=\"Asia/Seoul\""
+  },
+  {
+   "id": "U-307",
+   "area": "시간대",
+   "name": "모든 목적지에 유효한 tz",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=[] expected=[]"
+  },
+  {
+   "id": "U-308",
+   "area": "시간대",
+   "name": "목적지 수 70개 이상",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=true"
+  },
+  {
+   "id": "U-309",
+   "area": "시간대",
+   "name": "해외는 한국과 다른 tz",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=true"
+  },
+  {
+   "id": "U-310",
+   "area": "시간대",
+   "name": "국내는 현지 배지 없음",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=true"
+  },
+  {
+   "id": "U-311",
+   "area": "시간대",
+   "name": "목적지 도시 이름",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"파리\" expected=\"파리\""
+  },
+  {
+   "id": "U-312",
+   "area": "시간대",
+   "name": "모르는 도시 이름은 마지막 단어",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"리옹\" expected=\"리옹\""
+  },
+  {
+   "id": "U-313",
+   "area": "시간대",
+   "name": "오늘 일차(파리 12-05)",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=2 expected=2"
+  },
+  {
+   "id": "U-314",
+   "area": "시간대",
+   "name": "오늘 일차(서울 12-06)",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=3 expected=3"
+  },
+  {
+   "id": "U-315",
+   "area": "시간대",
+   "name": "기간 밖이면 null",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=null expected=null"
+  },
+  {
+   "id": "U-316",
+   "area": "시간대",
+   "name": "Day N 날짜",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"2027-01-01\" expected=\"2027-01-01\""
+  },
+  {
+   "id": "U-317",
+   "area": "시간대",
+   "name": "dday 파리 현지 오늘",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"today\" expected=\"today\""
+  },
+  {
+   "id": "U-318",
+   "area": "시간대",
+   "name": "dday 서울은 이미 지난날",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"past\" expected=\"past\""
+  },
+  {
+   "id": "U-319",
+   "area": "시간대",
+   "name": "dday 현지 D-1",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"D-1\" expected=\"D-1\""
+  },
+  {
+   "id": "U-320",
+   "area": "시간대",
+   "name": "todayISO tz 없으면 기기",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"2026-12-05\" expected=\"2026-12-05\""
+  },
+  {
+   "id": "U-321",
+   "area": "시간대",
+   "name": "todayISO 파리",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"2026-12-05\" expected=\"2026-12-05\""
+  },
+  {
+   "id": "U-322",
+   "area": "시간대",
+   "name": "formatMinutes 시간+분",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"2시간 35분\" expected=\"2시간 35분\""
+  },
+  {
+   "id": "U-323",
+   "area": "시간대",
+   "name": "formatMinutes 분만",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"45분\" expected=\"45분\""
+  },
+  {
+   "id": "U-324",
+   "area": "시간대",
+   "name": "formatMinutes 영문",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"2h 35m\" expected=\"2h 35m\""
+  },
+  {
+   "id": "U-325",
+   "area": "시간대",
+   "name": "parseDuration 한글",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=110 expected=110"
+  },
+  {
+   "id": "U-326",
+   "area": "시간대",
+   "name": "parseDuration 영문",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=145 expected=145"
+  },
+  {
+   "id": "U-327",
+   "area": "시간대",
+   "name": "parseDuration 직항은 null",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=null expected=null"
+  },
+  {
+   "id": "U-328",
+   "area": "시간대",
+   "name": "잘못된 tz는 한국으로 폴백",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"18:00\" expected=\"18:00\""
+  },
+  {
+   "id": "U-329",
+   "area": "시간대",
+   "name": "잘못된 tz 판별",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=true"
+  },
+  {
+   "id": "U-330",
+   "area": "시간대",
+   "name": "정상 tz 판별",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=true"
+  },
+  {
+   "id": "U-331",
+   "area": "항공",
+   "name": "ICN 13:00 → SEA 08:00 은 같은 날(시차 보정)",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=0 expected=0"
+  },
+  {
+   "id": "U-332",
+   "area": "항공",
+   "name": "시애틀 도착 일정 Day1",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=1 expected=1"
+  },
+  {
+   "id": "U-333",
+   "area": "항공",
+   "name": "ICN 09:00 → CDG 16:00 같은 날",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=0 expected=0"
+  },
+  {
+   "id": "U-334",
+   "area": "항공",
+   "name": "파리 도착 일정 Day1",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=1 expected=1"
+  },
+  {
+   "id": "U-335",
+   "area": "항공",
+   "name": "ICN 23:30 → BKK 03:10 다음 날",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=1 expected=1"
+  },
+  {
+   "id": "U-336",
+   "area": "항공",
+   "name": "방콕 도착 일정 Day2",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=2 expected=2"
+  },
+  {
+   "id": "U-337",
+   "area": "항공",
+   "name": "비행시간 없어도 시차로 다음 날 판정",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=1 expected=1"
+  },
+  {
+   "id": "U-338",
+   "area": "항공",
+   "name": "ICN 13:00 → JFK 14:50 같은 날",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=0 expected=0"
+  },
+  {
+   "id": "U-339",
+   "area": "항공",
+   "name": "ICN→SEA 실제 비행 12시간",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=720 expected=720"
+  },
+  {
+   "id": "U-340",
+   "area": "항공",
+   "name": "ICN→CDG 비행시간 15시간(시차 계산)",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=900 expected=900"
+  },
+  {
+   "id": "U-341",
+   "area": "항공",
+   "name": "항공편 시간대(ICN/SEA)",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual={\"dep\":\"Asia/Seoul\",\"arr\":\"America/Los_Angeles\"} expected={\"dep\":\"Asia/Seoul\",\"arr\":\"America/Los_Angeles\"}"
+  },
+  {
+   "id": "U-342",
+   "area": "항공",
+   "name": "시차 항공편은 실제 순간 순서로 정렬",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=[\"dep\",\"arr\",\"stop\",\"tbd\"] expected=[\"dep\",\"arr\",\"stop\",\"tbd\"]"
+  },
+  {
+   "id": "U-343",
+   "area": "항공",
+   "name": "다른 날 항목은 제외",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=[] expected=[]"
+  },
+  {
+   "id": "U-344",
+   "area": "항공",
+   "name": "출발 공항 시간대 ICN",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"Asia/Seoul\" expected=\"Asia/Seoul\""
+  },
+  {
+   "id": "U-345",
+   "area": "항공",
+   "name": "도착 공항 시간대 CDG",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"Europe/Paris\" expected=\"Europe/Paris\""
+  },
+  {
+   "id": "U-346",
+   "area": "항공",
+   "name": "모든 공항에 유효한 tz",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=true"
+  },
+  {
+   "id": "U-347",
+   "area": "항공",
+   "name": "시애틀 공항 사전 추가",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=true"
+  },
+  {
+   "id": "U-348",
+   "area": "항공",
+   "name": "시카고 공항 사전 추가",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=true"
+  },
+  {
+   "id": "U-349",
+   "area": "지금",
+   "name": "14:30 — 지난 항목",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"past\" expected=\"past\""
+  },
+  {
+   "id": "U-350",
+   "area": "지금",
+   "name": "14:30 — 지금 항목",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"now\" expected=\"now\""
+  },
+  {
+   "id": "U-351",
+   "area": "지금",
+   "name": "14:30 — 다음 항목",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"next\" expected=\"next\""
+  },
+  {
+   "id": "U-352",
+   "area": "지금",
+   "name": "14:30 — 시간 미정은 판정 없음",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=undefined expected=undefined"
+  },
+  {
+   "id": "U-353",
+   "area": "지금",
+   "name": "08:00 — 첫 항목이 다음",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"next\" expected=\"next\""
+  },
+  {
+   "id": "U-354",
+   "area": "지금",
+   "name": "08:00 — 나머지는 예정",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"upcoming\" expected=\"upcoming\""
+  },
+  {
+   "id": "U-355",
+   "area": "지금",
+   "name": "16:00 정각 — 14:00 항목은 지남",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"past\" expected=\"past\""
+  },
+  {
+   "id": "U-356",
+   "area": "지금",
+   "name": "16:00 정각 — 16:00 항목이 지금",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"now\" expected=\"now\""
+  },
+  {
+   "id": "U-357",
+   "area": "지금",
+   "name": "21:00 마지막 항목은 22:00까지 지금",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"now\" expected=\"now\""
+  },
+  {
+   "id": "U-358",
+   "area": "지금",
+   "name": "21:00 마지막 항목은 23:30에 지남",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"past\" expected=\"past\""
+  },
+  {
+   "id": "U-359",
+   "area": "지금",
+   "name": "시간 있는 항목 없으면 빈 판정",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual={} expected={}"
+  },
+  {
+   "id": "U-360",
+   "area": "지금",
+   "name": "순서가 뒤섞여도 시각으로 판정",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"now\" expected=\"now\""
+  },
+  {
+   "id": "U-361",
+   "area": "지금",
+   "name": "잘못된 시각은 무시",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual={} expected={}"
+  },
+  {
+   "id": "U-362",
+   "area": "오프라인",
+   "name": "팩 시간대 Asia/Tokyo",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=\"Asia/Tokyo\" expected=\"Asia/Tokyo\""
+  },
+  {
+   "id": "U-363",
+   "area": "오프라인",
+   "name": "팩 시간대 라벨에 오사카",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=true"
+  },
+  {
+   "id": "U-364",
+   "area": "오프라인",
+   "name": "팩 HTML에 현지 시각 기준 안내",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=true"
+  },
+  {
+   "id": "U-365",
+   "area": "오프라인",
+   "name": "팩 HTML에 UTC+9",
+   "paid": "common",
+   "ok": true,
+   "detail": "actual=true"
+  }
+ ]
+}

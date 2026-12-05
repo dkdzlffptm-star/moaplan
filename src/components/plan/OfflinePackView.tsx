@@ -18,6 +18,7 @@ import { CATEGORY_META } from '../../types';
 import { useToast } from '../ui/Toast';
 import { copyText } from '../../lib/format';
 import { getLang, tr } from '../../lib/i18n';
+import { destinationCityLabel, planTimezone, utcOffsetLabel } from '../../lib/timezone';
 
 const DAY_COLORS = ['#3186FF', '#F97316', '#0F8A4B', '#7C3AED', '#E8590C', '#0891B2'];
 
@@ -153,6 +154,9 @@ export function OfflinePackView({
   onUpgrade?: () => void;
 }) {
   const [collapsed, setCollapsed] = useState<Record<number, boolean>>({});
+  // 예전에 저장한 팩에는 시간대가 없을 수 있다 — 목적지로 다시 계산해 안내한다.
+  const packTz = pack.timezone || planTimezone({ destination: pack.destination });
+  const packTzLabel = pack.timezoneLabel || `${destinationCityLabel(pack.destination)} · ${utcOffsetLabel(packTz)}`;
   const savedLabel = new Date(pack.savedAt).toLocaleString(getLang() === 'en' ? 'en-US' : 'ko-KR', {
     month: 'numeric',
     day: 'numeric',
@@ -187,6 +191,10 @@ export function OfflinePackView({
       </header>
 
       <main className="flex-1 px-4 pb-[calc(env(safe-area-inset-bottom,0px)+96px)] pt-3">
+        <p className="mb-2 flex items-center gap-1.5 rounded-xl bg-[#F2F7FF] px-3 py-2 text-[11px] font-bold leading-relaxed text-[#1B6BE8]" data-testid="offline-pack-timezone">
+          <Clock size={12} className="shrink-0" />
+          {tr(`모든 시간은 여행지 현지 시각 기준이에요 · ${packTzLabel}`, `All times are local to the destination · ${packTzLabel}`)}
+        </p>
         <p className="mb-3 rounded-xl bg-[#EEF5FF] px-3 py-2 text-[11px] font-semibold leading-relaxed text-[#1B6BE8]" data-testid="offline-pack-banner">
           {preview
             ? tr(

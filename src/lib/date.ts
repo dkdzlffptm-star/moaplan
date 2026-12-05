@@ -15,8 +15,27 @@ export function toISODate(d: Date): string {
   return `${y}-${m}-${day}`;
 }
 
-export function todayISO(): string {
-  return toISODate(new Date());
+/**
+ * 오늘 날짜(YYYY-MM-DD).
+ * timeZone 을 주면 그 여행지의 현지 날짜다 — 기기가 한국이어도 파리의 '오늘'을 쓴다.
+ * (서머타임은 Intl 이 날짜별로 알아서 계산한다.)
+ */
+export function todayISO(timeZone?: string | null, now: Date = new Date()): string {
+  if (!timeZone) return toISODate(now);
+  try {
+    const parts: Record<string, string> = {};
+    for (const part of new Intl.DateTimeFormat('en-US', {
+      timeZone,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).formatToParts(now)) {
+      if (part.type !== 'literal') parts[part.type] = part.value;
+    }
+    return `${parts.year}-${parts.month}-${parts.day}`;
+  } catch {
+    return toISODate(now);
+  }
 }
 
 export function parseISO(iso: string): Date {
@@ -40,8 +59,13 @@ export function dayCount(start: string, end: string): number {
   return Math.max(1, diffDays(start, end) + 1);
 }
 
-export function dday(start: string, end: string): { label: string; tone: 'upcoming' | 'today' | 'ongoing' | 'past' } {
-  const today = todayISO();
+export function dday(
+  start: string,
+  end: string,
+  timeZone?: string | null,
+  now: Date = new Date(),
+): { label: string; tone: 'upcoming' | 'today' | 'ongoing' | 'past' } {
+  const today = todayISO(timeZone, now);
   const toStart = diffDays(today, start);
   const toEnd = diffDays(today, end);
   if (toEnd < 0) return { label: t('plan.past'), tone: 'past' };

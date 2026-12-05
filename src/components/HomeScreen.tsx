@@ -22,6 +22,7 @@ import { supabase, supabaseEnabled } from '../services/supabaseClient';
 import type { RealtimeChannel } from '@supabase/supabase-js';
 import { navigate } from '../lib/router';
 import { formatDay, formatRange, dday, todayISO } from '../lib/date';
+import { planTimezone } from '../lib/timezone';
 import { t, useLang, useTranslate } from '../lib/i18n';
 import { OFFLINE_PACK_EVENT, listOfflinePacks, type OfflinePackMeta } from '../lib/offlinePack';
 import type { AppUser, Plan, PlanInvite } from '../types';
@@ -35,7 +36,8 @@ const FILTERS: { value: Filter; labelKey: string }[] = [
 ];
 
 function DdayBadge({ plan }: { plan: Plan }) {
-  const info = dday(plan.start_date, plan.end_date);
+  // 해외 일정의 D-day 는 여행지 현지 날짜 기준 — 파리에서 이미 여행 중이면 '진행 중'이다.
+  const info = dday(plan.start_date, plan.end_date, planTimezone(plan));
   const tone =
     info.tone === 'today'
       ? 'bg-brand text-white'
@@ -264,10 +266,10 @@ export function HomeScreen({
   };
 
   const sorted = useMemo(() => {
-    const today = todayISO();
+    const localToday = (p: Plan) => todayISO(planTimezone(p));
     return [...(plans ?? [])].sort((a, b) => {
-      const aPast = a.end_date < today ? 1 : 0;
-      const bPast = b.end_date < today ? 1 : 0;
+      const aPast = a.end_date < localToday(a) ? 1 : 0;
+      const bPast = b.end_date < localToday(b) ? 1 : 0;
       if (aPast !== bPast) return aPast - bPast;
       return a.start_date.localeCompare(b.start_date);
     });
@@ -276,9 +278,9 @@ export function HomeScreen({
   const visible = sorted.filter((p) => filter === 'all' || p.kind === filter);
   /** 초대만 받은 사용자는 시작 가이드 문구를 초대 일정 중심으로 바꾼다. */
   const allShared = (plans ?? []).length > 0 && (plans ?? []).every((p) => p.owner_id !== user.id);
-  const upcoming = sorted.filter((p) => p.end_date >= todayISO()).length;
+  const upcoming = sorted.filter((p) => p.end_date >= todayISO(planTimezone(p))).length;
   /** v15: 가장 임박한 일정을 히어로 카드로 승격 — 목록에서는 중복 숨김 */
-  const hero = sorted.find((p) => p.end_date >= todayISO()) ?? null;
+  const hero = sorted.find((p) => p.end_date >= todayISO(planTimezone(p))) ?? null;
 
   return (
     <div className="app-shell relative">

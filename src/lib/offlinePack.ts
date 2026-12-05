@@ -12,6 +12,7 @@ import type { Expense, Member, Plan, PlanItem } from '../types';
 import { dayCount, addDays, parseISO } from './date';
 import { haversineKm } from './geo';
 import { getLang } from './i18n';
+import { destinationCityLabel, planTimezone, utcOffsetLabel } from './timezone';
 
 export const OFFLINE_PACK_VERSION = 1;
 const KEY_PREFIX = 'moaplan.offlinepack.v1.';
@@ -80,6 +81,10 @@ export interface OfflinePack {
   memo: string;
   savedAt: string;
   savedBy: string;
+  /** 여행지 현지 시간대 — 팩 안의 모든 시각이 이 기준이다 */
+  timezone: string;
+  /** '파리 · UTC+1' — 사람이 읽는 시간대 표기 */
+  timezoneLabel: string;
   days: OfflineDay[];
   flights: OfflineFlight[];
   pins: OfflinePin[];
@@ -155,6 +160,8 @@ export function buildOfflinePack(
   }
 
   const spentKrw = expenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+  const packTz = planTimezone(plan);
+  const packCity = destinationCityLabel(plan.destination);
 
   return {
     version: OFFLINE_PACK_VERSION,
@@ -171,6 +178,8 @@ export function buildOfflinePack(
     memo: plan.memo ?? '',
     savedAt: new Date().toISOString(),
     savedBy: savedBy || members.find((m) => m.is_me)?.name || '',
+    timezone: packTz,
+    timezoneLabel: `${packCity || plan.destination || '한국'} · ${utcOffsetLabel(packTz)}`,
     days: dayRows,
     flights: (plan.flights ?? []).map((f) => ({
       code: f.code,
@@ -522,6 +531,7 @@ export function buildOfflinePackHtml(pack: OfflinePack): string {
   .addr { margin: 1px 0 0; color: #6B7684; font-size: 11.5px; }
   .addr.local { color: #1B6BE8; font-weight: 600; }
   .meta { margin: 2px 0 0; color: #8B95A1; font-size: 10.5px; }
+  .tz { margin: 2px 0 0; color: #1B6BE8; font-size: 11px; font-weight: 700; }
   .memo { margin: 3px 0 0; color: #4E5968; font-size: 11.5px; white-space: pre-wrap; }
   .voucher { margin: 3px 0 0; font-size: 11px; color: #7A5A12; background: #FFF9EC; border-radius: 8px; padding: 3px 7px; display: inline-block; }
   .empty { color: #8B95A1; font-size: 12px; }
@@ -543,7 +553,8 @@ export function buildOfflinePackHtml(pack: OfflinePack): string {
     <span class="badge">MOAPLAN · ${esc(L('오프라인 팩', 'OFFLINE PACK'))}</span>
     <h1>${esc(pack.title)}</h1>
     <p>${esc(pack.startDate)} ~ ${esc(pack.endDate)}${pack.destination ? ` · ${esc(pack.destination)}` : ''} · ${esc(L(`장소 ${pack.placeCount}곳`, `${pack.placeCount} places`))}</p>
-    <p>${esc(L('저장', 'Saved'))} ${esc(new Date(pack.savedAt).toLocaleString(ko ? 'ko-KR' : 'en-US'))}${pack.savedBy ? ` · ${esc(pack.savedBy)}` : ''}</p>
+    ${pack.timezone ? `<p class="tz">${esc(L('모든 시간은 여행지 현지 시각 기준', 'All times are local to the destination'))} · ${esc(pack.timezoneLabel || pack.timezone)}</p>` : ''}
+    <p>${esc(L('저장', 'Saved'))} ${esc(new Date(pack.savedAt).toLocaleString(ko ? 'ko-KR' : 'en-US', { timeZone: 'Asia/Seoul' }))} (${esc(utcOffsetLabel('Asia/Seoul', new Date(pack.savedAt).getTime()))})${pack.savedBy ? ` · ${esc(pack.savedBy)}` : ''}</p>
     <div class="offline">${esc(L('인터넷 연결 없이 열람하는 사본입니다. 숙소 비밀번호·예약번호가 담겨 있으니 다른 사람과 공유하지 마세요.', 'This copy works without internet. It contains door codes and booking numbers — do not share it.'))}</div>
   </header>
   ${pack.destination ? `<p class="offline">${esc(L('현지 긴급 연락처·보험사 번호는 고정 정보에 적어 두면 여기 그대로 남습니다.', 'Put local emergency and insurance numbers in pinned info and they stay here.'))}</p>` : ''}
