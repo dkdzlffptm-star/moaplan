@@ -90,7 +90,12 @@ export function FlightPicker({
       setFlights(result.flights);
       setMeta({ label: result.source_label, note: result.note, date: result.date });
       if (result.flights.length === 0) {
-        setError(tr('이 날짜에는 조회된 운항편이 없어요. 편명을 직접 입력해 주세요.', 'No flights found for this date — enter the flight number yourself.'));
+        setError(
+          tr(
+            '이 날짜에는 조회된 운항편이 없어요. 시즌 스케줄이 아직 공개되지 않은 날짜일 수 있으니 편명을 직접 입력해 주세요.',
+            'No flights found for this date — the season schedule may not be published yet. Enter the flight number yourself.',
+          ),
+        );
       }
     } else {
       setError(result.message);
