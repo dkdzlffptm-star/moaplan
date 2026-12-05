@@ -139,7 +139,8 @@ export function destinationPatch(dest: TripDestination | null): PlanPatch {
     destination: dest.label,
     // 사전에 없는 도시(전 세계 검색)는 좌표·확정 시간대를 일정에 함께 저장한다 —
     // 다른 기기·공유 링크에서도 그 도시 기준으로 현지 시각·지도·날씨가 유지된다.
-    destination_meta: destinationMetaOf(dest),
+    // '필리핀'처럼 나라만 고른 항목은 문자열만으로 시간대·통화가 정해지므로 비워 둔다.
+    destination_meta: dest.countryLevel ? null : destinationMetaOf(dest),
     currency: dest.currency,
     exchange_rate: rateForCurrency(dest.currency),
     travel_mode: true,

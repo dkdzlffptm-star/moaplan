@@ -199,6 +199,16 @@ async function main() {
   eq('동적 도시', '메타 복원 후 시간대', timezone.planTimezone({ destination: '말레이시아 코타바루', destination_meta: meta as any }), 'Asia/Kuala_Lumpur');
   eq('동적 도시', '메타 시간대가 문자열보다 우선', timezone.planTimezone({ destination: '필리핀', destination_meta: { tz: 'Asia/Manila' } }), 'Asia/Manila');
 
+  // '나라 전체' 항목은 문자열만으로 시간대·통화가 정해지므로 메타를 저장하지 않는다(라벨 중복 방지)
+  const phCountry = destData.findDestination('필리핀');
+  if (phCountry) {
+    const phPatch = guess.destinationPatch(phCountry);
+    eq('나라 전체', '필리핀 전체는 destination_meta 비움', (phPatch as any).destination_meta, null);
+    eq('나라 전체', '필리핀 전체 통화 PHP', phPatch.currency, 'PHP');
+  }
+  const roundTrip = dynamic.destinationFromMeta({ ...(meta as any), city: '필리핀', country: '필리핀' });
+  eq('나라 전체', '나라 전체 메타 라벨이 중복되지 않음', roundTrip.label, '필리핀');
+
   // 국내는 기억하지 않는다(해외 시차·통화 연동이 필요 없다)
   dynamic.forgetDynamicDestinations();
   dynamic.rememberDestination({ ...coron, scope: 'domestic', label: '서울', city: '서울' });

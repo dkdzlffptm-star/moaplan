@@ -86,7 +86,8 @@ export function destinationFromMeta(meta: DestinationMeta): TripDestination {
     countryEn: meta.countryEn || meta.country,
     city: meta.city,
     cityEn,
-    label: `${meta.country} ${meta.city}`.trim(),
+    // 나라 전체 항목('필리핀')은 라벨이 '필리핀 필리핀'이 되지 않게 한 번만 적는다.
+    label: meta.city === meta.country ? meta.country : `${meta.country} ${meta.city}`.trim(),
     currency: meta.currency || 'USD',
     lat: Number(meta.lat),
     lng: Number(meta.lng),
