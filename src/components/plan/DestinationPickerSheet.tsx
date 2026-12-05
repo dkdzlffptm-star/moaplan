@@ -60,10 +60,15 @@ export function DestinationPickerSheet({
       onSaved(updated);
       toast.show(
         dest
-          ? tr(
-              `목적지를 ${withRo(dest.city)} 맞췄어요 · 현지 시간·통화도 함께 바뀌어요.`,
-              `Destination set to ${dest.city} · local time and currency updated.`,
-            )
+          ? dest.scope === 'overseas'
+            ? tr(
+                `목적지를 ${withRo(dest.city)} 맞췄어요 · 현지 시간·통화도 함께 바뀌어요.`,
+                `Set to ${dest.cityEn} · local time and currency followed.`,
+              )
+            : tr(
+                `목적지를 ${withRo(dest.city)} 맞췄어요 · 원화·카카오맵으로 표시돼요.`,
+                `Set to ${dest.cityEn} · shown in KRW with the Kakao map.`,
+              )
           : tr('목적지를 미정으로 되돌렸어요.', 'Destination cleared.'),
         'success',
       );
