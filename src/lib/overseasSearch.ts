@@ -217,13 +217,23 @@ export async function searchOverseasPlaces(params: {
   query: string;
   center?: { lat: number; lng: number };
   destination?: string;
+  /** 해외 여행지의 ISO2 국가 코드 — 다른 나라 동명 결과가 섞이지 않게 거른다. */
+  countryCode?: string;
   signal?: AbortSignal;
 }): Promise<OverseasHit[]> {
   const { query, center, destination = '', signal } = params;
+  const countryCode = (params.countryCode ?? '').trim().toUpperCase();
   const q = query.trim();
   if (q.length < 2) return [];
+  /** 나라 코드가 다른 결과는 버린다 — 단, 나라 정보가 없는 소스(OSM·큐레이션)는 그대로 둔다. */
+  const sameCountry = (row: OverseasHit) => {
+    if (!countryCode) return true;
+    const cc = 'countryCode' in row ? (row.countryCode ?? '').toUpperCase() : '';
+    if (!cc) return true;
+    return cc === countryCode;
+  };
 
-  const key = `${destination.toLowerCase()}|${q.toLowerCase()}|${
+  const key = `${destination.toLowerCase()}|${countryCode}|${q.toLowerCase()}|${
     center ? `${center.lat.toFixed(2)},${center.lng.toFixed(2)}` : ''
   }`;
   /** 한국인이 자주 찾는데 무료 지도 소스에 없는 명소(예: '나팔링' → Napaling Reef). */
@@ -234,18 +244,18 @@ export async function searchOverseasPlaces(params: {
     [spot.koName, ...spot.names].some((name) => normalizeName(name) === normalizeName(q)),
   );
   if (exactSpot) {
-    const rows = curatedHits.slice(0, 8);
+    const rows = curatedHits.filter(sameCountry).slice(0, 8);
     writeCache(key, rows);
     return rows;
   }
   const cached = readCache(key);
   if (cached) {
-    if (curatedHits.length === 0) return cached;
+    if (curatedHits.length === 0) return cached.filter(sameCountry);
     const merged = [
       ...curatedHits,
       ...cached.filter((row) => !curatedHits.some((hit) => Math.abs(hit.lat - row.lat) < 0.001 && Math.abs(hit.lng - row.lng) < 0.001)),
     ];
-    return merged.slice(0, 12);
+    return merged.filter(sameCountry).slice(0, 12);
   }
 
   const korean = hasHangul(q);
@@ -355,5 +365,5 @@ export async function searchOverseasPlaces(params: {
   }
 
   if (merged.length > 0) writeCache(key, merged);
-  return merged;
+  return merged.filter(sameCountry);
 }

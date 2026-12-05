@@ -8,7 +8,7 @@ import { db } from '../../services/db';
 import { searchPlaces } from '../../data/places';
 import { addMinutes, copyText } from '../../lib/format';
 import { toTimeInputValue } from '../../lib/timeOrder';
-import { reverseOsm, searchKakaoRelaxed, searchOsm } from '../../lib/geocode';
+import { reverseOsm, searchKakaoContextual, searchOsm } from '../../lib/geocode';
 import { reverseLocalAddress, searchPhoton, type PhotonResult } from '../../lib/photon';
 import { placePhotoKey } from '../../lib/placePhoto';
 import { registerOverlay } from '../../lib/overlay';
@@ -18,9 +18,9 @@ import { PlacePhotoViewer } from '../place/PlacePhotoViewer';
 import type { PlacePhoto } from '../../lib/placePhoto';
 import { isShortMapLink } from '../../lib/mapLinks';
 import { searchOverseasPlaces } from '../../lib/overseasSearch';
+import { resolvePlaceSearchContext } from '../../lib/placeSearchContext';
 import { flightTimingMessage, flightTimingWarning } from '../../lib/flightTiming';
 import { isKoreaPoint } from '../../lib/mapScope';
-import { destinationCenter } from '../../data/destinations';
 import { guessCategory } from '../../lib/placeCategory';
 import { MapOpenRow } from '../map/MapOpenRow';
 import {
@@ -67,6 +67,7 @@ export function PlaceSheet({
   defaultTime,
   overseas = false,
   destination = '',
+  planItems = [],
   onClose,
   onSaved,
 }: {
@@ -81,6 +82,8 @@ export function PlaceSheet({
   overseas?: boolean;
   /** 일정 목적지 — 해외 검색을 그 도시 근처로 좁히고, 이름 변환에도 함께 넘긴다. */
   destination?: string;
+  /** 일정의 전체 장소 — 지금 Day 의 장소 좌표를 검색 바이어스(그날 동선)로 쓴다. */
+  planItems?: PlanItem[];
   onClose: () => void;
   onSaved: () => void;
 }) {
@@ -245,14 +248,33 @@ export function PlaceSheet({
     else onClose();
   };
 
+  /**
+   * 검색 기준(v22.9) — 여행 도시 + 그날 일정의 장소 좌표를 함께 본다.
+   * 둘 다 없으면 한국 위주(카카오 정확도순)로 동작한다. 힌트 한 줄은 검색창 아래에 보여 준다.
+   */
+  const dayContextItems = useMemo(
+    () => (planItems ?? []).filter((row) => row.day_index === dayIndex),
+    [planItems, dayIndex],
+  );
+  const searchContext = useMemo(
+    () =>
+      resolvePlaceSearchContext({
+        destination: plan?.destination || destination,
+        destinationMeta: plan?.destination_meta ?? null,
+        dayItems: dayContextItems,
+        dayNumber: dayIndex,
+      }),
+    [plan?.destination, plan?.destination_meta, dayContextItems, dayIndex, destination],
+  );
+  /** 이 화면이 해외 기준인가 — 일정 목적지뿐 아니라 그날 일정의 좌표까지 본 결과. */
+  const overseasSearch = searchContext.scope === 'overseas' || (!plan && overseas);
+  const contextCenter = searchContext.center ?? undefined;
+
   // 해외 일정에서는 추천 목록도 그 나라 장소만 남긴다(서울 동명 식당이 섞이지 않게).
   const results = useMemo(() => {
     const rows = searchPlaces(query);
-    return overseas ? rows.filter((row) => !isKoreaPoint(row)) : rows;
-  }, [query, overseas]);
-
-  /** 목적지 도시의 좌표 — 해외 검색 결과를 그 동네 근처로 정렬하는 중심. */
-  const searchCenter = useMemo(() => destinationCenter(destination) ?? undefined, [destination]);
+    return overseasSearch ? rows.filter((row) => !isKoreaPoint(row)) : rows;
+  }, [query, overseasSearch]);
 
   /**
    * 항공편 도착 전·출발 후 시간에 일정을 넣으면 조용히 알려 준다(저장은 막지 않는다).
@@ -293,8 +315,8 @@ export function PlaceSheet({
     setCategory(cat);
     setAddress(addr);
     // 해외 장소의 영문·현지어 주소는 '기사님께 보여주기'에 그대로 쓸 수 있으므로 현지어 주소로도 채운다.
-    if (overseas && addr && !/[가-힣]/.test(addr)) setLocalAddress(addr);
-    else if (overseas && coords) {
+    if (overseasSearch && addr && !/[가-힣]/.test(addr)) setLocalAddress(addr);
+    else if (overseasSearch && coords) {
       // 주소가 한국어(예: '일본 오사카부 …')면 좌표로 현지어 주소를 따로 받아 채운다.
       void reverseLocalAddress(coords.lat, coords.lng).then((local) => {
         if (local) setLocalAddress((prev) => prev || local);
@@ -352,53 +374,53 @@ export function PlaceSheet({
       void (async () => {
         let rows: PhotonResult[] = [];
         let source: 'kakao' | 'photon' | 'osm' = 'osm';
-        if (overseas) {
-          // 해외 일정: 한국어 질의를 현지어·영문으로 바꿔 Photon/Nominatim/Wikidata에서 먼저 찾는다.
-          const found = await searchOverseasPlaces({ query: q, destination, center: searchCenter });
+        const toRows = (found: Awaited<ReturnType<typeof searchOverseasPlaces>>) =>
+          found.map((row) => ({
+            id: row.id,
+            name: row.name,
+            address: row.address,
+            lat: row.lat,
+            lng: row.lng,
+            source: 'photon' as const,
+            ...('image' in row && row.image ? { image: row.image } : {}),
+            ...('website' in row && row.website ? { website: row.website } : {}),
+          }));
+        if (overseasSearch) {
+          // 해외 일정: 선택한 도시(또는 그날 일정)를 기준으로 한국어 질의를 현지어·영문으로 바꿔 찾는다.
+          const found = await searchOverseasPlaces({
+            query: q,
+            destination,
+            center: contextCenter,
+            countryCode: searchContext.countryCode,
+          });
           if (found.length > 0) {
-            rows = found.map((row) => ({
-              id: row.id,
-              name: row.name,
-              address: row.address,
-              lat: row.lat,
-              lng: row.lng,
-              source: 'photon' as const,
-              ...('image' in row && row.image ? { image: row.image } : {}),
-              ...('website' in row && row.website ? { website: row.website } : {}),
-            }));
+            rows = toRows(found);
             // 해외 일정은 소스가 OSM·Photon·Wikidata 로 섞여도 '이 여행지의 장소'로 묶어 부른다.
             source = 'photon';
           }
         } else if (/[\uAC00-\uD7A3]/.test(q)) {
-          const kakao = await searchKakaoRelaxed(q);
+          // 국내(또는 미정): 카카오를 중심으로 — 그날 일정·여행 도시 주변이 먼저, 전국 결과도 함께.
+          const kakao = await searchKakaoContextual(q, { center: searchContext.center });
           if (kakao.length > 0) {
             rows = kakao.map((row) => ({ ...row, source: 'photon' as const }));
             source = 'kakao';
           } else {
             // 국내 검색이 비었고 한국어로 찾았다면 해외일 수 있다 — 해외 소스(현지어·영문 변환 포함)로 한 번 더 찾는다.
             // (예: 목적지를 안 정한 여행 일정에서 '시부야 라멘'을 찾을 때 시애틀 동명 식당이 먼저 나오던 문제)
-            const found = await searchOverseasPlaces({ query: q, destination, center: searchCenter });
+            // 카카오 SDK 가 막힌 환경(도메인 제한·키 없음)에서도 그날 동선이 참고되도록 중심을 넘긴다.
+            const found = await searchOverseasPlaces({ query: q, destination, center: contextCenter });
             if (found.length > 0) {
-              rows = found.map((row) => ({
-                id: row.id,
-                name: row.name,
-                address: row.address,
-                lat: row.lat,
-                lng: row.lng,
-                source: 'photon' as const,
-                ...('image' in row && row.image ? { image: row.image } : {}),
-                ...('website' in row && row.website ? { website: row.website } : {}),
-              }));
+              rows = toRows(found);
               source = found[0].source === 'osm' ? 'osm' : 'photon';
             }
           }
         }
         if (rows.length === 0) {
-          rows = await searchPhoton(q);
+          rows = await searchPhoton(q, contextCenter);
           if (rows.length > 0) source = 'photon';
         }
         if (rows.length === 0) {
-          const osm = await searchOsm(q);
+          const osm = await searchOsm(q, contextCenter);
           rows = osm.map((row) => ({
             id: row.id,
             name: row.name,
@@ -419,7 +441,7 @@ export function PlaceSheet({
       alive = false;
       window.clearTimeout(timer);
     };
-  }, [query, open, step, overseas, destination, searchCenter]);
+  }, [query, open, step, overseasSearch, destination, contextCenter, searchContext.center, searchContext.countryCode]);
 
   const save = async () => {
     if (!title.trim()) {
@@ -666,9 +688,11 @@ export function PlaceSheet({
             <input
               className="input pl-10"
               placeholder={
-                overseas
+                overseasSearch
                   ? tr('현지 장소·주소 검색 (예: 하르파, Blue Lagoon)', 'Search local places (e.g. Harpa, Blue Lagoon)')
-                  : '장소명, 지역으로 검색 (예: 성수 카페)'
+                  : searchContext.scope === 'korea'
+                    ? '한국 장소·지역으로 검색 (예: 성수 카페, 서대문구 나오스시)'
+                    : tr('장소명, 지역으로 검색 (예: 성수 카페)', 'Search by place or area')
               }
               value={query}
               onChange={(e) => setQuery(e.target.value)}
@@ -677,6 +701,17 @@ export function PlaceSheet({
               autoFocus
             />
           </div>
+
+          {/* 지금 무엇을 기준으로 찾는지 한 줄로 — 여행 도시·그날 일정·한국 위주 */}
+          <p
+            className="mt-2 flex items-center gap-1 rounded-lg bg-[#F7F8FA] px-2.5 py-1.5 text-[10.5px] font-semibold text-ink-soft"
+            data-testid="place-search-context"
+            data-scope={searchContext.scope}
+            data-basis={searchContext.basis}
+            data-hint={searchContext.city}
+          >
+            {tr(searchContext.hint, searchContext.hintEn)}
+          </p>
 
           {/* 지도 앱에서 본 장소를 그대로 붙여넣어 추가 */}
           <div className="mt-2">
@@ -825,7 +860,7 @@ export function PlaceSheet({
                     : remoteSource === 'kakao'
                       ? tr('카카오맵 검색 결과', 'From Kakao Map')
                       : remoteSource === 'photon'
-                        ? overseas
+                        ? overseasSearch
                           ? tr('해외 장소 검색 결과', 'Places for this trip')
                           : tr('전세계 지도 검색 결과 (Photon)', 'Worldwide results (Photon)')
                         : remoteSource === 'osm'
@@ -951,9 +986,9 @@ export function PlaceSheet({
             {query.trim().length === 0 && (
               <div className="space-y-2 pt-1">
                 <p className="text-[11.5px] font-semibold text-ink-mute">
-                  {overseas ? tr('이 여행지에서 찾기', 'Search in this destination') : '자주 찾는 장소'}
+                  {overseasSearch ? tr('이 여행지에서 찾기', 'Search in this destination') : '자주 찾는 장소'}
                 </p>
-                {(overseas
+                {(overseasSearch
                   ? [destination.split(' ').filter(Boolean).slice(-1)[0] || destination].filter(Boolean)
                   : ['성수', '오사카', '제주']
                 ).map((area) => (
@@ -966,7 +1001,7 @@ export function PlaceSheet({
                     {area}
                   </button>
                 ))}
-                {overseas && (
+                {overseasSearch && (
                   <p className="text-[10.5px] leading-relaxed text-ink-faint" data-testid="place-overseas-hint">
                     현지어·영문 이름으로 더 잘 찾아져요. 지도에서 직접 골라도 돼요.
                   </p>

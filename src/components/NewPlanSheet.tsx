@@ -10,6 +10,7 @@ import { DRIVER_LANGS, setDriverLang, useTranslate } from '../lib/i18n';
 import { CURRENCY_RATES, type FlightCard, type Plan, type PlanKind } from '../types';
 import {
   findDestination,
+  popularDestinations,
   type DestinationScope,
   type TripDestination,
 } from '../data/destinations';
@@ -91,6 +92,16 @@ const QUICK_PRESETS: QuickPreset[] = [
 ];
 
 const ICN_LABEL = 'ICN 인천국제공항';
+
+/** 새 일정 첫 화면의 '어디로 가시나요?' 1탭 도시 — 국내·해외 대표 도시를 섞어 둔다. */
+const QUICK_CITY_IDS = ['seoul', 'busan', 'jeju', 'tokyo', 'osaka'];
+
+function quickCities(): TripDestination[] {
+  const pool = [...popularDestinations('domestic'), ...popularDestinations('overseas')];
+  return QUICK_CITY_IDS.map((id) => pool.find((dest) => dest.id === id)).filter(
+    (dest): dest is TripDestination => Boolean(dest),
+  );
+}
 
 /** 공항 코드 → 'KIX 간사이국제공항' 처럼 사람이 읽는 기본값 */
 function airportLabel(code?: string): string {
@@ -192,6 +203,7 @@ export function NewPlanSheet({
 
   const chooseDestination = (dest: TripDestination) => {
     setDestInfo(dest);
+    setDestScope(dest.scope);
     setDestQuery('');
     // 여행지를 고르면 날짜도 여행 길이로 — 사용자가 날짜를 직접 고치지 않았을 때만.
     if (dest.scope === 'overseas' && !datesTouched.current) {
@@ -384,6 +396,123 @@ export function NewPlanSheet({
   const driverLabel = DRIVER_LANGS.find((row) => row.code === driverLang)?.label ?? driverLang;
   const currencyMeta = CURRENCY_RATES[currencyCode];
 
+  /**
+   * '어디로 가시나요?' — 새 일정에서 가장 먼저 고르는 목적지 섹션(v22.9).
+   * 인기 도시 1탭 칩(서울·부산·제주·도쿄·오사카) · 바로 치는 도시 검색 · '국내(위치 미정)/미정' 통과 칩.
+   * 도시를 고르면 제목·통화·(해외면) 항공편 옵션이 이어서 맞춰진다.
+   */
+  const destinationSection = (
+    <div
+      data-testid="newplan-city"
+      className="rounded-2xl border border-[#DCE9FF] bg-[#F7FBFF] p-3"
+    >
+      <div className="flex items-baseline justify-between gap-2">
+        <span className="text-[13.5px] font-extrabold text-ink">
+          {tr('어디로 가시나요?', 'Where are you going?')}
+          <span className="ml-1 text-[10.5px] font-semibold text-ink-faint">{tr('선택', 'optional')}</span>
+        </span>
+        <span className="shrink-0 text-[10px] font-semibold text-ink-faint">{tr('나중에 바꿀 수 있어요', 'Change it later')}</span>
+      </div>
+      <p className="mt-0.5 text-[10.5px] leading-relaxed text-ink-mute">
+        {tr(
+          '도시를 고르면 장소 검색·현지 시간·통화·지도가 그 도시 기준으로 맞춰져요.',
+          'Pick a city and place search, local time, currency and map follow it.',
+        )}
+      </p>
+      <div className="mt-2 flex flex-wrap gap-1.5">
+        <button
+          type="button"
+          onClick={() => {
+            setDestScope('domestic');
+            clearDestination();
+          }}
+          aria-pressed={destScope === 'domestic' && !destinationValue}
+          className={`rounded-full border px-2.5 py-1 text-[11px] font-bold transition-colors ${
+            destScope === 'domestic' && !destinationValue
+              ? 'border-brand bg-brand-50 text-brand'
+              : 'border-[#E5E8EB] bg-white text-ink-soft active:bg-[#F7F8FA]'
+          }`}
+          data-testid="newplan-dest-skip-domestic"
+        >
+          🇰🇷 {tr('국내(위치 미정 · 한국 위주)', 'Korea (no city · Korea first)')}
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            setDestScope('none');
+            clearDestination();
+          }}
+          aria-pressed={destScope === 'none' && !destinationValue}
+          className={`rounded-full border px-2.5 py-1 text-[11px] font-bold transition-colors ${
+            destScope === 'none' && !destinationValue
+              ? 'border-brand bg-brand-50 text-brand'
+              : 'border-[#E5E8EB] bg-white text-ink-soft active:bg-[#F7F8FA]'
+          }`}
+          data-testid="newplan-dest-skip-none"
+        >
+          {tr('미정', 'Not set')}
+        </button>
+      </div>
+      <div className="mt-2">
+        <DestinationChooser
+          scope={destScope}
+          onScope={(next) => {
+            setDestScope(next);
+            clearDestination();
+          }}
+          value={destInfo}
+          onChoose={chooseDestination}
+          onClear={clearDestination}
+          query={destQuery}
+          onQuery={(next) => {
+            setDestQuery(next);
+            setDestInfo(null);
+          }}
+          testIdPrefix="newplan-dest"
+          noneHint={tr(
+            '도시를 고르지 않아도 괜찮아요 · 장소 검색은 한국 위주로 동작해요.',
+            "No city is fine — place search runs Korea-first.",
+          )}
+        />
+      </div>
+      {destinationValue.length > 0 && (
+        <div
+          className="mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 rounded-xl bg-[#F4F9FF] px-3 py-2 text-[11.5px] font-semibold text-[#1B6BE8]"
+          data-testid="newplan-dest-summary"
+        >
+          <span>{resolvedDest ? `${resolvedDest.flag} ${resolvedDest.label}` : `📍 ${destinationValue}`}</span>
+          <span className="text-[#1B6BE8]/60">·</span>
+          <span>
+            {/* CHF·ISK 처럼 기호와 코드가 같은 통화는 한 번만 적는다 */}
+            {currencyMeta && currencyMeta.symbol !== currencyCode
+              ? `${currencyMeta.symbol} ${currencyCode}`
+              : currencyCode}
+          </span>
+          {resolvedDest?.airport && (
+            <>
+              <span className="text-[#1B6BE8]/60">·</span>
+              <span>{tr('도착 공항', 'Arrival')} {resolvedDest.airport}</span>
+            </>
+          )}
+          {overseasDestination && (
+            <>
+              <span className="text-[#1B6BE8]/60">·</span>
+              <span>{tr('기사님 화면', 'Driver view')} {driverLabel}</span>
+            </>
+          )}
+          <button
+            type="button"
+            onClick={clearDestination}
+            className="ml-auto text-[11px] font-bold text-[#1B6BE8]/70 underline underline-offset-2"
+            data-testid="newplan-dest-clear"
+          >
+            {tr('지우기', 'Clear')}
+          </button>
+        </div>
+      )}
+    </div>
+  );
+
   return (
     <Sheet
       open={open}
@@ -400,6 +529,51 @@ export function NewPlanSheet({
     >
       {step === 'pick' ? (
         <div className="space-y-2.5 pb-2">
+          {/* 첫 화면에서 바로 도시를 고를 수 있게 — 고르면 그 도시로 폼이 채워진다. */}
+          <div data-testid="newplan-city-quick">
+            <p className="flex items-baseline gap-1 text-[11.5px] font-bold text-ink-soft">
+              {tr('어디로 가시나요?', 'Where are you going?')}
+              <span className="text-[10px] font-medium text-ink-faint">
+                {tr('도시를 고르면 검색·현지 시간·통화가 맞춰져요', 'Search, local time and currency follow the city')}
+              </span>
+            </p>
+            <div className="no-scrollbar -mx-1 mt-1.5 flex gap-1.5 overflow-x-auto px-1 pb-0.5">
+              {quickCities().map((dest) => (
+                <button
+                  key={dest.id}
+                  type="button"
+                  onClick={() => {
+                    chooseDestination(dest);
+                    setStep('form');
+                  }}
+                  className="flex shrink-0 items-center gap-1 rounded-full border border-[#DCE9FF] bg-white px-2.5 py-1.5 text-[11.5px] font-bold text-ink-soft active:bg-[#F4F9FF]"
+                  data-testid={`newplan-quickcity-${dest.id}`}
+                >
+                  <span className="text-[12px]">{dest.flag}</span>
+                  {dest.city}
+                </button>
+              ))}
+            </div>
+            <div className="mt-1.5 flex gap-1.5">
+              <button
+                type="button"
+                onClick={() => setStep('form')}
+                className="flex min-h-[34px] flex-1 items-center justify-center gap-1 rounded-full border border-brand bg-brand-50 px-2.5 text-[11.5px] font-bold text-brand active:bg-[#E9F2FF]"
+                data-testid="newplan-quickcity-search"
+              >
+                🔍 {tr('도시 검색', 'Find a city')}
+              </button>
+              <button
+                type="button"
+                onClick={() => setStep('form')}
+                className="flex min-h-[34px] flex-1 items-center justify-center gap-1 rounded-full border border-[#E5E8EB] bg-white px-2.5 text-[11.5px] font-bold text-ink-mute active:bg-[#F7F8FA]"
+                data-testid="newplan-quickcity-none"
+              >
+                {tr('미정', 'Not set')}
+              </button>
+            </div>
+          </div>
+
           <div data-testid="newplan-quick">
             <p className="mb-1.5 flex items-baseline gap-1 text-[11.5px] font-bold text-ink-soft">
               {tr('빠른 시작', 'Quick start')}
@@ -489,6 +663,9 @@ export function NewPlanSheet({
           >
             <ChevronLeft size={15} /> 방식 다시 고르기
           </button>
+
+          {/* ─────────────── 어디로 가시나요? (목적지) — 일정에서 가장 먼저 */}
+          {destinationSection}
 
           <div>
             <span className="label">일정 종류</span>
@@ -608,68 +785,6 @@ export function NewPlanSheet({
               </p>
             );
           })()}
-
-          {/* ─────────────── 나라·도시 선택 */}
-          <div data-testid="newplan-dest">
-            <span className="label">
-              목적지 <span className="font-normal text-ink-faint">(선택)</span>
-            </span>
-            <DestinationChooser
-              scope={destScope}
-              onScope={(next) => {
-                setDestScope(next);
-                clearDestination();
-              }}
-              value={destInfo}
-              onChoose={chooseDestination}
-              onClear={clearDestination}
-              query={destQuery}
-              onQuery={(next) => {
-                setDestQuery(next);
-                setDestInfo(null);
-              }}
-              testIdPrefix="newplan-dest"
-              noneHint={tr(
-                '도시를 고르면 현지 시간·지도·통화가 맞춰져요. 나중에 일정에서 바꿀 수도 있어요.',
-                'Pick a city to line up local time, map and currency — you can change it later.',
-              )}
-            />
-            {destinationValue.length > 0 && (
-              <div
-                className="mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 rounded-xl bg-[#F4F9FF] px-3 py-2 text-[11.5px] font-semibold text-[#1B6BE8]"
-                data-testid="newplan-dest-summary"
-              >
-                <span>{resolvedDest ? `${resolvedDest.flag} ${resolvedDest.label}` : `📍 ${destinationValue}`}</span>
-                <span className="text-[#1B6BE8]/60">·</span>
-                <span>
-                  {/* CHF·ISK 처럼 기호와 코드가 같은 통화는 한 번만 적는다 */}
-                  {currencyMeta && currencyMeta.symbol !== currencyCode
-                    ? `${currencyMeta.symbol} ${currencyCode}`
-                    : currencyCode}
-                </span>
-                {resolvedDest?.airport && (
-                  <>
-                    <span className="text-[#1B6BE8]/60">·</span>
-                    <span>{tr('도착 공항', 'Arrival')} {resolvedDest.airport}</span>
-                  </>
-                )}
-                {overseasDestination && (
-                  <>
-                    <span className="text-[#1B6BE8]/60">·</span>
-                    <span>{tr('기사님 화면', 'Driver view')} {driverLabel}</span>
-                  </>
-                )}
-                <button
-                  type="button"
-                  onClick={clearDestination}
-                  className="ml-auto text-[11px] font-bold text-[#1B6BE8]/70 underline underline-offset-2"
-                  data-testid="newplan-dest-clear"
-                >
-                  {tr('지우기', 'Clear')}
-                </button>
-              </div>
-            )}
-          </div>
 
           {/* ─────────────── 해외일 때만: 항공편 함께 넣기 */}
           {overseasDestination && (

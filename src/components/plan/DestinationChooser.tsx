@@ -56,10 +56,10 @@ export function DestinationChooser({
   const [globalLoading, setGlobalLoading] = useState(false);
   const [picking, setPicking] = useState<string | null>(null);
 
-  // 실시간 전 세계 검색 — 해외일 때만, 사전 결과와 별개로 돌린다.
+  // 실시간 전 세계 검색 — 해외(또는 아직 미정)일 때만, 사전 결과와 별개로 돌린다.
   useEffect(() => {
     const q = query.trim();
-    if (scope !== 'overseas' || q.length < 2) {
+    if (scope === 'domestic' || q.length < 2) {
       setGlobal([]);
       setGlobalLoading(false);
       return;
@@ -107,6 +107,22 @@ export function DestinationChooser({
   const chipOn = 'border-brand bg-brand text-white';
   const chipOff = 'border-[#E5E8EB] bg-white text-ink-soft active:bg-[#F7F8FA]';
   const rowBase = 'flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left active:bg-[#F7F8FA]';
+
+  /**
+   * 1탭 인기 도시 — 아직 미정일 때는 **국내·해외를 섞어** 보여 준다(사용자 편의성, v22.9).
+   * 서울·부산·제주·도쿄·오사카는 장소 검색·현지 시간·통화가 바로 맞춰지는 대표 도시다.
+   */
+  const quickChips = useMemo(() => {
+    if (scope !== 'none') return popularDestinations(scope);
+    const pick = (list: TripDestination[], ids: string[]) =>
+      ids
+        .map((id) => list.find((dest) => dest.id === id))
+        .filter((dest): dest is TripDestination => Boolean(dest));
+    return [
+      ...pick(popularDestinations('domestic'), ['seoul', 'busan', 'jeju']),
+      ...pick(popularDestinations('overseas'), ['tokyo', 'osaka']),
+    ];
+  }, [scope]);
 
   const renderRow = (dest: TripDestination, kind: 'dict' | 'global') => (
     <button
@@ -163,78 +179,90 @@ export function DestinationChooser({
         ))}
       </div>
 
-      {scope === 'none' && noneHint && (
+      {scope === 'none' && !value && noneHint && (
         <p className="mt-1.5 text-[11px] leading-relaxed text-ink-mute" data-testid={`${testIdPrefix}-none-hint`}>
           {noneHint}
         </p>
       )}
 
-      {scope !== 'none' && (
-        <div className="mt-2 space-y-2">
-          <div className="no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-0.5" data-testid={`${testIdPrefix}-chips`}>
-            {popularDestinations(scope).map((dest) => {
-              const on = value?.id === dest.id;
-              return (
-                <button
-                  key={dest.id}
-                  type="button"
-                  data-testid={`${testIdPrefix}-${dest.id}`}
-                  aria-pressed={on}
-                  onClick={() => (on ? onClear() : onChoose(dest))}
-                  className={`${chipBase} ${on ? chipOn : chipOff}`}
-                >
-                  <span className="text-[12px]">{dest.flag}</span>
-                  {dest.city}
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="relative">
-            <input
-              className="input px-3 py-2.5 text-[13px]"
-              placeholder={
-                scope === 'overseas'
-                  ? placeholder?.overseas ?? tr('전 세계 도시·나라 검색 (예: 코론, 그린델발트)', 'Search any city (e.g. Coron)')
-                  : placeholder?.domestic ?? tr('도시 직접 입력 (예: 여수, 전주)', 'Type a city (e.g. Yeosu)')
-              }
-              value={query}
-              maxLength={30}
-              aria-label={tr('나라·도시 입력', 'Country or city')}
-              data-testid={`${testIdPrefix}-input`}
-              onChange={(e) => onQuery(e.target.value)}
-            />
-            {(suggestions.length > 0 || globalRows.length > 0 || globalLoading || (scope === 'overseas' && query.trim().length >= 2)) && (
-              <div
-                className="mt-1.5 space-y-1 rounded-xl border border-[#E9EDF2] bg-white p-1 shadow-card"
-                data-testid={`${testIdPrefix}-suggest`}
-              >
-                {suggestions.map((dest) => renderRow(dest, 'dict'))}
-
-                {scope === 'overseas' && (globalRows.length > 0 || globalLoading) && (
-                  <div className="rounded-lg bg-[#FAFBFC] px-2 py-1" data-testid={`${testIdPrefix}-global`}>
-                    <p className="flex items-center gap-1 text-[9.5px] font-extrabold tracking-wide text-ink-faint">
-                      <Globe2 size={10} className="shrink-0 text-brand" />
-                      {tr('전 세계 도시', 'Cities worldwide')}
-                      {globalLoading && <Loader2 size={10} className="animate-spin text-brand" />}
-                    </p>
-                    {globalRows.map((dest) => renderRow(dest, 'global'))}
-                  </div>
-                )}
-
-                {scope === 'overseas' && !globalLoading && globalRows.length === 0 && suggestions.length === 0 && (
-                  <p className="px-2.5 py-1.5 text-[10.5px] leading-relaxed text-ink-mute" data-testid={`${testIdPrefix}-global-empty`}>
-                    {tr(
-                      `‘${query.trim()}’을(를) 지도에서 찾지 못했어요. 그 이름 그대로 목적지로 쓸 수 있고, 나중에 도시를 바꿀 수 있어요.`,
-                      `We couldn't find “${query.trim()}” on the map. You can still use the name as your destination.`,
-                    )}
-                  </p>
-                )}
-              </div>
-            )}
-          </div>
-        </div>
+      {scope === 'domestic' && !value && (
+        <p
+          className="mt-1.5 rounded-lg bg-[#F7F8FA] px-2.5 py-1.5 text-[10.5px] font-semibold leading-relaxed text-ink-soft"
+          data-testid={`${testIdPrefix}-domestic-none-hint`}
+        >
+          {tr(
+            '🇰🇷 국내(위치 미정) · 장소 검색은 한국 위주로 동작해요',
+            '🇰🇷 Korea without a city · place search runs Korea-first',
+          )}
+        </p>
       )}
+
+      <div className="mt-2 space-y-2">
+        <div className="no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-0.5" data-testid={`${testIdPrefix}-chips`}>
+          {quickChips.map((dest) => {
+            const on = value?.id === dest.id;
+            return (
+              <button
+                key={dest.id}
+                type="button"
+                data-testid={`${testIdPrefix}-${dest.id}`}
+                aria-pressed={on}
+                onClick={() => (on ? onClear() : onChoose(dest))}
+                className={`${chipBase} ${on ? chipOn : chipOff}`}
+              >
+                <span className="text-[12px]">{dest.flag}</span>
+                {dest.city}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="relative">
+          <input
+            className="input px-3 py-2.5 text-[13px]"
+            placeholder={
+              scope === 'overseas'
+                ? placeholder?.overseas ?? tr('전 세계 도시·나라 검색 (예: 코론, 그린델발트)', 'Search any city (e.g. Coron)')
+                : scope === 'domestic'
+                  ? placeholder?.domestic ?? tr('도시 직접 입력 (예: 여수, 전주)', 'Type a city (e.g. Yeosu)')
+                  : tr('도시·나라 검색 (예: 오사카, 제주, 코론)', 'Search a city (e.g. Osaka, Jeju, Coron)')
+            }
+            value={query}
+            maxLength={30}
+            aria-label={tr('나라·도시 입력', 'Country or city')}
+            data-testid={`${testIdPrefix}-input`}
+            onChange={(e) => onQuery(e.target.value)}
+          />
+          {(suggestions.length > 0 || globalRows.length > 0 || globalLoading || (scope !== 'domestic' && query.trim().length >= 2)) && (
+            <div
+              className="mt-1.5 space-y-1 rounded-xl border border-[#E9EDF2] bg-white p-1 shadow-card"
+              data-testid={`${testIdPrefix}-suggest`}
+            >
+              {suggestions.map((dest) => renderRow(dest, 'dict'))}
+
+              {scope !== 'domestic' && (globalRows.length > 0 || globalLoading) && (
+                <div className="rounded-lg bg-[#FAFBFC] px-2 py-1" data-testid={`${testIdPrefix}-global`}>
+                  <p className="flex items-center gap-1 text-[9.5px] font-extrabold tracking-wide text-ink-faint">
+                    <Globe2 size={10} className="shrink-0 text-brand" />
+                    {tr('전 세계 도시', 'Cities worldwide')}
+                    {globalLoading && <Loader2 size={10} className="animate-spin text-brand" />}
+                  </p>
+                  {globalRows.map((dest) => renderRow(dest, 'global'))}
+                </div>
+              )}
+
+              {scope !== 'domestic' && !globalLoading && globalRows.length === 0 && suggestions.length === 0 && (
+                <p className="px-2.5 py-1.5 text-[10.5px] leading-relaxed text-ink-mute" data-testid={`${testIdPrefix}-global-empty`}>
+                  {tr(
+                    `‘${query.trim()}’을(를) 지도에서 찾지 못했어요. 그 이름 그대로 목적지로 쓸 수 있고, 나중에 도시를 바꿀 수 있어요.`,
+                    `We couldn't find “${query.trim()}” on the map. You can still use the name as your destination.`,
+                  )}
+                </p>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
     </div>
   );
 }

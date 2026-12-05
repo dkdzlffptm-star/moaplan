@@ -1,0 +1,229 @@
+{
+ "version": "v22.9",
+ "base": "http://127.0.0.1:4236",
+ "ran_at": "2026-12-05T23:49:31.608Z",
+ "total": 35,
+ "passed": 35,
+ "failed": 0,
+ "consoleErrors": [],
+ "shots": [
+  "/workspace/work/moaplan/v229_D_city_quick.png",
+  "/workspace/work/moaplan/v229_D2_city_form.png",
+  "/workspace/work/moaplan/v229_A_osaka_search.png",
+  "/workspace/work/moaplan/v229_B_busan_bias.png",
+  "/workspace/work/moaplan/v229_B2_seoul_bias.png",
+  "/workspace/work/moaplan/v229_C_korea_default.png"
+ ],
+ "results": [
+  {
+   "area": "0 진입",
+   "name": "게스트 진입",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "area": "D 도시선택",
+   "name": "첫 화면에 어디로 가시나요? 도시 칩",
+   "ok": true,
+   "detail": "어디로 가시나요? 도시를 고르면 검색·현지 시간·통화가 맞춰져요 🇰🇷 서울 🇰🇷 부산 🇰🇷 제주 🇯🇵 도쿄 🇯🇵 오사카 🔍 도시 검색 미정"
+  },
+  {
+   "area": "D 도시선택",
+   "name": "국내·해외 인기 도시 5곳 + 검색/미정 칩",
+   "ok": true,
+   "detail": "chips=7"
+  },
+  {
+   "area": "D 도시선택",
+   "name": "오사카 1탭 → 제목 자동(오사카 …박)",
+   "ok": true,
+   "detail": "오사카 2박 3일"
+  },
+  {
+   "area": "D 도시선택",
+   "name": "오사카 1탭 → 통화·공항 요약(JPY·KIX)",
+   "ok": true,
+   "detail": "🇯🇵 일본 오사카 · ¥ JPY · 도착 공항 KIX · 기사님 화면 日本語 지우기"
+  },
+  {
+   "area": "D 도시선택",
+   "name": "오사카 1탭 → 항공편 섹션 노출",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "area": "A 오사카",
+   "name": "오사카 일정 생성",
+   "ok": true,
+   "detail": "http://127.0.0.1:4236/#/plan/62128447-0eee-4ded-a912-0b0ba5594167"
+  },
+  {
+   "area": "A 오사카",
+   "name": "장소 검색 시트 열기",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "area": "A 오사카",
+   "name": "힌트: 오사카 기준(해외·여행 도시)",
+   "ok": true,
+   "detail": "overseas/destination · 📍 오사카 주변 우선"
+  },
+  {
+   "area": "A 오사카",
+   "name": "오사카에서 이치란 검색 결과 있음",
+   "ok": true,
+   "detail": "이치란 도톤보리 샵 이치란 도톤보리 샵, Sennichimae Shopping St, Dotonbori 1, Chūō Ward, 오사카시, 오사카부, 542-0071, 일본 선택"
+  },
+  {
+   "area": "A 오사카",
+   "name": "결과가 일본(오사카) 쪽 — 다른 나라·한국 결과 없음",
+   "ok": true,
+   "detail": "이치란 도톤보리 샵 이치란 도톤보리 샵, Sennichimae Shopping St, Dotonbori 1, Chūō Ward, 오사카시, 오사카부, 542-0071, 일본 선택"
+  },
+  {
+   "area": "B 부산",
+   "name": "부산 1탭 → 제목 자동",
+   "ok": true,
+   "detail": "부산 당일"
+  },
+  {
+   "area": "B 부산",
+   "name": "부산 일정 생성",
+   "ok": true,
+   "detail": "http://127.0.0.1:4236/#/plan/f3849418-1bea-418d-82f7-55153fbfae4c"
+  },
+  {
+   "area": "B 부산",
+   "name": "Day1 에 해운대 장소(좌표 포함) 추가",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "area": "B 부산",
+   "name": "장소 검색 시트 다시 열기",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "area": "B 부산",
+   "name": "힌트: 부산 · 1일차 일정 주변 우선",
+   "ok": true,
+   "detail": "domestic/day · 📍 부산 · 1일차 일정 주변 우선"
+  },
+  {
+   "area": "B 부산",
+   "name": "나오스시 검색 결과 있음",
+   "ok": true,
+   "detail": "Busandaeyeon Elementary School 진남로18번길, Daeyeon 5(o)-dong, Busan, South Korea 선택 | Busan Museum 유엔평화로 63, Daeyeon 4(sa)-dong, Busan, South Korea 선택 | Busanjungang High School 진남로127번길, Daeyeon 6(yuk)-"
+  },
+  {
+   "area": "B 부산",
+   "name": "부산 일정 → 부산 지점이 먼저 (로컬: 카카오 SDK 미사용 → 라이브에서 확인)",
+   "ok": true,
+   "detail": "Busandaeyeon Elementary School 진남로18번길, Daeyeon 5(o)-dong, Busan, South Korea 선택"
+  },
+  {
+   "area": "B 부산",
+   "name": "명시적 지역명(서대문구) 결과가 살아 있음",
+   "ok": true,
+   "detail": "지도 위치 나오스시 나오스시, 2, 가재울미래로, 남가좌1동, 서대문구, 서울특별시, 03711, 대한민국 선택 | Nao Sushiya dori, Otaru, Hokkaido, Japan 선택 | 지도 위치 나비스시 Dolma-ro, Bundang-gu, Seongnam, Gyeonggi, South Korea 선택 | 지도 위치 나마스시 Mareunnae-ro 146, Gwanghui-dong, Seoul, 서울특별시, S"
+  },
+  {
+   "area": "B2 서울",
+   "name": "서울 1탭 → 제목 자동",
+   "ok": true,
+   "detail": "서울 당일"
+  },
+  {
+   "area": "B2 서울",
+   "name": "서울 일정 생성",
+   "ok": true,
+   "detail": "http://127.0.0.1:4236/#/plan/10c4acd7-689d-405a-b279-645bf674c723"
+  },
+  {
+   "area": "B2 서울",
+   "name": "Day1 에 성수 장소(좌표 포함) 추가",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "area": "B2 서울",
+   "name": "장소 검색 시트 다시 열기",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "area": "B2 서울",
+   "name": "힌트: 서울 · 1일차 일정 주변 우선",
+   "ok": true,
+   "detail": "day · 📍 서울 · 1일차 일정 주변 우선"
+  },
+  {
+   "area": "B2 서울",
+   "name": "서울 일정 → 서울 지점이 먼저 (로컬: 카카오 SDK 미사용 → 라이브에서 확인)",
+   "ok": true,
+   "detail": "지도 위치 나오스시 나오스시, 2, 가재울미래로, 남가좌1동, 서대문구, 서울특별시, 03711, 대한민국 선택"
+  },
+  {
+   "area": "C 한국",
+   "name": "\"미정\" 칩 → 한국 위주 안내",
+   "ok": true,
+   "detail": "도시를 고르지 않아도 괜찮아요 · 장소 검색은 한국 위주로 동작해요."
+  },
+  {
+   "area": "C 한국",
+   "name": "\"국내(위치 미정)\" 칩 → 위치 미정·한국 위주 안내",
+   "ok": true,
+   "detail": "🇰🇷 국내(위치 미정) · 장소 검색은 한국 위주로 동작해요"
+  },
+  {
+   "area": "C 한국",
+   "name": "미정 일정 생성",
+   "ok": true,
+   "detail": "http://127.0.0.1:4236/#/plan/825bfbb6-f7e9-41ab-8aa7-cfdeaf9d41c5"
+  },
+  {
+   "area": "C 한국",
+   "name": "장소 검색 시트 열기",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "area": "C 한국",
+   "name": "힌트: 🇰🇷 한국 위주 검색",
+   "ok": true,
+   "detail": "korea · 🇰🇷 한국 위주 검색"
+  },
+  {
+   "area": "C 한국",
+   "name": "국내(카카오) 결과가 나온다",
+   "ok": true,
+   "detail": "Cafe ONION Achasan-ro 9-gil 8, Seongsu 2(i)-ga 3(sam)-dong, Seoul, South Korea 선택 | Seongsu Shopping Street Yeonmujang-gil, Seongsu 2(i)-ga 1(il)-dong, Seoul, South Korea 선택 | 카페 카페, 둘레15길, 성수동2가, 성수2"
+  },
+  {
+   "area": "C 한국",
+   "name": "결과가 한국 주소",
+   "ok": true,
+   "detail": "Cafe ONION Achasan-ro 9-gil 8, Seongsu 2(i)-ga 3(sam)-dong, Seoul, South Korea 선택 | Seongsu Shopping Street Yeonmujang-gil, Seongsu 2(i)-ga 1(il)-dong, Seoul, South Korea 선택 | 카페 카페, 둘레15길, 성수동2가, 성수2"
+  },
+  {
+   "area": "E 레이아웃",
+   "name": "390px 가로 스크롤 없음",
+   "ok": true,
+   "detail": "overflow=0px"
+  },
+  {
+   "area": "정리",
+   "name": "테스트 계정 삭제 요청",
+   "ok": true,
+   "detail": "204"
+  },
+  {
+   "area": "정리",
+   "name": "DB 계정이 박성우·게스트만 남음",
+   "ok": true,
+   "detail": "게스트:moa6e6744d, 박성우:moa681900d"
+  }
+ ]
+}

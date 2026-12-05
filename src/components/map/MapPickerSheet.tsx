@@ -9,9 +9,10 @@ import { MapResizeHandle, useMapHeight } from './MapResizeHandle';
 import type { MapMarker } from './LeafletMap';
 import { db } from '../../services/db';
 import { areaCenter, nearbyPlaces, searchPlaces, type PlaceResult } from '../../data/places';
-import { reverseGeocode, searchKakaoRelaxed, type GeoResult, type KakaoResult } from '../../lib/geocode';
+import { reverseGeocode, searchKakaoContextual, type GeoResult, type KakaoResult } from '../../lib/geocode';
 import { type PhotonResult } from '../../lib/photon';
 import { searchOverseasPlaces } from '../../lib/overseasSearch';
+import { resolvePlaceSearchContext } from '../../lib/placeSearchContext';
 import { placePhotoKey } from '../../lib/placePhoto';
 import { usePlaceThumbnails } from '../../hooks/usePlaceThumbnails';
 import { PlaceThumb } from '../place/PlaceThumb';
@@ -155,6 +156,22 @@ export function MapPickerSheet({
   const mapChoice = useEffectiveMapChoice(overseas);
   const [activeMap, setActiveMap] = useState<MapChoice | null>(null);
 
+  /**
+   * 검색 기준(v22.9) — 여행 도시 + 고른 Day 의 장소 좌표.
+   * 지도 초기 중심도 '그날 동선'이 있으면 거기서 시작한다(빈 Day 면 여행 도시).
+   */
+  const searchContext = useMemo(
+    () =>
+      resolvePlaceSearchContext({
+        destination: plan?.destination ?? '',
+        destinationMeta: plan?.destination_meta ?? null,
+        dayItems,
+        dayNumber: day,
+      }),
+    // dayItems 는 day 에 따라 이미 바뀐다.
+    [plan?.destination, plan?.destination_meta, dayItems, day],
+  );
+
   useEffect(() => {
     if (!open) return;
     setName('');
@@ -170,7 +187,8 @@ export function MapPickerSheet({
     setTime(initialTimeRef.current);
     setDay(dayIndex);
     setRegion('');
-    setCenter({ lat: baseCenter.lat, lng: baseCenter.lng });
+    const openCenter = searchContext.center ?? baseCenter;
+    setCenter({ lat: openCenter.lat, lng: openCenter.lng });
     setMapZoom(baseCenter.zoom);
     setPickedPlaceId('');
     setPinMode('place');
@@ -220,9 +238,9 @@ export function MapPickerSheet({
       // 해외 Day 이거나 카카오가 0건·실패면 OSM(전세계)으로 넘어간다.
       let rows: Suggestion[] = [];
       let source: 'kakao' | 'photon' | 'osm' = 'osm';
-      // 국내 Day 는 카카오 키워드 검색이 1순위(상호명·도로명 주소).
+      // 국내 Day 는 카카오 키워드 검색이 1순위 — 지도 중심(그날 동선) 주변을 먼저, 전국 결과도 함께.
       if (!overseas) {
-        rows = await searchKakaoRelaxed(q, near);
+        rows = await searchKakaoContextual(q, { center: near });
         source = 'kakao';
       }
       // 해외(또는 카카오가 0건) — 한국어 질의를 Photon·Nominatim·Wikidata에서 동시에 찾고,
@@ -232,6 +250,7 @@ export function MapPickerSheet({
           query: q,
           center: near,
           destination: plan?.destination ?? '',
+          countryCode: searchContext.countryCode,
         });
         rows = found as Suggestion[];
         if (found.length > 0) {
@@ -684,6 +703,16 @@ export function MapPickerSheet({
             </button>
           )}
         </div>
+
+        {/* 지금 무엇을 기준으로 찾는지 한 줄로 — 여행 도시·그날 일정·한국 위주 */}
+        <p
+          className="flex items-center gap-1 rounded-lg bg-[#F7F8FA] px-2.5 py-1.5 text-[10.5px] font-semibold text-ink-soft"
+          data-testid="map-picker-search-context"
+          data-scope={searchContext.scope}
+          data-basis={searchContext.basis}
+        >
+          {tr(searchContext.hint, searchContext.hintEn)}
+        </p>
 
         {query.trim().length > 0 && (
           <div className="max-h-[272px] space-y-1 overflow-y-auto rounded-xl border border-[#EEF1F5] bg-white p-1">

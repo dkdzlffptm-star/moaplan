@@ -2014,6 +2014,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
         onClose={() => setPlaceOpen(false)}
         planId={plan.id}
         plan={plan}
+        planItems={items}
         dayIndex={day}
         item={editingItem}
         defaultTime={defaultTime}

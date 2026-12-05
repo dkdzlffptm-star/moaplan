@@ -1,4 +1,5 @@
 import { loadKakaoMaps } from './kakaoMaps';
+import { domesticRegionTokens } from './placeSearchContext';
 import type { ItemCategory } from '../types';
 
 /**
@@ -102,6 +103,7 @@ function kakaoCategory(code: string | undefined): ItemCategory {
 export async function searchKakao(
   query: string,
   center?: { lat: number; lng: number },
+  opts: { size?: number; radius?: number } = {},
 ): Promise<KakaoResult[]> {
   const q = query.trim();
   if (q.length < 2) return [];
@@ -113,12 +115,12 @@ export async function searchKakao(
   }
   const places = kakao?.maps?.services?.Places;
   if (!places) return [];
-  const options: Record<string, unknown> = { size: 6 };
+  const options: Record<string, unknown> = { size: opts.size ?? 6 };
   if (center) {
     // 지금 보고 있는 지도 근처를 먼저 — x=경도, y=위도(카카오는 lng,lat 순서).
     options.x = String(center.lng);
     options.y = String(center.lat);
-    options.radius = 20000;
+    options.radius = opts.radius ?? 20000;
     options.sort = 'distance';
   }
   return new Promise<KakaoResult[]>((resolve) => {
@@ -230,6 +232,89 @@ export async function searchKakaoRelaxed(
     if (Date.now() - startedAt > 7000) break;
     const rows = await searchKakao(attempt, center);
     if (rows.length > 0) return rows;
+  }
+  return [];
+}
+
+function kakaoDistanceKm(center: { lat: number; lng: number }, row: { lat: number; lng: number }): number {
+  const toRad = (deg: number) => (deg * Math.PI) / 180;
+  const dLat = toRad(row.lat - center.lat);
+  const dLng = toRad(row.lng - center.lng);
+  const h =
+    Math.sin(dLat / 2) ** 2 + Math.cos(toRad(center.lat)) * Math.cos(toRad(row.lat)) * Math.sin(dLng / 2) ** 2;
+  return 6371 * 2 * Math.asin(Math.min(1, Math.sqrt(h)));
+}
+
+/**
+ * 카카오 결과 정렬 — '이름이 검색어 그대로' > '지역명이 맞음' > '바이어스 중심에서 가까움'.
+ *
+ * 바이어스(그날 일정·여행 도시)는 **가점**일 뿐 반경 제한이 아니다. 그래서 '서대문구 나오스시'를
+ * 부산 일정에서 찾아도 서대문구 지점이 살아남고, 지역명이 맞는 결과가 앞에 온다.
+ */
+export function rankKakaoResults(
+  rows: KakaoResult[],
+  query: string,
+  center?: { lat: number; lng: number } | null,
+  nearIds: Set<string> = new Set(),
+): KakaoResult[] {
+  const needle = query.replace(/\s+/g, '').toLowerCase();
+  const regions = domesticRegionTokens(query);
+  const score = (row: KakaoResult) => {
+    let s = 0;
+    const name = row.name.replace(/\s+/g, '').toLowerCase();
+    if (needle && name.includes(needle)) s += 6;
+    else if (needle && needle.includes(name) && name.length >= 2) s += 2;
+    const hay = `${row.name} ${row.address} ${row.categoryName ?? ''}`;
+    if (regions.some((region) => hay.includes(region))) s += 5;
+    if (center) s -= Math.min(3, kakaoDistanceKm(center, row) / 12);
+    if (nearIds.has(row.id)) s += 2.5;
+    return s;
+  };
+  return [...rows].sort((a, b) => score(b) - score(a));
+}
+
+/**
+ * 여행 도시·그날 일정을 참고하는 국내(카카오) 검색 (v22.9).
+ *
+ * 1) 바이어스 중심이 있으면 **주변(20km) 거리순**을 먼저 받는다 — 그날 동선 근처가 위로.
+ * 2) 다음 중 하나면 **전국 정확도순**을 함께 받아 합친다.
+ *    - 지역명이 붙은 질의('서대문구 나오스시') → 다른 구·다른 도시 결과도 반드시 노출
+ *    - 주변 결과가 0건 → 여행 도시 밖의 장소를 찾는 경우
+ * 3) 이름·지역명·거리로 다시 정렬한다(`rankKakaoResults`).
+ * 4) 그래도 0건이면 지역명·꼬리말을 떼어 한 번 더(`koreanPlaceQueryVariants`).
+ */
+export async function searchKakaoContextual(
+  query: string,
+  opts: { center?: { lat: number; lng: number } | null; size?: number } = {},
+): Promise<KakaoResult[]> {
+  const q = query.trim();
+  if (q.length < 2) return [];
+  const center = opts.center ?? null;
+  const size = opts.size ?? 8;
+  const regions = domesticRegionTokens(q);
+  const startedAt = Date.now();
+
+  const biased = center ? await searchKakao(q, center, { size }) : [];
+  const nearIds = new Set(biased.map((row) => row.id));
+  let nationwide: KakaoResult[] = [];
+  if (!center) {
+    nationwide = await searchKakao(q, undefined, { size });
+  } else if (regions.length > 0 || biased.length === 0) {
+    nationwide = await searchKakao(q, undefined, { size });
+  }
+
+  const merged: KakaoResult[] = [];
+  for (const row of [...biased, ...nationwide]) {
+    if (merged.some((other) => isSamePlace(other, row))) continue;
+    merged.push(row);
+  }
+  if (merged.length > 0) return rankKakaoResults(merged, q, center, nearIds).slice(0, size);
+
+  // 지역명·꼬리말을 뗀 질의('나오스시집' → '나오스시') — 전국 정확도로 한 번 더.
+  for (const attempt of koreanPlaceQueryVariants(q).filter((value) => value !== q)) {
+    if (Date.now() - startedAt > 7000) break;
+    const rows = await searchKakao(attempt, undefined, { size });
+    if (rows.length > 0) return rankKakaoResults(rows, q, center).slice(0, size);
   }
   return [];
 }

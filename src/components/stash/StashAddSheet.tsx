@@ -4,7 +4,7 @@ import { Sheet } from '../ui/Sheet';
 import { useToast } from '../ui/Toast';
 import { db } from '../../services/db';
 import { searchPlaces } from '../../data/places';
-import { isSamePlace, searchKakaoRelaxed, type KakaoResult } from '../../lib/geocode';
+import { isSamePlace, searchKakaoContextual, type KakaoResult } from '../../lib/geocode';
 import { searchOverseasPlaces, type OverseasHit } from '../../lib/overseasSearch';
 import { guessCategory } from '../../lib/placeCategory';
 import { regionFromAddress } from '../../lib/region';
@@ -132,7 +132,7 @@ export function StashAddSheet({
       void (async () => {
         let rows: QuickRow[] = [];
         try {
-          const kakao = await searchKakaoRelaxed(q);
+          const kakao = await searchKakaoContextual(q, { center: hint ? { lat: hint.lat, lng: hint.lng } : null });
           if (kakao.length > 0) rows = kakao.map((row: KakaoResult) => toRow(row, '카카오'));
         } catch {
           rows = [];
@@ -438,7 +438,7 @@ export function StashAddSheet({
           <div className="flex items-center gap-1.5 rounded-xl bg-[#F7F8FA] px-2.5 py-1.5 text-[10.5px] text-ink-soft" data-testid="stash-add-hint">
             <MapPin size={11} className="shrink-0 text-brand" />
             <span className="truncate">
-              {tr(`${hint.label} 근저를 먼저 보여 드려요`, `Showing places near ${hint.label} first`)}
+              {tr(`📍 ${hint.label} 근처를 먼저 보여 드려요`, `📍 Showing places near ${hint.label} first`)}
             </span>
           </div>
         )}
