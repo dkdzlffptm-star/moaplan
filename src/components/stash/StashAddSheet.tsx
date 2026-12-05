@@ -145,7 +145,7 @@ export function StashAddSheet({
             rows = [
               ...rows,
               ...found.map((row: OverseasHit) =>
-                toRow(row, row.source === 'osm' ? 'OSM' : row.source === 'wikidata' ? 'Wikidata' : 'Photon'),
+                toRow(row, row.source === 'osm' ? 'OSM' : row.source === 'wikidata' ? 'Wikidata' : row.source === 'curated' ? '추천' : 'Photon'),
               ),
             ];
           } catch {
@@ -155,7 +155,7 @@ export function StashAddSheet({
           try {
             const found = await searchOverseasPlaces({ query: q });
             rows = found.map((row: OverseasHit) =>
-              toRow(row, row.source === 'osm' ? 'OSM' : row.source === 'wikidata' ? 'Wikidata' : 'Photon'),
+              toRow(row, row.source === 'osm' ? 'OSM' : row.source === 'wikidata' ? 'Wikidata' : row.source === 'curated' ? '추천' : 'Photon'),
             );
           } catch {
             rows = [];

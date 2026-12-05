@@ -1,3 +1,5 @@
+import { findDestination } from '../data/destinations';
+
 export interface PlaceCoord {
   label: string;
   lat: number;
@@ -30,6 +32,14 @@ const PLACES: { keys: string[]; coord: PlaceCoord }[] = [
 ];
 
 export function destinationCoord(destination: string): PlaceCoord | null {
+  // 나라·도시 사전에 있으면 그 좌표를 그대로 — 보홀·엘니도·칸쿤처럼 새로 추가된 곳도 날씨가 나온다.
+  const known = findDestination(destination);
+  if (known) {
+    const abs = Math.abs(known.lat);
+    const climate: PlaceCoord['climate'] =
+      abs < 23.5 ? 'tropical' : abs < 35 ? 'subtropical' : abs < 50 ? 'temperate' : 'cold';
+    return { label: known.city, lat: known.lat, lng: known.lng, climate };
+  }
   const t = (destination || '').toLowerCase();
   for (const p of PLACES) {
     if (p.keys.some((k) => t.includes(k.toLowerCase()))) return p.coord;

@@ -18,6 +18,16 @@ const DESTINATION_CURRENCY: Array<{ currency: string; words: string[] }> = [
   { currency: 'THB', words: ['태국', '방콕', '푸켓', '치앙마이', 'thailand', 'bangkok', 'phuket'] },
   { currency: 'VND', words: ['베트남', '하노이', '다낭', '호치민', '나트랑', '푸꾸옥', 'vietnam', 'hanoi', 'danang', 'ho chi minh'] },
   { currency: 'TWD', words: ['대만', '타이베이', '가오슝', 'taiwan', 'taipei'] },
+  { currency: 'PHP', words: ['필리핀', '세부', '보홀', '보라카이', '마닐라', '엘니도', '팡라오', '탁빌라란', '알로나', '나팔링', '오슬롭', '가와산', '발리카삭', '초콜릿힐', 'philippines', 'cebu', 'bohol', 'boracay', 'manila', 'panglao', 'el nido'] },
+  { currency: 'MYR', words: ['말레이시아', '코타키나발루', '쿠알라룸푸르', 'malaysia', 'kota kinabalu', 'kuala lumpur'] },
+  { currency: 'IDR', words: ['인도네시아', '발리', '덴파사르', '자카르타', 'indonesia', 'bali', 'denpasar', 'jakarta'] },
+  { currency: 'AED', words: ['아랍에미리트', '두바이', '아부다비', 'uae', 'dubai', 'abu dhabi'] },
+  { currency: 'GBP', words: ['영국', '런던', '잉글랜드', 'uk', 'united kingdom', 'london'] },
+  { currency: 'AUD', words: ['호주', '시드니', '멜버른', 'australia', 'sydney', 'melbourne'] },
+  { currency: 'NZD', words: ['뉴질랜드', '오클랜드', 'new zealand', 'auckland'] },
+  { currency: 'TRY', words: ['튀르키예', '터키', '이스탄불', 'turkiye', 'turkey', 'istanbul'] },
+  { currency: 'EGP', words: ['이집트', '카이로', 'egypt', 'cairo'] },
+  { currency: 'MXN', words: ['멕시코', '칸쿤', '멕시코시티', '툴룸', 'mexico', 'cancun', 'tulum'] },
   { currency: 'SGD', words: ['싱가포르', 'singapore'] },
   { currency: 'CZK', words: ['체코', '프라하', 'czech', 'prague'] },
   { currency: 'CHF', words: ['스위스', '취리히', '인터라켄', 'switzerland', 'zurich'] },
@@ -32,12 +42,21 @@ const DESTINATION_CURRENCY: Array<{ currency: string; words: string[] }> = [
 export function currencyForDestination(destination?: string | null): string {
   const text = (destination ?? '').trim().toLowerCase();
   if (!text) return 'KRW';
-  // 새 일정에서 고른 나라·도시는 통화까지 사전에 정해져 있다 (예: 타이베이 → TWD).
+  // 새 일정에서 고른 나라·도시는 통화까지 사전에 정해져 있다 (예: 타이베이 → TWD, 보홀 → PHP).
   const known = findDestination(text);
-  if (known) return known.currency;
+  if (known) return withRate(known.currency, text);
   for (const row of DESTINATION_CURRENCY) {
-    if (row.words.some((word) => text.includes(word))) return row.currency;
+    if (row.words.some((word) => text.includes(word))) return withRate(row.currency, text);
   }
+  return destinationOverseas(text) ? 'USD' : 'KRW';
+}
+
+/**
+ * 사전·키워드가 돌려준 통화가 CURRENCY_RATES 에 실제로 있는지 마지막으로 확인한다.
+ * 없는 통화를 그대로 쓰면 환율이 1(원)로 잡혀 '₱18,000 → 18,000원' 같은 엉뚱한 계산이 된다.
+ */
+function withRate(currency: string, text: string): string {
+  if (CURRENCY_RATES[currency]) return currency;
   return destinationOverseas(text) ? 'USD' : 'KRW';
 }
 

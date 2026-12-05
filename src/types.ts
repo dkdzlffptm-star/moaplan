@@ -486,6 +486,9 @@ export const CURRENCY_RATES: Record<string, { label: string; rate: number; symbo
   PLN: { label: '폴란드 즈워티', rate: 345, symbol: 'zł' },
   HUF: { label: '헝가리 포린트', rate: 3.8, symbol: 'Ft' },
   RUB: { label: '러시아 루블', rate: 15, symbol: '₽' },
+  NOK: { label: '노르웨이 크로네', rate: 130, symbol: 'kr' },
+  EGP: { label: '이집트 파운드', rate: 28, symbol: 'E£' },
+  MXN: { label: '멕시코 페소', rate: 75, symbol: 'MX$' },
 };
 
 export const LIVE_STATUSES = ['준비중', '출발함', '도착완료'] as const;

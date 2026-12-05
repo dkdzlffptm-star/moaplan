@@ -1,0 +1,483 @@
+{
+ "total": 68,
+ "passed": 68,
+ "failed": 0,
+ "results": [
+  {
+   "id": "U-001",
+   "area": "필리핀",
+   "name": "보홀 → 사전에서 찾음",
+   "ok": true,
+   "detail": "actual=\"bohol\" expected=\"bohol\""
+  },
+  {
+   "id": "U-002",
+   "area": "필리핀",
+   "name": "보홀 → 통화 PHP",
+   "ok": true,
+   "detail": "actual=\"PHP\" expected=\"PHP\""
+  },
+  {
+   "id": "U-003",
+   "area": "필리핀",
+   "name": "보홀 → 시간대 Asia/Manila",
+   "ok": true,
+   "detail": "actual=\"Asia/Manila\" expected=\"Asia/Manila\""
+  },
+  {
+   "id": "U-004",
+   "area": "필리핀",
+   "name": "보홀 → 도착 공항 TAG",
+   "ok": true,
+   "detail": "actual=\"TAG\" expected=\"TAG\""
+  },
+  {
+   "id": "U-005",
+   "area": "필리핀",
+   "name": "필리핀 보홀 → 보홀",
+   "ok": true,
+   "detail": "actual=\"bohol\" expected=\"bohol\""
+  },
+  {
+   "id": "U-006",
+   "area": "필리핀",
+   "name": "팡라오 → 보홀(별칭)",
+   "ok": true,
+   "detail": "actual=\"bohol\" expected=\"bohol\""
+  },
+  {
+   "id": "U-007",
+   "area": "필리핀",
+   "name": "세부 → CEB",
+   "ok": true,
+   "detail": "actual=\"CEB\" expected=\"CEB\""
+  },
+  {
+   "id": "U-008",
+   "area": "필리핀",
+   "name": "마닐라 → MNL",
+   "ok": true,
+   "detail": "actual=\"MNL\" expected=\"MNL\""
+  },
+  {
+   "id": "U-009",
+   "area": "필리핀",
+   "name": "보라카이 → MPH",
+   "ok": true,
+   "detail": "actual=\"MPH\" expected=\"MPH\""
+  },
+  {
+   "id": "U-010",
+   "area": "필리핀",
+   "name": "엘니도 → ENI",
+   "ok": true,
+   "detail": "actual=\"ENI\" expected=\"ENI\""
+  },
+  {
+   "id": "U-011",
+   "area": "필리핀",
+   "name": "나팔링 → 보홀(별칭)",
+   "ok": true,
+   "detail": "actual=\"bohol\" expected=\"bohol\""
+  },
+  {
+   "id": "U-012",
+   "area": "필리핀",
+   "name": "오슬롭 → 세부(별칭)",
+   "ok": true,
+   "detail": "actual=\"cebu\" expected=\"cebu\""
+  },
+  {
+   "id": "U-013",
+   "area": "필리핀",
+   "name": "가와산 → 세부(별칭)",
+   "ok": true,
+   "detail": "actual=\"cebu\" expected=\"cebu\""
+  },
+  {
+   "id": "U-014",
+   "area": "나라 전체",
+   "name": "필리핀 → 나라 전체 항목",
+   "ok": true,
+   "detail": "actual=true expected=true"
+  },
+  {
+   "id": "U-015",
+   "area": "나라 전체",
+   "name": "필리핀 → PHP",
+   "ok": true,
+   "detail": "actual=\"PHP\" expected=\"PHP\""
+  },
+  {
+   "id": "U-016",
+   "area": "나라 전체",
+   "name": "필리핀 → Asia/Manila",
+   "ok": true,
+   "detail": "actual=\"Asia/Manila\" expected=\"Asia/Manila\""
+  },
+  {
+   "id": "U-017",
+   "area": "나라 전체",
+   "name": "필리핀 → 공항은 도시에서 고르게 비움",
+   "ok": true,
+   "detail": "actual=undefined expected=undefined"
+  },
+  {
+   "id": "U-018",
+   "area": "나라 전체",
+   "name": "필리핀 검색 → 나라 전체가 첫 줄",
+   "ok": true,
+   "detail": "[\"필리핀\",\"필리핀 보홀\",\"필리핀 세부\",\"필리핀 마닐라\",\"필리핀 보라카이\",\"필리핀 엘니도\"]"
+  },
+  {
+   "id": "U-019",
+   "area": "나라 전체",
+   "name": "필리핀 검색 → 보홀 포함",
+   "ok": true,
+   "detail": "[\"필리핀\",\"필리핀 보홀\",\"필리핀 세부\",\"필리핀 마닐라\",\"필리핀 보라카이\",\"필리핀 엘니도\"]"
+  },
+  {
+   "id": "U-020",
+   "area": "나라 전체",
+   "name": "필리핀 검색 → 세부·마닐라·보라카이 포함",
+   "ok": true,
+   "detail": "[\"필리핀\",\"필리핀 보홀\",\"필리핀 세부\",\"필리핀 마닐라\",\"필리핀 보라카이\",\"필리핀 엘니도\"]"
+  },
+  {
+   "id": "U-021",
+   "area": "나라 전체",
+   "name": "미국은 나라 전체를 만들지 않음(시간대 여러 개)",
+   "ok": true,
+   "detail": "actual=undefined expected=undefined"
+  },
+  {
+   "id": "U-022",
+   "area": "나라 전체",
+   "name": "인도네시아도 나라 전체 없음(발리로 안내)",
+   "ok": true,
+   "detail": "actual=\"bali\" expected=\"bali\""
+  },
+  {
+   "id": "U-023",
+   "area": "전수",
+   "name": "목적지 94곳 통화·환율·시간대·공항 문제 0",
+   "ok": true,
+   "detail": "actual=[] expected=[]"
+  },
+  {
+   "id": "U-024",
+   "area": "전수",
+   "name": "나라 전체 31곳 통화·시간대 문제 0",
+   "ok": true,
+   "detail": "actual=[] expected=[]"
+  },
+  {
+   "id": "U-025",
+   "area": "전수",
+   "name": "통화 표 전 항목 label·symbol·rate 정상",
+   "ok": true,
+   "detail": "actual=[] expected=[]"
+  },
+  {
+   "id": "U-026",
+   "area": "통화 키워드",
+   "name": "40개 입력 전부 기대 통화",
+   "ok": true,
+   "detail": "actual=[] expected=[]"
+  },
+  {
+   "id": "U-027",
+   "area": "통화 키워드",
+   "name": "이집트 환율 0보다 큼",
+   "ok": true,
+   "detail": "actual=true expected=true"
+  },
+  {
+   "id": "U-028",
+   "area": "통화 키워드",
+   "name": "멕시코 환율 0보다 큼",
+   "ok": true,
+   "detail": "actual=true expected=true"
+  },
+  {
+   "id": "U-029",
+   "area": "연동",
+   "name": "보홀 → 해외",
+   "ok": true,
+   "detail": "actual=true expected=true"
+  },
+  {
+   "id": "U-030",
+   "area": "연동",
+   "name": "필리핀 → 해외",
+   "ok": true,
+   "detail": "actual=true expected=true"
+  },
+  {
+   "id": "U-031",
+   "area": "연동",
+   "name": "보홀 지도 중심 위도",
+   "ok": true,
+   "detail": "actual=9.6474 expected=9.6474±0.5"
+  },
+  {
+   "id": "U-032",
+   "area": "연동",
+   "name": "보홀 지도 중심 경도",
+   "ok": true,
+   "detail": "actual=123.8558 expected=123.8558±0.5"
+  },
+  {
+   "id": "U-033",
+   "area": "연동",
+   "name": "필리핀(나라) 지도 중심 위도(도시 평균)",
+   "ok": true,
+   "detail": "actual=11.5452 expected=11.5±1.5"
+  },
+  {
+   "id": "U-034",
+   "area": "연동",
+   "name": "보홀 날씨 좌표 있음",
+   "ok": true,
+   "detail": "actual=true expected=true"
+  },
+  {
+   "id": "U-035",
+   "area": "연동",
+   "name": "필리핀(나라) 날씨 좌표 있음",
+   "ok": true,
+   "detail": "actual=true expected=true"
+  },
+  {
+   "id": "U-036",
+   "area": "연동",
+   "name": "나팔링 날씨=보홀",
+   "ok": true,
+   "detail": "actual=\"보홀\" expected=\"보홀\""
+  },
+  {
+   "id": "U-037",
+   "area": "추정",
+   "name": "나팔링 좌표 → 보홀",
+   "ok": true,
+   "detail": "actual=\"bohol\" expected=\"bohol\""
+  },
+  {
+   "id": "U-038",
+   "area": "추정",
+   "name": "오슬롭 주소 → 세부",
+   "ok": true,
+   "detail": "actual=\"cebu\" expected=\"cebu\""
+  },
+  {
+   "id": "U-039",
+   "area": "추정",
+   "name": "주소 필리핀 보홀 → 보홀",
+   "ok": true,
+   "detail": "actual=\"bohol\" expected=\"bohol\""
+  },
+  {
+   "id": "U-040",
+   "area": "추정",
+   "name": "도톤보리 회귀 → 오사카",
+   "ok": true,
+   "detail": "actual=\"osaka\" expected=\"osaka\""
+  },
+  {
+   "id": "U-041",
+   "area": "명소",
+   "name": "나팔링 → 1건",
+   "ok": true,
+   "detail": "actual=true expected=true"
+  },
+  {
+   "id": "U-042",
+   "area": "명소",
+   "name": "나팔링 → 첫 결과 나팔링 리프",
+   "ok": true,
+   "detail": "actual=\"spot_napaling\" expected=\"spot_napaling\""
+  },
+  {
+   "id": "U-043",
+   "area": "명소",
+   "name": "나팔링 위도",
+   "ok": true,
+   "detail": "actual=9.6182 expected=9.6182±0.01"
+  },
+  {
+   "id": "U-044",
+   "area": "명소",
+   "name": "나팔링 경도",
+   "ok": true,
+   "detail": "actual=123.7739 expected=123.7739±0.01"
+  },
+  {
+   "id": "U-045",
+   "area": "명소",
+   "name": "나팔링 주소에 Philippines",
+   "ok": true,
+   "detail": "actual=true expected=true"
+  },
+  {
+   "id": "U-046",
+   "area": "명소",
+   "name": "나팔링 스노클링 → 나팔링",
+   "ok": true,
+   "detail": "actual=\"spot_napaling\" expected=\"spot_napaling\""
+  },
+  {
+   "id": "U-047",
+   "area": "명소",
+   "name": "나팔링포인트 → 나팔링",
+   "ok": true,
+   "detail": "actual=\"spot_napaling\" expected=\"spot_napaling\""
+  },
+  {
+   "id": "U-048",
+   "area": "명소",
+   "name": "발리카삭 → 발리카삭 섬",
+   "ok": true,
+   "detail": "actual=\"spot_balicasag\" expected=\"spot_balicasag\""
+  },
+  {
+   "id": "U-049",
+   "area": "명소",
+   "name": "버진아일랜드 → 버진 아일랜드",
+   "ok": true,
+   "detail": "actual=\"spot_virgin_island\" expected=\"spot_virgin_island\""
+  },
+  {
+   "id": "U-050",
+   "area": "명소",
+   "name": "초콜릿힐 → 초콜릿 힐",
+   "ok": true,
+   "detail": "actual=\"spot_chocolate_hills\" expected=\"spot_chocolate_hills\""
+  },
+  {
+   "id": "U-051",
+   "area": "명소",
+   "name": "오슬롭 → 오슬롭 고래상어",
+   "ok": true,
+   "detail": "actual=\"spot_oslob\" expected=\"spot_oslob\""
+  },
+  {
+   "id": "U-052",
+   "area": "명소",
+   "name": "가와산 → 가와산 폭포",
+   "ok": true,
+   "detail": "actual=\"spot_kawasan\" expected=\"spot_kawasan\""
+  },
+  {
+   "id": "U-053",
+   "area": "명소",
+   "name": "로복강 → 리버크루즈",
+   "ok": true,
+   "detail": "actual=\"spot_loboc_river\" expected=\"spot_loboc_river\""
+  },
+  {
+   "id": "U-054",
+   "area": "명소",
+   "name": "보홀 밖(도쿄)에서 나팔링 제안 안 함",
+   "ok": true,
+   "detail": "actual=[] expected=[]"
+  },
+  {
+   "id": "U-055",
+   "area": "명소",
+   "name": "명소 사전 11곳 데이터 문제 0",
+   "ok": true,
+   "detail": "actual=[] expected=[]"
+  },
+  {
+   "id": "U-056",
+   "area": "사전",
+   "name": "나팔링 → Napaling Reef",
+   "ok": true,
+   "detail": "actual=\"Napaling Reef\" expected=\"Napaling Reef\""
+  },
+  {
+   "id": "U-057",
+   "area": "사전",
+   "name": "누사페니다 → Nusa Penida",
+   "ok": true,
+   "detail": "actual=\"Nusa Penida\" expected=\"Nusa Penida\""
+  },
+  {
+   "id": "U-058",
+   "area": "사전",
+   "name": "시부야 스카이 → Shibuya Sky",
+   "ok": true,
+   "detail": "actual=\"Shibuya Sky\" expected=\"Shibuya Sky\""
+  },
+  {
+   "id": "U-059",
+   "area": "사전",
+   "name": "초콜릿힐 → Chocolate Hills",
+   "ok": true,
+   "detail": "actual=\"Chocolate Hills\" expected=\"Chocolate Hills\""
+  },
+  {
+   "id": "U-060",
+   "area": "명소",
+   "name": "호핑투어(보홀) → 발리카삭 섬",
+   "ok": true,
+   "detail": "actual=\"spot_balicasag\" expected=\"spot_balicasag\""
+  },
+  {
+   "id": "U-061",
+   "area": "명소",
+   "name": "호핑투어(발리)는 보홀 명소를 제안하지 않음",
+   "ok": true,
+   "detail": "actual=[] expected=[]"
+  },
+  {
+   "id": "U-062",
+   "area": "사전",
+   "name": "Oslob 주소를 oslo(노르웨이)로 오인하지 않음",
+   "ok": true,
+   "detail": "actual=\"cebu\" expected=\"cebu\""
+  },
+  {
+   "id": "U-063",
+   "area": "사전",
+   "name": "oslo → 노르웨이",
+   "ok": true,
+   "detail": "actual=\"oslo\" expected=\"oslo\""
+  },
+  {
+   "id": "U-064",
+   "area": "회귀",
+   "name": "도톤보리 → 오사카",
+   "ok": true,
+   "detail": "actual=\"osaka\" expected=\"osaka\""
+  },
+  {
+   "id": "U-065",
+   "area": "회귀",
+   "name": "파리 → paris",
+   "ok": true,
+   "detail": "actual=\"paris\" expected=\"paris\""
+  },
+  {
+   "id": "U-066",
+   "area": "회귀",
+   "name": "서울 → domestic",
+   "ok": true,
+   "detail": "actual=\"domestic\" expected=\"domestic\""
+  },
+  {
+   "id": "U-067",
+   "area": "회귀",
+   "name": "비엔나 → 오스트리아",
+   "ok": true,
+   "detail": "actual=\"vienna\" expected=\"vienna\""
+  },
+  {
+   "id": "U-068",
+   "area": "회귀",
+   "name": "미국 시애틀 → 시애틀",
+   "ok": true,
+   "detail": "actual=\"seattle\" expected=\"seattle\""
+  }
+ ]
+}

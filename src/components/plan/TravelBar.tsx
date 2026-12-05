@@ -5,6 +5,7 @@ import { useToast } from '../ui/Toast';
 import { db } from '../../services/db';
 import { fetchWeather, type WeatherInfo } from '../../lib/weather';
 import { CURRENCY_RATES, type Plan } from '../../types';
+import { currencyForDestination } from '../../lib/planCurrency';
 import { dataText, useTranslate } from '../../lib/i18n';
 
 export function TravelBar({
@@ -78,6 +79,33 @@ export function TravelBar({
           `1 ${plan.currency} = ${plan.exchange_rate.toLocaleString()}원`,
           `1 ${plan.currency} = ₩${plan.exchange_rate.toLocaleString('en-US')}`,
         );
+  /**
+   * 목적지에서 정해지는 통화와 지금 일정 통화가 다르면 한 탭으로 맞춘다.
+   * (예: v22.4 이전에 '필리핀 보홀'로 만든 일정이 USD로 남아 있는 경우 → ₱ PHP)
+   */
+  const suggestedCurrency = currencyForDestination(plan.destination);
+  const currencyMismatch =
+    Boolean(plan.destination.trim()) &&
+    suggestedCurrency !== plan.currency &&
+    Boolean(CURRENCY_RATES[suggestedCurrency]);
+  const suggestedMeta = CURRENCY_RATES[suggestedCurrency];
+  const applySuggestedCurrency = async () => {
+    try {
+      const updated = await db.updatePlan(plan.id, {
+        currency: suggestedCurrency,
+        exchange_rate: suggestedMeta.rate,
+        travel_mode: true,
+      });
+      onChanged(updated);
+      setOpen(false);
+      toast.show(
+        tr(`통화를 ${suggestedCurrency}로 맞췄어요.`, `Currency set to ${suggestedCurrency}.`),
+        'success',
+      );
+    } catch (error) {
+      toast.show(error instanceof Error ? error.message : tr('저장하지 못했어요.', "Couldn't save."), 'error');
+    }
+  };
 
   return (
     <>
@@ -114,6 +142,20 @@ export function TravelBar({
           {rateLabel}
           <Settings2 size={12} className="text-ink-faint" />
         </button>
+        {currencyMismatch && (
+          <button
+            type="button"
+            onClick={() => void applySuggestedCurrency()}
+            className="shrink-0 rounded-full border border-[#DCE9FF] bg-[#F4F9FF] px-2 py-[3px] text-[10.5px] font-extrabold text-brand"
+            data-testid="travelbar-currency-fix"
+            title={tr(
+              `목적지 통화 ${suggestedMeta.label}로 바꾸기`,
+              `Switch to ${suggestedMeta.label}`,
+            )}
+          >
+            {tr(`${suggestedMeta.symbol} ${suggestedCurrency}로`, `Use ${suggestedCurrency}`)}
+          </button>
+        )}
       </div>
 
       <Sheet
@@ -128,6 +170,33 @@ export function TravelBar({
         }
       >
         <div className="space-y-4 pb-2">
+          {currencyMismatch && (
+            <div
+              className="rounded-xl border border-[#DCE9FF] bg-[#F4F9FF] p-3 text-[11.5px] leading-relaxed text-[#1B6BE8]"
+              data-testid="travelbar-currency-mismatch"
+            >
+              <p className="font-extrabold">
+                {tr(
+                  `이 일정 목적지(${plan.destination})의 통화는 ${suggestedCurrency}예요.`,
+                  `This trip's destination uses ${suggestedCurrency}.`,
+                )}
+              </p>
+              <p className="mt-0.5">
+                {tr(
+                  `${suggestedMeta.label} ${suggestedMeta.symbol}${suggestedCurrency} · 1 ${suggestedCurrency} = ${suggestedMeta.rate.toLocaleString()}원로 맞춰 둘까요?`,
+                  `${suggestedMeta.label} · 1 ${suggestedCurrency} = ₩${suggestedMeta.rate.toLocaleString('en-US')}`,
+                )}
+              </p>
+              <button
+                type="button"
+                onClick={() => void applySuggestedCurrency()}
+                className="mt-2 w-full rounded-lg bg-brand px-3 py-2 text-[12px] font-bold text-white"
+                data-testid="travelbar-currency-apply"
+              >
+                {tr(`${suggestedMeta.symbol} ${suggestedCurrency}로 맞추기`, `Use ${suggestedCurrency}`)}
+              </button>
+            </div>
+          )}
           <div>
             <label className="label" htmlFor="travel-currency">
               {tr('통화', 'Currency')}

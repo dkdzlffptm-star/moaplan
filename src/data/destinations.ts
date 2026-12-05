@@ -42,6 +42,8 @@ export interface TripDestination {
   flag: string;
   /** 새 일정 화면 인기 칩에 노출 */
   popular?: boolean;
+  /** 나라 이름만 골랐을 때 쓰는 항목 — 도시가 아니라 나라 전체(통화·시간대만 연동) */
+  countryLevel?: boolean;
   /** 검색 별칭 (한글·영문) */
   aliases?: string[];
 }
@@ -213,12 +215,24 @@ export const DESTINATIONS: TripDestination[] = [
   }),
   overseas('cebu', '필리핀', 'Philippines', '세부', 'Cebu', {
     lat: 10.3157, lng: 123.8854, currency: 'PHP', driverLang: 'en', tz: 'Asia/Manila', airport: 'CEB', flag: '🇵🇭', popular: true,
+    aliases: ['막탄', '라푸라푸', '오슬롭', '가와산'],
   }),
   overseas('boracay', '필리핀', 'Philippines', '보라카이', 'Boracay', {
     lat: 11.9674, lng: 121.9248, currency: 'PHP', driverLang: 'en', tz: 'Asia/Manila', airport: 'MPH', flag: '🇵🇭',
+    aliases: ['칼리보'],
   }),
   overseas('manila', '필리핀', 'Philippines', '마닐라', 'Manila', {
     lat: 14.5995, lng: 120.9842, currency: 'PHP', driverLang: 'en', tz: 'Asia/Manila', airport: 'MNL', flag: '🇵🇭',
+  }),
+  /* 보홀 — 나팔링·발리카삭·알로나비치 등 한국인이 많이 찾는 섬. 도착 공항은 보홀-팡라오(TAG). */
+  overseas('bohol', '필리핀', 'Philippines', '보홀', 'Bohol', {
+    lat: 9.6474, lng: 123.8558, zoom: 10, currency: 'PHP', driverLang: 'en', tz: 'Asia/Manila', airport: 'TAG', flag: '🇵🇭', popular: true,
+    aliases: ['보홀섬', '팡라오', '탁빌라란', '알로나', '알로나비치', '나팔링', 'panglao', 'tagbilaran', 'bohol island'],
+  }),
+  /* 엘니도 — 팔라완 북쪽 라군·호핑투어의 거점. 도착 공항은 엘니도(LIO). */
+  overseas('elnido', '필리핀', 'Philippines', '엘니도', 'El Nido', {
+    lat: 11.1961, lng: 119.3961, zoom: 10, currency: 'PHP', driverLang: 'en', tz: 'Asia/Manila', airport: 'ENI', flag: '🇵🇭',
+    aliases: ['엘니도 라군', '팔라완', 'palawan', 'el nido town'],
   }),
 
   /* ───────────────────────────── 미주·태평양 */
@@ -357,7 +371,15 @@ export const DESTINATIONS: TripDestination[] = [
     lat: 23.1136, lng: -82.3666, currency: 'USD', driverLang: 'en', tz: 'America/Havana', flag: '🇨🇺',
   }),
   overseas('cairo', '이집트', 'Egypt', '카이로', 'Cairo', {
-    lat: 30.0444, lng: 31.2357, currency: 'USD', driverLang: 'en', tz: 'Africa/Cairo', flag: '🇪🇬', airport: 'CAI',
+    lat: 30.0444, lng: 31.2357, currency: 'EGP', driverLang: 'en', tz: 'Africa/Cairo', flag: '🇪🇬', airport: 'CAI',
+  }),
+  overseas('cancun', '멕시코', 'Mexico', '칸쿤', 'Cancun', {
+    lat: 21.1619, lng: -86.8515, zoom: 11, currency: 'MXN', driverLang: 'en', tz: 'America/Cancun', airport: 'CUN', flag: '🇲🇽',
+    aliases: ['칸쿤 해변', '툴룸', 'tulum'],
+  }),
+  overseas('mexicocity', '멕시코', 'Mexico', '멕시코시티', 'Mexico City', {
+    lat: 19.4326, lng: -99.1332, zoom: 11, currency: 'MXN', driverLang: 'en', tz: 'America/Mexico_City', airport: 'MEX', flag: '🇲🇽',
+    aliases: ['멕시코 시티', 'mexico city', 'cdmx'],
   }),
   overseas('zagreb', '크로아티아', 'Croatia', '자그레브', 'Zagreb', {
     lat: 45.815, lng: 15.9819, currency: 'EUR', driverLang: 'en', tz: 'Europe/Zagreb', flag: '🇭🇷', airport: 'ZAG',
@@ -366,6 +388,63 @@ export const DESTINATIONS: TripDestination[] = [
 
 const POPULAR_DOMESTIC = DESTINATIONS.filter((d) => d.scope === 'domestic' && d.popular);
 const POPULAR_OVERSEAS = DESTINATIONS.filter((d) => d.scope === 'overseas' && d.popular);
+
+/**
+ * 나라 이름만 골랐을 때 쓰는 '나라 전체' 항목.
+ *
+ * '필리핀'처럼 도시를 정하지 않고 나라만 입력해도 통화(₱ PHP)·현지 시간대(Asia/Manila)·
+ * 지도 중심이 함께 맞춰져야 한다. 예전에는 '필리핀'만 적으면 사전의 첫 도시(세부)로 둔갑하거나,
+ * 아예 모르는 나라면 서울 중심·원화로 남았다.
+ *
+ * 한 나라 안에서 시간대가 갈리는 곳(미국·캐나다·호주 등)은 나라 전체 시간대를 하나로 정할 수
+ * 없으므로 만들지 않는다 — 그때는 지금처럼 도시를 고르게 안내한다.
+ */
+function buildCountryChoices(): TripDestination[] {
+  /**
+   * 한 나라가 여러 시간대를 쓰는 곳 — '나라 전체'로 하나의 현지 시각을 정하면 오해를 부른다.
+   * (인도네시아는 발리 UTC+8·자카르타 UTC+7, 호주·러시아·미국·캐나다·멕시코·브라질도 여러 구역)
+   * 이 나라들은 지금처럼 도시를 고르게 안내한다.
+   */
+  const MULTI_ZONE = new Set(['미국', '캐나다', '호주', '러시아', '인도네시아', '멕시코', '브라질']);
+  const groups = new Map<string, TripDestination[]>();
+  for (const dest of DESTINATIONS) {
+    if (dest.scope !== 'overseas') continue;
+    if (MULTI_ZONE.has(dest.country)) continue;
+    if (dest.city === dest.country) continue; // 홍콩·마카오·싱가포르처럼 나라=도시인 곳은 이미 충분하다
+    const rows = groups.get(dest.country) ?? [];
+    rows.push(dest);
+    groups.set(dest.country, rows);
+  }
+  const out: TripDestination[] = [];
+  for (const [country, rows] of groups) {
+    const currencies = new Set(rows.map((row) => row.currency));
+    const zones = new Set(rows.map((row) => row.tz));
+    if (currencies.size !== 1 || zones.size !== 1) continue;
+    const first = rows[0];
+    const lat = rows.reduce((sum, row) => sum + row.lat, 0) / rows.length;
+    const lng = rows.reduce((sum, row) => sum + row.lng, 0) / rows.length;
+    out.push({
+      id: `country-${first.countryEn.toLowerCase().replace(/[^a-z]+/g, '-')}`,
+      scope: 'overseas',
+      country,
+      countryEn: first.countryEn,
+      city: country,
+      cityEn: first.countryEn,
+      label: country,
+      currency: first.currency,
+      lat: Number(lat.toFixed(4)),
+      lng: Number(lng.toFixed(4)),
+      zoom: 6,
+      driverLang: first.driverLang,
+      tz: first.tz,
+      flag: first.flag,
+      countryLevel: true,
+    });
+  }
+  return out;
+}
+
+export const COUNTRY_DESTINATIONS: TripDestination[] = buildCountryChoices();
 
 export function popularDestinations(scope: DestinationScope): TripDestination[] {
   return scope === 'domestic' ? POPULAR_DOMESTIC : POPULAR_OVERSEAS;
@@ -386,31 +465,73 @@ interface LookupRow {
 interface LookupRowEx extends LookupRow {
   countryOnly: boolean;
 }
-const LOOKUP: LookupRowEx[] = DESTINATIONS.flatMap((dest) => {
-  const countryKeys = new Set([normalize(dest.country), normalize(dest.countryEn)]);
-  const keys = [dest.label, dest.city, dest.cityEn, dest.country, dest.countryEn, ...(dest.aliases ?? [])]
-    .map((key) => normalize(key))
-    // 짧은 이름은 오검색이 많아 2글자부터 쓰되, '괌'처럼 한 글자 도시는 그대로 둔다.
-    .filter((key) => key.length >= 2 || key === normalize(dest.city));
-  return [...new Set(keys)].map((key) => ({ key, dest, countryOnly: countryKeys.has(key) }));
-}).sort((a, b) => Number(a.countryOnly) - Number(b.countryOnly) || b.key.length - a.key.length);
+const LOOKUP: LookupRowEx[] = [
+  // 나라 전체 항목을 먼저 둔다 — '필리핀'만 적었을 때 세부가 아니라 나라 전체(PHP·Asia/Manila)로 잡히게.
+  ...COUNTRY_DESTINATIONS.flatMap((dest) => {
+    const keys = [dest.label, dest.country, dest.countryEn]
+      .map((key) => normalize(key))
+      .filter((key) => key.length >= 2);
+    return [...new Set(keys)].map((key) => ({ key, dest, countryOnly: true }));
+  }),
+  ...DESTINATIONS.flatMap((dest) => {
+    const countryKeys = new Set([normalize(dest.country), normalize(dest.countryEn)]);
+    const keys = [dest.label, dest.city, dest.cityEn, dest.country, dest.countryEn, ...(dest.aliases ?? [])]
+      .map((key) => normalize(key))
+      // 짧은 이름은 오검색이 많아 2글자부터 쓰되, '괌'처럼 한 글자 도시는 그대로 둔다.
+      .filter((key) => key.length >= 2 || key === normalize(dest.city));
+    return [...new Set(keys)].map((key) => ({ key, dest, countryOnly: countryKeys.has(key) }));
+  }),
+].sort((a, b) => Number(a.countryOnly) - Number(b.countryOnly) || b.key.length - a.key.length);
 
 /**
  * 목적지 문자열에서 나라·도시를 찾는다.
  * 모르는 곳이면 null — 부르는 쪽이 기존 키워드 사전으로 넘어간다.
  */
+/**
+ * 영문 이름은 **낱말 단위**로만 맞춘다.
+ * 예전에는 부분 문자열이라 'Oslob'(필리핀 세부)이 'oslo'(노르웨이)로, 'Napaling'의 '나팔'이
+ * 다른 지명으로 둔갑했다. 주소('Oslob, Cebu')는 낱말 oslob/cebu 로 비교한다.
+ * 'Da Nang'·'Ho Chi Minh'·'New York'처럼 띄어 쓴 이름은 붙여 쓴 키와도 맞도록 이웃 낱말을 이어 본다.
+ */
+function latinForms(raw: string): Map<string, number> {
+  const lower = raw.toLowerCase();
+  const tokens = [...lower.matchAll(/[a-z0-9]+/g)];
+  const out = new Map<string, number>();
+  tokens.forEach((match, i) => {
+    const start = match.index ?? 0;
+    const forms = [match[0]];
+    if (tokens[i + 1]) forms.push(match[0] + tokens[i + 1][0]);
+    if (tokens[i + 1] && tokens[i + 2]) forms.push(match[0] + tokens[i + 1][0] + tokens[i + 2][0]);
+    for (const form of forms) if (!out.has(form)) out.set(form, start);
+  });
+  return out;
+}
+
+const isLatinKey = (key: string) => /^[a-z0-9]+$/.test(key);
+
+function keyMatch(
+  key: string,
+  lowerRaw: string,
+  hay: string,
+  forms: Map<string, number>,
+): { matched: boolean; index: number } {
+  if (isLatinKey(key)) {
+    const index = forms.get(key);
+    return { matched: index !== undefined, index: index ?? -1 };
+  }
+  const index = hay.lastIndexOf(key);
+  return { matched: index >= 0, index: lowerRaw.replace(/\s+/g, '').lastIndexOf(key) };
+}
+
 export function findDestination(text?: string | null): TripDestination | null {
   const raw = (text ?? '').trim();
   if (!raw) return null;
   const hay = normalize(raw);
-  // 짧은 영문 키('LA')는 낱말일 때만 인정한다 — 'Da Lat'의 'la' 때문에 로스앤젤레스로 둔갑하던 문제.
-  const haySpaced = raw.toLowerCase().replace(/\s+/g, ' ');
+  const lowerRaw = raw.toLowerCase();
+  const forms = latinForms(raw);
   for (const row of LOOKUP) {
-    const asciiShort = /^[a-z0-9]+$/.test(row.key) && row.key.length <= 3;
-    const matches = asciiShort
-      ? new RegExp(`(^|[^a-z0-9])${row.key}([^a-z0-9]|$)`).test(haySpaced)
-      : hay.includes(row.key);
-    if (!matches) continue;
+    const { matched } = keyMatch(row.key, lowerRaw, hay, forms);
+    if (!matched) continue;
     // 나라 이름만 맞은 경우에는 입력이 나라 이름뿐일 때만 인정한다.
     // ('미국 시애틀' → 나라 키 '미국' 때문에 뉴욕이 되던 문제)
     if (row.countryOnly && hay !== row.key) continue;
@@ -429,16 +550,13 @@ export function firstDestinationInText(text?: string | null): TripDestination | 
   const raw = (text ?? '').trim();
   if (!raw) return null;
   const hay = normalize(raw);
-  const haySpaced = raw.toLowerCase().replace(/\s+/g, ' ');
+  const lowerRaw = raw.toLowerCase();
+  const forms = latinForms(raw);
   let best: { dest: TripDestination; index: number } | null = null;
   for (const row of LOOKUP) {
     if (row.countryOnly) continue;
-    const asciiShort = /^[a-z0-9]+$/.test(row.key) && row.key.length <= 3;
-    const matches = asciiShort
-      ? new RegExp(`(^|[^a-z0-9])${row.key}([^a-z0-9]|$)`).test(haySpaced)
-      : hay.includes(row.key);
-    if (!matches) continue;
-    const index = hay.lastIndexOf(row.key);
+    const { matched, index } = keyMatch(row.key, lowerRaw, hay, forms);
+    if (!matched) continue;
     if (!best || index < best.index) best = { dest: row.dest, index };
   }
   return best?.dest ?? findDestination(raw);
@@ -455,7 +573,9 @@ export function destinationCenter(text?: string | null): { lat: number; lng: num
 export function searchDestinations(query: string, scope?: DestinationScope, limit = 6): TripDestination[] {
   const q = normalize(query);
   if (q.length < 1) return [];
-  const pool = scope ? DESTINATIONS.filter((dest) => dest.scope === scope) : DESTINATIONS;
+  const pool = scope
+    ? [...COUNTRY_DESTINATIONS, ...DESTINATIONS].filter((dest) => dest.scope === scope)
+    : [...COUNTRY_DESTINATIONS, ...DESTINATIONS];
   const hits = pool.filter((dest) =>
     [dest.label, dest.city, dest.cityEn, dest.country, dest.countryEn, ...(dest.aliases ?? [])]
       .map(normalize)

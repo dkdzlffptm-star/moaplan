@@ -126,9 +126,11 @@ export function DestinationChooser({
                   >
                     <span className="text-[14px]">{dest.flag}</span>
                     <span className="min-w-0 flex-1">
-                      <span className="block text-[12.5px] font-bold text-ink">{dest.city}</span>
+                      <span className="block text-[12.5px] font-bold text-ink">
+                        {dest.countryLevel ? tr(`${dest.city} 전체`, `${dest.cityEn} (country)`) : dest.city}
+                      </span>
                       <span className="block text-[10.5px] text-ink-mute">
-                        {dest.country} · {dest.currency}
+                        {dest.countryLevel ? tr(`나라 전체 · 통화·현지 시간만 연동`, `Country only · currency and time`) : `${dest.country} · ${dest.currency}`}
                       </span>
                     </span>
                   </button>

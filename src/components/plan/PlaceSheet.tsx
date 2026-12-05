@@ -869,6 +869,20 @@ export function PlaceSheet({
                     </button>
                   );
                 })}
+                {!searching && remote.length === 0 && query.trim().length >= 2 && (
+                  <a
+                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                      [query.trim(), destination].filter(Boolean).join(' '),
+                    )}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="mt-1 flex items-center justify-between gap-1 rounded-xl border border-[#E9EDF2] bg-white px-2.5 py-2 text-[11.5px] font-bold text-brand active:bg-[#F7F8FA]"
+                    data-testid="place-google-maps-search"
+                  >
+                    <span>🗺️ {tr(`구글맵에서 '${query.trim()}' 검색`, `Search “${query.trim()}” on Google Maps`)}</span>
+                    <span className="text-[10px] font-semibold text-ink-faint">{tr('새 탭', 'New tab')}</span>
+                  </a>
+                )}
               </div>
             )}
 

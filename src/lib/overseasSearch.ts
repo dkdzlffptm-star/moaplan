@@ -2,8 +2,24 @@ import { searchOsm, searchOsmVariants, type GeoResult } from './geocode';
 import { searchPhoton, toLatinQuery, type PhotonResult } from './photon';
 import { searchWikidataKo, type WikidataResult } from './wikidata';
 import { resolvePlaceQuery, type PlaceQueryCandidate } from './placeResolve';
+import { searchFamousSpots, type FamousSpot } from '../data/famousSpots';
+import type { ItemCategory } from '../types';
 
-export type OverseasHit = PhotonResult | GeoResult | WikidataResult;
+export type OverseasHit = PhotonResult | GeoResult | WikidataResult | CuratedHit;
+
+/**
+ * 모아플랜 명소 사전(`data/famousSpots.ts`)에서 찾은 결과.
+ * 무료 지도 소스에 없는 곳(예: 보홀 나팔링)도 실제 좌표로 돌려준다.
+ */
+export interface CuratedHit {
+  id: string;
+  name: string;
+  address: string;
+  lat: number;
+  lng: number;
+  source: 'curated';
+  category: ItemCategory;
+}
 
 const CACHE_PREFIX = 'moaplan.overseasSearch.v3.';
 const TTL = 7 * 24 * 60 * 60 * 1000;
@@ -29,6 +45,19 @@ function writeCache(key: string, rows: OverseasHit[]) {
 }
 
 const hasHangul = (value: string) => /[가-힣]/.test(value);
+const normalizeName = (value: string) => (value ?? '').toLowerCase().replace(/[\s'’"·,.\-()]/g, '');
+
+function toCuratedHit(spot: FamousSpot): CuratedHit {
+  return {
+    id: spot.id,
+    name: spot.koName,
+    address: spot.address,
+    lat: spot.lat,
+    lng: spot.lng,
+    source: 'curated',
+    category: spot.category,
+  };
+}
 
 function distanceKm(a: { lat: number; lng: number }, b: { lat: number; lng: number }): number {
   const R = 6371;
@@ -51,6 +80,9 @@ function dedupe(
 ): OverseasHit[] {
   const out: OverseasHit[] = [];
   for (const row of rows) {
+    // 목적지에서 너무 먼 결과는 버린다 — '산토리니'(그리스)를 찾는데 인천 산토리니 식당이
+    // 먼저 나오던 문제. 큰 나라 안의 장거리 이동(뉴욕→LA 약 3,900km)은 남기려고 5,000km.
+    if (center && distanceKm(center, row) > 5000) continue;
     const dup = out.some(
       (x) =>
         (Math.abs(x.lat - row.lat) < 0.0009 && Math.abs(x.lng - row.lng) < 0.0009) ||
@@ -191,8 +223,27 @@ export async function searchOverseasPlaces(params: {
   const key = `${destination.toLowerCase()}|${q.toLowerCase()}|${
     center ? `${center.lat.toFixed(2)},${center.lng.toFixed(2)}` : ''
   }`;
+  /** 한국인이 자주 찾는데 무료 지도 소스에 없는 명소(예: '나팔링' → Napaling Reef). */
+  const curated = searchFamousSpots(q, { destination, center });
+  const curatedHits = curated.map(toCuratedHit);
+  /** 검색어가 명소 이름 그 자체면 다른 소스를 기다릴 필요가 없다 — 엉뚱한 동명 결과도 섞지 않는다. */
+  const exactSpot = curated.some((spot) =>
+    [spot.koName, ...spot.names].some((name) => normalizeName(name) === normalizeName(q)),
+  );
+  if (exactSpot) {
+    const rows = curatedHits.slice(0, 8);
+    writeCache(key, rows);
+    return rows;
+  }
   const cached = readCache(key);
-  if (cached) return cached;
+  if (cached) {
+    if (curatedHits.length === 0) return cached;
+    const merged = [
+      ...curatedHits,
+      ...cached.filter((row) => !curatedHits.some((hit) => Math.abs(hit.lat - row.lat) < 0.001 && Math.abs(hit.lng - row.lng) < 0.001)),
+    ];
+    return merged.slice(0, 12);
+  }
 
   const korean = hasHangul(q);
 
@@ -202,7 +253,7 @@ export async function searchOverseasPlaces(params: {
     korean ? searchWikidataKo(q).catch(() => [] as WikidataResult[]) : Promise.resolve([] as WikidataResult[]),
   ]);
 
-  let merged = dedupe([...wikidataRows, ...osmRows, ...photonRows], center, q);
+  let merged = dedupe([...curatedHits, ...wikidataRows, ...osmRows, ...photonRows], center, q);
 
   const strongMatch =
     korean &&

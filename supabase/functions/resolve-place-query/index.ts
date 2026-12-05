@@ -64,14 +64,20 @@ function buildPrompt(query: string, destination: string): string {
 규칙:
 1. 실제로 존재하는 장소만. 확실하지 않으면 가장 널리 쓰이는 공식 표기를 쓰고, 지어내지 마.
 2. local_name 은 그 나라 문자 그대로(일본어는 一蘭 道頓堀店, 태국어는 วัดอรุณ 등), en_name 은 영문/로마자(Ichiran Dotonbori Shop).
-3. city 는 영문 도시명(Osaka). 나라 코드는 ISO 2자리(JP, TH, VN, TW, US...).
-4. aliases 에는 한국어 로마자 표기·흔한 영어 이름·프랜차이즈명 등 OSM 검색에 도움이 되는 표기를 넣어라.
+3. city 는 영문 도시·가까운 읍 이름(Osaka, Panglao, Badian). 나라 코드는 ISO 2자리(JP, TH, VN, TW, US...).
+4. aliases 에는 한국어 로마자 표기·흔한 영어 이름·프랜차이즈명·현지 별칭 등 OSM 검색에 도움이 되는 표기를 넣어라.
 5. 좌표는 절대 넣지 마. 모르면 빈 문자열로 두고, 추측하지 마.
 6. 후보는 최대 3개. 가장 가능성 높은 것을 첫 번째로.
+7. 식당·카페뿐 아니라 자연 명소·스노클링/다이빙 포인트·폭포·전망대·해변도 실제 지명으로 바꿔라.
+   '나팔링'은 필리핀 보홀 팡라오의 Napaling Reef, '가와산'은 세부 바디안의 Kawasan Falls처럼
+   활동 이름이 아니라 그 장소의 고유명을 찾아라. '호핑투어'처럼 여러 곳을 도는 상품이면
+   대표 출발지나 대표 섬(예: Balicasag Island, Virgin Island)을 후보로 제시해라.
 
 예시:
 - "이치란 도톤보리" (오사카) → local_name "一蘭 道頓堀店", en_name "Ichiran Dotonbori Shop", city "Osaka", aliases ["Ichiran","Ichiran Ramen","一蘭"]
 - "도쿄 시부야 스카이" → local_name "SHIBUYA SKY", en_name "Shibuya Sky", city "Tokyo", aliases ["渋谷スカイ","Shibuya Scramble Square"]
+- "나팔링" (필리핀 보홀) → local_name "Napaling Reef", en_name "Napaling Reef", city "Panglao", aliases ["Napaling","Napaling Point","나팔링"]
+- "가와산 폭포" (필리핀 세부) → local_name "Kawasan Falls", en_name "Kawasan Falls", city "Badian", aliases ["Kawasan","카와산"]
 - "파타야 수상시장" → local_name "ตลาดน้ำสี่ภาค", en_name "Pattaya Floating Market", city "Pattaya", aliases ["Four Regions Floating Market"]`;
 }
 

@@ -170,7 +170,7 @@ export function DestinationPickerSheet({
           >
             <p className="flex flex-wrap items-center gap-x-1.5">
               <span className="shrink-0 text-[13px] text-ink">{chosen.flag}</span>
-              <span className="font-extrabold">{chosen.city}</span>
+              <span className="font-extrabold">{chosen.countryLevel ? `${chosen.city} 전체` : chosen.city}</span>
               {currencyMeta && (
                 <span className="font-semibold">
                   {currencyMeta.symbol} {chosen.currency}
@@ -180,6 +180,9 @@ export function DestinationPickerSheet({
                 <span className="text-[#1B6BE8]/70">
                   {tr('도착 공항', 'Arrival')} {chosen.airport}
                 </span>
+              )}
+              {!chosen.airport && chosen.countryLevel && (
+                <span className="text-[#1B6BE8]/70">{tr('도시를 고르면 도착 공항까지', 'Pick a city for the airport')}</span>
               )}
             </p>
             {chosen.scope === 'overseas' && isValidTimeZone(tz) ? (

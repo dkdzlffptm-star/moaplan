@@ -188,6 +188,24 @@ export const KO_TO_EN_PLACES: Record<string, string> = {
   사그라다파밀리아: 'Sagrada Familia',
   스톤헨지: 'Stonehenge',
   오페라하우스: 'Sydney Opera House',
+  // 동남아 자연 명소·액티비티 포인트 (OSM에 있으나 한국어로는 잘 안 잡히는 곳)
+  나팔링: 'Napaling Reef',
+  발리카삭: 'Balicasag Island',
+  버진아일랜드: 'Virgin Island',
+  알로나비치: 'Alona Beach',
+  초콜릿힐: 'Chocolate Hills',
+  타르시어: 'Tarsier Sanctuary',
+  로복강: 'Loboc River',
+  오슬롭: 'Oslob',
+  가와산: 'Kawasan Falls',
+  수밀론: 'Sumilon Island',
+  투말로그: 'Tumalog Falls',
+  누사페니다: 'Nusa Penida',
+  만타포인트: 'Manta Point',
+  피피섬: 'Phi Phi Islands',
+  산토리니: 'Santorini',
+  지우펀: 'Jiufen',
+  아일랜드호핑: 'Island Hopping',
 };
 
 /** 지명 사전에 없어도 검색에 도움이 되는 일반 명사 */
@@ -235,6 +253,19 @@ export function toLatinQuery(query: string): string {
   });
   if (!changed) return query.trim();
   return mapped.filter((token) => !/[\uAC00-\uD7A3]/.test(token)).join(' ').trim() || query.trim();
+}
+
+const GENERIC_LATIN = new Set([
+  'sky', 'tower', 'building', 'market', 'shrine', 'temple', 'castle', 'park', 'beach', 'station',
+  'airport', 'museum', 'observatory', 'hotel', 'resort', 'cafe', 'restaurant', 'ramen', 'food',
+]);
+
+/** 변환된 영문 질의에 고유 지명이 하나라도 있는지 — 'Ramen'만 남는 경우는 영문 우선 검색을 하지 않는다. */
+function hasProperLatin(latin: string): boolean {
+  return latin
+    .split(/\s+/)
+    .filter(Boolean)
+    .some((token) => !GENERIC_LATIN.has(token.toLowerCase()));
 }
 
 const CATEGORY_BY_OSM: Record<string, ItemCategory> = {
@@ -359,16 +390,16 @@ export async function searchPhoton(
   };
   try {
     const rows = await throttle(async () => {
-      const first = await runFetch(q);
-      if (first.length > 0 || latin === q) return first;
-      return runFetch(latin);
+      // 사전에 있는 한국어 지명은 **영문 표기를 먼저** 찾는다 — '시부야 스카이'가 같은 동네
+      // 다른 건물에 묻히지 않고 'Shibuya Sky'로 바로 잡히게. 단 'Ramen'처럼 일반명사만 남으면
+      // 원래 한국어 질의를 먼저 보낸다(이치란이 주변 라멘집에 묻히지 않게).
+      if (latin !== q && hasProperLatin(latin)) {
+        const latinRows = await runFetch(latin);
+        if (latinRows.length > 0) return latinRows;
+      }
+      return runFetch(q);
     });
-    const mixed = await (async () => {
-      // 1차 결과가 적으면(2건 미만) 번역어로 한 번 더 보강한다.
-      if (rows.length >= 2 || latin === q) return rows;
-      const extra = await throttle(() => runFetch(latin));
-      return [...rows, ...extra];
-    })();
+    const mixed = rows;
     const seen = new Set<string>();
     const unique = mixed.filter((row) => {
       const key = `${row.lat.toFixed(4)},${row.lng.toFixed(4)},${row.name}`;
