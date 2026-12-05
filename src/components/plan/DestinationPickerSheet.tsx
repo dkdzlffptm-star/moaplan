@@ -173,7 +173,8 @@ export function DestinationPickerSheet({
               <span className="font-extrabold">{chosen.countryLevel ? `${chosen.city} 전체` : chosen.city}</span>
               {currencyMeta && (
                 <span className="font-semibold">
-                  {currencyMeta.symbol} {chosen.currency}
+                  {currencyMeta.symbol !== chosen.currency ? `${currencyMeta.symbol} ` : ''}
+                  {chosen.currency}
                 </span>
               )}
               {chosen.airport && (

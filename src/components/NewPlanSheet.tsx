@@ -577,7 +577,10 @@ export function NewPlanSheet({
                 <span>{resolvedDest ? `${resolvedDest.flag} ${resolvedDest.label}` : `📍 ${destinationValue}`}</span>
                 <span className="text-[#1B6BE8]/60">·</span>
                 <span>
-                  {currencyMeta ? `${currencyMeta.symbol} ${currencyCode}` : currencyCode}
+                  {/* CHF·ISK 처럼 기호와 코드가 같은 통화는 한 번만 적는다 */}
+                  {currencyMeta && currencyMeta.symbol !== currencyCode
+                    ? `${currencyMeta.symbol} ${currencyCode}`
+                    : currencyCode}
                 </span>
                 {resolvedDest?.airport && (
                   <>
