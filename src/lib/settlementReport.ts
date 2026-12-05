@@ -7,6 +7,7 @@
  */
 import type { Expense, Member, Plan } from '../types';
 import { CURRENCY_RATES, EXPENSE_CATEGORY_META } from '../types';
+import { getRate } from './exchangeRates';
 import { settleExpenses, type Transfer } from './settlement';
 import { transferKey } from './group';
 import { getLang } from './i18n';
@@ -66,7 +67,8 @@ function rateOf(e: Expense): number {
   if (e.original_currency && e.original_currency !== 'KRW') {
     const applied = Number(e.applied_rate);
     if (applied > 0) return applied;
-    return CURRENCY_RATES[e.original_currency]?.rate ?? 1;
+    // 적용 환율이 저장되지 않은 예전 지출만 — 오늘의 실시간 환율(없으면 고정값)로 계산한다.
+    return getRate(e.original_currency);
   }
   return 1;
 }
