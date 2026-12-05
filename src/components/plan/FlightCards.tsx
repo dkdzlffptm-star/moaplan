@@ -2,7 +2,11 @@ import { useEffect, useState } from 'react';
 import { Copy, Plane, X } from 'lucide-react';
 import type { FlightCard, Plan } from '../../types';
 import { FLIGHT_PRESETS, QUICK_FLIGHTS, guessAirline } from '../../lib/flights';
-import { flightArrivalDayOffset, flightDurationMinutes, flightTimezones } from '../../lib/airports';
+import { FlightPicker, airportText } from './FlightPicker';
+import { isKoreanAirport } from '../../lib/flightSearchCore';
+import type { LiveFlight } from '../../lib/flightSearch';
+import { findAirport, flightArrivalDayOffset, flightDurationMinutes, flightTimezones } from '../../lib/airports';
+import { findDestination } from '../../data/destinations';
 import { formatMinutes, parseDurationMinutes, utcOffsetLabel, zonedDateTimeToInstant } from '../../lib/timezone';
 import { copyText, uid } from '../../lib/format';
 import { Sheet } from '../ui/Sheet';
@@ -111,6 +115,11 @@ export function FlightCards({
                     </span>
                   )}
                   {fl.arr_time}
+                  {fl.estimated_arr && (
+                    <span className="ml-1 align-middle text-[8.5px] font-semibold text-white/50" data-testid="flight-arr-estimated">
+                      {tr('추정', 'est.')}
+                    </span>
+                  )}
                   {zones && (
                     <span className="ml-1 align-middle text-[9px] font-semibold text-white/55">
                       {utcOffsetLabel(zones.arr, arrInstant ?? undefined)}
@@ -183,6 +192,10 @@ export function FlightSheet({
   const [ref, setRef] = useState('');
   const [baggage, setBaggage] = useState('');
   const [saving, setSaving] = useState(false);
+  /** 그날 운항편 조회의 방향 — 여행지↔한국. leg 를 바꾸면 뒤집힌다. */
+  const [pickFrom, setPickFrom] = useState('ICN');
+  const [pickTo, setPickTo] = useState('');
+  const [estimatedArr, setEstimatedArr] = useState(false);
 
   useEffect(() => {
     if (!open) return;
@@ -199,7 +212,44 @@ export function FlightSheet({
     setSeat('');
     setRef('');
     setBaggage('');
+    setEstimatedArr(false);
+    setPickFrom('ICN');
+    setPickTo('');
   }, [open]);
+
+  // 여는 순간의 계획(목적지)에서 조회 방향을 잡아 둔다.
+  // (입력칸 상태는 같은 렌더에서 비워지므로 plan 의 목적지 사전을 먼저 본다.)
+  useEffect(() => {
+    if (!open) return;
+    const first = (plan.flights ?? [])[0];
+    const home = first && first.leg !== '귀국편' ? findAirport(first.dep_airport)?.code ?? 'ICN' : 'ICN';
+    const away =
+      findDestination(plan.destination ?? '')?.airport ??
+      findAirport(plan.destination ?? '')?.code ??
+      (first ? findAirport(first.arr_airport)?.code ?? '' : '');
+    setPickFrom(home);
+    setPickTo(away);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+
+  /** 그날 운항편을 1탭 선택하면 편명·항공사·공항·시각·게이트가 한 번에 채워진다. */
+  const pickFlight = (flight: LiveFlight) => {
+    // 해외 → 한국으로 들어오는 편을 골랐으면 귀국편으로 표시한다.
+    if (leg !== '귀국편' && isKoreanAirport(flight.arr_airport) && !isKoreanAirport(flight.dep_airport)) setLeg('귀국편');
+    setCode(flight.flight_no);
+    setLookup(flight.flight_no);
+    setAirline(flight.airline);
+    setDepAirport(airportText(flight.dep_airport, flight.terminal));
+    setDepTime(flight.dep_time || depTime);
+    setArrAirport(airportText(flight.arr_airport));
+    setArrTime(flight.arr_time || arrTime);
+    setGate(flight.gate);
+    setEstimatedArr(flight.estimated_arr);
+    toast.show(
+      tr(`${flight.flight_no} ${flight.dep_time || flight.arr_time} 운항편으로 채웠어요.`, `Filled in ${flight.flight_no} at ${flight.dep_time || flight.arr_time}.`),
+      'success',
+    );
+  };
 
   const fill = (raw: string) => {
     const next = raw.trim().toUpperCase();
@@ -248,6 +298,7 @@ export function FlightSheet({
         seat: seat.trim(),
         baggage: baggage.trim() || preset?.baggage || '',
         ref: ref.trim().toUpperCase(),
+        estimated_arr: estimatedArr || undefined,
       };
       await onSaved([...(plan.flights ?? []), flight]);
       toast.show(tr(`${finalCode} 항공편 카드를 추가했어요.`, `Added a flight card for ${finalCode}.`), 'success');
@@ -313,8 +364,30 @@ export function FlightSheet({
           </div>
         </div>
 
+        <FlightPicker
+          date={leg === '귀국편' ? plan.end_date : plan.start_date}
+          dateLabel={leg === '귀국편' ? tr('귀국일', 'Return day') : tr('출국일', 'Departure day')}
+          origin={pickFrom}
+          destination={pickTo}
+          onOriginChange={setPickFrom}
+          onDestinationChange={setPickTo}
+          onPick={pickFlight}
+        />
+
         <div className="grid grid-cols-3 gap-2">
-          <select className="input px-2 py-2.5 text-[13px]" value={leg} onChange={(e) => setLeg(e.target.value as FlightCard['leg'])} aria-label={tr('구간', 'Leg')}>
+          <select
+            className="input px-2 py-2.5 text-[13px]"
+            value={leg}
+            onChange={(e) => {
+              const next = e.target.value as FlightCard['leg'];
+              setLeg(next);
+              // 출국↔귀국으로 바뀌면 조회 방향도 뒤집는다(귀국편은 도착지→한국).
+              setPickFrom(pickTo);
+              setPickTo(pickFrom);
+            }}
+            aria-label={tr('구간', 'Leg')}
+            data-testid="flight-leg"
+          >
             <option value="출국편">{tr('출국편', 'Outbound')}</option>
             <option value="귀국편">{tr('귀국편', 'Return')}</option>
             <option value="경유편">{tr('경유편', 'Connection')}</option>
@@ -323,12 +396,12 @@ export function FlightSheet({
           <input className="input py-2.5" placeholder={tr('항공사', 'Airline')} value={airline} onChange={(e) => setAirline(e.target.value)} aria-label={tr('항공사', 'Airline')} />
         </div>
         <div className="grid grid-cols-2 gap-2">
-          <input className="input py-2.5" placeholder={tr('출발 공항·터미널', 'Departure airport')} value={depAirport} onChange={(e) => setDepAirport(e.target.value)} aria-label={tr('출발 공항', 'Departure airport')} />
-          <input type="time" className="input py-2.5" value={depTime} onChange={(e) => setDepTime(e.target.value)} aria-label={tr('출발 시간', 'Departure time')} />
+          <input className="input py-2.5" data-testid="flight-dep-airport" placeholder={tr('출발 공항·터미널', 'Departure airport')} value={depAirport} onChange={(e) => setDepAirport(e.target.value)} aria-label={tr('출발 공항', 'Departure airport')} />
+          <input type="time" className="input py-2.5" data-testid="flight-dep-time" value={depTime} onChange={(e) => setDepTime(e.target.value)} aria-label={tr('출발 시간', 'Departure time')} />
         </div>
         <div className="grid grid-cols-2 gap-2">
-          <input className="input py-2.5" placeholder={tr('도착 공항·터미널', 'Arrival airport')} value={arrAirport} onChange={(e) => setArrAirport(e.target.value)} aria-label={tr('도착 공항', 'Arrival airport')} />
-          <input type="time" className="input py-2.5" value={arrTime} onChange={(e) => setArrTime(e.target.value)} aria-label={tr('도착 시간', 'Arrival time')} />
+          <input className="input py-2.5" data-testid="flight-arr-airport" placeholder={tr('도착 공항·터미널', 'Arrival airport')} value={arrAirport} onChange={(e) => setArrAirport(e.target.value)} aria-label={tr('도착 공항', 'Arrival airport')} />
+          <input type="time" className="input py-2.5" data-testid="flight-arr-time" value={arrTime} onChange={(e) => setArrTime(e.target.value)} aria-label={tr('도착 시간', 'Arrival time')} />
         </div>
         <div className="grid grid-cols-3 gap-2">
           <input className="input py-2.5" placeholder={tr('게이트', 'Gate')} value={gate} onChange={(e) => setGate(e.target.value)} aria-label={tr('게이트', 'Gate')} />

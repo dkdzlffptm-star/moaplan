@@ -17,6 +17,9 @@ import { destinationMetaOf } from '../data/dynamicDestinations';
 import { findAirport } from '../lib/airports';
 import { airportItemsForFlight, toNewPlanItem } from '../lib/airports';
 import { FLIGHT_PRESETS, guessAirline } from '../lib/flights';
+import { FlightPicker, airportText } from './plan/FlightPicker';
+import { isKoreanAirport } from '../lib/flightSearchCore';
+import type { LiveFlight } from '../lib/flightSearch';
 import { currencyForDestination } from '../lib/planCurrency';
 import { uid } from '../lib/format';
 
@@ -130,6 +133,11 @@ export function NewPlanSheet({
   const [flDepTime, setFlDepTime] = useState('09:00');
   const [flArr, setFlArr] = useState('');
   const [flArrTime, setFlArrTime] = useState('10:50');
+  const [flGate, setFlGate] = useState('');
+  const [flEstimatedArr, setFlEstimatedArr] = useState(false);
+  /** 그날 운항편 조회 방향 — 출국편이면 ICN→목적지, 귀국편이면 반대. */
+  const [pickFrom, setPickFrom] = useState('ICN');
+  const [pickTo, setPickTo] = useState('');
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -151,6 +159,10 @@ export function NewPlanSheet({
       setFlDepTime('09:00');
       setFlArr('');
       setFlArrTime('10:50');
+      setFlGate('');
+      setFlEstimatedArr(false);
+      setPickFrom('ICN');
+      setPickTo('');
       const d = defaultDates('daily');
       setStart(d.start);
       setEnd(d.end);
@@ -196,9 +208,11 @@ export function NewPlanSheet({
       // 해외 도시를 고르면 여행 모드(환율·날씨·항공편)가 함께 켜진다. 날짜는 건드리지 않는다.
       setKind('travel');
       setFlArr(airportLabel(dest.airport));
+      setPickTo(dest.airport ?? findAirport(dest.city)?.code ?? '');
       setFlightOpen(false);
     } else {
       setFlArr('');
+      setPickTo('');
       setFlightOpen(false);
     }
   };
@@ -208,6 +222,7 @@ export function NewPlanSheet({
     setDestQuery('');
     setFlightOpen(false);
     setFlArr('');
+    setPickTo('');
     if (!titleTouched.current) setTitle('');
   };
 
@@ -228,6 +243,24 @@ export function NewPlanSheet({
     } else {
       setFlAirline(guessAirline(code));
     }
+  };
+
+  /** 그날 실제 운항편을 1탭 선택 → 편명·항공사·공항·시각·게이트가 채워진다. */
+  const pickFlight = (flight: LiveFlight) => {
+    // 해외 → 한국으로 들어오는 편을 골랐으면 귀국편으로 표시한다.
+    if (isKoreanAirport(flight.arr_airport) && !isKoreanAirport(flight.dep_airport)) setFlLeg('귀국편');
+    setFlCode(flight.flight_no);
+    setFlAirline(flight.airline);
+    setFlDep(airportText(flight.dep_airport, flight.terminal));
+    setFlDepTime(flight.dep_time || flDepTime);
+    setFlArr(airportText(flight.arr_airport));
+    setFlArrTime(flight.arr_time || flArrTime);
+    setFlGate(flight.gate);
+    setFlEstimatedArr(flight.estimated_arr);
+    toast.show(
+      tr(`${flight.flight_no} ${flight.dep_time || flight.arr_time} 운항편으로 채웠어요.`, `Filled in ${flight.flight_no} at ${flight.dep_time || flight.arr_time}.`),
+      'success',
+    );
   };
 
   const submit = async () => {
@@ -284,10 +317,11 @@ export function NewPlanSheet({
           arr_airport: flArr.trim(),
           arr_time: flArrTime,
           duration: '직항',
-          gate: '',
+          gate: flGate.trim(),
           seat: '',
           baggage: '',
           ref: '',
+          estimated_arr: flEstimatedArr || undefined,
         };
         try {
           created = await db.updatePlan(plan.id, { flights: [flight] });
@@ -636,6 +670,15 @@ export function NewPlanSheet({
 
               {flightOpen && (
                 <div className="space-y-2 border-t border-brand/15 px-3 pb-3 pt-2.5">
+                  <FlightPicker
+                    date={flLeg === '귀국편' ? end : start}
+                    dateLabel={flLeg === '귀국편' ? tr('귀국일', 'Return day') : tr('출국일', 'Departure day')}
+                    origin={pickFrom}
+                    destination={pickTo}
+                    onOriginChange={setPickFrom}
+                    onDestinationChange={setPickTo}
+                    onPick={pickFlight}
+                  />
                   <div className="flex gap-1.5">
                     <input
                       className="input flex-1 py-2 font-mono uppercase"
@@ -664,7 +707,13 @@ export function NewPlanSheet({
                       value={flLeg}
                       aria-label={tr('구간', 'Leg')}
                       data-testid="newplan-flight-leg"
-                      onChange={(e) => setFlLeg(e.target.value as '출국편' | '귀국편')}
+                      onChange={(e) => {
+                        const next = e.target.value as '출국편' | '귀국편';
+                        setFlLeg(next);
+                        // 출국↔귀국이 바뀌면 조회 방향도 뒤집는다.
+                        setPickFrom(pickTo);
+                        setPickTo(pickFrom);
+                      }}
                     >
                       <option value="출국편">{tr('출국편', 'Outbound')}</option>
                       <option value="귀국편">{tr('귀국편', 'Return')}</option>

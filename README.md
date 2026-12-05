@@ -7,8 +7,8 @@
 - 앱 이름: `모아플랜`
 - **웹에서 바로 체험**: <https://dkdzlffptm-star.github.io/moaplan/> (GitHub Pages 배포본)
 - 기술: React 18 + Vite + TypeScript + Tailwind CSS + dnd-kit + Supabase + Capacitor 8
-- 지금 상태: **v22.6 — 제미나이 교차검증으로 찾은 논리·UX 결함 11건 수정** (2026-12-05, `0.7.6`). v22.5의 전 세계 도시 선택, v22.4의 통화 연동, v22.3의 목적지 선택, v22.2의 현지 시간대는 그대로다.
-- 서버: Supabase 프로젝트 `moaplan`(`bjoecnlkgytzybbjbfaj`, 서울 `ap-northeast-2`, 무료 플랜)에 `schema.sql`(테이블 7개·RLS 27정책·RPC 4종)과 v9.1~v9.5 마이그레이션을 적용했고, **익명(게스트) 로그인 활성화**, Edge Function 6종(`generate-plan`·`plan-b`·`scan-receipt`·`parse-map-link`·`resolve-place-query`·`resolve-place-photo`)을 배포했습니다. 출시 전 남은 일은 **Google/Kakao/Apple OAuth 설정, Play 인앱 결제(RevenueCat), 포토북 Storage 이전**입니다.
+- 지금 상태: **v22.7 — 그날 실제 운항편에서 항공편 고르기(공공데이터포털 무료 API 3종 연동)** (2026-12-05, `0.7.7`). v22.6의 교차검증 수정, v22.5의 전 세계 도시 선택, v22.4의 통화 연동, v22.3의 목적지 선택, v22.2의 현지 시간대는 그대로다.
+- 서버: Supabase 프로젝트 `moaplan`(`bjoecnlkgytzybbjbfaj`, 서울 `ap-northeast-2`, 무료 플랜)에 `schema.sql`(테이블 7개·RLS 27정책·RPC 4종)과 v9.1~v9.5 마이그레이션을 적용했고, **익명(게스트) 로그인 활성화**, Edge Function 7종(`generate-plan`·`plan-b`·`scan-receipt`·`parse-map-link`·`resolve-place-query`·`resolve-place-photo`·**`search-flights`**)을 배포했습니다. 출시 전 남은 일은 **Google/Kakao/Apple OAuth 설정, Play 인앱 결제(RevenueCat), 포토북 Storage 이전**입니다.
 - 최신 제미나이 개선사항 정리: [`GEMINI_UPDATES.md`](GEMINI_UPDATES.md)
 
 | 홈 | 타임라인 | N빵 정산 |
@@ -18,6 +18,39 @@
 | AI 코스 생성 | 공유 웹 뷰 | PRO 요금제 |
 | --- | --- | --- |
 | ![AI](preview_ai_result.png) | ![공유](preview_share.png) | ![PRO](preview_pro.png) |
+
+---
+
+## v22.7 · 그날 실제 운항편에서 항공편 고르기 (2026-12-05, `0.7.7`)
+
+사용자 요청: "항공권 선택시 그날 실제로 있는 항공편목록에서 선택하는 방법은 없을까?"
+→ 선택지 **"공공데이터포털 무료 API 연동 (한국 출·도착 전 노선 실제 운항편 실시간 조회)"** 를 골라 반영했다.
+
+### 무엇이 바뀌었나
+- 일정에 항공편을 넣을 때 **편명을 외우지 않아도** 된다. 출발·도착 공항과 날짜(출국일/귀국일)만 고르고 `운항편 불러오기`를 누르면 **그날 실제로 운항하는 편이 시간순으로** 뜨고, **1탭**으로 편명·항공사·공항·터미널·출발/도착 시각·게이트가 채워진다.
+- 적용 위치 두 곳: **새 일정 시트의 `✈️ 항공편도 함께 넣기`** 와 **일정 안 항공편 시트(도구 → 항공편)**.
+- 목적지 도시를 고르면 도착 공항이 **자동 매핑**된다(도쿄→NRT/HND, 오사카→KIX/ITM, 보홀→TAG, 세부→CEB …). 같은 도시의 다른 공항도 칩으로 바로 바꾼다.
+- 구간을 **출국편 ↔ 귀국편**으로 바꾸면 조회 방향이 뒤집히고(귀국편은 `도착지 → 한국`), 날짜도 **귀국일**로 바뀐다. 해외→한국 편을 고르면 자동으로 `귀국편`으로 표시된다.
+- 인천 주간 운항 현황(D+0~D+6)이 있으면 **터미널·게이트·체크인 카운터·지연/결항**까지 보여 주고, 공동운항(Slave) 편명은 접어 실제 운항편만 남긴다. 6일 이후 날짜는 "터미널·게이트는 출발 6일 전부터 제공돼요"로 안내한다.
+- 반대쪽 시각이 API에 없으면(인천 정기운항편은 한쪽만 제공) **거리 기반 추정**으로 채우고 화면·카드에 `(추정)`으로 표시한다.
+- 해외↔해외 노선처럼 한국 공항이 없는 노선은 `한국 공항이 없는 노선은 실시간 운항편을 제공하지 않아요. 편명을 직접 입력해 주세요.`로 안내하고 기존 직접 입력을 그대로 쓴다.
+- 같은 노선·날짜 결과는 1시간 동안 기기에 캐시한다(일일 트래픽 절약).
+
+### 데이터 출처 (공공데이터포털, 개발계정 자동승인 · 2028-12-05까지)
+| API | 쓰임 |
+| --- | --- |
+| 인천국제공항공사_여객기 정기운항편 일정 정보 (`15095059`) | 인천 출발/도착 시즌 정기 스케줄(항공사·편명·시각·운항기간·요일) |
+| 인천국제공항공사_여객편 주간 운항 현황 (`15095074`) | D+0~D+6 실제 운항편 — 터미널·게이트·예정/변경 시각·코드쉐어 |
+| 한국공항공사_항공기 운항 스케줄 정보_GW (`15158949`) | 김포·김해·제주 등 14개 공항 국제선(`/int`)·국내선(`/dom`) |
+
+- 서버: Edge Function **`search-flights`** (`supabase/functions/search-flights/index.ts`, `verify_jwt=false`). 인증키는 **Supabase Secret `DATA_GO_KR_API_KEY`** 에만 있고 git·클라이언트 번들에는 없다.
+- 배포: `node scripts/deploy-function.mjs search-flights` (Management API, supabase CLI 없이).
+
+### 검증 (390×844)
+- 단위 **25/25** (`scripts/v227-unit-entry.ts` → `v227-unit-results.json`): 응답 정규화·비정상 행 제거·실패 응답·공항/날짜 표기·공항 사전 회귀.
+- UI **28/28** 로컬 · **28/28 라이브** (`scripts/v227-check.mjs`): 도쿄(NRT) 자동 매핑 73편 조회 → 1탭 선택 → 일정 생성 → 항공편 카드/공항 일정, 귀국편 방향·날짜 반전, 김포→제주 국내선 실시각, 해외↔해외 안내, 가로 스크롤 0, 콘솔 오류 0.
+- 회귀: v22.6 · v22.5 · v22.4 통과.
+- 대표 화면: `v227_01_newplan_picker.png` · `v227_02_newplan_list.png` · `v227_03_newplan_filled.png` · `v227_04_plan_flight_card.png` · `v227_05_return_picker.png` · `v227_06_domestic.png` · `v227_07_unsupported.png`
 
 ---
 

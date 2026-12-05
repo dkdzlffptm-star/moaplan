@@ -85,6 +85,8 @@ export interface FlightCard {
   baggage: string;
   /** 예약번호(PNR) */
   ref: string;
+  /** 도착 시각이 실제 운항 정보가 아니라 거리로 추정된 값인가 */
+  estimated_arr?: boolean;
 }
 
 export interface PinnedInfo {

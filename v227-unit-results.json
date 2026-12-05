@@ -1,0 +1,183 @@
+{
+ "version": "v22.7",
+ "total": 25,
+ "passed": 25,
+ "failed": 0,
+ "results": [
+  {
+   "id": "U-001",
+   "area": "정규화",
+   "name": "성공 응답은 ok:true",
+   "ok": true,
+   "detail": "{\"ok\":true,\"origin\":\"ICN\",\"destination\":\"KIX\",\"date\":\"2026-12-06\",\"source\":\"icn-schedule+weekly\",\"source_label\":\"인천국제공항공"
+  },
+  {
+   "id": "U-002",
+   "area": "정규화",
+   "name": "편명·공항 코드는 대문자로 통일",
+   "ok": true,
+   "detail": "actual=[\"7C1301\",\"ICN\",\"KIX\"] expected=[\"7C1301\",\"ICN\",\"KIX\"]"
+  },
+  {
+   "id": "U-003",
+   "area": "정규화",
+   "name": "추정 도착 표시가 살아 있음",
+   "ok": true,
+   "detail": "actual=true expected=true"
+  },
+  {
+   "id": "U-004",
+   "area": "정규화",
+   "name": "터미널·게이트·체크인 유지",
+   "ok": true,
+   "detail": "actual=[\"T1\",\"37\",\"L13-L36\"] expected=[\"T1\",\"37\",\"L13-L36\"]"
+  },
+  {
+   "id": "U-005",
+   "area": "정규화",
+   "name": "origin/destination 대문자",
+   "ok": true,
+   "detail": "actual=[\"ICN\",\"KIX\"] expected=[\"ICN\",\"KIX\"]"
+  },
+  {
+   "id": "U-006",
+   "area": "정규화",
+   "name": "count 는 실제 남은 편수",
+   "ok": true,
+   "detail": "actual=1 expected=1"
+  },
+  {
+   "id": "U-007",
+   "area": "정규화",
+   "name": "편명 없는 행은 버림",
+   "ok": true,
+   "detail": "2"
+  },
+  {
+   "id": "U-008",
+   "area": "정규화",
+   "name": "형식이 틀린 시각은 빈 값으로",
+   "ok": true,
+   "detail": "actual=[\"\",\"\"] expected=[\"\",\"\"]"
+  },
+  {
+   "id": "U-009",
+   "area": "정규화",
+   "name": "모르는 코드쉐어 값은 빈 값",
+   "ok": true,
+   "detail": "actual=\"\" expected=\"\""
+  },
+  {
+   "id": "U-010",
+   "area": "정규화",
+   "name": "버린 행을 뺀 편수",
+   "ok": true,
+   "detail": "actual=2 expected=2"
+  },
+  {
+   "id": "U-011",
+   "area": "실패",
+   "name": "실패 응답은 ok:false + 안내 문구",
+   "ok": true,
+   "detail": "{\"ok\":false,\"code\":\"unsupported_route\",\"message\":\"한국 공항이 없는 노선은 실시간 운항편을 제공하지 않아요.\"}"
+  },
+  {
+   "id": "U-012",
+   "area": "실패",
+   "name": "응답이 없으면 bad_response",
+   "ok": true,
+   "detail": "{\"ok\":false,\"code\":\"bad_response\",\"message\":\"운항편 정보를 읽지 못했어요.\"}"
+  },
+  {
+   "id": "U-013",
+   "area": "실패",
+   "name": "flights 가 배열이 아니면 빈 목록",
+   "ok": true,
+   "detail": "{\"ok\":true,\"origin\":\"ICN\",\"destination\":\"KIX\",\"date\":\"2026-12-06\",\"source\":\"\",\"source_label\":\"\",\"terminal_available\":false,\"note\":\"\",\"count\":0,\"flights\":[]}"
+  },
+  {
+   "id": "U-014",
+   "area": "표기",
+   "name": "출국일 날짜 표기(2026-12-05 토)",
+   "ok": true,
+   "detail": "actual=\"12월 5일 (토)\" expected=\"12월 5일 (토)\""
+  },
+  {
+   "id": "U-015",
+   "area": "표기",
+   "name": "귀국일 날짜 표기(2026-12-28 월)",
+   "ok": true,
+   "detail": "actual=\"12월 28일 (월)\" expected=\"12월 28일 (월)\""
+  },
+  {
+   "id": "U-016",
+   "area": "표기",
+   "name": "날짜 형식이 아니면 그대로",
+   "ok": true,
+   "detail": "actual=\"12/05\" expected=\"12/05\""
+  },
+  {
+   "id": "U-017",
+   "area": "표기",
+   "name": "공항 표기(터미널 포함)",
+   "ok": true,
+   "detail": "actual=\"ICN 인천 T1\" expected=\"ICN 인천 T1\""
+  },
+  {
+   "id": "U-018",
+   "area": "표기",
+   "name": "공항 표기(터미널 없음)",
+   "ok": true,
+   "detail": "actual=\"KIX 간사이\" expected=\"KIX 간사이\""
+  },
+  {
+   "id": "U-019",
+   "area": "표기",
+   "name": "모르는 공항은 코드 그대로",
+   "ok": true,
+   "detail": "actual=\"ZZZ T9\" expected=\"ZZZ T9\""
+  },
+  {
+   "id": "U-020",
+   "area": "공항 사전",
+   "name": "무안(MWX) 추가",
+   "ok": true,
+   "detail": "actual=\"MWX\" expected=\"MWX\""
+  },
+  {
+   "id": "U-021",
+   "area": "공항 사전",
+   "name": "양양(YNY) 추가",
+   "ok": true,
+   "detail": "actual=\"YNY\" expected=\"YNY\""
+  },
+  {
+   "id": "U-022",
+   "area": "공항 사전",
+   "name": "인천 표기에서 코드 추출",
+   "ok": true,
+   "detail": "actual=\"ICN\" expected=\"ICN\""
+  },
+  {
+   "id": "U-023",
+   "area": "공항 사전",
+   "name": "간사이 표기에서 코드 추출",
+   "ok": true,
+   "detail": "actual=\"KIX\" expected=\"KIX\""
+  },
+  {
+   "id": "U-024",
+   "area": "공항 사전",
+   "name": "공항 코드 중복 없음",
+   "ok": true,
+   "detail": "actual=75 expected=75"
+  },
+  {
+   "id": "U-025",
+   "area": "공항 사전",
+   "name": "한국공항공사 14개 공항이 모두 사전에 있음",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}

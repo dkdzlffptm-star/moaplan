@@ -1,0 +1,188 @@
+{
+ "version": "v22.7",
+ "base": "http://127.0.0.1:4227",
+ "ran_at": "2026-12-05T07:27:50.504Z",
+ "total": 28,
+ "passed": 28,
+ "failed": 0,
+ "consoleErrors": [],
+ "shots": [
+  "/workspace/work/moaplan/v227_01_newplan_picker.png",
+  "/workspace/work/moaplan/v227_02_newplan_list.png",
+  "/workspace/work/moaplan/v227_03_newplan_filled.png",
+  "/workspace/work/moaplan/v227_04_plan_flight_card.png",
+  "/workspace/work/moaplan/v227_05_return_picker.png",
+  "/workspace/work/moaplan/v227_06_domestic.png",
+  "/workspace/work/moaplan/v227_07_unsupported.png"
+ ],
+ "results": [
+  {
+   "area": "계정",
+   "name": "게스트 로그인·프로필 저장",
+   "ok": true,
+   "detail": "검증538513/v227538513"
+  },
+  {
+   "area": "새 일정",
+   "name": "해외 도시(도쿄) 선택",
+   "ok": true,
+   "detail": "🇯🇵 도쿄 일본 · JPY"
+  },
+  {
+   "area": "새 일정",
+   "name": "항공편 섹션에 그날 운항편 선택기",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "area": "새 일정",
+   "name": "목적지 공항이 NRT 로 자동 매핑",
+   "ok": true,
+   "detail": "출국일 12월 26일 (토) · ICN → NRT"
+  },
+  {
+   "area": "새 일정",
+   "name": "조회 날짜가 출국일",
+   "ok": true,
+   "detail": "출국일 12월 26일 (토) · ICN → NRT"
+  },
+  {
+   "area": "새 일정",
+   "name": "실제 운항편 목록 도착",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "area": "새 일정",
+   "name": "한국 출발 국제선 편수(10편 이상)",
+   "ok": true,
+   "detail": "73편 · 시간순"
+  },
+  {
+   "area": "새 일정",
+   "name": "편명·항공사·출도착 시각이 함께 표시",
+   "ok": true,
+   "detail": "07:00 ZE609 이스타항공 ICN 07:00 → NRT 09:05(추정) 07:15 7C1181 제주항공 ICN 07:15 → NRT 09:20(추정) 07:15 ZE605 이스타항공 ICN 07:15 → NR"
+  },
+  {
+   "area": "1탭 선택",
+   "name": "선택한 편명이 입력칸에 채워짐",
+   "ok": true,
+   "detail": "ZE609 → ZE609"
+  },
+  {
+   "area": "1탭 선택",
+   "name": "항공사가 채워짐",
+   "ok": true,
+   "detail": "이스타항공"
+  },
+  {
+   "area": "1탭 선택",
+   "name": "출발 공항·시각이 실제 목록과 같음",
+   "ok": true,
+   "detail": "ICN 인천 07:00"
+  },
+  {
+   "area": "1탭 선택",
+   "name": "도착 공항·시각이 채워짐",
+   "ok": true,
+   "detail": "NRT 나리타 09:05"
+  },
+  {
+   "area": "일정 생성",
+   "name": "항공편과 함께 일정 생성",
+   "ok": true,
+   "detail": "http://127.0.0.1:4227/#/plan/9185e49b-9b65-42c9-a7f9-897dd97e6d15"
+  },
+  {
+   "area": "일정 생성",
+   "name": "항공편 카드에 선택한 편명",
+   "ok": true,
+   "detail": "ZE609"
+  },
+  {
+   "area": "일정 생성",
+   "name": "추정 도착 시각에 (추정) 표시",
+   "ok": true,
+   "detail": "1"
+  },
+  {
+   "area": "일정 생성",
+   "name": "공항 일정 자동 생성(인천 출발)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "area": "귀국편",
+   "name": "도구 → 항공편 시트 열림",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "area": "귀국편",
+   "name": "조회 방향이 NRT → ICN 으로 뒤집힘",
+   "ok": true,
+   "detail": "귀국일 12월 28일 (월) · NRT → ICN"
+  },
+  {
+   "area": "귀국편",
+   "name": "조회 날짜가 귀국일",
+   "ok": true,
+   "detail": "귀국일 12월 28일 (월) · NRT → ICN"
+  },
+  {
+   "area": "귀국편",
+   "name": "도착편 목록 도착",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "area": "귀국편",
+   "name": "목록이 NRT 출발 → ICN 도착",
+   "ok": true,
+   "detail": "08:55 KE718 대한항공 NRT 08:55 → ICN 11:00(추정) 09:30 ZG045 집에어 NRT 09:30 → ICN 11:35(추정) 09:45 MM641 피치항"
+  },
+  {
+   "area": "귀국편",
+   "name": "1탭 선택으로 도착지→한국 방향이 채워짐",
+   "ok": true,
+   "detail": "NRT 나리타 → ICN 인천"
+  },
+  {
+   "area": "국내선",
+   "name": "김포→제주 목록 도착",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "area": "국내선",
+   "name": "출발·도착 시각이 모두 실제값(추정 표시 없음)",
+   "ok": true,
+   "detail": "06:00 RS6347 에어서울 GMP 06:00 → CJU 07:15 06:05 LJ6301 진에어 GMP 06:05 → CJU 07:20 06:10 WE6501 파라타항공 GMP 06:10 → CJU 07:25 06:15 KE1003 대한항공 GMP 06:15 → CJU 07:30 "
+  },
+  {
+   "area": "해외 노선",
+   "name": "한국 공항 없는 노선은 안내 문구",
+   "ok": true,
+   "detail": "한국 공항이 없는 노선은 실시간 운항편을 제공하지 않아요. 편명을 직접 입력해 주세요."
+  },
+  {
+   "area": "레이아웃",
+   "name": "390px 가로 스크롤 없음",
+   "ok": true,
+   "detail": "overflow=0px"
+  },
+  {
+   "area": "정리",
+   "name": "테스트 계정 삭제 요청",
+   "ok": true,
+   "detail": "204"
+  },
+  {
+   "area": "정리",
+   "name": "DB 계정이 박성우·게스트만 남음",
+   "ok": true,
+   "detail": "게스트, 박성우"
+  }
+ ]
+}
