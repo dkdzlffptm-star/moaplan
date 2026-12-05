@@ -51,7 +51,10 @@ function toCuratedHit(spot: FamousSpot): CuratedHit {
   return {
     id: spot.id,
     name: spot.koName,
-    address: spot.address,
+    // 현지 기사·가이드에게 화면을 보여줄 수 있게 영문 공식명을 주소 앞에 둔다.
+    address: spot.address.toLowerCase().includes(spot.enName.toLowerCase())
+      ? spot.address
+      : `${spot.enName}, ${spot.address}`,
     lat: spot.lat,
     lng: spot.lng,
     source: 'curated',
