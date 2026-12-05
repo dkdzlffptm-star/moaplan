@@ -1,7 +1,7 @@
 {
  "version": "v22.5",
- "total": 54,
- "passed": 54,
+ "total": 57,
+ "passed": 57,
  "failed": 0,
  "results": [
   {
@@ -230,153 +230,174 @@
   },
   {
    "id": "U-033",
+   "area": "나라 전체",
+   "name": "필리핀 전체는 destination_meta 비움",
+   "ok": true,
+   "detail": "actual=null expected=null"
+  },
+  {
+   "id": "U-034",
+   "area": "나라 전체",
+   "name": "필리핀 전체 통화 PHP",
+   "ok": true,
+   "detail": "actual=\"PHP\" expected=\"PHP\""
+  },
+  {
+   "id": "U-035",
+   "area": "나라 전체",
+   "name": "나라 전체 메타 라벨이 중복되지 않음",
+   "ok": true,
+   "detail": "actual=\"필리핀\" expected=\"필리핀\""
+  },
+  {
+   "id": "U-036",
    "area": "동적 도시",
    "name": "국내 목적지는 기억하지 않음",
    "ok": true,
    "detail": "actual=0 expected=0"
   },
   {
-   "id": "U-034",
+   "id": "U-037",
    "area": "다중 시간대",
    "name": "19개 도시 좌표 → 시간대",
    "ok": true,
    "detail": "actual=[] expected=[]"
   },
   {
-   "id": "U-035",
+   "id": "U-038",
    "area": "다중 시간대",
    "name": "일본은 나라 표 시간대",
    "ok": true,
    "detail": "actual=\"Asia/Tokyo\" expected=\"Asia/Tokyo\""
   },
   {
-   "id": "U-036",
+   "id": "U-039",
    "area": "다중 시간대",
    "name": "필리핀은 나라 표 시간대",
    "ok": true,
    "detail": "actual=\"Asia/Manila\" expected=\"Asia/Manila\""
   },
   {
-   "id": "U-037",
+   "id": "U-040",
    "area": "다중 시간대",
    "name": "스위스는 나라 표 시간대",
    "ok": true,
    "detail": "actual=\"Europe/Zurich\" expected=\"Europe/Zurich\""
   },
   {
-   "id": "U-038",
+   "id": "U-041",
    "area": "통화 표",
    "name": "목적지가 쓰는 통화 52종 전부 환율 있음",
    "ok": true,
    "detail": "actual=[] expected=[]"
   },
   {
-   "id": "U-039",
+   "id": "U-042",
    "area": "통화 표",
    "name": "여행국 통화 89종 환율 있음",
    "ok": true,
    "detail": "actual=[] expected=[]"
   },
   {
-   "id": "U-040",
+   "id": "U-043",
    "area": "통화 표",
    "name": "통화 122종 label·symbol·rate 정상",
    "ok": true,
    "detail": "actual=[] expected=[]"
   },
   {
-   "id": "U-041",
+   "id": "U-044",
    "area": "회귀",
    "name": "보홀 → PHP/TAG",
    "ok": true,
    "detail": "actual=\"PHP/TAG\" expected=\"PHP/TAG\""
   },
   {
-   "id": "U-042",
+   "id": "U-045",
    "area": "회귀",
    "name": "오사카 → JPY",
    "ok": true,
    "detail": "actual=\"JPY\" expected=\"JPY\""
   },
   {
-   "id": "U-043",
+   "id": "U-046",
    "area": "회귀",
    "name": "도쿄 → Asia/Tokyo",
    "ok": true,
    "detail": "actual=\"Asia/Tokyo\" expected=\"Asia/Tokyo\""
   },
   {
-   "id": "U-044",
+   "id": "U-047",
    "area": "회귀",
    "name": "제주 → 국내",
    "ok": true,
    "detail": "actual=\"domestic\" expected=\"domestic\""
   },
   {
-   "id": "U-045",
+   "id": "U-048",
    "area": "회귀",
    "name": "필리핀 → 나라 전체",
    "ok": true,
    "detail": "actual=true expected=true"
   },
   {
-   "id": "U-046",
+   "id": "U-049",
    "area": "회귀",
    "name": "인도네시아 → 발리",
    "ok": true,
    "detail": "actual=\"bali\" expected=\"bali\""
   },
   {
-   "id": "U-047",
+   "id": "U-050",
    "area": "회귀",
    "name": "미국은 나라 전체 없음",
    "ok": true,
    "detail": "actual=undefined expected=undefined"
   },
   {
-   "id": "U-048",
+   "id": "U-051",
    "area": "회귀",
    "name": "나팔링 → 보홀",
    "ok": true,
    "detail": "actual=\"bohol\" expected=\"bohol\""
   },
   {
-   "id": "U-049",
+   "id": "U-052",
    "area": "회귀",
    "name": "오슬롭 → 세부",
    "ok": true,
    "detail": "actual=\"cebu\" expected=\"cebu\""
   },
   {
-   "id": "U-050",
+   "id": "U-053",
    "area": "회귀",
    "name": "'필리핀' 검색 첫 줄이 나라 전체",
    "ok": true,
    "detail": "[\"필리핀\",\"필리핀 마닐라\",\"필리핀 보라카이\",\"필리핀 보홀\",\"필리핀 세부\",\"필리핀 다바오\"]"
   },
   {
-   "id": "U-051",
+   "id": "U-054",
    "area": "회귀",
    "name": "스위스 취리히 통화 CHF",
    "ok": true,
    "detail": "actual=\"CHF\" expected=\"CHF\""
   },
   {
-   "id": "U-052",
+   "id": "U-055",
    "area": "회귀",
    "name": "국내 서울은 원화",
    "ok": true,
    "detail": "actual=\"KRW\" expected=\"KRW\""
   },
   {
-   "id": "U-053",
+   "id": "U-056",
    "area": "전수",
    "name": "목적지 254곳 시간대·좌표·국기 문제 0",
    "ok": true,
    "detail": "actual=[] expected=[]"
   },
   {
-   "id": "U-054",
+   "id": "U-057",
    "area": "전수",
    "name": "모든 목적지 환율 0보다 큼",
    "ok": true,
