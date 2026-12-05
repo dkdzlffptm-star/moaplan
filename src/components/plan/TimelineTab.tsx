@@ -544,7 +544,8 @@ export function TimelineTab({
   const isLocalToday = todayDay === viewingDay;
   const nowStates = useMemo(() => {
     if (!isLocalToday) return {} as Record<string, ItemNowState>;
-    return timelineNowStates(local, zonedMinutes(clock, tz));
+    // 공항 일정은 출발지·도착지 시간대가 섞여 있어 '현지 지금' 판정에서 뺀다.
+    return timelineNowStates(local.filter((item) => !item.flight_id), zonedMinutes(clock, tz));
   }, [isLocalToday, local, clock, tz]);
 
   return (
