@@ -1,4 +1,5 @@
 import type { DestinationMeta, FlightCard, Plan, PlanItem } from '../types';
+import { rateForPlan } from './exchangeRates';
 
 /**
  * 데모 모드(localStorage)에서도 카톡으로 링크를 받은 지인의 폰에서 일정이 열리도록,
@@ -96,7 +97,7 @@ function pack(plan: Plan, items: PlanItem[], level = 0): PackedPlan {
     m: lean ? '' : plan.memo ?? '',
     em: plan.emoji || '📍',
     c: plan.currency || 'KRW',
-    r: plan.exchange_rate || 1,
+    r: rateForPlan(plan).rate,
     b: plan.budget_krw || 0,
     fl: (plan.flights ?? []).map((f) => ({
       id: f.id,
@@ -208,7 +209,7 @@ function unpack(packed: PackedPlan, slug: string): { plan: Plan; items: PlanItem
     plan_id: plan.id,
     day_index: item.dy || 1,
     sort_order: typeof item.so === 'number' ? item.so : idx,
-    time: item.tm || '10:00',
+    time: item.tm ?? '',
     title: item.t || '장소',
     category: (item.c as PlanItem['category']) || 'etc',
     memo: item.m ?? '',

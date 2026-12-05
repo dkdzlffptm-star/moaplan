@@ -30,6 +30,8 @@ import { compareDayItems, timeText } from '../lib/itemOrder';
 import { suggestHandle } from './ProfileSetupModal';
 import { categoryLabel, getLang, t, useLang, useTranslate } from '../lib/i18n';
 import { destinationCityLabel, isOverseasPlan, localTimeHHMM, offsetDiffLabel, planTimezone } from '../lib/timezone';
+import { formatRate } from '../lib/exchangeRates';
+import { usePlanRate } from '../lib/useLiveRates';
 import { LanguageSwitch } from './LoginScreen';
 
 /** 카카오톡 인앱 브라우저인지 — 여기서는 Google OAuth 가 원천 차단된다. */
@@ -54,6 +56,8 @@ export function ShareScreen({
   useLang();
   const tr = useTranslate();
   const [plan, setPlan] = useState<Plan | null>(null);
+  /** 공유 화면에도 오늘 환율이 보이게 — 일정이 아직 없으면 원화 자리표시자 */
+  const fx = usePlanRate(plan ?? { id: '', currency: 'KRW', exchange_rate: 1 });
   const [items, setItems] = useState<PlanItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [missing, setMissing] = useState(false);
@@ -414,7 +418,7 @@ export function ShareScreen({
                 {currencyCode && (
                   <span data-testid="share-currency">
                     {tr('통화', 'Currency')} {currencyCode}
-                    {plan.exchange_rate > 0 ? ` · 1 ${currencyCode} = ${plan.exchange_rate.toLocaleString()}원` : ''}
+                    {fx.rate > 0 ? ` · 1 ${currencyCode} = ${formatRate(fx.rate)}${tr('원', ' KRW')}${fx.live ? tr(' 실시간', ' live') : ''}` : ''}
                   </span>
                 )}
                 <span>{t('share.places', { count: items.length })}</span>

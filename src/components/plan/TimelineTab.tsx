@@ -159,14 +159,18 @@ function SortableItem({
     >
       <div className="w-[40px] shrink-0 pr-1.5 pt-3.5 text-right">
         {timed ? (
-          <span
-            className={`tabular-nums tracking-tight text-[12px] font-extrabold ${
+          <button
+            type="button"
+            onClick={() => onEdit(item)}
+            className={`block w-full whitespace-nowrap rounded-md text-right text-[12px] font-extrabold leading-tight tabular-nums tracking-tight ${
               nowState === 'now' ? 'text-brand' : nowState === 'past' ? 'text-ink-faint' : 'text-ink'
-            }`}
+            } active:bg-[#F2F4F6]`}
             data-testid="item-time"
+            aria-label={tr(`${item.title} 시간 수정 (현재 ${item.time})`, `Change the time for ${item.title} (${item.time})`)}
+            title={tr('눌러서 시간 바꾸기', 'Tap to change the time')}
           >
             {item.time}
-          </span>
+          </button>
         ) : (
           // 시간 미정 — '미정'을 누르면 바로 그 항목의 수정 창이 열려 시간을 넣을 수 있다.
           <button
@@ -291,6 +295,7 @@ function SortableItem({
               onClick={() => onEdit(item)}
               className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-md text-ink-faint active:bg-[#F2F4F6]"
               aria-label={`${item.title} 수정`}
+              data-testid="item-edit"
             >
               <Pencil size={13} />
             </button>

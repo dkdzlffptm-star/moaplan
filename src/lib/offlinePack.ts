@@ -10,6 +10,7 @@
  */
 import type { Expense, Member, Plan, PlanItem } from '../types';
 import { dayCount, addDays, parseISO } from './date';
+import { rateForPlan } from './exchangeRates';
 import { haversineKm } from './geo';
 import { getLang } from './i18n';
 import { destinationCityLabel, planTimezone, utcOffsetLabel } from './timezone';
@@ -173,7 +174,7 @@ export function buildOfflinePack(
     startDate: plan.start_date,
     endDate: plan.end_date,
     currency: plan.currency || 'KRW',
-    exchangeRate: Number(plan.exchange_rate) || 1,
+    exchangeRate: rateForPlan(plan).rate,
     budgetKrw: Number(plan.budget_krw) || 0,
     memo: plan.memo ?? '',
     savedAt: new Date().toISOString(),

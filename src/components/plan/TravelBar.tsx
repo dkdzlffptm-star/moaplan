@@ -3,56 +3,64 @@ import { CloudSun, RefreshCw, Settings2 } from 'lucide-react';
 import { Sheet } from '../ui/Sheet';
 import { useToast } from '../ui/Toast';
 import { db } from '../../services/db';
-import { fetchWeather, type WeatherInfo } from '../../lib/weather';
+import { forecastForDate, tempRange, type ForecastInfo } from '../../lib/weather';
+import {
+  clearManualRate,
+  formatRate,
+  getRate,
+  getRateInfo,
+  rateDateLabel,
+  setManualRate,
+} from '../../lib/exchangeRates';
+import { usePlanRate } from '../../lib/useLiveRates';
 import { CURRENCY_RATES, type Plan } from '../../types';
 import { currencyForDestination } from '../../lib/planCurrency';
 import { dataText, useTranslate } from '../../lib/i18n';
+import { addDays, diffDays, formatShort, todayISO } from '../../lib/date';
 
 export function TravelBar({
   plan,
   onChanged,
   onPickDestination,
+  forecast,
+  day = 1,
+  allDays = true,
 }: {
   plan: Plan;
   onChanged: (plan: Plan) => void;
   /** 목적지/날씨 영역을 눌렀을 때 — 일정 안에서 도시를 고르는 시트를 연다 */
   onPickDestination?: () => void;
+  /** 일정 화면이 받아 둔 현재 날씨 + 16일 예보 */
+  forecast?: ForecastInfo | null;
+  /** 지금 보고 있는 Day (1부터) */
+  day?: number;
+  /** '전체' 탭을 보고 있는가 — 이때는 날짜별 예보 대신 현재 날씨를 보여 준다 */
+  allDays?: boolean;
 }) {
   const tr = useTranslate();
   const toast = useToast();
-  const [weather, setWeather] = useState<WeatherInfo | null>(null);
-  const [loading, setLoading] = useState(false);
+  const fx = usePlanRate(plan);
   const [open, setOpen] = useState(false);
   const [currency, setCurrency] = useState(plan.currency || 'JPY');
-  const [rate, setRate] = useState(String(plan.exchange_rate || CURRENCY_RATES.JPY.rate));
-
-  useEffect(() => {
-    let alive = true;
-    if (!plan.destination) {
-      setWeather(null);
-      return;
-    }
-    setLoading(true);
-    fetchWeather(plan.destination)
-      .then((info) => {
-        if (alive) setWeather(info);
-      })
-      .finally(() => {
-        if (alive) setLoading(false);
-      });
-    return () => {
-      alive = false;
-    };
-  }, [plan.destination]);
+  const [rate, setRate] = useState(formatRate(fx.rate));
 
   useEffect(() => {
     setCurrency(plan.currency || 'JPY');
-    setRate(String(plan.exchange_rate || CURRENCY_RATES[plan.currency || 'JPY']?.rate || 1));
-  }, [plan.currency, plan.exchange_rate]);
+  }, [plan.currency]);
+
+  useEffect(() => {
+    setRate(formatRate(fx.rate));
+  }, [fx.rate, currency]);
+
+  const weather = forecast?.current ?? null;
+  const selectedDate = !allDays && day >= 1 ? addDays(plan.start_date, day - 1) : null;
+  const dayForecast = selectedDate ? forecastForDate(forecast ?? null, selectedDate) : null;
+  const startIn = plan.start_date ? diffDays(todayISO(), plan.start_date) : 0;
+  const hasForecastRange = Boolean(forecast?.days?.length);
 
   const changeCurrency = (next: string) => {
     setCurrency(next);
-    setRate(String(CURRENCY_RATES[next]?.rate ?? 1));
+    setRate(formatRate(getRateInfo(next).rate));
   };
 
   const save = async () => {
@@ -63,12 +71,23 @@ export function TravelBar({
     }
     try {
       const updated = await db.updatePlan(plan.id, { currency, exchange_rate: numeric });
+      // 사용자가 직접 넣은 값은 기기에 남겨 두고, 실시간 환율이 덮어쓰지 않게 한다.
+      setManualRate(plan.id, currency, numeric);
       onChanged(updated);
       setOpen(false);
-      toast.show(tr('환율을 저장했어요.', 'Exchange rate saved.'), 'success');
+      toast.show(
+        tr(`1 ${currency} = ${formatRate(numeric)}원으로 저장했어요.`, `Saved 1 ${currency} = ₩${formatRate(numeric)}.`),
+        'success',
+      );
     } catch (error) {
       toast.show(error instanceof Error ? error.message : tr('저장하지 못했어요.', "Couldn't save."), 'error');
     }
+  };
+
+  const useLiveRate = () => {
+    clearManualRate(plan.id, plan.currency);
+    setRate(formatRate(getRateInfo(plan.currency).rate));
+    toast.show(tr('실시간 환율로 되돌렸어요.', 'Back to the live rate.'), 'success');
   };
 
   const symbol = CURRENCY_RATES[plan.currency]?.symbol ?? plan.currency;
@@ -76,8 +95,8 @@ export function TravelBar({
     plan.currency === 'KRW'
       ? tr('원화 사용', 'Using KRW')
       : tr(
-          `1 ${plan.currency} = ${plan.exchange_rate.toLocaleString()}원`,
-          `1 ${plan.currency} = ₩${plan.exchange_rate.toLocaleString('en-US')}`,
+          `1 ${plan.currency} = ${formatRate(fx.rate)}원`,
+          `1 ${plan.currency} = ₩${formatRate(fx.rate)}`,
         );
   /**
    * 목적지에서 정해지는 통화와 지금 일정 통화가 다르면 한 탭으로 맞춘다.
@@ -89,13 +108,15 @@ export function TravelBar({
     suggestedCurrency !== plan.currency &&
     Boolean(CURRENCY_RATES[suggestedCurrency]);
   const suggestedMeta = CURRENCY_RATES[suggestedCurrency];
+  const suggestedRate = getRateInfo(suggestedCurrency).rate;
   const applySuggestedCurrency = async () => {
     try {
       const updated = await db.updatePlan(plan.id, {
         currency: suggestedCurrency,
-        exchange_rate: suggestedMeta.rate,
+        exchange_rate: getRate(suggestedCurrency),
         travel_mode: true,
       });
+      clearManualRate(plan.id, suggestedCurrency);
       onChanged(updated);
       setOpen(false);
       toast.show(
@@ -107,62 +128,116 @@ export function TravelBar({
     }
   };
 
+  const rateBadge =
+    fx.source === 'live'
+      ? tr('실시간', 'Live')
+      : fx.source === 'manual'
+        ? tr('직접 입력', 'Custom')
+        : '';
+
   return (
     <>
-      <div className="mx-4 mb-1.5 flex items-center gap-2 rounded-2xl bg-white px-3 py-1.5 shadow-card">
-        <button
-          type="button"
-          onClick={onPickDestination}
-          disabled={!onPickDestination}
-          aria-label={tr('목적지 선택·변경', 'Choose or change destination')}
-          data-testid="travelbar-destination"
-          className="flex min-w-0 items-center gap-1 text-[12.5px] text-left disabled:cursor-default"
-        >
-          {weather ? (
-            <>
-              <span className="shrink-0 text-[16px]">{weather.emoji}</span>
-              <span className="shrink-0 font-extrabold text-ink">{weather.temp}°</span>
-              <span className="truncate text-ink-soft">{dataText(weather.text)}</span>
-              <span className="shrink-0 text-[10.5px] text-ink-faint">{dataText(weather.location)}</span>
-            </>
-          ) : (
-            <>
-              <CloudSun size={15} className="shrink-0 text-ink-faint" />
-              <span className="truncate text-ink-mute">
-                {loading ? tr('날씨 불러오는 중…', 'Loading weather…') : plan.destination || tr('목적지 미설정', 'No destination')}
-              </span>
-            </>
-          )}
-        </button>
-
-        <span className="ml-auto h-6 w-px bg-[#EEF1F5]" />
-
-        <button type="button" onClick={() => setOpen(true)} className="flex items-center gap-1 text-[12px] font-semibold text-ink-soft">
-          <span className="text-ink-faint">{symbol}</span>
-          {rateLabel}
-          <Settings2 size={12} className="text-ink-faint" />
-        </button>
-        {currencyMismatch && (
+      <div className="mx-4 mb-1.5 rounded-2xl bg-white px-3 py-1.5 shadow-card">
+        <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={() => void applySuggestedCurrency()}
-            className="shrink-0 rounded-full border border-[#DCE9FF] bg-[#F4F9FF] px-2 py-[3px] text-[10.5px] font-extrabold text-brand"
-            data-testid="travelbar-currency-fix"
-            title={tr(
-              `목적지 통화 ${suggestedMeta.label}로 바꾸기`,
-              `Switch to ${suggestedMeta.label}`,
-            )}
+            onClick={onPickDestination}
+            disabled={!onPickDestination}
+            aria-label={tr('목적지 선택·변경', 'Choose or change destination')}
+            data-testid="travelbar-destination"
+            className="flex min-w-0 items-center gap-1 text-[12.5px] text-left disabled:cursor-default"
           >
-            {tr(`${suggestedMeta.symbol} ${suggestedCurrency}로`, `Use ${suggestedCurrency}`)}
+            {weather ? (
+              <>
+                <span className="shrink-0 text-[16px]">{weather.emoji}</span>
+                <span className="shrink-0 font-extrabold text-ink">{weather.temp}°</span>
+                <span className="truncate text-ink-soft">{dataText(weather.text)}</span>
+                <span className="shrink-0 text-[10.5px] text-ink-faint">{dataText(weather.location)}</span>
+              </>
+            ) : (
+              <>
+                <CloudSun size={15} className="shrink-0 text-ink-faint" />
+                <span className="truncate text-ink-mute">
+                  {forecast === undefined
+                    ? tr('날씨 불러오는 중…', 'Loading weather…')
+                    : plan.destination || tr('목적지 미설정', 'No destination')}
+                </span>
+              </>
+            )}
           </button>
-        )}
+
+          <span className="ml-auto h-6 w-px shrink-0 bg-[#EEF1F5]" />
+
+          <button
+            type="button"
+            onClick={() => setOpen(true)}
+            className="flex shrink-0 items-center gap-1 text-[12px] font-semibold text-ink-soft"
+            data-testid="travelbar-rate"
+          >
+            <span className="text-ink-faint">{symbol}</span>
+            {rateLabel}
+            {rateBadge && (
+              <span
+                className={`rounded-full px-1.5 py-[1px] text-[9px] font-extrabold ${
+                  fx.source === 'live' ? 'bg-[#E8F7EF] text-[#0F8A4B]' : 'bg-[#FFF4E5] text-[#B25E00]'
+                }`}
+                data-testid="travelbar-rate-source"
+              >
+                {rateBadge}
+              </span>
+            )}
+            <Settings2 size={12} className="text-ink-faint" />
+          </button>
+          {currencyMismatch && (
+            <button
+              type="button"
+              onClick={() => void applySuggestedCurrency()}
+              className="shrink-0 rounded-full border border-[#DCE9FF] bg-[#F4F9FF] px-2 py-[3px] text-[10.5px] font-extrabold text-brand"
+              data-testid="travelbar-currency-fix"
+              title={tr(`목적지 통화 ${suggestedMeta.label}로 바꾸기`, `Switch to ${suggestedMeta.label}`)}
+            >
+              {tr(`${suggestedMeta.symbol} ${suggestedCurrency}로`, `Use ${suggestedCurrency}`)}
+            </button>
+          )}
+        </div>
+
+        {/* 선택한 Day의 예보 — 현재 날씨 줄과 나눠 두어 환율 바가 복잡해지지 않는다 */}
+        {dayForecast ? (
+          <p
+            className="mt-0.5 flex items-center gap-1 truncate text-[10.5px] font-semibold text-ink-mute"
+            data-testid="travelbar-forecast"
+          >
+            <span className="text-ink-faint">
+              {tr(`Day ${day}`, `Day ${day}`)} · {formatShort(dayForecast.date)}
+            </span>
+            <span className="text-ink-soft">{tr('예보', 'forecast')}</span>
+            <span className="text-[12px]">{dayForecast.emoji}</span>
+            <span className="tnum font-extrabold text-ink">{tempRange(dayForecast)}</span>
+            {(dayForecast.precip >= 20 || [51, 53, 55, 61, 63, 65, 71, 73, 75, 80, 81, 82, 95].includes(dayForecast.code)) && (
+              <span className="tnum text-[#1B6BE8]">{tr(`비 ${dayForecast.precip}%`, `rain ${dayForecast.precip}%`)}</span>
+            )}
+          </p>
+        ) : weather ? (
+          <p
+            className="mt-0.5 truncate text-[10.5px] font-semibold text-ink-faint"
+            data-testid="travelbar-weather-note"
+          >
+            {tr('현지 현재 날씨', 'Local weather now')}
+            {startIn > 0 ? ` · ${tr(`출발 D-${startIn}`, `D-${startIn} to go`)}` : ''}
+            {selectedDate && hasForecastRange
+              ? ` · ${tr('이 날짜는 아직 16일 예보 밖이에요', 'Ahead of the 16-day forecast')}`
+              : hasForecastRange
+                ? ` · ${tr('Day 탭에서 날짜별 예보', 'See daily forecast in Day tabs')}`
+                : ''}
+          </p>
+        ) : null}
       </div>
 
       <Sheet
         open={open}
         onClose={() => setOpen(false)}
-        title={tr('환율 직접 설정', 'Set the exchange rate')}
-        subtitle={tr('여행지 통화를 고르고 오늘 환율로 맞춰 두세요.', 'Pick the local currency and set today’s rate.')}
+        title={tr('환율 설정', 'Exchange rate')}
+        subtitle={tr('실시간 환율을 기본으로 쓰고, 필요하면 직접 고칠 수 있어요.', 'Live rates by default — adjust if you need to.')}
         footer={
           <button type="button" className="btn-primary" onClick={save}>
             <RefreshCw size={15} /> {tr('환율 저장', 'Save rate')}
@@ -183,8 +258,8 @@ export function TravelBar({
               </p>
               <p className="mt-0.5">
                 {tr(
-                  `${suggestedMeta.label} ${suggestedMeta.symbol}${suggestedCurrency} · 1 ${suggestedCurrency} = ${suggestedMeta.rate.toLocaleString()}원로 맞춰 둘까요?`,
-                  `${suggestedMeta.label} · 1 ${suggestedCurrency} = ₩${suggestedMeta.rate.toLocaleString('en-US')}`,
+                  `${suggestedMeta.label} ${suggestedMeta.symbol}${suggestedCurrency} · 1 ${suggestedCurrency} = ${formatRate(suggestedRate)}원로 맞춰 둘까요?`,
+                  `${suggestedMeta.label} · 1 ${suggestedCurrency} = ₩${formatRate(suggestedRate)}`,
                 )}
               </p>
               <button
@@ -197,6 +272,52 @@ export function TravelBar({
               </button>
             </div>
           )}
+
+          <div
+            className={`rounded-xl border p-3 text-[11.5px] leading-relaxed ${
+              fx.source === 'live'
+                ? 'border-[#CDEBD9] bg-[#F1FBF5] text-[#0F7A45]'
+                : fx.source === 'manual'
+                  ? 'border-[#F6E0BE] bg-[#FFF9F0] text-[#9A5B00]'
+                  : 'border-[#E5E8EB] bg-[#F7F8FA] text-ink-mute'
+            }`}
+            data-testid="travelbar-rate-note"
+          >
+            {fx.source === 'live' ? (
+              <p className="font-extrabold">
+                {tr(
+                  `실시간 환율이에요 · ${rateDateLabel(fx.asOf)} 기준`,
+                  `Live rate · as of ${fx.asOf ?? 'today'}`,
+                )}
+              </p>
+            ) : fx.source === 'manual' ? (
+              <>
+                <p className="font-extrabold">{tr('직접 입력한 환율을 쓰고 있어요.', 'Using your custom rate.')}</p>
+                <p className="mt-0.5">
+                  {tr(
+                    `실시간 환율은 1 ${plan.currency} = ${formatRate(getRateInfo(plan.currency).rate)}원이에요.`,
+                    `Live rate is ₩${formatRate(getRateInfo(plan.currency).rate)} per ${plan.currency}.`,
+                  )}
+                </p>
+                <button
+                  type="button"
+                  onClick={useLiveRate}
+                  className="mt-2 rounded-lg border border-[#E9C98E] bg-white px-2.5 py-1.5 text-[11.5px] font-bold text-[#9A5B00]"
+                  data-testid="travelbar-rate-reset"
+                >
+                  {tr('실시간 환율로 되돌리기', 'Use the live rate')}
+                </button>
+              </>
+            ) : (
+              <p>
+                {tr(
+                  '지금은 실시간 환율을 받지 못해 기준 환율을 쓰고 있어요. 직접 입력해도 됩니다.',
+                  "Couldn't fetch a live rate, so the baseline rate is in use. You can enter your own.",
+                )}
+              </p>
+            )}
+          </div>
+
           <div>
             <label className="label" htmlFor="travel-currency">
               {tr('통화', 'Currency')}
@@ -226,12 +347,6 @@ export function TravelBar({
                 'e.g. if 100 JPY is ₩940, enter 9.4. Estimated costs show in KRW.',
               )}
             </p>
-          </div>
-          <div className="rounded-xl bg-[#F7F8FA] p-3 text-[11.5px] leading-relaxed text-ink-mute">
-            {tr(
-              '환율은 자동 갱신되지 않아요. 출발 전 실제 환율로 한 번 더 확인해 주세요.',
-              'The rate does not update automatically — check the real rate before you go.',
-            )}
           </div>
         </div>
       </Sheet>

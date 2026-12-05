@@ -1,9 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Check, Plus, Trash2, UserRound } from 'lucide-react';
 import { db } from '../../services/db';
 import { useToast } from '../ui/Toast';
 import { uid } from '../../lib/format';
 import { useTranslate } from '../../lib/i18n';
+import { addDays, dayCount, formatShort } from '../../lib/date';
+import { forecastForDate, type ForecastInfo } from '../../lib/weather';
+import { packingCount, recommendPacking, type PackingGroup, type PackingItemDef } from '../../lib/packing';
 import type { ChecklistEntry, Member, Plan } from '../../types';
 
 /** 준비물 추천 묶음 — 한 번에 담아 타이핑을 줄인다. 담을 때 중복은 건너뛴다. */
@@ -51,7 +54,16 @@ const CHECKLIST_PACKS: { id: string; emoji: string; ko: string; en: string; item
   },
 ];
 
-export function ChecklistTab({ plan, onChanged }: { plan: Plan; onChanged: (plan: Plan) => void }) {
+export function ChecklistTab({
+  plan,
+  onChanged,
+  forecast,
+}: {
+  plan: Plan;
+  onChanged: (plan: Plan) => void;
+  /** 일정 화면이 받아 둔 현재 날씨 + 16일 예보 (날씨 맞춤 준비물 추천에 쓴다) */
+  forecast?: ForecastInfo | null;
+}) {
   const toast = useToast();
   const tr = useTranslate();
   const [text, setText] = useState('');
@@ -61,6 +73,54 @@ export function ChecklistTab({ plan, onChanged }: { plan: Plan; onChanged: (plan
   const list = plan.checklist ?? [];
   const done = list.filter((c) => c.done).length;
   const percent = list.length === 0 ? 0 : Math.round((done / list.length) * 100);
+
+  /**
+   * 여행 기간 중 예보가 있는 날만 모은다.
+   * 16일 예보 밖(먼 미래)이면 현지 현재 날씨 하루를 기준으로 삼고, 그 사실을 카드에 적는다.
+   */
+  const packing = useMemo(() => {
+    if (!forecast || !plan.destination?.trim()) return null;
+    const days = dayCount(plan.start_date, plan.end_date);
+    const inRange = Array.from({ length: Math.min(days, 40) }, (_, i) =>
+      forecastForDate(forecast, addDays(plan.start_date, i)),
+    ).filter((day): day is NonNullable<typeof day> => Boolean(day));
+
+    const basis: 'forecast' | 'now' = inRange.length > 0 ? 'forecast' : 'now';
+    const weatherDays =
+      basis === 'forecast'
+        ? inRange.map((day) => ({ date: day.date, tMin: day.tMin, tMax: day.tMax, precip: day.precip, code: day.code }))
+        : forecast.current
+          ? [{ tMin: forecast.current.temp, tMax: forecast.current.temp, precip: 0, code: 0 }]
+          : [];
+    if (weatherDays.length === 0) return null;
+    const groups = recommendPacking(
+      weatherDays,
+      list.map((item) => item.text),
+    );
+    const rangeLabel =
+      days <= 1
+        ? formatShort(plan.start_date)
+        : `${formatShort(plan.start_date)}~${formatShort(addDays(plan.start_date, days - 1))}`;
+    return { groups, basis, rangeLabel, location: forecast.location };
+  }, [forecast, plan.destination, plan.start_date, plan.end_date, list]);
+
+  /** 날씨 추천 묶음 담기 — 이미 있는 준비물은 건너뛴다. */
+  const addWeatherItems = async (items: PackingItemDef[]) => {
+    const existing = new Set(list.map((item) => item.text.trim().toLowerCase()));
+    const additions = items
+      .map((item) => tr(item.ko, item.en))
+      .filter((text) => !existing.has(text.trim().toLowerCase()))
+      .map((text) => ({ id: uid('ck'), text, done: false, assignee: '공통' }) as ChecklistEntry);
+    if (additions.length === 0) {
+      toast.show(tr('이미 다 담겨 있어요.', 'Everything is already on the list.'));
+      return;
+    }
+    await persist([...list, ...additions]);
+    toast.show(
+      tr(`날씨 맞춤 준비물 ${additions.length}개를 담았어요.`, `Added ${additions.length} weather items.`),
+      'success',
+    );
+  };
 
   useEffect(() => {
     let alive = true;
@@ -139,6 +199,73 @@ export function ChecklistTab({ plan, onChanged }: { plan: Plan; onChanged: (plan
           <div className="h-full rounded-full bg-brand transition-all duration-500" style={{ width: `${percent}%` }} />
         </div>
       </div>
+
+      {packing && (packing.groups.length > 0 || packing.basis === 'forecast') && (
+        <div className="card p-3.5" data-testid="checklist-weather">
+          <div className="flex items-start justify-between gap-2">
+            <p className="text-[12.5px] font-extrabold text-ink">
+              🌤 {tr('날씨 맞춤 준비물', 'Weather-ready packing')}
+            </p>
+            <span className="shrink-0 text-[10px] font-semibold text-ink-faint">
+              {packing.rangeLabel}
+            </span>
+          </div>
+          <p className="mt-0.5 text-[10.5px] font-semibold text-ink-mute" data-testid="checklist-weather-basis">
+            {packing.location} ·{' '}
+            {packing.basis === 'forecast'
+              ? tr('여행 기간 예보 기준', 'Based on the trip forecast')
+              : tr('현지 현재 날씨 기준 (예보 범위 밖)', 'Local weather now (beyond forecast)')}
+          </p>
+
+          {packing.groups.length === 0 ? (
+            <p className="mt-2 rounded-xl bg-[#F1FBF5] px-3 py-2 text-[11.5px] font-semibold text-[#0F7A45]" data-testid="checklist-weather-done">
+              {tr('날씨에 맞는 준비물은 이미 다 챙겼어요.', 'You already have everything the weather calls for.')}
+            </p>
+          ) : (
+            <>
+              <div className="mt-2 space-y-1.5">
+                {packing.groups.map((group: PackingGroup) => (
+                  <button
+                    key={group.id}
+                    type="button"
+                    onClick={() => void addWeatherItems(group.items)}
+                    disabled={saving}
+                    className="flex min-h-[44px] w-full items-center gap-2 rounded-xl border border-[#DCE9FF] bg-[#F4F9FF] px-3 py-2 text-left active:bg-[#E9F2FF] disabled:opacity-50"
+                    data-testid={`checklist-weather-add-${group.id}`}
+                  >
+                    <span className="text-[16px]">{group.emoji}</span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-[11.5px] font-extrabold leading-tight text-[#1B6BE8]">
+                        {tr(group.labelKo, group.labelEn)} · {tr(group.reasonKo, group.reasonEn)}
+                      </span>
+                      <span className="mt-0.5 block truncate text-[10px] font-semibold text-[#1B6BE8]/70">
+                        {group.items.map((item) => tr(item.ko, item.en)).join(' · ')}
+                      </span>
+                    </span>
+                    <span className="shrink-0 text-[10.5px] font-extrabold text-brand">
+                      +{group.items.length}
+                    </span>
+                  </button>
+                ))}
+              </div>
+              {packingCount(packing.groups) > 1 && (
+                <button
+                  type="button"
+                  onClick={() => void addWeatherItems(packing.groups.flatMap((group) => group.items))}
+                  disabled={saving}
+                  className="mt-1.5 w-full rounded-xl border border-brand/25 bg-white py-2 text-[11.5px] font-bold text-brand disabled:opacity-50"
+                  data-testid="checklist-weather-add-all"
+                >
+                  {tr(
+                    `추천 ${packingCount(packing.groups)}개 한 번에 담기`,
+                    `Add all ${packingCount(packing.groups)}`,
+                  )}
+                </button>
+              )}
+            </>
+          )}
+        </div>
+      )}
 
       <div className="flex gap-2">
         <select

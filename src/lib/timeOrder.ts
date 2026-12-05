@@ -15,6 +15,24 @@ export function hasClockTime(time?: string | null): boolean {
   return Boolean((time ?? '').trim());
 }
 
+/**
+ * <input type="time"> 에 넣을 수 있는 'HH:MM' 으로 맞춘다.
+ *
+ * 서버·항공편·AI 코스에서 '9:00' 이나 '09:00:00' 처럼 들어온 값이 있다.
+ * 형식이 안 맞으면 브라우저가 입력칸을 빈 값으로 그려서 '시간이 바뀌지 않는' 것처럼 보이므로,
+ * 보여 줄 때·저장할 때 모두 이 함수를 거친다.
+ */
+export function toTimeInputValue(time?: string | null): string {
+  const raw = (time ?? '').trim();
+  if (!raw) return '';
+  const matched = raw.match(/^(\d{1,2}):(\d{1,2})(?::\d{1,2})?$/);
+  if (!matched) return '';
+  const hour = Number(matched[1]);
+  const minute = Number(matched[2]);
+  if (!Number.isFinite(hour) || !Number.isFinite(minute) || hour > 23 || minute > 59) return '';
+  return `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
+}
+
 export type TimePlaceable = { id: string; time?: string | null };
 
 /** 'HH:MM' → 자정부터의 분. 형식이 다르면 null(문자열 비교로 넘어간다). */

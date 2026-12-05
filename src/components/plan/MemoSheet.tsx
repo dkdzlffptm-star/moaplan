@@ -5,6 +5,7 @@ import { useToast } from '../ui/Toast';
 import { db } from '../../services/db';
 import { getLang, useTranslate } from '../../lib/i18n';
 import { flightTimingMessage, flightTimingWarning } from '../../lib/flightTiming';
+import { toTimeInputValue } from '../../lib/timeOrder';
 import type { Plan, PlanItem } from '../../types';
 
 const PRESETS: { ko: string; en: string }[] = [
@@ -57,7 +58,7 @@ export function MemoSheet({
     setText(item?.title ?? '');
     setDay(item?.day_index ?? dayIndex);
     setAnytime(!(item?.time ?? ''));
-    setTime(item?.time || '12:00');
+    setTime(toTimeInputValue(item?.time) || '12:00');
   }, [open, item, dayIndex]);
 
   const flightWarn = flightTimingWarning(plan, day, anytime ? '' : time);

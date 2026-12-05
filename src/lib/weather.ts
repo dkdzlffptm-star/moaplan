@@ -15,6 +15,32 @@ export interface WeatherInfo {
   source: 'live' | 'estimate';
 }
 
+/** 여행 날짜별 예보 한 줄 — Open-Meteo daily 응답을 우리 날짜(YYYY-MM-DD)로 옮긴 것. */
+export interface DailyForecast {
+  /** YYYY-MM-DD (여행지 현지 날짜) */
+  date: string;
+  /** WMO weather code */
+  code: number;
+  text: string;
+  emoji: string;
+  /** 최고 기온 (°C) */
+  tMax: number;
+  /** 최저 기온 (°C) */
+  tMin: number;
+  /** 최대 강수확률 (%) — API가 안 주면 0 */
+  precip: number;
+}
+
+export interface ForecastInfo {
+  location: string;
+  /** 지금(현지) 날씨 — 예보와 별개로 늘 함께 보여 준다 */
+  current: WeatherInfo | null;
+  /** 오늘부터 16일치 */
+  days: DailyForecast[];
+  source: 'live' | 'estimate';
+  fetchedAt: string;
+}
+
 const PLACES: { keys: string[]; coord: PlaceCoord }[] = [
   { keys: ['오사카', '교토', '난바'], coord: { label: '오사카', lat: 34.6937, lng: 135.5023, climate: 'temperate' } },
   { keys: ['도쿄', '신주쿠', '시부야'], coord: { label: '도쿄', lat: 35.6762, lng: 139.6503, climate: 'temperate' } },
@@ -69,6 +95,10 @@ const WEATHER_CODE: Record<number, { text: string; emoji: string }> = {
   95: { text: '천둥번개', emoji: '⛈️' },
 };
 
+export function weatherMeta(code: number): { text: string; emoji: string } {
+  return WEATHER_CODE[code] ?? { text: '맑음', emoji: '☀️' };
+}
+
 function estimateWeather(climate: PlaceCoord['climate'], month: number): WeatherInfo {
   // 위도·계절 기반의 현실적인 추정값 (API 실패 시 표시)
   const seasonal: Record<string, number[]> = {
@@ -88,29 +118,168 @@ function estimateWeather(climate: PlaceCoord['climate'], month: number): Weather
   };
 }
 
-export async function fetchWeather(destination: string): Promise<WeatherInfo | null> {
+/** Open-Meteo 응답(current + daily) → 우리 예보 구조. 형식이 어긋나면 null. */
+export function parseOpenMeteo(payload: unknown, location: string): ForecastInfo | null {
+  const data = payload as {
+    current?: { temperature_2m?: number; weather_code?: number };
+    daily?: {
+      time?: string[];
+      weather_code?: number[];
+      temperature_2m_max?: number[];
+      temperature_2m_min?: number[];
+      precipitation_probability_max?: (number | null)[];
+    };
+  } | null;
+  const daily = data?.daily;
+  if (!daily || !Array.isArray(daily.time) || daily.time.length === 0) return null;
+
+  const days: DailyForecast[] = [];
+  for (let i = 0; i < daily.time.length; i += 1) {
+    const date = String(daily.time[i] ?? '');
+    const rawMax = daily.temperature_2m_max?.[i];
+    const rawMin = daily.temperature_2m_min?.[i];
+    if (rawMax == null || rawMin == null) continue;
+    const tMax = Number(rawMax);
+    const tMin = Number(rawMin);
+    const code = Number(daily.weather_code?.[i]);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) continue;
+    if (!Number.isFinite(tMax) || !Number.isFinite(tMin)) continue;
+    const rawPrecip = daily.precipitation_probability_max?.[i];
+    const precipValue = rawPrecip == null ? NaN : Number(rawPrecip);
+    const meta = weatherMeta(Number.isFinite(code) ? code : 0);
+    days.push({
+      date,
+      code: Number.isFinite(code) ? code : 0,
+      text: meta.text,
+      emoji: meta.emoji,
+      tMax: Math.round(tMax),
+      tMin: Math.round(tMin),
+      precip: Number.isFinite(precipValue) ? Math.max(0, Math.min(100, Math.round(precipValue))) : 0,
+    });
+  }
+  if (days.length === 0) return null;
+
+  const temp = Number(data?.current?.temperature_2m);
+  const currentCode = Number(data?.current?.weather_code);
+  const current: WeatherInfo | null = Number.isFinite(temp)
+    ? {
+        temp: Math.round(temp),
+        ...weatherMeta(Number.isFinite(currentCode) ? currentCode : days[0].code),
+        location,
+        source: 'live',
+      }
+    : null;
+
+  return { location, current, days, source: 'live', fetchedAt: new Date().toISOString() };
+}
+
+/** 그 날짜의 예보. 16일 범위 밖이면 null(먼 미래 일정은 현재 날씨만 보여 준다). */
+export function forecastForDate(info: ForecastInfo | null, date: string): DailyForecast | null {
+  if (!info || !date) return null;
+  return info.days.find((day) => day.date === date) ?? null;
+}
+
+/** 예보 범위(오늘~+15일)에 그 날짜가 들어오는가. */
+export function isForecastDate(info: ForecastInfo | null, date: string): boolean {
+  return Boolean(forecastForDate(info, date));
+}
+
+const CACHE_KEY = 'moaplan:weather:v1';
+const CACHE_TTL_MS = 30 * 60 * 1000;
+
+function cacheKey(destination: string) {
+  return destination.trim().toLowerCase();
+}
+
+function readCache(destination: string): ForecastInfo | null {
+  try {
+    if (typeof localStorage === 'undefined') return null;
+    const raw = localStorage.getItem(CACHE_KEY);
+    if (!raw) return null;
+    const map = JSON.parse(raw) as Record<string, ForecastInfo>;
+    const hit = map[cacheKey(destination)];
+    if (!hit || !Array.isArray(hit.days)) return null;
+    const fetched = Date.parse(hit.fetchedAt);
+    if (!Number.isFinite(fetched) || Date.now() - fetched > CACHE_TTL_MS) return null;
+    return hit;
+  } catch {
+    return null;
+  }
+}
+
+function writeCache(destination: string, info: ForecastInfo) {
+  try {
+    if (typeof localStorage === 'undefined') return;
+    const raw = localStorage.getItem(CACHE_KEY);
+    const map = raw ? (JSON.parse(raw) as Record<string, ForecastInfo>) : {};
+    map[cacheKey(destination)] = info;
+    // 오래된 도시 캐시는 버린다(최대 12곳).
+    const entries = Object.entries(map).sort(
+      (a, b) => Date.parse(b[1].fetchedAt) - Date.parse(a[1].fetchedAt),
+    );
+    localStorage.setItem(CACHE_KEY, JSON.stringify(Object.fromEntries(entries.slice(0, 12))));
+  } catch {
+    /* ignore */
+  }
+}
+
+const memory = new Map<string, ForecastInfo>();
+
+/**
+ * 여행지의 현재 날씨 + 16일 예보를 한 번에 받아 온다.
+ * 30분 캐시 — 일정 화면(환율 바·준비물 탭)이 같은 값을 함께 쓴다.
+ */
+export async function fetchForecast(destination: string, force = false): Promise<ForecastInfo | null> {
   const coord = destinationCoord(destination);
   if (!coord) return null;
-  const fallback = (): WeatherInfo => ({
-    ...estimateWeather(coord.climate, new Date().getMonth() + 1),
+
+  if (!force) {
+    const cached = memory.get(cacheKey(destination)) ?? readCache(destination);
+    if (cached) {
+      memory.set(cacheKey(destination), cached);
+      return cached;
+    }
+  }
+
+  const fallback = (): ForecastInfo => ({
     location: coord.label,
+    current: { ...estimateWeather(coord.climate, new Date().getMonth() + 1), location: coord.label },
+    days: [],
+    source: 'estimate',
+    fetchedAt: new Date().toISOString(),
   });
+
   try {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 3500);
-    const url = `https://api.open-meteo.com/v1/forecast?latitude=${coord.lat}&longitude=${coord.lng}&current=temperature_2m,weather_code&timezone=auto`;
+    const timer = setTimeout(() => controller.abort(), 4500);
+    const url =
+      `https://api.open-meteo.com/v1/forecast?latitude=${coord.lat}&longitude=${coord.lng}` +
+      '&current=temperature_2m,weather_code' +
+      '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max' +
+      '&forecast_days=16&timezone=auto';
     const res = await fetch(url, { signal: controller.signal });
     clearTimeout(timer);
     if (!res.ok) return fallback();
-    const data = (await res.json()) as {
-      current?: { temperature_2m?: number; weather_code?: number };
-    };
-    const temp = data.current?.temperature_2m;
-    const code = data.current?.weather_code;
-    if (typeof temp !== 'number') return fallback();
-    const meta = (typeof code === 'number' && WEATHER_CODE[code]) || { text: '맑음', emoji: '☀️' };
-    return { temp: Math.round(temp), text: meta.text, emoji: meta.emoji, location: coord.label, source: 'live' };
+    const parsed = parseOpenMeteo(await res.json(), coord.label);
+    if (!parsed) return fallback();
+    memory.set(cacheKey(destination), parsed);
+    writeCache(destination, parsed);
+    return parsed;
   } catch {
     return fallback();
   }
+}
+
+/** 지금 날씨만 필요한 곳(기존 호출부)을 위한 얇은 래퍼. */
+export async function fetchWeather(destination: string): Promise<WeatherInfo | null> {
+  const info = await fetchForecast(destination);
+  if (info?.current) return info.current;
+  const coord = destinationCoord(destination);
+  if (!coord) return null;
+  return { ...estimateWeather(coord.climate, new Date().getMonth() + 1), location: coord.label };
+}
+
+/** 기온 범위를 '5°/-1°' 처럼. */
+export function tempRange(day: DailyForecast): string {
+  return `${day.tMax}°/${day.tMin}°`;
 }

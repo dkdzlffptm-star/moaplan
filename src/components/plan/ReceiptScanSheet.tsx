@@ -8,6 +8,8 @@ import { dataMode } from '../../services/db';
 import { scanReceipt } from '../../services/aiService';
 import { compressImageFile } from '../../lib/photobook';
 import { currencyForDestination } from '../../lib/planCurrency';
+import { getRate } from '../../lib/exchangeRates';
+import { usePlanRate } from '../../lib/useLiveRates';
 import { CurrencyConvertCard } from './CurrencyConvertCard';
 
 /** 영수증 확인 화면에서 함께 넘겨줄 값 — 지출 추가 시트를 미리 채우는 데 쓴다. */
@@ -44,6 +46,8 @@ export function ReceiptScanSheet({
 }) {
   const toast = useToast();
   const tr = useTranslate();
+  /** 실시간 환율 — 현지 통화 영수증을 원화로 바꿈 때 같은 값을 쓴다. */
+  const fx = usePlanRate(plan);
   const fileRef = useRef<HTMLInputElement>(null);
   const [title, setTitle] = useState('');
   const [amount, setAmount] = useState('');
@@ -65,10 +69,7 @@ export function ReceiptScanSheet({
     return CURRENCY_RATES[guessed] ? guessed : 'KRW';
   }, [plan.currency, plan.destination]);
 
-  const rate =
-    currency === plan.currency && Number(plan.exchange_rate) > 0
-      ? Number(plan.exchange_rate)
-      : CURRENCY_RATES[currency]?.rate ?? 1;
+  const rate = currency === plan.currency ? fx.rate : getRate(currency);
   const zeroDecimal = currency === 'KRW' || currency === 'JPY' || currency === 'VND';
   const rawValue = Number(amount.replace(/[^0-9.]/g, '')) || 0;
   const normalizedValue = zeroDecimal ? Math.round(rawValue) : Math.round(rawValue * 100) / 100;

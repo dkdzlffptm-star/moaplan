@@ -5,6 +5,8 @@ import { useToast } from '../ui/Toast';
 import { Sheet } from '../ui/Sheet';
 import { Modal } from '../ui/Modal';
 import { settleExpenses, validateExactSplit } from '../../lib/settlement';
+import { getRate } from '../../lib/exchangeRates';
+import { usePlanRate } from '../../lib/useLiveRates';
 import { GROUP_MIN, transferKey } from '../../lib/group';
 import { EXPENSE_CATEGORY_META, CURRENCY_RATES } from '../../types';
 import { ReceiptScanSheet, type ReceiptScanPrefill } from './ReceiptScanSheet';
@@ -38,6 +40,8 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
   const tr = useTranslate();
   const toast = useToast();
   const pro = usePro();
+  /** 실시간 환율(직접 입력이 있으면 그 값) — 지출·영수증 환산이 같은 값을 쓰게 한다. */
+  const fx = usePlanRate(plan);
   const [members, setMembers] = useState<Member[]>([]);
   const [expenses, setExpenses] = useState<Expense[]>([]);
   const [loading, setLoading] = useState(true);
@@ -653,7 +657,7 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
         }}
         planId={plan.id}
         planCurrency={plan.currency}
-        planRate={plan.exchange_rate}
+        planRate={fx.rate}
         members={members}
         initial={addInitial}
         onSaved={async () => {
@@ -910,7 +914,7 @@ function AddExpenseSheet({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, members, planCurrency, initial]);
 
-  const rate = currency === planCurrency ? Number(planRate) || CURRENCY_RATES[currency]?.rate || 1 : CURRENCY_RATES[currency]?.rate ?? 1;
+  const rate = currency === planCurrency ? Number(planRate) || getRate(currency) : getRate(currency);
   /** 여행 일정의 현지 통화(예: JPY) — 입력 통화 토글의 왼쪽 버튼. 원화 일정이면 없다. */
   const localCurrency = planCurrency && planCurrency !== 'KRW' ? planCurrency : '';
   // 통화별 최소 단위: 엔·원·동은 소수점이 없다. 입력값은 저장 전에 이 단위로 맞춘다.

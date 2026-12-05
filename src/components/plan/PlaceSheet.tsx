@@ -7,6 +7,7 @@ import { useToast } from '../ui/Toast';
 import { db } from '../../services/db';
 import { searchPlaces } from '../../data/places';
 import { addMinutes, copyText } from '../../lib/format';
+import { toTimeInputValue } from '../../lib/timeOrder';
 import { reverseOsm, searchKakaoRelaxed, searchOsm } from '../../lib/geocode';
 import { reverseLocalAddress, searchPhoton, type PhotonResult } from '../../lib/photon';
 import { placePhotoKey } from '../../lib/placePhoto';
@@ -91,7 +92,7 @@ export function PlaceSheet({
   const [category, setCategory] = useState<ItemCategory>('food');
   /** 사용자가 카테고리를 직접 골랐는지 — 골랐으면 이름으로 짐작해 덮어쓰지 않는다. */
   const [categoryTouched, setCategoryTouched] = useState(false);
-  const [time, setTime] = useState('10:00');
+  const [time, setTime] = useState(() => toTimeInputValue(defaultTime) || '10:00');
   const [address, setAddress] = useState('');
   const [localAddress, setLocalAddress] = useState('');
   const [memo, setMemo] = useState('');
@@ -130,8 +131,10 @@ export function PlaceSheet({
   useLang();
   const initialRef = useRef('');
   /** 시트를 열 때의 기본 시간 — 다른 항목이 추가돼 defaultTime 이 바뀌어도 입력 중인 폼을 리셋하지 않는다. */
-  const defaultTimeRef = useRef(defaultTime || '10:00');
-  defaultTimeRef.current = defaultTime || '10:00';
+  const defaultTimeRef = useRef(toTimeInputValue(defaultTime) || '10:00');
+  defaultTimeRef.current = toTimeInputValue(defaultTime) || '10:00';
+  /** 마지막으로 폼을 채운 항목 — 같은 항목을 다시 열어도 입력 중인 시간을 덮어쓰지 않는다. */
+  const loadedItemId = useRef<string | null>(null);
 
   /** 연속 추가에서 다음 장소의 기본 시간 — 방금 넣은 시간 +90분(자정을 넘으면 23:30). */
   const nextTimeAfter = (saved: string) => {
@@ -150,7 +153,13 @@ export function PlaceSheet({
   };
 
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      loadedItemId.current = null;
+      return;
+    }
+    // 같은 시트가 열린 채 항목만 새로 고침된 경우(실시간 동기화)에는 입력 중인 값을 유지한다.
+    if (loadedItemId.current === (item?.id ?? '__new__')) return;
+    loadedItemId.current = item?.id ?? '__new__';
     setQuery('');
     setAddedCount(0);
     setConfirmDelete(false);
@@ -163,7 +172,7 @@ export function PlaceSheet({
       setStep('form');
       setTitle(item.title);
       setCategory(item.category);
-      setTime(item.time || '');
+      setTime(toTimeInputValue(item.time));
       setAddress(item.address);
       setLocalAddress(item.local_address ?? '');
       setMemo(item.memo);
@@ -190,7 +199,7 @@ export function PlaceSheet({
     }
     // defaultTime 은 '열 때'의 값만 쓴다(입력 중 리셋 방지) — 의존성에서 뺀다.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, item]);
+  }, [open, item?.id]);
 
   useEffect(() => {
     if (!open || item) return;
@@ -307,7 +316,7 @@ export function PlaceSheet({
     try {
       await db.addItem(planId, {
         day_index: dayIndex,
-        time: time || '10:00',
+        time: toTimeInputValue(time),
         title: place.name,
         category: place.category,
         memo: place.memo,
@@ -423,7 +432,7 @@ export function PlaceSheet({
         title: title.trim(),
         category,
         // 시간은 선택 — 비워 두면 '시간 미정'으로 저장되고 그날 맨 뒤에 붙는다.
-        time,
+        time: toTimeInputValue(time),
         address,
         local_address: localAddress.trim(),
         // 링크에서 이름을 못 찾았을 때는 원래 공유 링크를 메모에 남긴다.
@@ -1054,7 +1063,7 @@ export function PlaceSheet({
               ) : (
                 <button
                   type="button"
-                  onClick={() => setTime(defaultTime || '10:00')}
+                  onClick={() => setTime(defaultTimeRef.current)}
                   className="flex h-[42px] w-full items-center justify-center gap-1 rounded-xl border border-dashed border-[#D5DCE4] bg-[#F7F8FA] text-[11.5px] font-semibold text-ink-mute"
                   data-testid="place-time-unset"
                   aria-label={tr('시간 미정 — 눌러서 시간 넣기', 'Time TBD — tap to set a time')}

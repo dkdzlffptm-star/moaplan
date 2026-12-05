@@ -5,6 +5,7 @@ import { Segmented } from './ui/Controls';
 import { useToast } from './ui/Toast';
 import { db } from '../services/db';
 import { addDays, formatDay, formatShort, monthDayLabel, nightLabel, todayISO } from '../lib/date';
+import { describeRange } from '../data/krHolidays';
 import { DRIVER_LANGS, setDriverLang, useTranslate } from '../lib/i18n';
 import { CURRENCY_RATES, type FlightCard, type Plan, type PlanKind } from '../types';
 import {
@@ -585,6 +586,28 @@ export function NewPlanSheet({
             📅 {formatDay(start)}
             {end > start ? ` ~ ${formatDay(end)} · ${nightLabel(start, end)}` : ''}
           </p>
+
+          {/* 날짜에 공휴일·긴 주말 연휴가 끼면 미리 알려 준다 — 연차를 낼지 바로 판단할 수 있게. */}
+          {(() => {
+            const rangeHoliday = describeRange(start, end);
+            if (!rangeHoliday) return null;
+            const label =
+              rangeHoliday.kind === 'holiday'
+                ? tr(rangeHoliday.names.join('·'), rangeHoliday.namesEn.join(' · ')) +
+                  tr(' 포함', ' included') +
+                  (rangeHoliday.breakDays >= 3
+                    ? tr(` · ${rangeHoliday.breakDays}일 연휴`, ` · ${rangeHoliday.breakDays}-day break`)
+                    : '')
+                : tr(`주말 연휴 ${rangeHoliday.breakDays}일`, `${rangeHoliday.breakDays}-day weekend`);
+            return (
+              <p
+                className="-mt-1 inline-flex w-fit items-center gap-1 rounded-full border border-[#FBD5D6] bg-[#FFF5F5] px-2.5 py-1 text-[11px] font-bold text-[#D93A3F]"
+                data-testid="newplan-holiday-badge"
+              >
+                {rangeHoliday.kind === 'holiday' ? '🎌' : '🗓'} {label}
+              </p>
+            );
+          })()}
 
           {/* ─────────────── 나라·도시 선택 */}
           <div data-testid="newplan-dest">

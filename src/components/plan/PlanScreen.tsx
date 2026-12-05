@@ -73,6 +73,8 @@ import { db, dataMode } from '../../services/db';
 import { supabase } from '../../services/supabaseClient';
 import { normalizePlan } from '../../services/supabaseBackend';
 import { addDays, dayCount, formatRange, formatShort } from '../../lib/date';
+import { fetchForecast, forecastForDate, type ForecastInfo } from '../../lib/weather';
+import { holidayLabelOn, holidayShortOn } from '../../data/krHolidays';
 import { useLocalClock } from '../../hooks/useLocalClock';
 import {
   destinationCityLabel,
@@ -203,6 +205,8 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
   }, []);
   /** '전체' 보기 — 모든 Day를 한 표로 모아 본다(트랩플랜 '전체' 탭 벤치마킹). */
   const [allDays, setAllDays] = useState(false);
+  /** 현재 날씨 + 16일 예보 — 환율 바·Day 탭·준비물 추천이 함께 쓴다. */
+  const [forecast, setForecast] = useState<ForecastInfo | null>(null);
   const [showMap, setShowMap] = useState(true);
   const [showLive, setShowLive] = useState(true);
   const [shareOpen, setShareOpen] = useState(false);
@@ -459,6 +463,24 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
   useEffect(() => {
     if (plan && day > days) setDay(days);
   }, [plan, day, days]);
+
+  // 목적지가 바뀔 때만 날씨를 다시 받는다(30분 캐시).
+  useEffect(() => {
+    const destination = plan?.destination?.trim() ?? '';
+    if (!destination) {
+      setForecast(null);
+      return;
+    }
+    let alive = true;
+    fetchForecast(destination)
+      .then((info) => {
+        if (alive) setForecast(info);
+      })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, [plan?.destination]);
 
   // 해외 일정은 여행지 현지 날짜의 Day를 처음에 펼친다 — 기기가 한국이어도 파리의 '오늘'을 본다.
   // (사용자가 Day 탭을 직접 누른 뒤에는 건드리지 않는다.)
@@ -1748,7 +1770,14 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
 
       {plan.travel_mode && (
         <div className="pt-2">
-          <TravelBar plan={plan} onChanged={setPlan} onPickDestination={() => setDestPickerOpen(true)} />
+          <TravelBar
+            plan={plan}
+            onChanged={setPlan}
+            onPickDestination={() => setDestPickerOpen(true)}
+            forecast={forecast}
+            day={day}
+            allDays={allDays}
+          />
         </div>
       )}
 
@@ -1782,6 +1811,10 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
         {Array.from({ length: days }, (_, idx) => idx + 1).map((d) => {
           const active = d === day && !allDays;
           const count = items.filter((i) => i.day_index === d).length;
+          const dateISO = addDays(plan.start_date, d - 1);
+          const dayForecast = forecastForDate(forecast, dateISO);
+          const holidayShort = holidayShortOn(dateISO);
+          const holidayFull = holidayLabelOn(dateISO);
           return (
             <button
               key={d}
@@ -1794,14 +1827,43 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
               className={`flex min-h-[44px] shrink-0 flex-col items-center justify-center rounded-box border px-3 transition-colors ${
                 active ? 'border-ink bg-ink text-white' : 'border-hairline bg-white text-ink-soft'
               }`}
-              data-testid={addDays(plan.start_date, d - 1) === planToday ? 'day-tab-today' : undefined}
+              data-testid={dateISO === planToday ? 'day-tab-today' : undefined}
               data-day={d}
               data-active={active ? 'true' : 'false'}
+              data-holiday={holidayShort || undefined}
+              data-weather={dayForecast?.emoji}
+              title={holidayFull ?? undefined}
+              aria-label={
+                holidayFull
+                  ? `${tr(`Day ${d}`, `Day ${d}`)} ${formatShort(dateISO)} ${holidayFull}`
+                  : undefined
+              }
             >
               <span className="text-[12.5px] font-extrabold leading-tight">Day {d}</span>
-              <span className={`tnum text-[9.5px] ${active ? 'text-white/60' : 'text-ink-faint'}`}>
-                {addDays(plan.start_date, d - 1) === planToday ? tr('오늘', 'Today') : formatShort(addDays(plan.start_date, d - 1))} · {count}
+              <span
+                className={`tnum text-[9.5px] ${
+                  active
+                    ? holidayShort
+                      ? 'text-[#FFC9CC]'
+                      : 'text-white/60'
+                    : holidayShort
+                      ? 'font-bold text-[#E5484D]'
+                      : 'text-ink-faint'
+                }`}
+              >
+                {dayForecast && <span className="mr-[2px]">{dayForecast.emoji}</span>}
+                {dateISO === planToday ? tr('오늘', 'Today') : formatShort(dateISO)} · {count}
               </span>
+              {holidayShort && (
+                <span
+                  className={`max-w-[86px] truncate text-[8.5px] font-bold leading-tight ${
+                    active ? 'text-[#FFB3B8]' : 'text-[#E5484D]'
+                  }`}
+                  data-testid={`day-holiday-${d}`}
+                >
+                  {holidayShort}
+                </span>
+              )}
             </button>
           );
         })}
@@ -1876,7 +1938,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
             actions={actions}
           />
         )}
-        {subTab === 'checklist' && <ChecklistTab plan={plan} onChanged={setPlan} />}
+        {subTab === 'checklist' && <ChecklistTab plan={plan} onChanged={setPlan} forecast={forecast} />}
         {subTab === 'split' && <SplitTab plan={plan} onPlanChanged={setPlan} onOpenPaywall={openPaywall} />}
         {subTab === 'photobook' && (
           <PhotobookTab

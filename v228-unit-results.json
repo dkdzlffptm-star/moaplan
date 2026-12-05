@@ -1,0 +1,911 @@
+{
+ "version": "v22.8",
+ "total": 129,
+ "passed": 129,
+ "failed": 0,
+ "results": [
+  {
+   "id": "U-001",
+   "area": "환율",
+   "name": "er-api 정상 응답 파싱",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "U-002",
+   "area": "환율",
+   "name": "er-api USD 역수 변환(1달러≈1,319원)",
+   "ok": true,
+   "detail": "actual=1319.2612137203166 expected≈1319.26±0.5"
+  },
+  {
+   "id": "U-003",
+   "area": "환율",
+   "name": "er-api JPY 역수 변환(1엔≈8.2원)",
+   "ok": true,
+   "detail": "actual=8.203445447087777 expected≈8.2±0.05"
+  },
+  {
+   "id": "U-004",
+   "area": "환율",
+   "name": "er-api KRW 기준값 1",
+   "ok": true,
+   "detail": "actual=1 expected=1"
+  },
+  {
+   "id": "U-005",
+   "area": "환율",
+   "name": "er-api 기준일",
+   "ok": true,
+   "detail": "actual=\"2026-12-05\" expected=\"2026-12-05\""
+  },
+  {
+   "id": "U-006",
+   "area": "환율",
+   "name": "er-api source",
+   "ok": true,
+   "detail": "actual=\"open.er-api.com\" expected=\"open.er-api.com\""
+  },
+  {
+   "id": "U-007",
+   "area": "환율",
+   "name": "er-api 실패 응답은 null",
+   "ok": true,
+   "detail": "actual=null expected=null"
+  },
+  {
+   "id": "U-008",
+   "area": "환율",
+   "name": "er-api 통화 수 부족은 null",
+   "ok": true,
+   "detail": "actual=null expected=null"
+  },
+  {
+   "id": "U-009",
+   "area": "환율",
+   "name": "er-api 뒤집힌/이상 환율은 null (USD 1원 미만)",
+   "ok": true,
+   "detail": "actual=null expected=null"
+  },
+  {
+   "id": "U-010",
+   "area": "환율",
+   "name": "er-api JPY 비상식 값은 null",
+   "ok": true,
+   "detail": "actual=null expected=null"
+  },
+  {
+   "id": "U-011",
+   "area": "환율",
+   "name": "er-api 잘못된 base 는 null",
+   "ok": true,
+   "detail": "actual=null expected=null"
+  },
+  {
+   "id": "U-012",
+   "area": "환율",
+   "name": "currency-api 정상 응답 파싱",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "U-013",
+   "area": "환율",
+   "name": "currency-api JPY 역수 변환",
+   "ok": true,
+   "detail": "actual=8.203445447087777 expected≈8.2±0.05"
+  },
+  {
+   "id": "U-014",
+   "area": "환율",
+   "name": "currency-api 기준일",
+   "ok": true,
+   "detail": "actual=\"2026-12-04\" expected=\"2026-12-04\""
+  },
+  {
+   "id": "U-015",
+   "area": "환율",
+   "name": "currency-api 통화 없음은 null",
+   "ok": true,
+   "detail": "actual=null expected=null"
+  },
+  {
+   "id": "U-016",
+   "area": "환율",
+   "name": "스냅샷 없을 때 고정 환율(JPY 9.4)",
+   "ok": true,
+   "detail": "actual=9.4 expected=9.4"
+  },
+  {
+   "id": "U-017",
+   "area": "환율",
+   "name": "스냅샷 없을 때 출처 fixed",
+   "ok": true,
+   "detail": "actual=\"fixed\" expected=\"fixed\""
+  },
+  {
+   "id": "U-018",
+   "area": "환율",
+   "name": "스냅샷이 있으면 실시간 환율",
+   "ok": true,
+   "detail": "actual=8.203445447087777 expected≈8.2±0.05"
+  },
+  {
+   "id": "U-019",
+   "area": "환율",
+   "name": "스냅샷이 있으면 live 표시",
+   "ok": true,
+   "detail": "actual=true expected=true"
+  },
+  {
+   "id": "U-020",
+   "area": "환율",
+   "name": "원화는 언제나 1",
+   "ok": true,
+   "detail": "actual=1 expected=1"
+  },
+  {
+   "id": "U-021",
+   "area": "환율",
+   "name": "일정 환율에 실시간 적용",
+   "ok": true,
+   "detail": "actual=true expected=true"
+  },
+  {
+   "id": "U-022",
+   "area": "환율",
+   "name": "일정 환율 값 = 실시간",
+   "ok": true,
+   "detail": "actual=8.203445447087777 expected≈8.2±0.05"
+  },
+  {
+   "id": "U-023",
+   "area": "환율",
+   "name": "직접 입력하면 manual",
+   "ok": true,
+   "detail": "actual=true expected=true"
+  },
+  {
+   "id": "U-024",
+   "area": "환율",
+   "name": "직접 입력값 유지(실시간보다 우선)",
+   "ok": true,
+   "detail": "actual=9.75 expected=9.75"
+  },
+  {
+   "id": "U-025",
+   "area": "환율",
+   "name": "되돌리면 다시 실시간",
+   "ok": true,
+   "detail": "actual=\"live\" expected=\"live\""
+  },
+  {
+   "id": "U-026",
+   "area": "환율",
+   "name": "실시간에 없는 통화는 일정 저장값",
+   "ok": true,
+   "detail": "actual=123 expected=123"
+  },
+  {
+   "id": "U-027",
+   "area": "환율",
+   "name": "표기 1,000 이상 반올림",
+   "ok": true,
+   "detail": "actual=\"1,319\" expected=\"1,319\""
+  },
+  {
+   "id": "U-028",
+   "area": "환율",
+   "name": "표기 1~100 두 자리",
+   "ok": true,
+   "detail": "actual=\"9.52\" expected=\"9.52\""
+  },
+  {
+   "id": "U-029",
+   "area": "환율",
+   "name": "표기 0.01~1 네 자리",
+   "ok": true,
+   "detail": "actual=\"0.0551\" expected=\"0.0551\""
+  },
+  {
+   "id": "U-030",
+   "area": "환율",
+   "name": "기준일 표기",
+   "ok": true,
+   "detail": "actual=\"12월 5일\" expected=\"12월 5일\""
+  },
+  {
+   "id": "U-031",
+   "area": "환율",
+   "name": "12시간 이내 캐시는 신선",
+   "ok": true,
+   "detail": "actual=true expected=true"
+  },
+  {
+   "id": "U-032",
+   "area": "환율",
+   "name": "12시간 지나면 만료",
+   "ok": true,
+   "detail": "actual=false expected=false"
+  },
+  {
+   "id": "U-033",
+   "area": "환율",
+   "name": "첫 API 실패 시 둘째 API로 폴백",
+   "ok": true,
+   "detail": "actual=\"currency-api (jsdelivr)\" expected=\"currency-api (jsdelivr)\""
+  },
+  {
+   "id": "U-034",
+   "area": "환율",
+   "name": "두 API를 차례로 호출",
+   "ok": true,
+   "detail": "actual=2 expected=2"
+  },
+  {
+   "id": "U-035",
+   "area": "환율",
+   "name": "받은 환율이 저장됨",
+   "ok": true,
+   "detail": "actual=true expected=true"
+  },
+  {
+   "id": "U-036",
+   "area": "환율",
+   "name": "12시간 캐시면 재호출 없음",
+   "ok": true,
+   "detail": "actual=0 expected=0"
+  },
+  {
+   "id": "U-037",
+   "area": "환율",
+   "name": "캐시에서 같은 값",
+   "ok": true,
+   "detail": "actual=\"currency-api (jsdelivr)\" expected=\"currency-api (jsdelivr)\""
+  },
+  {
+   "id": "U-038",
+   "area": "환율",
+   "name": "두 API 모두 실패해도 예외 없이 null",
+   "ok": true,
+   "detail": "actual=null expected=null"
+  },
+  {
+   "id": "U-039",
+   "area": "환율",
+   "name": "실패 후에도 고정 환율로 동작",
+   "ok": true,
+   "detail": "actual=1380 expected=1380"
+  },
+  {
+   "id": "U-040",
+   "area": "날씨",
+   "name": "Open-Meteo daily 파싱",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "U-041",
+   "area": "날씨",
+   "name": "예보 16일",
+   "ok": true,
+   "detail": "actual=16 expected=16"
+  },
+  {
+   "id": "U-042",
+   "area": "날씨",
+   "name": "첫 날짜",
+   "ok": true,
+   "detail": "actual=\"2026-12-05\" expected=\"2026-12-05\""
+  },
+  {
+   "id": "U-043",
+   "area": "날씨",
+   "name": "최고·최저 기온",
+   "ok": true,
+   "detail": "actual=[17,5] expected=[17,5]"
+  },
+  {
+   "id": "U-044",
+   "area": "날씨",
+   "name": "강수확률",
+   "ok": true,
+   "detail": "actual=61 expected=61"
+  },
+  {
+   "id": "U-045",
+   "area": "날씨",
+   "name": "강수확률 null 은 0",
+   "ok": true,
+   "detail": "actual=0 expected=0"
+  },
+  {
+   "id": "U-046",
+   "area": "날씨",
+   "name": "비 코드 이모지",
+   "ok": true,
+   "detail": "actual=\"🌧️\" expected=\"🌧️\""
+  },
+  {
+   "id": "U-047",
+   "area": "날씨",
+   "name": "눈 코드 이모지",
+   "ok": true,
+   "detail": "actual=\"🌨️\" expected=\"🌨️\""
+  },
+  {
+   "id": "U-048",
+   "area": "날씨",
+   "name": "현재 날씨",
+   "ok": true,
+   "detail": "actual=[13,\"☀️\"] expected=[13,\"☀️\"]"
+  },
+  {
+   "id": "U-049",
+   "area": "날씨",
+   "name": "예보 출처 live",
+   "ok": true,
+   "detail": "actual=\"live\" expected=\"live\""
+  },
+  {
+   "id": "U-050",
+   "area": "날씨",
+   "name": "daily 없으면 null",
+   "ok": true,
+   "detail": "actual=null expected=null"
+  },
+  {
+   "id": "U-051",
+   "area": "날씨",
+   "name": "빈 time 은 null",
+   "ok": true,
+   "detail": "actual=null expected=null"
+  },
+  {
+   "id": "U-052",
+   "area": "날씨",
+   "name": "기온이 빠진 날은 건너뜀",
+   "ok": true,
+   "detail": "actual=1 expected=1"
+  },
+  {
+   "id": "U-053",
+   "area": "날씨",
+   "name": "날짜 매칭",
+   "ok": true,
+   "detail": "actual=61 expected=61"
+  },
+  {
+   "id": "U-054",
+   "area": "날씨",
+   "name": "예보 범위 밖은 null",
+   "ok": true,
+   "detail": "actual=null expected=null"
+  },
+  {
+   "id": "U-055",
+   "area": "날씨",
+   "name": "예보 범위 안 판정",
+   "ok": true,
+   "detail": "actual=true expected=true"
+  },
+  {
+   "id": "U-056",
+   "area": "날씨",
+   "name": "예보 범위 밖 판정",
+   "ok": true,
+   "detail": "actual=false expected=false"
+  },
+  {
+   "id": "U-057",
+   "area": "날씨",
+   "name": "기온 표기 5°/-1°",
+   "ok": true,
+   "detail": "actual=\"5°/-1°\" expected=\"5°/-1°\""
+  },
+  {
+   "id": "U-058",
+   "area": "날씨",
+   "name": "모르는 코드 기본값",
+   "ok": true,
+   "detail": "actual=\"☀️\" expected=\"☀️\""
+  },
+  {
+   "id": "U-059",
+   "area": "날씨",
+   "name": "도쿄 좌표·이름",
+   "ok": true,
+   "detail": "actual=[35.7,\"도쿄\"] expected=[35.7,\"도쿄\"]"
+  },
+  {
+   "id": "U-060",
+   "area": "날씨",
+   "name": "모르는 목적지는 null",
+   "ok": true,
+   "detail": "actual=null expected=null"
+  },
+  {
+   "id": "U-061",
+   "area": "날씨",
+   "name": "fetchForecast 실시간 16일",
+   "ok": true,
+   "detail": "actual=16 expected=16"
+  },
+  {
+   "id": "U-062",
+   "area": "날씨",
+   "name": "30분 캐시면 재호출 없음",
+   "ok": true,
+   "detail": "actual=0 expected=0"
+  },
+  {
+   "id": "U-063",
+   "area": "날씨",
+   "name": "API 실패 시 추정 현재 날씨",
+   "ok": true,
+   "detail": "actual=\"estimate\" expected=\"estimate\""
+  },
+  {
+   "id": "U-064",
+   "area": "날씨",
+   "name": "API 실패 시 예보 없음",
+   "ok": true,
+   "detail": "actual=0 expected=0"
+  },
+  {
+   "id": "U-065",
+   "area": "날씨",
+   "name": "API 실패해도 현재 날씨 추정값",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "U-066",
+   "area": "준비물",
+   "name": "강수확률 40%면 비 대비",
+   "ok": true,
+   "detail": "actual=[\"rain\"] expected=[\"rain\"]"
+  },
+  {
+   "id": "U-067",
+   "area": "준비물",
+   "name": "39%는 비 대비 없음",
+   "ok": true,
+   "detail": "actual=[] expected=[]"
+  },
+  {
+   "id": "U-068",
+   "area": "준비물",
+   "name": "비 코드면 강수확률 0이어도 비 대비",
+   "ok": true,
+   "detail": "actual=[\"rain\"] expected=[\"rain\"]"
+  },
+  {
+   "id": "U-069",
+   "area": "준비물",
+   "name": "눈 코드도 비·눈 대비",
+   "ok": true,
+   "detail": "actual=[\"rain\",\"cold\"] expected=[\"rain\",\"cold\"]"
+  },
+  {
+   "id": "U-070",
+   "area": "준비물",
+   "name": "최저 8°C는 추위 대비",
+   "ok": true,
+   "detail": "actual=[\"cold\"] expected=[\"cold\"]"
+  },
+  {
+   "id": "U-071",
+   "area": "준비물",
+   "name": "최저 8.4°C는 추위 대비 없음",
+   "ok": true,
+   "detail": "actual=[] expected=[]"
+  },
+  {
+   "id": "U-072",
+   "area": "준비물",
+   "name": "최고 26°C는 더위 대비",
+   "ok": true,
+   "detail": "actual=[\"hot\"] expected=[\"hot\"]"
+  },
+  {
+   "id": "U-073",
+   "area": "준비물",
+   "name": "최고 25.9°C는 더위 대비 없음",
+   "ok": true,
+   "detail": "actual=[] expected=[]"
+  },
+  {
+   "id": "U-074",
+   "area": "준비물",
+   "name": "비+추위+더위 모두",
+   "ok": true,
+   "detail": "actual=[\"rain\",\"cold\",\"hot\"] expected=[\"rain\",\"cold\",\"hot\"]"
+  },
+  {
+   "id": "U-075",
+   "area": "준비물",
+   "name": "'우산'이 있으면 접이식 우산 제외",
+   "ok": true,
+   "detail": "actual=[\"방수 겉옷/우비\"] expected=[\"방수 겉옷/우비\"]"
+  },
+  {
+   "id": "U-076",
+   "area": "준비물",
+   "name": "패딩·목도리·립밤이 있으면 추위 묶음 비움",
+   "ok": true,
+   "detail": "actual=0 expected=0"
+  },
+  {
+   "id": "U-077",
+   "area": "준비물",
+   "name": "선크림이 있으면 나머지만",
+   "ok": true,
+   "detail": "actual=[\"선글라스·모자\",\"휴대용 선풍기·쿨링시트\"] expected=[\"선글라스·모자\",\"휴대용 선풍기·쿨링시트\"]"
+  },
+  {
+   "id": "U-078",
+   "area": "준비물",
+   "name": "빈 날씨는 추천 없음",
+   "ok": true,
+   "detail": "actual=[] expected=[]"
+  },
+  {
+   "id": "U-079",
+   "area": "준비물",
+   "name": "추천 개수 합",
+   "ok": true,
+   "detail": "actual=8 expected=8"
+  },
+  {
+   "id": "U-080",
+   "area": "준비물",
+   "name": "추위 이유에 최저 기온",
+   "ok": true,
+   "detail": "최저 -3°"
+  },
+  {
+   "id": "U-081",
+   "area": "준비물",
+   "name": "비 이유에 강수확률",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "U-082",
+   "area": "준비물",
+   "name": "유사 키워드 정규화",
+   "ok": true,
+   "detail": "actual=\"접이식우산\" expected=\"접이식우산\""
+  },
+  {
+   "id": "U-083",
+   "area": "공휴일",
+   "name": "2026-12-25 성탄절",
+   "ok": true,
+   "detail": "actual=\"성탄절\" expected=\"성탄절\""
+  },
+  {
+   "id": "U-084",
+   "area": "공휴일",
+   "name": "2026-01-01 신정",
+   "ok": true,
+   "detail": "actual=\"신정\" expected=\"신정\""
+  },
+  {
+   "id": "U-085",
+   "area": "공휴일",
+   "name": "2026-02-17 설날",
+   "ok": true,
+   "detail": "actual=\"설날\" expected=\"설날\""
+  },
+  {
+   "id": "U-086",
+   "area": "공휴일",
+   "name": "2026-03-02 삼일절 대체공휴일",
+   "ok": true,
+   "detail": "actual=\"삼일절 대체공휴일\" expected=\"삼일절 대체공휴일\""
+  },
+  {
+   "id": "U-087",
+   "area": "공휴일",
+   "name": "2026-05-01 노동절(2026 신규)",
+   "ok": true,
+   "detail": "actual=\"노동절\" expected=\"노동절\""
+  },
+  {
+   "id": "U-088",
+   "area": "공휴일",
+   "name": "2026-07-17 제헌절(2026 신규)",
+   "ok": true,
+   "detail": "actual=\"제헌절\" expected=\"제헌절\""
+  },
+  {
+   "id": "U-089",
+   "area": "공휴일",
+   "name": "2026-06-03 지방선거일",
+   "ok": true,
+   "detail": "actual=\"election\" expected=\"election\""
+  },
+  {
+   "id": "U-090",
+   "area": "공휴일",
+   "name": "2026-09-25 추석",
+   "ok": true,
+   "detail": "actual=\"추석\" expected=\"추석\""
+  },
+  {
+   "id": "U-091",
+   "area": "공휴일",
+   "name": "2026 추석 연휴는 토요일과 겹쳐도 대체 없음(9/28)",
+   "ok": true,
+   "detail": "actual=false expected=false"
+  },
+  {
+   "id": "U-092",
+   "area": "공휴일",
+   "name": "2026-10-05 개천절 대체",
+   "ok": true,
+   "detail": "actual=\"개천절\" expected=\"개천절\""
+  },
+  {
+   "id": "U-093",
+   "area": "공휴일",
+   "name": "2025-01-27 임시공휴일",
+   "ok": true,
+   "detail": "actual=\"temporary\" expected=\"temporary\""
+  },
+  {
+   "id": "U-094",
+   "area": "공휴일",
+   "name": "2025-05-06 어린이날·부처님 대체",
+   "ok": true,
+   "detail": "actual=\"substitute\" expected=\"substitute\""
+  },
+  {
+   "id": "U-095",
+   "area": "공휴일",
+   "name": "2025-10-08 추석 대체",
+   "ok": true,
+   "detail": "actual=\"추석\" expected=\"추석\""
+  },
+  {
+   "id": "U-096",
+   "area": "공휴일",
+   "name": "2027-02-09 설날 대체",
+   "ok": true,
+   "detail": "actual=\"설날\" expected=\"설날\""
+  },
+  {
+   "id": "U-097",
+   "area": "공휴일",
+   "name": "2027-12-27 성탄절 대체",
+   "ok": true,
+   "detail": "actual=\"성탄절\" expected=\"성탄절\""
+  },
+  {
+   "id": "U-098",
+   "area": "공휴일",
+   "name": "2028-01-27 설날",
+   "ok": true,
+   "detail": "actual=\"설날\" expected=\"설날\""
+  },
+  {
+   "id": "U-099",
+   "area": "공휴일",
+   "name": "2028-04-12 국회의원선거일",
+   "ok": true,
+   "detail": "actual=\"election\" expected=\"election\""
+  },
+  {
+   "id": "U-100",
+   "area": "공휴일",
+   "name": "2028-10-05 추석·개천절 대체",
+   "ok": true,
+   "detail": "actual=\"substitute\" expected=\"substitute\""
+  },
+  {
+   "id": "U-101",
+   "area": "공휴일",
+   "name": "2028-10-03 겹치는 공휴일 2개",
+   "ok": true,
+   "detail": "actual=2 expected=2"
+  },
+  {
+   "id": "U-102",
+   "area": "공휴일",
+   "name": "2028-10-03 짧은 이름",
+   "ok": true,
+   "detail": "actual=\"추석·개천절\" expected=\"추석·개천절\""
+  },
+  {
+   "id": "U-103",
+   "area": "공휴일",
+   "name": "기간 안 공휴일 찾기(12/24~12/26)",
+   "ok": true,
+   "detail": "actual=1 expected=1"
+  },
+  {
+   "id": "U-104",
+   "area": "공휴일",
+   "name": "기간 안 공휴일 없음(12/7~12/9)",
+   "ok": true,
+   "detail": "actual=0 expected=0"
+  },
+  {
+   "id": "U-105",
+   "area": "공휴일",
+   "name": "주말도 쉬는 날",
+   "ok": true,
+   "detail": "actual=true expected=true"
+  },
+  {
+   "id": "U-106",
+   "area": "공휴일",
+   "name": "평일은 쉬는 날 아님",
+   "ok": true,
+   "detail": "actual=false expected=false"
+  },
+  {
+   "id": "U-107",
+   "area": "공휴일",
+   "name": "성탄절 포함 안내",
+   "ok": true,
+   "detail": "actual=[\"성탄절\"] expected=[\"성탄절\"]"
+  },
+  {
+   "id": "U-108",
+   "area": "공휴일",
+   "name": "성탄절 3일 연휴",
+   "ok": true,
+   "detail": "actual=3 expected=3"
+  },
+  {
+   "id": "U-109",
+   "area": "공휴일",
+   "name": "설날 포함 안내",
+   "ok": true,
+   "detail": "actual=[\"설날\"] expected=[\"설날\"]"
+  },
+  {
+   "id": "U-110",
+   "area": "공휴일",
+   "name": "설날 5일 연휴(주말 포함)",
+   "ok": true,
+   "detail": "actual=5 expected=5"
+  },
+  {
+   "id": "U-111",
+   "area": "공휴일",
+   "name": "추석 포함 안내",
+   "ok": true,
+   "detail": "actual=[\"추석\"] expected=[\"추석\"]"
+  },
+  {
+   "id": "U-112",
+   "area": "공휴일",
+   "name": "추석은 4일 연휴(목~일)",
+   "ok": true,
+   "detail": "actual=4 expected=4"
+  },
+  {
+   "id": "U-113",
+   "area": "공휴일",
+   "name": "평일만 있으면 안내 없음",
+   "ok": true,
+   "detail": "actual=null expected=null"
+  },
+  {
+   "id": "U-114",
+   "area": "공휴일",
+   "name": "토·일 이틀은 연휴 안내 없음",
+   "ok": true,
+   "detail": "actual=null expected=null"
+  },
+  {
+   "id": "U-115",
+   "area": "공휴일",
+   "name": "주말 + 성탄절로 이어지는 3일 연휴 안내",
+   "ok": true,
+   "detail": "actual=[\"weekend\",3] expected=[\"weekend\",3]"
+  },
+  {
+   "id": "U-116",
+   "area": "공휴일",
+   "name": "2027 성탄절(토) 대체 포함 연휴 3일",
+   "ok": true,
+   "detail": "actual=[[\"성탄절\"],3] expected=[[\"성탄절\"],3]"
+  },
+  {
+   "id": "U-117",
+   "area": "공휴일",
+   "name": "연속 휴일 구간 계산",
+   "ok": true,
+   "detail": "actual=5 expected=5"
+  },
+  {
+   "id": "U-118",
+   "area": "공휴일",
+   "name": "대체공휴일은 다음 평일",
+   "ok": true,
+   "detail": "actual=\"광복절\" expected=\"광복절\""
+  },
+  {
+   "id": "U-119",
+   "area": "시간",
+   "name": "'9:00' → '09:00'",
+   "ok": true,
+   "detail": "actual=\"09:00\" expected=\"09:00\""
+  },
+  {
+   "id": "U-120",
+   "area": "시간",
+   "name": "'09:00:00' → '09:00'",
+   "ok": true,
+   "detail": "actual=\"09:00\" expected=\"09:00\""
+  },
+  {
+   "id": "U-121",
+   "area": "시간",
+   "name": "빈 값 → ''",
+   "ok": true,
+   "detail": "actual=\"\" expected=\"\""
+  },
+  {
+   "id": "U-122",
+   "area": "시간",
+   "name": "미정(공백) → ''",
+   "ok": true,
+   "detail": "actual=\"\" expected=\"\""
+  },
+  {
+   "id": "U-123",
+   "area": "시간",
+   "name": "잘못된 25:00 → ''",
+   "ok": true,
+   "detail": "actual=\"\" expected=\"\""
+  },
+  {
+   "id": "U-124",
+   "area": "시간",
+   "name": "잘못된 12:75 → ''",
+   "ok": true,
+   "detail": "actual=\"\" expected=\"\""
+  },
+  {
+   "id": "U-125",
+   "area": "시간",
+   "name": "'오후 2시' → ''",
+   "ok": true,
+   "detail": "actual=\"\" expected=\"\""
+  },
+  {
+   "id": "U-126",
+   "area": "시간",
+   "name": "시간 있음 판정",
+   "ok": true,
+   "detail": "actual=[true,false,false] expected=[true,false,false]"
+  },
+  {
+   "id": "U-127",
+   "area": "시간",
+   "name": "시간을 바꾸면 그 시간 자리로 이동",
+   "ok": true,
+   "detail": "actual=[\"b\",\"a\",\"c\"] expected=[\"b\",\"a\",\"c\"]"
+  },
+  {
+   "id": "U-128",
+   "area": "시간",
+   "name": "시간 미정으로 바꾸면 맨 뒤로",
+   "ok": true,
+   "detail": "actual=[\"b\",\"c\",\"a\"] expected=[\"b\",\"c\",\"a\"]"
+  },
+  {
+   "id": "U-129",
+   "area": "시간",
+   "name": "같은 시간이면 기존 항목 뒤에",
+   "ok": true,
+   "detail": "actual=[\"a\",\"b\",\"c\"] expected=[\"a\",\"b\",\"c\"]"
+  }
+ ]
+}

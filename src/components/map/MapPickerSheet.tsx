@@ -28,6 +28,7 @@ import {
   type SavedPlace,
 } from '../../types';
 import { addDays, dayCount, formatShort } from '../../lib/date';
+import { toTimeInputValue } from '../../lib/timeOrder';
 import { useTranslate } from '../../lib/i18n';
 import { anyOverseas, dayCoords, destinationOverseas, isKoreaPoint } from '../../lib/mapScope';
 import { guessCategory } from '../../lib/placeCategory';
@@ -102,7 +103,14 @@ export function MapPickerSheet({
   const [memo, setMemo] = useState('');
   const [cost, setCost] = useState('');
   const [region, setRegion] = useState('');
-  const [time, setTime] = useState(defaultTime);
+  const [time, setTime] = useState(() => toTimeInputValue(defaultTime) || '10:00');
+  /**
+   * 시트를 열 때의 기본 시간 — 다른 곳에서 항목이 추가돼 defaultTime 이 바뀌어도
+   * 입력 중인 이름·시간을 리셋하지 않는다. (예전에는 defaultTime 이 의존성에 있어서
+   * 검색 결과를 ＋로 하나 담는 순간 시간이 10:30 으로 되돌아갔다 — v22.8 수정)
+   */
+  const initialTimeRef = useRef(toTimeInputValue(defaultTime) || '10:00');
+  initialTimeRef.current = toTimeInputValue(defaultTime) || '10:00';
   const [day, setDay] = useState(dayIndex);
   const [query, setQuery] = useState('');
   const [remote, setRemote] = useState<Suggestion[]>([]);
@@ -159,7 +167,7 @@ export function MapPickerSheet({
     setGeoLoading(false);
     setSaving(false);
     setCategory(mode === 'stash' ? 'food' : 'sight');
-    setTime(defaultTime);
+    setTime(initialTimeRef.current);
     setDay(dayIndex);
     setRegion('');
     setCenter({ lat: baseCenter.lat, lng: baseCenter.lng });
@@ -172,7 +180,10 @@ export function MapPickerSheet({
     setShowDetails(false);
     setDetailSuggestion(null);
     nameTouched.current = false;
-  }, [open, mode, defaultTime, dayIndex, baseCenter.lat, baseCenter.lng]);
+    // 시간·Day 는 '열 때'의 값만 쓴다. defaultTime/dayIndex 가 바뀌었다고 폼을 비우면,
+    // 지도에서 고른 장소와 시간이 사라져 시간을 고칠 수 없는 것처럼 보인다.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, mode, baseCenter.lat, baseCenter.lng]);
 
   // 내가 저장한 장소 — 시트를 열 때 한 번 불러온다(실패해도 지도·검색은 그대로 동작).
   useEffect(() => {
@@ -1108,7 +1119,7 @@ export function MapPickerSheet({
                 ) : (
                   <button
                     type="button"
-                    onClick={() => setTime(defaultTime || '10:00')}
+                    onClick={() => setTime(toTimeInputValue(defaultTime) || '10:00')}
                     className="flex h-[42px] w-full items-center justify-center gap-1 rounded-xl border border-dashed border-[#D5DCE4] bg-[#F7F8FA] text-[11.5px] font-semibold text-ink-mute"
                     data-testid="map-picker-time-unset"
                   >
