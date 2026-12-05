@@ -7,7 +7,7 @@
 - 앱 이름: `모아플랜`
 - **웹에서 바로 체험**: <https://dkdzlffptm-star.github.io/moaplan/> (GitHub Pages 배포본)
 - 기술: React 18 + Vite + TypeScript + Tailwind CSS + dnd-kit + Supabase + Capacitor 8
-- 지금 상태: **v22.2 — 해외여행 현지 시간대: 여행지 현지 시각 배지, 현지 날짜 기준 Day·D-day·지금/다음 일정, 공항 시간대를 반영한 항공편 시차·+1일, 오프라인 팩 현지 시각 안내** (2026-12-05, `0.7.2`). v22.1의 여행 패스 기간·계정 복원·오프라인 팩 최신화 안내, v22.0의 기능 정리, v21.7 보관함 지역 검색은 그대로다.
+- 지금 상태: **v22.3 — 일정 안에서 목적지(도시) 선택·변경, 목적지 없이 담은 해외 장소에서 도시 자동 제안** (2026-12-05, `0.7.3`). v22.2의 해외여행 현지 시간대, v22.1의 여행 패스 기간·계정 복원은 그대로다.
 - 서버: Supabase 프로젝트 `moaplan`(`bjoecnlkgytzybbjbfaj`, 서울 `ap-northeast-2`, 무료 플랜)에 `schema.sql`(테이블 7개·RLS 27정책·RPC 4종)과 v9.1~v9.5 마이그레이션을 적용했고, **익명(게스트) 로그인 활성화**, Edge Function 6종(`generate-plan`·`plan-b`·`scan-receipt`·`parse-map-link`·`resolve-place-query`·`resolve-place-photo`)을 배포했습니다. 출시 전 남은 일은 **Google/Kakao/Apple OAuth 설정, Play 인앱 결제(RevenueCat), 포토북 Storage 이전**입니다.
 - 최신 제미나이 개선사항 정리: [`GEMINI_UPDATES.md`](GEMINI_UPDATES.md)
 
@@ -18,6 +18,29 @@
 | AI 코스 생성 | 공유 웹 뷰 | PRO 요금제 |
 | --- | --- | --- |
 | ![AI](preview_ai_result.png) | ![공유](preview_share.png) | ![PRO](preview_pro.png) |
+
+---
+
+## v22.3 · 일정 안에서 도시 선택 + 장소에서 도시 자동 제안 (2026-12-05, `0.7.3`)
+
+사용자 요청: "현지시간을 적용하기위해서는 어디도시로 가는지를 정하고 일정짜야되지 않을까?" → 제안한 두 보완에 `"네네"`.
+
+v22.2에서 해외여행 현지 시간대(도시별 IANA 시간대)를 넣었지만, 목적지를 정하지 않고('미정'·빠른 시작) 일정을 만들면 현지 시간이 붙지 않았다. 이번에는 **일정을 만든 뒤에라도 도시를 정하고 바꾸는 길**과, **장소를 담다가 도시가 드러나면 제안하는 길**을 만들었다.
+
+| # | 더한 것 | 내용 |
+| --- | --- | --- |
+| 1 | 상단 목적지 줄이 버튼 | 일정 제목 아래 `📍 목적지 미정 ✏️` / `📍 일본 오사카 ✏️` 를 누르면 **목적지 선택 시트**. `TravelBar` 의 날씨·목적지 영역도 같은 시트를 연다 |
+| 2 | 목적지 선택 시트 (`DestinationPickerSheet`) | 미정 / 국내 / 해외 → 인기 칩 → 직접 입력(사전 검색) + 고른 도시의 **현지 시각·UTC·시차·통화·도착 공항 미리보기**. 저장하면 `destination`·`currency`·`exchange_rate`·`travel_mode`·`kind` 를 한 번에 갱신(해외 → 현지 통화·기본 환율·여행 모드·여행 종류, 국내 → KRW·카카오맵, 미정 → 목적지만 비움) |
+| 3 | 공용 컴포넌트로 추출 (`DestinationChooser`) | 새 일정 화면(NewPlanSheet)과 목적지 시트가 **같은 칩·검색 UI**를 쓴다(기존 `newplan-dest-*` test-id 유지) |
+| 4 | 새 일정 화면 '미정' 힌트 | 미정을 고르면 "도시를 고르면 현지 시간·지도·통화가 맞춰져요. 나중에 일정에서 바꿀 수도 있어요." 한 줄 |
+| 5 | **장소에서 도시 자동 제안** (`lib/destinationGuess.ts`) | 목적지가 비어 있는 일정에 **해외 장소**를 담으면 타임라인 위에 `📍 오사카 일정으로 보여요. 현지 시간·통화로 맞출까요?` + `[오사카로 맞추기]` + `[✕]` 한 줄. 1탭이면 목적지·현지 시간대·통화가 즉시 반영되고 토스트로 안내, `[✕]` 는 그 일정에서 그 도시 제안을 다시 띄우지 않는다(localStorage) |
+| 6 | 추정 규칙 | ① 좌표가 대한민국 밖이고 사전 도시 150km 이내면 그 도시 ② 주소 → 현지 주소 → 장소명 순서로 도시·나라·별칭 사전(`data/destinations.ts`) ③ 주소가 여럿 섞이면 **주소에 먼저 나오는** 이름(`firstDestinationInText`) — '일본 오사카시 주오구 도톤보리' → 오사카, '파리 에펠탑' → 파리, '미국 워싱턴주 시애틀'(좌표 동반) → 시애틀. **국내 장소에는 배너를 띄우지 않는다** |
+| 7 | 버전 | `0.7.3 (v22.3)` |
+
+- 검증: `scripts/v223-unit-entry.ts` **81/81**(주소·좌표·별칭·국내/해외 경계·다수결·닫기 기억·저장 패치·시간대 연동·샘플 장소 64곳 대조), `scripts/v223-check.mjs` 로컬 390×844 UI **50/50**.
+- 새 파일: `src/lib/destinationGuess.ts`, `src/components/plan/DestinationPickerSheet.tsx`, `src/components/plan/DestinationSuggestBar.tsx`, `src/components/plan/DestinationChooser.tsx`.
+- 대표 화면: `v223_01_empty_destination.png`, `v223_03_picker_bangkok.png`, `v223_04_applied_bangkok.png`, `v223_07_suggest_banner.png`, `v223_08_suggest_applied.png`.
+- 테스트 게스트 계정은 전부 삭제하고 보호 계정 `박성우`·`게스트(moa6e6744d)` 2개만 남겼다.
 
 ---
 

@@ -9,11 +9,10 @@ import { DRIVER_LANGS, setDriverLang, useTranslate } from '../lib/i18n';
 import { CURRENCY_RATES, type FlightCard, type Plan, type PlanKind } from '../types';
 import {
   findDestination,
-  popularDestinations,
-  searchDestinations,
   type DestinationScope,
   type TripDestination,
 } from '../data/destinations';
+import { DestinationChooser } from './plan/DestinationChooser';
 import { findAirport } from '../lib/airports';
 import { airportItemsForFlight, toNewPlanItem } from '../lib/airports';
 import { FLIGHT_PRESETS, guessAirline } from '../lib/flights';
@@ -176,11 +175,6 @@ export function NewPlanSheet({
     resolvedDest?.scope === 'overseas' || (destScope === 'overseas' && destinationValue.length > 0);
   const currencyCode = (resolvedDest?.currency ?? currencyForDestination(destinationValue)) || 'KRW';
   const driverLang = resolvedDest?.driverLang ?? (overseasDestination ? 'en' : 'ko');
-
-  const suggestions = useMemo(
-    () => (destQuery.trim().length >= 1 && !destInfo ? searchDestinations(destQuery, destScope === 'none' ? undefined : destScope) : []),
-    [destQuery, destScope, destInfo],
-  );
 
   const chooseDestination = (dest: TripDestination) => {
     setDestInfo(dest);
@@ -349,10 +343,6 @@ export function NewPlanSheet({
     }
   };
 
-  const chipBase =
-    'flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-1.5 text-[11.5px] font-semibold transition-colors';
-  const chipOn = 'border-brand bg-brand text-white';
-  const chipOff = 'border-[#E5E8EB] bg-white text-ink-soft active:bg-[#F7F8FA]';
   const driverLabel = DRIVER_LANGS.find((row) => row.code === driverLang)?.label ?? driverLang;
   const currencyMeta = CURRENCY_RATES[currencyCode];
 
@@ -556,95 +546,26 @@ export function NewPlanSheet({
             <span className="label">
               목적지 <span className="font-normal text-ink-faint">(선택)</span>
             </span>
-            <div className="flex gap-1.5" role="group" aria-label={tr('목적지 구분', 'Destination type')}>
-              {[
-                { value: 'none' as const, ko: '미정', en: 'Not set' },
-                { value: 'domestic' as const, ko: '국내', en: 'Korea' },
-                { value: 'overseas' as const, ko: '해외', en: 'Overseas' },
-              ].map((opt) => (
-                <button
-                  key={opt.value}
-                  type="button"
-                  data-testid={`newplan-dest-scope-${opt.value}`}
-                  aria-pressed={destScope === opt.value}
-                  onClick={() => {
-                    setDestScope(opt.value);
-                    clearDestination();
-                  }}
-                  className={`flex-1 rounded-xl border py-2 text-[12.5px] font-bold transition-colors ${
-                    destScope === opt.value
-                      ? 'border-brand bg-brand-50 text-brand'
-                      : 'border-[#E5E8EB] bg-white text-ink-mute active:bg-[#F7F8FA]'
-                  }`}
-                >
-                  {tr(opt.ko, opt.en)}
-                </button>
-              ))}
-            </div>
-
-            {destScope !== 'none' && (
-              <div className="mt-2 space-y-2">
-                <div className="no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-0.5" data-testid="newplan-dest-chips">
-                  {popularDestinations(destScope).map((dest) => {
-                    const on = destInfo?.id === dest.id;
-                    return (
-                      <button
-                        key={dest.id}
-                        type="button"
-                        data-testid={`newplan-dest-${dest.id}`}
-                        aria-pressed={on}
-                        onClick={() => (on ? clearDestination() : chooseDestination(dest))}
-                        className={`${chipBase} ${on ? chipOn : chipOff}`}
-                      >
-                        <span className="text-[12px]">{dest.flag}</span>
-                        {dest.city}
-                      </button>
-                    );
-                  })}
-                </div>
-
-                <div className="relative">
-                  <input
-                    className="input px-3 py-2.5 text-[13px]"
-                    placeholder={
-                      destScope === 'overseas'
-                        ? tr('나라·도시 직접 입력 (예: 다낭, 타이베이, 파리)', 'Type a country or city (e.g. Da Nang)')
-                        : tr('도시 직접 입력 (예: 여수, 전주)', 'Type a city (e.g. Yeosu)')
-                    }
-                    value={destQuery}
-                    maxLength={20}
-                    aria-label={tr('나라·도시 입력', 'Country or city')}
-                    data-testid="newplan-dest-input"
-                    onChange={(e) => {
-                      setDestQuery(e.target.value);
-                      setDestInfo(null);
-                    }}
-                  />
-                  {suggestions.length > 0 && (
-                    <div className="mt-1.5 space-y-1 rounded-xl border border-[#E9EDF2] bg-white p-1 shadow-card" data-testid="newplan-dest-suggest">
-                      {suggestions.map((dest) => (
-                        <button
-                          key={dest.id}
-                          type="button"
-                          data-testid={`newplan-dest-suggest-${dest.id}`}
-                          onClick={() => chooseDestination(dest)}
-                          className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left active:bg-[#F7F8FA]"
-                        >
-                          <span className="text-[14px]">{dest.flag}</span>
-                          <span className="min-w-0 flex-1">
-                            <span className="block text-[12.5px] font-bold text-ink">{dest.city}</span>
-                            <span className="block text-[10.5px] text-ink-mute">
-                              {dest.country} · {dest.currency}
-                            </span>
-                          </span>
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </div>
-            )}
-
+            <DestinationChooser
+              scope={destScope}
+              onScope={(next) => {
+                setDestScope(next);
+                clearDestination();
+              }}
+              value={destInfo}
+              onChoose={chooseDestination}
+              onClear={clearDestination}
+              query={destQuery}
+              onQuery={(next) => {
+                setDestQuery(next);
+                setDestInfo(null);
+              }}
+              testIdPrefix="newplan-dest"
+              noneHint={tr(
+                '도시를 고르면 현지 시간·지도·통화가 맞춰져요. 나중에 일정에서 바꿀 수도 있어요.',
+                'Pick a city to line up local time, map and currency — you can change it later.',
+              )}
+            />
             {destinationValue.length > 0 && (
               <div
                 className="mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 rounded-xl bg-[#F4F9FF] px-3 py-2 text-[11.5px] font-semibold text-[#1B6BE8]"

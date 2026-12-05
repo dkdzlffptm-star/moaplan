@@ -1,0 +1,323 @@
+{
+ "base": "http://127.0.0.1:4223",
+ "total": 50,
+ "passed": 50,
+ "failed": 0,
+ "shots": [
+  "/workspace/work/moaplan/v223_01_empty_destination.png",
+  "/workspace/work/moaplan/v223_02_picker_open.png",
+  "/workspace/work/moaplan/v223_03_picker_bangkok.png",
+  "/workspace/work/moaplan/v223_04_applied_bangkok.png",
+  "/workspace/work/moaplan/v223_05_changed_paris.png",
+  "/workspace/work/moaplan/v223_06_cleared.png",
+  "/workspace/work/moaplan/v223_07_suggest_banner.png",
+  "/workspace/work/moaplan/v223_08_suggest_applied.png",
+  "/workspace/work/moaplan/v223_09_domestic_no_banner.png",
+  "/workspace/work/moaplan/v223_10_newplan_hint.png",
+  "/workspace/work/moaplan/v223_11_newplan_hawaii.png",
+  "/workspace/work/moaplan/v223_12_picker_quality.png"
+ ],
+ "consoleErrors": [],
+ "results": [
+  {
+   "area": "계정",
+   "name": "게스트 A 로그인·프로필 저장",
+   "ok": true,
+   "detail": "도시A793067/ds793067"
+  },
+  {
+   "area": "미정 일정",
+   "name": "빠른 시작으로 목적지 없는 일정 생성",
+   "ok": true,
+   "detail": "http://127.0.0.1:4223/#/plan/55c00e97-7f15-4a1a-ab45-0f092f3b06d8"
+  },
+  {
+   "area": "미정 일정",
+   "name": "목적지가 비어 있음",
+   "ok": true,
+   "detail": "dest="
+  },
+  {
+   "area": "미정 일정",
+   "name": "상단 목적지 줄이 탭 가능한 버튼",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "area": "미정 일정",
+   "name": "미정 문구 표시",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "area": "미정 일정",
+   "name": "현지 시각 배지 없음",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "area": "도시 선택 시트",
+   "name": "시트가 열림",
+   "ok": true,
+   "detail": "destpicker=1 · dialog=1"
+  },
+  {
+   "area": "도시 선택 시트",
+   "name": "지금 목적지 = 미정",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "area": "도시 선택 시트",
+   "name": "해외 인기 칩 노출",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "area": "도시 선택 시트",
+   "name": "방콕 미리보기(현지 시각·UTC+7)",
+   "ok": true,
+   "detail": "🇹🇭 방콕 ฿ THB 도착 공항 BKK 현지 08:56 UTC+7 · 한국보다 2시간 느림"
+  },
+  {
+   "area": "도시 선택 시트",
+   "name": "미리보기에 통화 THB",
+   "ok": true,
+   "detail": "🇹🇭 방콕 ฿ THB 도착 공항 BKK 현지 08:56 UTC+7 · 한국보다 2시간 느림"
+  },
+  {
+   "area": "적용",
+   "name": "목적지가 태국 방콕으로 저장",
+   "ok": true,
+   "detail": "dest=태국 방콕"
+  },
+  {
+   "area": "적용",
+   "name": "통화가 THB 로 바뀜",
+   "ok": true,
+   "detail": "currency=THB"
+  },
+  {
+   "area": "적용",
+   "name": "현지 시각 배지 즉시 표시",
+   "ok": true,
+   "detail": "방콕 현지 08:56 · 한국보다 2시간 느림"
+  },
+  {
+   "area": "적용",
+   "name": "배지에 방콕 현지 시각",
+   "ok": true,
+   "detail": "방콕 현지 08:56 · 한국보다 2시간 느림 · BKK 08:56"
+  },
+  {
+   "area": "적용",
+   "name": "배지에 시차(한국보다 2시간 느림)",
+   "ok": true,
+   "detail": "방콕 현지 08:56 · 한국보다 2시간 느림"
+  },
+  {
+   "area": "적용",
+   "name": "환율 바에 THB 표시",
+   "ok": true,
+   "detail": "오늘의 일정 12.5 (토) · 당일 태국 방콕 · 내 일정 지금 상태 여행 모드 방콕 현지 08:56 · 한국보다 2시간 느림 ☁️ 29° 흐림 방콕 ฿ 1 THB = 39원 전체 1일 한눈에 Day 1 오늘 · 0 일괄 장소 0곳 남은 예산 15만원 이 날은 아직 일정이 없어요 장소"
+  },
+  {
+   "area": "도시 변경",
+   "name": "파리 검색 결과 선택",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "area": "도시 변경",
+   "name": "목적지 프랑스 파리",
+   "ok": true,
+   "detail": "dest=프랑스 파리"
+  },
+  {
+   "area": "도시 변경",
+   "name": "통화 EUR",
+   "ok": true,
+   "detail": "currency=EUR"
+  },
+  {
+   "area": "도시 변경",
+   "name": "배지가 파리 현지 시각",
+   "ok": true,
+   "detail": "파리 현지 02:56 · 한국보다 8시간 느림 · PAR 02:57"
+  },
+  {
+   "area": "도시 변경",
+   "name": "배지에 시차(한국보다 8시간 느림)",
+   "ok": true,
+   "detail": "파리 현지 02:56 · 한국보다 8시간 느림"
+  },
+  {
+   "area": "미정 복귀",
+   "name": "되돌리기 버튼 노출",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "area": "미정 복귀",
+   "name": "목적지가 다시 미정",
+   "ok": true,
+   "detail": "dest="
+  },
+  {
+   "area": "미정 복귀",
+   "name": "현지 시각 배지 사라짐",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "area": "자동 제안",
+   "name": "목적지 미정 일정 생성",
+   "ok": true,
+   "detail": "dest="
+  },
+  {
+   "area": "자동 제안",
+   "name": "해외 장소(도톤보리) 추가",
+   "ok": true,
+   "detail": "결과 6건"
+  },
+  {
+   "area": "자동 제안",
+   "name": "제안 배너 표시",
+   "ok": true,
+   "detail": "📍 오사카 일정으로 보여요. 현지 시간·통화로 맞출까요? 오사카로 맞추기"
+  },
+  {
+   "area": "자동 제안",
+   "name": "배너에 오사카 안내",
+   "ok": true,
+   "detail": "📍 오사카 일정으로 보여요. 현지 시간·통화로 맞출까요? 오사카로 맞추기"
+  },
+  {
+   "area": "자동 제안",
+   "name": "배너에 1탭 적용 버튼",
+   "ok": true,
+   "detail": "📍 오사카 일정으로 보여요. 현지 시간·통화로 맞출까요? 오사카로 맞추기"
+  },
+  {
+   "area": "자동 제안",
+   "name": "1탭 적용 후 목적지 일본 오사카",
+   "ok": true,
+   "detail": "dest=일본 오사카"
+  },
+  {
+   "area": "자동 제안",
+   "name": "통화 JPY",
+   "ok": true,
+   "detail": "currency=JPY"
+  },
+  {
+   "area": "자동 제안",
+   "name": "배너가 사라짐",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "area": "자동 제안",
+   "name": "현지 시각 배지(오사카 현지 시각·한국과 같은 시간)",
+   "ok": true,
+   "detail": "오사카 현지 10:57 · 한국과 같은 시간 · JST 10:57"
+  },
+  {
+   "area": "닫기 기억",
+   "name": "목적지 미정 일정 생성",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "area": "닫기 기억",
+   "name": "방콕 장소로 제안 배너",
+   "ok": true,
+   "detail": "📍 방콕 일정으로 보여요. 현지 시간·통화로 맞출까요? 방콕으로 맞추기"
+  },
+  {
+   "area": "닫기 기억",
+   "name": "닫으면 즉시 사라짐",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "area": "닫기 기억",
+   "name": "새로 열어도 다시 뜨지 않음",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "area": "닫기 기억",
+   "name": "목적지는 여전히 미정",
+   "ok": true,
+   "detail": "dest="
+  },
+  {
+   "area": "국내 장소",
+   "name": "목적지 미정 일정 생성",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "area": "국내 장소",
+   "name": "국내 장소 추가",
+   "ok": true,
+   "detail": "결과 6건"
+  },
+  {
+   "area": "국내 장소",
+   "name": "국내 장소에는 제안 배너 없음",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "area": "국내 장소",
+   "name": "목적지는 미정 그대로",
+   "ok": true,
+   "detail": "dest="
+  },
+  {
+   "area": "새 일정",
+   "name": "미정 선택 시 한 줄 힌트",
+   "ok": true,
+   "detail": "도시를 고르면 현지 시간·지도·통화가 맞춰져요. 나중에 일정에서 바꿀 수도 있어요."
+  },
+  {
+   "area": "새 일정",
+   "name": "검색으로 하와이 선택",
+   "ok": true,
+   "detail": "🇺🇸 미국 하와이 · $ USD · 기사님 화면 English 지우기"
+  },
+  {
+   "area": "새 일정",
+   "name": "해외 목적지로 만든 일정이 열림",
+   "ok": true,
+   "detail": "dest=미국 하와이"
+  },
+  {
+   "area": "새 일정",
+   "name": "하와이 현지 시각 배지",
+   "ok": true,
+   "detail": "하와이 현지 15:58 12.4 (금) · 한국보다 19시간 느림 · HST 15:58"
+  },
+  {
+   "area": "품질",
+   "name": "도시 선택 시트에서 가로 스크롤 없음",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "area": "품질",
+   "name": "콘솔 치명 오류 0건",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "area": "정리",
+   "name": "테스트 게스트 계정 삭제",
+   "ok": true,
+   "detail": "204"
+  }
+ ]
+}

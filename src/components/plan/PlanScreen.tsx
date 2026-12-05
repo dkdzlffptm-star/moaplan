@@ -38,6 +38,8 @@ import { PlaceSheet } from './PlaceSheet';
 import { MemoSheet } from './MemoSheet';
 import { ItemCommentSheet } from './ItemCommentSheet';
 import { TravelBar } from './TravelBar';
+import { DestinationPickerSheet } from './DestinationPickerSheet';
+import { DestinationSuggestBar } from './DestinationSuggestBar';
 import { BulkReorderSheet } from './BulkReorderSheet';
 import { FlightSheet } from './FlightCards';
 import { PinnedSheet } from './FlightCards';
@@ -54,6 +56,13 @@ import { OfflinePackView } from './OfflinePackView';
 import { MapPickerSheet } from '../map/MapPickerSheet';
 import { ItemMapSheet } from '../map/ItemMapSheet';
 import { destinationOverseas } from '../../lib/mapScope';
+import type { TripDestination } from '../../data/destinations';
+import {
+  destinationPatch,
+  dismissSuggestion,
+  shouldSuggestDestination,
+  type DestinationGuess,
+} from '../../lib/destinationGuess';
 import { searchOsm } from '../../lib/geocode';
 import { Sheet } from '../ui/Sheet';
 import { Modal } from '../ui/Modal';
@@ -86,7 +95,7 @@ import {
   saveOfflinePack,
   type OfflinePack,
 } from '../../lib/offlinePack';
-import { getLang, t, useLang, useTranslate } from '../../lib/i18n';
+import { getLang, setDriverLang, t, useLang, useTranslate } from '../../lib/i18n';
 import { GUEST_TO_LIVE, liveStatusOf, nextLiveState, type LivePerson } from '../../lib/liveStatus';
 import { isGroupSize, toRosterPeople } from '../../lib/group';
 import type {
@@ -210,6 +219,11 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [leaveOpen, setLeaveOpen] = useState(false);
   const [placeOpen, setPlaceOpen] = useState(false);
+  /** 일정 안에서 목적지(도시)를 고르고 바꾸는 시트 */
+  const [destPickerOpen, setDestPickerOpen] = useState(false);
+  /** '미정' 일정에 해외 장소를 담았을 때의 도시 제안 — 닫으면 이 일정에서는 다시 뜨지 않는다 */
+  const [destSuggestClosed, setDestSuggestClosed] = useState(false);
+  const [destSuggestApplying, setDestSuggestApplying] = useState(false);
   /** 빈 일정 한 번에 채우기 — AI 코스 / 인기 공개 코스 */
   const [aiFillOpen, setAiFillOpen] = useState(false);
   const [courseFillOpen, setCourseFillOpen] = useState(false);
@@ -583,6 +597,41 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
       toast.show(error instanceof Error ? error.message : '저장하지 못했어요.', 'error');
     }
   };
+
+  /**
+   * 목적지(도시) 확정 — 목적지·통화·환율·지도 범위·현지 시간대를 한 번에 바꾼다.
+   * '미정' 일정의 장소 제안 배너와 목적지 선택 시트가 같은 길을 쓴다.
+   */
+  const applyDestination = async (dest: TripDestination | null, fromSuggestion = false) => {
+    if (!plan) return;
+    setDestSuggestApplying(true);
+    try {
+      const updated = await db.updatePlan(plan.id, destinationPatch(dest));
+      setPlan(updated);
+      if (dest?.scope === 'overseas') setDriverLang(dest.driverLang);
+      if (dest) dismissSuggestion(plan.id, dest.id);
+      toast.show(
+        dest
+          ? tr(
+              `${dest.city} 일정으로 맞췄어요 · 현지 시각·통화로 표시돼요.`,
+              `Matched to ${dest.cityEn} · times and currency now follow the destination.`,
+            )
+          : tr('목적지를 미정으로 되돌렸어요.', 'Destination cleared.'),
+        'success',
+      );
+      if (fromSuggestion) setDestSuggestClosed(true);
+    } catch (error) {
+      toast.show(error instanceof Error ? error.message : tr('저장하지 못했어요.', "Couldn't save."), 'error');
+    } finally {
+      setDestSuggestApplying(false);
+    }
+  };
+
+  /** 목적지가 비어 있는 일정에 해외 장소를 담았을 때의 1줄 제안 — 편집할 수 있는 일정에서만(미리보기 제외). */
+  const destSuggestion = useMemo<DestinationGuess | null>(() => {
+    if (destSuggestClosed || plan?.is_preview) return null;
+    return shouldSuggestDestination(plan, items);
+  }, [destSuggestClosed, plan, items]);
 
   /**
    * 항공편 카드 저장 — 새로 추가된 항공편이면 출발·도착 공항 일정을 타임라인에 자동으로 넣는다.
@@ -1611,8 +1660,20 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
 
         <div className="mt-0.5 flex items-center justify-between gap-1.5 px-2" data-plan-destination={plan.destination} data-plan-currency={plan.currency}>
           <span className="flex min-w-0 flex-1 items-center gap-1 text-[11px] font-medium text-ink-mute">
-            <MapPin size={11} className="shrink-0" />
-            <span className="truncate">{plan.destination || t('plan.destEmpty')}</span>
+            {/* 목적지 줄을 누르면 언제든 도시를 고르고 바꾼다 — 현지 시간·통화도 함께 맞춰진다. */}
+            <button
+              type="button"
+              onClick={() => setDestPickerOpen(true)}
+              data-testid="plan-destination-open"
+              aria-label={tr('목적지 선택·변경', 'Choose or change destination')}
+              className="flex min-w-0 items-center gap-1 rounded-lg py-[3px] pr-1 text-left active:bg-[#F2F6FC]"
+            >
+              <MapPin size={11} className="shrink-0" />
+              <span className={`truncate ${plan.destination ? '' : 'font-bold text-brand'}`}>
+                {plan.destination || t('plan.destEmpty')}
+              </span>
+              <Pencil size={10} className="shrink-0 text-ink-faint" />
+            </button>
             <span className="text-ink-faint">·</span>
             <span
               className={`shrink-0 whitespace-nowrap font-bold ${
@@ -1670,9 +1731,24 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
         )}
       </header>
 
+      {/* 목적지가 비어 있는 일정에 해외 장소를 담았을 때: 한 줄로 도시를 제안한다(1탭 적용·닫기). */}
+      {destSuggestion && (
+        <div className="pt-1.5">
+          <DestinationSuggestBar
+            dest={destSuggestion.dest}
+            applying={destSuggestApplying}
+            onApply={() => void applyDestination(destSuggestion.dest, true)}
+            onDismiss={() => {
+              dismissSuggestion(plan.id, destSuggestion.dest.id);
+              setDestSuggestClosed(true);
+            }}
+          />
+        </div>
+      )}
+
       {plan.travel_mode && (
         <div className="pt-2">
-          <TravelBar plan={plan} onChanged={setPlan} />
+          <TravelBar plan={plan} onChanged={setPlan} onPickDestination={() => setDestPickerOpen(true)} />
         </div>
       )}
 
@@ -1862,6 +1938,13 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
         onPostNotice={postNotice}
         onDeleteNotice={removeNotice}
         onToggleCheck={toggleNoticeCheck}
+      />
+
+      <DestinationPickerSheet
+        open={destPickerOpen}
+        plan={plan}
+        onClose={() => setDestPickerOpen(false)}
+        onSaved={(updated) => setPlan(updated)}
       />
 
       <PlaceSheet

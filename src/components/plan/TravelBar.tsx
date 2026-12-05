@@ -7,7 +7,16 @@ import { fetchWeather, type WeatherInfo } from '../../lib/weather';
 import { CURRENCY_RATES, type Plan } from '../../types';
 import { dataText, useTranslate } from '../../lib/i18n';
 
-export function TravelBar({ plan, onChanged }: { plan: Plan; onChanged: (plan: Plan) => void }) {
+export function TravelBar({
+  plan,
+  onChanged,
+  onPickDestination,
+}: {
+  plan: Plan;
+  onChanged: (plan: Plan) => void;
+  /** 목적지/날씨 영역을 눌렀을 때 — 일정 안에서 도시를 고르는 시트를 연다 */
+  onPickDestination?: () => void;
+}) {
   const tr = useTranslate();
   const toast = useToast();
   const [weather, setWeather] = useState<WeatherInfo | null>(null);
@@ -73,23 +82,30 @@ export function TravelBar({ plan, onChanged }: { plan: Plan; onChanged: (plan: P
   return (
     <>
       <div className="mx-4 mb-1.5 flex items-center gap-2 rounded-2xl bg-white px-3 py-1.5 shadow-card">
-        <span className="flex items-center gap-1 text-[12.5px]">
+        <button
+          type="button"
+          onClick={onPickDestination}
+          disabled={!onPickDestination}
+          aria-label={tr('목적지 선택·변경', 'Choose or change destination')}
+          data-testid="travelbar-destination"
+          className="flex min-w-0 items-center gap-1 text-[12.5px] text-left disabled:cursor-default"
+        >
           {weather ? (
             <>
-              <span className="text-[16px]">{weather.emoji}</span>
-              <span className="font-extrabold text-ink">{weather.temp}°</span>
-              <span className="text-ink-soft">{dataText(weather.text)}</span>
-              <span className="text-[10.5px] text-ink-faint">{dataText(weather.location)}</span>
+              <span className="shrink-0 text-[16px]">{weather.emoji}</span>
+              <span className="shrink-0 font-extrabold text-ink">{weather.temp}°</span>
+              <span className="truncate text-ink-soft">{dataText(weather.text)}</span>
+              <span className="shrink-0 text-[10.5px] text-ink-faint">{dataText(weather.location)}</span>
             </>
           ) : (
             <>
-              <CloudSun size={15} className="text-ink-faint" />
-              <span className="text-ink-mute">
+              <CloudSun size={15} className="shrink-0 text-ink-faint" />
+              <span className="truncate text-ink-mute">
                 {loading ? tr('날씨 불러오는 중…', 'Loading weather…') : plan.destination || tr('목적지 미설정', 'No destination')}
               </span>
             </>
           )}
-        </span>
+        </button>
 
         <span className="ml-auto h-6 w-px bg-[#EEF1F5]" />
 

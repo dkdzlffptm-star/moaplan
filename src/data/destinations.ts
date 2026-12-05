@@ -419,6 +419,31 @@ export function findDestination(text?: string | null): TripDestination | null {
   return null;
 }
 
+/**
+ * 주소처럼 **여러 지역 이름이 섞인 글**에서 도시를 고를 때: 주소에 먼저 나오는 곳을 쓴다
+ * (주소는 나라 → 주/도 → 도시 → 거리 순이라, 뒤에 오는 이름은 상호·거리명일 때가 많다).
+ * 긴 이름 우선(findDestination)과 달리 '미국 워싱턴주 시애틀'처럼 같은 길이의 이름이
+ * 겹치는 글에서도 순서대로 고른다. 나라 이름만 있는 글은 findDestination에 맡긴다.
+ */
+export function firstDestinationInText(text?: string | null): TripDestination | null {
+  const raw = (text ?? '').trim();
+  if (!raw) return null;
+  const hay = normalize(raw);
+  const haySpaced = raw.toLowerCase().replace(/\s+/g, ' ');
+  let best: { dest: TripDestination; index: number } | null = null;
+  for (const row of LOOKUP) {
+    if (row.countryOnly) continue;
+    const asciiShort = /^[a-z0-9]+$/.test(row.key) && row.key.length <= 3;
+    const matches = asciiShort
+      ? new RegExp(`(^|[^a-z0-9])${row.key}([^a-z0-9]|$)`).test(haySpaced)
+      : hay.includes(row.key);
+    if (!matches) continue;
+    const index = hay.lastIndexOf(row.key);
+    if (!best || index < best.index) best = { dest: row.dest, index };
+  }
+  return best?.dest ?? findDestination(raw);
+}
+
 /** 목적지의 지도 중심 — 모르면 null(부르는 쪽이 서울로 떨어뜨린다). */
 export function destinationCenter(text?: string | null): { lat: number; lng: number; zoom: number } | null {
   const dest = findDestination(text);

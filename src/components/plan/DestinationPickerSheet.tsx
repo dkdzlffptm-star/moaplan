@@ -1,0 +1,206 @@
+import { useEffect, useState } from 'react';
+import { Clock, MapPin, RotateCcw } from 'lucide-react';
+import { Sheet } from '../ui/Sheet';
+import { useToast } from '../ui/Toast';
+import { db } from '../../services/db';
+import { findDestination, type TripDestination } from '../../data/destinations';
+import { destinationPatch, withRo } from '../../lib/destinationGuess';
+import { setDriverLang, useTranslate } from '../../lib/i18n';
+import { localTimeHHMM, offsetDiffLabel, utcOffsetLabel, isValidTimeZone } from '../../lib/timezone';
+import { useLocalClock } from '../../hooks/useLocalClock';
+import { CURRENCY_RATES, type Plan } from '../../types';
+import { DestinationChooser, type DestinationScopeChoice } from './DestinationChooser';
+
+/**
+ * 일정 안에서 목적지(나라·도시)를 고르고 바꾸는 시트.
+ *
+ * 일정은 이미 만들었는데 목적지를 '미정'으로 두었거나, 다른 도시로 옮기고 싶을 때 쓴다.
+ * 저장하면 목적지·통화·환율·지도 범위·현지 시간대가 한 번에 바뀐다(현지 시각 배지·Day·지금 판정 포함).
+ */
+export function DestinationPickerSheet({
+  open,
+  plan,
+  onClose,
+  onSaved,
+}: {
+  open: boolean;
+  plan: Plan;
+  onClose: () => void;
+  onSaved: (plan: Plan) => void;
+}) {
+  const tr = useTranslate();
+  const toast = useToast();
+  const clock = useLocalClock(30_000);
+  const [scope, setScope] = useState<DestinationScopeChoice>('none');
+  const [chosen, setChosen] = useState<TripDestination | null>(null);
+  const [query, setQuery] = useState('');
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    const known = findDestination(plan.destination);
+    setChosen(known);
+    setScope(known ? known.scope : plan.destination.trim() ? 'overseas' : 'none');
+    setQuery('');
+  }, [open, plan.destination]);
+
+  const choose = (dest: TripDestination) => {
+    setChosen(dest);
+    setScope(dest.scope);
+    setQuery('');
+  };
+
+  const save = async (dest: TripDestination | null) => {
+    if (saving) return;
+    setSaving(true);
+    try {
+      const updated = await db.updatePlan(plan.id, destinationPatch(dest));
+      // 기사님께 보여주기 화면의 기본 현지어도 목적지에 맞춰 둔다(일본 → 日本語).
+      if (dest?.scope === 'overseas') setDriverLang(dest.driverLang);
+      onSaved(updated);
+      toast.show(
+        dest
+          ? tr(
+              `목적지를 ${withRo(dest.city)} 맞췄어요 · 현지 시간·통화도 함께 바뀌어요.`,
+              `Destination set to ${dest.city} · local time and currency updated.`,
+            )
+          : tr('목적지를 미정으로 되돌렸어요.', 'Destination cleared.'),
+        'success',
+      );
+      onClose();
+    } catch (error) {
+      toast.show(error instanceof Error ? error.message : tr('저장하지 못했어요.', "Couldn't save."), 'error');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const currencyMeta = chosen ? CURRENCY_RATES[chosen.currency] : null;
+  const tz = chosen?.tz ?? (chosen?.scope === 'overseas' ? '' : 'Asia/Seoul');
+  /** 지금 저장돼 있는 목적지 — 아래 미리보기는 아직 저장 전에 고른 도시다. */
+  const currentDest = findDestination(plan.destination);
+
+  return (
+    <Sheet
+      open={open}
+      onClose={onClose}
+      title={tr('목적지 선택', 'Choose destination')}
+      subtitle={tr(
+        '도시를 고르면 현지 시간·지도·통화가 함께 맞춰져요.',
+        'Pick a city and the local time, map and currency follow.',
+      )}
+      footer={
+        <div className="space-y-1.5">
+          <button
+            type="button"
+            className="btn-primary w-full"
+            disabled={saving || !chosen}
+            onClick={() => void save(chosen)}
+            data-testid="destpicker-submit"
+          >
+            <MapPin size={15} />{' '}
+            {chosen ? tr(`${withRo(chosen.city)} 설정`, `Set ${chosen.cityEn}`) : tr('도시 선택', 'Choose a city')}
+          </button>
+          {plan.destination.trim() && (
+            <button
+              type="button"
+              className="w-full rounded-xl py-2.5 text-[12.5px] font-bold text-ink-mute active:bg-[#F7F8FA]"
+              disabled={saving}
+              onClick={() => void save(null)}
+              data-testid="destpicker-clear"
+            >
+              <RotateCcw size={13} className="mr-1 inline" />
+              {tr('목적지 미정으로 되돌리기', 'Clear destination')}
+            </button>
+          )}
+        </div>
+      }
+    >
+      <div className="space-y-3 pb-2">
+        <div
+          className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 rounded-xl bg-[#F7F8FA] px-3 py-2 text-[11.5px] font-semibold text-ink-soft"
+          data-testid="destpicker-current"
+        >
+          <span className="text-[10px] font-extrabold text-ink-faint">{tr('지금 목적지', 'Current')}</span>
+          <span className="text-ink">
+            {currentDest ? `${currentDest.flag} ${currentDest.label}` : plan.destination.trim() ? `📍 ${plan.destination}` : tr('미정', 'Not set')}
+          </span>
+          <span className="text-ink-faint">·</span>
+          <span>{plan.currency}</span>
+        </div>
+
+        <DestinationChooser
+          scope={scope}
+          onScope={(next) => {
+            setScope(next);
+            setChosen(null);
+            setQuery('');
+          }}
+          value={chosen}
+          onChoose={choose}
+          onClear={() => {
+            setChosen(null);
+            setQuery('');
+          }}
+          query={query}
+          onQuery={(next) => {
+            setQuery(next);
+            setChosen(null);
+          }}
+          testIdPrefix="destpicker"
+          placeholder={{
+            domestic: tr('도시 직접 입력 (예: 여수, 전주)', 'Type a city (e.g. Yeosu)'),
+            overseas: tr('나라·도시 직접 입력 (예: 다낭, 타이베이, 파리)', 'Type a country or city (e.g. Da Nang)'),
+          }}
+          noneHint={tr(
+            '도시를 고르면 현지 시간·지도·통화가 맞춰져요.',
+            'Pick a city to line up local time, map and currency.',
+          )}
+        />
+
+        {chosen && (
+          <div
+            className="rounded-2xl border border-[#DCE9FF] bg-[#F4F9FF] px-3 py-2.5 text-[11.5px] leading-relaxed text-[#1B6BE8]"
+            data-testid="destpicker-preview"
+          >
+            <p className="flex flex-wrap items-center gap-x-1.5">
+              <span className="shrink-0 text-[13px] text-ink">{chosen.flag}</span>
+              <span className="font-extrabold">{chosen.city}</span>
+              {currencyMeta && (
+                <span className="font-semibold">
+                  {currencyMeta.symbol} {chosen.currency}
+                </span>
+              )}
+              {chosen.airport && (
+                <span className="text-[#1B6BE8]/70">
+                  {tr('도착 공항', 'Arrival')} {chosen.airport}
+                </span>
+              )}
+            </p>
+            {chosen.scope === 'overseas' && isValidTimeZone(tz) ? (
+              <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 font-semibold">
+                <Clock size={11} className="shrink-0" />
+                <span>
+                  {tr('현지', 'Local')} {localTimeHHMM(tz, clock)}
+                </span>
+                <span className="text-[#1B6BE8]/70">{utcOffsetLabel(tz, clock)}</span>
+                <span className="text-[#1B6BE8]/70">· {offsetDiffLabel(tz, 'ko', clock)}</span>
+              </p>
+            ) : (
+              <p className="mt-0.5 font-semibold text-[#1B6BE8]/80">
+                {tr('국내 일정 · 카카오맵과 원화로 표시돼요.', 'Domestic plan · Kakao map and KRW.')}
+              </p>
+            )}
+          </div>
+        )}
+
+        <p className="text-[10.5px] leading-relaxed text-ink-faint">
+          {tr(
+            '해외 도시를 고르면 타임라인의 시간은 그 도시 현지 시각으로 읽혀요. 장소를 담다가 목적지가 정해지면 자동으로 제안해 드려요.',
+            'Times on the timeline are read in the destination’s local timezone. If you add an overseas place with no destination set, we offer to match it.',
+          )}
+        </p>
+      </div>
+    </Sheet>
+  );
+}
