@@ -13,6 +13,7 @@ import {
   type TripDestination,
 } from '../data/destinations';
 import { DestinationChooser } from './plan/DestinationChooser';
+import { destinationMetaOf } from '../data/dynamicDestinations';
 import { findAirport } from '../lib/airports';
 import { airportItemsForFlight, toNewPlanItem } from '../lib/airports';
 import { FLIGHT_PRESETS, guessAirline } from '../lib/flights';
@@ -260,6 +261,8 @@ export function NewPlanSheet({
         start_date: start,
         end_date: end,
         destination: destinationValue,
+        // 전 세계 검색으로 고른 도시는 좌표·확정 시간대를 일정에 함께 남긴다.
+        destination_meta: resolvedDest ? destinationMetaOf(resolvedDest) : null,
         memo,
         currency: currencyCode,
         travel_mode: overseasDestination ? true : kind === 'travel' && currencyCode !== 'KRW',

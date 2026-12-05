@@ -19,6 +19,7 @@ import type {
 } from '../types';
 import { asciiSlugBase, slugifyAscii } from '../lib/format';
 import { currencyForDestination, rateForCurrency } from '../lib/planCurrency';
+import { rememberFromMeta } from '../data/dynamicDestinations';
 import { todayISO } from '../lib/date';
 import { normalizePolls } from '../lib/polls';
 import { liveStatusOf, withLiveStatus } from '../lib/liveStatus';
@@ -144,6 +145,9 @@ function mapMember(row: Record<string, unknown>, meId: string | null): Member {
 
 function normalizePlanRow(row: Record<string, unknown>): Plan {
   const plan = row as unknown as Plan;
+  // 전 세계 검색으로 고른 도시는 좌표·확정 시간대를 일정에 들고 다닌다.
+  // 불러올 때 기기 기억(localStorage)에 심어 두면, 목적지 문자열만 보는 기존 코드가 그대로 동작한다.
+  if (plan.destination_meta?.city) rememberFromMeta(plan.destination_meta);
   return {
     ...plan,
     budget_krw: typeof plan.budget_krw === 'number' ? plan.budget_krw : 0,
@@ -271,6 +275,7 @@ async function insertPlanCopy(source: Plan, sourceItems: PlanItem[], authorLabel
       start_date: source.start_date,
       end_date: source.end_date,
       destination: source.destination,
+      destination_meta: source.destination_meta ?? null,
       memo: source.memo,
       emoji: source.emoji,
       share_slug: slugifyAscii(source.title, 'plan'),
@@ -442,6 +447,7 @@ export const supabaseBackend: Backend = {
         start_date: input.start_date,
         end_date: end,
         destination: input.destination ?? '',
+        destination_meta: input.destination_meta ?? null,
         memo: input.memo ?? '',
         emoji: input.emoji || (input.kind === 'travel' ? '✈️' : '📅'),
         share_slug: slugifyAscii(input.title || 'plan', 'plan'),

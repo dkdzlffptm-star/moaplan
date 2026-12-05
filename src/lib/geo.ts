@@ -1,4 +1,5 @@
 import type { PlanItem } from '../types';
+import { destinationCenter } from '../data/destinations';
 
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
 
@@ -29,10 +30,13 @@ export function isClosedOnDay(startDate: string, dayIndex: number, closedDay: st
 /** 좌표가 비어 있는 항목에 목적지 기반 추정 좌표를 채운다. */
 export function coordOf(plan: { destination: string }, item: PlanItem, index: number): [number, number] {
   if (typeof item.lat === 'number' && typeof item.lng === 'number') return [item.lat, item.lng];
+  // 목적지(사전 도시·전 세계 검색으로 고른 도시 포함)의 좌표를 기준으로 조금씩 떨어뜨려 둔다.
+  const base = destinationCenter(plan.destination);
   const isOsaka = (plan.destination || '').includes('오사카');
-  const baseLat = isOsaka ? 34.66855 : 37.54444;
-  const baseLng = isOsaka ? 135.50272 : 127.05611;
-  const offset = (index + 1) * 0.0022;
+  const baseLat = base?.lat ?? (isOsaka ? 34.66855 : 37.54444);
+  const baseLng = base?.lng ?? (isOsaka ? 135.50272 : 127.05611);
+  const scale = base ? 0.004 : 0.0022;
+  const offset = (index + 1) * scale;
   return [
     baseLat + offset * (index % 2 === 0 ? 1 : -0.6),
     baseLng + offset * (index % 2 === 0 ? 0.7 : -1),

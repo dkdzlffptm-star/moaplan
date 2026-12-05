@@ -163,12 +163,37 @@ export interface PlanPhoto {
   created_at: string;
 }
 
+/** 여행 패스·포토북 등에서 쓰는 바우처 */
 export interface Voucher {
   code: string;
   note: string;
   img: string;
   /** 현장에서 사용 완료로 체크했는지 */
   used?: boolean;
+}
+
+/** 사전에 없는(전 세계 검색으로 고른) 목적지의 좌표·시간대·국가 정보 — 일정에 함께 저장한다. */
+export interface DestinationMeta {
+  /** 한국어 도시명 (예: 코론) */
+  city: string;
+  /** 영문·현지어 도시명 (예: Coron) */
+  cityEn: string;
+  /** 한국어 나라명 (예: 필리핀) */
+  country: string;
+  /** 영문 나라명 (예: Philippines) */
+  countryEn: string;
+  /** ISO2 국가 코드 (예: PH) */
+  cc: string;
+  flag: string;
+  lat: number;
+  lng: number;
+  /** 좌표로 확정한 현지 시간대(IANA) — 예: 아시아/마닐라 */
+  tz: string;
+  currency: string;
+  zoom?: number;
+  driverLang?: string;
+  /** 전 세계 검색에서 고른 도시인가(사전 도시는 비운다) */
+  dynamic?: boolean;
 }
 
 export interface Plan {
@@ -179,6 +204,12 @@ export interface Plan {
   start_date: string; // YYYY-MM-DD
   end_date: string; // YYYY-MM-DD
   destination: string;
+  /**
+   * 목적지의 좌표·시간대·국가·통화 — 사전에 없는(전 세계 검색으로 고른) 도시일 때 함께 저장한다.
+   * 새로고침·다른 기기·공유 링크에서도 그 도시 기준의 현지 시각·지도 중심·날씨가 유지된다.
+   * 사전(`data/destinations.ts`)에 있는 도시는 비어 있어도 된다(목적지 문자열로 찾는다).
+   */
+  destination_meta?: DestinationMeta | null;
   memo: string;
   emoji: string;
   share_slug: string;
@@ -489,6 +520,102 @@ export const CURRENCY_RATES: Record<string, { label: string; rate: number; symbo
   NOK: { label: '노르웨이 크로네', rate: 130, symbol: 'kr' },
   EGP: { label: '이집트 파운드', rate: 28, symbol: 'E£' },
   MXN: { label: '멕시코 페소', rate: 75, symbol: 'MX$' },
+  /* ── v22.5: 전 세계 도시를 고를 수 있게 되면서 여행지 통화를 빠짐없이 채웠다.
+     (없는 통화는 환율이 1원으로 잡혀 'R$300 → 300원' 같은 엉뚱한 계산이 됐다) */
+  BRL: { label: '브라질 헤알', rate: 250, symbol: 'R$' },
+  ARS: { label: '아르헨티나 페소', rate: 1.1, symbol: 'AR$' },
+  CLP: { label: '칠레 페소', rate: 1.45, symbol: 'CLP$' },
+  COP: { label: '콜롬비아 페소', rate: 0.35, symbol: 'COL$' },
+  PEN: { label: '페루 솔', rate: 390, symbol: 'S/' },
+  CRC: { label: '코스타리카 콜론', rate: 2.7, symbol: '₡' },
+  PAB: { label: '파나마 발보아', rate: 1380, symbol: 'B/.' },
+  BMD: { label: '버뮤다 달러', rate: 1380, symbol: 'BD$' },
+  INR: { label: '인도 루피', rate: 16, symbol: '₹' },
+  NPR: { label: '네팔 루피', rate: 10, symbol: 'Rs' },
+  PKR: { label: '파키스탄 루피', rate: 4.9, symbol: '₨' },
+  BDT: { label: '방글라데시 타카', rate: 11.5, symbol: '৳' },
+  LKR: { label: '스리랑카 루피', rate: 4.6, symbol: 'Rs' },
+  MVR: { label: '몰디브 루피아', rate: 89, symbol: 'Rf' },
+  KHR: { label: '캄보디아 리엘', rate: 0.34, symbol: '៛' },
+  LAK: { label: '라오스 키프', rate: 0.064, symbol: '₭' },
+  MMK: { label: '미얀마 짯', rate: 0.65, symbol: 'K' },
+  MNT: { label: '몽골 투그릭', rate: 0.4, symbol: '₮' },
+  KZT: { label: '카자흐스탄 텡게', rate: 2.6, symbol: '₸' },
+  UZS: { label: '우즈베키스탄 숨', rate: 0.11, symbol: "so'm" },
+  ZAR: { label: '남아프리카 랜드', rate: 75, symbol: 'R' },
+  MAD: { label: '모로코 디르함', rate: 140, symbol: 'MAD' },
+  TND: { label: '튀니지 디나르', rate: 440, symbol: 'د.ت' },
+  DZD: { label: '알제리 디나르', rate: 10.3, symbol: 'دج' },
+  KES: { label: '케냐 실링', rate: 10.7, symbol: 'KSh' },
+  TZS: { label: '탄자니아 실링', rate: 0.52, symbol: 'TSh' },
+  ETB: { label: '에티오피아 비르', rate: 24, symbol: 'Br' },
+  NGN: { label: '나이지리아 나이라', rate: 0.9, symbol: '₦' },
+  GHS: { label: '가나 세디', rate: 92, symbol: '₵' },
+  XOF: { label: '서아프리카 프랑', rate: 2.3, symbol: 'CFA' },
+  MUR: { label: '모리셔스 루피', rate: 30, symbol: '₨' },
+  SCR: { label: '세이셸 루피', rate: 95, symbol: '₨' },
+  ISK: { label: '아이슬란드 크로나', rate: 9.8, symbol: 'kr' },
+  RON: { label: '루마니아 레우', rate: 300, symbol: 'lei' },
+  RSD: { label: '세르비아 디나르', rate: 12.5, symbol: 'din' },
+  UAH: { label: '우크라이나 흐리브냐', rate: 33, symbol: '₴' },
+  GEL: { label: '조지아 라리', rate: 510, symbol: '₾' },
+  AMD: { label: '아르메니아 드람', rate: 3.5, symbol: '֏' },
+  AZN: { label: '아제르바이잔 마나트', rate: 810, symbol: '₼' },
+  QAR: { label: '카타르 리얄', rate: 380, symbol: 'ر.ق' },
+  SAR: { label: '사우디 리얄', rate: 368, symbol: '﷼' },
+  KWD: { label: '쿠웨이트 디나르', rate: 4490, symbol: 'د.ك' },
+  BHD: { label: '바레인 디나르', rate: 3660, symbol: '.د.ب' },
+  OMR: { label: '오만 리알', rate: 3580, symbol: 'ر.ع.' },
+  JOD: { label: '요르단 디나르', rate: 1950, symbol: 'د.ا' },
+  ILS: { label: '이스라엘 셰켈', rate: 380, symbol: '₪' },
+  IRR: { label: '이란 리알', rate: 0.03, symbol: '﷼' },
+  IQD: { label: '이라크 디나르', rate: 1.05, symbol: 'ع.د' },
+  CUP: { label: '쿠바 페소', rate: 57, symbol: '₱' },
+  MOP: { label: '마카오 파타카', rate: 172, symbol: 'MOP$' },
+  FJD: { label: '피지 달러', rate: 610, symbol: 'FJ$' },
+  XPF: { label: '프랑스령 폴리네시아 프랑', rate: 12.3, symbol: '₣' },
+  /* 작은 나라·섬나라 통화 — 여행지로 고를 수 있는 곳은 환율이 있어야 원화 환산이 맞는다. */
+  ALL: { label: '알바니아 레크', rate: 14.5, symbol: 'L' },
+  BAM: { label: '보스니아 마르크', rate: 762, symbol: 'KM' },
+  MKD: { label: '북마케도니아 데나르', rate: 24, symbol: 'ден' },
+  BOB: { label: '볼리비아 볼리비아노', rate: 200, symbol: 'Bs' },
+  UYU: { label: '우루과이 페소', rate: 34, symbol: '$U' },
+  VES: { label: '베네수엘라 볼리바르', rate: 2.2, symbol: 'Bs.S' },
+  DOP: { label: '도미니카 페소', rate: 23, symbol: 'RD$' },
+  GTQ: { label: '과테말라 케찰', rate: 180, symbol: 'Q' },
+  HNL: { label: '온두라스 렘피라', rate: 56, symbol: 'L' },
+  NIO: { label: '니카라과 코르도바', rate: 37, symbol: 'C$' },
+  JMD: { label: '자메이카 달러', rate: 8.8, symbol: 'J$' },
+  TTD: { label: '트리니다드 달러', rate: 203, symbol: 'TT$' },
+  BZD: { label: '벨리즈 달러', rate: 690, symbol: 'BZ$' },
+  KYD: { label: '케이맨 달러', rate: 1650, symbol: 'CI$' },
+  BSD: { label: '바하마 달러', rate: 1380, symbol: 'B$' },
+  LBP: { label: '레바논 파운드', rate: 15.4, symbol: 'ل.ل' },
+  SYP: { label: '시리아 파운드', rate: 106, symbol: '£S' },
+  BND: { label: '브루나이 달러', rate: 1030, symbol: 'B$' },
+  BTN: { label: '부탄 눌트럼', rate: 16.5, symbol: 'Nu.' },
+  KGS: { label: '키르기스스탄 솜', rate: 15.8, symbol: 'с' },
+  TJS: { label: '타지키스탄 소모니', rate: 127, symbol: 'SM' },
+  TMT: { label: '투르크메니스탄 마나트', rate: 394, symbol: 'm' },
+  PGK: { label: '파푸아뉴기니 키나', rate: 350, symbol: 'K' },
+  TOP: { label: '통가 파앙가', rate: 580, symbol: 'T$' },
+  VUV: { label: '바누아투 바투', rate: 11.6, symbol: 'VT' },
+  WST: { label: '사모아 탈라', rate: 500, symbol: 'WS$' },
+  SBD: { label: '솔로몬 달러', rate: 165, symbol: 'SI$' },
+  UGX: { label: '우간다 실링', rate: 0.37, symbol: 'USh' },
+  RWF: { label: '르완다 프랑', rate: 1.0, symbol: 'FRw' },
+  ZMW: { label: '잠비아 콰차', rate: 51, symbol: 'ZK' },
+  MWK: { label: '말라위 콰차', rate: 0.8, symbol: 'MK' },
+  MZN: { label: '모잠비크 메티칼', rate: 21.6, symbol: 'MT' },
+  NAD: { label: '나미비아 달러', rate: 75, symbol: 'N$' },
+  BWP: { label: '보츠와나 풀라', rate: 100, symbol: 'P' },
+  LSL: { label: '레소토 로티', rate: 75, symbol: 'L' },
+  SZL: { label: '에스와티니 릴랑게니', rate: 75, symbol: 'E' },
+  AOA: { label: '앙골라 콴자', rate: 1.5, symbol: 'Kz' },
+  CDF: { label: '콩고 프랑', rate: 0.48, symbol: 'FC' },
+  XAF: { label: '중앙아프리카 프랑', rate: 2.3, symbol: 'FCFA' },
+  MGA: { label: '마다가스카르 아리아리', rate: 0.3, symbol: 'Ar' },
+  XCD: { label: '동카리브 달러', rate: 510, symbol: 'EC$' },
 };
 
 export const LIVE_STATUSES = ['준비중', '출발함', '도착완료'] as const;

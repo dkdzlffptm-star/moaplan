@@ -13,6 +13,7 @@
  *   3) 국내 주소·국내 좌표면 국내 도시(대개 null 로 걸러진다 — 시차가 없어 제안하지 않는다)
  */
 import { DESTINATIONS, firstDestinationInText, type TripDestination } from '../data/destinations';
+import { destinationMetaOf } from '../data/dynamicDestinations';
 import { isKoreaPoint } from './mapScope';
 import { rateForCurrency } from './planCurrency';
 import type { PlanPatch } from '../services/types';
@@ -124,10 +125,11 @@ export function guessOverseasDestinationFromItems(items: PlaceLike[]): Destinati
  *  - 미정(null): 목적지만 비운다 — 사용자가 직접 맞춰 둔 통화·환율은 건드리지 않는다.
  */
 export function destinationPatch(dest: TripDestination | null): PlanPatch {
-  if (!dest) return { destination: '' };
+  if (!dest) return { destination: '', destination_meta: null };
   if (dest.scope === 'domestic') {
     return {
       destination: dest.label,
+      destination_meta: null,
       currency: 'KRW',
       exchange_rate: 1,
       travel_mode: false,
@@ -135,6 +137,9 @@ export function destinationPatch(dest: TripDestination | null): PlanPatch {
   }
   return {
     destination: dest.label,
+    // 사전에 없는 도시(전 세계 검색)는 좌표·확정 시간대를 일정에 함께 저장한다 —
+    // 다른 기기·공유 링크에서도 그 도시 기준으로 현지 시각·지도·날씨가 유지된다.
+    destination_meta: destinationMetaOf(dest),
     currency: dest.currency,
     exchange_rate: rateForCurrency(dest.currency),
     travel_mode: true,

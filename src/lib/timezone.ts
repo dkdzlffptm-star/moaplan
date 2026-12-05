@@ -9,6 +9,7 @@
  * - 공항 시간대: `lib/airports.ts` 의 `tz` (항공편 출발·도착 판정)
  */
 import { DESTINATIONS, findDestination, type TripDestination } from '../data/destinations';
+import { countryByName } from '../data/countries';
 import { addDays, diffDays, parseISO } from './date';
 
 /** 앱의 기준 시간대 — 사용자의 집(한국). */
@@ -239,17 +240,20 @@ const normalize = (value: string) => (value ?? '').toLowerCase().replace(/\s+/g,
 
 /**
  * 목적지 문자열의 시간대.
- * 도시 사전 → 나라 기본 시간대 → null(모르면 기기/한국 기준).
+ * 도시 사전 → 사용자가 고른 전 세계 도시(기기 기억) → 나라 기본 시간대 → null(모르면 기기/한국 기준).
  */
 export function timezoneForDestination(destination?: string | null): string | null {
   const raw = (destination ?? '').trim();
   if (!raw) return null;
   const known = findDestination(raw);
-  if (known?.tz) return known.tz;
+  if (known?.tz && isValidTimeZone(known.tz)) return known.tz;
   const hay = normalize(raw);
   for (const row of COUNTRY_TIMEZONES) {
     if (row.keys.some((key) => hay.includes(normalize(key)))) return row.tz;
   }
+  // 사전에 없는 나라 이름 — 나라 표(전 세계 239개국)에서 마지막으로 찾는다.
+  const country = countryByName(raw);
+  if (country && isValidTimeZone(country.tz)) return country.tz;
   return null;
 }
 
@@ -266,13 +270,17 @@ export function destinationCityLabel(destination?: string | null): string {
 export interface PlanLike {
   destination?: string | null;
   kind?: string | null;
+  /** 전 세계 검색으로 고른 도시의 확정 시간대 — 문자열보다 정확하다 */
+  destination_meta?: { tz?: string | null } | null;
 }
 
 /**
  * 일정의 현지 시간대.
- * 해외 목적지면 그 도시의 시간대, 국내·일상·모르는 곳이면 한국 시간.
+ * 일정에 저장된 확정 시간대(`destination_meta.tz`) → 그 도시의 시간대 → 한국 시간.
  */
 export function planTimezone(plan?: PlanLike | null): string {
+  const saved = plan?.destination_meta?.tz;
+  if (isValidTimeZone(saved ?? undefined)) return saved as string;
   const tz = timezoneForDestination(plan?.destination);
   if (tz) return tz;
   return HOME_TIMEZONE;

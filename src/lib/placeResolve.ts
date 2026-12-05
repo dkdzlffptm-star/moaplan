@@ -4,6 +4,8 @@ export interface PlaceQueryCandidate {
   local_name: string;
   en_name: string;
   city: string;
+  /** ISO2 국가 코드 (예: PH) — 도시 검색에서 통화·시간대를 바로 잇는다 */
+  countryCode: string;
   aliases: string[];
 }
 
@@ -68,6 +70,7 @@ export async function resolvePlaceQuery(
           local_name: clean(c.local_name),
           en_name: clean(c.en_name),
           city: clean(c.city),
+          countryCode: clean(c.country_code).toUpperCase().slice(0, 2),
           aliases: Array.isArray(c.aliases)
             ? c.aliases.map((a) => clean(a)).filter((a) => a.length >= 2).slice(0, 4)
             : [],

@@ -296,6 +296,83 @@ export async function searchOsm(query: string, center?: { lat: number; lng: numb
 }
 
 /**
+ * 도시(정착지) 검색 — Nominatim `featureType=city`.
+ * Photon 이 못 찾거나 한국어 이름을 같이 보여 주고 싶을 때 쓴다.
+ * `accept-language=ko` 로 두면 '그린델발트'·'쾰른'처럼 **한국어 지명**을 돌려주기도 한다.
+ */
+export interface CityGeoResult {
+  name: string;
+  displayName: string;
+  lat: number;
+  lng: number;
+  addresstype: string;
+  countryCode: string;
+  state: string;
+  country: string;
+}
+
+const cityCache = new Map<string, { at: number; rows: CityGeoResult[] }>();
+
+export async function searchOsmCities(query: string, limit = 8): Promise<CityGeoResult[]> {
+  const q = query.trim();
+  if (q.length < 2) return [];
+  const cached = cityCache.get(q.toLowerCase());
+  if (cached && Date.now() - cached.at < OSM_CACHE_TTL_MS) return cached.rows;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 5000);
+  try {
+    const params = new URLSearchParams({
+      q,
+      format: 'jsonv2',
+      limit: String(limit),
+      featureType: 'city',
+      'accept-language': 'ko,en',
+      addressdetails: '1',
+    });
+    const rows = await osmThrottle(() =>
+      fetchJson<
+        {
+          lat: string;
+          lon: string;
+          name?: string;
+          display_name?: string;
+          addresstype?: string;
+          type?: string;
+          address?: Record<string, string>;
+        }[]
+      >(`${ENDPOINT}/search?${params.toString()}`, controller.signal),
+    );
+    if (!rows) return [];
+    const mapped = rows
+      .map((row): CityGeoResult | null => {
+        const lat = Number(row.lat);
+        const lng = Number(row.lon);
+        if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+        const address = row.address ?? {};
+        const name = (row.name || address.city || address.town || address.village || row.display_name || '').trim();
+        if (!name) return null;
+        return {
+          name,
+          displayName: row.display_name ?? name,
+          lat,
+          lng,
+          addresstype: row.addresstype ?? row.type ?? '',
+          countryCode: (address.country_code ?? '').toUpperCase(),
+          state: address.state ?? address.province ?? '',
+          country: address.country ?? '',
+        };
+      })
+      .filter((row): row is CityGeoResult => row !== null);
+    if (mapped.length > 0) cityCache.set(q.toLowerCase(), { at: Date.now(), rows: mapped });
+    return mapped;
+  } catch {
+    return [];
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/**
  * 한국어 복합 검색 보정 — Nominatim은 `도쿄 시부야 스카이` 같은 도시 접두어가 붙으면 0건이지만
  * `시부야 스카이`는 찾는다. 앞 토큰을 하나씩 떼며 재시도해 체감 적중률을 올린다.
  */

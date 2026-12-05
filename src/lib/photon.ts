@@ -26,6 +26,14 @@ export interface PhotonResult {
   image?: string;
   /** OSM 공식 홈페이지 — 대표 이미지(og:image) 확인용 */
   website?: string;
+  /** OSM 태그(place=city 등) — 도시 검색에서 '나라'가 아닌 정착지를 고를 때 쓴다 */
+  osmKey?: string;
+  osmValue?: string;
+  /** ISO2 국가 코드·국가명 (도시 검색 → 통화·시간대 연결) */
+  countryCode?: string;
+  countryName?: string;
+  /** 주/도 이름 (같은 이름의 도시를 구분하는 데 쓴다) */
+  stateName?: string;
 }
 
 const ENDPOINT = 'https://photon.komoot.io/api/';
@@ -335,13 +343,24 @@ function rowOf(feature: {
     lng,
     source: 'photon',
     category: categoryOf(props),
+    ...(typeof props.osm_key === 'string' ? { osmKey: props.osm_key } : {}),
+    ...(typeof props.osm_value === 'string' ? { osmValue: props.osm_value } : {}),
+    ...(typeof props.countrycode === 'string' ? { countryCode: props.countrycode.toUpperCase() } : {}),
+    ...(typeof props.country === 'string' ? { countryName: props.country } : {}),
+    ...(typeof props.state === 'string' ? { stateName: props.state } : {}),
     ...(typeof props.image === 'string' && /^https?:\/\//i.test(props.image) ? { image: props.image } : {}),
     ...(typeof props.website === 'string' && /^https?:\/\//i.test(props.website) ? { website: props.website } : {}),
   };
 }
 
-async function fetchPhoton(q: string, center?: { lat: number; lng: number }, signal?: AbortSignal) {
-  const params = new URLSearchParams({ q, limit: '8', lang: 'en' });
+async function fetchPhoton(
+  q: string,
+  center?: { lat: number; lng: number },
+  signal?: AbortSignal,
+  opts: { layer?: string; limit?: number } = {},
+) {
+  const params = new URLSearchParams({ q, limit: String(opts.limit ?? 8), lang: 'en' });
+  if (opts.layer) params.set('layer', opts.layer);
   if (center) {
     params.set('lat', String(center.lat));
     params.set('lon', String(center.lng));
@@ -356,6 +375,44 @@ async function fetchPhoton(q: string, center?: { lat: number; lng: number }, sig
   return body.features
     .map((feature) => rowOf(feature as { properties?: Record<string, unknown>; geometry?: { coordinates?: number[] } }))
     .filter((row): row is PhotonResult => Boolean(row));
+}
+
+/**
+ * 도시(정착지)만 찾는 Photon 검색 — 목적지 고르기용.
+ * `layer=city` 는 도시·읍·마을만 돌려줘 'Coron'의 프랑스 마을처럼 엉뚱한 동명을 섞지 않고,
+ * 결과에 국가 코드·주 이름이 붙어 와 통화·시간대를 바로 연결할 수 있다.
+ */
+export async function searchPhotonCities(query: string, timeoutMs = 6000): Promise<PhotonResult[]> {
+  const q = query.trim();
+  if (q.length < 2) return [];
+  const cacheKey = `city|${q.toLowerCase()}`;
+  const hit = cache.get(cacheKey);
+  if (hit && Date.now() - hit.at < CACHE_TTL_MS) return hit.rows;
+  const runFetch = async (text: string) => {
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      return await fetchPhoton(text, undefined, controller.signal, { layer: 'city', limit: 8 });
+    } catch {
+      return [];
+    } finally {
+      window.clearTimeout(timer);
+    }
+  };
+  try {
+    const rows = await throttle(() => runFetch(q));
+    const seen = new Set<string>();
+    const unique = rows.filter((row) => {
+      const key = `${row.lat.toFixed(4)},${row.lng.toFixed(4)},${row.name}`;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+    cache.set(cacheKey, { at: Date.now(), rows: unique });
+    return unique;
+  } catch {
+    return [];
+  }
 }
 
 /**

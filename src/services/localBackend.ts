@@ -19,6 +19,7 @@ import type {
 import { buildSeed } from '../data/samples';
 import { slugifyAscii, uid } from '../lib/format';
 import { currencyForDestination, rateForCurrency } from '../lib/planCurrency';
+import { rememberFromMeta } from '../data/dynamicDestinations';
 import { todayISO } from '../lib/date';
 import { normalizePolls, castBallot } from '../lib/polls';
 import { liveStatusOf, withLiveStatus } from '../lib/liveStatus';
@@ -287,6 +288,12 @@ function sortItems(items: PlanItem[]): PlanItem[] {
 }
 
 /** 그날 항목을 현재 순서(sort_order)대로 — 시간 위치 계산의 출발점 */
+/** 데모 모드에서도 전 세계 검색으로 고른 도시의 좌표·시간대를 기기에 심는다. */
+function hydrateDestinationMeta(plan: Plan | null): Plan | null {
+  if (plan?.destination_meta?.city) rememberFromMeta(plan.destination_meta);
+  return plan;
+}
+
 function dayRows(state: DemoState, planId: string, dayIndex: number): PlanItem[] {
   return state.items
     .filter((i) => i.plan_id === planId && i.day_index === dayIndex)
@@ -304,6 +311,7 @@ function buildPlan(ownerId: string, input: CreatePlanInput): Plan {
     start_date: start,
     end_date: end,
     destination: input.destination?.trim() || '',
+    destination_meta: input.destination_meta ?? null,
     memo: input.memo?.trim() || '',
     emoji: input.emoji || (input.kind === 'travel' ? '✈️' : '📅'),
     share_slug: slugifyAscii(input.title || 'plan', 'plan'),
@@ -441,17 +449,19 @@ export function createLocalBackend(): Backend {
 
     async listPlans() {
       const state = ensureSeed(readState(), currentUserName());
-      return [...state.plans].sort((a, b) => a.start_date.localeCompare(b.start_date));
+      return [...state.plans]
+        .sort((a, b) => a.start_date.localeCompare(b.start_date))
+        .map((plan) => hydrateDestinationMeta(plan) ?? plan);
     },
 
     async getPlan(id) {
       const state = readState();
-      return state.plans.find((p) => p.id === id) || null;
+      return hydrateDestinationMeta(state.plans.find((p) => p.id === id) || null);
     },
 
     async getPlanBySlug(slug) {
       const state = readState();
-      return state.plans.find((p) => p.share_slug === slug) || null;
+      return hydrateDestinationMeta(state.plans.find((p) => p.share_slug === slug) || null);
     },
 
     async createPlan(input) {

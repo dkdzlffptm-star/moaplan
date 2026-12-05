@@ -1,13 +1,25 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { Globe2, Loader2 } from 'lucide-react';
 import { popularDestinations, searchDestinations, type DestinationScope, type TripDestination } from '../../data/destinations';
+import { prepareDestination, searchGlobalCities } from '../../lib/globalCities';
 import { useTranslate } from '../../lib/i18n';
 
 export type DestinationScopeChoice = 'none' | DestinationScope;
 
+/** 입력이 멈춘 뒤 실시간 검색을 보내는 시간 — 너무 짧으면 타이핑마다 서버를 두드린다. */
+const DEBOUNCE_MS = 320;
+
+const normalize = (value: string) => (value ?? '').toLowerCase().replace(/\s+/g, '');
+
 /**
  * 나라·도시 고르기 — 새 일정 화면과 일정 안 '목적지 변경' 시트가 같은 모양을 쓰도록 한 곳에 모았다.
  *
- * 미정 / 국내 / 해외 → 인기 칩 → 직접 입력(사전 검색) 순서.
+ * 미정 / 국내 / 해외 → 인기 칩 → 직접 입력 순서.
+ *  - 1차(즉시): 사전(`searchDestinations`) 결과를 바로 보여 준다(지연 없음).
+ *  - 2차(실시간): 입력이 320ms 멈추면 **전 세계 도시 검색**(`lib/globalCities.ts`)을 함께 돌려
+ *    사전에 없는 소도시·휴양지도 국가·국기·통화와 함께 고를 수 있게 한다.
+ *    고른 도시는 좌표로 현지 시간대를 확정해(`prepareDestination`) 넘긴다.
+ *
  * 고른 뒤의 요약(통화·공항·현지 시각)은 부르는 쪽이 그린다 — 화면마다 보여 줄 것이 다르기 때문.
  */
 export function DestinationChooser({
@@ -40,10 +52,91 @@ export function DestinationChooser({
     () => (query.trim().length >= 1 ? searchDestinations(query, scope === 'none' ? undefined : scope) : []),
     [query, scope],
   );
+  const [global, setGlobal] = useState<TripDestination[]>([]);
+  const [globalLoading, setGlobalLoading] = useState(false);
+  const [picking, setPicking] = useState<string | null>(null);
+
+  // 실시간 전 세계 검색 — 해외일 때만, 사전 결과와 별개로 돌린다.
+  useEffect(() => {
+    const q = query.trim();
+    if (scope !== 'overseas' || q.length < 2) {
+      setGlobal([]);
+      setGlobalLoading(false);
+      return;
+    }
+    let alive = true;
+    setGlobalLoading(true);
+    const timer = setTimeout(() => {
+      searchGlobalCities(q, { limit: 6 })
+        .then((rows) => {
+          if (alive) setGlobal(rows);
+        })
+        .catch(() => {
+          if (alive) setGlobal([]);
+        })
+        .finally(() => {
+          if (alive) setGlobalLoading(false);
+        });
+    }, DEBOUNCE_MS);
+    return () => {
+      alive = false;
+      clearTimeout(timer);
+    };
+  }, [query, scope]);
+
+  /** 사전 결과에 이미 있는 도시는 전 세계 결과에서 빼 중복을 막는다. */
+  const globalRows = useMemo(() => {
+    const known = new Set(suggestions.map((dest) => `${normalize(dest.city)}|${normalize(dest.country)}`));
+    return global.filter((dest) => !known.has(`${normalize(dest.city)}|${normalize(dest.country)}`));
+  }, [global, suggestions]);
+
+  const choose = async (dest: TripDestination) => {
+    if (picking) return;
+    setPicking(dest.id);
+    try {
+      const prepared = await prepareDestination(dest);
+      onChoose(prepared);
+      setGlobal([]);
+    } finally {
+      setPicking(null);
+    }
+  };
+
   const chipBase =
     'flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-1.5 text-[11.5px] font-semibold transition-colors';
   const chipOn = 'border-brand bg-brand text-white';
   const chipOff = 'border-[#E5E8EB] bg-white text-ink-soft active:bg-[#F7F8FA]';
+  const rowBase = 'flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left active:bg-[#F7F8FA]';
+
+  const renderRow = (dest: TripDestination, kind: 'dict' | 'global') => (
+    <button
+      key={dest.id}
+      type="button"
+      data-testid={`${testIdPrefix}-${kind === 'dict' ? 'suggest' : 'global'}-${dest.id}`}
+      disabled={Boolean(picking)}
+      onClick={() => (kind === 'dict' ? void choose(dest) : void choose(dest))}
+      className={`${rowBase} ${picking === dest.id ? 'opacity-60' : ''}`}
+    >
+      <span className="text-[14px]">{dest.flag}</span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-[12.5px] font-bold text-ink">
+          {dest.countryLevel ? tr(`${dest.city} 전체`, `${dest.cityEn} (country)`) : dest.city}
+        </span>
+        <span className="block truncate text-[10.5px] text-ink-mute">
+          {dest.countryLevel
+            ? tr('나라 전체 · 통화·현지 시간만 연동', 'Country only · currency and time')
+            : `${dest.country} · ${dest.currency}`}
+        </span>
+      </span>
+      {picking === dest.id ? (
+        <Loader2 size={13} className="shrink-0 animate-spin text-brand" />
+      ) : kind === 'global' ? (
+        <span className="shrink-0 rounded-md bg-[#EEF5FF] px-1.5 py-0.5 text-[9.5px] font-extrabold text-brand">
+          {tr('전 세계', 'Worldwide')}
+        </span>
+      ) : null}
+    </button>
+  );
 
   return (
     <div data-testid={testIdPrefix}>
@@ -102,39 +195,41 @@ export function DestinationChooser({
               className="input px-3 py-2.5 text-[13px]"
               placeholder={
                 scope === 'overseas'
-                  ? placeholder?.overseas ?? tr('나라·도시 직접 입력 (예: 다낭, 타이베이, 파리)', 'Type a country or city (e.g. Da Nang)')
+                  ? placeholder?.overseas ?? tr('전 세계 도시·나라 검색 (예: 코론, 그린델발트)', 'Search any city (e.g. Coron)')
                   : placeholder?.domestic ?? tr('도시 직접 입력 (예: 여수, 전주)', 'Type a city (e.g. Yeosu)')
               }
               value={query}
-              maxLength={20}
+              maxLength={30}
               aria-label={tr('나라·도시 입력', 'Country or city')}
               data-testid={`${testIdPrefix}-input`}
               onChange={(e) => onQuery(e.target.value)}
             />
-            {suggestions.length > 0 && (
+            {(suggestions.length > 0 || globalRows.length > 0 || globalLoading || (scope === 'overseas' && query.trim().length >= 2)) && (
               <div
                 className="mt-1.5 space-y-1 rounded-xl border border-[#E9EDF2] bg-white p-1 shadow-card"
                 data-testid={`${testIdPrefix}-suggest`}
               >
-                {suggestions.map((dest) => (
-                  <button
-                    key={dest.id}
-                    type="button"
-                    data-testid={`${testIdPrefix}-suggest-${dest.id}`}
-                    onClick={() => onChoose(dest)}
-                    className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left active:bg-[#F7F8FA]"
-                  >
-                    <span className="text-[14px]">{dest.flag}</span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-[12.5px] font-bold text-ink">
-                        {dest.countryLevel ? tr(`${dest.city} 전체`, `${dest.cityEn} (country)`) : dest.city}
-                      </span>
-                      <span className="block text-[10.5px] text-ink-mute">
-                        {dest.countryLevel ? tr(`나라 전체 · 통화·현지 시간만 연동`, `Country only · currency and time`) : `${dest.country} · ${dest.currency}`}
-                      </span>
-                    </span>
-                  </button>
-                ))}
+                {suggestions.map((dest) => renderRow(dest, 'dict'))}
+
+                {scope === 'overseas' && (globalRows.length > 0 || globalLoading) && (
+                  <div className="rounded-lg bg-[#FAFBFC] px-2 py-1" data-testid={`${testIdPrefix}-global`}>
+                    <p className="flex items-center gap-1 text-[9.5px] font-extrabold tracking-wide text-ink-faint">
+                      <Globe2 size={10} className="shrink-0 text-brand" />
+                      {tr('전 세계 도시', 'Cities worldwide')}
+                      {globalLoading && <Loader2 size={10} className="animate-spin text-brand" />}
+                    </p>
+                    {globalRows.map((dest) => renderRow(dest, 'global'))}
+                  </div>
+                )}
+
+                {scope === 'overseas' && !globalLoading && globalRows.length === 0 && suggestions.length === 0 && (
+                  <p className="px-2.5 py-1.5 text-[10.5px] leading-relaxed text-ink-mute" data-testid={`${testIdPrefix}-global-empty`}>
+                    {tr(
+                      `‘${query.trim()}’을(를) 지도에서 찾지 못했어요. 그 이름 그대로 목적지로 쓸 수 있고, 나중에 도시를 바꿀 수 있어요.`,
+                      `We couldn't find “${query.trim()}” on the map. You can still use the name as your destination.`,
+                    )}
+                  </p>
+                )}
               </div>
             )}
           </div>

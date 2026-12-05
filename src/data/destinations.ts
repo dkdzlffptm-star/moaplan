@@ -11,7 +11,13 @@
  *
  * 이전에는 해외 키워드가 12개뿐이라 '타이베이'·'뉴욕' 같은 목적지가 국내로 판정돼
  * 카카오맵이 열리고 통화도 KRW 로 남는 문제가 있었다. 그래서 인기 목적지를 좌표까지 적어 둔다.
+ *
+ * v22.5 — 사전에 없는 도시는 전 세계 검색(`lib/globalCities.ts`)이 찾고, 고른 도시는
+ * `data/dynamicDestinations.ts` 가 기기·일정에 기억한다. `findDestination` 이 마지막에
+ * 그 기억을 보고, 통화·시간대·지도·날씨는 예전처럼 이 함수 하나로 이어진다.
  */
+import { findDynamicDestination, rememberedDestinations } from './dynamicDestinations';
+
 export type DestinationScope = 'domestic' | 'overseas';
 
 /** 기사님 화면 현지어 코드 (`lib/i18n.ts` DriverLang 과 같은 값) */
@@ -46,6 +52,8 @@ export interface TripDestination {
   countryLevel?: boolean;
   /** 검색 별칭 (한글·영문) */
   aliases?: string[];
+  /** 전 세계 검색으로 고른 도시인가 — 사전에 없어 기기/일정에 함께 저장한 항목 */
+  dynamic?: boolean;
 }
 
 const KR = { country: '대한민국', countryEn: 'South Korea', scope: 'domestic' as const, currency: 'KRW', driverLang: 'ko' as const, tz: 'Asia/Seoul', flag: '🇰🇷' };
@@ -176,7 +184,7 @@ export const DESTINATIONS: TripDestination[] = [
   /* ───────────────────────────── 대만·중화권 */
   overseas('taipei', '대만', 'Taiwan', '타이베이', 'Taipei', {
     lat: 25.033, lng: 121.5654, currency: 'TWD', driverLang: 'zh-TW', tz: 'Asia/Taipei', airport: 'TPE', flag: '🇹🇼', popular: true,
-    aliases: ['台北', '시먼딩', '지우펀'],
+    aliases: ['台北', '시먼딩'],
   }),
   overseas('kaohsiung', '대만', 'Taiwan', '가오슝', 'Kaohsiung', {
     lat: 22.6273, lng: 120.3014, currency: 'TWD', driverLang: 'zh-TW', tz: 'Asia/Taipei', airport: 'KHH', flag: '🇹🇼',
@@ -218,11 +226,11 @@ export const DESTINATIONS: TripDestination[] = [
     aliases: ['막탄', '라푸라푸', '오슬롭', '가와산'],
   }),
   overseas('boracay', '필리핀', 'Philippines', '보라카이', 'Boracay', {
-    lat: 11.9674, lng: 121.9248, currency: 'PHP', driverLang: 'en', tz: 'Asia/Manila', airport: 'MPH', flag: '🇵🇭',
+    lat: 11.9674, lng: 121.9248, currency: 'PHP', driverLang: 'en', tz: 'Asia/Manila', airport: 'MPH', flag: '🇵🇭', popular: true,
     aliases: ['칼리보'],
   }),
   overseas('manila', '필리핀', 'Philippines', '마닐라', 'Manila', {
-    lat: 14.5995, lng: 120.9842, currency: 'PHP', driverLang: 'en', tz: 'Asia/Manila', airport: 'MNL', flag: '🇵🇭',
+    lat: 14.5995, lng: 120.9842, currency: 'PHP', driverLang: 'en', tz: 'Asia/Manila', airport: 'MNL', flag: '🇵🇭', popular: true,
   }),
   /* 보홀 — 나팔링·발리카삭·알로나비치 등 한국인이 많이 찾는 섬. 도착 공항은 보홀-팡라오(TAG). */
   overseas('bohol', '필리핀', 'Philippines', '보홀', 'Bohol', {
@@ -303,13 +311,13 @@ export const DESTINATIONS: TripDestination[] = [
     lat: 38.7223, lng: -9.1393, currency: 'EUR', driverLang: 'en', tz: 'Europe/Lisbon', flag: '🇵🇹',
   }),
   overseas('athens', '그리스', 'Greece', '아테네', 'Athens', {
-    lat: 37.9838, lng: 23.7275, currency: 'EUR', driverLang: 'en', tz: 'Europe/Athens', flag: '🇬🇷', aliases: ['산토리니'],
+    lat: 37.9838, lng: 23.7275, currency: 'EUR', driverLang: 'en', tz: 'Europe/Athens', flag: '🇬🇷',
   }),
   overseas('brussels', '벨기에', 'Belgium', '브뤼셀', 'Brussels', {
     lat: 50.8503, lng: 4.3517, currency: 'EUR', driverLang: 'en', tz: 'Europe/Brussels', flag: '🇧🇪',
   }),
   overseas('zurich', '스위스', 'Switzerland', '취리히', 'Zurich', {
-    lat: 47.3769, lng: 8.5417, currency: 'CHF', driverLang: 'en', tz: 'Europe/Zurich', flag: '🇨🇭', aliases: ['인터라켄', '루체른'],
+    lat: 47.3769, lng: 8.5417, currency: 'CHF', driverLang: 'en', tz: 'Europe/Zurich', flag: '🇨🇭',
   }),
   overseas('warsaw', '폴란드', 'Poland', '바르샤바', 'Warsaw', {
     lat: 52.2297, lng: 21.0122, currency: 'PLN', driverLang: 'en', tz: 'Europe/Warsaw', flag: '🇵🇱',
@@ -375,7 +383,7 @@ export const DESTINATIONS: TripDestination[] = [
   }),
   overseas('cancun', '멕시코', 'Mexico', '칸쿤', 'Cancun', {
     lat: 21.1619, lng: -86.8515, zoom: 11, currency: 'MXN', driverLang: 'en', tz: 'America/Cancun', airport: 'CUN', flag: '🇲🇽',
-    aliases: ['칸쿤 해변', '툴룸', 'tulum'],
+    aliases: ['칸쿤 해변'],
   }),
   overseas('mexicocity', '멕시코', 'Mexico', '멕시코시티', 'Mexico City', {
     lat: 19.4326, lng: -99.1332, zoom: 11, currency: 'MXN', driverLang: 'en', tz: 'America/Mexico_City', airport: 'MEX', flag: '🇲🇽',
@@ -383,6 +391,650 @@ export const DESTINATIONS: TripDestination[] = [
   }),
   overseas('zagreb', '크로아티아', 'Croatia', '자그레브', 'Zagreb', {
     lat: 45.815, lng: 15.9819, currency: 'EUR', driverLang: 'en', tz: 'Europe/Zagreb', flag: '🇭🇷', airport: 'ZAG',
+  }),
+
+  /* ───────────── 전 세계 소도시·휴양지 (v22.5) — 한국인이 자주 찾는데 사전에 없던 곳.
+     좌표·시간대는 공개 지도 데이터로 확인했다(스크립트: scripts/.gen-v225-data.mjs).
+     여기 없더라도 전 세계 검색(`lib/globalCities.ts`)이 실시간으로 찾아 준다. */
+  overseas('city-jp-matsuyama', '일본', 'Japan', '마쓰야마', 'Matsuyama', {
+    lat: 33.8395, lng: 132.7654, currency: 'JPY', driverLang: 'ja', tz: 'Asia/Tokyo', flag: '🇯🇵',
+    aliases: ['matsuyama'],
+  }),
+  overseas('city-jp-takamatsu', '일본', 'Japan', '다카마쓰', 'Takamatsu', {
+    lat: 34.3426, lng: 134.0465, currency: 'JPY', driverLang: 'ja', tz: 'Asia/Tokyo', flag: '🇯🇵',
+    aliases: ['takamatsu'],
+  }),
+  overseas('city-jp-kanazawa', '일본', 'Japan', '가나자와', 'Kanazawa', {
+    lat: 36.5616, lng: 136.6569, currency: 'JPY', driverLang: 'ja', tz: 'Asia/Tokyo', flag: '🇯🇵',
+    aliases: ['kanazawa'],
+  }),
+  overseas('city-jp-yufuin', '일본', 'Japan', '유후인', 'Yufuin', {
+    lat: 33.2644, lng: 131.3556, currency: 'JPY', driverLang: 'ja', tz: 'Asia/Tokyo', flag: '🇯🇵',
+    aliases: ['yufuin'],
+  }),
+  overseas('city-jp-beppu', '일본', 'Japan', '벳푸', 'Beppu', {
+    lat: 33.2846, lng: 131.4913, currency: 'JPY', driverLang: 'ja', tz: 'Asia/Tokyo', flag: '🇯🇵',
+    aliases: ['beppu'],
+  }),
+  overseas('city-jp-kumamoto', '일본', 'Japan', '구마모토', 'Kumamoto', {
+    lat: 32.8034, lng: 130.7083, currency: 'JPY', driverLang: 'ja', tz: 'Asia/Tokyo', flag: '🇯🇵',
+    aliases: ['kumamoto'],
+  }),
+  overseas('city-jp-kagoshima', '일본', 'Japan', '가고시마', 'Kagoshima', {
+    lat: 31.5968, lng: 130.5572, currency: 'JPY', driverLang: 'ja', tz: 'Asia/Tokyo', flag: '🇯🇵',
+    aliases: ['kagoshima'],
+  }),
+  overseas('city-jp-hakodate', '일본', 'Japan', '하코다테', 'Hakodate', {
+    lat: 41.7688, lng: 140.7290, currency: 'JPY', driverLang: 'ja', tz: 'Asia/Tokyo', flag: '🇯🇵',
+    aliases: ['hakodate'],
+  }),
+  overseas('city-jp-takayama', '일본', 'Japan', '다카야마', 'Takayama', {
+    lat: 36.1396, lng: 137.2510, currency: 'JPY', driverLang: 'ja', tz: 'Asia/Tokyo', flag: '🇯🇵',
+    aliases: ['takayama'],
+  }),
+  overseas('city-jp-okayama', '일본', 'Japan', '오카야마', 'Okayama', {
+    lat: 34.6554, lng: 133.9195, currency: 'JPY', driverLang: 'ja', tz: 'Asia/Tokyo', flag: '🇯🇵',
+    aliases: ['okayama'],
+  }),
+  overseas('city-jp-himeji', '일본', 'Japan', '히메지', 'Himeji', {
+    lat: 34.8154, lng: 134.6855, currency: 'JPY', driverLang: 'ja', tz: 'Asia/Tokyo', flag: '🇯🇵',
+    aliases: ['himeji'],
+  }),
+  overseas('city-jp-nagasaki', '일본', 'Japan', '나가사키', 'Nagasaki', {
+    lat: 32.7502, lng: 129.8781, currency: 'JPY', driverLang: 'ja', tz: 'Asia/Tokyo', flag: '🇯🇵',
+    aliases: ['nagasaki'],
+  }),
+  overseas('city-jp-yokohama', '일본', 'Japan', '요코하마', 'Yokohama', {
+    lat: 35.4503, lng: 139.6344, currency: 'JPY', driverLang: 'ja', tz: 'Asia/Tokyo', flag: '🇯🇵',
+    aliases: ['yokohama'],
+  }),
+  overseas('city-jp-nara', '일본', 'Japan', '나라', 'Nara', {
+    lat: 34.6851, lng: 135.8048, currency: 'JPY', driverLang: 'ja', tz: 'Asia/Tokyo', flag: '🇯🇵',
+    aliases: ['nara'],
+  }),
+  overseas('city-jp-kobe', '일본', 'Japan', '고베', 'Kobe', {
+    lat: 34.6932, lng: 135.1944, currency: 'JPY', driverLang: 'ja', tz: 'Asia/Tokyo', flag: '🇯🇵',
+    aliases: ['kobe'],
+  }),
+  overseas('city-jp-matsumoto', '일본', 'Japan', '마쓰모토', 'Matsumoto', {
+    lat: 36.2382, lng: 137.9687, currency: 'JPY', driverLang: 'ja', tz: 'Asia/Tokyo', flag: '🇯🇵',
+    aliases: ['matsumoto'],
+  }),
+  overseas('city-jp-karuizawa', '일본', 'Japan', '가루이자와', 'Karuizawa', {
+    lat: 36.3483, lng: 138.5970, currency: 'JPY', driverLang: 'ja', tz: 'Asia/Tokyo', flag: '🇯🇵',
+    aliases: ['karuizawa'],
+  }),
+  overseas('city-jp-nikko', '일본', 'Japan', '니코', 'Nikko', {
+    lat: 36.7198, lng: 139.6981, currency: 'JPY', driverLang: 'ja', tz: 'Asia/Tokyo', flag: '🇯🇵',
+    aliases: ['nikko'],
+  }),
+  overseas('city-jp-shirakawa', '일본', 'Japan', '시라카와고', 'Shirakawa-go', {
+    lat: 36.2578, lng: 136.8986, currency: 'JPY', driverLang: 'ja', tz: 'Asia/Tokyo', flag: '🇯🇵',
+    aliases: ['shirakawa', '시라카와', 'shirakawago', 'shirakawa-go'],
+  }),
+  overseas('city-jp-aomori', '일본', 'Japan', '아오모리', 'Aomori', {
+    lat: 40.8223, lng: 140.7472, currency: 'JPY', driverLang: 'ja', tz: 'Asia/Tokyo', flag: '🇯🇵',
+    aliases: ['aomori'],
+  }),
+  overseas('city-ph-coron', '필리핀', 'Philippines', '코론', 'Coron', {
+    lat: 11.9986, lng: 120.2052, currency: 'PHP', driverLang: 'en', tz: 'Asia/Manila', flag: '🇵🇭',
+    aliases: ['coron', 'coron town'],
+  }),
+  overseas('city-ph-moalboal', '필리핀', 'Philippines', '모알보알', 'Moalboal', {
+    lat: 9.9372, lng: 123.3922, currency: 'PHP', driverLang: 'en', tz: 'Asia/Manila', flag: '🇵🇭',
+    aliases: ['moalboal'],
+  }),
+  overseas('city-ph-dumaguete', '필리핀', 'Philippines', '두마게티', 'Dumaguete', {
+    lat: 9.3055, lng: 123.3080, currency: 'PHP', driverLang: 'en', tz: 'Asia/Manila', flag: '🇵🇭',
+    aliases: ['dumaguete', 'dumaguete city'],
+  }),
+  overseas('city-ph-siargao', '필리핀', 'Philippines', '시아르가오', 'Siargao', {
+    lat: 9.8480, lng: 126.0480, currency: 'PHP', driverLang: 'en', tz: 'Asia/Manila', flag: '🇵🇭',
+    aliases: ['siargao', 'siargao island'],
+  }),
+  overseas('city-ph-davao', '필리핀', 'Philippines', '다바오', 'Davao', {
+    lat: 7.0648, lng: 125.6081, currency: 'PHP', driverLang: 'en', tz: 'Asia/Manila', flag: '🇵🇭',
+    aliases: ['davao'],
+  }),
+  overseas('city-ph-baguio', '필리핀', 'Philippines', '바기오', 'Baguio', {
+    lat: 16.4120, lng: 120.5934, currency: 'PHP', driverLang: 'en', tz: 'Asia/Manila', flag: '🇵🇭',
+    aliases: ['baguio'],
+  }),
+  overseas('city-vn-mui-ne', '베트남', 'Vietnam', '무이네', 'Mui Ne', {
+    lat: 10.9333, lng: 108.2869, currency: 'VND', driverLang: 'vi', tz: 'Asia/Ho_Chi_Minh', flag: '🇻🇳',
+    aliases: ['mui ne'],
+  }),
+  overseas('city-vn-da-lat', '베트남', 'Vietnam', '달랏', 'Da Lat', {
+    lat: 11.9402, lng: 108.4376, currency: 'VND', driverLang: 'vi', tz: 'Asia/Ho_Chi_Minh', flag: '🇻🇳',
+    aliases: ['da lat'],
+  }),
+  overseas('city-vn-hue', '베트남', 'Vietnam', '후에', 'Hue', {
+    lat: 16.4639, lng: 107.5863, currency: 'VND', driverLang: 'vi', tz: 'Asia/Ho_Chi_Minh', flag: '🇻🇳',
+    aliases: ['hue'],
+  }),
+  overseas('city-vn-sapa', '베트남', 'Vietnam', '사파', 'Sapa', {
+    lat: 22.3364, lng: 103.8438, currency: 'VND', driverLang: 'vi', tz: 'Asia/Ho_Chi_Minh', flag: '🇻🇳',
+    aliases: ['sapa'],
+  }),
+  overseas('city-vn-hai-phong', '베트남', 'Vietnam', '하이퐁', 'Hai Phong', {
+    lat: 20.8831, lng: 106.6790, currency: 'VND', driverLang: 'vi', tz: 'Asia/Ho_Chi_Minh', flag: '🇻🇳',
+    aliases: ['hai phong'],
+  }),
+  overseas('city-vn-ha-long', '베트남', 'Vietnam', '하롱', 'Ha Long', {
+    lat: 20.9516, lng: 107.0802, currency: 'VND', driverLang: 'vi', tz: 'Asia/Ho_Chi_Minh', flag: '🇻🇳',
+    aliases: ['ha long', '하롱베이', 'halong', 'ha long bay'],
+  }),
+  overseas('city-th-ko-samui', '태국', 'Thailand', '코사무이', 'Ko Samui', {
+    lat: 9.5072, lng: 99.9958, currency: 'THB', driverLang: 'th', tz: 'Asia/Bangkok', flag: '🇹🇭',
+    aliases: ['ko samui'],
+  }),
+  overseas('city-th-krabi', '태국', 'Thailand', '끄라비', 'Krabi', {
+    lat: 8.0592, lng: 98.9124, currency: 'THB', driverLang: 'th', tz: 'Asia/Bangkok', flag: '🇹🇭',
+    aliases: ['krabi'],
+  }),
+  overseas('city-th-ko-pha-ngan', '태국', 'Thailand', '코팡안', 'Ko Pha Ngan', {
+    lat: 9.7571, lng: 100.0247, currency: 'THB', driverLang: 'th', tz: 'Asia/Bangkok', flag: '🇹🇭',
+    aliases: ['ko pha ngan'],
+  }),
+  overseas('city-th-ayutthaya', '태국', 'Thailand', '아유타야', 'Ayutthaya', {
+    lat: 14.3535, lng: 100.5646, currency: 'THB', driverLang: 'th', tz: 'Asia/Bangkok', flag: '🇹🇭',
+    aliases: ['ayutthaya'],
+  }),
+  overseas('city-th-chiang-rai', '태국', 'Thailand', '치앙라이', 'Chiang Rai', {
+    lat: 19.9069, lng: 99.8333, currency: 'THB', driverLang: 'th', tz: 'Asia/Bangkok', flag: '🇹🇭',
+    aliases: ['chiang rai'],
+  }),
+  overseas('city-th-hua-hin', '태국', 'Thailand', '후아힌', 'Hua Hin', {
+    lat: 12.5699, lng: 99.9573, currency: 'THB', driverLang: 'th', tz: 'Asia/Bangkok', flag: '🇹🇭',
+    aliases: ['hua hin'],
+  }),
+  overseas('city-tw-taichung', '대만', 'Taiwan', '타이중', 'Taichung', {
+    lat: 24.1632, lng: 120.6478, currency: 'TWD', driverLang: 'zh-TW', tz: 'Asia/Taipei', flag: '🇹🇼',
+    aliases: ['taichung'],
+  }),
+  overseas('city-tw-tainan', '대만', 'Taiwan', '타이난', 'Tainan', {
+    lat: 22.9912, lng: 120.1850, currency: 'TWD', driverLang: 'zh-TW', tz: 'Asia/Taipei', flag: '🇹🇼',
+    aliases: ['tainan'],
+  }),
+  overseas('city-tw-hualien', '대만', 'Taiwan', '화롄', 'Hualien', {
+    lat: 23.9821, lng: 121.6068, currency: 'TWD', driverLang: 'zh-TW', tz: 'Asia/Taipei', flag: '🇹🇼',
+    aliases: ['hualien'],
+  }),
+  overseas('city-tw-jiufen', '대만', 'Taiwan', '지우펀', 'Jiufen', {
+    lat: 25.1092, lng: 121.8448, currency: 'TWD', driverLang: 'zh-TW', tz: 'Asia/Taipei', flag: '🇹🇼',
+    aliases: ['jiufen', 'chiufen', 'jioufen'],
+  }),
+  overseas('city-id-lombok', '인도네시아', 'Indonesia', '롬복', 'Lombok', {
+    lat: -1.6160, lng: 116.1563, currency: 'IDR', driverLang: 'id', tz: 'Asia/Makassar', flag: '🇮🇩',
+    aliases: ['lombok', 'lombok island'],
+  }),
+  overseas('city-id-yogyakarta', '인도네시아', 'Indonesia', '조그자', 'Yogyakarta', {
+    lat: -7.8013, lng: 110.3647, currency: 'IDR', driverLang: 'id', tz: 'Asia/Jakarta', flag: '🇮🇩',
+    aliases: ['yogyakarta'],
+  }),
+  overseas('city-id-labuan-bajo', '인도네시아', 'Indonesia', '라부안바조', 'Labuan Bajo', {
+    lat: -0.6610, lng: 119.7326, currency: 'IDR', driverLang: 'id', tz: 'Asia/Makassar', flag: '🇮🇩',
+    aliases: ['labuan bajo'],
+  }),
+  overseas('city-id-manado', '인도네시아', 'Indonesia', '마나도', 'Manado', {
+    lat: 1.4900, lng: 124.8408, currency: 'IDR', driverLang: 'id', tz: 'Asia/Makassar', flag: '🇮🇩',
+    aliases: ['manado'],
+  }),
+  overseas('city-my-penang', '말레이시아', 'Malaysia', '페낭', 'Penang', {
+    lat: 5.4141, lng: 100.3288, currency: 'MYR', driverLang: 'en', tz: 'Asia/Kuala_Lumpur', flag: '🇲🇾',
+    aliases: ['penang'],
+  }),
+  overseas('city-my-langkawi', '말레이시아', 'Malaysia', '랑카위', 'Langkawi', {
+    lat: 6.3525, lng: 99.8, currency: 'MYR', driverLang: 'en', tz: 'Asia/Kuala_Lumpur', flag: '🇲🇾',
+    aliases: ['langkawi'],
+  }),
+  overseas('city-my-malacca', '말레이시아', 'Malaysia', '말라카', 'Malacca', {
+    lat: 2.1943, lng: 102.2487, currency: 'MYR', driverLang: 'en', tz: 'Asia/Kuala_Lumpur', flag: '🇲🇾',
+    aliases: ['malacca'],
+  }),
+  overseas('city-ch-grindelwald', '스위스', 'Switzerland', '그린델발트', 'Grindelwald', {
+    lat: 46.6243, lng: 8.0367, currency: 'CHF', driverLang: 'en', tz: 'Europe/Zurich', flag: '🇨🇭',
+    aliases: ['grindelwald'],
+  }),
+  overseas('city-ch-interlaken', '스위스', 'Switzerland', '인터라켄', 'Interlaken', {
+    lat: 46.6855, lng: 7.8585, currency: 'CHF', driverLang: 'en', tz: 'Europe/Zurich', flag: '🇨🇭',
+    aliases: ['interlaken'],
+  }),
+  overseas('city-ch-zermatt', '스위스', 'Switzerland', '체르마트', 'Zermatt', {
+    lat: 46.0212, lng: 7.7493, currency: 'CHF', driverLang: 'en', tz: 'Europe/Zurich', flag: '🇨🇭',
+    aliases: ['zermatt'],
+  }),
+  overseas('city-ch-lucerne', '스위스', 'Switzerland', '루체른', 'Lucerne', {
+    lat: 47.0521, lng: 8.3058, currency: 'CHF', driverLang: 'en', tz: 'Europe/Zurich', flag: '🇨🇭',
+    aliases: ['lucerne'],
+  }),
+  overseas('city-ch-bern', '스위스', 'Switzerland', '베른', 'Bern', {
+    lat: 46.9485, lng: 7.4522, currency: 'CHF', driverLang: 'en', tz: 'Europe/Zurich', flag: '🇨🇭',
+    aliases: ['bern'],
+  }),
+  overseas('city-es-granada', '스페인', 'Spain', '그라나다', 'Granada', {
+    lat: 37.1735, lng: -3.5995, currency: 'EUR', driverLang: 'en', tz: 'Europe/Madrid', flag: '🇪🇸',
+    aliases: ['granada'],
+  }),
+  overseas('city-es-ronda', '스페인', 'Spain', '론다', 'Ronda', {
+    lat: 36.7421, lng: -5.1666, currency: 'EUR', driverLang: 'en', tz: 'Europe/Madrid', flag: '🇪🇸',
+    aliases: ['ronda'],
+  }),
+  overseas('city-es-seville', '스페인', 'Spain', '세비야', 'Seville', {
+    lat: 37.3886, lng: -5.9953, currency: 'EUR', driverLang: 'en', tz: 'Europe/Madrid', flag: '🇪🇸',
+    aliases: ['seville'],
+  }),
+  overseas('city-es-valencia', '스페인', 'Spain', '발렌시아', 'Valencia', {
+    lat: 39.4697, lng: -0.3763, currency: 'EUR', driverLang: 'en', tz: 'Europe/Madrid', flag: '🇪🇸',
+    aliases: ['valencia'],
+  }),
+  overseas('city-es-bilbao', '스페인', 'Spain', '빌바오', 'Bilbao', {
+    lat: 43.2630, lng: -2.9350, currency: 'EUR', driverLang: 'en', tz: 'Europe/Madrid', flag: '🇪🇸',
+    aliases: ['bilbao'],
+  }),
+  overseas('city-es-san-sebastian', '스페인', 'Spain', '산세바스티안', 'San Sebastian', {
+    lat: 43.3224, lng: -1.9839, currency: 'EUR', driverLang: 'en', tz: 'Europe/Madrid', flag: '🇪🇸',
+    aliases: ['san sebastian'],
+  }),
+  overseas('city-it-positano', '이탈리아', 'Italy', '포지타노', 'Positano', {
+    lat: 40.6287, lng: 14.4855, currency: 'EUR', driverLang: 'en', tz: 'Europe/Rome', flag: '🇮🇹',
+    aliases: ['positano'],
+  }),
+  overseas('city-it-amalfi', '이탈리아', 'Italy', '아말피', 'Amalfi', {
+    lat: 40.6337, lng: 14.6026, currency: 'EUR', driverLang: 'en', tz: 'Europe/Rome', flag: '🇮🇹',
+    aliases: ['amalfi'],
+  }),
+  overseas('city-it-sorrento', '이탈리아', 'Italy', '소렌토', 'Sorrento', {
+    lat: 40.6249, lng: 14.3748, currency: 'EUR', driverLang: 'en', tz: 'Europe/Rome', flag: '🇮🇹',
+    aliases: ['sorrento'],
+  }),
+  overseas('city-it-venice', '이탈리아', 'Italy', '베네치아', 'Venice', {
+    lat: 45.4372, lng: 12.3346, currency: 'EUR', driverLang: 'en', tz: 'Europe/Rome', flag: '🇮🇹',
+    aliases: ['venice'],
+  }),
+  overseas('city-it-florence', '이탈리아', 'Italy', '피렌체', 'Florence', {
+    lat: 43.7698, lng: 11.2556, currency: 'EUR', driverLang: 'en', tz: 'Europe/Rome', flag: '🇮🇹',
+    aliases: ['florence'],
+  }),
+  overseas('city-it-siena', '이탈리아', 'Italy', '시에나', 'Siena', {
+    lat: 43.3186, lng: 11.3317, currency: 'EUR', driverLang: 'en', tz: 'Europe/Rome', flag: '🇮🇹',
+    aliases: ['siena'],
+  }),
+  overseas('city-at-hallstatt', '오스트리아', 'Austria', '할슈타트', 'Hallstatt', {
+    lat: 47.5348, lng: 13.5989, currency: 'EUR', driverLang: 'en', tz: 'Europe/Vienna', flag: '🇦🇹',
+    aliases: ['hallstatt'],
+  }),
+  overseas('city-at-salzburg', '오스트리아', 'Austria', '잘츠부르크', 'Salzburg', {
+    lat: 47.7981, lng: 13.0465, currency: 'EUR', driverLang: 'en', tz: 'Europe/Vienna', flag: '🇦🇹',
+    aliases: ['salzburg'],
+  }),
+  overseas('city-at-innsbruck', '오스트리아', 'Austria', '인스브루크', 'Innsbruck', {
+    lat: 47.2654, lng: 11.3928, currency: 'EUR', driverLang: 'en', tz: 'Europe/Vienna', flag: '🇦🇹',
+    aliases: ['innsbruck'],
+  }),
+  overseas('city-de-cologne', '독일', 'Germany', '쾰른', 'Cologne', {
+    lat: 50.9384, lng: 6.9600, currency: 'EUR', driverLang: 'en', tz: 'Europe/Berlin', flag: '🇩🇪',
+    aliases: ['cologne'],
+  }),
+  overseas('city-de-hamburg', '독일', 'Germany', '함부르크', 'Hamburg', {
+    lat: 53.5502, lng: 10.0013, currency: 'EUR', driverLang: 'en', tz: 'Europe/Berlin', flag: '🇩🇪',
+    aliases: ['hamburg'],
+  }),
+  overseas('city-de-heidelberg', '독일', 'Germany', '하이델베르크', 'Heidelberg', {
+    lat: 49.4094, lng: 8.6947, currency: 'EUR', driverLang: 'en', tz: 'Europe/Berlin', flag: '🇩🇪',
+    aliases: ['heidelberg'],
+  }),
+  overseas('city-de-rothenburg', '독일', 'Germany', '로텐부르크', 'Rothenburg', {
+    lat: 49.3658, lng: 10.1629, currency: 'EUR', driverLang: 'en', tz: 'Europe/Berlin', flag: '🇩🇪',
+    aliases: ['rothenburg'],
+  }),
+  overseas('city-fr-nice', '프랑스', 'France', '니스', 'Nice', {
+    lat: 43.7009, lng: 7.2684, currency: 'EUR', driverLang: 'en', tz: 'Europe/Paris', flag: '🇫🇷',
+    aliases: ['nice'],
+  }),
+  overseas('city-fr-marseille', '프랑스', 'France', '마르세유', 'Marseille', {
+    lat: 43.2964, lng: 5.3778, currency: 'EUR', driverLang: 'en', tz: 'Europe/Paris', flag: '🇫🇷',
+    aliases: ['marseille'],
+  }),
+  overseas('city-fr-lyon', '프랑스', 'France', '리옹', 'Lyon', {
+    lat: 45.7578, lng: 4.8320, currency: 'EUR', driverLang: 'en', tz: 'Europe/Paris', flag: '🇫🇷',
+    aliases: ['lyon'],
+  }),
+  overseas('city-fr-bordeaux', '프랑스', 'France', '보르도', 'Bordeaux', {
+    lat: 44.8412, lng: -0.5800, currency: 'EUR', driverLang: 'en', tz: 'Europe/Paris', flag: '🇫🇷',
+    aliases: ['bordeaux'],
+  }),
+  overseas('city-fr-strasbourg', '프랑스', 'France', '스트라스부르', 'Strasbourg', {
+    lat: 48.5846, lng: 7.7507, currency: 'EUR', driverLang: 'en', tz: 'Europe/Paris', flag: '🇫🇷',
+    aliases: ['strasbourg'],
+  }),
+  overseas('city-nl-rotterdam', '네덜란드', 'Netherlands', '로테르담', 'Rotterdam', {
+    lat: 51.9244, lng: 4.4778, currency: 'EUR', driverLang: 'en', tz: 'Europe/Amsterdam', flag: '🇳🇱',
+    aliases: ['rotterdam'],
+  }),
+  overseas('city-be-bruges', '벨기에', 'Belgium', '브뤼헤', 'Bruges', {
+    lat: 51.2086, lng: 3.2268, currency: 'EUR', driverLang: 'en', tz: 'Europe/Brussels', flag: '🇧🇪',
+    aliases: ['bruges'],
+  }),
+  overseas('city-be-ghent', '벨기에', 'Belgium', '겐트', 'Ghent', {
+    lat: 51.0538, lng: 3.7250, currency: 'EUR', driverLang: 'en', tz: 'Europe/Brussels', flag: '🇧🇪',
+    aliases: ['ghent'],
+  }),
+  overseas('city-gb-edinburgh', '영국', 'United Kingdom', '에든버러', 'Edinburgh', {
+    lat: 55.9533, lng: -3.1884, currency: 'GBP', driverLang: 'en', tz: 'Europe/London', flag: '🇬🇧',
+    aliases: ['edinburgh'],
+  }),
+  overseas('city-gb-manchester', '영국', 'United Kingdom', '맨체스터', 'Manchester', {
+    lat: 53.4425, lng: -2.2325, currency: 'GBP', driverLang: 'en', tz: 'Europe/London', flag: '🇬🇧',
+    aliases: ['manchester'],
+  }),
+  overseas('city-gb-oxford', '영국', 'United Kingdom', '옥스퍼드', 'Oxford', {
+    lat: 51.7520, lng: -1.2578, currency: 'GBP', driverLang: 'en', tz: 'Europe/London', flag: '🇬🇧',
+    aliases: ['oxford'],
+  }),
+  overseas('city-gb-cambridge', '영국', 'United Kingdom', '케임브리지', 'Cambridge', {
+    lat: 52.1976, lng: 0.1392, currency: 'GBP', driverLang: 'en', tz: 'Europe/London', flag: '🇬🇧',
+    aliases: ['cambridge'],
+  }),
+  overseas('city-gb-belfast', '영국', 'United Kingdom', '벨파스트', 'Belfast', {
+    lat: 54.5964, lng: -5.9302, currency: 'GBP', driverLang: 'en', tz: 'Europe/London', flag: '🇬🇧',
+    aliases: ['belfast'],
+  }),
+  overseas('city-ie-dublin', '아일랜드', 'Ireland', '더블린', 'Dublin', {
+    lat: 53.3494, lng: -6.2606, currency: 'EUR', driverLang: 'en', tz: 'Europe/Dublin', flag: '🇮🇪',
+    aliases: ['dublin'],
+  }),
+  overseas('city-ie-galway', '아일랜드', 'Ireland', '골웨이', 'Galway', {
+    lat: 53.2744, lng: -9.0491, currency: 'EUR', driverLang: 'en', tz: 'Europe/Dublin', flag: '🇮🇪',
+    aliases: ['galway'],
+  }),
+  overseas('city-no-bergen', '노르웨이', 'Norway', '베르겐', 'Bergen', {
+    lat: 60.3943, lng: 5.3259, currency: 'NOK', driverLang: 'en', tz: 'Europe/Oslo', flag: '🇳🇴',
+    aliases: ['bergen'],
+  }),
+  overseas('city-no-tromso', '노르웨이', 'Norway', '트롬쇠', 'Tromso', {
+    lat: 69.6516, lng: 18.9559, currency: 'NOK', driverLang: 'en', tz: 'Europe/Oslo', flag: '🇳🇴',
+    aliases: ['tromso'],
+  }),
+  overseas('city-fi-rovaniemi', '핀란드', 'Finland', '로바니에미', 'Rovaniemi', {
+    lat: 66.5026, lng: 25.7304, currency: 'EUR', driverLang: 'en', tz: 'Europe/Helsinki', flag: '🇫🇮',
+    aliases: ['rovaniemi'],
+  }),
+  overseas('city-pt-porto', '포르투갈', 'Portugal', '포르투', 'Porto', {
+    lat: 41.1502, lng: -8.6103, currency: 'EUR', driverLang: 'en', tz: 'Europe/Lisbon', flag: '🇵🇹',
+    aliases: ['porto'],
+  }),
+  overseas('city-pt-sintra', '포르투갈', 'Portugal', '신트라', 'Sintra', {
+    lat: 38.8355, lng: -9.3522, currency: 'EUR', driverLang: 'en', tz: 'Europe/Lisbon', flag: '🇵🇹',
+    aliases: ['sintra'],
+  }),
+  overseas('city-pt-faro', '포르투갈', 'Portugal', '파로', 'Faro', {
+    lat: 37.0163, lng: -7.9352, currency: 'EUR', driverLang: 'en', tz: 'Europe/Lisbon', flag: '🇵🇹',
+    aliases: ['faro'],
+  }),
+  overseas('city-cz-cesky-krumlov', '체코', 'Czechia', '체스키크룸로프', 'Cesky Krumlov', {
+    lat: 48.8107, lng: 14.3151, currency: 'CZK', driverLang: 'en', tz: 'Europe/Prague', flag: '🇨🇿',
+    aliases: ['cesky krumlov'],
+  }),
+  overseas('city-cz-karlovy-vary', '체코', 'Czechia', '카를로비바리', 'Karlovy Vary', {
+    lat: 50.2306, lng: 12.8701, currency: 'CZK', driverLang: 'en', tz: 'Europe/Prague', flag: '🇨🇿',
+    aliases: ['karlovy vary'],
+  }),
+  overseas('city-hr-dubrovnik', '크로아티아', 'Croatia', '두브로브니크', 'Dubrovnik', {
+    lat: 42.6491, lng: 18.0940, currency: 'EUR', driverLang: 'en', tz: 'Europe/Zagreb', flag: '🇭🇷',
+    aliases: ['dubrovnik'],
+  }),
+  overseas('city-hr-split', '크로아티아', 'Croatia', '스플리트', 'Split', {
+    lat: 43.5116, lng: 16.4400, currency: 'EUR', driverLang: 'en', tz: 'Europe/Zagreb', flag: '🇭🇷',
+    aliases: ['split'],
+  }),
+  overseas('city-hr-zadar', '크로아티아', 'Croatia', '자다르', 'Zadar', {
+    lat: 44.1169, lng: 15.2353, currency: 'EUR', driverLang: 'en', tz: 'Europe/Zagreb', flag: '🇭🇷',
+    aliases: ['zadar'],
+  }),
+  overseas('city-gr-santorini', '그리스', 'Greece', '산토리니', 'Santorini', {
+    lat: 36.4167, lng: 25.4333, currency: 'EUR', driverLang: 'en', tz: 'Europe/Athens', flag: '🇬🇷',
+    aliases: ['santorini'],
+  }),
+  overseas('city-gr-mykonos', '그리스', 'Greece', '미코노스', 'Mykonos', {
+    lat: 37.4450, lng: 25.3260, currency: 'EUR', driverLang: 'en', tz: 'Europe/Athens', flag: '🇬🇷',
+    aliases: ['mykonos'],
+  }),
+  overseas('city-gr-thessaloniki', '그리스', 'Greece', '테살로니키', 'Thessaloniki', {
+    lat: 40.6194, lng: 22.9599, currency: 'EUR', driverLang: 'en', tz: 'Europe/Athens', flag: '🇬🇷',
+    aliases: ['thessaloniki'],
+  }),
+  overseas('city-tr-goreme', '튀르키예', 'Türkiye', '괴레메', 'Goreme', {
+    lat: 38.6421, lng: 34.8296, currency: 'TRY', driverLang: 'en', tz: 'Europe/Istanbul', flag: '🇹🇷',
+    aliases: ['goreme', '카파도키아', 'cappadocia'],
+  }),
+  overseas('city-tr-antalya', '튀르키예', 'Türkiye', '안탈리아', 'Antalya', {
+    lat: 36.8969, lng: 30.7133, currency: 'TRY', driverLang: 'en', tz: 'Europe/Istanbul', flag: '🇹🇷',
+    aliases: ['antalya'],
+  }),
+  overseas('city-tr-izmir', '튀르키예', 'Türkiye', '이즈미르', 'Izmir', {
+    lat: 38.4237, lng: 27.1428, currency: 'TRY', driverLang: 'en', tz: 'Europe/Istanbul', flag: '🇹🇷',
+    aliases: ['izmir'],
+  }),
+  overseas('city-nz-queenstown', '뉴질랜드', 'New Zealand', '퀸스타운', 'Queenstown', {
+    lat: -45.0322, lng: 168.6610, currency: 'NZD', driverLang: 'en', tz: 'Pacific/Auckland', flag: '🇳🇿',
+    aliases: ['queenstown'],
+  }),
+  overseas('city-nz-christchurch', '뉴질랜드', 'New Zealand', '크라이스트처치', 'Christchurch', {
+    lat: -43.5310, lng: 172.6364, currency: 'NZD', driverLang: 'en', tz: 'Pacific/Auckland', flag: '🇳🇿',
+    aliases: ['christchurch'],
+  }),
+  overseas('city-nz-rotorua', '뉴질랜드', 'New Zealand', '로토루아', 'Rotorua', {
+    lat: -38.1361, lng: 176.2525, currency: 'NZD', driverLang: 'en', tz: 'Pacific/Auckland', flag: '🇳🇿',
+    aliases: ['rotorua'],
+  }),
+  overseas('city-nz-wellington', '뉴질랜드', 'New Zealand', '웰링턴', 'Wellington', {
+    lat: -41.2888, lng: 174.7772, currency: 'NZD', driverLang: 'en', tz: 'Pacific/Auckland', flag: '🇳🇿',
+    aliases: ['wellington'],
+  }),
+  overseas('city-au-melbourne', '호주', 'Australia', '멜버른', 'Melbourne', {
+    lat: -37.8142, lng: 144.9632, currency: 'AUD', driverLang: 'en', tz: 'Australia/Melbourne', flag: '🇦🇺',
+    aliases: ['melbourne'],
+  }),
+  overseas('city-au-brisbane', '호주', 'Australia', '브리즈번', 'Brisbane', {
+    lat: -27.4690, lng: 153.0235, currency: 'AUD', driverLang: 'en', tz: 'Australia/Brisbane', flag: '🇦🇺',
+    aliases: ['brisbane'],
+  }),
+  overseas('city-au-gold-coast', '호주', 'Australia', '골드코스트', 'Gold Coast', {
+    lat: -28.0024, lng: 153.4146, currency: 'AUD', driverLang: 'en', tz: 'Australia/Brisbane', flag: '🇦🇺',
+    aliases: ['gold coast'],
+  }),
+  overseas('city-au-cairns', '호주', 'Australia', '케언스', 'Cairns', {
+    lat: -16.9207, lng: 145.7722, currency: 'AUD', driverLang: 'en', tz: 'Australia/Brisbane', flag: '🇦🇺',
+    aliases: ['cairns'],
+  }),
+  overseas('city-au-perth', '호주', 'Australia', '퍼스', 'Perth', {
+    lat: -31.9559, lng: 115.8606, currency: 'AUD', driverLang: 'en', tz: 'Australia/Perth', flag: '🇦🇺',
+    aliases: ['perth'],
+  }),
+  overseas('city-au-adelaide', '호주', 'Australia', '애들레이드', 'Adelaide', {
+    lat: -34.9282, lng: 138.5999, currency: 'AUD', driverLang: 'en', tz: 'Australia/Adelaide', flag: '🇦🇺',
+    aliases: ['adelaide'],
+  }),
+  overseas('city-ca-banff', '캐나다', 'Canada', '밴프', 'Banff', {
+    lat: 51.1751, lng: -115.5721, currency: 'CAD', driverLang: 'en', tz: 'America/Edmonton', flag: '🇨🇦',
+    aliases: ['banff'],
+  }),
+  overseas('city-ca-montreal', '캐나다', 'Canada', '몬트리올', 'Montreal', {
+    lat: 45.5032, lng: -73.5698, currency: 'CAD', driverLang: 'en', tz: 'America/Toronto', flag: '🇨🇦',
+    aliases: ['montreal'],
+  }),
+  overseas('city-ca-calgary', '캐나다', 'Canada', '캘거리', 'Calgary', {
+    lat: 51.0456, lng: -114.0575, currency: 'CAD', driverLang: 'en', tz: 'America/Edmonton', flag: '🇨🇦',
+    aliases: ['calgary'],
+  }),
+  overseas('city-ca-victoria', '캐나다', 'Canada', '빅토리아', 'Victoria', {
+    lat: 48.4283, lng: -123.3650, currency: 'CAD', driverLang: 'en', tz: 'America/Vancouver', flag: '🇨🇦',
+    aliases: ['victoria'],
+  }),
+  overseas('city-us-portland', '미국', 'United States', '포틀랜드', 'Portland', {
+    lat: 45.5202, lng: -122.6742, currency: 'USD', driverLang: 'en', tz: 'America/Los_Angeles', flag: '🇺🇸',
+    aliases: ['portland'],
+  }),
+  overseas('city-us-denver', '미국', 'United States', '덴버', 'Denver', {
+    lat: 39.7392, lng: -104.9849, currency: 'USD', driverLang: 'en', tz: 'America/Denver', flag: '🇺🇸',
+    aliases: ['denver'],
+  }),
+  overseas('city-us-san-diego', '미국', 'United States', '샌디에이고', 'San Diego', {
+    lat: 32.7157, lng: -117.1638, currency: 'USD', driverLang: 'en', tz: 'America/Los_Angeles', flag: '🇺🇸',
+    aliases: ['san diego'],
+  }),
+  overseas('city-us-orlando', '미국', 'United States', '올랜도', 'Orlando', {
+    lat: 28.5421, lng: -81.3790, currency: 'USD', driverLang: 'en', tz: 'America/New_York', flag: '🇺🇸',
+    aliases: ['orlando'],
+  }),
+  overseas('city-us-new-orleans', '미국', 'United States', '뉴올리언스', 'New Orleans', {
+    lat: 29.9575, lng: -90.0629, currency: 'USD', driverLang: 'en', tz: 'America/Chicago', flag: '🇺🇸',
+    aliases: ['new orleans'],
+  }),
+  overseas('city-us-las-vegas', '미국', 'United States', '라스베이거스', 'Las Vegas', {
+    lat: 36.1674, lng: -115.1484, currency: 'USD', driverLang: 'en', tz: 'America/Los_Angeles', flag: '🇺🇸',
+    aliases: ['las vegas'],
+  }),
+  overseas('city-mx-cabo-san-lucas', '멕시코', 'Mexico', '로스카보스', 'Cabo San Lucas', {
+    lat: 22.8939, lng: -109.9201, currency: 'MXN', driverLang: 'en', tz: 'America/Mazatlan', flag: '🇲🇽',
+    aliases: ['cabo san lucas', '카보', 'cabo', 'los cabos'],
+  }),
+  overseas('city-mx-guadalajara', '멕시코', 'Mexico', '과달라하라', 'Guadalajara', {
+    lat: 20.6720, lng: -103.3384, currency: 'MXN', driverLang: 'en', tz: 'America/Mexico_City', flag: '🇲🇽',
+    aliases: ['guadalajara'],
+  }),
+  overseas('city-mx-oaxaca', '멕시코', 'Mexico', '오악사카', 'Oaxaca', {
+    lat: 17.0732, lng: -96.7266, currency: 'MXN', driverLang: 'en', tz: 'America/Mexico_City', flag: '🇲🇽',
+    aliases: ['oaxaca', 'oaxaca de juarez'],
+  }),
+  overseas('city-mx-tulum', '멕시코', 'Mexico', '툴룸', 'Tulum', {
+    lat: 20.4296, lng: -87.6529, currency: 'MXN', driverLang: 'en', tz: 'America/Cancun', flag: '🇲🇽',
+    aliases: ['tulum'],
+  }),
+  overseas('city-br-rio-de-janeiro', '브라질', 'Brazil', '리우데자네이루', 'Rio de Janeiro', {
+    lat: -22.9110, lng: -43.2094, currency: 'BRL', driverLang: 'en', tz: 'America/Sao_Paulo', flag: '🇧🇷',
+    aliases: ['rio de janeiro'],
+  }),
+  overseas('city-br-sao-paulo', '브라질', 'Brazil', '상파울루', 'Sao Paulo', {
+    lat: -23.5507, lng: -46.6334, currency: 'BRL', driverLang: 'en', tz: 'America/Sao_Paulo', flag: '🇧🇷',
+    aliases: ['sao paulo'],
+  }),
+  overseas('city-ar-buenos-aires', '아르헨티나', 'Argentina', '부에노스아이레스', 'Buenos Aires', {
+    lat: -34.6096, lng: -58.3888, currency: 'ARS', driverLang: 'en', tz: 'America/Argentina/Buenos_Aires', flag: '🇦🇷',
+    aliases: ['buenos aires'],
+  }),
+  overseas('city-pe-lima', '페루', 'Peru', '리마', 'Lima', {
+    lat: -12.0551, lng: -77.0265, currency: 'PEN', driverLang: 'en', tz: 'America/Lima', flag: '🇵🇪',
+    aliases: ['lima'],
+  }),
+  overseas('city-pe-cusco', '페루', 'Peru', '쿠스코', 'Cusco', {
+    lat: -13.4975, lng: -71.9750, currency: 'PEN', driverLang: 'en', tz: 'America/Lima', flag: '🇵🇪',
+    aliases: ['cusco'],
+  }),
+  overseas('city-cl-santiago', '칠레', 'Chile', '산티아고', 'Santiago', {
+    lat: -33.4377, lng: -70.6511, currency: 'CLP', driverLang: 'en', tz: 'America/Santiago', flag: '🇨🇱',
+    aliases: ['santiago'],
+  }),
+  overseas('city-co-bogota', '콜롬비아', 'Colombia', '보고타', 'Bogota', {
+    lat: 4.6534, lng: -74.0836, currency: 'COP', driverLang: 'en', tz: 'America/Bogota', flag: '🇨🇴',
+    aliases: ['bogota'],
+  }),
+  overseas('city-co-cartagena', '콜롬비아', 'Colombia', '카르타헤나', 'Cartagena', {
+    lat: 10.4266, lng: -75.5442, currency: 'COP', driverLang: 'en', tz: 'America/Bogota', flag: '🇨🇴',
+    aliases: ['cartagena'],
+  }),
+  overseas('city-cr-san-jose', '코스타리카', 'Costa Rica', '산호세', 'San Jose', {
+    lat: 9.9327, lng: -84.0797, currency: 'CRC', driverLang: 'en', tz: 'America/Costa_Rica', flag: '🇨🇷',
+    aliases: ['san jose'],
+  }),
+  overseas('city-ma-marrakesh', '모로코', 'Morocco', '마라케시', 'Marrakesh', {
+    lat: 31.6258, lng: -7.9892, currency: 'MAD', driverLang: 'en', tz: 'Africa/Casablanca', flag: '🇲🇦',
+    aliases: ['marrakesh'],
+  }),
+  overseas('city-za-cape-town', '남아프리카', 'South Africa', '케이프타운', 'Cape Town', {
+    lat: -33.9288, lng: 18.4172, currency: 'ZAR', driverLang: 'en', tz: 'Africa/Johannesburg', flag: '🇿🇦',
+    aliases: ['cape town'],
+  }),
+  overseas('city-ke-nairobi', '케냐', 'Kenya', '나이로비', 'Nairobi', {
+    lat: -1.2890, lng: 36.8173, currency: 'KES', driverLang: 'en', tz: 'Africa/Nairobi', flag: '🇰🇪',
+    aliases: ['nairobi'],
+  }),
+  overseas('city-tz-zanzibar', '탄자니아', 'Tanzania', '잔지바르', 'Zanzibar', {
+    lat: -6.1665, lng: 39.2074, currency: 'TZS', driverLang: 'en', tz: 'Africa/Dar_es_Salaam', flag: '🇹🇿',
+    aliases: ['zanzibar'],
+  }),
+  overseas('city-ae-abu-dhabi', '아랍에미리트', 'United Arab Emirates', '아부다비', 'Abu Dhabi', {
+    lat: 24.4538, lng: 54.3774, currency: 'AED', driverLang: 'en', tz: 'Asia/Dubai', flag: '🇦🇪',
+    aliases: ['abu dhabi'],
+  }),
+  overseas('city-qa-doha', '카타르', 'Qatar', '도하', 'Doha', {
+    lat: 25.2856, lng: 51.5264, currency: 'QAR', driverLang: 'en', tz: 'Asia/Qatar', flag: '🇶🇦',
+    aliases: ['doha'],
+  }),
+  overseas('city-jo-amman', '요르단', 'Jordan', '암만', 'Amman', {
+    lat: 31.9516, lng: 35.9240, currency: 'JOD', driverLang: 'en', tz: 'Asia/Amman', flag: '🇯🇴',
+    aliases: ['amman'],
+  }),
+  overseas('city-il-jerusalem', '이스라엘', 'Israel', '예루살렘', 'Jerusalem', {
+    lat: 31.7788, lng: 35.2258, currency: 'ILS', driverLang: 'en', tz: 'Asia/Jerusalem', flag: '🇮🇱',
+    aliases: ['jerusalem'],
+  }),
+  overseas('city-uz-samarkand', '우즈베키스탄', 'Uzbekistan', '사마르칸트', 'Samarkand', {
+    lat: 39.6550, lng: 66.9757, currency: 'UZS', driverLang: 'en', tz: 'Asia/Samarkand', flag: '🇺🇿',
+    aliases: ['samarkand'],
+  }),
+  overseas('city-uz-tashkent', '우즈베키스탄', 'Uzbekistan', '타슈켄트', 'Tashkent', {
+    lat: 41.3123, lng: 69.2787, currency: 'UZS', driverLang: 'en', tz: 'Asia/Tashkent', flag: '🇺🇿',
+    aliases: ['tashkent'],
+  }),
+  overseas('city-kz-almaty', '카자흐스탄', 'Kazakhstan', '알마티', 'Almaty', {
+    lat: 43.2364, lng: 76.9457, currency: 'KZT', driverLang: 'en', tz: 'Asia/Almaty', flag: '🇰🇿',
+    aliases: ['almaty'],
+  }),
+  overseas('city-mn-ulaanbaatar', '몽골', 'Mongolia', '울란바토르', 'Ulaanbaatar', {
+    lat: 47.9185, lng: 106.9177, currency: 'MNT', driverLang: 'en', tz: 'Asia/Ulaanbaatar', flag: '🇲🇳',
+    aliases: ['ulaanbaatar'],
+  }),
+  overseas('city-kh-siem-reap', '캄보디아', 'Cambodia', '씨엠립', 'Siem Reap', {
+    lat: 13.3618, lng: 103.8590, currency: 'KHR', driverLang: 'en', tz: 'Asia/Phnom_Penh', flag: '🇰🇭',
+    aliases: ['siem reap'],
+  }),
+  overseas('city-la-luang-prabang', '라오스', 'Laos', '루앙프라방', 'Luang Prabang', {
+    lat: 19.8887, lng: 102.1359, currency: 'LAK', driverLang: 'en', tz: 'Asia/Vientiane', flag: '🇱🇦',
+    aliases: ['luang prabang'],
+  }),
+  overseas('city-mm-yangon', '미얀마', 'Myanmar', '양곤', 'Yangon', {
+    lat: 16.7967, lng: 96.1610, currency: 'MMK', driverLang: 'en', tz: 'Asia/Yangon', flag: '🇲🇲',
+    aliases: ['yangon'],
+  }),
+  overseas('city-in-mumbai', '인도', 'India', '뭄바이', 'Mumbai', {
+    lat: 19.0550, lng: 72.8692, currency: 'INR', driverLang: 'en', tz: 'Asia/Kolkata', flag: '🇮🇳',
+    aliases: ['mumbai'],
+  }),
+  overseas('city-in-jaipur', '인도', 'India', '자이푸르', 'Jaipur', {
+    lat: 26.9124, lng: 75.7873, currency: 'INR', driverLang: 'en', tz: 'Asia/Kolkata', flag: '🇮🇳',
+    aliases: ['jaipur'],
+  }),
+  overseas('city-in-varanasi', '인도', 'India', '바라나시', 'Varanasi', {
+    lat: 25.3356, lng: 83.0076, currency: 'INR', driverLang: 'en', tz: 'Asia/Kolkata', flag: '🇮🇳',
+    aliases: ['varanasi'],
+  }),
+  overseas('city-np-kathmandu', '네팔', 'Nepal', '카트만두', 'Kathmandu', {
+    lat: 27.7083, lng: 85.3206, currency: 'NPR', driverLang: 'en', tz: 'Asia/Kathmandu', flag: '🇳🇵',
+    aliases: ['kathmandu'],
+  }),
+  overseas('city-mv-male', '몰디브', 'Maldives', '말레', 'Male', {
+    lat: 4.1755, lng: 73.5093, currency: 'MVR', driverLang: 'en', tz: 'Indian/Maldives', flag: '🇲🇻',
+    aliases: ['male', 'malé'],
+  }),
+  overseas('city-lk-colombo', '스리랑카', 'Sri Lanka', '콜롬보', 'Colombo', {
+    lat: 6.9389, lng: 79.8542, currency: 'LKR', driverLang: 'en', tz: 'Asia/Colombo', flag: '🇱🇰',
+    aliases: ['colombo'],
+  }),
+  overseas('city-eg-luxor', '이집트', 'Egypt', '룩소르', 'Luxor', {
+    lat: 25.7021, lng: 32.6472, currency: 'EGP', driverLang: 'en', tz: 'Africa/Cairo', flag: '🇪🇬',
+    aliases: ['luxor'],
   }),
 ];
 
@@ -509,6 +1161,27 @@ function latinForms(raw: string): Map<string, number> {
 
 const isLatinKey = (key: string) => /^[a-z0-9]+$/.test(key);
 
+/** 목적지 문자열이 사전 키와 **완전히 같을 때** 한 번에 찾는 표. */
+const EXACT = new Map<string, TripDestination>();
+for (const row of LOOKUP) {
+  if (row.countryOnly) continue;
+  if (!EXACT.has(row.key)) EXACT.set(row.key, row.dest);
+}
+
+/**
+ * 짧은 한글 지명(2글자 이하)은 **낱말 경계**에서만 인정한다.
+ * '말레'(몰디브)가 '말레이시아 코타바루' 안의 '말레'에 걸려 몰디브로 둔갑하던 문제,
+ * '나라'(일본)가 '대한민국 나라' 같은 다른 낱말 안에서 걸리는 문제를 막는다.
+ */
+function atWordEdge(raw: string, key: string): boolean {
+  const idx = raw.lastIndexOf(key);
+  if (idx < 0) return false;
+  const before = idx === 0 ? '' : raw[idx - 1];
+  const after = idx + key.length >= raw.length ? '' : raw[idx + key.length];
+  const edge = (ch: string) => !ch || /[\s,.\-()/·'"]/.test(ch);
+  return edge(before) && edge(after);
+}
+
 function keyMatch(
   key: string,
   lowerRaw: string,
@@ -520,6 +1193,9 @@ function keyMatch(
     return { matched: index !== undefined, index: index ?? -1 };
   }
   const index = hay.lastIndexOf(key);
+  if (index >= 0 && key.length <= 2 && !atWordEdge(lowerRaw, key)) {
+    return { matched: false, index: -1 };
+  }
   return { matched: index >= 0, index: lowerRaw.replace(/\s+/g, '').lastIndexOf(key) };
 }
 
@@ -527,6 +1203,10 @@ export function findDestination(text?: string | null): TripDestination | null {
   const raw = (text ?? '').trim();
   if (!raw) return null;
   const hay = normalize(raw);
+  // 빠른 길 — 목적지 문자열이 사전 키와 **똑같을 때**는 표 한 번으로 끝난다.
+  // (전 세계 도시가 늘어 표가 커졌는데, 타임라인 항목마다 이 함수를 부르므로)
+  const exact = EXACT.get(hay);
+  if (exact) return exact;
   const lowerRaw = raw.toLowerCase();
   const forms = latinForms(raw);
   for (const row of LOOKUP) {
@@ -537,7 +1217,8 @@ export function findDestination(text?: string | null): TripDestination | null {
     if (row.countryOnly && hay !== row.key) continue;
     return row.dest;
   }
-  return null;
+  // 사전에 없는 도시 — 사용자가 전 세계 검색에서 고른 도시면 그 좌표·시간대를 그대로 쓴다.
+  return findDynamicDestination(raw);
 }
 
 /**
@@ -573,9 +1254,12 @@ export function destinationCenter(text?: string | null): { lat: number; lng: num
 export function searchDestinations(query: string, scope?: DestinationScope, limit = 6): TripDestination[] {
   const q = normalize(query);
   if (q.length < 1) return [];
+  const remembered = rememberedDestinations();
+  const base = [...COUNTRY_DESTINATIONS, ...DESTINATIONS];
+  const knownLabels = new Set(base.map((dest) => normalize(dest.label)));
   const pool = scope
-    ? [...COUNTRY_DESTINATIONS, ...DESTINATIONS].filter((dest) => dest.scope === scope)
-    : [...COUNTRY_DESTINATIONS, ...DESTINATIONS];
+    ? [...base, ...remembered.filter((dest) => !knownLabels.has(normalize(dest.label)))].filter((dest) => dest.scope === scope)
+    : [...base, ...remembered.filter((dest) => !knownLabels.has(normalize(dest.label)))];
   const hits = pool.filter((dest) =>
     [dest.label, dest.city, dest.cityEn, dest.country, dest.countryEn, ...(dest.aliases ?? [])]
       .map(normalize)

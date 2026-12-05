@@ -1,5 +1,6 @@
 import type {
   AppUser,
+  DestinationMeta,
   Expense,
   InviteResult,
   ItemCategory,
@@ -33,6 +34,8 @@ export interface CreatePlanInput {
   start_date: string;
   end_date: string;
   destination?: string;
+  /** 전 세계 검색으로 고른 도시의 좌표·시간대 — 사전 도시면 비운다 */
+  destination_meta?: DestinationMeta | null;
   memo?: string;
   emoji?: string;
   travel_mode?: boolean;
@@ -48,6 +51,7 @@ export type PlanPatch = Partial<
     | 'start_date'
     | 'end_date'
     | 'destination'
+    | 'destination_meta'
     | 'memo'
     | 'emoji'
     | 'is_public'
