@@ -1,0 +1,292 @@
+{
+ "version": "v22.5",
+ "base": "local preview 4225",
+ "viewport": "390x844",
+ "total": 45,
+ "passed": 45,
+ "failed": 0,
+ "shots": [
+  "/workspace/work/moaplan/v225_01_newplan_grindelwald.png",
+  "/workspace/work/moaplan/v225_map-center.png",
+  "/workspace/work/moaplan/v225_02_grindelwald_plan.png",
+  "/workspace/work/moaplan/v225_03_destpicker_coron.png",
+  "/workspace/work/moaplan/v225_04_coron_plan.png",
+  "/workspace/work/moaplan/v225_05_perth_plan.png",
+  "/workspace/work/moaplan/v225_06_newplan_reykjavik.png",
+  "/workspace/work/moaplan/v225_map-center.png",
+  "/workspace/work/moaplan/v225_07_reykjavik_plan.png",
+  "/workspace/work/moaplan/v225_08_tokyo_regression.png"
+ ],
+ "results": [
+  {
+   "area": "계정",
+   "name": "게스트 로그인·프로필 저장",
+   "ok": true,
+   "detail": "세계931606/wd931606"
+  },
+  {
+   "area": "즉시 결과",
+   "name": "입력 0.55초 안에 사전 결과 표시",
+   "ok": true,
+   "detail": "1건 · 573ms · 🇨🇭 그린델발트 스위스 · CHF 전 세계 도시"
+  },
+  {
+   "area": "그린델발트",
+   "name": "검색 결과 선택",
+   "ok": true,
+   "detail": "🇨🇭 그린델발트 스위스 · CHF"
+  },
+  {
+   "area": "그린델발트",
+   "name": "요약에 스위스 그린델발트",
+   "ok": true,
+   "detail": "🇨🇭 스위스 그린델발트 · CHF CHF · 기사님 화면 English 지우기"
+  },
+  {
+   "area": "그린델발트",
+   "name": "요약에 CHF",
+   "ok": true,
+   "detail": "🇨🇭 스위스 그린델발트 · CHF CHF · 기사님 화면 English 지우기"
+  },
+  {
+   "area": "그린델발트",
+   "name": "일정 생성",
+   "ok": true,
+   "detail": "http://127.0.0.1:4225/#/plan/f2136f8f-9655-4b47-b1c0-6f362d8a9ff9"
+  },
+  {
+   "area": "그린델발트",
+   "name": "목적지 스위스 그린델발트",
+   "ok": true,
+   "detail": "dest=스위스 그린델발트"
+  },
+  {
+   "area": "그린델발트",
+   "name": "통화 CHF",
+   "ok": true,
+   "detail": "currency=CHF"
+  },
+  {
+   "area": "그린델발트",
+   "name": "현지 시각 배지(그린델발트)",
+   "ok": true,
+   "detail": "그린델발트 현지 05:12 · 한국보다 8시간 느림"
+  },
+  {
+   "area": "그린델발트",
+   "name": "배지가 Europe/Zurich(05:12)",
+   "ok": true,
+   "detail": "그린델발트 현지 05:12 · 한국보다 8시간 느림"
+  },
+  {
+   "area": "그린델발트",
+   "name": "환율 바에 CHF·그린델발트 날씨",
+   "ok": true,
+   "detail": "☀️ -1° 맑음 그린델발트 CHF 1 CHF = 1,730원"
+  },
+  {
+   "area": "그린델발트",
+   "name": "지도 중심이 그린델발트(46.62,8.04) — 46.62421,8.03684",
+   "ok": true,
+   "detail": "46.62421,8.03684"
+  },
+  {
+   "area": "코론",
+   "name": "목적지 변경 시트에서 코론 선택",
+   "ok": true,
+   "detail": "🇵🇭 코론 필리핀 · PHP"
+  },
+  {
+   "area": "코론",
+   "name": "목적지 필리핀 코론",
+   "ok": true,
+   "detail": "dest=필리핀 코론"
+  },
+  {
+   "area": "코론",
+   "name": "통화 PHP",
+   "ok": true,
+   "detail": "currency=PHP"
+  },
+  {
+   "area": "코론",
+   "name": "배지가 Asia/Manila(12:12)",
+   "ok": true,
+   "detail": "코론 현지 12:12 · 한국보다 1시간 느림"
+  },
+  {
+   "area": "퍼스",
+   "name": "검색 결과 선택",
+   "ok": true,
+   "detail": "🇦🇺 퍼스 호주 · AUD"
+  },
+  {
+   "area": "퍼스",
+   "name": "목적지 호주 퍼스",
+   "ok": true,
+   "detail": "dest=호주 퍼스"
+  },
+  {
+   "area": "퍼스",
+   "name": "통화 AUD",
+   "ok": true,
+   "detail": "currency=AUD"
+  },
+  {
+   "area": "퍼스",
+   "name": "배지가 Australia/Perth(12:12)",
+   "ok": true,
+   "detail": "퍼스 현지 12:12 · 한국보다 1시간 느림"
+  },
+  {
+   "area": "퍼스",
+   "name": "시드니 시간이 아님(다중 시간대 구분)",
+   "ok": true,
+   "detail": "퍼스 현지 12:12 · 한국보다 1시간 느림"
+  },
+  {
+   "area": "실시간 검색",
+   "name": "전 세계 도시 결과 표시",
+   "ok": true,
+   "detail": "5646ms · 전 세계 도시 🇮🇸 레이캬비크 아이슬란드 · ISK 전 세계"
+  },
+  {
+   "area": "실시간 검색",
+   "name": "전 세계 결과 선택(아이슬란드)",
+   "ok": true,
+   "detail": "1건 · 🇮🇸 레이캬비크 아이슬란드 · ISK 전 세계"
+  },
+  {
+   "area": "실시간 검색",
+   "name": "요약에 아이슬란드·ISK",
+   "ok": true,
+   "detail": "🇮🇸 아이슬란드 레이캬비크 · kr ISK · 기사님 화면 English 지우기"
+  },
+  {
+   "area": "실시간 검색",
+   "name": "목적지 아이슬란드 레이캬비크",
+   "ok": true,
+   "detail": "dest=아이슬란드 레이캬비크"
+  },
+  {
+   "area": "실시간 검색",
+   "name": "통화 ISK",
+   "ok": true,
+   "detail": "currency=ISK"
+  },
+  {
+   "area": "실시간 검색",
+   "name": "배지가 Atlantic/Reykjavik(04:13)",
+   "ok": true,
+   "detail": "레이캬비크 현지 04:13 · 한국보다 9시간 느림"
+  },
+  {
+   "area": "실시간 검색",
+   "name": "지도 중심이 레이캬비크(64.15,-21.94) — 64.14596,-21.94210",
+   "ok": true,
+   "detail": "64.14596,-21.94210"
+  },
+  {
+   "area": "유지",
+   "name": "새로고침 후 목적지 유지",
+   "ok": true,
+   "detail": "dest=아이슬란드 레이캬비크"
+  },
+  {
+   "area": "유지",
+   "name": "새로고침 후 통화 ISK",
+   "ok": true,
+   "detail": "currency=ISK"
+  },
+  {
+   "area": "유지",
+   "name": "새로고침 후 현지 시각 유지",
+   "ok": true,
+   "detail": "레이캬비크 현지 04:13 · 한국보다 9시간 느림"
+  },
+  {
+   "area": "유지",
+   "name": "DB에 destination_meta 저장(좌표·시간대)",
+   "ok": true,
+   "detail": "{\"cc\":\"IS\",\"tz\":\"Atlantic/Reykjavik\",\"lat\":64.146,\"lng\":-21.9422,\"city\":\"레이캬비크\",\"flag\":\"🇮🇸\",\"zoom\":12,\"cityEn\":\"레이캬비크\",\"country\":\"아이슬란드\",\"dynamic\":true,\"currency\":\"ISK\",\"countryEn\":\"Iceland\",\"driverLang\":\"en\"}"
+  },
+  {
+   "area": "안전망",
+   "name": "못 찾은 이름은 안내 문구를 보여 준다",
+   "ok": true,
+   "detail": "‘ㅁㄴㅇㄹ없는도시’을(를) 지도에서 찾지 못했어요. 그 이름 그대로 목적지로 쓸 수 있고, 나중에 도시를 바꿀 수 있어요."
+  },
+  {
+   "area": "회귀",
+   "name": "국내 제주 선택",
+   "ok": true,
+   "detail": "🇰🇷 제주 대한민국 · KRW"
+  },
+  {
+   "area": "회귀",
+   "name": "제주 요약에 원화",
+   "ok": true,
+   "detail": "🇰🇷 제주 · ₩ KRW · 도착 공항 CJU 지우기"
+  },
+  {
+   "area": "회귀",
+   "name": "제주 일정 통화 KRW",
+   "ok": true,
+   "detail": "currency=KRW"
+  },
+  {
+   "area": "회귀",
+   "name": "국내는 현지 시각 배지 없음",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "area": "회귀",
+   "name": "보홀 선택",
+   "ok": true,
+   "detail": "🇵🇭 보홀 필리핀 · PHP"
+  },
+  {
+   "area": "회귀",
+   "name": "보홀 요약에 PHP·TAG",
+   "ok": true,
+   "detail": "🇵🇭 필리핀 보홀 · ₱ PHP · 도착 공항 TAG · 기사님 화면 English 지우기"
+  },
+  {
+   "area": "회귀",
+   "name": "보홀 목적지·통화",
+   "ok": true,
+   "detail": "필리핀 보홀/PHP"
+  },
+  {
+   "area": "회귀",
+   "name": "도쿄로 변경 → 일본 도쿄/JPY",
+   "ok": true,
+   "detail": "일본 도쿄/JPY"
+  },
+  {
+   "area": "회귀",
+   "name": "도쿄 현지 시각(13:13)",
+   "ok": true,
+   "detail": "도쿄 현지 13:13 · 한국과 같은 시간"
+  },
+  {
+   "area": "레이아웃",
+   "name": "390px 가로 스크롤 없음",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "area": "콘솔",
+   "name": "콘솔 오류 없음",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "area": "정리",
+   "name": "테스트 계정 삭제",
+   "ok": true,
+   "detail": "HTTP 204"
+  }
+ ]
+}

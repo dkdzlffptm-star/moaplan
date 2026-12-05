@@ -17,7 +17,7 @@
    "area": "계정",
    "name": "게스트 로그인·프로필 저장",
    "ok": true,
-   "detail": "보홀880490/bh880490"
+   "detail": "보홀095089/bh095089"
   },
   {
    "area": "새 일정",
@@ -59,25 +59,25 @@
    "area": "일정 상단",
    "name": "현지 시각 배지(보홀 현지)",
    "ok": true,
-   "detail": "보홀 현지 11:21 · 한국보다 1시간 느림"
+   "detail": "보홀 현지 12:15 · 한국보다 1시간 느림"
   },
   {
    "area": "일정 상단",
-   "name": "배지 시각이 Asia/Manila(11:21)",
+   "name": "배지 시각이 Asia/Manila(12:15)",
    "ok": true,
-   "detail": "보홀 현지 11:21 · 한국보다 1시간 느림"
+   "detail": "보홀 현지 12:15 · 한국보다 1시간 느림"
   },
   {
    "area": "환율 바",
    "name": "환율 바에 ₱ PHP",
    "ok": true,
-   "detail": "🌦️ 31° 이슬비 보홀 ₱ 1 PHP = 24원"
+   "detail": "🌦️ 30° 이슬비 보홀 ₱ 1 PHP = 24원"
   },
   {
    "area": "환율 바",
    "name": "기본 환율 1 PHP = 24원",
    "ok": true,
-   "detail": "🌦️ 31° 이슬비 보홀 ₱ 1 PHP = 24원"
+   "detail": "🌦️ 30° 이슬비 보홀 ₱ 1 PHP = 24원"
   },
   {
    "area": "레이아웃",
@@ -89,19 +89,19 @@
    "area": "나팔링 검색",
    "name": "검색 결과 있음",
    "ok": true,
-   "detail": "결과 1건 · 고른 결과: 나팔링 리프 Tangnan, Panglao, Bohol, Philippines 선택"
+   "detail": "결과 1건 · 고른 결과: 나팔링 리프 Napaling Reef, Tangnan, Panglao, Bohol, Philippines 선택"
   },
   {
    "area": "나팔링 검색",
    "name": "첫 결과가 나팔링(보홀)",
    "ok": true,
-   "detail": "나팔링 리프 Tangnan, Panglao, Bohol, Philippines 선택"
+   "detail": "나팔링 리프 Napaling Reef, Tangnan, Panglao, Bohol, Philippines 선택"
   },
   {
    "area": "나팔링 검색",
    "name": "첫 결과 주소가 필리핀 보홀",
    "ok": true,
-   "detail": "나팔링 리프 Tangnan, Panglao, Bohol, Philippines 선택"
+   "detail": "나팔링 리프 Napaling Reef, Tangnan, Panglao, Bohol, Philippines 선택"
   },
   {
    "area": "나팔링 검색",
@@ -113,25 +113,25 @@
    "area": "타임라인",
    "name": "나팔링 리프가 일정에 담김",
    "ok": true,
-   "detail": "보홀 880490 12.26 (토) ~ 12.28 (월) · 2박 3일 필리핀 보홀 · 내 일정 지금 상태 여행 모드 보홀 현지 11:21 · 한국보다 1시간 느림 🌦️ 31° 이슬비 보홀 ₱ 1 PHP = 24원 전체 3일 한눈에 Day 1 12.26 (토) · 1 Day 2 12.27 (일) · 0 Day 3 12.28 (월) · 0 일괄 장소 1곳 · 예상 0원 남은 예산 80만원 10:00 1 명소 0 나팔링 리프 Tangnan, Panglao, Bohol, Philippines 대안 지도 Day 1 이동 동선 지도 총 0m 지도 추가 1 + − Leaflet | © OpenStreetMap contributors 해외 일정 · 기본 지도 지도 조작 지도 크기 번호 핀을 누르면 장소 정보가 보여요 "
+   "detail": "보홀 095089 12.26 (토) ~ 12.28 (월) · 2박 3일 필리핀 보홀 · 내 일정 지금 상태 여행 모드 보홀 현지 12:15 · 한국보다 1시간 느림 🌦️ 30° 이슬비 보홀 ₱ 1 PHP = 24원 전체 3일 한눈에 Day 1 12.26 (토) · 1 Day 2 12.27 (일) · 0 Day 3 12.28 (월) · 0 일괄 장소 1곳 · 예상 0원 남은 예산 80만원 10:00 1 명소 0 나팔링 리프 Napaling Reef, Tangnan, Panglao, Bohol, Philippines 대안 지도 Day 1 이동 동선 지도 총 0m 지도 추가 1 + − Leaflet | © OpenStreetMap contributors 해외 일정 · 기본 지도 지도 조작 지도 크기 번호 핀을 "
   },
   {
    "area": "타임라인",
    "name": "카드에 현지 주소(Panglao)",
    "ok": true,
-   "detail": "보홀 880490 12.26 (토) ~ 12.28 (월) · 2박 3일 필리핀 보홀 · 내 일정 지금 상태 여행 모드 보홀 현지 11:21 · 한국보다 1시간 느림 🌦️ 31° 이슬비 보홀 ₱ 1 PHP = 24원 전체 3일 한눈에 Day 1 12.26 (토) · 1 Day 2 12.27 (일) · 0 Day 3 12.28 (월) · 0 일괄 장소 1곳 · 예상 0원 남은 예산 80만원 10:00 1 명소 0 나팔링 리프 Tangnan, Panglao, Bohol, Philippines 대안 지도 Day 1 이동 동선 지도 총 0m 지도 추가 1 + − Leaflet | © OpenStreetMap contributors 해외 일정 · 기본 지도 지도 조작 지도 크기 번호 핀을 누르면 장소 정보가 보여요 "
+   "detail": "보홀 095089 12.26 (토) ~ 12.28 (월) · 2박 3일 필리핀 보홀 · 내 일정 지금 상태 여행 모드 보홀 현지 12:15 · 한국보다 1시간 느림 🌦️ 30° 이슬비 보홀 ₱ 1 PHP = 24원 전체 3일 한눈에 Day 1 12.26 (토) · 1 Day 2 12.27 (일) · 0 Day 3 12.28 (월) · 0 일괄 장소 1곳 · 예상 0원 남은 예산 80만원 10:00 1 명소 0 나팔링 리프 Napaling Reef, Tangnan, Panglao, Bohol, Philippines 대안 지도 Day 1 이동 동선 지도 총 0m 지도 추가 1 + − Leaflet | © OpenStreetMap contributors 해외 일정 · 기본 지도 지도 조작 지도 크기 번호 핀을 "
   },
   {
    "area": "보관함",
    "name": "'나팔링' 검색 결과",
    "ok": true,
-   "detail": "1건 · 📸 나팔링 리프 Tangnan, Panglao, Bohol, Philippines Tangnan · 명소 담기"
+   "detail": "1건 · 📸 나팔링 리프 Napaling Reef, Tangnan, Panglao, Bohol, Philippines Napaling · 명소 담기"
   },
   {
    "area": "보관함",
    "name": "보관함 첫 결과가 나팔링",
    "ok": true,
-   "detail": "📸 나팔링 리프 Tangnan, Panglao, Bohol, Philippines Tangnan · 명소 담기"
+   "detail": "📸 나팔링 리프 Napaling Reef, Tangnan, Panglao, Bohol, Philippines Napaling · 명소 담기"
   },
   {
    "area": "나라 전체",
@@ -167,13 +167,13 @@
    "area": "나라 전체",
    "name": "현지 시각 배지(필리핀 현지)",
    "ok": true,
-   "detail": "필리핀 현지 11:22 · 한국보다 1시간 느림"
+   "detail": "필리핀 현지 12:15 · 한국보다 1시간 느림"
   },
   {
    "area": "나라 전체",
    "name": "필리핀 환율 바",
    "ok": true,
-   "detail": "필리핀 880490 12.26 (토) ~ 12.28 (월) · 2박 3일 필리핀 · 내 일정 지금 상태 여행 모드 필리핀 현지 11:22 · 한국보다 1시간 느림 🌦️ 29° 이슬비 필리핀 ₱ 1 PHP = 24원 전체 3일 한눈에 Day 1 12.26 (토) · 0 Day 2 12.27 (일) · 0 Day 3 12.28 (월) · 0 일괄 장소 0곳 남은 예산 80만원 이 날은 아직 일정이 없어요 장소를 추가하면 시간순 타임라인이 만들어져요. 첫 장소 추가 📝 메모 추가 🗺️ 지도에서 선택 또는 한 번에 채우기 ✨ AI 1"
+   "detail": "필리핀 095089 12.26 (토) ~ 12.28 (월) · 2박 3일 필리핀 · 내 일정 지금 상태 여행 모드 필리핀 현지 12:15 · 한국보다 1시간 느림 🌦️ 29° 소나기 필리핀 ₱ 1 PHP = 24원 전체 3일 한눈에 Day 1 12.26 (토) · 0 Day 2 12.27 (일) · 0 Day 3 12.28 (월) · 0 일괄 장소 0곳 남은 예산 80만원 이 날은 아직 일정이 없어요 장소를 추가하면 시간순 타임라인이 만들어져요. 첫 장소 추가 📝 메모 추가 🗺️ 지도에서 선택 또는 한 번에 채우기 ✨ AI 1"
   },
   {
    "area": "회귀",
@@ -191,7 +191,7 @@
    "area": "회귀",
    "name": "배지가 도쿄 현지 시각",
    "ok": true,
-   "detail": "도쿄 현지 12:22 · 한국과 같은 시간"
+   "detail": "도쿄 현지 13:15 · 한국과 같은 시간"
   },
   {
    "area": "콘솔",

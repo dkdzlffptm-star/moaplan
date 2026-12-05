@@ -1,0 +1,386 @@
+{
+ "version": "v22.5",
+ "total": 54,
+ "passed": 54,
+ "failed": 0,
+ "results": [
+  {
+   "id": "U-001",
+   "area": "사전 확장",
+   "name": "새 소도시 19곳 통화·시간대·좌표·지도 중심",
+   "ok": true,
+   "detail": "actual=[] expected=[]"
+  },
+  {
+   "id": "U-002",
+   "area": "사전 확장",
+   "name": "전체 목적지 200곳 이상",
+   "ok": true,
+   "detail": "actual=true expected=true"
+  },
+  {
+   "id": "U-003",
+   "area": "사전 확장",
+   "name": "전 세계 검색으로 고른 도시 표시(dynamic)",
+   "ok": true,
+   "detail": "actual=undefined expected=undefined"
+  },
+  {
+   "id": "U-004",
+   "area": "사전 검색",
+   "name": "'그린델발트' 즉시 검색",
+   "ok": true,
+   "detail": "[\"스위스 그린델발트\"]"
+  },
+  {
+   "id": "U-005",
+   "area": "사전 검색",
+   "name": "'coron' 영문 검색 → 필리핀 코론",
+   "ok": true,
+   "detail": "[\"필리핀 코론\"]"
+  },
+  {
+   "id": "U-006",
+   "area": "사전 검색",
+   "name": "'마쓰' 부분 검색 → 마쓰야마·마쓰모토",
+   "ok": true,
+   "detail": "[\"일본 마쓰모토\",\"일본 마쓰야마\",\"일본 다카마쓰\"]"
+  },
+  {
+   "id": "U-007",
+   "area": "나라 표",
+   "name": "나라 200개 이상",
+   "ok": true,
+   "detail": "actual=true expected=true"
+  },
+  {
+   "id": "U-008",
+   "area": "나라 표",
+   "name": "239개국 정합성(이름·통화·시간대·언어·중복)",
+   "ok": true,
+   "detail": "actual=[] expected=[]"
+  },
+  {
+   "id": "U-009",
+   "area": "나라 표",
+   "name": "ISO2 로 찾기 PH",
+   "ok": true,
+   "detail": "actual=\"필리핀\" expected=\"필리핀\""
+  },
+  {
+   "id": "U-010",
+   "area": "나라 표",
+   "name": "이름으로 찾기 스위스",
+   "ok": true,
+   "detail": "actual=\"CHF\" expected=\"CHF\""
+  },
+  {
+   "id": "U-011",
+   "area": "나라 표",
+   "name": "국기 계산 PH",
+   "ok": true,
+   "detail": "actual=\"🇵🇭\" expected=\"🇵🇭\""
+  },
+  {
+   "id": "U-012",
+   "area": "나라 표",
+   "name": "국기 계산 NZ",
+   "ok": true,
+   "detail": "actual=\"🇳🇿\" expected=\"🇳🇿\""
+  },
+  {
+   "id": "U-013",
+   "area": "나라 표",
+   "name": "모르는 코드는 지구본",
+   "ok": true,
+   "detail": "actual=\"🌍\" expected=\"🌍\""
+  },
+  {
+   "id": "U-014",
+   "area": "동적 도시",
+   "name": "기억 전에는 사전에 없음(코타바루)",
+   "ok": true,
+   "detail": "actual=null expected=null"
+  },
+  {
+   "id": "U-015",
+   "area": "동적 도시",
+   "name": "기억 후 findDestination(라벨)",
+   "ok": true,
+   "detail": "actual=\"dyn-my-kota-bharu-6.13\" expected=\"dyn-my-kota-bharu-6.13\""
+  },
+  {
+   "id": "U-016",
+   "area": "동적 도시",
+   "name": "기억 후 findDestination(도시명)",
+   "ok": true,
+   "detail": "actual=\"Kota Bharu\" expected=\"Kota Bharu\""
+  },
+  {
+   "id": "U-017",
+   "area": "동적 도시",
+   "name": "기억 후 findDestination(영문)",
+   "ok": true,
+   "detail": "actual=\"코타바루\" expected=\"코타바루\""
+  },
+  {
+   "id": "U-018",
+   "area": "동적 도시",
+   "name": "통화 연동 MYR",
+   "ok": true,
+   "detail": "actual=\"MYR\" expected=\"MYR\""
+  },
+  {
+   "id": "U-019",
+   "area": "동적 도시",
+   "name": "시간대 연동 Asia/Kuala_Lumpur",
+   "ok": true,
+   "detail": "actual=\"Asia/Kuala_Lumpur\" expected=\"Asia/Kuala_Lumpur\""
+  },
+  {
+   "id": "U-020",
+   "area": "동적 도시",
+   "name": "지도 중심이 코타바루 좌표",
+   "ok": true,
+   "detail": "actual=6.1254 expected=6.1254±0.001"
+  },
+  {
+   "id": "U-021",
+   "area": "동적 도시",
+   "name": "해외 판정",
+   "ok": true,
+   "detail": "actual=true expected=true"
+  },
+  {
+   "id": "U-022",
+   "area": "동적 도시",
+   "name": "날씨 좌표가 코타바루",
+   "ok": true,
+   "detail": "actual=6.1254 expected=6.1254±0.001"
+  },
+  {
+   "id": "U-023",
+   "area": "동적 도시",
+   "name": "메타 국가 코드 MY",
+   "ok": true,
+   "detail": "actual=\"MY\" expected=\"MY\""
+  },
+  {
+   "id": "U-024",
+   "area": "동적 도시",
+   "name": "메타 시간대 Asia/Kuala_Lumpur",
+   "ok": true,
+   "detail": "actual=\"Asia/Kuala_Lumpur\" expected=\"Asia/Kuala_Lumpur\""
+  },
+  {
+   "id": "U-025",
+   "area": "동적 도시",
+   "name": "일정 저장 패치 destination_meta.tz",
+   "ok": true,
+   "detail": "actual=\"Asia/Kuala_Lumpur\" expected=\"Asia/Kuala_Lumpur\""
+  },
+  {
+   "id": "U-026",
+   "area": "동적 도시",
+   "name": "일정 저장 패치 통화 MYR",
+   "ok": true,
+   "detail": "actual=\"MYR\" expected=\"MYR\""
+  },
+  {
+   "id": "U-027",
+   "area": "동적 도시",
+   "name": "일정 저장 패치 환율 320",
+   "ok": true,
+   "detail": "actual=320 expected=320"
+  },
+  {
+   "id": "U-028",
+   "area": "동적 도시",
+   "name": "메타 복원 전에는 모름",
+   "ok": true,
+   "detail": "actual=null expected=null"
+  },
+  {
+   "id": "U-029",
+   "area": "동적 도시",
+   "name": "메타 복원 후 findDestination",
+   "ok": true,
+   "detail": "actual=\"dyn-my-kotabharu\" expected=\"dyn-my-kotabharu\""
+  },
+  {
+   "id": "U-030",
+   "area": "동적 도시",
+   "name": "메타 복원 후 도시명으로도 찾음",
+   "ok": true,
+   "detail": "actual=\"Kota Bharu\" expected=\"Kota Bharu\""
+  },
+  {
+   "id": "U-031",
+   "area": "동적 도시",
+   "name": "메타 복원 후 시간대",
+   "ok": true,
+   "detail": "actual=\"Asia/Kuala_Lumpur\" expected=\"Asia/Kuala_Lumpur\""
+  },
+  {
+   "id": "U-032",
+   "area": "동적 도시",
+   "name": "메타 시간대가 문자열보다 우선",
+   "ok": true,
+   "detail": "actual=\"Asia/Manila\" expected=\"Asia/Manila\""
+  },
+  {
+   "id": "U-033",
+   "area": "동적 도시",
+   "name": "국내 목적지는 기억하지 않음",
+   "ok": true,
+   "detail": "actual=0 expected=0"
+  },
+  {
+   "id": "U-034",
+   "area": "다중 시간대",
+   "name": "19개 도시 좌표 → 시간대",
+   "ok": true,
+   "detail": "actual=[] expected=[]"
+  },
+  {
+   "id": "U-035",
+   "area": "다중 시간대",
+   "name": "일본은 나라 표 시간대",
+   "ok": true,
+   "detail": "actual=\"Asia/Tokyo\" expected=\"Asia/Tokyo\""
+  },
+  {
+   "id": "U-036",
+   "area": "다중 시간대",
+   "name": "필리핀은 나라 표 시간대",
+   "ok": true,
+   "detail": "actual=\"Asia/Manila\" expected=\"Asia/Manila\""
+  },
+  {
+   "id": "U-037",
+   "area": "다중 시간대",
+   "name": "스위스는 나라 표 시간대",
+   "ok": true,
+   "detail": "actual=\"Europe/Zurich\" expected=\"Europe/Zurich\""
+  },
+  {
+   "id": "U-038",
+   "area": "통화 표",
+   "name": "목적지가 쓰는 통화 52종 전부 환율 있음",
+   "ok": true,
+   "detail": "actual=[] expected=[]"
+  },
+  {
+   "id": "U-039",
+   "area": "통화 표",
+   "name": "여행국 통화 89종 환율 있음",
+   "ok": true,
+   "detail": "actual=[] expected=[]"
+  },
+  {
+   "id": "U-040",
+   "area": "통화 표",
+   "name": "통화 122종 label·symbol·rate 정상",
+   "ok": true,
+   "detail": "actual=[] expected=[]"
+  },
+  {
+   "id": "U-041",
+   "area": "회귀",
+   "name": "보홀 → PHP/TAG",
+   "ok": true,
+   "detail": "actual=\"PHP/TAG\" expected=\"PHP/TAG\""
+  },
+  {
+   "id": "U-042",
+   "area": "회귀",
+   "name": "오사카 → JPY",
+   "ok": true,
+   "detail": "actual=\"JPY\" expected=\"JPY\""
+  },
+  {
+   "id": "U-043",
+   "area": "회귀",
+   "name": "도쿄 → Asia/Tokyo",
+   "ok": true,
+   "detail": "actual=\"Asia/Tokyo\" expected=\"Asia/Tokyo\""
+  },
+  {
+   "id": "U-044",
+   "area": "회귀",
+   "name": "제주 → 국내",
+   "ok": true,
+   "detail": "actual=\"domestic\" expected=\"domestic\""
+  },
+  {
+   "id": "U-045",
+   "area": "회귀",
+   "name": "필리핀 → 나라 전체",
+   "ok": true,
+   "detail": "actual=true expected=true"
+  },
+  {
+   "id": "U-046",
+   "area": "회귀",
+   "name": "인도네시아 → 발리",
+   "ok": true,
+   "detail": "actual=\"bali\" expected=\"bali\""
+  },
+  {
+   "id": "U-047",
+   "area": "회귀",
+   "name": "미국은 나라 전체 없음",
+   "ok": true,
+   "detail": "actual=undefined expected=undefined"
+  },
+  {
+   "id": "U-048",
+   "area": "회귀",
+   "name": "나팔링 → 보홀",
+   "ok": true,
+   "detail": "actual=\"bohol\" expected=\"bohol\""
+  },
+  {
+   "id": "U-049",
+   "area": "회귀",
+   "name": "오슬롭 → 세부",
+   "ok": true,
+   "detail": "actual=\"cebu\" expected=\"cebu\""
+  },
+  {
+   "id": "U-050",
+   "area": "회귀",
+   "name": "'필리핀' 검색 첫 줄이 나라 전체",
+   "ok": true,
+   "detail": "[\"필리핀\",\"필리핀 마닐라\",\"필리핀 보라카이\",\"필리핀 보홀\",\"필리핀 세부\",\"필리핀 다바오\"]"
+  },
+  {
+   "id": "U-051",
+   "area": "회귀",
+   "name": "스위스 취리히 통화 CHF",
+   "ok": true,
+   "detail": "actual=\"CHF\" expected=\"CHF\""
+  },
+  {
+   "id": "U-052",
+   "area": "회귀",
+   "name": "국내 서울은 원화",
+   "ok": true,
+   "detail": "actual=\"KRW\" expected=\"KRW\""
+  },
+  {
+   "id": "U-053",
+   "area": "전수",
+   "name": "목적지 254곳 시간대·좌표·국기 문제 0",
+   "ok": true,
+   "detail": "actual=[] expected=[]"
+  },
+  {
+   "id": "U-054",
+   "area": "전수",
+   "name": "모든 목적지 환율 0보다 큼",
+   "ok": true,
+   "detail": "actual=[] expected=[]"
+  }
+ ]
+}
