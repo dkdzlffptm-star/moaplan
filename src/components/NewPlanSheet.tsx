@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { CalendarDays, ChevronDown, ChevronLeft, ChevronUp, PenLine, Plane, Sparkles, Wand2 } from 'lucide-react';
 import { Sheet } from './ui/Sheet';
 import { Segmented } from './ui/Controls';
+import { useSubmitLock } from '../hooks/useSubmitLock';
 import { useToast } from './ui/Toast';
 import { db } from '../services/db';
 import { addDays, formatDay, formatShort, monthDayLabel, nightLabel, todayISO } from '../lib/date';
@@ -152,6 +153,8 @@ export function NewPlanSheet({
   const [pickFrom, setPickFrom] = useState('ICN');
   const [pickTo, setPickTo] = useState('');
   const [saving, setSaving] = useState(false);
+  /** 만들기 연타 — 같은 일정이 두 개 생기지 않게 한다. */
+  const createLock = useSubmitLock();
 
   useEffect(() => {
     if (open) {
@@ -301,8 +304,10 @@ export function NewPlanSheet({
   };
 
   const submit = async () => {
+    if (!createLock.tryEnter()) return;
     if (end < start) {
       toast.show(tr('종료일이 시작일보다 빨라요.', 'The end date is before the start date.'), 'error');
+      createLock.release();
       return;
     }
     /** 제목을 비워 둠 — 막지 않고 목적지·기간으로 지어 준다(나중에 도구에서 수정). */
@@ -321,6 +326,7 @@ export function NewPlanSheet({
         tr('출발·도착 공항을 입력하거나 항공편 넣기를 접어 주세요.', 'Enter both airports, or collapse the flight section.'),
         'error',
       );
+      createLock.release();
       return;
     }
     setSaving(true);
@@ -402,12 +408,13 @@ export function NewPlanSheet({
       toast.show(error instanceof Error ? error.message : '일정을 만들지 못했어요.', 'error');
     } finally {
       setSaving(false);
+      createLock.release();
     }
   };
 
   /** 빠른 시작 — 한 번 누르면 기본 날짜·제목으로 바로 만들고 일정 화면을 연다. */
   const quickCreate = async (preset: QuickPreset) => {
-    if (saving) return;
+    if (saving || !createLock.tryEnter()) return;
     setSaving(true);
     try {
       const { start, end } = preset.dates();
@@ -429,6 +436,7 @@ export function NewPlanSheet({
       toast.show(error instanceof Error ? error.message : '일정을 만들지 못했어요.', 'error');
     } finally {
       setSaving(false);
+      createLock.release();
     }
   };
 

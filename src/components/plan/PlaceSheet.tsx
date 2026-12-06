@@ -13,6 +13,7 @@ import { reverseLocalAddress, searchPhoton, type PhotonResult } from '../../lib/
 import { placePhotoKey } from '../../lib/placePhoto';
 import { registerOverlay } from '../../lib/overlay';
 import { usePlaceThumbnails } from '../../hooks/usePlaceThumbnails';
+import { useSubmitLock } from '../../hooks/useSubmitLock';
 import { PlaceThumb } from '../place/PlaceThumb';
 import { PlacePhotoViewer } from '../place/PlacePhotoViewer';
 import type { PlacePhoto } from '../../lib/placePhoto';
@@ -107,6 +108,8 @@ export function PlaceSheet({
   const [linkBusy, setLinkBusy] = useState(false);
   const [linkUrl, setLinkUrl] = useState('');
   const [saving, setSaving] = useState(false);
+  /** 저장 버튼 연타 — 같은 장소가 두 번 담기지 않게 한 번만 실행한다. */
+  const saveLock = useSubmitLock();
   /** '내 장소' + 를 연달아 눌러도 한 번만 저장되게 하는 잠금 */
   const quickAddBusy = useRef(false);
   /** 연속 추가 — 저장해도 시트를 닫지 않고 검색 화면으로 돌아가 다음 장소를 바로 넣는다. */
@@ -372,6 +375,7 @@ export function PlaceSheet({
     const timer = window.setTimeout(() => {
       setSearching(true);
       void (async () => {
+        try {
         let rows: PhotonResult[] = [];
         let source: 'kakao' | 'photon' | 'osm' = 'osm';
         const toRows = (found: Awaited<ReturnType<typeof searchOverseasPlaces>>) =>
@@ -434,7 +438,15 @@ export function PlaceSheet({
         if (!alive) return;
         setRemote(rows.slice(0, 6));
         setRemoteSource(rows.length > 0 ? source : '');
-        setSearching(false);
+        } catch {
+          // 검색 API 가 예외로 끊겨도 '검색 중…'에 갇히지 않는다 — 직접 입력으로 안내한다.
+          if (alive) {
+            setRemote([]);
+            setRemoteSource('');
+          }
+        } finally {
+          if (alive) setSearching(false);
+        }
       })();
     }, 450);
     return () => {
@@ -444,12 +456,13 @@ export function PlaceSheet({
   }, [query, open, step, overseasSearch, destination, contextCenter, searchContext.center, searchContext.countryCode]);
 
   const save = async () => {
-    if (!title.trim()) {
-      toast.show(tr('장소명을 입력해 주세요.', 'Enter a place name.'), 'error');
-      return;
-    }
-    setSaving(true);
+    if (!saveLock.tryEnter()) return;
     try {
+      if (!title.trim()) {
+        toast.show(tr('장소명을 입력해 주세요.', 'Enter a place name.'), 'error');
+        return;
+      }
+      setSaving(true);
       const payload = {
         title: title.trim(),
         category,
@@ -529,6 +542,7 @@ export function PlaceSheet({
       toast.show(error instanceof Error ? error.message : '저장하지 못했어요.', 'error');
     } finally {
       setSaving(false);
+      saveLock.release();
     }
   };
 

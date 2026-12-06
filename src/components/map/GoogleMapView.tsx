@@ -119,8 +119,13 @@ export function GoogleMapView({
   useEffect(() => {
     let alive = true;
     loadGoogleMaps()
-      .then((maps) => {
-        if (!alive || !hostRef.current) return;
+      .then(async (maps) => {
+        // 스크립트가 늦게 도착했을 때 화면이 이미 바뀌었으면 지도를 만들지 않는다.
+        // (분리된 컨테이너에 지도를 만들면 구글맵 내부 IntersectionObserver 가 예외를 던진다.)
+        await new Promise<void>((resolve) => {
+          window.setTimeout(() => resolve(), 120);
+        });
+        if (!alive || !hostRef.current || !hostRef.current.isConnected) return;
         const map = new maps.Map(hostRef.current, {
           center: { lat: center.lat, lng: center.lng },
           zoom,

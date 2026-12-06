@@ -35,6 +35,50 @@ const MONTHS_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep'
 /** 숙소 비밀번호·와이파이처럼 단톡방에 남으면 안 되는 항목인지 (라벨 기준) */
 const SENSITIVE_LABEL = /(비번|비밀번호|암호|password|passcode|pin\b|code|와이파이|wifi|wi-fi|key\b)/i;
 
+/** 마스킹 표기 — 길이를 알려 주지 않는다. */
+export const SECRET_MASK = '•••';
+
+/**
+ * 라벨 뒤에 붙은 비밀번호·PIN 값을 가린다.
+ *
+ * `숙소 비번 4829`, `비밀번호: 1234*`, `도어락은 0421`, `Wi-Fi pw: namba2026`,
+ * `PIN 8271`, `booking code AB12CD` 처럼 라벨·조사·구분자가 제각각이어도 값만 지운다.
+ * 라벨 자체는 남겨, 읽는 사람이 '무엇이 가려졌는지' 알 수 있게 한다.
+ */
+/**
+ * 값은 **숫자를 하나라도 품은 토큰**만 가린다.
+ * 그래서 '비밀번호는 프론트에 적혀 있어요' 같은 안내 문장은 건드리지 않고,
+ * '12가3456'·'namba2026'·'4829*' 같은 실제 비밀번호만 지운다.
+ */
+const SECRET_VALUE = '((?=[A-Za-z0-9가-힣!@#$%^&*_\\-]*\\d)[A-Za-z0-9가-힣!@#$%^&*_\\-]{2,})';
+
+const SECRET_PATTERNS: RegExp[] = [
+  // 한국어·영문 라벨 + 조사·연결어(은/는/이/가/값/번호/pw/is) + 구분자 + 값
+  new RegExp(
+    '((?:숙소\\s*)?비번|비밀번호|암호|패스워드|도어락|출입\\s*코드|현관\\s*비번|와이파이|게이트\\s*비번' +
+      '|password|passcode|pass\\s*code|pincode|pin(?:\\s*(?:code|no\\.?|number))?|pw|wifi|wi-?fi|door\\s*(?:code|pw)|booking\\s*code|confirmation\\s*code)' +
+      '\\s*(?:은|는|이|가|값|번호|비번|비밀번호|pw|password|pass|was|is)?\\s*[:：=]?\\s*' +
+      SECRET_VALUE,
+    'gi',
+  ),
+];
+
+/** 민감 라벨이 없어도 비밀번호 모양인 값(도어락 '4829*')은 가린다. */
+const DOOR_CODE = /\b\d{4,8}\*/g;
+
+/**
+ * 요약문에서 비밀번호·PIN 패턴을 지운다.
+ * 라벨은 남기고 값만 `•••` 로 바꿔, 단톡방에 붙여도 비밀번호가 남지 않게 한다.
+ */
+export function maskSecretText(text: string): string {
+  let out = String(text ?? '');
+  for (const pattern of SECRET_PATTERNS) {
+    out = out.replace(pattern, (_match, label: string) => `${label} ${SECRET_MASK}`);
+  }
+  out = out.replace(DOOR_CODE, SECRET_MASK);
+  return out;
+}
+
 function parseISO(iso: string): Date | null {
   const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso ?? '');
   if (!match) return null;
@@ -113,9 +157,9 @@ function scrub(text: string, secrets: string[]): string {
   let out = text;
   for (const secret of secrets) {
     if (!secret) continue;
-    out = out.split(secret).join('•••');
+    out = out.split(secret).join(SECRET_MASK);
   }
-  return out;
+  return maskSecretText(out);
 }
 
 /**
@@ -143,7 +187,7 @@ export function buildScheduleSummary({
   headerBits.push(nightsLabel(plan.start_date, plan.end_date, lang));
   if (plan.destination?.trim()) headerBits.push(plan.destination.trim());
 
-  lines.push(`📋 ${plan.title || (lang === 'en' ? 'Trip plan' : '일정')}`);
+  lines.push(`📋 ${oneLine(plan.title || (lang === 'en' ? 'Trip plan' : '일정'), 80)}`);
   lines.push(headerBits.join(' · '));
 
   const flights = (plan.flights ?? []).filter((flight) => flight && (flight.code || flight.dep_time));

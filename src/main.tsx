@@ -8,6 +8,20 @@ import { registerServiceWorker } from './lib/pwa';
 import { ensureRates } from './lib/exchangeRates';
 import './index.css';
 
+/**
+ * 구글맵 JS API 는 지도 컨테이너가 같은 프레임에 사라질 때 내부 IntersectionObserver 에
+ * 분리된 요소를 넘겨 `Failed to execute 'observe' ...` 예외를 비동기로 던진다.
+ * 화면에는 영향이 없지만 콘솔·오류 보고에 남으므로, **구글맵 스크립트에서 온 그 예외만**
+ * 조용히 넘긴다(우리 코드의 다른 예외는 그대로 보인다).
+ */
+window.addEventListener('unhandledrejection', (event) => {
+  const reason = event.reason as { message?: string; stack?: string } | string | undefined;
+  const text = typeof reason === 'string' ? reason : `${reason?.message ?? ''} ${reason?.stack ?? ''}`;
+  if (/IntersectionObserver/.test(text) && /maps\.googleapis\.com/.test(text)) {
+    event.preventDefault();
+  }
+});
+
 // 흰 화면이 번쩍이지 않도록 렌더링 전에 테마를 먼저 적용한다.
 initTheme();
 // 오프라인에서도 일정·바우처를 열 수 있게 서비스 워커를 등록한다(배포 빌드에서만).

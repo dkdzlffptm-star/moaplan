@@ -100,3 +100,16 @@ export function guessAirline(code: string): string {
   if (code.startsWith('NH')) return '전일본공수';
   return '';
 }
+
+/**
+ * 편명 정리 — 공백·특수문자를 지우고 영문·숫자·하이픈만 남긴다(최대 10자).
+ * `KE 723`, `ke723!`, `KE723	` 모두 `KE723` 으로 저장해, 자동 공항 일정의 메모 표식이
+ * 깨지거나 같은 항공편이 다른 편명으로 두 번 들어가지 않게 한다.
+ */
+export function normalizeFlightCode(raw: string): string {
+  return String(raw ?? '')
+    .replace(/\s+/g, '')
+    .replace(/[^A-Za-z0-9-]/g, '')
+    .toUpperCase()
+    .slice(0, 10);
+}

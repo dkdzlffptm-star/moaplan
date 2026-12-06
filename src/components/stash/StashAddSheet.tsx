@@ -13,6 +13,7 @@ import { categoryLabel, useTranslate } from '../../lib/i18n';
 import { CATEGORY_META, CATEGORY_ORDER, type ItemCategory, type StashItem } from '../../types';
 import { stashKeyOf } from '../map/MapPickerSheet';
 import { PlaceDetailSheet } from '../place/PlaceDetailSheet';
+import { useSubmitLock } from '../../hooks/useSubmitLock';
 
 type QuickRow = {
   key: string;
@@ -74,6 +75,9 @@ export function StashAddSheet({
   /** 장소명을 눌렀을 때 여는 장소 설명 시트 — 이 시트 안에서 담지는 않는다. */
   const [detailRow, setDetailRow] = useState<QuickRow | null>(null);
   const searchRef = useRef<HTMLInputElement | null>(null);
+  /** 연타로 같은 장소가 두 번 담기지 않게 — 키별로 요청이 끝날 때까지 잠근다. */
+  const savingKeys = useRef(new Set<string>());
+  const formLock = useSubmitLock();
 
   useEffect(() => {
     if (!open) return;
@@ -240,11 +244,12 @@ export function StashAddSheet({
     lng?: number;
     source: string;
   }) => {
-    if (busyKey) return;
+    if (busyKey || savingKeys.current.has(payload.key)) return;
     if (savedKeys.has(payload.key)) {
       toast.show(tr('이미 담은 장소예요.', 'This place is already saved.'));
       return;
     }
+    savingKeys.current.add(payload.key);
     setBusyKey(payload.key);
     try {
       const board = await targetBoard();
@@ -266,6 +271,7 @@ export function StashAddSheet({
     } catch (error) {
       toast.show(error instanceof Error ? error.message : tr('담지 못했어요.', "Couldn't save it."), 'error');
     } finally {
+      savingKeys.current.delete(payload.key);
       setBusyKey('');
     }
   };
@@ -335,9 +341,11 @@ export function StashAddSheet({
 
   /** '더 적기' 폼 — 적은 값만 반영하고, 저장하면 시트를 닫는다(직접 입력은 한 번에 끝). */
   const saveForm = async () => {
+    if (!formLock.tryEnter()) return;
     const name = formName.trim() || query.trim();
     if (!name) {
       toast.show(tr('장소명을 입력해 주세요.', 'Enter a place name.'), 'error');
+      formLock.release();
       return;
     }
     setSaving(true);
@@ -360,6 +368,7 @@ export function StashAddSheet({
       toast.show(error instanceof Error ? error.message : tr('저장하지 못했어요.', "Couldn't save."), 'error');
     } finally {
       setSaving(false);
+      formLock.release();
     }
   };
 

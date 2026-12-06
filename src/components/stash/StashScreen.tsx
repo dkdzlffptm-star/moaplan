@@ -18,6 +18,7 @@ import { findDestination, destinationCenter } from '../../data/destinations';
 import { addDays, formatRange, todayISO } from '../../lib/date';
 import type { CreatePlanInput } from '../../services/types';
 import { categoryLabel, useTranslate } from '../../lib/i18n';
+import { useSubmitLock } from '../../hooks/useSubmitLock';
 
 /** 저장 경로(데이터는 한국어로 저장됨)를 화면 언어로 보여 준다. */
 const STASH_SOURCE_EN: Record<string, string> = {
@@ -971,6 +972,7 @@ function NewBoardSheet({
   const toast = useToast();
   const [name, setName] = useState('');
   const [saving, setSaving] = useState(false);
+  const submitLock = useSubmitLock();
 
   useEffect(() => {
     if (!open) return;
@@ -978,8 +980,10 @@ function NewBoardSheet({
   }, [open]);
 
   const submit = async () => {
+    if (!submitLock.tryEnter()) return;
     if (!name.trim()) {
       toast.show(tr('보드 이름을 입력해 주세요.', 'Enter a board name.'), 'error');
+      submitLock.release();
       return;
     }
     setSaving(true);
@@ -994,6 +998,7 @@ function NewBoardSheet({
       toast.show(error instanceof Error ? error.message : tr('보드를 만들지 못했어요.', "Couldn't create the board."), 'error');
     } finally {
       setSaving(false);
+      submitLock.release();
     }
   };
 

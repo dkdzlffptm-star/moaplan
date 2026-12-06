@@ -156,8 +156,26 @@ export function HomeScreen({
   const [offlinePacks, setOfflinePacks] = useState<OfflinePackMeta[]>(() => listOfflinePacks(user.id));
   const [invites, setInvites] = useState<PlanInvite[]>([]);
   const [inviteBusy, setInviteBusy] = useState<string | null>(null);
-  /** 종료된 일정 묶음 펼침 상태 — null 이면 '다가오는 일정이 없을 때만 펼침' 기본값을 따른다. */
-  const [endedOverride, setEndedOverride] = useState<boolean | null>(null);
+  /**
+   * 종료된 일정 묶음 펼침 상태 — null 이면 '다가오는 일정이 없을 때만 펼침' 기본값을 따른다.
+   * 일정을 열었다 돌아와도 사용자가 고른 상태가 유지되도록 이번 탭(sessionStorage)에 남긴다.
+   */
+  const [endedOverride, setEndedOverride] = useState<boolean | null>(() => {
+    try {
+      const saved = sessionStorage.getItem('moaplan.home.ended.v1');
+      return saved === '1' ? true : saved === '0' ? false : null;
+    } catch {
+      return null;
+    }
+  });
+  const toggleEnded = (next: boolean) => {
+    setEndedOverride(next);
+    try {
+      sessionStorage.setItem('moaplan.home.ended.v1', next ? '1' : '0');
+    } catch {
+      /* 저장하지 못해도 이번 화면에서는 동작한다 */
+    }
+  };
   /** 현지 날짜가 바뀌면(자정·시간대 이동) 묶음을 다시 계산하기 위한 현재 시각. */
   const [nowTick, setNowTick] = useState(() => new Date());
   const [guideOpen, setGuideOpen] = useState(() => {
@@ -329,7 +347,7 @@ export function HomeScreen({
 
   return (
     <div className="app-shell relative">
-      <header className="safe-top sticky top-0 z-30 border-b border-[#EEF1F5]/70 bg-surface/90 px-4 pb-2.5 backdrop-blur-md">
+      <header className="safe-top sticky top-0 z-30 transform-gpu border-b border-[#EEF1F5]/70 bg-surface/90 px-4 pb-2.5 backdrop-blur-md">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Logo size={30} />
@@ -549,7 +567,7 @@ export function HomeScreen({
           <ChevronRight size={16} className="shrink-0 text-ink-faint" />
         </button>
 
-        <div className="sticky top-[calc(env(safe-area-inset-top,0px)+56px)] z-20 -mx-4 mt-4 bg-surface/95 px-4 py-2 backdrop-blur-md">
+        <div className="sticky top-[calc(env(safe-area-inset-top,0px)+56px)] z-20 -mx-4 mt-4 transform-gpu bg-surface/95 px-4 py-2 backdrop-blur-md">
           <div className="seg grid-cols-3">
             {FILTERS.map((f) => {
               const count = f.value === 'all' ? sorted.length : sorted.filter((p) => p.kind === f.value).length;
@@ -646,7 +664,7 @@ export function HomeScreen({
             <section className="mt-1 pt-1" data-testid="home-ended">
               <button
                 type="button"
-                onClick={() => setEndedOverride(!endedOpen)}
+                onClick={() => toggleEnded(!endedOpen)}
                 className="flex w-full items-center gap-2 rounded-[16px] border border-[#E7EAF0] bg-white px-3.5 py-3 text-left shadow-card active:bg-[#F7F8FA]"
                 aria-expanded={endedOpen}
                 aria-controls="home-ended-list"

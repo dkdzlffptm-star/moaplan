@@ -279,6 +279,8 @@ async function main() {
     }
     await wait(t, 2500);
     await closeSheets(t);
+    // v23.3: 사용자가 펼친 상태는 같은 탭에서 유지된다 — '기본값'을 보려면 저장된 선택을 지운다.
+    await t.evaluate(() => sessionStorage.removeItem('moaplan.home.ended.v1'));
     await backHome(t);
     st = await endedState(t);
     rec('move', '미래→과거 수정 후 다시 종료 묶음에 1개', st.section === 1 && st.badge === 1, JSON.stringify(st));

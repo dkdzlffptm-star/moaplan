@@ -498,7 +498,8 @@ async function main() {
     await t.getByTestId('me-advanced-toggle').click({ timeout: 8000 }).catch(() => undefined);
     await wait(t, 600);
     const meBody = await body(t);
-    rec('common', '설정에 새 버전 표기', /0\.8\.2 \(v23\.2\)/.test(meBody), meBody.slice(0, 120));
+    // v23.3 이후에도 통과하도록 '0.8.x (v23.x)' 표기 자체를 확인한다(버전은 v233 검사에서 고정).
+    rec('common', '설정에 새 버전 표기', /0\.8\.\d+ \(v23\.\d+\)/.test(meBody), meBody.slice(0, 120));
     await openPlan(t, 'plan_v232_osaka');
     const overflow = await t.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     rec('common', '390px 가로 스크롤 없음', overflow <= 1, `overflow=${overflow}px`);

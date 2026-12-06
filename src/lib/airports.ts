@@ -324,6 +324,19 @@ const ALIAS_INDEX = AIRPORTS.flatMap((airport) =>
 ).sort((a, b) => b.alias.length - a.alias.length);
 
 /**
+ * 항공편 출발·도착 공항 검증.
+ * - `same_airport`: 같은 공항에서 다시 그 공항으로 가는 편은 등록하지 않는다(오타 방지).
+ * - `unknown_airport`: 사전에 없는 코드 — 저장은 하되 공항 일정은 자동으로 넣지 않는다.
+ */
+export function flightRouteIssue(depAirport: string, arrAirport: string): 'same_airport' | 'unknown_airport' | null {
+  const dep = findAirport(depAirport);
+  const arr = findAirport(arrAirport);
+  if (dep && arr && dep.code === arr.code) return 'same_airport';
+  if (!dep || !arr) return 'unknown_airport';
+  return null;
+}
+
+/**
  * 전 세계 공항 검색 — 도시명(한글·영문)·공항명·IATA 코드로 찾는다.
  * 항공편 추가 화면의 출발·도착 자동완성이 쓴다.
  */

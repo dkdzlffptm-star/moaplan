@@ -616,7 +616,7 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
         {expenses.map((exp) => {
           const payer = members.find((m) => m.id === exp.payer_id);
           return (
-            <div key={exp.id} className="flex items-center gap-2.5 rounded-2xl bg-white px-3.5 py-3 shadow-card">
+            <div key={exp.id} className="flex items-center gap-2.5 rounded-2xl bg-white px-3.5 py-3 shadow-card" data-testid="expense-row">
               <Avatar name={payer?.name ?? '?'} size={30} index={payer ? colorIndex(payer.id) : 0} />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-[13.5px] font-semibold text-ink">{exp.title}</p>

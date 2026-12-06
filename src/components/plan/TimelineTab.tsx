@@ -315,7 +315,7 @@ function SortableItem({
         </div>
 
         <button type="button" onClick={() => onEdit(item)} className="mt-0.5 block w-full text-left">
-          <h4 className="text-[14px] font-bold leading-snug tracking-tight text-ink">{item.title}</h4>
+          <h4 className="break-words text-[14px] font-bold leading-snug tracking-tight text-ink [overflow-wrap:anywhere]">{item.title}</h4>
           {(item.open_hours || closed || item.cost > 0) && (
             <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10.5px] text-ink-soft">
               {item.open_hours && (

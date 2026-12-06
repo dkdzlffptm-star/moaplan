@@ -11,6 +11,7 @@ import {
   formatAmount,
   krwFromLocal,
   localFromKrw,
+  normalizeAmountText,
   parseAmountInput,
   quickAmounts,
   quickChipLabel,
@@ -75,8 +76,9 @@ export function QuickFxSheet({
   const chips = useMemo(() => quickAmounts(currency, fx.rate), [currency, fx.rate]);
   const decimals = currencyDecimals(currency);
 
+  // 입력칸도 정리된 표기로 다시 그린다 — `1..2` 처럼 소수점이 겹친 값이 남지 않게.
   const changeLocal = (raw: string) => {
-    const cleaned = raw.replace(/[^\d.]/g, '');
+    const cleaned = normalizeAmountText(raw);
     setEditing('local');
     setLocal(cleaned);
     const amount = parseAmountInput(cleaned);
@@ -84,7 +86,7 @@ export function QuickFxSheet({
   };
 
   const changeKrw = (raw: string) => {
-    const cleaned = raw.replace(/[^\d.]/g, '');
+    const cleaned = normalizeAmountText(raw);
     setEditing('krw');
     setKrw(cleaned);
     const amount = parseAmountInput(cleaned);
@@ -120,6 +122,19 @@ export function QuickFxSheet({
         : tr('실시간 환율을 못 받아 기준값으로 계산해요', "Live rate unavailable — using the baseline");
 
   const parsed = editing === 'local' ? parseAmountInput(local) : parseAmountInput(krw);
+
+  /**
+   * 12자리 이상 초대형 금액은 30px 글자로는 칸 밖으로 넘친다(1,000조 원).
+   * 글자 수에 맞춰 크기를 줄여, 숫자가 잘리지 않고 한눈에 들어오게 한다.
+   */
+  const sizeFor = (text: string) => {
+    const len = (text ?? '').length;
+    if (len >= 20) return 'text-[15px]';
+    if (len >= 17) return 'text-[18px]';
+    if (len >= 14) return 'text-[22px]';
+    if (len >= 11) return 'text-[26px]';
+    return 'text-[30px]';
+  };
 
   return (
     <Sheet
@@ -202,7 +217,7 @@ export function QuickFxSheet({
             <input
               id="quickfx-local"
               ref={localRef}
-              className="min-w-0 flex-1 border-0 bg-transparent text-right text-[30px] font-extrabold tracking-tight text-ink outline-none placeholder:text-[#C7CDD4]"
+              className={`min-w-0 flex-1 border-0 bg-transparent text-right font-extrabold tracking-tight text-ink outline-none placeholder:text-[#C7CDD4] ${sizeFor(local)}`}
               inputMode="decimal"
               autoComplete="off"
               enterKeyHint="done"
@@ -230,7 +245,7 @@ export function QuickFxSheet({
             <span className="text-[17px] font-extrabold text-[#1B6BE8]">₩</span>
             <input
               id="quickfx-krw"
-              className="min-w-0 flex-1 border-0 bg-transparent text-right text-[30px] font-extrabold tracking-tight text-[#0B3E8F] outline-none placeholder:text-[#B9CBE8]"
+              className={`min-w-0 flex-1 border-0 bg-transparent text-right font-extrabold tracking-tight text-[#0B3E8F] outline-none placeholder:text-[#B9CBE8] ${sizeFor(krw)}`}
               inputMode="decimal"
               autoComplete="off"
               enterKeyHint="done"
@@ -252,6 +267,12 @@ export function QuickFxSheet({
                   )}
             </p>
           )}
+          {/* 0원 환율·알 수 없는 통화처럼 계산할 수 없는 값 — 빈칸 대신 이유를 알려 준다. */}
+          {!Number.isFinite(fx.rate) || fx.rate <= 0 ? (
+            <p className="mt-1 text-right text-[10.5px] font-semibold text-[#B4453B]" data-testid="quickfx-rate-invalid">
+              {tr('환율이 0이라 계산할 수 없어요. 환율을 직접 넣어 주세요.', 'The rate is 0 — enter a rate to convert.')}
+            </p>
+          ) : null}
         </div>
 
         <div>

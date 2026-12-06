@@ -82,6 +82,7 @@ import { addDays, dayCount, formatRange, formatShort } from '../../lib/date';
 import { fetchForecast, forecastForDate, type ForecastInfo } from '../../lib/weather';
 import { holidayLabelOn, holidayShortOn } from '../../data/krHolidays';
 import { useLocalClock } from '../../hooks/useLocalClock';
+import { useKeyedLock, useSubmitLock } from '../../hooks/useSubmitLock';
 import {
   destinationCityLabel,
   isOverseasPlan,
@@ -169,6 +170,26 @@ function queuePendingDelete(id: string) {
 
 function unqueuePendingDelete(id: string) {
   writePendingDeleteIds(readPendingDeleteIds().filter((v) => v !== id));
+}
+
+/**
+ * 클립보드 복사 실패 시 카톡용 요약 미리보기(`summary-preview`)의 글을 선택해 둔다.
+ * 사용자는 길게 눌러 '복사'만 하면 되고, 선택할 수 없는 화면이면 false.
+ */
+function selectSummaryPreview(): boolean {
+  try {
+    const el = typeof document !== 'undefined' ? document.querySelector('[data-testid="summary-preview"]') : null;
+    if (!el) return false;
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    const selection = window.getSelection();
+    if (!selection) return false;
+    selection.removeAllRanges();
+    selection.addRange(range);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: { planId: string; onBack: () => void; user: AppUser; initialMapPicker?: boolean }) {
@@ -275,6 +296,12 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
   const pendingDeletes = useRef<Map<string, number>>(new Map());
   /** 실행 취소 큐 — 연속 삭제해도 앞의 삭제를 덮어쓰지 않는다. */
   const undoStack = useRef<PlanItem[]>([]);
+  /** 좋아요·투표처럼 여러 항목을 각각 잠그는 잠금 — 연타로 같은 요청이 두 번 나가지 않게 한다. */
+  const actionLocks = useKeyedLock();
+  /** 같은 항목 좋아요 두 번을 0.4초 안에 누르면 한 번으로 본다(연타로 좋아요가 풀리는 것 방지). */
+  const likeTaps = useRef<Map<string, number>>(new Map());
+  /** 항공편 카드 저장·삭제 연타 방지 */
+  const flightLock = useSubmitLock();
 
   /**
    * 카톡용 일정 요약(공유 시트 미리보기와 복사에 같은 글을 쓴다).
@@ -295,11 +322,18 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
 
   const copySummary = async () => {
     const ok = await copyText(summaryText);
+    if (ok) {
+      toast.show(tr('카톡에 붙여넣을 일정 요약을 복사했어요.', 'Copied the schedule summary for KakaoTalk.'), 'success');
+      return;
+    }
+    // 클립보드 API 가 막힌 환경(구형 WebView·권한 거부) — 미리보기 글을 선택해 두고
+    // 길게 눌러 복사할 수 있게 한다. 복사가 안 됐는데 '복사했어요'라고 말하지 않는다.
+    const selected = selectSummaryPreview();
     toast.show(
-      ok
-        ? tr('카톡에 붙여넣을 일정 요약을 복사했어요.', 'Copied the schedule summary for KakaoTalk.')
-        : tr('복사에 실패했어요. 화면에서 직접 선택해 주세요.', 'Copy failed — select the text directly.'),
-      ok ? 'success' : 'error',
+      selected
+        ? tr('복사 권한이 없어 미리보기 글을 선택했어요. 길게 눌러 복사해 주세요.', 'Clipboard is blocked — the preview text is selected. Long-press to copy.')
+        : tr('복사에 실패했어요. 미리보기 글을 길게 눌러 복사해 주세요.', 'Copy failed — long-press the preview text to copy.'),
+      'error',
     );
   };
 
@@ -721,6 +755,8 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
    */
   const saveFlights = async (flights: FlightCard[]) => {
     if (!plan) return;
+    if (!flightLock.tryEnter()) return;
+    try {
     const previous = plan.flights ?? [];
     const beforeIds = new Set(previous.map((flight) => flight.id));
     const added = flights.filter((flight) => !beforeIds.has(flight.id));
@@ -766,11 +802,16 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
         'success',
       );
     }
+    } finally {
+      flightLock.release();
+    }
   };
 
   /** 항공편 카드 삭제 — 그 항공편으로 자동 추가한 공항 일정도 함께 정리한다. */
   const removeFlight = async (id: string) => {
     if (!plan) return;
+    if (!actionLocks.tryEnter(`flight-del:${id}`)) return;
+    try {
     const target = (plan.flights ?? []).find((flight) => flight.id === id);
     const next = (plan.flights ?? []).filter((flight) => flight.id !== id);
     await patchPlan({ flights: next });
@@ -779,6 +820,9 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
     await Promise.all(autoItems.map((item) => db.deleteItem(item.id).catch(() => undefined)));
     if (autoItems.length > 0) await load();
     toast.show(tr('항공편 카드를 삭제했어요.', 'Flight card deleted.'));
+    } finally {
+      actionLocks.release(`flight-del:${id}`);
+    }
   };
 
   const patchItem = async (item: PlanItem, patch: Partial<PlanItem>) => {
@@ -1074,10 +1118,12 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
 
   const votePoll = (pollId: string, optionIds: string[]) => {
     if (!plan) return;
+    if (!actionLocks.tryEnter(`vote:${pollId}`)) return;
     const target = (plan.polls ?? []).find((poll) => poll.id === pollId);
     if (!target) return;
     if (target.closed) {
       toast.show(tr('마감된 투표예요. 다시 열린 뒤 투표할 수 있어요.', 'This poll is closed. Vote again after it reopens.'), 'error');
+      actionLocks.release(`vote:${pollId}`);
       return;
     }
     const picked = target.options.filter((option) => optionIds.includes(option.id)).map((option) => option.name);
@@ -1090,6 +1136,8 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
       } catch (error) {
         toast.show(error instanceof Error ? error.message : tr('투표를 저장하지 못했어요.', "Couldn't save the vote."), 'error');
         await load();
+      } finally {
+        actionLocks.release(`vote:${pollId}`);
       }
     })();
   };
@@ -1127,11 +1175,19 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
   };
 
   const likeItem = async (item: PlanItem) => {
+    const now = Date.now();
+    const last = likeTaps.current.get(item.id) ?? 0;
+    // 0.4초 안의 두 번째 탭은 같은 탭으로 본다 — 좋아요가 켜졌다 꺼지는 깜빡임을 막는다.
+    if (now - last < 400) return;
+    likeTaps.current.set(item.id, now);
+    if (!actionLocks.tryEnter(`like:${item.id}`)) return;
     try {
       const likes = await db.likeItem(item.id);
       setItems((prev) => prev.map((i) => (i.id === item.id ? { ...i, likes } : i)));
     } catch (error) {
       toast.show(error instanceof Error ? error.message : '좋아요를 저장하지 못했어요.', 'error');
+    } finally {
+      actionLocks.release(`like:${item.id}`);
     }
   };
 

@@ -19,6 +19,7 @@ import { copyText, uid } from '../../lib/format';
 import { Sheet } from '../ui/Sheet';
 import { useToast } from '../ui/Toast';
 import { dataText, useTranslate } from '../../lib/i18n';
+import { useSubmitLock } from '../../hooks/useSubmitLock';
 
 export function FlightCards({
   plan,
@@ -199,6 +200,8 @@ export function FlightSheet({
   const [ref, setRef] = useState('');
   const [baggage, setBaggage] = useState('');
   const [saving, setSaving] = useState(false);
+  /** 등록 버튼 연타 — 같은 항공편 카드가 두 번 저장되지 않게 한다. */
+  const submitLock = useSubmitLock();
   /** 그날 운항편 조회의 방향 — 여행지↔한국. leg 를 바꾸면 뒤집힌다. */
   const [pickFrom, setPickFrom] = useState('ICN');
   const [pickTo, setPickTo] = useState('');
@@ -294,14 +297,30 @@ export function FlightSheet({
   };
 
   const submit = async () => {
-    // 번호 조회를 누르지 않고 편명만 적고 등록하는 경우도 있다 — 적어 둔 편명을 그대로 쓴다.
-    const finalCode = (code.trim() || lookup.trim()).toUpperCase();
-    if (!finalCode || !depAirport.trim() || !arrAirport.trim()) {
-      toast.show(tr('편명과 출발·도착 공항을 입력해 주세요.', 'Enter the flight number and both airports.'), 'error');
-      return;
-    }
-    setSaving(true);
+    // 같은 프레임에서 두 번 눌려도 한 번만 저장한다(상태 saving 은 다음 렌더에야 반영된다).
+    if (!submitLock.tryEnter()) return;
     try {
+      // 번호 조회를 누르지 않고 편명만 적고 등록하는 경우도 있다 — 적어 둔 편명을 그대로 쓴다.
+      // 편명은 영문·숫자·하이픈만 남긴다(공백·특수문자가 자동 일정 메모를 깨뜨리지 않게).
+      const finalCode = (code.trim() || lookup.trim())
+        .replace(/\s+/g, '')
+        .replace(/[^A-Za-z0-9-]/g, '')
+        .toUpperCase()
+        .slice(0, 10);
+      if (!finalCode || !depAirport.trim() || !arrAirport.trim()) {
+        toast.show(tr('편명과 출발·도착 공항을 입력해 주세요.', 'Enter the flight number and both airports.'), 'error');
+        return;
+      }
+      const depCode = findAirport(depAirport)?.code ?? '';
+      const arrCode = findAirport(arrAirport)?.code ?? '';
+      if (depCode && arrCode && depCode === arrCode) {
+        toast.show(
+          tr(`${depCode}에서 다시 ${arrCode}로 가는 항공편은 등록할 수 없어요. 출발·도착 공항을 다르게 골라 주세요.`, `A flight can't leave and arrive at the same airport (${depCode}). Pick different airports.`),
+          'error',
+        );
+        return;
+      }
+      setSaving(true);
       const preset = FLIGHT_PRESETS[finalCode];
       const flight: FlightCard = {
         id: uid('fl'),
@@ -320,12 +339,21 @@ export function FlightSheet({
         estimated_arr: estimatedArr || undefined,
       };
       await onSaved([...(plan.flights ?? []), flight]);
-      toast.show(tr(`${finalCode} 항공편 카드를 추가했어요.`, `Added a flight card for ${finalCode}.`), 'success');
+      toast.show(
+        depCode && arrCode
+          ? tr(`${finalCode} 항공편 카드를 추가했어요.`, `Added a flight card for ${finalCode}.`)
+          : tr(
+              `${finalCode} 항공편 카드를 추가했어요. 공항을 찾지 못해 타임라인 자동 일정은 넣지 않았어요.`,
+              `Added ${finalCode}. We couldn't match an airport, so no airport stops were added.`,
+            ),
+        'success',
+      );
       onClose();
     } catch (error) {
       toast.show(error instanceof Error ? error.message : tr('저장하지 못했어요.', "Couldn't save."), 'error');
     } finally {
       setSaving(false);
+      submitLock.release();
     }
   };
 

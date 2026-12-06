@@ -93,15 +93,49 @@ export function quickChipLabel(amount: number, lang: 'ko' | 'en' = 'ko'): string
   return value.toLocaleString(lang === 'ko' ? 'ko-KR' : 'en-US');
 }
 
-/** 입력 문자열 → 숫자. 쉼표·공백·통화 기호는 버리고, 0보다 큰 값만 받는다. */
-export function parseAmountInput(raw: string): number | null {
-  const cleaned = String(raw ?? '')
+/** 계산기가 다루는 최대 금액 — 이보다 큰 값은 오타로 본다(1,000조 원). */
+export const MAX_AMOUNT = 1e15;
+/** 정수부 최대 자릿수 — Number 안전 범위(15자리)까지만 받는다. */
+export const MAX_INTEGER_DIGITS = 15;
+/** 소수부 최대 자릿수 — 환율 계산에 4자리면 충분하다. */
+export const MAX_DECIMAL_DIGITS = 4;
+
+/**
+ * 금액 입력 문자열을 계산기 표기로 정리한다.
+ *
+ * - 쉼표·공백·통화 기호는 버린다.
+ * - 소수점이 여러 개(`1..2`, `..`, `1.2.3`)면 **첫 소수점만** 남긴다(두 번째부터는 무시).
+ * - 정수부는 앞자리 0을 지우고 15자리까지만, 소수부는 4자리까지만 남긴다.
+ * - 숫자가 하나도 없으면 빈 문자열을 돌려준다(화면에서 결과를 비운다).
+ *
+ * 화면 입력칸도 이 값으로 다시 그려, `1..2` 같은 문자열이 그대로 남지 않게 한다.
+ */
+export function normalizeAmountText(raw: string): string {
+  const source = String(raw ?? '');
+  // 음수는 금액이 아니다 — '-'를 지워 양수로 바꾸면 -5,000이 5,000처럼 보인다.
+  if (/^\s*-/.test(source) || /^-/.test(source.replace(/[\s,₩¥$€£]/g, ''))) return '';
+  const flat = source
     .replace(/,/g, '')
     .replace(/\s/g, '')
     .replace(/[^\d.]/g, '');
-  if (!cleaned || cleaned === '.') return null;
+  if (!flat) return '';
+  const dot = flat.indexOf('.');
+  const intRaw = dot >= 0 ? flat.slice(0, dot) : flat;
+  const fracRaw = dot >= 0 ? flat.slice(dot + 1).replace(/\./g, '') : '';
+  let int = intRaw.replace(/^0+(?=\d)/, '');
+  if (int.length > MAX_INTEGER_DIGITS) int = int.slice(0, MAX_INTEGER_DIGITS);
+  const frac = fracRaw.slice(0, MAX_DECIMAL_DIGITS);
+  if (!int && !frac) return '';
+  if (dot < 0) return int || '';
+  return `${int || '0'}.${frac}`;
+}
+
+/** 입력 문자열 → 숫자. 쉼표·공백·통화 기호는 버리고, 0보다 큰 값만 받는다. */
+export function parseAmountInput(raw: string): number | null {
+  const cleaned = normalizeAmountText(raw);
+  if (!cleaned) return null;
   const value = Number(cleaned);
-  if (!Number.isFinite(value) || value <= 0) return null;
+  if (!Number.isFinite(value) || value <= 0 || value > MAX_AMOUNT) return null;
   return value;
 }
 
