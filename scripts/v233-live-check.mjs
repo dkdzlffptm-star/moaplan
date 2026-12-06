@@ -170,15 +170,23 @@ async function main() {
     await skipOverlays(t);
     rec('live', '게스트 로그인·홈 도착', (await count(t, 'home-new-plan')) === 1, '');
 
-    const made = wants('fx') ? await createPlan(t, 'osaka', 'v233 라이브 오사카 검증') : false;
-    if (wants('fx')) rec('fx', '해외 일정 만들기(오사카·JPY)', made, t.url());
+    const needPlan = wants('fx') || wants('flight') || wants('place') || wants('summary');
+    const made = needPlan ? await createPlan(t, 'osaka', 'v233 라이브 오사카 검증') : false;
+    if (needPlan) rec('plan', '해외 일정 만들기(오사카·JPY)', made, t.url());
 
     if (made && wants('fx')) {
       const chip = await txt(t, 'travelbar-rate');
       rec('fx', '상단 환율 칩', /1 JPY =/.test(chip), chip);
+      await t.evaluate(() => window.scrollTo(0, 0));
+      await wait(t, 500);
       await t.getByTestId('travelbar-rate').click({ timeout: 8000 }).catch(() => undefined);
-      await wait(t, 900);
-      rec('fx', '칩 → 1초 계산기 시트', (await count(t, 'quickfx-sheet')) === 1, '');
+      await wait(t, 1000);
+      if ((await count(t, 'quickfx-sheet')) === 0) {
+        // 스티키 헤더가 칩을 덮고 있었을 수 있다 — 한 번 더 누른다.
+        await t.getByTestId('travelbar-rate').click({ timeout: 8000 }).catch(() => undefined);
+        await wait(t, 1000);
+      }
+      rec('fx', '칩 → 1초 계산기 시트', (await count(t, 'quickfx-sheet')) === 1, (await body(t)).slice(0, 120));
       const rateText = await txt(t, 'quickfx-rate');
       const per = Number((rateText.match(/1 JPY = ([\d,.]+)원/) ?? [])[1]?.replace(/,/g, ''));
       await t.getByTestId('quickfx-local').fill('1000');
@@ -251,24 +259,32 @@ async function main() {
 
     if (made && wants('place')) {
       const addBtn = t.getByTestId('timeline-add-place');
-      const deadline = Date.now() + 15000;
-      while (Date.now() < deadline && (await addBtn.count()) === 0) await wait(t, 500);
-      await addBtn.click({ timeout: 10000 }).catch(() => undefined);
+      const emptyAdd = t.getByRole('button', { name: /첫 장소 추가|Add the first place/ });
+      const deadline = Date.now() + 20000;
+      while (Date.now() < deadline && (await addBtn.count()) === 0 && (await emptyAdd.count()) === 0) await wait(t, 500);
+      if (await addBtn.count()) await addBtn.first().click({ timeout: 10000 }).catch(() => undefined);
+      else await emptyAdd.first().click({ timeout: 10000 }).catch(() => undefined);
       await wait(t, 900);
       const dialog = t.getByRole('dialog').last();
+      const dialogs = await t.getByRole('dialog').count();
+      const inputCount = await dialog.locator('input.input').count();
       await dialog.locator('input.input').first().fill('연타 확인 장소').catch(() => undefined);
-      await wait(t, 1200);
+      await wait(t, 1500);
+      rec('repeat', '장소 추가 시트 열림', dialogs === 1 && inputCount >= 1, `dialogs=${dialogs} inputs=${inputCount}`);
       const manual = dialog.getByRole('button', { name: /내 장소로 직접 입력|내 장소 직접 입력/ }).first();
       if (await manual.count()) await manual.click({ timeout: 10000 }).catch(() => undefined);
       const formDeadline = Date.now() + 12000;
       while (Date.now() < formDeadline && (await count(t, 'place-save')) === 0) await wait(t, 500);
       const before = await t.locator('[data-item-id]').count();
+      const saveCount = await count(t, 'place-save');
       await t.getByTestId('place-save').evaluate((el) => { el.click(); el.click(); }).catch(() => undefined);
       await wait(t, 2600);
+      const afterSave = await t.locator('[data-item-id]').count();
       await t.keyboard.press('Escape').catch(() => undefined);
       await wait(t, 900);
       const after = await t.locator('[data-item-id]').count();
-      rec('repeat', '장소 저장 연타해도 1건만', after === before + 1, `${before} → ${after}`);
+      const activeDay = await t.evaluate(() => document.querySelector('[data-day][data-active="true"]')?.getAttribute('data-day') ?? '');
+      rec('repeat', '장소 저장 연타해도 1건만', after === before + 1, `${before} → ${after} (저장 직후 ${afterSave}, 저장버튼 ${saveCount}, Day ${activeDay}) · ${(await body(t)).slice(0, 140)}`);
     }
 
     if (made && wants('summary')) {
