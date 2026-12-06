@@ -1,7 +1,7 @@
 # 모아플랜 v23.0 (0.8.0) — 전 기능 케이스별·파생 전수 테스트 및 폰 홈 화면 앱(PWA) 리포트
 
 작성: 2026-12-06 · 대상: `/workspace/work/moaplan` · 라이브: <https://dkdzlffptm-star.github.io/moaplan/>
-버전: **0.8.0 (v23.0)** · 배포: `main` push + `gh-pages` (커밋 `90438b2` 이후, 번들 `index-Bdbqgj1G.js`)
+버전: **0.8.0 (v23.0)** · 배포: `main` push + `gh-pages` (2026-12-06 15:10 KST, 번들 `index-Bdbqgj1G.js`)
 
 ---
 
