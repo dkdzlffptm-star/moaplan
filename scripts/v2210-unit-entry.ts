@@ -277,6 +277,13 @@ async function main() {
     eq('목적지 글자', '빈 글자 → 목적지만 비운다', [cleared.destination, cleared.destination_meta, 'currency' in cleared], ['', null, false]);
   }
   {
+    // 자동 제목 — 도시를 바꿔도 옛 도시 이름이 남지 않게
+    const { autoTitleForDestination } = await import('../src/lib/destinationGuess');
+    eq('목적지 글자', "자동 제목 '오사카 2박 3일'", autoTitleForDestination('일본 오사카', '2026-12-10', '2026-12-12'), '오사카 2 nights · 3 days');
+    eq('목적지 글자', '자동 제목 파리', autoTitleForDestination('프랑스 파리', '2026-12-10', '2026-12-12'), '파리 2 nights · 3 days');
+    eq('목적지 글자', '빈 목적지는 자동 제목 없음', autoTitleForDestination('', '2026-12-10', '2026-12-12'), '');
+  }
+  {
     // 실제로 저장된 뒤 planTimezone 이 새 도시를 따르는지 (옛 meta 가 남지 않음)
     const oldPlan = basePlan({
       destination: '프랑스 파리',

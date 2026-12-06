@@ -172,6 +172,8 @@ async function main() {
       rec('A 목적지 글자', '통화가 EUR 로 바뀜', /EUR|€/.test(page), page.slice(0, 120));
       const badgeTitle = await t.getByTestId('plan-local-time').getAttribute('title').catch(() => '');
       rec('A 목적지 글자', '현지 시간대가 Europe/Paris', (badgeTitle ?? '').includes('Europe/Paris'), badgeTitle ?? '');
+      const planTitle = (await t.locator('header').first().innerText().catch(() => '')).replace(/\s+/g, ' ');
+      rec('A 목적지 글자', '자동 제목도 파리로 바뀜', /파리/.test(planTitle) && !/도쿄/.test(planTitle), planTitle.slice(0, 100));
       await shot(t, '01_destination_paris');
     }
 

@@ -16,6 +16,8 @@ import { DESTINATIONS, findDestination, firstDestinationInText, type TripDestina
 import { destinationMetaOf } from '../data/dynamicDestinations';
 import { destinationOverseas, isKoreaPoint } from './mapScope';
 import { currencyForDestination, rateForCurrency } from './planCurrency';
+import { nightLabel } from './date';
+import { destinationCityLabel } from './timezone';
 import type { PlanPatch } from '../services/types';
 import type { Plan } from '../types';
 
@@ -174,6 +176,15 @@ export function destinationTextPatch(text: string): PlanPatch {
     travel_mode: overseas,
     ...(overseas ? { kind: 'travel' as const } : {}),
   };
+}
+
+/**
+ * 새 일정이 자동으로 짓는 제목 — '오사카 2박 3일' / 'Osaka 2 nights · 3 days'.
+ * 목적지를 바꿔도 제목이 옛 도시로 남지 않도록, 지금 제목이 이 자동 제목과 같을 때만 갈아 끼운다.
+ */
+export function autoTitleForDestination(destination: string, start: string, end: string): string {
+  const city = destinationCityLabel(destination);
+  return city ? `${city} ${nightLabel(start, end)}`.trim() : '';
 }
 
 /**

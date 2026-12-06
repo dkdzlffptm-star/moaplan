@@ -1,7 +1,7 @@
 {
  "version": "v22.10",
- "total": 58,
- "passed": 58,
+ "total": 61,
+ "passed": 61,
  "failed": 0,
  "results": [
   {
@@ -217,194 +217,215 @@
   {
    "id": "U-031",
    "area": "목적지 글자",
+   "name": "자동 제목 '오사카 2박 3일'",
+   "ok": true,
+   "detail": "actual=\"오사카 2 nights · 3 days\" expected=\"오사카 2 nights · 3 days\""
+  },
+  {
+   "id": "U-032",
+   "area": "목적지 글자",
+   "name": "자동 제목 파리",
+   "ok": true,
+   "detail": "actual=\"파리 2 nights · 3 days\" expected=\"파리 2 nights · 3 days\""
+  },
+  {
+   "id": "U-033",
+   "area": "목적지 글자",
+   "name": "빈 목적지는 자동 제목 없음",
+   "ok": true,
+   "detail": "actual=\"\" expected=\"\""
+  },
+  {
+   "id": "U-034",
+   "area": "목적지 글자",
    "name": "수정 뒤 planTimezone 이 파리",
    "ok": true,
    "detail": "actual=\"Europe/Paris\" expected=\"Europe/Paris\""
   },
   {
-   "id": "U-032",
+   "id": "U-035",
    "area": "목적지 글자",
    "name": "파리 → 서울 수정 뒤 시간대 한국",
    "ok": true,
    "detail": "actual=\"Asia/Seoul\" expected=\"Asia/Seoul\""
   },
   {
-   "id": "U-033",
+   "id": "U-036",
    "area": "정산",
    "name": "삭제된 참여자가 남아도 잔액 합 0",
    "ok": true,
    "detail": "actual=0 expected=0"
   },
   {
-   "id": "U-034",
+   "id": "U-037",
    "area": "정산",
    "name": "삭제된 참여자 몫은 남은 2명이 나눈다",
    "ok": true,
    "detail": "actual=[30000,30000] expected=[30000,30000]"
   },
   {
-   "id": "U-035",
+   "id": "U-038",
    "area": "정산",
    "name": "이체 합계도 총액과 일치",
    "ok": true,
    "detail": "actual=30000 expected=30000"
   },
   {
-   "id": "U-036",
+   "id": "U-039",
    "area": "정산",
    "name": "차등 10원 오차 뒤에도 잔액 합 0",
    "ok": true,
    "detail": "actual=0 expected=0"
   },
   {
-   "id": "U-037",
+   "id": "U-040",
    "area": "정산",
    "name": "차등 오차는 결제자 몫에 보정(각 1만원)",
    "ok": true,
    "detail": "actual=[10000,10000] expected=[10000,10000]"
   },
   {
-   "id": "U-038",
+   "id": "U-041",
    "area": "정산",
    "name": "차등 이체도 총액 보존",
    "ok": true,
    "detail": "actual=0 expected=0"
   },
   {
-   "id": "U-039",
+   "id": "U-042",
    "area": "정산",
    "name": "결제자 미참여 차등도 잔액 합 0",
    "ok": true,
    "detail": "actual=0 expected=0"
   },
   {
-   "id": "U-040",
+   "id": "U-043",
    "area": "정산",
    "name": "결제자 미참여 시 첫 참여자에 보정",
    "ok": true,
    "detail": "actual=10000 expected=10000"
   },
   {
-   "id": "U-041",
+   "id": "U-044",
    "area": "정산",
    "name": "대규모 금액 잔액 합 0",
    "ok": true,
    "detail": "actual=0 expected=0"
   },
   {
-   "id": "U-042",
+   "id": "U-045",
    "area": "정산",
    "name": "대규모 금액 부담 합 = 총액",
    "ok": true,
    "detail": "actual=999999999 expected=999999999"
   },
   {
-   "id": "U-043",
+   "id": "U-046",
    "area": "정산",
    "name": "대규모 금액 이체 합 = 반대편 몫",
    "ok": true,
    "detail": "actual=499999999 expected=499999999"
   },
   {
-   "id": "U-044",
+   "id": "U-047",
    "area": "정산",
    "name": "0원 지출은 이체 없음",
    "ok": true,
    "detail": "actual=[0,0] expected=[0,0]"
   },
   {
-   "id": "U-045",
+   "id": "U-048",
    "area": "정산",
    "name": "참여자 0명은 나눌 것이 없다",
    "ok": true,
    "detail": "actual={} expected={}"
   },
   {
-   "id": "U-046",
+   "id": "U-049",
    "area": "정산",
    "name": "7명 백만원 합 보존",
    "ok": true,
    "detail": "actual=1000000 expected=1000000"
   },
   {
-   "id": "U-047",
+   "id": "U-050",
    "area": "오프라인 팩",
    "name": "같은 내용은 같은 서명",
    "ok": true,
    "detail": "actual=true expected=true"
   },
   {
-   "id": "U-048",
+   "id": "U-051",
    "area": "오프라인 팩",
    "name": "시작일이 바뀌면 서명이 달라진다",
    "ok": true,
    "detail": "actual=true expected=true"
   },
   {
-   "id": "U-049",
+   "id": "U-052",
    "area": "오프라인 팩",
    "name": "종료일이 바뀌면 서명이 달라진다",
    "ok": true,
    "detail": "actual=true expected=true"
   },
   {
-   "id": "U-050",
+   "id": "U-053",
    "area": "오프라인 팩",
    "name": "목적지가 바뀌면 서명이 달라진다",
    "ok": true,
    "detail": "actual=true expected=true"
   },
   {
-   "id": "U-051",
+   "id": "U-054",
    "area": "오프라인 팩",
    "name": "통화가 바뀌면 서명이 달라진다",
    "ok": true,
    "detail": "actual=true expected=true"
   },
   {
-   "id": "U-052",
+   "id": "U-055",
    "area": "오프라인 팩",
    "name": "좌석이 바뀌면 서명이 달라진다",
    "ok": true,
    "detail": "actual=true expected=true"
   },
   {
-   "id": "U-053",
+   "id": "U-056",
    "area": "오프라인 팩",
    "name": "예약번호가 바뀌면 서명이 달라진다",
    "ok": true,
    "detail": "actual=true expected=true"
   },
   {
-   "id": "U-054",
+   "id": "U-057",
    "area": "도착 경고",
    "name": "기간 밖 도착은 그날 일정을 제한하지 않는다",
    "ok": true,
    "detail": "actual=null expected=null"
   },
   {
-   "id": "U-055",
+   "id": "U-058",
    "area": "도착 경고",
    "name": "10:50 도착 전 09:00 은 경고",
    "ok": true,
    "detail": "actual=\"10:50\" expected=\"10:50\""
   },
   {
-   "id": "U-056",
+   "id": "U-059",
    "area": "도착 경고",
    "name": "도착 뒤 12:00 은 경고 없음",
    "ok": true,
    "detail": "actual=null expected=null"
   },
   {
-   "id": "U-057",
+   "id": "U-060",
    "area": "도착 경고",
    "name": "같은 날 09:00·20:00 도착 — 12:00 은 경고 없음",
    "ok": true,
    "detail": "actual=null expected=null"
   },
   {
-   "id": "U-058",
+   "id": "U-061",
    "area": "도착 경고",
    "name": "같은 날 09:00·20:00 도착 — 08:00 은 09:00 도착으로 경고",
    "ok": true,

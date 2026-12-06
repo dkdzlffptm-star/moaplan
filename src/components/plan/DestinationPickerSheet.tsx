@@ -4,7 +4,7 @@ import { Sheet } from '../ui/Sheet';
 import { useToast } from '../ui/Toast';
 import { db } from '../../services/db';
 import { findDestination, type TripDestination } from '../../data/destinations';
-import { destinationPatch, withRo } from '../../lib/destinationGuess';
+import { autoTitleForDestination, destinationPatch, withRo } from '../../lib/destinationGuess';
 import { setDriverLang, useTranslate } from '../../lib/i18n';
 import { localTimeHHMM, offsetDiffLabel, utcOffsetLabel, isValidTimeZone } from '../../lib/timezone';
 import { useLocalClock } from '../../hooks/useLocalClock';
@@ -63,7 +63,12 @@ export function DestinationPickerSheet({
     if (saving) return;
     setSaving(true);
     try {
-      const updated = await db.updatePlan(plan.id, destinationPatch(dest));
+      const patch = destinationPatch(dest);
+      // 자동으로 지은 제목('도쿄 2박 3일')이면 도시 이름도 새 도시로 바꾼다.
+      const autoBefore = autoTitleForDestination(plan.destination, plan.start_date, plan.end_date);
+      const autoAfter = dest ? autoTitleForDestination(dest.label, plan.start_date, plan.end_date) : '';
+      if (autoAfter && plan.title.trim() === autoBefore) patch.title = autoAfter;
+      const updated = await db.updatePlan(plan.id, patch);
       // 기사님께 보여주기 화면의 기본 현지어도 목적지에 맞춰 둔다(일본 → 日本語).
       if (dest?.scope === 'overseas') setDriverLang(dest.driverLang);
       onSaved(updated);

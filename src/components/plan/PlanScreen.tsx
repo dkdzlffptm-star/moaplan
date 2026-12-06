@@ -58,6 +58,7 @@ import { ItemMapSheet } from '../map/ItemMapSheet';
 import { destinationOverseas } from '../../lib/mapScope';
 import type { TripDestination } from '../../data/destinations';
 import {
+  autoTitleForDestination,
   destinationPatch,
   destinationTextPatch,
   dismissSuggestion,
@@ -2962,6 +2963,11 @@ function EditPlanSheet({
       // (예전에는 '파리'로 바꿔도 destination_meta.tz 가 도쿄로 남아 시각·날씨가 어긋났다 — v22.10)
       if (destText !== (plan.destination ?? '').trim()) {
         Object.assign(patch, destinationTextPatch(destText));
+        // 자동으로 지은 제목('도쿄 2박 3일')이면 옛 도시 이름도 새 도시로 바꾼다.
+        // 사용자가 직접 고친 제목은 건드리지 않는다.
+        const autoBefore = autoTitleForDestination(plan.destination, plan.start_date, plan.end_date);
+        const autoAfter = autoTitleForDestination(destText || plan.destination, start, nextEnd);
+        if (autoAfter && title.trim() === autoBefore) patch.title = autoAfter;
       }
       const updated = await db.updatePlan(plan.id, patch);
       let list = items;
