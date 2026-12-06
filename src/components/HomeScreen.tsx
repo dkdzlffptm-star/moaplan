@@ -1,7 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
+  Archive,
   CalendarPlus,
   Check,
+  ChevronDown,
   ChevronRight,
   CloudDownload,
   Crown,
@@ -23,6 +25,7 @@ import type { RealtimeChannel } from '@supabase/supabase-js';
 import { navigate } from '../lib/router';
 import { formatDay, formatRange, dday, todayISO } from '../lib/date';
 import { planTimezone } from '../lib/timezone';
+import { splitPlansByEnd } from '../lib/planGroups';
 import { t, useLang, useTranslate } from '../lib/i18n';
 import { OFFLINE_PACK_EVENT, listOfflinePacks, type OfflinePackMeta } from '../lib/offlinePack';
 import { isStandalone } from '../lib/pwa';
@@ -50,7 +53,20 @@ function DdayBadge({ plan }: { plan: Plan }) {
   return <span className={`chip ${tone} font-extrabold`}>{info.label}</span>;
 }
 
-function PlanCard({ plan, count, isShared, onOpen }: { plan: Plan; count: number; isShared: boolean; onOpen: () => void }) {
+function PlanCard({
+  plan,
+  count,
+  isShared,
+  ended,
+  onOpen,
+}: {
+  plan: Plan;
+  count: number;
+  isShared: boolean;
+  /** 종료된 일정 묶음 — 썸네일을 살짝 죽여 다가오는 일정과 눈으로 구분한다 */
+  ended?: boolean;
+  onOpen: () => void;
+}) {
   // 포토북 대표사진(★)이 있으면 이모지 대신 그 사진을 카드 썸네일로 보여 준다.
   const cover = plan.cover_photo_id
     ? (plan.photos ?? []).find((p) => p.id === plan.cover_photo_id && p.data_url)
@@ -58,9 +74,19 @@ function PlanCard({ plan, count, isShared, onOpen }: { plan: Plan; count: number
   // 저장소 정리 등으로 사진 데이터가 사라졌으면 깨진 이미지 대신 이모지를 보여 준다.
   const [coverBroken, setCoverBroken] = useState(false);
   return (
-    <button type="button" onClick={onOpen} className="list-card press w-full p-4 text-left">
+    <button
+      type="button"
+      onClick={onOpen}
+      className="list-card press w-full p-4 text-left"
+      data-testid={ended ? 'plan-card-ended' : 'plan-card'}
+      data-ended={ended ? '1' : '0'}
+    >
       <div className="flex items-start gap-3.5">
-        <div className="flex h-[54px] w-[54px] shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-[#EEF5FF] to-[#F4F0FF] text-[26px]">
+        <div
+          className={`flex h-[54px] w-[54px] shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-[#EEF5FF] to-[#F4F0FF] text-[26px] ${
+            ended ? 'saturate-[0.55]' : ''
+          }`}
+        >
           {cover?.data_url && !coverBroken ? (
             <img
               src={cover.data_url}
@@ -130,6 +156,10 @@ export function HomeScreen({
   const [offlinePacks, setOfflinePacks] = useState<OfflinePackMeta[]>(() => listOfflinePacks(user.id));
   const [invites, setInvites] = useState<PlanInvite[]>([]);
   const [inviteBusy, setInviteBusy] = useState<string | null>(null);
+  /** 종료된 일정 묶음 펼침 상태 — null 이면 '다가오는 일정이 없을 때만 펼침' 기본값을 따른다. */
+  const [endedOverride, setEndedOverride] = useState<boolean | null>(null);
+  /** 현지 날짜가 바뀌면(자정·시간대 이동) 묶음을 다시 계산하기 위한 현재 시각. */
+  const [nowTick, setNowTick] = useState(() => new Date());
   const [guideOpen, setGuideOpen] = useState(() => {
     try {
       return localStorage.getItem('moaplan.guide.v1') !== 'done';
@@ -150,6 +180,23 @@ export function HomeScreen({
       /* 저장을 못 해도 이번 화면에서는 닫힌다 */
     }
   };
+
+  // 자정이 지나면 어제 끝난 일정이 '종료'로 넘어간다 — 홈을 열어 둔 채로도 묶음이 맞게 바뀌도록
+  // 1분마다 현재 시각을 갱신하고, 화면으로 돌아올 때도 즉시 다시 계산한다.
+  useEffect(() => {
+    const tick = () => setNowTick(new Date());
+    const timer = window.setInterval(tick, 60_000);
+    const onVisible = () => {
+      if (document.visibilityState !== 'hidden') tick();
+    };
+    window.addEventListener('focus', tick);
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener('focus', tick);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, []);
 
   useEffect(() => {
     const refresh = () => setOfflinePacks(listOfflinePacks(user.id));
@@ -266,22 +313,19 @@ export function HomeScreen({
     }
   };
 
-  const sorted = useMemo(() => {
-    const localToday = (p: Plan) => todayISO(planTimezone(p));
-    return [...(plans ?? [])].sort((a, b) => {
-      const aPast = a.end_date < localToday(a) ? 1 : 0;
-      const bPast = b.end_date < localToday(b) ? 1 : 0;
-      if (aPast !== bPast) return aPast - bPast;
-      return a.start_date.localeCompare(b.start_date);
-    });
-  }, [plans]);
+  /** 다가오는 일정은 시작일 순, 종료된 일정은 최근에 끝난 순 — 필터·히어로 모두 이 순서를 쓴다. */
+  const allGroups = splitPlansByEnd(plans ?? [], nowTick);
+  const sorted = [...allGroups.upcoming, ...allGroups.ended];
 
   const visible = sorted.filter((p) => filter === 'all' || p.kind === filter);
+  /** v23.1: 다가오는 일정과 종료된 일정을 따로 묶는다(현지 날짜 기준). */
+  const groups = splitPlansByEnd(visible, nowTick);
+  const endedOpen = endedOverride ?? groups.upcoming.length === 0;
   /** 초대만 받은 사용자는 시작 가이드 문구를 초대 일정 중심으로 바꾼다. */
   const allShared = (plans ?? []).length > 0 && (plans ?? []).every((p) => p.owner_id !== user.id);
-  const upcoming = sorted.filter((p) => p.end_date >= todayISO(planTimezone(p))).length;
+  const upcomingCount = allGroups.upcoming.length;
   /** v15: 가장 임박한 일정을 히어로 카드로 승격 — 목록에서는 중복 숨김 */
-  const hero = sorted.find((p) => p.end_date >= todayISO(planTimezone(p))) ?? null;
+  const hero = allGroups.upcoming[0] ?? null;
 
   return (
     <div className="app-shell relative">
@@ -318,7 +362,7 @@ export function HomeScreen({
           </h1>
           <p className="mt-1 text-[12.5px] text-ink-mute">
             {t('home.statsPrefix')}
-            <span className="font-bold text-brand">{upcoming}</span>
+            <span className="font-bold text-brand">{upcomingCount}</span>
             {t('home.statsSuffix', { total: plans?.length ?? 0 })}
           </p>
         </section>
@@ -565,7 +609,27 @@ export function HomeScreen({
             </div>
           )}
 
-          {visible.map((plan) =>
+          {/* 종료된 일정만 남았을 때 — 빈 화면 대신 이유와 다음 행동을 알려 준다. */}
+          {plans !== null && visible.length > 0 && groups.upcoming.length === 0 && (
+            <div
+              className="rounded-[18px] border border-[#E7EAF0] bg-[#FBFCFD] px-4 py-5 text-center"
+              data-testid="home-no-upcoming"
+            >
+              <p className="text-[14px] font-extrabold text-ink">
+                {filter === 'travel'
+                  ? t('home.noUpcomingTravel')
+                  : filter === 'daily'
+                    ? t('home.noUpcomingDaily')
+                    : t('home.noUpcomingAll')}
+              </p>
+              <p className="mt-1 text-[11.5px] leading-relaxed text-ink-mute">{t('home.noUpcomingBody')}</p>
+              <button type="button" onClick={onNewPlan} className="btn-ghost mt-3.5 px-4">
+                <Plus size={14} /> {t('home.emptyCta')}
+              </button>
+            </div>
+          )}
+
+          {groups.upcoming.map((plan) =>
             plan.id === hero?.id && (filter === 'all' || plan.kind === filter) ? null : (
               <PlanCard
                 key={plan.id}
@@ -575,6 +639,52 @@ export function HomeScreen({
                 onOpen={() => onOpenPlan(plan)}
               />
             ),
+          )}
+
+          {/* 종료된 일정 — 접힌 상태에서도 몇 개인지 보이고, 탭하면 지난 일정을 그대로 연다. */}
+          {groups.ended.length > 0 && (
+            <section className="mt-1 pt-1" data-testid="home-ended">
+              <button
+                type="button"
+                onClick={() => setEndedOverride(!endedOpen)}
+                className="flex w-full items-center gap-2 rounded-[16px] border border-[#E7EAF0] bg-white px-3.5 py-3 text-left shadow-card active:bg-[#F7F8FA]"
+                aria-expanded={endedOpen}
+                aria-controls="home-ended-list"
+                data-testid="home-ended-toggle"
+              >
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#F2F4F6] text-ink-mute">
+                  <Archive size={14} />
+                </span>
+                <span className="text-[13px] font-extrabold text-ink">{t('home.endedTitle')}</span>
+                <span
+                  className="tnum rounded-full bg-[#F2F4F6] px-1.5 py-0.5 text-[10.5px] font-extrabold text-ink-soft"
+                  data-testid="home-ended-count"
+                >
+                  {groups.ended.length}
+                </span>
+                <span className="ml-auto inline-flex shrink-0 items-center gap-0.5 text-[11px] font-semibold text-ink-faint">
+                  {endedOpen ? t('home.endedCollapse') : t('home.endedExpand')}
+                  <ChevronDown
+                    size={14}
+                    className={`transition-transform ${endedOpen ? 'rotate-180' : ''}`}
+                  />
+                </span>
+              </button>
+              {endedOpen && (
+                <div id="home-ended-list" className="mt-2 space-y-2.5" data-testid="home-ended-list">
+                  {groups.ended.map((plan) => (
+                    <PlanCard
+                      key={plan.id}
+                      plan={plan}
+                      count={counts[plan.id] ?? 0}
+                      isShared={plan.owner_id !== user.id}
+                      ended
+                      onOpen={() => onOpenPlan(plan)}
+                    />
+                  ))}
+                </div>
+              )}
+            </section>
           )}
         </section>
 

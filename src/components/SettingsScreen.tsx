@@ -166,7 +166,7 @@ export function SettingsScreen({
       }
       const payload = {
         app: 'moaplan',
-        version: '0.8.0',
+        version: '0.8.1',
         exported_at: new Date().toISOString(),
         items,
       };
@@ -565,7 +565,7 @@ export function SettingsScreen({
                 }
               />
               <Divider />
-              <MenuRow icon={<Info size={17} />} label={t('me.appVersion')} value="0.8.0 (v23.0)" onClick={() => undefined} />
+              <MenuRow icon={<Info size={17} />} label={t('me.appVersion')} value="0.8.1 (v23.1)" onClick={() => undefined} />
             </div>
           )}
         </section>
