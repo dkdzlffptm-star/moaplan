@@ -162,13 +162,16 @@ async function addPlace(t, name) {
   const dialog = t.getByRole('dialog').last();
   const input = dialog.locator('input.input').first();
   await input.fill(name).catch(() => undefined);
-  await wait(t, 800);
+  await wait(t, 1200);
   const manual = dialog.getByRole('button', { name: new RegExp('내 장소로 직접 입력|내 장소 직접 입력') }).first();
+  // 검색 결과가 늦게 와도 직접 입력 줄은 바로 뜬다 — 없으면 한 번 더 기다렸다 누른다.
+  if ((await manual.count()) === 0) await wait(t, 1500);
   await manual.click({ timeout: 12000 }).catch(() => undefined);
-  await wait(t, 900);
-  await t.getByTestId('place-save').click({ timeout: 12000 }).catch(() => undefined);
-  const d = Date.now() + 20000;
-  while (Date.now() < d && (await count(t, 'item-directions')) === 0) await wait(t, 600);
+  const formDeadline = Date.now() + 12000;
+  while (Date.now() < formDeadline && (await t.getByTestId('place-save').count()) === 0) await wait(t, 500);
+  await t.getByTestId('place-save').first().click({ timeout: 12000 }).catch(() => undefined);
+  const d = Date.now() + 25000;
+  while (Date.now() < d && (await count(t, 'item-directions')) === 0) await wait(t, 700);
   return (await count(t, 'item-directions')) > 0;
 }
 
