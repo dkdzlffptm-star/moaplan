@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { CloudSun, RefreshCw, Settings2 } from 'lucide-react';
+import { Calculator, CloudSun, RefreshCw, Settings2 } from 'lucide-react';
 import { Sheet } from '../ui/Sheet';
+import { QuickFxSheet } from './QuickFxSheet';
 import { useToast } from '../ui/Toast';
 import { db } from '../../services/db';
 import { forecastForDate, tempRange, type ForecastInfo } from '../../lib/weather';
@@ -41,6 +42,8 @@ export function TravelBar({
   const toast = useToast();
   const fx = usePlanRate(plan);
   const [open, setOpen] = useState(false);
+  /** 1초 환율 계산기 — 환율 칩을 눌러 열린다(설정은 옆 톱니바퀴로 그대로). */
+  const [fxOpen, setFxOpen] = useState(false);
   const [currency, setCurrency] = useState(plan.currency || 'JPY');
   const [rate, setRate] = useState(formatRate(fx.rate));
 
@@ -168,26 +171,44 @@ export function TravelBar({
 
           <span className="ml-auto h-6 w-px shrink-0 bg-[#EEF1F5]" />
 
-          <button
-            type="button"
-            onClick={() => setOpen(true)}
-            className="flex shrink-0 items-center gap-1 text-[12px] font-semibold text-ink-soft"
-            data-testid="travelbar-rate"
-          >
-            <span className="text-ink-faint">{symbol}</span>
-            {rateLabel}
-            {rateBadge && (
-              <span
-                className={`rounded-full px-1.5 py-[1px] text-[9px] font-extrabold ${
-                  fx.source === 'live' ? 'bg-[#E8F7EF] text-[#0F8A4B]' : 'bg-[#FFF4E5] text-[#B25E00]'
-                }`}
-                data-testid="travelbar-rate-source"
-              >
-                {rateBadge}
-              </span>
-            )}
-            <Settings2 size={12} className="text-ink-faint" />
-          </button>
+          {/* 환율 칩 — 본문을 누르면 1초 계산기, 톱니바퀴를 누르면 기존 환율 설정. */}
+          <span className="flex shrink-0 items-center rounded-full bg-[#F7F8FA] pl-1.5" data-testid="travelbar-fx">
+            <button
+              type="button"
+              onClick={() => (plan.currency === 'KRW' ? setOpen(true) : setFxOpen(true))}
+              className="flex items-center gap-1 rounded-full py-1 pr-1 text-[12px] font-semibold text-ink-soft active:bg-white"
+              data-testid="travelbar-rate"
+              aria-label={
+                plan.currency === 'KRW'
+                  ? tr('환율 설정 열기', 'Open exchange rate settings')
+                  : tr('1초 환율 계산기 열기', 'Open the quick converter')
+              }
+            >
+              <span className="text-ink-faint">{symbol}</span>
+              {rateLabel}
+              {rateBadge && (
+                <span
+                  className={`rounded-full px-1.5 py-[1px] text-[9px] font-extrabold ${
+                    fx.source === 'live' ? 'bg-[#E8F7EF] text-[#0F8A4B]' : 'bg-[#FFF4E5] text-[#B25E00]'
+                  }`}
+                  data-testid="travelbar-rate-source"
+                >
+                  {rateBadge}
+                </span>
+              )}
+              {plan.currency !== 'KRW' && <Calculator size={12} className="text-brand" />}
+            </button>
+            <button
+              type="button"
+              onClick={() => setOpen(true)}
+              className="rounded-full p-1.5 text-ink-faint active:bg-white"
+              data-testid="travelbar-rate-settings"
+              aria-label={tr('환율 설정·직접 입력', 'Exchange rate settings')}
+              title={tr('환율 설정', 'Exchange rate settings')}
+            >
+              <Settings2 size={12} />
+            </button>
+          </span>
           {currencyMismatch && (
             <button
               type="button"
@@ -350,6 +371,13 @@ export function TravelBar({
           </div>
         </div>
       </Sheet>
+
+      <QuickFxSheet
+        open={fxOpen}
+        onClose={() => setFxOpen(false)}
+        plan={plan}
+        onOpenSettings={() => setOpen(true)}
+      />
     </>
   );
 }

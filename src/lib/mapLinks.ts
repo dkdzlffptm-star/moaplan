@@ -115,6 +115,49 @@ export function directionsUrl(
   return `https://www.google.com/maps/dir/?${params.toString()}`;
 }
 
+/**
+ * 지도 앱 하나로 '지금 있는 곳 → 이 장소' 길 안내를 바로 여는 주소.
+ *
+ * 타임라인 카드의 `길 찾기` 버튼이 쓴다.
+ * - 카카오맵: `link/to` — 현재 위치에서 출발하는 길찾기가 바로 열린다.
+ * - 네이버지도: `/p/directions/-/x,y,이름` — 도착지만 넘기면 출발지는 현재 위치가 된다.
+ * - 구글맵: `dir/?api=1&destination=…` — 출발지를 비우면 현재 위치에서 안내한다.
+ * 장소 이름만 있고 좌표가 없으면 각 앱의 검색 결과로 연다(길찾기까지는 한 번 더 누른다).
+ */
+export function directionUrlForApp(app: MapApp, to: MapTarget, opts: { from?: MapTarget; km?: number } = {}): string {
+  const from = opts.from;
+  const walk = typeof opts.km === 'number' && opts.km < 1.5;
+  const name = to.title?.trim() || '모아플랜 장소';
+  const query = [to.title?.trim(), to.address?.trim()].filter(Boolean).join(' ');
+  const q = encodeURIComponent(query);
+
+  if (app === 'kakao') {
+    if (hasCoords(to)) return `https://map.kakao.com/link/to/${encodeURIComponent(name)},${to.lat},${to.lng}`;
+    return `https://map.kakao.com/link/search/${q}`;
+  }
+
+  if (app === 'naver') {
+    if (hasCoords(to)) {
+      return `https://map.naver.com/p/directions/-/${to.lng},${to.lat},${encodeURIComponent(name)}`;
+    }
+    return `https://map.naver.com/p/search/${q}`;
+  }
+
+  const params = new URLSearchParams({ api: '1' });
+  if (from && typeof from.lat === 'number' && typeof from.lng === 'number') {
+    params.set('origin', `${from.lat},${from.lng}`);
+  }
+  if (hasCoords(to)) params.set('destination', `${to.lat},${to.lng}`);
+  else params.set('destination', query || name);
+  params.set('travelmode', walk ? 'walking' : 'transit');
+  return `https://www.google.com/maps/dir/?${params.toString()}`;
+}
+
+/** 장소 카드에 길 찾기를 붙일 수 있는가 — 이름이 있으면 검색으로라도 안내할 수 있다. */
+export function canFindDirections(target: MapTarget): boolean {
+  return Boolean(target.title?.trim() || target.address?.trim() || hasCoords(target));
+}
+
 /** 붙여넣은 글에서 첫 링크와 나머지 줄(장소명·주소 후보)을 나눈다. */
 export function splitPastedText(input: string): { url: string; lines: string[] } {
   const text = String(input ?? '').trim();

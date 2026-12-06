@@ -57,7 +57,12 @@ const store = new MemoryStorage();
   setTimeout: (fn: () => void, ms: number) => setTimeout(fn, ms),
   clearTimeout: (id: number) => clearTimeout(id),
 };
-(globalThis as any).navigator = { language: 'ko-KR' };
+try {
+  // Node 22 부터 navigator 는 읽기 전용 접근자다 — 브라우저 흉내는 덮어쓰기로만 가능하다.
+  Object.defineProperty(globalThis, 'navigator', { value: { language: 'ko-KR' }, configurable: true });
+} catch {
+  /* 이미 다른 값이 있으면 그대로 쓴다 */
+}
 (globalThis as any).btoa = (s: string) => Buffer.from(s, 'binary').toString('base64');
 (globalThis as any).atob = (s: string) => Buffer.from(s, 'base64').toString('binary');
 

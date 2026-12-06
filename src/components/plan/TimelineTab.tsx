@@ -73,6 +73,8 @@ interface TimelineActions {
   onAddMemo: () => void;
   /** 장소 상세 지도 시트(기본 지도·네이버·카카오·구글) */
   onOpenItemMap: (item: PlanItem) => void;
+  /** 카드에서 바로 '길 찾기' — 국내는 지도 앱 선택, 해외는 구글맵 길 안내 */
+  onOpenDirections: (item: PlanItem) => void;
   /** 한 줄 코멘트 시트 */
   onOpenComments: (item: PlanItem) => void;
   /** 다른 Day로 이동 */
@@ -339,7 +341,7 @@ function SortableItem({
         </button>
 
         {!simpleMemo && (
-          <div className="mt-1.5 flex items-center gap-1 border-t border-[#F7F8FA] pt-1.5">
+          <div className="mt-1.5 flex flex-wrap items-center gap-1 border-t border-[#F7F8FA] pt-1.5">
             {/* 항공편·공항 일정에는 '대안'을 두지 않는다 — 출발 공항을 전시관으로 바꾸는 제안은 의미가 없다. */}
             {!item.flight_id && (
               <button
@@ -355,12 +357,24 @@ function SortableItem({
             <button
               type="button"
               onClick={() => actions.onOpenItemMap(item)}
-              className="flex min-h-[36px] items-center gap-1 rounded-lg bg-[#F2F4F6] px-2.5 text-[11px] font-bold text-ink-soft"
+              className="flex min-h-[36px] items-center gap-1 rounded-lg bg-[#F2F4F6] px-2 text-[11px] font-bold text-ink-soft"
               data-testid="item-map-open"
               aria-label={tr(`${item.title} 지도로 보기`, `View ${item.title} on a map`)}
             >
               <MapPin size={11} /> {tr('지도', 'Map')}
             </button>
+            {/* 상세 시트를 거치지 않고 바로 길 안내 — 장소명·좌표가 있는 카드에만 */}
+            {(item.title.trim() || item.address.trim()) && (
+              <button
+                type="button"
+                onClick={() => actions.onOpenDirections(item)}
+                className="flex min-h-[36px] items-center gap-1 rounded-lg bg-[#EAF3FF] px-2 text-[11px] font-bold text-brand active:bg-[#DCEAFF]"
+                data-testid="item-directions"
+                aria-label={tr(`${item.title}로 길 찾기`, `Directions to ${item.title}`)}
+              >
+                <Compass size={11} /> {tr('길 찾기', 'Go')}
+              </button>
+            )}
             <button
               type="button"
               onClick={() => setMore((v) => !v)}

@@ -6,6 +6,7 @@ import {
   ChevronLeft,
   Clock,
   CircleHelp,
+  ClipboardList,
   CloudDownload,
   Copy,
   FileDown,
@@ -55,7 +56,10 @@ import { OfflinePackSheet } from './OfflinePackSheet';
 import { OfflinePackView } from './OfflinePackView';
 import { MapPickerSheet } from '../map/MapPickerSheet';
 import { ItemMapSheet } from '../map/ItemMapSheet';
-import { destinationOverseas } from '../../lib/mapScope';
+import { DirectionsSheet } from '../map/DirectionsSheet';
+import { destinationOverseas, isKoreaPoint } from '../../lib/mapScope';
+import { directionUrlForApp, type MapTarget } from '../../lib/mapLinks';
+import { buildScheduleSummary } from '../../lib/scheduleSummary';
 import type { TripDestination } from '../../data/destinations';
 import {
   autoTitleForDestination,
@@ -248,6 +252,8 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
   const [mapPickerOpen, setMapPickerOpen] = useState(initialMapPicker);
   /** 장소 상세 지도 시트(기본 지도·네이버·카카오·구글) */
   const [itemMapItem, setItemMapItem] = useState<PlanItem | null>(null);
+  /** 타임라인 카드 '길 찾기' — 국내 장소는 지도 앱을 고르는 작은 시트 */
+  const [directionTarget, setDirectionTarget] = useState<MapTarget | null>(null);
   const [planBItem, setPlanBItem] = useState<PlanItem | null>(null);
   const [voucherItem, setVoucherItem] = useState<PlanItem | null>(null);
   const [walletOpen, setWalletOpen] = useState(false);
@@ -269,6 +275,58 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
   const pendingDeletes = useRef<Map<string, number>>(new Map());
   /** 실행 취소 큐 — 연속 삭제해도 앞의 삭제를 덮어쓰지 않는다. */
   const undoStack = useRef<PlanItem[]>([]);
+
+  /**
+   * 카톡용 일정 요약(공유 시트 미리보기와 복사에 같은 글을 쓴다).
+   * 예약번호·숙소 비밀번호 같은 민감정보는 이 글에 들어가지 않는다.
+   */
+  const summaryText = useMemo(
+    () =>
+      plan
+        ? buildScheduleSummary({
+            plan,
+            items,
+            lang: getLang(),
+            shareUrl: plan.is_public ? shareLink || shareUrl(plan.share_slug) : undefined,
+          })
+        : '',
+    [plan, items, shareLink],
+  );
+
+  const copySummary = async () => {
+    const ok = await copyText(summaryText);
+    toast.show(
+      ok
+        ? tr('카톡에 붙여넣을 일정 요약을 복사했어요.', 'Copied the schedule summary for KakaoTalk.')
+        : tr('복사에 실패했어요. 화면에서 직접 선택해 주세요.', 'Copy failed — select the text directly.'),
+      ok ? 'success' : 'error',
+    );
+  };
+
+  /**
+   * 타임라인 카드의 '길 찾기'.
+   * - 해외 일정·해외 장소: 구글맵 길 안내를 바로 연다(브리프: 해외는 바로 구글맵).
+   * - 국내 장소: 네이버·카카오·구글 중 고르는 작은 시트를 연다.
+   */
+  const openDirections = (item: PlanItem) => {
+    if (!plan) return;
+    const target: MapTarget = { title: item.title, address: item.address, lat: item.lat, lng: item.lng };
+    const hasCoords = typeof item.lat === 'number' && typeof item.lng === 'number';
+    const domestic = hasCoords ? isKoreaPoint({ lat: item.lat as number, lng: item.lng as number }) : !destinationOverseas(plan.destination);
+    if (domestic) {
+      setDirectionTarget(target);
+      return;
+    }
+    const url = directionUrlForApp('google', target);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.target = '_blank';
+    anchor.rel = 'noreferrer noopener';
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    toast.show(tr('구글맵 길 안내를 열었어요.', 'Opened Google Maps directions.'), 'success');
+  };
 
   const handleCommentCount = useCallback((itemId: string, count: number) => {
     setCommentCounts((prev) => (prev[itemId] === count ? prev : { ...prev, [itemId]: count }));
@@ -1603,6 +1661,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
     onOpenMapPicker: () => setMapPickerOpen(true),
     onAddMemo: openMemoAdd,
     onOpenItemMap: (item: PlanItem) => setItemMapItem(item),
+    onOpenDirections: openDirections,
     onOpenComments: (item: PlanItem) => setCommentItem(item),
     onMoveToDay: (item: PlanItem, targetDay: number) => void moveItemToDay(item, targetDay),
     onOpenBulk: () => setBulkOpen(true),
@@ -2129,6 +2188,9 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
         onClose={() => setItemMapItem(null)}
       />
 
+      {/* 타임라인 카드 '길 찾기' — 국내 장소의 지도 앱 선택 */}
+      <DirectionsSheet open={Boolean(directionTarget)} target={directionTarget} onClose={() => setDirectionTarget(null)} />
+
       <PlanBSheet open={Boolean(planBItem)} plan={plan} item={planBItem} onClose={() => setPlanBItem(null)} onPick={replaceWithPlanB} />
 
       <VoucherSheet open={Boolean(voucherItem)} item={voucherItem} onClose={() => setVoucherItem(null)} onSaved={saveVoucher} />
@@ -2433,6 +2495,32 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
               data-testid="share-copy"
             >
               <Copy size={12} /> 복사
+            </button>
+          </div>
+
+          <div className="rounded-2xl border border-[#E5E8EB] bg-white p-3" data-testid="summary-panel">
+            <p className="flex items-center gap-1 text-[12.5px] font-extrabold text-ink">
+              <ClipboardList size={13} className="text-[#0F8A4B]" /> {tr('카톡용 일정 요약 복사', 'Copy a KakaoTalk summary')}
+            </p>
+            <p className="mt-0.5 text-[10.5px] leading-relaxed text-ink-mute">
+              {tr(
+                '가족 단톡방에 그대로 붙여넣을 수 있게 날짜·시간 순서로 정리한 글이에요. 예약번호·숙소 비밀번호 같은 민감정보는 빼고 담아요.',
+                'A tidy day-by-day text for a group chat. Booking numbers and lodging passwords are left out.',
+              )}
+            </p>
+            <pre
+              className="mt-2 max-h-[168px] overflow-auto whitespace-pre-wrap break-words rounded-xl bg-[#F7F8FA] p-2.5 text-[10.5px] leading-relaxed text-ink-soft"
+              data-testid="summary-preview"
+            >
+              {summaryText}
+            </pre>
+            <button
+              type="button"
+              onClick={() => void copySummary()}
+              className="mt-2 flex w-full items-center justify-center gap-1 rounded-xl bg-[#0F8A4B] py-2.5 text-[12px] font-bold text-white active:bg-[#0C6E3C]"
+              data-testid="summary-copy"
+            >
+              <Copy size={12} /> {tr('카톡용 일정 요약 복사', 'Copy the summary text')}
             </button>
           </div>
 
