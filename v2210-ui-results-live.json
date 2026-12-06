@@ -1,9 +1,9 @@
 {
  "version": "v22.10",
  "base": "https://dkdzlffptm-star.github.io/moaplan",
- "at": "2026-12-06T03:24:39.125Z",
- "total": 34,
- "passed": 34,
+ "at": "2026-12-06T03:47:54.751Z",
+ "total": 35,
+ "passed": 35,
  "failed": 0,
  "results": [
   {
@@ -22,13 +22,13 @@
    "area": "A 목적지 글자",
    "name": "도쿄 일정 생성",
    "ok": true,
-   "detail": "https://dkdzlffptm-star.github.io/moaplan/#/plan/925f5104-9863-4828-90cc-89aec84ab9bb"
+   "detail": "https://dkdzlffptm-star.github.io/moaplan/#/plan/6b6bbb4b-fd36-4830-87b4-0c93a47260ba"
   },
   {
    "area": "A 목적지 글자",
    "name": "생성 직후 '도쿄 현지'",
    "ok": true,
-   "detail": "도쿄 local 12:22"
+   "detail": "도쿄 local 12:45"
   },
   {
    "area": "A 목적지 글자",
@@ -40,25 +40,31 @@
    "area": "A 목적지 글자",
    "name": "저장 뒤 '파리 현지'",
    "ok": true,
-   "detail": "파리 local 04:22"
+   "detail": "파리 local 04:45"
   },
   {
    "area": "A 목적지 글자",
    "name": "도쿄가 남지 않음",
    "ok": true,
-   "detail": "파리 local 04:22"
+   "detail": "파리 local 04:45"
   },
   {
    "area": "A 목적지 글자",
    "name": "통화가 EUR 로 바뀜",
    "ok": true,
-   "detail": "도쿄 2 nights · 3 days\n\nDec 27 (Sun) ~ Dec 29 (Tue) · 2 nights · 3 days\n\n프랑스 파리\n·\nMy plan\nLive\nTravel mode\n파리 local 04:22\n"
+   "detail": "파리 2 nights · 3 days\n\nDec 27 (Sun) ~ Dec 29 (Tue) · 2 nights · 3 days\n\n프랑스 파리\n·\nMy plan\nLive\nTravel mode\n파리 local 04:45\n"
   },
   {
    "area": "A 목적지 글자",
    "name": "현지 시간대가 Europe/Paris",
    "ok": true,
    "detail": "Europe/Paris · 파리"
+  },
+  {
+   "area": "A 목적지 글자",
+   "name": "자동 제목도 파리로 바뀜",
+   "ok": true,
+   "detail": "파리 2 nights · 3 days Dec 27 (Sun) ~ Dec 29 (Tue) · 2 nights · 3 days 프랑스 파리 · My plan Live Travel mo"
   },
   {
    "area": "B 기간 확장",
@@ -76,13 +82,13 @@
    "area": "B 기간 확장",
    "name": "4일 일정 생성",
    "ok": true,
-   "detail": "https://dkdzlffptm-star.github.io/moaplan/#/plan/e3c65143-54d7-466d-9a33-1e00bcf3d489"
+   "detail": "https://dkdzlffptm-star.github.io/moaplan/#/plan/8db3e568-2e06-4326-bfc7-d45cf16e0657"
   },
   {
    "area": "B 기간 확장",
    "name": "4일차에 간사이 출발·인천 도착",
    "ok": true,
-   "detail": "오사카 2 nights · 3 days\n\nJan 10 (Sun) ~ Jan 13 (Wed) · 3 nights · 4 days\n\n일본 오사카\n·\nMy plan\nLive\nTravel mode\n오사카 local 12:23\n· Same time as Korea\n🌦️\n20°\nDrizzle\nO"
+   "detail": "오사카 2 nights · 3 days\n\nJan 10 (Sun) ~ Jan 13 (Wed) · 3 nights · 4 days\n\n일본 오사카\n·\nMy plan\nLive\nTravel mode\n오사카 local 12:46\n· Same time as Korea\n🌦️\n20°\nDrizzle\nO"
   },
   {
    "area": "B 기간 확장",
@@ -94,13 +100,13 @@
    "area": "B 기간 확장",
    "name": "6일차(새 마지막 날)로 공항 일정 이동",
    "ok": true,
-   "detail": "오사카 2 nights · 3 days\n\nJan 10 (Sun) ~ Jan 15 (Fri) · 5 nights · 6 days\n\n일본 오사카\n·\nMy plan\nLive\nTravel mode\n오사카 local 12:23\n· Same time as Korea\n🌦️\n20°\nDrizzle\nO"
+   "detail": "오사카 2 nights · 3 days\n\nJan 10 (Sun) ~ Jan 15 (Fri) · 5 nights · 6 days\n\n일본 오사카\n·\nMy plan\nLive\nTravel mode\n오사카 local 12:46\n· Same time as Korea\n🌦️\n20°\nDrizzle\nO"
   },
   {
    "area": "B 기간 확장",
    "name": "옛 4일차에는 남지 않음",
    "ok": true,
-   "detail": "오사카 2 nights · 3 days\n\nJan 10 (Sun) ~ Jan 15 (Fri) · 5 nights · 6 days\n\n일본 오사카\n·\nMy plan\nLive\nTravel mode\n오사카 local 12:23\n· Same time as Korea\n🌦️\n20°\nDrizzle\nO"
+   "detail": "오사카 2 nights · 3 days\n\nJan 10 (Sun) ~ Jan 15 (Fri) · 5 nights · 6 days\n\n일본 오사카\n·\nMy plan\nLive\nTravel mode\n오사카 local 12:46\n· Same time as Korea\n🌦️\n20°\nDrizzle\nO"
   },
   {
    "area": "C 자정 넘김",
@@ -112,7 +118,7 @@
    "area": "C 자정 넘김",
    "name": "1일 일정 생성",
    "ok": true,
-   "detail": "https://dkdzlffptm-star.github.io/moaplan/#/plan/ffae765b-d6a8-462b-abc3-c74052d0a7a5"
+   "detail": "https://dkdzlffptm-star.github.io/moaplan/#/plan/21e51b6a-0517-4dbe-a0b5-d53852791e09"
   },
   {
    "area": "C 자정 넘김",
@@ -154,7 +160,7 @@
    "area": "G 공유 복귀",
    "name": "공유 링크에서 slug 확인",
    "ok": true,
-   "detail": "https://dkdzlffptm-star.github.io/moaplan/#/s/dokyo-2-nights-3-days-x4jy"
+   "detail": "https://dkdzlffptm-star.github.io/moaplan/#/s/dokyo-2-nights-3-days-i84d"
   },
   {
    "area": "G 공유 복귀",
@@ -166,7 +172,7 @@
    "area": "G 공유 복귀",
    "name": "로그아웃 상태에서도 공유 일정 미리보기",
    "ok": true,
-   "detail": "MoaPlan\nShared plan\n한국어\nEN\nSign in\n✈️\nTravel plan\n도쿄 2 nights · 3 days\n\nDec 27 (Sun) ~ Dec 29 (Tue) · 2 nights · 3 days\n\n도쿄 local 12:24\n· Same time as Korea\n\n일본"
+   "detail": "MoaPlan\nShared plan\n한국어\nEN\nSign in\n✈️\nTravel plan\n도쿄 2 nights · 3 days\n\nDec 27 (Sun) ~ Dec 29 (Tue) · 2 nights · 3 days\n\n도쿄 local 12:47\n· Same time as Korea\n\n일본"
   },
   {
    "area": "G 공유 복귀",
@@ -178,7 +184,7 @@
    "area": "G 공유 복귀",
    "name": "로그인 화면으로 보내며 돌아올 slug 기억",
    "ok": true,
-   "detail": "pending=dokyo-2-nights-3-days-x4jy slug=dokyo-2-nights-3-days-x4jy at=https://dkdzlffptm-star.github.io/moaplan/#/login"
+   "detail": "pending=dokyo-2-nights-3-days-i84d slug=dokyo-2-nights-3-days-i84d at=https://dkdzlffptm-star.github.io/moaplan/#/login"
   },
   {
    "area": "G 공유 복귀",
