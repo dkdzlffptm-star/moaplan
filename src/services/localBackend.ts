@@ -730,11 +730,17 @@ export function createLocalBackend(): Backend {
       const state = readState();
       const expenses = state.expenses
         .filter((e) => !(e.plan_id === planId && e.payer_id === memberId))
-        .map((e) =>
-          e.plan_id === planId && e.participant_ids.includes(memberId)
-            ? { ...e, participant_ids: e.participant_ids.filter((id) => id !== memberId) }
-            : e,
-        );
+        .map((e) => {
+          if (e.plan_id !== planId) return e;
+          const exact = e.exact_amounts && memberId in e.exact_amounts ? { ...e.exact_amounts } : null;
+          if (exact) delete exact[memberId];
+          if (!e.participant_ids.includes(memberId) && !exact) return e;
+          return {
+            ...e,
+            participant_ids: e.participant_ids.filter((id) => id !== memberId),
+            ...(exact ? { exact_amounts: exact } : {}),
+          };
+        });
       writeState({
         ...state,
         members: state.members.filter((m) => m.id !== memberId),

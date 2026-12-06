@@ -59,6 +59,7 @@ import { destinationOverseas } from '../../lib/mapScope';
 import type { TripDestination } from '../../data/destinations';
 import {
   destinationPatch,
+  destinationTextPatch,
   dismissSuggestion,
   shouldSuggestDestination,
   type DestinationGuess,
@@ -115,7 +116,7 @@ import type {
   Voucher,
 } from '../../types';
 import type { PlanPatch } from '../../services/types';
-import { chronologicalDayOrder, flightNeedsAirportItems, isAutoAirportItem, toNewPlanItem } from '../../lib/airports';
+import { chronologicalDayOrder, flightNeedsAirportItems, isAutoAirportItem, planFlightAirportSync, toNewPlanItem } from '../../lib/airports';
 
 type SubTab = 'timeline' | 'checklist' | 'split' | 'photobook';
 
@@ -2005,6 +2006,8 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
       <DestinationPickerSheet
         open={destPickerOpen}
         plan={plan}
+        itemCostCount={items.filter((item) => Number(item.cost) > 0).length}
+        expenseCount={expenses.length}
         onClose={() => setDestPickerOpen(false)}
         onSaved={(updated) => setPlan(updated)}
       />
@@ -2902,28 +2905,91 @@ function EditPlanSheet({
     setShrink(null);
   }, [open, plan]);
 
+  /**
+   * 기간이 바뀐 뒤 항공편 공항 일정을 새 날짜로 맞춘다.
+   * 항공편 카드는 저장된 날짜가 없고 기간에서 출발일·귀국일을 계산하므로,
+   * 기간을 늘리거나 줄이면 타임라인의 공항 일정도 같이 움직여야 한다(v22.10).
+   */
+  const syncFlightAirportItems = async (nextPlan: Plan, current: PlanItem[]) => {
+    const sync = planFlightAirportSync(nextPlan, current);
+    if (sync.updates.length + sync.creates.length + sync.deletes.length === 0) return 0;
+    let list = current;
+    try {
+      for (const { item, patch } of sync.updates) {
+        await db.updateItem(item.id, patch);
+        list = list.map((row) => (row.id === item.id ? { ...row, ...patch } : row));
+      }
+      for (const row of sync.deletes) {
+        await db.deleteItem(row.id);
+        list = list.filter((item) => item.id !== row.id);
+      }
+      for (const row of sync.creates) {
+        try {
+          const created = await db.addItem(nextPlan.id, toNewPlanItem(row));
+          list = [...list, created];
+        } catch {
+          /* 한 건이 실패해도 나머지는 유지한다 */
+        }
+      }
+      for (const day of sync.affectedDays) {
+        const ordered = chronologicalDayOrder(nextPlan, list, day);
+        await db.reorderItems(nextPlan.id, day, ordered);
+      }
+      return sync.updates.length + sync.creates.length + sync.deletes.length;
+    } catch {
+      toast.show(
+        tr('항공편 공항 일정을 새 날짜로 옮기지 못했어요. 항공편을 다시 저장해 주세요.',
+          "Couldn't move the airport stops to the new dates. Please save the flight again."),
+        'error',
+      );
+      return 0;
+    }
+  };
+
   const commit = async (nextDays: number, strategy?: 'merge' | 'delete') => {
     setSaving(true);
     try {
-      const updated = await db.updatePlan(plan.id, {
+      const nextEnd = end < start ? start : end;
+      const destText = destination.trim();
+      const patch: Partial<Plan> = {
         title: title.trim(),
         start_date: start,
-        end_date: end < start ? start : end,
-        destination: destination.trim(),
+        end_date: nextEnd,
         memo: memo.trim(),
-      });
+        destination: destText,
+      };
+      // 목적지를 글자로 고쳤으면 통화·환율·현지 시간대도 함께 맞춘다.
+      // (예전에는 '파리'로 바꿔도 destination_meta.tz 가 도쿄로 남아 시각·날씨가 어긋났다 — v22.10)
+      if (destText !== (plan.destination ?? '').trim()) {
+        Object.assign(patch, destinationTextPatch(destText));
+      }
+      const updated = await db.updatePlan(plan.id, patch);
+      let list = items;
       const overflow = items.filter((item) => item.day_index > nextDays);
       if (strategy === 'delete') {
         await Promise.all(overflow.map((item) => db.deleteItem(item.id)));
+        const removed = new Set(overflow.map((item) => item.id));
+        list = list.filter((item) => !removed.has(item.id));
       } else if (strategy === 'merge') {
         // 사라지는 Day의 장소를 마지막 Day 뒤로 옮겨 잃지 않게 한다.
         let order = items.filter((item) => item.day_index === nextDays).length;
         for (const item of overflow.sort((a, b) => a.day_index - b.day_index || a.sort_order - b.sort_order)) {
           await db.updateItem(item.id, { day_index: nextDays, sort_order: order });
+          list = list.map((row) => (row.id === item.id ? { ...row, day_index: nextDays, sort_order: order } : row));
           order += 1;
+        }
+        // 합쳐진 장소가 '21:00 다음 09:00'처럼 시간 역전으로 보이지 않게 실제 시각 순으로 다시 놓는다.
+        try {
+          const ordered = chronologicalDayOrder(updated, list, nextDays);
+          await db.reorderItems(updated.id, nextDays, ordered);
+        } catch {
+          /* 재정렬이 실패해도 저장 자체는 유지한다 */
         }
       }
       if (overflow.length > 0) onItemsChanged();
+      // 기간이 바뀌면 항공편 공항 일정도 새 출발일·귀국일로 따라가야 한다.
+      const moved = await syncFlightAirportItems(updated, list);
+      if (moved > 0) onItemsChanged();
       setShrink(null);
       onSaved(updated);
     } catch (error) {

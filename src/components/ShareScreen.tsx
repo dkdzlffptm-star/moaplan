@@ -209,11 +209,26 @@ export function ShareScreen({
     [fromLink, toast],
   );
 
+  /**
+   * 로그인 화면으로 보내되, **이 공유 일정으로 돌아올 표식**을 남긴다.
+   * 예전에는 Google 로그인 버튼만 표식을 남겨, 상단 로그인·'내 일정으로 복사'로 로그인하면
+   * 로그인 후 홈으로 떨어져 받은 링크를 잃었다(v22.10).
+   * 서버 없이 링크에 일정을 담은 경우(?d=)는 그 주소 그대로 돌아와야 하므로 전체 주소를 함께 남긴다.
+   */
+  const goSignIn = () => {
+    if (plan && !fromLink) sessionStorage.setItem('moaplan.pendingShare', plan.share_slug);
+    if (plan && fromLink) {
+      sessionStorage.setItem('moaplan.pendingShare', plan.share_slug);
+      sessionStorage.setItem('moaplan.pendingShareUrl', window.location.href);
+    }
+    navigate('/login');
+  };
+
   const copyPlan = async () => {
     if (!plan) return;
     if (!user) {
       toast.show(tr('로그인하면 이 일정을 내 일정으로 복사할 수 있어요.', 'Sign in to copy this plan to your own.'));
-      navigate('/login');
+      goSignIn();
       return;
     }
     setCopying(true);
@@ -304,8 +319,7 @@ export function ShareScreen({
 
   /** Google 로그인(베타 테스터 전용) — 로그인 후 이 화면으로 돌아온다. */
   const signInWithGoogle = () => {
-    if (plan) sessionStorage.setItem('moaplan.pendingShare', plan.share_slug);
-    navigate('/login');
+    goSignIn();
   };
 
   if (missing) {
@@ -359,7 +373,7 @@ export function ShareScreen({
         {!user && (
           <button
             type="button"
-            onClick={() => navigate('/login')}
+            onClick={goSignIn}
             className="flex shrink-0 items-center gap-1 rounded-full bg-white px-2.5 py-1.5 text-[11px] font-bold text-ink-soft shadow-sm"
           >
             <LogIn size={12} /> {t('share.signIn')}
@@ -728,7 +742,7 @@ export function ShareScreen({
               <Pencil size={16} /> {t('share.ctaEdit')}
             </button>
           ) : fromLink ? (
-            <button type="button" className="btn-primary" onClick={() => navigate('/login')}>
+            <button type="button" className="btn-primary" onClick={goSignIn}>
               <Sparkles size={16} /> {t('share.ctaStart')}
             </button>
           ) : isMember || joinedName ? (

@@ -7,7 +7,7 @@ import { db } from '../services/db';
 import { addDays, formatDay, formatShort, monthDayLabel, nightLabel, todayISO } from '../lib/date';
 import { describeRange } from '../data/krHolidays';
 import { DRIVER_LANGS, setDriverLang, useTranslate } from '../lib/i18n';
-import { CURRENCY_RATES, type FlightCard, type Plan, type PlanKind } from '../types';
+import { CURRENCY_RATES, type FlightCard, type Plan, type PlanItem, type PlanKind } from '../types';
 import {
   findDestination,
   popularDestinations,
@@ -17,7 +17,7 @@ import {
 import { DestinationChooser } from './plan/DestinationChooser';
 import { destinationMetaOf } from '../data/dynamicDestinations';
 import { findAirport } from '../lib/airports';
-import { airportItemsForFlight, toNewPlanItem } from '../lib/airports';
+import { airportItemsForFlight, chronologicalDayOrder, toNewPlanItem } from '../lib/airports';
 import { FLIGHT_PRESETS, guessAirline } from '../lib/flights';
 import { FlightPicker, airportText } from './plan/FlightPicker';
 import { isKoreanAirport } from '../lib/flightSearchCore';
@@ -201,6 +201,26 @@ export function NewPlanSheet({
   const currencyCode = (resolvedDest?.currency ?? currencyForDestination(destinationValue)) || 'KRW';
   const driverLang = resolvedDest?.driverLang ?? (overseasDestination ? 'en' : 'ko');
 
+  /**
+   * 도시가 바뀌면 그 도시로 들어오는 편을 다시 골라야 한다.
+   * 예전에는 도착 공항 글자만 새 도시로 바뀌고 편명·시각이 남아, 'KE723 인천→파리' 같은
+   * 모순된 항공편 카드가 저장됐다(v22.10). 같은 공항(예: 나리타)으로 가는 도시 변경은 유지한다.
+   */
+  const resetPickedFlightIfAirportChanged = (nextAirportCode: string) => {
+    if (!flCode.trim()) return;
+    const currentCode = findAirport(flArr)?.code ?? '';
+    if (currentCode && nextAirportCode && currentCode === nextAirportCode) return;
+    setFlCode('');
+    setFlAirline('');
+    setFlDep('');
+    setFlArr(airportLabel(nextAirportCode));
+    setFlGate('');
+    setFlEstimatedArr(false);
+    setFlDepTime('09:00');
+    setFlArrTime('10:50');
+    toast.show(tr('도시가 바뀌어 항공편을 비웠어요. 새 도시로 가는 편을 다시 골라 주세요.', 'Destination changed, so the flight was cleared. Pick a flight to the new city.'));
+  };
+
   const chooseDestination = (dest: TripDestination) => {
     setDestInfo(dest);
     setDestScope(dest.scope);
@@ -220,10 +240,13 @@ export function NewPlanSheet({
     if (dest.scope === 'overseas') {
       // 해외 도시를 고르면 여행 모드(환율·날씨·항공편)가 함께 켜진다. 날짜는 건드리지 않는다.
       setKind('travel');
-      setFlArr(airportLabel(dest.airport));
-      setPickTo(dest.airport ?? findAirport(dest.city)?.code ?? '');
+      const nextAirport = dest.airport ?? findAirport(dest.city)?.code ?? '';
+      resetPickedFlightIfAirportChanged(nextAirport);
+      setFlArr(airportLabel(nextAirport));
+      setPickTo(nextAirport);
       setFlightOpen(false);
     } else {
+      resetPickedFlightIfAirportChanged('');
       setFlArr('');
       setPickTo('');
       setFlightOpen(false);
@@ -338,13 +361,28 @@ export function NewPlanSheet({
         };
         try {
           created = await db.updatePlan(plan.id, { flights: [flight] });
-          // 출발·도착 공항을 Day 1 / 귀국일(자정 넘김은 다음 Day)에 자동 배치 — 시간순 정렬은 저장 시 서버가 한다.
+          // 출발·도착 공항을 Day 1 / 귀국일(자정 넘김은 다음 Day)에 자동 배치한다.
+          const inserted: PlanItem[] = [];
           for (const row of airportItemsForFlight(created, flight)) {
             try {
-              await db.addItem(created.id, toNewPlanItem(row));
+              const item = await db.addItem(created.id, toNewPlanItem(row));
+              inserted.push(item);
               airportCount += 1;
             } catch {
               /* 공항을 못 찾는 등 한 건이 실패해도 일정 생성은 유지한다 */
+            }
+          }
+          // 화면 정렬은 sort_order 를 먼저 본다. 자정 넘김 도착(01:20)이 출발(23:50)보다
+          // 위에 놓이지 않도록 공항 시간대까지 반영한 실제 순간 순서로 다시 놓는다(v22.10).
+          if (inserted.length > 0) {
+            try {
+              const all = await db.listItems(created.id);
+              const days = new Set(inserted.map((item) => item.day_index));
+              for (const day of days) {
+                await db.reorderItems(created.id, day, chronologicalDayOrder(created, all, day));
+              }
+            } catch {
+              /* 재정렬이 실패해도 공항 일정 자체는 남긴다 */
             }
           }
         } catch {
@@ -467,6 +505,13 @@ export function NewPlanSheet({
           onQuery={(next) => {
             setDestQuery(next);
             setDestInfo(null);
+            // 추천을 고르지 않고 글자만 쳐도, 도시가 바뀌면 옛 항공편을 남기지 않는다.
+            const typed = findDestination(next);
+            if (typed) {
+              resetPickedFlightIfAirportChanged(
+                typed.scope === 'overseas' ? typed.airport ?? findAirport(typed.city)?.code ?? '' : '',
+              );
+            }
           }}
           testIdPrefix="newplan-dest"
           noneHint={tr(

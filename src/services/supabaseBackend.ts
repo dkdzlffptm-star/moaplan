@@ -770,15 +770,38 @@ export const supabaseBackend: Backend = {
   },
 
   async deleteMember(planId, memberId) {
-    const { data: paid, error: paidError } = await client()
+    const { data: rows, error: paidError } = await client()
       .from('expenses')
-      .select('id')
-      .eq('plan_id', planId)
-      .eq('payer_id', memberId);
+      .select('id,payer_id,participant_ids,split_mode,exact_amounts')
+      .eq('plan_id', planId);
     if (paidError) throw paidError;
-    const ids = ((paid ?? []) as { id: string }[]).map((row) => row.id);
-    if (ids.length > 0) {
-      const { error } = await client().from('expenses').delete().in('id', ids);
+    const all = ((rows ?? []) as {
+      id: string;
+      payer_id: string;
+      participant_ids: string[] | null;
+      split_mode: string | null;
+      exact_amounts: Record<string, number> | null;
+    }[]).filter((row) => row.payer_id === memberId || (row.participant_ids ?? []).includes(memberId) || (row.exact_amounts && memberId in row.exact_amounts));
+    // 이 사람이 결제한 지출은 지운다.
+    const paidIds = all.filter((row) => row.payer_id === memberId).map((row) => row.id);
+    if (paidIds.length > 0) {
+      const { error } = await client().from('expenses').delete().in('id', paidIds);
+      if (error) throw error;
+    }
+    // 다른 사람이 결제했지만 이 사람이 나눠 낸 지출은 참여자 목록에서 뺀다.
+    // (남겨 두면 정산에서 없는 멤버의 몫이 사라져 잔액 합이 맞지 않는다 — 데모 저장소와 같은 동작)
+    for (const row of all) {
+      if (row.payer_id === memberId) continue;
+      const participants = (row.participant_ids ?? []).filter((id) => id !== memberId);
+      const exact = row.split_mode === 'exact' && row.exact_amounts ? { ...row.exact_amounts } : null;
+      if (exact) delete exact[memberId];
+      const { error } = await client()
+        .from('expenses')
+        .update({
+          participant_ids: participants,
+          ...(exact ? { exact_amounts: exact } : {}),
+        })
+        .eq('id', row.id);
       if (error) throw error;
     }
     const { error } = await client().from('plan_members').delete().eq('id', memberId).eq('plan_id', planId);

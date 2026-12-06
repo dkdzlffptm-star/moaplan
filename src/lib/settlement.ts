@@ -64,15 +64,30 @@ export function settleExpenses(expenses: Expense[], members: Member[]): Settleme
   });
 
   let total = 0;
+  const memberIds = new Set(members.map((m) => m.id));
   expenses.forEach((e) => {
-    const participants = e.participant_ids.length > 0 ? e.participant_ids : members.map((m) => m.id);
+    const declared = e.participant_ids.length > 0 ? e.participant_ids : members.map((m) => m.id);
+    // 정산에서 빠진 참여자(삭제된 멤버)의 몫은 남은 사람이 나눈다.
+    // 그대로 두면 share 가 없는 id 에 쌓여 잔액 합이 0이 되지 않고, 아무도 받지 못하는 돈이 생긴다(v22.10).
+    const known = declared.filter((id) => memberIds.has(id));
+    const participants = known.length > 0 ? known : members.map((m) => m.id);
     total += e.amount;
     paid[e.payer_id] = (paid[e.payer_id] || 0) + e.amount;
     if (e.split_mode === 'exact' && e.exact_amounts) {
       // 차등·단독 부담: 참여자별로 입력한 금액을 그대로 쓴다.
-      Object.entries(e.exact_amounts).forEach(([id, value]) => {
+      const exactEntries = Object.entries(e.exact_amounts).filter(([id]) => memberIds.has(id));
+      exactEntries.forEach(([id, value]) => {
         share[id] = (share[id] || 0) + (Number(value) || 0);
       });
+      // 화면이 ±10원 차이를 허용하므로, 합이 총액과 다르면 결제자(없으면 첫 참여자) 몫에서 맞춘다.
+      const sum = exactEntries.reduce((acc, [, value]) => acc + (Number(value) || 0), 0);
+      const diff = Math.round(e.amount - sum);
+      if (diff !== 0 && exactEntries.length > 0) {
+        const target = exactEntries.some(([id]) => id === e.payer_id)
+          ? e.payer_id
+          : exactEntries[0][0];
+        share[target] = (share[target] || 0) + diff;
+      }
       return;
     }
     const split = splitAmount(e.amount, participants);

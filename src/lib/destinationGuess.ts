@@ -12,10 +12,10 @@
  *      ('일본 오사카시 주오구 도톤보리' → 오사카, '파리 에펠탑' → 파리)
  *   3) 국내 주소·국내 좌표면 국내 도시(대개 null 로 걸러진다 — 시차가 없어 제안하지 않는다)
  */
-import { DESTINATIONS, firstDestinationInText, type TripDestination } from '../data/destinations';
+import { DESTINATIONS, findDestination, firstDestinationInText, type TripDestination } from '../data/destinations';
 import { destinationMetaOf } from '../data/dynamicDestinations';
-import { isKoreaPoint } from './mapScope';
-import { rateForCurrency } from './planCurrency';
+import { destinationOverseas, isKoreaPoint } from './mapScope';
+import { currencyForDestination, rateForCurrency } from './planCurrency';
 import type { PlanPatch } from '../services/types';
 import type { Plan } from '../types';
 
@@ -145,6 +145,34 @@ export function destinationPatch(dest: TripDestination | null): PlanPatch {
     exchange_rate: rateForCurrency(dest.currency),
     travel_mode: true,
     kind: 'travel',
+  };
+}
+
+/**
+ * 일정 정보 수정 시트에서 **목적지를 글자로** 고쳤을 때 저장할 값.
+ *
+ * 도시 선택 시트(`destinationPatch`)와 같은 규칙으로 통화·환율·현지 시간대·여행 모드를
+ * 한 번에 맞춘다. 예전에는 글자만 바뀌어 '파리'인데도 destination_meta.tz 가 도쿄로 남아
+ * 현지 시각·날씨·항공편 도착일이 옛 도시 기준으로 계산됐다(v22.10).
+ *
+ * - 사전에 있는 도시·나라: 정규화한 라벨 + 확정 시간대·통화
+ * - 사전에 없는 글자: 통화만 추정하고 meta 는 비운다(옛 도시의 시간대를 남기지 않는다)
+ * - 빈 글자: 목적지만 비운다(사용자가 맞춰 둔 통화·환율은 유지)
+ */
+export function destinationTextPatch(text: string): PlanPatch {
+  const raw = (text ?? '').trim();
+  if (!raw) return { destination: '', destination_meta: null };
+  const known = findDestination(raw);
+  if (known) return destinationPatch(known);
+  const currency = currencyForDestination(raw);
+  const overseas = destinationOverseas(raw);
+  return {
+    destination: raw,
+    destination_meta: null,
+    currency,
+    exchange_rate: rateForCurrency(currency),
+    travel_mode: overseas,
+    ...(overseas ? { kind: 'travel' as const } : {}),
   };
 }
 

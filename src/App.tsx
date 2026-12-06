@@ -73,6 +73,14 @@ export default function App() {
   // 공유 링크에서 로그인하러 간 사용자는 로그인 후 그 일정으로 돌아온다.
   useEffect(() => {
     if (!user) return;
+    // 서버 없이 링크에 일정을 담은 경우(?d=)는 주소 그대로 다시 열어야 스냅샷이 살아 있다.
+    const full = sessionStorage.getItem('moaplan.pendingShareUrl');
+    if (full) {
+      sessionStorage.removeItem('moaplan.pendingShareUrl');
+      sessionStorage.removeItem('moaplan.pendingShare');
+      window.location.replace(full);
+      return;
+    }
     const pending = sessionStorage.getItem('moaplan.pendingShare');
     if (!pending) return;
     sessionStorage.removeItem('moaplan.pendingShare');

@@ -25,6 +25,7 @@ import {
   downloadOfflinePackHtml,
   formatBytes,
   notifyOfflinePackChanged,
+  offlinePackSignature,
   saveOfflinePack,
   type OfflinePack,
 } from '../../lib/offlinePack';
@@ -91,15 +92,7 @@ export function OfflinePackSheet({
    * 저장한 팩과 지금 일정이 다른지 — 여행 중 일정을 고치고 다시 저장하지 않은 채
    * 비행기에 타면 현지에서 옛 일정을 보게 된다. 내용이 달라졌으면 저장 시트에서 바로 알린다.
    */
-  const signatureOf = (pack: { title: string; days: { day: number; stops: { time: string; title: string; memo: string; localAddress: string; voucherCode: string }[] }[]; pins: { label: string; value: string }[]; flights: { code: string; depTime: string; arrTime: string }[]; checklist: { text: string; done: boolean }[] }) =>
-    JSON.stringify({
-      t: pack.title,
-      d: pack.days.map((d) => [d.day, d.stops.map((x) => [x.time, x.title, x.memo, x.localAddress, x.voucherCode])]),
-      p: pack.pins.map((x) => [x.label, x.value]),
-      f: pack.flights.map((x) => [x.code, x.depTime, x.arrTime]),
-      c: pack.checklist.map((x) => [x.text, x.done]),
-    });
-  const stale = Boolean(savedPack) && signatureOf(savedPack as never) !== signatureOf(built as never);
+  const stale = Boolean(savedPack) && offlinePackSignature(savedPack as never) !== offlinePackSignature(built as never);
 
   const doSave = () => {
     setBusy(true);

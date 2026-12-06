@@ -1,5 +1,6 @@
 import type { Plan } from '../types';
-import { airportItemsForFlight, findAirport } from './airports';
+import { airportItemsForFlight, findAirport, flightArrivalDayOffset } from './airports';
+import { dayCount } from './date';
 import { timeToMinutes } from './format';
 
 /**
@@ -26,11 +27,22 @@ function clean(value: string): string {
 }
 
 function basesForDay(plan: Plan, dayIndex: number, skipFlightId?: string | null) {
-  const rows = (plan.flights ?? []).flatMap((flight) =>
-    airportItemsForFlight(plan, flight)
-      .filter((row) => row.day_index === dayIndex && row.time && (!skipFlightId || flight.id !== skipFlightId))
-      .map((row) => ({ row, flight })),
-  );
+  const days = Math.max(1, dayCount(plan.start_date, plan.end_date));
+  const rows = (plan.flights ?? []).flatMap((flight) => {
+    // 기간을 넘겨 도착하는 편(1일 일정 23:50 출발 → 다음 날 01:20 도착)은
+    // 마지막 Day 에 표시만 될 뿐, 그날 일정을 제한하지 않는다.
+    const baseDay = flight.leg === '귀국편' ? days : 1;
+    const beyondPlan = baseDay + flightArrivalDayOffset(plan, flight, baseDay) > days;
+    return airportItemsForFlight(plan, flight)
+      .filter(
+        (row) =>
+          row.day_index === dayIndex &&
+          row.time &&
+          (!skipFlightId || flight.id !== skipFlightId) &&
+          !(row.flight_leg === 'arr' && beyondPlan),
+      )
+      .map((row) => ({ row, flight }));
+  });
   const arrivals = rows
     .filter(({ row }) => row.flight_leg === 'arr')
     .map<FlightTimeBasis>(({ row, flight }) => ({
@@ -40,7 +52,8 @@ function basesForDay(plan: Plan, dayIndex: number, skipFlightId?: string | null)
       code: flight.code,
       city: findAirport(flight.arr_airport)?.city ?? '',
     }))
-    .sort((a, b) => b.minutes - a.minutes);
+    // 이른 도착부터. 같은 날 여러 번 내리면 '그 시각까지 도착한 가장 늦은 편'을 기준으로 고른다.
+    .sort((a, b) => a.minutes - b.minutes);
   const destination = clean(plan.destination ?? '');
   const departures = rows
     .filter(({ row, flight }) => {
@@ -57,12 +70,13 @@ function basesForDay(plan: Plan, dayIndex: number, skipFlightId?: string | null)
       city: findAirport(flight.dep_airport)?.city ?? '',
     }))
     .sort((a, b) => a.minutes - b.minutes);
-  return { arrival: arrivals[0] ?? null, departure: departures[0] ?? null };
+  return { arrivals, departures };
 }
 
 /** 그날의 도착·출발 기준 시각 (없으면 null). */
 export function flightTimeBases(plan: Plan, dayIndex: number, skipFlightId?: string | null) {
-  return basesForDay(plan, dayIndex, skipFlightId);
+  const { arrivals, departures } = basesForDay(plan, dayIndex, skipFlightId);
+  return { arrival: arrivals[0] ?? null, departure: departures[0] ?? null };
 }
 
 /**
@@ -78,8 +92,11 @@ export function flightTimingWarning(
   if (!plan || !time) return null;
   const minutes = timeToMinutes(time);
   if (!Number.isFinite(minutes)) return null;
-  const { arrival, departure } = basesForDay(plan, dayIndex, skipFlightId);
+  const { arrivals, departures } = basesForDay(plan, dayIndex, skipFlightId);
+  // 그 시각까지 이미 내렸으면 도착 경고는 없다. 아직 내리지 않았다면 가장 가까운(이른) 도착을 알린다.
+  const arrival = arrivals.filter((row) => row.minutes <= minutes).pop() ?? arrivals[0];
   if (arrival && minutes < arrival.minutes) return arrival;
+  const departure = departures[0];
   if (departure && minutes >= departure.minutes) return departure;
   return null;
 }

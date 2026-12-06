@@ -146,6 +146,10 @@ export interface FlightAirportPlanItem {
 /**
  * 항공편 도착이 출발일에서 며칠 뒤인지 (현지 날짜 기준).
  * 비행시간이 적혀 있으면 그 시간으로, 없으면 두 공항의 현지 시각·시차로 계산한다.
+ *
+ * 서향 장거리(예: LAX 23:00 → ICN 05:00)는 날짜변경선을 넘어 **이틀 뒤** 도착한다.
+ * 예전에는 도착 시각이 출발보다 이르면 하루만 더해 +2일 편을 +1일로 계산했다(v22.10).
+ * 공항 시간대를 알고 있으므로, 도착 순간이 출발 순간보다 뒤가 될 때까지 하루씩 더한다.
  */
 export function flightArrivalDayOffset(plan: Plan, flight: FlightCard, baseDay = 1): number {
   const depAirport = findAirport(flight.dep_airport);
@@ -161,9 +165,11 @@ export function flightArrivalDayOffset(plan: Plan, flight: FlightCard, baseDay =
     arrInstant = new Date(depInstant.getTime() + duration * 60_000);
   } else {
     arrInstant = zonedDateTimeToInstant(depDate, flight.arr_time, arrAirport.tz);
-    // 도착 시각이 출발보다 이르면 자정을 넘긴 비행이다.
-    if (arrInstant.getTime() <= depInstant.getTime()) {
+    // 도착 시각이 출발보다 이르면 자정을 넘긴 비행이다. 하루로 부족하면(서향 장거리) 이틀까지.
+    let guard = 0;
+    while (arrInstant.getTime() <= depInstant.getTime() && guard < 3) {
       arrInstant = new Date(arrInstant.getTime() + 86_400_000);
+      guard += 1;
     }
   }
   const arrDate = zonedDateISO(arrInstant, arrAirport.tz);
@@ -202,12 +208,23 @@ export function flightTimezones(flight: FlightCard): { dep: string; arr: string 
 export function chronologicalDayOrder(plan: Plan, items: PlanItem[], dayIndex: number): string[] {
   const tz = planTimezone(plan);
   const date = addDays(plan.start_date, Math.max(0, dayIndex - 1));
+  const days = Math.max(1, dayCount(plan.start_date, plan.end_date));
   const instantOf = (item: PlanItem): number => {
     if (!item.time) return Number.POSITIVE_INFINITY;
     if (item.flight_id && item.flight_leg) {
       const flight = (plan.flights ?? []).find((row) => row.id === item.flight_id);
       const airport = findAirport(item.flight_leg === 'dep' ? flight?.dep_airport ?? '' : flight?.arr_airport ?? '');
-      if (airport) return zonedDateTimeToInstant(date, item.time, airport.tz).getTime();
+      if (airport) {
+        if (item.flight_leg === 'arr' && flight) {
+          // 도착 항목은 실제 도착 순간으로 비교한다. 기간을 넘겨 마지막 Day 에 붙은
+          // 자정 넘김 도착(23:50 출발 → 01:20 도착)이 출발보다 앞에 놓이지 않게 한다(v22.10).
+          const baseDay = flight.leg === '귀국편' ? days : 1;
+          const offset = flightArrivalDayOffset(plan, flight, baseDay);
+          const arrDate = addDays(plan.start_date, Math.max(0, baseDay - 1 + offset));
+          return zonedDateTimeToInstant(arrDate, item.time, airport.tz).getTime();
+        }
+        return zonedDateTimeToInstant(date, item.time, airport.tz).getTime();
+      }
     }
     return zonedDateTimeToInstant(date, item.time, tz).getTime();
   };
@@ -232,7 +249,11 @@ export function airportItemsForFlight(plan: Plan, flight: FlightCard): FlightAir
   const depAirport = findAirport(flight.dep_airport);
   const arrAirport = findAirport(flight.arr_airport);
   const baseDay = flight.leg === '귀국편' ? days : 1;
-  const arrDay = Math.min(days, baseDay + flightArrivalDayOffset(plan, flight, baseDay));
+  const arrivalOffset = flightArrivalDayOffset(plan, flight, baseDay);
+  const rawArrDay = baseDay + arrivalOffset;
+  const arrDay = Math.min(days, rawArrDay);
+  // 기간 밖(마지막 Day 다음 날)에 도착하는 편은 마지막 Day에 붙이되, 하루 뒤 도착임을 제목에 남긴다.
+  const lateLabel = rawArrDay > days ? ` (+${rawArrDay - days}일)` : '';
   const legLabel = flight.leg;
   const rows: FlightAirportPlanItem[] = [];
   const stamp = `${flight.code}|${flight.dep_airport}|${flight.arr_airport}|${flight.dep_time}|${flight.arr_time}`;
@@ -258,7 +279,7 @@ export function airportItemsForFlight(plan: Plan, flight: FlightCard): FlightAir
     rows.push({
       day_index: arrDay,
       time: flight.arr_time || '',
-      title: `${arrAirport.city} ${arrAirport.name} 도착`,
+      title: `${arrAirport.city} ${arrAirport.name} 도착${lateLabel}`,
       category: 'move',
       memo: `[항공편 ${flight.code} ${legLabel} 자동 추가] ${flight.arr_time} 도착`,
       address: `${arrAirport.name} (${arrAirport.code})`,
@@ -284,7 +305,7 @@ export function hasAirportItem(items: PlanItem[], flight: FlightCard, kind: 'dep
     const marker = `[항공편 ${flight.code} `;
     if (!item.memo.startsWith(marker)) return false;
     const label = kind === 'dep' ? '출발' : '도착';
-    return item.title.endsWith(label);
+    return item.title.includes(label);
   });
 }
 
@@ -295,9 +316,82 @@ export function isAutoAirportItem(item: PlanItem, flight: FlightCard): boolean {
 }
 
 export function flightNeedsAirportItems(plan: Plan, items: PlanItem[], flight: FlightCard): FlightAirportPlanItem[] {
-  return airportItemsForFlight(plan, flight).filter(
-    (row) => !hasAirportItem(items, flight, row.title.endsWith('출발') ? 'dep' : 'arr'),
-  );
+  return airportItemsForFlight(plan, flight).filter((row) => !hasAirportItem(items, flight, row.flight_leg));
+}
+
+/* ------------------------------------------------------------------ *
+ * 기간 변경 뒤 항공편 공항 일정 맞추기 (v22.10)
+ *
+ * 항공편의 출발일·귀국일은 일정 기간에서 계산된다. 기간을 늘리거나 줄이면
+ * 이미 저장된 자동 공항 일정도 그 날짜로 따라가야 한다(예전에는 옛 Day에 남아
+ * 항공편 카드와 타임라인이 서로 다른 날을 가리켰다).
+ * 사용자가 메모를 고친 항목도 있으므로 **지우고 다시 만들지 않고** 날짜·시각·제목만 고친다.
+ * ------------------------------------------------------------------ */
+export interface FlightAirportSyncItem {
+  item: PlanItem;
+  patch: Partial<PlanItem>;
+}
+
+export interface FlightAirportSync {
+  updates: FlightAirportSyncItem[];
+  creates: FlightAirportPlanItem[];
+  deletes: PlanItem[];
+  /** 다시 시간순으로 놓아야 하는 Day */
+  affectedDays: number[];
+}
+
+/** 구버전 자동 항목(flight_id 없이 메모 접두어로만 표시)까지 같은 구간으로 묶는다. */
+function autoItemsFor(items: PlanItem[], flight: FlightCard, kind: 'dep' | 'arr'): PlanItem[] {
+  const marker = `[항공편 ${flight.code} `;
+  const label = kind === 'dep' ? '출발' : '도착';
+  return items.filter((item) => {
+    if (item.flight_id && item.flight_id === flight.id) return item.flight_leg === kind;
+    if (item.flight_id) return false;
+    return item.memo.startsWith(marker) && item.title.includes(label);
+  });
+}
+
+export function planFlightAirportSync(plan: Plan, items: PlanItem[]): FlightAirportSync {
+  const updates: FlightAirportSyncItem[] = [];
+  const creates: FlightAirportPlanItem[] = [];
+  const deletes: PlanItem[] = [];
+  const affected = new Set<number>();
+
+  for (const flight of plan.flights ?? []) {
+    const rows = airportItemsForFlight(plan, flight);
+    for (const kind of ['dep', 'arr'] as const) {
+      const desired = rows.find((row) => row.flight_leg === kind);
+      const existing = autoItemsFor(items, flight, kind);
+      if (!desired) continue;
+      if (existing.length === 0) {
+        creates.push(desired);
+        affected.add(desired.day_index);
+        continue;
+      }
+      const [keep, ...extra] = existing;
+      const patch: Partial<PlanItem> = {};
+      if (keep.day_index !== desired.day_index) patch.day_index = desired.day_index;
+      if (keep.time !== desired.time) patch.time = desired.time;
+      if (keep.title !== desired.title) patch.title = desired.title;
+      if (keep.address !== desired.address) patch.address = desired.address;
+      // 구버전 항목은 이참에 flight_id·flight_leg 를 붙여 다음 동기화가 정확히 찾게 한다.
+      if (!keep.flight_id) {
+        patch.flight_id = flight.id;
+        patch.flight_leg = kind;
+      }
+      if (Object.keys(patch).length > 0) {
+        updates.push({ item: keep, patch });
+        affected.add(keep.day_index);
+        if (typeof patch.day_index === 'number') affected.add(patch.day_index);
+      }
+      for (const row of extra) {
+        deletes.push(row);
+        affected.add(row.day_index);
+      }
+    }
+  }
+
+  return { updates, creates, deletes, affectedDays: [...affected].filter((day) => day >= 1).sort((a, b) => a - b) };
 }
 
 export function toNewPlanItem(row: FlightAirportPlanItem): NewPlanItem {

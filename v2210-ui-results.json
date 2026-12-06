@@ -1,0 +1,239 @@
+{
+ "version": "v22.10",
+ "base": "http://127.0.0.1:4238",
+ "at": "2026-12-06T03:17:41.914Z",
+ "total": 37,
+ "passed": 37,
+ "failed": 0,
+ "results": [
+  {
+   "area": "준비",
+   "name": "데모 게스트 로그인",
+   "ok": true,
+   "detail": "http://127.0.0.1:4238/"
+  },
+  {
+   "area": "A 목적지 글자",
+   "name": "도쿄 인기 칩으로 새 일정 폼",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "area": "A 목적지 글자",
+   "name": "도쿄 일정 생성",
+   "ok": true,
+   "detail": "http://127.0.0.1:4238/#/plan/plan_mxb9r6h60mqloml"
+  },
+  {
+   "area": "A 목적지 글자",
+   "name": "생성 직후 '도쿄 현지'",
+   "ok": true,
+   "detail": "도쿄 local 12:15"
+  },
+  {
+   "area": "A 목적지 글자",
+   "name": "일정 정보 수정 시트 열림",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "area": "A 목적지 글자",
+   "name": "저장 뒤 '파리 현지'",
+   "ok": true,
+   "detail": "파리 local 04:15"
+  },
+  {
+   "area": "A 목적지 글자",
+   "name": "도쿄가 남지 않음",
+   "ok": true,
+   "detail": "파리 local 04:15"
+  },
+  {
+   "area": "A 목적지 글자",
+   "name": "통화가 EUR 로 바뀜",
+   "ok": true,
+   "detail": "도쿄 2 nights · 3 days\n\nDec 27 (Sun) ~ Dec 29 (Tue) · 2 nights · 3 days\n\n프랑스 파리\n·\nMy plan\nLive\nTravel mode\n파리 local 04:15\n"
+  },
+  {
+   "area": "A 목적지 글자",
+   "name": "현지 시간대가 Europe/Paris",
+   "ok": true,
+   "detail": "Europe/Paris · 파리"
+  },
+  {
+   "area": "B 기간 확장",
+   "name": "오사카 인기 칩으로 새 일정 폼",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "area": "B 기간 확장",
+   "name": "KE724(귀국편) 입력",
+   "ok": true,
+   "detail": "KE724"
+  },
+  {
+   "area": "B 기간 확장",
+   "name": "4일 일정 생성",
+   "ok": true,
+   "detail": "http://127.0.0.1:4238/#/plan/plan_mxb9s41izb2gj84"
+  },
+  {
+   "area": "B 기간 확장",
+   "name": "4일차에 간사이 출발·인천 도착",
+   "ok": true,
+   "detail": "오사카 2 nights · 3 days\n\nJan 10 (Sun) ~ Jan 13 (Wed) · 3 nights · 4 days\n\n일본 오사카\n·\nMy plan\nLive\nTravel mode\n오사카 local 12:16\n· Same time as Korea\n🌦️\n20°\nDrizzle\nO"
+  },
+  {
+   "area": "B 기간 확장",
+   "name": "수정 시트 열림",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "area": "B 기간 확장",
+   "name": "6일차(새 마지막 날)로 공항 일정 이동",
+   "ok": true,
+   "detail": "오사카 2 nights · 3 days\n\nJan 10 (Sun) ~ Jan 15 (Fri) · 5 nights · 6 days\n\n일본 오사카\n·\nMy plan\nLive\nTravel mode\n오사카 local 12:16\n· Same time as Korea\n🌦️\n20°\nDrizzle\nO"
+  },
+  {
+   "area": "B 기간 확장",
+   "name": "옛 4일차에는 남지 않음",
+   "ok": true,
+   "detail": "오사카 2 nights · 3 days\n\nJan 10 (Sun) ~ Jan 15 (Fri) · 5 nights · 6 days\n\n일본 오사카\n·\nMy plan\nLive\nTravel mode\n오사카 local 12:16\n· Same time as Korea\n🌦️\n20°\nDrizzle\nO"
+  },
+  {
+   "area": "C 자정 넘김",
+   "name": "오사카 인기 칩으로 새 일정 폼",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "area": "C 자정 넘김",
+   "name": "1일 일정 생성",
+   "ok": true,
+   "detail": "http://127.0.0.1:4238/#/plan/plan_mxb9sis1l9avplz"
+  },
+  {
+   "area": "C 자정 넘김",
+   "name": "출발·도착이 모두 보임",
+   "ok": true,
+   "detail": "dep=537 arr=625"
+  },
+  {
+   "area": "C 자정 넘김",
+   "name": "출발이 도착보다 위",
+   "ok": true,
+   "detail": "dep=537 arr=625"
+  },
+  {
+   "area": "C 자정 넘김",
+   "name": "도착에 (+1일) 표시",
+   "ok": true,
+   "detail": ":50 출발\n\nMap\n01:20\n2\n이동\nCustom pin\n0\n오사카 간사이국제공항 도착 (+1일)\n간사이국제공항 (KIX)\n\n[항공편 KE7"
+  },
+  {
+   "area": "D 도시 변경",
+   "name": "항공편 KE723 채움",
+   "ok": true,
+   "detail": "KE723"
+  },
+  {
+   "area": "D 도시 변경",
+   "name": "도시를 도쿄로 바꾸면 편명이 비워짐",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "area": "D 도시 변경",
+   "name": "목적지는 도쿄",
+   "ok": true,
+   "detail": "🇯🇵 일본 도쿄 · ¥ JPY · Arrival NRT · Driver view 日本語 Clear"
+  },
+  {
+   "area": "G 공유 복귀",
+   "name": "공유 링크에서 slug 확인",
+   "ok": true,
+   "detail": "http://127.0.0.1:4238/?d=1zTZC_SsNQGMVf5XLmrzG50fz5NgeXTg4uIg7XJMaQNJHktnAt3Qp16wsofQQHETsIgo_i2oJ9BLlGqtOBw-Gc3_dNMQF7BA3GZjnfvs-FFHWR3-hOfLwKX6TKdCCUYOhWTbIKh"
+  },
+  {
+   "area": "G 공유 복귀",
+   "name": "로그아웃됨",
+   "ok": true,
+   "detail": "http://127.0.0.1:4238/#/login"
+  },
+  {
+   "area": "G 공유 복귀",
+   "name": "로그아웃 상태에서도 공유 일정 미리보기",
+   "ok": true,
+   "detail": "MoaPlan\nShared plan\n한국어\nEN\nSign in\n✈️\nTravel plan\n도쿄 2 nights · 3 days\n\nDec 27 (Sun) ~ Dec 29 (Tue) · 2 nights · 3 days\n\n도쿄 local 12:17\n· Same time as Korea\n\n일본"
+  },
+  {
+   "area": "G 공유 복귀",
+   "name": "로그인 버튼 찾음",
+   "ok": true,
+   "detail": "Sign in / Sign in with Google (beta testers)"
+  },
+  {
+   "area": "G 공유 복귀",
+   "name": "로그인 화면으로 보내며 돌아올 slug 기억",
+   "ok": true,
+   "detail": "pending=dokyo-2-nights-3-days-0mep slug=dokyo-2-nights-3-days-0mep at=http://127.0.0.1:4238/#/login"
+  },
+  {
+   "area": "G 공유 복귀",
+   "name": "서버 없이 링크로만 연 경우가 아니면 slug 만 기억",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "area": "G 공유 복귀",
+   "name": "다른 기기: 링크만으로 일정이 열린다",
+   "ok": true,
+   "detail": "MoaPlan\nShared plan\n한국어\nEN\nSign in\n✈️\nTravel plan\n도쿄 2 nights · 3 days\n\nDec 27 (Sun) ~ Dec 29 (Tue) · 2 nights · 3 days\n"
+  },
+  {
+   "area": "G 공유 복귀",
+   "name": "다른 기기: 로그인 후 돌아올 전체 주소(?d=)를 기억",
+   "ok": true,
+   "detail": "http://127.0.0.1:4238/?d=1zTZC_SsNQGMVf5XLmrzG50fz5NgeXTg4uIg7XJMaQNJHktnAt3Qp16wsofQQHETsIgo_i2oJ9BLlGqtOBw-Gc3_dNMQF7B"
+  },
+  {
+   "area": "G 공유 복귀",
+   "name": "다른 기기: slug 도 함께 기억",
+   "ok": true,
+   "detail": "pending=dokyo-2-nights-3-days-0mep"
+  },
+  {
+   "area": "E 390px",
+   "name": "가로 스크롤 없음(새 일정 시트)",
+   "ok": true,
+   "detail": "{\"doc\":390,\"win\":390,\"body\":390}"
+  },
+  {
+   "area": "F 390px",
+   "name": "홈 가로 스크롤 없음",
+   "ok": true,
+   "detail": "{\"doc\":390,\"win\":390}"
+  },
+  {
+   "area": "F 390px",
+   "name": "일정 화면 가로 스크롤 없음",
+   "ok": true,
+   "detail": "{\"doc\":390,\"win\":390}"
+  },
+  {
+   "area": "콘솔",
+   "name": "콘솔 오류 없음",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "consoleErrors": [],
+ "shots": [
+  "/workspace/work/moaplan/v2210_01_destination_paris.png",
+  "/workspace/work/moaplan/v2210_02_date_expand_flight.png",
+  "/workspace/work/moaplan/v2210_03_overnight_order.png",
+  "/workspace/work/moaplan/v2210_04_city_change_flight_reset.png"
+ ]
+}

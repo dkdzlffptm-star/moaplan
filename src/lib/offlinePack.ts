@@ -58,6 +58,7 @@ export interface OfflineFlight {
   arrTime: string;
   gate: string;
   seat: string;
+  baggage?: string;
   ref: string;
 }
 
@@ -192,6 +193,7 @@ export function buildOfflinePack(
       arrTime: f.arr_time,
       gate: f.gate ?? '',
       seat: f.seat ?? '',
+      baggage: f.baggage ?? '',
       ref: f.ref ?? '',
     })),
     pins: (plan.pinned_info ?? []).map((p) => ({ label: p.label, value: p.value })),
@@ -199,6 +201,49 @@ export function buildOfflinePack(
     spentKrw,
     placeCount: items.filter((i) => !(i.memo_pin && (i.lat == null || i.lng == null))).length,
   };
+}
+
+/**
+ * 저장한 오프라인 팩과 지금 일정이 같은지 비교하는 서명.
+ *
+ * 여행 날짜·목적지·통화처럼 '현지에서 보게 될 뼈대'가 바뀌면 다시 저장해야 한다.
+ * 예전에는 제목·Day 장소·pins·항공편 시각·준비물만 비교해, 날짜를 하루 밀거나 도시·통화를
+ * 바꾸거나 항공편 좌석·예약번호를 고쳐도 '최신'으로 잘못 표시됐다(v22.10).
+ * 환율은 실시간 값이라 12시간마다 바뀔 수 있어 일부러 넣지 않는다(불필요한 '바뀜' 방지).
+ */
+export function offlinePackSignature(pack: {
+  title: string;
+  startDate: string;
+  endDate: string;
+  destination: string;
+  currency: string;
+  days: { day: number; stops: { time: string; title: string; memo: string; localAddress: string; voucherCode: string }[] }[];
+  pins: { label: string; value: string }[];
+  flights: {
+    code: string;
+    leg?: string;
+    depAirport?: string;
+    depTime: string;
+    arrAirport?: string;
+    arrTime: string;
+    gate?: string;
+    seat?: string;
+    baggage?: string;
+    ref?: string;
+  }[];
+  checklist: { text: string; done: boolean }[];
+}): string {
+  return JSON.stringify({
+    t: pack.title,
+    s: pack.startDate,
+    e: pack.endDate,
+    d: pack.destination,
+    c: pack.currency,
+    days: pack.days.map((d) => [d.day, d.stops.map((x) => [x.time, x.title, x.memo, x.localAddress, x.voucherCode])]),
+    p: pack.pins.map((x) => [x.label, x.value]),
+    f: pack.flights.map((x) => [x.code, x.leg ?? '', x.depAirport ?? '', x.depTime, x.arrAirport ?? '', x.arrTime, x.gate ?? '', x.seat ?? '', x.baggage ?? '', x.ref ?? '']),
+    ck: pack.checklist.map((x) => [x.text, x.done]),
+  });
 }
 
 function packKey(planId: string) {

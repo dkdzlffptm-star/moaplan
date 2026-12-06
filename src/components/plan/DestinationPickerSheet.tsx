@@ -20,11 +20,17 @@ import { DestinationChooser, type DestinationScopeChoice } from './DestinationCh
 export function DestinationPickerSheet({
   open,
   plan,
+  itemCostCount = 0,
+  expenseCount = 0,
   onClose,
   onSaved,
 }: {
   open: boolean;
   plan: Plan;
+  /** 비용이 적힌 장소 수 — 통화가 바뀔 때 숫자를 그대로 읽는다는 것을 알린다 */
+  itemCostCount?: number;
+  /** 지출 건수 — 결제 당시 환율 스냅샷으로 남는다는 것을 알린다 */
+  expenseCount?: number;
   onClose: () => void;
   onSaved: (plan: Plan) => void;
 }) {
@@ -205,6 +211,30 @@ export function DestinationPickerSheet({
             ) : (
               <p className="mt-0.5 font-semibold text-[#1B6BE8]/80">
                 {tr('국내 일정 · 카카오맵과 원화로 표시돼요.', 'Domestic plan · Kakao map and KRW.')}
+              </p>
+            )}
+          </div>
+        )}
+
+        {chosen && chosen.currency !== plan.currency && (itemCostCount > 0 || expenseCount > 0) && (
+          <div
+            className="rounded-xl border border-[#F3DFB8] bg-[#FFF8EC] px-3 py-2 text-[10.5px] leading-relaxed text-[#8A5A12]"
+            data-testid="destpicker-currency-note"
+          >
+            {itemCostCount > 0 && (
+              <p>
+                {tr(
+                  `이미 담은 장소 ${itemCostCount}곳의 비용 숫자는 그대로 두고 새 통화로 읽어요.`,
+                  `Costs on ${itemCostCount} saved places keep their numbers and will read in the new currency.`,
+                )}
+              </p>
+            )}
+            {expenseCount > 0 && (
+              <p className="mt-0.5">
+                {tr(
+                  `지출 ${expenseCount}건은 결제 당시 환율로 남아 정산이 바뀌지 않아요.`,
+                  `${expenseCount} expenses keep the rate from when they were paid, so the split does not change.`,
+                )}
               </p>
             )}
           </div>
