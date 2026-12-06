@@ -64,9 +64,19 @@ import {
   rateLine,
 } from '../src/lib/quickFx';
 import { canFindDirections, directionUrlForApp, directionsUrl } from '../src/lib/mapLinks';
+import {
+  airportDisplay,
+  airportItemsForFlight,
+  findAirport,
+  flightArrivalDayOffset,
+  flightDurationMinutes,
+  flightRouteKind,
+  flightTimezones,
+  searchAirports,
+} from '../src/lib/airports';
 import { isKoreaPoint } from '../src/lib/mapScope';
 import { buildScheduleSummary, summaryDate, summaryDayCount } from '../src/lib/scheduleSummary';
-import type { Plan, PlanItem } from '../src/types';
+import type { FlightCard, Plan, PlanItem } from '../src/types';
 
 const results: { id: string; area: string; name: string; ok: boolean; detail?: string }[] = [];
 let seq = 0;
@@ -320,6 +330,69 @@ async function main() {
   rec(E, '메모에 적힌 비밀번호는 마스킹', risky.includes('문 비번 ••• 입니다'), risky.split('\n').filter((l) => l.includes('숙소 도착')).join(''));
   rec(E, '일반 고정정보(체크인 시각)도 싣지 않는다', !risky.includes('15시 이후'), '');
   rec(E, '숙소 이름 등 일정 내용은 남음', risky.includes('이치란 라멘'), '');
+
+
+  /* ── ⑥ 해외 출발 항공편(전 세계 공항·시차·다구간) ────── */
+  const F = '항공편';
+  eq(F, '한글 도시명 검색(삿포로)', searchAirports('삿포로', 3).map((a) => a.code), ['CTS']);
+  eq(F, '영문 도시명 검색(sapporo)', searchAirports('sapporo', 3)[0]?.code, 'CTS');
+  eq(F, 'IATA 코드 검색(CTS)', searchAirports('CTS', 3)[0]?.code, 'CTS');
+  eq(F, '한글 도시명 검색(파리)', searchAirports('파리', 3)[0]?.code, 'CDG');
+  eq(F, '영문 공항명 검색(heathrow)', searchAirports('heathrow', 3)[0]?.code, 'LHR');
+  rec(F, '뉴욕 검색은 뉴욕 공항들', searchAirports('뉴욕', 5).every((a) => ['JFK', 'EWR', 'LGA'].includes(a.code)) && searchAirports('뉴욕', 5).length >= 2, searchAirports('뉴욕', 5).map((a) => a.code).join(','));
+  rec(F, '없는 곳은 빈 목록', searchAirports('zzzz', 3).length === 0, '');
+  eq(F, '저장 표기(CDG)', airportDisplay('CDG'), 'CDG 샤를드골국제공항');
+  eq(F, '카드 문자열에서 코드 찾기', findAirport('LHR 히스로공항')?.code, 'LHR');
+  eq(F, '한국어 공항명으로 찾기', findAirport('신치토세공항')?.code, 'CTS');
+  eq(F, '노선: 한국 출도착', flightRouteKind('ICN', 'NRT'), 'korea');
+  eq(F, '노선: 국내', flightRouteKind('ICN', 'GMP'), 'domestic');
+  eq(F, '노선: 해외↔해외', flightRouteKind('NRT', 'CTS'), 'foreign');
+  eq(F, '노선: 해외↔해외(유럽)', flightRouteKind('CDG', 'LHR'), 'foreign');
+
+  const fp = planFixture({ start_date: '2026-12-05', end_date: '2026-12-07' });
+  const flight = (patch: Partial<FlightCard>): FlightCard => ({
+    id: 'fl_test',
+    code: 'JL501',
+    airline: 'JAL',
+    leg: '경유편',
+    dep_airport: 'NRT 나리타국제공항',
+    dep_time: '09:00',
+    arr_airport: 'CTS 신치토세공항',
+    arr_time: '10:35',
+    duration: '',
+    gate: '',
+    seat: '',
+    baggage: '',
+    ref: '',
+    ...patch,
+  });
+  near(F, 'NRT 09:00 → CTS 10:35 비행시간(95분)', flightDurationMinutes(fp, flight({})) ?? -1, 95);
+  eq(F, '같은 날 도착(+0)', flightArrivalDayOffset(fp, flight({})), 0);
+  eq(F, 'CDG 10:30 → LHR 10:55 시차 반영 85분', flightDurationMinutes(fp, flight({ dep_airport: 'CDG', arr_airport: 'LHR', dep_time: '10:30', arr_time: '10:55' })) ?? -1, 85);
+  eq(F, 'LHR 10:30 → CDG 12:55 같은 날', flightArrivalDayOffset(fp, flight({ dep_airport: 'LHR', arr_airport: 'CDG', dep_time: '10:30', arr_time: '12:55' })), 0);
+  eq(F, 'NRT 23:30 → CTS 01:00 다음 날(+1)', flightArrivalDayOffset(fp, flight({ dep_time: '23:30', arr_time: '01:00' })), 1);
+  eq(F, 'ICN 13:00 → LAX 08:00 같은 날(서향)', flightArrivalDayOffset(fp, flight({ dep_airport: 'ICN', arr_airport: 'LAX', dep_time: '13:00', arr_time: '08:00' })), 0);
+  eq(F, 'ICN 13:00 → LAX 08:00 비행 12시간(12월 표준시)', flightDurationMinutes(fp, flight({ dep_airport: 'ICN', arr_airport: 'LAX', dep_time: '13:00', arr_time: '08:00' })) ?? -1, 720);
+  eq(F, '시간대 자동 매칭(파리/런던)', flightTimezones(flight({ dep_airport: 'CDG', arr_airport: 'LHR' })), { dep: 'Europe/Paris', arr: 'Europe/London' });
+  eq(F, '시간대 자동 매칭(도쿄/삿포로)', flightTimezones(flight({})), { dep: 'Asia/Tokyo', arr: 'Asia/Tokyo' });
+
+  const cdgRows = airportItemsForFlight(fp, flight({ dep_airport: 'CDG 샤를드골국제공항', arr_airport: 'LHR 히스로공항', dep_time: '10:30', arr_time: '10:55' }));
+  eq(F, '해외↔해외 편도 공항 일정 2개', cdgRows.length, 2);
+  eq(F, '출발 일정은 1일차 파리', `${cdgRows[0].day_index}|${cdgRows[0].title.includes('파리')}`, '1|true');
+  eq(F, '도착 일정은 같은 날 런던', `${cdgRows[1].day_index}|${cdgRows[1].title.includes('런던')}`, '1|true');
+  rec(F, '공항 좌표 저장(지도 핀)', typeof cdgRows[0].lat === 'number' && typeof cdgRows[1].lng === 'number', '');
+  const overnightRows = airportItemsForFlight(fp, flight({ dep_time: '23:30', arr_time: '01:00' }));
+  eq(F, '자정 넘긴 편은 다음 날 도착 일정', overnightRows.find((r) => r.flight_leg === 'arr')?.day_index, 2);
+
+  // 다구간(경유편 + 귀국편): 3일 일정에 4개 공항 일정이 Day 1·3 에 들어간다.
+  const multi = planFixture({ start_date: '2026-12-05', end_date: '2026-12-07' });
+  const leg1 = flight({ id: 'fl_leg1', leg: '경유편', dep_airport: 'NRT', arr_airport: 'CTS', dep_time: '09:00', arr_time: '10:35' });
+  const leg2 = flight({ id: 'fl_leg2', leg: '귀국편', dep_airport: 'CTS', arr_airport: 'NRT', dep_time: '18:00', arr_time: '19:45' });
+  const multiRows = [...airportItemsForFlight(multi, leg1), ...airportItemsForFlight(multi, leg2)];
+  eq(F, '다구간 공항 일정 4개', multiRows.length, 4);
+  eq(F, '경유편은 1일차', multiRows.filter((r) => r.flight_id === 'fl_leg1').map((r) => r.day_index), [1, 1]);
+  eq(F, '귀국편은 마지막 날', multiRows.filter((r) => r.flight_id === 'fl_leg2').map((r) => r.day_index), [3, 3]);
+  eq(F, '귀국편 출발지는 삿포로', multiRows.find((r) => r.flight_id === 'fl_leg2' && r.flight_leg === 'dep')?.title.includes('삿포로'), true);
 
   const out = {
     version: 'v23.2',

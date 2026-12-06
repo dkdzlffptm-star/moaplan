@@ -1,16 +1,18 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Loader2, PlaneTakeoff, RefreshCw, Search } from 'lucide-react';
+import { Loader2, PencilLine, PlaneTakeoff, RefreshCw, Search } from 'lucide-react';
 import type { LiveFlight } from '../../lib/flightSearchCore';
 import { dateLabelKo } from '../../lib/flightSearchCore';
 // 카드 채우기에 쓰는 공항 표기는 기존 import 경로('./FlightPicker')를 유지하려고 다시 내보낸다.
 export { airportText } from '../../lib/flightSearchCore';
 import { searchFlights } from '../../lib/flightSearch';
-import { AIRPORTS, findAirport } from '../../lib/airports';
+import { AIRPORTS, findAirport, flightRouteKind } from '../../lib/airports';
 import { useTranslate } from '../../lib/i18n';
+import { AirportField } from './AirportField';
 
 /** 출발지로 자주 쓰는 한국 공항 — 칩으로 바로 고른다. */
 const KOREAN_ORIGINS = ['ICN', 'GMP', 'PUS', 'CJU'];
-
+/** 자주 가는 여행지 공항 — 도착 칩 */
+const POPULAR_DESTS = ['NRT', 'KIX', 'FUK', 'CTS', 'BKK', 'DAD', 'SGN', 'SIN', 'TPE', 'HKG', 'CDG', 'LHR'];
 
 /** 같은 도시의 다른 공항(도쿄 → NRT·HND, 오사카 → KIX·ITM) */
 function siblingAirports(code: string): string[] {
@@ -24,6 +26,10 @@ function siblingAirports(code: string): string[] {
  *
  * 일정 날짜(출국일·귀국일) + 출발/도착 공항으로 공공데이터 API 를 조회해
  * 시간순 카드로 보여 주고, 한 번 누르면 부모의 항공편 입력칸을 채운다.
+ *
+ * - 한국 출도착 노선: 인천·한국공항공사 운항 목록을 그대로 쓴다.
+ * - **해외 출발 ↔ 해외 도착**(예: NRT→CTS, CDG→LHR): 국내 API 가 다루지 않는 노선이므로
+ *   조회 대신 '직접 입력' 안내와 함께 입력칸을 바로 채워 준다(10초 등록).
  */
 export function FlightPicker({
   date,
@@ -33,6 +39,7 @@ export function FlightPicker({
   onOriginChange,
   onDestinationChange,
   onPick,
+  onManualFill,
 }: {
   /** 조회 기준 날짜 (YYYY-MM-DD) — 출국일 또는 귀국일 */
   date: string;
@@ -43,6 +50,8 @@ export function FlightPicker({
   onOriginChange: (code: string) => void;
   onDestinationChange: (code: string) => void;
   onPick: (flight: LiveFlight) => void;
+  /** 해외↔해외 노선 — 고른 공항으로 직접 입력 칸을 채워 준다 */
+  onManualFill?: (origin: string, destination: string) => void;
 }) {
   const tr = useTranslate();
   const [loading, setLoading] = useState(false);
@@ -67,6 +76,23 @@ export function FlightPicker({
     return [...new Set(list.filter((code) => /^[A-Z]{3}$/.test(code)))];
   }, [destination]);
 
+  const routeKind = flightRouteKind(origin, destination);
+  const foreignRoute = routeKind === 'foreign';
+
+  /** 검색어로 공항을 고를 때 — 앞 3자리 코드를 바로 넘긴다. */
+  const pickAirport = (raw: string, which: 'origin' | 'destination') => {
+    const match = raw.trim().match(/^([A-Za-z]{3})\b/);
+    const code = match ? match[1].toUpperCase() : '';
+    if (!code) return;
+    if (which === 'origin') onOriginChange(code);
+    else onDestinationChange(code);
+  };
+
+  const codeText = (code: string) => {
+    const airport = findAirport(code);
+    return airport ? `${airport.code} ${airport.name}` : code;
+  };
+
   const run = async () => {
     if (!/^[A-Z]{3}$/.test(origin) || !/^[A-Z]{3}$/.test(destination)) {
       setError(tr('출발·도착 공항 코드를 3자리로 골라 주세요.', 'Pick 3-letter airport codes first.'));
@@ -74,6 +100,12 @@ export function FlightPicker({
     }
     if (origin === destination) {
       setError(tr('출발 공항과 도착 공항이 같아요.', 'Departure and arrival airports are the same.'));
+      return;
+    }
+    if (routeKind === 'foreign') {
+      // 해외↔해외는 공공데이터 API 범위 밖 — 조회 대신 직접 입력으로 넘긴다.
+      setError('');
+      onManualFill?.(origin, destination);
       return;
     }
     setLoading(true);
@@ -154,7 +186,23 @@ export function FlightPicker({
         </button>
       </div>
 
-      <div className="mt-2 space-y-1.5">
+      <div className="mt-2 space-y-2">
+        <div className="grid grid-cols-2 gap-1.5">
+          <AirportField
+            value={origin ? codeText(origin) : ''}
+            onChange={(next) => pickAirport(next, 'origin')}
+            label={tr('출발 공항', 'Departure airport')}
+            placeholder={tr('출발 (도시·코드)', 'From (city or code)')}
+            testid="flight-picker-origin"
+          />
+          <AirportField
+            value={destination ? codeText(destination) : ''}
+            onChange={(next) => pickAirport(next, 'destination')}
+            label={tr('도착 공항', 'Arrival airport')}
+            placeholder={tr('도착 (도시·코드)', 'To (city or code)')}
+            testid="flight-picker-dest"
+          />
+        </div>
         <div className="flex items-center gap-1.5">
           <span className="w-8 shrink-0 text-[10.5px] font-bold text-ink-mute">{tr('출발', 'From')}</span>
           <div className="flex flex-1 flex-wrap gap-1 pb-0.5">
@@ -165,10 +213,8 @@ export function FlightPicker({
         <div className="flex items-center gap-1.5">
           <span className="w-8 shrink-0 text-[10.5px] font-bold text-ink-mute">{tr('도착', 'To')}</span>
           <div className="flex flex-1 flex-wrap gap-1 pb-0.5">
-            {destOptions.length === 0 ? (
-              <span className="text-[10.5px] text-ink-faint">{tr('목적지 공항을 골라 주세요', 'Pick an arrival airport')}</span>
-            ) : (
-              destOptions.map((code) => chip(code, destination === code, () => onDestinationChange(code), `dest-${code}`))
+            {[...new Set([...destOptions, ...POPULAR_DESTS])].slice(0, 8).map((code) =>
+              chip(code, destination === code, () => onDestinationChange(code), `dest-${code}`),
             )}
           </div>
         </div>
@@ -194,6 +240,30 @@ export function FlightPicker({
             />
           </div>
         )}
+        {foreignRoute && (
+          <div
+            className="rounded-xl border border-[#F5DFA8] bg-[#FFF9EC] px-2.5 py-2 text-[10.5px] leading-relaxed text-[#7A5A12]"
+            data-testid="flight-picker-foreign-hint"
+          >
+            <p className="font-extrabold">
+              {tr('해외 출발 → 해외 도착 노선이에요', 'This route is outside Korea')}
+            </p>
+            <p className="mt-0.5">
+              {tr(
+                '실시간 운항 목록은 인천·한국공항 기준이라 이 노선은 없어요. 아래에 편명과 현지 출발·도착 시각만 넣으면 10초면 등록돼요.',
+                'Live lists cover Korean airports only. Enter the flight number and local times below — it takes about 10 seconds.',
+              )}
+            </p>
+            <button
+              type="button"
+              onClick={() => onManualFill?.(origin, destination)}
+              className="mt-1.5 inline-flex items-center gap-1 rounded-lg bg-[#7A5A12] px-2.5 py-1.5 text-[10.5px] font-bold text-white"
+              data-testid="flight-picker-manual-fill"
+            >
+              <PencilLine size={11} /> {tr('이 공항으로 직접 입력하기', 'Fill these airports in')}
+            </button>
+          </div>
+        )}
       </div>
 
       <div className="mt-2 flex items-center justify-between gap-2">
@@ -202,13 +272,27 @@ export function FlightPicker({
         </span>
         <button
           type="button"
-          onClick={run}
+          onClick={foreignRoute ? () => onManualFill?.(origin, destination) : run}
           disabled={loading}
           data-testid="flight-picker-run"
           className="flex shrink-0 items-center gap-1 rounded-xl bg-brand px-3 py-1.5 text-[11.5px] font-bold text-white disabled:opacity-50"
         >
-          {loading ? <Loader2 size={12} className="animate-spin" /> : flights ? <RefreshCw size={12} /> : <Search size={12} />}
-          {loading ? tr('조회 중…', 'Loading…') : flights ? tr('다시 조회', 'Reload') : tr('운항편 불러오기', 'Load flights')}
+          {loading ? (
+            <Loader2 size={12} className="animate-spin" />
+          ) : foreignRoute ? (
+            <PencilLine size={12} />
+          ) : flights ? (
+            <RefreshCw size={12} />
+          ) : (
+            <Search size={12} />
+          )}
+          {loading
+            ? tr('조회 중…', 'Loading…')
+            : foreignRoute
+              ? tr('직접 입력으로', 'Enter manually')
+              : flights
+                ? tr('다시 조회', 'Reload')
+                : tr('운항편 불러오기', 'Load flights')}
         </button>
       </div>
 

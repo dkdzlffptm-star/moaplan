@@ -3,9 +3,16 @@ import { Copy, Plane, X } from 'lucide-react';
 import type { FlightCard, Plan } from '../../types';
 import { FLIGHT_PRESETS, QUICK_FLIGHTS, guessAirline } from '../../lib/flights';
 import { FlightPicker, airportText } from './FlightPicker';
+import { AirportField } from './AirportField';
 import { isKoreanAirport } from '../../lib/flightSearchCore';
 import type { LiveFlight } from '../../lib/flightSearch';
-import { findAirport, flightArrivalDayOffset, flightDurationMinutes, flightTimezones } from '../../lib/airports';
+import {
+  airportDisplay,
+  findAirport,
+  flightArrivalDayOffset,
+  flightDurationMinutes,
+  flightTimezones,
+} from '../../lib/airports';
 import { findDestination } from '../../data/destinations';
 import { formatMinutes, parseDurationMinutes, utcOffsetLabel, zonedDateTimeToInstant } from '../../lib/timezone';
 import { copyText, uid } from '../../lib/format';
@@ -251,6 +258,17 @@ export function FlightSheet({
     );
   };
 
+  /** 해외 출발↔해외 도착처럼 공공데이터에 없는 노선 — 고른 공항을 입력칸에 그대로 채운다. */
+  const manualFill = (from: string, to: string) => {
+    if (from) setDepAirport(airportDisplay(from));
+    if (to) setArrAirport(airportDisplay(to));
+    setPickFrom(from || pickFrom);
+    setPickTo(to || pickTo);
+    // 편명 칸으로 바로 넘어가 10초 안에 끝낼 수 있게 한다.
+    window.setTimeout(() => document.getElementById('fl-lookup')?.focus(), 120);
+    toast.show(tr('공항을 채웠어요. 편명과 현지 출발·도착 시각만 넣어 주세요.', 'Airports filled in — add the flight number and local times.'), 'success');
+  };
+
   const fill = (raw: string) => {
     const next = raw.trim().toUpperCase();
     if (!next) return;
@@ -276,7 +294,8 @@ export function FlightSheet({
   };
 
   const submit = async () => {
-    const finalCode = code.trim().toUpperCase();
+    // 번호 조회를 누르지 않고 편명만 적고 등록하는 경우도 있다 — 적어 둔 편명을 그대로 쓴다.
+    const finalCode = (code.trim() || lookup.trim()).toUpperCase();
     if (!finalCode || !depAirport.trim() || !arrAirport.trim()) {
       toast.show(tr('편명과 출발·도착 공항을 입력해 주세요.', 'Enter the flight number and both airports.'), 'error');
       return;
@@ -309,6 +328,26 @@ export function FlightSheet({
       setSaving(false);
     }
   };
+
+  /** 입력한 출도착 공항·시각으로 비행시간과 날짜 변경을 미리 계산한다. */
+  const preview: FlightCard = {
+    id: 'preview',
+    code: code.trim() || '___',
+    airline,
+    leg,
+    dep_airport: depAirport,
+    dep_time: depTime,
+    arr_airport: arrAirport,
+    arr_time: arrTime,
+    duration,
+    gate: '',
+    seat: '',
+    baggage: '',
+    ref: '',
+  };
+  const previewMinutes = depAirport && arrAirport ? flightDurationMinutes(plan, preview) : null;
+  const previewOffset = depAirport && arrAirport ? flightArrivalDayOffset(plan, preview) : 0;
+  const previewZones = depAirport && arrAirport ? flightTimezones(preview) : null;
 
   return (
     <Sheet
@@ -372,6 +411,7 @@ export function FlightSheet({
           onOriginChange={setPickFrom}
           onDestinationChange={setPickTo}
           onPick={pickFlight}
+          onManualFill={manualFill}
         />
 
         <div className="grid grid-cols-3 gap-2">
@@ -396,13 +436,48 @@ export function FlightSheet({
           <input className="input py-2.5" placeholder={tr('항공사', 'Airline')} value={airline} onChange={(e) => setAirline(e.target.value)} aria-label={tr('항공사', 'Airline')} />
         </div>
         <div className="grid grid-cols-2 gap-2">
-          <input className="input py-2.5" data-testid="flight-dep-airport" placeholder={tr('출발 공항·터미널', 'Departure airport')} value={depAirport} onChange={(e) => setDepAirport(e.target.value)} aria-label={tr('출발 공항', 'Departure airport')} />
+          <AirportField
+            value={depAirport}
+            onChange={setDepAirport}
+            label={tr('출발 공항', 'Departure airport')}
+            placeholder={tr('출발 공항·터미널', 'Departure airport')}
+            testid="flight-dep-airport"
+          />
           <input type="time" className="input py-2.5" data-testid="flight-dep-time" value={depTime} onChange={(e) => setDepTime(e.target.value)} aria-label={tr('출발 시간', 'Departure time')} />
         </div>
         <div className="grid grid-cols-2 gap-2">
-          <input className="input py-2.5" data-testid="flight-arr-airport" placeholder={tr('도착 공항·터미널', 'Arrival airport')} value={arrAirport} onChange={(e) => setArrAirport(e.target.value)} aria-label={tr('도착 공항', 'Arrival airport')} />
+          <AirportField
+            value={arrAirport}
+            onChange={setArrAirport}
+            label={tr('도착 공항', 'Arrival airport')}
+            placeholder={tr('도착 공항·터미널', 'Arrival airport')}
+            testid="flight-arr-airport"
+          />
           <input type="time" className="input py-2.5" data-testid="flight-arr-time" value={arrTime} onChange={(e) => setArrTime(e.target.value)} aria-label={tr('도착 시간', 'Arrival time')} />
         </div>
+        {previewMinutes != null && (
+          <p
+            className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 rounded-xl bg-[#F2F7FF] px-2.5 py-2 text-[10.5px] font-semibold leading-relaxed text-[#1B6BE8]"
+            data-testid="flight-preview-note"
+          >
+            <span>
+              {tr('현지 시각 기준', 'Local times')} · {findAirport(depAirport)?.code ?? depAirport} → {findAirport(arrAirport)?.code ?? arrAirport}
+            </span>
+            <span className="font-extrabold">{tr(`비행 ${formatMinutes(previewMinutes)}`, `${formatMinutes(previewMinutes, 'en')} flight`)}</span>
+            <span data-testid="flight-preview-offset">
+              {previewOffset > 0
+                ? tr(`도착 +${previewOffset}일`, `arrives +${previewOffset}d`)
+                : previewOffset < 0
+                  ? tr(`도착 ${previewOffset}일`, `arrives ${previewOffset}d`)
+                  : tr('도착 같은 날', 'same day arrival')}
+            </span>
+            {previewZones && (
+              <span className="font-normal text-[#4B77B8]">
+                {previewZones.dep.replace(/_/g, ' ')} / {previewZones.arr.replace(/_/g, ' ')}
+              </span>
+            )}
+          </p>
+        )}
         <div className="grid grid-cols-3 gap-2">
           <input className="input py-2.5" placeholder={tr('게이트', 'Gate')} value={gate} onChange={(e) => setGate(e.target.value)} aria-label={tr('게이트', 'Gate')} />
           <input className="input py-2.5" placeholder={tr('좌석', 'Seat')} value={seat} onChange={(e) => setSeat(e.target.value)} aria-label={tr('좌석', 'Seat')} />

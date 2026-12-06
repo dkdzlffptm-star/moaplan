@@ -4,7 +4,7 @@
  * Supabase·브라우저에 기대지 않아 단위 테스트로 그대로 검증할 수 있다.
  * (네트워크 호출은 `lib/flightSearch.ts`)
  */
-import { findAirport } from './airports';
+import { findAirport, isKoreanAirportCode, KOREAN_AIRPORT_CODES } from './airports';
 
 export interface LiveFlight {
   flight_no: string;
@@ -123,15 +123,12 @@ export function airportText(code: string, terminal?: string): string {
   return `${code} ${airport.name.replace(/(국제)?공항$/, '')}${terminal ? ` ${terminal}` : ''}`.trim();
 }
 
-/** 한국공항공사·인천공항공사가 다루는 한국 공항 (해외↔해외 판정에도 쓴다) */
-export const KOREAN_AIRPORT_CODES = new Set([
-  'ICN', 'GMP', 'PUS', 'CJU', 'CJJ', 'TAE', 'KWJ', 'YNY', 'RSU', 'USN', 'HIN', 'KPO', 'KUV', 'WJU', 'MWX',
-]);
-
-/** 한국 공항인가 — 귀국편 판정에 쓴다. */
+/** 한국 공항인가 — 귀국편 판정·공공데이터 조회 범위에 쓴다. */
 export function isKoreanAirport(code: string): boolean {
-  return KOREAN_AIRPORT_CODES.has((code ?? '').trim().toUpperCase());
+  return isKoreanAirportCode(code);
 }
+
+export { KOREAN_AIRPORT_CODES };
 
 const WEEKDAY_KO = ['일', '월', '화', '수', '목', '금', '토'];
 

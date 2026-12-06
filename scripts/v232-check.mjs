@@ -152,6 +152,19 @@ function seed() {
     share_slug: 'v232-seoul',
   });
 
+  // 외국 출발 항공편(도쿄→삿포로)을 넣어 볼 일정 — 항공편 카드가 없는 상태로 시작한다.
+  const hokkaido = planBase({
+    id: 'plan_v232_hokkaido',
+    title: 'v232 홋카이도 2박 3일',
+    start_date: '2026-12-05',
+    end_date: '2026-12-07',
+    destination: '삿포로',
+    emoji: '❄️',
+    currency: 'JPY',
+    exchange_rate: 8.21,
+    share_slug: 'v232-hokkaido',
+  });
+
   const items = [
     itemBase({ id: 'it_namba', plan_id: 'plan_v232_osaka', day_index: 1, sort_order: 1, time: '09:30', title: '난바역 도착', category: 'move', lat: 34.6661, lng: 135.5002 }),
     itemBase({ id: 'it_dotonbori', plan_id: 'plan_v232_osaka', day_index: 1, sort_order: 2, time: '14:00', title: '도톤보리 산책', memo: '타코야키 먹기', lat: 34.6687, lng: 135.5013 }),
@@ -186,12 +199,13 @@ function seed() {
     { id: 'm_v232_1', plan_id: 'plan_v232_osaka', user_id: 'u_demo_moa', name: '나', is_me: true, is_owner: true, role: 'owner' },
     { id: 'm_v232_2', plan_id: 'plan_v232_osaka', user_id: null, name: '지민', is_me: false, role: 'member' },
     { id: 'm_v232_3', plan_id: 'plan_v232_seoul', user_id: 'u_demo_moa', name: '나', is_me: true, is_owner: true, role: 'owner' },
+    { id: 'm_v232_4', plan_id: 'plan_v232_hokkaido', user_id: 'u_demo_moa', name: '나', is_me: true, is_owner: true, role: 'owner' },
   ];
 
   return {
     state: {
       seeded: true,
-      plans: [osaka, seoul],
+      plans: [osaka, seoul, hokkaido],
       items,
       itemComments: [],
       members,
@@ -333,7 +347,6 @@ async function main() {
       (await memoCard.count()) === 1 && (await memoCard.getByTestId('item-directions').count()) === 0 && (await memoCard.getByTestId('item-map-open').count()) === 0,
       `memoCards=${await memoCard.count()}`,
     );
-    await shot(t, '02_timeline_directions');
 
     const popupPromise = context.waitForEvent('page', { timeout: 12000 }).catch(() => null);
     await t.locator('[data-item-id="it_namba"]').getByTestId('item-directions').click({ timeout: 8000 }).catch(() => undefined);
@@ -343,7 +356,103 @@ async function main() {
     rec('dir', '도착지 좌표가 실려 있음', /destination=34\.6661%2C135\.5002/.test(popupUrl) && /travelmode=transit/.test(popupUrl), popupUrl);
     if (popup) await popup.close().catch(() => undefined);
 
+    /* ── ③-2 외국 출발 항공편(해외↔해외) ────────────────── */
+    await openPlan(t, 'plan_v232_hokkaido');
+    await t.getByTestId('plan-tools').click({ timeout: 8000 }).catch(() => undefined);
+    await wait(t, 700);
+    await t.getByTestId('quick-chip-flight').click({ timeout: 8000 }).catch(() => undefined);
+    await wait(t, 1000);
+    rec('flight', '항공편 추가 시트 열림', (await count(t, 'flight-picker')) === 1, '');
+    await t.getByTestId('flight-picker-origin').fill('CDG').catch(() => undefined);
+    await wait(t, 500);
+    await t.getByTestId('flight-picker-origin-option-CDG').click({ timeout: 6000 }).catch(() => undefined);
+    await wait(t, 400);
+    await t.getByTestId('flight-picker-dest').fill('LHR').catch(() => undefined);
+    await wait(t, 500);
+    await t.getByTestId('flight-picker-dest-option-LHR').click({ timeout: 6000 }).catch(() => undefined);
+    await wait(t, 500);
+    rec('flight', '전 세계 공항 자동완성(파리 CDG·런던 LHR)', /CDG/.test(await val(t, 'flight-picker-origin')) && /LHR/.test(await val(t, 'flight-picker-dest')), `${await val(t, 'flight-picker-origin')} → ${await val(t, 'flight-picker-dest')}`);
+    rec('flight', '해외↔해외 노선이면 직접 입력 안내', (await count(t, 'flight-picker-foreign-hint')) === 1, '');
+    await t.getByTestId('flight-picker-manual-fill').click({ timeout: 6000 }).catch(() => undefined);
+    await wait(t, 500);
+    rec('flight', '안내 버튼이 출도착 칸을 채움', /CDG 샤를드골/.test(await val(t, 'flight-dep-airport')) && /LHR 히스로/.test(await val(t, 'flight-arr-airport')), `${await val(t, 'flight-dep-airport')} → ${await val(t, 'flight-arr-airport')}`);
+    const flightSheet = t.getByRole('dialog').last();
+    await flightSheet.getByTestId('flight-dep-time').fill('10:30').catch(() => undefined);
+    await flightSheet.getByTestId('flight-arr-time').fill('10:55').catch(() => undefined);
+    await t.locator('#fl-lookup').fill('BA304').catch(() => undefined);
+    await t.getByRole('button', { name: /번호 조회|Look up/ }).first().click({ timeout: 6000 }).catch(() => undefined);
+    await wait(t, 800);
+    const previewNote = await txt(t, 'flight-preview-note');
+    rec('flight', '시차 반영 비행시간 미리보기(1시간 25분)', /1시간 25분|1h 25m/.test(previewNote), previewNote);
+    rec('flight', '도착 같은 날 표시', /같은 날|same day/.test(previewNote), previewNote);
+    await t.getByTestId('flight-preview-note').scrollIntoViewIfNeeded().catch(() => undefined);
+    await wait(t, 400);
+    await shot(t, '02_flight_add');
+    // 저장하지 않고 닫는다(이 화면은 미리보기 확인용) — 카드가 늘지 않아야 한다.
+    await t.keyboard.press('Escape').catch(() => undefined);
+    await wait(t, 900);
+    rec('flight', '닫으면 카드가 생기지 않음', (await count(t, 'flight-card')) === 0, `cards=${await count(t, 'flight-card')}`);
+
+    // 도쿄 09:00 → 삿포로 10:35 (해외↔해외, 같은 날)
+    await t.getByTestId('plan-tools').click({ timeout: 8000 }).catch(() => undefined);
+    await wait(t, 700);
+    await t.getByTestId('quick-chip-flight').click({ timeout: 8000 }).catch(() => undefined);
+    await wait(t, 1000);
+    await t.getByTestId('flight-picker-origin').fill('NRT').catch(() => undefined);
+    await wait(t, 400);
+    await t.getByTestId('flight-picker-origin-option-NRT').click({ timeout: 6000 }).catch(() => undefined);
+    await t.getByTestId('flight-picker-dest').fill('CTS').catch(() => undefined);
+    await wait(t, 400);
+    await t.getByTestId('flight-picker-dest-option-CTS').click({ timeout: 6000 }).catch(() => undefined);
+    await wait(t, 400);
+    await t.getByTestId('flight-picker-manual-fill').click({ timeout: 6000 }).catch(() => undefined);
+    await wait(t, 500);
+    const flightSheet2 = t.getByRole('dialog').last();
+    await flightSheet2.getByTestId('flight-dep-time').fill('09:00').catch(() => undefined);
+    await flightSheet2.getByTestId('flight-arr-time').fill('10:35').catch(() => undefined);
+    await t.locator('#fl-lookup').fill('JL501').catch(() => undefined);
+    await t.getByRole('button', { name: /번호 조회|Look up/ }).first().click({ timeout: 6000 }).catch(() => undefined);
+    await wait(t, 700);
+    rec('flight', '도쿄→삿포로 비행 1시간 35분', /1시간 35분|1h 35m/.test(await txt(t, 'flight-preview-note')), await txt(t, 'flight-preview-note'));
+    await t.getByRole('button', { name: /항공편 번호 카드 등록|Add flight card/ }).first().click({ timeout: 8000 }).catch(() => undefined);
+    await wait(t, 2400);
+    rec('flight', '해외↔해외 항공편 카드 등록', (await count(t, 'flight-card')) === 1, `cards=${await count(t, 'flight-card')}`);
+    const hokkaidoBody = await body(t);
+    rec('flight', '나리타 출발·신치토세 도착 일정 자동', /나리타국제공항 출발/.test(hokkaidoBody) && /신치토세공항 도착/.test(hokkaidoBody), '');
+
+    // 자정을 넘기는 두 번째 구간(23:30 → 01:00) — 도착은 다음 날
+    await t.getByTestId('plan-tools').click({ timeout: 8000 }).catch(() => undefined);
+    await wait(t, 700);
+    await t.getByTestId('quick-chip-flight').click({ timeout: 8000 }).catch(() => undefined);
+    await wait(t, 1000);
+    await t.getByTestId('flight-picker-origin').fill('CTS').catch(() => undefined);
+    await wait(t, 400);
+    await t.getByTestId('flight-picker-origin-option-CTS').click({ timeout: 6000 }).catch(() => undefined);
+    await t.getByTestId('flight-picker-dest').fill('NRT').catch(() => undefined);
+    await wait(t, 400);
+    await t.getByTestId('flight-picker-dest-option-NRT').click({ timeout: 6000 }).catch(() => undefined);
+    await wait(t, 400);
+    await t.getByTestId('flight-picker-manual-fill').click({ timeout: 6000 }).catch(() => undefined);
+    await wait(t, 500);
+    const flightSheet3 = t.getByRole('dialog').last();
+    await flightSheet3.getByTestId('flight-dep-time').fill('23:30').catch(() => undefined);
+    await flightSheet3.getByTestId('flight-arr-time').fill('01:00').catch(() => undefined);
+    await t.locator('#fl-lookup').fill('JL502').catch(() => undefined);
+    await t.getByRole('button', { name: /번호 조회|Look up/ }).first().click({ timeout: 6000 }).catch(() => undefined);
+    await wait(t, 700);
+    rec('flight', '자정 넘긴 편은 도착 +1일로 계산', /\+1일|\+1d/.test(await txt(t, 'flight-preview-note')), await txt(t, 'flight-preview-note'));
+    await t.getByRole('button', { name: /항공편 번호 카드 등록|Add flight card/ }).first().click({ timeout: 8000 }).catch(() => undefined);
+    await wait(t, 2400);
+    rec('flight', '다구간(2번째 항공편) 등록', (await count(t, 'flight-card')) === 2, `cards=${await count(t, 'flight-card')}`);
+    rec('flight', '카드에 도착 +1일 배지', (await count(t, 'flight-arr-next-day')) >= 1, '');
+    await goDay(t, 2);
+    rec('flight', '자정 도착 일정이 다음 날(Day 2)에', /나리타국제공항 도착/.test(await body(t)), '');
+    await goDay(t, 1);
+    await wait(t, 500);
+    await shot(t, '03_timeline');
+
     /* ── ④ 카톡용 일정 요약 복사 ───────────────────────── */
+    await openPlan(t, 'plan_v232_osaka');
     await t.getByTestId('plan-share').click({ timeout: 8000 }).catch(() => undefined);
     await wait(t, 900);
     const preview = await txt(t, 'summary-preview');
@@ -354,7 +463,7 @@ async function main() {
     rec('summary', '준비물 요약 포함', /🎒 준비물/.test(preview) && /여권/.test(preview), '');
     rec('summary', '민감정보(예약번호) 미포함', !preview.includes('ABC92K'), '');
     rec('summary', '민감정보(숙소 비번·와이파이·바우처) 미포함', !preview.includes('4829*') && !preview.includes('Namba_5G') && !preview.includes('VCH-7788-9911'), '');
-    await shot(t, '03_summary');
+    await shot(t, '04_summary');
 
     await t.getByTestId('summary-copy').click({ timeout: 8000 }).catch(() => undefined);
     await wait(t, 900);
@@ -379,7 +488,6 @@ async function main() {
     rec('dir', '카카오맵 link/to (현재 위치→장소)', /map\.kakao\.com\/link\/to\//.test(kakaoHref) && /37\.5445,127\.056/.test(kakaoHref), kakaoHref);
     rec('dir', '네이버지도 길찾기', /map\.naver\.com\/p\/directions\/-\/127\.056,37\.5445/.test(naverHref), naverHref);
     rec('dir', '구글맵 길찾기', /google\.com\/maps\/dir\/\?api=1/.test(googleHref) && /destination=37\.5445%2C127\.056/.test(googleHref), googleHref);
-    await shot(t, '04_directions_sheet');
     await t.keyboard.press('Escape').catch(() => undefined);
     await wait(t, 500);
 

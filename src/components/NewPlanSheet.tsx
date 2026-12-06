@@ -20,6 +20,7 @@ import { findAirport } from '../lib/airports';
 import { airportItemsForFlight, chronologicalDayOrder, toNewPlanItem } from '../lib/airports';
 import { FLIGHT_PRESETS, guessAirline } from '../lib/flights';
 import { FlightPicker, airportText } from './plan/FlightPicker';
+import { AirportField } from './plan/AirportField';
 import { isKoreanAirport } from '../lib/flightSearchCore';
 import type { LiveFlight } from '../lib/flightSearch';
 import { currencyForDestination } from '../lib/planCurrency';
@@ -861,6 +862,13 @@ export function NewPlanSheet({
                     onOriginChange={setPickFrom}
                     onDestinationChange={setPickTo}
                     onPick={pickFlight}
+                    onManualFill={(from, to) => {
+                      // 해외 출발↔해외 도착 — 고른 공항을 그대로 채우고 편명 칸으로 넘어간다.
+                      if (from) setFlDep(`${from} ${findAirport(from)?.name ?? ''}`.trim());
+                      if (to) setFlArr(`${to} ${findAirport(to)?.name ?? ''}`.trim());
+                      setPickFrom(from || pickFrom);
+                      setPickTo(to || pickTo);
+                    }}
                   />
                   <div className="flex gap-1.5">
                     <input
@@ -911,13 +919,12 @@ export function NewPlanSheet({
                     />
                   </div>
                   <div className="grid grid-cols-2 gap-2">
-                    <input
-                      className="input py-2.5 text-[12.5px]"
-                      placeholder={tr('출발 공항', 'Departure airport')}
+                    <AirportField
                       value={flDep}
-                      aria-label={tr('출발 공항', 'Departure airport')}
-                      data-testid="newplan-flight-dep"
-                      onChange={(e) => setFlDep(e.target.value)}
+                      onChange={setFlDep}
+                      label={tr('출발 공항', 'Departure airport')}
+                      placeholder={tr('출발 공항', 'Departure airport')}
+                      testid="newplan-flight-dep"
                     />
                     <input
                       type="time"
@@ -929,13 +936,12 @@ export function NewPlanSheet({
                     />
                   </div>
                   <div className="grid grid-cols-2 gap-2">
-                    <input
-                      className="input py-2.5 text-[12.5px]"
-                      placeholder={tr('도착 공항', 'Arrival airport')}
+                    <AirportField
                       value={flArr}
-                      aria-label={tr('도착 공항', 'Arrival airport')}
-                      data-testid="newplan-flight-arr"
-                      onChange={(e) => setFlArr(e.target.value)}
+                      onChange={setFlArr}
+                      label={tr('도착 공항', 'Arrival airport')}
+                      placeholder={tr('도착 공항', 'Arrival airport')}
+                      testid="newplan-flight-arr"
                     />
                     <input
                       type="time"
