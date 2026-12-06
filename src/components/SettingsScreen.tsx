@@ -640,32 +640,51 @@ export function SettingsScreen({
               'MoaPlan runs on the web. Add it to your home screen to open full screen like an app — no store install or fee.',
             )}
           </p>
-          <ol className="mt-3 space-y-2.5">
-            {(platform() === 'ios'
-              ? [
+          <div className="mt-3 space-y-3">
+            {(([
+              {
+                id: 'android',
+                title: tr('안드로이드 · Chrome', 'Android · Chrome'),
+                steps: [
+                  tr('Chrome 오른쪽 위 ⋮ 메뉴를 엽니다.', 'Open the ⋮ menu in Chrome.'),
+                  tr('‘앱 설치’ 또는 ‘홈 화면에 추가’를 고릅니다.', 'Choose “Install app” or “Add to Home screen”.'),
+                  tr('‘설치’를 누르면 다른 앱처럼 홈 화면에서 열립니다.', 'Tap “Install” to open it from your home screen.'),
+                ],
+              },
+              {
+                id: 'ios',
+                title: tr('아이폰 · Safari', 'iPhone · Safari'),
+                steps: [
                   tr('Safari로 이 페이지를 연 상태에서 아래 공유 버튼(□↑)을 누릅니다.', 'In Safari, tap the Share button (□↑).'),
                   tr('목록에서 ‘홈 화면에 추가’를 고릅니다.', 'Choose “Add to Home Screen”.'),
-                  tr('이름을 확인하고 ‘추가’를 누르면 홈 화면에 모아플랜 아이콘이 생깁니다.', 'Confirm the name and tap “Add”.'),
-                ]
-              : platform() === 'android'
-                ? [
-                    tr('Chrome 오른쪽 위 ⋮ 메뉴를 엽니다.', 'Open the ⋮ menu in Chrome.'),
-                    tr('‘앱 설치’ 또는 ‘홈 화면에 추가’를 고릅니다.', 'Choose “Install app” or “Add to Home screen”.'),
-                    tr('‘설치’를 누르면 다른 앱처럼 홈 화면에서 열립니다.', 'Tap “Install” to open it from your home screen.'),
-                  ]
-                : [
-                    tr('브라우저 주소창 옆 설치 아이콘 또는 메뉴의 ‘앱 설치’를 이용하세요.', 'Use the install icon in the address bar or “Install app” in the menu.'),
-                    tr('휴대폰에서는 Safari(아이폰)·Chrome(안드로이드)에서 추가하면 가장 깔끔합니다.', 'On phones, Safari (iPhone) or Chrome (Android) works best.'),
-                  ]
-            ).map((line, index) => (
-              <li key={index} className="flex gap-2.5 text-[13px] leading-relaxed text-ink">
-                <span className="mt-[1px] flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand-50 text-[11px] font-bold text-brand">
-                  {index + 1}
-                </span>
-                <span>{line}</span>
-              </li>
-            ))}
-          </ol>
+                  tr('이름을 확인하고 ‘추가’를 누르면 홈 화면에 아이콘이 생깁니다.', 'Confirm the name and tap “Add”.'),
+                ],
+              },
+            ] as { id: 'android' | 'ios'; title: string; steps: string[] }[]))
+              .sort((a: { id: string }, b: { id: string }) => (a.id === platform() ? -1 : b.id === platform() ? 1 : 0))
+              .map((group, groupIndex: number) => (
+                <div key={group.id} data-testid={`me-pwa-steps-${group.id}`}>
+                  <p className="text-[12px] font-bold text-ink-soft">
+                    {group.title}
+                    {groupIndex === 0 && platform() !== 'other' && (
+                      <span className="ml-1.5 rounded-full bg-brand-50 px-1.5 py-0.5 text-[9.5px] font-bold text-brand">
+                        {tr('지금 쓰는 기기', 'This device')}
+                      </span>
+                    )}
+                  </p>
+                  <ol className="mt-1.5 space-y-2">
+                    {group.steps.map((line, index) => (
+                      <li key={index} className="flex gap-2.5 text-[12.5px] leading-relaxed text-ink">
+                        <span className="mt-[1px] flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand-50 text-[11px] font-bold text-brand">
+                          {index + 1}
+                        </span>
+                        <span>{line}</span>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              ))}
+          </div>
           {installable && (
             <button
               type="button"

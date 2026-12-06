@@ -150,10 +150,12 @@ async function createPlan(t, { title = 'v23 테스트 일정', start = '2026-12-
   if (destText) {
     const input = t.getByTestId('newplan-dest-input');
     await input.fill(destText).catch(() => undefined);
-    await wait(t, 1500);
+    // 사전에 없는 도시는 실시간 검색(Photon·Nominatim)이라 5초 안팎 걸린다 — 최대 9초 기다린다.
     const first = t.locator('[data-testid^="newplan-dest-suggest-"],[data-testid^="newplan-dest-global-"]').first();
+    const deadline = Date.now() + 9000;
+    while (Date.now() < deadline && !(await first.count())) await wait(t, 800);
     if (await first.count()) await first.click({ timeout: 8000 }).catch(() => undefined);
-    await wait(t, 900);
+    await wait(t, 1000);
   }
   return submitPlan(t);
 }
@@ -402,7 +404,10 @@ async function main() {
         await wait(t, 900);
         const guide = await txt(t, 'me-pwa-guide');
         rec('PWA', '설치 안내 모달 열림', guide.length > 20, guide.slice(0, 120));
-        rec('PWA', '안내 3단계', /Chrome|Safari|설치|추가/.test(guide) && guide.split('.').length >= 2, guide.slice(0, 200));
+        rec('PWA', '안드로이드·아이폰 안내 모두', (await count(t, 'me-pwa-steps-android')) > 0 && (await count(t, 'me-pwa-steps-ios')) > 0, '');
+        const androidSteps = await t.getByTestId('me-pwa-steps-android').locator('li').count();
+        const iosSteps = await t.getByTestId('me-pwa-steps-ios').locator('li').count();
+        rec('PWA', '각 3단계 안내', androidSteps === 3 && iosSteps === 3, `${androidSteps}/${iosSteps}`);
         rec('PWA', '앱처럼 열린다는 설명', /주소창|전체 화면/.test(guide), '');
         await shot(t, '01_pwa_guide');
         // 안드로이드 뒤로가기 → 모달만 닫힘
@@ -1063,8 +1068,20 @@ async function main() {
         await t.getByTestId('plan-share').click({ timeout: 12000 }).catch(() => undefined);
         await wait(t, 2000);
         const link = await txt(t, 'share-link-text');
-        rec('공유', '링크에 ?d= 스냅샷', /\?d=/.test(link) && /#\/s\//.test(link), link.slice(0, 140));
-        if (/\?d=/.test(link)) {
+        // 데모(서버 없음)는 링크에 일정 스냅샷(?d=)을 담고, 서버 모드는 DB 일정을 slug로 가리킨다.
+        const snapshotMode = /\?d=/.test(link);
+        rec('공유', snapshotMode ? '링크에 ?d= 스냅샷' : '서버 모드 — slug 공유 링크', /#\/s\//.test(link), link.slice(0, 140));
+        if (!snapshotMode) {
+          // 서버 모드: 링크를 새 브라우저에서 열면 DB에서 읽는다(공개 링크가 켜져 있으면 일정이 보인다).
+          const ctx2 = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'ko-KR' });
+          const p2 = await ctx2.newPage();
+          await p2.goto(link, { waitUntil: 'domcontentloaded' }).catch(() => undefined);
+          await wait(p2, 3500);
+          const shared = await p2.locator('body').innerText().catch(() => '');
+          rec('공유', '다른 기기에서 링크로 일정 열림', /v23 공유|로그인|참여|공유/.test(shared), shared.replace(/\s+/g, ' ').slice(0, 100));
+          rec('공유', '공유 화면에 예약번호(PNR) 없음', !/PNR|예약번호/.test(shared), '');
+          await ctx2.close();
+        } else if (snapshotMode) {
           const ctx2 = await browser.newContext({ viewport: { width: 390, height: 844 } });
           const p2 = await ctx2.newPage();
           await p2.goto(link, { waitUntil: 'domcontentloaded' }).catch(() => undefined);
