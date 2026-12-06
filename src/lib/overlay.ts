@@ -94,6 +94,8 @@ export function registerOverlay(close: () => void): () => void {
     // 같은 커밋에서 다음 시트가 열릴 수 있으므로 한 틱 미뤄 확인한다.
     const timer = window.setTimeout(() => {
       if (handoff?.entry === entry) handoff = null;
+      // 미루는 사이 화면이 바뀌었으면(새 시트가 항목을 이어받았거나 라우트 이동) 건드리지 않는다.
+      if (stateToken() !== entry.token) return;
       suppress += 1;
       try {
         window.history.back();
