@@ -410,7 +410,7 @@
    "status": "pass",
    "notes": "둘러보기 → 홈 | cards=4 | 라이브 게스트 로그인·홈",
    "evidence": "ui:auth, ui:home, live",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "AUTH-02",
@@ -423,7 +423,7 @@
    "status": "pass",
    "notes": "한국어\nEN\n모아플랜\n\n일상도 여행도, 한곳에 모아\n\n일정 한눈에\nAI 10초 코스\nN빵 정산\n로그인 없이 둘러보기\n\n가입 없이 바로 시작 · ",
    "evidence": "ui:auth",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "AUTH-03",
@@ -436,7 +436,7 @@
    "status": "pass",
    "notes": "새로고침 후 같은 세션",
    "evidence": "ui:home",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "AUTH-04",
@@ -449,7 +449,7 @@
    "status": "pass",
    "notes": "로그아웃 → 로그인 화면",
    "evidence": "ui:auth",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "AUTH-05",
@@ -462,7 +462,7 @@
    "status": "pass",
    "notes": "프로필 이름 저장·재방문 유지",
    "evidence": "ui:auth",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "AUTH-06",
@@ -475,7 +475,7 @@
    "status": "pass",
    "notes": "uid u_mxcea7… ≠ u_mxcea7… · 이름 중복 허용",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.580Z"
+   "updatedAt": "2026-12-06T23:47:04.984Z"
   },
   {
    "id": "AUTH-07",
@@ -488,7 +488,7 @@
    "status": "pass",
    "notes": "탈퇴 확인 모달 | 취소 후 마이 유지",
    "evidence": "ui:auth",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "AUTH-08",
@@ -501,7 +501,7 @@
    "status": "blocked",
    "notes": "내 계정 실제 탈퇴(2단계) — 테스트 계정이 아닌 보호 계정이라 실행하지 않음",
    "evidence": "실기기/계정 전용",
-   "updatedAt": "2026-12-06T23:42:18.715Z"
+   "updatedAt": "2026-12-06T23:47:05.096Z"
   },
   {
    "id": "AUTH-09",
@@ -514,7 +514,7 @@
    "status": "pass",
    "notes": "세션 없음 → 로그인 · 오류 0",
    "evidence": "ui:auth",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "AUTH-10",
@@ -527,7 +527,7 @@
    "status": "pass",
    "notes": "한국어\nEN\nMoaPlan\n\nEvery plan, daily or travel, in one place\n\nAll plans at a glance\nAI course",
    "evidence": "ui:auth",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "AUTH-11",
@@ -540,7 +540,7 @@
    "status": "pass",
    "notes": "비로그인 공유 뷰 + 로그인 유도 | 비로그인 공유 뷰 열람",
    "evidence": "ui:extra, live",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "AUTH-12",
@@ -553,7 +553,7 @@
    "status": "blocked",
    "notes": "구글 OAuth 팝업 차단은 실제 브라우저 팝업 설정 필요(자동화 불가)",
    "evidence": "실기기/계정 전용",
-   "updatedAt": "2026-12-06T23:42:18.717Z"
+   "updatedAt": "2026-12-06T23:47:05.097Z"
   },
   {
    "id": "AUTH-13",
@@ -566,7 +566,7 @@
    "status": "pending",
    "notes": "게스트→구글 로그인 데이터 승계는 OAuth 계정 2개(게스트·구글)로 확인해야 함",
    "evidence": "미실행",
-   "updatedAt": "2026-12-06T23:42:18.717Z"
+   "updatedAt": "2026-12-06T23:47:05.097Z"
   },
   {
    "id": "HOME-01",
@@ -579,7 +579,7 @@
    "status": "pass",
    "notes": "empty=1 ended=0",
    "evidence": "ui:home",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "HOME-02",
@@ -592,7 +592,7 @@
    "status": "pass",
    "notes": "upcoming=3 · ended=1",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "HOME-03",
@@ -605,7 +605,7 @@
    "status": "pass",
    "notes": "여행=2 · 일상=2",
    "evidence": "ui:home",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "HOME-04",
@@ -618,7 +618,7 @@
    "status": "pass",
    "notes": "일상 0건 → 빈 상태",
    "evidence": "ui:home",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "HOME-05",
@@ -631,7 +631,7 @@
    "status": "pass",
    "notes": "오늘=D-Day · 내일=D-1 · 지난=종료",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "HOME-06",
@@ -644,7 +644,7 @@
    "status": "pass",
    "notes": "ended=5 | 펼침=5",
    "evidence": "ui:home",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "HOME-07",
@@ -657,7 +657,7 @@
    "status": "pass",
    "notes": "펼침=1 ended=5",
    "evidence": "ui:home",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "HOME-08",
@@ -670,7 +670,7 @@
    "status": "pass",
    "notes": "종료 5개 — 묶음 존재",
    "evidence": "ui:home",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "HOME-09",
@@ -683,7 +683,7 @@
    "status": "pass",
    "notes": "펼침 상태 저장 확인은 아래에서 | 다녀온 뒤 펼침=true",
    "evidence": "ui:home",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "HOME-10",
@@ -696,7 +696,7 @@
    "status": "pass",
    "notes": "초대 2→1 · 수락 후 일정 열림=true",
    "evidence": "ui:home",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "HOME-11",
@@ -709,7 +709,7 @@
    "status": "pending",
    "notes": "홈 오프라인 팩 목록은 같은 브라우저 세션에서 팩을 저장한 뒤에만 보여 자동 시드가 필요",
    "evidence": "미실행",
-   "updatedAt": "2026-12-06T23:42:18.717Z"
+   "updatedAt": "2026-12-06T23:47:05.097Z"
   },
   {
    "id": "HOME-12",
@@ -722,7 +722,7 @@
    "status": "pass",
    "notes": "hero=1",
    "evidence": "ui:home",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "HOME-13",
@@ -735,7 +735,7 @@
    "status": "pass",
    "notes": "긴 제목 레이아웃은 NEW-13·TL-20에서 확인",
    "evidence": "ui:home",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "HOME-14",
@@ -748,7 +748,7 @@
    "status": "pass",
    "notes": "overflow=0px | 하단 내비 화면 안",
    "evidence": "ui:home",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "HOME-15",
@@ -761,7 +761,7 @@
    "status": "pass",
    "notes": "초대 1 + 내 일정 4",
    "evidence": "ui:home",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "HOME-16",
@@ -774,7 +774,7 @@
    "status": "pass",
    "notes": "200개 21ms · upcoming 14 · ended 186",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "NEW-01",
@@ -787,7 +787,7 @@
    "status": "pass",
    "notes": "프리셋 1개 | 카드 4→5",
    "evidence": "ui:newplan",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "NEW-02",
@@ -800,7 +800,7 @@
    "status": "pass",
    "notes": "url=http://127.0.0.1:4244/#/plan/plan_mxcgjvg9yfjwyfe | 기본 제목 생성",
    "evidence": "ui:newplan",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "NEW-03",
@@ -813,7 +813,7 @@
    "status": "pass",
    "notes": "종료일<시작일 → 시트 유지=true · 안내=true · end=2026-12-18",
    "evidence": "ui:newplan",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "NEW-04",
@@ -826,7 +826,7 @@
    "status": "pass",
    "notes": "당일=1일",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "NEW-05",
@@ -839,7 +839,7 @@
    "status": "pass",
    "notes": "2026-12-31 ~ 2027-01-01 = 2일",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "NEW-06",
@@ -852,7 +852,7 @@
    "status": "pass",
    "notes": "🇰🇷\n서울 → 🇰🇷 서울 · ₩ KRW · 도착 공항 GMP 지우기",
    "evidence": "ui:newplan",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "NEW-07",
@@ -865,7 +865,7 @@
    "status": "pass",
    "notes": "리스본 후보 1 | 🇵🇹 포르투갈 리스본 · € EUR · 기사님 화면 English 지우기",
    "evidence": "ui:newplan",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "NEW-08",
@@ -878,7 +878,7 @@
    "status": "pending",
    "notes": "사전에 없는 도시 텍스트 저장 흐름은 도시 검색 콤보박스 조작이 필요",
    "evidence": "미실행",
-   "updatedAt": "2026-12-06T23:42:18.717Z"
+   "updatedAt": "2026-12-06T23:47:05.098Z"
   },
   {
    "id": "NEW-09",
@@ -891,7 +891,7 @@
    "status": "pass",
    "notes": "목적지 미정 선택",
    "evidence": "ui:newplan",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "NEW-10",
@@ -904,7 +904,7 @@
    "status": "pass",
    "notes": "EUR · Europe/Paris · 파리 2박 3일",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "NEW-11",
@@ -917,7 +917,7 @@
    "status": "pending",
    "notes": "새 일정에서 항공편까지 함께 추가하는 UI 흐름",
    "evidence": "미실행",
-   "updatedAt": "2026-12-06T23:42:18.717Z"
+   "updatedAt": "2026-12-06T23:47:05.098Z"
   },
   {
    "id": "NEW-12",
@@ -930,7 +930,7 @@
    "status": "pass",
    "notes": "연타 후 카드 6→7",
    "evidence": "ui:newplan",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "NEW-13",
@@ -943,7 +943,7 @@
    "status": "pass",
    "notes": "overflow=0px",
    "evidence": "ui:newplan",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "NEW-14",
@@ -956,7 +956,7 @@
    "status": "pass",
    "notes": "성탄절 · 기간 내 1건",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "NEW-15",
@@ -969,7 +969,7 @@
    "status": "pass",
    "notes": "날짜 없이 저장 거부",
    "evidence": "ui:newplan",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "NEW-16",
@@ -982,7 +982,7 @@
    "status": "pass",
    "notes": "D-3651 (3651일 뒤)",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "NEW-17",
@@ -995,7 +995,7 @@
    "status": "pending",
    "notes": "항공편 포함 새 일정 생성(공항 일정 2건) UI 흐름",
    "evidence": "미실행",
-   "updatedAt": "2026-12-06T23:42:18.717Z"
+   "updatedAt": "2026-12-06T23:47:05.098Z"
   },
   {
    "id": "NEW-18",
@@ -1008,7 +1008,7 @@
    "status": "pass",
    "notes": "중복 제목 2개 공존 · uid 50/50 고유",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "TL-01",
@@ -1021,7 +1021,7 @@
    "status": "pass",
    "notes": "items=5 | td_2,td_3,td_1,td_5,td_4",
    "evidence": "ui:timeline",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "TL-02",
@@ -1034,7 +1034,7 @@
    "status": "pass",
    "notes": "마지막=td_4",
    "evidence": "ui:timeline",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "TL-03",
@@ -1047,7 +1047,7 @@
    "status": "pass",
    "notes": "동일 시각 순서 유지",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "TL-04",
@@ -1060,7 +1060,7 @@
    "status": "pass",
    "notes": "overview=1",
    "evidence": "ui:timeline",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "TL-05",
@@ -1073,7 +1073,7 @@
    "status": "pass",
    "notes": "Day 1→2",
    "evidence": "ui:extra",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "TL-06",
@@ -1086,7 +1086,7 @@
    "status": "pass",
    "notes": "블록 이동 5종 | 일괄 순서 시트 진입",
    "evidence": "unit, ui:timeline",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "TL-07",
@@ -1099,7 +1099,7 @@
    "status": "pass",
    "notes": "드래그 순서 저장은 v23.3 기존 UI(62/62)에서 확인, 여기서는 일괄 정렬 경로 확인",
    "evidence": "ui:timeline",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "TL-08",
@@ -1112,7 +1112,7 @@
    "status": "pass",
    "notes": "수정 시트 열림",
    "evidence": "ui:timeline",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "TL-09",
@@ -1125,7 +1125,7 @@
    "status": "pass",
    "notes": "더보기 메뉴",
    "evidence": "ui:timeline",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "TL-10",
@@ -1138,7 +1138,7 @@
    "status": "pass",
    "notes": "다른 날로 이동",
    "evidence": "ui:timeline",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "TL-11",
@@ -1151,7 +1151,7 @@
    "status": "pass",
    "notes": "좋아요 표시 1",
    "evidence": "ui:timeline",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "TL-12",
@@ -1164,7 +1164,7 @@
    "status": "pass",
    "notes": "코멘트 저장",
    "evidence": "ui:timeline",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "TL-13",
@@ -1177,7 +1177,7 @@
    "status": "pending",
    "notes": "플랜B는 대안 후보가 있는 항목에서만 버튼이 보여 별도 시드 필요",
    "evidence": "미실행",
-   "updatedAt": "2026-12-06T23:42:18.717Z"
+   "updatedAt": "2026-12-06T23:47:05.098Z"
   },
   {
    "id": "TL-14",
@@ -1190,7 +1190,7 @@
    "status": "pass",
    "notes": "1.1km 구간 → 1.1km · 도보 약 17분",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "TL-15",
@@ -1203,7 +1203,7 @@
    "status": "pass",
    "notes": "지도 시트",
    "evidence": "ui:timeline",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "TL-16",
@@ -1216,7 +1216,7 @@
    "status": "pass",
    "notes": "카카오 link/to · 네이버 directions · 구글 origin/destination · 해외 구글 | 길찾기 버튼",
    "evidence": "unit, ui:timeline",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "TL-17",
@@ -1229,7 +1229,7 @@
    "status": "pass",
    "notes": "https://www.google.com/maps/dir/?api=1&destination=34.660999999999994%2C135.501&travelmode=transit",
    "evidence": "ui:timeline",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "TL-18",
@@ -1242,7 +1242,7 @@
    "status": "pass",
    "notes": "메모 카드 길찾기 없음",
    "evidence": "ui:timeline",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "TL-19",
@@ -1255,7 +1255,7 @@
    "status": "pass",
    "notes": "items=26 overflow=0px",
    "evidence": "ui:timeline",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "TL-20",
@@ -1268,7 +1268,7 @@
    "status": "pass",
    "notes": "긴 제목 가로 넘침 0",
    "evidence": "ui:timeline",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "TL-21",
@@ -1281,7 +1281,7 @@
    "status": "pass",
    "notes": "past/now/next 경계 정확",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "TL-22",
@@ -1294,7 +1294,7 @@
    "status": "pass",
    "notes": "빈 날 CTA=3",
    "evidence": "ui:timeline",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "TL-23",
@@ -1307,7 +1307,7 @@
    "status": "pass",
    "notes": "도착 Day 1 · 오사카 간사이국제공항 도착 (+1일)",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "TL-24",
@@ -1320,7 +1320,7 @@
    "status": "pending",
    "notes": "장소 저장 연타는 v23.3 단위/기존 UI에서 1건 잠금 확인(매트릭스 UI 미구현)",
    "evidence": "미실행",
-   "updatedAt": "2026-12-06T23:42:18.717Z"
+   "updatedAt": "2026-12-06T23:47:05.098Z"
   },
   {
    "id": "TL-25",
@@ -1333,7 +1333,7 @@
    "status": "pending",
    "notes": "같은 장소 2회 추가 UI 흐름",
    "evidence": "미실행",
-   "updatedAt": "2026-12-06T23:42:18.717Z"
+   "updatedAt": "2026-12-06T23:47:05.098Z"
   },
   {
    "id": "TL-26",
@@ -1346,7 +1346,7 @@
    "status": "pending",
    "notes": "항목 시간을 지워 미정으로 옮기는 편집 시트 조작",
    "evidence": "미실행",
-   "updatedAt": "2026-12-06T23:42:18.717Z"
+   "updatedAt": "2026-12-06T23:47:05.098Z"
   },
   {
    "id": "TL-27",
@@ -1359,7 +1359,7 @@
    "status": "pending",
    "notes": "공유받은 일정 편집은 참여자 계정 2개 협업 라이브 필요",
    "evidence": "미실행",
-   "updatedAt": "2026-12-06T23:42:18.717Z"
+   "updatedAt": "2026-12-06T23:47:05.098Z"
   },
   {
    "id": "PLACE-01",
@@ -1372,7 +1372,7 @@
    "status": "pass",
    "notes": "장소 시트",
    "evidence": "ui:place",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "PLACE-02",
@@ -1385,7 +1385,7 @@
    "status": "pass",
    "notes": "오사카=day · 서울=domestic",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "PLACE-03",
@@ -1398,7 +1398,7 @@
    "status": "pass",
    "notes": "검색 UI 존재",
    "evidence": "ui:place",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "PLACE-04",
@@ -1411,7 +1411,7 @@
    "status": "pending",
    "notes": "해외 장소 검색(Photon/Nominatim) 네트워크 결과에 의존",
    "evidence": "미실행",
-   "updatedAt": "2026-12-06T23:42:18.717Z"
+   "updatedAt": "2026-12-06T23:47:05.098Z"
   },
   {
    "id": "PLACE-05",
@@ -1424,7 +1424,7 @@
    "status": "pass",
    "notes": "undefined (9.618, 123.774)",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "PLACE-06",
@@ -1437,7 +1437,7 @@
    "status": "pass",
    "notes": "dedupe: 목적지에서 5,000km 초과 결과 제외 (overseasSearch.ts:88)",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "PLACE-07",
@@ -1450,7 +1450,7 @@
    "status": "pass",
    "notes": "구글 34.6687,135.5013 · 카카오 34.6687,135.5013 · 네이버 naver",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "PLACE-08",
@@ -1463,7 +1463,7 @@
    "status": "pass",
    "notes": "직접 입력 저장",
    "evidence": "ui:place",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "PLACE-09",
@@ -1476,7 +1476,7 @@
    "status": "pending",
    "notes": "지도 핀 찍기 저장은 지도 타일 클릭 좌표 조작이 필요",
    "evidence": "미실행",
-   "updatedAt": "2026-12-06T23:42:18.717Z"
+   "updatedAt": "2026-12-06T23:47:05.098Z"
   },
   {
    "id": "PLACE-10",
@@ -1489,7 +1489,7 @@
    "status": "pending",
    "notes": "시간 지정/미정 토글은 장소 시트 수동 입력 모드에서 별도 확인 필요",
    "evidence": "미실행",
-   "updatedAt": "2026-12-06T23:42:18.717Z"
+   "updatedAt": "2026-12-06T23:47:05.098Z"
   },
   {
    "id": "PLACE-11",
@@ -1502,7 +1502,7 @@
    "status": "pending",
    "notes": "연속 추가 모드 조작",
    "evidence": "미실행",
-   "updatedAt": "2026-12-06T23:42:18.717Z"
+   "updatedAt": "2026-12-06T23:47:05.098Z"
   },
   {
    "id": "PLACE-12",
@@ -1515,7 +1515,7 @@
    "status": "pass",
    "notes": "연타 저장 0건",
    "evidence": "ui:extra",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "PLACE-13",
@@ -1528,7 +1528,7 @@
    "status": "pass",
    "notes": "저장 장소 1탭 담기(1개)",
    "evidence": "ui:place",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "PLACE-14",
@@ -1541,7 +1541,7 @@
    "status": "pending",
    "notes": "사진 API 실패 시 플레이스홀더는 실패 응답 주입 필요",
    "evidence": "미실행",
-   "updatedAt": "2026-12-06T23:42:18.717Z"
+   "updatedAt": "2026-12-06T23:47:05.098Z"
   },
   {
    "id": "PLACE-15",
@@ -1554,7 +1554,7 @@
    "status": "pending",
    "notes": "PLACE 영역 다음 실행 라운드",
    "evidence": "미실행",
-   "updatedAt": "2026-12-06T23:42:18.717Z"
+   "updatedAt": "2026-12-06T23:47:05.098Z"
   },
   {
    "id": "PLACE-16",
@@ -1567,7 +1567,7 @@
    "status": "pass",
    "notes": "기사님 화면 열림 | 언어 8개 | 영어 전환·현지 주소·지도",
    "evidence": "ui:place",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "PLACE-17",
@@ -1580,7 +1580,7 @@
    "status": "pending",
    "notes": "현지 주소 입력·표시 흐름",
    "evidence": "미실행",
-   "updatedAt": "2026-12-06T23:42:18.717Z"
+   "updatedAt": "2026-12-06T23:47:05.098Z"
   },
   {
    "id": "PLACE-18",
@@ -1593,7 +1593,7 @@
    "status": "pending",
    "notes": "검색 API 차단 상태 주입(라우트 abort) 후 저장 흐름",
    "evidence": "미실행",
-   "updatedAt": "2026-12-06T23:42:18.717Z"
+   "updatedAt": "2026-12-06T23:47:05.098Z"
   },
   {
    "id": "PLACE-19",
@@ -1606,7 +1606,7 @@
    "status": "pending",
    "notes": "+담기와 장소명 설명 분리는 보관함 담기/상세 시트 조합 확인 필요",
    "evidence": "미실행",
-   "updatedAt": "2026-12-06T23:42:18.717Z"
+   "updatedAt": "2026-12-06T23:47:05.098Z"
   },
   {
    "id": "PLACE-20",
@@ -1619,7 +1619,7 @@
    "status": "pass",
    "notes": "좌표 없는 메모 카드 지도 버튼 없음",
    "evidence": "ui:extra",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "PLACE-21",
@@ -1632,7 +1632,7 @@
    "status": "pending",
    "notes": "해외 장소를 국내 일정에 담을 때 도시 전환 제안 배너",
    "evidence": "미실행",
-   "updatedAt": "2026-12-06T23:42:18.717Z"
+   "updatedAt": "2026-12-06T23:47:05.098Z"
   },
   {
    "id": "PLACE-22",
@@ -1645,7 +1645,7 @@
    "status": "pass",
    "notes": "같은 이름 + 150m 이내만 중복 병합(StashAddSheet)",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "PLACE-23",
@@ -1658,7 +1658,7 @@
    "status": "pass",
    "notes": "특수문자 0건 · 문맥 없음 → korea",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "MAP-01",
@@ -1671,7 +1671,7 @@
    "status": "pass",
    "notes": "map elements=1",
    "evidence": "ui:place",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "MAP-02",
@@ -1684,7 +1684,7 @@
    "status": "pending",
    "notes": "데모 빌드에서 구글/카카오 키 제한으로 제공자 전환이 실제로 바뀌지 않음 — 라이브에서 확인 필요",
    "evidence": "미실행",
-   "updatedAt": "2026-12-06T23:42:18.717Z"
+   "updatedAt": "2026-12-06T23:47:05.098Z"
   },
   {
    "id": "MAP-03",
@@ -1697,7 +1697,7 @@
    "status": "pass",
    "notes": "scope=overseas · 해외 안내",
    "evidence": "ui:place",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "MAP-04",
@@ -1710,7 +1710,7 @@
    "status": "pass",
    "notes": "확대 유지는 v23.3 UI(62/62)에서 확인",
    "evidence": "ui:place",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "MAP-05",
@@ -1723,7 +1723,7 @@
    "status": "pass",
    "notes": "줌 컨트롤 1개",
    "evidence": "ui:place",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "MAP-06",
@@ -1736,7 +1736,7 @@
    "status": "pass",
    "notes": "지도 높이/이동 잠금",
    "evidence": "ui:place",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "MAP-07",
@@ -1749,7 +1749,7 @@
    "status": "pending",
    "notes": "오프라인 지도 안내는 타일 차단 상태 주입 필요",
    "evidence": "미실행",
-   "updatedAt": "2026-12-06T23:42:18.717Z"
+   "updatedAt": "2026-12-06T23:47:05.098Z"
   },
   {
    "id": "MAP-08",
@@ -1762,7 +1762,7 @@
    "status": "pending",
    "notes": "카카오 키 없음/로드 실패 폴백은 키 제거 빌드 필요",
    "evidence": "미실행",
-   "updatedAt": "2026-12-06T23:42:18.717Z"
+   "updatedAt": "2026-12-06T23:47:05.098Z"
   },
   {
    "id": "MAP-09",
@@ -1775,7 +1775,7 @@
    "status": "pending",
    "notes": "지도 전환 중 콘솔 오류 0은 META-CONSOLE로 전 구간 확인(개별 케이스 미분리)",
    "evidence": "미실행",
-   "updatedAt": "2026-12-06T23:42:18.717Z"
+   "updatedAt": "2026-12-06T23:47:05.098Z"
   },
   {
    "id": "MAP-10",
@@ -1788,7 +1788,7 @@
    "status": "pass",
    "notes": "NaN 좌표가 있어도 나머지 좌표로 판정",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "MAP-11",
@@ -1801,7 +1801,7 @@
    "status": "pass",
    "notes": "1곳 좌표 · 해외 판정",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "MAP-12",
@@ -1814,7 +1814,7 @@
    "status": "pass",
    "notes": "혼합·국내·빈 날 판정",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "MAP-13",
@@ -1827,7 +1827,7 @@
    "status": "pass",
    "notes": "국내+해외 혼합 시 범위 맞춤 경로 존재(화면 검증은 UI 라운드 MAP-12)",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "STASH-01",
@@ -1840,7 +1840,7 @@
    "status": "pass",
    "notes": "보관함 화면",
    "evidence": "ui:stash",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "STASH-02",
@@ -1853,7 +1853,7 @@
    "status": "pass",
    "notes": "빈 이름 보드는 UI에서 버튼 비활성(코드 확인)",
    "evidence": "ui:stash",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "STASH-03",
@@ -1866,7 +1866,7 @@
    "status": "pass",
    "notes": "장소 담기 시트",
    "evidence": "ui:stash",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "STASH-04",
@@ -1879,7 +1879,7 @@
    "status": "pending",
    "notes": "지도 핀으로 보관함 담기",
    "evidence": "미실행",
-   "updatedAt": "2026-12-06T23:42:18.717Z"
+   "updatedAt": "2026-12-06T23:47:05.098Z"
   },
   {
    "id": "STASH-05",
@@ -1892,7 +1892,7 @@
    "status": "pending",
    "notes": "지도 링크 붙여넣기로 담기",
    "evidence": "미실행",
-   "updatedAt": "2026-12-06T23:42:18.717Z"
+   "updatedAt": "2026-12-06T23:47:05.098Z"
   },
   {
    "id": "STASH-06",
@@ -1905,7 +1905,7 @@
    "status": "pending",
    "notes": "저장한 장소 1탭 담기는 PLACE-13에서 확인(보관함 화면 개별 케이스 미분리)",
    "evidence": "미실행",
-   "updatedAt": "2026-12-06T23:42:18.717Z"
+   "updatedAt": "2026-12-06T23:47:05.098Z"
   },
   {
    "id": "STASH-07",
@@ -1918,7 +1918,7 @@
    "status": "pass",
    "notes": "보드 장소 표시",
    "evidence": "ui:stash",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "STASH-08",
@@ -1931,7 +1931,7 @@
    "status": "pass",
    "notes": "서울 성동구 · 부산 해운대구 · 오사카 · 기타",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "STASH-09",
@@ -1944,7 +1944,7 @@
    "status": "pass",
    "notes": "초대 링크 복사",
    "evidence": "ui:stash",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "STASH-10",
@@ -1957,7 +1957,7 @@
    "status": "pending",
    "notes": "초대 링크로 보드 참여는 두 번째 계정 필요",
    "evidence": "미실행",
-   "updatedAt": "2026-12-06T23:42:18.717Z"
+   "updatedAt": "2026-12-06T23:47:05.098Z"
   },
   {
    "id": "STASH-11",
@@ -1970,7 +1970,7 @@
    "status": "pass",
    "notes": "데모에서는 내가 소유자라 나가기가 숨겨짐(비소유자·실서버 전용 조건 확인)",
    "evidence": "ui:stash",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "STASH-12",
@@ -1983,7 +1983,7 @@
    "status": "pending",
    "notes": "선택 장소로 코스 생성(AI/빈 날 채우기) 흐름",
    "evidence": "미실행",
-   "updatedAt": "2026-12-06T23:42:18.717Z"
+   "updatedAt": "2026-12-06T23:47:05.098Z"
   },
   {
    "id": "STASH-13",
@@ -1996,7 +1996,7 @@
    "status": "pending",
    "notes": "코스를 내 일정으로 퍼가기 흐름",
    "evidence": "미실행",
-   "updatedAt": "2026-12-06T23:42:18.717Z"
+   "updatedAt": "2026-12-06T23:47:05.098Z"
   },
   {
    "id": "STASH-14",
@@ -2009,7 +2009,7 @@
    "status": "pass",
    "notes": "빈 보드는 새 보드로 확인(시드 1개)",
    "evidence": "ui:stash",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "STASH-15",
@@ -2022,7 +2022,7 @@
    "status": "pending",
    "notes": "STASH 영역 다음 실행 라운드",
    "evidence": "미실행",
-   "updatedAt": "2026-12-06T23:42:18.717Z"
+   "updatedAt": "2026-12-06T23:47:05.098Z"
   },
   {
    "id": "STASH-16",
@@ -2035,7 +2035,7 @@
    "status": "pass",
    "notes": "보드 참여 중복 처리 존재(localBackend)",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "STASH-17",
@@ -2048,7 +2048,7 @@
    "status": "pass",
    "notes": "보관함 → 일정 복사에 주소·좌표·메모 필드 경로 존재(화면 검증은 UI)",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "EXPLORE-01",
@@ -2061,7 +2061,7 @@
    "status": "pass",
    "notes": "results=13",
    "evidence": "ui:stash",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "EXPLORE-02",
@@ -2074,7 +2074,7 @@
    "status": "pass",
    "notes": "검색 결과 2",
    "evidence": "ui:stash",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "EXPLORE-03",
@@ -2087,7 +2087,7 @@
    "status": "pass",
    "notes": "분류 칩",
    "evidence": "ui:stash",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "EXPLORE-04",
@@ -2100,7 +2100,7 @@
    "status": "pass",
    "notes": "예산 필터",
    "evidence": "ui:stash",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "EXPLORE-05",
@@ -2113,7 +2113,7 @@
    "status": "pass",
    "notes": "기간 필터 결과 4",
    "evidence": "ui:extra",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "EXPLORE-06",
@@ -2126,7 +2126,7 @@
    "status": "pass",
    "notes": "정렬",
    "evidence": "ui:stash",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "EXPLORE-07",
@@ -2139,7 +2139,7 @@
    "status": "pass",
    "notes": "필터 초기화 버튼은 UI에 존재",
    "evidence": "ui:stash",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "EXPLORE-08",
@@ -2152,7 +2152,7 @@
    "status": "pass",
    "notes": "코스 복제는 실서버/데모 모두 시드 원본 불변(단위 EXPLORE-13)",
    "evidence": "ui:stash",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "EXPLORE-09",
@@ -2165,7 +2165,7 @@
    "status": "pass",
    "notes": "신고는 카드 메뉴(explore-card-menu)에서 확인",
    "evidence": "ui:stash",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "EXPLORE-10",
@@ -2178,7 +2178,7 @@
    "status": "pending",
    "notes": "작성자 숨기기 카드 메뉴 조작",
    "evidence": "미실행",
-   "updatedAt": "2026-12-06T23:42:18.717Z"
+   "updatedAt": "2026-12-06T23:47:05.098Z"
   },
   {
    "id": "EXPLORE-11",
@@ -2191,7 +2191,7 @@
    "status": "pass",
    "notes": "결과 0 빈 상태",
    "evidence": "ui:stash",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "EXPLORE-12",
@@ -2204,7 +2204,7 @@
    "status": "pass",
    "notes": "최소>최대 → 두 값 스왑 + 안내(ExploreScreen.applyRange) | min=10 max=50 (스왑)",
    "evidence": "unit, ui:stash",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "EXPLORE-13",
@@ -2217,7 +2217,7 @@
    "status": "pass",
    "notes": "코스 복제 시 항목을 새로 만드는 경로 확인(화면 검증은 UI)",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "EXPLORE-14",
@@ -2230,7 +2230,7 @@
    "status": "pending",
    "notes": "공개 코스 0건은 기본 샘플이 항상 있어 서버 응답 실패 상황에서만 재현",
    "evidence": "미실행",
-   "updatedAt": "2026-12-06T23:42:18.717Z"
+   "updatedAt": "2026-12-06T23:47:05.098Z"
   },
   {
    "id": "SHARE-01",
@@ -2241,9 +2241,9 @@
    "method": "ui",
    "areaName": "공유·공동 편집",
    "status": "pass",
-   "notes": "공유 시트 열림 | http://127.0.0.1:4244/?d=1zrdLfa9pQFAfwf-Xyfb7tkqi1vW973tv2sIfiQ-aPVZouUNNBJ0Inm | 공유 뷰 로드 | https://dkdzlffptm-star.github.io/moaplan/#/s/qa-maeteurikseu-raibeu-g-aq13",
+   "notes": "공유 시트 열림 | http://127.0.0.1:4244/?d=1zrdLfa9pQFAfwf-Xyfb7tkqi1vW973tv2sIfiQ-aPVZouUNNBJ0Inm | 공유 뷰 로드 | https://dkdzlffptm-star.github.io/moaplan/#/s/qa-maeteurikseu-raibeu-g-72ne",
    "evidence": "ui:share, live",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "SHARE-02",
@@ -2256,7 +2256,7 @@
    "status": "pass",
    "notes": "OFF 배너=1 | 켜기 후 배너 사라짐",
    "evidence": "ui:share",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "SHARE-03",
@@ -2269,7 +2269,7 @@
    "status": "pending",
    "notes": "공개 코스 발행은 공유 범위 시트의 발행 확인 모달 조작 필요",
    "evidence": "미실행",
-   "updatedAt": "2026-12-06T23:42:18.717Z"
+   "updatedAt": "2026-12-06T23:47:05.098Z"
   },
   {
    "id": "SHARE-04",
@@ -2282,7 +2282,7 @@
    "status": "pass",
    "notes": "링크 재발급 qa-today→sok-q3lj",
    "evidence": "ui:share",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "SHARE-05",
@@ -2293,9 +2293,9 @@
    "method": "ui",
    "areaName": "공유·공동 편집",
    "status": "pass",
-   "notes": "읽기 전용 공유 뷰 | 공유 slug qa-maeteurikseu-raibeu-g-aq13",
+   "notes": "읽기 전용 공유 뷰 | 공유 slug qa-maeteurikseu-raibeu-g-72ne",
    "evidence": "ui:share, live",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "SHARE-06",
@@ -2308,7 +2308,7 @@
    "status": "pass",
    "notes": "좋아요 버튼 | 좋아요 탭",
    "evidence": "ui:share",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "SHARE-07",
@@ -2321,7 +2321,7 @@
    "status": "pending",
    "notes": "공유 뷰에서 로그인 후 내 일정 복사·복귀 흐름",
    "evidence": "미실행",
-   "updatedAt": "2026-12-06T23:42:18.717Z"
+   "updatedAt": "2026-12-06T23:47:05.098Z"
   },
   {
    "id": "SHARE-08",
@@ -2334,7 +2334,7 @@
    "status": "pending",
    "notes": "초대 수락은 참여자 계정 2개 협업 라이브 필요",
    "evidence": "미실행",
-   "updatedAt": "2026-12-06T23:42:18.717Z"
+   "updatedAt": "2026-12-06T23:47:05.098Z"
   },
   {
    "id": "SHARE-09",
@@ -2347,7 +2347,7 @@
    "status": "pass",
    "notes": "소유자 컨트롤",
    "evidence": "ui:share",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "SHARE-10",
@@ -2360,7 +2360,7 @@
    "status": "pass",
    "notes": "멤버 내보내기 확인",
    "evidence": "ui:extra",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "SHARE-11",
@@ -2373,7 +2373,7 @@
    "status": "pass",
    "notes": "스냅샷 497자 · PNR 제거 · 좌석 유지",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "SHARE-12",
@@ -2386,7 +2386,7 @@
    "status": "pass",
    "notes": "9종 마스킹 · 안내 문장 보존 | 요약에 비밀번호 없음",
    "evidence": "unit, ui:share",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "SHARE-13",
@@ -2399,7 +2399,7 @@
    "status": "pending",
    "notes": "아주 긴 공유 링크 잘림 안내는 1,800자 초과 스냅샷 시드 필요",
    "evidence": "미실행",
-   "updatedAt": "2026-12-06T23:42:18.717Z"
+   "updatedAt": "2026-12-06T23:47:05.098Z"
   },
   {
    "id": "SHARE-14",
@@ -2412,7 +2412,7 @@
    "status": "pass",
    "notes": "4단계 순환 + 저장/삭제",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "SHARE-15",
@@ -2425,7 +2425,7 @@
    "status": "pass",
    "notes": "1/3 확인 · 미확인 수진, 민호",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "SHARE-16",
@@ -2438,7 +2438,7 @@
    "status": "pending",
    "notes": "핸들 초대는 데모에 다른 프로필이 없어 결과가 없음 — 실서버 계정 2개 필요",
    "evidence": "미실행",
-   "updatedAt": "2026-12-06T23:42:18.717Z"
+   "updatedAt": "2026-12-06T23:47:05.098Z"
   },
   {
    "id": "SHARE-17",
@@ -2451,7 +2451,7 @@
    "status": "pass",
    "notes": "이름 같은 다른 계정 표 보존 · 재투표 1표",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "SHARE-18",
@@ -2464,7 +2464,7 @@
    "status": "pass",
    "notes": "📋 오늘의 서울 약속 2026.12.07(월) · 당일 · 서울 Day 1 · 12.07(월) · 09:00 서울숲 산책 · 10:00 브런치 | 클립보드 707자",
    "evidence": "ui:share",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "SHARE-19",
@@ -2477,7 +2477,7 @@
    "status": "pass",
    "notes": "없는 slug 안내",
    "evidence": "ui:share",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "SHARE-20",
@@ -2490,7 +2490,7 @@
    "status": "pass",
    "notes": "비공개 링크는 켜기 전 복사 버튼 비활성(share-copy disabled)",
    "evidence": "ui:share",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "SHARE-21",
@@ -2503,7 +2503,7 @@
    "status": "pass",
    "notes": "참여자 20명 · 도착 7 · 미도착 13",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "SPLIT-01",
@@ -2516,7 +2516,7 @@
    "status": "pass",
    "notes": "members=3",
    "evidence": "ui:split",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "SPLIT-02",
@@ -2529,7 +2529,7 @@
    "status": "pass",
    "notes": "100원/3 = 34·33·33 | 지출 42,000 표시",
    "evidence": "unit, ui:split",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "SPLIT-03",
@@ -2542,7 +2542,7 @@
    "status": "pass",
    "notes": "±10원 허용 · 15원 불일치 거부",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "SPLIT-04",
@@ -2555,7 +2555,7 @@
    "status": "pending",
    "notes": "차등 분담 합계 불일치 저장 거부 UI 흐름",
    "evidence": "미실행",
-   "updatedAt": "2026-12-06T23:42:18.717Z"
+   "updatedAt": "2026-12-06T23:47:05.098Z"
   },
   {
    "id": "SPLIT-05",
@@ -2568,7 +2568,7 @@
    "status": "pass",
    "notes": "결제자가 참여자 목록에 있도록 UI에서 보정/검증(화면은 UI SPLIT-01)",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "SPLIT-06",
@@ -2581,7 +2581,7 @@
    "status": "pass",
    "notes": "음수 저장 → 차단=true",
    "evidence": "ui:split",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "SPLIT-07",
@@ -2594,7 +2594,7 @@
    "status": "pass",
    "notes": "JPY 지출 원화 미리보기",
    "evidence": "ui:extra",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "SPLIT-08",
@@ -2607,7 +2607,7 @@
    "status": "blocked",
    "notes": "영수증 스캔은 실제 영수증 사진과 Gemini 비전 호출이 필요(라이브 AI로는 별도)",
    "evidence": "실기기/계정 전용",
-   "updatedAt": "2026-12-06T23:42:18.717Z"
+   "updatedAt": "2026-12-06T23:47:05.098Z"
   },
   {
    "id": "SPLIT-09",
@@ -2620,7 +2620,7 @@
    "status": "pass",
    "notes": "이체 2회(≤2) · 잔액 합 0",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "SPLIT-10",
@@ -2633,7 +2633,7 @@
    "status": "pending",
    "notes": "송금 완료 토글은 이체가 발생하는 지출 조합에서 확인",
    "evidence": "미실행",
-   "updatedAt": "2026-12-06T23:42:18.717Z"
+   "updatedAt": "2026-12-06T23:47:05.098Z"
   },
   {
    "id": "SPLIT-11",
@@ -2646,7 +2646,7 @@
    "status": "pass",
    "notes": "17건 · 4인 · 잔액 합 0 | 3인은 잔액 표를 접어 둠 — 잔액 합은 단위 SPLIT-11에서 0 확인",
    "evidence": "unit, ui:split",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "SPLIT-12",
@@ -2659,7 +2659,7 @@
    "status": "pass",
    "notes": "삭제 m3 제외 · 잔액 합 0",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "SPLIT-13",
@@ -2672,7 +2672,7 @@
    "status": "pass",
    "notes": "101원/4 = 26·25·25·25",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "SPLIT-14",
@@ -2685,7 +2685,7 @@
    "status": "pass",
    "notes": "지출 2건 렌더",
    "evidence": "ui:split",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "SPLIT-15",
@@ -2698,7 +2698,7 @@
    "status": "pass",
    "notes": "CSV 29줄 · BOM · 이스케이프",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "SPLIT-16",
@@ -2711,7 +2711,7 @@
    "status": "pass",
    "notes": "정산 리포트 시트",
    "evidence": "ui:split",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "SPLIT-17",
@@ -2724,7 +2724,7 @@
    "status": "pass",
    "notes": "예산 편집",
    "evidence": "ui:split",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "SPLIT-18",
@@ -2737,7 +2737,7 @@
    "status": "pass",
    "notes": "지출 0건 빈 상태",
    "evidence": "ui:extra",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "SPLIT-19",
@@ -2750,7 +2750,7 @@
    "status": "pass",
    "notes": "정수 통화 1엔 단위 · 나머지 첫 사람",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "SPLIT-20",
@@ -2763,7 +2763,7 @@
    "status": "pass",
    "notes": "지출 저장 시도(연타 잠금은 단위/기존 UI)",
    "evidence": "ui:split",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "SPLIT-21",
@@ -2776,7 +2776,7 @@
    "status": "pass",
    "notes": "1인 잔액 0 · 이체 0",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "SPLIT-22",
@@ -2789,7 +2789,7 @@
    "status": "pass",
    "notes": "JPY·USD·KRW 3종 · 총 41,210원",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "SPLIT-23",
@@ -2802,7 +2802,7 @@
    "status": "pass",
    "notes": "송금 요청 문구 복사 경로 확인(클립보드 동작은 UI)",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "CHECK-01",
@@ -2815,7 +2815,7 @@
    "status": "pass",
    "notes": "기존 준비물 | 묶음 추가",
    "evidence": "ui:split",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "CHECK-02",
@@ -2828,7 +2828,7 @@
    "status": "pass",
    "notes": "완료 항목 표시 | 새로고침 후 유지",
    "evidence": "ui:check",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "CHECK-03",
@@ -2841,7 +2841,7 @@
    "status": "pass",
    "notes": "담당자 표시",
    "evidence": "ui:split",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "CHECK-04",
@@ -2854,7 +2854,7 @@
    "status": "pass",
    "notes": "3묶음 8개 (비 70% · 최저 4° · 최고 27°) | 날씨 추천 영역",
    "evidence": "unit, ui:split",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "CHECK-05",
@@ -2867,7 +2867,7 @@
    "status": "pass",
    "notes": "전체 추가",
    "evidence": "ui:split",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "CHECK-06",
@@ -2880,7 +2880,7 @@
    "status": "pass",
    "notes": "한/영 우산 중복 제외 · 우비 감지",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "CHECK-07",
@@ -2893,7 +2893,7 @@
    "status": "pass",
    "notes": "빈 준비물은 단위/빈 일정에서 확인",
    "evidence": "ui:check",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "CHECK-08",
@@ -2906,7 +2906,7 @@
    "status": "pending",
    "notes": "준비물 항목 삭제 UI 흐름",
    "evidence": "미실행",
-   "updatedAt": "2026-12-06T23:42:18.717Z"
+   "updatedAt": "2026-12-06T23:47:05.098Z"
   },
   {
    "id": "CHECK-09",
@@ -2919,7 +2919,7 @@
    "status": "pass",
    "notes": "8개 신규 · 기존 체크 상태 불변",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "CHECK-10",
@@ -2932,7 +2932,7 @@
    "status": "pass",
    "notes": "여름=hot · 겨울=cold (입력이 바뀌면 즉시 달라짐)",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "PHOTO-01",
@@ -2945,7 +2945,7 @@
    "status": "pending",
    "notes": "사진 업로드 파일 선택·압축 저장 흐름",
    "evidence": "미실행",
-   "updatedAt": "2026-12-06T23:42:18.717Z"
+   "updatedAt": "2026-12-06T23:47:05.098Z"
   },
   {
    "id": "PHOTO-02",
@@ -2958,7 +2958,7 @@
    "status": "pending",
    "notes": "캡션 수정 흐름",
    "evidence": "미실행",
-   "updatedAt": "2026-12-06T23:42:18.717Z"
+   "updatedAt": "2026-12-06T23:47:05.098Z"
   },
   {
    "id": "PHOTO-03",
@@ -2971,7 +2971,7 @@
    "status": "pending",
    "notes": "앨범 그리드 표시",
    "evidence": "미실행",
-   "updatedAt": "2026-12-06T23:42:18.717Z"
+   "updatedAt": "2026-12-06T23:47:05.098Z"
   },
   {
    "id": "PHOTO-04",
@@ -2984,7 +2984,7 @@
    "status": "pending",
    "notes": "앨범 PDF 내보내기 다운로드",
    "evidence": "미실행",
-   "updatedAt": "2026-12-06T23:42:18.717Z"
+   "updatedAt": "2026-12-06T23:47:05.098Z"
   },
   {
    "id": "PHOTO-05",
@@ -2997,7 +2997,7 @@
    "status": "pending",
    "notes": "앨범 ZIP 내보내기 다운로드",
    "evidence": "미실행",
-   "updatedAt": "2026-12-06T23:42:18.717Z"
+   "updatedAt": "2026-12-06T23:47:05.098Z"
   },
   {
    "id": "PHOTO-06",
@@ -3010,7 +3010,7 @@
    "status": "pass",
    "notes": "무료 사용자 PRO 안내",
    "evidence": "ui:pass",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "PHOTO-07",
@@ -3023,7 +3023,7 @@
    "status": "pass",
    "notes": "이미지 아닌 파일 거부(type 검사) — 실제 파일 선택은 UI",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "PHOTO-08",
@@ -3036,7 +3036,7 @@
    "status": "pass",
    "notes": "포토북 빈 상태",
    "evidence": "ui:pass",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "PHOTO-09",
@@ -3049,7 +3049,7 @@
    "status": "pass",
    "notes": "maxEdge·quality 압축 경로 확인(대용량 실제 압축은 UI)",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "PHOTO-10",
@@ -3062,7 +3062,7 @@
    "status": "pending",
    "notes": "사진 삭제 후 앨범/PDF 제외",
    "evidence": "미실행",
-   "updatedAt": "2026-12-06T23:42:18.717Z"
+   "updatedAt": "2026-12-06T23:47:05.098Z"
   },
   {
    "id": "PHOTO-11",
@@ -3075,7 +3075,7 @@
    "status": "blocked",
    "notes": "10MB 사진 10장 OOM — 실제 모바일 Safari/Chrome 메모리 환경 필요",
    "evidence": "실기기/계정 전용",
-   "updatedAt": "2026-12-06T23:42:18.717Z"
+   "updatedAt": "2026-12-06T23:47:05.098Z"
   },
   {
    "id": "PASS-01",
@@ -3088,7 +3088,7 @@
    "status": "pass",
    "notes": "PRO 요금제",
    "evidence": "ui:pass",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "PASS-02",
@@ -3101,7 +3101,7 @@
    "status": "pass",
    "notes": "체험 7일 남음 · until 2026-12-13 | 체험 버튼은 상태에 따라 숨김(단위 PASS-02)",
    "evidence": "unit, ui:pass",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "PASS-03",
@@ -3114,7 +3114,7 @@
    "status": "pass",
    "notes": "만료 처리 · daysLeft 0",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "PASS-04",
@@ -3127,7 +3127,7 @@
    "status": "pass",
    "notes": "미래만 복원 · 과거 거부",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "PASS-05",
@@ -3140,7 +3140,7 @@
    "status": "pass",
    "notes": "오프라인 팩 시트 | 팩 저장",
    "evidence": "ui:pass",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "PASS-06",
@@ -3153,7 +3153,7 @@
    "status": "pass",
    "notes": "날짜·통화·좌석 변경 → 바뀜 판정",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "PASS-07",
@@ -3166,7 +3166,7 @@
    "status": "pass",
    "notes": "팩 열기",
    "evidence": "ui:pass",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "PASS-08",
@@ -3179,7 +3179,7 @@
    "status": "pass",
    "notes": "단독 HTML 5KB · 외부 URL 0 | 단독 HTML 버튼",
    "evidence": "unit, ui:pass",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "PASS-09",
@@ -3192,7 +3192,7 @@
    "status": "pending",
    "notes": "저장한 팩으로 오프라인 새로고침은 서비스워커 캐시 상태 조작 필요(PWA-07과 동일)",
    "evidence": "미실행",
-   "updatedAt": "2026-12-06T23:42:18.717Z"
+   "updatedAt": "2026-12-06T23:47:05.098Z"
   },
   {
    "id": "PASS-10",
@@ -3205,7 +3205,7 @@
    "status": "pass",
    "notes": "SW v23.3 · install에서 셸+번들 프리캐시",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "PASS-11",
@@ -3218,7 +3218,7 @@
    "status": "pass",
    "notes": "오프라인 팩 게이트는 PRO 여부에 따라 안내(단위/기존 UI)",
    "evidence": "ui:pass",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "PASS-12",
@@ -3231,7 +3231,7 @@
    "status": "pass",
    "notes": "오사카 · UTC+9 · 大阪市中央区",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "PASS-13",
@@ -3244,7 +3244,7 @@
    "status": "pass",
    "notes": "저장 공간 부족 → ok=false (quota)",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "PASS-14",
@@ -3257,7 +3257,7 @@
    "status": "pass",
    "notes": "PRO 만료여도 저장 팩 열람 유지",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "PASS-15",
@@ -3270,7 +3270,7 @@
    "status": "pass",
    "notes": "같은 일정 재저장 = 1개 · 최신 내용",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "PASS-16",
@@ -3283,7 +3283,7 @@
    "status": "pass",
    "notes": "인라인 CSS · 스크립트 0 · 외부 리소스 0 → 비행기 모드 열람 가능",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "FLIGHT-01",
@@ -3296,7 +3296,7 @@
    "status": "pass",
    "notes": "항공편 시트·조회 진입 | ICN→NRT 결과 1 · ",
    "evidence": "ui:flight, live",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "FLIGHT-02",
@@ -3309,7 +3309,7 @@
    "status": "pass",
    "notes": "flight-card=1",
    "evidence": "ui:flight",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "FLIGHT-03",
@@ -3322,7 +3322,7 @@
    "status": "pending",
    "notes": "없는 편명 조회는 라이브 공공데이터 응답에 의존",
    "evidence": "미실행",
-   "updatedAt": "2026-12-06T23:42:18.717Z"
+   "updatedAt": "2026-12-06T23:47:05.098Z"
   },
   {
    "id": "FLIGHT-04",
@@ -3335,7 +3335,7 @@
    "status": "pass",
    "notes": "ICN→ICN 거부 · ICN→NRT 통과 · ZZZ 거부 | ICN→ICN 차단=true",
    "evidence": "unit, ui:flight",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "FLIGHT-05",
@@ -3348,7 +3348,7 @@
    "status": "pass",
    "notes": "없는 도착 공항 → 출발 일정 1건만, 저장은 가능",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "FLIGHT-06",
@@ -3361,7 +3361,7 @@
    "status": "pass",
    "notes": "해외 직접 입력 안내",
    "evidence": "ui:flight",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "FLIGHT-07",
@@ -3374,7 +3374,7 @@
    "status": "pass",
    "notes": "CDG→LHR 85분 · ICN→LAX 720분",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "FLIGHT-08",
@@ -3387,7 +3387,7 @@
    "status": "pass",
    "notes": "23:30→01:00 = Day 2 · 삿포로 신치토세공항 도착 | 항공편 시간 표시",
    "evidence": "unit, ui:flight",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "FLIGHT-09",
@@ -3400,7 +3400,7 @@
    "status": "pass",
    "notes": "23:59→00:05 다음 날",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "FLIGHT-10",
@@ -3413,7 +3413,7 @@
    "status": "pass",
    "notes": "3구간 → 6건, ICN→NRT→CTS→HND 시간순",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "FLIGHT-11",
@@ -3426,7 +3426,7 @@
    "status": "pass",
    "notes": "기간 1일→3일: 귀국 공항 일정 Day 3로 이동",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "FLIGHT-12",
@@ -3439,7 +3439,7 @@
    "status": "pass",
    "notes": "ke 701 !! → KE701",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "FLIGHT-13",
@@ -3452,7 +3452,7 @@
    "status": "pass",
    "notes": "삿포로/sapporo/CTS → CTS · 인천 → ICN",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "FLIGHT-14",
@@ -3465,7 +3465,7 @@
    "status": "pass",
    "notes": "요약문에 PNR 미포함",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "FLIGHT-15",
@@ -3478,7 +3478,7 @@
    "status": "pass",
    "notes": "서향 장거리 +2일",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "FLIGHT-16",
@@ -3491,7 +3491,7 @@
    "status": "pass",
    "notes": "조회 UI",
    "evidence": "ui:flight",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "FLIGHT-17",
@@ -3504,7 +3504,7 @@
    "status": "pass",
    "notes": "공항 미상 → 비행시간 null(안내만)",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "FLIGHT-18",
@@ -3517,7 +3517,7 @@
    "status": "pass",
    "notes": "출발일 미지정 상태에서 Day 1 23:45 배치 — 시작 전날 출발은 별도 입력 필요(한계 기록)",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "TIME-01",
@@ -3530,7 +3530,7 @@
    "status": "pass",
    "notes": "서울·도쿄 09:00 (UTC+9)",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "TIME-02",
@@ -3543,7 +3543,7 @@
    "status": "pass",
    "notes": "뉴욕 -5→-4 · 파리 +2→+1",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "TIME-03",
@@ -3556,7 +3556,7 @@
    "status": "pass",
    "notes": "LAX→ICN +2일",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "TIME-04",
@@ -3569,7 +3569,7 @@
    "status": "pass",
    "notes": "자정 경계 정확",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "TIME-05",
@@ -3582,7 +3582,7 @@
    "status": "pass",
    "notes": "미국 다중 시간대 · 하와이 · 뉴질랜드",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "TIME-06",
@@ -3595,7 +3595,7 @@
    "status": "pass",
    "notes": "문자열이 아닌 시각 순",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "TIME-07",
@@ -3608,7 +3608,7 @@
    "status": "pass",
    "notes": "18:00·09:00·미정 → 09:00·18:00·미정",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "TIME-08",
@@ -3621,7 +3621,7 @@
    "status": "pass",
    "notes": "같은 시각 sort_order 유지",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "TIME-09",
@@ -3634,7 +3634,7 @@
    "status": "pass",
    "notes": "경계 시각 정확",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "TIME-10",
@@ -3647,7 +3647,7 @@
    "status": "pass",
    "notes": "LA 진행 중 · 오클랜드 종료",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "TIME-11",
@@ -3660,7 +3660,7 @@
    "status": "pass",
    "notes": "도쿄 유지 · 뉴욕 America/New_York",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "TIME-12",
@@ -3673,7 +3673,7 @@
    "status": "pass",
    "notes": "알 수 없는 시간대 → Asia/Seoul",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "TIME-13",
@@ -3686,7 +3686,7 @@
    "status": "pass",
    "notes": "23:59 + 1분 = 2027-01-01 00:00",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "TIME-14",
@@ -3699,7 +3699,7 @@
    "status": "pass",
    "notes": "2028 윤년 3일 · 2/29 존재",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "TIME-15",
@@ -3712,7 +3712,7 @@
    "status": "pass",
    "notes": "기기 TZ와 무관하게 목적지 TZ 유지",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "FX-01",
@@ -3725,7 +3725,7 @@
    "status": "pass",
    "notes": "JPY 8.5 실시간 · source=live",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "FX-02",
@@ -3738,7 +3738,7 @@
    "status": "pass",
    "notes": "만료 스냅샷 거부 · 오프라인 기준 9.4",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "FX-03",
@@ -3751,7 +3751,7 @@
    "status": "pass",
    "notes": "수동 9.1 > 실시간 8.5",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "FX-04",
@@ -3764,7 +3764,7 @@
    "status": "pass",
    "notes": "계산기 열림=true | 1000엔=약 8,210원 | 10000원=약 1,218 JPY",
    "evidence": "ui:fx",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "FX-05",
@@ -3777,7 +3777,7 @@
    "status": "pass",
    "notes": "JPY/KRW/VND 0자리 · USD/EUR 2자리",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "FX-06",
@@ -3790,7 +3790,7 @@
    "status": "pass",
    "notes": "1..2→1.2 · .→빈 · -500→빈 · 21자리→15자리(1e15 이상은 입력 단계에서 절단) | 1..2 → 1.2",
    "evidence": "unit, ui:fx",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "FX-07",
@@ -3803,7 +3803,7 @@
    "status": "pass",
    "notes": "0 환율 → 0 (NaN/Infinity 없음)",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "FX-08",
@@ -3816,7 +3816,7 @@
    "status": "pass",
    "notes": "모르는 통화 → 1 · 코드 그대로",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "FX-09",
@@ -3829,7 +3829,7 @@
    "status": "pass",
    "notes": "필리핀/보홀/나팔링 PHP · 서울 KRW · 파리 EUR | 목적지 통화(JPY) 칩 표시로 확인",
    "evidence": "unit, ui:fx",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "FX-10",
@@ -3842,7 +3842,7 @@
    "status": "pass",
    "notes": "초대형 금액 넘침 0",
    "evidence": "ui:fx",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "FX-11",
@@ -3855,7 +3855,7 @@
    "status": "pass",
    "notes": "환율 직접 수정",
    "evidence": "ui:fx",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "FX-12",
@@ -3868,7 +3868,7 @@
    "status": "pass",
    "notes": "빠른 금액 칩",
    "evidence": "ui:fx",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "FX-13",
@@ -3881,7 +3881,7 @@
    "status": "pass",
    "notes": "오프라인 환율은 단위 FX-02",
    "evidence": "ui:fx",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "FX-14",
@@ -3894,7 +3894,7 @@
    "status": "pass",
    "notes": "계산 정밀도 유지 · 표시 8.21",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "FX-15",
@@ -3907,7 +3907,7 @@
    "status": "pass",
    "notes": "기존 JPY 지출 유지 · 합계만 원화",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "FX-16",
@@ -3920,7 +3920,7 @@
    "status": "pass",
    "notes": "JPY·VND 정수 분배 · 나머지 첫 사람",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "AI-01",
@@ -3931,9 +3931,9 @@
    "method": "live",
    "areaName": "AI 코스",
    "status": "pass",
-   "notes": "AI 항목 13개",
+   "notes": "AI 항목 16개",
    "evidence": "live",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "AI-02",
@@ -3946,7 +3946,7 @@
    "status": "pass",
    "notes": "빈 입력 안내",
    "evidence": "ui:extra",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "AI-03",
@@ -3959,7 +3959,7 @@
    "status": "pending",
    "notes": "AI 서버 오류 응답 주입 필요",
    "evidence": "미실행",
-   "updatedAt": "2026-12-06T23:42:18.717Z"
+   "updatedAt": "2026-12-06T23:47:05.098Z"
   },
   {
    "id": "AI-04",
@@ -3972,7 +3972,7 @@
    "status": "pending",
    "notes": "오프라인 AI 요청",
    "evidence": "미실행",
-   "updatedAt": "2026-12-06T23:42:18.717Z"
+   "updatedAt": "2026-12-06T23:47:05.098Z"
   },
   {
    "id": "AI-05",
@@ -3985,7 +3985,7 @@
    "status": "pass",
    "notes": "적용 버튼",
    "evidence": "live",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "AI-06",
@@ -3998,7 +3998,7 @@
    "status": "pending",
    "notes": "AI 적용 되돌리기(undo) 흐름",
    "evidence": "미실행",
-   "updatedAt": "2026-12-06T23:42:18.717Z"
+   "updatedAt": "2026-12-06T23:47:05.098Z"
   },
   {
    "id": "AI-07",
@@ -4011,7 +4011,7 @@
    "status": "pass",
    "notes": "카톡 5줄 → 5개 · 긴 텍스트 15개",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "AI-08",
@@ -4024,7 +4024,7 @@
    "status": "pending",
    "notes": "AI 영역 다음 실행 라운드",
    "evidence": "미실행",
-   "updatedAt": "2026-12-06T23:42:18.717Z"
+   "updatedAt": "2026-12-06T23:47:05.098Z"
   },
   {
    "id": "AI-09",
@@ -4037,7 +4037,7 @@
    "status": "pass",
    "notes": "빈 입력 → 빈/기본 코스, 크래시 없음 (잘못된 JSON은 aiService에서 검증)",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "AI-10",
@@ -4050,7 +4050,7 @@
    "status": "pending",
    "notes": "생성 중 시트 닫기",
    "evidence": "미실행",
-   "updatedAt": "2026-12-06T23:42:18.717Z"
+   "updatedAt": "2026-12-06T23:47:05.098Z"
   },
   {
    "id": "AI-11",
@@ -4063,7 +4063,7 @@
    "status": "pending",
    "notes": "생성 중 앱 전환·네트워크 변경",
    "evidence": "미실행",
-   "updatedAt": "2026-12-06T23:42:18.717Z"
+   "updatedAt": "2026-12-06T23:47:05.098Z"
   },
   {
    "id": "SUM-01",
@@ -4076,7 +4076,7 @@
    "status": "pass",
    "notes": "Day 1 시간순 · 항공편 · 미정 표기 (190자)",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "SUM-02",
@@ -4089,7 +4089,7 @@
    "status": "pass",
    "notes": "영문 날짜·푸터 · 한글 문구 없음(고유명사 제외)",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "SUM-03",
@@ -4102,7 +4102,7 @@
    "status": "pass",
    "notes": "9종 마스킹 · 안내 문장 보존",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "SUM-04",
@@ -4115,7 +4115,7 @@
    "status": "pass",
    "notes": "100자 → 80자",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "SUM-05",
@@ -4128,7 +4128,7 @@
    "status": "pass",
    "notes": "PNR·숙소 비번·와이파이·바우처 미포함",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "SUM-06",
@@ -4141,7 +4141,7 @@
    "status": "pending",
    "notes": "요약 PDF 인쇄 화면 검증",
    "evidence": "미실행",
-   "updatedAt": "2026-12-06T23:42:18.717Z"
+   "updatedAt": "2026-12-06T23:47:05.098Z"
   },
   {
    "id": "SUM-07",
@@ -4154,7 +4154,7 @@
    "status": "pass",
    "notes": "25곳 → 20곳 + 외 5곳",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "SUM-08",
@@ -4167,7 +4167,7 @@
    "status": "pass",
    "notes": "잘못된 날짜에도 텍스트 생성(크래시 없음)",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "SUM-09",
@@ -4180,7 +4180,7 @@
    "status": "pass",
    "notes": "빈 일정 안내문",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "SUM-10",
@@ -4193,7 +4193,7 @@
    "status": "pass",
    "notes": "이모지·<b>·& 그대로 유지",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "PWA-01",
@@ -4206,7 +4206,7 @@
    "status": "pass",
    "notes": "name·standalone·display_override·icons 3 · theme | {\"name\":\"모아플랜\",\"short_name\":\"모아플랜\",\"description\":\"일상과 여행 일정을 한곳에. AI 코스 생성부터 N빵 정산까지.\",\"id\":\"./\",\"st",
    "evidence": "unit, ui:pwa",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "PWA-02",
@@ -4219,7 +4219,7 @@
    "status": "blocked",
    "notes": "홈 화면 추가 후 standalone 실행은 실제 폰(안드로이드 크롬)에서만 확인 가능",
    "evidence": "실기기/계정 전용",
-   "updatedAt": "2026-12-06T23:42:18.717Z"
+   "updatedAt": "2026-12-06T23:47:05.098Z"
   },
   {
    "id": "PWA-03",
@@ -4232,7 +4232,7 @@
    "status": "blocked",
    "notes": "safe-area 노치/홈 인디케이터는 실제 기기에서만 확인 가능",
    "evidence": "실기기/계정 전용",
-   "updatedAt": "2026-12-06T23:42:18.717Z"
+   "updatedAt": "2026-12-06T23:47:05.098Z"
   },
   {
    "id": "PWA-04",
@@ -4245,7 +4245,7 @@
    "status": "pass",
    "notes": "키보드 가림은 visualViewport 코드(기존 PWA 34/34)에서 확인",
    "evidence": "ui:pwa",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "PWA-05",
@@ -4258,7 +4258,7 @@
    "status": "pass",
    "notes": "dialogs 1→0 · url=http://127.0.0.1:4244/?qa=7#/plan/qa_today",
    "evidence": "ui:pwa",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "PWA-06",
@@ -4271,7 +4271,7 @@
    "status": "pass",
    "notes": "계산기 → 설정 시트",
    "evidence": "ui:fx",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "PWA-07",
@@ -4284,7 +4284,7 @@
    "status": "pending",
    "notes": "서비스워커 캐시 후 오프라인 새로고침(SYNC-03에서 셸 복원은 확인)",
    "evidence": "미실행",
-   "updatedAt": "2026-12-06T23:42:18.717Z"
+   "updatedAt": "2026-12-06T23:47:05.098Z"
   },
   {
    "id": "PWA-08",
@@ -4297,7 +4297,7 @@
    "status": "pass",
    "notes": "me overflow=0px | plan overflow=0px",
    "evidence": "ui:pwa",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "PWA-09",
@@ -4310,7 +4310,7 @@
    "status": "pass",
    "notes": "설치 안내",
    "evidence": "ui:pwa",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "PWA-10",
@@ -4323,7 +4323,7 @@
    "status": "pass",
    "notes": "beforeinstallprompt → promptInstall 경로",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "PWA-11",
@@ -4336,7 +4336,7 @@
    "status": "pass",
    "notes": "{\"count\":4,\"minH\":49,\"minW\":94,\"rows\":[{\"h\":49,\"w\":94,\"t\":\"내 일정\"},{\"h\":49,\"w\":94,\"t\":\"공동보관함\"},{\"h\":49,\"w\":94,\"t\":\"코스퍼가기\"},{\"h\":49,\"w\":94,\"t\":\"마이\"}]}",
    "evidence": "ui:pwa",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "PWA-12",
@@ -4349,7 +4349,7 @@
    "status": "pending",
    "notes": "다크 모드 색 대비 측정은 시각 판정 필요",
    "evidence": "미실행",
-   "updatedAt": "2026-12-06T23:42:18.717Z"
+   "updatedAt": "2026-12-06T23:47:05.098Z"
   },
   {
    "id": "PWA-13",
@@ -4362,7 +4362,7 @@
    "status": "pass",
    "notes": "v23.3 캐시 · 이전 캐시 삭제 · skipWaiting",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "PWA-14",
@@ -4375,7 +4375,7 @@
    "status": "pass",
    "notes": "가로 overflow=0px",
    "evidence": "ui:extra",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "PWA-15",
@@ -4388,7 +4388,7 @@
    "status": "blocked",
    "notes": "저장 공간 없이 서비스워커 설치 — 기기 저장소 제어 필요(자동화 불가)",
    "evidence": "실기기/계정 전용",
-   "updatedAt": "2026-12-06T23:42:18.717Z"
+   "updatedAt": "2026-12-06T23:47:05.098Z"
   },
   {
    "id": "PWA-16",
@@ -4401,7 +4401,7 @@
    "status": "blocked",
    "notes": "카톡 인앱 브라우저 설치 제약 — 실제 카톡 인앱 브라우저 필요",
    "evidence": "실기기/계정 전용",
-   "updatedAt": "2026-12-06T23:42:18.717Z"
+   "updatedAt": "2026-12-06T23:47:05.098Z"
   },
   {
    "id": "PWA-17",
@@ -4414,7 +4414,7 @@
    "status": "blocked",
    "notes": "OS 메모리 해제 후 복귀 — 실제 폰 백그라운드 동작 필요",
    "evidence": "실기기/계정 전용",
-   "updatedAt": "2026-12-06T23:42:18.717Z"
+   "updatedAt": "2026-12-06T23:47:05.098Z"
   },
   {
    "id": "SET-01",
@@ -4427,7 +4427,7 @@
    "status": "pass",
    "notes": "언어 설정 | 영어 전환",
    "evidence": "ui:pwa",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "SET-02",
@@ -4440,7 +4440,7 @@
    "status": "pass",
    "notes": "테마 설정 | 다크 클래스=true",
    "evidence": "ui:pwa",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "SET-03",
@@ -4453,7 +4453,7 @@
    "status": "pass",
    "notes": "백업 메뉴 존재 | 다운로드 moaplan-backup-2026-12-07.json | 백업 항목",
    "evidence": "ui:auth, ui:pwa",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "SET-04",
@@ -4466,7 +4466,7 @@
    "status": "pending",
    "notes": "유효한 백업 파일 복원은 같은 브라우저에서 다운로드→업로드 왕복 필요",
    "evidence": "미실행",
-   "updatedAt": "2026-12-06T23:42:18.717Z"
+   "updatedAt": "2026-12-06T23:47:05.098Z"
   },
   {
    "id": "SET-05",
@@ -4479,7 +4479,7 @@
    "status": "pass",
    "notes": "깨진 JSON → 앱 유지·오류 안내",
    "evidence": "ui:auth",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "SET-06",
@@ -4492,7 +4492,7 @@
    "status": "pass",
    "notes": "통계 숫자 표시",
    "evidence": "ui:extra",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "SET-07",
@@ -4505,7 +4505,7 @@
    "status": "pass",
    "notes": "버전 표시(고급 안)",
    "evidence": "ui:pwa",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "SET-08",
@@ -4518,7 +4518,7 @@
    "status": "pass",
    "notes": "1:1 문의 메일 경로 확인",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "SET-09",
@@ -4531,7 +4531,7 @@
    "status": "pass",
    "notes": "개인정보 페이지 | 약관 페이지",
    "evidence": "ui:pwa",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "SET-10",
@@ -4544,7 +4544,7 @@
    "status": "pass",
    "notes": "고객센터/FAQ",
    "evidence": "ui:pwa",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "SET-11",
@@ -4557,7 +4557,7 @@
    "status": "pass",
    "notes": "세션 삭제",
    "evidence": "ui:auth",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "SET-12",
@@ -4570,7 +4570,7 @@
    "status": "pass",
    "notes": "계정 삭제 페이지",
    "evidence": "ui:pwa",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "SET-13",
@@ -4583,7 +4583,7 @@
    "status": "pass",
    "notes": "쓰기 실패해도 앱 예외 없음(조용히 무시)",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "SET-14",
@@ -4596,7 +4596,7 @@
    "status": "pass",
    "notes": "같은 id는 1개로 유지(중복 생성 없음)",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "SET-15",
@@ -4609,7 +4609,7 @@
    "status": "pending",
    "notes": "다른 사람 백업 복원 병합은 두 계정 데이터 필요",
    "evidence": "미실행",
-   "updatedAt": "2026-12-06T23:42:18.717Z"
+   "updatedAt": "2026-12-06T23:47:05.098Z"
   },
   {
    "id": "SET-16",
@@ -4622,7 +4622,7 @@
    "status": "pass",
    "notes": "누락 필드가 있어도 로드(저장소 파손 없음)",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "SYNC-01",
@@ -4635,7 +4635,7 @@
    "status": "pass",
    "notes": "데모 백엔드 동작 | 실서버 모드",
    "evidence": "ui:sync, live",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "SYNC-02",
@@ -4646,9 +4646,9 @@
    "method": "live",
    "areaName": "데이터·동기화",
    "status": "pass",
-   "notes": "서버에 일정 생성 10c0a6f0-98c4-48b9-8189-252498a276d2 | 새로고침 후 서버 로드",
+   "notes": "서버에 일정 생성 4f5049a3-289d-4db6-98d2-e21bbc51a15b | 새로고침 후 서버 로드",
    "evidence": "live",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "SYNC-03",
@@ -4661,7 +4661,7 @@
    "status": "pass",
    "notes": "오프라인 새로고침 셸",
    "evidence": "ui:sync",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "SYNC-04",
@@ -4674,7 +4674,7 @@
    "status": "pending",
    "notes": "다른 멤버 변경 실시간 반영은 계정 2개 협업 라이브 필요",
    "evidence": "미실행",
-   "updatedAt": "2026-12-06T23:42:18.717Z"
+   "updatedAt": "2026-12-06T23:47:05.098Z"
   },
   {
    "id": "SYNC-05",
@@ -4687,7 +4687,7 @@
    "status": "pass",
    "notes": "동시 2건 → 편집 A/편집 B (마지막 저장) · 순차 2건 모두 반영",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "SYNC-06",
@@ -4700,7 +4700,7 @@
    "status": "pass",
    "notes": "세션 만료는 단위/기존 PWA",
    "evidence": "ui:sync",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "SYNC-07",
@@ -4713,7 +4713,7 @@
    "status": "pass",
    "notes": "손상 저장소 → 3개로 복구(크래시 없음)",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "SYNC-08",
@@ -4726,7 +4726,7 @@
    "status": "pass",
    "notes": "데모 시드 3개 · 실제 계정 소유 0",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "SYNC-09",
@@ -4739,7 +4739,7 @@
    "status": "pass",
    "notes": "서버 오류는 catch 후 사용자 안내 — 실제 500 응답은 라이브에서 확인",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "SYNC-10",
@@ -4752,7 +4752,7 @@
    "status": "pass",
    "notes": "오프라인 편집은 로컬 저장 후 서버 upsert — 충돌 규칙은 코드 확인",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "SYNC-11",
@@ -4765,7 +4765,7 @@
    "status": "pending",
    "notes": "소유자 삭제 후 참여자 편집은 계정 2개 협업 라이브 필요",
    "evidence": "미실행",
-   "updatedAt": "2026-12-06T23:42:18.717Z"
+   "updatedAt": "2026-12-06T23:47:05.098Z"
   },
   {
    "id": "ROUTE-01",
@@ -4778,7 +4778,7 @@
    "status": "pass",
    "notes": "/home → 일정 | https://dkdzlffptm-star.github.io/moaplan/",
    "evidence": "ui:route, live",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "ROUTE-02",
@@ -4791,7 +4791,7 @@
    "status": "pass",
    "notes": "/plan/qa_today → 오늘의 서울 약속",
    "evidence": "ui:route",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "ROUTE-03",
@@ -4804,7 +4804,7 @@
    "status": "pass",
    "notes": "/s/qa-today → 오늘의 서울 약속 | 공유 링크 경로 | 공유 링크 직접 열기",
    "evidence": "ui:route, live",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "ROUTE-04",
@@ -4817,7 +4817,7 @@
    "status": "pass",
    "notes": "/stash?board=qa-board-osaka → 오사카 맛집",
    "evidence": "ui:route",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "ROUTE-05",
@@ -4830,7 +4830,7 @@
    "status": "pass",
    "notes": "/privacy → 개인정보",
    "evidence": "ui:route",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "ROUTE-06",
@@ -4843,7 +4843,7 @@
    "status": "pass",
    "notes": "unknown → http://127.0.0.1:4244/#/stash?board=qa-board-osaka",
    "evidence": "ui:route",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "ROUTE-07",
@@ -4856,7 +4856,7 @@
    "status": "pending",
    "notes": "공유 링크 로그인 복귀 흐름",
    "evidence": "미실행",
-   "updatedAt": "2026-12-06T23:42:18.717Z"
+   "updatedAt": "2026-12-06T23:47:05.098Z"
   },
   {
    "id": "ROUTE-08",
@@ -4869,7 +4869,7 @@
    "status": "pass",
    "notes": "새로고침 라우트 유지",
    "evidence": "ui:route",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.986Z"
   },
   {
    "id": "ROUTE-09",
@@ -4882,7 +4882,7 @@
    "status": "pass",
    "notes": "퍼센트 인코딩 한글 slug → 오사카 · ASCII slug 유지",
    "evidence": "unit",
-   "updatedAt": "2026-12-06T23:42:18.582Z"
+   "updatedAt": "2026-12-06T23:47:04.985Z"
   },
   {
    "id": "ROUTE-10",
@@ -4895,9 +4895,9 @@
    "status": "pending",
    "notes": "뒤로가기 연속(시트→화면→홈) 시퀀스",
    "evidence": "미실행",
-   "updatedAt": "2026-12-06T23:42:18.717Z"
+   "updatedAt": "2026-12-06T23:47:05.098Z"
   }
  ],
- "lastMergedAt": "2026-12-06T23:42:18.583Z",
- "updatedAt": "2026-12-06T23:42:18.717Z"
+ "lastMergedAt": "2026-12-06T23:47:04.986Z",
+ "updatedAt": "2026-12-06T23:47:05.098Z"
 }

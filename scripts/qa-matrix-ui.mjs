@@ -1153,7 +1153,7 @@ try {
     } else rec('META-PLACE-10', false, '시간 토글 없음');
     if (await count(t, 'place-continue-row')) rec('META-PLACE-11', true, '연속 추가 행');
     else rec('META-PLACE-11', false, '연속 추가 없음');
-    const nameInp = t.locator('input[placeholder*="장소"], input[placeholder*="이름"]').first();
+    const nameInp = t.locator('#place-title').first();
     if (await nameInp.count()) {
       await nameInp.fill('연타 장소');
       await Promise.all([

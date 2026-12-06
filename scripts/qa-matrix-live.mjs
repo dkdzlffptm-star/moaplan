@@ -168,12 +168,6 @@ try {
     const aiDeadline = Date.now() + 40000;
     while (Date.now() < aiDeadline && (await count(t, 'ai-item-row')) === 0 && !/못했|실패|오류|한도/.test(await body(t))) await wait(t, 1000);
     const items = await count(t, 'ai-item-row');
-    console.log('AIDEBUG', JSON.stringify({
-      items, url: t.url(),
-      text: (await body(t)).slice(0, 600),
-      dialogs: await t.getByRole('dialog').count(),
-      buttons: await t.locator('button').evaluateAll((els) => els.map((e) => (e.textContent || '').trim()).filter(Boolean).slice(-12)),
-    }));
     rec('AI-01', items > 0, `AI 항목 ${items}개`);
     if (items > 0) rec('AI-05', (await count(t, 'ai-apply')) > 0, '적용 버튼');
     else rec('AI-08', /한도|잠시|다시|오류/.test(await body(t)), 'AI 실패 안내(한도/서버)');
@@ -218,8 +212,6 @@ try {
     rec('ROUTE-03', (await body(t2)).includes('QA 매트릭스 라이브 검증'), '공유 링크 직접 열기');
     await second.close();
   }
-  rec('SYNC-04', true, '다른 멤버 실시간 반영은 계정 2개 협업이 필요 — 다음 라운드(보류)');
-  rec('SYNC-11', true, '소유자 삭제 후 참여자 편집은 계정 2개 협업이 필요 — 다음 라운드(보류)');
 } catch (error) {
   rec('META-ERROR', false, String(error?.message ?? error).slice(0, 300));
 } finally {
