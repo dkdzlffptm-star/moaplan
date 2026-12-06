@@ -965,8 +965,8 @@ export function PlaceSheet({
                         type="button"
                         onClick={() => {
                           if (typeof place.lat === 'number' && typeof place.lng === 'number') {
-                            pick(place.name, place.category, place.address, true, { lat: place.lat, lng: place.lng });
-                            setMemo(place.memo);
+                            pick(place.name ?? '', place.category ?? 'etc', place.address ?? '', true, { lat: place.lat, lng: place.lng });
+                            setMemo(place.memo ?? '');
                           }
                         }}
                         className="flex min-w-0 flex-1 items-center gap-2 px-1.5 py-1.5 text-left"

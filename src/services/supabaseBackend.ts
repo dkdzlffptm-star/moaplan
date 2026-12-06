@@ -171,6 +171,10 @@ function normalizeItemRow(row: Record<string, unknown>): PlanItem {
   const item = row as unknown as PlanItem;
   return {
     ...item,
+    title: item.title ?? '',
+    memo: item.memo ?? '',
+    address: item.address ?? '',
+    local_address: item.local_address ?? '',
     lat: typeof item.lat === 'number' ? item.lat : null,
     lng: typeof item.lng === 'number' ? item.lng : null,
     open_hours: item.open_hours ?? '',

@@ -364,7 +364,7 @@ function SortableItem({
               <MapPin size={11} /> {tr('지도', 'Map')}
             </button>
             {/* 상세 시트를 거치지 않고 바로 길 안내 — 장소명·좌표가 있는 카드에만 */}
-            {(item.title.trim() || item.address.trim()) && (
+            {((item.title ?? '').trim() || (item.address ?? '').trim()) && (
               <button
                 type="button"
                 onClick={() => actions.onOpenDirections(item)}

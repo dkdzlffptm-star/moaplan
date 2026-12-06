@@ -147,6 +147,9 @@ function normalizePlan(raw: Plan): Plan {
 function normalizeItem(raw: PlanItem): PlanItem {
   return {
     ...raw,
+    title: raw.title ?? '',
+    memo: raw.memo ?? '',
+    address: raw.address ?? '',
     lat: typeof raw.lat === 'number' ? raw.lat : null,
     lng: typeof raw.lng === 'number' ? raw.lng : null,
     open_hours: raw.open_hours ?? '',

@@ -305,6 +305,11 @@ export function NewPlanSheet({
 
   const submit = async () => {
     if (!createLock.tryEnter()) return;
+    if (!start || !end) {
+      toast.show(tr('시작일과 종료일을 골라 주세요.', 'Pick a start and end date.'), 'error');
+      createLock.release();
+      return;
+    }
     if (end < start) {
       toast.show(tr('종료일이 시작일보다 빨라요.', 'The end date is before the start date.'), 'error');
       createLock.release();
