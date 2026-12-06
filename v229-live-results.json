@@ -1,7 +1,7 @@
 {
  "version": "v22.9",
  "base": "https://dkdzlffptm-star.github.io/moaplan",
- "ran_at": "2026-12-05T23:52:54.817Z",
+ "ran_at": "2026-12-06T00:26:57.933Z",
  "total": 35,
  "passed": 35,
  "failed": 0,
@@ -55,7 +55,7 @@
    "area": "A 오사카",
    "name": "오사카 일정 생성",
    "ok": true,
-   "detail": "https://dkdzlffptm-star.github.io/moaplan/#/plan/59cf43cf-d8b4-450e-8db3-574f0c785f3a"
+   "detail": "https://dkdzlffptm-star.github.io/moaplan/#/plan/a800eec1-e93b-4a2f-9b2d-6e5a24363e16"
   },
   {
    "area": "A 오사카",
@@ -91,7 +91,7 @@
    "area": "B 부산",
    "name": "부산 일정 생성",
    "ok": true,
-   "detail": "https://dkdzlffptm-star.github.io/moaplan/#/plan/010f5f49-3a9e-46f1-8fe1-dd09a4be6336"
+   "detail": "https://dkdzlffptm-star.github.io/moaplan/#/plan/351c7b94-8341-43d6-a96e-dd0d9f008470"
   },
   {
    "area": "B 부산",
@@ -139,7 +139,7 @@
    "area": "B2 서울",
    "name": "서울 일정 생성",
    "ok": true,
-   "detail": "https://dkdzlffptm-star.github.io/moaplan/#/plan/5d06b781-e239-4134-b089-d6a70070b408"
+   "detail": "https://dkdzlffptm-star.github.io/moaplan/#/plan/d4853a84-a4cc-4b5f-a145-dfc37bf1cefd"
   },
   {
    "area": "B2 서울",
@@ -181,7 +181,7 @@
    "area": "C 한국",
    "name": "미정 일정 생성",
    "ok": true,
-   "detail": "https://dkdzlffptm-star.github.io/moaplan/#/plan/4a110c73-8489-470d-b771-ad4854a069b9"
+   "detail": "https://dkdzlffptm-star.github.io/moaplan/#/plan/f2785e3f-5663-402e-b3dc-be0d55dda2b6"
   },
   {
    "area": "C 한국",

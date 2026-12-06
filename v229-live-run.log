@@ -4,13 +4,13 @@ PASS · [D 도시선택] 국내·해외 인기 도시 5곳 + 검색/미정 칩 �
 PASS · [D 도시선택] 오사카 1탭 → 제목 자동(오사카 …박) — 오사카 2박 3일
 PASS · [D 도시선택] 오사카 1탭 → 통화·공항 요약(JPY·KIX) — 🇯🇵 일본 오사카 · ¥ JPY · 도착 공항 KIX · 기사님 화면 日本語 지우기
 PASS · [D 도시선택] 오사카 1탭 → 항공편 섹션 노출
-PASS · [A 오사카] 오사카 일정 생성 — https://dkdzlffptm-star.github.io/moaplan/#/plan/59cf43cf-d8b4-450e-8db3-574f0c785f3a
+PASS · [A 오사카] 오사카 일정 생성 — https://dkdzlffptm-star.github.io/moaplan/#/plan/a800eec1-e93b-4a2f-9b2d-6e5a24363e16
 PASS · [A 오사카] 장소 검색 시트 열기
 PASS · [A 오사카] 힌트: 오사카 기준(해외·여행 도시) — overseas/destination · 📍 오사카 주변 우선
 PASS · [A 오사카] 오사카에서 이치란 검색 결과 있음 — 이치란 도톤보리 샵 이치란 도톤보리 샵, Sennichimae Shopping St, Dotonbori 1, Chūō Ward, 오사카시, 오사카부, 542-0071, 일본 선택
 PASS · [A 오사카] 결과가 일본(오사카) 쪽 — 다른 나라·한국 결과 없음 — 이치란 도톤보리 샵 이치란 도톤보리 샵, Sennichimae Shopping St, Dotonbori 1, Chūō Ward, 오사카시, 오사카부, 542-0071, 일본 선택
 PASS · [B 부산] 부산 1탭 → 제목 자동 — 부산 당일
-PASS · [B 부산] 부산 일정 생성 — https://dkdzlffptm-star.github.io/moaplan/#/plan/010f5f49-3a9e-46f1-8fe1-dd09a4be6336
+PASS · [B 부산] 부산 일정 생성 — https://dkdzlffptm-star.github.io/moaplan/#/plan/351c7b94-8341-43d6-a96e-dd0d9f008470
 PASS · [B 부산] Day1 에 해운대 장소(좌표 포함) 추가
 PASS · [B 부산] 장소 검색 시트 다시 열기
 PASS · [B 부산] 힌트: 부산 · 1일차 일정 주변 우선 — domestic/day · 📍 부산 · 1일차 일정 주변 우선
@@ -18,14 +18,14 @@ PASS · [B 부산] 나오스시 검색 결과 있음 — 나오스시 부산 해
 PASS · [B 부산] 부산 일정 → 부산 지점이 먼저 — 나오스시 부산 해운대구 좌동순환로 502 선택
 PASS · [B 부산] 명시적 지역명(서대문구) 결과가 살아 있음 — 나오스시 서울 서대문구 가재울미래로 2 선택
 PASS · [B2 서울] 서울 1탭 → 제목 자동 — 서울 당일
-PASS · [B2 서울] 서울 일정 생성 — https://dkdzlffptm-star.github.io/moaplan/#/plan/5d06b781-e239-4134-b089-d6a70070b408
+PASS · [B2 서울] 서울 일정 생성 — https://dkdzlffptm-star.github.io/moaplan/#/plan/d4853a84-a4cc-4b5f-a145-dfc37bf1cefd
 PASS · [B2 서울] Day1 에 성수 장소(좌표 포함) 추가
 PASS · [B2 서울] 장소 검색 시트 다시 열기
 PASS · [B2 서울] 힌트: 서울 · 1일차 일정 주변 우선 — day · 📍 서울 · 1일차 일정 주변 우선
 PASS · [B2 서울] 서울 일정 → 서울 지점이 먼저(부산이 아님) — 나오스시 서울 서대문구 가재울미래로 2 선택
 PASS · [C 한국] "미정" 칩 → 한국 위주 안내 — 도시를 고르지 않아도 괜찮아요 · 장소 검색은 한국 위주로 동작해요.
 PASS · [C 한국] "국내(위치 미정)" 칩 → 위치 미정·한국 위주 안내 — 🇰🇷 국내(위치 미정) · 장소 검색은 한국 위주로 동작해요
-PASS · [C 한국] 미정 일정 생성 — https://dkdzlffptm-star.github.io/moaplan/#/plan/4a110c73-8489-470d-b771-ad4854a069b9
+PASS · [C 한국] 미정 일정 생성 — https://dkdzlffptm-star.github.io/moaplan/#/plan/f2785e3f-5663-402e-b3dc-be0d55dda2b6
 PASS · [C 한국] 장소 검색 시트 열기
 PASS · [C 한국] 힌트: 🇰🇷 한국 위주 검색 — korea · 🇰🇷 한국 위주 검색
 PASS · [C 한국] 국내(카카오) 결과가 나온다 — 5TO7 서울 성동구 서울숲2길 44-13 선택 | 스타벅스 뚝섬역 서울 성동구 아차산로 42 선택 | 메쉬커피 서울 성동구 서울숲길 43 선택 | 모피크 서울 성동구 왕십리로8길 18-1 선택
