@@ -7,7 +7,7 @@
 - 앱 이름: `모아플랜`
 - **웹에서 바로 체험**: <https://dkdzlffptm-star.github.io/moaplan/> (GitHub Pages 배포본)
 - 기술: React 18 + Vite + TypeScript + Tailwind CSS + dnd-kit + Supabase + Capacitor 8
-- 지금 상태: **v22.10 — 제미나이 협력 희귀·파생 케이스 교차검증과 8건 수정** (2026-12-06, `0.7.10`). v22.9의 여행 도시·그날 일정 참고 검색, v22.8의 실시간 환율·날씨, v22.7의 실제 운항편 선택은 그대로다.
+- 지금 상태: **v23.0 — 전 기능 케이스별·파생 전수 테스트 + 폰 홈 화면 앱(PWA) 최적화** (2026-12-06, `0.8.0`). 스토어 대신 **폰 브라우저에서 '홈 화면에 추가'해 앱처럼 쓰는 방향**으로 확정해, 매니페스트·서비스워커·standalone·키보드·safe-area·뒤로가기를 점검하고 설치 안내를 넣었다.
 - 서버: Supabase 프로젝트 `moaplan`(`bjoecnlkgytzybbjbfaj`, 서울 `ap-northeast-2`, 무료 플랜)에 `schema.sql`(테이블 7개·RLS 27정책·RPC 4종)과 v9.1~v9.5 마이그레이션을 적용했고, **익명(게스트) 로그인 활성화**, Edge Function 7종(`generate-plan`·`plan-b`·`scan-receipt`·`parse-map-link`·`resolve-place-query`·`resolve-place-photo`·**`search-flights`**)을 배포했습니다. 출시 전 남은 일은 **Google/Kakao/Apple OAuth 설정, Play 인앱 결제(RevenueCat), 포토북 Storage 이전**입니다.
 - 최신 제미나이 개선사항 정리: [`GEMINI_UPDATES.md`](GEMINI_UPDATES.md)
 
@@ -18,6 +18,20 @@
 | AI 코스 생성 | 공유 웹 뷰 | PRO 요금제 |
 | --- | --- | --- |
 | ![AI](preview_ai_result.png) | ![공유](preview_share.png) | ![PRO](preview_pro.png) |
+
+---
+
+## v23.0 · 전 기능 케이스별·파생 전수 테스트 + 폰 홈 화면 앱(PWA) (2026-12-06, `0.8.0`)
+
+사용자 요청: "재미나이랑 협력해서 이 어플에서 사용가능한 모든 기능을 테스트… 케이스별·파생 상황까지… 모든 보완점을 개선" → 이어서 "스토어 대신 폰에서 PWA(홈 화면에 추가)로 쓰는 방향"으로 확정.
+전체 기록: [`v230_full_qa_report.md`](v230_full_qa_report.md).
+
+### 무엇이 바뀌었나
+- **폰 홈 화면 앱**: 매니페스트에 `id`·`display_override`·`categories`를 넣고 테마색을 앱 표면색과 통일. iOS는 `apple-mobile-web-app-title`(모아플랜)·터치 아이콘, 안드로이드는 `mobile-web-app-capable`. 뷰포트에 `interactive-widget=resizes-content` 를 더해 키보드가 화면을 밀어 올린다. 서비스워커 캐시 버전 `moaplan-v23.0`.
+- **'앱처럼 쓰기' 안내**: 마이 → 폰 홈 화면에 추가. 안드로이드 크롬·아이폰 사파리 각 3단계를 함께 보여 주고, 지금 쓰는 기기를 먼저. 안드로이드는 `beforeinstallprompt` 로 '지금 설치' 버튼, 이미 앱으로 열렸으면 '앱으로 실행 중' 표시. 홈 시작 가이드에도 부담 없는 한 줄 힌트(팝업 없음).
+- **키보드에 가려지지 않는 시트**: 바텀시트가 `visualViewport` 높이를 따라 올라가고, 입력칸에 포커스하면 화면 가운데로 스크롤한다.
+- **결함 5건 수정**: ① 영어 화면에서 'Umbrella'를 담아도 'Folding umbrella'를 또 추천 ② 같은 이름의 다른 계정이 투표하면 앞사람 표를 덮어씀 ③ 공유 링크(공개 Base64 스냅샷)에 항공편 **예약번호(PNR)** 가 실려 나감 ④ 같은 시각 두 항목 중 뒤 항목이 '지남'으로 표시 ⑤ '9:00'과 '10:00' 정렬 역전.
+- **검증**: 단위 **215/215**, 390×844 UI **96/96**(데모·라이브), 회귀 `verify-qa` 49/49, `verify-ui` 42/42, v22.10 UI 38/38, 단위 v22.1~v22.10 **1,066/1,070**(기존 기대값 4건).
 
 ---
 

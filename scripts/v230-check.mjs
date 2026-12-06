@@ -155,7 +155,12 @@ async function createPlan(t, { title = 'v23 테스트 일정', start = '2026-12-
     const deadline = Date.now() + 9000;
     while (Date.now() < deadline && !(await first.count())) await wait(t, 800);
     if (await first.count()) await first.click({ timeout: 8000 }).catch(() => undefined);
-    await wait(t, 1000);
+    // 서버 모드에서는 고른 도시의 나라·시간대를 서버에서 확인하므로 1~3초 더 걸린다.
+    for (let i = 0; i < 8; i += 1) {
+      const summary = await txt(t, 'newplan-dest-summary');
+      if (summary.includes(destText)) break;
+      await wait(t, 700);
+    }
   }
   return submitPlan(t);
 }
