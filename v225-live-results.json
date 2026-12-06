@@ -22,13 +22,13 @@
    "area": "계정",
    "name": "게스트 로그인·프로필 저장",
    "ok": true,
-   "detail": "세계591537/wd591537"
+   "detail": "세계434222/wd434222"
   },
   {
    "area": "즉시 결과",
    "name": "입력 0.55초 안에 사전 결과 표시",
    "ok": true,
-   "detail": "1건 · 575ms · 🇨🇭 그린델발트 스위스 · CHF 전 세계 도시"
+   "detail": "1건 · 572ms · 🇨🇭 그린델발트 스위스 · CHF 전 세계 도시"
   },
   {
    "area": "그린델발트",
@@ -52,7 +52,7 @@
    "area": "그린델발트",
    "name": "일정 생성",
    "ok": true,
-   "detail": "https://dkdzlffptm-star.github.io/moaplan/#/plan/3b1c012e-59d2-4543-aa88-ef748a8b1ea4"
+   "detail": "https://dkdzlffptm-star.github.io/moaplan/#/plan/dfd7d6b2-4bdc-41f5-a46b-253b1d76c88c"
   },
   {
    "area": "그린델발트",
@@ -70,19 +70,19 @@
    "area": "그린델발트",
    "name": "현지 시각 배지(그린델발트)",
    "ok": true,
-   "detail": "그린델발트 현지 10:23 · 한국보다 8시간 느림"
+   "detail": "그린델발트 현지 01:04 · 한국보다 8시간 느림"
   },
   {
    "area": "그린델발트",
-   "name": "배지가 Europe/Zurich(10:23)",
+   "name": "배지가 Europe/Zurich(01:04)",
    "ok": true,
-   "detail": "그린델발트 현지 10:23 · 한국보다 8시간 느림"
+   "detail": "그린델발트 현지 01:04 · 한국보다 8시간 느림"
   },
   {
    "area": "그린델발트",
    "name": "환율 바에 CHF·그린델발트 날씨",
    "ok": true,
-   "detail": "☀️ 1° 맑음 그린델발트 CHF 1 CHF = 1,548원 실시간"
+   "detail": "☀️ -1° 맑음 그린델발트 CHF 1 CHF = 1,548원 실시간"
   },
   {
    "area": "그린델발트",
@@ -110,9 +110,9 @@
   },
   {
    "area": "코론",
-   "name": "배지가 Asia/Manila(17:23)",
+   "name": "배지가 Asia/Manila(08:04)",
    "ok": true,
-   "detail": "코론 현지 17:23 · 한국보다 1시간 느림"
+   "detail": "코론 현지 08:04 · 한국보다 1시간 느림"
   },
   {
    "area": "퍼스",
@@ -134,21 +134,21 @@
   },
   {
    "area": "퍼스",
-   "name": "배지가 Australia/Perth(17:23)",
+   "name": "배지가 Australia/Perth(08:04)",
    "ok": true,
-   "detail": "퍼스 현지 17:23 · 한국보다 1시간 느림"
+   "detail": "퍼스 현지 08:04 · 한국보다 1시간 느림"
   },
   {
    "area": "퍼스",
    "name": "시드니 시간이 아님(다중 시간대 구분)",
    "ok": true,
-   "detail": "퍼스 현지 17:23 · 한국보다 1시간 느림"
+   "detail": "퍼스 현지 08:04 · 한국보다 1시간 느림"
   },
   {
    "area": "실시간 검색",
    "name": "전 세계 도시 결과 표시",
    "ok": true,
-   "detail": "3235ms · 전 세계 도시 🇮🇸 레이캬비크 아이슬란드 · ISK 전 세계"
+   "detail": "1630ms · 전 세계 도시 🇮🇸 레이캬비크 아이슬란드 · ISK 전 세계"
   },
   {
    "area": "실시간 검색",
@@ -176,9 +176,9 @@
   },
   {
    "area": "실시간 검색",
-   "name": "배지가 Atlantic/Reykjavik(09:24)",
+   "name": "배지가 Atlantic/Reykjavik(00:04)",
    "ok": true,
-   "detail": "레이캬비크 현지 09:24 · 한국보다 9시간 느림"
+   "detail": "레이캬비크 현지 00:04 · 한국보다 9시간 느림"
   },
   {
    "area": "실시간 검색",
@@ -202,7 +202,7 @@
    "area": "유지",
    "name": "새로고침 후 현지 시각 유지",
    "ok": true,
-   "detail": "레이캬비크 현지 09:24 · 한국보다 9시간 느림"
+   "detail": "레이캬비크 현지 00:04 · 한국보다 9시간 느림"
   },
   {
    "area": "유지",
@@ -266,9 +266,9 @@
   },
   {
    "area": "회귀",
-   "name": "도쿄 현지 시각(18:24)",
+   "name": "도쿄 현지 시각(09:05)",
    "ok": true,
-   "detail": "도쿄 현지 18:24 · 한국과 같은 시간"
+   "detail": "도쿄 현지 09:05 · 한국과 같은 시간"
   },
   {
    "area": "레이아웃",

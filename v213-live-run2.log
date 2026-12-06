@@ -1,0 +1,5 @@
+PASS · 0 게스트 진입 — http://127.0.0.1:4199
+FAIL · run 스크립트 실행 — locator.click: Timeout 12000ms exceeded.
+
+=== v21.3 새 일정 나라·도시·항공편 실측 (local) === 통과 1 · 실패 1 · 콘솔에러 4
+Failed to load resource: the server responded with a status of 404 (Not Found)

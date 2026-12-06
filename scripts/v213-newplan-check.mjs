@@ -107,7 +107,13 @@ try {
   await page.waitForTimeout(600);
   const scopeButtons = (await count('newplan-dest-scope-none')) + (await count('newplan-dest-scope-domestic')) + (await count('newplan-dest-scope-overseas'));
   rec('N2', '목적지 구분 — 미정·국내·해외 3택', scopeButtons === 3, `${scopeButtons}개`);
-  rec('N3', '미정일 때는 도시 칩·항공편 영역이 숨겨짐', (await count('newplan-dest-chips')) === 0 && (await count('newplan-flight-section')) === 0, '');
+  // v22.9: '미정'이어도 1탭 인기 도시 칩(서울·부산·제주·도쿄·오사카)은 보인다 — 도시 선택을 숨기지 않는다.
+  rec(
+    'N3',
+    '미정 — 인기 도시 칩은 노출(1탭 선택) · 항공편 영역은 숨김',
+    (await count('newplan-dest-chips')) === 1 && (await count('newplan-flight-section')) === 0,
+    `chips=${await count('newplan-dest-chips')} flight=${await count('newplan-flight-section')}`,
+  );
   await page.locator('#plan-title').fill('미정 검증');
   await shot('01_newplan_default');
   await page.getByTestId('newplan-submit').click({ timeout: 8000 });
@@ -151,9 +157,14 @@ try {
   });
   rec('D4', '국내 생성 — 목적지 "제주" · 통화 KRW', jejuPlan.destination === '제주' && jejuPlan.currency === 'KRW' && /제주 검증/.test(jejuBody), JSON.stringify(jejuPlan));
   // 국내 Day 에 장소를 하나 넣어야 지도가 그려진다(빈 Day 는 지도 대신 '이 날은 아직 일정이 없어요').
-  await page.getByTestId('timeline-add-place').click({ timeout: 8000 }).catch(() => undefined);
-  await page.waitForTimeout(1200);
-  const jejuSearch = page.locator('input[placeholder*="장소명, 지역으로 검색"]').first();
+  if (await count('timeline-add-place')) {
+    await page.getByTestId('timeline-add-place').click({ timeout: 8000 }).catch(() => undefined);
+  } else {
+    // v22.0 부터 빈 Day 는 하단 바 대신 빈 상태 카드의 '첫 장소 추가'를 쓴다.
+    await page.getByText('첫 장소 추가').first().click({ timeout: 8000 }).catch(() => undefined);
+  }
+  await page.waitForTimeout(1600);
+  const jejuSearch = page.locator('input[placeholder*="장소명, 지역으로 검색"], input[placeholder*="한국 장소·지역으로 검색"]').first();
   if (await jejuSearch.count()) {
     await jejuSearch.fill('협재');
     await page.waitForTimeout(4000);
@@ -214,7 +225,7 @@ try {
   await page.waitForTimeout(3200);
   const osakaBody = await body();
   rec('O6', '해외 생성 — 목적지 "일본 오사카" 저장', /일본 오사카/.test(osakaBody), osakaBody.slice(0, 140));
-  rec('O7', '해외 생성 — 환율 바가 JPY(1 JPY = 9.4원)', /1 JPY/.test(osakaBody) && /9\.4/.test(osakaBody), (osakaBody.match(/1 JPY[^원]*원/) ?? [''])[0]);
+  rec('O7', '해외 생성 — 환율 바가 JPY(1 JPY = …원)', /1 JPY/.test(osakaBody) && /1 JPY\s*=\s*[\d.,]+\s*원/.test(osakaBody), (osakaBody.match(/1 JPY[^원]*원/) ?? [''])[0]);
   const timeline = await page.evaluate(() => {
     const cards = [...document.querySelectorAll('[data-item-id]')];
     return cards.slice(0, 4).map((el) => (el.innerText || '').replace(/\s+/g, ' ').slice(0, 60));
@@ -245,7 +256,9 @@ try {
   /* ───────────────────────── ③-b 해외 검색 연동 (목적지 근처 우선) */
   await page.getByTestId('timeline-add-place').click({ timeout: 8000 }).catch(() => undefined);
   await page.waitForTimeout(1200);
-  const searchInput = page.locator('input[placeholder*="장소명, 지역으로 검색"]').first();
+  const searchInput = page
+    .locator('input[placeholder*="장소명, 지역으로 검색"], input[placeholder*="현지 장소·주소 검색"], input[placeholder*="한국 장소·지역으로 검색"]')
+    .first();
   if (await searchInput.count()) {
     await searchInput.fill('도톤보리');
     await page.waitForTimeout(6500);

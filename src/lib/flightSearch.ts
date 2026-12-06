@@ -42,12 +42,18 @@ function writeCache(key: string, value: FlightSearchSuccess) {
   }
 }
 
-/** 그날 운항편을 조회한다. 실패해도 throw 하지 않는다. */
+/**
+ * 그날 운항편을 조회한다. 실패해도 throw 하지 않는다.
+ *
+ * Edge Function 은 첫 호출(콜드 스타트)에 공공데이터 API 3곳을 한 번에 받아오느라 30초 안팎
+ * 걸릴 때가 있다(다음 호출부터는 캐시로 0.1초). 예전 20초 제한은 그 첫 호출을 버려
+ * '운항편을 불러오는 데 시간이 걸리고 있어요'만 보여 주었다 — 첫 조회를 살리도록 45초까지 기다린다.
+ */
 export async function searchFlights(
   origin: string,
   destination: string,
   date: string,
-  timeoutMs = 20000,
+  timeoutMs = 45000,
 ): Promise<FlightSearchResult> {
   const dep = origin.trim().toUpperCase();
   const arr = destination.trim().toUpperCase();
