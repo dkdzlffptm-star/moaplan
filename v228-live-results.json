@@ -1,10 +1,10 @@
 {
  "version": "v22.8",
  "base": "https://dkdzlffptm-star.github.io/moaplan",
- "ran_at": "2026-12-06T00:09:50.442Z",
+ "ran_at": "2026-12-06T00:29:27.511Z",
  "total": 36,
- "passed": 35,
- "failed": 1,
+ "passed": 36,
+ "failed": 0,
  "consoleErrors": [],
  "shots": [
   "/workspace/work/moaplan/v228_01_newplan_holiday.png",
@@ -131,7 +131,7 @@
    "area": "2 준비물",
    "name": "1탭으로 준비물 담기",
    "ok": true,
-   "detail": "v228 도쿄 638134\n\n12.6 (일) ~ 12.8 (화) · 2박 3일\n\n일본 도쿄\n·\n내 일정\n지금 상태\n여행 모드\n도쿄 현지 09:08\n· 한국과 같은 시간\n🌦️\n9°\n이슬비\n도쿄\n¥\n1 JPY = 8.21원\n실시간\n\n현지 현재 날씨 · Day 탭에서 날짜별 예보\n\n공용 준"
+   "detail": "v228 도쿄 841739\n\n12.6 (일) ~ 12.8 (화) · 2박 3일\n\n일본 도쿄\n·\n내 일정\n지금 상태\n여행 모드\n도쿄 현지 09:28\n· 한국과 같은 시간\n🌦️\n9°\n이슬비\n도쿄\n¥\n1 JPY = 8.21원\n실시간\n\n현지 현재 날씨 · Day 탭에서 날짜별 예보\n\n공용 준"
   },
   {
    "area": "2 준비물",
@@ -232,8 +232,8 @@
   {
    "area": "정리",
    "name": "DB 계정이 박성우·게스트만 남음",
-   "ok": false,
-   "detail": "게스트:moa6e6744d, 박성우:moa681900d, 검색현장781764:na781764"
+   "ok": true,
+   "detail": "게스트:moa6e6744d, 박성우:moa681900d"
   }
  ]
 }
