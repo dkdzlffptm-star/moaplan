@@ -189,7 +189,8 @@ try {
   // 8) 장소 추가 시트 + 자유 핀 등록
   try {
     await page.getByRole('button', { name: /장소 추가/ }).first().click();
-    await page.getByPlaceholder(/장소명, 지역으로 검색/).fill('성수');
+    // 해외 일정은 '현지 장소·주소 검색'으로 문구가 바뀐다(v22.9) — 시트의 첫 검색칸을 쓴다.
+    await page.getByRole('dialog').last().locator('input.input').first().fill('성수');
     await page.waitForTimeout(250);
     await shot('place_search');
     await page.getByRole('button', { name: /내 장소로 직접 입력/ }).click();

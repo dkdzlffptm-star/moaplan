@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { registerOverlay } from '../../lib/overlay';
@@ -24,6 +24,8 @@ export function Sheet({ open, onClose, title, subtitle, children, footer, escape
   closeRef.current = onClose;
   const escapeRef = useRef(escapeDisabled);
   escapeRef.current = escapeDisabled;
+  /** 키보드가 올라오면 visual viewport 가 줄어든다 — 시트 바닥을 그 위로 올린다. */
+  const [viewport, setViewport] = useState<{ height: number; bottom: number } | null>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -46,13 +48,47 @@ export function Sheet({ open, onClose, title, subtitle, children, footer, escape
     return registerOverlay(() => closeRef.current());
   }, [open]);
 
+  useEffect(() => {
+    if (!open) return;
+    const vv = typeof window !== 'undefined' ? window.visualViewport : null;
+    if (!vv) return;
+    const update = () => {
+      // iOS 사파리는 키보드가 열려도 layout viewport 가 그대로라, fixed bottom 시트가 가려진다.
+      const gap = Math.max(0, window.innerHeight - (vv.height + vv.offsetTop));
+      setViewport({ height: Math.round(vv.height), bottom: Math.round(gap) });
+    };
+    update();
+    vv.addEventListener('resize', update);
+    vv.addEventListener('scroll', update);
+    return () => {
+      vv.removeEventListener('resize', update);
+      vv.removeEventListener('scroll', update);
+    };
+  }, [open]);
+
   if (!open) return null;
 
   return createPortal(
     <div className="fixed inset-0 z-[900] flex justify-center bg-[#0B1220]/45 animate-fade-in" onClick={onClose}>
       <div
-        className="absolute bottom-0 flex max-h-[92dvh] w-full max-w-[480px] flex-col overflow-hidden rounded-t-[24px] bg-white shadow-sheet animate-sheet-up"
+        className="absolute flex max-h-[92dvh] w-full max-w-[480px] flex-col overflow-hidden rounded-t-[24px] bg-white shadow-sheet animate-sheet-up"
+        style={{
+          bottom: viewport?.bottom ? viewport.bottom : 0,
+          maxHeight: viewport ? Math.max(240, Math.min(viewport.height - 8, 900)) : undefined,
+        }}
         onClick={(e) => e.stopPropagation()}
+        onFocusCapture={(e) => {
+          // 키보드에 가려진 입력칸을 화면 가운데로 끌어올린다.
+          const target = e.target as HTMLElement | null;
+          if (!target || !/^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)) return;
+          window.setTimeout(() => {
+            try {
+              target.scrollIntoView({ block: 'center', behavior: 'smooth' });
+            } catch {
+              /* ignore */
+            }
+          }, 260);
+        }}
         role="dialog"
         aria-modal="true"
         aria-label={title}

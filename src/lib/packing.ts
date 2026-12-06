@@ -88,9 +88,13 @@ export function normalizeItemText(text: string): string {
 export function hasItemLike(existing: string[], item: PackingItemDef): boolean {
   const haystack = existing.map(normalizeItemText).filter(Boolean);
   const needle = normalizeItemText(item.ko);
+  // 영어 화면에서 담은 항목('Umbrella', 'Rain jacket')도 같은 물건으로 본다.
+  // 예전에는 한글 키워드만 봐서 영어로 담으면 같은 우산을 계속 추천했다(v23.0).
+  const needleEn = normalizeItemText(item.en);
   return haystack.some((text) => {
     if (text === needle) return true;
     if (needle.includes(text) && text.length >= 2) return true;
+    if (needleEn && (text.includes(needleEn) || (needleEn.includes(text) && text.length >= 4))) return true;
     return item.keys.some((key) => {
       const k = normalizeItemText(key);
       return k.length >= 1 && text.includes(k);

@@ -88,3 +88,73 @@ export function applyUpdate() {
     }
   }, 1200);
 }
+
+/* ────────────────────────────────────────────────────────────
+ * 폰 홈 화면 앱(PWA) — 설치 안내와 상태
+ *
+ * 사용자는 스토어 대신 '홈 화면에 추가'로 폰에서 앱처럼 쓰기로 했다(2026-12-06).
+ * - Android Chrome: beforeinstallprompt 를 잡아 두었다가 버튼 한 번으로 설치 창을 띄운다.
+ * - iPhone Safari: 설치 API 가 없어 '공유 → 홈 화면에 추가' 순서를 안내한다.
+ * - 이미 홈 화면 앱으로 열렸으면(standalone) 안내 대신 상태만 보여 준다.
+ * ──────────────────────────────────────────────────────────── */
+type InstallPromptEvent = Event & { prompt: () => Promise<void>; userChoice?: Promise<{ outcome: string }> };
+
+let installEvent: InstallPromptEvent | null = null;
+let installListeners = new Set<() => void>();
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('beforeinstallprompt', (event) => {
+    // 기본 배너 대신 설정 화면의 안내에서 직접 띄운다.
+    event.preventDefault();
+    installEvent = event as InstallPromptEvent;
+    installListeners.forEach((fn) => fn());
+  });
+  window.addEventListener('appinstalled', () => {
+    installEvent = null;
+    installListeners.forEach((fn) => fn());
+  });
+}
+
+export function subscribeInstall(fn: () => void): () => void {
+  installListeners.add(fn);
+  return () => installListeners.delete(fn);
+}
+
+/** 홈 화면 앱(standalone)으로 실행 중인가 — iOS 사파리·Android 크롬 모두. */
+export function isStandalone(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    if (window.matchMedia?.('(display-mode: standalone)').matches) return true;
+    if (window.matchMedia?.('(display-mode: fullscreen)').matches) return true;
+  } catch {
+    /* matchMedia 없음 */
+  }
+  return Boolean((navigator as unknown as { standalone?: boolean }).standalone);
+}
+
+/** 브라우저 종류 — 안내 문구를 다르게 보여 주기 위해. */
+export function platform(): 'ios' | 'android' | 'other' {
+  if (typeof navigator === 'undefined') return 'other';
+  const ua = navigator.userAgent || '';
+  if (/iPhone|iPad|iPod/.test(ua)) return 'ios';
+  if (/Android/.test(ua)) return 'android';
+  return 'other';
+}
+
+export function canPromptInstall(): boolean {
+  return Boolean(installEvent);
+}
+
+/** Android 크롬 설치 창을 띄운다. 성공적으로 떴으면 true. */
+export async function promptInstall(): Promise<boolean> {
+  const event = installEvent;
+  if (!event) return false;
+  try {
+    await event.prompt();
+    installEvent = null;
+    installListeners.forEach((fn) => fn());
+    return true;
+  } catch {
+    return false;
+  }
+}

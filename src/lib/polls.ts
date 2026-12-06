@@ -55,10 +55,13 @@ export function voterKey(me: Voter): string {
 /** 이 사람이 이미 낸 표 (1인 1표) */
 export function myBallot(poll: PlanPoll, me: Voter): PollBallot | undefined {
   const key = voterKey(me);
-  return (
-    poll.ballots.find((b) => ownerKey(b) === key) ??
-    poll.ballots.find((b) => b.voter === me.name)
-  );
+  const exact = poll.ballots.find((b) => ownerKey(b) === key);
+  if (exact) return exact;
+  // 계정이 있으면 이름이 같아도 남의 표를 내 표로 가져오지 않는다.
+  // 예전에는 같은 이름의 다른 계정이 재투표하면 앞사람 표를 덮어써 표가 사라졌다(v23.0).
+  if (me.id) return undefined;
+  // 로그인 없이 이름만 있는 옛 표와의 호환.
+  return poll.ballots.find((b) => !b.voter_id && b.voter === me.name);
 }
 
 export function hasVoted(poll: PlanPoll, me: Voter): boolean {

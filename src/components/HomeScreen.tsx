@@ -25,6 +25,7 @@ import { formatDay, formatRange, dday, todayISO } from '../lib/date';
 import { planTimezone } from '../lib/timezone';
 import { t, useLang, useTranslate } from '../lib/i18n';
 import { OFFLINE_PACK_EVENT, listOfflinePacks, type OfflinePackMeta } from '../lib/offlinePack';
+import { isStandalone } from '../lib/pwa';
 import type { AppUser, Plan, PlanInvite } from '../types';
 
 type Filter = 'all' | 'daily' | 'travel';
@@ -421,14 +422,26 @@ export function HomeScreen({
             className="mt-2.5 flex items-center gap-2 rounded-2xl border border-[#DCE9FF] bg-white px-3 py-2 shadow-card"
             data-testid="start-guide"
           >
-            <p className="min-w-0 flex-1 text-[11px] leading-relaxed text-ink-soft">
-              {allShared
-                ? t('home.guideSharedLine')
-                : tr(
-                    '일행과 함께 쓰려면 일정의 공유 버튼에서 ‘링크로 초대’를 보내세요.',
-                    'To plan together, open Share on a plan and send “Invite with a link”.',
-                  )}
-            </p>
+            <div className="min-w-0 flex-1">
+              <p className="text-[11px] leading-relaxed text-ink-soft">
+                {allShared
+                  ? t('home.guideSharedLine')
+                  : tr(
+                      '일행과 함께 쓰려면 일정의 공유 버튼에서 ‘링크로 초대’를 보내세요.',
+                      'To plan together, open Share on a plan and send “Invite with a link”.',
+                    )}
+              </p>
+              {!isStandalone() && (
+                <button
+                  type="button"
+                  onClick={() => navigate('/me')}
+                  className="mt-1 text-[10.5px] font-semibold text-brand active:opacity-70"
+                  data-testid="home-pwa-hint"
+                >
+                  {tr('폰 홈 화면에 추가하면 주소창 없이 앱처럼 열려요', 'Add to your home screen to open like an app')}
+                </button>
+              )}
+            </div>
             <button
               type="button"
               onClick={dismissGuide}

@@ -1,0 +1,34 @@
+import { chromium } from 'playwright';
+import { preview } from 'vite';
+const ROOT = '/workspace/work/moaplan';
+const BASE = 'http://127.0.0.1:4248';
+const server = await preview({ root: ROOT, preview: { port: 4248, host: '127.0.0.1' }, logLevel: 'error' });
+const browser = await chromium.launch();
+const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: 'ko-KR' });
+const t = await ctx.newPage();
+const wait = (ms) => t.waitForTimeout(ms);
+t.on('requestfailed', (r) => { if (!r.url().includes('127.0.0.1')) console.log('REQFAIL', r.url().slice(0, 100), r.failure()?.errorText); });
+await t.goto(`${BASE}/`, { waitUntil: 'domcontentloaded' });
+await wait(2000);
+await t.getByRole('button', { name: /둘러보기/ }).first().click().catch(() => {});
+await wait(2000);
+if (await t.getByTestId('profile-name').count()) {
+  await t.getByTestId('profile-name').fill('디버그');
+  await t.getByTestId('profile-handle').fill('dbg6');
+  await wait(1200);
+  await t.getByTestId('profile-save').click().catch(() => {});
+  await wait(2500);
+}
+await t.goto(`${BASE}/#/stash`, { waitUntil: 'domcontentloaded' });
+await wait(2500);
+await t.getByTestId('stash-add-open').click().catch((e) => console.log('open err', e.message));
+await wait(1500);
+console.log('sheet', (await t.getByRole('dialog').last().innerText().catch(() => 'none')).slice(0, 500));
+await t.getByTestId('stash-add-search').fill('시부야');
+await wait(6000);
+console.log('results', await t.getByTestId('stash-add-result').count());
+console.log('sheet2', (await t.getByRole('dialog').last().innerText().catch(() => 'none')).slice(0, 600));
+console.log('region value', await t.getByTestId('stash-add-region').innerText().catch(() => 'none'));
+await t.screenshot({ path: '/workspace/work/moaplan/v230_dbg_stash.png' });
+await browser.close();
+await server.close();

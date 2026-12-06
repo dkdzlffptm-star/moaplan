@@ -33,7 +33,9 @@ export function timelineNowStates(
   let nextMarked = false;
   timed.forEach((row, i) => {
     const start = row.minutes;
-    const end = i + 1 < timed.length ? timed[i + 1].minutes : start + lastWindowMinutes;
+    // 같은 시각에 두 항목이 있으면 둘 다 그 시간대에 속한다(먼저 것을 '지남'으로 만들지 않는다).
+    const nextLater = timed.slice(i + 1).find((other) => other.minutes > start);
+    const end = nextLater ? nextLater.minutes : start + lastWindowMinutes;
     if (nowMinutes >= end) {
       states[row.item.id] = 'past';
       return;

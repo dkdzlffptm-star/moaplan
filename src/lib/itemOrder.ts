@@ -22,11 +22,26 @@ export function timeText(time?: string | null): string {
   return (time ?? '').trim() || tr('시간 미정', 'Time TBD');
 }
 
+/** '9:00' 도 9시로 읽는다(자릿수가 다른 옛 데이터 정렬). */
+function clockMinutes(time?: string | null): number | null {
+  const match = /^(\d{1,2}):(\d{1,2})/.exec((time ?? '').trim());
+  if (!match) return null;
+  return Number(match[1]) * 60 + Number(match[2]);
+}
+
 /** 같은 날 항목 정렬 — 순서(핸들) 우선, 같으면 시간, 시간 미정은 맨 뒤 */
 export function compareDayItems(a: PlanItem, b: PlanItem): number {
   if (a.day_index !== b.day_index) return a.day_index - b.day_index;
   if (a.sort_order !== b.sort_order) return a.sort_order - b.sort_order;
-  return (a.time || '99:99').localeCompare(b.time || '99:99');
+  const at = (a.time ?? '').trim();
+  const bt = (b.time ?? '').trim();
+  if (!at && !bt) return 0;
+  if (!at) return 1;
+  if (!bt) return -1;
+  const am = clockMinutes(at);
+  const bm = clockMinutes(bt);
+  if (am !== null && bm !== null && am !== bm) return am - bm;
+  return at.localeCompare(bt);
 }
 
 /** 전체 항목 정렬(일차 → 순서 → 시간, 시간 미정은 그날 맨 뒤) */

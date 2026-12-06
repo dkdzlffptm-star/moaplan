@@ -20,6 +20,7 @@ import {
   Pencil,
   RefreshCw,
   ShieldCheck,
+  Smartphone,
   Sun,
   Trash2,
   Upload,
@@ -37,6 +38,7 @@ import { clearOfflinePacksForUser } from '../lib/offlinePack';
 import { formatShort, localISODate, todayISO } from '../lib/date';
 import { getThemeMode, setThemeMode, type ThemeMode } from '../lib/theme';
 import { copyText } from '../lib/format';
+import { canPromptInstall, isStandalone, platform, promptInstall, subscribeInstall } from '../lib/pwa';
 import { t, setLang, useLang, getLang, useTranslate, type Lang } from '../lib/i18n';
 import type { AppUser } from '../types';
 
@@ -78,6 +80,16 @@ export function SettingsScreen({
   const [guestWarnOpen, setGuestWarnOpen] = useState(true);
   /** 백업·저장소·버전은 '고급' 안으로 접어 둔다. */
   const [advancedOpen, setAdvancedOpen] = useState(false);
+  /** 폰 홈 화면에 앱처럼 추가 — 안내 시트와 설치 가능 여부 */
+  const [installOpen, setInstallOpen] = useState(false);
+  const [installable, setInstallable] = useState(false);
+  const standalone = isStandalone();
+
+  useEffect(() => {
+    setInstallable(canPromptInstall());
+    const off = subscribeInstall(() => setInstallable(canPromptInstall()));
+    return off;
+  }, []);
   const [linking, setLinking] = useState(false);
   const proInfo = getProInfo();
 
@@ -154,7 +166,7 @@ export function SettingsScreen({
       }
       const payload = {
         app: 'moaplan',
-        version: '0.7.10',
+        version: '0.8.0',
         exported_at: new Date().toISOString(),
         items,
       };
@@ -481,6 +493,30 @@ export function SettingsScreen({
           />
         </section>
 
+        <section className="card overflow-hidden" data-testid="me-pwa">
+          <div className="px-4 pb-1 pt-3 text-[10.5px] font-extrabold tracking-wide text-ink-faint">
+            {tr('앱처럼 쓰기', 'Use like an app')}
+          </div>
+          <MenuRow
+            icon={<Smartphone size={17} />}
+            label={tr('폰 홈 화면에 추가', 'Add to phone home screen')}
+            value={standalone ? tr('앱으로 실행 중', 'Running as app') : undefined}
+            onClick={async () => {
+              if (standalone) {
+                toast.show(tr('지금 홈 화면 앱으로 열려 있어요. 주소창 없이 앱처럼 동작합니다.', 'You are in the home-screen app — it runs without a browser bar.'));
+                return;
+              }
+              if (installable && (await promptInstall())) return;
+              setInstallOpen(true);
+            }}
+          />
+          <p className="px-4 pb-3 text-[10.5px] leading-relaxed text-ink-faint">
+            {standalone
+              ? tr('홈 화면 앱으로 실행 중이에요.', 'Running as a home-screen app.')
+              : tr('주소창 없이 전체 화면으로 열려요. 아래 안내대로 홈 화면에 추가해 보세요.', 'Opens full screen without the address bar. Follow the steps below to add it to your home screen.')}
+          </p>
+        </section>
+
         <section className="card overflow-hidden" data-testid="me-advanced">
           <button
             type="button"
@@ -529,7 +565,7 @@ export function SettingsScreen({
                 }
               />
               <Divider />
-              <MenuRow icon={<Info size={17} />} label={t('me.appVersion')} value="0.7.10 (v22.10)" onClick={() => undefined} />
+              <MenuRow icon={<Info size={17} />} label={t('me.appVersion')} value="0.8.0 (v23.0)" onClick={() => undefined} />
             </div>
           )}
         </section>
@@ -594,6 +630,63 @@ export function SettingsScreen({
       <BottomNav active="me" />
       <LegalModal open={legal !== null} docId={legal ?? 'privacy'} onClose={() => setLegal(null)} />
       <ProModal open={proOpen} onClose={() => setProOpen(false)} />
+
+      <Modal open={installOpen} onClose={() => setInstallOpen(false)} label={tr('홈 화면에 추가', 'Add to home screen')}>
+        <div data-testid="me-pwa-guide">
+          <h2 className="text-[17px] font-bold text-ink">{tr('폰 홈 화면에 앱처럼 추가', 'Add to your home screen')}</h2>
+          <p className="mt-1.5 text-[12.5px] leading-relaxed text-ink-mute">
+            {tr(
+              '모아플랜은 웹으로 만들어져서, 홈 화면에 추가하면 주소창 없이 전체 화면 앱처럼 열려요. 앱스토어 설치·결제가 필요 없습니다.',
+              'MoaPlan runs on the web. Add it to your home screen to open full screen like an app — no store install or fee.',
+            )}
+          </p>
+          <ol className="mt-3 space-y-2.5">
+            {(platform() === 'ios'
+              ? [
+                  tr('Safari로 이 페이지를 연 상태에서 아래 공유 버튼(□↑)을 누릅니다.', 'In Safari, tap the Share button (□↑).'),
+                  tr('목록에서 ‘홈 화면에 추가’를 고릅니다.', 'Choose “Add to Home Screen”.'),
+                  tr('이름을 확인하고 ‘추가’를 누르면 홈 화면에 모아플랜 아이콘이 생깁니다.', 'Confirm the name and tap “Add”.'),
+                ]
+              : platform() === 'android'
+                ? [
+                    tr('Chrome 오른쪽 위 ⋮ 메뉴를 엽니다.', 'Open the ⋮ menu in Chrome.'),
+                    tr('‘앱 설치’ 또는 ‘홈 화면에 추가’를 고릅니다.', 'Choose “Install app” or “Add to Home screen”.'),
+                    tr('‘설치’를 누르면 다른 앱처럼 홈 화면에서 열립니다.', 'Tap “Install” to open it from your home screen.'),
+                  ]
+                : [
+                    tr('브라우저 주소창 옆 설치 아이콘 또는 메뉴의 ‘앱 설치’를 이용하세요.', 'Use the install icon in the address bar or “Install app” in the menu.'),
+                    tr('휴대폰에서는 Safari(아이폰)·Chrome(안드로이드)에서 추가하면 가장 깔끔합니다.', 'On phones, Safari (iPhone) or Chrome (Android) works best.'),
+                  ]
+            ).map((line, index) => (
+              <li key={index} className="flex gap-2.5 text-[13px] leading-relaxed text-ink">
+                <span className="mt-[1px] flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand-50 text-[11px] font-bold text-brand">
+                  {index + 1}
+                </span>
+                <span>{line}</span>
+              </li>
+            ))}
+          </ol>
+          {installable && (
+            <button
+              type="button"
+              className="btn-primary mt-4"
+              data-testid="me-pwa-install"
+              onClick={async () => {
+                const ok = await promptInstall();
+                if (ok) setInstallOpen(false);
+              }}
+            >
+              {tr('지금 설치', 'Install now')}
+            </button>
+          )}
+          <p className="mt-3 rounded-xl bg-subtle px-3 py-2 text-[11px] leading-relaxed text-ink-mute">
+            {tr(
+              '이미 홈 화면에 추가했다면, 아이콘으로 열었을 때 주소창이 사라지고 화면 전체를 씁니다. 새 버전이 나오면 앱 안에서 새로고침 배너로 알려 드려요.',
+              'Once added, the address bar disappears and the app uses the full screen. When a new version ships, an in-app banner offers a refresh.',
+            )}
+          </p>
+        </div>
+      </Modal>
 
       <Modal open={faqOpen} onClose={() => setFaqOpen(false)} label="자주 묻는 질문">
         <h2 className="text-[17px] font-bold text-ink">자주 묻는 질문</h2>

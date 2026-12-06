@@ -1,7 +1,7 @@
 {
  "version": "v22.10",
  "base": "http://127.0.0.1:4238",
- "at": "2026-12-06T03:51:29.484Z",
+ "at": "2026-12-06T05:43:07.479Z",
  "total": 38,
  "passed": 38,
  "failed": 0,
@@ -22,13 +22,13 @@
    "area": "A 목적지 글자",
    "name": "도쿄 일정 생성",
    "ok": true,
-   "detail": "http://127.0.0.1:4238/#/plan/plan_mxbaymx69r0dr89"
+   "detail": "http://127.0.0.1:4238/#/plan/plan_mxbey6ovkluzuej"
   },
   {
    "area": "A 목적지 글자",
    "name": "생성 직후 '도쿄 현지'",
    "ok": true,
-   "detail": "도쿄 local 12:49"
+   "detail": "도쿄 local 14:41"
   },
   {
    "area": "A 목적지 글자",
@@ -40,19 +40,19 @@
    "area": "A 목적지 글자",
    "name": "저장 뒤 '파리 현지'",
    "ok": true,
-   "detail": "파리 local 04:49"
+   "detail": "파리 local 06:41"
   },
   {
    "area": "A 목적지 글자",
    "name": "도쿄가 남지 않음",
    "ok": true,
-   "detail": "파리 local 04:49"
+   "detail": "파리 local 06:41"
   },
   {
    "area": "A 목적지 글자",
    "name": "통화가 EUR 로 바뀜",
    "ok": true,
-   "detail": "파리 2 nights · 3 days\n\nDec 27 (Sun) ~ Dec 29 (Tue) · 2 nights · 3 days\n\n프랑스 파리\n·\nMy plan\nLive\nTravel mode\n파리 local 04:49\n"
+   "detail": "파리 2 nights · 3 days\n\nDec 27 (Sun) ~ Dec 29 (Tue) · 2 nights · 3 days\n\n프랑스 파리\n·\nMy plan\nLive\nTravel mode\n파리 local 06:41\n"
   },
   {
    "area": "A 목적지 글자",
@@ -82,13 +82,13 @@
    "area": "B 기간 확장",
    "name": "4일 일정 생성",
    "ok": true,
-   "detail": "http://127.0.0.1:4238/#/plan/plan_mxbazkhfph1ozw8"
+   "detail": "http://127.0.0.1:4238/#/plan/plan_mxbez4g2za84wet"
   },
   {
    "area": "B 기간 확장",
    "name": "4일차에 간사이 출발·인천 도착",
    "ok": true,
-   "detail": "오사카 2 nights · 3 days\n\nJan 10 (Sun) ~ Jan 13 (Wed) · 3 nights · 4 days\n\n일본 오사카\n·\nMy plan\nLive\nTravel mode\n오사카 local 12:50\n· Same time as Korea\n🌦️\n20°\nDrizzle\nO"
+   "detail": "오사카 2 nights · 3 days\n\nJan 10 (Sun) ~ Jan 13 (Wed) · 3 nights · 4 days\n\n일본 오사카\n·\nMy plan\nLive\nTravel mode\n오사카 local 14:41\n· Same time as Korea\n🌦️\n19°\nDrizzle\nO"
   },
   {
    "area": "B 기간 확장",
@@ -100,13 +100,13 @@
    "area": "B 기간 확장",
    "name": "6일차(새 마지막 날)로 공항 일정 이동",
    "ok": true,
-   "detail": "오사카 2 nights · 3 days\n\nJan 10 (Sun) ~ Jan 15 (Fri) · 5 nights · 6 days\n\n일본 오사카\n·\nMy plan\nLive\nTravel mode\n오사카 local 12:50\n· Same time as Korea\n🌦️\n20°\nDrizzle\nO"
+   "detail": "오사카 2 nights · 3 days\n\nJan 10 (Sun) ~ Jan 15 (Fri) · 5 nights · 6 days\n\n일본 오사카\n·\nMy plan\nLive\nTravel mode\n오사카 local 14:41\n· Same time as Korea\n🌦️\n19°\nDrizzle\nO"
   },
   {
    "area": "B 기간 확장",
    "name": "옛 4일차에는 남지 않음",
    "ok": true,
-   "detail": "오사카 2 nights · 3 days\n\nJan 10 (Sun) ~ Jan 15 (Fri) · 5 nights · 6 days\n\n일본 오사카\n·\nMy plan\nLive\nTravel mode\n오사카 local 12:50\n· Same time as Korea\n🌦️\n20°\nDrizzle\nO"
+   "detail": "오사카 2 nights · 3 days\n\nJan 10 (Sun) ~ Jan 15 (Fri) · 5 nights · 6 days\n\n일본 오사카\n·\nMy plan\nLive\nTravel mode\n오사카 local 14:41\n· Same time as Korea\n🌦️\n19°\nDrizzle\nO"
   },
   {
    "area": "C 자정 넘김",
@@ -118,7 +118,7 @@
    "area": "C 자정 넘김",
    "name": "1일 일정 생성",
    "ok": true,
-   "detail": "http://127.0.0.1:4238/#/plan/plan_mxbazz9wikp7c2h"
+   "detail": "http://127.0.0.1:4238/#/plan/plan_mxbezjeh1cloflc"
   },
   {
    "area": "C 자정 넘김",
@@ -172,7 +172,7 @@
    "area": "G 공유 복귀",
    "name": "로그아웃 상태에서도 공유 일정 미리보기",
    "ok": true,
-   "detail": "MoaPlan\nShared plan\n한국어\nEN\nSign in\n✈️\nTravel plan\n도쿄 2 nights · 3 days\n\nDec 27 (Sun) ~ Dec 29 (Tue) · 2 nights · 3 days\n\n도쿄 local 12:51\n· Same time as Korea\n\n일본"
+   "detail": "MoaPlan\nShared plan\n한국어\nEN\nSign in\n✈️\nTravel plan\n도쿄 2 nights · 3 days\n\nDec 27 (Sun) ~ Dec 29 (Tue) · 2 nights · 3 days\n\n도쿄 local 14:42\n· Same time as Korea\n\n일본"
   },
   {
    "area": "G 공유 복귀",
@@ -184,7 +184,7 @@
    "area": "G 공유 복귀",
    "name": "로그인 화면으로 보내며 돌아올 slug 기억",
    "ok": true,
-   "detail": "pending=dokyo-2-nights-3-days-7wvh slug=dokyo-2-nights-3-days-7wvh at=http://127.0.0.1:4238/#/login"
+   "detail": "pending=dokyo-2-nights-3-days-e8cz slug=dokyo-2-nights-3-days-e8cz at=http://127.0.0.1:4238/#/login"
   },
   {
    "area": "G 공유 복귀",
@@ -208,7 +208,7 @@
    "area": "G 공유 복귀",
    "name": "다른 기기: slug 도 함께 기억",
    "ok": true,
-   "detail": "pending=dokyo-2-nights-3-days-7wvh"
+   "detail": "pending=dokyo-2-nights-3-days-e8cz"
   },
   {
    "area": "E 390px",
