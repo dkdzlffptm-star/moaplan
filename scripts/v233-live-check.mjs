@@ -303,7 +303,7 @@ async function main() {
       await wait(t, 3000);
       await t.getByTestId('me-advanced-toggle').click({ timeout: 10000 }).catch(() => undefined);
       await wait(t, 800);
-      rec('live', '라이브 버전 0.8.3 (v23.3)', /0\.8\.3 \(v23\.3\)/.test(await body(t)), '');
+      rec('live', '라이브 버전 0.8.5 (v23.5)', /0\.8\.5 \(v23\.5\)/.test(await body(t)), '');
       await t.goto(`${BASE}/#/home`, { waitUntil: 'domcontentloaded' });
       await wait(t, 2400);
       const overflow = await t.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);

@@ -547,6 +547,7 @@ export function createLocalBackend(): Backend {
         category: input.category,
         memo: input.memo || '',
         address: input.address || '',
+        local_address: input.local_address || '',
         cost: input.cost || 0,
         is_custom_place: input.is_custom_place ?? false,
         likes: 0,

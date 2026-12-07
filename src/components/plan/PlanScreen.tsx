@@ -450,6 +450,18 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
     };
   }, [load]);
 
+  // AI 코스 되돌리기처럼 이 화면 밖에서 항목이 바뀌면 다시 읽는다(같은 탭은 storage 이벤트가 오지 않는다).
+  useEffect(() => {
+    const onChanged = (event: Event) => {
+      const detail = (event as CustomEvent<{ planId?: string }>).detail;
+      if (detail?.planId && detail.planId !== planId) return;
+      if (pendingDeletes.current.size > 0) return;
+      void load();
+    };
+    window.addEventListener('moaplan:data-changed', onChanged);
+    return () => window.removeEventListener('moaplan:data-changed', onChanged);
+  }, [load, planId]);
+
   useEffect(() => {
     // 실서버에서 Realtime이 붙어 있으면 폴링하지 않는다 — 15명+ 단체의 불필요한 DB 조회를 막는다.
     if (dataMode === 'supabase' && rtHealthy) return;
@@ -2540,7 +2552,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
 
           <div className="flex items-center gap-2 rounded-xl bg-[#F7F8FA] p-2 pl-3">
             <Globe2 size={15} className="shrink-0 text-brand" />
-            <span className="min-w-0 flex-1 truncate text-[12px] text-ink-soft" data-testid="share-link-text">
+            <span className="min-w-0 flex-1 truncate text-[12px] text-ink-soft" data-testid="share-link-text" title={shareLink || shareUrl(plan.share_slug)}>
               {shareLink || shareUrl(plan.share_slug)}
             </span>
             <button
@@ -2553,6 +2565,14 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
               <Copy size={12} /> 복사
             </button>
           </div>
+          {plan.is_public && shareLink.length > 900 && (
+            <p className="-mt-1 px-1 text-[10.5px] leading-relaxed text-[#7A5A12]" data-testid="share-link-long-hint">
+              {tr(
+                '장소가 많아 링크가 길어요 — 화면에는 일부만 보이고, 복사하면 전체 링크가 복사돼요. 링크에 다 담기지 못한 장소는 받는 화면에 안내돼요.',
+                'This plan has many places, so the link is long — only part shows here, and Copy copies the full link. The receiving screen notes any places that did not fit.',
+              )}
+            </p>
+          )}
 
           <div className="rounded-2xl border border-[#E5E8EB] bg-white p-3" data-testid="summary-panel">
             <p className="flex items-center gap-1 text-[12.5px] font-extrabold text-ink">

@@ -8,7 +8,7 @@ import { MapProviderSwitch } from '../map/MapProviderSwitch';
 import { MapAutoNotice } from '../map/MapAutoNotice';
 import type { MapMarker } from '../map/LeafletMap';
 import { tr as trText, useLang } from '../../lib/i18n';
-import { googleMapsAvailable, kakaoMapsAvailable, type MapChoice } from '../../lib/mapProvider';
+import { googleMapsAvailable, kakaoMapsAvailable, useMapChoice, type MapChoice } from '../../lib/mapProvider';
 import { dayMapOverseas } from '../../lib/mapScope';
 import { timeText } from '../../lib/itemOrder';
 
@@ -34,6 +34,8 @@ export function RouteMap({
 }) {
   const lang = useLang();
   const canSwitchMap = googleMapsAvailable() || kakaoMapsAvailable();
+  /** 기기에 저장된 지도 선택 — 실제로 그려진 지도(activeMap)와 다르면 폴백 안내를 띄운다. */
+  const [storedChoice] = useMapChoice();
   /**
    * 국내·해외 자동 판별: 이 Day 의 장소가 전부 대한민국 영토 안이면 [기본 지도 | 구글맵 | 카카오맵] 3택,
    * 해외 좌표가 하나라도 섞이면(또는 Day 가 비었는데 목적지가 해외면) 구글맵으로 자동 전환한다.
@@ -144,6 +146,16 @@ export function RouteMap({
           )}
           {canSwitchMap && (
             <MapAutoNotice overseas={overseas} provider={activeMap} className="absolute left-2 top-2 z-[500]" />
+          )}
+          {canSwitchMap && !overseas && activeMap === 'basic' && storedChoice !== 'basic' && (
+            <div
+              className="pointer-events-none absolute bottom-2 left-2 z-[500] max-w-[70%] rounded-lg bg-white/95 px-2 py-1 text-[9.5px] font-semibold leading-snug text-ink-soft shadow-sm"
+              data-testid="map-route-fallback-notice"
+            >
+              {storedChoice === 'google'
+                ? trText('구글맵을 불러오지 못해 기본 지도로 표시 중', 'Google map unavailable — showing the basic map')
+                : trText('카카오맵을 불러오지 못해 기본 지도로 표시 중', 'Kakao map unavailable — showing the basic map')}
+            </div>
           )}
           <button
             type="button"

@@ -76,6 +76,8 @@ export function SettingsScreen({
   const [faqOpen, setFaqOpen] = useState(false);
   const [businessOpen, setBusinessOpen] = useState(false);
   const backupRef = useRef<HTMLInputElement | null>(null);
+  /** 다른 사람/다른 계정의 백업 — 바로 덮어쓰지 않고 한 번 확인한다. */
+  const [otherBackup, setOtherBackup] = useState<{ entries: [string, string][]; name: string; handle: string } | null>(null);
   const [theme, setTheme] = useState<ThemeMode>(getThemeMode);
   const [guestWarnOpen, setGuestWarnOpen] = useState(true);
   /** 백업·저장소·버전은 '고급' 안으로 접어 둔다. */
@@ -166,7 +168,7 @@ export function SettingsScreen({
       }
       const payload = {
         app: 'moaplan',
-        version: '0.8.4',
+        version: '0.8.5',
         exported_at: new Date().toISOString(),
         items,
       };
@@ -196,6 +198,28 @@ export function SettingsScreen({
    * 다른 앱 파일이나 깨진 파일로 기존 데이터를 덮어써 앱이 하얗게 죽는 일이 없도록,
    * **쓰기 전에 전부 검사**하고 하나라도 이상하면 아무것도 바꾸지 않는다.
    */
+  /** 검사를 마친 백업 항목을 실제로 적용한다. */
+  const applyBackup = (entries: [string, string][]) => {
+    // 기존 값은 되돌릴 수 있게 잠시 들고 있는다.
+    const previous = new Map<string, string | null>();
+    try {
+      entries.forEach(([key]) => previous.set(key, localStorage.getItem(key)));
+      entries.forEach(([key, value]) => localStorage.setItem(key, value));
+      toast.show(t('me.restored', { n: entries.length }), 'success');
+      window.setTimeout(() => window.location.reload(), 700);
+    } catch {
+      previous.forEach((value, key) => {
+        try {
+          if (value === null) localStorage.removeItem(key);
+          else localStorage.setItem(key, value);
+        } catch {
+          /* 되돌리기 실패는 무시 */
+        }
+      });
+      toast.show(t('me.restoreFailed'), 'error');
+    }
+  };
+
   const restoreBackup = async (file?: File) => {
     if (!file) return;
     let entries: [string, string][] = [];
@@ -219,24 +243,23 @@ export function SettingsScreen({
       toast.show(t('me.restoreInvalid'), 'error');
       return;
     }
-    // 기존 값은 되돌릴 수 있게 잠시 들고 있는다.
-    const previous = new Map<string, string | null>();
+    // 다른 계정의 백업이면 내 프로필·일정을 덮어쓰기 전에 한 번 확인한다.
+    let backupUser: { id?: string; name?: string; handle?: string } | null = null;
     try {
-      entries.forEach(([key]) => previous.set(key, localStorage.getItem(key)));
-      entries.forEach(([key, value]) => localStorage.setItem(key, value));
-      toast.show(t('me.restored', { n: entries.length }), 'success');
-      window.setTimeout(() => window.location.reload(), 700);
+      const raw = entries.find(([key]) => key === 'moaplan.demo.session.v1')?.[1];
+      backupUser = raw ? (JSON.parse(raw) as { id?: string; name?: string; handle?: string }) : null;
     } catch {
-      previous.forEach((value, key) => {
-        try {
-          if (value === null) localStorage.removeItem(key);
-          else localStorage.setItem(key, value);
-        } catch {
-          /* 되돌리기 실패는 무시 */
-        }
-      });
-      toast.show(t('me.restoreFailed'), 'error');
+      backupUser = null;
     }
+    if (backupUser?.id && backupUser.id !== user.id) {
+      setOtherBackup({
+        entries,
+        name: backupUser.name?.trim() || '다른 사용자',
+        handle: backupUser.handle?.trim() || '',
+      });
+      return;
+    }
+    applyBackup(entries);
   };
 
   return (
@@ -565,7 +588,7 @@ export function SettingsScreen({
                 }
               />
               <Divider />
-              <MenuRow icon={<Info size={17} />} label={t('me.appVersion')} value="0.8.4 (v23.4)" onClick={() => undefined} />
+              <MenuRow icon={<Info size={17} />} label={t('me.appVersion')} value="0.8.5 (v23.5)" onClick={() => undefined} />
             </div>
           )}
         </section>
@@ -794,6 +817,44 @@ export function SettingsScreen({
         <button type="button" className="btn-primary mt-4 w-full py-3 text-[13px]" onClick={() => setBusinessOpen(false)}>
           확인
         </button>
+      </Modal>
+
+      <Modal open={Boolean(otherBackup)} onClose={() => setOtherBackup(null)} label="다른 사람의 백업">
+        {otherBackup && (
+          <div data-testid="restore-other-backup">
+            <div className="flex items-center gap-2">
+              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#FFF3D6] text-[#B3760A]">
+                <AlertTriangle size={20} />
+              </span>
+              <h2 className="text-[17px] font-bold text-ink">다른 사람의 백업 파일이에요</h2>
+            </div>
+            <p className="mt-2 text-[12.5px] leading-relaxed text-ink-soft">
+              이 파일은 <strong className="text-ink">{otherBackup.name}</strong>
+              {otherBackup.handle ? `(@${otherBackup.handle})` : ''} 계정에서 만든 백업이에요. 복원하면 지금 기기의
+              내 프로필과 일정이 이 백업으로 <strong className="text-ink">덮어써지고</strong>, 되돌릴 수 없어요.
+            </p>
+            <p className="mt-1.5 rounded-xl bg-[#FFF9EC] p-2.5 text-[11.5px] leading-relaxed text-[#7A5A12]">
+              내 일정을 살리려면 취소를 눌러 주세요. 내 백업끼리 합치지는 않아요.
+            </p>
+            <div className="mt-4 flex gap-2">
+              <button type="button" className="btn-ghost flex-1" onClick={() => setOtherBackup(null)} data-testid="restore-other-cancel">
+                {tr('취소', 'Cancel')}
+              </button>
+              <button
+                type="button"
+                className="btn-primary flex-1 py-3 text-[13px]"
+                data-testid="restore-other-confirm"
+                onClick={() => {
+                  const pending = otherBackup;
+                  setOtherBackup(null);
+                  applyBackup(pending.entries);
+                }}
+              >
+                {tr('그래도 복원', 'Restore anyway')}
+              </button>
+            </div>
+          </div>
+        )}
       </Modal>
 
       <Modal

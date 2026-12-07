@@ -422,6 +422,8 @@ export interface GeneratedPlan {
   items: GeneratedItem[];
   /** 실제 Gemini(Edge Function) 응답인지, 앱 내 규칙 기반 생성기 결과인지 */
   source?: 'gemini' | 'local';
+  /** 앱 내 생성기로 대체한 이유 — 화면에서 한 줄로 알려 준다. */
+  fallback_reason?: 'offline' | 'quota' | 'server';
 }
 
 /** 커플·친구 공동 던져두기 보드 */

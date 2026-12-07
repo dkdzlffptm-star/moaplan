@@ -7,7 +7,7 @@
 - 앱 이름: `모아플랜`
 - **웹에서 바로 체험**: <https://dkdzlffptm-star.github.io/moaplan/> (GitHub Pages 배포본)
 - 기술: React 18 + Vite + TypeScript + Tailwind CSS + dnd-kit + Supabase + Capacitor 8
-- 지금 상태: **v23.4 — 전체 경우의 수 346개 매트릭스 · 제미나이 교차검증 · 결함 5건 수정** (2026-12-07, `0.8.4`). 22개 영역 346케이스 중 **273개 통과**(단위 129 · UI 182개 단언 · 라이브 13), 64개는 다음 라운드 대기, 9개는 실기기/계정 전용. 장소 저장·보관함 크래시, 날짜 없는 일정 생성 등 5건을 고쳐 라이브에 배포했다. 전체 표는 [`qa_matrix_v233.md`](qa_matrix_v233.md), 케이스별 상태는 [`qa_matrix_v233_status.json`](qa_matrix_v233_status.json).
+- 지금 상태: **v23.5 — 346개 경우의 수 전수 마무리 · 2차 보완 6건** (2026-12-08, `0.8.5`). 22개 영역 346케이스 중 **335개 통과 · 실패 0 · 대기 0**, 11개는 실기기/Google OAuth/설계상 재현 불가로 blocked. 1차에서 남긴 64건을 이어 실행해 계정 2개 협업(초대·공동 편집·실시간·삭제 후 참여자), 사진 업로드·PDF/ZIP, AI 오류·되돌리기, 지도 핀·폴백, 정산·백업·PWA까지 확인했다. 전체 표는 [`qa_matrix_v233.md`](qa_matrix_v233.md), 케이스별 상태는 [`qa_matrix_v233_status.json`](qa_matrix_v233_status.json).
 - 서버: Supabase 프로젝트 `moaplan`(`bjoecnlkgytzybbjbfaj`, 서울 `ap-northeast-2`, 무료 플랜)에 `schema.sql`(테이블 7개·RLS 27정책·RPC 4종)과 v9.1~v9.5 마이그레이션을 적용했고, **익명(게스트) 로그인 활성화**, Edge Function 7종(`generate-plan`·`plan-b`·`scan-receipt`·`parse-map-link`·`resolve-place-query`·`resolve-place-photo`·**`search-flights`**)을 배포했습니다. 출시 전 남은 일은 **Google/Kakao/Apple OAuth 설정, Play 인앱 결제(RevenueCat), 포토북 Storage 이전**입니다.
 - 최신 제미나이 개선사항 정리: [`GEMINI_UPDATES.md`](GEMINI_UPDATES.md)
 
@@ -18,6 +18,45 @@
 | AI 코스 생성 | 공유 웹 뷰 | PRO 요금제 |
 | --- | --- | --- |
 | ![AI](preview_ai_result.png) | ![공유](preview_share.png) | ![PRO](preview_pro.png) |
+
+---
+
+## v23.5 · 남은 경우의 수 64건 이어서 테스트 + 보완 6건 (2026-12-08, `0.8.5`)
+
+사용자 요청: **"어제 1차에 이어 남은 pending 64건을 이어서 실행하고, 제미나이와 교차검증해 발견된 결함·보완점을 수정·라이브 배포까지"**
+
+| 해외 장소 상세·지도 | 라이브 2계정 협업 | 지도 제공자 전환 | AI 대체 안내 |
+| --- | --- | --- | --- |
+| ![해외 검색](v235_01_place_overseas.png) | ![협업](v235_02_live_collab.png) | ![지도](v235_03_map_fallback.png) | ![AI](v235_04_ai_fallback.png) |
+
+### 결과
+- **346케이스: 335 통과 · 0 실패 · 0 대기 · 11 blocked** — 1차의 pending 64건 중 62건을 실행하고 2건은 사유를 남겨 blocked.
+- 2차 단언 **78개 전부 기대 동작 확인**: 데모 UI 55개(16파트) + 라이브 23개.
+- 회귀: v23.3 단위 **140/140**, `verify:qa` **49/49**, `verify:ui` **42/42**, v23.3 UI **62건 중 57**(실패 5건은 12-07 기준 날짜 기대값이 하루 밀린 기존 항목 — 기능 회귀 아님).
+
+### 라이브(실서버) 2계정으로 확인
+1. 주최자 게스트가 일정 생성 → 멤버 게스트를 **@핸들로 초대** → 멤버 수락 → 멤버가 장소 추가(주최자 전용 UI 숨김) → 주최자 화면에 **새로고침 없이 즉시 반영**(Realtime).
+2. 주최자가 일정 삭제 → 멤버는 "일정을 찾을 수 없어요" 안내 후 홈 복귀(오류 루프 없음).
+3. 보관함 보드 초대 링크 → 멤버 참여 → 같은 장소·좋아요 공유.
+4. 지도 기본→구글→카카오 전환 시 마커·동선 유지, 카카오 SDK 차단 시 기본 지도 폴백.
+5. AI `generate-plan` 500·429 주입 → 앱 내 생성기로 대체 + 이유 안내 + 다시 만들기.
+
+### 찾아서 고친 보완 6건
+| # | 증상 | 원인 | 보완 |
+| --- | --- | --- | --- |
+| 1 | 데모 모드에서 장소의 **현지어 주소가 저장되지 않음** | `localBackend.addItem`이 `local_address` 누락 | 저장·기사님 화면 표시 |
+| 2 | AI 코스 **되돌리기 후에도 일정 화면에 항목이 남음** | 모달의 삭제를 일정 화면이 다시 읽지 않음 | `moaplan:data-changed` 이벤트로 즉시 새로고침 |
+| 3 | **다른 사람 백업을 확인 없이 덮어씀** | 복원 전 계정 비교 없음 | "다른 사람의 백업" 확인 모달(취소 시 유지) |
+| 4 | AI가 **앱 내 생성기로 대체된 이유를 알려 주지 않음** | 조용한 폴백 | 오프라인/사용량/서버 오류 구분 안내 |
+| 5 | **지도 폴백이 말없이** 기본 지도로 바뀜 | 동선 지도에 폴백 안내 없음 | "카카오맵을 불러오지 못해 기본 지도로 표시 중" 배지 |
+| 6 | 아주 긴 공유 링크가 잘려 보이는데 **보내는 사람 안내 없음** | CSS 말줄임만 | 복사=전체 링크·받는 화면 안내 한 줄 + `title` |
+
+### 남은 blocked 11건
+- 실기기 전용 9건(PWA standalone·safe-area·저장공간 없음·카톡 인앱·OS 메모리 해제·10MB 사진·보호 계정 탈퇴·OAuth 팝업·실제 영수증 스캔)
+- `AUTH-13` 게스트→Google: 실제 Google 로그인 필요(`linkIdentity` 방식·안내 확인)
+- `EXPLORE-14` 공개 코스 0건: 내장 12종이 항상 보여 빈 상태가 설계상 없음
+
+실행기: `scripts/qa-matrix-pending.mjs` · `scripts/qa-matrix-live2.mjs` · `node scripts/qa-matrix-merge.mjs && node scripts/qa-matrix-finalize2.mjs`
 
 ---
 

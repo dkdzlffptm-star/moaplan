@@ -61,7 +61,7 @@ export function AiPlanModal({
   /** 미리보기에서 고른 항목 — key = `${day_index}-${index}` */
   const [selectedKeys, setSelectedKeys] = useState<Set<string>>(() => new Set());
   /** 저장 직후 5초 되돌리기 상태 */
-  const [undoState, setUndoState] = useState<{ ids: string[]; count: number } | null>(null);
+  const [undoState, setUndoState] = useState<{ ids: string[]; count: number; planId: string } | null>(null);
   const [undoing, setUndoing] = useState(false);
   const undoTimer = useRef<number | null>(null);
 
@@ -145,6 +145,8 @@ export function AiPlanModal({
     setUndoing(true);
     try {
       await Promise.all(undoState.ids.map((id) => db.deleteItem(id)));
+      // 되돌리기는 일정 화면 밖(모달)에서 지우므로, 열려 있는 일정 화면이 스스로 다시 읽게 알린다.
+      window.dispatchEvent(new CustomEvent('moaplan:data-changed', { detail: { planId: undoState.planId } }));
       setUndoState(null);
       toast.show(tr('방금 담은 항목을 되돌렸어요.', 'Reverted the items just added.'), 'success');
     } catch (error) {
@@ -165,6 +167,14 @@ export function AiPlanModal({
     try {
       const generated = await generatePlan({ mode: tab, text: input, kind, days });
       setResult(generated);
+      // Gemini를 못 쓴 이유가 있으면 조용히 넘기지 않는다(오프라인·한도·서버 오류).
+      if (generated.fallback_reason === 'offline') {
+        toast.show(tr('오프라인이에요. 앱 내 생성기로 코스를 만들었어요 — 연결되면 다시 시도해 보세요.', 'You are offline. The course came from the built-in generator — try again when connected.'));
+      } else if (generated.fallback_reason === 'quota') {
+        toast.show(tr('지금 AI 사용량이 많아 앱 내 생성기로 만들었어요. 잠시 후 다시 시도해 주세요.', 'AI usage is high right now, so the built-in generator made the course. Please try again shortly.'));
+      } else if (generated.fallback_reason === 'server') {
+        toast.show(tr('AI 서버에 연결하지 못해 앱 내 생성기로 만들었어요. 다시 시도해 주세요.', 'Could not reach the AI server, so the built-in generator made the course. Please try again.'));
+      }
     } catch (error) {
       toast.show(error instanceof Error ? error.message : '코스를 만들지 못했어요.', 'error');
     } finally {
@@ -212,7 +222,7 @@ export function AiPlanModal({
       onSaved(plan);
       onClose();
       if (undoTimer.current !== null) window.clearTimeout(undoTimer.current);
-      setUndoState({ ids: createdIds, count: createdIds.length });
+      setUndoState({ ids: createdIds, count: createdIds.length, planId: plan.id });
       undoTimer.current = window.setTimeout(() => {
         setUndoState(null);
         undoTimer.current = null;

@@ -52,6 +52,8 @@ export async function generatePlan(request: AiRequest): Promise<GeneratedPlan> {
     days: request.days,
   };
   const fallback: GeneratedPlan = { ...generatePlanLocal(localOptions), source: 'local' };
+  /** 왜 앱 내 생성기로 대체했는지 — 조용히 넘기지 않고 화면에서 한 줄 알려 준다. */
+  let reason: GeneratedPlan['fallback_reason'];
 
   if (supabase) {
     try {
@@ -65,14 +67,19 @@ export async function generatePlan(request: AiRequest): Promise<GeneratedPlan> {
         },
       });
       if (!error) return { ...normalize(data, fallback), source: 'gemini' };
+      // 429(사용 한도)와 그 밖의 서버 오류를 구분해 안내 문구를 다르게 한다.
+      const status = (error as { context?: { status?: number } } | null)?.context?.status;
+      reason = status === 429 ? 'quota' : 'server';
     } catch {
-      /* Edge Function 미배포 · 오프라인 → 로컬 생성기로 대체 */
+      reason = 'server';
     }
   }
 
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) reason = 'offline';
+
   // 데모 모드에서도 '생성 중' 흐름이 자연스럽게 보이도록 최소 지연
   await new Promise((resolve) => setTimeout(resolve, 850));
-  return fallback;
+  return reason ? { ...fallback, fallback_reason: reason } : fallback;
 }
 
 export interface ReceiptScanResult {

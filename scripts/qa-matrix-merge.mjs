@@ -25,6 +25,19 @@ if (existsSync(unitPath)) {
 }
 
 const uiFiles = readdirSync(PROJECT).filter((f) => /^qa-matrix-ui-results-.*\.json$/.test(f));
+// 2차 실행(남은 pending) 결과 — qa-results/qa-pending-<영역>.json
+const pendingDir = path.join(PROJECT, 'qa-results');
+const pendingFiles = existsSync(pendingDir) ? readdirSync(pendingDir).filter((f) => /^qa-pending-.*\.json$/.test(f)) : [];
+for (const f of pendingFiles) {
+  const data = JSON.parse(readFileSync(path.join(pendingDir, f), 'utf8'));
+  const part = `pending:${data.part ?? f}`;
+  for (const r of data.rows ?? []) {
+    if (r.id.startsWith('META-')) continue;
+    if (!byId.has(r.id)) continue;
+    add(r.id, r.ok, r.detail, part);
+  }
+  console.log(`2차 UI ${data.part} ${data.rows?.length ?? 0}건 (${data.passed ?? 0} 통과)`);
+}
 for (const f of uiFiles) {
   const data = JSON.parse(readFileSync(path.join(PROJECT, f), 'utf8'));
   const part = data.part ?? f;
@@ -40,6 +53,18 @@ if (existsSync(livePath)) {
   const live = JSON.parse(readFileSync(livePath, 'utf8'));
   for (const r of live.results ?? []) add(r.id, r.ok, r.note, 'live');
   console.log(`라이브 ${live.results?.length ?? 0}건`);
+}
+
+// 2차 라이브(2계정 협업·장애 주입)
+const live2Dir = path.join(PROJECT, 'qa-results');
+const live2Files = readdirSync(live2Dir).filter((f) => /^qa-matrix-live2.*\.json$/.test(f));
+for (const f of live2Files) {
+  const live2 = JSON.parse(readFileSync(path.join(live2Dir, f), 'utf8'));
+  for (const r of live2.results ?? []) {
+    if (r.id.startsWith('META-') || !byId.has(r.id)) continue;
+    add(r.id, r.ok, r.note, 'live2');
+  }
+  console.log(`라이브2 ${f} ${live2.results?.length ?? 0}건`);
 }
 
 let applied = 0;

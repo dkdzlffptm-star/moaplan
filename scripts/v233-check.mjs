@@ -732,7 +732,7 @@ async function main() {
     await wait(t, 2400);
     await t.getByTestId('me-advanced-toggle').click({ timeout: 10000 }).catch(() => undefined);
     await wait(t, 700);
-    rec('common', '앱 버전 0.8.3 (v23.3)', /0\.8\.3 \(v23\.3\)/.test(await body(t)), '');
+    rec('common', '앱 버전 0.8.5 (v23.5)', /0\.8\.5 \(v23\.5\)/.test(await body(t)), '');
     rec('common', '콘솔 오류 없음', consoleErrors.length === 0, consoleErrors.slice(0, 3).join(' | '));
     rec('common', '페이지 예외 없음', pageErrors.length === 0, pageErrors.slice(0, 3).join(' | '));
     }
