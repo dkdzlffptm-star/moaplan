@@ -515,6 +515,15 @@ export function chronologicalDayOrder(plan: Plan, items: PlanItem[], dayIndex: n
     .map((item) => item.id);
 }
 
+/** '인천 인천국제공항'처럼 도시명이 공항명에 이미 들어 있으면 두 번 쓰지 않는다(v23.8). */
+function airportPlaceName(airport: Airport): string {
+  const city = (airport.city ?? '').trim();
+  const name = (airport.name ?? '').trim();
+  if (!city) return name || airport.code;
+  if (!name) return city;
+  return name.startsWith(city) ? name : `${city} ${name}`;
+}
+
 /**
  * 항공편 카드 하나에 대해 출발 공항·도착 공항 일정을 만든다.
  * - 출발 공항: 출발일 Day (출국편 = 첫날, 귀국편 = 마지막 날, 경유편 = 첫날)
@@ -540,7 +549,7 @@ export function airportItemsForFlight(plan: Plan, flight: FlightCard): FlightAir
     rows.push({
       day_index: baseDay,
       time: flight.dep_time || '',
-      title: `${depAirport.city} ${depAirport.name} 출발`,
+      title: `${airportPlaceName(depAirport)} 출발`,
       category: 'move',
       memo: `[항공편 ${flight.code} ${legLabel} 자동 추가] ${flight.dep_time} 출발`,
       address: `${depAirport.name} (${depAirport.code})`,
@@ -557,7 +566,7 @@ export function airportItemsForFlight(plan: Plan, flight: FlightCard): FlightAir
     rows.push({
       day_index: arrDay,
       time: flight.arr_time || '',
-      title: `${arrAirport.city} ${arrAirport.name} 도착${lateLabel}`,
+      title: `${airportPlaceName(arrAirport)} 도착${lateLabel}`,
       category: 'move',
       memo: `[항공편 ${flight.code} ${legLabel} 자동 추가] ${flight.arr_time} 도착`,
       address: `${arrAirport.name} (${arrAirport.code})`,

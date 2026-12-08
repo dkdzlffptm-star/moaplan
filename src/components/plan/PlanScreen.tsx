@@ -3125,13 +3125,22 @@ function EditPlanSheet({
       };
       // 목적지를 글자로 고쳤으면 통화·환율·현지 시간대도 함께 맞춘다.
       // (예전에는 '파리'로 바꿔도 destination_meta.tz 가 도쿄로 남아 시각·날씨가 어긋났다 — v22.10)
-      if (destText !== (plan.destination ?? '').trim()) {
-        Object.assign(patch, destinationTextPatch(destText));
-        // 자동으로 지은 제목('도쿄 2박 3일')이면 옛 도시 이름도 새 도시로 바꾼다.
-        // 사용자가 직접 고친 제목은 건드리지 않는다.
-        const autoBefore = autoTitleForDestination(plan.destination, plan.start_date, plan.end_date);
-        const autoAfter = autoTitleForDestination(destText || plan.destination, start, nextEnd);
-        if (autoAfter && title.trim() === autoBefore) patch.title = autoAfter;
+      const destChanged = destText !== (plan.destination ?? '').trim();
+      if (destChanged) Object.assign(patch, destinationTextPatch(destText));
+      // 자동으로 지은 제목('오사카 2박 3일')은 도시·기간을 따라간다.
+      // 예전에는 목적지를 바꿀 때만 갱신해, 기간을 늘리거나 줄이면 제목·카톡 요약·오프라인 팩이
+      // 옛 숙박 일수('2박 3일')를 그대로 보여 주었다(v23.8). 사용자가 직접 고친 제목은 건드리지 않는다.
+      const autoBefore = autoTitleForDestination(plan.destination, plan.start_date, plan.end_date);
+      const autoAfter = autoTitleForDestination(destText || plan.destination, start, nextEnd);
+      const titleUntouched = title.trim() === (plan.title ?? '').trim() || title.trim() === autoBefore;
+      if (
+        autoAfter &&
+        autoBefore &&
+        titleUntouched &&
+        title.trim() !== autoAfter &&
+        (destChanged || plan.start_date !== start || plan.end_date !== nextEnd)
+      ) {
+        patch.title = autoAfter;
       }
       const updated = await db.updatePlan(plan.id, patch);
       let list = items;

@@ -38,7 +38,13 @@ export function liveStatusOf(map: LiveStatusMap | undefined, keys: (string | nul
   return undefined;
 }
 
-/** 한 사람의 상태를 새 형식(user_id 키)으로 저장한 새 map 을 돌려준다. 같은 사람의 레거시 이름 키는 지운다. */
+/**
+ * 한 사람의 상태를 새 형식(user_id 키)으로 저장한 새 map 을 돌려준다.
+ * 같은 사람의 **레거시 이름 키**(계정 없이 이름으로만 저장된 예전 기록)는 지운다.
+ *
+ * 예전에는 값의 name 이 같은 항목을 모두 지워, 이름이 같은 다른 참여자(닉네임 중복 허용)의
+ * 상태까지 사라졌다(v23.8). 지금은 이름을 키로 쓴 항목만 같은 사람의 옛 기록으로 본다.
+ */
 export function withLiveStatus(
   map: LiveStatusMap | undefined,
   key: string,
@@ -46,10 +52,9 @@ export function withLiveStatus(
   status: string,
 ): LiveStatusMap {
   const next: LiveStatusMap = { ...(map ?? {}) };
-  for (const [existingKey, value] of Object.entries(next)) {
+  for (const existingKey of Object.keys(next)) {
     if (existingKey === key) continue;
-    const entryName = typeof value === 'string' ? existingKey : value?.name;
-    if (entryName && entryName === name) delete next[existingKey];
+    if (existingKey === name) delete next[existingKey];
   }
   next[key] = { name, status, updated_at: new Date().toISOString() };
   return next;

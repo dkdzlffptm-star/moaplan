@@ -229,10 +229,15 @@ function unpack(packed: PackedPlan, slug: string): { plan: Plan; items: PlanItem
 
 export async function encodeShareSnapshot(plan: Plan, items: PlanItem[]): Promise<string> {
   const levels = [0, 1, 2];
-  let fallback = '';
+  // 메모·좌표를 모두 빼도 한도를 넘으면, 가장 짧게 만든 코드를 돌려준다(예전에는 맨 처음 코드를
+  // 그대로 돌려주어 한도를 넘는 긴 링크가 카톡에서 잘렸다 — v23.8).
+  let shortest = '';
+  const remember = (code: string) => {
+    if (!shortest || code.length < shortest.length) shortest = code;
+    return code;
+  };
   for (const level of levels) {
-    const code = await encodeLevel(plan, items, level);
-    if (!fallback) fallback = code;
+    const code = remember(await encodeLevel(plan, items, level));
     if (code.length <= SHARE_URL_LIMIT) return code;
   }
   // 메모·좌표를 다 빼도 길면 뒤쪽 장소부터 잘라 낸다(핵심 요약본).
@@ -242,10 +247,10 @@ export async function encodeShareSnapshot(plan: Plan, items: PlanItem[]): Promis
   let keep = sorted.length;
   while (keep > 1) {
     keep = Math.max(1, Math.floor(keep * 0.85));
-    const code = await encodeLevel(plan, sorted.slice(0, keep), 2, sorted.length - keep);
+    const code = remember(await encodeLevel(plan, sorted.slice(0, keep), 2, sorted.length - keep));
     if (code.length <= SHARE_URL_LIMIT) return code;
   }
-  return fallback;
+  return shortest;
 }
 
 async function encodeLevel(plan: Plan, items: PlanItem[], level: number, cut = 0): Promise<string> {
@@ -287,7 +292,9 @@ export async function decodeShareSnapshot(code: string, slug = 'link'): Promise<
       return null;
     }
     const parsed = JSON.parse(new TextDecoder().decode(bytes)) as PackedPlan & { v?: number; cut?: number };
-    if (!parsed || parsed.v !== VERSION || !parsed.t) return null;
+    // 제목이 비어 있는 일정(예전 데이터·링크로 받은 일정)도 열려야 한다.
+    // 예전에는 빈 제목을 '잘못된 링크'로 보아 공유 링크가 아예 열리지 않았다(v23.8).
+    if (!parsed || parsed.v !== VERSION || typeof parsed.t !== 'string') return null;
     const result = unpack(parsed, slug);
     return { ...result, trimmed: Boolean(parsed.lt), dropped: parsed.cut ?? 0 };
   } catch {

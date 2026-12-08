@@ -199,7 +199,8 @@ export function buildOfflinePack(
     pins: (plan.pinned_info ?? []).map((p) => ({ label: p.label, value: p.value })),
     checklist: (plan.checklist ?? []).map((c) => ({ text: c.text, done: Boolean(c.done) })),
     spentKrw,
-    placeCount: items.filter((i) => !(i.memo_pin && (i.lat == null || i.lng == null))).length,
+    // 기간이 줄어 사라진 Day 의 장소는 팩에 담기지 않으므로 개수에서도 빼야 한다(v23.8).
+    placeCount: items.filter((i) => i.day_index >= 1 && i.day_index <= days && !(i.memo_pin && (i.lat == null || i.lng == null))).length,
   };
 }
 

@@ -202,6 +202,8 @@ export function buildScheduleSummary({
   const lines: string[] = [];
   const days = summaryDayCount(plan.start_date, plan.end_date);
   const placeItems = sortPlanItems(items.filter((item) => !item.flight_id));
+  // 기간이 줄어 보이지 않는 Day 의 장소 — 빠졌다는 사실을 숨기지 않고 한 줄로 알린다(v23.8).
+  const outOfRange = placeItems.filter((item) => item.day_index < 1 || item.day_index > days);
 
   const headerBits: string[] = [];
   headerBits.push(
@@ -251,6 +253,14 @@ export function buildScheduleSummary({
   if (placeItems.length === 0 || emptyDays === days) {
     lines.push('');
     lines.push(lang === 'en' ? '· No places added yet.' : '· 아직 넣은 장소가 없어요.');
+  }
+  if (outOfRange.length > 0) {
+    lines.push('');
+    lines.push(
+      lang === 'en'
+        ? `· ${outOfRange.length} place(s) are outside these dates, so they are not included.`
+        : `· 기간(${days}일) 밖 Day의 장소 ${outOfRange.length}곳은 담지 않았어요.`,
+    );
   }
 
   const pending = pendingChecklist(plan.checklist ?? []);

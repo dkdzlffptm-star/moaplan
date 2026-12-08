@@ -87,13 +87,22 @@ export function settleExpenses(expenses: Expense[], members: Member[]): Settleme
     if (e.split_mode === 'exact' && e.exact_amounts) {
       // 차등·단독 부담: 참여자별로 입력한 금액을 그대로 쓴다.
       const exactEntries = Object.entries(e.exact_amounts).filter(([id]) => memberIds.has(id));
+      // 부담 대상이 모두 나갔거나 추방된 지출은 남은 참여자들이 나눠 낸 것으로 본다.
+      // 그대로 두면 아무도 부담하지 않은 금액이 결제자 잔액에만 남아, 잔액 합이 0이 되지 않는다(v23.8).
+      if (exactEntries.length === 0) {
+        const fallback = splitAmount(e.amount, participants);
+        Object.entries(fallback).forEach(([id, value]) => {
+          share[id] = (share[id] || 0) + value;
+        });
+        return;
+      }
       exactEntries.forEach(([id, value]) => {
         share[id] = (share[id] || 0) + (Number(value) || 0);
       });
       // 화면이 ±10원 차이를 허용하므로, 합이 총액과 다르면 결제자(없으면 첫 참여자) 몫에서 맞춘다.
       const sum = exactEntries.reduce((acc, [, value]) => acc + (Number(value) || 0), 0);
       const diff = Math.round(e.amount - sum);
-      if (diff !== 0 && exactEntries.length > 0) {
+      if (diff !== 0) {
         const target = exactEntries.some(([id]) => id === e.payer_id)
           ? e.payer_id
           : exactEntries[0][0];

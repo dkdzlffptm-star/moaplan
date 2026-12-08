@@ -525,7 +525,9 @@ try {
   await page.getByTestId('settings-lang-en').click();
   await page.waitForTimeout(300);
   await page.goto(`${BASE}/`, { waitUntil: 'networkidle' });
-  await page.getByRole('heading', { name: /오사카 2박 3일/ }).click();
+  // v23.8부터 기간을 줄이면 자동 제목('오사카 2박 3일')도 '오사카 1박 2일'로 따라간다.
+  // (앞 단계 21에서 기간을 줄였으므로) 제목 전체가 아니라 도시 이름으로 연다.
+  await page.getByRole('heading', { name: /오사카/ }).first().click();
   await page.getByText('Day 1').first().waitFor({ timeout: 10000 });
   await page.waitForTimeout(500);
   const enFlight = await page.getByText('Flight cards').count();
