@@ -56,7 +56,9 @@ Edge Function 배포: `npx supabase functions deploy <slug> --project-ref … --
 | v23.3 UI 실패 5건 | 4건은 날짜 기대값(12-07 기준 고정값) 밀림, 1건은 26건 스트레스 일정 렌더 8초 기준(샌드박스 23.9초) — 기능 회귀 아님 |
 | DB 정리 | `박성우`(일정 2·장소 9) + `게스트`(일정 7·장소 28) 2계정만 남김. 테스트 게스트 20여 개는 앱 UI 탈퇴 1건 + 관리자 삭제로 정리 |
 
-대표 화면: `v236_01_first_visit.png`(첫 화면) · `v236_03_home_guest.png`(둘러보기 직후, 건너뛰기 모달) · `v236_11_share_guest.png`(비참여자 공유 열람) · `v236_14_toast_default.png`(기본 토스트 가독성)
+대표 화면: `v236_01_first_visit.png`(첫 화면) · `v236_03_home_guest.png`(둘러보기 직후, 건너뛰기 모달) · `v236_11_share_guest.png`(비참여자 공유 열람) · `v236_19_ai_fallback_fixed.png`(AI 서버 실패 대체 토스트 — 예전 `v235_04`와 같은 상황, 이제 배경 위에서 읽힘) · `v236_14_toast_default.png`(기본 토스트)
+
+부가: 서비스워커 캐시 이름을 `moaplan-v23.6` 으로 올려 이전 껍데기가 남지 않게 했다(`public/sw.js`).
 
 ## 3. 남은 한계 (공개 후 과제)
 
