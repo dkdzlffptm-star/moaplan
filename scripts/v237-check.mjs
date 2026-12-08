@@ -217,7 +217,7 @@ async function main() {
   await context.addInitScript((data) => {
     try {
       // 새로고침할 때마다 다시 심으면 방금 저장한 메모가 사라진다 — 처음 한 번만 심는다.
-      localStorage.setItem('moaplan.tour:optout', '1');
+      localStorage.setItem('moaplan:tour:optout', '1');
       if (!localStorage.getItem('moaplan.demo.session.v1')) {
         localStorage.setItem('moaplan.demo.session.v1', JSON.stringify({ provider: 'google', name: '성우', email: 'dkdzlffptm@gmail.com', id: 'u_demo_moa', handle: 'seongu' }));
       }

@@ -180,7 +180,7 @@ async function main() {
   });
   await context.addInitScript((data) => {
     try {
-      localStorage.setItem('moaplan.tour:optout', '1');
+      localStorage.setItem('moaplan:tour:optout', '1');
       if (!localStorage.getItem('moaplan.demo.session.v1')) {
         localStorage.setItem('moaplan.demo.session.v1', JSON.stringify({ provider: 'google', name: '성우', email: 'dkdzlffptm@gmail.com', id: 'u_demo_moa', handle: 'seongu' }));
       }
