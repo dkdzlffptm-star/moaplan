@@ -1,0 +1,23 @@
+/** AI 서버 실패 → 앱 내 생성기 대체 토스트(가독성 수정 확인용) 스크린샷. */
+import { chromium, devices } from 'playwright';
+const BASE='https://dkdzlffptm-star.github.io/moaplan';
+const b=await chromium.launch();
+const c=await b.newContext({...devices['Pixel 7'],locale:'ko-KR'});
+const p=await c.newPage();
+await p.route('**/functions/v1/generate-plan', r=>r.abort('failed'));
+await p.goto(`${BASE}/#/login`,{waitUntil:'networkidle'});
+await p.getByRole('button',{name:/로그인 없이 둘러보기/}).click();
+await p.getByText('내 일정',{exact:true}).first().waitFor({timeout:30000});
+await p.getByTestId('profile-later').click().catch(()=>{});
+await p.waitForTimeout(1500);
+await p.getByText('AI 10초 코스',{exact:true}).first().click().catch(async()=>{ await p.getByText('AI 10초 코스',{exact:false}).first().click(); });
+await p.waitForTimeout(900);
+const ta = p.locator('textarea').first();
+await ta.fill('부산 2박 3일 먹방 여행');
+await p.getByRole('button',{name:/AI 10초 코스 만들기/}).click();
+await p.waitForTimeout(1400);
+const toast = await p.evaluate(()=>{const el=document.querySelector('[role="status"]'); if(!el) return null; const cs=getComputedStyle(el); return {bg:cs.backgroundColor,text:(el.textContent||'').slice(0,80)};});
+console.log('toast:', JSON.stringify(toast));
+await p.screenshot({path:'/workspace/work/moaplan/v236_19_ai_fallback_fixed.png'});
+await p.waitForTimeout(1500);
+await b.close();
