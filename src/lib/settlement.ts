@@ -23,14 +23,16 @@ export interface SettlementResult {
  */
 export function splitAmount(amount: number, participants: string[]): Record<string, number> {
   const out: Record<string, number> = {};
-  if (participants.length === 0) return out;
-  const base = Math.floor(amount / participants.length);
-  let remainder = Math.round(amount) - base * participants.length;
-  participants.forEach((id) => {
+  // 같은 id 가 두 번 들어간 손상된 지출(참여자 목록 중복)도 사람 수만큼만 나눈다.
+  const people = [...new Set(participants)];
+  if (people.length === 0) return out;
+  const base = Math.floor(amount / people.length);
+  let remainder = Math.round(amount) - base * people.length;
+  people.forEach((id) => {
     out[id] = base;
   });
-  for (let i = 0; i < participants.length && remainder > 0; i += 1) {
-    out[participants[i]] += 1;
+  for (let i = 0; i < people.length && remainder > 0; i += 1) {
+    out[people[i]] += 1;
     remainder -= 1;
   }
   return out;
@@ -70,9 +72,18 @@ export function settleExpenses(expenses: Expense[], members: Member[]): Settleme
     // 정산에서 빠진 참여자(삭제된 멤버)의 몫은 남은 사람이 나눈다.
     // 그대로 두면 share 가 없는 id 에 쌓여 잔액 합이 0이 되지 않고, 아무도 받지 못하는 돈이 생긴다(v22.10).
     const known = declared.filter((id) => memberIds.has(id));
-    const participants = known.length > 0 ? known : members.map((m) => m.id);
+    const participants = [...new Set(known.length > 0 ? known : members.map((m) => m.id))];
     total += e.amount;
-    paid[e.payer_id] = (paid[e.payer_id] || 0) + e.amount;
+    if (memberIds.has(e.payer_id)) {
+      paid[e.payer_id] = (paid[e.payer_id] || 0) + e.amount;
+    } else {
+      // 결제한 사람이 이미 나갔거나 추방되어 명단에 없다. 그대로 두면 잔액 합이 0이 되지 않아
+      // 아무도 받지 못하는 돈이 생기므로, 남은 참여자들이 같은 금액을 함께 낸 것으로 본다(v23.7).
+      const paidSplit = splitAmount(e.amount, participants);
+      Object.entries(paidSplit).forEach(([id, value]) => {
+        paid[id] = (paid[id] || 0) + value;
+      });
+    }
     if (e.split_mode === 'exact' && e.exact_amounts) {
       // 차등·단독 부담: 참여자별로 입력한 금액을 그대로 쓴다.
       const exactEntries = Object.entries(e.exact_amounts).filter(([id]) => memberIds.has(id));

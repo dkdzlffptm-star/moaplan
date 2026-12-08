@@ -307,7 +307,8 @@ export function planDayDate(startDate: string, dayIndex: number): string {
 
 /** '2시간 30분' · '45분' — 비행시간·시차 표기. */
 export function formatMinutes(minutes: number, lang: 'ko' | 'en' = 'ko'): string {
-  const total = Math.max(0, Math.round(minutes));
+  // 손상된 데이터(NaN·Infinity)가 'NaN분'으로 보이지 않게 0으로 둔다(v23.7).
+  const total = Number.isFinite(minutes) ? Math.max(0, Math.round(minutes)) : 0;
   const hours = Math.floor(total / 60);
   const mins = total % 60;
   if (lang === 'en') return [hours ? `${hours}h` : '', mins ? `${mins}m` : ''].filter(Boolean).join(' ') || '0m';

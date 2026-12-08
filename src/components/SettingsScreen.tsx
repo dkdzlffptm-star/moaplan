@@ -34,6 +34,7 @@ import { ProfileSetupModal } from './ProfileSetupModal';
 import { useToast } from './ui/Toast';
 import { db, dataMode, modeLabel } from '../services/db';
 import { getProInfo, setPro, usePro } from '../lib/pro';
+import { validateBackupFile } from '../lib/backup';
 import { clearOfflinePacksForUser } from '../lib/offlinePack';
 import { formatShort, localISODate, todayISO } from '../lib/date';
 import { getThemeMode, setThemeMode, type ThemeMode } from '../lib/theme';
@@ -168,7 +169,7 @@ export function SettingsScreen({
       }
       const payload = {
         app: 'moaplan',
-        version: '0.8.6',
+        version: '0.8.7',
         exported_at: new Date().toISOString(),
         items,
       };
@@ -224,21 +225,11 @@ export function SettingsScreen({
     if (!file) return;
     let entries: [string, string][] = [];
     try {
-      const parsed = JSON.parse(await file.text()) as { app?: string; items?: Record<string, unknown> };
-      const items = parsed?.items;
-      if (!items || typeof items !== 'object' || Array.isArray(items)) throw new Error('invalid');
-      entries = Object.entries(items).filter(
-        ([key, value]) => key.startsWith('moaplan.') && typeof value === 'string',
-      ) as [string, string][];
-      if (entries.length === 0) throw new Error('empty');
-      // 일정 데이터가 들어 있으면 구조까지 확인한다(배열이어야 하는 plans 등).
-      entries
-        .filter(([key]) => key.startsWith('moaplan.demo.state.'))
-        .forEach(([, value]) => {
-          const state = JSON.parse(value) as { plans?: unknown; items?: unknown };
-          if (!state || typeof state !== 'object' || !Array.isArray(state.plans)) throw new Error('bad-state');
-          if (state.items !== undefined && !Array.isArray(state.items)) throw new Error('bad-state');
-        });
+      const parsed = JSON.parse(await file.text()) as unknown;
+      // 일정의 날짜·항목까지 검사한다 — 깨진 파일로 덮어쓰면 새로고침 뒤 앱이 죽을 수 있다(v23.7).
+      const checked = validateBackupFile(parsed);
+      if (!checked.ok) throw new Error(checked.error ?? 'invalid');
+      entries = checked.entries;
     } catch {
       toast.show(t('me.restoreInvalid'), 'error');
       return;
@@ -588,7 +579,7 @@ export function SettingsScreen({
                 }
               />
               <Divider />
-              <MenuRow icon={<Info size={17} />} label={t('me.appVersion')} value="0.8.6 (v23.6)" onClick={() => undefined} />
+              <MenuRow icon={<Info size={17} />} label={t('me.appVersion')} value="0.8.7 (v23.7)" onClick={() => undefined} />
             </div>
           )}
         </section>

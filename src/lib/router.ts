@@ -38,14 +38,24 @@ function toBrowserUrl(inner: string, search = '', hash = ''): string {
   return `${withBase('/')}#${inner}${search}${hash}`;
 }
 
+function safeDecode(value: string): string {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    // 카톡·문자에서 잘린 링크(`#/s/%E0%A4%A`)는 URIError 로 앱 전체를 하얗게 만들 수 있다.
+    // 해독할 수 없으면 받은 글자를 그대로 써서 '일정을 찾을 수 없어요' 안내로 넘긴다(v23.7).
+    return value;
+  }
+}
+
 function fromPath(path: string, params: URLSearchParams = new URLSearchParams()): Route {
   if (path.startsWith('/s/')) {
     const slug = path.slice(3).split('/')[0];
-    if (slug) return { name: 'share', slug: decodeURIComponent(slug) };
+    if (slug) return { name: 'share', slug: safeDecode(slug) };
   }
   if (path.startsWith('/plan/')) {
     const id = path.slice(6).split('/')[0];
-    if (id) return { name: 'plan', id: decodeURIComponent(id) };
+    if (id) return { name: 'plan', id: safeDecode(id) };
   }
   if (path === '/me') return { name: 'me' };
   if (path === '/stash') {

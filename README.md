@@ -7,7 +7,7 @@
 - 앱 이름: `모아플랜`
 - **웹에서 바로 체험**: <https://dkdzlffptm-star.github.io/moaplan/> (GitHub Pages 배포본)
 - 기술: React 18 + Vite + TypeScript + Tailwind CSS + dnd-kit + Supabase + Capacitor 8
-- 지금 상태: **v23.6 — 외부 공개(런칭) 점검 · 제미나이 교차검증 · 보완 15건** (2026-12-08, `0.8.6`). 기능을 늘리는 대신 "처음 온 외부인이 링크를 열고 실제로 써도 되는가"를 기준으로 점검했다. 기본 토스트가 배경 없이 떠 글씨가 안 읽히던 빌드 버그, 강제 닉네임 모달, 초안 문구·잘못된 위탁사가 노출되던 약관, 공개 Edge Function 무제한 호출, 공개 일정 장소 목록 덤프 경로를 고쳤다. 상세: [`v236-external-launch-review.md`](v236-external-launch-review.md). 직전 회차: v23.5(346케이스 335통과, [`qa_matrix_v233.md`](qa_matrix_v233.md)).
+- 지금 상태: **v23.7 — 예외·파생 케이스 383건 검증 · 실제 결함 11건 수정** (2026-12-08, `0.8.7`). 연도 경계(12-31→01-01)·자정 넘김·서머타임, 종료 일정 수정/공유/정산, 추방·탈퇴 뒤 정산, 다통화·0원·음수·중복 참여자, 긴 텍스트·이모지·비밀번호, 깨진 공유 링크·손상 백업, 429 노출, 390×844 시트 중첩을 단위 319·UI 41·라이브 23으로 확인했다. 잘린 공유 링크의 흰 화면, CSV 수식 인젝션, 이모지 반쪽 잘림, 비밀번호 마스킹 누락, 나간 결제자 정산 불일치, 손상 백업 복원 등을 고쳤다. 상세: [`v237-edge-case-review.md`](v237-edge-case-review.md). 직전 회차: v23.6(외부 공개 점검 15건, [`v236-external-launch-review.md`](v236-external-launch-review.md)).
 - 서버: Supabase 프로젝트 `moaplan`(`bjoecnlkgytzybbjbfaj`, 서울 `ap-northeast-2`, 무료 플랜)에 `schema.sql`(테이블 7개·RLS 27정책·RPC 4종)과 v9.1~v9.5, v23.6 마이그레이션(`supabase/migrations/2026-12-08-v236-external-launch.sql`)을 적용했고, **익명(게스트) 로그인 활성화**, Edge Function 7종(`generate-plan`·`plan-b`·`scan-receipt`·`parse-map-link`·`resolve-place-query`·`resolve-place-photo`·**`search-flights`**)에 **IP 레이트리밋 + 오리진 제한**을 넣어 재배포했습니다. 출시 전 남은 일은 **Kakao/Apple OAuth, Play 인앱 결제(RevenueCat), 포토북 Storage 이전, Turnstile(게스트 대량 생성 방어)** 입니다.
 - 최신 제미나이 개선사항 정리: [`GEMINI_UPDATES.md`](GEMINI_UPDATES.md)
 
@@ -20,6 +20,36 @@
 | ![AI](preview_ai_result.png) | ![공유](preview_share.png) | ![PRO](preview_pro.png) |
 
 ---
+
+## v23.7 · 예외·파생 케이스 383건 · 실제 결함 11건 수정 (2026-12-08, `0.8.7`)
+
+사용자 요청: **"예외적인 케이스와 그로부터 파생되는 연쇄 케이스를 중심으로 심층 테스트하고, 실제 발견된 결함을 수정·재배포"**
+
+| 연말 일정(12.31→1.1) | 시트 중첩·뒤로가기 | 다통화 정산·CSV | 종료된 일정 수정 |
+| --- | --- | --- | --- |
+| ![연말](v237_01_home_year_end.png) | ![시트](v237_03_sheet_stack.png) | ![정산](v237_06_settlement_report.png) | ![종료](v237_07_ended_plan_edit.png) |
+
+### 결과
+- **단위 319 + UI 41 + 라이브 23 = 383건 전부 통과.** 회귀: v23.3 단위 140/140, `verify:qa` 49/49, `verify:ui` 42/42.
+- 제미나이(gemini-3.5-flash-lite)로 예외·연쇄 시나리오 80개를 설계받고, 앱 의도와 다른 항목(종료 일정 읽기 전용 등)은 오탐으로 걸러 냈다.
+
+### 찾아서 고친 11건
+| # | 증상 | 수정 |
+| --- | --- | --- |
+| 1 | 잘린 공유 링크 `#/s/%E0%A4%A` → 흰 화면 | 해독 실패를 안전하게 처리(`router.ts`) |
+| 2 | 손상 백업(날짜가 객체) 복원 허용 → 새로고침 뒤 앱 사망 위험 | 일정 뼈대까지 검사 후 통째로 거부(`lib/backup.ts`) |
+| 3 | 정산 CSV 이름·제목이 엑셀 수식으로 실행 | `= + - @` 셀에 `'` 접두(순수 숫자는 예외) |
+| 4 | 이모지 제목이 반쪽(`\uD83D`)으로 잘림 | 글자(그래핌) 단위 절단 |
+| 5 | `Abc(1234)`·`p@ss.word~1`·`[4829]` 비밀번호가 요약에 노출 | 토큰 단위 마스킹 확장 |
+| 6 | 지출한 참여자 추방 뒤 정산 잔액 합 ≠ 0 | 남은 참여자가 함께 낸 것으로 배분 |
+| 7 | 중복 참여자 지출이 절반만 분배 | 참여자 dedupe |
+| 8 | 손상 득표수(`"abc"`) → NaN 표 | 유한수 검사 |
+| 9 | 빈/깨진 날짜 → '종료'·`NaN.NaN · NaN박` | `isISODate` 보정 |
+| 10 | 비행시간 NaN → 'NaN분' | 0분 처리 |
+| 11 | 공백만 제목 → `📋 ` | 기본 제목 대체 |
+
+- 라이브는 실서버 게스트 1개로 연말 일정·Day 2·비로그인 공유 열람·항공편 429 안내·종료 일정 재접속을 확인하고, `delete_my_account`(204)로 지워 **보호 계정 2개만** 남겼다.
+- 전체 정리: [`v237-edge-case-review.md`](v237-edge-case-review.md)
 
 ## v23.6 · 외부 공개 점검 — 제미나이 교차검증 + 보완 15건 (2026-12-08, `0.8.6`)
 

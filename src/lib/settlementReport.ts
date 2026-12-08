@@ -178,7 +178,13 @@ export function formatMoney(amount: number, code = 'KRW'): string {
 }
 
 function csvCell(value: string | number): string {
-  const text = String(value ?? '');
+  let text = String(value ?? '');
+  // 엑셀·구글시트의 수식 실행(CSV injection)을 막는다. 이름·제목·계좌는 사용자가 적는 값이라
+  // '=HYPERLINK(...)' 같은 셀이 그대로 수식이 되면 파일을 연 사람이 위험해진다(v23.7).
+  // 순수한 숫자(-5000, 12.5)는 수식이 아니므로 그대로 둔다.
+  if (typeof value === 'string' && /^[=+\-@\t\r]/.test(text) && !/^-?\d+(\.\d+)?$/.test(text)) {
+    text = `'${text}`;
+  }
   if (/[",\n\r]/.test(text)) return `"${text.replace(/"/g, '""')}"`;
   return text;
 }

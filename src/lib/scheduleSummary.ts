@@ -50,7 +50,12 @@ export const SECRET_MASK = '•••';
  * 그래서 '비밀번호는 프론트에 적혀 있어요' 같은 안내 문장은 건드리지 않고,
  * '12가3456'·'namba2026'·'4829*' 같은 실제 비밀번호만 지운다.
  */
-const SECRET_VALUE = '((?=[A-Za-z0-9가-힣!@#$%^&*_\\-]*\\d)[A-Za-z0-9가-힣!@#$%^&*_\\-]{2,})';
+// 비밀번호에는 괄호·마침표·물음표·대괄호·전각 기호도 흔히 들어간다.
+// 예전에는 이 글자에서 값 자르기가 멈춰 'Abc(1234)'·'p@ss.word~1'·'[4829]' 가 그대로 남았다(v23.7).
+const SECRET_VALUE =
+  // 값은 '공백·쉼표 전까지의 한 토큰'으로 본다 — 괄호·마침표·대괄호·전각 기호가 들어간
+  // 비밀번호(Abc(1234), p@ss.word~1, [4829])도 숫자가 하나 있으면 가린다(v23.7).
+  '((?=[^\\s,;]*\\d)[^\\s,;]{2,})';
 
 const SECRET_PATTERNS: RegExp[] = [
   // 한국어·영문 라벨 + 조사·연결어(은/는/이/가/값/번호/pw/is) + 구분자 + 값
@@ -130,10 +135,30 @@ function airportName(value: string): string {
   return (value ?? '').replace(/^\s*[A-Z]{3}\b[\s·-]*/, '').trim() || (value ?? '');
 }
 
+const graphemeSegmenter: { segment: (text: string) => Iterable<{ segment: string }> } | null = (() => {
+  try {
+    const Segmenter = (Intl as unknown as { Segmenter?: new (locale: string, options: { granularity: string }) => { segment: (text: string) => Iterable<{ segment: string }> } }).Segmenter;
+    return Segmenter ? new Segmenter('ko', { granularity: 'grapheme' }) : null;
+  } catch {
+    return null;
+  }
+})();
+
+/**
+ * 글자 단위(이모지·가족 이모지·결합 문자)를 자르지 않고 limit 글자까지만 남긴다.
+ * `slice` 는 UTF-16 코드 단위로 잘라 '😀' 반쪽(\uD83D)만 남기는 일이 있었다(v23.7).
+ */
+export function clipText(text: string, limit: number): string {
+  const value = String(text ?? '');
+  const units = graphemeSegmenter ? [...graphemeSegmenter.segment(value)].map((row) => row.segment) : [...value];
+  if (units.length <= limit) return value;
+  return `${units.slice(0, Math.max(1, limit - 1)).join('').trimEnd()}…`;
+}
+
 function oneLine(text: string, limit: number): string {
   const flat = String(text ?? '').replace(/\s+/g, ' ').trim();
-  if (flat.length <= limit) return flat;
-  return `${flat.slice(0, Math.max(1, limit - 1)).trimEnd()}…`;
+  if ([...flat].length <= limit) return flat;
+  return clipText(flat, limit);
 }
 
 function flightLine(flight: FlightCard, lang: SummaryLang): string {
@@ -187,7 +212,7 @@ export function buildScheduleSummary({
   headerBits.push(nightsLabel(plan.start_date, plan.end_date, lang));
   if (plan.destination?.trim()) headerBits.push(plan.destination.trim());
 
-  lines.push(`📋 ${oneLine(plan.title || (lang === 'en' ? 'Trip plan' : '일정'), 80)}`);
+  lines.push(`📋 ${oneLine(plan.title || (lang === 'en' ? 'Trip plan' : '일정'), 80) || (lang === 'en' ? 'Trip plan' : '일정')}`);
   lines.push(headerBits.join(' · '));
 
   const flights = (plan.flights ?? []).filter((flight) => flight && (flight.code || flight.dep_time));

@@ -24,7 +24,7 @@ export function normalizePoll(raw: Partial<PlanPoll>, index = 0): PlanPoll {
       id: option.id ?? `po_${index}_${optIdx}`,
       name: option.name ?? '선택지',
       category: option.category ?? 'etc',
-      votes: Math.max(0, Number(option.votes ?? 0)),
+      votes: Number.isFinite(Number(option.votes)) ? Math.max(0, Number(option.votes)) : 0,
       cost: Number(option.cost ?? 0),
     })),
     multi: Boolean(raw.multi),

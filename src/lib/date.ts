@@ -43,6 +43,17 @@ export function parseISO(iso: string): Date {
   return new Date(y, (m || 1) - 1, d || 1);
 }
 
+/**
+ * 'YYYY-MM-DD' 형식이면서 실제 달력에 있는 날짜인가.
+ * 빈 문자열·'not-a-date' 같은 손상된 값이 1900년으로 해석되어
+ * 화면에 '종료'·'NaN.NaN'으로 보이던 문제를 막는다(v23.7).
+ */
+export function isISODate(iso?: string | null): boolean {
+  const text = (iso ?? '').trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) return false;
+  return !Number.isNaN(parseISO(text).getTime());
+}
+
 export function addDays(iso: string, days: number): string {
   const d = parseISO(iso);
   d.setDate(d.getDate() + days);
@@ -66,8 +77,11 @@ export function dday(
   now: Date = new Date(),
 ): { label: string; tone: 'upcoming' | 'today' | 'ongoing' | 'past' } {
   const today = todayISO(timeZone, now);
-  const toStart = diffDays(today, start);
-  const toEnd = diffDays(today, end);
+  // 날짜가 비었거나 깨진 일정(공유 스냅샷·백업 복원)은 '종료'로 잘못 보이지 않게 오늘로 본다.
+  const startISO = isISODate(start) ? start : today;
+  const endISO = isISODate(end) ? end : startISO;
+  const toStart = diffDays(today, startISO);
+  const toEnd = diffDays(today, endISO);
   if (toEnd < 0) return { label: t('plan.past'), tone: 'past' };
   if (toStart > 0) return { label: t('plan.dday', { n: toStart }), tone: 'upcoming' };
   if (toStart === 0) return { label: t('plan.today'), tone: 'today' };
@@ -75,22 +89,28 @@ export function dday(
 }
 
 export function formatDay(iso: string): string {
+  if (!isISODate(iso)) return iso || (getLang() === 'en' ? 'Date TBD' : '날짜 미정');
   const d = parseISO(iso);
   if (getLang() === 'en') return `${MONTHS_EN[d.getMonth()]} ${d.getDate()} (${weekday(d)})`;
   return `${d.getMonth() + 1}월 ${d.getDate()}일 (${weekday(d)})`;
 }
 
 export function formatShort(iso: string): string {
+  if (!isISODate(iso)) return iso || (getLang() === 'en' ? 'Date TBD' : '날짜 미정');
   const d = parseISO(iso);
   if (getLang() === 'en') return `${MONTHS_EN[d.getMonth()]} ${d.getDate()} (${weekday(d)})`;
   return `${d.getMonth() + 1}.${d.getDate()} (${weekday(d)})`;
 }
 
 export function formatRange(start: string, end: string): string {
+  // 날짜가 깨진 일정은 'NaN.NaN · NaN박' 대신 있는 값만 보여 준다.
+  if (!isISODate(start) || !isISODate(end)) {
+    const parts = [start, end].filter((value) => Boolean(value && value.trim()));
+    return parts.length > 0 ? parts.join(' ~ ') : getLang() === 'en' ? 'Date TBD' : '날짜 미정';
+  }
   const nights = Math.max(0, diffDays(start, end));
   if (nights === 0) return `${formatShort(start)} · ${t('plan.sameDay')}`;
   const base = `${formatShort(start)} ~ ${formatShort(end)}`;
-  if (nights === 0) return `${base} · ${t('plan.sameDay')}`;
   return `${base} · ${t('plan.nights', { nights, days: nights + 1 })}`;
 }
 
