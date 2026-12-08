@@ -1,0 +1,56 @@
+{
+ "part": "route",
+ "total": 9,
+ "passed": 9,
+ "failed": 0,
+ "consoleErrors": [],
+ "pageErrors": [],
+ "shots": [],
+ "rows": [
+  {
+   "id": "ROUTE-01",
+   "ok": true,
+   "detail": "/home → 일정"
+  },
+  {
+   "id": "ROUTE-02",
+   "ok": true,
+   "detail": "/plan/qa_today → 오늘의 서울 약속"
+  },
+  {
+   "id": "ROUTE-03",
+   "ok": true,
+   "detail": "/s/qa-today → 오늘의 서울 약속"
+  },
+  {
+   "id": "ROUTE-05",
+   "ok": true,
+   "detail": "/privacy → 개인정보"
+  },
+  {
+   "id": "ROUTE-04",
+   "ok": true,
+   "detail": "/stash?board=qa-board-osaka → 오사카 맛집"
+  },
+  {
+   "id": "ROUTE-06",
+   "ok": true,
+   "detail": "unknown → http://127.0.0.1:4244/#/stash?board=qa-board-osaka"
+  },
+  {
+   "id": "ROUTE-08",
+   "ok": true,
+   "detail": "새로고침 라우트 유지"
+  },
+  {
+   "id": "META-CONSOLE",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "META-PAGEERROR",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}

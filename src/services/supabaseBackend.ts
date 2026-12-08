@@ -435,7 +435,14 @@ export const supabaseBackend: Backend = {
       return null;
     }
     const row = preview.data as Record<string, unknown> | null;
-    return row && row.id ? { ...normalizePlanRow(row), is_preview: true } : null;
+    if (!row || !row.id) return null;
+    // 참여자가 아니면 plan_items 표를 읽을 수 없다 — 미리보기 RPC 가 함께 준 장소를 붙인다.
+    const rawItems = Array.isArray(row.items) ? (row.items as Record<string, unknown>[]) : [];
+    return {
+      ...normalizePlanRow(row),
+      is_preview: true,
+      preview_items: rawItems.map((item) => normalizeItemRow(item)),
+    };
   },
 
   async createPlan(input: CreatePlanInput) {
@@ -499,7 +506,9 @@ export const supabaseBackend: Backend = {
   async copyPlanBySlug(slug) {
     const source = await this.getPlanBySlug(slug);
     if (!source) throw new Error('공유 일정을 찾을 수 없어요.');
-    return insertPlanCopy(source, await fetchItems(source.id), '공유');
+    // 미리보기로 받은 장소가 있으면 그것을 쓴다(참여자만 표에서 읽을 수 있다).
+    const items = source.preview_items?.length ? source.preview_items : await fetchItems(source.id);
+    return insertPlanCopy(source, items, '공유');
   },
 
   async clonePlan(planId) {

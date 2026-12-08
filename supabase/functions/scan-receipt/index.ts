@@ -12,11 +12,45 @@
 
 import { callGemini, firstText } from '../_shared/gemini.ts';
 
+/**
+ * CORS — 앱이 배포된 오리진에서만 브라우저가 응답을 읽을 수 있다.
+ * (비브라우저 클라이언트는 Origin 을 보내지 않으므로 이 설정과 무관하다. 남용은 아래 레이트리밋이 막는다.)
+ */
 const CORS_HEADERS: Record<string, string> = {
-  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Origin': 'https://dkdzlffptm-star.github.io',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
+  Vary: 'Origin',
 };
+
+// ── 남용 방어: IP + 함수 버킷 기준 레이트리밋 (Postgres RPC) ──────────────
+// 공개 함수(verify_jwt=false)라 누구나 호출할 수 있으므로, 한 사람이 Gemini·공공데이터
+// 한도를 통째로 태워 다른 사용자가 못 쓰게 만드는 일을 막는다.
+const RL_URL = Deno.env.get('SUPABASE_URL') ?? '';
+const RL_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
+
+async function bumpRate(key: string, windowSec: number, limit: number): Promise<boolean> {
+  if (!RL_URL || !RL_KEY) return true; // 시크릿이 없으면 기능을 막지 않는다(가용성 우선).
+  try {
+    const res = await fetch(`${RL_URL}/rest/v1/rpc/bump_rate_limit`, {
+      method: 'POST',
+      headers: { apikey: RL_KEY, Authorization: `Bearer ${RL_KEY}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_bucket: 'scan-receipt', p_subject: key, p_window_seconds: windowSec, p_limit: limit }),
+    });
+    if (!res.ok) return true;
+    return (await res.json()) !== false;
+  } catch {
+    return true;
+  }
+}
+
+/** 같은 IP 의 분당·시간당 호출 수를 함께 본다. */
+async function rateLimited(req: Request): Promise<boolean> {
+  const ip = (req.headers.get('x-forwarded-for') ?? '').split(',')[0].trim() || 'unknown';
+  if (!(await bumpRate(`${ip}:m`, 60, 6))) return true;
+  if (!(await bumpRate(`${ip}:h`, 3600, 40))) return true;
+  return false;
+}
 
 /** 앱(CURRENCY_RATES)이 환율을 아는 통화만 돌려준다. 모르는 통화는 hintCurrency → KRW 로 정리. */
 const SUPPORTED = ['KRW', 'JPY', 'USD', 'EUR', 'CNY', 'THB', 'VND', 'TWD', 'HKD', 'SGD'];
@@ -56,6 +90,9 @@ const ZERO_DECIMAL = ['KRW', 'JPY', 'VND'];
 
 Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS_HEADERS });
+  if (await rateLimited(req)) {
+    return json({ error: '요청이 너무 많아요. 잠시 후 다시 시도해 주세요.', code: 'rate_limited' }, 429);
+  }
   if (req.method !== 'POST') return json({ error: 'POST 요청만 지원해요.' }, 405);
 
   try {

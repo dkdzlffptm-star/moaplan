@@ -7,8 +7,8 @@
 - 앱 이름: `모아플랜`
 - **웹에서 바로 체험**: <https://dkdzlffptm-star.github.io/moaplan/> (GitHub Pages 배포본)
 - 기술: React 18 + Vite + TypeScript + Tailwind CSS + dnd-kit + Supabase + Capacitor 8
-- 지금 상태: **v23.5 — 346개 경우의 수 전수 마무리 · 2차 보완 6건** (2026-12-08, `0.8.5`). 22개 영역 346케이스 중 **335개 통과 · 실패 0 · 대기 0**, 11개는 실기기/Google OAuth/설계상 재현 불가로 blocked. 1차에서 남긴 64건을 이어 실행해 계정 2개 협업(초대·공동 편집·실시간·삭제 후 참여자), 사진 업로드·PDF/ZIP, AI 오류·되돌리기, 지도 핀·폴백, 정산·백업·PWA까지 확인했다. 전체 표는 [`qa_matrix_v233.md`](qa_matrix_v233.md), 케이스별 상태는 [`qa_matrix_v233_status.json`](qa_matrix_v233_status.json).
-- 서버: Supabase 프로젝트 `moaplan`(`bjoecnlkgytzybbjbfaj`, 서울 `ap-northeast-2`, 무료 플랜)에 `schema.sql`(테이블 7개·RLS 27정책·RPC 4종)과 v9.1~v9.5 마이그레이션을 적용했고, **익명(게스트) 로그인 활성화**, Edge Function 7종(`generate-plan`·`plan-b`·`scan-receipt`·`parse-map-link`·`resolve-place-query`·`resolve-place-photo`·**`search-flights`**)을 배포했습니다. 출시 전 남은 일은 **Google/Kakao/Apple OAuth 설정, Play 인앱 결제(RevenueCat), 포토북 Storage 이전**입니다.
+- 지금 상태: **v23.6 — 외부 공개(런칭) 점검 · 제미나이 교차검증 · 보완 15건** (2026-12-08, `0.8.6`). 기능을 늘리는 대신 "처음 온 외부인이 링크를 열고 실제로 써도 되는가"를 기준으로 점검했다. 기본 토스트가 배경 없이 떠 글씨가 안 읽히던 빌드 버그, 강제 닉네임 모달, 초안 문구·잘못된 위탁사가 노출되던 약관, 공개 Edge Function 무제한 호출, 공개 일정 장소 목록 덤프 경로를 고쳤다. 상세: [`v236-external-launch-review.md`](v236-external-launch-review.md). 직전 회차: v23.5(346케이스 335통과, [`qa_matrix_v233.md`](qa_matrix_v233.md)).
+- 서버: Supabase 프로젝트 `moaplan`(`bjoecnlkgytzybbjbfaj`, 서울 `ap-northeast-2`, 무료 플랜)에 `schema.sql`(테이블 7개·RLS 27정책·RPC 4종)과 v9.1~v9.5, v23.6 마이그레이션(`supabase/migrations/2026-12-08-v236-external-launch.sql`)을 적용했고, **익명(게스트) 로그인 활성화**, Edge Function 7종(`generate-plan`·`plan-b`·`scan-receipt`·`parse-map-link`·`resolve-place-query`·`resolve-place-photo`·**`search-flights`**)에 **IP 레이트리밋 + 오리진 제한**을 넣어 재배포했습니다. 출시 전 남은 일은 **Kakao/Apple OAuth, Play 인앱 결제(RevenueCat), 포토북 Storage 이전, Turnstile(게스트 대량 생성 방어)** 입니다.
 - 최신 제미나이 개선사항 정리: [`GEMINI_UPDATES.md`](GEMINI_UPDATES.md)
 
 | 홈 | 타임라인 | N빵 정산 |
@@ -20,6 +20,20 @@
 | ![AI](preview_ai_result.png) | ![공유](preview_share.png) | ![PRO](preview_pro.png) |
 
 ---
+
+## v23.6 · 외부 공개 점검 — 제미나이 교차검증 + 보완 15건 (2026-12-08, `0.8.6`)
+
+사용자 요청: **"검은망고에 업로드할만한 어플이 되고싶어. 재미나이와 협력하여 심도있는 테스트진행해줘"**
+
+| 첫 화면 | 둘러보기 직후 | 비참여자 공유 열람 | 기본 토스트(가독성) |
+| --- | --- | --- | --- |
+| ![첫 화면](v236_01_first_visit.png) | ![홈](v236_03_home_guest.png) | ![공유](v236_11_share_guest.png) | ![토스트](v236_14_toast_default.png) |
+
+- **실재현 11건 + 보안 3건** 수정: 토스트·투어 배경 미생성(Tailwind opacity 92/62), 강제 닉네임 모달 → 건너뛰기, 둘러보기 진입 전체 화면 안내, 소셜 로그인 안내 분리, 약관 초안 문구·Vercel 표기·유료/소셜 문구 정정, 로그인 하단 저대비 문구, 공유 복사 카피.
+- **보안**: 공개 Edge Function 7종 IP 레이트리밋(+오리진 제한), `plan_items` SELECT 참여자 한정 + 공유 미리보기 RPC 가 장소까지 반환(비참여자 복사 라이브 확인), 계정 탈퇴 실동작 확인.
+- 검증: 라이브 점검 **17/17 + 9/9**, 단위 **140/140**, `verify:qa` **49/49**, `verify:ui` **42/42**, v23.3 UI **57/62**(날짜·성능 기대값 5건). 오탐 2건은 문서에 기록.
+- 남은 한계: 게스트 대량 생성(Turnstile), 레이트리밋 IP 우회, 영어 UI 미번역 구간, 결제 미구현.
+- 전체 정리: [`v236-external-launch-review.md`](v236-external-launch-review.md)
 
 ## v23.5 · 남은 경우의 수 64건 이어서 테스트 + 보완 6건 (2026-12-08, `0.8.5`)
 

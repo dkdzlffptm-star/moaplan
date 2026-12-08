@@ -116,11 +116,14 @@ export function LoginScreen({ onLogin }: { onLogin: (user: AppUser) => void }) {
 
   const signIn = async (provider: AuthProvider) => {
     if (!providerReady(provider)) {
+      // 구글만 실제로 연결돼 있다 — 셋 다 안 되는 것처럼 들리지 않게 공급자별로 안내한다.
       toast.show(
-        tr(
-          'Google·카카오·Apple 로그인은 출시 준비 중이에요. 지금은 둘러보기로 모든 기능을 쓸 수 있어요.',
-          'Google/Kakao/Apple sign-in is coming soon. Use Browse to try every feature now.',
-        ),
+        provider === 'google'
+          ? tr('Google 로그인은 준비 중이에요. 지금은 둘러보기로 모든 기능을 쓸 수 있어요.', 'Google sign-in is coming soon. Use Browse to try every feature now.')
+          : tr(
+              '카카오·Apple 로그인은 준비 중이에요. Google 로그인이나 둘러보기를 이용해 주세요.',
+              'Kakao/Apple sign-in is coming soon. Use Google sign-in or Browse.',
+            ),
       );
       return;
     }
@@ -192,7 +195,7 @@ export function LoginScreen({ onLogin }: { onLogin: (user: AppUser) => void }) {
               {busy === 'guest' ? t('login.browseLoading') : t('login.browse')}
               <ArrowRight size={16} />
             </button>
-            <p className="pb-1 text-center text-[10.5px] font-medium text-ink-faint">
+            <p className="pb-1 text-center text-[10.5px] font-medium text-ink-mute">
               {t('login.browseHint')}
             </p>
 
@@ -235,7 +238,7 @@ export function LoginScreen({ onLogin }: { onLogin: (user: AppUser) => void }) {
         </div>
 
         <div className="safe-bottom relative pb-3 text-center">
-          <p className="text-[11px] leading-relaxed text-ink-faint">
+          <p className="text-[11px] leading-relaxed text-ink-soft">
             {t('login.agreePrefix')}{' '}
             <button type="button" className="underline underline-offset-2" onClick={() => setLegal('terms')}>
               {t('login.terms')}
@@ -251,6 +254,17 @@ export function LoginScreen({ onLogin }: { onLogin: (user: AppUser) => void }) {
       </div>
 
       <LegalModal open={legal !== null} docId={legal ?? 'privacy'} onClose={() => setLegal(null)} />
+
+      {/* 둘러보기: 서버에 게스트 계정을 만드는 동안(2~4초) 화면이 멈춘 것처럼 보이지 않게 전체 화면으로 알린다. */}
+      {busy === 'guest' && (
+        <div className="fixed inset-0 z-[1100] flex flex-col items-center justify-center bg-surface/95 px-8 backdrop-blur-sm" role="status" data-testid="guest-entering">
+          <Logo size={64} className="animate-pulse" />
+          <p className="mt-5 text-[15px] font-bold text-ink">{t('login.browseLoading')}</p>
+          <p className="mt-1.5 text-center text-[12px] leading-relaxed text-ink-mute">
+            {t('login.browseLoadingHint')}
+          </p>
+        </div>
+      )}
     </div>
   );
 }

@@ -1,0 +1,389 @@
+{
+ "version": "v23.3",
+ "base": "http://127.0.0.1:4243",
+ "total": 62,
+ "passed": 57,
+ "failed": 5,
+ "consoleErrors": [],
+ "pageErrors": [],
+ "shots": [
+  "/workspace/work/moaplan/v233_01_home_ended.png",
+  "/workspace/work/moaplan/v233_02_timeline_stress.png",
+  "/workspace/work/moaplan/v233_04_quickfx_stress.png",
+  "/workspace/work/moaplan/v233_03_summary_mask.png"
+ ],
+ "results": [
+  {
+   "area": "home",
+   "name": "홈 첫 화면 렌더(2.6초 대기 포함)",
+   "ok": true,
+   "detail": "2839ms"
+  },
+  {
+   "area": "home",
+   "name": "다가오는·진행 중 12개(히어로 1 + 카드 11)",
+   "ok": false,
+   "detail": "cards=9 · hero=1"
+  },
+  {
+   "area": "home",
+   "name": "종료된 일정 개수 배지 15",
+   "ok": false,
+   "detail": "17"
+  },
+  {
+   "area": "home",
+   "name": "다가오는 일정이 있으면 종료 묶음은 접힘",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "area": "home",
+   "name": "펼치면 종료 일정 15개",
+   "ok": false,
+   "detail": "ended=17"
+  },
+  {
+   "area": "home",
+   "name": "홈 가로 스크롤 없음",
+   "ok": true,
+   "detail": "overflow=0px"
+  },
+  {
+   "area": "home",
+   "name": "하단 내비가 화면 안에 있음",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "area": "home",
+   "name": "다녀와도 종료 묶음 펼침 상태 유지",
+   "ok": false,
+   "detail": ""
+  },
+  {
+   "area": "timeline",
+   "name": "Day 1에 26건 렌더",
+   "ok": true,
+   "detail": "items=26 · 23889ms"
+  },
+  {
+   "area": "timeline",
+   "name": "타임라인 렌더 8초 이내",
+   "ok": false,
+   "detail": "23889ms"
+  },
+  {
+   "area": "timeline",
+   "name": "일정 화면 가로 스크롤 없음",
+   "ok": true,
+   "detail": "overflow=0px"
+  },
+  {
+   "area": "timeline",
+   "name": "초장문 제목이 카드 안에서 줄바꿈",
+   "ok": true,
+   "detail": "{\"found\":true,\"titleRight\":364,\"cardRight\":374,\"scroll\":278,\"client\":278}"
+  },
+  {
+   "area": "timeline",
+   "name": "장소 추가 버튼이 잘리지 않음",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "area": "timeline",
+   "name": "항공편 카드 5개",
+   "ok": true,
+   "detail": "cards=5"
+  },
+  {
+   "area": "split",
+   "name": "지출 30건 정산 화면 렌더",
+   "ok": true,
+   "detail": "rows=30"
+  },
+  {
+   "area": "split",
+   "name": "정산 화면 가로 스크롤 없음",
+   "ok": true,
+   "detail": "overflow=0px"
+  },
+  {
+   "area": "split",
+   "name": "정산 리포트 카드 표시",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "area": "timeline",
+   "name": "끝까지 스크롤해도 가로 스크롤 없음",
+   "ok": true,
+   "detail": "overflow=0px"
+  },
+  {
+   "area": "repeat",
+   "name": "좋아요 5연타 → 1만 증가",
+   "ok": true,
+   "detail": "0 → 1"
+  },
+  {
+   "area": "repeat",
+   "name": "새로고침 뒤 좋아요 1 유지",
+   "ok": true,
+   "detail": "1"
+  },
+  {
+   "area": "fx",
+   "name": "환율 칩 → 계산기 시트",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "area": "fx",
+   "name": "1,000엔 → 8,210원",
+   "ok": true,
+   "detail": "8,210"
+  },
+  {
+   "area": "fx",
+   "name": "0 입력 → 결과 비움(크래시 없음)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "area": "fx",
+   "name": "음수 입력 → 계산하지 않음",
+   "ok": true,
+   "detail": "/"
+  },
+  {
+   "area": "fx",
+   "name": "소수점 중복(1..2) → 1.2로 정리",
+   "ok": true,
+   "detail": "1.2"
+  },
+  {
+   "area": "fx",
+   "name": "1.2엔 → 10원(반올림)",
+   "ok": true,
+   "detail": "10"
+  },
+  {
+   "area": "fx",
+   "name": "15자리 초대형 금액도 계산(콤마 표기)",
+   "ok": true,
+   "detail": "1,013,580,237,791,353"
+  },
+  {
+   "area": "fx",
+   "name": "초대형 금액에서도 가로 스크롤 없음",
+   "ok": true,
+   "detail": "overflow=0px"
+  },
+  {
+   "area": "fx",
+   "name": "15자리 금액이 입력칸 안에 들어옴(글자 축소)",
+   "ok": true,
+   "detail": "{\"local\":{\"scroll\":309,\"client\":309,\"font\":\"22px\"},\"krw\":{\"scroll\":284,\"client\":284,\"font\":\"15px\"}}"
+  },
+  {
+   "area": "fx",
+   "name": "21자리 입력은 15자리로 자름",
+   "ok": true,
+   "detail": "999999999999999"
+  },
+  {
+   "area": "sheet",
+   "name": "계산기→설정 전환에도 히스토리 보호 항목 유지",
+   "ok": true,
+   "detail": "before={\"len\":8,\"state\":\"{\\\"moaplanOverlay\\\":\\\"moaplan-ov-1\\\"}\"} after={\"len\":8,\"state\":\"{\\\"moaplanOverlay\\\":\\\"moaplan-ov-2\\\"}\"}"
+  },
+  {
+   "area": "sheet",
+   "name": "계산기 → 환율 설정 시트 열림",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "area": "sheet",
+   "name": "뒤로가기 → 설정 시트만 닫힘",
+   "ok": true,
+   "detail": "http://127.0.0.1:4243/#/plan/plan_v233_osaka"
+  },
+  {
+   "area": "flight",
+   "name": "항공편 시트 열림",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "area": "flight",
+   "name": "ICN→ICN 같은 공항은 조회 거부",
+   "ok": true,
+   "detail": "출발 공항과 도착 공항이 같아요."
+  },
+  {
+   "area": "flight",
+   "name": "같은 공항(ICN→ICN) 카드 등록 거부",
+   "ok": true,
+   "detail": "cards=5 · v233 오사카·삿포로 5일 대장정\n\n12.5 (토) ~ 12.9 (수) · 4박 5일\n\n삿포로\n·\n내 일정\n지금 상태\n여행 모드\n삿포로 현지 08:55\n· 한국과 같은 시간\n🌨️\n-2°\n눈\n삿포로\n¥\n1 JPY "
+  },
+  {
+   "area": "flight",
+   "name": "23:59 → 00:05 도착 +1일 표시",
+   "ok": true,
+   "detail": "도착 +1일 / 현지 시각 기준 · NRT → CTS 비행 6분 도착 +1일 Asia/Tokyo / Asia/Tokyo"
+  },
+  {
+   "area": "flight",
+   "name": "등록 버튼 연타해도 1장만 추가",
+   "ok": true,
+   "detail": "5 → 6"
+  },
+  {
+   "area": "flight",
+   "name": "자정 넘김 도착 카드에 +1일 표시",
+   "ok": true,
+   "detail": "badges=1"
+  },
+  {
+   "area": "repeat",
+   "name": "장소 저장 버튼 연타해도 1건만 추가",
+   "ok": true,
+   "detail": "27 → 28 · http://127.0.0.1:4243/#/plan/plan_v233_osaka · v233 오사카·삿포로 5일 대장정\n\n12.5 (토) ~ 12.9 (수) · 4박 5일\n\n삿포로\n·\n내 일정\n지금 상태\n여행 모드\n삿포로 현지 08:55\n· 한국과 같은 시간\n🌨️\n-2°\n눈\n삿포로\n¥\n1 JPY = 8.21원\n직접 입력\n\n현지 현재 날씨 · 이 날짜는 아직 16일 예"
+  },
+  {
+   "area": "repeat",
+   "name": "연속 추가: 저장해도 시트가 열려 있음",
+   "ok": true,
+   "detail": "dialogs=1"
+  },
+  {
+   "area": "repeat",
+   "name": "연속 추가: 1곳 담김 표시",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "area": "summary",
+   "name": "요약 미리보기 표시",
+   "ok": true,
+   "detail": "📋 v233 오사카·삿포로 5일 대장정 2026.12.05(토) ~ 2026.12.09(수) · 4박 5일 · 삿포로 ✈️ 항공편 · 출국편 "
+  },
+  {
+   "area": "summary",
+   "name": "메모의 4829* 마스킹",
+   "ok": true,
+   "detail": "📋 v233 오사카·삿포로 5일 대장정 2026.12.05(토) ~ 2026.12.09(수) · 4박 5일 · 삿포로 ✈️ 항공편 · 출국편 KE701 대한항공 인천국제공항 09:00 → 나리타국제공항 11:20 "
+  },
+  {
+   "area": "summary",
+   "name": "와이파이 비밀번호 마스킹",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "area": "summary",
+   "name": "클립보드에 요약 담김(•••)",
+   "ok": true,
+   "detail": "📋 v233 오사카·삿포로 5일 대장정\n2026.12.05(토) ~ 2026.12.09(수) · 4박 5일"
+  },
+  {
+   "area": "summary",
+   "name": "복사 실패 시 안내 토스트",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "area": "summary",
+   "name": "복사 실패 시 미리보기 글이 선택됨",
+   "ok": true,
+   "detail": "📋 v233 오사카·삿포로 5일 대장정\n2026.12.05(토) ~ 2026.12.09(수) · 4박 5일"
+  },
+  {
+   "area": "dir",
+   "name": "서울 일정 열림",
+   "ok": true,
+   "detail": "http://127.0.0.1:4243/#/plan/plan_v233_seoul"
+  },
+  {
+   "area": "dir",
+   "name": "국내 카드 → 지도 앱 선택 시트",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "area": "dir",
+   "name": "뒤로가기 → 길 찾기 시트만 닫힘",
+   "ok": true,
+   "detail": "http://127.0.0.1:4243/#/plan/plan_v233_seoul"
+  },
+  {
+   "area": "dir",
+   "name": "좌표 없는 장소는 이름 검색으로 안내",
+   "ok": true,
+   "detail": "https://map.kakao.com/link/search/%EC%A2%8C%ED%91%9C%20%EC%97%86%EB%8A%94%20%EB%A7%9B%EC%A7%91%20%EC%84%9C%EC%9A%B8%20%EC%84%B1%EB%8F%99%EA%B5%AC%20%EC%84%B1%EC%88%98%EB%8F%99"
+  },
+  {
+   "area": "offline",
+   "name": "API 실패에도 일정 화면 렌더(Day 1 26건)",
+   "ok": true,
+   "detail": "items=26"
+  },
+  {
+   "area": "offline",
+   "name": "환율 API 실패 → 일정 저장 환율(8.21)로 표시",
+   "ok": true,
+   "detail": "¥ 1 JPY = 8.21원"
+  },
+  {
+   "area": "offline",
+   "name": "오프라인 계산기 안내 문구",
+   "ok": true,
+   "detail": "실시간 환율을 못 받아 기준값으로 계산해요"
+  },
+  {
+   "area": "offline",
+   "name": "오프라인에도 계산은 동작",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "area": "offline",
+   "name": "장소 검색 실패 → 검색 중에 갇히지 않음",
+   "ok": true,
+   "detail": "searching=0"
+  },
+  {
+   "area": "offline",
+   "name": "장소 직접 입력 줄 유지",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "area": "offline",
+   "name": "페이지 오류 없음",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "area": "common",
+   "name": "앱 버전 0.8.6 (v23.6)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "area": "common",
+   "name": "콘솔 오류 없음",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "area": "common",
+   "name": "페이지 예외 없음",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}

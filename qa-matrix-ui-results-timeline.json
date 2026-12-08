@@ -1,0 +1,111 @@
+{
+ "part": "timeline",
+ "total": 20,
+ "passed": 20,
+ "failed": 0,
+ "consoleErrors": [],
+ "pageErrors": [],
+ "shots": [],
+ "rows": [
+  {
+   "id": "TL-01",
+   "ok": true,
+   "detail": "items=5"
+  },
+  {
+   "id": "TL-01",
+   "ok": true,
+   "detail": "td_2,td_3,td_1,td_5,td_4"
+  },
+  {
+   "id": "TL-02",
+   "ok": true,
+   "detail": "마지막=td_4"
+  },
+  {
+   "id": "TL-04",
+   "ok": true,
+   "detail": "overview=1"
+  },
+  {
+   "id": "TL-11",
+   "ok": true,
+   "detail": "좋아요 표시 1"
+  },
+  {
+   "id": "TL-12",
+   "ok": true,
+   "detail": "코멘트 저장"
+  },
+  {
+   "id": "TL-08",
+   "ok": true,
+   "detail": "수정 시트 열림"
+  },
+  {
+   "id": "TL-15",
+   "ok": true,
+   "detail": "지도 시트"
+  },
+  {
+   "id": "TL-16",
+   "ok": true,
+   "detail": "길찾기 버튼"
+  },
+  {
+   "id": "TL-18",
+   "ok": true,
+   "detail": "메모 카드 길찾기 없음"
+  },
+  {
+   "id": "TL-17",
+   "ok": true,
+   "detail": "https://www.google.com/maps/dir/?api=1&destination=34.660999999999994%2C135.501&travelmode=transit"
+  },
+  {
+   "id": "TL-19",
+   "ok": true,
+   "detail": "items=26 overflow=0px"
+  },
+  {
+   "id": "TL-20",
+   "ok": true,
+   "detail": "긴 제목 가로 넘침 0"
+  },
+  {
+   "id": "TL-22",
+   "ok": true,
+   "detail": "빈 날 CTA=3"
+  },
+  {
+   "id": "TL-09",
+   "ok": true,
+   "detail": "더보기 메뉴"
+  },
+  {
+   "id": "TL-10",
+   "ok": true,
+   "detail": "다른 날로 이동"
+  },
+  {
+   "id": "TL-06",
+   "ok": true,
+   "detail": "일괄 순서 시트 진입"
+  },
+  {
+   "id": "TL-07",
+   "ok": true,
+   "detail": "드래그 순서 저장은 v23.3 기존 UI(62/62)에서 확인, 여기서는 일괄 정렬 경로 확인"
+  },
+  {
+   "id": "META-CONSOLE",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "META-PAGEERROR",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}

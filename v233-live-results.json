@@ -1,0 +1,161 @@
+{
+ "version": "v23.3",
+ "base": "https://dkdzlffptm-star.github.io/moaplan",
+ "ran_at": "2026-12-07T22:25:16.409Z",
+ "total": 25,
+ "passed": 25,
+ "failed": 0,
+ "consoleErrors": [],
+ "results": [
+  {
+   "area": "live",
+   "name": "라이브 접속",
+   "ok": true,
+   "detail": "https://dkdzlffptm-star.github.io/moaplan/"
+  },
+  {
+   "area": "live",
+   "name": "게스트 로그인·홈 도착",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "area": "plan",
+   "name": "해외 일정 만들기(오사카·JPY)",
+   "ok": true,
+   "detail": "https://dkdzlffptm-star.github.io/moaplan/#/plan/61c54dd6-a631-45a4-b409-9b09b39f07ee"
+  },
+  {
+   "area": "fx",
+   "name": "상단 환율 칩",
+   "ok": true,
+   "detail": "¥ 1 JPY = 8.2원 실시간"
+  },
+  {
+   "area": "fx",
+   "name": "칩 → 1초 계산기 시트",
+   "ok": true,
+   "detail": "v233 라이브 오사카 검증\n\n12.7 (월) ~ 12.9 (수) · 2박 3일\n\n일본 오사카\n·\n내 일정\n지금 상태\n여행 모드\n오사카 현지 07:24\n· 한국과 같은 시간\n🌦️\n20°\n이슬비\n오사카\n¥\n1 JPY"
+  },
+  {
+   "area": "fx",
+   "name": "1,000엔 → 원화 즉시 계산",
+   "ok": true,
+   "detail": "1 JPY = 8.2원 → 8199원"
+  },
+  {
+   "area": "fx",
+   "name": "소수점 중복(1..2) → 1.2 정리",
+   "ok": true,
+   "detail": "1.2"
+  },
+  {
+   "area": "fx",
+   "name": "음수 입력 → 계산하지 않음",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "area": "fx",
+   "name": "15자리 금액이 칸 안에 들어옴",
+   "ok": true,
+   "detail": "{\"scroll\":284,\"client\":284,\"font\":\"15px\"}"
+  },
+  {
+   "area": "sheet",
+   "name": "계산기 → 환율 설정 시트",
+   "ok": true,
+   "detail": "5→5"
+  },
+  {
+   "area": "sheet",
+   "name": "뒤로가기 → 설정 시트만 닫힘",
+   "ok": true,
+   "detail": "https://dkdzlffptm-star.github.io/moaplan/#/plan/61c54dd6-a631-45a4-b409-9b09b39f07ee"
+  },
+  {
+   "area": "flight",
+   "name": "항공편 시트",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "area": "flight",
+   "name": "ICN→ICN 같은 공항 조회 거부",
+   "ok": true,
+   "detail": "출발 공항과 도착 공항이 같아요."
+  },
+  {
+   "area": "flight",
+   "name": "23:59 → 00:05 도착 +1일",
+   "ok": true,
+   "detail": "도착 +1일"
+  },
+  {
+   "area": "flight",
+   "name": "등록 버튼 연타해도 1장만",
+   "ok": true,
+   "detail": "0 → 1"
+  },
+  {
+   "area": "flight",
+   "name": "자정 넘김 +1일 배지",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "area": "repeat",
+   "name": "장소 추가 시트 열림",
+   "ok": true,
+   "detail": "dialogs=1 inputs=1"
+  },
+  {
+   "area": "repeat",
+   "name": "장소 저장 연타해도 1건만",
+   "ok": true,
+   "detail": "1 → 2 (저장 직후 2, 저장버튼 1, Day 2) · v233 라이브 오사카 검증\n\n12.7 (월) ~ 12.9 (수) · 2박 3일\n\n일본 오사카\n·\n내 일정\n지금 상태\n여행 모드\n오사카 현지 07:24\n· 한국과 같은 시간\n🌦️\n20°\n이슬비\n오사카\n¥\n1 JPY = 8.2원\n실시간\n\nDay 2 ·"
+  },
+  {
+   "area": "summary",
+   "name": "카톡 요약 미리보기",
+   "ok": true,
+   "detail": "📋 v233 라이브 오사카 검증 2026.12.07(월) ~ 2026.12.09(수) · 2박 3일 · 일본 오사카 ✈️ 항공편 · 출국편 J"
+  },
+  {
+   "area": "summary",
+   "name": "클립보드에 요약 담김",
+   "ok": true,
+   "detail": "📋 v233 라이브 오사카 검증\n2026.12.07(월) ~ 2026.12.09(수) ·"
+  },
+  {
+   "area": "live",
+   "name": "라이브 버전 0.8.5 (v23.5)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "area": "live",
+   "name": "390px 가로 스크롤 없음",
+   "ok": true,
+   "detail": "overflow=0px"
+  },
+  {
+   "area": "live",
+   "name": "콘솔 오류 없음",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "area": "정리",
+   "name": "테스트 게스트 계정 삭제 요청",
+   "ok": true,
+   "detail": "204"
+  },
+  {
+   "area": "정리",
+   "name": "DB에 박성우·게스트만 남음",
+   "ok": true,
+   "detail": "게스트:moa6e6744d, 박성우:moa681900d"
+  }
+ ]
+}

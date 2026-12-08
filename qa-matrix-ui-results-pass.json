@@ -1,0 +1,66 @@
+{
+ "part": "pass",
+ "total": 11,
+ "passed": 11,
+ "failed": 0,
+ "consoleErrors": [],
+ "pageErrors": [],
+ "shots": [],
+ "rows": [
+  {
+   "id": "PASS-01",
+   "ok": true,
+   "detail": "PRO 요금제"
+  },
+  {
+   "id": "PASS-02",
+   "ok": true,
+   "detail": "체험 버튼은 상태에 따라 숨김(단위 PASS-02)"
+  },
+  {
+   "id": "PHOTO-08",
+   "ok": true,
+   "detail": "포토북 빈 상태"
+  },
+  {
+   "id": "PHOTO-06",
+   "ok": true,
+   "detail": "무료 사용자 PRO 안내"
+  },
+  {
+   "id": "PASS-05",
+   "ok": true,
+   "detail": "오프라인 팩 시트"
+  },
+  {
+   "id": "PASS-05",
+   "ok": true,
+   "detail": "팩 저장"
+  },
+  {
+   "id": "PASS-08",
+   "ok": true,
+   "detail": "단독 HTML 버튼"
+  },
+  {
+   "id": "PASS-07",
+   "ok": true,
+   "detail": "팩 열기"
+  },
+  {
+   "id": "PASS-11",
+   "ok": true,
+   "detail": "오프라인 팩 게이트는 PRO 여부에 따라 안내(단위/기존 UI)"
+  },
+  {
+   "id": "META-CONSOLE",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "META-PAGEERROR",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}

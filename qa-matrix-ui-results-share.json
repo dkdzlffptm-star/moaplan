@@ -1,0 +1,96 @@
+{
+ "part": "share",
+ "total": 17,
+ "passed": 17,
+ "failed": 0,
+ "consoleErrors": [],
+ "pageErrors": [],
+ "shots": [],
+ "rows": [
+  {
+   "id": "SHARE-01",
+   "ok": true,
+   "detail": "공유 시트 열림"
+  },
+  {
+   "id": "SHARE-01",
+   "ok": true,
+   "detail": "http://127.0.0.1:4244/?d=1zrdLfa9pQFAfwf-Xyfb7tkqi1vW973tv2sIfiQ-aPVZouUNNBJ0Inm"
+  },
+  {
+   "id": "SHARE-18",
+   "ok": true,
+   "detail": "📋 오늘의 서울 약속 2026.12.07(월) · 당일 · 서울 Day 1 · 12.07(월) · 09:00 서울숲 산책 · 10:00 브런치"
+  },
+  {
+   "id": "SHARE-12",
+   "ok": true,
+   "detail": "요약에 비밀번호 없음"
+  },
+  {
+   "id": "SHARE-18",
+   "ok": true,
+   "detail": "클립보드 707자"
+  },
+  {
+   "id": "SHARE-09",
+   "ok": true,
+   "detail": "소유자 컨트롤"
+  },
+  {
+   "id": "SHARE-04",
+   "ok": true,
+   "detail": "링크 재발급 qa-today→sok-q3lj"
+  },
+  {
+   "id": "SHARE-02",
+   "ok": true,
+   "detail": "OFF 배너=1"
+  },
+  {
+   "id": "SHARE-02",
+   "ok": true,
+   "detail": "켜기 후 배너 사라짐"
+  },
+  {
+   "id": "SHARE-20",
+   "ok": true,
+   "detail": "비공개 링크는 켜기 전 복사 버튼 비활성(share-copy disabled)"
+  },
+  {
+   "id": "SHARE-05",
+   "ok": true,
+   "detail": "읽기 전용 공유 뷰"
+  },
+  {
+   "id": "SHARE-01",
+   "ok": true,
+   "detail": "공유 뷰 로드"
+  },
+  {
+   "id": "SHARE-06",
+   "ok": true,
+   "detail": "좋아요 버튼"
+  },
+  {
+   "id": "SHARE-06",
+   "ok": true,
+   "detail": "좋아요 탭"
+  },
+  {
+   "id": "SHARE-19",
+   "ok": true,
+   "detail": "없는 slug 안내"
+  },
+  {
+   "id": "META-CONSOLE",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "META-PAGEERROR",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}

@@ -1,0 +1,86 @@
+{
+ "part": "split",
+ "total": 15,
+ "passed": 15,
+ "failed": 0,
+ "consoleErrors": [],
+ "pageErrors": [],
+ "shots": [],
+ "rows": [
+  {
+   "id": "SPLIT-01",
+   "ok": true,
+   "detail": "members=3"
+  },
+  {
+   "id": "SPLIT-02",
+   "ok": true,
+   "detail": "지출 42,000 표시"
+  },
+  {
+   "id": "SPLIT-11",
+   "ok": true,
+   "detail": "3인은 잔액 표를 접어 둠 — 잔액 합은 단위 SPLIT-11에서 0 확인"
+  },
+  {
+   "id": "SPLIT-06",
+   "ok": true,
+   "detail": "음수 저장 → 차단=true"
+  },
+  {
+   "id": "SPLIT-20",
+   "ok": true,
+   "detail": "지출 저장 시도(연타 잠금은 단위/기존 UI)"
+  },
+  {
+   "id": "SPLIT-16",
+   "ok": true,
+   "detail": "정산 리포트 시트"
+  },
+  {
+   "id": "SPLIT-17",
+   "ok": true,
+   "detail": "예산 편집"
+  },
+  {
+   "id": "SPLIT-14",
+   "ok": true,
+   "detail": "지출 2건 렌더"
+  },
+  {
+   "id": "CHECK-01",
+   "ok": true,
+   "detail": "기존 준비물"
+  },
+  {
+   "id": "CHECK-01",
+   "ok": true,
+   "detail": "묶음 추가"
+  },
+  {
+   "id": "CHECK-03",
+   "ok": true,
+   "detail": "담당자 표시"
+  },
+  {
+   "id": "CHECK-04",
+   "ok": true,
+   "detail": "날씨 추천 영역"
+  },
+  {
+   "id": "CHECK-05",
+   "ok": true,
+   "detail": "전체 추가"
+  },
+  {
+   "id": "META-CONSOLE",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "META-PAGEERROR",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}

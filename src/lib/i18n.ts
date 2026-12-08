@@ -30,7 +30,11 @@ const MESSAGES: Record<string, { ko: string; en: string }> = {
   'login.tag2': { ko: 'AI 10초 코스', en: 'AI course in 10 sec' },
   'login.tag3': { ko: 'N빵 정산', en: 'Split the bill' },
   'login.browse': { ko: '로그인 없이 둘러보기', en: 'Try it without signing in' },
-  'login.browseLoading': { ko: '불러오는 중…', en: 'Starting…' },
+  'login.browseLoading': { ko: '모아플랜을 준비하고 있어요', en: 'Getting MoaPlan ready' },
+  'login.browseLoadingHint': {
+    ko: '처음 한 번만 몇 초 걸려요. 곷 바로 시작할 수 있어요.',
+    en: 'This takes a few seconds the first time. Almost there.',
+  },
   'login.browseHint': {
     ko: '가입 없이 바로 시작 · 일정·지도·공유·투표 모두 체험',
     en: 'No sign-up needed · plans, map, sharing and polls are all open',
@@ -236,7 +240,7 @@ const MESSAGES: Record<string, { ko: string; en: string }> = {
   'share.copyFail': { ko: '복사에 실패했어요.', en: "Couldn't copy the link." },
   'share.ctaEdit': { ko: '내 일정 편집하기', en: 'Edit my plan' },
   'share.ctaStart': { ko: '모아플랜 시작하고 내 일정 만들기', en: 'Start MoaPlan and make my own plan' },
-  'share.ctaCopy': { ko: '이 일정 내 일정으로 복사하기', en: 'Copy this plan to mine' },
+  'share.ctaCopy': { ko: '이 일정을 내 일정으로 복사하기', en: 'Copy this plan to mine' },
   'share.publicOff': { ko: '공유가 종료된 일정이에요', en: 'This plan is no longer shared' },
   'share.publicOffDesc': {
     ko: '링크가 오래되었거나 공개가 꺼져 있어요. 일정을 만든 분에게 새 링크를 요청해 주세요.',

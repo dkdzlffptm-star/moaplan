@@ -1,0 +1,56 @@
+{
+ "part": "newplan",
+ "total": 9,
+ "passed": 8,
+ "failed": 1,
+ "consoleErrors": [],
+ "pageErrors": [],
+ "shots": [],
+ "rows": [
+  {
+   "id": "NEW-01",
+   "ok": true,
+   "detail": "프리셋 1개"
+  },
+  {
+   "id": "NEW-01",
+   "ok": true,
+   "detail": "카드 3→4"
+  },
+  {
+   "id": "NEW-09",
+   "ok": true,
+   "detail": "목적지 미정 선택"
+  },
+  {
+   "id": "NEW-02",
+   "ok": true,
+   "detail": "url=http://127.0.0.1:4244/#/plan/plan_mxcejw0zrpvqfdn"
+  },
+  {
+   "id": "NEW-02",
+   "ok": true,
+   "detail": "기본 제목 생성"
+  },
+  {
+   "id": "NEW-03",
+   "ok": false,
+   "detail": "end=2026-12-18 (min=start로 보정)"
+  },
+  {
+   "id": "NEW-06",
+   "ok": true,
+   "detail": "🇰🇷\n서울 → 🇰🇷 서울 · ₩ KRW · 도착 공항 GMP 지우기"
+  },
+  {
+   "id": "META-CONSOLE",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "META-PAGEERROR",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}

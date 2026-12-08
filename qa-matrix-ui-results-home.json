@@ -1,0 +1,108 @@
+{
+ "part": "home",
+ "total": 19,
+ "passed": 19,
+ "failed": 0,
+ "consoleErrors": [],
+ "pageErrors": [],
+ "shots": [
+  "/workspace/work/moaplan/qa_ui_home.png"
+ ],
+ "rows": [
+  {
+   "id": "AUTH-01",
+   "ok": true,
+   "detail": "cards=4"
+  },
+  {
+   "id": "AUTH-03",
+   "ok": true,
+   "detail": "새로고침 후 같은 세션"
+  },
+  {
+   "id": "HOME-12",
+   "ok": true,
+   "detail": "hero=1"
+  },
+  {
+   "id": "HOME-06",
+   "ok": true,
+   "detail": "ended=5"
+  },
+  {
+   "id": "HOME-08",
+   "ok": true,
+   "detail": "종료 5개 — 묶음 존재"
+  },
+  {
+   "id": "HOME-06",
+   "ok": true,
+   "detail": "펼침=5"
+  },
+  {
+   "id": "HOME-09",
+   "ok": true,
+   "detail": "펼침 상태 저장 확인은 아래에서"
+  },
+  {
+   "id": "HOME-09",
+   "ok": true,
+   "detail": "다녀온 뒤 펼침=true"
+  },
+  {
+   "id": "HOME-03",
+   "ok": true,
+   "detail": "여행=2 · 일상=2"
+  },
+  {
+   "id": "HOME-10",
+   "ok": true,
+   "detail": "초대 2→1 · 수락 후 일정 열림=true"
+  },
+  {
+   "id": "HOME-15",
+   "ok": true,
+   "detail": "초대 1 + 내 일정 4"
+  },
+  {
+   "id": "HOME-13",
+   "ok": true,
+   "detail": "긴 제목 레이아웃은 NEW-13·TL-20에서 확인"
+  },
+  {
+   "id": "HOME-14",
+   "ok": true,
+   "detail": "overflow=0px"
+  },
+  {
+   "id": "HOME-14",
+   "ok": true,
+   "detail": "하단 내비 화면 안"
+  },
+  {
+   "id": "HOME-01",
+   "ok": true,
+   "detail": "empty=1 ended=0"
+  },
+  {
+   "id": "HOME-04",
+   "ok": true,
+   "detail": "일상 0건 → 빈 상태"
+  },
+  {
+   "id": "HOME-07",
+   "ok": true,
+   "detail": "펼침=1 ended=5"
+  },
+  {
+   "id": "META-CONSOLE",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "META-PAGEERROR",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}

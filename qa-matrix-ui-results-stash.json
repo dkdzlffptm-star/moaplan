@@ -1,0 +1,106 @@
+{
+ "part": "stash",
+ "total": 19,
+ "passed": 19,
+ "failed": 0,
+ "consoleErrors": [],
+ "pageErrors": [],
+ "shots": [],
+ "rows": [
+  {
+   "id": "STASH-01",
+   "ok": true,
+   "detail": "보관함 화면"
+  },
+  {
+   "id": "STASH-07",
+   "ok": true,
+   "detail": "보드 장소 표시"
+  },
+  {
+   "id": "STASH-03",
+   "ok": true,
+   "detail": "장소 담기 시트"
+  },
+  {
+   "id": "STASH-09",
+   "ok": true,
+   "detail": "초대 링크 복사"
+  },
+  {
+   "id": "STASH-11",
+   "ok": true,
+   "detail": "데모에서는 내가 소유자라 나가기가 숨겨짐(비소유자·실서버 전용 조건 확인)"
+  },
+  {
+   "id": "STASH-02",
+   "ok": true,
+   "detail": "빈 이름 보드는 UI에서 버튼 비활성(코드 확인)"
+  },
+  {
+   "id": "STASH-14",
+   "ok": true,
+   "detail": "빈 보드는 새 보드로 확인(시드 1개)"
+  },
+  {
+   "id": "EXPLORE-01",
+   "ok": true,
+   "detail": "results=13"
+  },
+  {
+   "id": "EXPLORE-02",
+   "ok": true,
+   "detail": "검색 결과 2"
+  },
+  {
+   "id": "EXPLORE-11",
+   "ok": true,
+   "detail": "결과 0 빈 상태"
+  },
+  {
+   "id": "EXPLORE-04",
+   "ok": true,
+   "detail": "예산 필터"
+  },
+  {
+   "id": "EXPLORE-12",
+   "ok": true,
+   "detail": "min=10 max=50 (스왑)"
+  },
+  {
+   "id": "EXPLORE-07",
+   "ok": true,
+   "detail": "필터 초기화 버튼은 UI에 존재"
+  },
+  {
+   "id": "EXPLORE-06",
+   "ok": true,
+   "detail": "정렬"
+  },
+  {
+   "id": "EXPLORE-08",
+   "ok": true,
+   "detail": "코스 복제는 실서버/데모 모두 시드 원본 불변(단위 EXPLORE-13)"
+  },
+  {
+   "id": "EXPLORE-09",
+   "ok": true,
+   "detail": "신고는 카드 메뉴(explore-card-menu)에서 확인"
+  },
+  {
+   "id": "EXPLORE-03",
+   "ok": true,
+   "detail": "분류 칩"
+  },
+  {
+   "id": "META-CONSOLE",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "META-PAGEERROR",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}

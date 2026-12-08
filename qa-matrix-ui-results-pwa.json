@@ -1,0 +1,106 @@
+{
+ "part": "pwa",
+ "total": 19,
+ "passed": 19,
+ "failed": 0,
+ "consoleErrors": [],
+ "pageErrors": [],
+ "shots": [],
+ "rows": [
+  {
+   "id": "PWA-11",
+   "ok": true,
+   "detail": "{\"count\":4,\"minH\":49,\"minW\":94,\"rows\":[{\"h\":49,\"w\":94,\"t\":\"내 일정\"},{\"h\":49,\"w\":94,\"t\":\"공동보관함\"},{\"h\":49,\"w\":94,\"t\":\"코스퍼가기\"},{\"h\":49,\"w\":94,\"t\":\"마이\"}]}"
+  },
+  {
+   "id": "PWA-01",
+   "ok": true,
+   "detail": "{\"name\":\"모아플랜\",\"short_name\":\"모아플랜\",\"description\":\"일상과 여행 일정을 한곳에. AI 코스 생성부터 N빵 정산까지.\",\"id\":\"./\",\"st"
+  },
+  {
+   "id": "PWA-09",
+   "ok": true,
+   "detail": "설치 안내"
+  },
+  {
+   "id": "SET-01",
+   "ok": true,
+   "detail": "언어 설정"
+  },
+  {
+   "id": "SET-02",
+   "ok": true,
+   "detail": "테마 설정"
+  },
+  {
+   "id": "SET-07",
+   "ok": true,
+   "detail": "버전 표시(고급 안)"
+  },
+  {
+   "id": "SET-01",
+   "ok": true,
+   "detail": "영어 전환"
+  },
+  {
+   "id": "SET-02",
+   "ok": true,
+   "detail": "다크 클래스=true"
+  },
+  {
+   "id": "SET-03",
+   "ok": true,
+   "detail": "백업 항목"
+  },
+  {
+   "id": "SET-09",
+   "ok": true,
+   "detail": "개인정보 페이지"
+  },
+  {
+   "id": "SET-09",
+   "ok": true,
+   "detail": "약관 페이지"
+  },
+  {
+   "id": "SET-12",
+   "ok": true,
+   "detail": "계정 삭제 페이지"
+  },
+  {
+   "id": "SET-10",
+   "ok": true,
+   "detail": "고객센터/FAQ"
+  },
+  {
+   "id": "PWA-08",
+   "ok": true,
+   "detail": "me overflow=0px"
+  },
+  {
+   "id": "PWA-05",
+   "ok": true,
+   "detail": "dialogs 1→0 · url=http://127.0.0.1:4244/?qa=7#/plan/qa_today"
+  },
+  {
+   "id": "PWA-08",
+   "ok": true,
+   "detail": "plan overflow=0px"
+  },
+  {
+   "id": "PWA-04",
+   "ok": true,
+   "detail": "키보드 가림은 visualViewport 코드(기존 PWA 34/34)에서 확인"
+  },
+  {
+   "id": "META-CONSOLE",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "META-PAGEERROR",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}

@@ -1,0 +1,36 @@
+{
+ "part": "check",
+ "total": 5,
+ "passed": 5,
+ "failed": 0,
+ "consoleErrors": [],
+ "pageErrors": [],
+ "shots": [],
+ "rows": [
+  {
+   "id": "CHECK-02",
+   "ok": true,
+   "detail": "완료 항목 표시"
+  },
+  {
+   "id": "CHECK-02",
+   "ok": true,
+   "detail": "새로고침 후 유지"
+  },
+  {
+   "id": "CHECK-07",
+   "ok": true,
+   "detail": "빈 준비물은 단위/빈 일정에서 확인"
+  },
+  {
+   "id": "META-CONSOLE",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "META-PAGEERROR",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}

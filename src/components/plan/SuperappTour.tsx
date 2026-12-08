@@ -158,7 +158,7 @@ export function SuperappTour({
   // 스포트라이트가 화면 대부분을 차지하면(타임라인) 위·아래 모두 가리므로 하단에 붙인다.
   const spotlightBig = spot ? spot.height > window.innerHeight * 0.55 : true;
 
-  const dim = 'bg-[#0B1220]/62';
+  const dim = 'bg-[#0B1220]/60';
   const overlay = (
     <div className="fixed inset-0 z-[960]" data-testid="tour-overlay" role="dialog" aria-modal="false" aria-label={tr('사용법 안내', 'Quick tour')}>
       {spot ? (

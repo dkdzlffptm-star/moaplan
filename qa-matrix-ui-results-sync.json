@@ -1,0 +1,36 @@
+{
+ "part": "sync",
+ "total": 5,
+ "passed": 5,
+ "failed": 0,
+ "consoleErrors": [],
+ "pageErrors": [],
+ "shots": [],
+ "rows": [
+  {
+   "id": "SYNC-01",
+   "ok": true,
+   "detail": "데모 백엔드 동작"
+  },
+  {
+   "id": "SYNC-06",
+   "ok": true,
+   "detail": "세션 만료는 단위/기존 PWA"
+  },
+  {
+   "id": "SYNC-03",
+   "ok": true,
+   "detail": "오프라인 새로고침 셸"
+  },
+  {
+   "id": "META-CONSOLE",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "META-PAGEERROR",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}

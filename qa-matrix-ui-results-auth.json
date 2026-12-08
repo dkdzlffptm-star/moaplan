@@ -1,0 +1,86 @@
+{
+ "part": "auth",
+ "total": 15,
+ "passed": 15,
+ "failed": 0,
+ "consoleErrors": [],
+ "pageErrors": [],
+ "shots": [],
+ "rows": [
+  {
+   "id": "AUTH-02",
+   "ok": true,
+   "detail": "한국어\nEN\n모아플랜\n\n일상도 여행도, 한곳에 모아\n\n일정 한눈에\nAI 10초 코스\nN빵 정산\n로그인 없이 둘러보기\n\n가입 없이 바로 시작 · "
+  },
+  {
+   "id": "AUTH-09",
+   "ok": true,
+   "detail": "세션 없음 → 로그인 · 오류 0"
+  },
+  {
+   "id": "AUTH-01",
+   "ok": true,
+   "detail": "둘러보기 → 홈"
+  },
+  {
+   "id": "AUTH-10",
+   "ok": true,
+   "detail": "한국어\nEN\nMoaPlan\n\nEvery plan, daily or travel, in one place\n\nAll plans at a glance\nAI course"
+  },
+  {
+   "id": "AUTH-05",
+   "ok": true,
+   "detail": "프로필 이름 저장·재방문 유지"
+  },
+  {
+   "id": "META-ADV",
+   "ok": true,
+   "detail": "advanced=1"
+  },
+  {
+   "id": "SET-03",
+   "ok": true,
+   "detail": "백업 메뉴 존재"
+  },
+  {
+   "id": "SET-03",
+   "ok": true,
+   "detail": "다운로드 moaplan-backup-2026-12-07.json"
+  },
+  {
+   "id": "SET-05",
+   "ok": true,
+   "detail": "깨진 JSON → 앱 유지·오류 안내"
+  },
+  {
+   "id": "AUTH-07",
+   "ok": true,
+   "detail": "탈퇴 확인 모달"
+  },
+  {
+   "id": "AUTH-07",
+   "ok": true,
+   "detail": "취소 후 마이 유지"
+  },
+  {
+   "id": "AUTH-04",
+   "ok": true,
+   "detail": "로그아웃 → 로그인 화면"
+  },
+  {
+   "id": "SET-11",
+   "ok": true,
+   "detail": "세션 삭제"
+  },
+  {
+   "id": "META-CONSOLE",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "META-PAGEERROR",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}

@@ -99,7 +99,8 @@ export function ShareScreen({
         if (!alive) return;
         if (found && found.is_public) {
           setPlan(found);
-          const list = await db.listItems(found.id);
+          // 참여자가 아니면 plan_items 표를 읽을 수 없어, 미리보기 RPC 가 함께 준 장소를 쓴다.
+          const list = found.preview_items?.length ? found.preview_items : await db.listItems(found.id);
           if (alive) setItems(list);
           if (user) {
             const members = await db.listMembers(found.id).catch(() => []);
@@ -792,7 +793,7 @@ export function ShareScreen({
         </div>
         {!user && (
           <p className="mt-3 rounded-xl bg-[#EEF5FF] p-3 text-[11.5px] leading-relaxed text-brand-700">
-            복사하려면 로그인이 필요해요. Google·카카오·애플 계정으로 3초 만에 시작할 수 있어요.
+            복사하려면 Google로 로그인해 주세요. 둘러보기로 시작한 상태라면 그대로 복사할 수 있어요.
           </p>
         )}
       </Sheet>

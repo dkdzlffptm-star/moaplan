@@ -1,5 +1,5 @@
 import { ChevronLeft, FileText, ShieldCheck } from 'lucide-react';
-import { LEGAL_DISCLAIMER, LEGAL_DOCS } from '../content/legal';
+import { LEGAL_DOCS } from '../content/legal';
 import { Logo } from './Logo';
 import { navigate } from '../lib/router';
 
@@ -54,10 +54,6 @@ export function LegalPage({ doc }: { doc: 'privacy' | 'terms' }) {
             </section>
           ))}
         </article>
-
-        <p className="mt-3 rounded-2xl border border-[#FFE2B8] bg-[#FFF8EC] p-3 text-[11.5px] leading-relaxed text-[#8A5A12]">
-          {LEGAL_DISCLAIMER}
-        </p>
 
         <div className="mt-4 grid grid-cols-2 gap-2">
           <button type="button" className="btn-ghost" onClick={() => navigate(doc === 'privacy' ? '/terms' : '/privacy')}>

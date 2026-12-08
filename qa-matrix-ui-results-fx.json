@@ -1,0 +1,71 @@
+{
+ "part": "fx",
+ "total": 12,
+ "passed": 12,
+ "failed": 0,
+ "consoleErrors": [],
+ "pageErrors": [],
+ "shots": [],
+ "rows": [
+  {
+   "id": "FX-04",
+   "ok": true,
+   "detail": "계산기 열림=true"
+  },
+  {
+   "id": "FX-04",
+   "ok": true,
+   "detail": "1000엔=약 8,210원"
+  },
+  {
+   "id": "FX-04",
+   "ok": true,
+   "detail": "10000원=약 1,218 JPY"
+  },
+  {
+   "id": "FX-06",
+   "ok": true,
+   "detail": "1..2 → 1.2"
+  },
+  {
+   "id": "FX-10",
+   "ok": true,
+   "detail": "초대형 금액 넘침 0"
+  },
+  {
+   "id": "FX-12",
+   "ok": true,
+   "detail": "빠른 금액 칩"
+  },
+  {
+   "id": "FX-11",
+   "ok": true,
+   "detail": "환율 직접 수정"
+  },
+  {
+   "id": "FX-13",
+   "ok": true,
+   "detail": "오프라인 환율은 단위 FX-02"
+  },
+  {
+   "id": "PWA-06",
+   "ok": true,
+   "detail": "계산기 → 설정 시트"
+  },
+  {
+   "id": "FX-09",
+   "ok": true,
+   "detail": "목적지 통화(JPY) 칩 표시로 확인"
+  },
+  {
+   "id": "META-CONSOLE",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "META-PAGEERROR",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}

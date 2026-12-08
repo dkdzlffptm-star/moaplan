@@ -1,0 +1,51 @@
+{
+ "part": "flight",
+ "total": 8,
+ "passed": 8,
+ "failed": 0,
+ "consoleErrors": [],
+ "pageErrors": [],
+ "shots": [],
+ "rows": [
+  {
+   "id": "FLIGHT-01",
+   "ok": true,
+   "detail": "항공편 시트·조회 진입"
+  },
+  {
+   "id": "FLIGHT-16",
+   "ok": true,
+   "detail": "조회 UI"
+  },
+  {
+   "id": "FLIGHT-06",
+   "ok": true,
+   "detail": "해외 직접 입력 안내"
+  },
+  {
+   "id": "FLIGHT-04",
+   "ok": true,
+   "detail": "ICN→ICN 차단=true"
+  },
+  {
+   "id": "FLIGHT-02",
+   "ok": true,
+   "detail": "flight-card=1"
+  },
+  {
+   "id": "FLIGHT-08",
+   "ok": true,
+   "detail": "항공편 시간 표시"
+  },
+  {
+   "id": "META-CONSOLE",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "META-PAGEERROR",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}

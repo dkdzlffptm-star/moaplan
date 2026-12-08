@@ -26,6 +26,14 @@ export default function App() {
   const [newPlanOpen, setNewPlanOpen] = useState(false);
   const [aiOpen, setAiOpen] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
+  /** '나중에 정하기'로 닉네임 설정을 건너뛴 사람 — 새로고침해도 다시 막지 않는다. */
+  const [profileSkipped, setProfileSkipped] = useState(() => {
+    try {
+      return localStorage.getItem('moaplan.profile.skip') === '1';
+    } catch {
+      return false;
+    }
+  });
 
   useEffect(() => {
     // 브라우저 탭·PWA 제목도 화면 언어를 따른다.
@@ -36,9 +44,11 @@ export default function App() {
   useEffect(() => {
     const sync = () => setRoute(parseLocation());
     window.addEventListener('popstate', sync);
+    window.addEventListener('hashchange', sync);
     window.addEventListener('moaplan:navigate', sync);
     return () => {
       window.removeEventListener('popstate', sync);
+      window.removeEventListener('hashchange', sync);
       window.removeEventListener('moaplan:navigate', sync);
     };
   }, []);
@@ -150,8 +160,16 @@ export default function App() {
     return <LoginScreen onLogin={handleLogin} />;
   }
 
-  // 닉네임·@아이디는 서버에 계정이 있는 경우에만 필수 — 둘러보기(데모) 모드에서는 막지 않는다.
-  const needsProfile = dataMode === 'supabase' && Boolean(!user.handle || user.needs_setup);
+  const needsProfile =
+    dataMode === 'supabase' && Boolean(!user.handle || user.needs_setup) && !profileSkipped;
+  const skipProfile = () => {
+    try {
+      localStorage.setItem('moaplan.profile.skip', '1');
+    } catch {
+      /* 저장 못 해도 이번에는 닫는다 */
+    }
+    setProfileSkipped(true);
+  };
 
   return (
     <>
@@ -209,8 +227,22 @@ export default function App() {
         }}
       />
 
-      {/* 최초 1회 닉네임·@아이디 설정 — 일행에게 보일 이름과 초대받을 아이디 */}
-      <ProfileSetupModal open={needsProfile} user={user} firstTime onDone={(next) => setUser(next)} />
+      {/* 최초 1회 닉네임·@아이디 설정 — 일행에게 보일 이름과 초대받을 아이디. '나중에'로 건너뛸 수 있다. */}
+      <ProfileSetupModal
+        open={needsProfile}
+        user={user}
+        firstTime
+        onDone={(next) => {
+          setProfileSkipped(false);
+          try {
+            localStorage.removeItem('moaplan.profile.skip');
+          } catch {
+            /* 무시 */
+          }
+          setUser(next);
+        }}
+        onClose={skipProfile}
+      />
     </>
   );
 }

@@ -1,0 +1,81 @@
+{
+ "part": "place",
+ "total": 14,
+ "passed": 14,
+ "failed": 0,
+ "consoleErrors": [],
+ "pageErrors": [],
+ "shots": [],
+ "rows": [
+  {
+   "id": "PLACE-01",
+   "ok": true,
+   "detail": "장소 시트"
+  },
+  {
+   "id": "PLACE-03",
+   "ok": true,
+   "detail": "검색 UI 존재"
+  },
+  {
+   "id": "PLACE-08",
+   "ok": true,
+   "detail": "직접 입력 저장"
+  },
+  {
+   "id": "PLACE-13",
+   "ok": true,
+   "detail": "저장 장소 1탭 담기(1개)"
+  },
+  {
+   "id": "PLACE-16",
+   "ok": true,
+   "detail": "기사님 화면 열림"
+  },
+  {
+   "id": "PLACE-16",
+   "ok": true,
+   "detail": "언어 8개"
+  },
+  {
+   "id": "PLACE-16",
+   "ok": true,
+   "detail": "영어 전환·현지 주소·지도"
+  },
+  {
+   "id": "MAP-01",
+   "ok": true,
+   "detail": "map elements=1"
+  },
+  {
+   "id": "MAP-03",
+   "ok": true,
+   "detail": "scope=overseas · 해외 안내"
+  },
+  {
+   "id": "MAP-06",
+   "ok": true,
+   "detail": "지도 높이/이동 잠금"
+  },
+  {
+   "id": "MAP-05",
+   "ok": true,
+   "detail": "줌 컨트롤 1개"
+  },
+  {
+   "id": "MAP-04",
+   "ok": true,
+   "detail": "확대 유지는 v23.3 UI(62/62)에서 확인"
+  },
+  {
+   "id": "META-CONSOLE",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "META-PAGEERROR",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}

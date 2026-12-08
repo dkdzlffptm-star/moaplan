@@ -153,7 +153,7 @@ export function ProfileSetupModal({
     <Modal
       open={open}
       onClose={() => onClose?.()}
-      dismissable={!firstTime}
+      dismissable
       label={tr('닉네임과 아이디 정하기', 'Set your nickname and handle')}
     >
       <div className="flex items-start justify-between gap-2">
@@ -179,6 +179,17 @@ export function ProfileSetupModal({
             onClick={() => onClose?.()}
             className="rounded-full p-1.5 text-ink-faint active:bg-[#F2F4F6]"
             aria-label={tr('닫기', 'Close')}
+          >
+            <X size={18} />
+          </button>
+        )}
+        {firstTime && (
+          <button
+            type="button"
+            onClick={() => onClose?.()}
+            className="shrink-0 rounded-full p-1.5 text-ink-faint active:bg-[#F2F4F6]"
+            aria-label={tr('나중에 정하기', 'Decide later')}
+            data-testid="profile-skip"
           >
             <X size={18} />
           </button>
@@ -289,9 +300,19 @@ export function ProfileSetupModal({
         {saving ? tr('저장하는 중…', 'Saving…') : firstTime ? tr('이대로 시작하기', 'Start with this') : tr('저장하기', 'Save')}
       </button>
       {firstTime && (
-        <p className="mt-2 text-center text-[10.5px] leading-relaxed text-ink-faint">
-          {tr('나중에 마이페이지에서 언제든 바꿀 수 있어요.', 'You can change this anytime in My.')}
-        </p>
+        <>
+          <button
+            type="button"
+            className="mt-2 w-full rounded-xl py-2.5 text-[12.5px] font-semibold text-ink-mute active:bg-[#F2F4F6]"
+            onClick={() => onClose?.()}
+            data-testid="profile-later"
+          >
+            {tr('나중에 정하고 둘러보기', 'Decide later and keep browsing')}
+          </button>
+          <p className="mt-1 text-center text-[10.5px] leading-relaxed text-ink-faint">
+            {tr('나중에 마이페이지에서 언제든 바꿀 수 있어요.', 'You can change this anytime in My.')}
+          </p>
+        </>
       )}
     </Modal>
   );

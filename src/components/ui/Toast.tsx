@@ -66,7 +66,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                 ? 'bg-[#3B1F22]/95 text-[#FFD9DC]'
                 : toast.tone === 'success'
                   ? 'bg-[#123524]/95 text-[#C9F7DD]'
-                  : 'bg-[#191F28]/92 text-white'
+                  : 'bg-[#191F28]/95 text-white'
             } ${toast.action ? 'pointer-events-auto' : ''}`}
             role="status"
           >

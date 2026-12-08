@@ -238,6 +238,12 @@ export interface Plan {
   share_guests?: ShareGuest[];
   /** 공유 링크 미리보기(수락 전)로 받은 일정 — 민감정보가 빠져 있다 */
   is_preview?: boolean;
+  /**
+   * 공유 링크 미리보기에서 함께 내려온 장소 목록.
+   * 참여자가 아닌 사람은 plan_items 표를 직접 읽을 수 없어(RLS), 미리보기 RPC 가 같이 준다.
+   * 참여자·주최자는 표에서 읽으므로 이 값이 없다.
+   */
+  preview_items?: PlanItem[];
   /** 정산 송금 완료 상태(15명+ 총무 관리) — 기기 로컬이 아니라 일정에 함께 저장된다 */
   split_settled?: Record<string, SettledTransfer>;
   /** 공개 코스 템플릿으로 발행됨 */

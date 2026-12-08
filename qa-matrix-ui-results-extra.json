@@ -1,0 +1,101 @@
+{
+ "part": "extra",
+ "total": 18,
+ "passed": 13,
+ "failed": 5,
+ "consoleErrors": [],
+ "pageErrors": [],
+ "shots": [],
+ "rows": [
+  {
+   "id": "AUTH-11",
+   "ok": true,
+   "detail": "비로그인 공유 뷰 + 로그인 유도"
+  },
+  {
+   "id": "TL-05",
+   "ok": true,
+   "detail": "Day 1→2"
+  },
+  {
+   "id": "META-TL-13",
+   "ok": false,
+   "detail": "플랜B 버튼 없음"
+  },
+  {
+   "id": "PLACE-20",
+   "ok": true,
+   "detail": "좌표 없는 메모 카드 지도 버튼 없음"
+  },
+  {
+   "id": "META-PLACE-10",
+   "ok": false,
+   "detail": "시간 토글 없음"
+  },
+  {
+   "id": "META-PLACE-11",
+   "ok": false,
+   "detail": "연속 추가 없음"
+  },
+  {
+   "id": "PLACE-12",
+   "ok": true,
+   "detail": "연타 저장 0건"
+  },
+  {
+   "id": "META-MAP-02",
+   "ok": false,
+   "detail": "basic→basic"
+  },
+  {
+   "id": "EXPLORE-05",
+   "ok": true,
+   "detail": "기간 필터 결과 4"
+  },
+  {
+   "id": "SHARE-10",
+   "ok": true,
+   "detail": "멤버 내보내기 확인"
+  },
+  {
+   "id": "META-SHARE-16",
+   "ok": false,
+   "detail": "핸들 초대 없음"
+  },
+  {
+   "id": "SPLIT-07",
+   "ok": true,
+   "detail": "JPY 지출 원화 미리보기"
+  },
+  {
+   "id": "SPLIT-18",
+   "ok": true,
+   "detail": "지출 0건 빈 상태"
+  },
+  {
+   "id": "AI-02",
+   "ok": true,
+   "detail": "빈 입력 안내"
+  },
+  {
+   "id": "SET-06",
+   "ok": true,
+   "detail": "통계 숫자 표시"
+  },
+  {
+   "id": "PWA-14",
+   "ok": true,
+   "detail": "가로 overflow=0px"
+  },
+  {
+   "id": "META-CONSOLE",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "META-PAGEERROR",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}

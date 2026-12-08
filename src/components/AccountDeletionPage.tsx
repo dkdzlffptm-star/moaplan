@@ -39,8 +39,8 @@ export function AccountDeletionPage() {
           </div>
           <ol className="mt-2.5 space-y-1.5 text-[12px] leading-relaxed text-ink-soft">
             <li>1. 모아플랜 앱을 열고 로그인합니다.</li>
-            <li>2. 오른쪽 위 톱니바퀴(설정) → 마이페이지로 이동합니다.</li>
-            <li>3. 맨 아래 [회원 탈퇴 (계정 영구 삭제)]를 누릅니다.</li>
+            <li>2. 오른쪽 위 톱니바퀴(설정)에서 마이페이지로 이동합니다.</li>
+            <li>3. 맨 아래 [회원 탈퇴]를 누릅니다.</li>
             <li>4. 삭제되는 데이터를 확인하고 동의에 체크한 뒤, ‘탈퇴’를 입력하고 [계정 영구 삭제]를 누릅니다.</li>
           </ol>
           <p className="mt-2 rounded-lg bg-[#F7F8FA] p-2.5 text-[11px] leading-relaxed text-ink-mute">
@@ -65,7 +65,7 @@ export function AccountDeletionPage() {
             <Mail size={15} /> dkdzlffptm@gmail.com
           </a>
           <p className="mt-2 text-[11px] leading-relaxed text-ink-mute">
-            본인 확인을 위해 가입한 소셜 계정(Google·카카오·애플)의 이메일 주소를 함께 적어 주세요. 확인 후 10일 이내에 삭제를 완료하고
+            본인 확인을 위해 가입한 Google 계정의 이메일 주소를 함께 적어 주세요. 확인 후 10일 이내에 삭제를 완료하고
             회신드립니다.
           </p>
         </section>

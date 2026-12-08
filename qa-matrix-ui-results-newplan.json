@@ -1,0 +1,81 @@
+{
+ "part": "newplan",
+ "total": 14,
+ "passed": 14,
+ "failed": 0,
+ "consoleErrors": [],
+ "pageErrors": [],
+ "shots": [],
+ "rows": [
+  {
+   "id": "NEW-01",
+   "ok": true,
+   "detail": "프리셋 1개"
+  },
+  {
+   "id": "NEW-01",
+   "ok": true,
+   "detail": "카드 4→5"
+  },
+  {
+   "id": "NEW-09",
+   "ok": true,
+   "detail": "목적지 미정 선택"
+  },
+  {
+   "id": "NEW-02",
+   "ok": true,
+   "detail": "url=http://127.0.0.1:4244/#/plan/plan_mxcgjvg9yfjwyfe"
+  },
+  {
+   "id": "NEW-02",
+   "ok": true,
+   "detail": "기본 제목 생성"
+  },
+  {
+   "id": "NEW-03",
+   "ok": true,
+   "detail": "종료일<시작일 → 시트 유지=true · 안내=true · end=2026-12-18"
+  },
+  {
+   "id": "NEW-15",
+   "ok": true,
+   "detail": "날짜 없이 저장 거부"
+  },
+  {
+   "id": "NEW-12",
+   "ok": true,
+   "detail": "연타 후 카드 6→7"
+  },
+  {
+   "id": "NEW-06",
+   "ok": true,
+   "detail": "🇰🇷\n서울 → 🇰🇷 서울 · ₩ KRW · 도착 공항 GMP 지우기"
+  },
+  {
+   "id": "NEW-07",
+   "ok": true,
+   "detail": "리스본 후보 1"
+  },
+  {
+   "id": "NEW-07",
+   "ok": true,
+   "detail": "🇵🇹 포르투갈 리스본 · € EUR · 기사님 화면 English 지우기"
+  },
+  {
+   "id": "NEW-13",
+   "ok": true,
+   "detail": "overflow=0px"
+  },
+  {
+   "id": "META-CONSOLE",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "META-PAGEERROR",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}
