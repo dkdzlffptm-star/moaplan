@@ -27,6 +27,7 @@ import { MapOpenRow } from '../map/MapOpenRow';
 import {
   DRIVER_LANGS,
   DRIVER_PHRASES,
+  categoryLabel,
   getDriverLang,
   getLang,
   setDriverLang,
@@ -633,16 +634,16 @@ export function PlaceSheet({
     <Sheet
       open={open}
       onClose={requestClose}
-      title={item ? '장소 수정' : step === 'search' ? '장소 추가' : '장소 정보'}
+      title={item ? tr('장소 수정', 'Edit place') : step === 'search' ? tr('장소 추가', 'Add a place') : tr('장소 정보', 'Place details')}
       subtitle={
         step === 'search'
-          ? '검색하거나 내 장소를 직접 입력할 수 있어요.'
+          ? tr('검색하거나 내 장소를 직접 입력할 수 있어요.', 'Search, or enter your own place.')
           : !item && continueAdd
             ? tr(
                 `연속 추가 ${addedCount + 1}번째 장소 · ${time || '시간 미정'} · 저장해도 이 창은 열려 있어요`,
                 `Place ${addedCount + 1} · ${time || 'time TBD'} · this sheet stays open`,
               )
-            : '시간과 카테고리를 정리해 두세요.'
+            : tr('시간과 카테고리를 정리해 두세요.', 'Set the time and category.')
       }
       footer={
         step === 'form' ? (
@@ -684,11 +685,11 @@ export function PlaceSheet({
                     confirmDelete ? 'bg-[#FFECEE] text-[#D14343]' : 'bg-[#F2F4F6] text-ink-mute'
                   }`}
                 >
-                  <Trash2 size={15} /> {confirmDelete ? '정말 삭제' : '삭제'}
+                  <Trash2 size={15} /> {confirmDelete ? tr('정말 삭제', 'Really delete') : tr('삭제', 'Delete')}
                 </button>
               )}
               <button type="button" className="btn-primary flex-1" disabled={saving} onClick={save} data-testid="place-save">
-                {saving ? '저장 중…' : item ? '수정 완료' : '이 장소 추가'}
+                {saving ? tr('저장 중…', 'Saving…') : item ? tr('수정 완료', 'Save changes') : tr('이 장소 추가', 'Add this place')}
               </button>
             </div>
           </div>
@@ -811,7 +812,9 @@ export function PlaceSheet({
                 </span>
                 <span className="flex-1">
                   <span className="block text-[13.5px] font-bold text-brand-700">‘{query.trim()}’ 내 장소로 직접 입력</span>
-                  <span className="text-[11px] text-brand-600/80">지도에 없는 장소도 자유롭게 등록할 수 있어요</span>
+                  <span className="text-[11px] text-brand-600/80">
+                    {tr('지도에 없는 장소도 자유롭게 등록할 수 있어요', 'You can add a place that is not on the map too')}
+                  </span>
                 </span>
               </button>
             )}
@@ -860,7 +863,7 @@ export function PlaceSheet({
                       <MapPin size={10} className="shrink-0" /> {place.address}
                     </span>
                   </span>
-                  <span className={`chip ${meta.badge}`}>{meta.label}</span>
+                  <span className={`chip ${meta.badge}`}>{categoryLabel(place.category ?? 'etc')}</span>
                 </button>
               );
             })}
@@ -1000,7 +1003,7 @@ export function PlaceSheet({
             {query.trim().length === 0 && (
               <div className="space-y-2 pt-1">
                 <p className="text-[11.5px] font-semibold text-ink-mute">
-                  {overseasSearch ? tr('이 여행지에서 찾기', 'Search in this destination') : '자주 찾는 장소'}
+                  {overseasSearch ? tr('이 여행지에서 찾기', 'Search in this destination') : tr('자주 찾는 장소', 'Frequently used places')}
                 </p>
                 {(overseasSearch
                   ? [destination.split(' ').filter(Boolean).slice(-1)[0] || destination].filter(Boolean)
@@ -1017,7 +1020,10 @@ export function PlaceSheet({
                 ))}
                 {overseasSearch && (
                   <p className="text-[10.5px] leading-relaxed text-ink-faint" data-testid="place-overseas-hint">
-                    현지어·영문 이름으로 더 잘 찾아져요. 지도에서 직접 골라도 돼요.
+                    {tr(
+                      '현지어·영문 이름으로 더 잘 찾아져요. 지도에서 직접 골라도 돼요.',
+                      'The local or English name finds it best. You can also pick it on the map.',
+                    )}
                   </p>
                 )}
                 <button
@@ -1025,7 +1031,7 @@ export function PlaceSheet({
                   onClick={() => pick('', readCategoryMemory() ?? 'etc', '', true)}
                   className="mt-2 flex w-full items-center gap-2 rounded-xl border border-[#E9EDF2] p-3 text-[13px] font-semibold text-ink-soft"
                 >
-                  <Plus size={16} className="text-brand" /> 내 장소 직접 입력
+                  <Plus size={16} className="text-brand" /> {tr('내 장소 직접 입력', 'Enter my own place')}
                 </button>
               </div>
             )}
@@ -1039,18 +1045,18 @@ export function PlaceSheet({
               onClick={() => setStep('search')}
               className="-ml-1 flex items-center gap-0.5 text-[12.5px] font-semibold text-ink-mute"
             >
-              <ChevronLeft size={15} /> 장소 다시 검색
+              <ChevronLeft size={15} /> {tr('장소 다시 검색', 'Search again')}
             </button>
           )}
 
           <div>
             <label className="label" htmlFor="place-title">
-              장소명
+              {tr('장소명', 'Place name')}
             </label>
             <input
               id="place-title"
               className="input"
-              placeholder="예) 어니언 성수"
+              placeholder={tr('예) 어니언 성수', 'e.g. Onion Seongsu')}
               value={title}
               maxLength={40}
               onChange={(e) => setTitle(e.target.value)}
@@ -1058,7 +1064,7 @@ export function PlaceSheet({
           </div>
 
           <div>
-            <span className="label">카테고리</span>
+            <span className="label">{tr('카테고리', 'Category')}</span>
             <div className="grid grid-cols-3 gap-1.5">
               {CATEGORIES.map((cat) => {
                 const meta = CATEGORY_META[cat];
@@ -1076,7 +1082,7 @@ export function PlaceSheet({
                       active ? 'bg-ink text-white shadow-sm' : 'bg-[#F2F4F6] text-ink-soft'
                     }`}
                   >
-                    {meta.emoji} {meta.label}
+                    {meta.emoji} {categoryLabel(cat)}
                   </button>
                 );
               })}
@@ -1123,7 +1129,7 @@ export function PlaceSheet({
             </div>
             <div>
               <label className="label" htmlFor="place-cost">
-                예상 비용 <span className="font-normal text-ink-faint">(원)</span>
+                {tr('예상 비용', 'Estimated cost')} <span className="font-normal text-ink-faint">{tr('(원)', '(KRW)')}</span>
               </label>
               <input
                 id="place-cost"
@@ -1154,12 +1160,12 @@ export function PlaceSheet({
 
           <div>
             <label className="label" htmlFor="place-address">
-              주소 <span className="font-normal text-ink-faint">(선택)</span>
+              {tr('주소', 'Address')} <span className="font-normal text-ink-faint">{tr('(선택)', '(optional)')}</span>
             </label>
             <input
               id="place-address"
               className="input"
-              placeholder="지도 검색용 주소"
+              placeholder={tr('지도 검색용 주소', 'Address for map search')}
               value={address}
               onChange={(e) => setAddress(e.target.value)}
             />
@@ -1167,12 +1173,13 @@ export function PlaceSheet({
 
           <div>
             <label className="label" htmlFor="place-local-address">
-              현지어 주소 <span className="font-normal text-ink-faint">(선택 · 해외에서 기사님께 보여줄 때)</span>
+              {tr('현지어 주소', 'Local-language address')}{' '}
+              <span className="font-normal text-ink-faint">{tr('(선택 · 해외에서 기사님께 보여줄 때)', '(optional · to show the driver abroad)')}</span>
             </label>
             <input
               id="place-local-address"
               className="input"
-              placeholder="예) 大阪市中央区難波1-2-3 / 1-2-3 Namba, Osaka"
+              placeholder={tr('예) 大阪市中央区難波1-2-3 / 1-2-3 Namba, Osaka', 'e.g. 1-2-3 Namba, Chuo-ku, Osaka')}
               value={localAddress}
               onChange={(e) => setLocalAddress(e.target.value)}
               data-testid="place-local-address"
@@ -1213,12 +1220,12 @@ export function PlaceSheet({
 
           <div>
             <label className="label" htmlFor="place-memo">
-              메모 <span className="font-normal text-ink-faint">(선택)</span>
+              {tr('메모', 'Note')} <span className="font-normal text-ink-faint">{tr('(선택)', '(optional)')}</span>
             </label>
             <textarea
               id="place-memo"
               className="input min-h-[64px] resize-none"
-              placeholder="예) 웨이팅 30분, 2층 창가 자리"
+              placeholder={tr('예) 웨이팅 30분, 2층 창가 자리', 'e.g. 30 min wait, window seat on 2F')}
               value={memo}
               maxLength={160}
               onChange={(e) => setMemo(e.target.value)}
@@ -1227,7 +1234,10 @@ export function PlaceSheet({
 
           {isCustom && (
             <p className="rounded-xl bg-[#FFF8EC] p-2.5 text-[11px] leading-relaxed text-[#8A5A12]">
-              직접 입력한 장소는 자유 핀으로 저장돼요. 지도 검색이 되지 않을 수 있어요.
+              {tr(
+                '직접 입력한 장소는 자유 핀으로 저장돼요. 지도 검색이 되지 않을 수 있어요.',
+                'A place you enter yourself is saved as a free pin and may not be found in map search.',
+              )}
             </p>
           )}
         </div>
@@ -1242,14 +1252,17 @@ export function PlaceSheet({
       onClose={() => setViewer(null)}
     />
 
-    <Modal open={leaveOpen} onClose={() => setLeaveOpen(false)} label="작성 중인 내용">
-      <h2 className="text-[16.5px] font-bold text-ink">작성 중인 내용이 있어요</h2>
+    <Modal open={leaveOpen} onClose={() => setLeaveOpen(false)} label={tr('작성 중인 내용', 'Unfinished place')}>
+      <h2 className="text-[16.5px] font-bold text-ink">{tr('작성 중인 내용이 있어요', 'You have unsaved details')}</h2>
       <p className="mt-1 text-[12px] leading-relaxed text-ink-mute">
-        지금 닫으면 방금 입력한 장소명·시간·메모가 저장되지 않고 사라져요.
+        {tr(
+          '지금 닫으면 방금 입력한 장소명·시간·메모가 저장되지 않고 사라져요.',
+          'If you close now, the name, time and note you just entered are lost.',
+        )}
       </p>
       <div className="mt-4 flex gap-2">
         <button type="button" className="btn-ghost flex-1" onClick={() => setLeaveOpen(false)}>
-          계속 작성
+          {tr('계속 작성', 'Keep editing')}
         </button>
         <button
           type="button"
@@ -1260,7 +1273,7 @@ export function PlaceSheet({
           }}
           data-testid="place-discard"
         >
-          작성 취소
+          {tr('작성 취소', 'Discard')}
         </button>
       </div>
     </Modal>

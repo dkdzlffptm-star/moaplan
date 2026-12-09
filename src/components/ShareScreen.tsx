@@ -117,7 +117,7 @@ export function ShareScreen({
         // 다른 기기·브라우저(데모)에서는 DB에 일정이 없다 → 링크에 담긴 스냅샷으로 연다.
         const code = sharePayloadCode();
         if (code) {
-          const snapshot = await decodeShareSnapshot(code, slug);
+          const snapshot = await decodeShareSnapshot(code, slug, getLang());
           if (!alive) return;
           if (snapshot) {
             setPlan(snapshot.plan);
@@ -360,7 +360,7 @@ export function ShareScreen({
   return (
     <div className="app-shell relative">
       <header className="safe-top sticky top-0 z-30 flex items-center gap-2 border-b border-[#EEF1F5]/70 bg-surface/90 px-3 pb-2 backdrop-blur-md">
-        <button type="button" onClick={onBack} className="rounded-full p-2 text-ink-soft active:bg-[#EBEEF2]" aria-label="뒤로">
+        <button type="button" onClick={onBack} className="rounded-full p-2 text-ink-soft active:bg-[#EBEEF2]" aria-label={tr('뒤로', 'Back')}>
           <ChevronLeft size={21} />
         </button>
         <button type="button" onClick={() => navigate('/')} className="flex shrink-0 items-center gap-1.5">
@@ -449,7 +449,7 @@ export function ShareScreen({
         {(plan.flights ?? []).length > 0 && (
           <div className="mt-2 space-y-1.5 rounded-2xl bg-gradient-to-r from-[#0B1220] to-[#132B52] p-3 text-white">
             <p className="flex items-center gap-1 text-[11px] font-bold text-brand-100">
-              <Plane size={12} /> 항공편
+              <Plane size={12} /> {tr('항공편', 'Flights')}
             </p>
             {plan.flights.map((fl) => (
               <p key={fl.id} className="text-[11px] text-white/85">
@@ -462,7 +462,7 @@ export function ShareScreen({
         {/* 숙소 비번 등 공용 정보는 수락한 멤버에게만 보여 준다. */}
         {(plan.pinned_info ?? []).length > 0 && (isMember || joinedName || isOwner) && (
           <div className="mt-2 rounded-2xl border border-amber-200/70 bg-amber-50/80 p-3" data-testid="share-pinned">
-            <p className="text-[11px] font-bold text-amber-900">📌 공용 정보</p>
+            <p className="text-[11px] font-bold text-amber-900">📌 {tr('공용 정보', 'Pinned info')}</p>
             <div className="mt-1 flex flex-wrap gap-1.5">
               {plan.pinned_info.map((pi) => (
                 <span key={pi.id} className="rounded-lg bg-white px-2 py-1 text-[10.5px] text-ink-soft">
@@ -552,9 +552,12 @@ export function ShareScreen({
         </div>
 
         <div className="mt-4 rounded-2xl bg-white p-3.5">
-          <h3 className="text-[12.5px] font-bold text-ink">마음에 드는 장소에 좋아요를 눌러 주세요</h3>
+          <h3 className="text-[12.5px] font-bold text-ink">{tr('마음에 드는 장소에 좋아요를 눌러 주세요', 'Like the places you want to go')}</h3>
           <p className="mt-1 text-[11.5px] leading-relaxed text-ink-mute">
-            투표는 일정을 만든 사람에게 바로 반영돼요. 마음에 들면 내 일정으로 복사해서 자유롭게 고칠 수 있어요.
+            {tr(
+              '투표는 일정을 만든 사람에게 바로 반영돼요. 마음에 들면 내 일정으로 복사해서 자유롭게 고칠 수 있어요.',
+              'Your likes go straight to the plan owner. If you like it, copy it to your own plans and change anything.',
+            )}
           </p>
           <div className="mt-2 flex items-center gap-3">
             <button
@@ -584,7 +587,7 @@ export function ShareScreen({
           <section className="mt-2 rounded-2xl border border-rose-100 bg-white p-3.5 shadow-card" data-testid="share-live-panel">
             <div className="flex items-center justify-between gap-2">
               <p className="flex items-center gap-1 text-[12px] font-extrabold text-rose-600">
-                <span className="h-2 w-2 animate-pulse rounded-full bg-rose-500" /> 약속 라이브 · 참여 확인
+                <span className="h-2 w-2 animate-pulse rounded-full bg-rose-500" /> {tr('약속 라이브 · 참여 확인', 'Live status · RSVP')}
               </p>
               <span className="shrink-0 rounded-full bg-[#F7F8FA] px-2 py-0.5 text-[10px] font-semibold text-ink-faint" data-testid="share-guest-count">
                 {guestCount > 0 ? tr(`${guestCount}명 참여 중`, `${guestCount} joined`) : t('share.waiting')}
@@ -774,11 +777,14 @@ export function ShareScreen({
       <Sheet
         open={copyOpen}
         onClose={() => setCopyOpen(false)}
-        title="내 일정으로 복사"
-        subtitle="장소·시간표·체크리스트가 그대로 복사돼요. 정산 내역은 복사되지 않아요."
+        title={tr('내 일정으로 복사', 'Copy to my plans')}
+        subtitle={tr(
+          '장소·시간표·체크리스트가 그대로 복사돼요. 정산 내역은 복사되지 않아요.',
+          'Places, times and the checklist come along. Settlement records do not.',
+        )}
         footer={
           <button type="button" className="btn-primary" disabled={copying} onClick={copyPlan}>
-            {copying ? '복사 중…' : '복사하고 시작하기'}
+            {copying ? tr('복사 중…', 'Copying…') : tr('복사하고 시작하기', 'Copy and get started')}
           </button>
         }
       >
@@ -786,14 +792,17 @@ export function ShareScreen({
           <p className="text-[13.5px] font-bold text-ink">{plan.title}</p>
           <p className="mt-1 text-[11.5px] text-ink-mute">{formatRange(plan.start_date, plan.end_date)}</p>
           <div className="mt-2 flex items-center gap-3 text-[11px] text-ink-mute">
-            <span>장소 {items.length}개</span>
-            <span>체크리스트 {plan.checklist?.length ?? 0}개</span>
+            <span>{tr(`장소 ${items.length}개`, `${items.length} places`)}</span>
+            <span>{tr(`체크리스트 ${plan.checklist?.length ?? 0}개`, `${plan.checklist?.length ?? 0} checklist items`)}</span>
             <span>Day {days}</span>
           </div>
         </div>
         {!user && (
           <p className="mt-3 rounded-xl bg-[#EEF5FF] p-3 text-[11.5px] leading-relaxed text-brand-700">
-            복사하려면 Google로 로그인해 주세요. 둘러보기로 시작한 상태라면 그대로 복사할 수 있어요.
+            {tr(
+              '복사하려면 Google로 로그인해 주세요. 둘러보기로 시작한 상태라면 그대로 복사할 수 있어요.',
+              'Sign in with Google to copy. If you started with the tour, you can copy as-is.',
+            )}
           </p>
         )}
       </Sheet>

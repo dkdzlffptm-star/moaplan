@@ -1,5 +1,7 @@
 import type { DestinationMeta, FlightCard, Plan, PlanItem } from '../types';
 import { rateForPlan } from './exchangeRates';
+import { maskSecretText } from './scheduleSummary';
+import type { Lang } from './i18n';
 
 /**
  * 데모 모드(localStorage)에서도 카톡으로 링크를 받은 지인의 폰에서 일정이 열리도록,
@@ -44,6 +46,13 @@ interface PackedPlan {
  * 초과하면 메모·좌표를 단계적으로 빼고, 그래도 넘치면 장소를 뒤에서부터 줄인다.
  */
 export const SHARE_URL_LIMIT = 1800;
+
+/**
+ * 공유 시트가 '링크가 길어요' 안내를 띄우기 시작하는 길이.
+ * 화면에서 한 줄로 보여 주기 어려운 900자를 넘으면, 복사하면 전체가 복사된다는 점과
+ * 받는 화면의 잘림 안내를 미리 알린다(링크 자체를 자르지는 않는다).
+ */
+export const SHARE_URL_WARN = 900;
 
 interface PackedItem {
   t: string;
@@ -94,7 +103,9 @@ function pack(plan: Plan, items: PlanItem[], level = 0): PackedPlan {
     s: plan.start_date,
     e: plan.end_date,
     d: plan.destination ?? '',
-    m: lean ? '' : plan.memo ?? '',
+    // 링크를 받은 사람도 볼 수 있는 글이다. 비밀번호·계좌·예약번호처럼 라벨이 붙은
+    // 민감한 값은 카톡 요약과 같은 규칙으로 가린다(v23.9).
+    m: lean ? '' : maskSecretText(plan.memo ?? ''),
     em: plan.emoji || '📍',
     c: plan.currency || 'KRW',
     r: rateForPlan(plan).rate,
@@ -115,7 +126,7 @@ function pack(plan: Plan, items: PlanItem[], level = 0): PackedPlan {
       // 예약번호(PNR)는 링크를 받은 누구나 볼 수 있으므로 담지 않는다(v23.0).
       ref: '',
     })),
-    ck: (plan.checklist ?? []).map((c) => ({ t: c.text, d: c.done, a: c.assignee })),
+    ck: (plan.checklist ?? []).map((c) => ({ t: maskSecretText(c.text ?? ''), d: c.done, a: c.assignee })),
     // 링크에는 좌표·시간대·나라 이름만 담는다(숙소 비번 같은 민감정보 아님). 길이도 수십 바이트.
     dm: plan.destination_meta
       ? {
@@ -139,7 +150,7 @@ function pack(plan: Plan, items: PlanItem[], level = 0): PackedPlan {
         tm: item.time,
         c: item.category,
         a: item.address ?? '',
-        m: lean ? '' : item.memo ?? '',
+        m: lean ? '' : maskSecretText(item.memo ?? ''),
         co: item.cost || 0,
         dy: item.day_index,
         so: item.sort_order,
@@ -153,12 +164,13 @@ function pack(plan: Plan, items: PlanItem[], level = 0): PackedPlan {
   };
 }
 
-function unpack(packed: PackedPlan, slug: string): { plan: Plan; items: PlanItem[] } {
+function unpack(packed: PackedPlan, slug: string, lang: Lang = 'ko'): { plan: Plan; items: PlanItem[] } {
   const now = new Date().toISOString();
+  const en = lang === 'en';
   const plan: Plan = {
     id: `link-${slug}`,
     owner_id: 'shared-link',
-    title: packed.t || '공유된 일정',
+    title: packed.t || (en ? 'Shared plan' : '공유된 일정'),
     kind: packed.k === 'travel' ? 'travel' : 'daily',
     start_date: packed.s,
     end_date: packed.e,
@@ -211,7 +223,7 @@ function unpack(packed: PackedPlan, slug: string): { plan: Plan; items: PlanItem
     day_index: item.dy || 1,
     sort_order: typeof item.so === 'number' ? item.so : idx,
     time: item.tm ?? '',
-    title: item.t || '장소',
+    title: item.t || (en ? 'Place' : '장소'),
     category: (item.c as PlanItem['category']) || 'etc',
     memo: item.m ?? '',
     address: item.a ?? '',
@@ -278,7 +290,7 @@ export interface DecodedSnapshot {
   dropped: number;
 }
 
-export async function decodeShareSnapshot(code: string, slug = 'link'): Promise<DecodedSnapshot | null> {
+export async function decodeShareSnapshot(code: string, slug = 'link', lang: Lang = 'ko'): Promise<DecodedSnapshot | null> {
   if (!code || code.length < 6) return null;
   const mode = code.slice(0, 2);
   try {
@@ -295,7 +307,7 @@ export async function decodeShareSnapshot(code: string, slug = 'link'): Promise<
     // 제목이 비어 있는 일정(예전 데이터·링크로 받은 일정)도 열려야 한다.
     // 예전에는 빈 제목을 '잘못된 링크'로 보아 공유 링크가 아예 열리지 않았다(v23.8).
     if (!parsed || parsed.v !== VERSION || typeof parsed.t !== 'string') return null;
-    const result = unpack(parsed, slug);
+    const result = unpack(parsed, slug, lang);
     return { ...result, trimmed: Boolean(parsed.lt), dropped: parsed.cut ?? 0 };
   } catch {
     return null;

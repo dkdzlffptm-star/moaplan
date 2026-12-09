@@ -169,7 +169,7 @@ export function SettingsScreen({
       }
       const payload = {
         app: 'moaplan',
-        version: '0.8.8',
+        version: '0.8.9',
         exported_at: new Date().toISOString(),
         items,
       };
@@ -256,7 +256,7 @@ export function SettingsScreen({
   return (
     <div className="app-shell">
       <header className="safe-top sticky top-0 z-30 flex items-center gap-1 border-b border-[#EEF1F5]/70 bg-surface/95 px-2 pb-2 backdrop-blur-md">
-        <button type="button" onClick={onBack} className="rounded-full p-2 text-ink-soft active:bg-[#EBEEF2]" aria-label="뒤로">
+        <button type="button" onClick={onBack} className="rounded-full p-2 text-ink-soft active:bg-[#EBEEF2]" aria-label={tr('뒤로', 'Back')}>
           <ChevronLeft size={22} />
         </button>
         <h1 className="text-[16px] font-extrabold text-ink">{t('me.title')}</h1>
@@ -375,7 +375,10 @@ export function SettingsScreen({
                 </p>
                 <p className="mt-0.5 text-[11px] leading-relaxed text-ink-mute" data-testid="me-pro-until">
                   {proInfo.until
-                    ? `${proInfo.kind === 'pass' ? tr('패스 종료', 'Pass ends') : t('me.proTrialEnds')} ${formatShort(localISODate(proInfo.until))} · ${proInfo.daysLeft ?? 0}일 남음`
+                    ? tr(
+                        `${proInfo.kind === 'pass' ? '패스 종료' : '체험 종료'} ${formatShort(localISODate(proInfo.until))} · ${proInfo.daysLeft ?? 0}일 남음`,
+                        `${proInfo.kind === 'pass' ? 'Pass ends' : 'Trial ends'} ${formatShort(localISODate(proInfo.until))} · ${proInfo.daysLeft ?? 0} day(s) left`,
+                      )
                     : tr('포토북 무제한 · 고화질 · 앨범 PDF/ZIP', 'Unlimited photo book · HD · album PDF/ZIP')}
                 </p>
               </div>
@@ -579,7 +582,7 @@ export function SettingsScreen({
                 }
               />
               <Divider />
-              <MenuRow icon={<Info size={17} />} label={t('me.appVersion')} value="0.8.8 (v23.8)" onClick={() => undefined} />
+              <MenuRow icon={<Info size={17} />} label={t('me.appVersion')} value="0.8.9 (v23.9)" onClick={() => undefined} />
             </div>
           )}
         </section>
@@ -630,14 +633,17 @@ export function SettingsScreen({
 
         {dataMode === 'demo' && (
           <p className="px-1 text-[10.5px] leading-relaxed text-ink-faint">
-            지금은 데모 버전이에요. 일정·사진은 이 기기 브라우저에만 임시 저장되며, 브라우저 데이터를 지우면 사라져요. 위의{' '}
-            <strong className="font-bold text-ink-soft">고급 → 일정 백업 파일 저장</strong>으로 미리 보관해 두세요. Supabase 환경변수를
-            설정하면 로그인과 데이터가 서버에 저장되고, 여러 기기에서 같은 일정을 볼 수 있어요.
+            {tr(
+              '지금은 데모 버전이에요. 일정·사진은 이 기기 브라우저에만 임시 저장되며, 브라우저 데이터를 지우면 사라져요. 위의 고급 → 일정 백업 파일 저장으로 미리 보관해 두세요. Supabase 환경변수를 설정하면 로그인과 데이터가 서버에 저장되고, 여러 기기에서 같은 일정을 볼 수 있어요.',
+              'This is the demo build. Plans and photos live only in this browser, and clearing browser data erases them. Save a copy in Advanced → Save a backup file. With Supabase configured, sign-in and data live on the server and open on every device.',
+            )}
           </p>
         )}
         <div className="px-1 pb-2 text-center text-[10px] leading-relaxed text-ink-faint">
-          <p>© 2026 MoaPlan · 운영 박성우 · 문의 dkdzlffptm@gmail.com</p>
-          <p className="mt-0.5">사업자등록번호·통신판매업 신고는 정식 출시 전 등록 후 표기됩니다.</p>
+          <p>{tr('© 2026 MoaPlan · 운영 박성우 · 문의 dkdzlffptm@gmail.com', '© 2026 MoaPlan · operated by Seongwoo Park · dkdzlffptm@gmail.com')}</p>
+          <p className="mt-0.5">
+            {tr('사업자등록번호·통신판매업 신고는 정식 출시 전 등록 후 표기됩니다.', 'Business registration and e-commerce licence numbers will be listed before release.')}
+          </p>
         </div>
       </main>
 
@@ -721,8 +727,8 @@ export function SettingsScreen({
         </div>
       </Modal>
 
-      <Modal open={faqOpen} onClose={() => setFaqOpen(false)} label="자주 묻는 질문">
-        <h2 className="text-[17px] font-bold text-ink">자주 묻는 질문</h2>
+      <Modal open={faqOpen} onClose={() => setFaqOpen(false)} label={tr('자주 묻는 질문', 'Frequently asked questions')}>
+        <h2 className="text-[17px] font-bold text-ink">{tr('자주 묻는 질문', 'Frequently asked questions')}</h2>
         <div className="mt-3 space-y-2">
           {(getLang() === 'ko'
             ? [
@@ -788,44 +794,51 @@ export function SettingsScreen({
           href="mailto:dkdzlffptm@gmail.com?subject=%5B%EB%AA%A8%EC%95%84%ED%94%8C%EB%9E%9C%5D%20%EB%AC%B8%EC%9D%98"
           className="btn-primary mt-4 flex w-full items-center justify-center gap-1 py-3 text-[13px]"
         >
-          <Mail size={15} /> 답을 못 찾았어요 · 1:1 문의
+          <Mail size={15} /> {tr('답을 못 찾았어요 · 1:1 문의', "Didn't find an answer? Contact us")}
         </a>
       </Modal>
 
-      <Modal open={businessOpen} onClose={() => setBusinessOpen(false)} label="사업자 정보">
-        <h2 className="text-[17px] font-bold text-ink">운영자 정보</h2>
+      <Modal open={businessOpen} onClose={() => setBusinessOpen(false)} label={tr('사업자 정보', 'Operator details')}>
+        <h2 className="text-[17px] font-bold text-ink">{tr('운영자 정보', 'Operator details')}</h2>
         <div className="mt-3 space-y-1.5 rounded-xl bg-[#F7F8FA] p-3 text-[12px] leading-relaxed text-ink-soft">
-          <p>서비스명: 모아플랜 (MoaPlan)</p>
-          <p>운영: 박성우</p>
-          <p>고객센터: dkdzlffptm@gmail.com</p>
-          <p>사업자등록번호: 정식 출시 전 등록 예정</p>
-          <p>통신판매업 신고: 정식 출시 전 등록 예정</p>
-          <p>주소: 정식 출시 전 등록 예정</p>
+          <p>{tr('서비스명: 모아플랜 (MoaPlan)', 'Service: MoaPlan')}</p>
+          <p>{tr('운영: 박성우', 'Operator: Seongwoo Park')}</p>
+          <p>{tr('고객센터: dkdzlffptm@gmail.com', 'Support: dkdzlffptm@gmail.com')}</p>
+          <p>{tr('사업자등록번호: 정식 출시 전 등록 예정', 'Business registration: to be listed before release')}</p>
+          <p>{tr('통신판매업 신고: 정식 출시 전 등록 예정', 'E-commerce licence: to be listed before release')}</p>
+          <p>{tr('주소: 정식 출시 전 등록 예정', 'Address: to be listed before release')}</p>
         </div>
         <p className="mt-2 text-[10.5px] leading-relaxed text-ink-faint">
-          스토어 출시 전에 사업자등록·통신판매업 신고 정보를 채워 넣어야 심사에 문제가 없어요.
+          {tr(
+            '스토어 출시 전에 사업자등록·통신판매업 신고 정보를 채워 넣어야 심사에 문제가 없어요.',
+            'Business registration and e-commerce licence details must be filled in before release to pass review.',
+          )}
         </p>
         <button type="button" className="btn-primary mt-4 w-full py-3 text-[13px]" onClick={() => setBusinessOpen(false)}>
-          확인
+          {tr('확인', 'OK')}
         </button>
       </Modal>
 
-      <Modal open={Boolean(otherBackup)} onClose={() => setOtherBackup(null)} label="다른 사람의 백업">
+      <Modal open={Boolean(otherBackup)} onClose={() => setOtherBackup(null)} label={tr('다른 사람의 백업', "Someone else's backup")}>
         {otherBackup && (
           <div data-testid="restore-other-backup">
             <div className="flex items-center gap-2">
               <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#FFF3D6] text-[#B3760A]">
                 <AlertTriangle size={20} />
               </span>
-              <h2 className="text-[17px] font-bold text-ink">다른 사람의 백업 파일이에요</h2>
+              <h2 className="text-[17px] font-bold text-ink">{tr('다른 사람의 백업 파일이에요', "This backup belongs to someone else")}</h2>
             </div>
             <p className="mt-2 text-[12.5px] leading-relaxed text-ink-soft">
-              이 파일은 <strong className="text-ink">{otherBackup.name}</strong>
-              {otherBackup.handle ? `(@${otherBackup.handle})` : ''} 계정에서 만든 백업이에요. 복원하면 지금 기기의
-              내 프로필과 일정이 이 백업으로 <strong className="text-ink">덮어써지고</strong>, 되돌릴 수 없어요.
+              {tr('이 파일은', 'This backup was made by')}{' '}
+              <strong className="text-ink">{otherBackup.name}</strong>
+              {otherBackup.handle ? `(@${otherBackup.handle})` : ''}
+              {tr(
+                ' 계정에서 만든 백업이에요. 복원하면 지금 기기의 내 프로필과 일정이 이 백업으로 덮어써지고, 되돌릴 수 없어요.',
+                '. Restoring overwrites your profile and plans on this device and cannot be undone.',
+              )}
             </p>
             <p className="mt-1.5 rounded-xl bg-[#FFF9EC] p-2.5 text-[11.5px] leading-relaxed text-[#7A5A12]">
-              내 일정을 살리려면 취소를 눌러 주세요. 내 백업끼리 합치지는 않아요.
+              {tr('내 일정을 살리려면 취소를 눌러 주세요. 내 백업끼리 합치지는 않아요.', 'Press Cancel to keep your own plans. Backups are never merged.')}
             </p>
             <div className="mt-4 flex gap-2">
               <button type="button" className="btn-ghost flex-1" onClick={() => setOtherBackup(null)} data-testid="restore-other-cancel">
@@ -851,7 +864,7 @@ export function SettingsScreen({
       <Modal
         open={deleteOpen}
         onClose={() => setDeleteOpen(false)}
-        label="회원 탈퇴"
+        label={tr('회원 탈퇴', 'Delete account')}
         dismissable={!deleting}
       >
         {step === 1 ? (
@@ -860,13 +873,13 @@ export function SettingsScreen({
               <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#FFECEE] text-[#D14343]">
                 <AlertTriangle size={20} />
               </span>
-              <h2 className="text-[17px] font-bold text-ink">회원 탈퇴 전 확인해 주세요</h2>
+              <h2 className="text-[17px] font-bold text-ink">{tr('회원 탈퇴 전 확인해 주세요', 'Please read before deleting your account')}</h2>
             </div>
             <ul className="mt-3 space-y-1.5 rounded-xl bg-[#FFF7F7] p-3 text-[12px] leading-relaxed text-[#8A2B2B]">
-              <li>· 내 일정 {stats.plans}개와 장소 {stats.items}곳이 모두 삭제돼요.</li>
-              <li>· 체크리스트, N빵 정산 내역도 함께 사라져요.</li>
-              <li>· 공유 링크가 즉시 만료되어 친구도 볼 수 없어요.</li>
-              <li>· 삭제된 데이터는 어떤 방법으로도 복구할 수 없어요.</li>
+              <li>· {tr(`내 일정 ${stats.plans}개와 장소 ${stats.items}곳이 모두 삭제돼요.`, `All ${stats.plans} plans and ${stats.items} places are deleted.`)}</li>
+              <li>· {tr('체크리스트, N빵 정산 내역도 함께 사라져요.', 'Checklists and split-the-bill records go too.')}</li>
+              <li>· {tr('공유 링크가 즉시 만료되어 친구도 볼 수 없어요.', 'Share links expire immediately, so friends lose access.')}</li>
+              <li>· {tr('삭제된 데이터는 어떤 방법으로도 복구할 수 없어요.', 'Deleted data cannot be recovered in any way.')}</li>
             </ul>
             <label className="mt-3 flex cursor-pointer items-start gap-2 rounded-xl border border-[#EEF1F5] p-3">
               <input
@@ -876,12 +889,12 @@ export function SettingsScreen({
                 onChange={(e) => setAgreed(e.target.checked)}
               />
               <span className="text-[12px] leading-relaxed text-ink-soft">
-                위 내용을 확인했고, 계정과 모든 데이터가 영구 삭제되는 것에 동의합니다.
+                {tr('위 내용을 확인했고, 계정과 모든 데이터가 영구 삭제되는 것에 동의합니다.', 'I understand the above and agree to permanently delete my account and all data.')}
               </span>
             </label>
             <div className="mt-4 flex gap-2">
               <button type="button" className="btn-ghost flex-1" onClick={() => setDeleteOpen(false)}>
-                취소
+                {tr('취소', 'Cancel')}
               </button>
               <button
                 type="button"
@@ -889,26 +902,28 @@ export function SettingsScreen({
                 onClick={() => setStep(2)}
                 className="flex flex-1 items-center justify-center rounded-xl bg-[#D14343] py-3 text-[14px] font-bold text-white disabled:opacity-40"
               >
-                계속
+                {tr('계속', 'Continue')}
               </button>
             </div>
           </div>
         ) : (
           <div>
-            <h2 className="text-[17px] font-bold text-ink">마지막 확인이에요</h2>
+            <h2 className="text-[17px] font-bold text-ink">{tr('마지막 확인이에요', 'One last check')}</h2>
             <p className="mt-1.5 text-[12.5px] leading-relaxed text-ink-soft">
-              계정을 영구 삭제하려면 아래에 <strong className="text-[#D14343]">탈퇴</strong>를 입력해 주세요.
+              {tr('계정을 영구 삭제하려면 아래에', 'To delete your account for good, type')}{' '}
+              <strong className="text-[#D14343]">{tr('탈퇴', 'DELETE')}</strong>{' '}
+              {tr('를 입력해 주세요.', 'below.')}
             </p>
             <input
               className="input mt-3"
-              placeholder="탈퇴"
+              placeholder={tr('탈퇴', 'DELETE')}
               value={confirmText}
               onChange={(e) => setConfirmText(e.target.value)}
               autoComplete="off"
             />
             <div className="mt-4 flex gap-2">
               <button type="button" className="btn-ghost flex-1" onClick={() => setStep(1)} disabled={deleting}>
-                이전
+                {tr('이전', 'Back')}
               </button>
               <button
                 type="button"

@@ -42,7 +42,8 @@ export const SECRET_MASK = '•••';
  * 라벨 뒤에 붙은 비밀번호·PIN 값을 가린다.
  *
  * `숙소 비번 4829`, `비밀번호: 1234*`, `도어락은 0421`, `Wi-Fi pw: namba2026`,
- * `PIN 8271`, `booking code AB12CD` 처럼 라벨·조사·구분자가 제각각이어도 값만 지운다.
+ * `PIN 8271`, `booking code AB12CD`, `계좌 110-123-456789`, `예약번호 PNR1234`
+ * 처럼 라벨·조사·구분자가 제각각이어도 값만 지운다.
  * 라벨 자체는 남겨, 읽는 사람이 '무엇이 가려졌는지' 알 수 있게 한다.
  */
 /**
@@ -61,8 +62,12 @@ const SECRET_PATTERNS: RegExp[] = [
   // 한국어·영문 라벨 + 조사·연결어(은/는/이/가/값/번호/pw/is) + 구분자 + 값
   new RegExp(
     '((?:숙소\\s*)?비번|비밀번호|암호|패스워드|도어락|출입\\s*코드|현관\\s*비번|와이파이|게이트\\s*비번' +
-      '|password|passcode|pass\\s*code|pincode|pin(?:\\s*(?:code|no\\.?|number))?|pw|wifi|wi-?fi|door\\s*(?:code|pw)|booking\\s*code|confirmation\\s*code)' +
-      '\\s*(?:은|는|이|가|값|번호|비번|비밀번호|pw|password|pass|was|is)?\\s*[:：=]?\\s*' +
+      '|password|passcode|pass\\s*code|pincode|pin(?:\\s*(?:code|no\\.?|number))?|pw|wifi|wi-?fi|door\\s*(?:code|pw)' +
+      // v23.9: 계좌·예약번호·여권번호도 링크를 받은 사람에게 그대로 남으면 안 되는 값이다.
+      '|(?:입금\\s*)?계좌(?:\\s*번호)?|account(?:\\s*(?:number|no\\.?|num))?|acct\\.?|bank\\s*account' +
+      '|예약\\s*(?:번호|코드)|booking\\s*(?:code|ref(?:erence)?|number|no\\.?)|confirmation\\s*(?:number|no\\.?|code|#)?|pnr' +
+      '|여권\\s*(?:번호)?|passport(?:\\s*(?:number|no\\.?))?)' +
+      '\\s*(?:은|는|이|가|값|번호|비번|비밀번호|pw|password|pass|was|is)?\\s*[:：=#]?\\s*' +
       SECRET_VALUE,
     'gi',
   ),

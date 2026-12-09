@@ -122,17 +122,17 @@ export function PollCards({
                     }`}
                     data-testid="poll-mode-badge"
                   >
-                    {poll.multi ? '복수 선택' : '단일 선택'}
+                    {poll.multi ? tr('복수 선택', 'Multiple choice') : tr('단일 선택', 'Single choice')}
                   </span>
                   {poll.closed && (
                     <span className="chip border border-[#E5E8EB] bg-[#F2F4F6] text-[10px] text-ink-mute">
-                      <Lock size={9} /> 마감
+                      <Lock size={9} /> {tr('마감', 'Closed')}
                     </span>
                   )}
-                  <span className="text-[10px] text-ink-faint">총 {total}표 · 1인 1표</span>
+                  <span className="text-[10px] text-ink-faint">{tr(`총 ${total}표 · 1인 1표`, `${total} votes · one per person`)}</span>
                   {tied.length > 1 && (
                     <span className="chip border border-amber-200 bg-amber-50 text-[10px] font-bold text-amber-700">
-                      공동 1위 {tied.length}곳
+                      {tr(`공동 1위 ${tied.length}곳`, `Tied for first: ${tied.length}`)}
                     </span>
                   )}
                 </div>
@@ -173,10 +173,12 @@ export function PollCards({
                           {top ? '🏆 ' : ''}
                           {option.name}
                         </span>
-                        {myPick && <span className="shrink-0 rounded bg-brand px-1 text-[8.5px] font-bold text-white">내 선택</span>}
+                        {myPick && (
+                          <span className="shrink-0 rounded bg-brand px-1 text-[8.5px] font-bold text-white">{tr('내 선택', 'My pick')}</span>
+                        )}
                       </span>
                       <span className={`shrink-0 font-bold ${top ? 'text-brand' : 'text-ink-mute'}`}>
-                        {option.votes || 0}표 ({pct}%)
+                        {tr(`${option.votes || 0}표 (${pct}%)`, `${option.votes || 0} vote(s) (${pct}%)`)}
                       </span>
                     </span>
                   </button>
@@ -187,7 +189,7 @@ export function PollCards({
             <div className="mt-2 flex flex-wrap items-center gap-1.5">
               {poll.closed ? (
                 <span className="flex items-center gap-1 rounded-lg bg-[#F2F4F6] px-2 py-1 text-[10.5px] font-semibold text-ink-mute">
-                  <Lock size={10} /> 마감됨 · 결과만 볼 수 있어요
+                  <Lock size={10} /> {tr('마감됨 · 결과만 볼 수 있어요', 'Closed · results only')}
                 </span>
               ) : voted && !isEditing ? (
                 <>
@@ -195,7 +197,7 @@ export function PollCards({
                     className="flex items-center gap-1 rounded-lg bg-[#E8F7EF] px-2 py-1 text-[10.5px] font-bold text-[#0F8A4B]"
                     data-testid="poll-voted-state"
                   >
-                    <Check size={11} /> 투표 완료 · {pickedNames.join(', ') || '선택'}
+                    <Check size={11} /> {tr('투표 완료', 'Voted')} · {pickedNames.join(', ') || tr('선택', 'your pick')}
                   </span>
                   <button
                     type="button"
@@ -206,7 +208,7 @@ export function PollCards({
                     className="flex items-center gap-1 rounded-lg bg-[#F2F4F6] px-2 py-1 text-[10.5px] font-semibold text-ink-soft"
                     data-testid="poll-revote"
                   >
-                    <RotateCcw size={10} /> 다시 투표하기
+                    <RotateCcw size={10} /> {tr('다시 투표하기', 'Vote again')}
                   </button>
                 </>
               ) : (
@@ -218,7 +220,10 @@ export function PollCards({
                     className="flex items-center gap-1 rounded-lg bg-brand px-2.5 py-1.5 text-[11px] font-bold text-white disabled:opacity-40"
                     data-testid="poll-vote-submit"
                   >
-                    <Vote size={11} /> {draft.length > 0 ? `${draft.length}개 선택 · 투표하기` : '선택지를 골라 주세요'}
+                    <Vote size={11} />{' '}
+                    {draft.length > 0
+                      ? tr(`${draft.length}개 선택 · 투표하기`, `Vote for ${draft.length}`)
+                      : tr('선택지를 골라 주세요', 'Pick an option')}
                   </button>
                   {isEditing && (
                     <button
@@ -229,11 +234,13 @@ export function PollCards({
                       }}
                       className="rounded-lg bg-[#F2F4F6] px-2 py-1.5 text-[10.5px] font-semibold text-ink-soft"
                     >
-                      취소
+                      {tr('취소', 'Cancel')}
                     </button>
                   )}
                   <span className="text-[9.5px] text-ink-faint">
-                    {poll.multi ? '여러 개 선택 가능 · 다시 투표하면 이전 표는 빠져요' : '하나만 선택 · 다시 투표하면 이전 표는 빠져요'}
+                    {poll.multi
+                      ? tr('여러 개 선택 가능 · 다시 투표하면 이전 표는 빠져요', 'Pick any number · voting again replaces your earlier vote')
+                      : tr('하나만 선택 · 다시 투표하면 이전 표는 빠져요', 'Pick one · voting again replaces your earlier vote')}
                   </span>
                 </>
               )}
@@ -245,11 +252,11 @@ export function PollCards({
               >
                 {poll.closed ? (
                   <>
-                    <Unlock size={10} /> 재오픈
+                    <Unlock size={10} /> {tr('재오픈', 'Reopen')}
                   </>
                 ) : (
                   <>
-                    <Lock size={10} /> 마감
+                    <Lock size={10} /> {tr('마감', 'Close')}
                   </>
                 )}
               </button>
@@ -325,7 +332,7 @@ export function PollCards({
             {voterOptions && onSwitchVoter && voterOptions.length > 1 && (
               <div className="mt-1.5 flex items-center justify-between gap-2 rounded-lg border border-dashed border-[#DDE3EA] px-2 py-1.5">
                 <span className="text-[9.5px] font-semibold leading-tight text-ink-faint">
-                  데모: 다른 참여자로 바꿔 1인 1표를 확인
+                  {tr('데모: 다른 참여자로 바꿔 1인 1표를 확인', 'Demo: switch participant to check one vote each')}
                 </span>
                 <select
                   className="shrink-0 rounded-md border border-[#E5E8EB] bg-white px-1.5 py-1 text-[10px] font-semibold text-ink-soft"
@@ -355,8 +362,8 @@ export function PollCards({
                 data-testid="poll-confirm-open"
               >
                 {tied.length > 1
-                  ? `공동 1위 ${tied.length}곳 중 하나를 골라 일정에 확정하기`
-                  : `1위 ‘${winner.name}’(을)를 일정에 확정하기`}
+                  ? tr(`공동 1위 ${tied.length}곳 중 하나를 골라 일정에 확정하기`, `Pick one of the ${tied.length} tied winners and add it to the plan`)
+                  : tr(`1위 ‘${winner.name}’(을)를 일정에 확정하기`, `Add the winner “${winner.name}” to the plan`)}
               </button>
             )}
           </section>
@@ -366,8 +373,8 @@ export function PollCards({
       <Sheet
         open={confirmPoll !== null}
         onClose={() => setConfirming(null)}
-        title="투표 1위 일정 확정"
-        subtitle="확정할 장소와 Day·시간을 고르면 타임라인에 바로 들어가요."
+        title={tr('투표 1위 일정 확정', 'Add the winning option')}
+        subtitle={tr('확정할 장소와 Day·시간을 고르면 타임라인에 바로 들어가요.', 'Choose the place, day and time to drop it into the timeline.')}
         footer={
           <button
             type="button"
@@ -380,24 +387,27 @@ export function PollCards({
             }}
             data-testid="poll-confirm-save"
           >
-            <Check size={16} /> 이 장소로 확정하기
+            <Check size={16} /> {tr('이 장소로 확정하기', 'Add this place')}
           </button>
         }
       >
         {confirmPoll && (
           <div className="space-y-3 pb-2">
             <div className="rounded-xl bg-[#F7F8FA] p-3">
-              <p className="text-[10.5px] font-semibold text-ink-mute">확정할 장소</p>
+              <p className="text-[10.5px] font-semibold text-ink-mute">{tr('확정할 장소', 'Place to add')}</p>
               <p className="mt-0.5 text-[13.5px] font-extrabold text-ink">
                 {confirmPoll.options.find((option) => option.id === confirming?.optionId)?.name ?? '-'}
                 <span className="ml-1.5 text-[11px] font-bold text-brand">
-                  {confirmPoll.options.find((option) => option.id === confirming?.optionId)?.votes ?? 0}표
+                  {tr(
+                    `${confirmPoll.options.find((option) => option.id === confirming?.optionId)?.votes ?? 0}표`,
+                    `${confirmPoll.options.find((option) => option.id === confirming?.optionId)?.votes ?? 0} vote(s)`,
+                  )}
                 </span>
               </p>
             </div>
             {pollWinners(confirmPoll).length > 1 && (
               <div>
-                <span className="label">동점 후보 중 확정할 곳</span>
+                <span className="label">{tr('동점 후보 중 확정할 곳', 'Choose among the tied options')}</span>
                 <div className="space-y-1.5">
                   {pollWinners(confirmPoll).map((option) => {
                     const active = confirming?.optionId === option.id;
@@ -412,7 +422,7 @@ export function PollCards({
                         }`}
                       >
                         <span className="text-[12.5px] font-bold text-ink">{option.name}</span>
-                        <span className="text-[11px] font-semibold text-ink-mute">{option.votes}표</span>
+                        <span className="text-[11px] font-semibold text-ink-mute">{tr(`${option.votes}표`, `${option.votes} vote(s)`)}</span>
                       </button>
                     );
                   })}
@@ -421,7 +431,7 @@ export function PollCards({
             )}
 
             <div>
-              <span className="label">어느 날에 넣을까요?</span>
+              <span className="label">{tr('어느 날에 넣을까요?', 'Which day?')}</span>
               <div className="no-scrollbar flex gap-1.5 overflow-x-auto pb-1">
                 {Array.from({ length: Math.max(1, days ?? 1) }, (_, idx) => idx + 1).map((d) => (
                   <button
@@ -440,7 +450,7 @@ export function PollCards({
 
             <div>
               <label className="label" htmlFor="poll-confirm-time">
-                시간
+                {tr('시간', 'Time')}
               </label>
               <input
                 id="poll-confirm-time"
@@ -460,7 +470,7 @@ export function PollCards({
         className="flex w-full items-center justify-center gap-1.5 rounded-2xl border border-dashed border-brand/40 bg-brand-50/40 py-3 text-[12px] font-bold text-brand"
         data-testid="poll-create"
       >
-        <Plus size={14} /> 새 투표 만들기
+        <Plus size={14} /> {tr('새 투표 만들기', 'New poll')}
       </button>
     </div>
   );
@@ -519,7 +529,7 @@ export function PollSheet({
         cost: 0,
       })),
     });
-    toast.show(`'${question.trim()}' 투표를 만들었어요.`, 'success');
+    toast.show(tr(`'${question.trim()}' 투표를 만들었어요.`, `Created the poll “${question.trim()}”.`), 'success');
     onClose();
   };
 
@@ -527,23 +537,23 @@ export function PollSheet({
     <Sheet
       open={open}
       onClose={onClose}
-      title="새 투표 만들기"
-      subtitle="질문과 선택지를 자유롭게 정하고, 단일/복수 선택을 고르세요."
+      title={tr('새 투표 만들기', 'New poll')}
+      subtitle={tr('질문과 선택지를 자유롭게 정하고, 단일/복수 선택을 고르세요.', 'Write the question and options, then choose single or multiple choice.')}
       footer={
         <button type="button" className="btn-primary" onClick={submit} data-testid="poll-save">
-          <ListChecks size={16} /> 투표 만들기
+          <ListChecks size={16} /> {tr('투표 만들기', 'Create poll')}
         </button>
       }
     >
       <div className="space-y-3.5 pb-2">
         <div>
           <label className="label" htmlFor="poll-question">
-            질문
+            {tr('질문', 'Question')}
           </label>
           <input
             id="poll-question"
             className="input"
-            placeholder="예) Day 2 점심 어디서 먹을까요?"
+            placeholder={tr('예) Day 2 점심 어디서 먹을까요?', 'e.g. Where should we have lunch on Day 2?')}
             value={question}
             maxLength={60}
             onChange={(e) => setQuestion(e.target.value)}
@@ -552,7 +562,7 @@ export function PollSheet({
         </div>
 
         <div>
-          <span className="label">선택 방식</span>
+          <span className="label">{tr('선택 방식', 'Voting style')}</span>
           <div className="grid grid-cols-2 gap-2">
             <button
               type="button"
@@ -561,7 +571,7 @@ export function PollSheet({
               className={`rounded-xl px-3 py-2.5 text-[12.5px] font-bold ${!multi ? 'bg-ink text-white' : 'bg-[#F2F4F6] text-ink-soft'}`}
               data-testid="poll-mode-single"
             >
-              하나만 선택 (단일)
+              {tr('하나만 선택 (단일)', 'Pick one (single)')}
             </button>
             <button
               type="button"
@@ -570,32 +580,32 @@ export function PollSheet({
               className={`rounded-xl px-3 py-2.5 text-[12.5px] font-bold ${multi ? 'bg-[#4B45C6] text-white' : 'bg-[#F2F4F6] text-ink-soft'}`}
               data-testid="poll-mode-multi"
             >
-              여러 개 선택 (복수)
+              {tr('여러 개 선택 (복수)', 'Pick several (multiple)')}
             </button>
           </div>
         </div>
 
         <div>
-          <span className="label">선택지</span>
+          <span className="label">{tr('선택지', 'Options')}</span>
           <div className="space-y-2">
             {options.map((option, idx) => (
               <div key={idx} className="flex items-center gap-1.5">
                 <input
                   className="input"
-                  placeholder={`선택지 ${idx + 1}`}
+                  placeholder={tr(`선택지 ${idx + 1}`, `Option ${idx + 1}`)}
                   value={option}
                   maxLength={40}
                   onChange={(e) =>
                     setOptions((prev) => prev.map((row, i) => (i === idx ? e.target.value : row)))
                   }
-                  aria-label={`선택지 ${idx + 1}`}
+                  aria-label={tr(`선택지 ${idx + 1}`, `Option ${idx + 1}`)}
                 />
                 <button
                   type="button"
                   onClick={() => setOptions((prev) => (prev.length > 2 ? prev.filter((_, i) => i !== idx) : prev))}
                   disabled={options.length <= 2}
                   className="shrink-0 rounded-lg bg-[#F2F4F6] p-2.5 text-ink-mute disabled:opacity-30"
-                  aria-label={`선택지 ${idx + 1} 삭제`}
+                  aria-label={tr(`선택지 ${idx + 1} 삭제`, `Delete option ${idx + 1}`)}
                 >
                   <Trash2 size={14} />
                 </button>
@@ -607,12 +617,15 @@ export function PollSheet({
             onClick={() => setOptions((prev) => [...prev, ''])}
             className="mt-2 flex w-full items-center justify-center gap-1 rounded-xl border border-dashed border-[#D5DCE4] py-2 text-[11.5px] font-bold text-ink-soft"
           >
-            <Plus size={13} /> 선택지 추가
+            <Plus size={13} /> {tr('선택지 추가', 'Add option')}
           </button>
         </div>
 
         <p className="rounded-xl bg-[#EEF5FF] p-2.5 text-[11px] leading-relaxed text-brand-700">
-          참여자(멤버·공유 지인)는 1인 1표씩만 집계돼요. 다시 투표하면 이전 표가 빠지고 새 선택으로 바뀌어요.
+          {tr(
+            '참여자(멤버·공유 지인)는 1인 1표씩만 집계돼요. 다시 투표하면 이전 표가 빠지고 새 선택으로 바뀌어요.',
+            'Each person gets one vote. Voting again drops the earlier vote and keeps the new choice.',
+          )}
         </p>
       </div>
     </Sheet>

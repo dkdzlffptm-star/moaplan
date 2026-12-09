@@ -576,8 +576,8 @@ export function NewPlanSheet({
     <Sheet
       open={open}
       onClose={onClose}
-      title={step === 'pick' ? '새 일정 만들기' : '일정 정보 입력'}
-      subtitle={step === 'pick' ? '어떤 방식으로 시작할까요?' : '나중에 언제든 수정할 수 있어요.'}
+      title={step === 'pick' ? tr('새 일정 만들기', 'Create a plan') : tr('일정 정보 입력', 'Plan details')}
+      subtitle={step === 'pick' ? tr('어떤 방식으로 시작할까요?', 'How would you like to start?') : tr('나중에 언제든 수정할 수 있어요.', 'You can change this anytime.')}
       footer={
         step === 'form' ? (
           <button type="button" className="btn-primary" disabled={saving} onClick={submit} data-testid="newplan-submit">
@@ -684,8 +684,8 @@ export function NewPlanSheet({
               <PenLine size={22} />
             </span>
             <span className="flex-1">
-              <span className="block text-[15.5px] font-bold text-ink">직접 만들기</span>
-              <span className="mt-0.5 block text-[12.5px] text-ink-mute">날짜·나라·도시를 고르고 장소를 하나씩 추가해요</span>
+              <span className="block text-[15.5px] font-bold text-ink">{tr('직접 만들기', 'Build it yourself')}</span>
+              <span className="mt-0.5 block text-[12.5px] text-ink-mute">{tr('날짜·나라·도시를 고르고 장소를 하나씩 추가해요', 'Pick the dates, country and city, then add places one by one')}</span>
             </span>
             <ChevronLeft size={18} className="rotate-180 text-ink-faint" />
           </button>
@@ -700,17 +700,22 @@ export function NewPlanSheet({
             </span>
             <span className="flex-1">
               <span className="flex items-center gap-1.5 text-[15.5px] font-bold text-ink">
-                AI 10초 코스
+                {tr('AI 10초 코스', 'AI course in 10 sec')}
                 <span className="rounded-md bg-brand px-1.5 py-0.5 text-[10px] font-extrabold text-white">NEW</span>
               </span>
-              <span className="mt-0.5 block text-[12.5px] text-ink-soft">“오사카 2박 3일 먹방 여행” 한 줄이면 끝</span>
+              <span className="mt-0.5 block text-[12.5px] text-ink-soft">
+                {tr('“오사카 2박 3일 먹방 여행” 한 줄이면 끝', 'One line like “3 days of food in Osaka” is all it takes')}
+              </span>
             </span>
             <Wand2 size={18} className="text-brand" />
           </button>
 
           <div className="mt-1 flex items-start gap-2 rounded-xl bg-[#F7F8FA] p-3 text-[11.5px] leading-relaxed text-ink-mute">
             <CalendarDays size={14} className="mt-0.5 shrink-0" />
-            여행 일정은 나라·도시를 고르면 통화·지도·기사님 화면 언어까지 자동으로 맞춰져요.
+            {tr(
+              '여행 일정은 나라·도시를 고르면 통화·지도·기사님 화면 언어까지 자동으로 맞춰져요.',
+              'Pick a country and city for a trip and the currency, map and driver screen language follow automatically.',
+            )}
           </div>
         </div>
       ) : (
@@ -720,32 +725,36 @@ export function NewPlanSheet({
             onClick={() => setStep('pick')}
             className="-ml-1 flex items-center gap-0.5 text-[12.5px] font-semibold text-ink-mute"
           >
-            <ChevronLeft size={15} /> 방식 다시 고르기
+            <ChevronLeft size={15} /> {tr('방식 다시 고르기', 'Choose another way')}
           </button>
 
           {/* ─────────────── 어디로 가시나요? (목적지) — 일정에서 가장 먼저 */}
           {destinationSection}
 
           <div>
-            <span className="label">일정 종류</span>
+            <span className="label">{tr('일정 종류', 'Plan type')}</span>
             <Segmented
               value={kind}
               onChange={changeKind}
               options={[
-                { value: 'daily' as PlanKind, label: '일상' },
-                { value: 'travel' as PlanKind, label: '여행' },
+                { value: 'daily' as PlanKind, label: tr('일상', 'Everyday') },
+                { value: 'travel' as PlanKind, label: tr('여행', 'Travel') },
               ]}
             />
           </div>
 
           <div>
             <label className="label" htmlFor="plan-title">
-              제목
+              {tr('제목', 'Title')}
             </label>
             <input
               id="plan-title"
               className="input"
-              placeholder={kind === 'travel' ? '예) 레이캬비크 3박 4일' : '예) 성수동 토요일 데이트 코스'}
+              placeholder={
+                kind === 'travel'
+                  ? tr('예) 레이캬비크 3박 4일', 'e.g. 4 days in Reykjavik')
+                  : tr('예) 성수동 토요일 데이트 코스', 'e.g. Saturday date in Seongsu')
+              }
               value={title}
               maxLength={40}
               onChange={(e) => {
@@ -786,7 +795,7 @@ export function NewPlanSheet({
           <div className="grid grid-cols-2 gap-2">
             <div>
               <label className="label" htmlFor="plan-start">
-                시작일
+                {tr('시작일', 'Start date')}
               </label>
               <input
                 id="plan-start"
@@ -802,7 +811,7 @@ export function NewPlanSheet({
             </div>
             <div>
               <label className="label" htmlFor="plan-end">
-                종료일
+                {tr('종료일', 'End date')}
               </label>
               <input
                 id="plan-end"
@@ -978,12 +987,12 @@ export function NewPlanSheet({
 
           <div>
             <label className="label" htmlFor="plan-memo">
-              메모 <span className="font-normal text-ink-faint">(선택)</span>
+              {tr('메모', 'Note')} <span className="font-normal text-ink-faint">{tr('(선택)', '(optional)')}</span>
             </label>
             <textarea
               id="plan-memo"
               className="input min-h-[72px] resize-none"
-              placeholder="예약 정보, 준비물 등을 적어 두세요"
+              placeholder={tr('예약 정보, 준비물 등을 적어 두세요', 'Booking details, packing list and so on')}
               value={memo}
               maxLength={200}
               onChange={(e) => setMemo(e.target.value)}

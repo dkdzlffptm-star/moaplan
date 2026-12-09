@@ -1661,8 +1661,13 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
     return (
       <div className="app-shell items-center justify-center px-6">
         <span className="text-[40px]">🧭</span>
-        <p className="mt-3 text-[16px] font-bold text-ink">일정을 찾을 수 없어요</p>
-        <p className="mt-1 text-[12.5px] text-ink-mute">삭제되었거나 접근 권한이 없거나, 잠시 연결이 끊겼을 수 있어요.</p>
+        <p className="mt-3 text-[16px] font-bold text-ink">{tr('일정을 찾을 수 없어요', "We couldn't find this plan")}</p>
+        <p className="mt-1 text-[12.5px] text-ink-mute">
+          {tr(
+            '삭제되었거나 접근 권한이 없거나, 잠시 연결이 끊겼을 수 있어요.',
+            'It may have been deleted, you may not have access, or the connection dropped.',
+          )}
+        </p>
         <button
           type="button"
           className="btn-secondary mt-4 max-w-[260px]"
@@ -1672,7 +1677,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
             void load();
           }}
         >
-          다시 시도
+          {tr('다시 시도', 'Try again')}
         </button>
         {savedPack && (
           <button
@@ -1685,7 +1690,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
           </button>
         )}
         <button type="button" className="btn-primary mt-5 max-w-[220px]" onClick={onBack}>
-          홈으로 돌아가기
+          {tr('홈으로 돌아가기', 'Back to home')}
         </button>
       </div>
     );
@@ -1763,7 +1768,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
     <div className="app-shell relative">
       <header className="safe-top sticky top-0 z-30 border-b border-[#EEF1F5]/70 bg-surface/95 px-2 pb-2 backdrop-blur-md">
         <div className="flex items-center gap-0.5">
-          <button type="button" onClick={onBack} className="icon-btn" aria-label="뒤로">
+          <button type="button" onClick={onBack} className="icon-btn" aria-label={tr('뒤로', 'Back')}>
             <ChevronLeft size={22} />
           </button>
           <div className="min-w-0 flex-1 px-0.5">
@@ -2313,32 +2318,43 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
 
       <ProModal open={paywallOpen} onClose={() => setPaywallOpen(false)} headline={paywallHeadline} />
 
-      <Modal open={publishOpen} onClose={() => setPublishOpen(false)} label="공개 발행 미리보기">
-        <h2 className="text-[17px] font-bold text-ink">공개 발행 미리보기</h2>
+      <Modal open={publishOpen} onClose={() => setPublishOpen(false)} label={tr('공개 발행 미리보기', 'Preview public course')}>
+        <h2 className="text-[17px] font-bold text-ink">{tr('공개 발행 미리보기', 'Preview public course')}</h2>
         <p className="mt-1 text-[12px] leading-relaxed text-ink-mute">
-          누구나 퍼갈 수 있는 코스로 올라가요. 아래 정보만 공개되고, 민감정보는 자동으로 빠져요.
+          {tr(
+            '누구나 퍼갈 수 있는 코스로 올라가요. 아래 정보만 공개되고, 민감정보는 자동으로 빠져요.',
+            'This goes out as a course anyone can copy. Only the details below are shown; sensitive details are left out automatically.',
+          )}
         </p>
         <div className="mt-3 space-y-2">
           <div className="rounded-xl bg-[#E8F7EF] p-3">
-            <p className="text-[11.5px] font-extrabold text-[#0F8A4B]">공개되는 정보</p>
+            <p className="text-[11.5px] font-extrabold text-[#0F8A4B]">{tr('공개되는 정보', 'Shown publicly')}</p>
             <p className="mt-1 text-[11px] leading-relaxed text-[#0F6B3C]">
-              일정 제목·날짜·지역 · 장소 {items.length}곳(이름·시간·카테고리·주소·메모·예상 비용) · 태그
+              {tr(
+                `일정 제목·날짜·지역 · 장소 ${items.length}곳(이름·시간·카테고리·주소·메모·예상 비용) · 태그`,
+                `Plan title, dates and area · ${items.length} places (name, time, category, address, note, estimated cost) · tags`,
+              )}
             </p>
           </div>
           <div className="rounded-xl bg-[#FFF1F2] p-3">
-            <p className="text-[11.5px] font-extrabold text-[#D14343]">자동으로 빠지는 정보</p>
+            <p className="text-[11.5px] font-extrabold text-[#D14343]">{tr('자동으로 빠지는 정보', 'Left out automatically')}</p>
             <p className="mt-1 text-[11px] leading-relaxed text-[#A32C2C]">
-              숙소 비밀번호 등 공용 정보 {(plan.pinned_info ?? []).length}개 · 바우처 {items.filter((i) => i.voucher).length}건 ·
-              투표 {(plan.polls ?? []).length}개 · 포토북 {(plan.photos ?? []).length}장 · 정산 금액
+              {tr(
+                `숙소 비밀번호 등 공용 정보 ${(plan.pinned_info ?? []).length}개 · 바우처 ${items.filter((i) => i.voucher).length}건 · 투표 ${(plan.polls ?? []).length}개 · 포토북 ${(plan.photos ?? []).length}장 · 정산 금액`,
+                `${(plan.pinned_info ?? []).length} pinned details (lodging passwords etc.) · ${items.filter((i) => i.voucher).length} vouchers · ${(plan.polls ?? []).length} polls · ${(plan.photos ?? []).length} photos · settlement amounts`,
+              )}
             </p>
           </div>
           <p className="text-[10.5px] leading-relaxed text-ink-faint">
-            일정 제목과 장소 메모에 개인적인 내용(집 주소·연락처 등)이 없는지 확인해 주세요. 발행은 내 마이페이지에서 다시 내릴 수 있어요.
+            {tr(
+              '일정 제목과 장소 메모에 개인적인 내용(집 주소·연락처 등)이 없는지 확인해 주세요. 발행은 내 마이페이지에서 다시 내릴 수 있어요.',
+              'Check that the title and place notes hold nothing personal (home address, phone number). You can unpublish from My page.',
+            )}
           </p>
         </div>
         <div className="mt-4 flex gap-2">
           <button type="button" className="btn-ghost flex-1" onClick={() => setPublishOpen(false)}>
-            취소
+            {tr('취소', 'Cancel')}
           </button>
           <button
             type="button"
@@ -2351,11 +2367,11 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
                 setPublishOpen(false);
                 toast.show(tr('민감정보를 빼고 공개 코스로 발행했어요.', 'Published as a public course without sensitive details.'), 'success');
               } catch (error) {
-                toast.show(error instanceof Error ? error.message : '발행하지 못했어요.', 'error');
+                toast.show(error instanceof Error ? error.message : tr('발행하지 못했어요.', "Couldn't publish it."), 'error');
               }
             }}
           >
-            공개 발행
+            {tr('공개 발행', 'Publish')}
           </button>
         </div>
       </Modal>
@@ -2363,14 +2379,19 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
       <Sheet
         open={shareOpen}
         onClose={() => setShareOpen(false)}
-        title="일정 공유"
-        subtitle="링크를 아는 사람은 이 일정을 보고 장소에 좋아요를 남길 수 있어요."
+        title={tr('일정 공유', 'Share this plan')}
+        subtitle={tr(
+          '링크를 아는 사람은 이 일정을 보고 장소에 좋아요를 남길 수 있어요.',
+          'Anyone with the link can view the plan and like places.',
+        )}
       >
         <div className="space-y-3 pb-2">
           {dataMode === 'demo' && (
             <p className="rounded-xl bg-[#FFF9EC] p-2.5 text-[10px] leading-relaxed text-[#7A5A12]" data-testid="share-demo-note">
-              링크에는 일정이 함께 담겨 <strong>다른 폰에서도 바로 열려요.</strong> 좋아요·약속 라이브 실시간 반영은 지금은 같은
-              기기에서만 되고, 정식 출시 후 서버 연결로 다른 폰에서도 자동 반영됩니다.
+              {tr(
+                '링크에는 일정이 함께 담겨 다른 폰에서도 바로 열려요. 좋아요·약속 라이브 실시간 반영은 지금은 같은 기기에서만 되고, 정식 출시 후 서버 연결로 다른 폰에서도 자동 반영됩니다.',
+                'The plan travels inside the link, so it opens on another phone right away. Likes and live status stay on this device for now and sync across phones once the server launches.',
+              )}
             </p>
           )}
           {!plan.is_public && (
@@ -2562,7 +2583,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
               className="flex shrink-0 items-center gap-1 rounded-lg bg-brand px-2.5 py-2 text-[11.5px] font-bold text-white disabled:cursor-not-allowed disabled:bg-[#C7CDD4]"
               data-testid="share-copy"
             >
-              <Copy size={12} /> 복사
+              <Copy size={12} /> {tr('복사', 'Copy')}
             </button>
           </div>
           {plan.is_public && shareLink.length > 900 && (
@@ -2606,7 +2627,10 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
                 <div className="min-w-0">
                   <p className="text-[12.5px] font-extrabold text-ink">{t('plan.membersTitle')}</p>
                   <p className="mt-0.5 text-[10.5px] leading-relaxed text-ink-mute">
-                    링크를 다시 만들면 예전 링크는 바로 막혀요. 내보낸 사람은 이 일정에서 빠져요.
+                    {tr(
+                      '링크를 다시 만들면 예전 링크는 바로 막혀요. 내보낸 사람은 이 일정에서 빠져요.',
+                      'Making a new link blocks the old one right away. People you sent it out of the plan.',
+                    )}
                   </p>
                 </div>
                 <button
@@ -2624,7 +2648,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
                     <span className="min-w-0 flex-1 truncate text-[11.5px] font-semibold text-ink">
                       {person.name}
                       {!person.guest && !members.some((m) => m.name === person.name && m.user_id) && (
-                        <span className="ml-1 text-[10px] font-normal text-ink-faint">· 초대만 보냄</span>
+                        <span className="ml-1 text-[10px] font-normal text-ink-faint">{tr('· 초대만 보냄', '· invited, not joined')}</span>
                       )}
                     </span>
                     <span className="chip border-[#E5E8EB] bg-white text-[9.5px] text-ink-soft">{person.status}</span>
@@ -2644,7 +2668,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
                   </div>
                 ))}
                 {liveOthers.length === 0 && (
-                  <p className="py-1 text-[11px] text-ink-faint">아직 함께하는 사람이 없어요. 위 링크를 보내 보세요.</p>
+                  <p className="py-1 text-[11px] text-ink-faint">{tr('아직 함께하는 사람이 없어요. 위 링크를 보내 보세요.', 'Nobody has joined yet. Send the link above.')}</p>
                 )}
               </div>
             </div>
@@ -2658,7 +2682,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
               navigate(`/s/${plan.share_slug}`);
             }}
           >
-            공유 페이지 미리 보기
+            {tr('공유 페이지 미리 보기', 'Preview the shared page')}
           </button>
 
           {isOwner && (
@@ -2737,16 +2761,19 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
             </button>
             {shareInfoOpen && (
               <div className="space-y-1 border-t border-[#F2F4F6] px-3 py-2.5 text-[10.5px] leading-relaxed text-ink-mute" data-testid="share-scope">
-                <p>수락 전 미리보기: 일정 제목·날짜·장소명·시간·메모·예상 비용</p>
-                <p>수락한 참여자만: 항공편·준비물·고정 공용 정보(숙소 비번 등)·약속 라이브</p>
-                <p>어디에도 담기지 않음: 바우처 예약번호·QR·정산 내역·투표·포토북</p>
-                <p className="pt-0.5 text-[#8A5A12]">민감한 메모는 장소 메모에 적지 말고 공용 정보에만 적어 주세요.</p>
+                <p>{tr('수락 전 미리보기: 일정 제목·날짜·장소명·시간·메모·예상 비용', 'Before joining: title, dates, place names, times, notes and estimated costs')}</p>
+                <p>{tr('수락한 참여자만: 항공편·준비물·고정 공용 정보(숙소 비번 등)·약속 라이브', 'Members only: flights, checklist, pinned info (lodging passwords) and live status')}</p>
+                <p>{tr('어디에도 담기지 않음: 바우처 예약번호·QR·정산 내역·투표·포토북', 'Never included: voucher numbers and QR codes, settlement records, polls and photobooks')}</p>
+                <p className="pt-0.5 text-[#8A5A12]">{tr('민감한 메모는 장소 메모에 적지 말고 공용 정보에만 적어 주세요.', 'Keep sensitive details out of place notes — use pinned info instead.')}</p>
               </div>
             )}
           </div>
           {dataMode === 'demo' && (
             <p className="text-center text-[10.5px] text-ink-faint">
-              데모에서는 링크 자체에 일정이 담겨 다른 폰에서도 열려요. 좋아요·약속 라이브 실시간 반영은 서버 연결 후 지원됩니다.
+              {tr(
+                '데모에서는 링크 자체에 일정이 담겨 다른 폰에서도 열려요. 좋아요·약속 라이브 실시간 반영은 서버 연결 후 지원됩니다.',
+                'In the demo the plan travels inside the link, so it opens on another phone. Likes and live status sync once the server is connected.',
+              )}
             </p>
           )}
         </div>
@@ -2834,15 +2861,15 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
             <CloudDownload size={17} className="text-[#1B6BE8]" />
             <span className="min-w-0 flex-1" data-testid="offline-pack-strip">
               <span className="block text-[13.5px] font-semibold text-ink">
-                오프라인 팩
+                {tr('오프라인 팩', 'Offline pack')}
                 {savedPack ? (
-                  <span className="ml-1.5 rounded-full bg-[#E8F7EF] px-1.5 py-0.5 text-[9.5px] font-bold text-[#0F8A4B]">저장됨</span>
+                  <span className="ml-1.5 rounded-full bg-[#E8F7EF] px-1.5 py-0.5 text-[9.5px] font-bold text-[#0F8A4B]">{tr('저장됨', 'Saved')}</span>
                 ) : (
-                  <span className="ml-1.5 rounded-full bg-[#FFF3D6] px-1.5 py-0.5 text-[9.5px] font-bold text-[#B3760A]">여행 패스</span>
+                  <span className="ml-1.5 rounded-full bg-[#FFF3D6] px-1.5 py-0.5 text-[9.5px] font-bold text-[#B3760A]">{tr('여행 패스', 'Travel Pass')}</span>
                 )}
               </span>
               <span className="mt-0.5 block text-[10.5px] leading-relaxed text-ink-mute">
-                비행기·지하철에서도 일정·숙소 비번·동선을 열어요
+                {tr('비행기·지하철에서도 일정·숙소 비번·동선을 열어요', 'Open the plan, stay passwords and route even in the air or underground')}
               </span>
             </span>
           </button>
@@ -2857,9 +2884,9 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
           >
             <Ticket size={17} className="text-ink-soft" />
             <span className="text-[13.5px] font-semibold text-ink">
-              바우처 모아보기
+              {tr('바우처 모아보기', 'All vouchers')}
               {items.filter((i) => i.voucher).length > 0 && (
-                <span className="ml-1 text-[11px] font-bold text-brand">{items.filter((i) => i.voucher).length}건</span>
+                <span className="ml-1 text-[11px] font-bold text-brand">{items.filter((i) => i.voucher).length}{tr('건', '')}</span>
               )}
             </span>
           </button>
@@ -2878,7 +2905,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
             className="flex w-full items-center gap-3 rounded-xl p-3 text-left active:bg-[#F7F8FA]"
           >
             <Pencil size={17} className="text-ink-soft" />
-            <span className="text-[13.5px] font-semibold text-ink">일정 정보 수정</span>
+            <span className="text-[13.5px] font-semibold text-ink">{tr('일정 정보 수정', 'Edit plan details')}</span>
           </button>
           <button
             type="button"
@@ -2949,7 +2976,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
               data-testid="more-delete-plan"
             >
               <Trash2 size={17} className="text-[#D14343]" />
-              <span className="text-[13.5px] font-semibold text-[#D14343]">일정 삭제</span>
+              <span className="text-[13.5px] font-semibold text-[#D14343]">{tr('일정 삭제', 'Delete plan')}</span>
             </button>
           ) : (
             <button
@@ -2982,7 +3009,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
         }}
       />
 
-      <Modal open={leaveOpen} onClose={() => setLeaveOpen(false)} label="일정에서 나가기 확인">
+      <Modal open={leaveOpen} onClose={() => setLeaveOpen(false)} label={tr('일정에서 나가기 확인', 'Leave this plan?')}>
         <div className="flex flex-col items-center text-center">
           <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#FFF1F2] text-[#D14343]">
             <LogOut size={22} />
@@ -2991,7 +3018,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
           <p className="mt-1.5 text-[12.5px] leading-relaxed text-ink-mute">{t('plan.leaveBody')}</p>
           <div className="mt-5 flex w-full gap-2">
             <button type="button" className="btn-ghost flex-1" onClick={() => setLeaveOpen(false)}>
-              <X size={15} /> 취소
+              <X size={15} /> {tr('취소', 'Cancel')}
             </button>
             <button
               type="button"
@@ -3005,27 +3032,28 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
         </div>
       </Modal>
 
-      <Modal open={deleteOpen} onClose={() => setDeleteOpen(false)} label="일정 삭제 확인">
+      <Modal open={deleteOpen} onClose={() => setDeleteOpen(false)} label={tr('일정 삭제 확인', 'Delete this plan?')}>
         <div className="flex flex-col items-center text-center">
           <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#FFECEE] text-[#D14343]">
             <Trash2 size={22} />
           </span>
-          <h2 className="mt-3 text-[17px] font-bold text-ink">이 일정을 삭제할까요?</h2>
+          <h2 className="mt-3 text-[17px] font-bold text-ink">{tr('이 일정을 삭제할까요?', 'Delete this plan?')}</h2>
           <p className="mt-1.5 text-[12.5px] leading-relaxed text-ink-mute">
-            장소 {items.length}개, 체크리스트, 정산 내역이 함께 삭제되며
-            <br />
-            복구할 수 없어요.
+            {tr(
+              `장소 ${items.length}개, 체크리스트, 정산 내역이 함께 삭제되며 복구할 수 없어요.`,
+              `This also deletes ${items.length} places, the checklist and settlement records. It cannot be undone.`,
+            )}
           </p>
           <div className="mt-5 flex w-full gap-2">
             <button type="button" className="btn-ghost flex-1" onClick={() => setDeleteOpen(false)}>
-              <X size={15} /> 취소
+              <X size={15} /> {tr('취소', 'Cancel')}
             </button>
             <button
               type="button"
               className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#D14343] py-3 text-[14px] font-bold text-white"
               onClick={removePlan}
             >
-              <Trash2 size={15} /> 삭제
+              <Trash2 size={15} /> {tr('삭제', 'Delete')}
             </button>
           </div>
         </div>
@@ -3199,24 +3227,24 @@ function EditPlanSheet({
     <Sheet
       open={open}
       onClose={onClose}
-      title="일정 정보 수정"
+      title={tr('일정 정보 수정', 'Edit plan details')}
       footer={
         <button type="button" className="btn-primary" disabled={saving} onClick={save}>
-          {saving ? '저장 중…' : '저장'}
+          {saving ? tr('저장 중…', 'Saving…') : tr('저장', 'Save')}
         </button>
       }
     >
       <div className="space-y-4 pb-2">
         <div>
           <label className="label" htmlFor="edit-title">
-            제목
+            {tr('제목', 'Title')}
           </label>
           <input id="edit-title" className="input" value={title} maxLength={40} onChange={(e) => setTitle(e.target.value)} />
         </div>
         <div className="grid grid-cols-2 gap-2">
           <div>
             <label className="label" htmlFor="edit-start">
-              시작일
+              {tr('시작일', 'Start date')}
             </label>
             <input
               id="edit-start"
@@ -3231,32 +3259,37 @@ function EditPlanSheet({
           </div>
           <div>
             <label className="label" htmlFor="edit-end">
-              종료일
+              {tr('종료일', 'End date')}
             </label>
             <input id="edit-end" type="date" className="input px-3" min={start} value={end} onChange={(e) => setEnd(e.target.value)} />
           </div>
         </div>
         <div>
           <label className="label" htmlFor="edit-destination">
-            목적지
+            {tr('목적지', 'Destination')}
           </label>
           <input id="edit-destination" className="input" value={destination} maxLength={20} onChange={(e) => setDestination(e.target.value)} />
         </div>
         <div>
           <label className="label" htmlFor="edit-memo">
-            메모
+            {tr('메모', 'Note')}
           </label>
           <textarea id="edit-memo" className="input min-h-[72px] resize-none" value={memo} maxLength={200} onChange={(e) => setMemo(e.target.value)} />
         </div>
       </div>
     </Sheet>
 
-    <Modal open={shrink !== null} onClose={() => setShrink(null)} label="기간을 줄이면 사라지는 일정" dismissable={!saving}>
+    <Modal open={shrink !== null} onClose={() => setShrink(null)} label={tr('기간을 줄이면 사라지는 일정', 'Places lost when shortening the dates')} dismissable={!saving}>
       {shrink && (
         <div>
-          <h2 className="text-[16.5px] font-bold text-ink">Day {shrink.days + 1} 이후 장소가 사라질 수 있어요</h2>
+          <h2 className="text-[16.5px] font-bold text-ink">
+            {tr(`Day ${shrink.days + 1} 이후 장소가 사라질 수 있어요`, `Places after Day ${shrink.days + 1} would be lost`)}
+          </h2>
           <p className="mt-1 text-[12px] leading-relaxed text-ink-mute">
-            기간을 줄이면 Day {shrink.days + 1} 이후 장소 {shrink.overflow.length}개가 화면에서 보이지 않게 돼요. 어떻게 할까요?
+            {tr(
+              `기간을 줄이면 Day ${shrink.days + 1} 이후 장소 ${shrink.overflow.length}개가 화면에서 보이지 않게 돼요. 어떻게 할까요?`,
+              `Shortening the dates hides ${shrink.overflow.length} place(s) after Day ${shrink.days + 1}. What should happen to them?`,
+            )}
           </p>
           <ul className="mt-2 space-y-1 rounded-xl bg-[#F7F8FA] p-3 text-[11.5px] text-ink-soft">
             {shrink.overflow.slice(0, 4).map((item) => (
@@ -3264,7 +3297,7 @@ function EditPlanSheet({
                 · Day {item.day_index} {timeText(item.time)} {item.title}
               </li>
             ))}
-            {shrink.overflow.length > 4 && <li>· 외 {shrink.overflow.length - 4}개</li>}
+            {shrink.overflow.length > 4 && <li>· {tr(`외 ${shrink.overflow.length - 4}개`, `${shrink.overflow.length - 4} more`)}</li>}
           </ul>
           <div className="mt-4 space-y-2">
             <button
@@ -3274,7 +3307,7 @@ function EditPlanSheet({
               className="btn-primary w-full py-3 text-[13px]"
               data-testid="shrink-merge"
             >
-              마지막 Day({shrink.days})로 합치기
+              {tr(`마지막 Day(${shrink.days})로 합치기`, `Merge into Day ${shrink.days}`)}
             </button>
             <button
               type="button"
@@ -3283,10 +3316,10 @@ function EditPlanSheet({
               className="w-full rounded-xl bg-[#FFF1F2] py-3 text-[13px] font-bold text-[#D14343]"
               data-testid="shrink-delete"
             >
-              초과 일정 삭제하고 줄이기
+              {tr('초과 일정 삭제하고 줄이기', 'Delete the extra places')}
             </button>
             <button type="button" className="btn-ghost w-full" onClick={() => setShrink(null)} disabled={saving}>
-              취소
+              {tr('취소', 'Cancel')}
             </button>
           </div>
         </div>

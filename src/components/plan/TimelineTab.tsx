@@ -44,7 +44,7 @@ import { won, wonCompact } from '../../lib/format';
 import { hasTime } from '../../lib/itemOrder';
 import { coordOf, distanceLabel, haversineKm, isClosedOnDay, weekdayKo } from '../../lib/geo';
 import { directionsUrl } from '../../lib/mapLinks';
-import { getLang, t, tr, useLang } from '../../lib/i18n';
+import { categoryLabel, getLang, t, tr, useLang } from '../../lib/i18n';
 import { useLocalClock } from '../../hooks/useLocalClock';
 import { planTimezone, planTodayDayIndex, zonedMinutes } from '../../lib/timezone';
 import { timelineNowStates, type ItemNowState } from '../../lib/nowState';
@@ -229,7 +229,7 @@ function SortableItem({
               const CatIcon = CATEGORY_ICON[item.category] ?? Bookmark;
               return (
                 <span className={`chip ${meta.badge}`}>
-                  <CatIcon size={10} /> {meta.label}
+                  <CatIcon size={10} /> {categoryLabel(item.category)}
                 </span>
               );
             })()
