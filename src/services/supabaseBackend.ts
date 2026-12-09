@@ -28,6 +28,7 @@ import { orderWithTimePlacement } from '../lib/timeOrder';
 import { buildTemplates } from '../data/samples';
 import { supabase } from './supabaseClient';
 import type { AuthProvider, Backend, CreatePlanInput, PlanPatch } from './types';
+import { getLang } from '../lib/i18n';
 
 function client() {
   if (!supabase) throw new Error('Supabase 환경변수가 설정되어 있지 않아요.');
@@ -370,7 +371,8 @@ export const supabaseBackend: Backend = {
       const { data: profile } = await client().from('users').select('name').eq('id', uid).maybeSingle();
       const current = (profile as { name?: string } | null)?.name;
       if (!current || current === '나') {
-        const name = `게스트${Math.floor(1000 + Math.random() * 9000)}`;
+        // EN 화면을 쓰는 사람에게 '게스트1234'가 보이지 않도록, 처음 이름을 화면 언어로 붙인다(v23.10).
+        const name = `${getLang() === 'en' ? 'Guest' : '게스트'}${Math.floor(1000 + Math.random() * 9000)}`;
         await client().from('users').update({ name }).eq('id', uid);
         await client().auth.updateUser({ data: { name } });
       }

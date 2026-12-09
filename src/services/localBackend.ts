@@ -26,6 +26,7 @@ import { liveStatusOf, withLiveStatus } from '../lib/liveStatus';
 import { parseMapLinkClient } from '../lib/mapLinks';
 import { orderWithTimePlacement } from '../lib/timeOrder';
 import type { AddStashInput, AuthProvider, Backend, CreatePlanInput, PlanPatch } from './types';
+import { getLang } from '../lib/i18n';
 
 const STATE_KEY = 'moaplan.demo.state.v2';
 const LEGACY_KEY = 'moaplan.demo.state.v1';
@@ -432,7 +433,7 @@ export function createLocalBackend(): Backend {
       const saved = readDemoProfile();
       const session: DemoSession = {
         provider: 'guest',
-        name: saved?.name ?? '게스트',
+        name: saved?.name ?? (getLang() === 'en' ? 'Guest' : '게스트'),
         email: '',
         id: DEMO_ID,
         handle: saved?.handle ?? null,
