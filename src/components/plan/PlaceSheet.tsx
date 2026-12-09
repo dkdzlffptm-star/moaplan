@@ -5,7 +5,7 @@ import { Modal } from '../ui/Modal';
 import { Switch } from '../ui/Controls';
 import { useToast } from '../ui/Toast';
 import { db } from '../../services/db';
-import { searchPlaces } from '../../data/places';
+import { localizePlace, searchPlaces } from '../../data/places';
 import { addMinutes, copyText } from '../../lib/format';
 import { toTimeInputValue } from '../../lib/timeOrder';
 import { reverseOsm, searchKakaoContextual, searchOsm } from '../../lib/geocode';
@@ -91,6 +91,7 @@ export function PlaceSheet({
 }) {
   const toast = useToast();
   const tr = useTranslate();
+  const lang = useLang();
   const [step, setStep] = useState<'search' | 'form'>('search');
   const [query, setQuery] = useState('');
   const [title, setTitle] = useState('');
@@ -276,9 +277,11 @@ export function PlaceSheet({
 
   // 해외 일정에서는 추천 목록도 그 나라 장소만 남긴다(서울 동명 식당이 섞이지 않게).
   const results = useMemo(() => {
-    const rows = searchPlaces(query);
+    // EN 화면에서는 추천 결과 이름·주소를 영문으로(v23.11). 걸러내기는 좌표로 하므로 순서는 그대로 둔다.
+    const rows = searchPlaces(query).map(localizePlace);
     return overseasSearch ? rows.filter((row) => !isKoreaPoint(row)) : rows;
-  }, [query, overseasSearch]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [query, overseasSearch, lang]);
 
   /**
    * 항공편 도착 전·출발 후 시간에 일정을 넣으면 조용히 알려 준다(저장은 막지 않는다).
@@ -540,7 +543,7 @@ export function PlaceSheet({
         }
       }
     } catch (error) {
-      toast.show(error instanceof Error ? error.message : '저장하지 못했어요.', 'error');
+      toast.show(error instanceof Error ? error.message : tr('저장하지 못했어요.', "Couldn't save."), 'error');
     } finally {
       setSaving(false);
       saveLock.release();
@@ -625,7 +628,7 @@ export function PlaceSheet({
       onSaved();
       onClose();
     } catch (error) {
-      toast.show(error instanceof Error ? error.message : '삭제하지 못했어요.', 'error');
+      toast.show(error instanceof Error ? error.message : tr('삭제하지 못했어요.', "Couldn't delete it."), 'error');
     }
   };
 
@@ -706,7 +709,7 @@ export function PlaceSheet({
                 overseasSearch
                   ? tr('현지 장소·주소 검색 (예: 하르파, Blue Lagoon)', 'Search local places (e.g. Harpa, Blue Lagoon)')
                   : searchContext.scope === 'korea'
-                    ? '한국 장소·지역으로 검색 (예: 성수 카페, 서대문구 나오스시)'
+                    ? tr('한국 장소·지역으로 검색 (예: 성수 카페, 서대문구 나오스시)', 'Search Korean places (e.g. Seongsu cafe, Naosushi)')
                     : tr('장소명, 지역으로 검색 (예: 성수 카페)', 'Search by place or area')
               }
               value={query}
@@ -811,7 +814,9 @@ export function PlaceSheet({
                   <Plus size={18} />
                 </span>
                 <span className="flex-1">
-                  <span className="block text-[13.5px] font-bold text-brand-700">‘{query.trim()}’ 내 장소로 직접 입력</span>
+                  <span className="block text-[13.5px] font-bold text-brand-700">
+                    {tr(`‘${query.trim()}’ 내 장소로 직접 입력`, `Add “${query.trim()}” as my own place`)}
+                  </span>
                   <span className="text-[11px] text-brand-600/80">
                     {tr('지도에 없는 장소도 자유롭게 등록할 수 있어요', 'You can add a place that is not on the map too')}
                   </span>
@@ -842,7 +847,7 @@ export function PlaceSheet({
                         openViewer(thumbPhotos[placePhotoKey(place)], place.name, place.address);
                       }
                     }}
-                    aria-label={`${place.name} 사진 크게 보기`}
+                    aria-label={tr(`${place.name} 사진 크게 보기`, `View the ${place.name} photo larger`)}
                     className="shrink-0 rounded-box"
                     data-testid="place-thumb-btn"
                   >
@@ -909,7 +914,7 @@ export function PlaceSheet({
                             openViewer(thumbPhotos[placePhotoKey(row)], row.name, row.address);
                           }
                         }}
-                        aria-label={`${row.name} 사진 크게 보기`}
+                        aria-label={tr(`${row.name} 사진 크게 보기`, `View the ${row.name} photo larger`)}
                         className="shrink-0 rounded-box"
                         data-testid="place-thumb-btn"
                       >
@@ -1007,7 +1012,9 @@ export function PlaceSheet({
                 </p>
                 {(overseasSearch
                   ? [destination.split(' ').filter(Boolean).slice(-1)[0] || destination].filter(Boolean)
-                  : ['성수', '오사카', '제주']
+                  : lang === 'en'
+                    ? ['Seongsu', 'Osaka', 'Jeju']
+                    : ['성수', '오사카', '제주']
                 ).map((area) => (
                   <button
                     key={area}

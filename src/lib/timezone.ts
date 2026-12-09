@@ -11,6 +11,7 @@
 import { DESTINATIONS, findDestination, type TripDestination } from '../data/destinations';
 import { countryByName } from '../data/countries';
 import { addDays, diffDays, parseISO } from './date';
+import { dataText, getLang } from './i18n';
 
 /** 앱의 기준 시간대 — 사용자의 집(한국). */
 export const HOME_TIMEZONE = 'Asia/Seoul';
@@ -238,8 +239,7 @@ const COUNTRY_TIMEZONES: { keys: string[]; tz: string }[] = [
 
 const normalize = (value: string) => (value ?? '').toLowerCase().replace(/\s+/g, '');
 
-/**
- * 목적지 문자열의 시간대.
+/** 목적지 문자열의 시간대.
  * 도시 사전 → 사용자가 고른 전 세계 도시(기기 기억) → 나라 기본 시간대 → null(모르면 기기/한국 기준).
  */
 export function timezoneForDestination(destination?: string | null): string | null {
@@ -257,14 +257,62 @@ export function timezoneForDestination(destination?: string | null): string | nu
   return null;
 }
 
-/** 목적지 표시 이름 — '프랑스 파리' → '파리' (배지 문구용). */
-export function destinationCityLabel(destination?: string | null): string {
+/** 일정의 목적지 정보에서 **표시용 영문 이름**만 뽑는 데 쓰는 최소 필드. */
+export interface DestinationNameMeta {
+  city?: string | null;
+  cityEn?: string | null;
+  country?: string | null;
+  countryEn?: string | null;
+  cc?: string | null;
+}
+
+/**
+ * 목적지 표시 이름 — '프랑스 파리' → '파리' (배지 문구용).
+ *
+ * EN 화면에서는 **저장값을 건드리지 않고 표시만** 영문으로 바꿔 준다(v23.11):
+ *   일정에 저장된 `destination_meta.cityEn` → 사전(`findDestination`)의 cityEn → 한국어.
+ * meta 가 없는 옛 일정·옛 공유 링크에서도 사전 조회로 영문 도시명이 나온다.
+ */
+export function destinationCityLabel(destination?: string | null, meta?: DestinationNameMeta | null): string {
   const raw = (destination ?? '').trim();
   if (!raw) return '';
+  if (getLang() === 'en') {
+    const metaEn = (meta?.cityEn ?? '').trim();
+    if (metaEn) return metaEn;
+    const knownEn: TripDestination | null = findDestination(raw);
+    if (knownEn?.cityEn?.trim()) return knownEn.cityEn;
+  }
   const known: TripDestination | null = findDestination(raw);
   if (known) return known.city;
   const words = raw.split(/\s+/).filter(Boolean);
   return words[words.length - 1] ?? raw;
+}
+
+/**
+ * 일정 헤더·홈 카드·공유 화면의 목적지 줄 표기.
+ *
+ * 한국어 화면은 저장값 그대로('일본 오사카'), EN 화면은 'Osaka, Japan' 처럼
+ * 도시를 먼저 쓴다(저장값은 그대로 — 기존 데이터·공유 링크 호환).
+ * 국내 일정은 도시명만 쓴다(저장값이 '제주'처럼 도시 하나뿐).
+ */
+export function planDestinationLabel(
+  plan?: { destination?: string | null; destination_meta?: DestinationNameMeta | null } | null,
+): string {
+  const raw = (plan?.destination ?? '').trim();
+  if (!raw) return '';
+  if (getLang() !== 'en') return raw;
+  const meta = plan?.destination_meta ?? null;
+  const known = findDestination(raw);
+  const cityEn = (meta?.cityEn ?? '').trim() || known?.cityEn?.trim() || '';
+  const countryEn = (meta?.countryEn ?? '').trim() || known?.countryEn?.trim() || '';
+  if (!cityEn) return dataText(raw);
+  const domestic = meta
+    ? (meta.cc ?? '').toUpperCase() === 'KR' || countryEn === 'South Korea'
+    : known
+      ? known.scope === 'domestic'
+      : false;
+  if (domestic || !countryEn || countryEn === cityEn) return cityEn;
+  return `${cityEn}, ${countryEn}`;
 }
 
 export interface PlanLike {

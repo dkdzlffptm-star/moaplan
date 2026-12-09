@@ -30,7 +30,7 @@ import { maskSecretText } from '../lib/scheduleSummary';
 import { compareDayItems, timeText } from '../lib/itemOrder';
 import { suggestHandle } from './ProfileSetupModal';
 import { categoryLabel, getLang, t, useLang, useTranslate } from '../lib/i18n';
-import { destinationCityLabel, isOverseasPlan, localTimeHHMM, offsetDiffLabel, planTimezone } from '../lib/timezone';
+import { destinationCityLabel, isOverseasPlan, localTimeHHMM, offsetDiffLabel, planDestinationLabel, planTimezone } from '../lib/timezone';
 import { formatRate } from '../lib/exchangeRates';
 import { usePlanRate } from '../lib/useLiveRates';
 import { LanguageSwitch } from './LoginScreen';
@@ -191,7 +191,7 @@ export function ShareScreen({
    */
   const planTz = plan ? planTimezone(plan) : '';
   const overseasPlan = Boolean(plan && isOverseasPlan(plan));
-  const cityLabel = plan ? destinationCityLabel(plan.destination) : '';
+  const cityLabel = plan ? destinationCityLabel(plan.destination, plan.destination_meta) : '';
   const currencyCode = plan?.currency && plan.currency !== 'KRW' ? plan.currency : '';
 
   const like = useCallback(
@@ -428,7 +428,7 @@ export function ShareScreen({
               <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10.5px] text-white/80">
                 {plan.destination && (
                   <span className="inline-flex items-center gap-0.5">
-                    <MapPin size={10} /> {plan.destination}
+                    <MapPin size={10} /> {planDestinationLabel(plan)}
                   </span>
                 )}
                 {currencyCode && (

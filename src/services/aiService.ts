@@ -136,6 +136,8 @@ export async function suggestPlanB(input: {
   placeName: string;
   destination: string;
   reason: 'rain' | 'waiting' | 'closed';
+  /** 화면 언어 — EN 이면 대체안 이름·메모도 영문으로 돌려받는다(v23.11). */
+  lang?: 'ko' | 'en';
 }): Promise<PlanBOption[] | null> {
   if (!supabase) return null;
   try {

@@ -85,6 +85,7 @@ import { useLocalClock } from '../../hooks/useLocalClock';
 import { useKeyedLock, useSubmitLock } from '../../hooks/useSubmitLock';
 import {
   destinationCityLabel,
+  planDestinationLabel,
   isOverseasPlan,
   localTimeHHMM,
   localTodayISO,
@@ -1826,7 +1827,8 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
             >
               <MapPin size={11} className="shrink-0" />
               <span className={`truncate ${plan.destination ? '' : 'font-bold text-brand'}`}>
-                {plan.destination || t('plan.destEmpty')}
+                {/* 저장값은 그대로 두고 EN 화면에서만 영문 도시명(v23.11) */}
+                {planDestinationLabel(plan) || t('plan.destEmpty')}
               </span>
               <Pencil size={10} className="shrink-0 text-ink-faint" />
             </button>
@@ -1873,11 +1875,11 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
           <div
             className="mt-1 flex items-center gap-1.5 rounded-full bg-[#F2F7FF] px-2.5 py-1 text-[11px] text-ink-soft"
             data-testid="plan-local-time"
-            title={`${planTz} · ${destinationCityLabel(plan.destination)}`}
+            title={`${planTz} · ${destinationCityLabel(plan.destination, plan.destination_meta)}`}
           >
             <Clock size={11} className="shrink-0 text-brand" />
             <span className="font-extrabold text-ink" data-testid="plan-local-time-value">
-              {destinationCityLabel(plan.destination)} {tr('현지', 'local')} {localTimeHHMM(planTz, clock)}
+              {destinationCityLabel(plan.destination, plan.destination_meta)} {tr('현지', 'local')} {localTimeHHMM(planTz, clock)}
             </span>
             {planToday !== localTodayISO(undefined, clock) && (
               <span className="tnum text-ink-faint">{formatShort(planToday)}</span>

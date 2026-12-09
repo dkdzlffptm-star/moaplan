@@ -19,6 +19,7 @@ import { addDays, formatRange, todayISO } from '../../lib/date';
 import type { CreatePlanInput } from '../../services/types';
 import { categoryLabel, getLang, useTranslate } from '../../lib/i18n';
 import { useSubmitLock } from '../../hooks/useSubmitLock';
+import { regionDisplayLabel } from '../../lib/region';
 
 /** 저장 경로(데이터는 한국어로 저장됨)를 화면 언어로 보여 준다. */
 const STASH_SOURCE_EN: Record<string, string> = {
@@ -207,7 +208,8 @@ export function StashScreen({
    */
   const ensureBoardId = useCallback(async () => {
     if (activeBoard) return activeBoard.id;
-    const board = await db.createBoard({ name: '내 보관함', members: ['나'] });
+    // 보드 이름·멤버 이름은 사용자에게 보이는 값 — EN 화면에서는 영문으로 만든다(v23.11).
+    const board = await db.createBoard({ name: tr('내 보관함', 'My stash'), members: [tr('나', 'Me')] });
     setBoards((prev) => [...prev, board]);
     setBoardId(board.id);
     toast.show(tr("'내 보관함' 보드를 만들고 장소를 저장할게요.", "Created 'My stash' and saving there."), 'success');
@@ -248,7 +250,7 @@ export function StashScreen({
           lng: s.lng as number,
           label: (s.name ?? '').slice(0, 1),
           title: s.name ?? '',
-          sub: `${s.region} · ${s.memo}`,
+          sub: `${regionDisplayLabel(s.region)} · ${s.memo}`,
           tone: 'brand' as const,
         })),
     [boardStashes],
@@ -501,7 +503,8 @@ export function StashScreen({
                 region === r ? 'bg-brand text-white' : 'bg-[#EBEEF2] text-ink-soft'
               }`}
             >
-              {r === '전체' ? tr('전체', 'All') : r === '기타' ? tr('기타', 'Other') : r}
+              {/* 지역 칩도 EN 에서는 영문 도시·구 이름으로(저장값 유지, v23.11) */}
+              {r === '전체' ? tr('전체', 'All') : regionDisplayLabel(r)}
             </button>
           ))}
         </div>

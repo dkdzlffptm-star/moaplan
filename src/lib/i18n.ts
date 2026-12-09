@@ -479,8 +479,9 @@ const EN_DATA_REPLACEMENTS: [RegExp, string][] = [
   [/출국편/g, 'Outbound'],
   [/귀국편/g, 'Return'],
   [/경유편/g, 'Connection'],
-  [/맑음/g, 'Clear'],
+  // 긴 문구를 먼저 바꾼다 — '맑음'을 먼저 바꾸면 '대체로 맑음'이 '대체로 Clear'로 남는다(v23.11).
   [/대체로 맑음/g, 'Mostly clear'],
+  [/맑음/g, 'Clear'],
   [/구름 조금/g, 'Partly cloudy'],
   [/흐림/g, 'Cloudy'],
   [/안개/g, 'Fog'],

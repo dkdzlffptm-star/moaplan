@@ -3,13 +3,13 @@ import { BookmarkPlus, Check, ChevronDown, ChevronUp, Link2, Loader2, MapPin, Pl
 import { Sheet } from '../ui/Sheet';
 import { useToast } from '../ui/Toast';
 import { db } from '../../services/db';
-import { searchPlaces } from '../../data/places';
+import { localizePlace, searchPlaces } from '../../data/places';
 import { isSamePlace, searchKakaoContextual, type KakaoResult } from '../../lib/geocode';
 import { searchOverseasPlaces, type OverseasHit } from '../../lib/overseasSearch';
 import { guessCategory } from '../../lib/placeCategory';
 import { regionFromAddress } from '../../lib/region';
 import { isKoreaPoint } from '../../lib/mapScope';
-import { categoryLabel, useTranslate } from '../../lib/i18n';
+import { categoryLabel, useLang, useTranslate } from '../../lib/i18n';
 import { CATEGORY_META, CATEGORY_ORDER, type ItemCategory, type StashItem } from '../../types';
 import { stashKeyOf } from '../map/MapPickerSheet';
 import { PlaceDetailSheet } from '../place/PlaceDetailSheet';
@@ -55,6 +55,7 @@ export function StashAddSheet({
   hint?: { label: string; lat: number; lng: number } | null;
 }) {
   const tr = useTranslate();
+  const lang = useLang();
   const toast = useToast();
   const [query, setQuery] = useState('');
   const [remote, setRemote] = useState<QuickRow[]>([]);
@@ -106,16 +107,21 @@ export function StashAddSheet({
 
   const localRows: QuickRow[] = useMemo(
     () =>
-      searchPlaces(query, 5).map((place) => ({
-        key: `local:${place.id}`,
-        name: place.name,
-        address: place.address,
-        category: place.category,
-        lat: place.lat,
-        lng: place.lng,
-        source: '추천' as const,
-      })),
-    [query],
+      searchPlaces(query, 5).map((raw) => {
+        // 추천 목록도 화면 언어에 맞춰 영문 이름·주소로(v23.11).
+        const place = localizePlace(raw);
+        return {
+          key: `local:${place.id}`,
+          name: place.name,
+          address: place.address,
+          category: place.category,
+          lat: place.lat,
+          lng: place.lng,
+          source: '추천' as const,
+        };
+      }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [query, lang],
   );
 
   /**

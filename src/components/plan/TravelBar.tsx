@@ -18,6 +18,7 @@ import { CURRENCY_RATES, type Plan } from '../../types';
 import { currencyForDestination } from '../../lib/planCurrency';
 import { dataText, useTranslate } from '../../lib/i18n';
 import { addDays, diffDays, formatShort, todayISO } from '../../lib/date';
+import { planDestinationLabel } from '../../lib/timezone';
 
 export function TravelBar({
   plan,
@@ -163,7 +164,7 @@ export function TravelBar({
                 <span className="truncate text-ink-mute">
                   {forecast === undefined
                     ? tr('날씨 불러오는 중…', 'Loading weather…')
-                    : plan.destination || tr('목적지 미설정', 'No destination')}
+                    : planDestinationLabel(plan) || tr('목적지 미설정', 'No destination')}
                 </span>
               </>
             )}

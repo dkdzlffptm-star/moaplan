@@ -8,7 +8,7 @@ import { MapAutoNotice } from './MapAutoNotice';
 import { MapResizeHandle, useMapHeight } from './MapResizeHandle';
 import type { MapMarker } from './LeafletMap';
 import { db } from '../../services/db';
-import { areaCenter, nearbyPlaces, searchPlaces, type PlaceResult } from '../../data/places';
+import { areaCenter, localizePlace, nearbyPlaces, searchPlaces, type PlaceResult } from '../../data/places';
 import { reverseGeocode, searchKakaoContextual, type GeoResult, type KakaoResult } from '../../lib/geocode';
 import { type PhotonResult } from '../../lib/photon';
 import { searchOverseasPlaces } from '../../lib/overseasSearch';
@@ -30,7 +30,7 @@ import {
 } from '../../types';
 import { addDays, dayCount, formatShort } from '../../lib/date';
 import { toTimeInputValue } from '../../lib/timeOrder';
-import { categoryLabel, useTranslate } from '../../lib/i18n';
+import { categoryLabel, useLang, useTranslate } from '../../lib/i18n';
 import { anyOverseas, dayCoords, destinationOverseas, isKoreaPoint } from '../../lib/mapScope';
 import { guessCategory } from '../../lib/placeCategory';
 import { regionFromAddress } from '../../lib/region';
@@ -88,6 +88,7 @@ export function MapPickerSheet({
 }) {
   const toast = useToast();
   const tr = useTranslate();
+  const lang = useLang();
   /** 손가락·마우스로 조절한 지도 높이(기기 저장) */
   const [mapHeight, setMapHeight, resetMapHeight] = useMapHeight('moaplan.mapHeight.picker', 264);
   const canSwitchMap = googleMapsAvailable() || kakaoMapsAvailable();
@@ -355,8 +356,10 @@ export function MapPickerSheet({
 
   const nearby = useMemo(() => {
     const anchor = pick ?? center;
-    return nearbyPlaces(anchor.lat, anchor.lng, 5);
-  }, [pick, center]);
+    // EN 화면에서는 추천 스팟 이름·주소도 영문으로 — 추천 목록은 지도 핀을 옮길 때마다 다시 만든다(v23.11).
+    return nearbyPlaces(anchor.lat, anchor.lng, 5).map(localizePlace);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pick, center, lang]);
 
   /** 검색 결과가 없을 때 — 지도 가운데에 바로 핀을 꽂는다(이름만 적으면 저장). */
   const pinCenter = async () => {
@@ -593,7 +596,7 @@ export function MapPickerSheet({
   };
 
   const suggestions: Suggestion[] = [
-    ...localResults.map((row) => ({ ...row, source: 'local' as const })),
+    ...localResults.map((row) => ({ ...localizePlace(row), source: 'local' as const })),
     ...remote.filter((row) => !localResults.some((local) => Math.abs(local.lat - row.lat) < 0.0002 && Math.abs(local.lng - row.lng) < 0.0002)),
   ];
   const suggestionThumbKey = (row: Suggestion) =>

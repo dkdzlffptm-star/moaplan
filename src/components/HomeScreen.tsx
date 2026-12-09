@@ -24,7 +24,7 @@ import { supabase, supabaseEnabled } from '../services/supabaseClient';
 import type { RealtimeChannel } from '@supabase/supabase-js';
 import { navigate } from '../lib/router';
 import { formatDay, formatRange, dday, todayISO } from '../lib/date';
-import { planTimezone } from '../lib/timezone';
+import { planDestinationLabel, planTimezone } from '../lib/timezone';
 import { splitPlansByEnd } from '../lib/planGroups';
 import { t, useLang, useTranslate } from '../lib/i18n';
 import { OFFLINE_PACK_EVENT, listOfflinePacks, type OfflinePackMeta } from '../lib/offlinePack';
@@ -121,7 +121,7 @@ function PlanCard({
             {plan.destination && (
               <span className="inline-flex min-w-0 items-center gap-0.5">
                 <MapPin size={11} className="shrink-0" />
-                <span className="truncate">{plan.destination}</span>
+                <span className="truncate">{planDestinationLabel(plan)}</span>
               </span>
             )}
             <span className="inline-flex items-center gap-0.5">
@@ -468,7 +468,7 @@ export function HomeScreen({
                 </h3>
                 <span className="mt-0.5 block truncate text-[12px] font-medium text-ink-mute">
                   {formatRange(hero.start_date, hero.end_date)}
-                  {hero.destination ? ` · ${hero.destination}` : ''}
+                  {hero.destination ? ` · ${planDestinationLabel(hero)}` : ''}
                 </span>
               </span>
             </div>

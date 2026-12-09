@@ -572,8 +572,11 @@ export function TimelineTab({
       <div className="flex items-center justify-between gap-2 rounded-box border border-hairline bg-white px-3 py-2 text-[11.5px] text-ink-mute">
         <span className="min-w-0 truncate">
           <strong className="font-bold text-ink">
-            {tr('장소 {n}곳', '{n} places', { n: placeCount })}
-            {simpleMemos > 0 ? tr(' · 메모 {m}개', ' · {m} notes', { m: simpleMemos }) : ''}
+            {/* EN 복수형 — 1곳일 때 '1 places'로 보이지 않게(v23.11) */}
+            {tr(`장소 ${placeCount}곳`, placeCount === 1 ? '1 place' : `${placeCount} places`)}
+            {simpleMemos > 0
+              ? tr(` · 메모 ${simpleMemos}개`, simpleMemos === 1 ? ' · 1 note' : ` · ${simpleMemos} notes`)
+              : ''}
           </strong>
               {placeCount > 0 ? (getLang() === 'ko' ? ' · 예상 ' : ' · est. ') : ''}
               {placeCount > 0 ? wonCompact(total) : ''}

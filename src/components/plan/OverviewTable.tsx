@@ -49,7 +49,8 @@ export function OverviewTable({
       <div className="flex items-center justify-between rounded-xl bg-white/70 px-3 py-2.5 text-[11.5px] text-ink-mute">
         <span>
           <strong className="font-bold text-ink">
-            {tr2('{d}일', '{d} days', { d: days })} · {tr2('{n}곳', '{n} places', { n: placeCount })}
+            {tr2(`{d}일`, days === 1 ? '{d} day' : '{d} days', { d: days })} ·{' '}
+            {tr2(`{n}곳`, placeCount === 1 ? '{n} place' : '{n} places', { n: placeCount })}
           </strong>
           {total > 0 ? ` · ${tr2('합계', 'total')} ${wonCompact(total)}` : ''}
         </span>

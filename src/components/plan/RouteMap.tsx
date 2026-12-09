@@ -89,7 +89,7 @@ export function RouteMap({
           </span>
           <span className="shrink-0 rounded-full bg-brand-50 px-2 py-0.5 text-[10.5px] font-bold text-brand">
             {markers.length < 2
-              ? trText('장소 {n}곳', '{n} place(s)', { n: markers.length })
+              ? trText(`장소 ${markers.length}곳`, markers.length === 1 ? '1 place' : `${markers.length} places`)
               : `${trText('총', 'Total')} ${totalKm < 1 ? `${Math.round(totalKm * 1000)}m` : `${totalKm.toFixed(1)}km`}`}
           </span>
         </div>
