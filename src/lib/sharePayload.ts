@@ -98,7 +98,7 @@ function pack(plan: Plan, items: PlanItem[], level = 0): PackedPlan {
   const lite = level >= 1;
   const lean = level >= 2;
   return {
-    t: plan.title,
+    t: maskSecretText(plan.title ?? ''),
     k: plan.kind,
     s: plan.start_date,
     e: plan.end_date,
@@ -146,7 +146,7 @@ function pack(plan: Plan, items: PlanItem[], level = 0): PackedPlan {
       .slice()
       .sort((a, b) => a.day_index - b.day_index || a.sort_order - b.sort_order || (a.time || '99:99').localeCompare(b.time || '99:99'))
       .map((item) => ({
-        t: item.title,
+        t: maskSecretText(item.title ?? ''),
         tm: item.time,
         c: item.category,
         a: item.address ?? '',

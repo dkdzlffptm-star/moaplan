@@ -2761,7 +2761,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
             </button>
             {shareInfoOpen && (
               <div className="space-y-1 border-t border-[#F2F4F6] px-3 py-2.5 text-[10.5px] leading-relaxed text-ink-mute" data-testid="share-scope">
-                <p>{tr('수락 전 미리보기: 일정 제목·날짜·장소명·시간·메모·예상 비용', 'Before joining: title, dates, place names, times, notes and estimated costs')}</p>
+                <p>{tr('수락 전 미리보기: 일정 제목·날짜·장소명·시간·메모·예상 비용 (비밀번호·계좌 등은 가림)', 'Before joining: title, dates, place names, times, notes and estimated costs (passwords and account numbers are masked)')}</p>
                 <p>{tr('수락한 참여자만: 항공편·준비물·고정 공용 정보(숙소 비번 등)·약속 라이브', 'Members only: flights, checklist, pinned info (lodging passwords) and live status')}</p>
                 <p>{tr('어디에도 담기지 않음: 바우처 예약번호·QR·정산 내역·투표·포토북', 'Never included: voucher numbers and QR codes, settlement records, polls and photobooks')}</p>
                 <p className="pt-0.5 text-[#8A5A12]">{tr('민감한 메모는 장소 메모에 적지 말고 공용 정보에만 적어 주세요.', 'Keep sensitive details out of place notes — use pinned info instead.')}</p>

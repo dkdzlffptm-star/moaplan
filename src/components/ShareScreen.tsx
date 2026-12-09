@@ -26,6 +26,7 @@ import { addDays, dayCount, formatRange, formatShort } from '../lib/date';
 import { copyText, won } from '../lib/format';
 import { navigate, sharePayloadCode, shareUrl } from '../lib/router';
 import { decodeShareSnapshot } from '../lib/sharePayload';
+import { maskSecretText } from '../lib/scheduleSummary';
 import { compareDayItems, timeText } from '../lib/itemOrder';
 import { suggestHandle } from './ProfileSetupModal';
 import { categoryLabel, getLang, t, useLang, useTranslate } from '../lib/i18n';
@@ -413,7 +414,7 @@ export function ShareScreen({
               <div className="flex items-center gap-1 text-[10.5px] font-semibold text-white/75">
                 <Sparkles size={11} /> {plan.kind === 'travel' ? t('share.travel') : t('share.daily')}
               </div>
-              <h1 className="mt-1 text-[19px] font-extrabold leading-snug tracking-tight">{plan.title}</h1>
+              <h1 className="mt-1 text-[19px] font-extrabold leading-snug tracking-tight">{maskSecretText(plan.title)}</h1>
               <p className="mt-1 text-[11.5px] text-white/80">{formatRange(plan.start_date, plan.end_date)}</p>
               {overseasPlan && (
                 <p className="mt-1 flex flex-wrap items-center gap-1 text-[10.5px] font-semibold text-white/85" data-testid="share-local-time">
@@ -443,7 +444,9 @@ export function ShareScreen({
               </div>
             </div>
           </div>
-          {plan.memo && <p className="mt-3 rounded-xl bg-white/10 p-2.5 text-[11px] leading-relaxed text-white/85">{plan.memo}</p>}
+          {plan.memo && (
+            <p className="mt-3 rounded-xl bg-white/10 p-2.5 text-[11px] leading-relaxed text-white/85">{maskSecretText(plan.memo)}</p>
+          )}
         </section>
 
         {(plan.flights ?? []).length > 0 && (
@@ -522,8 +525,14 @@ export function ShareScreen({
                   <span className={`chip ${meta.badge}`}>
                     {meta.emoji} {categoryLabel(item.category)}
                   </span>
-                  <h3 className="mt-1 text-[14px] font-bold leading-snug text-ink">{item.title}</h3>
-                  {item.memo && <p className="mt-0.5 text-[11.5px] leading-relaxed text-ink-mute">{item.memo}</p>}
+                  <h3 className="mt-1 text-[14px] font-bold leading-snug text-ink">{maskSecretText(item.title)}</h3>
+                  {item.memo && (
+                    <p className="mt-0.5 text-[11.5px] leading-relaxed text-ink-mute">
+                      {/* 링크로 보는 사람에게는 장소 메모의 비밀번호·계좌 같은 값을 가려서 보여 준다.
+                          카톡 요약·?d= 스냅샷과 같은 마스킹 규칙(v23.9). */}
+                      {maskSecretText(item.memo)}
+                    </p>
+                  )}
                   <div className="mt-1 flex items-center gap-2 text-[10.5px] text-ink-faint">
                     {item.address && (
                       <span className="flex min-w-0 items-center gap-0.5">
@@ -539,7 +548,7 @@ export function ShareScreen({
                     type="button"
                     onClick={() => like(item)}
                     className={`flex shrink-0 flex-col items-center gap-0.5 rounded-xl px-1.5 py-1 ${isLiked ? 'text-[#F04438]' : 'text-ink-faint'}`}
-                    aria-label={`${item.title} 좋아요`}
+                    aria-label={`${maskSecretText(item.title)} 좋아요`}
                     aria-pressed={isLiked}
                   >
                     <Heart size={17} fill={isLiked ? '#F04438' : 'none'} />
@@ -789,7 +798,7 @@ export function ShareScreen({
         }
       >
         <div className="rounded-2xl bg-[#F7F8FA] p-4 pb-3">
-          <p className="text-[13.5px] font-bold text-ink">{plan.title}</p>
+          <p className="text-[13.5px] font-bold text-ink">{maskSecretText(plan.title)}</p>
           <p className="mt-1 text-[11.5px] text-ink-mute">{formatRange(plan.start_date, plan.end_date)}</p>
           <div className="mt-2 flex items-center gap-3 text-[11px] text-ink-mute">
             <span>{tr(`장소 ${items.length}개`, `${items.length} places`)}</span>

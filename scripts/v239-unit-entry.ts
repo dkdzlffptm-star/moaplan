@@ -313,7 +313,7 @@ function s01() {
 /* ── S02 공유 스냅샷 프라이버시 ────────────────────────────── */
 async function s02() {
   const secretPlan = planFixture({
-    title: '오사카 4박 5일',
+    title: '숙소 비번 4829 오사카',
     memo: '숙소 비번 4829 / 계좌 110-123-456789',
     checklist: [{ id: 'c1', text: '현관 비밀번호 0421', done: false }],
     flights: [
@@ -337,7 +337,7 @@ async function s02() {
   });
   const secretItems = [
     itemFixture({
-      title: '도톤보리',
+      title: '숙소 비번 4829 도톤보리',
       memo: '숙소 비번 4829 / 도어락 0421 / 예약번호 PNR1234',
       voucher: { code: 'VC-999', note: '입장 18:00' } as PlanItem['voucher'],
     }),
@@ -352,6 +352,8 @@ async function s02() {
   rec('S02 스냅샷', '일정 메모 비밀번호 가림', !planMemo.includes('4829'), planMemo);
   rec('S02 스냅샷', '일정 메모 계좌 가림', !/110-123-456789/.test(planMemo), planMemo);
   rec('S02 스냅샷', '체크리스트 비밀번호 가림', !JSON.stringify(decoded?.plan.checklist ?? []).includes('0421'), JSON.stringify(decoded?.plan.checklist));
+  rec('S02 스냅샷', '일정 제목 비밀번호 가림', !(decoded?.plan.title ?? '').includes('4829') && (decoded?.plan.title ?? '').includes('•••'), decoded?.plan.title ?? '');
+  rec('S02 스냅샷', '장소 제목(간단 메모) 비밀번호 가림', !(decoded?.items[0]?.title ?? '').includes('4829'), decoded?.items[0]?.title ?? '');
   eq('S02 스냅샷', '항공편 PNR 빈 값', decoded?.plan.flights?.[0]?.ref, '');
   eq('S02 스냅샷', '고정 공용정보 미포함', decoded?.plan.pinned_info, []);
   eq('S02 스냅샷', '바우처 미포함', decoded?.items[0]?.voucher, null);
@@ -499,6 +501,16 @@ function o02() {
   }
 }
 
+/* ── O03 서버 요청 가드(오프라인·응답 없음) ─────────────── */
+function o03() {
+  const src = readFileSync(path.join(process.cwd(), 'src/services/supabaseClient.ts'), 'utf8');
+  rec('O03 요청 가드', '오프라인이면 즉시 실패', /navigator\.onLine === false/.test(src) && /offlineMessage\(\)/.test(src), '');
+  rec('O03 요청 가드', '요청 타임아웃 있음', /AbortController/.test(src) && /REQUEST_TIMEOUT_MS/.test(src), '');
+  rec('O03 요청 가드', '타임아웃 20초', /REQUEST_TIMEOUT_MS = 20000/.test(src), '');
+  rec('O03 요청 가드', '한국어·English 안내', /오프라인 상태예요/.test(src) && /You are offline/.test(src) && /서버 응답이 없어요/.test(src) && /not responding/.test(src), '');
+  rec('O03 요청 가드', 'supabase 클라이언트에 적용', /global: \{ fetch: guardedFetch \}/.test(src), '');
+}
+
 /* ── L01 생활형 시나리오 ─────────────────────────────────── */
 async function l01() {
   // 1인 당일치기 국내
@@ -587,6 +599,7 @@ async function main() {
   await s04();
   o01();
   o02();
+  o03();
   await l01();
   await r01();
 
