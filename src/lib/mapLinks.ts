@@ -1,4 +1,5 @@
 import { isKoreaPoint } from './mapScope';
+import { getLang } from './i18n';
 
 /**
  * 지도 앱(네이버지도 · 카카오맵 · 구글맵) 열기 링크와 공유 링크 파싱.
@@ -36,11 +37,17 @@ export interface MapLinkInfo {
   message?: string;
 }
 
-export const MAP_APP_META: Record<MapApp, { label: string; short: string; color: string; icon: string }> = {
-  naver: { label: '네이버지도', short: '네이버', color: '#03C75A', icon: 'N' },
-  kakao: { label: '카카오맵', short: '카카오', color: '#FEE500', icon: 'K' },
-  google: { label: '구글맵', short: '구글', color: '#3186FF', icon: 'G' },
+export const MAP_APP_META: Record<MapApp, { label: string; short: string; labelEn: string; shortEn: string; color: string; icon: string }> = {
+  naver: { label: '네이버지도', short: '네이버', labelEn: 'Naver Map', shortEn: 'Naver', color: '#03C75A', icon: 'N' },
+  kakao: { label: '카카오맵', short: '카카오', labelEn: 'Kakao Map', shortEn: 'Kakao', color: '#FEE500', icon: 'K' },
+  google: { label: '구글맵', short: '구글', labelEn: 'Google Maps', shortEn: 'Google', color: '#3186FF', icon: 'G' },
 };
+
+/** 지도 앱 이름을 화면 언어로 — 앱 이름은 브랜드라 영문 표기는 그대로 쓴다. */
+export function mapAppText(app: MapApp): { label: string; short: string } {
+  const meta = MAP_APP_META[app];
+  return getLang() === 'en' ? { label: meta.labelEn, short: meta.shortEn } : { label: meta.label, short: meta.short };
+}
 
 export const MAP_APPS: MapApp[] = ['naver', 'kakao', 'google'];
 

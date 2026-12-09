@@ -1,7 +1,7 @@
 import { ExternalLink, MapPin, Navigation } from 'lucide-react';
 import { Sheet } from '../ui/Sheet';
 import { useTranslate } from '../../lib/i18n';
-import { MAP_APP_META, directionUrlForApp, type MapApp, type MapTarget } from '../../lib/mapLinks';
+import { MAP_APP_META, directionUrlForApp, mapAppText, type MapApp, type MapTarget } from '../../lib/mapLinks';
 
 /** 국내 길 안내는 카카오맵을 기본으로 보여 준다(대중교통·도보 안내가 정확). */
 const PREFERRED: MapApp[] = ['kakao', 'naver', 'google'];
@@ -59,7 +59,7 @@ export function DirectionsSheet({
               index === 0 ? 'border-brand-200 bg-brand-50/60' : 'border-[#E5E8EB] bg-white'
             }`}
             data-testid={`directions-${app}`}
-            aria-label={tr(`${MAP_APP_META[app].label}으로 길 찾기`, `Directions with ${MAP_APP_META[app].label}`)}
+            aria-label={tr(`${MAP_APP_META[app].label}으로 길 찾기`, `Directions with ${mapAppText(app).label}`)}
           >
             <span
               className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[11px] font-black"
@@ -69,7 +69,7 @@ export function DirectionsSheet({
               {MAP_APP_META[app].icon}
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block text-[13px] font-extrabold text-ink">{MAP_APP_META[app].label}</span>
+              <span className="block text-[13px] font-extrabold text-ink">{mapAppText(app).label}</span>
               <span className="block text-[10px] font-semibold text-ink-mute">
                 {app === 'kakao'
                   ? tr('대중교통·도보 안내가 가장 정확해요', 'Most accurate transit & walking')

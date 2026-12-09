@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { registerOverlay } from '../../lib/overlay';
+import { t } from '../../lib/i18n';
 
 interface SheetProps {
   open: boolean;
@@ -103,7 +104,7 @@ export function Sheet({ open, onClose, title, subtitle, children, footer, escape
             type="button"
             onClick={onClose}
             className="mt-3 rounded-full p-2 text-ink-mute transition-colors active:bg-[#F2F4F6]"
-            aria-label="닫기"
+            aria-label={t('common.close')}
           >
             <X size={18} />
           </button>

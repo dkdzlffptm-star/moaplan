@@ -17,7 +17,7 @@ import { anyOverseas, isKoreaPoint } from '../../lib/mapScope';
 import { findDestination, destinationCenter } from '../../data/destinations';
 import { addDays, formatRange, todayISO } from '../../lib/date';
 import type { CreatePlanInput } from '../../services/types';
-import { categoryLabel, useTranslate } from '../../lib/i18n';
+import { categoryLabel, getLang, useTranslate } from '../../lib/i18n';
 import { useSubmitLock } from '../../hooks/useSubmitLock';
 
 /** 저장 경로(데이터는 한국어로 저장됨)를 화면 언어로 보여 준다. */
@@ -225,13 +225,14 @@ export function StashScreen({
     const name = activeBoard?.name ?? '';
     const dest = findDestination(name);
     const center = destinationCenter(name);
-    if (dest && center) return { label: dest.city, lat: center.lat, lng: center.lng };
+    // 보드 이름이 영문('Osaka picks')이어도 EN 화면에서는 도시명을 영문으로 (v23.10)
+    if (dest && center) return { label: getLang() === 'en' ? dest.cityEn || dest.city : dest.city, lat: center.lat, lng: center.lng };
     const pins = boardStashes.filter((s) => typeof s.lat === 'number' && typeof s.lng === 'number');
     const abroad = pins.filter((s) => !isKoreaPoint({ lat: s.lat as number, lng: s.lng as number }));
     if (pins.length > 0 && abroad.length * 2 >= pins.length) {
       const lat = abroad.reduce((sum, s) => sum + (s.lat as number), 0) / abroad.length;
       const lng = abroad.reduce((sum, s) => sum + (s.lng as number), 0) / abroad.length;
-      return { label: name.replace(/\s*\d+$/, '') || '여행지', lat, lng };
+      return { label: name.replace(/\s*\d+$/, '') || tr('여행지', 'your trip'), lat, lng };
     }
     return null;
   }, [activeBoard, boardStashes]);
@@ -500,7 +501,7 @@ export function StashScreen({
                 region === r ? 'bg-brand text-white' : 'bg-[#EBEEF2] text-ink-soft'
               }`}
             >
-              {r === '전체' ? tr('전체', 'All') : r}
+              {r === '전체' ? tr('전체', 'All') : r === '기타' ? tr('기타', 'Other') : r}
             </button>
           ))}
         </div>

@@ -9,49 +9,56 @@ import { formatShort, localISODate } from '../lib/date';
 
 interface PlanOption {
   id: string;
-  name: string;
-  price: string;
-  period: string;
-  hint?: string;
-  features: string[];
+  name: { ko: string; en: string };
+  price: { ko: string; en: string };
+  period: { ko: string; en: string };
+  hint?: { ko: string; en: string };
+  features: { ko: string; en: string }[];
   highlight?: boolean;
-  renew: string;
+  renew: { ko: string; en: string };
 }
 
-const PASS_FEATURES = [
-  '오프라인 팩 — 비행기·지하철에서도 일정·숙소 비번·동선 열람',
-  '다통화 정산 리포트 — 엑셀 CSV · PDF/인쇄',
-  '포토북 무제한 · 고화질(1,920px) · 앨범 PDF/ZIP',
+const PASS_FEATURES: { ko: string; en: string }[] = [
+  { ko: '오프라인 팩 — 비행기·지하철에서도 일정·숙소 비번·동선 열람', en: 'Offline pack — plans, lodging passwords and routes even in the air or underground' },
+  { ko: '다통화 정산 리포트 — 엑셀 CSV · PDF/인쇄', en: 'Multi-currency settlement report — CSV, PDF and print' },
+  { ko: '포토북 — 무제한 · 고화질(1,920px) · 앨범 PDF/ZIP', en: 'Photo book — unlimited, HD (1,920px), album PDF/ZIP' },
 ];
 
 const OPTIONS: PlanOption[] = [
   {
     id: 'travel',
-    name: '여행 패스',
-    price: '4,900원',
-    period: '1회 결제 · 30일',
-    hint: '이번 여행 한 번이면 충분해요 · 자동 갱신 없음',
+    name: { ko: '여행 패스', en: 'Travel Pass' },
+    price: { ko: '4,900원', en: '₩4,900' },
+    period: { ko: '1회 결제 · 30일', en: 'One payment · 30 days' },
+    hint: { ko: '이번 여행 한 번이면 충분해요 · 자동 갱신 없음', en: 'Enough for this one trip · no auto-renewal' },
     features: PASS_FEATURES,
     highlight: true,
-    renew: '해지할 것도 없어요',
+    renew: { ko: '해지할 것도 없어요', en: 'Nothing to cancel' },
   },
   {
     id: 'monthly',
-    name: 'Pro 월간 구독',
-    price: '3,900원',
-    period: '매월 자동 갱신',
-    hint: '여행이 잦다면 · 7일 무료 체험',
-    features: ['여행 패스의 모든 혜택', '여행이 끝나도 매달 이어서'],
-    renew: '언제든 해지',
+    name: { ko: 'Pro 월간 구독', en: 'Pro monthly' },
+    price: { ko: '3,900원', en: '₩3,900' },
+    period: { ko: '매월 자동 갱신', en: 'Renews monthly' },
+    hint: { ko: '여행이 잦다면 · 7일 무료 체험', en: 'If you travel often · 7-day free trial' },
+    features: [
+      { ko: '여행 패스의 모든 혜택', en: 'Everything in Travel Pass' },
+      { ko: '여행이 끝나도 매달 이어서', en: 'Keeps going every month' },
+    ],
+    renew: { ko: '언제든 해지', en: 'Cancel anytime' },
   },
   {
     id: 'yearly',
-    name: 'Pro 연간 구독',
-    price: '29,000원',
-    period: '매년 자동 갱신',
-    hint: '월 2,416원 · 38% 절약 · 7일 무료 체험',
-    features: ['월간 Pro의 모든 혜택', '연 1회 여행 패스 포함', '신규 기능 우선 공개'],
-    renew: '언제든 해지',
+    name: { ko: 'Pro 연간 구독', en: 'Pro yearly' },
+    price: { ko: '29,000원', en: '₩29,000' },
+    period: { ko: '매년 자동 갱신', en: 'Renews yearly' },
+    hint: { ko: '월 2,416원 · 38% 절약 · 7일 무료 체험', en: '₩2,416 a month · save 38% · 7-day free trial' },
+    features: [
+      { ko: '월간 Pro의 모든 혜택', en: 'Everything in Pro monthly' },
+      { ko: '연 1회 여행 패스 포함', en: 'One Travel Pass a year included' },
+      { ko: '신규 기능 우선 공개', en: 'New features first' },
+    ],
+    renew: { ko: '언제든 해지', en: 'Cancel anytime' },
   },
 ];
 
@@ -60,14 +67,14 @@ const OPTIONS: PlanOption[] = [
  * 무료로 되는 기능(실시간 공동편집·AI 코스·N빵·영수증 스캔·포토북 30장·기사님 화면)을
  * 유료 혜택처럼 쓰지 않고, '여행 중 편의'만 패스에 둔다.
  */
-const COMPARE: { label: string; free: string; pro: string }[] = [
-  { label: '일정·지도·실시간 공동편집·AI 10초 코스·N빵·여행 모드', free: '무료', pro: '무료 포함' },
-  { label: '영수증 스캔·기사님 화면·포토북 30장', free: '무료', pro: '무료 포함' },
-  { label: '오프라인 팩', free: '미리보기', pro: '저장 · HTML 열람' },
-  { label: '다통화 정산 리포트', free: '미리보기', pro: '엑셀 CSV · PDF' },
-  { label: '포토북 한도·화질', free: '일정당 30장 · 1,080px', pro: '무제한 · 1,920px' },
-  { label: '포토북 앨범 내보내기', free: '—', pro: 'PDF · ZIP' },
-  { label: '일정표 요약 PDF · 텍스트 복사', free: '무료', pro: '무료 포함' },
+const COMPARE: { label: { ko: string; en: string }; free: { ko: string; en: string }; pro: { ko: string; en: string } }[] = [
+  { label: { ko: '일정·지도·실시간 공동편집·AI 10초 코스·N빵·여행 모드', en: 'Plans, maps, live co-editing, AI course, splitting, travel mode' }, free: { ko: '무료', en: 'Free' }, pro: { ko: '무료 포함', en: 'Included' } },
+  { label: { ko: '영수증 스캔·기사님 화면·포토북 30장', en: 'Receipt scan, driver view, 30 photos per plan' }, free: { ko: '무료', en: 'Free' }, pro: { ko: '무료 포함', en: 'Included' } },
+  { label: { ko: '오프라인 팩', en: 'Offline pack' }, free: { ko: '미리보기', en: 'Preview' }, pro: { ko: '저장 · HTML 열람', en: 'Save · HTML view' } },
+  { label: { ko: '다통화 정산 리포트', en: 'Multi-currency settlement report' }, free: { ko: '미리보기', en: 'Preview' }, pro: { ko: '엑셀 CSV · PDF', en: 'CSV · PDF' } },
+  { label: { ko: '포토북 한도·화질', en: 'Photo book limit and quality' }, free: { ko: '일정당 30장 · 1,080px', en: '30 per plan · 1,080px' }, pro: { ko: '무제한 · 1,920px', en: 'Unlimited · 1,920px' } },
+  { label: { ko: '포토북 앨범 내보내기', en: 'Photo book album export' }, free: { ko: '—', en: '—' }, pro: { ko: 'PDF · ZIP', en: 'PDF · ZIP' } },
+  { label: { ko: '일정표 요약 PDF · 텍스트 복사', en: 'Summary PDF and text copy' }, free: { ko: '무료', en: 'Free' }, pro: { ko: '무료 포함', en: 'Included' } },
 ];
 
 export function ProModal({ open, onClose, headline }: { open: boolean; onClose: () => void; headline?: string }) {
@@ -79,7 +86,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
   const chosen = OPTIONS.find((o) => o.id === selected) ?? OPTIONS[0];
 
   return (
-    <Modal open={open} onClose={onClose} label="모아플랜 여행 패스 요금제">
+    <Modal open={open} onClose={onClose} label={tr('모아플랜 여행 패스 요금제', 'MoaPlan Travel Pass pricing')}>
       <div className="flex items-start justify-between">
         <div>
           <div className="mb-2 flex flex-wrap items-center gap-1.5">
@@ -107,7 +114,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
           type="button"
           onClick={onClose}
           className="-mr-1.5 -mt-1 rounded-full p-2 text-ink-faint active:bg-[#F2F4F6]"
-          aria-label="닫기"
+          aria-label={tr('닫기', 'Close')}
         >
           <X size={18} />
         </button>
@@ -173,25 +180,25 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
                     >
                       {active && <Check size={12} strokeWidth={3} />}
                     </span>
-                    <span className="text-[15px] font-bold text-ink">{opt.name}</span>
+                    <span className="text-[15px] font-bold text-ink">{tr(opt.name.ko, opt.name.en)}</span>
                     {opt.highlight && (
-                      <span className="rounded-md bg-[#FFF3D6] px-1.5 py-0.5 text-[10px] font-bold text-[#B3760A]">추천</span>
+                      <span className="rounded-md bg-[#FFF3D6] px-1.5 py-0.5 text-[10px] font-bold text-[#B3760A]">{tr('추천', 'Best')}</span>
                     )}
                   </div>
                   <div className="text-right">
-                    <div className="text-[15px] font-extrabold text-ink">{opt.price}</div>
-                    <div className="text-[10px] text-ink-mute">VAT 포함</div>
+                    <div className="text-[15px] font-extrabold text-ink">{tr(opt.price.ko, opt.price.en)}</div>
+                    <div className="text-[10px] text-ink-mute">{tr('VAT 포함', 'VAT incl.')}</div>
                   </div>
                 </div>
                 <p className="mt-0.5 pl-7 text-[10px] font-medium text-ink-faint">
-                  {opt.period} · {opt.renew}
+                  {tr(opt.period.ko, opt.period.en)} · {tr(opt.renew.ko, opt.renew.en)}
                 </p>
-                {opt.hint && <p className="mt-1 pl-7 text-[11.5px] font-medium text-brand-600">{opt.hint}</p>}
+                {opt.hint && <p className="mt-1 pl-7 text-[11.5px] font-medium text-brand-600">{tr(opt.hint.ko, opt.hint.en)}</p>}
                 {active && (
                   <ul className="mt-2.5 space-y-1 pl-7">
                     {opt.features.map((f) => (
-                      <li key={f} className="flex items-start gap-1.5 text-[12px] leading-snug text-ink-soft">
-                        <Check size={12} className="mt-0.5 shrink-0 text-brand" strokeWidth={3} /> {f}
+                      <li key={f.ko} className="flex items-start gap-1.5 text-[12px] leading-snug text-ink-soft">
+                        <Check size={12} className="mt-0.5 shrink-0 text-brand" strokeWidth={3} /> {tr(f.ko, f.en)}
                       </li>
                     ))}
                   </ul>
@@ -204,34 +211,34 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
 
       <section className="mt-3 overflow-hidden rounded-2xl border border-[#EEF1F5]">
         <div className="grid grid-cols-[1.25fr_1fr_1fr] bg-[#F7F8FA] px-3 py-2 text-[10.5px] font-bold text-ink-mute">
-          <span>혜택</span>
-          <span className="text-center">무료</span>
-          <span className="text-center text-brand">여행 패스</span>
+          <span>{tr('혜택', 'Benefit')}</span>
+          <span className="text-center">{tr('무료', 'Free')}</span>
+          <span className="text-center text-brand">{tr('여행 패스', 'Travel Pass')}</span>
         </div>
         {COMPARE.map((row, idx) => (
           <div
-            key={row.label}
+            key={row.label.ko}
             className={`grid grid-cols-[1.25fr_1fr_1fr] items-center px-3 py-2 text-[11px] ${
               idx % 2 === 0 ? 'bg-white' : 'bg-[#FBFCFD]'
             }`}
           >
-            <span className="pr-1 font-semibold leading-snug text-ink-soft">{row.label}</span>
-            <span className="text-center leading-snug text-ink-faint">{row.free}</span>
-            <span className="text-center font-semibold leading-snug text-brand-700">{row.pro}</span>
+            <span className="pr-1 font-semibold leading-snug text-ink-soft">{tr(row.label.ko, row.label.en)}</span>
+            <span className="text-center leading-snug text-ink-faint">{tr(row.free.ko, row.free.en)}</span>
+            <span className="text-center font-semibold leading-snug text-brand-700">{tr(row.pro.ko, row.pro.en)}</span>
           </div>
         ))}
       </section>
 
       <div className="mt-2 rounded-xl bg-[#FFF9EC] p-2.5 text-[10.5px] leading-relaxed text-[#7A5A12]">
-        <p>· 여행 패스는 4,900원 1회 결제로 30일 동안 쓰고 자동 갱신되지 않아요.</p>
-        <p>· 표시 가격은 정식 출시 예정가이며 VAT가 포함된 금액이에요. 월간·연간만 자동 갱신돼요.</p>
-        <p>· 결제·해지·환불은 Google Play에서 처리되며, 청약철회는 결제 후 7일 이내에 요청할 수 있어요.</p>
-        <p>· 패스가 끝나도 이미 저장한 오프라인 팩은 계속 열려요. 새로 저장·내보내기만 패스가 필요해요.</p>
-        <p>· 지금은 베타 버전이라 버튼을 눌러도 실제 결제 없이 30일 패스가 켜져요(정식 출시 후 Google Play 결제).</p>
-        <p>· 패스는 계정에도 저장돼, 기기를 바꾸거나 앱을 다시 설치해도 '구매 복원'으로 되살릴 수 있어요.</p>
+        <p>· {tr('여행 패스는 4,900원 1회 결제로 30일 동안 쓰고 자동 갱신되지 않아요.', 'Travel Pass is a one-off ₩4,900 for 30 days and never auto-renews.')}</p>
+        <p>· {tr('표시 가격은 정식 출시 예정가이며 VAT가 포함된 금액이에요. 월간·연간만 자동 갱신돼요.', 'Prices are the planned launch prices with VAT included. Only monthly and yearly renew automatically.')}</p>
+        <p>· {tr('결제·해지·환불은 Google Play에서 처리되며, 청약철회는 결제 후 7일 이내에 요청할 수 있어요.', 'Payment, cancellation and refunds are handled by Google Play; you can withdraw within 7 days of purchase.')}</p>
+        <p>· {tr('패스가 끝나도 이미 저장한 오프라인 팩은 계속 열려요. 새로 저장·내보내기만 패스가 필요해요.', 'Saved offline packs keep opening after the pass ends; only new saves and exports need a pass.')}</p>
+        <p>· {tr('지금은 베타 버전이라 버튼을 눌러도 실제 결제 없이 30일 패스가 켜져요(정식 출시 후 Google Play 결제).', 'This is the beta: the button turns on a 30-day pass with no payment (Google Play billing at launch).')}</p>
+        <p>· {tr('패스는 계정에도 저장돼, 기기를 바꾸거나 앱을 다시 설치해도 \'구매 복원\'으로 되살릴 수 있어요.', 'The pass is saved on your account, so “Restore purchase” brings it back on a new device.')}</p>
       </div>
       <p className="mt-2 text-center text-[10.5px] leading-relaxed text-ink-faint">
-        정식 출시 후 Google Play 인앱 결제로 청구됩니다.
+        {tr('정식 출시 후 Google Play 인앱 결제로 청구됩니다.', 'Billed through Google Play in-app purchase at launch.')}
       </p>
 
       {/* CTA는 스크롤과 무관하게 항상 보이도록 모달 하단에 고정한다. */}
@@ -283,7 +290,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
             data-testid="pro-restore"
             className="flex items-center gap-1 text-[11px] font-semibold text-ink-mute underline underline-offset-2"
           >
-            <RefreshCw size={11} /> 구매 복원
+            <RefreshCw size={11} /> {tr('구매 복원', 'Restore purchase')}
           </button>
           <a
             href="https://play.google.com/store/account/subscriptions"
@@ -291,7 +298,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
             rel="noreferrer"
             className="text-[11px] font-semibold text-ink-mute underline underline-offset-2"
           >
-            Google Play 구독 관리
+            {tr('Google Play 구독 관리', 'Manage on Google Play')}
           </a>
         </div>
       </div>

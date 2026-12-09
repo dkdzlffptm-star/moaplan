@@ -62,12 +62,12 @@ const SECRET_PATTERNS: RegExp[] = [
   // 한국어·영문 라벨 + 조사·연결어(은/는/이/가/값/번호/pw/is) + 구분자 + 값
   new RegExp(
     '((?:숙소\\s*)?비번|비밀번호|암호|패스워드|도어락|출입\\s*코드|현관\\s*비번|와이파이|게이트\\s*비번' +
-      '|password|passcode|pass\\s*code|pincode|pin(?:\\s*(?:code|no\\.?|number))?|pw|wifi|wi-?fi|door\\s*(?:code|pw)' +
+      '|password|passcode|pass\\s*code|pincode|pin(?:\\s*(?:code|no\\.?|number))?|pwd|pw|wifi|wi-?fi|door\\s*(?:code|pw)' +
       // v23.9: 계좌·예약번호·여권번호도 링크를 받은 사람에게 그대로 남으면 안 되는 값이다.
       '|(?:입금\\s*)?계좌(?:\\s*번호)?|account(?:\\s*(?:number|no\\.?|num))?|acct\\.?|bank\\s*account' +
       '|예약\\s*(?:번호|코드)|booking\\s*(?:code|ref(?:erence)?|number|no\\.?)|confirmation\\s*(?:number|no\\.?|code|#)?|pnr' +
       '|여권\\s*(?:번호)?|passport(?:\\s*(?:number|no\\.?))?)' +
-      '\\s*(?:은|는|이|가|값|번호|비번|비밀번호|pw|password|pass|was|is)?\\s*[:：=#]?\\s*' +
+      '\\s*(?:은|는|이|가|값|번호|비번|비밀번호|pw|pwd|password|pass|was|is)?\\s*[:：=#]?\\s*' +
       SECRET_VALUE,
     'gi',
   ),

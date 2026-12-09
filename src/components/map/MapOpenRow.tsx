@@ -1,5 +1,5 @@
 import { ExternalLink, Navigation } from 'lucide-react';
-import { MAP_APPS, MAP_APP_META, mapAppUrl, type MapApp, type MapTarget } from '../../lib/mapLinks';
+import { MAP_APPS, MAP_APP_META, mapAppText, mapAppUrl, type MapApp, type MapTarget } from '../../lib/mapLinks';
 import { tr } from '../../lib/i18n';
 
 /**
@@ -56,7 +56,7 @@ export function MapOpenRow({
             >
               {MAP_APP_META[app].icon}
             </span>
-            {MAP_APP_META[app].short}
+            {mapAppText(app).short}
             <ExternalLink size={9} className="opacity-60" />
           </a>
         ))}
@@ -67,5 +67,5 @@ export function MapOpenRow({
 
 /** 지도 앱 이름 (문구용) */
 export function mapAppLabel(app: MapApp): string {
-  return MAP_APP_META[app].label;
+  return mapAppText(app).label;
 }

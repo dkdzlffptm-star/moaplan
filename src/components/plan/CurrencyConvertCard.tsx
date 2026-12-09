@@ -52,7 +52,7 @@ export function CurrencyConvertCard({
         )}
       </p>
       <p className="mt-0.5 text-[10.5px] font-semibold text-ink-mute">
-        {sourceNote ?? `1 ${currency} = ${rate.toLocaleString()}원`}
+        {sourceNote ?? tr(`1 ${currency} = ${rate.toLocaleString()}원`, `1 ${currency} = ₩${rate.toLocaleString('en-US')}`)}
       </p>
     </div>
   );

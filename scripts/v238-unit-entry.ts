@@ -417,7 +417,16 @@ async function main() {
   eq(G, 'PNR은 링크에 없음', decoded?.plan.flights[0].ref, '');
   eq(G, '준비물은 담김', decoded?.plan.checklist.map((c) => [c.text, c.done]), [['여권', false]]);
   rec(G, '장소 메모의 비밀번호는 요약에서 가려진다', maskSecretText('숙소 비번 4829').includes('•••'), maskSecretText('숙소 비번 4829'));
-  rec(G, '공유 스냅샷 장소 메모는 원문 유지(일정 내용)', (decoded?.items[0].memo ?? '').includes('4829'), '설계상 메모는 일정 내용');
+  // v23.9: 링크를 받은 누구나 여는 스냅샷이라 라벨이 붙은 비밀번호는 링크 안에서도 가린다.
+  const shareMemo = decoded?.items[0].memo ?? '';
+  rec(G, '공유 스냅샷 장소 메모의 비밀번호는 가름', !shareMemo.includes('4829') && !shareMemo.includes('Abc(1234)') && shareMemo.includes('•••'), shareMemo.slice(0, 80));
+  rec(G, '공유 스냅샷 장소 메모의 보통 글은 유지', shareMemo.includes('가족') && shareMemo.includes('✈️'), shareMemo.slice(0, 80));
+  // 제목 왕복 — 비밀번호가 없는 제목은 그대로, 비밀번호가 붙은 제목만 가린다.
+  const secretTitle = await decodeShareSnapshot(
+    await encodeShareSnapshot(planFixture({ title: '숙소 비번 4829 가족여행' }), [itemFixture({ title: '장소' })]),
+  );
+  rec(G, '공유 왕복: 제목의 비밀번호는 가름', !(secretTitle?.plan.title ?? '').includes('4829') && (secretTitle?.plan.title ?? '').includes('가족여행'), secretTitle?.plan.title ?? '');
+  rec(G, '공유 왕복: 보통 제목은 글자 그대로', decoded?.plan.title === '가족 👨‍👩‍👧‍👦 4박 5일', decoded?.plan.title ?? '');
   const blankTitle = await decodeShareSnapshot(await encodeShareSnapshot(planFixture({ title: '' }), [itemFixture({ title: '장소' })]));
   eq(G, '빈 제목 일정도 링크가 열린다', [blankTitle?.plan.title, blankTitle?.items.length], ['공유된 일정', 1]);
   eq(G, '빈 장소명은 장소로 대체', (await decodeShareSnapshot(await encodeShareSnapshot(planFixture(), [itemFixture({ title: '' })])))?.items[0].title, '장소');

@@ -3,7 +3,7 @@ import { ExternalLink, MapPin, Navigation } from 'lucide-react';
 import { Sheet } from '../ui/Sheet';
 import { MapView } from './MapView';
 import { MapResizeHandle, useMapHeight } from './MapResizeHandle';
-import { MAP_APP_META, MAP_APPS, mapAppUrl, type MapApp } from '../../lib/mapLinks';
+import { MAP_APP_META, MAP_APPS, mapAppText, mapAppUrl, type MapApp } from '../../lib/mapLinks';
 import { timeText } from '../../lib/itemOrder';
 import { tr } from '../../lib/i18n';
 import { areaCenter } from '../../data/places';
@@ -49,7 +49,7 @@ export function ItemMapSheet({
   const target = { title: item.title, address: item.address, lat: item.lat, lng: item.lng };
   const tabs: { key: Choice; label: string }[] = [
     { key: 'basic', label: tr('기본 지도', 'Built-in map') },
-    ...MAP_APPS.map((app) => ({ key: app as Choice, label: MAP_APP_META[app].label })),
+    ...MAP_APPS.map((app) => ({ key: app as Choice, label: mapAppText(app).label })),
   ];
 
   return (
@@ -126,7 +126,7 @@ export function ItemMapSheet({
                 {MAP_APP_META[choice].icon}
               </span>
               <div className="min-w-0">
-                <p className="text-[13px] font-bold text-ink">{MAP_APP_META[choice].label}</p>
+                <p className="text-[13px] font-bold text-ink">{mapAppText(choice).label}</p>
                 <p className="truncate text-[11px] text-ink-mute">
                   {item.title}
                   {item.address ? ` · ${item.address}` : ''}

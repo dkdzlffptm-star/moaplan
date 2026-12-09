@@ -30,7 +30,7 @@ import {
 } from '../../types';
 import { addDays, dayCount, formatShort } from '../../lib/date';
 import { toTimeInputValue } from '../../lib/timeOrder';
-import { useTranslate } from '../../lib/i18n';
+import { categoryLabel, useTranslate } from '../../lib/i18n';
 import { anyOverseas, dayCoords, destinationOverseas, isKoreaPoint } from '../../lib/mapScope';
 import { guessCategory } from '../../lib/placeCategory';
 import { regionFromAddress } from '../../lib/region';
@@ -43,13 +43,13 @@ type Suggestion =
   | (WikidataResult & { category?: ItemCategory });
 
 /** 메모 핀 빠른 프리셋 — 상호가 없는 위치에 남기는 짧은 메모 */
-const MEMO_PRESETS = [
-  { emoji: '📸', label: '사진 포인트' },
-  { emoji: '☕', label: '10분 휴식' },
-  { emoji: '🤝', label: '미팅 장소' },
-  { emoji: '🌇', label: '노을 명당' },
-  { emoji: '🚻', label: '화장실' },
-  { emoji: '🚕', label: '택시 승강장' },
+const MEMO_PRESETS: { emoji: string; ko: string; en: string }[] = [
+  { emoji: '📸', ko: '사진 포인트', en: 'Photo spot' },
+  { emoji: '☕', ko: '10분 휴식', en: '10-min break' },
+  { emoji: '🤝', ko: '미팅 장소', en: 'Meeting point' },
+  { emoji: '🌇', ko: '노을 명당', en: 'Sunset spot' },
+  { emoji: '🚻', ko: '화장실', en: 'Restroom' },
+  { emoji: '🚕', ko: '택시 승강장', en: 'Taxi stand' },
 ];
 
 /** 같은 장소인지 비교하는 열쇠 — 보관함에 이미 담긴 곳은 '담김 ✓'로 보여 준다. */
@@ -287,11 +287,11 @@ export function MapPickerSheet({
       setAddress(found.address);
       if (!nameTouched.current || !name.trim()) {
         const generic = /(동|구|시|읍|면|리)$/.test(found.name) || found.name.length <= 2;
-        setName(generic ? `${found.name} 근처` : found.name);
+        setName(generic ? tr(`${found.name} 근처`, `Near ${found.name}`) : found.name);
       }
       if (mode === 'stash') setRegion((prev) => prev || regionFromAddress(found.address));
     } else if (!nameTouched.current) {
-      setName('지도에서 고른 장소');
+      setName(tr('지도에서 고른 장소', 'Place picked on map'));
     }
   };
 
@@ -510,7 +510,7 @@ export function MapPickerSheet({
       onSaved({ name: finalName, day });
       onClose();
     } catch (error) {
-      toast.show(error instanceof Error ? error.message : '저장하지 못했어요.', 'error');
+      toast.show(error instanceof Error ? error.message : tr('저장하지 못했어요.', "Couldn't save."), 'error');
     } finally {
       setSaving(false);
     }
@@ -614,11 +614,11 @@ export function MapPickerSheet({
     <Sheet
       open={open}
       onClose={onClose}
-      title={mode === 'plan' ? '지도에서 장소 추가' : '지도에서 보관함에 담기'}
+      title={mode === 'plan' ? tr('지도에서 장소 추가', 'Add a place on the map') : tr('지도에서 보관함에 담기', 'Save to the stash from the map')}
       subtitle={
         mode === 'plan'
-          ? '지도에서 장소를 찾거나 핀을 찍어 추가하세요 · 상호가 없으면 📝 메모 핀 · 지도 높이는 핸들로 조절해요.'
-          : '＋ 담기로 담고, 장소명을 누르면 설명을 볼 수 있어요 · 지도는 탭해서 핀만 찍으면 돼요.'
+          ? tr('지도에서 장소를 찾거나 핀을 찍어 추가하세요 · 상호가 없으면 📝 메모 핀 · 지도 높이는 핸들로 조절해요.', 'Search the map or drop a pin · no shop name? use a 📝 memo pin · drag the handle to resize the map.')
+          : tr('＋ 담기로 담고, 장소명을 누르면 설명을 볼 수 있어요 · 지도는 탭해서 핀만 찍으면 돼요.', 'Tap ＋ to save, tap a name to see details · tap the map to drop a pin.')
       }
       escapeDisabled={Boolean(detailSuggestion)}
       footer={
@@ -636,11 +636,11 @@ export function MapPickerSheet({
               : mode === 'plan'
                 ? pinMode === 'memo'
                   ? tr(`Day ${day} ${time || '시간 미정'}에 메모 핀 남기기`, `Drop a memo pin on Day ${day}`)
-                  : tr(`Day ${day} ${time || '시간 미정'} 일정에 추가`, `Add to Day ${day} ${time || 'TBD'}`)
+                  : tr(`Day ${day} ${time || '시간 미정'} 일정에 추가`, `Add to Day ${day}${time ? ` at ${time}` : ' (time TBD)'}`)
                 : tr('이 위치 담기', 'Save this spot')}
           </button>
           <p className="text-center text-[10.5px] text-ink-faint">
-            {pick ? `${pick.lat.toFixed(5)}, ${pick.lng.toFixed(5)}` : '아직 위치를 고르지 않았어요'} ·
+            {pick ? `${pick.lat.toFixed(5)}, ${pick.lng.toFixed(5)}` : tr('아직 위치를 고르지 않았어요', 'No location picked yet')} ·
             {/* 지도 제공자는 실제로 그려진 지도(activeMap)를 따른다 — 해외에서 구글맵이 실패해
                 기본 지도(OSM)로 폴백했는데 '© Google'로 적히던 표기 불일치(v22.6). */}
             {(activeMap ?? mapChoice) === 'google'
@@ -688,7 +688,7 @@ export function MapPickerSheet({
             }
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            aria-label="지도 장소 검색"
+            aria-label={tr('지도 장소 검색', 'Search places on the map')}
             data-testid="map-picker-search"
             autoComplete="off"
           />
@@ -697,7 +697,7 @@ export function MapPickerSheet({
               type="button"
               onClick={() => setQuery('')}
               className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-ink-faint"
-              aria-label="검색어 지우기"
+              aria-label={tr('검색어 지우기', 'Clear the search')}
             >
               <X size={14} />
             </button>
@@ -766,7 +766,7 @@ export function MapPickerSheet({
                     </span>
                     {mode === 'plan' && (
                       <span className="shrink-0 rounded-md bg-subtle px-1.5 py-0.5 text-[9px] font-bold text-ink-faint dark:bg-white/10">
-                        {row.source === 'local' ? '추천' : row.source === 'kakao' ? '카카오' : row.source === 'photon' ? 'Photon' : row.source === 'wikidata' ? 'Wikidata' : 'OSM'}
+                        {row.source === 'local' ? tr('추천', 'Suggested') : row.source === 'kakao' ? tr('카카오', 'Kakao') : row.source === 'photon' ? 'Photon' : row.source === 'wikidata' ? 'Wikidata' : 'OSM'}
                       </span>
                     )}
                   </button>
@@ -894,7 +894,7 @@ export function MapPickerSheet({
             draggable
             fit="none"
             height={mapHeight}
-            label="장소를 고르는 지도"
+            label={tr('장소를 고르는 지도', 'Map to pick a place')}
             className="border border-[#E9EDF2]"
             overseas={overseas}
             onProvider={setActiveMap}
@@ -935,10 +935,10 @@ export function MapPickerSheet({
           <p className="min-w-0 truncate text-[11px] text-ink-mute">
             {pick ? (
               <>
-                <strong className="text-ink">선택 위치</strong> · {geoLoading ? '주소 확인 중…' : address || '지도 핀'}
+                <strong className="text-ink">{tr('선택 위치', 'Picked spot')}</strong> · {geoLoading ? tr('주소 확인 중…', 'Finding the address…') : address || tr('지도 핀', 'Map pin')}
               </>
             ) : (
-              '지도를 탭하면 그 위치에 핀이 꽂혀요'
+              tr('지도를 탭하면 그 위치에 핀이 꽂혀요', 'Tap the map to drop a pin there')
             )}
           </p>
           <button
@@ -947,13 +947,13 @@ export function MapPickerSheet({
             className="shrink-0 rounded-lg bg-brand px-2.5 py-1.5 text-[10.5px] font-bold text-white"
             data-testid="map-picker-center"
           >
-            지도 가운데 선택
+            {tr('지도 가운데 선택', 'Pick the map center')}
           </button>
         </div>
 
         <div data-testid="map-picker-nearby">
           <p className="mb-1.5 flex items-center gap-1 text-[11px] font-bold text-ink-mute">
-            <Sparkles size={11} className="text-brand" /> 주변 추천 스팟
+            <Sparkles size={11} className="text-brand" /> {tr('주변 추천 스팟', 'Suggested nearby')}
           </p>
           {nearby.length > 0 ? (
             <div className="no-scrollbar flex gap-1.5 overflow-x-auto pb-1">
@@ -1010,20 +1010,20 @@ export function MapPickerSheet({
               <div className="flex flex-wrap gap-1.5">
                 {MEMO_PRESETS.map((preset) => (
                   <button
-                    key={preset.label}
+                    key={preset.ko}
                     type="button"
                     onClick={() => {
                       nameTouched.current = true;
-                      setName(preset.label);
+                      setName(tr(preset.ko, preset.en));
                     }}
                     className={`rounded-full border px-2.5 py-1.5 text-[11px] font-semibold ${
-                      name === preset.label
+                      name === tr(preset.ko, preset.en)
                         ? 'border-[#DDD6FE] bg-[#F5F3FF] text-[#6D28D9]'
                         : 'border-[#E5E8EB] bg-white text-ink-soft'
                     }`}
                     data-testid="memo-preset"
                   >
-                    {preset.emoji} {preset.label}
+                    {preset.emoji} {tr(preset.ko, preset.en)}
                   </button>
                 ))}
               </div>
@@ -1090,7 +1090,7 @@ export function MapPickerSheet({
                           active ? 'bg-ink text-white shadow-sm' : 'bg-[#F2F4F6] text-ink-soft'
                         }`}
                       >
-                        {meta.emoji} {meta.label}
+                        {meta.emoji} {categoryLabel(key)}
                       </button>
                     );
                   })}
@@ -1123,8 +1123,8 @@ export function MapPickerSheet({
               </div>
               <div>
                 <div className="label flex items-baseline gap-1">
-                  <label htmlFor="map-picker-time">시간</label>
-                  <span className="font-normal text-ink-faint">(선택)</span>
+                        <label htmlFor="map-picker-time">{tr('시간', 'Time')}</label>
+                  <span className="font-normal text-ink-faint">({tr('선택', 'optional')})</span>
                 </div>
                 {time ? (
                   <>
@@ -1142,7 +1142,7 @@ export function MapPickerSheet({
                       className="mt-1 text-[10.5px] font-semibold text-ink-faint underline decoration-dotted"
                       data-testid="map-picker-time-toggle"
                     >
-                      시간 미정으로 두기
+                      {tr('시간 미정으로 두기', 'Leave the time open')}
                     </button>
                   </>
                 ) : (
@@ -1160,12 +1160,12 @@ export function MapPickerSheet({
           ) : showDetails ? (
             <div>
               <label className="label" htmlFor="map-picker-region">
-                지역
+                {tr('지역', 'Area')}
               </label>
               <input
                 id="map-picker-region"
                 className="input"
-                placeholder="예: 성수동, 오사카"
+                placeholder={tr('예: 성수동, 오사카', 'e.g. Seongsu, Osaka')}
                 value={region}
                 onChange={(e) => setRegion(e.target.value)}
                 data-testid="map-picker-region"
@@ -1248,7 +1248,7 @@ export function MapPickerSheet({
                   detailSuggestion.source === 'local'
                     ? tr('추천', 'Suggested')
                     : detailSuggestion.source === 'kakao'
-                      ? '카카오'
+                      ? tr('카카오', 'Kakao')
                       : detailSuggestion.source === 'photon'
                         ? 'Photon'
                         : detailSuggestion.source === 'wikidata'
