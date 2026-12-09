@@ -62,7 +62,8 @@
     "verify:v239": "node scripts/v239-check.mjs",
     "verify:v239:live": "node scripts/v239-live-check.mjs",
     "verify:v2310:unit": "node_modules/.bin/esbuild scripts/v2310-unit-entry.ts --bundle --format=esm --platform=node --outfile=qa-results/v2310-unit.mjs --define:import.meta.env='{\"BASE_URL\":\"/\",\"PROD\":false,\"VITE_SUPABASE_URL\":\"\",\"VITE_SUPABASE_ANON_KEY\":\"\",\"VITE_GOOGLE_MAPS_API_KEY\":\"\",\"VITE_KAKAO_MAPS_API_KEY\":\"\",\"VITE_SOCIAL_LOGIN_ENABLED\":\"\"}' && node qa-results/v2310-unit.mjs qa-results/v2310-unit.json",
-    "verify:v2310": "node scripts/v2310-check.mjs"
+    "verify:v2310": "node scripts/v2310-check.mjs",
+    "verify:v2310:live": "node scripts/v2310-live-check.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.6.3",
