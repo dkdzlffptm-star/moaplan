@@ -193,13 +193,18 @@ async function main() {
     const homeDeadline = Date.now() + 45000;
     while (Date.now() < homeDeadline && (await count(page, 'home-new-plan')) === 0) await wait(page, 900);
 
-    // L1. 새 게스트의 기본 이름 — 프로필 설정 창(또는 마이페이지)에서 Guest####
+    // L1. 새 게스트의 기본 이름 — 마이페이지 프로필에서 Guest#### (v23.10 수정값의 실서버 확인)
     await wait(page, 600);
-    const setupText = await sheetText(page);
-    const setupBody = await body(page);
-    const guestName = (setupBody.match(/Guest\d{4}/) ?? [''])[0] || (setupText.match(/Guest\d{4}/) ?? [''])[0];
-    rec('L1 게스트 이름', '새 게스트 기본 이름이 Guest####', /^Guest\d{4}$/.test(guestName), guestName || setupBody.slice(0, 120));
-    rec('L1 게스트 이름', '게스트 기본 이름에 한글 없음(게스트#### 아님)', !/게스트\d{4}/.test(setupBody + setupText), (setupBody.match(/게스트\d{4}/) ?? [''])[0]);
+    await skipOverlays(page);
+    await page.goto(`${BASE}/#/me`, { waitUntil: 'domcontentloaded' });
+    await wait(page, 2600);
+    const meText = await body(page);
+    const guestName = (meText.match(/Guest\d{4}/) ?? [''])[0];
+    rec('L1 게스트 이름', '새 게스트 기본 이름이 Guest####', /^Guest\d{4}$/.test(guestName), guestName || meText.slice(0, 120));
+    rec('L1 게스트 이름', '게스트 기본 이름에 한글 없음(게스트#### 아님)', !/게스트\d{4}/.test(meText), (meText.match(/게스트\d{4}/) ?? [''])[0]);
+    await page.screenshot({ path: path.join(ROOT, 'v2311_live_00_guest_name.png') });
+    await page.goto(`${BASE}/#/`, { waitUntil: 'domcontentloaded' });
+    await wait(page, 2400);
     await skipOverlays(page);
     rec('L0 접속', '게스트 로그인·홈 도착', (await count(page, 'home-new-plan')) === 1, '');
 
