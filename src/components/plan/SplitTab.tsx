@@ -135,7 +135,10 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
       return;
     }
     const lines = pendingTransfers.map((t) => `· ${t.from_name} → ${t.to_name} ${won(t.amount)}`);
-    const text = `[${plan.title}] 미정산 ${pendingTransfers.length}건 · ${won(pendingAmount)}\n${lines.join('\n')}`;
+    const text = tr(
+      `[${plan.title}] 미정산 ${pendingTransfers.length}건 · ${won(pendingAmount)}\n${lines.join('\n')}`,
+      `[${plan.title}] ${pendingTransfers.length} pending · ${won(pendingAmount)}\n${lines.join('\n')}`,
+    );
     const ok = await copyText(text);
     toast.show(
       ok ? tr('미정산 명단을 복사했어요. 총무가 카톡에 붙여넣을 수 있어요.', 'Pending transfers copied for the treasurer.') : tr('복사에 실패했어요.', 'Copy failed.'),

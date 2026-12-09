@@ -6,7 +6,10 @@ import { dayCount, formatShort } from '../../lib/date';
 import { weekdayKo } from '../../lib/geo';
 import { timeText } from '../../lib/itemOrder';
 import { useToast } from '../ui/Toast';
-import { useTranslate } from '../../lib/i18n';
+import { getLang, useTranslate } from '../../lib/i18n';
+
+/** 한글 요일 → 영문 약어(인쇄물 Day 머리글) */
+const EN_DAY: Record<string, string> = { 일: 'Sun', 월: 'Mon', 화: 'Tue', 수: 'Wed', 목: 'Thu', 금: 'Fri', 토: 'Sat' };
 
 export function PrintSummarySheet({
   open,
@@ -26,19 +29,19 @@ export function PrintSummarySheet({
   const days = dayCount(plan.start_date, plan.end_date);
 
   const summaryText = () => {
-    const lines = [`[모아플랜] ${plan.title} (${plan.start_date})`];
+    const lines = [tr(`[모아플랜] ${plan.title} (${plan.start_date})`, `[MoaPlan] ${plan.title} (${plan.start_date})`)];
     (plan.flights ?? []).forEach((fl) => lines.push(`[${fl.leg}] ${fl.code} ${fl.dep_airport} ${fl.dep_time} → ${fl.arr_airport} ${fl.arr_time}`));
     for (let d = 1; d <= days; d += 1) {
       lines.push(`\nDay ${d}:`);
       items
         .filter((it) => it.day_index === d)
         .sort((a, b) => a.sort_order - b.sort_order)
-        .forEach((it, idx) => lines.push(` ${idx + 1}. ${it.time ? it.time : '시간 미정'} ${it.title}`));
+        .forEach((it, idx) => lines.push(` ${idx + 1}. ${it.time ? it.time : tr('시간 미정', 'Time TBD')} ${it.title}`));
     }
     if ((plan.pinned_info ?? []).length > 0) {
-      lines.push(`\n고정 정보: ${plan.pinned_info.map((p) => `${p.label}(${p.value})`).join(' · ')}`);
+      lines.push(tr(`\n고정 정보: `, `\nPinned info: `) + plan.pinned_info.map((p) => `${p.label}(${p.value})`).join(' · '));
     }
-    lines.push(`\n예산 ${won(plan.budget_krw || 0)} · 누적 지출 ${won(totalSpent)}`);
+    lines.push(tr(`\n예산 ${won(plan.budget_krw || 0)} · 누적 지출 ${won(totalSpent)}`, `\nBudget ${won(plan.budget_krw || 0)} · spent ${won(totalSpent)}`));
     return lines.join('\n');
   };
 
@@ -89,10 +92,10 @@ export function PrintSummarySheet({
               return (
                 <div key={d}>
                   <p className="mb-1.5 rounded-lg bg-[#F2F4F6] px-2.5 py-1 text-[11px] font-bold text-ink">
-                    Day {d} {wd ? `(${wd})` : ''} · {formatShort(plan.start_date ? addDayLabel(plan.start_date, d - 1) : '')}
+                    Day {d} {wd ? `(${getLang() === 'en' ? EN_DAY[wd] ?? wd : wd})` : ''} · {formatShort(plan.start_date ? addDayLabel(plan.start_date, d - 1) : '')}
                   </p>
                   <div className="space-y-1 pl-1">
-                    {list.length === 0 && <p className="text-[11px] text-ink-faint">일정 없음</p>}
+                    {list.length === 0 && <p className="text-[11px] text-ink-faint">{tr('일정 없음', 'No stops')}</p>}
                     {list.map((it, idx) => (
                       <p key={it.id} className="text-[11.5px] text-ink-soft">
                         <strong>
@@ -123,10 +126,10 @@ export function PrintSummarySheet({
             }}
             className="btn-ghost py-2.5 text-[12px]"
           >
-            <Copy size={14} /> 텍스트 요약 복사
+            <Copy size={14} /> {tr('텍스트 요약 복사', 'Copy text summary')}
           </button>
           <button type="button" onClick={() => window.print()} className="flex items-center justify-center gap-1.5 rounded-xl bg-brand py-2.5 text-[12px] font-bold text-white">
-            <Printer size={14} /> 인쇄 / PDF 저장
+            <Printer size={14} /> {tr('인쇄 / PDF 저장', 'Print / save PDF')}
           </button>
         </div>
       </div>

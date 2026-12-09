@@ -214,7 +214,7 @@ function SortableItem({
           <button
             type="button"
             className="drag-handle -ml-1.5 rounded-md p-1.5 text-ink-faint active:bg-[#F2F4F6]"
-            aria-label={`${item.title} 순서 변경 핸들`}
+            aria-label={tr(`${item.title} 순서 변경 핸들`, `Reorder handle for ${item.title}`)}
             {...attributes}
             {...listeners}
           >
@@ -266,7 +266,7 @@ function SortableItem({
               type="button"
               onClick={() => actions.onOpenVoucher(item)}
               className="chip border border-purple-200 bg-purple-50 text-[10px] text-purple-700"
-              aria-label={`${item.title} 바우처 보기`}
+              aria-label={tr(`${item.title} 바우처 보기`, `View the voucher for ${item.title}`)}
             >
               <Ticket size={10} /> {t('timeline.voucher')}
             </button>
@@ -287,7 +287,7 @@ function SortableItem({
               type="button"
               onClick={() => actions.onLike(item)}
               className="flex min-h-[44px] min-w-[44px] items-center justify-center gap-0.5 rounded-lg text-[11px] font-semibold text-ink-soft active:bg-[#F7F8FA]"
-              aria-label={`${item.title} 좋아요`}
+              aria-label={tr(`${item.title} 좋아요`, `Like ${item.title}`)}
               data-testid="item-like"
             >
               <Heart size={12} /> {item.likes}
@@ -296,7 +296,7 @@ function SortableItem({
               type="button"
               onClick={() => onEdit(item)}
               className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-md text-ink-faint active:bg-[#F2F4F6]"
-              aria-label={`${item.title} 수정`}
+              aria-label={tr(`${item.title} 수정`, `Edit ${item.title}`)}
               data-testid="item-edit"
             >
               <Pencil size={13} />
@@ -306,7 +306,7 @@ function SortableItem({
               type="button"
               onClick={() => onDelete(item)}
               className="-mr-1 ml-0.5 flex min-h-[40px] min-w-[40px] items-center justify-center rounded-md border-l border-[#F2F4F6] pl-1 text-ink-faint active:bg-[#FFF1F2] active:text-[#D14343]"
-              aria-label={`${item.title} 삭제`}
+              aria-label={tr(`${item.title} 삭제`, `Delete ${item.title}`)}
               data-testid="timeline-item-delete"
             >
               <Trash2 size={13} />
