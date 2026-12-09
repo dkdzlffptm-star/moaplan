@@ -283,6 +283,8 @@ async function main() {
     rec('B7 보관함', 'EN 지역 칩 Seoul Seongdong-gu', (await chip('Seoul Seongdong-gu').count()) > 0, '');
     rec('B7 보관함', 'EN 지역 칩 Other(기타)', (await chip('Other').count()) > 0, '');
     let stashBody = await bodyText(page);
+    rec('B7 보관함', '카드의 지역 배지도 영문', /Osaka/.test(await bodyText(page)) && !/서울 성동구/.test((await bodyText(page)).split('Stash map')[0] ?? ''), '');
+    rec('B7 보관함', '담은 사람 표기가 me', /added by me/.test(await bodyText(page)) && !/added by 나/.test(await bodyText(page)), (await bodyText(page)).match(/added by [^\n]{0,6}/)?.[0] ?? '');
     rec('B7 보관함', '칩 줄에 한글 지역명 없음', !/오사카 맛집/.test((await page.locator('header').innerText().catch(() => '')).split('Osaka')[1] ?? ''), '');
     await chip('Osaka').click().catch(() => undefined);
     await wait(page, 800);

@@ -655,7 +655,7 @@ export function StashScreen({
                 </button>
                 <div className="min-w-0 flex-1">
                   <div className="mb-1 flex flex-wrap items-center gap-1.5">
-                    <span className="rounded bg-ink px-1.5 py-0.5 text-[9.5px] font-bold text-white">{s.region}</span>
+                    <span className="rounded bg-ink px-1.5 py-0.5 text-[9.5px] font-bold text-white">{regionDisplayLabel(s.region)}</span>
                     <span className={`chip ${meta.badge} text-[10px]`}>{categoryLabel(s.category)}</span>
                     {typeof s.lat === 'number' && (
                       <span className="chip bg-brand-50 text-[9.5px] font-bold text-brand">
@@ -663,7 +663,8 @@ export function StashScreen({
                       </span>
                     )}
                     <span className="truncate text-[9.5px] text-ink-faint">
-                      {tr('{who}님이 던짐', 'added by {who}', { who: s.added_by })} · {tr(s.source, STASH_SOURCE_EN[s.source] ?? s.source)}
+                      {tr('{who}님이 던짐', 'added by {who}', { who: s.added_by === '나' ? tr('나', 'me') : s.added_by })} ·{' '}
+                      {tr(s.source, STASH_SOURCE_EN[s.source] ?? s.source)}
                     </span>
                     <button
                       type="button"
