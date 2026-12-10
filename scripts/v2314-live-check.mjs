@@ -168,8 +168,19 @@ async function guestLogin(browser, lang = 'ko') {
   await skipOverlays(page);
   return { context, page };
 }
-async function uidOf(token, env) {
-  const me = await rest(token, env, 'rpc/get_me', { method: 'POST', body: {} }).catch(() => ({ status: 0, data: null }));
+/** 게스트 uid — 액세스 토큰(JWT)의 sub 클레임을 읽는다(get_me 는 익명 계정에서 빈 값을 준다). */
+function uidFromToken(token) {
+  try {
+    const payload = JSON.parse(Buffer.from(String(token).split('.')[1] ?? '', 'base64url').toString('utf8'));
+    return payload?.sub ?? null;
+  } catch {
+    return null;
+  }
+}
+async function uidOf(token) {
+  const fromJwt = uidFromToken(token);
+  if (fromJwt) return fromJwt;
+  const me = await rest(token, readEnv(), 'rpc/get_me', { method: 'POST', body: {} }).catch(() => ({ status: 0, data: null }));
   return me.data?.id ?? me.data?.[0]?.id ?? null;
 }
 
@@ -201,7 +212,7 @@ async function main() {
     const pageA = a.page;
     rec('L0 접속', '게스트 로그인·홈 도착', (await count(pageA, 'home-new-plan')) > 0, '');
     const tokenA = await accessToken(pageA);
-    const uidA = await uidOf(tokenA, env);
+    const uidA = await uidOf(tokenA);
     rec('L0 계정', '게스트 A 세션·uid', Boolean(tokenA && uidA), `${String(tokenA).slice(0, 10)}… / ${uidA}`);
 
     await pageA.goto(`${BASE}/#/me`, { waitUntil: 'domcontentloaded' });
@@ -259,7 +270,7 @@ async function main() {
     ctxB = b.context;
     const pageB = b.page;
     const tokenB = await accessToken(pageB);
-    const uidB = await uidOf(tokenB, env);
+    const uidB = await uidOf(tokenB);
     rec('L1 참여자', '게스트 B 세션·uid', Boolean(tokenB && uidB) && uidB !== uidA, String(uidB));
     const bBefore = await rest(tokenB, env, `plans?select=id&id=eq.${planId}`);
     rec('L1 참여자', '참여 전에는 B 가 일정을 못 본다(RLS)', bBefore.status === 200 && (bBefore.data ?? []).length === 0, `${bBefore.status} ${JSON.stringify(bBefore.data)}`);
@@ -285,7 +296,7 @@ async function main() {
     rec('L1 추방', 'RPC remove_plan_member 성공', remove.status === 200 && Boolean(remove.data?.removed), `${remove.status} ${JSON.stringify(remove.data)}`);
 
     const membersAfter = await rest(tokenA, env, `plan_members?select=id,user_id,name&plan_id=eq.${planId}`);
-    rec('L1 추방', '추방자 참여자 행이 사라짐', (membersAfter.data ?? []).every((m) => m.user_id !== uidB), JSON.stringify(membersAfter.data));
+    rec('L1 추방', '추방자 참여자 행이 사라짐', Array.isArray(membersAfter.data) && membersAfter.data.every((m) => m.user_id !== uidB), JSON.stringify(membersAfter.data));
     const expsAfter = await rest(tokenA, env, `expenses?select=id,title,payer_id,participant_ids,amount&plan_id=eq.${planId}&order=title.asc`);
     const rows = Array.isArray(expsAfter.data) ? expsAfter.data : [];
     rec('L1 추방', '추방자가 결제한 지출은 정리(설계 동작)', rows.every((e) => e.payer_id !== bMemberId), JSON.stringify(rows.map((e) => `${e.title}:${e.payer_id}`)));

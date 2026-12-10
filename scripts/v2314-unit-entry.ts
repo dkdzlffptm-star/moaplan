@@ -370,7 +370,20 @@ async function x01() {
     rec(C, '이름만 참여자 삭제 뒤 정산 불변식', invariants(exps, left).clean, '');
   }
 
-  /* 12) 동명이인 두 사람 — 한 명 추방해도 다른 사람 지출·표는 그대로 */
+  /* 12) 서버 투표 RPC — 표 기록과 득표수를 한 번의 쓰기로 함께 맞춘다 */
+  {
+    const sql = readFileSync(path.join(process.cwd(), 'supabase/migrations/2026-12-10-v2314-cast-poll-vote-tally.sql'), 'utf8');
+    rec(C, '투표 RPC — 득표수(votes)를 함께 갱신', /jsonb_set\(\s*opt,\s*'\{votes\}'/.test(sql), '');
+    rec(C, '투표 RPC — 이전 표의 선택지는 1 되돌림', /v_old_ids \? /.test(sql) && /- case when \(v_old_ids/.test(sql), '');
+    rec(C, '투표 RPC — 새 선택은 1 올림', /\+ case when \(v_new_ids/.test(sql), '');
+    rec(C, '투표 RPC — 0 아래로 내리지 않음', /greatest\(\s*0,/.test(sql), '');
+    rec(C, '투표 RPC — 단일 선택은 1개로 제한', /jsonb_build_array\(v_new_ids ->> 0\)/.test(sql), '');
+    rec(C, '투표 RPC — 실제 선택지만 받는다', /where coalesce\(p_option_ids, '\[\]'::jsonb\) \? \(opt ->> 'id'\)/.test(sql), '');
+    rec(C, '투표 RPC — 표 기록도 같은 쓰기에서 교체', /'{ballots}', v_ballots/.test(sql), '');
+    rec(C, '투표 RPC — 실행 권한 유지', /grant execute on function public\.cast_poll_vote\(uuid, text, jsonb, text, text\) to authenticated/.test(sql), '');
+  }
+
+  /* 13) 동명이인 두 사람 — 한 명 추방해도 다른 사람 지출·표는 그대로 */
   {
     const twins = [memberOf('a1', '민수'), memberOf('a2', '민수'), memberOf('a3', '나')];
     const exp = expenseOf({ payer_id: 'a2', amount: 20000, participant_ids: ['a1', 'a2', 'a3'] });
