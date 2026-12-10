@@ -74,3 +74,6 @@ v230_0[0-9]_*.png
 !v230_02_place_map.png
 !v230_03_driver.png
 !v230_07_offline_pack.png
+
+# QA 하네스 임시 파일
+tmp/

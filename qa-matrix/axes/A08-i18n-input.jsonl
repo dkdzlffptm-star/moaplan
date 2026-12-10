@@ -1,0 +1,759 @@
+{"id":"A08-0001","axis":"A08","family":"i18n.key","title":"문구 app.name (ko)","params":{"key":"app.name","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0002","axis":"A08","family":"i18n.key","title":"문구 app.name (en)","params":{"key":"app.name","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0003","axis":"A08","family":"i18n.key","title":"문구 nav.home (ko)","params":{"key":"nav.home","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0004","axis":"A08","family":"i18n.key","title":"문구 nav.home (en)","params":{"key":"nav.home","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0005","axis":"A08","family":"i18n.key","title":"문구 nav.stash (ko)","params":{"key":"nav.stash","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0006","axis":"A08","family":"i18n.key","title":"문구 nav.stash (en)","params":{"key":"nav.stash","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0007","axis":"A08","family":"i18n.key","title":"문구 nav.explore (ko)","params":{"key":"nav.explore","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0008","axis":"A08","family":"i18n.key","title":"문구 nav.explore (en)","params":{"key":"nav.explore","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0009","axis":"A08","family":"i18n.key","title":"문구 nav.me (ko)","params":{"key":"nav.me","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0010","axis":"A08","family":"i18n.key","title":"문구 nav.me (en)","params":{"key":"nav.me","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0011","axis":"A08","family":"i18n.key","title":"문구 nav.label (ko)","params":{"key":"nav.label","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0012","axis":"A08","family":"i18n.key","title":"문구 nav.label (en)","params":{"key":"nav.label","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0013","axis":"A08","family":"i18n.key","title":"문구 login.tagline (ko)","params":{"key":"login.tagline","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0014","axis":"A08","family":"i18n.key","title":"문구 login.tagline (en)","params":{"key":"login.tagline","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0015","axis":"A08","family":"i18n.key","title":"문구 login.tag1 (ko)","params":{"key":"login.tag1","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0016","axis":"A08","family":"i18n.key","title":"문구 login.tag1 (en)","params":{"key":"login.tag1","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0017","axis":"A08","family":"i18n.key","title":"문구 login.tag2 (ko)","params":{"key":"login.tag2","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0018","axis":"A08","family":"i18n.key","title":"문구 login.tag2 (en)","params":{"key":"login.tag2","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0019","axis":"A08","family":"i18n.key","title":"문구 login.tag3 (ko)","params":{"key":"login.tag3","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0020","axis":"A08","family":"i18n.key","title":"문구 login.tag3 (en)","params":{"key":"login.tag3","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0021","axis":"A08","family":"i18n.key","title":"문구 login.browse (ko)","params":{"key":"login.browse","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0022","axis":"A08","family":"i18n.key","title":"문구 login.browse (en)","params":{"key":"login.browse","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0023","axis":"A08","family":"i18n.key","title":"문구 login.browseLoading (ko)","params":{"key":"login.browseLoading","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0024","axis":"A08","family":"i18n.key","title":"문구 login.browseLoading (en)","params":{"key":"login.browseLoading","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0025","axis":"A08","family":"i18n.key","title":"문구 login.browseLoadingHint (ko)","params":{"key":"login.browseLoadingHint","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0026","axis":"A08","family":"i18n.key","title":"문구 login.browseLoadingHint (en)","params":{"key":"login.browseLoadingHint","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0027","axis":"A08","family":"i18n.key","title":"문구 login.browseHint (ko)","params":{"key":"login.browseHint","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0028","axis":"A08","family":"i18n.key","title":"문구 login.browseHint (en)","params":{"key":"login.browseHint","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0029","axis":"A08","family":"i18n.key","title":"문구 login.orAccount (ko)","params":{"key":"login.orAccount","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0030","axis":"A08","family":"i18n.key","title":"문구 login.orAccount (en)","params":{"key":"login.orAccount","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0031","axis":"A08","family":"i18n.key","title":"문구 login.google (ko)","params":{"key":"login.google","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0032","axis":"A08","family":"i18n.key","title":"문구 login.google (en)","params":{"key":"login.google","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0033","axis":"A08","family":"i18n.key","title":"문구 login.kakao (ko)","params":{"key":"login.kakao","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0034","axis":"A08","family":"i18n.key","title":"문구 login.kakao (en)","params":{"key":"login.kakao","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0035","axis":"A08","family":"i18n.key","title":"문구 login.apple (ko)","params":{"key":"login.apple","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0036","axis":"A08","family":"i18n.key","title":"문구 login.apple (en)","params":{"key":"login.apple","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0037","axis":"A08","family":"i18n.key","title":"문구 login.soon (ko)","params":{"key":"login.soon","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0038","axis":"A08","family":"i18n.key","title":"문구 login.soon (en)","params":{"key":"login.soon","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0039","axis":"A08","family":"i18n.key","title":"문구 login.demoNote (ko)","params":{"key":"login.demoNote","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0040","axis":"A08","family":"i18n.key","title":"문구 login.demoNote (en)","params":{"key":"login.demoNote","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0041","axis":"A08","family":"i18n.key","title":"문구 login.liveNote (ko)","params":{"key":"login.liveNote","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0042","axis":"A08","family":"i18n.key","title":"문구 login.liveNote (en)","params":{"key":"login.liveNote","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0043","axis":"A08","family":"i18n.key","title":"문구 login.liveNoteNoSocial (ko)","params":{"key":"login.liveNoteNoSocial","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0044","axis":"A08","family":"i18n.key","title":"문구 login.liveNoteNoSocial (en)","params":{"key":"login.liveNoteNoSocial","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0045","axis":"A08","family":"i18n.key","title":"문구 login.demoBadge (ko)","params":{"key":"login.demoBadge","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0046","axis":"A08","family":"i18n.key","title":"문구 login.demoBadge (en)","params":{"key":"login.demoBadge","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0047","axis":"A08","family":"i18n.key","title":"문구 login.agreePrefix (ko)","params":{"key":"login.agreePrefix","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0048","axis":"A08","family":"i18n.key","title":"문구 login.agreePrefix (en)","params":{"key":"login.agreePrefix","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0049","axis":"A08","family":"i18n.key","title":"문구 login.terms (ko)","params":{"key":"login.terms","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0050","axis":"A08","family":"i18n.key","title":"문구 login.terms (en)","params":{"key":"login.terms","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0051","axis":"A08","family":"i18n.key","title":"문구 login.and (ko)","params":{"key":"login.and","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0052","axis":"A08","family":"i18n.key","title":"문구 login.and (en)","params":{"key":"login.and","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0053","axis":"A08","family":"i18n.key","title":"문구 login.privacy (ko)","params":{"key":"login.privacy","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0054","axis":"A08","family":"i18n.key","title":"문구 login.privacy (en)","params":{"key":"login.privacy","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0055","axis":"A08","family":"i18n.key","title":"문구 login.agreeSuffix (ko)","params":{"key":"login.agreeSuffix","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0056","axis":"A08","family":"i18n.key","title":"문구 login.agreeSuffix (en)","params":{"key":"login.agreeSuffix","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0057","axis":"A08","family":"i18n.key","title":"문구 login.fail (ko)","params":{"key":"login.fail","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0058","axis":"A08","family":"i18n.key","title":"문구 login.fail (en)","params":{"key":"login.fail","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0059","axis":"A08","family":"i18n.key","title":"문구 login.browseFail (ko)","params":{"key":"login.browseFail","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0060","axis":"A08","family":"i18n.key","title":"문구 login.browseFail (en)","params":{"key":"login.browseFail","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0061","axis":"A08","family":"i18n.key","title":"문구 home.greetingGuest (ko)","params":{"key":"home.greetingGuest","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0062","axis":"A08","family":"i18n.key","title":"문구 home.greetingGuest (en)","params":{"key":"home.greetingGuest","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0063","axis":"A08","family":"i18n.key","title":"문구 home.greeting (ko)","params":{"key":"home.greeting","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0064","axis":"A08","family":"i18n.key","title":"문구 home.greeting (en)","params":{"key":"home.greeting","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0065","axis":"A08","family":"i18n.key","title":"문구 home.upcoming (ko)","params":{"key":"home.upcoming","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0066","axis":"A08","family":"i18n.key","title":"문구 home.upcoming (en)","params":{"key":"home.upcoming","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0067","axis":"A08","family":"i18n.key","title":"문구 home.statsPrefix (ko)","params":{"key":"home.statsPrefix","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0068","axis":"A08","family":"i18n.key","title":"문구 home.statsPrefix (en)","params":{"key":"home.statsPrefix","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0069","axis":"A08","family":"i18n.key","title":"문구 home.statsSuffix (ko)","params":{"key":"home.statsSuffix","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0070","axis":"A08","family":"i18n.key","title":"문구 home.statsSuffix (en)","params":{"key":"home.statsSuffix","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0071","axis":"A08","family":"i18n.key","title":"문구 home.total (ko)","params":{"key":"home.total","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0072","axis":"A08","family":"i18n.key","title":"문구 home.total (en)","params":{"key":"home.total","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0073","axis":"A08","family":"i18n.key","title":"문구 home.unitPlans (ko)","params":{"key":"home.unitPlans","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0074","axis":"A08","family":"i18n.key","title":"문구 home.unitPlans (en)","params":{"key":"home.unitPlans","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0075","axis":"A08","family":"i18n.key","title":"문구 home.guideTitle (ko)","params":{"key":"home.guideTitle","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0076","axis":"A08","family":"i18n.key","title":"문구 home.guideTitle (en)","params":{"key":"home.guideTitle","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0077","axis":"A08","family":"i18n.key","title":"문구 home.guideTitleShared (ko)","params":{"key":"home.guideTitleShared","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0078","axis":"A08","family":"i18n.key","title":"문구 home.guideTitleShared (en)","params":{"key":"home.guideTitleShared","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0079","axis":"A08","family":"i18n.key","title":"문구 home.sharedBadge (ko)","params":{"key":"home.sharedBadge","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0080","axis":"A08","family":"i18n.key","title":"문구 home.sharedBadge (en)","params":{"key":"home.sharedBadge","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0081","axis":"A08","family":"i18n.key","title":"문구 home.guideSub (ko)","params":{"key":"home.guideSub","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0082","axis":"A08","family":"i18n.key","title":"문구 home.guideSub (en)","params":{"key":"home.guideSub","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0083","axis":"A08","family":"i18n.key","title":"문구 home.guideStep1 (ko)","params":{"key":"home.guideStep1","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0084","axis":"A08","family":"i18n.key","title":"문구 home.guideStep1 (en)","params":{"key":"home.guideStep1","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0085","axis":"A08","family":"i18n.key","title":"문구 home.guideStep2 (ko)","params":{"key":"home.guideStep2","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0086","axis":"A08","family":"i18n.key","title":"문구 home.guideStep2 (en)","params":{"key":"home.guideStep2","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0087","axis":"A08","family":"i18n.key","title":"문구 home.guideStep3 (ko)","params":{"key":"home.guideStep3","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0088","axis":"A08","family":"i18n.key","title":"문구 home.guideStep3 (en)","params":{"key":"home.guideStep3","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0089","axis":"A08","family":"i18n.key","title":"문구 home.guideOpen (ko)","params":{"key":"home.guideOpen","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0090","axis":"A08","family":"i18n.key","title":"문구 home.guideOpen (en)","params":{"key":"home.guideOpen","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0091","axis":"A08","family":"i18n.key","title":"문구 home.guideDone (ko)","params":{"key":"home.guideDone","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0092","axis":"A08","family":"i18n.key","title":"문구 home.guideDone (en)","params":{"key":"home.guideDone","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0093","axis":"A08","family":"i18n.key","title":"문구 home.guideClose (ko)","params":{"key":"home.guideClose","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0094","axis":"A08","family":"i18n.key","title":"문구 home.guideClose (en)","params":{"key":"home.guideClose","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0095","axis":"A08","family":"i18n.key","title":"문구 home.guideSharedLine (ko)","params":{"key":"home.guideSharedLine","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0096","axis":"A08","family":"i18n.key","title":"문구 home.guideSharedLine (en)","params":{"key":"home.guideSharedLine","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0097","axis":"A08","family":"i18n.key","title":"문구 home.aiTitle (ko)","params":{"key":"home.aiTitle","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0098","axis":"A08","family":"i18n.key","title":"문구 home.aiTitle (en)","params":{"key":"home.aiTitle","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0099","axis":"A08","family":"i18n.key","title":"문구 home.aiDesc (ko)","params":{"key":"home.aiDesc","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0100","axis":"A08","family":"i18n.key","title":"문구 home.aiDesc (en)","params":{"key":"home.aiDesc","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0101","axis":"A08","family":"i18n.key","title":"문구 home.stashTitle (ko)","params":{"key":"home.stashTitle","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0102","axis":"A08","family":"i18n.key","title":"문구 home.stashTitle (en)","params":{"key":"home.stashTitle","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0103","axis":"A08","family":"i18n.key","title":"문구 home.stashSub (ko)","params":{"key":"home.stashSub","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0104","axis":"A08","family":"i18n.key","title":"문구 home.stashSub (en)","params":{"key":"home.stashSub","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0105","axis":"A08","family":"i18n.key","title":"문구 home.stashUnit (ko)","params":{"key":"home.stashUnit","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0106","axis":"A08","family":"i18n.key","title":"문구 home.stashUnit (en)","params":{"key":"home.stashUnit","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0107","axis":"A08","family":"i18n.key","title":"문구 home.filterAll (ko)","params":{"key":"home.filterAll","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0108","axis":"A08","family":"i18n.key","title":"문구 home.filterAll (en)","params":{"key":"home.filterAll","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0109","axis":"A08","family":"i18n.key","title":"문구 home.filterDaily (ko)","params":{"key":"home.filterDaily","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0110","axis":"A08","family":"i18n.key","title":"문구 home.filterDaily (en)","params":{"key":"home.filterDaily","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0111","axis":"A08","family":"i18n.key","title":"문구 home.filterTravel (ko)","params":{"key":"home.filterTravel","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0112","axis":"A08","family":"i18n.key","title":"문구 home.filterTravel (en)","params":{"key":"home.filterTravel","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0113","axis":"A08","family":"i18n.key","title":"문구 home.emptyAll (ko)","params":{"key":"home.emptyAll","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0114","axis":"A08","family":"i18n.key","title":"문구 home.emptyAll (en)","params":{"key":"home.emptyAll","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0115","axis":"A08","family":"i18n.key","title":"문구 home.emptyDaily (ko)","params":{"key":"home.emptyDaily","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0116","axis":"A08","family":"i18n.key","title":"문구 home.emptyDaily (en)","params":{"key":"home.emptyDaily","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0117","axis":"A08","family":"i18n.key","title":"문구 home.emptyTravel (ko)","params":{"key":"home.emptyTravel","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0118","axis":"A08","family":"i18n.key","title":"문구 home.emptyTravel (en)","params":{"key":"home.emptyTravel","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0119","axis":"A08","family":"i18n.key","title":"문구 home.emptyBody1 (ko)","params":{"key":"home.emptyBody1","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0120","axis":"A08","family":"i18n.key","title":"문구 home.emptyBody1 (en)","params":{"key":"home.emptyBody1","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0121","axis":"A08","family":"i18n.key","title":"문구 home.emptyBody2 (ko)","params":{"key":"home.emptyBody2","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0122","axis":"A08","family":"i18n.key","title":"문구 home.emptyBody2 (en)","params":{"key":"home.emptyBody2","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0123","axis":"A08","family":"i18n.key","title":"문구 home.emptyCta (ko)","params":{"key":"home.emptyCta","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0124","axis":"A08","family":"i18n.key","title":"문구 home.emptyCta (en)","params":{"key":"home.emptyCta","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0125","axis":"A08","family":"i18n.key","title":"문구 home.newPlan (ko)","params":{"key":"home.newPlan","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0126","axis":"A08","family":"i18n.key","title":"문구 home.newPlan (en)","params":{"key":"home.newPlan","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0127","axis":"A08","family":"i18n.key","title":"문구 home.footerDemo (ko)","params":{"key":"home.footerDemo","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0128","axis":"A08","family":"i18n.key","title":"문구 home.footerDemo (en)","params":{"key":"home.footerDemo","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0129","axis":"A08","family":"i18n.key","title":"문구 home.footerLive (ko)","params":{"key":"home.footerLive","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0130","axis":"A08","family":"i18n.key","title":"문구 home.footerLive (en)","params":{"key":"home.footerLive","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0131","axis":"A08","family":"i18n.key","title":"문구 home.itemCount (ko)","params":{"key":"home.itemCount","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0132","axis":"A08","family":"i18n.key","title":"문구 home.itemCount (en)","params":{"key":"home.itemCount","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0133","axis":"A08","family":"i18n.key","title":"문구 home.endedTitle (ko)","params":{"key":"home.endedTitle","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0134","axis":"A08","family":"i18n.key","title":"문구 home.endedTitle (en)","params":{"key":"home.endedTitle","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0135","axis":"A08","family":"i18n.key","title":"문구 home.endedExpand (ko)","params":{"key":"home.endedExpand","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0136","axis":"A08","family":"i18n.key","title":"문구 home.endedExpand (en)","params":{"key":"home.endedExpand","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0137","axis":"A08","family":"i18n.key","title":"문구 home.endedCollapse (ko)","params":{"key":"home.endedCollapse","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0138","axis":"A08","family":"i18n.key","title":"문구 home.endedCollapse (en)","params":{"key":"home.endedCollapse","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0139","axis":"A08","family":"i18n.key","title":"문구 home.noUpcomingAll (ko)","params":{"key":"home.noUpcomingAll","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0140","axis":"A08","family":"i18n.key","title":"문구 home.noUpcomingAll (en)","params":{"key":"home.noUpcomingAll","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0141","axis":"A08","family":"i18n.key","title":"문구 home.noUpcomingDaily (ko)","params":{"key":"home.noUpcomingDaily","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0142","axis":"A08","family":"i18n.key","title":"문구 home.noUpcomingDaily (en)","params":{"key":"home.noUpcomingDaily","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0143","axis":"A08","family":"i18n.key","title":"문구 home.noUpcomingTravel (ko)","params":{"key":"home.noUpcomingTravel","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0144","axis":"A08","family":"i18n.key","title":"문구 home.noUpcomingTravel (en)","params":{"key":"home.noUpcomingTravel","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0145","axis":"A08","family":"i18n.key","title":"문구 home.noUpcomingBody (ko)","params":{"key":"home.noUpcomingBody","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0146","axis":"A08","family":"i18n.key","title":"문구 home.noUpcomingBody (en)","params":{"key":"home.noUpcomingBody","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0147","axis":"A08","family":"i18n.key","title":"문구 home.loadFail (ko)","params":{"key":"home.loadFail","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0148","axis":"A08","family":"i18n.key","title":"문구 home.loadFail (en)","params":{"key":"home.loadFail","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0149","axis":"A08","family":"i18n.key","title":"문구 home.proLabel (ko)","params":{"key":"home.proLabel","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0150","axis":"A08","family":"i18n.key","title":"문구 home.proLabel (en)","params":{"key":"home.proLabel","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0151","axis":"A08","family":"i18n.key","title":"문구 home.proUsing (ko)","params":{"key":"home.proUsing","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0152","axis":"A08","family":"i18n.key","title":"문구 home.proUsing (en)","params":{"key":"home.proUsing","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0153","axis":"A08","family":"i18n.key","title":"문구 home.settings (ko)","params":{"key":"home.settings","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0154","axis":"A08","family":"i18n.key","title":"문구 home.settings (en)","params":{"key":"home.settings","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0155","axis":"A08","family":"i18n.key","title":"문구 plan.day (ko)","params":{"key":"plan.day","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0156","axis":"A08","family":"i18n.key","title":"문구 plan.day (en)","params":{"key":"plan.day","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0157","axis":"A08","family":"i18n.key","title":"문구 plan.dday (ko)","params":{"key":"plan.dday","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0158","axis":"A08","family":"i18n.key","title":"문구 plan.dday (en)","params":{"key":"plan.dday","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0159","axis":"A08","family":"i18n.key","title":"문구 plan.today (ko)","params":{"key":"plan.today","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0160","axis":"A08","family":"i18n.key","title":"문구 plan.today (en)","params":{"key":"plan.today","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0161","axis":"A08","family":"i18n.key","title":"문구 plan.ongoing (ko)","params":{"key":"plan.ongoing","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0162","axis":"A08","family":"i18n.key","title":"문구 plan.ongoing (en)","params":{"key":"plan.ongoing","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0163","axis":"A08","family":"i18n.key","title":"문구 plan.past (ko)","params":{"key":"plan.past","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0164","axis":"A08","family":"i18n.key","title":"문구 plan.past (en)","params":{"key":"plan.past","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0165","axis":"A08","family":"i18n.key","title":"문구 plan.sameDay (ko)","params":{"key":"plan.sameDay","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0166","axis":"A08","family":"i18n.key","title":"문구 plan.sameDay (en)","params":{"key":"plan.sameDay","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0167","axis":"A08","family":"i18n.key","title":"문구 plan.nights (ko)","params":{"key":"plan.nights","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0168","axis":"A08","family":"i18n.key","title":"문구 plan.nights (en)","params":{"key":"plan.nights","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0169","axis":"A08","family":"i18n.key","title":"문구 plan.share (ko)","params":{"key":"plan.share","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0170","axis":"A08","family":"i18n.key","title":"문구 plan.share (en)","params":{"key":"plan.share","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0171","axis":"A08","family":"i18n.key","title":"문구 plan.more (ko)","params":{"key":"plan.more","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0172","axis":"A08","family":"i18n.key","title":"문구 plan.more (en)","params":{"key":"plan.more","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0173","axis":"A08","family":"i18n.key","title":"문구 plan.pdf (ko)","params":{"key":"plan.pdf","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0174","axis":"A08","family":"i18n.key","title":"문구 plan.pdf (en)","params":{"key":"plan.pdf","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0175","axis":"A08","family":"i18n.key","title":"문구 plan.back (ko)","params":{"key":"plan.back","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0176","axis":"A08","family":"i18n.key","title":"문구 plan.back (en)","params":{"key":"plan.back","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0177","axis":"A08","family":"i18n.key","title":"문구 plan.destEmpty (ko)","params":{"key":"plan.destEmpty","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0178","axis":"A08","family":"i18n.key","title":"문구 plan.destEmpty (en)","params":{"key":"plan.destEmpty","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0179","axis":"A08","family":"i18n.key","title":"문구 plan.publicCourse (ko)","params":{"key":"plan.publicCourse","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0180","axis":"A08","family":"i18n.key","title":"문구 plan.publicCourse (en)","params":{"key":"plan.publicCourse","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0181","axis":"A08","family":"i18n.key","title":"문구 plan.myPlan (ko)","params":{"key":"plan.myPlan","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0182","axis":"A08","family":"i18n.key","title":"문구 plan.myPlan (en)","params":{"key":"plan.myPlan","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0183","axis":"A08","family":"i18n.key","title":"문구 plan.sharedPlan (ko)","params":{"key":"plan.sharedPlan","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0184","axis":"A08","family":"i18n.key","title":"문구 plan.sharedPlan (en)","params":{"key":"plan.sharedPlan","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0185","axis":"A08","family":"i18n.key","title":"문구 plan.leave (ko)","params":{"key":"plan.leave","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0186","axis":"A08","family":"i18n.key","title":"문구 plan.leave (en)","params":{"key":"plan.leave","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0187","axis":"A08","family":"i18n.key","title":"문구 plan.leaveTitle (ko)","params":{"key":"plan.leaveTitle","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0188","axis":"A08","family":"i18n.key","title":"문구 plan.leaveTitle (en)","params":{"key":"plan.leaveTitle","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0189","axis":"A08","family":"i18n.key","title":"문구 plan.leaveBody (ko)","params":{"key":"plan.leaveBody","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0190","axis":"A08","family":"i18n.key","title":"문구 plan.leaveBody (en)","params":{"key":"plan.leaveBody","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0191","axis":"A08","family":"i18n.key","title":"문구 plan.leaveDone (ko)","params":{"key":"plan.leaveDone","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0192","axis":"A08","family":"i18n.key","title":"문구 plan.leaveDone (en)","params":{"key":"plan.leaveDone","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0193","axis":"A08","family":"i18n.key","title":"문구 plan.rotateLink (ko)","params":{"key":"plan.rotateLink","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0194","axis":"A08","family":"i18n.key","title":"문구 plan.rotateLink (en)","params":{"key":"plan.rotateLink","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0195","axis":"A08","family":"i18n.key","title":"문구 plan.rotateDone (ko)","params":{"key":"plan.rotateDone","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0196","axis":"A08","family":"i18n.key","title":"문구 plan.rotateDone (en)","params":{"key":"plan.rotateDone","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0197","axis":"A08","family":"i18n.key","title":"문구 plan.membersTitle (ko)","params":{"key":"plan.membersTitle","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0198","axis":"A08","family":"i18n.key","title":"문구 plan.membersTitle (en)","params":{"key":"plan.membersTitle","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0199","axis":"A08","family":"i18n.key","title":"문구 plan.removeMember (ko)","params":{"key":"plan.removeMember","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0200","axis":"A08","family":"i18n.key","title":"문구 plan.removeMember (en)","params":{"key":"plan.removeMember","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0201","axis":"A08","family":"i18n.key","title":"문구 plan.removeMemberDone (ko)","params":{"key":"plan.removeMemberDone","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0202","axis":"A08","family":"i18n.key","title":"문구 plan.removeMemberDone (en)","params":{"key":"plan.removeMemberDone","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0203","axis":"A08","family":"i18n.key","title":"문구 share.nickname (ko)","params":{"key":"share.nickname","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0204","axis":"A08","family":"i18n.key","title":"문구 share.nickname (en)","params":{"key":"share.nickname","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0205","axis":"A08","family":"i18n.key","title":"문구 share.nicknameHint (ko)","params":{"key":"share.nicknameHint","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0206","axis":"A08","family":"i18n.key","title":"문구 share.nicknameHint (en)","params":{"key":"share.nicknameHint","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0207","axis":"A08","family":"i18n.key","title":"문구 share.joinNow (ko)","params":{"key":"share.joinNow","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0208","axis":"A08","family":"i18n.key","title":"문구 share.joinNow (en)","params":{"key":"share.joinNow","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0209","axis":"A08","family":"i18n.key","title":"문구 share.joinPlain (ko)","params":{"key":"share.joinPlain","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0210","axis":"A08","family":"i18n.key","title":"문구 share.joinPlain (en)","params":{"key":"share.joinPlain","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0211","axis":"A08","family":"i18n.key","title":"문구 share.joinDesc (ko)","params":{"key":"share.joinDesc","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0212","axis":"A08","family":"i18n.key","title":"문구 share.joinDesc (en)","params":{"key":"share.joinDesc","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0213","axis":"A08","family":"i18n.key","title":"문구 share.kakaoBlock (ko)","params":{"key":"share.kakaoBlock","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0214","axis":"A08","family":"i18n.key","title":"문구 share.kakaoBlock (en)","params":{"key":"share.kakaoBlock","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0215","axis":"A08","family":"i18n.key","title":"문구 share.googleBeta (ko)","params":{"key":"share.googleBeta","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0216","axis":"A08","family":"i18n.key","title":"문구 share.googleBeta (en)","params":{"key":"share.googleBeta","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0217","axis":"A08","family":"i18n.key","title":"문구 share.waiting (ko)","params":{"key":"share.waiting","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0218","axis":"A08","family":"i18n.key","title":"문구 share.waiting (en)","params":{"key":"share.waiting","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0219","axis":"A08","family":"i18n.key","title":"문구 plan.livePromise (ko)","params":{"key":"plan.livePromise","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0220","axis":"A08","family":"i18n.key","title":"문구 plan.livePromise (en)","params":{"key":"plan.livePromise","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0221","axis":"A08","family":"i18n.key","title":"문구 plan.travelMode (ko)","params":{"key":"plan.travelMode","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0222","axis":"A08","family":"i18n.key","title":"문구 plan.travelMode (en)","params":{"key":"plan.travelMode","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0223","axis":"A08","family":"i18n.key","title":"문구 plan.addDay (ko)","params":{"key":"plan.addDay","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0224","axis":"A08","family":"i18n.key","title":"문구 plan.addDay (en)","params":{"key":"plan.addDay","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0225","axis":"A08","family":"i18n.key","title":"문구 plan.tabTimeline (ko)","params":{"key":"plan.tabTimeline","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0226","axis":"A08","family":"i18n.key","title":"문구 plan.tabTimeline (en)","params":{"key":"plan.tabTimeline","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0227","axis":"A08","family":"i18n.key","title":"문구 plan.tabChecklist (ko)","params":{"key":"plan.tabChecklist","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0228","axis":"A08","family":"i18n.key","title":"문구 plan.tabChecklist (en)","params":{"key":"plan.tabChecklist","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0229","axis":"A08","family":"i18n.key","title":"문구 plan.tabSplit (ko)","params":{"key":"plan.tabSplit","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0230","axis":"A08","family":"i18n.key","title":"문구 plan.tabSplit (en)","params":{"key":"plan.tabSplit","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0231","axis":"A08","family":"i18n.key","title":"문구 plan.tabPhotobook (ko)","params":{"key":"plan.tabPhotobook","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0232","axis":"A08","family":"i18n.key","title":"문구 plan.tabPhotobook (en)","params":{"key":"plan.tabPhotobook","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0233","axis":"A08","family":"i18n.key","title":"문구 plan.notFoundTitle (ko)","params":{"key":"plan.notFoundTitle","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0234","axis":"A08","family":"i18n.key","title":"문구 plan.notFoundTitle (en)","params":{"key":"plan.notFoundTitle","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0235","axis":"A08","family":"i18n.key","title":"문구 plan.deleted (ko)","params":{"key":"plan.deleted","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0236","axis":"A08","family":"i18n.key","title":"문구 plan.deleted (en)","params":{"key":"plan.deleted","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0237","axis":"A08","family":"i18n.key","title":"문구 plan.deletedMore (ko)","params":{"key":"plan.deletedMore","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0238","axis":"A08","family":"i18n.key","title":"문구 plan.deletedMore (en)","params":{"key":"plan.deletedMore","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0239","axis":"A08","family":"i18n.key","title":"문구 plan.undo (ko)","params":{"key":"plan.undo","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0240","axis":"A08","family":"i18n.key","title":"문구 plan.undo (en)","params":{"key":"plan.undo","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0241","axis":"A08","family":"i18n.key","title":"문구 plan.undoDayMoved (ko)","params":{"key":"plan.undoDayMoved","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0242","axis":"A08","family":"i18n.key","title":"문구 plan.undoDayMoved (en)","params":{"key":"plan.undoDayMoved","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0243","axis":"A08","family":"i18n.key","title":"문구 plan.undoN (ko)","params":{"key":"plan.undoN","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0244","axis":"A08","family":"i18n.key","title":"문구 plan.undoN (en)","params":{"key":"plan.undoN","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0245","axis":"A08","family":"i18n.key","title":"문구 timeline.customPin (ko)","params":{"key":"timeline.customPin","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0246","axis":"A08","family":"i18n.key","title":"문구 timeline.customPin (en)","params":{"key":"timeline.customPin","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0247","axis":"A08","family":"i18n.key","title":"문구 timeline.voucher (ko)","params":{"key":"timeline.voucher","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0248","axis":"A08","family":"i18n.key","title":"문구 timeline.voucher (en)","params":{"key":"timeline.voucher","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0249","axis":"A08","family":"i18n.key","title":"문구 timeline.closedWarn (ko)","params":{"key":"timeline.closedWarn","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0250","axis":"A08","family":"i18n.key","title":"문구 timeline.closedWarn (en)","params":{"key":"timeline.closedWarn","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0251","axis":"A08","family":"i18n.key","title":"문구 timeline.planB (ko)","params":{"key":"timeline.planB","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0252","axis":"A08","family":"i18n.key","title":"문구 timeline.planB (en)","params":{"key":"timeline.planB","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0253","axis":"A08","family":"i18n.key","title":"문구 timeline.voucherAdd (ko)","params":{"key":"timeline.voucherAdd","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0254","axis":"A08","family":"i18n.key","title":"문구 timeline.voucherAdd (en)","params":{"key":"timeline.voucherAdd","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0255","axis":"A08","family":"i18n.key","title":"문구 timeline.photo (ko)","params":{"key":"timeline.photo","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0256","axis":"A08","family":"i18n.key","title":"문구 timeline.photo (en)","params":{"key":"timeline.photo","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0257","axis":"A08","family":"i18n.key","title":"문구 timeline.placesCost (ko)","params":{"key":"timeline.placesCost","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0258","axis":"A08","family":"i18n.key","title":"문구 timeline.placesCost (en)","params":{"key":"timeline.placesCost","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0259","axis":"A08","family":"i18n.key","title":"문구 timeline.dragHint (ko)","params":{"key":"timeline.dragHint","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0260","axis":"A08","family":"i18n.key","title":"문구 timeline.dragHint (en)","params":{"key":"timeline.dragHint","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0261","axis":"A08","family":"i18n.key","title":"문구 timeline.emptyTitle (ko)","params":{"key":"timeline.emptyTitle","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0262","axis":"A08","family":"i18n.key","title":"문구 timeline.emptyTitle (en)","params":{"key":"timeline.emptyTitle","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0263","axis":"A08","family":"i18n.key","title":"문구 timeline.emptyBody (ko)","params":{"key":"timeline.emptyBody","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0264","axis":"A08","family":"i18n.key","title":"문구 timeline.emptyBody (en)","params":{"key":"timeline.emptyBody","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0265","axis":"A08","family":"i18n.key","title":"문구 timeline.addFirst (ko)","params":{"key":"timeline.addFirst","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0266","axis":"A08","family":"i18n.key","title":"문구 timeline.addFirst (en)","params":{"key":"timeline.addFirst","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0267","axis":"A08","family":"i18n.key","title":"문구 timeline.pickOnMap (ko)","params":{"key":"timeline.pickOnMap","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0268","axis":"A08","family":"i18n.key","title":"문구 timeline.pickOnMap (en)","params":{"key":"timeline.pickOnMap","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0269","axis":"A08","family":"i18n.key","title":"문구 timeline.addPlace (ko)","params":{"key":"timeline.addPlace","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0270","axis":"A08","family":"i18n.key","title":"문구 timeline.addPlace (en)","params":{"key":"timeline.addPlace","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0271","axis":"A08","family":"i18n.key","title":"문구 timeline.bulkOrder (ko)","params":{"key":"timeline.bulkOrder","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0272","axis":"A08","family":"i18n.key","title":"문구 timeline.bulkOrder (en)","params":{"key":"timeline.bulkOrder","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0273","axis":"A08","family":"i18n.key","title":"문구 timeline.bulk (ko)","params":{"key":"timeline.bulk","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0274","axis":"A08","family":"i18n.key","title":"문구 timeline.bulk (en)","params":{"key":"timeline.bulk","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0275","axis":"A08","family":"i18n.key","title":"문구 timeline.deleteItem (ko)","params":{"key":"timeline.deleteItem","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0276","axis":"A08","family":"i18n.key","title":"문구 timeline.deleteItem (en)","params":{"key":"timeline.deleteItem","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0277","axis":"A08","family":"i18n.key","title":"문구 timeline.editItem (ko)","params":{"key":"timeline.editItem","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0278","axis":"A08","family":"i18n.key","title":"문구 timeline.editItem (en)","params":{"key":"timeline.editItem","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0279","axis":"A08","family":"i18n.key","title":"문구 live.title (ko)","params":{"key":"live.title","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0280","axis":"A08","family":"i18n.key","title":"문구 live.title (en)","params":{"key":"live.title","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0281","axis":"A08","family":"i18n.key","title":"문구 live.titleTap (ko)","params":{"key":"live.titleTap","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0282","axis":"A08","family":"i18n.key","title":"문구 live.titleTap (en)","params":{"key":"live.titleTap","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0283","axis":"A08","family":"i18n.key","title":"문구 live.minus (ko)","params":{"key":"live.minus","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0284","axis":"A08","family":"i18n.key","title":"문구 live.minus (en)","params":{"key":"live.minus","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0285","axis":"A08","family":"i18n.key","title":"문구 live.plus15 (ko)","params":{"key":"live.plus15","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0286","axis":"A08","family":"i18n.key","title":"문구 live.plus15 (en)","params":{"key":"live.plus15","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0287","axis":"A08","family":"i18n.key","title":"문구 live.plus30 (ko)","params":{"key":"live.plus30","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0288","axis":"A08","family":"i18n.key","title":"문구 live.plus30 (en)","params":{"key":"live.plus30","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0289","axis":"A08","family":"i18n.key","title":"문구 live.guests (ko)","params":{"key":"live.guests","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0290","axis":"A08","family":"i18n.key","title":"문구 live.guests (en)","params":{"key":"live.guests","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0291","axis":"A08","family":"i18n.key","title":"문구 live.inviteHint (ko)","params":{"key":"live.inviteHint","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0292","axis":"A08","family":"i18n.key","title":"문구 live.inviteHint (en)","params":{"key":"live.inviteHint","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0293","axis":"A08","family":"i18n.key","title":"문구 live.myState (ko)","params":{"key":"live.myState","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0294","axis":"A08","family":"i18n.key","title":"문구 live.myState (en)","params":{"key":"live.myState","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0295","axis":"A08","family":"i18n.key","title":"문구 live.s1 (ko)","params":{"key":"live.s1","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0296","axis":"A08","family":"i18n.key","title":"문구 live.s1 (en)","params":{"key":"live.s1","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0297","axis":"A08","family":"i18n.key","title":"문구 live.s2 (ko)","params":{"key":"live.s2","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0298","axis":"A08","family":"i18n.key","title":"문구 live.s2 (en)","params":{"key":"live.s2","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0299","axis":"A08","family":"i18n.key","title":"문구 live.s3 (ko)","params":{"key":"live.s3","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0300","axis":"A08","family":"i18n.key","title":"문구 live.s3 (en)","params":{"key":"live.s3","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0301","axis":"A08","family":"i18n.key","title":"문구 share.shared (ko)","params":{"key":"share.shared","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0302","axis":"A08","family":"i18n.key","title":"문구 share.shared (en)","params":{"key":"share.shared","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0303","axis":"A08","family":"i18n.key","title":"문구 share.signIn (ko)","params":{"key":"share.signIn","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0304","axis":"A08","family":"i18n.key","title":"문구 share.signIn (en)","params":{"key":"share.signIn","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0305","axis":"A08","family":"i18n.key","title":"문구 share.travel (ko)","params":{"key":"share.travel","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0306","axis":"A08","family":"i18n.key","title":"문구 share.travel (en)","params":{"key":"share.travel","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0307","axis":"A08","family":"i18n.key","title":"문구 share.daily (ko)","params":{"key":"share.daily","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0308","axis":"A08","family":"i18n.key","title":"문구 share.daily (en)","params":{"key":"share.daily","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0309","axis":"A08","family":"i18n.key","title":"문구 share.places (ko)","params":{"key":"share.places","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0310","axis":"A08","family":"i18n.key","title":"문구 share.places (en)","params":{"key":"share.places","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0311","axis":"A08","family":"i18n.key","title":"문구 share.linkTitle (ko)","params":{"key":"share.linkTitle","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0312","axis":"A08","family":"i18n.key","title":"문구 share.linkTitle (en)","params":{"key":"share.linkTitle","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0313","axis":"A08","family":"i18n.key","title":"문구 share.linkDesc1 (ko)","params":{"key":"share.linkDesc1","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0314","axis":"A08","family":"i18n.key","title":"문구 share.linkDesc1 (en)","params":{"key":"share.linkDesc1","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0315","axis":"A08","family":"i18n.key","title":"문구 share.linkDesc2 (ko)","params":{"key":"share.linkDesc2","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0316","axis":"A08","family":"i18n.key","title":"문구 share.linkDesc2 (en)","params":{"key":"share.linkDesc2","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0317","axis":"A08","family":"i18n.key","title":"문구 share.linkDroppedBanner (ko)","params":{"key":"share.linkDroppedBanner","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0318","axis":"A08","family":"i18n.key","title":"문구 share.linkDroppedBanner (en)","params":{"key":"share.linkDroppedBanner","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0319","axis":"A08","family":"i18n.key","title":"문구 share.linkTrim (ko)","params":{"key":"share.linkTrim","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0320","axis":"A08","family":"i18n.key","title":"문구 share.linkTrim (en)","params":{"key":"share.linkTrim","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0321","axis":"A08","family":"i18n.key","title":"문구 share.emptyDay (ko)","params":{"key":"share.emptyDay","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0322","axis":"A08","family":"i18n.key","title":"문구 share.emptyDay (en)","params":{"key":"share.emptyDay","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0323","axis":"A08","family":"i18n.key","title":"문구 share.copyLink (ko)","params":{"key":"share.copyLink","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0324","axis":"A08","family":"i18n.key","title":"문구 share.copyLink (en)","params":{"key":"share.copyLink","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0325","axis":"A08","family":"i18n.key","title":"문구 share.copied (ko)","params":{"key":"share.copied","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0326","axis":"A08","family":"i18n.key","title":"문구 share.copied (en)","params":{"key":"share.copied","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0327","axis":"A08","family":"i18n.key","title":"문구 share.copyFail (ko)","params":{"key":"share.copyFail","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0328","axis":"A08","family":"i18n.key","title":"문구 share.copyFail (en)","params":{"key":"share.copyFail","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0329","axis":"A08","family":"i18n.key","title":"문구 share.ctaEdit (ko)","params":{"key":"share.ctaEdit","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0330","axis":"A08","family":"i18n.key","title":"문구 share.ctaEdit (en)","params":{"key":"share.ctaEdit","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0331","axis":"A08","family":"i18n.key","title":"문구 share.ctaStart (ko)","params":{"key":"share.ctaStart","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0332","axis":"A08","family":"i18n.key","title":"문구 share.ctaStart (en)","params":{"key":"share.ctaStart","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0333","axis":"A08","family":"i18n.key","title":"문구 share.ctaCopy (ko)","params":{"key":"share.ctaCopy","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0334","axis":"A08","family":"i18n.key","title":"문구 share.ctaCopy (en)","params":{"key":"share.ctaCopy","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0335","axis":"A08","family":"i18n.key","title":"문구 share.publicOff (ko)","params":{"key":"share.publicOff","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0336","axis":"A08","family":"i18n.key","title":"문구 share.publicOff (en)","params":{"key":"share.publicOff","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0337","axis":"A08","family":"i18n.key","title":"문구 share.publicOffDesc (ko)","params":{"key":"share.publicOffDesc","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0338","axis":"A08","family":"i18n.key","title":"문구 share.publicOffDesc (en)","params":{"key":"share.publicOffDesc","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0339","axis":"A08","family":"i18n.key","title":"문구 share.browse (ko)","params":{"key":"share.browse","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0340","axis":"A08","family":"i18n.key","title":"문구 share.browse (en)","params":{"key":"share.browse","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0341","axis":"A08","family":"i18n.key","title":"문구 me.title (ko)","params":{"key":"me.title","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0342","axis":"A08","family":"i18n.key","title":"문구 me.title (en)","params":{"key":"me.title","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0343","axis":"A08","family":"i18n.key","title":"문구 me.guest (ko)","params":{"key":"me.guest","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0344","axis":"A08","family":"i18n.key","title":"문구 me.guest (en)","params":{"key":"me.guest","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0345","axis":"A08","family":"i18n.key","title":"문구 me.noEmail (ko)","params":{"key":"me.noEmail","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0346","axis":"A08","family":"i18n.key","title":"문구 me.noEmail (en)","params":{"key":"me.noEmail","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0347","axis":"A08","family":"i18n.key","title":"문구 me.myPlans (ko)","params":{"key":"me.myPlans","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0348","axis":"A08","family":"i18n.key","title":"문구 me.myPlans (en)","params":{"key":"me.myPlans","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0349","axis":"A08","family":"i18n.key","title":"문구 me.savedPlaces (ko)","params":{"key":"me.savedPlaces","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0350","axis":"A08","family":"i18n.key","title":"문구 me.savedPlaces (en)","params":{"key":"me.savedPlaces","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0351","axis":"A08","family":"i18n.key","title":"문구 me.proUsing (ko)","params":{"key":"me.proUsing","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0352","axis":"A08","family":"i18n.key","title":"문구 me.proUsing (en)","params":{"key":"me.proUsing","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0353","axis":"A08","family":"i18n.key","title":"문구 me.proOpen (ko)","params":{"key":"me.proOpen","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0354","axis":"A08","family":"i18n.key","title":"문구 me.proOpen (en)","params":{"key":"me.proOpen","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0355","axis":"A08","family":"i18n.key","title":"문구 me.proBenefitsUsing (ko)","params":{"key":"me.proBenefitsUsing","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0356","axis":"A08","family":"i18n.key","title":"문구 me.proBenefitsUsing (en)","params":{"key":"me.proBenefitsUsing","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0357","axis":"A08","family":"i18n.key","title":"문구 me.proBenefits (ko)","params":{"key":"me.proBenefits","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0358","axis":"A08","family":"i18n.key","title":"문구 me.proBenefits (en)","params":{"key":"me.proBenefits","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0359","axis":"A08","family":"i18n.key","title":"문구 me.guestWarnTitle (ko)","params":{"key":"me.guestWarnTitle","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0360","axis":"A08","family":"i18n.key","title":"문구 me.guestWarnTitle (en)","params":{"key":"me.guestWarnTitle","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0361","axis":"A08","family":"i18n.key","title":"문구 me.guestWarnBody (ko)","params":{"key":"me.guestWarnBody","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0362","axis":"A08","family":"i18n.key","title":"문구 me.guestWarnBody (en)","params":{"key":"me.guestWarnBody","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0363","axis":"A08","family":"i18n.key","title":"문구 me.guestWarnCta (ko)","params":{"key":"me.guestWarnCta","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0364","axis":"A08","family":"i18n.key","title":"문구 me.guestWarnCta (en)","params":{"key":"me.guestWarnCta","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0365","axis":"A08","family":"i18n.key","title":"문구 me.guestWarnLater (ko)","params":{"key":"me.guestWarnLater","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0366","axis":"A08","family":"i18n.key","title":"문구 me.guestWarnLater (en)","params":{"key":"me.guestWarnLater","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0367","axis":"A08","family":"i18n.key","title":"문구 me.guestLinkDone (ko)","params":{"key":"me.guestLinkDone","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0368","axis":"A08","family":"i18n.key","title":"문구 me.guestLinkDone (en)","params":{"key":"me.guestLinkDone","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0369","axis":"A08","family":"i18n.key","title":"문구 me.guestLinkFail (ko)","params":{"key":"me.guestLinkFail","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0370","axis":"A08","family":"i18n.key","title":"문구 me.guestLinkFail (en)","params":{"key":"me.guestLinkFail","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0371","axis":"A08","family":"i18n.key","title":"문구 me.proStatusTitle (ko)","params":{"key":"me.proStatusTitle","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0372","axis":"A08","family":"i18n.key","title":"문구 me.proStatusTitle (en)","params":{"key":"me.proStatusTitle","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0373","axis":"A08","family":"i18n.key","title":"문구 me.proStatusNoCharge (ko)","params":{"key":"me.proStatusNoCharge","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0374","axis":"A08","family":"i18n.key","title":"문구 me.proStatusNoCharge (en)","params":{"key":"me.proStatusNoCharge","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0375","axis":"A08","family":"i18n.key","title":"문구 me.proTrialEnds (ko)","params":{"key":"me.proTrialEnds","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0376","axis":"A08","family":"i18n.key","title":"문구 me.proTrialEnds (en)","params":{"key":"me.proTrialEnds","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0377","axis":"A08","family":"i18n.key","title":"문구 me.proTrialOff (ko)","params":{"key":"me.proTrialOff","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0378","axis":"A08","family":"i18n.key","title":"문구 me.proTrialOff (en)","params":{"key":"me.proTrialOff","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0379","axis":"A08","family":"i18n.key","title":"문구 me.proManage (ko)","params":{"key":"me.proManage","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0380","axis":"A08","family":"i18n.key","title":"문구 me.proManage (en)","params":{"key":"me.proManage","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0381","axis":"A08","family":"i18n.key","title":"문구 me.sectionSubscribe (ko)","params":{"key":"me.sectionSubscribe","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0382","axis":"A08","family":"i18n.key","title":"문구 me.sectionSubscribe (en)","params":{"key":"me.sectionSubscribe","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0383","axis":"A08","family":"i18n.key","title":"문구 me.sectionData (ko)","params":{"key":"me.sectionData","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0384","axis":"A08","family":"i18n.key","title":"문구 me.sectionData (en)","params":{"key":"me.sectionData","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0385","axis":"A08","family":"i18n.key","title":"문구 me.sectionHelp (ko)","params":{"key":"me.sectionHelp","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0386","axis":"A08","family":"i18n.key","title":"문구 me.sectionHelp (en)","params":{"key":"me.sectionHelp","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0387","axis":"A08","family":"i18n.key","title":"문구 me.sectionLegal (ko)","params":{"key":"me.sectionLegal","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0388","axis":"A08","family":"i18n.key","title":"문구 me.sectionLegal (en)","params":{"key":"me.sectionLegal","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0389","axis":"A08","family":"i18n.key","title":"문구 me.sectionAccount (ko)","params":{"key":"me.sectionAccount","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0390","axis":"A08","family":"i18n.key","title":"문구 me.sectionAccount (en)","params":{"key":"me.sectionAccount","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0391","axis":"A08","family":"i18n.key","title":"문구 me.sectionTheme (ko)","params":{"key":"me.sectionTheme","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0392","axis":"A08","family":"i18n.key","title":"문구 me.sectionTheme (en)","params":{"key":"me.sectionTheme","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0393","axis":"A08","family":"i18n.key","title":"문구 me.themeLabel (ko)","params":{"key":"me.themeLabel","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0394","axis":"A08","family":"i18n.key","title":"문구 me.themeLabel (en)","params":{"key":"me.themeLabel","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0395","axis":"A08","family":"i18n.key","title":"문구 me.themeNote (ko)","params":{"key":"me.themeNote","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0396","axis":"A08","family":"i18n.key","title":"문구 me.themeNote (en)","params":{"key":"me.themeNote","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0397","axis":"A08","family":"i18n.key","title":"문구 me.themeLight (ko)","params":{"key":"me.themeLight","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0398","axis":"A08","family":"i18n.key","title":"문구 me.themeLight (en)","params":{"key":"me.themeLight","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0399","axis":"A08","family":"i18n.key","title":"문구 me.themeDark (ko)","params":{"key":"me.themeDark","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0400","axis":"A08","family":"i18n.key","title":"문구 me.themeDark (en)","params":{"key":"me.themeDark","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0401","axis":"A08","family":"i18n.key","title":"문구 me.themeSystem (ko)","params":{"key":"me.themeSystem","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0402","axis":"A08","family":"i18n.key","title":"문구 me.themeSystem (en)","params":{"key":"me.themeSystem","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0403","axis":"A08","family":"i18n.key","title":"문구 me.sectionLanguage (ko)","params":{"key":"me.sectionLanguage","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0404","axis":"A08","family":"i18n.key","title":"문구 me.sectionLanguage (en)","params":{"key":"me.sectionLanguage","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0405","axis":"A08","family":"i18n.key","title":"문구 me.languageLabel (ko)","params":{"key":"me.languageLabel","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0406","axis":"A08","family":"i18n.key","title":"문구 me.languageLabel (en)","params":{"key":"me.languageLabel","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0407","axis":"A08","family":"i18n.key","title":"문구 me.languageValueKo (ko)","params":{"key":"me.languageValueKo","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0408","axis":"A08","family":"i18n.key","title":"문구 me.languageValueKo (en)","params":{"key":"me.languageValueKo","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0409","axis":"A08","family":"i18n.key","title":"문구 me.languageValueEn (ko)","params":{"key":"me.languageValueEn","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0410","axis":"A08","family":"i18n.key","title":"문구 me.languageValueEn (en)","params":{"key":"me.languageValueEn","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0411","axis":"A08","family":"i18n.key","title":"문구 me.languageNote (ko)","params":{"key":"me.languageNote","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0412","axis":"A08","family":"i18n.key","title":"문구 me.languageNote (en)","params":{"key":"me.languageNote","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0413","axis":"A08","family":"i18n.key","title":"문구 me.languageSwitchedKo (ko)","params":{"key":"me.languageSwitchedKo","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0414","axis":"A08","family":"i18n.key","title":"문구 me.languageSwitchedKo (en)","params":{"key":"me.languageSwitchedKo","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0415","axis":"A08","family":"i18n.key","title":"문구 me.languageSwitchedEn (ko)","params":{"key":"me.languageSwitchedEn","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0416","axis":"A08","family":"i18n.key","title":"문구 me.languageSwitchedEn (en)","params":{"key":"me.languageSwitchedEn","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0417","axis":"A08","family":"i18n.key","title":"문구 me.currentPlan (ko)","params":{"key":"me.currentPlan","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0418","axis":"A08","family":"i18n.key","title":"문구 me.currentPlan (en)","params":{"key":"me.currentPlan","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0419","axis":"A08","family":"i18n.key","title":"문구 me.free (ko)","params":{"key":"me.free","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0420","axis":"A08","family":"i18n.key","title":"문구 me.free (en)","params":{"key":"me.free","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0421","axis":"A08","family":"i18n.key","title":"문구 me.proBeta (ko)","params":{"key":"me.proBeta","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0422","axis":"A08","family":"i18n.key","title":"문구 me.proBeta (en)","params":{"key":"me.proBeta","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0423","axis":"A08","family":"i18n.key","title":"문구 me.restore (ko)","params":{"key":"me.restore","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0424","axis":"A08","family":"i18n.key","title":"문구 me.restore (en)","params":{"key":"me.restore","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0425","axis":"A08","family":"i18n.key","title":"문구 me.backup (ko)","params":{"key":"me.backup","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0426","axis":"A08","family":"i18n.key","title":"문구 me.backup (en)","params":{"key":"me.backup","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0427","axis":"A08","family":"i18n.key","title":"문구 me.restoreFile (ko)","params":{"key":"me.restoreFile","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0428","axis":"A08","family":"i18n.key","title":"문구 me.restoreFile (en)","params":{"key":"me.restoreFile","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0429","axis":"A08","family":"i18n.key","title":"문구 me.restored (ko)","params":{"key":"me.restored","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0430","axis":"A08","family":"i18n.key","title":"문구 me.restored (en)","params":{"key":"me.restored","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0431","axis":"A08","family":"i18n.key","title":"문구 me.restoreInvalid (ko)","params":{"key":"me.restoreInvalid","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0432","axis":"A08","family":"i18n.key","title":"문구 me.restoreInvalid (en)","params":{"key":"me.restoreInvalid","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0433","axis":"A08","family":"i18n.key","title":"문구 me.restoreFailed (ko)","params":{"key":"me.restoreFailed","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0434","axis":"A08","family":"i18n.key","title":"문구 me.restoreFailed (en)","params":{"key":"me.restoreFailed","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0435","axis":"A08","family":"i18n.key","title":"문구 me.storage (ko)","params":{"key":"me.storage","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0436","axis":"A08","family":"i18n.key","title":"문구 me.storage (en)","params":{"key":"me.storage","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0437","axis":"A08","family":"i18n.key","title":"문구 me.appVersion (ko)","params":{"key":"me.appVersion","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0438","axis":"A08","family":"i18n.key","title":"문구 me.appVersion (en)","params":{"key":"me.appVersion","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0439","axis":"A08","family":"i18n.key","title":"문구 me.contact (ko)","params":{"key":"me.contact","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0440","axis":"A08","family":"i18n.key","title":"문구 me.contact (en)","params":{"key":"me.contact","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0441","axis":"A08","family":"i18n.key","title":"문구 me.copyEmail (ko)","params":{"key":"me.copyEmail","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0442","axis":"A08","family":"i18n.key","title":"문구 me.copyEmail (en)","params":{"key":"me.copyEmail","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0443","axis":"A08","family":"i18n.key","title":"문구 me.emailCopied (ko)","params":{"key":"me.emailCopied","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0444","axis":"A08","family":"i18n.key","title":"문구 me.emailCopied (en)","params":{"key":"me.emailCopied","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0445","axis":"A08","family":"i18n.key","title":"문구 me.contactValue (ko)","params":{"key":"me.contactValue","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0446","axis":"A08","family":"i18n.key","title":"문구 me.contactValue (en)","params":{"key":"me.contactValue","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0447","axis":"A08","family":"i18n.key","title":"문구 me.faq (ko)","params":{"key":"me.faq","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0448","axis":"A08","family":"i18n.key","title":"문구 me.faq (en)","params":{"key":"me.faq","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0449","axis":"A08","family":"i18n.key","title":"문구 me.refund (ko)","params":{"key":"me.refund","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0450","axis":"A08","family":"i18n.key","title":"문구 me.refund (en)","params":{"key":"me.refund","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0451","axis":"A08","family":"i18n.key","title":"문구 me.business (ko)","params":{"key":"me.business","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0452","axis":"A08","family":"i18n.key","title":"문구 me.business (en)","params":{"key":"me.business","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0453","axis":"A08","family":"i18n.key","title":"문구 me.terms (ko)","params":{"key":"me.terms","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0454","axis":"A08","family":"i18n.key","title":"문구 me.terms (en)","params":{"key":"me.terms","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0455","axis":"A08","family":"i18n.key","title":"문구 me.privacy (ko)","params":{"key":"me.privacy","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0456","axis":"A08","family":"i18n.key","title":"문구 me.privacy (en)","params":{"key":"me.privacy","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0457","axis":"A08","family":"i18n.key","title":"문구 me.logout (ko)","params":{"key":"me.logout","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0458","axis":"A08","family":"i18n.key","title":"문구 me.logout (en)","params":{"key":"me.logout","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0459","axis":"A08","family":"i18n.key","title":"문구 me.deleteAccount (ko)","params":{"key":"me.deleteAccount","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0460","axis":"A08","family":"i18n.key","title":"문구 me.deleteAccount (en)","params":{"key":"me.deleteAccount","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0461","axis":"A08","family":"i18n.key","title":"문구 me.loggedOut (ko)","params":{"key":"me.loggedOut","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0462","axis":"A08","family":"i18n.key","title":"문구 me.loggedOut (en)","params":{"key":"me.loggedOut","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0463","axis":"A08","family":"i18n.key","title":"문구 me.planCount (ko)","params":{"key":"me.planCount","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0464","axis":"A08","family":"i18n.key","title":"문구 me.planCount (en)","params":{"key":"me.planCount","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0465","axis":"A08","family":"i18n.key","title":"문구 me.placeCount (ko)","params":{"key":"me.placeCount","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0466","axis":"A08","family":"i18n.key","title":"문구 me.placeCount (en)","params":{"key":"me.placeCount","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0467","axis":"A08","family":"i18n.key","title":"문구 driver.entry (ko)","params":{"key":"driver.entry","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0468","axis":"A08","family":"i18n.key","title":"문구 driver.entry (en)","params":{"key":"driver.entry","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0469","axis":"A08","family":"i18n.key","title":"문구 driver.hint (ko)","params":{"key":"driver.hint","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0470","axis":"A08","family":"i18n.key","title":"문구 driver.hint (en)","params":{"key":"driver.hint","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0471","axis":"A08","family":"i18n.key","title":"문구 driver.arrival (ko)","params":{"key":"driver.arrival","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0472","axis":"A08","family":"i18n.key","title":"문구 driver.arrival (en)","params":{"key":"driver.arrival","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0473","axis":"A08","family":"i18n.key","title":"문구 driver.placeFallback (ko)","params":{"key":"driver.placeFallback","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0474","axis":"A08","family":"i18n.key","title":"문구 driver.placeFallback (en)","params":{"key":"driver.placeFallback","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0475","axis":"A08","family":"i18n.key","title":"문구 driver.addressEmpty (ko)","params":{"key":"driver.addressEmpty","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0476","axis":"A08","family":"i18n.key","title":"문구 driver.addressEmpty (en)","params":{"key":"driver.addressEmpty","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0477","axis":"A08","family":"i18n.key","title":"문구 driver.langNote (ko)","params":{"key":"driver.langNote","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0478","axis":"A08","family":"i18n.key","title":"문구 driver.langNote (en)","params":{"key":"driver.langNote","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0479","axis":"A08","family":"i18n.key","title":"문구 driver.openMaps (ko)","params":{"key":"driver.openMaps","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0480","axis":"A08","family":"i18n.key","title":"문구 driver.openMaps (en)","params":{"key":"driver.openMaps","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0481","axis":"A08","family":"i18n.key","title":"문구 driver.addressLabel (ko)","params":{"key":"driver.addressLabel","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0482","axis":"A08","family":"i18n.key","title":"문구 driver.addressLabel (en)","params":{"key":"driver.addressLabel","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0483","axis":"A08","family":"i18n.key","title":"문구 driver.localEmpty (ko)","params":{"key":"driver.localEmpty","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0484","axis":"A08","family":"i18n.key","title":"문구 driver.localEmpty (en)","params":{"key":"driver.localEmpty","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0485","axis":"A08","family":"i18n.key","title":"문구 driver.copy (ko)","params":{"key":"driver.copy","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0486","axis":"A08","family":"i18n.key","title":"문구 driver.copy (en)","params":{"key":"driver.copy","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0487","axis":"A08","family":"i18n.key","title":"문구 driver.copied (ko)","params":{"key":"driver.copied","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0488","axis":"A08","family":"i18n.key","title":"문구 driver.copied (en)","params":{"key":"driver.copied","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0489","axis":"A08","family":"i18n.key","title":"문구 common.close (ko)","params":{"key":"common.close","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0490","axis":"A08","family":"i18n.key","title":"문구 common.close (en)","params":{"key":"common.close","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0491","axis":"A08","family":"i18n.key","title":"문구 common.cancel (ko)","params":{"key":"common.cancel","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0492","axis":"A08","family":"i18n.key","title":"문구 common.cancel (en)","params":{"key":"common.cancel","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0493","axis":"A08","family":"i18n.key","title":"문구 common.confirm (ko)","params":{"key":"common.confirm","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0494","axis":"A08","family":"i18n.key","title":"문구 common.confirm (en)","params":{"key":"common.confirm","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0495","axis":"A08","family":"i18n.key","title":"문구 common.save (ko)","params":{"key":"common.save","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0496","axis":"A08","family":"i18n.key","title":"문구 common.save (en)","params":{"key":"common.save","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0497","axis":"A08","family":"i18n.key","title":"문구 common.delete (ko)","params":{"key":"common.delete","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0498","axis":"A08","family":"i18n.key","title":"문구 common.delete (en)","params":{"key":"common.delete","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0499","axis":"A08","family":"i18n.key","title":"문구 common.edit (ko)","params":{"key":"common.edit","lang":"ko"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0500","axis":"A08","family":"i18n.key","title":"문구 common.edit (en)","params":{"key":"common.edit","lang":"en"},"expect":["키 존재","빈 값 아님","EN 에 한글 없음","placeholder 일치"]}
+{"id":"A08-0501","axis":"A08","family":"i18n.driver","title":"기사님 문구 ko#0","params":{"lang":"ko","idx":0},"expect":["해당 언어 문구 존재","빈 값 없음","한국어 폴백 아님"]}
+{"id":"A08-0502","axis":"A08","family":"i18n.driver","title":"기사님 문구 ko#1","params":{"lang":"ko","idx":1},"expect":["해당 언어 문구 존재","빈 값 없음","한국어 폴백 아님"]}
+{"id":"A08-0503","axis":"A08","family":"i18n.driver","title":"기사님 문구 ko#2","params":{"lang":"ko","idx":2},"expect":["해당 언어 문구 존재","빈 값 없음","한국어 폴백 아님"]}
+{"id":"A08-0504","axis":"A08","family":"i18n.driver","title":"기사님 문구 ko#3","params":{"lang":"ko","idx":3},"expect":["해당 언어 문구 존재","빈 값 없음","한국어 폴백 아님"]}
+{"id":"A08-0505","axis":"A08","family":"i18n.driver","title":"기사님 문구 ko#4","params":{"lang":"ko","idx":4},"expect":["해당 언어 문구 존재","빈 값 없음","한국어 폴백 아님"]}
+{"id":"A08-0506","axis":"A08","family":"i18n.driver","title":"기사님 문구 ko#5","params":{"lang":"ko","idx":5},"expect":["해당 언어 문구 존재","빈 값 없음","한국어 폴백 아님"]}
+{"id":"A08-0507","axis":"A08","family":"i18n.driver","title":"기사님 문구 ko#6","params":{"lang":"ko","idx":6},"expect":["해당 언어 문구 존재","빈 값 없음","한국어 폴백 아님"]}
+{"id":"A08-0508","axis":"A08","family":"i18n.driver","title":"기사님 문구 ko#7","params":{"lang":"ko","idx":7},"expect":["해당 언어 문구 존재","빈 값 없음","한국어 폴백 아님"]}
+{"id":"A08-0509","axis":"A08","family":"i18n.driver","title":"기사님 문구 ko#8","params":{"lang":"ko","idx":8},"expect":["해당 언어 문구 존재","빈 값 없음","한국어 폴백 아님"]}
+{"id":"A08-0510","axis":"A08","family":"i18n.driver","title":"기사님 문구 ko#9","params":{"lang":"ko","idx":9},"expect":["해당 언어 문구 존재","빈 값 없음","한국어 폴백 아님"]}
+{"id":"A08-0511","axis":"A08","family":"i18n.driver","title":"기사님 문구 ko#10","params":{"lang":"ko","idx":10},"expect":["해당 언어 문구 존재","빈 값 없음","한국어 폴백 아님"]}
+{"id":"A08-0512","axis":"A08","family":"i18n.driver","title":"기사님 문구 en#0","params":{"lang":"en","idx":0},"expect":["해당 언어 문구 존재","빈 값 없음","한국어 폴백 아님"]}
+{"id":"A08-0513","axis":"A08","family":"i18n.driver","title":"기사님 문구 en#1","params":{"lang":"en","idx":1},"expect":["해당 언어 문구 존재","빈 값 없음","한국어 폴백 아님"]}
+{"id":"A08-0514","axis":"A08","family":"i18n.driver","title":"기사님 문구 en#2","params":{"lang":"en","idx":2},"expect":["해당 언어 문구 존재","빈 값 없음","한국어 폴백 아님"]}
+{"id":"A08-0515","axis":"A08","family":"i18n.driver","title":"기사님 문구 en#3","params":{"lang":"en","idx":3},"expect":["해당 언어 문구 존재","빈 값 없음","한국어 폴백 아님"]}
+{"id":"A08-0516","axis":"A08","family":"i18n.driver","title":"기사님 문구 en#4","params":{"lang":"en","idx":4},"expect":["해당 언어 문구 존재","빈 값 없음","한국어 폴백 아님"]}
+{"id":"A08-0517","axis":"A08","family":"i18n.driver","title":"기사님 문구 en#5","params":{"lang":"en","idx":5},"expect":["해당 언어 문구 존재","빈 값 없음","한국어 폴백 아님"]}
+{"id":"A08-0518","axis":"A08","family":"i18n.driver","title":"기사님 문구 en#6","params":{"lang":"en","idx":6},"expect":["해당 언어 문구 존재","빈 값 없음","한국어 폴백 아님"]}
+{"id":"A08-0519","axis":"A08","family":"i18n.driver","title":"기사님 문구 en#7","params":{"lang":"en","idx":7},"expect":["해당 언어 문구 존재","빈 값 없음","한국어 폴백 아님"]}
+{"id":"A08-0520","axis":"A08","family":"i18n.driver","title":"기사님 문구 en#8","params":{"lang":"en","idx":8},"expect":["해당 언어 문구 존재","빈 값 없음","한국어 폴백 아님"]}
+{"id":"A08-0521","axis":"A08","family":"i18n.driver","title":"기사님 문구 en#9","params":{"lang":"en","idx":9},"expect":["해당 언어 문구 존재","빈 값 없음","한국어 폴백 아님"]}
+{"id":"A08-0522","axis":"A08","family":"i18n.driver","title":"기사님 문구 en#10","params":{"lang":"en","idx":10},"expect":["해당 언어 문구 존재","빈 값 없음","한국어 폴백 아님"]}
+{"id":"A08-0523","axis":"A08","family":"i18n.driver","title":"기사님 문구 ja#0","params":{"lang":"ja","idx":0},"expect":["해당 언어 문구 존재","빈 값 없음","한국어 폴백 아님"]}
+{"id":"A08-0524","axis":"A08","family":"i18n.driver","title":"기사님 문구 ja#1","params":{"lang":"ja","idx":1},"expect":["해당 언어 문구 존재","빈 값 없음","한국어 폴백 아님"]}
+{"id":"A08-0525","axis":"A08","family":"i18n.driver","title":"기사님 문구 ja#2","params":{"lang":"ja","idx":2},"expect":["해당 언어 문구 존재","빈 값 없음","한국어 폴백 아님"]}
+{"id":"A08-0526","axis":"A08","family":"i18n.driver","title":"기사님 문구 ja#3","params":{"lang":"ja","idx":3},"expect":["해당 언어 문구 존재","빈 값 없음","한국어 폴백 아님"]}
+{"id":"A08-0527","axis":"A08","family":"i18n.driver","title":"기사님 문구 ja#4","params":{"lang":"ja","idx":4},"expect":["해당 언어 문구 존재","빈 값 없음","한국어 폴백 아님"]}
+{"id":"A08-0528","axis":"A08","family":"i18n.driver","title":"기사님 문구 ja#5","params":{"lang":"ja","idx":5},"expect":["해당 언어 문구 존재","빈 값 없음","한국어 폴백 아님"]}
+{"id":"A08-0529","axis":"A08","family":"i18n.driver","title":"기사님 문구 ja#6","params":{"lang":"ja","idx":6},"expect":["해당 언어 문구 존재","빈 값 없음","한국어 폴백 아님"]}
+{"id":"A08-0530","axis":"A08","family":"i18n.driver","title":"기사님 문구 ja#7","params":{"lang":"ja","idx":7},"expect":["해당 언어 문구 존재","빈 값 없음","한국어 폴백 아님"]}
+{"id":"A08-0531","axis":"A08","family":"i18n.driver","title":"기사님 문구 ja#8","params":{"lang":"ja","idx":8},"expect":["해당 언어 문구 존재","빈 값 없음","한국어 폴백 아님"]}
+{"id":"A08-0532","axis":"A08","family":"i18n.driver","title":"기사님 문구 ja#9","params":{"lang":"ja","idx":9},"expect":["해당 언어 문구 존재","빈 값 없음","한국어 폴백 아님"]}
+{"id":"A08-0533","axis":"A08","family":"i18n.driver","title":"기사님 문구 ja#10","params":{"lang":"ja","idx":10},"expect":["해당 언어 문구 존재","빈 값 없음","한국어 폴백 아님"]}
+{"id":"A08-0534","axis":"A08","family":"i18n.driver","title":"기사님 문구 zh-TW#0","params":{"lang":"zh-TW","idx":0},"expect":["해당 언어 문구 존재","빈 값 없음","한국어 폴백 아님"]}
+{"id":"A08-0535","axis":"A08","family":"i18n.driver","title":"기사님 문구 zh-TW#1","params":{"lang":"zh-TW","idx":1},"expect":["해당 언어 문구 존재","빈 값 없음","한국어 폴백 아님"]}
+{"id":"A08-0536","axis":"A08","family":"i18n.driver","title":"기사님 문구 zh-TW#2","params":{"lang":"zh-TW","idx":2},"expect":["해당 언어 문구 존재","빈 값 없음","한국어 폴백 아님"]}
+{"id":"A08-0537","axis":"A08","family":"i18n.driver","title":"기사님 문구 zh-TW#3","params":{"lang":"zh-TW","idx":3},"expect":["해당 언어 문구 존재","빈 값 없음","한국어 폴백 아님"]}
+{"id":"A08-0538","axis":"A08","family":"i18n.driver","title":"기사님 문구 zh-TW#4","params":{"lang":"zh-TW","idx":4},"expect":["해당 언어 문구 존재","빈 값 없음","한국어 폴백 아님"]}
+{"id":"A08-0539","axis":"A08","family":"i18n.driver","title":"기사님 문구 zh-TW#5","params":{"lang":"zh-TW","idx":5},"expect":["해당 언어 문구 존재","빈 값 없음","한국어 폴백 아님"]}
+{"id":"A08-0540","axis":"A08","family":"i18n.driver","title":"기사님 문구 zh-TW#6","params":{"lang":"zh-TW","idx":6},"expect":["해당 언어 문구 존재","빈 값 없음","한국어 폴백 아님"]}
+{"id":"A08-0541","axis":"A08","family":"i18n.driver","title":"기사님 문구 zh-TW#7","params":{"lang":"zh-TW","idx":7},"expect":["해당 언어 문구 존재","빈 값 없음","한국어 폴백 아님"]}
+{"id":"A08-0542","axis":"A08","family":"i18n.driver","title":"기사님 문구 zh-TW#8","params":{"lang":"zh-TW","idx":8},"expect":["해당 언어 문구 존재","빈 값 없음","한국어 폴백 아님"]}
+{"id":"A08-0543","axis":"A08","family":"i18n.driver","title":"기사님 문구 zh-TW#9","params":{"lang":"zh-TW","idx":9},"expect":["해당 언어 문구 존재","빈 값 없음","한국어 폴백 아님"]}
+{"id":"A08-0544","axis":"A08","family":"i18n.driver","title":"기사님 문구 zh-TW#10","params":{"lang":"zh-TW","idx":10},"expect":["해당 언어 문구 존재","빈 값 없음","한국어 폴백 아님"]}
+{"id":"A08-0545","axis":"A08","family":"i18n.driver","title":"기사님 문구 zh-CN#0","params":{"lang":"zh-CN","idx":0},"expect":["해당 언어 문구 존재","빈 값 없음","한국어 폴백 아님"]}
+{"id":"A08-0546","axis":"A08","family":"i18n.driver","title":"기사님 문구 zh-CN#1","params":{"lang":"zh-CN","idx":1},"expect":["해당 언어 문구 존재","빈 값 없음","한국어 폴백 아님"]}
+{"id":"A08-0547","axis":"A08","family":"i18n.driver","title":"기사님 문구 zh-CN#2","params":{"lang":"zh-CN","idx":2},"expect":["해당 언어 문구 존재","빈 값 없음","한국어 폴백 아님"]}
+{"id":"A08-0548","axis":"A08","family":"i18n.driver","title":"기사님 문구 zh-CN#3","params":{"lang":"zh-CN","idx":3},"expect":["해당 언어 문구 존재","빈 값 없음","한국어 폴백 아님"]}
+{"id":"A08-0549","axis":"A08","family":"i18n.driver","title":"기사님 문구 zh-CN#4","params":{"lang":"zh-CN","idx":4},"expect":["해당 언어 문구 존재","빈 값 없음","한국어 폴백 아님"]}
+{"id":"A08-0550","axis":"A08","family":"i18n.driver","title":"기사님 문구 zh-CN#5","params":{"lang":"zh-CN","idx":5},"expect":["해당 언어 문구 존재","빈 값 없음","한국어 폴백 아님"]}
+{"id":"A08-0551","axis":"A08","family":"i18n.driver","title":"기사님 문구 zh-CN#6","params":{"lang":"zh-CN","idx":6},"expect":["해당 언어 문구 존재","빈 값 없음","한국어 폴백 아님"]}
+{"id":"A08-0552","axis":"A08","family":"i18n.driver","title":"기사님 문구 zh-CN#7","params":{"lang":"zh-CN","idx":7},"expect":["해당 언어 문구 존재","빈 값 없음","한국어 폴백 아님"]}
+{"id":"A08-0553","axis":"A08","family":"i18n.driver","title":"기사님 문구 zh-CN#8","params":{"lang":"zh-CN","idx":8},"expect":["해당 언어 문구 존재","빈 값 없음","한국어 폴백 아님"]}
+{"id":"A08-0554","axis":"A08","family":"i18n.driver","title":"기사님 문구 zh-CN#9","params":{"lang":"zh-CN","idx":9},"expect":["해당 언어 문구 존재","빈 값 없음","한국어 폴백 아님"]}
+{"id":"A08-0555","axis":"A08","family":"i18n.driver","title":"기사님 문구 zh-CN#10","params":{"lang":"zh-CN","idx":10},"expect":["해당 언어 문구 존재","빈 값 없음","한국어 폴백 아님"]}
+{"id":"A08-0556","axis":"A08","family":"i18n.driver","title":"기사님 문구 vi#0","params":{"lang":"vi","idx":0},"expect":["해당 언어 문구 존재","빈 값 없음","한국어 폴백 아님"]}
+{"id":"A08-0557","axis":"A08","family":"i18n.driver","title":"기사님 문구 vi#1","params":{"lang":"vi","idx":1},"expect":["해당 언어 문구 존재","빈 값 없음","한국어 폴백 아님"]}
+{"id":"A08-0558","axis":"A08","family":"i18n.driver","title":"기사님 문구 vi#2","params":{"lang":"vi","idx":2},"expect":["해당 언어 문구 존재","빈 값 없음","한국어 폴백 아님"]}
+{"id":"A08-0559","axis":"A08","family":"i18n.driver","title":"기사님 문구 vi#3","params":{"lang":"vi","idx":3},"expect":["해당 언어 문구 존재","빈 값 없음","한국어 폴백 아님"]}
+{"id":"A08-0560","axis":"A08","family":"i18n.driver","title":"기사님 문구 vi#4","params":{"lang":"vi","idx":4},"expect":["해당 언어 문구 존재","빈 값 없음","한국어 폴백 아님"]}
+{"id":"A08-0561","axis":"A08","family":"i18n.driver","title":"기사님 문구 vi#5","params":{"lang":"vi","idx":5},"expect":["해당 언어 문구 존재","빈 값 없음","한국어 폴백 아님"]}
+{"id":"A08-0562","axis":"A08","family":"i18n.driver","title":"기사님 문구 vi#6","params":{"lang":"vi","idx":6},"expect":["해당 언어 문구 존재","빈 값 없음","한국어 폴백 아님"]}
+{"id":"A08-0563","axis":"A08","family":"i18n.driver","title":"기사님 문구 vi#7","params":{"lang":"vi","idx":7},"expect":["해당 언어 문구 존재","빈 값 없음","한국어 폴백 아님"]}
+{"id":"A08-0564","axis":"A08","family":"i18n.driver","title":"기사님 문구 vi#8","params":{"lang":"vi","idx":8},"expect":["해당 언어 문구 존재","빈 값 없음","한국어 폴백 아님"]}
+{"id":"A08-0565","axis":"A08","family":"i18n.driver","title":"기사님 문구 vi#9","params":{"lang":"vi","idx":9},"expect":["해당 언어 문구 존재","빈 값 없음","한국어 폴백 아님"]}
+{"id":"A08-0566","axis":"A08","family":"i18n.driver","title":"기사님 문구 vi#10","params":{"lang":"vi","idx":10},"expect":["해당 언어 문구 존재","빈 값 없음","한국어 폴백 아님"]}
+{"id":"A08-0567","axis":"A08","family":"i18n.driver","title":"기사님 문구 th#0","params":{"lang":"th","idx":0},"expect":["해당 언어 문구 존재","빈 값 없음","한국어 폴백 아님"]}
+{"id":"A08-0568","axis":"A08","family":"i18n.driver","title":"기사님 문구 th#1","params":{"lang":"th","idx":1},"expect":["해당 언어 문구 존재","빈 값 없음","한국어 폴백 아님"]}
+{"id":"A08-0569","axis":"A08","family":"i18n.driver","title":"기사님 문구 th#2","params":{"lang":"th","idx":2},"expect":["해당 언어 문구 존재","빈 값 없음","한국어 폴백 아님"]}
+{"id":"A08-0570","axis":"A08","family":"i18n.driver","title":"기사님 문구 th#3","params":{"lang":"th","idx":3},"expect":["해당 언어 문구 존재","빈 값 없음","한국어 폴백 아님"]}
+{"id":"A08-0571","axis":"A08","family":"i18n.driver","title":"기사님 문구 th#4","params":{"lang":"th","idx":4},"expect":["해당 언어 문구 존재","빈 값 없음","한국어 폴백 아님"]}
+{"id":"A08-0572","axis":"A08","family":"i18n.driver","title":"기사님 문구 th#5","params":{"lang":"th","idx":5},"expect":["해당 언어 문구 존재","빈 값 없음","한국어 폴백 아님"]}
+{"id":"A08-0573","axis":"A08","family":"i18n.driver","title":"기사님 문구 th#6","params":{"lang":"th","idx":6},"expect":["해당 언어 문구 존재","빈 값 없음","한국어 폴백 아님"]}
+{"id":"A08-0574","axis":"A08","family":"i18n.driver","title":"기사님 문구 th#7","params":{"lang":"th","idx":7},"expect":["해당 언어 문구 존재","빈 값 없음","한국어 폴백 아님"]}
+{"id":"A08-0575","axis":"A08","family":"i18n.driver","title":"기사님 문구 th#8","params":{"lang":"th","idx":8},"expect":["해당 언어 문구 존재","빈 값 없음","한국어 폴백 아님"]}
+{"id":"A08-0576","axis":"A08","family":"i18n.driver","title":"기사님 문구 th#9","params":{"lang":"th","idx":9},"expect":["해당 언어 문구 존재","빈 값 없음","한국어 폴백 아님"]}
+{"id":"A08-0577","axis":"A08","family":"i18n.driver","title":"기사님 문구 th#10","params":{"lang":"th","idx":10},"expect":["해당 언어 문구 존재","빈 값 없음","한국어 폴백 아님"]}
+{"id":"A08-0578","axis":"A08","family":"i18n.driver","title":"기사님 문구 id#0","params":{"lang":"id","idx":0},"expect":["해당 언어 문구 존재","빈 값 없음","한국어 폴백 아님"]}
+{"id":"A08-0579","axis":"A08","family":"i18n.driver","title":"기사님 문구 id#1","params":{"lang":"id","idx":1},"expect":["해당 언어 문구 존재","빈 값 없음","한국어 폴백 아님"]}
+{"id":"A08-0580","axis":"A08","family":"i18n.driver","title":"기사님 문구 id#2","params":{"lang":"id","idx":2},"expect":["해당 언어 문구 존재","빈 값 없음","한국어 폴백 아님"]}
+{"id":"A08-0581","axis":"A08","family":"i18n.driver","title":"기사님 문구 id#3","params":{"lang":"id","idx":3},"expect":["해당 언어 문구 존재","빈 값 없음","한국어 폴백 아님"]}
+{"id":"A08-0582","axis":"A08","family":"i18n.driver","title":"기사님 문구 id#4","params":{"lang":"id","idx":4},"expect":["해당 언어 문구 존재","빈 값 없음","한국어 폴백 아님"]}
+{"id":"A08-0583","axis":"A08","family":"i18n.driver","title":"기사님 문구 id#5","params":{"lang":"id","idx":5},"expect":["해당 언어 문구 존재","빈 값 없음","한국어 폴백 아님"]}
+{"id":"A08-0584","axis":"A08","family":"i18n.driver","title":"기사님 문구 id#6","params":{"lang":"id","idx":6},"expect":["해당 언어 문구 존재","빈 값 없음","한국어 폴백 아님"]}
+{"id":"A08-0585","axis":"A08","family":"i18n.driver","title":"기사님 문구 id#7","params":{"lang":"id","idx":7},"expect":["해당 언어 문구 존재","빈 값 없음","한국어 폴백 아님"]}
+{"id":"A08-0586","axis":"A08","family":"i18n.driver","title":"기사님 문구 id#8","params":{"lang":"id","idx":8},"expect":["해당 언어 문구 존재","빈 값 없음","한국어 폴백 아님"]}
+{"id":"A08-0587","axis":"A08","family":"i18n.driver","title":"기사님 문구 id#9","params":{"lang":"id","idx":9},"expect":["해당 언어 문구 존재","빈 값 없음","한국어 폴백 아님"]}
+{"id":"A08-0588","axis":"A08","family":"i18n.driver","title":"기사님 문구 id#10","params":{"lang":"id","idx":10},"expect":["해당 언어 문구 존재","빈 값 없음","한국어 폴백 아님"]}
+{"id":"A08-0589","axis":"A08","family":"slug.gen","title":"슬러그 \"오사카 2박 3일\" board","params":{"title":"오사카 2박 3일","fallback":"board"},"expect":["ASCII 전용","길이 1~64","공백 없음","같은 입력 같은 결과"]}
+{"id":"A08-0590","axis":"A08","family":"slug.gen","title":"슬러그 \"오사카 2박 3일\" plan","params":{"title":"오사카 2박 3일","fallback":"plan"},"expect":["ASCII 전용","길이 1~64","공백 없음","같은 입력 같은 결과"]}
+{"id":"A08-0591","axis":"A08","family":"slug.gen","title":"슬러그 \"오사카 2박 3일\" x","params":{"title":"오사카 2박 3일","fallback":"x"},"expect":["ASCII 전용","길이 1~64","공백 없음","같은 입력 같은 결과"]}
+{"id":"A08-0592","axis":"A08","family":"slug.gen","title":"슬러그 \"🍜\" board","params":{"title":"🍜","fallback":"board"},"expect":["ASCII 전용","길이 1~64","공백 없음","같은 입력 같은 결과"]}
+{"id":"A08-0593","axis":"A08","family":"slug.gen","title":"슬러그 \"🍜\" plan","params":{"title":"🍜","fallback":"plan"},"expect":["ASCII 전용","길이 1~64","공백 없음","같은 입력 같은 결과"]}
+{"id":"A08-0594","axis":"A08","family":"slug.gen","title":"슬러그 \"🍜\" x","params":{"title":"🍜","fallback":"x"},"expect":["ASCII 전용","길이 1~64","공백 없음","같은 입력 같은 결과"]}
+{"id":"A08-0595","axis":"A08","family":"slug.gen","title":"슬러그 \"🇯🇵일본여행\" board","params":{"title":"🇯🇵일본여행","fallback":"board"},"expect":["ASCII 전용","길이 1~64","공백 없음","같은 입력 같은 결과"]}
+{"id":"A08-0596","axis":"A08","family":"slug.gen","title":"슬러그 \"🇯🇵일본여행\" plan","params":{"title":"🇯🇵일본여행","fallback":"plan"},"expect":["ASCII 전용","길이 1~64","공백 없음","같은 입력 같은 결과"]}
+{"id":"A08-0597","axis":"A08","family":"slug.gen","title":"슬러그 \"🇯🇵일본여행\" x","params":{"title":"🇯🇵일본여행","fallback":"x"},"expect":["ASCII 전용","길이 1~64","공백 없음","같은 입력 같은 결과"]}
+{"id":"A08-0598","axis":"A08","family":"slug.gen","title":"슬러그 \"   \" board","params":{"title":"   ","fallback":"board"},"expect":["ASCII 전용","길이 1~64","공백 없음","같은 입력 같은 결과"]}
+{"id":"A08-0599","axis":"A08","family":"slug.gen","title":"슬러그 \"   \" plan","params":{"title":"   ","fallback":"plan"},"expect":["ASCII 전용","길이 1~64","공백 없음","같은 입력 같은 결과"]}
+{"id":"A08-0600","axis":"A08","family":"slug.gen","title":"슬러그 \"   \" x","params":{"title":"   ","fallback":"x"},"expect":["ASCII 전용","길이 1~64","공백 없음","같은 입력 같은 결과"]}
+{"id":"A08-0601","axis":"A08","family":"slug.gen","title":"슬러그 \"\" board","params":{"title":"","fallback":"board"},"expect":["ASCII 전용","길이 1~64","공백 없음","같은 입력 같은 결과"]}
+{"id":"A08-0602","axis":"A08","family":"slug.gen","title":"슬러그 \"\" plan","params":{"title":"","fallback":"plan"},"expect":["ASCII 전용","길이 1~64","공백 없음","같은 입력 같은 결과"]}
+{"id":"A08-0603","axis":"A08","family":"slug.gen","title":"슬러그 \"\" x","params":{"title":"","fallback":"x"},"expect":["ASCII 전용","길이 1~64","공백 없음","같은 입력 같은 결과"]}
+{"id":"A08-0604","axis":"A08","family":"slug.gen","title":"슬러그 \"도쿄/오사카/교토\" board","params":{"title":"도쿄/오사카/교토","fallback":"board"},"expect":["ASCII 전용","길이 1~64","공백 없음","같은 입력 같은 결과"]}
+{"id":"A08-0605","axis":"A08","family":"slug.gen","title":"슬러그 \"도쿄/오사카/교토\" plan","params":{"title":"도쿄/오사카/교토","fallback":"plan"},"expect":["ASCII 전용","길이 1~64","공백 없음","같은 입력 같은 결과"]}
+{"id":"A08-0606","axis":"A08","family":"slug.gen","title":"슬러그 \"도쿄/오사카/교토\" x","params":{"title":"도쿄/오사카/교토","fallback":"x"},"expect":["ASCII 전용","길이 1~64","공백 없음","같은 입력 같은 결과"]}
+{"id":"A08-0607","axis":"A08","family":"slug.gen","title":"슬러그 \"a b c\" board","params":{"title":"a b c","fallback":"board"},"expect":["ASCII 전용","길이 1~64","공백 없음","같은 입력 같은 결과"]}
+{"id":"A08-0608","axis":"A08","family":"slug.gen","title":"슬러그 \"a b c\" plan","params":{"title":"a b c","fallback":"plan"},"expect":["ASCII 전용","길이 1~64","공백 없음","같은 입력 같은 결과"]}
+{"id":"A08-0609","axis":"A08","family":"slug.gen","title":"슬러그 \"a b c\" x","params":{"title":"a b c","fallback":"x"},"expect":["ASCII 전용","길이 1~64","공백 없음","같은 입력 같은 결과"]}
+{"id":"A08-0610","axis":"A08","family":"slug.gen","title":"슬러그 \"아주 긴 제목 아주\" board","params":{"title":"아주 긴 제목 아주 긴 제목 아주 긴 제목 아주 긴 제목 아주 긴 제목 아주 긴 제목 아주 긴 제목 아주 긴 제목 아주 긴 제목 아주 긴 제목 ","fallback":"board"},"expect":["ASCII 전용","길이 1~64","공백 없음","같은 입력 같은 결과"]}
+{"id":"A08-0611","axis":"A08","family":"slug.gen","title":"슬러그 \"아주 긴 제목 아주\" plan","params":{"title":"아주 긴 제목 아주 긴 제목 아주 긴 제목 아주 긴 제목 아주 긴 제목 아주 긴 제목 아주 긴 제목 아주 긴 제목 아주 긴 제목 아주 긴 제목 ","fallback":"plan"},"expect":["ASCII 전용","길이 1~64","공백 없음","같은 입력 같은 결과"]}
+{"id":"A08-0612","axis":"A08","family":"slug.gen","title":"슬러그 \"아주 긴 제목 아주\" x","params":{"title":"아주 긴 제목 아주 긴 제목 아주 긴 제목 아주 긴 제목 아주 긴 제목 아주 긴 제목 아주 긴 제목 아주 긴 제목 아주 긴 제목 아주 긴 제목 ","fallback":"x"},"expect":["ASCII 전용","길이 1~64","공백 없음","같은 입력 같은 결과"]}
+{"id":"A08-0613","axis":"A08","family":"slug.gen","title":"슬러그 \"제목!@#$%^&*\" board","params":{"title":"제목!@#$%^&*()","fallback":"board"},"expect":["ASCII 전용","길이 1~64","공백 없음","같은 입력 같은 결과"]}
+{"id":"A08-0614","axis":"A08","family":"slug.gen","title":"슬러그 \"제목!@#$%^&*\" plan","params":{"title":"제목!@#$%^&*()","fallback":"plan"},"expect":["ASCII 전용","길이 1~64","공백 없음","같은 입력 같은 결과"]}
+{"id":"A08-0615","axis":"A08","family":"slug.gen","title":"슬러그 \"제목!@#$%^&*\" x","params":{"title":"제목!@#$%^&*()","fallback":"x"},"expect":["ASCII 전용","길이 1~64","공백 없음","같은 입력 같은 결과"]}
+{"id":"A08-0616","axis":"A08","family":"slug.gen","title":"슬러그 \"한글English혼\" board","params":{"title":"한글English혼합","fallback":"board"},"expect":["ASCII 전용","길이 1~64","공백 없음","같은 입력 같은 결과"]}
+{"id":"A08-0617","axis":"A08","family":"slug.gen","title":"슬러그 \"한글English혼\" plan","params":{"title":"한글English혼합","fallback":"plan"},"expect":["ASCII 전용","길이 1~64","공백 없음","같은 입력 같은 결과"]}
+{"id":"A08-0618","axis":"A08","family":"slug.gen","title":"슬러그 \"한글English혼\" x","params":{"title":"한글English혼합","fallback":"x"},"expect":["ASCII 전용","길이 1~64","공백 없음","같은 입력 같은 결과"]}
+{"id":"A08-0619","axis":"A08","family":"slug.gen","title":"슬러그 \"東京여행\" board","params":{"title":"東京여행","fallback":"board"},"expect":["ASCII 전용","길이 1~64","공백 없음","같은 입력 같은 결과"]}
+{"id":"A08-0620","axis":"A08","family":"slug.gen","title":"슬러그 \"東京여행\" plan","params":{"title":"東京여행","fallback":"plan"},"expect":["ASCII 전용","길이 1~64","공백 없음","같은 입력 같은 결과"]}
+{"id":"A08-0621","axis":"A08","family":"slug.gen","title":"슬러그 \"東京여행\" x","params":{"title":"東京여행","fallback":"x"},"expect":["ASCII 전용","길이 1~64","공백 없음","같은 입력 같은 결과"]}
+{"id":"A08-0622","axis":"A08","family":"slug.gen","title":"슬러그 \"2026-12-10\" board","params":{"title":"2026-12-10 여행","fallback":"board"},"expect":["ASCII 전용","길이 1~64","공백 없음","같은 입력 같은 결과"]}
+{"id":"A08-0623","axis":"A08","family":"slug.gen","title":"슬러그 \"2026-12-10\" plan","params":{"title":"2026-12-10 여행","fallback":"plan"},"expect":["ASCII 전용","길이 1~64","공백 없음","같은 입력 같은 결과"]}
+{"id":"A08-0624","axis":"A08","family":"slug.gen","title":"슬러그 \"2026-12-10\" x","params":{"title":"2026-12-10 여행","fallback":"x"},"expect":["ASCII 전용","길이 1~64","공백 없음","같은 입력 같은 결과"]}
+{"id":"A08-0625","axis":"A08","family":"slug.gen","title":"슬러그 \"  앞 공백\" board","params":{"title":"  앞 공백","fallback":"board"},"expect":["ASCII 전용","길이 1~64","공백 없음","같은 입력 같은 결과"]}
+{"id":"A08-0626","axis":"A08","family":"slug.gen","title":"슬러그 \"  앞 공백\" plan","params":{"title":"  앞 공백","fallback":"plan"},"expect":["ASCII 전용","길이 1~64","공백 없음","같은 입력 같은 결과"]}
+{"id":"A08-0627","axis":"A08","family":"slug.gen","title":"슬러그 \"  앞 공백\" x","params":{"title":"  앞 공백","fallback":"x"},"expect":["ASCII 전용","길이 1~64","공백 없음","같은 입력 같은 결과"]}
+{"id":"A08-0628","axis":"A08","family":"slug.gen","title":"슬러그 \"뒤 공백  \" board","params":{"title":"뒤 공백  ","fallback":"board"},"expect":["ASCII 전용","길이 1~64","공백 없음","같은 입력 같은 결과"]}
+{"id":"A08-0629","axis":"A08","family":"slug.gen","title":"슬러그 \"뒤 공백  \" plan","params":{"title":"뒤 공백  ","fallback":"plan"},"expect":["ASCII 전용","길이 1~64","공백 없음","같은 입력 같은 결과"]}
+{"id":"A08-0630","axis":"A08","family":"slug.gen","title":"슬러그 \"뒤 공백  \" x","params":{"title":"뒤 공백  ","fallback":"x"},"expect":["ASCII 전용","길이 1~64","공백 없음","같은 입력 같은 결과"]}
+{"id":"A08-0631","axis":"A08","family":"slug.gen","title":"슬러그 \"---\" board","params":{"title":"---","fallback":"board"},"expect":["ASCII 전용","길이 1~64","공백 없음","같은 입력 같은 결과"]}
+{"id":"A08-0632","axis":"A08","family":"slug.gen","title":"슬러그 \"---\" plan","params":{"title":"---","fallback":"plan"},"expect":["ASCII 전용","길이 1~64","공백 없음","같은 입력 같은 결과"]}
+{"id":"A08-0633","axis":"A08","family":"slug.gen","title":"슬러그 \"---\" x","params":{"title":"---","fallback":"x"},"expect":["ASCII 전용","길이 1~64","공백 없음","같은 입력 같은 결과"]}
+{"id":"A08-0634","axis":"A08","family":"slug.gen","title":"슬러그 \"...\" board","params":{"title":"...","fallback":"board"},"expect":["ASCII 전용","길이 1~64","공백 없음","같은 입력 같은 결과"]}
+{"id":"A08-0635","axis":"A08","family":"slug.gen","title":"슬러그 \"...\" plan","params":{"title":"...","fallback":"plan"},"expect":["ASCII 전용","길이 1~64","공백 없음","같은 입력 같은 결과"]}
+{"id":"A08-0636","axis":"A08","family":"slug.gen","title":"슬러그 \"...\" x","params":{"title":"...","fallback":"x"},"expect":["ASCII 전용","길이 1~64","공백 없음","같은 입력 같은 결과"]}
+{"id":"A08-0637","axis":"A08","family":"slug.gen","title":"슬러그 \"제목_언더_스코어\" board","params":{"title":"제목_언더_스코어","fallback":"board"},"expect":["ASCII 전용","길이 1~64","공백 없음","같은 입력 같은 결과"]}
+{"id":"A08-0638","axis":"A08","family":"slug.gen","title":"슬러그 \"제목_언더_스코어\" plan","params":{"title":"제목_언더_스코어","fallback":"plan"},"expect":["ASCII 전용","길이 1~64","공백 없음","같은 입력 같은 결과"]}
+{"id":"A08-0639","axis":"A08","family":"slug.gen","title":"슬러그 \"제목_언더_스코어\" x","params":{"title":"제목_언더_스코어","fallback":"x"},"expect":["ASCII 전용","길이 1~64","공백 없음","같은 입력 같은 결과"]}
+{"id":"A08-0640","axis":"A08","family":"slug.gen","title":"슬러그 \"Emoji 🗼 T\" board","params":{"title":"Emoji 🗼 Tower","fallback":"board"},"expect":["ASCII 전용","길이 1~64","공백 없음","같은 입력 같은 결과"]}
+{"id":"A08-0641","axis":"A08","family":"slug.gen","title":"슬러그 \"Emoji 🗼 T\" plan","params":{"title":"Emoji 🗼 Tower","fallback":"plan"},"expect":["ASCII 전용","길이 1~64","공백 없음","같은 입력 같은 결과"]}
+{"id":"A08-0642","axis":"A08","family":"slug.gen","title":"슬러그 \"Emoji 🗼 T\" x","params":{"title":"Emoji 🗼 Tower","fallback":"x"},"expect":["ASCII 전용","길이 1~64","공백 없음","같은 입력 같은 결과"]}
+{"id":"A08-0643","axis":"A08","family":"slug.gen","title":"슬러그 \"ß ü ö\" board","params":{"title":"ß ü ö","fallback":"board"},"expect":["ASCII 전용","길이 1~64","공백 없음","같은 입력 같은 결과"]}
+{"id":"A08-0644","axis":"A08","family":"slug.gen","title":"슬러그 \"ß ü ö\" plan","params":{"title":"ß ü ö","fallback":"plan"},"expect":["ASCII 전용","길이 1~64","공백 없음","같은 입력 같은 결과"]}
+{"id":"A08-0645","axis":"A08","family":"slug.gen","title":"슬러그 \"ß ü ö\" x","params":{"title":"ß ü ö","fallback":"x"},"expect":["ASCII 전용","길이 1~64","공백 없음","같은 입력 같은 결과"]}
+{"id":"A08-0646","axis":"A08","family":"slug.gen","title":"슬러그 \"İstanbul\" board","params":{"title":"İstanbul","fallback":"board"},"expect":["ASCII 전용","길이 1~64","공백 없음","같은 입력 같은 결과"]}
+{"id":"A08-0647","axis":"A08","family":"slug.gen","title":"슬러그 \"İstanbul\" plan","params":{"title":"İstanbul","fallback":"plan"},"expect":["ASCII 전용","길이 1~64","공백 없음","같은 입력 같은 결과"]}
+{"id":"A08-0648","axis":"A08","family":"slug.gen","title":"슬러그 \"İstanbul\" x","params":{"title":"İstanbul","fallback":"x"},"expect":["ASCII 전용","길이 1~64","공백 없음","같은 입력 같은 결과"]}
+{"id":"A08-0649","axis":"A08","family":"slug.gen","title":"슬러그 \"０１２\" board","params":{"title":"０１２","fallback":"board"},"expect":["ASCII 전용","길이 1~64","공백 없음","같은 입력 같은 결과"]}
+{"id":"A08-0650","axis":"A08","family":"slug.gen","title":"슬러그 \"０１２\" plan","params":{"title":"０１２","fallback":"plan"},"expect":["ASCII 전용","길이 1~64","공백 없음","같은 입력 같은 결과"]}
+{"id":"A08-0651","axis":"A08","family":"slug.gen","title":"슬러그 \"０１２\" x","params":{"title":"０１２","fallback":"x"},"expect":["ASCII 전용","길이 1~64","공백 없음","같은 입력 같은 결과"]}
+{"id":"A08-0652","axis":"A08","family":"slug.gen","title":"슬러그 \"한글\" board","params":{"title":"한글","fallback":"board"},"expect":["ASCII 전용","길이 1~64","공백 없음","같은 입력 같은 결과"]}
+{"id":"A08-0653","axis":"A08","family":"slug.gen","title":"슬러그 \"한글\" plan","params":{"title":"한글","fallback":"plan"},"expect":["ASCII 전용","길이 1~64","공백 없음","같은 입력 같은 결과"]}
+{"id":"A08-0654","axis":"A08","family":"slug.gen","title":"슬러그 \"한글\" x","params":{"title":"한글","fallback":"x"},"expect":["ASCII 전용","길이 1~64","공백 없음","같은 입력 같은 결과"]}
+{"id":"A08-0655","axis":"A08","family":"slug.gen","title":"슬러그 \"a\" board","params":{"title":"a","fallback":"board"},"expect":["ASCII 전용","길이 1~64","공백 없음","같은 입력 같은 결과"]}
+{"id":"A08-0656","axis":"A08","family":"slug.gen","title":"슬러그 \"a\" plan","params":{"title":"a","fallback":"plan"},"expect":["ASCII 전용","길이 1~64","공백 없음","같은 입력 같은 결과"]}
+{"id":"A08-0657","axis":"A08","family":"slug.gen","title":"슬러그 \"a\" x","params":{"title":"a","fallback":"x"},"expect":["ASCII 전용","길이 1~64","공백 없음","같은 입력 같은 결과"]}
+{"id":"A08-0658","axis":"A08","family":"slug.gen","title":"슬러그 \"ㅋㅋㅋ\" board","params":{"title":"ㅋㅋㅋ","fallback":"board"},"expect":["ASCII 전용","길이 1~64","공백 없음","같은 입력 같은 결과"]}
+{"id":"A08-0659","axis":"A08","family":"slug.gen","title":"슬러그 \"ㅋㅋㅋ\" plan","params":{"title":"ㅋㅋㅋ","fallback":"plan"},"expect":["ASCII 전용","길이 1~64","공백 없음","같은 입력 같은 결과"]}
+{"id":"A08-0660","axis":"A08","family":"slug.gen","title":"슬러그 \"ㅋㅋㅋ\" x","params":{"title":"ㅋㅋㅋ","fallback":"x"},"expect":["ASCII 전용","길이 1~64","공백 없음","같은 입력 같은 결과"]}
+{"id":"A08-0661","axis":"A08","family":"slug.gen","title":"슬러그 \"이모지🍜🍣\" board","params":{"title":"이모지🍜🍣","fallback":"board"},"expect":["ASCII 전용","길이 1~64","공백 없음","같은 입력 같은 결과"]}
+{"id":"A08-0662","axis":"A08","family":"slug.gen","title":"슬러그 \"이모지🍜🍣\" plan","params":{"title":"이모지🍜🍣","fallback":"plan"},"expect":["ASCII 전용","길이 1~64","공백 없음","같은 입력 같은 결과"]}
+{"id":"A08-0663","axis":"A08","family":"slug.gen","title":"슬러그 \"이모지🍜🍣\" x","params":{"title":"이모지🍜🍣","fallback":"x"},"expect":["ASCII 전용","길이 1~64","공백 없음","같은 입력 같은 결과"]}
+{"id":"A08-0664","axis":"A08","family":"slug.gen","title":"슬러그 \"TAP\tTAB\" board","params":{"title":"TAP\tTAB","fallback":"board"},"expect":["ASCII 전용","길이 1~64","공백 없음","같은 입력 같은 결과"]}
+{"id":"A08-0665","axis":"A08","family":"slug.gen","title":"슬러그 \"TAP\tTAB\" plan","params":{"title":"TAP\tTAB","fallback":"plan"},"expect":["ASCII 전용","길이 1~64","공백 없음","같은 입력 같은 결과"]}
+{"id":"A08-0666","axis":"A08","family":"slug.gen","title":"슬러그 \"TAP\tTAB\" x","params":{"title":"TAP\tTAB","fallback":"x"},"expect":["ASCII 전용","길이 1~64","공백 없음","같은 입력 같은 결과"]}
+{"id":"A08-0667","axis":"A08","family":"slug.gen","title":"슬러그 \"줄\n바꿈\" board","params":{"title":"줄\n바꿈","fallback":"board"},"expect":["ASCII 전용","길이 1~64","공백 없음","같은 입력 같은 결과"]}
+{"id":"A08-0668","axis":"A08","family":"slug.gen","title":"슬러그 \"줄\n바꿈\" plan","params":{"title":"줄\n바꿈","fallback":"plan"},"expect":["ASCII 전용","길이 1~64","공백 없음","같은 입력 같은 결과"]}
+{"id":"A08-0669","axis":"A08","family":"slug.gen","title":"슬러그 \"줄\n바꿈\" x","params":{"title":"줄\n바꿈","fallback":"x"},"expect":["ASCII 전용","길이 1~64","공백 없음","같은 입력 같은 결과"]}
+{"id":"A08-0670","axis":"A08","family":"slug.gen","title":"슬러그 \"#해시태그\" board","params":{"title":"#해시태그","fallback":"board"},"expect":["ASCII 전용","길이 1~64","공백 없음","같은 입력 같은 결과"]}
+{"id":"A08-0671","axis":"A08","family":"slug.gen","title":"슬러그 \"#해시태그\" plan","params":{"title":"#해시태그","fallback":"plan"},"expect":["ASCII 전용","길이 1~64","공백 없음","같은 입력 같은 결과"]}
+{"id":"A08-0672","axis":"A08","family":"slug.gen","title":"슬러그 \"#해시태그\" x","params":{"title":"#해시태그","fallback":"x"},"expect":["ASCII 전용","길이 1~64","공백 없음","같은 입력 같은 결과"]}
+{"id":"A08-0673","axis":"A08","family":"slug.gen","title":"슬러그 \"?물음표\" board","params":{"title":"?물음표","fallback":"board"},"expect":["ASCII 전용","길이 1~64","공백 없음","같은 입력 같은 결과"]}
+{"id":"A08-0674","axis":"A08","family":"slug.gen","title":"슬러그 \"?물음표\" plan","params":{"title":"?물음표","fallback":"plan"},"expect":["ASCII 전용","길이 1~64","공백 없음","같은 입력 같은 결과"]}
+{"id":"A08-0675","axis":"A08","family":"slug.gen","title":"슬러그 \"?물음표\" x","params":{"title":"?물음표","fallback":"x"},"expect":["ASCII 전용","길이 1~64","공백 없음","같은 입력 같은 결과"]}
+{"id":"A08-0676","axis":"A08","family":"submit.lock","title":"연타 single 1회 0ms","params":{"calls":1,"mode":"single","delay":0},"expect":["동시 호출 1회만 실행","실패 뒤 재시도 가능","키별 독립"]}
+{"id":"A08-0677","axis":"A08","family":"submit.lock","title":"연타 single 1회 10ms","params":{"calls":1,"mode":"single","delay":10},"expect":["동시 호출 1회만 실행","실패 뒤 재시도 가능","키별 독립"]}
+{"id":"A08-0678","axis":"A08","family":"submit.lock","title":"연타 single 1회 50ms","params":{"calls":1,"mode":"single","delay":50},"expect":["동시 호출 1회만 실행","실패 뒤 재시도 가능","키별 독립"]}
+{"id":"A08-0679","axis":"A08","family":"submit.lock","title":"연타 keyed 1회 0ms","params":{"calls":1,"mode":"keyed","delay":0},"expect":["동시 호출 1회만 실행","실패 뒤 재시도 가능","키별 독립"]}
+{"id":"A08-0680","axis":"A08","family":"submit.lock","title":"연타 keyed 1회 10ms","params":{"calls":1,"mode":"keyed","delay":10},"expect":["동시 호출 1회만 실행","실패 뒤 재시도 가능","키별 독립"]}
+{"id":"A08-0681","axis":"A08","family":"submit.lock","title":"연타 keyed 1회 50ms","params":{"calls":1,"mode":"keyed","delay":50},"expect":["동시 호출 1회만 실행","실패 뒤 재시도 가능","키별 독립"]}
+{"id":"A08-0682","axis":"A08","family":"submit.lock","title":"연타 fail_then_retry 1회 0ms","params":{"calls":1,"mode":"fail_then_retry","delay":0},"expect":["동시 호출 1회만 실행","실패 뒤 재시도 가능","키별 독립"]}
+{"id":"A08-0683","axis":"A08","family":"submit.lock","title":"연타 fail_then_retry 1회 10ms","params":{"calls":1,"mode":"fail_then_retry","delay":10},"expect":["동시 호출 1회만 실행","실패 뒤 재시도 가능","키별 독립"]}
+{"id":"A08-0684","axis":"A08","family":"submit.lock","title":"연타 fail_then_retry 1회 50ms","params":{"calls":1,"mode":"fail_then_retry","delay":50},"expect":["동시 호출 1회만 실행","실패 뒤 재시도 가능","키별 독립"]}
+{"id":"A08-0685","axis":"A08","family":"submit.lock","title":"연타 two_keys 1회 0ms","params":{"calls":1,"mode":"two_keys","delay":0},"expect":["동시 호출 1회만 실행","실패 뒤 재시도 가능","키별 독립"]}
+{"id":"A08-0686","axis":"A08","family":"submit.lock","title":"연타 two_keys 1회 10ms","params":{"calls":1,"mode":"two_keys","delay":10},"expect":["동시 호출 1회만 실행","실패 뒤 재시도 가능","키별 독립"]}
+{"id":"A08-0687","axis":"A08","family":"submit.lock","title":"연타 two_keys 1회 50ms","params":{"calls":1,"mode":"two_keys","delay":50},"expect":["동시 호출 1회만 실행","실패 뒤 재시도 가능","키별 독립"]}
+{"id":"A08-0688","axis":"A08","family":"submit.lock","title":"연타 single 2회 0ms","params":{"calls":2,"mode":"single","delay":0},"expect":["동시 호출 1회만 실행","실패 뒤 재시도 가능","키별 독립"]}
+{"id":"A08-0689","axis":"A08","family":"submit.lock","title":"연타 single 2회 10ms","params":{"calls":2,"mode":"single","delay":10},"expect":["동시 호출 1회만 실행","실패 뒤 재시도 가능","키별 독립"]}
+{"id":"A08-0690","axis":"A08","family":"submit.lock","title":"연타 single 2회 50ms","params":{"calls":2,"mode":"single","delay":50},"expect":["동시 호출 1회만 실행","실패 뒤 재시도 가능","키별 독립"]}
+{"id":"A08-0691","axis":"A08","family":"submit.lock","title":"연타 keyed 2회 0ms","params":{"calls":2,"mode":"keyed","delay":0},"expect":["동시 호출 1회만 실행","실패 뒤 재시도 가능","키별 독립"]}
+{"id":"A08-0692","axis":"A08","family":"submit.lock","title":"연타 keyed 2회 10ms","params":{"calls":2,"mode":"keyed","delay":10},"expect":["동시 호출 1회만 실행","실패 뒤 재시도 가능","키별 독립"]}
+{"id":"A08-0693","axis":"A08","family":"submit.lock","title":"연타 keyed 2회 50ms","params":{"calls":2,"mode":"keyed","delay":50},"expect":["동시 호출 1회만 실행","실패 뒤 재시도 가능","키별 독립"]}
+{"id":"A08-0694","axis":"A08","family":"submit.lock","title":"연타 fail_then_retry 2회 0ms","params":{"calls":2,"mode":"fail_then_retry","delay":0},"expect":["동시 호출 1회만 실행","실패 뒤 재시도 가능","키별 독립"]}
+{"id":"A08-0695","axis":"A08","family":"submit.lock","title":"연타 fail_then_retry 2회 10ms","params":{"calls":2,"mode":"fail_then_retry","delay":10},"expect":["동시 호출 1회만 실행","실패 뒤 재시도 가능","키별 독립"]}
+{"id":"A08-0696","axis":"A08","family":"submit.lock","title":"연타 fail_then_retry 2회 50ms","params":{"calls":2,"mode":"fail_then_retry","delay":50},"expect":["동시 호출 1회만 실행","실패 뒤 재시도 가능","키별 독립"]}
+{"id":"A08-0697","axis":"A08","family":"submit.lock","title":"연타 two_keys 2회 0ms","params":{"calls":2,"mode":"two_keys","delay":0},"expect":["동시 호출 1회만 실행","실패 뒤 재시도 가능","키별 독립"]}
+{"id":"A08-0698","axis":"A08","family":"submit.lock","title":"연타 two_keys 2회 10ms","params":{"calls":2,"mode":"two_keys","delay":10},"expect":["동시 호출 1회만 실행","실패 뒤 재시도 가능","키별 독립"]}
+{"id":"A08-0699","axis":"A08","family":"submit.lock","title":"연타 two_keys 2회 50ms","params":{"calls":2,"mode":"two_keys","delay":50},"expect":["동시 호출 1회만 실행","실패 뒤 재시도 가능","키별 독립"]}
+{"id":"A08-0700","axis":"A08","family":"submit.lock","title":"연타 single 3회 0ms","params":{"calls":3,"mode":"single","delay":0},"expect":["동시 호출 1회만 실행","실패 뒤 재시도 가능","키별 독립"]}
+{"id":"A08-0701","axis":"A08","family":"submit.lock","title":"연타 single 3회 10ms","params":{"calls":3,"mode":"single","delay":10},"expect":["동시 호출 1회만 실행","실패 뒤 재시도 가능","키별 독립"]}
+{"id":"A08-0702","axis":"A08","family":"submit.lock","title":"연타 single 3회 50ms","params":{"calls":3,"mode":"single","delay":50},"expect":["동시 호출 1회만 실행","실패 뒤 재시도 가능","키별 독립"]}
+{"id":"A08-0703","axis":"A08","family":"submit.lock","title":"연타 keyed 3회 0ms","params":{"calls":3,"mode":"keyed","delay":0},"expect":["동시 호출 1회만 실행","실패 뒤 재시도 가능","키별 독립"]}
+{"id":"A08-0704","axis":"A08","family":"submit.lock","title":"연타 keyed 3회 10ms","params":{"calls":3,"mode":"keyed","delay":10},"expect":["동시 호출 1회만 실행","실패 뒤 재시도 가능","키별 독립"]}
+{"id":"A08-0705","axis":"A08","family":"submit.lock","title":"연타 keyed 3회 50ms","params":{"calls":3,"mode":"keyed","delay":50},"expect":["동시 호출 1회만 실행","실패 뒤 재시도 가능","키별 독립"]}
+{"id":"A08-0706","axis":"A08","family":"submit.lock","title":"연타 fail_then_retry 3회 0ms","params":{"calls":3,"mode":"fail_then_retry","delay":0},"expect":["동시 호출 1회만 실행","실패 뒤 재시도 가능","키별 독립"]}
+{"id":"A08-0707","axis":"A08","family":"submit.lock","title":"연타 fail_then_retry 3회 10ms","params":{"calls":3,"mode":"fail_then_retry","delay":10},"expect":["동시 호출 1회만 실행","실패 뒤 재시도 가능","키별 독립"]}
+{"id":"A08-0708","axis":"A08","family":"submit.lock","title":"연타 fail_then_retry 3회 50ms","params":{"calls":3,"mode":"fail_then_retry","delay":50},"expect":["동시 호출 1회만 실행","실패 뒤 재시도 가능","키별 독립"]}
+{"id":"A08-0709","axis":"A08","family":"submit.lock","title":"연타 two_keys 3회 0ms","params":{"calls":3,"mode":"two_keys","delay":0},"expect":["동시 호출 1회만 실행","실패 뒤 재시도 가능","키별 독립"]}
+{"id":"A08-0710","axis":"A08","family":"submit.lock","title":"연타 two_keys 3회 10ms","params":{"calls":3,"mode":"two_keys","delay":10},"expect":["동시 호출 1회만 실행","실패 뒤 재시도 가능","키별 독립"]}
+{"id":"A08-0711","axis":"A08","family":"submit.lock","title":"연타 two_keys 3회 50ms","params":{"calls":3,"mode":"two_keys","delay":50},"expect":["동시 호출 1회만 실행","실패 뒤 재시도 가능","키별 독립"]}
+{"id":"A08-0712","axis":"A08","family":"submit.lock","title":"연타 single 5회 0ms","params":{"calls":5,"mode":"single","delay":0},"expect":["동시 호출 1회만 실행","실패 뒤 재시도 가능","키별 독립"]}
+{"id":"A08-0713","axis":"A08","family":"submit.lock","title":"연타 single 5회 10ms","params":{"calls":5,"mode":"single","delay":10},"expect":["동시 호출 1회만 실행","실패 뒤 재시도 가능","키별 독립"]}
+{"id":"A08-0714","axis":"A08","family":"submit.lock","title":"연타 single 5회 50ms","params":{"calls":5,"mode":"single","delay":50},"expect":["동시 호출 1회만 실행","실패 뒤 재시도 가능","키별 독립"]}
+{"id":"A08-0715","axis":"A08","family":"submit.lock","title":"연타 keyed 5회 0ms","params":{"calls":5,"mode":"keyed","delay":0},"expect":["동시 호출 1회만 실행","실패 뒤 재시도 가능","키별 독립"]}
+{"id":"A08-0716","axis":"A08","family":"submit.lock","title":"연타 keyed 5회 10ms","params":{"calls":5,"mode":"keyed","delay":10},"expect":["동시 호출 1회만 실행","실패 뒤 재시도 가능","키별 독립"]}
+{"id":"A08-0717","axis":"A08","family":"submit.lock","title":"연타 keyed 5회 50ms","params":{"calls":5,"mode":"keyed","delay":50},"expect":["동시 호출 1회만 실행","실패 뒤 재시도 가능","키별 독립"]}
+{"id":"A08-0718","axis":"A08","family":"submit.lock","title":"연타 fail_then_retry 5회 0ms","params":{"calls":5,"mode":"fail_then_retry","delay":0},"expect":["동시 호출 1회만 실행","실패 뒤 재시도 가능","키별 독립"]}
+{"id":"A08-0719","axis":"A08","family":"submit.lock","title":"연타 fail_then_retry 5회 10ms","params":{"calls":5,"mode":"fail_then_retry","delay":10},"expect":["동시 호출 1회만 실행","실패 뒤 재시도 가능","키별 독립"]}
+{"id":"A08-0720","axis":"A08","family":"submit.lock","title":"연타 fail_then_retry 5회 50ms","params":{"calls":5,"mode":"fail_then_retry","delay":50},"expect":["동시 호출 1회만 실행","실패 뒤 재시도 가능","키별 독립"]}
+{"id":"A08-0721","axis":"A08","family":"submit.lock","title":"연타 two_keys 5회 0ms","params":{"calls":5,"mode":"two_keys","delay":0},"expect":["동시 호출 1회만 실행","실패 뒤 재시도 가능","키별 독립"]}
+{"id":"A08-0722","axis":"A08","family":"submit.lock","title":"연타 two_keys 5회 10ms","params":{"calls":5,"mode":"two_keys","delay":10},"expect":["동시 호출 1회만 실행","실패 뒤 재시도 가능","키별 독립"]}
+{"id":"A08-0723","axis":"A08","family":"submit.lock","title":"연타 two_keys 5회 50ms","params":{"calls":5,"mode":"two_keys","delay":50},"expect":["동시 호출 1회만 실행","실패 뒤 재시도 가능","키별 독립"]}
+{"id":"A08-0724","axis":"A08","family":"submit.lock","title":"연타 single 10회 0ms","params":{"calls":10,"mode":"single","delay":0},"expect":["동시 호출 1회만 실행","실패 뒤 재시도 가능","키별 독립"]}
+{"id":"A08-0725","axis":"A08","family":"submit.lock","title":"연타 single 10회 10ms","params":{"calls":10,"mode":"single","delay":10},"expect":["동시 호출 1회만 실행","실패 뒤 재시도 가능","키별 독립"]}
+{"id":"A08-0726","axis":"A08","family":"submit.lock","title":"연타 single 10회 50ms","params":{"calls":10,"mode":"single","delay":50},"expect":["동시 호출 1회만 실행","실패 뒤 재시도 가능","키별 독립"]}
+{"id":"A08-0727","axis":"A08","family":"submit.lock","title":"연타 keyed 10회 0ms","params":{"calls":10,"mode":"keyed","delay":0},"expect":["동시 호출 1회만 실행","실패 뒤 재시도 가능","키별 독립"]}
+{"id":"A08-0728","axis":"A08","family":"submit.lock","title":"연타 keyed 10회 10ms","params":{"calls":10,"mode":"keyed","delay":10},"expect":["동시 호출 1회만 실행","실패 뒤 재시도 가능","키별 독립"]}
+{"id":"A08-0729","axis":"A08","family":"submit.lock","title":"연타 keyed 10회 50ms","params":{"calls":10,"mode":"keyed","delay":50},"expect":["동시 호출 1회만 실행","실패 뒤 재시도 가능","키별 독립"]}
+{"id":"A08-0730","axis":"A08","family":"submit.lock","title":"연타 fail_then_retry 10회 0ms","params":{"calls":10,"mode":"fail_then_retry","delay":0},"expect":["동시 호출 1회만 실행","실패 뒤 재시도 가능","키별 독립"]}
+{"id":"A08-0731","axis":"A08","family":"submit.lock","title":"연타 fail_then_retry 10회 10ms","params":{"calls":10,"mode":"fail_then_retry","delay":10},"expect":["동시 호출 1회만 실행","실패 뒤 재시도 가능","키별 독립"]}
+{"id":"A08-0732","axis":"A08","family":"submit.lock","title":"연타 fail_then_retry 10회 50ms","params":{"calls":10,"mode":"fail_then_retry","delay":50},"expect":["동시 호출 1회만 실행","실패 뒤 재시도 가능","키별 독립"]}
+{"id":"A08-0733","axis":"A08","family":"submit.lock","title":"연타 two_keys 10회 0ms","params":{"calls":10,"mode":"two_keys","delay":0},"expect":["동시 호출 1회만 실행","실패 뒤 재시도 가능","키별 독립"]}
+{"id":"A08-0734","axis":"A08","family":"submit.lock","title":"연타 two_keys 10회 10ms","params":{"calls":10,"mode":"two_keys","delay":10},"expect":["동시 호출 1회만 실행","실패 뒤 재시도 가능","키별 독립"]}
+{"id":"A08-0735","axis":"A08","family":"submit.lock","title":"연타 two_keys 10회 50ms","params":{"calls":10,"mode":"two_keys","delay":50},"expect":["동시 호출 1회만 실행","실패 뒤 재시도 가능","키별 독립"]}
+{"id":"A08-0736","axis":"A08","family":"input.edge","title":"입력 경계 clampTime \"09:00\"","params":{"op":"clampTime","args":["09:00"],"i":0},"expect":["형식 유지","음수·자정 경계","이모지 절단 안전"]}
+{"id":"A08-0737","axis":"A08","family":"input.edge","title":"입력 경계 clampTime \"9:00\"","params":{"op":"clampTime","args":["9:00"],"i":1},"expect":["형식 유지","음수·자정 경계","이모지 절단 안전"]}
+{"id":"A08-0738","axis":"A08","family":"input.edge","title":"입력 경계 clampTime \"24:00\"","params":{"op":"clampTime","args":["24:00"],"i":2},"expect":["형식 유지","음수·자정 경계","이모지 절단 안전"]}
+{"id":"A08-0739","axis":"A08","family":"input.edge","title":"입력 경계 clampTime \"23:59\"","params":{"op":"clampTime","args":["23:59"],"i":3},"expect":["형식 유지","음수·자정 경계","이모지 절단 안전"]}
+{"id":"A08-0740","axis":"A08","family":"input.edge","title":"입력 경계 clampTime \"abc\"","params":{"op":"clampTime","args":["abc"],"i":4},"expect":["형식 유지","음수·자정 경계","이모지 절단 안전"]}
+{"id":"A08-0741","axis":"A08","family":"input.edge","title":"입력 경계 clampTime \"\"","params":{"op":"clampTime","args":[""],"i":5},"expect":["형식 유지","음수·자정 경계","이모지 절단 안전"]}
+{"id":"A08-0742","axis":"A08","family":"input.edge","title":"입력 경계 addMinutes \"23:50\"","params":{"op":"addMinutes","args":["23:50",20],"i":6},"expect":["형식 유지","음수·자정 경계","이모지 절단 안전"]}
+{"id":"A08-0743","axis":"A08","family":"input.edge","title":"입력 경계 addMinutes \"00:00\"","params":{"op":"addMinutes","args":["00:00",0],"i":7},"expect":["형식 유지","음수·자정 경계","이모지 절단 안전"]}
+{"id":"A08-0744","axis":"A08","family":"input.edge","title":"입력 경계 addMinutes \"23:59\"","params":{"op":"addMinutes","args":["23:59",1],"i":8},"expect":["형식 유지","음수·자정 경계","이모지 절단 안전"]}
+{"id":"A08-0745","axis":"A08","family":"input.edge","title":"입력 경계 addMinutes \"12:00\"","params":{"op":"addMinutes","args":["12:00",720],"i":9},"expect":["형식 유지","음수·자정 경계","이모지 절단 안전"]}
+{"id":"A08-0746","axis":"A08","family":"input.edge","title":"입력 경계 addMinutes \"00:10\"","params":{"op":"addMinutes","args":["00:10",-20],"i":10},"expect":["형식 유지","음수·자정 경계","이모지 절단 안전"]}
+{"id":"A08-0747","axis":"A08","family":"input.edge","title":"입력 경계 addMinutes \"09:00\"","params":{"op":"addMinutes","args":["09:00",1440],"i":11},"expect":["형식 유지","음수·자정 경계","이모지 절단 안전"]}
+{"id":"A08-0748","axis":"A08","family":"input.edge","title":"입력 경계 addMinutes \"12:00\"","params":{"op":"addMinutes","args":["12:00",-1],"i":12},"expect":["형식 유지","음수·자정 경계","이모지 절단 안전"]}
+{"id":"A08-0749","axis":"A08","family":"input.edge","title":"입력 경계 clipText \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"","params":{"op":"clipText","args":["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",40],"i":13},"expect":["형식 유지","음수·자정 경계","이모지 절단 안전"]}
+{"id":"A08-0750","axis":"A08","family":"input.edge","title":"입력 경계 clipText \"🇯🇵🇯🇵🇯🇵🇯🇵🇯🇵🇯🇵🇯🇵🇯🇵🇯🇵🇯🇵🇯🇵🇯🇵🇯🇵🇯🇵🇯🇵🇯🇵🇯🇵🇯🇵🇯🇵🇯🇵🇯🇵🇯🇵🇯🇵🇯🇵🇯🇵🇯🇵🇯🇵🇯🇵🇯🇵🇯🇵🇯🇵🇯🇵🇯🇵🇯🇵🇯🇵🇯🇵🇯🇵🇯🇵🇯🇵🇯🇵🇯🇵🇯🇵🇯🇵🇯🇵🇯🇵🇯🇵🇯🇵🇯🇵🇯🇵🇯🇵\"","params":{"op":"clipText","args":["🇯🇵🇯🇵🇯🇵🇯🇵🇯🇵🇯🇵🇯🇵🇯🇵🇯🇵🇯🇵🇯🇵🇯🇵🇯🇵🇯🇵🇯🇵🇯🇵🇯🇵🇯🇵🇯🇵🇯🇵🇯🇵🇯🇵🇯🇵🇯🇵🇯🇵🇯🇵🇯🇵🇯🇵🇯🇵🇯🇵🇯🇵🇯🇵🇯🇵🇯🇵🇯🇵🇯🇵🇯🇵🇯🇵🇯🇵🇯🇵🇯🇵🇯🇵🇯🇵🇯🇵🇯🇵🇯🇵🇯🇵🇯🇵🇯🇵🇯🇵",10],"i":14},"expect":["형식 유지","음수·자정 경계","이모지 절단 안전"]}
+{"id":"A08-0751","axis":"A08","family":"input.edge","title":"입력 경계 clipText \"\"","params":{"op":"clipText","args":["",5],"i":15},"expect":["형식 유지","음수·자정 경계","이모지 절단 안전"]}
+{"id":"A08-0752","axis":"A08","family":"input.edge","title":"입력 경계 clipText \"가나다라마\"","params":{"op":"clipText","args":["가나다라마",3],"i":16},"expect":["형식 유지","음수·자정 경계","이모지 절단 안전"]}
+{"id":"A08-0753","axis":"A08","family":"input.edge","title":"입력 경계 wonCompact 1234567","params":{"op":"wonCompact","args":[1234567],"i":17},"expect":["형식 유지","음수·자정 경계","이모지 절단 안전"]}
+{"id":"A08-0754","axis":"A08","family":"input.edge","title":"입력 경계 wonCompact 999","params":{"op":"wonCompact","args":[999],"i":18},"expect":["형식 유지","음수·자정 경계","이모지 절단 안전"]}
+{"id":"A08-0755","axis":"A08","family":"input.edge","title":"입력 경계 wonCompact 1000000000000","params":{"op":"wonCompact","args":[1000000000000],"i":19},"expect":["형식 유지","음수·자정 경계","이모지 절단 안전"]}
+{"id":"A08-0756","axis":"A08","family":"input.edge","title":"입력 경계 wonCompact 10000","params":{"op":"wonCompact","args":[10000],"i":20},"expect":["형식 유지","음수·자정 경계","이모지 절단 안전"]}
+{"id":"A08-0757","axis":"A08","family":"input.edge","title":"입력 경계 wonCompact 0","params":{"op":"wonCompact","args":[0],"i":21},"expect":["형식 유지","음수·자정 경계","이모지 절단 안전"]}
+{"id":"A08-0758","axis":"A08","family":"input.edge","title":"입력 경계 wonCompact -5000","params":{"op":"wonCompact","args":[-5000],"i":22},"expect":["형식 유지","음수·자정 경계","이모지 절단 안전"]}
+{"id":"A08-0759","axis":"A08","family":"input.edge","title":"입력 경계 wonCompact 999999999","params":{"op":"wonCompact","args":[999999999],"i":23},"expect":["형식 유지","음수·자정 경계","이모지 절단 안전"]}

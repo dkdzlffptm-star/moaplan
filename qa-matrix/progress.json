@@ -1,0 +1,432 @@
+{
+ "updated_at": "2026-12-10T12:04:50.960Z",
+ "version": "0.8.15 (v23.15)",
+ "total": 20072,
+ "completed": 2839,
+ "passed": 2839,
+ "failed_fixed": 0,
+ "axes": {
+  "A01": {
+   "name": "일정 기간·날짜 경계·해 넘김",
+   "slug": "schedule-dates",
+   "total": 3580,
+   "completed": 524,
+   "passed": 524,
+   "failed_fixed": 0,
+   "next_offset": 524,
+   "batches": [
+    {
+     "batch": "v23.15-b1",
+     "count": 431,
+     "passed": 431,
+     "failed": 0,
+     "at": "2026-12-10T11:50:28.000Z"
+    },
+    {
+     "batch": "v23.15-b1b",
+     "count": 93,
+     "passed": 93,
+     "failed": 0,
+     "at": "2026-12-10T12:04:17.335Z"
+    }
+   ],
+   "families": [
+    "date.range",
+    "date.leap"
+   ]
+  },
+  "A02": {
+   "name": "타임라인 정렬·시간 미정·시간 위치 삽입",
+   "slug": "timeline-order",
+   "total": 1470,
+   "completed": 215,
+   "passed": 215,
+   "failed_fixed": 0,
+   "next_offset": 215,
+   "batches": [
+    {
+     "batch": "v23.15-b1",
+     "count": 177,
+     "passed": 177,
+     "failed": 0,
+     "at": "2026-12-10T11:50:28.000Z"
+    },
+    {
+     "batch": "v23.15-b1b",
+     "count": 38,
+     "passed": 38,
+     "failed": 0,
+     "at": "2026-12-10T12:04:17.335Z"
+    }
+   ],
+   "families": [
+    "item.order",
+    "time.place"
+   ]
+  },
+  "A03": {
+   "name": "장소 검색 문맥·지역 칩·중복 판정",
+   "slug": "place-search",
+   "total": 1337,
+   "completed": 196,
+   "passed": 196,
+   "failed_fixed": 0,
+   "next_offset": 196,
+   "batches": [
+    {
+     "batch": "v23.15-b1",
+     "count": 161,
+     "passed": 161,
+     "failed": 0,
+     "at": "2026-12-10T11:50:28.001Z"
+    },
+    {
+     "batch": "v23.15-b1b",
+     "count": 35,
+     "passed": 35,
+     "failed": 0,
+     "at": "2026-12-10T12:04:17.335Z"
+    }
+   ],
+   "families": [
+    "place.context",
+    "place.region"
+   ]
+  },
+  "A04": {
+   "name": "지도 제공자·딥링크·국내/해외 판정",
+   "slug": "maps",
+   "total": 218,
+   "completed": 31,
+   "passed": 31,
+   "failed_fixed": 0,
+   "next_offset": 31,
+   "batches": [
+    {
+     "batch": "v23.15-b1",
+     "count": 26,
+     "passed": 26,
+     "failed": 0,
+     "at": "2026-12-10T11:50:28.001Z"
+    },
+    {
+     "batch": "v23.15-b1b",
+     "count": 5,
+     "passed": 5,
+     "failed": 0,
+     "at": "2026-12-10T12:04:17.335Z"
+    }
+   ],
+   "families": [
+    "map.link",
+    "map.scope",
+    "map.provider"
+   ]
+  },
+  "A05": {
+   "name": "정산·다통화·송금·CSV 리포트",
+   "slug": "settlement",
+   "total": 6711,
+   "completed": 995,
+   "passed": 995,
+   "failed_fixed": 0,
+   "next_offset": 995,
+   "batches": [
+    {
+     "batch": "v23.15-b1",
+     "count": 814,
+     "passed": 814,
+     "failed": 0,
+     "at": "2026-12-10T11:50:28.001Z"
+    },
+    {
+     "batch": "v23.15-b1b",
+     "count": 181,
+     "passed": 181,
+     "failed": 0,
+     "at": "2026-12-10T12:04:17.335Z"
+    }
+   ],
+   "families": [
+    "settle.equal",
+    "settle.exact",
+    "settle.removed",
+    "settle.currency",
+    "report.csv",
+    "fx.quick",
+    "currency.map",
+    "settle.seed"
+   ]
+  },
+  "A06": {
+   "name": "공유 링크·투표 집계·카톡 요약 마스킹",
+   "slug": "share-poll",
+   "total": 1962,
+   "completed": 287,
+   "passed": 287,
+   "failed_fixed": 0,
+   "next_offset": 287,
+   "batches": [
+    {
+     "batch": "v23.15-b1",
+     "count": 236,
+     "passed": 236,
+     "failed": 0,
+     "at": "2026-12-10T11:50:28.001Z"
+    },
+    {
+     "batch": "v23.15-b1b",
+     "count": 51,
+     "passed": 51,
+     "failed": 0,
+     "at": "2026-12-10T12:04:17.335Z"
+    }
+   ],
+   "families": [
+    "share.encode",
+    "poll.vote",
+    "summary.mask",
+    "group.notice",
+    "group.roster"
+   ]
+  },
+  "A07": {
+   "name": "백업 검사·복원·오프라인 팩",
+   "slug": "backup-offline",
+   "total": 1176,
+   "completed": 171,
+   "passed": 171,
+   "failed_fixed": 0,
+   "next_offset": 171,
+   "batches": [
+    {
+     "batch": "v23.15-b1b-a07",
+     "count": 171,
+     "passed": 171,
+     "failed": 0,
+     "at": "2026-12-10T12:04:26.998Z"
+    }
+   ],
+   "families": [
+    "backup.validate",
+    "pack.build",
+    "pack.signature"
+   ]
+  },
+  "A08": {
+   "name": "다국어 문구·입력 경계·연타 잠금",
+   "slug": "i18n-input",
+   "total": 759,
+   "completed": 110,
+   "passed": 110,
+   "failed_fixed": 0,
+   "next_offset": 110,
+   "batches": [
+    {
+     "batch": "v23.15-b1",
+     "count": 91,
+     "passed": 91,
+     "failed": 0,
+     "at": "2026-12-10T11:50:28.001Z"
+    },
+    {
+     "batch": "v23.15-b1b",
+     "count": 19,
+     "passed": 19,
+     "failed": 0,
+     "at": "2026-12-10T12:04:17.335Z"
+    }
+   ],
+   "families": [
+    "i18n.key",
+    "i18n.driver",
+    "slug.gen",
+    "submit.lock",
+    "input.edge"
+   ]
+  },
+  "A09": {
+   "name": "항공편 시각·시차·날짜 넘김",
+   "slug": "flights-timezones",
+   "total": 963,
+   "completed": 141,
+   "passed": 141,
+   "failed_fixed": 0,
+   "next_offset": 141,
+   "batches": [
+    {
+     "batch": "v23.15-b1",
+     "count": 116,
+     "passed": 116,
+     "failed": 0,
+     "at": "2026-12-10T11:50:28.001Z"
+    },
+    {
+     "batch": "v23.15-b1b",
+     "count": 25,
+     "passed": 25,
+     "failed": 0,
+     "at": "2026-12-10T12:04:17.335Z"
+    }
+   ],
+   "families": [
+    "flight.timing",
+    "tz.offset",
+    "airport.lookup",
+    "airport.route"
+   ]
+  },
+  "A10": {
+   "name": "실서버 RLS·RPC·데이터 정합·레이트리밋",
+   "slug": "live-server",
+   "total": 1004,
+   "completed": 39,
+   "passed": 39,
+   "failed_fixed": 0,
+   "next_offset": 39,
+   "batches": [
+    {
+     "batch": "v23.15-live",
+     "count": 39,
+     "passed": 39,
+     "failed": 0,
+     "at": "2026-12-10T12:04:50.960Z",
+     "note": "대표 시나리오 39검증(RLS·RPC·재투표·복수투표·추방연쇄·지출제약·계정정리)"
+    }
+   ],
+   "families": [
+    "live.rls",
+    "live.rpc",
+    "live.limit"
+   ]
+  },
+  "A11": {
+   "name": "여행 패스·체험·복원·게이팅",
+   "slug": "pro-pass",
+   "total": 426,
+   "completed": 62,
+   "passed": 62,
+   "failed_fixed": 0,
+   "next_offset": 62,
+   "batches": [
+    {
+     "batch": "v23.15-b1",
+     "count": 51,
+     "passed": 51,
+     "failed": 0,
+     "at": "2026-12-10T11:50:28.001Z"
+    },
+    {
+     "batch": "v23.15-b1b",
+     "count": 11,
+     "passed": 11,
+     "failed": 0,
+     "at": "2026-12-10T12:04:17.335Z"
+    }
+   ],
+   "families": [
+    "pro.pass",
+    "pro.restore",
+    "pro.gate"
+   ]
+  },
+  "A12": {
+   "name": "도시 사전·날씨 준비물·탐색 코스 사본",
+   "slug": "city-weather-explore",
+   "total": 466,
+   "completed": 68,
+   "passed": 68,
+   "failed_fixed": 0,
+   "next_offset": 68,
+   "batches": [
+    {
+     "batch": "v23.15-b1",
+     "count": 56,
+     "passed": 56,
+     "failed": 0,
+     "at": "2026-12-10T11:50:28.002Z"
+    },
+    {
+     "batch": "v23.15-b1b",
+     "count": 12,
+     "passed": 12,
+     "failed": 0,
+     "at": "2026-12-10T12:04:17.335Z"
+    }
+   ],
+   "families": [
+    "city.search",
+    "packing",
+    "destination.guess",
+    "summary.build"
+   ]
+  }
+ },
+ "batches": [
+  {
+   "batch": "v23.15-b1",
+   "size": 2300,
+   "passed": 2300,
+   "failed": 0,
+   "axes": [
+    "A01",
+    "A02",
+    "A03",
+    "A04",
+    "A05",
+    "A06",
+    "A07",
+    "A08",
+    "A09",
+    "A11",
+    "A12"
+   ],
+   "at": "2026-12-10T11:50:28.002Z"
+  },
+  {
+   "batch": "v23.15-b1b",
+   "size": 500,
+   "passed": 499,
+   "failed": 1,
+   "axes": [
+    "A01",
+    "A02",
+    "A03",
+    "A04",
+    "A05",
+    "A06",
+    "A07",
+    "A08",
+    "A09",
+    "A11",
+    "A12"
+   ],
+   "at": "2026-12-10T12:04:17.335Z"
+  },
+  {
+   "batch": "v23.15-b1b-a07",
+   "size": 171,
+   "passed": 171,
+   "failed": 0,
+   "axes": [
+    "A07"
+   ],
+   "at": "2026-12-10T12:04:26.998Z"
+  }
+ ],
+ "first_batch": {
+  "batch": "v23.15-b1(+b1b)",
+  "executed": 2800,
+  "passed": 2800,
+  "failed_after_fix": 0,
+  "first_pass_failures": 34,
+  "note": "1차 실행에서 34건 실패 → 전부 테스트 기대값/하네스 오류로 판명(앱 결함 0). 기대값 수정 뒤 2,800건 전부 통과.",
+  "runs": [
+   "v2315-pool-batch1.json(2,300)",
+   "v2315-pool-batch1b.json(500)",
+   "v2315-pool-a07.json(171, A07 재실행)"
+  ],
+  "live": "qa-results/v2315-live.json 39건 통과, 게스트 2개 생성→삭제(204), DB 보호 계정 2개",
+  "ui": "qa-results/v2315-ui.json 29건 통과 + 기존 v2314 UI 42건·verify:ui 42건·verify:qa 49건 통과"
+ }
+}

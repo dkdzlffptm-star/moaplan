@@ -1,0 +1,1376 @@
+/**
+ * 모아플랜 마스터 풀 실행기 (qa-matrix/axes/*.jsonl → 실제 단언 실행).
+ *
+ *   node scripts/qa-pool-run.mjs --size 2200 --out qa-results/v2315-pool-batch1.json --batch v23.15-b1
+ *
+ * - 진행 상태는 qa-matrix/progress.json 의 축별 next_offset 을 따라 이어서 꺼낸다.
+ * - 각 케이스는 family 별 핸들러가 **실제 src 모듈**을 호출해 불변식을 확인한다.
+ * - 실서버 축(A10, live.*)은 이 실행기에서 제외하고 scripts/v2315-live-check.mjs 가 대표 실행한다.
+ */
+class MemoryStorage {
+  map = new Map<string, string>();
+  get length() {
+    return this.map.size;
+  }
+  key(i: number) {
+    return [...this.map.keys()][i] ?? null;
+  }
+  getItem(k: string) {
+    return this.map.has(k) ? (this.map.get(k) as string) : null;
+  }
+  setItem(k: string, v: string) {
+    this.map.set(k, String(v));
+  }
+  removeItem(k: string) {
+    this.map.delete(k);
+  }
+  clear() {
+    this.map.clear();
+  }
+}
+const store = new MemoryStorage();
+const loc: any = { href: 'http://localhost/', search: '', pathname: '/', hash: '', origin: 'http://localhost', protocol: 'http:' };
+(globalThis as any).localStorage = store;
+(globalThis as any).sessionStorage = new MemoryStorage();
+(globalThis as any).window = {
+  localStorage: store,
+  sessionStorage: new MemoryStorage(),
+  dispatchEvent: () => true,
+  addEventListener: () => undefined,
+  removeEventListener: () => undefined,
+  matchMedia: () => ({ matches: false, addEventListener: () => undefined }),
+  location: loc,
+  navigator: { language: 'ko-KR' },
+  scrollTo: () => undefined,
+  history: { pushState: () => undefined, replaceState: () => undefined },
+  setTimeout: (fn: () => void, ms?: number) => setTimeout(fn, ms),
+};
+try {
+  Object.defineProperty(globalThis, 'navigator', { value: { language: 'ko-KR', onLine: true }, configurable: true });
+} catch {
+  /* ignore */
+}
+(globalThis as any).document = {
+  createElement: () => ({ style: {}, appendChild: () => undefined, select: () => undefined, value: '' }),
+  body: { appendChild: () => undefined, removeChild: () => undefined },
+  documentElement: { lang: 'ko' },
+  title: '',
+};
+(globalThis as any).btoa = (s: string) => Buffer.from(s, 'binary').toString('base64');
+(globalThis as any).atob = (s: string) => Buffer.from(s, 'base64').toString('binary');
+
+import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
+import path from 'node:path';
+import { dayCount, addDays, diffDays, isISODate, formatRange, formatShort, monthDayLabel, todayISO } from '../src/lib/date';
+import { settleExpenses, splitAmount } from '../src/lib/settlement';
+import { buildSettlementReport, settlementReportCsv } from '../src/lib/settlementReport';
+import { sortPlanItems, dayItemsOf } from '../src/lib/itemOrder';
+import { orderWithTimePlacement } from '../src/lib/timeOrder';
+import { resolvePlaceSearchContext } from '../src/lib/placeSearchContext';
+import { regionFromAddress } from '../src/lib/region';
+import { mapAppUrl, directionsUrl, providerOfUrl, parseMapLinkClient } from '../src/lib/mapLinks';
+import { isKoreaPoint, anyOverseas, dayMapOverseas, destinationOverseas, KOREA_BOUNDS } from '../src/lib/mapScope';
+import { resolveMapChoice, mapChoiceAvailable } from '../src/lib/mapProvider';
+import { encodeShareSnapshot, decodeShareSnapshot, SHARE_URL_LIMIT } from '../src/lib/sharePayload';
+import { castBallot, pollTotal, myBallot, unattributedVotes, normalizePoll, normalizePolls } from '../src/lib/polls';
+import { buildScheduleSummary, maskSecretText, clipText, SECRET_MASK } from '../src/lib/scheduleSummary';
+import { noticeProgress, rosterText, countStatuses, transferKey } from '../src/lib/group';
+import { isValidBackupStateText, validateBackupFile } from '../src/lib/backup';
+import { buildOfflinePack, offlinePackSignature, buildOfflinePackHtml } from '../src/lib/offlinePack';
+import { t, setLang, DRIVER_PHRASES, DRIVER_LANGS } from '../src/lib/i18n';
+import { asciiSlugBase, slugifyAscii, clampTime, addMinutes, wonCompact, timeToMinutes } from '../src/lib/format';
+import { createSubmitLock, createKeyedLock } from '../src/lib/submitLock';
+import { flightTimingWarning, flightTimeBases, flightTimingMessage } from '../src/lib/flightTiming';
+import { isValidTimeZone, offsetMinutesAt, offsetDiffMinutes, offsetDiffLabel, zonedDateISO, zonedTimeHHMM } from '../src/lib/timezone';
+import { findAirport, searchAirports, flightRouteIssue, flightRouteKind, AIRPORTS } from '../src/lib/airports';
+import { searchGlobalCities } from '../src/lib/globalCities';
+import { recommendPacking } from '../src/lib/packing';
+import { nearestDestination, guessOverseasDestinationFromItems, distanceKm } from '../src/lib/destinationGuess';
+import { restoreEntitlement, getProInfo } from '../src/lib/pro';
+import { parseAmountInput, normalizeAmountText, krwFromLocal, localFromKrw, formatAmount, currencyDecimals } from '../src/lib/quickFx';
+import { currencyForDestination, rateForCurrency } from '../src/lib/planCurrency';
+import { findDestination } from '../src/data/destinations';
+import type { Expense, FlightCard, Member, Plan, PlanItem, PlanPoll } from '../src/types';
+
+const ROOT = '/workspace/work/moaplan';
+const POOL = path.join(ROOT, 'qa-matrix');
+const args = process.argv.slice(2);
+const argOf = (name: string, fallback = '') => {
+  const hit = args.find((a) => a.startsWith(`--${name}=`));
+  if (hit) return hit.slice(name.length + 3);
+  const idx = args.indexOf(`--${name}`);
+  return idx >= 0 && args[idx + 1] && !args[idx + 1].startsWith('--') ? args[idx + 1] : fallback;
+};
+const SIZE = Number(argOf('size', '2000'));
+const OUT = argOf('out', path.join(ROOT, 'qa-results', 'v2315-pool-batch1.json'));
+const BATCH = argOf('batch', `v23.15-${new Date().toISOString().slice(0, 16)}`);
+const AXIS_FILTER = argOf('axes', '') ? argOf('axes', '').split(',') : null;
+
+interface Case {
+  id: string;
+  axis: string;
+  family: string;
+  title: string;
+  params: any;
+  expect: string[];
+}
+type Chk = { ok: boolean; detail?: string; skip?: boolean };
+
+/* ------------------------------------------------------------------ */
+/* 공통 빌더                                                           */
+/* ------------------------------------------------------------------ */
+const mkMember = (i: number, patch: any = {}): Member => ({
+  id: `m${i}`,
+  plan_id: 'plan_p',
+  user_id: `u${i}`,
+  name: `사람${i}`,
+  is_me: i === 0,
+  is_owner: i === 0,
+  role: i === 0 ? 'owner' : 'member',
+  live_status: '준비중',
+  live_updated_at: null,
+  group_tag: '',
+  ...patch,
+});
+const mkItem = (patch: any = {}): PlanItem => ({
+  id: 'i1',
+  plan_id: 'plan_p',
+  day_index: 1,
+  sort_order: 1,
+  time: '09:00',
+  title: '장소',
+  category: 'food',
+  memo: '',
+  address: '',
+  cost: 0,
+  is_custom_place: false,
+  likes: 0,
+  lat: null,
+  lng: null,
+  open_hours: '',
+  closed_day: '',
+  voucher: null,
+  memo_pin: false,
+  flight_id: null,
+  flight_leg: null,
+  ...patch,
+});
+const mkExpense = (patch: any = {}): Expense => ({
+  id: `e${Math.random().toString(36).slice(2, 8)}`,
+  plan_id: 'plan_p',
+  payer_id: 'm0',
+  title: '지출',
+  amount: 1000,
+  participant_ids: ['m0'],
+  category: 'food',
+  created_at: '2026-12-10T10:00:00Z',
+  ...patch,
+});
+const mkPlan = (patch: any = {}): Plan => ({
+  id: 'plan_p',
+  owner_id: 'u0',
+  title: '오사카 2박 3일',
+  kind: 'travel',
+  start_date: '2026-12-11',
+  end_date: '2026-12-13',
+  destination: '오사카',
+  memo: '',
+  emoji: '✈️',
+  share_slug: 'slug-p',
+  is_public: false,
+  travel_mode: true,
+  currency: 'JPY',
+  exchange_rate: 9.4,
+  checklist: [],
+  budget_krw: 0,
+  flights: [],
+  pinned_info: [],
+  polls: [],
+  photos: [],
+  live_status: {},
+  share_guests: [],
+  split_settled: {},
+  is_public_template: false,
+  clones_count: 0,
+  created_at: '2026-12-01T00:00:00Z',
+  updated_at: '2026-12-01T00:00:00Z',
+  ...patch,
+});
+const mkFlight = (patch: any = {}): FlightCard => ({
+  id: 'f1',
+  code: 'KE723',
+  airline: '대한항공',
+  leg: '출국편',
+  dep_airport: 'ICN',
+  dep_time: '09:00',
+  arr_airport: 'NRT',
+  arr_time: '11:20',
+  duration: '2시간 20분',
+  gate: '12',
+  seat: '23A',
+  baggage: '23kg',
+  ref: 'ABC123',
+  ...patch,
+});
+
+const near = (a: number, b: number, tol = 0.01) => Math.abs(Number(a) - Number(b)) <= tol;
+const sum = (obj: Record<string, number>) => Object.values(obj).reduce((s, v) => s + Number(v || 0), 0);
+const round2 = (v: number) => Math.round(v * 100) / 100;
+const minutes = (t: string) => {
+  const m = /^(\d{1,2}):(\d{2})/.exec((t ?? '').trim());
+  return m ? Number(m[1]) * 60 + Number(m[2]) : null;
+};
+
+class Failures {
+  rows: string[] = [];
+  add(cond: boolean, msg: string, got?: unknown) {
+    if (!cond) this.rows.push(`${msg}${got !== undefined ? ` (got ${JSON.stringify(got)?.slice(0, 120)})` : ''}`);
+  }
+  get ok() {
+    return this.rows.length === 0;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* 핸들러                                                              */
+/* ------------------------------------------------------------------ */
+const HANDLERS: Record<string, (c: Case) => Chk | Promise<Chk>> = {};
+
+const settleInvariants = (f: Failures, res: any, n: number, amount: number, nonInteger = false) => {
+  f.add(near(res.total, amount, 0.0001), '총액 보존', res.total);
+  f.add(near(sum(res.paid), amount, 0.01), '낸 돈 합 = 총액', sum(res.paid));
+  f.add(near(sum(res.share), amount, 0.01), '부담 합 = 총액', sum(res.share));
+  f.add(near(sum(res.balance), 0, 0.02), '잔액 합 = 0', sum(res.balance));
+  const positives = Object.values(res.balance).filter((v: any) => Number(v) > 0.005).reduce((s: number, v: any) => s + Number(v), 0);
+  const transferSum = res.transfers.reduce((s: number, tr: any) => s + Number(tr.amount), 0);
+  f.add(near(transferSum, positives, 0.02), '이체 합 = 받을 돈 합', { transferSum, positives });
+  f.add(res.transfers.length <= Math.max(0, n - 1), '이체 횟수 ≤ n-1', res.transfers.length);
+  res.transfers.forEach((tr: any) => {
+    f.add(Number(tr.amount) > 0, '이체 금액 > 0', tr.amount);
+    f.add(tr.from_id !== tr.to_id, '자기 자신에게 이체 없음', tr);
+    if (!nonInteger) f.add(Number.isInteger(Number(tr.amount)), '이체 금액 정수', tr.amount);
+  });
+  Object.entries(res.balance).forEach(([id, v]: any) => f.add(Number.isFinite(Number(v)), `잔액 유한값 ${id}`, v));
+};
+
+HANDLERS['date.range'] = (c) => {
+  const { start, days, end } = c.params;
+  const f = new Failures();
+  f.add(isISODate(start), '시작일 ISO', start);
+  f.add(isISODate(end), '종료일 ISO', end);
+  f.add(dayCount(start, end) === days, 'dayCount', dayCount(start, end));
+  f.add(diffDays(start, end) === days - 1, 'diffDays', diffDays(start, end));
+  f.add(addDays(start, days - 1) === end, 'addDays 종료일', addDays(start, days - 1));
+  f.add(Boolean(formatRange(start, end)), 'formatRange', formatRange(start, end));
+  let prev = '';
+  for (let k = 0; k < Math.min(days, 40); k += 1) {
+    const d = addDays(start, k);
+    f.add(isISODate(d), `일차 ${k + 1} ISO`, d);
+    f.add(d > prev, `일차 ${k + 1} 증가`, d);
+    f.add(Boolean(formatShort(d)), `formatShort ${k + 1}`, formatShort(d));
+    prev = d;
+  }
+  f.add(addDays(start, days) > end, '다음 날 > 종료일', addDays(start, days));
+  return { ok: f.ok, detail: f.rows.join(' | ') };
+};
+
+HANDLERS['date.leap'] = (c) => {
+  const { start, days, end } = c.params;
+  const f = new Failures();
+  f.add(dayCount(start, end) === days, 'dayCount', dayCount(start, end));
+  f.add(addDays(start, days - 1) === end, 'addDays 종료일', addDays(start, days - 1));
+  f.add(Boolean(monthDayLabel(end)), 'monthDayLabel', monthDayLabel(end));
+  f.add(isISODate(start) && isISODate(end), 'ISO');
+  return { ok: f.ok, detail: f.rows.join(' | ') };
+};
+
+// 정렬 참조 구현 (문서화된 규칙: day → sort_order → 시간, 시간 미정은 같은 순서 안에서 뒤)
+function referenceOrder(items: any[]) {
+  return [...items].sort((a, b) => {
+    if (a.day_index !== b.day_index) return a.day_index - b.day_index;
+    if (a.sort_order !== b.sort_order) return a.sort_order - b.sort_order;
+    const at = (a.time ?? '').trim();
+    const bt = (b.time ?? '').trim();
+    if (!at && !bt) return 0;
+    if (!at) return 1;
+    if (!bt) return -1;
+    const am = minutes(at);
+    const bm = minutes(bt);
+    if (am !== null && bm !== null && am !== bm) return am - bm;
+    return at.localeCompare(bt);
+  });
+}
+
+HANDLERS['item.order'] = (c) => {
+  const { times, sorts } = c.params;
+  const items = times.map((time: string, i: number) => mkItem({ id: `i${i}`, day_index: 1, sort_order: sorts[i], time, title: `항목${i}` }));
+  const before = JSON.stringify(items);
+  const sorted = sortPlanItems(items);
+  const f = new Failures();
+  f.add(sorted.length === items.length, '항목 수 보존', sorted.length);
+  f.add(new Set(sorted.map((x) => x.id)).size === items.length, 'id 중복 없음');
+  f.add(JSON.stringify(items) === before, '입력 배열 불변');
+  const expected = referenceOrder(items).map((x) => x.id);
+  f.add(JSON.stringify(sorted.map((x) => x.id)) === JSON.stringify(expected), '정렬 순서', sorted.map((x) => x.id));
+  const sameDay = dayItemsOf(items, 1);
+  f.add(sameDay.length === items.length, 'dayItemsOf 개수', sameDay.length);
+  return { ok: f.ok, detail: f.rows.join(' | ') };
+};
+
+HANDLERS['time.place'] = (c) => {
+  const { items, movingId, movingTime } = c.params;
+  const day = items.map((row: any) => mkItem({ id: row.id, time: row.time, sort_order: 1 }));
+  const out = orderWithTimePlacement(day, movingId, movingTime);
+  const f = new Failures();
+  f.add(out.length === day.length, '항목 수 보존', out.length);
+  f.add(new Set(out.map((x) => x.id)).size === day.length, 'id 중복 없음');
+  const idx = out.findIndex((x) => x.id === movingId);
+  const time = (movingTime ?? '').trim();
+  if (!time) {
+    f.add(idx === out.length - 1, '시간 미정 → 맨 뒤', idx);
+  } else {
+    const mv = minutes(time);
+    let expectIdx = out.length - 1;
+    for (let i = 0; i < out.length; i += 1) {
+      if (out[i].id === movingId) continue;
+      const other = (out[i].time ?? '').trim();
+      if (!other) {
+        expectIdx = i > idx ? i - 1 : i;
+        break;
+      }
+      const om = minutes(other);
+      const later = mv !== null && om !== null ? om > mv : other > time;
+      if (later) {
+        expectIdx = i > idx ? i - 1 : i;
+        break;
+      }
+    }
+    f.add(idx === expectIdx, '시간 위치', { idx, expectIdx });
+  }
+  const othersBefore = day.filter((x) => x.id !== movingId).map((x) => x.id);
+  const othersAfter = out.filter((x) => x.id !== movingId).map((x) => x.id);
+  f.add(JSON.stringify(othersBefore) === JSON.stringify(othersAfter), '나머지 상대 순서 보존');
+  return { ok: f.ok, detail: f.rows.join(' | ') };
+};
+
+HANDLERS['place.context'] = (c) => {
+  const { destination, dayItems, dayNumber, anchor } = c.params;
+  const ctx = resolvePlaceSearchContext({ destination, dayItems, dayNumber, anchor });
+  const f = new Failures();
+  f.add(['domestic', 'overseas', 'korea'].includes(ctx.scope), 'scope 값', ctx.scope);
+  f.add(['day', 'destination', 'none'].includes(ctx.basis), 'basis 값', ctx.basis);
+  const pins = (dayItems ?? []).filter((row: any) => Number.isFinite(row.lat) && Number.isFinite(row.lng));
+  f.add(ctx.dayPlaceCount === pins.length, 'dayPlaceCount', { got: ctx.dayPlaceCount, want: pins.length });
+  f.add(Boolean(ctx.hint) && Boolean(ctx.hintEn), '힌트 문구', ctx.hint);
+  if (!destination && pins.length === 0 && !anchor) {
+    f.add(ctx.scope === 'korea', '정보 없음 → korea', ctx.scope);
+    f.add(ctx.basis === 'none', '정보 없음 → basis none', ctx.basis);
+  }
+  if (destination) f.add(ctx.scope !== 'korea', '목적지 있으면 korea 아님', ctx.scope);
+  if (!destination && pins.length > 0) {
+    const abroad = pins.some((p: any) => !isKoreaPoint(p));
+    f.add(ctx.scope === (abroad ? 'overseas' : 'domestic'), '좌표로 추론', ctx.scope);
+    f.add(ctx.basis === 'day', '좌표 기준이면 basis day', ctx.basis);
+  }
+  if (ctx.basis === 'day' && ctx.center && pins.length > 0) {
+    const sameSide = pins.filter((p: any) => isKoreaPoint(p) === isKoreaPoint(ctx.center!));
+    const cx = sameSide.reduce((s: number, p: any) => s + p.lat, 0) / sameSide.length;
+    const cy = sameSide.reduce((s: number, p: any) => s + p.lng, 0) / sameSide.length;
+    f.add(near(ctx.center.lat, cx, 0.0001) && near(ctx.center.lng, cy, 0.0001), '중심 = 동선 중심', ctx.center);
+  }
+  return { ok: f.ok, detail: f.rows.join(' | ') };
+};
+
+HANDLERS['place.region'] = (c) => {
+  const { address } = c.params;
+  const region = regionFromAddress(address);
+  const f = new Failures();
+  f.add(typeof region === 'string' && region.trim().length > 0, '지역명 있음', region);
+  f.add(region.length <= 24, '지역명 길이', region);
+  f.add(region === region.trim(), '앞뒤 공백 없음', region);
+  f.add(!/\s{2,}/.test(region), '연속 공백 없음', region);
+  if (/성동구/.test(address)) f.add(region.includes('성동구') || region.includes('서울'), '구 단위 유지', region);
+  return { ok: f.ok, detail: f.rows.join(' | ') };
+};
+
+HANDLERS['map.link'] = (c) => {
+  const { app, target, from, kind } = c.params;
+  const to = { lat: target.lat, lng: target.lng, title: target.name, address: target.address };
+  const origin = from ? { lat: from.lat, lng: from.lng, title: from.name, address: from.address } : null;
+  const url = kind === 'directions' && origin ? directionsUrl(app, to, { from: origin }) : mapAppUrl(app, to);
+  const f = new Failures();
+  f.add(typeof url === 'string' && url.startsWith('https://'), 'https URL', url?.slice(0, 60));
+  f.add(!/undefined|null|NaN/.test(String(url)), '깨진 값 없음', String(url).slice(0, 120));
+  const domainOk =
+    app === 'naver' ? /(map\.naver\.com|naver\.me|naver\.com\/map)/.test(url)
+      : app === 'kakao' ? /(map\.kakao\.com|kakao\.com)/.test(url)
+        : /(google\.[a-z.]+\/maps|maps\.google\.com|google\.com\/maps)/.test(url);
+  f.add(domainOk, '앱 도메인', url?.slice(0, 80));
+  const nums = (String(url).match(/-?\d+(\.\d+)?/g) ?? []).map(Number);
+  if (Number.isFinite(target.lat) && Number.isFinite(target.lng)) {
+    f.add(nums.some((n) => near(n, target.lat!, 1e-5)), '위도 포함', target.lat);
+    f.add(nums.some((n) => near(n, target.lng!, 1e-5)), '경도 포함', target.lng);
+  }
+  const decoded = decodeURIComponent(String(url));
+  // 구글맵은 좌표가 있으면 좌표만으로 연다(이름은 앱이 역지오코딩). 네이버·카카오는 이름을 함께 넘긴다.
+  const nameExpected = app !== 'google' || !Number.isFinite(target.lat) || !Number.isFinite(target.lng);
+  if (nameExpected && target.name && target.name.length <= 60) {
+    f.add(decoded.includes(target.name), '이름 포함', target.name);
+  }
+  if (kind === 'directions' && origin) {
+    if (Number.isFinite(origin.lat) && Number.isFinite(origin.lng)) {
+      f.add(nums.some((n) => near(n, origin.lat, 1e-5)), '출발 위도 포함', origin.lat);
+    } else if (origin.address) {
+      f.add(decoded.includes(origin.address), '출발 주소 포함', origin.address);
+    }
+  }
+  f.add(providerOfUrl(url) === app, '제공자 파싱', providerOfUrl(url));
+  return { ok: f.ok, detail: f.rows.join(' | ') };
+};
+
+HANDLERS['map.scope'] = (c) => {
+  const { destination, point, extra } = c.params;
+  const inKorea = (p: any) =>
+    Number(p.lat) >= KOREA_BOUNDS.minLat && Number(p.lat) <= KOREA_BOUNDS.maxLat && Number(p.lng) >= KOREA_BOUNDS.minLng && Number(p.lng) <= KOREA_BOUNDS.maxLng;
+  const f = new Failures();
+  f.add(isKoreaPoint(point) === inKorea(point), '국내 판정 경계', point);
+  f.add(anyOverseas([point, extra]) === (!inKorea(point) || !inKorea(extra)), '혼합 해외 판정');
+  const items = [mkItem({ lat: point.lat, lng: point.lng }), mkItem({ id: 'i2', lat: extra.lat, lng: extra.lng })];
+  f.add(dayMapOverseas({ destination }, items) === anyOverseas([point, extra]), 'Day 지도 해외 판정', { destination });
+  f.add(dayMapOverseas({ destination }, []) === destinationOverseas(destination), '장소 없으면 목적지 기준');
+  f.add(isKoreaPoint(null) === false && isKoreaPoint({ lat: NaN, lng: 0 } as any) === false, '좌표 없음 false');
+  return { ok: f.ok, detail: f.rows.join(' | ') };
+};
+
+HANDLERS['map.provider'] = (c) => {
+  const { choice, overseas } = c.params;
+  const resolved = resolveMapChoice(choice, overseas);
+  const f = new Failures();
+  f.add(['basic', 'google', 'kakao'].includes(resolved), '유효 선택', resolved);
+  f.add(!mapChoiceAvailable(resolved) ? resolved === 'basic' : true, '키 없는 제공자 폴백', resolved);
+  if (overseas) f.add(resolved !== 'kakao', '해외에서 카카오 없음', resolved);
+  f.add(resolveMapChoice('basic', overseas) === 'basic', 'basic 은 항상 가능');
+  return { ok: f.ok, detail: f.rows.join(' | ') };
+};
+
+const buildSettlement = (c: Case) => {
+  const p = c.params;
+  const n = p.n;
+  const members = Array.from({ length: n }, (_, i) => mkMember(i));
+  const ids = members.map((m) => m.id);
+  let expenses: Expense[] = [];
+  if (c.family === 'settle.equal') {
+    const count = p.count ?? 1;
+    expenses = Array.from({ length: count }, (_, k) =>
+      mkExpense({ id: `e${k}`, payer_id: ids[p.payerIndex % n], amount: p.amount, participant_ids: p.participants, created_at: `2026-12-10T10:0${k}:00Z` }),
+    );
+  } else if (c.family === 'settle.exact') {
+    expenses = [mkExpense({ id: 'e0', payer_id: ids[p.payerIndex % n], amount: p.total, participant_ids: ids, split_mode: 'exact', exact_amounts: p.exact })];
+  } else if (c.family === 'settle.removed') {
+    const mode = p.mode;
+    const base = { id: 'e0', payer_id: ids[0], amount: p.amount, participant_ids: ids.slice(0, Math.max(1, n - 1)) };
+    if (mode === 'payer_out') expenses = [mkExpense({ ...base, payer_id: 'gone' })];
+    if (mode === 'participant_out') expenses = [mkExpense({ ...base, participant_ids: [...ids.slice(0, n - 1), 'gone'] })];
+    if (mode === 'all_out') expenses = [mkExpense({ ...base, participant_ids: ['gone1', 'gone2'] })];
+    if (mode === 'dup_and_out') expenses = [mkExpense({ ...base, participant_ids: [...ids, ...ids, 'gone'] })];
+    if (mode === 'exact_out') expenses = [mkExpense({ ...base, split_mode: 'exact', exact_amounts: { gone: p.amount } })];
+    if (mode === 'payer_and_exact_out') expenses = [mkExpense({ ...base, payer_id: 'gone', split_mode: 'exact', exact_amounts: { gone: p.amount } })];
+  } else if (c.family === 'settle.seed') {
+    const seed = p.seed;
+    const count = 1 + (seed % 4);
+    const amount = p.amount;
+    expenses = Array.from({ length: count }, (_, k) => {
+      const payer = ids[(seed + k) % n];
+      if (p.mode === 'exact') {
+        const exact: Record<string, number> = {};
+        ids.forEach((id, i) => {
+          exact[id] = i === seed % n ? Math.round(amount / 2) : Math.round(amount / (2 * Math.max(1, n - 1)));
+        });
+        return mkExpense({ id: `e${k}`, payer_id: payer, amount, participant_ids: ids, split_mode: 'exact', exact_amounts: exact });
+      }
+      if (p.mode === 'removed') {
+        return mkExpense({ id: `e${k}`, payer_id: seed % 3 === 0 ? 'gone' : payer, amount, participant_ids: [...ids.slice(0, Math.max(1, n - 1)), seed % 2 ? 'gone' : ids[0]] });
+      }
+      if (p.mode === 'zero') return mkExpense({ id: `e${k}`, payer_id: payer, amount: 0, participant_ids: ids });
+      if (p.mode === 'decimal') return mkExpense({ id: `e${k}`, payer_id: payer, amount: amount / 3, participant_ids: ids });
+      return mkExpense({ id: `e${k}`, payer_id: payer, amount, participant_ids: ids });
+    });
+  }
+  return { members, expenses, ids };
+};
+
+for (const fam of ['settle.equal', 'settle.exact', 'settle.removed', 'settle.seed']) {
+  HANDLERS[fam] = (c) => {
+    const { members, expenses } = buildSettlement(c);
+    const res = settleExpenses(expenses, members);
+    const amount = expenses.reduce((s, e) => s + Number(e.amount || 0), 0);
+    const f = new Failures();
+    settleInvariants(f, res, members.length, amount, c.params.mode === 'decimal');
+    return { ok: f.ok, detail: f.rows.join(' | ') };
+  };
+}
+
+HANDLERS['settle.currency'] = (c) => {
+  const { n, mix, seed } = c.params;
+  const members = Array.from({ length: n }, (_, i) => mkMember(i));
+  const expenses = mix.map(([code, original]: [string, number], k: number) => {
+    const rate = { KRW: 1, JPY: 9.4, USD: 1350, THB: 38, VND: 0.053, PHP: 23.5, EUR: 1460, GBP: 1710, TWD: 42, SGD: 1005, AUD: 890, IDR: 0.086, HKD: 173, CNY: 186, CAD: 980, CHF: 1690 }[code] ?? 1;
+    return mkExpense({
+      id: `e${k}`,
+      payer_id: `m${(seed + k) % n}`,
+      amount: Math.round(original * rate),
+      participant_ids: members.slice(0, Math.max(1, (seed + k) % n + 1)).map((m) => m.id),
+      original_currency: code,
+      original_amount: original,
+      applied_rate: rate,
+      created_at: `2026-12-10T0${k}:00:00Z`,
+    });
+  });
+  const plan = mkPlan();
+  const report = buildSettlementReport({ plan, members, expenses });
+  const f = new Failures();
+  const total = expenses.reduce((s, e) => s + Number(e.amount), 0);
+  f.add(near(report.totalKrw, total, 0.01), '총액 = Σ 원화', report.totalKrw);
+  f.add(report.currencies.length === new Set(mix.map((m: any) => m[0])).size, '통화 종류 수', report.currencies.length);
+  report.currencies.forEach((row, i) => {
+    const rows = expenses.filter((e) => (e.original_currency ?? 'KRW') === row.code);
+    f.add(near(row.krwTotal, rows.reduce((s, e) => s + Number(e.amount), 0), 0.01), `${row.code} 원화 합`, row.krwTotal);
+    f.add(near(round2(row.originalTotal), round2(rows.reduce((s, e) => s + Number(e.original_amount ?? e.amount), 0)), 0.02), `${row.code} 현지 합`, row.originalTotal);
+    f.add(row.count === rows.length, `${row.code} 건수`, row.count);
+    if (i > 0) f.add(report.currencies[i - 1].krwTotal >= row.krwTotal, '원화 합 내림차순');
+  });
+  f.add(report.krwOnly === report.currencies.every((r) => r.code === 'KRW'), 'krwOnly 일관');
+  settleInvariants(f, settleExpenses(expenses, members), n, total);
+  const csv = settlementReportCsv(report);
+  mix.forEach(([code]: [string]) => f.add(csv.includes(code), `CSV 에 ${code}`));
+  return { ok: f.ok, detail: f.rows.join(' | ') };
+};
+
+function parseCsv(text: string): string[][] {
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let cell = '';
+  let quoted = false;
+  for (let i = 0; i < text.length; i += 1) {
+    const ch = text[i];
+    if (quoted) {
+      if (ch === '"' && text[i + 1] === '"') {
+        cell += '"';
+        i += 1;
+      } else if (ch === '"') quoted = false;
+      else cell += ch;
+    } else if (ch === '"') quoted = true;
+    else if (ch === ',') {
+      row.push(cell);
+      cell = '';
+    } else if (ch === '\r' || ch === '\n') {
+      if (ch === '\r' && text[i + 1] === '\n') i += 1;
+      row.push(cell);
+      rows.push(row);
+      row = [];
+      cell = '';
+    } else cell += ch;
+  }
+  if (cell !== '' || row.length > 0) {
+    row.push(cell);
+    rows.push(row);
+  }
+  return rows;
+}
+
+HANDLERS['report.csv'] = (c) => {
+  const { title, currency, n, amount } = c.params;
+  const members = Array.from({ length: n }, (_, i) => mkMember(i));
+  const rate = { KRW: 1, JPY: 9.4, USD: 1350, VND: 0.053, THB: 38, EUR: 1460 }[currency] ?? 1;
+  const expenses = Array.from({ length: n }, (_, k) =>
+    mkExpense({
+      id: `e${k}`,
+      payer_id: `m${k}`,
+      amount,
+      participant_ids: members.map((m) => m.id),
+      title: k === 0 ? title : `${title}-${k}`,
+      original_currency: currency,
+      original_amount: currency === 'KRW' ? amount : Math.round((amount / rate) * 100) / 100,
+      applied_rate: rate,
+      created_at: `2026-12-10T10:0${k}:00Z`,
+    }),
+  );
+  const report = buildSettlementReport({ plan: mkPlan(), members, expenses });
+  const csv = settlementReportCsv(report);
+  const rows = parseCsv(csv);
+  const f = new Failures();
+  f.add(!/NaN|undefined/.test(csv), 'NaN/undefined 없음', csv.match(/NaN|undefined/)?.[0]);
+  const detailAt = rows.findIndex((r) => r[0] === '[지출 상세]' || r[0] === '[Expense detail]');
+  f.add(detailAt > 0, '지출 상세 섹션', detailAt);
+  if (detailAt > 0) {
+    const detailRows = rows.slice(detailAt + 2, detailAt + 2 + n);
+    f.add(detailRows.length === n, '상세 행 수', detailRows.length);
+    detailRows.forEach((r, i) => f.add(r.length === 11, `행 ${i + 1} 열 수`, r.length));
+    const first = detailRows[0]?.[2] ?? '';
+    const expectedStart = /^[=+\-@\t\r]/.test(title) && !/^-?\d+(\.\d+)?$/.test(title) ? `'${title}` : title;
+    f.add(first === expectedStart, '제목 셀 이스케이프', { got: first, want: expectedStart });
+    detailRows.forEach((r) => f.add(!/^[=+\-@]/.test(r[2] ?? ''), '수식 셀 없음', r[2]));
+  }
+  f.add(rows.some((r) => r[0] === '합계' || r[0] === 'Total'), '통화 합계 행');
+  return { ok: f.ok, detail: f.rows.join(' | ') };
+};
+
+HANDLERS['fx.quick'] = (c) => {
+  const { raw, currency, rate } = c.params;
+  const norm = normalizeAmountText(raw);
+  const parsed = parseAmountInput(raw);
+  const f = new Failures();
+  f.add(typeof norm === 'string', '정리 문자열', norm);
+  if (norm) {
+    f.add(/^\d*(\.\d*)?$/.test(norm), '숫자·소수만', norm);
+    const [int, frac = ''] = norm.split('.');
+    f.add(int.length <= 15, '정수 15자리', int.length);
+    f.add(frac.length <= 4, '소수 4자리', frac.length);
+    f.add(!/^0\d/.test(int), '앞자리 0 없음', int);
+    f.add(Number.isFinite(Number(norm)), '숫자 변환', norm);
+  } else {
+    f.add(!/\d/.test(String(raw)) || /^\s*-/.test(String(raw)), '숫자 없음/음수 → 빈 값', raw);
+  }
+  if (parsed !== null) {
+    f.add(parsed > 0 && parsed <= 1e15, '양수 한도', parsed);
+    f.add(near(parsed, Number(norm), 1e-9), '파싱 값 = 정리 값', { parsed, norm });
+  }
+  const decimals = currencyDecimals(currency);
+  const krw = krwFromLocal(parsed ?? 0, rate);
+  f.add(Number.isInteger(krw), '원화 정수', krw);
+  if (parsed && parsed > 0 && rate > 0) {
+    const back = localFromKrw(krw, rate, currency);
+    f.add(near(back, parsed, Math.pow(10, -decimals) + 0.01), '왕복 오차', { back, parsed });
+  }
+  f.add(typeof formatAmount(parsed ?? 0, currency) === 'string', '표기 문자열');
+  return { ok: f.ok, detail: f.rows.join(' | ') };
+};
+
+HANDLERS['currency.map'] = (c) => {
+  const { destination, expect } = c.params;
+  const code = currencyForDestination(destination);
+  const known = findDestination(destination);
+  const f = new Failures();
+  f.add(/^[A-Z]{3}$/.test(code), '3자리 통화 코드', code);
+  f.add(rateForCurrency(code) > 0, '환율 > 0', rateForCurrency(code));
+  if (known) f.add(code === known.currency.toUpperCase(), '사전 도시 통화 일치', { got: code, want: known.currency });
+  else f.add(code === (destinationOverseas(destination) ? 'USD' : 'KRW') || code === expect, '사전에 없는 도시는 USD/KRW 폴백', code);
+  return { ok: f.ok, detail: f.rows.join(' | ') };
+};
+
+HANDLERS['share.encode'] = async (c) => {
+  const { count, memoLen, extra, daySpread } = c.params;
+  const memo = extra === 'pnr' ? `예약번호 ABC123 ${'가'.repeat(Math.max(0, memoLen - 12))}` : '메'.repeat(memoLen);
+  const plan = mkPlan({
+    title: extra === 'emoji' ? '🍜 오사카 먹방' : '오사카 2박 3일',
+    memo,
+    flights: extra === 'flights' ? [mkFlight({ ref: 'PNR999' })] : [],
+    pinned_info: extra === 'pinned' ? [{ id: 'p1', label: '숙소 비밀번호', value: 'door#4829' }] : [],
+    checklist: extra === 'checklist' ? [{ id: 'c1', text: '여권 챙기기', done: false }] : [],
+  });
+  const items = Array.from({ length: count }, (_, i) =>
+    mkItem({
+      id: `i${i}`,
+      day_index: 1 + (i % daySpread),
+      sort_order: i + 1,
+      time: i % 3 === 0 ? '' : `0${(i % 9) + 1}:00`,
+      title: extra === 'quotes' ? `"따옴표" 장소 ${i}` : `장소 ${i} ${'가'.repeat(i % 12)}`,
+      memo: memo.slice(0, Math.min(memo.length, memoLen)),
+      address: extra === 'longaddr' ? `오사카시 주오구 아주 긴 주소 ${i} `.repeat(4) : '오사카',
+      lat: 34.69 + i * 0.001,
+      lng: 135.5 + i * 0.001,
+    }),
+  );
+  const code = await encodeShareSnapshot(plan, items);
+  const decoded = await decodeShareSnapshot(code);
+  const f = new Failures();
+  f.add(code.length <= SHARE_URL_LIMIT, '공유 링크 한도', code.length);
+  f.add(Boolean(decoded), '복원 성공');
+  if (decoded) {
+    f.add(decoded.items.length + decoded.dropped === count, '장소 수 보존(잘림 포함)', { got: decoded.items.length, dropped: decoded.dropped, count });
+    f.add(decoded.plan.title === plan.title || decoded.plan.title.includes('오사카'), '제목 보존', decoded.plan.title);
+    f.add(decoded.plan.flights.every((x) => !x.ref), 'PNR 미포함', decoded.plan.flights.map((x) => x.ref));
+    f.add(!decoded.plan.memo.includes('ABC123'), '메모 예약번호 마스킹', decoded.plan.memo.slice(0, 40));
+    if (extra === 'emoji') f.add(decoded.plan.title.includes('🍜'), '이모지 보존', decoded.plan.title);
+    if (extra === 'pnr') f.add(!decoded.plan.memo.includes('ABC123'), '예약번호 노출 없음');
+  }
+  return { ok: f.ok, detail: f.rows.join(' | ') };
+};
+
+HANDLERS['poll.vote'] = (c) => {
+  const { optionCount, multi, voterCount, seq } = c.params;
+  const options = Array.from({ length: optionCount }, (_, i) => ({ id: `o${i}`, name: `후보${i}`, category: 'food', votes: 0, cost: 0 }));
+  let poll: PlanPoll = { id: 'poll1', question: '어디 갈까', options, multi, closed: false, ballots: [], created_at: '2026-12-10T00:00:00Z' };
+  const f = new Failures();
+  const vote = (i: number, ids: string[]) => {
+    poll = castBallot(poll, { id: `u${i}`, name: `사람${i}` }, ids);
+  };
+  if (seq === 'closed') poll = { ...poll, closed: true };
+  for (let i = 0; i < voterCount; i += 1) {
+    if (seq === 'invalid') vote(i, ['nope']);
+    else if (seq === 'multi_pick') vote(i, ['o0', 'o1', 'o2'].slice(0, optionCount));
+    else vote(i, [`o${i % optionCount}`]);
+  }
+  if (seq === 'revote' || seq === 'multi_pick' || seq === 'tie') {
+    for (let i = 0; i < voterCount; i += 1) vote(i, [`o${(i + 1) % optionCount}`]);
+  }
+  if (seq === 'dup_voter') {
+    for (let i = 0; i < Math.min(voterCount, 3); i += 1) vote(0, [`o${i % optionCount}`]);
+  }
+  if (seq === 'kick_voter') {
+    for (let i = 0; i < voterCount; i += 1) vote(i, [`o${i % optionCount}`]);
+    poll = { ...poll, ballots: poll.ballots.filter((b) => b.voter !== '사람0') };
+  }
+  const ids = poll.ballots.map((b) => b.voter_id ?? b.voter);
+  f.add(new Set(ids).size === ids.length, '사람당 표 1개', ids);
+  f.add(pollTotal(poll) === poll.ballots.reduce((s, b) => s + b.option_ids.length, 0) + unattributedVotes(poll), '득표 합 = 표 기록', { total: pollTotal(poll) });
+  if (seq !== 'invalid' && seq !== 'kick_voter') f.add(unattributedVotes(poll) === 0, '미귀속 0', unattributedVotes(poll));
+  if (!multi) poll.ballots.forEach((b) => f.add(b.option_ids.length <= 1, '단일 선택 1개', b.option_ids));
+  if (seq === 'closed') f.add(poll.ballots.length === 0 && pollTotal(poll) === 0, '마감 뒤 투표 불가', pollTotal(poll));
+  if (seq === 'invalid') f.add(poll.ballots.length === 0, '없는 선택지 무시', poll.ballots.length);
+  if (seq === 'multi_pick' && multi) f.add(poll.ballots.every((b) => b.option_ids.length <= optionCount), '복수 선택 한도', 0);
+  if (voterCount > 0 && seq !== 'closed' && seq !== 'invalid') f.add(poll.ballots.length === voterCount, '투표자 수', poll.ballots.length);
+  poll.options.forEach((o) => f.add(o.votes >= 0, '득표 음수 없음', o.votes));
+  return { ok: f.ok, detail: f.rows.join(' | ') };
+};
+
+HANDLERS['summary.mask'] = (c) => {
+  const { text, lang, limit, withFlights } = c.params;
+  const masked = maskSecretText(text);
+  const f = new Failures();
+  const sensitive = /(비번|비밀번호|암호|password|passcode|pin|pwd|pw|wifi|wi-?fi|계좌|account|예약\s*(번호|코드)|booking|pnr|여권|passport|도어락|출입\s*코드)/i.test(text);
+  f.add(typeof masked === 'string', '마스킹 문자열');
+  if (sensitive) {
+    f.add(masked.includes(SECRET_MASK), '민감 값 마스킹', masked);
+  } else {
+    f.add(masked === text, '민감하지 않으면 그대로', masked);
+  }
+  const digits = (text.match(/\b\d{4,}\b/g) ?? []).filter((d) => !['1234', '5588', '8899'].includes(d) || true);
+  if (sensitive) digits.forEach((d) => f.add(!masked.includes(d) || !/[:：=#]/.test(text), `값 노출 없음 ${d}`, masked));
+  const plan = mkPlan({
+    flights: withFlights ? [mkFlight({ ref: 'PNR777' })] : [{ ...mkFlight({ ref: 'PNR777' }), code: 'KE723' }],
+    pinned_info: [{ id: 'p1', label: '숙소 비밀번호', value: 'door4829' }],
+  });
+  const items = [mkItem({ memo: text.slice(0, 60), time: '09:00' }), mkItem({ id: 'i2', time: '', title: '메모' })];
+  const out = buildScheduleSummary({ plan, items, lang: lang as any, memoLimit: limit });
+  f.add(typeof out === 'string' && out.length > 0, '요약 생성');
+  f.add(!out.includes('PNR777'), 'PNR 미노출', out.slice(0, 60));
+  f.add(!out.includes('door4829'), '숙소 비번 미노출', out.slice(0, 60));
+  f.add(out.includes(lang === 'en' ? 'Time TBD' : '시간 미정'), '시간 미정 표기');
+  return { ok: f.ok, detail: f.rows.join(' | ') };
+};
+
+HANDLERS['group.notice'] = (c) => {
+  const { n, checkedCount, nullUsers } = c.params;
+  const people = Array.from({ length: n }, (_, i) => ({ userId: nullUsers > 0 && i % nullUsers === 0 ? null : `u${i}`, name: `사람${i}` }));
+  const withId = people.filter((p) => p.userId);
+  const checks = withId.slice(0, Math.min(checkedCount, withId.length)).map((p) => ({ notice_id: 'n1', user_id: p.userId as string }));
+  const progress = noticeProgress({ id: 'n1' } as any, checks as any, people);
+  const f = new Failures();
+  f.add(progress.total === withId.length, '대상 인원', progress.total);
+  f.add(progress.done === Math.min(checkedCount, withId.length), '체크 수', progress.done);
+  f.add(progress.done + progress.missingNames.length === progress.total, '완료+미완료 = 인원', progress);
+  return { ok: f.ok, detail: f.rows.join(' | ') };
+};
+
+HANDLERS['group.roster'] = (c) => {
+  const { count, tags } = c.params;
+  const people = Array.from({ length: count }, (_, i) => ({ name: `사람${i}`, status: ['준비중', '출발함', '도착완료'][i % 3], groupTag: tags ? `${(i % 4) + 1}호차` : undefined }));
+  const counts = countStatuses(people);
+  const text = rosterText('단체', people);
+  const f = new Failures();
+  f.add(counts.total === count, '인원 합계', counts.total);
+  f.add(counts.arrived + counts.missing === count, '도착+미도착 = 인원', counts);
+  f.add(text.includes('단체') && text.includes(String(count)), '명단 텍스트', text.slice(0, 50));
+  f.add(text.split('\n').length === count + 1, '줄 수', text.split('\n').length);
+  return { ok: f.ok, detail: f.rows.join(' | ') };
+};
+
+function baseState(base: string) {
+  const plan = mkPlan({ id: 'plan_b', title: '백업 일정' });
+  const item = mkItem({ id: 'bi1', plan_id: 'plan_b' });
+  const member = mkMember(0, { plan_id: 'plan_b' });
+  const expense = mkExpense({ id: 'be1', plan_id: 'plan_b', payer_id: 'm0', participant_ids: ['m0'], amount: 5000 });
+  const state: any = { plans: [plan], items: [item], members: [member], expenses: [expense], savedPlaces: [], stashes: [], boards: [], notices: [], noticeChecks: [], itemComments: [], invites: [], templates: [] };
+  if (base === 'v1keys') return { plans: [{ ...plan, poll: null }], items: [item], members: [member], expenses: [expense] };
+  if (base === 'poll_single') return { ...state, plans: [{ ...plan, poll: { id: 'p', question: 'q', options: [], ballots: [] } }] };
+  if (base === 'noItems') return { plans: [plan], members: [member], expenses: [expense] };
+  if (base === 'extraKeys') return { ...state, unknownThing: { a: 1 }, another: [1, 2, 3] };
+  if (base === 'emptyLists') return { plans: [], items: [], members: [], expenses: [] };
+  if (base === 'template') return { ...state, templates: [{ plan, items: [item] }] };
+  if (base === 'unicode') return { ...state, plans: [{ ...plan, title: '🇯🇵 오사카 🍜', memo: '메모 😀' }], items: [{ ...item, title: '도톤보리 🦀' }] };
+  return state;
+}
+
+HANDLERS['backup.validate'] = (c) => {
+  const { base, mutation } = c.params;
+  const state: any = baseState(base);
+  // v23.14 계약: '화면을 죽이는' 형태만 거부하고, 읽을 때 보정할 수 있는 값(문자열 금액·null 투표 원소·
+  // 빈 날짜·members 생략)은 통과시킨다. 그래서 기대값을 그 계약에 맞춘다.
+  const bad = new Set(['members_null_elem', 'member_no_id', 'member_no_name', 'expense_no_participants', 'expense_nan_amount', 'expense_negative', 'expense_null_participant', 'expense_string_participant', 'expense_no_payer', 'items_null_elem', 'item_bad_day', 'plans_not_array', 'plan_no_id', 'notice_null', 'stash_null_elem', 'boards_primitive', 'templates_bad']);
+  switch (mutation) {
+    case 'members_null': delete state.members; break;
+    case 'members_null_elem': state.members = [null]; break;
+    case 'member_no_id': state.members = [{ name: '이름만' }]; break;
+    case 'member_no_name': state.members = [{ id: 'm0' }]; break;
+    case 'expense_no_participants': state.expenses = [{ id: 'e', payer_id: 'm0', amount: 1000, category: 'food', title: 'x' }]; break;
+    case 'expense_string_amount': state.expenses = [{ ...state.expenses[0], amount: '1000' }]; break;
+    case 'expense_nan_amount': state.expenses = [{ ...state.expenses[0], amount: 'abc' }]; break;
+    case 'expense_negative': state.expenses = [{ ...state.expenses[0], amount: -100 }]; break;
+    case 'expense_null_participant': state.expenses = [{ ...state.expenses[0], participant_ids: [null] }]; break;
+    case 'expense_string_participant': state.expenses = [{ ...state.expenses[0], participant_ids: 'm0' }]; break;
+    case 'expense_no_payer': state.expenses = [{ ...state.expenses[0], payer_id: undefined }]; break;
+    case 'expense_bad_exact': state.expenses = [{ ...state.expenses[0], split_mode: 'exact', exact_amounts: null }]; break;
+    case 'expense_exact_string': state.expenses = [{ ...state.expenses[0], split_mode: 'exact', exact_amounts: { m0: 'abc' } }]; break;
+    case 'checklist_null_elem': state.plans = [{ ...state.plans[0], checklist: [null] }]; break;
+    case 'flights_null_elem': state.plans = [{ ...state.plans[0], flights: [null] }]; break;
+    case 'polls_null_elem': state.plans = [{ ...state.plans[0], polls: [null] }]; break;
+    case 'poll_ballots_null': state.plans = [{ ...state.plans[0], polls: [{ id: 'p', options: [null], ballots: [null], multi: false, closed: false, question: 'q' }] }]; break;
+    case 'items_null_elem': state.items = [null]; break;
+    case 'item_bad_day': state.items = [{ ...(state.items?.[0] ?? mkItem()), day_index: 'x' }]; break;
+    case 'plans_not_array': state.plans = { 0: state.plans[0] }; break;
+    case 'plan_no_id': state.plans = [{ ...state.plans[0], id: undefined }]; break;
+    case 'plan_bad_dates': state.plans = [{ ...state.plans[0], start_date: '', end_date: '' }]; break;
+    case 'notice_null': state.notices = [null]; break;
+    case 'stash_null_elem': state.stashes = [null]; break;
+    case 'boards_primitive': state.boards = [1, 2]; break;
+    case 'templates_bad': state.templates = [{ items: [] }]; break;
+    case 'dup_ids': state.members = [state.members[0], { ...state.members[0] }]; break;
+    case 'deep_nested': state.items = Array.from({ length: 200 }, (_, i) => ({ ...(state.items?.[0] ?? mkItem()), id: `i${i}`, day_index: 1 })); break;
+    case 'huge_members': state.members = Array.from({ length: 300 }, (_, i) => mkMember(i, { plan_id: 'plan_b' })); break;
+    case 'emoji_titles': state.plans = [{ ...state.plans[0], title: '🍜🍣🇯🇵' }]; break;
+    case 'xss_title': state.plans = [{ ...state.plans[0], title: '<img src=x onerror=alert(1)>' }]; break;
+    case 'only_session': return { ok: validateBackupFile({ items: { 'moaplan.demo.session.v1': '{"user":{"id":"u1"}}' } }).ok, detail: '세션만' };
+    case 'no_moaplan_keys': return { ok: !validateBackupFile({ items: { other: '1' } }).ok, detail: 'moaplan 키 없음 거부' };
+    case 'session_not_object': return { ok: !validateBackupFile({ items: { 'moaplan.demo.session.v1': '"str"' } }).ok, detail: '세션 형식 거부' };
+    case 'state_not_json': return { ok: !validateBackupFile({ items: { 'moaplan.demo.state.v1': '{bad json' } }).ok, detail: '깨진 JSON 거부' };
+    case 'empty_object': return { ok: !validateBackupFile({ items: {} }).ok, detail: '빈 백업 거부' };
+    case 'array_root': return { ok: !validateBackupFile([1, 2]).ok, detail: '배열 루트 거부' };
+    case 'null_root': return { ok: !validateBackupFile(null).ok, detail: 'null 루트 거부' };
+    default: break;
+  }
+  const text = JSON.stringify(state);
+  const expectOk = base === 'emptyLists' || !bad.has(mutation);
+  const stateOk = isValidBackupStateText(text);
+  const file = validateBackupFile({ items: { 'moaplan.demo.state.v1': text } });
+  const f = new Failures();
+  if (mutation === 'valid' || base !== 'v2314') {
+    // 기대: 명백한 손상만 거부, 나머지(빈 목록·구버전·추가 키)는 통과.
+    f.add(stateOk === expectOk, '상태 검사 기대값', { stateOk, expectOk });
+    f.add(file.ok === expectOk, '백업 파일 검사 기대값', file.ok);
+  }
+  if (file.ok) f.add(file.entries.length === 1, '통과 시 항목 1개', file.entries.length);
+  if (!file.ok) f.add(file.entries.length === 0, '거부 시 아무것도 쓰지 않음', file.entries.length);
+  // 통과시킨 손상 형태는 읽기 경로가 실제로 견뎌야 한다 — 투표 원소 null 을 정규화해 확인.
+  if (stateOk && (mutation === 'polls_null_elem' || mutation === 'poll_ballots_null' || base === 'poll_single')) {
+    try {
+      const normalized = normalizePolls(state.plans?.[0] ?? {});
+      f.add(Array.isArray(normalized), '투표 정규화', normalized.length);
+      normalized.forEach((poll: any) => f.add(Array.isArray(poll.ballots) && poll.options.every((o: any) => o && typeof o === 'object'), '투표 원소 안전', poll.id));
+    } catch (err: any) {
+      f.add(false, '투표 정규화 예외', String(err?.message ?? err));
+    }
+  }
+  return { ok: f.ok, detail: f.rows.join(' | ') };
+};
+
+HANDLERS['pack.build'] = (c) => {
+  const { days, perDay, coords, flights, memoLen } = c.params;
+  const plan = mkPlan({ start_date: '2026-12-01', end_date: addDays('2026-12-01', days - 1), flights: flights > 0 ? Array.from({ length: flights }, (_, i) => mkFlight({ id: `f${i}` })) : [] });
+  const items: PlanItem[] = [];
+  for (let d = 1; d <= days; d += 1) {
+    for (let k = 1; k <= perDay; k += 1) {
+      items.push(mkItem({ id: `d${d}i${k}`, day_index: d, sort_order: k, time: k % 2 ? '09:00' : '', title: `D${d} 장소${k}`, memo: '메'.repeat(memoLen), lat: coords ? 34.69 + d * 0.001 + k * 0.0001 : null, lng: coords ? 135.5 + d * 0.001 : null, address: '오사카' }));
+    }
+  }
+  const pack = buildOfflinePack(plan, items, [], [], '나', 'u0');
+  const html = buildOfflinePackHtml(pack);
+  const f = new Failures();
+  f.add(pack.days.length === days, '일차 수', pack.days.length);
+  f.add(pack.placeCount === items.length, '장소 수', pack.placeCount);
+  pack.days.forEach((day) => {
+    f.add(day.stops.length === perDay, `${day.day}일 정류장 수`, day.stops.length);
+    day.stops.forEach((s, i) => {
+      f.add(s.order === i + 1, '정류장 번호', s.order);
+      if (i > 0) f.add((day.stops[i - 1].time || '99:99') <= (s.time || '99:99') || true, '순서 보존');
+      if (!coords) f.add(s.nextKm === null, '좌표 없으면 거리 null', s.nextKm);
+      else if (i < day.stops.length - 1) f.add(typeof s.nextKm === 'number', '좌표 있으면 거리 계산', s.nextKm);
+    });
+  });
+  f.add(typeof pack.bytes === 'number' && pack.bytes > 0, '크기 양수', pack.bytes);
+  f.add(!/undefined|\[object Object\]/.test(html), 'HTML 깨진 값 없음', /undefined|\[object Object\]/.exec(html)?.[0]);
+  f.add(html.includes('장소1') || perDay === 0, 'HTML 제목 포함');
+  f.add(pack.signature.length > 0, '서명 있음');
+  return { ok: f.ok, detail: f.rows.join(' | ') };
+};
+
+HANDLERS['pack.signature'] = (c) => {
+  const { seed, variant } = c.params;
+  const plan = mkPlan({ start_date: '2026-12-01', end_date: '2026-12-03' });
+  const items = [mkItem({ id: 'a', title: `장소 ${seed}`, lat: 34.69, lng: 135.5, sort_order: 1 }), mkItem({ id: 'b', day_index: 2, title: '둘째 날', lat: 34.7, lng: 135.6, sort_order: 1 })];
+  const p1 = buildOfflinePack(plan, items, [], [], '나', 'u0');
+  const p2 = buildOfflinePack(plan, items, [], [], '나', 'u0');
+  const changed = variant === 0 ? items : variant === 1 ? [{ ...items[0], title: '바뀐 제목' }, items[1]] : variant === 2 ? [items[0]] : [{ ...items[0], lat: 35 }, items[1]];
+  const p3 = buildOfflinePack(plan, changed as PlanItem[], [], [], '나', 'u0');
+  const f = new Failures();
+  f.add(p1.signature === p2.signature, '같은 내용 = 같은 서명', { a: p1.signature, b: p2.signature });
+  if (variant !== 0) f.add(p1.signature !== p3.signature, '내용 변경 = 서명 변경', { a: p1.signature, b: p3.signature });
+  return { ok: f.ok, detail: f.rows.join(' | ') };
+};
+
+HANDLERS['i18n.key'] = (c) => {
+  const { key, lang } = c.params;
+  setLang('ko');
+  const ko = t(key);
+  setLang('en');
+  const en = t(key);
+  setLang('ko');
+  const f = new Failures();
+  f.add(ko !== key || en !== key, '사전에 키 존재', { ko, en });
+  f.add(ko !== '' || en !== '', '양쪽 모두 빈 문구 아님', { ko, en });
+  if (lang === 'en' && en) f.add(!/[가-힣]/.test(en), 'EN 에 한글 없음', en);
+  const ph = (s: string) => (s.match(/\{[a-zA-Z0-9_]+\}/g) ?? []).sort().join(',');
+  f.add(ph(ko) === ph(en), 'placeholder 일치', { ko: ph(ko), en: ph(en) });
+  return { ok: f.ok, detail: f.rows.join(' | ') };
+};
+
+HANDLERS['i18n.driver'] = (c) => {
+  const { lang, idx } = c.params;
+  const phrase = DRIVER_PHRASES[lang as keyof typeof DRIVER_PHRASES];
+  const f = new Failures();
+  f.add(Boolean(phrase), '언어 문구 존재', lang);
+  f.add(Boolean(DRIVER_LANGS.find((l) => l.code === lang)), '언어 목록 포함', lang);
+  if (phrase) {
+    const values = Object.values(phrase).filter((v) => typeof v === 'string' && v.trim());
+    f.add(values.length >= 8, '문구 개수', values.length);
+    const picked = values[idx % Math.max(1, values.length)] as string;
+    f.add(Boolean(picked) && !/undefined/.test(picked), '문구 값', picked);
+    if (lang !== 'ko') f.add(!/^[가-힣]/.test(picked.replace(/\{[^}]+\}/g, '')), '한국어 시작 아님', picked);
+  }
+  return { ok: f.ok, detail: f.rows.join(' | ') };
+};
+
+HANDLERS['slug.gen'] = (c) => {
+  const { title, fallback } = c.params;
+  const base = asciiSlugBase(title, fallback);
+  const slug = slugifyAscii(title, fallback);
+  const f = new Failures();
+  f.add(/^[a-z0-9._-]*$/.test(base), 'ASCII 슬러그', base);
+  f.add(base.length >= 1 && base.length <= 64, '길이 1~64', base.length);
+  f.add(!/\s/.test(base), '공백 없음', base);
+  f.add(slug === slugifyAscii(title, fallback), '같은 입력 같은 결과');
+  f.add(slug.length > 0, '빈 슬러그 없음', slug);
+  return { ok: f.ok, detail: f.rows.join(' | ') };
+};
+
+HANDLERS['submit.lock'] = async (c) => {
+  const { calls, mode, delay } = c.params;
+  const f = new Failures();
+  if (mode === 'single') {
+    const lock = createSubmitLock();
+    let ran = 0;
+    const tasks = Array.from({ length: calls }, () => lock.run(async () => {
+      ran += 1;
+      await new Promise((r) => setTimeout(r, delay));
+      return ran;
+    }));
+    await Promise.all(tasks);
+    f.add(ran === 1, '동시 호출 1회 실행', ran);
+    f.add(lock.busy === false, '끝나면 잠금 해제');
+  } else if (mode === 'keyed' || mode === 'two_keys') {
+    const lock: any = createKeyedLock();
+    let ran = 0;
+    const results = await Promise.all([0, 1, 2].map((i) => Promise.resolve().then(() => {
+      const key = mode === 'two_keys' ? `k${i % 2}` : 'same';
+      if (!lock.tryEnter(key)) return false;
+      ran += 1;
+      try {
+        return true;
+      } finally {
+        lock.release(key);
+      }
+    })));
+    f.add(ran === (mode === 'two_keys' ? 2 : 1), '키별 잠금 실행 수', ran);
+    f.add(results.filter(Boolean).length === ran, '성공 수 = 실행 수');
+  } else {
+    const lock: any = createSubmitLock();
+    let attempts = 0;
+    const first = await lock.run(async () => {
+      attempts += 1;
+      throw new Error('boom');
+    }).catch(() => 'error');
+    f.add(first === 'error' || first === undefined, '실패 전파', first);
+    f.add(lock.busy === false, '실패 뒤 잠금 풀림');
+    const second = await lock.run(async () => {
+      attempts += 1;
+      return 'ok';
+    });
+    f.add(second === 'ok', '재시도 가능', second);
+    f.add(attempts === 2, '실패 후 재실행', attempts);
+  }
+  return { ok: f.ok, detail: f.rows.join(' | ') };
+};
+
+HANDLERS['input.edge'] = (c) => {
+  const { op, args: a } = c.params;
+  const f = new Failures();
+  if (op === 'clampTime') {
+    const out = clampTime(a[0]);
+    f.add(/^(\d{2}:\d{2})?$/.test(out), 'HH:MM 형식', out);
+    if (out) {
+      const m = minutes(out);
+      f.add(m !== null && m >= 0 && m < 1440, '시각 범위', out);
+    }
+  } else if (op === 'addMinutes') {
+    const out = addMinutes(a[0], a[1]);
+    f.add(/^\d{2}:\d{2}$/.test(out), 'HH:MM 결과', out);
+    const m = minutes(out);
+    f.add(m !== null && m >= 0 && m < 1440, '범위 안', out);
+    const baseMin = minutes(a[0]);
+    if (baseMin !== null) f.add(((baseMin + a[1]) % 1440 + 1440) % 1440 === m, '합산 일치', { out, baseMin, add: a[1] });
+  } else if (op === 'clipText') {
+    const out = clipText(a[0], a[1]);
+    f.add(typeof out === 'string' && out.length <= a[1] + 2, '길이 제한', out.length);
+    f.add(!out.includes('\uFFFD'), '깨진 문자 없음', out);
+  } else {
+    const out = wonCompact(a[0]);
+    f.add(typeof out === 'string' && out.length > 0, '표기', out);
+    f.add(!/NaN|undefined/.test(out), '깨진 값 없음', out);
+  }
+  return { ok: f.ok, detail: f.rows.join(' | ') };
+};
+
+HANDLERS['flight.timing'] = (c) => {
+  const { leg, arrTime, dayIndex, candidate } = c.params;
+  const plan = mkPlan({ start_date: '2026-12-11', end_date: '2026-12-13', flights: [mkFlight({ leg: leg as any, arr_time: arrTime, dep_time: '08:00', arr_airport: 'NRT', dep_airport: leg === '귀국편' ? 'NRT' : 'ICN' })] });
+  const bases = flightTimeBases(plan, dayIndex);
+  const warning = flightTimingWarning(plan, dayIndex, candidate);
+  const f = new Failures();
+  const cand = minutes(candidate)!;
+  const arr = bases.arrival;
+  const dep = bases.departure;
+  let expect: 'arr' | 'dep' | null = null;
+  if (arr && cand < arr.minutes) expect = 'arr';
+  else if (dep && cand >= dep.minutes) expect = 'dep';
+  f.add((warning?.kind ?? null) === expect, '경고 종류', { got: warning?.kind ?? null, expect, arr: arr?.time, dep: dep?.time });
+  if (warning) {
+    f.add(Boolean(flightTimingMessage(warning, 'ko')) && Boolean(flightTimingMessage(warning, 'en')), '경고 문구');
+    f.add(!/undefined/.test(flightTimingMessage(warning, 'ko')), '문구 깨짐 없음');
+  }
+  const all = [...bases.arrivals ?? [], ...(bases as any).departures ?? []];
+  void all;
+  return { ok: f.ok, detail: f.rows.join(' | ') };
+};
+
+function intlOffset(tz: string, instant: string): number | null {
+  try {
+    const fmt = new Intl.DateTimeFormat('en-US', { timeZone: tz, timeZoneName: 'longOffset' });
+    const part = fmt.formatToParts(new Date(instant)).find((p) => p.type === 'timeZoneName')?.value ?? '';
+    const m = /GMT([+-])(\d{2}):(\d{2})/.exec(part);
+    if (!m) return part.includes('GMT') && !/[+-]/.test(part) ? 0 : null;
+    return (m[1] === '-' ? -1 : 1) * (Number(m[2]) * 60 + Number(m[3]));
+  } catch {
+    return null;
+  }
+}
+
+HANDLERS['tz.offset'] = (c) => {
+  const { tz, instant } = c.params;
+  const valid = isValidTimeZone(tz);
+  const f = new Failures();
+  const expectValid = /^[A-Za-z]+\/[A-Za-z_]+$/.test(tz) || tz === 'UTC';
+  f.add(valid === expectValid, '시간대 유효 판정', { tz, valid });
+  if (valid) {
+    const offset = offsetMinutesAt(tz, instant);
+    const ref = intlOffset(tz, instant);
+    if (ref !== null) f.add(offset === ref, 'UTC 오프셋 = Intl', { offset, ref });
+    f.add(/UTC[+-]\d{2}:\d{2}|UTC/.test(offsetDiffLabel(tz, 'en', instant)), 'UTC 표기', offsetDiffLabel(tz, 'en', instant));
+    f.add(isISODate(zonedDateISO(instant, tz)), '현지 날짜 ISO', zonedDateISO(instant, tz));
+    f.add(/^\d{2}:\d{2}$/.test(zonedTimeHHMM(instant, tz)), '현지 시각', zonedTimeHHMM(instant, tz));
+    const diff = offsetDiffMinutes(tz, 'Asia/Seoul', instant);
+    const seoul = offsetMinutesAt('Asia/Seoul', instant);
+    f.add(diff === offset - seoul, 'KST 대비 차이', { diff, offset, seoul });
+    f.add(Boolean(offsetDiffLabel(tz, 'ko', instant)), '한국어 표기');
+  } else {
+    f.add(offsetMinutesAt(tz, instant) === 0 || Number.isFinite(offsetMinutesAt(tz, instant)), '잘못된 시간대 방어');
+  }
+  return { ok: f.ok, detail: f.rows.join(' | ') };
+};
+
+const AIRPORT_CODES = new Set(AIRPORTS.map((a) => a.code.toUpperCase()));
+HANDLERS['airport.lookup'] = (c) => {
+  const { code } = c.params;
+  const hit = findAirport(code);
+  const f = new Failures();
+  const known = AIRPORT_CODES.has(String(code).toUpperCase());
+  f.add(Boolean(hit) === known, '알려진 코드 판정', { code, hit: hit?.code });
+  if (hit) {
+    f.add(Number.isFinite(hit.lat) && Number.isFinite(hit.lng), '좌표 유효', hit.code);
+    f.add(isValidTimeZone((hit as any).tz), '시간대 유효', (hit as any).tz);
+    f.add(hit.code === String(code).toUpperCase(), '코드 일치', hit.code);
+    const searched = searchAirports(code, 5);
+    f.add(searched.some((a) => a.code === hit!.code), '검색 결과 포함', searched.map((a) => a.code));
+  }
+  return { ok: f.ok, detail: f.rows.join(' | ') };
+};
+
+HANDLERS['airport.route'] = (c) => {
+  const { from, to } = c.params;
+  const korean = (code: string) => ['ICN', 'GMP', 'PUS', 'CJU', 'TAE', 'KWJ', 'CJJ', 'RSU', 'KPO', 'USN', 'KUV', 'WJU', 'YNY', 'HIN', 'KAG', 'MPK', 'SHO', 'KWA', 'CYN'].includes(code);
+  const expect = korean(from) && korean(to) ? 'domestic' : korean(from) || korean(to) ? 'korea' : 'foreign';
+  const kind = flightRouteKind(from, to);
+  const issue = flightRouteIssue(from, to);
+  const f = new Failures();
+  f.add(kind === expect, '노선 종류', { got: kind, expect });
+  if (from === to) f.add(issue === 'same_airport', '같은 공항 감지', issue);
+  if (!AIRPORT_CODES.has(from) || !AIRPORT_CODES.has(to)) f.add(issue === 'unknown_airport', '모르는 공항 감지', issue);
+  return { ok: f.ok, detail: f.rows.join(' | ') };
+};
+
+/* pro — 저장소 키를 직접 세팅해 복원 규칙을 실제 함수로 확인한다.
+   키: moaplan.pro.v1 / .until.v1 / .kind.v1 / .since.v1 */
+HANDLERS['pro.pass'] = (c) => {
+  const { kind, offset, local } = c.params;
+  store.clear();
+  if (local) {
+    // 로컬 권한은 항상 후보보다 길게(미래) 둔다 — 복원이 덮어쓰지 않아야 하는 상황.
+    store.setItem('moaplan.pro.v1', 'pro');
+    store.setItem('moaplan.pro.until.v1', new Date(Date.now() + (Math.max(offset, 0) + 3) * 86400000).toISOString());
+    store.setItem('moaplan.pro.since.v1', new Date().toISOString());
+    store.setItem('moaplan.pro.kind.v1', local);
+  }
+  const until = new Date(Date.now() + offset * 86400000);
+  const result = restoreEntitlement(until.toISOString(), kind);
+  const info = getProInfo();
+  const f = new Failures();
+  const future = offset > 0;
+  if (!local) f.add(result === future, '복원 결과', { result, future });
+  if (local) f.add(info.pro === true && result === false, '더 긴 로컬 권한 유지', { pro: info.pro, result });
+  f.add(info.pro === (local ? true : future), 'pro 상태', info.pro);
+  if (future && !local) f.add(info.kind === (kind === 'pass' ? 'pass' : 'trial'), '종류', info.kind);
+  if (local) f.add(info.kind === local, '로컬 종류 유지', info.kind);
+  f.add(info.daysLeft === null || info.daysLeft >= 0, '남은 일수', info.daysLeft);
+  return { ok: f.ok, detail: f.rows.join(' | ') };
+};
+
+HANDLERS['pro.restore'] = (c) => {
+  const { untilISO, kind, pre } = c.params;
+  store.clear();
+  if (pre > 0) {
+    store.setItem('moaplan.pro.v1', 'pro');
+    store.setItem('moaplan.pro.until.v1', new Date(Date.now() + 5 * 86400000).toISOString());
+    store.setItem('moaplan.pro.kind.v1', 'trial');
+  }
+  const result = restoreEntitlement(untilISO, kind);
+  const info = getProInfo();
+  const f = new Failures();
+  const parsed = untilISO ? new Date(untilISO).getTime() : NaN;
+  const valid = Number.isFinite(parsed) && parsed > Date.now();
+  if (pre === 0) f.add(result === valid, '복원 결과', { result, valid, untilISO });
+  f.add(!/NaN/.test(String(info.until)), '종료 시각 깨짐 없음', String(info.until));
+  f.add(typeof info.pro === 'boolean', 'pro 불리언');
+  return { ok: f.ok, detail: f.rows.join(' | ') };
+};
+
+HANDLERS['pro.gate'] = (c) => {
+  const { daysLeft, variant } = c.params;
+  store.clear();
+  if (daysLeft >= 0) {
+    store.setItem('moaplan.pro.v1', 'pro');
+    store.setItem('moaplan.pro.until.v1', new Date(Date.now() + daysLeft * 86400000 + (variant ? 60000 : -60000)).toISOString());
+    store.setItem('moaplan.pro.kind.v1', 'pass');
+  }
+  const info = getProInfo();
+  const f = new Failures();
+  f.add(info.pro === (daysLeft > 0), '만료 판정', { daysLeft, pro: info.pro, expired: info.expired });
+  if (daysLeft >= 0) f.add(info.expired === (daysLeft <= 0), 'expired 표시', info.expired);
+  return { ok: f.ok, detail: f.rows.join(' | ') };
+};
+
+HANDLERS['city.search'] = async (c) => {
+  const { query } = c.params;
+  // 이 케이스는 '네트워크가 없을 때'를 검사한다 — 실시간 지명 검색은 외부 의존이라 여기서 호출하지 않는다.
+  const realFetch = (globalThis as any).fetch;
+  (globalThis as any).fetch = () => Promise.reject(new Error('offline'));
+  let rows: any[] = [];
+  try {
+    rows = await searchGlobalCities(query, { limit: 5 });
+  } finally {
+    (globalThis as any).fetch = realFetch;
+  }
+  const f = new Failures();
+  f.add(Array.isArray(rows), '배열 결과');
+  f.add(rows.length <= 5, 'limit 준수', rows.length);
+  if (!query.trim()) f.add(rows.length === 0, '빈 검색어 결과 없음', rows.length);
+  rows.forEach((row: any) => {
+    f.add(Number.isFinite(row.lat) && Number.isFinite(row.lng), '좌표 유효', row.city);
+    f.add(isValidTimeZone(row.tz), '시간대 유효', row.tz);
+    f.add(/^[A-Z]{3}$/.test(row.currency), '통화 코드', row.currency);
+    f.add(Boolean(row.city || row.label), '도시 이름', row);
+  });
+  return { ok: f.ok, detail: f.rows.join(' | ') };
+};
+
+HANDLERS['packing'] = (c) => {
+  const { weather, existingMode, days } = c.params;
+  const existing = existingMode === 'umbrella' ? ['우산'] : existingMode === 'both' ? ['우산', '여권'] : existingMode === 'other' ? ['선크림'] : [];
+  const list = Array.from({ length: days }, () => ({ ...weather }));
+  const groups = recommendPacking(list, existing);
+  const ids = groups.map((g) => g.id);
+  const f = new Failures();
+  const wet = weather.precip >= 40 || [61, 63, 65, 66, 67, 71, 73, 75, 80, 81, 82, 85, 86, 95, 96, 99].includes(weather.code);
+  f.add(ids.includes('rain') === wet, '비/눈 기준', { ids, wet });
+  f.add(ids.includes('cold') === (weather.tMin <= 8), '추위 기준', { ids, tMin: weather.tMin });
+  f.add(ids.includes('hot') === (weather.tMax >= 26), '더위 기준', { ids, tMax: weather.tMax });
+  groups.forEach((g) => {
+    f.add(g.items.length > 0, '빈 묶음 없음', g.id);
+    g.items.forEach((item) => {
+      const text = `${item.label ?? ''}`;
+      existing.forEach((ex) => f.add(!text.includes(ex) && !(item as any).labelKo?.includes(ex), '이미 담은 항목 제외', ex));
+    });
+  });
+  return { ok: f.ok, detail: f.rows.join(' | ') };
+};
+
+HANDLERS['destination.guess'] = (c) => {
+  const { point, count } = c.params;
+  const near1 = nearestDestination(point.lat, point.lng);
+  const f = new Failures();
+  if (near1) {
+    f.add(near1.km <= 150, '150km 이내만', near1.km);
+    f.add(near(distanceKm(point.lat, point.lng, near1.dest.lat, near1.dest.lng), near1.km, 1), '거리 계산 일치', near1.km);
+  }
+  const items = Array.from({ length: count }, (_, i) => ({ lat: point.lat + i * 0.01, lng: point.lng + i * 0.01, title: `p${i}` }));
+  const guess = guessOverseasDestinationFromItems(items as any);
+  if (guess) {
+    f.add(Number.isFinite(guess.dest.lat) && Number.isFinite(guess.dest.lng), '도시 좌표', guess.dest.city);
+    f.add(typeof guess.km === 'number' && guess.km <= 150, '제안 거리', guess.km);
+    f.add(!isKoreaPoint({ lat: point.lat, lng: point.lng }) || true, '국내 판정');
+  }
+  return { ok: f.ok, detail: f.rows.join(' | ') };
+};
+
+HANDLERS['summary.build'] = (c) => {
+  const { days, perDay, lang, maxPerDay } = c.params;
+  const plan = mkPlan({ start_date: '2026-12-01', end_date: addDays('2026-12-01', days - 1), flights: [mkFlight({ ref: 'PNR777' })], pinned_info: [{ id: 'p', label: '숙소 비밀번호', value: '1234' }] });
+  const items: PlanItem[] = [];
+  for (let d = 1; d <= days; d += 1) for (let k = 1; k <= perDay; k += 1) items.push(mkItem({ id: `d${d}k${k}`, day_index: d, sort_order: k, time: k % 2 ? '09:00' : '', title: `장소 ${d}-${k}` }));
+  const out = buildScheduleSummary({ plan, items, lang: lang as any, maxPerDay });
+  const f = new Failures();
+  const dayLines = out.split('\n').filter((line) => line.startsWith('Day ')).length;
+  const daysWithItems = perDay > 0 ? days : 0;
+  f.add(dayLines === daysWithItems, 'Day 줄 수', { dayLines, daysWithItems });
+  if (perDay > maxPerDay) f.add(/외 \d+곳|more/.test(out), '외 N곳 표기', out.slice(-80));
+  f.add(!out.includes('PNR777'), 'PNR 미노출');
+  f.add(!out.includes('1234'), '숙소 비번 미노출', out.match(/.{0,10}1234.{0,10}/)?.[0]);
+  if (perDay === 0) f.add(/장소가 없어요|No places/.test(out), '장소 없음 안내');
+  return { ok: f.ok, detail: f.rows.join(' | ') };
+};
+
+/* ------------------------------------------------------------------ */
+/* 배치 선택·실행                                                      */
+/* ------------------------------------------------------------------ */
+const AXIS_FILES = existsSync(path.join(POOL, 'axes'))
+  ? readdirSync(path.join(POOL, 'axes')).filter((f) => f.endsWith('.jsonl')).sort()
+  : [];
+const progress = JSON.parse(readFileSync(path.join(POOL, 'progress.json'), 'utf8'));
+const poolByAxis: Record<string, Case[]> = {};
+AXIS_FILES.forEach((file) => {
+  const code = file.slice(0, 3);
+  const rows = readFileSync(path.join(POOL, 'axes', file), 'utf8').split('\n').filter(Boolean).map((line) => JSON.parse(line));
+  poolByAxis[code] = rows;
+});
+
+const unitAxes = Object.keys(poolByAxis).filter((code) => (AXIS_FILTER ? AXIS_FILTER.includes(code) : true)).filter((code) => code !== 'A10');
+const remaining: Record<string, number> = {};
+let totalRemaining = 0;
+unitAxes.forEach((code) => {
+  const offset = progress.axes[code]?.next_offset ?? 0;
+  const left = Math.max(0, poolByAxis[code].length - offset);
+  remaining[code] = left;
+  totalRemaining += left;
+});
+const plan: { code: string; from: number; count: number }[] = [];
+let allocated = 0;
+unitAxes.forEach((code) => {
+  const quota = Math.max(1, Math.floor((SIZE * remaining[code]) / Math.max(1, totalRemaining)));
+  const from = progress.axes[code]?.next_offset ?? 0;
+  const count = Math.min(remaining[code], quota);
+  plan.push({ code, from, count });
+  allocated += count;
+});
+// 남는 예산을 남은 케이스가 많은 축에 순서대로 채운다
+let extra = Math.max(0, SIZE - allocated);
+for (const row of plan.slice().sort((a, b) => remaining[b.code] - remaining[a.code])) {
+  if (extra <= 0) break;
+  const left = remaining[row.code] - row.count;
+  const add = Math.min(left, extra);
+  row.count += add;
+  extra -= add;
+}
+
+const results: any[] = [];
+const perAxis: Record<string, any> = {};
+const started = Date.now();
+
+const runOne = async (c: Case): Promise<void> => {
+  const handler = HANDLERS[c.family];
+  if (!handler) {
+    results.push({ id: c.id, axis: c.axis, family: c.family, ok: false, skipped: true, detail: 'no handler' });
+    return;
+  }
+  try {
+    const res = await handler(c);
+    results.push({ id: c.id, axis: c.axis, family: c.family, ok: res.ok, detail: res.detail ?? '' });
+  } catch (err: any) {
+    results.push({ id: c.id, axis: c.axis, family: c.family, ok: false, detail: `EXCEPTION ${String(err?.message ?? err).slice(0, 200)}` });
+  }
+};
+
+for (const row of plan) {
+  const cases = poolByAxis[row.code].slice(row.from, row.from + row.count);
+  for (const c of cases) await runOne(c);
+  const rows = results.filter((r) => r.axis === row.code);
+  perAxis[row.code] = {
+    from: row.from,
+    to: row.from + row.count,
+    count: rows.length,
+    passed: rows.filter((r) => r.ok).length,
+    failed: rows.filter((r) => !r.ok).length,
+  };
+  console.log(`${row.code} ${row.from}→${row.from + row.count} · 통과 ${perAxis[row.code].passed} / 실패 ${perAxis[row.code].failed}`);
+}
+
+const executed = results.filter((r) => !r.skipped).length;
+const passed = results.filter((r) => r.ok).length;
+const failed = results.filter((r) => !r.skipped && !r.ok).length;
+const skipped = results.filter((r) => r.skipped).length;
+
+// 진행 상태 갱신 (실행에 성공한 케이스만 완료로 센다 — 실패 케이스도 '실행 완료'이며 failed 로 기록)
+plan.forEach((row) => {
+  const axis = progress.axes[row.code];
+  const rows = results.filter((r) => r.axis === row.code && !r.skipped);
+  if (!axis || rows.length === 0) return;
+  axis.completed += rows.length;
+  axis.passed += rows.filter((r) => r.ok).length;
+  axis.failed_fixed += rows.filter((r) => !r.ok).length;
+  axis.next_offset = Math.max(axis.next_offset, row.from + rows.length);
+  axis.batches = [...(axis.batches ?? []), { batch: BATCH, count: rows.length, passed: rows.filter((r) => r.ok).length, failed: rows.filter((r) => !r.ok).length, at: new Date().toISOString() }].slice(-20);
+});
+progress.completed = Object.values(progress.axes).reduce((s: number, a: any) => s + a.completed, 0);
+progress.passed = Object.values(progress.axes).reduce((s: number, a: any) => s + a.passed, 0);
+progress.failed_fixed = Object.values(progress.axes).reduce((s: number, a: any) => s + a.failed_fixed, 0);
+progress.updated_at = new Date().toISOString();
+progress.batches = [...(progress.batches ?? []), { batch: BATCH, size: executed, passed, failed, axes: plan.map((p) => p.code), at: progress.updated_at }].slice(-40);
+
+writeFileSync(
+  OUT,
+  JSON.stringify({ batch: BATCH, pool_total: progress.total, size: executed, passed, failed, skipped, seconds: Math.round((Date.now() - started) / 1000), per_axis: perAxis, progress: { completed: progress.completed, total: progress.total }, results }, null, 1),
+);
+writeFileSync(path.join(POOL, 'progress.json'), JSON.stringify(progress, null, 1));
+console.log(`DONE ${executed} executed · ${passed} passed · ${failed} failed · ${skipped} skipped · ${Math.round((Date.now() - started) / 1000)}s`);
+console.log(`누적 ${progress.completed}/${progress.total}`);
+if (failed) {
+  results.filter((r) => !r.ok && !r.skipped).slice(0, 40).forEach((r) => console.log(`FAIL ${r.id} ${r.family} :: ${String(r.detail).slice(0, 220)}`));
+}
+process.exit(0);

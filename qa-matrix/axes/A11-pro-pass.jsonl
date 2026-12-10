@@ -1,0 +1,426 @@
+{"id":"A11-0001","axis":"A11","family":"pro.pass","title":"패스 pass D-12 로컬없음","params":{"kind":"pass","offset":-12,"local":null},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0002","axis":"A11","family":"pro.pass","title":"패스 pass D-12 로컬pass","params":{"kind":"pass","offset":-12,"local":"pass"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0003","axis":"A11","family":"pro.pass","title":"패스 pass D-12 로컬trial","params":{"kind":"pass","offset":-12,"local":"trial"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0004","axis":"A11","family":"pro.pass","title":"패스 pass D-11 로컬없음","params":{"kind":"pass","offset":-11,"local":null},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0005","axis":"A11","family":"pro.pass","title":"패스 pass D-11 로컬pass","params":{"kind":"pass","offset":-11,"local":"pass"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0006","axis":"A11","family":"pro.pass","title":"패스 pass D-11 로컬trial","params":{"kind":"pass","offset":-11,"local":"trial"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0007","axis":"A11","family":"pro.pass","title":"패스 pass D-10 로컬없음","params":{"kind":"pass","offset":-10,"local":null},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0008","axis":"A11","family":"pro.pass","title":"패스 pass D-10 로컬pass","params":{"kind":"pass","offset":-10,"local":"pass"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0009","axis":"A11","family":"pro.pass","title":"패스 pass D-10 로컬trial","params":{"kind":"pass","offset":-10,"local":"trial"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0010","axis":"A11","family":"pro.pass","title":"패스 pass D-9 로컬없음","params":{"kind":"pass","offset":-9,"local":null},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0011","axis":"A11","family":"pro.pass","title":"패스 pass D-9 로컬pass","params":{"kind":"pass","offset":-9,"local":"pass"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0012","axis":"A11","family":"pro.pass","title":"패스 pass D-9 로컬trial","params":{"kind":"pass","offset":-9,"local":"trial"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0013","axis":"A11","family":"pro.pass","title":"패스 pass D-8 로컬없음","params":{"kind":"pass","offset":-8,"local":null},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0014","axis":"A11","family":"pro.pass","title":"패스 pass D-8 로컬pass","params":{"kind":"pass","offset":-8,"local":"pass"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0015","axis":"A11","family":"pro.pass","title":"패스 pass D-8 로컬trial","params":{"kind":"pass","offset":-8,"local":"trial"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0016","axis":"A11","family":"pro.pass","title":"패스 pass D-7 로컬없음","params":{"kind":"pass","offset":-7,"local":null},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0017","axis":"A11","family":"pro.pass","title":"패스 pass D-7 로컬pass","params":{"kind":"pass","offset":-7,"local":"pass"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0018","axis":"A11","family":"pro.pass","title":"패스 pass D-7 로컬trial","params":{"kind":"pass","offset":-7,"local":"trial"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0019","axis":"A11","family":"pro.pass","title":"패스 pass D-6 로컬없음","params":{"kind":"pass","offset":-6,"local":null},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0020","axis":"A11","family":"pro.pass","title":"패스 pass D-6 로컬pass","params":{"kind":"pass","offset":-6,"local":"pass"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0021","axis":"A11","family":"pro.pass","title":"패스 pass D-6 로컬trial","params":{"kind":"pass","offset":-6,"local":"trial"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0022","axis":"A11","family":"pro.pass","title":"패스 pass D-5 로컬없음","params":{"kind":"pass","offset":-5,"local":null},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0023","axis":"A11","family":"pro.pass","title":"패스 pass D-5 로컬pass","params":{"kind":"pass","offset":-5,"local":"pass"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0024","axis":"A11","family":"pro.pass","title":"패스 pass D-5 로컬trial","params":{"kind":"pass","offset":-5,"local":"trial"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0025","axis":"A11","family":"pro.pass","title":"패스 pass D-4 로컬없음","params":{"kind":"pass","offset":-4,"local":null},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0026","axis":"A11","family":"pro.pass","title":"패스 pass D-4 로컬pass","params":{"kind":"pass","offset":-4,"local":"pass"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0027","axis":"A11","family":"pro.pass","title":"패스 pass D-4 로컬trial","params":{"kind":"pass","offset":-4,"local":"trial"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0028","axis":"A11","family":"pro.pass","title":"패스 pass D-3 로컬없음","params":{"kind":"pass","offset":-3,"local":null},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0029","axis":"A11","family":"pro.pass","title":"패스 pass D-3 로컬pass","params":{"kind":"pass","offset":-3,"local":"pass"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0030","axis":"A11","family":"pro.pass","title":"패스 pass D-3 로컬trial","params":{"kind":"pass","offset":-3,"local":"trial"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0031","axis":"A11","family":"pro.pass","title":"패스 pass D-2 로컬없음","params":{"kind":"pass","offset":-2,"local":null},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0032","axis":"A11","family":"pro.pass","title":"패스 pass D-2 로컬pass","params":{"kind":"pass","offset":-2,"local":"pass"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0033","axis":"A11","family":"pro.pass","title":"패스 pass D-2 로컬trial","params":{"kind":"pass","offset":-2,"local":"trial"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0034","axis":"A11","family":"pro.pass","title":"패스 pass D-1 로컬없음","params":{"kind":"pass","offset":-1,"local":null},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0035","axis":"A11","family":"pro.pass","title":"패스 pass D-1 로컬pass","params":{"kind":"pass","offset":-1,"local":"pass"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0036","axis":"A11","family":"pro.pass","title":"패스 pass D-1 로컬trial","params":{"kind":"pass","offset":-1,"local":"trial"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0037","axis":"A11","family":"pro.pass","title":"패스 pass D+0 로컬없음","params":{"kind":"pass","offset":0,"local":null},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0038","axis":"A11","family":"pro.pass","title":"패스 pass D+0 로컬pass","params":{"kind":"pass","offset":0,"local":"pass"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0039","axis":"A11","family":"pro.pass","title":"패스 pass D+0 로컬trial","params":{"kind":"pass","offset":0,"local":"trial"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0040","axis":"A11","family":"pro.pass","title":"패스 pass D+1 로컬없음","params":{"kind":"pass","offset":1,"local":null},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0041","axis":"A11","family":"pro.pass","title":"패스 pass D+1 로컬pass","params":{"kind":"pass","offset":1,"local":"pass"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0042","axis":"A11","family":"pro.pass","title":"패스 pass D+1 로컬trial","params":{"kind":"pass","offset":1,"local":"trial"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0043","axis":"A11","family":"pro.pass","title":"패스 pass D+2 로컬없음","params":{"kind":"pass","offset":2,"local":null},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0044","axis":"A11","family":"pro.pass","title":"패스 pass D+2 로컬pass","params":{"kind":"pass","offset":2,"local":"pass"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0045","axis":"A11","family":"pro.pass","title":"패스 pass D+2 로컬trial","params":{"kind":"pass","offset":2,"local":"trial"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0046","axis":"A11","family":"pro.pass","title":"패스 pass D+3 로컬없음","params":{"kind":"pass","offset":3,"local":null},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0047","axis":"A11","family":"pro.pass","title":"패스 pass D+3 로컬pass","params":{"kind":"pass","offset":3,"local":"pass"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0048","axis":"A11","family":"pro.pass","title":"패스 pass D+3 로컬trial","params":{"kind":"pass","offset":3,"local":"trial"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0049","axis":"A11","family":"pro.pass","title":"패스 pass D+4 로컬없음","params":{"kind":"pass","offset":4,"local":null},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0050","axis":"A11","family":"pro.pass","title":"패스 pass D+4 로컬pass","params":{"kind":"pass","offset":4,"local":"pass"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0051","axis":"A11","family":"pro.pass","title":"패스 pass D+4 로컬trial","params":{"kind":"pass","offset":4,"local":"trial"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0052","axis":"A11","family":"pro.pass","title":"패스 pass D+5 로컬없음","params":{"kind":"pass","offset":5,"local":null},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0053","axis":"A11","family":"pro.pass","title":"패스 pass D+5 로컬pass","params":{"kind":"pass","offset":5,"local":"pass"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0054","axis":"A11","family":"pro.pass","title":"패스 pass D+5 로컬trial","params":{"kind":"pass","offset":5,"local":"trial"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0055","axis":"A11","family":"pro.pass","title":"패스 pass D+6 로컬없음","params":{"kind":"pass","offset":6,"local":null},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0056","axis":"A11","family":"pro.pass","title":"패스 pass D+6 로컬pass","params":{"kind":"pass","offset":6,"local":"pass"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0057","axis":"A11","family":"pro.pass","title":"패스 pass D+6 로컬trial","params":{"kind":"pass","offset":6,"local":"trial"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0058","axis":"A11","family":"pro.pass","title":"패스 pass D+7 로컬없음","params":{"kind":"pass","offset":7,"local":null},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0059","axis":"A11","family":"pro.pass","title":"패스 pass D+7 로컬pass","params":{"kind":"pass","offset":7,"local":"pass"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0060","axis":"A11","family":"pro.pass","title":"패스 pass D+7 로컬trial","params":{"kind":"pass","offset":7,"local":"trial"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0061","axis":"A11","family":"pro.pass","title":"패스 pass D+8 로컬없음","params":{"kind":"pass","offset":8,"local":null},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0062","axis":"A11","family":"pro.pass","title":"패스 pass D+8 로컬pass","params":{"kind":"pass","offset":8,"local":"pass"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0063","axis":"A11","family":"pro.pass","title":"패스 pass D+8 로컬trial","params":{"kind":"pass","offset":8,"local":"trial"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0064","axis":"A11","family":"pro.pass","title":"패스 pass D+9 로컬없음","params":{"kind":"pass","offset":9,"local":null},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0065","axis":"A11","family":"pro.pass","title":"패스 pass D+9 로컬pass","params":{"kind":"pass","offset":9,"local":"pass"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0066","axis":"A11","family":"pro.pass","title":"패스 pass D+9 로컬trial","params":{"kind":"pass","offset":9,"local":"trial"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0067","axis":"A11","family":"pro.pass","title":"패스 pass D+10 로컬없음","params":{"kind":"pass","offset":10,"local":null},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0068","axis":"A11","family":"pro.pass","title":"패스 pass D+10 로컬pass","params":{"kind":"pass","offset":10,"local":"pass"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0069","axis":"A11","family":"pro.pass","title":"패스 pass D+10 로컬trial","params":{"kind":"pass","offset":10,"local":"trial"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0070","axis":"A11","family":"pro.pass","title":"패스 pass D+11 로컬없음","params":{"kind":"pass","offset":11,"local":null},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0071","axis":"A11","family":"pro.pass","title":"패스 pass D+11 로컬pass","params":{"kind":"pass","offset":11,"local":"pass"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0072","axis":"A11","family":"pro.pass","title":"패스 pass D+11 로컬trial","params":{"kind":"pass","offset":11,"local":"trial"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0073","axis":"A11","family":"pro.pass","title":"패스 pass D+12 로컬없음","params":{"kind":"pass","offset":12,"local":null},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0074","axis":"A11","family":"pro.pass","title":"패스 pass D+12 로컬pass","params":{"kind":"pass","offset":12,"local":"pass"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0075","axis":"A11","family":"pro.pass","title":"패스 pass D+12 로컬trial","params":{"kind":"pass","offset":12,"local":"trial"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0076","axis":"A11","family":"pro.pass","title":"패스 pass D+13 로컬없음","params":{"kind":"pass","offset":13,"local":null},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0077","axis":"A11","family":"pro.pass","title":"패스 pass D+13 로컬pass","params":{"kind":"pass","offset":13,"local":"pass"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0078","axis":"A11","family":"pro.pass","title":"패스 pass D+13 로컬trial","params":{"kind":"pass","offset":13,"local":"trial"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0079","axis":"A11","family":"pro.pass","title":"패스 pass D+14 로컬없음","params":{"kind":"pass","offset":14,"local":null},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0080","axis":"A11","family":"pro.pass","title":"패스 pass D+14 로컬pass","params":{"kind":"pass","offset":14,"local":"pass"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0081","axis":"A11","family":"pro.pass","title":"패스 pass D+14 로컬trial","params":{"kind":"pass","offset":14,"local":"trial"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0082","axis":"A11","family":"pro.pass","title":"패스 pass D+15 로컬없음","params":{"kind":"pass","offset":15,"local":null},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0083","axis":"A11","family":"pro.pass","title":"패스 pass D+15 로컬pass","params":{"kind":"pass","offset":15,"local":"pass"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0084","axis":"A11","family":"pro.pass","title":"패스 pass D+15 로컬trial","params":{"kind":"pass","offset":15,"local":"trial"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0085","axis":"A11","family":"pro.pass","title":"패스 pass D+16 로컬없음","params":{"kind":"pass","offset":16,"local":null},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0086","axis":"A11","family":"pro.pass","title":"패스 pass D+16 로컬pass","params":{"kind":"pass","offset":16,"local":"pass"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0087","axis":"A11","family":"pro.pass","title":"패스 pass D+16 로컬trial","params":{"kind":"pass","offset":16,"local":"trial"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0088","axis":"A11","family":"pro.pass","title":"패스 pass D+17 로컬없음","params":{"kind":"pass","offset":17,"local":null},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0089","axis":"A11","family":"pro.pass","title":"패스 pass D+17 로컬pass","params":{"kind":"pass","offset":17,"local":"pass"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0090","axis":"A11","family":"pro.pass","title":"패스 pass D+17 로컬trial","params":{"kind":"pass","offset":17,"local":"trial"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0091","axis":"A11","family":"pro.pass","title":"패스 pass D+18 로컬없음","params":{"kind":"pass","offset":18,"local":null},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0092","axis":"A11","family":"pro.pass","title":"패스 pass D+18 로컬pass","params":{"kind":"pass","offset":18,"local":"pass"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0093","axis":"A11","family":"pro.pass","title":"패스 pass D+18 로컬trial","params":{"kind":"pass","offset":18,"local":"trial"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0094","axis":"A11","family":"pro.pass","title":"패스 pass D+19 로컬없음","params":{"kind":"pass","offset":19,"local":null},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0095","axis":"A11","family":"pro.pass","title":"패스 pass D+19 로컬pass","params":{"kind":"pass","offset":19,"local":"pass"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0096","axis":"A11","family":"pro.pass","title":"패스 pass D+19 로컬trial","params":{"kind":"pass","offset":19,"local":"trial"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0097","axis":"A11","family":"pro.pass","title":"패스 pass D+20 로컬없음","params":{"kind":"pass","offset":20,"local":null},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0098","axis":"A11","family":"pro.pass","title":"패스 pass D+20 로컬pass","params":{"kind":"pass","offset":20,"local":"pass"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0099","axis":"A11","family":"pro.pass","title":"패스 pass D+20 로컬trial","params":{"kind":"pass","offset":20,"local":"trial"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0100","axis":"A11","family":"pro.pass","title":"패스 pass D+21 로컬없음","params":{"kind":"pass","offset":21,"local":null},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0101","axis":"A11","family":"pro.pass","title":"패스 pass D+21 로컬pass","params":{"kind":"pass","offset":21,"local":"pass"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0102","axis":"A11","family":"pro.pass","title":"패스 pass D+21 로컬trial","params":{"kind":"pass","offset":21,"local":"trial"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0103","axis":"A11","family":"pro.pass","title":"패스 pass D+22 로컬없음","params":{"kind":"pass","offset":22,"local":null},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0104","axis":"A11","family":"pro.pass","title":"패스 pass D+22 로컬pass","params":{"kind":"pass","offset":22,"local":"pass"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0105","axis":"A11","family":"pro.pass","title":"패스 pass D+22 로컬trial","params":{"kind":"pass","offset":22,"local":"trial"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0106","axis":"A11","family":"pro.pass","title":"패스 pass D+23 로컬없음","params":{"kind":"pass","offset":23,"local":null},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0107","axis":"A11","family":"pro.pass","title":"패스 pass D+23 로컬pass","params":{"kind":"pass","offset":23,"local":"pass"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0108","axis":"A11","family":"pro.pass","title":"패스 pass D+23 로컬trial","params":{"kind":"pass","offset":23,"local":"trial"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0109","axis":"A11","family":"pro.pass","title":"패스 pass D+24 로컬없음","params":{"kind":"pass","offset":24,"local":null},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0110","axis":"A11","family":"pro.pass","title":"패스 pass D+24 로컬pass","params":{"kind":"pass","offset":24,"local":"pass"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0111","axis":"A11","family":"pro.pass","title":"패스 pass D+24 로컬trial","params":{"kind":"pass","offset":24,"local":"trial"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0112","axis":"A11","family":"pro.pass","title":"패스 pass D+25 로컬없음","params":{"kind":"pass","offset":25,"local":null},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0113","axis":"A11","family":"pro.pass","title":"패스 pass D+25 로컬pass","params":{"kind":"pass","offset":25,"local":"pass"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0114","axis":"A11","family":"pro.pass","title":"패스 pass D+25 로컬trial","params":{"kind":"pass","offset":25,"local":"trial"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0115","axis":"A11","family":"pro.pass","title":"패스 pass D+26 로컬없음","params":{"kind":"pass","offset":26,"local":null},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0116","axis":"A11","family":"pro.pass","title":"패스 pass D+26 로컬pass","params":{"kind":"pass","offset":26,"local":"pass"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0117","axis":"A11","family":"pro.pass","title":"패스 pass D+26 로컬trial","params":{"kind":"pass","offset":26,"local":"trial"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0118","axis":"A11","family":"pro.pass","title":"패스 pass D+27 로컬없음","params":{"kind":"pass","offset":27,"local":null},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0119","axis":"A11","family":"pro.pass","title":"패스 pass D+27 로컬pass","params":{"kind":"pass","offset":27,"local":"pass"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0120","axis":"A11","family":"pro.pass","title":"패스 pass D+27 로컬trial","params":{"kind":"pass","offset":27,"local":"trial"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0121","axis":"A11","family":"pro.pass","title":"패스 pass D+28 로컬없음","params":{"kind":"pass","offset":28,"local":null},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0122","axis":"A11","family":"pro.pass","title":"패스 pass D+28 로컬pass","params":{"kind":"pass","offset":28,"local":"pass"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0123","axis":"A11","family":"pro.pass","title":"패스 pass D+28 로컬trial","params":{"kind":"pass","offset":28,"local":"trial"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0124","axis":"A11","family":"pro.pass","title":"패스 pass D+29 로컬없음","params":{"kind":"pass","offset":29,"local":null},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0125","axis":"A11","family":"pro.pass","title":"패스 pass D+29 로컬pass","params":{"kind":"pass","offset":29,"local":"pass"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0126","axis":"A11","family":"pro.pass","title":"패스 pass D+29 로컬trial","params":{"kind":"pass","offset":29,"local":"trial"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0127","axis":"A11","family":"pro.pass","title":"패스 pass D+30 로컬없음","params":{"kind":"pass","offset":30,"local":null},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0128","axis":"A11","family":"pro.pass","title":"패스 pass D+30 로컬pass","params":{"kind":"pass","offset":30,"local":"pass"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0129","axis":"A11","family":"pro.pass","title":"패스 pass D+30 로컬trial","params":{"kind":"pass","offset":30,"local":"trial"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0130","axis":"A11","family":"pro.pass","title":"패스 pass D+31 로컬없음","params":{"kind":"pass","offset":31,"local":null},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0131","axis":"A11","family":"pro.pass","title":"패스 pass D+31 로컬pass","params":{"kind":"pass","offset":31,"local":"pass"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0132","axis":"A11","family":"pro.pass","title":"패스 pass D+31 로컬trial","params":{"kind":"pass","offset":31,"local":"trial"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0133","axis":"A11","family":"pro.pass","title":"패스 pass D+32 로컬없음","params":{"kind":"pass","offset":32,"local":null},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0134","axis":"A11","family":"pro.pass","title":"패스 pass D+32 로컬pass","params":{"kind":"pass","offset":32,"local":"pass"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0135","axis":"A11","family":"pro.pass","title":"패스 pass D+32 로컬trial","params":{"kind":"pass","offset":32,"local":"trial"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0136","axis":"A11","family":"pro.pass","title":"패스 trial D-12 로컬없음","params":{"kind":"trial","offset":-12,"local":null},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0137","axis":"A11","family":"pro.pass","title":"패스 trial D-12 로컬pass","params":{"kind":"trial","offset":-12,"local":"pass"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0138","axis":"A11","family":"pro.pass","title":"패스 trial D-12 로컬trial","params":{"kind":"trial","offset":-12,"local":"trial"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0139","axis":"A11","family":"pro.pass","title":"패스 trial D-11 로컬없음","params":{"kind":"trial","offset":-11,"local":null},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0140","axis":"A11","family":"pro.pass","title":"패스 trial D-11 로컬pass","params":{"kind":"trial","offset":-11,"local":"pass"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0141","axis":"A11","family":"pro.pass","title":"패스 trial D-11 로컬trial","params":{"kind":"trial","offset":-11,"local":"trial"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0142","axis":"A11","family":"pro.pass","title":"패스 trial D-10 로컬없음","params":{"kind":"trial","offset":-10,"local":null},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0143","axis":"A11","family":"pro.pass","title":"패스 trial D-10 로컬pass","params":{"kind":"trial","offset":-10,"local":"pass"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0144","axis":"A11","family":"pro.pass","title":"패스 trial D-10 로컬trial","params":{"kind":"trial","offset":-10,"local":"trial"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0145","axis":"A11","family":"pro.pass","title":"패스 trial D-9 로컬없음","params":{"kind":"trial","offset":-9,"local":null},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0146","axis":"A11","family":"pro.pass","title":"패스 trial D-9 로컬pass","params":{"kind":"trial","offset":-9,"local":"pass"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0147","axis":"A11","family":"pro.pass","title":"패스 trial D-9 로컬trial","params":{"kind":"trial","offset":-9,"local":"trial"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0148","axis":"A11","family":"pro.pass","title":"패스 trial D-8 로컬없음","params":{"kind":"trial","offset":-8,"local":null},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0149","axis":"A11","family":"pro.pass","title":"패스 trial D-8 로컬pass","params":{"kind":"trial","offset":-8,"local":"pass"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0150","axis":"A11","family":"pro.pass","title":"패스 trial D-8 로컬trial","params":{"kind":"trial","offset":-8,"local":"trial"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0151","axis":"A11","family":"pro.pass","title":"패스 trial D-7 로컬없음","params":{"kind":"trial","offset":-7,"local":null},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0152","axis":"A11","family":"pro.pass","title":"패스 trial D-7 로컬pass","params":{"kind":"trial","offset":-7,"local":"pass"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0153","axis":"A11","family":"pro.pass","title":"패스 trial D-7 로컬trial","params":{"kind":"trial","offset":-7,"local":"trial"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0154","axis":"A11","family":"pro.pass","title":"패스 trial D-6 로컬없음","params":{"kind":"trial","offset":-6,"local":null},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0155","axis":"A11","family":"pro.pass","title":"패스 trial D-6 로컬pass","params":{"kind":"trial","offset":-6,"local":"pass"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0156","axis":"A11","family":"pro.pass","title":"패스 trial D-6 로컬trial","params":{"kind":"trial","offset":-6,"local":"trial"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0157","axis":"A11","family":"pro.pass","title":"패스 trial D-5 로컬없음","params":{"kind":"trial","offset":-5,"local":null},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0158","axis":"A11","family":"pro.pass","title":"패스 trial D-5 로컬pass","params":{"kind":"trial","offset":-5,"local":"pass"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0159","axis":"A11","family":"pro.pass","title":"패스 trial D-5 로컬trial","params":{"kind":"trial","offset":-5,"local":"trial"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0160","axis":"A11","family":"pro.pass","title":"패스 trial D-4 로컬없음","params":{"kind":"trial","offset":-4,"local":null},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0161","axis":"A11","family":"pro.pass","title":"패스 trial D-4 로컬pass","params":{"kind":"trial","offset":-4,"local":"pass"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0162","axis":"A11","family":"pro.pass","title":"패스 trial D-4 로컬trial","params":{"kind":"trial","offset":-4,"local":"trial"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0163","axis":"A11","family":"pro.pass","title":"패스 trial D-3 로컬없음","params":{"kind":"trial","offset":-3,"local":null},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0164","axis":"A11","family":"pro.pass","title":"패스 trial D-3 로컬pass","params":{"kind":"trial","offset":-3,"local":"pass"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0165","axis":"A11","family":"pro.pass","title":"패스 trial D-3 로컬trial","params":{"kind":"trial","offset":-3,"local":"trial"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0166","axis":"A11","family":"pro.pass","title":"패스 trial D-2 로컬없음","params":{"kind":"trial","offset":-2,"local":null},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0167","axis":"A11","family":"pro.pass","title":"패스 trial D-2 로컬pass","params":{"kind":"trial","offset":-2,"local":"pass"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0168","axis":"A11","family":"pro.pass","title":"패스 trial D-2 로컬trial","params":{"kind":"trial","offset":-2,"local":"trial"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0169","axis":"A11","family":"pro.pass","title":"패스 trial D-1 로컬없음","params":{"kind":"trial","offset":-1,"local":null},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0170","axis":"A11","family":"pro.pass","title":"패스 trial D-1 로컬pass","params":{"kind":"trial","offset":-1,"local":"pass"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0171","axis":"A11","family":"pro.pass","title":"패스 trial D-1 로컬trial","params":{"kind":"trial","offset":-1,"local":"trial"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0172","axis":"A11","family":"pro.pass","title":"패스 trial D+0 로컬없음","params":{"kind":"trial","offset":0,"local":null},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0173","axis":"A11","family":"pro.pass","title":"패스 trial D+0 로컬pass","params":{"kind":"trial","offset":0,"local":"pass"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0174","axis":"A11","family":"pro.pass","title":"패스 trial D+0 로컬trial","params":{"kind":"trial","offset":0,"local":"trial"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0175","axis":"A11","family":"pro.pass","title":"패스 trial D+1 로컬없음","params":{"kind":"trial","offset":1,"local":null},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0176","axis":"A11","family":"pro.pass","title":"패스 trial D+1 로컬pass","params":{"kind":"trial","offset":1,"local":"pass"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0177","axis":"A11","family":"pro.pass","title":"패스 trial D+1 로컬trial","params":{"kind":"trial","offset":1,"local":"trial"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0178","axis":"A11","family":"pro.pass","title":"패스 trial D+2 로컬없음","params":{"kind":"trial","offset":2,"local":null},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0179","axis":"A11","family":"pro.pass","title":"패스 trial D+2 로컬pass","params":{"kind":"trial","offset":2,"local":"pass"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0180","axis":"A11","family":"pro.pass","title":"패스 trial D+2 로컬trial","params":{"kind":"trial","offset":2,"local":"trial"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0181","axis":"A11","family":"pro.pass","title":"패스 trial D+3 로컬없음","params":{"kind":"trial","offset":3,"local":null},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0182","axis":"A11","family":"pro.pass","title":"패스 trial D+3 로컬pass","params":{"kind":"trial","offset":3,"local":"pass"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0183","axis":"A11","family":"pro.pass","title":"패스 trial D+3 로컬trial","params":{"kind":"trial","offset":3,"local":"trial"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0184","axis":"A11","family":"pro.pass","title":"패스 trial D+4 로컬없음","params":{"kind":"trial","offset":4,"local":null},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0185","axis":"A11","family":"pro.pass","title":"패스 trial D+4 로컬pass","params":{"kind":"trial","offset":4,"local":"pass"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0186","axis":"A11","family":"pro.pass","title":"패스 trial D+4 로컬trial","params":{"kind":"trial","offset":4,"local":"trial"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0187","axis":"A11","family":"pro.pass","title":"패스 trial D+5 로컬없음","params":{"kind":"trial","offset":5,"local":null},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0188","axis":"A11","family":"pro.pass","title":"패스 trial D+5 로컬pass","params":{"kind":"trial","offset":5,"local":"pass"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0189","axis":"A11","family":"pro.pass","title":"패스 trial D+5 로컬trial","params":{"kind":"trial","offset":5,"local":"trial"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0190","axis":"A11","family":"pro.pass","title":"패스 trial D+6 로컬없음","params":{"kind":"trial","offset":6,"local":null},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0191","axis":"A11","family":"pro.pass","title":"패스 trial D+6 로컬pass","params":{"kind":"trial","offset":6,"local":"pass"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0192","axis":"A11","family":"pro.pass","title":"패스 trial D+6 로컬trial","params":{"kind":"trial","offset":6,"local":"trial"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0193","axis":"A11","family":"pro.pass","title":"패스 trial D+7 로컬없음","params":{"kind":"trial","offset":7,"local":null},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0194","axis":"A11","family":"pro.pass","title":"패스 trial D+7 로컬pass","params":{"kind":"trial","offset":7,"local":"pass"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0195","axis":"A11","family":"pro.pass","title":"패스 trial D+7 로컬trial","params":{"kind":"trial","offset":7,"local":"trial"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0196","axis":"A11","family":"pro.pass","title":"패스 trial D+8 로컬없음","params":{"kind":"trial","offset":8,"local":null},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0197","axis":"A11","family":"pro.pass","title":"패스 trial D+8 로컬pass","params":{"kind":"trial","offset":8,"local":"pass"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0198","axis":"A11","family":"pro.pass","title":"패스 trial D+8 로컬trial","params":{"kind":"trial","offset":8,"local":"trial"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0199","axis":"A11","family":"pro.pass","title":"패스 trial D+9 로컬없음","params":{"kind":"trial","offset":9,"local":null},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0200","axis":"A11","family":"pro.pass","title":"패스 trial D+9 로컬pass","params":{"kind":"trial","offset":9,"local":"pass"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0201","axis":"A11","family":"pro.pass","title":"패스 trial D+9 로컬trial","params":{"kind":"trial","offset":9,"local":"trial"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0202","axis":"A11","family":"pro.pass","title":"패스 trial D+10 로컬없음","params":{"kind":"trial","offset":10,"local":null},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0203","axis":"A11","family":"pro.pass","title":"패스 trial D+10 로컬pass","params":{"kind":"trial","offset":10,"local":"pass"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0204","axis":"A11","family":"pro.pass","title":"패스 trial D+10 로컬trial","params":{"kind":"trial","offset":10,"local":"trial"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0205","axis":"A11","family":"pro.pass","title":"패스 trial D+11 로컬없음","params":{"kind":"trial","offset":11,"local":null},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0206","axis":"A11","family":"pro.pass","title":"패스 trial D+11 로컬pass","params":{"kind":"trial","offset":11,"local":"pass"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0207","axis":"A11","family":"pro.pass","title":"패스 trial D+11 로컬trial","params":{"kind":"trial","offset":11,"local":"trial"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0208","axis":"A11","family":"pro.pass","title":"패스 trial D+12 로컬없음","params":{"kind":"trial","offset":12,"local":null},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0209","axis":"A11","family":"pro.pass","title":"패스 trial D+12 로컬pass","params":{"kind":"trial","offset":12,"local":"pass"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0210","axis":"A11","family":"pro.pass","title":"패스 trial D+12 로컬trial","params":{"kind":"trial","offset":12,"local":"trial"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0211","axis":"A11","family":"pro.pass","title":"패스 trial D+13 로컬없음","params":{"kind":"trial","offset":13,"local":null},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0212","axis":"A11","family":"pro.pass","title":"패스 trial D+13 로컬pass","params":{"kind":"trial","offset":13,"local":"pass"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0213","axis":"A11","family":"pro.pass","title":"패스 trial D+13 로컬trial","params":{"kind":"trial","offset":13,"local":"trial"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0214","axis":"A11","family":"pro.pass","title":"패스 trial D+14 로컬없음","params":{"kind":"trial","offset":14,"local":null},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0215","axis":"A11","family":"pro.pass","title":"패스 trial D+14 로컬pass","params":{"kind":"trial","offset":14,"local":"pass"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0216","axis":"A11","family":"pro.pass","title":"패스 trial D+14 로컬trial","params":{"kind":"trial","offset":14,"local":"trial"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0217","axis":"A11","family":"pro.pass","title":"패스 trial D+15 로컬없음","params":{"kind":"trial","offset":15,"local":null},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0218","axis":"A11","family":"pro.pass","title":"패스 trial D+15 로컬pass","params":{"kind":"trial","offset":15,"local":"pass"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0219","axis":"A11","family":"pro.pass","title":"패스 trial D+15 로컬trial","params":{"kind":"trial","offset":15,"local":"trial"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0220","axis":"A11","family":"pro.pass","title":"패스 trial D+16 로컬없음","params":{"kind":"trial","offset":16,"local":null},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0221","axis":"A11","family":"pro.pass","title":"패스 trial D+16 로컬pass","params":{"kind":"trial","offset":16,"local":"pass"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0222","axis":"A11","family":"pro.pass","title":"패스 trial D+16 로컬trial","params":{"kind":"trial","offset":16,"local":"trial"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0223","axis":"A11","family":"pro.pass","title":"패스 trial D+17 로컬없음","params":{"kind":"trial","offset":17,"local":null},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0224","axis":"A11","family":"pro.pass","title":"패스 trial D+17 로컬pass","params":{"kind":"trial","offset":17,"local":"pass"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0225","axis":"A11","family":"pro.pass","title":"패스 trial D+17 로컬trial","params":{"kind":"trial","offset":17,"local":"trial"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0226","axis":"A11","family":"pro.pass","title":"패스 trial D+18 로컬없음","params":{"kind":"trial","offset":18,"local":null},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0227","axis":"A11","family":"pro.pass","title":"패스 trial D+18 로컬pass","params":{"kind":"trial","offset":18,"local":"pass"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0228","axis":"A11","family":"pro.pass","title":"패스 trial D+18 로컬trial","params":{"kind":"trial","offset":18,"local":"trial"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0229","axis":"A11","family":"pro.pass","title":"패스 trial D+19 로컬없음","params":{"kind":"trial","offset":19,"local":null},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0230","axis":"A11","family":"pro.pass","title":"패스 trial D+19 로컬pass","params":{"kind":"trial","offset":19,"local":"pass"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0231","axis":"A11","family":"pro.pass","title":"패스 trial D+19 로컬trial","params":{"kind":"trial","offset":19,"local":"trial"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0232","axis":"A11","family":"pro.pass","title":"패스 trial D+20 로컬없음","params":{"kind":"trial","offset":20,"local":null},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0233","axis":"A11","family":"pro.pass","title":"패스 trial D+20 로컬pass","params":{"kind":"trial","offset":20,"local":"pass"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0234","axis":"A11","family":"pro.pass","title":"패스 trial D+20 로컬trial","params":{"kind":"trial","offset":20,"local":"trial"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0235","axis":"A11","family":"pro.pass","title":"패스 trial D+21 로컬없음","params":{"kind":"trial","offset":21,"local":null},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0236","axis":"A11","family":"pro.pass","title":"패스 trial D+21 로컬pass","params":{"kind":"trial","offset":21,"local":"pass"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0237","axis":"A11","family":"pro.pass","title":"패스 trial D+21 로컬trial","params":{"kind":"trial","offset":21,"local":"trial"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0238","axis":"A11","family":"pro.pass","title":"패스 trial D+22 로컬없음","params":{"kind":"trial","offset":22,"local":null},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0239","axis":"A11","family":"pro.pass","title":"패스 trial D+22 로컬pass","params":{"kind":"trial","offset":22,"local":"pass"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0240","axis":"A11","family":"pro.pass","title":"패스 trial D+22 로컬trial","params":{"kind":"trial","offset":22,"local":"trial"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0241","axis":"A11","family":"pro.pass","title":"패스 trial D+23 로컬없음","params":{"kind":"trial","offset":23,"local":null},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0242","axis":"A11","family":"pro.pass","title":"패스 trial D+23 로컬pass","params":{"kind":"trial","offset":23,"local":"pass"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0243","axis":"A11","family":"pro.pass","title":"패스 trial D+23 로컬trial","params":{"kind":"trial","offset":23,"local":"trial"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0244","axis":"A11","family":"pro.pass","title":"패스 trial D+24 로컬없음","params":{"kind":"trial","offset":24,"local":null},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0245","axis":"A11","family":"pro.pass","title":"패스 trial D+24 로컬pass","params":{"kind":"trial","offset":24,"local":"pass"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0246","axis":"A11","family":"pro.pass","title":"패스 trial D+24 로컬trial","params":{"kind":"trial","offset":24,"local":"trial"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0247","axis":"A11","family":"pro.pass","title":"패스 trial D+25 로컬없음","params":{"kind":"trial","offset":25,"local":null},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0248","axis":"A11","family":"pro.pass","title":"패스 trial D+25 로컬pass","params":{"kind":"trial","offset":25,"local":"pass"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0249","axis":"A11","family":"pro.pass","title":"패스 trial D+25 로컬trial","params":{"kind":"trial","offset":25,"local":"trial"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0250","axis":"A11","family":"pro.pass","title":"패스 trial D+26 로컬없음","params":{"kind":"trial","offset":26,"local":null},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0251","axis":"A11","family":"pro.pass","title":"패스 trial D+26 로컬pass","params":{"kind":"trial","offset":26,"local":"pass"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0252","axis":"A11","family":"pro.pass","title":"패스 trial D+26 로컬trial","params":{"kind":"trial","offset":26,"local":"trial"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0253","axis":"A11","family":"pro.pass","title":"패스 trial D+27 로컬없음","params":{"kind":"trial","offset":27,"local":null},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0254","axis":"A11","family":"pro.pass","title":"패스 trial D+27 로컬pass","params":{"kind":"trial","offset":27,"local":"pass"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0255","axis":"A11","family":"pro.pass","title":"패스 trial D+27 로컬trial","params":{"kind":"trial","offset":27,"local":"trial"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0256","axis":"A11","family":"pro.pass","title":"패스 trial D+28 로컬없음","params":{"kind":"trial","offset":28,"local":null},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0257","axis":"A11","family":"pro.pass","title":"패스 trial D+28 로컬pass","params":{"kind":"trial","offset":28,"local":"pass"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0258","axis":"A11","family":"pro.pass","title":"패스 trial D+28 로컬trial","params":{"kind":"trial","offset":28,"local":"trial"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0259","axis":"A11","family":"pro.pass","title":"패스 trial D+29 로컬없음","params":{"kind":"trial","offset":29,"local":null},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0260","axis":"A11","family":"pro.pass","title":"패스 trial D+29 로컬pass","params":{"kind":"trial","offset":29,"local":"pass"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0261","axis":"A11","family":"pro.pass","title":"패스 trial D+29 로컬trial","params":{"kind":"trial","offset":29,"local":"trial"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0262","axis":"A11","family":"pro.pass","title":"패스 trial D+30 로컬없음","params":{"kind":"trial","offset":30,"local":null},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0263","axis":"A11","family":"pro.pass","title":"패스 trial D+30 로컬pass","params":{"kind":"trial","offset":30,"local":"pass"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0264","axis":"A11","family":"pro.pass","title":"패스 trial D+30 로컬trial","params":{"kind":"trial","offset":30,"local":"trial"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0265","axis":"A11","family":"pro.pass","title":"패스 trial D+31 로컬없음","params":{"kind":"trial","offset":31,"local":null},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0266","axis":"A11","family":"pro.pass","title":"패스 trial D+31 로컬pass","params":{"kind":"trial","offset":31,"local":"pass"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0267","axis":"A11","family":"pro.pass","title":"패스 trial D+31 로컬trial","params":{"kind":"trial","offset":31,"local":"trial"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0268","axis":"A11","family":"pro.pass","title":"패스 trial D+32 로컬없음","params":{"kind":"trial","offset":32,"local":null},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0269","axis":"A11","family":"pro.pass","title":"패스 trial D+32 로컬pass","params":{"kind":"trial","offset":32,"local":"pass"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0270","axis":"A11","family":"pro.pass","title":"패스 trial D+32 로컬trial","params":{"kind":"trial","offset":32,"local":"trial"},"expect":["미래 종료일만 복원","더 긴 로컬 권한 유지","만료면 pro=false"]}
+{"id":"A11-0271","axis":"A11","family":"pro.restore","title":"복원 2026-12-10T00:00:00Z null #0","params":{"untilISO":"2026-12-10T00:00:00Z","kind":null,"pre":0},"expect":["형식 오류 거부","과거 거부","미래 통과"]}
+{"id":"A11-0272","axis":"A11","family":"pro.restore","title":"복원 2026-12-10T00:00:00Z null #1","params":{"untilISO":"2026-12-10T00:00:00Z","kind":null,"pre":1},"expect":["형식 오류 거부","과거 거부","미래 통과"]}
+{"id":"A11-0273","axis":"A11","family":"pro.restore","title":"복원 2026-12-10T00:00:00Z null #2","params":{"untilISO":"2026-12-10T00:00:00Z","kind":null,"pre":2},"expect":["형식 오류 거부","과거 거부","미래 통과"]}
+{"id":"A11-0274","axis":"A11","family":"pro.restore","title":"복원 2026-12-10T00:00:00Z pass #0","params":{"untilISO":"2026-12-10T00:00:00Z","kind":"pass","pre":0},"expect":["형식 오류 거부","과거 거부","미래 통과"]}
+{"id":"A11-0275","axis":"A11","family":"pro.restore","title":"복원 2026-12-10T00:00:00Z pass #1","params":{"untilISO":"2026-12-10T00:00:00Z","kind":"pass","pre":1},"expect":["형식 오류 거부","과거 거부","미래 통과"]}
+{"id":"A11-0276","axis":"A11","family":"pro.restore","title":"복원 2026-12-10T00:00:00Z pass #2","params":{"untilISO":"2026-12-10T00:00:00Z","kind":"pass","pre":2},"expect":["형식 오류 거부","과거 거부","미래 통과"]}
+{"id":"A11-0277","axis":"A11","family":"pro.restore","title":"복원 2026-12-10T00:00:00Z trial #0","params":{"untilISO":"2026-12-10T00:00:00Z","kind":"trial","pre":0},"expect":["형식 오류 거부","과거 거부","미래 통과"]}
+{"id":"A11-0278","axis":"A11","family":"pro.restore","title":"복원 2026-12-10T00:00:00Z trial #1","params":{"untilISO":"2026-12-10T00:00:00Z","kind":"trial","pre":1},"expect":["형식 오류 거부","과거 거부","미래 통과"]}
+{"id":"A11-0279","axis":"A11","family":"pro.restore","title":"복원 2026-12-10T00:00:00Z trial #2","params":{"untilISO":"2026-12-10T00:00:00Z","kind":"trial","pre":2},"expect":["형식 오류 거부","과거 거부","미래 통과"]}
+{"id":"A11-0280","axis":"A11","family":"pro.restore","title":"복원 2026-12-10T00:00:00Z bogus #0","params":{"untilISO":"2026-12-10T00:00:00Z","kind":"bogus","pre":0},"expect":["형식 오류 거부","과거 거부","미래 통과"]}
+{"id":"A11-0281","axis":"A11","family":"pro.restore","title":"복원 2026-12-10T00:00:00Z bogus #1","params":{"untilISO":"2026-12-10T00:00:00Z","kind":"bogus","pre":1},"expect":["형식 오류 거부","과거 거부","미래 통과"]}
+{"id":"A11-0282","axis":"A11","family":"pro.restore","title":"복원 2026-12-10T00:00:00Z bogus #2","params":{"untilISO":"2026-12-10T00:00:00Z","kind":"bogus","pre":2},"expect":["형식 오류 거부","과거 거부","미래 통과"]}
+{"id":"A11-0283","axis":"A11","family":"pro.restore","title":"복원 2025-01-01T00:00:00Z null #0","params":{"untilISO":"2025-01-01T00:00:00Z","kind":null,"pre":0},"expect":["형식 오류 거부","과거 거부","미래 통과"]}
+{"id":"A11-0284","axis":"A11","family":"pro.restore","title":"복원 2025-01-01T00:00:00Z null #1","params":{"untilISO":"2025-01-01T00:00:00Z","kind":null,"pre":1},"expect":["형식 오류 거부","과거 거부","미래 통과"]}
+{"id":"A11-0285","axis":"A11","family":"pro.restore","title":"복원 2025-01-01T00:00:00Z null #2","params":{"untilISO":"2025-01-01T00:00:00Z","kind":null,"pre":2},"expect":["형식 오류 거부","과거 거부","미래 통과"]}
+{"id":"A11-0286","axis":"A11","family":"pro.restore","title":"복원 2025-01-01T00:00:00Z pass #0","params":{"untilISO":"2025-01-01T00:00:00Z","kind":"pass","pre":0},"expect":["형식 오류 거부","과거 거부","미래 통과"]}
+{"id":"A11-0287","axis":"A11","family":"pro.restore","title":"복원 2025-01-01T00:00:00Z pass #1","params":{"untilISO":"2025-01-01T00:00:00Z","kind":"pass","pre":1},"expect":["형식 오류 거부","과거 거부","미래 통과"]}
+{"id":"A11-0288","axis":"A11","family":"pro.restore","title":"복원 2025-01-01T00:00:00Z pass #2","params":{"untilISO":"2025-01-01T00:00:00Z","kind":"pass","pre":2},"expect":["형식 오류 거부","과거 거부","미래 통과"]}
+{"id":"A11-0289","axis":"A11","family":"pro.restore","title":"복원 2025-01-01T00:00:00Z trial #0","params":{"untilISO":"2025-01-01T00:00:00Z","kind":"trial","pre":0},"expect":["형식 오류 거부","과거 거부","미래 통과"]}
+{"id":"A11-0290","axis":"A11","family":"pro.restore","title":"복원 2025-01-01T00:00:00Z trial #1","params":{"untilISO":"2025-01-01T00:00:00Z","kind":"trial","pre":1},"expect":["형식 오류 거부","과거 거부","미래 통과"]}
+{"id":"A11-0291","axis":"A11","family":"pro.restore","title":"복원 2025-01-01T00:00:00Z trial #2","params":{"untilISO":"2025-01-01T00:00:00Z","kind":"trial","pre":2},"expect":["형식 오류 거부","과거 거부","미래 통과"]}
+{"id":"A11-0292","axis":"A11","family":"pro.restore","title":"복원 2025-01-01T00:00:00Z bogus #0","params":{"untilISO":"2025-01-01T00:00:00Z","kind":"bogus","pre":0},"expect":["형식 오류 거부","과거 거부","미래 통과"]}
+{"id":"A11-0293","axis":"A11","family":"pro.restore","title":"복원 2025-01-01T00:00:00Z bogus #1","params":{"untilISO":"2025-01-01T00:00:00Z","kind":"bogus","pre":1},"expect":["형식 오류 거부","과거 거부","미래 통과"]}
+{"id":"A11-0294","axis":"A11","family":"pro.restore","title":"복원 2025-01-01T00:00:00Z bogus #2","params":{"untilISO":"2025-01-01T00:00:00Z","kind":"bogus","pre":2},"expect":["형식 오류 거부","과거 거부","미래 통과"]}
+{"id":"A11-0295","axis":"A11","family":"pro.restore","title":"복원 2030-01-01T00:00:00Z null #0","params":{"untilISO":"2030-01-01T00:00:00Z","kind":null,"pre":0},"expect":["형식 오류 거부","과거 거부","미래 통과"]}
+{"id":"A11-0296","axis":"A11","family":"pro.restore","title":"복원 2030-01-01T00:00:00Z null #1","params":{"untilISO":"2030-01-01T00:00:00Z","kind":null,"pre":1},"expect":["형식 오류 거부","과거 거부","미래 통과"]}
+{"id":"A11-0297","axis":"A11","family":"pro.restore","title":"복원 2030-01-01T00:00:00Z null #2","params":{"untilISO":"2030-01-01T00:00:00Z","kind":null,"pre":2},"expect":["형식 오류 거부","과거 거부","미래 통과"]}
+{"id":"A11-0298","axis":"A11","family":"pro.restore","title":"복원 2030-01-01T00:00:00Z pass #0","params":{"untilISO":"2030-01-01T00:00:00Z","kind":"pass","pre":0},"expect":["형식 오류 거부","과거 거부","미래 통과"]}
+{"id":"A11-0299","axis":"A11","family":"pro.restore","title":"복원 2030-01-01T00:00:00Z pass #1","params":{"untilISO":"2030-01-01T00:00:00Z","kind":"pass","pre":1},"expect":["형식 오류 거부","과거 거부","미래 통과"]}
+{"id":"A11-0300","axis":"A11","family":"pro.restore","title":"복원 2030-01-01T00:00:00Z pass #2","params":{"untilISO":"2030-01-01T00:00:00Z","kind":"pass","pre":2},"expect":["형식 오류 거부","과거 거부","미래 통과"]}
+{"id":"A11-0301","axis":"A11","family":"pro.restore","title":"복원 2030-01-01T00:00:00Z trial #0","params":{"untilISO":"2030-01-01T00:00:00Z","kind":"trial","pre":0},"expect":["형식 오류 거부","과거 거부","미래 통과"]}
+{"id":"A11-0302","axis":"A11","family":"pro.restore","title":"복원 2030-01-01T00:00:00Z trial #1","params":{"untilISO":"2030-01-01T00:00:00Z","kind":"trial","pre":1},"expect":["형식 오류 거부","과거 거부","미래 통과"]}
+{"id":"A11-0303","axis":"A11","family":"pro.restore","title":"복원 2030-01-01T00:00:00Z trial #2","params":{"untilISO":"2030-01-01T00:00:00Z","kind":"trial","pre":2},"expect":["형식 오류 거부","과거 거부","미래 통과"]}
+{"id":"A11-0304","axis":"A11","family":"pro.restore","title":"복원 2030-01-01T00:00:00Z bogus #0","params":{"untilISO":"2030-01-01T00:00:00Z","kind":"bogus","pre":0},"expect":["형식 오류 거부","과거 거부","미래 통과"]}
+{"id":"A11-0305","axis":"A11","family":"pro.restore","title":"복원 2030-01-01T00:00:00Z bogus #1","params":{"untilISO":"2030-01-01T00:00:00Z","kind":"bogus","pre":1},"expect":["형식 오류 거부","과거 거부","미래 통과"]}
+{"id":"A11-0306","axis":"A11","family":"pro.restore","title":"복원 2030-01-01T00:00:00Z bogus #2","params":{"untilISO":"2030-01-01T00:00:00Z","kind":"bogus","pre":2},"expect":["형식 오류 거부","과거 거부","미래 통과"]}
+{"id":"A11-0307","axis":"A11","family":"pro.restore","title":"복원 빈값 null #0","params":{"untilISO":"","kind":null,"pre":0},"expect":["형식 오류 거부","과거 거부","미래 통과"]}
+{"id":"A11-0308","axis":"A11","family":"pro.restore","title":"복원 빈값 null #1","params":{"untilISO":"","kind":null,"pre":1},"expect":["형식 오류 거부","과거 거부","미래 통과"]}
+{"id":"A11-0309","axis":"A11","family":"pro.restore","title":"복원 빈값 null #2","params":{"untilISO":"","kind":null,"pre":2},"expect":["형식 오류 거부","과거 거부","미래 통과"]}
+{"id":"A11-0310","axis":"A11","family":"pro.restore","title":"복원 빈값 pass #0","params":{"untilISO":"","kind":"pass","pre":0},"expect":["형식 오류 거부","과거 거부","미래 통과"]}
+{"id":"A11-0311","axis":"A11","family":"pro.restore","title":"복원 빈값 pass #1","params":{"untilISO":"","kind":"pass","pre":1},"expect":["형식 오류 거부","과거 거부","미래 통과"]}
+{"id":"A11-0312","axis":"A11","family":"pro.restore","title":"복원 빈값 pass #2","params":{"untilISO":"","kind":"pass","pre":2},"expect":["형식 오류 거부","과거 거부","미래 통과"]}
+{"id":"A11-0313","axis":"A11","family":"pro.restore","title":"복원 빈값 trial #0","params":{"untilISO":"","kind":"trial","pre":0},"expect":["형식 오류 거부","과거 거부","미래 통과"]}
+{"id":"A11-0314","axis":"A11","family":"pro.restore","title":"복원 빈값 trial #1","params":{"untilISO":"","kind":"trial","pre":1},"expect":["형식 오류 거부","과거 거부","미래 통과"]}
+{"id":"A11-0315","axis":"A11","family":"pro.restore","title":"복원 빈값 trial #2","params":{"untilISO":"","kind":"trial","pre":2},"expect":["형식 오류 거부","과거 거부","미래 통과"]}
+{"id":"A11-0316","axis":"A11","family":"pro.restore","title":"복원 빈값 bogus #0","params":{"untilISO":"","kind":"bogus","pre":0},"expect":["형식 오류 거부","과거 거부","미래 통과"]}
+{"id":"A11-0317","axis":"A11","family":"pro.restore","title":"복원 빈값 bogus #1","params":{"untilISO":"","kind":"bogus","pre":1},"expect":["형식 오류 거부","과거 거부","미래 통과"]}
+{"id":"A11-0318","axis":"A11","family":"pro.restore","title":"복원 빈값 bogus #2","params":{"untilISO":"","kind":"bogus","pre":2},"expect":["형식 오류 거부","과거 거부","미래 통과"]}
+{"id":"A11-0319","axis":"A11","family":"pro.restore","title":"복원 abc null #0","params":{"untilISO":"abc","kind":null,"pre":0},"expect":["형식 오류 거부","과거 거부","미래 통과"]}
+{"id":"A11-0320","axis":"A11","family":"pro.restore","title":"복원 abc null #1","params":{"untilISO":"abc","kind":null,"pre":1},"expect":["형식 오류 거부","과거 거부","미래 통과"]}
+{"id":"A11-0321","axis":"A11","family":"pro.restore","title":"복원 abc null #2","params":{"untilISO":"abc","kind":null,"pre":2},"expect":["형식 오류 거부","과거 거부","미래 통과"]}
+{"id":"A11-0322","axis":"A11","family":"pro.restore","title":"복원 abc pass #0","params":{"untilISO":"abc","kind":"pass","pre":0},"expect":["형식 오류 거부","과거 거부","미래 통과"]}
+{"id":"A11-0323","axis":"A11","family":"pro.restore","title":"복원 abc pass #1","params":{"untilISO":"abc","kind":"pass","pre":1},"expect":["형식 오류 거부","과거 거부","미래 통과"]}
+{"id":"A11-0324","axis":"A11","family":"pro.restore","title":"복원 abc pass #2","params":{"untilISO":"abc","kind":"pass","pre":2},"expect":["형식 오류 거부","과거 거부","미래 통과"]}
+{"id":"A11-0325","axis":"A11","family":"pro.restore","title":"복원 abc trial #0","params":{"untilISO":"abc","kind":"trial","pre":0},"expect":["형식 오류 거부","과거 거부","미래 통과"]}
+{"id":"A11-0326","axis":"A11","family":"pro.restore","title":"복원 abc trial #1","params":{"untilISO":"abc","kind":"trial","pre":1},"expect":["형식 오류 거부","과거 거부","미래 통과"]}
+{"id":"A11-0327","axis":"A11","family":"pro.restore","title":"복원 abc trial #2","params":{"untilISO":"abc","kind":"trial","pre":2},"expect":["형식 오류 거부","과거 거부","미래 통과"]}
+{"id":"A11-0328","axis":"A11","family":"pro.restore","title":"복원 abc bogus #0","params":{"untilISO":"abc","kind":"bogus","pre":0},"expect":["형식 오류 거부","과거 거부","미래 통과"]}
+{"id":"A11-0329","axis":"A11","family":"pro.restore","title":"복원 abc bogus #1","params":{"untilISO":"abc","kind":"bogus","pre":1},"expect":["형식 오류 거부","과거 거부","미래 통과"]}
+{"id":"A11-0330","axis":"A11","family":"pro.restore","title":"복원 abc bogus #2","params":{"untilISO":"abc","kind":"bogus","pre":2},"expect":["형식 오류 거부","과거 거부","미래 통과"]}
+{"id":"A11-0331","axis":"A11","family":"pro.restore","title":"복원 2026-13-45T00:00:00Z null #0","params":{"untilISO":"2026-13-45T00:00:00Z","kind":null,"pre":0},"expect":["형식 오류 거부","과거 거부","미래 통과"]}
+{"id":"A11-0332","axis":"A11","family":"pro.restore","title":"복원 2026-13-45T00:00:00Z null #1","params":{"untilISO":"2026-13-45T00:00:00Z","kind":null,"pre":1},"expect":["형식 오류 거부","과거 거부","미래 통과"]}
+{"id":"A11-0333","axis":"A11","family":"pro.restore","title":"복원 2026-13-45T00:00:00Z null #2","params":{"untilISO":"2026-13-45T00:00:00Z","kind":null,"pre":2},"expect":["형식 오류 거부","과거 거부","미래 통과"]}
+{"id":"A11-0334","axis":"A11","family":"pro.restore","title":"복원 2026-13-45T00:00:00Z pass #0","params":{"untilISO":"2026-13-45T00:00:00Z","kind":"pass","pre":0},"expect":["형식 오류 거부","과거 거부","미래 통과"]}
+{"id":"A11-0335","axis":"A11","family":"pro.restore","title":"복원 2026-13-45T00:00:00Z pass #1","params":{"untilISO":"2026-13-45T00:00:00Z","kind":"pass","pre":1},"expect":["형식 오류 거부","과거 거부","미래 통과"]}
+{"id":"A11-0336","axis":"A11","family":"pro.restore","title":"복원 2026-13-45T00:00:00Z pass #2","params":{"untilISO":"2026-13-45T00:00:00Z","kind":"pass","pre":2},"expect":["형식 오류 거부","과거 거부","미래 통과"]}
+{"id":"A11-0337","axis":"A11","family":"pro.restore","title":"복원 2026-13-45T00:00:00Z trial #0","params":{"untilISO":"2026-13-45T00:00:00Z","kind":"trial","pre":0},"expect":["형식 오류 거부","과거 거부","미래 통과"]}
+{"id":"A11-0338","axis":"A11","family":"pro.restore","title":"복원 2026-13-45T00:00:00Z trial #1","params":{"untilISO":"2026-13-45T00:00:00Z","kind":"trial","pre":1},"expect":["형식 오류 거부","과거 거부","미래 통과"]}
+{"id":"A11-0339","axis":"A11","family":"pro.restore","title":"복원 2026-13-45T00:00:00Z trial #2","params":{"untilISO":"2026-13-45T00:00:00Z","kind":"trial","pre":2},"expect":["형식 오류 거부","과거 거부","미래 통과"]}
+{"id":"A11-0340","axis":"A11","family":"pro.restore","title":"복원 2026-13-45T00:00:00Z bogus #0","params":{"untilISO":"2026-13-45T00:00:00Z","kind":"bogus","pre":0},"expect":["형식 오류 거부","과거 거부","미래 통과"]}
+{"id":"A11-0341","axis":"A11","family":"pro.restore","title":"복원 2026-13-45T00:00:00Z bogus #1","params":{"untilISO":"2026-13-45T00:00:00Z","kind":"bogus","pre":1},"expect":["형식 오류 거부","과거 거부","미래 통과"]}
+{"id":"A11-0342","axis":"A11","family":"pro.restore","title":"복원 2026-13-45T00:00:00Z bogus #2","params":{"untilISO":"2026-13-45T00:00:00Z","kind":"bogus","pre":2},"expect":["형식 오류 거부","과거 거부","미래 통과"]}
+{"id":"A11-0343","axis":"A11","family":"pro.restore","title":"복원 2026-12-10 null #0","params":{"untilISO":"2026-12-10","kind":null,"pre":0},"expect":["형식 오류 거부","과거 거부","미래 통과"]}
+{"id":"A11-0344","axis":"A11","family":"pro.restore","title":"복원 2026-12-10 null #1","params":{"untilISO":"2026-12-10","kind":null,"pre":1},"expect":["형식 오류 거부","과거 거부","미래 통과"]}
+{"id":"A11-0345","axis":"A11","family":"pro.restore","title":"복원 2026-12-10 null #2","params":{"untilISO":"2026-12-10","kind":null,"pre":2},"expect":["형식 오류 거부","과거 거부","미래 통과"]}
+{"id":"A11-0346","axis":"A11","family":"pro.restore","title":"복원 2026-12-10 pass #0","params":{"untilISO":"2026-12-10","kind":"pass","pre":0},"expect":["형식 오류 거부","과거 거부","미래 통과"]}
+{"id":"A11-0347","axis":"A11","family":"pro.restore","title":"복원 2026-12-10 pass #1","params":{"untilISO":"2026-12-10","kind":"pass","pre":1},"expect":["형식 오류 거부","과거 거부","미래 통과"]}
+{"id":"A11-0348","axis":"A11","family":"pro.restore","title":"복원 2026-12-10 pass #2","params":{"untilISO":"2026-12-10","kind":"pass","pre":2},"expect":["형식 오류 거부","과거 거부","미래 통과"]}
+{"id":"A11-0349","axis":"A11","family":"pro.restore","title":"복원 2026-12-10 trial #0","params":{"untilISO":"2026-12-10","kind":"trial","pre":0},"expect":["형식 오류 거부","과거 거부","미래 통과"]}
+{"id":"A11-0350","axis":"A11","family":"pro.restore","title":"복원 2026-12-10 trial #1","params":{"untilISO":"2026-12-10","kind":"trial","pre":1},"expect":["형식 오류 거부","과거 거부","미래 통과"]}
+{"id":"A11-0351","axis":"A11","family":"pro.restore","title":"복원 2026-12-10 trial #2","params":{"untilISO":"2026-12-10","kind":"trial","pre":2},"expect":["형식 오류 거부","과거 거부","미래 통과"]}
+{"id":"A11-0352","axis":"A11","family":"pro.restore","title":"복원 2026-12-10 bogus #0","params":{"untilISO":"2026-12-10","kind":"bogus","pre":0},"expect":["형식 오류 거부","과거 거부","미래 통과"]}
+{"id":"A11-0353","axis":"A11","family":"pro.restore","title":"복원 2026-12-10 bogus #1","params":{"untilISO":"2026-12-10","kind":"bogus","pre":1},"expect":["형식 오류 거부","과거 거부","미래 통과"]}
+{"id":"A11-0354","axis":"A11","family":"pro.restore","title":"복원 2026-12-10 bogus #2","params":{"untilISO":"2026-12-10","kind":"bogus","pre":2},"expect":["형식 오류 거부","과거 거부","미래 통과"]}
+{"id":"A11-0355","axis":"A11","family":"pro.restore","title":"복원 2026-12-10T00:00:00+09:00 null #0","params":{"untilISO":"2026-12-10T00:00:00+09:00","kind":null,"pre":0},"expect":["형식 오류 거부","과거 거부","미래 통과"]}
+{"id":"A11-0356","axis":"A11","family":"pro.restore","title":"복원 2026-12-10T00:00:00+09:00 null #1","params":{"untilISO":"2026-12-10T00:00:00+09:00","kind":null,"pre":1},"expect":["형식 오류 거부","과거 거부","미래 통과"]}
+{"id":"A11-0357","axis":"A11","family":"pro.restore","title":"복원 2026-12-10T00:00:00+09:00 null #2","params":{"untilISO":"2026-12-10T00:00:00+09:00","kind":null,"pre":2},"expect":["형식 오류 거부","과거 거부","미래 통과"]}
+{"id":"A11-0358","axis":"A11","family":"pro.restore","title":"복원 2026-12-10T00:00:00+09:00 pass #0","params":{"untilISO":"2026-12-10T00:00:00+09:00","kind":"pass","pre":0},"expect":["형식 오류 거부","과거 거부","미래 통과"]}
+{"id":"A11-0359","axis":"A11","family":"pro.restore","title":"복원 2026-12-10T00:00:00+09:00 pass #1","params":{"untilISO":"2026-12-10T00:00:00+09:00","kind":"pass","pre":1},"expect":["형식 오류 거부","과거 거부","미래 통과"]}
+{"id":"A11-0360","axis":"A11","family":"pro.restore","title":"복원 2026-12-10T00:00:00+09:00 pass #2","params":{"untilISO":"2026-12-10T00:00:00+09:00","kind":"pass","pre":2},"expect":["형식 오류 거부","과거 거부","미래 통과"]}
+{"id":"A11-0361","axis":"A11","family":"pro.restore","title":"복원 2026-12-10T00:00:00+09:00 trial #0","params":{"untilISO":"2026-12-10T00:00:00+09:00","kind":"trial","pre":0},"expect":["형식 오류 거부","과거 거부","미래 통과"]}
+{"id":"A11-0362","axis":"A11","family":"pro.restore","title":"복원 2026-12-10T00:00:00+09:00 trial #1","params":{"untilISO":"2026-12-10T00:00:00+09:00","kind":"trial","pre":1},"expect":["형식 오류 거부","과거 거부","미래 통과"]}
+{"id":"A11-0363","axis":"A11","family":"pro.restore","title":"복원 2026-12-10T00:00:00+09:00 trial #2","params":{"untilISO":"2026-12-10T00:00:00+09:00","kind":"trial","pre":2},"expect":["형식 오류 거부","과거 거부","미래 통과"]}
+{"id":"A11-0364","axis":"A11","family":"pro.restore","title":"복원 2026-12-10T00:00:00+09:00 bogus #0","params":{"untilISO":"2026-12-10T00:00:00+09:00","kind":"bogus","pre":0},"expect":["형식 오류 거부","과거 거부","미래 통과"]}
+{"id":"A11-0365","axis":"A11","family":"pro.restore","title":"복원 2026-12-10T00:00:00+09:00 bogus #1","params":{"untilISO":"2026-12-10T00:00:00+09:00","kind":"bogus","pre":1},"expect":["형식 오류 거부","과거 거부","미래 통과"]}
+{"id":"A11-0366","axis":"A11","family":"pro.restore","title":"복원 2026-12-10T00:00:00+09:00 bogus #2","params":{"untilISO":"2026-12-10T00:00:00+09:00","kind":"bogus","pre":2},"expect":["형식 오류 거부","과거 거부","미래 통과"]}
+{"id":"A11-0367","axis":"A11","family":"pro.gate","title":"게이팅 offline_pack D0 #0","params":{"feature":"offline_pack","daysLeft":0,"variant":0},"expect":["무료 잠금 없음(체험)","만료 뒤 게이팅 일관"]}
+{"id":"A11-0368","axis":"A11","family":"pro.gate","title":"게이팅 offline_pack D0 #1","params":{"feature":"offline_pack","daysLeft":0,"variant":1},"expect":["무료 잠금 없음(체험)","만료 뒤 게이팅 일관"]}
+{"id":"A11-0369","axis":"A11","family":"pro.gate","title":"게이팅 offline_pack D1 #0","params":{"feature":"offline_pack","daysLeft":1,"variant":0},"expect":["무료 잠금 없음(체험)","만료 뒤 게이팅 일관"]}
+{"id":"A11-0370","axis":"A11","family":"pro.gate","title":"게이팅 offline_pack D1 #1","params":{"feature":"offline_pack","daysLeft":1,"variant":1},"expect":["무료 잠금 없음(체험)","만료 뒤 게이팅 일관"]}
+{"id":"A11-0371","axis":"A11","family":"pro.gate","title":"게이팅 offline_pack D7 #0","params":{"feature":"offline_pack","daysLeft":7,"variant":0},"expect":["무료 잠금 없음(체험)","만료 뒤 게이팅 일관"]}
+{"id":"A11-0372","axis":"A11","family":"pro.gate","title":"게이팅 offline_pack D7 #1","params":{"feature":"offline_pack","daysLeft":7,"variant":1},"expect":["무료 잠금 없음(체험)","만료 뒤 게이팅 일관"]}
+{"id":"A11-0373","axis":"A11","family":"pro.gate","title":"게이팅 offline_pack D30 #0","params":{"feature":"offline_pack","daysLeft":30,"variant":0},"expect":["무료 잠금 없음(체험)","만료 뒤 게이팅 일관"]}
+{"id":"A11-0374","axis":"A11","family":"pro.gate","title":"게이팅 offline_pack D30 #1","params":{"feature":"offline_pack","daysLeft":30,"variant":1},"expect":["무료 잠금 없음(체험)","만료 뒤 게이팅 일관"]}
+{"id":"A11-0375","axis":"A11","family":"pro.gate","title":"게이팅 offline_pack D31 #0","params":{"feature":"offline_pack","daysLeft":31,"variant":0},"expect":["무료 잠금 없음(체험)","만료 뒤 게이팅 일관"]}
+{"id":"A11-0376","axis":"A11","family":"pro.gate","title":"게이팅 offline_pack D31 #1","params":{"feature":"offline_pack","daysLeft":31,"variant":1},"expect":["무료 잠금 없음(체험)","만료 뒤 게이팅 일관"]}
+{"id":"A11-0377","axis":"A11","family":"pro.gate","title":"게이팅 offline_pack D-1 #0","params":{"feature":"offline_pack","daysLeft":-1,"variant":0},"expect":["무료 잠금 없음(체험)","만료 뒤 게이팅 일관"]}
+{"id":"A11-0378","axis":"A11","family":"pro.gate","title":"게이팅 offline_pack D-1 #1","params":{"feature":"offline_pack","daysLeft":-1,"variant":1},"expect":["무료 잠금 없음(체험)","만료 뒤 게이팅 일관"]}
+{"id":"A11-0379","axis":"A11","family":"pro.gate","title":"게이팅 photobook D0 #0","params":{"feature":"photobook","daysLeft":0,"variant":0},"expect":["무료 잠금 없음(체험)","만료 뒤 게이팅 일관"]}
+{"id":"A11-0380","axis":"A11","family":"pro.gate","title":"게이팅 photobook D0 #1","params":{"feature":"photobook","daysLeft":0,"variant":1},"expect":["무료 잠금 없음(체험)","만료 뒤 게이팅 일관"]}
+{"id":"A11-0381","axis":"A11","family":"pro.gate","title":"게이팅 photobook D1 #0","params":{"feature":"photobook","daysLeft":1,"variant":0},"expect":["무료 잠금 없음(체험)","만료 뒤 게이팅 일관"]}
+{"id":"A11-0382","axis":"A11","family":"pro.gate","title":"게이팅 photobook D1 #1","params":{"feature":"photobook","daysLeft":1,"variant":1},"expect":["무료 잠금 없음(체험)","만료 뒤 게이팅 일관"]}
+{"id":"A11-0383","axis":"A11","family":"pro.gate","title":"게이팅 photobook D7 #0","params":{"feature":"photobook","daysLeft":7,"variant":0},"expect":["무료 잠금 없음(체험)","만료 뒤 게이팅 일관"]}
+{"id":"A11-0384","axis":"A11","family":"pro.gate","title":"게이팅 photobook D7 #1","params":{"feature":"photobook","daysLeft":7,"variant":1},"expect":["무료 잠금 없음(체험)","만료 뒤 게이팅 일관"]}
+{"id":"A11-0385","axis":"A11","family":"pro.gate","title":"게이팅 photobook D30 #0","params":{"feature":"photobook","daysLeft":30,"variant":0},"expect":["무료 잠금 없음(체험)","만료 뒤 게이팅 일관"]}
+{"id":"A11-0386","axis":"A11","family":"pro.gate","title":"게이팅 photobook D30 #1","params":{"feature":"photobook","daysLeft":30,"variant":1},"expect":["무료 잠금 없음(체험)","만료 뒤 게이팅 일관"]}
+{"id":"A11-0387","axis":"A11","family":"pro.gate","title":"게이팅 photobook D31 #0","params":{"feature":"photobook","daysLeft":31,"variant":0},"expect":["무료 잠금 없음(체험)","만료 뒤 게이팅 일관"]}
+{"id":"A11-0388","axis":"A11","family":"pro.gate","title":"게이팅 photobook D31 #1","params":{"feature":"photobook","daysLeft":31,"variant":1},"expect":["무료 잠금 없음(체험)","만료 뒤 게이팅 일관"]}
+{"id":"A11-0389","axis":"A11","family":"pro.gate","title":"게이팅 photobook D-1 #0","params":{"feature":"photobook","daysLeft":-1,"variant":0},"expect":["무료 잠금 없음(체험)","만료 뒤 게이팅 일관"]}
+{"id":"A11-0390","axis":"A11","family":"pro.gate","title":"게이팅 photobook D-1 #1","params":{"feature":"photobook","daysLeft":-1,"variant":1},"expect":["무료 잠금 없음(체험)","만료 뒤 게이팅 일관"]}
+{"id":"A11-0391","axis":"A11","family":"pro.gate","title":"게이팅 album_pdf D0 #0","params":{"feature":"album_pdf","daysLeft":0,"variant":0},"expect":["무료 잠금 없음(체험)","만료 뒤 게이팅 일관"]}
+{"id":"A11-0392","axis":"A11","family":"pro.gate","title":"게이팅 album_pdf D0 #1","params":{"feature":"album_pdf","daysLeft":0,"variant":1},"expect":["무료 잠금 없음(체험)","만료 뒤 게이팅 일관"]}
+{"id":"A11-0393","axis":"A11","family":"pro.gate","title":"게이팅 album_pdf D1 #0","params":{"feature":"album_pdf","daysLeft":1,"variant":0},"expect":["무료 잠금 없음(체험)","만료 뒤 게이팅 일관"]}
+{"id":"A11-0394","axis":"A11","family":"pro.gate","title":"게이팅 album_pdf D1 #1","params":{"feature":"album_pdf","daysLeft":1,"variant":1},"expect":["무료 잠금 없음(체험)","만료 뒤 게이팅 일관"]}
+{"id":"A11-0395","axis":"A11","family":"pro.gate","title":"게이팅 album_pdf D7 #0","params":{"feature":"album_pdf","daysLeft":7,"variant":0},"expect":["무료 잠금 없음(체험)","만료 뒤 게이팅 일관"]}
+{"id":"A11-0396","axis":"A11","family":"pro.gate","title":"게이팅 album_pdf D7 #1","params":{"feature":"album_pdf","daysLeft":7,"variant":1},"expect":["무료 잠금 없음(체험)","만료 뒤 게이팅 일관"]}
+{"id":"A11-0397","axis":"A11","family":"pro.gate","title":"게이팅 album_pdf D30 #0","params":{"feature":"album_pdf","daysLeft":30,"variant":0},"expect":["무료 잠금 없음(체험)","만료 뒤 게이팅 일관"]}
+{"id":"A11-0398","axis":"A11","family":"pro.gate","title":"게이팅 album_pdf D30 #1","params":{"feature":"album_pdf","daysLeft":30,"variant":1},"expect":["무료 잠금 없음(체험)","만료 뒤 게이팅 일관"]}
+{"id":"A11-0399","axis":"A11","family":"pro.gate","title":"게이팅 album_pdf D31 #0","params":{"feature":"album_pdf","daysLeft":31,"variant":0},"expect":["무료 잠금 없음(체험)","만료 뒤 게이팅 일관"]}
+{"id":"A11-0400","axis":"A11","family":"pro.gate","title":"게이팅 album_pdf D31 #1","params":{"feature":"album_pdf","daysLeft":31,"variant":1},"expect":["무료 잠금 없음(체험)","만료 뒤 게이팅 일관"]}
+{"id":"A11-0401","axis":"A11","family":"pro.gate","title":"게이팅 album_pdf D-1 #0","params":{"feature":"album_pdf","daysLeft":-1,"variant":0},"expect":["무료 잠금 없음(체험)","만료 뒤 게이팅 일관"]}
+{"id":"A11-0402","axis":"A11","family":"pro.gate","title":"게이팅 album_pdf D-1 #1","params":{"feature":"album_pdf","daysLeft":-1,"variant":1},"expect":["무료 잠금 없음(체험)","만료 뒤 게이팅 일관"]}
+{"id":"A11-0403","axis":"A11","family":"pro.gate","title":"게이팅 unlimited D0 #0","params":{"feature":"unlimited","daysLeft":0,"variant":0},"expect":["무료 잠금 없음(체험)","만료 뒤 게이팅 일관"]}
+{"id":"A11-0404","axis":"A11","family":"pro.gate","title":"게이팅 unlimited D0 #1","params":{"feature":"unlimited","daysLeft":0,"variant":1},"expect":["무료 잠금 없음(체험)","만료 뒤 게이팅 일관"]}
+{"id":"A11-0405","axis":"A11","family":"pro.gate","title":"게이팅 unlimited D1 #0","params":{"feature":"unlimited","daysLeft":1,"variant":0},"expect":["무료 잠금 없음(체험)","만료 뒤 게이팅 일관"]}
+{"id":"A11-0406","axis":"A11","family":"pro.gate","title":"게이팅 unlimited D1 #1","params":{"feature":"unlimited","daysLeft":1,"variant":1},"expect":["무료 잠금 없음(체험)","만료 뒤 게이팅 일관"]}
+{"id":"A11-0407","axis":"A11","family":"pro.gate","title":"게이팅 unlimited D7 #0","params":{"feature":"unlimited","daysLeft":7,"variant":0},"expect":["무료 잠금 없음(체험)","만료 뒤 게이팅 일관"]}
+{"id":"A11-0408","axis":"A11","family":"pro.gate","title":"게이팅 unlimited D7 #1","params":{"feature":"unlimited","daysLeft":7,"variant":1},"expect":["무료 잠금 없음(체험)","만료 뒤 게이팅 일관"]}
+{"id":"A11-0409","axis":"A11","family":"pro.gate","title":"게이팅 unlimited D30 #0","params":{"feature":"unlimited","daysLeft":30,"variant":0},"expect":["무료 잠금 없음(체험)","만료 뒤 게이팅 일관"]}
+{"id":"A11-0410","axis":"A11","family":"pro.gate","title":"게이팅 unlimited D30 #1","params":{"feature":"unlimited","daysLeft":30,"variant":1},"expect":["무료 잠금 없음(체험)","만료 뒤 게이팅 일관"]}
+{"id":"A11-0411","axis":"A11","family":"pro.gate","title":"게이팅 unlimited D31 #0","params":{"feature":"unlimited","daysLeft":31,"variant":0},"expect":["무료 잠금 없음(체험)","만료 뒤 게이팅 일관"]}
+{"id":"A11-0412","axis":"A11","family":"pro.gate","title":"게이팅 unlimited D31 #1","params":{"feature":"unlimited","daysLeft":31,"variant":1},"expect":["무료 잠금 없음(체험)","만료 뒤 게이팅 일관"]}
+{"id":"A11-0413","axis":"A11","family":"pro.gate","title":"게이팅 unlimited D-1 #0","params":{"feature":"unlimited","daysLeft":-1,"variant":0},"expect":["무료 잠금 없음(체험)","만료 뒤 게이팅 일관"]}
+{"id":"A11-0414","axis":"A11","family":"pro.gate","title":"게이팅 unlimited D-1 #1","params":{"feature":"unlimited","daysLeft":-1,"variant":1},"expect":["무료 잠금 없음(체험)","만료 뒤 게이팅 일관"]}
+{"id":"A11-0415","axis":"A11","family":"pro.gate","title":"게이팅 ai_course D0 #0","params":{"feature":"ai_course","daysLeft":0,"variant":0},"expect":["무료 잠금 없음(체험)","만료 뒤 게이팅 일관"]}
+{"id":"A11-0416","axis":"A11","family":"pro.gate","title":"게이팅 ai_course D0 #1","params":{"feature":"ai_course","daysLeft":0,"variant":1},"expect":["무료 잠금 없음(체험)","만료 뒤 게이팅 일관"]}
+{"id":"A11-0417","axis":"A11","family":"pro.gate","title":"게이팅 ai_course D1 #0","params":{"feature":"ai_course","daysLeft":1,"variant":0},"expect":["무료 잠금 없음(체험)","만료 뒤 게이팅 일관"]}
+{"id":"A11-0418","axis":"A11","family":"pro.gate","title":"게이팅 ai_course D1 #1","params":{"feature":"ai_course","daysLeft":1,"variant":1},"expect":["무료 잠금 없음(체험)","만료 뒤 게이팅 일관"]}
+{"id":"A11-0419","axis":"A11","family":"pro.gate","title":"게이팅 ai_course D7 #0","params":{"feature":"ai_course","daysLeft":7,"variant":0},"expect":["무료 잠금 없음(체험)","만료 뒤 게이팅 일관"]}
+{"id":"A11-0420","axis":"A11","family":"pro.gate","title":"게이팅 ai_course D7 #1","params":{"feature":"ai_course","daysLeft":7,"variant":1},"expect":["무료 잠금 없음(체험)","만료 뒤 게이팅 일관"]}
+{"id":"A11-0421","axis":"A11","family":"pro.gate","title":"게이팅 ai_course D30 #0","params":{"feature":"ai_course","daysLeft":30,"variant":0},"expect":["무료 잠금 없음(체험)","만료 뒤 게이팅 일관"]}
+{"id":"A11-0422","axis":"A11","family":"pro.gate","title":"게이팅 ai_course D30 #1","params":{"feature":"ai_course","daysLeft":30,"variant":1},"expect":["무료 잠금 없음(체험)","만료 뒤 게이팅 일관"]}
+{"id":"A11-0423","axis":"A11","family":"pro.gate","title":"게이팅 ai_course D31 #0","params":{"feature":"ai_course","daysLeft":31,"variant":0},"expect":["무료 잠금 없음(체험)","만료 뒤 게이팅 일관"]}
+{"id":"A11-0424","axis":"A11","family":"pro.gate","title":"게이팅 ai_course D31 #1","params":{"feature":"ai_course","daysLeft":31,"variant":1},"expect":["무료 잠금 없음(체험)","만료 뒤 게이팅 일관"]}
+{"id":"A11-0425","axis":"A11","family":"pro.gate","title":"게이팅 ai_course D-1 #0","params":{"feature":"ai_course","daysLeft":-1,"variant":0},"expect":["무료 잠금 없음(체험)","만료 뒤 게이팅 일관"]}
+{"id":"A11-0426","axis":"A11","family":"pro.gate","title":"게이팅 ai_course D-1 #1","params":{"feature":"ai_course","daysLeft":-1,"variant":1},"expect":["무료 잠금 없음(체험)","만료 뒤 게이팅 일관"]}
