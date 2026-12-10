@@ -308,6 +308,8 @@ export interface PlanItem {
   /** HH:mm — 빈 문자열이면 '시간 미정'(사용자가 나중에 정할 수 있다) */
   time: string;
   title: string;
+  /** 내장(샘플) 코스의 영문 장소명 — 사용자가 적은 장소에는 없다(v23.12) */
+  titleEn?: string;
   category: ItemCategory;
   memo: string;
   address: string;

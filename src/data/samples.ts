@@ -69,6 +69,67 @@ interface ItemOptions {
   address?: string;
 }
 
+
+/**
+ * 내장 공개 코스의 장소명 영문 표기(v23.12).
+ * 저장값은 한국어 그대로 두고 EN 화면의 코스 카드 미리보기에서만 쓴다.
+ * (사용자가 공개한 코스의 장소명은 작성자 내용이라 번역하지 않는다.)
+ */
+const TEMPLATE_ITEM_EN: Record<string, string> = {
+  '성수 연무장길 트러플 파스타': 'Truffle pasta on Yeonmujang-gil, Seongsu',
+  '성수 실내 복합문화전시관': 'Seongsu indoor culture complex',
+  '통창 뷰 LP 로스터리 카페': 'LP roastery cafe with big windows',
+  '해운대 전통 돼지국밥': 'Traditional pork soup at Haeundae',
+  '해운대 블루라인파크 스카이캡슐': 'Haeundae Blue Line Park Sky Capsule',
+  '광안리 드론쇼 & 오션뷰 회센터': 'Gwangalli drone show & ocean-view sashimi',
+  '전포 카페거리 브런치 & 소품샵': 'Jeonpo cafe street brunch & shops',
+  '시부야 스카이 전망대': 'Shibuya Sky observation deck',
+  '오모테산도 숨은 돈카츠 맛집': 'Hidden tonkatsu spot in Omotesando',
+  '시부야 비즈니스 호텔 2박': 'Shibuya business hotel, 2 nights',
+  '시모키타자와 빈티지샵 & 수프카레': 'Shimokitazawa vintage shops & soup curry',
+  '아사쿠사 센소지 & 니시모노야': 'Asakusa Senso-ji & Nishimonoya',
+  '안목해변 커피거리': 'Anmok Beach coffee street',
+  '경포대 & 경포호 산책': 'Gyeongpodae & Gyeongpo Lake walk',
+  '강릉 숙소 2박': 'Gangneung stay, 2 nights',
+  '초당순두부 아침': 'Chodang soft tofu breakfast',
+  '주문진 수산시장': 'Jumunjin fish market',
+  '불국사 & 석굴암': 'Bulguksa & Seokguram',
+  '황리단길 점심 & 카페': 'Hwangnidan-gil lunch & cafe',
+  '대릉원·첨성대 산책': 'Daereungwon & Cheomseongdae walk',
+  '제주공항 → 렌터카 픽업': 'Jeju airport → rent a car',
+  '협재 해변': 'Hyeopjae Beach',
+  '제주시 흑돼지 저녁': 'Jeju black pork dinner',
+  '오설록 티뮤지엄': 'Osulloc Tea Museum',
+  '성산일출봉': 'Seongsan Ilchulbong',
+  '성산 숙소 2박': 'Seongsan stay, 2 nights',
+  '해녀의집 해물뚝배기': 'Haenyeo\'s House seafood pot',
+  '구로몬 시장 먹거리 투어': 'Kuromon Market food tour',
+  '난바 호텔 체크인': 'Namba hotel check-in',
+  '도톤보리 & 글리코상': 'Dotonbori & Glico sign',
+  '오코노미야키 미즈노': 'Okonomiyaki Mizuno',
+  '신사이바시 아침 라멘': 'Shinsaibashi morning ramen',
+  '다낭 리조트 체크인 2박': 'Da Nang resort check-in, 2 nights',
+  '한시장 야시장 & 쌀국수': 'Han Market night market & pho',
+  '바나힐 골든브릿지': 'Ba Na Hills Golden Bridge',
+  '호이안 올드타운 야경': 'Hoi An Old Town at night',
+  '미케비치 브런치': 'My Khe Beach brunch',
+  '연남동 독립서점 & 책바': 'Yeonnam-dong indie bookshop & book bar',
+  '연남 골목 파스타': 'Yeonnam alley pasta',
+  '홍대 소품샵 & 디저트': 'Hongdae shops & dessert',
+  '광장시장 빈대떡': 'Gwangjang Market mung bean pancake',
+  '육회 & 마약김밥': 'Beef tartare & mini gimbap',
+  '익선동 한옥 카페': 'Ikseon-dong hanok cafe',
+  '서피비치 서핑 강습': 'Surfyy Beach surf lesson',
+  '해변 카페 노을': 'Beach cafe at sunset',
+  '양양 숙소 1박': 'Yangyang stay, 1 night',
+  '죽도해변 산책 & 브런치': 'Jukdo Beach walk & brunch',
+  '속초 중앙시장 닭강정': 'Sokcho Jungang Market fried chicken',
+  '속초 숙소 2박 & 온천': 'Sokcho stay & hot spring, 2 nights',
+  '설악산 케이블카': 'Seoraksan cable car',
+  '청초호 호수 산책': 'Cheongcho Lake walk',
+  '영랑호 바다 카페': 'Yeongnangho lake cafe',
+};
+
 export function buildTemplates(): PublicTemplate[] {
   interface TemplateMeta {
     category: TemplateCategory;
@@ -114,6 +175,7 @@ export function buildTemplates(): PublicTemplate[] {
       sort_order: idx,
       time,
       title: name,
+      titleEn: TEMPLATE_ITEM_EN[name],
       category,
       memo,
       address: '',

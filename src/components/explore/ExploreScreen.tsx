@@ -676,7 +676,7 @@ export function ExploreScreen({ onBack }: { onBack: () => void }) {
                     <strong>
                       D{it.day_index} {timeText(it.time)}
                     </strong>{' '}
-                    · {it.title}
+                    · {tr(it.title, it.titleEn ?? it.title)}
                     {it.cost > 0 ? ` · ${won(it.cost)}` : ''}
                   </p>
                 ))}

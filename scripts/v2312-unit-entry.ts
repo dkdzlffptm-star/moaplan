@@ -122,6 +122,10 @@ function h02() {
   rec('H02 탐색 자산', 'titleEn 이 한국어 제목과 다름', templates.every((t) => t.titleEn !== t.plan.title), '');
   const ids = templates.map((t) => t.id);
   rec('H02 탐색 자산', '코스 id 중복 없음', new Set(ids).size === ids.length, '');
+  const tplItems = templates.flatMap((t) => t.items);
+  rec('H02 탐색 자산', '코스 장소 52곳 모두 titleEn', tplItems.length > 40 && tplItems.every((i) => Boolean(i.titleEn && i.titleEn.trim())), `${tplItems.filter((i) => !i.titleEn).map((i) => i.title).slice(0, 3).join(',')} (${tplItems.length})`);
+  rec('H02 탐색 자산', '장소 titleEn 에 한글 없음', tplItems.every((i) => !hangul.test(i.titleEn ?? '')), tplItems.filter((i) => hangul.test(i.titleEn ?? '')).map((i) => i.titleEn).slice(0, 3).join(' | '));
+  rec('H02 탐색 자산', '장소 한국어 이름은 그대로', tplItems.every((i) => hangul.test(i.title)), '');
 }
 
 /* ── H03 nightLabel ───────────────────────────────────────── */

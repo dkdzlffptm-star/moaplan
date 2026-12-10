@@ -208,6 +208,7 @@ async function main() {
     const exploreBody = await bodyText(page);
     rec('E1 탐색 영문', '카드 본문에 영문 지역(Busan/Osaka/Seongsu) 노출', /Busan|Osaka|Seongsu|Tokyo/.test(exploreBody), hangulBits(exploreBody));
     rec('E1 탐색 영문', '태그가 영문으로 노출', /#Busan 2 days|#Osaka|#indoor date/.test(exploreBody), '');
+    rec('E1 탐색 영문', '코스 장소명도 영문', /Truffle pasta|Haeundae Blue Line Park|Kuromon Market food tour/.test(exploreBody) && !/돼지국밥|트러플 파스타/.test(exploreBody), (exploreBody.match(/[A-Z][a-z]+ [A-Za-z ]{4,30}/) ?? [''])[0]);
     rec('E1 탐색 영문', "'1 nights' 복수형 오류 없음", !/1 nights/.test(exploreBody), (exploreBody.match(/\d+ night[^\n]{0,10}/) ?? [])[0] ?? '');
     rec('E1 탐색 영문', "'1 night · 2 days' 단수 표기", /1 night · 2 days/.test(exploreBody), '');
     const busanBefore = await cards.count();

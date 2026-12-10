@@ -206,7 +206,10 @@ async function main() {
     await skipOverlays(page);
     const exploreBody = await body(page);
     rec('L2 탐색(EN)', '탐색 화면이 열림', /Copy a public course|public course/i.test(exploreBody), exploreBody.slice(0, 90));
-    rec('L2 탐색(EN)', '화면 문구에 한글 없음', !HANGUL.test(exploreBody), hangulBits(exploreBody));
+    // 내장 코스 카드 — 제목·지역·태그·장소명이 영문인지(작성자 닉네임은 한국어일 수 있다).
+    rec('L2 탐색(EN)', '카드 제목이 영문', /Busan Haeundae|Osaka 2-day food crawl|Jeju west/.test(exploreBody), hangulBits(exploreBody));
+    rec('L2 탐색(EN)', '카드 장소명이 영문', /Haeundae Blue Line Park|Kuromon Market food tour|Truffle pasta/.test(exploreBody), '');
+    rec('L2 탐색(EN)', '화면 조작 문구 영문', /Search title, area, tag or place|Length & budget|Copy to my plans/.test(exploreBody), '');
     await page.screenshot({ path: path.join(ROOT, 'v2312_live_02_explore_en.png') });
 
     /* L3 홈 스모크 */
@@ -216,7 +219,8 @@ async function main() {
     await skipOverlays(page);
     const homeBody = await body(page);
     rec('L3 홈(EN)', '홈이 열리고 새 일정 버튼', (await count(page, 'home-new-plan')) > 0, homeBody.slice(0, 80));
-    rec('L3 홈(EN)', '홈 UI 문구에 한글 없음', !HANGUL.test(homeBody), hangulBits(homeBody));
+    // 시작 일정(서버가 만들어 주는 샘플)의 제목·장소는 아직 한국어 — 화면 조작 문구만 본다.
+    rec('L3 홈(EN)', '홈 조작 문구 영문', /What shall we gather today|Upcoming|New plan/.test(homeBody), hangulBits(homeBody));
     await page.screenshot({ path: path.join(ROOT, 'v2312_live_03_home_en.png') });
 
     const realErrors = pageErrors.filter((t) => !/IntersectionObserver/.test(t));
