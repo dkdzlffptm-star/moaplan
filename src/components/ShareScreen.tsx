@@ -747,8 +747,8 @@ export function ShareScreen({
 
       </main>
 
-      {/* 하단 고정 단일 CTA */}
-      <div className="fixed inset-x-0 bottom-0 z-30 flex justify-center">
+      {/* 하단 고정 단일 CTA — 지도 조작(z-500)·크기 핸들(z-600)보다 위, 시트(z-900)보다 아래(v23.13) */}
+      <div className="fixed inset-x-0 bottom-0 z-[700] flex justify-center">
         <div className="safe-bottom w-full max-w-[480px] border-t border-[#EEF1F5] bg-white/95 px-4 pt-2.5 backdrop-blur-md">
           {isOwner ? (
             <button type="button" className="btn-primary" onClick={() => navigate(`/plan/${plan.id}`)}>

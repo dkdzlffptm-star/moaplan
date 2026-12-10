@@ -130,6 +130,66 @@ const TEMPLATE_ITEM_EN: Record<string, string> = {
   '영랑호 바다 카페': 'Yeongnangho lake cafe',
 };
 
+/**
+ * 내장 코스 장소 메모의 영문 표기(v23.13).
+ * 메모는 화면 카드에 그대로 보이는 짧은 안내문이라, EN 화면에서 코스를 내 일정으로 퍼올 때
+ * 한국어 메모가 사본에 남지 않도록 영문 문장을 함께 둔다. 키는 저장된 한국어 메모 그대로다.
+ */
+const TEMPLATE_MEMO_EN: Record<string, string> = {
+  '지하철역 도보 4분': '4 min walk from the subway',
+  '우산 접고 1시간 반 관람': 'Umbrella down, 1.5 hours inside',
+  '빗소리 들으며 드립커피': 'Drip coffee with the sound of rain',
+  '수육백반 강추': 'Boiled pork set meal, highly recommended',
+  '미포 → 청사포 사전예약 필수': 'Mipo → Cheongsapo, booking required',
+  '토요일 저녁 20시 드론쇼': 'Drone show at 20:00 on Saturday',
+  'KTX 타기 전 여유 코스': 'Easy stop before the KTX',
+  '일몰 시간대 2주 전 예약': 'Book the sunset slot 2 weeks ahead',
+  '오픈 20분 전 대기 추천': 'Arrive 20 min before opening',
+  '체크인 15시, 조식 미포함': 'Check-in 15:00, breakfast not included',
+  '골목길 산책 위주 동선': 'Mostly alley walks',
+  '기념품은 니시모노야에서': 'Buy souvenirs at Nishimonoya',
+  '바다 보이는 2층 창가': 'Second-floor window seat with sea view',
+  '주차장에서 도보 5분': '5 min walk from the parking lot',
+  '오션뷰 펜션': 'Ocean-view pension',
+  '짬뽕순두부 추천': 'Try the jjamppong sundubu',
+  '회 포장 후 숙소에서': 'Get sashimi to go, eat at the stay',
+  '오전에 가야 한적해요': 'Go in the morning to beat the crowd',
+  '한옥 카페 2곳 추천': 'Two hanok cafes recommended',
+  '노을 시간대가 예뻐요': 'Prettiest at sunset',
+  '공항 셔틀 5분': '5 min airport shuttle',
+  '에메랄드 물색, 주차 5분': 'Emerald water, 5 min from parking',
+  '2인 4만원대': 'Around KRW 40,000 for two',
+  '녹차 아이스크림 필수': 'Green tea ice cream is a must',
+  '정상까지 40분': '40 min to the top',
+  '오션뷰 게스트하우스': 'Ocean-view guesthouse',
+  '웨이팅 20분': 'About a 20 min wait',
+  '참치 초밥·타코야키': 'Tuna sushi · takoyaki',
+  '짐 보관 후 산책': 'Drop the bags, then walk',
+  '해질 무렵 네온': 'Neon comes alive at dusk',
+  '웨이팅 30분': 'About a 30 min wait',
+  '오전 10시 오픈': 'Opens at 10:00',
+  '수영장·조식 포함': 'Pool and breakfast included',
+  '현금 준비': 'Bring cash',
+  '케이블카 왕복 포함': 'Round-trip cable car included',
+  '등불 배 타기': 'Ride a lantern boat',
+  '바다 앞 카페': 'Cafe right by the beach',
+  '조용한 2층 자리': 'Quiet seats upstairs',
+  '예약 없이 5시 오픈런': 'No booking — go at the 17:00 opening',
+  '주말 저녁 북적여요': 'Busy on weekend evenings',
+  '줄 긴 집은 맛집': 'The long queue is the good one',
+  '현금 준비 필수': 'Cash required',
+  '디저트로 마무리': 'Finish with dessert',
+  '2시간 초보 클래스': '2-hour beginner class',
+  '선셋 시간대 추천': 'Sunset is the best time',
+  '바다 앞 펜션': 'Beachfront pension',
+  '주차 무료': 'Free parking',
+  '줄 서는 집 기준': 'Pick the stall with a queue',
+  '온천 포함': 'Hot spring included',
+  '오전 첫 차 권장': 'Take the first cable car in the morning',
+  '자전거 대여 가능': 'Bikes for rent',
+  '호수 전망': 'Lake view',
+};
+
 export function buildTemplates(): PublicTemplate[] {
   interface TemplateMeta {
     category: TemplateCategory;
@@ -178,6 +238,7 @@ export function buildTemplates(): PublicTemplate[] {
       titleEn: TEMPLATE_ITEM_EN[name],
       category,
       memo,
+      memoEn: TEMPLATE_MEMO_EN[memo],
       address: '',
       cost,
       is_custom_place: false,

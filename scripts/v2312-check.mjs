@@ -248,7 +248,8 @@ async function main() {
     const copiedPlanId = copyUrl.split('/plan/')[1] ?? '';
     rec('C1 복제', '복제본으로 이동', copiedPlanId.length > 0 && copiedPlanId !== 'plan_quiet', copyUrl);
     const copyBody = await bodyText(page);
-    rec('C1 복제', '복제본 제목', /Quiet copy source \(복사\)/.test(copyBody), (copyBody.match(/Quiet copy source[^\n]{0,12}/) ?? [])[0] ?? '');
+    // v23.13 부터 꼬리표도 화면 언어를 따른다 — 이 화면은 English 컨텍스트라 '(copy)'.
+    rec('C1 복제', '복제본 제목', /Quiet copy source \((복사|copy)\)/.test(copyBody), (copyBody.match(/Quiet copy source[^\n]{0,14}/) ?? [])[0] ?? '');
     rec('C1 복제', '복제본에 원본 장소 포함', /Original place/.test(copyBody), '');
     const copyShareSlug = await page.evaluate((pid) => {
       try {

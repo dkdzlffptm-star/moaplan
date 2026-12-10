@@ -29,6 +29,7 @@ import { buildTemplates } from '../data/samples';
 import { supabase } from './supabaseClient';
 import type { AuthProvider, Backend, CreatePlanInput, PlanPatch } from './types';
 import { getLang } from '../lib/i18n';
+import { copyNoteLabel, copyReadyItems, copyReadySource, copySourceNote, copySuffix } from '../lib/planCopy';
 
 function client() {
   if (!supabase) throw new Error('Supabase 환경변수가 설정되어 있지 않아요.');
@@ -275,7 +276,7 @@ async function insertPlanCopy(source: Plan, sourceItems: PlanItem[], authorLabel
     .from('plans')
     .insert({
       owner_id: me,
-      title: `${source.title.replace(/\s*\((복사|퍼옴)\)$/, '')} (퍼옴)`,
+      title: `${source.title.replace(/\s*\((복사|퍼옴|copy)\)$/, '')} ${copySuffix()}`,
       kind: source.kind,
       start_date: source.start_date,
       end_date: source.end_date,
@@ -292,7 +293,7 @@ async function insertPlanCopy(source: Plan, sourceItems: PlanItem[], authorLabel
       budget_krw: source.budget_krw ?? 0,
       flights: source.flights ?? [],
       pinned_info: source.pinned_info ?? [
-        { id: crypto.randomUUID(), label: '참고', value: `${authorLabel}님의 공개 코스에서 퍼옴` },
+        { id: crypto.randomUUID(), label: copyNoteLabel(), value: copySourceNote(authorLabel) },
       ],
       // 복제본의 투표는 득표수까지 0으로 — 표 기록만 지우면 화면 합계가 원본 표를 그대로 보여 준다(v23.12).
       polls: freshPollsForCopy(source.polls),
@@ -1106,17 +1107,16 @@ export const supabaseBackend: Backend = {
     done: boolean,
     amount?: number,
   ): Promise<Record<string, SettledTransfer>> {
-    const { data, error } = await client().rpc('set_transfer_settled', { p_plan_id: planId, p_key: key, p_done: done });
+    // 완료 시각·사람·그때의 금액을 한 번의 RPC 로 남긴다(v23.13).
+    // 예전에는 RPC 뒤 plans 를 2차로 덮어써서, 그 쓰기가 막히면 금액 없이 '완료'만 남았다.
+    const { data, error } = await client().rpc('set_transfer_settled', {
+      p_plan_id: planId,
+      p_key: key,
+      p_done: done,
+      p_amount: done && Number.isFinite(Number(amount)) ? Number(amount) : null,
+    });
     if (error) throw error;
-    const next = ((data ?? {}) as Record<string, SettledTransfer>) ?? {};
-    // RPC 는 완료 시각·사람만 남긴다. 그때의 금액을 같은 줄에 덧붙여, 나중에 지출이 바뀌면
-    // 화면이 '송금 완료'를 다시 확인하게 한다(v23.12). 덧붙이기에 실패해도 정산 자체는 유지한다.
-    if (done && Number.isFinite(Number(amount)) && next[key]) {
-      const withAmount = { ...next, [key]: { ...next[key], amount: Number(amount) } };
-      const patch = await client().from('plans').update({ split_settled: withAmount }).eq('id', planId);
-      if (!patch.error) return withAmount;
-    }
-    return next;
+    return ((data ?? {}) as Record<string, SettledTransfer>) ?? {};
   },
 
   /** 동시 투표에서 표가 유실되지 않도록 서버에서 원자적으로 합친다(1인 1표 교체). */
@@ -1135,7 +1135,8 @@ export const supabaseBackend: Backend = {
   async seedStarterPlans() {
     const me = await currentUserId();
     if (!me) return 0;
-    const { data, error } = await client().rpc('seed_starter_plans');
+    // 서버가 만들어 주는 시작 일정도 화면 언어를 따른다(v23.13).
+    const { data, error } = await client().rpc('seed_starter_plans', { p_lang: getLang() });
     if (error) throw error;
     return Number(data ?? 0);
   },
@@ -1376,7 +1377,12 @@ export const supabaseBackend: Backend = {
     // 내장 공개 코스는 DB 행이 없으므로 앱 데이터로 바로 내 일정을 만든다.
     const builtIn = buildTemplates().find((tpl) => tpl.id === templateId);
     if (builtIn) {
-      return insertPlanCopy(builtIn.plan, builtIn.items, builtIn.author);
+      // EN 화면이면 제목·장소명·메모를 영문 사본으로 써 둔다(v23.13).
+      return insertPlanCopy(
+        copyReadySource(builtIn.plan, builtIn.titleEn),
+        copyReadyItems(builtIn.items),
+        builtIn.author,
+      );
     }
 
     const { data, error } = await client().rpc('get_public_template', { p_plan_id: templateId });

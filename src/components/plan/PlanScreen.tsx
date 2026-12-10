@@ -2091,7 +2091,8 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
         )}
       </main>
 
-      <nav className="fixed inset-x-0 bottom-0 z-30 flex justify-center">
+      {/* 지도 조작(z-500)·지도 크기 핸들(z-600)보다 위, 시트(z-900)보다 아래 — 지도 카드가 하단에 걸려도 탭이 눌린다(v23.13). */}
+      <nav className="fixed inset-x-0 bottom-0 z-[700] flex justify-center">
         <div className="safe-bottom w-full max-w-[480px] border-t border-[#EEF1F5] bg-white/95 px-2 pt-1.5 backdrop-blur-md">
           <div className="flex">
             {SUB_TABS.map((tab) => {

@@ -568,6 +568,9 @@ const EN_DATA_REPLACEMENTS: [RegExp, string][] = [
   [/호놀룰루/g, 'Honolulu'],
   [/괌/g, 'Guam'],
   [/사이판/g, 'Saipan'],
+  // 동네 이름 — 시작 일정·탐색 코스가 '성수동'·'연남동'을 목적지로 쓴다(v23.13).
+  [/성수동/g, 'Seongsu'],
+  [/연남동/g, 'Yeonnam-dong'],
   [/(\d+)시간\s*(\d+)분/g, '$1h $2m'],
   [/(\d+)시간/g, '$1h'],
   [/(\d+)분/g, '$1m'],

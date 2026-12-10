@@ -310,6 +310,8 @@ export interface PlanItem {
   title: string;
   /** 내장(샘플) 코스의 영문 장소명 — 사용자가 적은 장소에는 없다(v23.12) */
   titleEn?: string;
+  /** 내장 코스의 영문 메모 — EN 화면에서 코스를 퍼올 때 쓴다(v23.13) */
+  memoEn?: string;
   category: ItemCategory;
   memo: string;
   address: string;

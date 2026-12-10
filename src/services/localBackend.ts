@@ -27,6 +27,7 @@ import { parseMapLinkClient } from '../lib/mapLinks';
 import { orderWithTimePlacement } from '../lib/timeOrder';
 import type { AddStashInput, AuthProvider, Backend, CreatePlanInput, PlanPatch } from './types';
 import { getLang } from '../lib/i18n';
+import { copyNoteLabel, copyReadyItems, copyReadySource, copySourceNote, copySuffix } from '../lib/planCopy';
 
 const STATE_KEY = 'moaplan.demo.state.v2';
 const LEGACY_KEY = 'moaplan.demo.state.v1';
@@ -345,7 +346,7 @@ function copyPlanData(
   source: Plan,
   sourceItems: PlanItem[],
   author: string,
-  suffix = '(복사)',
+  suffix = copySuffix('copy'),
 ): { plan: Plan; items: PlanItem[] } {
   const newId = uid('plan');
   const now = new Date().toISOString();
@@ -353,14 +354,14 @@ function copyPlanData(
     ...source,
     id: newId,
     owner_id: DEMO_ID,
-    title: `${source.title.replace(/\s*\((복사|퍼옴)\)$/, '')} ${suffix}`,
+    title: `${source.title.replace(/\s*\((복사|퍼옴|copy)\)$/, '')} ${suffix}`,
     share_slug: slugifyAscii(source.title, 'plan'),
     is_public_template: false,
     clones_count: 0,
     checklist: (source.checklist ?? []).map((c) => ({ ...c, id: uid('ck') })),
     pinned_info: source.pinned_info?.length
       ? source.pinned_info.map((p) => ({ ...p, id: uid('pi') }))
-      : [{ id: uid('pi'), label: '참고', value: `${author}님의 공개 코스에서 퍼옴` }],
+      : [{ id: uid('pi'), label: copyNoteLabel(), value: copySourceNote(author) }],
     live_status: withLiveStatus(source.live_status, DEMO_ID, currentUserName(), '준비중'),
     share_guests: [],
     polls: freshPollsForCopy(source.polls),
@@ -1539,10 +1540,10 @@ export function createLocalBackend(): Backend {
       if (!template) throw new Error('공개 코스를 찾을 수 없어요.');
       const { plan } = copyPlanData(
         state,
-        template.plan,
-        template.items,
+        copyReadySource(template.plan, template.titleEn),
+        copyReadyItems(template.items),
         template.author,
-        '(퍼옴)',
+        copySuffix('paste'),
       );
       const templates = state.templates.map((t) =>
         t.id === templateId ? { ...t, clones: (t.clones || 0) + 1 } : t,

@@ -215,7 +215,7 @@ async function main() {
       const keys = await caches.keys().catch(() => []);
       return { active: Boolean(reg?.active), keys };
     });
-    rec('L0 버전', 'SW 캐시 v23.12', (sw.keys ?? []).some((k) => String(k).includes('v23.12')), JSON.stringify(sw.keys));
+    rec('L0 버전', 'SW 캐시 v23.13', (sw.keys ?? []).some((k) => String(k).includes('v23.13')), JSON.stringify(sw.keys));
 
     step = 'L1';
     await page.goto(`${BASE}/#/me`, { waitUntil: 'domcontentloaded' });
@@ -226,7 +226,7 @@ async function main() {
     });
     await wait(page, 600);
     const meBody = await body(page);
-    rec('L1 버전', '버전 0.8.12 / v23.12 표시', meBody.includes('0.8.12') && meBody.includes('v23.12'), (meBody.match(/0\.8\.\d+ \(v23\.\d+\)/) ?? [''])[0]);
+    rec('L1 버전', '버전 0.8.13 / v23.13 표시', meBody.includes('0.8.13') && meBody.includes('v23.13'), (meBody.match(/0\.8\.\d+ \(v23\.\d+\)/) ?? [''])[0]);
     await page.screenshot({ path: path.join(ROOT, 'v239_live_01_version.png') });
 
     const created = await createPlan(page, { title: 'v239 케이스', start: '2026-12-14', end: '2026-12-16' });

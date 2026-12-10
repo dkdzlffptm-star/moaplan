@@ -104,12 +104,20 @@ export function ChecklistTab({
     return { groups, basis, rangeLabel, location: forecast.location };
   }, [forecast, plan.destination, plan.start_date, plan.end_date, list]);
 
+  /**
+   * 이미 담긴 준비물인지 — 저장된 문구는 담을 때의 화면 언어로 굳는다.
+   * KO 로 담은 뒤 EN 으로 바꿔 같은 팩을 다시 담으면 문구가 달라 중복되므로,
+   * 두 표기(한국어·영문)를 모두 보고 건너뛴다(v23.13).
+   */
+  const alreadyOn = (existing: Set<string>, ko: string, en: string) =>
+    existing.has(ko.trim().toLowerCase()) || existing.has(en.trim().toLowerCase());
+
   /** 날씨 추천 묶음 담기 — 이미 있는 준비물은 건너뛴다. */
   const addWeatherItems = async (items: PackingItemDef[]) => {
     const existing = new Set(list.map((item) => item.text.trim().toLowerCase()));
     const additions = items
+      .filter((item) => !alreadyOn(existing, item.ko, item.en))
       .map((item) => tr(item.ko, item.en))
-      .filter((text) => !existing.has(text.trim().toLowerCase()))
       .map((text) => ({ id: uid('ck'), text, done: false, assignee: '공통' }) as ChecklistEntry);
     if (additions.length === 0) {
       toast.show(tr('이미 다 담겨 있어요.', 'Everything is already on the list.'));
@@ -166,7 +174,7 @@ export function ChecklistTab({
   const addPack = async (pack: (typeof CHECKLIST_PACKS)[number]) => {
     const existing = new Set(list.map((c) => c.text.trim().toLowerCase()));
     const additions = pack.items
-      .filter(([ko, en]) => !existing.has(tr(ko, en).trim().toLowerCase()))
+      .filter(([ko, en]) => !alreadyOn(existing, ko, en))
       .map(([ko, en]) => ({ id: uid('ck'), text: tr(ko, en), done: false, assignee: '공통' }) as ChecklistEntry);
     if (additions.length === 0) {
       toast.show(tr('이미 다 담겨 있어요.', 'Everything is already on the list.'));
