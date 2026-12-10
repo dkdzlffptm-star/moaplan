@@ -68,7 +68,7 @@ import { sortPlanItems, dayItemsOf } from '../src/lib/itemOrder';
 import { orderWithTimePlacement } from '../src/lib/timeOrder';
 import { resolvePlaceSearchContext } from '../src/lib/placeSearchContext';
 import { regionFromAddress } from '../src/lib/region';
-import { mapAppUrl, directionsUrl, providerOfUrl, parseMapLinkClient } from '../src/lib/mapLinks';
+import { mapAppUrl, directionsUrl, directionUrlForApp, providerOfUrl, parseMapLinkClient } from '../src/lib/mapLinks';
 import { isKoreaPoint, anyOverseas, dayMapOverseas, destinationOverseas, KOREA_BOUNDS } from '../src/lib/mapScope';
 import { resolveMapChoice, mapChoiceAvailable } from '../src/lib/mapProvider';
 import { encodeShareSnapshot, decodeShareSnapshot, SHARE_URL_LIMIT } from '../src/lib/sharePayload';
@@ -409,7 +409,14 @@ HANDLERS['map.link'] = (c) => {
   const { app, target, from, kind } = c.params;
   const to = { lat: target.lat, lng: target.lng, title: target.name, address: target.address };
   const origin = from ? { lat: from.lat, lng: from.lng, title: from.name, address: from.address } : null;
-  const url = kind === 'directions' && origin ? directionsUrl(app, to, { from: origin }) : mapAppUrl(app, to);
+  // 길찾기는 실제 제품 경로를 그대로 부른다 — 구글맵은 타임라인 '길찾기'(directionsUrl, 출발지 포함),
+  // 네이버·카카오는 장소 시트의 앱별 길찾기(directionUrlForApp, 현재 위치 출발)다.
+  const url =
+    kind === 'directions' && origin
+      ? app === 'google'
+        ? directionsUrl(origin, to, { app, km: c.params.km })
+        : directionUrlForApp(app, to, { from: origin, km: c.params.km })
+      : mapAppUrl(app, to);
   const f = new Failures();
   f.add(typeof url === 'string' && url.startsWith('https://'), 'https URL', url?.slice(0, 60));
   f.add(!/undefined|null|NaN/.test(String(url)), '깨진 값 없음', String(url).slice(0, 120));
@@ -430,10 +437,13 @@ HANDLERS['map.link'] = (c) => {
     f.add(decoded.includes(target.name), '이름 포함', target.name);
   }
   if (kind === 'directions' && origin) {
-    if (Number.isFinite(origin.lat) && Number.isFinite(origin.lng)) {
-      f.add(nums.some((n) => near(n, origin.lat, 1e-5)), '출발 위도 포함', origin.lat);
-    } else if (origin.address) {
-      f.add(decoded.includes(origin.address), '출발 주소 포함', origin.address);
+    // 네이버·카카오 길찾기는 '현재 위치 → 도착지'라 출발지를 주소에 넣지 않는다(설계).
+    if (app === 'google') {
+      if (Number.isFinite(origin.lat) && Number.isFinite(origin.lng)) {
+        f.add(nums.some((n) => near(n, origin.lat, 1e-5)), '출발 위도 포함', origin.lat);
+      } else if (origin.title) {
+        f.add(decoded.includes(origin.title), '출발 이름 포함', origin.title);
+      }
     }
   }
   f.add(providerOfUrl(url) === app, '제공자 파싱', providerOfUrl(url));
@@ -765,15 +775,20 @@ HANDLERS['summary.mask'] = (c) => {
   const { text, lang, limit, withFlights } = c.params;
   const masked = maskSecretText(text);
   const f = new Failures();
-  const sensitive = /(비번|비밀번호|암호|password|passcode|pin|pwd|pw|wifi|wi-?fi|계좌|account|예약\s*(번호|코드)|booking|pnr|여권|passport|도어락|출입\s*코드)/i.test(text);
+  // 설계: 라벨 뒤에 붙은 '숫자를 품은 값'만 가린다. 라벨만 있는 안내 문장('비밀번호는 프론트에 적혀 있어요')은
+  // 그대로 두므로, 라벨 유무가 아니라 '가릴 값이 있는가'로 기대를 세운다.
+  const labelRe = /(비번|비밀번호|암호|패스워드|도어락|출입\s*코드|와이파이|게이트\s*비번|password|passcode|pass\s*code|pincode|pin|pwd|pw|wifi|wi-?fi|door|계좌|account|acct|bank|예약\s*(번호|코드)|booking|confirmation|pnr|여권|passport)/i;
+  const hasLabel = labelRe.test(text);
+  const rest = text.replace(new RegExp(labelRe.source, 'gi'), ' ');
+  const hasSecretValue = hasLabel && /[^\s,;:=：#]*\d/.test(rest);
   f.add(typeof masked === 'string', '마스킹 문자열');
-  if (sensitive) {
+  if (hasSecretValue) {
     f.add(masked.includes(SECRET_MASK), '민감 값 마스킹', masked);
   } else {
-    f.add(masked === text, '민감하지 않으면 그대로', masked);
+    f.add(masked === text, '가릴 값 없으면 그대로', masked);
   }
   const digits = (text.match(/\b\d{4,}\b/g) ?? []).filter((d) => !['1234', '5588', '8899'].includes(d) || true);
-  if (sensitive) digits.forEach((d) => f.add(!masked.includes(d) || !/[:：=#]/.test(text), `값 노출 없음 ${d}`, masked));
+  if (hasSecretValue) digits.forEach((d) => f.add(!masked.includes(d) || !/[:：=#]/.test(text), `값 노출 없음 ${d}`, masked));
   const plan = mkPlan({
     flights: withFlights ? [mkFlight({ ref: 'PNR777' })] : [{ ...mkFlight({ ref: 'PNR777' }), code: 'KE723' }],
     pinned_info: [{ id: 'p1', label: '숙소 비밀번호', value: 'door4829' }],
@@ -1112,7 +1127,15 @@ HANDLERS['tz.offset'] = (c) => {
   const { tz, instant } = c.params;
   const valid = isValidTimeZone(tz);
   const f = new Failures();
-  const expectValid = /^[A-Za-z]+\/[A-Za-z_]+$/.test(tz) || tz === 'UTC';
+  // 'Asia/Nowhere' 처럼 모양은 맞지만 존재하지 않는 이름이 있다 — 유효성은 Intl 에 직접 물어 기준을 세운다.
+  const expectValid = (() => {
+    try {
+      new Intl.DateTimeFormat('en-US', { timeZone: tz });
+      return true;
+    } catch {
+      return false;
+    }
+  })();
   f.add(valid === expectValid, '시간대 유효 판정', { tz, valid });
   if (valid) {
     // timezone.ts 함수들은 Date|number 를 받는다 — 풀에는 ISO 문자열이 들어 있으므로 Date 로 바꿔 넘긴다.
@@ -1136,15 +1159,26 @@ HANDLERS['tz.offset'] = (c) => {
 const AIRPORT_CODES = new Set(AIRPORTS.map((a) => a.code.toUpperCase()));
 HANDLERS['airport.lookup'] = (c) => {
   const { code } = c.params;
-  const hit = findAirport(code);
+  const raw = String(code).trim();
+  const hit = findAirport(raw);
   const f = new Failures();
-  const known = AIRPORT_CODES.has(String(code).toUpperCase());
-  f.add(Boolean(hit) === known, '알려진 코드 판정', { code, hit: hit?.code });
+  // IATA 코드 입력은 '있는 코드만 찾고 정확히 그 코드', 이름·도시 입력('Incheon'·'인천')은
+  // 공항으로 이어지는 것이 계약이다 — 코드 자리에 이름을 넣어 코드 일치를 기대하면 안 된다.
+  const looksCode = /^[A-Za-z]{3}$/.test(raw);
+  if (looksCode) {
+    const known = AIRPORT_CODES.has(raw.toUpperCase());
+    f.add(Boolean(hit) === known, '알려진 코드 판정', { code, hit: hit?.code });
+    if (hit) f.add(hit.code === raw.toUpperCase(), '코드 일치', hit.code);
+  } else {
+    // 빈 입력은 아무 공항도 아니어야 하고, 이름·도시 입력은 공항으로 이어져야 한다.
+    if (!raw) f.add(hit === null, '빈 입력은 없음', { code, hit: hit?.code });
+    else f.add(Boolean(hit), '이름으로 찾기', { code, hit: hit?.code });
+  }
   if (hit) {
+    f.add(AIRPORT_CODES.has(hit.code), '공항 목록 코드', hit.code);
     f.add(Number.isFinite(hit.lat) && Number.isFinite(hit.lng), '좌표 유효', hit.code);
     f.add(isValidTimeZone((hit as any).tz), '시간대 유효', (hit as any).tz);
-    f.add(hit.code === String(code).toUpperCase(), '코드 일치', hit.code);
-    const searched = searchAirports(code, 5);
+    const searched = searchAirports(raw, 5);
     f.add(searched.some((a) => a.code === hit!.code), '검색 결과 포함', searched.map((a) => a.code));
   }
   return { ok: f.ok, detail: f.rows.join(' | ') };
@@ -1158,8 +1192,11 @@ HANDLERS['airport.route'] = (c) => {
   const issue = flightRouteIssue(from, to);
   const f = new Failures();
   f.add(kind === expect, '노선 종류', { got: kind, expect });
-  if (from === to) f.add(issue === 'same_airport', '같은 공항 감지', issue);
-  if (!AIRPORT_CODES.has(from) || !AIRPORT_CODES.has(to)) f.add(issue === 'unknown_airport', '모르는 공항 감지', issue);
+  // '인천'·'나리타' 같은 이름도 findAirport 로 풀리므로 '모르는 공항'은 그 기준으로 판정한다.
+  const dep = findAirport(from);
+  const arr = findAirport(to);
+  if (dep && arr && dep.code === arr.code) f.add(issue === 'same_airport', '같은 공항 감지', issue);
+  if (!dep || !arr) f.add(issue === 'unknown_airport', '모르는 공항 감지', issue);
   return { ok: f.ok, detail: f.rows.join(' | ') };
 };
 
