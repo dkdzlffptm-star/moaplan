@@ -160,7 +160,12 @@ export function buildSettlementReport({
       share: settlement.share[m.id] ?? 0,
       balance: Math.round(settlement.balance[m.id] ?? 0),
     })),
-    transfers: settlement.transfers.map((t) => ({ ...t, done: Boolean(settled[transferKey(t.from_id, t.to_id)]) })),
+    transfers: settlement.transfers.map((t) => {
+      // 완료로 찍은 뒤 금액이 달라졌으면 '완료'로 보고하지 않는다(v23.12) — 실제 보낼 돈과 어긋나지 않게.
+      const row = settled[transferKey(t.from_id, t.to_id)] as { amount?: number } | undefined;
+      const stale = row && Number.isFinite(Number(row.amount)) && Math.abs(Number(row.amount) - t.amount) > 0.5;
+      return { ...t, done: Boolean(row) && !stale };
+    }),
     expenses: rows,
     krwOnly: currencies.every((c) => c.code === 'KRW'),
   };

@@ -193,7 +193,12 @@ export interface Backend {
   /** 인솔자·가이드 — 조/호차 태그 설정 */
   setMemberGroup(planId: string, userId: string, tag: string): Promise<void>;
   /** 정산 송금 완료를 일정 공유 상태로 저장한다 */
-  setTransferSettled(planId: string, key: string, done: boolean): Promise<Record<string, SettledTransfer>>;
+  setTransferSettled(
+    planId: string,
+    key: string,
+    done: boolean,
+    amount?: number,
+  ): Promise<Record<string, SettledTransfer>>;
   /** 동시 투표에서 표가 유실되지 않도록 서버에서 원자적으로 합친다 */
   votePoll(planId: string, pollId: string, voter: { id: string; name: string }, optionIds: string[]): Promise<Plan['polls']>;
 

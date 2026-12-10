@@ -27,6 +27,8 @@ import { dayCount, nightLabel } from '../../lib/date';
 import { isOverseas } from '../../data/places';
 import { timeText } from '../../lib/itemOrder';
 import { useLang, useTranslate, type Lang } from '../../lib/i18n';
+import { regionDisplayLabel } from '../../lib/region';
+import { planDestinationLabel } from '../../lib/timezone';
 import {
   TEMPLATE_CATEGORY_META,
   type PublicTemplate,
@@ -109,6 +111,30 @@ function budgetOf(cost: number): BudgetFilter {
   if (cost <= 100000) return 'low';
   if (cost <= 300000) return 'mid';
   return 'high';
+}
+
+/**
+ * 코스 카드에 보여 줄 제목·지역·태그 — 데이터 계층 영문 표시(v23.12).
+ *
+ * 내장(샘플) 코스는 영문 자산(titleEn/regionEn/tagsEn)을 쓰고, 사용자가 공개한 코스는
+ * 작성한 문구를 그대로 둔다(제목·태그는 작성자 내용). 지역만은 지리 이름이라
+ * 보관함과 같은 규칙(regionDisplayLabel)으로 영문 표기를 맞춘다.
+ */
+function templateTitle(tpl: PublicTemplate, lang: Lang): string {
+  return lang === 'en' ? tpl.titleEn ?? tpl.plan.title : tpl.plan.title;
+}
+
+function templateRegion(tpl: PublicTemplate, lang: Lang): string {
+  const stored = (tpl.region ?? '').trim();
+  if (lang !== 'en') return stored || planDestinationLabel(tpl.plan);
+  if (tpl.regionEn) return tpl.regionEn;
+  if (stored) return regionDisplayLabel(stored);
+  return planDestinationLabel(tpl.plan);
+}
+
+function templateTags(tpl: PublicTemplate, lang: Lang): string[] {
+  if (lang !== 'en') return tpl.tags ?? [];
+  return tpl.tagsEn && tpl.tagsEn.length > 0 ? tpl.tagsEn : tpl.tags ?? [];
 }
 
 export function ExploreScreen({ onBack }: { onBack: () => void }) {
@@ -202,6 +228,12 @@ export function ExploreScreen({ onBack }: { onBack: () => void }) {
         tpl.region ?? '',
         tpl.author,
         ...(tpl.tags ?? []),
+        // 영문 자산·영문 지역명으로도 찾을 수 있게 한다(v23.12) — 'Busan'으로 '부산' 코스를 찾는다.
+        templateTitle(tpl, lang),
+        tpl.titleEn ?? '',
+        tpl.regionEn ?? '',
+        templateRegion(tpl, lang),
+        ...templateTags(tpl, lang),
         ...tpl.items.map((item) => `${item.title} ${item.memo} ${item.address}`),
       ]
         .join(' ')
@@ -223,7 +255,7 @@ export function ExploreScreen({ onBack }: { onBack: () => void }) {
       return bt - at;
     });
     return sorted;
-  }, [templates, query, category, duration, budget, rangeActive, minWon, maxWon, sort, safety]);
+  }, [templates, query, category, duration, budget, rangeActive, minWon, maxWon, sort, safety, lang]);
 
   const filtering =
     Boolean(query.trim()) || category !== 'all' || duration !== 'all' || budget !== 'all' || rangeActive;
@@ -578,6 +610,9 @@ export function ExploreScreen({ onBack }: { onBack: () => void }) {
           const meta = TEMPLATE_CATEGORY_META[cat];
           const days = dayCount(tpl.plan.start_date, tpl.plan.end_date);
           const cost = estimateCost(tpl);
+          const cardTitle = templateTitle(tpl, lang);
+          const cardRegion = templateRegion(tpl, lang) || tr('전국', 'Anywhere');
+          const cardTags = templateTags(tpl, lang);
           return (
             <article
               key={tpl.id}
@@ -605,7 +640,7 @@ export function ExploreScreen({ onBack }: { onBack: () => void }) {
                       setReportReason('부적절한 내용');
                     }}
                     className="rounded-md p-1 text-ink-faint active:bg-[#F2F4F6]"
-                    aria-label={tr(`${tpl.plan.title} 신고·숨기기`, `Report or hide ${tpl.plan.title}`)}
+                    aria-label={tr(`${tpl.plan.title} 신고·숨기기`, `Report or hide ${cardTitle}`)}
                     data-testid="explore-card-menu"
                   >
                     <MoreVertical size={14} />
@@ -613,11 +648,11 @@ export function ExploreScreen({ onBack }: { onBack: () => void }) {
                 </div>
               </div>
 
-              <h2 className="text-[14.5px] font-extrabold text-ink">{tpl.plan.title}</h2>
+              <h2 className="text-[14.5px] font-extrabold text-ink">{cardTitle}</h2>
 
               <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[10.5px] text-ink-mute">
                 <span className="inline-flex items-center gap-0.5">
-                  <MapPin size={10} /> {tpl.region ?? tpl.plan.destination ?? tr('전국', 'Anywhere')}
+                  <MapPin size={10} /> {cardRegion}
                 </span>
                 <span>·</span>
                 <span>{nightLabel(tpl.plan.start_date, tpl.plan.end_date)}</span>
@@ -628,7 +663,7 @@ export function ExploreScreen({ onBack }: { onBack: () => void }) {
               </div>
 
               <div className="mt-1.5 flex flex-wrap gap-1">
-                {(tpl.tags ?? []).map((tag) => (
+                {cardTags.map((tag) => (
                   <span key={tag} className="rounded-full bg-[#F2F4F6] px-2 py-0.5 text-[9.5px] text-ink-soft">
                     #{tag}
                   </span>
@@ -646,7 +681,12 @@ export function ExploreScreen({ onBack }: { onBack: () => void }) {
                   </p>
                 ))}
                 {tpl.items.length > 3 && (
-                  <p className="text-[10px] text-ink-faint">{tr(`+ 외 ${tpl.items.length - 3}개 장소`, `+ ${tpl.items.length - 3} more places`)}</p>
+                  <p className="text-[10px] text-ink-faint">
+                    {tr(
+                      `+ 외 ${tpl.items.length - 3}개 장소`,
+                      tpl.items.length - 3 === 1 ? '+ 1 more place' : `+ ${tpl.items.length - 3} more places`,
+                    )}
+                  </p>
                 )}
                 {tpl.items.length === 0 && (
                   <p className="flex items-center gap-1 text-[10.5px] text-ink-faint">
@@ -657,7 +697,11 @@ export function ExploreScreen({ onBack }: { onBack: () => void }) {
 
               <div className="mt-1.5 flex items-center justify-between text-[9.5px] text-ink-faint">
                 <span>
-                  {tr('Day {d} · 장소 {n}개', 'Day {d} · {n} places', { d: days, n: tpl.items.length })}
+                  {tr(
+                    'Day {d} · 장소 {n}개',
+                    tpl.items.length === 1 ? 'Day {d} · 1 place' : 'Day {d} · {n} places',
+                    { d: days, n: tpl.items.length },
+                  )}
                 </span>
                 <span>{tpl.created_at ? new Date(tpl.created_at).toLocaleDateString() : ''}</span>
               </div>

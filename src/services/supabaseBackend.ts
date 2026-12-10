@@ -21,7 +21,7 @@ import { asciiSlugBase, slugifyAscii } from '../lib/format';
 import { currencyForDestination, rateForCurrency } from '../lib/planCurrency';
 import { rememberFromMeta } from '../data/dynamicDestinations';
 import { todayISO } from '../lib/date';
-import { normalizePolls } from '../lib/polls';
+import { normalizePolls, freshPollsForCopy } from '../lib/polls';
 import { liveStatusOf, withLiveStatus } from '../lib/liveStatus';
 import { parseMapLinkClient, type MapLinkInfo } from '../lib/mapLinks';
 import { orderWithTimePlacement } from '../lib/timeOrder';
@@ -294,7 +294,8 @@ async function insertPlanCopy(source: Plan, sourceItems: PlanItem[], authorLabel
       pinned_info: source.pinned_info ?? [
         { id: crypto.randomUUID(), label: '참고', value: `${authorLabel}님의 공개 코스에서 퍼옴` },
       ],
-      polls: (source.polls ?? []).map((poll) => ({ ...poll, id: crypto.randomUUID(), ballots: [] })),
+      // 복제본의 투표는 득표수까지 0으로 — 표 기록만 지우면 화면 합계가 원본 표를 그대로 보여 준다(v23.12).
+      polls: freshPollsForCopy(source.polls),
       photos: [],
       live_status: { [me]: { name: user?.name || '나', status: '준비중' } },
       is_public_template: false,
@@ -1099,10 +1100,23 @@ export const supabaseBackend: Backend = {
     if (error) throw error;
   },
 
-  async setTransferSettled(planId: string, key: string, done: boolean): Promise<Record<string, SettledTransfer>> {
+  async setTransferSettled(
+    planId: string,
+    key: string,
+    done: boolean,
+    amount?: number,
+  ): Promise<Record<string, SettledTransfer>> {
     const { data, error } = await client().rpc('set_transfer_settled', { p_plan_id: planId, p_key: key, p_done: done });
     if (error) throw error;
-    return ((data ?? {}) as Record<string, SettledTransfer>) ?? {};
+    const next = ((data ?? {}) as Record<string, SettledTransfer>) ?? {};
+    // RPC 는 완료 시각·사람만 남긴다. 그때의 금액을 같은 줄에 덧붙여, 나중에 지출이 바뀌면
+    // 화면이 '송금 완료'를 다시 확인하게 한다(v23.12). 덧붙이기에 실패해도 정산 자체는 유지한다.
+    if (done && Number.isFinite(Number(amount)) && next[key]) {
+      const withAmount = { ...next, [key]: { ...next[key], amount: Number(amount) } };
+      const patch = await client().from('plans').update({ split_settled: withAmount }).eq('id', planId);
+      if (!patch.error) return withAmount;
+    }
+    return next;
   },
 
   /** 동시 투표에서 표가 유실되지 않도록 서버에서 원자적으로 합친다(1인 1표 교체). */

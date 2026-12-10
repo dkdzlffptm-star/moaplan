@@ -223,7 +223,7 @@ async function main() {
     });
     await wait(page, 600);
     const meBody = await body(page);
-    rec('L0 버전', '버전 0.8.11 / v23.11 표시', meBody.includes('0.8.11') && meBody.includes('v23.11'), (meBody.match(/0\.8\.\d+ \(v23\.\d+\)/) ?? [''])[0]);
+    rec('L0 버전', '버전 0.8.12 / v23.12 표시', meBody.includes('0.8.12') && meBody.includes('v23.12'), (meBody.match(/0\.8\.\d+ \(v23\.\d+\)/) ?? [''])[0]);
     rec('L0 버전', '설정 화면 EN', /My page/.test(meBody) && !HANGUL.test(meBody.replace(/한국어/g, '')), (meBody.replace(/한국어/g, '').match(/[\u3131-\u318E\uAC00-\uD7A3][^\n]{0,24}/g) ?? []).slice(0, 3).join(' | '));
     await page.screenshot({ path: path.join(ROOT, 'v2311_live_01_version.png') });
 

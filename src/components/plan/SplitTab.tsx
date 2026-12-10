@@ -111,18 +111,34 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
   /** 단체(7명+) — 송금 완료는 기기 로컬이 아니라 일정 공유 상태(plan.split_settled)로 관리한다. */
   const isGroup = members.length >= GROUP_MIN;
   const settled = plan.split_settled ?? {};
-  const isSettled = (fromId: string, toId: string) => Boolean(settled[transferKey(fromId, toId)]);
-  const pendingTransfers = settlement.transfers.filter((t) => !isSettled(t.from_id, t.to_id));
+  /**
+   * 송금 완료 표시가 지금 금액에도 유효한가.
+   * 완료로 찍은 뒤 지출이 늘거나 줄어 같은 짝의 금액이 달라졌다면, 그대로 '송금 완료'로 두면
+   * 실제로 보낼 돈과 화면이 어긋난다 — 다시 확인이 필요하다고 본다(v23.12).
+   * (금액을 남기기 전의 옛 기록은 완료로 본다.)
+   */
+  const settledState = (t: { from_id: string; to_id: string; amount: number }) => {
+    const row = settled[transferKey(t.from_id, t.to_id)];
+    if (!row) return { done: false, stale: false };
+    if (!Number.isFinite(Number(row.amount))) return { done: true, stale: false };
+    const stale = Math.abs(Number(row.amount) - t.amount) > 0.5;
+    return { done: !stale, stale };
+  };
+  const isSettled = (fromId: string, toId: string, amount?: number) => {
+    const transfer = settlement.transfers.find((row) => row.from_id === fromId && row.to_id === toId);
+    return settledState({ from_id: fromId, to_id: toId, amount: amount ?? transfer?.amount ?? 0 }).done;
+  };
+  const pendingTransfers = settlement.transfers.filter((t) => !settledState(t).done);
   const doneCount = settlement.transfers.length - pendingTransfers.length;
   const pendingAmount = pendingTransfers.reduce((sum, t) => sum + t.amount, 0);
   const pendingPayers = [...new Set(pendingTransfers.map((t) => t.from_name))];
   const unsettledMembers = members.filter((m) => Math.abs(settlement.balance[m.id] ?? 0) > 0.5);
   const shownTransfers = pendingOnly ? pendingTransfers : settlement.transfers;
 
-  const toggleDone = async (fromId: string, toId: string) => {
+  const toggleDone = async (fromId: string, toId: string, amount: number) => {
     const key = transferKey(fromId, toId);
     try {
-      const next = await db.setTransferSettled(plan.id, key, !settled[key]);
+      const next = await db.setTransferSettled(plan.id, key, !isSettled(fromId, toId, amount), amount);
       onPlanChanged?.({ ...plan, split_settled: next });
     } catch (error) {
       toast.show(error instanceof Error ? error.message : tr('송금 상태를 저장하지 못했어요.', "Couldn't save the transfer status."), 'error');
@@ -469,7 +485,8 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
             <div className="mt-2 divide-y divide-[#F2F4F6]">
               {shownTransfers.map((t) => {
                 const key = transferKey(t.from_id, t.to_id);
-                const done = isSettled(t.from_id, t.to_id);
+                const state = settledState(t);
+                const done = state.done;
                 return (
                   <div key={key} className={`flex items-center gap-1.5 py-2.5 ${done ? 'opacity-60' : ''}`}>
                     <Avatar name={t.from_name} index={colorIndex(t.from_id)} size={20} />
@@ -477,17 +494,24 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
                     <ArrowRight size={12} className="shrink-0 text-ink-faint" />
                     <Avatar name={t.to_name} index={colorIndex(t.to_id)} size={20} />
                     <span className="max-w-[90px] truncate whitespace-nowrap text-[12.5px] font-semibold text-ink">{t.to_name}</span>
-                    <span className="ml-auto shrink-0 whitespace-nowrap text-[12.5px] font-extrabold text-brand">{won(t.amount)}</span>
+                    <span className="ml-auto flex shrink-0 flex-col items-end whitespace-nowrap">
+                      <span className="text-[12.5px] font-extrabold text-brand">{won(t.amount)}</span>
+                      {state.stale && (
+                        <span className="text-[9.5px] font-bold text-[#C2410C]" data-testid="split-transfer-stale">
+                          {tr('금액이 바뀌었어요 · 다시 확인', 'Amount changed · check again')}
+                        </span>
+                      )}
+                    </span>
                     <button
                       type="button"
-                      onClick={() => void toggleDone(t.from_id, t.to_id)}
+                      onClick={() => void toggleDone(t.from_id, t.to_id, t.amount)}
                       aria-pressed={done}
                       className={`shrink-0 whitespace-nowrap rounded-lg px-1.5 py-1.5 text-[10px] font-bold ${
                         done ? 'bg-[#E8F7EF] text-[#0F8A4B]' : 'bg-[#F2F4F6] text-ink-soft'
                       }`}
                       data-testid="split-transfer-done"
                     >
-                      {done ? tr('송금 완료', 'Sent') : tr('송금 전', 'Not sent')}
+                      {done ? tr('송금 완료', 'Sent') : state.stale ? tr('다시 확인', 'Check again') : tr('송금 전', 'Not sent')}
                     </button>
                   </div>
                 );

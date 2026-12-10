@@ -138,3 +138,16 @@ export function unattributedVotes(poll: PlanPoll): number {
   const attributed = poll.ballots.reduce((sum, ballot) => sum + ballot.option_ids.length, 0);
   return Math.max(0, pollTotal(poll) - attributed);
 }
+
+/**
+ * 일정을 복제·퍼올 때 투표는 '새 투표'로 시작한다.
+ * 표 기록(ballots)과 득표수(votes)를 함께 비워야 화면의 득표 합계와 실제 표가 어긋나지 않는다(v23.12).
+ */
+export function freshPollsForCopy(polls: PlanPoll[] | undefined): PlanPoll[] {
+  return (polls ?? []).map((poll) => ({
+    ...poll,
+    id: uid('poll'),
+    ballots: [],
+    options: poll.options.map((option) => ({ ...option, votes: 0 })),
+  }));
+}

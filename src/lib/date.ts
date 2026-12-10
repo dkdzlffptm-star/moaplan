@@ -116,7 +116,10 @@ export function formatRange(start: string, end: string): string {
 
 export function nightLabel(start: string, end: string): string {
   const nights = Math.max(0, diffDays(start, end));
-  return nights === 0 ? t('plan.sameDay') : t('plan.nights', { nights, days: nights + 1 });
+  if (nights === 0) return t('plan.sameDay');
+  // '1 nights'가 되지 않게 EN은 단수를 따로 쓴다(v23.12).
+  if (getLang() === 'en') return nights === 1 ? '1 night · 2 days' : `${nights} nights · ${nights + 1} days`;
+  return t('plan.nights', { nights, days: nights + 1 });
 }
 
 export function monthDayLabel(iso: string): string {

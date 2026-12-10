@@ -296,6 +296,8 @@ export interface NoticeCheck {
 export interface SettledTransfer {
   done_at?: string;
   by?: string | null;
+  /** 송금 완료로 표시할 때의 금액(원). 이후 지출이 바뀌어 금액이 달라지면 다시 확인이 필요하다(v23.12). */
+  amount?: number;
 }
 
 export interface PlanItem {
@@ -476,6 +478,12 @@ export interface PublicTemplate {
   created_at?: string;
   plan: Plan;
   items: PlanItem[];
+  /** 내장(샘플) 코스의 영문 제목 — 사용자가 만든 코스에는 없다(작성 문구 그대로 보여 준다). v23.12 */
+  titleEn?: string;
+  /** 내장 코스의 영문 지역명 */
+  regionEn?: string;
+  /** 내장 코스의 영문 태그 */
+  tagsEn?: string[];
 }
 
 export const CATEGORY_META: Record<

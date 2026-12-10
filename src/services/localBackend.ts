@@ -21,7 +21,7 @@ import { slugifyAscii, uid } from '../lib/format';
 import { currencyForDestination, rateForCurrency } from '../lib/planCurrency';
 import { rememberFromMeta } from '../data/dynamicDestinations';
 import { todayISO } from '../lib/date';
-import { normalizePolls, castBallot } from '../lib/polls';
+import { normalizePolls, castBallot, freshPollsForCopy } from '../lib/polls';
 import { liveStatusOf, withLiveStatus } from '../lib/liveStatus';
 import { parseMapLinkClient } from '../lib/mapLinks';
 import { orderWithTimePlacement } from '../lib/timeOrder';
@@ -363,12 +363,7 @@ function copyPlanData(
       : [{ id: uid('pi'), label: '참고', value: `${author}님의 공개 코스에서 퍼옴` }],
     live_status: withLiveStatus(source.live_status, DEMO_ID, currentUserName(), '준비중'),
     share_guests: [],
-    polls: (source.polls ?? []).map((poll) => ({
-      ...poll,
-      id: uid('poll'),
-      ballots: [],
-      options: poll.options.map((option) => ({ ...option, votes: 0 })),
-    })),
+    polls: freshPollsForCopy(source.polls),
     photos: [],
     created_at: now,
     updated_at: now,
@@ -1302,12 +1297,19 @@ export function createLocalBackend(): Backend {
       writeState({ ...state, members });
     },
 
-    async setTransferSettled(planId, key, done) {
+    async setTransferSettled(planId, key, done, amount) {
       const state = readState();
       const plan = state.plans.find((p) => p.id === planId);
       if (!plan) throw new Error('일정을 찾을 수 없어요.');
       const next: Record<string, SettledTransfer> = { ...(plan.split_settled ?? {}) };
-      if (done) next[key] = { done_at: new Date().toISOString(), by: DEMO_ID };
+      if (done) {
+        next[key] = {
+          done_at: new Date().toISOString(),
+          by: DEMO_ID,
+          // 그때의 금액을 함께 남긴다 — 뒤에 지출이 바뀌면 화면이 '송금 완료'를 다시 확인한다.
+          ...(Number.isFinite(Number(amount)) ? { amount: Number(amount) } : {}),
+        };
+      }
       else delete next[key];
       writeState({
         ...state,
