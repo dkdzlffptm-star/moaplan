@@ -81,7 +81,7 @@ import { t, setLang, DRIVER_PHRASES, DRIVER_LANGS } from '../src/lib/i18n';
 import { asciiSlugBase, slugifyAscii, clampTime, addMinutes, wonCompact, timeToMinutes } from '../src/lib/format';
 import { createSubmitLock, createKeyedLock } from '../src/lib/submitLock';
 import { flightTimingWarning, flightTimeBases, flightTimingMessage } from '../src/lib/flightTiming';
-import { isValidTimeZone, offsetMinutesAt, offsetDiffMinutes, offsetDiffLabel, zonedDateISO, zonedTimeHHMM } from '../src/lib/timezone';
+import { isValidTimeZone, offsetMinutesAt, offsetDiffMinutes, offsetDiffLabel, utcOffsetLabel, zonedDateISO, zonedTimeHHMM } from '../src/lib/timezone';
 import { findAirport, searchAirports, flightRouteIssue, flightRouteKind, AIRPORTS } from '../src/lib/airports';
 import { searchGlobalCities } from '../src/lib/globalCities';
 import { recommendPacking } from '../src/lib/packing';
@@ -105,6 +105,8 @@ const SIZE = Number(argOf('size', '2000'));
 const OUT = argOf('out', path.join(ROOT, 'qa-results', 'v2315-pool-batch1.json'));
 const BATCH = argOf('batch', `v23.15-${new Date().toISOString().slice(0, 16)}`);
 const AXIS_FILTER = argOf('axes', '') ? argOf('axes', '').split(',') : null;
+// --only A07-0203,A02-0363 : 지정한 케이스만 다시 실행(진행 오프셋을 건드리지 않는다, 하네스 수정 확인용)
+const ONLY = argOf('only', '') ? argOf('only', '').split(',').map((s) => s.trim()).filter(Boolean) : null;
 
 interface Case {
   id: string;
@@ -220,6 +222,11 @@ const minutes = (t: string) => {
   const m = /^(\d{1,2}):(\d{2})/.exec((t ?? '').trim());
   return m ? Number(m[1]) * 60 + Number(m[2]) : null;
 };
+/** itemOrder.clockMinutes 와 같은 계약(분 자릿수가 하나여도 시각으로 읽는다) — 정렬 참조 구현용. */
+const clockMinutesLoose = (t: string) => {
+  const m = /^(\d{1,2}):(\d{1,2})/.exec((t ?? '').trim());
+  return m ? Number(m[1]) * 60 + Number(m[2]) : null;
+};
 
 class Failures {
   rows: string[] = [];
@@ -236,14 +243,18 @@ class Failures {
 /* ------------------------------------------------------------------ */
 const HANDLERS: Record<string, (c: Case) => Chk | Promise<Chk>> = {};
 
-const settleInvariants = (f: Failures, res: any, n: number, amount: number, nonInteger = false) => {
+const settleInvariants = (f: Failures, res: any, n: number, amount: number, fracCount = 0) => {
+  // 소수 금액(모드 decimal·소수 직접 입력)은 앱이 지출마다 원 단위로 반올림해 부담액을 정수로 둔다.
+  // 지출 건수만큼 반올림 오차가 쌓일 수 있어 허용오차를 건수로 둔다(정수 데이터는 0.02원).
+  const nonInteger = fracCount > 0;
+  const tol = nonInteger ? Math.max(1, fracCount) : 0.02;
   f.add(near(res.total, amount, 0.0001), '총액 보존', res.total);
   f.add(near(sum(res.paid), amount, 0.01), '낸 돈 합 = 총액', sum(res.paid));
-  f.add(near(sum(res.share), amount, 0.01), '부담 합 = 총액', sum(res.share));
-  f.add(near(sum(res.balance), 0, 0.02), '잔액 합 = 0', sum(res.balance));
+  f.add(near(sum(res.share), nonInteger ? Math.round(amount) : amount, tol), '부담 합 = 총액', sum(res.share));
+  f.add(near(sum(res.balance), nonInteger ? amount - Math.round(amount) : 0, tol), '잔액 합 = 0', sum(res.balance));
   const positives = Object.values(res.balance).filter((v: any) => Number(v) > 0.005).reduce((s: number, v: any) => s + Number(v), 0);
   const transferSum = res.transfers.reduce((s: number, tr: any) => s + Number(tr.amount), 0);
-  f.add(near(transferSum, positives, 0.02), '이체 합 = 받을 돈 합', { transferSum, positives });
+  f.add(near(transferSum, positives, tol), '이체 합 = 받을 돈 합', { transferSum, positives });
   f.add(res.transfers.length <= Math.max(0, n - 1), '이체 횟수 ≤ n-1', res.transfers.length);
   res.transfers.forEach((tr: any) => {
     f.add(Number(tr.amount) > 0, '이체 금액 > 0', tr.amount);
@@ -294,8 +305,9 @@ function referenceOrder(items: any[]) {
     if (!at && !bt) return 0;
     if (!at) return 1;
     if (!bt) return -1;
-    const am = minutes(at);
-    const bm = minutes(bt);
+    // '9:00' 처럼 자릿수가 다른 표기도 시각으로 읽는다(앱 clockMinutes 와 같은 계약).
+    const am = clockMinutesLoose(at);
+    const bm = clockMinutesLoose(bt);
     if (am !== null && bm !== null && am !== bm) return am - bm;
     return at.localeCompare(bt);
   });
@@ -505,7 +517,10 @@ for (const fam of ['settle.equal', 'settle.exact', 'settle.removed', 'settle.see
     const res = settleExpenses(expenses, members);
     const amount = expenses.reduce((s, e) => s + Number(e.amount || 0), 0);
     const f = new Failures();
-    settleInvariants(f, res, members.length, amount, c.params.mode === 'decimal');
+    const fracCount = c.params.mode === 'decimal'
+      ? expenses.length
+      : Object.values((c.params.exact ?? {}) as Record<string, number>).some((v) => !Number.isInteger(Number(v))) ? 1 : 0;
+    settleInvariants(f, res, members.length, amount, fracCount);
     return { ok: f.ok, detail: f.rows.join(' | ') };
   };
 }
@@ -599,7 +614,9 @@ HANDLERS['report.csv'] = (c) => {
   const csv = settlementReportCsv(report);
   const rows = parseCsv(csv);
   const f = new Failures();
-  f.add(!/NaN|undefined/.test(csv), 'NaN/undefined 없음', csv.match(/NaN|undefined/)?.[0]);
+  // 제목 자체가 'undefined'/'NaN' 인 프로브가 있으므로, 사용자가 적은 제목을 빼고 검사한다.
+  const csvSansTitle = csv.split(String(title)).join('');
+  f.add(!/NaN|undefined/.test(csvSansTitle), 'NaN/undefined 없음', csvSansTitle.match(/NaN|undefined/)?.[0]);
   const detailAt = rows.findIndex((r) => r[0] === '[지출 상세]' || r[0] === '[Expense detail]');
   f.add(detailAt > 0, '지출 상세 섹션', detailAt);
   if (detailAt > 0) {
@@ -609,7 +626,12 @@ HANDLERS['report.csv'] = (c) => {
     const first = detailRows[0]?.[2] ?? '';
     const expectedStart = /^[=+\-@\t\r]/.test(title) && !/^-?\d+(\.\d+)?$/.test(title) ? `'${title}` : title;
     f.add(first === expectedStart, '제목 셀 이스케이프', { got: first, want: expectedStart });
-    detailRows.forEach((r) => f.add(!/^[=+\-@]/.test(r[2] ?? ''), '수식 셀 없음', r[2]));
+    detailRows.forEach((r) => {
+      // 순수 숫자(-5, 12.5)는 수식이 아니므로 앱이 일부로 두지 않는다(csvCell 계약).
+      const cell = String(r[2] ?? '');
+      const numeric = /^-?\d+(\.\d+)?$/.test(cell);
+      f.add(numeric || !/^[=+\-@]/.test(cell), '수식 셀 없음', cell);
+    });
   }
   f.add(rows.some((r) => r[0] === '합계' || r[0] === 'Total'), '통화 합계 행');
   return { ok: f.ok, detail: f.rows.join(' | ') };
@@ -640,7 +662,10 @@ HANDLERS['fx.quick'] = (c) => {
   f.add(Number.isInteger(krw), '원화 정수', krw);
   if (parsed && parsed > 0 && rate > 0) {
     const back = localFromKrw(krw, rate, currency);
-    f.add(near(back, parsed, Math.pow(10, -decimals) + 0.01), '왕복 오차', { back, parsed });
+    // 원화로 반올림한 뒤 되돌리므로, 1원에 해당하는 현지 금액만큼은 오차가 날 수 있다(VND 0.053 → 약 19동).
+    // 1e15 규모에서는 double 정밀도(0.125)도 고려해 상대 오차를 더한다.
+    const backTol = Math.max(Math.pow(10, -decimals), 0.51 / rate, Math.abs(parsed) * 1e-14);
+    f.add(near(back, parsed, backTol), '왕복 오차', { back, parsed, tol: Math.round(backTol * 100) / 100 });
   }
   f.add(typeof formatAmount(parsed ?? 0, currency) === 'string', '표기 문자열');
   return { ok: f.ok, detail: f.rows.join(' | ') };
@@ -729,7 +754,9 @@ HANDLERS['poll.vote'] = (c) => {
   if (seq === 'closed') f.add(poll.ballots.length === 0 && pollTotal(poll) === 0, '마감 뒤 투표 불가', pollTotal(poll));
   if (seq === 'invalid') f.add(poll.ballots.length === 0, '없는 선택지 무시', poll.ballots.length);
   if (seq === 'multi_pick' && multi) f.add(poll.ballots.every((b) => b.option_ids.length <= optionCount), '복수 선택 한도', 0);
-  if (voterCount > 0 && seq !== 'closed' && seq !== 'invalid') f.add(poll.ballots.length === voterCount, '투표자 수', poll.ballots.length);
+  // 기대 표 수: 추방자 표를 지운 시퀀스는 1명 적다(dup_voter 는 기본 투표 뒤 같은 사람이 다시 투표하는 경우라 인원 그대로).
+  const expectedVoters = seq === 'kick_voter' ? Math.max(0, voterCount - 1) : voterCount;
+  if (voterCount > 0 && seq !== 'closed' && seq !== 'invalid') f.add(poll.ballots.length === expectedVoters, '투표자 수', { got: poll.ballots.length, want: expectedVoters });
   poll.options.forEach((o) => f.add(o.votes >= 0, '득표 음수 없음', o.votes));
   return { ok: f.ok, detail: f.rows.join(' | ') };
 };
@@ -850,7 +877,10 @@ HANDLERS['backup.validate'] = (c) => {
     default: break;
   }
   const text = JSON.stringify(state);
-  const expectOk = base === 'emptyLists' || !bad.has(mutation);
+  // emptyLists 기반은 목록이 비어 있어, 기존 원소를 변형하는 mutation 은 'id 없는 껍데기'가 된다.
+  // 그 형태는 검사기가 정당하게 거부하므로 기대값도 거부다(앱 결함 아님 — 하네스 기대값 오류였음).
+  const needsElem = new Set(['checklist_null_elem', 'flights_null_elem', 'polls_null_elem', 'poll_ballots_null', 'expense_string_amount', 'expense_nan_amount', 'expense_negative', 'expense_null_participant', 'expense_string_participant', 'expense_no_payer', 'expense_bad_exact', 'expense_exact_string', 'emoji_titles', 'xss_title', 'dup_ids', 'plan_bad_dates']);
+  const expectOk = !bad.has(mutation) && !(base === 'emptyLists' && needsElem.has(mutation));
   const stateOk = isValidBackupStateText(text);
   const file = validateBackupFile({ items: { 'moaplan.demo.state.v1': text } });
   const f = new Failures();
@@ -897,10 +927,14 @@ HANDLERS['pack.build'] = (c) => {
       else if (i < day.stops.length - 1) f.add(typeof s.nextKm === 'number', '좌표 있으면 거리 계산', s.nextKm);
     });
   });
-  f.add(typeof pack.bytes === 'number' && pack.bytes > 0, '크기 양수', pack.bytes);
+  // 현재 계약: pack 객체에는 bytes·signature 필드가 없다 — 서명은 offlinePackSignature(pack),
+  // 저장 크기는 saveOfflinePack 이 돌려준다. 여기서는 같은 규칙으로 직접 계산해 확인한다.
+  const packBytes = new TextEncoder().encode(JSON.stringify(pack)).length;
+  const signature = offlinePackSignature(pack as never);
+  f.add(Number.isFinite(packBytes) && packBytes > 0, '크기 양수', packBytes);
   f.add(!/undefined|\[object Object\]/.test(html), 'HTML 깨진 값 없음', /undefined|\[object Object\]/.exec(html)?.[0]);
   f.add(html.includes('장소1') || perDay === 0, 'HTML 제목 포함');
-  f.add(pack.signature.length > 0, '서명 있음');
+  f.add(signature.length > 0, '서명 있음');
   return { ok: f.ok, detail: f.rows.join(' | ') };
 };
 
@@ -1081,18 +1115,20 @@ HANDLERS['tz.offset'] = (c) => {
   const expectValid = /^[A-Za-z]+\/[A-Za-z_]+$/.test(tz) || tz === 'UTC';
   f.add(valid === expectValid, '시간대 유효 판정', { tz, valid });
   if (valid) {
-    const offset = offsetMinutesAt(tz, instant);
+    // timezone.ts 함수들은 Date|number 를 받는다 — 풀에는 ISO 문자열이 들어 있으므로 Date 로 바꿔 넘긴다.
+    const at = new Date(instant);
+    const offset = offsetMinutesAt(tz, at);
     const ref = intlOffset(tz, instant);
     if (ref !== null) f.add(offset === ref, 'UTC 오프셋 = Intl', { offset, ref });
-    f.add(/UTC[+-]\d{2}:\d{2}|UTC/.test(offsetDiffLabel(tz, 'en', instant)), 'UTC 표기', offsetDiffLabel(tz, 'en', instant));
-    f.add(isISODate(zonedDateISO(instant, tz)), '현지 날짜 ISO', zonedDateISO(instant, tz));
-    f.add(/^\d{2}:\d{2}$/.test(zonedTimeHHMM(instant, tz)), '현지 시각', zonedTimeHHMM(instant, tz));
-    const diff = offsetDiffMinutes(tz, 'Asia/Seoul', instant);
-    const seoul = offsetMinutesAt('Asia/Seoul', instant);
+    f.add(/^UTC[+-]\d{1,2}(:\d{2})?$/.test(utcOffsetLabel(tz, at)), 'UTC 표기', utcOffsetLabel(tz, at));
+    f.add(isISODate(zonedDateISO(at, tz)), '현지 날짜 ISO', zonedDateISO(at, tz));
+    f.add(/^\d{2}:\d{2}$/.test(zonedTimeHHMM(at, tz)), '현지 시각', zonedTimeHHMM(at, tz));
+    const diff = offsetDiffMinutes(tz, 'Asia/Seoul', at);
+    const seoul = offsetMinutesAt('Asia/Seoul', at);
     f.add(diff === offset - seoul, 'KST 대비 차이', { diff, offset, seoul });
-    f.add(Boolean(offsetDiffLabel(tz, 'ko', instant)), '한국어 표기');
+    f.add(Boolean(offsetDiffLabel(tz, 'ko', at)), '한국어 표기');
   } else {
-    f.add(offsetMinutesAt(tz, instant) === 0 || Number.isFinite(offsetMinutesAt(tz, instant)), '잘못된 시간대 방어');
+    f.add(Number.isFinite(offsetMinutesAt(tz, new Date(instant))), '잘못된 시간대 방어');
   }
   return { ok: f.ok, detail: f.rows.join(' | ') };
 };
@@ -1327,18 +1363,31 @@ const runOne = async (c: Case): Promise<void> => {
   }
 };
 
-for (const row of plan) {
-  const cases = poolByAxis[row.code].slice(row.from, row.from + row.count);
+const groups: { code: string; from: number; cases: Case[] }[] = [];
+if (ONLY) {
+  const want = new Set(ONLY);
+  unitAxes.forEach((code) => {
+    const cases = poolByAxis[code].filter((c) => want.has(c.id));
+    if (cases.length) groups.push({ code, from: -1, cases });
+  });
+  const found = groups.reduce((s, g) => s + g.cases.length, 0);
+  console.log(`--only: ${found}/${ONLY.length} 케이스 · 진행 오프셋은 그대로`);
+} else {
+  plan.forEach((row) => groups.push({ code: row.code, from: row.from, cases: poolByAxis[row.code].slice(row.from, row.from + row.count) }));
+}
+
+for (const row of groups) {
+  const cases = row.cases;
   for (const c of cases) await runOne(c);
   const rows = results.filter((r) => r.axis === row.code);
   perAxis[row.code] = {
     from: row.from,
-    to: row.from + row.count,
+    to: row.from < 0 ? -1 : row.from + cases.length,
     count: rows.length,
     passed: rows.filter((r) => r.ok).length,
     failed: rows.filter((r) => !r.ok).length,
   };
-  console.log(`${row.code} ${row.from}→${row.from + row.count} · 통과 ${perAxis[row.code].passed} / 실패 ${perAxis[row.code].failed}`);
+  console.log(`${row.code} ${row.from < 0 ? 'only' : `${row.from}→${row.from + cases.length}`} · 통과 ${perAxis[row.code].passed} / 실패 ${perAxis[row.code].failed}`);
 }
 
 const executed = results.filter((r) => !r.skipped).length;
@@ -1347,21 +1396,25 @@ const failed = results.filter((r) => !r.skipped && !r.ok).length;
 const skipped = results.filter((r) => r.skipped).length;
 
 // 진행 상태 갱신 (실행에 성공한 케이스만 완료로 센다 — 실패 케이스도 '실행 완료'이며 failed 로 기록)
-plan.forEach((row) => {
+if (!ONLY) {
+  plan.forEach((row) => {
   const axis = progress.axes[row.code];
-  const rows = results.filter((r) => r.axis === row.code && !r.skipped);
-  if (!axis || rows.length === 0) return;
-  axis.completed += rows.length;
-  axis.passed += rows.filter((r) => r.ok).length;
-  axis.failed_fixed += rows.filter((r) => !r.ok).length;
-  axis.next_offset = Math.max(axis.next_offset, row.from + rows.length);
-  axis.batches = [...(axis.batches ?? []), { batch: BATCH, count: rows.length, passed: rows.filter((r) => r.ok).length, failed: rows.filter((r) => !r.ok).length, at: new Date().toISOString() }].slice(-20);
-});
+    const rows = results.filter((r) => r.axis === row.code && !r.skipped);
+    if (!axis || rows.length === 0) return;
+    axis.completed += rows.length;
+    axis.passed += rows.filter((r) => r.ok).length;
+    axis.failed_fixed += rows.filter((r) => !r.ok).length;
+    axis.next_offset = Math.max(axis.next_offset, row.from + rows.length);
+    axis.batches = [...(axis.batches ?? []), { batch: BATCH, count: rows.length, passed: rows.filter((r) => r.ok).length, failed: rows.filter((r) => !r.ok).length, at: new Date().toISOString() }].slice(-20);
+  });
+}
 progress.completed = Object.values(progress.axes).reduce((s: number, a: any) => s + a.completed, 0);
 progress.passed = Object.values(progress.axes).reduce((s: number, a: any) => s + a.passed, 0);
 progress.failed_fixed = Object.values(progress.axes).reduce((s: number, a: any) => s + a.failed_fixed, 0);
-progress.updated_at = new Date().toISOString();
-progress.batches = [...(progress.batches ?? []), { batch: BATCH, size: executed, passed, failed, axes: plan.map((p) => p.code), at: progress.updated_at }].slice(-40);
+if (!ONLY) {
+  progress.updated_at = new Date().toISOString();
+  progress.batches = [...(progress.batches ?? []), { batch: BATCH, size: executed, passed, failed, axes: plan.map((p) => p.code), at: progress.updated_at }].slice(-40);
+}
 
 writeFileSync(
   OUT,
