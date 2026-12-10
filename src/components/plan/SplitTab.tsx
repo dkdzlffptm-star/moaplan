@@ -488,20 +488,14 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
                 const state = settledState(t);
                 const done = state.done;
                 return (
-                  <div key={key} className={`flex items-center gap-1.5 py-2.5 ${done ? 'opacity-60' : ''}`}>
+                  <div key={key} className={`py-2.5 ${done ? 'opacity-60' : ''}`}>
+                  <div className="flex items-center gap-1.5">
                     <Avatar name={t.from_name} index={colorIndex(t.from_id)} size={20} />
                     <span className="max-w-[90px] truncate whitespace-nowrap text-[12.5px] font-semibold text-ink">{t.from_name}</span>
                     <ArrowRight size={12} className="shrink-0 text-ink-faint" />
                     <Avatar name={t.to_name} index={colorIndex(t.to_id)} size={20} />
                     <span className="max-w-[90px] truncate whitespace-nowrap text-[12.5px] font-semibold text-ink">{t.to_name}</span>
-                    <span className="ml-auto flex shrink-0 flex-col items-end whitespace-nowrap">
-                      <span className="text-[12.5px] font-extrabold text-brand">{won(t.amount)}</span>
-                      {state.stale && (
-                        <span className="text-[9.5px] font-bold text-[#C2410C]" data-testid="split-transfer-stale">
-                          {tr('금액이 바뀌었어요 · 다시 확인', 'Amount changed · check again')}
-                        </span>
-                      )}
-                    </span>
+                    <span className="ml-auto shrink-0 whitespace-nowrap text-[12.5px] font-extrabold text-brand">{won(t.amount)}</span>
                     <button
                       type="button"
                       onClick={() => void toggleDone(t.from_id, t.to_id, t.amount)}
@@ -511,8 +505,14 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
                       }`}
                       data-testid="split-transfer-done"
                     >
-                      {done ? tr('송금 완료', 'Sent') : state.stale ? tr('다시 확인', 'Check again') : tr('송금 전', 'Not sent')}
+                      {done ? tr('송금 완료', 'Sent') : state.stale ? tr('다시 확인', 'Recheck') : tr('송금 전', 'Not sent')}
                     </button>
+                  </div>
+                  {state.stale && (
+                    <p className="mt-0.5 pl-6 text-[9.5px] font-bold text-[#C2410C]" data-testid="split-transfer-stale">
+                      {tr('금액이 바뀌었어요 · 다시 확인해 주세요', 'Amount changed · check again')}
+                    </p>
+                  )}
                   </div>
                 );
               })}
