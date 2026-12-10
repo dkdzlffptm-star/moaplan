@@ -20,7 +20,7 @@ import { buildSeed } from '../data/samples';
 import { slugifyAscii, uid } from '../lib/format';
 import { currencyForDestination, rateForCurrency } from '../lib/planCurrency';
 import { rememberFromMeta } from '../data/dynamicDestinations';
-import { todayISO } from '../lib/date';
+import { todayISO, isISODate } from '../lib/date';
 import { normalizePolls, castBallot, freshPollsForCopy } from '../lib/polls';
 import { liveStatusOf, withLiveStatus } from '../lib/liveStatus';
 import { parseMapLinkClient } from '../lib/mapLinks';
@@ -125,72 +125,106 @@ function emptyState(): DemoState {
 
 /** 예전 데모 데이터에 새 필드 기본값을 채운다. */
 function normalizePlan(raw: Plan): Plan {
+  // 백업 복원·구버전 데이터에 원소가 null 이거나 날짜가 빈 일정이 있어도
+  // 화면이 멈추지 않게 기본값을 채운다(없으면 일정 전체를 못 읽어 샘플만 남았다 — v23.14).
+  const row = (raw && typeof raw === 'object' ? raw : {}) as Plan;
+  const start = isISODate(row.start_date) ? row.start_date : todayISO();
+  const end = isISODate(row.end_date) ? row.end_date : start;
   return {
-    ...raw,
-    budget_krw: typeof raw.budget_krw === 'number' ? raw.budget_krw : 0,
-    flights: Array.isArray(raw.flights) ? raw.flights : [],
-    pinned_info: Array.isArray(raw.pinned_info) ? raw.pinned_info : [],
-    polls: normalizePolls(raw as unknown as { polls?: unknown; poll?: unknown }),
-    photos: Array.isArray(raw.photos) ? raw.photos : [],
-    live_status: raw.live_status ?? {},
-    share_guests: Array.isArray(raw.share_guests) ? raw.share_guests : [],
+    ...row,
+    id: typeof row.id === 'string' && row.id ? row.id : uid('plan'),
+    title: typeof row.title === 'string' ? row.title : '내 일정',
+    kind: row.kind === 'daily' || row.kind === 'travel' ? row.kind : 'daily',
+    start_date: start,
+    end_date: end < start ? start : end,
+    destination: typeof row.destination === 'string' ? row.destination : '',
+    memo: typeof row.memo === 'string' ? row.memo : '',
+    budget_krw: typeof row.budget_krw === 'number' ? row.budget_krw : 0,
+    flights: Array.isArray(row.flights) ? row.flights : [],
+    pinned_info: Array.isArray(row.pinned_info) ? row.pinned_info : [],
+    polls: normalizePolls(row as unknown as { polls?: unknown; poll?: unknown }),
+    photos: Array.isArray(row.photos) ? row.photos : [],
+    live_status: row.live_status ?? {},
+    share_guests: Array.isArray(row.share_guests) ? row.share_guests : [],
     split_settled:
-      raw.split_settled && typeof raw.split_settled === 'object' && !Array.isArray(raw.split_settled)
-        ? raw.split_settled
+      row.split_settled && typeof row.split_settled === 'object' && !Array.isArray(row.split_settled)
+        ? row.split_settled
         : {},
-    is_public_template: Boolean(raw.is_public_template),
-    clones_count: Number.isFinite(Number(raw.clones_count)) ? Number(raw.clones_count) : 0,
+    is_public_template: Boolean(row.is_public_template),
+    clones_count: Number.isFinite(Number(row.clones_count)) ? Number(row.clones_count) : 0,
     cover_photo_id:
-      raw.cover_photo_id && (raw.photos ?? []).some((p) => p.id === raw.cover_photo_id) ? raw.cover_photo_id : null,
-    checklist: (raw.checklist ?? []).map((c) => ({ ...c, assignee: c.assignee ?? '공통' })),
+      row.cover_photo_id && (row.photos ?? []).some((p) => p.id === row.cover_photo_id) ? row.cover_photo_id : null,
+    checklist: (Array.isArray(row.checklist) ? row.checklist : [])
+      .filter((c) => c != null)
+      .map((c) => (c && typeof c === 'object' ? { ...c, assignee: c.assignee ?? '공통' } : { id: uid('ck'), text: String(c), done: false, assignee: '공통' })),
   };
 }
 
 function normalizeItem(raw: PlanItem): PlanItem {
+  const row = (raw && typeof raw === 'object' ? raw : {}) as PlanItem;
   return {
-    ...raw,
-    title: raw.title ?? '',
-    memo: raw.memo ?? '',
-    address: raw.address ?? '',
-    lat: typeof raw.lat === 'number' ? raw.lat : null,
-    lng: typeof raw.lng === 'number' ? raw.lng : null,
-    open_hours: raw.open_hours ?? '',
-    closed_day: raw.closed_day ?? '연중무휴',
-    local_address: raw.local_address ?? '',
-    voucher: raw.voucher ?? null,
-    memo_pin: Boolean(raw.memo_pin),
-    flight_id: raw.flight_id ?? null,
-    flight_leg: raw.flight_leg ?? null,
+    ...row,
+    id: typeof row.id === 'string' && row.id ? row.id : uid('item'),
+    day_index: Number.isFinite(Number(row.day_index)) && Number(row.day_index) >= 1 ? Math.round(Number(row.day_index)) : 1,
+    sort_order: Number.isFinite(Number(row.sort_order)) ? Number(row.sort_order) : 0,
+    time: typeof row.time === 'string' ? row.time : '',
+    title: row.title ?? '',
+    memo: row.memo ?? '',
+    address: row.address ?? '',
+    cost: Number.isFinite(Number(row.cost)) ? Number(row.cost) : 0,
+    lat: typeof row.lat === 'number' ? row.lat : null,
+    lng: typeof row.lng === 'number' ? row.lng : null,
+    open_hours: row.open_hours ?? '',
+    closed_day: row.closed_day ?? '연중무휴',
+    local_address: row.local_address ?? '',
+    voucher: row.voucher ?? null,
+    memo_pin: Boolean(row.memo_pin),
+    flight_id: row.flight_id ?? null,
+    flight_leg: row.flight_leg ?? null,
   };
 }
 
 function normalizeExpense(raw: Expense): Expense {
+  const row = (raw && typeof raw === 'object' ? raw : {}) as Expense;
+  const amount = Number(row.amount);
   return {
-    ...raw,
-    category: raw.category ?? 'etc',
-    split_mode: raw.split_mode === 'exact' ? 'exact' : 'equal',
-    exact_amounts: raw.exact_amounts ?? undefined,
-    applied_rate: typeof raw.applied_rate === 'number' ? raw.applied_rate : undefined,
-    original_amount: typeof raw.original_amount === 'number' ? raw.original_amount : undefined,
-    original_currency: raw.original_currency ?? undefined,
+    ...row,
+    id: typeof row.id === 'string' && row.id ? row.id : uid('exp'),
+    payer_id: typeof row.payer_id === 'string' ? row.payer_id : '',
+    title: typeof row.title === 'string' ? row.title : '',
+    // 문자열 금액('12000')은 정산에서 '012000' 으로 이어 붙어 합계를 깨뜨렸다(v23.14).
+    amount: Number.isFinite(amount) ? amount : 0,
+    participant_ids: Array.isArray(row.participant_ids) ? row.participant_ids.filter((id) => typeof id === 'string') : [],
+    category: row.category ?? 'etc',
+    split_mode: row.split_mode === 'exact' ? 'exact' : 'equal',
+    exact_amounts: row.exact_amounts && typeof row.exact_amounts === 'object' ? row.exact_amounts : undefined,
+    applied_rate: typeof row.applied_rate === 'number' ? row.applied_rate : undefined,
+    original_amount: typeof row.original_amount === 'number' ? row.original_amount : undefined,
+    original_currency: row.original_currency ?? undefined,
   };
 }
 
 function normalizeMember(raw: Member): Member {
+  const row = (raw && typeof raw === 'object' ? raw : {}) as Member;
   return {
-    ...raw,
-    role: raw.role === 'owner' || raw.role === 'guide' ? raw.role : 'member',
-    live_status: raw.live_status ?? '준비중',
-    live_updated_at: raw.live_updated_at ?? null,
-    group_tag: raw.group_tag ?? '',
+    ...row,
+    id: typeof row.id === 'string' && row.id ? row.id : uid('member'),
+    plan_id: typeof row.plan_id === 'string' ? row.plan_id : '',
+    name: typeof row.name === 'string' && row.name ? row.name : '참가자',
+    is_me: Boolean(row.is_me),
+    role: row.role === 'owner' || row.role === 'guide' ? row.role : 'member',
+    live_status: row.live_status ?? '준비중',
+    live_updated_at: row.live_updated_at ?? null,
+    group_tag: row.group_tag ?? '',
   };
 }
 
 function normalizeStash(raw: StashItem): StashItem {
+  const row = (raw && typeof raw === 'object' ? raw : {}) as StashItem;
   return {
-    ...raw,
-    lat: typeof raw.lat === 'number' ? raw.lat : null,
-    lng: typeof raw.lng === 'number' ? raw.lng : null,
+    ...row,
+    lat: typeof row.lat === 'number' ? row.lat : null,
+    lng: typeof row.lng === 'number' ? row.lng : null,
   };
 }
 
@@ -208,28 +242,34 @@ function readState(): DemoState {
     return {
       ...emptyState(),
       ...parsed,
-      plans: (parsed.plans ?? []).map(normalizePlan),
-      items: (parsed.items ?? []).map(normalizeItem),
-      members: (parsed.members ?? []).map(normalizeMember),
-      expenses: (parsed.expenses ?? []).map(normalizeExpense),
-      notices: parsed.notices ?? [],
-      noticeChecks: parsed.noticeChecks ?? [],
-      boards: parsed.boards ?? [],
-      stashes: (parsed.stashes ?? []).map(normalizeStash),
-      savedPlaces: (parsed.savedPlaces ?? []).map((place) => ({
-        ...place,
-        memo: place.memo ?? '',
-        address: place.address ?? '',
-        local_address: place.local_address ?? '',
-        region: place.region ?? '',
-        lat: typeof place.lat === 'number' ? place.lat : null,
-        lng: typeof place.lng === 'number' ? place.lng : null,
-      })),
-      templates: (parsed.templates ?? []).map((t) => ({
-        ...t,
-        plan: normalizePlan(t.plan),
-        items: (t.items ?? []).map(normalizeItem),
-      })),
+      plans: (Array.isArray(parsed.plans) ? parsed.plans : []).map(normalizePlan),
+      items: (Array.isArray(parsed.items) ? parsed.items : []).map(normalizeItem),
+      members: (Array.isArray(parsed.members) ? parsed.members : []).map(normalizeMember),
+      expenses: (Array.isArray(parsed.expenses) ? parsed.expenses : []).map(normalizeExpense),
+      invites: (Array.isArray(parsed.invites) ? parsed.invites : []).filter((row) => row && typeof row === 'object'),
+      itemComments: (Array.isArray(parsed.itemComments) ? parsed.itemComments : []).filter((row) => row && typeof row === 'object'),
+      notices: (Array.isArray(parsed.notices) ? parsed.notices : []).filter((row) => row && typeof row === 'object'),
+      noticeChecks: (Array.isArray(parsed.noticeChecks) ? parsed.noticeChecks : []).filter((row) => row && typeof row === 'object'),
+      boards: (Array.isArray(parsed.boards) ? parsed.boards : []).filter((row) => row && typeof row === 'object'),
+      stashes: (Array.isArray(parsed.stashes) ? parsed.stashes : []).map(normalizeStash),
+      savedPlaces: (Array.isArray(parsed.savedPlaces) ? parsed.savedPlaces : [])
+        .filter((place) => place && typeof place === 'object')
+        .map((place) => ({
+          ...place,
+          memo: place.memo ?? '',
+          address: place.address ?? '',
+          local_address: place.local_address ?? '',
+          region: place.region ?? '',
+          lat: typeof place.lat === 'number' ? place.lat : null,
+          lng: typeof place.lng === 'number' ? place.lng : null,
+        })),
+      templates: (Array.isArray(parsed.templates) ? parsed.templates : [])
+        .filter((t) => t && typeof t === 'object')
+        .map((t) => ({
+          ...t,
+          plan: normalizePlan(t.plan),
+          items: (Array.isArray(t.items) ? t.items : []).map(normalizeItem),
+        })),
     } as DemoState;
   } catch {
     return emptyState();

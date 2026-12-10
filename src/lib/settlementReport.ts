@@ -140,7 +140,7 @@ export function buildSettlementReport({
       rate: rateOf(e),
       krw: Number(e.amount) || 0,
       mode: e.split_mode === 'exact' ? '직접 분담' : '균등 N빵',
-      participants: e.participant_ids.map(memberName).join(' · '),
+      participants: (Array.isArray(e.participant_ids) && e.participant_ids.length > 0 ? e.participant_ids : members.map((m) => m.id)).map(memberName).join(' · '),
     }));
 
   return {

@@ -16,10 +16,12 @@ function normalizeBallot(raw: Partial<PollBallot>): PollBallot {
 }
 
 export function normalizePoll(raw: Partial<PlanPoll>, index = 0): PlanPoll {
-  const options = Array.isArray(raw.options) ? raw.options : [];
+  // 부분 손상 백업·구버전 데이터의 null 원소는 빈 투표로 살린다(v23.14).
+  const row = (raw && typeof raw === 'object' ? raw : {}) as Partial<PlanPoll>;
+  const options = Array.isArray(row.options) ? row.options.filter((option) => option && typeof option === 'object') : [];
   return {
-    id: raw.id ?? `poll_${index}_${uid('p')}`,
-    question: raw.question ?? '어디로 갈까요?',
+    id: row.id ?? `poll_${index}_${uid('p')}`,
+    question: row.question ?? '어디로 갈까요?',
     options: options.map((option, optIdx) => ({
       id: option.id ?? `po_${index}_${optIdx}`,
       name: option.name ?? '선택지',
@@ -27,10 +29,10 @@ export function normalizePoll(raw: Partial<PlanPoll>, index = 0): PlanPoll {
       votes: Number.isFinite(Number(option.votes)) ? Math.max(0, Number(option.votes)) : 0,
       cost: Number(option.cost ?? 0),
     })),
-    multi: Boolean(raw.multi),
-    closed: Boolean(raw.closed),
-    ballots: (Array.isArray(raw.ballots) ? raw.ballots : []).map(normalizeBallot),
-    created_at: raw.created_at ?? new Date().toISOString(),
+    multi: Boolean(row.multi),
+    closed: Boolean(row.closed),
+    ballots: (Array.isArray(row.ballots) ? row.ballots : []).filter((ballot) => ballot && typeof ballot === 'object').map(normalizeBallot),
+    created_at: row.created_at ?? new Date().toISOString(),
   };
 }
 

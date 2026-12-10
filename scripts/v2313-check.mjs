@@ -162,7 +162,7 @@ async function main() {
     });
     await wait(page, 600);
     const meBody = await bodyText(page);
-    rec('V 버전', '0.8.13 (v23.13) 표시', /0\.8\.13/.test(meBody) && /v23\.13/.test(meBody), (meBody.match(/0\.8\.\d+ \(v23\.\d+\)/) ?? [''])[0]);
+    rec('V 버전', '현재 버전(0.8.14 · v23.14) 표시', /0\.8\.14/.test(meBody) && /v23\.14/.test(meBody), (meBody.match(/0\.8\.\d+ \(v23\.\d+\)/) ?? [''])[0]);
 
     /* ══ C. EN 코스 퍼가기 ═════════════════════════════════ */
     step = 'C1 EN 퍼가기';

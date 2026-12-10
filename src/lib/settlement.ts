@@ -68,29 +68,33 @@ export function settleExpenses(expenses: Expense[], members: Member[]): Settleme
   let total = 0;
   const memberIds = new Set(members.map((m) => m.id));
   expenses.forEach((e) => {
-    const declared = e.participant_ids.length > 0 ? e.participant_ids : members.map((m) => m.id);
+    // 일부 필드가 빠진 지출(부분 손상 백업·구버전 데이터)은 화면을 죽이지 않고 계산에서 건너뛴다(v23.14).
+    if (!e || typeof e !== 'object') return;
+    const declared = Array.isArray(e.participant_ids) && e.participant_ids.length > 0 ? e.participant_ids : members.map((m) => m.id);
+    const rawAmount = Number(e.amount);
+    const amount = Number.isFinite(rawAmount) ? rawAmount : 0;
     // 정산에서 빠진 참여자(삭제된 멤버)의 몫은 남은 사람이 나눈다.
     // 그대로 두면 share 가 없는 id 에 쌓여 잔액 합이 0이 되지 않고, 아무도 받지 못하는 돈이 생긴다(v22.10).
     const known = declared.filter((id) => memberIds.has(id));
     const participants = [...new Set(known.length > 0 ? known : members.map((m) => m.id))];
-    total += e.amount;
+    total += amount;
     if (memberIds.has(e.payer_id)) {
-      paid[e.payer_id] = (paid[e.payer_id] || 0) + e.amount;
+      paid[e.payer_id] = (paid[e.payer_id] || 0) + amount;
     } else {
       // 결제한 사람이 이미 나갔거나 추방되어 명단에 없다. 그대로 두면 잔액 합이 0이 되지 않아
       // 아무도 받지 못하는 돈이 생기므로, 남은 참여자들이 같은 금액을 함께 낸 것으로 본다(v23.7).
-      const paidSplit = splitAmount(e.amount, participants);
+      const paidSplit = splitAmount(amount, participants);
       Object.entries(paidSplit).forEach(([id, value]) => {
         paid[id] = (paid[id] || 0) + value;
       });
     }
-    if (e.split_mode === 'exact' && e.exact_amounts) {
+    if (e.split_mode === 'exact' && e.exact_amounts && typeof e.exact_amounts === 'object') {
       // 차등·단독 부담: 참여자별로 입력한 금액을 그대로 쓴다.
       const exactEntries = Object.entries(e.exact_amounts).filter(([id]) => memberIds.has(id));
       // 부담 대상이 모두 나갔거나 추방된 지출은 남은 참여자들이 나눠 낸 것으로 본다.
       // 그대로 두면 아무도 부담하지 않은 금액이 결제자 잔액에만 남아, 잔액 합이 0이 되지 않는다(v23.8).
       if (exactEntries.length === 0) {
-        const fallback = splitAmount(e.amount, participants);
+        const fallback = splitAmount(amount, participants);
         Object.entries(fallback).forEach(([id, value]) => {
           share[id] = (share[id] || 0) + value;
         });
@@ -101,7 +105,7 @@ export function settleExpenses(expenses: Expense[], members: Member[]): Settleme
       });
       // 화면이 ±10원 차이를 허용하므로, 합이 총액과 다르면 결제자(없으면 첫 참여자) 몫에서 맞춘다.
       const sum = exactEntries.reduce((acc, [, value]) => acc + (Number(value) || 0), 0);
-      const diff = Math.round(e.amount - sum);
+      const diff = Math.round(amount - sum);
       if (diff !== 0) {
         const target = exactEntries.some(([id]) => id === e.payer_id)
           ? e.payer_id
@@ -110,7 +114,7 @@ export function settleExpenses(expenses: Expense[], members: Member[]): Settleme
       }
       return;
     }
-    const split = splitAmount(e.amount, participants);
+    const split = splitAmount(amount, participants);
     Object.entries(split).forEach(([id, value]) => {
       share[id] = (share[id] || 0) + value;
     });

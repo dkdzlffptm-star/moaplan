@@ -55,7 +55,10 @@ export function isISODate(iso?: string | null): boolean {
 }
 
 export function addDays(iso: string, days: number): string {
-  const d = parseISO(iso);
+  // 날짜가 비었거나 깨진 일정(부분 손상 백업·구버전 데이터)에서 '1900-01-02' 같은
+  // 유령 날짜가 생기지 않도록 오늘을 기준으로 센다(v23.14).
+  const base = isISODate(iso) ? iso : todayISO();
+  const d = parseISO(base);
   d.setDate(d.getDate() + days);
   return toISODate(d);
 }
@@ -67,6 +70,8 @@ export function diffDays(a: string, b: string): number {
 }
 
 export function dayCount(start: string, end: string): number {
+  // 깨진 날짜는 '하루'로 본다 — NaN 일차 탭·'Day NaN' 문구를 만들지 않는다(v23.14).
+  if (!isISODate(start) || !isISODate(end)) return 1;
   return Math.max(1, diffDays(start, end) + 1);
 }
 

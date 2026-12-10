@@ -78,7 +78,7 @@ import { ProModal } from '../ProModal';
 import { db, dataMode } from '../../services/db';
 import { supabase } from '../../services/supabaseClient';
 import { normalizePlan } from '../../services/supabaseBackend';
-import { addDays, dayCount, formatRange, formatShort } from '../../lib/date';
+import { addDays, dayCount, formatRange, formatShort, isISODate } from '../../lib/date';
 import { fetchForecast, forecastForDate, type ForecastInfo } from '../../lib/weather';
 import { holidayLabelOn, holidayShortOn } from '../../data/krHolidays';
 import { useLocalClock } from '../../hooks/useLocalClock';
@@ -428,6 +428,20 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
   useEffect(() => {
     void load();
   }, [load]);
+
+  // 오프라인 사본을 보다가 인터넷이 돌아오면 최신 일정으로 전환한다(v23.14).
+  // (예전에는 연결이 살아나도 사본 화면에 그대로 머물러 편집도, 동기화도 되지 않았다.)
+  useEffect(() => {
+    if (!packView || packView.preview) return;
+    const onOnline = () => {
+      setPackView(null);
+      setNotFound(false);
+      void load();
+      toast.show(tr('인터넷이 연결돼 최신 일정으로 전환했어요.', 'Back online — showing the live plan.'), 'success');
+    };
+    window.addEventListener('online', onOnline);
+    return () => window.removeEventListener('online', onOnline);
+  }, [packView, load, toast, tr]);
 
   // 처음 여는 일정이면 3단계 가이드를 한 번 보여 준다(한 번 닫으면 다시 안 뜨고, ? 버튼으로 재시작).
   useEffect(() => {
@@ -1650,7 +1664,15 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
         preview={packView.preview}
         onClose={() => {
           setPackView(null);
-          if (notFound) onBack();
+          // 오프라인이라 서버의 일정을 아직 읽지 못한 상태에서 사본을 닫으면,
+          // 화면에 그릴 일정이 없어 빈 로딩 화면에 갇혔다(v23.14).
+          if (plan) return;
+          if (typeof navigator === 'undefined' || navigator.onLine) {
+            setNotFound(false);
+            void load();
+          } else {
+            onBack();
+          }
         }}
         onSave={pro ? () => savePackFromView(packView.pack) : undefined}
         onUpgrade={() => openPaywall('여행 패스로 오프라인 팩을 저장하세요')}
@@ -3212,6 +3234,11 @@ function EditPlanSheet({
   const save = async () => {
     if (!title.trim()) {
       toast.show(tr('제목을 입력해 주세요.', 'Enter a title.'), 'error');
+      return;
+    }
+    // 날짜를 지우고 저장하면 '1900-01-02' 같은 유령 날짜가 저장되고 Day 추가가 그것을 따라갔다(v23.14).
+    if (!isISODate(start) || !isISODate(end)) {
+      toast.show(tr('시작일과 종료일을 넣어 주세요.', 'Enter a start and an end date.'), 'error');
       return;
     }
     const nextEnd = end < start ? start : end;
