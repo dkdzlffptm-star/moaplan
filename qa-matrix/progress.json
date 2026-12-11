@@ -1,19 +1,19 @@
 {
- "updated_at": "2026-12-10T19:19:33.261Z",
+ "updated_at": "2026-12-11T02:05:32.984Z",
  "version": "0.8.14 (v23.14)",
  "total": 20072,
- "completed": 13147,
- "passed": 13147,
- "failed_fixed": 0,
+ "completed": 17739,
+ "passed": 17663,
+ "failed_fixed": 129,
  "axes": {
   "A01": {
    "name": "일정 기간·날짜 경계·해 넘김",
    "slug": "schedule-dates",
    "total": 3580,
-   "completed": 1381,
-   "passed": 1381,
+   "completed": 3580,
+   "passed": 3580,
    "failed_fixed": 0,
-   "next_offset": 1381,
+   "next_offset": 3580,
    "batches": [
     {
      "batch": "v23.15-b1",
@@ -42,6 +42,20 @@
      "passed": 482,
      "failed": 0,
      "at": "2026-12-10T19:05:38.413Z"
+    },
+    {
+     "batch": "v23.15-b4",
+     "count": 740,
+     "passed": 740,
+     "failed": 0,
+     "at": "2026-12-11T02:04:36.246Z"
+    },
+    {
+     "batch": "v23.15-b4-a01",
+     "count": 1459,
+     "passed": 1459,
+     "failed": 0,
+     "at": "2026-12-11T02:05:29.745Z"
     }
    ],
    "families": [
@@ -53,10 +67,10 @@
    "name": "타임라인 정렬·시간 미정·시간 위치 삽입",
    "slug": "timeline-order",
    "total": 1470,
-   "completed": 567,
-   "passed": 567,
+   "completed": 870,
+   "passed": 870,
    "failed_fixed": 0,
-   "next_offset": 567,
+   "next_offset": 870,
    "batches": [
     {
      "batch": "v23.15-b1",
@@ -85,6 +99,13 @@
      "passed": 198,
      "failed": 0,
      "at": "2026-12-10T19:05:38.413Z"
+    },
+    {
+     "batch": "v23.15-b4",
+     "count": 303,
+     "passed": 303,
+     "failed": 0,
+     "at": "2026-12-11T02:04:36.246Z"
     }
    ],
    "families": [
@@ -96,10 +117,10 @@
    "name": "장소 검색 문맥·지역 칩·중복 판정",
    "slug": "place-search",
    "total": 1337,
-   "completed": 516,
-   "passed": 516,
+   "completed": 1337,
+   "passed": 1337,
    "failed_fixed": 0,
-   "next_offset": 516,
+   "next_offset": 1337,
    "batches": [
     {
      "batch": "v23.15-b1",
@@ -128,6 +149,20 @@
      "passed": 180,
      "failed": 0,
      "at": "2026-12-10T19:05:38.413Z"
+    },
+    {
+     "batch": "v23.15-b4",
+     "count": 275,
+     "passed": 275,
+     "failed": 0,
+     "at": "2026-12-11T02:04:36.247Z"
+    },
+    {
+     "batch": "v23.15-b4-a03",
+     "count": 546,
+     "passed": 546,
+     "failed": 0,
+     "at": "2026-12-11T02:05:32.984Z"
     }
    ],
    "families": [
@@ -139,10 +174,10 @@
    "name": "지도 제공자·딥링크·국내/해외 판정",
    "slug": "maps",
    "total": 218,
-   "completed": 82,
-   "passed": 82,
+   "completed": 127,
+   "passed": 127,
    "failed_fixed": 22,
-   "next_offset": 82,
+   "next_offset": 127,
    "batches": [
     {
      "batch": "v23.15-b1",
@@ -171,6 +206,13 @@
      "passed": 7,
      "failed": 22,
      "at": "2026-12-10T19:05:38.413Z"
+    },
+    {
+     "batch": "v23.15-b4",
+     "count": 45,
+     "passed": 45,
+     "failed": 0,
+     "at": "2026-12-11T02:04:36.247Z"
     }
    ],
    "families": [
@@ -183,10 +225,10 @@
    "name": "정산·다통화·송금·CSV 리포트",
    "slug": "settlement",
    "total": 6711,
-   "completed": 6249,
-   "passed": 6249,
+   "completed": 6711,
+   "passed": 6711,
    "failed_fixed": 0,
-   "next_offset": 6249,
+   "next_offset": 6711,
    "batches": [
     {
      "batch": "v23.15-b1",
@@ -229,6 +271,20 @@
      "passed": 2000,
      "failed": 0,
      "at": "2026-12-10T19:06:18.686Z"
+    },
+    {
+     "batch": "v23.15-b4",
+     "count": 155,
+     "passed": 155,
+     "failed": 0,
+     "at": "2026-12-11T02:04:36.247Z"
+    },
+    {
+     "batch": "v23.15-b4-axes563",
+     "count": 307,
+     "passed": 307,
+     "failed": 0,
+     "at": "2026-12-11T02:05:02.284Z"
     }
    ],
    "families": [
@@ -246,10 +302,10 @@
    "name": "공유 링크·투표 집계·카톡 요약 마스킹",
    "slug": "share-poll",
    "total": 1962,
-   "completed": 1765,
-   "passed": 1765,
+   "completed": 1962,
+   "passed": 1962,
    "failed_fixed": 9,
-   "next_offset": 1765,
+   "next_offset": 1962,
    "batches": [
     {
      "batch": "v23.15-b1",
@@ -292,6 +348,20 @@
      "passed": 491,
      "failed": 9,
      "at": "2026-12-10T19:06:49.908Z"
+    },
+    {
+     "batch": "v23.15-b4",
+     "count": 66,
+     "passed": 66,
+     "failed": 0,
+     "at": "2026-12-11T02:04:36.247Z"
+    },
+    {
+     "batch": "v23.15-b4-axes563",
+     "count": 131,
+     "passed": 131,
+     "failed": 0,
+     "at": "2026-12-11T02:05:02.284Z"
     }
    ],
    "families": [
@@ -306,10 +376,10 @@
    "name": "백업 검사·복원·오프라인 팩",
    "slug": "backup-offline",
    "total": 1176,
-   "completed": 952,
-   "passed": 952,
-   "failed_fixed": 0,
-   "next_offset": 952,
+   "completed": 1176,
+   "passed": 1101,
+   "failed_fixed": 75,
+   "next_offset": 1176,
    "batches": [
     {
      "batch": "v23.15-b1b-a07",
@@ -345,6 +415,20 @@
      "passed": 450,
      "failed": 0,
      "at": "2026-12-10T19:06:21.395Z"
+    },
+    {
+     "batch": "v23.15-b4",
+     "count": 75,
+     "passed": 75,
+     "failed": 0,
+     "at": "2026-12-11T02:04:36.247Z"
+    },
+    {
+     "batch": "v23.15-b4-axes563",
+     "count": 149,
+     "passed": 74,
+     "failed": 75,
+     "at": "2026-12-11T02:05:02.284Z"
     }
    ],
    "families": [
@@ -357,10 +441,10 @@
    "name": "다국어 문구·입력 경계·연타 잠금",
    "slug": "i18n-input",
    "total": 759,
-   "completed": 291,
-   "passed": 291,
-   "failed_fixed": 0,
-   "next_offset": 291,
+   "completed": 448,
+   "passed": 447,
+   "failed_fixed": 1,
+   "next_offset": 448,
    "batches": [
     {
      "batch": "v23.15-b1",
@@ -389,6 +473,13 @@
      "passed": 102,
      "failed": 0,
      "at": "2026-12-10T19:05:38.413Z"
+    },
+    {
+     "batch": "v23.15-b4",
+     "count": 157,
+     "passed": 156,
+     "failed": 1,
+     "at": "2026-12-11T02:04:36.247Z"
     }
    ],
    "families": [
@@ -486,10 +577,10 @@
    "name": "여행 패스·체험·복원·게이팅",
    "slug": "pro-pass",
    "total": 426,
-   "completed": 163,
-   "passed": 163,
+   "completed": 251,
+   "passed": 251,
    "failed_fixed": 0,
-   "next_offset": 163,
+   "next_offset": 251,
    "batches": [
     {
      "batch": "v23.15-b1",
@@ -518,6 +609,13 @@
      "passed": 57,
      "failed": 0,
      "at": "2026-12-10T19:05:38.414Z"
+    },
+    {
+     "batch": "v23.15-b4",
+     "count": 88,
+     "passed": 88,
+     "failed": 0,
+     "at": "2026-12-11T02:04:36.247Z"
     }
    ],
    "families": [
@@ -530,10 +628,10 @@
    "name": "도시 사전·날씨 준비물·탐색 코스 사본",
    "slug": "city-weather-explore",
    "total": 466,
-   "completed": 179,
-   "passed": 179,
+   "completed": 275,
+   "passed": 275,
    "failed_fixed": 0,
-   "next_offset": 179,
+   "next_offset": 275,
    "batches": [
     {
      "batch": "v23.15-b1",
@@ -562,6 +660,13 @@
      "passed": 63,
      "failed": 0,
      "at": "2026-12-10T19:05:38.414Z"
+    },
+    {
+     "batch": "v23.15-b4",
+     "count": 96,
+     "passed": 96,
+     "failed": 0,
+     "at": "2026-12-11T02:04:36.247Z"
     }
    ],
    "families": [
@@ -750,6 +855,58 @@
    ],
    "at": "2026-12-10T19:06:49.908Z",
    "note": "9건 실패는 라벨만 있는 문장(비밀번호)에 마스킹을 기대한 하네스 오류 — 라벨+숫자 값 기준으로 고친 뒤 9/9 통과"
+  },
+  {
+   "batch": "v23.15-b4",
+   "size": 2000,
+   "passed": 1999,
+   "failed": 1,
+   "axes": [
+    "A01",
+    "A02",
+    "A03",
+    "A04",
+    "A05",
+    "A06",
+    "A07",
+    "A08",
+    "A09",
+    "A11",
+    "A12"
+   ],
+   "at": "2026-12-11T02:04:36.247Z"
+  },
+  {
+   "batch": "v23.15-b4-axes563",
+   "size": 587,
+   "passed": 512,
+   "failed": 75,
+   "axes": [
+    "A05",
+    "A06",
+    "A07"
+   ],
+   "at": "2026-12-11T02:05:02.284Z"
+  },
+  {
+   "batch": "v23.15-b4-a01",
+   "size": 1459,
+   "passed": 1459,
+   "failed": 0,
+   "axes": [
+    "A01"
+   ],
+   "at": "2026-12-11T02:05:29.745Z"
+  },
+  {
+   "batch": "v23.15-b4-a03",
+   "size": 546,
+   "passed": 546,
+   "failed": 0,
+   "axes": [
+    "A03"
+   ],
+   "at": "2026-12-11T02:05:32.984Z"
   }
  ],
  "first_batch": {

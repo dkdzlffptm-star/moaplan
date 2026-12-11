@@ -12,13 +12,15 @@ export function regionFromAddress(address: string): string {
   const parts = (address ?? '').split(/[\s,]+/).filter(Boolean);
   if (parts.length === 0) return '기타';
   // '서울 성동구'처럼 특별시·광역시를 줄여 쓴 주소도 시/도를 알아본다(v23.4).
-  const metro = parts.find((part) => /(특별시|광역시|도)$/.test(part)) ?? parts.find((part) => SHORT_METRO.has(part));
+  // '세종특별자치시'·'제주특별자치도' 처럼 특별자치 명칭도 시/도로 알아본다(v23.15).
+  const metro = parts.find((part) => /(특별시|광역시|특별자치시|특별자치도|도)$/.test(part)) ?? parts.find((part) => SHORT_METRO.has(part));
   const district = parts.find((part) => /(구|군)$/.test(part));
   const city = parts.find((part) => /시$/.test(part));
   const dong = parts.find((part) => /(동|읍|면|리|가)$/.test(part));
 
   // 국내 — '서울 성동구', '부산 해운대구'처럼 시/도 + 구.
-  const shortMetro = metro?.replace(/(특별시|광역시)$/, '') ?? '';
+  // 특별자치시·도는 접미사를 떼어 '세종'·'제주' 로 — '경기도' 같은 도 이름은 그대로 둔다(짧게 줄이면 '경상북' 이 된다).
+  const shortMetro = metro?.replace(/(특별시|광역시|특별자치시|특별자치도)$/, '') ?? '';
   // 짧은 시/도 이름 자체는 '서울'로 둔다(위 replace 는 '특별시'만 떼므로 그대로 남는다).
   if (shortMetro) return district && district !== metro ? `${shortMetro} ${district}` : shortMetro;
   // 해외 — '일본 오사카시 주오구 …'는 도시까지만('오사카'). 지역 칩이 길어지지 않게.

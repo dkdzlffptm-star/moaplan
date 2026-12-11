@@ -110,7 +110,7 @@ function pack(plan: Plan, items: PlanItem[], level = 0): PackedPlan {
     c: plan.currency || 'KRW',
     r: rateForPlan(plan).rate,
     b: plan.budget_krw || 0,
-    fl: (plan.flights ?? []).map((f) => ({
+    fl: (plan.flights ?? []).filter((f) => f && typeof f === 'object').map((f) => ({
       id: f.id,
       code: f.code,
       airline: f.airline,
@@ -126,7 +126,7 @@ function pack(plan: Plan, items: PlanItem[], level = 0): PackedPlan {
       // 예약번호(PNR)는 링크를 받은 누구나 볼 수 있으므로 담지 않는다(v23.0).
       ref: '',
     })),
-    ck: (plan.checklist ?? []).map((c) => ({ t: maskSecretText(c.text ?? ''), d: c.done, a: c.assignee })),
+    ck: (plan.checklist ?? []).filter((c) => c && typeof c === 'object').map((c) => ({ t: maskSecretText(c.text ?? ''), d: c.done, a: c.assignee })),
     // 링크에는 좌표·시간대·나라 이름만 담는다(숙소 비번 같은 민감정보 아님). 길이도 수십 바이트.
     dm: plan.destination_meta
       ? {

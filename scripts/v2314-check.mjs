@@ -5,7 +5,7 @@
  *   node scripts/v2314-check.mjs
  *
  * 이번 회차 축
- *   V. 버전 표시(0.8.14 · v23.14)와 서비스워커 캐시 이름
+ *   V. 버전 표시(0.8.15 · v23.15)와 서비스워커 캐시 이름
  *   A. 손상 백업 복원 거부 — 화면이 죽지 않고, 내 데이터가 그대로 남는다
  *   B. 정상 백업 복원은 그대로 동작(검사 강화의 오탐 없음)
  *   C. 기간을 비우고 저장 — 유령 날짜(1900)로 저장되지 않는다
@@ -173,9 +173,9 @@ async function main() {
     await clickTest(page, 'me-advanced-toggle');
     await wait(page, 400);
     const meBody = await bodyText(page);
-    rec('V 버전', '0.8.14 (v23.14) 표시', /0\.8\.14/.test(meBody) && /v23\.14/.test(meBody), (meBody.match(/0\.8\.\d+ \(v23\.\d+\)/) ?? [''])[0]);
+    rec('V 버전', '0.8.15 (v23.15) 표시', /0\.8\.15/.test(meBody) && /v23\.15/.test(meBody), (meBody.match(/0\.8\.\d+ \(v23\.\d+\)/) ?? [''])[0]);
     const sw = await page.evaluate(async () => (await fetch('/sw.js')).text());
-    rec('V 버전', '서비스워커 캐시 이름 v23.14', /moaplan-v23\.14/.test(sw), (sw.match(/moaplan-v\d+\.\d+/) ?? [''])[0]);
+    rec('V 버전', '서비스워커 캐시 이름 v23.15', /moaplan-v23\.15/.test(sw), (sw.match(/moaplan-v\d+\.\d+/) ?? [''])[0]);
     await context.close();
   }
 

@@ -183,8 +183,11 @@ export function buildOfflinePack(
     timezone: packTz,
     timezoneLabel: `${packCity || plan.destination || '한국'} · ${utcOffsetLabel(packTz)}`,
     days: dayRows,
-    flights: (plan.flights ?? []).map((f) => ({
-      code: f.code,
+    // 손상 데이터에 섞인 null 원소는 버린다(읽는 쪽에서 f.code·c.text 를 쓰면 화면·팩이 죽는다 — v23.15).
+    flights: (plan.flights ?? [])
+      .filter((f) => f && typeof f === 'object')
+      .map((f) => ({
+        code: f.code,
       airline: f.airline,
       leg: f.leg,
       depAirport: f.dep_airport,
@@ -196,8 +199,8 @@ export function buildOfflinePack(
       baggage: f.baggage ?? '',
       ref: f.ref ?? '',
     })),
-    pins: (plan.pinned_info ?? []).map((p) => ({ label: p.label, value: p.value })),
-    checklist: (plan.checklist ?? []).map((c) => ({ text: c.text, done: Boolean(c.done) })),
+    pins: (plan.pinned_info ?? []).filter((p) => p && typeof p === 'object').map((p) => ({ label: p.label, value: p.value })),
+    checklist: (plan.checklist ?? []).filter((c) => c && typeof c === 'object').map((c) => ({ text: c.text, done: Boolean(c.done) })),
     spentKrw,
     // 기간이 줄어 사라진 Day 의 장소는 팩에 담기지 않으므로 개수에서도 빼야 한다(v23.8).
     placeCount: items.filter((i) => i.day_index >= 1 && i.day_index <= days && !(i.memo_pin && (i.lat == null || i.lng == null))).length,

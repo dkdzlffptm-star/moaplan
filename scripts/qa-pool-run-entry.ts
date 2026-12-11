@@ -961,9 +961,17 @@ HANDLERS['pack.signature'] = (c) => {
   const p2 = buildOfflinePack(plan, items, [], [], '나', 'u0');
   const changed = variant === 0 ? items : variant === 1 ? [{ ...items[0], title: '바뀐 제목' }, items[1]] : variant === 2 ? [items[0]] : [{ ...items[0], lat: 35 }, items[1]];
   const p3 = buildOfflinePack(plan, changed as PlanItem[], [], [], '나', 'u0');
+  // 현재 계약: 팩 객체에는 signature 필드가 없다 — offlinePackSignature(pack) 로 계산한다.
+  // 서명 대상은 제목·날짜·목적지·통화·Day 장소(시각·제목·메모·현지어주소·바우처)·핀·항공·준비물이고
+  // **좌표는 일부러 넣지 않는다**(장소 좌표만 옮기는 변경은 '최신'으로 둔다).
+  const sig = (p: ReturnType<typeof buildOfflinePack>) => offlinePackSignature(p as never);
+  const s1 = sig(p1);
+  const s3 = sig(p3);
   const f = new Failures();
-  f.add(p1.signature === p2.signature, '같은 내용 = 같은 서명', { a: p1.signature, b: p2.signature });
-  if (variant !== 0) f.add(p1.signature !== p3.signature, '내용 변경 = 서명 변경', { a: p1.signature, b: p3.signature });
+  f.add(s1.length > 0, '서명 있음', s1.length);
+  f.add(s1 === sig(p2), '같은 내용 = 같은 서명', { a: s1, b: sig(p2) });
+  if (variant === 1 || variant === 2) f.add(s1 !== s3, '항목 변경 = 서명 변경', { a: s1, b: s3 });
+  if (variant === 3) f.add(s1 === s3, '좌표만 변경 = 서명 유지(계약)', { a: s1, b: s3 });
   return { ok: f.ok, detail: f.rows.join(' | ') };
 };
 
@@ -977,7 +985,9 @@ HANDLERS['i18n.key'] = (c) => {
   const f = new Failures();
   f.add(ko !== key || en !== key, '사전에 키 존재', { ko, en });
   f.add(ko !== '' || en !== '', '양쪽 모두 빈 문구 아님', { ko, en });
-  if (lang === 'en' && en) f.add(!/[가-힣]/.test(en), 'EN 에 한글 없음', en);
+  // 언어 이름은 그 언어로 적는 것이 설계(한국어·English 는 양쪽 사전에서 그대로) — 한글 검사에서 제외
+  const endonym = /^me\.languageValue/.test(key);
+  if (lang === 'en' && en && !endonym) f.add(!/[가-힣]/.test(en), 'EN 에 한글 없음', en);
   const ph = (s: string) => (s.match(/\{[a-zA-Z0-9_]+\}/g) ?? []).sort().join(',');
   f.add(ph(ko) === ph(en), 'placeholder 일치', { ko: ph(ko), en: ph(en) });
   return { ok: f.ok, detail: f.rows.join(' | ') };

@@ -147,14 +147,17 @@ function mapMember(row: Record<string, unknown>, meId: string | null): Member {
 
 function normalizePlanRow(row: Record<string, unknown>): Plan {
   const plan = row as unknown as Plan;
+  // 백업 복원·구버전 데이터에 섞인 null 원소는 버린다 — 하나라도 남으면 화면을 그리거나 팩을 만들 때
+  // 예외가 나 화면이 하얘진다(v23.15: pinned_info·flights·checklist 원소).
+  const objects = <T>(list: unknown): T[] => (Array.isArray(list) ? list.filter((x) => x && typeof x === 'object') : []) as T[];
   // 전 세계 검색으로 고른 도시는 좌표·확정 시간대를 일정에 들고 다닌다.
   // 불러올 때 기기 기억(localStorage)에 심어 두면, 목적지 문자열만 보는 기존 코드가 그대로 동작한다.
   if (plan.destination_meta?.city) rememberFromMeta(plan.destination_meta);
   return {
     ...plan,
     budget_krw: typeof plan.budget_krw === 'number' ? plan.budget_krw : 0,
-    flights: Array.isArray(plan.flights) ? plan.flights : [],
-    pinned_info: Array.isArray(plan.pinned_info) ? plan.pinned_info : [],
+    flights: objects<Plan['flights'][number]>(plan.flights),
+    pinned_info: objects<Plan['pinned_info'][number]>(plan.pinned_info),
     polls: normalizePolls(plan as unknown as { polls?: unknown; poll?: unknown }),
     photos: Array.isArray(plan.photos) ? plan.photos : [],
     live_status: plan.live_status ?? {},
@@ -165,7 +168,7 @@ function normalizePlanRow(row: Record<string, unknown>): Plan {
         : {},
     is_public_template: Boolean(plan.is_public_template),
     clones_count: Number(plan.clones_count ?? 0),
-    checklist: (plan.checklist ?? []).map((c) => ({ ...c, assignee: c.assignee ?? '공통' })),
+    checklist: objects<{ id: string; text: string; done: boolean; assignee?: string }>(plan.checklist).map((c) => ({ ...c, assignee: c.assignee ?? '공통' })),
   };
 }
 

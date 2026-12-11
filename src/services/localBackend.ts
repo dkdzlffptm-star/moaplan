@@ -140,8 +140,9 @@ function normalizePlan(raw: Plan): Plan {
     destination: typeof row.destination === 'string' ? row.destination : '',
     memo: typeof row.memo === 'string' ? row.memo : '',
     budget_krw: typeof row.budget_krw === 'number' ? row.budget_krw : 0,
-    flights: Array.isArray(row.flights) ? row.flights : [],
-    pinned_info: Array.isArray(row.pinned_info) ? row.pinned_info : [],
+    // 목록 안의 null·원시값 원소는 버린다 — 그 하나로 화면 전체가 죽는다(v23.15).
+    flights: (Array.isArray(row.flights) ? row.flights : []).filter((f) => f && typeof f === 'object'),
+    pinned_info: (Array.isArray(row.pinned_info) ? row.pinned_info : []).filter((p) => p && typeof p === 'object'),
     polls: normalizePolls(row as unknown as { polls?: unknown; poll?: unknown }),
     photos: Array.isArray(row.photos) ? row.photos : [],
     live_status: row.live_status ?? {},
@@ -156,7 +157,7 @@ function normalizePlan(raw: Plan): Plan {
       row.cover_photo_id && (row.photos ?? []).some((p) => p.id === row.cover_photo_id) ? row.cover_photo_id : null,
     checklist: (Array.isArray(row.checklist) ? row.checklist : [])
       .filter((c) => c != null)
-      .map((c) => (c && typeof c === 'object' ? { ...c, assignee: c.assignee ?? '공통' } : { id: uid('ck'), text: String(c), done: false, assignee: '공통' })),
+      .map((c) => (typeof c === 'object' ? { ...c, assignee: c.assignee ?? '공통' } : { id: uid('ck'), text: String(c), done: false, assignee: '공통' })),
   };
 }
 
