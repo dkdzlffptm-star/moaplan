@@ -3,7 +3,7 @@
  *
  *   npm run verify:v2314:live
  *
- *   L0 접속·게스트 로그인·버전(0.8.14 · v23.14)·서비스워커
+ *   L0 접속·게스트 로그인·버전(0.8.15 · v23.15)·서비스워커
  *   L1 참여자 추방 연쇄 — 실서버 RPC(remove_plan_member) 뒤 지출·참여자·권한(RLS)
  *   L2 투표 — 추방자의 표/득표수, 추방 뒤 투표 RPC 거부
  *   L3 지출 제약 — 0원·음수는 DB 가 거절, 소수 외화는 현지 금액·환율을 함께 보존
@@ -222,13 +222,13 @@ async function main() {
       await wait(pageA, 500);
     }
     const meBody = await body(pageA);
-    rec('L0 버전', '버전 0.8.14 / v23.14 표시', /0\.8\.14/.test(meBody) && /v23\.14/.test(meBody), (meBody.match(/0\.8\.\d+ \(v23\.\d+\)/) ?? [''])[0]);
+    rec('L0 버전', '버전 0.8.15 / v23.15 표시', /0\.8\.15/.test(meBody) && /v23\.15/.test(meBody), (meBody.match(/0\.8\.\d+ \(v23\.\d+\)/) ?? [''])[0]);
     const sw = await pageA.evaluate(async () => {
       const reg = await navigator.serviceWorker?.getRegistration();
       const keys = await caches.keys().catch(() => []);
       return { active: Boolean(reg?.active), keys };
     });
-    rec('L0 버전', 'SW 캐시 v23.14', (sw.keys ?? []).some((k) => String(k).includes('v23.14')), JSON.stringify(sw.keys));
+    rec('L0 버전', 'SW 캐시 v23.15', (sw.keys ?? []).some((k) => String(k).includes('v23.15')), JSON.stringify(sw.keys));
 
     /* L1 — 주최자 A 가 일정·참여자·투표를 만든다 */
     const slug = `v2315-${Math.random().toString(36).slice(2, 8)}`;
