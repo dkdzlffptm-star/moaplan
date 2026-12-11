@@ -75,7 +75,8 @@
     "verify:directions:live": "node scripts/v2316-live-directions.mjs",
     "verify:v2318:live": "node scripts/v2318-live-recommended.mjs",
     "verify:v2320:unit": "node_modules/.bin/esbuild scripts/v2320-unit-entry.ts --bundle --format=esm --platform=node --outfile=qa-results/v2320-unit.mjs --define:import.meta.env='{\"BASE_URL\":\"/\",\"PROD\":false,\"VITE_SUPABASE_URL\":\"\",\"VITE_SUPABASE_ANON_KEY\":\"\",\"VITE_GOOGLE_MAPS_API_KEY\":\"\",\"VITE_KAKAO_MAPS_API_KEY\":\"\",\"VITE_SOCIAL_LOGIN_ENABLED\":\"\"}' && node qa-results/v2320-unit.mjs qa-results/v2320-unit.json",
-    "verify:v2320:real": "node scripts/v2320-real-check.mjs"
+    "verify:v2320:real": "node scripts/v2320-real-check.mjs",
+    "verify:v2320:live": "node scripts/v2320-live-check.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.6.3",
