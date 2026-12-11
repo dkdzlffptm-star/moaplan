@@ -20,6 +20,16 @@ import { preview } from 'vite';
 import { chromium } from 'playwright';
 import path from 'node:path';
 import { mkdir, writeFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+
+// 이 컨테이너의 chromium 은 시스템 라이브러리를 debs sysroot 에서 가져온다.
+// LD_LIBRARY_PATH 를 붙여 두지 않으면 실행 즉시 `libnspr4.so: cannot open shared object file` 로 죽는다.
+{
+  const sysroot = '/workspace/tmp/debs/sysroot/usr/lib/x86_64-linux-gnu';
+  if (existsSync(sysroot) && !String(process.env.LD_LIBRARY_PATH ?? '').includes(sysroot)) {
+    process.env.LD_LIBRARY_PATH = [sysroot, process.env.LD_LIBRARY_PATH].filter(Boolean).join(':');
+  }
+}
 
 const ROOT = process.cwd();
 const PORT = Number(process.env.DIRECTIONS_PORT ?? 4176);
