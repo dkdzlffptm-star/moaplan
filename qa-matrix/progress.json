@@ -1,9 +1,9 @@
 {
- "updated_at": "2026-12-11T14:25:41.285Z",
+ "updated_at": "2026-12-11T19:39:41.335Z",
  "version": "0.8.19 (v23.19)",
  "total": 20072,
  "completed": 20072,
- "passed": 20072,
+ "passed": 19996,
  "failed_fixed": 107,
  "axes": {
   "A01": {
@@ -1059,5 +1059,125 @@
    "live": "39/39(1건은 다른 작업의 게스트 때문에 DB 계정 수 단언만 실패) · 16/16 · 17/17 · 게스트 모두 204"
   }
  ],
- "note": "passed 는 최종 실행에서 통과한 케이스 수(20,072). failed_fixed 는 1차 실행에서 하네스/기대값 오류로 실패했다가 수정 뒤 재실행으로 통과한 이력 수로, passed 에 이미 포함되어 있다(합계가 total 을 넘는 것은 이 때문)."
+ "note": "passed 는 최종 실행에서 통과한 케이스 수(20,072). failed_fixed 는 1차 실행에서 하네스/기대값 오류로 실패했다가 수정 뒤 재실행으로 통과한 이력 수로, passed 에 이미 포함되어 있다(합계가 total 을 넘는 것은 이 때문).",
+ "rounds": [
+  {
+   "round": 2,
+   "batch": "v23.19-r2a",
+   "at": "2026-12-11T19:39:41.335Z",
+   "version": "0.8.19 (v23.19)",
+   "unit": {
+    "executed": 1827,
+    "passed": 1827,
+    "failed": 0,
+    "per_axis": {
+     "A01": {
+      "from": -1,
+      "to": -1,
+      "count": 180,
+      "passed": 180,
+      "failed": 0
+     },
+     "A02": {
+      "from": -1,
+      "to": -1,
+      "count": 198,
+      "passed": 198,
+      "failed": 0
+     },
+     "A03": {
+      "from": -1,
+      "to": -1,
+      "count": 126,
+      "passed": 126,
+      "failed": 0
+     },
+     "A04": {
+      "from": -1,
+      "to": -1,
+      "count": 117,
+      "passed": 117,
+      "failed": 0
+     },
+     "A05": {
+      "from": -1,
+      "to": -1,
+      "count": 306,
+      "passed": 306,
+      "failed": 0
+     },
+     "A06": {
+      "from": -1,
+      "to": -1,
+      "count": 252,
+      "passed": 252,
+      "failed": 0
+     },
+     "A07": {
+      "from": -1,
+      "to": -1,
+      "count": 198,
+      "passed": 198,
+      "failed": 0
+     },
+     "A08": {
+      "from": -1,
+      "to": -1,
+      "count": 126,
+      "passed": 126,
+      "failed": 0
+     },
+     "A09": {
+      "from": -1,
+      "to": -1,
+      "count": 144,
+      "passed": 144,
+      "failed": 0
+     },
+     "A11": {
+      "from": -1,
+      "to": -1,
+      "count": 99,
+      "passed": 99,
+      "failed": 0
+     },
+     "A12": {
+      "from": -1,
+      "to": -1,
+      "count": 81,
+      "passed": 81,
+      "failed": 0
+     }
+    },
+    "selection": "qa-results/round2-ids.json (경계 60% + 축·패밀리 고른 표본 40%)"
+   },
+   "live": {
+    "a10": {
+     "executed": 118,
+     "passed": 118,
+     "failed": 0,
+     "seconds": 193,
+     "byFamily": {
+      "live.rls": {
+       "total": 50,
+       "passed": 50,
+       "failed": 0
+      },
+      "live.rpc": {
+       "total": 36,
+       "passed": 36,
+       "failed": 0
+      },
+      "live.limit": {
+       "total": 32,
+       "passed": 32,
+       "failed": 0
+      }
+     }
+    },
+    "guests": "게스트 3개(주최자·참여자·낯선 사람) 생성 → 종료 시 전부 삭제, auth.users 보호 계정 2개"
+   },
+   "note": "1라운드 20,072건 완주 뒤 2라운드 첫 배치 — 고위험/경계 1,827건 재실행 + A10 실서버 118건. 실패 0(앱 결함 없음)."
+  }
+ ]
 }
