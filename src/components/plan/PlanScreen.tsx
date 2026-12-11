@@ -1145,9 +1145,11 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
 
   const votePoll = (pollId: string, optionIds: string[]) => {
     if (!plan) return;
-    if (!actionLocks.tryEnter(`vote:${pollId}`)) return;
+    // 대상이 사라진 투표(다른 기기에서 삭제·동기화 지연)는 잠그지 않고 끝낸다.
+    // 예전에는 잠근 뒤 `!target` 으로 반환해 `vote:${pollId}` 가 세션 내내 잠긴 채 남았다(그 투표가 다시 보여도 무반응).
     const target = (plan.polls ?? []).find((poll) => poll.id === pollId);
     if (!target) return;
+    if (!actionLocks.tryEnter(`vote:${pollId}`)) return;
     if (target.closed) {
       toast.show(tr('마감된 투표예요. 다시 열린 뒤 투표할 수 있어요.', 'This poll is closed. Vote again after it reopens.'), 'error');
       actionLocks.release(`vote:${pollId}`);

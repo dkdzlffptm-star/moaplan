@@ -89,7 +89,7 @@ import { nearestDestination, guessOverseasDestinationFromItems, distanceKm } fro
 import { restoreEntitlement, getProInfo } from '../src/lib/pro';
 import { parseAmountInput, normalizeAmountText, krwFromLocal, localFromKrw, formatAmount, currencyDecimals } from '../src/lib/quickFx';
 import { currencyForDestination, rateForCurrency } from '../src/lib/planCurrency';
-import { findDestination } from '../src/data/destinations';
+import { findDestination, DESTINATIONS } from '../src/data/destinations';
 import type { Expense, FlightCard, Member, Plan, PlanItem, PlanPoll } from '../src/types';
 
 const ROOT = '/workspace/work/moaplan';
@@ -1014,7 +1014,11 @@ HANDLERS['i18n.driver'] = (c) => {
   f.add(Boolean(DRIVER_LANGS.find((l) => l.code === lang)), '언어 목록 포함', lang);
   if (phrase) {
     const values = Object.values(phrase).filter((v) => typeof v === 'string' && v.trim());
-    f.add(values.length >= 8, '문구 개수', values.length);
+    // 계약: DriverPhrase 는 5개 필드(please·arrival·addressHint·placeLabel·addressLabel).
+    // 8은 언어 수라 문구 개수와 다른 값이었다(하네스 기대 오류).
+    const required = Object.keys(DRIVER_PHRASES.ko as object);
+    f.add(values.length === required.length, '문구 개수', { got: values.length, expect: required.length });
+    f.add(required.every((k) => typeof (phrase as any)[k] === 'string' && (phrase as any)[k].trim()), '필드 누락 없음', required);
     const picked = values[idx % Math.max(1, values.length)] as string;
     f.add(Boolean(picked) && !/undefined/.test(picked), '문구 값', picked);
     if (lang !== 'ko') f.add(!/^[가-힣]/.test(picked.replace(/\{[^}]+\}/g, '')), '한국어 시작 아님', picked);
@@ -1030,7 +1034,10 @@ HANDLERS['slug.gen'] = (c) => {
   f.add(/^[a-z0-9._-]*$/.test(base), 'ASCII 슬러그', base);
   f.add(base.length >= 1 && base.length <= 64, '길이 1~64', base.length);
   f.add(!/\s/.test(base), '공백 없음', base);
-  f.add(slug === slugifyAscii(title, fallback), '같은 입력 같은 결과');
+  // 계약: 슬러그는 `base + '-' + 무작위 4자`(같은 제목의 공유 링크 충돌 방지).
+  // 무작위 접미사는 설계이므로 'base 는 결정적'과 '접미사 모양'을 확인한다.
+  f.add(asciiSlugBase(title, fallback) === base, '같은 입력 같은 base');
+  f.add(new RegExp(`^${base.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}-[a-z0-9]{4,}$`).test(slug), '슬러그 = base + 접미사', slug);
   f.add(slug.length > 0, '빈 슬러그 없음', slug);
   return { ok: f.ok, detail: f.rows.join(' | ') };
 };
@@ -1052,18 +1059,19 @@ HANDLERS['submit.lock'] = async (c) => {
   } else if (mode === 'keyed' || mode === 'two_keys') {
     const lock: any = createKeyedLock();
     let ran = 0;
-    const results = await Promise.all([0, 1, 2].map((i) => Promise.resolve().then(() => {
+    // 앱은 응답을 기다리는 동안 잠금을 유지하고 finally 에서 푼다 — 하네스도 그렇게 재야 한다.
+    // (즉시 풀면 같은 키 3번이 모두 통과해 잠금이 없는 것처럼 보인다.)
+    const results = [0, 1, 2].map((i) => {
       const key = mode === 'two_keys' ? `k${i % 2}` : 'same';
       if (!lock.tryEnter(key)) return false;
       ran += 1;
-      try {
-        return true;
-      } finally {
-        lock.release(key);
-      }
-    })));
+      return true;
+    });
     f.add(ran === (mode === 'two_keys' ? 2 : 1), '키별 잠금 실행 수', ran);
     f.add(results.filter(Boolean).length === ran, '성공 수 = 실행 수');
+    f.add(lock.size === ran, '잠금에 남은 키 수', lock.size);
+    [0, 1, 2].forEach((i) => lock.release(mode === 'two_keys' ? `k${i % 2}` : 'same'));
+    f.add(lock.size === 0, '풀면 잠금 비어 있음', lock.size);
   } else {
     const lock: any = createSubmitLock();
     let attempts = 0;
@@ -1102,7 +1110,10 @@ HANDLERS['input.edge'] = (c) => {
     if (baseMin !== null) f.add(((baseMin + a[1]) % 1440 + 1440) % 1440 === m, '합산 일치', { out, baseMin, add: a[1] });
   } else if (op === 'clipText') {
     const out = clipText(a[0], a[1]);
-    f.add(typeof out === 'string' && out.length <= a[1] + 2, '길이 제한', out.length);
+    // 계약: 글자 수 제한은 '자소(grapheme)' 기준 — 이모지·결합 문자는 여러 UTF-16 단위다.
+    const seg = (globalThis as any).Intl?.Segmenter ? new (globalThis as any).Intl.Segmenter('ko', { granularity: 'grapheme' }) : null;
+    const count = seg ? [...seg.segment(out)].length : [...out].length;
+    f.add(typeof out === 'string' && count <= Math.max(2, a[1]), '길이 제한', { count, limit: a[1] });
     f.add(!out.includes('\uFFFD'), '깨진 문자 없음', out);
   } else {
     const out = wonCompact(a[0]);
@@ -1278,8 +1289,11 @@ HANDLERS['pro.gate'] = (c) => {
   }
   const info = getProInfo();
   const f = new Failures();
-  f.add(info.pro === (daysLeft > 0), '만료 판정', { daysLeft, pro: info.pro, expired: info.expired });
-  if (daysLeft >= 0) f.add(info.expired === (daysLeft <= 0), 'expired 표시', info.expired);
+  // 하네스는 daysLeft 일 + (variant ? +60초 : -60초) 로 종료 시각을 만든다.
+  // daysLeft=0 이면 variant 가 '아직 60초 남음(1)' / '60초 전 만료(0)'를 가르므로 기대도 그 기준으로 세운다.
+  const stillValid = daysLeft > 0 || (daysLeft === 0 && Boolean(variant));
+  f.add(info.pro === stillValid, '만료 판정', { daysLeft, variant, pro: info.pro, expired: info.expired, stillValid });
+  if (daysLeft >= 0) f.add(info.expired === !stillValid, 'expired 표시', info.expired);
   return { ok: f.ok, detail: f.rows.join(' | ') };
 };
 
@@ -1330,18 +1344,23 @@ HANDLERS['packing'] = (c) => {
 
 HANDLERS['destination.guess'] = (c) => {
   const { point, count } = c.params;
+  // 계약: nearestDestination() 은 거리 제한 없이 '가장 가까운' 사전 도시를 돌려주고,
+  // 150km 게이트는 호출부(guessDestinationFromPlace)가 건다. 그래서 '최소 거리'와 '거리 계산'을 확인한다.
   const near1 = nearestDestination(point.lat, point.lng);
   const f = new Failures();
   if (near1) {
-    f.add(near1.km <= 150, '150km 이내만', near1.km);
     f.add(near(distanceKm(point.lat, point.lng, near1.dest.lat, near1.dest.lng), near1.km, 1), '거리 계산 일치', near1.km);
+    f.add(near1.km === Math.min(...DESTINATIONS.map((d) => distanceKm(point.lat, point.lng, d.lat, d.lng))), '가장 가까운 도시', near1.dest.city);
   }
   const items = Array.from({ length: count }, (_, i) => ({ lat: point.lat + i * 0.01, lng: point.lng + i * 0.01, title: `p${i}` }));
   const guess = guessOverseasDestinationFromItems(items as any);
   if (guess) {
     f.add(Number.isFinite(guess.dest.lat) && Number.isFinite(guess.dest.lng), '도시 좌표', guess.dest.city);
-    f.add(typeof guess.km === 'number' && guess.km <= 150, '제안 거리', guess.km);
-    f.add(!isKoreaPoint({ lat: point.lat, lng: point.lng }) || true, '국내 판정');
+    // 제안 거리는 DestinationGuess 에 담기지 않는다 — 제안 근거 장소에서 다시 계산해 150km 게이트를 확인한다.
+    const source = items.find((it) => it.title === guess.placeTitle) ?? items[0];
+    const km = distanceKm(source.lat, source.lng, guess.dest.lat, guess.dest.lng);
+    f.add(km <= 150, '제안 거리', km);
+    f.add(guess.dest.scope === 'overseas', '해외 도시만 제안', guess.dest.city);
   }
   return { ok: f.ok, detail: f.rows.join(' | ') };
 };
