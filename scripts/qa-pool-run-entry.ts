@@ -426,24 +426,23 @@ HANDLERS['map.link'] = (c) => {
         : /(google\.[a-z.]+\/maps|maps\.google\.com|google\.com\/maps)/.test(url);
   f.add(domainOk, '앱 도메인', url?.slice(0, 80));
   const nums = (String(url).match(/-?\d+(\.\d+)?/g) ?? []).map(Number);
-  // v23.16: 네이버 '찾기'는 좌표가 아니라 이름·주소로 검색한다(네이버 지도 `?c=` 는 첫 값을 확대 수준으로
-  // 읽어 중심을 잃는다 — 2026-12-11 실브라우저). 좌표는 이름이 없을 때만 검색어로 넘긴다.
-  const naverPinByName = app === 'naver' && kind !== 'directions' && Boolean((target.name ?? '').trim());
-  if (Number.isFinite(target.lat) && Number.isFinite(target.lng) && !naverPinByName) {
+  const decoded = decodeURIComponent(String(url)).replace(/\+/g, ' ');
+  const rawName = (target.name ?? '').trim();
+  const shownName = mapPlaceName(rawName, '');
+  const hasName = (value: string) => Boolean(value) && decoded.includes(value);
+  // v23.16: 장소명이 있으면 '찾기·길찾기' 모두 **이름으로** 연다(네이버 `?c=` 는 첫 값을 확대 수준으로 읽어 중심을 잃고,
+  // 구글은 좌표만 주면 플러스코드로만 보여 준다 — 2026-12-11 실브라우저). 좌표는 이름이 없을 때만 URL 에 들어간다.
+  if (Number.isFinite(target.lat) && Number.isFinite(target.lng) && !rawName) {
     f.add(nums.some((n) => near(n, target.lat!, 1e-5)), '위도 포함', target.lat);
     f.add(nums.some((n) => near(n, target.lng!, 1e-5)), '경도 포함', target.lng);
   }
-  const decoded = decodeURIComponent(String(url));
-  // 카카오·네이버는 이름을 함께 넘긴다(카카오는 이름에 쉼표·슬래시가 있으면 지도 앱이 주소를 404·도착지 증발로
-  // 처리하므로 `mapPlaceName()` 으로 다듬은 형태와 대조한다).
-  const shownName = mapPlaceName(target.name, '');
-  const nameExpected = app !== 'google' || !Number.isFinite(target.lat) || !Number.isFinite(target.lng);
-  if (nameExpected && shownName) {
-    f.add(decoded.includes(shownName), '이름 포함', shownName);
+  // 카카오·네이버는 이름을 경로 칸에 넣는다 — 쉼표·슬래시는 `mapPlaceName()` 이 공백으로 바꾸므로 두 형태 모두 인정한다.
+  if (rawName && (app !== 'google' || !Number.isFinite(target.lat) || !Number.isFinite(target.lng))) {
+    f.add(hasName(rawName) || hasName(shownName), '이름 포함', rawName);
   }
-  if (kind === 'directions' && app === 'google' && shownName) {
+  if (kind === 'directions' && app === 'google' && rawName) {
     // 구글은 좌표만 넘기면 플러스코드로만 보여 준다 — 장소명이 도착지에 들어가야 한다(v23.16).
-    f.add(decoded.includes(shownName), '구글 도착지에 장소명', shownName);
+    f.add(hasName(rawName) || hasName(shownName), '구글 도착지에 장소명', rawName);
   }
   if (kind === 'directions' && origin) {
     // v23.16: 네이버·카카오도 출발지를 알면 '출발지 → 도착지' 주소를 만든다(웹 지도가 경로를 그리려면 출발지가 필요).

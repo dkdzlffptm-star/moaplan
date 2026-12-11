@@ -1,10 +1,10 @@
 {
- "updated_at": "2026-12-11T04:42:37.879Z",
+ "updated_at": "2026-12-11T05:11:56.996Z",
  "version": "0.8.16 (v23.16)",
  "total": 20072,
  "completed": 17830,
  "passed": 17754,
- "failed_fixed": 129,
+ "failed_fixed": 107,
  "axes": {
   "A01": {
    "name": "일정 기간·날짜 경계·해 넘김",
@@ -176,50 +176,15 @@
    "total": 218,
    "completed": 218,
    "passed": 218,
-   "failed_fixed": 22,
+   "failed_fixed": 0,
    "next_offset": 218,
    "batches": [
     {
-     "batch": "v23.15-b1",
-     "count": 26,
-     "passed": 26,
+     "batch": "v23.15-2026-12-11T05:11",
+     "count": 218,
+     "passed": 218,
      "failed": 0,
-     "at": "2026-12-10T11:50:28.001Z"
-    },
-    {
-     "batch": "v23.15-b1b",
-     "count": 5,
-     "passed": 5,
-     "failed": 0,
-     "at": "2026-12-10T12:04:17.335Z"
-    },
-    {
-     "batch": "v23.15-b2",
-     "count": 22,
-     "passed": 22,
-     "failed": 0,
-     "at": "2026-12-10T13:07:18.965Z"
-    },
-    {
-     "batch": "v23.15-b3",
-     "count": 29,
-     "passed": 7,
-     "failed": 22,
-     "at": "2026-12-10T19:05:38.413Z"
-    },
-    {
-     "batch": "v23.15-b4",
-     "count": 45,
-     "passed": 45,
-     "failed": 0,
-     "at": "2026-12-11T02:04:36.247Z"
-    },
-    {
-     "batch": "v23.15-2026-12-11T04:42",
-     "count": 91,
-     "passed": 91,
-     "failed": 0,
-     "at": "2026-12-11T04:42:29.919Z"
+     "at": "2026-12-11T05:11:56.996Z"
     }
    ],
    "families": [
@@ -928,6 +893,26 @@
     "A04"
    ],
    "at": "2026-12-11T04:42:29.919Z"
+  },
+  {
+   "batch": "v23.15-2026-12-11T05:11",
+   "size": 218,
+   "passed": 210,
+   "failed": 8,
+   "axes": [
+    "A04"
+   ],
+   "at": "2026-12-11T05:11:25.396Z"
+  },
+  {
+   "batch": "v23.15-2026-12-11T05:11",
+   "size": 218,
+   "passed": 218,
+   "failed": 0,
+   "axes": [
+    "A04"
+   ],
+   "at": "2026-12-11T05:11:56.996Z"
   }
  ],
  "first_batch": {
