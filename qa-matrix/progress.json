@@ -1,9 +1,9 @@
 {
- "updated_at": "2026-12-11T05:11:56.996Z",
- "version": "0.8.16 (v23.16)",
+ "updated_at": "2026-12-11T08:35:00.000Z",
+ "version": "0.8.17 (v23.17)",
  "total": 20072,
- "completed": 17830,
- "passed": 17754,
+ "completed": 19107,
+ "passed": 19031,
  "failed_fixed": 107,
  "axes": {
   "A01": {
@@ -67,10 +67,10 @@
    "name": "타임라인 정렬·시간 미정·시간 위치 삽입",
    "slug": "timeline-order",
    "total": 1470,
-   "completed": 870,
-   "passed": 870,
+   "completed": 1470,
+   "passed": 1470,
    "failed_fixed": 0,
-   "next_offset": 870,
+   "next_offset": 1470,
    "batches": [
     {
      "batch": "v23.15-b1",
@@ -106,6 +106,13 @@
      "passed": 303,
      "failed": 0,
      "at": "2026-12-11T02:04:36.246Z"
+    },
+    {
+     "batch": "v23.17-b5-a02",
+     "count": 600,
+     "passed": 600,
+     "failed": 0,
+     "at": "2026-12-11T08:08:31.621Z"
     }
    ],
    "families": [
@@ -413,10 +420,10 @@
    "name": "다국어 문구·입력 경계·연타 잠금",
    "slug": "i18n-input",
    "total": 759,
-   "completed": 448,
-   "passed": 447,
+   "completed": 759,
+   "passed": 758,
    "failed_fixed": 1,
-   "next_offset": 448,
+   "next_offset": 759,
    "batches": [
     {
      "batch": "v23.15-b1",
@@ -452,6 +459,13 @@
      "passed": 156,
      "failed": 1,
      "at": "2026-12-11T02:04:36.247Z"
+    },
+    {
+     "batch": "v23.17-b5-a08",
+     "count": 311,
+     "passed": 311,
+     "failed": 0,
+     "at": "2026-12-11T08:12:23.770Z"
     }
    ],
    "families": [
@@ -549,10 +563,10 @@
    "name": "여행 패스·체험·복원·게이팅",
    "slug": "pro-pass",
    "total": 426,
-   "completed": 251,
-   "passed": 251,
+   "completed": 426,
+   "passed": 426,
    "failed_fixed": 0,
-   "next_offset": 251,
+   "next_offset": 426,
    "batches": [
     {
      "batch": "v23.15-b1",
@@ -588,6 +602,13 @@
      "passed": 88,
      "failed": 0,
      "at": "2026-12-11T02:04:36.247Z"
+    },
+    {
+     "batch": "v23.17-b5-a11",
+     "count": 175,
+     "passed": 175,
+     "failed": 0,
+     "at": "2026-12-11T08:12:26.202Z"
     }
    ],
    "families": [
@@ -600,10 +621,10 @@
    "name": "도시 사전·날씨 준비물·탐색 코스 사본",
    "slug": "city-weather-explore",
    "total": 466,
-   "completed": 275,
-   "passed": 275,
+   "completed": 466,
+   "passed": 466,
    "failed_fixed": 0,
-   "next_offset": 275,
+   "next_offset": 466,
    "batches": [
     {
      "batch": "v23.15-b1",
@@ -639,6 +660,13 @@
      "passed": 96,
      "failed": 0,
      "at": "2026-12-11T02:04:36.247Z"
+    },
+    {
+     "batch": "v23.17-b5-a12",
+     "count": 191,
+     "passed": 191,
+     "failed": 0,
+     "at": "2026-12-11T08:12:26.784Z"
     }
    ],
    "families": [
@@ -913,6 +941,46 @@
     "A04"
    ],
    "at": "2026-12-11T05:11:56.996Z"
+  },
+  {
+   "batch": "v23.17-b5-a02",
+   "size": 600,
+   "passed": 600,
+   "failed": 0,
+   "axes": [
+    "A02"
+   ],
+   "at": "2026-12-11T08:08:31.621Z"
+  },
+  {
+   "batch": "v23.17-b5-a08",
+   "size": 311,
+   "passed": 311,
+   "failed": 0,
+   "axes": [
+    "A08"
+   ],
+   "at": "2026-12-11T08:12:23.770Z"
+  },
+  {
+   "batch": "v23.17-b5-a11",
+   "size": 175,
+   "passed": 175,
+   "failed": 0,
+   "axes": [
+    "A11"
+   ],
+   "at": "2026-12-11T08:12:26.202Z"
+  },
+  {
+   "batch": "v23.17-b5-a12",
+   "size": 191,
+   "passed": 191,
+   "failed": 0,
+   "axes": [
+    "A12"
+   ],
+   "at": "2026-12-11T08:12:26.784Z"
   }
  ],
  "first_batch": {
