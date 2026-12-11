@@ -222,13 +222,13 @@ async function main() {
       await wait(pageA, 500);
     }
     const meBody = await body(pageA);
-    rec('L0 버전', '버전 0.8.17 / v23.17 표시', /0\.8\.17/.test(meBody) && /v23\.17/.test(meBody), (meBody.match(/0\.8\.\d+ \(v23\.\d+\)/) ?? [''])[0]);
+    rec('L0 버전', '버전 0.8.18 / v23.18 표시', /0\.8\.18/.test(meBody) && /v23\.18/.test(meBody), (meBody.match(/0\.8\.\d+ \(v23\.\d+\)/) ?? [''])[0]);
     const sw = await pageA.evaluate(async () => {
       const reg = await navigator.serviceWorker?.getRegistration();
       const keys = await caches.keys().catch(() => []);
       return { active: Boolean(reg?.active), keys };
     });
-    rec('L0 버전', 'SW 캐시 v23.17', (sw.keys ?? []).some((k) => String(k).includes('v23.17')), JSON.stringify(sw.keys));
+    rec('L0 버전', 'SW 캐시 v23.18', (sw.keys ?? []).some((k) => String(k).includes('v23.18')), JSON.stringify(sw.keys));
 
     /* L1 — 주최자 A 가 일정·참여자·투표를 만든다 */
     const slug = `v2315-${Math.random().toString(36).slice(2, 8)}`;
