@@ -30,6 +30,7 @@ import { supabase } from './supabaseClient';
 import type { AuthProvider, Backend, CreatePlanInput, PlanPatch } from './types';
 import { getLang } from '../lib/i18n';
 import { copyNoteLabel, copyReadyItems, copyReadySource, copySourceNote, copySuffix } from '../lib/planCopy';
+import { GUEST_RATE_LIMIT_CODE, isRateLimitStatus } from '../lib/authErrors';
 
 function client() {
   if (!supabase) throw new Error('Supabase 환경변수가 설정되어 있지 않아요.');
@@ -369,7 +370,11 @@ export const supabaseBackend: Backend = {
 
   async signInAsGuest() {
     const { data, error } = await client().auth.signInAnonymously();
-    if (error) throw new Error('익명 로그인이 꺼져 있어요. Supabase 인증 설정에서 Anonymous sign-in을 켜 주세요.');
+    if (error) {
+      // ②-5: 시간당 익명 가입 한도(같은 IP 15회)를 넘기면 429 — 원인을 화면이 알 수 있게 코드로 던진다.
+      if (isRateLimitStatus(error)) throw new Error(GUEST_RATE_LIMIT_CODE);
+      throw new Error('익명 로그인이 꺼져 있어요. Supabase 인증 설정에서 Anonymous sign-in을 켜 주세요.');
+    }
     const uid = data.user?.id;
     if (uid) {
       // 익명 사용자끼리도 일정을 함께 쓰면 서로 구분돼야 하므로 '게스트0000' 이름을 한 번 붙여 준다.

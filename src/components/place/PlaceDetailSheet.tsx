@@ -7,6 +7,7 @@ import { MapOpenRow } from '../map/MapOpenRow';
 import { PlaceFullMap } from '../map/PlaceFullMap';
 import { placePhotoKey } from '../../lib/placePhoto';
 import { regionFromAddress } from '../../lib/region';
+import { isKoreaPoint } from '../../lib/mapScope';
 import { categoryLabel, useTranslate } from '../../lib/i18n';
 import { CATEGORY_META, type ItemCategory } from '../../types';
 
@@ -51,6 +52,8 @@ export function PlaceDetailSheet({
   const tr = useTranslate();
   const [mapOpen, setMapOpen] = useState(false);
   const hasCoords = typeof place?.lat === 'number' && typeof place?.lng === 'number';
+  /** 해외 좌표면 '지도 앱에서 찾기'에서 국내 전용 카카오 탭을 숨긴다(v23.20 ③-3). */
+  const overseas = hasCoords && !isKoreaPoint({ lat: place.lat as number, lng: place.lng as number });
   const thumbs = usePlaceThumbnails(
     open && place
       ? [
@@ -205,6 +208,7 @@ export function PlaceDetailSheet({
             <MapOpenRow
               target={{ title: place.name, address: place.address, lat: place.lat, lng: place.lng }}
               size="sm"
+              overseas={overseas}
               testIdPrefix={`${testIdPrefix}-open`}
             />
           </div>

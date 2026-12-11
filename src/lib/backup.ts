@@ -1,3 +1,5 @@
+import type { Expense, Member, Plan, PlanItem, SavedPlace, StashBoard, StashItem } from '../types';
+
 /**
  * 백업 JSON 복원 검사 (v23.7).
  *
@@ -9,7 +11,38 @@
 export interface BackupValidation {
   ok: boolean;
   entries: [string, string][];
-  error?: 'invalid' | 'empty' | 'bad-state';
+  error?: 'invalid' | 'empty' | 'bad-state' | 'bad-data';
+  /** 서버(클라우드) 데이터 백업 — 계정에 다시 만들 수 있는 일정·보관함·저장 장소 */
+  data?: BackupData;
+}
+
+/** 일정 하나를 되살리는 데 필요한 것 전부. */
+export interface BackupPlanBundle {
+  plan: Plan;
+  items: PlanItem[];
+  members: Member[];
+  expenses: Expense[];
+}
+
+/** 공동보관함 하나와 그 안의 장소. */
+export interface BackupBoardBundle {
+  board: StashBoard;
+  items: StashItem[];
+}
+
+/**
+ * 서버 모드 백업의 본문(v23.20 ①-2).
+ *
+ * 예전 백업은 localStorage 의 `moaplan.*` 키만 담아, 일정이 서버에 있는 사용자는
+ * **일정이 하나도 없는 JSON**(597바이트)을 받았다. 이제 서버에서 읽은 일정·장소·참여자·
+ * 지출·보관함·내 장소를 담고, 복원은 새 일정으로 다시 만든다(기존 데이터는 건드리지 않는다).
+ */
+export interface BackupData {
+  plans: BackupPlanBundle[];
+  boards: BackupBoardBundle[];
+  saved_places: SavedPlace[];
+  /** 내가 주최자가 아니라 함께 쓰는 일정 — 내 백업에 사본으로 만들지 않고 개수만 알린다. */
+  shared_plans_skipped?: number;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -101,17 +134,70 @@ export function isValidBackupStateText(text: string): boolean {
   return true;
 }
 
+function isRenderableBackupBoard(value: unknown): boolean {
+  if (!isRecord(value)) return false;
+  if (!isFilledString(value.id) || typeof value.name !== 'string') return false;
+  if (!isStringList(value.members)) return false;
+  return true;
+}
+
+function isRenderableBackupStash(value: unknown): boolean {
+  if (!isRecord(value)) return false;
+  if (!isFilledString(value.id) || !isFilledString(value.board_id)) return false;
+  if (!isFilledString(value.name)) return false;
+  return true;
+}
+
+function isRenderableBackupSavedPlace(value: unknown): boolean {
+  if (!isRecord(value)) return false;
+  if (!isFilledString(value.id) || !isFilledString(value.name)) return false;
+  return true;
+}
+
+/**
+ * 서버 데이터 백업 본문 검사.
+ * 일정·항목·참여자·지출은 복원 중 화면이 바로 쓰는 값이라 뼈대까지 확인한다(v23.7·v23.14 규칙 그대로).
+ */
+export function isValidBackupData(value: unknown): boolean {
+  if (!isRecord(value)) return false;
+  if (!Array.isArray(value.plans)) return false;
+  for (const bundle of value.plans) {
+    if (!isRecord(bundle)) return false;
+    if (!isRenderableBackupPlan(bundle.plan)) return false;
+    if (!Array.isArray(bundle.items) || !bundle.items.every(isRenderableBackupItem)) return false;
+    if (bundle.members !== undefined && (!Array.isArray(bundle.members) || !bundle.members.every(isRenderableBackupMember))) return false;
+    if (bundle.expenses !== undefined && (!Array.isArray(bundle.expenses) || !bundle.expenses.every(isRenderableBackupExpense))) return false;
+  }
+  if (value.boards !== undefined) {
+    if (!Array.isArray(value.boards)) return false;
+    for (const bundle of value.boards) {
+      if (!isRecord(bundle) || !isRenderableBackupBoard(bundle.board)) return false;
+      if (!Array.isArray(bundle.items) || !bundle.items.every(isRenderableBackupStash)) return false;
+    }
+  }
+  if (value.saved_places !== undefined) {
+    if (!Array.isArray(value.saved_places) || !value.saved_places.every(isRenderableBackupSavedPlace)) return false;
+  }
+  return true;
+}
+
 /**
  * 백업 파일(파싱된 JSON)에서 복원할 항목만 골라 검사한다.
  * 하나라도 이상하면 아무것도 쓰지 않도록 `ok:false` 를 돌려준다.
  */
 export function validateBackupFile(parsed: unknown): BackupValidation {
-  const items = isRecord(parsed) ? parsed.items : null;
-  if (!isRecord(items)) return { ok: false, entries: [], error: 'invalid' };
+  if (!isRecord(parsed)) return { ok: false, entries: [], error: 'invalid' };
+  const items = isRecord(parsed.items) ? parsed.items : {};
   const entries = Object.entries(items).filter(
     ([key, value]) => key.startsWith('moaplan.') && typeof value === 'string',
   ) as [string, string][];
-  if (entries.length === 0) return { ok: false, entries: [], error: 'empty' };
+  let data: BackupData | undefined;
+  if (parsed.data !== undefined) {
+    if (!isValidBackupData(parsed.data)) return { ok: false, entries: [], error: 'bad-data' };
+    data = parsed.data as BackupData;
+  }
+  const hasData = Boolean(data && (data.plans.length > 0 || data.boards.length > 0 || data.saved_places.length > 0));
+  if (entries.length === 0 && !hasData) return { ok: false, entries: [], error: 'empty' };
   try {
     for (const [key, value] of entries) {
       if (key.startsWith('moaplan.demo.state.') && !isValidBackupStateText(value)) {
@@ -125,5 +211,5 @@ export function validateBackupFile(parsed: unknown): BackupValidation {
   } catch {
     return { ok: false, entries: [], error: 'bad-state' };
   }
-  return { ok: true, entries };
+  return { ok: true, entries, data };
 }

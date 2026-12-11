@@ -43,7 +43,14 @@ export function realCoordsOf(item: { lat?: number | null; lng?: number | null })
   return [lat, lng];
 }
 
-/** 좌표가 비어 있는 항목에 목적지 기반 추정 좌표를 채운다. */
+/**
+ * 좌표가 비어 있는 항목에 목적지 기반 추정 좌표를 채운다.
+ *
+ * **지도에 핀을 찍거나 거리·이동시간을 보여 주는 데 쓰지 않는다**(v23.20 ①-1).
+ * 그런 화면은 `realCoordsOf()` 로 실제 저장된 좌표만 쓴다. 이 함수는 (1) Day 의 국내/해외
+ * 판별, (2) 사용자가 요청한 '최단 동선 정렬'의 순서 계산처럼 **화면에 수치로 드러나지 않는**
+ * 내부 계산에만 남겨 둔다.
+ */
 export function coordOf(plan: { destination: string }, item: PlanItem, index: number): [number, number] {
   if (typeof item.lat === 'number' && typeof item.lng === 'number') return [item.lat, item.lng];
   // 목적지(사전 도시·전 세계 검색으로 고른 도시 포함)의 좌표를 기준으로 조금씩 떨어뜨려 둔다.
@@ -59,12 +66,21 @@ export function coordOf(plan: { destination: string }, item: PlanItem, index: nu
   ];
 }
 
-export function dayDistanceKm(plan: { destination: string }, items: PlanItem[]): number {
+/**
+ * 하루 동선의 직선거리 합 — **실제 좌표가 있는 장소만** 잇는다(v23.20 ①-1).
+ *
+ * 예전에는 좌표 없는 장소에 도시 중심 + 인덱스 오프셋(`coordOf`)을 만들어 거리를 셌다.
+ * AI 코스·투표 확정처럼 좌표 없이 담긴 17곳에도 "총 22.6km"가 찍혀 사용자가 실제 동선으로
+ * 믿었다. 이제 좌표 없는 곳은 건너뛰고, 화면은 그 사실을 함께 알린다.
+ */
+export function dayDistanceKm(_plan: { destination: string }, items: PlanItem[]): number {
   let km = 0;
-  for (let i = 0; i < items.length - 1; i += 1) {
-    const a = coordOf(plan, items[i], i);
-    const b = coordOf(plan, items[i + 1], i + 1);
-    km += haversineKm(a[0], a[1], b[0], b[1]);
+  let prev: [number, number] | null = null;
+  for (const item of items) {
+    const coord = realCoordsOf(item);
+    if (!coord) continue;
+    if (prev) km += haversineKm(prev[0], prev[1], coord[0], coord[1]);
+    prev = coord;
   }
   return km;
 }
@@ -82,11 +98,17 @@ export function distanceLabel(km: number): string {
   return en ? `${dist} · ~${Math.max(20, Math.round(km * 1.5))} min drive` : `${dist} · 차량 약 ${Math.max(20, Math.round(km * 1.5))}분`;
 }
 
-/** 최단 동선(그리디) 정렬: 첫 항목을 유지하고 가까운 곳부터 이어 붙인다. */
-export function optimizeRoute(plan: { destination: string }, items: PlanItem[]): PlanItem[] {
-  if (items.length <= 2) return items;
-  const rest = items.map((item, idx) => ({ item, coord: coordOf(plan, item, idx) }));
-  const ordered = [rest.shift()!];
+/**
+ * 최단 동선(그리디) 정렬 — 실제 좌표가 있는 장소끼리만 순서를 바꾼다(v23.20).
+ * 좌표 없는 장소는 원래 자리에 그대로 두어, 위치를 모르는 곳이 동선 계산에 섞이지 않게 한다.
+ */
+export function optimizeRoute(_plan: { destination: string }, items: PlanItem[]): PlanItem[] {
+  const located = items
+    .map((item, idx) => ({ item, idx, coord: realCoordsOf(item) }))
+    .filter((row): row is { item: PlanItem; idx: number; coord: [number, number] } => Boolean(row.coord));
+  if (located.length <= 2) return items;
+  const rest = located.slice(1);
+  const ordered = [located[0]];
   while (rest.length > 0) {
     const last = ordered[ordered.length - 1];
     let best = 0;
@@ -100,7 +122,12 @@ export function optimizeRoute(plan: { destination: string }, items: PlanItem[]):
     });
     ordered.push(rest.splice(best, 1)[0]);
   }
-  return ordered.map((x) => x.item);
+  // 좌표 있는 장소가 있던 자리에만 새 순서를 채워 넣는다.
+  const result = [...items];
+  located.forEach((row, i) => {
+    result[row.idx] = ordered[i].item;
+  });
+  return result;
 }
 
 export function moveBlock(items: PlanItem[], selected: Set<string>, direction: 'up' | 'down' | 'top' | 'bottom'): PlanItem[] {

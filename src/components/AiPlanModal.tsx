@@ -7,6 +7,7 @@ import { db, dataMode } from '../services/db';
 import { generatePlan } from '../services/aiService';
 import { CATEGORY_META, type GeneratedPlan, type Plan, type PlanKind } from '../types';
 import { addDays, dayCount as daySpan, todayISO } from '../lib/date';
+import { resolveItemPlaces } from '../lib/itemPlaceResolve';
 import { won, wonCompact } from '../lib/format';
 import { categoryLabel, useTranslate } from '../lib/i18n';
 
@@ -73,6 +74,8 @@ export function AiPlanModal({
   const [stepIndex, setStepIndex] = useState(0);
   const [result, setResult] = useState<GeneratedPlan | null>(null);
   const [saving, setSaving] = useState(false);
+  /** 좌표·주소를 찾는 동안(최대 20초) — 저장 버튼에 그대로 알린다. */
+  const [locating, setLocating] = useState(false);
   /** 미리보기에서 고른 항목 — key = `${day_index}-${index}` */
   const [selectedKeys, setSelectedKeys] = useState<Set<string>>(() => new Set());
   /** 저장 직후 5초 되돌리기 상태 */
@@ -202,6 +205,22 @@ export function AiPlanModal({
     setSaving(true);
     const createdIds: string[] = [];
     try {
+      // ①-1·②-1: 이름만 있던 AI 코스 장소에 실제 좌표·주소를 붙인다.
+      // 찾는 동안(최대 20초) 버튼이 '지도 위치 찾는 중…' 으로 바뀌고, 못 찾은 곳은 좌표 없이 담는다.
+      const selectedItems = grouped.flatMap(([day, list]) =>
+        list.filter((_, idx) => selectedKeys.has(`${day}-${idx}`)),
+      );
+      setLocating(true);
+      const located = await resolveItemPlaces(
+        selectedItems.map((item) => item.title),
+        {
+          plan: targetPlan ?? { destination: result.destination },
+          destination: result.destination,
+        },
+        { concurrency: 5, budgetMs: 20000 },
+      ).catch(() => ({ found: new Map(), unresolved: selectedItems.map((item) => item.title), timedOut: false }));
+      setLocating(false);
+
       const start = kind === 'travel' ? addDays(todayISO(), 14) : upcomingSaturday();
       const end = addDays(start, Math.max(0, days - 1));
       // 비어 있는 일정을 채우는 경우: 새 일정을 만들지 않고 그 일정에 장소만 담는다.
@@ -222,6 +241,7 @@ export function AiPlanModal({
         for (let idx = 0; idx < list.length; idx += 1) {
           if (!selectedKeys.has(`${day}-${idx}`)) continue;
           const item = list[idx];
+          const geo = located.found.get(item.title.trim());
           const created = await db.addItem(plan.id, {
             day_index: targetPlan ? Math.min(Math.max(1, item.day_index), dayLimit) : item.day_index,
             time: item.time,
@@ -230,12 +250,30 @@ export function AiPlanModal({
             memo: item.memo,
             cost: item.cost,
             is_custom_place: false,
+            // 해석에 성공한 곳만 좌표·주소를 저장한다 — 실패하면 예전처럼 이름만 담는다.
+            lat: geo?.lat ?? null,
+            lng: geo?.lng ?? null,
+            address: geo?.address ?? '',
+            local_address: geo?.localAddress ?? '',
           });
           createdIds.push(created.id);
         }
       }
       onSaved(plan);
       onClose();
+      // 찾지 못한 장소가 있으면 조용히 넘기지 않는다 — 지도·거리에서 빠진 이유를 알려 준다.
+      if (located.unresolved.length > 0) {
+        window.setTimeout(() => {
+          toast.show(
+            tr(
+              `지도 위치를 찾지 못한 ${located.unresolved.length}곳은 좌표 없이 담았어요. 장소를 눌러 지도에서 위치를 지정할 수 있어요.`,
+              `${located.unresolved.length} place${located.unresolved.length === 1 ? '' : 's'} had no map match and were saved without coordinates. Tap a place to set its pin.`,
+            ),
+            'default',
+            { duration: 6000 },
+          );
+        }, 400);
+      }
       if (undoTimer.current !== null) window.clearTimeout(undoTimer.current);
       setUndoState({ ids: createdIds, count: createdIds.length, planId: plan.id });
       undoTimer.current = window.setTimeout(() => {
@@ -246,6 +284,7 @@ export function AiPlanModal({
       toast.show(error instanceof Error ? error.message : tr('일정을 저장하지 못했어요.', "Couldn't save the plan."), 'error');
     } finally {
       setSaving(false);
+      setLocating(false);
     }
   };
 
@@ -278,7 +317,11 @@ export function AiPlanModal({
               onClick={save}
               data-testid="ai-apply"
             >
-              {saving ? tr('저장 중…', 'Saving…') : tr(`선택 ${selectedKeys.size}개 반영`, `Apply ${selectedKeys.size}`)}
+              {locating
+                ? tr('지도 위치 찾는 중…', 'Finding map pins…')
+                : saving
+                  ? tr('저장 중…', 'Saving…')
+                  : tr(`선택 ${selectedKeys.size}개 반영`, `Apply ${selectedKeys.size}`)}
             </button>
           </div>
         ) : (

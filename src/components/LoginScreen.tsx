@@ -3,6 +3,7 @@ import { ArrowRight, Check, Sparkles } from 'lucide-react';
 import { Logo } from './Logo';
 import { LegalModal } from './LegalModal';
 import { useToast } from './ui/Toast';
+import { isGuestRateLimitError } from '../lib/authErrors';
 import { db, dataMode } from '../services/db';
 import { t, setLang, useLang, useTranslate, type Lang } from '../lib/i18n';
 import type { AppUser } from '../types';
@@ -154,7 +155,12 @@ export function LoginScreen({ onLogin }: { onLogin: (user: AppUser) => void }) {
       onLogin(user);
       toast.show(tr('둘러보기 모드로 시작합니다. 언제든 로그인할 수 있어요.', 'Starting in guest mode. You can sign in anytime.'), 'success');
     } catch (error) {
-      toast.show(error instanceof Error ? error.message : t('login.browseFail'), 'error');
+      // ②-5: 익명 가입 한도(429)면 원인·대안을 알려 준다 — 같은 문구만 보여 주지 않는다.
+      toast.show(
+        isGuestRateLimitError(error) ? t('login.browseRateLimit') : error instanceof Error ? error.message : t('login.browseFail'),
+        'error',
+        { duration: isGuestRateLimitError(error) ? 7000 : 2600 },
+      );
     } finally {
       setBusy(null);
     }

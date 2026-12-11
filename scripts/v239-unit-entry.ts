@@ -75,6 +75,7 @@ import { buildOfflinePack, buildOfflinePackHtml, offlinePackSignature } from '..
 import { settleExpenses } from '../src/lib/settlement';
 import { buildSettlementReport, settlementReportCsv } from '../src/lib/settlementReport';
 import { dayCount, dday, formatRange } from '../src/lib/date';
+import { APP_VERSION, BUILD_TAG } from '../src/lib/version';
 import type { Expense, FlightCard, Member, Plan, PlanItem } from '../src/types';
 
 const results: { id: string; chain: string; name: string; ok: boolean; detail?: string }[] = [];
@@ -488,12 +489,12 @@ function o02() {
   const root = process.cwd();
   const sw = readFileSync(path.join(root, 'public/sw.js'), 'utf8');
   const pkg = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8')) as { version: string };
-  eq('O02 SW', 'package.json 버전', pkg.version, '0.8.19');
+  eq('O02 SW', 'package.json 버전', pkg.version, APP_VERSION);
   const version = /const VERSION = '([^']+)'/.exec(sw)?.[1] ?? '';
-  eq('O02 SW', 'SW 캐시 이름', version, 'moaplan-v23.19');
+  eq('O02 SW', 'SW 캐시 이름', version, `moaplan-${BUILD_TAG}`);
   rec('O02 SW', 'SW가 앱 껍데기 프리캐시', /SHELL_INDEX/.test(sw) && /cache\.put\(SHELL/.test(sw), '');
   rec('O02 SW', '옛 캐시 삭제', /keys\.filter\(\(key\) => key !== VERSION\)/.test(sw), '');
-  rec('O02 SW', '캐시 이름이 현재 버전과 일치', version.includes('23.19'), version);
+  rec('O02 SW', '캐시 이름이 현재 버전과 일치', version === `moaplan-${BUILD_TAG}`, version);
   const dist = path.join(root, 'dist');
   if (existsSync(dist)) {
     const distSw = readFileSync(path.join(dist, 'sw.js'), 'utf8');

@@ -32,7 +32,7 @@ const MESSAGES: Record<string, { ko: string; en: string }> = {
   'login.browse': { ko: '로그인 없이 둘러보기', en: 'Try it without signing in' },
   'login.browseLoading': { ko: '모아플랜을 준비하고 있어요', en: 'Getting MoaPlan ready' },
   'login.browseLoadingHint': {
-    ko: '처음 한 번만 몇 초 걸려요. 곷 바로 시작할 수 있어요.',
+    ko: '처음 한 번만 몇 초 걸려요. 곧 바로 시작할 수 있어요.',
     en: 'This takes a few seconds the first time. Almost there.',
   },
   'login.browseHint': {
@@ -64,6 +64,10 @@ const MESSAGES: Record<string, { ko: string; en: string }> = {
   'login.agreeSuffix': { ko: '에 동의하게 됩니다.', en: '.' },
   'login.fail': { ko: '로그인에 실패했어요. 잠시 후 다시 시도해 주세요.', en: "Couldn't sign in. Please try again in a moment." },
   'login.browseFail': { ko: '둘러보기를 시작하지 못했어요.', en: "Couldn't start the tour." },
+  'login.browseRateLimit': {
+    ko: '지금 이 네트워크에서 익명 체험 한도(시간당 15회)를 넘었어요. 약 1시간 뒤 다시 시도하거나 Google 로그인으로 시작해 주세요.',
+    en: 'The anonymous trial limit for this network (15 per hour) is used up. Try again in about an hour, or continue with Google.',
+  },
 
   // 홈
   'home.greetingGuest': { ko: '오늘도 가볍게 모아볼까요?', en: 'What shall we gather today?' },

@@ -1229,6 +1229,7 @@ export function MapPickerSheet({
             <MapOpenRow
               target={{ title: name, address, lat: pick?.lat, lng: pick?.lng }}
               size="sm"
+              overseas={overseas}
               testIdPrefix="map-picker-open"
             />
           )}

@@ -1,5 +1,6 @@
 import { ExternalLink, Navigation } from 'lucide-react';
 import { MAP_APPS, MAP_APP_META, mapAppText, mapAppUrl, type MapApp, type MapTarget } from '../../lib/mapLinks';
+import { isKoreaPoint } from '../../lib/mapScope';
 import { tr } from '../../lib/i18n';
 
 /**
@@ -14,16 +15,23 @@ export function MapOpenRow({
   showLabel = true,
   className = '',
   testIdPrefix = 'map-open',
+  overseas,
 }: {
   target: MapTarget;
   size?: 'sm' | 'md';
   showLabel?: boolean;
   className?: string;
   testIdPrefix?: string;
+  /** 해외 장소면 국내 전용 카카오맵 탭을 숨긴다(v23.20 ③-3). 없으면 좌표로 판단한다. */
+  overseas?: boolean;
 }) {
   const query = [target.title, target.address].filter(Boolean).join(' ').trim();
   const disabled = !query && !(typeof target.lat === 'number' && typeof target.lng === 'number');
   const compact = size === 'sm';
+  const hasCoords = typeof target.lat === 'number' && typeof target.lng === 'number';
+  const abroad = overseas ?? (hasCoords && !isKoreaPoint({ lat: target.lat as number, lng: target.lng as number }));
+  // 카카오맵 JS/SDK 는 대한민국 영토만 지원한다 — 해외에서 탭을 열어 두면 빈 화면이 된다.
+  const apps: MapApp[] = abroad ? MAP_APPS.filter((app) => app !== 'kakao') : MAP_APPS;
 
   return (
     <div className={className} data-testid={`${testIdPrefix}-row`}>
@@ -34,7 +42,7 @@ export function MapOpenRow({
         </p>
       )}
       <div className="flex gap-1.5">
-        {MAP_APPS.map((app) => (
+        {apps.map((app) => (
           <a
             key={app}
             href={disabled ? undefined : mapAppUrl(app, target)}
@@ -61,6 +69,11 @@ export function MapOpenRow({
           </a>
         ))}
       </div>
+      {abroad && (
+        <p className="mt-1 text-[10px] leading-relaxed text-ink-faint" data-testid={`${testIdPrefix}-abroad-note`}>
+          {tr('해외 장소라 카카오맵은 숨겼어요 (카카오맵은 국내만 지원)', 'Kakao Map is hidden for overseas places (it covers Korea only)')}
+        </p>
+      )}
     </div>
   );
 }

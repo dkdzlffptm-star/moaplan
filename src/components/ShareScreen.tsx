@@ -13,6 +13,7 @@ import {
   MapPin,
   Pencil,
   Plane,
+  Printer,
   Share2,
   Sparkles,
   UserPlus,
@@ -33,7 +34,10 @@ import { categoryLabel, getLang, t, useLang, useTranslate } from '../lib/i18n';
 import { destinationCityLabel, isOverseasPlan, localTimeHHMM, offsetDiffLabel, planDestinationLabel, planTimezone } from '../lib/timezone';
 import { formatRate } from '../lib/exchangeRates';
 import { usePlanRate } from '../lib/useLiveRates';
+import { isGuestRateLimitError } from '../lib/authErrors';
 import { LanguageSwitch } from './LoginScreen';
+import { RouteMap } from './plan/RouteMap';
+import { realCoordsOf } from '../lib/geo';
 
 /** 카카오톡 인앱 브라우저인지 — 여기서는 Google OAuth 가 원천 차단된다. */
 function detectKakaoTalk(): boolean {
@@ -65,6 +69,8 @@ export function ShareScreen({
   /** 링크에 실린 일정 코드가 잘려 풀리지 않은 경우(카톡 복사 중 유실 등) */
   const [linkBroken, setLinkBroken] = useState(false);
   const [day, setDay] = useState(1);
+  /** 비로그인 공유 화면에서도 동선 지도를 접고 펼칠 수 있다(v23.20 ②-4). */
+  const [mapOpen, setMapOpen] = useState(true);
   const [liked, setLiked] = useState<Record<string, boolean>>({});
   const [copyOpen, setCopyOpen] = useState(false);
   const [copying, setCopying] = useState(false);
@@ -308,7 +314,9 @@ export function ShareScreen({
       toast.show(tr(`${displayName}님 참여를 확인했어요 · 주최자 약속 라이브에 바로 반영돼요.`, `Confirmed attendance as ${displayName}.`), 'success');
     } catch (error) {
       const raw = error instanceof Error ? error.message : '';
-      const friendly = raw.toLowerCase().includes('nickname already taken')
+      const friendly = isGuestRateLimitError(error)
+        ? t('login.browseRateLimit')
+        : raw.toLowerCase().includes('nickname already taken')
         ? tr('이미 사용 중인 닉네임이에요. 다른 닉네임으로 참여해 주세요.', 'That nickname is already taken. Please pick another.')
         : raw.toLowerCase().includes('handle already taken')
           ? tr('이미 사용 중인 아이디예요. 다른 아이디로 참여해 주세요.', 'That handle is already taken. Please pick another.')
@@ -509,6 +517,19 @@ export function ShareScreen({
           })}
         </div>
 
+        {/* 공유받은 사람도 지도 핀·동선을 볼 수 있게 — 좌표 없는 장소는 지도·거리에서 빠진다. */}
+        {dayItems.length > 0 && (
+          <div className="mt-2" data-testid="share-route-map">
+            <RouteMap
+              plan={plan}
+              items={dayItems}
+              day={day}
+              show={mapOpen}
+              onToggle={() => setMapOpen((prev) => !prev)}
+            />
+          </div>
+        )}
+
         <div className="mt-2 space-y-2">
           {dayItems.length === 0 && (
             <div className="rounded-2xl bg-white/70 px-5 py-10 text-center text-[12.5px] text-ink-mute">{t('share.emptyDay')}</div>
@@ -589,6 +610,15 @@ export function ShareScreen({
                 <Share2 size={12} /> {t('share.ctaCopy')}
               </button>
             )}
+            {/* 비로그인으로 링크를 받은 사람도 일정표를 인쇄·PDF 저장할 수 있다(v23.20 ②-4). */}
+            <button
+              type="button"
+              className="flex items-center gap-1 text-[11.5px] font-semibold text-ink-soft"
+              onClick={() => window.print()}
+              data-testid="share-print"
+            >
+              <Printer size={12} /> {tr('인쇄', 'Print')}
+            </button>
           </div>
         </div>
         {/* 1순위 행동: 닉네임 한 줄 → 바로 참여 (Google 로그인은 보조) */}
@@ -744,7 +774,51 @@ export function ShareScreen({
           )}
         </section>
 
-
+        {/*
+          인쇄(PDF 저장)용 — 화면에서는 숨기고 인쇄에서만 보인다.
+          비로그인으로 링크를 받은 사람도 일정표를 종이/PDF로 가질 수 있다(v23.20 ②-4).
+        */}
+        <section className="print-area hidden print:block" data-testid="share-print-area">
+          <h1 className="text-[20px] font-extrabold text-ink">{maskSecretText(plan.title)}</h1>
+          <p className="mt-1 text-[12px] text-ink-mute">
+            {formatRange(plan.start_date, plan.end_date)}
+            {plan.destination ? ` · ${planDestinationLabel(plan)}` : ''}
+            {' · '}
+            {tr(`장소 ${items.length}곳`, `${items.length} places`)}
+          </p>
+          {plan.memo && <p className="mt-1.5 text-[11px] text-ink-soft">{maskSecretText(plan.memo)}</p>}
+          {Array.from({ length: days }, (_, idx) => idx + 1).map((d) => {
+            const list = items
+              .filter((item) => item.day_index === d)
+              .sort(compareDayItems);
+            const locatedCount = list.filter((item) => realCoordsOf(item)).length;
+            return (
+              <div key={`print-day-${d}`} className="mt-3 break-inside-avoid">
+                <p className="rounded bg-[#F2F4F6] px-2 py-1 text-[11.5px] font-bold text-ink">
+                  Day {d} · {formatShort(addDays(plan.start_date, d - 1))}
+                  {list.length > 0 ? ` · ${tr(`장소 ${list.length}곳`, `${list.length} places`)}` : ''}
+                  {list.length > locatedCount ? tr(` (지도 ${locatedCount}곳)`, ` (${locatedCount} on map)`) : ''}
+                </p>
+                {list.length === 0 ? (
+                  <p className="mt-1 text-[11px] text-ink-faint">{t('share.emptyDay')}</p>
+                ) : (
+                  <div className="mt-1 space-y-0.5">
+                    {list.map((item) => (
+                      <p key={`print-${item.id}`} className="text-[11.5px] text-ink-soft">
+                        <strong className={item.time ? 'tabular-nums' : 'text-ink-faint'}>{timeText(item.time)}</strong>{' '}
+                        {maskSecretText(item.title)}
+                        {item.address ? <span className="text-ink-faint"> · {item.address}</span> : ''}
+                      </p>
+                    ))}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+          <p className="mt-3 border-t border-[#E2E5E9] pt-2 text-[10px] text-ink-faint">
+            {tr('모아플랜 (MoaPlan)', 'MoaPlan')}
+          </p>
+        </section>
       </main>
 
       {/* 하단 고정 단일 CTA — 지도 조작(z-500)·크기 핸들(z-600)보다 위, 시트(z-900)보다 아래(v23.13) */}

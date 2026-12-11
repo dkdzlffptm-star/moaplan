@@ -3,7 +3,7 @@ import { ArrowUpDown } from 'lucide-react';
 import type { Plan, PlanItem } from '../../types';
 import { Sheet } from '../ui/Sheet';
 import { useToast } from '../ui/Toast';
-import { dayDistanceKm, moveBlock, optimizeRoute, swapPosition } from '../../lib/geo';
+import { dayDistanceKm, moveBlock, optimizeRoute, realCoordsOf, swapPosition } from '../../lib/geo';
 import { dayCount } from '../../lib/date';
 import { useTranslate } from '../../lib/i18n';
 import { compareDayItems, timeText } from '../../lib/itemOrder';
@@ -80,6 +80,18 @@ export function BulkReorderSheet({
   const optimize = () => {
     if (dayItems.length <= 2) {
       toast.show(tr('최단 동선 정렬은 3곳 이상일 때 효과가 있어요.', 'Shortest-route sorting works best with 3 or more places.'));
+      return;
+    }
+    // 좌표가 없는 장소는 동선을 계산할 수 없다 — 거짓 km 를 만들지 않고 먼저 알린다(v23.20).
+    const locatedCount = dayItems.filter((item) => realCoordsOf(item)).length;
+    if (locatedCount < 3) {
+      toast.show(
+        tr(
+          '지도 위치(좌표)가 있는 장소가 3곳 이상이어야 최단 동선을 계산할 수 있어요. 장소를 눌러 지도 위치를 먼저 지정해 주세요.',
+          'Shortest-route sorting needs map coordinates for at least 3 places. Tap a place to set its map pin first.',
+        ),
+        'error',
+      );
       return;
     }
     const before = dayDistanceKm(plan, dayItems);

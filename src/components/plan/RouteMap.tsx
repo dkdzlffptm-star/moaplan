@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
 import { ChevronDown, ChevronUp, Hand, Lock, Map as MapIcon, Plus } from 'lucide-react';
 import type { Plan, PlanItem } from '../../types';
-import { coordOf, dayDistanceKm, distanceLabel, haversineKm } from '../../lib/geo';
+import { dayDistanceKm, distanceLabel, haversineKm, realCoordsOf } from '../../lib/geo';
+import { destinationCenter } from '../../data/destinations';
 import { MapView } from '../map/MapView';
 import { MapResizeHandle, useMapHeight } from '../map/MapResizeHandle';
 import { MapProviderSwitch } from '../map/MapProviderSwitch';
@@ -32,7 +33,7 @@ export function RouteMap({
   onToggle: () => void;
   onAddPlace?: () => void;
 }) {
-  const lang = useLang();
+  useLang();
   const canSwitchMap = googleMapsAvailable() || kakaoMapsAvailable();
   /** 기기에 저장된 지도 선택 — 실제로 그려진 지도(activeMap)와 다르면 폴백 안내를 띄운다. */
   const [storedChoice] = useMapChoice();
@@ -43,41 +44,69 @@ export function RouteMap({
    */
   const overseas = useMemo(() => dayMapOverseas(plan, items), [plan, items]);
   const [activeMap, setActiveMap] = useState<MapChoice | null>(null);
+  /** 좌표가 실제로 저장된 장소만 — 지도 핀·동선·거리는 이 목록으로만 만든다(v23.20 ①-1). */
+  const located = useMemo(
+    () =>
+      items
+        .map((item, idx) => ({ item, idx, coord: realCoordsOf(item) }))
+        .filter((row): row is { item: PlanItem; idx: number; coord: [number, number] } => Boolean(row.coord)),
+    [items],
+  );
+  const missingCount = items.length - located.length;
   const totalKm = useMemo(() => dayDistanceKm(plan, items), [plan, items]);
   const [locked, setLocked] = useState(true);
   /** 손가락·마우스로 조절한 지도 높이 — 기기에 저장돼 다음에도 그대로다. */
   const [mapHeight, setMapHeight, resetMapHeight] = useMapHeight('moaplan.mapHeight.route', 226);
 
   const { markers, route, offMap } = useMemo(() => {
-    if (items.length === 0) {
+    if (located.length === 0) {
       return { markers: [] as MapMarker[], route: [] as { lat: number; lng: number }[], offMap: [] as { idx: number; km: number }[] };
     }
-    const coords = items.map((item, idx) => coordOf(plan, item, idx));
-    const midLat = [...coords].map((c) => c[0]).sort((a, b) => a - b)[Math.floor(coords.length / 2)];
-    const midLng = [...coords].map((c) => c[1]).sort((a, b) => a - b)[Math.floor(coords.length / 2)];
-    const rows = coords.map((c, idx) => ({ idx, lat: c[0], lng: c[1], km: haversineKm(midLat, midLng, c[0], c[1]) }));
+    const coords = located.map((row) => row.coord);
+    const midLat = coords.map((c) => c[0]).sort((a, b) => a - b)[Math.floor(coords.length / 2)];
+    const midLng = coords.map((c) => c[1]).sort((a, b) => a - b)[Math.floor(coords.length / 2)];
+    const rows = located.map((row) => ({
+      ...row,
+      km: haversineKm(midLat, midLng, row.coord[0], row.coord[1]),
+    }));
     const visible = rows.filter((row) => row.km <= 30);
     const keep = visible.length >= 2 ? visible : rows;
     return {
       markers: keep.map((row) => {
-        const item = items[row.idx];
+        const item = row.item;
         const memoPin = Boolean(item.memo_pin);
         return {
           id: item.id,
-          lat: row.lat,
-          lng: row.lng,
+          lat: row.coord[0],
+          lng: row.coord[1],
           // 메모 핀은 번호 대신 📝 로 표시해 '장소'와 구분한다.
           ...(memoPin ? { label: '📝', tone: 'memo' as const } : { index: row.idx + 1, tone: 'brand' as const }),
           title: item.title,
           sub: `${timeText(item.time)} · ${item.memo || item.address || trText('메모 없음', 'No note')}`,
         };
       }),
-      route: keep.map((row) => ({ lat: row.lat, lng: row.lng })),
-      offMap: rows.filter((row) => row.km > 30),
+      route: keep.map((row) => ({ lat: row.coord[0], lng: row.coord[1] })),
+      offMap: rows.filter((row) => row.km > 30).map((row) => ({ idx: row.idx, km: row.km })),
     };
-  }, [plan, items, lang]);
+  }, [located]);
 
-  const center = markers[0] ?? { lat: 37.5444, lng: 127.0557 };
+  // 좌표가 하나도 없으면 목적지 중심(사전·전 세계 검색 도시)으로 지역 지도만 보여 준다.
+  const destCenter = useMemo(() => destinationCenter(plan.destination), [plan.destination]);
+  const center = located[0]?.coord
+    ? { lat: located[0].coord[0], lng: located[0].coord[1] }
+    : destCenter
+      ? { lat: destCenter.lat, lng: destCenter.lng }
+      : { lat: 37.5444, lng: 127.0557 };
+  /** 실제 좌표가 있는 장소를 순서대로 이은 구간 — 좌표 없는 곳은 구간에서 빠진다. */
+  const segments = useMemo(() => {
+    const rows: { from: number; to: number; km: number }[] = [];
+    for (let i = 0; i < located.length - 1; i += 1) {
+      const a = located[i];
+      const b = located[i + 1];
+      rows.push({ from: a.idx + 1, to: b.idx + 1, km: haversineKm(a.coord[0], a.coord[1], b.coord[0], b.coord[1]) });
+    }
+    return rows;
+  }, [located]);
 
   return (
     <div className="card overflow-hidden">
@@ -88,8 +117,8 @@ export function RouteMap({
             {trText('Day {n} 이동 동선 지도', 'Day {n} route map', { n: day })}
           </span>
           <span className="shrink-0 rounded-full bg-brand-50 px-2 py-0.5 text-[10.5px] font-bold text-brand">
-            {markers.length < 2
-              ? trText(`장소 ${markers.length}곳`, markers.length === 1 ? '1 place' : `${markers.length} places`)
+            {located.length < 2
+              ? trText(`지도에 ${located.length}곳`, located.length === 1 ? '1 on map' : `${located.length} on map`)
               : `${trText('총', 'Total')} ${totalKm < 1 ? `${Math.round(totalKm * 1000)}m` : `${totalKm.toFixed(1)}km`}`}
           </span>
         </div>
@@ -177,6 +206,11 @@ export function RouteMap({
           />
           <p className="border-t border-[#F2F4F6] px-3 py-1.5 text-[10px] text-ink-faint">
             {trText('번호 핀을 누르면 장소 정보가 보여요 · 📝는 메모 핀 · 거리는 직선거리 예상치예요', 'Tap a numbered pin for details · 📝 marks a memo pin · distances are straight-line estimates')}
+            {missingCount > 0 &&
+              trText(
+                ` · 좌표가 없는 ${missingCount}곳은 지도·거리에서 빠져 있어요(장소를 눌러 지도 위치를 지정할 수 있어요)`,
+                ` · ${missingCount} place${missingCount === 1 ? '' : 's'} without coordinates are left out of the map and distances (tap a place to set its map pin)`,
+              )}
             {canSwitchMap && !overseas
               ? trText(
                   ' · 기본 지도는 OpenStreetMap, 구글맵·카카오맵은 각 서비스 기준이에요',
@@ -202,18 +236,16 @@ export function RouteMap({
         </div>
       )}
 
-      {show && items.length > 1 && (
+      {show && segments.length > 0 && (
         <div className="flex flex-wrap gap-1 border-t border-[#F2F4F6] px-3 py-2">
-          {items.slice(0, -1).map((item, idx) => {
-            const a = coordOf(plan, item, idx);
-            const b = coordOf(plan, items[idx + 1], idx + 1);
-            const km = haversineKm(a[0], a[1], b[0], b[1]);
-            return (
-              <span key={item.id} className="rounded-full bg-brand-50/70 px-2 py-0.5 text-[10px] font-semibold text-brand-700">
-                {idx + 1}→{idx + 2} {distanceLabel(km)}
-              </span>
-            );
-          })}
+          {segments.map((seg) => (
+            <span
+              key={`${seg.from}-${seg.to}`}
+              className="rounded-full bg-brand-50/70 px-2 py-0.5 text-[10px] font-semibold text-brand-700"
+            >
+              {seg.from}→{seg.to} {distanceLabel(seg.km)}
+            </span>
+          ))}
         </div>
       )}
     </div>

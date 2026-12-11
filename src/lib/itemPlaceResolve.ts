@@ -1,0 +1,221 @@
+import type { Plan, PlanItem } from '../types';
+import { searchKakaoContextual } from './geocode';
+import { searchOverseasPlaces, type OverseasHit } from './overseasSearch';
+import { resolvePlaceSearchContext } from './placeSearchContext';
+import { resolvePlaceQuery } from './placeResolve';
+import { haversineKm } from './geo';
+
+/** 검색 중심에서 너무 먼 결과는 다른 동네·다른 도시의 동명 장소다 — 핀을 찍지 않는다. */
+const MAX_DOMESTIC_KM = 100;
+const MAX_OVERSEAS_KM = 150;
+
+/**
+ * 이름만 있는 장소(AI 코스·투표 확정·플랜B 교체)에 **실제 좌표·주소**를 붙인다(v23.20 ②-1·②-3).
+ *
+ * 장소 추가 화면이 쓰는 파이프라인을 그대로 쓴다:
+ *   국내 → 카카오 키워드 검색(도로명 주소·상호명)
+ *   해외 → Photon·Nominatim·Wikidata + (한국어 이름이면) Gemini 이름 변환(resolve-place-query)
+ *
+ * 좌표는 절대 AI가 주지 않는다 — AI는 '난바 파크스 쇼핑몰'을 'Namba Parks'로 바꿔 줄 뿐이고,
+ * 좌표는 지도 소스가 확정한다. 찾지 못하면 null 을 돌려주고 호출한 쪽이 정직하게 안내한다.
+ */
+export interface ResolvedItemPlace {
+  lat: number;
+  lng: number;
+  address: string;
+  localAddress: string;
+  /** 지도 소스가 돌려준 장소 이름 — 원래 이름과 크게 다르면 화면에 참고로 보여 줄 수 있다. */
+  name: string;
+  source: 'kakao' | 'photon' | 'osm' | 'wikidata' | 'curated';
+}
+
+export interface ResolveItemPlaceOptions {
+  /** 일정 (목적지·전 세계 검색 도시 좌표) */
+  plan: Pick<Plan, 'destination'> & { destination_meta?: Plan['destination_meta'] };
+  /** 그날의 다른 장소들 — 검색 중심(동선)으로 쓴다. */
+  dayItems?: PlanItem[] | null;
+  dayNumber?: number;
+  /** 일정 목적지 대신 이 이름을 기준으로 찾을 때(AI 코스가 새로 고른 여행지) */
+  destination?: string;
+  /** 이미 확인한 검색은 다시 하지 않는다 */
+  signal?: AbortSignal;
+}
+
+function clean(value: string | undefined | null): string {
+  return (value ?? '').trim();
+}
+
+const normalize = (value: string) => value.toLowerCase().replace(/[\s'’"·,.\-()\[\]{}]/g, '');
+const hasHangul = (value: string) => /[가-힣]/.test(value);
+
+/**
+ * 이름만 보고 '아무 데나' 핀을 찍지 않기 위한 확인.
+ *
+ * AI 코스에는 '호텔 체크인', '부산역 도착' 같은 **행동**이 섞여 있고, 플랜B 규칙 기반 대체안은
+ * '오사카 실내 복합문화공간 · 전시관'처럼 **일반명사**다. 이런 이름으로 검색하면 지도 소스가
+ * 엉뚱한 식당·카페를 1건 돌려주고, 예전처럼 그 자리에 핀을 찍으면 또 '가짜 위치'가 된다.
+ * 그래서 검색어의 고유 토큰(지명·상호)이 결과 이름에 실제로 들어 있을 때만 인정한다.
+ */
+const GENERIC_TOKENS = new Set([
+  '호텔', '체크인', '체크아웃', '공항', '도착', '출발', '점심', '저녁', '아침', '식사', '투어', '시장',
+  '카페', '맛집', '쇼핑', '산책', '전망', '관광', '여행', '역', '버스', '기차', '숙소', '브런치', '라멘',
+  '스시', '초밥', '맥주', '바', '클럽', '쇼', '공연', '박물관', '미술관', '공원', '해변', '해수욕장',
+  '전시', '전시관', '관람', '입장', '이동', '리조트', '몰', '마트', '편의점', '약국', '병원', '은행',
+  '환전', '휴식', '자유시간', '일정', '코스', '근처', '주변', '현지', '맛있는', '유명한', '추천',
+]);
+
+function meaningfulTokens(query: string): string[] {
+  return query
+    .replace(/[^\uAC00-\uD7A3a-zA-Z0-9\s]/g, ' ')
+    .split(/\s+/)
+    .map((token) => token.trim())
+    .filter((token) => token.length >= 2 && !GENERIC_TOKENS.has(token));
+}
+
+/** 국내 결과: 검색어의 고유 토큰이 결과 이름에 들어 있어야 한다. 고유 토큰이 없으면 인정하지 않는다. */
+function nearCenter(hit: { lat: number; lng: number }, center: { lat: number; lng: number } | undefined, maxKm: number): boolean {
+  if (!center) return true;
+  return haversineKm(center.lat, center.lng, hit.lat, hit.lng) <= maxKm;
+}
+
+function confidentDomestic(query: string, name: string): boolean {
+  const tokens = meaningfulTokens(query);
+  if (tokens.length === 0) return false;
+  const hit = normalize(name);
+  if (!hit) return false;
+  return tokens.some((token) => hit.includes(normalize(token)));
+}
+
+/** 결과 이름이 '성', 'bar' 처럼 일반명사 하나뿐이면 그 장소라고 확신할 수 없다. */
+const GENERIC_NAMES = new Set([
+  '역', '성', '산', '강', '섬', '몰', '바', '공원', '시장', '호텔', '카페', '식당', '해변', '거리', '마트',
+  'station', 'park', 'market', 'hotel', 'cafe', 'bar', 'spa', 'mall', 'street', 'road', 'beach', 'tower',
+  'museum', 'gallery', 'restaurant', 'shop', 'store', 'temple', 'shrine', 'castle', 'bridge',
+]);
+
+/** 해외 결과: 검색어·번역 후보(현지어/영문/별칭) 중 하나가 결과 이름과 맞아야 한다. */
+function confidentOverseas(query: string, name: string, accepted: string[]): boolean {
+  const hit = normalize(name);
+  if (!hit) return false;
+  // 짧은 이름('성', 'bar')은 긴 검색어에 포함되기만 해도 통과해 엉뚱한 핀이 된다.
+  if (hit.length < (hasHangul(hit) ? 2 : 4)) return false;
+  if (GENERIC_NAMES.has(hit)) return false;
+  const forms = [query, ...accepted].map(normalize).filter((form) => form.length >= (hasHangul(form) ? 2 : 4));
+  return forms.some((form) => hit.includes(form) || form.includes(hit));
+}
+
+export async function resolveItemPlace(
+  name: string,
+  options: ResolveItemPlaceOptions,
+): Promise<ResolvedItemPlace | null> {
+  const query = clean(name);
+  if (query.length < 2) return null;
+  const destination = clean(options.destination) || clean(options.plan.destination);
+  const context = resolvePlaceSearchContext({
+    destination,
+    destinationMeta: options.plan.destination_meta ?? null,
+    dayItems: options.dayItems ?? [],
+    dayNumber: options.dayNumber ?? 1,
+  });
+  const center = context.center ? { lat: context.center.lat, lng: context.center.lng } : undefined;
+
+  // 국내(또는 목적지 미정) — 카카오 키워드 검색이 상호명·도로명 주소를 가장 정확히 준다.
+  if (context.scope !== 'overseas') {
+    const kakao = await searchKakaoContextual(query, { center }).catch(() => []);
+    const hit = kakao.find((row) => confidentDomestic(query, row.name) && nearCenter(row, center, MAX_DOMESTIC_KM));
+    if (hit && Number.isFinite(hit.lat) && Number.isFinite(hit.lng)) {
+      return {
+        lat: hit.lat,
+        lng: hit.lng,
+        address: clean(hit.address),
+        localAddress: '',
+        name: clean(hit.name) || query,
+        source: 'kakao',
+      };
+    }
+  }
+
+  // 해외 — 한국어 이름은 먼저 현지어·영문명 후보를 받아 두고, 결과 이름이 그 후보와 맞을 때만 인정한다.
+  let accepted: string[] = [];
+  if (hasHangul(query)) {
+    const candidates = await resolvePlaceQuery(query, destination).catch(() => []);
+    accepted = candidates.flatMap((candidate) => [candidate.local_name, candidate.en_name, ...candidate.aliases]).filter(Boolean);
+  }
+  const found = await searchOverseasPlaces({
+    query,
+    center,
+    destination,
+    countryCode: context.countryCode,
+    signal: options.signal,
+  }).catch(() => []);
+  // 국내 일정에서 OSM 폴백을 쓸 때도 '다른 도시의 동명 장소'는 받지 않는다.
+  const maxKm = context.scope === 'overseas' ? MAX_OVERSEAS_KM : MAX_DOMESTIC_KM;
+  const match = (found as OverseasHit[]).find(
+    (hit) =>
+      Number.isFinite(hit.lat) &&
+      Number.isFinite(hit.lng) &&
+      nearCenter(hit, center, maxKm) &&
+      confidentOverseas(query, hit.name, accepted),
+  );
+  if (match) {
+    const address = clean('address' in match ? match.address : '');
+    return {
+      lat: match.lat,
+      lng: match.lng,
+      address,
+      localAddress: address,
+      name: clean(match.name) || query,
+      source: match.source,
+    };
+  }
+  return null;
+}
+
+export interface BatchResolveResult {
+  found: Map<string, ResolvedItemPlace>;
+  /** 시간 안에 끝내지 못했거나 찾지 못한 이름 */
+  unresolved: string[];
+  /** 전체 시간 예산을 넘겨 남은 이름은 시도하지 않았다 */
+  timedOut: boolean;
+}
+
+/**
+ * 여러 장소를 한 번에 찾는다 — AI 코스 17곳처럼 많을 때 화면이 멈춘 것처럼 보이지 않게
+ * 동시 5개·전체 20초 예산으로 제한한다. 예산을 넘긴 이름은 좌표 없이 저장하고 화면이 알린다.
+ */
+export async function resolveItemPlaces(
+  names: string[],
+  options: ResolveItemPlaceOptions,
+  opts: { concurrency?: number; budgetMs?: number } = {},
+): Promise<BatchResolveResult> {
+  const unique = [...new Set(names.map((name) => clean(name)).filter((name) => name.length >= 2))];
+  const found = new Map<string, ResolvedItemPlace>();
+  const unresolved: string[] = [];
+  if (unique.length === 0) return { found, unresolved, timedOut: false };
+  const concurrency = Math.max(1, Math.min(6, opts.concurrency ?? 4));
+  const budgetMs = Math.max(2000, opts.budgetMs ?? 15000);
+  const deadline = Date.now() + budgetMs;
+  let timedOut = false;
+  let cursor = 0;
+
+  const worker = async () => {
+    while (cursor < unique.length) {
+      const name = unique[cursor];
+      cursor += 1;
+      if (Date.now() >= deadline) {
+        timedOut = true;
+        unresolved.push(name);
+        continue;
+      }
+      try {
+        const hit = await resolveItemPlace(name, options);
+        if (hit) found.set(name, hit);
+        else unresolved.push(name);
+      } catch {
+        unresolved.push(name);
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(concurrency, unique.length) }, () => worker()));
+  return { found, unresolved, timedOut };
+}

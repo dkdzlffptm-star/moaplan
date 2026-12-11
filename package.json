@@ -1,7 +1,7 @@
 {
   "name": "moaplan",
   "private": true,
-  "version": "0.8.19",
+  "version": "0.8.20",
   "type": "module",
   "description": "모아플랜 - 일상과 여행 일정을 한곳에 모아 관리하는 모바일 퍼스트 플래너",
   "scripts": {
@@ -73,7 +73,9 @@
     "verify:directions": "node scripts/verify-directions.mjs",
     "verify:v2316": "node scripts/verify-directions.mjs",
     "verify:directions:live": "node scripts/v2316-live-directions.mjs",
-    "verify:v2318:live": "node scripts/v2318-live-recommended.mjs"
+    "verify:v2318:live": "node scripts/v2318-live-recommended.mjs",
+    "verify:v2320:unit": "node_modules/.bin/esbuild scripts/v2320-unit-entry.ts --bundle --format=esm --platform=node --outfile=qa-results/v2320-unit.mjs --define:import.meta.env='{\"BASE_URL\":\"/\",\"PROD\":false,\"VITE_SUPABASE_URL\":\"\",\"VITE_SUPABASE_ANON_KEY\":\"\",\"VITE_GOOGLE_MAPS_API_KEY\":\"\",\"VITE_KAKAO_MAPS_API_KEY\":\"\",\"VITE_SOCIAL_LOGIN_ENABLED\":\"\"}' && node qa-results/v2320-unit.mjs qa-results/v2320-unit.json",
+    "verify:v2320:real": "node scripts/v2320-real-check.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.6.3",

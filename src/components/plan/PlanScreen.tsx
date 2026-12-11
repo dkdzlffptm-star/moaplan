@@ -69,7 +69,7 @@ import {
   shouldSuggestDestination,
   type DestinationGuess,
 } from '../../lib/destinationGuess';
-import { searchOsm } from '../../lib/geocode';
+import { resolveItemPlace } from '../../lib/itemPlaceResolve';
 import { Sheet } from '../ui/Sheet';
 import { Modal } from '../ui/Modal';
 import { Switch } from '../ui/Controls';
@@ -1204,6 +1204,9 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
       return;
     }
     const targetDay = Math.min(Math.max(1, pick.day), Math.max(1, dayCount(plan.start_date, plan.end_date)));
+    // ②-1: 투표로 고른 장소도 이름만 담지 않는다 — 지도에서 찾은 실제 좌표·주소를 함께 저장한다.
+    const dayItems = items.filter((item) => item.day_index === targetDay);
+    const geo = await resolveItemPlace(chosen.name, { plan, dayItems, dayNumber: targetDay }).catch(() => null);
     await db.addItem(plan.id, {
       day_index: targetDay,
       time: pick.time || '18:30',
@@ -1211,6 +1214,10 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
       category: chosen.category || 'food',
       memo: `투표 1위(${chosen.votes}표)로 확정됨`,
       cost: chosen.cost || 0,
+      lat: geo?.lat ?? null,
+      lng: geo?.lng ?? null,
+      address: geo?.address ?? '',
+      local_address: geo?.localAddress ?? '',
     });
     await db.updatePlan(plan.id, {
       polls: (plan.polls ?? []).map((row) => (row.id === pollId ? { ...row, closed: true } : row)),
@@ -1237,7 +1244,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
   };
 
   const replaceWithPlanB = async (option: { placeName: string; category: PlanItem['category']; memo: string; cost: number }) => {
-    if (!planBItem) return;
+    if (!planBItem || !plan) return;
     const target = planBItem;
     const previous = {
       title: target.title,
@@ -1252,15 +1259,12 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
       is_custom_place: target.is_custom_place ?? false,
     };
     // 새 장소의 좌표를 찾지 못하면 예전 장소 좌표를 그대로 두지 않는다(지도·길찾기가 엉뚱한 곳을 가리킴).
-    let geo: { lat: number; lng: number; address: string } | null = null;
+    // ②-3: 예전에는 한글 이름을 Photon에 그대로 넣어 해외에서 0건이었다 — 장소 추가와 같은
+    // 파이프라인(현지어 이름 변환 → Photon/Nominatim)으로 실제 좌표·현지 주소를 받는다.
+    let geo: { lat: number; lng: number; address: string; localAddress: string } | null = null;
     try {
-      const center =
-        typeof target.lat === 'number' && typeof target.lng === 'number'
-          ? { lat: target.lat, lng: target.lng }
-          : undefined;
-      const rows = await searchOsm(option.placeName, center);
-      const hit = rows[0];
-      if (hit) geo = { lat: hit.lat, lng: hit.lng, address: hit.address };
+      const dayItems = items.filter((item) => item.day_index === target.day_index);
+      geo = await resolveItemPlace(option.placeName, { plan, dayItems, dayNumber: target.day_index });
     } catch {
       /* 오프라인이면 좌표 없이 진행한다 */
     }
@@ -1272,7 +1276,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
       lat: geo?.lat ?? null,
       lng: geo?.lng ?? null,
       address: geo?.address ?? '',
-      local_address: '',
+      local_address: geo?.localAddress ?? '',
       is_custom_place: !geo,
     });
     setPlanBItem(null);

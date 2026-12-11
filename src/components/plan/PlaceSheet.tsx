@@ -799,6 +799,7 @@ export function PlaceSheet({
               className="mt-2"
               size="sm"
               target={{ title: query.trim() }}
+              overseas={overseas}
               testIdPrefix="place-search-map"
             />
           )}
@@ -1206,6 +1207,7 @@ export function PlaceSheet({
 
           <MapOpenRow
             target={{ title, address, lat: coords?.lat ?? item?.lat, lng: coords?.lng ?? item?.lng }}
+            overseas={overseas}
             testIdPrefix="place-map"
           />
 
@@ -1366,10 +1368,13 @@ function DriverScreen({
   const local = localAddress.trim();
   const plain = address.trim();
   const lines = [phrase.please, place, local || plain, `${phrase.arrival} ${time}`].filter(Boolean);
+  // ②-6: 좌표만 넘기면 구글맵이 플러스코드만 보여 줘 기사가 목적지 이름을 알 수 없었다.
+  // 장소명·현지어 주소를 함께 넘겨 목적지 이름이 뜨게 하고, 둘 다 없을 때만 좌표를 쓴다.
   const mapQuery =
-    typeof coords.lat === 'number' && typeof coords.lng === 'number'
+    [title.trim(), local || plain].filter(Boolean).join(', ') ||
+    (typeof coords.lat === 'number' && typeof coords.lng === 'number'
       ? `${coords.lat},${coords.lng}`
-      : local || plain || place;
+      : place);
   const mapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(mapQuery)}&travelmode=driving`;
   // 글자 높이가 큰 태국어·베트남어 성조가 잘리지 않도록 언어별로 넉넉한 줄 간격을 준다.
   // 태국어·베트남어 성조와 일본어·중국어 문장부호가 잘리지 않도록 넉넉한 줄 간격을 준다.

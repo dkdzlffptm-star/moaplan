@@ -34,7 +34,9 @@ import { ProfileSetupModal } from './ProfileSetupModal';
 import { useToast } from './ui/Toast';
 import { db, dataMode, modeLabel } from '../services/db';
 import { getProInfo, setPro, usePro } from '../lib/pro';
-import { validateBackupFile } from '../lib/backup';
+import { validateBackupFile, type BackupData, type BackupBoardBundle, type BackupPlanBundle } from '../lib/backup';
+import { restoreBackupData, sortItemsForBackup } from '../lib/backupRestore';
+import { APP_VERSION, APP_VERSION_LABEL } from '../lib/version';
 import { clearOfflinePacksForUser } from '../lib/offlinePack';
 import { formatShort, localISODate, todayISO } from '../lib/date';
 import { getThemeMode, setThemeMode, type ThemeMode } from '../lib/theme';
@@ -77,8 +79,15 @@ export function SettingsScreen({
   const [faqOpen, setFaqOpen] = useState(false);
   const [businessOpen, setBusinessOpen] = useState(false);
   const backupRef = useRef<HTMLInputElement | null>(null);
-  /** 다른 사람/다른 계정의 백업 — 바로 덮어쓰지 않고 한 번 확인한다. */
-  const [otherBackup, setOtherBackup] = useState<{ entries: [string, string][]; name: string; handle: string } | null>(null);
+  /** 백업 만들기·복원 중 — 버튼을 다시 눌러 중복 실행하지 않게 */
+  const [backupBusy, setBackupBusy] = useState<'export' | 'restore' | null>(null);
+  /** 다른 사람/다른 계정의 백업 — 바로 복원하지 않고 한 번 확인한다. */
+  const [otherBackup, setOtherBackup] = useState<{
+    entries: [string, string][];
+    data?: BackupData;
+    name: string;
+    handle: string;
+  } | null>(null);
   const [theme, setTheme] = useState<ThemeMode>(getThemeMode);
   const [guestWarnOpen, setGuestWarnOpen] = useState(true);
   /** 백업·저장소·버전은 '고급' 안으로 접어 둔다. */
@@ -159,19 +168,59 @@ export function SettingsScreen({
     }
   };
 
-  /** 데모 저장소(localStorage)에 있는 일정·사진을 JSON 한 파일로 내려받는다. */
-  const exportBackup = () => {
+  /**
+   * 일정·장소·참여자·지출·보관함·내 장소를 JSON 한 파일로 내려받는다(v23.20 ①-2).
+   *
+   * 예전에는 localStorage 의 `moaplan.*` 키만 담았다. 서버 모드에서는 일정이 Supabase에 있어
+   * 파일에 일정이 **하나도** 들어가지 않았고, `version` 도 '0.8.9' 로 굳어 있었다.
+   * 이제 서버에서 읽은 실제 데이터를 `data` 에 담고, 기기 설정 문자열은 `items` 에 함께 둔다.
+   */
+  const exportBackup = async () => {
+    if (backupBusy) return;
+    setBackupBusy('export');
     try {
       const items: Record<string, string> = {};
       for (let i = 0; i < localStorage.length; i += 1) {
         const key = localStorage.key(i);
         if (key && key.startsWith('moaplan.')) items[key] = localStorage.getItem(key) ?? '';
       }
+
+      // 내가 주최자인 일정만 담는다 — 함께 쓰는 남의 일정을 내 계정 사본으로 만들지 않는다.
+      const plans = (await db.listPlans()).filter((plan) => !plan.is_preview);
+      const owned = plans.filter((plan) => plan.owner_id === user.id);
+      const planBundles: BackupPlanBundle[] = [];
+      for (const plan of owned) {
+        const [planItems, members, expenses] = await Promise.all([
+          db.listItems(plan.id),
+          db.listMembers(plan.id).catch(() => []),
+          db.listExpenses(plan.id).catch(() => []),
+        ]);
+        planBundles.push({ plan, items: sortItemsForBackup(planItems), members, expenses });
+      }
+
+      const boards = await db.listBoards().catch(() => []);
+      const boardBundles: BackupBoardBundle[] = [];
+      for (const board of boards.filter((row) => row.owner_id === user.id)) {
+        const stashItems = await db.listStashes(board.id).catch(() => []);
+        boardBundles.push({ board, items: stashItems });
+      }
+      const savedPlaces = await db.listSavedPlaces().catch(() => []);
+
+      const data: BackupData = {
+        plans: planBundles,
+        boards: boardBundles,
+        saved_places: savedPlaces,
+        shared_plans_skipped: plans.length - owned.length,
+      };
       const payload = {
         app: 'moaplan',
-        version: '0.8.9',
+        // 화면에 보이는 앱 버전과 같은 값 — 예전엔 '0.8.9' 로 굳어 있었다.
+        version: APP_VERSION,
         exported_at: new Date().toISOString(),
+        mode: dataMode,
+        user: { id: user.id, name: user.name, handle: user.handle ?? '' },
         items,
+        data,
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
@@ -182,15 +231,23 @@ export function SettingsScreen({
       link.click();
       link.remove();
       URL.revokeObjectURL(url);
+      const itemCount = planBundles.reduce((sum, bundle) => sum + bundle.items.length, 0);
       toast.show(
         tr(
-          '일정 백업 파일을 저장했어요. 브라우저 캐시를 지우기 전에 보관해 두세요.',
-          'Backup file saved. Keep it before clearing your browser data.',
+          `일정 ${planBundles.length}개 · 장소 ${itemCount}곳 · 보관함 ${boardBundles.length}개를 백업했어요.`,
+          `Backed up ${planBundles.length} plans, ${itemCount} places and ${boardBundles.length} boards.`,
         ),
         'success',
       );
-    } catch {
-      toast.show(tr('백업 파일을 만들지 못했어요.', "Couldn't create the backup file."), 'error');
+    } catch (error) {
+      toast.show(
+        error instanceof Error
+          ? error.message
+          : tr('백업 파일을 만들지 못했어요.', "Couldn't create the backup file."),
+        'error',
+      );
+    } finally {
+      setBackupBusy(null);
     }
   };
 
@@ -199,58 +256,134 @@ export function SettingsScreen({
    * 다른 앱 파일이나 깨진 파일로 기존 데이터를 덮어써 앱이 하얗게 죽는 일이 없도록,
    * **쓰기 전에 전부 검사**하고 하나라도 이상하면 아무것도 바꾸지 않는다.
    */
-  /** 검사를 마친 백업 항목을 실제로 적용한다. */
-  const applyBackup = (entries: [string, string][]) => {
-    // 기존 값은 되돌릴 수 있게 잠시 들고 있는다.
-    const previous = new Map<string, string | null>();
+  /** 검사를 마친 백업을 실제로 되살린다. 서버 데이터는 '새 일정'으로 만들고, 옛 백업은 저장소 값을 쓴다. */
+  const applyRestore = async (entries: [string, string][], data?: BackupData) => {
+    if (backupBusy) return;
+    setBackupBusy('restore');
     try {
-      entries.forEach(([key]) => previous.set(key, localStorage.getItem(key)));
-      entries.forEach(([key, value]) => localStorage.setItem(key, value));
-      toast.show(t('me.restored', { n: entries.length }), 'success');
-      window.setTimeout(() => window.location.reload(), 700);
-    } catch {
-      previous.forEach((value, key) => {
-        try {
-          if (value === null) localStorage.removeItem(key);
-          else localStorage.setItem(key, value);
-        } catch {
-          /* 되돌리기 실패는 무시 */
+      const dataHasContent = Boolean(
+        data &&
+          ((data.plans?.length ?? 0) > 0 || (data.boards?.length ?? 0) > 0 || (data.saved_places?.length ?? 0) > 0),
+      );
+      if (data && dataHasContent) {
+        const summary = await restoreBackupData(data);
+        const parts = [
+          summary.plans > 0 ? tr(`일정 ${summary.plans}개`, `${summary.plans} plans`) : '',
+          summary.items > 0 ? tr(`장소 ${summary.items}곳`, `${summary.items} places`) : '',
+          summary.expenses > 0 ? tr(`지출 ${summary.expenses}건`, `${summary.expenses} expenses`) : '',
+          summary.boards > 0 ? tr(`보관함 ${summary.boards}개`, `${summary.boards} boards`) : '',
+          summary.places > 0 ? tr(`내 장소 ${summary.places}곳`, `${summary.places} saved places`) : '',
+        ].filter(Boolean);
+        if (parts.length === 0 && summary.failed.length === 0) {
+          toast.show(tr('백업에 복원할 일정이 없어요.', 'This backup has nothing to restore.'), 'error');
+          return;
         }
-      });
-      toast.show(t('me.restoreFailed'), 'error');
+        if (summary.failed.length > 0) {
+          toast.show(
+            tr(
+              `${parts.join(' · ') || '일부'} 복원했어요. ${summary.failed.length}개는 복원하지 못했어요: ${summary.failed.slice(0, 3).join(', ')}`,
+              `Restored ${parts.join(' · ') || 'some items'}. ${summary.failed.length} could not be restored: ${summary.failed.slice(0, 3).join(', ')}`,
+            ),
+            'error',
+            { duration: 7000 },
+          );
+        } else {
+          toast.show(
+            tr(
+              `${parts.join(' · ')}을(를) 새 일정으로 복원했어요.`,
+              `Restored ${parts.join(' · ')} as new plans.`,
+            ),
+            'success',
+            { duration: 5200 },
+          );
+        }
+        window.setTimeout(() => window.location.reload(), 1400);
+        return;
+      }
+
+      // 0.8.19 이전 백업(기기 저장소 문자열만) — 데모 기기에서만 그대로 되살릴 수 있다.
+      if (entries.length === 0) {
+        toast.show(tr('백업에 복원할 일정이 없어요.', 'This backup has nothing to restore.'), 'error');
+        return;
+      }
+      if (dataMode === 'supabase') {
+        toast.show(
+          tr(
+            '예전 백업이라 서버 일정이 들어 있지 않아요. 지금 버전에서 백업 파일을 다시 받아 주세요.',
+            'This older backup has no server plans. Please save a fresh backup with the current version.',
+          ),
+          'error',
+          { duration: 6000 },
+        );
+        return;
+      }
+      const previous = new Map<string, string | null>();
+      try {
+        entries.forEach(([key]) => previous.set(key, localStorage.getItem(key)));
+        entries.forEach(([key, value]) => localStorage.setItem(key, value));
+        toast.show(t('me.restored', { n: entries.length }), 'success');
+        window.setTimeout(() => window.location.reload(), 700);
+      } catch {
+        // 기존 값은 되돌릴 수 있게 잠시 들고 있는다.
+        previous.forEach((value, key) => {
+          try {
+            if (value === null) localStorage.removeItem(key);
+            else localStorage.setItem(key, value);
+          } catch {
+            /* 되돌리기 실패는 무시 */
+          }
+        });
+        toast.show(t('me.restoreFailed'), 'error');
+      }
+    } catch (error) {
+      toast.show(
+        error instanceof Error ? error.message : t('me.restoreInvalid'),
+        'error',
+      );
+    } finally {
+      setBackupBusy(null);
     }
   };
 
   const restoreBackup = async (file?: File) => {
     if (!file) return;
     let entries: [string, string][] = [];
+    let data: BackupData | undefined;
+    let fileUser: { id?: string; name?: string; handle?: string } | null = null;
     try {
       const parsed = JSON.parse(await file.text()) as unknown;
-      // 일정의 날짜·항목까지 검사한다 — 깨진 파일로 덮어쓰면 새로고침 뒤 앱이 죽을 수 있다(v23.7).
+      // 일정의 날짜·항목까지 검사한다 — 깨진 파일로 복원하면 화면이 죽을 수 있다(v23.7).
       const checked = validateBackupFile(parsed);
       if (!checked.ok) throw new Error(checked.error ?? 'invalid');
       entries = checked.entries;
+      data = checked.data;
+      // 새 형식은 백업을 만든 계정을 함께 적는다 — 다른 사람 파일이면 한 번 확인한다.
+      const parsedUser = (parsed as { user?: { id?: unknown; name?: unknown; handle?: unknown } }).user;
+      if (parsedUser && typeof parsedUser.id === 'string') {
+        fileUser = {
+          id: parsedUser.id,
+          name: typeof parsedUser.name === 'string' ? parsedUser.name : '',
+          handle: typeof parsedUser.handle === 'string' ? parsedUser.handle : '',
+        };
+      }
+      if (!fileUser) {
+        const raw = entries.find(([key]) => key === 'moaplan.demo.session.v1')?.[1];
+        fileUser = raw ? (JSON.parse(raw) as { id?: string; name?: string; handle?: string }) : null;
+      }
     } catch {
       toast.show(t('me.restoreInvalid'), 'error');
       return;
     }
-    // 다른 계정의 백업이면 내 프로필·일정을 덮어쓰기 전에 한 번 확인한다.
-    let backupUser: { id?: string; name?: string; handle?: string } | null = null;
-    try {
-      const raw = entries.find(([key]) => key === 'moaplan.demo.session.v1')?.[1];
-      backupUser = raw ? (JSON.parse(raw) as { id?: string; name?: string; handle?: string }) : null;
-    } catch {
-      backupUser = null;
-    }
-    if (backupUser?.id && backupUser.id !== user.id) {
+    if (fileUser?.id && fileUser.id !== user.id) {
       setOtherBackup({
         entries,
-        name: backupUser.name?.trim() || '다른 사용자',
-        handle: backupUser.handle?.trim() || '',
+        data,
+        name: fileUser.name?.trim() || '다른 사용자',
+        handle: fileUser.handle?.trim() || '',
       });
       return;
     }
-    applyBackup(entries);
+    await applyRestore(entries, data);
   };
 
   return (
@@ -555,9 +688,19 @@ export function SettingsScreen({
           </button>
           {advancedOpen && (
             <div className="border-t border-[#F2F4F6]" data-testid="me-advanced-body">
-              <MenuRow icon={<Download size={17} />} label={t('me.backup')} onClick={exportBackup} />
+              <MenuRow
+                icon={<Download size={17} />}
+                label={t('me.backup')}
+                value={backupBusy === 'export' ? tr('만드는 중…', 'Preparing…') : undefined}
+                onClick={() => void exportBackup()}
+              />
               <Divider />
-              <MenuRow icon={<Upload size={17} />} label={t('me.restoreFile')} onClick={() => backupRef.current?.click()} />
+              <MenuRow
+                icon={<Upload size={17} />}
+                label={t('me.restoreFile')}
+                value={backupBusy === 'restore' ? tr('복원 중…', 'Restoring…') : undefined}
+                onClick={() => backupRef.current?.click()}
+              />
               <input
                 ref={backupRef}
                 type="file"
@@ -582,7 +725,7 @@ export function SettingsScreen({
                 }
               />
               <Divider />
-              <MenuRow icon={<Info size={17} />} label={t('me.appVersion')} value="0.8.19 (v23.19)" onClick={() => undefined} />
+              <MenuRow icon={<Info size={17} />} label={t('me.appVersion')} value={APP_VERSION_LABEL} onClick={() => undefined} />
             </div>
           )}
         </section>
@@ -833,12 +976,12 @@ export function SettingsScreen({
               <strong className="text-ink">{otherBackup.name}</strong>
               {otherBackup.handle ? `(@${otherBackup.handle})` : ''}
               {tr(
-                ' 계정에서 만든 백업이에요. 복원하면 지금 기기의 내 프로필과 일정이 이 백업으로 덮어써지고, 되돌릴 수 없어요.',
-                '. Restoring overwrites your profile and plans on this device and cannot be undone.',
+                ' 계정에서 만든 백업이에요. 이 파일의 일정·보관함을 내 계정에 새 일정으로 복원해요(기존 일정은 그대로 둡니다).',
+                '. Its plans and boards will be restored as new plans in my account; my existing plans stay as they are.',
               )}
             </p>
             <p className="mt-1.5 rounded-xl bg-[#FFF9EC] p-2.5 text-[11.5px] leading-relaxed text-[#7A5A12]">
-              {tr('내 일정을 살리려면 취소를 눌러 주세요. 내 백업끼리 합치지는 않아요.', 'Press Cancel to keep your own plans. Backups are never merged.')}
+              {tr('내 일정으로 받지 않으려면 취소를 눌러 주세요.', 'Press Cancel if you do not want these plans in your account.')}
             </p>
             <div className="mt-4 flex gap-2">
               <button type="button" className="btn-ghost flex-1" onClick={() => setOtherBackup(null)} data-testid="restore-other-cancel">
@@ -851,7 +994,7 @@ export function SettingsScreen({
                 onClick={() => {
                   const pending = otherBackup;
                   setOtherBackup(null);
-                  applyBackup(pending.entries);
+                  void applyRestore(pending.entries, pending.data);
                 }}
               >
                 {tr('그래도 복원', 'Restore anyway')}
