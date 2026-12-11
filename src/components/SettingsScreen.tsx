@@ -582,7 +582,7 @@ export function SettingsScreen({
                 }
               />
               <Divider />
-              <MenuRow icon={<Info size={17} />} label={t('me.appVersion')} value="0.8.17 (v23.17)" onClick={() => undefined} />
+              <MenuRow icon={<Info size={17} />} label={t('me.appVersion')} value="0.8.18 (v23.18)" onClick={() => undefined} />
             </div>
           )}
         </section>

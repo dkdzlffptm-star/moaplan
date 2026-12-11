@@ -168,6 +168,48 @@ rec(
 );
 await closeSheet();
 
+// 1-2b) 내장 추천 목록에서 고른 장소 — 좌표가 저장되고 세 앱 모두 '길안내'로 열려야 한다 (v23.18 회귀)
+//   추천 목록(results.map)은 카카오 검색 결과와 **다른 경로**였다: pick() 다섯 번째 인자(좌표)를
+//   넘기지 않아 경복궁 같은 내장 장소 48곳이 '이름만 있는 장소'로 저장됐다(2026-12-11 사용자 제보).
+//   그 결과 지도 동선에 가짜 오프셋 위치가 찍히고, 길 찾기가 검색(/link/search/, /p/search/)으로 열렸다.
+async function addRecommendedPlace(keyword) {
+  await page.getByRole('button', { name: /장소 추가/ }).first().click();
+  await page.getByPlaceholder(/장소명, 지역으로 검색/).waitFor({ timeout: 8000 });
+  await page.getByPlaceholder(/장소명, 지역으로 검색/).fill(keyword);
+  const card = page.getByTestId('place-recommended-result').first();
+  await card.waitFor({ timeout: 8000 });
+  // 썸네일(사진 크게 보기)이 아니라 이름 칸을 눌러 장소를 고른다.
+  await card.locator('span.block.truncate').first().click();
+  await page.locator('#place-title').waitFor({ timeout: 8000 });
+  const name = (await page.locator('#place-title').inputValue()).trim();
+  const coords = (await page.getByTestId('place-coords').innerText().catch(() => '')).replace(/\n/g, ' ').trim();
+  await page.getByRole('button', { name: '이 장소 추가' }).click();
+  await wait(2200);
+  return { name, coords };
+}
+
+const rec1 = await addRecommendedPlace('광장시장');
+rec(
+  '02b 내장 추천 장소 고르면 지도 위치(좌표)가 채워짐',
+  rec1.name === '광장시장' && /지도 위치/.test(rec1.coords) && /\d+\.\d+/.test(rec1.coords),
+  `${rec1.name} · ${rec1.coords || '좌표 없음'}`,
+);
+const d1b = await openDirectionsFor(rec1.name);
+await wait(800);
+await page.screenshot({ path: path.join(OUT, '03-directions-recommended-390x844.png') });
+rec('04b 카카오: 내장 추천 장소도 출발지+도착지 좌표로 길안내(/link/by/)', /^https:\/\/map\.kakao\.com\/link\/by\/(traffic|walk)\/[^/]+,[\d.]+,[\d.]+\/[^/]+,[\d.]+,[\d.]+$/.test(d1b.kakao ?? ''), d1b.kakao ?? '');
+rec(
+  '05b 네이버: 내장 추천 장소도 /p/directions/ 4칸 두 지점(/p/search/ 아님)',
+  /^https:\/\/map\.naver\.com\/p\/directions\/[\d.]+,[\d.]+,[^/]+,,%?[^/]*\/[\d.]+,[\d.]+,[^/]+,,\/-\/(transit|walk)$/.test(decodeURI(d1b.naver ?? '')),
+  d1b.naver ?? '',
+);
+rec(
+  '06b 구글: 내장 추천 장소도 /maps/dir/ 길안내(도착지 이름 포함)',
+  /google\.com\/maps\/dir/.test(d1b.google ?? '') && /destination=[^&]+/.test(d1b.google ?? ''),
+  d1b.google ?? '',
+);
+await closeSheet();
+
 // 1-3) 수정으로 이름에 쉼표를 넣은 장소 — 카카오 404·도착지 증발의 원인
 const targetRow = page.locator('[data-item-id]', { hasText: added.name }).first();
 await targetRow.locator('button[aria-label$="수정"]').first().click({ timeout: 8000 });

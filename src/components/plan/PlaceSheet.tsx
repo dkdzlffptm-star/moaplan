@@ -830,8 +830,19 @@ export function PlaceSheet({
                 <button
                   key={place.id}
                   type="button"
-                  onClick={() => pick(place.name, place.category, place.address, false)}
+                  onClick={() =>
+                    pick(
+                      place.name,
+                      place.category,
+                      place.address,
+                      false,
+                      typeof place.lat === 'number' && typeof place.lng === 'number'
+                        ? { lat: place.lat, lng: place.lng }
+                        : undefined,
+                    )
+                  }
                   className="flex w-full items-center gap-3 rounded-xl p-2.5 text-left transition-colors active:bg-[#F7F8FA]"
+                  data-testid="place-recommended-result"
                 >
                   <span
                     role="button"
