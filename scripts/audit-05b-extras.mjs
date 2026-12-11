@@ -47,8 +47,9 @@ try {
   await page.waitForTimeout(3000);
   const planUrl = page.url();
   const reloadPlan = async () => {
+    await page.goto('about:blank');
     await page.goto(planUrl, { waitUntil: 'domcontentloaded' });
-    await page.waitForTimeout(2600);
+    await page.waitForTimeout(3200);
   };
 
   // ── 장소 수정 시트(=장소 상세) → 기사님 화면

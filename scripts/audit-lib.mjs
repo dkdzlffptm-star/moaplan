@@ -119,8 +119,17 @@ export async function guestLogin(page, { waitMs = 45000 } = {}) {
   await page.waitForTimeout(2500);
   if (await page.getByTestId('home-new-plan').count()) return 'already';
   await page.getByRole('button', { name: /로그인 없이 둘러보기/ }).first().click({ timeout: 30000 }).catch(() => {});
-  const deadline = Date.now() + waitMs;
+  let deadline = Date.now() + waitMs;
+  let reclicks = 0;
   while (Date.now() < deadline) {
+    if (!(await page.getByTestId('home-new-plan').count()) && reclicks < 2 && Date.now() > deadline - waitMs + 25000) {
+      const b = await page.locator('body').innerText().catch(() => '');
+      if (/로그인 없이 둘러보기/.test(b)) {
+        await page.getByRole('button', { name: /로그인 없이 둘러보기/ }).first().click({ timeout: 15000 }).catch(() => {});
+        reclicks += 1;
+        deadline = Date.now() + 30000;
+      }
+    }
     if (await page.getByTestId('profile-name').count()) {
       await page.getByTestId('profile-name').fill(`감사${Date.now().toString().slice(-5)}`);
       await page.getByTestId('profile-handle').fill(`audit${Date.now().toString().slice(-6)}`);
