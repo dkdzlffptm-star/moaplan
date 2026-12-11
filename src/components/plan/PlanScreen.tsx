@@ -193,6 +193,18 @@ function selectSummaryPreview(): boolean {
   }
 }
 
+/**
+ * 일정의 제목·날짜·목적지·공개 범위는 서버가 주최자만 바꿀 수 있게 막아 두었다(트리거 42501).
+ * 참여자가 그런 값을 건드리면 오는 영어 문구를 화면 문구로 바꿔, 원인을 알 수 있게 한다.
+ */
+function planMetaErrorText(error: unknown, tr: (ko: string, en: string) => string): string {
+  const message = error instanceof Error ? error.message : String(error ?? '');
+  if (/only the host|42501/i.test(message)) {
+    return tr('일정의 제목·날짜·목적지는 주최자만 바꿀 수 있어요.', 'Only the host can change the plan title, dates and destination.');
+  }
+  return message || tr('저장하지 못했어요.', "Couldn't save.");
+}
+
 export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: { planId: string; onBack: () => void; user: AppUser; initialMapPicker?: boolean }) {
   const toast = useToast();
   const tr = useTranslate();
@@ -737,7 +749,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
       const updated = await db.updatePlan(plan.id, patch);
       setPlan(updated);
     } catch (error) {
-      toast.show(error instanceof Error ? error.message : '저장하지 못했어요.', 'error');
+      toast.show(planMetaErrorText(error, tr), 'error');
     }
   };
 
@@ -764,7 +776,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
       );
       if (fromSuggestion) setDestSuggestClosed(true);
     } catch (error) {
-      toast.show(error instanceof Error ? error.message : tr('저장하지 못했어요.', "Couldn't save."), 'error');
+      toast.show(planMetaErrorText(error, tr), 'error');
     } finally {
       setDestSuggestApplying(false);
     }
@@ -1045,6 +1057,10 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
   const moveItems = async (ids: string[], targetDay: number) => {
     if (!plan) return;
     if (targetDay > days) {
+      if (!isOwner) {
+        toast.show(tr('일정에 없는 날로 옮기려면 주최자가 일자를 먼저 늘려야 해요.', 'Ask the host to add that day first.'), 'error');
+        return;
+      }
       const updated = await db.updatePlan(plan.id, { end_date: addDays(plan.start_date, targetDay - 1) });
       setPlan(updated);
     }
@@ -1347,6 +1363,11 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
 
   const addDay = async () => {
     if (!plan) return;
+    if (!isOwner) {
+      // 서버는 일정의 날짜를 주최자만 바꿀 수 있다(guard_plan_meta_update). 참여자에게는 문구로 알린다.
+      toast.show(tr('일자를 늘리는 건 주최자만 할 수 있어요.', 'Only the host can add a day.'), 'error');
+      return;
+    }
     try {
       const nextEnd = addDays(plan.end_date, 1);
       const updated = await db.updatePlan(plan.id, { end_date: nextEnd });
@@ -1354,7 +1375,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
       setDay(dayCount(updated.start_date, updated.end_date));
       toast.show(`${dayCount(updated.start_date, updated.end_date)}일차를 추가했어요.`, 'success');
     } catch (error) {
-      toast.show(error instanceof Error ? error.message : '일자를 추가하지 못했어요.', 'error');
+      toast.show(planMetaErrorText(error, tr), 'error');
     }
   };
 
@@ -1522,12 +1543,16 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
   /** 공유 링크가 꺼진 상태에서 상단 안내의 한 번 누르기로 다시 켠다. */
   const enableShareLink = async () => {
     if (!plan) return;
+    if (!isOwner) {
+      toast.show(tr('공유 링크는 주최자만 켜고 끌 수 있어요.', 'Only the host can turn the share link on or off.'), 'error');
+      return;
+    }
     try {
       const updated = await db.updatePlan(plan.id, { is_public: true });
       setPlan(updated);
       toast.show(tr('공유 링크를 다시 켰어요.', 'Share link turned back on.'), 'success');
     } catch (error) {
-      toast.show(error instanceof Error ? error.message : tr('링크를 켜지 못했어요.', "Couldn't turn the link on."), 'error');
+      toast.show(planMetaErrorText(error, tr), 'error');
     }
   };
 
@@ -1844,7 +1869,11 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
             {/* 목적지 줄을 누르면 언제든 도시를 고르고 바꾼다 — 현지 시간·통화도 함께 맞춰진다. */}
             <button
               type="button"
-              onClick={() => setDestPickerOpen(true)}
+              onClick={() =>
+                isOwner
+                  ? setDestPickerOpen(true)
+                  : toast.show(tr('목적지 변경은 주최자만 할 수 있어요.', 'Only the host can change the destination.'), 'error')
+              }
               data-testid="plan-destination-open"
               aria-label={tr('목적지 선택·변경', 'Choose or change destination')}
               className="flex min-w-0 items-center gap-1 rounded-lg py-[3px] pr-1 text-left active:bg-[#F2F6FC]"
@@ -1854,7 +1883,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
                 {/* 저장값은 그대로 두고 EN 화면에서만 영문 도시명(v23.11) */}
                 {planDestinationLabel(plan) || t('plan.destEmpty')}
               </span>
-              <Pencil size={10} className="shrink-0 text-ink-faint" />
+              {isOwner && <Pencil size={10} className="shrink-0 text-ink-faint" />}
             </button>
             <span className="text-ink-faint">·</span>
             <span
@@ -2031,6 +2060,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
           type="button"
           onClick={addDay}
           aria-label={t('plan.addDay')}
+          data-testid="plan-add-day"
           className="flex min-h-[44px] w-11 shrink-0 items-center justify-center rounded-box border border-dashed border-strongline bg-white/60 text-ink-mute"
         >
           <Plus size={14} />
@@ -2923,6 +2953,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
             <span className="h-px flex-1 bg-[#EEF1F5]" />
           </p>
           <div className="space-y-1">
+          {isOwner && (
           <button
             type="button"
             onClick={() => {
@@ -2930,10 +2961,12 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
               setEditOpen(true);
             }}
             className="flex w-full items-center gap-3 rounded-xl p-3 text-left active:bg-[#F7F8FA]"
+            data-testid="more-edit-plan"
           >
             <Pencil size={17} className="text-ink-soft" />
             <span className="text-[13.5px] font-semibold text-ink">{tr('일정 정보 수정', 'Edit plan details')}</span>
           </button>
+          )}
           <button
             type="button"
             onClick={() => {
@@ -3227,7 +3260,12 @@ function EditPlanSheet({
       setShrink(null);
       onSaved(updated);
     } catch (error) {
-      toast.show(error instanceof Error ? error.message : '저장하지 못했어요.', 'error');
+      toast.show(
+        /only the host|42501/i.test(error instanceof Error ? error.message : String(error))
+          ? tr('일정의 제목·날짜·목적지는 주최자만 바꿀 수 있어요.', 'Only the host can change the plan title, dates and destination.')
+          : error instanceof Error ? error.message : '저장하지 못했어요.',
+        'error',
+      );
     } finally {
       setSaving(false);
     }
