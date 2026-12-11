@@ -42,7 +42,7 @@ import { CATEGORY_META, type Plan, type PlanItem, type PlanNotice, type NoticeCh
 import type { Voter } from '../../lib/polls';
 import { won, wonCompact } from '../../lib/format';
 import { hasTime } from '../../lib/itemOrder';
-import { coordOf, distanceLabel, haversineKm, isClosedOnDay, weekdayKo } from '../../lib/geo';
+import { distanceLabel, haversineKm, isClosedOnDay, realCoordsOf, weekdayKo } from '../../lib/geo';
 import { directionsUrl } from '../../lib/mapLinks';
 import { categoryLabel, getLang, t, tr, useLang } from '../../lib/i18n';
 import { useLocalClock } from '../../hooks/useLocalClock';
@@ -800,19 +800,23 @@ export function TimelineTab({
                         >
                           <span className="h-3 border-l-2 border-dashed border-brand-200" />
                           {(() => {
-                            const a = coordOf(plan, item, index);
-                            const b = coordOf(plan, next, index + 1);
-                            const km = haversineKm(a[0], a[1], b[0], b[1]);
+                            // 좌표가 없는 장소에 도시 중심 오프셋(coordOf)을 써서 '가짜 좌표'로 길찾기를 열면
+                            // 엉뚱한 곳으로 안내한다 — 실제 좌표가 있을 때만 거리·좌표를 쓰고, 없으면 이름으로 넘긴다(v23.16).
+                            const a = realCoordsOf(item);
+                            const b = realCoordsOf(next);
+                            const km = a && b ? haversineKm(a[0], a[1], b[0], b[1]) : null;
                             return (
                               <>
-                                <span className="rounded-full bg-brand-50/80 px-2 py-0.5 font-semibold text-brand">
-                                  {distanceLabel(km)}
-                                </span>
+                                {km !== null && (
+                                  <span className="rounded-full bg-brand-50/80 px-2 py-0.5 font-semibold text-brand" data-testid="route-gap-km">
+                                    {distanceLabel(km)}
+                                  </span>
+                                )}
                                 <a
                                   href={directionsUrl(
-                                    { title: item.title, address: item.address, lat: a[0], lng: a[1] },
-                                    { title: next.title, address: next.address, lat: b[0], lng: b[1] },
-                                    { km },
+                                    { title: item.title, address: item.address, lat: a?.[0], lng: a?.[1] },
+                                    { title: next.title, address: next.address, lat: b?.[0], lng: b?.[1] },
+                                    { km: km ?? undefined },
                                   )}
                                   target="_blank"
                                   rel="noreferrer"

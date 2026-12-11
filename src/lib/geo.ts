@@ -28,6 +28,21 @@ export function isClosedOnDay(startDate: string, dayIndex: number, closedDay: st
   return Boolean(wd) && wd === closedDay;
 }
 
+/**
+ * **실제로 저장된** 좌표만 돌려준다. 없으면 null.
+ *
+ * `coordOf()` 는 지도·거리 표시를 위해 도시 중심에서 조금씩 띄운 추정 좌표를 만들지만,
+ * 그 값을 길찾기 주소에 넘기면 사용자가 엉뚱한 곳으로 안내받는다(v23.16). 길찾기·지도 앱
+ * 주소에는 이 함수를 쓴다.
+ */
+export function realCoordsOf(item: { lat?: number | null; lng?: number | null }): [number, number] | null {
+  const lat = item.lat;
+  const lng = item.lng;
+  if (typeof lat !== 'number' || typeof lng !== 'number') return null;
+  if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+  return [lat, lng];
+}
+
 /** 좌표가 비어 있는 항목에 목적지 기반 추정 좌표를 채운다. */
 export function coordOf(plan: { destination: string }, item: PlanItem, index: number): [number, number] {
   if (typeof item.lat === 'number' && typeof item.lng === 'number') return [item.lat, item.lng];

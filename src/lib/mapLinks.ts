@@ -55,32 +55,62 @@ function hasCoords(target: MapTarget): target is MapTarget & { lat: number; lng:
   return typeof target.lat === 'number' && typeof target.lng === 'number';
 }
 
-/** 지도 앱에서 이 장소를 여는 주소. 좌표가 있으면 핀으로, 없으면 이름·주소 검색으로 연다. */
+/**
+ * 지도 앱 주소의 **경로 칸**에 넣을 장소명 (v23.16).
+ *
+ * 카카오맵·네이버지도는 주소 경로를 쉼표로 나눠 읽는다. 그래서 이름에 쉼표가 들어가면
+ * (`스타벅스, 강남점`) 그 뒤 값이 밀려 **도착지가 통째로 사라지고**, 슬래시(`/`)가 들어가면
+ * 아예 404 페이지로 떨어진다(2026-12-11 실브라우저 확인). 이름은 좌표를 보태는 설명일 뿐이므로
+ * 좌표·이름을 URL에 실을 때는 쉼표·슬래시를 공백으로 바꾼다.
+ */
+export function mapPlaceName(raw: string | undefined | null, fallback = '모아플랜 장소'): string {
+  const cleaned = String(raw ?? '')
+    .replace(/[\u200B-\u200D\uFEFF]/g, '')
+    .replace(/[,/\\]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 60);
+  return cleaned || fallback;
+}
+
+/** 좌표를 URL 경로에 넣을 때 쓰는 값 — 숫자가 아니면 빈 문자열. */
+function coordText(value: number | null | undefined): string {
+  return typeof value === 'number' && Number.isFinite(value) ? String(value) : '';
+}
+
+/**
+ * 지도 앱에서 이 장소를 여는 주소. 좌표가 있으면 핀으로, 없으면 이름·주소 검색으로 연다.
+ *
+ * 2026-12-11 실브라우저 확인으로 고친 것:
+ *  - 네이버 `?c=lng,lat,17,…` 은 첫 값을 **확대 수준**으로 읽어 지도 중심을 잃었다(검색 결과는 그대로).
+ *    이름·주소로 찾을 때는 검색 주소만 쓰고, 좌표만 있으면 좌표를 검색어로 넘긴다(Naver 가 주소로 바꿔 준다).
+ *  - 카카오는 이름의 쉼표에서 도착지가 사라지고 슬래시에서 404 가 났다 — `mapPlaceName()` 으로 다듬는다.
+ */
 export function mapAppUrl(app: MapApp, target: MapTarget): string {
   const query = [target.title?.trim(), target.address?.trim()].filter(Boolean).join(' ');
   const q = encodeURIComponent(query);
-  const lat = target.lat;
-  const lng = target.lng;
+  const coordsQuery = hasCoords(target)
+    ? encodeURIComponent(`${coordText(target.lat)},${coordText(target.lng)}`)
+    : '';
 
   if (app === 'naver') {
-    if (hasCoords(target) && query) {
-      // 좌표 + 이름을 함께 주면 지도 앱이 장소를 콕 집어 연다.
-      return `https://map.naver.com/p/search/${q}?c=${lng},${lat},17,0,0,0,dh`;
-    }
-    if (hasCoords(target)) return `https://map.naver.com/p?c=${lng},${lat},17,0,0,0,dh`;
-    return `https://map.naver.com/p/search/${q}`;
+    if (query) return `https://map.naver.com/p/search/${q}`;
+    if (coordsQuery) return `https://map.naver.com/p/search/${coordsQuery}`;
+    return 'https://map.naver.com/p';
   }
 
   if (app === 'kakao') {
     if (hasCoords(target)) {
-      const name = encodeURIComponent(target.title?.trim() || '모아플랜 장소');
-      return `https://map.kakao.com/link/map/${name},${lat},${lng}`;
+      const name = encodeURIComponent(mapPlaceName(target.title));
+      return `https://map.kakao.com/link/map/${name},${coordText(target.lat)},${coordText(target.lng)}`;
     }
     return `https://map.kakao.com/link/search/${q}`;
   }
 
-  if (hasCoords(target)) return `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
-  return `https://www.google.com/maps/search/?api=1&query=${q}`;
+  if (hasCoords(target) && !query) {
+    return `https://www.google.com/maps/search/?api=1&query=${coordText(target.lat)},${coordText(target.lng)}`;
+  }
+  return `https://www.google.com/maps/search/?api=1&query=${q || coordsQuery}`;
 }
 
 /**
@@ -99,25 +129,41 @@ export function directionsUrl(
 ): string {
   const km = opts.km ?? null;
   const walk = km !== null && km < 1.5;
-  const domestic =
-    typeof from.lat === 'number' && typeof from.lng === 'number' && typeof to.lat === 'number' && typeof to.lng === 'number'
-      ? isKoreaPoint({ lat: from.lat, lng: from.lng }) && isKoreaPoint({ lat: to.lat, lng: to.lng })
-      : false;
+  const domestic = hasCoords(from) && hasCoords(to) && isKoreaPoint(from) && isKoreaPoint(to);
   const app: MapApp = opts.app ?? (domestic ? 'kakao' : 'google');
 
   if (app === 'kakao') {
-    if (hasCoords(to)) {
-      const name = encodeURIComponent(to.title?.trim() || '모아플랜 장소');
-      return `https://map.kakao.com/link/to/${name},${to.lat},${to.lng}`;
+    // 두 지점이 모두 실제 좌표일 때만 카카오 길찾기 — 이름만 넘기면 출발지가 비어 경로가 안 뜬다.
+    if (domestic) {
+      const mode = walk ? 'walk' : 'traffic';
+      const fromName = encodeURIComponent(mapPlaceName(from.title, '출발지'));
+      const toName = encodeURIComponent(mapPlaceName(to.title, '도착지'));
+      return `https://map.kakao.com/link/by/${mode}/${fromName},${coordText(from.lat)},${coordText(from.lng)}/${toName},${coordText(to.lat)},${coordText(to.lng)}`;
     }
-    return `https://map.kakao.com/link/search/${encodeURIComponent(to.title?.trim() || '')}`;
+    if (hasCoords(to)) {
+      const name = encodeURIComponent(mapPlaceName(to.title));
+      return `https://map.kakao.com/link/to/${name},${coordText(to.lat)},${coordText(to.lng)}`;
+    }
+    return `https://map.kakao.com/link/search/${encodeURIComponent([to.title, to.address].filter(Boolean).join(' '))}`;
   }
 
+  return googleDirUrl(from, to, walk);
+}
+
+/**
+ * 구글맵 길찾기 주소.
+ *
+ * 좌표만 넘기면 구글맵이 도착지를 **플러스코드**(`8Q98HXHG+RRV`)로만 보여 줘서 어떤 장소인지
+ * 알 수 없다(2026-12-11 확인). 이름이 있으면 `이름 주소`를 넘겨 장소 이름까지 뜨게 하고,
+ * 이름이 없을 때만 좌표를 쓴다.
+ */
+function googleDirUrl(from: MapTarget | undefined, to: MapTarget, walk: boolean): string {
   const params = new URLSearchParams({ api: '1' });
-  if (hasCoords(from)) params.set('origin', `${from.lat},${from.lng}`);
-  else if (from.title?.trim()) params.set('origin', from.title.trim());
-  if (hasCoords(to)) params.set('destination', `${to.lat},${to.lng}`);
-  else params.set('destination', [to.title, to.address].filter(Boolean).join(' '));
+  const nameQuery = [to.title?.trim(), to.address?.trim()].filter(Boolean).join(' ');
+  if (from && hasCoords(from)) params.set('origin', `${coordText(from.lat)},${coordText(from.lng)}`);
+  else if (from?.title?.trim()) params.set('origin', from.title.trim());
+  if (nameQuery) params.set('destination', nameQuery);
+  else if (hasCoords(to)) params.set('destination', `${coordText(to.lat)},${coordText(to.lng)}`);
   params.set('travelmode', walk ? 'walking' : 'transit');
   return `https://www.google.com/maps/dir/?${params.toString()}`;
 }
@@ -132,32 +178,39 @@ export function directionsUrl(
  * 장소 이름만 있고 좌표가 없으면 각 앱의 검색 결과로 연다(길찾기까지는 한 번 더 누른다).
  */
 export function directionUrlForApp(app: MapApp, to: MapTarget, opts: { from?: MapTarget; km?: number } = {}): string {
-  const from = opts.from;
+  const from = opts.from && hasCoords(opts.from) ? opts.from : undefined;
   const walk = typeof opts.km === 'number' && opts.km < 1.5;
-  const name = to.title?.trim() || '모아플랜 장소';
+  const name = mapPlaceName(to.title);
   const query = [to.title?.trim(), to.address?.trim()].filter(Boolean).join(' ');
   const q = encodeURIComponent(query);
 
   if (app === 'kakao') {
-    if (hasCoords(to)) return `https://map.kakao.com/link/to/${encodeURIComponent(name)},${to.lat},${to.lng}`;
+    if (hasCoords(to)) {
+      // 출발지를 알면 '출발지 → 도착지' 경로가 바로 계산되고, 모르면 도착지만(앱이 현재 위치를 채운다).
+      if (from) {
+        const mode = walk ? 'walk' : 'traffic';
+        const fromName = encodeURIComponent(mapPlaceName(from.title, '현재위치'));
+        return `https://map.kakao.com/link/by/${mode}/${fromName},${coordText(from.lat)},${coordText(from.lng)}/${encodeURIComponent(name)},${coordText(to.lat)},${coordText(to.lng)}`;
+      }
+      return `https://map.kakao.com/link/to/${encodeURIComponent(name)},${coordText(to.lat)},${coordText(to.lng)}`;
+    }
     return `https://map.kakao.com/link/search/${q}`;
   }
 
   if (app === 'naver') {
+    /** 네이버 길찾기 경로 칸은 `경도,위도,이름,,` 4칸 + `경유지` + `이동수단` 이어야 채워진다(v23.16). */
+    const mode = walk ? 'walk' : 'transit';
     if (hasCoords(to)) {
-      return `https://map.naver.com/p/directions/-/${to.lng},${to.lat},${encodeURIComponent(name)}`;
+      if (from) {
+        const fromName = encodeURIComponent(mapPlaceName(from.title, '현재위치'));
+        return `https://map.naver.com/p/directions/${coordText(from.lng)},${coordText(from.lat)},${fromName},,/${coordText(to.lng)},${coordText(to.lat)},${encodeURIComponent(name)},,/-/${mode}`;
+      }
+      return `https://map.naver.com/p/directions/-/${coordText(to.lng)},${coordText(to.lat)},${encodeURIComponent(name)},,/-/${mode}`;
     }
     return `https://map.naver.com/p/search/${q}`;
   }
 
-  const params = new URLSearchParams({ api: '1' });
-  if (from && typeof from.lat === 'number' && typeof from.lng === 'number') {
-    params.set('origin', `${from.lat},${from.lng}`);
-  }
-  if (hasCoords(to)) params.set('destination', `${to.lat},${to.lng}`);
-  else params.set('destination', query || name);
-  params.set('travelmode', walk ? 'walking' : 'transit');
-  return `https://www.google.com/maps/dir/?${params.toString()}`;
+  return googleDirUrl(from, to, walk);
 }
 
 /** 장소 카드에 길 찾기를 붙일 수 있는가 — 이름이 있으면 검색으로라도 안내할 수 있다. */

@@ -102,6 +102,14 @@ await context.addInitScript(() => {
     /* 무시 */
   }
 });
+/** v23.16: 첫 사용 가이드(투어) 오버레이가 버튼 클릭을 가로채 검사가 멈추던 문제 — 이미 쓰던 사용자로 실행한다. */
+await context.addInitScript(() => {
+  try {
+    localStorage.setItem('moaplan:tour:optout', '1');
+  } catch {
+    /* 무시 */
+  }
+});
 const page = await context.newPage();
 page.on('console', (msg) => {
   if (msg.type() === 'error') consoleErrors.push(msg.text());
@@ -298,7 +306,10 @@ try {
   const firstPoll = page.getByTestId('poll-card').first();
   await firstPoll.scrollIntoViewIfNeeded();
   const pollBefore = await firstPoll.innerText();
-  await firstPoll.getByTestId('poll-revote').click();
+  // 이미 투표한 상태면 '다시 투표하기', 아직 안 했으면 그대로 선택 — 두 상태 모두에서 1인 1표를 본다(v23.16).
+  const revote = firstPoll.getByTestId('poll-revote');
+  if (await revote.count()) await revote.click();
+  else await firstPoll.getByTestId('poll-open').first().click().catch(() => undefined);
   await firstPoll.getByRole('button', { name: '대림창고 옆 숨은 LP 카페 선택' }).click();
   await firstPoll.getByTestId('poll-vote-submit').click();
   await page.waitForTimeout(700);
