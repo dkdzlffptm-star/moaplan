@@ -147,6 +147,7 @@ rec('01 검색으로 장소 추가 + 좌표 저장', /\d+\.\d+/.test(added.coord
 
 // 1-2) 카드 '길 찾기' → 세 지도 앱 주소
 const d1 = await openDirectionsFor(added.name);
+await wait(800);
 await page.screenshot({ path: path.join(OUT, '01-directions-sheet-390x844.png') });
 rec('02 시트에 도착지 이름 표시', d1.target.includes(added.name), `"${d1.target}"`);
 rec('03 시트가 현재 위치 출발을 안내', /지금 있는 곳|현재 위치/.test(d1.origin), `"${d1.origin}"`);
@@ -185,6 +186,7 @@ rec(
     !/스타벅스,|강남\//.test(kakaoPath),
   kakaoPath,
 );
+await wait(800);
 await page.screenshot({ path: path.join(OUT, '02-directions-comma-name-390x844.png') });
 await closeSheet();
 
