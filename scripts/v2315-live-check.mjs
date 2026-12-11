@@ -228,7 +228,7 @@ async function main() {
       const keys = await caches.keys().catch(() => []);
       return { active: Boolean(reg?.active), keys };
     });
-    rec('L0 버전', 'SW 캐시 v23.15', (sw.keys ?? []).some((k) => String(k).includes('v23.15')), JSON.stringify(sw.keys));
+    rec('L0 버전', 'SW 캐시 v23.16', (sw.keys ?? []).some((k) => String(k).includes('v23.16')), JSON.stringify(sw.keys));
 
     /* L1 — 주최자 A 가 일정·참여자·투표를 만든다 */
     const slug = `v2315-${Math.random().toString(36).slice(2, 8)}`;

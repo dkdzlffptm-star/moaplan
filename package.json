@@ -71,7 +71,8 @@
     "verify:v2314": "node scripts/v2314-check.mjs",
     "verify:v2314:live": "node scripts/v2314-live-check.mjs",
     "verify:directions": "node scripts/verify-directions.mjs",
-    "verify:v2316": "node scripts/verify-directions.mjs"
+    "verify:v2316": "node scripts/verify-directions.mjs",
+    "verify:directions:live": "node scripts/v2316-live-directions.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.6.3",
