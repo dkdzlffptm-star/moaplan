@@ -207,7 +207,7 @@ export function RouteMap({
           <button
             type="button"
             onClick={() => setLocked((prev) => !prev)}
-            className={`absolute right-2 top-2 z-[500] flex items-center gap-1 rounded-full px-2.5 py-1.5 text-[10px] font-bold shadow-sm ${
+            className={`absolute right-2 top-2 z-[500] flex min-h-[32px] items-center gap-1 rounded-full px-2.5 py-1.5 text-[10px] font-bold shadow-sm ${
               locked ? 'bg-white/95 text-ink-soft' : 'bg-ink text-white'
             }`}
             data-testid="map-drag-toggle"

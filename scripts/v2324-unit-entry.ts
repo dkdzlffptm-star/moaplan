@@ -132,9 +132,9 @@ function main() {
   });
 
   // VER-1 — 버전 문자열
-  check('VER-1 버전 문자열 0.8.26 (v23.26)', () => {
-    eq(APP_VERSION_LABEL, '0.8.26 (v23.26)', 'APP_VERSION_LABEL');
-    eq(SW_CACHE_VERSION, 'moaplan-v23.26', 'SW_CACHE_VERSION');
+  check('VER-1 버전 문자열 0.8.27 (v23.27)', () => {
+    eq(APP_VERSION_LABEL, '0.8.27 (v23.27)', 'APP_VERSION_LABEL');
+    eq(SW_CACHE_VERSION, 'moaplan-v23.27', 'SW_CACHE_VERSION');
     return APP_VERSION_LABEL;
   });
 

@@ -1019,8 +1019,9 @@ export function PlaceSheet({
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[13.5px] font-semibold text-ink">{place.name}</span>
-                    <span className="mt-0.5 flex items-center gap-0.5 truncate text-[11px] text-ink-mute">
-                      <MapPin size={10} className="shrink-0" /> {place.address}
+                    <span className="mt-0.5 flex items-start gap-0.5 text-[11px] text-ink-mute">
+                      <MapPin size={10} className="mt-[3px] shrink-0" />{' '}
+                      <span className="line-clamp-2 break-words leading-snug" title={place.address}>{place.address}</span>
                     </span>
                   </span>
                   <span className={`chip ${meta.badge}`}>{categoryLabel(place.category ?? 'etc')}</span>
@@ -1089,11 +1090,15 @@ export function PlaceSheet({
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-[13px] font-semibold text-ink">{row.name}</span>
-                        <span className="mt-0.5 flex items-center gap-0.5 truncate text-[10.5px] text-ink-mute">
-                          <MapPin size={9} className="shrink-0" /> {row.address}
+                        {/* 주소는 '선택' 버튼 앞에서 두 줄까지 — 한 줄 truncate 는 flex 안에서 말줄임(…)도 없이 잘렸다(v23.27). */}
+                        <span className="mt-0.5 flex items-start gap-0.5 text-[10.5px] text-ink-mute">
+                          <MapPin size={9} className="mt-[3px] shrink-0" />{' '}
+                          <span className="line-clamp-2 break-words leading-snug" title={row.address} data-testid="place-remote-address">
+                            {row.address}
+                          </span>
                         </span>
                       </span>
-                      <span className="chip bg-brand-50 text-[10px] text-brand">{tr('선택', 'Use')}</span>
+                      <span className="chip shrink-0 bg-brand-50 text-[10px] text-brand">{tr('선택', 'Use')}</span>
                     </button>
                   );
                 })}

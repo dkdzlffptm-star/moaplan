@@ -3,13 +3,10 @@ import type { Plan, PlanItem } from '../../types';
 import { Sheet } from '../ui/Sheet';
 import { copyText, won } from '../../lib/format';
 import { dayCount, formatShort } from '../../lib/date';
-import { weekdayKo } from '../../lib/geo';
 import { timeText } from '../../lib/itemOrder';
 import { useToast } from '../ui/Toast';
-import { getLang, useTranslate } from '../../lib/i18n';
+import { useTranslate } from '../../lib/i18n';
 
-/** 한글 요일 → 영문 약어(인쇄물 Day 머리글) */
-const EN_DAY: Record<string, string> = { 일: 'Sun', 월: 'Mon', 화: 'Tue', 수: 'Wed', 목: 'Thu', 금: 'Fri', 토: 'Sat' };
 
 export function PrintSummarySheet({
   open,
@@ -88,11 +85,11 @@ export function PrintSummarySheet({
           <div className="space-y-3">
             {Array.from({ length: days }, (_, i) => i + 1).map((d) => {
               const list = items.filter((it) => it.day_index === d).sort((a, b) => a.sort_order - b.sort_order);
-              const wd = weekdayKo(plan.start_date, d);
               return (
                 <div key={d}>
                   <p className="mb-1.5 rounded-lg bg-[#F2F4F6] px-2.5 py-1 text-[11px] font-bold text-ink">
-                    Day {d} {wd ? `(${getLang() === 'en' ? EN_DAY[wd] ?? wd : wd})` : ''} · {formatShort(plan.start_date ? addDayLabel(plan.start_date, d - 1) : '')}
+                    {/* 날짜 줄(formatShort)이 이미 요일을 담고 있어 'Day 1 (토) · 12.19 (토)' 처럼 겹쳤다(v23.27). */}
+                    Day {d} · {formatShort(plan.start_date ? addDayLabel(plan.start_date, d - 1) : '')}
                   </p>
                   <div className="space-y-1 pl-1">
                     {list.length === 0 && <p className="text-[11px] text-ink-faint">{tr('일정 없음', 'No stops')}</p>}

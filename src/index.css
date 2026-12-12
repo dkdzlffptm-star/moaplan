@@ -284,11 +284,12 @@ body.modal-open {
 }
 
 .mp-leaflet .leaflet-bar a {
-  width: 26px;
-  height: 26px;
-  line-height: 26px;
+  /* 지도 위 확대·축소 — 26px 는 모바일 손가락에 작아 32px 로 올렸다(v23.27). */
+  width: 32px;
+  height: 32px;
+  line-height: 32px;
   color: #4e5968;
-  border-radius: 8px;
+  border-radius: 10px;
   background: #ffffff;
 }
 

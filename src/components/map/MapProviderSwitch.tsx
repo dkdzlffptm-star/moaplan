@@ -51,7 +51,7 @@ export function MapProviderSwitch({
             onClick={() => setChoice(tab.key)}
             aria-pressed={active}
             data-testid={`${testIdPrefix}-${tab.key}`}
-            className={`rounded-full px-2 py-1 text-[10px] font-bold transition-colors ${
+            className={`inline-flex min-h-[32px] items-center justify-center rounded-full px-2.5 py-1.5 text-[10px] font-bold transition-colors ${
               active ? 'bg-ink text-white' : 'text-ink-soft'
             }`}
           >

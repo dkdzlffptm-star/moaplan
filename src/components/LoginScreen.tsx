@@ -23,7 +23,7 @@ export function LanguageSwitch({ className = '' }: { className?: string }) {
           onClick={() => change(code)}
           aria-pressed={lang === code}
           data-testid={`lang-${code}`}
-          className={`rounded-full px-2.5 py-1 text-[11px] font-bold transition-colors ${
+          className={`inline-flex min-h-[32px] items-center justify-center rounded-full px-2.5 py-1 text-[11px] font-bold transition-colors ${
             lang === code ? 'bg-brand text-white' : 'text-ink-mute'
           }`}
         >

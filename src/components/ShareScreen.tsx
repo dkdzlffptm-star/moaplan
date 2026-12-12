@@ -324,7 +324,7 @@ export function ShareScreen({
 
   return (
     <div className="app-shell relative">
-      <header className="safe-top sticky top-0 z-30 flex items-center gap-2 border-b border-[#EEF1F5]/70 bg-surface/90 px-3 pb-2 backdrop-blur-md">
+      <header className="safe-top sticky top-0 z-30 flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-[#EEF1F5]/70 bg-surface/90 px-3 pb-2 backdrop-blur-md">
         <button type="button" onClick={onBack} className="rounded-full p-2 text-ink-soft active:bg-[#EBEEF2]" aria-label={tr('뒤로', 'Back')}>
           <ChevronLeft size={21} />
         </button>
@@ -340,9 +340,10 @@ export function ShareScreen({
           <button
             type="button"
             onClick={goSignIn}
-            className="flex shrink-0 items-center gap-1 rounded-full bg-white px-2.5 py-1.5 text-[11px] font-bold text-ink-soft shadow-sm"
+            aria-label={t('share.signIn')}
+            className="flex min-h-[32px] shrink-0 items-center gap-1 rounded-full bg-white px-2.5 py-1.5 text-[11px] font-bold text-ink-soft shadow-sm"
           >
-            <LogIn size={12} /> {t('share.signIn')}
+            <LogIn size={12} /> <span className="hidden min-[420px]:inline">{t('share.signIn')}</span>
           </button>
         )}
       </header>
@@ -545,10 +546,10 @@ export function ShareScreen({
               'Your likes go straight to the plan owner. If you like it, copy it to your own plans and change anything.',
             )}
           </p>
-          <div className="mt-2 flex items-center gap-3">
+          <div className="mt-2 flex flex-wrap items-center gap-1.5">
             <button
               type="button"
-              className="flex items-center gap-1 text-[11.5px] font-semibold text-brand"
+              className="flex min-h-[32px] items-center gap-1 rounded-lg bg-[#F7F8FA] px-2.5 text-[11.5px] font-semibold text-brand active:bg-[#EEF1F5]"
               onClick={async () => {
                 const ok = await copyText(shareUrl(plan.share_slug));
                 toast.show(ok ? t('share.copied') : t('share.copyFail'), ok ? 'success' : 'error');
@@ -559,7 +560,7 @@ export function ShareScreen({
             {!isOwner && !fromLink && (
               <button
                 type="button"
-                className="flex items-center gap-1 text-[11.5px] font-semibold text-ink-soft"
+                className="flex min-h-[32px] items-center gap-1 rounded-lg bg-[#F7F8FA] px-2.5 text-[11.5px] font-semibold text-ink-soft active:bg-[#EEF1F5]"
                 onClick={() => setCopyOpen(true)}
                 data-testid="share-copy-open"
               >
@@ -569,7 +570,7 @@ export function ShareScreen({
             {/* 비로그인으로 링크를 받은 사람도 일정표를 인쇄·PDF 저장할 수 있다(v23.20 ②-4). */}
             <button
               type="button"
-              className="flex items-center gap-1 text-[11.5px] font-semibold text-ink-soft"
+              className="flex min-h-[32px] items-center gap-1 rounded-lg bg-[#F7F8FA] px-2.5 text-[11.5px] font-semibold text-ink-soft active:bg-[#EEF1F5]"
               onClick={() => window.print()}
               data-testid="share-print"
             >

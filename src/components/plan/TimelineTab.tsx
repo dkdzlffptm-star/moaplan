@@ -730,6 +730,7 @@ export function TimelineTab({
               type="button"
               onClick={onAdd}
               className="inline-flex w-full items-center justify-center gap-1 rounded-xl bg-brand px-4 py-2.5 text-[13px] font-bold text-white"
+              data-testid="timeline-add-first"
             >
               <Plus size={15} /> {t('timeline.addFirst')}
             </button>
