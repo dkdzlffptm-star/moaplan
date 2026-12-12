@@ -87,6 +87,8 @@ try {
   await page.getByTestId('timeline-edit-toggle').first().waitFor({ timeout: 30000 });
   await wait(1500);
   await page.evaluate(() => window.scrollTo(0, 0));
+  const d3 = await page.locator('[data-day="3"]').first().boundingBox().catch(() => null);
+  console.log('day3 box', d3 ? { x: Math.round(d3.x), w: Math.round(d3.width), right: Math.round(d3.x + d3.width) } : null);
   await shot('v2325_02_timeline');
 
   // 편집 모드
@@ -96,10 +98,14 @@ try {
   await page.getByTestId('timeline-edit-toggle').click();
   await wait(300);
 
-  // 장소 검색
+  // 장소 검색 (게스트라 처음엔 닉네임 한 칸이 먼저 뜬다 → '그대로' 후 검색)
   await page.getByTestId('timeline-add-place').first().click();
   await wait(900);
-  const dialog = page.getByRole('dialog').last();
+  if (await page.getByTestId('nickname-later').count()) {
+    await page.getByTestId('nickname-later').click();
+    await wait(1200);
+  }
+  const dialog = page.getByRole('dialog').filter({ hasText: '장소 추가' }).last();
   await dialog.locator('input.input').first().fill('우메다');
   await wait(2800);
   await shot('v2325_03_place_search');
