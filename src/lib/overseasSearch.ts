@@ -3,6 +3,7 @@ import { searchPhoton, toLatinQuery, type PhotonResult } from './photon';
 import { searchWikidataKo, type WikidataResult } from './wikidata';
 import { resolvePlaceQuery, type PlaceQueryCandidate } from './placeResolve';
 import { searchFamousSpots, type FamousSpot } from '../data/famousSpots';
+import { isKoreaPoint } from './mapScope';
 import type { ItemCategory } from '../types';
 
 export type OverseasHit = PhotonResult | GeoResult | WikidataResult | CuratedHit;
@@ -70,6 +71,30 @@ function distanceKm(a: { lat: number; lng: number }, b: { lat: number; lng: numb
     Math.sin(dLat / 2) ** 2 +
     Math.cos((a.lat * Math.PI) / 180) * Math.cos((b.lat * Math.PI) / 180) * Math.sin(dLng / 2) ** 2;
   return 2 * R * Math.asin(Math.min(1, Math.sqrt(s)));
+}
+
+/** 목적지 도시 반경 — 이 안의 결과를 '그 도시의 장소'로 본다. */
+export const CITY_RADIUS_KM = 150;
+
+/**
+ * 다른 도시·다른 나라 결과를 솎아 낸다(v23.22 A1).
+ *
+ * - 오사카 일정에서 '라멘'을 쳤는데 부천 라멘집·후쿠오카 이치란 지점이 섞였던 문제.
+ *   1) 나라 코드가 있는데 대한민국 좌표인 결과는 버린다.
+ *   2) 목적지 150km 안 결과가 3건 이상이면 그 안만 남긴다(도시 여행의 기본).
+ *      근처 결과가 적을 때는 먼 곳도 살려 둔다 — '뉴욕 일정에서 LA'처럼 큰 나라의 장거리 이동.
+ */
+export function limitToDestination(
+  rows: OverseasHit[],
+  center?: { lat: number; lng: number },
+  countryCode = '',
+): OverseasHit[] {
+  let out = rows;
+  const cc = countryCode.trim().toUpperCase();
+  if (cc && cc !== 'KR') out = out.filter((row) => !isKoreaPoint(row));
+  if (!center || out.length === 0) return out;
+  const near = out.filter((row) => distanceKm(center, row) <= CITY_RADIUS_KM);
+  return near.length >= 3 ? near : out;
 }
 
 /** 같은 장소를 여러 소스가 돌려줄 때 좌표·이름으로 하나만 남긴다. */
@@ -250,12 +275,12 @@ export async function searchOverseasPlaces(params: {
   }
   const cached = readCache(key);
   if (cached) {
-    if (curatedHits.length === 0) return cached.filter(sameCountry);
+    if (curatedHits.length === 0) return limitToDestination(cached.filter(sameCountry), center, countryCode);
     const merged = [
       ...curatedHits,
       ...cached.filter((row) => !curatedHits.some((hit) => Math.abs(hit.lat - row.lat) < 0.001 && Math.abs(hit.lng - row.lng) < 0.001)),
     ];
-    return merged.filter(sameCountry).slice(0, 12);
+    return limitToDestination(merged.filter(sameCountry), center, countryCode).slice(0, 12);
   }
 
   const korean = hasHangul(q);
@@ -365,5 +390,6 @@ export async function searchOverseasPlaces(params: {
   }
 
   if (merged.length > 0) writeCache(key, merged);
-  return merged.filter(sameCountry);
+  // 캐시에는 원본을 남기고(다른 중심에서도 쓸 수 있게), 화면에는 이 도시 기준으로 솎아 낸 결과를 준다.
+  return limitToDestination(merged.filter(sameCountry), center, countryCode);
 }

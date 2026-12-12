@@ -304,10 +304,20 @@ export function ProfileSetupModal({
           <button
             type="button"
             className="mt-2 w-full rounded-xl py-2.5 text-[12.5px] font-semibold text-ink-mute active:bg-[#F2F4F6]"
-            onClick={() => onClose?.()}
+            onClick={() => {
+              // 버튼 라벨과 결과를 맞춘다 — 누르면 지금 이름(게스트0000) 그대로 둘러보고, 그 사실을 알린다(v23.22).
+              toast.show(
+                tr(
+                  `${name.trim() || user.name} 이름 그대로 둘러볼게요 · 마이에서 언제든 바꿀 수 있어요.`,
+                  `Browsing as ${name.trim() || user.name} · you can change it in My anytime.`,
+                ),
+                'default',
+              );
+              onClose?.();
+            }}
             data-testid="profile-later"
           >
-            {tr('나중에 정하고 둘러보기', 'Decide later and keep browsing')}
+            {tr('지금 이름 그대로 둘러보기', 'Browse with the current name')}
           </button>
           <p className="mt-1 text-center text-[10.5px] leading-relaxed text-ink-faint">
             {tr('나중에 마이페이지에서 언제든 바꿀 수 있어요.', 'You can change this anytime in My.')}

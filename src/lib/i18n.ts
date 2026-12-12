@@ -20,7 +20,7 @@ const MESSAGES: Record<string, { ko: string; en: string }> = {
   // 하단 탭
   'nav.home': { ko: '내 일정', en: 'Plans' },
   'nav.stash': { ko: '공동보관함', en: 'Stash' },
-  'nav.explore': { ko: '코스퍼가기', en: 'Explore' },
+  'nav.explore': { ko: '코스 둘러보기', en: 'Explore' },
   'nav.me': { ko: '마이', en: 'My' },
   'nav.label': { ko: '주요 메뉴', en: 'Main menu' },
 
@@ -198,8 +198,8 @@ const MESSAGES: Record<string, { ko: string; en: string }> = {
   'timeline.addFirst': { ko: '첫 장소 추가', en: 'Add the first place' },
   'timeline.pickOnMap': { ko: '지도에서 장소 선택', en: 'Pick a place on the map' },
   'timeline.addPlace': { ko: '장소 추가', en: 'Add place' },
-  'timeline.bulkOrder': { ko: '일괄 순서 변경', en: 'Reorder all' },
-  'timeline.bulk': { ko: '일괄', en: 'Bulk' },
+  'timeline.bulkOrder': { ko: '순서·편집', en: 'Order & edit' },
+  'timeline.bulk': { ko: '순서·편집', en: 'Order' },
   'timeline.deleteItem': { ko: '{title} 삭제', en: 'Delete {title}' },
   'timeline.editItem': { ko: '{title} 수정', en: 'Edit {title}' },
 

@@ -5,7 +5,7 @@ import { useToast } from '../ui/Toast';
 import { Sheet } from '../ui/Sheet';
 import { Modal } from '../ui/Modal';
 import { settleExpenses, validateExactSplit } from '../../lib/settlement';
-import { getRate } from '../../lib/exchangeRates';
+import { formatRate, getRate } from '../../lib/exchangeRates';
 import { usePlanRate } from '../../lib/useLiveRates';
 import { GROUP_MIN, transferKey } from '../../lib/group';
 import { EXPENSE_CATEGORY_META, CURRENCY_RATES } from '../../types';
@@ -656,7 +656,9 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
                 </p>
                 {exp.original_currency && exp.applied_rate ? (
                   <p className="mt-0.5 text-[10.5px] text-ink-faint" data-testid="expense-fx">
-                    {exp.original_amount?.toLocaleString()} {exp.original_currency} · {tr('당시 {r}원', 'rate {r} KRW', { r: exp.applied_rate })}
+                    {exp.original_amount?.toLocaleString()} {exp.original_currency} ·{' '}
+                    {/* 부동소수점 그대로(8.218817805246893원) 찍히면 좁은 화면에서 줄이 넘친다 — 환율 표기 규칙으로 반올림(v23.22). */}
+                    {tr('당시 {r}원', 'rate {r} KRW', { r: formatRate(Number(exp.applied_rate) || 0) })}
                   </p>
                 ) : null}
               </div>

@@ -81,7 +81,7 @@ const GOOGLE_LONG =
 
 async function openAddSheet() {
   await page.getByRole('button', { name: /장소 추가/ }).first().click();
-  await page.getByPlaceholder(/장소명, 지역으로 검색/).waitFor({ timeout: 6000 });
+  await page.getByPlaceholder(/장소명, 지역으로 검색|현지 장소·주소 검색/).waitFor({ timeout: 6000 });
 }
 
 try {
@@ -102,7 +102,7 @@ try {
   // 1) 시간 미정으로 추가 → 맨 뒤 + 안내 토스트 + 배지
   // ---------------------------------------------------------------
   await openAddSheet();
-  await page.getByPlaceholder(/장소명, 지역으로 검색/).fill('테스트무시간');
+  await page.getByPlaceholder(/장소명, 지역으로 검색|현지 장소·주소 검색/).fill('테스트무시간');
   await page.getByText(/내 장소로 직접 입력/).first().click();
   await page.locator('#place-title').waitFor({ timeout: 4000 });
 

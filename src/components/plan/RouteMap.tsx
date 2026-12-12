@@ -221,7 +221,7 @@ export function RouteMap({
                 )
               : ''}
             {offMap.length > 0 &&
-              trText(' · ✈ 장거리 {n}은(는) 지도 밖', ' · ✈ Long hops outside the map: {n}', {
+              trText(' · ✈ 지도 밖 장거리 이동 {n}번', ' · ✈ {n} long hops outside the map', {
                 n: offMap.map((o) => `${o.idx + 1}`).join(', '),
               })}
             {canSwitchMap && overseas

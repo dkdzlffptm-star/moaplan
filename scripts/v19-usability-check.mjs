@@ -134,7 +134,7 @@ try {
   // ── Day 탭 줄: 마지막 칩이 다 보이는지 / 스크롤 폭
   const dayStrip = await page.evaluate(() => {
     const strip = document.querySelector('[data-testid="plan-tab-all"]')?.parentElement;
-    const bulk = [...document.querySelectorAll('button')].find((b) => (b.getAttribute('aria-label') || '').includes('일괄'));
+    const bulk = [...document.querySelectorAll('button')].find((b) => /일괄|순서·편집/.test(b.getAttribute('aria-label') || ''));
     const r = bulk?.getBoundingClientRect();
     return strip
       ? {

@@ -646,12 +646,19 @@ export function StashScreen({
                 <button
                   type="button"
                   onClick={() => toggle(s.id)}
-                  className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border ${
-                    checked ? 'border-brand bg-brand text-white' : 'border-[#D5DCE4] bg-white'
-                  }`}
+                  // 터치 타깃 36×36 — 체크박스(20×20)는 그대로 두고 누를 수 있는 면적만 넓혔다(v23.22).
+                  className="-ml-1.5 -mt-1.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl active:bg-[#F2F4F6]"
                   aria-label={tr(`${s.name} 선택`, `Select ${s.name}`)}
+                  aria-pressed={checked}
+                  data-testid="stash-select"
                 >
-                  {checked ? '✓' : ''}
+                  <span
+                    className={`flex h-5 w-5 items-center justify-center rounded-md border text-[11px] font-bold ${
+                      checked ? 'border-brand bg-brand text-white' : 'border-[#D5DCE4] bg-white'
+                    }`}
+                  >
+                    {checked ? '✓' : ''}
+                  </span>
                 </button>
                 <div className="min-w-0 flex-1">
                   <div className="mb-1 flex flex-wrap items-center gap-1.5">
@@ -673,10 +680,12 @@ export function StashScreen({
                         setStashes((prev) => prev.filter((x) => x.id !== s.id));
                         toast.show(tr('보관함에서 삭제했어요.', 'Deleted from the stash.'));
                       }}
-                      className="ml-auto shrink-0 text-ink-faint"
+                      // 아이콘은 13px 그대로, 누를 수 있는 면적만 32×32로 넓힌다(v23.22).
+                      className="-my-1 ml-auto flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-ink-faint active:bg-[#FFF1F2] active:text-[#D14343]"
                       aria-label={tr(`${s.name} 삭제`, `Delete ${s.name}`)}
+                      data-testid="stash-delete"
                     >
-                      <X size={13} />
+                      <X size={15} />
                     </button>
                   </div>
                   <h3 className="text-[13.5px] font-bold text-ink">{s.name}</h3>
@@ -750,7 +759,7 @@ export function StashScreen({
             );
           })}
           <p className="px-1 text-[10.5px] leading-relaxed text-ink-faint">
-            {tr('공개 코스는 하단 ‘코스퍼가기’ 탭에서 통째로 내 일정으로 가져올 수 있어요.', 'For public courses, use the Explore tab to copy a whole course into your plans.')}
+            {tr('공개 코스는 하단 ‘코스 둘러보기’ 탭에서 통째로 내 일정으로 가져올 수 있어요.', 'For public courses, use the Explore tab to copy a whole course into your plans.')}
           </p>
         </div>
       </Sheet>

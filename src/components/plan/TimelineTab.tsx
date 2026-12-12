@@ -178,7 +178,8 @@ function SortableItem({
           <button
             type="button"
             onClick={() => onEdit(item)}
-            className="tabular-nums rounded-md px-1 py-0.5 text-[10px] font-bold text-ink-faint underline decoration-dotted underline-offset-2 active:bg-[#F2F4F6]"
+            // 34×15px 이던 '미정' 버튼이 너무 작아 눌리지 않았다 — 32px 높이로 넓혔다(v23.22).
+            className="inline-flex min-h-[32px] min-w-[36px] items-center justify-center rounded-md px-1.5 py-1 text-[10.5px] font-bold tabular-nums text-ink-faint underline decoration-dotted underline-offset-2 active:bg-[#F2F4F6]"
             data-testid="item-time-missing"
             aria-label={tr(`${item.title} 시간 정하기`, `Set a time for ${item.title}`)}
           >

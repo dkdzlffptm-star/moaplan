@@ -24,6 +24,7 @@ import {
   Plus,
   Search,
   Share2,
+  Sparkles,
   Ticket,
   Trash2,
   Vote,
@@ -252,6 +253,8 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
   const [shareOpen, setShareOpen] = useState(false);
   /** 공유 시트의 '공개 범위'는 기본으로 접어 둔다 — 링크 보내기가 첫 행동이 되게. */
   const [shareScopeOpen, setShareScopeOpen] = useState(false);
+  /** 초대 링크 다시 만들기 — 예전 링크가 바로 막히는 파괴적 동작이라 한 번 더 확인한다(v23.22). */
+  const [rotateConfirm, setRotateConfirm] = useState(false);
   const [shareInfoOpen, setShareInfoOpen] = useState(false);
   const [inviteQuery, setInviteQuery] = useState('');
   const [inviteHits, setInviteHits] = useState<ProfileHit[]>([]);
@@ -1592,6 +1595,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
   /** 주최자: 초대 링크를 새로 발급해 예전 링크를 무효화한다. */
   const rotateLink = async () => {
     if (!plan) return;
+    setRotateConfirm(false);
     try {
       const slug = await db.rotateShareSlug(plan.id);
       setShareLink(await buildShareLink(slug));
@@ -1910,7 +1914,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
                 liveTouched.current = true;
                 setShowLive((v) => !v);
               }}
-              aria-label={`${tr('지금 상태', 'Live status')} (${t('plan.livePromise')})`}
+              aria-label={`${tr('도착 현황', 'Live status')} (${t('plan.livePromise')})`}
               aria-pressed={showLive}
               data-testid="plan-live-toggle"
               className={`flex shrink-0 items-center gap-1 rounded-full border px-2 py-[3px] text-[10.5px] font-bold ${
@@ -1918,7 +1922,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
               }`}
             >
               <span className={`h-1.5 w-1.5 rounded-full ${showLive ? 'bg-rose-500' : 'bg-[#C7CDD4]'}`} />
-              {tr('지금 상태', 'Live')}
+              {tr('도착 현황', 'Live')}
             </button>
             <label className="flex shrink-0 items-center gap-1 whitespace-nowrap text-[11px] font-semibold text-ink-soft">
               {t('plan.travelMode')}
@@ -2225,6 +2229,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
       <AiPlanModal
         open={aiFillOpen}
         targetPlan={plan}
+        existingItems={items}
         onClose={() => setAiFillOpen(false)}
         onSaved={async () => {
           setAiFillOpen(false);
@@ -2694,15 +2699,56 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
                     )}
                   </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => void rotateLink()}
-                  className="shrink-0 rounded-xl border border-brand-200 bg-brand-50 px-2.5 py-2 text-[11px] font-bold text-brand"
-                  data-testid="share-rotate-link"
-                >
-                  {t('plan.rotateLink')}
-                </button>
+                {!rotateConfirm && (
+                  <button
+                    type="button"
+                    onClick={() => setRotateConfirm(true)}
+                    className="shrink-0 rounded-xl border border-brand-200 bg-brand-50 px-2.5 py-2 text-[11px] font-bold text-brand"
+                    data-testid="share-rotate-link"
+                  >
+                    {t('plan.rotateLink')}
+                  </button>
+                )}
               </div>
+              {rotateConfirm && (
+                <div
+                  className="mt-2 rounded-xl border border-[#F3DFB8] bg-[#FFF8EC] p-2.5"
+                  role="alertdialog"
+                  aria-label={tr('초대 링크 다시 만들기 확인', 'Reset the invite link?')}
+                  data-testid="share-rotate-confirm"
+                >
+                  <p className="text-[11.5px] font-bold leading-relaxed text-[#8A5A12]">
+                    {tr(
+                      '지금 보낸 링크는 바로 열리지 않아요. 계속할까요?',
+                      'The link you already shared will stop working right away. Continue?',
+                    )}
+                  </p>
+                  <p className="mt-0.5 text-[10.5px] leading-relaxed text-[#8A5A12]/85">
+                    {tr(
+                      '새 링크를 다시 복사해 일행에게 보내야 해요.',
+                      'You will need to copy the new link and send it again.',
+                    )}
+                  </p>
+                  <div className="mt-2 flex gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setRotateConfirm(false)}
+                      className="flex-1 rounded-lg bg-white py-2 text-[11.5px] font-bold text-ink-soft"
+                      data-testid="share-rotate-cancel"
+                    >
+                      {tr('그만두기', 'Cancel')}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => void rotateLink()}
+                      className="flex-1 rounded-lg bg-[#B4791C] py-2 text-[11.5px] font-bold text-white"
+                      data-testid="share-rotate-do"
+                    >
+                      {tr('새 링크 만들기', 'Make a new link')}
+                    </button>
+                  </div>
+                </div>
+              )}
               <div className="mt-2 space-y-1">
                 {liveOthers.map((person) => (
                   <div key={person.key} className="flex items-center gap-1.5 rounded-lg bg-[#F7F8FA] px-2 py-1.5">
@@ -2971,6 +3017,23 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
             <span className="text-[13.5px] font-semibold text-ink">{tr('일정 정보 수정', 'Edit plan details')}</span>
           </button>
           )}
+          <button
+            type="button"
+            onClick={() => {
+              setMoreOpen(false);
+              setAiFillOpen(true);
+            }}
+            className="flex w-full items-center gap-3 rounded-xl p-3 text-left active:bg-[#F7F8FA]"
+            data-testid="more-ai-fill"
+          >
+            <Sparkles size={17} className="text-brand" />
+            <span className="min-w-0 flex-1">
+              <span className="block text-[13.5px] font-semibold text-ink">{tr('AI 10초 코스로 채우기', 'Fill with a 10-sec AI course')}</span>
+              <span className="mt-0.5 block text-[10.5px] text-ink-mute">
+                {tr('요청한 Day에만 담아요 · 기존 항목은 그대로', 'Adds to the day you choose · keeps what is already there')}
+              </span>
+            </span>
+          </button>
           <button
             type="button"
             onClick={() => {

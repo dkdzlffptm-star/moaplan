@@ -1,14 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Clock, MapPin, RefreshCw, Sparkles, Undo2, Wand2 } from 'lucide-react';
+import { Clock, Loader2, MapPin, RefreshCw, Sparkles, Undo2, Wand2 } from 'lucide-react';
 import { Sheet } from './ui/Sheet';
 import { Segmented } from './ui/Controls';
 import { useToast } from './ui/Toast';
 import { db, dataMode } from '../services/db';
 import { generatePlan } from '../services/aiService';
-import { CATEGORY_META, type GeneratedPlan, type Plan, type PlanKind } from '../types';
+import { CATEGORY_META, type GeneratedPlan, type Plan, type PlanItem, type PlanKind } from '../types';
 import { addDays, dayCount as daySpan, todayISO } from '../lib/date';
-import { resolveItemPlaces } from '../lib/itemPlaceResolve';
-import { won, wonCompact } from '../lib/format';
+import { analyzeItemTitle, resolveItemPlaces } from '../lib/itemPlaceResolve';
+import { addMinutes, won, wonCompact } from '../lib/format';
 import { categoryLabel, useTranslate } from '../lib/i18n';
 
 /** 한 줄 요청 예시 — 화면 언어에 맞춰 보여 준다. */
@@ -56,12 +56,15 @@ export function AiPlanModal({
   onClose,
   onSaved,
   targetPlan,
+  existingItems = [],
 }: {
   open: boolean;
   onClose: () => void;
   onSaved: (plan: Plan) => void;
   /** 이미 있는(비어 있는) 일정을 채울 때 — 새 일정을 만들지 않고 이 일정에 장소만 담는다. */
   targetPlan?: Plan | null;
+  /** 그 일정의 지금 항목 — 이미 있는 Day에 덮어쓰지 않고 '추가'만 한다는 것을 미리 보여 준다. */
+  existingItems?: PlanItem[];
 }) {
   const toast = useToast();
   const tr = useTranslate();
@@ -74,8 +77,18 @@ export function AiPlanModal({
   const [stepIndex, setStepIndex] = useState(0);
   const [result, setResult] = useState<GeneratedPlan | null>(null);
   const [saving, setSaving] = useState(false);
-  /** 좌표·주소를 찾는 동안(최대 20초) — 저장 버튼에 그대로 알린다. */
+  /** 좌표·주소를 찾는 동안 — n/전체 진행률과 취소를 함께 보여 준다(v23.22 ①-1). */
   const [locating, setLocating] = useState(false);
+  const [locateProgress, setLocateProgress] = useState<{ done: number; total: number } | null>(null);
+  /** 취소 뒤에는 위치 찾기를 건너뛰고 그대로 담는다 */
+  const [skipLocate, setSkipLocate] = useState(false);
+  const locateAbort = useRef<AbortController | null>(null);
+  /** 취소해도 이미 찾은 좌표는 버리지 않는다 — 다시 누를 때 그 좌표로 담는다. */
+  const partialFound = useRef<{ found: Map<string, { lat: number; lng: number; address: string; localAddress: string }>; unresolved: string[]; timedOut: boolean } | null>(null);
+  /** 이 일정에 담을 Day — '둘째 날'만 요청해도 3일치가 깔리지 않게(v23.22 ①-3). */
+  const [dayTarget, setDayTarget] = useState(1);
+  /** 요청 문장에서 읽은 Day — 결과를 그 Day로만 담을지 정한다 */
+  const [dayHint, setDayHint] = useState<number | null>(null);
   /** 미리보기에서 고른 항목 — key = `${day_index}-${index}` */
   const [selectedKeys, setSelectedKeys] = useState<Set<string>>(() => new Set());
   /** 저장 직후 5초 되돌리기 상태 */
@@ -89,9 +102,15 @@ export function AiPlanModal({
     setText('');
     setKind(targetPlan?.kind ?? 'travel');
     setDays(targetDays > 0 ? targetDays : 3);
+    setDayTarget(1);
+    setDayHint(null);
     setResult(null);
     setLoading(false);
     setSaving(false);
+    setLocating(false);
+    setLocateProgress(null);
+    setSkipLocate(false);
+    locateAbort.current = null;
     setSelectedKeys(new Set());
   }, [open, targetPlan?.kind, targetDays]);
 
@@ -109,16 +128,55 @@ export function AiPlanModal({
     [result],
   );
 
+  /**
+   * 실제로 담을 항목 — 이 일정을 채울 때(targetPlan)는 Day를 하나로 모은다(v23.22 ①-3).
+   * '둘째 날'만 부탁했는데 모델이 3일치를 돌려줘도, 그 Day 블록만 골라 지정한 Day에 넣는다.
+   * 기존 항목은 건드리지 않는다(지우는 경로 자체가 없다).
+   */
+  const itemsForApply = useMemo<GeneratedPlan['items']>(() => {
+    if (!result) return [];
+    if (!targetPlan) return result.items;
+    if (dayHint && result.items.some((row) => row.day_index === dayHint)) {
+      return result.items
+        .filter((row) => row.day_index === dayHint)
+        .map((row) => ({ ...row, day_index: dayTarget }));
+    }
+    const distinct = new Set(result.items.map((row) => row.day_index));
+    if (distinct.size <= 1) return result.items.map((row) => ({ ...row, day_index: dayTarget }));
+    return result.items;
+  }, [result, targetPlan, dayHint, dayTarget]);
+
   const grouped = useMemo(() => {
     if (!result) return [];
     const map = new Map<number, GeneratedPlan['items']>();
-    result.items.forEach((item) => {
+    itemsForApply.forEach((item) => {
       const list = map.get(item.day_index) ?? [];
       list.push(item);
       map.set(item.day_index, list);
     });
     return [...map.entries()].sort((a, b) => a[0] - b[0]);
-  }, [result]);
+  }, [result, itemsForApply]);
+
+  /** 그 Day에 이미 있던 항목 — 덮어쓰지 않고 더한다는 사실을 미리 보여 준다. */
+  const existingInDay = useMemo(
+    () => (targetPlan ? existingItems.filter((row) => row.day_index === dayTarget) : []),
+    [targetPlan, existingItems, dayTarget],
+  );
+
+  /** 행위·일반명사라 지도 핀을 찍지 않는 항목 — 담기 전에 알려 준다. */
+  const unpinnable = useMemo(
+    () => grouped.flatMap(([, list]) => list.map((item) => item.title)).filter((title) => !analyzeItemTitle(title).pinAllowed),
+    [grouped],
+  );
+
+  /** 이미 그 Day에 있는 시간과 겹치는 새 항목 수 — 저장할 때 5분씩 밀어 넣는다. */
+  const collisionCount = useMemo(() => {
+    if (!targetPlan) return 0;
+    const taken = new Set(existingInDay.map((row) => (row.time ?? '').trim()).filter(Boolean));
+    return grouped
+      .flatMap(([day, list]) => list.filter((_, idx) => selectedKeys.has(`${day}-${idx}`)))
+      .filter((item) => item.time && taken.has(item.time)).length;
+  }, [targetPlan, existingInDay, grouped, selectedKeys]);
 
   // 새 초안이 오면 모든 항목을 기본 선택한다.
   useEffect(() => {
@@ -182,6 +240,13 @@ export function AiPlanModal({
     }
     setLoading(true);
     setResult(null);
+    // 한 줄 요청에 '둘째 날' 같은 말이 있으면 그 Day에만 담는다(카톡 붙여넣기는 글 자체가 일정이다).
+    const hint = tab === 'line' ? parseDayHint(input) : null;
+    setDayHint(hint && targetPlan && hint <= Math.max(1, targetDays) ? hint : null);
+    if (hint && targetPlan) {
+      const maxDay = Math.max(1, targetDays);
+      setDayTarget(Math.min(maxDay, Math.max(1, hint)));
+    }
     try {
       const generated = await generatePlan({ mode: tab, text: input, kind, days });
       setResult(generated);
@@ -205,21 +270,65 @@ export function AiPlanModal({
     setSaving(true);
     const createdIds: string[] = [];
     try {
-      // ①-1·②-1: 이름만 있던 AI 코스 장소에 실제 좌표·주소를 붙인다.
-      // 찾는 동안(최대 20초) 버튼이 '지도 위치 찾는 중…' 으로 바뀌고, 못 찾은 곳은 좌표 없이 담는다.
+      // ①-1: 이름만 있던 AI 코스 장소에 실제 좌표·주소를 붙인다.
+      // 찾는 동안 'n/전체 위치 찾는 중'과 [취소]를 보여 주고, 장소당 7초·전체 14초로 끊는다.
       const selectedItems = grouped.flatMap(([day, list]) =>
         list.filter((_, idx) => selectedKeys.has(`${day}-${idx}`)),
       );
-      setLocating(true);
-      const located = await resolveItemPlaces(
-        selectedItems.map((item) => item.title),
-        {
-          plan: targetPlan ?? { destination: result.destination },
-          destination: result.destination,
-        },
-        { concurrency: 5, budgetMs: 20000 },
-      ).catch(() => ({ found: new Map(), unresolved: selectedItems.map((item) => item.title), timedOut: false }));
-      setLocating(false);
+      let located: { found: Map<string, { lat: number; lng: number; address: string; localAddress: string }>; unresolved: string[]; timedOut: boolean } = {
+        found: new Map(),
+        unresolved: selectedItems.map((item) => item.title),
+        timedOut: false,
+      };
+      if (skipLocate && partialFound.current) {
+        located = partialFound.current;
+      } else if (!skipLocate) {
+        const controller = new AbortController();
+        locateAbort.current = controller;
+        setLocating(true);
+        setLocateProgress({ done: 0, total: new Set(selectedItems.map((item) => item.title.trim())).size });
+        // 취소는 '즉시' — 진행 중인 조회가 늦게 끝나도 화면이 기다리지 않는다.
+        const canceledPromise = new Promise<null>((resolve) => {
+          controller.signal.addEventListener('abort', () => resolve(null), { once: true });
+        });
+        const locatePromise = resolveItemPlaces(
+          selectedItems.map((item) => item.title),
+          {
+            plan: targetPlan ?? { destination: result.destination },
+            destination: result.destination,
+          },
+          {
+            concurrency: 6,
+            budgetMs: 14000,
+            itemTimeoutMs: 7000,
+            signal: controller.signal,
+            onProgress: (done, total) => setLocateProgress({ done, total }),
+          },
+        ).catch(() => ({
+          found: new Map(),
+          unresolved: selectedItems.map((item) => item.title),
+          timedOut: false,
+        }));
+        const settled = await Promise.race([locatePromise, canceledPromise]);
+        // 취소했어도 조회는 계속 진행된다 — 끝나면 결과를 들고 있다가 다음 반영에 쓴다.
+        void locatePromise.then((res) => {
+          if (res.found.size > 0) partialFound.current = res;
+        }).catch(() => undefined);
+        setLocating(false);
+        setLocateProgress(null);
+        locateAbort.current = null;
+        if (settled) located = settled;
+        // 취소했으면 아무것도 담지 않고 미리보기로 돌아간다 — 다시 누르면 좌표 없이 그대로 담는다.
+        if (controller.signal.aborted) {
+          setSkipLocate(true);
+          toast.show(
+            tr('위치 찾기를 멈췄어요. 다시 누르면 지금까지 찾은 위치로 담아요.', 'Stopped finding pins. Press again to apply with whatever pins were found.'),
+            'default',
+            { duration: 5000 },
+          );
+          return;
+        }
+      }
 
       const start = kind === 'travel' ? addDays(todayISO(), 14) : upcomingSaturday();
       const end = addDays(start, Math.max(0, days - 1));
@@ -236,15 +345,41 @@ export function AiPlanModal({
             emoji: kind === 'travel' ? '✈️' : '✨',
           });
       const dayLimit = targetPlan ? Math.max(1, daySpan(targetPlan.start_date, targetPlan.end_date)) : days;
+      // 이미 각 Day에 있는 시간 — 새 항목이 같은 시간에 겹치면 5분씩 뒤로 밀어 순서가 엉키지 않게 한다.
+      // 여러 Day가 섞여 담기는 경우(빈 일정 채우기)도 있어 Day별로 따로 센다(교차검증 지적).
+      const takenByDay = new Map<number, Set<string>>();
+      if (targetPlan) {
+        for (const row of existingItems) {
+          const key = row.day_index;
+          const set = takenByDay.get(key) ?? new Set<string>();
+          if ((row.time ?? '').trim()) set.add(row.time.trim());
+          takenByDay.set(key, set);
+        }
+      }
       // 고른 항목만 담는다(체크 해제한 장소는 건너뛴다).
       for (const [day, list] of grouped) {
         for (let idx = 0; idx < list.length; idx += 1) {
           if (!selectedKeys.has(`${day}-${idx}`)) continue;
           const item = list[idx];
           const geo = located.found.get(item.title.trim());
+          const itemDay = targetPlan ? Math.min(Math.max(1, item.day_index), dayLimit) : item.day_index;
+          const takenTimes = takenByDay.get(itemDay) ?? new Set<string>();
+          let time = item.time;
+          if (targetPlan && time && takenTimes.has(time)) {
+            for (let step = 1; step <= 6; step += 1) {
+              const shifted = addMinutes(time, 5 * step);
+              if (shifted <= time) break;
+              if (!takenTimes.has(shifted)) {
+                time = shifted;
+                break;
+              }
+            }
+          }
+          if (time) takenTimes.add(time);
+          takenByDay.set(itemDay, takenTimes);
           const created = await db.addItem(plan.id, {
             day_index: targetPlan ? Math.min(Math.max(1, item.day_index), dayLimit) : item.day_index,
-            time: item.time,
+            time,
             title: item.title,
             category: item.category,
             memo: item.memo,
@@ -266,8 +401,8 @@ export function AiPlanModal({
         window.setTimeout(() => {
           toast.show(
             tr(
-              `지도 위치를 찾지 못한 ${located.unresolved.length}곳은 좌표 없이 담았어요. 장소를 눌러 지도에서 위치를 지정할 수 있어요.`,
-              `${located.unresolved.length} place${located.unresolved.length === 1 ? '' : 's'} had no map match and were saved without coordinates. Tap a place to set its pin.`,
+              `지도 위치를 찾지 못한 ${located.unresolved.length}곳은 좌표 없이 담았어요. 장소를 눌러 '지도에서 위치 고르기'로 지정할 수 있어요.`,
+              `${located.unresolved.length} place${located.unresolved.length === 1 ? '' : 's'} had no map match and were saved without coordinates. Tap a place and use 'Pick on the map'.`,
             ),
             'default',
             { duration: 6000 },
@@ -306,6 +441,39 @@ export function AiPlanModal({
       }
       footer={
         result ? (
+          locating ? (
+            /* 위치 찾는 중 — 멈춘 것처럼 보이지 않게 n/전체와 취소를 함께 보여 준다(v23.22 ①-1). */
+            <div className="space-y-2" data-testid="ai-locating">
+              <div className="flex items-center justify-between text-[11.5px] font-bold text-brand">
+                <span className="inline-flex items-center gap-1">
+                  <Loader2 size={13} className="animate-spin" />
+                  {tr(
+                    `${locateProgress?.done ?? 0}/${locateProgress?.total ?? 0} 위치 찾는 중…`,
+                    `Finding pins ${locateProgress?.done ?? 0}/${locateProgress?.total ?? 0}…`,
+                  )}
+                </span>
+                <span className="font-semibold text-ink-faint">{tr('최대 14초', 'up to 14s')}</span>
+              </div>
+              <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#EEF1F5]">
+                <div
+                  className="h-full rounded-full bg-brand transition-all duration-300"
+                  style={{
+                    width: `${Math.round(
+                      ((locateProgress?.done ?? 0) / Math.max(1, locateProgress?.total ?? 1)) * 100,
+                    )}%`,
+                  }}
+                />
+              </div>
+              <button
+                type="button"
+                className="btn-ghost w-full"
+                onClick={() => locateAbort.current?.abort()}
+                data-testid="ai-locate-cancel"
+              >
+                {tr('위치 찾기 취소', 'Stop finding pins')}
+              </button>
+            </div>
+          ) : (
           <div className="flex gap-2">
             <button type="button" className="btn-ghost flex-1" onClick={() => setResult(null)}>
               <RefreshCw size={15} /> {tr('다시 만들기', 'Start over')}
@@ -314,16 +482,17 @@ export function AiPlanModal({
               type="button"
               className="btn-primary flex-[1.4]"
               disabled={saving || selectedKeys.size === 0}
-              onClick={save}
+              onClick={() => void save()}
               data-testid="ai-apply"
             >
-              {locating
-                ? tr('지도 위치 찾는 중…', 'Finding map pins…')
-                : saving
-                  ? tr('저장 중…', 'Saving…')
+              {saving
+                ? tr('저장 중…', 'Saving…')
+                : skipLocate
+                  ? tr(`선택 ${selectedKeys.size}개 그대로 반영`, `Apply ${selectedKeys.size} as is`)
                   : tr(`선택 ${selectedKeys.size}개 반영`, `Apply ${selectedKeys.size}`)}
             </button>
           </div>
+          )
         ) : (
           <button type="button" className="btn-primary" disabled={loading} onClick={run}>
             {loading ? tr('코스 생성 중…', 'Building the course…') : <><Wand2 size={17} /> {tr('AI 10초 코스 만들기', 'Make an AI course')}</>}
@@ -355,6 +524,62 @@ export function AiPlanModal({
               <span>{tr('예상 비용', 'Estimated cost')} {won(totalCost)}</span>
             </div>
           </div>
+
+          {/* 담을 Day — 이미 항목이 있는 Day에 3일치를 다시 깔지 않게(v23.22 ①-3) */}
+          {targetPlan && (
+            <div className="rounded-2xl border border-[#E9EDF2] bg-white p-3" data-testid="ai-day-target">
+              <div className="flex flex-wrap items-center justify-between gap-1">
+                <p className="text-[12px] font-bold text-ink">{tr('담을 Day', 'Day to fill')}</p>
+                {dayHint && (
+                  <span className="rounded-full bg-brand-50 px-2 py-0.5 text-[10px] font-bold text-brand">
+                    {tr(`요청에서 읽음: ${dayHint}일차`, `From your request: day ${dayHint}`)}
+                  </span>
+                )}
+              </div>
+              <div className="mt-1.5 flex flex-wrap gap-1">
+                {Array.from({ length: Math.max(1, targetDays) }, (_, idx) => idx + 1).map((d) => (
+                  <button
+                    key={d}
+                    type="button"
+                    onClick={() => setDayTarget(d)}
+                    aria-pressed={dayTarget === d}
+                    className={`shrink-0 rounded-lg px-2.5 py-1.5 text-[11.5px] font-bold ${
+                      dayTarget === d ? 'bg-brand text-white' : 'bg-[#F2F4F6] text-ink-soft'
+                    }`}
+                    data-testid={`ai-day-target-${d}`}
+                  >
+                    Day {d}
+                  </button>
+                ))}
+              </div>
+              <p className="mt-1.5 text-[11px] leading-relaxed text-ink-mute" data-testid="ai-existing-note">
+                {existingInDay.length > 0
+                  ? tr(
+                      `이 Day에 이미 ${existingInDay.length}곳이 있어요 — 기존 항목은 그대로 두고 새 항목만 더해요.`,
+                      `Day ${dayTarget} already has ${existingInDay.length} stops — nothing is removed, the new ones are added.`,
+                    )
+                  : tr('이 Day는 비어 있어요.', 'This day is empty.')}
+                {collisionCount > 0 &&
+                  tr(
+                    ` · 시간이 겹치는 ${collisionCount}건은 5분씩 뒤로 밀어 담아요.`,
+                    ` · ${collisionCount} time clash${collisionCount === 1 ? '' : 'es'} get pushed 5 minutes later.`,
+                  )}
+              </p>
+            </div>
+          )}
+
+          {/* 핀을 찍지 않는 항목을 담기 전에 미리 알린다 — 행위·일반명사(v23.22 ①-2) */}
+          {unpinnable.length > 0 && (
+            <p
+              className="rounded-xl bg-[#FFF8EC] px-3 py-2 text-[11px] font-semibold leading-relaxed text-[#8A5A12]"
+              data-testid="ai-unpinnable-note"
+            >
+              {tr(
+                `‘${unpinnable.slice(0, 2).join('’, ‘')}’${unpinnable.length > 2 ? ` 등 ${unpinnable.length}곳` : ''}은 이동·행위라 지도 핀 없이 담아요(동선·거리에서 빠짐).`,
+                `“${unpinnable.slice(0, 2).join('”, “')}”${unpinnable.length > 2 ? ` and ${unpinnable.length - 2} more` : ''} are activities, so they are kept without a map pin (left out of routes and distances).`,
+              )}
+            </p>
+          )}
 
           <div className="space-y-4">
             {grouped.map(([day, list]) => {
@@ -561,4 +786,23 @@ function upcomingSaturday(): string {
   const d = new Date(`${today}T00:00:00`);
   const add = (6 - d.getDay() + 7) % 7;
   return addDays(today, add === 0 ? 7 : add);
+}
+
+/**
+ * '둘째 날'·'2일차'·'Day 2'에서 Day 번호를 읽는다(v23.22 ①-3).
+ * 카톡 붙여넣기(chat)는 글 안의 '1일차/2일차'가 일정 자체라 읽지 않는다 — 한 줄 요청에서만 쓴다.
+ */
+export function parseDayHint(text: string): number | null {
+  const t = (text ?? '').toLowerCase();
+  if (!t) return null;
+  const ordinal: Record<string, number> = { 첫: 1, 첫째: 1, 둘: 2, 둘째: 2, 셋: 3, 셋째: 3, 넷: 4, 넷째: 4, 다섯: 5, 다섯째: 5, 여섯: 6, 여섯째: 6 };
+  const ko = t.match(/(첫|둘|셋|넷|다섯|여섯)(째|번째)\s*날?/);
+  if (ko) return ordinal[ko[1]] ?? null;
+  const ilcha = t.match(/(\d{1,2})\s*일\s*(차|째)/);
+  if (ilcha) return Math.min(14, Math.max(1, Number(ilcha[1])));
+  const day = t.match(/day\s*(\d{1,2})/);
+  if (day) return Math.min(14, Math.max(1, Number(day[1])));
+  const nth = t.match(/(\d{1,2})(st|nd|rd|th)\s*day/);
+  if (nth) return Math.min(14, Math.max(1, Number(nth[1])));
+  return null;
 }

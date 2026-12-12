@@ -48,6 +48,84 @@ function clean(value: string | undefined | null): string {
 const normalize = (value: string) => value.toLowerCase().replace(/[\s'’"·,.\-()\[\]{}]/g, '');
 const hasHangul = (value: string) => /[가-힣]/.test(value);
 
+/** 조사 — '난바역으로' → '난바역' 처럼 붙어 있는 토막을 떼어 낸다. */
+const PARTICLES = [
+  '으로서', '으로써', '에서는', '에게는', '한테는', '으로는', '에서도', '까지는', '부터는',
+  '에서', '에게', '한테', '까지', '부터', '으로', '이랑', '처럼', '보다', '마다', '만큼', '조차', '마저', '밖에', '이나',
+  '이', '가', '은', '는', '을', '를', '의', '에', '와', '과', '도', '만', '로', '랑', '께',
+];
+
+function stripParticle(token: string): string {
+  let out = token;
+  for (const particle of PARTICLES) {
+    // 남는 이름이 3글자 이상일 때만 뗀다 — '스시로'(음식점)를 '스시'로 망가뜨리지 않게.
+    if (out.length - particle.length >= 3 && out.endsWith(particle)) {
+      out = out.slice(0, -particle.length);
+      break;
+    }
+  }
+  return out;
+}
+
+/** 행위·이동 — 이것만 남는 제목은 장소가 아니므로 핀을 찍지 않는다. */
+const ACTION_TOKENS = new Set([
+  '이동', '체크인', '체크아웃', '보관', '관람', '산책', '식사', '도착', '출발', '복귀', '귀가', '휴식', '구경', '투어',
+  '입장', '탑승', '하차', '환승', '예약', '수령', '배송', '짐', '짐보관', '자유시간', '일정', '코스', '여정', '출국', '입국',
+  '기념품', '쇼핑', '회의', '업무', '약속', '모임', '픽업', '샌딩', '이동수단', '탈것', '숙박',
+  'checkin', 'checkout', 'move', 'transfer', 'pickup', 'dropoff', 'shopping', 'sightseeing', 'tour',
+]);
+
+/** 결과가 도로·고속도로면 장소가 아니다 — 행위 제목에 이런 핀이 박히면 동선이 엉뚱해진다. */
+const ROAD_LIKE =
+  /\b(route|highway|motorway|expressway|freeway|toll)\b|(?:dori|dōri|doori)\b|(?:street|avenue|boulevard|road)\s*$|市道|国道|府道|通り|街道|大路|公路|ถนน|đường/i;
+
+export interface ItemTitleAnalysis {
+  /** 핀을 찍어도 되는 제목인가(고유 이름이 남는가) */
+  pinAllowed: boolean;
+  /** 지도 검색에 쓸 핵심어 — 행위·일반명사·조사를 걷어 낸 것 */
+  query: string;
+  /** 왜 핀을 안 찍는지 */
+  reason: 'ok' | 'action' | 'generic';
+  /** 원래 제목에 행위 낱말이 있었는지 — 도로 결과를 더 까다롭게 거르는 데 쓴다 */
+  wasAction: boolean;
+}
+
+/**
+ * AI 코스·플랜B가 만든 제목을 살펴 '장소인지 행위인지'를 가른다(v23.22 ①-2).
+ *
+ * 예전에는 `난바역으로 이동`·`호텔 체크인 및 짐 보관`·`우메다 근처 저녁 식사` 같은 문장을
+ * 그대로 지도에 검색해, 도로(`Sennichimae Dori Street`)·시도(`市道南北線`) 좌표가 박혔다.
+ * 이제는 행위·일반명사를 걷어 내고 남는 고유 이름으로만 찾고, 남는 이름이 없으면 핀 없이 저장한다.
+ */
+export function analyzeItemTitle(raw: string): ItemTitleAnalysis {
+  const text = clean(raw);
+  if (text.length < 2) return { pinAllowed: false, query: '', reason: 'action', wasAction: false };
+  const words = text
+    .replace(/\([^)]*\)|\[[^\]]*\]/g, ' ')
+    .replace(/[·•,+/&|>→~〜]/g, ' ')
+    .split(/\s+/)
+    .map((word) => word.replace(/[^0-9A-Za-z\uAC00-\uD7A3\u3040-\u30FF\u4E00-\u9FFF]/g, ''))
+    .filter(Boolean);
+  let wasAction = false;
+  const proper: string[] = [];
+  for (const word of words) {
+    const core = stripParticle(word);
+    if (!core || core.length < 2) continue;
+    const lower = core.toLowerCase();
+    if (ACTION_TOKENS.has(lower)) {
+      wasAction = true;
+      continue;
+    }
+    if (GENERIC_TOKENS.has(lower)) continue;
+    if (/^[0-9]+$/.test(lower)) continue;
+    proper.push(core);
+  }
+  if (proper.length === 0) {
+    return { pinAllowed: false, query: text, reason: wasAction ? 'action' : 'generic', wasAction };
+  }
+  return { pinAllowed: true, query: proper.join(' '), reason: 'ok', wasAction };
+}
+
 /**
  * 이름만 보고 '아무 데나' 핀을 찍지 않기 위한 확인.
  *
@@ -108,8 +186,12 @@ export async function resolveItemPlace(
   name: string,
   options: ResolveItemPlaceOptions,
 ): Promise<ResolvedItemPlace | null> {
-  const query = clean(name);
-  if (query.length < 2) return null;
+  const original = clean(name);
+  if (original.length < 2) return null;
+  // ①-2: 제목이 행위·일반명사면 지도에 묻지 않는다 — 엉뚱한 도로·시도 좌표가 박히던 원인.
+  const analysis = analyzeItemTitle(original);
+  if (!analysis.pinAllowed) return null;
+  const query = analysis.query || original;
   const destination = clean(options.destination) || clean(options.plan.destination);
   const context = resolvePlaceSearchContext({
     destination,
@@ -118,11 +200,13 @@ export async function resolveItemPlace(
     dayNumber: options.dayNumber ?? 1,
   });
   const center = context.center ? { lat: context.center.lat, lng: context.center.lng } : undefined;
+  /** 행위가 섞인 제목('난바역으로 이동')이 도로·고속도로에 꽂히면 동선이 거짓이 된다. */
+  const roadOk = (hitName: string) => !(analysis.wasAction && ROAD_LIKE.test(hitName));
 
   // 국내(또는 목적지 미정) — 카카오 키워드 검색이 상호명·도로명 주소를 가장 정확히 준다.
   if (context.scope !== 'overseas') {
     const kakao = await searchKakaoContextual(query, { center }).catch(() => []);
-    const hit = kakao.find((row) => confidentDomestic(query, row.name) && nearCenter(row, center, MAX_DOMESTIC_KM));
+    const hit = kakao.find((row) => confidentDomestic(query, row.name) && roadOk(row.name) && nearCenter(row, center, MAX_DOMESTIC_KM));
     if (hit && Number.isFinite(hit.lat) && Number.isFinite(hit.lng)) {
       return {
         lat: hit.lat,
@@ -155,6 +239,7 @@ export async function resolveItemPlace(
       Number.isFinite(hit.lat) &&
       Number.isFinite(hit.lng) &&
       nearCenter(hit, center, maxKm) &&
+      roadOk(hit.name) &&
       confidentOverseas(query, hit.name, accepted),
   );
   if (match) {
@@ -177,45 +262,108 @@ export interface BatchResolveResult {
   unresolved: string[];
   /** 전체 시간 예산을 넘겨 남은 이름은 시도하지 않았다 */
   timedOut: boolean;
+  /** 사용자가 취소했다 */
+  canceled: boolean;
+}
+
+/** 한 장소를 기다리는 최대 시간 — 느린 소스 하나가 전체를 붙잡지 않게. */
+function withTimeout<T>(task: Promise<T>, ms: number, onTimeout: () => void): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => {
+      onTimeout();
+      reject(new Error('timeout'));
+    }, Math.max(500, ms));
+    task.then(
+      (value) => {
+        clearTimeout(timer);
+        resolve(value);
+      },
+      (error) => {
+        clearTimeout(timer);
+        reject(error);
+      },
+    );
+  });
 }
 
 /**
  * 여러 장소를 한 번에 찾는다 — AI 코스 17곳처럼 많을 때 화면이 멈춘 것처럼 보이지 않게
- * 동시 5개·전체 20초 예산으로 제한한다. 예산을 넘긴 이름은 좌표 없이 저장하고 화면이 알린다.
+ * 동시 6개·전체 14초 예산·장소당 7초 제한으로 돌린다(v23.22 ①-1).
+ * 진행 상황(`onProgress`)과 취소(`signal`)를 받아 화면이 `n/16 위치 찾는 중`을 보여 주고 멈출 수 있다.
  */
 export async function resolveItemPlaces(
   names: string[],
   options: ResolveItemPlaceOptions,
-  opts: { concurrency?: number; budgetMs?: number } = {},
+  opts: {
+    concurrency?: number;
+    budgetMs?: number;
+    /** 장소 하나를 기다리는 최대 시간 */
+    itemTimeoutMs?: number;
+    /** 사용자 취소 */
+    signal?: AbortSignal;
+    /** 끝난 개수 / 전체 개수 */
+    onProgress?: (done: number, total: number) => void;
+  } = {},
 ): Promise<BatchResolveResult> {
   const unique = [...new Set(names.map((name) => clean(name)).filter((name) => name.length >= 2))];
   const found = new Map<string, ResolvedItemPlace>();
   const unresolved: string[] = [];
-  if (unique.length === 0) return { found, unresolved, timedOut: false };
-  const concurrency = Math.max(1, Math.min(6, opts.concurrency ?? 4));
-  const budgetMs = Math.max(2000, opts.budgetMs ?? 15000);
+  if (unique.length === 0) return { found, unresolved, timedOut: false, canceled: false };
+  const concurrency = Math.max(1, Math.min(8, opts.concurrency ?? 6));
+  const budgetMs = Math.max(2000, opts.budgetMs ?? 14000);
+  const itemTimeoutMs = Math.max(1500, opts.itemTimeoutMs ?? 7000);
   const deadline = Date.now() + budgetMs;
   let timedOut = false;
+  let canceled = false;
+  let done = 0;
   let cursor = 0;
+  const total = unique.length;
+  opts.onProgress?.(0, total);
 
   const worker = async () => {
-    while (cursor < unique.length) {
+    while (cursor < total) {
+      if (opts.signal?.aborted) {
+        canceled = true;
+        return;
+      }
       const name = unique[cursor];
       cursor += 1;
       if (Date.now() >= deadline) {
         timedOut = true;
         unresolved.push(name);
+        done += 1;
+        opts.onProgress?.(done, total);
         continue;
       }
+      // 행위·일반명사는 지도에 묻지 않고 바로 '좌표 없음'으로 넘긴다 — 시간도 아낀다.
+      const analysis = analyzeItemTitle(name);
+      if (!analysis.pinAllowed) {
+        unresolved.push(name);
+        done += 1;
+        opts.onProgress?.(done, total);
+        continue;
+      }
+      const localAbort = new AbortController();
+      const abortRelay = () => localAbort.abort();
+      opts.signal?.addEventListener('abort', abortRelay, { once: true });
       try {
-        const hit = await resolveItemPlace(name, options);
+        const hit = await withTimeout(
+          resolveItemPlace(name, { ...options, signal: localAbort.signal }),
+          Math.min(itemTimeoutMs, Math.max(800, deadline - Date.now())),
+          () => localAbort.abort(),
+        );
         if (hit) found.set(name, hit);
         else unresolved.push(name);
       } catch {
         unresolved.push(name);
+      } finally {
+        opts.signal?.removeEventListener('abort', abortRelay);
+        done += 1;
+        opts.onProgress?.(done, total);
       }
     }
   };
-  await Promise.all(Array.from({ length: Math.min(concurrency, unique.length) }, () => worker()));
-  return { found, unresolved, timedOut };
+  await Promise.all(Array.from({ length: Math.min(concurrency, total) }, () => worker()));
+  if (opts.signal?.aborted) canceled = true;
+  return { found, unresolved, timedOut, canceled };
 }

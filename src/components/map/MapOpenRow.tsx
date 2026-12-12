@@ -29,7 +29,11 @@ export function MapOpenRow({
   const disabled = !query && !(typeof target.lat === 'number' && typeof target.lng === 'number');
   const compact = size === 'sm';
   const hasCoords = typeof target.lat === 'number' && typeof target.lng === 'number';
-  const abroad = overseas ?? (hasCoords && !isKoreaPoint({ lat: target.lat as number, lng: target.lng as number }));
+  // 좌표가 있으면 그 좌표로 판단한다(v23.22) — 해외 일정에 담은 국내 장소에 카카오맵이 사라지고,
+  // 국내 일정에 담은 해외 장소에는 카카오(국내 전용)가 남던 문제. 좌표가 없을 때만 목적지를 따른다.
+  const abroad = hasCoords
+    ? !isKoreaPoint({ lat: target.lat as number, lng: target.lng as number })
+    : Boolean(overseas);
   // 카카오맵 JS/SDK 는 대한민국 영토만 지원한다 — 해외에서 탭을 열어 두면 빈 화면이 된다.
   const apps: MapApp[] = abroad ? MAP_APPS.filter((app) => app !== 'kakao') : MAP_APPS;
 

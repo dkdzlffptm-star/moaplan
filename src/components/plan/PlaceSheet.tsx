@@ -5,9 +5,8 @@ import { Modal } from '../ui/Modal';
 import { Switch } from '../ui/Controls';
 import { useToast } from '../ui/Toast';
 import { db } from '../../services/db';
-import { localizePlace, searchPlaces } from '../../data/places';
-import { addMinutes, copyText } from '../../lib/format';
-import { toTimeInputValue } from '../../lib/timeOrder';
+import { localizePlace, searchPlaces, areaCenter } from '../../data/places';
+import { addMinutes, copyText } from '../../lib/format';import { toTimeInputValue } from '../../lib/timeOrder';
 import { reverseOsm, searchKakaoContextual, searchOsm } from '../../lib/geocode';
 import { reverseLocalAddress, searchPhoton, type PhotonResult } from '../../lib/photon';
 import { placePhotoKey } from '../../lib/placePhoto';
@@ -22,8 +21,9 @@ import { searchOverseasPlaces } from '../../lib/overseasSearch';
 import { resolvePlaceSearchContext } from '../../lib/placeSearchContext';
 import { flightTimingMessage, flightTimingWarning } from '../../lib/flightTiming';
 import { isKoreaPoint } from '../../lib/mapScope';
-import { guessCategory } from '../../lib/placeCategory';
+import { guessCategory, categoryOfPlace } from '../../lib/placeCategory';
 import { MapOpenRow } from '../map/MapOpenRow';
+import { MapView } from '../map/MapView';
 import {
   DRIVER_LANGS,
   DRIVER_PHRASES,
@@ -105,6 +105,11 @@ export function PlaceSheet({
   const [cost, setCost] = useState('');
   const [isCustom, setIsCustom] = useState(false);
   const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
+  /** 좌표를 앱 안에서 고칠 수 있게(v23.22 ③) — 지도 패널 열림·지도에서 찍은 임시 위치 */
+  const [coordOpen, setCoordOpen] = useState(false);
+  const [tempPick, setTempPick] = useState<{ lat: number; lng: number } | null>(null);
+  const [mapCenter, setMapCenter] = useState<{ lat: number; lng: number } | null>(null);
+  const [coordBusy, setCoordBusy] = useState(false);
   const [linkOpen, setLinkOpen] = useState(false);
   const [linkText, setLinkText] = useState('');
   const [linkBusy, setLinkBusy] = useState(false);
@@ -176,6 +181,10 @@ export function PlaceSheet({
     setLinkText('');
     setLinkBusy(false);
     setLinkUrl('');
+    setCoordOpen(false);
+    setTempPick(null);
+    setMapCenter(null);
+    setCoordBusy(false);
     if (item) {
       setStep('form');
       setTitle(item.title);
@@ -284,6 +293,13 @@ export function PlaceSheet({
   }, [query, overseasSearch, lang]);
 
   /**
+   * 검색어가 있으면 **실제 검색 결과를 입력창 바로 아래**에 먼저 보여 준다(v23.22).
+   * 예전에는 '지도 링크 붙여넣기'·'지도 앱에서 찾기' 카드가 자리를 다 차지해
+   * 이치란을 쳐도 결과 1건이 시트 맨 아래에서 반쯤 잘려 보였다.
+   */
+  const hasQuery = query.trim().length >= 1;
+
+  /**
    * 항공편 도착 전·출발 후 시간에 일정을 넣으면 조용히 알려 준다(저장은 막지 않는다).
    * 예: 10:50 도착인 날에 09:00 장소 → "그 전에는 이동이 어려울 수 있어요"
    */
@@ -376,6 +392,11 @@ export function PlaceSheet({
       return;
     }
     let alive = true;
+    // 새 검색어를 치는 순간 이전 검색 결과를 비운다 — 잠깐 동안 엉뚱한 옛 결과가 남아
+    // 잘못 담기던 문제(v23.22 UX 점검 A1). 디바운스 대기 중에도 '찾는 중'을 보여 준다.
+    setRemote([]);
+    setRemoteSource('');
+    setSearching(true);
     const timer = window.setTimeout(() => {
       setSearching(true);
       void (async () => {
@@ -390,6 +411,13 @@ export function PlaceSheet({
             lat: row.lat,
             lng: row.lng,
             source: 'photon' as const,
+            // 해외 결과가 전부 '명소'로 찍히던 문제(A2) — 이름·OSM 태그로 업종을 분류해 함께 넘긴다.
+            category:
+              categoryOfPlace(row.name, {
+                osmKey: 'osmKey' in row ? row.osmKey : undefined,
+                osmValue: 'osmValue' in row ? row.osmValue : undefined,
+              }) ??
+              ('category' in row ? row.category : undefined),
             ...('image' in row && row.image ? { image: row.image } : {}),
             ...('website' in row && row.website ? { website: row.website } : {}),
           }));
@@ -440,8 +468,10 @@ export function PlaceSheet({
           source = 'osm';
         }
         if (!alive) return;
-        setRemote(rows.slice(0, 6));
-        setRemoteSource(rows.length > 0 ? source : '');
+        // 해외 일정인데 나라 정보가 없는 소스가 섞으며 국내 장소가 올라오는 경우를 한 번 더 막는다.
+        const visible = overseasSearch ? rows.filter((row) => !isKoreaPoint(row)) : rows;
+        setRemote(visible.slice(0, 8));
+        setRemoteSource(visible.length > 0 ? source : '');
         } catch {
           // 검색 API 가 예외로 끊겨도 '검색 중…'에 갇히지 않는다 — 직접 입력으로 안내한다.
           if (alive) {
@@ -467,6 +497,9 @@ export function PlaceSheet({
         return;
       }
       setSaving(true);
+      // 지도에서 찍어 두고 '이 위치로 지정'을 누르지 않은 위치도 저장에 반영한다(교차검증 지적).
+      const finalCoords = tempPick ?? coords;
+      if (tempPick && !coords) setCoords(tempPick);
       const payload = {
         title: title.trim(),
         category,
@@ -481,7 +514,7 @@ export function PlaceSheet({
             : memo.trim(),
         cost: Number(cost.replace(/[^0-9]/g, '')) || 0,
         is_custom_place: isCustom,
-        ...(coords ? { lat: coords.lat, lng: coords.lng } : {}),
+        ...(finalCoords ? { lat: finalCoords.lat, lng: finalCoords.lng } : {}),
       };
       if (item) {
         await db.updateItem(item.id, payload);
@@ -616,6 +649,85 @@ export function PlaceSheet({
     }
   };
 
+  /**
+   * 수정 화면에서 좌표를 앱 안에서 고친다(v23.22 ③).
+   * 예전에는 '지도 위치 34.66845, 135.50321'을 읽기만 해서, 좌표가 틀리거나 비어 있으면
+   * 장소를 지우고 검색으로 다시 추가하는 길밖에 없었다.
+   *  - '이름·주소로 찾기': 지금 장소명으로 지도 소스를 다시 조회해 핀을 붙인다.
+   *  - '지도에서 위치 고르기': 지도를 펼쳐 원하는 곳을 찍고 그 위치로 지정한다.
+   */
+  const coordBase = useMemo(
+    () => coords ?? tempPick ?? contextCenter ?? searchContext.center ?? areaCenter(plan?.destination || destination),
+    [coords, tempPick, contextCenter, searchContext.center, plan?.destination, destination],
+  );
+
+  const applyTempPick = () => {
+    const target = tempPick;
+    if (!target) return;
+    setCoords(target);
+    setCoordOpen(false);
+    setTempPick(null);
+    void reverseOsm(target.lat, target.lng).then((row) => {
+      if (!row) return;
+      setAddress((prev) => prev || row.address);
+      if (overseasSearch) setLocalAddress((prev) => prev || row.address);
+    });
+    toast.show(tr('지도 위치를 바꿨어요 · 저장을 눌러 반영하세요.', 'Map pin updated · tap Save to apply.'), 'success');
+  };
+
+  const findCoordsByName = async () => {
+    const q = (title.trim() || address.trim()).trim();
+    if (q.length < 2) {
+      toast.show(tr('장소명이나 주소를 먼저 적어 주세요.', 'Enter a place name or address first.'), 'error');
+      return;
+    }
+    setCoordBusy(true);
+    try {
+      const usable = (row: { lat?: number; lng?: number }) =>
+        typeof row.lat === 'number' && typeof row.lng === 'number' && Number.isFinite(row.lat) && Number.isFinite(row.lng);
+      let hit: { lat: number; lng: number; address: string } | null = null;
+      if (overseasSearch) {
+        const rows = await searchOverseasPlaces({
+          query: q,
+          center: coordBase,
+          destination,
+          countryCode: searchContext.countryCode,
+        }).catch(() => []);
+        const first = rows.find(usable);
+        if (first) hit = { lat: first.lat, lng: first.lng, address: first.address || '' };
+      } else {
+        const rows = await searchKakaoContextual(q, { center: coordBase }).catch(() => []);
+        const first = rows.find(usable);
+        if (first) hit = { lat: first.lat, lng: first.lng, address: first.address || '' };
+        if (!hit) {
+          const osm = await searchOsm(q, coordBase).catch(() => []);
+          const firstOsm = osm.find(usable);
+          if (firstOsm) hit = { lat: firstOsm.lat, lng: firstOsm.lng, address: firstOsm.address || '' };
+        }
+      }
+      if (!hit) {
+        toast.show(
+          tr('지도에서 이 장소를 찾지 못했어요. 아래 지도에서 직접 위치를 찍어 주세요.', 'Could not find it on the map — pick the spot on the map below.'),
+          'error',
+        );
+        return;
+      }
+      const found = hit;
+      setCoords({ lat: found.lat, lng: found.lng });
+      setMapCenter({ lat: found.lat, lng: found.lng });
+      if (found.address) {
+        setAddress((prev) => prev || found.address);
+        if (overseasSearch) setLocalAddress((prev) => prev || found.address);
+      }
+      toast.show(
+        tr(`지도 위치를 찾았어요 · ${found.lat.toFixed(5)}, ${found.lng.toFixed(5)}`, `Map pin found · ${found.lat.toFixed(5)}, ${found.lng.toFixed(5)}`),
+        'success',
+      );
+    } finally {
+      setCoordBusy(false);
+    }
+  };
+
   const remove = async () => {
     if (!item) return;
     if (!confirmDelete) {
@@ -700,8 +812,10 @@ export function PlaceSheet({
       }
     >
       {step === 'search' ? (
-        <div className="pb-2">
-          <div className="relative">
+        /* order-* 로 순서를 잡는다: 검색어가 있으면 결과(order-3)가 입력창 바로 아래,
+           지도 링크·지도 앱 같은 부가 카드는 그 아래(order-4·5)로 내려간다(v23.22). */
+        <div className="flex flex-col pb-2">
+          <div className="relative order-1">
             <Search size={17} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-faint" />
             <input
               className="input pl-10"
@@ -722,7 +836,7 @@ export function PlaceSheet({
 
           {/* 지금 무엇을 기준으로 찾는지 한 줄로 — 여행 도시·그날 일정·한국 위주 */}
           <p
-            className="mt-2 flex items-center gap-1 rounded-lg bg-[#F7F8FA] px-2.5 py-1.5 text-[10.5px] font-semibold text-ink-soft"
+            className="order-2 mt-2 flex items-center gap-1 rounded-lg bg-[#F7F8FA] px-2.5 py-1.5 text-[10.5px] font-semibold text-ink-soft"
             data-testid="place-search-context"
             data-scope={searchContext.scope}
             data-basis={searchContext.basis}
@@ -731,9 +845,29 @@ export function PlaceSheet({
             {tr(searchContext.hint, searchContext.hintEn)}
           </p>
 
-          {/* 지도 앱에서 본 장소를 그대로 붙여넣어 추가 */}
-          <div className="mt-2">
+          {/* 지도 앱에서 본 장소를 그대로 붙여넣어 추가 — 검색어가 있으면 한 줄로 접어 아래에 둔다 */}
+          <div className={`order-4 ${hasQuery ? 'mt-1.5' : 'mt-2'}`}>
             {!linkOpen ? (
+              hasQuery ? (
+                <div className="flex gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setLinkOpen(true)}
+                    className="flex min-h-[40px] flex-1 items-center justify-center gap-1 rounded-xl border border-[#E5E8EB] bg-white text-[11.5px] font-bold text-ink-soft active:bg-[#F7F8FA]"
+                    data-testid="place-link-open"
+                  >
+                    <Link2 size={13} /> {tr('지도 링크로 추가', 'Add by map link')}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => pick(query.trim(), readCategoryMemory() ?? 'etc', '', true)}
+                    className="flex min-h-[40px] flex-1 items-center justify-center gap-1 rounded-xl border border-dashed border-brand/40 bg-brand-50/40 text-[11.5px] font-bold text-brand-700 active:bg-brand-50"
+                    data-testid="place-custom-open"
+                  >
+                    <Plus size={13} /> {tr('내 장소로 직접 입력', 'Enter my own place')}
+                  </button>
+                </div>
+              ) : (
               <button
                 type="button"
                 onClick={() => setLinkOpen(true)}
@@ -753,6 +887,7 @@ export function PlaceSheet({
                   </span>
                 </span>
               </button>
+              )
             ) : (
               <div className="rounded-xl border border-brand-200 bg-brand-50/50 p-2.5" data-testid="place-link-panel">
                 <div className="flex items-center justify-between">
@@ -795,6 +930,7 @@ export function PlaceSheet({
           </div>
 
           {query.trim().length > 0 && (
+            <div className="order-5">
             <MapOpenRow
               className="mt-2"
               size="sm"
@@ -802,27 +938,28 @@ export function PlaceSheet({
               overseas={overseas}
               testIdPrefix="place-search-map"
             />
+            </div>
           )}
 
-          <div className="mt-3 space-y-1">
-            {query.trim().length > 0 && (
-              <button
-                type="button"
-                onClick={() => pick(query.trim(), readCategoryMemory() ?? 'etc', '', true)}
-                className="flex w-full items-center gap-3 rounded-xl border border-dashed border-brand/40 bg-brand-50/50 p-3 text-left"
+          <div className="order-3 mt-3 space-y-1">
+            {hasQuery && searching && results.length === 0 && (
+              <div
+                className="flex items-center gap-2 rounded-xl bg-[#F7F8FA] px-3 py-3 text-[12px] font-semibold text-ink-mute"
+                data-testid="place-searching"
               >
-                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand/10 text-brand">
-                  <Plus size={18} />
-                </span>
-                <span className="flex-1">
-                  <span className="block text-[13.5px] font-bold text-brand-700">
-                    {tr(`‘${query.trim()}’ 내 장소로 직접 입력`, `Add “${query.trim()}” as my own place`)}
-                  </span>
-                  <span className="text-[11px] text-brand-600/80">
-                    {tr('지도에 없는 장소도 자유롭게 등록할 수 있어요', 'You can add a place that is not on the map too')}
-                  </span>
-                </span>
-              </button>
+                <Loader2 size={14} className="animate-spin" /> {tr('장소를 찾는 중…', 'Looking for places…')}
+              </div>
+            )}
+            {query.trim().length === 1 && !searching && results.length === 0 && (
+              <div
+                className="rounded-xl bg-[#FFF8EC] px-3 py-2.5 text-[11.5px] font-semibold leading-relaxed text-[#8A5A12]"
+                data-testid="place-no-results"
+              >
+                {tr(
+                  '검색 결과가 없어요. 두 글자 이상으로 찾거나 아래에서 직접 추가해 보세요.',
+                  'No results. Try two or more characters, or add it yourself below.',
+                )}
+              </div>
             )}
 
             {results.map((place) => {
@@ -844,6 +981,8 @@ export function PlaceSheet({
                   }
                   className="flex w-full items-center gap-3 rounded-xl p-2.5 text-left transition-colors active:bg-[#F7F8FA]"
                   data-testid="place-recommended-result"
+                  data-name={place.name}
+                  data-category={place.category ?? ''}
                 >
                   <span
                     role="button"
@@ -907,10 +1046,13 @@ export function PlaceSheet({
                       key={row.id}
                       type="button"
                       onClick={() =>
-                        pick(row.name, row.category ?? 'sight', row.address, false, { lat: row.lat, lng: row.lng })
+                        // 분류를 모르면 '명소'로 단정하지 않는다 — 해외 결과가 전부 명소로 보이던 문제(v23.22 A2).
+                        pick(row.name, row.category ?? guessCategory(row.name) ?? 'etc', row.address, false, { lat: row.lat, lng: row.lng })
                       }
                       className="flex w-full items-center gap-3 rounded-xl p-2.5 text-left active:bg-[#F7F8FA]"
                       data-testid="place-remote-result"
+                      data-name={row.name}
+                      data-category={row.category ?? ''}
                     >
                       <span
                         role="button"
@@ -1110,20 +1252,23 @@ export function PlaceSheet({
 
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <div className="label flex items-baseline gap-1">
+              <div className="label flex items-center gap-1">
                 <label htmlFor="place-time">{tr('시간', 'Time')}</label>
-                <span className="font-normal text-ink-faint">{tr('(선택)', '(optional)')}</span>
-                {time && (
-                  <button
-                    type="button"
-                    onClick={() => setTime('')}
-                    className="ml-auto -my-2.5 flex min-h-[40px] items-center rounded-lg px-2 text-[10.5px] font-bold text-ink-mute underline decoration-dotted active:bg-[#F2F4F6]"
-                    aria-label={tr('시간 미정으로 두기', 'Leave the time open')}
-                    data-testid="place-time-toggle"
-                  >
-                    {tr('미정', 'TBD')}
-                  </button>
-                )}
+                {/* 11px 글씨의 작은 '미정' 링크(34×15px)는 찾기 어렵고 누르기도 어려웠다.
+                    시간은 선택이라는 점이 한눈에 보이게 40px 높이의 토글 단추로 바꿨다(v23.22). */}
+                <button
+                  type="button"
+                  onClick={() => setTime(time ? '' : defaultTimeRef.current || '10:00')}
+                  aria-pressed={!time}
+                  className={`ml-auto inline-flex min-h-[32px] items-center gap-1 rounded-full border px-2.5 text-[11px] font-bold ${
+                    time ? 'border-[#E5E8EB] bg-white text-ink-mute' : 'border-brand-300 bg-brand-50 text-brand'
+                  }`}
+                  aria-label={tr('시간을 미정으로 두기 (원하는 사람만 시간 지정)', 'Leave the time open — set a time only if you want')}
+                  title={tr('시간을 넣지 않으면 그날 맨 뒤에 추가돼요', 'Without a time it goes to the end of the day')}
+                  data-testid="place-time-toggle"
+                >
+                  🕒 {time ? tr('미정으로', 'No time') : tr('시간 지정', 'Set time')}
+                </button>
               </div>
               {time ? (
                 <input
@@ -1211,12 +1356,107 @@ export function PlaceSheet({
             testIdPrefix="place-map"
           />
 
-          {coords && (
-            <p className="-mt-2 flex items-center gap-1 text-[10.5px] text-ink-faint" data-testid="place-coords">
-              <MapPin size={10} className="text-brand" />
-              {tr('지도 위치', 'Map pin')} · {coords.lat.toFixed(5)}, {coords.lng.toFixed(5)}
-            </p>
-          )}
+          {/* 지도 위치 — 읽기만 하던 줄을 고칠 수 있는 패널로 바꿈(v23.22 ③) */}
+          <div className="rounded-2xl border border-[#E9EDF2] bg-[#FBFCFD] p-2.5" data-testid="place-coord-panel">
+            <div className="flex items-start gap-1.5">
+              <MapPin size={13} className="mt-0.5 shrink-0 text-brand" />
+              <div className="min-w-0 flex-1">
+                {coords ? (
+                  <p className="text-[11.5px] font-bold text-ink-soft" data-testid="place-coords">
+                    {tr('지도 위치', 'Map pin')} · {coords.lat.toFixed(5)}, {coords.lng.toFixed(5)}
+                  </p>
+                ) : (
+                  <p className="text-[11.5px] font-semibold text-ink-faint" data-testid="place-coords-missing">
+                    {tr('지도 위치 없음 · 지도·거리에 표시되지 않아요', 'No map pin · not shown on the map or distances')}
+                  </p>
+                )}
+              </div>
+            </div>
+            <div className="mt-1.5 flex flex-wrap gap-1.5">
+              <button
+                type="button"
+                onClick={() => {
+                  setCoordOpen((v) => !v);
+                  setMapCenter((prev) => prev ?? coordBase);
+                }}
+                aria-expanded={coordOpen}
+                className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-brand-200 bg-white px-2.5 text-[11.5px] font-bold text-brand active:bg-brand-50"
+                data-testid="place-coord-map-open"
+              >
+                🗺 {coordOpen ? tr('지도 접기', 'Hide map') : tr('지도에서 위치 고르기', 'Pick on the map')}
+              </button>
+              <button
+                type="button"
+                onClick={() => void findCoordsByName()}
+                disabled={coordBusy}
+                className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-[#E5E8EB] bg-white px-2.5 text-[11.5px] font-bold text-ink-soft active:bg-[#F7F8FA] disabled:opacity-50"
+                data-testid="place-coord-refetch"
+              >
+                {coordBusy ? <Loader2 size={12} className="animate-spin" /> : '🔎'}
+                {coordBusy ? tr('위치 찾는 중…', 'Finding the pin…') : tr('이름·주소로 찾기', 'Find by name')}
+              </button>
+              {coords && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCoords(null);
+                    setTempPick(null);
+                    toast.show(tr('지도 위치를 지웠어요 · 저장을 눌러 반영하세요.', 'Map pin cleared · tap Save to apply.'));
+                  }}
+                  className="inline-flex min-h-[36px] items-center gap-1 rounded-lg px-2.5 text-[11.5px] font-semibold text-ink-mute active:bg-[#F7F8FA]"
+                  data-testid="place-coord-clear"
+                >
+                  {tr('좌표 지우기', 'Clear pin')}
+                </button>
+              )}
+            </div>
+            {coordOpen && (
+              <div className="mt-2" data-testid="place-coord-map">
+                <MapView
+                  center={mapCenter ?? coordBase}
+                  zoom={16}
+                  picked={tempPick ?? coords}
+                  onPick={(lat, lng) => setTempPick({ lat, lng })}
+                  onMove={(lat, lng) => setMapCenter({ lat, lng })}
+                  draggable
+                  fit="none"
+                  height={220}
+                  label={tr('장소 위치를 고르는 지도', 'Map to pick the place location')}
+                  className="rounded-xl border border-[#E9EDF2]"
+                  overseas={overseasSearch}
+                />
+                <div className="mt-1.5 flex items-center justify-between gap-2 rounded-lg bg-white px-2.5 py-1.5">
+                  <p className="min-w-0 truncate text-[10.5px] text-ink-mute">
+                    {tempPick
+                      ? `${tr('찍은 위치', 'Picked')} · ${tempPick.lat.toFixed(5)}, ${tempPick.lng.toFixed(5)}`
+                      : tr('지도를 탭하면 그 위치에 핀이 꽂혀요', 'Tap the map to drop a pin')}
+                  </p>
+                  <div className="flex shrink-0 gap-1">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const center = mapCenter ?? coordBase;
+                        setTempPick({ lat: center.lat, lng: center.lng });
+                      }}
+                      className="rounded-lg bg-[#F2F4F6] px-2 py-1.5 text-[10.5px] font-bold text-ink-soft"
+                      data-testid="place-coord-center"
+                    >
+                      {tr('지도 가운데', 'Map center')}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={applyTempPick}
+                      disabled={!tempPick}
+                      className="rounded-lg bg-brand px-2.5 py-1.5 text-[10.5px] font-bold text-white disabled:opacity-40"
+                      data-testid="place-coord-apply"
+                    >
+                      {tr('이 위치로 지정', 'Use this spot')}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
 
           {linkUrl && (
             <p className="-mt-2 flex items-center gap-1 truncate text-[10.5px] text-ink-faint" data-testid="place-link-saved">

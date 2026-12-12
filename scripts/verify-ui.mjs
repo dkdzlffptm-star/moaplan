@@ -368,8 +368,8 @@ try {
   await page.getByRole('button', { name: '접기', exact: true }).first().click().catch(() => undefined);
   await page.waitForTimeout(300);
 
-  // 일괄 순서 변경 (당일 2개 묶음 이동)
-  await page.getByRole('button', { name: /일괄 순서 변경/ }).first().click();
+  // 순서·편집(구 '일괄 순서 변경', v23.22 개명) — 당일 2개 묶음 이동
+  await page.getByRole('button', { name: /순서·편집|일괄 순서 변경/ }).first().click();
   await page.getByText('대규모 일정 순서 변경').waitFor({ timeout: 5000 });
   const dayChecks = page.locator('input[type="checkbox"][aria-label$="선택"]');
   await dayChecks.nth(0).check();
