@@ -66,6 +66,15 @@ const newContext = async (viewport = { width: 390, height: 844 }) => {
     locale: 'ko-KR',
     timezoneId: 'Asia/Seoul',
   });
+  /* 첫 일정 화면의 3단계 투어가 클릭을 가로채지 않게 끈다(다른 라이브 검증과 같은 방식). */
+  await context.addInitScript(() => {
+    try {
+      localStorage.setItem('moaplan:tour:optout', '1');
+      localStorage.setItem('moaplan.lang.v1', 'ko');
+    } catch {
+      /* ignore */
+    }
+  });
   context.on('page', (p) => {
     p.on('console', (msg) => {
       if (msg.type() === 'error') consoleErrors.push(`[console] ${msg.text()}`);
@@ -193,7 +202,24 @@ const createPlan = async (page, title) => {
 
 const openShareSheet = async (page) => {
   if (await page.getByTestId('share-handle-invite').isVisible().catch(() => false)) return;
-  await page.locator('button[aria-label="공유"], button:has-text("공유")').first().click();
+  /* 버튼은 testid 로 집는다 — :has-text("공유") 는 닫힌 시트 안의 숨은 버튼까지 잡아
+     보이지 않는 요소를 30초 기다리다 실패했다(2026-12-13). */
+  for (let i = 0; i < 4; i += 1) {
+    if (await page.getByTestId('tour-skip-x').count()) {
+      await page.getByTestId('tour-skip-x').first().click({ force: true }).catch(() => undefined);
+      await page.waitForTimeout(400);
+      continue;
+    }
+    break;
+  }
+  const shareBtn = page.getByTestId('plan-share');
+  if (!(await shareBtn.isVisible().catch(() => false))) {
+    await page.screenshot({ path: path.join(ROOT, 'live_invite_share_button_missing.png') }).catch(() => undefined);
+  }
+  await shareBtn.click({ timeout: 12000 }).catch(async (e) => {
+    await page.screenshot({ path: path.join(ROOT, 'live_invite_share_click_failed.png') }).catch(() => undefined);
+    throw e;
+  });
   /* v23.25: 협업 동작을 처음 누르면 닉네임 시트가 먼저 뜬다 — 이미 이름이 있으면 뜨지 않는다. */
   if (await page.getByTestId('nickname-name').isVisible({ timeout: 2500 }).catch(() => false)) {
     await page.getByTestId('nickname-later').click().catch(() => undefined);
@@ -333,7 +359,9 @@ try {
   await shot(pageA, 'a_share_invite_sent');
   await closeSheet(pageA);
 
-  // B 홈에 초대 도착
+  // B 홈에 초대 도착 — ② 에서 마이(#/me)에 있었으므로 홈으로 돌아온다.
+  await pageB.goto(`${BASE}/#/`, { waitUntil: 'domcontentloaded' });
+  await pageB.waitForTimeout(1200);
   await pageB.reload({ waitUntil: 'domcontentloaded' });
   await waitText(pageB, AI_HOME_TEXT(), 30000).catch(() => undefined);
   const inviteCard = await pageB
