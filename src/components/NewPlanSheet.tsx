@@ -587,16 +587,27 @@ export function NewPlanSheet({
       }
     >
       {step === 'pick' ? (
-        <div className="space-y-2.5 pb-2">
-          {/* 첫 화면에서 바로 도시를 고를 수 있게 — 고르면 그 도시로 폼이 채워진다. */}
-          <div data-testid="newplan-city-quick">
-            <p className="flex items-baseline gap-1 text-[11.5px] font-bold text-ink-soft">
-              {tr('어디로 가시나요?', 'Where are you going?')}
-              <span className="text-[10px] font-medium text-ink-faint">
-                {tr('도시를 고르면 검색·현지 시간·통화가 맞춰져요', 'Search, local time and currency follow the city')}
+        <div className="space-y-3 pb-2">
+          {/* ── 주요 시작 ① 새 일정 — 도시를 고르면 그 도시로 폼이 채워지고, 그대로 직접 만들 수 있다.
+              예전에는 도시 칩·검색·미정·빠른 시작 3개·직접 만들기·AI 가 모두 같은 무게로 늘어서
+              첫 화면에 선택지가 12개였다(v23.22 UX 점검 '홈 진입점 8개 이상'). */}
+          <section
+            data-testid="newplan-city-quick"
+            className="rounded-2xl border border-brand/25 bg-[#F7FBFF] p-3.5"
+          >
+            <p className="flex items-baseline gap-1.5 text-[14px] font-extrabold text-ink">
+              {tr('새 일정 만들기', 'Create a plan')}
+              <span className="rounded-md bg-brand/10 px-1.5 py-0.5 text-[9.5px] font-extrabold text-brand">
+                {tr('1분', '1 min')}
               </span>
             </p>
-            <div className="no-scrollbar -mx-1 mt-1.5 flex gap-1.5 overflow-x-auto px-1 pb-0.5">
+            <p className="mt-0.5 text-[10.5px] leading-relaxed text-ink-mute">
+              {tr(
+                '도시를 고르면 검색·현지 시간·통화·지도가 그 도시 기준으로 맞춰져요.',
+                'Pick a city and search, local time, currency and map follow it.',
+              )}
+            </p>
+            <div className="no-scrollbar -mx-1 mt-2 flex gap-1.5 overflow-x-auto px-1 pb-0.5">
               {quickCities().map((dest) => (
                 <button
                   key={dest.id}
@@ -617,7 +628,7 @@ export function NewPlanSheet({
               <button
                 type="button"
                 onClick={() => setStep('form')}
-                className="flex min-h-[34px] flex-1 items-center justify-center gap-1 rounded-full border border-brand bg-brand-50 px-2.5 text-[11.5px] font-bold text-brand active:bg-[#E9F2FF]"
+                className="flex min-h-[34px] flex-1 items-center justify-center gap-1 rounded-full border border-[#DCE9FF] bg-white px-2.5 text-[11.5px] font-bold text-brand active:bg-[#F4F9FF]"
                 data-testid="newplan-quickcity-search"
               >
                 🔍 {tr('도시 검색', 'Find a city')}
@@ -631,13 +642,50 @@ export function NewPlanSheet({
                 {tr('미정', 'Not set')}
               </button>
             </div>
-          </div>
+            <button
+              type="button"
+              onClick={() => setStep('form')}
+              className="mt-2.5 flex w-full items-center gap-2 rounded-xl bg-brand px-3.5 py-3 text-left text-white active:bg-brand-600"
+              data-testid="newplan-manual"
+            >
+              <PenLine size={17} className="shrink-0" />
+              <span className="min-w-0 flex-1">
+                <span className="block text-[14px] font-extrabold leading-tight">{tr('직접 만들기', 'Build it yourself')}</span>
+                <span className="mt-0.5 block text-[10.5px] font-medium leading-tight text-white/80">
+                  {tr('날짜·나라·도시를 고르고 장소를 하나씩', 'Dates, country, city — then add places')}
+                </span>
+              </span>
+              <ChevronLeft size={16} className="shrink-0 rotate-180 text-white/80" />
+            </button>
+          </section>
 
+          {/* ── 주요 시작 ② AI 10초 코스 */}
+          <button
+            type="button"
+            onClick={onAi}
+            className="flex w-full items-center gap-3.5 rounded-2xl border border-brand/20 bg-gradient-to-br from-[#EEF5FF] to-[#F7F2FF] p-3.5 text-left transition-colors active:from-[#E3EEFF]"
+          >
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand text-white shadow-float">
+              <Sparkles size={20} />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="flex items-center gap-1.5 text-[14.5px] font-extrabold text-ink">
+                {tr('AI 10초 코스', 'AI course in 10 sec')}
+                <span className="rounded-md bg-brand px-1.5 py-0.5 text-[9.5px] font-extrabold text-white">NEW</span>
+              </span>
+              <span className="mt-0.5 line-clamp-1 block text-[11.5px] text-ink-soft">
+                {tr('“오사카 2박 3일 먹방 여행” 한 줄이면 끝', 'One line like “3 days of food in Osaka”')}
+              </span>
+            </span>
+            <Wand2 size={17} className="shrink-0 text-brand" />
+          </button>
+
+          {/* ── 부가 — 눌러서 바로 만들어지는 빠른 시작(작게·옅게) */}
           <div data-testid="newplan-quick">
-            <p className="mb-1.5 flex items-baseline gap-1 text-[11.5px] font-bold text-ink-soft">
+            <p className="mb-1.5 flex items-baseline gap-1 text-[11px] font-bold text-ink-faint">
               {tr('빠른 시작', 'Quick start')}
-              <span className="text-[10.5px] font-medium text-ink-faint">
-                {tr('누르면 바로 만들어져요 · 제목은 나중에', 'One tap to create · rename later')}
+              <span className="text-[10px] font-medium text-ink-faint/80">
+                {tr('누르면 바로 만들어져요', 'One tap to create')}
               </span>
             </p>
             <div className="grid grid-cols-3 gap-1.5">
@@ -649,16 +697,16 @@ export function NewPlanSheet({
                     type="button"
                     disabled={saving}
                     onClick={() => void quickCreate(preset)}
-                    className="flex min-h-[78px] flex-col items-start justify-between rounded-xl border border-[#DCE9FF] bg-[#F4F9FF] px-2.5 py-2 text-left transition-colors active:bg-[#E9F2FF] disabled:opacity-50"
+                    className="flex min-h-[62px] flex-col items-start justify-center rounded-xl border border-[#E9EDF2] bg-white px-2.5 py-2 text-left transition-colors active:bg-[#F7F8FA] disabled:opacity-50"
                     data-testid={`newplan-preset-${preset.id}`}
                     aria-label={tr(`${preset.ko} 일정 바로 만들기`, `Create a ${preset.en} plan`)}
                   >
-                    <span className="text-[16px]">{preset.emoji}</span>
-                    <span className="mt-1 block w-full">
-                      <span className="block text-[11.5px] font-extrabold leading-tight text-[#1B6BE8]">
+                    <span className="text-[13px]">{preset.emoji}</span>
+                    <span className="mt-0.5 block w-full">
+                      <span className="block text-[11px] font-extrabold leading-tight text-ink-soft">
                         {tr(preset.ko, preset.en)}
                       </span>
-                      <span className="mt-0.5 block text-[9.5px] font-semibold leading-tight text-[#1B6BE8]/70">
+                      <span className="mt-0.5 block text-[9px] font-semibold leading-tight text-ink-faint">
                         {start === end ? formatShort(start) : `${monthDayLabel(start)}~${monthDayLabel(end)}`}
                       </span>
                     </span>
@@ -668,55 +716,13 @@ export function NewPlanSheet({
             </div>
           </div>
 
-          <p className="flex items-center gap-1.5 pt-1 text-[10.5px] font-bold text-ink-faint">
-            <span className="h-px flex-1 bg-[#E7EBF0]" />
-            {tr('직접 고르기', 'or set it up yourself')}
-            <span className="h-px flex-1 bg-[#E7EBF0]" />
-          </p>
-
-          <button
-            type="button"
-            onClick={() => setStep('form')}
-            className="flex w-full items-center gap-3.5 rounded-2xl border border-[#E9EDF2] bg-white p-4 text-left transition-colors active:bg-[#F7F8FA]"
-            data-testid="newplan-manual"
-          >
-            <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#F2F4F6] text-ink-soft">
-              <PenLine size={22} />
-            </span>
-            <span className="flex-1">
-              <span className="block text-[15.5px] font-bold text-ink">{tr('직접 만들기', 'Build it yourself')}</span>
-              <span className="mt-0.5 block text-[12.5px] text-ink-mute">{tr('날짜·나라·도시를 고르고 장소를 하나씩 추가해요', 'Pick the dates, country and city, then add places one by one')}</span>
-            </span>
-            <ChevronLeft size={18} className="rotate-180 text-ink-faint" />
-          </button>
-
-          <button
-            type="button"
-            onClick={onAi}
-            className="flex w-full items-center gap-3.5 rounded-2xl border border-brand/20 bg-gradient-to-br from-[#EEF5FF] to-[#F7F2FF] p-4 text-left transition-colors active:from-[#E3EEFF]"
-          >
-            <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-brand text-white shadow-float">
-              <Sparkles size={22} />
-            </span>
-            <span className="flex-1">
-              <span className="flex items-center gap-1.5 text-[15.5px] font-bold text-ink">
-                {tr('AI 10초 코스', 'AI course in 10 sec')}
-                <span className="rounded-md bg-brand px-1.5 py-0.5 text-[10px] font-extrabold text-white">NEW</span>
-              </span>
-              <span className="mt-0.5 block text-[12.5px] text-ink-soft">
-                {tr('“오사카 2박 3일 먹방 여행” 한 줄이면 끝', 'One line like “3 days of food in Osaka” is all it takes')}
-              </span>
-            </span>
-            <Wand2 size={18} className="text-brand" />
-          </button>
-
-          <div className="mt-1 flex items-start gap-2 rounded-xl bg-[#F7F8FA] p-3 text-[11.5px] leading-relaxed text-ink-mute">
-            <CalendarDays size={14} className="mt-0.5 shrink-0" />
+          <p className="flex items-start gap-1.5 text-[10.5px] leading-relaxed text-ink-faint">
+            <CalendarDays size={12} className="mt-0.5 shrink-0" />
             {tr(
               '여행 일정은 나라·도시를 고르면 통화·지도·기사님 화면 언어까지 자동으로 맞춰져요.',
               'Pick a country and city for a trip and the currency, map and driver screen language follow automatically.',
             )}
-          </div>
+          </p>
         </div>
       ) : (
         <div className="space-y-4 pb-2">

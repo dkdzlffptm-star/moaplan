@@ -370,7 +370,7 @@ try {
 
   // 순서·편집(구 '일괄 순서 변경', v23.22 개명) — 당일 2개 묶음 이동
   await page.getByRole('button', { name: /순서·편집|일괄 순서 변경/ }).first().click();
-  await page.getByText('대규모 일정 순서 변경').waitFor({ timeout: 5000 });
+  await page.getByText(/대규모 일정 순서 변경|순서·일자 한번에 정리/).waitFor({ timeout: 5000 });
   const dayChecks = page.locator('input[type="checkbox"][aria-label$="선택"]');
   await dayChecks.nth(0).check();
   await dayChecks.nth(1).check();

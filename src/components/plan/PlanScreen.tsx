@@ -1872,7 +1872,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
           </button>
         </div>
 
-        <div className="mt-0.5 flex items-center justify-between gap-1.5 px-2" data-plan-destination={plan.destination} data-plan-currency={plan.currency}>
+        <div className="mt-1 flex items-center justify-between gap-1.5 px-2" data-plan-destination={plan.destination} data-plan-currency={plan.currency}>
           <span className="flex min-w-0 flex-1 items-center gap-1 text-[11px] font-medium text-ink-mute">
             {/* 목적지 줄을 누르면 언제든 도시를 고르고 바꾼다 — 현지 시간·통화도 함께 맞춰진다. */}
             <button
@@ -1917,7 +1917,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
               aria-label={`${tr('도착 현황', 'Live status')} (${t('plan.livePromise')})`}
               aria-pressed={showLive}
               data-testid="plan-live-toggle"
-              className={`flex shrink-0 items-center gap-1 rounded-full border px-2 py-[3px] text-[10.5px] font-bold ${
+              className={`flex min-h-[28px] shrink-0 items-center gap-1 rounded-full border px-2.5 text-[10.5px] font-bold ${
                 showLive ? 'border-rose-200 bg-rose-50 text-rose-600' : 'border-[#E5E8EB] bg-white text-ink-mute'
               }`}
             >

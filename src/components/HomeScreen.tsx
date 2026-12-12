@@ -344,6 +344,42 @@ export function HomeScreen({
   const upcomingCount = allGroups.upcoming.length;
   /** v15: 가장 임박한 일정을 히어로 카드로 승격 — 목록에서는 중복 숨김 */
   const hero = allGroups.upcoming[0] ?? null;
+  /** 일정이 하나라도 있는지 — 첫 사용자에게만 시작 카드를 목록 위에 크게 보여 준다. */
+  const hasAnyPlan = (plans ?? []).length > 0;
+  /**
+   * AI 10초 코스 — 예전에는 일정 카드와 같은 크기로 목록 위를 차지해 계획보다 눈에 띄었다.
+   * 이제는 한 줄짜리 보조 도구로 낮추고, 일정이 있으면 목록 아래에 조용히 둔다(v23.23 위계 정리).
+   */
+  const aiCard = (
+    <button
+      type="button"
+      onClick={onOpenAi}
+      className={`press flex w-full items-center gap-2.5 rounded-2xl border text-left ${
+        hasAnyPlan
+          ? 'mt-2.5 border-[#E9EDF2] bg-white px-3 py-2.5 shadow-card'
+          : 'mt-2.5 border-brand/25 bg-gradient-to-br from-[#EEF5FF] to-[#F7F2FF] px-3.5 py-3.5'
+      }`}
+      data-testid="home-quick-ai"
+    >
+      <span
+        className={`flex shrink-0 items-center justify-center rounded-xl ${
+          hasAnyPlan ? 'h-8 w-8 bg-brand-50 text-brand' : 'h-11 w-11 bg-brand text-white'
+        }`}
+      >
+        <Sparkles size={hasAnyPlan ? 15 : 19} />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className={`flex items-center gap-1.5 font-extrabold text-ink ${hasAnyPlan ? 'text-[12.5px]' : 'text-[14.5px]'}`}>
+          {t('home.aiTitle')}
+          <span className="rounded-full bg-surface px-1.5 py-0.5 text-[9px] font-extrabold text-brand">{tr('무료', 'Free')}</span>
+        </span>
+        <span className={`mt-0.5 line-clamp-1 block text-ink-mute ${hasAnyPlan ? 'text-[10.5px]' : 'text-[11.5px]'}`}>
+          {t('home.aiDesc')}
+        </span>
+      </span>
+      <ChevronRight size={15} className="shrink-0 text-ink-faint" />
+    </button>
+  );
 
   return (
     <div className="app-shell relative">
@@ -547,25 +583,8 @@ export function HomeScreen({
           </section>
         )}
 
-        {/* 빠른 시작 — AI 10초 코스 한 타일만 남긴다(보관함은 하단 탭과 같은 목적지라 중복). */}
-        <button
-          type="button"
-          onClick={onOpenAi}
-          className="list-card press mt-2.5 flex min-h-[76px] w-full items-center gap-3 p-3.5 text-left"
-          data-testid="home-quick-ai"
-        >
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-brand text-white">
-            <Sparkles size={18} />
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="flex items-center gap-1.5 text-[13.5px] font-extrabold text-ink">
-              {t('home.aiTitle')}
-              <span className="rounded-full bg-surface px-1.5 py-0.5 text-[9.5px] font-extrabold text-brand">{tr('무료', 'Free')}</span>
-            </span>
-            <span className="mt-0.5 line-clamp-1 block text-[11px] text-ink-mute">{t('home.aiDesc')}</span>
-          </span>
-          <ChevronRight size={16} className="shrink-0 text-ink-faint" />
-        </button>
+        {/* 빠른 시작 — 일정이 하나도 없을 때만 목록 위에 크게 둔다(아래 조건부 렌더). */}
+        {!hasAnyPlan && aiCard}
 
         <div className="sticky top-[calc(env(safe-area-inset-top,0px)+56px)] z-20 -mx-4 mt-4 transform-gpu bg-surface/95 px-4 py-2 backdrop-blur-md">
           <div className="seg grid-cols-3">
@@ -658,6 +677,8 @@ export function HomeScreen({
               />
             ),
           )}
+
+          {hasAnyPlan && aiCard}
 
           {/* 종료된 일정 — 접힌 상태에서도 몇 개인지 보이고, 탭하면 지난 일정을 그대로 연다. */}
           {groups.ended.length > 0 && (

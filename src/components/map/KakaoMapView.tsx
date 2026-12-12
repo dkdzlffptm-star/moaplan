@@ -45,7 +45,10 @@ function pinHtml(marker: MapMarker): string {
   const text =
     typeof marker.index === 'number' ? String(marker.index) : (marker.label ?? '').trim().slice(0, 2);
   const bg = TONE_BG[marker.tone ?? 'brand'] ?? TONE_BG.brand;
-  return `<div style="display:flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:9999px;background:${bg};border:2px solid #fff;color:#fff;font-size:10px;font-weight:800;box-shadow:0 1px 3px rgba(0,0,0,.35)">${text}</div>`;
+  // 같은 자리에 겹친 핀은 이 오버레이 내용만 픽셀만큼 옮겨 흩뿌린다(v23.23).
+  const [dx, dy] = marker.offset ?? [0, 0];
+  const shift = dx === 0 && dy === 0 ? '' : `transform:translate(${dx}px,${dy}px);`;
+  return `<div style="${shift}display:flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:9999px;background:${bg};border:2px solid #fff;color:#fff;font-size:10px;font-weight:800;box-shadow:0 1px 3px rgba(0,0,0,.35)">${text}</div>`;
 }
 
 export interface KakaoMapViewProps extends LeafletMapProps {
@@ -171,7 +174,7 @@ export function KakaoMapView({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const markerKey = JSON.stringify(markers.map((m) => [m.id, m.lat, m.lng, m.index, m.label, m.title, m.tone]));
+  const markerKey = JSON.stringify(markers.map((m) => [m.id, m.lat, m.lng, m.index, m.label, m.title, m.tone, m.offset]));
   const routeKey = JSON.stringify(route.map((p) => [p.lat, p.lng]));
   const pickedKey = picked ? `${picked.lat.toFixed(5)},${picked.lng.toFixed(5)}` : '';
 

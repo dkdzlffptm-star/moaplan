@@ -4,7 +4,8 @@
  *   node_modules/.bin/esbuild scripts/v2322-unit-entry.ts --bundle --format=esm --platform=node --outfile=qa-results/v2322-unit.mjs --define:import.meta.env='{"BASE_URL":"/","PROD":false,"VITE_SUPABASE_URL":"","VITE_SUPABASE_ANON_KEY":"","VITE_GOOGLE_MAPS_API_KEY":"","VITE_KAKAO_MAPS_API_KEY":"","VITE_SOCIAL_LOGIN_ENABLED":""}'
  *   node qa-results/v2322-unit.mjs qa-results/v2322-unit.json
  */
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
 import { analyzeItemTitle, resolveItemPlaces } from '../src/lib/itemPlaceResolve';
 import { limitToDestination, type OverseasHit } from '../src/lib/overseasSearch';
 import { formatRate } from '../src/lib/exchangeRates';
@@ -37,10 +38,14 @@ function ok(cond: boolean, message: string) {
 }
 
 async function main() {
-  await check('VER-1 버전 문자열 0.8.22 (v23.22)', () => {
-    eq(APP_VERSION, '0.8.22', 'APP_VERSION');
-    eq(BUILD_TAG, 'v23.22', 'BUILD_TAG');
-    eq(APP_VERSION_LABEL, '0.8.22 (v23.22)', '라벨');
+  // 버전은 회차마다 올라간다 — 고정 문자열 대신 화면·패키지·서비스워커가 같은 값을 쓰는지 본다(v23.23).
+  await check('VER-1 화면·패키지·서비스워커 버전 일치', () => {
+    const root = process.cwd();
+    const pkg = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8')) as { version: string };
+    const sw = readFileSync(path.join(root, 'public/sw.js'), 'utf8');
+    eq(pkg.version, APP_VERSION, 'package.json');
+    eq(APP_VERSION_LABEL, `${APP_VERSION} (${BUILD_TAG})`, '라벨');
+    ok(sw.includes(`moaplan-${BUILD_TAG}`), 'sw.js 캐시 버전 불일치');
     return APP_VERSION_LABEL;
   });
 

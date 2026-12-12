@@ -11,6 +11,7 @@ import type { MapMarker } from '../map/LeafletMap';
 import { tr as trText, useLang } from '../../lib/i18n';
 import { googleMapsAvailable, kakaoMapsAvailable, useMapChoice, type MapChoice } from '../../lib/mapProvider';
 import { dayMapOverseas } from '../../lib/mapScope';
+import { spreadOverlapping } from '../../lib/pinSpread';
 import { timeText } from '../../lib/itemOrder';
 
 /**
@@ -58,9 +59,14 @@ export function RouteMap({
   /** 손가락·마우스로 조절한 지도 높이 — 기기에 저장돼 다음에도 그대로다. */
   const [mapHeight, setMapHeight, resetMapHeight] = useMapHeight('moaplan.mapHeight.route', 226);
 
-  const { markers, route, offMap } = useMemo(() => {
+  const { markers, route, offMap, overlapped } = useMemo(() => {
     if (located.length === 0) {
-      return { markers: [] as MapMarker[], route: [] as { lat: number; lng: number }[], offMap: [] as { idx: number; km: number }[] };
+      return {
+        markers: [] as MapMarker[],
+        route: [] as { lat: number; lng: number }[],
+        offMap: [] as { idx: number; km: number }[],
+        overlapped: 0,
+      };
     }
     const coords = located.map((row) => row.coord);
     const midLat = coords.map((c) => c[0]).sort((a, b) => a - b)[Math.floor(coords.length / 2)];
@@ -71,8 +77,14 @@ export function RouteMap({
     }));
     const visible = rows.filter((row) => row.km <= 30);
     const keep = visible.length >= 2 ? visible : rows;
+    /**
+     * 같은 건물·10m 이내에 겹친 핀은 작은 원으로 흩뿌린다(v23.23).
+     * 예전에는 우메다·도봉보리처럼 한 자리에 몰린 2~3곳이 완전히 포개져 맨 위 핀만 눌렸다.
+     */
+    const spread = spreadOverlapping(keep);
+    const clustered = spread.filter((row) => row.groupSize > 1).length;
     return {
-      markers: keep.map((row) => {
+      markers: spread.map(({ row, offset }) => {
         const item = row.item;
         const memoPin = Boolean(item.memo_pin);
         return {
@@ -83,6 +95,7 @@ export function RouteMap({
           ...(memoPin ? { label: '📝', tone: 'memo' as const } : { index: row.idx + 1, tone: 'brand' as const }),
           title: item.title,
           sub: `${timeText(item.time)} · ${item.memo || item.address || trText('메모 없음', 'No note')}`,
+          offset,
         };
       }),
       route: keep.map((row) => ({ lat: row.coord[0], lng: row.coord[1] })),
@@ -90,6 +103,7 @@ export function RouteMap({
       // 예전에는 거리>30km 를 그대로 셌기 때문에, 먼 곳밖에 없어 지도를 넓게 보여 주는 경우
       // (keep = rows) 화면에 보이는 핀까지 '장거리 N은 지도 밖'이라고 잘못 적혔다.
       offMap: rows.filter((row) => !keep.includes(row)).map((row) => ({ idx: row.idx, km: row.km })),
+      overlapped: clustered,
     };
   }, [located]);
 
@@ -156,6 +170,7 @@ export function RouteMap({
           className="relative"
           data-map-scope={overseas ? 'overseas' : 'domestic'}
           data-map-active={activeMap ?? ''}
+          data-pin-overlap={overlapped}
         >
           {/* 지도 위에 얹는 컨트롤(전환 탭·자동 안내·조작 버튼)은 지도 영역 안에 둔다 — 아래 안내문과 겹치지 않게 */}
           <div className="relative">
@@ -207,35 +222,54 @@ export function RouteMap({
             onReset={resetMapHeight}
             testId="route-map-resize"
           />
-          <p className="border-t border-[#F2F4F6] px-3 py-1.5 text-[10px] text-ink-faint">
-            {trText('번호 핀을 누르면 장소 정보가 보여요 · 📝는 메모 핀 · 거리는 직선거리 예상치예요', 'Tap a numbered pin for details · 📝 marks a memo pin · distances are straight-line estimates')}
-            {missingCount > 0 &&
-              trText(
-                ` · 좌표가 없는 ${missingCount}곳은 지도·거리에서 빠져 있어요(장소를 눌러 지도 위치를 지정할 수 있어요)`,
-                ` · ${missingCount} place${missingCount === 1 ? '' : 's'} without coordinates are left out of the map and distances (tap a place to set its map pin)`,
-              )}
-            {canSwitchMap && !overseas
-              ? trText(
-                  ' · 기본 지도는 OpenStreetMap, 구글맵·카카오맵은 각 서비스 기준이에요',
-                  ' · Basic map uses OpenStreetMap; Google and Kakao maps use their own data',
-                )
-              : ''}
-            {offMap.length > 0 &&
-              trText(' · ✈ 지도 밖 장거리 이동 {n}번', ' · ✈ {n} long hops outside the map', {
-                n: offMap.map((o) => `${o.idx + 1}`).join(', '),
-              })}
-            {canSwitchMap && overseas
-              ? activeMap === 'google'
-                ? trText(
-                    ' · 해외 일정이라 구글맵으로 자동 표시해요 (카카오맵은 국내만 지원)',
-                    ' · Overseas trip: Google map shown automatically (Kakao covers Korea only)',
-                  )
-                : trText(
-                    ' · 해외 일정은 구글맵으로 자동 전환돼요. 지금은 구글맵을 못 불러와 기본 지도로 보여 드려요 (카카오맵은 국내만 지원)',
-                    ' · Overseas trips use the Google map. Google could not load, so the basic map is shown (Kakao covers Korea only)',
-                  )
-              : ''}
-          </p>
+          {/* 안내문 — 예전에는 조건부 문장이 이어 붙어 5줄이 됐다(v23.23 정보 밀도).
+              지금은 (1) 실제로 문제가 있을 때만 작은 칩으로 알리고 (2) 공통 안내는 한 줄로 줄인다. */}
+          <div className="border-t border-[#F2F4F6] px-3 py-1.5" data-testid="map-note">
+            {(overlapped > 0 || missingCount > 0 || offMap.length > 0) && (
+              <div className="mb-1 flex flex-wrap items-center gap-1">
+                {overlapped > 0 && (
+                  <span
+                    className="rounded-full bg-[#EEF5FF] px-2 py-0.5 text-[9.5px] font-bold text-brand"
+                    data-testid="map-note-overlap"
+                  >
+                    {trText(`겹친 핀 ${overlapped}개는 흩어 놓았어요`, `${overlapped} overlapping pins are spread apart`)}
+                  </span>
+                )}
+                {missingCount > 0 && (
+                  <span
+                    className="rounded-full bg-[#FFF7E8] px-2 py-0.5 text-[9.5px] font-bold text-[#9A6A00]"
+                    data-testid="map-note-missing"
+                  >
+                    {trText(`좌표가 없는 ${missingCount}곳은 지도·거리에서 빠져 있어요`, `${missingCount} place(s) without coordinates are left out`)}
+                  </span>
+                )}
+                {offMap.length > 0 && (
+                  <span
+                    className="rounded-full bg-[#F2F4F6] px-2 py-0.5 text-[9.5px] font-bold text-ink-soft"
+                    data-testid="map-note-offmap"
+                  >
+                    {trText(`✈ 지도 밖 ${offMap.map((o) => o.idx + 1).join('·')}번`, `✈ #${offMap.map((o) => o.idx + 1).join(', ')} outside the map`)}
+                  </span>
+                )}
+              </div>
+            )}
+            <p className="text-[10px] leading-snug text-ink-faint">
+              {trText('번호 핀을 누르면 장소 정보 · 📝는 메모 핀 · 거리는 직선거리 예상', 'Tap a pin for details · 📝 memo pin · distances are straight-line estimates')}
+              {canSwitchMap && !overseas
+                ? trText(' · 기본 지도 OpenStreetMap', ' · Basic map: OpenStreetMap')
+                : ''}
+              {canSwitchMap && overseas
+                ? activeMap === 'google'
+                  ? trText(' · 해외라 구글맵으로 표시', ' · Google map for overseas trips')
+                  : trText(' · 구글맵을 못 불러와 기본 지도로 보는 중', ' · Google could not load, showing the basic map')
+                : ''}
+            </p>
+            {missingCount > 0 && (
+              <p className="mt-0.5 text-[9.5px] leading-snug text-ink-faint">
+                {trText('· 장소를 눌러 지도 위치를 지정하면 지도·거리에 함께 나와요', '· Tap a place and set its map pin to include it here')}
+              </p>
+            )}
+          </div>
         </div>
       )}
 

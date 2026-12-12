@@ -341,6 +341,8 @@ function SortableItem({
           {item.memo && <p className="mt-0.5 line-clamp-1 text-[11px] leading-relaxed text-ink-mute">{item.memo}</p>}
         </button>
 
+        {/* 카드 액션 — 390px 폭에서도 한 줄에 들어오도록 칩을 낮추고, 색은 한 가지만 강조한다.
+            (예전에는 대안=남색·지도=회색·길찾기=파랑이 같은 무게로 나란해 눈이 분산됐다 · v23.23) */}
         {!simpleMemo && (
           <div className="mt-1.5 flex flex-wrap items-center gap-1 border-t border-[#F7F8FA] pt-1.5">
             {/* 항공편·공항 일정에는 '대안'을 두지 않는다 — 출발 공항을 전시관으로 바꾸는 제안은 의미가 없다. */}
@@ -349,37 +351,37 @@ function SortableItem({
                 type="button"
                 onClick={() => actions.onOpenPlanB(item)}
                 aria-label={`${t('timeline.planB')} (${tr('플랜 B', 'Plan B')})`}
-                className="flex min-h-[36px] items-center gap-1 rounded-lg bg-indigo-50 px-2.5 text-[11px] font-bold text-indigo-600"
+                className="flex min-h-[36px] shrink-0 items-center gap-1 whitespace-nowrap rounded-lg border border-[#E5E8EB] bg-white px-2 text-[10.5px] font-bold text-ink-soft active:bg-[#F2F4F6]"
                 data-testid="item-plan-b"
               >
-                <RefreshCw size={11} /> {t('timeline.planB')}
+                <RefreshCw size={11} className="shrink-0" /> {t('timeline.planB')}
               </button>
             )}
             <button
               type="button"
               onClick={() => actions.onOpenItemMap(item)}
-              className="flex min-h-[36px] items-center gap-1 rounded-lg bg-[#F2F4F6] px-2 text-[11px] font-bold text-ink-soft"
+              className="flex min-h-[36px] shrink-0 items-center gap-1 whitespace-nowrap rounded-lg border border-[#E5E8EB] bg-white px-2 text-[10.5px] font-bold text-ink-soft active:bg-[#F2F4F6]"
               data-testid="item-map-open"
               aria-label={tr(`${item.title} 지도로 보기`, `View ${item.title} on a map`)}
             >
-              <MapPin size={11} /> {tr('지도', 'Map')}
+              <MapPin size={11} className="shrink-0" /> {tr('지도', 'Map')}
             </button>
             {/* 상세 시트를 거치지 않고 바로 길 안내 — 장소명·좌표가 있는 카드에만 */}
             {((item.title ?? '').trim() || (item.address ?? '').trim()) && (
               <button
                 type="button"
                 onClick={() => actions.onOpenDirections(item)}
-                className="flex min-h-[36px] items-center gap-1 rounded-lg bg-[#EAF3FF] px-2 text-[11px] font-bold text-brand active:bg-[#DCEAFF]"
+                className="flex min-h-[36px] shrink-0 items-center gap-1 whitespace-nowrap rounded-lg bg-[#EAF3FF] px-2 text-[10.5px] font-bold text-brand active:bg-[#DCEAFF]"
                 data-testid="item-directions"
                 aria-label={tr(`${item.title}로 길 찾기`, `Directions to ${item.title}`)}
               >
-                <Compass size={11} /> {tr('길 찾기', 'Go')}
+                <Compass size={11} className="shrink-0" /> {tr('길 찾기', 'Go')}
               </button>
             )}
             <button
               type="button"
               onClick={() => setMore((v) => !v)}
-              className="ml-auto flex min-h-[40px] min-w-[40px] items-center justify-center gap-1 rounded-lg px-2 text-[11px] font-semibold text-ink-faint active:bg-[#F7F8FA]"
+              className="ml-auto flex min-h-[36px] min-w-[36px] shrink-0 items-center justify-center gap-1 rounded-lg px-2 text-[11px] font-semibold text-ink-faint active:bg-[#F7F8FA]"
               aria-label={tr(`${item.title} 더보기 (코멘트·사진·바우처·다른 날)`, `More for ${item.title} (comments, photo, voucher, move day)`)}
               aria-expanded={more}
               data-testid="item-more"
@@ -799,7 +801,6 @@ export function TimelineTab({
                           className="flex items-center justify-center gap-1.5 py-0.5 pl-[46px] text-[10.5px] text-ink-mute"
                           data-testid="route-gap"
                         >
-                          <span className="h-3 border-l-2 border-dashed border-brand-200" />
                           {(() => {
                             // 좌표가 없는 장소에 도시 중심 오프셋(coordOf)을 써서 '가짜 좌표'로 길찾기를 열면
                             // 엉뚱한 곳으로 안내한다 — 실제 좌표가 있을 때만 거리·좌표를 쓰고, 없으면 이름으로 넘긴다(v23.16).

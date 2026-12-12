@@ -353,7 +353,7 @@ async function main() {
       await bulkBtn.click({ force: true }).catch(() => undefined);
       await wait(a.page, 1200);
       const sheetBody = await body(a.page);
-      rec('S3', '순서 변경 시트가 열린다', /대규모 일정 순서 변경/.test(sheetBody), sheetBody.slice(0, 80).replace(/\n/g, ' '));
+      rec('S3', '순서 변경 시트가 열린다', /대규모 일정 순서 변경|순서·일자 한번에 정리/.test(sheetBody), sheetBody.slice(0, 80).replace(/\n/g, ' '));
       await a.page.screenshot({ path: path.join(SHOT, 'v2319r2_10_bulk_sheet_390x844.png') });
       const reverse = a.page.getByRole('button', { name: /순서 뒤집기|Reverse/ }).first();
       if (await reverse.count()) {

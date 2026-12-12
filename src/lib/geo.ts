@@ -89,6 +89,8 @@ export function distanceLabel(km: number): string {
   const en = getLang() === 'en';
   if (!Number.isFinite(km) || km <= 0) return en ? 'Right next to each other' : '바로 인접';
   const dist = km < 1 ? `${Math.round(km * 1000)}m` : `${km.toFixed(1)}km`;
+  // 100m 안쪽에 '도보 약 2분'을 붙이면 숫자가 우스워진다 — 걸어서 바로 닿는 거리로 적는다(v23.23).
+  if (km < 0.12) return en ? `${dist} · a short walk` : `${dist} · 걸어서 바로`;
   if (km < 1.5) return en ? `${dist} · ~${Math.max(2, Math.round(km * 15))} min walk` : `${dist} · 도보 약 ${Math.max(2, Math.round(km * 15))}분`;
   if (km < 8) return en ? `${dist} · ~${Math.max(5, Math.round(km * 3.5))} min drive` : `${dist} · 차량 약 ${Math.max(5, Math.round(km * 3.5))}분`;
   // 30km 안쪽은 도시 안 이동 — 대중교통 분으로 어림한다.

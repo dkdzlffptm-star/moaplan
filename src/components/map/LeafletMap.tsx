@@ -21,6 +21,11 @@ export interface MapMarker {
   title?: string;
   sub?: string;
   tone?: 'brand' | 'rose' | 'muted' | 'green' | 'memo';
+  /**
+   * 핀 그림만 이 픽셀만큼 옮긴다(오른쪽 +, 아래 +) — 같은 자리에 겹친 핀을 흩뿌릴 때 쓴다.
+   * 좌표는 그대로라 팝업·동선은 원래 자리를 따른다(v23.23 `lib/pinSpread.ts`).
+   */
+  offset?: [number, number];
 }
 
 
@@ -263,7 +268,7 @@ export function LeafletMap({
 
   // 핀·동선 다시 그리기
   const markerKey = JSON.stringify(
-    markers.map((m) => [m.id, m.lat, m.lng, m.index, m.label, m.title, m.sub, m.tone]),
+    markers.map((m) => [m.id, m.lat, m.lng, m.index, m.label, m.title, m.sub, m.tone, m.offset]),
   );
   const routeKey = JSON.stringify(route.map((p) => [p.lat, p.lng]));
   const pickedKey = picked ? `${picked.lat.toFixed(5)},${picked.lng.toFixed(5)}` : '';
@@ -274,12 +279,14 @@ export function LeafletMap({
     if (!map || !layer) return;
     layer.clearLayers();
     markers.forEach((marker) => {
+      // 겹친 핀은 아이콘 앵커를 그만큼 밀어 서로 가리지 않게 한다(v23.23).
+      const [dx, dy] = marker.offset ?? [0, 0];
       const icon = L.divIcon({
         className: 'mp-pin-wrap',
         html: pinHtml(marker),
         iconSize: [30, 30],
-        iconAnchor: [15, 15],
-        popupAnchor: [0, -16],
+        iconAnchor: [15 - dx, 15 - dy],
+        popupAnchor: [-dx, -16 - dy],
       });
       const m = L.marker([marker.lat, marker.lng], { icon, title: marker.title ?? marker.label });
       if (marker.title || marker.sub) {

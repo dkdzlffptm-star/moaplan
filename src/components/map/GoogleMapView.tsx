@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { GOOGLE_MAPS_API_KEY, MAP_MAX_ZOOM } from '../../lib/mapTiles';
+import { offsetCoord } from '../../lib/pinSpread';
 import type { LeafletMapProps, MapMarker } from './LeafletMap';
 import { MapOfflineNotice } from './MapOfflineNotice';
 
@@ -257,7 +258,7 @@ export function GoogleMapView({
   }, [canDrag, ready]);
 
   // 핀·동선 다시 그리기
-  const markerKey = JSON.stringify(markers.map((m) => [m.id, m.lat, m.lng, m.index, m.label, m.title, m.tone]));
+  const markerKey = JSON.stringify(markers.map((m) => [m.id, m.lat, m.lng, m.index, m.label, m.title, m.tone, m.offset]));
   const routeKey = JSON.stringify(route.map((p) => [p.lat, p.lng]));
   const pickedKey = picked ? `${picked.lat.toFixed(5)},${picked.lng.toFixed(5)}` : '';
 
@@ -268,9 +269,13 @@ export function GoogleMapView({
     markerRefs.current.forEach((m) => m.setMap?.(null));
     markerRefs.current = markers.map((marker) => {
       const text = labelOf(marker);
+      // 구글맵은 마커 그림만 옮길 수 없어, 같은 값을 현재 배율의 위·경도로 환산해 위치를 조금 민다(v23.23).
+      const [posLat, posLng] = marker.offset
+        ? offsetCoord([marker.lat, marker.lng], marker.offset, view.zoom)
+        : [marker.lat, marker.lng];
       const pin = new maps.Marker({
         map,
-        position: { lat: marker.lat, lng: marker.lng },
+        position: { lat: posLat, lng: posLng },
         title: marker.title ?? marker.label,
         label: text ? { text, color: '#FFFFFF', fontSize: '11px', fontWeight: '700' } : undefined,
         icon: {
@@ -332,7 +337,7 @@ export function GoogleMapView({
       }, 0);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [markerKey, pickedKey, ready, fit, resetTick]);
+  }, [markerKey, pickedKey, ready, fit, resetTick, view.zoom]);
 
   useEffect(() => {
     const maps = window.google?.maps;

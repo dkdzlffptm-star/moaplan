@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ArrowRight, Check, Copy, CreditCard, FileSpreadsheet, Pencil, Plus, Receipt, ScanLine, Trash2, UserMinus, UserPlus, Users, Wallet } from 'lucide-react';
+import { ArrowRight, ChevronRight, Check, Copy, CreditCard, FileSpreadsheet, Pencil, Plus, Receipt, ScanLine, Trash2, UserMinus, UserPlus, Users, Wallet } from 'lucide-react';
 import { db } from '../../services/db';
 import { useToast } from '../ui/Toast';
 import { Sheet } from '../ui/Sheet';
@@ -689,6 +689,11 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
         planRate={fx.rate}
         members={members}
         initial={addInitial}
+        onScanReceipt={() => {
+          // 지출을 직접 적기 시작하는 순간이 영수증을 들여다보는 순간이다 — 시트 안에서 바로 스캔으로 넘긴다(v23.23).
+          setAddOpen(false);
+          setReceiptOpen(true);
+        }}
         onSaved={async () => {
           setAddOpen(false);
           setAddInitial(null);
@@ -905,6 +910,7 @@ function AddExpenseSheet({
   planRate,
   members,
   initial,
+  onScanReceipt,
   onSaved,
 }: {
   open: boolean;
@@ -915,6 +921,8 @@ function AddExpenseSheet({
   members: Member[];
   /** 영수증 스캔에서 넘어온 초기값 — 열 때만 채운다 */
   initial?: ReceiptScanPrefill | null;
+  /** 영수증 사진·스캔으로 채우기 — 시트를 닫고 스캔 화면을 연다(v23.23) */
+  onScanReceipt?: () => void;
   onSaved: () => void;
 }) {
   const toast = useToast();
@@ -1036,6 +1044,27 @@ function AddExpenseSheet({
       }
     >
       <div className="space-y-4 pb-2">
+        {onScanReceipt && (
+          <button
+            type="button"
+            onClick={onScanReceipt}
+            data-testid="exp-receipt-scan"
+            className="flex w-full items-center gap-2.5 rounded-2xl border border-brand/25 bg-brand-50/60 px-3 py-2.5 text-left active:bg-brand-100"
+          >
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand text-white">
+              <ScanLine size={17} />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-[12.5px] font-extrabold text-ink">
+                {tr('영수증 사진으로 한 번에', 'Fill it from a receipt')}
+              </span>
+              <span className="mt-0.5 block truncate text-[10.5px] text-ink-mute">
+                {tr('금액·항목·통화를 읽어 아래 칸을 채워 줄게요', 'We read the amount, item and currency for you')}
+              </span>
+            </span>
+            <ChevronRight size={16} className="shrink-0 text-brand" />
+          </button>
+        )}
         <div>
           <label className="label" htmlFor="exp-title">
             {tr('항목명', 'Title')}
