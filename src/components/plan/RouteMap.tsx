@@ -255,7 +255,9 @@ export function RouteMap({
             )}
             <p className="text-[10px] leading-snug text-ink-faint">
               {trText('번호 핀을 누르면 장소 정보 · 📝는 메모 핀 · 거리는 직선거리 예상', 'Tap a pin for details · 📝 memo pin · distances are straight-line estimates')}
-              {canSwitchMap && !overseas
+              {/* 지금 그려진 지도가 기본 지도일 때만 OSM 이라고 적는다 —
+                  카카오맵을 보면서 '기본 지도 OpenStreetMap' 이라고 적히면 잘못 읽힌다(v23.23). */}
+              {canSwitchMap && !overseas && activeMap === 'basic'
                 ? trText(' · 기본 지도 OpenStreetMap', ' · Basic map: OpenStreetMap')
                 : ''}
               {canSwitchMap && overseas
