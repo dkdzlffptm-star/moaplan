@@ -13,7 +13,7 @@ import { haversineKm } from './geo';
  *   웹 메르카토르라 현재 배율에서 픽셀 오프셋과 정확히 같은 거리다.
  */
 export const SPREAD_NEAR_M = 12;
-export const SPREAD_RADIUS_PX = 15;
+export const SPREAD_RADIUS_PX = 19;
 
 export interface Spreadable {
   coord: [number, number];
@@ -57,7 +57,8 @@ export function spreadOverlapping<T extends Spreadable>(
   const result: SpreadRow<T>[] = rows.map((row) => ({ row, offset: [0, 0], groupSize: 1 }));
   groups.forEach((group) => {
     if (group.length < 2) return;
-    // 핀이 많을수록 원을 조금 넓힌다 — 3개까지는 15px, 그 이상은 19px.
+    // 핀 지름이 30px 이라 중심이 26px 이면 4px 이 겹쳐 엉뚱한 핀이 눌린다.
+    // 19px 반지름이면 이웃 핀 중심이 약 33px 떨어져 겹치지 않는다(3개까지). 4개 이상은 조금 더 넓힌다.
     const radius = group.length <= 3 ? radiusPx : radiusPx + 4;
     group.forEach((rowIndex, position) => {
       const angle = -Math.PI / 2 + (position * 2 * Math.PI) / group.length;

@@ -689,9 +689,10 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
         planRate={fx.rate}
         members={members}
         initial={addInitial}
+        escapeDisabled={receiptOpen}
         onScanReceipt={() => {
           // 지출을 직접 적기 시작하는 순간이 영수증을 들여다보는 순간이다 — 시트 안에서 바로 스캔으로 넘긴다(v23.23).
-          setAddOpen(false);
+          // 적던 내용을 잃지 않도록 지출 시트는 닫지 않고 스캔 시트를 그 위에 얹는다(취소하면 그대로 돌아온다).
           setReceiptOpen(true);
         }}
         onSaved={async () => {
@@ -720,7 +721,8 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
           await load();
         }}
         onDetail={(prefill) => {
-          // 스캔 값(항목명·현지 금액·통화·분류)을 그대로 지출 추가 시트에 채워 연다.
+          // 스캔 값(항목명·현지 금액·통화·분류)을 그대로 지출 추가 시트에 채운다.
+          // 시트는 이미 아래에 열려 있으므로 닫지 않고 값만 넘긴다(initial 이 바뀌면 그 값으로 다시 채운다).
           setReceiptOpen(false);
           setAddInitial(prefill);
           setAddOpen(true);
@@ -911,6 +913,7 @@ function AddExpenseSheet({
   members,
   initial,
   onScanReceipt,
+  escapeDisabled,
   onSaved,
 }: {
   open: boolean;
@@ -921,8 +924,10 @@ function AddExpenseSheet({
   members: Member[];
   /** 영수증 스캔에서 넘어온 초기값 — 열 때만 채운다 */
   initial?: ReceiptScanPrefill | null;
-  /** 영수증 사진·스캔으로 채우기 — 시트를 닫고 스캔 화면을 연다(v23.23) */
+  /** 영수증 사진·스캔으로 채우기 — 스캔 시트를 이 시트 위에 연다(v23.23) */
   onScanReceipt?: () => void;
+  /** 위에 스캔 시트가 떠 있는 동안 Escape 로 함께 닫히지 않게 */
+  escapeDisabled?: boolean;
   onSaved: () => void;
 }) {
   const toast = useToast();
@@ -1035,6 +1040,7 @@ function AddExpenseSheet({
     <Sheet
       open={open}
       onClose={onClose}
+      escapeDisabled={escapeDisabled}
       title={tr('지출 추가', 'Add expense')}
       subtitle={tr('결제자와 참여자를 고르면 1/N로 자동 계산해요.', 'Pick who paid and who shares it — we do the math.')}
       footer={

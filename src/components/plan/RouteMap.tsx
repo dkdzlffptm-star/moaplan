@@ -232,7 +232,7 @@ export function RouteMap({
                     className="rounded-full bg-[#EEF5FF] px-2 py-0.5 text-[9.5px] font-bold text-brand"
                     data-testid="map-note-overlap"
                   >
-                    {trText(`겹친 핀 ${overlapped}개는 흩어 놓았어요`, `${overlapped} overlapping pins are spread apart`)}
+                    {trText(`같은 자리 ${overlapped}곳은 펼쳐서 표시했어요`, `${overlapped} pins at the same spot are spread out`)}
                   </span>
                 )}
                 {missingCount > 0 && (

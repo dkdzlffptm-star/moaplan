@@ -607,6 +607,8 @@ export function NewPlanSheet({
                 'Pick a city and search, local time, currency and map follow it.',
               )}
             </p>
+            {/* 도시 칩이 390px 에서 잘려 보이지 않게 오른쪽에 옅은 페이드를 둔다 — 가로로 더 있다는 표시. */}
+            <div className="relative">
             <div className="no-scrollbar -mx-1 mt-2 flex gap-1.5 overflow-x-auto px-1 pb-0.5">
               {quickCities().map((dest) => (
                 <button
@@ -623,6 +625,11 @@ export function NewPlanSheet({
                   {dest.city}
                 </button>
               ))}
+            </div>
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-0 right-0 w-6 rounded-r-lg bg-gradient-to-l from-[#F7FBFF] to-transparent"
+            />
             </div>
             <div className="mt-1.5 flex gap-1.5">
               <button

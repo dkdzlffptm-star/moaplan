@@ -62,8 +62,21 @@ async function main() {
     const offsets = spread.map((r) => r.offset);
     ok(new Set(offsets.map((o) => o.join(','))).size === 3, `오프셋이 겹친다: ${JSON.stringify(offsets)}`);
     const radius = Math.hypot(offsets[0][0], offsets[0][1]);
-    ok(radius >= 14 && radius <= 20, `원 반지름이 15px 근처가 아니다: ${radius.toFixed(1)}`);
+    ok(radius >= 17 && radius <= 24, `원 반지름이 19px 근처가 아니다: ${radius.toFixed(1)}`);
     return JSON.stringify(offsets);
+  });
+
+  await check('PIN-1b 이웃 핀 중심 간격이 30px 이상(오터치 방지)', () => {
+    const rows = [0, 1, 2].map((i) => ({ id: String(i), coord: [UMEDA[0] + i * 0.00001, UMEDA[1]] as [number, number] }));
+    const offsets = spreadOverlapping(rows).map((r) => r.offset);
+    let min = Infinity;
+    for (let i = 0; i < offsets.length; i += 1) {
+      for (let j = i + 1; j < offsets.length; j += 1) {
+        min = Math.min(min, Math.hypot(offsets[i][0] - offsets[j][0], offsets[i][1] - offsets[j][1]));
+      }
+    }
+    ok(min >= 30, `이웃 핀 간격이 ${min.toFixed(1)}px — 30px 이상이어야 겹치지 않는다`);
+    return `최소 간격 ${min.toFixed(1)}px`;
   });
 
   await check('PIN-2 떨어진 장소는 오프셋 0 (지도가 흔들리지 않는다)', () => {

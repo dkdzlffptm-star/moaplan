@@ -298,13 +298,20 @@ try {
   await shot('add_expense.png');
   rec('지출 추가 시트 안 영수증 스캔 진입점', receiptEntry > 0, receiptEntry ? 'exp-receipt-scan' : '없음');
   if (receiptEntry) {
+    // 적던 내용이 스캔을 다녀와도 남아 있는지 — 제미나이 교차검증 지적(입력값 증발) 반영 확인(v23.23)
+    await page.locator('#exp-title').fill('스캔 테스트 지출').catch(() => undefined);
+    await page.locator('#exp-amount').fill('1200').catch(() => undefined);
     await page.getByTestId('exp-receipt-scan').click();
-    await wait(1200);
+    await wait(1400);
     const scanOpen = await page.getByText(/영수증|1초 스캔/).count();
     await shot('receipt_from_expense.png');
     rec('지출 추가 → 영수증 스캔 시트 열림', scanOpen > 0, `텍스트 ${scanOpen}`);
     await page.keyboard.press('Escape');
-    await wait(500);
+    await wait(700);
+    const keptTitle = await page.locator('#exp-title').inputValue().catch(() => '(없음)');
+    const keptAmount = await page.locator('#exp-amount').inputValue().catch(() => '(없음)');
+    await shot('expense_after_scan_cancel.png');
+    rec('스캔 취소 후 적던 지출 내용 유지', keptTitle === '스캔 테스트 지출' && keptAmount === '1200', `${keptTitle} / ${keptAmount}`);
   }
   await page.keyboard.press('Escape');
   await wait(500);
