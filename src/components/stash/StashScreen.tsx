@@ -174,7 +174,7 @@ export function StashScreen({
       if (/login required|not authenticated|JWT/i.test(raw)) {
         // 세션이 풀린 채 수락을 누른 경우 — 링크를 기억해 두고 로그인으로 보낸다(App 이 로그인 뒤 되돌린다).
         sessionStorage.setItem('moaplan.pendingStashInvite', inviteSlug);
-        toast.show(tr('로그인이 필요해요. 로그인하면 이 초대로 돌아옮니다.', 'Please sign in — we will bring you back to this invite.'), 'error');
+        toast.show(tr('로그인이 필요해요. 로그인하면 이 초대로 돌아옵니다.', 'Please sign in — we will bring you back to this invite.'), 'error');
         navigate('/login');
         return;
       }

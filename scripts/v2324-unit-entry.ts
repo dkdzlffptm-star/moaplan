@@ -123,6 +123,14 @@ function main() {
     return '칩·안내 조건';
   });
 
+  // SRC-5 — 맞춤법: '돌아옮니다' 같은 오타가 남지 않는다
+  check('SRC-5 사용자 문구 오타 없음', () => {
+    const files = ['src/components/stash/StashScreen.tsx', 'src/components/plan/ChecklistTab.tsx', 'src/components/plan/PhotobookTab.tsx'];
+    const bad = files.filter((file) => /돌아옮니다|됬|됩니요/.test(read(file)));
+    eq(bad, [], '오타가 남은 파일');
+    return '3개 파일 정상';
+  });
+
   // VER-1 — 버전 문자열
   check('VER-1 버전 문자열 0.8.24 (v23.24)', () => {
     eq(APP_VERSION_LABEL, '0.8.24 (v23.24)', 'APP_VERSION_LABEL');
