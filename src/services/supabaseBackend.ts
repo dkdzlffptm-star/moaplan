@@ -1359,7 +1359,7 @@ export const supabaseBackend: Backend = {
     if (!plan) throw new Error('일정을 찾을 수 없어요.');
     const updated = await this.updatePlan(planId, {
       is_public_template: true,
-      clones_count: Math.max(1, plan.clones_count || 0),
+      clones_count: plan.clones_count || 0,
     });
     const templateItems = await fetchItems(updated.id);
     return {

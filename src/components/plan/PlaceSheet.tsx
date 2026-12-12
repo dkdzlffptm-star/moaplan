@@ -750,6 +750,7 @@ export function PlaceSheet({
       open={open}
       onClose={requestClose}
       title={item ? tr('장소 수정', 'Edit place') : step === 'search' ? tr('장소 추가', 'Add a place') : tr('장소 정보', 'Place details')}
+      size={step === 'search' ? 'tall' : 'default'}
       subtitle={
         step === 'search'
           ? tr('검색하거나 내 장소를 직접 입력할 수 있어요.', 'Search, or enter your own place.')
@@ -815,6 +816,8 @@ export function PlaceSheet({
         /* order-* 로 순서를 잡는다: 검색어가 있으면 결과(order-3)가 입력창 바로 아래,
            지도 링크·지도 앱 같은 부가 카드는 그 아래(order-4·5)로 내려간다(v23.22). */
         <div className="flex flex-col pb-2">
+          {/* 검색창은 시트 위에 고정 — 결과 목록이 길어도 항상 손 닿는 곳에 둔다(v23.25). */}
+          <div className="sticky top-0 z-10 -mx-1 bg-white px-1 pb-1 pt-1">
           <div className="relative order-1">
             <Search size={17} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-faint" />
             <input
@@ -832,6 +835,7 @@ export function PlaceSheet({
               // 시트를 열면 바로 칠 수 있게 — 검색창을 한 번 더 누르게 하지 않는다.
               autoFocus
             />
+          </div>
           </div>
 
           {/* 지금 무엇을 기준으로 찾는지 한 줄로 — 여행 도시·그날 일정·한국 위주 */}

@@ -3,7 +3,7 @@ export type Route =
   | { name: 'plan'; id: string }
   | { name: 'share'; slug: string }
   | { name: 'me' }
-  | { name: 'stash'; invite?: string }
+  | { name: 'stash'; invite?: string; to?: string; day?: number }
   | { name: 'explore' }
   | { name: 'login' }
   | { name: 'legal'; doc: 'privacy' | 'terms' }
@@ -60,7 +60,15 @@ function fromPath(path: string, params: URLSearchParams = new URLSearchParams())
   if (path === '/me') return { name: 'me' };
   if (path === '/stash') {
     const board = (params.get('board') || '').trim();
-    return { name: 'stash', invite: board || undefined };
+    // to=일정 id — 일정 화면에서 '보관함에서 담기'로 들어온 경우(v23.25)
+    const to = (params.get('to') || '').trim();
+    const dayRaw = Number(params.get('day') || '');
+    return {
+      name: 'stash',
+      invite: board || undefined,
+      to: to || undefined,
+      day: Number.isFinite(dayRaw) && dayRaw >= 1 ? Math.floor(dayRaw) : undefined,
+    };
   }
   if (path === '/explore') return { name: 'explore' };
   if (path === '/login') return { name: 'login' };

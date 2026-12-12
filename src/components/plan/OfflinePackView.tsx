@@ -138,7 +138,7 @@ function StopRow({ stop, color }: { stop: OfflineStop; color: string }) {
 
 /**
  * 오프라인 팩 전체 화면. 저장된 팩(또는 미리보기)을 네트워크 없이 그린다.
- * 미리보기일 때만 하단에 여행 패스 안내를 붙인다.
+ * 미리보기일 때만 하단에 팀 패스 안내를 붙인다.
  */
 export function OfflinePackView({
   pack,
@@ -335,10 +335,10 @@ export function OfflinePackView({
         <div className="sticky bottom-0 z-30 border-t border-[#EEF1F5] bg-white/95 px-4 pb-[calc(env(safe-area-inset-bottom,0px)+10px)] pt-2.5 backdrop-blur">
           <button type="button" className="btn-primary" onClick={onSave ?? onUpgrade} data-testid="offline-pack-preview-cta">
             <Crown size={16} />
-            {tr('여행 패스로 이 팩을 저장하기', 'Save this pack with Travel Pass')}
+            {tr('팀 패스로 이 팩을 저장하기', 'Save this pack with Team Pass')}
           </button>
           <p className="mt-1 text-center text-[10px] text-ink-faint">
-            {tr('4,900원 1회 결제 · 30일 · 결제 없는 베타 체험 가능', '₩4,900 one-time · 30 days · free beta trial')}
+            {tr('3,900원 1회 결제 · 30일 · 결제 없는 베타 체험 가능', '₩3,900 one-time · 30 days · free beta trial')}
           </p>
         </div>
       )}

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { CalendarDays, ChevronDown, ChevronLeft, ChevronUp, PenLine, Plane, Sparkles, Wand2 } from 'lucide-react';
 import { Sheet } from './ui/Sheet';
-import { Segmented } from './ui/Controls';
+import { Switch } from './ui/Controls';
 import { useSubmitLock } from '../hooks/useSubmitLock';
 import { useToast } from './ui/Toast';
 import { db } from '../services/db';
@@ -744,17 +744,21 @@ export function NewPlanSheet({
           {/* ─────────────── 어디로 가시나요? (목적지) — 일정에서 가장 먼저 */}
           {destinationSection}
 
-          <div>
-            <span className="label">{tr('일정 종류', 'Plan type')}</span>
-            <Segmented
-              value={kind}
-              onChange={changeKind}
-              options={[
-                { value: 'daily' as PlanKind, label: tr('일상', 'Everyday') },
-                { value: 'travel' as PlanKind, label: tr('여행', 'Travel') },
-              ]}
+          {/* 일상/여행을 같은 무게로 고르게 하던 두 버튼을 없앴다(v23.25).
+              기본은 약속·모임이고, 여행지·여행 날짜를 고르면 자동으로 켜진다. */}
+          <label className="flex items-center justify-between gap-2 rounded-xl bg-[#F7F8FA] px-3 py-2.5">
+            <span className="min-w-0">
+              <span className="block text-[12.5px] font-bold text-ink">{tr('여행 일정', 'Trip plan')}</span>
+              <span className="mt-0.5 block text-[10.5px] leading-snug text-ink-mute">
+                {tr('환율·날씨·항공편·오프라인 팩을 함께 써요', 'Adds currency, weather, flights and offline pack')}
+              </span>
+            </span>
+            <Switch
+              checked={kind === 'travel'}
+              onChange={(next) => changeKind(next ? 'travel' : 'daily')}
+              label={tr('여행 일정', 'Trip plan')}
             />
-          </div>
+          </label>
 
           <div>
             <label className="label" htmlFor="plan-title">

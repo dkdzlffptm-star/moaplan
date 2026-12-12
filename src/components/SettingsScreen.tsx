@@ -470,12 +470,10 @@ export function SettingsScreen({
           </span>
           <span className="min-w-0 flex-1">
             <span className="block text-[13.5px] font-semibold text-ink">
-              {tr('닉네임·아이디', 'Nickname & handle')}
+              {tr('닉네임', 'Nickname')}
             </span>
             <span className="mt-0.5 block text-[10.5px] leading-relaxed text-ink-faint">
-              {user.handle
-                ? tr('일행이 이 @아이디로 나를 초대해요. 닉네임은 겹쳐도 되고 @아이디만 고유해요.', 'Your group invites you by this @handle. Nicknames can repeat; only the @handle is unique.')
-                : tr('닉네임과 @아이디를 정하면 이름을 적지 않고 초대받을 수 있어요.', 'Set a nickname and @handle so people can invite you without typing your name.')}
+              {tr('일행에게 보일 이름이에요. 겹쳐도 괜찮고, 초대는 닉네임으로 받아요.', 'The name your group sees. Duplicates are fine — people invite you by nickname.')}
             </span>
           </span>
           <span className="flex shrink-0 items-center gap-1 rounded-lg bg-brand-50 px-2 py-1.5 text-[11px] font-bold text-brand">
@@ -503,7 +501,7 @@ export function SettingsScreen({
             <div className="flex items-start justify-between gap-2">
               <div>
                 <p className="text-[12.5px] font-extrabold text-ink">
-                  {proInfo.kind === 'pass' ? tr('여행 패스 사용 중', 'Travel Pass active') : t('me.proStatusTitle')} ·{' '}
+                  {proInfo.kind === 'pass' ? tr('팀 패스 사용 중', 'Team Pass active') : t('me.proStatusTitle')} ·{' '}
                   <span className="font-semibold text-ink-mute">{tr('결제 없음', 'no charge')}</span>
                 </p>
                 <p className="mt-0.5 text-[11px] leading-relaxed text-ink-mute" data-testid="me-pro-until">
@@ -512,7 +510,7 @@ export function SettingsScreen({
                         `${proInfo.kind === 'pass' ? '패스 종료' : '체험 종료'} ${formatShort(localISODate(proInfo.until))} · ${proInfo.daysLeft ?? 0}일 남음`,
                         `${proInfo.kind === 'pass' ? 'Pass ends' : 'Trial ends'} ${formatShort(localISODate(proInfo.until))} · ${proInfo.daysLeft ?? 0} day(s) left`,
                       )
-                    : tr('포토북 무제한 · 고화질 · 앨범 PDF/ZIP', 'Unlimited photo book · HD · album PDF/ZIP')}
+                    : tr('AI 코스·영수증 스캔 무제한 · 정산 리포트', 'Unlimited AI courses and receipt scans · settlement reports')}
                 </p>
               </div>
               <button
@@ -522,8 +520,8 @@ export function SettingsScreen({
                   void db.setProUntil(null);
                   toast.show(
                     proInfo.kind === 'pass'
-                      ? tr('여행 패스를 껐어요. 무료 기능은 그대로이고, 다시 켜거나 복원할 수 있어요.', 'Travel Pass turned off. Free features stay, and you can turn it back on or restore it.')
-                      : tr('여행 패스 체험을 껐어요. 무료 기능은 그대로예요.', 'Travel Pass trial turned off. Free features stay the same.'),
+                      ? tr('팀 패스를 껐어요. 무료 기능은 그대로이고, 다시 켜거나 복원할 수 있어요.', 'Team Pass turned off. Free features stay, and you can turn it back on or restore it.')
+                      : tr('팀 패스 체험을 껐어요. 무료 기능은 그대로예요.', 'Team Pass trial turned off. Free features stay the same.'),
                   );
                 }}
                 className="shrink-0 rounded-lg bg-[#F2F4F6] px-2 py-1.5 text-[10.5px] font-bold text-ink-soft"
@@ -624,8 +622,8 @@ export function SettingsScreen({
             onClick={() =>
               toast.show(
                 pro
-                  ? '지금은 결제 없는 베타 여행 패스 체험 중이에요. 정식 출시 후 4,900원 1회 결제(30일)로 바뀝니다.'
-                  : '무료 이용 중이에요. 오프라인 팩·다통화 정산 리포트·포토북 무제한은 여행 패스에 포함돼요.',
+                  ? '지금은 결제 없는 베타 팀 패스 체험 중이에요. 정식 출시 후 일정 1건 3,900원(30일)으로 바뀝니다.'
+                  : '무료 이용 중이에요. AI 코스(계정당 2회)·영수증 스캔(일정당 3장)은 무료 한도가 있고, 팀 패스를 켜면 무제한이에요.',
               )
             }
           />
@@ -884,8 +882,8 @@ export function SettingsScreen({
                   a: '공유 시트에서 복사한 최신 링크를 보내 주세요. 링크 자체에 일정이 담겨 있어 다른 폰에서도 열려요. 좋아요·참여 확인 실시간 반영은 서버 연결 후 지원됩니다.',
                 },
                 {
-                  q: '여행 패스는 결제되나요?',
-                  a: '지금은 결제 없는 무료 베타 체험이에요. 정식 출시 후 여행 패스는 4,900원 1회 결제(30일)이고, 월간·연간만 자동 갱신됩니다. 가격·해지·환불 조건은 결제 화면에 표시됩니다.',
+                  q: '팀 패스는 결제되나요?',
+                  a: '지금은 결제 없는 무료 베타 체험이에요. 정식 출시 후 팀 패스는 일정 1건에 3,900원(30일)이고 자동 갱신되지 않아요. 총무 1명이 결제하면 그 일정의 일행 최대 10명이 모두 해제됩니다. 가격·해지·환불 조건은 결제 화면에 표시됩니다.',
                 },
                 {
                   q: '영수증 스캔·AI 10초 코스는 진짜인가요?',
@@ -910,8 +908,8 @@ export function SettingsScreen({
                   a: 'Send the newest link copied from the share sheet. The plan itself travels inside the link, so it opens on another phone. Live likes and RSVPs arrive once the server is connected.',
                 },
                 {
-                  q: 'Will Travel Pass charge me?',
-                  a: 'Not now — it is a free beta trial with no payment. After release the Travel Pass is a one-time ₩4,900 for 30 days; only monthly and yearly auto-renew. Price, cancellation and refund terms appear on the checkout screen.',
+                  q: 'Will Team Pass charge me?',
+                  a: 'Not now — it is a free beta trial with no payment. After release the Team Pass is ₩3,900 for one plan for 30 days and never auto-renews. One treasurer pays and up to 10 people on that plan are unlocked. Price, cancellation and refund terms appear on the checkout screen.',
                 },
                 {
                   q: 'Are receipt scan and the AI course real?',

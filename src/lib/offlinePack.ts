@@ -1,5 +1,5 @@
 /**
- * 오프라인 팩 — 여행 패스 전용 기능.
+ * 오프라인 팩 — 팀 패스 전용 기능.
  *
  * 일정 하나를 통째로(타임라인·장소·현지어 주소·고정 정보·항공편·바우처 코드·동선 좌표) 기기에
  * 저장해 두고, 네트워크가 끊겨도 앱 안에서 열거나 단독 HTML 파일로 내려받아 열 수 있게 한다.
@@ -614,7 +614,7 @@ export function buildOfflinePackHtml(pack: OfflinePack): string {
   ${mapBlock}
   ${checklistBlock}
   <footer>
-    ${esc(L('모아플랜 여행 패스 오프라인 팩 · 온라인일 때 새로 저장하면 최신 일정으로 바뀝니다.', 'MoaPlan Travel Pass offline pack · save again when online to refresh.'))}<br />
+    ${esc(L('모아플랜 팀 패스 오프라인 팩 · 온라인일 때 새로 저장하면 최신 일정으로 바뀝니다.', 'MoaPlan Team Pass offline pack · save again when online to refresh.'))}<br />
     ${esc(L('이 파일은 이 기기에만 보관하세요.', 'Keep this file on this device only.'))}
   </footer>
 </div>

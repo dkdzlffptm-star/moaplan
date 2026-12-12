@@ -20,7 +20,7 @@ import {
   ArrowUpDown,
   BedDouble,
   Bookmark,
-  Camera,
+  BookmarkPlus,
   Coffee,
   Compass,
   GripVertical,
@@ -59,7 +59,6 @@ interface TimelineActions {
   onLike: (item: PlanItem) => void;
   onOpenPlanB: (item: PlanItem) => void;
   onOpenVoucher: (item: PlanItem) => void;
-  onOpenPhoto: (item: PlanItem) => void;
   onAddFlight: () => void;
   onDeleteFlight: (id: string) => void;
   onCopy: (text: string) => void;
@@ -87,7 +86,9 @@ interface TimelineActions {
   onCycleGuest: (guestId: string) => void;
   onToggleLive: () => void;
   onToggleMap: () => void;
-  /** 오프라인 팩(여행 패스) — 저장 시트 열기, 저장된 시각(없으면 null) */
+  /** 공동보관함을 열어 후보 장소를 이 일정에 담는다(v23.25) */
+  onOpenStash: () => void;
+  /** 오프라인 팩(팀 패스) — 저장 시트 열기, 저장된 시각(없으면 null) */
   onOpenOfflinePack: () => void;
   offlineSavedAt: string | null;
   /** 단체(7명+) — 요약·명단·공지 */
@@ -124,6 +125,7 @@ function SortableItem({
   commentCount = 0,
   totalDays = 1,
   nowState,
+  editing = false,
 }: {
   plan: Plan;
   item: PlanItem;
@@ -139,10 +141,12 @@ function SortableItem({
   totalDays?: number;
   /** 현지 오늘일 때만 넘어온다 — 지남·지금·다음 */
   nowState?: ItemNowState;
+  /** 편집 모드 — 이때만 순서 핸들과 삭제(휴지통)가 나온다. 기본 보기는 오삭제 위험을 줄인다(v23.25). */
+  editing?: boolean;
 }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: item.id,
-    disabled: !sortable,
+    disabled: !sortable || !editing,
   });
   const [more, setMore] = useState(false);
   const meta = CATEGORY_META[item.category];
@@ -212,15 +216,17 @@ function SortableItem({
         data-testid={nowState === 'now' ? 'item-now' : nowState === 'past' ? 'item-past' : undefined}
       >
         <div className="flex flex-wrap items-center gap-0.5">
-          <button
-            type="button"
-            className="drag-handle -ml-1.5 rounded-md p-1.5 text-ink-faint active:bg-[#F2F4F6]"
-            aria-label={tr(`${item.title} 순서 변경 핸들`, `Reorder handle for ${item.title}`)}
-            {...attributes}
-            {...listeners}
-          >
-            <GripVertical size={14} />
-          </button>
+          {editing && (
+            <button
+              type="button"
+              className="drag-handle -ml-1.5 rounded-md p-1.5 text-ink-faint active:bg-[#F2F4F6]"
+              aria-label={tr(`${item.title} 순서 변경 핸들`, `Reorder handle for ${item.title}`)}
+              {...attributes}
+              {...listeners}
+            >
+              <GripVertical size={14} />
+            </button>
+          )}
           {item.memo_pin ? (
             <span className="chip bg-[#F5F3FF] text-[10px] text-[#6D28D9]" data-testid="item-memo-pin">
               📝 {simpleMemo ? tr('메모', 'Note') : tr('메모 핀', 'Memo pin')}
@@ -302,16 +308,18 @@ function SortableItem({
             >
               <Pencil size={13} />
             </button>
-            {/* 삭제는 맨 끝에 둔다 — 좋아요·수정과 떨어져 있어야 스크롤 중 오터치가 줄어든다. */}
-            <button
-              type="button"
-              onClick={() => onDelete(item)}
-              className="-mr-1 ml-0.5 flex min-h-[40px] min-w-[40px] items-center justify-center rounded-md border-l border-[#F2F4F6] pl-1 text-ink-faint active:bg-[#FFF1F2] active:text-[#D14343]"
-              aria-label={tr(`${item.title} 삭제`, `Delete ${item.title}`)}
-              data-testid="timeline-item-delete"
-            >
-              <Trash2 size={13} />
-            </button>
+            {/* 삭제는 편집 모드에서만 — 기본 보기의 오터치로 일정이 지워지지 않게 한다(v23.25). */}
+            {editing && (
+              <button
+                type="button"
+                onClick={() => onDelete(item)}
+                className="-mr-1 ml-0.5 flex min-h-[40px] min-w-[40px] items-center justify-center rounded-md border-l border-[#F2F4F6] pl-1 text-ink-faint active:bg-[#FFF1F2] active:text-[#D14343]"
+                aria-label={tr(`${item.title} 삭제`, `Delete ${item.title}`)}
+                data-testid="timeline-item-delete"
+              >
+                <Trash2 size={13} />
+              </button>
+            )}
           </span>
         </div>
 
@@ -404,13 +412,6 @@ function SortableItem({
             </button>
             <button
               type="button"
-              onClick={() => actions.onOpenPhoto(item)}
-              className="flex min-h-[30px] items-center gap-1 rounded-lg bg-emerald-50 px-2 py-1 text-[11px] font-semibold text-emerald-700"
-            >
-              <Camera size={11} /> {t('timeline.photo')}
-            </button>
-            <button
-              type="button"
               onClick={() => actions.onOpenVoucher(item)}
               className="flex min-h-[30px] items-center gap-1 rounded-lg bg-purple-50 px-2 py-1 text-[11px] font-semibold text-purple-700"
             >
@@ -468,6 +469,7 @@ export function TimelineTab({
   commentCounts = {},
   actions,
   dayNumber,
+  editing = false,
 }: {
   plan: Plan;
   items: PlanItem[];
@@ -500,6 +502,8 @@ export function TimelineTab({
   actions: TimelineActions;
   /** 보고 있는 Day 번호 — 항목이 없는 날에도 '오늘' 판정을 하려면 필요하다. */
   dayNumber?: number;
+  /** 카드 편집 모드 — 순서 핸들·삭제 노출 여부 */
+  editing?: boolean;
 }) {
   useLang();
   const [local, setLocal] = useState<PlanItem[]>(items);
@@ -545,7 +549,7 @@ export function TimelineTab({
 
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
-    if (tbdOnly) return;
+    if (tbdOnly || !editing) return;
     if (!over || active.id === over.id) return;
     const oldIndex = local.findIndex((i) => i.id === active.id);
     const newIndex = local.findIndex((i) => i.id === over.id);
@@ -572,43 +576,67 @@ export function TimelineTab({
 
   return (
     <div className="space-y-3 pb-4" data-tour="timeline">
-      <div className="flex items-center justify-between gap-2 rounded-box border border-hairline bg-white px-3 py-2 text-[11.5px] text-ink-mute">
-        <span className="min-w-0 truncate">
-          <strong className="font-bold text-ink">
-            {/* EN 복수형 — 1곳일 때 '1 places'로 보이지 않게(v23.11) */}
-            {tr(`장소 ${placeCount}곳`, placeCount === 1 ? '1 place' : `${placeCount} places`)}
-            {simpleMemos > 0
-              ? tr(` · 메모 ${simpleMemos}개`, simpleMemos === 1 ? ' · 1 note' : ` · ${simpleMemos} notes`)
-              : ''}
-          </strong>
-              {placeCount > 0 ? (getLang() === 'ko' ? ' · 예상 ' : ' · est. ') : ''}
-              {placeCount > 0 ? wonCompact(total) : ''}
-          {actions.offlineSavedAt && (
-            <span className="ml-1.5 rounded-full bg-[#E8F7EF] px-1.5 py-0.5 text-[9px] font-bold text-[#0F8A4B]">
-              {tr('오프라인 저장됨', 'Offline saved')}
+      {/* 요약·예산을 두 줄로 나눠 '예상'(계획 합계)과 '남은 예산'(총 예산 − 기록된 지출)의 기준을 밝힌다(v23.25). */}
+      <div className="rounded-box border border-hairline bg-white px-3 py-2" data-testid="timeline-summary">
+        <div className="flex items-baseline justify-between gap-2 text-[11.5px] text-ink-mute">
+          <span className="min-w-0 truncate">
+            <strong className="font-bold text-ink">
+              {tr(`장소 ${placeCount}곳`, placeCount === 1 ? '1 place' : `${placeCount} places`)}
+              {simpleMemos > 0
+                ? tr(` · 메모 ${simpleMemos}개`, simpleMemos === 1 ? ' · 1 note' : ` · ${simpleMemos} notes`)
+                : ''}
+            </strong>
+            {actions.offlineSavedAt && (
+              <span className="ml-1.5 rounded-full bg-[#E8F7EF] px-1.5 py-0.5 text-[9px] font-bold text-[#0F8A4B]">
+                {tr('오프라인 저장됨', 'Offline saved')}
+              </span>
+            )}
+          </span>
+          {placeCount > 0 && (
+            <span className="shrink-0 text-[11px] font-bold text-ink-soft" data-testid="timeline-estimate">
+              {tr('예상 지출', 'Est.')} {wonCompact(total)}
             </span>
           )}
-        </span>
-        {budget > 0 ? (
-          <button
-            type="button"
-            onClick={onOpenBudget}
-            className={`shrink-0 rounded-full px-2 py-1 text-[10.5px] font-bold tabular-nums ${
-              budgetLeft < 0 ? 'bg-[#FFF1F2] text-[#D14343]' : 'bg-brand-50 text-brand'
-            }`}
-            data-testid="budget-chip"
-            aria-label={tr('정산 탭으로 이동', 'Open the budget tab')}
-          >
-            {budgetLeft < 0
-              ? tr('{v} 초과', 'Over {v}', { v: wonCompact(Math.abs(budgetLeft)) })
-              : tr('남은 예산 {v}', '{v} left', { v: wonCompact(budgetLeft) })}
-          </button>
-        ) : (
-          <span className="flex shrink-0 items-center gap-1 text-[10.5px] text-ink-faint">
-            <GripVertical size={11} /> {t('timeline.dragHint')}
-          </span>
+        </div>
+        {budget > 0 && (
+          <div className="mt-0.5 flex items-baseline justify-between gap-2 text-[10.5px]">
+            <span className="shrink-0 text-ink-faint" data-testid="timeline-budget-total">
+              {tr('총 예산', 'Budget')} {wonCompact(budget)}
+              <span className="ml-1 text-ink-faint/80">{tr(`· 기록된 지출 ${wonCompact(spent)}`, `· spent ${wonCompact(spent)}`)}</span>
+            </span>
+            <button
+              type="button"
+              onClick={onOpenBudget}
+              className={`shrink-0 rounded-full px-2 py-0.5 text-[10.5px] font-bold tabular-nums ${
+                budgetLeft < 0 ? 'bg-[#FFF1F2] text-[#D14343]' : 'bg-brand-50 text-brand'
+              }`}
+              data-testid="budget-chip"
+              aria-label={tr(`총 예산 ${wonCompact(budget)}에서 남은 금액 — 정산 탭으로 이동`, `Left of the ${wonCompact(budget)} budget — open the budget tab`)}
+            >
+              {budgetLeft < 0
+                ? tr('{v} 초과', 'over {v}', { v: wonCompact(Math.abs(budgetLeft)) })
+                : tr('{v} 남음', '{v} left', { v: wonCompact(budgetLeft) })}
+            </button>
+          </div>
         )}
       </div>
+
+      {editing && (
+        <div
+          className="flex items-center justify-between gap-2 rounded-box border border-brand/20 bg-brand-50 px-3 py-1.5 text-[10.5px] font-semibold text-brand"
+          data-testid="timeline-edit-hint"
+        >
+          <span className="min-w-0 truncate">{tr('⋮⋮ 끌어서 순서 변경 · 🗑 삭제', 'Drag ⋮⋮ to reorder · 🗑 delete')}</span>
+          <button
+            type="button"
+            onClick={actions.onOpenBulk}
+            className="shrink-0 rounded-lg bg-white px-2 py-1 text-[10.5px] font-bold text-brand"
+            data-testid="timeline-bulk-open"
+          >
+            {tr('전체 순서', 'Reorder all')}
+          </button>
+        </div>
+      )}
 
       {showLive && (
         <LiveBar
@@ -727,7 +755,7 @@ export function TimelineTab({
                       className="inline-flex min-h-[44px] items-center justify-center gap-1 rounded-xl bg-[#F4F0FF] px-2 text-[11.5px] font-bold text-[#5B45C6]"
                       data-testid="empty-course-fill"
                     >
-                      🧭 {tr('인기 코스', 'Popular')}
+                      🧭 {tr('공개 코스', 'Public')}
                     </button>
                   )}
                 </div>
@@ -772,6 +800,7 @@ export function TimelineTab({
                   commentCount={commentCounts[item.id] ?? 0}
                   totalDays={days ?? 1}
                   nowState={nowStates[item.id]}
+                  editing={editing}
                 />
               ))}
             </div>
@@ -795,6 +824,7 @@ export function TimelineTab({
                         commentCount={commentCounts[item.id] ?? 0}
                         totalDays={days ?? 1}
                         nowState={nowStates[item.id]}
+                        editing={editing}
                       />
                       {next && !isSimpleMemo(item) && !nextSimple && !(item.flight_id && item.flight_id === next.flight_id) && (
                         <div
@@ -822,11 +852,14 @@ export function TimelineTab({
                                   )}
                                   target="_blank"
                                   rel="noreferrer"
-                                  className="inline-flex items-center gap-0.5 rounded-full border border-brand-200 bg-white px-2 py-0.5 font-bold text-brand"
+                                  className="inline-flex min-h-[24px] items-center gap-0.5 rounded-full border border-brand-200 bg-white px-1.5 py-0.5 font-bold text-brand"
                                   data-testid="route-go"
                                   aria-label={tr(`${item.title}에서 ${next.title}로 길찾기`, `Directions from ${item.title} to ${next.title}`)}
                                 >
-                                  <Compass size={10} /> {tr('길찾기', 'Go')}
+                                  {/* 카드의 '길 찾기'와 같은 글자를 두 번 쓰지 않는다 — 구간 줄은 아이콘·화살표만.
+                                      누르는 기능(앞뒤 좌표로 길안내)은 그대로다(v23.25). */}
+                                  <Compass size={10} />
+                                  <span aria-hidden="true" className="leading-none">›</span>
                                 </a>
                               </>
                             );
@@ -882,6 +915,17 @@ export function TimelineTab({
         >
           <Pencil size={14} className="shrink-0" />
           <span>{tr('메모', 'Note')}</span>
+        </button>
+        {/* 보조 — 공동보관함에서 후보 장소 꺼내 담기(일정 ↔ 보관함 동선 단절 해소, v23.25) */}
+        <button
+          type="button"
+          onClick={actions.onOpenStash}
+          className="flex h-[46px] w-[46px] shrink-0 items-center justify-center rounded-btn border border-hairline bg-white text-ink-soft transition-colors active:bg-subtle dark:border-white/15 dark:bg-white/5 dark:text-white/80"
+          data-testid="timeline-open-stash"
+          aria-label={tr('공동보관함에서 장소 담기', 'Pick places from the shared stash')}
+          title={tr('공동보관함에서 장소 담기', 'Pick places from the shared stash')}
+        >
+          <BookmarkPlus size={18} strokeWidth={2} aria-hidden="true" />
         </button>
         {/* 보조 — 일괄 순서 변경(아이콘 전용, 이름은 aria-label·title로 유지) */}
         <button

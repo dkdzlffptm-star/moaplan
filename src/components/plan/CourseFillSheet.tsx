@@ -103,7 +103,7 @@ export function CourseFillSheet({
     <Sheet
       open={open}
       onClose={onClose}
-      title={tr('인기 코스에서 골라 담기', 'Add a popular course')}
+      title={tr('공개 코스에서 골라 담기', 'Add a public course')}
       subtitle={tr(
         `“${plan.title}”에 장소만 담아요 · 새 일정이 생기지 않아요.`,
         `Places go into “${plan.title}” · no new plan is created.`,

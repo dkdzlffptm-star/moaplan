@@ -38,7 +38,7 @@ import {
 type CategoryFilter = 'all' | TemplateCategory;
 type DurationFilter = 'all' | 'day' | '1n2' | '2n3';
 type BudgetFilter = 'all' | 'low' | 'mid' | 'high';
-type SortKey = 'popular' | 'latest' | 'cheap' | 'short';
+type SortKey = 'latest' | 'cheap' | 'short';
 
 const CATEGORY_FILTERS: { value: CategoryFilter; ko: string; en: string; Icon: typeof Compass }[] = [
   { value: 'all', ko: '전체', en: 'All', Icon: Sparkles },
@@ -63,8 +63,8 @@ const BUDGET_FILTERS: { value: BudgetFilter; ko: string; en: string }[] = [
   { value: 'high', ko: '30만원+', en: '₩300k+' },
 ];
 
+// '인기순'은 두지 않는다 — 실제 집계가 없는 코스에 순위를 매기면 사실이 아닌 신호가 된다(v23.25).
 const SORTS: { value: SortKey; ko: string; en: string }[] = [
-  { value: 'popular', ko: '인기순', en: 'Popular' },
   { value: 'latest', ko: '최신순', en: 'Newest' },
   { value: 'cheap', ko: '비용 낮은 순', en: 'Lowest cost' },
   { value: 'short', ko: '일정 짧은 순', en: 'Shortest' },
@@ -154,7 +154,7 @@ export function ExploreScreen({ onBack }: { onBack: () => void }) {
   const [minWonInput, setMinWonInput] = useState<number | null>(null);
   const [maxWonInput, setMaxWonInput] = useState<number | null>(null);
   const [rangeOpen, setRangeOpen] = useState(false);
-  const [sort, setSort] = useState<SortKey>('popular');
+  const [sort, setSort] = useState<SortKey>('latest');
   /** 신고·작성자 숨기기 (서버 신고 테이블 연결 전에는 이 기기에서 숨긴다) */
   const [safetyTarget, setSafetyTarget] = useState<PublicTemplate | null>(null);
   const [reportReason, setReportReason] = useState('부적절한 내용');
@@ -242,12 +242,12 @@ export function ExploreScreen({ onBack }: { onBack: () => void }) {
     });
     const sorted = [...rows];
     sorted.sort((a, b) => {
-      if (sort === 'popular') return (b.clones || 0) - (a.clones || 0);
       if (sort === 'cheap') return estimateCost(a) - estimateCost(b);
       if (sort === 'short') {
+        // 기간이 같으면 최신 코스를 먼저 — 퍼가기 수(사용자 집계)는 정렬 근거로 쓰지 않는다.
         return (
           dayCount(a.plan.start_date, a.plan.end_date) - dayCount(b.plan.start_date, b.plan.end_date) ||
-          (b.clones || 0) - (a.clones || 0)
+          new Date(b.created_at ?? b.plan.created_at ?? 0).getTime() - new Date(a.created_at ?? a.plan.created_at ?? 0).getTime()
         );
       }
       const at = new Date(a.created_at ?? a.plan.created_at ?? 0).getTime();
@@ -268,7 +268,7 @@ export function ExploreScreen({ onBack }: { onBack: () => void }) {
     setMinWonInput(null);
     setMaxWonInput(null);
     setRangeOpen(false);
-    setSort('popular');
+    setSort('latest');
   };
 
   /** 직접 입력한 범위를 적용한다. 최소>최대면 서로 바꿔 준다. */
@@ -336,7 +336,7 @@ export function ExploreScreen({ onBack }: { onBack: () => void }) {
           <div className="min-w-0">
             <h1 className="text-[18px] font-extrabold text-ink">{tr('공개 코스 템플릿 퍼가기', 'Copy a public course')}</h1>
             <p className="mt-0.5 text-[11px] text-ink-mute">
-              {tr('검색·분류·필터로 검증된 인기 코스를 찾아 1초 만에 내 일정으로', 'Find a proven course by search and filters, then copy it in one tap')}
+              {tr('검색·분류·필터로 마음에 드는 코스를 찾아 1초 만에 내 일정으로', 'Search, filter and copy a course you like in one tap')}
             </p>
           </div>
         </div>
@@ -624,15 +624,18 @@ export function ExploreScreen({ onBack }: { onBack: () => void }) {
               <div className="mb-1.5 flex items-center justify-between gap-2">
                 <div className="flex min-w-0 flex-wrap items-center gap-1.5">
                   <span className={`chip ${tpl.plan.kind === 'travel' ? 'bg-brand-50 text-brand' : 'bg-[#E8F7EF] text-[#0F8A4B]'}`}>
-                    {tpl.plan.kind === 'travel' ? tr('여행', 'Travel') : tr('일상', 'Everyday')}
+                    {tpl.plan.kind === 'travel' ? tr('여행', 'Travel') : tr('모임·당일', 'Meetup / day')}
                   </span>
                   <span className="chip bg-[#F4F0FF] text-[#6741D9]">{tr(meta.label, meta.en)}</span>
                   <span className="truncate text-[10.5px] text-ink-faint">by {tpl.author}</span>
                 </div>
                 <div className="flex shrink-0 items-center gap-1">
-                  <span className="text-[10.5px] font-bold text-brand">
-                    {tr('퍼가기 {n}회', '{n} copies', { n: tpl.clones })}
-                  </span>
+                  {/* 실제 퍼가기 집계가 있을 때만 보여 준다 — 내장 코스는 0이라 숫자가 뜨지 않는다. */}
+                  {tpl.clones > 0 && (
+                    <span className="text-[10.5px] font-bold text-brand">
+                      {tr('퍼가기 {n}회', '{n} copies', { n: tpl.clones })}
+                    </span>
+                  )}
                   <button
                     type="button"
                     onClick={() => {

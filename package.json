@@ -1,7 +1,7 @@
 {
   "name": "moaplan",
   "private": true,
-  "version": "0.8.24",
+  "version": "0.8.25",
   "type": "module",
   "description": "모아플랜 - 일상과 여행 일정을 한곳에 모아 관리하는 모바일 퍼스트 플래너",
   "scripts": {
@@ -84,7 +84,10 @@
     "verify:v2323": "node scripts/v2323-ux-check.mjs",
     "verify:v2324:unit": "node_modules/.bin/esbuild scripts/v2324-unit-entry.ts --bundle --format=esm --platform=node --outfile=qa-results/v2324-unit.mjs --define:import.meta.env='{\"BASE_URL\":\"/\",\"PROD\":false,\"VITE_SUPABASE_URL\":\"\",\"VITE_SUPABASE_ANON_KEY\":\"\",\"VITE_GOOGLE_MAPS_API_KEY\":\"\",\"VITE_KAKAO_MAPS_API_KEY\":\"\",\"VITE_SOCIAL_LOGIN_ENABLED\":\"\"}' && node qa-results/v2324-unit.mjs qa-results/v2324-unit.json",
     "verify:v2324": "node scripts/v2324-ux-check.mjs",
-    "ux:v2324": "node scripts/v2324-ux-walk.mjs"
+    "ux:v2324": "node scripts/v2324-ux-walk.mjs",
+    "verify:v2325:unit": "node_modules/.bin/esbuild scripts/v2325-unit-entry.ts --bundle --format=esm --platform=node --outfile=qa-results/v2325-unit.mjs --define:import.meta.env='{\"BASE_URL\":\"/\",\"PROD\":false,\"VITE_SUPABASE_URL\":\"\",\"VITE_SUPABASE_ANON_KEY\":\"\",\"VITE_GOOGLE_MAPS_API_KEY\":\"\",\"VITE_KAKAO_MAPS_API_KEY\":\"\",\"VITE_SOCIAL_LOGIN_ENABLED\":\"\"}' && node qa-results/v2325-unit.mjs qa-results/v2325-unit.json",
+    "verify:v2325": "node scripts/v2325-check.mjs",
+    "verify:v2325:live": "node scripts/v2325-live-check.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.6.3",

@@ -394,7 +394,7 @@ export function HomeScreen({
               className="inline-flex items-center gap-0.5 rounded-full bg-brand-50 px-2 py-[3px] text-[9.5px] font-extrabold tracking-wider text-brand"
               aria-label={t('home.proLabel')}
             >
-              <Crown size={9} strokeWidth={2.6} /> {pro ? t('home.proUsing') : tr('여행 패스', 'Travel Pass')}
+              <Crown size={9} strokeWidth={2.6} /> {pro ? t('home.proUsing') : tr('팀 패스', 'Team Pass')}
             </button>
           </div>
           <button
@@ -438,7 +438,7 @@ export function HomeScreen({
                     <p className="mt-0.5 truncate text-[11px] text-ink-mute">{formatRange(invite.start_date, invite.end_date)}</p>
                     <p className="mt-1 truncate text-[10.5px] font-semibold text-brand">
                       {invite.inviter_name}
-                      {invite.inviter_handle ? <span className="font-bold"> @{invite.inviter_handle}</span> : null}
+                      {/* 닉네임만 보여 준다 — @아이디는 내부 식별자라 화면에 노출하지 않는다(v23.25). */}
                       {tr('님이 초대했어요', ' invited you')}
                     </p>
                   </div>

@@ -107,6 +107,7 @@ try {
   await ctx.addInitScript(() => {
     try {
       localStorage.setItem('moaplan:tour:optout', '1');
+      localStorage.setItem('moaplan.profile.skip', '1');
     } catch {
       /* ignore */
     }

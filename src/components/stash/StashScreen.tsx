@@ -43,10 +43,17 @@ export function StashScreen({
   onBack,
   user,
   inviteSlug,
+  addToPlanId,
+  addToDay,
+  onAddedToPlan,
 }: {
   onBack: () => void;
   user: AppUser;
   inviteSlug?: string;
+  /** 일정 화면에서 '보관함에서 담기'로 들어옴 — 고른 장소를 이 일정에 담는다(v23.25) */
+  addToPlanId?: string;
+  addToDay?: number;
+  onAddedToPlan?: (planId: string) => void;
 }) {
   const tr = useTranslate();
   const toast = useToast();
@@ -336,6 +343,43 @@ export function StashScreen({
     }
   };
 
+  /** 일정 화면에서 들어온 경우 — 고른 보관함 장소를 그 일정의 Day에 바로 담는다. */
+  const addSelectedToPlan = async () => {
+    if (!addToPlanId || selected.length === 0) return;
+    const chosen = stashes.filter((s) => selected.includes(s.id));
+    setCreating(true);
+    try {
+      const day = addToDay ?? 1;
+      for (const s of chosen) {
+        await db.addItem(addToPlanId, {
+          day_index: day,
+          // 시간은 미정으로 — 순서·시간은 일정 화면에서 정한다.
+          time: '',
+          title: s.name,
+          category: s.category,
+          memo: `[${s.source}] ${s.memo}`,
+          cost: s.cost,
+          is_custom_place: !(typeof s.lat === 'number' && typeof s.lng === 'number'),
+          lat: s.lat ?? null,
+          lng: s.lng ?? null,
+        });
+      }
+      setSelected([]);
+      toast.show(
+        tr(
+          `${chosen.length}곳을 Day ${day} 맨 뒤에 담았어요 · 시간은 일정에서 정해요.`,
+          `Added ${chosen.length} place(s) to the end of Day ${day} — set times in the plan.`,
+        ),
+        'success',
+      );
+      onAddedToPlan?.(addToPlanId);
+    } catch (error) {
+      toast.show(error instanceof Error ? error.message : tr('일정에 담지 못했어요.', "Couldn't add to the plan."), 'error');
+    } finally {
+      setCreating(false);
+    }
+  };
+
   /** 일정 → 보관함 '코스 퍼가기' — 고른 일정의 장소를 지금 보드에 담는다. */
   const openImport = async () => {
     setImportOpen(true);
@@ -568,16 +612,31 @@ export function StashScreen({
 
         {selected.length > 0 ? (
           <div className="space-y-2 rounded-2xl border border-brand-200 bg-brand-50 p-3">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-1.5">
               <span className="text-[12px] font-bold text-brand">{tr('{n}개 장소 선택됨', '{n} places selected', { n: selected.length })}</span>
-              <button
-                type="button"
-                disabled={creating}
-                onClick={buildCourse}
-                className="rounded-xl bg-brand px-3 py-1.5 text-[11.5px] font-bold text-white disabled:opacity-50"
-              >
-                {creating ? tr('만드는 중…', 'Building…') : tr('선택한 곳으로 코스 만들기 →', 'Build a course →')}
-              </button>
+              <div className="flex items-center gap-1.5">
+                {addToPlanId && (
+                  <button
+                    type="button"
+                    disabled={creating}
+                    onClick={() => void addSelectedToPlan()}
+                    className="rounded-xl bg-brand px-3 py-1.5 text-[11.5px] font-bold text-white disabled:opacity-50"
+                    data-testid="stash-add-to-plan"
+                  >
+                    {creating ? tr('담는 중…', 'Adding…') : tr('이 일정에 담기 →', 'Add to this plan →')}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  disabled={creating}
+                  onClick={buildCourse}
+                  className={`rounded-xl px-3 py-1.5 text-[11.5px] font-bold disabled:opacity-50 ${
+                    addToPlanId ? 'bg-white text-brand ring-1 ring-brand/30' : 'bg-brand text-white'
+                  }`}
+                >
+                  {creating ? tr('만드는 중…', 'Building…') : tr('선택한 곳으로 코스 만들기 →', 'Build a course →')}
+                </button>
+              </div>
             </div>
             <div className="flex items-center gap-1.5">
               {boards.length > 1 && (
@@ -759,7 +818,7 @@ export function StashScreen({
             );
           })}
           <p className="px-1 text-[10.5px] leading-relaxed text-ink-faint">
-            {tr('공개 코스는 하단 ‘코스 둘러보기’ 탭에서 통째로 내 일정으로 가져올 수 있어요.', 'For public courses, use the Explore tab to copy a whole course into your plans.')}
+            {tr('일정 화면의 ‘보관함에서 담기’로 후보 장소를 바로 꺼내 쓸 수 있어요.', 'Use “Add from stash” on a plan to pull saved places straight in.')}
           </p>
         </div>
       </Sheet>

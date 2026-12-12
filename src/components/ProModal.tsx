@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { CalendarClock, Check, Crown, RefreshCw, Sparkles, X } from 'lucide-react';
 import { Modal } from './ui/Modal';
 import { useToast } from './ui/Toast';
-import { currentEntitlement, getProInfo, PRO_PASS_DAYS, PRO_TRIAL_DAYS, restoreEntitlement, setPro, startPass, startTrial, usePro } from '../lib/pro';
+import { currentEntitlement, getProInfo, PRO_PASS_DAYS, PRO_TRIAL_DAYS, restoreEntitlement, setPro, startPass, usePro } from '../lib/pro';
 import { db } from '../services/db';
 import { useTranslate } from '../lib/i18n';
 import { formatShort, localISODate } from '../lib/date';
@@ -18,95 +18,77 @@ interface PlanOption {
   renew: { ko: string; en: string };
 }
 
+// 팀 패스 혜택은 '여행 당일 실행·정산'에 필요한 것만 적는다(v23.25).
 const PASS_FEATURES: { ko: string; en: string }[] = [
-  { ko: '오프라인 팩 — 비행기·지하철에서도 일정·숙소 비번·동선 열람', en: 'Offline pack — plans, lodging passwords and routes even in the air or underground' },
-  { ko: '다통화 정산 리포트 — 엑셀 CSV · PDF/인쇄', en: 'Multi-currency settlement report — CSV, PDF and print' },
-  { ko: '포토북 — 무제한 · 고화질(1,920px) · 앨범 PDF/ZIP', en: 'Photo book — unlimited, HD (1,920px), album PDF/ZIP' },
+  { ko: 'AI 10초 코스 무제한 — 일정을 통째로 다시 짜도 횟수 제한 없음', en: 'Unlimited AI courses — rebuild the plan as often as you like' },
+  { ko: '영수증 AI 스캔 무제한 — 일정당 3장 한도 없이', en: 'Unlimited receipt scans — no 3-per-plan cap' },
+  { ko: '카톡 복사용 송금 요약표 · 다통화 정산 리포트(CSV · PDF/인쇄)', en: 'KakaoTalk-ready transfer summary · multi-currency report (CSV, PDF, print)' },
+  { ko: '오프라인 팩 — 비행기·지하철에서도 일정·숙소 비번·동선 열람', en: 'Offline pack — plans, lodging passwords and routes even offline' },
 ];
 
 const OPTIONS: PlanOption[] = [
   {
-    id: 'travel',
-    name: { ko: '여행 패스', en: 'Travel Pass' },
-    price: { ko: '4,900원', en: '₩4,900' },
-    period: { ko: '1회 결제 · 30일', en: 'One payment · 30 days' },
-    hint: { ko: '이번 여행 한 번이면 충분해요 · 자동 갱신 없음', en: 'Enough for this one trip · no auto-renewal' },
+    id: 'team',
+    name: { ko: '팀 패스', en: 'Team Pass' },
+    price: { ko: '3,900원', en: '₩3,900' },
+    period: { ko: '일정 1건 · 30일', en: 'One plan · 30 days' },
+    hint: {
+      ko: '총무 1명이 결제하면 이 일정의 일행 최대 10명이 모두 해제돼요 · 자동 갱신 없음',
+      en: 'One treasurer pays and up to 10 people on this plan are unlocked · no auto-renewal',
+    },
     features: PASS_FEATURES,
     highlight: true,
     renew: { ko: '해지할 것도 없어요', en: 'Nothing to cancel' },
   },
-  {
-    id: 'monthly',
-    name: { ko: 'Pro 월간 구독', en: 'Pro monthly' },
-    price: { ko: '3,900원', en: '₩3,900' },
-    period: { ko: '매월 자동 갱신', en: 'Renews monthly' },
-    hint: { ko: '여행이 잦다면 · 7일 무료 체험', en: 'If you travel often · 7-day free trial' },
-    features: [
-      { ko: '여행 패스의 모든 혜택', en: 'Everything in Travel Pass' },
-      { ko: '여행이 끝나도 매달 이어서', en: 'Keeps going every month' },
-    ],
-    renew: { ko: '언제든 해지', en: 'Cancel anytime' },
-  },
-  {
-    id: 'yearly',
-    name: { ko: 'Pro 연간 구독', en: 'Pro yearly' },
-    price: { ko: '29,000원', en: '₩29,000' },
-    period: { ko: '매년 자동 갱신', en: 'Renews yearly' },
-    hint: { ko: '월 2,416원 · 38% 절약 · 7일 무료 체험', en: '₩2,416 a month · save 38% · 7-day free trial' },
-    features: [
-      { ko: '월간 Pro의 모든 혜택', en: 'Everything in Pro monthly' },
-      { ko: '연 1회 여행 패스 포함', en: 'One Travel Pass a year included' },
-      { ko: '신규 기능 우선 공개', en: 'New features first' },
-    ],
-    renew: { ko: '언제든 해지', en: 'Cancel anytime' },
-  },
 ];
 
 /**
- * 실제 무료/여행 패스 차이만 적는다.
+ * 실제 무료/팀 패스 차이만 적는다.
  * 무료로 되는 기능(실시간 공동편집·AI 코스·N빵·영수증 스캔·포토북 30장·기사님 화면)을
  * 유료 혜택처럼 쓰지 않고, '여행 중 편의'만 패스에 둔다.
  */
-const COMPARE: { label: { ko: string; en: string }; free: { ko: string; en: string }; pro: { ko: string; en: string } }[] = [
-  { label: { ko: '일정·지도·실시간 공동편집·AI 10초 코스·N빵·여행 모드', en: 'Plans, maps, live co-editing, AI course, splitting, travel mode' }, free: { ko: '무료', en: 'Free' }, pro: { ko: '무료 포함', en: 'Included' } },
-  { label: { ko: '영수증 스캔·기사님 화면·포토북 30장', en: 'Receipt scan, driver view, 30 photos per plan' }, free: { ko: '무료', en: 'Free' }, pro: { ko: '무료 포함', en: 'Included' } },
-  { label: { ko: '오프라인 팩', en: 'Offline pack' }, free: { ko: '미리보기', en: 'Preview' }, pro: { ko: '저장 · HTML 열람', en: 'Save · HTML view' } },
-  { label: { ko: '다통화 정산 리포트', en: 'Multi-currency settlement report' }, free: { ko: '미리보기', en: 'Preview' }, pro: { ko: '엑셀 CSV · PDF', en: 'CSV · PDF' } },
-  { label: { ko: '포토북 한도·화질', en: 'Photo book limit and quality' }, free: { ko: '일정당 30장 · 1,080px', en: '30 per plan · 1,080px' }, pro: { ko: '무제한 · 1,920px', en: 'Unlimited · 1,920px' } },
-  { label: { ko: '포토북 앨범 내보내기', en: 'Photo book album export' }, free: { ko: '—', en: '—' }, pro: { ko: 'PDF · ZIP', en: 'PDF · ZIP' } },
-  { label: { ko: '일정표 요약 PDF · 텍스트 복사', en: 'Summary PDF and text copy' }, free: { ko: '무료', en: 'Free' }, pro: { ko: '무료 포함', en: 'Included' } },
+const COMPARE: {
+  label: { ko: string; en: string };
+  free: { ko: string; en: string };
+  pro: { ko: string; en: string };
+}[] = [
+  { label: { ko: '일정·공동편집·지도·도착 현황', en: 'Plans, co-editing, maps, live status' }, free: { ko: '무제한', en: 'Unlimited' }, pro: { ko: '무제한', en: 'Unlimited' } },
+  { label: { ko: '수동 N빵 정산', en: 'Manual bill splitting' }, free: { ko: '무제한', en: 'Unlimited' }, pro: { ko: '무제한', en: 'Unlimited' } },
+  { label: { ko: 'AI 10초 코스', en: 'AI course' }, free: { ko: '계정당 2회', en: '2 per account' }, pro: { ko: '무제한', en: 'Unlimited' } },
+  { label: { ko: '영수증 AI 스캔', en: 'Receipt scan' }, free: { ko: '일정당 3장', en: '3 per plan' }, pro: { ko: '무제한', en: 'Unlimited' } },
+  { label: { ko: '카톡용 송금 요약표 · 정산 리포트', en: 'Transfer summary · settlement report' }, free: { ko: '미리보기', en: 'Preview' }, pro: { ko: 'CSV · PDF · 복사', en: 'CSV · PDF · copy' } },
+  { label: { ko: '오프라인 팩', en: 'Offline pack' }, free: { ko: '미리보기', en: 'Preview' }, pro: { ko: '저장 · 열람', en: 'Save · view' } },
 ];
 
 export function ProModal({ open, onClose, headline }: { open: boolean; onClose: () => void; headline?: string }) {
-  const [selected, setSelected] = useState('travel');
+  const [selected, setSelected] = useState('team');
   const toast = useToast();
   const tr = useTranslate();
   const pro = usePro();
   const info = getProInfo();
-  const chosen = OPTIONS.find((o) => o.id === selected) ?? OPTIONS[0];
 
   return (
-    <Modal open={open} onClose={onClose} label={tr('모아플랜 여행 패스 요금제', 'MoaPlan Travel Pass pricing')}>
+    <Modal open={open} onClose={onClose} label={tr('모아플랜 팀 패스 요금제', 'MoaPlan Team Pass pricing')}>
       <div className="flex items-start justify-between">
         <div>
           <div className="mb-2 flex flex-wrap items-center gap-1.5">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#3186FF] to-[#7B61FF] px-2.5 py-1 text-[11px] font-extrabold tracking-wide text-white">
-              <Crown size={12} /> MOAPLAN TRAVEL PASS
+              <Crown size={12} /> MOAPLAN TEAM PASS
             </span>
             <span className="rounded-full bg-[#FFF3D6] px-2 py-1 text-[10px] font-bold text-[#B3760A]">
-              {tr('베타 체험 · 결제 없음', 'Beta trial · no charge')}
+              {tr('베타 · 결제 없이 체험', 'Beta · try without paying')}
             </span>
           </div>
           <h2 className="pr-8 text-[20px] font-extrabold leading-snug tracking-tight text-ink">
             {headline ??
               (pro
-                ? tr('여행 패스 혜택을 쓰고 있어요', 'Your Travel Pass benefits are on')
-                : tr('이번 여행 한 번, 4,900원으로 끝내세요', 'One trip, one ₩4,900 pass'))}
+                ? tr('팀 패스 혜택을 쓰고 있어요', 'Your Team Pass benefits are on')
+                : tr('이 일정 하나, 3,900원으로 팀 전체 해제', 'One plan, ₩3,900 unlocks the whole team'))}
           </h2>
           <p className="mt-1.5 text-[12.5px] leading-relaxed text-ink-mute">
             {tr(
-              '일정·지도·공유·N빵·AI 10초 코스·영수증 스캔은 계속 무료예요. 여행 패스는 인터넷이 끊겼을 때를 위한 오프라인 팩과, 총무가 바로 쓰는 다통화 정산 리포트를 더해요.',
-              'Plans, maps, sharing, splitting, AI courses and receipt scan stay free. Travel Pass adds an offline pack for when the signal drops and a multi-currency settlement report for the treasurer.',
+              '일정·공동편집·지도·도착 현황·수동 N빵은 계속 무제한 무료예요. AI 10초 코스(계정당 2회)와 영수증 스캔(일정당 3장)만 무료 한도가 있고, 팀 패스는 그 한도를 없애고 정산 리포트·오프라인 팩을 더해요.',
+              'Plans, co-editing, maps, live status and manual splitting stay free and unlimited. AI courses (2 per account) and receipt scans (3 per plan) have free caps; Team Pass removes them and adds reports and the offline pack.',
             )}
           </p>
         </div>
@@ -125,13 +107,13 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
           <p className="flex items-center gap-1.5 text-[13.5px] font-extrabold text-brand-700" data-testid="pro-active-title">
             <Crown size={14} />{' '}
             {info.kind === 'pass'
-              ? tr('여행 패스 사용 중', 'Travel Pass active')
-              : tr('베타 여행 패스 체험 중', 'Travel Pass beta trial active')}
+              ? tr('팀 패스 사용 중', 'Team Pass active')
+              : tr('베타 팀 패스 체험 중', 'Team Pass beta trial active')}
           </p>
           <p className="mt-1 text-[11.5px] leading-relaxed text-ink-soft">
             {tr(
-              '결제 없이 체험 중이에요. 오프라인 팩 저장, 다통화 정산 리포트(CSV·PDF), 포토북 무제한·고화질을 쓸 수 있어요.',
-              'No payment is being taken. Offline packs, settlement reports (CSV/PDF) and unlimited HD photo books are unlocked.',
+              '결제 없이 체험 중이에요. AI 코스·영수증 스캔 무제한, 정산 리포트(CSV·PDF), 오프라인 팩을 쓸 수 있어요.',
+              'No payment is being taken. Unlimited AI courses and receipt scans, settlement reports (CSV/PDF) and the offline pack are unlocked.',
             )}
           </p>
           <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[10.5px] font-semibold text-ink-mute">
@@ -213,7 +195,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
         <div className="grid grid-cols-[1.25fr_1fr_1fr] bg-[#F7F8FA] px-3 py-2 text-[10.5px] font-bold text-ink-mute">
           <span>{tr('혜택', 'Benefit')}</span>
           <span className="text-center">{tr('무료', 'Free')}</span>
-          <span className="text-center text-brand">{tr('여행 패스', 'Travel Pass')}</span>
+          <span className="text-center text-brand">{tr('팀 패스', 'Team Pass')}</span>
         </div>
         {COMPARE.map((row, idx) => (
           <div
@@ -230,8 +212,10 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
       </section>
 
       <div className="mt-2 rounded-xl bg-[#FFF9EC] p-2.5 text-[10.5px] leading-relaxed text-[#7A5A12]">
-        <p>· {tr('여행 패스는 4,900원 1회 결제로 30일 동안 쓰고 자동 갱신되지 않아요.', 'Travel Pass is a one-off ₩4,900 for 30 days and never auto-renews.')}</p>
-        <p>· {tr('표시 가격은 정식 출시 예정가이며 VAT가 포함된 금액이에요. 월간·연간만 자동 갱신돼요.', 'Prices are the planned launch prices with VAT included. Only monthly and yearly renew automatically.')}</p>
+        <p>· {tr('팀 패스는 일정 1건에 3,900원, 30일이며 자동 갱신되지 않아요.', 'Team Pass is ₩3,900 for one plan for 30 days, and never auto-renews.')}</p>
+        <p>· {tr('총무 1명이 결제하면 그 일정의 일행 최대 10명이 모두 해제돼요.', 'One treasurer pays and up to 10 people on that plan are all unlocked.')}</p>
+        <p>· {tr('베타에서는 지금 쓰는 기기에서 켜져요. 정식 결제가 붙으면 일정 단위로 일행 전체에 적용됩니다.', 'In the beta the pass turns on for this device; once billing ships it applies to the whole plan.')}</p>
+        <p>· {tr('표시 가격은 정식 출시 예정가이며 VAT가 포함된 금액이에요.', 'Prices are the planned launch prices with VAT included.')}</p>
         <p>· {tr('결제·해지·환불은 Google Play에서 처리되며, 청약철회는 결제 후 7일 이내에 요청할 수 있어요.', 'Payment, cancellation and refunds are handled by Google Play; you can withdraw within 7 days of purchase.')}</p>
         <p>· {tr('패스가 끝나도 이미 저장한 오프라인 팩은 계속 열려요. 새로 저장·내보내기만 패스가 필요해요.', 'Saved offline packs keep opening after the pass ends; only new saves and exports need a pass.')}</p>
         <p>· {tr('지금은 베타 버전이라 버튼을 눌러도 실제 결제 없이 30일 패스가 켜져요(정식 출시 후 Google Play 결제).', 'This is the beta: the button turns on a 30-day pass with no payment (Google Play billing at launch).')}</p>
@@ -248,15 +232,14 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
             type="button"
             className="btn-primary"
             onClick={() => {
-              if (chosen.id === 'travel') startPass();
-              else startTrial();
+              startPass();
               const next = getProInfo();
               const ent = currentEntitlement();
               if (ent) void db.setProUntil(ent.until, ent.kind);
               toast.show(
                 tr(
-                  `${chosen.id === 'travel' ? `여행 패스 ${PRO_PASS_DAYS}일` : `베타 체험 ${PRO_TRIAL_DAYS}일`}을 켰어요. ${next.until ? formatShort(localISODate(next.until)) + '까지' : ''} 오프라인 팩·정산 리포트·포토북 무제한을 써 볼 수 있어요.`,
-                  `${chosen.id === 'travel' ? `${PRO_PASS_DAYS}-day Travel Pass` : `${PRO_TRIAL_DAYS}-day beta trial`} on until ${next.until ? formatShort(localISODate(next.until)) : 'it ends'}.`,
+                  `팀 패스 ${PRO_PASS_DAYS}일을 켰어요. ${next.until ? formatShort(localISODate(next.until)) + '까지' : ''} AI 코스·영수증 스캔 무제한과 정산 리포트를 써 볼 수 있어요.`,
+                  `${PRO_PASS_DAYS}-day Team Pass is on until ${next.until ? formatShort(localISODate(next.until)) : 'it ends'}.`,
                 ),
                 'success',
               );
@@ -265,9 +248,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
             data-testid="pro-trial-start"
           >
             <Sparkles size={17} />{' '}
-            {chosen.id === 'travel'
-              ? tr('여행 패스 30일 켜기 (베타 · 결제 없음)', 'Start 30-day pass (beta, no charge)')
-              : tr('베타 체험 켜기 (결제 없음)', 'Start beta trial (no charge)')}
+            {tr('팀 패스 30일 켜기 (베타 · 결제 없음)', 'Start 30-day Team Pass (beta, no charge)')}
           </button>
         )}
         <div className="mt-2 flex items-center justify-between gap-2">
@@ -279,8 +260,8 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
                 const restored = restoreEntitlement(me?.pro_until ?? null, me?.pro_kind ?? null);
                 toast.show(
                   restored
-                    ? tr('계정에 저장된 여행 패스를 이 기기에 복원했어요.', 'Restored the Travel Pass saved on your account.')
-                    : tr('복원할 여행 패스가 없어요. 이 계정에 저장된 권한이 없습니다.', 'Nothing to restore for this account.'),
+                    ? tr('계정에 저장된 팀 패스를 이 기기에 복원했어요.', 'Restored the Team Pass saved on your account.')
+                    : tr('복원할 팀 패스가 없어요. 이 계정에 저장된 권한이 없습니다.', 'Nothing to restore for this account.'),
                   restored ? 'success' : 'error',
                 );
               } catch {

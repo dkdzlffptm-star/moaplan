@@ -9,6 +9,9 @@ import { CATEGORY_META, type GeneratedPlan, type Plan, type PlanItem, type PlanK
 import { addDays, dayCount as daySpan, todayISO } from '../lib/date';
 import { analyzeItemTitle, resolveItemPlaces } from '../lib/itemPlaceResolve';
 import { addMinutes, won, wonCompact } from '../lib/format';
+import { AI_FREE_TRIES, aiTriesUsed, recordAiTry } from '../lib/freeLimits';
+import { usePro } from '../lib/pro';
+import { ProModal } from './ProModal';
 import { categoryLabel, useTranslate } from '../lib/i18n';
 
 /** 한 줄 요청 예시 — 화면 언어에 맞춰 보여 준다. */
@@ -68,6 +71,11 @@ export function AiPlanModal({
 }) {
   const toast = useToast();
   const tr = useTranslate();
+  const pro = usePro();
+  /** 무료 AI 코스 한도(계정당 2회) — 기기 기준으로 세고, 팀 패스면 세지 않는다. */
+  const [userId, setUserId] = useState('');
+  const [paywallOpen, setPaywallOpen] = useState(false);
+  const [aiUsed, setAiUsed] = useState(0);
   const targetDays = targetPlan ? daySpan(targetPlan.start_date, targetPlan.end_date) : 0;
   const [tab, setTab] = useState<'line' | 'chat'>('line');
   const [text, setText] = useState('');
@@ -113,6 +121,15 @@ export function AiPlanModal({
     locateAbort.current = null;
     setSelectedKeys(new Set());
   }, [open, targetPlan?.kind, targetDays]);
+
+  useEffect(() => {
+    if (!open) return;
+    void db.getUser().then((me) => {
+      const id = me?.id ?? 'anon';
+      setUserId(id);
+      setAiUsed(aiTriesUsed(id));
+    }).catch(() => undefined);
+  }, [open, pro]);
 
   useEffect(() => {
     if (!loading) return;
@@ -232,7 +249,13 @@ export function AiPlanModal({
     }
   };
 
+  const aiLimitReached = !pro && aiUsed >= AI_FREE_TRIES;
+
   const run = async () => {
+    if (aiLimitReached) {
+      setPaywallOpen(true);
+      return;
+    }
     const input = text.trim();
     if (input.length < 4) {
       toast.show(tr('하고 싶은 일정을 조금 더 자세히 적어 주세요.', 'Describe the plan a little more.'), 'error');
@@ -249,6 +272,7 @@ export function AiPlanModal({
     }
     try {
       const generated = await generatePlan({ mode: tab, text: input, kind, days });
+      if (!pro) setAiUsed(recordAiTry(userId));
       setResult(generated);
       // Gemini를 못 쓴 이유가 있으면 조용히 넘기지 않는다(오프라인·한도·서버 오류).
       if (generated.fallback_reason === 'offline') {
@@ -494,9 +518,37 @@ export function AiPlanModal({
           </div>
           )
         ) : (
-          <button type="button" className="btn-primary" disabled={loading} onClick={run}>
+          <>
+          <button type="button" className="btn-primary" disabled={loading} onClick={run} data-testid="ai-run">
             {loading ? tr('코스 생성 중…', 'Building the course…') : <><Wand2 size={17} /> {tr('AI 10초 코스 만들기', 'Make an AI course')}</>}
           </button>
+          {!pro && (
+            <p className="mt-1.5 flex items-center justify-between gap-2 text-[10.5px] font-semibold text-ink-mute" data-testid="ai-free-limit">
+              <span>
+                {tr(
+                  `무료 AI 코스 ${Math.min(aiUsed, AI_FREE_TRIES)}/${AI_FREE_TRIES}회 사용 · 팀 패스는 무제한`,
+                  `Free AI courses ${Math.min(aiUsed, AI_FREE_TRIES)}/${AI_FREE_TRIES} used · unlimited with Team Pass`,
+                )}
+              </span>
+              <button
+                type="button"
+                onClick={() => setPaywallOpen(true)}
+                className="shrink-0 rounded-lg bg-[#FFF3D6] px-2 py-1 text-[10.5px] font-bold text-[#8A5A12]"
+                data-testid="ai-limit-paywall"
+              >
+                {tr('팀 패스 보기', 'Team Pass')}
+              </button>
+            </p>
+          )}
+          {aiLimitReached && (
+            <p className="mt-1.5 rounded-xl bg-[#FFF9EC] px-3 py-2 text-[11px] font-semibold leading-relaxed text-[#7A5A12]" data-testid="ai-limit-reached">
+              {tr(
+                '무료 AI 코스 2회를 다 썼어요. 팀 패스를 켜면 이 일정에서 횟수 제한 없이 다시 짤 수 있어요.',
+                'You used both free AI courses. With Team Pass you can rebuild this plan as often as you like.',
+              )}
+            </p>
+          )}
+          </>
         )
       }
     >
@@ -777,6 +829,11 @@ export function AiPlanModal({
         </button>
       </div>
     )}
+    <ProModal
+      open={paywallOpen}
+      onClose={() => setPaywallOpen(false)}
+      headline={tr('이 일정에서 AI 코스를 횟수 제한 없이', 'AI courses without a cap on this plan')}
+    />
     </>
   );
 }

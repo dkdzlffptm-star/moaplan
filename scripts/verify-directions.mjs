@@ -78,6 +78,8 @@ async function openApp() {
     try {
       window.localStorage.setItem('moaplan:tour:optout', '1');
       window.localStorage.setItem('moaplan.map.choice.v1', 'basic');
+      // v23.25: 협업 첫 동작의 닉네임 한 칸 시트는 v2325 검사에서 본다.
+      window.localStorage.setItem('moaplan.profile.skip', '1');
     } catch {
       /* ignore */
     }

@@ -66,12 +66,25 @@ export function ChecklistTab({
 }) {
   const toast = useToast();
   const tr = useTranslate();
+  /** 여행 모드 — 준비물 예시·추천 묶음·예보 문구를 여행/일상으로 나눈다(v23.25). */
+  const travel = Boolean(plan.travel_mode);
   const [text, setText] = useState('');
   const [assignee, setAssignee] = useState('공통');
   const [members, setMembers] = useState<Member[]>([]);
   const [saving, setSaving] = useState(false);
   /** 날씨 추천은 처음 열 때 목록이 비어 있으면 펼친 상태로 시작하고, 그 뒤로는 사람이 누른 대로만 바뀐다(담는 순간 자동으로 접혀 화면이 튀지 않게 — v23.24) */
   const [weatherOpen, setWeatherOpen] = useState(() => (plan.checklist ?? []).length === 0);
+  /**
+   * 추천 묶음 — 일상 일정(여행 모드 OFF)에는 여행 전용 '해외여행 기본팩'을 보여 주지 않는다.
+   * 여행 모드에서도 1박 이상이면 1박 묶음을 함께 둔다.
+   */
+  const tripDays = dayCount(plan.start_date, plan.end_date);
+  const packs = CHECKLIST_PACKS.filter((pack) => {
+    if (pack.id === 'overseas') return travel;
+    if (pack.id === 'stay') return tripDays > 1;
+    // 당일치기팩은 1일 일정에서만 — 여러 날 여행에는 1박 묶음이 맞다.
+    return tripDays <= 1;
+  });
   const list = plan.checklist ?? [];
   const done = list.filter((c) => c.done).length;
   const percent = list.length === 0 ? 0 : Math.round((done / list.length) * 100);
@@ -235,8 +248,12 @@ export function ChecklistTab({
           <p className="mt-0.5 text-[10.5px] font-semibold text-ink-mute" data-testid="checklist-weather-basis">
             {packing.location} ·{' '}
             {packing.basis === 'forecast'
-              ? tr('여행 기간 예보 기준', 'Based on the trip forecast')
-              : tr('현지 현재 날씨 기준 (예보 범위 밖)', 'Local weather now (beyond forecast)')}
+              ? travel
+                ? tr('여행 기간 예보 기준', 'Based on the trip forecast')
+                : tr('약속 날짜 예보 기준', "Based on that day's forecast")
+              : travel
+                ? tr('현지 현재 날씨 기준 (예보 범위 밖)', 'Local weather now (beyond forecast)')
+                : tr('지금 날씨 기준 (예보 범위 밖)', 'Current weather (beyond forecast)')}
           </p>
 
           {packing.groups.length === 0 ? (
@@ -310,7 +327,7 @@ export function ChecklistTab({
         </select>
         <input
           className="input flex-1"
-          placeholder="예) 여권, 상비약"
+          placeholder={travel ? tr('예) 여권, 상비약', 'e.g. Passport, medicines') : tr('예) 우산, 보조배터리', 'e.g. Umbrella, power bank')}
           value={text}
           maxLength={60}
           onChange={(e) => setText(e.target.value)}
@@ -341,7 +358,9 @@ export function ChecklistTab({
               {tr('챙길 것이 고민이면 아래 추천 묶음에서 골라 보세요', 'Tap a pack below to start your list')}
             </p>
             <p className="mt-0.5 text-[11.5px] leading-relaxed text-ink-mute">
-              {tr('여권·상비약처럼 빠뜨리기 쉬운 것부터 담아 드려요.', 'We add the easy-to-forget things first.')}
+              {travel
+                ? tr('여권·상비약처럼 빠뜨리기 쉬운 것부터 담아 드려요.', 'We add the easy-to-forget things first.')
+                : tr('우산·보조배터리처럼 빠뜨리기 쉬운 것부터 담아 드려요.', 'We add the easy-to-forget things first.')}
             </p>
           </div>
         )}
@@ -393,7 +412,7 @@ export function ChecklistTab({
           <span className="font-medium text-ink-faint">{tr('(중복은 건너뜀)', '(skips duplicates)')}</span>
         </p>
         <div className="no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1">
-          {CHECKLIST_PACKS.map((pack) => (
+          {packs.map((pack) => (
             <button
               key={pack.id}
               type="button"

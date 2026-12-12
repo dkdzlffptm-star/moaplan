@@ -253,84 +253,84 @@ export function buildTemplates(): PublicTemplate[] {
   const tplSeongsu = templatePlan('tpl_seongsu_rain', '비 오는 날 성수동 실내 데이트 5시간', 'daily', '성수동', 0, '성수러버', {
     category: 'date',
     region: '성수동',
-    clones: 142,
+    clones: 0,
     daysAgo: 5,
     tags: ['실내데이트', '성수동', '뚜벅이'],
   });
   const tplBusan = templatePlan('tpl_busan', '부산 해운대·광안리 1박 2일 뚜벅이 코스', 'travel', '부산', 1, '부산토박이', {
     category: 'domestic',
     region: '부산',
-    clones: 289,
+    clones: 0,
     daysAgo: 12,
     tags: ['부산1박2일', '오션뷰', '맛집위주'],
   });
   const tplTokyo = templatePlan('tpl_tokyo', '도쿄 시부야·시모키타자와 2박 3일 감성 투어', 'travel', '도쿄', 2, '도쿄산책자', {
     category: 'overseas',
     region: '도쿄',
-    clones: 315,
+    clones: 0,
     daysAgo: 3,
     tags: ['도쿄', '빈티지', '카페투어'],
   });
   const tplGangneung = templatePlan('tpl_gangneung', '강릉 커피거리·경포 2박 3일 느긋한 드라이브', 'travel', '강릉', 2, '강릉바다', {
     category: 'domestic',
     region: '강릉',
-    clones: 198,
+    clones: 0,
     daysAgo: 21,
     tags: ['강릉', '커피거리', '드라이브'],
   });
   const tplGyeongju = templatePlan('tpl_gyeongju', '경주 불국사·황리단길 당일치기', 'travel', '경주', 0, '경주산책', {
     category: 'domestic',
     region: '경주',
-    clones: 87,
+    clones: 0,
     daysAgo: 30,
     tags: ['경주', '당일치기', '한옥'],
   });
   const tplJeju = templatePlan('tpl_jeju3', '제주 서쪽·성산 2박 3일 렌터카 코스', 'travel', '제주', 2, '제주한달', {
     category: 'domestic',
     region: '제주',
-    clones: 341,
+    clones: 0,
     daysAgo: 8,
     tags: ['제주2박3일', '협재', '성산'],
   });
   const tplOsaka = templatePlan('tpl_osaka_food', '오사카 미식 1박 2일 먹방 코스', 'travel', '오사카', 1, '난바먹짱', {
     category: 'overseas',
     region: '오사카',
-    clones: 264,
+    clones: 0,
     daysAgo: 1,
     tags: ['오사카', '먹방', '1박2일'],
   });
   const tplDanang = templatePlan('tpl_danang', '다낭·호이안 2박 3일 휴양 & 야시장', 'travel', '다낭', 2, '다낭고수', {
     category: 'overseas',
     region: '다낭',
-    clones: 121,
+    clones: 0,
     daysAgo: 40,
     tags: ['다낭', '호이안', '리조트'],
   });
   const tplYeonnam = templatePlan('tpl_yeonnam_date', '연남동 책바·골목 카페 당일 데이트', 'daily', '연남동', 0, '연남책방', {
     category: 'date',
     region: '연남동',
-    clones: 76,
+    clones: 0,
     daysAgo: 2,
     tags: ['실내데이트', '연남동', '책바'],
   });
   const tplGwangjang = templatePlan('tpl_gwangjang', '광장시장 먹거리 완전정복 3시간', 'daily', '광장시장', 0, '야식대장', {
     category: 'food',
     region: '서울 종로',
-    clones: 154,
+    clones: 0,
     daysAgo: 6,
     tags: ['광장시장', '먹거리', '야식'],
   });
   const tplYangyang = templatePlan('tpl_yangyang', '양양 서피비치 서핑 1박 2일', 'travel', '양양', 1, '서핑버디', {
     category: 'nature',
     region: '양양',
-    clones: 93,
+    clones: 0,
     daysAgo: 15,
     tags: ['서핑', '양양', '오션뷰'],
   });
   const tplSokcho = templatePlan('tpl_sokcho', '속초 설악산·중앙시장 2박 3일 힐링', 'travel', '속초', 2, '설악산객', {
     category: 'nature',
     region: '속초',
-    clones: 64,
+    clones: 0,
     daysAgo: 45,
     tags: ['속초', '설악산', '온천'],
   });
@@ -339,7 +339,7 @@ export function buildTemplates(): PublicTemplate[] {
     {
       id: 'tpl_seongsu_rain',
       author: '성수러버',
-      clones: 142,
+      clones: 0,
       titleEn: 'Rainy-day Seongsu indoor date, 5 hours',
       regionEn: 'Seongsu',
       tagsEn: ['indoor date', 'Seongsu', 'walkable'],
@@ -357,7 +357,7 @@ export function buildTemplates(): PublicTemplate[] {
     {
       id: 'tpl_busan',
       author: '부산토박이',
-      clones: 289,
+      clones: 0,
       titleEn: 'Busan Haeundae & Gwangalli 2-day walkable course',
       regionEn: 'Busan',
       tagsEn: ['Busan 2 days', 'ocean view', 'food-focused'],
@@ -376,7 +376,7 @@ export function buildTemplates(): PublicTemplate[] {
     {
       id: 'tpl_tokyo',
       author: '도쿄산책자',
-      clones: 315,
+      clones: 0,
       titleEn: 'Tokyo Shibuya & Shimokitazawa 3-day mood tour',
       regionEn: 'Tokyo',
       tagsEn: ['Tokyo', 'vintage', 'cafe tour'],
@@ -396,7 +396,7 @@ export function buildTemplates(): PublicTemplate[] {
     {
       id: 'tpl_gangneung',
       author: '강릉바다',
-      clones: 198,
+      clones: 0,
       titleEn: 'Gangneung coffee street & Gyeongpo 3-day slow drive',
       regionEn: 'Gangneung',
       tagsEn: ['Gangneung', 'coffee street', 'drive'],
@@ -416,7 +416,7 @@ export function buildTemplates(): PublicTemplate[] {
     {
       id: 'tpl_gyeongju',
       author: '경주산책',
-      clones: 87,
+      clones: 0,
       titleEn: 'Gyeongju Bulguksa & Hwangnidan-gil day trip',
       regionEn: 'Gyeongju',
       tagsEn: ['Gyeongju', 'day trip', 'hanok'],
@@ -434,7 +434,7 @@ export function buildTemplates(): PublicTemplate[] {
     {
       id: 'tpl_jeju3',
       author: '제주한달',
-      clones: 341,
+      clones: 0,
       titleEn: 'Jeju west & Seongsan 3-day rental car course',
       regionEn: 'Jeju',
       tagsEn: ['Jeju 3 days', 'Hyeopjae', 'Seongsan'],
@@ -456,7 +456,7 @@ export function buildTemplates(): PublicTemplate[] {
     {
       id: 'tpl_osaka_food',
       author: '난바먹짱',
-      clones: 264,
+      clones: 0,
       titleEn: 'Osaka 2-day food crawl',
       regionEn: 'Osaka',
       tagsEn: ['Osaka', 'food crawl', '2 days'],
@@ -476,7 +476,7 @@ export function buildTemplates(): PublicTemplate[] {
     {
       id: 'tpl_danang',
       author: '다낭고수',
-      clones: 121,
+      clones: 0,
       titleEn: 'Da Nang & Hoi An 3-day resort & night market',
       regionEn: 'Da Nang',
       tagsEn: ['Da Nang', 'Hoi An', 'resort'],
@@ -496,7 +496,7 @@ export function buildTemplates(): PublicTemplate[] {
     {
       id: 'tpl_yeonnam_date',
       author: '연남책방',
-      clones: 76,
+      clones: 0,
       titleEn: 'Yeonnam-dong book bar & alley cafe day date',
       regionEn: 'Yeonnam-dong',
       tagsEn: ['indoor date', 'Yeonnam-dong', 'book bar'],
@@ -514,7 +514,7 @@ export function buildTemplates(): PublicTemplate[] {
     {
       id: 'tpl_gwangjang',
       author: '야식대장',
-      clones: 154,
+      clones: 0,
       titleEn: 'Gwangjang Market food conquest, 3 hours',
       regionEn: 'Seoul Jongno',
       tagsEn: ['Gwangjang Market', 'street food', 'late-night snack'],
@@ -532,7 +532,7 @@ export function buildTemplates(): PublicTemplate[] {
     {
       id: 'tpl_yangyang',
       author: '서핑버디',
-      clones: 93,
+      clones: 0,
       titleEn: 'Yangyang Surfyy Beach 2-day surf trip',
       regionEn: 'Yangyang',
       tagsEn: ['surfing', 'Yangyang', 'ocean view'],
@@ -551,7 +551,7 @@ export function buildTemplates(): PublicTemplate[] {
     {
       id: 'tpl_sokcho',
       author: '설악산객',
-      clones: 64,
+      clones: 0,
       titleEn: 'Sokcho Seoraksan & Jungang Market 3-day healing',
       regionEn: 'Sokcho',
       tagsEn: ['Sokcho', 'Seoraksan', 'hot spring'],

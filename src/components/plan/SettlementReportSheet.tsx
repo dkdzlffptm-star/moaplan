@@ -24,7 +24,7 @@ import {
 
 /**
  * 다통화 정산 리포트 시트.
- * 무료 사용자도 리포트 전체를 미리 볼 수 있고, 내보내기(CSV·PDF)에서만 여행 패스로 연결한다.
+ * 무료 사용자도 리포트 전체를 미리 볼 수 있고, 내보내기(CSV·PDF)에서만 팀 패스로 연결한다.
  */
 export function SettlementReportSheet({
   open,
@@ -102,7 +102,7 @@ export function SettlementReportSheet({
       ) : (
         <div className="space-y-2" data-testid="report-gate">
           <button type="button" className="btn-primary" onClick={onUpgrade} data-testid="report-upgrade">
-            <Crown size={16} /> {tr('여행 패스로 내보내기 (4,900원)', 'Export with Travel Pass (₩4,900)')}
+            <Crown size={16} /> {tr('팀 패스로 내보내기 (3,900원)', 'Export with Team Pass (₩3,900)')}
           </button>
           <div className="grid grid-cols-2 gap-2">
             <button
@@ -122,7 +122,7 @@ export function SettlementReportSheet({
             </button>
           </div>
           <p className="text-center text-[10px] leading-relaxed text-ink-faint">
-            {tr('미리보기는 무료예요. 내보내기만 여행 패스에 포함돼요 · 베타 기간에는 결제 없이 체험할 수 있어요.', 'Preview is free. Only export needs the pass · no payment during beta.')}
+            {tr('미리보기는 무료예요. 내보내기만 팀 패스에 포함돼요 · 베타 기간에는 결제 없이 체험할 수 있어요.', 'Preview is free. Only export needs the pass · no payment during beta.')}
           </p>
         </div>
       )}
@@ -146,7 +146,7 @@ export function SettlementReportSheet({
         <div className="rounded-2xl border border-brand-200 bg-brand-50/60 p-3.5">
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
-              <p className="text-[10.5px] font-extrabold tracking-wide text-brand">MOAPLAN · TRAVEL PASS</p>
+              <p className="text-[10.5px] font-extrabold tracking-wide text-brand">MOAPLAN · TEAM PASS</p>
               <h3 className="truncate text-[15px] font-extrabold text-ink">{report.title}</h3>
               <p className="mt-0.5 text-[10.5px] text-ink-mute">
                 {report.period}

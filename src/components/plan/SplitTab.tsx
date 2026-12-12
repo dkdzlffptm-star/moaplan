@@ -557,7 +557,7 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
         </div>
       </div>
 
-      {/* 여행 패스 훅 — 총무가 단톡방에 올릴 다통화 정산 리포트(무료는 전체 미리보기) */}
+      {/* 팀 패스 훅 — 총무가 단톡방에 올릴 다통화 정산 리포트(무료는 전체 미리보기) */}
       <button
         type="button"
         onClick={() => setReportOpen(true)}
@@ -739,7 +739,7 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
         pro={pro}
         settled={plan.split_settled ?? {}}
         onUpgrade={() => {
-          onOpenPaywall?.(tr('여행 패스로 정산 리포트를 내보내세요', 'Export the settlement report with Travel Pass'));
+          onOpenPaywall?.(tr('팀 패스로 정산 리포트를 내보내세요', 'Export the settlement report with Team Pass'));
         }}
       />
 

@@ -1,14 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
-  AtSign,
-  Check,
   CheckCircle2,
   ChevronLeft,
   Clock,
   Copy,
   Heart,
-  Loader2,
   LogIn,
   MapPin,
   Pencil,
@@ -77,8 +74,6 @@ export function ShareScreen({
   const [nickname, setNickname] = useState('');
   const [handle, setHandle] = useState('');
   const [nameOk, setNameOk] = useState<boolean | null>(null);
-  const [handleOk, setHandleOk] = useState<boolean | null>(null);
-  const [checking, setChecking] = useState(false);
   const [joinedName, setJoinedName] = useState<string | null>(null);
   const [joining, setJoining] = useState(false);
   /** 이미 이 일정의 참여자인지 (수락 후 true) */
@@ -154,36 +149,7 @@ export function ShareScreen({
     setHandle((prev) => prev || user.handle || suggestHandle(user.name));
   }, [user]);
 
-  // 아직 프로필이 없는 사람만 닉네임·아이디 중복을 미리 확인한다.
-  // (비로그인 방문자는 익명 세션이 아직 없어 서버가 'login required' 로 거절하므로 건너뛰고, 참여 버튼에서 검사한다.)
-  useEffect(() => {
-    if (user?.handle || !user) return;
-    const vName = nickname.trim();
-    const vHandle = handle.trim().replace(/^@+/, '').toLowerCase();
-    if (!vName || !/^[a-z0-9_]{3,20}$/.test(vHandle)) {
-      setNameOk(null);
-      setHandleOk(null);
-      return;
-    }
-    setChecking(true);
-    const timer = window.setTimeout(async () => {
-      try {
-        const result = await db.checkProfile(vName, vHandle);
-        setNameOk(result.name_ok);
-        setHandleOk(result.handle_ok);
-      } catch {
-        setNameOk(null);
-        setHandleOk(null);
-      } finally {
-        setChecking(false);
-      }
-    }, 400);
-    return () => {
-      window.clearTimeout(timer);
-      setChecking(false);
-    };
-  }, [user, user?.handle, nickname, handle]);
-
+  // 이름은 한 칸만 묻는다 — 중복 닉네임은 허용되고, 초대용 고유 키는 참여할 때 자동으로 만든다(v23.25).
   const days = plan ? dayCount(plan.start_date, plan.end_date) : 1;
   const dayItems = useMemo(
     () => items.filter((i) => i.day_index === day).sort(compareDayItems),
@@ -264,21 +230,11 @@ export function ShareScreen({
     }
     const hasProfile = Boolean(user?.handle) && !user?.needs_setup;
     let displayName = hasProfile && user ? user.name : nickname.trim();
-    const displayHandle = hasProfile && user?.handle ? user.handle : handle.trim().replace(/^@+/, '').toLowerCase();
+    // 표시는 닉네임만, 고유 키는 자동 생성 — 초대·검색 호환용으로만 쓴다.
+    const displayHandle = hasProfile && user?.handle ? user.handle : handle.trim().replace(/^@+/, '').toLowerCase() || suggestHandle(displayName || 'moa');
     if (!displayName) {
       toast.show(tr('일행에게 보일 이름을 한 줄 적어 주세요.', 'Type the name your group will see.'), 'error');
       nicknameRef.current?.focus();
-      return;
-    }
-    if (!hasProfile && !/^[a-z0-9_]{3,20}$/.test(displayHandle)) {
-      toast.show(tr('아이디는 영문 소문자·숫자·밑줄 3~20자로 정해 주세요.', 'Use 3-20 lowercase letters, numbers or _ for the handle.'), 'error');
-      return;
-    }
-    if (!hasProfile && (nameOk === false || handleOk === false)) {
-      toast.show(
-        tr('이미 사용 중인 닉네임이나 아이디예요. 다른 이름으로 참여해 주세요.', 'That nickname or handle is already taken. Please pick another.'),
-        'error',
-      );
       return;
     }
     setJoining(true);
@@ -653,7 +609,6 @@ export function ShareScreen({
                   </span>
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-[13px] font-extrabold text-ink">{user.name}</p>
-                    <p className="truncate text-[10.5px] font-semibold text-brand">@{user.handle}</p>
                   </div>
                   <span className="shrink-0 rounded-full bg-white px-2 py-0.5 text-[9.5px] font-bold text-[#0F8A4B]">
                     {tr('내 닉네임', 'My profile')}
@@ -676,10 +631,8 @@ export function ShareScreen({
                   value={nickname}
                   maxLength={20}
                   onChange={(e) => {
-                    const next = e.target.value;
-                    setNickname(next);
+                    setNickname(e.target.value);
                     setNameOk(null);
-                    if (!user?.handle) setHandle(suggestHandle(next));
                   }}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter') {
@@ -693,43 +646,6 @@ export function ShareScreen({
                 {nameOk === false && (
                   <p className="text-[10.5px] font-semibold text-[#D14343]" data-testid="share-name-taken">
                     {tr('이미 사용 중인 닉네임이에요. 다른 닉네임을 적어 주세요.', 'That nickname is already taken. Please pick another.')}
-                  </p>
-                )}
-                <label className="flex items-center gap-1 pt-0.5 text-[11px] font-bold text-ink" htmlFor="share-handle">
-                  <AtSign size={12} className="text-rose-500" /> {tr('내 고유 아이디', 'My unique handle')}
-                  <span className="ml-0.5 text-[10px] font-medium text-ink-faint">{tr('(자동으로 정해져요 · 나중에 변경 가능)', '(set for you · editable later)')}</span>
-                </label>
-                <div className="relative">
-                  <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[14px] font-bold text-ink-faint">@</span>
-                  <input
-                    id="share-handle"
-                    className="input py-2.5 pl-7 text-[14px] font-semibold lowercase"
-                    placeholder="jimin"
-                    value={handle}
-                    maxLength={20}
-                    autoCapitalize="none"
-                    autoCorrect="off"
-                    spellCheck={false}
-                    onChange={(e) => {
-                      setHandle(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ''));
-                      setHandleOk(null);
-                    }}
-                    data-testid="share-handle"
-                  />
-                  {checking && (
-                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-faint">
-                      <Loader2 size={13} className="animate-spin" />
-                    </span>
-                  )}
-                </div>
-                {handleOk === false && (
-                  <p className="text-[10.5px] font-semibold text-[#D14343]" data-testid="share-handle-taken">
-                    {tr('이미 사용 중인 아이디예요. 다른 아이디를 적어 주세요.', 'That handle is already taken. Please pick another.')}
-                  </p>
-                )}
-                {handleOk === true && (
-                  <p className="flex items-center gap-0.5 text-[10.5px] font-semibold text-[#0F8A4B]">
-                    <Check size={10} strokeWidth={3} /> {tr('사용할 수 있는 아이디예요', 'This handle is available')}
                   </p>
                 )}
                 <p className="text-[10.5px] leading-relaxed text-ink-mute">{t('share.joinDesc')}</p>
@@ -848,7 +764,7 @@ export function ShareScreen({
               {joining
                 ? tr('참여하는 중…', 'Joining…')
                 : user?.handle && !user.needs_setup
-                  ? tr(`${user.name}(@${user.handle})님으로 참여`, `Join as ${user.name} (@${user.handle})`)
+                  ? tr(`${user.name}님으로 참여`, `Join as ${user.name}`)
                   : nickname.trim()
                     ? t('share.joinNow', { name: nickname.trim() })
                     : t('share.joinPlain')}

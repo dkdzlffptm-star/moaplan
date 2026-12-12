@@ -1,5 +1,5 @@
 /**
- * 다통화 정산 리포트 — 여행 패스 전용.
+ * 다통화 정산 리포트 — 팀 패스 전용.
  *
  * 여러 통화(KRW·JPY·VND·USD…)가 섞인 지출을
  * ① 엑셀에서 바로 열리는 CSV(UTF-8 BOM) ② 총무가 단톡방에 올리기 좋은 인쇄/PDF 한 장
@@ -375,7 +375,7 @@ export function printSettlementReport(report: SettlementReport): boolean {
     @media print { .noprint { display: none; } }
   </style></head><body>
   <header>
-    <p class="brand">MOAPLAN · TRAVEL PASS</p>
+    <p class="brand">MOAPLAN · TEAM PASS</p>
     <h1>${esc(report.title)} · 정산 리포트</h1>
     <p class="meta">${esc(report.period)}${report.destination ? ` · ${esc(report.destination)}` : ''} · 발행 ${esc(new Date(report.generatedAt).toLocaleString('ko-KR'))}</p>
     <p class="meta">참여자 ${report.memberCount}명 · ${esc(report.members.map((m) => m.name).join(', '))}</p>
@@ -397,7 +397,7 @@ export function printSettlementReport(report: SettlementReport): boolean {
   <table><thead><tr><th>#</th><th>날짜</th><th>항목</th><th>분류</th><th>결제자</th><th class="num">현지 금액</th><th class="num">환율</th><th class="num">원화</th><th>분담</th><th>참여자</th></tr></thead>
   <tbody>${rows || '<tr><td colspan="10">기록된 지출이 없습니다.</td></tr>'}</tbody></table>
   <p class="note">· 환율은 각 지출을 기록할 때 저장한 값이며, 지금 환율과 다를 수 있습니다.<br />· 원 단위 미만은 반올림했고, 1원 차이는 참여자 순서대로 배분했습니다.<br />· '송금 전' 항목은 아직 정산이 끝나지 않았습니다.</p>
-  <footer>모아플랜 여행 패스 · 다통화 정산 리포트</footer>
+  <footer>모아플랜 팀 패스 · 다통화 정산 리포트</footer>
   <script>window.addEventListener('load', function () { setTimeout(function () { window.print(); }, 350); });</script>
   </body></html>`);
   win.document.close();

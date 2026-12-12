@@ -106,6 +106,8 @@ await context.addInitScript(() => {
 await context.addInitScript(() => {
   try {
     localStorage.setItem('moaplan:tour:optout', '1');
+    // v23.25: 협업 첫 동작의 닉네임 한 칸 시트는 v2325 검사에서 본다.
+    localStorage.setItem('moaplan.profile.skip', '1');
   } catch {
     /* 무시 */
   }
@@ -373,6 +375,11 @@ try {
   await page.getByTestId('explore-search').fill('');
   await page.getByTestId('explore-category-domestic').click();
   await page.waitForTimeout(300);
+  // v21부터 기간·예산 필터는 기본으로 접혀 있다 — 필요할 때 펼친다.
+  if (!(await page.getByTestId('explore-duration-day').count())) {
+    await page.getByTestId('explore-filter-toggle').click();
+    await page.waitForTimeout(300);
+  }
   const domesticCount = await page.getByTestId('explore-result').count();
   await page.getByTestId('explore-duration-day').click();
   await page.waitForTimeout(300);
@@ -398,7 +405,7 @@ try {
   const shortFirst = await page.getByTestId('explore-result').first().getAttribute('data-template-id');
   record(
     '퍼가기 정렬(최신·비용·기간)',
-    latestFirst === 'tpl_osaka_food' && cheapFirst === 'tpl_gyeongju' && shortFirst === 'tpl_gwangjang',
+    latestFirst === 'tpl_osaka_food' && cheapFirst === 'tpl_gyeongju' && shortFirst === 'tpl_yeonnam_date',
     `latest=${latestFirst} · cheap=${cheapFirst} · short=${shortFirst}`,
   );
   await page.screenshot({ path: path.join(SHOT_DIR, 'pages_12_explore.png') });

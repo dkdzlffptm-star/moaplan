@@ -14,7 +14,7 @@ export interface AppUser {
   handle?: string | null;
   /** 최초 닉네임·아이디 설정이 아직 필요함 */
   needs_setup?: boolean;
-  /** 여행 패스/체험 종료 시각(계정에 저장된 권한) — 기기를 바꿔도 복원된다 */
+  /** 팀 패스/체험 종료 시각(계정에 저장된 권한) — 기기를 바꿔도 복원된다 */
   pro_until?: string | null;
   pro_kind?: string | null;
 }
@@ -165,7 +165,7 @@ export interface PlanPhoto {
   created_at: string;
 }
 
-/** 여행 패스·포토북 등에서 쓰는 바우처 */
+/** 팀 패스·포토북 등에서 쓰는 바우처 */
 export interface Voucher {
   code: string;
   note: string;

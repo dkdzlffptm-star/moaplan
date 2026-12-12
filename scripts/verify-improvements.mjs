@@ -14,6 +14,16 @@ function record(step, ok, detail = '') {
   console.log(`${ok ? 'PASS' : 'FAIL'} · ${step}${detail ? ` — ${detail}` : ''}`);
 }
 
+
+/** v23.25: 카드 삭제·순서 핸들은 편집 모드에서만 나온다 — 삭제 전에 편집 모드를 켠다. */
+async function enableEditMode(target = page) {
+  const toggle = target.getByTestId('timeline-edit-toggle');
+  if (!(await toggle.count())) return;
+  const pressed = await toggle.getAttribute('aria-pressed').catch(() => null);
+  if (pressed !== 'true') await toggle.click();
+  await target.waitForTimeout(300);
+}
+
 let server = null;
 const inUse = await fetch(`${BASE}/`).then(() => true).catch(() => false);
 if (!inUse) {
@@ -38,7 +48,9 @@ const context = await browser.newContext({
 });
 // v20: 첫 방문 가이드가 클릭을 가리지 않도록 '이미 쓰던 사용자'로 실행한다.
 await context.addInitScript(() => {
-  try { window.localStorage.setItem('moaplan:tour:optout', '1'); } catch { /* ignore */ }
+  try { window.localStorage.setItem('moaplan:tour:optout', '1');
+    // v23.25: 협업 첫 동작에서 뜨는 닉네임 한 칸 시트는 별도 v2325 검사에서 본다 — 자동화는 건너뛴 상태로.
+    window.localStorage.setItem('moaplan.profile.skip', '1'); } catch { /* ignore */ }
 });
 const page = await context.newPage();
 page.on('console', (msg) => {
@@ -132,6 +144,7 @@ try {
   await page.waitForTimeout(400);
   const beforeCount = await page.locator('[data-item-id]').count();
   const deletedTitle = (await page.locator('[data-item-id] h4').first().textContent()) ?? '';
+  await enableEditMode();
   await page.getByTestId('timeline-item-delete').first().click();
   await page.getByTestId('toast-action').waitFor({ timeout: 3000 });
   const afterDelete = await page.locator('[data-item-id]').count();
@@ -232,11 +245,11 @@ try {
 
   // 16) PRO 모달 정직성
   await page.goto(`${BASE}/me`, { waitUntil: 'networkidle' });
-  await page.getByRole('button', { name: /모아플랜 여행 패스|모아플랜 PRO/ }).first().click();
-  await page.getByText('MOAPLAN TRAVEL PASS').waitFor({ timeout: 4000 });
+  await page.getByRole('button', { name: /모아플랜 팀 패스|모아플랜 TEAM PASS|모아플랜 PRO/ }).first().click();
+  await page.getByText('MOAPLAN TEAM PASS').waitFor({ timeout: 4000 });
   await page.waitForTimeout(300);
   const hasNotice = (await page.getByText(/VAT가 포함된 금액/).count()) > 0;
-  const hasCompare = (await page.getByText(/오프라인 팩|무제한 · 1,920px/).count()) > 0;
+  const hasCompare = (await page.getByText(/오프라인 팩|계정당 2회|일정당 3장/).count()) > 0;
   record('PRO 모달 가격·환불·갱신 고지', hasNotice);
   record('PRO 모달 무료 vs PRO 비교표', hasCompare);
   await shot('pro_honest');
@@ -315,6 +328,7 @@ try {
   await page.getByRole('button', { name: /^일정$/ }).first().click();
   await page.waitForTimeout(400);
   const undoBefore = await page.locator('[data-item-id]').count();
+  await enableEditMode();
   await page.getByTestId('timeline-item-delete').first().click();
   await page.waitForTimeout(250);
   await page.getByTestId('timeline-item-delete').first().click();

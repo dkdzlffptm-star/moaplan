@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Calculator, CloudSun, RefreshCw, Settings2 } from 'lucide-react';
+import { Calculator, Clock, CloudSun, RefreshCw, Settings2 } from 'lucide-react';
 import { Sheet } from '../ui/Sheet';
 import { QuickFxSheet } from './QuickFxSheet';
 import { useToast } from '../ui/Toast';
@@ -16,9 +16,17 @@ import {
 import { usePlanRate } from '../../lib/useLiveRates';
 import { CURRENCY_RATES, type Plan } from '../../types';
 import { currencyForDestination } from '../../lib/planCurrency';
-import { dataText, useTranslate } from '../../lib/i18n';
+import { dataText, getLang, useTranslate } from '../../lib/i18n';
 import { addDays, diffDays, formatShort, todayISO } from '../../lib/date';
-import { planDestinationLabel } from '../../lib/timezone';
+import {
+  destinationCityLabel,
+  localTimeHHMM,
+  localTodayISO,
+  offsetDiffLabel,
+  planDestinationLabel,
+  planTimezone,
+} from '../../lib/timezone';
+import { useLocalClock } from '../../hooks/useLocalClock';
 
 export function TravelBar({
   plan,
@@ -27,6 +35,7 @@ export function TravelBar({
   forecast,
   day = 1,
   allDays = true,
+  showLocalTime = false,
 }: {
   plan: Plan;
   onChanged: (plan: Plan) => void;
@@ -38,9 +47,15 @@ export function TravelBar({
   day?: number;
   /** '전체' 탭을 보고 있는가 — 이때는 날짜별 예보 대신 현재 날씨를 보여 준다 */
   allDays?: boolean;
+  /** 해외 일정 — 여행지 현지 시각을 같은 줄 첫 칩으로 보여 준다 */
+  showLocalTime?: boolean;
 }) {
   const tr = useTranslate();
   const toast = useToast();
+  const clock = useLocalClock(30_000);
+  const planTz = planTimezone(plan);
+  const planToday = localTodayISO(planTz, clock);
+  const cityLabel = destinationCityLabel(plan.destination, plan.destination_meta);
   const fx = usePlanRate(plan);
   const [open, setOpen] = useState(false);
   /** 1초 환율 계산기 — 환율 칩을 눌러 열린다(설정은 옆 톱니바퀴로 그대로). */
@@ -139,29 +154,67 @@ export function TravelBar({
         ? tr('직접 입력', 'Custom')
         : '';
 
+  /**
+   * 여행 모드 OFF — 해외 일정이라도 현지 시각만 남기고 날씨·환율은 접는다(v23.25).
+   * (일상 약속에 환율 칩이 붙어 있으면 여행 화면처럼 보인다.)
+   */
+  if (!plan.travel_mode) {
+    if (!showLocalTime) return null;
+    return (
+      <div className="mx-4 mb-1.5 flex" data-testid="travelbar">
+        <span
+          className="flex items-center gap-1 rounded-full bg-[#F2F7FF] px-2.5 py-1 text-[11px] text-ink-soft"
+          data-testid="plan-local-time"
+          title={`${planTz} · ${cityLabel} · ${offsetDiffLabel(planTz, getLang(), clock)}`}
+        >
+          <Clock size={11} className="shrink-0 text-brand" />
+          <span className="whitespace-nowrap font-extrabold text-ink" data-testid="plan-local-time-value">
+            {cityLabel} {tr('현지', 'local')} {localTimeHHMM(planTz, clock)}
+          </span>
+        </span>
+      </div>
+    );
+  }
+
   return (
     <>
-      <div className="mx-4 mb-1.5 rounded-2xl bg-white px-3 py-1.5 shadow-card">
-        <div className="flex items-center gap-2">
+      {/* 현지 시각 · 날씨 · 환율 · 예보를 한 줄 가로 스크롤 칩으로 모은다 — 타임라인 카드가 첫 화면에 더 들어온다. */}
+      <div className="mx-4 mb-1.5 rounded-2xl bg-white px-2 py-1 shadow-card" data-testid="travelbar">
+        <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto">
+          {showLocalTime && (
+            <span
+              className="flex shrink-0 items-center gap-1 rounded-full bg-[#F2F7FF] px-2 py-1 text-[11px] text-ink-soft"
+              data-testid="plan-local-time"
+              title={`${planTz} · ${cityLabel} · ${offsetDiffLabel(planTz, getLang(), clock)}`}
+            >
+              <Clock size={11} className="shrink-0 text-brand" />
+              <span className="whitespace-nowrap font-extrabold text-ink" data-testid="plan-local-time-value">
+                {cityLabel} {tr('현지', 'local')} {localTimeHHMM(planTz, clock)}
+              </span>
+              {planToday !== localTodayISO(undefined, clock) && (
+                <span className="tnum shrink-0 text-ink-faint">{formatShort(planToday)}</span>
+              )}
+            </span>
+          )}
           <button
             type="button"
             onClick={onPickDestination}
             disabled={!onPickDestination}
             aria-label={tr('목적지 선택·변경', 'Choose or change destination')}
             data-testid="travelbar-destination"
-            className="flex min-w-0 items-center gap-1 text-[12.5px] text-left disabled:cursor-default"
+            className="flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full py-1 text-[12.5px] text-left disabled:cursor-default"
           >
             {weather ? (
               <>
-                <span className="shrink-0 text-[16px]">{weather.emoji}</span>
+                <span className="shrink-0 text-[15px]">{weather.emoji}</span>
                 <span className="shrink-0 font-extrabold text-ink">{weather.temp}°</span>
-                <span className="truncate text-ink-soft">{dataText(weather.text)}</span>
+                <span className="max-w-[92px] truncate text-ink-soft">{dataText(weather.text)}</span>
                 <span className="shrink-0 text-[10.5px] text-ink-faint">{dataText(weather.location)}</span>
               </>
             ) : (
               <>
-                <CloudSun size={15} className="shrink-0 text-ink-faint" />
-                <span className="truncate text-ink-mute">
+                <CloudSun size={14} className="shrink-0 text-ink-faint" />
+                <span className="max-w-[160px] truncate text-ink-mute">
                   {forecast === undefined
                     ? tr('날씨 불러오는 중…', 'Loading weather…')
                     : planDestinationLabel(plan) || tr('목적지 미설정', 'No destination')}
@@ -170,7 +223,7 @@ export function TravelBar({
             )}
           </button>
 
-          <span className="ml-auto h-6 w-px shrink-0 bg-[#EEF1F5]" />
+          <span className="h-5 w-px shrink-0 bg-[#EEF1F5]" />
 
           {/* 환율 칩 — 본문을 누르면 1초 계산기, 톱니바퀴를 누르면 기존 환율 설정. */}
           <span className="flex shrink-0 items-center rounded-full bg-[#F7F8FA] pl-1.5" data-testid="travelbar-fx">
@@ -221,38 +274,35 @@ export function TravelBar({
               {tr(`${suggestedMeta.symbol} ${suggestedCurrency}로`, `Use ${suggestedCurrency}`)}
             </button>
           )}
-        </div>
-
-        {/* 선택한 Day의 예보 — 현재 날씨 줄과 나눠 두어 환율 바가 복잡해지지 않는다 */}
-        {dayForecast ? (
-          <p
-            className="mt-0.5 flex items-center gap-1 truncate text-[10.5px] font-semibold text-ink-mute"
-            data-testid="travelbar-forecast"
-          >
-            <span className="text-ink-faint">
-              {tr(`Day ${day}`, `Day ${day}`)} · {formatShort(dayForecast.date)}
+          {/* 선택한 Day의 예보 — 같은 줄 끝 칩으로 붙여 두 번째 줄을 만들지 않는다. */}
+          {dayForecast ? (
+            <span
+              className="flex shrink-0 items-center gap-1 rounded-full bg-[#F7F8FA] px-2 py-1 text-[10.5px] font-semibold text-ink-mute"
+              data-testid="travelbar-forecast"
+            >
+              <span className="whitespace-nowrap text-ink-faint">
+                {tr(`Day ${day}`, `Day ${day}`)} {tr('예보', 'forecast')}
+              </span>
+              <span className="text-[12px]">{dayForecast.emoji}</span>
+              <span className="tnum whitespace-nowrap font-extrabold text-ink">{tempRange(dayForecast)}</span>
+              {(dayForecast.precip >= 20 || [51, 53, 55, 61, 63, 65, 71, 73, 75, 80, 81, 82, 95].includes(dayForecast.code)) && (
+                <span className="tnum whitespace-nowrap text-[#1B6BE8]">{tr(`비 ${dayForecast.precip}%`, `rain ${dayForecast.precip}%`)}</span>
+              )}
             </span>
-            <span className="text-ink-soft">{tr('예보', 'forecast')}</span>
-            <span className="text-[12px]">{dayForecast.emoji}</span>
-            <span className="tnum font-extrabold text-ink">{tempRange(dayForecast)}</span>
-            {(dayForecast.precip >= 20 || [51, 53, 55, 61, 63, 65, 71, 73, 75, 80, 81, 82, 95].includes(dayForecast.code)) && (
-              <span className="tnum text-[#1B6BE8]">{tr(`비 ${dayForecast.precip}%`, `rain ${dayForecast.precip}%`)}</span>
-            )}
-          </p>
-        ) : weather ? (
-          <p
-            className="mt-0.5 truncate text-[10.5px] font-semibold text-ink-faint"
-            data-testid="travelbar-weather-note"
-          >
-            {tr('현지 현재 날씨', 'Local weather now')}
-            {startIn > 0 ? ` · ${tr(`출발 D-${startIn}`, `D-${startIn} to go`)}` : ''}
-            {selectedDate && hasForecastRange
-              ? ` · ${tr('이 날짜는 아직 16일 예보 밖이에요', 'Ahead of the 16-day forecast')}`
-              : hasForecastRange
-                ? ` · ${tr('Day 탭에서 날짜별 예보', 'See daily forecast in Day tabs')}`
-                : ''}
-          </p>
-        ) : null}
+          ) : weather ? (
+            <span
+              className="shrink-0 whitespace-nowrap rounded-full bg-[#F7F8FA] px-2 py-1 text-[10.5px] font-semibold text-ink-faint"
+              data-testid="travelbar-weather-note"
+            >
+              {startIn > 0 ? tr(`출발 D-${startIn}`, `D-${startIn} to go`) : tr('현지 현재 날씨', 'Local weather now')}
+              {selectedDate && hasForecastRange
+                ? ` · ${tr('16일 예보 밖', 'beyond 16-day forecast')}`
+                : hasForecastRange
+                  ? ` · ${tr('Day 탭에 날짜별 예보', 'daily forecast in Day tabs')}`
+                  : ''}
+            </span>
+          ) : null}
+        </div>
       </div>
 
       <Sheet

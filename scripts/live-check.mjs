@@ -19,6 +19,15 @@ const context = await browser.newContext({
   locale: 'ko-KR',
   timezoneId: 'Asia/Seoul',
 });
+// v23.25: 협업 첫 동작의 닉네임 시트는 별도 v2325 검사에서 본다 — 자동화는 건너뛴 상태로.
+await context.addInitScript(() => {
+  try {
+    window.localStorage.setItem('moaplan.profile.skip', '1');
+    window.localStorage.setItem('moaplan:tour:optout', '1');
+  } catch {
+    /* ignore */
+  }
+});
 const page = await context.newPage();
 page.on('console', (m) => {
   if (m.type() === 'error') consoleErrors.push(m.text());
@@ -139,6 +148,10 @@ try {
   // v6: 공유 링크 타 기기 열람 · 삭제 실행 취소 · 바우처 모아보기 · 공개 발행 미리보기
   await page.goto(`${BASE}/#/plan/plan_osaka`, { waitUntil: 'networkidle' });
   await page.waitForTimeout(1200);
+  // v23.25: 삭제는 편집 모드에서만 — 먼저 편집을 켠다.
+  await page.getByTestId('timeline-edit-toggle').first().waitFor({ timeout: 15000 });
+  await page.getByTestId('timeline-edit-toggle').first().click();
+  await page.waitForTimeout(300);
   await page.getByTestId('timeline-item-delete').first().waitFor({ timeout: 15000 });
   await page.waitForTimeout(400);
 

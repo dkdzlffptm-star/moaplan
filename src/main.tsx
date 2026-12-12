@@ -17,7 +17,12 @@ import './index.css';
 window.addEventListener('unhandledrejection', (event) => {
   const reason = event.reason as { message?: string; stack?: string } | string | undefined;
   const text = typeof reason === 'string' ? reason : `${reason?.message ?? ''} ${reason?.stack ?? ''}`;
-  if (/IntersectionObserver/.test(text) && /maps\.googleapis\.com/.test(text)) {
+  // 스택에 스크립트 출처가 남지 않는 경우도 있어, 이 메시지 서명만으로도 넘긴다.
+  // (우리 코드에는 IntersectionObserver 를 쓰는 곳이 없다 — 구글맵 SDK 전용 예외다.)
+  if (
+    (/IntersectionObserver/.test(text) && /maps\.googleapis\.com/.test(text)) ||
+    /Failed to execute 'observe' on 'IntersectionObserver'/.test(text)
+  ) {
     event.preventDefault();
   }
 });

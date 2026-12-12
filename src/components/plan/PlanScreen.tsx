@@ -3,15 +3,15 @@ import {
   AlertTriangle,
   AtSign,
   CalendarDays,
+  Check,
   ChevronLeft,
-  Clock,
   CircleHelp,
   ClipboardList,
   CloudDownload,
   Copy,
   FileDown,
-  Globe2,
   Images,
+  Globe2,
   ListChecks,
   ListOrdered,
   Loader2,
@@ -31,11 +31,12 @@ import {
   Wallet,
   X,
 } from 'lucide-react';
+import { askNickname, needsNickname } from '../../lib/nicknameGate';
 import { TimelineTab } from './TimelineTab';
 import { OverviewTable } from './OverviewTable';
 import { ChecklistTab } from './ChecklistTab';
 import { SplitTab } from './SplitTab';
-import { PhotobookTab } from './PhotobookTab';
+
 import { PlaceSheet } from './PlaceSheet';
 import { MemoSheet } from './MemoSheet';
 import { ItemCommentSheet } from './ItemCommentSheet';
@@ -85,12 +86,9 @@ import { holidayLabelOn, holidayShortOn } from '../../data/krHolidays';
 import { useLocalClock } from '../../hooks/useLocalClock';
 import { useKeyedLock, useSubmitLock } from '../../hooks/useSubmitLock';
 import {
-  destinationCityLabel,
   planDestinationLabel,
   isOverseasPlan,
-  localTimeHHMM,
   localTodayISO,
-  offsetDiffLabel,
   planTimezone,
   planTodayDayIndex,
 } from '../../lib/timezone';
@@ -119,20 +117,18 @@ import type {
   Plan,
   PlanItem,
   PlanNotice,
-  PlanPhoto,
   ProfileHit,
   Voucher,
 } from '../../types';
 import type { PlanPatch } from '../../services/types';
 import { chronologicalDayOrder, flightNeedsAirportItems, isAutoAirportItem, planFlightAirportSync, toNewPlanItem } from '../../lib/airports';
 
-type SubTab = 'timeline' | 'checklist' | 'split' | 'photobook';
+type SubTab = 'timeline' | 'checklist' | 'split';
 
 const SUB_TABS: { value: SubTab; labelKey: string; icon: typeof CalendarDays }[] = [
   { value: 'timeline', labelKey: 'plan.tabTimeline', icon: CalendarDays },
   { value: 'checklist', labelKey: 'plan.tabChecklist', icon: ListChecks },
   { value: 'split', labelKey: 'plan.tabSplit', icon: Wallet },
-  { value: 'photobook', labelKey: 'plan.tabPhotobook', icon: Images },
 ];
 
 /**
@@ -206,7 +202,20 @@ function planMetaErrorText(error: unknown, tr: (ko: string, en: string) => strin
   return message || tr('저장하지 못했어요.', "Couldn't save.");
 }
 
-export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: { planId: string; onBack: () => void; user: AppUser; initialMapPicker?: boolean }) {
+export function PlanScreen({
+  planId,
+  onBack,
+  user,
+  onUser,
+  initialMapPicker = false,
+}: {
+  planId: string;
+  onBack: () => void;
+  user: AppUser;
+  /** 닉네임을 정한 뒤 앱 전체의 사용자 정보를 갱신한다(v23.25) */
+  onUser?: (user: AppUser) => void;
+  initialMapPicker?: boolean;
+}) {
   const toast = useToast();
   const tr = useTranslate();
   const pro = usePro();
@@ -248,6 +257,8 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
   const [allDays, setAllDays] = useState(false);
   /** 현재 날씨 + 16일 예보 — 환율 바·Day 탭·준비물 추천이 함께 쓴다. */
   const [forecast, setForecast] = useState<ForecastInfo | null>(null);
+  /** 카드 편집 모드 — 기본 보기에서는 순서 핸들·삭제를 숨기고, 이 모드에서만 보여 준다(v23.25). */
+  const [inlineEditing, setInlineEditing] = useState(false);
   const [showMap, setShowMap] = useState(true);
   const [showLive, setShowLive] = useState(true);
   const [shareOpen, setShareOpen] = useState(false);
@@ -262,6 +273,8 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
   const [pendingInvites, setPendingInvites] = useState<PendingInvite[]>([]);
   const [invitingHandle, setInvitingHandle] = useState<string | null>(null);
   const [moreOpen, setMoreOpen] = useState(false);
+  /** 지난 사진(포토북) 읽기 전용 보관함 — 탭은 없앴지만 기존 사진은 열어 볼 수 있게(v23.25). */
+  const [photoArchiveOpen, setPhotoArchiveOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [leaveOpen, setLeaveOpen] = useState(false);
@@ -301,8 +314,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
   const [tourOpen, setTourOpen] = useState(false);
   const [paywallOpen, setPaywallOpen] = useState(false);
   const [paywallHeadline, setPaywallHeadline] = useState<string | undefined>(undefined);
-  const [photoItemId, setPhotoItemId] = useState<string | null>(null);
-  /** 오프라인 팩(여행 패스) — 저장된 사본, 저장 시트, 사본 열람 화면 */
+  /** 오프라인 팩(팀 패스) — 저장된 사본, 저장 시트, 사본 열람 화면 */
   const [offlineSheetOpen, setOfflineSheetOpen] = useState(false);
   const [savedPack, setSavedPack] = useState<OfflinePack | null>(() => loadOfflinePack(planId, user.id));
   const [packView, setPackView] = useState<{ pack: OfflinePack; preview: boolean } | null>(null);
@@ -665,7 +677,6 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
     return next <= last.time ? '23:30' : next;
   }, [dayItems]);
 
-  const memberNames = useMemo(() => members.map((m) => m.name), [members]);
   const me = useMemo(() => {
     const memberName = members.find((member) => member.is_me)?.name;
     return { id: user.id, name: memberName || user.name };
@@ -994,9 +1005,23 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
     [load, toast, undoDeletes],
   );
 
+  /**
+   * 협업 동작을 처음 할 때만 닉네임을 한 칸 묻는다(v23.25).
+   * '나중에'를 고르면 그대로 진행하고, 이 기기에서는 다시 묻지 않는다.
+   */
+  const ensureNamed = useCallback(async () => {
+    if (!needsNickname(user)) return;
+    // 시트를 먼저 닫고(사용자가 답한 뒤) 원래 하려던 동작을 연다 — 시트 두 장이 겹치지 않게.
+    const updated = await askNickname();
+    if (updated) onUser?.(updated);
+  }, [user, onUser]);
+
   const openAdd = () => {
-    setEditingItem(null);
-    setPlaceOpen(true);
+    void (async () => {
+      await ensureNamed();
+      setEditingItem(null);
+      setPlaceOpen(true);
+    })();
   };
 
   const openMemoAdd = () => {
@@ -1005,14 +1030,17 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
   };
 
   const openEdit = (item: PlanItem) => {
-    // 지도 좌표가 없는 단순 메모는 장소 시트가 아니라 메모 시트로 연다.
-    if (item.memo_pin && (item.lat == null || item.lng == null)) {
-      setMemoEditing(item);
-      setMemoOpen(true);
-      return;
-    }
-    setEditingItem(item);
-    setPlaceOpen(true);
+    void (async () => {
+      await ensureNamed();
+      // 지도 좌표가 없는 단순 메모는 장소 시트가 아니라 메모 시트로 연다.
+      if (item.memo_pin && (item.lat == null || item.lng == null)) {
+        setMemoEditing(item);
+        setMemoOpen(true);
+        return;
+      }
+      setEditingItem(item);
+      setPlaceOpen(true);
+    })();
   };
 
   const reorder = async (orderedIds: string[]) => {
@@ -1163,6 +1191,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
   };
 
   const votePoll = (pollId: string, optionIds: string[]) => {
+    void ensureNamed();
     if (!plan) return;
     // 대상이 사라진 투표(다른 기기에서 삭제·동기화 지연)는 잠그지 않고 끝낸다.
     // 예전에는 잠근 뒤 `!target` 으로 반환해 `vote:${pollId}` 가 세션 내내 잠긴 채 남았다(그 투표가 다시 보여도 무반응).
@@ -1303,29 +1332,6 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
     if (!voucherItem) return;
     await patchItem(voucherItem, { voucher });
     setVoucherItem(null);
-  };
-
-  const savePhotos = async (photos: PlanPhoto[]): Promise<boolean> => {
-    if (!plan) return false;
-    try {
-      const updated = await db.updatePlan(plan.id, { photos });
-      setPlan(updated);
-      return true;
-    } catch (error) {
-      const message = error instanceof Error ? error.message : '';
-      if (/quota|storage|공간/i.test(message)) {
-        toast.show(
-          tr(
-            '이 기기의 임시 저장 공간이 가득 찼어요. 사진을 몇 장 지우거나 더 작은 사진으로 다시 시도해 주세요.',
-            'This device is out of storage. Delete a few photos or try a smaller one.',
-          ),
-          'error',
-        );
-      } else {
-        toast.show(message || tr('사진을 저장하지 못했어요.', "Couldn't save the photo."), 'error');
-      }
-      return false;
-    }
   };
 
   const openPaywall = (headline: string) => {
@@ -1710,7 +1716,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
           }
         }}
         onSave={pro ? () => savePackFromView(packView.pack) : undefined}
-        onUpgrade={() => openPaywall('여행 패스로 오프라인 팩을 저장하세요')}
+        onUpgrade={() => openPaywall('팀 패스로 오프라인 팩을 저장하세요')}
       />
     );
   }
@@ -1774,10 +1780,6 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
     onLike: likeItem,
     onOpenPlanB: (item: PlanItem) => setPlanBItem(item),
     onOpenVoucher: (item: PlanItem) => setVoucherItem(item),
-    onOpenPhoto: (item: PlanItem) => {
-      setPhotoItemId(item.id);
-      setSubTab('photobook');
-    },
     onAddFlight: () => setFlightOpen(true),
     onDeleteFlight: (id: string) => {
       void removeFlight(id);
@@ -1793,11 +1795,18 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
     onAddMemo: openMemoAdd,
     onOpenItemMap: (item: PlanItem) => setItemMapItem(item),
     onOpenDirections: openDirections,
-    onOpenComments: (item: PlanItem) => setCommentItem(item),
+    onOpenComments: (item: PlanItem) => {
+      void (async () => {
+        await ensureNamed();
+        setCommentItem(item);
+      })();
+    },
     onMoveToDay: (item: PlanItem, targetDay: number) => void moveItemToDay(item, targetDay),
     onOpenBulk: () => setBulkOpen(true),
+    onOpenStash: () => navigate(`/stash?to=${plan.id}&day=${day}`),
     onShift: (delta: number) => void shiftTime(delta),
     onCycleSelf: () => {
+      void ensureNamed();
       if (liveSelf) cycleLive(liveSelf);
     },
     onCycleOther: (person: LivePerson) => cycleLive(person),
@@ -1854,7 +1863,12 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
           </button>
           <button
             type="button"
-            onClick={() => setShareOpen(true)}
+            onClick={() => {
+              void (async () => {
+                await ensureNamed();
+                setShareOpen(true);
+              })();
+            }}
             className="icon-btn text-brand"
             aria-label={t('plan.share')}
             data-testid="plan-share"
@@ -1931,23 +1945,6 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
           </div>
         </div>
 
-        {/* 해외 일정: 지금 여행지가 몇 시인지 — 타임라인의 모든 시간이 현지 시각 기준임을 알린다. */}
-        {isOverseasPlan(plan) && (
-          <div
-            className="mt-1 flex items-center gap-1.5 rounded-full bg-[#F2F7FF] px-2.5 py-1 text-[11px] text-ink-soft"
-            data-testid="plan-local-time"
-            title={`${planTz} · ${destinationCityLabel(plan.destination, plan.destination_meta)}`}
-          >
-            <Clock size={11} className="shrink-0 text-brand" />
-            <span className="font-extrabold text-ink" data-testid="plan-local-time-value">
-              {destinationCityLabel(plan.destination, plan.destination_meta)} {tr('현지', 'local')} {localTimeHHMM(planTz, clock)}
-            </span>
-            {planToday !== localTodayISO(undefined, clock) && (
-              <span className="tnum text-ink-faint">{formatShort(planToday)}</span>
-            )}
-            <span className="truncate text-ink-faint">· {offsetDiffLabel(planTz, getLang(), clock)}</span>
-          </div>
-        )}
       </header>
 
       {/* 목적지가 비어 있는 일정에 해외 장소를 담았을 때: 한 줄로 도시를 제안한다(1탭 적용·닫기). */}
@@ -1965,7 +1962,11 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
         </div>
       )}
 
-      {plan.travel_mode && (
+      {/*
+       * 부가 정보는 한 줄로 모은다(v23.25) — 예전에는 현지 시각 띠 + 날씨/환율 카드 + 예보 줄이
+       * 세 줄을 차지해 정작 일정 카드가 화면 아래로 밀렸다. 이제 한 줄 가로 스크롤 칩이다.
+       */}
+      {(plan.travel_mode || isOverseasPlan(plan)) && (
         <div className="pt-2">
           <TravelBar
             plan={plan}
@@ -1974,6 +1975,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
             forecast={forecast}
             day={day}
             allDays={allDays}
+            showLocalTime={isOverseasPlan(plan)}
           />
         </div>
       )}
@@ -2021,7 +2023,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
                 setDay(d);
                 setAllDays(false);
               }}
-              className={`flex min-h-[44px] shrink-0 flex-col items-center justify-center rounded-box border px-3 transition-colors ${
+              className={`flex min-h-[44px] shrink-0 snap-start flex-col items-center justify-center rounded-box border px-2.5 transition-colors ${
                 active ? 'border-ink bg-ink text-white' : 'border-hairline bg-white text-ink-soft'
               }`}
               data-testid={dateISO === planToday ? 'day-tab-today' : undefined}
@@ -2082,13 +2084,19 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
           />
         )}
         </div>
+        {/* 편집 모드 토글 — 켜야만 카드의 순서 핸들·삭제가 나온다. 일괄 정리는 편집 모드 안내 줄과 하단 ⇅ 에서 연다. */}
         <button
           type="button"
-          onClick={() => setBulkOpen(true)}
-          aria-label={t('timeline.bulkOrder')}
-          className="flex min-h-[44px] shrink-0 items-center gap-1 rounded-box border border-brand-200 bg-brand-50 px-2.5 text-[11px] font-bold text-brand"
+          onClick={() => setInlineEditing((v) => !v)}
+          aria-pressed={inlineEditing}
+          aria-label={inlineEditing ? tr('편집 끝내기', 'Finish editing') : tr('카드 편집·순서 바꾸기', 'Edit cards and order')}
+          data-testid="timeline-edit-toggle"
+          className={`flex min-h-[44px] shrink-0 items-center gap-1 rounded-box border px-2.5 text-[11px] font-bold ${
+            inlineEditing ? 'border-brand bg-brand text-white' : 'border-hairline bg-white text-ink-soft'
+          }`}
         >
-          {t('timeline.bulk')}
+          {inlineEditing ? <Check size={13} /> : <Pencil size={13} />}
+          {inlineEditing ? tr('완료', 'Done') : tr('편집', 'Edit')}
         </button>
       </div>
       )}
@@ -2130,6 +2138,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
             onReorder={reorder}
             commentCounts={commentCounts}
             dayNumber={day}
+            editing={inlineEditing}
             budget={plan.budget_krw || 0}
             spent={expenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0)}
             onOpenBudget={() => setSubTab('split')}
@@ -2138,20 +2147,40 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
         )}
         {subTab === 'checklist' && <ChecklistTab plan={plan} onChanged={setPlan} forecast={forecast} />}
         {subTab === 'split' && <SplitTab plan={plan} onPlanChanged={setPlan} onOpenPaywall={openPaywall} />}
-        {subTab === 'photobook' && (
-          <PhotobookTab
-            plan={plan}
-            items={items}
-            memberNames={memberNames}
-            pro={pro}
-            openItemId={photoItemId}
-            onOpenItemHandled={() => setPhotoItemId(null)}
-            onSavePhotos={savePhotos}
-            onSetCover={(photoId) => void patchPlan({ cover_photo_id: photoId })}
-            onOpenPaywall={openPaywall}
-          />
-        )}
       </main>
+
+      {/* 포토북 탭은 없어졌지만, 이미 올린 사진은 읽기 전용으로 열 수 있다(v23.25). */}
+      <Sheet
+        open={photoArchiveOpen}
+        onClose={() => setPhotoArchiveOpen(false)}
+        title={tr('지난 사진', 'Past photos')}
+        subtitle={tr(
+          `이 일정에 올린 사진 ${(plan.photos ?? []).length}장이에요. 새 사진 올리기는 이번 버전에서 뺐어요.`,
+          `${(plan.photos ?? []).length} photos saved to this plan. Uploading is not part of this version.`,
+        )}
+        size="tall"
+      >
+        <div className="grid grid-cols-2 gap-2 pb-3" data-testid="photo-archive-grid">
+          {(plan.photos ?? []).map((photo) => (
+            <figure key={photo.id} className="overflow-hidden rounded-2xl border border-[#EEF1F5] bg-white">
+              <img src={photo.data_url} alt={photo.caption || photo.place_name} className="h-32 w-full object-cover" loading="lazy" />
+              <figcaption className="p-2">
+                <p className="line-clamp-2 text-[11.5px] font-semibold leading-snug text-ink">{photo.caption || photo.place_name}</p>
+                <p className="mt-0.5 text-[10px] text-ink-faint">
+                  Day {photo.day_index} · {photo.uploader}
+                </p>
+                <a
+                  href={photo.data_url}
+                  download={`${photo.place_name || 'photo'}-${photo.id.slice(0, 6)}.jpg`}
+                  className="mt-1 inline-block text-[10.5px] font-bold text-brand underline"
+                >
+                  {tr('내려받기', 'Download')}
+                </a>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      </Sheet>
 
       {/* 지도 조작(z-500)·지도 크기 핸들(z-600)보다 위, 시트(z-900)보다 아래 — 지도 카드가 하단에 걸려도 탭이 눌린다(v23.13). */}
       <nav className="fixed inset-x-0 bottom-0 z-[700] flex justify-center">
@@ -2379,7 +2408,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
           setOfflineSheetOpen(false);
           setPackView({ pack, preview: true });
         }}
-        onUpgrade={() => openPaywall('여행 패스로 오프라인 팩을 저장하세요')}
+        onUpgrade={() => openPaywall('팀 패스로 오프라인 팩을 저장하세요')}
       />
 
       <ProModal open={paywallOpen} onClose={() => setPaywallOpen(false)} headline={paywallHeadline} />
@@ -2972,7 +3001,7 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
                 {savedPack ? (
                   <span className="ml-1.5 rounded-full bg-[#E8F7EF] px-1.5 py-0.5 text-[9.5px] font-bold text-[#0F8A4B]">{tr('저장됨', 'Saved')}</span>
                 ) : (
-                  <span className="ml-1.5 rounded-full bg-[#FFF3D6] px-1.5 py-0.5 text-[9.5px] font-bold text-[#B3760A]">{tr('여행 패스', 'Travel Pass')}</span>
+                  <span className="ml-1.5 rounded-full bg-[#FFF3D6] px-1.5 py-0.5 text-[9.5px] font-bold text-[#B3760A]">{tr('팀 패스', 'Team Pass')}</span>
                 )}
               </span>
               <span className="mt-0.5 block text-[10.5px] leading-relaxed text-ink-mute">
@@ -2980,6 +3009,30 @@ export function PlanScreen({ planId, onBack, user, initialMapPicker = false }: {
               </span>
             </span>
           </button>
+          {(plan.photos ?? []).length > 0 && (
+            <button
+              type="button"
+              onClick={() => {
+                setMoreOpen(false);
+                setPhotoArchiveOpen(true);
+              }}
+              className="flex w-full items-center gap-3 rounded-xl p-3 text-left active:bg-[#F7F8FA]"
+              data-testid="more-photo-archive"
+            >
+              <Images size={17} className="text-ink-soft" />
+              <span className="min-w-0 flex-1">
+                <span className="block text-[13.5px] font-semibold text-ink">
+                  {tr('지난 사진 보기', 'Past photos')}
+                  <span className="ml-1 text-[11px] font-bold text-brand">
+                    {tr(`${plan.photos.length}장`, `${plan.photos.length} photos`)}
+                  </span>
+                </span>
+                <span className="mt-0.5 block text-[10.5px] text-ink-mute">
+                  {tr('이 일정에 올렸던 사진을 그대로 열어 볼 수 있어요', 'Open the photos saved to this plan')}
+                </span>
+              </span>
+            </button>
+          )}
           <button
             type="button"
             onClick={() => {

@@ -45,7 +45,9 @@ const context = await browser.newContext({
 
 // v20: 첫 방문 가이드가 클릭을 가리지 않도록 '이미 쓰던 사용자'로 실행한다.
 await context.addInitScript(() => {
-  try { window.localStorage.setItem('moaplan:tour:optout', '1'); } catch { /* ignore */ }
+  try { window.localStorage.setItem('moaplan:tour:optout', '1');
+    // v23.25: 협업 첫 동작에서 뜨는 닉네임 한 칸 시트는 별도 v2325 검사에서 본다 — 자동화는 건너뛴 상태로.
+    window.localStorage.setItem('moaplan.profile.skip', '1'); } catch { /* ignore */ }
 });
 const page = await context.newPage();
 page.on('console', (msg) => {
@@ -158,9 +160,11 @@ try {
   await shot('timeline_day2');
   record('일자 탭 전환', true);
 
-  // 7) 드래그로 순서 변경 (Day 1 첫 카드 → 세 번째 카드)
+  // 7) 드래그로 순서 변경 (Day 1 첫 카드 → 세 번째 카드) — v23.25: 편집 모드에서만 핸들이 나온다
   try {
     await page.getByRole('button', { name: /Day 1/ }).first().click();
+    await page.waitForTimeout(350);
+    await page.getByTestId('timeline-edit-toggle').click();
     await page.waitForTimeout(350);
     const before = await page.locator('span.tabular-nums').allTextContents();
     const handles = page.locator('button[aria-label$="순서 변경 핸들"]');
@@ -201,6 +205,7 @@ try {
     await page.getByText('검증용 자유 핀').first().waitFor({ timeout: 6000 });
     record('장소 검색·자유 핀 등록', true);
   } catch (error) {
+    await shot('v2325_fail_place').catch(() => undefined);
     record('장소 검색·자유 핀 등록', false, String(error).slice(0, 160));
   }
 
@@ -253,8 +258,8 @@ try {
   record('마이페이지 렌더링', true);
 
   // 14) PRO 요금제
-  await page.getByRole('button', { name: /모아플랜 여행 패스|모아플랜 PRO/ }).first().click();
-  await page.getByText('MOAPLAN TRAVEL PASS').waitFor({ timeout: 4000 });
+  await page.getByRole('button', { name: /모아플랜 팀 패스|모아플랜 TEAM PASS|모아플랜 PRO/ }).first().click();
+  await page.getByText('MOAPLAN TEAM PASS').waitFor({ timeout: 4000 });
   await shot('pro');
   record('PRO 요금제 모달', true);
   await closeSheet();
@@ -389,19 +394,13 @@ try {
   await shot('v2_flight');
   record('항공편 번호 자동완성·추가', (await page.getByText('아시아나항공').count()) > 0);
 
-  // 포토북 (WebP 압축 + 장소별 앨범)
-  await page.getByRole('button', { name: /포토북/ }).last().click();
-  await page.waitForTimeout(400);
-  await shot('v2_photobook');
-  await page.getByRole('button', { name: /사진 올리기|첫 사진 올리기/ }).first().click();
-  await page.getByRole('button', { name: /샘플 추억 카드로 테스트/ }).click();
-  await page.waitForTimeout(400);
-  await page.getByRole('button', { name: /공용 포토북에 올리기/ }).click();
-  await page.getByText(/사진을 저장했어요|고화질\(1,920px\)로 저장/).first().waitFor({ timeout: 6000 });
-  await page.waitForTimeout(600);
-  await shot('v2_photobook_album');
-  const albumCount = await page.getByText(/Day \d+ · /).count();
-  record('포토북 압축 업로드·앨범', albumCount > 0, `앨범 그룹 ${albumCount}개`);
+  // v23.25: 포토북 탭은 화면에서 뺐다 — 탭 구성이 일정·준비물·N빵 정산 셋뿐인지 확인한다.
+  const subtabLabels = await page.locator('[data-testid^="plan-subtab-"]').allInnerTexts();
+  record(
+    'v23.25 일정 탭 3개(포토북 없음)',
+    subtabLabels.length === 3 && !subtabLabels.some((t) => /포토북/.test(t)),
+    subtabLabels.join(' / '),
+  );
 
   // N빵 정산: 예산 대시보드 + 영수증 스캔
   await page.getByRole('button', { name: /N빵 정산/ }).last().click();
@@ -424,15 +423,19 @@ try {
   record('요약 일정표 인쇄·PDF', (await page.getByText(/모아플랜 \(MoaPlan\) 요약 일정표/).count()) > 0);
   await closeSheet();
 
-  // PRO 페이월 (포토북 내보내기 → 데모 PRO 체험)
-  await page.getByRole('button', { name: /포토북/ }).last().click();
-  await page.waitForTimeout(300);
-  await page.getByRole('button', { name: /포토북 앨범 저장|PDF·ZIP 저장/ }).click();
-  await page.getByText('MOAPLAN TRAVEL PASS').waitFor({ timeout: 5000 });
+  // 팀 패스 페이월 (마이 → 데모 체험 켜기)
+  await page.goto(`${BASE}/me`, { waitUntil: 'networkidle' });
+  await page.waitForTimeout(500);
+  await page.getByRole('button', { name: /모아플랜 팀 패스|모아플랜 TEAM PASS|모아플랜 PRO/ }).first().click();
+  await page.getByText('MOAPLAN TEAM PASS').waitFor({ timeout: 5000 });
   await shot('v2_pro');
   await page.getByTestId('pro-trial-start').click();
   await page.waitForTimeout(500);
-  record('PRO 페이월·데모 체험', /켰어요|까지|남음/.test((await page.locator('body').innerText()).replace(/\s+/g, ' ')));
+  record('팀 패스 페이월·데모 체험', /켰어요|까지|남음/.test((await page.locator('body').innerText()).replace(/\s+/g, ' ')));
+  // 공유·공개 발행은 일정 화면에서 이어진다 — 오사카 일정으로 돌아간다.
+  await page.goto(`${BASE}/#/plan/plan_osaka`, { waitUntil: 'networkidle' });
+  await page.getByText('Day 1').first().waitFor({ timeout: 10000 });
+  await page.waitForTimeout(700);
 
   // 공개 템플릿 발행
   await page.getByRole('button', { name: /공유/ }).first().click();

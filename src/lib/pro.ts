@@ -7,7 +7,7 @@ const KIND_KEY = 'moaplan.pro.kind.v1';
 
 /** 베타 체험 기간(일) — 정식 결제 전까지는 켠 날부터 7일. */
 export const PRO_TRIAL_DAYS = 7;
-/** 여행 패스 1회 결제 기간(일) — 상품 표기(4,900원 · 30일)와 같은 값. */
+/** 팀 패스 1회 결제 기간(일) — 상품 표기(3,900원 · 30일)와 같은 값. */
 export const PRO_PASS_DAYS = 30;
 
 export type ProKind = 'trial' | 'pass';
@@ -153,7 +153,7 @@ export function startTrial(): { kind: ProKind; until: Date } {
   return { kind: 'trial', until: new Date(Date.now() + PRO_TRIAL_DAYS * 86400000) };
 }
 
-/** 여행 패스 시작 — 이번 여행 한 번(30일). 남은 기간이 있으면 이어서 더한다. */
+/** 팀 패스 시작 — 이번 여행 한 번(30일). 남은 기간이 있으면 이어서 더한다. */
 export function startPass(): { kind: ProKind; until: Date } {
   const info = getProInfo();
   const base = info.pro && info.until && info.until.getTime() > Date.now() ? info.until.getTime() : Date.now();
@@ -213,7 +213,7 @@ export interface ProInfo {
   since: Date | null;
   /** 체험 종료 예정일 (호환용 — until 과 같은 값) */
   trialEndsAt: Date | null;
-  /** 여행 패스 종료 예정일 (패스일 때만) */
+  /** 팀 패스 종료 예정일 (패스일 때만) */
   passEndsAt: Date | null;
   /** 남은 일수 (오늘 포함, 0이면 오늘 종료) */
   daysLeft: number | null;

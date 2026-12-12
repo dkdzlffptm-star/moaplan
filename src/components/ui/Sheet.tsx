@@ -15,12 +15,17 @@ interface SheetProps {
    * 시트 위에 또 다른 시트(장소 설명 등)가 열려 있을 때 부모 시트가 Escape 로 함께 닫히지 않게 한다.
    */
   escapeDisabled?: boolean;
+  /**
+   * tall: 화면을 거의 다 채우는 시트(v23.25) — 장소 검색처럼 목록이 길고
+   * 입력창이 늘 위에 있어야 하는 화면에서 쓴다. 기본은 내용 높이만큼만 올라온다.
+   */
+  size?: 'default' | 'tall';
 }
 
 /** 겹쳐 열린 시트 수 — 하나가 닫혀도 아래 시트가 열려 있으면 본문 스크롤 잠금을 유지한다. */
 let openSheetCount = 0;
 
-export function Sheet({ open, onClose, title, subtitle, children, footer, escapeDisabled = false }: SheetProps) {
+export function Sheet({ open, onClose, title, subtitle, children, footer, escapeDisabled = false, size = 'default' }: SheetProps) {
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
   const escapeRef = useRef(escapeDisabled);
@@ -72,7 +77,9 @@ export function Sheet({ open, onClose, title, subtitle, children, footer, escape
   return createPortal(
     <div className="fixed inset-0 z-[900] flex justify-center bg-[#0B1220]/45 animate-fade-in" onClick={onClose}>
       <div
-        className="absolute flex max-h-[92dvh] w-full max-w-[480px] flex-col overflow-hidden rounded-t-[24px] bg-white shadow-sheet animate-sheet-up"
+        className={`absolute flex w-full max-w-[480px] flex-col overflow-hidden rounded-t-[24px] bg-white shadow-sheet animate-sheet-up ${
+          size === 'tall' ? 'h-[92dvh]' : 'max-h-[92dvh]'
+        }`}
         style={{
           bottom: viewport?.bottom ? viewport.bottom : 0,
           maxHeight: viewport ? Math.max(240, Math.min(viewport.height - 8, 900)) : undefined,

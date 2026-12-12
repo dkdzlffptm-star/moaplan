@@ -1,13 +1,13 @@
-import { BookmarkPlus, CalendarDays, Compass, Settings } from 'lucide-react';
+import { BookmarkPlus, CalendarDays, Settings } from 'lucide-react';
 import { navigate } from '../lib/router';
 import { t, useLang } from '../lib/i18n';
 
+/** 하단 탭은 '내 일정 · 공동보관함 · 마이' 셋만 — 코스 둘러보기는 화면에서 뺐다(v23.25). */
 type Tab = 'home' | 'stash' | 'explore' | 'me';
 
 const TABS: { key: Tab; labelKey: string; icon: typeof CalendarDays; path: string }[] = [
   { key: 'home', labelKey: 'nav.home', icon: CalendarDays, path: '/' },
   { key: 'stash', labelKey: 'nav.stash', icon: BookmarkPlus, path: '/stash' },
-  { key: 'explore', labelKey: 'nav.explore', icon: Compass, path: '/explore' },
   { key: 'me', labelKey: 'nav.me', icon: Settings, path: '/me' },
 ];
 

@@ -12,6 +12,9 @@ import { won } from '../../lib/format';
 import { getRate } from '../../lib/exchangeRates';
 import { usePlanRate } from '../../lib/useLiveRates';
 import { CurrencyConvertCard } from './CurrencyConvertCard';
+import { RECEIPT_FREE_PER_PLAN, receiptScansUsed as readScansUsed, recordReceiptScan } from '../../lib/freeLimits';
+import { usePro } from '../../lib/pro';
+import { ProModal } from '../ProModal';
 
 /** 영수증 확인 화면에서 함께 넘겨줄 값 — 지출 추가 시트를 미리 채우는 데 쓴다. */
 export interface ReceiptScanPrefill {
@@ -47,6 +50,10 @@ export function ReceiptScanSheet({
 }) {
   const toast = useToast();
   const tr = useTranslate();
+  const pro = usePro();
+  /** 무료 영수증 스캔 한도(일정당 3장) — 팀 패스면 세지 않는다(v23.25). */
+  const [scansUsed, setScansUsed] = useState(0);
+  const [paywallOpen, setPaywallOpen] = useState(false);
   /** 실시간 환율 — 현지 통화 영수증을 원화로 바꿈 때 같은 값을 쓴다. */
   const fx = usePlanRate(plan);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -93,6 +100,13 @@ export function ReceiptScanSheet({
     setPayerId((prev) => prev || members.find((m) => m.is_me)?.id || members[0]?.id || '');
   }, [members]);
 
+  useEffect(() => {
+    if (!open) return;
+    setScansUsed(readScansUsed(plan.id));
+  }, [open, plan.id, pro]);
+
+  const scanLimitReached = !pro && scansUsed >= RECEIPT_FREE_PER_PLAN;
+
   const show = (
     nextTitle: string,
     nextAmount: number,
@@ -110,7 +124,18 @@ export function ReceiptScanSheet({
   };
 
   const readFile = async (file: File) => {
+    if (scanLimitReached) {
+      setPaywallOpen(true);
+      return;
+    }
     setReading(true);
+    // 한도 차감은 '인식 시도가 끝난 뒤'에 — 사진을 잘못 골랐다가 바로 취소해도 한 장을 잃지 않게(v23.25).
+    let consumed = false;
+    const consumeScan = () => {
+      if (consumed || pro) return;
+      consumed = true;
+      setScansUsed(recordReceiptScan(plan.id));
+    };
     try {
       if (live) {
         // 기기에서 1,280px WebP로 줄인 뒤 Gemini 비전(scan-receipt)에 보낸다.
@@ -140,6 +165,7 @@ export function ReceiptScanSheet({
     } catch {
       show(tr(`${plan.destination || '여행'} 영수증`, `${plan.destination || 'Trip'} receipt`), 45000);
     } finally {
+      consumeScan();
       setReading(false);
     }
   };
@@ -196,6 +222,24 @@ export function ReceiptScanSheet({
       }
     >
       <div className="space-y-3 pb-2">
+        {!pro && (
+          <p className="flex items-center justify-between gap-2 rounded-xl bg-[#FFF9EC] px-3 py-2 text-[10.5px] font-semibold text-[#7A5A12]" data-testid="receipt-free-limit">
+            <span>
+              {tr(
+                `이 일정 무료 스캔 ${Math.min(scansUsed, RECEIPT_FREE_PER_PLAN)}/${RECEIPT_FREE_PER_PLAN}장 · 팀 패스는 무제한`,
+                `Free scans on this plan ${Math.min(scansUsed, RECEIPT_FREE_PER_PLAN)}/${RECEIPT_FREE_PER_PLAN} · unlimited with Team Pass`,
+              )}
+            </span>
+            <button
+              type="button"
+              onClick={() => setPaywallOpen(true)}
+              className="shrink-0 rounded-lg bg-white px-2 py-1 text-[10.5px] font-bold text-[#8A5A12]"
+              data-testid="receipt-limit-paywall"
+            >
+              {tr('팀 패스 보기', 'Team Pass')}
+            </button>
+          </p>
+        )}
         <div className="rounded-2xl border-2 border-dashed border-indigo-200 bg-indigo-50/40 p-4 text-center">
           <input
             ref={fileRef}
@@ -337,6 +381,11 @@ export function ReceiptScanSheet({
           </div>
         )}
       </div>
+      <ProModal
+        open={paywallOpen}
+        onClose={() => setPaywallOpen(false)}
+        headline={tr('이 일정에서 영수증 스캔을 무제한으로', 'Unlimited receipt scans on this plan')}
+      />
     </Sheet>
   );
 }

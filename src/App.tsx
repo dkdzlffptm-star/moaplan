@@ -10,9 +10,10 @@ import { LegalPage } from './components/LegalPage';
 import { AccountDeletionPage } from './components/AccountDeletionPage';
 import { NewPlanSheet } from './components/NewPlanSheet';
 import { AiPlanModal } from './components/AiPlanModal';
-import { ProfileSetupModal } from './components/ProfileSetupModal';
+import { NicknameSheet } from './components/NicknameSheet';
+import { clearNicknameSkip, registerNicknameRequest, rememberNicknameSkip } from './lib/nicknameGate';
 import { Logo } from './components/Logo';
-import { db, dataMode } from './services/db';
+import { db } from './services/db';
 import { navigate, parseLocation, type Route } from './lib/router';
 import { useLang } from './lib/i18n';
 import { restoreEntitlement } from './lib/pro';
@@ -26,14 +27,8 @@ export default function App() {
   const [newPlanOpen, setNewPlanOpen] = useState(false);
   const [aiOpen, setAiOpen] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
-  /** '나중에 정하기'로 닉네임 설정을 건너뛴 사람 — 새로고침해도 다시 막지 않는다. */
-  const [profileSkipped, setProfileSkipped] = useState(() => {
-    try {
-      return localStorage.getItem('moaplan.profile.skip') === '1';
-    } catch {
-      return false;
-    }
-  });
+  /** 협업 동작을 처음 시도할 때 띄우는 닉네임 시트의 대기자(v23.25) */
+  const [nicknameRequest, setNicknameRequest] = useState<{ resolve: (user: AppUser | null) => void } | null>(null);
 
   useEffect(() => {
     // 브라우저 탭·PWA 제목도 화면 언어를 따른다.
@@ -53,11 +48,24 @@ export default function App() {
     };
   }, []);
 
+  // 일정 화면이 '이름을 정해야 하는 순간'을 알려 오면 이 시트를 띄운다 — 홈 첫 진입에는 뜨지 않는다.
+  useEffect(
+    () =>
+      registerNicknameRequest((resolve) => {
+        setNicknameRequest((pending) => {
+          // 이미 떠 있으면 마지막 요청으로 이어 받는다(연속 탭으로 시트가 겹치지 않게).
+          pending?.resolve(null);
+          return { resolve };
+        });
+      }),
+    [],
+  );
+
   useEffect(() => {
     let alive = true;
     db.getUser()
       .then((found) => {
-        // 계정에 저장된 여행 패스 권한이 이 기기보다 길면 복원한다(기기 변경·재설치).
+        // 계정에 저장된 팀 패스 권한이 이 기기보다 길면 복원한다(기기 변경·재설치).
         if (found?.pro_until) restoreEntitlement(found.pro_until, found.pro_kind);
         if (alive) setUser(found);
       })
@@ -160,16 +168,6 @@ export default function App() {
     return <LoginScreen onLogin={handleLogin} />;
   }
 
-  const needsProfile =
-    dataMode === 'supabase' && Boolean(!user.handle || user.needs_setup) && !profileSkipped;
-  const skipProfile = () => {
-    try {
-      localStorage.setItem('moaplan.profile.skip', '1');
-    } catch {
-      /* 저장 못 해도 이번에는 닫는다 */
-    }
-    setProfileSkipped(true);
-  };
 
   return (
     <>
@@ -184,10 +182,28 @@ export default function App() {
         />
       )}
 
-      {route.name === 'plan' && <PlanScreen planId={route.id} onBack={goHome} user={user} />}
+      {route.name === 'plan' && (
+        <PlanScreen
+          planId={route.id}
+          onBack={goHome}
+          user={user}
+          onUser={(next) => {
+            clearNicknameSkip();
+            setUser(next);
+          }}
+        />
+      )}
 
       {route.name === 'stash' && (
-        <StashScreen key={route.invite ?? 'stash'} onBack={goHome} user={user} inviteSlug={route.invite} />
+        <StashScreen
+          key={`${route.invite ?? 'stash'}-${route.to ?? ''}`}
+          onBack={() => (route.to ? navigate(`/plan/${route.to}`) : goHome())}
+          user={user}
+          inviteSlug={route.invite}
+          addToPlanId={route.to}
+          addToDay={route.day}
+          onAddedToPlan={(planId: string) => navigate(`/plan/${planId}`)}
+        />
       )}
 
       {route.name === 'explore' && <ExploreScreen onBack={goHome} />}
@@ -227,22 +243,24 @@ export default function App() {
         }}
       />
 
-      {/* 최초 1회 닉네임·@아이디 설정 — 일행에게 보일 이름과 초대받을 아이디. '나중에'로 건너뛸 수 있다. */}
-      <ProfileSetupModal
-        open={needsProfile}
-        user={user}
-        firstTime
-        onDone={(next) => {
-          setProfileSkipped(false);
-          try {
-            localStorage.removeItem('moaplan.profile.skip');
-          } catch {
-            /* 무시 */
-          }
-          setUser(next);
-        }}
-        onClose={skipProfile}
-      />
+      {/* 이름은 필요할 때 한 번만 — 협업 동작을 처음 시도하는 순간에 한 칸으로 묻는다(v23.25). */}
+      {nicknameRequest && (
+        <NicknameSheet
+          open
+          user={user}
+          onDone={(next) => {
+            clearNicknameSkip();
+            setUser(next);
+            nicknameRequest.resolve(next);
+            setNicknameRequest(null);
+          }}
+          onClose={() => {
+            rememberNicknameSkip();
+            nicknameRequest.resolve(null);
+            setNicknameRequest(null);
+          }}
+        />
+      )}
     </>
   );
 }

@@ -69,15 +69,20 @@ function stripParticle(token: string): string {
 
 /** 행위·이동 — 이것만 남는 제목은 장소가 아니므로 핀을 찍지 않는다. */
 const ACTION_TOKENS = new Set([
-  '이동', '체크인', '체크아웃', '보관', '관람', '산책', '식사', '도착', '출발', '복귀', '귀가', '휴식', '구경', '투어',
+  '이동', '체크인', '체크아웃', '보관', '관람', '산책', '식사', '도착', '출발', '복귀', '귀가', '귀국', '휴식', '구경', '투어',
   '입장', '탑승', '하차', '환승', '예약', '수령', '배송', '짐', '짐보관', '자유시간', '일정', '코스', '여정', '출국', '입국',
   '기념품', '쇼핑', '회의', '업무', '약속', '모임', '픽업', '샌딩', '이동수단', '탈것', '숙박',
-  'checkin', 'checkout', 'move', 'transfer', 'pickup', 'dropoff', 'shopping', 'sightseeing', 'tour',
+  // 공항·숙소에서 하는 절차(v23.25) — '수속'·'짐 맡기기'가 지명처럼 검색돼 도로 핀이 박히던 것.
+  '수속', '탑승수속', '출입국', '출입국수속', '입국수속', '출국수속', '짐맡기기', '맡기기', '보관소', '라운지',
+  '도보', '택시', '지하철', '버스', '기차', '렌터카', '주차', '환승역', '정류장',
+  'checkin', 'checkout', 'check-in', 'check-out', 'move', 'transfer', 'pickup', 'dropoff', 'shopping',
+  'sightseeing', 'tour', 'free-time', 'freetime', 'rest', 'departure', 'arrival', 'return', 'immigration',
+  'bag-drop', 'bagdrop', 'luggage',
 ]);
 
 /** 결과가 도로·고속도로면 장소가 아니다 — 행위 제목에 이런 핀이 박히면 동선이 엉뚱해진다. */
 const ROAD_LIKE =
-  /\b(route|highway|motorway|expressway|freeway|toll)\b|(?:dori|dōri|doori)\b|(?:street|avenue|boulevard|road)\s*$|市道|国道|府道|通り|街道|大路|公路|ถนน|đường/i;
+  /\b(route|highway|motorway|expressway|freeway|toll|interchange|junction)\b|(?:dori|dōri|doori)\b|(?:street|avenue|boulevard|road)\s*$|市道|国道|府道|通り|街道|大路|公路|도로|대로|고속도로|가도|ถนน|đường/i;
 
 export interface ItemTitleAnalysis {
   /** 핀을 찍어도 되는 제목인가(고유 이름이 남는가) */
@@ -97,7 +102,7 @@ export interface ItemTitleAnalysis {
  * 그대로 지도에 검색해, 도로(`Sennichimae Dori Street`)·시도(`市道南北線`) 좌표가 박혔다.
  * 이제는 행위·일반명사를 걷어 내고 남는 고유 이름으로만 찾고, 남는 이름이 없으면 핀 없이 저장한다.
  */
-export function analyzeItemTitle(raw: string): ItemTitleAnalysis {
+export function analyzeItemTitle(raw: string, destination = ''): ItemTitleAnalysis {
   const text = clean(raw);
   if (text.length < 2) return { pinAllowed: false, query: '', reason: 'action', wasAction: false };
   const words = text
@@ -122,6 +127,12 @@ export function analyzeItemTitle(raw: string): ItemTitleAnalysis {
   }
   if (proper.length === 0) {
     return { pinAllowed: false, query: text, reason: wasAction ? 'action' : 'generic', wasAction };
+  }
+  // '오사카 자유시간' — 행위 + 여행지 이름만 남으면 그 도시 한가운데에 핀을 찍는 것과 같다.
+  // 여행지 이름만으로는 어느 곳인지 알 수 없으므로 핀을 만들지 않는다(v23.25).
+  const dest = normalize(destination);
+  if (wasAction && dest && proper.every((token) => dest.includes(normalize(token)))) {
+    return { pinAllowed: false, query: text, reason: 'action', wasAction };
   }
   return { pinAllowed: true, query: proper.join(' '), reason: 'ok', wasAction };
 }
@@ -189,7 +200,7 @@ export async function resolveItemPlace(
   const original = clean(name);
   if (original.length < 2) return null;
   // ①-2: 제목이 행위·일반명사면 지도에 묻지 않는다 — 엉뚱한 도로·시도 좌표가 박히던 원인.
-  const analysis = analyzeItemTitle(original);
+  const analysis = analyzeItemTitle(original, clean(options.destination) || clean(options.plan.destination));
   if (!analysis.pinAllowed) return null;
   const query = analysis.query || original;
   const destination = clean(options.destination) || clean(options.plan.destination);
@@ -200,8 +211,11 @@ export async function resolveItemPlace(
     dayNumber: options.dayNumber ?? 1,
   });
   const center = context.center ? { lat: context.center.lat, lng: context.center.lng } : undefined;
-  /** 행위가 섞인 제목('난바역으로 이동')이 도로·고속도로에 꽂히면 동선이 거짓이 된다. */
-  const roadOk = (hitName: string) => !(analysis.wasAction && ROAD_LIKE.test(hitName));
+  /**
+   * 도로·고속도로 이름은 장소가 아니다 — 행위가 섞였든 아니든 받지 않는다(v23.25).
+   * ('난바역으로 이동' → Sennichimae Dori, '공항 수속' → 공항고속도로 같은 핀을 막는다.)
+   */
+  const roadOk = (hitName: string) => !ROAD_LIKE.test(hitName);
 
   // 국내(또는 목적지 미정) — 카카오 키워드 검색이 상호명·도로명 주소를 가장 정확히 준다.
   if (context.scope !== 'overseas') {
@@ -336,7 +350,7 @@ export async function resolveItemPlaces(
         continue;
       }
       // 행위·일반명사는 지도에 묻지 않고 바로 '좌표 없음'으로 넘긴다 — 시간도 아낀다.
-      const analysis = analyzeItemTitle(name);
+      const analysis = analyzeItemTitle(name, clean(options.destination) || clean(options.plan.destination));
       if (!analysis.pinAllowed) {
         unresolved.push(name);
         done += 1;

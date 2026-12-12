@@ -1552,12 +1552,12 @@ export function createLocalBackend(): Backend {
       const template: PublicTemplate = {
         id: uid('tpl'),
         author: currentUserName(),
-        clones: 1,
+        clones: 0,
         tags: [plan.destination || '추천', plan.kind === 'travel' ? '여행코스' : '일상데이트', '내공개코스'],
         plan: {
           ...plan,
           is_public_template: true,
-          clones_count: 1,
+          clones_count: 0,
           pinned_info: [],
           polls: [],
           photos: [],

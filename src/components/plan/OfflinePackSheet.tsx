@@ -162,7 +162,7 @@ export function OfflinePackSheet({
               </p>
             </div>
             <span className="shrink-0 rounded-full bg-white px-2 py-1 text-[10px] font-extrabold text-[#1B6BE8]">
-              {pro ? trText('패스 사용 중', 'Pass active') : trText('여행 패스', 'Travel Pass')}
+              {pro ? trText('패스 사용 중', 'Pass active') : trText('팀 패스', 'Team Pass')}
             </span>
           </div>
           <ul className="mt-2.5 grid grid-cols-2 gap-1.5 text-[11px] text-ink-soft">
@@ -211,7 +211,7 @@ export function OfflinePackSheet({
                 <p className="mt-0.5 text-[10.5px] leading-relaxed text-[#8A5A12]/80">
                   {pro
                     ? trText('지금 일정으로 새로 저장하면 현지에서 최신 일정을 볼 수 있어요.', 'Save again to see the latest plan offline.')
-                    : trText('여행 패스로 다시 저장하면 최신 일정이 담겨요.', 'Travel Pass can refresh this pack with the latest plan.')}
+                    : trText('팀 패스로 다시 저장하면 최신 일정이 담겨요.', 'Team Pass can refresh this pack with the latest plan.')}
                 </p>
               </div>
             )}
@@ -239,7 +239,7 @@ export function OfflinePackSheet({
                   <RefreshCw size={11} /> {trText('지금 일정으로 새로 저장', 'Refresh with current plan')}
                 </button>
               ) : (
-                <span className="text-[10.5px] text-ink-mute">{trText('새로 저장은 여행 패스 전용이에요', 'Re-saving needs the Travel Pass')}</span>
+                <span className="text-[10.5px] text-ink-mute">{trText('새로 저장은 팀 패스 전용이에요', 'Re-saving needs the Team Pass')}</span>
               )}
               <button
                 type="button"
@@ -269,17 +269,17 @@ export function OfflinePackSheet({
           <div className="space-y-2" data-testid="offline-pack-gate">
             <div className="rounded-2xl border border-[#F5E0AE] bg-[#FFF9EC] p-3">
               <p className="flex items-center gap-1.5 text-[12px] font-extrabold text-[#7A5A12]">
-                <Crown size={13} /> {trText('저장·HTML 파일은 여행 패스에 포함돼요', 'Saving and HTML export are part of Travel Pass')}
+                <Crown size={13} /> {trText('저장·HTML 파일은 팀 패스에 포함돼요', 'Saving and HTML export are part of Team Pass')}
               </p>
               <p className="mt-1 text-[11px] leading-relaxed text-[#7A5A12]/90">
                 {trText(
-                  '무료로도 일정·지도·공유·N빵·AI 10초 코스는 그대로 써요. 여행 패스는 "인터넷이 끊겼을 때"를 위한 4,900원 1회 결제예요.',
-                  'Plans, maps, sharing, splitting and AI courses stay free. Travel Pass is a ₩4,900 one-time add-on for when the internet drops.',
+                  '무료로도 일정·지도·공유·N빵·AI 10초 코스는 그대로 써요. 팀 패스는 "인터넷이 끊겼을 때"를 위한 3,900원 1회 결제예요.',
+                  'Plans, maps, sharing, splitting and AI courses stay free. Team Pass is a ₩3,900 one-time add-on for when the internet drops.',
                 )}
               </p>
             </div>
             <button type="button" className="btn-primary" onClick={onUpgrade} data-testid="offline-pack-upgrade">
-              <Crown size={16} /> {trText('여행 패스 4,900원으로 저장하기', 'Save with Travel Pass — ₩4,900')}
+              <Crown size={16} /> {trText('팀 패스 3,900원으로 저장하기', 'Save with Team Pass — ₩3,900')}
             </button>
             <button
               type="button"
