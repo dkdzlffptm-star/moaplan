@@ -79,7 +79,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
               {tr('베타 · 결제 없이 체험', 'Beta · try without paying')}
             </span>
           </div>
-          <h2 className="pr-8 text-[20px] font-extrabold leading-snug tracking-tight text-ink">
+          <h2 className="break-keep pr-8 text-[19px] font-extrabold leading-snug tracking-tight text-ink">
             {headline ??
               (pro
                 ? tr('팀 패스 혜택을 쓰고 있어요', 'Your Team Pass benefits are on')
