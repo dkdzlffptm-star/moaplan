@@ -115,7 +115,7 @@ export function BulkReorderSheet({
   );
 
   return (
-    <Sheet open={open} onClose={onClose} title={tr('순서·일자 한번에 정리', 'Reorder stops & days')} subtitle={tr('당일 묶음 이동부터 Day 통째로 맞바꾸기까지 한곳에서 처리해요.', 'Move a block of stops, or swap whole days, all in one place.')}>
+    <Sheet open={open} onClose={onClose} title={tr('순서·일자 한번에 정리', 'Reorder stops & days')} subtitle={tr('당일 묶음 이동부터 Day 통째로 맞바꾸기까지', 'Move a block of stops, or swap whole days')}>
       <div className="space-y-3 pb-3">
         <section className="rounded-2xl border border-brand-200 bg-brand-50/70 p-3.5">
           <SectionTitle
