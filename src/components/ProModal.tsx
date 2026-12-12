@@ -54,8 +54,8 @@ const COMPARE: {
 }[] = [
   { label: { ko: '일정·공동편집·지도·도착 현황', en: 'Plans, co-editing, maps, live status' }, free: { ko: '무제한', en: 'Unlimited' }, pro: { ko: '무제한', en: 'Unlimited' } },
   { label: { ko: '수동 N빵 정산', en: 'Manual bill splitting' }, free: { ko: '무제한', en: 'Unlimited' }, pro: { ko: '무제한', en: 'Unlimited' } },
-  { label: { ko: 'AI 10초 코스', en: 'AI course' }, free: { ko: '계정당 2회', en: '2 per account' }, pro: { ko: '무제한', en: 'Unlimited' } },
-  { label: { ko: '영수증 AI 스캔', en: 'Receipt scan' }, free: { ko: '일정당 3장', en: '3 per plan' }, pro: { ko: '무제한', en: 'Unlimited' } },
+  { label: { ko: 'AI 10초 코스', en: 'AI course' }, free: { ko: '계정당 2회 (베타: 기기 기준)', en: '2 per account (per device in beta)' }, pro: { ko: '무제한', en: 'Unlimited' } },
+  { label: { ko: '영수증 AI 스캔', en: 'Receipt scan' }, free: { ko: '일정당 3장 (베타: 기기 기준)', en: '3 per plan (per device in beta)' }, pro: { ko: '무제한', en: 'Unlimited' } },
   { label: { ko: '카톡용 송금 요약표 · 정산 리포트', en: 'Transfer summary · settlement report' }, free: { ko: '미리보기', en: 'Preview' }, pro: { ko: 'CSV · PDF · 복사', en: 'CSV · PDF · copy' } },
   { label: { ko: '오프라인 팩', en: 'Offline pack' }, free: { ko: '미리보기', en: 'Preview' }, pro: { ko: '저장 · 열람', en: 'Save · view' } },
 ];
@@ -87,8 +87,8 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
           </h2>
           <p className="mt-1.5 text-[12.5px] leading-relaxed text-ink-mute">
             {tr(
-              '일정·공동편집·지도·도착 현황·수동 N빵은 계속 무제한 무료예요. AI 10초 코스(계정당 2회)와 영수증 스캔(일정당 3장)만 무료 한도가 있고, 팀 패스는 그 한도를 없애고 정산 리포트·오프라인 팩을 더해요.',
-              'Plans, co-editing, maps, live status and manual splitting stay free and unlimited. AI courses (2 per account) and receipt scans (3 per plan) have free caps; Team Pass removes them and adds reports and the offline pack.',
+              '일정·공동편집·지도·도착 현황·수동 N빵은 계속 무제한 무료예요. AI 10초 코스(2회)와 영수증 스캔(3장)만 무료 한도가 있고, 팀 패스는 그 한도를 없애고 정산 리포트·오프라인 팩을 더해요. 베타에서는 두 한도를 이 기기에서만 세요.',
+              'Plans, co-editing, maps, live status and manual splitting stay free and unlimited. AI courses (2) and receipt scans (3) have free caps; Team Pass removes them and adds reports and the offline pack. In the beta both caps are counted on this device.',
             )}
           </p>
         </div>

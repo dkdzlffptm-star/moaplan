@@ -6,9 +6,9 @@
  *   로컬: PREVIEW=1 npm run verify:invite       (dist/ 를 4173 에서 띄워 같은 검증)
  *   다른 주소: VERIFY_BASE=http://127.0.0.1:4173 npm run verify:invite
  *
- * 확인 순서 (사용자 지시: "닉네임설정시 겹치는 닉네임은 설정안되게 해줘")
- *  ① A 최초 닉네임/@아이디 설정
- *  ② B가 A와 겹치는 닉네임(대소문자·앞뒤 공백 무시) 설정 시도 → 차단 + 안내 → 고유 닉네임 설정
+ * 확인 순서 (v23.25: 닉네임 한 칸 · @아이디는 내부 자동 · 첫 진입 시트 없음)
+ *  ① A 첫 진입에는 시트가 없고, 협업 동작(공유)에서 닉네임 한 칸 → 서버 저장·내부 아이디 자동
+ *  ② B가 A와 같은 표시 닉네임 설정 → 허용(내부 아이디만 자동·고유) → 내 이름으로 변경
  *  ③ A가 이름 수동 입력 없이 B의 닉네임/@아이디로 초대 → B 홈 도착 → 수락 시 이름 재입력 없이 명단 추가
  *  ④ B가 새 일정을 만들고 반대로 A를 닉네임으로 초대 → A 자동 추가 · 상호 약속 라이브 · N빵
  *  ⑤ 초대 링크 진입 시 닉네임이 있는 사용자는 이름 재입력 없이 자동 참여
@@ -136,56 +136,76 @@ const restSelect = async (token, query) => {
   return response.json().catch(() => null);
 };
 
-/** 게스트 로그인 → 첫 화면 */
+/**
+ * 게스트 로그인 → 홈. 홈 판별은 '새 일정' FAB(testid) 로 한다.
+ * (랜딩 화면에도 'AI 10초 코스' 문구가 있어 텍스트로는 홈과 구분되지 않는다 — 익명 가입이
+ *  429 등으로 실패하면 랜딩에 머문 채 통과해 버렸다.)
+ */
 const signInGuest = async (page) => {
-  await page.goto(`${BASE}/`, { waitUntil: 'domcontentloaded' });
-  await page.getByRole('heading', { name: '모아플랜' }).first().waitFor({ timeout: 30000 });
-  await page.getByRole('button', { name: /로그인 없이 둘러보기/ }).click();
-  const home = await page
-    .getByText('AI 10초 코스', { exact: false })
-    .first()
-    .waitFor({ timeout: 30000 })
-    .then(() => true)
-    .catch(() => false);
-  if (!home) {
-    await page.reload({ waitUntil: 'domcontentloaded' });
-    await page.getByRole('button', { name: /로그인 없이 둘러보기/ }).click().catch(() => undefined);
-    await waitText(page, 'AI 10초 코스', 30000);
-  }
+  const tryOnce = async () => {
+    await page.goto(`${BASE}/`, { waitUntil: 'domcontentloaded' });
+    await page.getByRole('heading', { name: '모아플랜' }).first().waitFor({ timeout: 30000 });
+    await page.getByRole('button', { name: /로그인 없이 둘러보기/ }).click();
+    return page.getByTestId('home-new-plan').waitFor({ timeout: 30000 }).then(() => true).catch(() => false);
+  };
+  if (await tryOnce()) return;
+  // 익명 가입 한도(429)·일시 오류면 한 번 더 시도하고, 그래도 안 되면 확실히 실패시킨다.
+  if (await tryOnce()) return;
+  throw new Error('게스트 로그인 후 홈이 열리지 않았습니다(익명 가입 한도 또는 네트워크).');
 };
 
-/** 최초 닉네임·@아이디 설정 모달에서 저장 */
-const setInitialProfile = async (page, name, handle) => {
+/**
+ * 마이 › 프로필 수정(ProfileSetupModal, v23.25)에서 닉네임 저장.
+ * @아이디 입력 칸은 없어졌다 — 내부 아이디는 닉네임에서 자동으로 만든다.
+ */
+const setInitialProfile = async (page, name) => {
   const nameInput = page.getByTestId('profile-name');
   await nameInput.waitFor({ timeout: 20000 });
   await nameInput.fill(name);
-  const handleInput = page.getByTestId('profile-handle');
-  await handleInput.fill(handle);
-  await page.waitForTimeout(900); // 중복 확인 디바운스
+  await page.waitForTimeout(600);
   await page.getByTestId('profile-save').click();
   await page.getByTestId('profile-name').waitFor({ state: 'detached', timeout: 20000 }).catch(() => undefined);
-  await page.waitForTimeout(1200);
+  await page.waitForTimeout(1400);
 };
 
 const createPlan = async (page, title) => {
-  await page.getByRole('button', { name: /새 일정/ }).first().click();
-  await page.getByRole('button', { name: /직접 만들기/ }).click();
-  await page.getByLabel('제목').fill(title);
+  await page.getByTestId('home-new-plan').click();
+  await page.getByTestId('newplan-manual').click();
+  /* 목적지는 v22.9부터 칩/검색이다(입력칸 아님). 부산 칩이 없으면 검색으로 고른다. */
+  const busanChip = page.getByTestId('newplan-dest-busan');
+  if (await busanChip.isVisible({ timeout: 4000 }).catch(() => false)) {
+    await busanChip.click();
+  } else {
+    await page.getByTestId('newplan-dest-input').fill('부산');
+    await page.getByTestId('newplan-dest-suggest-busan').click({ timeout: 8000 }).catch(() => undefined);
+  }
+  await page.waitForTimeout(500);
+  await page.locator('#plan-title').fill(title);
   const start = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
   const end = new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 10);
   await page.locator('#plan-start').fill(start);
   await page.locator('#plan-end').fill(end);
-  await page.getByLabel(/목적지/).fill('부산');
-  await page.getByRole('button', { name: '일정 만들기' }).click();
+  await page.getByTestId('newplan-submit').click();
   await page.waitForURL(/#\/plan\//, { timeout: 30000 });
   await page.waitForTimeout(1600);
   return page.url().split('#/plan/')[1]?.split(/[/?#]/)[0] ?? '';
 };
 
 const openShareSheet = async (page) => {
+  if (await page.getByTestId('share-handle-invite').isVisible().catch(() => false)) return;
   await page.locator('button[aria-label="공유"], button:has-text("공유")').first().click();
-  await page.getByTestId('share-handle-invite').waitFor({ timeout: 10000 });
+  /* v23.25: 협업 동작을 처음 누르면 닉네임 시트가 먼저 뜬다 — 이미 이름이 있으면 뜨지 않는다. */
+  if (await page.getByTestId('nickname-name').isVisible({ timeout: 2500 }).catch(() => false)) {
+    await page.getByTestId('nickname-later').click().catch(() => undefined);
+    await page.waitForTimeout(700);
+  }
+  await page.getByTestId('share-handle-invite').waitFor({ timeout: 15000 });
   await page.waitForTimeout(600);
+  /* 공유 링크가 꺼져 있으면 초대 검색이 잠긴다 — 켜고 진행. */
+  if (await page.getByTestId('share-link-on').isVisible().catch(() => false)) {
+    await page.getByTestId('share-link-on').click().catch(() => undefined);
+    await page.waitForTimeout(1200);
+  }
 };
 
 const closeSheet = async (page) => {
@@ -195,15 +215,15 @@ const closeSheet = async (page) => {
 
 const TS = String(Date.now()).slice(-6);
 const A_NAME = `검증알파${TS}`;
-const A_HANDLE = `qaalpha${TS}`;
 const B_NAME = `검증베타${TS}`;
-const B_HANDLE = `qabeta${TS}`;
 const PLAN_A = `닉네임 초대 검증 ${TS}`;
 const PLAN_B = `상호 초대 검증 ${TS}`;
 const PLAN_LINK = `링크 자동 참여 ${TS}`;
 
 let tokenA = '';
 let tokenB = '';
+let handleA = '';
+let handleB = '';
 let planIdA = '';
 let planIdB = '';
 let planIdLink = '';
@@ -217,25 +237,34 @@ try {
   ctxA = await newContext();
   const pageA = await ctxA.newPage();
   await signInGuest(pageA);
-  const firstTimeModal = await pageA
-    .getByTestId('profile-name')
-    .waitFor({ timeout: 20000 })
-    .then(() => true)
-    .catch(() => false);
-  record('① A · 첫 로그인에 닉네임·@아이디 설정 모달이 먼저 뜬다', firstTimeModal, '');
-  await pageA.getByTestId('profile-name').fill(A_NAME).catch(() => undefined);
-  await pageA.getByTestId('profile-handle').fill(A_HANDLE).catch(() => undefined);
-  await pageA.waitForTimeout(1000);
-  await shot(pageA, 'a_profile_setup');
-  await pageA.getByTestId('profile-save').click();
-  await pageA.getByTestId('profile-name').waitFor({ state: 'detached', timeout: 20000 }).catch(() => undefined);
-  await pageA.waitForTimeout(1400);
+  await pageA.waitForTimeout(1800);
+  const firstEntrySheet = await pageA.getByTestId('nickname-name').count();
+  record('① A · 첫 진입(둘러보기)에는 닉네임 시트가 뜨지 않는다', firstEntrySheet === 0, `시트 ${firstEntrySheet}개`);
+
+  planIdA = await createPlan(pageA, PLAN_A);
+  record('① A · 일정은 닉네임 없이 만들어진다', Boolean(planIdA), `${PLAN_A} · ${planIdA}`);
+  await pageA.getByTestId('plan-share').click();
+  const nicknameSheet = await pageA.getByTestId('nickname-name').waitFor({ timeout: 15000 }).then(() => true).catch(() => false);
+  const nicknameFields = await pageA.getByTestId('nickname-name').count();
+  const handleFields = await pageA.getByTestId('profile-handle').count();
+  record('① A · 협업 동작(공유)을 처음 누르면 닉네임 시트가 뜬다', nicknameSheet, '');
+  record(
+    '① A · 닉네임 한 칸만 묻는다(@아이디 입력칸 없음)',
+    nicknameFields === 1 && handleFields === 0,
+    `닉네임 ${nicknameFields} · @아이디 ${handleFields}`,
+  );
+  await shot(pageA, 'a_nickname_sheet');
+  await pageA.getByTestId('nickname-name').fill(A_NAME);
+  await pageA.getByTestId('nickname-save').click();
+  await pageA.getByTestId('nickname-name').waitFor({ state: 'detached', timeout: 20000 }).catch(() => undefined);
+  await pageA.waitForTimeout(1700);
   tokenA = await tokenOf(pageA);
   const profileA = await rpc(tokenA, 'my_profile', {});
+  handleA = String(profileA.body?.handle ?? '');
   record(
-    '① A · 닉네임과 @아이디가 서버에 저장됨',
-    Boolean(profileA.ok) && profileA.body?.name === A_NAME && profileA.body?.handle === A_HANDLE,
-    `name=${profileA.body?.name} handle=${profileA.body?.handle}`,
+    '① A · 닉네임이 서버에 저장되고 내부 @아이디는 자동으로 만들어짐',
+    Boolean(profileA.ok) && profileA.body?.name === A_NAME && /^[a-z0-9_]{3,20}$/.test(handleA),
+    `name=${profileA.body?.name} handle=${handleA}`,
   );
   await shot(pageA, 'a_home_profile');
 
@@ -243,60 +272,61 @@ try {
   ctxB = await newContext();
   const pageB = await ctxB.newPage();
   await signInGuest(pageB);
+  await pageB.waitForTimeout(1200);
+  await pageB.goto(`${BASE}/#/me`, { waitUntil: 'domcontentloaded' });
+  await pageB.waitForTimeout(2200);
+  await pageB.getByTestId('me-edit-profile').click();
   await pageB.getByTestId('profile-name').waitFor({ timeout: 20000 });
-  // 앞뒤 공백 + 다른 대소문자를 섞어도 표시 닉네임은 자유롭게 쓸 수 있어야 한다(v10).
+  // 앞뒤 공백을 섞어도 표시 닉네임은 자유롭게 쓸 수 있어야 한다.
   await pageB.getByTestId('profile-name').fill(`  ${A_NAME}  `);
-  await pageB.getByTestId('profile-handle').fill(B_HANDLE);
-  await pageB.waitForTimeout(1500);
-  const nameOkShown = await pageB
-    .getByTestId('profile-name-ok')
-    .isVisible()
-    .catch(() => false);
-  const saveDisabled = await pageB.getByTestId('profile-save').isDisabled().catch(() => true);
+  await pageB.waitForTimeout(900);
+  const nameOkShown = await pageB.getByTestId('profile-name-ok').isVisible().catch(() => false);
+  const bHandleFields = await pageB.getByTestId('profile-handle').count();
   record('② B · A와 같은 표시 닉네임 → 사용 가능 안내(중복 허용)', nameOkShown, '');
-  record('② B · 같은 닉네임이어도 저장 버튼 활성', saveDisabled === false, `disabled=${saveDisabled}`);
+  record('② B · 프로필 수정 화면에도 @아이디 입력칸이 없다', bHandleFields === 0, `@아이디 칸 ${bHandleFields}`);
   await shot(pageB, 'b_dup_nickname_allowed');
-
-  // 서버도 같은 닉네임을 허용하는지 (UI 를 우회한 요청)
+  await pageB.getByTestId('profile-save').click();
+  await pageB.getByTestId('profile-name').waitFor({ state: 'detached', timeout: 20000 }).catch(() => undefined);
+  await pageB.waitForTimeout(1500);
   tokenB = await tokenOf(pageB);
-  const dupTry = await rpc(tokenB, 'set_my_profile', { p_name: A_NAME, p_handle: B_HANDLE });
+  const dupTry = await rpc(tokenB, 'my_profile', {});
+  handleB = String(dupTry.body?.handle ?? '');
   record(
-    '② 서버 · 겹치는 닉네임 저장 허용(v10)',
-    dupTry.ok && String(dupTry.body?.name ?? '') === A_NAME,
-    `HTTP ${dupTry.status} · ${JSON.stringify(dupTry.body)?.slice(0, 120)}`,
+    '② 서버 · 겹치는 표시 닉네임 저장 허용 · 내부 아이디는 자동이고 서로 다름',
+    dupTry.ok && String(dupTry.body?.name ?? '') === A_NAME && handleB.length >= 3 && handleB !== handleA,
+    `name=${dupTry.body?.name} handle=${handleB} (A ${handleA})`,
   );
 
-  // B 고유 닉네임·아이디로 설정
+  // B 고유 닉네임으로 변경(이후 초대·명단에서 A와 구분)
+  await pageB.getByTestId('me-edit-profile').click();
+  await pageB.getByTestId('profile-name').waitFor({ timeout: 15000 });
   await pageB.getByTestId('profile-name').fill(B_NAME);
-  await pageB.getByTestId('profile-handle').fill(B_HANDLE);
-  await pageB.waitForTimeout(1500);
-  const bAvailable = await pageB.getByText('이 이름으로 시작할 수 있어요', { exact: false }).first().isVisible().catch(() => false);
-  record('② B · 내 닉네임·@아이디로 설정 가능', bAvailable, '');
+  await pageB.waitForTimeout(900);
   await pageB.getByTestId('profile-save').click();
   await pageB.getByTestId('profile-name').waitFor({ state: 'detached', timeout: 20000 }).catch(() => undefined);
   await pageB.waitForTimeout(1400);
   const profileB = await rpc(tokenB, 'my_profile', {});
   record(
-    '② B · 고유 닉네임·아이디로 설정 완료',
-    profileB.body?.name === B_NAME && profileB.body?.handle === B_HANDLE,
+    '② B · 내 닉네임으로 변경 완료(@아이디는 유지)',
+    profileB.body?.name === B_NAME && String(profileB.body?.handle ?? '') === handleB,
     `name=${profileB.body?.name} handle=${profileB.body?.handle}`,
   );
 
   // ── ③ A가 B를 닉네임으로 초대 → B 수락 ─────────────────────────
-  planIdA = await createPlan(pageA, PLAN_A);
-  record('③ A · 초대할 일정 생성', Boolean(planIdA), `${PLAN_A} · ${planIdA}`);
+  await pageA.goto(`${BASE}/#/plan/${planIdA}`, { waitUntil: 'domcontentloaded' });
+  await pageA.waitForTimeout(2000);
   await openShareSheet(pageA);
   const invitePanel = await pageA.getByTestId('share-handle-invite').isVisible().catch(() => false);
   record('③ A · 공유 시트에 "닉네임·아이디로 바로 초대" 칸', invitePanel, '');
   await pageA.getByTestId('invite-search').fill(B_NAME);
   const hitB = await pageA
-    .getByTestId(`invite-hit-${B_HANDLE}`)
+    .getByTestId(`invite-hit-${handleB}`)
     .waitFor({ timeout: 15000 })
     .then(() => true)
     .catch(() => false);
-  record('③ A · B를 닉네임으로 검색(이름 수동 입력 없음)', hitB, `hit invite-hit-${B_HANDLE}`);
+  record('③ A · B를 닉네임으로 검색(이름 수동 입력 없음)', hitB, `hit invite-hit-${handleB}`);
   await shot(pageA, 'a_share_search_b');
-  if (hitB) await pageA.getByTestId(`invite-send-${B_HANDLE}`).click();
+  if (hitB) await pageA.getByTestId(`invite-send-${handleB}`).click();
   await pageA.waitForTimeout(2000);
   const pendingText = await pageA.getByTestId('pending-invites').innerText().catch(() => '');
   record('③ A · 보낸 초대가 "수락을 기다리는 초대"에 표시', pendingText.includes(B_NAME), pendingText.replace(/\s+/g, ' ').trim().slice(0, 80));
@@ -314,8 +344,8 @@ try {
   const inviteBody = (await pageB.getByTestId('home-invites').innerText().catch(() => '')).replace(/\s+/g, ' ').trim();
   record('③ B · 홈에 A의 초대 카드 도착', inviteCard, inviteBody.slice(0, 90));
   record(
-    '③ B · 초대 카드에 주최자 닉네임·@아이디 표시',
-    inviteBody.includes(A_NAME) && inviteBody.includes(`@${A_HANDLE}`),
+    '③ B · 초대 카드에 주최자 닉네임만 표시(@아이디는 노출하지 않음)',
+    inviteBody.includes(A_NAME) && !inviteBody.includes(`@${handleA}`),
     inviteBody.slice(0, 90),
   );
   await shot(pageB, 'b_home_invite');
@@ -353,12 +383,12 @@ try {
   await openShareSheet(pageB);
   await pageB.getByTestId('invite-search').fill(A_NAME);
   const hitA = await pageB
-    .getByTestId(`invite-hit-${A_HANDLE}`)
+    .getByTestId(`invite-hit-${handleA}`)
     .waitFor({ timeout: 15000 })
     .then(() => true)
     .catch(() => false);
-  record('④ B · A를 닉네임으로 검색', hitA, `hit invite-hit-${A_HANDLE}`);
-  if (hitA) await pageB.getByTestId(`invite-send-${A_HANDLE}`).click();
+  record('④ B · A를 닉네임으로 검색', hitA, `hit invite-hit-${handleA}`);
+  if (hitA) await pageB.getByTestId(`invite-send-${handleA}`).click();
   await pageB.waitForTimeout(2000);
   const pendingB = (await pageB.getByTestId('pending-invites').innerText().catch(() => '')).replace(/\s+/g, ' ');
   record('④ B · A에게 보낸 초대 대기 표시', pendingB.includes(A_NAME), pendingB.slice(0, 80));
@@ -442,7 +472,11 @@ try {
   await pageD.waitForTimeout(1500);
   const nicknameInputShown = await pageD.getByTestId('share-nickname').count();
   const ctaText = (await pageD.getByTestId('share-accept-cta').innerText().catch(() => '')).replace(/\s+/g, ' ').trim();
-  record('⑤ 링크 진입 · 닉네임이 있는 B는 이름 입력칸 없이 참여 버튼', nicknameInputShown === 0 && ctaText.includes(B_HANDLE), `입력칸 ${nicknameInputShown}개 · 버튼 "${ctaText}"`);
+  record(
+    '⑤ 링크 진입 · 닉네임이 있는 B는 이름 입력칸 없이 "B님으로 참여" 버튼',
+    nicknameInputShown === 0 && ctaText.includes(B_NAME),
+    `입력칸 ${nicknameInputShown}개 · 버튼 "${ctaText}"`,
+  );
   await shot(pageD, 'link_join_ready');
   await pageD.getByTestId('share-accept-cta').click();
   await pageD.waitForURL(/#\/plan\//, { timeout: 30000 });
@@ -454,13 +488,13 @@ try {
   await ctxD.close();
 
   // ── ⑥ REST 중복·정규화·예약어 매트릭스 ──────────────────────────
-  const handleCase = await rpc(tokenB, 'set_my_profile', { p_name: B_NAME, p_handle: A_HANDLE.toUpperCase() });
+  const handleCase = await rpc(tokenB, 'set_my_profile', { p_name: B_NAME, p_handle: handleA.toUpperCase() });
   record(
     '⑥ 서버 · 다른 사람 @아이디(대문자 입력) 저장 거부',
     !handleCase.ok && String(JSON.stringify(handleCase.body)).toLowerCase().includes('handle already taken'),
     `HTTP ${handleCase.status}`,
   );
-  const nameSpace = await rpc(tokenB, 'set_my_profile', { p_name: `   ${A_NAME}   `, p_handle: B_HANDLE });
+  const nameSpace = await rpc(tokenB, 'set_my_profile', { p_name: `   ${A_NAME}   `, p_handle: handleB });
   record(
     '⑥ 서버 · 같은 닉네임(앞뒤 공백) 저장 허용(v10)',
     nameSpace.ok && String(nameSpace.body?.name ?? '') === A_NAME,
@@ -472,16 +506,16 @@ try {
   record('⑥ 서버 · 형식에 맞지 않는 아이디 거부', !badHandle.ok && String(JSON.stringify(badHandle.body)).toLowerCase().includes('3-20'), `HTTP ${badHandle.status}`);
   // 대소문자만 다른 닉네임(ASCII)도 허용된다(v10) — @아이디만 고유.
   const caseName = `QaCase${TS}`;
-  const setCase = await rpc(tokenA, 'set_my_profile', { p_name: caseName, p_handle: A_HANDLE });
-  const lowerTry = await rpc(tokenB, 'set_my_profile', { p_name: caseName.toLowerCase(), p_handle: B_HANDLE });
+  const setCase = await rpc(tokenA, 'set_my_profile', { p_name: caseName, p_handle: handleA });
+  const lowerTry = await rpc(tokenB, 'set_my_profile', { p_name: caseName.toLowerCase(), p_handle: handleB });
   record(
     '⑥ 서버 · 대소문자만 다른 닉네임 저장 허용(v10)',
     setCase.ok && lowerTry.ok,
     `A=${caseName} → B=${caseName.toLowerCase()} · HTTP ${lowerTry.status}`,
   );
-  const restore = await rpc(tokenA, 'set_my_profile', { p_name: A_NAME, p_handle: A_HANDLE });
+  const restore = await rpc(tokenA, 'set_my_profile', { p_name: A_NAME, p_handle: handleA });
   record('⑥ 정리 · A 닉네임 원복', restore.ok && restore.body?.name === A_NAME, JSON.stringify(restore.body)?.slice(0, 80));
-  const checkProfile = await rpc(tokenB, 'check_profile_available', { p_name: A_NAME, p_handle: A_HANDLE });
+  const checkProfile = await rpc(tokenB, 'check_profile_available', { p_name: A_NAME, p_handle: handleA });
   record(
     '⑥ 사전 확인 · 닉네임 사용 가능(name_ok=true) · @아이디 불가(handle_ok=false)',
     checkProfile.ok && checkProfile.body?.name_ok === true && checkProfile.body?.handle_ok === false,
@@ -492,7 +526,7 @@ try {
   await pageB.goto(`${BASE}/#/me`, { waitUntil: 'domcontentloaded' });
   await pageB.waitForTimeout(2200);
   const meHandle = await pageB.getByTestId('me-handle').innerText().catch(() => '');
-  record('설정 · 마이페이지에 내 @아이디 표시', meHandle.trim() === `@${B_HANDLE}`, meHandle.trim());
+  record('설정 · 마이페이지에 내 @아이디 표시(내 화면에서만)', meHandle.trim() === `@${handleB}`, meHandle.trim());
   await pageB.getByTestId('me-edit-profile').click();
   await pageB.waitForTimeout(900);
   const editName = await pageB.getByTestId('profile-name').inputValue().catch(() => '');
@@ -500,13 +534,13 @@ try {
   await pageB.getByTestId('profile-name').fill(A_NAME);
   await pageB.waitForTimeout(1500);
   const editAllowed = await pageB.getByTestId('profile-name-ok').isVisible().catch(() => false);
-  record('설정 · 수정 중에도 겹치는 닉네임 저장 가능(v10)', editAllowed, '');
+  record('설정 · 수정 중에도 겹치는 닉네임 저장 가능', editAllowed, '');
   await shot(pageB, 'me_edit_profile');
   await pageB.getByTestId('profile-name').fill(B_NAME);
   await pageB.waitForTimeout(1200);
   await pageB.getByTestId('profile-save').click();
   await pageB.waitForTimeout(1500);
-  record('설정 · 같은 닉네임으로 저장(유지) 성공', (await pageB.getByTestId('me-handle').innerText().catch(() => '')).includes(B_HANDLE), '');
+  record('설정 · 같은 닉네임으로 저장(유지) 성공', (await pageB.getByTestId('me-handle').innerText().catch(() => '')).includes(handleB), '');
 } catch (error) {
   record('예외', false, error instanceof Error ? `${error.message.split('\n')[0]}` : String(error));
   console.error(error);

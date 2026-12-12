@@ -310,16 +310,21 @@ try {
   const pollBefore = await firstPoll.innerText();
   // 이미 투표한 상태면 '다시 투표하기', 아직 안 했으면 그대로 선택 — 두 상태 모두에서 1인 1표를 본다(v23.16).
   const revote = firstPoll.getByTestId('poll-revote');
-  if (await revote.count()) await revote.click();
+  /* 이미 낸 표가 있으면 다시 투표해도 총 표가 그대로여야 하고, 처음이면 +1 되어야 한다.
+     (시드 투표의 표는 다른 일행 것이라 첫 투표에서 1표가 늘어나는 것이 정상이다.) */
+  const hadVote = (await revote.count()) > 0;
+  const totalBefore = Number(pollBefore.match(/총 (\d+)표/)?.[1] ?? -1);
+  if (hadVote) await revote.click();
   else await firstPoll.getByTestId('poll-open').first().click().catch(() => undefined);
   await firstPoll.getByRole('button', { name: '대림창고 옆 숨은 LP 카페 선택' }).click();
   await firstPoll.getByTestId('poll-vote-submit').click();
   await page.waitForTimeout(700);
   const pollAfter = await firstPoll.innerText();
+  const totalAfter = Number(pollAfter.match(/총 (\d+)표/)?.[1] ?? -2);
   record(
-    '투표 다시 투표(표 수 부풀림 없음)',
-    pollAfter.includes('총 3표') && /대림창고 옆 숨은 LP 카페[\s\S]*2표/.test(pollAfter) && pollAfter.includes('투표 완료'),
-    short(`${pollBefore.match(/총 \d+표/)?.[0]} → ${pollAfter.match(/총 \d+표/)?.[0]}`),
+    '투표 1인 1표(처음엔 +1 · 다시 투표는 그대로)',
+    totalAfter === totalBefore + (hadVote ? 0 : 1) && /대림창고 옆 숨은 LP 카페[\s\S]*2표/.test(pollAfter) && pollAfter.includes('투표 완료'),
+    short(`${totalBefore}표 → ${totalAfter}표 · ${hadVote ? '재투표' : '첫 투표'}`),
   );
 
   // 새 투표 만들기 (복수 선택)
@@ -440,6 +445,11 @@ try {
   }
   const reverseName = await page.getByTestId('map-picker-name').inputValue();
   await page.getByTestId('map-picker-name').fill('성수 팝업 스팟');
+  /* v23.23부터 보관함 핀 담기는 '지역·카테고리·메모 더 적기'가 접혀 있어, 먼저 펼쳐야 메모 칸이 있다. */
+  if (!(await page.getByTestId('map-picker-memo').isVisible().catch(() => false))) {
+    await page.getByTestId('map-picker-details-toggle').click();
+    await page.getByTestId('map-picker-memo').waitFor({ timeout: 8000 });
+  }
   await page.getByTestId('map-picker-memo').fill('주말 예약제, 지도 핀으로 저장');
   await page.screenshot({ path: path.join(SHOT_DIR, 'pages_13_stash_map_picker.png') });
   await page.getByTestId('map-picker-save').click();

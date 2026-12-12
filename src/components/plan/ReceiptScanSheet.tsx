@@ -226,8 +226,9 @@ export function ReceiptScanSheet({
           <p className="flex items-center justify-between gap-2 rounded-xl bg-[#FFF9EC] px-3 py-2 text-[10.5px] font-semibold text-[#7A5A12]" data-testid="receipt-free-limit">
             <span>
               {tr(
-                `이 일정 무료 스캔 ${Math.min(scansUsed, RECEIPT_FREE_PER_PLAN)}/${RECEIPT_FREE_PER_PLAN}장 · 팀 패스는 무제한`,
-                `Free scans on this plan ${Math.min(scansUsed, RECEIPT_FREE_PER_PLAN)}/${RECEIPT_FREE_PER_PLAN} · unlimited with Team Pass`,
+                // 한도는 기기에 남긴다(베타) — 같은 일정이라도 다른 사람 폰에서는 따로 센다.
+                `이 기기 무료 스캔 ${Math.min(scansUsed, RECEIPT_FREE_PER_PLAN)}/${RECEIPT_FREE_PER_PLAN}장 · 팀 패스는 무제한`,
+                `Free scans on this device ${Math.min(scansUsed, RECEIPT_FREE_PER_PLAN)}/${RECEIPT_FREE_PER_PLAN} · unlimited with Team Pass`,
               )}
             </span>
             <button
@@ -240,7 +241,7 @@ export function ReceiptScanSheet({
             </button>
           </p>
         )}
-        <div className="rounded-2xl border-2 border-dashed border-indigo-200 bg-indigo-50/40 p-4 text-center">
+        <div className="rounded-2xl border-2 border-dashed border-brand/25 bg-brand-50/50 p-4 text-center">
           <input
             ref={fileRef}
             type="file"
@@ -256,7 +257,7 @@ export function ReceiptScanSheet({
             type="button"
             disabled={reading}
             onClick={() => fileRef.current?.click()}
-            className="mb-2 rounded-xl bg-indigo-600 px-4 py-2 text-[12px] font-bold text-white disabled:opacity-60"
+            className="mb-2 min-h-[36px] rounded-xl bg-brand px-4 py-2 text-[12px] font-bold text-white disabled:opacity-60"
           >
             {reading ? tr('사진에서 금액을 읽는 중…', 'Reading the amount…') : tr('영수증 사진 선택하기', 'Choose a receipt photo')}
           </button>
@@ -269,7 +270,7 @@ export function ReceiptScanSheet({
               show(tr('도톤보리 야키니쿠 저녁', 'Dotonbori yakiniku dinner'), 96000);
               toast.show(tr('샘플 영수증(96,000원)을 불러왔어요.', 'Loaded a sample receipt (₩96,000).'));
             }}
-            className="mt-2 text-[11.5px] font-bold text-indigo-600 underline"
+            className="mt-2 text-[11.5px] font-bold text-brand underline"
           >
             {tr('샘플 영수증(도톤보리 야키니쿠 96,000원) 스캔 테스트', 'Try the sample receipt (Dotonbori yakiniku, ₩96,000)')}
           </button>
@@ -277,7 +278,7 @@ export function ReceiptScanSheet({
 
         {detected && (
           <div className="space-y-2 rounded-2xl bg-[#F7F8FA] p-3.5">
-            <p className="flex items-center gap-1 text-[11.5px] font-extrabold text-indigo-600">
+            <p className="flex items-center gap-1 text-[11.5px] font-extrabold text-brand">
               <ScanLine size={13} /> {live ? tr('인식 결과 — 금액을 확인·수정하세요', 'Read result — check and fix the amount') : tr('샘플 인식 결과 — 금액을 확인·수정하세요', 'Sample result — check and fix the amount')}
             </p>
             <input className="input py-2.5 font-bold" value={title} onChange={(e) => setTitle(e.target.value)} aria-label={tr('상호명', 'Merchant')} />

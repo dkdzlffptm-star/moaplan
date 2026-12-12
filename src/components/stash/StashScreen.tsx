@@ -453,7 +453,9 @@ export function StashScreen({
           <div className="min-w-0 flex-1">
             <h1 className="text-[18px] font-extrabold text-ink">{tr('공동 장소 보관함', 'Shared place stash')}</h1>
             <p className="mt-0.5 text-[11px] text-ink-mute">
-              {tr('마음에 든 맛집·릴스 장소를 함께 모아두고 코스로 조합', 'Collect places you like with friends, then build a course')}
+              {addToPlanId
+                ? tr('담을 곳을 고른 뒤 ‘이 일정에 담기’로 한 번에 넣어요 · 담고 돌아오면 일정에 보여요', "Pick places, then tap ‘Add to this plan’ — they show up when you go back")
+                : tr('마음에 든 맛집·릴스 장소를 함께 모아두고 코스로 조합', 'Collect places you like with friends, then build a course')}
             </p>
           </div>
         </div>

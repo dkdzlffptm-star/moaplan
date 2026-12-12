@@ -526,8 +526,9 @@ export function AiPlanModal({
             <p className="mt-1.5 flex items-center justify-between gap-2 text-[10.5px] font-semibold text-ink-mute" data-testid="ai-free-limit">
               <span>
                 {tr(
-                  `무료 AI 코스 ${Math.min(aiUsed, AI_FREE_TRIES)}/${AI_FREE_TRIES}회 사용 · 팀 패스는 무제한`,
-                  `Free AI courses ${Math.min(aiUsed, AI_FREE_TRIES)}/${AI_FREE_TRIES} used · unlimited with Team Pass`,
+                  // 기기 기준으로 센다(베타) — 다른 폰에서는 따로 센다.
+                  `무료 AI 코스 ${Math.min(aiUsed, AI_FREE_TRIES)}/${AI_FREE_TRIES}회 사용 · 이 기기 기준 · 팀 패스는 무제한`,
+                  `Free AI courses ${Math.min(aiUsed, AI_FREE_TRIES)}/${AI_FREE_TRIES} used · on this device · unlimited with Team Pass`,
                 )}
               </span>
               <button

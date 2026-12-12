@@ -609,6 +609,7 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
             setReceiptOpen(true);
           }}
           className="btn-secondary min-h-[46px]"
+          data-testid="receipt-scan-cta"
         >
           <ScanLine size={16} /> {tr('영수증 1초 스캔', 'Scan a receipt')}
         </button>

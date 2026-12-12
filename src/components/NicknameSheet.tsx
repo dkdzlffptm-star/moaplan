@@ -4,6 +4,7 @@ import { Sheet } from './ui/Sheet';
 import { useToast } from './ui/Toast';
 import { db } from '../services/db';
 import { useTranslate } from '../lib/i18n';
+import { errorMessage } from '../lib/format';
 import type { AppUser } from '../types';
 
 /** 닉네임에서 초대용 내부 아이디를 만든다(화면에는 드러내지 않는다). */
@@ -68,7 +69,8 @@ export function NicknameSheet({
         onDone(updated);
         return;
       } catch (err) {
-        const raw = err instanceof Error ? err.message : String(err);
+        // Supabase 오류는 Error 인스턴스가 아니라 {message} 객체다 — errorMessage 로 꺼내야 문구가 산다.
+        const raw = errorMessage(err);
         if (/handle/i.test(raw) && /taken|사용 중/i.test(raw)) {
           // 자동으로 만든 아이디가 이미 쓰이면 다른 꼬리로 한 번 더 시도한다.
           handle = `moa${Math.floor(1000 + Math.random() * 9000)}`;

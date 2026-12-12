@@ -670,6 +670,7 @@ export function NewPlanSheet({
           <button
             type="button"
             onClick={onAi}
+            data-testid="newplan-ai"
             className="flex w-full items-center gap-3.5 rounded-2xl border border-brand/20 bg-gradient-to-br from-[#EEF5FF] to-[#F7F2FF] p-3.5 text-left transition-colors active:from-[#E3EEFF]"
           >
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand text-white shadow-float">

@@ -391,7 +391,7 @@ export function HomeScreen({
             <button
               type="button"
               onClick={() => setProOpen(true)}
-              className="inline-flex items-center gap-0.5 rounded-full bg-brand-50 px-2 py-[3px] text-[9.5px] font-extrabold tracking-wider text-brand"
+              className="inline-flex min-h-[32px] items-center gap-0.5 rounded-full bg-brand-50 px-2.5 py-1 text-[9.5px] font-extrabold tracking-wider text-brand"
               aria-label={t('home.proLabel')}
             >
               <Crown size={9} strokeWidth={2.6} /> {pro ? t('home.proUsing') : tr('팀 패스', 'Team Pass')}
@@ -543,7 +543,7 @@ export function HomeScreen({
             <button
               type="button"
               onClick={dismissGuide}
-              className="shrink-0 rounded-full p-1 text-ink-faint active:bg-[#F2F4F6]"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-ink-faint active:bg-[#F2F4F6]"
               aria-label={t('home.guideClose')}
             >
               ✕

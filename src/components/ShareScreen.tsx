@@ -21,7 +21,7 @@ import { useToast } from './ui/Toast';
 import { db, dataMode } from '../services/db';
 import { CATEGORY_META, GUEST_STATUS_META, type AppUser, type Plan, type PlanItem } from '../types';
 import { addDays, dayCount, formatRange, formatShort } from '../lib/date';
-import { copyText, won } from '../lib/format';
+import { copyText, errorMessage, won } from '../lib/format';
 import { navigate, sharePayloadCode, shareUrl } from '../lib/router';
 import { decodeShareSnapshot } from '../lib/sharePayload';
 import { maskSecretText } from '../lib/scheduleSummary';
@@ -269,7 +269,7 @@ export function ShareScreen({
       setIsMember(true);
       toast.show(tr(`${displayName}님 참여를 확인했어요 · 주최자 약속 라이브에 바로 반영돼요.`, `Confirmed attendance as ${displayName}.`), 'success');
     } catch (error) {
-      const raw = error instanceof Error ? error.message : '';
+      const raw = errorMessage(error);
       const friendly = isGuestRateLimitError(error)
         ? t('login.browseRateLimit')
         : raw.toLowerCase().includes('nickname already taken')

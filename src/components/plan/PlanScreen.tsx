@@ -1009,10 +1009,12 @@ export function PlanScreen({
    * '나중에'를 고르면 그대로 진행하고, 이 기기에서는 다시 묻지 않는다.
    */
   const ensureNamed = useCallback(async () => {
-    if (!needsNickname(user)) return;
+    if (!needsNickname(user)) return user;
     // 시트를 먼저 닫고(사용자가 답한 뒤) 원래 하려던 동작을 연다 — 시트 두 장이 겹치지 않게.
+    // 답한 이름을 돌려주어, 곁들이는 요청(투표 등)이 '게스트…' 대신 그 이름으로 기록되게 한다.
     const updated = await askNickname();
     if (updated) onUser?.(updated);
+    return updated ?? user;
   }, [user, onUser]);
 
   const openAdd = () => {
@@ -1190,7 +1192,6 @@ export function PlanScreen({
   };
 
   const votePoll = (pollId: string, optionIds: string[]) => {
-    void ensureNamed();
     if (!plan) return;
     // 대상이 사라진 투표(다른 기기에서 삭제·동기화 지연)는 잠그지 않고 끝낸다.
     // 예전에는 잠근 뒤 `!target` 으로 반환해 `vote:${pollId}` 가 세션 내내 잠긴 채 남았다(그 투표가 다시 보여도 무반응).
@@ -1206,8 +1207,11 @@ export function PlanScreen({
     toast.show(`${picked.join(', ') || '선택'} · 투표를 저장했어요. (1인 1표)`, 'success');
     // 15명+ 동시 투표에서 표가 유실되지 않도록 서버에서 원자적으로 합친다.
     void (async () => {
+      // 이름을 정하지 않은 채 처음 투표하면, 답한 이름으로 표를 남긴다(명단에 '게스트…' 로 남지 않게).
+      const named = await ensureNamed();
+      const voter = demoVoter ? pollVoter : { id: named?.id ?? pollVoter.id, name: named?.name ?? pollVoter.name };
       try {
-        const polls = await db.votePoll(plan.id, pollId, { id: pollVoter.id, name: pollVoter.name }, optionIds);
+        const polls = await db.votePoll(plan.id, pollId, voter, optionIds);
         setPlan((prev) => (prev ? { ...prev, polls } : prev));
       } catch (error) {
         toast.show(error instanceof Error ? error.message : tr('투표를 저장하지 못했어요.', "Couldn't save the vote."), 'error');
@@ -1897,7 +1901,7 @@ export function PlanScreen({
               }
               data-testid="plan-destination-open"
               aria-label={tr('목적지 선택·변경', 'Choose or change destination')}
-              className="flex min-w-0 items-center gap-1 rounded-lg py-[3px] pr-1 text-left active:bg-[#F2F6FC]"
+              className="flex min-h-[32px] min-w-0 items-center gap-1 rounded-lg py-[3px] pr-1 text-left active:bg-[#F2F6FC]"
             >
               <MapPin size={11} className="shrink-0" />
               <span className={`truncate ${plan.destination ? '' : 'font-bold text-brand'}`}>
@@ -1930,7 +1934,7 @@ export function PlanScreen({
               aria-label={`${tr('도착 현황', 'Live status')} (${t('plan.livePromise')})`}
               aria-pressed={showLive}
               data-testid="plan-live-toggle"
-              className={`flex min-h-[28px] shrink-0 items-center gap-1 rounded-full border px-2.5 text-[10.5px] font-bold ${
+              className={`flex min-h-[32px] shrink-0 items-center gap-1 rounded-full border px-2.5 text-[10.5px] font-bold ${
                 showLive ? 'border-rose-200 bg-rose-50 text-rose-600' : 'border-[#E5E8EB] bg-white text-ink-mute'
               }`}
             >
@@ -2025,7 +2029,7 @@ export function PlanScreen({
               className={`flex min-h-[44px] shrink-0 snap-start flex-col items-center justify-center rounded-box border px-2 transition-colors ${
                 active ? 'border-ink bg-ink text-white' : 'border-hairline bg-white text-ink-soft'
               }`}
-              data-testid={dateISO === planToday ? 'day-tab-today' : undefined}
+              data-testid={dateISO === planToday ? 'day-tab-today' : 'day-tab'}
               data-day={d}
               data-active={active ? 'true' : 'false'}
               data-holiday={holidayShort || undefined}

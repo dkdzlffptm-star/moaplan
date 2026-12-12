@@ -169,3 +169,22 @@ export function withEunNeun(word: string): string {
   if (final === null) return '(은)는';
   return final ? '은' : '는';
 }
+
+/**
+ * 어떤 예외에서든 사용자에게 보여 줄 문구를 꺼낸다.
+ *
+ * Supabase(PostgREST)·Auth 오류는 Error 인스턴스가 아니라 `{ message, details, hint, code }`
+ * 모양의 평범한 객체라서, `err instanceof Error ? err.message : String(err)` 로는
+ * "[object Object]" 가 화면에 찍힌다. 이름 저장처럼 서버가 이유를 알려 주는 곳에서 특히 그렇다.
+ */
+export function errorMessage(err: unknown, fallback = ''): string {
+  if (typeof err === 'string') return err.trim() || fallback;
+  if (err instanceof Error && err.message) return err.message;
+  if (err && typeof err === 'object') {
+    const raw = err as { message?: unknown; error_description?: unknown; details?: unknown };
+    for (const value of [raw.message, raw.error_description, raw.details]) {
+      if (typeof value === 'string' && value.trim()) return value.trim();
+    }
+  }
+  return fallback;
+}

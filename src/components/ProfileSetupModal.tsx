@@ -4,6 +4,7 @@ import { Modal } from './ui/Modal';
 import { useToast } from './ui/Toast';
 import { db } from '../services/db';
 import { useTranslate } from '../lib/i18n';
+import { errorMessage } from '../lib/format';
 import type { AppUser } from '../types';
 
 /**
@@ -77,10 +78,15 @@ export function ProfileSetupModal({
         onClose?.();
         return;
       } catch (err) {
-        const raw = err instanceof Error ? err.message : String(err);
+        // Supabase 오류는 Error 인스턴스가 아니라 {message} 객체다 — errorMessage 로 꺼내야 문구가 산다.
+        const raw = errorMessage(err);
         if (!user.handle && /handle/i.test(raw) && /taken|사용 중/i.test(raw)) {
           handle = `moa${Math.floor(1000 + Math.random() * 9000)}`;
           continue;
+        }
+        if (/handle/i.test(raw) && /taken|사용 중/i.test(raw)) {
+          setError(tr('이미 쓰고 있는 이름이에요. 이름을 조금 바꿔서 저장해 주세요.', 'That name is already taken. Try a slightly different one.'));
+          return;
         }
         setError(raw || tr('저장하지 못했어요.', 'Could not save.'));
         return;

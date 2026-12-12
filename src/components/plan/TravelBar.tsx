@@ -255,7 +255,7 @@ export function TravelBar({
             <button
               type="button"
               onClick={() => setOpen(true)}
-              className="rounded-full p-1.5 text-ink-faint active:bg-white"
+              className="flex h-8 w-8 items-center justify-center rounded-full text-ink-faint active:bg-white"
               data-testid="travelbar-rate-settings"
               aria-label={tr('환율 설정·직접 입력', 'Exchange rate settings')}
               title={tr('환율 설정', 'Exchange rate settings')}
