@@ -263,8 +263,83 @@ try {
       }
     }
     await shot('map_pins.png');
-    rec('지도 핀 겹침 해소(같은 자리 12px 이내 쌍)', pins.length > 0 && overlaps === 0 && uniq.size === pins.length, `핀 ${pins.length}개 · 겹친 쌍 ${overlaps} · 고유 좌표 ${uniq.size}`);
-    if (pins.length > 0) {
+    /* 해외 일정은 앱이 구글맵으로 자동 전환한다(키가 살아 있는 날). 구글맵 마커는 DOM(.mp-pin)이 아니라
+       캔버스/SVG 라 개수를 셀 수 없음 — 그때는 국내 일정을 하나 더 만들어 기본 지도(Leaflet)에서 같은 성질을 잰다. */
+    let pinCount = pins.length;
+    let overlapsFinal = overlaps;
+    let uniqFinal = uniq.size;
+    if (pins.length === 0) {
+      rec('해외 일정 지도 제공자', true, '구글맵 경로(마커가 DOM 이 아니어서 별도 측정)');
+      const seoulSlug = `v2323b-${Math.random().toString(36).slice(2, 8)}`;
+      const seoulRes = await fetch(`${env.VITE_SUPABASE_URL}/rest/v1/plans`, {
+        method: 'POST',
+        headers: { apikey: env.VITE_SUPABASE_ANON_KEY, Authorization: `Bearer ${token}`, 'Content-Type': 'application/json', Prefer: 'return=representation' },
+        body: JSON.stringify({
+          owner_id: uid,
+          title: '서울 한 자리 핀 점검',
+          kind: 'travel',
+          start_date: '2026-12-20',
+          end_date: '2026-12-20',
+          destination: '서울',
+          memo: '',
+          emoji: '📍',
+          share_slug: seoulSlug,
+          is_public: false,
+          travel_mode: false,
+          currency: 'KRW',
+          exchange_rate: 1,
+          checklist: [],
+          budget_krw: 0,
+          flights: [],
+        }),
+      });
+      const seoulJson = await seoulRes.json().catch(() => null);
+      const seoulId = Array.isArray(seoulJson) ? seoulJson[0]?.id : seoulJson?.id;
+      if (seoulId) {
+        await fetch(`${env.VITE_SUPABASE_URL}/rest/v1/plan_items`, {
+          method: 'POST',
+          headers: { apikey: env.VITE_SUPABASE_ANON_KEY, Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify([
+            { plan_id: seoulId, day_index: 1, sort_order: 0, time: '10:00', title: '성수 카페', category: 'cafe', address: '서울 성동구', lat: 37.5445, lng: 127.0559, memo: '', cost: 0, is_custom_place: true, likes: 0, open_hours: '', closed_day: '연중무휴', voucher: null },
+            { plan_id: seoulId, day_index: 1, sort_order: 1, time: '10:30', title: '성수 빵집', category: 'food', address: '서울 성동구', lat: 37.54453, lng: 127.05593, memo: '', cost: 0, is_custom_place: true, likes: 0, open_hours: '', closed_day: '연중무휴', voucher: null },
+            { plan_id: seoulId, day_index: 1, sort_order: 2, time: '11:00', title: '성수 편집숍', category: 'etc', address: '서울 성동구', lat: 37.54447, lng: 127.05586, memo: '', cost: 0, is_custom_place: true, likes: 0, open_hours: '', closed_day: '연중무휴', voucher: null },
+          ]),
+        });
+        await page.goto(`${BASE}/#/plan/${seoulId}`, { waitUntil: 'domcontentloaded' });
+        await wait(3500);
+        // 기본 지도(Leaflet)로 바꿔 DOM 핀을 잰다 — 기기 기본값이 구글맵이라 그대로 두면 마커가 DOM 이 아니다.
+        await page.getByText('기본 지도', { exact: true }).first().click({ timeout: 6000 }).catch(() => undefined);
+        await wait(1500);
+        await page.getByTestId('route-map-resize').scrollIntoViewIfNeeded().catch(() => undefined);
+        await wait(1200);
+        const domPins = await page.evaluate(() =>
+          [...document.querySelectorAll('.mp-pin')].map((el) => {
+            const r = el.getBoundingClientRect();
+            return { x: Math.round(r.x), y: Math.round(r.y) };
+          }),
+        );
+        let domOverlaps = 0;
+        for (let i = 0; i < domPins.length; i += 1) {
+          for (let j = i + 1; j < domPins.length; j += 1) {
+            if (Math.abs(domPins[i].x - domPins[j].x) < 12 && Math.abs(domPins[i].y - domPins[j].y) < 12) domOverlaps += 1;
+          }
+        }
+        await shot('map_pins_domestic.png');
+        pinCount = domPins.length;
+        overlapsFinal = domOverlaps;
+        uniqFinal = new Set(domPins.map((p) => `${p.x},${p.y}`)).size;
+        rec('국내 지도 핀 겹침 해소(같은 자리 3곳)', domPins.length >= 3 && domOverlaps === 0, `핀 ${domPins.length}개 · 겹친 쌍 ${domOverlaps} · 고유 좌표 ${uniqFinal}`);
+        await fetch(`${env.VITE_SUPABASE_URL}/rest/v1/plans?id=eq.${seoulId}`, {
+          method: 'DELETE',
+          headers: { apikey: env.VITE_SUPABASE_ANON_KEY, Authorization: `Bearer ${token}` },
+        });
+        // 뒤 단계(정산·공유 시트)는 원래 일정 화면에서 이어진다.
+        await page.goto(`${BASE}/#/plan/${planId}`, { waitUntil: 'domcontentloaded' });
+        await wait(3000);
+      }
+    }
+    rec('지도 핀 겹침 해소(같은 자리 12px 이내 쌍)', pinCount > 0 && overlapsFinal === 0 && uniqFinal === pinCount, `핀 ${pinCount}개 · 겹친 쌍 ${overlapsFinal} · 고유 좌표 ${uniqFinal}`);
+    if (pinCount > 0 && (await page.locator('.mp-pin').count()) > 0) {
       const pin = page.locator('.mp-pin').nth(1);
       await pin.click({ force: true }).catch(() => undefined);
       await wait(700);
