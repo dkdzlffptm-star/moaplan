@@ -22,13 +22,14 @@ import {
   Bookmark,
   BookmarkPlus,
   Coffee,
+  Check,
   Compass,
   GripVertical,
   Heart,
   MapPin,
   MessageCircle,
-  MoreHorizontal,
   Pencil,
+  MoreHorizontal,
   Plus,
   RefreshCw,
   Clock,
@@ -470,6 +471,7 @@ export function TimelineTab({
   actions,
   dayNumber,
   editing = false,
+  onToggleEditing,
 }: {
   plan: Plan;
   items: PlanItem[];
@@ -504,6 +506,8 @@ export function TimelineTab({
   dayNumber?: number;
   /** 카드 편집 모드 — 순서 핸들·삭제 노출 여부 */
   editing?: boolean;
+  /** 편집 모드 토글 — 요약 줄의 연필 버튼 */
+  onToggleEditing?: () => void;
 }) {
   useLang();
   const [local, setLocal] = useState<PlanItem[]>(items);
@@ -592,11 +596,28 @@ export function TimelineTab({
               </span>
             )}
           </span>
-          {placeCount > 0 && (
-            <span className="shrink-0 text-[11px] font-bold text-ink-soft" data-testid="timeline-estimate">
-              {tr('예상 지출', 'Est.')} {wonCompact(total)}
-            </span>
-          )}
+          <span className="flex shrink-0 items-center gap-1.5">
+            {placeCount > 0 && (
+              <span className="text-[11px] font-bold text-ink-soft" data-testid="timeline-estimate">
+                {tr('예상 지출', 'Est.')} {wonCompact(total)}
+              </span>
+            )}
+            {onToggleEditing && (
+              <button
+                type="button"
+                onClick={onToggleEditing}
+                aria-pressed={editing}
+                aria-label={editing ? tr('편집 끝내기', 'Finish editing') : tr('카드 편집·순서 바꾸기', 'Edit cards and order')}
+                title={editing ? tr('편집 끝내기', 'Finish editing') : tr('편집', 'Edit')}
+                data-testid="timeline-edit-toggle"
+                className={`flex h-8 w-8 items-center justify-center rounded-lg border ${
+                  editing ? 'border-brand bg-brand text-white' : 'border-hairline bg-white text-ink-soft'
+                }`}
+              >
+                {editing ? <Check size={14} /> : <Pencil size={14} />}
+              </button>
+            )}
+          </span>
         </div>
         {budget > 0 && (
           <div className="mt-0.5 flex items-baseline justify-between gap-2 text-[10.5px]">
