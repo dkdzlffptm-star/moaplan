@@ -195,13 +195,18 @@ async function main() {
       rec('S1', '만든 보드가 화면에 선택돼 있다', stashBody.includes(boardName), stashBody.slice(0, 90).replace(/\n/g, ' '));
       await a.page.screenshot({ path: path.join(SHOT, 'v2319r2_01_stash_board_390x844.png') });
 
-      /* 초대 링크 */
+      /* 초대 링크 — 보드를 만들면 앱이 초대 시트를 자동으로 열어 준다(v23.20).
+         그 시트의 딤을 '보드 초대'로 오인해 누르면 시트가 닫히므로, 먼저 열려 있는지 확인한다. */
       const inviteBtn = a.page.getByTestId('stash-invite-open').first();
       let inviteLink = '';
+      const autoOpened = (await count(a.page, 'stash-invite-link')) > 0;
+      rec('S1', '보드를 만들면 초대 시트가 바로 열린다', autoOpened, autoOpened ? '생성 직후 자동 열림' : '닫혀 있음');
       if (await inviteBtn.count()) {
         for (let attempt = 0; attempt < 4 && !inviteLink; attempt += 1) {
-          await a.page.getByTestId('stash-invite-open').first().click({ force: true, timeout: 5000 }).catch(() => undefined);
-          await wait(a.page, 1500);
+          if ((await count(a.page, 'stash-invite-link')) === 0) {
+            await a.page.getByTestId('stash-invite-open').first().click({ force: true, timeout: 5000 }).catch(() => undefined);
+            await wait(a.page, 1500);
+          }
           if (await count(a.page, 'stash-invite-link')) {
             inviteLink = (await a.page.getByTestId('stash-invite-link').first().innerText().catch(() => '')).trim();
           }

@@ -420,7 +420,7 @@ try {
   const backupItems = backupPlans.reduce((sum, bundle) => sum + (bundle.items?.length ?? 0), 0);
   const backupExpenses = backupPlans.reduce((sum, bundle) => sum + (bundle.expenses?.length ?? 0), 0);
   rec('①-2 백업 JSON에 서버 일정 포함', Boolean(backupJson) && backupPlans.length >= 2 && backupItems >= 3, `plans=${backupPlans.length} items=${backupItems} expenses=${backupExpenses} bytes=${backupPath ? readFileSync(backupPath).length : 0}`);
-  rec('①-2 백업 version 이 현재 앱 버전', backupJson?.version === '0.8.20', String(backupJson?.version ?? ''));
+  rec('①-2 백업 version 이 현재 앱 버전', backupJson?.version === '0.8.21', String(backupJson?.version ?? ''));
   rec('①-2 백업에 보관함·내 장소 포함', (backupJson?.data?.boards?.length ?? 0) >= 1 && (backupJson?.data?.saved_places?.length ?? 0) >= 1, `boards=${backupJson?.data?.boards?.length ?? 0} places=${backupJson?.data?.saved_places?.length ?? 0}`);
   rec('①-2 백업에 지출·바우처 포함', backupExpenses >= 1 && JSON.stringify(backupJson?.data ?? {}).includes('V2320-777'), `expenses=${backupExpenses}`);
   await shot(pageA, 'v2320_13_backup_saved.png');

@@ -7,7 +7,7 @@
  *
  * `scripts/v239-unit-entry.ts` 가 `package.json`·`public/sw.js` 와 이 값을 대조한다.
  */
-export const APP_VERSION = '0.8.20';
-export const BUILD_TAG = 'v23.20';
+export const APP_VERSION = '0.8.21';
+export const BUILD_TAG = 'v23.21';
 export const APP_VERSION_LABEL = `${APP_VERSION} (${BUILD_TAG})`;
 export const SW_CACHE_VERSION = `moaplan-${BUILD_TAG}`;

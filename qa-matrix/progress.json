@@ -1,6 +1,6 @@
 {
- "updated_at": "2026-12-11T19:39:41.335Z",
- "version": "0.8.19 (v23.19)",
+ "updated_at": "2026-12-12T02:55:00Z",
+ "version": "0.8.21 (v23.21)",
  "total": 20072,
  "completed": 20072,
  "passed": 19996,
@@ -1178,6 +1178,124 @@
     "guests": "게스트 3개(주최자·참여자·낯선 사람) 생성 → 종료 시 전부 삭제, auth.users 보호 계정 2개"
    },
    "note": "1라운드 20,072건 완주 뒤 2라운드 첫 배치 — 고위험/경계 1,827건 재실행 + A10 실서버 118건. 실패 0(앱 결함 없음)."
+  },
+  {
+   "round": 2,
+   "batch": "v23.20-r2b",
+   "at": "2026-12-12T02:55:00Z",
+   "version": "0.8.20 (v23.20)",
+   "unit": {
+    "executed": 1907,
+    "passed": 1907,
+    "failed": 0,
+    "per_axis": {
+     "A01": {
+      "from": -1,
+      "to": -1,
+      "count": 190,
+      "passed": 190,
+      "failed": 0
+     },
+     "A02": {
+      "from": -1,
+      "to": -1,
+      "count": 209,
+      "passed": 209,
+      "failed": 0
+     },
+     "A03": {
+      "from": -1,
+      "to": -1,
+      "count": 133,
+      "passed": 133,
+      "failed": 0
+     },
+     "A04": {
+      "from": -1,
+      "to": -1,
+      "count": 101,
+      "passed": 101,
+      "failed": 0
+     },
+     "A05": {
+      "from": -1,
+      "to": -1,
+      "count": 323,
+      "passed": 323,
+      "failed": 0
+     },
+     "A06": {
+      "from": -1,
+      "to": -1,
+      "count": 266,
+      "passed": 266,
+      "failed": 0
+     },
+     "A07": {
+      "from": -1,
+      "to": -1,
+      "count": 209,
+      "passed": 209,
+      "failed": 0
+     },
+     "A08": {
+      "from": -1,
+      "to": -1,
+      "count": 133,
+      "passed": 133,
+      "failed": 0
+     },
+     "A09": {
+      "from": -1,
+      "to": -1,
+      "count": 152,
+      "passed": 152,
+      "failed": 0
+     },
+     "A11": {
+      "from": -1,
+      "to": -1,
+      "count": 105,
+      "passed": 105,
+      "failed": 0
+     },
+     "A12": {
+      "from": -1,
+      "to": -1,
+      "count": 86,
+      "passed": 86,
+      "failed": 0
+     }
+    },
+    "selection": "qa-results/round2b-ids.json (04:00 1차 1,827건 제외 · 겹침 0 · 경계 점수 위주)"
+   },
+   "live": {
+    "a10": {
+     "executed": 130,
+     "passed": 130,
+     "failed": 0,
+     "seconds": 249,
+     "byFamily": {
+      "live.rls": {
+       "total": 62,
+       "passed": 62,
+       "failed": 0
+      },
+      "live.rpc": {
+       "total": 36,
+       "passed": 36,
+       "failed": 0
+      },
+      "live.limit": {
+       "total": 32,
+       "passed": 32,
+       "failed": 0
+      }
+     }
+    },
+    "guests": "게스트 3개+재로그인 1 → 종료 시 전부 삭제, auth.users 보호 계정 2개"
+   },
+   "note": "2라운드 2차 — 1차와 겹치지 않는 1,907건 + A10 130건 전부 통과(실패 0). 배포 뒤 같은 회차에 v23.21(동선 안내 문구 1건) 수정·배포."
   }
  ]
 }

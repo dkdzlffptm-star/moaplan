@@ -26,6 +26,19 @@ const argOf = (name, fallback) => {
 };
 const SIZE = Number(argOf('size', '1800'));
 const OUT = argOf('out', path.join(ROOT, 'qa-results/round2-ids.json'));
+/* --exclude qa-results/round2-ids.json[,다른파일] : 앞선 배치에서 이미 뽑은 케이스를 빼고 새 표본을 만든다.
+   파일은 선택기 출력(JSON 의 ids) 또는 콤마로 이어진 id 목록(.txt) 어느 쪽이어도 된다. */
+const EXCLUDE_FILES = argOf('exclude', '') ? argOf('exclude', '').split(',').map((s) => s.trim()).filter(Boolean) : [];
+const excluded = new Set();
+for (const file of EXCLUDE_FILES) {
+  const raw = readFileSync(path.isAbsolute(file) ? file : path.join(ROOT, file), 'utf8');
+  try {
+    const parsed = JSON.parse(raw);
+    (parsed.ids ?? []).forEach((id) => excluded.add(id));
+  } catch {
+    raw.split(/[,\s]+/).filter(Boolean).forEach((id) => excluded.add(id));
+  }
+}
 
 /* 축별 목표 건수 — 큰 축(A05·A01)은 넓게, 작은 축(A04·A11·A12)은 거의 전량 경계 구간. */
 const QUOTA = {
@@ -117,7 +130,11 @@ const pool = {};
 files.forEach((f) => {
   const code = f.slice(0, 3);
   if (code === 'A10') return; // A10 은 실서버 실행기로 따로 돈다
-  pool[code] = readFileSync(path.join(POOL, 'axes', f), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
+  pool[code] = readFileSync(path.join(POOL, 'axes', f), 'utf8')
+    .split('\n')
+    .filter(Boolean)
+    .map((l) => JSON.parse(l))
+    .filter((c) => !excluded.has(c.id));
 });
 
 const perAxis = {};
@@ -193,7 +210,7 @@ for (const [code, rows] of Object.entries(pool)) {
 }
 
 mkdirSync(path.dirname(OUT), { recursive: true });
-writeFileSync(OUT, JSON.stringify({ generated_at: new Date().toISOString(), size: ids.length, perAxis, ids, summary }, null, 1));
+writeFileSync(OUT, JSON.stringify({ generated_at: new Date().toISOString(), size: ids.length, excluded: excluded.size, excludeFiles: EXCLUDE_FILES, perAxis, ids, summary }, null, 1));
 writeFileSync(path.join(path.dirname(OUT), 'round2-ids.txt'), ids.join(','));
 summary.forEach((s) => console.log(`${s.axis} 풀 ${s.pool} → ${s.selected} (경계 ${s.boundary}) ${JSON.stringify(s.byFamily)}`));
 console.log(`합계 ${ids.length}건 → ${OUT}`);

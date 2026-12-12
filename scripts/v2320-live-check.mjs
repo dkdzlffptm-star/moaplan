@@ -137,9 +137,9 @@ try {
   await page.getByTestId('me-advanced-toggle').click({ force: true }).catch(() => undefined);
   await wait(page, 600);
   const meText = (await page.locator('body').innerText().catch(() => '')).replace(/\s+/g, ' ');
-  rec('라이브 버전 0.8.20 (v23.20)', /0\.8\.20 \(v23\.20\)/.test(meText), meText.match(/0\.8\.\d+ \(v23\.\d+\)/)?.[0] ?? '');
+  rec('라이브 버전 0.8.21 (v23.21)', /0\.8\.21 \(v23\.21\)/.test(meText), meText.match(/0\.8\.\d+ \(v23\.\d+\)/)?.[0] ?? '');
   const swKeys = await page.evaluate(async () => (await caches.keys()).filter((key) => key.includes('moaplan')));
-  rec('라이브 서비스워커 캐시 v23.20', swKeys.some((key) => key.includes('v23.20')), JSON.stringify(swKeys));
+  rec('라이브 서비스워커 캐시 v23.21', swKeys.some((key) => key.includes('v23.21')), JSON.stringify(swKeys));
 
   /* 샘플 정리 */
   const existing = rows(await rest(token, `plans?select=id&owner_id=eq.${uid}`));
@@ -247,7 +247,7 @@ try {
     backup = JSON.parse(readFileSync(file, 'utf8'));
   }
   rec('라이브 ①-2 백업에 서버 일정 포함', Boolean(backup) && (backup.data?.plans?.length ?? 0) >= 2, `plans=${backup?.data?.plans?.length ?? 0} bytes=${bytes}`);
-  rec('라이브 ①-2 백업 version 0.8.20', backup?.version === '0.8.20', String(backup?.version ?? ''));
+  rec('라이브 ①-2 백업 version 0.8.21', backup?.version === '0.8.21', String(backup?.version ?? ''));
   await shot(page, 'live_06_backup.png');
 } catch (error) {
   rec('라이브 검증 완주', false, error instanceof Error ? error.stack?.slice(0, 600) ?? error.message : String(error));

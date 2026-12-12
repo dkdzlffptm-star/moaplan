@@ -86,7 +86,10 @@ export function RouteMap({
         };
       }),
       route: keep.map((row) => ({ lat: row.coord[0], lng: row.coord[1] })),
-      offMap: rows.filter((row) => row.km > 30).map((row) => ({ idx: row.idx, km: row.km })),
+      // 지도에 실제로 그리지 않은 곳만 '지도 밖'으로 알린다(v23.21).
+      // 예전에는 거리>30km 를 그대로 셌기 때문에, 먼 곳밖에 없어 지도를 넓게 보여 주는 경우
+      // (keep = rows) 화면에 보이는 핀까지 '장거리 N은 지도 밖'이라고 잘못 적혔다.
+      offMap: rows.filter((row) => !keep.includes(row)).map((row) => ({ idx: row.idx, km: row.km })),
     };
   }, [located]);
 
