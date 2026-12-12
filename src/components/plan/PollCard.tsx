@@ -3,7 +3,7 @@ import { Check, ListChecks, Lock, Plus, RotateCcw, Trash2, Unlock, Vote } from '
 import type { Plan, PlanPoll } from '../../types';
 import { Sheet } from '../ui/Sheet';
 import { useToast } from '../ui/Toast';
-import { uid, copyText } from '../../lib/format';
+import { uid, copyText, withEulReul } from '../../lib/format';
 import { useTranslate } from '../../lib/i18n';
 import { hasVoted, myBallot, pollTotal, pollWinner, pollWinners, unattributedVotes, voterSummary, type Voter } from '../../lib/polls';
 
@@ -363,7 +363,7 @@ export function PollCards({
               >
                 {tied.length > 1
                   ? tr(`공동 1위 ${tied.length}곳 중 하나를 골라 일정에 확정하기`, `Pick one of the ${tied.length} tied winners and add it to the plan`)
-                  : tr(`1위 ‘${winner.name}’(을)를 일정에 확정하기`, `Add the winner “${winner.name}” to the plan`)}
+                  : tr(`1위 ‘${winner.name}’${withEulReul(winner.name)} 일정에 확정하기`, `Add the winner “${winner.name}” to the plan`)}
               </button>
             )}
           </section>

@@ -6,6 +6,7 @@ import { MapView } from './MapView';
 import { MapProviderSwitch } from './MapProviderSwitch';
 import { MapAutoNotice } from './MapAutoNotice';
 import { MapResizeHandle, useMapHeight } from './MapResizeHandle';
+import { withEulReul } from '../../lib/format';
 import type { MapMarker } from './LeafletMap';
 import { db } from '../../services/db';
 import { areaCenter, localizePlace, nearbyPlaces, searchPlaces, type PlaceResult } from '../../data/places';
@@ -404,8 +405,8 @@ export function MapPickerSheet({
       });
       toast.show(
         time
-          ? tr(`내 장소 '${place.name}'을(를) Day ${day} ${time}에 넣었어요.`, `Added “${place.name}” to Day ${day} at ${time}.`)
-          : tr(`내 장소 '${place.name}'을(를) Day ${day} 맨 뒤에 넣었어요.`, `Added “${place.name}” to the end of Day ${day}.`),
+          ? tr(`내 장소 '${place.name}'${withEulReul(place.name)} Day ${day} ${time}에 넣었어요.`, `Added “${place.name}” to Day ${day} at ${time}.`)
+          : tr(`내 장소 '${place.name}'${withEulReul(place.name)} Day ${day} 맨 뒤에 넣었어요.`, `Added “${place.name}” to the end of Day ${day}.`),
         'success',
       );
       onSaved({ name: place.name, day });
@@ -420,7 +421,7 @@ export function MapPickerSheet({
     try {
       await db.deleteSavedPlace(place.id);
       setSavedPlaces((prev) => prev.filter((row) => row.id !== place.id));
-      toast.show(tr(`'${place.name}'을(를) 내 장소에서 지웠어요.`, `Removed “${place.name}” from your places.`));
+      toast.show(tr(`'${place.name}'${withEulReul(place.name)} 내 장소에서 지웠어요.`, `Removed “${place.name}” from your places.`));
     } catch (error) {
       toast.show(error instanceof Error ? error.message : tr('지우지 못했어요.', "Couldn't remove it."), 'error');
     }
@@ -481,11 +482,11 @@ export function MapPickerSheet({
         }
         toast.show(
           memoMode
-            ? tr(`Day ${day} ${time || '시간 미정'}에 📝 메모 핀 '${finalName}'을(를) 남겼어요.`, `Left a memo pin “${finalName}” on Day ${day}.`)
+            ? tr(`Day ${day} ${time || '시간 미정'}에 📝 메모 핀 '${finalName}'${withEulReul(finalName)} 남겼어요.`, `Left a memo pin “${finalName}” on Day ${day}.`)
             : time
-              ? tr(`Day ${day} ${time}에 '${finalName}'을(를) 지도에서 추가했어요.${savedToMine ? ' 내 장소에도 저장했어요.' : ''}`, `Added “${finalName}” to Day ${day} at ${time}.${savedToMine ? ' Saved to your places too.' : ''}`)
+              ? tr(`Day ${day} ${time}에 '${finalName}'${withEulReul(finalName)} 지도에서 추가했어요.${savedToMine ? ' 내 장소에도 저장했어요.' : ''}`, `Added “${finalName}” to Day ${day} at ${time}.${savedToMine ? ' Saved to your places too.' : ''}`)
               : tr(
-                  `'${finalName}'(을)를 Day ${day} 맨 뒤에 추가했어요. 핸들을 끌어 순서를 바꿔 보세요`,
+                  `'${finalName}'${withEulReul(finalName)} Day ${day} 맨 뒤에 추가했어요. 핸들을 끌어 순서를 바꿔 보세요`,
                   `Added “${finalName}” at the end of Day ${day}. Drag the handle to change the order.`,
                 ),
           'success',
@@ -508,7 +509,7 @@ export function MapPickerSheet({
           lat: pick.lat,
           lng: pick.lng,
         });
-        toast.show(tr(`'${finalName}'을(를) 지도 핀으로 보관함에 저장했어요.`, `Saved “${finalName}” to your stash.`), 'success');
+        toast.show(tr(`'${finalName}'${withEulReul(finalName)} 지도 핀으로 보관함에 저장했어요.`, `Saved “${finalName}” to your stash.`), 'success');
       }
       onSaved({ name: finalName, day });
       onClose();
@@ -540,7 +541,7 @@ export function MapPickerSheet({
         memo_pin: memoMode,
       });
       toast.show(
-        tr(`'${title}'을(를) Day ${day} ${time || '시간 미정'}에 바로 추가했어요.`, `Added “${title}” to Day ${day}${time ? ` at ${time}` : ''}.`),
+        tr(`'${title}'${withEulReul(title)} Day ${day} ${time || '시간 미정'}에 바로 추가했어요.`, `Added “${title}” to Day ${day}${time ? ` at ${time}` : ''}.`),
         'success',
       );
       onSaved({ name: title, day });

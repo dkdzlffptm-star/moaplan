@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Check, Plus, Trash2, UserRound } from 'lucide-react';
+import { Check, ChevronDown, Plus, Trash2, UserRound } from 'lucide-react';
 import { db } from '../../services/db';
 import { useToast } from '../ui/Toast';
 import { uid } from '../../lib/format';
@@ -70,6 +70,8 @@ export function ChecklistTab({
   const [assignee, setAssignee] = useState('공통');
   const [members, setMembers] = useState<Member[]>([]);
   const [saving, setSaving] = useState(false);
+  /** 날씨 추천은 처음 열 때 목록이 비어 있으면 펼친 상태로 시작하고, 그 뒤로는 사람이 누른 대로만 바뀐다(담는 순간 자동으로 접혀 화면이 튀지 않게 — v23.24) */
+  const [weatherOpen, setWeatherOpen] = useState(() => (plan.checklist ?? []).length === 0);
   const list = plan.checklist ?? [];
   const done = list.filter((c) => c.done).length;
   const percent = list.length === 0 ? 0 : Math.round((done / list.length) * 100);
@@ -209,15 +211,27 @@ export function ChecklistTab({
       </div>
 
       {packing && (packing.groups.length > 0 || packing.basis === 'forecast') && (
-        <div className="card p-3.5" data-testid="checklist-weather">
-          <div className="flex items-start justify-between gap-2">
+        <div className="card p-3.5" data-testid="checklist-weather" data-open={weatherOpen ? '1' : '0'}>
+          <button
+            type="button"
+            onClick={() => setWeatherOpen((v) => !v)}
+            className="flex w-full items-start justify-between gap-2 text-left"
+            aria-expanded={weatherOpen}
+          >
             <p className="text-[12.5px] font-extrabold text-ink">
               🌤 {tr('날씨 맞춤 준비물', 'Weather-ready packing')}
+              {packing.groups.length > 0 && (
+                <span className="ml-1 text-[10.5px] font-bold text-brand">+{packingCount(packing.groups)}</span>
+              )}
             </p>
-            <span className="shrink-0 text-[10px] font-semibold text-ink-faint">
+            <span className="flex shrink-0 items-center gap-1 text-[10px] font-semibold text-ink-faint">
               {packing.rangeLabel}
+              <ChevronDown
+                size={12}
+                className={`transition-transform ${weatherOpen ? 'rotate-180' : ''}`}
+              />
             </span>
-          </div>
+          </button>
           <p className="mt-0.5 text-[10.5px] font-semibold text-ink-mute" data-testid="checklist-weather-basis">
             {packing.location} ·{' '}
             {packing.basis === 'forecast'
@@ -229,7 +243,7 @@ export function ChecklistTab({
             <p className="mt-2 rounded-xl bg-[#F1FBF5] px-3 py-2 text-[11.5px] font-semibold text-[#0F7A45]" data-testid="checklist-weather-done">
               {tr('날씨에 맞는 준비물은 이미 다 챙겼어요.', 'You already have everything the weather calls for.')}
             </p>
-          ) : (
+          ) : weatherOpen ? (
             <>
               <div className="mt-2 space-y-1.5">
                 {packing.groups.map((group: PackingGroup) => (
@@ -271,6 +285,11 @@ export function ChecklistTab({
                 </button>
               )}
             </>
+          ) : (
+            <p className="mt-1.5 text-[10.5px] font-semibold text-ink-mute">
+              {tr('눌러서 더 담기', 'Tap to add')} ·{' '}
+              {packing.groups.map((group: PackingGroup) => tr(group.labelKo, group.labelEn)).join(' · ')}
+            </p>
           )}
         </div>
       )}
@@ -314,40 +333,12 @@ export function ChecklistTab({
       </div>
       <p className="px-1 text-[11px] text-ink-faint">담당자 배지를 탭하면 챙길 사람을 바로 바꿀 수 있어요.</p>
 
-      <div data-testid="checklist-packs">
-        <p className="mb-1.5 flex items-center gap-1 px-1 text-[11.5px] font-bold text-ink-soft">
-          {tr('추천 묶음으로 한 번에 담기', 'Add a ready-made pack')}
-          <span className="font-medium text-ink-faint">{tr('(중복은 건너뜀)', '(skips duplicates)')}</span>
-        </p>
-        <div className="no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1">
-          {CHECKLIST_PACKS.map((pack) => (
-            <button
-              key={pack.id}
-              type="button"
-              onClick={() => void addPack(pack)}
-              disabled={saving}
-              className="flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl border border-[#DCE9FF] bg-[#F4F9FF] px-3 text-left active:bg-[#E9F2FF] disabled:opacity-50"
-              data-testid={`checklist-pack-${pack.id}`}
-              aria-label={tr(`${pack.ko} ${pack.items.length}개 담기`, `Add ${pack.en} (${pack.items.length})`)}
-            >
-              <span className="text-[16px]">{pack.emoji}</span>
-              <span className="min-w-0">
-                <span className="block text-[12px] font-bold leading-tight text-[#1B6BE8]">{tr(pack.ko, pack.en)}</span>
-                <span className="block text-[10px] font-semibold text-[#1B6BE8]/70">
-                  {tr(`${pack.items.length}개`, `${pack.items.length} items`)}
-                </span>
-              </span>
-            </button>
-          ))}
-        </div>
-      </div>
-
       <div className="space-y-1.5">
         {list.length === 0 && (
           <div className="rounded-2xl bg-white/70 px-5 py-7 text-center" data-testid="checklist-empty">
             <span className="text-[26px]">🎒</span>
             <p className="mt-2 text-[13px] font-semibold text-ink-soft">
-              {tr('챙길 것이 고민이면 위의 추천 묶음을 눌러 보세요', 'Tap a pack above to start your list')}
+              {tr('챙길 것이 고민이면 아래 추천 묶음에서 골라 보세요', 'Tap a pack below to start your list')}
             </p>
             <p className="mt-0.5 text-[11.5px] leading-relaxed text-ink-mute">
               {tr('여권·상비약처럼 빠뜨리기 쉬운 것부터 담아 드려요.', 'We add the easy-to-forget things first.')}
@@ -376,7 +367,7 @@ export function ChecklistTab({
             <button
               type="button"
               onClick={() => cycleAssignee(item)}
-              className={`flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold ${
+              className={`flex min-h-[32px] shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold ${
                 (item.assignee ?? '공통') === '공통' ? 'bg-[#F2F4F6] text-ink-mute' : 'bg-brand-50 text-brand'
               }`}
               aria-label={`${item.text} 담당자 변경 (현재 ${item.assignee ?? '공통'})`}
@@ -393,6 +384,35 @@ export function ChecklistTab({
             </button>
           </div>
         ))}
+      </div>
+
+      {/* 추천 묶음은 내 목록 뒤에 둔다 — 목록을 먼저 보여 주고, 더 담고 싶을 때 아래에서 고른다(v23.24) */}
+      <div data-testid="checklist-packs">
+        <p className="mb-1.5 flex items-center gap-1 px-1 text-[11.5px] font-bold text-ink-soft">
+          {tr('추천 묶음으로 더 담기', 'Add a ready-made pack')}
+          <span className="font-medium text-ink-faint">{tr('(중복은 건너뜀)', '(skips duplicates)')}</span>
+        </p>
+        <div className="no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1">
+          {CHECKLIST_PACKS.map((pack) => (
+            <button
+              key={pack.id}
+              type="button"
+              onClick={() => void addPack(pack)}
+              disabled={saving}
+              className="flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl border border-[#DCE9FF] bg-[#F4F9FF] px-3 text-left active:bg-[#E9F2FF] disabled:opacity-50"
+              data-testid={`checklist-pack-${pack.id}`}
+              aria-label={tr(`${pack.ko} ${pack.items.length}개 담기`, `Add ${pack.en} (${pack.items.length})`)}
+            >
+              <span className="text-[16px]">{pack.emoji}</span>
+              <span className="min-w-0">
+                <span className="block text-[12px] font-bold leading-tight text-[#1B6BE8]">{tr(pack.ko, pack.en)}</span>
+                <span className="block text-[10px] font-semibold text-[#1B6BE8]/70">
+                  {tr(`${pack.items.length}개`, `${pack.items.length} items`)}
+                </span>
+              </span>
+            </button>
+          ))}
+        </div>
       </div>
     </div>
   );

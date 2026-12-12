@@ -135,3 +135,37 @@ export async function copyText(text: string): Promise<boolean> {
     return false;
   }
 }
+
+/**
+ * 받침에 맞는 조사 — '돼지국밥을', '밀면을', '회를'.
+ * 한글 음절은 (코드-0xAC00)%28 이 0이면 받침이 없다. 한글이 아닌 글자(영문·숫자·이모지)로 끝나면
+ * 읽는 소리를 알 수 없으므로 예전처럼 '(을)를' 로 둔다.
+ */
+function hasFinalConsonant(word: string): boolean | null {
+  const text = (word ?? '').trim();
+  if (!text) return null;
+  const lastChar = text[text.length - 1];
+  // 숫자로 끝나면 읽는 소리가 규칙적이다 — 영(0)·일(1)·삼(3)·육(6)·칠(7)·팔(8)은 받침이 있고, 이(2)·사(4)·오(5)·구(9)는 없다.
+  if (/[0-9]/.test(lastChar)) return /[013678]/.test(lastChar);
+  const last = text.charCodeAt(text.length - 1);
+  if (last < 0xac00 || last > 0xd7a3) return null;
+  return (last - 0xac00) % 28 !== 0;
+}
+
+/** '을/를' — 받침이 있으면 '을', 없으면 '를'. 알 수 없으면 '(을)를'. */
+export function withEulReul(word: string): string {
+  const text = (word ?? '').trim();
+  if (!text) return '(을)를';
+  const final = hasFinalConsonant(text);
+  if (final === null) return '(을)를';
+  return final ? '을' : '를';
+}
+
+/** '은/는' — 받침이 있으면 '은', 없으면 '는'. 알 수 없으면 '(은)는'. */
+export function withEunNeun(word: string): string {
+  const text = (word ?? '').trim();
+  if (!text) return '(은)는';
+  const final = hasFinalConsonant(text);
+  if (final === null) return '(은)는';
+  return final ? '은' : '는';
+}

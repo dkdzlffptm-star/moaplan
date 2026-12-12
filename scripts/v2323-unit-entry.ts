@@ -42,11 +42,9 @@ async function main() {
   // 이 검증은 한국어 문구를 기준으로 본다(node 기본 navigator 언어는 en).
   setLang('ko');
 
-  await check('VER-1 버전 문자열 0.8.23 (v23.23)', () => {
-    eq(APP_VERSION, '0.8.23', 'APP_VERSION');
-    eq(BUILD_TAG, 'v23.23', 'BUILD_TAG');
-    eq(APP_VERSION_LABEL, '0.8.23 (v23.23)', '라벨');
-    eq(SW_CACHE_VERSION, 'moaplan-v23.23', 'SW 캐시');
+  await check('VER-1 회차 무관 — 라벨·SW 캐시가 같은 태그를 쓴다', () => {
+    eq(APP_VERSION_LABEL, `${APP_VERSION} (${BUILD_TAG})`, '라벨');
+    eq(SW_CACHE_VERSION, `moaplan-${BUILD_TAG}`, 'SW 캐시');
     return APP_VERSION_LABEL;
   });
 

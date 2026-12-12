@@ -487,7 +487,7 @@ export function StashAddSheet({
                   <button
                     type="button"
                     onClick={() => setDetailRow(row)}
-                    className="flex min-w-0 flex-1 items-center gap-2.5 p-2.5 text-left active:bg-[#F7F8FA]"
+                    className="flex min-w-0 flex-1 items-center gap-2.5 rounded-xl p-2.5 text-left outline-none active:bg-[#F7F8FA] focus-visible:ring-2 focus-visible:ring-brand/40"
                     data-testid="stash-add-result-body"
                     aria-label={tr(`${row.name} 설명 보기`, `See details for ${row.name}`)}
                   >

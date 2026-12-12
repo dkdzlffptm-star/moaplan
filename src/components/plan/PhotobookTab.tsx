@@ -137,11 +137,12 @@ export function PhotobookTab({
           {pro ? (
             <span className="rounded-full bg-white/20 px-2 py-0.5">{tr('여행 패스 무제한 · 고화질(1,920px)', 'Travel Pass unlimited · HD (1,920px)')}</span>
           ) : (
-            <span className={`rounded-full px-2 py-0.5 ${remaining <= 5 ? 'bg-amber-300/90 text-amber-950' : 'bg-white/15'}`}>
-              {remaining <= 5
-                ? tr('무료 한도까지 {n}장 남았어요 · 여행 패스는 무제한', '{n} left in the free limit · Travel Pass is unlimited', { n: remaining })
-                : tr('무료로 일정당 30장까지', 'Up to 30 photos per plan for free')}
-            </span>
+            /* 남은 장수가 얼마 안 남았을 때만 알린다 — 0/30 같은 장수 표시와 같은 말을 두 번 하지 않는다(v23.24) */
+            remaining <= 5 && (
+              <span className="rounded-full bg-amber-300/90 px-2 py-0.5 text-amber-950">
+                {tr('무료 한도까지 {n}장 남았어요 · 여행 패스는 무제한', '{n} left in the free limit · Travel Pass is unlimited', { n: remaining })}
+              </span>
+            )
           )}
           {photos.length > 0 && (
             <span className={`rounded-full px-2 py-0.5 ${usedMb > 2.6 ? 'bg-rose-500/80 text-white' : 'bg-white/15'}`}>
@@ -185,8 +186,6 @@ export function PhotobookTab({
           <span className="text-[30px]">📷</span>
           <p className="mt-2 text-[13px] font-bold text-ink">{tr('아직 올라온 사진이 없어요', 'No photos yet')}</p>
           <p className="mt-1 text-[12px] leading-relaxed text-ink-mute">
-            {tr('사진을 올리면 장소·시간순으로 자동 정리돼요.', 'Photos are sorted by place and time automatically.')}
-            <br />
             {pro ? tr('여행 패스: 장수 제한 없이 고화질로 담아요.', 'Travel Pass: unlimited photos in high resolution.') : tr('무료로 일정당 30장까지 올릴 수 있어요.', 'Free plans include up to 30 photos.')}
           </p>
           <button type="button" onClick={() => openUpload(null)} className="mt-4 rounded-xl bg-brand px-5 py-2.5 text-[13px] font-bold text-white" data-testid="photobook-first-upload">
@@ -206,8 +205,6 @@ export function PhotobookTab({
                 <div className="rounded-lg border border-[#E6E9EF] bg-white px-2 py-1.5">
                   <p className="text-[10px] font-bold text-ink-mute">{tr('무료', 'Free')}</p>
                   <p className="mt-0.5 text-[11px] font-semibold leading-snug text-ink-soft">
-                    {tr('일정당 30장', '30 photos per plan')}
-                    <br />
                     {tr('표준 화질 1,080px', 'Standard 1,080px')}
                   </p>
                 </div>

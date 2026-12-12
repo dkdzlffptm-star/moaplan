@@ -450,7 +450,7 @@ export function StashScreen({
                 setRegion('전체');
                 setSelected([]);
               }}
-              className={`shrink-0 rounded-xl border px-3 py-1.5 text-[11.5px] font-bold ${
+              className={`flex min-h-[32px] shrink-0 items-center rounded-xl border px-3 text-[11.5px] font-bold ${
                 activeBoard?.id === b.id ? 'border-ink bg-ink text-white' : 'border-[#E5E8EB] bg-white text-ink-soft'
               }`}
             >
@@ -458,7 +458,7 @@ export function StashScreen({
               {b.name}
             </button>
           ))}
-          <button type="button" onClick={() => setBoardOpen(true)} className="shrink-0 rounded-xl bg-brand-50 px-2.5 py-1.5 text-[11.5px] font-bold text-brand">
+          <button type="button" onClick={() => setBoardOpen(true)} className="flex min-h-[32px] shrink-0 items-center rounded-xl bg-brand-50 px-3 text-[11.5px] font-bold text-brand">
             + {tr('새 보드', 'New board')}
           </button>
         </div>
@@ -493,21 +493,24 @@ export function StashScreen({
           </div>
         )}
 
-        <div className="no-scrollbar mt-2 flex items-center gap-1.5 overflow-x-auto">
-          {regions.map((r) => (
-            <button
-              key={r}
-              type="button"
-              onClick={() => setRegion(r)}
-              className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold ${
-                region === r ? 'bg-brand text-white' : 'bg-[#EBEEF2] text-ink-soft'
-              }`}
-            >
-              {/* 지역 칩도 EN 에서는 영문 도시·구 이름으로(저장값 유지, v23.11) */}
-              {r === '전체' ? tr('전체', 'All') : regionDisplayLabel(r)}
-            </button>
-          ))}
-        </div>
+        {/* 지역이 하나뿐이면(전체) 고를 것이 없으니 줄을 숨긴다(v23.24) */}
+        {regions.length > 1 && (
+          <div className="no-scrollbar mt-2 flex items-center gap-1.5 overflow-x-auto">
+            {regions.map((r) => (
+              <button
+                key={r}
+                type="button"
+                onClick={() => setRegion(r)}
+                className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold ${
+                  region === r ? 'bg-brand text-white' : 'bg-[#EBEEF2] text-ink-soft'
+                }`}
+              >
+                {/* 지역 칩도 EN 에서는 영문 도시·구 이름으로(저장값 유지, v23.11) */}
+                {r === '전체' ? tr('전체', 'All') : regionDisplayLabel(r)}
+              </button>
+            ))}
+          </div>
+        )}
       </header>
 
       <main className="flex-1 space-y-2.5 px-4 pb-[calc(env(safe-area-inset-bottom,0px)+92px)] pt-3">
@@ -616,11 +619,11 @@ export function StashScreen({
               </button>
             </div>
           </div>
-        ) : (
+        ) : filtered.length > 0 ? (
           <p className="px-1 text-[10.5px] text-ink-mute">
             {tr('함께 찜한 장소에 ♥ 좋아요를 누르거나 체크해서 바로 일정으로 만드세요.', 'Like ♥ a saved place or tick a few to turn them into a plan.')}
           </p>
-        )}
+        ) : null}
 
         {loading && [0, 1].map((i) => <div key={i} className="h-24 animate-pulse rounded-2xl bg-white" />)}
 
@@ -629,10 +632,7 @@ export function StashScreen({
             <span className="text-[28px]">📌</span>
             <p className="mt-2 text-[13px] font-bold text-ink">{tr('아직 담은 장소가 없어요', 'No places saved yet')}</p>
             <p className="mt-1 text-[11.5px] leading-relaxed text-ink-mute">
-              {tr('검색해서 담기를 누르고 장소를 고르면 그 자리에서 바로 담겨요.', 'Tap search, pick a place, and it is saved right away.')}
-            </p>
-            <p className="mt-2 text-[10.5px] font-semibold text-brand">
-              {tr('위의 ‘장소 담기’ 또는 ‘지도에서 담기’를 눌러 시작하세요.', 'Start with “Add place” or “Add on map” above.')}
+              {tr('위의 ‘장소 담기’에서 이름을 검색하거나 ‘지도에서 담기’로 핀을 찍으면 바로 담겨요.', 'Search a name in “Add place”, or drop a pin with “Add on map”.')}
             </p>
           </div>
         )}

@@ -1071,7 +1071,9 @@ async function limitCase(c) {
       if (variant === 0) {
         checks.push(chk('익명 가입 한도 설정값 = 15/시간', configured === 15, `rate_limit_anonymous_users=${configured}`));
       } else if (variant === 1) {
-        checks.push(chk('한도 이내 호출은 통과', allowed === count, `${allowed}/${count}`));
+        /* count 가 한도보다 크면(예: anon_15 40회) 한도까지만 통과하는 것이 정답이다. */
+        const expect = Math.min(count, k.limit);
+        checks.push(chk('한도 이내 호출은 통과', allowed === expect, `${allowed}/${count} (기대 ${expect}, limit ${k.limit})`));
       } else if (variant === 2) {
         checks.push(chk('한도 초과 호출은 거부(429 경로)', count > k.limit ? allowed === k.limit : allowed === count, `allowed=${allowed}/${count} limit=${k.limit}`));
       } else {
