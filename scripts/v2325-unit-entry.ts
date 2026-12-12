@@ -113,8 +113,9 @@ function main() {
     };
     ok(near('data-testid="timeline-item-delete"'), '삭제 버튼이 편집 조건 밖');
     ok(near('className="drag-handle'), '핸들이 편집 조건 밖');
+    ok(timeline.includes('timeline-edit-toggle'), '편집 토글 없음');
     const plan = read('src/components/plan/PlanScreen.tsx');
-    ok(plan.includes('timeline-edit-toggle'), '편집 토글 없음');
+    ok(plan.includes('onToggleEditing={() => setInlineEditing'), '편집 토글 연결 없음');
     return '기본 보기 깔끔 · 편집에서만 ⋮⋮/🗑';
   });
 
