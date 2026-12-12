@@ -1,1435 +1,1457 @@
 {
- "updated_at": "2026-12-12T08:55:00Z",
- "version": "0.8.24 (v23.24)",
- "total": 20072,
- "completed": 20072,
- "passed": 19996,
- "failed_fixed": 107,
- "axes": {
-  "A01": {
-   "name": "일정 기간·날짜 경계·해 넘김",
-   "slug": "schedule-dates",
-   "total": 3580,
-   "completed": 3580,
-   "passed": 3580,
-   "failed_fixed": 0,
-   "next_offset": 3580,
-   "batches": [
-    {
-     "batch": "v23.15-b1",
-     "count": 431,
-     "passed": 431,
-     "failed": 0,
-     "at": "2026-12-10T11:50:28.000Z"
+  "updated_at": "2026-12-12T13:35:00Z",
+  "version": "0.8.25 (v23.25)",
+  "total": 20072,
+  "completed": 20072,
+  "passed": 19996,
+  "failed_fixed": 107,
+  "axes": {
+    "A01": {
+      "name": "일정 기간·날짜 경계·해 넘김",
+      "slug": "schedule-dates",
+      "total": 3580,
+      "completed": 3580,
+      "passed": 3580,
+      "failed_fixed": 0,
+      "next_offset": 3580,
+      "batches": [
+        {
+          "batch": "v23.15-b1",
+          "count": 431,
+          "passed": 431,
+          "failed": 0,
+          "at": "2026-12-10T11:50:28.000Z"
+        },
+        {
+          "batch": "v23.15-b1b",
+          "count": 93,
+          "passed": 93,
+          "failed": 0,
+          "at": "2026-12-10T12:04:17.335Z"
+        },
+        {
+          "batch": "v23.15-b2",
+          "count": 375,
+          "passed": 375,
+          "failed": 0,
+          "at": "2026-12-10T13:07:18.965Z"
+        },
+        {
+          "batch": "v23.15-b3",
+          "count": 482,
+          "passed": 482,
+          "failed": 0,
+          "at": "2026-12-10T19:05:38.413Z"
+        },
+        {
+          "batch": "v23.15-b4",
+          "count": 740,
+          "passed": 740,
+          "failed": 0,
+          "at": "2026-12-11T02:04:36.246Z"
+        },
+        {
+          "batch": "v23.15-b4-a01",
+          "count": 1459,
+          "passed": 1459,
+          "failed": 0,
+          "at": "2026-12-11T02:05:29.745Z"
+        }
+      ],
+      "families": [
+        "date.range",
+        "date.leap"
+      ]
     },
-    {
-     "batch": "v23.15-b1b",
-     "count": 93,
-     "passed": 93,
-     "failed": 0,
-     "at": "2026-12-10T12:04:17.335Z"
+    "A02": {
+      "name": "타임라인 정렬·시간 미정·시간 위치 삽입",
+      "slug": "timeline-order",
+      "total": 1470,
+      "completed": 1470,
+      "passed": 1470,
+      "failed_fixed": 0,
+      "next_offset": 1470,
+      "batches": [
+        {
+          "batch": "v23.15-b1",
+          "count": 177,
+          "passed": 177,
+          "failed": 0,
+          "at": "2026-12-10T11:50:28.000Z"
+        },
+        {
+          "batch": "v23.15-b1b",
+          "count": 38,
+          "passed": 38,
+          "failed": 0,
+          "at": "2026-12-10T12:04:17.335Z"
+        },
+        {
+          "batch": "v23.15-b2",
+          "count": 154,
+          "passed": 152,
+          "failed": 2,
+          "at": "2026-12-10T13:07:18.965Z"
+        },
+        {
+          "batch": "v23.15-b3",
+          "count": 198,
+          "passed": 198,
+          "failed": 0,
+          "at": "2026-12-10T19:05:38.413Z"
+        },
+        {
+          "batch": "v23.15-b4",
+          "count": 303,
+          "passed": 303,
+          "failed": 0,
+          "at": "2026-12-11T02:04:36.246Z"
+        },
+        {
+          "batch": "v23.17-b5-a02",
+          "count": 600,
+          "passed": 600,
+          "failed": 0,
+          "at": "2026-12-11T08:08:31.621Z"
+        }
+      ],
+      "families": [
+        "item.order",
+        "time.place"
+      ]
     },
-    {
-     "batch": "v23.15-b2",
-     "count": 375,
-     "passed": 375,
-     "failed": 0,
-     "at": "2026-12-10T13:07:18.965Z"
+    "A03": {
+      "name": "장소 검색 문맥·지역 칩·중복 판정",
+      "slug": "place-search",
+      "total": 1337,
+      "completed": 1337,
+      "passed": 1337,
+      "failed_fixed": 0,
+      "next_offset": 1337,
+      "batches": [
+        {
+          "batch": "v23.15-b1",
+          "count": 161,
+          "passed": 161,
+          "failed": 0,
+          "at": "2026-12-10T11:50:28.001Z"
+        },
+        {
+          "batch": "v23.15-b1b",
+          "count": 35,
+          "passed": 35,
+          "failed": 0,
+          "at": "2026-12-10T12:04:17.335Z"
+        },
+        {
+          "batch": "v23.15-b2",
+          "count": 140,
+          "passed": 140,
+          "failed": 0,
+          "at": "2026-12-10T13:07:18.965Z"
+        },
+        {
+          "batch": "v23.15-b3",
+          "count": 180,
+          "passed": 180,
+          "failed": 0,
+          "at": "2026-12-10T19:05:38.413Z"
+        },
+        {
+          "batch": "v23.15-b4",
+          "count": 275,
+          "passed": 275,
+          "failed": 0,
+          "at": "2026-12-11T02:04:36.247Z"
+        },
+        {
+          "batch": "v23.15-b4-a03",
+          "count": 546,
+          "passed": 546,
+          "failed": 0,
+          "at": "2026-12-11T02:05:32.984Z"
+        }
+      ],
+      "families": [
+        "place.context",
+        "place.region"
+      ]
     },
-    {
-     "batch": "v23.15-b3",
-     "count": 482,
-     "passed": 482,
-     "failed": 0,
-     "at": "2026-12-10T19:05:38.413Z"
+    "A04": {
+      "name": "지도 제공자·딥링크·국내/해외 판정",
+      "slug": "maps",
+      "total": 218,
+      "completed": 218,
+      "passed": 218,
+      "failed_fixed": 0,
+      "next_offset": 218,
+      "batches": [
+        {
+          "batch": "v23.15-2026-12-11T05:11",
+          "count": 218,
+          "passed": 218,
+          "failed": 0,
+          "at": "2026-12-11T05:11:56.996Z"
+        }
+      ],
+      "families": [
+        "map.link",
+        "map.scope",
+        "map.provider"
+      ]
     },
-    {
-     "batch": "v23.15-b4",
-     "count": 740,
-     "passed": 740,
-     "failed": 0,
-     "at": "2026-12-11T02:04:36.246Z"
+    "A05": {
+      "name": "정산·다통화·송금·CSV 리포트",
+      "slug": "settlement",
+      "total": 6711,
+      "completed": 6711,
+      "passed": 6711,
+      "failed_fixed": 0,
+      "next_offset": 6711,
+      "batches": [
+        {
+          "batch": "v23.15-b1",
+          "count": 814,
+          "passed": 814,
+          "failed": 0,
+          "at": "2026-12-10T11:50:28.001Z"
+        },
+        {
+          "batch": "v23.15-b1b",
+          "count": 181,
+          "passed": 181,
+          "failed": 0,
+          "at": "2026-12-10T12:04:17.335Z"
+        },
+        {
+          "batch": "v23.15-b2",
+          "count": 709,
+          "passed": 709,
+          "failed": 0,
+          "at": "2026-12-10T13:07:18.965Z"
+        },
+        {
+          "batch": "v23.15-b2-a05",
+          "count": 2000,
+          "passed": 1835,
+          "failed": 165,
+          "at": "2026-12-10T13:09:29.540Z"
+        },
+        {
+          "batch": "v23.15-b3",
+          "count": 545,
+          "passed": 545,
+          "failed": 0,
+          "at": "2026-12-10T19:05:38.413Z"
+        },
+        {
+          "batch": "v23.15-b3-a05",
+          "count": 2000,
+          "passed": 2000,
+          "failed": 0,
+          "at": "2026-12-10T19:06:18.686Z"
+        },
+        {
+          "batch": "v23.15-b4",
+          "count": 155,
+          "passed": 155,
+          "failed": 0,
+          "at": "2026-12-11T02:04:36.247Z"
+        },
+        {
+          "batch": "v23.15-b4-axes563",
+          "count": 307,
+          "passed": 307,
+          "failed": 0,
+          "at": "2026-12-11T02:05:02.284Z"
+        }
+      ],
+      "families": [
+        "settle.equal",
+        "settle.exact",
+        "settle.removed",
+        "settle.currency",
+        "report.csv",
+        "fx.quick",
+        "currency.map",
+        "settle.seed"
+      ]
     },
-    {
-     "batch": "v23.15-b4-a01",
-     "count": 1459,
-     "passed": 1459,
-     "failed": 0,
-     "at": "2026-12-11T02:05:29.745Z"
+    "A06": {
+      "name": "공유 링크·투표 집계·카톡 요약 마스킹",
+      "slug": "share-poll",
+      "total": 1962,
+      "completed": 1962,
+      "passed": 1962,
+      "failed_fixed": 9,
+      "next_offset": 1962,
+      "batches": [
+        {
+          "batch": "v23.15-b1",
+          "count": 236,
+          "passed": 236,
+          "failed": 0,
+          "at": "2026-12-10T11:50:28.001Z"
+        },
+        {
+          "batch": "v23.15-b1b",
+          "count": 51,
+          "passed": 51,
+          "failed": 0,
+          "at": "2026-12-10T12:04:17.335Z"
+        },
+        {
+          "batch": "v23.15-b2",
+          "count": 205,
+          "passed": 205,
+          "failed": 0,
+          "at": "2026-12-10T13:07:18.965Z"
+        },
+        {
+          "batch": "v23.15-b2-a06",
+          "count": 620,
+          "passed": 614,
+          "failed": 6,
+          "at": "2026-12-10T13:08:48.117Z"
+        },
+        {
+          "batch": "v23.15-b3",
+          "count": 153,
+          "passed": 153,
+          "failed": 0,
+          "at": "2026-12-10T19:05:38.413Z"
+        },
+        {
+          "batch": "v23.15-b3-a06",
+          "count": 500,
+          "passed": 491,
+          "failed": 9,
+          "at": "2026-12-10T19:06:49.908Z"
+        },
+        {
+          "batch": "v23.15-b4",
+          "count": 66,
+          "passed": 66,
+          "failed": 0,
+          "at": "2026-12-11T02:04:36.247Z"
+        },
+        {
+          "batch": "v23.15-b4-axes563",
+          "count": 131,
+          "passed": 131,
+          "failed": 0,
+          "at": "2026-12-11T02:05:02.284Z"
+        }
+      ],
+      "families": [
+        "share.encode",
+        "poll.vote",
+        "summary.mask",
+        "group.notice",
+        "group.roster"
+      ]
+    },
+    "A07": {
+      "name": "백업 검사·복원·오프라인 팩",
+      "slug": "backup-offline",
+      "total": 1176,
+      "completed": 1176,
+      "passed": 1101,
+      "failed_fixed": 75,
+      "next_offset": 1176,
+      "batches": [
+        {
+          "batch": "v23.15-b1b-a07",
+          "count": 171,
+          "passed": 171,
+          "failed": 0,
+          "at": "2026-12-10T12:04:26.998Z"
+        },
+        {
+          "batch": "v23.15-b2",
+          "count": 123,
+          "passed": 95,
+          "failed": 28,
+          "at": "2026-12-10T13:07:18.965Z"
+        },
+        {
+          "batch": "v23.15-b2-a07",
+          "count": 60,
+          "passed": 26,
+          "failed": 34,
+          "at": "2026-12-10T13:10:39.228Z"
+        },
+        {
+          "batch": "v23.15-b3",
+          "count": 148,
+          "passed": 148,
+          "failed": 0,
+          "at": "2026-12-10T19:05:38.413Z"
+        },
+        {
+          "batch": "v23.15-b3-a07",
+          "count": 450,
+          "passed": 450,
+          "failed": 0,
+          "at": "2026-12-10T19:06:21.395Z"
+        },
+        {
+          "batch": "v23.15-b4",
+          "count": 75,
+          "passed": 75,
+          "failed": 0,
+          "at": "2026-12-11T02:04:36.247Z"
+        },
+        {
+          "batch": "v23.15-b4-axes563",
+          "count": 149,
+          "passed": 74,
+          "failed": 75,
+          "at": "2026-12-11T02:05:02.284Z"
+        }
+      ],
+      "families": [
+        "backup.validate",
+        "pack.build",
+        "pack.signature"
+      ]
+    },
+    "A08": {
+      "name": "다국어 문구·입력 경계·연타 잠금",
+      "slug": "i18n-input",
+      "total": 759,
+      "completed": 759,
+      "passed": 758,
+      "failed_fixed": 1,
+      "next_offset": 759,
+      "batches": [
+        {
+          "batch": "v23.15-b1",
+          "count": 91,
+          "passed": 91,
+          "failed": 0,
+          "at": "2026-12-10T11:50:28.001Z"
+        },
+        {
+          "batch": "v23.15-b1b",
+          "count": 19,
+          "passed": 19,
+          "failed": 0,
+          "at": "2026-12-10T12:04:17.335Z"
+        },
+        {
+          "batch": "v23.15-b2",
+          "count": 79,
+          "passed": 79,
+          "failed": 0,
+          "at": "2026-12-10T13:07:18.966Z"
+        },
+        {
+          "batch": "v23.15-b3",
+          "count": 102,
+          "passed": 102,
+          "failed": 0,
+          "at": "2026-12-10T19:05:38.413Z"
+        },
+        {
+          "batch": "v23.15-b4",
+          "count": 157,
+          "passed": 156,
+          "failed": 1,
+          "at": "2026-12-11T02:04:36.247Z"
+        },
+        {
+          "batch": "v23.17-b5-a08",
+          "count": 311,
+          "passed": 311,
+          "failed": 0,
+          "at": "2026-12-11T08:12:23.770Z"
+        }
+      ],
+      "families": [
+        "i18n.key",
+        "i18n.driver",
+        "slug.gen",
+        "submit.lock",
+        "input.edge"
+      ]
+    },
+    "A09": {
+      "name": "항공편 시각·시차·날짜 넘김",
+      "slug": "flights-timezones",
+      "total": 963,
+      "completed": 963,
+      "passed": 963,
+      "failed_fixed": 22,
+      "next_offset": 963,
+      "batches": [
+        {
+          "batch": "v23.15-b1",
+          "count": 116,
+          "passed": 116,
+          "failed": 0,
+          "at": "2026-12-10T11:50:28.001Z"
+        },
+        {
+          "batch": "v23.15-b1b",
+          "count": 25,
+          "passed": 25,
+          "failed": 0,
+          "at": "2026-12-10T12:04:17.335Z"
+        },
+        {
+          "batch": "v23.15-b2",
+          "count": 101,
+          "passed": 101,
+          "failed": 0,
+          "at": "2026-12-10T13:07:18.966Z"
+        },
+        {
+          "batch": "v23.15-b2-a09",
+          "count": 480,
+          "passed": 334,
+          "failed": 146,
+          "at": "2026-12-10T13:09:01.390Z"
+        },
+        {
+          "batch": "v23.15-b3",
+          "count": 43,
+          "passed": 43,
+          "failed": 0,
+          "at": "2026-12-10T19:05:38.413Z"
+        },
+        {
+          "batch": "v23.15-b3-a09",
+          "count": 198,
+          "passed": 176,
+          "failed": 22,
+          "at": "2026-12-10T19:06:24.074Z"
+        }
+      ],
+      "families": [
+        "flight.timing",
+        "tz.offset",
+        "airport.lookup",
+        "airport.route"
+      ]
+    },
+    "A10": {
+      "name": "실서버 RLS·RPC·데이터 정합·레이트리밋",
+      "slug": "live-server",
+      "total": 1004,
+      "completed": 1004,
+      "passed": 1004,
+      "failed_fixed": 0,
+      "next_offset": 1004,
+      "batches": [
+        {
+          "batch": "v23.15-live",
+          "count": 39,
+          "passed": 39,
+          "failed": 0,
+          "at": "2026-12-10T12:04:50.960Z",
+          "note": "대표 시나리오 39검증(RLS·RPC·재투표·복수투표·추방연쇄·지출제약·계정정리)"
+        },
+        {
+          "batch": "v23.19-a10-full",
+          "count": 1004,
+          "passed": 1004,
+          "failed": 0,
+          "at": "2026-12-11T14:25:41.284Z",
+          "note": "실서버 전량 실행(scripts/a10-live-matrix.mjs) — 게스트 3개 재사용, live.rls 700·live.rpc 144·live.limit 160. 1차 실행에서 하네스/기대값 오류 80여 건을 실제 서버 동작에 맞게 고친 뒤 전량 통과"
+        }
+      ],
+      "families": [
+        "live.rls",
+        "live.rpc",
+        "live.limit"
+      ]
+    },
+    "A11": {
+      "name": "여행 패스·체험·복원·게이팅",
+      "slug": "pro-pass",
+      "total": 426,
+      "completed": 426,
+      "passed": 426,
+      "failed_fixed": 0,
+      "next_offset": 426,
+      "batches": [
+        {
+          "batch": "v23.15-b1",
+          "count": 51,
+          "passed": 51,
+          "failed": 0,
+          "at": "2026-12-10T11:50:28.001Z"
+        },
+        {
+          "batch": "v23.15-b1b",
+          "count": 11,
+          "passed": 11,
+          "failed": 0,
+          "at": "2026-12-10T12:04:17.335Z"
+        },
+        {
+          "batch": "v23.15-b2",
+          "count": 44,
+          "passed": 44,
+          "failed": 0,
+          "at": "2026-12-10T13:07:18.966Z"
+        },
+        {
+          "batch": "v23.15-b3",
+          "count": 57,
+          "passed": 57,
+          "failed": 0,
+          "at": "2026-12-10T19:05:38.414Z"
+        },
+        {
+          "batch": "v23.15-b4",
+          "count": 88,
+          "passed": 88,
+          "failed": 0,
+          "at": "2026-12-11T02:04:36.247Z"
+        },
+        {
+          "batch": "v23.17-b5-a11",
+          "count": 175,
+          "passed": 175,
+          "failed": 0,
+          "at": "2026-12-11T08:12:26.202Z"
+        }
+      ],
+      "families": [
+        "pro.pass",
+        "pro.restore",
+        "pro.gate"
+      ]
+    },
+    "A12": {
+      "name": "도시 사전·날씨 준비물·탐색 코스 사본",
+      "slug": "city-weather-explore",
+      "total": 466,
+      "completed": 466,
+      "passed": 466,
+      "failed_fixed": 0,
+      "next_offset": 466,
+      "batches": [
+        {
+          "batch": "v23.15-b1",
+          "count": 56,
+          "passed": 56,
+          "failed": 0,
+          "at": "2026-12-10T11:50:28.002Z"
+        },
+        {
+          "batch": "v23.15-b1b",
+          "count": 12,
+          "passed": 12,
+          "failed": 0,
+          "at": "2026-12-10T12:04:17.335Z"
+        },
+        {
+          "batch": "v23.15-b2",
+          "count": 48,
+          "passed": 48,
+          "failed": 0,
+          "at": "2026-12-10T13:07:18.966Z"
+        },
+        {
+          "batch": "v23.15-b3",
+          "count": 63,
+          "passed": 63,
+          "failed": 0,
+          "at": "2026-12-10T19:05:38.414Z"
+        },
+        {
+          "batch": "v23.15-b4",
+          "count": 96,
+          "passed": 96,
+          "failed": 0,
+          "at": "2026-12-11T02:04:36.247Z"
+        },
+        {
+          "batch": "v23.17-b5-a12",
+          "count": 191,
+          "passed": 191,
+          "failed": 0,
+          "at": "2026-12-11T08:12:26.784Z"
+        }
+      ],
+      "families": [
+        "city.search",
+        "packing",
+        "destination.guess",
+        "summary.build"
+      ]
     }
-   ],
-   "families": [
-    "date.range",
-    "date.leap"
-   ]
   },
-  "A02": {
-   "name": "타임라인 정렬·시간 미정·시간 위치 삽입",
-   "slug": "timeline-order",
-   "total": 1470,
-   "completed": 1470,
-   "passed": 1470,
-   "failed_fixed": 0,
-   "next_offset": 1470,
-   "batches": [
+  "batches": [
     {
-     "batch": "v23.15-b1",
-     "count": 177,
-     "passed": 177,
-     "failed": 0,
-     "at": "2026-12-10T11:50:28.000Z"
+      "batch": "v23.15-b1",
+      "size": 2300,
+      "passed": 2300,
+      "failed": 0,
+      "axes": [
+        "A01",
+        "A02",
+        "A03",
+        "A04",
+        "A05",
+        "A06",
+        "A07",
+        "A08",
+        "A09",
+        "A11",
+        "A12"
+      ],
+      "at": "2026-12-10T11:50:28.002Z"
     },
     {
-     "batch": "v23.15-b1b",
-     "count": 38,
-     "passed": 38,
-     "failed": 0,
-     "at": "2026-12-10T12:04:17.335Z"
+      "batch": "v23.15-b1b",
+      "size": 500,
+      "passed": 499,
+      "failed": 1,
+      "axes": [
+        "A01",
+        "A02",
+        "A03",
+        "A04",
+        "A05",
+        "A06",
+        "A07",
+        "A08",
+        "A09",
+        "A11",
+        "A12"
+      ],
+      "at": "2026-12-10T12:04:17.335Z"
     },
     {
-     "batch": "v23.15-b2",
-     "count": 154,
-     "passed": 152,
-     "failed": 2,
-     "at": "2026-12-10T13:07:18.965Z"
+      "batch": "v23.15-b1b-a07",
+      "size": 171,
+      "passed": 171,
+      "failed": 0,
+      "axes": [
+        "A07"
+      ],
+      "at": "2026-12-10T12:04:26.998Z"
     },
     {
-     "batch": "v23.15-b3",
-     "count": 198,
-     "passed": 198,
-     "failed": 0,
-     "at": "2026-12-10T19:05:38.413Z"
+      "batch": "v23.15-b2",
+      "size": 2000,
+      "passed": 1970,
+      "failed": 30,
+      "axes": [
+        "A01",
+        "A02",
+        "A03",
+        "A04",
+        "A05",
+        "A06",
+        "A07",
+        "A08",
+        "A09",
+        "A11",
+        "A12"
+      ],
+      "at": "2026-12-10T13:07:18.966Z",
+      "note": "1차 30건 실패는 전부 하네스 기대값 오류(A07 emptyLists+원소변형 28·A02 자릿수 다른 시각 2) — 수정 뒤 재검 30/30 통과, 앱 결함 0"
     },
     {
-     "batch": "v23.15-b4",
-     "count": 303,
-     "passed": 303,
-     "failed": 0,
-     "at": "2026-12-11T02:04:36.246Z"
+      "batch": "v23.15-b2-a06",
+      "size": 620,
+      "passed": 614,
+      "failed": 6,
+      "axes": [
+        "A06"
+      ],
+      "at": "2026-12-10T13:08:48.117Z",
+      "note": "6건 실패는 하네스의 추방자 표 수 기대값 오류 — 재검 6/6 통과"
     },
     {
-     "batch": "v23.17-b5-a02",
-     "count": 600,
-     "passed": 600,
-     "failed": 0,
-     "at": "2026-12-11T08:08:31.621Z"
+      "batch": "v23.15-b2-a09",
+      "size": 480,
+      "passed": 334,
+      "failed": 146,
+      "axes": [
+        "A09"
+      ],
+      "at": "2026-12-10T13:09:01.390Z",
+      "note": "146건 실패는 하네스가 ISO 문자열을 Date 인자로 넘긴 형식 오류(Invalid time value) — Date 변환 뒤 146/146 통과(DST 전환 시각 Intl 대조 포함)"
+    },
+    {
+      "batch": "v23.15-b2-a05",
+      "size": 2000,
+      "passed": 1835,
+      "failed": 165,
+      "axes": [
+        "A05"
+      ],
+      "at": "2026-12-10T13:09:29.540Z",
+      "note": "165건 실패는 소수 금액 기대값(지출 반올림)·숫자 제목 CSV(-5)·VND 왕복 오차 허용치 오류 — 재검 165/165 통과. A05 시드 구간 3511~3704 포함"
+    },
+    {
+      "batch": "v23.15-b2-a07",
+      "size": 60,
+      "passed": 26,
+      "failed": 34,
+      "axes": [
+        "A07"
+      ],
+      "at": "2026-12-10T13:10:39.228Z",
+      "note": "34건 실패는 pack.bytes/pack.signature 폐기된 계약 참조 — offlinePackSignature 로 고친 뒤 34/34 통과"
+    },
+    {
+      "batch": "v23.15-b3",
+      "size": 2000,
+      "passed": 1978,
+      "failed": 22,
+      "axes": [
+        "A01",
+        "A02",
+        "A03",
+        "A04",
+        "A05",
+        "A06",
+        "A07",
+        "A08",
+        "A09",
+        "A11",
+        "A12"
+      ],
+      "at": "2026-12-10T19:05:38.414Z",
+      "note": "22건 실패는 하네스가 directionsUrl 인자를 뒤바꿔 넘긴 오류 — 제품 경로(directionsUrl/directionUrlForApp)로 고친 뒤 24/24(다음 케이스 포함) 통과, 앱 결함 0"
+    },
+    {
+      "batch": "v23.15-b3-a05",
+      "size": 2000,
+      "passed": 2000,
+      "failed": 0,
+      "axes": [
+        "A05"
+      ],
+      "at": "2026-12-10T19:06:18.686Z"
+    },
+    {
+      "batch": "v23.15-b3-a07",
+      "size": 450,
+      "passed": 450,
+      "failed": 0,
+      "axes": [
+        "A07"
+      ],
+      "at": "2026-12-10T19:06:21.395Z"
+    },
+    {
+      "batch": "v23.15-b3-a09",
+      "size": 198,
+      "passed": 176,
+      "failed": 22,
+      "axes": [
+        "A09"
+      ],
+      "at": "2026-12-10T19:06:24.074Z",
+      "note": "22건 실패는 하네스 기대값 오류(Asia/Nowhere 유효 판정 14·공항 이름 입력에 코드 일치 8) — Intl·findAirport 기준으로 고친 뒤 22/22 통과"
+    },
+    {
+      "batch": "v23.15-b3-a06",
+      "size": 500,
+      "passed": 491,
+      "failed": 9,
+      "axes": [
+        "A06"
+      ],
+      "at": "2026-12-10T19:06:49.908Z",
+      "note": "9건 실패는 라벨만 있는 문장(비밀번호)에 마스킹을 기대한 하네스 오류 — 라벨+숫자 값 기준으로 고친 뒤 9/9 통과"
+    },
+    {
+      "batch": "v23.15-b4",
+      "size": 2000,
+      "passed": 1999,
+      "failed": 1,
+      "axes": [
+        "A01",
+        "A02",
+        "A03",
+        "A04",
+        "A05",
+        "A06",
+        "A07",
+        "A08",
+        "A09",
+        "A11",
+        "A12"
+      ],
+      "at": "2026-12-11T02:04:36.247Z",
+      "note": "1건 실패는 하네스가 언어 이름('한국어')을 EN 한글로 본 오류 — endonym 예외로 고친 뒤 통과"
+    },
+    {
+      "batch": "v23.15-b4-axes563",
+      "size": 587,
+      "passed": 512,
+      "failed": 75,
+      "axes": [
+        "A05",
+        "A06",
+        "A07"
+      ],
+      "at": "2026-12-11T02:05:02.284Z",
+      "note": "A05·A06 축 완주. A07 75건 실패는 하네스가 폐기된 pack.signature 필드를 읽은 오류 — offlinePackSignature 로 고친 뒤 100/100 통과"
+    },
+    {
+      "batch": "v23.15-b4-a01",
+      "size": 1459,
+      "passed": 1459,
+      "failed": 0,
+      "axes": [
+        "A01"
+      ],
+      "at": "2026-12-11T02:05:29.745Z",
+      "note": "A01 축 완주"
+    },
+    {
+      "batch": "v23.15-b4-a03",
+      "size": 546,
+      "passed": 546,
+      "failed": 0,
+      "axes": [
+        "A03"
+      ],
+      "at": "2026-12-11T02:05:32.984Z",
+      "note": "A03 축 완주"
+    },
+    {
+      "batch": "v23.15-2026-12-11T04:42",
+      "size": 91,
+      "passed": 91,
+      "failed": 0,
+      "axes": [
+        "A04"
+      ],
+      "at": "2026-12-11T04:42:29.919Z"
+    },
+    {
+      "batch": "v23.15-2026-12-11T05:11",
+      "size": 218,
+      "passed": 210,
+      "failed": 8,
+      "axes": [
+        "A04"
+      ],
+      "at": "2026-12-11T05:11:25.396Z"
+    },
+    {
+      "batch": "v23.15-2026-12-11T05:11",
+      "size": 218,
+      "passed": 218,
+      "failed": 0,
+      "axes": [
+        "A04"
+      ],
+      "at": "2026-12-11T05:11:56.996Z"
+    },
+    {
+      "batch": "v23.17-b5-a02",
+      "size": 600,
+      "passed": 600,
+      "failed": 0,
+      "axes": [
+        "A02"
+      ],
+      "at": "2026-12-11T08:08:31.621Z"
+    },
+    {
+      "batch": "v23.17-b5-a08",
+      "size": 311,
+      "passed": 311,
+      "failed": 0,
+      "axes": [
+        "A08"
+      ],
+      "at": "2026-12-11T08:12:23.770Z"
+    },
+    {
+      "batch": "v23.17-b5-a11",
+      "size": 175,
+      "passed": 175,
+      "failed": 0,
+      "axes": [
+        "A11"
+      ],
+      "at": "2026-12-11T08:12:26.202Z"
+    },
+    {
+      "batch": "v23.17-b5-a12",
+      "size": 191,
+      "passed": 191,
+      "failed": 0,
+      "axes": [
+        "A12"
+      ],
+      "at": "2026-12-11T08:12:26.784Z"
+    },
+    {
+      "batch": "v23.19-a10-full",
+      "size": 1004,
+      "passed": 1004,
+      "failed": 0,
+      "axes": [
+        "A10"
+      ],
+      "at": "2026-12-11T14:25:41.285Z",
+      "note": "A10 실서버 축 완주(1,004/1,004) — 20,072/20,072"
+    },
+    {
+      "batch": "v23.24-r2c",
+      "size": 1950,
+      "passed": 1950,
+      "failed": 0,
+      "axes": [
+        "A01",
+        "A02",
+        "A03",
+        "A04",
+        "A05",
+        "A06",
+        "A07",
+        "A08",
+        "A09",
+        "A11",
+        "A12"
+      ],
+      "at": "2026-12-12T08:55:00Z",
+      "note": "2라운드 3차 — 1·2차 제외 3,734건에서 새 표본(경계 60% + 축·패밀리 고른 표본). 앱 결함 0."
     }
-   ],
-   "families": [
-    "item.order",
-    "time.place"
-   ]
-  },
-  "A03": {
-   "name": "장소 검색 문맥·지역 칩·중복 판정",
-   "slug": "place-search",
-   "total": 1337,
-   "completed": 1337,
-   "passed": 1337,
-   "failed_fixed": 0,
-   "next_offset": 1337,
-   "batches": [
-    {
-     "batch": "v23.15-b1",
-     "count": 161,
-     "passed": 161,
-     "failed": 0,
-     "at": "2026-12-10T11:50:28.001Z"
-    },
-    {
-     "batch": "v23.15-b1b",
-     "count": 35,
-     "passed": 35,
-     "failed": 0,
-     "at": "2026-12-10T12:04:17.335Z"
-    },
-    {
-     "batch": "v23.15-b2",
-     "count": 140,
-     "passed": 140,
-     "failed": 0,
-     "at": "2026-12-10T13:07:18.965Z"
-    },
-    {
-     "batch": "v23.15-b3",
-     "count": 180,
-     "passed": 180,
-     "failed": 0,
-     "at": "2026-12-10T19:05:38.413Z"
-    },
-    {
-     "batch": "v23.15-b4",
-     "count": 275,
-     "passed": 275,
-     "failed": 0,
-     "at": "2026-12-11T02:04:36.247Z"
-    },
-    {
-     "batch": "v23.15-b4-a03",
-     "count": 546,
-     "passed": 546,
-     "failed": 0,
-     "at": "2026-12-11T02:05:32.984Z"
-    }
-   ],
-   "families": [
-    "place.context",
-    "place.region"
-   ]
-  },
-  "A04": {
-   "name": "지도 제공자·딥링크·국내/해외 판정",
-   "slug": "maps",
-   "total": 218,
-   "completed": 218,
-   "passed": 218,
-   "failed_fixed": 0,
-   "next_offset": 218,
-   "batches": [
-    {
-     "batch": "v23.15-2026-12-11T05:11",
-     "count": 218,
-     "passed": 218,
-     "failed": 0,
-     "at": "2026-12-11T05:11:56.996Z"
-    }
-   ],
-   "families": [
-    "map.link",
-    "map.scope",
-    "map.provider"
-   ]
-  },
-  "A05": {
-   "name": "정산·다통화·송금·CSV 리포트",
-   "slug": "settlement",
-   "total": 6711,
-   "completed": 6711,
-   "passed": 6711,
-   "failed_fixed": 0,
-   "next_offset": 6711,
-   "batches": [
-    {
-     "batch": "v23.15-b1",
-     "count": 814,
-     "passed": 814,
-     "failed": 0,
-     "at": "2026-12-10T11:50:28.001Z"
-    },
-    {
-     "batch": "v23.15-b1b",
-     "count": 181,
-     "passed": 181,
-     "failed": 0,
-     "at": "2026-12-10T12:04:17.335Z"
-    },
-    {
-     "batch": "v23.15-b2",
-     "count": 709,
-     "passed": 709,
-     "failed": 0,
-     "at": "2026-12-10T13:07:18.965Z"
-    },
-    {
-     "batch": "v23.15-b2-a05",
-     "count": 2000,
-     "passed": 1835,
-     "failed": 165,
-     "at": "2026-12-10T13:09:29.540Z"
-    },
-    {
-     "batch": "v23.15-b3",
-     "count": 545,
-     "passed": 545,
-     "failed": 0,
-     "at": "2026-12-10T19:05:38.413Z"
-    },
-    {
-     "batch": "v23.15-b3-a05",
-     "count": 2000,
-     "passed": 2000,
-     "failed": 0,
-     "at": "2026-12-10T19:06:18.686Z"
-    },
-    {
-     "batch": "v23.15-b4",
-     "count": 155,
-     "passed": 155,
-     "failed": 0,
-     "at": "2026-12-11T02:04:36.247Z"
-    },
-    {
-     "batch": "v23.15-b4-axes563",
-     "count": 307,
-     "passed": 307,
-     "failed": 0,
-     "at": "2026-12-11T02:05:02.284Z"
-    }
-   ],
-   "families": [
-    "settle.equal",
-    "settle.exact",
-    "settle.removed",
-    "settle.currency",
-    "report.csv",
-    "fx.quick",
-    "currency.map",
-    "settle.seed"
-   ]
-  },
-  "A06": {
-   "name": "공유 링크·투표 집계·카톡 요약 마스킹",
-   "slug": "share-poll",
-   "total": 1962,
-   "completed": 1962,
-   "passed": 1962,
-   "failed_fixed": 9,
-   "next_offset": 1962,
-   "batches": [
-    {
-     "batch": "v23.15-b1",
-     "count": 236,
-     "passed": 236,
-     "failed": 0,
-     "at": "2026-12-10T11:50:28.001Z"
-    },
-    {
-     "batch": "v23.15-b1b",
-     "count": 51,
-     "passed": 51,
-     "failed": 0,
-     "at": "2026-12-10T12:04:17.335Z"
-    },
-    {
-     "batch": "v23.15-b2",
-     "count": 205,
-     "passed": 205,
-     "failed": 0,
-     "at": "2026-12-10T13:07:18.965Z"
-    },
-    {
-     "batch": "v23.15-b2-a06",
-     "count": 620,
-     "passed": 614,
-     "failed": 6,
-     "at": "2026-12-10T13:08:48.117Z"
-    },
-    {
-     "batch": "v23.15-b3",
-     "count": 153,
-     "passed": 153,
-     "failed": 0,
-     "at": "2026-12-10T19:05:38.413Z"
-    },
-    {
-     "batch": "v23.15-b3-a06",
-     "count": 500,
-     "passed": 491,
-     "failed": 9,
-     "at": "2026-12-10T19:06:49.908Z"
-    },
-    {
-     "batch": "v23.15-b4",
-     "count": 66,
-     "passed": 66,
-     "failed": 0,
-     "at": "2026-12-11T02:04:36.247Z"
-    },
-    {
-     "batch": "v23.15-b4-axes563",
-     "count": 131,
-     "passed": 131,
-     "failed": 0,
-     "at": "2026-12-11T02:05:02.284Z"
-    }
-   ],
-   "families": [
-    "share.encode",
-    "poll.vote",
-    "summary.mask",
-    "group.notice",
-    "group.roster"
-   ]
-  },
-  "A07": {
-   "name": "백업 검사·복원·오프라인 팩",
-   "slug": "backup-offline",
-   "total": 1176,
-   "completed": 1176,
-   "passed": 1101,
-   "failed_fixed": 75,
-   "next_offset": 1176,
-   "batches": [
-    {
-     "batch": "v23.15-b1b-a07",
-     "count": 171,
-     "passed": 171,
-     "failed": 0,
-     "at": "2026-12-10T12:04:26.998Z"
-    },
-    {
-     "batch": "v23.15-b2",
-     "count": 123,
-     "passed": 95,
-     "failed": 28,
-     "at": "2026-12-10T13:07:18.965Z"
-    },
-    {
-     "batch": "v23.15-b2-a07",
-     "count": 60,
-     "passed": 26,
-     "failed": 34,
-     "at": "2026-12-10T13:10:39.228Z"
-    },
-    {
-     "batch": "v23.15-b3",
-     "count": 148,
-     "passed": 148,
-     "failed": 0,
-     "at": "2026-12-10T19:05:38.413Z"
-    },
-    {
-     "batch": "v23.15-b3-a07",
-     "count": 450,
-     "passed": 450,
-     "failed": 0,
-     "at": "2026-12-10T19:06:21.395Z"
-    },
-    {
-     "batch": "v23.15-b4",
-     "count": 75,
-     "passed": 75,
-     "failed": 0,
-     "at": "2026-12-11T02:04:36.247Z"
-    },
-    {
-     "batch": "v23.15-b4-axes563",
-     "count": 149,
-     "passed": 74,
-     "failed": 75,
-     "at": "2026-12-11T02:05:02.284Z"
-    }
-   ],
-   "families": [
-    "backup.validate",
-    "pack.build",
-    "pack.signature"
-   ]
-  },
-  "A08": {
-   "name": "다국어 문구·입력 경계·연타 잠금",
-   "slug": "i18n-input",
-   "total": 759,
-   "completed": 759,
-   "passed": 758,
-   "failed_fixed": 1,
-   "next_offset": 759,
-   "batches": [
-    {
-     "batch": "v23.15-b1",
-     "count": 91,
-     "passed": 91,
-     "failed": 0,
-     "at": "2026-12-10T11:50:28.001Z"
-    },
-    {
-     "batch": "v23.15-b1b",
-     "count": 19,
-     "passed": 19,
-     "failed": 0,
-     "at": "2026-12-10T12:04:17.335Z"
-    },
-    {
-     "batch": "v23.15-b2",
-     "count": 79,
-     "passed": 79,
-     "failed": 0,
-     "at": "2026-12-10T13:07:18.966Z"
-    },
-    {
-     "batch": "v23.15-b3",
-     "count": 102,
-     "passed": 102,
-     "failed": 0,
-     "at": "2026-12-10T19:05:38.413Z"
-    },
-    {
-     "batch": "v23.15-b4",
-     "count": 157,
-     "passed": 156,
-     "failed": 1,
-     "at": "2026-12-11T02:04:36.247Z"
-    },
-    {
-     "batch": "v23.17-b5-a08",
-     "count": 311,
-     "passed": 311,
-     "failed": 0,
-     "at": "2026-12-11T08:12:23.770Z"
-    }
-   ],
-   "families": [
-    "i18n.key",
-    "i18n.driver",
-    "slug.gen",
-    "submit.lock",
-    "input.edge"
-   ]
-  },
-  "A09": {
-   "name": "항공편 시각·시차·날짜 넘김",
-   "slug": "flights-timezones",
-   "total": 963,
-   "completed": 963,
-   "passed": 963,
-   "failed_fixed": 22,
-   "next_offset": 963,
-   "batches": [
-    {
-     "batch": "v23.15-b1",
-     "count": 116,
-     "passed": 116,
-     "failed": 0,
-     "at": "2026-12-10T11:50:28.001Z"
-    },
-    {
-     "batch": "v23.15-b1b",
-     "count": 25,
-     "passed": 25,
-     "failed": 0,
-     "at": "2026-12-10T12:04:17.335Z"
-    },
-    {
-     "batch": "v23.15-b2",
-     "count": 101,
-     "passed": 101,
-     "failed": 0,
-     "at": "2026-12-10T13:07:18.966Z"
-    },
-    {
-     "batch": "v23.15-b2-a09",
-     "count": 480,
-     "passed": 334,
-     "failed": 146,
-     "at": "2026-12-10T13:09:01.390Z"
-    },
-    {
-     "batch": "v23.15-b3",
-     "count": 43,
-     "passed": 43,
-     "failed": 0,
-     "at": "2026-12-10T19:05:38.413Z"
-    },
-    {
-     "batch": "v23.15-b3-a09",
-     "count": 198,
-     "passed": 176,
-     "failed": 22,
-     "at": "2026-12-10T19:06:24.074Z"
-    }
-   ],
-   "families": [
-    "flight.timing",
-    "tz.offset",
-    "airport.lookup",
-    "airport.route"
-   ]
-  },
-  "A10": {
-   "name": "실서버 RLS·RPC·데이터 정합·레이트리밋",
-   "slug": "live-server",
-   "total": 1004,
-   "completed": 1004,
-   "passed": 1004,
-   "failed_fixed": 0,
-   "next_offset": 1004,
-   "batches": [
-    {
-     "batch": "v23.15-live",
-     "count": 39,
-     "passed": 39,
-     "failed": 0,
-     "at": "2026-12-10T12:04:50.960Z",
-     "note": "대표 시나리오 39검증(RLS·RPC·재투표·복수투표·추방연쇄·지출제약·계정정리)"
-    },
-    {
-     "batch": "v23.19-a10-full",
-     "count": 1004,
-     "passed": 1004,
-     "failed": 0,
-     "at": "2026-12-11T14:25:41.284Z",
-     "note": "실서버 전량 실행(scripts/a10-live-matrix.mjs) — 게스트 3개 재사용, live.rls 700·live.rpc 144·live.limit 160. 1차 실행에서 하네스/기대값 오류 80여 건을 실제 서버 동작에 맞게 고친 뒤 전량 통과"
-    }
-   ],
-   "families": [
-    "live.rls",
-    "live.rpc",
-    "live.limit"
-   ]
-  },
-  "A11": {
-   "name": "여행 패스·체험·복원·게이팅",
-   "slug": "pro-pass",
-   "total": 426,
-   "completed": 426,
-   "passed": 426,
-   "failed_fixed": 0,
-   "next_offset": 426,
-   "batches": [
-    {
-     "batch": "v23.15-b1",
-     "count": 51,
-     "passed": 51,
-     "failed": 0,
-     "at": "2026-12-10T11:50:28.001Z"
-    },
-    {
-     "batch": "v23.15-b1b",
-     "count": 11,
-     "passed": 11,
-     "failed": 0,
-     "at": "2026-12-10T12:04:17.335Z"
-    },
-    {
-     "batch": "v23.15-b2",
-     "count": 44,
-     "passed": 44,
-     "failed": 0,
-     "at": "2026-12-10T13:07:18.966Z"
-    },
-    {
-     "batch": "v23.15-b3",
-     "count": 57,
-     "passed": 57,
-     "failed": 0,
-     "at": "2026-12-10T19:05:38.414Z"
-    },
-    {
-     "batch": "v23.15-b4",
-     "count": 88,
-     "passed": 88,
-     "failed": 0,
-     "at": "2026-12-11T02:04:36.247Z"
-    },
-    {
-     "batch": "v23.17-b5-a11",
-     "count": 175,
-     "passed": 175,
-     "failed": 0,
-     "at": "2026-12-11T08:12:26.202Z"
-    }
-   ],
-   "families": [
-    "pro.pass",
-    "pro.restore",
-    "pro.gate"
-   ]
-  },
-  "A12": {
-   "name": "도시 사전·날씨 준비물·탐색 코스 사본",
-   "slug": "city-weather-explore",
-   "total": 466,
-   "completed": 466,
-   "passed": 466,
-   "failed_fixed": 0,
-   "next_offset": 466,
-   "batches": [
-    {
-     "batch": "v23.15-b1",
-     "count": 56,
-     "passed": 56,
-     "failed": 0,
-     "at": "2026-12-10T11:50:28.002Z"
-    },
-    {
-     "batch": "v23.15-b1b",
-     "count": 12,
-     "passed": 12,
-     "failed": 0,
-     "at": "2026-12-10T12:04:17.335Z"
-    },
-    {
-     "batch": "v23.15-b2",
-     "count": 48,
-     "passed": 48,
-     "failed": 0,
-     "at": "2026-12-10T13:07:18.966Z"
-    },
-    {
-     "batch": "v23.15-b3",
-     "count": 63,
-     "passed": 63,
-     "failed": 0,
-     "at": "2026-12-10T19:05:38.414Z"
-    },
-    {
-     "batch": "v23.15-b4",
-     "count": 96,
-     "passed": 96,
-     "failed": 0,
-     "at": "2026-12-11T02:04:36.247Z"
-    },
-    {
-     "batch": "v23.17-b5-a12",
-     "count": 191,
-     "passed": 191,
-     "failed": 0,
-     "at": "2026-12-11T08:12:26.784Z"
-    }
-   ],
-   "families": [
-    "city.search",
-    "packing",
-    "destination.guess",
-    "summary.build"
-   ]
-  }
- },
- "batches": [
-  {
-   "batch": "v23.15-b1",
-   "size": 2300,
-   "passed": 2300,
-   "failed": 0,
-   "axes": [
-    "A01",
-    "A02",
-    "A03",
-    "A04",
-    "A05",
-    "A06",
-    "A07",
-    "A08",
-    "A09",
-    "A11",
-    "A12"
-   ],
-   "at": "2026-12-10T11:50:28.002Z"
-  },
-  {
-   "batch": "v23.15-b1b",
-   "size": 500,
-   "passed": 499,
-   "failed": 1,
-   "axes": [
-    "A01",
-    "A02",
-    "A03",
-    "A04",
-    "A05",
-    "A06",
-    "A07",
-    "A08",
-    "A09",
-    "A11",
-    "A12"
-   ],
-   "at": "2026-12-10T12:04:17.335Z"
-  },
-  {
-   "batch": "v23.15-b1b-a07",
-   "size": 171,
-   "passed": 171,
-   "failed": 0,
-   "axes": [
-    "A07"
-   ],
-   "at": "2026-12-10T12:04:26.998Z"
-  },
-  {
-   "batch": "v23.15-b2",
-   "size": 2000,
-   "passed": 1970,
-   "failed": 30,
-   "axes": [
-    "A01",
-    "A02",
-    "A03",
-    "A04",
-    "A05",
-    "A06",
-    "A07",
-    "A08",
-    "A09",
-    "A11",
-    "A12"
-   ],
-   "at": "2026-12-10T13:07:18.966Z",
-   "note": "1차 30건 실패는 전부 하네스 기대값 오류(A07 emptyLists+원소변형 28·A02 자릿수 다른 시각 2) — 수정 뒤 재검 30/30 통과, 앱 결함 0"
-  },
-  {
-   "batch": "v23.15-b2-a06",
-   "size": 620,
-   "passed": 614,
-   "failed": 6,
-   "axes": [
-    "A06"
-   ],
-   "at": "2026-12-10T13:08:48.117Z",
-   "note": "6건 실패는 하네스의 추방자 표 수 기대값 오류 — 재검 6/6 통과"
-  },
-  {
-   "batch": "v23.15-b2-a09",
-   "size": 480,
-   "passed": 334,
-   "failed": 146,
-   "axes": [
-    "A09"
-   ],
-   "at": "2026-12-10T13:09:01.390Z",
-   "note": "146건 실패는 하네스가 ISO 문자열을 Date 인자로 넘긴 형식 오류(Invalid time value) — Date 변환 뒤 146/146 통과(DST 전환 시각 Intl 대조 포함)"
-  },
-  {
-   "batch": "v23.15-b2-a05",
-   "size": 2000,
-   "passed": 1835,
-   "failed": 165,
-   "axes": [
-    "A05"
-   ],
-   "at": "2026-12-10T13:09:29.540Z",
-   "note": "165건 실패는 소수 금액 기대값(지출 반올림)·숫자 제목 CSV(-5)·VND 왕복 오차 허용치 오류 — 재검 165/165 통과. A05 시드 구간 3511~3704 포함"
-  },
-  {
-   "batch": "v23.15-b2-a07",
-   "size": 60,
-   "passed": 26,
-   "failed": 34,
-   "axes": [
-    "A07"
-   ],
-   "at": "2026-12-10T13:10:39.228Z",
-   "note": "34건 실패는 pack.bytes/pack.signature 폐기된 계약 참조 — offlinePackSignature 로 고친 뒤 34/34 통과"
-  },
-  {
-   "batch": "v23.15-b3",
-   "size": 2000,
-   "passed": 1978,
-   "failed": 22,
-   "axes": [
-    "A01",
-    "A02",
-    "A03",
-    "A04",
-    "A05",
-    "A06",
-    "A07",
-    "A08",
-    "A09",
-    "A11",
-    "A12"
-   ],
-   "at": "2026-12-10T19:05:38.414Z",
-   "note": "22건 실패는 하네스가 directionsUrl 인자를 뒤바꿔 넘긴 오류 — 제품 경로(directionsUrl/directionUrlForApp)로 고친 뒤 24/24(다음 케이스 포함) 통과, 앱 결함 0"
-  },
-  {
-   "batch": "v23.15-b3-a05",
-   "size": 2000,
-   "passed": 2000,
-   "failed": 0,
-   "axes": [
-    "A05"
-   ],
-   "at": "2026-12-10T19:06:18.686Z"
-  },
-  {
-   "batch": "v23.15-b3-a07",
-   "size": 450,
-   "passed": 450,
-   "failed": 0,
-   "axes": [
-    "A07"
-   ],
-   "at": "2026-12-10T19:06:21.395Z"
-  },
-  {
-   "batch": "v23.15-b3-a09",
-   "size": 198,
-   "passed": 176,
-   "failed": 22,
-   "axes": [
-    "A09"
-   ],
-   "at": "2026-12-10T19:06:24.074Z",
-   "note": "22건 실패는 하네스 기대값 오류(Asia/Nowhere 유효 판정 14·공항 이름 입력에 코드 일치 8) — Intl·findAirport 기준으로 고친 뒤 22/22 통과"
-  },
-  {
-   "batch": "v23.15-b3-a06",
-   "size": 500,
-   "passed": 491,
-   "failed": 9,
-   "axes": [
-    "A06"
-   ],
-   "at": "2026-12-10T19:06:49.908Z",
-   "note": "9건 실패는 라벨만 있는 문장(비밀번호)에 마스킹을 기대한 하네스 오류 — 라벨+숫자 값 기준으로 고친 뒤 9/9 통과"
-  },
-  {
-   "batch": "v23.15-b4",
-   "size": 2000,
-   "passed": 1999,
-   "failed": 1,
-   "axes": [
-    "A01",
-    "A02",
-    "A03",
-    "A04",
-    "A05",
-    "A06",
-    "A07",
-    "A08",
-    "A09",
-    "A11",
-    "A12"
-   ],
-   "at": "2026-12-11T02:04:36.247Z",
-   "note": "1건 실패는 하네스가 언어 이름('한국어')을 EN 한글로 본 오류 — endonym 예외로 고친 뒤 통과"
-  },
-  {
-   "batch": "v23.15-b4-axes563",
-   "size": 587,
-   "passed": 512,
-   "failed": 75,
-   "axes": [
-    "A05",
-    "A06",
-    "A07"
-   ],
-   "at": "2026-12-11T02:05:02.284Z",
-   "note": "A05·A06 축 완주. A07 75건 실패는 하네스가 폐기된 pack.signature 필드를 읽은 오류 — offlinePackSignature 로 고친 뒤 100/100 통과"
-  },
-  {
-   "batch": "v23.15-b4-a01",
-   "size": 1459,
-   "passed": 1459,
-   "failed": 0,
-   "axes": [
-    "A01"
-   ],
-   "at": "2026-12-11T02:05:29.745Z",
-   "note": "A01 축 완주"
-  },
-  {
-   "batch": "v23.15-b4-a03",
-   "size": 546,
-   "passed": 546,
-   "failed": 0,
-   "axes": [
-    "A03"
-   ],
-   "at": "2026-12-11T02:05:32.984Z",
-   "note": "A03 축 완주"
-  },
-  {
-   "batch": "v23.15-2026-12-11T04:42",
-   "size": 91,
-   "passed": 91,
-   "failed": 0,
-   "axes": [
-    "A04"
-   ],
-   "at": "2026-12-11T04:42:29.919Z"
-  },
-  {
-   "batch": "v23.15-2026-12-11T05:11",
-   "size": 218,
-   "passed": 210,
-   "failed": 8,
-   "axes": [
-    "A04"
-   ],
-   "at": "2026-12-11T05:11:25.396Z"
-  },
-  {
-   "batch": "v23.15-2026-12-11T05:11",
-   "size": 218,
-   "passed": 218,
-   "failed": 0,
-   "axes": [
-    "A04"
-   ],
-   "at": "2026-12-11T05:11:56.996Z"
-  },
-  {
-   "batch": "v23.17-b5-a02",
-   "size": 600,
-   "passed": 600,
-   "failed": 0,
-   "axes": [
-    "A02"
-   ],
-   "at": "2026-12-11T08:08:31.621Z"
-  },
-  {
-   "batch": "v23.17-b5-a08",
-   "size": 311,
-   "passed": 311,
-   "failed": 0,
-   "axes": [
-    "A08"
-   ],
-   "at": "2026-12-11T08:12:23.770Z"
-  },
-  {
-   "batch": "v23.17-b5-a11",
-   "size": 175,
-   "passed": 175,
-   "failed": 0,
-   "axes": [
-    "A11"
-   ],
-   "at": "2026-12-11T08:12:26.202Z"
-  },
-  {
-   "batch": "v23.17-b5-a12",
-   "size": 191,
-   "passed": 191,
-   "failed": 0,
-   "axes": [
-    "A12"
-   ],
-   "at": "2026-12-11T08:12:26.784Z"
-  },
-  {
-   "batch": "v23.19-a10-full",
-   "size": 1004,
-   "passed": 1004,
-   "failed": 0,
-   "axes": [
-    "A10"
-   ],
-   "at": "2026-12-11T14:25:41.285Z",
-   "note": "A10 실서버 축 완주(1,004/1,004) — 20,072/20,072"
-  },
-  {
-   "batch": "v23.24-r2c",
-   "size": 1950,
-   "passed": 1950,
-   "failed": 0,
-   "axes": [
-    "A01",
-    "A02",
-    "A03",
-    "A04",
-    "A05",
-    "A06",
-    "A07",
-    "A08",
-    "A09",
-    "A11",
-    "A12"
-   ],
-   "at": "2026-12-12T08:55:00Z",
-   "note": "2라운드 3차 — 1·2차 제외 3,734건에서 새 표본(경계 60% + 축·패밀리 고른 표본). 앱 결함 0."
-  }
- ],
- "first_batch": {
-  "batch": "v23.15-b1(+b1b)",
-  "executed": 2800,
-  "passed": 2800,
-  "failed_after_fix": 0,
-  "first_pass_failures": 34,
-  "note": "1차 실행에서 34건 실패 → 전부 테스트 기대값/하네스 오류로 판명(앱 결함 0). 기대값 수정 뒤 2,800건 전부 통과.",
-  "runs": [
-   "v2315-pool-batch1.json(2,300)",
-   "v2315-pool-batch1b.json(500)",
-   "v2315-pool-a07.json(171, A07 재실행)"
   ],
-  "live": "qa-results/v2315-live.json 39건 통과, 게스트 2개 생성→삭제(204), DB 보호 계정 2개",
-  "ui": "qa-results/v2315-ui.json 29건 통과 + 기존 v2314 UI 42건·verify:ui 42건·verify:qa 49건 통과"
- },
- "recheck": {
-  "batch": "v23.15-b4-fullrecheck",
-  "report": "qa-results/v2315-pool-b4-full-recheck.json",
-  "executed": 4592,
-  "passed": 4592,
-  "failed": 0,
-  "note": "이번 회차 실행분 4,592건을 고친 하네스로 전부 재실행 — 실패 0(1차 76건 전부 하네스 오류)"
- },
- "round_notes": [
-  {
-   "at": "2026-12-11T02:20:00.000Z",
-   "round": "2026-12-11 11:00 (4차 배치)",
-   "executed": 4592,
-   "axes_completed": [
-    "A01",
-    "A03",
-    "A05",
-    "A06",
-    "A07"
-   ],
-   "app_defects": [
-    "손상 원소(pinned_info/flights/checklist null)로 일정 화면 흰 화면 — 두 백엔드 정규화·팩·공유 링크에서 null 원소 제거",
-    "지역 칩이 '세종특별자치'·'제주특별자치도' 로 잘림 — 특별자치 접미사 처리"
-   ],
-   "version": "0.8.15 (v23.15)",
-   "commit": "be268c2",
-   "live": "39/39 · 게스트 2개 생성→삭제 204"
+  "first_batch": {
+    "batch": "v23.15-b1(+b1b)",
+    "executed": 2800,
+    "passed": 2800,
+    "failed_after_fix": 0,
+    "first_pass_failures": 34,
+    "note": "1차 실행에서 34건 실패 → 전부 테스트 기대값/하네스 오류로 판명(앱 결함 0). 기대값 수정 뒤 2,800건 전부 통과.",
+    "runs": [
+      "v2315-pool-batch1.json(2,300)",
+      "v2315-pool-batch1b.json(500)",
+      "v2315-pool-a07.json(171, A07 재실행)"
+    ],
+    "live": "qa-results/v2315-live.json 39건 통과, 게스트 2개 생성→삭제(204), DB 보호 계정 2개",
+    "ui": "qa-results/v2315-ui.json 29건 통과 + 기존 v2314 UI 42건·verify:ui 42건·verify:qa 49건 통과"
   },
-  {
-   "at": "2026-12-11T14:25:41.285Z",
-   "round": "2026-12-11 22:00 (6차 배치 · A10 실서버 완주)",
-   "executed": 1004,
-   "axes_completed": [
-    "A10"
-   ],
-   "app_defects": [
-    "참여자에게 주최자 전용 편집 UI(+ 일자, 일정 정보 수정, 목적지 변경, 공유 링크 켜기)가 열려 403 영어 오류만 뜨던 결함 — 주최자 제한 + 한국어 안내"
-   ],
-   "version": "0.8.19 (v23.19)",
-   "live": "39/39(1건은 다른 작업의 게스트 때문에 DB 계정 수 단언만 실패) · 16/16 · 17/17 · 게스트 모두 204"
-  }
- ],
- "note": "passed 는 최종 실행에서 통과한 케이스 수(20,072). failed_fixed 는 1차 실행에서 하네스/기대값 오류로 실패했다가 수정 뒤 재실행으로 통과한 이력 수로, passed 에 이미 포함되어 있다(합계가 total 을 넘는 것은 이 때문).",
- "rounds": [
-  {
-   "round": 2,
-   "batch": "v23.19-r2a",
-   "at": "2026-12-11T19:39:41.335Z",
-   "version": "0.8.19 (v23.19)",
-   "unit": {
-    "executed": 1827,
-    "passed": 1827,
+  "recheck": {
+    "batch": "v23.15-b4-fullrecheck",
+    "report": "qa-results/v2315-pool-b4-full-recheck.json",
+    "executed": 4592,
+    "passed": 4592,
     "failed": 0,
-    "per_axis": {
-     "A01": {
-      "from": -1,
-      "to": -1,
-      "count": 180,
-      "passed": 180,
-      "failed": 0
-     },
-     "A02": {
-      "from": -1,
-      "to": -1,
-      "count": 198,
-      "passed": 198,
-      "failed": 0
-     },
-     "A03": {
-      "from": -1,
-      "to": -1,
-      "count": 126,
-      "passed": 126,
-      "failed": 0
-     },
-     "A04": {
-      "from": -1,
-      "to": -1,
-      "count": 117,
-      "passed": 117,
-      "failed": 0
-     },
-     "A05": {
-      "from": -1,
-      "to": -1,
-      "count": 306,
-      "passed": 306,
-      "failed": 0
-     },
-     "A06": {
-      "from": -1,
-      "to": -1,
-      "count": 252,
-      "passed": 252,
-      "failed": 0
-     },
-     "A07": {
-      "from": -1,
-      "to": -1,
-      "count": 198,
-      "passed": 198,
-      "failed": 0
-     },
-     "A08": {
-      "from": -1,
-      "to": -1,
-      "count": 126,
-      "passed": 126,
-      "failed": 0
-     },
-     "A09": {
-      "from": -1,
-      "to": -1,
-      "count": 144,
-      "passed": 144,
-      "failed": 0
-     },
-     "A11": {
-      "from": -1,
-      "to": -1,
-      "count": 99,
-      "passed": 99,
-      "failed": 0
-     },
-     "A12": {
-      "from": -1,
-      "to": -1,
-      "count": 81,
-      "passed": 81,
-      "failed": 0
-     }
-    },
-    "selection": "qa-results/round2-ids.json (경계 60% + 축·패밀리 고른 표본 40%)"
-   },
-   "live": {
-    "a10": {
-     "executed": 118,
-     "passed": 118,
-     "failed": 0,
-     "seconds": 193,
-     "byFamily": {
-      "live.rls": {
-       "total": 50,
-       "passed": 50,
-       "failed": 0
-      },
-      "live.rpc": {
-       "total": 36,
-       "passed": 36,
-       "failed": 0
-      },
-      "live.limit": {
-       "total": 32,
-       "passed": 32,
-       "failed": 0
-      }
-     }
-    },
-    "guests": "게스트 3개(주최자·참여자·낯선 사람) 생성 → 종료 시 전부 삭제, auth.users 보호 계정 2개"
-   },
-   "note": "1라운드 20,072건 완주 뒤 2라운드 첫 배치 — 고위험/경계 1,827건 재실행 + A10 실서버 118건. 실패 0(앱 결함 없음)."
+    "note": "이번 회차 실행분 4,592건을 고친 하네스로 전부 재실행 — 실패 0(1차 76건 전부 하네스 오류)"
   },
-  {
-   "round": 2,
-   "batch": "v23.20-r2b",
-   "at": "2026-12-12T02:55:00Z",
-   "version": "0.8.20 (v23.20)",
-   "unit": {
-    "executed": 1907,
-    "passed": 1907,
-    "failed": 0,
-    "per_axis": {
-     "A01": {
-      "from": -1,
-      "to": -1,
-      "count": 190,
-      "passed": 190,
-      "failed": 0
-     },
-     "A02": {
-      "from": -1,
-      "to": -1,
-      "count": 209,
-      "passed": 209,
-      "failed": 0
-     },
-     "A03": {
-      "from": -1,
-      "to": -1,
-      "count": 133,
-      "passed": 133,
-      "failed": 0
-     },
-     "A04": {
-      "from": -1,
-      "to": -1,
-      "count": 101,
-      "passed": 101,
-      "failed": 0
-     },
-     "A05": {
-      "from": -1,
-      "to": -1,
-      "count": 323,
-      "passed": 323,
-      "failed": 0
-     },
-     "A06": {
-      "from": -1,
-      "to": -1,
-      "count": 266,
-      "passed": 266,
-      "failed": 0
-     },
-     "A07": {
-      "from": -1,
-      "to": -1,
-      "count": 209,
-      "passed": 209,
-      "failed": 0
-     },
-     "A08": {
-      "from": -1,
-      "to": -1,
-      "count": 133,
-      "passed": 133,
-      "failed": 0
-     },
-     "A09": {
-      "from": -1,
-      "to": -1,
-      "count": 152,
-      "passed": 152,
-      "failed": 0
-     },
-     "A11": {
-      "from": -1,
-      "to": -1,
-      "count": 105,
-      "passed": 105,
-      "failed": 0
-     },
-     "A12": {
-      "from": -1,
-      "to": -1,
-      "count": 86,
-      "passed": 86,
-      "failed": 0
-     }
+  "round_notes": [
+    {
+      "at": "2026-12-11T02:20:00.000Z",
+      "round": "2026-12-11 11:00 (4차 배치)",
+      "executed": 4592,
+      "axes_completed": [
+        "A01",
+        "A03",
+        "A05",
+        "A06",
+        "A07"
+      ],
+      "app_defects": [
+        "손상 원소(pinned_info/flights/checklist null)로 일정 화면 흰 화면 — 두 백엔드 정규화·팩·공유 링크에서 null 원소 제거",
+        "지역 칩이 '세종특별자치'·'제주특별자치도' 로 잘림 — 특별자치 접미사 처리"
+      ],
+      "version": "0.8.15 (v23.15)",
+      "commit": "be268c2",
+      "live": "39/39 · 게스트 2개 생성→삭제 204"
     },
-    "selection": "qa-results/round2b-ids.json (04:00 1차 1,827건 제외 · 겹침 0 · 경계 점수 위주)"
-   },
-   "live": {
-    "a10": {
-     "executed": 130,
-     "passed": 130,
-     "failed": 0,
-     "seconds": 249,
-     "byFamily": {
-      "live.rls": {
-       "total": 62,
-       "passed": 62,
-       "failed": 0
-      },
-      "live.rpc": {
-       "total": 36,
-       "passed": 36,
-       "failed": 0
-      },
-      "live.limit": {
-       "total": 32,
-       "passed": 32,
-       "failed": 0
-      }
-     }
+    {
+      "at": "2026-12-11T14:25:41.285Z",
+      "round": "2026-12-11 22:00 (6차 배치 · A10 실서버 완주)",
+      "executed": 1004,
+      "axes_completed": [
+        "A10"
+      ],
+      "app_defects": [
+        "참여자에게 주최자 전용 편집 UI(+ 일자, 일정 정보 수정, 목적지 변경, 공유 링크 켜기)가 열려 403 영어 오류만 뜨던 결함 — 주최자 제한 + 한국어 안내"
+      ],
+      "version": "0.8.19 (v23.19)",
+      "live": "39/39(1건은 다른 작업의 게스트 때문에 DB 계정 수 단언만 실패) · 16/16 · 17/17 · 게스트 모두 204"
     },
-    "guests": "게스트 3개+재로그인 1 → 종료 시 전부 삭제, auth.users 보호 계정 2개"
-   },
-   "note": "2라운드 2차 — 1차와 겹치지 않는 1,907건 + A10 130건 전부 통과(실패 0). 배포 뒤 같은 회차에 v23.21(동선 안내 문구 1건) 수정·배포."
-  },
-  {
-   "round": 2,
-   "batch": "v23.24-r2c",
-   "at": "2026-12-12T08:55:00Z",
-   "version": "0.8.24 (v23.24)",
-   "unit": {
-    "executed": 1950,
-    "passed": 1950,
-    "failed": 0,
-    "per_axis": {
-     "A01": {
-      "count": 205,
-      "passed": 205,
-      "failed": 0
-     },
-     "A02": {
-      "count": 226,
-      "passed": 226,
-      "failed": 0
-     },
-     "A03": {
-      "count": 144,
-      "passed": 144,
-      "failed": 0
-     },
-     "A04": {
-      "count": 0,
-      "passed": 0,
-      "failed": 0
-     },
-     "A05": {
-      "count": 349,
-      "passed": 349,
-      "failed": 0
-     },
-     "A06": {
-      "count": 287,
-      "passed": 287,
-      "failed": 0
-     },
-     "A07": {
-      "count": 226,
-      "passed": 226,
-      "failed": 0
-     },
-     "A08": {
-      "count": 144,
-      "passed": 144,
-      "failed": 0
-     },
-     "A09": {
-      "count": 164,
-      "passed": 164,
-      "failed": 0
-     },
-     "A11": {
-      "count": 113,
-      "passed": 113,
-      "failed": 0
-     },
-     "A12": {
-      "count": 92,
-      "passed": 92,
-      "failed": 0
-     }
-    },
-    "selection": "qa-results/round2c-ids.json (1차 1,827 + 2차 1,907 제외 3,734건 · --size 2050 · 겹침 0)"
-   },
-   "live": {
-    "a10": {
-     "executed": 130,
-     "passed": 130,
-     "failed": 0,
-     "seconds": 214,
-     "first_run": {
-      "passed": 128,
-      "failed": 2,
-      "reason": "하네스 기대값 — anon_15 40회·anon_16 20회 variant1 에 전량 통과를 기대(서버는 15회까지만 허용)"
-     },
-     "fixpass": "qa-results/a10-round2c-fixpass.json 2/2",
-     "byFamily": {
-      "live.rls": {
-       "total": 78,
-       "passed": 78,
-       "failed": 0
+    {
+      "at": "2026-12-12T13:35:00.000Z",
+      "round": "2026-12-12 Top3 외부평가 1~5순위 반영 (v23.25)",
+      "executed": 0,
+      "axes_completed": [],
+      "app_defects": [
+        "가짜 '퍼가기 N회'(142~341)와 '검증된 인기' 문구 — 내장 코스 clones 0·실집계일 때만 노출·인기순 정렬 제거",
+        "여행 모드 OFF 일상 일정에 '여권/해외여행 기본팩/여행 기간 예보' — 여행/일상 분기",
+        "둘러보기 직후 닉네임·@아이디 시트 — 협업 첫 동작에 닉네임 1칸으로 지연, @아이디 입력칸 제거(내부 키 자동)",
+        "Day 3 탭이 '순서·편집' 버튼에 가림 — 편집 토글을 요약 줄로 옮기고 Day 탭 폭 축소(실측 right=344/390)",
+        "기본 보기에 삭제(휴지통)·드래그 핸들 노출 — 편집 모드에서만",
+        "구간 줄 '길찾기'와 카드 '길 찾기' 중복 — 구간은 아이콘·화살표로(같은 링크 유지)",
+        "'예상 18만원 / 남은 예산 100만원' 기준 불명 — 예상 지출·총 예산·기록된 지출·남은 금액으로 분리",
+        "장소 검색이 부가 카드 아래로 밀림 — 92dvh 시트 + 검색창 sticky",
+        "'공항 수속'·'짐 보관'·'귀국' 같은 행위 제목에 도로/고속도로 핀 — ACTION_TOKENS 확장·도로 결과 상시 차단·여행지+행위 스킵",
+        "포토북·코스 둘러보기 탭이 핵심 동선을 흐림 — 하단 3탭·일정 3탭으로 정리(기존 사진은 '지난 사진 보기' 읽기전용, /explore 딥링크 유지)",
+        "여행 패스 4,900원·무료 한도 없음 — 팀 패스 3,900원/일정 1건·30일·10명, AI 계정당 2회·영수증 일정당 3장"
+      ],
+      "version": "0.8.25 (v23.25)",
+      "commit": "24001d1",
+      "live": "v2325 라이브 14/14 · 길찾기 라이브 17/17 · 로컬 v2325 18/18 · verify:ui 42/42 · verify:qa 49/49 · verify:directions 26/26 · 단위 v2325 13/13 · v239 124/124 · v2324 11/11 · 게스트 전부 204"
+    }
+  ],
+  "note": "passed 는 최종 실행에서 통과한 케이스 수(20,072). failed_fixed 는 1차 실행에서 하네스/기대값 오류로 실패했다가 수정 뒤 재실행으로 통과한 이력 수로, passed 에 이미 포함되어 있다(합계가 total 을 넘는 것은 이 때문).",
+  "rounds": [
+    {
+      "round": 2,
+      "batch": "v23.19-r2a",
+      "at": "2026-12-11T19:39:41.335Z",
+      "version": "0.8.19 (v23.19)",
+      "unit": {
+        "executed": 1827,
+        "passed": 1827,
+        "failed": 0,
+        "per_axis": {
+          "A01": {
+            "from": -1,
+            "to": -1,
+            "count": 180,
+            "passed": 180,
+            "failed": 0
+          },
+          "A02": {
+            "from": -1,
+            "to": -1,
+            "count": 198,
+            "passed": 198,
+            "failed": 0
+          },
+          "A03": {
+            "from": -1,
+            "to": -1,
+            "count": 126,
+            "passed": 126,
+            "failed": 0
+          },
+          "A04": {
+            "from": -1,
+            "to": -1,
+            "count": 117,
+            "passed": 117,
+            "failed": 0
+          },
+          "A05": {
+            "from": -1,
+            "to": -1,
+            "count": 306,
+            "passed": 306,
+            "failed": 0
+          },
+          "A06": {
+            "from": -1,
+            "to": -1,
+            "count": 252,
+            "passed": 252,
+            "failed": 0
+          },
+          "A07": {
+            "from": -1,
+            "to": -1,
+            "count": 198,
+            "passed": 198,
+            "failed": 0
+          },
+          "A08": {
+            "from": -1,
+            "to": -1,
+            "count": 126,
+            "passed": 126,
+            "failed": 0
+          },
+          "A09": {
+            "from": -1,
+            "to": -1,
+            "count": 144,
+            "passed": 144,
+            "failed": 0
+          },
+          "A11": {
+            "from": -1,
+            "to": -1,
+            "count": 99,
+            "passed": 99,
+            "failed": 0
+          },
+          "A12": {
+            "from": -1,
+            "to": -1,
+            "count": 81,
+            "passed": 81,
+            "failed": 0
+          }
+        },
+        "selection": "qa-results/round2-ids.json (경계 60% + 축·패밀리 고른 표본 40%)"
       },
-      "live.rpc": {
-       "total": 32,
-       "passed": 32,
-       "failed": 0
+      "live": {
+        "a10": {
+          "executed": 118,
+          "passed": 118,
+          "failed": 0,
+          "seconds": 193,
+          "byFamily": {
+            "live.rls": {
+              "total": 50,
+              "passed": 50,
+              "failed": 0
+            },
+            "live.rpc": {
+              "total": 36,
+              "passed": 36,
+              "failed": 0
+            },
+            "live.limit": {
+              "total": 32,
+              "passed": 32,
+              "failed": 0
+            }
+          }
+        },
+        "guests": "게스트 3개(주최자·참여자·낯선 사람) 생성 → 종료 시 전부 삭제, auth.users 보호 계정 2개"
       },
-      "live.limit": {
-       "total": 20,
-       "passed": 20,
-       "failed": 0
-      }
-     }
+      "note": "1라운드 20,072건 완주 뒤 2라운드 첫 배치 — 고위험/경계 1,827건 재실행 + A10 실서버 118건. 실패 0(앱 결함 없음)."
     },
-    "guests": "게스트 3개+재로그인 1 → 전부 204, auth.users 보호 계정 2개"
-   },
-   "note": "2라운드 3차 — 새 표본 1,950건 전부 통과(앱 결함 0). A10 130건은 하네스 기대값 2건 수정 뒤 130/130. 같은 회차에 UX 6건 개선해 v23.24 배포.",
-   "ux": [
-    "준비물 탭 순서: 입력줄 → 목록 → 추천 묶음(추천이 목록을 가리지 않게)",
-    "날씨 맞춤 준비물 카드 접이식(펼치면 185px → 접힘 88px, 목록이 비면 펼친 채 시작·담아도 접히지 않음)",
-    "준비물 담당자 배지 터치 영역 49×20.5 → 53×32px, 공동보관함 + 새 보드 32px",
-    "포토북 30장 안내 3중 → 2중(초록 칩 제거·빈 화면 자동 정리 문장 중복 제거·비교표 무료 칸 단순화)",
-    "공동보관함: 장소 0일 때 지역 칩(전체) 숨김·빈 화면 안내 1줄·좋아요 힌트 숨김, 검색 결과 포커스 링을 브랜드 색으로",
-    "조사(을/를) 표기: 투표 확정 버튼·지도 핀 토스트 6곳에 받침 판정(숫자 끝 규칙 포함)"
-   ]
-  }
- ],
- "note_v2322": "v23.22(0.8.22) UX 불편·부족 일괄 개선 회차 — 마스터 풀 재실행 없음(신규 단위 11건·로컬 UI 25건·길찾기 26건). 변경: AI 코스 진행률·취소·Day 지정·행위 좌표 차단, 검색 결과 상단 배치·오염 억제·해외 카테고리, 수정 시트 좌표 지정, 환율 반올림, 초대 재발급 경고, 터치 타깃·용어.",
- "note_v2323": "v23.23(0.8.23) UX 반복 개선 1차 회차 — 마스터 풀 재실행 없음(신규 단위 10건·라이브 UI 15건·길찾기 26+17건). 변경: ① 같은 자리에 겹친 번호 핀을 3개 지도(Leaflet/카카오/구글) 공통으로 원형 흩뿌리기(12m 이내 묶음·반지름 19px·이웃 중심 32px) ② 지출 추가 시트 안 `영수증 사진으로 한 번에` 진입점(스캔 시트를 그 위에 얹어 적던 내용 보존) ③ 새 일정 첫 화면 위계(주요 시작 2 + 빠른 시작 3, 도시 칩 페이드) ④ 홈 AI 카드 위계(일정 있으면 목록 아래·작게) ⑤ 카드 액션 줄 압축(47→43px·길찾기만 강조) ⑥ 순서·편집 시트 4섹션 번호·설명·hint ⑦ 지도 안내문 칩화 ⑧ 100m 안쪽 거리 문구 `걸어서 바로`.",
- "note_v2324": "v23.24(0.8.24) — 2라운드 3차 1,950건 + A10 130건(하네스 2건 수정) 전부 통과. UX 6건 개선: 준비물 순서·날씨 추천 접기·담당자 배지 터치 32px·포토북 30장 안내 중복 정리·공동보관함 빈 상태·조사(을/를). 신규 단위 10건·라이브 UX 13건·v2323 16건·카카오 핀 5건."
+    {
+      "round": 2,
+      "batch": "v23.20-r2b",
+      "at": "2026-12-12T02:55:00Z",
+      "version": "0.8.20 (v23.20)",
+      "unit": {
+        "executed": 1907,
+        "passed": 1907,
+        "failed": 0,
+        "per_axis": {
+          "A01": {
+            "from": -1,
+            "to": -1,
+            "count": 190,
+            "passed": 190,
+            "failed": 0
+          },
+          "A02": {
+            "from": -1,
+            "to": -1,
+            "count": 209,
+            "passed": 209,
+            "failed": 0
+          },
+          "A03": {
+            "from": -1,
+            "to": -1,
+            "count": 133,
+            "passed": 133,
+            "failed": 0
+          },
+          "A04": {
+            "from": -1,
+            "to": -1,
+            "count": 101,
+            "passed": 101,
+            "failed": 0
+          },
+          "A05": {
+            "from": -1,
+            "to": -1,
+            "count": 323,
+            "passed": 323,
+            "failed": 0
+          },
+          "A06": {
+            "from": -1,
+            "to": -1,
+            "count": 266,
+            "passed": 266,
+            "failed": 0
+          },
+          "A07": {
+            "from": -1,
+            "to": -1,
+            "count": 209,
+            "passed": 209,
+            "failed": 0
+          },
+          "A08": {
+            "from": -1,
+            "to": -1,
+            "count": 133,
+            "passed": 133,
+            "failed": 0
+          },
+          "A09": {
+            "from": -1,
+            "to": -1,
+            "count": 152,
+            "passed": 152,
+            "failed": 0
+          },
+          "A11": {
+            "from": -1,
+            "to": -1,
+            "count": 105,
+            "passed": 105,
+            "failed": 0
+          },
+          "A12": {
+            "from": -1,
+            "to": -1,
+            "count": 86,
+            "passed": 86,
+            "failed": 0
+          }
+        },
+        "selection": "qa-results/round2b-ids.json (04:00 1차 1,827건 제외 · 겹침 0 · 경계 점수 위주)"
+      },
+      "live": {
+        "a10": {
+          "executed": 130,
+          "passed": 130,
+          "failed": 0,
+          "seconds": 249,
+          "byFamily": {
+            "live.rls": {
+              "total": 62,
+              "passed": 62,
+              "failed": 0
+            },
+            "live.rpc": {
+              "total": 36,
+              "passed": 36,
+              "failed": 0
+            },
+            "live.limit": {
+              "total": 32,
+              "passed": 32,
+              "failed": 0
+            }
+          }
+        },
+        "guests": "게스트 3개+재로그인 1 → 종료 시 전부 삭제, auth.users 보호 계정 2개"
+      },
+      "note": "2라운드 2차 — 1차와 겹치지 않는 1,907건 + A10 130건 전부 통과(실패 0). 배포 뒤 같은 회차에 v23.21(동선 안내 문구 1건) 수정·배포."
+    },
+    {
+      "round": 2,
+      "batch": "v23.24-r2c",
+      "at": "2026-12-12T08:55:00Z",
+      "version": "0.8.24 (v23.24)",
+      "unit": {
+        "executed": 1950,
+        "passed": 1950,
+        "failed": 0,
+        "per_axis": {
+          "A01": {
+            "count": 205,
+            "passed": 205,
+            "failed": 0
+          },
+          "A02": {
+            "count": 226,
+            "passed": 226,
+            "failed": 0
+          },
+          "A03": {
+            "count": 144,
+            "passed": 144,
+            "failed": 0
+          },
+          "A04": {
+            "count": 0,
+            "passed": 0,
+            "failed": 0
+          },
+          "A05": {
+            "count": 349,
+            "passed": 349,
+            "failed": 0
+          },
+          "A06": {
+            "count": 287,
+            "passed": 287,
+            "failed": 0
+          },
+          "A07": {
+            "count": 226,
+            "passed": 226,
+            "failed": 0
+          },
+          "A08": {
+            "count": 144,
+            "passed": 144,
+            "failed": 0
+          },
+          "A09": {
+            "count": 164,
+            "passed": 164,
+            "failed": 0
+          },
+          "A11": {
+            "count": 113,
+            "passed": 113,
+            "failed": 0
+          },
+          "A12": {
+            "count": 92,
+            "passed": 92,
+            "failed": 0
+          }
+        },
+        "selection": "qa-results/round2c-ids.json (1차 1,827 + 2차 1,907 제외 3,734건 · --size 2050 · 겹침 0)"
+      },
+      "live": {
+        "a10": {
+          "executed": 130,
+          "passed": 130,
+          "failed": 0,
+          "seconds": 214,
+          "first_run": {
+            "passed": 128,
+            "failed": 2,
+            "reason": "하네스 기대값 — anon_15 40회·anon_16 20회 variant1 에 전량 통과를 기대(서버는 15회까지만 허용)"
+          },
+          "fixpass": "qa-results/a10-round2c-fixpass.json 2/2",
+          "byFamily": {
+            "live.rls": {
+              "total": 78,
+              "passed": 78,
+              "failed": 0
+            },
+            "live.rpc": {
+              "total": 32,
+              "passed": 32,
+              "failed": 0
+            },
+            "live.limit": {
+              "total": 20,
+              "passed": 20,
+              "failed": 0
+            }
+          }
+        },
+        "guests": "게스트 3개+재로그인 1 → 전부 204, auth.users 보호 계정 2개"
+      },
+      "note": "2라운드 3차 — 새 표본 1,950건 전부 통과(앱 결함 0). A10 130건은 하네스 기대값 2건 수정 뒤 130/130. 같은 회차에 UX 6건 개선해 v23.24 배포.",
+      "ux": [
+        "준비물 탭 순서: 입력줄 → 목록 → 추천 묶음(추천이 목록을 가리지 않게)",
+        "날씨 맞춤 준비물 카드 접이식(펼치면 185px → 접힘 88px, 목록이 비면 펼친 채 시작·담아도 접히지 않음)",
+        "준비물 담당자 배지 터치 영역 49×20.5 → 53×32px, 공동보관함 + 새 보드 32px",
+        "포토북 30장 안내 3중 → 2중(초록 칩 제거·빈 화면 자동 정리 문장 중복 제거·비교표 무료 칸 단순화)",
+        "공동보관함: 장소 0일 때 지역 칩(전체) 숨김·빈 화면 안내 1줄·좋아요 힌트 숨김, 검색 결과 포커스 링을 브랜드 색으로",
+        "조사(을/를) 표기: 투표 확정 버튼·지도 핀 토스트 6곳에 받침 판정(숫자 끝 규칙 포함)"
+      ]
+    }
+  ],
+  "note_v2322": "v23.22(0.8.22) UX 불편·부족 일괄 개선 회차 — 마스터 풀 재실행 없음(신규 단위 11건·로컬 UI 25건·길찾기 26건). 변경: AI 코스 진행률·취소·Day 지정·행위 좌표 차단, 검색 결과 상단 배치·오염 억제·해외 카테고리, 수정 시트 좌표 지정, 환율 반올림, 초대 재발급 경고, 터치 타깃·용어.",
+  "note_v2323": "v23.23(0.8.23) UX 반복 개선 1차 회차 — 마스터 풀 재실행 없음(신규 단위 10건·라이브 UI 15건·길찾기 26+17건). 변경: ① 같은 자리에 겹친 번호 핀을 3개 지도(Leaflet/카카오/구글) 공통으로 원형 흩뿌리기(12m 이내 묶음·반지름 19px·이웃 중심 32px) ② 지출 추가 시트 안 `영수증 사진으로 한 번에` 진입점(스캔 시트를 그 위에 얹어 적던 내용 보존) ③ 새 일정 첫 화면 위계(주요 시작 2 + 빠른 시작 3, 도시 칩 페이드) ④ 홈 AI 카드 위계(일정 있으면 목록 아래·작게) ⑤ 카드 액션 줄 압축(47→43px·길찾기만 강조) ⑥ 순서·편집 시트 4섹션 번호·설명·hint ⑦ 지도 안내문 칩화 ⑧ 100m 안쪽 거리 문구 `걸어서 바로`.",
+  "note_v2324": "v23.24(0.8.24) — 2라운드 3차 1,950건 + A10 130건(하네스 2건 수정) 전부 통과. UX 6건 개선: 준비물 순서·날씨 추천 접기·담당자 배지 터치 32px·포토북 30장 안내 중복 정리·공동보관함 빈 상태·조사(을/를). 신규 단위 10건·라이브 UX 13건·v2323 16건·카카오 핀 5건."
 }
