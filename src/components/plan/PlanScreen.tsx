@@ -2023,7 +2023,7 @@ export function PlanScreen({
                 setDay(d);
                 setAllDays(false);
               }}
-              className={`flex min-h-[44px] shrink-0 snap-start flex-col items-center justify-center rounded-box border px-2.5 transition-colors ${
+              className={`flex min-h-[44px] shrink-0 snap-start flex-col items-center justify-center rounded-box border px-2 transition-colors ${
                 active ? 'border-ink bg-ink text-white' : 'border-hairline bg-white text-ink-soft'
               }`}
               data-testid={dateISO === planToday ? 'day-tab-today' : undefined}
@@ -2091,12 +2091,13 @@ export function PlanScreen({
           aria-pressed={inlineEditing}
           aria-label={inlineEditing ? tr('편집 끝내기', 'Finish editing') : tr('카드 편집·순서 바꾸기', 'Edit cards and order')}
           data-testid="timeline-edit-toggle"
-          className={`flex min-h-[44px] shrink-0 items-center gap-1 rounded-box border px-2.5 text-[11px] font-bold ${
+          className={`flex min-h-[44px] w-11 shrink-0 items-center justify-center rounded-box border text-[11px] font-bold ${
             inlineEditing ? 'border-brand bg-brand text-white' : 'border-hairline bg-white text-ink-soft'
           }`}
+          title={inlineEditing ? tr('편집 끝내기', 'Finish editing') : tr('편집', 'Edit')}
         >
-          {inlineEditing ? <Check size={13} /> : <Pencil size={13} />}
-          {inlineEditing ? tr('완료', 'Done') : tr('편집', 'Edit')}
+          {/* 아이콘 전용 — Day 3 같은 마지막 탭이 버튼에 가리지 않게 폭을 44px 로 줄였다(v23.25). */}
+          {inlineEditing ? <Check size={16} /> : <Pencil size={16} />}
         </button>
       </div>
       )}

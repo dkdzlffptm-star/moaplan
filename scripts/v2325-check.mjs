@@ -88,8 +88,13 @@ try {
   const estimate = await page.getByTestId('timeline-estimate').innerText().catch(() => '');
   record('5 예산 표기: 예상/총/기록 기준', /총 예산/.test(budgetTotal) && /기록된 지출/.test(budgetTotal) && /예상 지출/.test(estimate), `${estimate} · ${budgetTotal}`);
   const day3 = await page.locator('[data-day="3"]').first().innerText().catch(() => '');
+  const day3Box = await page.locator('[data-day="3"]').first().boundingBox().catch(() => null);
   const day3Visible = await page.locator('[data-day="3"]').first().isVisible().catch(() => false);
-  record('6 Day 3 탭 잘리지 않음', day3Visible && /Day 3/.test(day3), day3.replace(/\n/g, ' '));
+  record(
+    '6 Day 3 탭 잘리지 않음',
+    day3Visible && /Day 3/.test(day3) && Boolean(day3Box && day3Box.x + day3Box.width <= 388 && day3Box.width >= 40),
+    `${day3.replace(/\n/g, ' ')} · x=${Math.round(day3Box?.x ?? 0)} w=${Math.round(day3Box?.width ?? 0)}`,
+  );
   const routeLabels = await page.getByTestId('route-go').first().innerText().catch(() => '');
   record('7 구간 길찾기 라벨 중복 없음', !/길\s*찾기/.test(routeLabels), `구간 링크 텍스트 '${routeLabels.trim()}'`);
   await shot('03-timeline-diet');

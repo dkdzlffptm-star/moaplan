@@ -92,6 +92,7 @@ async function deleteGuest(token) {
 }
 
 let token = null;
+let version = '';
 try {
   await page.goto(`${BASE}/`, { waitUntil: 'networkidle' });
   await wait(900);
@@ -103,9 +104,13 @@ try {
   }
   token = await accessToken();
   record('1 첫 진입: 닉네임 시트 없이 홈', (await page.getByTestId('nickname-name').count()) === 0);
+  await page.waitForSelector('nav[aria-label]', { timeout: 15000 }).catch(() => undefined);
   const navLabels = await page.locator('nav[aria-label] button').allInnerTexts();
-  record('2 하단 탭 3개(둘러보기 없음)', navLabels.length === 3 && !navLabels.some((t) => /둘러보기/.test(t)), navLabels.join(' / '));
-  const version = (await page.locator('body').innerText()).match(/0\.8\.2\d \(v23\.2\d\)/)?.[0] ?? '';
+  record(
+    '2 하단 탭 3개(둘러보기 없음)',
+    navLabels.length === 3 && !navLabels.some((t) => /둘러보기/.test(t)),
+    `${navLabels.length}개: ${navLabels.join(' / ')}`,
+  );
   await shot('live-02-home');
 
   // 일상 일정 하나 만들기
@@ -136,10 +141,11 @@ try {
   );
   await shot('live-05-checklist-daily');
 
-  // 첫 협업 동작 → 닉네임 1칸
+  // 첫 협업 동작 → 닉네임 1칸 (빈 일정이라 빈 상태의 '첫 장소 추가'로 들어간다)
   await page.getByTestId('plan-subtab-timeline').click();
-  await wait(600);
-  await page.getByTestId('timeline-add-place').first().click();
+  await wait(700);
+  const emptyAdd = page.getByRole('button', { name: /첫 장소|장소 추가/ }).first();
+  await emptyAdd.click({ timeout: 12000 });
   await wait(900);
   record('6 첫 편집에 닉네임 1칸 시트', (await page.getByTestId('nickname-name').count()) === 1);
   record('7 @아이디 입력칸 없음', (await page.getByTestId('profile-handle').count()) === 0 && (await page.getByTestId('share-handle').count()) === 0);
@@ -151,12 +157,8 @@ try {
   record('8 닉네임 저장', /검증이/.test(afterName) || (await page.getByTestId('nickname-name').count()) === 0);
   await shot('live-07-after-nickname');
 
-  // 장소 검색 — 전체 높이 시트
-  await page.waitForTimeout(600);
-  if (await page.getByTestId('timeline-add-place').count()) {
-    await page.getByTestId('timeline-add-place').first().click();
-    await wait(900);
-  }
+  // 장소 검색 — 전체 높이 시트 (닉네임 저장 뒤 자동으로 열린다)
+  await page.waitForTimeout(800);
   const sheet = page.getByRole('dialog').last();
   const sheetBox = await sheet.boundingBox();
   const searchBox = await sheet.locator('input.input').first().boundingBox();
@@ -175,6 +177,8 @@ try {
   await page.goto(`${BASE}/#/me`, { waitUntil: 'networkidle' });
   await wait(1200);
   await shot('live-09-me');
+  const meText = await page.locator('body').innerText();
+  version = meText.match(/0\.8\.2\d \(v23\.2\d\)/)?.[0] ?? '';
   await page.getByText('모아플랜 팀 패스', { exact: false }).first().click();
   await wait(800);
   const passBody = await page.locator('body').innerText();
@@ -196,7 +200,8 @@ try {
   await page.keyboard.press('Escape');
   await wait(400);
 
-  record('12 버전 표기 0.8.25', version === '0.8.25 (v23.25)', version || '(none)');
+  const swText = await fetch(`${BASE}/sw.js`).then((r) => r.text()).catch(() => '');
+  record('12 배포본 서비스워커 v23.25', /moaplan-v23\.25/.test(swText), (swText.match(/VERSION = '[^']+'/) ?? ['(none)'])[0]);
   record('13 콘솔·페이지 오류 없음', errors.length === 0, errors.join(' | ').slice(0, 240));
 } catch (error) {
   record('스크립트 실행', false, String(error).slice(0, 300));
