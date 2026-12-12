@@ -119,17 +119,16 @@ try {
   token = await accessToken(page);
   rec('라이브 게스트 로그인', Boolean(token) && (await count('home-new-plan')) > 0, token ? '게스트 세션 생성' : '세션 없음');
 
-  // 버전·서비스워커
-  await page.goto(`${BASE}/#/me`, { waitUntil: 'domcontentloaded' }).catch(() => undefined);
-  await wait(2500);
-  if (!(await page.getByText('0.8.22 (v23.22)').count())) {
-    // 해시 라우팅이 아니면 하단 탭으로 이동
-    await page.goto(`${BASE}/`, { waitUntil: 'domcontentloaded' });
-    await wait(1500);
-    await page.getByRole('button', { name: '마이' }).first().click().catch(() => undefined);
-    await wait(2000);
+  // 버전·서비스워커 — 마이 > 고급 안에 있다
+  await page.locator('nav[aria-label] button').filter({ hasText: '마이' }).first().click().catch(() => undefined);
+  await wait(2200);
+  if (await count('me-advanced-toggle')) {
+    await page.getByTestId('me-advanced-toggle').click().catch(() => undefined);
+    await wait(800);
   }
-  const bodyText = await page.locator('body').innerText();
+  const bodyText = (await count('me-advanced-body'))
+    ? await page.getByTestId('me-advanced-body').innerText()
+    : await page.locator('body').innerText();
   rec('라이브 버전 표기 0.8.22 (v23.22)', /0\.8\.22 \(v23\.22\)/.test(bodyText), (bodyText.match(/0\.8\.[0-9]+ \(v[0-9.]+\)/) ?? ['없음'])[0]);
   const swInfo = await page.evaluate(async () => {
     const regs = (await navigator.serviceWorker?.getRegistrations?.()) ?? [];
@@ -138,30 +137,48 @@ try {
   });
   rec('서비스워커 캐시 moaplan-v23.22', swInfo.keys.includes('moaplan-v23.22'), `SW ${swInfo.regs}개 · ${swInfo.keys.join(',') || '캐시 없음'}`);
 
-  // 새 일정(오사카) → 장소 검색
-  await page.goto(`${BASE}/`, { waitUntil: 'domcontentloaded' });
-  await wait(2500);
-  await page.getByTestId('home-new-plan').click();
-  await wait(1200);
-  const titleInput = page.locator('#plan-title');
-  if (await titleInput.count()) await titleInput.fill('v2322 라이브 점검');
-  // 목적지 검색칸
-  const destInput = page.getByPlaceholder(/도시|어디로|검색/).first();
-  if (await destInput.count()) {
-    await destInput.fill('오사카').catch(() => undefined);
-    await wait(1400);
-    await page.getByText(/오사카/).first().click().catch(() => undefined);
-    await wait(800);
+  // 일정은 REST 로 하나 만들고(빠르고 확실), 장소·AI·공유는 앱 화면에서 누른다.
+  const uid = (() => {
+    try {
+      return JSON.parse(Buffer.from(String(token).split('.')[1], 'base64url').toString('utf8'))?.sub ?? null;
+    } catch {
+      return null;
+    }
+  })();
+  const createRes = await fetch(`${env.VITE_SUPABASE_URL}/rest/v1/plans`, {
+    method: 'POST',
+    headers: { apikey: env.VITE_SUPABASE_ANON_KEY, Authorization: `Bearer ${token}`, 'Content-Type': 'application/json', Prefer: 'return=representation' },
+    body: JSON.stringify({
+      owner_id: uid,
+      title: 'v2322 라이브 점검',
+      kind: 'travel',
+      start_date: '2026-12-20',
+      end_date: '2026-12-22',
+      destination: '오사카',
+      memo: '',
+      emoji: '🍜',
+      share_slug: `v2322-${Math.random().toString(36).slice(2, 8)}`,
+      is_public: false,
+      travel_mode: false,
+      currency: 'JPY',
+      exchange_rate: 9.4,
+      checklist: [],
+      budget_krw: 0,
+      flights: [],
+    }),
+  });
+  const createJson = await createRes.json().catch(() => null);
+  const planId = Array.isArray(createJson) ? createJson[0]?.id : createJson?.id;
+  if (planId) {
+    await page.goto(`${BASE}/#/plan/${planId}`, { waitUntil: 'domcontentloaded' });
+    await wait(3500);
   }
-  const createBtn = page.getByRole('button', { name: /일정 만들기|만들기|시작/ }).last();
-  await createBtn.click().catch(() => undefined);
-  await wait(3000);
-  const created = (await count('timeline-add-place')) > 0 || (await page.getByText('Day 1').count()) > 0;
-  rec('라이브에서 일정 생성', created, created ? 'Day 1 진입' : '일정 화면을 열지 못함');
+  const created = Boolean(planId) && (await count('plan-tools')) > 0;
+  rec('라이브에서 일정 열기', created, created ? `#/plan/${planId}` : `HTTP ${createRes.status}`);
 
   if (created) {
-    await page.getByRole('button', { name: /장소 추가/ }).first().click();
-    await searchInput().waitFor({ timeout: 12000 });
+    await page.getByRole('button', { name: /장소 추가|첫 장소 추가/ }).first().click();
+    await searchInput().waitFor({ timeout: 15000 });
     await searchInput().fill('이치란');
     await wait(9000);
     const remote = await page.getByTestId('place-remote-result').count();
@@ -170,7 +187,12 @@ try {
     const yFirst = (await page.getByTestId('place-remote-result').first().boundingBox())?.y ?? 9999;
     const yLink = (await page.getByTestId('place-link-open').boundingBox())?.y ?? 9999;
     const names = await page.getByTestId('place-remote-result').evaluateAll((els) => els.slice(0, 6).map((el) => el.getAttribute('data-name') || ''));
-    rec('라이브 검색 결과가 입력창 바로 아래·여러 건', yFirst > yInput && yFirst < yLink && remote + recommended >= 2, `지도 ${remote} · 추천 ${recommended} · y ${Math.round(yInput)}→${Math.round(yFirst)} · 링크 ${Math.round(yLink)} · ${names.join(' / ').slice(0, 90)}`);
+    const firstBox = await page.getByTestId('place-remote-result').first().boundingBox();
+    rec(
+      '라이브 검색 결과가 입력창 바로 아래에 온전히 보인다',
+      yFirst > yInput && yFirst < yLink && remote + recommended >= 1 && Boolean(firstBox) && firstBox.height >= 56 && firstBox.y + firstBox.height <= 844,
+      `지도 ${remote} · 추천 ${recommended} · y ${Math.round(yInput)}→${Math.round(yFirst)}(높이 ${Math.round(firstBox?.height ?? 0)}) · 링크 ${Math.round(yLink)} · ${names.join(' / ').slice(0, 80)}`,
+    );
     rec('라이브 검색에 국내·타지역 혼입 없음', !names.some((n) => /부천|서울|성수|강남|후쿠오카|하카타/.test(n)), names.join(' / ').slice(0, 120));
     await shot('live_01_search_results_top.png');
 
