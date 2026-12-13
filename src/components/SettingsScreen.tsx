@@ -442,7 +442,10 @@ export function SettingsScreen({
                   @{user.handle}
                 </p>
               ) : null}
-              <p className="mt-0.5 truncate text-[12px] text-ink-mute">{user.email || t('me.noEmail')}</p>
+              {/* 카카오는 비즈 앱 전까지 이메일을 받지 않는다 — '이메일 없이 둘러보는 중'은 게스트에게만 맞는 말이다(v23.34). */}
+              <p className="mt-0.5 truncate text-[12px] text-ink-mute">
+                {user.email || (user.is_guest ? t('me.noEmail') : t('me.noEmailLinked'))}
+              </p>
               <p className="mt-0.5 text-[10.5px] text-ink-faint">{PROVIDER_LABEL[user.provider][getLang()]}</p>
             </div>
           </div>

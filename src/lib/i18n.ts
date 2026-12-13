@@ -267,6 +267,7 @@ const MESSAGES: Record<string, { ko: string; en: string }> = {
   'me.title': { ko: '마이페이지', en: 'My page' },
   'me.guest': { ko: '게스트', en: 'Guest' },
   'me.noEmail': { ko: '이메일 없이 둘러보는 중', en: 'Browsing without an email' },
+  'me.noEmailLinked': { ko: '이메일 없이 연결된 계정', en: 'Account linked without an email' },
   'me.myPlans': { ko: '내 일정', en: 'My plans' },
   'me.savedPlaces': { ko: '모은 장소', en: 'Saved places' },
   'me.proUsing': { ko: '모아플랜 팀 패스 이용 중', en: 'MoaPlan Team Pass active' },
