@@ -25,6 +25,7 @@ import { navigate } from '../lib/router';
 import { formatDay, formatRange, dday, todayISO } from '../lib/date';
 import { planDestinationLabel, planTimezone } from '../lib/timezone';
 import { splitPlansByEnd } from '../lib/planGroups';
+import { isStarterPlan } from '../lib/starter';
 import { t, useLang, useTranslate } from '../lib/i18n';
 import { OFFLINE_PACK_EVENT, listOfflinePacks, type OfflinePackMeta } from '../lib/offlinePack';
 import { isStandalone } from '../lib/pwa';
@@ -111,6 +112,12 @@ function PlanCard({
             {isShared && (
               <span className="chip bg-[#FFF4E5] text-[#9A6A00]" data-testid="plan-shared-badge">
                 {t('home.sharedBadge')}
+              </span>
+            )}
+            {/* 자동으로 만들어진 시작 일정 — 내가 만든 일정으로 오해하지 않게 표시한다(v23.31). */}
+            {isStarterPlan(plan) && (
+              <span className="chip bg-[#F2F4F6] text-ink-soft" data-testid="plan-example-badge">
+                {t('home.exampleBadge')}
               </span>
             )}
           </div>
@@ -457,53 +464,6 @@ export function HomeScreen({
           </section>
         )}
 
-        {hero && plans !== null && (
-          <button
-            type="button"
-            onClick={() => onOpenPlan(hero)}
-            className="hero-card press mt-3.5 block w-full text-left"
-            data-testid="home-hero"
-          >
-            <span className="flex items-center justify-between">
-              <span className="flex items-center gap-1.5">
-                <DdayBadge plan={hero} />
-                <span
-                  className={`chip ${hero.kind === 'travel' ? 'bg-[#EEF0FF] text-[#4B45C6]' : 'bg-subtle text-ink-soft'}`}
-                >
-                  {hero.kind === 'travel' ? t('home.filterTravel') : t('home.filterDaily')}
-                </span>
-                {hero.owner_id !== user.id && (
-                  <span className="chip bg-[#FFF4E5] text-[#9A6A00]" data-testid="plan-shared-badge">
-                    {t('home.sharedBadge')}
-                  </span>
-                )}
-              </span>
-              <span className="inline-flex items-center gap-0.5 text-[11px] font-bold text-brand">
-                {t('home.upcoming')}
-                <ChevronRight size={13} />
-              </span>
-            </span>
-            <div className="mt-2.5 flex items-center gap-2.5">
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-box bg-gradient-to-br from-brand-50 to-[#F4F0FF] text-[24px]">
-                {hero.emoji}
-              </span>
-              <span className="min-w-0 flex-1">
-                <h3 className="truncate text-[18px] font-extrabold leading-snug tracking-[-0.02em] text-ink">
-                  {hero.title}
-                </h3>
-                <span className="mt-0.5 block truncate text-[12px] font-medium text-ink-mute">
-                  {formatRange(hero.start_date, hero.end_date)}
-                  {hero.destination ? ` · ${planDestinationLabel(hero)}` : ''}
-                </span>
-              </span>
-            </div>
-            <span className="mt-3 flex items-center gap-1.5 rounded-box bg-subtle px-3 py-2 text-[11.5px] font-semibold text-ink-soft">
-              <MapPin size={12} className="shrink-0 text-brand" />
-              <span className="truncate">{t('home.itemCount', { count: counts[hero.id] ?? 0 })}</span>
-            </span>
-          </button>
-        )}
-
         {guideOpen && plans !== null && plans.length > 0 && (
           <section
             className="mt-2.5 flex items-center gap-2 rounded-2xl border border-[#DCE9FF] bg-white px-3 py-2 shadow-card"
@@ -597,6 +557,62 @@ export function HomeScreen({
         </div>
 
         <section className="mt-1.5 space-y-2.5">
+          {/*
+           * 히어로(가장 임박한 일정)를 목록의 첫 카드로 둔다(v23.31).
+           * 예전에는 필터 위에 따로 그려서 `전체 2`인데 목록에는 1건만 보이는 불일치가 생겼다.
+           */}
+        {hero && plans !== null && (filter === 'all' || hero.kind === filter) && (
+          <button
+            type="button"
+            onClick={() => onOpenPlan(hero)}
+            className="hero-card press block w-full text-left"
+            data-testid="home-hero"
+          >
+            <span className="flex items-center justify-between">
+              <span className="flex items-center gap-1.5">
+                <DdayBadge plan={hero} />
+                <span
+                  className={`chip ${hero.kind === 'travel' ? 'bg-[#EEF0FF] text-[#4B45C6]' : 'bg-subtle text-ink-soft'}`}
+                >
+                  {hero.kind === 'travel' ? t('home.filterTravel') : t('home.filterDaily')}
+                </span>
+                {hero.owner_id !== user.id && (
+                  <span className="chip bg-[#FFF4E5] text-[#9A6A00]" data-testid="plan-shared-badge">
+                    {t('home.sharedBadge')}
+                  </span>
+                )}
+                {isStarterPlan(hero) && (
+                  <span className="chip bg-[#F2F4F6] text-ink-soft" data-testid="plan-example-badge">
+                    {t('home.exampleBadge')}
+                  </span>
+                )}
+              </span>
+              <span className="inline-flex items-center gap-0.5 text-[11px] font-bold text-brand">
+                {t('home.upcoming')}
+                <ChevronRight size={13} />
+              </span>
+            </span>
+            <div className="mt-2.5 flex items-center gap-2.5">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-box bg-gradient-to-br from-brand-50 to-[#F4F0FF] text-[24px]">
+                {hero.emoji}
+              </span>
+              <span className="min-w-0 flex-1">
+                <h3 className="truncate text-[18px] font-extrabold leading-snug tracking-[-0.02em] text-ink">
+                  {hero.title}
+                </h3>
+                <span className="mt-0.5 block truncate text-[12px] font-medium text-ink-mute">
+                  {formatRange(hero.start_date, hero.end_date)}
+                  {hero.destination ? ` · ${planDestinationLabel(hero)}` : ''}
+                </span>
+              </span>
+            </div>
+            <span className="mt-3 flex items-center gap-1.5 rounded-box bg-subtle px-3 py-2 text-[11.5px] font-semibold text-ink-soft">
+              <MapPin size={12} className="shrink-0 text-brand" />
+              <span className="truncate">{t('home.itemCount', { count: counts[hero.id] ?? 0 })}</span>
+            </span>
+          </button>
+        )}
+
           {plans === null && (
             <>
               {[0, 1, 2].map((i) => (
@@ -655,6 +671,8 @@ export function HomeScreen({
             </div>
           )}
 
+          {/* 히어로는 바로 위에서 이미 그렸으므로 목록에서는 건너뛴다 — 필터 카운터(sorted.length)는
+              히어로까지 세므로 숫자와 화면에 보이는 카드 수가 맞는다(v23.31). */}
           {groups.upcoming.map((plan) =>
             plan.id === hero?.id && (filter === 'all' || plan.kind === filter) ? null : (
               <PlanCard

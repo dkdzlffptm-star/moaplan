@@ -80,6 +80,7 @@ const MESSAGES: Record<string, { ko: string; en: string }> = {
   'home.guideTitle': { ko: '모아플랜 3단계 시작 가이드', en: 'Get started in 3 steps' },
   'home.guideTitleShared': { ko: '초대받은 일정부터 열어 보세요', en: 'Start with the plan you were invited to' },
   'home.sharedBadge': { ko: '공유받음', en: 'Shared' },
+  'home.exampleBadge': { ko: '예시', en: 'Sample' },
   'home.guideSub': { ko: '샘플 일정으로 1분이면 핵심 기능을 다 써 볼 수 있어요.', en: 'A minute with the sample plans shows you every core feature.' },
   'home.guideStep1': { ko: '샘플 일정을 열어 타임라인과 지도를 봐요', en: 'Open a sample plan to see its timeline and map' },
   'home.guideStep2': { ko: '지도에서 핀을 찍어 장소를 추가해요', en: 'Drop a pin on the map to add a place' },

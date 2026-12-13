@@ -1,6 +1,6 @@
 import { ArrowRight } from 'lucide-react';
 import { won } from '../../lib/format';
-import { formatRate } from '../../lib/exchangeRates';
+import { ratePairLabel } from '../../lib/exchangeRates';
 import { useTranslate } from '../../lib/i18n';
 
 /**
@@ -53,11 +53,8 @@ export function CurrencyConvertCard({
         )}
       </p>
       <p className="mt-0.5 text-[10.5px] font-semibold text-ink-mute">
-        {sourceNote ??
-          tr(
-            `1 ${currency} = ${formatRate(rate)}원`,
-            `1 ${currency} = ₩${formatRate(rate)}`,
-          )}
+        {/* 1단위가 20원 미만인 통화는 100단위 표기(칩과 같게) — 1단위 반올림은 큰 금액에서 오차가 커진다(v23.31). */}
+        {sourceNote ?? tr(ratePairLabel(currency, rate), ratePairLabel(currency, rate, true))}
       </p>
     </div>
   );

@@ -201,13 +201,13 @@ export function LoginScreen({ onLogin }: { onLogin: (user: AppUser) => void }) {
               {busy === 'guest' ? t('login.browseLoading') : t('login.browse')}
               <ArrowRight size={16} />
             </button>
-            <p className="pb-1 text-center text-[10.5px] font-medium text-ink-mute">
+            <p className="pb-1 text-center text-[10.5px] font-medium text-ink-soft">
               {t('login.browseHint')}
             </p>
 
             <div className="flex items-center gap-2 pb-0.5">
               <span className="h-px flex-1 bg-[#E5E8EB]" />
-              <span className="text-[10px] font-semibold text-ink-faint">{t('login.orAccount')}</span>
+              <span className="text-[10px] font-semibold text-ink-soft">{t('login.orAccount')}</span>
               <span className="h-px flex-1 bg-[#E5E8EB]" />
             </div>
 
@@ -232,14 +232,16 @@ export function LoginScreen({ onLogin }: { onLogin: (user: AppUser) => void }) {
                     <span className={ready ? '' : 'opacity-75 grayscale'}>{p.icon}</span>
                   )}
                   {t(p.labelKey)}
+                  {/* 9px 옅은 회색(2.01:1)은 사실상 읽히지 않았다 — AA(4.5:1)를 넘는 ink-soft 로(v23.31). */}
                   {!ready && (
-                    <span className="rounded bg-white px-1.5 py-0.5 text-[9px] font-bold text-ink-faint ring-1 ring-[#E8EBEF]">{t('login.soon')}</span>
+                    <span className="rounded bg-white px-1.5 py-0.5 text-[9px] font-bold text-ink-soft ring-1 ring-[#E8EBEF]">{t('login.soon')}</span>
                   )}
                 </button>
               );
             })}
 
-            <p className="pt-0.5 text-center text-[10px] leading-relaxed text-ink-faint">
+            {/* 첫 화면 하단 안내문 — ink-faint 는 흰 배경에서 2.01:1 이라 거의 안 보였다(v23.31). */}
+            <p className="pt-0.5 text-center text-[10px] leading-relaxed text-ink-soft">
               {dataMode === 'demo' ? t('login.demoNote') : socialReady ? t('login.liveNote') : t('login.liveNoteNoSocial')}
             </p>
           </div>
@@ -264,7 +266,7 @@ export function LoginScreen({ onLogin }: { onLogin: (user: AppUser) => void }) {
             </button>
             {t('login.agreeSuffix')}
           </p>
-          <p className="mt-1 text-[10.5px] text-ink-faint">© 2026 MoaPlan</p>
+          <p className="mt-1 text-[10.5px] text-ink-mute">© 2026 MoaPlan</p>
         </div>
       </div>
 

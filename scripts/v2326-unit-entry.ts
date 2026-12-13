@@ -31,10 +31,10 @@ const read = (file: string) => readFileSync(file, 'utf8');
 
 function main() {
   // VER-1 — 버전 한 곳(화면·백업·SW·package.json) 일치
-  check('VER-1 버전 0.8.30 (v23.30) 일치', () => {
+  check('VER-1 버전 0.8.31 (v23.31) 일치', () => {
     const pkg = JSON.parse(read('package.json')) as { version: string };
     ok(pkg.version === APP_VERSION, `package.json ${pkg.version} ≠ ${APP_VERSION}`);
-    ok(APP_VERSION === '0.8.30' && BUILD_TAG === 'v23.30', APP_VERSION_LABEL);
+    ok(APP_VERSION === '0.8.31' && BUILD_TAG === 'v23.31', APP_VERSION_LABEL);
     ok(read('public/sw.js').includes(`'${SW_CACHE_VERSION}'`), `sw.js 캐시 이름 != ${SW_CACHE_VERSION}`);
     return `${APP_VERSION_LABEL} · ${SW_CACHE_VERSION}`;
   });
@@ -86,7 +86,9 @@ function main() {
     ok(read('src/components/AiPlanModal.tsx').includes('이 기기 기준'), 'AI 한도 문구');
     const pro = read('src/components/ProModal.tsx');
     ok(pro.includes('계정당 2회') && pro.includes('일정당 3장'), '비교표 무료 칸 문구');
-    ok(pro.includes('베타에서는 무료 한도를 기기 기준으로'), '베타 기기 기준 안내');
+    // v23.31: 기준 문장을 한 곳(pro-free-basis)으로 모으면서 문구가 '지금 쓰는 기기에서 세요'로 바뀌었다.
+    ok(pro.includes('베타에서는 지금 쓰는 기기에서 세요'), '베타 기기 기준 안내');
+    ok(pro.includes('data-testid="pro-free-basis"'), '무료 한도 기준 한 곳');
     return '영수증 · AI · 팀 패스(기기당)';
   });
 

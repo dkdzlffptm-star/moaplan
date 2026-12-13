@@ -9,7 +9,7 @@
  * - 통화별 소수 자릿수(엔·동은 정수, 달러·유로는 소수 둘째 자리)를 지켜 표시한다.
  */
 import { CURRENCY_RATES } from '../types';
-import { formatRate } from './exchangeRates';
+import { formatRateExact, ratePairLabel } from './exchangeRates';
 
 /** 소수점을 쓰지 않는 통화(ISO 4217 기준 + 실무에서 정수로 쓰는 통화). */
 const ZERO_DECIMAL = new Set([
@@ -175,9 +175,15 @@ export function currencySymbol(currency: string): string {
   return CURRENCY_RATES[(currency || '').toUpperCase()]?.symbol ?? currency;
 }
 
-/** '1 JPY = 8.21원' — 계산기 머리말. (환율은 9.52·0.055처럼 소수 자릿수를 살려 쓴다.) */
+/**
+ * '1 JPY = 8.21원' — 계산기 머리말.
+ * 1단위가 20원 미만인 통화(엔·동)는 상단 칩과 같은 **100단위**로 적는다(v23.31).
+ * 1단위를 8.22 처럼 반올림해 적으면 30,000엔에서 33원이 어긋나 계산기와 실제 환산이 갈린다.
+ */
 export function rateLine(rate: number, currency: string, lang: 'ko' | 'en' = 'ko'): string {
   const code = (currency || '').toUpperCase();
-  const text = Number.isFinite(rate) && rate > 0 ? formatRate(rate) : '0';
+  if (!Number.isFinite(rate) || rate <= 0) return lang === 'ko' ? `1 ${code} = 0원` : `1 ${code} = ₩0`;
+  if (code !== 'KRW') return ratePairLabel(code, rate, lang === 'en');
+  const text = formatRateExact(rate);
   return lang === 'ko' ? `1 ${code} = ${text}원` : `1 ${code} = ₩${text}`;
 }

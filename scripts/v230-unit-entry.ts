@@ -502,7 +502,12 @@ async function main() {
     eq(A, '텍스트만으로 이름·주소', [text.name, text.address], ['시부야 스카이', '도쿄도 시부야구 시부야 2-24-12']);
     eq(A, '빈 입력은 ok=false', mapLinks.parseMapLinkClient('   ').ok, false);
     eq(A, '앱 링크(네이버)', mapLinks.mapAppUrl('naver', { name: '시부야', lat: 35.6, lng: 139.7 }).startsWith('https://map.naver.com'), true);
-    ok(A, '길찾기 링크에 출발·도착', mapLinks.directionsUrl({ title: 'A', lat: 1, lng: 2 }, { title: 'B', lat: 3, lng: 4 }, { app: 'google' }).includes('destination=3%2C4') && mapLinks.directionsUrl({ title: 'A', lat: 1, lng: 2 }, { title: 'B', lat: 3, lng: 4 }, { app: 'google' }).includes('origin=1%2C2'), mapLinks.directionsUrl({ title: 'A', lat: 1, lng: 2 }, { title: 'B', lat: 3, lng: 4 }, { app: 'google' }));
+    /* v23.16 이후 구글맵 도착지는 '이름(+주소)'로 넘긴다 — 좌표만 넘기면 플러스코드로만 보여 장소를 알 수 없어서다.
+       v23.31 회차에 옛 단언(좌표 destination)을 지금 동작에 맞춘다. 좌표가 이름 없이 쓰이는 경우는 따로 확인한다. */
+    const gdir = mapLinks.directionsUrl({ title: 'A', lat: 1, lng: 2 }, { title: 'B', lat: 3, lng: 4 }, { app: 'google' });
+    ok(A, '길찾기 링크에 출발·도착', gdir.includes('destination=B') && gdir.includes('origin=1%2C2'), gdir);
+    const gdirCoords = mapLinks.directionsUrl({ title: '', lat: 1, lng: 2 }, { title: '', lat: 3, lng: 4 }, { app: 'google' });
+    ok(A, '이름 없으면 좌표로', gdirCoords.includes('destination=3%2C4') && gdirCoords.includes('origin=1%2C2'), gdirCoords);
     eq(A, '제공자 판별(모름)', mapLinks.providerOfUrl('https://example.com/x'), 'unknown');
   }
 

@@ -110,6 +110,14 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
   // 나(내 계정)는 이름을 정하지 않았어도 '이름 미정'이 아니라 '나' — 자기 줄이 미정으로 보이지 않게(v23.29).
   const nm = (m?: { id: string; name: string; is_me?: boolean } | null) =>
     m ? (m.is_me && isAutoGuestName(m.name) ? tr('나', 'Me') : names[m.id] ?? m.name) : '';
+  /** id → 참여자 행 — 송금 목록·복사 문구도 칩과 같은 이름 규칙(`나`)을 쓰게 한다(v23.31). */
+  const memberById = useMemo(() => {
+    const map: Record<string, { id: string; name: string; is_me?: boolean }> = {};
+    members.forEach((m) => {
+      map[m.id] = m;
+    });
+    return map;
+  }, [members]);
   /** 리포트에 담기는 통화 종류 — 원화 포함 */
   const reportCurrencyCount = useMemo(() => {
     const set = new Set<string>();
@@ -139,7 +147,17 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
   const pendingTransfers = settlement.transfers.filter((t) => !settledState(t).done);
   const doneCount = settlement.transfers.length - pendingTransfers.length;
   const pendingAmount = pendingTransfers.reduce((sum, t) => sum + t.amount, 0);
-  const transferName = (id: string, fallback: string) => names[id] ?? fallback;
+  // v23.29 에서 칩만 `나` 로 바꾸고 이체 목록은 `이름 미정` 으로 남아 같은 사람이 두 이름으로 보였다(v23.31).
+  const transferName = (id: string, fallback: string) => {
+    const member = memberById[id];
+    if (member) return nm(member);
+    return names[id] ?? fallback;
+  };
+  /**
+   * 복사·내보내기는 **1인칭을 쓰지 않는다** — 받는 사람(단톡방)에게 `나 → 현우` 는 누가 보내는지 알 수 없다.
+   * 화면은 `나`, 복사 문구는 참여자 이름(`이름 미정` 등)으로 둔다(v23.31, 제미나이 교차검증).
+   */
+  const transferNameForShare = (id: string, fallback: string) => names[id] ?? fallback;
   const pendingPayers = [...new Set(pendingTransfers.map((t) => transferName(t.from_id, t.from_name)))];
   const unsettledMembers = members.filter((m) => Math.abs(settlement.balance[m.id] ?? 0) > 0.5);
   const shownTransfers = pendingOnly ? pendingTransfers : settlement.transfers;
@@ -160,7 +178,7 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
       return;
     }
     const lines = pendingTransfers.map(
-      (t) => `· ${transferName(t.from_id, t.from_name)} → ${transferName(t.to_id, t.to_name)} ${won(t.amount)}`,
+      (t) => `· ${transferNameForShare(t.from_id, t.from_name)} → ${transferNameForShare(t.to_id, t.to_name)} ${won(t.amount)}`,
     );
     const text = tr(
       `[${plan.title}] 미정산 ${pendingTransfers.length}건 · ${won(pendingAmount)}\n${lines.join('\n')}`,
@@ -206,7 +224,7 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
       return;
     }
     const lines = settlement.transfers.map(
-      (t) => `· ${transferName(t.from_id, t.from_name)} → ${transferName(t.to_id, t.to_name)} ${won(t.amount)}`,
+      (t) => `· ${transferNameForShare(t.from_id, t.from_name)} → ${transferNameForShare(t.to_id, t.to_name)} ${won(t.amount)}`,
     );
     // 복사문은 지금 보고 있는 언어로 만든다(한국어/English 템플릿 분리).
     const accountLine = account

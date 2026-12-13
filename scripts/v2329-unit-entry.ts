@@ -39,10 +39,10 @@ function member(id: string, name: string, isMe = false): Member {
 function main() {
   setLang('ko');
 
-  check('VER-1 버전 0.8.30 (v23.30) 일치', () => {
+  check('VER-1 버전 0.8.31 (v23.31) 일치', () => {
     const pkg = JSON.parse(read('package.json')) as { version: string };
     ok(pkg.version === APP_VERSION, `package.json ${pkg.version} ≠ ${APP_VERSION}`);
-    ok(APP_VERSION === '0.8.30' && BUILD_TAG === 'v23.30', APP_VERSION_LABEL);
+    ok(APP_VERSION === '0.8.31' && BUILD_TAG === 'v23.31', APP_VERSION_LABEL);
     ok(read('public/sw.js').includes(`'${SW_CACHE_VERSION}'`), `sw.js 캐시 이름 != ${SW_CACHE_VERSION}`);
     return `${APP_VERSION_LABEL} · ${SW_CACHE_VERSION}`;
   });
@@ -145,7 +145,8 @@ function main() {
     const pro = read('src/components/ProModal.tsx');
     ok(pro.includes('계정당 2회') && pro.includes('일정당 3장'), '비교표 기준 미정리');
     ok(!pro.includes('기기당 2회') && !pro.includes('기기당 3장'), '비교표에 기기당 잔존');
-    ok(pro.includes('베타에서는 무료 한도를 기기 기준으로'), '베타 기기 기준 안내 없음');
+    ok(pro.includes('베타에서는 지금 쓰는 기기에서 세요'), '베타 기기 기준 안내 없음');
+    ok(pro.includes('data-testid="pro-free-basis"'), '무료 한도 기준 한 곳');
     ok(pro.includes('일정당 3장 한도 없이'), '혜택 문구 미정리');
     const receipt = read('src/components/plan/ReceiptScanSheet.tsx');
     ok(receipt.includes('이 일정 무료 스캔'), '영수증 시트 문구 미정리');

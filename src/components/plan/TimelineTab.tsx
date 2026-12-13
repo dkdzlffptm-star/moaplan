@@ -622,9 +622,9 @@ export function TimelineTab({
         </div>
         {budget > 0 && (
           <div className="mt-0.5 flex items-baseline justify-between gap-2 text-[10.5px]">
-            <span className="shrink-0 text-ink-faint" data-testid="timeline-budget-total">
+            <span className="shrink-0 text-ink-soft" data-testid="timeline-budget-total">
               {tr('총 예산', 'Budget')} {wonCompact(budget)}
-              <span className="ml-1 text-ink-faint/80">{tr(`· 기록된 지출 ${wonCompact(spent)}`, `· spent ${wonCompact(spent)}`)}</span>
+              <span className="ml-1 text-ink-mute">{tr(`· 기록된 지출 ${wonCompact(spent)}`, `· spent ${wonCompact(spent)}`)}</span>
             </span>
             <button
               type="button"

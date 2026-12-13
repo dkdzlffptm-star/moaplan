@@ -81,6 +81,7 @@ import { Switch } from '../ui/Controls';
 import { useToast } from '../ui/Toast';
 import { ProModal } from '../ProModal';
 import { db, dataMode } from '../../services/db';
+import { isStarterPlan } from '../../lib/starter';
 import { supabase } from '../../services/supabaseClient';
 import { normalizePlan } from '../../services/supabaseBackend';
 import { addDays, dayCount, formatRange, formatShort, isISODate } from '../../lib/date';
@@ -267,6 +268,40 @@ export function PlanScreen({
   const [shareOpen, setShareOpen] = useState(false);
   /** 공유 시트의 '공개 범위'는 기본으로 접어 둔다 — 링크 보내기가 첫 행동이 되게. */
   const [shareScopeOpen, setShareScopeOpen] = useState(false);
+  /**
+   * 일정 화면을 내리면 상단 정보 칩(날씨·현지 시각·환율)을 접는다(v23.31).
+   * 390×844 에서 머리·칩·Day 탭·예산이 세로 40%를 차지해 정작 일정 카드가 1.8개만 보이던 문제.
+   * 맨 위로 돌아오면 다시 펼쳐진다.
+   */
+  const [compactTop, setCompactTop] = useState(false);
+  useEffect(() => {
+    // 접히면 문서가 ~48px 짧아져 scrollY 가 임계값 아래로 내려간다 → 여는 기준(120)과 닫는 기준(180)을
+    // 나눠 두지 않으면 접힘/펼침이 반복된다(제미나이 교차검증 지적). 스크롤 핸들러는 rAF 로 한 프레임 한 번만.
+    let compact = false;
+    let raf = 0;
+    const measure = () => {
+      raf = 0;
+      const y = window.scrollY;
+      if (!compact && y > 180) {
+        compact = true;
+        setCompactTop(true);
+      } else if (compact && y < 120) {
+        compact = false;
+        setCompactTop(false);
+      }
+    };
+    const onScroll = () => {
+      if (raf) return;
+      raf = typeof requestAnimationFrame === 'function' ? requestAnimationFrame(measure) : (measure(), 0);
+    };
+    measure();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (raf && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(raf);
+    };
+  }, []);
+
   /** 초대 링크 다시 만들기 — 예전 링크가 바로 막히는 파괴적 동작이라 한 번 더 확인한다(v23.22). */
   const [rotateConfirm, setRotateConfirm] = useState(false);
   const [shareInfoOpen, setShareInfoOpen] = useState(false);
@@ -616,6 +651,12 @@ export function PlanScreen({
     const solo = plan.owner_id === user.id && members.length <= 1 && (plan.share_guests?.length ?? 0) === 0;
     setShowLive(!solo);
   }, [plan, members.length, membersReady, user.id]);
+
+  /**
+   * 도착 현황 배지의 '켜짐' 표시 — 참여자 목록이 도착하기 전에는 회색으로 둔다.
+   * 예전에는 첫 렌더에서 빨강이었다가 목록이 오면 회색으로 바뀌어(또는 반대로) 상태 기준이 모호했다(v23.31).
+   */
+  const liveOn = membersReady ? showLive : false;
 
   useEffect(() => {
     if (plan && day > days) setDay(days);
@@ -2003,13 +2044,13 @@ export function PlanScreen({
                 setShowLive((v) => !v);
               }}
               aria-label={`${tr('도착 현황', 'Live status')} (${t('plan.livePromise')})`}
-              aria-pressed={showLive}
+              aria-pressed={liveOn}
               data-testid="plan-live-toggle"
               className={`flex min-h-[32px] shrink-0 items-center gap-1 rounded-full border px-2.5 text-[10.5px] font-bold ${
-                showLive ? 'border-rose-200 bg-rose-50 text-rose-600' : 'border-[#E5E8EB] bg-white text-ink-mute'
+                liveOn ? 'border-brand/30 bg-brand-50 text-brand-700' : 'border-[#E5E8EB] bg-white text-ink-mute'
               }`}
             >
-              <span className={`h-1.5 w-1.5 rounded-full ${showLive ? 'bg-rose-500' : 'bg-[#C7CDD4]'}`} />
+              <span className={`h-1.5 w-1.5 rounded-full ${liveOn ? 'bg-brand' : 'bg-[#C7CDD4]'}`} />
               {tr('도착 현황', 'Live')}
             </button>
             <label className="flex shrink-0 items-center gap-1 whitespace-nowrap text-[11px] font-semibold text-ink-soft">
@@ -2042,7 +2083,14 @@ export function PlanScreen({
        */}
       {/* N빵 정산 탭에서는 날씨·현지 시각 칩을 감춘다 — 정산에 필요 없고 상단만 차지한다(v23.29). */}
       {subTab !== 'split' && (plan.travel_mode || isOverseasPlan(plan)) && (
-        <div className="pt-2">
+        <div
+          className={`transition-[max-height,opacity] duration-200 ${
+            compactTop ? 'max-h-0 overflow-hidden pt-0 opacity-0' : 'max-h-24 pt-2 opacity-100'
+          }`}
+          data-testid="plan-travelbar-wrap"
+          data-compact={compactTop ? '1' : '0'}
+          aria-hidden={compactTop ? true : undefined}
+        >
           <TravelBar
             plan={plan}
             onChanged={setPlan}
@@ -2221,15 +2269,31 @@ export function PlanScreen({
           setPhotoView(null);
         }}
         title={tr('지난 사진', 'Past photos')}
-        subtitle={tr(
-          `이 일정에 올린 사진 ${archivePhotos.length}장이에요. 지금은 보기와 내려받기만 할 수 있어요.`,
-          `${archivePhotos.length} photos saved to this plan. You can view and download them here.`,
-        )}
+        subtitle={
+          /* v23.31 — 사진을 새로 올리는 길은 아직 없으므로 '보기·내려받기만' 임을 분명히 하고,
+             시작 일정의 예시 사진은 내가 올린 사진으로 오해하지 않게 따로 밝힌다. */
+          isStarterPlan(plan)
+            ? tr(
+                `이 예시 일정에 들어 있는 사진 ${archivePhotos.length}장이에요. 둘러보라고 넣어 둔 예시라, 사진 올리기·관리는 다음 업데이트에서 열려요.`,
+                `${archivePhotos.length} sample photos came with this example plan. Uploading and managing photos arrives in a later update.`,
+              )
+            : tr(
+                `이 일정에 올린 사진 ${archivePhotos.length}장이에요. 지금은 보기와 내려받기만 할 수 있어요.`,
+                `${archivePhotos.length} photos saved to this plan. You can view and download them here.`,
+              )
+        }
         size="tall"
       >
         {archivePhotos.length > 0 && (
           <div className="mb-2 flex items-center justify-between gap-2">
-            <span className="text-[11px] font-semibold text-ink-mute">{tr('Day 순서로 모았어요', 'Grouped by day')}</span>
+            <span className="text-[11px] font-semibold text-ink-soft">
+              {tr('Day 순서로 모았어요', 'Grouped by day')}
+              {isStarterPlan(plan) && (
+                <span className="ml-1.5 rounded-full bg-[#F2F4F6] px-1.5 py-0.5 text-[9.5px] font-bold text-ink-soft" data-testid="photo-archive-example">
+                  {tr('예시 사진', 'Sample')}
+                </span>
+              )}
+            </span>
             <button
               type="button"
               onClick={() => downloadAlbumZip(plan, archivePhotos)}

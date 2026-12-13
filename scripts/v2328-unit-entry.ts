@@ -49,10 +49,10 @@ function photo(id: string, day: number, createdAt: string): PlanPhoto {
 function main() {
   setLang('ko');
   // VER-1 — 버전 한 곳(화면·백업·SW·package.json) 일치
-  check('VER-1 버전 0.8.30 (v23.30) 일치', () => {
+  check('VER-1 버전 0.8.31 (v23.31) 일치', () => {
     const pkg = JSON.parse(read('package.json')) as { version: string };
     ok(pkg.version === APP_VERSION, `package.json ${pkg.version} ≠ ${APP_VERSION}`);
-    ok(APP_VERSION === '0.8.30' && BUILD_TAG === 'v23.30', APP_VERSION_LABEL);
+    ok(APP_VERSION === '0.8.31' && BUILD_TAG === 'v23.31', APP_VERSION_LABEL);
     ok(read('public/sw.js').includes(`'${SW_CACHE_VERSION}'`), `sw.js 캐시 이름 != ${SW_CACHE_VERSION}`);
     return `${APP_VERSION_LABEL} · ${SW_CACHE_VERSION}`;
   });

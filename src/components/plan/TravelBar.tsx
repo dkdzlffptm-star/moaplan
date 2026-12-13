@@ -8,9 +8,11 @@ import { forecastForDate, tempRange, type ForecastInfo } from '../../lib/weather
 import {
   clearManualRate,
   formatRate,
+  formatRateExact,
   getRate,
   getRateInfo,
   rateDateLabel,
+  ratePairLabel,
   setManualRate,
 } from '../../lib/exchangeRates';
 import { usePlanRate } from '../../lib/useLiveRates';
@@ -140,15 +142,17 @@ export function TravelBar({
   /**
    * 환율 칩 문구 — 칩 줄 오른쪽에서 잘리지 않게 짧게 쓴다(v23.29).
    * 엔·동처럼 1단위가 20원 미만인 통화는 100단위로 보여 준다(여행지 가격표가 100·1000 단위라 더 유용).
-   * 예: `¥ 100 = 822원`, `$ 1 = 1,350원`.
+   * v23.31: 100단위 값을 정수로 반올림하지 않고 소수 둘째 자리까지 적어, 표시한 환율로
+   * 실제 환산이 그대로 재현되게 한다(`¥100 = 821.89원` → 30,000엔 = 246,567원).
+   * 예: `¥ 100 = 821.89원`, `$ 1 = 1,380.41원`.
    */
   const rateUnit = plan.currency !== 'KRW' && fx.rate > 0 && fx.rate < 20 ? 100 : 1;
   const rateLabel =
     plan.currency === 'KRW'
       ? tr('원화 사용', 'Using KRW')
       : tr(
-          `${rateUnit} = ${formatRate(fx.rate * rateUnit)}원`,
-          `${rateUnit} = ₩${formatRate(fx.rate * rateUnit)}`,
+          `${rateUnit} = ${formatRateExact(fx.rate * rateUnit)}원`,
+          `${rateUnit} = ₩${formatRateExact(fx.rate * rateUnit)}`,
         );
   /**
    * 목적지에서 정해지는 통화와 지금 일정 통화가 다르면 한 탭으로 맞춘다.
@@ -420,8 +424,8 @@ export function TravelBar({
                 <p className="font-extrabold">{tr('직접 입력한 환율을 쓰고 있어요.', 'Using your custom rate.')}</p>
                 <p className="mt-0.5">
                   {tr(
-                    `실시간 환율은 1 ${plan.currency} = ${formatRate(getRateInfo(plan.currency).rate)}원이에요.`,
-                    `Live rate is ₩${formatRate(getRateInfo(plan.currency).rate)} per ${plan.currency}.`,
+                    `실시간 환율은 ${ratePairLabel(plan.currency, getRateInfo(plan.currency).rate)}이에요.`,
+                    `Live rate is ${ratePairLabel(plan.currency, getRateInfo(plan.currency).rate, true)}.`,
                   )}
                 </p>
                 <button

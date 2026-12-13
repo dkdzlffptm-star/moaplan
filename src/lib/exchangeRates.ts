@@ -359,18 +359,32 @@ export function formatRate(rate: number): string {
 }
 
 /**
+ * 표시한 환율로 **실제 계산이 그대로 재현되는** 표기(v23.31).
+ * `formatRate` 는 100 이상을 정수로 반올림해 `¥100 = 822원` 이라고 적었지만
+ * 실제 환산은 8.2189원을 쓰기 때문에 30,000엔에서 33원이 어긋났다.
+ * 이 함수는 100 이상도 소수 둘째 자리까지 살린다: 821.89 / 1,380.41 / 940.
+ */
+export function formatRateExact(rate: number): string {
+  if (!Number.isFinite(rate) || rate <= 0) return '0';
+  if (rate < 100) return formatRate(rate);
+  return (Math.round(rate * 100) / 100).toLocaleString('ko-KR', { maximumFractionDigits: 2 });
+}
+
+/**
  * 환율 한 줄 표기 — 상단 환율 칩(TravelBar)과 **같은 단위 규칙**을 쓴다(v23.30).
- * 1단위가 20원 미만인 통화(엔·동)는 100단위로 적어, 칩의 `¥100 = 822원`과
+ * 1단위가 20원 미만인 통화(엔·동)는 100단위로 적어, 칩의 `¥100 = 821.89원`과
  * 지출 카드의 `작성 시점 ¥100 = 940원`을 나란히 비교할 수 있게 한다.
- *   `ratePairLabel('JPY', 9.4)`   → '¥100 = 940원'
- *   `ratePairLabel('USD', 1380)`  → '$1 = 1,380원'
+ * 값은 formatRateExact 로 적어, 30,000엔처럼 큰 금액을 곱해도 표시와 환산이 어긋나지 않는다(v23.31).
+ *   `ratePairLabel('JPY', 9.4)`    → '¥100 = 940원'
+ *   `ratePairLabel('JPY', 8.2189)` → '¥100 = 821.89원'
+ *   `ratePairLabel('USD', 1380)`   → '$1 = 1,380원'
  */
 export function ratePairLabel(currency: string, rate: number, en = false): string {
   const code = (currency || 'KRW').toUpperCase();
   if (!Number.isFinite(rate) || rate <= 0) return '';
   const unit = code !== 'KRW' && rate < 20 ? 100 : 1;
   const symbol = CURRENCY_RATES[code]?.symbol ?? code;
-  const value = formatRate(rate * unit);
+  const value = formatRateExact(rate * unit);
   return en ? `${symbol}${unit} = ₩${value}` : `${symbol}${unit} = ${value}원`;
 }
 

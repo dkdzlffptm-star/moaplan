@@ -201,7 +201,7 @@ try {
   await wait(400);
 
   const swText = await fetch(`${BASE}/sw.js`).then((r) => r.text()).catch(() => '');
-  record('12 배포본 서비스워커 v23.30', /moaplan-v23\.30/.test(swText), (swText.match(/VERSION = '[^']+'/) ?? ['(none)'])[0]);
+  record('12 배포본 서비스워커 v23.31', /moaplan-v23\.31/.test(swText), (swText.match(/VERSION = '[^']+'/) ?? ['(none)'])[0]);
   record('13 콘솔·페이지 오류 없음', errors.length === 0, errors.join(' | ').slice(0, 240));
 } catch (error) {
   record('스크립트 실행', false, String(error).slice(0, 300));
