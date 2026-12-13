@@ -4,6 +4,7 @@ import { Logo } from './Logo';
 import { LegalModal } from './LegalModal';
 import { useToast } from './ui/Toast';
 import { isGuestRateLimitError } from '../lib/authErrors';
+import { kakaoLoginAvailable, startKakaoLogin } from '../lib/kakaoLogin';
 import { db, dataMode } from '../services/db';
 import { t, setLang, useLang, useTranslate, type Lang } from '../lib/i18n';
 import type { AppUser } from '../types';
@@ -87,12 +88,18 @@ const PROVIDERS: {
   { id: 'apple', labelKey: 'login.apple', className: 'bg-[#111] text-white', icon: <AppleIcon /> },
 ];
 
-export function LoginScreen({ onLogin }: { onLogin: (user: AppUser) => void }) {
+export function LoginScreen({ onLogin, errorMessage }: { onLogin: (user: AppUser) => void; errorMessage?: string | null }) {
   const [busy, setBusy] = useState<string | null>(null);
   const [legal, setLegal] = useState<'privacy' | 'terms' | null>(null);
   const toast = useToast();
   const tr = useTranslate();
   useLang();
+
+  // 카카오 콜백이 실패해 돌아온 경우(코드 만료·교환 실패 등) 이유를 알려 준다.
+  useEffect(() => {
+    if (errorMessage) toast.show(errorMessage, 'error', { duration: 6000 });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [errorMessage]);
 
   // OAuth 리디렉션이 오류로 돌아오면 이유를 알려 주고 주소창의 오류 파라미터를 정리한다.
   useEffect(() => {
@@ -109,23 +116,26 @@ export function LoginScreen({ onLogin }: { onLogin: (user: AppUser) => void }) {
   }, []);
 
   // 실서버라도 OAuth 공급자(Google/Kakao/Apple)를 아직 켜지 않았으면 버튼은 '출시 예정'으로 정직하게 표시한다.
-  // 공급자를 켠 뒤 .env 에 VITE_SOCIAL_LOGIN_ENABLED=1 을 넣고 다시 빌드하면 실제 로그인이 열린다.
+  // Google·카카오는 실제로 연결됐고(v23.34 카카오 OIDC), Apple 만 아직 공급자가 없어 '출시 예정'으로 남긴다.
   const socialReady =
     dataMode === 'supabase' && String(import.meta.env.VITE_SOCIAL_LOGIN_ENABLED ?? '') === '1';
-  // Google OAuth 는 실제로 연결됐다. 카카오·Apple 은 아직 공급자가 없어 '출시 예정'으로 남긴다.
-  const providerReady = (provider: AuthProvider) => (provider === 'google' ? socialReady : false);
+  const providerReady = (provider: AuthProvider) =>
+    provider === 'google' ? socialReady : provider === 'kakao' ? socialReady && kakaoLoginAvailable : false;
 
   const signIn = async (provider: AuthProvider) => {
     if (!providerReady(provider)) {
-      // 구글만 실제로 연결돼 있다 — 셋 다 안 되는 것처럼 들리지 않게 공급자별로 안내한다.
+      // Google·카카오만 실제로 연결돼 있다 — 셋 다 안 되는 것처럼 들리지 않게 공급자별로 안내한다.
       toast.show(
-        provider === 'google'
-          ? tr('Google 로그인은 준비 중이에요. 지금은 둘러보기로 모든 기능을 쓸 수 있어요.', 'Google sign-in is coming soon. Use Browse to try every feature now.')
-          : tr(
-              '카카오·Apple 로그인은 준비 중이에요. Google 로그인이나 둘러보기를 이용해 주세요.',
-              'Kakao/Apple sign-in is coming soon. Use Google sign-in or Browse.',
-            ),
+        provider === 'apple'
+          ? tr('Apple 로그인은 준비 중이에요. Google·카카오 로그인이나 둘러보기를 이용해 주세요.', 'Apple sign-in is coming soon. Use Google, Kakao, or Browse.')
+          : tr('로그인은 준비 중이에요. 지금은 둘러보기로 모든 기능을 쓸 수 있어요.', 'Sign-in is coming soon. Use Browse to try every feature now.'),
       );
+      return;
+    }
+    // 카카오는 OIDC 리다이렉트 방식이라 페이지를 떠나며 돌아오면 App 이 세션을 마무리한다.
+    if (provider === 'kakao') {
+      setBusy('kakao');
+      startKakaoLogin();
       return;
     }
     setBusy(provider);
@@ -219,7 +229,7 @@ export function LoginScreen({ onLogin }: { onLogin: (user: AppUser) => void }) {
                   type="button"
                   disabled={busy !== null}
                   onClick={() => signIn(p.id)}
-                  /* 아직 열리지 않은 로그인(카카오·Apple)은 원색 대신 옅은 회색 — 누를 수 있는 버튼처럼 보이지 않게(v23.28). */
+                  /* 아직 열리지 않은 로그인(Apple)은 원색 대신 옅은 회색 — 누를 수 있는 버튼처럼 보이지 않게(v23.28). */
                   className={`flex w-full items-center justify-center gap-2 rounded-xl py-3 text-[14px] font-bold transition-transform active:scale-[0.985] disabled:opacity-50 ${
                     ready ? p.className : 'border border-[#E8EBEF] bg-[#F5F6F8] text-ink-soft'
                   }`}

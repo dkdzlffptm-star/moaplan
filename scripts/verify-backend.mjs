@@ -71,10 +71,12 @@ try {
   const loginText = await page.locator('body').innerText();
   const soonBadges = await page.getByText('출시 예정').count();
   const googleReady = loginText.includes('Google로 계속하기');
+  // v23.34: 카카오도 실제 로그인으로 열렸다 — '출시 예정'은 Apple 하나만 남는다.
+  const readyButtons = await page.locator('button[data-provider-ready="true"]').count();
   record(
     '로그인 화면 · 실서버 모드 안내',
-    !loginText.includes('데모 모드 ·') && googleReady && soonBadges >= 2,
-    `Google 로그인 활성(배지 없음) · 카카오/Apple '출시 예정' ${soonBadges}개`,
+    !loginText.includes('데모 모드 ·') && googleReady && readyButtons >= 2 && soonBadges === 1,
+    `Google·카카오 활성(배지 없음 ${readyButtons}개) · Apple '출시 예정' ${soonBadges}개`,
   );
   await shot('login');
 
@@ -92,11 +94,23 @@ try {
 
   // 2) 마이페이지에 Supabase 연결 표시
   await page.goto(`${BASE}/#/me`, { waitUntil: 'networkidle' });
-  await page
-    .waitForFunction(() => document.body.innerText.includes('Supabase 연결됨'), undefined, { timeout: 30000 })
-    .catch(() => undefined);
+  // 서비스워커가 제어권을 넘겨받으면 앱이 한 번 새로고침된다(정상 동작). 그 사이 해시 라우트가
+  // 풀려 홈으로 돌아가는 경우가 있어, 마이 화면이 아니면 탭으로 한 번 더 들어간다(v23.34).
+  await page.waitForTimeout(1200);
+  if (!/마이페이지/.test(await page.locator('body').innerText())) {
+    await page.getByRole('button', { name: '마이', exact: true }).first().click({ timeout: 8000 }).catch(() => undefined);
+    await page.waitForTimeout(1200);
+  }
+  // v23.34: 저장 방식 표기는 '고급'(me-advanced-toggle) 안에 있다 — 펼친 뒤 읽는다.
+  //  (옛 문구 'Supabase 연결됨'은 v23.2x 에서 '클라우드 동기화됨'으로 바뀌었다.)
+  await page.getByTestId('me-advanced-toggle').click({ timeout: 10000 }).catch(() => undefined);
+  await page.waitForTimeout(600);
   const meText = await page.locator('body').innerText();
-  record('데이터 저장 방식 = Supabase 연결됨', meText.includes('Supabase 연결됨'), meText.split('\n').slice(0, 3).join(' / '));
+  record(
+    '데이터 저장 방식 = 클라우드 동기화(Supabase)',
+    /클라우드 동기화됨|Supabase 연결됨/.test(meText),
+    meText.split('\n').filter((l) => l.includes('동기화') || l.includes('마이페이지')).join(' / ').slice(0, 120),
+  );
   await shot('settings');
   await page.goto(`${BASE}/`, { waitUntil: 'networkidle' });
   await page.getByText('AI 10초 코스').first().waitFor({ timeout: 25000 });

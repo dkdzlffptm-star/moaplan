@@ -14,8 +14,9 @@ import { NicknameSheet } from './components/NicknameSheet';
 import { clearNicknameSkip, registerNicknameRequest, rememberNicknameSkip } from './lib/nicknameGate';
 import { Logo } from './components/Logo';
 import { db } from './services/db';
+import { clearKakaoLoginState, completeKakaoLogin, isKakaoCallback } from './lib/kakaoLogin';
 import { navigate, parseLocation, type Route } from './lib/router';
-import { useLang } from './lib/i18n';
+import { t, useLang } from './lib/i18n';
 import { restoreEntitlement } from './lib/pro';
 import type { AppUser } from './types';
 
@@ -27,6 +28,8 @@ export default function App() {
   const [newPlanOpen, setNewPlanOpen] = useState(false);
   const [aiOpen, setAiOpen] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
+  /** 카카오 콜백에서 돌아왔는데 세션을 만들지 못한 이유(로그인 화면이 안내한다). */
+  const [kakaoError, setKakaoError] = useState<string | null>(null);
   /** 협업 동작을 처음 시도할 때 띄우는 닉네임 시트의 대기자(v23.25) */
   const [nicknameRequest, setNicknameRequest] = useState<{ resolve: (user: AppUser | null) => void } | null>(null);
 
@@ -63,26 +66,37 @@ export default function App() {
 
   useEffect(() => {
     let alive = true;
-    db.getUser()
-      .then((found) => {
-        // 계정에 저장된 팀 패스 권한이 이 기기보다 길면 복원한다(기기 변경·재설치).
-        if (found?.pro_until) restoreEntitlement(found.pro_until, found.pro_kind);
-        if (alive) setUser(found);
-      })
-      .catch(() => undefined)
-      .finally(() => {
-        if (!alive) return;
-        setReady(true);
-        // OAuth 콜백(?code=...)으로 돌아온 뒤에는 주소창을 깔끔하게 되돌린다.
-        if (/(^|[?&])(code|state|error|error_description)=/.test(window.location.search)) {
-          const pending = sessionStorage.getItem('moaplan.pendingShare');
-          window.history.replaceState(
-            {},
-            '',
-            `${window.location.pathname}${pending ? `#/s/${encodeURIComponent(pending)}` : window.location.hash}`,
-          );
+    (async () => {
+      // 카카오 로그인 콜백(?code=&state=)이면 세션을 먼저 만든 뒤에 프로필을 읽는다.
+      // 순서를 바꾸면 getUser() 가 로그인 전(null)을 먼저 읽어 화면이 로그인으로 되돌아간다.
+      let kakaoFailure: string | null = null;
+      if (isKakaoCallback()) {
+        const code = new URLSearchParams(window.location.search).get('code') ?? '';
+        try {
+          await completeKakaoLogin(code);
+        } catch (error) {
+          kakaoFailure = error instanceof Error ? error.message : t('login.kakaoFail');
+        } finally {
+          clearKakaoLoginState();
         }
-      });
+      }
+      const found = await db.getUser().catch(() => null);
+      // 계정에 저장된 팀 패스 권한이 이 기기보다 길면 복원한다(기기 변경·재설치).
+      if (found?.pro_until) restoreEntitlement(found.pro_until, found.pro_kind);
+      if (!alive) return;
+      setUser(found);
+      setKakaoError(kakaoFailure);
+      setReady(true);
+      // OAuth 콜백(?code=...)으로 돌아온 뒤에는 주소창을 깔끔하게 되돌린다.
+      if (/(^|[?&])(code|state|error|error_description)=/.test(window.location.search)) {
+        const pending = sessionStorage.getItem('moaplan.pendingShare');
+        window.history.replaceState(
+          {},
+          '',
+          `${window.location.pathname}${pending ? `#/s/${encodeURIComponent(pending)}` : window.location.hash}`,
+        );
+      }
+    })();
     return () => {
       alive = false;
     };
@@ -165,7 +179,7 @@ export default function App() {
   }
 
   if (!user) {
-    return <LoginScreen onLogin={handleLogin} />;
+    return <LoginScreen onLogin={handleLogin} errorMessage={kakaoError} />;
   }
 
 

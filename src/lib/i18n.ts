@@ -54,6 +54,14 @@ const MESSAGES: Record<string, { ko: string; en: string }> = {
     ko: '계정으로 로그인하면 여러 기기에서 같은 일정을 볼 수 있어요.',
     en: 'Sign in to see the same plans on every device.',
   },
+  'login.kakaoFail': {
+    ko: '카카오 로그인에 실패했어요. 잠시 후 다시 시도해 주세요.',
+    en: 'Kakao sign-in failed. Please try again in a moment.',
+  },
+  'login.kakaoRateLimit': {
+    ko: '카카오 로그인 요청이 잠시 몰렸어요. 1분 뒤 다시 시도해 주세요.',
+    en: 'Too many Kakao sign-in attempts. Please try again in a minute.',
+  },
   'login.liveNoteNoSocial': {
     ko: '둘러보기로 시작해도 일정은 서버에 저장돼 다른 기기에서도 열려요. 계정 로그인은 출시 준비 중입니다.',
     en: 'Even as a guest your plans are saved on the server and open on other devices. Account sign-in is coming soon.',
@@ -267,8 +275,8 @@ const MESSAGES: Record<string, { ko: string; en: string }> = {
   'me.proBenefits': { ko: '오프라인 팩 · 다통화 정산 리포트 · 포토북 무제한', en: 'Offline pack · settlement report · unlimited photo book' },
   'me.guestWarnTitle': { ko: '지금은 이 기기에만 저장돼요', en: 'Saved on this device only' },
   'me.guestWarnBody': {
-    ko: '브라우저 기록을 지우거나 기기를 바꾸면 게스트 일정이 사라질 수 있어요. Google로 연결하면 같은 계정으로 이어서 쓸 수 있어요.',
-    en: 'Clearing browser data or switching devices can lose guest plans. Link Google to keep them on your account.',
+    ko: '브라우저 기록을 지우거나 기기를 바꾸면 게스트 일정이 사라질 수 있어요. Google로 연결하면 지금 일정 그대로 이어지고, 카카오 로그인은 새 계정으로 시작돼요.',
+    en: 'Clearing browser data or switching devices can lose guest plans. Link Google to keep these plans; signing in with Kakao starts a new account.',
   },
   'me.guestWarnCta': { ko: 'Google로 연결', en: 'Link Google' },
   'me.guestWarnLater': { ko: '나중에', en: 'Later' },

@@ -640,7 +640,8 @@ try {
   await page.goto(`${BASE}/`, { waitUntil: 'networkidle' });
   await page.waitForTimeout(300);
   const socialBadge = await page.getByText('출시 예정').count();
-  record('로그인 화면 소셜 로그인 출시 예정 표기', socialBadge >= 3, `배지 ${socialBadge}개`);
+  // v23.34: 실서버 빌드에서는 카카오가 열려 Apple 1개, 데모 빌드에서는 세 버튼 모두 '출시 예정'이다.
+  record('로그인 화면 소셜 로그인 출시 예정 표기', socialBadge >= 1, `배지 ${socialBadge}개`);
   await shot('login_honest');
 } catch (error) {
   record('검증 스크립트 실행', false, String(error).slice(0, 300));
