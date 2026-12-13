@@ -46,6 +46,8 @@ import { won, wonCompact } from '../../lib/format';
 import { hasTime } from '../../lib/itemOrder';
 import { distanceLabel, haversineKm, isClosedOnDay, realCoordsOf, weekdayKo } from '../../lib/geo';
 import { directionsUrl } from '../../lib/mapLinks';
+import { MAP_TEXT } from '../../lib/mapCopy';
+import { destinationOverseas, isKoreaPoint } from '../../lib/mapScope';
 import { categoryLabel, getLang, t, tr, useLang } from '../../lib/i18n';
 import { useLocalClock } from '../../hooks/useLocalClock';
 import { planTimezone, planTodayDayIndex, zonedMinutes } from '../../lib/timezone';
@@ -161,6 +163,19 @@ function SortableItem({
      이동·공항 일정(예: '간사이 국제공항 도착', '공항 수속')에도 두지 않는다 —
      출발/도착 공항이나 이동 구간을 전시관으로 바꾸자는 제안은 의미가 없다(v23.33). */
   const noBackup = Boolean(item.flight_id) || item.category === 'move';
+  /* 이 카드의 '길 찾기'가 어느 지도로 열리는지 — 좌표가 있으면 좌표로, 없으면 일정 목적지로 판단한다
+     (`PlanScreen.openDirections` 와 같은 규칙). v23.35: 해외는 구글맵이 바로 열리므로
+     버튼의 이름·툴팁에도 어느 앱이 열리는지 적어 둔다. */
+  const cardCoords = realCoordsOf(item);
+  const abroadTarget = cardCoords
+    ? !isKoreaPoint({ lat: cardCoords[0], lng: cardCoords[1] })
+    : destinationOverseas(plan.destination);
+  /* ⋯ 버튼의 이름은 **짧게** 두고, 메뉴 성격을 속성으로 알린다(v23.35 교차검증).
+     예전에는 '코멘트·바우처·대안·다른 날'을 이름에 통째로 넣어 카드마다 30~45자씩 읽혔고,
+     대안을 숨긴 이동·공항 카드에서도 '대안'을 읽어 주고 하루짜리 일정에서는 없는 '다른 날'까지 읽었다.
+     화면을 보는 사람을 위해 마우스 툴팁(title)에만 실제 항목을 나열한다. */
+  const moreKo = ['코멘트', '바우처', ...(noBackup ? [] : ['대안']), ...(totalDays > 1 ? ['다른 날'] : [])];
+  const moreEn = ['comments', 'voucher', ...(noBackup ? [] : ['backup']), ...(totalDays > 1 ? ['move day'] : [])];
 
   return (
     <div
@@ -377,7 +392,12 @@ function SortableItem({
                 onClick={() => actions.onOpenDirections(item)}
                 className="flex min-h-[36px] shrink-0 items-center gap-1 whitespace-nowrap rounded-lg bg-[#EAF3FF] px-2 text-[10.5px] font-bold text-brand active:bg-[#DCEAFF]"
                 data-testid="item-directions"
-                aria-label={tr(`${item.title}로 길 찾기`, `Directions to ${item.title}`)}
+                aria-label={
+                  abroadTarget
+                    ? tr(MAP_TEXT.directionsCardAria.ko, MAP_TEXT.directionsCardAria.en, { name: item.title })
+                    : tr(`${item.title}로 길 찾기`, `Directions to ${item.title}`)
+                }
+                title={abroadTarget ? tr('구글맵으로 열려요', 'Opens in Google Maps') : undefined}
               >
                 <Compass size={11} className="shrink-0" /> {tr('길 찾기', 'Go')}
               </button>
@@ -386,7 +406,9 @@ function SortableItem({
               type="button"
               onClick={() => setMore((v) => !v)}
               className="ml-auto flex min-h-[36px] min-w-[36px] shrink-0 items-center justify-center gap-1 rounded-lg px-2 text-[11px] font-semibold text-ink-faint active:bg-[#F7F8FA]"
-              aria-label={tr(`${item.title} 더보기 (코멘트·바우처·대안·다른 날)`, `More for ${item.title} (comments, voucher, backup, move day)`)}
+              aria-label={tr(`${item.title} 더보기`, `More for ${item.title}`)}
+              aria-haspopup="menu"
+              title={tr(`더보기 · ${moreKo.join(' · ')}`, `More · ${moreEn.join(' · ')}`)}
               aria-expanded={more}
               data-testid="item-more"
             >
@@ -396,7 +418,12 @@ function SortableItem({
         )}
 
         {!simpleMemo && more && (
-          <div className="mt-1 flex flex-wrap items-center gap-1 rounded-lg bg-[#F7F8FA] p-1" data-testid="item-more-actions">
+          <div
+            className="mt-1 flex flex-wrap items-center gap-1 rounded-lg bg-[#F7F8FA] p-1"
+            data-testid="item-more-actions"
+            role="menu"
+            aria-label={tr(`${item.title} 더보기 메뉴`, `More menu for ${item.title}`)}
+          >
             {/* 항공편·이동·공항 일정에는 대안을 두지 않는다(noBackup) — 공항·이동 구간을 다른 장소로 바꾸자는 제안은 의미가 없다. */}
             {!noBackup && (
               <button
@@ -406,6 +433,7 @@ function SortableItem({
                   actions.onOpenPlanB(item);
                 }}
                 aria-label={`${t('timeline.planB')} (${tr('플랜 B', 'Plan B')})`}
+                role="menuitem"
                 className="flex min-h-[32px] items-center gap-1 rounded-lg border border-[#E5E8EB] bg-white px-2.5 py-1 text-[11px] font-semibold text-ink-soft active:bg-[#F2F4F6]"
                 data-testid="item-plan-b"
               >
@@ -420,6 +448,7 @@ function SortableItem({
               }}
               className="flex min-h-[32px] items-center gap-1 rounded-lg bg-white px-2.5 py-1 text-[11px] font-semibold text-ink-soft active:bg-[#F2F4F6]"
               aria-label={tr(`${item.title} 한 줄 코멘트`, `Comments on ${item.title}`)}
+              role="menuitem"
               data-testid="item-comment"
             >
               <MessageCircle size={11} /> {commentCount > 0 ? tr(`코멘트 ${commentCount}`, `Comments ${commentCount}`) : tr('코멘트', 'Comments')}
@@ -431,6 +460,9 @@ function SortableItem({
                 actions.onOpenVoucher(item);
               }}
               className="flex min-h-[32px] items-center gap-1 rounded-lg bg-purple-50 px-2.5 py-1 text-[11px] font-semibold text-purple-700"
+              aria-label={item.voucher ? tr(`${item.title} 바우처 보기`, `View the voucher for ${item.title}`) : tr(`${item.title} 바우처 추가`, `Add a voucher for ${item.title}`)}
+              role="menuitem"
+              data-testid="item-voucher"
             >
               <Ticket size={11} /> {item.voucher ? tr('바우처 보기', 'Voucher') : t('timeline.voucherAdd')}
             </button>
@@ -875,6 +907,11 @@ export function TimelineTab({
                             const a = realCoordsOf(item);
                             const b = realCoordsOf(next);
                             const km = a && b ? haversineKm(a[0], a[1], b[0], b[1]) : null;
+                            /* 구간 링크가 여는 앱 — 두 장소 중 하나라도 해외이거나(좌표 기준)
+                               해외 일정이면 구글맵, 둘 다 국내면 카카오맵(`directionsUrl` 규칙). v23.35 */
+                            const abroadLeg = a || b
+                              ? Boolean(a && !isKoreaPoint({ lat: a[0], lng: a[1] })) || Boolean(b && !isKoreaPoint({ lat: b[0], lng: b[1] }))
+                              : destinationOverseas(plan.destination);
                             return (
                               <>
                                 {km !== null && (
@@ -892,7 +929,12 @@ export function TimelineTab({
                                   rel="noreferrer"
                                   className="inline-flex min-h-[32px] min-w-[32px] items-center justify-center gap-0.5 rounded-full border border-brand-200 bg-white px-2 py-0.5 font-bold text-brand"
                                   data-testid="route-go"
-                                  aria-label={tr(`${item.title}에서 ${next.title}로 길찾기`, `Directions from ${item.title} to ${next.title}`)}
+                                  aria-label={
+                                    abroadLeg
+                                      ? tr(MAP_TEXT.directionsLegAria.ko, MAP_TEXT.directionsLegAria.en, { from: item.title, to: next.title })
+                                      : tr(`${item.title}에서 ${next.title}로 길찾기`, `Directions from ${item.title} to ${next.title}`)
+                                  }
+                                  title={abroadLeg ? tr('구글맵으로 열려요', 'Opens in Google Maps') : undefined}
                                 >
                                   {/* 카드의 '길 찾기'와 같은 글자를 두 번 쓰지 않는다 — 구간 줄은 아이콘·화살표만.
                                       누르는 기능(앞뒤 좌표로 길안내)은 그대로다(v23.25). 터치 높이는 32px(v23.28).

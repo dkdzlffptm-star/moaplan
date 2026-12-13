@@ -64,6 +64,7 @@ import { ItemMapSheet } from '../map/ItemMapSheet';
 import { DirectionsSheet } from '../map/DirectionsSheet';
 import { destinationOverseas, isKoreaPoint } from '../../lib/mapScope';
 import { directionUrlForApp, type MapTarget } from '../../lib/mapLinks';
+import { MAP_TEXT } from '../../lib/mapCopy';
 import { buildScheduleSummary } from '../../lib/scheduleSummary';
 import type { TripDestination } from '../../data/destinations';
 import {
@@ -423,7 +424,14 @@ export function PlanScreen({
       setDirectionTarget(target);
       return;
     }
-    const url = directionUrlForApp('google', target);
+    /* 좌표가 없으면 구글맵은 이름을 검색한다. 그때 도시 이름을 붙이지 않으면 '이치란 라멘'처럼
+       흔한 이름이 현재 위치(한국) 기준 동명 매장으로 열린다(v23.35 교차검증). 일정의 여행 도시를
+       검색어에 붙이고, 같은 도시명이 주소에 이미 있으면 두 번 넣지 않는다. */
+    const city = (plan.destination ?? '').trim();
+    const addressWithCity = hasCoords
+      ? item.address
+      : [item.address, city && !(item.address ?? '').includes(city) ? city : ''].filter(Boolean).join(' ');
+    const url = directionUrlForApp('google', hasCoords ? target : { title: item.title, address: addressWithCity });
     const anchor = document.createElement('a');
     anchor.href = url;
     anchor.target = '_blank';
@@ -431,7 +439,15 @@ export function PlanScreen({
     document.body.appendChild(anchor);
     anchor.click();
     anchor.remove();
-    toast.show(tr('구글맵 길 안내를 열었어요.', 'Opened Google Maps directions.'), 'success');
+    /* v23.35: 좌표가 없으면 구글맵은 '길 안내'가 아니라 **이름 검색**을 연다.
+       그런데도 '길 안내를 열었어요'라고 말하면 결과 화면에서 다른 것을 보게 된다 —
+       실제로 열린 화면을 그대로 알린다. */
+    toast.show(
+      hasCoords
+        ? tr(MAP_TEXT.directionsOpened.ko, MAP_TEXT.directionsOpened.en)
+        : tr(MAP_TEXT.directionsSearchOnly.ko, MAP_TEXT.directionsSearchOnly.en),
+      'success',
+    );
   };
 
   const handleCommentCount = useCallback((itemId: string, count: number) => {

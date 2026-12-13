@@ -30,10 +30,11 @@ const read = (file: string) => readFileSync(file, 'utf8');
 const HANGUL = /[가-힣]/;
 
 function main() {
-  check('VER-1 버전 0.8.33 (v23.33) 일치', () => {
+  check('VER-1 버전·서비스워커 일치(v23.33 이후)', () => {
     const pkg = JSON.parse(read('package.json')) as { version: string };
     ok(pkg.version === APP_VERSION, `package.json ${pkg.version} ≠ ${APP_VERSION}`);
-    ok(APP_VERSION === '0.8.33' && BUILD_TAG === 'v23.33', APP_VERSION_LABEL);
+    // 이 검사는 v23.33 이후의 UX 계약을 지키는 회귀용이라, 배포마다 올라가는 버전을 고정하지 않는다
+    // (v23.35: 고정값이면 다음 릴리스에서 이유 없이 실패한다).
     ok(read('public/sw.js').includes(`'${SW_CACHE_VERSION}'`), `sw.js 캐시 이름 != ${SW_CACHE_VERSION}`);
     return `${APP_VERSION_LABEL} · ${SW_CACHE_VERSION}`;
   });
@@ -73,12 +74,15 @@ function main() {
   });
 
   check('MAP-2 폴백 안내는 "기본 지도로 보는 중 · 핀과 동선은 그대로" 톤이다', () => {
+    /* v23.35: 문장이 `lib/mapCopy` 한 곳으로 모였다(세 지도 화면이 같은 말을 쓰게).
+       화면이 공용 문구를 가리키는지와, 그 문장이 그 톤인지 함께 본다. */
+    const copy = read('src/lib/mapCopy.ts');
+    ok(copy.includes('기본 지도로 보는 중 · 핀과 동선은 그대로예요'), 'mapCopy: 폴백 문구 없음');
+    ok(copy.includes('pins and routes stay as they are'), 'mapCopy: EN 폴백 문구 없음');
     for (const file of ['src/components/map/MapPickerSheet.tsx', 'src/components/plan/RouteMap.tsx']) {
-      const src = read(file);
-      ok(src.includes('기본 지도로 보는 중 · 핀과 동선은 그대로예요'), `${file}: 새 폴백 문구 없음`);
-      ok(src.includes('pins and routes are exact'), `${file}: EN 문구 없음`);
+      ok(read(file).includes('MAP_TEXT.fallbackNotice'), `${file}: 공용 폴백 문구를 쓰지 않는다`);
     }
-    return 'MapPickerSheet · RouteMap';
+    return 'mapCopy · MapPickerSheet · RouteMap';
   });
 
   check('MAP-3 타일 실패 안내도 긍정 톤이고 오프라인 안내는 그대로다', () => {

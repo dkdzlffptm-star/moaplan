@@ -3,6 +3,7 @@ import { MapPin, X } from 'lucide-react';
 import { MapView } from './MapView';
 import { MapProviderSwitch } from './MapProviderSwitch';
 import { MapAutoNotice } from './MapAutoNotice';
+import { MAP_TEXT } from '../../lib/mapCopy';
 import { registerOverlay } from '../../lib/overlay';
 import { useTranslate } from '../../lib/i18n';
 import { areaCenter } from '../../data/places';
@@ -157,10 +158,7 @@ export function PlaceFullMap({
                   '＋ / − 로 확대·축소, 끌어서 이동 · 핀은 이 장소예요',
                   '＋ / − to zoom, drag to move · the pin marks this place',
                 )
-              : tr(
-                  '이 장소는 좌표가 없어 주소로 찾은 지역을 보여 줘요',
-                  'No coordinates saved — showing the area found from the address',
-                )}
+              : tr(MAP_TEXT.noCoordArea.ko, MAP_TEXT.noCoordArea.en)}
           </p>
         </div>
       </div>

@@ -224,7 +224,7 @@ record(
 );
 record(
   'T15 번들에 새 폴백 문구(양 언어)가 있다',
-  bundleText.includes('기본 지도로 보는 중') && bundleText.includes('pins and routes are exact'),
+  bundleText.includes('기본 지도로 보는 중') && bundleText.includes('pins and routes stay as they are'),
   bundleText.includes('Showing the basic map') ? 'ok' : 'missing',
 );
 

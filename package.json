@@ -1,7 +1,7 @@
 {
   "name": "moaplan",
   "private": true,
-  "version": "0.8.34",
+  "version": "0.8.35",
   "type": "module",
   "description": "모아플랜 - 일상과 여행 일정을 한곳에 모아 관리하는 모바일 퍼스트 플래너",
   "scripts": {
@@ -98,7 +98,9 @@
     "verify:v2332:unit": "node_modules/.bin/esbuild scripts/v2332-unit-entry.ts --bundle --format=esm --platform=node --outfile=qa-results/v2332-unit.mjs --define:import.meta.env='{\"BASE_URL\":\"/\",\"PROD\":false,\"VITE_SUPABASE_URL\":\"\",\"VITE_SUPABASE_ANON_KEY\":\"\",\"VITE_GOOGLE_MAPS_API_KEY\":\"\",\"VITE_KAKAO_MAPS_API_KEY\":\"\",\"VITE_SOCIAL_LOGIN_ENABLED\":\"\"}' && node qa-results/v2332-unit.mjs",
     "verify:v2333:unit": "node_modules/.bin/esbuild scripts/v2333-unit-entry.ts --bundle --format=esm --platform=node --outfile=qa-results/v2333-unit.mjs --define:import.meta.env='{\"BASE_URL\":\"/\",\"PROD\":false,\"VITE_SUPABASE_URL\":\"\",\"VITE_SUPABASE_ANON_KEY\":\"\",\"VITE_GOOGLE_MAPS_API_KEY\":\"\",\"VITE_KAKAO_MAPS_API_KEY\":\"\",\"VITE_SOCIAL_LOGIN_ENABLED\":\"\"}' && node qa-results/v2333-unit.mjs",
     "verify:v2334:unit": "node_modules/.bin/esbuild scripts/v2334-unit-entry.ts --bundle --format=esm --platform=node --outfile=qa-results/v2334-unit.mjs --define:import.meta.env='{\"BASE_URL\":\"/\",\"PROD\":false,\"VITE_SUPABASE_URL\":\"\",\"VITE_SUPABASE_ANON_KEY\":\"\",\"VITE_GOOGLE_MAPS_API_KEY\":\"\",\"VITE_KAKAO_MAPS_API_KEY\":\"\",\"VITE_SOCIAL_LOGIN_ENABLED\":\"\"}' && node qa-results/v2334-unit.mjs",
-    "verify:v2334": "node scripts/v2334-check.mjs"
+    "verify:v2334": "node scripts/v2334-check.mjs",
+    "verify:v2335": "node scripts/v2335-check.mjs",
+    "verify:v2335:unit": "node_modules/.bin/esbuild scripts/v2335-unit-entry.ts --bundle --format=esm --platform=node --outfile=qa-results/v2335-unit.mjs --define:import.meta.env='{\"BASE_URL\":\"/\",\"PROD\":false,\"VITE_SUPABASE_URL\":\"\",\"VITE_SUPABASE_ANON_KEY\":\"\",\"VITE_GOOGLE_MAPS_API_KEY\":\"\",\"VITE_KAKAO_MAPS_API_KEY\":\"\",\"VITE_SOCIAL_LOGIN_ENABLED\":\"\"}' && node qa-results/v2335-unit.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.6.3",

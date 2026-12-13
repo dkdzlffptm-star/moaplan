@@ -1,0 +1,102 @@
+/**
+ * 지도 화면 문구 한 곳 (v23.35).
+ *
+ * 왜 모았나 — v23.33 에서 기본 지도 폴백 문구를 '장애' 톤에서 안내 톤으로 바꿨지만,
+ * 같은 뜻의 문장이 `RouteMap`·`MapPickerSheet`·`MapAutoNotice` 에 **각각 따로** 적혀 있어
+ * 한 화면만 고치고 다른 화면에 옛 문장이 남는 일이 있었다. 이제 화면은 이 값을
+ * `useTranslate()` 로 감싸 쓰고, 단위 검사(`verify:v2335:unit`)가 세 화면이 같은 값을
+ * 쓰는지 확인한다.
+ *
+ * 문구 원칙(브리프: 비용 부담 없는 2단계 해외 지도 옵션 A)
+ *  - 폴백은 **고장이 아니라 지금 보고 있는 지도**라고 말한다 — "기본 지도로 보는 중".
+ *  - 그 지도에서도 **핀·동선을 그대로 보고 길찾기는 구글맵으로 열 수 있다**는 사실을 적는다.
+ *  - 해외 '길 찾기'는 **어느 앱이 열리는지(구글맵)**, 좌표가 없으면 **이름으로 검색된다**는
+ *    차이를 숨기지 않는다.
+ *  - '동선'은 실제 도로 경로가 아니라 **핀을 이은 선**이다. 영어권 사용자에게 'exact(정확)'라고
+ *    쓰면 직선거리 안내와 모순되므로, '그대로 남아 있다(stay as they are)'로 옮긴다(v23.35 교차검증).
+ */
+export const MAP_TEXT = {
+  /* ---------- 폴백(고른 지도가 안 떠서 기본 지도로 그리는 중) ---------- */
+  fallbackNotice: {
+    ko: '기본 지도로 보는 중 · 핀과 동선은 그대로예요',
+    en: 'Showing the basic map · pins and routes stay as they are',
+  },
+  fallbackAria: {
+    ko: '기본 지도로 보고 있어요. 핀과 동선은 그대로 보이고, 길찾기는 구글맵으로 열 수 있어요.',
+    en: 'Showing the basic map. Pins and routes stay as they are; directions open in Google Maps.',
+  },
+
+  /* ---------- 해외 일정 자동 전환 배지 ---------- */
+  overseasBadgeGoogle: { ko: '해외 일정 · 구글맵 자동', en: 'Overseas · Google map' },
+  overseasBadgeBasic: { ko: '해외 일정 · 기본 지도로 보는 중', en: 'Overseas · basic map' },
+  overseasBadgeGoogleAria: {
+    ko: '해외 일정이라 구글맵으로 자동 전환했어요.',
+    en: 'Overseas trip — Google Maps is chosen automatically.',
+  },
+  overseasBadgeBasicAria: {
+    ko: '해외 일정 · 기본 지도로 보는 중이에요. 핀과 동선을 그대로 보고, 길찾기는 구글맵으로 열 수 있어요.',
+    en: 'Overseas trip · showing the basic map. Pins and route lines stay as they are; directions open in Google Maps.',
+  },
+
+  /* ---------- 동선 지도 하단 한 줄(지금 무엇으로 그렸는지) ---------- */
+  overseasNoteGoogle: { ko: ' · 해외라 구글맵으로 표시', en: ' · Google map for overseas trips' },
+  overseasNoteBasic: {
+    ko: ' · 기본 지도에서도 핀·동선은 그대로예요',
+    en: ' · pins and routes stay as they are',
+  },
+
+  /* ---------- 해외 '길 찾기' — 구글맵으로 열린다는 사실과 이름 검색의 차이 ---------- */
+  directionsOpened: { ko: '구글맵에서 길 안내를 열었어요.', en: 'Opened directions in Google Maps.' },
+  directionsSearchOnly: {
+    ko: '구글맵에서 장소 이름으로 검색했어요 · 맞는 곳을 골라 길안내를 시작해 주세요.',
+    en: 'Searched the place name in Google Maps · pick the right spot to start directions.',
+  },
+  directionsCardAria: {
+    ko: '구글맵으로 {name} 길 찾기',
+    en: 'Directions to {name} with Google Maps',
+  },
+  directionsLegAria: {
+    ko: '구글맵에서 {from} → {to} 길찾기',
+    en: 'Directions from {from} to {to} in Google Maps',
+  },
+
+  /* ---------- 그 밖의 해외 지도 안내(화면마다 있던 문구) ---------- */
+  kakaoOverseas: {
+    ko: '해외 일정은 기본 지도에서 동선을 보고, 길찾기는 구글맵으로 열 수 있어요',
+    en: 'For trips abroad, see the route on the basic map and open directions in Google Maps',
+  },
+  abroadMapRow: {
+    ko: '해외 장소는 구글맵·네이버지도로 열려요 · 카카오맵은 국내 전용이에요',
+    en: 'Overseas places open in Google or Naver Map · Kakao Map covers Korea only',
+  },
+  noCoordArea: {
+    ko: '정확한 위치 정보가 없어 주변 지역을 보여 줘요 · 핀을 눌러 위치를 지정할 수 있어요',
+    en: 'No exact location saved — showing the nearby area. Tap the pin to set a spot',
+  },
+  missingPinChip: {
+    ko: '위치 미지정 {n}곳은 지도에 안 보여요',
+    en: '{n} place(s) without a location are not on the map',
+  },
+  offMapChip: {
+    ko: '✈ 화면 밖 {list}번',
+    en: '✈ #{list} off screen',
+  },
+} as const;
+
+/**
+ * 장소 검색 결과의 출처 배지 (v23.35).
+ *
+ * 예전에는 해외 검색 결과에 'Photon'·'Wikidata'·'OSM' 이 그대로 찍혔다 — 만든 사람에게는
+ * 소스 이름이지만 여행자에게는 뜻이 없는 약어다. 다만 '현지 지도'는 그 나라 공식 지도로,
+ * '위키'는 백과 문서로 오해될 수 있다(v23.35 교차검증) → '오픈지도'(OpenStreetMap 계열)와
+ * '명소'(Wikidata의 명소 항목)로, 국내는 기존과 같은 추천·카카오로 적는다.
+ */
+export function placeSourceLabel(
+  tr: (ko: string, en: string) => string,
+  source: string,
+): string {
+  if (source === 'local') return tr('추천', 'Suggested');
+  if (source === 'kakao') return tr('카카오', 'Kakao');
+  if (source === 'wikidata') return tr('명소', 'Landmark');
+  return tr('오픈지도', 'Open map');
+}

@@ -20,6 +20,7 @@ import { PlaceThumb } from '../place/PlaceThumb';
 import { PlaceDetailSheet } from '../place/PlaceDetailSheet';
 import type { WikidataResult } from '../../lib/wikidata';
 import { googleMapsAvailable, kakaoMapsAvailable, useEffectiveMapChoice, type MapChoice } from '../../lib/mapProvider';
+import { MAP_TEXT, placeSourceLabel } from '../../lib/mapCopy';
 import { MapOpenRow } from './MapOpenRow';
 import {
   CATEGORY_META,
@@ -770,7 +771,7 @@ export function MapPickerSheet({
                     </span>
                     {mode === 'plan' && (
                       <span className="shrink-0 rounded-md bg-subtle px-1.5 py-0.5 text-[9px] font-bold text-ink-faint dark:bg-white/10">
-                        {row.source === 'local' ? tr('추천', 'Suggested') : row.source === 'kakao' ? tr('카카오', 'Kakao') : row.source === 'photon' ? 'Photon' : row.source === 'wikidata' ? 'Wikidata' : 'OSM'}
+                        {placeSourceLabel(tr, row.source)}
                       </span>
                     )}
                   </button>
@@ -923,8 +924,9 @@ export function MapPickerSheet({
               className="pointer-events-none absolute bottom-2 left-2 z-[500] max-w-[70%] rounded-lg bg-white/95 px-2 py-1 text-[9.5px] font-semibold leading-snug text-ink-soft shadow-sm"
               data-testid="map-picker-fallback-notice"
             >
-              {/* v23.33: 폴백을 '장애'로 읽히게 하던 문구를 "지금 이 지도로도 충분하다" 톤으로 — 지도는 핀·동선을 그대로 보여 준다. */}
-              {tr('기본 지도로 보는 중 · 핀과 동선은 그대로예요', 'Showing the basic map · pins and routes are exact')}
+              {/* v23.33: 폴백을 '장애'로 읽히게 하던 문구를 "지금 이 지도로도 충분하다" 톤으로 — 지도는 핀·동선을 그대로 보여 준다.
+                  v23.35: 문장은 `lib/mapCopy` 한 곳에 있다(RouteMap·PlaceFullMap 과 같은 말). */}
+              {tr(MAP_TEXT.fallbackNotice.ko, MAP_TEXT.fallbackNotice.en)}
             </div>
           )}
         </div>
@@ -1248,16 +1250,7 @@ export function MapPickerSheet({
                 lat: detailSuggestion.lat,
                 lng: detailSuggestion.lng,
                 region: regionFromAddress(detailSuggestion.address),
-                source:
-                  detailSuggestion.source === 'local'
-                    ? tr('추천', 'Suggested')
-                    : detailSuggestion.source === 'kakao'
-                      ? tr('카카오', 'Kakao')
-                      : detailSuggestion.source === 'photon'
-                        ? 'Photon'
-                        : detailSuggestion.source === 'wikidata'
-                          ? 'Wikidata'
-                          : 'OSM',
+                source: placeSourceLabel(tr, detailSuggestion.source),
               }
             : null
         }

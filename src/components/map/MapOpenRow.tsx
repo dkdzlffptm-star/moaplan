@@ -2,6 +2,7 @@ import { ExternalLink, Navigation } from 'lucide-react';
 import { MAP_APPS, MAP_APP_META, mapAppText, mapAppUrl, type MapApp, type MapTarget } from '../../lib/mapLinks';
 import { isKoreaPoint } from '../../lib/mapScope';
 import { tr } from '../../lib/i18n';
+import { MAP_TEXT } from '../../lib/mapCopy';
 
 /**
  * 장소를 네이버지도 · 카카오맵 · 구글맵에서 바로 찾아 열어 주는 버튼 줄.
@@ -75,7 +76,7 @@ export function MapOpenRow({
       </div>
       {abroad && (
         <p className="mt-1 text-[10px] leading-relaxed text-ink-faint" data-testid={`${testIdPrefix}-abroad-note`}>
-          {tr('해외 장소라 카카오맵은 숨겼어요 (카카오맵은 국내만 지원)', 'Kakao Map is hidden for overseas places (it covers Korea only)')}
+          {tr(MAP_TEXT.abroadMapRow.ko, MAP_TEXT.abroadMapRow.en)}
         </p>
       )}
     </div>

@@ -9,6 +9,7 @@ import { MapProviderSwitch } from '../map/MapProviderSwitch';
 import { MapAutoNotice } from '../map/MapAutoNotice';
 import type { MapMarker } from '../map/LeafletMap';
 import { tr as trText, useLang } from '../../lib/i18n';
+import { MAP_TEXT } from '../../lib/mapCopy';
 import { googleMapsAvailable, kakaoMapsAvailable, useMapChoice, type MapChoice } from '../../lib/mapProvider';
 import { dayMapOverseas } from '../../lib/mapScope';
 import { spreadOverlapping } from '../../lib/pinSpread';
@@ -200,8 +201,9 @@ export function RouteMap({
               className="pointer-events-none absolute bottom-2 left-2 z-[500] max-w-[70%] rounded-lg bg-white/95 px-2 py-1 text-[9.5px] font-semibold leading-snug text-ink-soft shadow-sm"
               data-testid="map-route-fallback-notice"
             >
-              {/* v23.33: 폴백을 장애처럼 읽히게 하던 문구를 긍정 톤으로 — 지도 위에는 이 배지 하나만 띄운다(하단 안내와 중복 금지). */}
-              {trText('기본 지도로 보는 중 · 핀과 동선은 그대로예요', 'Showing the basic map · pins and routes are exact')}
+              {/* v23.33: 폴백을 장애처럼 읽히게 하던 문구를 긍정 톤으로 — 지도 위에는 이 배지 하나만 띄운다(하단 안내와 중복 금지).
+                  v23.35: 세 지도 화면이 같은 문장을 쓰도록 `lib/mapCopy` 로 옮겼다. */}
+              {trText(MAP_TEXT.fallbackNotice.ko, MAP_TEXT.fallbackNotice.en)}
             </div>
           )}
           <button
@@ -240,7 +242,7 @@ export function RouteMap({
                     className="rounded-full bg-[#FFF7E8] px-2 py-0.5 text-[9.5px] font-bold text-[#9A6A00]"
                     data-testid="map-note-missing"
                   >
-                    {trText(`좌표가 없는 ${missingCount}곳은 지도·거리에서 빠져 있어요`, `${missingCount} place(s) without coordinates are left out`)}
+                    {trText(MAP_TEXT.missingPinChip.ko, MAP_TEXT.missingPinChip.en, { n: missingCount })}
                   </span>
                 )}
                 {offMap.length > 0 && (
@@ -248,7 +250,7 @@ export function RouteMap({
                     className="rounded-full bg-[#F2F4F6] px-2 py-0.5 text-[9.5px] font-bold text-ink-soft"
                     data-testid="map-note-offmap"
                   >
-                    {trText(`✈ 지도 밖 ${offMap.map((o) => o.idx + 1).join('·')}번`, `✈ #${offMap.map((o) => o.idx + 1).join(', ')} outside the map`)}
+                    {trText(MAP_TEXT.offMapChip.ko, MAP_TEXT.offMapChip.en, { list: offMap.map((o) => o.idx + 1).join('·') })}
                   </span>
                 )}
               </div>
@@ -260,10 +262,12 @@ export function RouteMap({
               {canSwitchMap && !overseas && activeMap === 'basic'
                 ? trText(' · 기본 지도 OpenStreetMap', ' · Basic map: OpenStreetMap')
                 : ''}
+              {/* v23.35: 해외 기본 지도에서 '핀 위치 기준으로 그려요'는 핀을 좌표로 찍는다는 개발 설명처럼 읽혔다.
+                  사용자가 알아야 하는 것은 '지금 지도에서도 핀·동선이 그대로 보인다'는 사실이다. */}
               {canSwitchMap && overseas
                 ? activeMap === 'google'
-                  ? trText(' · 해외라 구글맵으로 표시', ' · Google map for overseas trips')
-                  : trText(' · 해외는 핀 위치 기준으로 그려요', ' · Pins are placed by their coordinates')
+                  ? trText(MAP_TEXT.overseasNoteGoogle.ko, MAP_TEXT.overseasNoteGoogle.en)
+                  : trText(MAP_TEXT.overseasNoteBasic.ko, MAP_TEXT.overseasNoteBasic.en)
                 : ''}
             </p>
             {missingCount > 0 && (

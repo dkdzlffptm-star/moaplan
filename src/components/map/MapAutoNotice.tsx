@@ -1,5 +1,6 @@
 import { Plane } from 'lucide-react';
 import { useTranslate } from '../../lib/i18n';
+import { MAP_TEXT } from '../../lib/mapCopy';
 import { googleMapsAvailable, type MapChoice } from '../../lib/mapProvider';
 
 /**
@@ -26,17 +27,26 @@ export function MapAutoNotice({
   if (!overseas) return null;
   // provider 를 아직 못 받았으면 키 유무로 예상한다.
   const onGoogle = provider ? provider === 'google' : googleMapsAvailable();
+  /* v23.35: 기본 지도일 때 '해외 일정 · 기본 지도' 만 적으면 고장 나서 아무 지도나 띄운 것처럼 읽혔다.
+     지금 무엇으로 보고 있는지(보는 중)와, 그 지도에서도 핀·동선·길찾기를 그대로 쓸 수 있다는 말을
+     배지 글자와 스크린리더 문구(aria-label)에 함께 넣는다. 문구는 `lib/mapCopy` 한 곳에 있다. */
+  const label = onGoogle
+    ? tr(MAP_TEXT.overseasBadgeGoogle.ko, MAP_TEXT.overseasBadgeGoogle.en)
+    : tr(MAP_TEXT.overseasBadgeBasic.ko, MAP_TEXT.overseasBadgeBasic.en);
+  const aria = onGoogle
+    ? tr(MAP_TEXT.overseasBadgeGoogleAria.ko, MAP_TEXT.overseasBadgeGoogleAria.en)
+    : tr(MAP_TEXT.overseasBadgeBasicAria.ko, MAP_TEXT.overseasBadgeBasicAria.en);
   return (
     <div
-      className={`pointer-events-none flex items-center gap-1 rounded-full bg-white/95 px-2 py-1 text-[10px] font-bold text-ink-soft shadow-sm ${className}`}
+      className={`pointer-events-none flex max-w-[calc(100%-120px)] items-center gap-1 rounded-full bg-white/95 px-2 py-1 text-[10px] font-bold text-ink-soft shadow-sm ${className}`}
       data-testid={testId}
       data-map-auto={onGoogle ? 'google' : 'basic'}
+      role="status"
+      aria-label={aria}
       aria-live="polite"
     >
       <Plane size={10} className="shrink-0 text-brand" />
-      <span className="truncate">
-        {onGoogle ? tr('해외 일정 · 구글맵 자동', 'Overseas · Google map') : tr('해외 일정 · 기본 지도', 'Overseas · Basic map')}
-      </span>
+      <span className="truncate">{label}</span>
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Minus, Plus } from 'lucide-react';
 import { useTranslate } from '../../lib/i18n';
+import { MAP_TEXT } from '../../lib/mapCopy';
 import { isKoreaPoint } from '../../lib/mapScope';
 import { loadKakaoMaps } from '../../lib/kakaoMaps';
 import { MAP_MAX_ZOOM } from '../../lib/mapTiles';
@@ -398,10 +399,7 @@ export function KakaoMapView({
           className="pointer-events-none absolute inset-x-1.5 bottom-1.5 z-[400] rounded-lg bg-white/95 px-2.5 py-1.5 text-[10px] font-semibold leading-snug text-ink-soft shadow-sm"
           data-testid="kakao-overseas-notice"
         >
-          {tr(
-            '카카오맵은 국내 지도만 지원해요 · 해외 일정은 기본 지도나 구글맵을 써 주세요',
-            'Kakao Map covers Korea only · use the basic or Google map for trips abroad',
-          )}
+          {tr(MAP_TEXT.kakaoOverseas.ko, MAP_TEXT.kakaoOverseas.en)}
         </div>
       )}
     </div>
