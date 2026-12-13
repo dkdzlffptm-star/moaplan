@@ -12,7 +12,7 @@
  * 워크플로 파일이 포함된 push 를 GitHub 이 거부합니다.)
  */
 import { execFileSync } from 'node:child_process';
-import { cpSync, mkdtempSync, rmSync } from 'node:fs';
+import { cpSync, mkdtempSync, rmSync, existsSync, statSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
@@ -34,6 +34,22 @@ execFileSync('npm', ['run', 'build:pages'], {
   stdio: 'inherit',
   env: { ...process.env, GITHUB_PAGES: '1' },
 });
+
+// ── 빈 산출물 가드 (2026-12-14) ─────────────────────────────────
+// 빌드가 중간에 끊기면 dist/index.html 이 0바이트로 남을 수 있고, 그대로 올리면
+// 사이트 전체가 흰 화면이 된다(실제로 12-14 04:46 배포분이 0바이트 index.html 로 올라가
+// 라이브가 약 2시간 빈 화면이었다). 올리기 전에 최소 크기를 확인한다.
+{
+  const indexPath = path.join(ROOT, 'dist', 'index.html');
+  const assetsDir = path.join(ROOT, 'dist', 'assets');
+  const size = existsSync(indexPath) ? statSync(indexPath).size : 0;
+  const assets = existsSync(assetsDir) ? readdirSync(assetsDir).filter((f) => f.endsWith('.js')) : [];
+  if (size < 500 || assets.length === 0) {
+    console.error(`✖ 배포 중단: dist 가 비정상입니다 (index.html ${size}B, js ${assets.length}개). 빌드를 다시 실행하세요.`);
+    process.exit(1);
+  }
+  console.log(`  dist 확인: index.html ${size}B · js ${assets.length}개`);
+}
 
 console.log('▸ 2/3 dist/ → 임시 저장소 준비');
 const tmp = mkdtempSync(path.join(tmpdir(), 'moaplan-pages-'));
