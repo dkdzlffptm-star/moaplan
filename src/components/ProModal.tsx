@@ -83,7 +83,8 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
             {headline ??
               (pro
                 ? tr('팀 패스 혜택을 쓰고 있어요', 'Your Team Pass benefits are on')
-                : tr('이 일정 하나, 3,900원으로 팀 패스 30일', 'One plan, ₩3,900 · 30-day Team Pass'))}
+                : /* '팀 패스' 는 제품 이름이라 줄이 갈라지지 않게 묶는다(v23.32) */
+                    tr('이 일정 하나, 3,900원으로 팀\u00A0패스 30일', 'One plan, ₩3,900 · 30-day Team Pass'))}
           </h2>
           <p className="mt-1.5 text-[12.5px] leading-relaxed text-ink-soft">
             {tr(
@@ -295,7 +296,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
               }
             }}
             data-testid="pro-restore"
-            className="flex items-center gap-1 text-[11px] font-semibold text-ink-soft underline underline-offset-2"
+            className="flex items-center gap-1 px-2 py-1.5 text-[11px] font-semibold text-ink-soft underline underline-offset-2"
           >
             <RefreshCw size={11} /> {tr('패스 복원', 'Restore pass')}
           </button>

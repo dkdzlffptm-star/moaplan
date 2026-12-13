@@ -530,7 +530,7 @@ export function StashScreen({
               <button
                 type="button"
                 onClick={() => openInvite(activeBoard)}
-                className="flex items-center gap-1 font-bold text-brand"
+                className="-my-1.5 flex items-center gap-1 px-1.5 py-1.5 font-bold text-brand"
                 data-testid="stash-invite-open"
               >
                 <UserPlus size={10} /> {tr('보드 초대', 'Invite')}

@@ -268,7 +268,7 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
   };
 
   return (
-    <div className="space-y-3 pb-24">
+    <div className="space-y-3 pb-2">
       <div className="card p-4">
         <div className="mb-1.5 flex items-center justify-between">
           <span className="text-[12px] font-extrabold text-ink">
@@ -280,7 +280,7 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
               setBudgetInput(String(budget || 0));
               setBudgetOpen(true);
             }}
-            className="text-[11px] font-bold text-brand"
+            className="-my-1 -mr-1 px-1.5 py-1.5 text-[11px] font-bold text-brand"
             data-testid="split-budget-edit"
           >
             {budget > 0 ? tr('예산 수정', 'Edit budget') : tr('예산 설정', 'Set budget')}
@@ -645,40 +645,6 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
         </div>
       </button>
 
-      <div className="sticky bottom-[calc(env(safe-area-inset-bottom,0px)+62px)] z-20 -mx-4 border-t border-[#EEF1F5] bg-surface/95 px-4 py-2 backdrop-blur-md">
-        <div className="grid grid-cols-2 gap-2">
-        <button
-          type="button"
-          onClick={() => {
-            if (members.length === 0) {
-              toast.show(tr('먼저 참여자를 추가해 주세요.', 'Add a member first.'));
-              setMemberOpen(true);
-              return;
-            }
-            setReceiptOpen(true);
-          }}
-          className="btn-secondary min-h-[46px]"
-          data-testid="receipt-scan-cta"
-        >
-          <ScanLine size={16} /> {tr('영수증 1초 스캔', 'Scan a receipt')}
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            if (members.length === 0) {
-              toast.show(tr('먼저 참여자를 추가해 주세요.', 'Add a member first.'));
-              setMemberOpen(true);
-              return;
-            }
-            setAddOpen(true);
-          }}
-          className="btn-primary py-3 text-[14px]"
-        >
-          <Plus size={16} /> {tr('지출 추가', 'Add expense')}
-        </button>
-        </div>
-      </div>
-
       <div className="space-y-1.5">
         {loading && <div className="h-16 animate-pulse rounded-2xl bg-white" />}
         {!loading && expenses.length === 0 && (
@@ -715,12 +681,12 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
                 {hasSnapshot && snapshotCurrency ? (
                   <>
                     {/* 금액은 제목(`구로몬 시장 간식 (¥8,000)`)이 이미 말한다 — 여기서는 '그때 환율'만. */}
-                    <p className="mt-0.5 text-[10.5px] text-ink-faint" data-testid="expense-fx">
+                    <p className="mt-0.5 text-[10.5px] text-ink-mute" data-testid="expense-fx">
                       {tr('작성 시점 환율', 'rate at entry')}{' '}
                       {tr(ratePairLabel(snapshotCurrency, snapshotRate), ratePairLabel(snapshotCurrency, snapshotRate, true))}
                     </p>
                     {rateDiffers && (
-                      <p className="mt-0.5 text-[10.5px] leading-snug text-ink-faint" data-testid="expense-fx-now">
+                      <p className="mt-0.5 text-[10.5px] leading-snug text-ink-soft" data-testid="expense-fx-now">
                         {tr(
                           `지금 ${ratePairLabel(snapshotCurrency, nowRate)} · 기록한 날 환율로 계산`,
                           `now ${ratePairLabel(snapshotCurrency, nowRate, true)} · rate set at log time`,
@@ -734,7 +700,7 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
               <button
                 type="button"
                 onClick={() => removeExpense(exp.id)}
-                className={`shrink-0 rounded-md px-1 py-1 text-[10.5px] font-bold ${
+                className={`-my-1 flex min-h-[30px] min-w-[30px] shrink-0 items-center justify-center rounded-md px-2 text-[10.5px] font-bold ${
                   confirmDelete === exp.id ? 'bg-[#FFECEE] text-[#D14343]' : 'text-ink-faint'
                 }`}
                 aria-label={tr(`${exp.title} 삭제`, `Delete ${exp.title}`)}
@@ -744,6 +710,42 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
             </div>
           );
         })}
+      </div>
+
+      {/* 목록 **뒤**에 둔다. 앞에 두면 sticky 는 자연 위치보다 위로만 붙으므로, 스크롤 끝에서
+          버튼이 목록 한가운데로 떠올라 목록을 갈라 놓았다(실측: 스크롤 끝에서 화면 y=264). */}
+      <div className="sticky bottom-[calc(env(safe-area-inset-bottom,0px)+62px)] z-20 -mx-4 border-t border-[#EEF1F5] bg-surface/95 px-4 py-2 backdrop-blur-md" data-testid="split-action-bar">
+        <div className="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              if (members.length === 0) {
+                toast.show(tr('먼저 참여자를 추가해 주세요.', 'Add a member first.'));
+                setMemberOpen(true);
+                return;
+              }
+              setReceiptOpen(true);
+            }}
+            className="btn-secondary min-h-[46px]"
+            data-testid="receipt-scan-cta"
+          >
+            <ScanLine size={16} /> {tr('영수증 1초 스캔', 'Scan a receipt')}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              if (members.length === 0) {
+                toast.show(tr('먼저 참여자를 추가해 주세요.', 'Add a member first.'));
+                setMemberOpen(true);
+                return;
+              }
+              setAddOpen(true);
+            }}
+            className="btn-primary py-3 text-[14px]"
+          >
+            <Plus size={16} /> {tr('지출 추가', 'Add expense')}
+          </button>
+        </div>
       </div>
 
       <AddExpenseSheet

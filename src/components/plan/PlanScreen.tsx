@@ -3048,7 +3048,7 @@ export function PlanScreen({
                         if (member?.user_id) void kickMember(member.user_id, person.name);
                         else if (person.guest) void removeGuest(person.guest.id);
                       }}
-                      className="shrink-0 rounded px-1.5 py-0.5 text-[10px] font-bold text-[#D14343] active:bg-[#FFF1F2]"
+                      className="-my-1 shrink-0 rounded px-1.5 py-1.5 text-[10px] font-bold text-[#D14343] active:bg-[#FFF1F2]"
                       aria-label={`${person.name} ${t('plan.removeMember')}`}
                       data-testid="share-remove-member"
                     >

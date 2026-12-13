@@ -33,6 +33,12 @@
       sans-serif;
     -webkit-tap-highlight-color: transparent;
     overscroll-behavior-y: none;
+    /* 한국어는 어절 단위로 줄바꿈한다 — "팀 / 패스", "비밀 / 번호", "82 / 1.89원" 처럼
+       음절·숫자 중간이 갈라지던 것을 막는다(v23.32). 공백 없는 긴 값(URL·해시·계좌번호)은
+       자리가 정말 모자랄 때만 단어 안에서 끊는다(anywhere: flex·grid 최소 너비도 함께 줄여
+       카드 밖으로 밀려나는 가로 넘침을 막는다). 끊어 읽어야 하는 값은 기존 `break-all` 클래스를 쓴다. */
+    word-break: keep-all;
+    overflow-wrap: anywhere;
   }
 
   /* iOS 사파리에서 입력창 포커스 시 자동 확대 방지 (16px 이상) */

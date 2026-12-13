@@ -203,8 +203,9 @@ async function main() {
   eq(A, '원화 표기(천 단위 쉼표)', formatAmount(1230000, 'KRW'), '1,230,000');
   eq(A, '엔은 정수 표기', formatAmount(1218.4, 'JPY'), '1,218');
   eq(A, '달러는 소수 둘째', formatAmount(12.5, 'USD'), '12.5');
-  eq(A, '환율 줄(엔)', rateLine(8.21, 'JPY'), '1 JPY = 8.21원');
-  eq(A, '환율 줄(동 소수)', rateLine(0.055, 'VND'), '1 VND = 0.055원');
+  // v23.29 부터 1단위가 20원 미만인 통화는 100단위로 적는다(칩·계산기·카드 공통 규칙).
+  eq(A, '환율 줄(엔)', rateLine(8.21, 'JPY'), '¥100 = 821원');
+  eq(A, '환율 줄(동 소수)', rateLine(0.055, 'VND'), '₫100 = 5.5원');
 
   /* ── ② 빠른 금액 칩 ────────────────────────────────── */
   const B = '빠른 금액 칩';
@@ -226,7 +227,8 @@ async function main() {
   const seongsu = { title: '성수 카페', address: '서울 성동구 성수동', lat: 37.5445, lng: 127.056 };
   const google = directionUrlForApp('google', osaka);
   rec(C, '구글맵 길 안내 주소', google.startsWith('https://www.google.com/maps/dir/?'), google);
-  rec(C, '구글맵 도착지 좌표', google.includes('destination=34.6873%2C135.5259'), google);
+  // v23.16 부터 구글맵 도착지는 좌표 대신 '이름 + 주소'로 넘긴다(해외에서 한글 지명이 더 잘 찾힌다).
+  rec(C, '구글맵 도착지(이름+주소)', decodeURIComponent(google.split('destination=')[1].split('&')[0]).replace(/\+/g, ' ') === '오사카성 1-1 Osakajo, Chuo-ku, Osaka', google);
   rec(C, '구글맵 출발지는 비워 현재 위치', !google.includes('origin='), google);
   rec(C, '구글맵 이동 수단', google.includes('travelmode=transit'), google);
   const kakao = directionUrlForApp('kakao', seongsu);

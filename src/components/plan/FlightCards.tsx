@@ -92,7 +92,7 @@ export function FlightCards({
               <button
                 type="button"
                 onClick={() => onDelete(fl.id)}
-                className="shrink-0 rounded p-1 text-white/50 active:bg-white/10"
+                className="-m-2 shrink-0 rounded p-2 text-white/50 active:bg-white/10"
                 aria-label={tr(`${fl.code} 항공편 카드 삭제`, `Delete flight card ${fl.code}`)}
               >
                 <X size={13} />

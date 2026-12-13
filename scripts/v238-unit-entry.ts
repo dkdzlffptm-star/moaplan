@@ -594,7 +594,8 @@ async function main() {
   rec(N, '일정이 배열이 아니면 거부', !validateBackupFile({ items: { 'moaplan.demo.state.v2': JSON.stringify({ plans: {} }) } }).ok, '');
   rec(N, '날짜가 객체면 거부', !validateBackupFile({ items: { 'moaplan.demo.state.v2': JSON.stringify({ plans: [{ id: 'p', title: 't', start_date: {}, end_date: '2026-12-18' }] }) } }).ok, '');
   rec(N, '항공편이 문자열이면 거부', !validateBackupFile({ items: { 'moaplan.demo.state.v2': JSON.stringify({ plans: [{ id: 'p', title: 't', start_date: '2026-12-14', flights: 'x' }] }) } }).ok, '');
-  eq(N, '항목 없는 파일', validateBackupFile({ app: 'moaplan' }).error, 'invalid');
+  // v23.11 부터 '항목이 0건'은 파일 오류(invalid)와 구분해 empty 로 알려 준다(복원 화면 문구가 달라진다).
+  eq(N, '항목 없는 파일', validateBackupFile({ app: 'moaplan' }).error, 'empty');
   eq(N, '빈 항목 파일', validateBackupFile({ items: { other: 'x' } }).error, 'empty');
   eq(N, '깨진 JSON', validateBackupFile({ items: { 'moaplan.demo.state.v2': '{oops' } }).error, 'bad-state');
   const restored = JSON.parse(goodState);
@@ -639,7 +640,8 @@ async function main() {
   eq(P, '엔 빠른 금액 칩', quickAmounts('JPY'), [100, 500, 1000, 5000, 10000]);
   eq(P, '모르는 통화 칩(환율 0)', quickAmounts('XYZ', 0), [10, 50, 100, 500]);
   eq(P, '환율 표기', formatRate(1380.4), '1,380');
-  rec(P, '환율 문구', rateLine(9.4, 'JPY').startsWith('1 JPY = 9.4') || rateLine(9.4, 'JPY').startsWith('1 JPY = 9.4원'), rateLine(9.4, 'JPY'));
+  // v23.29 부터 100단위 표기(칩·계산기 공통) — 9.4원처럼 20원 미만 통화는 ¥100 = 940원.
+  rec(P, '환율 문구', rateLine(9.4, 'JPY') === '¥100 = 940원', rateLine(9.4, 'JPY'));
 
   resetRatesForTest();
   applySnapshotForTest({ base: 'KRW', rates: { KRW: 1, JPY: 9.1, USD: 1300, EUR: 1450 }, asOf: '2026-12-13', fetchedAt: new Date().toISOString(), source: 'test' });

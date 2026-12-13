@@ -1,0 +1,31 @@
+import { preview } from 'vite';
+import { chromium } from 'playwright';
+import { existsSync } from 'node:fs';
+const sysroot = '/workspace/tmp/debs/sysroot/usr/lib/x86_64-linux-gnu';
+if (existsSync(sysroot)) process.env.LD_LIBRARY_PATH = [sysroot, process.env.LD_LIBRARY_PATH].filter(Boolean).join(':');
+const BASE = 'http://127.0.0.1:4173';
+const inUse = await fetch(BASE).then(() => true).catch(() => false);
+const server = inUse ? null : await preview({ root: process.cwd(), preview: { host: '127.0.0.1', port: 4173, strictPort: true }, logLevel: 'warn' });
+const browser = await chromium.launch({ args: ['--no-sandbox', '--disable-dev-shm-usage'] });
+const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'ko-KR', timezoneId: 'Asia/Seoul' });
+await ctx.addInitScript(() => { try { localStorage.setItem('moaplan:tour:optout','1'); localStorage.setItem('moaplan.lang.v1','ko'); localStorage.setItem('moaplan.profile.skip','1'); } catch {} });
+const page = await ctx.newPage();
+await page.goto(`${BASE}/`, { waitUntil: 'networkidle' });
+await page.waitForTimeout(800);
+await page.getByRole('button', { name: /로그인 없이 둘러보기/ }).click().catch(()=>{});
+await page.waitForTimeout(1500);
+await page.getByText('오사카 2박 3일 먹방', { exact: false }).first().click();
+await page.waitForTimeout(1500);
+await page.getByTestId('plan-subtab-split').click();
+await page.waitForTimeout(1200);
+const out = await page.evaluate(() => {
+  const btn = [...document.querySelectorAll('button')].find((b) => b.innerText.includes('지출 추가'));
+  let bar = btn; while (bar && !(bar.className||'').toString().includes('sticky')) bar = bar.parentElement;
+  const cs = getComputedStyle(bar);
+  const arr = []; let n = bar.parentElement;
+  for (let i=0;i<7 && n;i++){ const s=getComputedStyle(n); arr.push(`${n.tagName}.${(n.className||'').toString().split(' ').slice(0,3).join('.')} pos=${s.position} ovf=${s.overflow} ovy=${s.overflowY} h=${Math.round(n.getBoundingClientRect().height)}`); n=n.parentElement; }
+  return { barPos: cs.position, barBottom: cs.bottom, barTop: cs.top, ancestors: arr };
+});
+console.log(JSON.stringify(out, null, 1));
+await browser.close();
+if (server) await server.close();
