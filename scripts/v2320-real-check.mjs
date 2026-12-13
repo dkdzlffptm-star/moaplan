@@ -340,6 +340,9 @@ try {
   await pageA.goto(`${BASE}/#/plan/${p3.id}`, { waitUntil: 'domcontentloaded' });
   await wait(pageA, 5200);
   await skipOverlays(pageA);
+  // v23.33: '대안'은 ⋯ 메뉴 안으로 옮겼다.
+  await pageA.getByTestId('item-more').first().click({ force: true, timeout: 8000 }).catch(() => undefined);
+  await wait(pageA, 500);
   await pageA.getByTestId('item-plan-b').first().click({ force: true, timeout: 8000 }).catch(() => undefined);
   await wait(pageA, 1500);
   await shot(pageA, 'v2320_06_planb_options.png');

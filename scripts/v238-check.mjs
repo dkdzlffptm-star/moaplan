@@ -359,6 +359,9 @@ async function main() {
     step = 'U7';
     /* ── U7 대안(플랜 B) 교체 ───────────────────────────── */
     await openPlan(page, 'plan_chain');
+    // v23.33: 카드 기본 액션이 3개로 줄어 '대안'은 ⋯ 메뉴 안에 있다.
+    await page.getByTestId('item-more').first().click();
+    await wait(page, 400);
     await page.getByTestId('item-plan-b').first().click();
     await wait(page, 900);
     const planBOpen = await body(page);

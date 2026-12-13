@@ -923,9 +923,8 @@ export function MapPickerSheet({
               className="pointer-events-none absolute bottom-2 left-2 z-[500] max-w-[70%] rounded-lg bg-white/95 px-2 py-1 text-[9.5px] font-semibold leading-snug text-ink-soft shadow-sm"
               data-testid="map-picker-fallback-notice"
             >
-              {mapChoice === 'google'
-                ? tr('구글맵을 불러오지 못해 기본 지도로 표시 중', 'Google map unavailable — showing the basic map')
-                : tr('카카오맵을 불러오지 못해 기본 지도로 표시 중', 'Kakao map unavailable — showing the basic map')}
+              {/* v23.33: 폴백을 '장애'로 읽히게 하던 문구를 "지금 이 지도로도 충분하다" 톤으로 — 지도는 핀·동선을 그대로 보여 준다. */}
+              {tr('기본 지도로 보는 중 · 핀과 동선은 그대로예요', 'Showing the basic map · pins and routes are exact')}
             </div>
           )}
         </div>

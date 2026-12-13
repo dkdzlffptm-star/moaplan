@@ -1131,6 +1131,8 @@ try {
       const afterDays = await t.locator('button[data-day]').count();
       rec('TL-05', afterDays === beforeDays + 1, `Day ${beforeDays}→${afterDays}`);
     } else rec('TL-05', false, '일자 추가 버튼 없음');
+    const moreBtn = t.locator('[data-item-id="td_1"] [data-testid="item-more"]').first();
+    if (await moreBtn.count()) { await moreBtn.click().catch(() => undefined); await wait(t, 400); }
     const pb = t.locator('[data-item-id="td_1"] [data-testid="item-plan-b"]').first();
     if (await pb.count()) {
       await pb.click().catch(() => undefined); await wait(t, 700);

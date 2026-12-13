@@ -352,6 +352,8 @@ try {
       const { c, t } = await openFresh();
       await openPlan(t, 'qa_today');
       await goDay(t, 1);
+      const moreBtn = t.locator('[data-testid="item-more"]').first();
+      if (await moreBtn.count()) { await moreBtn.click().catch(() => undefined); await wait(t, 400); }
       const planBBtn = t.locator('[data-testid="item-plan-b"]').first();
       let ok13 = false; let d13 = '';
       if (await planBBtn.count()) {

@@ -214,6 +214,8 @@ try {
     await page.keyboard.press('Escape');
     if (!shown) throw new Error('코멘트 반영 안 됨');
 
+    await page.getByTestId('item-more').first().click({ timeout: 10000 });
+    await page.waitForTimeout(400);
     await page.getByTestId('item-plan-b').first().click({ timeout: 10000 });
     await page.waitForTimeout(1000);
     await page.getByRole('dialog').first().waitFor({ timeout: 8000 });

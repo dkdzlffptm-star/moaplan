@@ -157,6 +157,10 @@ function SortableItem({
   const EN_DAY: Record<string, string> = { 일: 'Sun', 월: 'Mon', 화: 'Tue', 수: 'Wed', 목: 'Thu', 금: 'Fri', 토: 'Sat' };
   const timed = hasTime(item);
   const simpleMemo = Boolean(item.memo_pin && (item.lat == null || item.lng == null));
+  /* '대안'(플랜 B)은 **머물러 볼 장소**를 바꾸는 제안이다. 항공편 카드에 더해
+     이동·공항 일정(예: '간사이 국제공항 도착', '공항 수속')에도 두지 않는다 —
+     출발/도착 공항이나 이동 구간을 전시관으로 바꾸자는 제안은 의미가 없다(v23.33). */
+  const noBackup = Boolean(item.flight_id) || item.category === 'move';
 
   return (
     <div
@@ -352,21 +356,11 @@ function SortableItem({
         </button>
 
         {/* 카드 액션 — 390px 폭에서도 한 줄에 들어오도록 칩을 낮추고, 색은 한 가지만 강조한다.
-            (예전에는 대안=남색·지도=회색·길찾기=파랑이 같은 무게로 나란해 눈이 분산됐다 · v23.23) */}
+            (예전에는 대안=남색·지도=회색·길찾기=파랑이 같은 무게로 나란해 눈이 분산됐다 · v23.23)
+            v23.33: 카드마다 버튼이 4개(대안·지도·길찾기·⋯)라 눈이 분산된다는 외부 평가에 따라
+            '대안'은 ⋯ 메뉴로 옮겨 기본 줄을 3개(지도·길찾기·⋯)로 줄였다. 여행 준비 단계에서 낮은 빈도다. */}
         {!simpleMemo && (
           <div className="mt-1.5 flex flex-wrap items-center gap-1 border-t border-[#F7F8FA] pt-1.5">
-            {/* 항공편·공항 일정에는 '대안'을 두지 않는다 — 출발 공항을 전시관으로 바꾸는 제안은 의미가 없다. */}
-            {!item.flight_id && (
-              <button
-                type="button"
-                onClick={() => actions.onOpenPlanB(item)}
-                aria-label={`${t('timeline.planB')} (${tr('플랜 B', 'Plan B')})`}
-                className="flex min-h-[36px] shrink-0 items-center gap-1 whitespace-nowrap rounded-lg border border-[#E5E8EB] bg-white px-2 text-[10.5px] font-bold text-ink-soft active:bg-[#F2F4F6]"
-                data-testid="item-plan-b"
-              >
-                <RefreshCw size={11} className="shrink-0" /> {t('timeline.planB')}
-              </button>
-            )}
             <button
               type="button"
               onClick={() => actions.onOpenItemMap(item)}
@@ -392,7 +386,7 @@ function SortableItem({
               type="button"
               onClick={() => setMore((v) => !v)}
               className="ml-auto flex min-h-[36px] min-w-[36px] shrink-0 items-center justify-center gap-1 rounded-lg px-2 text-[11px] font-semibold text-ink-faint active:bg-[#F7F8FA]"
-              aria-label={tr(`${item.title} 더보기 (코멘트·사진·바우처·다른 날)`, `More for ${item.title} (comments, photo, voucher, move day)`)}
+              aria-label={tr(`${item.title} 더보기 (코멘트·바우처·대안·다른 날)`, `More for ${item.title} (comments, voucher, backup, move day)`)}
               aria-expanded={more}
               data-testid="item-more"
             >
@@ -402,11 +396,29 @@ function SortableItem({
         )}
 
         {!simpleMemo && more && (
-          <div className="mt-1 flex items-center gap-1" data-testid="item-more-actions">
+          <div className="mt-1 flex flex-wrap items-center gap-1 rounded-lg bg-[#F7F8FA] p-1" data-testid="item-more-actions">
+            {/* 항공편·이동·공항 일정에는 대안을 두지 않는다(noBackup) — 공항·이동 구간을 다른 장소로 바꾸자는 제안은 의미가 없다. */}
+            {!noBackup && (
+              <button
+                type="button"
+                onClick={() => {
+                  setMore(false);
+                  actions.onOpenPlanB(item);
+                }}
+                aria-label={`${t('timeline.planB')} (${tr('플랜 B', 'Plan B')})`}
+                className="flex min-h-[32px] items-center gap-1 rounded-lg border border-[#E5E8EB] bg-white px-2.5 py-1 text-[11px] font-semibold text-ink-soft active:bg-[#F2F4F6]"
+                data-testid="item-plan-b"
+              >
+                <RefreshCw size={11} /> {t('timeline.planB')}
+              </button>
+            )}
             <button
               type="button"
-              onClick={() => actions.onOpenComments(item)}
-              className="flex min-h-[30px] items-center gap-1 rounded-lg bg-[#F2F4F6] px-2 py-1 text-[11px] font-semibold text-ink-soft"
+              onClick={() => {
+                setMore(false);
+                actions.onOpenComments(item);
+              }}
+              className="flex min-h-[32px] items-center gap-1 rounded-lg bg-white px-2.5 py-1 text-[11px] font-semibold text-ink-soft active:bg-[#F2F4F6]"
               aria-label={tr(`${item.title} 한 줄 코멘트`, `Comments on ${item.title}`)}
               data-testid="item-comment"
             >
@@ -414,8 +426,11 @@ function SortableItem({
             </button>
             <button
               type="button"
-              onClick={() => actions.onOpenVoucher(item)}
-              className="flex min-h-[30px] items-center gap-1 rounded-lg bg-purple-50 px-2 py-1 text-[11px] font-semibold text-purple-700"
+              onClick={() => {
+                setMore(false);
+                actions.onOpenVoucher(item);
+              }}
+              className="flex min-h-[32px] items-center gap-1 rounded-lg bg-purple-50 px-2.5 py-1 text-[11px] font-semibold text-purple-700"
             >
               <Ticket size={11} /> {item.voucher ? tr('바우처 보기', 'Voucher') : t('timeline.voucherAdd')}
             </button>

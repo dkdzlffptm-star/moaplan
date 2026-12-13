@@ -332,7 +332,10 @@ async function main() {
     await openPlan(page, 'plan_a');
     await page.locator('[data-day="1"]').first().click().catch(() => undefined);
     await wait(page, 900);
-    const planBOpened = await clickCard(page, 'item-plan-b');
+    const planBOpened = (await clickCard(page, 'item-more')) && (await (async () => {
+      await wait(page, 400);
+      return clickCard(page, 'item-plan-b');
+    })());
     await wait(page, 1300);
     rec('B10 플랜B', '플랜 B 시트 열기(버튼 클릭)', planBOpened, '');
     dlg = await sheetText(page);

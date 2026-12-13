@@ -200,9 +200,8 @@ export function RouteMap({
               className="pointer-events-none absolute bottom-2 left-2 z-[500] max-w-[70%] rounded-lg bg-white/95 px-2 py-1 text-[9.5px] font-semibold leading-snug text-ink-soft shadow-sm"
               data-testid="map-route-fallback-notice"
             >
-              {storedChoice === 'google'
-                ? trText('구글맵을 불러오지 못해 기본 지도로 표시 중', 'Google map unavailable — showing the basic map')
-                : trText('카카오맵을 불러오지 못해 기본 지도로 표시 중', 'Kakao map unavailable — showing the basic map')}
+              {/* v23.33: 폴백을 장애처럼 읽히게 하던 문구를 긍정 톤으로 — 지도 위에는 이 배지 하나만 띄운다(하단 안내와 중복 금지). */}
+              {trText('기본 지도로 보는 중 · 핀과 동선은 그대로예요', 'Showing the basic map · pins and routes are exact')}
             </div>
           )}
           <button
@@ -264,7 +263,7 @@ export function RouteMap({
               {canSwitchMap && overseas
                 ? activeMap === 'google'
                   ? trText(' · 해외라 구글맵으로 표시', ' · Google map for overseas trips')
-                  : trText(' · 구글맵을 못 불러와 기본 지도로 보는 중', ' · Google could not load, showing the basic map')
+                  : trText(' · 해외는 핀 위치 기준으로 그려요', ' · Pins are placed by their coordinates')
                 : ''}
             </p>
             {missingCount > 0 && (

@@ -255,6 +255,9 @@ async function main() {
 
       // L3. 플랜 B — 실서버 Gemini 경로가 영문 대체안을 주는지
       step = 'L3';
+      // v23.33: '대안'은 카드 ⋯ 메뉴 안으로 옮겼다.
+      await page.getByTestId('item-more').first().click({ force: true }).catch(() => undefined);
+      await wait(page, 600);
       const planBBtn = page.getByTestId('item-plan-b').first();
       if (await planBBtn.count()) {
         await planBBtn.scrollIntoViewIfNeeded().catch(() => undefined);

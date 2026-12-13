@@ -39,10 +39,10 @@ function member(id: string, name: string, isMe = false): Member {
 function main() {
   setLang('ko');
 
-  check('VER-1 버전 0.8.32 (v23.32) 일치', () => {
+  check('VER-1 버전 0.8.33 (v23.33) 일치', () => {
     const pkg = JSON.parse(read('package.json')) as { version: string };
     ok(pkg.version === APP_VERSION, `package.json ${pkg.version} ≠ ${APP_VERSION}`);
-    ok(APP_VERSION === '0.8.32' && BUILD_TAG === 'v23.32', APP_VERSION_LABEL);
+    ok(APP_VERSION === '0.8.33' && BUILD_TAG === 'v23.33', APP_VERSION_LABEL);
     ok(read('public/sw.js').includes(`'${SW_CACHE_VERSION}'`), `sw.js 캐시 이름 != ${SW_CACHE_VERSION}`);
     return `${APP_VERSION_LABEL} · ${SW_CACHE_VERSION}`;
   });

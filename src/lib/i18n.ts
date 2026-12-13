@@ -25,7 +25,9 @@ const MESSAGES: Record<string, { ko: string; en: string }> = {
   'nav.label': { ko: '주요 메뉴', en: 'Main menu' },
 
   // 로그인
-  'login.tagline': { ko: '일상도 여행도, 한곳에 모아', en: 'Every plan, daily or travel, in one place' },
+  // v23.33: 기능 칩 3개만으로는 '무엇을 대신하는 앱인지'가 한 문장으로 전달되지 않는다는 외부 평가에 따라
+  // 첫 화면 문장을 **일행과 함께 쓰는 보드**라는 포지셔닝 한 문장으로 바꿎다(칩은 그 근거로 남긴다).
+  'login.tagline': { ko: '링크 하나로 일행과 함께 짜는 여행·모임 일정', en: 'One link, one shared plan for your trip and your crew' },
   'login.tag1': { ko: '일정 한눈에', en: 'All plans at a glance' },
   'login.tag2': { ko: 'AI 10초 코스', en: 'AI course in 10 sec' },
   'login.tag3': { ko: 'N빵 정산', en: 'Split the bill' },

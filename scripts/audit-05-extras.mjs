@@ -51,7 +51,9 @@ try {
   await page.waitForTimeout(3000);
   await t.dump('01_plan');
 
-  // ── E1 대안(플랜 B)
+  // ── E1 대안(플랜 B) — v23.33부터는 ⋯ 메뉴 안에 있다
+  await page.getByTestId('item-more').first().click();
+  await page.waitForTimeout(400);
   await page.getByTestId('item-plan-b').first().click();
   await page.waitForTimeout(1500);
   await t.dump('02_planb');

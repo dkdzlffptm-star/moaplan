@@ -435,7 +435,7 @@ export function LeafletMap({
         <div className="pointer-events-none absolute inset-x-2 top-2 z-[500] rounded-lg bg-white/90 px-2 py-1 text-center text-[10px] font-semibold text-ink-mute shadow-sm">
           {tiles === 'loading'
             ? tr('지도 타일 불러오는 중…', 'Loading map tiles…')
-            : tr('지도 타일을 불러오지 못해 위치 핀만 표시 중', 'Map tiles unavailable — showing pins only')}
+            : tr('핀·동선은 그대로예요 · 지도 배경은 연결되면 채워져요', 'Pins and routes are exact · map background fills in when connected')}
         </div>
       )}
     </div>

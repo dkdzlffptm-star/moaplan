@@ -86,10 +86,10 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
                 : /* '팀 패스' 는 제품 이름이라 줄이 갈라지지 않게 묶는다(v23.32) */
                     tr('이 일정 하나, 3,900원으로 팀\u00A0패스 30일', 'One plan, ₩3,900 · 30-day Team Pass'))}
           </h2>
-          <p className="mt-1.5 text-[12.5px] leading-relaxed text-ink-soft">
+          <p className="mt-1.5 text-[12.5px] leading-relaxed text-ink-soft" data-testid="pro-positioning">
             {tr(
-              '일정·공동편집·지도·수동 N빵은 계속 무료예요. 팀 패스는 AI 코스·영수증 스캔의 무료 한도를 없애고 정산 리포트·오프라인 팩을 더해요.',
-              'Plans, co-editing, maps and manual splitting stay free. Team Pass lifts the AI course and receipt scan caps and adds reports and the offline pack.',
+              '링크 하나로 일행과 함께 짜는 일정이에요 — 일정·공동편집·지도·수동 N빵은 계속 무료이고, 팀 패스는 AI·영수증 무료 한도를 없애고 정산 리포트·오프라인 팩을 더해요.',
+              'One link, one shared plan for your crew — plans, co-editing, maps and manual splitting stay free; Team Pass lifts the AI and receipt caps and adds reports and the offline pack.',
             )}
           </p>
         </div>

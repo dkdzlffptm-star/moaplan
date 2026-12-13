@@ -224,12 +224,14 @@ try {
   }
 
   // ─── 일정 상단·카드 액션 줄이 390px 에서 줄바꿈되지 않는가
+  // v23.33: 카드 기본 액션은 지도·길찾기·⋯ 3개다('대안'은 ⋯ 안). 기준은 기본 줄의 첫 버튼으로 잡는다.
   const actionRows = await page.evaluate(() => {
-    const rows = [...document.querySelectorAll('[data-testid="item-plan-b"]')].map((el) => {
+    const rows = [...document.querySelectorAll('[data-testid="item-map-open"]')].map((el) => {
       const row = el.parentElement;
       const children = [...row.children].map((c) => c.getBoundingClientRect());
       const rowBox = row.getBoundingClientRect();
       return {
+        buttons: row.querySelectorAll(':scope > button').length,
         rowHeight: Math.round(rowBox.height),
         childTops: children.map((c) => Math.round(c.top)),
         maxRight: Math.round(Math.max(...children.map((c) => c.right))),
@@ -239,7 +241,8 @@ try {
     return rows;
   });
   const wrapped = actionRows.filter((r) => new Set(r.childTops).size > 1);
-  rec('카드 액션 버튼(대안·지도·길찾기·더보기) 줄바꿈 없음', wrapped.length === 0, `${actionRows.length}장 중 ${wrapped.length}장 줄바꿈 · ${JSON.stringify(actionRows[0] ?? {})}`);
+  rec('카드 액션 버튼(지도·길찾기·더보기) 줄바꿈 없음', wrapped.length === 0, `${actionRows.length}장 중 ${wrapped.length}장 줄바꿈 · ${JSON.stringify(actionRows[0] ?? {})}`);
+  rec('카드 기본 액션 3개', actionRows.length > 0 && actionRows.every((r) => r.buttons === 3), JSON.stringify(actionRows.map((r) => r.buttons)));
 
   // ─── 지도: 겹친 핀이 흩어져 눌리는가
   if (await count('route-map-resize')) {
