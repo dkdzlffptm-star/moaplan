@@ -251,7 +251,8 @@ export function LoginScreen({ onLogin }: { onLogin: (user: AppUser) => void }) {
           )}
         </div>
 
-        <div className="safe-bottom relative pb-3 text-center">
+        {/* safe-bottom 의 inset 이 pb-3 에 덮이지 않게 한 클래스로 계산한다(v23.30). */}
+        <div className="relative pb-[calc(env(safe-area-inset-bottom,0px)+12px)] text-center">
           <p className="text-[11px] leading-relaxed text-ink-soft">
             {t('login.agreePrefix')}{' '}
             <button type="button" className="underline underline-offset-2" onClick={() => setLegal('terms')}>

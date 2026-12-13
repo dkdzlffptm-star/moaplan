@@ -1087,6 +1087,11 @@ export function buildSeed(ownerId: string, displayName: string): SeedData {
       amount: 75200,
       participant_ids: ['mem_o_me', 'mem_o_sua'],
       category: 'food',
+      /* 시드 지출도 결제 당시 값을 남긴다 — 상단 환율 칩(¥100 = 822원)과 75,200원이
+         왜 다른지 카드에서 바로 읽히게(v23.30). 8,000 × 9.40 = 75,200 */
+      original_amount: 8000,
+      original_currency: 'JPY',
+      applied_rate: 9.4,
       created_at: now(),
     },
     {

@@ -116,7 +116,7 @@ export function Sheet({ open, onClose, title, subtitle, children, footer, escape
             <X size={18} />
           </button>
         </div>
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-5">{children}</div>
+        <div className={`min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 ${footer ? 'pb-5' : 'pb-[calc(env(safe-area-inset-bottom,0px)+20px)]'}`}>{children}</div>
         {footer && <div className="border-t border-[#F2F4F6] px-5 pb-[calc(env(safe-area-inset-bottom,0px)+16px)] pt-3">{footer}</div>}
       </div>
     </div>,

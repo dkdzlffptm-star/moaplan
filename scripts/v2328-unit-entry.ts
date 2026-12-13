@@ -49,10 +49,10 @@ function photo(id: string, day: number, createdAt: string): PlanPhoto {
 function main() {
   setLang('ko');
   // VER-1 — 버전 한 곳(화면·백업·SW·package.json) 일치
-  check('VER-1 버전 0.8.29 (v23.29) 일치', () => {
+  check('VER-1 버전 0.8.30 (v23.30) 일치', () => {
     const pkg = JSON.parse(read('package.json')) as { version: string };
     ok(pkg.version === APP_VERSION, `package.json ${pkg.version} ≠ ${APP_VERSION}`);
-    ok(APP_VERSION === '0.8.29' && BUILD_TAG === 'v23.29', APP_VERSION_LABEL);
+    ok(APP_VERSION === '0.8.30' && BUILD_TAG === 'v23.30', APP_VERSION_LABEL);
     ok(read('public/sw.js').includes(`'${SW_CACHE_VERSION}'`), `sw.js 캐시 이름 != ${SW_CACHE_VERSION}`);
     return `${APP_VERSION_LABEL} · ${SW_CACHE_VERSION}`;
   });
@@ -158,12 +158,13 @@ function main() {
   });
 
   // DIST-1 — 직선거리·어림 시간임이 드러나게. 453m 를 450m 로 어림하고 '직선 약'을 붙인다.
-  check('DIST-1 거리 표기 직선·걸어서 추정', () => {
-    ok(distanceLabel(0.453) === '직선 약 450m · 걸어서 약 7분', distanceLabel(0.453));
+  check('DIST-1 거리 표기 직선·도심 도보 범위', () => {
+    // v23.30: 실측처럼 읽히지 않게 '도심' 기준임을 밝히고 분을 범위로 적는다.
+    ok(distanceLabel(0.453) === '직선 약 450m · 도심 도보 약 7~8분', distanceLabel(0.453));
+    ok(/도심 도보 약 \d+~\d+분/.test(distanceLabel(0.453)), '도보 시간이 범위가 아니다');
     ok(distanceLabel(0.005) === '직선 약 5m · 걸어서 바로', distanceLabel(0.005));
     ok(distanceLabel(2.4) === '직선 약 2.4km · 차로 약 8분', distanceLabel(2.4));
     ok(distanceLabel(150) === '직선 약 150.0km · 장거리 이동', distanceLabel(150));
-    ok(!distanceLabel(0.453).includes('도보 약'), '도보 약(실측처럼 읽힘) 잔존');
     ok(distanceLabel(0) === '바로 인접', distanceLabel(0));
     return `${distanceLabel(0.453)} / ${distanceLabel(2.4)}`;
   });

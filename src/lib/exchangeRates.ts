@@ -358,6 +358,22 @@ export function formatRate(rate: number): string {
   return String(Math.round(rate * 1000000) / 1000000);
 }
 
+/**
+ * 환율 한 줄 표기 — 상단 환율 칩(TravelBar)과 **같은 단위 규칙**을 쓴다(v23.30).
+ * 1단위가 20원 미만인 통화(엔·동)는 100단위로 적어, 칩의 `¥100 = 822원`과
+ * 지출 카드의 `작성 시점 ¥100 = 940원`을 나란히 비교할 수 있게 한다.
+ *   `ratePairLabel('JPY', 9.4)`   → '¥100 = 940원'
+ *   `ratePairLabel('USD', 1380)`  → '$1 = 1,380원'
+ */
+export function ratePairLabel(currency: string, rate: number, en = false): string {
+  const code = (currency || 'KRW').toUpperCase();
+  if (!Number.isFinite(rate) || rate <= 0) return '';
+  const unit = code !== 'KRW' && rate < 20 ? 100 : 1;
+  const symbol = CURRENCY_RATES[code]?.symbol ?? code;
+  const value = formatRate(rate * unit);
+  return en ? `${symbol}${unit} = ₩${value}` : `${symbol}${unit} = ${value}원`;
+}
+
 /** '12월 5일 기준' — 환율 바의 작은 힌트. */
 export function rateDateLabel(asOf: string | null): string {
   if (!asOf) return '';

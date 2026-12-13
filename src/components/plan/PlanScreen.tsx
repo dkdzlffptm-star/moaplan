@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type TouchEvent as ReactTouchEvent } from 'react';
 import {
   AlertTriangle,
   AtSign,
@@ -280,6 +280,10 @@ export function PlanScreen({
   const [photoArchiveOpen, setPhotoArchiveOpen] = useState(false);
   /** 보관함에서 고른 사진(정렬된 목록의 위치) — 원본 비율로 크게 본다(v23.28). */
   const [photoView, setPhotoView] = useState<number | null>(null);
+  /** 라이트박스 터치 스와이프 — 손가락 시작점과 끝점(v23.30). */
+  const photoSwipeStart = useRef<{ x: number; y: number } | null>(null);
+  /** 스와이프 직후 뒤따라오는 click(닫기)을 삼키는 시각 (ms). */
+  const photoSwipedAt = useRef(0);
   const [editOpen, setEditOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [leaveOpen, setLeaveOpen] = useState(false);
@@ -786,6 +790,42 @@ export function PlanScreen({
       unregister();
     };
   }, [photoOpen, archivePhotos.length]);
+
+  /**
+   * 라이트박스 터치 스와이프(v23.30) — 모바일에서 옆으로 밀어 이전/다음 사진을 본다.
+   * 세로로 쓸어내리거나 탭한 것은 닫기로 남기고, 가로로 40px 넘게 밀었을 때만 넘긴다.
+   */
+  const onLightboxTouchStart = (event: ReactTouchEvent<HTMLDivElement>) => {
+    /* 손가락이 둘 이상(핀치·실수로 닿은 두 번째 손가락)이면 스와이프로 보지 않는다. */
+    if (event.touches.length !== 1) {
+      photoSwipeStart.current = null;
+      return;
+    }
+    const touch = event.touches[0];
+    if (!touch) return;
+    photoSwipeStart.current = { x: touch.clientX, y: touch.clientY };
+  };
+  const onLightboxTouchEnd = (event: ReactTouchEvent<HTMLDivElement>) => {
+    const start = photoSwipeStart.current;
+    photoSwipeStart.current = null;
+    if (!start) return;
+    /* 아직 다른 손가락이 닿아 있으면 아직 끝난 제스처가 아니다. */
+    if (event.touches.length > 0) return;
+    const touch = event.changedTouches[0];
+    if (!touch) return;
+    const dx = touch.clientX - start.x;
+    const dy = touch.clientY - start.y;
+    if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+    /* 가로로 밀었다면 사진이 1장이어도 '스와이프'다 — 뒤따르는 click 이 닫기로 새지 않게 먼저 남긴다. */
+    photoSwipedAt.current = Date.now();
+    if (archivePhotos.length < 2) return;
+    setPhotoView((v) => (v == null ? v : dx > 0 ? (v - 1 + archivePhotos.length) % archivePhotos.length : (v + 1) % archivePhotos.length));
+  };
+  const onLightboxBackdropClick = () => {
+    /* 스와이프 직후의 click 은 브라우저가 뒤따라 보내는 것 — 사용자가 정말 닫으려는 탭은 350ms 뒤부터 받는다. */
+    if (Date.now() - photoSwipedAt.current < 350) return;
+    setPhotoView(null);
+  };
 
   const patchPlan = async (patch: PlanPatch) => {
     if (!plan) return;
@@ -2246,9 +2286,16 @@ export function PlanScreen({
           data-testid="photo-lightbox"
         >
           <div className="safe-top flex items-center justify-between px-2 py-2">
-            <span className="pl-2 text-[12px] font-bold text-white/80" data-testid="photo-lightbox-count">
-              {photoView + 1} / {archivePhotos.length}
-            </span>
+            <div className="pl-2">
+              <span className="text-[12px] font-bold text-white/80" data-testid="photo-lightbox-count">
+                {photoView + 1} / {archivePhotos.length}
+              </span>
+              {archivePhotos.length > 1 && (
+                <p className="text-[10px] font-semibold leading-tight text-white/45" data-testid="photo-lightbox-hint">
+                  {tr('옆으로 밀어 넘기기', 'Swipe to browse')}
+                </p>
+              )}
+            </div>
             <button
               type="button"
               onClick={() => setPhotoView(null)}
@@ -2259,7 +2306,13 @@ export function PlanScreen({
               <X size={22} />
             </button>
           </div>
-          <div className="relative flex min-h-0 flex-1 items-center justify-center px-2" onClick={() => setPhotoView(null)}>
+          <div
+            className="relative flex min-h-0 flex-1 touch-pan-y items-center justify-center px-2"
+            onClick={onLightboxBackdropClick}
+            onTouchStart={onLightboxTouchStart}
+            onTouchEnd={onLightboxTouchEnd}
+            data-testid="photo-lightbox-stage"
+          >
             <img
               src={archivePhotos[photoView].data_url}
               alt={archivePhotos[photoView].caption || archivePhotos[photoView].place_name}
@@ -2296,7 +2349,7 @@ export function PlanScreen({
               </>
             )}
           </div>
-          <div className="safe-bottom px-4 pb-3 pt-2 text-white">
+          <div className="px-4 pb-[calc(env(safe-area-inset-bottom,0px)+12px)] pt-2 text-white">
             <p className="line-clamp-3 text-[13px] font-semibold leading-snug" data-testid="photo-lightbox-caption">
               {archivePhotos[photoView].caption || archivePhotos[photoView].place_name}
             </p>

@@ -5,7 +5,7 @@ import { useToast } from '../ui/Toast';
 import { Sheet } from '../ui/Sheet';
 import { Modal } from '../ui/Modal';
 import { settleExpenses, validateExactSplit } from '../../lib/settlement';
-import { formatRate, getRate } from '../../lib/exchangeRates';
+import { getRate, ratePairLabel } from '../../lib/exchangeRates';
 import { usePlanRate } from '../../lib/useLiveRates';
 import { GROUP_MIN, transferKey } from '../../lib/group';
 import { EXPENSE_CATEGORY_META, CURRENCY_RATES } from '../../types';
@@ -674,6 +674,14 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
         )}
         {expenses.map((exp) => {
           const payer = members.find((m) => m.id === exp.payer_id);
+          /* 환율 스냅샷 안내(v23.30) — 시드 지출(¥8,000 → 75,200원)이 지금 환율(¥100 = 822원)로
+             나눠 계산한 값과 달라 보이던 문제. '작성 시점' 환율을 칩과 같은 100단위로 적고,
+             2% 넘게 달라졌을 때만 지금 환율을 한 줄 더 붙인다. */
+          const snapshotCurrency = exp.original_currency;
+          const snapshotRate = Number(exp.applied_rate) || 0;
+          const nowRate = snapshotCurrency ? (snapshotCurrency === plan.currency ? fx.rate : getRate(snapshotCurrency)) : 0;
+          const hasSnapshot = Boolean(snapshotCurrency && snapshotCurrency !== 'KRW' && snapshotRate > 0);
+          const rateDiffers = Boolean(hasSnapshot && nowRate > 0 && Math.abs(nowRate - snapshotRate) / snapshotRate >= 0.02);
           return (
             <div key={exp.id} className="flex items-center gap-2.5 rounded-2xl bg-white px-3.5 py-3 shadow-card" data-testid="expense-row">
               <Avatar name={payer ? nm(payer) : '?'} size={30} index={payer ? colorIndex(payer.id) : 0} />
@@ -686,12 +694,22 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
                     ? tr('직접 분담', 'Custom shares')
                     : tr('{n}명이 나눠서', 'split by {n}', { n: exp.participant_ids.length })}
                 </p>
-                {exp.original_currency && exp.applied_rate ? (
-                  <p className="mt-0.5 text-[10.5px] text-ink-faint" data-testid="expense-fx">
-                    {exp.original_amount?.toLocaleString()} {exp.original_currency} ·{' '}
-                    {/* 부동소수점 그대로(8.218817805246893원) 찍히면 좁은 화면에서 줄이 넘친다 — 환율 표기 규칙으로 반올림(v23.22). */}
-                    {tr('당시 {r}원', 'rate {r} KRW', { r: formatRate(Number(exp.applied_rate) || 0) })}
-                  </p>
+                {hasSnapshot && snapshotCurrency ? (
+                  <>
+                    {/* 금액은 제목(`구로몬 시장 간식 (¥8,000)`)이 이미 말한다 — 여기서는 '그때 환율'만. */}
+                    <p className="mt-0.5 text-[10.5px] text-ink-faint" data-testid="expense-fx">
+                      {tr('작성 시점 환율', 'rate at entry')}{' '}
+                      {tr(ratePairLabel(snapshotCurrency, snapshotRate), ratePairLabel(snapshotCurrency, snapshotRate, true))}
+                    </p>
+                    {rateDiffers && (
+                      <p className="mt-0.5 text-[10.5px] leading-snug text-ink-faint" data-testid="expense-fx-now">
+                        {tr(
+                          `지금 ${ratePairLabel(snapshotCurrency, nowRate)} · 기록한 날 환율로 계산`,
+                          `now ${ratePairLabel(snapshotCurrency, nowRate, true)} · rate set at log time`,
+                        )}
+                      </p>
+                    )}
+                  </>
                 ) : null}
               </div>
               <span className="shrink-0 text-[13px] font-extrabold text-ink">{won(exp.amount)}</span>

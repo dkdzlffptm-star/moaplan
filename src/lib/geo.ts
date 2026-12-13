@@ -90,6 +90,8 @@ export function dayDistanceKm(_plan: { destination: string }, items: PlanItem[])
  * v23.28 — 실측 도보 시간처럼 읽히던 `453m · 도보 약 7분` 을 `직선 약 450m · 걸어서 약 7분` 으로:
  *   · 앞에 '직선'을 붙이고 100m 이상은 10m 단위로 어림해 정밀 측정처럼 보이지 않게 한다.
  *   · 이동 시간은 거리×속도 어림이라 '약'을 유지한다.
+ * v23.30 — 1.5km 안쪽은 `직선 약 450m · 도심 도보 약 7~8분` 으로. 도심(골목·횡단보도·신호) 기준임과
+ *   범위를 함께 적어, 4km/h 직선 환산값이 실제 걸음보다 짧아 보이지 않게 한다.
  */
 export function distanceLabel(km: number): string {
   const en = getLang() === 'en';
@@ -99,7 +101,17 @@ export function distanceLabel(km: number): string {
   const straight = en ? `Straight ~${dist}` : `직선 약 ${dist}`;
   // 100m 안쪽에 '도보 2분'을 붙이면 숫자가 우스워진다 — 걸어서 바로 닿는 거리로 적는다(v23.23).
   if (km < 0.12) return en ? `${straight} · a short walk` : `${straight} · 걸어서 바로`;
-  if (km < 1.5) return en ? `${straight} · ~${Math.max(2, Math.round(km * 15))} min walk` : `${straight} · 걸어서 약 ${Math.max(2, Math.round(km * 15))}분`;
+  /* 분기는 **화면에 찍히는 값**으로 맞춘다(v23.30) — 1.48km 와 1.51km 는 둘 다 '1.5km' 로 보이는데
+     하나는 도보, 하나는 차로가 되면 같은 거리 표기가 다른 이동 수단을 말해 계산 오류로 읽힌다. */
+  const shownKm = km < 1 ? km : Math.round(km * 10) / 10;
+  if (shownKm <= 1.5) {
+    /* v23.30 — 골목길·횡단보도·신호 대기 때문에 직선거리÷4km/h 보다 더 걸린다.
+       '직선 약 450m · 도심 도보 약 7~8분' 처럼 **도심 도보 기준**임을 밝히고 분을 범위로 적어,
+       실측 경로 안내로 오해하지 않으면서도 어림값이 실제보다 짧아 보이지 않게 한다. */
+    const lo = Math.max(2, Math.round(km * 15));
+    const hi = lo + Math.max(1, Math.round(lo * 0.18));
+    return en ? `${straight} · ~${lo}–${hi} min walk in the city` : `${straight} · 도심 도보 약 ${lo}~${hi}분`;
+  }
   if (km < 8) return en ? `${straight} · ~${Math.max(5, Math.round(km * 3.5))} min drive` : `${straight} · 차로 약 ${Math.max(5, Math.round(km * 3.5))}분`;
   // 30km 안쪽은 도시 안 이동 — 대중교통 분으로 어림한다.
   if (km < 30) return en ? `${straight} · ~${Math.max(10, Math.round(km * 2.5))} min transit` : `${straight} · 대중교통 약 ${Math.max(10, Math.round(km * 2.5))}분`;

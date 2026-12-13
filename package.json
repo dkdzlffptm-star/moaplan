@@ -1,7 +1,7 @@
 {
   "name": "moaplan",
   "private": true,
-  "version": "0.8.29",
+  "version": "0.8.30",
   "type": "module",
   "description": "모아플랜 - 일상과 여행 일정을 한곳에 모아 관리하는 모바일 퍼스트 플래너",
   "scripts": {
@@ -91,7 +91,9 @@
     "verify:v2326:unit": "node_modules/.bin/esbuild scripts/v2326-unit-entry.ts --bundle --format=esm --platform=node --outfile=qa-results/v2326-unit.mjs --define:import.meta.env='{\"BASE_URL\":\"/\",\"PROD\":false,\"VITE_SUPABASE_URL\":\"\",\"VITE_SUPABASE_ANON_KEY\":\"\",\"VITE_GOOGLE_MAPS_API_KEY\":\"\",\"VITE_KAKAO_MAPS_API_KEY\":\"\",\"VITE_SOCIAL_LOGIN_ENABLED\":\"\"}' && node qa-results/v2326-unit.mjs",
     "verify:v2327:unit": "node_modules/.bin/esbuild scripts/v2327-unit-entry.ts --bundle --format=esm --platform=node --outfile=qa-results/v2327-unit.mjs --define:import.meta.env='{\"BASE_URL\":\"/\",\"PROD\":false,\"VITE_SUPABASE_URL\":\"\",\"VITE_SUPABASE_ANON_KEY\":\"\",\"VITE_GOOGLE_MAPS_API_KEY\":\"\",\"VITE_KAKAO_MAPS_API_KEY\":\"\",\"VITE_SOCIAL_LOGIN_ENABLED\":\"\"}' && node qa-results/v2327-unit.mjs",
     "verify:v2328:unit": "node_modules/.bin/esbuild scripts/v2328-unit-entry.ts --bundle --format=esm --platform=node --outfile=qa-results/v2328-unit.mjs --define:import.meta.env='{\"BASE_URL\":\"/\",\"PROD\":false,\"VITE_SUPABASE_URL\":\"\",\"VITE_SUPABASE_ANON_KEY\":\"\",\"VITE_GOOGLE_MAPS_API_KEY\":\"\",\"VITE_KAKAO_MAPS_API_KEY\":\"\",\"VITE_SOCIAL_LOGIN_ENABLED\":\"\"}' && node qa-results/v2328-unit.mjs",
-    "verify:v2329:unit": "node_modules/.bin/esbuild scripts/v2329-unit-entry.ts --bundle --format=esm --platform=node --outfile=qa-results/v2329-unit.mjs --define:import.meta.env='{\"BASE_URL\":\"/\",\"PROD\":false,\"VITE_SUPABASE_URL\":\"\",\"VITE_SUPABASE_ANON_KEY\":\"\",\"VITE_GOOGLE_MAPS_API_KEY\":\"\",\"VITE_KAKAO_MAPS_API_KEY\":\"\",\"VITE_SOCIAL_LOGIN_ENABLED\":\"\"}' && node qa-results/v2329-unit.mjs"
+    "verify:v2329:unit": "node_modules/.bin/esbuild scripts/v2329-unit-entry.ts --bundle --format=esm --platform=node --outfile=qa-results/v2329-unit.mjs --define:import.meta.env='{\"BASE_URL\":\"/\",\"PROD\":false,\"VITE_SUPABASE_URL\":\"\",\"VITE_SUPABASE_ANON_KEY\":\"\",\"VITE_GOOGLE_MAPS_API_KEY\":\"\",\"VITE_KAKAO_MAPS_API_KEY\":\"\",\"VITE_SOCIAL_LOGIN_ENABLED\":\"\"}' && node qa-results/v2329-unit.mjs",
+    "verify:v2330:unit": "node_modules/.bin/esbuild scripts/v2330-unit-entry.ts --bundle --format=esm --platform=node --outfile=qa-results/v2330-unit.mjs --define:import.meta.env=\"{\\\"BASE_URL\\\":\\\"/\\\",\\\"PROD\\\":false,\\\"VITE_SUPABASE_URL\\\":\\\"\\\",\\\"VITE_SUPABASE_ANON_KEY\\\":\\\"\\\",\\\"VITE_GOOGLE_MAPS_API_KEY\\\":\\\"\\\",\\\"VITE_KAKAO_MAPS_API_KEY\\\":\\\"\\\",\\\"VITE_SOCIAL_LOGIN_ENABLED\\\":\\\"\\\"}\" && node qa-results/v2330-unit.mjs",
+    "verify:v2330": "node scripts/v2330-check.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.6.3",

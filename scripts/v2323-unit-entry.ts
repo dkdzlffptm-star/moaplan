@@ -138,8 +138,8 @@ async function main() {
     return '5m/10m';
   });
 
-  await check('DIST-2 420m·3.8km 기존 표기는 그대로', () => {
-    eq(distanceLabel(0.42), '직선 약 420m · 걸어서 약 6분', '420m');
+  await check('DIST-2 420m·3.8km 표기 — 420m 는 도심 도보 범위, 3.8km 는 차로', () => {
+    eq(distanceLabel(0.42), '직선 약 420m · 도심 도보 약 6~7분', '420m');
     eq(distanceLabel(3.8), '직선 약 3.8km · 차로 약 13분', '3.8km');
     return '회귀 없음';
   });
