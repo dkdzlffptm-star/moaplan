@@ -4,10 +4,12 @@ import {
   AtSign,
   CalendarDays,
   ChevronLeft,
+  ChevronRight,
   CircleHelp,
   ClipboardList,
   CloudDownload,
   Copy,
+  Download,
   FileDown,
   Images,
   Globe2,
@@ -31,6 +33,8 @@ import {
   X,
 } from 'lucide-react';
 import { askNickname, needsNickname } from '../../lib/nicknameGate';
+import { downloadAlbumZip, sortPhotosForArchive } from '../../lib/albumExport';
+import { registerOverlay } from '../../lib/overlay';
 import { TimelineTab } from './TimelineTab';
 import { OverviewTable } from './OverviewTable';
 import { ChecklistTab } from './ChecklistTab';
@@ -274,6 +278,8 @@ export function PlanScreen({
   const [moreOpen, setMoreOpen] = useState(false);
   /** 지난 사진(포토북) 읽기 전용 보관함 — 탭은 없앴지만 기존 사진은 열어 볼 수 있게(v23.25). */
   const [photoArchiveOpen, setPhotoArchiveOpen] = useState(false);
+  /** 보관함에서 고른 사진(정렬된 목록의 위치) — 원본 비율로 크게 본다(v23.28). */
+  const [photoView, setPhotoView] = useState<number | null>(null);
   const [editOpen, setEditOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [leaveOpen, setLeaveOpen] = useState(false);
@@ -755,6 +761,31 @@ export function PlanScreen({
     [demoVoter, me],
   );
   const spent = useMemo(() => expenses.reduce((sum, e) => sum + e.amount, 0), [expenses]);
+  /** 보관함 사진 — 업로드 순서가 아니라 Day·올린 시각 순으로 모아 여행 흐름대로 보이게 한다(v23.28). */
+  const archivePhotos = useMemo(() => sortPhotosForArchive(plan?.photos ?? []), [plan?.photos]);
+
+  /** 사진 크게 보기 — 뒤로가기·Escape 는 라이트박스만 닫는다(시트 스택 위에 한 겹으로 등록, v23.28). */
+  const photoOpen = photoView != null;
+  useEffect(() => {
+    if (!photoOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        /* 아래 보관함 시트가 함께 닫히지 않게 캡처 단계에서 멈춘다. */
+        event.stopPropagation();
+        setPhotoView(null);
+      } else if (event.key === 'ArrowLeft') {
+        setPhotoView((v) => (v == null ? v : (v - 1 + archivePhotos.length) % archivePhotos.length));
+      } else if (event.key === 'ArrowRight') {
+        setPhotoView((v) => (v == null ? v : (v + 1) % archivePhotos.length));
+      }
+    };
+    window.addEventListener('keydown', onKey, true);
+    const unregister = registerOverlay(() => setPhotoView(null));
+    return () => {
+      window.removeEventListener('keydown', onKey, true);
+      unregister();
+    };
+  }, [photoOpen, archivePhotos.length]);
 
   const patchPlan = async (patch: PlanPatch) => {
     if (!plan) return;
@@ -2140,31 +2171,62 @@ export function PlanScreen({
         {subTab === 'split' && <SplitTab plan={plan} onPlanChanged={setPlan} onOpenPaywall={openPaywall} />}
       </main>
 
-      {/* 포토북 탭은 없어졌지만, 이미 올린 사진은 읽기 전용으로 열 수 있다(v23.25). */}
+      {/* 포토북 탭은 없어졌지만, 이미 올린 사진은 읽기 전용으로 열 수 있다(v23.25).
+          v23.28: Day 순서로 모으고, 사진을 누르면 원본 비율로 크게 보며, 전체 내려받기(ZIP)를 붙였다. */}
       <Sheet
         open={photoArchiveOpen}
-        onClose={() => setPhotoArchiveOpen(false)}
+        onClose={() => {
+          setPhotoArchiveOpen(false);
+          setPhotoView(null);
+        }}
         title={tr('지난 사진', 'Past photos')}
         subtitle={tr(
-          `이 일정에 올린 사진 ${(plan.photos ?? []).length}장이에요. 새 사진 올리기는 이번 버전에서 뺐어요.`,
-          `${(plan.photos ?? []).length} photos saved to this plan. Uploading is not part of this version.`,
+          `이 일정에 올린 사진 ${archivePhotos.length}장이에요. 지금은 보기와 내려받기만 할 수 있어요.`,
+          `${archivePhotos.length} photos saved to this plan. You can view and download them here.`,
         )}
         size="tall"
       >
-        <div className="grid grid-cols-2 gap-2 pb-3" data-testid="photo-archive-grid">
-          {(plan.photos ?? []).map((photo) => (
-            <figure key={photo.id} className="overflow-hidden rounded-2xl border border-[#EEF1F5] bg-white">
-              <img src={photo.data_url} alt={photo.caption || photo.place_name} className="h-32 w-full object-cover" loading="lazy" />
-              <figcaption className="p-2">
-                <p className="line-clamp-2 text-[11.5px] font-semibold leading-snug text-ink">{photo.caption || photo.place_name}</p>
+        {archivePhotos.length > 0 && (
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <span className="text-[11px] font-semibold text-ink-mute">{tr('Day 순서로 모았어요', 'Grouped by day')}</span>
+            <button
+              type="button"
+              onClick={() => downloadAlbumZip(plan, archivePhotos)}
+              className="flex min-h-[36px] items-center gap-1.5 rounded-full border border-[#DCE7F7] bg-[#F4F9FF] px-3 text-[12px] font-bold text-brand active:bg-[#E8F1FF]"
+              data-testid="photo-archive-zip"
+            >
+              <Download size={14} />
+              {tr('전체 내려받기', 'Download all')}
+            </button>
+          </div>
+        )}
+        <div className="grid grid-cols-2 gap-2 pb-4" data-testid="photo-archive-grid">
+          {archivePhotos.map((photo, idx) => (
+            <figure key={photo.id} className="flex flex-col overflow-hidden rounded-2xl border border-[#EEF1F5] bg-white">
+              <button
+                type="button"
+                onClick={() => setPhotoView(idx)}
+                className="relative block w-full active:opacity-90"
+                data-testid="photo-archive-open"
+                aria-label={tr(`${photo.caption || photo.place_name} 크게 보기`, `View ${photo.caption || photo.place_name} larger`)}
+              >
+                <img src={photo.data_url} alt={photo.caption || photo.place_name} className="h-32 w-full object-cover" loading="lazy" />
+                <span className="absolute bottom-1.5 right-1.5 rounded-full bg-black/45 px-1.5 py-0.5 text-[10px] font-bold text-white">
+                  {tr('크게', 'View')}
+                </span>
+              </button>
+              <figcaption className="flex flex-1 flex-col p-2">
+                <p className="line-clamp-2 min-h-[30px] text-[11.5px] font-semibold leading-snug text-ink">{photo.caption || photo.place_name}</p>
                 <p className="mt-0.5 text-[10px] text-ink-faint">
                   Day {photo.day_index} · {photo.uploader}
                 </p>
                 <a
                   href={photo.data_url}
                   download={`${photo.place_name || 'photo'}-${photo.id.slice(0, 6)}.jpg`}
-                  className="mt-1 inline-block text-[10.5px] font-bold text-brand underline"
+                  className="mt-auto flex min-h-[32px] w-full items-center justify-center gap-1 rounded-full bg-[#F7F8FA] text-[11px] font-bold text-ink-soft active:bg-[#EEF1F5]"
+                  data-testid="photo-archive-download"
                 >
+                  <Download size={12} />
                   {tr('내려받기', 'Download')}
                 </a>
               </figcaption>
@@ -2172,6 +2234,88 @@ export function PlanScreen({
           ))}
         </div>
       </Sheet>
+
+      {/* 사진 크게 보기 — 보관함 위에 덮어 원본 비율로 보여 준다(v23.28). */}
+      {photoView != null && archivePhotos[photoView] && (
+        <div
+          className="fixed inset-0 z-[950] flex flex-col bg-[#0B1220]"
+          role="dialog"
+          aria-modal="true"
+          aria-label={tr('사진 크게 보기', 'Photo viewer')}
+          data-testid="photo-lightbox"
+        >
+          <div className="safe-top flex items-center justify-between px-2 py-2">
+            <span className="pl-2 text-[12px] font-bold text-white/80" data-testid="photo-lightbox-count">
+              {photoView + 1} / {archivePhotos.length}
+            </span>
+            <button
+              type="button"
+              onClick={() => setPhotoView(null)}
+              className="flex h-11 w-11 items-center justify-center rounded-full text-white active:bg-white/10"
+              aria-label={tr('닫기', 'Close')}
+              data-testid="photo-lightbox-close"
+            >
+              <X size={22} />
+            </button>
+          </div>
+          <div className="relative flex min-h-0 flex-1 items-center justify-center px-2" onClick={() => setPhotoView(null)}>
+            <img
+              src={archivePhotos[photoView].data_url}
+              alt={archivePhotos[photoView].caption || archivePhotos[photoView].place_name}
+              className="max-h-full max-w-full object-contain"
+              onClick={(event) => event.stopPropagation()}
+              data-testid="photo-lightbox-img"
+            />
+            {archivePhotos.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    setPhotoView((photoView - 1 + archivePhotos.length) % archivePhotos.length);
+                  }}
+                  className="absolute left-1 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/35 text-white active:bg-black/55"
+                  aria-label={tr('이전 사진', 'Previous photo')}
+                  data-testid="photo-lightbox-prev"
+                >
+                  <ChevronLeft size={22} />
+                </button>
+                <button
+                  type="button"
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    setPhotoView((photoView + 1) % archivePhotos.length);
+                  }}
+                  className="absolute right-1 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/35 text-white active:bg-black/55"
+                  aria-label={tr('다음 사진', 'Next photo')}
+                  data-testid="photo-lightbox-next"
+                >
+                  <ChevronRight size={22} />
+                </button>
+              </>
+            )}
+          </div>
+          <div className="safe-bottom px-4 pb-3 pt-2 text-white">
+            <p className="line-clamp-3 text-[13px] font-semibold leading-snug" data-testid="photo-lightbox-caption">
+              {archivePhotos[photoView].caption || archivePhotos[photoView].place_name}
+            </p>
+            <div className="mt-1.5 flex items-center justify-between gap-2">
+              <span className="min-w-0 truncate text-[11px] text-white/60">
+                Day {archivePhotos[photoView].day_index} · {archivePhotos[photoView].place_name} · {archivePhotos[photoView].uploader}
+              </span>
+              <a
+                href={archivePhotos[photoView].data_url}
+                download={`${archivePhotos[photoView].place_name || 'photo'}-${archivePhotos[photoView].id.slice(0, 6)}.jpg`}
+                className="flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-full bg-white/15 px-3.5 text-[12px] font-bold text-white active:bg-white/25"
+                data-testid="photo-lightbox-download"
+              >
+                <Download size={14} />
+                {tr('내려받기', 'Download')}
+              </a>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* 지도 조작(z-500)·지도 크기 핸들(z-600)보다 위, 시트(z-900)보다 아래 — 지도 카드가 하단에 걸려도 탭이 눌린다(v23.13). */}
       <nav className="fixed inset-x-0 bottom-0 z-[700] flex justify-center">

@@ -184,7 +184,7 @@ try {
   const passBody = await page.locator('body').innerText();
   record(
     '10 팀 패스 3,900원·일정 1건·10명·무료 한도',
-    /3,900원/.test(passBody) && /일정 1건/.test(passBody) && /10명/.test(passBody) && /계정당 2회/.test(passBody) && /일정당 3장/.test(passBody) && !/4,900/.test(passBody),
+    /3,900원/.test(passBody) && /일정 1건/.test(passBody) && /10명/.test(passBody) && /기기당 2회/.test(passBody) && /기기당 3장/.test(passBody) && !/4,900/.test(passBody),
   );
   await shot('live-10-team-pass');
   await page.keyboard.press('Escape');
@@ -201,7 +201,7 @@ try {
   await wait(400);
 
   const swText = await fetch(`${BASE}/sw.js`).then((r) => r.text()).catch(() => '');
-  record('12 배포본 서비스워커 v23.27', /moaplan-v23\.27/.test(swText), (swText.match(/VERSION = '[^']+'/) ?? ['(none)'])[0]);
+  record('12 배포본 서비스워커 v23.27', /moaplan-v23\.28/.test(swText), (swText.match(/VERSION = '[^']+'/) ?? ['(none)'])[0]);
   record('13 콘솔·페이지 오류 없음', errors.length === 0, errors.join(' | ').slice(0, 240));
 } catch (error) {
   record('스크립트 실행', false, String(error).slice(0, 300));

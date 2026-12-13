@@ -200,7 +200,7 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
       ? tr(`\n\n보낼 곳: ${account}`, `\n\nSend to: ${account}`)
       : '';
     const text = tr(
-      `[${plan.title}] N빵 정산\n총 ${won(settlement.total)} · 1인당 ${won(settlement.per_person)}\n\n${lines.join('\n')}${accountLine}`,
+      `[${plan.title}] N빵 정산\n총 ${won(settlement.total)} · 1인당 약 ${won(settlement.per_person)}\n\n${lines.join('\n')}${accountLine}`,
       `[${plan.title}] Bill split\nTotal ${won(settlement.total)} · ${won(settlement.per_person)} each\n\n${lines.join('\n')}${accountLine}`,
     );
     const ok = await copyText(text);
@@ -337,6 +337,14 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
             <span className="h-1 w-1 rounded-full bg-strongline" />
             <span>{tr('지출 {n}건', '{n} expenses', { n: expenses.length })}</span>
           </div>
+          {settlement.total > 0 && members.length > 1 && (
+            <p className="mt-1.5 text-[10px] leading-snug text-ink-faint" data-testid="split-rounding-note">
+              {tr(
+                '1인당은 원 단위로 반올림한 평균이에요 · 송금액과 1~2원, 차등·외화는 조금 더 다를 수 있어요.',
+                'Per-person is the average rounded to the won — transfers can differ by ₩1–2, a little more with custom shares or foreign currency.',
+              )}
+            </p>
+          )}
         </div>
 
         <div className="p-4">

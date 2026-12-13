@@ -133,14 +133,14 @@ async function main() {
 
   // ② 100m 안쪽 거리 문구 — '도보 약 2분' 대신 '걸어서 바로'
   await check('DIST-1 5m·10m 는 "걸어서 바로"', () => {
-    eq(distanceLabel(0.005), '5m · 걸어서 바로', '5m');
-    eq(distanceLabel(0.01), '10m · 걸어서 바로', '10m');
+    eq(distanceLabel(0.005), '직선 약 5m · 걸어서 바로', '5m');
+    eq(distanceLabel(0.01), '직선 약 10m · 걸어서 바로', '10m');
     return '5m/10m';
   });
 
   await check('DIST-2 420m·3.8km 기존 표기는 그대로', () => {
-    eq(distanceLabel(0.42), '420m · 도보 약 6분', '420m');
-    eq(distanceLabel(3.8), '3.8km · 차량 약 13분', '3.8km');
+    eq(distanceLabel(0.42), '직선 약 420m · 걸어서 약 6분', '420m');
+    eq(distanceLabel(3.8), '직선 약 3.8km · 차로 약 13분', '3.8km');
     return '회귀 없음';
   });
 

@@ -10,7 +10,6 @@ import {
   MailPlus,
   MapPin,
   Plus,
-  Settings,
   Sparkles,
   X,
 } from 'lucide-react';
@@ -138,13 +137,11 @@ function PlanCard({
 export function HomeScreen({
   user,
   onOpenPlan,
-  onOpenSettings,
   onNewPlan,
   onOpenAi,
 }: {
   user: AppUser;
   onOpenPlan: (plan: Plan) => void;
-  onOpenSettings: () => void;
   onNewPlan: () => void;
   onOpenAi: () => void;
 }) {
@@ -397,14 +394,6 @@ export function HomeScreen({
               <Crown size={9} strokeWidth={2.6} /> {pro ? t('home.proUsing') : tr('팀 패스', 'Team Pass')}
             </button>
           </div>
-          <button
-            type="button"
-            onClick={onOpenSettings}
-            className="rounded-full p-2 text-ink-soft transition-colors active:bg-[#EBEEF2]"
-            aria-label={t('home.settings')}
-          >
-            <Settings size={20} />
-          </button>
         </div>
       </header>
 

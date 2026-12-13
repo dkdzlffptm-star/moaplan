@@ -211,25 +211,32 @@ export function LoginScreen({ onLogin }: { onLogin: (user: AppUser) => void }) {
               <span className="h-px flex-1 bg-[#E5E8EB]" />
             </div>
 
-            {PROVIDERS.map((p) => (
-              <button
-                key={p.id}
-                type="button"
-                disabled={busy !== null}
-                onClick={() => signIn(p.id)}
-                className={`flex w-full items-center justify-center gap-2 rounded-xl py-3 text-[14px] font-bold transition-transform active:scale-[0.985] disabled:opacity-50 ${p.className}`}
-              >
-                {busy === p.id ? (
-                  <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
-                ) : (
-                  p.icon
-                )}
-                {t(p.labelKey)}
-                {!providerReady(p.id) && (
-                  <span className="rounded bg-black/5 px-1.5 py-0.5 text-[9px] font-bold opacity-70">{t('login.soon')}</span>
-                )}
-              </button>
-            ))}
+            {PROVIDERS.map((p) => {
+              const ready = providerReady(p.id);
+              return (
+                <button
+                  key={p.id}
+                  type="button"
+                  disabled={busy !== null}
+                  onClick={() => signIn(p.id)}
+                  /* 아직 열리지 않은 로그인(카카오·Apple)은 원색 대신 옅은 회색 — 누를 수 있는 버튼처럼 보이지 않게(v23.28). */
+                  className={`flex w-full items-center justify-center gap-2 rounded-xl py-3 text-[14px] font-bold transition-transform active:scale-[0.985] disabled:opacity-50 ${
+                    ready ? p.className : 'border border-[#E8EBEF] bg-[#F5F6F8] text-ink-mute'
+                  }`}
+                  data-provider-ready={ready ? 'true' : 'false'}
+                >
+                  {busy === p.id ? (
+                    <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+                  ) : (
+                    <span className={ready ? '' : 'opacity-40 grayscale'}>{p.icon}</span>
+                  )}
+                  {t(p.labelKey)}
+                  {!ready && (
+                    <span className="rounded bg-white px-1.5 py-0.5 text-[9px] font-bold text-ink-faint ring-1 ring-[#E8EBEF]">{t('login.soon')}</span>
+                  )}
+                </button>
+              );
+            })}
 
             <p className="pt-0.5 text-center text-[10px] leading-relaxed text-ink-faint">
               {dataMode === 'demo' ? t('login.demoNote') : socialReady ? t('login.liveNote') : t('login.liveNoteNoSocial')}

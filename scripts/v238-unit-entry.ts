@@ -540,8 +540,8 @@ async function main() {
   eq(K, '다음 날로 옮기면 경고 해제', isClosedOnDay('2026-12-14', 2, '월'), false);
   eq(K, '날짜가 하루 밀리면 요일도 밀린다', weekdayKo('2026-12-16', 1), '수');
   eq(K, '연중무휴는 경고 없음', isClosedOnDay('2026-12-14', 1, '연중무휴'), false);
-  rec(K, '거리 표기(도보)', distanceLabel(0.32).startsWith('320m') && distanceLabel(0.32).includes('도보'), distanceLabel(0.32));
-  rec(K, '거리 1km 이상(차량)', distanceLabel(2.4).startsWith('2.4km') && distanceLabel(2.4).includes('차량'), distanceLabel(2.4));
+  rec(K, '거리 표기(직선·걸어서)', distanceLabel(0.32).startsWith('직선 약 320m') && distanceLabel(0.32).includes('걸어서'), distanceLabel(0.32));
+  rec(K, '거리 1km 이상(차로)', distanceLabel(2.4).startsWith('직선 약 2.4km') && distanceLabel(2.4).includes('차로'), distanceLabel(2.4));
 
   /* ══ C12 항공편 시간대 연쇄 ═════════════════════════ */
   const L = 'C12 항공편';

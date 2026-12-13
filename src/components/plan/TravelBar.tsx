@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Calculator, Clock, CloudSun, RefreshCw, Settings2 } from 'lucide-react';
 import { Sheet } from '../ui/Sheet';
 import { QuickFxSheet } from './QuickFxSheet';
@@ -58,6 +58,27 @@ export function TravelBar({
   const cityLabel = destinationCityLabel(plan.destination, plan.destination_meta);
   const fx = usePlanRate(plan);
   const [open, setOpen] = useState(false);
+  /** 칩 줄 오른쪽에 아직 볼 칩이 있는가 — 있을 때만 가장자리 흐림을 그린다(v23.28). */
+  const chipRowRef = useRef<HTMLDivElement | null>(null);
+  const [chipFade, setChipFade] = useState(false);
+  const updateChipFade = () => {
+    const el = chipRowRef.current;
+    if (!el) return;
+    setChipFade(el.scrollWidth - el.clientWidth - el.scrollLeft > 4);
+  };
+  useEffect(() => {
+    const el = chipRowRef.current;
+    if (!el) return;
+    updateChipFade();
+    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(updateChipFade) : null;
+    observer?.observe(el);
+    window.addEventListener('resize', updateChipFade);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('resize', updateChipFade);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   /** 1초 환율 계산기 — 환율 칩을 눌러 열린다(설정은 옆 톱니바퀴로 그대로). */
   const [fxOpen, setFxOpen] = useState(false);
   const [currency, setCurrency] = useState(plan.currency || 'JPY');
@@ -178,9 +199,16 @@ export function TravelBar({
 
   return (
     <>
-      {/* 현지 시각 · 날씨 · 환율 · 예보를 한 줄 가로 스크롤 칩으로 모은다 — 타임라인 카드가 첫 화면에 더 들어온다. */}
+      {/* 현지 시각 · 날씨 · 환율 · 예보를 한 줄 가로 스크롤 칩으로 모은다 — 타임라인 카드가 첫 화면에 더 들어온다.
+          v23.28: 오른쪽이 잘린 것처럼 보이지 않게, 더 볼 칩이 있을 때만 가장자리에 흐림(fade)을 준다. */}
       <div className="mx-4 mb-1.5 rounded-2xl bg-white px-2 py-1 shadow-card" data-testid="travelbar">
-        <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto">
+        <div className="relative">
+        <div
+          ref={chipRowRef}
+          onScroll={updateChipFade}
+          className="no-scrollbar flex items-center gap-1.5 overflow-x-auto"
+          data-testid="travelbar-row"
+        >
           {showLocalTime && (
             <span
               className="flex shrink-0 items-center gap-1 rounded-full bg-[#F2F7FF] px-2 py-1 text-[11px] text-ink-soft"
@@ -302,6 +330,14 @@ export function TravelBar({
                   : ''}
             </span>
           ) : null}
+        </div>
+        {chipFade && (
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 right-0 w-7 rounded-r-2xl bg-gradient-to-l from-white via-white/85 to-transparent"
+            data-testid="travelbar-fade"
+          />
+        )}
         </div>
       </div>
 

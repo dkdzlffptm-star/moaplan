@@ -85,19 +85,27 @@ export function dayDistanceKm(_plan: { destination: string }, items: PlanItem[])
   return km;
 }
 
+/**
+ * 두 장소 사이 거리·이동 시간 어림 — **좌표 직선거리**다(실제 도로 거리 아님).
+ * v23.28 — 실측 도보 시간처럼 읽히던 `453m · 도보 약 7분` 을 `직선 약 450m · 걸어서 약 7분` 으로:
+ *   · 앞에 '직선'을 붙이고 100m 이상은 10m 단위로 어림해 정밀 측정처럼 보이지 않게 한다.
+ *   · 이동 시간은 거리×속도 어림이라 '약'을 유지한다.
+ */
 export function distanceLabel(km: number): string {
   const en = getLang() === 'en';
   if (!Number.isFinite(km) || km <= 0) return en ? 'Right next to each other' : '바로 인접';
-  const dist = km < 1 ? `${Math.round(km * 1000)}m` : `${km.toFixed(1)}km`;
-  // 100m 안쪽에 '도보 약 2분'을 붙이면 숫자가 우스워진다 — 걸어서 바로 닿는 거리로 적는다(v23.23).
-  if (km < 0.12) return en ? `${dist} · a short walk` : `${dist} · 걸어서 바로`;
-  if (km < 1.5) return en ? `${dist} · ~${Math.max(2, Math.round(km * 15))} min walk` : `${dist} · 도보 약 ${Math.max(2, Math.round(km * 15))}분`;
-  if (km < 8) return en ? `${dist} · ~${Math.max(5, Math.round(km * 3.5))} min drive` : `${dist} · 차량 약 ${Math.max(5, Math.round(km * 3.5))}분`;
+  const meters = km * 1000;
+  const dist = km < 1 ? `${meters < 100 ? Math.round(meters) : Math.round(meters / 10) * 10}m` : `${km.toFixed(1)}km`;
+  const straight = en ? `Straight ~${dist}` : `직선 약 ${dist}`;
+  // 100m 안쪽에 '도보 2분'을 붙이면 숫자가 우스워진다 — 걸어서 바로 닿는 거리로 적는다(v23.23).
+  if (km < 0.12) return en ? `${straight} · a short walk` : `${straight} · 걸어서 바로`;
+  if (km < 1.5) return en ? `${straight} · ~${Math.max(2, Math.round(km * 15))} min walk` : `${straight} · 걸어서 약 ${Math.max(2, Math.round(km * 15))}분`;
+  if (km < 8) return en ? `${straight} · ~${Math.max(5, Math.round(km * 3.5))} min drive` : `${straight} · 차로 약 ${Math.max(5, Math.round(km * 3.5))}분`;
   // 30km 안쪽은 도시 안 이동 — 대중교통 분으로 어림한다.
-  if (km < 30) return en ? `${dist} · ~${Math.max(10, Math.round(km * 2.5))} min transit` : `${dist} · 대중교통 약 ${Math.max(10, Math.round(km * 2.5))}분`;
+  if (km < 30) return en ? `${straight} · ~${Math.max(10, Math.round(km * 2.5))} min transit` : `${straight} · 대중교통 약 ${Math.max(10, Math.round(km * 2.5))}분`;
   // 100km 넘는 구간에 '대중교통 3,400분' 같은 숫자를 붙이면 앱을 믿지 않게 된다 — 장거리로만 알린다.
-  if (km >= 100) return en ? `${dist} · long-distance` : `${dist} · 장거리 이동`;
-  return en ? `${dist} · ~${Math.max(20, Math.round(km * 1.5))} min drive` : `${dist} · 차량 약 ${Math.max(20, Math.round(km * 1.5))}분`;
+  if (km >= 100) return en ? `${straight} · long-distance` : `${straight} · 장거리 이동`;
+  return en ? `${straight} · ~${Math.max(20, Math.round(km * 1.5))} min drive` : `${straight} · 차로 약 ${Math.max(20, Math.round(km * 1.5))}분`;
 }
 
 /**

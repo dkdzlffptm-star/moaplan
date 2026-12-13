@@ -874,13 +874,13 @@ export function TimelineTab({
                                   )}
                                   target="_blank"
                                   rel="noreferrer"
-                                  className="inline-flex min-h-[24px] items-center gap-0.5 rounded-full border border-brand-200 bg-white px-1.5 py-0.5 font-bold text-brand"
+                                  className="inline-flex min-h-[32px] min-w-[32px] items-center justify-center gap-0.5 rounded-full border border-brand-200 bg-white px-2 py-0.5 font-bold text-brand"
                                   data-testid="route-go"
                                   aria-label={tr(`${item.title}에서 ${next.title}로 길찾기`, `Directions from ${item.title} to ${next.title}`)}
                                 >
                                   {/* 카드의 '길 찾기'와 같은 글자를 두 번 쓰지 않는다 — 구간 줄은 아이콘·화살표만.
-                                      누르는 기능(앞뒤 좌표로 길안내)은 그대로다(v23.25). */}
-                                  <Compass size={10} />
+                                      누르는 기능(앞뒤 좌표로 길안내)은 그대로다(v23.25). 터치 높이는 32px(v23.28). */}
+                                  <Compass size={12} />
                                   <span aria-hidden="true" className="leading-none">›</span>
                                 </a>
                               </>

@@ -41,10 +41,10 @@ const store = new Map<string, string>();
 
 function main() {
   // VER-1 — 버전 한 곳(화면·백업·SW·package.json) 일치
-  check('VER-1 버전 0.8.27 (v23.27) 일치', () => {
+  check('VER-1 버전 0.8.28 (v23.28) 일치', () => {
     const pkg = JSON.parse(read('package.json')) as { version: string };
     ok(pkg.version === APP_VERSION, `package.json ${pkg.version} ≠ ${APP_VERSION}`);
-    ok(APP_VERSION === '0.8.27' && BUILD_TAG === 'v23.27', APP_VERSION_LABEL);
+    ok(APP_VERSION === '0.8.28' && BUILD_TAG === 'v23.28', APP_VERSION_LABEL);
     const sw = read('public/sw.js');
     ok(sw.includes(`'${SW_CACHE_VERSION}'`), `sw.js 캐시 이름 != ${SW_CACHE_VERSION}`);
     return `${APP_VERSION_LABEL} · ${SW_CACHE_VERSION}`;
@@ -169,12 +169,12 @@ function main() {
     ok(pro.includes('팀 패스') && pro.includes('3,900원'), '팀 패스 가격 없음');
     ok(pro.includes('일정 1건') && pro.includes('최대 10명'), '일정 단위·10명 조건 없음');
     ok(!pro.includes('4,900'), '4,900원 문구가 남음');
-    ok(pro.includes('계정당 2회') && pro.includes('일정당 3장'), '무료 한도 표기 없음');
+    ok(pro.includes('기기당 2회') && pro.includes('기기당 3장'), '무료 한도 표기 없음');
     const all = ['src/components/SettingsScreen.tsx', 'src/components/plan/OfflinePackSheet.tsx', 'src/components/plan/OfflinePackView.tsx']
       .map(read)
       .join('\n');
     ok(!all.includes('4,900'), '다른 화면에 4,900원이 남음');
-    return '3,900원/일정 1건·30일·10명 · AI 2회/영수증 3장';
+    return '3,900원/일정 1건·30일·10명 · AI 2회/영수증 3장(기기당)';
   });
 
   // LIMIT-1 — 무료 한도 카운터

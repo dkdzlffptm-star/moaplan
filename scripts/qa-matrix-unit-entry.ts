@@ -278,7 +278,7 @@ check('TL-14', () => {
   ];
   const km = dayDistanceKm({ destination: '서울' }, items);
   near(km, 1.11, 0.1, '1.1km');
-  assert(distanceLabel(km).includes('도보'), distanceLabel(km));
+  assert(distanceLabel(km).includes('걸어서'), distanceLabel(km));
   assert(distanceLabel(0.3).includes('m'), distanceLabel(0.3));
   assert(distanceLabel(150).includes('장거리'), distanceLabel(150));
   assert(distanceLabel(0).includes('인접'), distanceLabel(0));

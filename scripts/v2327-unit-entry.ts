@@ -1,5 +1,5 @@
 /**
- * v23.27 단위 검증 — 이번 회차에 고친 것(검색 주소 말줄임·지도·공유 화면 터치 영역·인쇄 요일 중복)의 계약을 고정한다.
+ * v23.28 단위 검증 — 이번 회차에 고친 것(검색 주소 말줄임·지도·공유 화면 터치 영역·인쇄 요일 중복)의 계약을 고정한다.
  *
  *   npm run verify:v2327:unit
  */
@@ -25,10 +25,10 @@ const read = (file: string) => readFileSync(file, 'utf8');
 
 function main() {
   // VER-1 — 버전 한 곳(화면·백업·SW·package.json) 일치
-  check('VER-1 버전 0.8.27 (v23.27) 일치', () => {
+  check('VER-1 버전 0.8.28 (v23.28) 일치', () => {
     const pkg = JSON.parse(read('package.json')) as { version: string };
     ok(pkg.version === APP_VERSION, `package.json ${pkg.version} ≠ ${APP_VERSION}`);
-    ok(APP_VERSION === '0.8.27' && BUILD_TAG === 'v23.27', APP_VERSION_LABEL);
+    ok(APP_VERSION === '0.8.28' && BUILD_TAG === 'v23.28', APP_VERSION_LABEL);
     ok(read('public/sw.js').includes(`'${SW_CACHE_VERSION}'`), `sw.js 캐시 이름 != ${SW_CACHE_VERSION}`);
     return `${APP_VERSION_LABEL} · ${SW_CACHE_VERSION}`;
   });
@@ -96,7 +96,7 @@ function main() {
 
   const failed = results.filter((r) => !r.ok).length;
   writeFileSync('qa-results/v2327-unit.json', JSON.stringify({ version: APP_VERSION_LABEL, passed: results.length - failed, failed, results }, null, 1));
-  console.log(`\n==== v23.27 단위 ${results.length - failed}/${results.length} ====`);
+  console.log(`\n==== v23.28 단위 ${results.length - failed}/${results.length} ====`);
   if (failed) process.exit(1);
 }
 

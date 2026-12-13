@@ -753,7 +753,7 @@ async function main() {
   eq(K, '같은 좌표 거리 0', haversineKm(37.5, 127, 37.5, 127), 0);
   eq(K, '거리 0 표기', distanceLabel(0), '바로 인접');
   noNaN(K, 'NaN 거리 표기', distanceLabel(Number.NaN));
-  eq(K, '1km 미만 표기', distanceLabel(0.42), '420m · 도보 약 6분');
+  eq(K, '1km 미만 표기', distanceLabel(0.42), '직선 약 420m · 걸어서 약 6분');
   eq(K, '연말 요일 계산', weekdayKo('2026-12-31', 1), '목');
   eq(K, '새해 요일 계산', weekdayKo('2026-12-31', 2), '금');
   eq(K, '연중무휴는 휴무 아님', isClosedOnDay('2026-12-31', 1, '연중무휴'), false);

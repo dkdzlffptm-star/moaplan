@@ -125,6 +125,13 @@ function safeName(value: string): string {
   return value.replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60) || 'moaplan';
 }
 
+/** 보관함·앨범용 정렬 — 올린 순서가 아니라 Day → 올린 시각 순(여행 흐름). 원본 배열은 건드리지 않는다. */
+export function sortPhotosForArchive(photos: PlanPhoto[]): PlanPhoto[] {
+  return [...photos].sort(
+    (a, b) => (a.day_index || 1) - (b.day_index || 1) || String(a.created_at ?? '').localeCompare(String(b.created_at ?? '')),
+  );
+}
+
 export function downloadAlbumZip(plan: Plan, photos: PlanPhoto[]): void {
   const entries: ZipEntry[] = photos.map((photo, idx) => ({
     name: `photos/${String(idx + 1).padStart(2, '0')}-${safeName(photo.place_name)}.${extOf(photo.data_url)}`,
@@ -140,10 +147,31 @@ export function downloadAlbumZip(plan: Plan, photos: PlanPhoto[]): void {
   ];
   entries.push({ name: 'captions.txt', bytes: new TextEncoder().encode(lines.join('\n')) });
   const blob = makeZip(entries);
+  const filename = `${safeName(plan.title)}-포토북.zip`;
+  /* iOS Safari 는 blob: 링크의 download 속성을 무시하고 빈 화면으로 가는 경우가 있어,
+     파일 공유가 가능한 기기에서는 공유 시트(파일 저장/보내기)로 먼저 넘긴다(v23.28). */
+  try {
+    const nav = navigator as Navigator & { canShare?: (data: { files?: File[] }) => boolean; share?: (data: { files?: File[]; title?: string }) => Promise<void> };
+    const ios = /iPad|iPhone|iPod/.test(nav.userAgent) || (nav.platform === 'MacIntel' && nav.maxTouchPoints > 1);
+    if (ios && typeof File !== 'undefined' && typeof nav.share === 'function') {
+      const file = new File([blob], filename, { type: 'application/zip' });
+      if (nav.canShare?.({ files: [file] })) {
+        void nav.share({ files: [file], title: filename }).catch(() => saveBlob(blob, filename));
+        return;
+      }
+    }
+  } catch {
+    /* 공유 판별 실패 → 아래 내려받기로 */
+  }
+  saveBlob(blob, filename);
+}
+
+/** blob 을 파일로 저장(앵커 클릭) — iOS 공유 실패 시의 폴백과 일반 내려받기가 같이 쓴다. */
+function saveBlob(blob: Blob, filename: string): void {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `${safeName(plan.title)}-포토북.zip`;
+  a.download = filename;
   document.body.appendChild(a);
   a.click();
   a.remove();

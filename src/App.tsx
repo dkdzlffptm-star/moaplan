@@ -176,7 +176,6 @@ export default function App() {
           key={refreshKey}
           user={user}
           onOpenPlan={(plan) => navigate(`/plan/${plan.id}`)}
-          onOpenSettings={() => navigate('/me')}
           onNewPlan={() => setNewPlanOpen(true)}
           onOpenAi={() => setAiOpen(true)}
         />

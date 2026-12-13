@@ -182,7 +182,7 @@ try {
   const passBody = await page.locator('body').innerText();
   record(
     '16 팀 패스 3,900원·일정 1건·10명·무료 한도',
-    /팀 패스/.test(passBody) && /3,900원/.test(passBody) && /일정 1건/.test(passBody) && /10명/.test(passBody) && /계정당 2회/.test(passBody) && /일정당 3장/.test(passBody) && !/4,900/.test(passBody),
+    /팀 패스/.test(passBody) && /3,900원/.test(passBody) && /일정 1건/.test(passBody) && /10명/.test(passBody) && /기기당 2회/.test(passBody) && /기기당 3장/.test(passBody) && !/4,900/.test(passBody),
   );
   await shot('09-team-pass');
 

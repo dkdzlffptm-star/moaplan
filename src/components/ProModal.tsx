@@ -21,7 +21,7 @@ interface PlanOption {
 // 팀 패스 혜택은 '여행 당일 실행·정산'에 필요한 것만 적는다(v23.25).
 const PASS_FEATURES: { ko: string; en: string }[] = [
   { ko: 'AI 10초 코스 무제한 — 일정을 통째로 다시 짜도 횟수 제한 없음', en: 'Unlimited AI courses — rebuild the plan as often as you like' },
-  { ko: '영수증 AI 스캔 무제한 — 일정당 3장 한도 없이', en: 'Unlimited receipt scans — no 3-per-plan cap' },
+  { ko: '영수증 AI 스캔 무제한 — 기기당 3장 한도 없이', en: 'Unlimited receipt scans — no 3-per-device cap' },
   { ko: '카톡 복사용 송금 요약표 · 다통화 정산 리포트(CSV · PDF/인쇄)', en: 'KakaoTalk-ready transfer summary · multi-currency report (CSV, PDF, print)' },
   { ko: '오프라인 팩 — 비행기·지하철에서도 일정·숙소 비번·동선 열람', en: 'Offline pack — plans, lodging passwords and routes even offline' },
 ];
@@ -52,10 +52,8 @@ const COMPARE: {
   free: { ko: string; en: string };
   pro: { ko: string; en: string };
 }[] = [
-  { label: { ko: '일정·공동편집·지도·도착 현황', en: 'Plans, co-editing, maps, live status' }, free: { ko: '무제한', en: 'Unlimited' }, pro: { ko: '무제한', en: 'Unlimited' } },
-  { label: { ko: '수동 N빵 정산', en: 'Manual bill splitting' }, free: { ko: '무제한', en: 'Unlimited' }, pro: { ko: '무제한', en: 'Unlimited' } },
-  { label: { ko: 'AI 10초 코스', en: 'AI course' }, free: { ko: '계정당 2회 (베타: 기기 기준)', en: '2 per account (per device in beta)' }, pro: { ko: '무제한', en: 'Unlimited' } },
-  { label: { ko: '영수증 AI 스캔', en: 'Receipt scan' }, free: { ko: '일정당 3장 (베타: 기기 기준)', en: '3 per plan (per device in beta)' }, pro: { ko: '무제한', en: 'Unlimited' } },
+  { label: { ko: 'AI 10초 코스', en: 'AI course' }, free: { ko: '기기당 2회', en: '2 per device' }, pro: { ko: '무제한', en: 'Unlimited' } },
+  { label: { ko: '영수증 AI 스캔', en: 'Receipt scan' }, free: { ko: '기기당 3장', en: '3 per device' }, pro: { ko: '무제한', en: 'Unlimited' } },
   { label: { ko: '카톡용 송금 요약표 · 정산 리포트', en: 'Transfer summary · settlement report' }, free: { ko: '미리보기', en: 'Preview' }, pro: { ko: 'CSV · PDF · 복사', en: 'CSV · PDF · copy' } },
   { label: { ko: '오프라인 팩', en: 'Offline pack' }, free: { ko: '미리보기', en: 'Preview' }, pro: { ko: '저장 · 열람', en: 'Save · view' } },
 ];
@@ -87,8 +85,8 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
           </h2>
           <p className="mt-1.5 text-[12.5px] leading-relaxed text-ink-mute">
             {tr(
-              '일정·공동편집·지도·도착 현황·수동 N빵은 계속 무제한 무료예요. AI 10초 코스(2회)와 영수증 스캔(3장)만 무료 한도가 있고, 팀 패스는 그 한도를 없애고 정산 리포트·오프라인 팩을 더해요. 베타에서는 두 한도를 이 기기에서만 세요.',
-              'Plans, co-editing, maps, live status and manual splitting stay free and unlimited. AI courses (2) and receipt scans (3) have free caps; Team Pass removes them and adds reports and the offline pack. In the beta both caps are counted on this device.',
+              '일정·공동편집·지도·수동 N빵은 계속 무료예요. 팀 패스는 AI 코스·영수증 스캔의 무료 한도를 없애고 정산 리포트·오프라인 팩을 더해요.',
+              'Plans, co-editing, maps and manual splitting stay free. Team Pass lifts the AI course and receipt scan caps and adds reports and the offline pack.',
             )}
           </p>
         </div>
@@ -163,9 +161,6 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
                       {active && <Check size={12} strokeWidth={3} />}
                     </span>
                     <span className="text-[15px] font-bold text-ink">{tr(opt.name.ko, opt.name.en)}</span>
-                    {opt.highlight && (
-                      <span className="rounded-md bg-[#FFF3D6] px-1.5 py-0.5 text-[10px] font-bold text-[#B3760A]">{tr('추천', 'Best')}</span>
-                    )}
                   </div>
                   <div className="text-right">
                     <div className="text-[15px] font-extrabold text-ink">{tr(opt.price.ko, opt.price.en)}</div>
@@ -192,6 +187,12 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
       )}
 
       <section className="mt-3 overflow-hidden rounded-2xl border border-[#EEF1F5]">
+        <p className="border-b border-[#EEF1F5] bg-white px-3 py-2 text-[10.5px] leading-relaxed text-ink-mute" data-testid="pro-free-note">
+          {tr(
+            '일정 · 공동편집 · 지도 · 도착 현황 · 수동 N빵은 무료로 무제한이에요. 아래는 팀 패스에서 달라지는 것만 모았어요.',
+            'Plans, co-editing, maps, live status and manual splitting are free and unlimited. Below only what Team Pass changes.',
+          )}
+        </p>
         <div className="grid grid-cols-[1.25fr_1fr_1fr] bg-[#F7F8FA] px-3 py-2 text-[10.5px] font-bold text-ink-mute">
           <span>{tr('혜택', 'Benefit')}</span>
           <span className="text-center">{tr('무료', 'Free')}</span>
@@ -216,7 +217,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
         <p>· {tr('총무 1명이 결제하면 그 일정의 일행 최대 10명이 모두 해제돼요.', 'One treasurer pays and up to 10 people on that plan are all unlocked.')}</p>
         <p>· {tr('베타에서는 지금 쓰는 기기에서 켜져요. 정식 결제가 붙으면 일정 단위로 일행 전체에 적용됩니다.', 'In the beta the pass turns on for this device; once billing ships it applies to the whole plan.')}</p>
         <p>· {tr('표시 가격은 정식 출시 예정가이며 VAT가 포함된 금액이에요.', 'Prices are the planned launch prices with VAT included.')}</p>
-        <p>· {tr('결제·해지·환불은 Google Play에서 처리되며, 청약철회는 결제 후 7일 이내에 요청할 수 있어요.', 'Payment, cancellation and refunds are handled by Google Play; you can withdraw within 7 days of purchase.')}</p>
+        <p>· {tr('정식 출시 후 결제·해지·환불은 Google Play에서 처리되고, 청약철회는 결제 후 7일 이내에 요청할 수 있어요.', 'Once billing ships, payment, cancellation and refunds run through Google Play; you can withdraw within 7 days of purchase.')}</p>
         <p>· {tr('패스가 끝나도 이미 저장한 오프라인 팩은 계속 열려요. 새로 저장·내보내기만 패스가 필요해요.', 'Saved offline packs keep opening after the pass ends; only new saves and exports need a pass.')}</p>
         <p>· {tr('지금은 베타 버전이라 버튼을 눌러도 실제 결제 없이 30일 패스가 켜져요(정식 출시 후 Google Play 결제).', 'This is the beta: the button turns on a 30-day pass with no payment (Google Play billing at launch).')}</p>
         <p>· {tr('패스는 계정에도 저장돼, 기기를 바꾸거나 앱을 다시 설치해도 \'구매 복원\'으로 되살릴 수 있어요.', 'The pass is saved on your account, so “Restore purchase” brings it back on a new device.')}</p>
@@ -251,7 +252,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
             {tr('팀 패스 30일 켜기 (베타 · 결제 없음)', 'Start 30-day Team Pass (beta, no charge)')}
           </button>
         )}
-        <div className="mt-2 flex items-center justify-between gap-2">
+        <div className="mt-2 flex items-center justify-center gap-2">
           <button
             type="button"
             onClick={async () => {
@@ -273,14 +274,6 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
           >
             <RefreshCw size={11} /> {tr('구매 복원', 'Restore purchase')}
           </button>
-          <a
-            href="https://play.google.com/store/account/subscriptions"
-            target="_blank"
-            rel="noreferrer"
-            className="text-[11px] font-semibold text-ink-mute underline underline-offset-2"
-          >
-            {tr('Google Play 구독 관리', 'Manage on Google Play')}
-          </a>
         </div>
       </div>
 
