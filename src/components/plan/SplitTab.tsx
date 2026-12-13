@@ -13,7 +13,7 @@ import { ReceiptScanSheet, type ReceiptScanPrefill } from './ReceiptScanSheet';
 import { CurrencyConvertCard } from './CurrencyConvertCard';
 import { SettlementReportSheet } from './SettlementReportSheet';
 import { usePro } from '../../lib/pro';
-import { copyText, won, wonCompact } from '../../lib/format';
+import { copyText, isAutoGuestName, memberDisplayNames, won, wonCompact } from '../../lib/format';
 import { useTranslate } from '../../lib/i18n';
 import type { Expense, Member, Plan } from '../../types';
 
@@ -102,6 +102,12 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
   }, [load]);
 
   const settlement = useMemo(() => settleExpenses(expenses, members), [expenses, members]);
+  /**
+   * 화면에 쓸 참여자 이름 — 이름을 정하지 않은 게스트의 `게스트8983` 대신 `이름 미정`(v23.29).
+   * 데이터(지출·송금 기록)의 이름은 그대로 두고 보여 줄 때만 다듬는다.
+   */
+  const names = useMemo(() => memberDisplayNames(members), [members]);
+  const nm = (m?: { id: string; name: string } | null) => (m ? names[m.id] ?? m.name : '');
   /** 리포트에 담기는 통화 종류 — 원화 포함 */
   const reportCurrencyCount = useMemo(() => {
     const set = new Set<string>();
@@ -131,7 +137,8 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
   const pendingTransfers = settlement.transfers.filter((t) => !settledState(t).done);
   const doneCount = settlement.transfers.length - pendingTransfers.length;
   const pendingAmount = pendingTransfers.reduce((sum, t) => sum + t.amount, 0);
-  const pendingPayers = [...new Set(pendingTransfers.map((t) => t.from_name))];
+  const transferName = (id: string, fallback: string) => names[id] ?? fallback;
+  const pendingPayers = [...new Set(pendingTransfers.map((t) => transferName(t.from_id, t.from_name)))];
   const unsettledMembers = members.filter((m) => Math.abs(settlement.balance[m.id] ?? 0) > 0.5);
   const shownTransfers = pendingOnly ? pendingTransfers : settlement.transfers;
 
@@ -150,7 +157,9 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
       toast.show(tr('미정산이 없어요 🎉', 'Nothing pending 🎉'));
       return;
     }
-    const lines = pendingTransfers.map((t) => `· ${t.from_name} → ${t.to_name} ${won(t.amount)}`);
+    const lines = pendingTransfers.map(
+      (t) => `· ${transferName(t.from_id, t.from_name)} → ${transferName(t.to_id, t.to_name)} ${won(t.amount)}`,
+    );
     const text = tr(
       `[${plan.title}] 미정산 ${pendingTransfers.length}건 · ${won(pendingAmount)}\n${lines.join('\n')}`,
       `[${plan.title}] ${pendingTransfers.length} pending · ${won(pendingAmount)}\n${lines.join('\n')}`,
@@ -194,7 +203,9 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
       toast.show(tr('정산할 금액이 없어요.', 'Nothing to settle.'));
       return;
     }
-    const lines = settlement.transfers.map((t) => `· ${t.from_name} → ${t.to_name} ${won(t.amount)}`);
+    const lines = settlement.transfers.map(
+      (t) => `· ${transferName(t.from_id, t.from_name)} → ${transferName(t.to_id, t.to_name)} ${won(t.amount)}`,
+    );
     // 복사문은 지금 보고 있는 언어로 만든다(한국어/English 템플릿 분리).
     const accountLine = account
       ? tr(`\n\n보낼 곳: ${account}`, `\n\nSend to: ${account}`)
@@ -419,9 +430,9 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
                       const balance = settlement.balance[m.id] ?? 0;
                       return (
                         <div key={m.id} className="flex items-center gap-1.5 py-1.5 text-[11px]" data-testid="split-balance-row">
-                          <Avatar name={m.name} size={20} index={colorIndex(m.id)} />
+                          <Avatar name={nm(m)} size={20} index={colorIndex(m.id)} />
                           <div className="min-w-0 flex-1">
-                            <p className="truncate text-[11.5px] font-semibold text-ink">{m.name}</p>
+                            <p className="truncate text-[11.5px] font-semibold text-ink">{nm(m)}</p>
                             <p className="truncate whitespace-nowrap text-[9.5px] text-ink-faint">
                               {tr('냄', 'paid')} {wonCompact(settlement.paid[m.id] ?? 0)} · {tr('부담', 'share')} {wonCompact(settlement.share[m.id] ?? 0)}
                             </p>
@@ -498,11 +509,11 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
                 return (
                   <div key={key} className={`py-2.5 ${done ? 'opacity-60' : ''}`}>
                   <div className="flex items-center gap-1.5">
-                    <Avatar name={t.from_name} index={colorIndex(t.from_id)} size={20} />
-                    <span className="max-w-[90px] truncate whitespace-nowrap text-[12.5px] font-semibold text-ink">{t.from_name}</span>
+                    <Avatar name={transferName(t.from_id, t.from_name)} index={colorIndex(t.from_id)} size={20} />
+                    <span className="max-w-[90px] truncate whitespace-nowrap text-[12.5px] font-semibold text-ink">{transferName(t.from_id, t.from_name)}</span>
                     <ArrowRight size={12} className="shrink-0 text-ink-faint" />
-                    <Avatar name={t.to_name} index={colorIndex(t.to_id)} size={20} />
-                    <span className="max-w-[90px] truncate whitespace-nowrap text-[12.5px] font-semibold text-ink">{t.to_name}</span>
+                    <Avatar name={transferName(t.to_id, t.to_name)} index={colorIndex(t.to_id)} size={20} />
+                    <span className="max-w-[90px] truncate whitespace-nowrap text-[12.5px] font-semibold text-ink">{transferName(t.to_id, t.to_name)}</span>
                     <span className="ml-auto shrink-0 whitespace-nowrap text-[12.5px] font-extrabold text-brand">{won(t.amount)}</span>
                     <button
                       type="button"
@@ -539,11 +550,11 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
                   setMemberConfirmRemove(false);
                 }}
                 className="inline-flex items-center gap-1.5 rounded-full bg-[#F7F8FA] py-1 pl-2 pr-2.5 text-[11.5px] font-medium text-ink-soft active:bg-[#E9EDF2]"
-                aria-label={tr(`${m.name} 참여자 수정`, `Edit ${m.name}`)}
+                aria-label={tr(`${nm(m)} 참여자 수정`, `Edit ${nm(m)}`)}
                 data-testid="split-member-chip"
               >
                 <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: avatarColor(idx) }} />
-                {m.name}
+                {nm(m)}
                 {m.is_me && m.name !== '나' && <span className="text-[10px] font-bold text-brand">{tr('나', 'me')}</span>}
                 <Pencil size={9} className="text-ink-faint" />
               </button>
@@ -562,6 +573,14 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
               <UserPlus size={11} /> {tr('추가', 'Add')}
             </button>
           </div>
+          {members.some((m) => isAutoGuestName(m.name)) && (
+            <p className="mt-1.5 text-[10.5px] leading-relaxed text-ink-faint" data-testid="split-unnamed-hint">
+              {tr(
+                '이름을 정하지 않은 동행은 \'이름 미정\'으로 보여요. 이름을 눌러 바꾸면 정산·지출 기록에 함께 반영돼요.',
+                'People who haven\'t set a name show as “Unnamed” — tap a name to change it everywhere.',
+              )}
+            </p>
+          )}
         </div>
       </div>
 
@@ -653,12 +672,12 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
           const payer = members.find((m) => m.id === exp.payer_id);
           return (
             <div key={exp.id} className="flex items-center gap-2.5 rounded-2xl bg-white px-3.5 py-3 shadow-card" data-testid="expense-row">
-              <Avatar name={payer?.name ?? '?'} size={30} index={payer ? colorIndex(payer.id) : 0} />
+              <Avatar name={payer ? nm(payer) : '?'} size={30} index={payer ? colorIndex(payer.id) : 0} />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-[13.5px] font-semibold text-ink">{exp.title}</p>
                 <p className="mt-0.5 flex items-center gap-1 text-[11px] text-ink-mute">
                   <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: EXPENSE_CATEGORY_META[(exp.category ?? 'etc') as keyof typeof EXPENSE_CATEGORY_META].dot }} />
-                  {EXPENSE_CATEGORY_META[(exp.category ?? 'etc') as keyof typeof EXPENSE_CATEGORY_META].label} · {tr('{n} 결제', 'paid by {n}', { n: payer?.name ?? tr('알 수 없음', 'Unknown') })} ·{' '}
+                  {EXPENSE_CATEGORY_META[(exp.category ?? 'etc') as keyof typeof EXPENSE_CATEGORY_META].label} · {tr('{n} 결제', 'paid by {n}', { n: payer ? nm(payer) : tr('알 수 없음', 'Unknown') })} ·{' '}
                   {exp.split_mode === 'exact'
                     ? tr('직접 분담', 'Custom shares')
                     : tr('{n}명이 나눠서', 'split by {n}', { n: exp.participant_ids.length })}
@@ -951,6 +970,9 @@ function AddExpenseSheet({
   const [mode, setMode] = useState<'equal' | 'exact'>('equal');
   const [exact, setExact] = useState<Record<string, string>>({});
   const tr = useTranslate();
+  /** 결제자·참여자 선택에도 화면과 같은 이름을 쓴다(자동 이름 → '이름 미정', v23.29). */
+  const names = useMemo(() => memberDisplayNames(members), [members]);
+  const nm = (m?: Member | null) => (m ? names[m.id] ?? m.name : '');
 
   useEffect(() => {
     if (!open) return;
@@ -1241,7 +1263,7 @@ function AddExpenseSheet({
           <select id="exp-payer" className="input" value={payerId} onChange={(e) => setPayerId(e.target.value)}>
             {members.map((m) => (
               <option key={m.id} value={m.id}>
-                {m.name}
+                {nm(m)}
                 {m.is_me ? tr(' (나)', ' (me)') : ''}
               </option>
             ))}
@@ -1261,8 +1283,8 @@ function AddExpenseSheet({
                     active ? 'bg-brand text-white' : 'bg-[#F2F4F6] text-ink-mute'
                   }`}
                 >
-                  <Avatar name={m.name} size={18} index={idx} />
-                  {m.name}
+                  <Avatar name={nm(m)} size={18} index={idx} />
+                  {nm(m)}
                   {active && <Check size={12} strokeWidth={3} />}
                 </button>
               );
@@ -1301,7 +1323,7 @@ function AddExpenseSheet({
                 const m = members.find((mm) => mm.id === id);
                 return (
                   <div key={id} className="flex items-center gap-2">
-                    <span className="min-w-0 flex-1 truncate text-[12.5px] font-semibold text-ink-soft">{m?.name ?? id}</span>
+                    <span className="min-w-0 flex-1 truncate text-[12.5px] font-semibold text-ink-soft">{m ? nm(m) : id}</span>
                     <input
                       className="input w-[110px] px-2 py-2 text-right text-[13px]"
                       inputMode="numeric"
@@ -1310,7 +1332,7 @@ function AddExpenseSheet({
                       onChange={(e) =>
                         setExact((prev) => ({ ...prev, [id]: e.target.value.replace(/[^0-9]/g, '') }))
                       }
-                      aria-label={tr(`${m?.name ?? id} 부담액`, `Share for ${m?.name ?? id}`)}
+                      aria-label={tr(`${m ? nm(m) : id} 부담액`, `Share for ${m ? nm(m) : id}`)}
                     />
                     <span className="text-[11px] text-ink-faint">{tr('원', 'KRW')}</span>
                   </div>

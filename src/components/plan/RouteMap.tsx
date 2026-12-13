@@ -149,7 +149,8 @@ export function RouteMap({
               aria-label={trText('지도에서 장소 고르기', 'Pick a place on the map')}
             >
               <Plus size={13} strokeWidth={2.5} className="shrink-0" />
-              {trText('지도 추가', 'Add on map')}
+              {/* '무엇을' 추가하는지 드러나게 — 지도에서 장소를 고른다(v23.29). */}
+              {trText('지도에서 추가', 'Add on map')}
             </button>
           )}
           <button

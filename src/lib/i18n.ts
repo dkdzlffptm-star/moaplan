@@ -303,7 +303,7 @@ const MESSAGES: Record<string, { ko: string; en: string }> = {
   'me.currentPlan': { ko: '현재 이용권', en: 'Current plan' },
   'me.free': { ko: '무료', en: 'Free' },
   'me.proBeta': { ko: '팀 패스 (베타 체험)', en: 'Team Pass (beta trial)' },
-  'me.restore': { ko: '구매 복원', en: 'Restore purchase' },
+  'me.restore': { ko: '패스 복원', en: 'Restore pass' },
   'me.backup': { ko: '일정 백업 파일 저장 (JSON)', en: 'Save a backup file (JSON)' },
   'me.restoreFile': { ko: '백업 파일에서 복원', en: 'Restore from a backup file' },
   'me.restored': { ko: '{n}개 항목을 복원했어요. 화면을 새로 고칩니다.', en: 'Restored {n} items. Reloading now.' },

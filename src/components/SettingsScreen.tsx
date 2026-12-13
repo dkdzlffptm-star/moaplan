@@ -634,8 +634,8 @@ export function SettingsScreen({
             onClick={() =>
               toast.show(
                 dataMode === 'demo'
-                  ? '데모에서는 복원할 결제 내역이 없어요. 정식 출시 후 Google Play 구매 복원을 지원합니다.'
-                  : 'Google Play 계정의 구매 내역을 확인해 복원합니다.',
+                  ? '지금은 결제가 없어 복원할 구매 내역이 없어요. 정식 출시 후 스토어 구매 복원을 지원합니다.'
+                  : '계정에 저장된 팀 패스를 이 기기로 복원합니다.',
               )
             }
           />

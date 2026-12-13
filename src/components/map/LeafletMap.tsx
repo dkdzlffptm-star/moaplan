@@ -319,7 +319,14 @@ export function LeafletMap({
       applyingRef.current = true;
       if (points.length >= 2) {
         const bounds = L.latLngBounds(points);
-        map.fitBounds(bounds.pad(0.18), { maxZoom: 16, animate: false });
+        // 픽셀 여백으로 맞춘다 — 비율(0.18)만 주면 지도가 낮을 때(226px) 1번 핀 머리가 위/아래에서 잘렸다(v23.29).
+        // 핀은 아래 중심이 기준이라 위로 약 30px 솟는다 → 위 36px, 아래 48px, 좌우 28px.
+        map.fitBounds(bounds, {
+          maxZoom: 16,
+          animate: false,
+          paddingTopLeft: [28, 36],
+          paddingBottomRight: [28, 48],
+        });
       } else if (points.length === 1) {
         map.setView(points[0], 15, { animate: false });
       }

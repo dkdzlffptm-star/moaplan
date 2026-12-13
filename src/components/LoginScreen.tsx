@@ -70,7 +70,7 @@ function KakaoIcon() {
 
 function AppleIcon() {
   return (
-    <svg width="19" height="19" viewBox="0 0 24 24" fill="#fff" aria-hidden="true">
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
       <path d="M16.36 12.75c.02 2.44 2.14 3.25 2.17 3.27-.02.06-.34 1.16-1.12 2.29-.68 1-1.38 1.99-2.49 2.01-1.09.02-1.44-.64-2.68-.64-1.25 0-1.63.62-2.66.66-1.07.04-1.89-1.08-2.57-2.07-1.39-2.02-2.46-5.71-1.03-8.2.71-1.24 1.98-2.02 3.36-2.04 1.05-.02 2.04.71 2.68.71.64 0 1.85-.88 3.11-.75.53.02 2.02.21 2.97 1.61-.08.05-1.77 1.04-1.74 3.11zM14.6 5.9c.57-.69.95-1.66.85-2.62-.82.03-1.81.55-2.4 1.24-.53.61-.99 1.59-.86 2.53.91.07 1.84-.46 2.41-1.15z" />
     </svg>
   );
@@ -221,14 +221,15 @@ export function LoginScreen({ onLogin }: { onLogin: (user: AppUser) => void }) {
                   onClick={() => signIn(p.id)}
                   /* 아직 열리지 않은 로그인(카카오·Apple)은 원색 대신 옅은 회색 — 누를 수 있는 버튼처럼 보이지 않게(v23.28). */
                   className={`flex w-full items-center justify-center gap-2 rounded-xl py-3 text-[14px] font-bold transition-transform active:scale-[0.985] disabled:opacity-50 ${
-                    ready ? p.className : 'border border-[#E8EBEF] bg-[#F5F6F8] text-ink-mute'
+                    ready ? p.className : 'border border-[#E8EBEF] bg-[#F5F6F8] text-ink-soft'
                   }`}
                   data-provider-ready={ready ? 'true' : 'false'}
                 >
                   {busy === p.id ? (
                     <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
                   ) : (
-                    <span className={ready ? '' : 'opacity-40 grayscale'}>{p.icon}</span>
+                    // 미오픈 로그인도 아이콘이 보이게 — 흰 Apple 아이콘이 연회색 배경에 묻히던 문제(v23.29).
+                    <span className={ready ? '' : 'opacity-75 grayscale'}>{p.icon}</span>
                   )}
                   {t(p.labelKey)}
                   {!ready && (

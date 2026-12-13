@@ -72,9 +72,15 @@ export function TravelBar({
     updateChipFade();
     const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(updateChipFade) : null;
     observer?.observe(el);
+    /** 칩 내용은 날씨·예보가 늦게 도착하며 늘어난다 — 줄 자체 크기는 그대로라 ResizeObserver 가 놓친다.
+     *  자식이 바뀌면 다시 재서 페이드 힌트가 사라지지 않게 한다(v23.29). */
+    const mutations =
+      typeof MutationObserver !== 'undefined' ? new MutationObserver(() => updateChipFade()) : null;
+    mutations?.observe(el, { childList: true, subtree: true, characterData: true });
     window.addEventListener('resize', updateChipFade);
     return () => {
       observer?.disconnect();
+      mutations?.disconnect();
       window.removeEventListener('resize', updateChipFade);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -131,12 +137,18 @@ export function TravelBar({
   };
 
   const symbol = CURRENCY_RATES[plan.currency]?.symbol ?? plan.currency;
+  /**
+   * 환율 칩 문구 — 칩 줄 오른쪽에서 잘리지 않게 짧게 쓴다(v23.29).
+   * 엔·동처럼 1단위가 20원 미만인 통화는 100단위로 보여 준다(여행지 가격표가 100·1000 단위라 더 유용).
+   * 예: `¥ 100 = 822원`, `$ 1 = 1,350원`.
+   */
+  const rateUnit = plan.currency !== 'KRW' && fx.rate > 0 && fx.rate < 20 ? 100 : 1;
   const rateLabel =
     plan.currency === 'KRW'
       ? tr('원화 사용', 'Using KRW')
       : tr(
-          `1 ${plan.currency} = ${formatRate(fx.rate)}원`,
-          `1 ${plan.currency} = ₩${formatRate(fx.rate)}`,
+          `${rateUnit} = ${formatRate(fx.rate * rateUnit)}원`,
+          `${rateUnit} = ₩${formatRate(fx.rate * rateUnit)}`,
         );
   /**
    * 목적지에서 정해지는 통화와 지금 일정 통화가 다르면 한 탭으로 맞춘다.
@@ -190,7 +202,7 @@ export function TravelBar({
         >
           <Clock size={11} className="shrink-0 text-brand" />
           <span className="whitespace-nowrap font-extrabold text-ink" data-testid="plan-local-time-value">
-            {cityLabel} {tr('현지', 'local')} {localTimeHHMM(planTz, clock)}
+            {tr('현지', 'local')} {localTimeHHMM(planTz, clock)}
           </span>
         </span>
       </div>
@@ -216,8 +228,9 @@ export function TravelBar({
               title={`${planTz} · ${cityLabel} · ${offsetDiffLabel(planTz, getLang(), clock)}`}
             >
               <Clock size={11} className="shrink-0 text-brand" />
+              {/* 목적지 줄에 이미 도시가 있어, 여기서 또 쓰지 않는다 — 상단 200px 안 '오사카' 반복(v23.29). */}
               <span className="whitespace-nowrap font-extrabold text-ink" data-testid="plan-local-time-value">
-                {cityLabel} {tr('현지', 'local')} {localTimeHHMM(planTz, clock)}
+                {tr('현지', 'local')} {localTimeHHMM(planTz, clock)}
               </span>
               {planToday !== localTodayISO(undefined, clock) && (
                 <span className="tnum shrink-0 text-ink-faint">{formatShort(planToday)}</span>
@@ -237,7 +250,10 @@ export function TravelBar({
                 <span className="shrink-0 text-[15px]">{weather.emoji}</span>
                 <span className="shrink-0 font-extrabold text-ink">{weather.temp}°</span>
                 <span className="max-w-[92px] truncate text-ink-soft">{dataText(weather.text)}</span>
-                <span className="shrink-0 text-[10.5px] text-ink-faint">{dataText(weather.location)}</span>
+                {/* 날씨 위치가 목적지와 같으면 생략 — 같은 줄에서 도시명이 세 번 반복되던 문제(v23.29). */}
+                {dataText(weather.location) && dataText(weather.location) !== cityLabel && (
+                  <span className="shrink-0 text-[10.5px] text-ink-faint">{dataText(weather.location)}</span>
+                )}
               </>
             ) : (
               <>
@@ -334,7 +350,8 @@ export function TravelBar({
         {chipFade && (
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 right-0 w-7 rounded-r-2xl bg-gradient-to-l from-white via-white/85 to-transparent"
+            /* 잘라 보이지 않게 폭을 줄이고(from-white 구간을 짧게) 끝 칩과의 사이에 여백을 둔다(v23.29). */
+            className="pointer-events-none absolute inset-y-0 right-0 w-4 rounded-r-2xl bg-gradient-to-l from-white to-transparent"
             data-testid="travelbar-fade"
           />
         )}

@@ -218,7 +218,8 @@ export function KakaoMapView({
       if (points.length >= 2) {
         const bounds = new kakao.maps.LatLngBounds();
         points.forEach((p) => bounds.extend(p));
-        map.setBounds(bounds, 40, 40, 40, 40);
+        // setBounds(bounds, 위, 오른, 아래, 왼) — 핀 머리가 잘리지 않게 위·아래를 넉넉히(v23.29).
+        map.setBounds(bounds, 40, 28, 52, 28);
       } else if (points.length === 1) {
         map.setCenter(points[0]);
         map.setLevel(toKakaoLevel(15));

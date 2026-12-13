@@ -226,9 +226,9 @@ export function ReceiptScanSheet({
           <p className="flex items-center justify-between gap-2 rounded-xl bg-[#FFF9EC] px-3 py-2 text-[10.5px] font-semibold text-[#7A5A12]" data-testid="receipt-free-limit">
             <span>
               {tr(
-                // 한도는 기기에 남긴다(베타) — 같은 일정이라도 다른 사람 폰에서는 따로 센다.
-                `이 기기 무료 스캔 ${Math.min(scansUsed, RECEIPT_FREE_PER_PLAN)}/${RECEIPT_FREE_PER_PLAN}장 · 팀 패스는 무제한`,
-                `Free scans on this device ${Math.min(scansUsed, RECEIPT_FREE_PER_PLAN)}/${RECEIPT_FREE_PER_PLAN} · unlimited with Team Pass`,
+                // 기준은 '이 일정 3장'. 베타에서는 기기에 남겨 세므로 기기 기준임을 함께 적는다(v23.29).
+                `이 일정 무료 스캔 ${Math.min(scansUsed, RECEIPT_FREE_PER_PLAN)}/${RECEIPT_FREE_PER_PLAN}장 (베타: 기기 기준) · 팀 패스는 무제한`,
+                `Free scans for this plan ${Math.min(scansUsed, RECEIPT_FREE_PER_PLAN)}/${RECEIPT_FREE_PER_PLAN} (beta: per device) · unlimited with Team Pass`,
               )}
             </span>
             <button

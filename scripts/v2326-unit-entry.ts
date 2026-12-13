@@ -31,10 +31,10 @@ const read = (file: string) => readFileSync(file, 'utf8');
 
 function main() {
   // VER-1 — 버전 한 곳(화면·백업·SW·package.json) 일치
-  check('VER-1 버전 0.8.28 (v23.28) 일치', () => {
+  check('VER-1 버전 0.8.29 (v23.29) 일치', () => {
     const pkg = JSON.parse(read('package.json')) as { version: string };
     ok(pkg.version === APP_VERSION, `package.json ${pkg.version} ≠ ${APP_VERSION}`);
-    ok(APP_VERSION === '0.8.28' && BUILD_TAG === 'v23.28', APP_VERSION_LABEL);
+    ok(APP_VERSION === '0.8.29' && BUILD_TAG === 'v23.29', APP_VERSION_LABEL);
     ok(read('public/sw.js').includes(`'${SW_CACHE_VERSION}'`), `sw.js 캐시 이름 != ${SW_CACHE_VERSION}`);
     return `${APP_VERSION_LABEL} · ${SW_CACHE_VERSION}`;
   });
@@ -80,10 +80,13 @@ function main() {
 
   // COPY-1 — 무료 한도는 기기 기준(베타)임을 현장 문구에 적는다.
   check('COPY-1 무료 한도 현장 문구가 기기 기준을 밝힌다', () => {
-    ok(read('src/components/plan/ReceiptScanSheet.tsx').includes('이 기기 무료 스캔'), '영수증 한도 문구');
+    // v23.29: 현장 문구는 '이 일정 3장(베타: 기기 기준)' — 기준과 베타 조건을 함께 적는다.
+    ok(read('src/components/plan/ReceiptScanSheet.tsx').includes('이 일정 무료 스캔'), '영수증 한도 문구');
+    ok(read('src/components/plan/ReceiptScanSheet.tsx').includes('베타: 기기 기준'), '영수증 베타 기기 표기');
     ok(read('src/components/AiPlanModal.tsx').includes('이 기기 기준'), 'AI 한도 문구');
     const pro = read('src/components/ProModal.tsx');
-    ok(pro.includes('기기당 2회') && pro.includes('기기당 3장'), '비교표 무료 칸 문구(기기 기준) 유지');
+    ok(pro.includes('계정당 2회') && pro.includes('일정당 3장'), '비교표 무료 칸 문구');
+    ok(pro.includes('베타에서는 무료 한도를 기기 기준으로'), '베타 기기 기준 안내');
     return '영수증 · AI · 팀 패스(기기당)';
   });
 

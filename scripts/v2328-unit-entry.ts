@@ -49,10 +49,10 @@ function photo(id: string, day: number, createdAt: string): PlanPhoto {
 function main() {
   setLang('ko');
   // VER-1 — 버전 한 곳(화면·백업·SW·package.json) 일치
-  check('VER-1 버전 0.8.28 (v23.28) 일치', () => {
+  check('VER-1 버전 0.8.29 (v23.29) 일치', () => {
     const pkg = JSON.parse(read('package.json')) as { version: string };
     ok(pkg.version === APP_VERSION, `package.json ${pkg.version} ≠ ${APP_VERSION}`);
-    ok(APP_VERSION === '0.8.28' && BUILD_TAG === 'v23.28', APP_VERSION_LABEL);
+    ok(APP_VERSION === '0.8.29' && BUILD_TAG === 'v23.29', APP_VERSION_LABEL);
     ok(read('public/sw.js').includes(`'${SW_CACHE_VERSION}'`), `sw.js 캐시 이름 != ${SW_CACHE_VERSION}`);
     return `${APP_VERSION_LABEL} · ${SW_CACHE_VERSION}`;
   });
@@ -113,7 +113,8 @@ function main() {
     const src = read('src/components/plan/TimelineTab.tsx');
     ok(src.includes('inline-flex min-h-[32px] min-w-[32px] items-center justify-center gap-0.5 rounded-full border border-brand-200 bg-white px-2'), 'route-go 32px 아님');
     ok(!src.includes('min-h-[24px] items-center gap-0.5 rounded-full border border-brand-200'), '옛 24px 링크 잔존');
-    ok(src.includes('<Compass size={12} />'), '아이콘 12px 아님');
+    // v23.29: 카드 '길 찾기'의 나침반과 겹쳐 보여 구간은 화살표 아이콘으로 바뀌었다.
+    ok(src.includes('<CornerUpRight size={12} />'), '아이콘 12px 아님');
     return 'route-go 36×32';
   });
 
@@ -170,10 +171,11 @@ function main() {
   // LOGIN-1 — 카카오·Apple '출시 예정' 버튼은 원색 대신 옅은 회색 톤.
   check('LOGIN-1 미출시 로그인 버튼 비활성 톤', () => {
     const src = read('src/components/LoginScreen.tsx');
-    ok(src.includes("ready ? p.className : 'border border-[#E8EBEF] bg-[#F5F6F8] text-ink-mute'"), '비활성 톤 클래스 없음');
+    // v23.29: 글자는 ink-soft, 아이콘은 75% — 흰 Apple 아이콘이 연회색에 묻히지 않게.
+    ok(src.includes("ready ? p.className : 'border border-[#E8EBEF] bg-[#F5F6F8] text-ink-soft'"), '비활성 톤 클래스 없음');
     ok(src.includes('data-provider-ready'), 'data-provider-ready 없음');
-    ok(src.includes("ready ? '' : 'opacity-40 grayscale'"), '아이콘 낮은 채도 없음');
-    return 'F5F6F8 + opacity-40 grayscale';
+    ok(src.includes("ready ? '' : 'opacity-75 grayscale'"), '아이콘 톤 없음');
+    return 'F5F6F8 + opacity-75 grayscale';
   });
 
   // HOME-1 — 홈 우상단 톱니와 하단 '마이' 탭의 중복 해소(헤더 아이콘 제거).

@@ -24,6 +24,7 @@ import {
   Coffee,
   Check,
   Compass,
+  CornerUpRight,
   GripVertical,
   Heart,
   MapPin,
@@ -879,8 +880,9 @@ export function TimelineTab({
                                   aria-label={tr(`${item.title}에서 ${next.title}로 길찾기`, `Directions from ${item.title} to ${next.title}`)}
                                 >
                                   {/* 카드의 '길 찾기'와 같은 글자를 두 번 쓰지 않는다 — 구간 줄은 아이콘·화살표만.
-                                      누르는 기능(앞뒤 좌표로 길안내)은 그대로다(v23.25). 터치 높이는 32px(v23.28). */}
-                                  <Compass size={12} />
+                                      누르는 기능(앞뒤 좌표로 길안내)은 그대로다(v23.25). 터치 높이는 32px(v23.28).
+                                      v23.29: 카드의 나침반과 겹쳐 보이던 아이콘을 '다음 구간으로' 화살표로 바꿨다. */}
+                                  <CornerUpRight size={12} />
                                   <span aria-hidden="true" className="leading-none">›</span>
                                 </a>
                               </>

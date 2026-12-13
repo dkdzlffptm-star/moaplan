@@ -16,6 +16,41 @@ export function wonCompact(n: number): string {
   return getLang() === 'en' ? `₩${v.toLocaleString('en-US')}` : `${v.toLocaleString('ko-KR')}원`;
 }
 
+/**
+ * 이름을 정하지 않은 게스트의 자동 이름(`게스트8983`·`Guest8983`)인가.
+ * 서버가 일행과 구분하려고 붙이는 임시 이름이라, 사람에게 보여 줄 때는 그대로 쓰지 않는다(v23.29).
+ */
+export function isAutoGuestName(name: string): boolean {
+  // 앞뒤 공백(전각 공백 포함)만 다듬는다 — 가운데 글자를 건드리지 않는다.
+  return /^(게스트|Guest)\d{3,4}$/.test(String(name ?? '').replace(/^[\s\u3000]+|[\s\u3000]+$/g, ''));
+}
+
+/**
+ * 정산·참여자 목록에 보여 줄 이름.
+ * 자동 이름은 `이름 미정`(여러 명이면 `이름 미정 2`…)으로 — '태호 → 게스트8983'처럼
+ * 임시 ID가 그대로 노출되던 문제를 줄인다(v23.29). 사람이 정한 이름은 건드리지 않는다.
+ */
+export function displayMemberName(name: string, ordinal = 0): string {
+  if (!isAutoGuestName(name)) return name;
+  const base = getLang() === 'en' ? 'Unnamed' : '이름 미정';
+  return ordinal > 1 ? `${base} ${ordinal}` : base;
+}
+
+/** 참여자 목록 → { id: 화면용 이름 } (자동 이름은 순번을 붙여 서로 구분) */
+export function memberDisplayNames(members: { id: string; name: string }[]): Record<string, string> {
+  const map: Record<string, string> = {};
+  let autoCount = 0;
+  members.forEach((m) => {
+    if (isAutoGuestName(m.name)) {
+      autoCount += 1;
+      map[m.id] = displayMemberName(m.name, autoCount);
+    } else {
+      map[m.id] = m.name;
+    }
+  });
+  return map;
+}
+
 export function uid(prefix = 'id'): string {
   const rand = Math.random().toString(36).slice(2, 9);
   return `${prefix}_${Date.now().toString(36)}${rand}`;

@@ -21,6 +21,7 @@ import {
   formatMoney,
   printSettlementReport,
 } from '../../lib/settlementReport';
+import { memberDisplayNames } from '../../lib/format';
 
 /**
  * 다통화 정산 리포트 시트.
@@ -54,6 +55,9 @@ export function SettlementReportSheet({
     [plan, members, expenses, account, settled],
   );
   const foreign = report.currencies.filter((c) => c.code !== 'KRW');
+  /** 리포트도 화면과 같은 이름으로 — 자동 이름(`게스트8983`)은 `이름 미정`(v23.29). */
+  const names = useMemo(() => memberDisplayNames(members), [members]);
+  const nm = (id: string, fallback: string) => names[id] ?? fallback;
 
   const onCsv = () => {
     if (!pro) {
@@ -207,9 +211,9 @@ export function SettlementReportSheet({
             <div className="mt-1.5 divide-y divide-[#F2F4F6]" data-testid="report-transfer-rows">
               {report.transfers.map((t) => (
                 <div key={`${t.from_id}>${t.to_id}`} className={`flex items-center gap-1.5 py-1.5 text-[11.5px] ${t.done ? 'opacity-60' : ''}`}>
-                  <span className="font-semibold text-ink">{t.from_name}</span>
+                  <span className="font-semibold text-ink">{nm(t.from_id, t.from_name)}</span>
                   <ArrowRight size={10} className="text-ink-faint" />
-                  <span className="font-semibold text-ink">{t.to_name}</span>
+                  <span className="font-semibold text-ink">{nm(t.to_id, t.to_name)}</span>
                   <span className="ml-auto font-extrabold text-brand">{formatMoney(t.amount)}</span>
                   <span className={`ml-1 rounded px-1 py-0.5 text-[9px] font-bold ${t.done ? 'bg-[#E8F7EF] text-[#0F8A4B]' : 'bg-[#FFF1F2] text-[#D14343]'}`}>
                     {t.done ? tr('완료', 'Sent') : tr('전', 'Due')}
@@ -237,7 +241,7 @@ export function SettlementReportSheet({
             <div className="divide-y divide-[#F2F4F6]" data-testid="report-member-rows">
               {report.members.map((m) => (
                 <div key={m.id} className="grid grid-cols-[1fr_62px_62px_62px] items-center px-2 py-1.5 text-[10.5px]">
-                  <span className="truncate font-semibold text-ink">{m.name}</span>
+                  <span className="truncate font-semibold text-ink">{nm(m.id, m.name)}</span>
                   <span className="tnum text-right text-ink-soft">{m.paid.toLocaleString('ko-KR')}</span>
                   <span className="tnum text-right text-ink-soft">{m.share.toLocaleString('ko-KR')}</span>
                   <span className={`tnum text-right font-extrabold ${m.balance < 0 ? 'text-[#D14343]' : m.balance > 0 ? 'text-[#0F8A4B]' : 'text-ink-faint'}`}>

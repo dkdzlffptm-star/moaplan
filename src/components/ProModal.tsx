@@ -21,7 +21,7 @@ interface PlanOption {
 // 팀 패스 혜택은 '여행 당일 실행·정산'에 필요한 것만 적는다(v23.25).
 const PASS_FEATURES: { ko: string; en: string }[] = [
   { ko: 'AI 10초 코스 무제한 — 일정을 통째로 다시 짜도 횟수 제한 없음', en: 'Unlimited AI courses — rebuild the plan as often as you like' },
-  { ko: '영수증 AI 스캔 무제한 — 기기당 3장 한도 없이', en: 'Unlimited receipt scans — no 3-per-device cap' },
+  { ko: '영수증 AI 스캔 무제한 — 일정당 3장 한도 없이', en: 'Unlimited receipt scans — no 3-per-plan cap' },
   { ko: '카톡 복사용 송금 요약표 · 다통화 정산 리포트(CSV · PDF/인쇄)', en: 'KakaoTalk-ready transfer summary · multi-currency report (CSV, PDF, print)' },
   { ko: '오프라인 팩 — 비행기·지하철에서도 일정·숙소 비번·동선 열람', en: 'Offline pack — plans, lodging passwords and routes even offline' },
 ];
@@ -33,8 +33,9 @@ const OPTIONS: PlanOption[] = [
     price: { ko: '3,900원', en: '₩3,900' },
     period: { ko: '일정 1건 · 30일', en: 'One plan · 30 days' },
     hint: {
-      ko: '총무 1명이 결제하면 이 일정의 일행 최대 10명이 모두 해제돼요 · 자동 갱신 없음',
-      en: 'One treasurer pays and up to 10 people on this plan are unlocked · no auto-renewal',
+      // 베타는 기기 1대에만 켜지므로 '팀 전체 해제'를 약속하지 않는다(v23.29 — 문구 자기모순 제거).
+      ko: '베타는 지금 쓰는 기기 1대에 켜져요 · 정식 출시 후 총무 1명 결제로 일행 최대 10명이 함께 써요 · 자동 갱신 없음',
+      en: 'In the beta it turns on for this one device · after launch one treasurer pays for up to 10 people · no auto-renewal',
     },
     features: PASS_FEATURES,
     highlight: true,
@@ -52,8 +53,9 @@ const COMPARE: {
   free: { ko: string; en: string };
   pro: { ko: string; en: string };
 }[] = [
-  { label: { ko: 'AI 10초 코스', en: 'AI course' }, free: { ko: '기기당 2회', en: '2 per device' }, pro: { ko: '무제한', en: 'Unlimited' } },
-  { label: { ko: '영수증 AI 스캔', en: 'Receipt scan' }, free: { ko: '기기당 3장', en: '3 per device' }, pro: { ko: '무제한', en: 'Unlimited' } },
+  // 기준은 제품 의도대로 '계정 2회 · 일정 3장'으로 적고, 베타의 기기 기준은 바로 위 안내문에서 밝힌다(v23.29).
+  { label: { ko: 'AI 10초 코스', en: 'AI course' }, free: { ko: '계정당 2회', en: '2 per account' }, pro: { ko: '무제한', en: 'Unlimited' } },
+  { label: { ko: '영수증 AI 스캔', en: 'Receipt scan' }, free: { ko: '일정당 3장', en: '3 per plan' }, pro: { ko: '무제한', en: 'Unlimited' } },
   { label: { ko: '카톡용 송금 요약표 · 정산 리포트', en: 'Transfer summary · settlement report' }, free: { ko: '미리보기', en: 'Preview' }, pro: { ko: 'CSV · PDF · 복사', en: 'CSV · PDF · copy' } },
   { label: { ko: '오프라인 팩', en: 'Offline pack' }, free: { ko: '미리보기', en: 'Preview' }, pro: { ko: '저장 · 열람', en: 'Save · view' } },
 ];
@@ -81,7 +83,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
             {headline ??
               (pro
                 ? tr('팀 패스 혜택을 쓰고 있어요', 'Your Team Pass benefits are on')
-                : tr('이 일정 하나, 3,900원으로 팀 전체 해제', 'One plan, ₩3,900 unlocks the whole team'))}
+                : tr('이 일정 하나, 3,900원으로 팀 패스 30일', 'One plan, ₩3,900 · 30-day Team Pass'))}
           </h2>
           <p className="mt-1.5 text-[12.5px] leading-relaxed text-ink-mute">
             {tr(
@@ -189,8 +191,8 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
       <section className="mt-3 overflow-hidden rounded-2xl border border-[#EEF1F5]">
         <p className="border-b border-[#EEF1F5] bg-white px-3 py-2 text-[10.5px] leading-relaxed text-ink-mute" data-testid="pro-free-note">
           {tr(
-            '일정 · 공동편집 · 지도 · 도착 현황 · 수동 N빵은 무료로 무제한이에요. 아래는 팀 패스에서 달라지는 것만 모았어요.',
-            'Plans, co-editing, maps, live status and manual splitting are free and unlimited. Below only what Team Pass changes.',
+            '일정 · 공동편집 · 지도 · 도착 현황 · 수동 N빵은 무료로 무제한이에요. 아래는 팀 패스에서 달라지는 것만 모았어요. 베타에서는 무료 한도를 기기 기준으로 세고(같은 일정이라도 기기를 바꾸면 따로), 정식 출시 후에는 계정 2회·일정 3장 기준이 돼요.',
+            'Plans, co-editing, maps, live status and manual splitting are free and unlimited. Below only what Team Pass changes. In the beta the caps count per device (a new device starts fresh); at launch they count per account and per plan.',
           )}
         </p>
         <div className="grid grid-cols-[1.25fr_1fr_1fr] bg-[#F7F8FA] px-3 py-2 text-[10.5px] font-bold text-ink-mute">
@@ -214,16 +216,16 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
 
       <div className="mt-2 rounded-xl bg-[#FFF9EC] p-2.5 text-[10.5px] leading-relaxed text-[#7A5A12]">
         <p>· {tr('팀 패스는 일정 1건에 3,900원, 30일이며 자동 갱신되지 않아요.', 'Team Pass is ₩3,900 for one plan for 30 days, and never auto-renews.')}</p>
-        <p>· {tr('총무 1명이 결제하면 그 일정의 일행 최대 10명이 모두 해제돼요.', 'One treasurer pays and up to 10 people on that plan are all unlocked.')}</p>
-        <p>· {tr('베타에서는 지금 쓰는 기기에서 켜져요. 정식 결제가 붙으면 일정 단위로 일행 전체에 적용됩니다.', 'In the beta the pass turns on for this device; once billing ships it applies to the whole plan.')}</p>
+        <p>· {tr('베타에서는 지금 쓰는 기기 1대에서만 켜져요. 정식 출시 후 결제가 붙으면 총무 1명 결제로 그 일정의 일행 최대 10명이 함께 써요.', 'In the beta it turns on for this one device. Once billing ships, one treasurer pays and up to 10 people on the plan share it.')}</p>
         <p>· {tr('표시 가격은 정식 출시 예정가이며 VAT가 포함된 금액이에요.', 'Prices are the planned launch prices with VAT included.')}</p>
-        <p>· {tr('정식 출시 후 결제·해지·환불은 Google Play에서 처리되고, 청약철회는 결제 후 7일 이내에 요청할 수 있어요.', 'Once billing ships, payment, cancellation and refunds run through Google Play; you can withdraw within 7 days of purchase.')}</p>
+        <p>· {tr('정식 출시 후 안드로이드는 Google Play에서 결제·해지·환불이 처리되고, 청약철회는 결제 후 7일 이내에 요청할 수 있어요.', 'At launch, Android payments, cancellations and refunds run through Google Play; you can withdraw within 7 days of purchase.')}</p>
+        <p>· {tr('아이폰(사파리 홈 화면 앱)은 스토어 결제가 붙기 전까지 베타 체험으로만 켜져요.', 'On iPhone (Safari home-screen app) the pass stays in beta trial mode until store billing is added.')}</p>
         <p>· {tr('패스가 끝나도 이미 저장한 오프라인 팩은 계속 열려요. 새로 저장·내보내기만 패스가 필요해요.', 'Saved offline packs keep opening after the pass ends; only new saves and exports need a pass.')}</p>
         <p>· {tr('지금은 베타 버전이라 버튼을 눌러도 실제 결제 없이 30일 패스가 켜져요(정식 출시 후 Google Play 결제).', 'This is the beta: the button turns on a 30-day pass with no payment (Google Play billing at launch).')}</p>
-        <p>· {tr('패스는 계정에도 저장돼, 기기를 바꾸거나 앱을 다시 설치해도 \'구매 복원\'으로 되살릴 수 있어요.', 'The pass is saved on your account, so “Restore purchase” brings it back on a new device.')}</p>
+        <p>· {tr('패스는 계정에도 저장돼, 기기를 바꾸거나 앱을 다시 설치해도 \'패스 복원\'으로 되살릴 수 있어요.', 'The pass is saved on your account, so “Restore pass” brings it back on a new device.')}</p>
       </div>
       <p className="mt-2 text-center text-[10.5px] leading-relaxed text-ink-faint">
-        {tr('정식 출시 후 Google Play 인앱 결제로 청구됩니다.', 'Billed through Google Play in-app purchase at launch.')}
+        {tr('지금은 결제가 없어요. 정식 출시 후 안드로이드는 Google Play 인앱 결제로 청구됩니다.', 'No charge now. At launch, Android is billed through Google Play in-app purchase.')}
       </p>
 
       {/* CTA는 스크롤과 무관하게 항상 보이도록 모달 하단에 고정한다. */}
@@ -272,7 +274,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
             data-testid="pro-restore"
             className="flex items-center gap-1 text-[11px] font-semibold text-ink-mute underline underline-offset-2"
           >
-            <RefreshCw size={11} /> {tr('구매 복원', 'Restore purchase')}
+            <RefreshCw size={11} /> {tr('패스 복원', 'Restore pass')}
           </button>
         </div>
       </div>
