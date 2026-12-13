@@ -107,7 +107,9 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
    * 데이터(지출·송금 기록)의 이름은 그대로 두고 보여 줄 때만 다듬는다.
    */
   const names = useMemo(() => memberDisplayNames(members), [members]);
-  const nm = (m?: { id: string; name: string } | null) => (m ? names[m.id] ?? m.name : '');
+  // 나(내 계정)는 이름을 정하지 않았어도 '이름 미정'이 아니라 '나' — 자기 줄이 미정으로 보이지 않게(v23.29).
+  const nm = (m?: { id: string; name: string; is_me?: boolean } | null) =>
+    m ? (m.is_me && isAutoGuestName(m.name) ? tr('나', 'Me') : names[m.id] ?? m.name) : '';
   /** 리포트에 담기는 통화 종류 — 원화 포함 */
   const reportCurrencyCount = useMemo(() => {
     const set = new Set<string>();
@@ -555,7 +557,9 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
               >
                 <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: avatarColor(idx) }} />
                 {nm(m)}
-                {m.is_me && m.name !== '나' && <span className="text-[10px] font-bold text-brand">{tr('나', 'me')}</span>}
+                {m.is_me && m.name !== '나' && !isAutoGuestName(m.name) && (
+                  <span className="text-[10px] font-bold text-brand">{tr('나', 'me')}</span>
+                )}
                 <Pencil size={9} className="text-ink-faint" />
               </button>
             ))}
@@ -573,7 +577,7 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
               <UserPlus size={11} /> {tr('추가', 'Add')}
             </button>
           </div>
-          {members.some((m) => isAutoGuestName(m.name)) && (
+          {members.some((m) => isAutoGuestName(m.name) && !m.is_me) && (
             <p className="mt-1.5 text-[10.5px] leading-relaxed text-ink-faint" data-testid="split-unnamed-hint">
               {tr(
                 '이름을 정하지 않은 동행은 \'이름 미정\'으로 보여요. 이름을 눌러 바꾸면 정산·지출 기록에 함께 반영돼요.',
@@ -972,7 +976,8 @@ function AddExpenseSheet({
   const tr = useTranslate();
   /** 결제자·참여자 선택에도 화면과 같은 이름을 쓴다(자동 이름 → '이름 미정', v23.29). */
   const names = useMemo(() => memberDisplayNames(members), [members]);
-  const nm = (m?: Member | null) => (m ? names[m.id] ?? m.name : '');
+  const nm = (m?: Member | null) =>
+    m ? (m.is_me && isAutoGuestName(m.name) ? tr('나', 'Me') : names[m.id] ?? m.name) : '';
 
   useEffect(() => {
     if (!open) return;
@@ -1264,7 +1269,7 @@ function AddExpenseSheet({
             {members.map((m) => (
               <option key={m.id} value={m.id}>
                 {nm(m)}
-                {m.is_me ? tr(' (나)', ' (me)') : ''}
+                {m.is_me && !isAutoGuestName(m.name) ? tr(' (나)', ' (me)') : ''}
               </option>
             ))}
           </select>

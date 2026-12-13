@@ -117,6 +117,16 @@ function main() {
     return 'split + report';
   });
 
+  // GUEST-4 — 내 줄은 '이름 미정'이 아니라 '나'
+  check('GUEST-4 내 줄은 이름 미정이 아니라 나', () => {
+    const split = read('src/components/plan/SplitTab.tsx');
+    ok(split.includes("m.is_me && isAutoGuestName(m.name) ? tr('나', 'Me')"), 'SplitTab 내 줄 처리 없음');
+    ok(split.includes('isAutoGuestName(m.name) && !m.is_me'), '안내문이 내 줄까지 센다');
+    const report = read('src/components/plan/SettlementReportSheet.tsx');
+    ok(report.includes("if (m.is_me && isAutoGuestName(m.name)) map[m.id] = tr('나', 'Me')"), '리포트 내 줄 처리 없음');
+    return 'split + report';
+  });
+
   // PAYWALL-1 — 자기모순 문구 제거
   check('PAYWALL-1 페이월에 팀 전체 해제 약속이 없다', () => {
     const src = read('src/components/ProModal.tsx');

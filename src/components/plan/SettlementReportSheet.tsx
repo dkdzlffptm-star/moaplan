@@ -21,7 +21,7 @@ import {
   formatMoney,
   printSettlementReport,
 } from '../../lib/settlementReport';
-import { memberDisplayNames } from '../../lib/format';
+import { isAutoGuestName, memberDisplayNames } from '../../lib/format';
 
 /**
  * 다통화 정산 리포트 시트.
@@ -56,7 +56,14 @@ export function SettlementReportSheet({
   );
   const foreign = report.currencies.filter((c) => c.code !== 'KRW');
   /** 리포트도 화면과 같은 이름으로 — 자동 이름(`게스트8983`)은 `이름 미정`(v23.29). */
-  const names = useMemo(() => memberDisplayNames(members), [members]);
+  const names = useMemo(() => {
+    const map = memberDisplayNames(members);
+    // 내 줄은 이름을 정하지 않았어도 '나' — 리포트에서 자기 이름만 '이름 미정'이면 어색하다(v23.29).
+    members.forEach((m) => {
+      if (m.is_me && isAutoGuestName(m.name)) map[m.id] = tr('나', 'Me');
+    });
+    return map;
+  }, [members, tr]);
   const nm = (id: string, fallback: string) => names[id] ?? fallback;
 
   const onCsv = () => {
