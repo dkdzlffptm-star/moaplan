@@ -73,6 +73,7 @@ check('③ 썸네일: 타일 전에는 카테고리 아이콘, 실패하면 카�
   ok(thumb.includes('mapLoaded'), '타일 로드 상태가 없다');
   ok(/!mapLoaded && <span[^>]*>\{meta\.emoji\}<\/span>/.test(thumb), '로딩 중 카테고리 아이콘 없음');
   ok(thumb.includes('onLoad={() => setMapLoaded(true)}'), '타일 onLoad 배선 없음');
+  ok(/badge && mapLoaded && \(/.test(thumb), '아이콘 상태에서도 지도 위치 라벨이 뜬다');
   ok(thumb.includes('onError={() => setMapFailed(true)}'), '타일 실패 폴백 없음');
   ok(thumb.includes("data-thumb=\"category\""), '카테고리 폴백 없음');
   ok(thumb.includes('miniMapStyle(point.lat, point.lng, size, mapLoaded)'), '타일을 로드 전에 깔고 있다');
@@ -90,6 +91,7 @@ check('④ 지도 폴백 어구는 배지 한 곳 — 하단 안내에서 뺐다
   ok(!route.includes('MAP_TEXT.overseasNote'), '해외 하단이 아직 폴백 문구를 그린다');
   ok(route.includes('번호 핀을 누르면'), '하단 핀 읽기 안내가 사라졌다');
   ok(route.includes('· 지도 출처 OpenStreetMap'), '국내 하단이 출처만 적지 않는다');
+  ok(/data-testid="map-route-fallback-notice"[\s\S]{0,400}role="status"/.test(route), '국내 폴백 배지가 상태로 읽히지 않는다');
   ok(route.includes('MAP_TEXT.fallbackNotice.ko'), '폴백 배지가 사라졌다');
   ok(read('src/components/map/MapAutoNotice.tsx').includes('overseasBadgeBasic'), '해외 배지 없음');
   return '배지 1 + 하단 출처 1';
@@ -128,8 +130,8 @@ check('⑥ 터치 타깃: 환율 칩 32px · 비회원 Day 탭 32px · 스위치
 // ⑦ 여행 모드 안내
 check('⑦ 여행 모드 스위치가 무엇을 바꾸는지 알려 준다', () => {
   const plan = read('src/components/plan/PlanScreen.tsx');
-  ok(plan.includes('여행 모드를 켰어요 — 현지 시각·환율·날씨·항공편'), '켤 때 안내 없음');
-  ok(plan.includes('여행 모드를 껐어요 — 현지 시각만 남기고'), '끌 때 안내 없음');
+  ok(plan.includes('여행 모드 켬 — 현지 시각·환율·날씨·항공편'), '켤 때 안내 없음');
+  ok(plan.includes('여행 모드 끔 — 현지 시각만 남겨요'), '끌 때 안내 없음');
   ok(plan.includes('title={tr('), '스위치 설명(title) 없음');
   return '토스트 2 + title';
 });

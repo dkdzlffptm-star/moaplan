@@ -16,7 +16,9 @@ export function Switch({
       onClick={() => onChange(!checked)}
       /* v23.37: 보이는 크기는 44×26 그대로 두고, 손가락이 닿는 영역만 위아래로 넓힌다
          (after 의사요소는 버튼 자신의 히트영역이다 — 레이아웃은 바뀌지 않는다). */
-      className={`relative h-[26px] w-11 shrink-0 overflow-hidden rounded-full transition-colors duration-200 after:absolute after:-inset-y-[6px] after:inset-x-0 after:content-[''] ${
+      /* overflow-hidden 이 있으면 after 확장이 잘려 히트영역이 넓어지지 않는다(v23.37 실측:
+         바깥 4px 가 HEADER 로 잡혔다) — 노브는 3~21px 안에서만 움직여 넘치지 않는다. */
+      className={`relative h-[26px] w-11 shrink-0 rounded-full transition-colors duration-200 after:absolute after:-inset-y-[6px] after:inset-x-0 after:content-[''] ${
         checked ? 'bg-brand' : 'bg-[#DDE1E6]'
       }`}
     >

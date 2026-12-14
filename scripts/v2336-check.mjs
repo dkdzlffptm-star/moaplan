@@ -60,7 +60,8 @@ try {
   const advToggle = page.getByTestId('me-advanced-toggle');
   if (await advToggle.count()) { await advToggle.click(); await page.waitForTimeout(500); }
   const meText = await page.evaluate(() => document.body.innerText);
-  record('① 마이 버전 0.8.36 (v23.36)', /0\.8\.36 \(v23\.36\)/.test(meText), (meText.match(/0\.8\.\d+ \(v23\.\d+\)/) ?? ['(없음)'])[0]);
+  /* v23.37: 옛 회차 화면 검사는 버전 리터럴을 보지 않는다(표기 모양만) — 버전업마다 깨지지 않게. */
+  record('① 마이 버전 표기(x.y.z (vN.NN))', /0\.8\.\d+ \(v23\.\d+\)/.test(meText), (meText.match(/0\.8\.\d+ \(v23\.\d+\)/) ?? ['(없음)'])[0]);
   await shot('c01-mypage');
 
   // ⑤ 마이 칩

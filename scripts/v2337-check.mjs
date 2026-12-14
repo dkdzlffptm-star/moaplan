@@ -114,6 +114,26 @@ try {
     await page.waitForTimeout(400);
   } else record('④ 타일 전 썸네일이 아이콘(빈 상자 없음)', false, '장소 추가 버튼 없음');
 
+  // ⑥-2 여행 모드 스위치 히트영역이 이웃과 겹치지 않는지(제미나이 지적)
+  const swHit = await page.evaluate(() => {
+    const sw = document.querySelector('[role="switch"]');
+    if (!sw) return null;
+    const r = sw.getBoundingClientRect();
+    const title = [...document.querySelectorAll('h1,h2')][0]?.getBoundingClientRect();
+    const cx = Math.round(r.left + r.width / 2);
+    const at = (y) => document.elementFromPoint(cx, y)?.closest('[role="switch"]') ? 'switch' : (document.elementFromPoint(cx, y)?.tagName ?? 'none');
+    return {
+      top: Math.round(r.top), bottom: Math.round(r.bottom),
+      expandedTop: Math.round(r.top - 6), expandedBottom: Math.round(r.bottom + 6),
+      hitAbove: at(r.top - 4), hitBelow: at(r.bottom + 4), titleBottom: title ? Math.round(title.bottom) : null,
+    };
+  });
+  record(
+    '⑥-2 스위치 히트영역이 위아래 4px 더 넓고 제목과 겹치지 않는다',
+    Boolean(swHit) && swHit.expandedTop > (swHit.titleBottom ?? 0) && swHit.hitAbove === 'switch' && swHit.hitBelow === 'switch',
+    JSON.stringify(swHit),
+  );
+
   // ⑧ 지도 하단 안내 중복
   const mapNotes = await page.evaluate(() => {
     const note = document.querySelector('[data-testid="map-note"]')?.innerText ?? '';
@@ -189,7 +209,7 @@ try {
   await sw.click();
   await page.waitForTimeout(600);
   const toastText = await page.evaluate(() => document.body.innerText);
-  record('⑦ 여행 모드 스위치 안내', /여행 모드를 (켰|껐)어요/.test(toastText), (toastText.match(/여행 모드를 [^\n]*/) ?? ['(없음)'])[0].slice(0, 60));
+  record('⑦ 여행 모드 스위치 안내', /여행 모드 (켬|끔)/.test(toastText), (toastText.match(/여행 모드 [^\n]*/) ?? ['(없음)'])[0].slice(0, 60));
   await shot('c09-travel-mode-toast');
   await sw.click().catch(() => undefined);
   await page.waitForTimeout(600);

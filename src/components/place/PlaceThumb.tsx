@@ -123,7 +123,9 @@ export function PlaceThumb({
           className="hidden"
         />
         <span className="pointer-events-none absolute left-1/2 top-1/2 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-brand shadow-sm" />
-        {badge && (
+        {/* '지도 위치' 라벨은 실제로 지도가 그려진 뒤에만 — 아이콘만 떠 있는데 '지도 위치'라고 적히면
+            미완성 화면처럼 읽힌다(v23.37 제미나이 교차검증). */}
+        {badge && mapLoaded && (
           <span className="pointer-events-none absolute inset-x-0 bottom-0 bg-[#0B1220]/60 py-[1px] text-center text-[8px] font-bold leading-tight text-white">
             지도 위치
           </span>

@@ -1500,8 +1500,8 @@ export function PlanScreen({
     /* v23.37: 스위치가 무엇을 바꾸는지 화면에 단서가 없었다(외부 평가) — 켜고 끌 때 한 줄로 알려 준다. */
     toast.show(
       next
-        ? tr('여행 모드를 켰어요 — 현지 시각·환율·날씨·항공편을 함께 보여 줘요.', 'Travel mode on — local time, rates, weather and flights appear.')
-        : tr('여행 모드를 껐어요 — 현지 시각만 남기고 환율·날씨는 접어요.', 'Travel mode off — only local time stays.'),
+        ? tr('여행 모드 켬 — 현지 시각·환율·날씨·항공편', 'Travel mode on · local time, rates, weather, flights')
+        : tr('여행 모드 끔 — 현지 시각만 남겨요', 'Travel mode off · local time only'),
       'success',
     );
     try {

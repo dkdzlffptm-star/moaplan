@@ -200,6 +200,12 @@ export function RouteMap({
             <div
               className="pointer-events-none absolute bottom-2 left-2 z-[500] max-w-[70%] rounded-lg bg-white/95 px-2 py-1 text-[9.5px] font-semibold leading-snug text-ink-soft shadow-sm"
               data-testid="map-route-fallback-notice"
+              /* v23.37: 하단 안내에서 폴백 문구를 뺐으므로, 이 배지가 보조기기에는 상태로 읽히게 한다. */
+              role="status"
+              aria-label={trText(
+                '기본 지도로 보고 있어요. 핀과 동선은 그대로 보이고, 길찾기는 구글맵으로 열 수 있어요.',
+                'Showing the basic map. Pins and routes stay as they are; directions open in Google Maps.',
+              )}
             >
               {/* v23.33: 폴백을 장애처럼 읽히게 하던 문구를 긍정 톤으로 — 지도 위에는 이 배지 하나만 띄운다(하단 안내와 중복 금지).
                   v23.35: 세 지도 화면이 같은 문장을 쓰도록 `lib/mapCopy` 로 옮겼다. */}
