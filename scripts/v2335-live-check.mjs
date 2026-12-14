@@ -97,15 +97,30 @@ try {
   await wait(1200);
   await shot('02-home');
 
-  // 라이브 버전 표기 — 마이 화면 푸터
-  await page.goto(`${BASE}/#/me`, { waitUntil: 'networkidle' }).catch(() => undefined);
-  await wait(1500);
-  const verText = await page.evaluate(() => document.body.innerText.match(/\d\.\d\.\d+ \(v\d+\.\d+\)/)?.[0] ?? null);
-  rec('L1 라이브가 0.8.35 (v23.35)다', verText === '0.8.35 (v23.35)', verText || 'none');
+  // 라이브 버전 — 배포본 번들·서비스워커에서 직접 확인(화면 문구 위치에 의존하지 않는다)
+  const verText = await page.evaluate(async () => {
+    const sw = await fetch('./sw.js').then((r) => r.text()).catch(() => '');
+    const script = document.querySelector('script[src*="/assets/"]')?.getAttribute('src') ?? '';
+    const bundle = script ? await fetch(script).then((r) => r.text()).catch(() => '') : '';
+    // APP_VERSION_LABEL 은 번들에서 템플릿으로 합쳐져 두 값이 따로 들어간다 — 둘 다 있는지 본다.
+    return {
+      sw: sw.match(/moaplan-v\d+\.\d+/)?.[0] ?? null,
+      appVersion: bundle.includes('0.8.35'),
+      buildTag: bundle.includes('v23.35'),
+      bundleKB: Math.round(bundle.length / 1024),
+    };
+  });
+  rec(
+    'L1 라이브가 0.8.35 (v23.35)다',
+    verText.sw === 'moaplan-v23.35' && verText.appVersion && verText.buildTag,
+    JSON.stringify(verText),
+  );
 
   await page.goto(`${BASE}/#/`, { waitUntil: 'networkidle' }).catch(() => undefined);
   await wait(1400);
-  await page.getByText(/오사카 2박 3일/).first().click({ timeout: 25000 });
+  const osaka = page.getByText(/오사카 2박 3일 먹방 &/).first();
+  if (await osaka.count()) await osaka.click({ timeout: 25000 });
+  else await page.getByText(/오사카 2박 3일/).first().click({ timeout: 25000 });
   await page.getByText('Day 1').first().waitFor({ timeout: 25000 }).catch(() => undefined);
   await wait(2200);
   await shot('03-overseas-plan');
@@ -150,23 +165,86 @@ try {
   // ② ⋯ 이름 / ③ 길찾기 표기
   await page.evaluate(() => window.scrollTo(0, 0));
   await wait(600);
-  const cards = await page.evaluate(() =>
-    [...document.querySelectorAll('[data-item-id]')].map((card) => ({
-      title: (card.querySelector('h4')?.textContent ?? '').trim(),
-      moreAria: card.querySelector('[data-testid="item-more"]')?.getAttribute('aria-label') ?? '',
-      dirAria: card.querySelector('[data-testid="item-directions"]')?.getAttribute('aria-label') ?? '',
-    })),
-  );
+  const collect = () =>
+    page.evaluate(() =>
+      [...document.querySelectorAll('[data-item-id]')].map((card) => ({
+        title: (card.querySelector('h4')?.textContent ?? '').trim(),
+        moreAria: card.querySelector('[data-testid="item-more"]')?.getAttribute('aria-label') ?? '',
+        moreTitle: card.querySelector('[data-testid="item-more"]')?.getAttribute('title') ?? '',
+        dirAria: card.querySelector('[data-testid="item-directions"]')?.getAttribute('aria-label') ?? '',
+      })),
+    );
+  let cards = await collect();
+  if (!cards.some((c) => /공항/.test(c.title))) {
+    for (const day of ['Day 2', 'Day 3']) {
+      const tab = page.getByRole('button', { name: new RegExp(`^${day}\\b`) }).first();
+      if (!(await tab.count())) continue;
+      await tab.click().catch(() => undefined);
+      await wait(1500);
+      const rows = await collect();
+      if (rows.some((c) => /공항/.test(c.title))) {
+        cards = rows;
+        break;
+      }
+    }
+  }
   const airport = cards.find((c) => /공항/.test(c.title));
   const hotel = cards.find((c) => /호텔/.test(c.title));
+  /* 라이브 시드에 이동·공항 카드가 없을 수 있다 — 그때는 아무 카드나 열어
+     '이름은 짧고, 툴팁 목록 = 실제 메뉴' 규칙을 확인한다(대안은 메뉴에 있을 때만 툴팁에). */
+  const probeTitle = (airport ?? hotel)?.title ?? null;
+  let menuSync = null;
+  if (probeTitle) {
+    // 위 Day 순회에서 다른 날로 넘어가 카드가 화면에 없을 수 있다 — 원래 날(Day 1)로 돌아온다.
+    const visible = await page.evaluate(
+      (t) => [...document.querySelectorAll('[data-item-id] h4')].some((h) => h.textContent?.includes(t)),
+      probeTitle,
+    );
+    if (!visible) {
+      await page.getByRole('button', { name: /^Day 1\b/ }).first().click().catch(() => undefined);
+      await wait(1600);
+    }
+    const card = page.locator('[data-item-id]').filter({ hasText: probeTitle }).first();
+    await card.scrollIntoViewIfNeeded().catch(() => undefined);
+    await wait(400);
+    await card.locator('[data-testid="item-more"]').click().catch(() => undefined);
+    await wait(700);
+    menuSync = await page.evaluate(() => {
+      const box = document.querySelector('[data-testid="item-more-actions"]');
+      return box ? { opened: true } : null;
+    });
+    if (!menuSync) {
+      // 첫 클릭이 스크롤·포커스에 먹힐 수 있다 — 한 번만 다시 연다.
+      await card.locator('[data-testid="item-more"]').click().catch(() => undefined);
+      await wait(600);
+    } else {
+      await wait(300);
+    }
+    menuSync = await page.evaluate(() => {
+      const box = document.querySelector('[data-testid="item-more-actions"]');
+      return {
+        hasPlanB: Boolean(box?.querySelector('[data-testid="item-plan-b"]')),
+        menus: box ? box.querySelectorAll('button').length : 0,
+      };
+    });
+    await card.locator('[data-testid="item-more"]').click().catch(() => undefined);
+    await wait(300);
+  }
+  const probe = airport ?? hotel;
   rec(
-    'L6 이동·공항 카드 ⋯ 이름에 "대안"이 없다',
-    Boolean(airport) && !/대안/.test(airport.moreAria) && /코멘트/.test(airport.moreAria),
-    JSON.stringify(airport),
+    'L6 ⋯ 이름은 짧고 툴팁 목록이 실제 메뉴와 같다(공항 카드는 있을 때만 대안 없음)',
+    Boolean(probe) &&
+      /더보기$/.test(probe.moreAria.trim()) &&
+      /코멘트/.test(probe.moreTitle) &&
+      (menuSync
+        ? probe.moreTitle.includes('대안') === menuSync.hasPlanB
+        : false) &&
+      (!airport || !/대안/.test(airport.moreTitle)),
+    JSON.stringify({ probe: probe?.title, moreAria: probe?.moreAria, moreTitle: probe?.moreTitle, menuSync }),
   );
   rec(
-    'L7 일반 카드 ⋯ 이름에 대안이 있다',
-    Boolean(hotel) && /대안/.test(hotel.moreAria),
+    'L7 일반 카드 툴팁에는 대안이 있다',
+    Boolean(hotel) && /대안/.test(hotel.moreTitle) && !/[()]/.test(hotel.moreAria),
     JSON.stringify(hotel),
   );
   rec(
@@ -176,6 +254,11 @@ try {
   );
 
   if (hotel) {
+    // 공항 카드를 다른 날에서 봤다면 길찾기 확인은 Day 1로 돌아와서 한다.
+    if (!(await page.evaluate((t) => [...document.querySelectorAll('[data-item-id] h4')].some((h) => h.textContent?.includes(t)), hotel.title))) {
+      await page.getByRole('button', { name: /^Day 1\b/ }).first().click().catch(() => undefined);
+      await wait(1500);
+    }
     const card = page.locator('[data-item-id]').filter({ hasText: hotel.title }).first();
     const popupPromise = ctx.waitForEvent('page', { timeout: 9000 }).catch(() => null);
     await card.locator('[data-testid="item-directions"]').first().click();
@@ -200,13 +283,13 @@ try {
     return {
       count: rows.length,
       jargon: /Photon|Wikidata|(^|\s)OSM(\s|$)/.test(text),
-      localBadge: text.includes('현지 지도') || text.includes('위키'),
+      localBadge: text.includes('오픈지도') || text.includes('명소'),
       minH: rows.length ? Math.min(...rows.map((r) => Math.round(r.getBoundingClientRect().height))) : null,
       overflow: document.documentElement.scrollWidth > window.innerWidth,
     };
   });
   rec('L10 해외 장소 검색 결과가 나온다', picker.count > 0, JSON.stringify(picker));
-  rec('L11 출처 배지에 약어가 없다(현지 지도/위키)', !picker.jargon && picker.localBadge, JSON.stringify({ jargon: picker.jargon, local: picker.localBadge }));
+  rec('L11 출처 배지에 약어가 없다(오픈지도/명소)', !picker.jargon && picker.localBadge, JSON.stringify({ jargon: picker.jargon, local: picker.localBadge }));
   rec('L12 결과 행 32px 이상 · 가로 넘침 없음', picker.minH !== null && picker.minH >= 32 && !picker.overflow, JSON.stringify({ minH: picker.minH, overflow: picker.overflow }));
   await shot('06-place-search');
 } catch (error) {
