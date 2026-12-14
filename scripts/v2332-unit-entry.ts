@@ -101,10 +101,11 @@ function main() {
     return '지출 30×30 · 항공편 29×29 · 초대/복원/내보내기 24~28px';
   });
 
-  check('TAP-3 예산 수정(정산 상단)이 마이너스 마진으로 히트영역만 넓힌다', () => {
+  check('TAP-3 예산 수정(정산 상단)이 마이너스 마진으로 행 높이는 두고 32px 히트영역을 준다', () => {
     const src = read('src/components/plan/SplitTab.tsx');
-    ok(src.includes('-my-1 -mr-1 px-1.5 py-1.5 text-[11px] font-bold text-brand'), '예산 수정 패딩 없음');
-    return '행 높이 유지 + 히트영역 확대';
+    // v23.38 — 손가락으로 누를 수 있는 32px 을 주면서, 마이너스 마진으로 목록 행 높이는 그대로 둔다.
+    ok(src.includes('-my-1 -mr-1 inline-flex min-h-[32px] items-center px-1.5 py-1.5 text-[11px] font-bold text-brand'), '예산 수정 히트영역/패딩 불일치');
+    return '행 높이 유지 + 히트영역 32px';
   });
 
   const failed = results.filter((r) => !r.ok).length;

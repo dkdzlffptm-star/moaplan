@@ -1,6 +1,6 @@
 /**
  * v23.37 화면 검증 (데모, 390×844)
- *   ① 마이 버전 표기 0.8.37 (v23.37)
+ *   ① 마이 버전 표기 — package.json·version.ts 와 같은 값(버전을 올려도 이 검사는 표기 모양만 본다)
  *   ② 여행 칩: 환율 칩 32px·배지 '참고' · 환율 시트 '현재 참고 환율'
  *   ③ 정산: 지출 환율 줄이 '현재 참고 …'이고 100단위 표기
  *   ④ 장소 검색(해외): 타일 전에는 카테고리 아이콘(빈 회색 상자 없음), 타일 뒤 data-map-loaded=1
@@ -13,7 +13,7 @@
  */
 import { preview } from 'vite';
 import { chromium } from 'playwright';
-import { mkdirSync, writeFileSync, existsSync } from 'node:fs';
+import { mkdirSync, writeFileSync, existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
 const ROOT = process.cwd();
@@ -62,7 +62,9 @@ try {
   const adv = page.getByTestId('me-advanced-toggle');
   if (await adv.count()) { await adv.click(); await page.waitForTimeout(400); }
   const meText = await page.evaluate(() => document.body.innerText);
-  record('① 마이 버전 0.8.37 (v23.37)', /0\.8\.37 \(v23\.37\)/.test(meText), (meText.match(/0\.8\.\d+ \(v23\.\d+\)/) ?? ['(없음)'])[0]);
+  const pkgVersion = JSON.parse(readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version;
+  const shown = (meText.match(/0\.8\.\d+ \(v23\.\d+\)/) ?? ['(없음)'])[0];
+  record('① 마이 버전 표기 = package.json', /^0\.8\.\d+ \(v23\.\d+\)$/.test(shown) && shown.startsWith(`${pkgVersion} (`), `${shown} · package ${pkgVersion}`);
   await shot('c01-mypage');
 
   // ② 여행 칩 (오사카)

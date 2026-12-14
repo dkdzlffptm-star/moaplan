@@ -44,7 +44,7 @@ import { CATEGORY_META, type Plan, type PlanItem, type PlanNotice, type NoticeCh
 import type { Voter } from '../../lib/polls';
 import { won, wonCompact } from '../../lib/format';
 import { hasTime } from '../../lib/itemOrder';
-import { distanceLabel, haversineKm, isClosedOnDay, realCoordsOf, weekdayKo } from '../../lib/geo';
+import { haversineKm, isClosedOnDay, realCoordsOf, routeGapLabel, weekdayKo } from '../../lib/geo';
 import { directionsUrl } from '../../lib/mapLinks';
 import { MAP_TEXT } from '../../lib/mapCopy';
 import { destinationOverseas, isKoreaPoint } from '../../lib/mapScope';
@@ -676,7 +676,7 @@ export function TimelineTab({
             <button
               type="button"
               onClick={onOpenBudget}
-              className={`shrink-0 rounded-full px-2 py-0.5 text-[10.5px] font-bold tabular-nums ${
+              className={`inline-flex min-h-[32px] shrink-0 items-center rounded-full px-2 py-0.5 text-[10.5px] font-bold tabular-nums ${
                 budgetLeft < 0 ? 'bg-[#FFF1F2] text-[#D14343]' : 'bg-brand-50 text-brand'
               }`}
               data-testid="budget-chip"
@@ -916,7 +916,7 @@ export function TimelineTab({
                               <>
                                 {km !== null && (
                                   <span className="rounded-full bg-brand-50/80 px-2 py-0.5 font-semibold text-brand" data-testid="route-gap-km">
-                                    {distanceLabel(km)}
+                                    {routeGapLabel(km, item.title, next.title)}
                                   </span>
                                 )}
                                 <a

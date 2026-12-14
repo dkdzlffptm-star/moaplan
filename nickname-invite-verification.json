@@ -1,11 +1,13 @@
 {
   "base": "https://dkdzlffptm-star.github.io/moaplan",
-  "ranAt": "2026-12-14T08:56:15.288Z",
+  "ranAt": "2026-12-14T13:46:30.378Z",
   "pass": 46,
   "fail": 0,
   "consoleErrors": [
     "[http 400] POST https://bjoecnlkgytzybbjbfaj.supabase.co/rest/v1/rpc/set_my_profile",
-    "[console] Failed to load resource: the server responded with a status of 400 ()"
+    "[console] Failed to load resource: the server responded with a status of 400 ()",
+    "[http 403] GET https://bjoecnlkgytzybbjbfaj.supabase.co/auth/v1/user",
+    "[console] Failed to load resource: the server responded with a status of 403 ()"
   ],
   "results": [
     {
@@ -16,7 +18,7 @@
     {
       "step": "① A · 일정은 닉네임 없이 만들어진다",
       "ok": true,
-      "detail": "닉네임 초대 검증 427682 · a8e1249f-ba4f-4c54-b952-c1a2ff6c6159"
+      "detail": "닉네임 초대 검증 837483 · 47d3d3e2-9f4d-4f27-9564-58df150a66b1"
     },
     {
       "step": "① A · 협업 동작(공유)을 처음 누르면 닉네임 시트가 뜬다",
@@ -31,7 +33,7 @@
     {
       "step": "① A · 닉네임이 서버에 저장되고 내부 @아이디는 자동으로 만들어짐",
       "ok": true,
-      "detail": "name=검증알파427682 handle=427682"
+      "detail": "name=검증알파837483 handle=837483"
     },
     {
       "step": "② B · A와 같은 표시 닉네임 → 사용 가능 안내(중복 허용)",
@@ -46,12 +48,12 @@
     {
       "step": "② 서버 · 겹치는 표시 닉네임 저장 허용 · 내부 아이디는 자동이고 서로 다름",
       "ok": true,
-      "detail": "name=검증알파427682 handle=moa3549 (A 427682)"
+      "detail": "name=검증알파837483 handle=moa3004 (A 837483)"
     },
     {
       "step": "② B · 내 닉네임으로 변경 완료(@아이디는 유지)",
       "ok": true,
-      "detail": "name=검증베타427682 handle=moa3549"
+      "detail": "name=검증베타837483 handle=moa3004"
     },
     {
       "step": "③ A · 공유 시트에 \"닉네임·아이디로 바로 초대\" 칸",
@@ -61,67 +63,67 @@
     {
       "step": "③ A · B를 닉네임으로 검색(이름 수동 입력 없음)",
       "ok": true,
-      "detail": "hit invite-hit-moa3549"
+      "detail": "hit invite-hit-moa3004"
     },
     {
       "step": "③ A · 보낸 초대가 \"수락을 기다리는 초대\"에 표시",
       "ok": true,
-      "detail": "수락을 기다리는 초대 검증베타427682@moa3549 대기"
+      "detail": "수락을 기다리는 초대 검증베타837483@moa3004 대기"
     },
     {
       "step": "③ B · 홈에 A의 초대 카드 도착",
       "ok": true,
-      "detail": "초대받은 일정 1 📅 닉네임 초대 검증 427682 12.15 (화) ~ 12.17 (목) · 2박 3일 검증알파427682님이 초대했어요 거절 수락"
+      "detail": "초대받은 일정 1 📅 닉네임 초대 검증 837483 12.15 (화) ~ 12.17 (목) · 2박 3일 검증알파837483님이 초대했어요 거절 수락"
     },
     {
       "step": "③ B · 초대 카드에 주최자 닉네임만 표시(@아이디는 노출하지 않음)",
       "ok": true,
-      "detail": "초대받은 일정 1 📅 닉네임 초대 검증 427682 12.15 (화) ~ 12.17 (목) · 2박 3일 검증알파427682님이 초대했어요 거절 수락"
+      "detail": "초대받은 일정 1 📅 닉네임 초대 검증 837483 12.15 (화) ~ 12.17 (목) · 2박 3일 검증알파837483님이 초대했어요 거절 수락"
     },
     {
       "step": "③ B · 수락하면 그 일정으로 바로 이동",
       "ok": true,
-      "detail": "a8e1249f-ba4f-4c54-b952-c1a2ff6c6159 vs a8e1249f-ba4f-4c54-b952-c1a2ff6c6159"
+      "detail": "47d3d3e2-9f4d-4f27-9564-58df150a66b1 vs 47d3d3e2-9f4d-4f27-9564-58df150a66b1"
     },
     {
       "step": "③ 서버 · B가 B가 정한 닉네임 그대로 명단에 추가(이름 재입력 없음)",
       "ok": true,
-      "detail": "명단: 검증알파427682, 검증베타427682"
+      "detail": "명단: 검증알파837483, 검증베타837483"
     },
     {
       "step": "③ B · 화면 상단 \"내 상태\"가 B 닉네임",
       "ok": true,
-      "detail": "검증베타427682 · 준비중"
+      "detail": "검증베타837483 · 준비중"
     },
     {
       "step": "③ A · 참여자 목록에 B가 실시간으로 보임",
       "ok": true,
-      "detail": "함께하는 멤버 링크를 다시 만들면 예전 링크는 바로 막혀요. 내보낸 사람은 이 일정에서 빠져요. 초대 링크 다시 만들기 검증베타427682 준비중 내보내기"
+      "detail": "함께하는 멤버 링크를 다시 만들면 예전 링크는 바로 막혀요. 내보낸 사람은 이 일정에서 빠져요. 초대 링크 다시 만들기 검증베타837483 준비중 내보내기"
     },
     {
       "step": "④ B · 새 일정 생성",
       "ok": true,
-      "detail": "상호 초대 검증 427682 · bf22fe1f-ea1c-48c2-99c6-16d19ff6c151"
+      "detail": "상호 초대 검증 837483 · 033694c7-2a4c-4684-983e-6e4f8618b3fb"
     },
     {
       "step": "④ B · A를 닉네임으로 검색",
       "ok": true,
-      "detail": "hit invite-hit-427682"
+      "detail": "hit invite-hit-837483"
     },
     {
       "step": "④ B · A에게 보낸 초대 대기 표시",
       "ok": true,
-      "detail": "수락을 기다리는 초대 검증알파427682@427682 대기"
+      "detail": "수락을 기다리는 초대 검증알파837483@837483 대기"
     },
     {
       "step": "④ A · 홈에 B의 초대 도착",
       "ok": true,
-      "detail": "초대받은 일정 1 📅 상호 초대 검증 427682 12.15 (화) ~ 12.17 (목) · 2박 3일 검증베타427682님이 초대했어요 거절 수락"
+      "detail": "초대받은 일정 1 📅 상호 초대 검증 837483 12.15 (화) ~ 12.17 (목) · 2박 3일 검증베타837483님이 초대했어요 거절 수락"
     },
     {
       "step": "④ 서버 · A가 자동으로 B의 일정 명단에 추가",
       "ok": true,
-      "detail": "명단: 검증베타427682, 검증알파427682"
+      "detail": "명단: 검증알파837483, 검증베타837483"
     },
     {
       "step": "④ B 화면 · 약속 라이브에 A 표시",
@@ -131,32 +133,32 @@
     {
       "step": "④ A 화면 · 내 상태가 A 닉네임",
       "ok": true,
-      "detail": "검증알파427682 · 준비중"
+      "detail": "검증알파837483 · 준비중"
     },
     {
       "step": "④ A↔B · 약속 라이브가 서로 반영",
       "ok": true,
-      "detail": "A 상태 변화 후 B 화면에 검증알파427682 표시 true"
+      "detail": "A 상태 변화 후 B 화면에 검증알파837483 표시 true"
     },
     {
       "step": "④ N빵 · 정산 참여자에 A·B 모두 표시(공유 일정)",
       "ok": true,
-      "detail": "검증베타427682 | 검증알파427682\n나"
+      "detail": "검증알파837483\n나 | 검증베타837483"
     },
     {
       "step": "⑤ A · 세 번째 일정 공유 링크 생성",
       "ok": true,
-      "detail": "https://dkdzlffptm-star.github.io/moaplan/#/s/ringkeu-jadong-chamyeo-4-hdnw"
+      "detail": "https://dkdzlffptm-star.github.io/moaplan/#/s/ringkeu-jadong-chamyeo-8-ynok"
     },
     {
       "step": "⑤ 링크 진입 · 닉네임이 있는 B는 이름 입력칸 없이 \"B님으로 참여\" 버튼",
       "ok": true,
-      "detail": "입력칸 0개 · 버튼 \"검증베타427682님으로 참여\""
+      "detail": "입력칸 0개 · 버튼 \"검증베타837483님으로 참여\""
     },
     {
       "step": "⑤ 서버 · B가 이름 재입력 없이 그 일정 명단에 자동 참여",
       "ok": true,
-      "detail": "명단: 검증알파427682, 검증베타427682"
+      "detail": "명단: 검증알파837483, 검증베타837483"
     },
     {
       "step": "⑥ 서버 · 다른 사람 @아이디(대문자 입력) 저장 거부",
@@ -181,12 +183,12 @@
     {
       "step": "⑥ 서버 · 대소문자만 다른 닉네임 저장 허용(v10)",
       "ok": true,
-      "detail": "A=QaCase427682 → B=qacase427682 · HTTP 200"
+      "detail": "A=QaCase837483 → B=qacase837483 · HTTP 200"
     },
     {
       "step": "⑥ 정리 · A 닉네임 원복",
       "ok": true,
-      "detail": "{\"id\":\"ecdf081d-ec5d-4d78-857d-f063e981411f\",\"name\":\"검증알파427682\",\"handle\":\"42768"
+      "detail": "{\"id\":\"5e090fc7-1ade-4d6f-a9ad-8593aabf27f0\",\"name\":\"검증알파837483\",\"handle\":\"83748"
     },
     {
       "step": "⑥ 사전 확인 · 닉네임 사용 가능(name_ok=true) · @아이디 불가(handle_ok=false)",
@@ -196,12 +198,12 @@
     {
       "step": "설정 · 마이페이지에 내 @아이디 표시(내 화면에서만)",
       "ok": true,
-      "detail": "@moa3549"
+      "detail": "@moa3004"
     },
     {
       "step": "설정 · 마이페이지에서 닉네임 수정 모달이 현재 값으로 열림",
       "ok": true,
-      "detail": "\"검증베타427682\""
+      "detail": "\"검증베타837483\""
     },
     {
       "step": "설정 · 수정 중에도 겹치는 닉네임 저장 가능",

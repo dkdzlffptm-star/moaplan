@@ -280,7 +280,7 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
               setBudgetInput(String(budget || 0));
               setBudgetOpen(true);
             }}
-            className="-my-1 -mr-1 px-1.5 py-1.5 text-[11px] font-bold text-brand"
+            className="-my-1 -mr-1 inline-flex min-h-[32px] items-center px-1.5 py-1.5 text-[11px] font-bold text-brand"
             data-testid="split-budget-edit"
           >
             {budget > 0 ? tr('예산 수정', 'Edit budget') : tr('예산 설정', 'Set budget')}
@@ -496,7 +496,7 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
                   setAccountInput(account);
                   setAccountOpen(true);
                 }}
-                className={`flex items-center gap-1 rounded-lg px-2 py-1.5 text-[11px] font-semibold ${
+                className={`flex min-h-[32px] items-center gap-1 rounded-lg px-2 py-1.5 text-[11px] font-semibold ${
                   account ? 'bg-[#E8F7EF] text-[#0F8A4B]' : 'bg-[#F2F4F6] text-ink-soft'
                 }`}
               >
@@ -505,7 +505,7 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
               <button
                 type="button"
                 onClick={copySummary}
-                className="flex items-center gap-1 rounded-lg bg-[#F2F4F6] px-2 py-1.5 text-[11px] font-semibold text-ink-soft"
+                className="flex min-h-[32px] items-center gap-1 rounded-lg bg-[#F2F4F6] px-2 py-1.5 text-[11px] font-semibold text-ink-soft"
               >
                 <Copy size={12} /> {tr('복사', 'Copy')}
               </button>
@@ -539,7 +539,7 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
                       type="button"
                       onClick={() => void toggleDone(t.from_id, t.to_id, t.amount)}
                       aria-pressed={done}
-                      className={`shrink-0 whitespace-nowrap rounded-lg px-1.5 py-1.5 text-[10px] font-bold ${
+                      className={`shrink-0 whitespace-nowrap rounded-lg px-1.5 py-1.5 text-[10px] font-bold inline-flex min-h-[32px] items-center ${
                         done ? 'bg-[#E8F7EF] text-[#0F8A4B]' : 'bg-[#F2F4F6] text-ink-soft'
                       }`}
                       data-testid="split-transfer-done"
@@ -569,7 +569,7 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
                   setMemberName(m.name);
                   setMemberConfirmRemove(false);
                 }}
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#F7F8FA] py-1 pl-2 pr-2.5 text-[11.5px] font-medium text-ink-soft active:bg-[#E9EDF2]"
+                className="inline-flex min-h-[32px] items-center gap-1.5 rounded-full bg-[#F7F8FA] py-1 pl-2 pr-2.5 text-[11.5px] font-medium text-ink-soft active:bg-[#E9EDF2]"
                 aria-label={tr(`${nm(m)} 참여자 수정`, `Edit ${nm(m)}`)}
                 data-testid="split-member-chip"
               >
@@ -589,7 +589,7 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
             <button
               type="button"
               onClick={() => setMemberOpen(true)}
-              className="inline-flex items-center gap-0.5 rounded-full border border-dashed border-[#D5DCE4] px-2 py-1 text-[11.5px] font-semibold text-ink-mute"
+              className="inline-flex min-h-[32px] items-center gap-0.5 rounded-full border border-dashed border-[#D5DCE4] px-2 py-1 text-[11.5px] font-semibold text-ink-mute"
               data-testid="split-member-add"
             >
               <UserPlus size={11} /> {tr('추가', 'Add')}

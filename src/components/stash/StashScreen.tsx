@@ -761,7 +761,7 @@ export function StashScreen({
                       const likes = await db.likeStash(s.id);
                       setStashes((prev) => prev.map((x) => (x.id === s.id ? { ...x, likes } : x)));
                     }}
-                    className="mt-2 inline-flex items-center gap-1 rounded-full bg-rose-50 px-2.5 py-1 text-[10.5px] font-semibold text-rose-500"
+                    className="mt-2 inline-flex min-h-[32px] items-center gap-1 rounded-full bg-rose-50 px-2.5 py-1 text-[10.5px] font-semibold text-rose-500"
                   >
                     <Heart size={10} /> {tr('같이 가고 싶어요 {n}', 'Want to go {n}', { n: s.likes })}
                   </button>

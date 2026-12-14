@@ -124,6 +124,34 @@ export function distanceLabel(km: number): string {
  * 최단 동선(그리디) 정렬 — 실제 좌표가 있는 장소끼리만 순서를 바꾼다(v23.20).
  * 좌표 없는 장소는 원래 자리에 그대로 두어, 위치를 모르는 곳이 동선 계산에 섞이지 않게 한다.
  */
+/**
+ * 공항이 낀 구간인지 — '간사이 국제공항 도착' → '난바 호텔 체크인' 처럼 공항과 시내를 오가는 구간.
+ *
+ * v23.38 — 이런 구간은 35km 안팎이라 `직선 약 34.9km · 차로 약 52분` 으로 찍혔다. 그런데 실제
+ * 이동은 전철·리무진이고 일정 메모에도 '난카이선 특급 45분' 이라고 적혀 있어, 화면 두 곳이
+ * 다른 말을 했다. 공항 구간은 거리 대신 **어떤 이동인지**를 먼저 알린다.
+ */
+export function airportLegKind(titleA: string, titleB: string): 'none' | 'to-city' | 'flight' {
+  const isAirport = (t: string) => /공항|airport|空港|机场|機場/i.test(t ?? '');
+  const a = isAirport(titleA);
+  const b = isAirport(titleB);
+  if (a && b) return 'flight';
+  if (a || b) return 'to-city';
+  return 'none';
+}
+
+/** 두 장소 사이 거리 라벨 — 공항 구간은 이동 수단을 짚어 준다(`distanceLabel` 의 공항판). */
+export function routeGapLabel(km: number, titleA = '', titleB = ''): string {
+  const kind = airportLegKind(titleA, titleB);
+  if (kind === 'none') return distanceLabel(km);
+  const en = getLang() === 'en';
+  if (!Number.isFinite(km) || km <= 0) return en ? 'Right next to each other' : '바로 인접';
+  const meters = km * 1000;
+  const dist = km < 1 ? `${meters < 100 ? Math.round(meters) : Math.round(meters / 10) * 10}m` : `${km.toFixed(1)}km`;
+  if (kind === 'flight') return en ? `Straight ~${dist} · by air` : `직선 약 ${dist} · 항공편 이동`;
+  return en ? `Straight ~${dist} · airport transfer` : `직선 약 ${dist} · 공항 ↔ 시내 이동`;
+}
+
 export function optimizeRoute(_plan: { destination: string }, items: PlanItem[]): PlanItem[] {
   const located = items
     .map((item, idx) => ({ item, idx, coord: realCoordsOf(item) }))

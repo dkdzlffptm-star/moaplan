@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { GOOGLE_MAPS_API_KEY, MAP_MAX_ZOOM } from '../../lib/mapTiles';
 import { offsetCoord } from '../../lib/pinSpread';
+import { useTranslate } from '../../lib/i18n';
 import type { LeafletMapProps, MapMarker } from './LeafletMap';
 import { MapOfflineNotice } from './MapOfflineNotice';
 
@@ -94,11 +95,21 @@ export function GoogleMapView({
   onUnavailable,
 }: GoogleMapViewProps) {
   const hostRef = useRef<HTMLDivElement | null>(null);
+  const tr = useTranslate();
   const mapRef = useRef<GoogleMap | null>(null);
   const markerRefs = useRef<any[]>([]);
   const lineRef = useRef<any[]>([]);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
+  /**
+   * 실제로 타일이 한 장이라도 그려졌는지.
+   *
+   * v23.38 — 구글맵 데모 키 일일 한도를 다 쓰면 구글맵이 **오류 상자도 없이** `.gm-style` 만 만든 채
+   * 회색 빈 상자로 남는다. 예전 감지는 `gm-err-container`/`.gm-style` 유무만 봐서 이 상태를 놓쳤고,
+   * 보관함·일정 지도가 계속 회색이었다. 이제 `tilesloaded`(첫 타일이 그려진 순간)를 기다렸다가
+   * 일정 시간 안에 오지 않으면 기본 지도(OpenStreetMap)로 넘긴다.
+   */
+  const [tilesOk, setTilesOk] = useState(false);
   const [view, setView] = useState({ lat: center.lat, lng: center.lng, zoom });
   const canDrag = draggable ?? interactive;
 
@@ -139,6 +150,9 @@ export function GoogleMapView({
         });
         mapRef.current = map;
         window.__moaplanGoogleMap = map;
+        map.addListener('tilesloaded', () => {
+          if (alive) setTilesOk(true);
+        });
         appliedViewRef.current = { lat: center.lat, lng: center.lng, zoom };
         zoomPropRef.current = zoom;
 
@@ -165,6 +179,38 @@ export function GoogleMapView({
             }
           }, ms);
         });
+        /**
+         * ③ 6.5초가 지나도 타일이 한 장도 안 그려졌으면(데모 키 한도 소진·타일 차단) 기본 지도로 넘긴다.
+         *    회색 빈 상자를 남겨 두는 것보다 키 없이도 그려지는 OSM 이 낫다.
+         *
+         *    느린 회선에서 정상 구글맵을 OSM 으로 잘못 강등하지 않도록 세 가지를 함께 본다(v23.38 제미나이 검토):
+         *    · 오프라인이면 판정하지 않는다 — 타일이 안 오는 게 당연하고 `MapOfflineNotice` 가 안내한다.
+         *    · 탭이 백그라운드면 타일을 그리지 않으므로, 화면이 다시 보일 때까지 판정을 미룬다.
+         *    · 판정은 '타일 요청 자체가 없었는지'(img 0장) 또는 '요청은 있었는데 한 장도 못 그렸는지'로 하고,
+         *      시간을 6.5초로 넉넉히 준다.
+         */
+        const checkTiles = () => {
+          if (!alive || !hostRef.current) return;
+          const imgs = [...hostRef.current.querySelectorAll('img')];
+          const painted = imgs.some((img) => img.naturalWidth > 0);
+          if (!painted) {
+            setFailed(true);
+            onUnavailable();
+          }
+        };
+        window.setTimeout(() => {
+          if (!alive) return;
+          if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+          if (typeof document !== 'undefined' && document.visibilityState === 'hidden') {
+            const once = () => {
+              document.removeEventListener('visibilitychange', once);
+              if (document.visibilityState === 'visible') window.setTimeout(checkTiles, 1500);
+            };
+            document.addEventListener('visibilitychange', once);
+            return;
+          }
+          checkTiles();
+        }, 6500);
 
         // POI(가게·명소) 클릭 → placeId 로 상세를 받아 장소명·주소까지 채운다.
         const placesApi = maps.places;
@@ -448,12 +494,21 @@ export function GoogleMapView({
       className={`relative isolate overflow-hidden rounded-xl bg-[#E8EEF4] ${className}`}
       style={{ height }}
       data-map-provider={failed ? 'google-failed' : 'google'}
+      data-map-tiles={tilesOk ? 'ok' : 'loading'}
       data-map-zoom={view.zoom}
       data-map-center={`${view.lat.toFixed(5)},${view.lng.toFixed(5)}`}
       data-map-user-adjusted={userAdjustedRef.current ? '1' : '0'}
       aria-label={label}
     >
       <div ref={hostRef} className="absolute inset-0" />
+      {!tilesOk && !failed && (
+        <div
+          className="pointer-events-none absolute inset-x-2 top-2 z-[500] rounded-lg bg-white/90 px-2 py-1 text-center text-[10px] font-semibold text-ink-mute shadow-sm"
+          data-testid="map-loading-notice"
+        >
+          {tr('지도 타일 불러오는 중…', 'Loading map tiles…')}
+        </div>
+      )}
       <MapOfflineNotice />
     </div>
   );

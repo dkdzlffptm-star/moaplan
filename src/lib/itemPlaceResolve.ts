@@ -193,6 +193,34 @@ function confidentOverseas(query: string, name: string, accepted: string[]): boo
   return forms.some((form) => hit.includes(form) || form.includes(hit));
 }
 
+/**
+ * 확신되는 후보 중 **가장 가까운** 곳을 고른다(v23.38).
+ *
+ * 예전에는 지도 소스가 돌려준 순서에서 처음 맞는 후보를 그대로 썼다. 같은 이름의 장소가
+ * 도시 안에 여럿이면(체인점·동명 성·동명 역) 먼 동네 것이 먼저 오는 일이 있었고,
+ * 그 핀이 30km 밖에 박혀 동선이 튀었다. 이제 거리를 재서 가장 가까운 후보를 쓴다.
+ * 중심을 모를 때(목적지 미정)는 예전처럼 첫 후보를 쓴다.
+ */
+export function pickNearestMatch<T extends { lat: number; lng: number }>(
+  hits: T[],
+  center: { lat: number; lng: number } | undefined,
+  accept: (hit: T) => boolean,
+): T | null {
+  let best: T | null = null;
+  let bestKm = Infinity;
+  for (const hit of hits) {
+    if (!Number.isFinite(hit.lat) || !Number.isFinite(hit.lng)) continue;
+    if (!accept(hit)) continue;
+    if (!center) return hit;
+    const km = haversineKm(center.lat, center.lng, hit.lat, hit.lng);
+    if (km < bestKm) {
+      bestKm = km;
+      best = hit;
+    }
+  }
+  return best;
+}
+
 export async function resolveItemPlace(
   name: string,
   options: ResolveItemPlaceOptions,
@@ -220,7 +248,11 @@ export async function resolveItemPlace(
   // 국내(또는 목적지 미정) — 카카오 키워드 검색이 상호명·도로명 주소를 가장 정확히 준다.
   if (context.scope !== 'overseas') {
     const kakao = await searchKakaoContextual(query, { center }).catch(() => []);
-    const hit = kakao.find((row) => confidentDomestic(query, row.name) && roadOk(row.name) && nearCenter(row, center, MAX_DOMESTIC_KM));
+    const hit = pickNearestMatch(
+      kakao,
+      center,
+      (row) => confidentDomestic(query, row.name) && roadOk(row.name) && nearCenter(row, center, MAX_DOMESTIC_KM),
+    );
     if (hit && Number.isFinite(hit.lat) && Number.isFinite(hit.lng)) {
       return {
         lat: hit.lat,
@@ -248,13 +280,8 @@ export async function resolveItemPlace(
   }).catch(() => []);
   // 국내 일정에서 OSM 폴백을 쓸 때도 '다른 도시의 동명 장소'는 받지 않는다.
   const maxKm = context.scope === 'overseas' ? MAX_OVERSEAS_KM : MAX_DOMESTIC_KM;
-  const match = (found as OverseasHit[]).find(
-    (hit) =>
-      Number.isFinite(hit.lat) &&
-      Number.isFinite(hit.lng) &&
-      nearCenter(hit, center, maxKm) &&
-      roadOk(hit.name) &&
-      confidentOverseas(query, hit.name, accepted),
+  const match = pickNearestMatch(found as OverseasHit[], center, (hit) =>
+    nearCenter(hit, center, maxKm) && roadOk(hit.name) && confidentOverseas(query, hit.name, accepted),
   );
   if (match) {
     const address = clean('address' in match ? match.address : '');

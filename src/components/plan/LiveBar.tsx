@@ -112,7 +112,7 @@ export function LiveBar({
           <button
             type="button"
             onClick={onCycleSelf}
-            className={`rounded-full border px-2.5 py-1 text-[11.5px] font-bold ${toneOf(self.status)}`}
+            className={`inline-flex min-h-[32px] items-center rounded-full border px-2.5 py-1 text-[11.5px] font-bold ${toneOf(self.status)}`}
             aria-label={`${tr('내 상태', 'My status')}: ${self.name} ${self.status}`}
             data-testid="live-self-chip"
           >
@@ -289,7 +289,7 @@ export function LiveBar({
           ) : (
             <div className="flex flex-wrap items-center gap-1.5">
               {others.map((person) => {
-                const chipClass = `rounded-full border px-2.5 py-1 text-[10.5px] font-semibold ${toneOf(person.status)}`;
+                const chipClass = `inline-flex min-h-[32px] items-center rounded-full border px-2.5 py-1 text-[10.5px] font-semibold ${toneOf(person.status)}`;
                 const content = (
                   <>
                     <span className="mr-1 inline-block h-1.5 w-1.5 rounded-full align-middle" style={{ background: dotOf(person.status) }} />

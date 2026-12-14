@@ -44,7 +44,7 @@ export function FlightCards({
         <span className="flex items-center gap-1 text-[12px] font-extrabold text-ink">
           <Plane size={14} className="text-brand" /> {tr('항공편 번호 카드', 'Flight cards')} ({flights.length})
         </span>
-        <button type="button" onClick={onAdd} className="rounded-full bg-brand-50 px-2.5 py-1 text-[11px] font-bold text-brand">
+        <button type="button" onClick={onAdd} className="inline-flex min-h-[32px] items-center rounded-full bg-brand-50 px-2.5 py-1 text-[11px] font-bold text-brand">
           + {tr('편명 번호로 추가', 'Add by flight no.')}
         </button>
       </div>
@@ -159,7 +159,7 @@ export function FlightCards({
                 <button
                   type="button"
                   onClick={() => onCopy(fl.ref)}
-                  className="flex shrink-0 items-center gap-1 rounded bg-white/15 px-2 py-0.5 font-mono text-white"
+                  className="inline-flex min-h-[32px] shrink-0 items-center gap-1 rounded bg-white/15 px-2 py-0.5 font-mono text-white"
                 >
                   <Copy size={9} /> PNR {fl.ref}
                 </button>

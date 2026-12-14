@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { ChevronDown, ChevronUp, Hand, Lock, Map as MapIcon, Plus } from 'lucide-react';
 import type { Plan, PlanItem } from '../../types';
-import { dayDistanceKm, distanceLabel, haversineKm, realCoordsOf } from '../../lib/geo';
+import { dayDistanceKm, haversineKm, realCoordsOf, routeGapLabel } from '../../lib/geo';
 import { destinationCenter } from '../../data/destinations';
 import { MapView } from '../map/MapView';
 import { MapResizeHandle, useMapHeight } from '../map/MapResizeHandle';
@@ -117,11 +117,17 @@ export function RouteMap({
       : { lat: 37.5444, lng: 127.0557 };
   /** 실제 좌표가 있는 장소를 순서대로 이은 구간 — 좌표 없는 곳은 구간에서 빠진다. */
   const segments = useMemo(() => {
-    const rows: { from: number; to: number; km: number }[] = [];
+    const rows: { from: number; to: number; km: number; fromTitle: string; toTitle: string }[] = [];
     for (let i = 0; i < located.length - 1; i += 1) {
       const a = located[i];
       const b = located[i + 1];
-      rows.push({ from: a.idx + 1, to: b.idx + 1, km: haversineKm(a.coord[0], a.coord[1], b.coord[0], b.coord[1]) });
+      rows.push({
+        from: a.idx + 1,
+        to: b.idx + 1,
+        km: haversineKm(a.coord[0], a.coord[1], b.coord[0], b.coord[1]),
+        fromTitle: a.item.title,
+        toTitle: b.item.title,
+      });
     }
     return rows;
   }, [located]);
@@ -289,7 +295,7 @@ export function RouteMap({
               key={`${seg.from}-${seg.to}`}
               className="rounded-full bg-brand-50/70 px-2 py-0.5 text-[10px] font-semibold text-brand-700"
             >
-              {seg.from}→{seg.to} {distanceLabel(seg.km)}
+              {seg.from}→{seg.to} {routeGapLabel(seg.km, seg.fromTitle, seg.toTitle)}
             </span>
           ))}
         </div>
