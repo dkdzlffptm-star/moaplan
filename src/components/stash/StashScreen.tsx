@@ -559,7 +559,7 @@ export function StashScreen({
         )}
       </header>
 
-      <main className={`flex-1 space-y-2.5 px-4 pt-3 ${selected.length > 0 ? 'pb-[calc(env(safe-area-inset-bottom,0px)+220px)]' : 'pb-[calc(env(safe-area-inset-bottom,0px)+92px)]'}`}>
+      <main className={`flex-1 space-y-2.5 px-4 pt-3 ${selected.length > 0 ? 'pb-[calc(env(safe-area-inset-bottom,0px)+240px)]' : 'pb-[calc(env(safe-area-inset-bottom,0px)+92px)]'}`}>
         {activeBoard && boardStashes.length > 0 && (
           <section className="card overflow-hidden" data-testid="stash-map-card">
             <div className="flex items-center justify-between gap-2 border-b border-[#F2F4F6] px-3.5 py-2.5">

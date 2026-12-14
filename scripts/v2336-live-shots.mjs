@@ -125,6 +125,21 @@ try {
   await page.getByRole('button', { name: /공동보관함/ }).first().click();
   await page.waitForTimeout(1800);
   await shot(page, '07-stash');
+  // 보관함이 비어 있으면(새 게스트) 장소 하나를 담아 선택 바를 실제로 띄운다.
+  if (!(await page.getByTestId('stash-select').count())) {
+    const addOpen = page.getByTestId('stash-add-open');
+    if (await addOpen.count()) {
+      await addOpen.click();
+      await page.waitForTimeout(900);
+      const name = page.getByTestId('stash-add-name');
+      if (await name.count()) {
+        await name.fill('검증용 보관함 장소');
+        const done = page.getByTestId('stash-add-done');
+        if (await done.count()) await done.click();
+        await page.waitForTimeout(1600);
+      }
+    }
+  }
   const sel = page.getByTestId('stash-select').first();
   if (await sel.count()) {
     await sel.click();

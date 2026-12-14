@@ -131,8 +131,9 @@ async function main() {
     ok(/data-testid="ai-undo-bar"/.test(src), 'ai-undo-bar 없음');
     ok(/z-\[890\]/.test(src), 'z-index 가 890 이 아니다(시트 900 아래여야 한다)');
     ok(/bottom-\[calc\(env\(safe-area-inset-bottom,0px\)\+88px\)\]/.test(src), '하단 탭 위(88px)가 아니다');
+    ok(/pointer-events-none fixed bottom/.test(src), '바가 아래 화면의 탭을 가로챈다(pointer-events-none 아님)');
     ok(!/z-\[950\]/.test(src), '옛 z-950 이 남아 있다');
-    return 'z-890 · bottom env+88';
+    return 'z-890 · bottom env+88 · pointer-events-none';
   });
 
   await check('STASH-1 보관함 버튼·칩이 32px 이상', () => {
@@ -148,9 +149,9 @@ async function main() {
   await check('STASH-2 선택 바는 하단 탭 위에 고정된다', () => {
     const src = read('src/components/stash/StashScreen.tsx');
     ok(/fixed inset-x-4 bottom-\[calc\(env\(safe-area-inset-bottom,0px\)\+80px\)\]/.test(src), '선택 바가 fixed 가 아니다');
-    ok(/pb-\[calc\(env\(safe-area-inset-bottom,0px\)\+220px\)\]/.test(src), '선택 시 목록 아래 여백이 없다');
+    ok(/pb-\[calc\(env\(safe-area-inset-bottom,0px\)\+240px\)\]/.test(src), '선택 시 목록 아래 여백이 없다');
     ok(/data-testid="stash-add-to-plan"/.test(src), '이 일정에 담기 버튼 없음');
-    return 'fixed bottom env+80 · 목록 여백 220';
+    return 'fixed bottom env+80 · 목록 여백 240';
   });
 
   await check('MYPAGE-1 언어·테마 칩 32px · 섹션 라벨 대비 상향', () => {
