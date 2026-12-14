@@ -259,16 +259,13 @@ export function RouteMap({
               {trText('번호 핀을 누르면 장소 정보 · 📝는 메모 핀 · 거리는 직선거리 예상', 'Tap a pin for details · 📝 memo pin · distances are straight-line estimates')}
               {/* 지금 그려진 지도가 기본 지도일 때만 OSM 이라고 적는다 —
                   카카오맵을 보면서 '기본 지도 OpenStreetMap' 이라고 적히면 잘못 읽힌다(v23.23). */}
+              {/* v23.37: 폴백 배지가 '기본 지도로 보는 중'을 이미 말한다 — 하단은 출처만 적는다. */}
               {canSwitchMap && !overseas && activeMap === 'basic'
-                ? trText(' · 기본 지도 OpenStreetMap', ' · Basic map: OpenStreetMap')
+                ? trText(' · 지도 출처 OpenStreetMap', ' · Map data: OpenStreetMap')
                 : ''}
               {/* v23.35: 해외 기본 지도에서 '핀 위치 기준으로 그려요'는 핀을 좌표로 찍는다는 개발 설명처럼 읽혔다.
                   사용자가 알아야 하는 것은 '지금 지도에서도 핀·동선이 그대로 보인다'는 사실이다. */}
-              {canSwitchMap && overseas
-                ? activeMap === 'google'
-                  ? trText(MAP_TEXT.overseasNoteGoogle.ko, MAP_TEXT.overseasNoteGoogle.en)
-                  : trText(MAP_TEXT.overseasNoteBasic.ko, MAP_TEXT.overseasNoteBasic.en)
-                : ''}
+              {/* 해외는 지도 위 배지(MapAutoNotice)가 어떤 지도인지 말한다 — 하단에서 되풀이하지 않는다(v23.37). */}
             </p>
             {missingCount > 0 && (
               <p className="mt-0.5 text-[9.5px] leading-snug text-ink-faint">

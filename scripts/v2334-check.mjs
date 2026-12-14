@@ -12,6 +12,7 @@ import { preview } from 'vite';
 import { chromium } from 'playwright';
 import { mkdirSync, writeFileSync, existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { deleteBrowserGuests } from './lib/browser-guest-cleanup.mjs';
 
 const ROOT = process.cwd();
 const OUT = path.join(ROOT, 'qa-results', 'v2334');
@@ -180,6 +181,13 @@ const bundleText = bundles.map((f) => readFileSync(path.join(assets, f), 'utf8')
 record('K11 번들에 OIDC 인가 경로·스코프가 있다', bundleText.includes('kauth.kakao.com/oauth/authorize') && bundleText.includes('openid profile_nickname profile_image'), `${bundles.length}개 번들`);
 record('K12 번들에 account_email 요청이 없다', !bundleText.includes('account_email'), 'account_email 미포함');
 record('K13 번들에 옛 "카카오·Apple 로그인은 준비 중" 문구가 없다', !/카카오·Apple 로그인은 준비 중/.test(bundleText), '옛 문구 제거');
+
+// v23.37: 화면이 스스로 만든 익명 게스트도 검사가 지운다 — 남은 계정이 DB 에 쌓이던 문제.
+await deleteBrowserGuests([page], {
+  url: env.VITE_SUPABASE_URL,
+  key: env.VITE_SUPABASE_ANON_KEY,
+  log: (line) => record('K14 브라우저 게스트 정리(delete_my_account)', true, line.trim()),
+}).catch(() => undefined);
 
 writeFileSync(path.join(OUT, 'probe.json'), JSON.stringify({ at: new Date().toISOString(), results }, null, 1));
 await browser.close();

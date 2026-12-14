@@ -46,6 +46,8 @@ export function PlaceThumb({
 }) {
   const [imgFailed, setImgFailed] = useState(false);
   const [mapFailed, setMapFailed] = useState(false);
+  /** 미니맵 타일이 아직 오지 않았을 때 — 회색 빈 상자 대신 카테고리 아이콘을 깔아 둔다(v23.37). */
+  const [mapLoaded, setMapLoaded] = useState(false);
 
   useEffect(() => {
     setImgFailed(false);
@@ -53,6 +55,7 @@ export function PlaceThumb({
 
   useEffect(() => {
     setMapFailed(false);
+    setMapLoaded(false);
   }, [lat, lng]);
 
   const boxStyle: CSSProperties = {
@@ -101,17 +104,21 @@ export function PlaceThumb({
   if (point && !mapFailed) {
     return (
       <span
-        style={{ ...boxStyle, ...miniMapStyle(point.lat, point.lng, size) }}
+        style={{ ...boxStyle, ...miniMapStyle(point.lat, point.lng, size, mapLoaded) }}
         aria-hidden="true"
-        className={`relative inline-flex shrink-0 overflow-hidden rounded-box border border-hairline bg-no-repeat dark:border-white/10 ${className}`}
+        className={`relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-box border border-hairline bg-no-repeat dark:border-white/10 ${CATEGORY_TINT[category] ?? CATEGORY_TINT.etc} ${className}`}
         data-thumb="minimap"
+        data-map-loaded={mapLoaded ? '1' : '0'}
       >
+        {/* 타일이 오기 전에는 카테고리 아이콘이 보인다 — 빈 회색 상자로 남지 않게(v23.37). */}
+        {!mapLoaded && <span className="pointer-events-none text-[18px] leading-none">{meta.emoji}</span>}
         <img
-          src={miniMapTileUrl(point.lat, point.lng)}
+          src={miniMapTileUrl(point.lat, point.lng, 16)}
           alt=""
           loading="lazy"
           decoding="async"
           referrerPolicy="no-referrer"
+          onLoad={() => setMapLoaded(true)}
           onError={() => setMapFailed(true)}
           className="hidden"
         />

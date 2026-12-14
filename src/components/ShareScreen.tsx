@@ -29,7 +29,7 @@ import { compareDayItems, timeText } from '../lib/itemOrder';
 import { suggestHandle } from './ProfileSetupModal';
 import { categoryLabel, getLang, t, useLang, useTranslate } from '../lib/i18n';
 import { destinationCityLabel, isOverseasPlan, localTimeHHMM, offsetDiffLabel, planDestinationLabel, planTimezone } from '../lib/timezone';
-import { formatRate } from '../lib/exchangeRates';
+import { ratePairLabel } from '../lib/exchangeRates';
 import { usePlanRate } from '../lib/useLiveRates';
 import { isGuestRateLimitError } from '../lib/authErrors';
 import { LanguageSwitch } from './LoginScreen';
@@ -399,7 +399,11 @@ export function ShareScreen({
                 {currencyCode && (
                   <span data-testid="share-currency">
                     {tr('통화', 'Currency')} {currencyCode}
-                    {fx.rate > 0 ? ` · 1 ${currencyCode} = ${formatRate(fx.rate)}${tr('원', ' KRW')}${fx.live ? tr(' 실시간', ' live') : ''}` : ''}
+                    {/* v23.37: 앱 안(칩·지출 카드)과 같은 100단위 표기·같은 기준 이름을 쓴다 —
+                        여기만 '1 JPY = 8.22원 실시간'이라 다른 환율처럼 읽혔다. */}
+                    {fx.rate > 0
+                      ? ` · ${ratePairLabel(currencyCode, fx.rate)}${tr(' 참고', ' ref.')}`
+                      : ''}
                   </span>
                 )}
                 <span>{t('share.places', { count: items.length })}</span>
@@ -461,7 +465,8 @@ export function ShareScreen({
                 key={d}
                 type="button"
                 onClick={() => setDay(d)}
-                className={`shrink-0 rounded-xl px-3.5 py-1.5 text-[12px] font-bold transition-colors ${
+                /* v23.37: 30px 이던 Day 탭을 32px 로 — 비회원 화면에서 가장 많이 누르는 탭이다. */
+                className={`inline-flex min-h-[32px] shrink-0 items-center rounded-xl px-3.5 py-1.5 text-[12px] font-bold transition-colors ${
                   active ? 'bg-ink text-white' : 'bg-white text-ink-soft'
                 }`}
               >

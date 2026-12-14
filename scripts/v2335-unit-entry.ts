@@ -83,12 +83,17 @@ function main() {
     return `${MAP_TEXT.overseasBadgeBasic.ko} / ${MAP_TEXT.overseasBadgeBasicAria.ko}`;
   });
 
-  check('MAP-4 동선 지도 해외 기본 지도 줄은 안내 문구다', () => {
-    ok(/핀·동선은 그대로/.test(MAP_TEXT.overseasNoteBasic.ko), MAP_TEXT.overseasNoteBasic.ko);
+  /* v23.37: 해외 지도 위 배지가 '지금 어떤 지도인지 + 핀·동선은 그대로'를 이미 말한다.
+     하단에서 같은 말을 되풀이하면 한 화면에 폴백 문구가 세 번 보인다(외부 평가 지적) —
+     이제 하단은 핀 읽는 법만 남기고, 폴백 어구는 배지 한 곳에서만 말한다. */
+  check('MAP-4 해외 동선 하단은 폴백 문구를 되풀이하지 않는다', () => {
+    const keys = Object.keys(MAP_TEXT) as string[];
+    ok(!keys.includes('overseasNoteBasic') && !keys.includes('overseasNoteGoogle'), '해외 하단 문구 키가 남아 있다');
     const route = stripComments(read('src/components/plan/RouteMap.tsx'));
-    ok(route.includes('MAP_TEXT.overseasNoteBasic'), 'RouteMap 이 공용 문구를 쓰지 않는다');
-    ok(!route.includes('해외는 핀 위치 기준으로 그려요'), '개발 설명 문구가 남아 있다');
-    return MAP_TEXT.overseasNoteBasic.ko.trim();
+    ok(!route.includes('MAP_TEXT.overseasNote'), 'RouteMap 이 해외 하단 문구를 그린다');
+    ok(route.includes('MAP_TEXT.fallbackNotice.ko') || route.includes('MapAutoNotice'), '지도 위 배지가 사라졌다');
+    ok(route.includes('번호 핀을 누르면'), '하단 핀 안내가 사라졌다');
+    return '배지 1곳에서만 폴백 안내';
   });
 
   check('CARD-1 ⋯ 이름은 짧고, 메뉴 항목은 툴팁·role 로 알린다', () => {

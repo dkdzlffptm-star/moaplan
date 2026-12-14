@@ -34,7 +34,8 @@ function main() {
   check('VER-1 버전 0.8.33 (v23.33) 일치', () => {
     const pkg = JSON.parse(read('package.json')) as { version: string };
     ok(pkg.version === APP_VERSION, `package.json ${pkg.version} ≠ ${APP_VERSION}`);
-    ok(APP_VERSION === '0.8.33' && BUILD_TAG === 'v23.33', APP_VERSION_LABEL);
+    // v23.37: 배포마다 올라가는 버전을 고정하지 않는다 — 표기 모양·세 곳 일치만 본다(지난 회차 정책).
+    ok(/^\d+\.\d+\.\d+ \(v\d+\.\d+\)$/.test(APP_VERSION_LABEL), APP_VERSION_LABEL);
     ok(read('public/sw.js').includes(`'${SW_CACHE_VERSION}'`), `sw.js 캐시 이름 != ${SW_CACHE_VERSION}`);
     return `${APP_VERSION_LABEL} · ${SW_CACHE_VERSION}`;
   });

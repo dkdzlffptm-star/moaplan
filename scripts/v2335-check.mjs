@@ -122,9 +122,11 @@ async function openOsaka({ blockGoogle }) {
     const el = document.querySelector('[data-testid="map-note"]');
     return el ? el.innerText.replace(/\s+/g, ' ').trim() : null;
   });
+  /* v23.37: '핀·동선은 그대로'는 지도 위 배지가 말한다 — 하단에서 되풀이하지 않는 것이 정상이다
+     (한 화면에 폴백 문구가 세 번 나온다는 외부 평가 지적). 하단은 핀 읽는 법만 남는다. */
   record(
-    'M4 동선 지도 하단이 "핀 위치 기준"(개발 설명) 대신 안내 문구다',
-    Boolean(note) && /기본 지도에서도 핀·동선은 그대로/.test(note) && !/핀 위치 기준/.test(note),
+    'M4 동선 지도 하단이 "핀 위치 기준"(개발 설명)·폴백 반복 없이 안내 문구다',
+    Boolean(note) && !/핀 위치 기준/.test(note) && !/기본 지도에서도 핀·동선/.test(note) && /번호 핀을 누르면/.test(note),
     note ?? 'none',
   );
   record(
@@ -366,8 +368,8 @@ async function openOsaka({ blockGoogle }) {
   record('E1 EN 배지가 잘리지 않고 조작 버튼과 겹치지 않는다', en.truncated === false && en.overlap === false, JSON.stringify(en));
   record('E2 EN 화면 가로 넘침 없음', !en.overflow, String(en.overflow));
   record(
-    'E3 EN 동선 하단에 핀·동선 유지 안내가 있다',
-    /pins and routes|Google map for overseas/.test(en.note),
+    'E3 EN 동선 하단이 폴백 문구를 되풀이하지 않고 핀 읽는 법을 적는다',
+    /Tap a pin for details/.test(en.note) && !/pins and routes stay/.test(en.note) && !/Google map for overseas/.test(en.note),
     en.note.slice(0, 200),
   );
   await page.screenshot({ path: path.join(OUT, '07-en-fallback.png') });

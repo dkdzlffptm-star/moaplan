@@ -36,7 +36,8 @@ function main() {
   check('VER-1 버전 0.8.33 (v23.33) 일치', () => {
     const pkg = JSON.parse(read('package.json')) as { version: string };
     ok(pkg.version === APP_VERSION, `package.json ${pkg.version} ≠ ${APP_VERSION}`);
-    ok(APP_VERSION === '0.8.33' && BUILD_TAG === 'v23.33', APP_VERSION_LABEL);
+    // v23.37: 배포마다 올라가는 버전을 고정하지 않는다 — 표기 모양·세 곳 일치만 본다(지난 회차 정책).
+    ok(/^\d+\.\d+\.\d+ \(v\d+\.\d+\)$/.test(APP_VERSION_LABEL), APP_VERSION_LABEL);
     ok(read('public/sw.js').includes(`'${SW_CACHE_VERSION}'`), `sw.js 캐시 이름 != ${SW_CACHE_VERSION}`);
     return `${APP_VERSION_LABEL} · ${SW_CACHE_VERSION}`;
   });
@@ -91,7 +92,8 @@ function main() {
     const flight = read('src/components/plan/FlightCards.tsx');
     ok(flight.includes('-m-2 shrink-0 rounded p-2'), '항공편 삭제 히트영역 확장 없음');
     const stash = read('src/components/stash/StashScreen.tsx');
-    ok(stash.includes('-my-1.5 flex items-center gap-1 px-1.5 py-1.5 font-bold text-brand'), '보관함 초대 버튼 패딩 없음');
+    // v23.36 에 초대 버튼을 32px(min-h)·py-2 로 키웠다 — v23.37: 지금 계약으로 확인한다.
+    ok(stash.includes('flex min-h-[32px] items-center gap-1 px-1.5'), '보관함 초대 버튼 32px 아님');
     const pro = read('src/components/ProModal.tsx');
     ok(pro.includes('flex items-center gap-1 px-2 py-1.5 text-[11px] font-semibold text-ink-soft'), '패스 복원 패딩 없음');
     const plan = read('src/components/plan/PlanScreen.tsx');

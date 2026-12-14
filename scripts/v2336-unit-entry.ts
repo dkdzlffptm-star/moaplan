@@ -81,10 +81,12 @@ function mkItems(count: number, memoLen = 40, addrLen = 10, varied = false): Pla
 }
 
 async function main() {
-  await check('VER-1 버전 0.8.36 (v23.36) 일치', () => {
+  /* v23.37: 옛 회차 검사는 버전 리터럴을 보지 않는다 — 표기 세 곳(package·version.ts·sw.js)의
+     일치만 본다. 버전을 올릴 때마다 지난 회차 검사가 깨지던 문제를 없앤다(v23.36 회차 기록). */
+  await check('VER-1 버전 표기 세 곳 일치(package.json = version.ts = sw.js)', () => {
     const pkg = JSON.parse(read('package.json')) as { version: string };
     ok(pkg.version === APP_VERSION, `package.json ${pkg.version} ≠ ${APP_VERSION}`);
-    ok(APP_VERSION === '0.8.36' && BUILD_TAG === 'v23.36', APP_VERSION_LABEL);
+    ok(/^\d+\.\d+\.\d+ \(v\d+\.\d+\)$/.test(APP_VERSION_LABEL), APP_VERSION_LABEL);
     ok(read('public/sw.js').includes(`'${SW_CACHE_VERSION}'`), `sw.js 캐시 이름 != ${SW_CACHE_VERSION}`);
     return `${APP_VERSION_LABEL} · ${SW_CACHE_VERSION}`;
   });

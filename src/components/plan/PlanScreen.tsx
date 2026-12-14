@@ -1497,6 +1497,13 @@ export function PlanScreen({
   const toggleTravel = async (next: boolean) => {
     if (!plan) return;
     setPlan({ ...plan, travel_mode: next });
+    /* v23.37: 스위치가 무엇을 바꾸는지 화면에 단서가 없었다(외부 평가) — 켜고 끌 때 한 줄로 알려 준다. */
+    toast.show(
+      next
+        ? tr('여행 모드를 켰어요 — 현지 시각·환율·날씨·항공편을 함께 보여 줘요.', 'Travel mode on — local time, rates, weather and flights appear.')
+        : tr('여행 모드를 껐어요 — 현지 시각만 남기고 환율·날씨는 접어요.', 'Travel mode off — only local time stays.'),
+      'success',
+    );
     try {
       await db.updatePlan(plan.id, { travel_mode: next });
     } catch (error) {
@@ -2069,7 +2076,10 @@ export function PlanScreen({
               <span className={`h-1.5 w-1.5 rounded-full ${liveOn ? 'bg-brand' : 'bg-[#C7CDD4]'}`} />
               {tr('도착 현황', 'Live')}
             </button>
-            <label className="flex shrink-0 items-center gap-1 whitespace-nowrap text-[11px] font-semibold text-ink-soft">
+            <label
+              className="flex shrink-0 items-center gap-1 whitespace-nowrap text-[11px] font-semibold text-ink-soft"
+              title={tr('켜면 현지 시각·환율·날씨·항공편을 함께 보여 줘요', 'Turns on local time, rates, weather and flights')}
+            >
               {t('plan.travelMode')}
               <Switch checked={plan.travel_mode} onChange={toggleTravel} label={t('plan.travelMode')} />
             </label>

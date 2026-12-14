@@ -38,13 +38,6 @@ export const MAP_TEXT = {
     en: 'Overseas trip · showing the basic map. Pins and route lines stay as they are; directions open in Google Maps.',
   },
 
-  /* ---------- 동선 지도 하단 한 줄(지금 무엇으로 그렸는지) ---------- */
-  overseasNoteGoogle: { ko: ' · 해외라 구글맵으로 표시', en: ' · Google map for overseas trips' },
-  overseasNoteBasic: {
-    ko: ' · 기본 지도에서도 핀·동선은 그대로예요',
-    en: ' · pins and routes stay as they are',
-  },
-
   /* ---------- 해외 '길 찾기' — 구글맵으로 열린다는 사실과 이름 검색의 차이 ---------- */
   directionsOpened: { ko: '구글맵에서 길 안내를 열었어요.', en: 'Opened directions in Google Maps.' },
   directionsSearchOnly: {

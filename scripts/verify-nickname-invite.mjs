@@ -19,6 +19,7 @@ import { preview } from 'vite';
 import { chromium } from 'playwright';
 import { readdir, readFile, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { deleteBrowserGuests } from './lib/browser-guest-cleanup.mjs';
 
 const ROOT = process.cwd();
 const results = [];
@@ -255,6 +256,8 @@ let planIdB = '';
 let planIdLink = '';
 let ctxA = null;
 let ctxB = null;
+/** finally 에서 브라우저 게스트를 지우려면 페이지 참조가 try 밖에 있어야 한다(v23.37). */
+const openPages = [];
 
 try {
   if (!env.url || !env.key) record('사전 · .env 공개 키 확인', false, '.env 없음');
@@ -262,6 +265,7 @@ try {
   // ── ① A 최초 닉네임/@아이디 설정 ───────────────────────────────
   ctxA = await newContext();
   const pageA = await ctxA.newPage();
+  openPages.push(pageA);
   await signInGuest(pageA);
   await pageA.waitForTimeout(1800);
   const firstEntrySheet = await pageA.getByTestId('nickname-name').count();
@@ -297,6 +301,7 @@ try {
   // ── ② B: 같은 표시 닉네임 허용, @아이디만 고유(v10) ────────────
   ctxB = await newContext();
   const pageB = await ctxB.newPage();
+  openPages.push(pageB);
   await signInGuest(pageB);
   await pageB.waitForTimeout(1200);
   await pageB.goto(`${BASE}/#/me`, { waitUntil: 'domcontentloaded' });
@@ -584,6 +589,9 @@ try {
       record('⑦ 정리 · 테스트 계정 A 삭제(만든 일정·명단 cascade)', del.ok, `HTTP ${del.status}`);
     }
     await pageCleanupCheck();
+    // v23.37: 브라우저 화면이 만든 익명 게스트도 함께 지운다(검사가 만든 계정은 검사가 지운다).
+    const cleaned = await deleteBrowserGuests(openPages, { url: env.url, key: env.key });
+    record('⑦ 정리 · 브라우저 게스트 삭제', cleaned.length === 0 || cleaned.every((c) => c.deleted || c.note === '세션 없음'), cleaned.map((c) => c.status || c.note).join(', '));
   } catch (error) {
     record('⑦ 정리 · 실패', false, error instanceof Error ? error.message.split('\n')[0] : String(error));
   }

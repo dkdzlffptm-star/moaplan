@@ -135,7 +135,7 @@ export function TravelBar({
   const useLiveRate = () => {
     clearManualRate(plan.id, plan.currency);
     setRate(formatRate(getRateInfo(plan.currency).rate));
-    toast.show(tr('실시간 환율로 되돌렸어요.', 'Back to the live rate.'), 'success');
+    toast.show(tr('참고 환율로 되돌렸어요.', 'Back to the reference rate.'), 'success');
   };
 
   const symbol = CURRENCY_RATES[plan.currency]?.symbol ?? plan.currency;
@@ -186,7 +186,7 @@ export function TravelBar({
 
   const rateBadge =
     fx.source === 'live'
-      ? tr('실시간', 'Live')
+      ? tr('참고', 'Ref.')
       : fx.source === 'manual'
         ? tr('직접 입력', 'Custom')
         : '';
@@ -278,7 +278,7 @@ export function TravelBar({
             <button
               type="button"
               onClick={() => (plan.currency === 'KRW' ? setOpen(true) : setFxOpen(true))}
-              className="flex items-center gap-1 rounded-full py-1 pr-1 text-[12px] font-semibold text-ink-soft active:bg-white"
+              className="flex min-h-[32px] items-center gap-1 rounded-full py-1 pr-1 text-[12px] font-semibold text-ink-soft active:bg-white"
               data-testid="travelbar-rate"
               aria-label={
                 plan.currency === 'KRW'
@@ -366,7 +366,7 @@ export function TravelBar({
         open={open}
         onClose={() => setOpen(false)}
         title={tr('환율 설정', 'Exchange rate')}
-        subtitle={tr('실시간 환율을 기본으로 쓰고, 필요하면 직접 고칠 수 있어요.', 'Live rates by default — adjust if you need to.')}
+        subtitle={tr('현재 참고 환율을 기본으로 쓰고, 필요하면 직접 고칠 수 있어요.', 'Reference rates by default — adjust if you need to.')}
         footer={
           <button type="button" className="btn-primary" onClick={save}>
             <RefreshCw size={15} /> {tr('환율 저장', 'Save rate')}
@@ -415,8 +415,8 @@ export function TravelBar({
             {fx.source === 'live' ? (
               <p className="font-extrabold">
                 {tr(
-                  `실시간 환율이에요 · ${rateDateLabel(fx.asOf)} 기준`,
-                  `Live rate · as of ${fx.asOf ?? 'today'}`,
+                  `현재 참고 환율이에요 · ${rateDateLabel(fx.asOf)} 기준`,
+                  `Reference rate · as of ${fx.asOf ?? 'today'}`,
                 )}
               </p>
             ) : fx.source === 'manual' ? (
@@ -424,8 +424,8 @@ export function TravelBar({
                 <p className="font-extrabold">{tr('직접 입력한 환율을 쓰고 있어요.', 'Using your custom rate.')}</p>
                 <p className="mt-0.5">
                   {tr(
-                    `실시간 환율은 ${ratePairLabel(plan.currency, getRateInfo(plan.currency).rate)}이에요.`,
-                    `Live rate is ${ratePairLabel(plan.currency, getRateInfo(plan.currency).rate, true)}.`,
+                    `참고 환율은 ${ratePairLabel(plan.currency, getRateInfo(plan.currency).rate)}이에요.`,
+                    `Reference rate is ${ratePairLabel(plan.currency, getRateInfo(plan.currency).rate, true)}.`,
                   )}
                 </p>
                 <button
@@ -434,14 +434,14 @@ export function TravelBar({
                   className="mt-2 rounded-lg border border-[#E9C98E] bg-white px-2.5 py-1.5 text-[11.5px] font-bold text-[#9A5B00]"
                   data-testid="travelbar-rate-reset"
                 >
-                  {tr('실시간 환율로 되돌리기', 'Use the live rate')}
+                  {tr('참고 환율로 되돌리기', 'Use the reference rate')}
                 </button>
               </>
             ) : (
               <p>
                 {tr(
-                  '지금은 실시간 환율을 받지 못해 기준 환율을 쓰고 있어요. 직접 입력해도 됩니다.',
-                  "Couldn't fetch a live rate, so the baseline rate is in use. You can enter your own.",
+                  '지금은 참고 환율을 받지 못해 기준 환율을 쓰고 있어요. 직접 입력해도 됩니다.',
+                  "Couldn't fetch a current rate, so the baseline rate is in use. You can enter your own.",
                 )}
               </p>
             )}

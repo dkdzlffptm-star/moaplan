@@ -688,7 +688,7 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
                     {rateDiffers && (
                       <p className="mt-0.5 text-[10.5px] leading-snug text-ink-soft" data-testid="expense-fx-now">
                         {tr(
-                          `지금 ${ratePairLabel(snapshotCurrency, nowRate)} · 기록한 날 환율로 계산`,
+                          `현재 참고 ${ratePairLabel(snapshotCurrency, nowRate)} · 기록한 날 환율로 계산`,
                           `now ${ratePairLabel(snapshotCurrency, nowRate, true)} · rate set at log time`,
                         )}
                       </p>

@@ -509,8 +509,8 @@ async function lookupWebsitePhoto(website: string, signal?: AbortSignal): Promis
   };
 }
 
-/** 좌표가 속한 z=16 OSM 타일 URL — 미니맵 프리뷰의 배경이자 로드 확인용. */export function miniMapTileUrl(lat: number, lng: number): string {
-  const z = 16;
+/** 좌표가 속한 z=16 OSM 타일 URL — 미니맵 프리뷰의 배경이자 로드 확인용. */export function miniMapTileUrl(lat: number, lng: number, zoom = 16): string {
+  const z = zoom;
   const tileCount = Math.pow(2, z);
   const latRad = (lat * Math.PI) / 180;
   const x = Math.floor(((lng + 180) / 360) * tileCount);
@@ -529,8 +529,12 @@ export function miniMapStyle(
   lat: number,
   lng: number,
   size = 48,
+  /** false 면 타일을 깔지 않는다 — 타일이 아직 오지 않았을 때 호출부의 카테고리 색이 보이게(v23.37). */
+  drawTiles = true,
+  zoom = 16,
 ): { backgroundImage: string; backgroundSize: string; backgroundPosition: string; backgroundColor: string } {
-  const z = 16;
+  if (!drawTiles) return { backgroundImage: 'none', backgroundSize: 'auto', backgroundPosition: '0 0', backgroundColor: 'transparent' };
+  const z = zoom;
   const tileCount = Math.pow(2, z);
   const latRad = (lat * Math.PI) / 180;
 

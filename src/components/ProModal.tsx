@@ -18,14 +18,6 @@ interface PlanOption {
   renew: { ko: string; en: string };
 }
 
-// 팀 패스 혜택은 '여행 당일 실행·정산'에 필요한 것만 적는다(v23.25).
-const PASS_FEATURES: { ko: string; en: string }[] = [
-  { ko: 'AI 10초 코스 무제한 — 일정을 통째로 다시 짜도 횟수 제한 없음', en: 'Unlimited AI courses — rebuild the plan as often as you like' },
-  { ko: '영수증 AI 스캔 무제한 — 일정당 3장 한도 없이', en: 'Unlimited receipt scans — no 3-per-plan cap' },
-  { ko: '카톡 복사용 송금 요약표 · 다통화 정산 리포트(CSV · PDF/인쇄)', en: 'KakaoTalk-ready transfer summary · multi-currency report (CSV, PDF, print)' },
-  { ko: '오프라인 팩 — 비행기·지하철에서도 일정·숙소 비번·동선 열람', en: 'Offline pack — plans, lodging passwords and routes even offline' },
-];
-
 const OPTIONS: PlanOption[] = [
   {
     id: 'team',
@@ -37,7 +29,7 @@ const OPTIONS: PlanOption[] = [
       ko: '베타는 지금 쓰는 기기 1대에 켜져요 · 정식 출시 후 총무 1명 결제로 일행 최대 10명이 함께 써요 · 자동 갱신 없음',
       en: 'In the beta it turns on for this one device · after launch one treasurer pays for up to 10 people · no auto-renewal',
     },
-    features: PASS_FEATURES,
+    features: [],
     highlight: true,
     renew: { ko: '해지할 것도 없어요', en: 'Nothing to cancel' },
   },
@@ -102,6 +94,43 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
           <X size={18} />
         </button>
       </div>
+
+      {/* v23.37: 비교표를 옵션 카드 **위**로 올렸다 — 아래에 있으면 88dvh 시트의 고정 CTA 가
+          표를 1행만 남기고 잘라 보였고(외부 평가), 카드 혜택 문구와 같은 말이 두 번 나왔다. */}
+      <section className="mt-3 overflow-hidden rounded-2xl border border-[#EEF1F5]">
+        {/* 무료 한도 기준은 **이 한 곳에서만** 말한다 — 표에는 횟수만 적어 기준이 두 개로 보이던 문제를 없앤다(v23.31). */}
+        <div className="border-b border-[#EEF1F5] bg-white px-3 py-2" data-testid="pro-free-note">
+          <p className="text-[10.5px] leading-relaxed text-ink-soft">
+            {tr(
+              '무료로 계속 쓰는 기능은 빼고, 팀 패스에서 달라지는 것만 모았어요.',
+              'Only what Team Pass changes — everything else stays free.',
+            )}
+          </p>
+          <p className="mt-1 text-[10.5px] leading-relaxed text-ink-soft" data-testid="pro-free-basis">
+            {tr(
+              '무료 한도는 AI 코스 계정당 2회 · 영수증 스캔 일정당 3장이고, 베타에서는 지금 쓰는 기기에서 세요(새 기기에서는 다시 시작).',
+              'Free caps: 2 AI courses per account, 3 receipt scans per plan. In the beta they are counted on this device (a new device starts fresh).',
+            )}
+          </p>
+        </div>
+        <div className="grid grid-cols-[1.25fr_1fr_1fr] bg-[#F7F8FA] px-3 py-2 text-[10.5px] font-bold text-ink-soft">
+          <span>{tr('혜택', 'Benefit')}</span>
+          <span className="text-center">{tr('무료', 'Free')}</span>
+          <span className="text-center text-brand">{tr('팀 패스', 'Team Pass')}</span>
+        </div>
+        {COMPARE.map((row, idx) => (
+          <div
+            key={row.label.ko}
+            className={`grid grid-cols-[1.25fr_1fr_1fr] items-center px-3 py-2 text-[11px] ${
+              idx % 2 === 0 ? 'bg-white' : 'bg-[#FBFCFD]'
+            }`}
+          >
+            <span className="pr-1 font-semibold leading-snug text-ink-soft">{tr(row.label.ko, row.label.en)}</span>
+            <span className="text-center leading-snug text-ink-soft">{tr(row.free.ko, row.free.en)}</span>
+            <span className="text-center font-semibold leading-snug text-brand-700">{tr(row.pro.ko, row.pro.en)}</span>
+          </div>
+        ))}
+      </section>
 
       {pro ? (
         <section className="mt-4 rounded-2xl border border-brand-200 bg-brand-50/60 p-3.5" data-testid="pro-active-card">
@@ -174,66 +203,19 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
                   {tr(opt.period.ko, opt.period.en)} · {tr(opt.renew.ko, opt.renew.en)}
                 </p>
                 {opt.hint && <p className="mt-1 pl-7 text-[11.5px] font-medium text-brand-600">{tr(opt.hint.ko, opt.hint.en)}</p>}
-                {active && (
-                  <ul className="mt-2.5 space-y-1 pl-7">
-                    {opt.features.map((f) => (
-                      <li key={f.ko} className="flex items-start gap-1.5 text-[12px] leading-snug text-ink-soft">
-                        <Check size={12} className="mt-0.5 shrink-0 text-brand" strokeWidth={3} /> {tr(f.ko, f.en)}
-                      </li>
-                    ))}
-                  </ul>
-                )}
+                {/* v23.37: 바로 위 비교표가 같은 네 가지를 이미 적고 있었다 — 카드에서 되풀이하지 않는다
+                    (외부 평가: '혜택 4줄·비교표·아코디언·CTA 로 정보가 많다', CTA 가 카드 끝을 잘라 보임). */}
               </button>
             );
           })}
         </div>
       )}
 
-      <section className="mt-3 overflow-hidden rounded-2xl border border-[#EEF1F5]">
-        {/* 무료 한도 기준은 **이 한 곳에서만** 말한다 — 표에는 횟수만 적어 기준이 두 개로 보이던 문제를 없앤다(v23.31). */}
-        <div className="border-b border-[#EEF1F5] bg-white px-3 py-2" data-testid="pro-free-note">
-          <p className="text-[10.5px] leading-relaxed text-ink-soft">
-            {tr(
-              '무료로 계속 쓰는 기능은 빼고, 팀 패스에서 달라지는 것만 모았어요.',
-              'Only what Team Pass changes — everything else stays free.',
-            )}
-          </p>
-          <p className="mt-1 text-[10.5px] leading-relaxed text-ink-soft" data-testid="pro-free-basis">
-            {tr(
-              '무료 한도는 AI 코스 계정당 2회 · 영수증 스캔 일정당 3장이고, 베타에서는 지금 쓰는 기기에서 세요(새 기기에서는 다시 시작).',
-              'Free caps: 2 AI courses per account, 3 receipt scans per plan. In the beta they are counted on this device (a new device starts fresh).',
-            )}
-          </p>
-        </div>
-        <div className="grid grid-cols-[1.25fr_1fr_1fr] bg-[#F7F8FA] px-3 py-2 text-[10.5px] font-bold text-ink-soft">
-          <span>{tr('혜택', 'Benefit')}</span>
-          <span className="text-center">{tr('무료', 'Free')}</span>
-          <span className="text-center text-brand">{tr('팀 패스', 'Team Pass')}</span>
-        </div>
-        {COMPARE.map((row, idx) => (
-          <div
-            key={row.label.ko}
-            className={`grid grid-cols-[1.25fr_1fr_1fr] items-center px-3 py-2 text-[11px] ${
-              idx % 2 === 0 ? 'bg-white' : 'bg-[#FBFCFD]'
-            }`}
-          >
-            <span className="pr-1 font-semibold leading-snug text-ink-soft">{tr(row.label.ko, row.label.en)}</span>
-            <span className="text-center leading-snug text-ink-soft">{tr(row.free.ko, row.free.en)}</span>
-            <span className="text-center font-semibold leading-snug text-brand-700">{tr(row.pro.ko, row.pro.en)}</span>
-          </div>
-        ))}
-      </section>
 
       {/*
        * 결제 조건 8줄을 그대로 펼쳐 두면 구매 모달이 아니라 법무 고지서처럼 읽힌다(v23.30 평가).
        * 지금 알아야 하는 한 줄만 남기고, 나머지는 접어 둔 '자세한 이용 안내'로 옮겼다(v23.31).
        */}
-      <p className="mt-2 rounded-xl bg-[#FFF9EC] px-2.5 py-2 text-[10.5px] leading-relaxed text-[#7A5A12]" data-testid="pro-beta-note">
-        · {tr(
-          '지금은 베타라 결제가 없어요 — 버튼을 누르면 30일 패스가 그냥 켜지고, 자동 갱신도 없어요.',
-          'This is the beta: no payment — the button turns on a 30-day pass, and nothing auto-renews.',
-        )}
-      </p>
       <details className="group mt-1.5 rounded-xl border border-[#EEF1F5] px-2.5 py-2" data-testid="pro-terms-accordion">
         <summary className="cursor-pointer list-none text-[10.5px] font-bold text-ink-soft">
           <span className="inline-flex items-center gap-1">
@@ -254,6 +236,13 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
 
       {/* CTA는 스크롤과 무관하게 항상 보이도록 모달 하단에 고정한다. */}
       <div className="sticky -bottom-5 -mx-5 mt-3 border-t border-[#EEF1F5] bg-white px-5 pb-6 pt-3">
+        {!pro && (
+          /* v23.37: 결제 조건 한 줄을 CTA 바로 위로 옮겼다 — 본문 아래에 두니 88dvh 시트에서
+             고정 CTA 가 이 줄을 잘라 '결제가 있는 것처럼' 보였다. 배지·버튼과 같은 말이라 한 줄로 줄인다. */
+          <p className="mb-2 rounded-lg bg-[#FFF9EC] px-2 py-1 text-center text-[10px] font-semibold leading-relaxed text-[#7A5A12]" data-testid="pro-beta-note">
+            {tr('베타라 결제가 없어요 · 30일 패스가 그냥 켜지고 자동 갱신도 없어요', 'Beta: no payment · the 30-day pass just turns on, nothing renews')}
+          </p>
+        )}
         {!pro && (
           <button
             type="button"

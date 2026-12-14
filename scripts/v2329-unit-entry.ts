@@ -42,7 +42,8 @@ function main() {
   check('VER-1 버전 0.8.33 (v23.33) 일치', () => {
     const pkg = JSON.parse(read('package.json')) as { version: string };
     ok(pkg.version === APP_VERSION, `package.json ${pkg.version} ≠ ${APP_VERSION}`);
-    ok(APP_VERSION === '0.8.33' && BUILD_TAG === 'v23.33', APP_VERSION_LABEL);
+    // v23.37: 배포마다 올라가는 버전을 고정하지 않는다 — 표기 모양·세 곳 일치만 본다(지난 회차 정책).
+    ok(/^\d+\.\d+\.\d+ \(v\d+\.\d+\)$/.test(APP_VERSION_LABEL), APP_VERSION_LABEL);
     ok(read('public/sw.js').includes(`'${SW_CACHE_VERSION}'`), `sw.js 캐시 이름 != ${SW_CACHE_VERSION}`);
     return `${APP_VERSION_LABEL} · ${SW_CACHE_VERSION}`;
   });
@@ -147,7 +148,8 @@ function main() {
     ok(!pro.includes('기기당 2회') && !pro.includes('기기당 3장'), '비교표에 기기당 잔존');
     ok(pro.includes('베타에서는 지금 쓰는 기기에서 세요'), '베타 기기 기준 안내 없음');
     ok(pro.includes('data-testid="pro-free-basis"'), '무료 한도 기준 한 곳');
-    ok(pro.includes('일정당 3장 한도 없이'), '혜택 문구 미정리');
+    // v23.37: 카드의 혜택 4줄은 바로 위 비교표와 같은 말이라 없앴다 — 표에 남아 있는지로 본다.
+    ok(/영수증 AI 스캔[\s\S]{0,200}무제한/.test(pro), '혜택 문구 미정리');
     const receipt = read('src/components/plan/ReceiptScanSheet.tsx');
     ok(receipt.includes('이 일정 무료 스캔'), '영수증 시트 문구 미정리');
     ok(receipt.includes('베타: 기기 기준'), '영수증 시트 베타 표기 없음');

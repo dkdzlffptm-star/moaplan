@@ -14,7 +14,9 @@ export function Switch({
       aria-checked={checked}
       aria-label={label}
       onClick={() => onChange(!checked)}
-      className={`relative h-[26px] w-11 shrink-0 overflow-hidden rounded-full transition-colors duration-200 ${
+      /* v23.37: 보이는 크기는 44×26 그대로 두고, 손가락이 닿는 영역만 위아래로 넓힌다
+         (after 의사요소는 버튼 자신의 히트영역이다 — 레이아웃은 바뀌지 않는다). */
+      className={`relative h-[26px] w-11 shrink-0 overflow-hidden rounded-full transition-colors duration-200 after:absolute after:-inset-y-[6px] after:inset-x-0 after:content-[''] ${
         checked ? 'bg-brand' : 'bg-[#DDE1E6]'
       }`}
     >

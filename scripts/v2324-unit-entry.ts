@@ -132,9 +132,10 @@ function main() {
   });
 
   // VER-1 — 버전 문자열
-  check('VER-1 버전 문자열 0.8.33 (v23.33)', () => {
-    eq(APP_VERSION_LABEL, '0.8.33 (v23.33)', 'APP_VERSION_LABEL');
-    eq(SW_CACHE_VERSION, 'moaplan-v23.33', 'SW_CACHE_VERSION');
+  // v23.37: 배포마다 올라가는 버전을 고정하지 않는다 — 표기 모양만 본다.
+  check('VER-1 버전 문자열 모양(x.y.z (vN.NN))', () => {
+    eq(/^\d+\.\d+\.\d+ \(v\d+\.\d+\)$/.test(APP_VERSION_LABEL), true, 'APP_VERSION_LABEL');
+    eq(/^moaplan-v\d+\.\d+$/.test(SW_CACHE_VERSION), true, 'SW_CACHE_VERSION');
     return APP_VERSION_LABEL;
   });
 
