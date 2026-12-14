@@ -15,13 +15,27 @@ import { callGemini, firstText } from '../_shared/gemini.ts';
 /**
  * CORS — 앱이 배포된 오리진에서만 브라우저가 응답을 읽을 수 있다.
  * (비브라우저 클라이언트는 Origin 을 보내지 않으므로 이 설정과 무관하다. 남용은 아래 레이트리밋이 막는다.)
+ * 2026-12-14: Vercel 무료 호스팅(moaplan-app.vercel.app)을 병행 서비스하면서 허용 오리진을 목록으로 관리한다.
+ *   GitHub Pages(github.io) 오리진은 그대로 유지한다.
  */
-const CORS_HEADERS: Record<string, string> = {
-  'Access-Control-Allow-Origin': 'https://dkdzlffptm-star.github.io',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
-  Vary: 'Origin',
-};
+const DEFAULT_CORS_ORIGIN = 'https://dkdzlffptm-star.github.io';
+const ALLOWED_CORS_ORIGINS = new Set([
+  DEFAULT_CORS_ORIGIN,
+  'https://moaplan-app.vercel.app',
+  'http://localhost:5173',
+  'http://localhost:4173',
+]);
+
+/** 요청 Origin 이 허용 목록에 있으면 그대로, 아니면 기본(github.io) 오리진을 돌려준다. */
+function corsHeaders(req: Request): Record<string, string> {
+  const origin = req.headers.get('origin') ?? '';
+  return {
+    'Access-Control-Allow-Origin': ALLOWED_CORS_ORIGINS.has(origin) ? origin : DEFAULT_CORS_ORIGIN,
+    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+    'Access-Control-Allow-Methods': 'POST, OPTIONS',
+    Vary: 'Origin',
+  };
+}
 
 // ── 남용 방어: IP + 함수 버킷 기준 레이트리밋 (Postgres RPC) ──────────────
 // 공개 함수(verify_jwt=false)라 누구나 호출할 수 있으므로, 한 사람이 Gemini·공공데이터
@@ -72,10 +86,10 @@ const RESPONSE_SCHEMA = {
   required: ['title', 'amount', 'currency', 'amount_krw', 'category', 'note'],
 };
 
-function json(body: unknown, status = 200): Response {
+function json(req: Request, body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { ...CORS_HEADERS, 'Content-Type': 'application/json; charset=utf-8' },
+    headers: { ...corsHeaders(req), 'Content-Type': 'application/json; charset=utf-8' },
   });
 }
 
@@ -89,20 +103,20 @@ function normalizeCurrency(value: unknown, hint?: string | null): string {
 const ZERO_DECIMAL = ['KRW', 'JPY', 'VND'];
 
 Deno.serve(async (req: Request) => {
-  if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS_HEADERS });
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders(req) });
   if (await rateLimited(req)) {
-    return json({ error: '요청이 너무 많아요. 잠시 후 다시 시도해 주세요.', code: 'rate_limited' }, 429);
+    return json(req, { error: '요청이 너무 많아요. 잠시 후 다시 시도해 주세요.', code: 'rate_limited' }, 429);
   }
-  if (req.method !== 'POST') return json({ error: 'POST 요청만 지원해요.' }, 405);
+  if (req.method !== 'POST') return json(req, { error: 'POST 요청만 지원해요.' }, 405);
 
   try {
     const body = await req.json().catch(() => null);
     if (!body || typeof body.image !== 'string' || body.image.length < 100) {
-      return json({ error: '영수증 이미지(image, base64)가 필요해요.' }, 400);
+      return json(req, { error: '영수증 이미지(image, base64)가 필요해요.' }, 400);
     }
 
     const apiKey = Deno.env.get('GEMINI_API_KEY');
-    if (!apiKey) return json({ error: 'GEMINI_API_KEY가 설정되지 않았어요.' }, 500);
+    if (!apiKey) return json(req, { error: 'GEMINI_API_KEY가 설정되지 않았어요.' }, 500);
 
     // 앱에서 1,080px WebP로 압축해 보내므로 6MB면 충분하다.
     const base64 = body.image.replace(/^data:[^,]+,/, '').slice(0, 8_000_000);
@@ -142,17 +156,17 @@ Deno.serve(async (req: Request) => {
 
     if (!result.ok) {
       console.error('Gemini error', result.status, result.detail);
-      return json({ error: '영수증 인식에 실패했어요.', detail: result.detail }, 502);
+      return json(req, { error: '영수증 인식에 실패했어요.', detail: result.detail }, 502);
     }
 
     const raw = firstText(result.data);
-    if (!raw) return json({ error: 'AI 응답이 비어 있어요.' }, 502);
+    if (!raw) return json(req, { error: 'AI 응답이 비어 있어요.' }, 502);
 
     const parsed = JSON.parse(raw);
     const currency = normalizeCurrency(parsed.currency, hintCurrency);
     const rawAmount = Math.max(0, Number(parsed.amount) || 0);
     const amount = ZERO_DECIMAL.includes(currency) ? Math.round(rawAmount) : Math.round(rawAmount * 100) / 100;
-    return json({
+    return json(req, {
       title: String(parsed.title ?? '').trim(),
       amount,
       currency,
@@ -162,6 +176,6 @@ Deno.serve(async (req: Request) => {
     });
   } catch (error) {
     console.error('scan-receipt failed', error);
-    return json({ error: '영수증을 읽지 못했어요.' }, 500);
+    return json(req, { error: '영수증을 읽지 못했어요.' }, 500);
   }
 });

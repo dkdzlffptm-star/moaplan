@@ -7,12 +7,30 @@
 //    공통 호출부를 이 파일 안에 그대로 두었다. 공통 모듈을 고치면 여기도 함께 고친다.)
 // =====================================================================
 
-const CORS_HEADERS: Record<string, string> = {
-  'Access-Control-Allow-Origin': 'https://dkdzlffptm-star.github.io',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
-  Vary: 'Origin',
-};
+/**
+ * CORS — 앱이 배포된 오리진에서만 브라우저가 응답을 읽을 수 있다.
+ * (비브라우저 클라이언트는 Origin 을 보내지 않으므로 이 설정과 무관하다. 남용은 아래 레이트리밋이 막는다.)
+ * 2026-12-14: Vercel 무료 호스팅(moaplan-app.vercel.app)을 병행 서비스하면서 허용 오리진을 목록으로 관리한다.
+ *   GitHub Pages(github.io) 오리진은 그대로 유지한다.
+ */
+const DEFAULT_CORS_ORIGIN = 'https://dkdzlffptm-star.github.io';
+const ALLOWED_CORS_ORIGINS = new Set([
+  DEFAULT_CORS_ORIGIN,
+  'https://moaplan-app.vercel.app',
+  'http://localhost:5173',
+  'http://localhost:4173',
+]);
+
+/** 요청 Origin 이 허용 목록에 있으면 그대로, 아니면 기본(github.io) 오리진을 돌려준다. */
+function corsHeaders(req: Request): Record<string, string> {
+  const origin = req.headers.get('origin') ?? '';
+  return {
+    'Access-Control-Allow-Origin': ALLOWED_CORS_ORIGINS.has(origin) ? origin : DEFAULT_CORS_ORIGIN,
+    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+    'Access-Control-Allow-Methods': 'POST, OPTIONS',
+    Vary: 'Origin',
+  };
+}
 
 // ── 남용 방어: IP + 함수 버킷 기준 레이트리밋 (Postgres RPC) ──────────────
 const RL_URL = Deno.env.get('SUPABASE_URL') ?? '';
@@ -122,10 +140,10 @@ const REASON_EN: Record<string, string> = {
   closed: 'The place is closed today',
 };
 
-function json(body: unknown, status = 200): Response {
+function json(req: Request, body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { ...CORS_HEADERS, 'Content-Type': 'application/json; charset=utf-8' },
+    headers: { ...corsHeaders(req), 'Content-Type': 'application/json; charset=utf-8' },
   });
 }
 
@@ -163,16 +181,16 @@ function promptFor(lang: 'ko' | 'en', destination: string, placeName: string, re
 }
 
 Deno.serve(async (req: Request) => {
-  if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS_HEADERS });
-  if (await rateLimited(req)) return json({ error: 'too many requests', code: 'rate_limited' }, 429);
-  if (req.method !== 'POST') return json({ error: 'POST only' }, 405);
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders(req) });
+  if (await rateLimited(req)) return json(req, { error: 'too many requests', code: 'rate_limited' }, 429);
+  if (req.method !== 'POST') return json(req, { error: 'POST only' }, 405);
 
   try {
     const body = await req.json().catch(() => null);
-    if (!body || typeof body.placeName !== 'string') return json({ error: 'placeName required' }, 400);
+    if (!body || typeof body.placeName !== 'string') return json(req, { error: 'placeName required' }, 400);
 
     const apiKey = Deno.env.get('GEMINI_API_KEY');
-    if (!apiKey) return json({ error: 'GEMINI_API_KEY missing' }, 500);
+    if (!apiKey) return json(req, { error: 'GEMINI_API_KEY missing' }, 500);
 
     const destination = String(body.destination ?? '').slice(0, 40);
     const placeName = String(body.placeName).slice(0, 80);
@@ -193,11 +211,11 @@ Deno.serve(async (req: Request) => {
 
     if (!result.ok) {
       console.error('Gemini error', result.status, result.detail);
-      return json({ error: 'recommendation failed', detail: result.detail }, 502);
+      return json(req, { error: 'recommendation failed', detail: result.detail }, 502);
     }
 
     const raw = firstText(result.data);
-    if (!raw) return json({ error: 'empty response' }, 502);
+    if (!raw) return json(req, { error: 'empty response' }, 502);
 
     const parsed = JSON.parse(raw);
     parsed.options = (Array.isArray(parsed.options) ? parsed.options : []).slice(0, 3).map((opt: Record<string, unknown>) => ({
@@ -207,10 +225,10 @@ Deno.serve(async (req: Request) => {
       cost: Math.max(0, Math.round(Number(opt.cost) || 0)),
     }));
 
-    if (parsed.options.length === 0) return json({ error: 'no options' }, 502);
-    return json(parsed);
+    if (parsed.options.length === 0) return json(req, { error: 'no options' }, 502);
+    return json(req, parsed);
   } catch (error) {
     console.error('plan-b failed', error);
-    return json({ error: 'plan-b failed' }, 500);
+    return json(req, { error: 'plan-b failed' }, 500);
   }
 });

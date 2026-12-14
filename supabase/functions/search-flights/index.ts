@@ -24,13 +24,27 @@
 /**
  * CORS — 앱이 배포된 오리진에서만 브라우저가 응답을 읽을 수 있다.
  * (비브라우저 클라이언트는 Origin 을 보내지 않으므로 이 설정과 무관하다. 남용은 아래 레이트리밋이 막는다.)
+ * 2026-12-14: Vercel 무료 호스팅(moaplan-app.vercel.app)을 병행 서비스하면서 허용 오리진을 목록으로 관리한다.
+ *   GitHub Pages(github.io) 오리진은 그대로 유지한다.
  */
-const CORS_HEADERS: Record<string, string> = {
-  'Access-Control-Allow-Origin': 'https://dkdzlffptm-star.github.io',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
-  Vary: 'Origin',
-};
+const DEFAULT_CORS_ORIGIN = 'https://dkdzlffptm-star.github.io';
+const ALLOWED_CORS_ORIGINS = new Set([
+  DEFAULT_CORS_ORIGIN,
+  'https://moaplan-app.vercel.app',
+  'http://localhost:5173',
+  'http://localhost:4173',
+]);
+
+/** 요청 Origin 이 허용 목록에 있으면 그대로, 아니면 기본(github.io) 오리진을 돌려준다. */
+function corsHeaders(req: Request): Record<string, string> {
+  const origin = req.headers.get('origin') ?? '';
+  return {
+    'Access-Control-Allow-Origin': ALLOWED_CORS_ORIGINS.has(origin) ? origin : DEFAULT_CORS_ORIGIN,
+    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+    'Access-Control-Allow-Methods': 'POST, OPTIONS',
+    Vary: 'Origin',
+  };
+}
 
 // ── 남용 방어: IP + 함수 버킷 기준 레이트리밋 (Postgres RPC) ──────────────
 // 공개 함수(verify_jwt=false)라 누구나 호출할 수 있으므로, 한 사람이 Gemini·공공데이터
@@ -61,10 +75,10 @@ async function rateLimited(req: Request): Promise<boolean> {
   return false;
 }
 
-function json(body: unknown, status = 200): Response {
+function json(req: Request, body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { ...CORS_HEADERS, 'Content-Type': 'application/json; charset=utf-8' },
+    headers: { ...corsHeaders(req), 'Content-Type': 'application/json; charset=utf-8' },
   });
 }
 
@@ -699,35 +713,35 @@ interface RequestBody {
 }
 
 Deno.serve(async (req) => {
-  if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS_HEADERS });
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders(req) });
   if (await rateLimited(req)) {
-    return json({ ok: false, code: 'rate_limited', message: '요청이 너무 많아요. 잠시 후 다시 시도해 주세요.' }, 429);
+    return json(req, { ok: false, code: 'rate_limited', message: '요청이 너무 많아요. 잠시 후 다시 시도해 주세요.' }, 429);
   }
-  if (req.method !== 'POST') return json({ ok: false, code: 'method_not_allowed', message: 'POST 로 요청해 주세요.' }, 405);
+  if (req.method !== 'POST') return json(req, { ok: false, code: 'method_not_allowed', message: 'POST 로 요청해 주세요.' }, 405);
 
   let body: RequestBody;
   try {
     body = (await req.json()) as RequestBody;
   } catch {
-    return json({ ok: false, code: 'bad_request', message: 'JSON 본문이 필요해요.' }, 400);
+    return json(req, { ok: false, code: 'bad_request', message: 'JSON 본문이 필요해요.' }, 400);
   }
 
   const origin = String(body.origin ?? '').trim().toUpperCase();
   const destination = String(body.destination ?? '').trim().toUpperCase();
   const dateISO = String(body.date ?? '').trim();
   if (!/^[A-Z]{3}$/.test(origin) || !/^[A-Z]{3}$/.test(destination)) {
-    return json({ ok: false, code: 'bad_request', message: '출발·도착 공항의 IATA 3자리 코드가 필요해요.' }, 400);
+    return json(req, { ok: false, code: 'bad_request', message: '출발·도착 공항의 IATA 3자리 코드가 필요해요.' }, 400);
   }
   if (!/^\d{4}-\d{2}-\d{2}$/.test(dateISO)) {
-    return json({ ok: false, code: 'bad_request', message: '날짜는 YYYY-MM-DD 형식이어야 해요.' }, 400);
+    return json(req, { ok: false, code: 'bad_request', message: '날짜는 YYYY-MM-DD 형식이어야 해요.' }, 400);
   }
   if (origin === destination) {
-    return json({ ok: false, code: 'bad_request', message: '출발 공항과 도착 공항이 같아요.' }, 400);
+    return json(req, { ok: false, code: 'bad_request', message: '출발 공항과 도착 공항이 같아요.' }, 400);
   }
 
   // 해외 ↔ 해외 노선은 이 API 들이 다루지 않는다.
   if (!KOREAN_AIRPORTS.has(origin) && !KOREAN_AIRPORTS.has(destination)) {
-    return json({
+    return json(req, {
       ok: false,
       code: 'unsupported_route',
       message: '한국 공항이 없는 노선은 실시간 운항편을 제공하지 않아요. 편명을 직접 입력해 주세요.',
@@ -736,7 +750,7 @@ Deno.serve(async (req) => {
 
   const key = Deno.env.get('DATA_GO_KR_API_KEY') ?? '';
   if (!key) {
-    return json({ ok: false, code: 'no_key', message: '항공편 API 인증키가 서버에 설정되지 않았어요.' }, 500);
+    return json(req, { ok: false, code: 'no_key', message: '항공편 API 인증키가 서버에 설정되지 않았어요.' }, 500);
   }
 
   try {
@@ -747,7 +761,7 @@ Deno.serve(async (req) => {
         fetchIcnStatus(key, origin, destination, dateISO).catch(() => [] as IcnStatusRow[]),
       ]);
       if (!schedule.ok) {
-        return json({
+        return json(req, {
           ok: false,
           code: schedule.error?.code === 'SERVICE_KEY_IS_NOT_REGISTERED_ERROR' ? 'key_pending' : 'upstream_error',
           message: '인천공항 운항편 정보를 받아오지 못했어요. 잠시 후 다시 시도해 주세요.',
@@ -765,7 +779,7 @@ Deno.serve(async (req) => {
         return fillEstimatedTimes(withRoute);
       });
       const flights = sortFlights(merged, dateISO);
-      return json({
+      return json(req, {
         ok: true,
         origin,
         destination,
@@ -785,7 +799,7 @@ Deno.serve(async (req) => {
 
     const kac = await fetchKacSchedule(key, origin, destination, dateISO);
     if (!kac.ok) {
-      return json({
+      return json(req, {
         ok: false,
         code: 'upstream_error',
         message: '한국공항공사 운항 스케줄을 받아오지 못했어요. 잠시 후 다시 시도해 주세요.',
@@ -793,7 +807,7 @@ Deno.serve(async (req) => {
       }, 502);
     }
     const flights = sortFlights(kac.rows.map(fillEstimatedTimes), dateISO);
-    return json({
+    return json(req, {
       ok: true,
       origin,
       destination,
@@ -809,7 +823,7 @@ Deno.serve(async (req) => {
       ...(body.debug ? { debug_info: lastDebug, raw_rows: kac.rows.length } : {}),
     });
   } catch (error) {
-    return json({ ok: false, code: 'server_error', message: (error as Error).message }, 500);
+    return json(req, { ok: false, code: 'server_error', message: (error as Error).message }, 500);
   }
 });
 

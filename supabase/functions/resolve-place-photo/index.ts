@@ -20,13 +20,27 @@
 /**
  * CORS — 앱이 배포된 오리진에서만 브라우저가 응답을 읽을 수 있다.
  * (비브라우저 클라이언트는 Origin 을 보내지 않으므로 이 설정과 무관하다. 남용은 아래 레이트리밋이 막는다.)
+ * 2026-12-14: Vercel 무료 호스팅(moaplan-app.vercel.app)을 병행 서비스하면서 허용 오리진을 목록으로 관리한다.
+ *   GitHub Pages(github.io) 오리진은 그대로 유지한다.
  */
-const CORS_HEADERS: Record<string, string> = {
-  'Access-Control-Allow-Origin': 'https://dkdzlffptm-star.github.io',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
-  Vary: 'Origin',
-};
+const DEFAULT_CORS_ORIGIN = 'https://dkdzlffptm-star.github.io';
+const ALLOWED_CORS_ORIGINS = new Set([
+  DEFAULT_CORS_ORIGIN,
+  'https://moaplan-app.vercel.app',
+  'http://localhost:5173',
+  'http://localhost:4173',
+]);
+
+/** 요청 Origin 이 허용 목록에 있으면 그대로, 아니면 기본(github.io) 오리진을 돌려준다. */
+function corsHeaders(req: Request): Record<string, string> {
+  const origin = req.headers.get('origin') ?? '';
+  return {
+    'Access-Control-Allow-Origin': ALLOWED_CORS_ORIGINS.has(origin) ? origin : DEFAULT_CORS_ORIGIN,
+    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+    'Access-Control-Allow-Methods': 'POST, OPTIONS',
+    Vary: 'Origin',
+  };
+}
 
 // ── 남용 방어: IP + 함수 버킷 기준 레이트리밋 (Postgres RPC) ──────────────
 // 공개 함수(verify_jwt=false)라 누구나 호출할 수 있으므로, 한 사람이 Gemini·공공데이터
@@ -81,11 +95,11 @@ interface CacheEntry {
 }
 const cache = new Map<string, CacheEntry>();
 
-function json(body: unknown, status = 200): Response {
+function json(req: Request, body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
     status,
     headers: {
-      ...CORS_HEADERS,
+      ...corsHeaders(req),
       'Content-Type': 'application/json; charset=utf-8',
       'Cache-Control': 'public, max-age=86400',
     },
@@ -364,27 +378,27 @@ async function resolveWebsite(website: string): Promise<{ photo: ResolvedPhoto |
 }
 
 Deno.serve(async (req) => {
-  if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS_HEADERS });
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders(req) });
   if (await rateLimited(req)) {
-    return json({ error: '요청이 너무 많아요. 잠시 후 다시 시도해 주세요.', code: 'rate_limited' }, 429);
+    return json(req, { error: '요청이 너무 많아요. 잠시 후 다시 시도해 주세요.', code: 'rate_limited' }, 429);
   }
-  if (req.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
+  if (req.method !== 'POST') return json(req, { error: 'method_not_allowed' }, 405);
 
   let body: { placeUrl?: string; kakaoId?: string; website?: string; name?: string } = {};
   try {
     body = (await req.json()) as typeof body;
   } catch {
-    return json({ error: 'bad_json' }, 400);
+    return json(req, { error: 'bad_json' }, 400);
   }
 
   const id = kakaoPlaceId(body);
   const website = (body.website ?? '').trim();
   const cacheKey = id ? `kakao:${id}` : website ? `site:${website}` : '';
-  if (!cacheKey) return json({ ok: true, photo: null, reason: 'no_input' });
+  if (!cacheKey) return json(req, { ok: true, photo: null, reason: 'no_input' });
 
   const hit = cache.get(cacheKey);
   if (hit && Date.now() - hit.at < CACHE_TTL_MS) {
-    return json({ ok: true, ...hit.value, cached: true });
+    return json(req, { ok: true, ...hit.value, cached: true });
   }
 
   const value = id ? await resolveKakao(id) : await resolveWebsite(website);
@@ -394,5 +408,5 @@ Deno.serve(async (req) => {
     const oldest = [...cache.entries()].sort((a, b) => a[1].at - b[1].at).slice(0, 100);
     for (const [key] of oldest) cache.delete(key);
   }
-  return json({ ok: true, ...value });
+  return json(req, { ok: true, ...value });
 });
