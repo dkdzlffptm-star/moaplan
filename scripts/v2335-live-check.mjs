@@ -97,22 +97,26 @@ try {
   await wait(1200);
   await shot('02-home');
 
+  // 라이브 버전 — 기대값은 저장소의 version.ts/package.json(버전 올릴 때 이 파일을 고치지 않게, v23.36)
+  const localVersion = readFileSync(path.join(ROOT, 'src/lib/version.ts'), 'utf8');
+  const wantApp = (localVersion.match(/APP_VERSION = '([^']+)'/) ?? [, ''])[1];
+  const wantTag = (localVersion.match(/BUILD_TAG = '([^']+)'/) ?? [, ''])[1];
   // 라이브 버전 — 배포본 번들·서비스워커에서 직접 확인(화면 문구 위치에 의존하지 않는다)
-  const verText = await page.evaluate(async () => {
+  const verText = await page.evaluate(async ({ wantApp, wantTag }) => {
     const sw = await fetch('./sw.js').then((r) => r.text()).catch(() => '');
     const script = document.querySelector('script[src*="/assets/"]')?.getAttribute('src') ?? '';
     const bundle = script ? await fetch(script).then((r) => r.text()).catch(() => '') : '';
     // APP_VERSION_LABEL 은 번들에서 템플릿으로 합쳐져 두 값이 따로 들어간다 — 둘 다 있는지 본다.
     return {
       sw: sw.match(/moaplan-v\d+\.\d+/)?.[0] ?? null,
-      appVersion: bundle.includes('0.8.35'),
-      buildTag: bundle.includes('v23.35'),
+      appVersion: bundle.includes(wantApp),
+      buildTag: bundle.includes(wantTag),
       bundleKB: Math.round(bundle.length / 1024),
     };
-  });
+  }, { wantApp, wantTag });
   rec(
-    'L1 라이브가 0.8.35 (v23.35)다',
-    verText.sw === 'moaplan-v23.35' && verText.appVersion && verText.buildTag,
+    `L1 라이브가 ${wantApp} (${wantTag})다`,
+    verText.sw === `moaplan-${wantTag}` && verText.appVersion && verText.buildTag,
     JSON.stringify(verText),
   );
 
