@@ -228,7 +228,7 @@ export function ChecklistTab({
           <button
             type="button"
             onClick={() => setWeatherOpen((v) => !v)}
-            className="flex w-full items-start justify-between gap-2 text-left"
+            className="flex min-h-[32px] w-full items-center justify-between gap-2 text-left"
             aria-expanded={weatherOpen}
           >
             <p className="text-[12.5px] font-extrabold text-ink">

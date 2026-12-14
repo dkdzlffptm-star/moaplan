@@ -312,7 +312,7 @@ export function GroupBoardSheet({
                                   toast.show(tr('한 번 더 누르면 내보내요.', 'Tap again to remove.'));
                                 }
                               }}
-                              className={`ml-auto flex items-center gap-0.5 rounded-md px-1.5 py-0.5 text-[10px] font-semibold ${
+                              className={`ml-auto flex min-h-[32px] items-center gap-0.5 rounded-md px-1.5 py-0.5 text-[10px] font-semibold ${
                                 kickConfirm === person.key ? 'bg-[#FFF1F2] text-[#D14343]' : 'text-ink-faint'
                               }`}
                               data-testid="group-kick"

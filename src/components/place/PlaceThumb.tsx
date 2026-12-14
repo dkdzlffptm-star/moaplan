@@ -63,6 +63,26 @@ export function PlaceThumb({
     setMapLoaded(false);
   }, [lat, lng]);
 
+  /**
+   * v23.40: 타일 프리로드는 **화면 밖 `new Image()`** 로 한다.
+   * v23.37~v23.39 는 상자 안에 `className="hidden"` + `loading="lazy"` 인 `<img>` 를 두고
+   * onLoad 로 상태를 봤는데, display:none 인 lazy 이미지는 캐시가 따뜻할 때
+   * load 가 끝까지 오지 않아(`naturalWidth 256 · complete false`) 썸네일이 영원히
+   * 카테고리 이모지로 남았다(390×844 실측 9개 모두 10초까지 미전환).
+   * 이미지 객체는 HTML 파싱·뷰포트 판정과 무관하게 곷장 fetch 되므로 결정적이다.
+   */
+  useEffect(() => {
+    const p = hasCoord(lat, lng);
+    if (!p) return undefined;
+    let alive = true;
+    const im = new Image();
+    im.referrerPolicy = 'no-referrer';
+    im.onload = () => { if (alive) setMapLoaded(true); };
+    im.onerror = () => { if (alive) setMapFailed(true); };
+    im.src = miniMapTileUrl(p.lat, p.lng, THUMB_ZOOM);
+    return () => { alive = false; };
+  }, [lat, lng]);
+
   const boxStyle: CSSProperties = {
     width: `${size}px`,
     height: `${size}px`,
@@ -117,16 +137,6 @@ export function PlaceThumb({
       >
         {/* 타일이 오기 전에는 카테고리 아이콘이 보인다 — 빈 회색 상자로 남지 않게(v23.37). */}
         {!mapLoaded && <span className="pointer-events-none text-[18px] leading-none">{meta.emoji}</span>}
-        <img
-          src={miniMapTileUrl(point.lat, point.lng, THUMB_ZOOM)}
-          alt=""
-          loading="lazy"
-          decoding="async"
-          referrerPolicy="no-referrer"
-          onLoad={() => setMapLoaded(true)}
-          onError={() => setMapFailed(true)}
-          className="hidden"
-        />
         <span className="pointer-events-none absolute left-1/2 top-1/2 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-brand shadow-sm" />
         {/* '지도 위치' 라벨은 실제로 지도가 그려진 뒤에만 — 아이콘만 떠 있는데 '지도 위치'라고 적히면
             미완성 화면처럼 읽힌다(v23.37 제미나이 교차검증). */}

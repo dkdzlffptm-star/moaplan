@@ -39,6 +39,16 @@ export default function App() {
       lang === 'ko' ? '모아플랜 — 일상·여행 일정을 한곳에' : 'MoaPlan — everyday and travel plans in one place';
   }, [lang]);
 
+  /**
+   * v23.40: 토스트가 홈의 `+ 새 일정` FAB(아래에서 70~120px)를 가리지 않게,
+   * FAB 가 있는 홈에서는 토스트를 위(아래에서 140px)로 올리고 나머지 화면은 88px 그대로 둔다.
+   * 화면마다 오프셋을 넓히면 다른 화면에서 토스트가 필요 없이 떠 보인다(제미나이 교차검증).
+   */
+  useEffect(() => {
+    const bottom = route.name === 'home' ? '140px' : '88px';
+    document.documentElement.style.setProperty('--toast-bottom', bottom);
+  }, [route.name]);
+
   useEffect(() => {
     const sync = () => setRoute(parseLocation());
     window.addEventListener('popstate', sync);

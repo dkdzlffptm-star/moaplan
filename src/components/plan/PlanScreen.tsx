@@ -2077,7 +2077,7 @@ export function PlanScreen({
               {tr('도착 현황', 'Live')}
             </button>
             <label
-              className="flex shrink-0 items-center gap-1 whitespace-nowrap text-[11px] font-semibold text-ink-soft"
+              className="flex min-h-[32px] shrink-0 items-center gap-1 whitespace-nowrap text-[11px] font-semibold text-ink-soft"
               title={tr('켜면 현지 시각·환율·날씨·항공편을 함께 보여 줘요', 'Turns on local time, rates, weather and flights')}
             >
               {t('plan.travelMode')}

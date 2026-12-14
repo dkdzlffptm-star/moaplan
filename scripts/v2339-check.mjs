@@ -13,7 +13,7 @@
  */
 import { preview } from 'vite';
 import { chromium } from 'playwright';
-import { mkdirSync, writeFileSync, existsSync } from 'node:fs';
+import { mkdirSync, writeFileSync, existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
 const ROOT = process.cwd();
@@ -114,7 +114,14 @@ try {
   const adv = page.getByTestId('me-advanced-toggle');
   if (await adv.count()) { await adv.click(); await page.waitForTimeout(400); }
   const meText = await page.evaluate(() => document.body.innerText);
-  record('① 마이 버전 0.8.39 (v23.39)', /0\.8\.39 \(v23\.39\)/.test(meText), (meText.match(/0\.8\.\d+ \(v23\.\d+\)/) ?? ['(없음)'])[0]);
+  /* v23.40: 문구 그대로를 보면 버전업마다 깨진다 — 표기 모양 + package.json·version.ts·sw.js 세 곳 일치로 본다
+     (v23.24~v23.38 에서 옛 단위 검사를 같은 방식으로 바꿔 둔 정책과 같다). */
+  const triple =
+    /^0\.8\.\d+ \(v23\.\d+\)$/.test((meText.match(/0\.8\.\d+ \(v23\.\d+\)/) ?? [''])[0]) &&
+    meText.includes(`${JSON.parse(readFileSync('package.json', 'utf8')).version} (`) &&
+    readFileSync('src/lib/version.ts', 'utf8').includes(`APP_VERSION = '${JSON.parse(readFileSync('package.json', 'utf8')).version}'`) &&
+    readFileSync('public/sw.js', 'utf8').includes('moaplan-v23.');
+  record('① 마이 버전 표기 0.8.x (v23.x) — 세 곳 일치', triple, (meText.match(/0\.8\.\d+ \(v23\.\d+\)/) ?? ['(없음)'])[0]);
 
   // ⑦-c 패스 복원 버튼
   const proBtn = page.getByRole('button', { name: /팀 패스|여행 패스/ }).first();

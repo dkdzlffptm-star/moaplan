@@ -550,7 +550,7 @@ export function ExploreScreen({ onBack }: { onBack: () => void }) {
             {filtering && <span className="ml-1 text-brand">· {tr('필터 적용 중', 'filtered')}</span>}
           </p>
           <select
-            className="shrink-0 rounded-lg border border-[#E5E8EB] bg-white px-2 py-1 text-[11px] font-semibold text-ink-soft"
+            className="shrink-0 rounded-lg border border-[#E5E8EB] bg-white px-2 py-1 text-[11px] font-semibold text-ink-soft min-h-[32px]"
             value={sort}
             onChange={(e) => setSort(e.target.value as SortKey)}
             aria-label={tr('정렬', 'Sort')}
@@ -642,7 +642,7 @@ export function ExploreScreen({ onBack }: { onBack: () => void }) {
                       setSafetyTarget(tpl);
                       setReportReason('부적절한 내용');
                     }}
-                    className="rounded-md p-1 text-ink-faint active:bg-[#F2F4F6]"
+                    className="relative rounded-md p-1 text-ink-faint after:absolute after:-inset-[5px] after:content-[''] active:bg-[#F2F4F6]"
                     aria-label={tr(`${tpl.plan.title} 신고·숨기기`, `Report or hide ${cardTitle}`)}
                     data-testid="explore-card-menu"
                   >

@@ -73,9 +73,11 @@ check('③ 썸네일: 타일 전에는 카테고리 아이콘, 실패하면 카�
   const thumb = read('src/components/place/PlaceThumb.tsx');
   ok(thumb.includes('mapLoaded'), '타일 로드 상태가 없다');
   ok(/!mapLoaded && <span[^>]*>\{meta\.emoji\}<\/span>/.test(thumb), '로딩 중 카테고리 아이콘 없음');
-  ok(thumb.includes('onLoad={() => setMapLoaded(true)}'), '타일 onLoad 배선 없음');
+  /* v23.40: 프리로드를 화면 밖 `new Image()` 로 바꿨다 — display:none + loading=lazy 인 <img> 는
+     캐시가 따뜻할 때 load 가 오지 않아(data-map-loaded 0/9, 10초까지) 썸네일이 이모지로 남았다. */
+  ok(/im\.onload = \(\) => \{ if \(alive\) setMapLoaded\(true\); \}/.test(thumb) || thumb.includes('onLoad={() => setMapLoaded(true)}'), '타일 load 배선 없음');
   ok(/badge && mapLoaded && \(/.test(thumb), '아이콘 상태에서도 지도 위치 라벨이 뜬다');
-  ok(thumb.includes('onError={() => setMapFailed(true)}'), '타일 실패 폴백 없음');
+  ok(thumb.includes('im.onerror = () => { if (alive) setMapFailed(true); }') || thumb.includes('onError={() => setMapFailed(true)}'), '타일 실패 폴백 없음');
   ok(thumb.includes("data-thumb=\"category\""), '카테고리 폴백 없음');
   // v23.39: 썸네일 미니맵에 줌(THUMB_ZOOM=14)을 함께 넘긴다 — 48px 상자에 z16 은 글자 조각만 보였다.
   ok(thumb.includes('miniMapStyle(point.lat, point.lng, size, mapLoaded, THUMB_ZOOM)'), '타일을 로드 전에 깔거나 줌을 안 넘긴다');

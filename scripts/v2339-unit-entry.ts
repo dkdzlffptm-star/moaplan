@@ -32,16 +32,17 @@ function ok(cond: boolean, message: string) {
 }
 const read = (file: string) => readFileSync(file, 'utf8');
 
-// ① 버전
-check('① 버전·서비스워커 표기 일치(0.8.39 / v23.39)', () => {
+// ① 버전 — v23.40: 문구 그대로 대신 '표기 모양 + 세 곳 일치'(버전업마다 깨지지 않게)
+check('① 버전·서비스워커 표기 일치(0.8.x / v23.x · 세 곳)', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(pkg.version === '0.8.39', `package.json ${pkg.version}`);
-  ok(APP_VERSION === '0.8.39' && BUILD_TAG === 'v23.39', APP_VERSION_LABEL);
-  ok(APP_VERSION_LABEL === '0.8.39 (v23.39)', APP_VERSION_LABEL);
-  ok(SW_CACHE_VERSION === 'moaplan-v23.39', SW_CACHE_VERSION);
+  ok(/^0\.8\.\d+$/.test(pkg.version), `package.json ${pkg.version}`);
+  ok(/^v23\.\d+$/.test(BUILD_TAG), BUILD_TAG);
+  ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
+  ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
+  ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  return '0.8.39 (v23.39)';
+  return APP_VERSION_LABEL;
 });
 
 // ② 썸네일 미니맵 줌

@@ -26,8 +26,10 @@ const OPTIONS: PlanOption[] = [
     period: { ko: '일정 1건 · 30일', en: 'One plan · 30 days' },
     hint: {
       // 베타는 기기 1대에만 켜지므로 '팀 전체 해제'를 약속하지 않는다(v23.29 — 문구 자기모순 제거).
-      ko: '베타는 지금 쓰는 기기 1대에 켜져요 · 정식 출시 후 총무 1명 결제로 일행 최대 10명이 함께 써요 · 자동 갱신 없음',
-      en: 'In the beta it turns on for this one device · after launch one treasurer pays for up to 10 people · no auto-renewal',
+      // v23.40: '베타'·'자동 갱신 없음'은 아래 무료 한도 줄(pro-free-basis)과 CTA 위 고지(pro-beta-note)가
+      // 이미 말한다 — 한 화면에 같은 말이 네 번 나오던 것을 카드에서는 뺀다.
+      ko: '지금은 이 기기 1대에서 켜져요 · 정식 출시 후에는 총무 1명 결제로 일행 최대 10명이 함께 써요',
+      en: 'On this device for now · after launch one treasurer pays for up to 10 people',
     },
     features: [],
     highlight: true,
@@ -264,7 +266,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
             data-testid="pro-trial-start"
           >
             <Sparkles size={17} />{' '}
-            {tr('팀 패스 30일 켜기 (베타 · 결제 없음)', 'Start 30-day Team Pass (beta, no charge)')}
+            {tr('팀 패스 30일 켜기', 'Start 30-day Team Pass')}
           </button>
         )}
         <div className="mt-2 flex items-center justify-center gap-2">

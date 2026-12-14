@@ -403,15 +403,30 @@ export function SettingsScreen({
             </p>
             <p className="mt-1 text-[11.5px] leading-relaxed text-[#7A5A12]/85">{t('me.guestWarnBody')}</p>
             <div className="mt-2.5 flex gap-1.5">
-              <button
-                type="button"
-                disabled={linking || dataMode !== 'supabase'}
-                onClick={() => void linkGoogle()}
-                className="flex flex-1 items-center justify-center gap-1 rounded-xl bg-[#3186FF] py-2 text-[12px] font-bold text-white disabled:opacity-60"
-                data-testid="guest-link-google"
-              >
-                {linking ? tr('연결 중…', 'Linking…') : t('me.guestWarnCta')}
-              </button>
+              {/* v23.40: 데모(로컬 백엔드)에서는 연결이 꺼져 있어 누를 수 없는 파란 주 버튼만 남았다 —
+                  로그인 화면의 '출시 예정'과 어긋나 보이던 자리(외부 평가 2회 지적). 대신 이유를 한 줄로 적는다.
+                  실서버에서는 종전대로 Google 연결(linkIdentity) 버튼이다. */}
+              {dataMode === 'supabase' ? (
+                <button
+                  type="button"
+                  disabled={linking}
+                  onClick={() => void linkGoogle()}
+                  className="flex flex-1 items-center justify-center gap-1 rounded-xl bg-[#3186FF] py-2 text-[12px] font-bold text-white disabled:opacity-60"
+                  data-testid="guest-link-google"
+                >
+                  {linking ? tr('연결 중…', 'Linking…') : t('me.guestWarnCta')}
+                </button>
+              ) : (
+                <p
+                  className="flex flex-1 items-center rounded-xl bg-white px-2.5 py-2 text-[11px] font-semibold leading-snug text-[#7A5A12] ring-1 ring-[#F3D9A4]"
+                  data-testid="guest-link-demo-note"
+                >
+                  {tr(
+                    '지금은 둘러보기(데모)라 계정 연결이 꺼져 있어요. 앱(라이브)에서는 Google로 이어 쓸 수 있어요.',
+                    'In the guest demo, linking is off. The live app can keep this plan with Google.',
+                  )}
+                </p>
+              )}
               <button
                 type="button"
                 onClick={() => setGuestWarnOpen(false)}
