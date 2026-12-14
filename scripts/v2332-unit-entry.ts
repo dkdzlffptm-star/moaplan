@@ -79,11 +79,12 @@ function main() {
     return `목록(${listAt}) → CTA(${barAt}) · sticky bottom 62px`;
   });
 
-  check('TAP-1 약속 라이브 ±15/+30분 칩이 30px 이상', () => {
+  check('TAP-1 약속 라이브 ±15/+30분 칩이 32px 이상', () => {
     const src = read('src/components/plan/LiveBar.tsx');
-    const hits = (src.match(/flex min-h-\[30px\] items-center rounded-lg/g) ?? []).length;
-    ok(hits === 3, `30px 칩 ${hits}/3`);
-    return `±15·+15·+30 3개 모두 min-h 30px`;
+    // v23.39: 30px 은 손가락 기준(32px)에 못 미쳐 32px 로 올렸다.
+    const hits = (src.match(/flex min-h-\[32px\] items-center rounded-lg/g) ?? []).length;
+    ok(hits === 3, `32px 칩 ${hits}/3`);
+    return `±15·+15·+30 3개 모두 min-h 32px`;
   });
 
   check('TAP-2 지출 삭제·항공편 삭제·보관함 초대·패스 복원·참여자 내보내기 타깃', () => {
@@ -95,10 +96,11 @@ function main() {
     // v23.36 에 초대 버튼을 32px(min-h)·py-2 로 키웠다 — v23.37: 지금 계약으로 확인한다.
     ok(stash.includes('flex min-h-[32px] items-center gap-1 px-1.5'), '보관함 초대 버튼 32px 아님');
     const pro = read('src/components/ProModal.tsx');
-    ok(pro.includes('flex items-center gap-1 px-2 py-1.5 text-[11px] font-semibold text-ink-soft'), '패스 복원 패딩 없음');
+    // v23.39: 29px 이던 패스 복원을 min-h 32px 로 올렸다.
+    ok(pro.includes('flex min-h-[32px] items-center gap-1 px-2 py-1.5 text-[11px] font-semibold text-ink-soft'), '패스 복원 32px 히트영역 없음');
     const plan = read('src/components/plan/PlanScreen.tsx');
     ok(plan.includes('-my-1 shrink-0 rounded px-1.5 py-1.5 text-[10px] font-bold text-[#D14343]'), '참여자 내보내기 패딩 없음');
-    return '지출 30×30 · 항공편 29×29 · 초대/복원/내보내기 24~28px';
+    return '지출 30×30 · 항공편 29×29 · 초대/복원 32px · 내보내기 24~28px';
   });
 
   check('TAP-3 예산 수정(정산 상단)이 마이너스 마진으로 행 높이는 두고 32px 히트영역을 준다', () => {

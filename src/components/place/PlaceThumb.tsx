@@ -7,7 +7,12 @@ import { CATEGORY_META } from '../../types';
  *   1) 확인된 실제 사진 → 2) 위치 미니맵 타일 프리뷰(가운데 점) → 3) 카테고리 비주얼
  * 사진 위에는 아무 글자도 얹지 않는다(동명 장소 오인 방지). 크기는 항상 고정이라
  * 사진이 늦게 와도 목록이 흔들리지 않는다.
+ *
+ * v23.39: 미니맵 타일 줌을 16 → 14 로 낮췄다. 48px 상자에 z16(약 110m)을 크롭하면
+ * 지도가 아니라 커다란 글자 조각(`戎橋`·`難波三丁目`)만 보여서 지도처럼 읽히지 않았다.
+ * z14(약 430m)면 강·큰길·공원이 한눈에 들어와 '동네 어디쯤'이 바로 읽힌다.
  */
+const THUMB_ZOOM = 14;
 const CATEGORY_TINT: Record<PlaceCategory, string> = {
   food: 'bg-cat-food-bg text-cat-food-ink dark:bg-cat-food-bg-dark dark:text-cat-food-ink-dark',
   cafe: 'bg-cat-cafe-bg text-cat-cafe-ink dark:bg-cat-cafe-bg-dark dark:text-cat-cafe-ink-dark',
@@ -104,7 +109,7 @@ export function PlaceThumb({
   if (point && !mapFailed) {
     return (
       <span
-        style={{ ...boxStyle, ...miniMapStyle(point.lat, point.lng, size, mapLoaded) }}
+        style={{ ...boxStyle, ...miniMapStyle(point.lat, point.lng, size, mapLoaded, THUMB_ZOOM) }}
         aria-hidden="true"
         className={`relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-box border border-hairline bg-no-repeat dark:border-white/10 ${CATEGORY_TINT[category] ?? CATEGORY_TINT.etc} ${className}`}
         data-thumb="minimap"
@@ -113,7 +118,7 @@ export function PlaceThumb({
         {/* 타일이 오기 전에는 카테고리 아이콘이 보인다 — 빈 회색 상자로 남지 않게(v23.37). */}
         {!mapLoaded && <span className="pointer-events-none text-[18px] leading-none">{meta.emoji}</span>}
         <img
-          src={miniMapTileUrl(point.lat, point.lng, 16)}
+          src={miniMapTileUrl(point.lat, point.lng, THUMB_ZOOM)}
           alt=""
           loading="lazy"
           decoding="async"

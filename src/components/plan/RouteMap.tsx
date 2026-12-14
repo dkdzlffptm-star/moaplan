@@ -137,8 +137,15 @@ export function RouteMap({
       <div className="flex items-center justify-between gap-2 border-b border-[#F2F4F6] px-3.5 py-2.5">
         <div className="flex min-w-0 items-center gap-1.5">
           <MapIcon size={15} className="shrink-0 text-brand" />
-          <span className="truncate text-[12px] font-extrabold text-ink">
-            {trText('Day {n} 이동 동선 지도', 'Day {n} route map', { n: day })}
+          {/* v23.39: 390px 에서 `Day 1 이동 동…` 으로 단어 중간이 잘렸다 — 보이는 제목을 `Day 1 동선 지도`로 줄이고
+              전체 문구는 title·aria-label 로 남긴다(지도 자체 라벨은 그대로 '이동 동선 지도'). */}
+          <span
+            className="truncate text-[12px] font-extrabold text-ink"
+            data-testid="route-map-title"
+            title={trText('Day {n} 이동 동선 지도', 'Day {n} route map', { n: day })}
+            aria-label={trText('Day {n} 이동 동선 지도', 'Day {n} route map', { n: day })}
+          >
+            {trText('Day {n} 동선 지도', 'Day {n} route map', { n: day })}
           </span>
           <span className="shrink-0 rounded-full bg-brand-50 px-2 py-0.5 text-[10.5px] font-bold text-brand">
             {located.length < 2

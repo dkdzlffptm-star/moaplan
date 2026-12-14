@@ -11,6 +11,7 @@
  *   npm run build:demo && node scripts/v2338-check.mjs
  */
 import { preview } from 'vite';
+import { readFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { mkdirSync, writeFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
@@ -60,7 +61,14 @@ try {
   const adv = page.getByTestId('me-advanced-toggle');
   if (await adv.count()) { await adv.click(); await page.waitForTimeout(400); }
   const meText = await page.evaluate(() => document.body.innerText);
-  record('① 마이 버전 0.8.38 (v23.38)', /0\.8\.38 \(v23\.38\)/.test(meText), (meText.match(/0\.8\.\d+ \(v23\.\d+\)/) ?? ['(없음)'])[0]);
+  // v23.39: 버전을 올릴 때마다 깨지지 않도록 '표기 모양 + package.json/version.ts/sw.js 세 곳 일치'를 본다.
+  const shown = (meText.match(/0\.8\.\d+ \(v23\.\d+\)/) ?? ['(없음)'])[0];
+  const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
+  const ver = readFileSync('src/lib/version.ts', 'utf8');
+  const sw = readFileSync('public/sw.js', 'utf8');
+  const tag = (ver.match(/BUILD_TAG = '(v23\.\d+)'/) ?? [])[1];
+  const consistent = shown === `${pkg.version} (${tag})` && sw.includes(`const VERSION = 'moaplan-${tag}'`);
+  record('① 마이 버전 = package.json·version.ts·sw.js 표기', /^0\.8\.\d+ \(v23\.\d+\)$/.test(shown) && consistent, `${shown} · 세 곳 일치 ${consistent}`);
 
   // ② 오사카 Day 1 첫 구간 — 공항 ↔ 시내
   await page.getByRole('button', { name: /^내 일정/ }).last().click();

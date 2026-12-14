@@ -285,7 +285,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
               }
             }}
             data-testid="pro-restore"
-            className="flex items-center gap-1 px-2 py-1.5 text-[11px] font-semibold text-ink-soft underline underline-offset-2"
+            className="flex min-h-[32px] items-center gap-1 px-2 py-1.5 text-[11px] font-semibold text-ink-soft underline underline-offset-2"
           >
             <RefreshCw size={11} /> {tr('패스 복원', 'Restore pass')}
           </button>

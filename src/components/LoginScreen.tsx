@@ -267,11 +267,11 @@ export function LoginScreen({ onLogin, errorMessage }: { onLogin: (user: AppUser
         <div className="relative pb-[calc(env(safe-area-inset-bottom,0px)+12px)] text-center">
           <p className="text-[11px] leading-relaxed text-ink-soft">
             {t('login.agreePrefix')}{' '}
-            <button type="button" className="underline underline-offset-2" onClick={() => setLegal('terms')}>
+            <button type="button" className="relative underline underline-offset-2 after:absolute after:inset-x-0 after:-inset-y-[9px] after:content-['']" onClick={() => setLegal('terms')}>
               {t('login.terms')}
             </button>
             {' '}{t('login.and')}{' '}
-            <button type="button" className="underline underline-offset-2" onClick={() => setLegal('privacy')}>
+            <button type="button" className="relative underline underline-offset-2 after:absolute after:inset-x-0 after:-inset-y-[9px] after:content-['']" onClick={() => setLegal('privacy')}>
               {t('login.privacy')}
             </button>
             {t('login.agreeSuffix')}

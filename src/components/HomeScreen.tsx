@@ -482,7 +482,7 @@ export function HomeScreen({
                 <button
                   type="button"
                   onClick={() => navigate('/me')}
-                  className="mt-1 text-[10.5px] font-semibold text-brand active:opacity-70"
+                  className="relative mt-1 text-[10.5px] font-semibold text-brand after:absolute after:inset-x-0 after:-inset-y-[9px] after:content-[''] active:opacity-70"
                   data-testid="home-pwa-hint"
                 >
                   {tr('폰 홈 화면에 추가하면 주소창 없이 앱처럼 열려요', 'Add to your home screen to open like an app')}

@@ -387,7 +387,7 @@ try {
     await wait(page, 2500);
     const markers = await page.locator('[data-testid="share-route-map"] .leaflet-marker-icon').count();
     const mapText = (await page.getByTestId('share-route-map').innerText().catch(() => '')).replace(/\s+/g, ' ');
-    rec('②-4 비로그인 공유 화면에 동선 지도', markers > 0 && /이동 동선 지도/.test(mapText), `마커 ${markers} · ${mapText.slice(0, 80)}`);
+    rec('②-4 비로그인 공유 화면에 동선 지도', markers > 0 && /동선 지도/.test(mapText), `마커 ${markers} · ${mapText.slice(0, 80)}`);
     rec('②-4 공유 화면에 인쇄 버튼', (await count(page, 'share-print')) > 0, '');
     await shot(page, 'v2320_11_share_map.png');
     await page.emulateMedia({ media: 'print' });

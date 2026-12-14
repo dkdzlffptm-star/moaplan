@@ -77,7 +77,8 @@ check('③ 썸네일: 타일 전에는 카테고리 아이콘, 실패하면 카�
   ok(/badge && mapLoaded && \(/.test(thumb), '아이콘 상태에서도 지도 위치 라벨이 뜬다');
   ok(thumb.includes('onError={() => setMapFailed(true)}'), '타일 실패 폴백 없음');
   ok(thumb.includes("data-thumb=\"category\""), '카테고리 폴백 없음');
-  ok(thumb.includes('miniMapStyle(point.lat, point.lng, size, mapLoaded)'), '타일을 로드 전에 깔고 있다');
+  // v23.39: 썸네일 미니맵에 줌(THUMB_ZOOM=14)을 함께 넘긴다 — 48px 상자에 z16 은 글자 조각만 보였다.
+  ok(thumb.includes('miniMapStyle(point.lat, point.lng, size, mapLoaded, THUMB_ZOOM)'), '타일을 로드 전에 깔거나 줌을 안 넘긴다');
   const photo = read('src/lib/placePhoto.ts');
   ok(photo.includes('drawTiles = true'), 'drawTiles 인자 없음');
   ok(photo.includes("backgroundColor: 'transparent'"), '로드 전 배경이 투명하지 않음');

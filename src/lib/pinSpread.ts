@@ -72,6 +72,71 @@ export function spreadOverlapping<T extends Spreadable>(
   return result;
 }
 
+/**
+ * 화면 픽셀 기준 핀 흔들기(v23.39).
+ *
+ * `spreadOverlapping` 은 **12m 이내**(같은 건물)만 묶는다. 그러나 동선 지도는 하루의 모든 장소가
+ * 들어오도록 축소되므로, 130m 떨어진 두 곳도 화면에서 16px 간격으로 붙어 번호가 가려진다
+ * (실측: 오사카 Day 4 핀 5·6 이 3px 간격으로 포개져 5번이 반쯤 가렸다).
+ *
+ * 그래서 핀을 그린 뒤 **실제 픽셀 좌표**로 한 번 더 본다: 중심이 `minGap`(기본 32px = 핀 30px +
+ * 2px) 보다 가까운 짝을 중심축 방향으로 반씩 밀어내는 것을 몇 번 반복한다(spring 완화).
+ * 원형 배치보다 원래 위치를 덜 왜곡하고, 한 번 밀어 새로 생긴 겹침도 같이 풀린다.
+ * 결정적(난수 없음)이라 같은 화면이면 항상 같은 결과다. 좌표 자체는 건드리지 않는다.
+ */
+export function spreadScreenOverlaps(
+  points: { x: number; y: number }[],
+  minGap = 32,
+  maxShift = 48,
+  passes = 8,
+): [number, number][] {
+  const pos = points.map((p) => ({ x: p.x, y: p.y }));
+  for (let pass = 0; pass < passes; pass += 1) {
+    let moved = false;
+    for (let i = 0; i < pos.length; i += 1) {
+      for (let j = i + 1; j < pos.length; j += 1) {
+        let dx = pos[j].x - pos[i].x;
+        let dy = pos[j].y - pos[i].y;
+        let dist = Math.hypot(dx, dy);
+        if (dist >= minGap) continue;
+        if (dist < 0.01) {
+          // 완전히 같은 픽셀 — 결정적으로 부채꼴 방향으로 조금씩 벌린다.
+          const angle = (2 * Math.PI * j) / Math.max(2, pos.length);
+          dx = Math.cos(angle);
+          dy = Math.sin(angle);
+          dist = 1;
+          const half = minGap / 2;
+          pos[i].x -= (dx * half) / 2;
+          pos[i].y -= (dy * half) / 2;
+          pos[j].x += (dx * half) / 2;
+          pos[j].y += (dy * half) / 2;
+          moved = true;
+          continue;
+        }
+        const push = (minGap - dist) / 2;
+        const ux = dx / dist;
+        const uy = dy / dist;
+        pos[i].x -= ux * push;
+        pos[i].y -= uy * push;
+        pos[j].x += ux * push;
+        pos[j].y += uy * push;
+        moved = true;
+      }
+    }
+    if (!moved) break;
+  }
+  return points.map((p, idx) => {
+    let ox = Math.round(pos[idx].x - p.x);
+    let oy = Math.round(pos[idx].y - p.y);
+    const len = Math.hypot(ox, oy);
+    if (len > maxShift && len > 0) {
+      ox = Math.round((ox / len) * maxShift);
+      oy = Math.round((oy / len) * maxShift);
+    }
+    return [ox, oy] as [number, number];
+  });
+}
+
 /** 웹 메르카토르 1px 이 이 위도에서 몇 m 인지 (256px 타일, 배율 zoom). */
 export function metersPerPixel(lat: number, zoom: number): number {
   return (156543.03392 * Math.cos((lat * Math.PI) / 180)) / Math.pow(2, zoom);

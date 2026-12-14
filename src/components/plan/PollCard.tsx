@@ -217,7 +217,7 @@ export function PollCards({
                     type="button"
                     onClick={submit}
                     disabled={!canVote || draft.length === 0}
-                    className="flex items-center gap-1 rounded-lg bg-brand px-2.5 py-1.5 text-[11px] font-bold text-white disabled:opacity-40"
+                    className="flex min-h-[32px] items-center gap-1 rounded-lg bg-brand px-2.5 py-1.5 text-[11px] font-bold text-white disabled:opacity-40"
                     data-testid="poll-vote-submit"
                   >
                     <Vote size={11} />{' '}
@@ -247,7 +247,7 @@ export function PollCards({
               <button
                 type="button"
                 onClick={() => onToggleClosed(poll.id, !poll.closed)}
-                className="ml-auto flex shrink-0 items-center gap-1 rounded-lg border border-[#E5E8EB] bg-white px-2 py-1 text-[10px] font-semibold text-ink-soft"
+                className="ml-auto flex min-h-[32px] shrink-0 items-center gap-1 rounded-lg border border-[#E5E8EB] bg-white px-2 py-1 text-[10px] font-semibold text-ink-soft"
                 data-testid="poll-toggle-closed"
               >
                 {poll.closed ? (
@@ -279,7 +279,7 @@ export function PollCards({
                         ),
                       );
                     }}
-                    className="shrink-0 rounded-md bg-white px-1.5 py-0.5 text-[9.5px] font-bold text-ink-soft shadow-sm"
+                    className="inline-flex min-h-[32px] shrink-0 items-center rounded-md bg-white px-1.5 text-[9.5px] font-bold text-ink-soft shadow-sm"
                     data-testid="poll-copy-nudge"
                   >
                     {tr('미투표 알림 복사', 'Copy nudge')}

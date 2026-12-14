@@ -144,7 +144,7 @@ try {
 
   // 동선 지도까지 스크롤
   const mapTitle = await page.evaluate(() => {
-    const el = [...document.querySelectorAll('button, div')].find((n) => /이동 동선 지도/.test((n.textContent ?? '').slice(0, 60)));
+    const el = [...document.querySelectorAll('button, div')].find((n) => /동선 지도/.test((n.textContent ?? '').slice(0, 60)));
     if (!el) return null;
     el.scrollIntoView({ block: 'center' });
     return el.textContent.replace(/\s+/g, ' ').trim().slice(0, 60);

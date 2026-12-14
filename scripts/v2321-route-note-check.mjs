@@ -123,7 +123,7 @@ async function visitPlan(page, planId, shotName) {
   const noteMatch = [...body.matchAll(/✈[^·]*/g)].map((m) => m[0].trim());
   const segMatch = [...body.matchAll(/\d+→\d+[^·]{0,24}/g)].map((m) => m[0].trim());
   // 증거 사진은 지도 카드(핀·거리 안내)가 보이도록 스크롤해서 남긴다.
-  const mapCard = page.getByText(/이동 동선 지도|route map/).first();
+  const mapCard = page.getByText(/동선 지도|route map/).first();
   if (await mapCard.count()) await mapCard.scrollIntoViewIfNeeded().catch(() => undefined);
   if ((await page.locator('.leaflet-marker-icon').count()) > 0) {
     await page.locator('.leaflet-marker-icon').last().scrollIntoViewIfNeeded().catch(() => undefined);

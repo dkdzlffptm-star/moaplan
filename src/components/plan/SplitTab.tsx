@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ArrowRight, ChevronRight, Check, Copy, CreditCard, FileSpreadsheet, Pencil, Plus, Receipt, ScanLine, Trash2, UserMinus, UserPlus, Users, Wallet } from 'lucide-react';
+import { ArrowRight, ChevronRight, Check, Copy, CreditCard, FileSpreadsheet, Plus, Receipt, ScanLine, Trash2, UserMinus, UserPlus, Users, Wallet } from 'lucide-react';
 import { db } from '../../services/db';
 import { useToast } from '../ui/Toast';
 import { Sheet } from '../ui/Sheet';
@@ -558,8 +558,10 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
             </div>
           )}
 
-          <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-[#F2F4F6] pt-3">
-            <Users size={13} className="text-ink-mute" />
+          {/* 칩 줄 — 4명까지는 `+ 추가` 까지 한 줄에 들어가고, 5명부터는 다음 줄에 칩과 함께 흐른다.
+              (v23.39: 연필 아이콘을 빼 폭을 줄였다. 4명일 때 `추가` 만 홀로 다음 줄로 밀리던 배치) */}
+          <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-[#F2F4F6] pt-3" data-testid="split-member-row">
+            <Users size={13} className="shrink-0 text-ink-mute" />
             {(isGroup ? members.slice(0, 6) : members).map((m, idx) => (
               <button
                 key={m.id}
@@ -569,7 +571,7 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
                   setMemberName(m.name);
                   setMemberConfirmRemove(false);
                 }}
-                className="inline-flex min-h-[32px] items-center gap-1.5 rounded-full bg-[#F7F8FA] py-1 pl-2 pr-2.5 text-[11.5px] font-medium text-ink-soft active:bg-[#E9EDF2]"
+                className="inline-flex min-h-[32px] shrink-0 items-center gap-1.5 rounded-full bg-[#F7F8FA] py-1 pl-2 pr-2.5 text-[11.5px] font-medium text-ink-soft active:bg-[#E9EDF2]"
                 aria-label={tr(`${nm(m)} 참여자 수정`, `Edit ${nm(m)}`)}
                 data-testid="split-member-chip"
               >
@@ -578,7 +580,6 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
                 {m.is_me && m.name !== '나' && !isAutoGuestName(m.name) && (
                   <span className="text-[10px] font-bold text-brand">{tr('나', 'me')}</span>
                 )}
-                <Pencil size={9} className="text-ink-faint" />
               </button>
             ))}
             {isGroup && members.length > 6 && (
@@ -589,7 +590,7 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
             <button
               type="button"
               onClick={() => setMemberOpen(true)}
-              className="inline-flex min-h-[32px] items-center gap-0.5 rounded-full border border-dashed border-[#D5DCE4] px-2 py-1 text-[11.5px] font-semibold text-ink-mute"
+              className="inline-flex min-h-[32px] shrink-0 items-center gap-0.5 rounded-full border border-dashed border-[#D5DCE4] px-2 py-1 text-[11.5px] font-semibold text-ink-mute"
               data-testid="split-member-add"
             >
               <UserPlus size={11} /> {tr('추가', 'Add')}

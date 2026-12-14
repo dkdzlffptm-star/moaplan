@@ -100,7 +100,7 @@ try {
   await shot('03-timeline-top');
 
   // ②-2 지도(이동 동선)가 보이는 위치
-  const mapLabel = page.getByText(/이동 동선 지도/).first();
+  const mapLabel = page.getByText(/동선 지도/).first();
   if (await mapLabel.count()) {
     await mapLabel.scrollIntoViewIfNeeded().catch(() => undefined);
   } else {
@@ -108,7 +108,7 @@ try {
   }
   await wait(1800);
   await shot('04-timeline-map');
-  summary.mapShown = await page.getByText(/이동 동선 지도/).count();
+  summary.mapShown = await page.getByText(/동선 지도/).count();
 
   // ③ 장소 검색 시트
   await page.evaluate(() => window.scrollTo(0, 0));

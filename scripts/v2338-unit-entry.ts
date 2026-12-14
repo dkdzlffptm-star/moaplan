@@ -34,15 +34,17 @@ function ok(cond: boolean, message: string) {
 const read = (file: string) => readFileSync(file, 'utf8');
 
 // ① 버전
-check('① 버전·서비스워커 표기 일치(0.8.38 / v23.38)', () => {
+check('① 버전·서비스워커 표기 일치(표기 모양 + 세 곳 일치)', () => {
+  // v23.39: 버전을 올릴 때마다 깨지지 않도록 리터럴 대신 '표기 모양 + package.json·version.ts·sw.js 일치'를 본다.
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(pkg.version === '0.8.38', `package.json ${pkg.version}`);
-  ok(APP_VERSION === '0.8.38' && BUILD_TAG === 'v23.38', `${APP_VERSION_LABEL}`);
-  ok(APP_VERSION_LABEL === '0.8.38 (v23.38)', APP_VERSION_LABEL);
-  ok(SW_CACHE_VERSION === 'moaplan-v23.38', SW_CACHE_VERSION);
+  ok(/^0\.8\.\d+$/.test(pkg.version), `package.json ${pkg.version}`);
+  ok(/^v23\.\d+$/.test(BUILD_TAG), BUILD_TAG);
+  ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
+  ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
+  ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  return '0.8.38 (v23.38)';
+  return APP_VERSION_LABEL;
 });
 
 // ② 동명 후보 재선택 — 가까운 곳

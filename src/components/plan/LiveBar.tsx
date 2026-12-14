@@ -81,13 +81,13 @@ export function LiveBar({
 
   const headerButtons = (
     <div className="flex shrink-0 items-center gap-1">
-      <button type="button" onClick={() => onShift(-15)} className="flex min-h-[30px] items-center rounded-lg bg-[#F2F4F6] px-2.5 text-[10px] font-bold text-ink-soft">
+      <button type="button" onClick={() => onShift(-15)} className="flex min-h-[32px] items-center rounded-lg bg-[#F2F4F6] px-2.5 text-[10px] font-bold text-ink-soft">
         {t('live.minus')}
       </button>
-      <button type="button" onClick={() => onShift(15)} className="flex min-h-[30px] items-center rounded-lg bg-brand-50 px-2.5 text-[10px] font-bold text-brand">
+      <button type="button" onClick={() => onShift(15)} className="flex min-h-[32px] items-center rounded-lg bg-brand-50 px-2.5 text-[10px] font-bold text-brand">
         {t('live.plus15')}
       </button>
-      <button type="button" onClick={() => onShift(30)} className="flex min-h-[30px] items-center rounded-lg bg-brand-50 px-2.5 text-[10px] font-bold text-brand">
+      <button type="button" onClick={() => onShift(30)} className="flex min-h-[32px] items-center rounded-lg bg-brand-50 px-2.5 text-[10px] font-bold text-brand">
         {t('live.plus30')}
       </button>
     </div>

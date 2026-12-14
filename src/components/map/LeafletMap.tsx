@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { MAP_MAX_ZOOM, TILE_SOURCES } from '../../lib/mapTiles';
+import { spreadScreenOverlaps } from '../../lib/pinSpread';
 import { useTranslate } from '../../lib/i18n';
 
 /**
@@ -125,6 +126,21 @@ export function LeafletMap({
   /** 오프라인이면 지도 타일 대신 안내를 띄운다(일정·바우처는 그대로 열람). */
   const [online, setOnline] = useState(() => (typeof navigator === 'undefined' ? true : navigator.onLine));
 
+  /**
+   * 겹친 핀 흔들기 — 화면 픽셀 기준.
+   * 12m 규칙(`lib/pinSpread`)은 같은 건물만 묶는데, 축소된 동선 지도에서는 130m 떨어진 두 곳도
+   * 16px 간격으로 포게져 번호가 가려진다(v23.39 실측: Day 1 핀 5·6). 전체보기·확대가 끝난 뒤
+   * 핀 중심이 32px 보다 가까운 것을 환형으로 떨어뜨리고, 확대가 바뀌면 다시 계산한다.
+   */
+  const SPREAD_MIN_GAP_PX = 32;
+  interface PinEntry {
+    marker: L.Marker;
+    data: MapMarker;
+    base: [number, number];
+    applied: [number, number] | null;
+  }
+  const pinEntriesRef = useRef<PinEntry[]>([]);
+
   useEffect(() => {
     const up = () => setOnline(true);
     const down = () => setOnline(false);
@@ -138,6 +154,37 @@ export function LeafletMap({
 
   pickRef.current = onPick;
   moveRef.current = onMove;
+
+  /**
+   * 화면 픽셀 기준 핀 흔들기(v23.39).
+   * 12m 규칙(`lib/pinSpread`)으로는 잡히지 않는 '같은 동네 다른 장소'가 축소된 동선 지도에서
+   * 번호를 가리는 문제 — 전체보기·확대가 끝난 뒤 실제 픽셀 거리로 다시 본다.
+   * 같은 자리(26px 이내)에 붙은 핀을 원형으로 떨어뜨려, 번호와 터치 영역이 살아나게 한다.
+   */
+  const spreadPinsByPixels = () => {
+    const map = mapRef.current;
+    const entries = pinEntriesRef.current;
+    if (!map || entries.length === 0) return;
+    const zoomNow = map.getZoom();
+    const base = entries.map((entry) => map.project(L.latLng(entry.data.lat, entry.data.lng), zoomNow));
+    /* 12m 규칙으로 잡히지 않는 화면 픽셀 겹침은 `lib/pinSpread` 가 계산한다(단위 검사와 같은 함수). */
+    const shifts = spreadScreenOverlaps(base.map((p) => ({ x: p.x, y: p.y })), SPREAD_MIN_GAP_PX);
+    entries.forEach((entry, idx) => {
+      const dx = entry.base[0] + shifts[idx][0];
+      const dy = entry.base[1] + shifts[idx][1];
+      if (entry.applied && entry.applied[0] === dx && entry.applied[1] === dy) return;
+      entry.applied = [dx, dy];
+      entry.marker.setIcon(
+        L.divIcon({
+          className: 'mp-pin-wrap',
+          html: pinHtml(entry.data),
+          iconSize: [30, 30],
+          iconAnchor: [15 - dx, 15 - dy],
+          popupAnchor: [-dx, -16 - dy],
+        }),
+      );
+    });
+  };
   const canDrag = draggable ?? interactive;
 
   // 지도 생성 (한 번만)
@@ -278,6 +325,7 @@ export function LeafletMap({
     const layer = markerLayerRef.current;
     if (!map || !layer) return;
     layer.clearLayers();
+    pinEntriesRef.current = [];
     markers.forEach((marker) => {
       // 겹친 핀은 아이콘 앵커를 그만큼 밀어 서로 가리지 않게 한다(v23.23).
       const [dx, dy] = marker.offset ?? [0, 0];
@@ -289,6 +337,7 @@ export function LeafletMap({
         popupAnchor: [-dx, -16 - dy],
       });
       const m = L.marker([marker.lat, marker.lng], { icon, title: marker.title ?? marker.label });
+      pinEntriesRef.current.push({ marker: m, data: marker, base: marker.offset ?? [0, 0], applied: marker.offset ? [0, 0] : null });
       if (marker.title || marker.sub) {
         m.bindPopup(
           `<div class="mp-popup"><strong>${esc(marker.title ?? '')}</strong>${
@@ -336,9 +385,17 @@ export function LeafletMap({
         applyingRef.current = false;
       }, 0);
     }
+    spreadPinsByPixels();
     // 꺼내 쓴 값만 의존성으로 쓴다.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [markerKey, pickedKey, fit, resetTick]);
+
+  // 확대·이동이 끝나면 핀 간격을 다시 본다(축소하면 새로 겹치고, 확대하면 흔들었던 핀을 되돌린다).
+  useEffect(() => {
+    if (!ready) return;
+    spreadPinsByPixels();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [view.zoom, view.lat, view.lng, ready]);
 
   useEffect(() => {
     const map = mapRef.current;

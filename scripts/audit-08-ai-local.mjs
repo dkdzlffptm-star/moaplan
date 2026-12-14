@@ -49,7 +49,7 @@ try {
     rec('A2', 'AI 일정 동선 지도 총거리 표시', Boolean(dist), `${dist} · ${legs.slice(0, 3).join(' | ')}`);
     rec('A3', 'AI 항목 좌표 저장 여부(지도 시트)', false, '아래 지도 시트 확인');
     // 동선 지도가 보이도록 스크롤해 증거 캡처
-    const routeMap = page.getByText(/이동 동선 지도/).first();
+    const routeMap = page.getByText(/동선 지도/).first();
     if (await routeMap.count()) {
       await routeMap.scrollIntoViewIfNeeded().catch(() => {});
       await page.waitForTimeout(1500);
