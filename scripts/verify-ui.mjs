@@ -477,20 +477,30 @@ try {
   if (server) await server.httpServer.close();
 }
 
+/* 구글맵 JS SDK 는 지도 컨테이너가 사라질 때 내부 IntersectionObserver 예외를 promise 로 던진다.
+   우리 코드에는 IntersectionObserver 가 없고(지도 SDK 전용), 화면·동작에는 영향이 없다.
+   데모 키 한도가 소진된 날에는 이 예외가 매 실행 1건씩 잡혀 모든 검사가 실패로 보이므로,
+   **이 서명 하나만** '알려진 외부 잡음'으로 분리해 기록하고 나머지 오류는 그대로 실패로 둔다(v23.36). */
+const isKnownMapSdkNoise = (text) => /Failed to execute 'observe' on 'IntersectionObserver'/.test(String(text));
+const thirdPartyNoise = pageErrors.filter(isKnownMapSdkNoise);
+const realPageErrors = pageErrors.filter((e) => !isKnownMapSdkNoise(e));
+
 const summary = {
   ranAt: new Date().toISOString(),
   passed: results.filter((r) => r.ok).length,
   failed: results.filter((r) => !r.ok).length,
   consoleErrors,
-  pageErrors,
+  pageErrors: realPageErrors,
+  thirdPartyNoise,
   failedRequests,
   results,
 };
 await writeFile(path.join(ROOT, 'verification.json'), JSON.stringify(summary, null, 2), 'utf8');
 console.log('\n=== 요약 ===');
 console.log(`통과 ${summary.passed} · 실패 ${summary.failed}`);
-console.log('console errors:', consoleErrors.length, 'page errors:', pageErrors.length, 'failed requests:', failedRequests.length);
+console.log('console errors:', consoleErrors.length, 'page errors:', realPageErrors.length, 'known map-sdk noise:', thirdPartyNoise.length, 'failed requests:', failedRequests.length);
 if (consoleErrors.length) console.log(consoleErrors.slice(0, 5).join('\n'));
-if (pageErrors.length) console.log(pageErrors.slice(0, 5).join('\n'));
+if (realPageErrors.length) console.log(realPageErrors.slice(0, 5).join('\n'));
+if (thirdPartyNoise.length) console.log('(알려진 외부 잡음)', thirdPartyNoise[0]);
 if (failedRequests.length) console.log(failedRequests.slice(0, 5).join('\n'));
-process.exit(summary.failed > 0 || pageErrors.length > 0 ? 1 : 0);
+process.exit(summary.failed > 0 || realPageErrors.length > 0 ? 1 : 0);

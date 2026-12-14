@@ -201,7 +201,10 @@ try {
   await wait(400);
 
   const swText = await fetch(`${BASE}/sw.js`).then((r) => r.text()).catch(() => '');
-  record('12 배포본 서비스워커 v23.33', /moaplan-v23\.33/.test(swText), (swText.match(/VERSION = '[^']+'/) ?? ['(none)'])[0]);
+  // 기대값은 저장소의 public/sw.js — 배포본이 지금 리포와 같은 서비스워커인지만 본다(버전을 올릴 때마다 이 파일을 고치지 않게, v23.36).
+  const localSw = readFileSync(path.join(ROOT, 'public/sw.js'), 'utf8');
+  const wantSw = (localSw.match(/VERSION = '([^']+)'/) ?? [, ''])[1];
+  record(`12 배포본 서비스워커 ${wantSw}`, Boolean(wantSw) && swText.includes(`'${wantSw}'`), (swText.match(/VERSION = '[^']+'/) ?? ['(none)'])[0] + ` / 기대 ${wantSw}`);
   record('13 콘솔·페이지 오류 없음', errors.length === 0, errors.join(' | ').slice(0, 240));
 } catch (error) {
   record('스크립트 실행', false, String(error).slice(0, 300));

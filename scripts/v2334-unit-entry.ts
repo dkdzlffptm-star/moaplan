@@ -33,10 +33,10 @@ const read = (file: string) => readFileSync(file, 'utf8');
 const HANGUL = /[가-힣]/;
 
 function main() {
-  check('VER-1 버전 0.8.34 (v23.34) 일치', () => {
+  check('VER-1 버전 표기 일치(package.json·version.ts·sw.js)', () => {
     const pkg = JSON.parse(read('package.json')) as { version: string };
     ok(pkg.version === APP_VERSION, `package.json ${pkg.version} ≠ ${APP_VERSION}`);
-    ok(APP_VERSION === '0.8.34' && BUILD_TAG === 'v23.34', APP_VERSION_LABEL);
+    ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, `${SW_CACHE_VERSION} ≠ moaplan-${BUILD_TAG}`);
     ok(read('public/sw.js').includes(`'${SW_CACHE_VERSION}'`), `sw.js 캐시 이름 != ${SW_CACHE_NAME()}`);
     return `${APP_VERSION_LABEL} · ${SW_CACHE_VERSION}`;
   });

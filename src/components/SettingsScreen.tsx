@@ -546,7 +546,7 @@ export function SettingsScreen({
         )}
 
         <section className="card overflow-hidden">
-          <div className="px-4 pb-1 pt-3 text-[10.5px] font-extrabold tracking-wide text-ink-faint">{t('me.sectionLanguage')}</div>
+          <div className="px-4 pb-1 pt-3 text-[10.5px] font-extrabold tracking-wide text-ink-soft">{t('me.sectionLanguage')}</div>
           <div className="flex items-center gap-3 px-4 py-3.5">
             <span className="text-ink-mute">
               <Globe2 size={17} />
@@ -567,7 +567,7 @@ export function SettingsScreen({
                   }}
                   aria-pressed={getLang() === code}
                   data-testid={`settings-lang-${code}`}
-                  className={`rounded-full px-3 py-1.5 text-[11.5px] font-bold transition-colors ${
+                  className={`min-h-[32px] rounded-full px-3 py-1.5 text-[11.5px] font-bold transition-colors ${
                     getLang() === code ? 'bg-brand text-white' : 'text-ink-mute'
                   }`}
                 >
@@ -579,7 +579,7 @@ export function SettingsScreen({
         </section>
 
         <section className="card overflow-hidden">
-          <div className="px-4 pb-1 pt-3 text-[10.5px] font-extrabold tracking-wide text-ink-faint">{t('me.sectionTheme')}</div>
+          <div className="px-4 pb-1 pt-3 text-[10.5px] font-extrabold tracking-wide text-ink-soft">{t('me.sectionTheme')}</div>
           <div className="flex items-center gap-3 px-4 py-3.5">
             <span className="text-ink-mute">
               {theme === 'dark' ? <Moon size={17} /> : theme === 'light' ? <Sun size={17} /> : <Monitor size={17} />}
@@ -605,7 +605,7 @@ export function SettingsScreen({
                   }}
                   aria-pressed={theme === item.code}
                   data-testid={`settings-theme-${item.code}`}
-                  className={`rounded-full px-2 py-1.5 text-[10.5px] font-bold transition-colors ${
+                  className={`min-h-[32px] rounded-full px-2.5 py-1.5 text-[10.5px] font-bold transition-colors ${
                     theme === item.code ? 'bg-brand text-white' : 'text-ink-mute'
                   }`}
                 >
@@ -617,7 +617,7 @@ export function SettingsScreen({
         </section>
 
         <section className="card overflow-hidden">
-          <div className="px-4 pb-1 pt-3 text-[10.5px] font-extrabold tracking-wide text-ink-faint">{t('me.sectionSubscribe')}</div>
+          <div className="px-4 pb-1 pt-3 text-[10.5px] font-extrabold tracking-wide text-ink-soft">{t('me.sectionSubscribe')}</div>
           <MenuRow
             icon={<CreditCard size={17} />}
             label={t('me.currentPlan')}
@@ -645,7 +645,7 @@ export function SettingsScreen({
         </section>
 
         <section className="card overflow-hidden" data-testid="me-pwa">
-          <div className="px-4 pb-1 pt-3 text-[10.5px] font-extrabold tracking-wide text-ink-faint">
+          <div className="px-4 pb-1 pt-3 text-[10.5px] font-extrabold tracking-wide text-ink-soft">
             {tr('앱처럼 쓰기', 'Use like an app')}
           </div>
           <MenuRow
@@ -732,7 +732,7 @@ export function SettingsScreen({
         </section>
 
         <section className="card overflow-hidden">
-          <div className="px-4 pb-1 pt-3 text-[10.5px] font-extrabold tracking-wide text-ink-faint">{t('me.sectionHelp')}</div>
+          <div className="px-4 pb-1 pt-3 text-[10.5px] font-extrabold tracking-wide text-ink-soft">{t('me.sectionHelp')}</div>
           <MenuRow
             icon={<Mail size={17} />}
             label={t('me.contact')}

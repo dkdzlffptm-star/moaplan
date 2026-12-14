@@ -479,7 +479,7 @@ export function StashScreen({
           <button
             type="button"
             onClick={() => void openImport()}
-            className="col-span-2 flex items-center justify-center gap-1 rounded-xl border border-brand-200 bg-white py-1.5 text-[11px] font-bold text-brand"
+            className="col-span-2 flex min-h-[36px] items-center justify-center gap-1 rounded-xl border border-brand-200 bg-white py-2 text-[11px] font-bold text-brand"
             data-testid="stash-course-import"
           >
             <Compass size={11} /> {tr('내 일정 장소 가져오기', 'Bring places from a plan')}
@@ -530,7 +530,7 @@ export function StashScreen({
               <button
                 type="button"
                 onClick={() => openInvite(activeBoard)}
-                className="-my-1.5 flex items-center gap-1 px-1.5 py-1.5 font-bold text-brand"
+                className="-my-1.5 flex min-h-[32px] items-center gap-1 px-1.5 py-2 font-bold text-brand"
                 data-testid="stash-invite-open"
               >
                 <UserPlus size={10} /> {tr('보드 초대', 'Invite')}
@@ -547,7 +547,7 @@ export function StashScreen({
                 key={r}
                 type="button"
                 onClick={() => setRegion(r)}
-                className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold ${
+                className={`flex min-h-[32px] shrink-0 items-center rounded-full px-3 text-[11px] font-semibold ${
                   region === r ? 'bg-brand text-white' : 'bg-[#EBEEF2] text-ink-soft'
                 }`}
               >
@@ -559,7 +559,7 @@ export function StashScreen({
         )}
       </header>
 
-      <main className="flex-1 space-y-2.5 px-4 pb-[calc(env(safe-area-inset-bottom,0px)+92px)] pt-3">
+      <main className={`flex-1 space-y-2.5 px-4 pt-3 ${selected.length > 0 ? 'pb-[calc(env(safe-area-inset-bottom,0px)+220px)]' : 'pb-[calc(env(safe-area-inset-bottom,0px)+92px)]'}`}>
         {activeBoard && boardStashes.length > 0 && (
           <section className="card overflow-hidden" data-testid="stash-map-card">
             <div className="flex items-center justify-between gap-2 border-b border-[#F2F4F6] px-3.5 py-2.5">
@@ -573,11 +573,11 @@ export function StashScreen({
                 <button
                   type="button"
                   onClick={() => setMapOpen(true)}
-                  className="flex items-center gap-0.5 rounded-lg bg-brand px-2 py-1 text-[10px] font-bold text-white"
+                  className="flex min-h-[32px] items-center gap-0.5 rounded-lg bg-brand px-2.5 py-1 text-[10px] font-bold text-white"
                 >
                   <Plus size={10} /> {tr('지도에서 추가', 'Add on map')}
                 </button>
-                <button type="button" onClick={() => setShowBoardMap((v) => !v)} className="text-[11px] font-bold text-ink-mute">
+                <button type="button" onClick={() => setShowBoardMap((v) => !v)} className="-my-2 inline-flex min-h-[32px] items-center px-1.5 text-[11px] font-bold text-ink-mute">
                   {showBoardMap ? tr('접기', 'Hide') : tr('지도 열기', 'Show map')}
                 </button>
               </div>
@@ -613,7 +613,9 @@ export function StashScreen({
         )}
 
         {selected.length > 0 ? (
-          <div className="space-y-2 rounded-2xl border border-brand-200 bg-brand-50 p-3">
+          /* 고른 장소가 있으면 선택 바를 하단 탭바 위에 고정한다 — 목록 끝까지 스크롤해야
+             '이 일정에 담기'를 찾던 동선을 없앤다(v23.36). */
+          <div className="fixed inset-x-4 bottom-[calc(env(safe-area-inset-bottom,0px)+80px)] z-30 space-y-2 rounded-2xl border border-brand-200 bg-brand-50 p-3 shadow-float">
             <div className="flex flex-wrap items-center justify-between gap-1.5">
               <span className="text-[12px] font-bold text-brand">{tr('{n}개 장소 선택됨', '{n} places selected', { n: selected.length })}</span>
               <div className="flex items-center gap-1.5">
@@ -622,7 +624,7 @@ export function StashScreen({
                     type="button"
                     disabled={creating}
                     onClick={() => void addSelectedToPlan()}
-                    className="rounded-xl bg-brand px-3 py-1.5 text-[11.5px] font-bold text-white disabled:opacity-50"
+                    className="min-h-[34px] rounded-xl bg-brand px-3 py-2 text-[11.5px] font-bold text-white disabled:opacity-50"
                     data-testid="stash-add-to-plan"
                   >
                     {creating ? tr('담는 중…', 'Adding…') : tr('이 일정에 담기 →', 'Add to this plan →')}
@@ -632,7 +634,7 @@ export function StashScreen({
                   type="button"
                   disabled={creating}
                   onClick={buildCourse}
-                  className={`rounded-xl px-3 py-1.5 text-[11.5px] font-bold disabled:opacity-50 ${
+                  className={`min-h-[34px] rounded-xl px-3 py-2 text-[11.5px] font-bold disabled:opacity-50 ${
                     addToPlanId ? 'bg-white text-brand ring-1 ring-brand/30' : 'bg-brand text-white'
                   }`}
                 >
@@ -644,7 +646,7 @@ export function StashScreen({
               {boards.length > 1 && (
                 <>
                   <select
-                    className="input flex-1 py-1.5 text-[11.5px]"
+                    className="input flex-1 min-h-[34px] py-2 text-[11.5px]"
                     value={moveTarget}
                     onChange={(e) => setMoveTarget(e.target.value)}
                     aria-label={tr('옮길 보드', 'Target board')}
@@ -663,7 +665,7 @@ export function StashScreen({
                     type="button"
                     disabled={!moveTarget}
                     onClick={() => void bulkMove()}
-                    className="shrink-0 rounded-lg bg-white px-2.5 py-1.5 text-[11.5px] font-bold text-brand disabled:opacity-40"
+                    className="shrink-0 min-h-[34px] rounded-lg bg-white px-2.5 py-2 text-[11.5px] font-bold text-brand disabled:opacity-40"
                     data-testid="stash-bulk-move"
                   >
                     {tr('옮기기', 'Move')}
@@ -673,7 +675,7 @@ export function StashScreen({
               <button
                 type="button"
                 onClick={() => void bulkDelete()}
-                className="shrink-0 rounded-lg bg-[#FFF1F2] px-2.5 py-1.5 text-[11.5px] font-bold text-[#D14343]"
+                className="shrink-0 min-h-[34px] rounded-lg bg-[#FFF1F2] px-2.5 py-2 text-[11.5px] font-bold text-[#D14343]"
                 data-testid="stash-bulk-delete"
               >
                 {tr('선택 삭제', 'Delete selected')}

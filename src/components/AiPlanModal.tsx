@@ -645,7 +645,7 @@ export function AiPlanModal({
                     <button
                       type="button"
                       onClick={() => toggleDay(day, list.length)}
-                      className="ml-auto text-[11px] font-bold text-brand"
+                      className="ml-auto -my-1 inline-flex min-h-[28px] items-center px-2 text-[11px] font-bold text-brand"
                       data-testid={`ai-day-toggle-${day}`}
                     >
                       {allSelected ? tr('전체 해제', 'Deselect all') : tr('전체 선택', 'Select all')}
@@ -814,17 +814,19 @@ export function AiPlanModal({
       )}
     </Sheet>
     {undoState && (
+      /* 하단 탭바(700) 위·시트(900) 아래 — 일정 화면에서는 탭을 가리지 않고,
+         시트를 열면 시트가 이 바를 덮어 저장 버튼을 가리지 않는다(v23.36). */
       <div
         role="status"
         data-testid="ai-undo-bar"
-        className="fixed bottom-5 left-1/2 z-[950] flex w-[calc(100%-32px)] max-w-[420px] -translate-x-1/2 items-center justify-between gap-3 rounded-2xl bg-ink px-4 py-3 text-[12.5px] text-white shadow-float"
+        className="fixed bottom-[calc(env(safe-area-inset-bottom,0px)+88px)] left-1/2 z-[890] flex w-[calc(100%-32px)] max-w-[420px] -translate-x-1/2 items-center justify-between gap-3 rounded-2xl bg-ink px-4 py-3 text-[12.5px] text-white shadow-float"
       >
         <span className="truncate">{tr(`${undoState.count}개 항목을 담았어요.`, `Added ${undoState.count} items.`)}</span>
         <button
           type="button"
           onClick={() => void undo()}
           disabled={undoing}
-          className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-white/15 px-2.5 py-1 text-[11.5px] font-bold text-white disabled:opacity-50"
+          className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-white/15 px-3 py-2 text-[11.5px] font-bold text-white disabled:opacity-50"
         >
           <Undo2 size={13} /> {tr('되돌리기', 'Undo')}
         </button>

@@ -189,7 +189,7 @@ function SortableItem({
           <button
             type="button"
             onClick={() => onEdit(item)}
-            className={`block w-full whitespace-nowrap rounded-md text-right text-[12px] font-extrabold leading-tight tabular-nums tracking-tight ${
+            className={`flex min-h-[32px] w-full items-center justify-end whitespace-nowrap rounded-md text-right text-[12px] font-extrabold leading-tight tabular-nums tracking-tight ${
               nowState === 'now' ? 'text-brand' : nowState === 'past' ? 'text-ink-faint' : 'text-ink'
             } active:bg-[#F2F4F6]`}
             data-testid="item-time"

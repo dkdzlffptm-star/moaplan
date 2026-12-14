@@ -95,6 +95,10 @@ async function pipeThrough(bytes: Uint8Array, stream: ReadableWritablePair<Uint8
 }
 
 function pack(plan: Plan, items: PlanItem[], level = 0): PackedPlan {
+  /* 링크가 길어질 때 무엇을 먼저 던질지 (v23.36)
+   *   level 1 — 메모·영업시간·휴무일을 던진다. **좌표는 남긴다**(공유 화면의 Day별 동선 지도가 핵심).
+   *   level 2 — 주소까지 던진다. 그래도 좌표는 남겨 핀과 동선을 볼 수 있게 한다.
+   *   (예전에는 level 1부터 좌표를 버려, 장소가 15곳만 넘어도 공유 화면이 '지도에 0곳'이 됐다.) */
   const lite = level >= 1;
   const lean = level >= 2;
   return {
@@ -105,7 +109,7 @@ function pack(plan: Plan, items: PlanItem[], level = 0): PackedPlan {
     d: plan.destination ?? '',
     // 링크를 받은 사람도 볼 수 있는 글이다. 비밀번호·계좌·예약번호처럼 라벨이 붙은
     // 민감한 값은 카톡 요약과 같은 규칙으로 가린다(v23.9).
-    m: lean ? '' : maskSecretText(plan.memo ?? ''),
+    m: lite ? '' : maskSecretText(plan.memo ?? ''),
     em: plan.emoji || '📍',
     c: plan.currency || 'KRW',
     r: rateForPlan(plan).rate,
@@ -149,13 +153,13 @@ function pack(plan: Plan, items: PlanItem[], level = 0): PackedPlan {
         t: maskSecretText(item.title ?? ''),
         tm: item.time,
         c: item.category,
-        a: item.address ?? '',
-        m: lean ? '' : maskSecretText(item.memo ?? ''),
+        a: lean ? '' : item.address ?? '',
+        m: lite ? '' : maskSecretText(item.memo ?? ''),
         co: item.cost || 0,
         dy: item.day_index,
         so: item.sort_order,
-        la: lite || lean || typeof item.lat !== 'number' ? undefined : item.lat,
-        ln: lite || lean || typeof item.lng !== 'number' ? undefined : item.lng,
+        la: typeof item.lat !== 'number' ? undefined : item.lat,
+        ln: typeof item.lng !== 'number' ? undefined : item.lng,
         oh: lite ? '' : item.open_hours ?? '',
         cd: lite ? '' : item.closed_day ?? '',
         cp: item.is_custom_place ? true : undefined,
