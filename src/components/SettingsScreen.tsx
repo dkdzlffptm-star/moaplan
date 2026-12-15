@@ -461,7 +461,11 @@ export function SettingsScreen({
               <p className="mt-0.5 truncate text-[12px] text-ink-mute">
                 {user.email || (user.is_guest ? t('me.noEmail') : t('me.noEmailLinked'))}
               </p>
-              <p className="mt-0.5 text-[10.5px] text-ink-faint">{PROVIDER_LABEL[user.provider][getLang()]}</p>
+              {/* v23.43: 게스트는 이름·배지가 이미 '게스트'라 아래 '게스트 (둘러보기)' 줄이 같은 말을 세 번 만들었다 —
+                  계정 사용자에게만 제공자를 보여 준다. */}
+              {!user.is_guest && (
+                <p className="mt-0.5 text-[10.5px] text-ink-faint">{PROVIDER_LABEL[user.provider][getLang()]}</p>
+              )}
             </div>
           </div>
 

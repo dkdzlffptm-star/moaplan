@@ -118,7 +118,13 @@ try {
     record('② 내 상태 칩이 멤버 줄 안에 있다', top.selfInsideMembers, top.selfInsideMembers ? 'live-guests 안' : '밖');
     await shot(p, 'c03-plan-top');
 
-    /* ③ 지도 번호 핀 */
+    /* ③ 지도 번호 핀 — 번호 핀(.mp-pin)은 **기본 지도(Leaflet)** 가 그린다.
+       v23.43: 구글 데모 키 한도가 살아 있는 동안 국내 일정은 구글맵으로 떠 핀이 캔버스에 그려진다
+       (앱 결함 아님 · 지도 제공자 차이). 기본 지도 탭으로 바꿔 같은 규칙을 잰다. */
+    await p.getByText(/Day 1 동선 지도/).first().scrollIntoViewIfNeeded().catch(() => undefined);
+    await p.waitForTimeout(1200);
+    const basicTab = p.getByTestId('map-provider-basic');
+    if (await basicTab.count()) { await basicTab.click().catch(() => undefined); await p.waitForTimeout(2800); }
     const pins = await p.evaluate(() => {
       const list = [...document.querySelectorAll('.mp-pin')].map((pin) => {
         const r = pin.getBoundingClientRect();

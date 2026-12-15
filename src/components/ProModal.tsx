@@ -15,25 +15,27 @@ interface PlanOption {
   hint?: { ko: string; en: string };
   features: { ko: string; en: string }[];
   highlight?: boolean;
-  renew: { ko: string; en: string };
 }
 
 const OPTIONS: PlanOption[] = [
   {
     id: 'team',
     name: { ko: '팀 패스', en: 'Team Pass' },
-    price: { ko: '3,900원', en: '₩3,900' },
+    /* v23.43 ② — 베타 기간에는 실제로 돈이 나가지 않는데 카드 첫 줄이 금액이라
+       CTA('베타 무료 체험')와 뜻이 섞였다(Claude 평가). 지금 값은 '무료', 금액은
+       '정식 출시 후 가격'으로 내려 카드 안에서도 한 뜻만 말한다. */
+    price: { ko: '무료', en: 'Free' },
     period: { ko: '일정 1건 · 30일', en: 'One plan · 30 days' },
     hint: {
       // 베타는 기기 1대에만 켜지므로 '팀 전체 해제'를 약속하지 않는다(v23.29 — 문구 자기모순 제거).
-      // v23.40: '베타'·'자동 갱신 없음'은 아래 무료 한도 줄(pro-free-basis)과 CTA 위 고지(pro-beta-note)가
-      // 이미 말한다 — 한 화면에 같은 말이 네 번 나오던 것을 카드에서는 뺀다.
-      ko: '지금은 이 기기 1대에서 켜져요 · 정식 출시 후에는 총무 1명 결제로 일행 최대 10명이 함께 써요',
-      en: 'On this device for now · after launch one treasurer pays for up to 10 people',
+      // v23.40: '베타'·'자동 갱신 없음'은 아래 무료 한도 줄(pro-free-basis)과 CTA 가 이미 말한다.
+      // v23.43 ②: 두 줄짜리 힌트가 첫 화면에서 고정 CTA 에 반쯤 가려졌다 — 한 줄로 줄이고 상세는
+      //           '자세한 이용 안내' 아코디언이 그대로 갖고 있다.
+      ko: '지금은 이 기기 1대 · 출시 후 일행 10명까지',
+      en: 'One device now · up to 10 people after launch',
     },
     features: [],
     highlight: true,
-    renew: { ko: '해지할 것도 없어요', en: 'Nothing to cancel' },
   },
 ];
 
@@ -77,8 +79,10 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
             {headline ??
               (pro
                 ? tr('팀 패스 혜택을 쓰고 있어요', 'Your Team Pass benefits are on')
-                : /* '팀 패스' 는 제품 이름이라 줄이 갈라지지 않게 묶는다(v23.32) */
-                    tr('이 일정 하나, 3,900원으로 팀\u00A0패스 30일', 'One plan, ₩3,900 · 30-day Team Pass'))}
+                : /* v23.43 ② — 금액으로 시작해 CTA('베타 무료')와 뜻이 섞이던 것을
+                     베타 기간의 사실(무료)로 바꾸고, 가격은 카드의 '정식 출시 후' 줄로 내렸다.
+                     '팀 패스' 는 제품 이름이라 줄이 갈라지지 않게 묶는다(v23.32) */
+                    tr('이 일정 하나, 지금은 팀\u00A0패스 30일 무료', 'One plan, 30 days of Team Pass free right now'))}
           </h2>
           <p className="mt-1.5 text-[12.5px] leading-relaxed text-ink-soft" data-testid="pro-positioning">
             {tr(
@@ -198,11 +202,11 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
                   </div>
                   <div className="text-right">
                     <div className="text-[15px] font-extrabold text-ink">{tr(opt.price.ko, opt.price.en)}</div>
-                    <div className="text-[10px] text-ink-soft">{tr('VAT 포함', 'VAT incl.')}</div>
+                    <div className="text-[10px] text-ink-soft">{tr('정식 출시 후 3,900원', '₩3,900 after launch')}</div>
                   </div>
                 </div>
                 <p className="mt-0.5 pl-7 text-[10px] font-medium text-ink-soft">
-                  {tr(opt.period.ko, opt.period.en)} · {tr(opt.renew.ko, opt.renew.en)}
+                  {tr(opt.period.ko, opt.period.en)}
                 </p>
                 {opt.hint && <p className="mt-1 pl-7 text-[11.5px] font-medium text-brand-700">{tr(opt.hint.ko, opt.hint.en)}</p>}
                 {/* v23.37: 바로 위 비교표가 같은 네 가지를 이미 적고 있었다 — 카드에서 되풀이하지 않는다
@@ -242,7 +246,10 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
           /* v23.37: 결제 조건 한 줄을 CTA 바로 위로 옮겼다 — 본문 아래에 두니 88dvh 시트에서
              고정 CTA 가 이 줄을 잘라 '결제가 있는 것처럼' 보였다. 배지·버튼과 같은 말이라 한 줄로 줄인다. */
           <p className="mb-2 rounded-lg bg-[#FFF9EC] px-2 py-1 text-center text-[10px] font-semibold leading-relaxed text-[#7A5A12]" data-testid="pro-beta-note">
-            {tr('베타라 결제가 없어요 · 30일 패스가 그냥 켜지고 자동 갱신도 없어요', 'Beta: no payment · the 30-day pass just turns on, nothing renews')}
+            {tr(
+              '지금은 결제 없이 30일이 그냥 켜져요 · 자동 갱신도 해지도 없어요',
+              'No payment now — the 30 days just turn on, with nothing to renew or cancel',
+            )}
           </p>
         )}
         {!pro && (
@@ -266,7 +273,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
             data-testid="pro-trial-start"
           >
             <Sparkles size={17} />{' '}
-            {tr('팀 패스 30일 켜기', 'Start 30-day Team Pass')}
+            {tr('베타 무료 체험 30일 켜기', 'Start free 30-day beta trial')}
           </button>
         )}
         <div className="mt-2 flex items-center justify-center gap-2">

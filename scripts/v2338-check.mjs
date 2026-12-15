@@ -147,10 +147,22 @@ try {
       loading: /불러오는 중/.test(text),
     };
   });
+  /* v23.43: 구글 타일이 정상으로 돌아온 날에는 구글맵이 캔버스로 타일을 그린다(leaflet-tile 0).
+     그래서 '기본 지도 폴백'만 정답으로 두지 않고, 구글맵이 실제로 그려졌는지도 함께 본다. */
+  const googlePainted = await page.evaluate(() => {
+    const card = document.querySelector('[data-testid="stash-map-card"]');
+    const map = card?.querySelector('[data-map-provider]');
+    if (!map || map.getAttribute('data-map-provider') !== 'google') return null;
+    return { canvas: map.querySelectorAll('canvas').length, tiles: map.querySelectorAll('.gm-style img').length };
+  });
+  const mapPaintedOk =
+    !settled.loading &&
+    ((settled.provider === 'basic' && settled.tiles > 0 && settled.pins >= 3) ||
+      (settled.provider === 'google' && (googlePainted?.canvas ?? 0) > 0 && (googlePainted?.tiles ?? 0) >= 4));
   record(
     '⑥ 보관함 지도가 회색으로 남지 않는다',
-    settled.pins >= 3 && (settled.tiles > 0 || settled.provider === 'basic') && !settled.loading,
-    `첫 페인트 ${first.provider}/${first.tiles}tiles → 8초 뒤 ${settled.provider} · ${settled.tiles}tiles · 핀 ${settled.pins} · 로딩안내 ${settled.loading}`,
+    mapPaintedOk,
+    `첫 페인트 ${first.provider}/${first.tiles}tiles → 8초 뒤 ${settled.provider} · 기본 ${settled.tiles}tiles·핀 ${settled.pins} · 구글 canvas ${googlePainted?.canvas ?? '-'}/img ${googlePainted?.tiles ?? '-'} · 로딩안내 ${settled.loading}`,
   );
   await shot('c05-stash-settled');
   const like = await page.evaluate(() => {

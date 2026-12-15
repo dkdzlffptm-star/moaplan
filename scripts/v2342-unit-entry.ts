@@ -71,7 +71,9 @@ check('② 홈 시작 배너 — 저장 안내 한 줄 · 세 경우 분기 · P
   const noteBlock = home.split('const storeNote =')[1]?.slice(0, 900) ?? '';
   ok(noteBlock.includes("dataMode === 'demo'"), '데모 분기 없음');
   ok(noteBlock.includes('user.is_guest'), '게스트 분기 없음');
-  ok(/기기 간 동기화/.test(noteBlock), '게스트 문구(기기 간 동기화) 없음');
+  /* v23.43 ①: 로그인 전환·동기화 안내는 마이 노란 배너 한 곳으로 옮겼다 — 홈 배너는 저장 위치만 말한다. */
+  ok(!/로그인|동기화/.test(noteBlock), '상단 배너가 아직 로그인/동기화를 말한다');
+  ok(read('src/lib/i18n.ts').includes('Google로 연결하면'), '마이 노란 배너에 로그인 전환 안내가 없다');
   ok(/계정에 자동 저장/.test(noteBlock), '계정 문구 없음');
   /* 한 줄: 문단이 truncate 이고 title 로 전체 문구를 준다 */
   const noteEl = home.split('data-testid="home-store-note"')[0]?.split('<p').pop() ?? '';

@@ -146,10 +146,12 @@ try {
       };
     });
     const ctaHasBeta = /베타/.test(pay?.cta ?? '');
+    /* v23.43 ②: CTA 가 '베타 무료 체험 30일 켜기'로 바뀌었다(가격·무료가 한 화면에 섞이던 것을 한 뜻으로).
+       중복 금지 규칙도 그에 맞춘다 — 베타는 CTA 한 곳, 고지는 '지금 조건(결제·갱신·해지)', 힌트는 '기기·인원'. */
     record('③ 페이월 — 보이는 베타 문장 3곳 이하', Boolean(pay) && (pay.visible <= 3), `${pay?.visible ?? '?'}곳 · ${JSON.stringify(pay?.unique ?? [])}`);
     record(
-      '③ 페이월 — 버튼이 베타·결제 없음을 되풀이하지 않는다',
-      Boolean(pay) && !ctaHasBeta && /베타라 결제가 없어요/.test(pay.note ?? '') && !/자동 갱신 없음/.test(pay.hint ?? ''),
+      '③ 페이월 — CTA 는 한 뜻, 고지·힌트가 같은 말을 되풀이하지 않는다',
+      Boolean(pay) && ctaHasBeta && /무료 체험 30일/.test(pay?.cta ?? '') && !/베타/.test(pay.note ?? '') && /결제 없이/.test(pay.note ?? '') && !/자동 갱신 없음/.test(pay.hint ?? '') && /기기 1대/.test(pay.hint ?? ''),
       `CTA "${pay?.cta ?? ''}" · 고지 "${pay?.note ?? ''}" · 힌트 "${pay?.hint ?? ''}"`,
     );
     await shot(p, 'c03-paywall');

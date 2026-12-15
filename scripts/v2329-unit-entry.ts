@@ -133,7 +133,8 @@ function main() {
     const src = read('src/components/ProModal.tsx');
     ok(!src.includes('3,900원으로 팀 전체 해제'), '헤드라인 모순 잔존');
     ok(!src.includes('모두 해제돼요'), '카드 안내 모순 잔존');
-    ok(src.includes('팀 패스 30일'), '새 헤드라인 없음');
+    /* v23.43 ②: 헤드라인이 '지금은 무료'로 바뀌어 '팀 패스 30일' 표현은 유지하되 금액은 카드로 내렸다. */
+    ok(src.includes('팀\\u00A0패스 30일') || src.includes('팀 패스 30일'), '새 헤드라인 없음');
     ok(src.includes('기기 1대'), '베타 기기 1대 안내 없음');
     ok(src.includes('패스 복원') && !src.includes('구매 복원'), '복원 명칭 미정리');
     ok(/아이폰|iPhone/.test(src), 'iOS 안내 없음');

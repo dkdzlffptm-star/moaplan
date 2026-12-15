@@ -370,12 +370,16 @@ export function HomeScreen({
   /**
    * 안내 배너 한 줄 — '이 일정이 어디에 저장되나'(v23.42 ①·③).
    * 데모·게스트·계정 로그인 세 경우의 실제 저장 위치가 다르므로 각각 다른 말을 한다.
+   *
+   * v23.43 ①: 이 줄은 **저장 위치만** 말한다. '로그인하면 기기 간 동기화' 같은 로그인 전환 안내는
+   * 마이페이지 노란 배너(guest-save-warning) 한 곳에 모은다 — 같은 말이 홈 상단·하단에 두 번 나와
+   * "경고가 두 번 반복된다"는 외부 평가(3곳 중 2곳) 지적을 받은 자리다.
    */
   const storeNote =
     dataMode === 'demo'
-      ? tr('데모 · 이 브라우저에만 저장, 마이에서 백업', 'Demo · saved in this browser, back up in My')
+      ? tr('데모 · 이 브라우저에만 저장', 'Demo · saved in this browser only')
       : user.is_guest
-        ? tr('브라우저에 자동 저장 · 로그인하면 기기 간 동기화', 'Saved in this browser · sign in to sync devices')
+        ? tr('이 브라우저에 자동 저장', 'Saved in this browser')
         : tr('계정에 자동 저장 · 기기 바꿔도 그대로 열려요', 'Saved to your account · opens on any device');
   const upcomingCount = allGroups.upcoming.length;
   /** v15: 가장 임박한 일정을 히어로 카드로 승격 — 목록에서는 중복 숨김 */
@@ -785,17 +789,25 @@ export function HomeScreen({
           )}
         </section>
 
-        {/* v23.42 ③ — 홈 하단에도 저장·백업 안내를 남긴다(마이에만 있던 안내를 넓힘). */}
-        <p className="mt-6 text-center text-[10.5px] leading-relaxed text-ink-faint" data-testid="home-store-footer">
-          {dataMode === 'demo'
-            ? t('home.footerDemo')
-            : user.is_guest
-              ? tr(
-                  '게스트 일정은 이 브라우저에 자동 저장돼요 · 로그인하면 기기를 바꿔도 이어지고, 마이페이지에서 백업할 수 있어요.',
-                  'Guest plans save in this browser · sign in to keep them across devices, and back them up in My page.',
-                )
-              : t('home.footerLive')}
-        </p>
+        {/*
+         * v23.43 ① — 하단은 **백업 행동 한 줄**만 남긴다.
+         * v23.42 에서는 상단 배너(저장 위치)와 이 자리가 같은 말을 두 번 했고, 외부 평가 3곳 중 2곳이
+         * "홈 상단과 하단이 같은 내용을 반복한다"고 지적했다. 같은 말을 줄이는 대신 **다른 일**을 한다:
+         * 저장 위치는 위 배너, 로그인 전환은 마이 노란 배너, 여기는 '백업 파일로 내보내기' 한 동작.
+         */}
+        {(plans?.length ?? 0) > 0 && (
+          <div className="mt-5 flex justify-center">
+            <button
+              type="button"
+              onClick={() => navigate('/me')}
+              className="flex min-h-[32px] items-center gap-1.5 rounded-full border border-[#E5E8EB] bg-white px-3 text-[11px] font-semibold text-ink-soft shadow-card active:bg-[#F7F8FA]"
+              aria-label={tr('백업 파일로 내보내기 — 마이페이지에서', 'Export a backup file — in My page')}
+              data-testid="home-store-footer"
+            >
+              <CloudDownload size={13} /> {tr('백업 파일로 내보내기', 'Export a backup file')}
+            </button>
+          </div>
+        )}
       </main>
 
       <div className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom,0px)+58px)] z-40 flex justify-center">

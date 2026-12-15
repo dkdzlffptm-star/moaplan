@@ -80,8 +80,10 @@ const MESSAGES: Record<string, { ko: string; en: string }> = {
   },
 
   // 홈
-  'home.greetingGuest': { ko: '오늘도 가볍게 모아볼까요?', en: 'What shall we gather today?' },
-  'home.greeting': { ko: '{name}님, 오늘도 가볍게 모아볼까요?', en: 'Hi {name}, what shall we gather today?' },
+  /* v23.43 ③ — 첫 문장이 '무엇을 모으는지' 드러나지 않는다는 외부 평가(Gemini) 지적.
+     인사말 대신 이 앱의 협업 가치(링크 하나로 일행과 함께)를 첫 줄에 둔다. */
+  'home.greetingGuest': { ko: '링크로 함께 짜는 모임·여행 일정', en: 'Trips and meetups, planned together with one link' },
+  'home.greeting': { ko: '{name}님, 링크로 함께 짜는 일정', en: 'Hi {name} — plan it together with one link' },
   'home.upcoming': { ko: '다가오는 일정', en: 'Upcoming' },
   'home.statsPrefix': { ko: '다가오는 일정 ', en: 'Upcoming ' },
   'home.statsSuffix': { ko: '개 · 전체 {total}개', en: ' · {total} in total' },
@@ -117,11 +119,6 @@ const MESSAGES: Record<string, { ko: string; en: string }> = {
   'home.emptyBody2': { ko: 'AI가 10초 만에 코스를 만들어 드려요.', en: 'AI can draft the whole course in 10 seconds.' },
   'home.emptyCta': { ko: '새 일정 만들기', en: 'Create a plan' },
   'home.newPlan': { ko: '새 일정', en: 'New plan' },
-  'home.footerDemo': {
-    ko: '지금은 데모라 이 기기에 임시 저장돼요. 브라우저 데이터를 지우면 사라지니 마이페이지에서 백업해 두세요.',
-    en: 'This demo saves on this device only. Back it up in My page before clearing browser data.',
-  },
-  'home.footerLive': { ko: '일정은 자동 저장돼요. 공유 링크로 친구와 함께 볼 수 있어요.', en: 'Plans save automatically. Share a link to plan together.' },
   'home.itemCount': { ko: '항목 {count}개', en: '{count} places' },
   'home.endedTitle': { ko: '종료된 일정', en: 'Past plans' },
   'home.endedExpand': { ko: '펼치기', en: 'Show' },

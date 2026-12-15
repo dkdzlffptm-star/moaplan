@@ -273,13 +273,13 @@ export function OfflinePackSheet({
               </p>
               <p className="mt-1 text-[11px] leading-relaxed text-[#7A5A12]/90">
                 {trText(
-                  '무료로도 일정·지도·공유·N빵·AI 10초 코스는 그대로 써요. 팀 패스는 "인터넷이 끊겼을 때"를 위한 3,900원 1회 결제예요.',
-                  'Plans, maps, sharing, splitting and AI courses stay free. Team Pass is a ₩3,900 one-time add-on for when the internet drops.',
+                  '무료로도 일정·지도·공유·N빵·AI 10초 코스는 그대로 써요. 팀 패스는 "인터넷이 끊겼을 때"를 위한 기능이고, 지금은 베타라 무료예요(정식 출시 후 3,900원 1회).',
+                  'Plans, maps, sharing, splitting and AI courses stay free. Team Pass covers when the internet drops — free during the beta (₩3,900 once after launch).',
                 )}
               </p>
             </div>
             <button type="button" className="btn-primary" onClick={onUpgrade} data-testid="offline-pack-upgrade">
-              <Crown size={16} /> {trText('팀 패스 3,900원으로 저장하기', 'Save with Team Pass — ₩3,900')}
+              <Crown size={16} /> {trText('팀 패스로 저장하기 (베타 무료)', 'Save with Team Pass (free in beta)')}
             </button>
             <button
               type="button"

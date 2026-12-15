@@ -113,7 +113,7 @@ export function SettlementReportSheet({
       ) : (
         <div className="space-y-2" data-testid="report-gate">
           <button type="button" className="btn-primary" onClick={onUpgrade} data-testid="report-upgrade">
-            <Crown size={16} /> {tr('팀 패스로 내보내기 (3,900원)', 'Export with Team Pass (₩3,900)')}
+            <Crown size={16} /> {tr('팀 패스로 내보내기 (베타 무료)', 'Export with Team Pass (free in beta)')}
           </button>
           <div className="grid grid-cols-2 gap-2">
             <button

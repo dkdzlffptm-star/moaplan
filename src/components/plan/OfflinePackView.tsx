@@ -338,7 +338,7 @@ export function OfflinePackView({
             {tr('팀 패스로 이 팩을 저장하기', 'Save this pack with Team Pass')}
           </button>
           <p className="mt-1 text-center text-[10px] text-ink-faint">
-            {tr('3,900원 1회 결제 · 30일 · 결제 없는 베타 체험 가능', '₩3,900 one-time · 30 days · free beta trial')}
+            {tr('베타 무료 · 30일 · 정식 출시 후 3,900원 1회', 'Free in beta · 30 days · ₩3,900 once after launch')}
           </p>
         </div>
       )}

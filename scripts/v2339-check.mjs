@@ -194,7 +194,22 @@ try {
   });
   record('④ 동선 지도 제목이 잘리지 않는다', Boolean(titleInfo) && !titleInfo.trunc && /동선 지도/.test(titleInfo.text), `${titleInfo?.text} · 폭 ${titleInfo?.w}/${titleInfo?.need}`);
 
-  // ⑤ 핀 간격
+  // ⑤ 핀 간격 — 번호 핀(.mp-pin)·픽셀 흔들기는 기본 지도(Leaflet)가 그린다.
+  // 해외 일정(오사카)은 구글맵으로 고정되므로 핀이 캔버스에 그려져 .mp-pin 이 없다.
+  // v23.43: 구글 키 한도가 살아 있는 동안은 폴백도 일어나지 않아 이 검사가 늘 0개였다(앱 결함 아님).
+  //         국내 일정(제주) + 기본 지도에서 같은 규칙을 잰다 — 어느 날에도 잴 수 있게.
+  await page.goto(`${BASE}/#/`, { waitUntil: 'domcontentloaded' });
+  await page.waitForTimeout(1200);
+  await page.getByRole('button', { name: /제주 1박 2일/ }).first().click();
+  await page.getByText('Day 1').first().waitFor({ timeout: 15000 });
+  await page.waitForTimeout(1500);
+  const basicTab = page.getByTestId('map-provoder-basic').or(page.getByTestId('map-provider-basic')).first();
+  await page.getByText(/Day 1 동선 지도/).first().scrollIntoViewIfNeeded().catch(() => undefined);
+  await page.waitForTimeout(1200);
+  if (await basicTab.count()) {
+    await basicTab.click().catch(() => undefined);
+    await page.waitForTimeout(2800);
+  }
   const pins = await page.evaluate(() => [...document.querySelectorAll('.mp-pin')].map((p) => { const r = p.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2, t: (p.textContent ?? '').trim() }; }));
   let minGap = null;
   for (let i = 0; i < pins.length; i += 1) for (let j = i + 1; j < pins.length; j += 1) {
@@ -203,6 +218,13 @@ try {
   }
   record('⑤ 번호 핀 간격 26px 이상', pins.length >= 5 && minGap !== null && minGap >= 26, `핀 ${pins.length}개 · 최소 ${minGap === null ? '-' : minGap.toFixed(1)}px`);
   await shot('c03-plan-map');
+
+  /* ⑦-d·e·⑥ 은 해외(오사카) 화면에서 본다 — 핀 검사를 위해 국내 일정으로 옮겼으니 되돌아간다. */
+  await page.goto(`${BASE}/#/`, { waitUntil: 'domcontentloaded' });
+  await page.waitForTimeout(1200);
+  await page.getByRole('button', { name: /오사카 2박 3일/ }).first().click();
+  await page.getByText('Day 1').first().waitFor({ timeout: 15000 });
+  await page.waitForTimeout(1800);
 
   // ⑦-d 라이브 시프트 버튼
   const shifts = await page.evaluate(() => [...document.querySelectorAll('button')].filter((b) => /^-15분|\+15분|\+30분/.test((b.textContent ?? '').trim())).map((b) => Math.round(b.getBoundingClientRect().height)));

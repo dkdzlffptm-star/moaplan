@@ -12,7 +12,7 @@
  */
 import { preview } from 'vite';
 import { chromium } from 'playwright';
-import { mkdirSync, writeFileSync, existsSync } from 'node:fs';
+import { mkdirSync, writeFileSync, existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
 const ROOT = process.cwd();
@@ -24,6 +24,7 @@ mkdirSync(OUT, { recursive: true });
     process.env.LD_LIBRARY_PATH = [sysroot, process.env.LD_LIBRARY_PATH].filter(Boolean).join(':');
   }
 }
+const pkgVersion = JSON.parse(readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version;
 const BASE = 'http://127.0.0.1:4173';
 const inUse = await fetch(BASE).then(() => true).catch(() => false);
 const server = inUse ? null : await preview({ root: ROOT, preview: { host: '127.0.0.1', port: 4173, strictPort: true }, logLevel: 'warn' });
@@ -147,6 +148,10 @@ try {
     await p.waitForTimeout(2200);
     await p.getByText(/Day 1 동선 지도/).first().scrollIntoViewIfNeeded().catch(() => undefined);
     await p.waitForTimeout(3200);
+    /* v23.43: 번호 핀(.mp-pin)·저작권 표기는 기본 지도(Leaflet) 표면이다 — 구글 데모 키가 살아 있는
+       동안 국내 일정은 구글맵으로 떠 이 검사가 늘 '핀 없음'이었다(앱 결함 아님). 기본 지도로 바꿔 잰다. */
+    const basicTab = p.getByTestId('map-provider-basic');
+    if (await basicTab.count()) { await basicTab.click().catch(() => undefined); await p.waitForTimeout(2800); }
     const map = await p.evaluate(() => {
       const pins = [...document.querySelectorAll('.mp-pin')].map((el) => {
         const r = el.getBoundingClientRect();
@@ -226,7 +231,7 @@ try {
     if (await adv.count()) { await adv.scrollIntoViewIfNeeded().catch(() => undefined); await adv.click().catch(() => undefined); await p.waitForTimeout(500); }
     const meText = await p.evaluate(() => document.body.innerText);
     const ver = (meText.match(/0\.8\.\d+ \(v23\.\d+\)/) ?? [])[0] ?? null;
-    record('⑤ 마이 버전 표기 0.8.42 (v23.42)', ver === '0.8.42 (v23.42)', String(ver));
+    record('⑤ 마이 버전 표기가 package.json 과 같다', ver === `${pkgVersion} (v23.${pkgVersion.split('.')[2]})`, String(ver));
     await shot(p, 'c05-mypage');
 
     record('⑥ pageerror 0', errors.length === 0, errors.length ? errors.slice(0, 3).join(' | ') : '0건');
