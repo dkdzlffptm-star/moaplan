@@ -37,12 +37,6 @@ export function RouteMap({
 }) {
   useLang();
   const canSwitchMap = googleMapsAvailable() || kakaoMapsAvailable();
-  /**
-   * v23.46 ③ — 지도 위에 얹는 컨트롤(지도 종류 전환 탭 · 해외 안내 배지)이 왼쪽 위를 차지한다.
-   * 자동 전체보기의 위 여백이 40px 이면 1번 핀 머리(점에서 약 30px 위)가 pill 뒤로 들어가
-   * 눌리지 않았다(390×844 실측). 컨트롤이 있는 화면은 위 여백을 74px 로 늘려 핀을 그 아래에 둔다.
-   */
-  const fitTopPadding = canSwitchMap ? 74 : undefined;
   /** 기기에 저장된 지도 선택 — 실제로 그려진 지도(activeMap)와 다르면 폴백 안내를 띄운다. */
   const [storedChoice] = useMapChoice();
   /**
@@ -51,6 +45,13 @@ export function RouteMap({
    * Day 탭을 옮기면 `items` 가 바뀌어 그 자리에서 다시 판별된다.
    */
   const overseas = useMemo(() => dayMapOverseas(plan, items), [plan, items]);
+  /**
+   * v23.46 ③ — 지도 위에 얹히는 컨트롤이 핀을 덮지 않게 정리했다.
+   * · 국내(전환 탭 있음): 탭을 **지도 위 줄(흐름)** 로 옮겼다 — 겹칠 일이 없고, 지도 안에 얹지 않아
+   *   핀 여백을 늘릴 필요도 없다(늘리면 짧은 지도에서 1번 핀이 오른쪽 +/− 버튼 밑으로 내려갔다).
+   * · 해외(자동 안내 배지): 배지는 지도 위에 남되, 위 여백을 64px 로 줘 1번 핀 머리가 배지 뒤로 가지 않게 한다.
+   */
+  const fitTopPadding = canSwitchMap && overseas ? 64 : undefined;
   const [activeMap, setActiveMap] = useState<MapChoice | null>(null);
   /** 좌표가 실제로 저장된 장소만 — 지도 핀·동선·거리는 이 목록으로만 만든다(v23.20 ①-1). */
   const located = useMemo(
@@ -193,7 +194,13 @@ export function RouteMap({
           data-map-active={activeMap ?? ''}
           data-pin-overlap={overlapped}
         >
-          {/* 지도 위에 얹는 컨트롤(전환 탭·자동 안내·조작 버튼)은 지도 영역 안에 둔다 — 아래 안내문과 겹치지 않게 */}
+          {/* v23.46 ③ — 지도 종류 전환 탭은 지도 위 줄에 둔다(오버레이였다가 1번 핀 머리를 덮었다). */}
+          {canSwitchMap && !overseas && (
+            <div className="flex justify-end border-t border-[#F2F4F6] px-2 pb-1 pt-1.5" data-testid="map-switch-row">
+              <MapProviderSwitch overseas={overseas} />
+            </div>
+          )}
+          {/* 지도 위에 얹는 컨트롤(자동 안내·조작 버튼)은 지도 영역 안에 둔다 — 아래 안내문과 겹치지 않게 */}
           <div className="relative">
           <MapView
             center={center}
@@ -210,9 +217,7 @@ export function RouteMap({
             overseas={overseas}
             onProvider={setActiveMap}
           />
-          {canSwitchMap && !overseas && (
-            <MapProviderSwitch className="absolute left-2 top-2 z-[500]" overseas={overseas} />
-          )}
+
           {canSwitchMap && (
             <MapAutoNotice overseas={overseas} provider={activeMap} className="absolute left-2 top-2 z-[500]" />
           )}

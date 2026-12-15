@@ -304,14 +304,15 @@ try {
   /* ④ 마이 · 페이월 — 주소로 바로 열어도(v23.46: history.scrollRestoration='manual') 맨 위에서 시작해야 한다. */
   await page.goto(`${BASE}/#/me`, { waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(1800);
+  /* 스크롤은 고급 섹션을 펼치기 **전에** 잰다(펼치면 scrollIntoView 로 내려간다). */
+  const meScrollY = await page.evaluate(() => Math.round(window.scrollY));
+  rec('④ 화면 이동 후 마이는 맨 위에서 열린다', meScrollY === 0, `scrollY ${meScrollY}`);
   const adv = page.getByTestId('me-advanced-toggle');
   if (await adv.count()) {
     await adv.scrollIntoViewIfNeeded().catch(() => undefined);
     await adv.click().catch(() => undefined);
     await page.waitForTimeout(500);
   }
-  const meScrollY = await page.evaluate(() => Math.round(window.scrollY));
-  rec('④ 화면 이동 후 마이는 맨 위에서 열린다', meScrollY === 0, `scrollY ${meScrollY}`);
   const meInfo = await page.evaluate(() => {
     const hint = document.querySelector('[data-testid="me-backup-hint"]');
     let lines = null;
