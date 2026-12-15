@@ -537,6 +537,6 @@ try {
   writeFileSync(path.join(OUT, 'shots.json'), JSON.stringify({ at: new Date().toISOString(), base: BASE, results, skipped, errors }, null, 1));
   await browser.close();
   const failed = results.filter((r) => !r.ok).length;
-  console.log(`\n==== v23.46 라이브 ${results.length - failed}/${results.length} 측정 통과 · 미측정 ${skipped.length} ====`);
+  console.log(`\n==== v23.47 라이브 ${results.length - failed}/${results.length} 측정 통과 · 미측정 ${skipped.length} ====`);
   if (failed) process.exit(1);
 }
