@@ -61,6 +61,14 @@ export default function App() {
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, [routeKey]);
+  /**
+   * 브라우저의 스크롤 복원을 끈다(v23.46). 켜 두면 새로고침·직접 주소 이동에서
+   * 브라우저가 **예전 화면의 스크롤 위치**를 되살려, 마이페이지가 중간부터 열렸다(라이브 390×844 실측 772px).
+   * 앱 안 이동은 위 useEffect 가 맨 위로 돌린다 — 두 규칙이 서로 다른 곳을 가리키지 않게 한 곳으로 모은다.
+   */
+  useEffect(() => {
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  }, []);
 
   useEffect(() => {
     const sync = () => setRoute(parseLocation());
