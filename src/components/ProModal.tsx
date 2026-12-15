@@ -54,6 +54,9 @@ const COMPARE: {
   { label: { ko: '영수증 AI 스캔', en: 'Receipt scan' }, free: { ko: '3장', en: '3' }, pro: { ko: '무제한', en: 'Unlimited' } },
   { label: { ko: '카톡용 송금 요약표 · 정산 리포트', en: 'Transfer summary · settlement report' }, free: { ko: '미리보기', en: 'Preview' }, pro: { ko: 'CSV · PDF · 복사', en: 'CSV · PDF · copy' } },
   { label: { ko: '오프라인 팩', en: 'Offline pack' }, free: { ko: '미리보기', en: 'Preview' }, pro: { ko: '저장 · 열람', en: 'Save · view' } },
+  // v23.45 ③ — 마이페이지 혜택 줄은 '포토북 무제한'을 약속하는데 비교표에는 포토북 행이 없어
+  // 화면끼리 어긋났다(외부 평가 수익 항목 감점). 사진 담기 한도(30장)와 패스의 무제한을 표에 올린다.
+  { label: { ko: '포토북 사진 담기', en: 'Photo book' }, free: { ko: '30장', en: '30 photos' }, pro: { ko: '무제한', en: 'Unlimited' } },
 ];
 
 export function ProModal({ open, onClose, headline }: { open: boolean; onClose: () => void; headline?: string }) {
@@ -139,7 +142,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
         {COMPARE.map((row, idx) => (
           <div
             key={row.label.ko}
-            className={`grid grid-cols-[1.25fr_1fr_1fr] items-center px-3 py-2 text-[11px] ${
+            className={`grid grid-cols-[1.25fr_1fr_1fr] items-center px-3 py-1.5 text-[11px] ${
               idx % 2 === 0 ? 'bg-white' : 'bg-[#FBFCFD]'
             }`}
           >

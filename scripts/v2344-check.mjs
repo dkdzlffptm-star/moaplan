@@ -10,7 +10,7 @@
  */
 import { preview } from 'vite';
 import { chromium } from 'playwright';
-import { mkdirSync, writeFileSync, existsSync } from 'node:fs';
+import { mkdirSync, writeFileSync, existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
 const ROOT = process.cwd();
@@ -240,7 +240,9 @@ try {
   record('④ 안내가 한 줄이고 넘치지 않는다', Boolean(adv) && adv.lines === 1 && adv.overflowX === false, `${adv?.lines}줄 · h${adv?.h} · 넘침 ${adv?.overflowX}`);
   record('④ 안내가 백업 줄과 복원 줄 사이', Boolean(adv) && adv.order.findIndex((t) => /백업 파일 저장/.test(t)) < adv.order.findIndex((t) => /백업 파일에서 복원/.test(t)), (adv?.order ?? []).join(' | '));
   await shot(p, 'c05-mypage-advanced');
-  record('⑤ 마이 버전 표기 0.8.44 (v23.44)', adv?.ver === '0.8.44 (v23.44)', String(adv?.ver));
+  /* v23.45 — 버전 리터럴 계약을 'package.json 과 일치'로 바꾼다(회차마다 이 줄만 고치던 것). */
+  const pkgVer = JSON.parse(readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version;
+  record('⑤ 마이 버전 표기 = package.json', new RegExp(`^${pkgVer.replace(/\./g, '\\.')} \\(v23\\.\\d+\\)$`).test(adv?.ver ?? ''), String(adv?.ver));
   record('⑤ pageerror 0', errors.length === 0, errors.length ? errors.slice(0, 3).join(' | ') : '0건');
   await ctx.close();
 } catch (error) {

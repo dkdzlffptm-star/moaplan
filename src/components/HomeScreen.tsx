@@ -7,6 +7,7 @@ import {
   ChevronRight,
   CloudDownload,
   Crown,
+  Info,
   MailPlus,
   MapPin,
   Plus,
@@ -490,10 +491,34 @@ export function HomeScreen({
           <h1 className="mt-0.5 text-[22px] font-extrabold leading-tight tracking-tight text-ink">
             {user.is_guest ? t('home.greetingGuest') : t('home.greeting', { name: user.name })}
           </h1>
-          <p className="mt-1 text-[12.5px] text-ink-mute">
-            {t('home.statsPrefix')}
-            <span className="font-bold text-brand">{upcomingCount}</span>
-            {t('home.statsSuffix', { total: plans?.length ?? 0 })}
+          <p className="mt-1 flex items-center justify-between gap-2 text-[12.5px] text-ink-mute">
+            <span className="min-w-0 truncate">
+              {t('home.statsPrefix')}
+              <span className="font-bold text-brand">{upcomingCount}</span>
+              {t('home.statsSuffix', { total: plans?.length ?? 0 })}
+            </span>
+            {/*
+             * v23.45 ① — 게스트 저장 안내를 **상시 24px 칩**으로.
+             * v23.44 는 배너(46px)를 걷어내고 첫 진입 토스트 6초 한 번만 남겼는데, 평가는
+             * 서로 반대로 갈렸다: Gemini "정갈해졌다", GPT·Claude "6초 토스트는 놓친다, 홈에 상시 안내가 없다".
+             * 둘 다 만족하는 자리는 **문장 줄 오른쪽의 작은 칩**이다 — 줄 높이를 늘리지 않아 첫 카드가
+             * 내려가지 않고, 놓쳐도 화면에 계속 남아 마이(백업·Google 연결)로 이어진다.
+             */}
+            {guestLive && (
+              <button
+                type="button"
+                onClick={() => navigate('/me')}
+                className="flex h-6 shrink-0 items-center gap-1 rounded-full border border-[#E5E8EB] bg-white px-2 text-[9.5px] font-bold text-ink-soft shadow-card active:bg-[#F7F8FA]"
+                aria-label={tr(
+                  '이 기기에만 저장돼요 — 눌러서 백업·Google 연결(마이)',
+                  'Saved only on this device — tap for backup and Google sign-in (My page)',
+                )}
+                data-testid="home-store-chip"
+              >
+                <Info size={10} className="text-brand" />
+                {tr('이 기기에 저장 중', 'On this device')}
+              </button>
+            )}
           </p>
         </section>
 
@@ -850,16 +875,20 @@ export function HomeScreen({
             >
               <CloudDownload size={13} /> {tr('백업 파일로 내보내기', 'Export a backup file')}
             </button>
-            {/* v23.44 ① — 게스트는 상단 배너가 사라지므로 PWA 안내(32px)를 이 줄로 옮긴다. */}
+            {/*
+             * v23.45 ② — 게스트 PWA 안내는 v23.44 에서 이 줄로 옮겼지만 **32px 아이콘만**이라
+             * 무슨 버튼인지 알 수 없다는 지적(Gemini 1부·Claude)이 남았다. 아이콘 옆에 라벨을 붙인다.
+             */}
             {guestLive && !isStandalone() && (
               <button
                 type="button"
                 onClick={() => navigate('/me')}
-                className="flex h-8 w-8 items-center justify-center rounded-full border border-[#E5E8EB] bg-white text-brand shadow-card active:bg-[#F7F8FA]"
+                className="flex min-h-[32px] shrink-0 items-center gap-1 rounded-full border border-[#E5E8EB] bg-white px-2.5 text-[11px] font-semibold text-ink-soft shadow-card active:bg-[#F7F8FA]"
                 aria-label={tr('폰 홈 화면에 추가 — 마이에서 방법 보기', 'Add to your home screen — see how in My page')}
                 data-testid="home-pwa-hint"
               >
-                <Smartphone size={14} />
+                <Smartphone size={13} className="text-brand" />
+                {tr('홈 화면에 추가', 'Add to home')}
               </button>
             )}
           </div>

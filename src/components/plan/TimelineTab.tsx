@@ -606,6 +606,15 @@ export function TimelineTab({
     [local, tbdOnly],
   );
   const budgetLeft = budget > 0 ? budget - spent : 0;
+  /*
+   * v23.45 ④ — 칩이 "예상 지출 18만원" 옆에서 "100만원 남음"을 보여 주는 모순을 없앤다.
+   * `budgetLeft` 는 **기록된 지출**만 빼므로(정산 탭과 같은 기준) 계획만 세운 상태에서는
+   * 예산 전액이 남은 것처럼 읽혔다(외부 평가: "예산 수식이 맞지 않는다").
+   * 계획(예상 지출)이 기록된 지출보다 크면 **계획까지 썼을 때 남는 돈**을 '약'을 붙여 보여 주고,
+   * 펼친 상세가 두 기준(총 예산·기록된 지출)을 그대로 밝혀 혼동을 막는다.
+   */
+  const plannedMore = total > spent;
+  const chipLeft = budget > 0 && plannedMore ? budget - total : budgetLeft;
 
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
@@ -676,14 +685,23 @@ export function TimelineTab({
                   type="button"
                   onClick={onOpenBudget}
                   className={`inline-flex min-h-[32px] shrink-0 items-center rounded-full px-2 py-0.5 text-[10.5px] font-bold tabular-nums ${
-                    budgetLeft < 0 ? 'bg-[#FFF1F2] text-[#D14343]' : 'bg-brand-50 text-brand'
+                    chipLeft < 0 ? 'bg-[#FFF1F2] text-[#D14343]' : 'bg-brand-50 text-brand'
                   }`}
                   data-testid="budget-chip"
-                  aria-label={tr(`총 예산 ${wonCompact(budget)}에서 남은 금액 — 정산 탭으로 이동`, `Left of the ${wonCompact(budget)} budget — open the budget tab`)}
+                  aria-label={
+                    plannedMore
+                      ? tr(
+                          `총 예산 ${wonCompact(budget)}에서 예상 지출 ${wonCompact(total)}을 뺀 금액 — 정산 탭으로 이동`,
+                          `Left of the ${wonCompact(budget)} budget after the ${wonCompact(total)} estimate — open the budget tab`,
+                        )
+                      : tr(`총 예산 ${wonCompact(budget)}에서 남은 금액 — 정산 탭으로 이동`, `Left of the ${wonCompact(budget)} budget — open the budget tab`)
+                  }
                 >
-                  {budgetLeft < 0
-                    ? tr('{v} 초과', 'over {v}', { v: wonCompact(Math.abs(budgetLeft)) })
-                    : tr('{v} 남음', '{v} left', { v: wonCompact(budgetLeft) })}
+                  {chipLeft < 0
+                    ? tr('{v} 초과', 'over {v}', { v: wonCompact(Math.abs(chipLeft)) })
+                    : plannedMore
+                      ? tr('약 {v} 남음', '≈{v} left', { v: wonCompact(chipLeft) })
+                      : tr('{v} 남음', '{v} left', { v: wonCompact(chipLeft) })}
                 </button>
               </>
             )}
@@ -709,6 +727,11 @@ export function TimelineTab({
           <p className="mt-1 text-[10.5px] leading-relaxed text-ink-soft" data-testid="timeline-budget-total">
             <span className="font-semibold text-ink-soft">{tr('총 예산', 'Budget')} {wonCompact(budget)}</span>
             <span className="ml-1">{tr(`· 기록된 지출 ${wonCompact(spent)}`, `· spent ${wonCompact(spent)}`)}</span>
+            {plannedMore && (
+              <span className="ml-1" data-testid="timeline-budget-planned">
+                {tr(`· 예상 반영 ${wonCompact(chipLeft)}`, `· after est. ${wonCompact(chipLeft)}`)}
+              </span>
+            )}
           </p>
         )}
       </div>

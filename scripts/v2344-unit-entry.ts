@@ -34,11 +34,12 @@ const read = (file: string) => readFileSync(file, 'utf8');
 const code = (file: string) => read(file).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 
 /* ① */
-check('① 버전·서비스워커 표기 일치(0.8.44 / v23.44 · 세 곳)', () => {
+check('① 버전·서비스워커 표기 일치(형식 · 세 곳)', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(pkg.version === '0.8.44', `package.json ${pkg.version}`);
-  ok(BUILD_TAG === 'v23.44', BUILD_TAG);
+  /* v23.45 — 버전 리터럴 대신 '형식 + 세 곳 일치'를 본다(회차마다 이 줄을 고치지 않게). */
+  ok(/^0\.8\.\d+$/.test(pkg.version), `package.json ${pkg.version}`);
+  ok(/^v23\.\d+$/.test(BUILD_TAG), BUILD_TAG);
   ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
