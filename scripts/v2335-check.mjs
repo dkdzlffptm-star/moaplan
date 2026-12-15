@@ -250,7 +250,8 @@ async function openOsaka({ blockGoogle }) {
   });
   record(
     'C6 구간 길찾기 링크가 구글맵·출발/도착 이름을 알린다',
-    Boolean(leg) && /구글맵/.test(leg.aria) && leg.href.includes('google.com/maps') && leg.title === '구글맵으로 열려요',
+    /* v23.48 ① — 툴팁이 '추정 근거 + 구글맵'을 함께 말한다(앱 이름은 그대로 남는다). */
+    Boolean(leg) && /구글맵/.test(leg.aria) && leg.href.includes('google.com/maps') && /구글맵/.test(leg.title) && /추정/.test(leg.title),
     JSON.stringify(leg),
   );
 

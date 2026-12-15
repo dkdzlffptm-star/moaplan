@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ChevronDown, ChevronUp, Hand, Lock, Map as MapIcon, Plus } from 'lucide-react';
+import { ChevronDown, ChevronUp, CornerUpRight, Hand, Lock, Map as MapIcon, Plus } from 'lucide-react';
 import type { Plan, PlanItem } from '../../types';
 import { dayDistanceKm, haversineKm, realCoordsOf, routeGapLabel } from '../../lib/geo';
 import { destinationCenter } from '../../data/destinations';
@@ -13,6 +13,7 @@ import { MAP_TEXT } from '../../lib/mapCopy';
 import { googleMapsAvailable, kakaoMapsAvailable, useMapChoice, type MapChoice } from '../../lib/mapProvider';
 import { dayMapOverseas } from '../../lib/mapScope';
 import { spreadOverlapping } from '../../lib/pinSpread';
+import { directionsUrl } from '../../lib/mapLinks';
 import { timeText } from '../../lib/itemOrder';
 
 /**
@@ -124,7 +125,18 @@ export function RouteMap({
       : { lat: 37.5444, lng: 127.0557 };
   /** 실제 좌표가 있는 장소를 순서대로 이은 구간 — 좌표 없는 곳은 구간에서 빠진다. */
   const segments = useMemo(() => {
-    const rows: { from: number; to: number; km: number; fromTitle: string; toTitle: string }[] = [];
+    /* v23.48 ① — 구간 칩이 글자만 있던 것을 **외부 지도 길찾기 링크**로 바꾼다.
+       지도 카드의 '총 2.4km' 옆 구간 목록은 지금까지 읽기 전용이라, 추정 거리를 보고
+       실제 경로를 확인하려면 장소 카드로 돌아가 화살표를 다시 찾아야 했다. */
+    const rows: {
+      from: number;
+      to: number;
+      km: number;
+      fromTitle: string;
+      toTitle: string;
+      fromItem: PlanItem;
+      toItem: PlanItem;
+    }[] = [];
     for (let i = 0; i < located.length - 1; i += 1) {
       const a = located[i];
       const b = located[i + 1];
@@ -134,6 +146,8 @@ export function RouteMap({
         km: haversineKm(a.coord[0], a.coord[1], b.coord[0], b.coord[1]),
         fromTitle: a.item.title,
         toTitle: b.item.title,
+        fromItem: a.item,
+        toItem: b.item,
       });
     }
     return rows;
@@ -308,14 +322,33 @@ export function RouteMap({
       )}
 
       {show && segments.length > 0 && (
-        <div className="flex flex-wrap gap-1 border-t border-[#F2F4F6] px-3 py-2">
+        <div className="flex flex-wrap gap-1 border-t border-[#F2F4F6] px-3 py-2" data-testid="route-map-segments">
           {segments.map((seg) => (
-            <span
+            <a
               key={`${seg.from}-${seg.to}`}
-              className="rounded-full bg-brand-50/70 px-2 py-0.5 text-[10px] font-semibold text-brand-700"
+              href={directionsUrl(
+                { title: seg.fromItem.title, address: seg.fromItem.address, lat: realCoordsOf(seg.fromItem)?.[0], lng: realCoordsOf(seg.fromItem)?.[1] },
+                { title: seg.toItem.title, address: seg.toItem.address, lat: realCoordsOf(seg.toItem)?.[0], lng: realCoordsOf(seg.toItem)?.[1] },
+                { km: seg.km },
+              )}
+              target="_blank"
+              rel="noreferrer"
+              className="relative inline-flex min-h-[28px] items-center gap-1 rounded-full bg-brand-50/70 px-2 py-0.5 text-[10px] font-semibold text-brand-700 after:absolute after:-bottom-[8px] after:-top-[8px] after:left-0 after:right-0 after:content-['']"
+              data-testid="route-map-seg"
+              aria-label={trText(
+                `${seg.fromTitle}에서 ${seg.toTitle}까지 추정 ${routeGapLabel(seg.km, seg.fromTitle, seg.toTitle)} · 실제 길찾기 열기`,
+                `Estimated ${routeGapLabel(seg.km, seg.fromTitle, seg.toTitle)} from ${seg.fromTitle} to ${seg.toTitle} · open real directions`,
+              )}
+              title={trText('직선거리 추정 · 눌러서 실제 길찾기 열기', 'Straight-line estimate · tap to open real directions')}
             >
-              {seg.from}→{seg.to} {routeGapLabel(seg.km, seg.fromTitle, seg.toTitle)}
-            </span>
+              <span>
+                {seg.from}→{seg.to} {routeGapLabel(seg.km, seg.fromTitle, seg.toTitle)}
+              </span>
+              <span className="rounded-full border border-dashed border-brand-300 bg-white px-1 py-[1px] text-[8.5px] font-bold leading-none text-brand-700">
+                {trText('추정', 'est.')}
+              </span>
+              <CornerUpRight size={10} aria-hidden />
+            </a>
           ))}
         </div>
       )}

@@ -216,6 +216,8 @@ export function OfflinePackView({
                 type="button"
                 onClick={() => setCollapsed((prev) => ({ ...prev, [day.day]: !prev[day.day] }))}
                 className="flex w-full items-center gap-2 px-3.5 py-2.5 text-left"
+                aria-expanded={!isCollapsed}
+                aria-controls={`offline-pack-day-${day.day}-body`}
               >
                 <span className="rounded-md px-1.5 py-0.5 text-[11px] font-extrabold text-white" style={{ backgroundColor: color }}>
                   Day {day.day}
@@ -231,7 +233,7 @@ export function OfflinePackView({
                 {isCollapsed ? <ChevronDown size={14} className="shrink-0 text-ink-faint" /> : <ChevronUp size={14} className="shrink-0 text-ink-faint" />}
               </button>
               {!isCollapsed && (
-                <div className="px-3.5 pb-2">
+                <div className="px-3.5 pb-2" id={`offline-pack-day-${day.day}-body`}>
                   {day.stops.length === 0 ? (
                     <p className="py-2 text-center text-[11.5px] text-ink-faint">{tr('일정 없음', 'No stops')}</p>
                   ) : (

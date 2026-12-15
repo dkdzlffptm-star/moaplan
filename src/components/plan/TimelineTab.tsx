@@ -944,7 +944,9 @@ export function TimelineTab({
                       />
                       {next && !isSimpleMemo(item) && !nextSimple && !(item.flight_id && item.flight_id === next.flight_id) && (
                         <div
-                          className="flex items-center justify-center gap-1.5 py-0.5 pl-[46px] text-[10.5px] text-ink-mute"
+                          /* v23.48 ① — above/below 6px band needs room: the row gives 6px padding so
+                             the 44px tap band is not covered by the next card. */
+                          className="flex items-center justify-center gap-1.5 py-1.5 pl-[46px] text-[10.5px] text-ink-mute"
                           data-testid="route-gap"
                         >
                           {(() => {
@@ -958,37 +960,62 @@ export function TimelineTab({
                             const abroadLeg = a || b
                               ? Boolean(a && !isKoreaPoint({ lat: a[0], lng: a[1] })) || Boolean(b && !isKoreaPoint({ lat: b[0], lng: b[1] }))
                               : destinationOverseas(plan.destination);
+                            /* v23.48 ① — 구간 칩은 '직선거리 추정'임을 한 번 더 밝히고, **칩 자체가 길찾기 링크**가 된다.
+                               이전에는 칩이 글자(span)이고 32px 화살표만 눌렸다. 평가는 "추정이라고 적혀 있지만
+                               숫자가 실측처럼 보인다, 실제 경로를 보려면 어디를 눌러야 하는지 모르겠다"고 했다.
+                               칩+추정 태그+화살표를 한 링크로 묶어 ⓐ 누르는 곳이 넓어지고(보이는 32px, 누르는 띠 44px)
+                               ⓑ 누르면 앞뒤 좌표로 외부 지도 길찾기가 열린다. 문구(routeGapLabel)는 그대로 둔다(v23.30 계약). */
+                            const gapHref = directionsUrl(
+                              { title: item.title, address: item.address, lat: a?.[0], lng: a?.[1] },
+                              { title: next.title, address: next.address, lat: b?.[0], lng: b?.[1] },
+                              { km: km ?? undefined },
+                            );
+                            const gapAria = abroadLeg
+                              ? tr(MAP_TEXT.directionsLegAria.ko, MAP_TEXT.directionsLegAria.en, { from: item.title, to: next.title })
+                              : tr(`${item.title}에서 ${next.title}로 길찾기`, `Directions from ${item.title} to ${next.title}`);
+                            /* v23.48 ① — 툴팁은 '추정 근거 + 누르면 어디로 열리는지'를 함께 말한다.
+                               앱 이름(구글맵/카카오맵)은 v23.35 계약대로 남긴다. */
+                            const gapApp = abroadLeg ? tr('구글맵', 'Google Maps') : tr('카카오맵', 'Kakao Map');
+                            const gapTitle = km !== null
+                              ? tr(
+                                  `직선거리로 계산한 추정값이에요 — 눌러서 실제 길찾기 열기 (${gapApp})`,
+                                  `Estimated from straight-line distance — tap to open real directions (${gapApp})`,
+                                )
+                              : abroadLeg
+                                ? tr('구글맵으로 열려요', 'Opens in Google Maps')
+                                : undefined;
                             return (
-                              <>
+                              <a
+                                href={gapHref}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="relative inline-flex min-h-[32px] items-center justify-center gap-1 font-bold text-brand after:absolute after:-bottom-[6px] after:-top-[6px] after:left-0 after:right-0 after:content-['']"
+                                data-testid="route-go"
+                                aria-label={gapAria}
+                                title={gapTitle}
+                              >
                                 {km !== null && (
-                                  <span className="rounded-full bg-brand-50/80 px-2 py-0.5 font-semibold text-brand" data-testid="route-gap-km">
+                                  <span className="rounded-full bg-brand-50/80 px-2 py-1 font-semibold text-brand" data-testid="route-gap-km">
                                     {routeGapLabel(km, item.title, next.title)}
                                   </span>
                                 )}
-                                <a
-                                  href={directionsUrl(
-                                    { title: item.title, address: item.address, lat: a?.[0], lng: a?.[1] },
-                                    { title: next.title, address: next.address, lat: b?.[0], lng: b?.[1] },
-                                    { km: km ?? undefined },
-                                  )}
-                                  target="_blank"
-                                  rel="noreferrer"
-                                  className="inline-flex min-h-[32px] min-w-[32px] items-center justify-center gap-0.5 rounded-full border border-brand-200 bg-white px-2 py-0.5 font-bold text-brand"
-                                  data-testid="route-go"
-                                  aria-label={
-                                    abroadLeg
-                                      ? tr(MAP_TEXT.directionsLegAria.ko, MAP_TEXT.directionsLegAria.en, { from: item.title, to: next.title })
-                                      : tr(`${item.title}에서 ${next.title}로 길찾기`, `Directions from ${item.title} to ${next.title}`)
-                                  }
-                                  title={abroadLeg ? tr('구글맵으로 열려요', 'Opens in Google Maps') : undefined}
-                                >
-                                  {/* 카드의 '길 찾기'와 같은 글자를 두 번 쓰지 않는다 — 구간 줄은 아이콘·화살표만.
-                                      누르는 기능(앞뒤 좌표로 길안내)은 그대로다(v23.25). 터치 높이는 32px(v23.28).
-                                      v23.29: 카드의 나침반과 겹쳐 보이던 아이콘을 '다음 구간으로' 화살표로 바꿨다. */}
+                                {km !== null && (
+                                  <span
+                                    className="rounded-full border border-dashed border-brand-300 bg-white px-1.5 py-0.5 text-[9px] font-bold leading-none text-brand-700"
+                                    data-testid="route-gap-estimate"
+                                  >
+                                    {tr('추정', 'est.')}
+                                  </span>
+                                )}
+                                {/* 카드의 '길 찾기'와 같은 글자를 두 번 쓰지 않는다 — 구간 줄은 아이콘·화살표만.
+                                    누르는 기능(앞뒤 좌표로 길안내)은 그대로다(v23.25). 터치 높이는 32px(v23.28),
+                                    누르는 띠는 위아래 6px씩 넓힌 44px(v23.48).
+                                    v23.29: 카드의 나침반과 겹쳐 보이던 아이콘을 '다음 구간으로' 화살표로 바꿨다. */}
+                                <span className="flex min-w-[32px] items-center justify-center gap-0.5 rounded-full border border-brand-200 bg-white px-1.5 py-1" aria-hidden="true">
                                   <CornerUpRight size={12} />
-                                  <span aria-hidden="true" className="leading-none">›</span>
-                                </a>
-                              </>
+                                  <span className="leading-none">›</span>
+                                </span>
+                              </a>
                             );
                           })()}
                         </div>

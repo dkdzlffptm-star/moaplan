@@ -1,6 +1,6 @@
 /**
  * v23.47 단위 검증 — 3자 외부 평가 공통 지적 3건 + 390×844 복수 여정 다듬기
- *   ① 버전·서비스워커 표기 일치(0.8.47 / v23.47 · 세 곳)
+ *   ① 버전·서비스워커 표기 일치(package.json 기준 · 세 곳)
  *   ② 게스트 보존 신뢰 — 홈 칩 → 저장·백업 안내 시트(저장 위치·유실 위험·백업·Google·카카오 고지)
  *   ③ 마이 게스트 배너는 기본 1줄(펼치기) — 토글 32px·'자세히/접기'
  *   ④ 로그인 카카오 버튼 옆 '새 계정으로 시작' 재고지
@@ -34,11 +34,12 @@ const read = (file: string) => readFileSync(file, 'utf8');
 const code = (file: string) => read(file).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 
 /* ① */
-check('① 버전·서비스워커 표기 일치(0.8.47 / v23.47 · 세 곳)', () => {
+check('① 버전·서비스워커 표기 일치(package.json 기준 · 세 곳)', () => {
+  /* v23.48 — 버전 리터럴 대신 package.json 과 대조한다(회차마다 올라가는 값이라 고정하면 매번 깨진다). */
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(pkg.version === '0.8.47', `package.json ${pkg.version}`);
-  ok(BUILD_TAG === 'v23.47', BUILD_TAG);
+  ok(/^0\.8\.\d+$/.test(pkg.version), `package.json ${pkg.version}`);
+  ok(BUILD_TAG === `v23.${pkg.version.split('.')[2]}`, BUILD_TAG);
   ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);

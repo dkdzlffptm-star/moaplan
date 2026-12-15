@@ -507,15 +507,20 @@ export function HomeScreen({
              * 둘 다 만족하는 자리는 **문장 줄 오른쪽의 작은 칩**이다 — 줄 높이를 늘리지 않아 첫 카드가
              * 내려가지 않고, 놓쳐도 화면에 계속 남아 마이(백업·Google 연결)로 이어진다.
              */}
+            {/* v23.48 ② — 보이는 칩은 24px(줄 높이 유지)이지만, 누르는 띠는 위아래 10px씩 넓힌 44px로
+                맞춘다. 24×90px 칩은 손가락 목표(44px)에 못 미쳐 누르기 어렵다는 지적(3자 평가 중 Claude).
+                가짜 요소(after)는 레이아웃을 키우지 않아 첫 카드 위치가 그대로다. */}
             {guestLive && (
               <button
                 type="button"
                 onClick={() => setSaveSheetOpen(true)}
-                className="flex h-6 shrink-0 items-center gap-1 rounded-full border border-[#E5E8EB] bg-white px-2 text-[9.5px] font-bold text-ink-soft shadow-card active:bg-[#F7F8FA]"
+                className="relative flex h-6 shrink-0 items-center gap-1 rounded-full border border-[#E5E8EB] bg-white px-2 text-[9.5px] font-bold text-ink-soft shadow-card after:absolute after:left-0 after:right-0 after:top-1/2 after:h-11 after:-translate-y-1/2 after:content-[''] active:bg-[#F7F8FA]"
                 aria-label={tr(
                   '이 기기에만 저장돼요 — 눌러서 저장 위치·백업·Google 연결 안내',
                   'Saved only on this device — tap for where it is saved, backup and Google sign-in',
                 )}
+                aria-haspopup="dialog"
+                aria-expanded={saveSheetOpen}
                 data-testid="home-store-chip"
               >
                 <Info size={10} className="text-brand" />

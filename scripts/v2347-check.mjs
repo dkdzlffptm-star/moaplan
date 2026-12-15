@@ -5,13 +5,13 @@
  *      힌트가 고정 CTA 에 가리지 않고 접힌 채로도 3,900원 기준 줄은 1곳
  *   ③ 지도 — 국내 일정 전환 탭의 선택 상태가 채움색(흰 글자)·비활성은 회색 글자, 둘 다 4.5:1 이상
  *   ④ 로그인 — 카카오 버튼 안 '새 계정으로 시작' 라벨이 버튼 밖으로 넘치지 않는다
- *   ⑤ 마이 버전 0.8.47 (v23.47) · ⑥ pageerror 0
+ *   ⑤ 마이 버전 = package.json (0.8.x / v23.x) · ⑥ pageerror 0
  *
  *   npm run build:demo && node scripts/v2347-check.mjs
  */
 import { preview } from 'vite';
 import { chromium } from 'playwright';
-import { mkdirSync, writeFileSync, existsSync } from 'node:fs';
+import { mkdirSync, writeFileSync, existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
 const ROOT = process.cwd();
@@ -156,7 +156,9 @@ try {
     await p.waitForTimeout(500);
   }
   const ver = await p.evaluate(() => (document.body.innerText.match(/0\.8\.\d+ \(v23\.\d+\)/) ?? [])[0] ?? null);
-  record('⑤ 마이 버전 0.8.47 (v23.47)', ver === '0.8.47 (v23.47)', String(ver));
+  /* v23.48 — 버전 리터럴 대신 package.json 과 대조(회차마다 올라간다). */
+  const pkgVer = JSON.parse(readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version;
+  record('⑤ 마이 버전 = package.json', ver === `${pkgVer} (v23.${pkgVer.split('.')[2]})`, `${ver} / pkg ${pkgVer}`);
 
   /* ② 페이월 */
   await p.goto(`${BASE}/#/`, { waitUntil: 'domcontentloaded' });

@@ -51,7 +51,8 @@ check('② 게스트 저장 안내는 상시 24px 칩 + 첫 진입 토스트 1�
   const chipAt = home.indexOf('data-testid="home-store-chip"');
   ok(chipAt > 0, 'home-store-chip 없음');
   const chip = home.slice(home.lastIndexOf('<button', chipAt), chipAt + 900);
-  ok(/guestLive && \(/.test(home.slice(Math.max(0, chipAt - 700), chipAt)), '칩이 게스트 조건 없이 그려진다');
+  /* v23.48 — 칩 className 이 길어져(누르는 띠·aria) 700자 창을 넘었다. 조건을 찾는 창만 넓힌다. */
+  ok(/guestLive && \(/.test(home.slice(Math.max(0, chipAt - 1100), chipAt)), '칩이 게스트 조건 없이 그려진다');
   ok(/h-6 /.test(chip), `칩 높이가 24px(h-6)이 아니다: ${chip.slice(0, 120)}`);
   /* v23.47 ① — 칩은 마이로 바로 가지 않고 **저장·백업 안내 시트**를 연다(그 시트가 마이로 이어진다). */
   ok(/setSaveSheetOpen\(true\)/.test(chip), '칩이 저장·백업 안내 시트를 열지 않는다');
