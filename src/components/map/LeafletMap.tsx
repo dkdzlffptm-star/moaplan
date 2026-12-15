@@ -396,7 +396,9 @@ export function LeafletMap({
           maxZoom: 16,
           animate: false,
           paddingTopLeft: [28, fitPaddingTop],
-          paddingBottomRight: [28, 48],
+          /* v23.46 ③ — 오른쪽 +/− 확대 버튼(폭 44px)이 지도 위에 떠 있어, 핀을 오른쪽 56px 안으로 들인다.
+             그러지 않으면 아래쪽 핀(특히 1번)이 확대 버튼 뒤로 들어가 눌리지 않는다(라이브 390×844 실측). */
+          paddingBottomRight: [56, 48],
         });
       } else if (points.length === 1) {
         map.setView(points[0], 15, { animate: false });

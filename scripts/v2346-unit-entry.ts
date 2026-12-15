@@ -99,11 +99,13 @@ check('④ 지도 위 컨트롤이 1번 핀을 덮지 않는다(국내=지도 �
   ok(/fitPaddingTop=\{fitTopPadding\}/.test(route), 'MapView 에 여백을 넘기지 않는다');
   const leaflet = code('src/components/map/LeafletMap.tsx');
   ok(/fitPaddingTop\?: number;/.test(leaflet), 'LeafletMap 에 여백 prop 이 없다');
-  ok(/paddingTopLeft: \[28, fitPaddingTop\]/.test(leaflet), 'Leaflet 이 여백을 쓰지 않는다');
+  ok(/paddingTopLeft: \[28, fitPaddingTop\]/.test(leaflet), 'Leaflet 이 위 여백을 쓰지 않는다');
+  /* 오른쪽 +/− 확대 버튼(44px) 자리를 비워 둔다 — 비우지 않으면 아래쪽 핀이 버튼 뒤로 들어간다. */
+  ok(/paddingBottomRight: \[56, 48\]/.test(leaflet), 'Leaflet 이 오른쪽 여백을 비우지 않는다');
   const google = code('src/components/map/GoogleMapView.tsx');
   ok(/top: fitPaddingTop/.test(google), '구글맵이 여백을 쓰지 않는다');
   const kakao = code('src/components/map/KakaoMapView.tsx');
-  ok(/map\.setBounds\(bounds, fitPaddingTop, 28, 52, 28\)/.test(kakao), '카카오맵이 여백을 쓰지 않는다');
+  ok(/map\.setBounds\(bounds, fitPaddingTop, 56, 52, 28\)/.test(kakao), '카카오맵이 오른쪽 여백을 쓰지 않는다');
   /* 스위처 pill 은 36px(위 8 + 높이 34)이라 74px 면 핀 머리(점 위 30px)까지 비켜 간다 */
   const sw = code('src/components/map/MapProviderSwitch.tsx');
   ok(/min-h-\[32px\]/.test(sw), '스위처 탭 높이가 바뀌었다 — 여백 계산을 다시 하라');

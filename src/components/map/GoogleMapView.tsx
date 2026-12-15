@@ -373,7 +373,7 @@ export function GoogleMapView({
         const bounds = new maps.LatLngBounds();
         points.forEach((p) => bounds.extend(p));
         // 핀 머리(아래 기준 약 30px 위)가 잘리지 않게 위·아래 여백을 다르게 준다(v23.29).
-        map.fitBounds(bounds, { top: fitPaddingTop, right: 28, bottom: 52, left: 28 });
+        map.fitBounds(bounds, { top: fitPaddingTop, right: 56, bottom: 52, left: 28 });
       } else if (points.length === 1) {
         map.setCenter(points[0]);
         map.setZoom(15);

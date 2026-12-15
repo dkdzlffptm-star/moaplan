@@ -185,10 +185,10 @@ function main() {
     const leaflet = read('src/components/map/LeafletMap.tsx');
     /* v23.46 ④: 지도 위 전환 탭·해외 배지를 피하려고 위 여백이 prop 이 됐다(기본 36 — v23.29 값 그대로). */
     ok(leaflet.includes('paddingTopLeft: [28, fitPaddingTop]') && leaflet.includes('fitPaddingTop = 36'), 'Leaflet 여백 미적용');
-    ok(leaflet.includes('paddingBottomRight: [28, 48]'), 'Leaflet 아래 여백 미적용');
+    ok(leaflet.includes('paddingBottomRight: [56, 48]'), 'Leaflet 아래·오른쪽 여백 미적용');
     ok(!leaflet.includes('bounds.pad(0.18)'), '비율 여백 잔존');
     ok(read('src/components/map/GoogleMapView.tsx').includes('bottom: 52'), 'Google 여백 미적용');
-    ok(read('src/components/map/KakaoMapView.tsx').includes('setBounds(bounds, fitPaddingTop, 28, 52, 28)'), 'Kakao 여백 미적용');
+    ok(read('src/components/map/KakaoMapView.tsx').includes('setBounds(bounds, fitPaddingTop, 56, 52, 28)'), 'Kakao 여백 미적용');
     ok(read('src/components/plan/RouteMap.tsx').includes("'지도에서 추가'"), '지도 버튼 문구 미정리');
     return 'Leaflet·Google·Kakao · 지도에서 추가';
   });

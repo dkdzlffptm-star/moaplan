@@ -186,11 +186,15 @@ try {
       }
     const sb = box(sw);
     const covered = sb ? pins.filter((pin) => pin.left < sb.right && pin.right > sb.left && pin.top < sb.bottom && pin.bottom > sb.top).length : 0;
-    return { switcher: sb, switcherText: (sw?.textContent ?? '').replace(/\s+/g, ' ').trim() || null, pinCount: pins.length, minGap, covered, pins };
+    /* 오른쪽 +/− 확대 버튼 뒤로 핀이 들어가지 않는지 */
+    const zoom = box(document.querySelector('.leaflet-control-zoom'));
+    const zoomCovered = zoom ? pins.filter((pin) => pin.left < zoom.right && pin.right > zoom.left && pin.top < zoom.bottom && pin.bottom > zoom.top).length : 0;
+    return { switcher: sb, switcherText: (sw?.textContent ?? '').replace(/\s+/g, ' ').trim() || null, pinCount: pins.length, minGap, covered, zoom, zoomCovered, pins };
   });
   record('③ 지도 전환 탭이 지도 위에 있다', Boolean(map.switcher) && /기본 지도/.test(map.switcherText ?? ''), map.switcherText ?? '없음');
   record('③ 스위처가 1번 핀을 덮지 않는다', map.switcher !== null && map.covered === 0, `덮인 핀 ${map.covered}개 · 스위처 아래 ${map.switcher?.bottom} / 1번 핀 위 ${map.pins?.[0]?.top}`);
   record('③ 핀이 스위처 아래에서 시작한다', map.pins?.[0]?.top > (map.switcher?.bottom ?? 0), `1번 ${map.pins?.[0]?.top} > 스위처 ${map.switcher?.bottom}`);
+  record('③ 핀이 오른쪽 확대(+/−) 버튼 뒤로 들어가지 않는다', Boolean(map.zoom) && map.zoomCovered === 0, `확대 버튼 ${JSON.stringify(map.zoom)} · 덮인 핀 ${map.zoomCovered}개`);
   record('③ 핀 간격 26px 이상', map.pinCount >= 5 && map.minGap !== null && map.minGap >= 26, `핀 ${map.pinCount}개 · 최소 ${map.minGap === null ? '-' : map.minGap.toFixed(1)}px`);
   await shot(p, 'c03-plan-map');
 
