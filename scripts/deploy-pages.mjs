@@ -12,7 +12,7 @@
  * 워크플로 파일이 포함된 push 를 GitHub 이 거부합니다.)
  */
 import { execFileSync } from 'node:child_process';
-import { cpSync, mkdtempSync, rmSync, existsSync, statSync, readdirSync } from 'node:fs';
+import { cpSync, mkdtempSync, rmSync, existsSync, statSync, readdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
@@ -54,6 +54,24 @@ execFileSync('npm', ['run', 'build:pages'], {
 console.log('▸ 2/3 dist/ → 임시 저장소 준비');
 const tmp = mkdtempSync(path.join(tmpdir(), 'moaplan-pages-'));
 cpSync(path.join(ROOT, 'dist'), tmp, { recursive: true });
+
+// ── Vercel 프리뷰 배포 차단 (2026-12-15) ────────────────────────
+// gh-pages 브랜치에는 package.json 이 없어 Vercel 이 이 푸시마다 프리뷰 빌드를
+// 걸고 3~5초 만에 실패한다(하루 여러 통 "Preview deployment failed for moaplan-app"
+// 메일). Vercel 은 배포 커밋에 들어 있는 vercel.json 을 읽으므로, gh-pages
+// 브랜치 루트에 이 파일을 함께 올려 gh-pages 푸시는 배포 자체를 만들지 않게 한다.
+// main 브랜치의 vercel.json(프로덕션 빌드 설정)과는 별개 파일이다.
+writeFileSync(
+  path.join(tmp, 'vercel.json'),
+  JSON.stringify(
+    {
+      $schema: 'https://openapi.vercel.sh/vercel.json',
+      git: { deploymentEnabled: { [BRANCH]: false } },
+    },
+    null,
+    2,
+  ) + '\n',
+);
 
 git(['init', '-q', '-b', BRANCH], tmp);
 git(['config', 'user.name', git(['config', 'user.name'], ROOT) || 'MoaPlan Deploy'], tmp);
