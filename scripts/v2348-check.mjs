@@ -10,7 +10,7 @@
  */
 import { preview } from 'vite';
 import { chromium } from 'playwright';
-import { mkdirSync, writeFileSync, existsSync } from 'node:fs';
+import { mkdirSync, writeFileSync, existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
 const ROOT = process.cwd();
@@ -212,7 +212,9 @@ try {
     await p.waitForTimeout(500);
   }
   const ver = await p.evaluate(() => (document.body.innerText.match(/0\.8\.\d+ \(v23\.\d+\)/) ?? [])[0] ?? null);
-  record('⑤ 마이 버전 0.8.48 (v23.48)', ver === '0.8.48 (v23.48)', String(ver));
+  /* v23.49 — 버전 리터럴 대신 package.json 과 대조한다(회차마다 이 줄을 고치지 않게). */
+  const pkgVersion = JSON.parse(readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version;
+  record('⑤ 마이 버전이 package.json 과 같다', ver === `${pkgVersion} (v23.${String(pkgVersion).split('.')[2]})`, String(ver));
 
   record('⑥ pageerror 0', errors.length === 0, errors.length ? errors.slice(0, 3).join(' | ') : '0건');
   await ctx.close();

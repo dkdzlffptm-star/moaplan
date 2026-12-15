@@ -977,12 +977,14 @@ export function TimelineTab({
                               ? tr(MAP_TEXT.directionsLegAria.ko, MAP_TEXT.directionsLegAria.en, { from: item.title, to: next.title }) + (gapEstimate ? ` · ${gapEstimate}` : '')
                               : tr(`${item.title}에서 ${next.title}로 길찾기`, `Directions from ${item.title} to ${next.title}`) + (gapEstimate ? ` · ${gapEstimate}` : '');
                             /* v23.48 ① — 툴팁은 '추정 근거 + 누르면 어디로 열리는지'를 함께 말한다.
-                               앱 이름(구글맵/카카오맵)은 v23.35 계약대로 남긴다. */
+                               앱 이름(구글맵/카카오맵)은 v23.35 계약대로 남긴다.
+                               v23.49 ① — 3자 평가가 "숫자의 근거를 알 수 없다"고 한 곳이라, 도보 시간이
+                               **도보 시속 4km·직선거리**에서 나온 어림값임을 한 줄로 밝힌다(v23.30 문구 계약 유지). */
                             const gapApp = abroadLeg ? tr('구글맵', 'Google Maps') : tr('카카오맵', 'Kakao Map');
                             const gapTitle = km !== null
                               ? tr(
-                                  `직선거리로 계산한 추정값이에요 — 눌러서 실제 길찾기 열기 (${gapApp})`,
-                                  `Estimated from straight-line distance — tap to open real directions (${gapApp})`,
+                                  `직선거리로 계산한 추정값이에요(도보 시속 4km 기준) — 눌러서 실제 길찾기 열기 (${gapApp})`,
+                                  `Estimated from straight-line distance at 4 km/h walking — tap to open real directions (${gapApp})`,
                                 )
                               : abroadLeg
                                 ? tr('구글맵으로 열려요', 'Opens in Google Maps')

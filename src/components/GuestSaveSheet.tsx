@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AlertTriangle, CloudDownload, Info, ShieldCheck, Smartphone, X } from 'lucide-react';
 import { Modal } from './ui/Modal';
 import { useToast } from './ui/Toast';
 import { db, dataMode } from '../services/db';
 import { navigate } from '../lib/router';
 import { useTranslate } from '../lib/i18n';
+import { markGuestNudgeSeen, type GuestNudgeReason } from '../lib/guestNudge';
 
 /**
  * v23.47 ① — 홈의 '이 기기에 저장 중' 칩을 누르면 열리는 **저장·백업 안내 시트**.
@@ -18,11 +19,37 @@ import { useTranslate } from '../lib/i18n';
  *     · 언제 사라지나(기록·사이트 데이터 삭제, 기기 변경)
  *     · 지금 할 수 있는 일(백업 파일 저장 / Google 연결)
  *   카카오 로그인은 게스트 일정을 이어받지 않으므로 그 자리에서 한 번 더 고지한다(카카오 탭 고지와 같은 말).
+ *
+ * v23.49 ② — 이 시트는 홈 칩(직접 열기)뿐 아니라 **자동 1회 유도**로도 열린다.
+ *   `reason='places'`(장소 3곳 이상 담은 직후) / `reason='share'`(공유 직전). 자동으로 열린 경우에도
+ *   같은 시트를 쓴다 — 다른 말을 새로 만들지 않고, 제목만 그 순간의 사실로 바꾼다.
+ *   열리는 순간을 '봤다'로 기록해 같은 안내가 두 번 뜨지 않게 한다.
  */
-export function GuestSaveSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function GuestSaveSheet({
+  open,
+  onClose,
+  reason,
+}: {
+  open: boolean;
+  onClose: () => void;
+  /** 자동 유도 이유 — 없으면 홈 칩에서 직접 연 경우 */
+  reason?: GuestNudgeReason;
+}) {
   const tr = useTranslate();
   const toast = useToast();
   const [linking, setLinking] = useState(false);
+
+  /* 시트가 실제로 보이는 순간 '안내를 봤다'로 남긴다 — 자동 유도·직접 열기 모두 같은 키. */
+  useEffect(() => {
+    if (open) markGuestNudgeSeen();
+  }, [open]);
+
+  const headline =
+    reason === 'places'
+      ? tr('장소 3곳을 담았어요 — 아직 이 기기에만 있어요', 'Three places in — they still live on this device only')
+      : reason === 'share'
+        ? tr('공유하기 전에, 이 일정이 어디에 있는지 확인해 두세요', 'Before sharing, check where this plan lives')
+        : tr('일정은 이 기기에만 있어요', 'Your plans live on this device only');
 
   const linkGoogle = async () => {
     setLinking(true);
@@ -57,14 +84,14 @@ export function GuestSaveSheet({ open, onClose }: { open: boolean; onClose: () =
 
   return (
     <Modal open={open} onClose={onClose} label={tr('저장·백업 안내', 'Where your plans are saved')}>
-      <div data-testid="guest-save-sheet">
+      <div data-testid="guest-save-sheet" data-nudge={reason ?? ''}>
         <div className="flex items-start justify-between">
           <div>
             <p className="inline-flex items-center gap-1.5 rounded-full bg-[#EEF5FF] px-2.5 py-1 text-[10.5px] font-extrabold text-brand-700">
               <Info size={12} /> {tr('게스트로 둘러보는 중', 'Browsing as a guest')}
             </p>
             <h2 className="mt-2 break-keep text-[18px] font-extrabold leading-snug tracking-tight text-ink">
-              {tr('일정은 이 기기에만 있어요', 'Your plans live on this device only')}
+              {headline}
             </h2>
           </div>
           <button

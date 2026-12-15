@@ -50,7 +50,9 @@ const context = await browser.newContext({
 await context.addInitScript(() => {
   try { window.localStorage.setItem('moaplan:tour:optout', '1');
     // v23.25: 협업 첫 동작에서 뜨는 닉네임 한 칸 시트는 별도 v2325 검사에서 본다 — 자동화는 건너뛴 상태로.
-    window.localStorage.setItem('moaplan.profile.skip', '1'); } catch { /* ignore */ }
+    window.localStorage.setItem('moaplan.profile.skip', '1');
+    // v23.49: 게스트 저장·백업 1회 안내가 공유 시트를 가리지 않도록 '이미 본' 상태로 실행(그 안내는 v2349 검사가 본다).
+    window.localStorage.setItem('moaplan.guestSaveNudge.v1', 'done'); } catch { /* ignore */ }
 });
 const page = await context.newPage();
 page.on('console', (msg) => {

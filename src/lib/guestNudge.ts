@@ -1,0 +1,59 @@
+/**
+ * v23.49 ② — 게스트 **저장·백업 유도 전진**.
+ *
+ * 왜 필요한가
+ *   v23.47 에서 홈 칩을 누르면 저장·백업 안내 시트를 열게 했지만, 평가는 여전히 같은 곳을 찍었다
+ *   (GPT·Claude): "게스트가 만든 것이 **쌓인 뒤**에는 아무도 말해 주지 않는다". 안내가 보이는 자리는
+ *   홈의 작은 칩 하나뿐이라, 일정을 만들며 장소를 담는 동안에는 그 칩을 볼 일이 없다.
+ *
+ * 무엇을 하나
+ *   게스트가 **장소를 3곳 이상 담은 직후**(데이터가 '버리기 아까운' 크기가 된 순간) 또는 **공유 직전**
+ *   (남에게 보여 주기 전)에 저장·백업 안내 시트를 **한 번** 띄운다.
+ *   · 이미 안내를 본 사람에게는 다시 띄우지 않는다(`moaplan.guestSaveNudge.v1` = 'done').
+ *   · 홈 칩으로 스스로 열어 본 경우도 '봤다'로 친다 — 같은 말을 두 번 하지 않는다.
+ *   · 계정 사용자·데모 모드는 대상이 아니다(게스트의 로컬 저장 문제라서).
+ */
+import type { PlanItem } from '../types';
+
+const SEEN_KEY = 'moaplan.guestSaveNudge.v1';
+/** 이만큼 담으면 '이제 잃으면 아깝다' — 3곳은 하루 동선 하나가 되는 최소 크기다. */
+export const GUEST_NUDGE_PLACES = 3;
+
+export type GuestNudgeReason = 'places' | 'share';
+
+/** 저장·백업 안내를 이미 봤는가(자동 노출·홈 칩 모두 이 키를 쓴다). */
+export function guestNudgeSeen(): boolean {
+  try {
+    return localStorage.getItem(SEEN_KEY) === 'done';
+  } catch {
+    return true; // 저장소를 못 읽으면 띄우지 않는다(모달이 반복되는 쪽이 더 나쁘다)
+  }
+}
+
+export function markGuestNudgeSeen(): void {
+  try {
+    localStorage.setItem(SEEN_KEY, 'done');
+  } catch {
+    /* 저장을 못 하면 이번 화면에서만 조용히 지나간다 */
+  }
+}
+
+/**
+ * '장소'로 세는 항목 — 메모 핀(📝)과 메모 전용 줄은 장소가 아니다.
+ * 주소나 좌표가 있는 항목만 세어, 빈 카드로 숫자를 채우지 않는다.
+ */
+export function countNudgePlaces(items: PlanItem[]): number {
+  return items.filter((item) => !item.memo_pin && (Boolean(item.address) || typeof item.lat === 'number')).length;
+}
+
+/** 지금 이 순간 안내를 띄워야 하는가 — 조건이 맞으면 이유를 돌려준다. */
+export function guestNudgeReason(
+  isGuest: boolean,
+  items: PlanItem[],
+  opts: { sharing?: boolean } = {},
+): GuestNudgeReason | null {
+  if (!isGuest) return null;
+  if (guestNudgeSeen()) return null;
+  if (opts.sharing) return 'share';
+  return countNudgePlaces(items) >= GUEST_NUDGE_PLACES ? 'places' : null;
+}

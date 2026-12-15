@@ -108,6 +108,8 @@ await context.addInitScript(() => {
     localStorage.setItem('moaplan:tour:optout', '1');
     // v23.25: 협업 첫 동작의 닉네임 한 칸 시트는 v2325 검사에서 본다.
     localStorage.setItem('moaplan.profile.skip', '1');
+    // v23.49: 게스트 저장·백업 1회 안내가 공유 시트를 가로채지 않도록 '이미 본' 게스트로 실행한다(v2349 검사가 그 안내를 본다).
+    localStorage.setItem('moaplan.guestSaveNudge.v1', 'done');
   } catch {
     /* 무시 */
   }

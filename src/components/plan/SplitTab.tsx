@@ -13,6 +13,7 @@ import { ReceiptScanSheet, type ReceiptScanPrefill } from './ReceiptScanSheet';
 import { CurrencyConvertCard } from './CurrencyConvertCard';
 import { SettlementReportSheet } from './SettlementReportSheet';
 import { usePro } from '../../lib/pro';
+import { RECEIPT_FREE_PER_PLAN, receiptScansUsed } from '../../lib/freeLimits';
 import { copyText, isAutoGuestName, memberDisplayNames, won, wonCompact } from '../../lib/format';
 import { useTranslate } from '../../lib/i18n';
 import type { Expense, Member, Plan } from '../../types';
@@ -65,6 +66,16 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
   const [pendingOnly, setPendingOnly] = useState(false);
   const [showBalances, setShowBalances] = useState(false);
   const [balanceOnly, setBalanceOnly] = useState(true);
+  /**
+   * v23.49 ④ — 영수증 스캔 무료 한도를 스캔 버튼에서 숫자로 보여 준다(일정당 3장).
+   * 스캔 시트를 열고 닫을 때마다 다시 읽어, 스캔 직후에도 남은 장수가 즉시 맞는다.
+   */
+  const scansLeft = useMemo(() => {
+    /* 팀 패스면 한도 없음(무제한) — 유료 게이트가 아니라 기존 무료 한도의 표시다. */
+    if (pro) return Infinity;
+    return Math.max(0, RECEIPT_FREE_PER_PLAN - receiptScansUsed(plan.id));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pro, plan.id, receiptOpen, addOpen]);
 
   const saveAccount = () => {
     const value = accountInput.trim();
@@ -649,12 +660,39 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
       <div className="space-y-1.5">
         {loading && <div className="h-16 animate-pulse rounded-2xl bg-white" />}
         {!loading && expenses.length === 0 && (
-          <div className="empty-art py-7" data-testid="split-empty">
+          <div className="empty-art py-6" data-testid="split-empty">
             <span className="empty-art-icon">
               <Receipt size={24} />
             </span>
             <p className="text-[13px] font-semibold text-ink-soft">{tr('숙소·식비·티켓을 기록해 보세요', 'Log stays, meals and tickets')}</p>
             <p className="mt-0.5 text-[11.5px] text-ink-mute">{tr('참여자별로 나눠서 정확하게 계산해 드려요.', 'We split it per person.')}</p>
+            {/*
+             * v23.49 ④ — 비어 있는 정산 탭이 "무엇을 넣으면 무엇이 나오는지"를 보여 주지 않아(Claude·Gemini)
+             * 첫 지출을 넣기 전에 결과 모양을 알 수 없었다. DB 시드 없이 **화면 안 예시**로만 보여 준다.
+             */}
+            <div
+              className="mt-2.5 w-full rounded-xl border border-dashed border-[#DDE3EA] bg-white/70 px-3 py-2 text-left"
+              data-testid="split-empty-example"
+            >
+              <p className="text-[10px] font-extrabold tracking-wide text-ink-soft">{tr('예시 · 3명이 저녁 45,000원', 'Example · dinner ₩45,000 for 3')}</p>
+              <p className="mt-1 text-[10.5px] leading-snug text-ink-mute">{tr('총무가 먼저 냈다면 → 두 명이 15,000원씩 보내면 끝', 'Treasurer paid → the other two send ₩15,000 each')}</p>
+              <p className="mt-0.5 text-[10.5px] leading-snug text-ink-mute">{tr('한 명이 더 냈다면 → 적게 낸 사람 몫만 채워서 계산', 'Someone paid more → only the gap is settled')}</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                if (members.length === 0) {
+                  toast.show(tr('먼저 참여자를 추가해 주세요.', 'Add a member first.'));
+                  setMemberOpen(true);
+                  return;
+                }
+                setAddOpen(true);
+              }}
+              className="btn-ghost mt-2.5 px-4"
+              data-testid="split-empty-example-cta"
+            >
+              <Plus size={13} /> {tr('예시처럼 첫 지출 넣기', 'Add your first expense')}
+            </button>
           </div>
         )}
         {expenses.map((exp) => {
@@ -730,7 +768,17 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
             className="btn-secondary min-h-[46px]"
             data-testid="receipt-scan-cta"
           >
-            <ScanLine size={16} /> {tr('영수증 1초 스캔', 'Scan a receipt')}
+            {/* v23.49 ④ — 무료 한도를 누르기 전에 숫자로 밝힌다(일정당 3장). 남은 장수가 바뀌면 여기서 바로 보인다. */}
+            <span className="flex flex-col items-center leading-tight">
+              <span className="inline-flex items-center gap-1">
+                <ScanLine size={16} /> {tr('영수증 1초 스캔', 'Scan a receipt')}
+              </span>
+              <span className="mt-0.5 text-[9.5px] font-semibold text-ink-faint" data-testid="receipt-free-left">
+                {pro
+                  ? tr('팀 패스 · 무제한', 'Team Pass · unlimited')
+                  : tr(`무료 ${scansLeft}/${RECEIPT_FREE_PER_PLAN}장 남음`, `${scansLeft} of ${RECEIPT_FREE_PER_PLAN} free left`)}
+              </span>
+            </span>
           </button>
           <button
             type="button"

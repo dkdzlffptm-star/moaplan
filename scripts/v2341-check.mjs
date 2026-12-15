@@ -53,7 +53,7 @@ const enterGuest = async (p) => {
 try {
   {
     const ctx = await newCtx();
-    await ctx.addInitScript(() => { try { localStorage.setItem('moaplan:tour:optout', '1'); localStorage.setItem('moaplan.profile.skip', '1'); } catch { /* ignore */ } });
+    await ctx.addInitScript(() => { try { localStorage.setItem('moaplan:tour:optout', '1'); localStorage.setItem('moaplan.profile.skip', '1'); localStorage.setItem('moaplan.guestSaveNudge.v1', 'done'); } catch { /* ignore */ } });
     const p = await ctx.newPage();
     const errors = [];
     p.on('pageerror', (e) => errors.push(String(e?.message ?? e).slice(0, 180)));
@@ -77,8 +77,8 @@ try {
       return { quick, cards: document.querySelectorAll('[data-testid="plan-card"], [data-testid="home-hero"]').length };
     });
     record(
-      '④ 홈 카드마다 32×32 초대 버튼(카드 안)',
-      home.quick.length === home.cards && home.quick.length >= 2 && home.quick.every((q) => q.w === 32 && q.h === 32 && q.inside),
+      '④ 홈 카드마다 32px 이상 초대 버튼(카드 안) — 히어로는 v23.49 라벨 버튼(≥32)',
+      home.quick.length === home.cards && home.quick.length >= 2 && home.quick.every((q) => q.w >= 32 && q.h >= 32 && q.inside),
       `${home.quick.length}개 / 카드 ${home.cards} · ${home.quick.map((q) => `${q.w}×${q.h}${q.inside ? '' : ' 바깥'}`).join(', ')}`,
     );
     await shot(p, 'c01-home-invite');

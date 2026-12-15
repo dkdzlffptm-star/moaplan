@@ -33,6 +33,7 @@ import { splitPlansByEnd } from '../lib/planGroups';
 import { isStarterPlan } from '../lib/starter';
 import { t, useLang, useTranslate } from '../lib/i18n';
 import { OFFLINE_PACK_EVENT, listOfflinePacks, type OfflinePackMeta } from '../lib/offlinePack';
+import { AI_FREE_TRIES, aiTriesLeft } from '../lib/freeLimits';
 import { isStandalone } from '../lib/pwa';
 import type { AppUser, Plan, PlanInvite } from '../types';
 
@@ -221,6 +222,8 @@ export function HomeScreen({
   const pro = usePro();
   const tr = useTranslate();
   useLang();
+  /** v23.49 ④ — 무료 AI 코스 한도를 홈 카드에서 숫자로 공개한다(계정당 N회). 팀 패스면 무제한. */
+  const aiFreeLeft = aiTriesLeft(user.id, Boolean(pro));
   /**
    * v23.44 ① — 실서버 게스트에게는 **상시 1줄 배너를 두지 않는다**.
    *
@@ -435,35 +438,34 @@ export function HomeScreen({
   /** 일정이 하나라도 있는지 — 첫 사용자에게만 시작 카드를 목록 위에 크게 보여 준다. */
   const hasAnyPlan = (plans ?? []).length > 0;
   /**
-   * AI 10초 코스 — 예전에는 일정 카드와 같은 크기로 목록 위를 차지해 계획보다 눈에 띄었다.
-   * 이제는 한 줄짜리 보조 도구로 낮추고, 일정이 있으면 목록 아래에 조용히 둔다(v23.23 위계 정리).
+   * AI 10초 코스 — v23.49 ③ 홈 위계: **주 행동은 새 일정·일행 초대**이고 AI 코스·백업은 보조 도구다.
+   * v23.23 에서 일정이 있을 때 한 줄로 낮추었지만, 일정이 하나도 없는 첫 화면에서는 큰 그라데이션
+   * 카드가 맨 위를 차지해 '무엇부터 하지'의 답이 AI 로 기울었다(3자 평가: 새 일정·초대가 뒤로 밀림).
+   * 이제 두 경우 모두 **같은 조용한 한 줄**을 쓰고, 첫 화면의 주 행동은 '새 일정 시작' 카드가 맡는다.
    */
   const aiCard = (
     <button
       type="button"
       onClick={onOpenAi}
-      className={`press flex w-full items-center gap-2.5 rounded-2xl border text-left ${
-        hasAnyPlan
-          ? 'mt-2.5 border-[#E9EDF2] bg-white px-3 py-2.5 shadow-card'
-          : 'mt-2.5 border-brand/25 bg-gradient-to-br from-[#EEF5FF] to-[#F7F2FF] px-3.5 py-3.5'
-      }`}
+      className="press mt-2.5 flex w-full items-center gap-2.5 rounded-2xl border border-[#E9EDF2] bg-white px-3 py-2.5 text-left shadow-card"
       data-testid="home-quick-ai"
     >
-      <span
-        className={`flex shrink-0 items-center justify-center rounded-xl ${
-          hasAnyPlan ? 'h-8 w-8 bg-brand-50 text-brand' : 'h-11 w-11 bg-brand text-white'
-        }`}
-      >
-        <Sparkles size={hasAnyPlan ? 15 : 19} />
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand">
+        <Sparkles size={15} />
       </span>
       <span className="min-w-0 flex-1">
-        <span className={`flex items-center gap-1.5 font-extrabold text-ink ${hasAnyPlan ? 'text-[12.5px]' : 'text-[14.5px]'}`}>
+        <span className="flex items-center gap-1.5 text-[12.5px] font-extrabold text-ink">
           {t('home.aiTitle')}
-          <span className="rounded-full bg-surface px-1.5 py-0.5 text-[9px] font-extrabold text-brand">{tr('무료', 'Free')}</span>
+          {/* v23.49 ④ — '무료'라는 말 대신 **한도 숫자**를 적는다(계정당 2회). 남은 횟수까지 보여 준다. */}
+          <span
+            className="rounded-full bg-surface px-1.5 py-0.5 text-[9px] font-extrabold text-brand"
+            data-testid="home-ai-free-badge"
+            title={pro ? tr('팀 패스 — 횟수 제한 없음', 'Team Pass — no limit') : tr(`무료 AI 코스 ${AI_FREE_TRIES}회 중 ${aiFreeLeft}회 남음`, `${aiFreeLeft} of ${AI_FREE_TRIES} free AI courses left`)}
+          >
+            {pro ? tr('무제한', 'Unlimited') : tr(`무료 ${aiFreeLeft}/${AI_FREE_TRIES}회`, `${aiFreeLeft}/${AI_FREE_TRIES} free`)}
+          </span>
         </span>
-        <span className={`mt-0.5 line-clamp-1 block text-ink-mute ${hasAnyPlan ? 'text-[10.5px]' : 'text-[11.5px]'}`}>
-          {t('home.aiDesc')}
-        </span>
+        <span className="mt-0.5 line-clamp-1 block text-[10.5px] text-ink-mute">{t('home.aiDesc')}</span>
       </span>
       <ChevronRight size={15} className="shrink-0 text-ink-faint" />
     </button>
@@ -651,6 +653,28 @@ export function HomeScreen({
         )}
 
         {/* 빠른 시작 — 일정이 하나도 없을 때만 목록 위에 크게 둔다(아래 조건부 렌더). */}
+        {/*
+         * v23.49 ③ — 첫 화면의 **주 행동은 새 일정**이다. 예전에는 이 자리에 AI 코스 카드(큰 그라데이션)가
+         * 먼저 보여 '무엇부터 할까'의 답이 AI로 기울었다. 새 일정을 주 행동 버튼으로 올리고,
+         * AI 코스는 아래의 보조 한 줄로 내렸다(일행 초대는 일정을 만든 뒤 카드의 초대 버튼).
+         */}
+        {!hasAnyPlan && (
+          <section
+            className="mt-3 rounded-2xl border border-brand/20 bg-gradient-to-br from-[#EEF5FF] to-[#F7F2FF] p-3.5"
+            data-testid="home-start-primary"
+          >
+            <p className="text-[14.5px] font-extrabold tracking-tight text-ink">{tr('첫 일정, 1분이면 시작돼요', 'Your first plan takes a minute')}</p>
+            <p className="mt-0.5 text-[11.5px] leading-relaxed text-ink-mute">
+              {tr('오늘 약속부터 여행까지 — 장소를 담으면 동선·지도·N빵이 따라와요.', 'From today’s meetup to a trip — add places and routes, maps and splitting follow.')}
+            </p>
+            <button type="button" onClick={onNewPlan} className="btn-primary mt-2.5 min-h-[46px]" data-testid="home-start-new">
+              <Plus size={16} strokeWidth={2.6} /> {t('home.newPlan')}
+            </button>
+            <p className="mt-1.5 text-center text-[10.5px] text-ink-faint">
+              {tr('일행 초대는 일정을 만든 뒤 링크 하나로', 'Invite your crew with one link once it exists')}
+            </p>
+          </section>
+        )}
         {!hasAnyPlan && aiCard}
 
         <div className="sticky top-[calc(env(safe-area-inset-top,0px)+56px)] z-20 -mx-4 mt-4 transform-gpu bg-surface/95 px-4 py-2 backdrop-blur-md">
@@ -725,20 +749,23 @@ export function HomeScreen({
                 </span>
               </span>
             </div>
-            <span className="mt-3 flex items-center gap-1.5 rounded-box bg-subtle px-3 py-2 text-[11.5px] font-semibold text-ink-soft mr-10">
+            <span className="mt-3 mr-[100px] flex items-center gap-1.5 rounded-box bg-subtle px-3 py-2 text-[11.5px] font-semibold text-ink-soft">
               <MapPin size={12} className="shrink-0 text-brand" />
               <span className="truncate">{t('home.itemCount', { count: counts[hero.id] ?? 0 })}</span>
             </span>
           </button>
-          {/* 히어로에서도 바로 일행 초대 — 카드 버튼과 겹치지 않는 형제 버튼 */}
+          {/* 히어로에서도 바로 일행 초대 — v23.49 ③: 32px 아이콘만이라 '무슨 버튼인지 모른다'는 지적에
+              따라 라벨('일행 초대')을 붙여 주 행동으로 읽히게 하고, 누르는 높이는 44px 띠로 넓혔다. */}
           <button
             type="button"
             onClick={() => onSharePlan(hero)}
             aria-label={tr(`${hero.title} 일행 초대`, `Invite people to ${hero.title}`)}
             data-testid="plan-share-quick"
-            className="absolute bottom-3 right-3 flex h-8 w-8 items-center justify-center rounded-full border border-brand-200 bg-brand-50 text-brand shadow-sm active:bg-white"
+            className="absolute bottom-3 right-3 flex min-h-[32px] items-center gap-1 rounded-full border border-brand-200 bg-brand-50 px-2.5 text-[11px] font-bold text-brand shadow-sm after:absolute after:-bottom-[6px] after:-top-[6px] after:left-0 after:right-0 after:content-[''] active:bg-white"
           >
-            <UserPlus size={15} />
+            <UserPlus size={13} />
+            {/* 390px 에서 카드 폭을 넘지 않도록 라벨은 4자로 줄인다. */}
+            {tr('일행 초대', 'Invite')}
           </button>
           </div>
         )}

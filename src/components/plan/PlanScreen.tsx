@@ -58,6 +58,7 @@ import { PrintSummarySheet } from './PrintSummarySheet';
 import { SuperappTour, isTourDone, markTourDone, tourSteps } from './SuperappTour';
 import { CourseFillSheet } from './CourseFillSheet';
 import { AiPlanModal } from '../AiPlanModal';
+import { GuestSaveSheet } from '../GuestSaveSheet';
 import { OfflinePackSheet } from './OfflinePackSheet';
 import { OfflinePackView } from './OfflinePackView';
 import { MapPickerSheet } from '../map/MapPickerSheet';
@@ -65,6 +66,8 @@ import { ItemMapSheet } from '../map/ItemMapSheet';
 import { DirectionsSheet } from '../map/DirectionsSheet';
 import { destinationOverseas, isKoreaPoint } from '../../lib/mapScope';
 import { directionUrlForApp, type MapTarget } from '../../lib/mapLinks';
+/* v23.49 ② — 게스트 저장·백업 유도(장소 3곳 직후·공유 직전 1회) */
+import { GUEST_NUDGE_PLACES, countNudgePlaces, guestNudgeReason, type GuestNudgeReason } from '../../lib/guestNudge';
 import { MAP_TEXT } from '../../lib/mapCopy';
 import { buildScheduleSummary } from '../../lib/scheduleSummary';
 import type { TripDestination } from '../../data/destinations';
@@ -284,6 +287,10 @@ export function PlanScreen({
   const [showMap, setShowMap] = useState(true);
   const [showLive, setShowLive] = useState(true);
   const [shareOpen, setShareOpen] = useState(Boolean(initialShare));
+  /** v23.49 ② — 게스트 저장·백업 안내를 자동으로 한 번 띄울 때의 이유(없으면 닫혀 있음) */
+  const [saveNudge, setSaveNudge] = useState<GuestNudgeReason | null>(null);
+  /** 안내를 닫은 뒤에 공유 시트를 이어서 열지 */
+  const shareAfterNudge = useRef(false);
   /** 한 번만 자동으로 열고, 같은 일정을 다시 열 때는 열지 않게 표시를 지운다. */
   useEffect(() => {
     if (initialShare) onShareConsumed?.();
@@ -695,6 +702,43 @@ export function PlanScreen({
    * 예전에는 첫 렌더에서 빨강이었다가 목록이 오면 회색으로 바뀌어(또는 반대로) 상태 기준이 모호했다(v23.31).
    */
   const liveOn = membersReady ? showLive : false;
+
+  /**
+   * v23.49 ② — 장소를 담아 **3곳을 넘긴 순간** 저장·백업 안내를 한 번 띄운다.
+   *
+   * 처음 일정을 연 시점(이미 3곳이 있는 샘플·남의 공유 일정)은 '담은 순간'이 아니므로 띄우지 않는다 —
+   * 앞선 장소 수를 기억해 두었다가 **늘어나서** 3곳이 된 때만 반응한다.
+   * 이미 안내를 봤다면(guestNudgeReason → guestNudgeSeen) 아무것도 하지 않는다.
+   */
+  const nudgePlaceCount = useRef<number | null>(null);
+  useEffect(() => {
+    if (loading || !plan) return;
+    const count = countNudgePlaces(items);
+    const prev = nudgePlaceCount.current;
+    nudgePlaceCount.current = count;
+    if (prev === null) return;
+    if (!user.is_guest) return;
+    if (!(prev < GUEST_NUDGE_PLACES && count >= GUEST_NUDGE_PLACES)) return;
+    if (!guestNudgeReason(user.is_guest, items)) return;
+    /* 장소를 담은 직후에는 검색 시트·장소 시트가 닫히는 중이다. 그 위에 모달을 겹치면
+       방금 담은 화면이 가려지고 뒤로가기 스택도 두 개가 된다 — 잠깐 기다렸다가,
+       다른 시트가 모두 닫힌 뒤에 띄운다. */
+    const timer = window.setTimeout(() => {
+      if (typeof document !== 'undefined' && document.querySelector('[role="dialog"]')) return;
+      if (!guestNudgeReason(user.is_guest, items)) return;
+      setSaveNudge('places');
+    }, 900);
+    return () => window.clearTimeout(timer);
+  }, [items, loading, plan, user.is_guest]);
+
+  /** 안내를 닫으면 — 공유 직전이었으면 공유 시트를 이어서 연다. */
+  const closeSaveNudge = () => {
+    setSaveNudge(null);
+    if (shareAfterNudge.current) {
+      shareAfterNudge.current = false;
+      setShareOpen(true);
+    }
+  };
 
   useEffect(() => {
     if (plan && day > days) setDay(days);
@@ -2026,6 +2070,13 @@ export function PlanScreen({
             onClick={() => {
               void (async () => {
                 await ensureNamed();
+                /* v23.49 ② — 공유 직전: 아직 저장·백업 안내를 보지 않은 게스트면 그 안내를 먼저 띄우고,
+                   닫을 때 공유 시트를 이어서 연다(남에게 보여 주기 전에 알려 주는 마지막 자리). */
+                if (guestNudgeReason(user.is_guest, items, { sharing: true })) {
+                  shareAfterNudge.current = true;
+                  setSaveNudge('share');
+                  return;
+                }
                 setShareOpen(true);
               })();
             }}
@@ -2771,6 +2822,9 @@ export function PlanScreen({
           </button>
         </div>
       </Modal>
+
+      {/* v23.49 ② — 게스트 저장·백업 자동 1회 안내(장소 3곳 직후·공유 직전) — 닫으면 공유 시트가 이어진다. */}
+      <GuestSaveSheet open={saveNudge !== null} reason={saveNudge ?? undefined} onClose={closeSaveNudge} />
 
       <Sheet
         open={shareOpen}
