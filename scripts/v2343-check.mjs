@@ -11,7 +11,7 @@
  */
 import { preview } from 'vite';
 import { chromium } from 'playwright';
-import { mkdirSync, writeFileSync, existsSync } from 'node:fs';
+import { mkdirSync, writeFileSync, existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
 const ROOT = process.cwd();
@@ -137,7 +137,9 @@ try {
     const adv = p.getByTestId('me-advanced-toggle');
     if (await adv.count()) { await adv.scrollIntoViewIfNeeded().catch(() => undefined); await adv.click().catch(() => undefined); await p.waitForTimeout(600); }
     const ver = await p.evaluate(() => (document.body.innerText.match(/0\.8\.\d+ \(v23\.\d+\)/) ?? [])[0] ?? null);
-    record('⑥ 마이 버전 표기 0.8.43 (v23.43)', ver === '0.8.43 (v23.43)', String(ver));
+    /* 버전은 회차마다 올라간다 — '모양 + package.json 일치'로 본다(v23.41 회차와 같은 방식). */
+    const pkgVersion = JSON.parse(readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version;
+    record('⑥ 마이 버전 표기가 package.json 과 같다', ver === `${pkgVersion} (v23.${pkgVersion.split('.')[2]})`, String(ver));
 
     /* ④⑤ 페이월 */
     await p.goto(`${BASE}/#/`, { waitUntil: 'domcontentloaded' });
@@ -177,7 +179,7 @@ try {
     });
     record('④ CTA가 "베타 무료 체험 30일 켜기" 한 뜻', /베타 무료 체험 30일 켜기/.test(pay?.cta ?? ''), pay?.cta ?? '없음');
     record('④ 헤드라인이 지금은 무료라고 말한다', /무료/.test(pay?.headline ?? '') && !/3,900/.test(pay?.headline ?? ''), pay?.headline ?? '없음');
-    record('④ 카드 가격이 무료(정식 출시 후 3,900원)', /무료/.test(pay?.card ?? '') && /정식 출시 후 3,900원/.test(pay?.card ?? ''), (pay?.card ?? '없음').slice(0, 80));
+    record('④ 카드 가격이 무료(출시 후 유료, 금액은 위 기준 줄 한 곳)', /무료/.test(pay?.card ?? '') && /정식 출시 후 유료/.test(pay?.card ?? '') && !/3,900/.test(pay?.card ?? ''), (pay?.card ?? '없음').slice(0, 80));
     record('④ 화면에 3,900원 표기 1회', pay?.koMoney === 1, `${pay?.koMoney}회`);
     record('④ 보이는 베타 문장 3곳 이하', Boolean(pay) && pay.betaCount <= 3, `${pay?.betaCount}곳 · ${JSON.stringify(pay?.visibleBeta ?? [])}`);
     record('⑤ 비교표 4행과 옵션 카드가 CTA 위에서 잘리지 않는다', Boolean(pay) && pay.tableRows >= 5 && pay.tableBottom < pay.ctaTop && pay.optionBottom <= pay.ctaTop, `행 ${pay?.tableRows} · 표 ${pay?.tableBottom} · 카드 ${pay?.optionBottom} < CTA ${pay?.ctaTop}`);

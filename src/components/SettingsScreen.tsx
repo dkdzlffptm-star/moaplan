@@ -714,6 +714,17 @@ export function SettingsScreen({
                 value={backupBusy === 'export' ? tr('만드는 중…', 'Preparing…') : undefined}
                 onClick={() => void exportBackup()}
               />
+              {/*
+               * v23.44 ④ — 백업을 받는 곳과 **가져오는 곳**을 한 줄로 이어 준다.
+               * 마이 › 고급에는 '일정 백업 파일 저장'과 '백업 파일에서 복원' 두 줄이 나란히 있는데,
+               * 백업을 받아 둔 사람이 새 기기·새로 설치한 앱에서 어디를 눌러야 하는지 알 길이 없었다.
+               */}
+              <p className="-mt-1 px-4 pb-2 text-[10.5px] leading-relaxed text-ink-soft" data-testid="me-backup-hint">
+                {tr(
+                  "다른 기기에서는 아래 '백업 파일에서 복원'으로 불러와요.",
+                  "On another device, use 'Restore from backup file' below.",
+                )}
+              </p>
               <Divider />
               <MenuRow
                 icon={<Upload size={17} />}

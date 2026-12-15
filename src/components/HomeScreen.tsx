@@ -217,6 +217,17 @@ export function HomeScreen({
   const pro = usePro();
   const tr = useTranslate();
   useLang();
+  /**
+   * v23.44 ① — 실서버 게스트에게는 **상시 1줄 배너를 두지 않는다**.
+   *
+   * v23.42 에서 배너를 저장 위치 안내로 바꾸고 v23.43 에서 로그인 안내를 마이로 모았지만,
+   * 외부 평가는 계속 "게스트 데이터 신뢰"를 8점 병목으로 꼽으면서 한쪽에서는 "경고가 상시 붙어
+   * 피로하다"(Gemini), 다른 쪽에서는 "홈에 기기 간 이어짐 안내가 없어 모른 채 만든다"(Claude)고
+   * 서로 반대로 지적했다. 두 지적을 함께 줄이는 방법은 **처음 한 번만 말하는 것**이다:
+   * 게스트 첫 진입에 토스트로 저장 위치 + 기기 이동 방법을 한 문장으로 알리고, 그 뒤로는 조용히 둔다.
+   * 데모 모드(환경변수 없는 미리보기 빌드)는 실제 사용자가 아니므로 '데모' 표시 한 줄을 그대로 둔다.
+   */
+  const guestLive = dataMode !== 'demo' && user.is_guest;
 
   const dismissGuide = () => {
     setGuideOpen(false);
@@ -226,6 +237,39 @@ export function HomeScreen({
       /* 저장을 못 해도 이번 화면에서는 닫힌다 */
     }
   };
+
+  /*
+   * v23.44 ① — 게스트 첫 진입 한 번만: "이 브라우저에 저장돼요 · 기기를 바꾸면 마이에서 Google 연결".
+   * 로그인 화면의 '둘러보기 모드로 시작합니다' 토스트가 먼저 뜨므로 1.2초 뒤에 이어서 띄운다
+   * (토스트는 하나만 보이므로 겹쳐 덮어쓰지 않게 순서를 준다). 브라우저당 1회만 — 이후 진입은 조용하다.
+   */
+  useEffect(() => {
+    if (!guestLive) return;
+    let seen = false;
+    try {
+      seen = localStorage.getItem('moaplan.storeNotice.v1') === 'done';
+    } catch {
+      seen = false;
+    }
+    if (seen) return;
+    try {
+      localStorage.setItem('moaplan.storeNotice.v1', 'done');
+    } catch {
+      /* 저장을 못 하면 이번 진입에서만 보인다 */
+    }
+    const timer = window.setTimeout(() => {
+      toast.show(
+        tr(
+          '이 브라우저에 저장돼요 · 기기를 바꾸면 마이에서 Google 연결',
+          'Saved in this browser · link Google in My page to keep it across devices',
+        ),
+        'default',
+        { duration: 6000 },
+      );
+    }, 1200);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [guestLive]);
 
   // 자정이 지나면 어제 끝난 일정이 '종료'로 넘어간다 — 홈을 열어 둔 채로도 묶음이 맞게 바뀌도록
   // 1분마다 현재 시각을 갱신하고, 화면으로 돌아올 때도 즉시 다시 계산한다.
@@ -506,7 +550,7 @@ export function HomeScreen({
          * 일행 초대는 v23.41 부터 카드마다 초대 버튼이 있어 문장 안내가 필요 없어졌고,
          * "게스트 저장·백업이 불투명하다"는 지적은 8점을 막는 병목이라 홈 첫 화면에서 바로 답한다.
          */}
-        {guideOpen && plans !== null && plans.length > 0 && (
+        {guideOpen && plans !== null && plans.length > 0 && !guestLive && (
           <section
             className="mt-2.5 flex items-center gap-2 rounded-2xl border border-[#DCE9FF] bg-white px-3 py-1.5 shadow-card"
             data-testid="start-guide"
@@ -796,7 +840,7 @@ export function HomeScreen({
          * 저장 위치는 위 배너, 로그인 전환은 마이 노란 배너, 여기는 '백업 파일로 내보내기' 한 동작.
          */}
         {(plans?.length ?? 0) > 0 && (
-          <div className="mt-5 flex justify-center">
+          <div className="mt-5 flex items-center justify-center gap-2">
             <button
               type="button"
               onClick={() => navigate('/me')}
@@ -806,6 +850,18 @@ export function HomeScreen({
             >
               <CloudDownload size={13} /> {tr('백업 파일로 내보내기', 'Export a backup file')}
             </button>
+            {/* v23.44 ① — 게스트는 상단 배너가 사라지므로 PWA 안내(32px)를 이 줄로 옮긴다. */}
+            {guestLive && !isStandalone() && (
+              <button
+                type="button"
+                onClick={() => navigate('/me')}
+                className="flex h-8 w-8 items-center justify-center rounded-full border border-[#E5E8EB] bg-white text-brand shadow-card active:bg-[#F7F8FA]"
+                aria-label={tr('폰 홈 화면에 추가 — 마이에서 방법 보기', 'Add to your home screen — see how in My page')}
+                data-testid="home-pwa-hint"
+              >
+                <Smartphone size={14} />
+              </button>
+            )}
           </div>
         )}
       </main>

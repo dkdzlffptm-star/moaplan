@@ -84,9 +84,19 @@ try {
   const tabs = await page.locator('[data-testid^="plan-subtab-"]').allInnerTexts();
   record('3 일정 내부 탭 3개(포토북 없음)', tabs.length === 3 && !tabs.some((t) => /포토북/.test(t)), tabs.join(' / '));
   record('4 기본 보기: 휴지통·핸들 숨김', (await page.getByTestId('timeline-item-delete').count()) === 0 && (await page.locator('.drag-handle').count()) === 0);
-  const budgetTotal = await page.getByTestId('timeline-budget-total').innerText().catch(() => '');
+  const budgetChip = await page.getByTestId('budget-chip').innerText().catch(() => '');
   const estimate = await page.getByTestId('timeline-estimate').innerText().catch(() => '');
-  record('5 예산 표기: 예상/총/기록 기준', /총 예산/.test(budgetTotal) && /기록된 지출/.test(budgetTotal) && /예상 지출/.test(estimate), `${estimate} · ${budgetTotal}`);
+  /* v23.44 ③ — 총 예산·기록된 지출은 이제 접힌 상세다(기본은 칩 한 줄). 꺾쇠를 눌러 펼친 뒤 확인한다. */
+  await page.getByTestId('timeline-budget-toggle').click().catch(() => undefined);
+  await page.waitForTimeout(400);
+  const budgetTotal = await page.getByTestId('timeline-budget-total').innerText().catch(() => '');
+  record(
+    '5 예산 표기: 칩(남음/초과) + 펼친 상세(총 예산·기록된 지출) + 예상 지출',
+    /(남음|초과)/.test(budgetChip) && /총 예산/.test(budgetTotal) && /기록된 지출/.test(budgetTotal) && /예상 지출/.test(estimate),
+    `칩 ${budgetChip} · ${estimate} · ${budgetTotal}`,
+  );
+  await page.getByTestId('timeline-budget-toggle').click().catch(() => undefined);
+  await page.waitForTimeout(300);
   const day3 = await page.locator('[data-day="3"]').first().innerText().catch(() => '');
   const day3Box = await page.locator('[data-day="3"]').first().boundingBox().catch(() => null);
   const day3Visible = await page.locator('[data-day="3"]').first().isVisible().catch(() => false);

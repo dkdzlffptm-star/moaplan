@@ -119,6 +119,18 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
             )}
           </p>
         </div>
+        {/*
+         * v23.44 ② — 3,900원의 **기준 줄**. v23.43 에서 '지금은 무료'로 뜻을 모았지만,
+         * 외부 평가는 "무료 범위가 넓어 3,900원의 명분이 약하다"(Gemini, 수익 7.0→6.7)고 반대로 읽었다.
+         * 비교표 머리 바로 위에 '지금 / 출시 후'의 시간 기준을 한 줄로 못박아, 무료와 가격이
+         * 서로 다른 시점의 이야기임을 한 눈에 보이게 한다.
+         */}
+        <div
+          className="border-b border-[#FDE8C8] bg-[#FFFBF2] px-3 py-1.5 text-center text-[10.5px] font-extrabold text-[#8A5A08]"
+          data-testid="pro-free-baseline"
+        >
+          {tr('지금은 전부 무료 · 정식 출시 후 팀 패스 3,900원', 'Everything is free now · ₩3,900 for Team Pass after launch')}
+        </div>
         <div className="grid grid-cols-[1.25fr_1fr_1fr] bg-[#F7F8FA] px-3 py-2 text-[10.5px] font-bold text-ink-soft">
           <span>{tr('혜택', 'Benefit')}</span>
           <span className="text-center">{tr('무료', 'Free')}</span>
@@ -202,7 +214,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
                   </div>
                   <div className="text-right">
                     <div className="text-[15px] font-extrabold text-ink">{tr(opt.price.ko, opt.price.en)}</div>
-                    <div className="text-[10px] text-ink-soft">{tr('정식 출시 후 3,900원', '₩3,900 after launch')}</div>
+                    <div className="text-[10px] text-ink-soft">{tr('정식 출시 후 유료', 'Paid after launch')}</div>
                   </div>
                 </div>
                 <p className="mt-0.5 pl-7 text-[10px] font-medium text-ink-soft">

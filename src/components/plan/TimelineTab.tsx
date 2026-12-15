@@ -21,6 +21,7 @@ import {
   BedDouble,
   Bookmark,
   BookmarkPlus,
+  ChevronDown,
   Coffee,
   Check,
   Compass,
@@ -560,6 +561,13 @@ export function TimelineTab({
   useLang();
   const [local, setLocal] = useState<PlanItem[]>(items);
   const [tbdOnly, setTbdOnly] = useState(false);
+  /**
+   * v23.44 ③ — 예산 상세는 **접이식 1줄**.
+   * 타임라인 위 요약 상자가 두 줄(장소 줄 32px + 예산 줄 32px)이라 첫 항목이 84px 아래에서 시작했고,
+   * 세 회차 연속 외부 평가가 "상단이 빽빽하다"고 지적했다. 총 예산·기록된 지출은 정산 탭과 같은 말이라
+   * 기본은 칩 한 줄로 접고, 꺾쇠를 누를 때만 펼친다(화면당 40px 회수).
+   */
+  const [budgetOpen, setBudgetOpen] = useState(false);
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
@@ -650,6 +658,35 @@ export function TimelineTab({
                 {tr('예상 지출', 'Est.')} {wonCompact(total)}
               </span>
             )}
+            {budget > 0 && (
+              <> 
+                {/* 접이식 꺾쇠 — 보이는 원은 24px, 손가락 영역은 after 로 32px(작은 화면 오터치 방지). */}
+                <button
+                  type="button"
+                  onClick={() => setBudgetOpen((v) => !v)}
+                  aria-expanded={budgetOpen}
+                  aria-label={budgetOpen ? tr('예산 상세 접기', 'Hide budget detail') : tr('예산 상세 보기', 'Show budget detail')}
+                  title={budgetOpen ? tr('예산 상세 접기', 'Hide budget detail') : tr('예산 상세 보기', 'Show budget detail')}
+                  data-testid="timeline-budget-toggle"
+                  className="relative flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-ink-faint after:absolute after:-inset-1 after:content-[''] active:bg-[#F2F4F6]"
+                >
+                  <ChevronDown size={13} className={`transition-transform ${budgetOpen ? 'rotate-180' : ''}`} />
+                </button>
+                <button
+                  type="button"
+                  onClick={onOpenBudget}
+                  className={`inline-flex min-h-[32px] shrink-0 items-center rounded-full px-2 py-0.5 text-[10.5px] font-bold tabular-nums ${
+                    budgetLeft < 0 ? 'bg-[#FFF1F2] text-[#D14343]' : 'bg-brand-50 text-brand'
+                  }`}
+                  data-testid="budget-chip"
+                  aria-label={tr(`총 예산 ${wonCompact(budget)}에서 남은 금액 — 정산 탭으로 이동`, `Left of the ${wonCompact(budget)} budget — open the budget tab`)}
+                >
+                  {budgetLeft < 0
+                    ? tr('{v} 초과', 'over {v}', { v: wonCompact(Math.abs(budgetLeft)) })
+                    : tr('{v} 남음', '{v} left', { v: wonCompact(budgetLeft) })}
+                </button>
+              </>
+            )}
             {onToggleEditing && (
               <button
                 type="button"
@@ -667,26 +704,12 @@ export function TimelineTab({
             )}
           </span>
         </div>
-        {budget > 0 && (
-          <div className="mt-0.5 flex items-baseline justify-between gap-2 text-[10.5px]">
-            <span className="shrink-0 text-ink-soft" data-testid="timeline-budget-total">
-              {tr('총 예산', 'Budget')} {wonCompact(budget)}
-              <span className="ml-1 text-ink-mute">{tr(`· 기록된 지출 ${wonCompact(spent)}`, `· spent ${wonCompact(spent)}`)}</span>
-            </span>
-            <button
-              type="button"
-              onClick={onOpenBudget}
-              className={`inline-flex min-h-[32px] shrink-0 items-center rounded-full px-2 py-0.5 text-[10.5px] font-bold tabular-nums ${
-                budgetLeft < 0 ? 'bg-[#FFF1F2] text-[#D14343]' : 'bg-brand-50 text-brand'
-              }`}
-              data-testid="budget-chip"
-              aria-label={tr(`총 예산 ${wonCompact(budget)}에서 남은 금액 — 정산 탭으로 이동`, `Left of the ${wonCompact(budget)} budget — open the budget tab`)}
-            >
-              {budgetLeft < 0
-                ? tr('{v} 초과', 'over {v}', { v: wonCompact(Math.abs(budgetLeft)) })
-                : tr('{v} 남음', '{v} left', { v: wonCompact(budgetLeft) })}
-            </button>
-          </div>
+        {/* 펼쳤을 때만 — 총 예산과 기록된 지출의 기준을 밝힌다(기본은 칩 한 줄). */}
+        {budget > 0 && budgetOpen && (
+          <p className="mt-1 text-[10.5px] leading-relaxed text-ink-soft" data-testid="timeline-budget-total">
+            <span className="font-semibold text-ink-soft">{tr('총 예산', 'Budget')} {wonCompact(budget)}</span>
+            <span className="ml-1">{tr(`· 기록된 지출 ${wonCompact(spent)}`, `· spent ${wonCompact(spent)}`)}</span>
+          </p>
         )}
       </div>
 

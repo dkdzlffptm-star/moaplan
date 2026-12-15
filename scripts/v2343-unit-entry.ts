@@ -105,12 +105,12 @@ check('⑤ 페이월 CTA 한 뜻 — 지금은 무료, 3,900원은 정식 출시
   ok(!/3,900원으로/.test(head), '헤드라인이 아직 3,900원으로 시작한다');
   const option = pro.split("id: 'team'")[1]?.slice(0, 900) ?? '';
   ok(/price: \{ ko: '무료'/.test(option), `카드 가격이 무료가 아니다: ${option.slice(0, 160)}`);
-  ok(/정식 출시 후 3,900원/.test(pro), '카드에 출시 후 가격 표기 없음');
+  ok(/정식 출시 후 유료/.test(pro), '카드에 출시 후 유료 표기 없음');
   const koMoney = (pro.replace(/\/\*[\s\S]*?\*\//g, '').match(/3,900원/g) ?? []).length;
   ok(koMoney <= 2, `한국어 화면에 3,900원 표기가 너무 많다(${koMoney}회)`);
   ok(/data-testid="pro-beta-note"/.test(pro), 'CTA 위 고지 없음');
   ok(/자동 갱신도 해지도 없어요/.test(pro), '고지가 지금 조건(갱신·해지 없음)을 말하지 않는다');
-  return 'CTA = 베타 무료 체험 30일 켜기 · 카드 = 무료/정식 출시 후 3,900원';
+  return 'CTA = 베타 무료 체험 30일 켜기 · 카드 = 무료/정식 출시 후 유료(금액은 기준 줄 한 곳)';
 });
 
 /* ⑥ */
