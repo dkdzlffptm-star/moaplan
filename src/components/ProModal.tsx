@@ -87,10 +87,16 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
                      '팀 패스' 는 제품 이름이라 줄이 갈라지지 않게 묶는다(v23.32) */
                     tr('이 일정 하나, 지금은 팀\u00A0패스 30일 무료', 'One plan, 30 days of Team Pass free right now'))}
           </h2>
+          {/*
+           * v23.46 ① — v23.45 에서 비교표에 포토북 행을 더하며 카드가 아래로 밀려, 옵션 카드의 파란
+           * 힌트("지금은 이 기기 1대 · 출시 후 일행 10명까지")가 고정 CTA 에 반쯤 가렸다(회귀).
+           * 소개 문단을 한 줄 줄여(4→3줄) 그만큼 위 공간을 돌려준다 — 문장의 두 축('링크 하나로 …
+           * 일행과 함께')은 그대로 두고, 무료 기능 나열만 '기본 기능'으로 묶었다.
+           */}
           <p className="mt-1.5 text-[12.5px] leading-relaxed text-ink-soft" data-testid="pro-positioning">
             {tr(
-              '링크 하나로 일행과 함께 짜는 일정이에요 — 일정·공동편집·지도·수동 N빵은 계속 무료이고, 팀 패스는 AI·영수증 무료 한도를 없애고 정산 리포트·오프라인 팩을 더해요.',
-              'One link, one shared plan for your crew — plans, co-editing, maps and manual splitting stay free; Team Pass lifts the AI and receipt caps and adds reports and the offline pack.',
+              '링크 하나로 일행과 함께 짜는 일정이에요 — 일정·공동편집·지도·N빵 같은 기본 기능은 계속 무료, 팀 패스는 AI·영수증 한도를 없애고 리포트·오프라인 팩을 더해요.',
+              'One link, one shared plan for your crew — plans, co-editing, maps and splitting stay free; Team Pass lifts the AI and receipt caps and adds reports and the offline pack.',
             )}
           </p>
         </div>
@@ -108,17 +114,13 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
           표를 1행만 남기고 잘라 보였고(외부 평가), 카드 혜택 문구와 같은 말이 두 번 나왔다. */}
       <section className="mt-3 overflow-hidden rounded-2xl border border-[#EEF1F5]">
         {/* 무료 한도 기준은 **이 한 곳에서만** 말한다 — 표에는 횟수만 적어 기준이 두 개로 보이던 문제를 없앤다(v23.31). */}
-        <div className="border-b border-[#EEF1F5] bg-white px-3 py-2" data-testid="pro-free-note">
-          <p className="text-[10.5px] leading-relaxed text-ink-soft">
+        <div className="border-b border-[#EEF1F5] bg-white px-3 py-1.5" data-testid="pro-free-note">
+          {/* v23.46 ① — 두 문단(1줄 + 2줄)을 한 문단(2줄)으로 합쳐 19px 이상을 돌려준다.
+              '베타에서는 지금 쓰는 기기에서 세요'라는 기준 문장은 그대로 남긴다(v23.31 계약). */}
+          <p className="text-[10.5px] leading-relaxed text-ink-soft" data-testid="pro-free-basis">
             {tr(
-              '무료로 계속 쓰는 기능은 빼고, 팀 패스에서 달라지는 것만 모았어요.',
-              'Only what Team Pass changes — everything else stays free.',
-            )}
-          </p>
-          <p className="mt-1 text-[10.5px] leading-relaxed text-ink-soft" data-testid="pro-free-basis">
-            {tr(
-              '무료 한도는 AI 코스 계정당 2회 · 영수증 스캔 일정당 3장이고, 베타에서는 지금 쓰는 기기에서 세요(새 기기에서는 다시 시작).',
-              'Free caps: 2 AI courses per account, 3 receipt scans per plan. In the beta they are counted on this device (a new device starts fresh).',
+              '계속 무료인 기능은 뺐어요 — 무료 한도는 AI 계정당 2회 · 영수증 일정당 3장, 베타에서는 지금 쓰는 기기에서 세요.',
+              'Only what Team Pass changes is listed — free caps: 2 AI courses per account, 3 receipt scans per plan, counted on this device in the beta.',
             )}
           </p>
         </div>

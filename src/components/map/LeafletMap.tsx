@@ -82,6 +82,12 @@ export interface LeafletMapProps {
   height?: number;
   className?: string;
   label?: string;
+  /**
+   * 자동 전체보기(fit='markers')의 **위쪽** 여백(px).
+   * 지도 위에 얹는 컨트롤(지도 종류 전환 탭·해외 안내 배지)이 있는 화면은 그만큼 더 준다 —
+   * 40px 로 두면 1번 핀 머리가 스위처 pill 뒤로 들어가 눌리지 않았다(v23.46 ③).
+   */
+  fitPaddingTop?: number;
 }
 
 export function LeafletMap({
@@ -97,6 +103,7 @@ export function LeafletMap({
   fit = 'markers',
   viewResetKey,
   height = 240,
+  fitPaddingTop = 36,
   className = '',
   label,
 }: LeafletMapProps) {
@@ -388,7 +395,7 @@ export function LeafletMap({
         map.fitBounds(bounds, {
           maxZoom: 16,
           animate: false,
-          paddingTopLeft: [28, 36],
+          paddingTopLeft: [28, fitPaddingTop],
           paddingBottomRight: [28, 48],
         });
       } else if (points.length === 1) {

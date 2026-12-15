@@ -37,6 +37,12 @@ export function RouteMap({
 }) {
   useLang();
   const canSwitchMap = googleMapsAvailable() || kakaoMapsAvailable();
+  /**
+   * v23.46 ③ — 지도 위에 얹는 컨트롤(지도 종류 전환 탭 · 해외 안내 배지)이 왼쪽 위를 차지한다.
+   * 자동 전체보기의 위 여백이 40px 이면 1번 핀 머리(점에서 약 30px 위)가 pill 뒤로 들어가
+   * 눌리지 않았다(390×844 실측). 컨트롤이 있는 화면은 위 여백을 74px 로 늘려 핀을 그 아래에 둔다.
+   */
+  const fitTopPadding = canSwitchMap ? 74 : undefined;
   /** 기기에 저장된 지도 선택 — 실제로 그려진 지도(activeMap)와 다르면 폴백 안내를 띄운다. */
   const [storedChoice] = useMapChoice();
   /**
@@ -197,6 +203,7 @@ export function RouteMap({
             height={mapHeight}
             label={trText('Day {n} 이동 동선 지도', 'Day {n} route map', { n: day })}
             fit="markers"
+            fitPaddingTop={fitTopPadding}
             viewResetKey={`day-${day}`}
             draggable={!locked}
             className="rounded-none"

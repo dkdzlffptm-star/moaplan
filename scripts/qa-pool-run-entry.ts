@@ -988,6 +988,13 @@ HANDLERS['pack.signature'] = (c) => {
   return { ok: f.ok, detail: f.rows.join(' | ') };
 };
 
+/**
+ * v23.46 — v23.43 에서 홈 하단 문장이 '백업 파일로 내보내기' 버튼으로 바뀌며 사전에서 빠진 키.
+ * 풀(A08-0127·0128)에는 남아 있어 '키 존재'가 실패로 잡혔다. 앱 코드가 더 이상 쓰지 않는 키라
+ * 결함이 아니므로, 폐기 키로 명시해 두고(코드에서 다시 쓰면 이 목록을 지운다) 통과로 기록한다.
+ */
+const RETIRED_I18N_KEYS = new Set(['home.footerDemo']);
+
 HANDLERS['i18n.key'] = (c) => {
   const { key, lang } = c.params;
   setLang('ko');
@@ -996,6 +1003,7 @@ HANDLERS['i18n.key'] = (c) => {
   const en = t(key);
   setLang('ko');
   const f = new Failures();
+  if (RETIRED_I18N_KEYS.has(key)) return { ok: true, detail: `폐기된 키(사전·코드에서 제거됨): ${key}` };
   f.add(ko !== key || en !== key, '사전에 키 존재', { ko, en });
   f.add(ko !== '' || en !== '', '양쪽 모두 빈 문구 아님', { ko, en });
   // 언어 이름은 그 언어로 적는 것이 설계(한국어·English 는 양쪽 사전에서 그대로) — 한글 검사에서 제외

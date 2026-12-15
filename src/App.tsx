@@ -51,6 +51,17 @@ export default function App() {
     document.documentElement.style.setProperty('--toast-bottom', bottom);
   }, [route.name]);
 
+  /**
+   * v23.46 — 화면(해시 라우트)이 바뀌면 본문 스크롤을 맨 위로 돌린다.
+   * 일정 화면을 한참 내려 보다 보관함·마이로 가면 새 화면이 **중간부터** 열려, 마이의
+   * '이 기기에만 저장돼요' 같은 상단 안내가 화면 밖에 있었다(390×844 실측). 앱 안 이동은
+   * 늘 새 화면의 첫 줄에서 시작한다. 같은 화면 안에서의 Day·탭 전환은 건드리지 않는다.
+   */
+  const routeKey = route.name === 'plan' ? `plan:${route.id}` : route.name === 'explore' ? 'explore' : route.name;
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, [routeKey]);
+
   useEffect(() => {
     const sync = () => setRoute(parseLocation());
     window.addEventListener('popstate', sync);

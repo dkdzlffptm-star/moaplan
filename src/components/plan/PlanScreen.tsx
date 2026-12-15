@@ -255,7 +255,18 @@ export function PlanScreen({
   const clock = useLocalClock(30_000);
   const planTz = planTimezone(plan);
   const planToday = plan ? localTodayISO(planTz, clock) : '';
-  const [subTab, setSubTab] = useState<SubTab>('timeline');
+  const [subTab, setSubTabRaw] = useState<SubTab>('timeline');
+  /**
+   * 탭을 바꿀 때 본문 스크롤을 맨 위로 되돌린다(v23.46 ②).
+   * 타임라인을 한참 내려 보다 정산 탭을 누르면 예전 스크롤이 그대로 남아, 맨 위의
+   * '이번 여행 0원' 카드가 화면 위로 잘려 보였다(390×844 실측). 새 탭은 늘 첫 줄부터 읽는다.
+   * Day 탭 줄·헤더는 sticky 라 위치가 그대로다.
+   */
+  const setSubTab = (next: SubTab) => {
+    if (next === subTab) return;
+    setSubTabRaw(next);
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  };
   /** Day 탭 줄이 가로로 넘칠 때 오른쪽에 "더 있음" 페이드를 보여 주기 위한 상태 */
   const dayStripRef = useRef<HTMLDivElement | null>(null);
   const [dayStripHint, setDayStripHint] = useState(false);

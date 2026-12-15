@@ -193,7 +193,8 @@ function main() {
     ok(/free: \{ ko: '2회', en: '2' \}/.test(src), '표의 AI 무료 칸이 횟수만 적지 않음');
     ok(/free: \{ ko: '3장', en: '3' \}/.test(src), '표의 영수증 무료 칸이 횟수만 적지 않음');
     ok(!src.includes("free: { ko: '계정당 2회'"), '표에 기준이 또 적혀 있음');
-    ok(src.includes('무료 한도는 AI 코스 계정당 2회 · 영수증 스캔 일정당 3장'), '기준 문장 없음');
+    /* v23.46 ①: 페이월 힌트가 CTA에 가리던 회귀를 고치며 같은 기준 문장을 한 줄로 줄였다(뜻·숫자 그대로). */
+    ok(src.includes('무료 한도는 AI 계정당 2회 · 영수증 일정당 3장'), '기준 문장 없음');
     ok((src.match(/계정당 2회/g) ?? []).length === 1, `'계정당 2회' ${(src.match(/계정당 2회/g) ?? []).length}곳 — 기준이 흩어짐`);
     // 8줄 결제 조건은 접힌 아코디언으로, 지금 알아야 할 한 줄만 펼쳐 둔다
     ok(src.includes('<details className="group mt-1.5'), '아코디언 없음');

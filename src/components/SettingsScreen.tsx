@@ -418,13 +418,12 @@ export function SettingsScreen({
                 </button>
               ) : (
                 <p
-                  className="flex flex-1 items-center rounded-xl bg-white px-2.5 py-2 text-[11px] font-semibold leading-snug text-[#7A5A12] ring-1 ring-[#F3D9A4]"
+                  className="flex flex-1 items-center px-0.5 text-[10.5px] font-semibold leading-snug text-[#7A5A12]"
                   data-testid="guest-link-demo-note"
                 >
-                  {tr(
-                    '지금은 둘러보기(데모)라 계정 연결이 꺼져 있어요. 앱(라이브)에서는 Google로 이어 쓸 수 있어요.',
-                    'In the guest demo, linking is off. The live app can keep this plan with Google.',
-                  )}
+                  {/* v23.46 — 흰 상자에 두 줄로 들어가며 바로 위 본문('Google로 연결하면 이어지고…')과 같은 말을
+                      되풀이했다. 데모에서만 다른 사실(연결이 꺼져 있다)만 한 줄로 남긴다. */}
+                  {tr('데모에서는 계정 연결이 꺼져 있어요', 'Linking is off in this demo')}
                 </p>
               )}
               <button
