@@ -211,6 +211,8 @@ for (const [code, rows] of Object.entries(pool)) {
 
 mkdirSync(path.dirname(OUT), { recursive: true });
 writeFileSync(OUT, JSON.stringify({ generated_at: new Date().toISOString(), size: ids.length, excluded: excluded.size, excludeFiles: EXCLUDE_FILES, perAxis, ids, summary }, null, 1));
-writeFileSync(path.join(path.dirname(OUT), 'round2-ids.txt'), ids.join(','));
+/* 결과 옆에 같은 이름의 .txt 를 쓴다 — 예전에는 늘 'round2-ids.txt' 로 써서, 다른 --out 으로 돌리면
+   정본 표본 목록(round2-ids.txt)을 덮어썼다(2026-12-15 회차에 두 번 발생·백업으로 복원). */
+writeFileSync(path.join(path.dirname(OUT), `${path.basename(OUT).replace(/\.json$/, '')}.txt`), ids.join(','));
 summary.forEach((s) => console.log(`${s.axis} 풀 ${s.pool} → ${s.selected} (경계 ${s.boundary}) ${JSON.stringify(s.byFamily)}`));
 console.log(`합계 ${ids.length}건 → ${OUT}`);
