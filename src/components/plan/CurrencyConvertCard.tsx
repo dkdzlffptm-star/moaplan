@@ -1,6 +1,6 @@
 import { ArrowRight } from 'lucide-react';
 import { won } from '../../lib/format';
-import { ratePairLabel } from '../../lib/exchangeRates';
+import { getRateInfo, rateDateLabel, ratePairLabel } from '../../lib/exchangeRates';
 import { useTranslate } from '../../lib/i18n';
 
 /**
@@ -31,6 +31,15 @@ export function CurrencyConvertCard({
   sourceNote?: string;
 }) {
   const tr = useTranslate();
+  const info = getRateInfo(currency);
+  const sameAsNow = Math.abs(info.rate - rate) < 0.005;
+  const basisNote = sourceNote || !sameAsNow
+    ? ''
+    : info.source === 'live'
+      ? tr(`${rateDateLabel(info.asOf)} 기준`, `as of ${info.asOf ?? 'today'}`)
+      : info.source === 'manual'
+        ? tr('직접 입력', 'custom')
+        : tr('기준 환율', 'baseline');
   return (
     <div className={`rounded-2xl border-2 border-brand-300 bg-brand-50 px-3.5 py-3 ${className}`} data-testid={testId}>
       <p className="flex items-center gap-1.5 text-[11px] font-extrabold text-brand">
@@ -52,9 +61,15 @@ export function CurrencyConvertCard({
           </span>
         )}
       </p>
-      <p className="mt-0.5 text-[10.5px] font-semibold text-ink-mute">
+      <p className="mt-0.5 text-[10.5px] font-semibold text-ink-mute" data-testid={`${testId}-basis`}>
         {/* 1단위가 20원 미만인 통화는 100단위 표기(칩과 같게) — 1단위 반올림은 큰 금액에서 오차가 커진다(v23.31). */}
         {sourceNote ?? tr(ratePairLabel(currency, rate), ratePairLabel(currency, rate, true))}
+        {/*
+         * v23.42 ⑤ — 환율의 **근거·시점**을 금액 카드에도 적는다(외부 평가: '환율·날씨 기준 시각' 지적).
+         * 화면에 찍힌 환율과 지금 참고 환율이 같을 때만 기준을 밝힌다 — 다르면(일정에 저장된 환율·직접 입력)
+         * 엉뚝한 날짜를 붙이지 않는다.
+         */}
+        {basisNote && <span className="text-ink-mute"> · {basisNote}</span>}
       </p>
     </div>
   );

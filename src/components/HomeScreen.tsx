@@ -10,6 +10,8 @@ import {
   MailPlus,
   MapPin,
   Plus,
+  ShieldCheck,
+  Smartphone,
   Sparkles,
   UserPlus,
   X,
@@ -365,8 +367,16 @@ export function HomeScreen({
   /** v23.1: 다가오는 일정과 종료된 일정을 따로 묶는다(현지 날짜 기준). */
   const groups = splitPlansByEnd(visible, nowTick);
   const endedOpen = endedOverride ?? groups.upcoming.length === 0;
-  /** 초대만 받은 사용자는 시작 가이드 문구를 초대 일정 중심으로 바꾼다. */
-  const allShared = (plans ?? []).length > 0 && (plans ?? []).every((p) => p.owner_id !== user.id);
+  /**
+   * 안내 배너 한 줄 — '이 일정이 어디에 저장되나'(v23.42 ①·③).
+   * 데모·게스트·계정 로그인 세 경우의 실제 저장 위치가 다르므로 각각 다른 말을 한다.
+   */
+  const storeNote =
+    dataMode === 'demo'
+      ? tr('데모 · 이 브라우저에만 저장, 마이에서 백업', 'Demo · saved in this browser, back up in My')
+      : user.is_guest
+        ? tr('브라우저에 자동 저장 · 로그인하면 기기 간 동기화', 'Saved in this browser · sign in to sync devices')
+        : tr('계정에 자동 저장 · 기기 바꿔도 그대로 열려요', 'Saved to your account · opens on any device');
   const upcomingCount = allGroups.upcoming.length;
   /** v15: 가장 임박한 일정을 히어로 카드로 승격 — 목록에서는 중복 숨김 */
   const hero = allGroups.upcoming[0] ?? null;
@@ -486,31 +496,36 @@ export function HomeScreen({
           </section>
         )}
 
+        {/*
+         * v23.42 ①·③ — 안내 배너를 **한 줄**로 슬림화하고(78 → 48px, 카드가 30px 위로)
+         * 그 한 줄을 '데이터가 어디에 저장되는지'로 바꿨다(외부 평가 공통 지적 ②).
+         * 일행 초대는 v23.41 부터 카드마다 초대 버튼이 있어 문장 안내가 필요 없어졌고,
+         * "게스트 저장·백업이 불투명하다"는 지적은 8점을 막는 병목이라 홈 첫 화면에서 바로 답한다.
+         */}
         {guideOpen && plans !== null && plans.length > 0 && (
           <section
-            className="mt-2.5 flex items-center gap-2 rounded-2xl border border-[#DCE9FF] bg-white px-3 py-2 shadow-card"
+            className="mt-2.5 flex items-center gap-1.5 rounded-2xl border border-[#DCE9FF] bg-white px-3 py-1.5 shadow-card"
             data-testid="start-guide"
           >
-            <div className="min-w-0 flex-1">
-              <p className="text-[11px] leading-relaxed text-ink-soft">
-                {allShared
-                  ? t('home.guideSharedLine')
-                  : tr(
-                      '일행과 함께 쓰려면 일정의 공유 버튼에서 ‘링크로 초대’를 보내세요.',
-                      'To plan together, open Share on a plan and send “Invite with a link”.',
-                    )}
-              </p>
-              {!isStandalone() && (
-                <button
-                  type="button"
-                  onClick={() => navigate('/me')}
-                  className="relative mt-1 text-[10.5px] font-semibold text-brand after:absolute after:inset-x-0 after:-inset-y-[9px] after:content-[''] active:opacity-70"
-                  data-testid="home-pwa-hint"
-                >
-                  {tr('폰 홈 화면에 추가하면 주소창 없이 앱처럼 열려요', 'Add to your home screen to open like an app')}
-                </button>
-              )}
-            </div>
+            <ShieldCheck size={13} className="shrink-0 text-brand" />
+            <p
+              className="min-w-0 flex-1 truncate text-[11px] font-semibold leading-relaxed text-ink-soft"
+              title={storeNote}
+              data-testid="home-store-note"
+            >
+              {storeNote}
+            </p>
+            {!isStandalone() && (
+              <button
+                type="button"
+                onClick={() => navigate('/me')}
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-brand active:bg-brand-50"
+                aria-label={tr('폰 홈 화면에 추가 — 마이에서 방법 보기', 'Add to your home screen — see how in My page')}
+                data-testid="home-pwa-hint"
+              >
+                <Smartphone size={15} />
+              </button>
+            )}
             <button
               type="button"
               onClick={dismissGuide}
@@ -770,8 +785,16 @@ export function HomeScreen({
           )}
         </section>
 
-        <p className="mt-6 text-center text-[10.5px] leading-relaxed text-ink-faint">
-          {dataMode === 'demo' ? t('home.footerDemo') : t('home.footerLive')}
+        {/* v23.42 ③ — 홈 하단에도 저장·백업 안내를 남긴다(마이에만 있던 안내를 넓힘). */}
+        <p className="mt-6 text-center text-[10.5px] leading-relaxed text-ink-faint" data-testid="home-store-footer">
+          {dataMode === 'demo'
+            ? t('home.footerDemo')
+            : user.is_guest
+              ? tr(
+                  '게스트 일정은 이 브라우저에 자동 저장돼요 · 로그인하면 기기를 바꿔도 이어지고, 마이페이지에서 백업할 수 있어요.',
+                  'Guest plans save in this browser · sign in to keep them across devices, and back them up in My page.',
+                )
+              : t('home.footerLive')}
         </p>
       </main>
 

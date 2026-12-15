@@ -132,7 +132,12 @@ export function LeafletMap({
    * 16px 간격으로 포게져 번호가 가려진다(v23.39 실측: Day 1 핀 5·6). 전체보기·확대가 끝난 뒤
    * 핀 중심이 32px 보다 가까운 것을 환형으로 떨어뜨리고, 확대가 바뀌면 다시 계산한다.
    */
-  const SPREAD_MIN_GAP_PX = 32;
+  /**
+   * v23.42 ④ — 터치 상자가 36px 이므로 **중심 간격도 36px 이상**이어야 상자끼리 겹치지 않는다.
+   * v23.41 실측에서 최소 간격 29.8~32.4px 로 이웃 핀 상자가 3.6px 겹쳤다(오터치 위험).
+   * 38px(36 + 여유 2)로 두면 오프셋 정수 반올림(-1px)을 감안해도 겹침이 0 이 된다.
+   */
+  const SPREAD_MIN_GAP_PX = 38;
   interface PinEntry {
     marker: L.Marker;
     data: MapMarker;
@@ -166,7 +171,15 @@ export function LeafletMap({
     const entries = pinEntriesRef.current;
     if (!map || entries.length === 0) return;
     const zoomNow = map.getZoom();
-    const base = entries.map((entry) => map.project(L.latLng(entry.data.lat, entry.data.lng), zoomNow));
+    /*
+     * v23.42 ④ — **12m 원형 흔들기(base)까지 더한 위치**로 계산한다.
+     * 예전에는 지도 좌표만(base 없이) 넣어 간격을 풀었기 때문에, 같은 건물에 겹친 핀이
+     * 원형 오프셋을 받은 뒤 최종 화면에서 다시 32px 로 좁아지는 경우가 있었다(실측: 성수동 3·6번 32.1px).
+     */
+    const base = entries.map((entry) => {
+      const p = map.project(L.latLng(entry.data.lat, entry.data.lng), zoomNow);
+      return { x: p.x + (entry.base?.[0] ?? 0), y: p.y + (entry.base?.[1] ?? 0) };
+    });
     /* 12m 규칙으로 잡히지 않는 화면 픽셀 겹침은 `lib/pinSpread` 가 계산한다(단위 검사와 같은 함수). */
     const shifts = spreadScreenOverlaps(base.map((p) => ({ x: p.x, y: p.y })), SPREAD_MIN_GAP_PX);
     entries.forEach((entry, idx) => {

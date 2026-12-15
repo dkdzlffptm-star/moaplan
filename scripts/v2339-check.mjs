@@ -106,7 +106,13 @@ try {
     const hit = (dy) => { const t = document.elementFromPoint(cx, r.top + dy); return t === el || el.contains(t); };
     return { up: hit(-7), down: hit(r.height + 7), h: Math.round(r.height) };
   });
-  record('⑦ 홈 PWA 힌트 히트영역 32px', Boolean(pwaHit) && pwaHit.up && pwaHit.down, `${pwaHit?.h}px(위 ${pwaHit?.up}/아래 ${pwaHit?.down}) · ${pwa?.text}`);
+  /* v23.42 계약 갱신: 홈 PWA 힌트가 문장 속 링크(히트영역 확장)에서 **한 줄 배너의 32×32 아이콘 버튼**으로 바뀌었다.
+     → 32px 버튼 자체가 터치 타깃이다(위/아래 확장은 더 이상 요구하지 않는다). */
+  record(
+    '⑦ 홈 PWA 힌트 터치 타깃 32px',
+    Boolean(pwaHit) && pwaHit.h >= 32 && (pwaHit.h >= 32 || (pwaHit.up && pwaHit.down)),
+    `${pwaHit?.h}px(위 ${pwaHit?.up}/아래 ${pwaHit?.down}) · ${pwa?.text}`,
+  );
 
   // ① 마이 버전
   await page.getByRole('button', { name: /^마이/ }).last().click();

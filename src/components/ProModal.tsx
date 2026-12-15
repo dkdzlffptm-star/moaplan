@@ -69,7 +69,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
             <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#3186FF] to-[#7B61FF] px-2.5 py-1 text-[11px] font-extrabold tracking-wide text-white">
               <Crown size={12} /> MOAPLAN TEAM PASS
             </span>
-            <span className="rounded-full bg-[#FFF3D6] px-2 py-1 text-[10px] font-bold text-[#B3760A]">
+            <span className="rounded-full bg-[#FFF3D6] px-2 py-1 text-[10px] font-bold text-[#8A5A08]">
               {tr('베타 · 결제 없이 체험', 'Beta · try without paying')}
             </span>
           </div>
@@ -118,7 +118,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
         <div className="grid grid-cols-[1.25fr_1fr_1fr] bg-[#F7F8FA] px-3 py-2 text-[10.5px] font-bold text-ink-soft">
           <span>{tr('혜택', 'Benefit')}</span>
           <span className="text-center">{tr('무료', 'Free')}</span>
-          <span className="text-center text-brand">{tr('팀 패스', 'Team Pass')}</span>
+          <span className="text-center text-brand-700">{tr('팀 패스', 'Team Pass')}</span>
         </div>
         {COMPARE.map((row, idx) => (
           <div
@@ -204,7 +204,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
                 <p className="mt-0.5 pl-7 text-[10px] font-medium text-ink-soft">
                   {tr(opt.period.ko, opt.period.en)} · {tr(opt.renew.ko, opt.renew.en)}
                 </p>
-                {opt.hint && <p className="mt-1 pl-7 text-[11.5px] font-medium text-brand-600">{tr(opt.hint.ko, opt.hint.en)}</p>}
+                {opt.hint && <p className="mt-1 pl-7 text-[11.5px] font-medium text-brand-700">{tr(opt.hint.ko, opt.hint.en)}</p>}
                 {/* v23.37: 바로 위 비교표가 같은 네 가지를 이미 적고 있었다 — 카드에서 되풀이하지 않는다
                     (외부 평가: '혜택 4줄·비교표·아코디언·CTA 로 정보가 많다', CTA 가 카드 끝을 잘라 보임). */}
               </button>

@@ -275,8 +275,10 @@ body.modal-open {
 
 .mp-leaflet .leaflet-control-attribution {
   background: rgba(255, 255, 255, 0.82);
-  font-size: 8.5px;
-  padding: 1px 5px;
+  /* v23.42 ④ — 8.5px/14px 높이는 손가락으로 누르기 어렵고 바로 위 +/− 와 붙어 있었다. */
+  font-size: 9px;
+  line-height: 12px;
+  padding: 2px 6px;
   border-radius: 8px 0 0 0;
 }
 
@@ -287,6 +289,8 @@ body.modal-open {
 .mp-leaflet .leaflet-bar {
   border: 0;
   box-shadow: 0 2px 8px rgba(17, 24, 39, 0.16);
+  /* v23.42 ④ — 저작권 표기와 10px 로 붙어 오터치가 났다. 버튼 묶음을 위로 더 띄운다(실측 18px 이상). */
+  margin-bottom: 18px;
 }
 
 .mp-leaflet .leaflet-bar a {

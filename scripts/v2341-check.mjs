@@ -1,6 +1,6 @@
 /**
  * v23.41 화면 검증 (데모, 390×844)
- *   ① 마이 버전 표기 0.8.41 (v23.41)
+ *   ① 마이 버전 표기(0.8.x / v23.x — package.json 과 같은 값)
  *   ② 일정 상단 — 약속 라이브 카드 160px 이하 · 타임라인 첫 항목이 첫 화면 위쪽 절반(y ≤ 480)
  *      · 내 상태 칩이 멤버 줄(live-guests) 안에 있다
  *   ③ 지도 번호 핀 — 보이는 원 30px · 터치 상자 36px · 흰 번호 대비 4.5:1 이상 · 번호 간격 26px 이상
@@ -12,10 +12,12 @@
  */
 import { preview } from 'vite';
 import { chromium } from 'playwright';
-import { mkdirSync, writeFileSync, existsSync } from 'node:fs';
+import { mkdirSync, writeFileSync, existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
 const ROOT = process.cwd();
+/** 회귀 검사는 회차마다 버전이 올라간다 — package.json 값을 읽어 '표기 모양 + 현재 버전 일치'로 본다(v23.42). */
+const pkgVersion = JSON.parse(readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version;
 const OUT = path.join(ROOT, 'qa-results', 'v2341');
 mkdirSync(OUT, { recursive: true });
 {
@@ -180,7 +182,7 @@ try {
     if (await adv.count()) { await adv.click().catch(() => undefined); await p.waitForTimeout(500); }
     const meText = await p.evaluate(() => document.body.innerText);
     const ver = (meText.match(/0\.8\.\d+ \(v23\.\d+\)/) ?? [])[0] ?? null;
-    record('① 마이 버전 표기 0.8.41 (v23.41)', ver === '0.8.41 (v23.41)', String(ver));
+    record('① 마이 버전 표기가 package.json 과 같다', ver === `${pkgVersion} (v23.${pkgVersion.split('.')[2]})`, String(ver));
     await shot(p, 'c05-mypage');
 
     record('⑥ pageerror 0', errors.length === 0, errors.length ? errors.slice(0, 3).join(' | ') : '0건');

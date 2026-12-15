@@ -25,6 +25,7 @@ import {
   Plus,
   Search,
   Share2,
+  ShieldCheck,
   Sparkles,
   Ticket,
   Trash2,
@@ -2797,6 +2798,40 @@ export function PlanScreen({
               </button>
             </div>
           )}
+          {/*
+           * v23.42 ② — 가장 많이 쓰는 '링크로 초대(카톡)'를 **첫 블록**으로 올렸다.
+           * 웹에서는 링크 초대가 대부분인데 닉네임 검색창이 맨 위를 차지해 한 단계 아래에 있었다(외부 평가).
+           * 경고(데모·링크 꺼짐)는 그대로 맨 위에 둔다 — 먼저 읽어야 하는 안내다.
+           */}
+          <div className="rounded-2xl border border-brand-100 bg-brand-50/40 p-3" data-testid="share-link-panel">
+            <p className="text-[12.5px] font-extrabold text-ink">{tr('링크로 초대', 'Invite with a link')}</p>
+            <p className="mt-0.5 text-[10.5px] leading-relaxed text-ink-mute">
+              {tr(
+                '이름을 미리 적지 않아도 돼요. 링크로 열면 일정을 바로 볼 수 있고, 함께 장소를 추가하려면 받은 사람이 자기 닉네임으로 참여하면 돼요.',
+                'No name to fill in — the link shows the plan as-is, and whoever wants to add places joins with the nickname they set themselves.',
+              )}
+            </p>
+            <button
+              type="button"
+              onClick={() => void nativeShare()}
+              disabled={!plan.is_public}
+              className="mt-2 flex w-full items-center justify-center gap-1 rounded-xl bg-brand py-2.5 text-[11.5px] font-bold text-white disabled:cursor-not-allowed disabled:bg-[#C7CDD4]"
+              data-testid="share-native"
+            >
+              <Share2 size={12} /> {tr('카톡·문자로 링크 보내기', 'Send the link (KakaoTalk · SMS)')}
+            </button>
+            {/* v23.42 ③ — 저장·백업 신뢰를 공유 시트에도 한 줄(마이에만 있던 안내를 넓힘) */}
+            <p className="mt-1.5 flex items-start gap-1 text-[10px] leading-relaxed text-ink-mute" data-testid="share-store-note">
+              <ShieldCheck size={11} className="mt-[1px] shrink-0 text-brand" />
+              <span className="min-w-0 flex-1">
+                {tr(
+                  '일정은 자동 저장돼요 · 로그인하면 기기를 바꿔도 이어지고, 마이페이지에서 백업할 수 있어요.',
+                  'The plan saves automatically · sign in to keep it across devices, and back it up in My page.',
+                )}
+              </span>
+            </p>
+          </div>
+
           <div className="rounded-2xl border border-[#DCE9FF] bg-white p-3" data-testid="share-handle-invite">
             <p className="flex items-center gap-1 text-[12.5px] font-extrabold text-ink">
               <AtSign size={13} className="text-brand" /> {tr('닉네임·아이디로 바로 초대', 'Invite by nickname or handle')}
@@ -2936,25 +2971,6 @@ export function PlanScreen({
             )}
           </div>
 
-          <div className="rounded-2xl border border-brand-100 bg-brand-50/40 p-3" data-testid="share-link-panel">
-            <p className="text-[12.5px] font-extrabold text-ink">{tr('링크로 초대', 'Invite with a link')}</p>
-            <p className="mt-0.5 text-[10.5px] leading-relaxed text-ink-mute">
-              {tr(
-                '이름을 미리 적지 않아도 돼요. 링크로 열면 일정을 바로 볼 수 있고, 함께 장소를 추가하려면 받은 사람이 자기 닉네임으로 참여하면 돼요.',
-                'No name to fill in — the link shows the plan as-is, and whoever wants to add places joins with the nickname they set themselves.',
-              )}
-            </p>
-            <button
-              type="button"
-              onClick={() => void nativeShare()}
-              disabled={!plan.is_public}
-              className="mt-2 flex w-full items-center justify-center gap-1 rounded-xl bg-brand py-2.5 text-[11.5px] font-bold text-white disabled:cursor-not-allowed disabled:bg-[#C7CDD4]"
-              data-testid="share-native"
-            >
-              <Share2 size={12} /> {tr('카톡·문자로 링크 보내기', 'Send the link (KakaoTalk · SMS)')}
-            </button>
-          </div>
-
           <div className="flex items-center gap-2 rounded-xl bg-[#F7F8FA] p-2 pl-3">
             <Globe2 size={15} className="shrink-0 text-brand" />
             <span className="min-w-0 flex-1 truncate text-[12px] text-ink-soft" data-testid="share-link-text" title={shareLink || shareUrl(plan.share_slug)}>
@@ -2990,7 +3006,7 @@ export function PlanScreen({
               )}
             </p>
             <pre
-              className="mt-2 max-h-[168px] overflow-auto whitespace-pre-wrap break-words rounded-xl bg-[#F7F8FA] p-2.5 text-[11.5px] leading-relaxed text-ink-soft"
+              className="mt-2 max-h-[180px] overflow-auto whitespace-pre-wrap break-words rounded-xl bg-[#F7F8FA] p-2.5 text-[12.5px] leading-relaxed text-ink-soft"
               data-testid="summary-preview"
             >
               {summaryText}
