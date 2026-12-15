@@ -178,9 +178,10 @@ export function LeafletMap({
         L.divIcon({
           className: 'mp-pin-wrap',
           html: pinHtml(entry.data),
-          iconSize: [30, 30],
-          iconAnchor: [15 - dx, 15 - dy],
-          popupAnchor: [-dx, -16 - dy],
+          /* 상자 36px(터치) · 원 30px(보임) — 앵커는 상자 중심(v23.41) */
+          iconSize: [36, 36],
+          iconAnchor: [18 - dx, 18 - dy],
+          popupAnchor: [-dx, -18 - dy],
         }),
       );
     });
@@ -332,9 +333,10 @@ export function LeafletMap({
       const icon = L.divIcon({
         className: 'mp-pin-wrap',
         html: pinHtml(marker),
-        iconSize: [30, 30],
-        iconAnchor: [15 - dx, 15 - dy],
-        popupAnchor: [-dx, -16 - dy],
+        /* 상자 36px(터치) · 원 30px(보임) — 앵커는 상자 중심(v23.41) */
+        iconSize: [36, 36],
+        iconAnchor: [18 - dx, 18 - dy],
+        popupAnchor: [-dx, -18 - dy],
       });
       const m = L.marker([marker.lat, marker.lng], { icon, title: marker.title ?? marker.label });
       pinEntriesRef.current.push({ marker: m, data: marker, base: marker.offset ?? [0, 0], applied: marker.offset ? [0, 0] : null });

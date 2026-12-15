@@ -105,7 +105,8 @@ try {
     if (await adv.count()) { await adv.click().catch(() => undefined); await p.waitForTimeout(500); }
     const meText = await p.evaluate(() => document.body.innerText);
     const ver = (meText.match(/0\.8\.\d+ \(v23\.\d+\)/) ?? [])[0] ?? null;
-    record('① 마이 버전 표기 0.8.40 (v23.40)', ver === '0.8.40 (v23.40)', String(ver));
+    /* v23.41: 버전업마다 깨지지 않게 '표기 모양(0.8.x (v23.x))'만 본다 — 세 곳 일치는 v2341 단위 ①이 본다. */
+    record('① 마이 버전 표기 모양 (0.8.x (v23.x))', Boolean(ver) && /^0\.8\.\d+ \(v23\.\d+\)$/.test(ver), String(ver));
 
     /* ④ 데모 배너 */
     const banner = await p.evaluate(() => {

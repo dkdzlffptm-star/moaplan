@@ -68,6 +68,30 @@ const hitTest = (sel) => page.evaluate((s) => {
 let token = null;
 try {
   await page.goto(`${BASE}/`, { waitUntil: 'networkidle' });
+  /* v23.40 ① 첫 진입 토스트 vs FAB — 토스트가 **보이는 동안** 잰다(홈이 뜨기를 기다리면 이미 사라진 뒤다) */
+  {
+    const enterBtn = page.getByRole('button', { name: /둘러보기|게스트로 시작|체험/ }).first();
+    if (await enterBtn.count()) await enterBtn.click().catch(() => undefined);
+    let best = null;
+    for (let i = 0; i < 26; i += 1) {
+      const m = await page.evaluate(() => {
+        const t = document.querySelector('[role="status"]');
+        const f = document.querySelector('[data-testid="home-new-plan"]');
+        if (!t || !f) return null;
+        const a = t.getBoundingClientRect();
+        const b = f.getBoundingClientRect();
+        if (a.height < 4) return null;
+        const w = Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left));
+        const h = Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
+        return { area: Math.round(w * h), toastBottom: Math.round(window.innerHeight - a.bottom), fabTop: Math.round(window.innerHeight - b.top), text: (t.textContent ?? '').trim().slice(0, 40) };
+      }).catch(() => null);
+      if (m && (!best || m.area > best.area)) best = m;
+      if (await page.getByTestId('profile-save').count()) await page.getByTestId('profile-save').click().catch(() => undefined);
+      await page.waitForTimeout(240);
+    }
+    if (best) rec('① 첫 진입 토스트가 FAB 를 가리지 않는다', best.area === 0, best);
+    else skipped.push({ step: '① 토스트·FAB 겹침', reason: '토스트와 FAB 이 동시에 보인 프레임이 없음' });
+  }
   for (let i = 0; i < 14; i += 1) {
     const enter = page.getByRole('button', { name: /둘러보기|게스트로 시작|체험/ }).first();
     if (await enter.count()) { await enter.click().catch(() => undefined); await page.waitForTimeout(1600); }
@@ -76,21 +100,6 @@ try {
     await page.waitForTimeout(800);
   }
   await page.getByTestId('home-new-plan').waitFor({ timeout: 25000 });
-  /* v23.40 ② 첫 진입 토스트 vs FAB — 토스트가 떠 있는 동안 겹치지 않아야 한다 */
-  {
-    const overlapNow = await page.evaluate(() => {
-      const t = document.querySelector('[role="status"]');
-      const f = document.querySelector('[data-testid="home-new-plan"]');
-      if (!t || !f) return null;
-      const a = t.getBoundingClientRect();
-      const b = f.getBoundingClientRect();
-      const w = Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left));
-      const h = Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
-      return { w: Math.round(w), h: Math.round(h), area: Math.round(w * h), toast: (t.textContent ?? '').trim().slice(0, 40) };
-    });
-    if (overlapNow) rec('① 첫 진입 토스트가 FAB 를 가리지 않는다', overlapNow.area === 0, overlapNow);
-    else skipped.push({ step: '① 토스트·FAB 겹침', reason: '토스트가 이미 사라진 뒤(측정 시점)' });
-  }
   // 화면이 '정착'한 뒤에 찍는다 — 스켈레톤(로딩)이나 둘러보기 토스트가 남은 화면은 평가에 오해를 준다.
   await page.waitForFunction(
     () => Boolean(document.querySelector('[data-testid="home-empty"]')) || document.body.innerText.includes('항목'),

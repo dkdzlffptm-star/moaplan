@@ -95,7 +95,7 @@ export function LiveBar({
 
   return (
     <div className="rounded-2xl border border-rose-100 bg-white p-3 shadow-card" aria-label={t('live.title')}>
-      <div className="mb-2 flex items-center justify-between gap-2">
+      <div className="mb-1.5 flex items-center justify-between gap-2">
         <span className="flex min-w-0 items-center gap-1 text-[12px] font-extrabold text-rose-600">
           <span className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-rose-500" />
           <span className="truncate">{t('live.title')}</span>
@@ -103,7 +103,11 @@ export function LiveBar({
         {headerButtons}
       </div>
 
-      {/* 내 상태 — 항상 로그인한 본인 */}
+      {/*
+       * 내 상태 — 단체(7명+) 화면에서만 따로 한 줄을 쓴다. 1~6명 화면은 아래 멤버 칩 줄에
+       * 같은 모양의 칩으로 함께 놓여 세로 한 줄을 덜 쓴다(v23.41).
+       */}
+      {isGroup && (
       <div className="flex flex-wrap items-center gap-1.5">
         <span className="inline-flex items-center gap-1 text-[10.5px] font-extrabold text-ink-soft">
           <UserRound size={11} className="text-rose-500" /> {tr('내 상태', 'My status')}
@@ -123,6 +127,7 @@ export function LiveBar({
           <span className="text-[11px] text-ink-faint">{tr('일정을 저장하면 내 상태가 표시돼요.', 'Your status appears once the plan is saved.')}</span>
         )}
       </div>
+      )}
 
       {/* 단체(7명+) — 요약 카운터 · 필터 · 명단 */}
       {isGroup ? (
@@ -270,62 +275,73 @@ export function LiveBar({
           </p>
         </div>
       ) : (
-        <div className="mt-2 rounded-xl bg-[#FAFBFC] p-2" data-testid="live-guests">
-          <p className="mb-1.5 flex items-center justify-between gap-1 text-[10.5px] font-bold text-ink-soft">
-            <span className="flex items-center gap-1">
+        <div className="mt-1.5 rounded-xl bg-[#FAFBFC] p-2" data-testid="live-guests">
+          {/*
+           * v23.41 — 390×844 에서는 '내 상태' 줄 + 멤버 상자 머리말 + 상태 전이 안내가 세 줄을
+           * 차지해 일정 카드가 화면 아래로 밀렸다(약속 라이브 카드 197px). 내 상태와 멤버 칩을
+           * 한 줄에 모아 두고(같은 모양의 칩), 중복된 안내 문장은 상자 aria-label 로 옮겼다.
+           */}
+          <div
+            className="flex flex-wrap items-center gap-1.5"
+            aria-label={tr(
+              `함께하는 멤버 ${others.length + (self ? 1 : 0)}명 · 칩을 탭하면 상태가 바뀝니다`,
+              `${others.length + (self ? 1 : 0)} with you · tap a chip to change status`,
+            )}
+          >
+            <span className="inline-flex shrink-0 items-center gap-1 text-[10.5px] font-extrabold text-ink-soft">
               <Share2 size={10} className="text-brand" />
-              {others.length > 0
-                ? tr(`함께하는 멤버 ${others.length}명 · 실시간 반영`, `${others.length} with you · live`)
-                : tr('함께하는 멤버', 'People with you')}
+              {others.length > 0 ? tr(`함께 ${others.length}명`, `${others.length} with you`) : tr('함께하는 멤버', 'People with you')}
             </span>
-            {others.length > 0 && (
-              <span className="shrink-0 text-[9.5px] font-semibold text-ink-faint">{tr('탭해 상태 변경', 'Tap to change')}</span>
+            {self ? (
+              <button
+                type="button"
+                onClick={onCycleSelf}
+                className={`inline-flex min-h-[32px] items-center rounded-full border px-2.5 py-1 text-[11.5px] font-bold ${toneOf(self.status)}`}
+                aria-label={`${tr('내 상태', 'My status')}: ${self.name} ${self.status}`}
+                data-testid="live-self-chip"
+              >
+                <span className="mr-1 inline-block h-1.5 w-1.5 rounded-full align-middle" style={{ background: dotOf(self.status) }} />
+                {self.name} · {self.status}
+                {/* 탭해서 바뀐다는 것을 설명 문장 없이 알린다 — 칩 오른쪽 꺾쇠(v23.41) */}
+                <ChevronDown size={10} className="ml-1 opacity-70" aria-hidden />
+              </button>
+            ) : null}
+            {others.map((person) => {
+              const chipClass = `inline-flex min-h-[32px] items-center rounded-full border px-2.5 py-1 text-[10.5px] font-semibold ${toneOf(person.status)}`;
+              const content = (
+                <>
+                  <span className="mr-1 inline-block h-1.5 w-1.5 rounded-full align-middle" style={{ background: dotOf(person.status) }} />
+                  {person.name}: {statusLabelOf(person)}
+                </>
+              );
+              return canEditOthers ? (
+                <button
+                  key={person.key}
+                  type="button"
+                  onClick={() => onCycleOther(person)}
+                  className={chipClass}
+                  aria-label={`${person.name}: ${person.status}`}
+                  data-testid="live-other-chip"
+                >
+                  {content}
+                </button>
+              ) : (
+                <span
+                  key={person.key}
+                  className={chipClass}
+                  aria-label={`${person.name}: ${person.status}`}
+                  data-testid="live-other-chip"
+                >
+                  {content}
+                </span>
+              );
+            })}
+            {others.length === 0 && (
+              <span className="flex items-center gap-1 text-[10.5px] text-ink-mute">
+                <Radio size={11} /> {t('live.inviteHint')}
+              </span>
             )}
-          </p>
-          {others.length === 0 ? (
-            <span className="flex items-center gap-1 text-[10.5px] text-ink-mute">
-              <Radio size={11} /> {t('live.inviteHint')}
-            </span>
-          ) : (
-            <div className="flex flex-wrap items-center gap-1.5">
-              {others.map((person) => {
-                const chipClass = `inline-flex min-h-[32px] items-center rounded-full border px-2.5 py-1 text-[10.5px] font-semibold ${toneOf(person.status)}`;
-                const content = (
-                  <>
-                    <span className="mr-1 inline-block h-1.5 w-1.5 rounded-full align-middle" style={{ background: dotOf(person.status) }} />
-                    {person.name}: {statusLabelOf(person)}
-                  </>
-                );
-                return canEditOthers ? (
-                  <button
-                    key={person.key}
-                    type="button"
-                    onClick={() => onCycleOther(person)}
-                    className={chipClass}
-                    aria-label={`${person.name}: ${person.status}`}
-                    data-testid="live-other-chip"
-                  >
-                    {content}
-                  </button>
-                ) : (
-                  <span
-                    key={person.key}
-                    className={chipClass}
-                    aria-label={`${person.name}: ${person.status}`}
-                    data-testid="live-other-chip"
-                  >
-                    {content}
-                  </span>
-                );
-              })}
-            </div>
-          )}
-          <p className="mt-1.5 text-[10px] text-ink-faint">
-            {tr(
-              `약속 상태: ${LIVE_STATES.join(' → ')} · 탭해서 바꿔요`,
-              `Status: ${LIVE_STATES.map((v) => (v === '준비중' ? 'Ready' : v === '출발함' ? 'On the way' : 'Arrived')).join(' → ')}`,
-            )}
-          </p>
+          </div>
         </div>
       )}
 

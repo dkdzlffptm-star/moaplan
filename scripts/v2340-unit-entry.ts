@@ -1,7 +1,7 @@
 /**
  * v23.40 단위 검증 — 토스트 자리 · 페이월 '베타' 문구 정리 · 데모 게스트 배너 · 터치 타깃 32px
  *
- *   ① 버전·서비스워커 표기 일치(0.8.40 / v23.40)
+ *   ① 버전·서비스워커 표기 일치(0.8.x / v23.x — v23.41부터 표기 모양만 본다)
  *   ② 토스트가 홈 FAB 위로 올라간다(88px → 126px) — 첫 진입 토스트가 주 버튼을 가리지 않는다
  *   ③ 페이월: 같은 '베타' 문장이 카드·버튼에 겹쳐 있지 않다(무료 한도 줄·CTA 고지 한 곳씩)
  *   ④ 데모 게스트 배너는 누를 수 없는 파란 주 버튼 대신 이유 한 줄을 보여 준다
@@ -30,13 +30,13 @@ function ok(cond: boolean, message: string) {
 const read = (file: string) => readFileSync(file, 'utf8');
 
 // ① 버전
-check('① 버전·서비스워커 표기 일치(0.8.40 / v23.40)', () => {
+check('① 버전·서비스워커 표기 일치(0.8.x / v23.x)', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(pkg.version === '0.8.40', `package.json ${pkg.version}`);
-  ok(APP_VERSION === '0.8.40' && BUILD_TAG === 'v23.40', APP_VERSION_LABEL);
-  ok(APP_VERSION_LABEL === '0.8.40 (v23.40)', APP_VERSION_LABEL);
-  ok(SW_CACHE_VERSION === 'moaplan-v23.40', SW_CACHE_VERSION);
+  ok(/^0\.8\.\d+$/.test(pkg.version), `package.json ${pkg.version}`);
+  ok(APP_VERSION === pkg.version && /^v23\.\d+$/.test(BUILD_TAG), APP_VERSION_LABEL);
+  ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
+  ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
   return '0.8.40 (v23.40)';
 });

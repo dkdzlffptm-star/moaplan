@@ -11,6 +11,7 @@ import {
   MapPin,
   Plus,
   Sparkles,
+  UserPlus,
   X,
 } from 'lucide-react';
 import { Logo } from './Logo';
@@ -59,6 +60,7 @@ function PlanCard({
   isShared,
   ended,
   onOpen,
+  onShare,
 }: {
   plan: Plan;
   count: number;
@@ -66,7 +68,10 @@ function PlanCard({
   /** 종료된 일정 묶음 — 썸네일을 살짝 죽여 다가오는 일정과 눈으로 구분한다 */
   ended?: boolean;
   onOpen: () => void;
+  /** 카드에서 바로 일행 초대(공유 시트)로 — v23.41 */
+  onShare?: () => void;
 }) {
+  const tr = useTranslate();
   // 포토북 대표사진(★)이 있으면 이모지 대신 그 사진을 카드 썸네일로 보여 준다.
   const cover = plan.cover_photo_id
     ? (plan.photos ?? []).find((p) => p.id === plan.cover_photo_id && p.data_url)
@@ -74,10 +79,11 @@ function PlanCard({
   // 저장소 정리 등으로 사진 데이터가 사라졌으면 깨진 이미지 대신 이모지를 보여 준다.
   const [coverBroken, setCoverBroken] = useState(false);
   return (
+    <div className="relative">
     <button
       type="button"
       onClick={onOpen}
-      className="list-card press w-full p-4 text-left"
+      className="list-card press block w-full p-4 text-left"
       data-testid={ended ? 'plan-card-ended' : 'plan-card'}
       data-ended={ended ? '1' : '0'}
     >
@@ -123,7 +129,7 @@ function PlanCard({
           </div>
           <h3 className="mt-1.5 truncate text-[16px] font-bold tracking-tight text-ink">{plan.title}</h3>
           <p className="mt-0.5 truncate text-[12.5px] text-ink-mute">{formatRange(plan.start_date, plan.end_date)}</p>
-          <div className="mt-2 flex items-center gap-3 text-[11.5px] font-medium text-ink-mute">
+          <div className="mt-2 flex items-center gap-3 pr-9 text-[11.5px] font-medium text-ink-mute">
             {plan.destination && (
               <span className="inline-flex min-w-0 items-center gap-0.5">
                 <MapPin size={11} className="shrink-0" />
@@ -138,6 +144,19 @@ function PlanCard({
         <ChevronRight size={18} className="mt-4 shrink-0 text-ink-faint" />
       </div>
     </button>
+    {/* 카드에서 바로 일행 초대 — 카드 버튼과 겹치지 않는 형제 버튼(중첩 button 금지) */}
+    {onShare && (
+      <button
+        type="button"
+        onClick={onShare}
+        aria-label={tr(`${plan.title} 일행 초대`, `Invite people to ${plan.title}`)}
+        data-testid="plan-share-quick"
+        className="absolute bottom-3 right-3 flex h-8 w-8 items-center justify-center rounded-full border border-brand-200 bg-brand-50 text-brand shadow-sm active:bg-white"
+      >
+        <UserPlus size={15} />
+      </button>
+    )}
+    </div>
   );
 }
 
@@ -146,11 +165,14 @@ export function HomeScreen({
   onOpenPlan,
   onNewPlan,
   onOpenAi,
+  onSharePlan,
 }: {
   user: AppUser;
   onOpenPlan: (plan: Plan) => void;
   onNewPlan: () => void;
   onOpenAi: () => void;
+  /** 카드·히어로의 초대 버튼 — 일정 화면을 열면서 공유 시트까지 띄운다(v23.41) */
+  onSharePlan: (plan: Plan) => void;
 }) {
   const [plans, setPlans] = useState<Plan[] | null>(null);
   const [counts, setCounts] = useState<Record<string, number>>({});
@@ -562,6 +584,7 @@ export function HomeScreen({
            * 예전에는 필터 위에 따로 그려서 `전체 2`인데 목록에는 1건만 보이는 불일치가 생겼다.
            */}
         {hero && plans !== null && (filter === 'all' || hero.kind === filter) && (
+          <div className="relative">
           <button
             type="button"
             onClick={() => onOpenPlan(hero)}
@@ -606,11 +629,22 @@ export function HomeScreen({
                 </span>
               </span>
             </div>
-            <span className="mt-3 flex items-center gap-1.5 rounded-box bg-subtle px-3 py-2 text-[11.5px] font-semibold text-ink-soft">
+            <span className="mt-3 flex items-center gap-1.5 rounded-box bg-subtle px-3 py-2 text-[11.5px] font-semibold text-ink-soft mr-10">
               <MapPin size={12} className="shrink-0 text-brand" />
               <span className="truncate">{t('home.itemCount', { count: counts[hero.id] ?? 0 })}</span>
             </span>
           </button>
+          {/* 히어로에서도 바로 일행 초대 — 카드 버튼과 겹치지 않는 형제 버튼 */}
+          <button
+            type="button"
+            onClick={() => onSharePlan(hero)}
+            aria-label={tr(`${hero.title} 일행 초대`, `Invite people to ${hero.title}`)}
+            data-testid="plan-share-quick"
+            className="absolute bottom-3 right-3 flex h-8 w-8 items-center justify-center rounded-full border border-brand-200 bg-brand-50 text-brand shadow-sm active:bg-white"
+          >
+            <UserPlus size={15} />
+          </button>
+          </div>
         )}
 
           {plans === null && (
@@ -681,6 +715,7 @@ export function HomeScreen({
                 count={counts[plan.id] ?? 0}
                 isShared={plan.owner_id !== user.id}
                 onOpen={() => onOpenPlan(plan)}
+                onShare={() => onSharePlan(plan)}
               />
             ),
           )}
@@ -726,6 +761,7 @@ export function HomeScreen({
                       isShared={plan.owner_id !== user.id}
                       ended
                       onOpen={() => onOpenPlan(plan)}
+                      onShare={() => onSharePlan(plan)}
                     />
                   ))}
                 </div>

@@ -213,6 +213,8 @@ export function PlanScreen({
   user,
   onUser,
   initialMapPicker = false,
+  initialShare = false,
+  onShareConsumed,
 }: {
   planId: string;
   onBack: () => void;
@@ -220,6 +222,9 @@ export function PlanScreen({
   /** 닉네임을 정한 뒤 앱 전체의 사용자 정보를 갱신한다(v23.25) */
   onUser?: (user: AppUser) => void;
   initialMapPicker?: boolean;
+  /** 홈 카드의 초대 버튼으로 들어왔을 때 공유 시트를 바로 연다(v23.41) */
+  initialShare?: boolean;
+  onShareConsumed?: () => void;
 }) {
   const toast = useToast();
   const tr = useTranslate();
@@ -266,7 +271,12 @@ export function PlanScreen({
   const [inlineEditing, setInlineEditing] = useState(false);
   const [showMap, setShowMap] = useState(true);
   const [showLive, setShowLive] = useState(true);
-  const [shareOpen, setShareOpen] = useState(false);
+  const [shareOpen, setShareOpen] = useState(Boolean(initialShare));
+  /** 한 번만 자동으로 열고, 같은 일정을 다시 열 때는 열지 않게 표시를 지운다. */
+  useEffect(() => {
+    if (initialShare) onShareConsumed?.();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   /** 공유 시트의 '공개 범위'는 기본으로 접어 둔다 — 링크 보내기가 첫 행동이 되게. */
   const [shareScopeOpen, setShareScopeOpen] = useState(false);
   /**
@@ -2980,7 +2990,7 @@ export function PlanScreen({
               )}
             </p>
             <pre
-              className="mt-2 max-h-[168px] overflow-auto whitespace-pre-wrap break-words rounded-xl bg-[#F7F8FA] p-2.5 text-[10.5px] leading-relaxed text-ink-soft"
+              className="mt-2 max-h-[168px] overflow-auto whitespace-pre-wrap break-words rounded-xl bg-[#F7F8FA] p-2.5 text-[11.5px] leading-relaxed text-ink-soft"
               data-testid="summary-preview"
             >
               {summaryText}
@@ -3074,7 +3084,7 @@ export function PlanScreen({
                         if (member?.user_id) void kickMember(member.user_id, person.name);
                         else if (person.guest) void removeGuest(person.guest.id);
                       }}
-                      className="-my-1 shrink-0 rounded px-1.5 py-1.5 text-[10px] font-bold text-[#D14343] active:bg-[#FFF1F2]"
+                      className="relative -my-1 flex min-h-[32px] shrink-0 items-center rounded px-1.5 py-1.5 text-[10px] font-bold text-[#D14343] after:absolute after:-inset-y-[6px] after:content-[''] active:bg-[#FFF1F2]"
                       aria-label={`${person.name} ${t('plan.removeMember')}`}
                       data-testid="share-remove-member"
                     >

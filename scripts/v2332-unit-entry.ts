@@ -99,7 +99,8 @@ function main() {
     // v23.39: 29px 이던 패스 복원을 min-h 32px 로 올렸다.
     ok(pro.includes('flex min-h-[32px] items-center gap-1 px-2 py-1.5 text-[11px] font-semibold text-ink-soft'), '패스 복원 32px 히트영역 없음');
     const plan = read('src/components/plan/PlanScreen.tsx');
-    ok(plan.includes('-my-1 shrink-0 rounded px-1.5 py-1.5 text-[10px] font-bold text-[#D14343]'), '참여자 내보내기 패딩 없음');
+    // v23.41: 27px 이던 참여자 내보내기를 min-h 32px + after 히트영역(44px)으로 올렸다.
+    ok(plan.includes('min-h-[32px] shrink-0 items-center rounded px-1.5 py-1.5 text-[10px] font-bold text-[#D14343]'), '참여자 내보내기 32px 아님');
     return '지출 30×30 · 항공편 29×29 · 초대/복원 32px · 내보내기 24~28px';
   });
 

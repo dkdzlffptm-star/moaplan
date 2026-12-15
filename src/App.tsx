@@ -27,6 +27,8 @@ export default function App() {
   const [ready, setReady] = useState(false);
   const [newPlanOpen, setNewPlanOpen] = useState(false);
   const [aiOpen, setAiOpen] = useState(false);
+  /** 홈 카드의 초대 버튼 — 일정 화면을 열면서 공유 시트를 바로 띄운다(v23.41) */
+  const [sharePlanId, setSharePlanId] = useState<string | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
   /** 카카오 콜백에서 돌아왔는데 세션을 만들지 못한 이유(로그인 화면이 안내한다). */
   const [kakaoError, setKakaoError] = useState<string | null>(null);
@@ -200,6 +202,10 @@ export default function App() {
           key={refreshKey}
           user={user}
           onOpenPlan={(plan) => navigate(`/plan/${plan.id}`)}
+          onSharePlan={(plan) => {
+            setSharePlanId(plan.id);
+            navigate(`/plan/${plan.id}`);
+          }}
           onNewPlan={() => setNewPlanOpen(true)}
           onOpenAi={() => setAiOpen(true)}
         />
@@ -209,6 +215,8 @@ export default function App() {
         <PlanScreen
           planId={route.id}
           onBack={goHome}
+          initialShare={sharePlanId === route.id}
+          onShareConsumed={() => setSharePlanId(null)}
           user={user}
           onUser={(next) => {
             clearNicknameSkip();
