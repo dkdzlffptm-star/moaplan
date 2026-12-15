@@ -120,15 +120,16 @@ try {
   rec('② 공유 시트 첫 블록이 링크 초대', share.linkTop !== null && share.nativeTop < share.searchTop && share.linkTop < share.handleTop, `링크 ${share.linkTop} · 카톡 ${share.nativeTop} · 닉네임 ${share.handleTop}`);
   rec('② 공유 시트 저장 안내 한 줄', Boolean(share.storeNote) && /저장/.test(share.storeNote), share.storeNote ?? '없음');
   rec('② 카톡 요약 12.5px', share.summaryFs === '12.5px', String(share.summaryFs));
-  await shot('02-share');
+  await shot('08-share');
 
   /* ③ 일정 · 지도 */
-  await page.getByRole('button', { name: /^내 일정/ }).last().click();
-  await page.waitForTimeout(900);
+  await page.goto(`${BASE}/#/`, { waitUntil: 'domcontentloaded' });
+  await page.waitForTimeout(1600);
   await page.getByRole('button', { name: /오사카 2박 3일/ }).first().click();
   await page.getByText('Day 1').first().waitFor({ timeout: 25000 });
   await page.waitForTimeout(2400);
-  await shot('03-plan-top');
+  rec('③ 첫 화면 타임라인', home.firstCardTop !== null, '일정 상단');
+  await shot('04-plan-top');
   await page.getByText(/Day 1 동선 지도/).first().scrollIntoViewIfNeeded().catch(() => undefined);
   await page.waitForTimeout(3200);
   const map = await page.evaluate(() => {
@@ -160,7 +161,17 @@ try {
   else skipped.push({ step: '③ 지도 핀 간격', reason: `핀 ${map.pins}개(좌표 없음)` });
   if (map.gapZoomAttr !== null) rec('③ +/− 와 저작권 표기 16px 이상', map.gapZoomAttr >= 16, `${map.gapZoomAttr}px`);
   else skipped.push({ step: '③ 지도 컨트롤 여백', reason: '컨트롤(기본 지도 아닌 제공자) 없음' });
-  await shot('04-plan-map');
+  await shot('05-plan-map');
+
+  /* ⑤ N빵 정산 — 외부 평가 6장 구성(⑥ 정산) */
+  await page.getByRole('button', { name: /N빵|정산/ }).last().click();
+  await page.waitForTimeout(2200);
+  const split = await page.evaluate(() => ({
+    chips: document.querySelectorAll('[data-testid="split-member-chip"]').length,
+    text: document.body.innerText.includes('정산'),
+  }));
+  rec('⑤ 정산 화면', split.text, `참여자 칩 ${split.chips}개`);
+  await shot('06-split');
 
   /* ④ 마이 · 페이월 */
   await page.goto(`${BASE}/#/me`, { waitUntil: 'domcontentloaded' });
@@ -172,7 +183,7 @@ try {
   rec('④ 마이 버전 0.8.42 (v23.42)', version === '0.8.42 (v23.42)', version);
   await page.evaluate(() => { for (const el of document.querySelectorAll('main, [class*="overflow-y-auto"], div')) { if (el.scrollHeight > el.clientHeight + 40) el.scrollTop = 0; } window.scrollTo(0, 0); });
   await page.waitForTimeout(500);
-  await shot('05-mypage');
+  await shot('02-mypage');
 
   const proBtn = page.getByRole('button', { name: /팀 패스|여행 패스/ }).first();
   if (await proBtn.count()) {
@@ -202,7 +213,7 @@ try {
       return { nodes: nodes.length, low: low.slice(0, 5) };
     });
     rec('④ 페이월 글자 대비 4.5:1 이상', pay.low.length === 0, `낮은 글자 ${pay.low.map((l) => `${l.text} ${l.ratio}`).join(', ') || '없음'} · ${pay.nodes}개`);
-    await shot('06-paywall');
+    await shot('03-paywall');
     await page.keyboard.press('Escape').catch(() => undefined);
     await page.waitForTimeout(500);
   } else skipped.push({ step: '④ 페이월', reason: '페이월 버튼 없음' });

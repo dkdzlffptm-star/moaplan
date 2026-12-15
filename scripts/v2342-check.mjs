@@ -89,6 +89,8 @@ try {
       const g = r(guide);
       const n = r(note);
       const pw = r(pwa);
+      const closeBtn = guide ? [...guide.querySelectorAll('button')].pop() : null;
+      const cb = r(closeBtn);
       return {
         guideH: g ? Math.round(g.height) : null,
         noteH: n ? Math.round(n.height) : null,
@@ -96,6 +98,8 @@ try {
         noteTrunc: note ? note.scrollWidth > note.clientWidth + 1 : null,
         noteOneLineWithPwa: Boolean(n && pw && Math.abs(n.top + n.height / 2 - (pw.top + pw.height / 2)) < 8),
         pwa: pw ? { w: Math.round(pw.width), h: Math.round(pw.height) } : null,
+        /* v23.42 교차검증: 스마트폰 아이콘과 닫기 X 사이 간격(오터치) — 8px 이상 */
+        pwaCloseGap: pw && cb ? Math.round(cb.left - pw.right) : null,
         firstCardTop: card ? Math.round(card.getBoundingClientRect().top) : null,
       };
     });
@@ -103,6 +107,7 @@ try {
     record('① 그 한 줄이 저장 위치 안내', Boolean(home.noteText) && /저장/.test(home.noteText ?? ''), home.noteText ?? '없음');
     record('① 안내 문구가 잘리지 않는다', home.noteTrunc === false, `문단 높이 ${home.noteH}px · 잘림 ${home.noteTrunc}`);
     record('① PWA 힌트가 같은 줄 32px 아이콘', Boolean(home.pwa) && home.pwa.w === 32 && home.pwa.h === 32 && home.noteOneLineWithPwa, home.pwa ? `${home.pwa.w}×${home.pwa.h} · 같은 줄 ${home.noteOneLineWithPwa}` : '없음');
+    record('① PWA 아이콘과 닫기 X 사이 8px 이상(오터치 방지)', home.pwaCloseGap !== null && home.pwaCloseGap >= 8, `${home.pwaCloseGap}px`);
     record('① 첫 카드가 y300 위로 올라온다', home.firstCardTop !== null && home.firstCardTop <= 300, `y${home.firstCardTop}`);
     await shot(p, 'c01-home-banner');
 

@@ -504,7 +504,7 @@ export function HomeScreen({
          */}
         {guideOpen && plans !== null && plans.length > 0 && (
           <section
-            className="mt-2.5 flex items-center gap-1.5 rounded-2xl border border-[#DCE9FF] bg-white px-3 py-1.5 shadow-card"
+            className="mt-2.5 flex items-center gap-2 rounded-2xl border border-[#DCE9FF] bg-white px-3 py-1.5 shadow-card"
             data-testid="start-guide"
           >
             <ShieldCheck size={13} className="shrink-0 text-brand" />
