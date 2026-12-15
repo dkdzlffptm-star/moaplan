@@ -187,7 +187,11 @@ try {
     const sb = box(sw);
     const covered = sb ? pins.filter((pin) => pin.left < sb.right && pin.right > sb.left && pin.top < sb.bottom && pin.bottom > sb.top).length : 0;
     /* 오른쪽 +/− 확대 버튼 뒤로 핀이 들어가지 않는지 */
-    const zoom = box(document.querySelector('.leaflet-control-zoom'));
+    const zoomEl =
+      document.querySelector('.leaflet-control-zoom') ??
+      document.querySelector('.leaflet-bottom.leaflet-right .leaflet-bar') ??
+      [...document.querySelectorAll('a,button')].find((b) => /^[+＋]$/.test((b.textContent ?? '').trim()));
+    const zoom = box(zoomEl && zoomEl.closest('.leaflet-bar') ? zoomEl.closest('.leaflet-bar') : zoomEl);
     const zoomCovered = zoom ? pins.filter((pin) => pin.left < zoom.right && pin.right > zoom.left && pin.top < zoom.bottom && pin.bottom > zoom.top).length : 0;
     return { switcher: sb, switcherText: (sw?.textContent ?? '').replace(/\s+/g, ' ').trim() || null, pinCount: pins.length, minGap, covered, zoom, zoomCovered, pins };
   });
