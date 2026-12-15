@@ -64,6 +64,7 @@ check('② 거리 문구는 v23.30 계약 그대로 — 직선·도심 도보 �
 
 /* ③ */
 check('③ 구간 칩이 곧 길찾기 링크 — 칩·추정 태그·화살표가 한 링크 안', () => {
+  /* 교차검증 반영: aria-label 이 자식 텍스트를 덮어쓰므로 라벨 안에 '추정 거리'를 넣는다. */
   const tl = code('src/components/plan/TimelineTab.tsx');
   const at = tl.indexOf('data-testid="route-go"');
   ok(at > 0, 'route-go 없음');
@@ -74,9 +75,10 @@ check('③ 구간 칩이 곧 길찾기 링크 — 칩·추정 태그·화살표�
   ok(/data-testid="route-gap-estimate"/.test(anchor), "'추정' 태그가 링크 안에 없다");
   ok(/\{tr\('추정', 'est\.'\)\}/.test(anchor), "'추정/est.' 문구가 없다");
   ok(/CornerUpRight/.test(anchor), '화살표 아이콘이 링크 밖으로 나갔다');
+  ok(/gapEstimate/.test(tl) && /추정 \$\{routeGapLabel/.test(tl), 'aria-label 에 추정 거리가 없다(자식 텍스트가 덮인다)');
   const before = tl.slice(0, anchorStart);
   ok(!/data-testid="route-gap-km"/.test(before), '예전 칩(링크 밖 span)이 남아 있다');
-  return '칩 + 추정 태그 + 화살표 = 단일 길찾기 링크';
+  return '칩 + 추정 태그 + 화살표 = 단일 길찾기 링크 · 라벨에 추정 거리 포함';
 });
 
 /* ④ */
@@ -110,6 +112,9 @@ check('⑤ 구간 링크 누르는 띠 44px — 보이는 32px + 위아래 6px',
 /* ⑥ */
 check('⑥ 지도 카드 구간 목록도 외부 지도 길찾기 링크', () => {
   const map = code('src/components/plan/RouteMap.tsx');
+  /* 교차검증 반영: 줄바꿈 시 위아래 누르는 띠가 겹치지 않게 줄 간격을 벌린다. */
+  ok(/gap-x-1 gap-y-3/.test(map), '구간 칩 줄 간격(gap-y-3)이 없다 — 띠가 겹친다');
+  ok(/min-h-\[32px\][^"]*after:-bottom-\[6px\]/.test(map), '구간 칩 32px + ±6px(44px) 구성이 아니다');
   const at = map.indexOf('data-testid="route-map-seg"');
   ok(at > 0, 'route-map-seg 없음');
   const anchorStart = map.lastIndexOf('<a', at);
@@ -143,14 +148,17 @@ check('⑧ 접힘/펼침을 보조기기에 전달 — 보관함 선택입력·�
   ok(openAt > 0, 'stash-add-details-toggle 없음');
   const openBtn = stash.slice(stash.lastIndexOf('<button', openAt), stash.indexOf('>', openAt));
   ok(/aria-expanded=\{false\}/.test(openBtn), '닫힌 토글에 aria-expanded=false 가 없다');
-  ok(/aria-controls="stash-add-details"/.test(openBtn), 'aria-controls 가 없다');
+  /* 교차검증 반영: 접힌 동안 본문이 언마운트되므로 aria-controls 는 본문이 있는 '접기' 버튼에만 둔다. */
+  ok(!/aria-controls/.test(openBtn), '접힌 토글이 없는 id 를 가리킨다');
   ok(/id="stash-add-details"/.test(stash), '본문 id 가 없다');
-  ok(/aria-expanded=\{true\}/.test(stash), '펼친 상태(접기)에 aria-expanded=true 가 없다');
+  const closeAt = stash.indexOf('aria-expanded={true}');
+  ok(closeAt > 0 && /aria-controls="stash-add-details"/.test(stash.slice(closeAt - 200, closeAt + 200)), '펼친 상태(접기)에 aria-controls 가 없다');
   const off = code('src/components/plan/OfflinePackView.tsx');
   ok(/aria-expanded=\{!isCollapsed\}/.test(off), '오프라인 팩 Day 토글에 aria-expanded 가 없다');
   ok(/aria-controls=\{`offline-pack-day-\$\{day\.day\}-body`\}/.test(off), '오프라인 팩 aria-controls 가 없다');
   ok(/id=\{`offline-pack-day-\$\{day\.day\}-body`\}/.test(off), '오프라인 팩 본문 id 가 없다');
-  return '보관함 접기/펼치기 · 오프라인 팩 Day 토글에 aria-expanded + aria-controls';
+  ok(/hidden=\{isCollapsed\}/.test(off), '접힌 본문을 언마운트해 aria-controls 대상이 사라진다');
+  return '보관함(접힘: expanded만 / 펼침: controls) · 오프라인 팩 Day(hidden 으로 id 유지)';
 });
 
 /* ⑨ */

@@ -322,7 +322,9 @@ export function RouteMap({
       )}
 
       {show && segments.length > 0 && (
-        <div className="flex flex-wrap gap-1 border-t border-[#F2F4F6] px-3 py-2" data-testid="route-map-segments">
+        /* v23.48 ① (교차검증 반영) — 칩이 여러 줄로 접힐 때 위아래 누르는 띠가 겹치지 않도록
+           줄 간격을 gap-y-3(12px)으로 벌리고, 보이는 높이를 32px·띠를 ±6px(44px)로 맞춘다. */
+        <div className="flex flex-wrap gap-x-1 gap-y-3 border-t border-[#F2F4F6] px-3 py-2" data-testid="route-map-segments">
           {segments.map((seg) => (
             <a
               key={`${seg.from}-${seg.to}`}
@@ -333,7 +335,7 @@ export function RouteMap({
               )}
               target="_blank"
               rel="noreferrer"
-              className="relative inline-flex min-h-[28px] items-center gap-1 rounded-full bg-brand-50/70 px-2 py-0.5 text-[10px] font-semibold text-brand-700 after:absolute after:-bottom-[8px] after:-top-[8px] after:left-0 after:right-0 after:content-['']"
+              className="relative inline-flex min-h-[32px] items-center gap-1 rounded-full bg-brand-50/70 px-2 py-0.5 text-[10px] font-semibold text-brand-700 after:absolute after:-bottom-[6px] after:-top-[6px] after:left-0 after:right-0 after:content-['']"
               data-testid="route-map-seg"
               aria-label={trText(
                 `${seg.fromTitle}에서 ${seg.toTitle}까지 추정 ${routeGapLabel(seg.km, seg.fromTitle, seg.toTitle)} · 실제 길찾기 열기`,

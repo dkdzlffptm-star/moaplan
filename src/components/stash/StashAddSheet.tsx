@@ -593,7 +593,6 @@ export function StashAddSheet({
             className="flex w-full items-center justify-between rounded-xl bg-[#F7F8FA] px-3 py-2.5 text-[11.5px] font-bold text-ink-soft"
             data-testid="stash-add-details-toggle"
             aria-expanded={false}
-            aria-controls="stash-add-details"
           >
             <span>{tr('지역·카테고리·메모까지 적기 (선택)', 'Add area, category, note (optional)')}</span>
             <ChevronDown size={14} />

@@ -970,9 +970,12 @@ export function TimelineTab({
                               { title: next.title, address: next.address, lat: b?.[0], lng: b?.[1] },
                               { km: km ?? undefined },
                             );
+                            /* v23.48 ① (교차검증 반영) — aria-label 은 자식 텍스트를 덮어쓰므로,
+                               화면에 보이는 '추정 거리·도보 시간'을 라벨 안에 함께 넣는다. */
+                            const gapEstimate = km !== null ? tr(`추정 ${routeGapLabel(km, item.title, next.title)}`, `estimated ${routeGapLabel(km, item.title, next.title)}`) : '';
                             const gapAria = abroadLeg
-                              ? tr(MAP_TEXT.directionsLegAria.ko, MAP_TEXT.directionsLegAria.en, { from: item.title, to: next.title })
-                              : tr(`${item.title}에서 ${next.title}로 길찾기`, `Directions from ${item.title} to ${next.title}`);
+                              ? tr(MAP_TEXT.directionsLegAria.ko, MAP_TEXT.directionsLegAria.en, { from: item.title, to: next.title }) + (gapEstimate ? ` · ${gapEstimate}` : '')
+                              : tr(`${item.title}에서 ${next.title}로 길찾기`, `Directions from ${item.title} to ${next.title}`) + (gapEstimate ? ` · ${gapEstimate}` : '');
                             /* v23.48 ① — 툴팁은 '추정 근거 + 누르면 어디로 열리는지'를 함께 말한다.
                                앱 이름(구글맵/카카오맵)은 v23.35 계약대로 남긴다. */
                             const gapApp = abroadLeg ? tr('구글맵', 'Google Maps') : tr('카카오맵', 'Kakao Map');

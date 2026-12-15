@@ -143,9 +143,24 @@ try {
       allLinks: list.every((el) => /^https:\/\//.test(el.getAttribute('href') ?? '')),
       allEst: list.every((el) => /추정|est\./.test(el.textContent ?? '')),
       overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
+      /* 교차검증 반영: 칩이 여러 줄로 접힐 때 위아래 누르는 띠(±6px)가 겹치지 않는지 */
+      rowGap: (() => {
+        const rects = list.map((el) => el.getBoundingClientRect());
+        const rows = [];
+        for (const r of rects) {
+          const row = rows.find((x) => Math.abs(x.top - r.top) < 4);
+          if (row) row.bottom = Math.max(row.bottom, r.bottom);
+          else rows.push({ top: r.top, bottom: r.bottom });
+        }
+        rows.sort((a, b) => a.top - b.top);
+        let min = Infinity;
+        for (let i = 1; i < rows.length; i += 1) min = Math.min(min, rows[i].top - rows[i - 1].bottom);
+        return rows.length > 1 ? Math.round(min) : null;
+      })(),
     };
   });
   record('③ 지도 카드 구간 칩이 2개 이상', (seg?.n ?? 0) >= 2, `n=${seg?.n}`);
+  record('③ 줄바꿈된 구간 칩의 누르는 띠가 겹치지 않는다(줄 간격 ≥ 12px)', seg?.rowGap === null || seg?.rowGap >= 12, `줄 간격 ${seg?.rowGap}px · 칩 높이 ${seg?.h}px`);
   record('③ 모든 구간 칩이 외부 지도 링크', seg?.allLinks === true, (seg?.href ?? '').slice(0, 90));
   record("③ 모든 구간 칩에 '추정' 표시", seg?.allEst === true, seg?.text ?? '없음');
   record('③ 구간 칩 설명이 추정·길찾기를 말한다', /추정/.test(seg?.aria ?? '') && /길찾기/.test(seg?.aria ?? ''), (seg?.aria ?? '').slice(0, 70));
@@ -183,7 +198,8 @@ try {
   });
   record('④ 보관함 접기 토글 aria-expanded=false', hasStash === 0 || beforeState === 'false', `stash-add-open ${hasStash} · ${beforeState}`);
   record('④ 펼치면 본문 id 와 aria-expanded=true 가 이어진다', Boolean(after?.open) && after?.expandedBtn === true && Boolean(after?.id), JSON.stringify(after));
-  record('④ aria-controls 가 본문 id 와 같다', Boolean(controls) && controls === after?.id, `${controls} / ${after?.id}`);
+  record('④ aria-controls 가 본문 id 와 같다', Boolean(after?.controls) && after?.controls === after?.id, `${after?.controls} / ${after?.id}`);
+  record('④ 접힌 토글은 없는 id 를 가리키지 않는다', controls === null, `aria-controls ${controls}`);
   await shot(p, '03-stash-details');
 
   /* ⑤ 버전 */
