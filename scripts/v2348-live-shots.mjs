@@ -342,6 +342,37 @@ try {
       } else skipped.push({ step: '③ 예산 칩', reason: '이 라이브 시드 일정에 예산 없음' });
     } else skipped.push({ step: '③ 타임라인 요약', reason: '요약 상자 없음' });
     await shot('04-plan-top');
+    /* v23.48 ① — 구간 칩이 '추정' 태그 + 외부 지도 길찾기 링크가 됐다(누르는 띠 44px) */
+    const gapRow = page.getByTestId('route-gap').first();
+    if (await gapRow.count()) {
+      await gapRow.scrollIntoViewIfNeeded().catch(() => undefined);
+      await page.waitForTimeout(500);
+      const gapInfo = await page.evaluate(() => {
+        const a = document.querySelector('[data-testid="route-go"]');
+        const label = document.querySelector('[data-testid="route-gap-km"]');
+        const tag = document.querySelector('[data-testid="route-gap-estimate"]');
+        if (!a) return null;
+        const r = a.getBoundingClientRect();
+        const at = (dy) => {
+          const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2 + dy);
+          return Boolean(hit && (a === hit || a.contains(hit)));
+        };
+        return {
+          h: Math.round(r.height),
+          bandUp: at(-21),
+          bandDown: at(21),
+          href: a.getAttribute('href') ?? '',
+          title: a.getAttribute('title') ?? '',
+          labelInLink: Boolean(label && a.contains(label)),
+          tagInLink: Boolean(tag && a.contains(tag)),
+          label: (label?.textContent ?? '').trim(),
+        };
+      });
+      rec('①v 구간 칩 = 추정 태그 + 외부 지도 길찾기 링크', Boolean(gapInfo?.labelInLink) && gapInfo?.tagInLink === true && /^https:\/\/(www\.google\.com\/maps|map\.kakao\.com)/.test(gapInfo?.href ?? ''), `${gapInfo?.label} → ${(gapInfo?.href ?? '').slice(0, 46)}`);
+      rec('①w 구간 링크 누르는 띠 44px(보이는 32px)', (gapInfo?.h ?? 0) >= 32 && Boolean(gapInfo?.bandUp) && Boolean(gapInfo?.bandDown), `${gapInfo?.h}px · 위 ${gapInfo?.bandUp} · 아래 ${gapInfo?.bandDown}`);
+      rec('①x 구간 툴팁이 추정 근거를 말한다', /추정값/.test(gapInfo?.title ?? ''), gapInfo?.title ?? '없음');
+      await page.screenshot({ path: path.join(OUT, '04b-gap-row_390x844.png') });
+    } else skipped.push({ step: '①v 구간 칩', reason: '좌표 있는 연속 장소 없음' });
     await page.getByText(/Day 1 동선 지도/).first().scrollIntoViewIfNeeded().catch(() => undefined);
     await page.waitForTimeout(3200);
     const basicTab = page.getByTestId('map-provider-basic');
@@ -350,6 +381,23 @@ try {
       await page.waitForTimeout(2600);
     }
     await shot('05-plan-map');
+    /* v23.48 ① — 지도 카드 구간 목록(1→2 …)도 외부 지도 길찾기 링크 */
+    const segBox = page.getByTestId('route-map-seg').first();
+    if (await segBox.count()) {
+      await segBox.scrollIntoViewIfNeeded().catch(() => undefined);
+      await page.waitForTimeout(400);
+      const segInfo = await page.evaluate(() => {
+        const list = [...document.querySelectorAll('[data-testid="route-map-seg"]')];
+        return {
+          n: list.length,
+          allLinks: list.every((el) => /^https:\/\//.test(el.getAttribute('href') ?? '')),
+          allEst: list.every((el) => /추정|est\./.test(el.textContent ?? '')),
+          text: (list[0]?.textContent ?? '').replace(/\s+/g, ' ').trim(),
+        };
+      });
+      rec('①y 지도 구간 칩도 외부 지도 길찾기 링크(추정 표시)', segInfo.n >= 2 && segInfo.allLinks && segInfo.allEst, `n=${segInfo.n} · ${segInfo.text}`);
+      await page.screenshot({ path: path.join(OUT, '05b-map-segments_390x844.png') });
+    } else skipped.push({ step: '①y 지도 구간 칩', reason: '지도에 좌표 장소 2곳 미달' });
     const mapInfo = await page.evaluate(() => {
       const box = (el) => {
         if (!el) return null;
