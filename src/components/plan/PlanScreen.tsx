@@ -289,6 +289,11 @@ export function PlanScreen({
   const [shareOpen, setShareOpen] = useState(Boolean(initialShare));
   /** v23.49 ② — 게스트 저장·백업 안내를 자동으로 한 번 띄울 때의 이유(없으면 닫혀 있음) */
   const [saveNudge, setSaveNudge] = useState<GuestNudgeReason | null>(null);
+  /**
+   * v23.50 ③ — 자동 1회 안내를 **닫은 게스트**가 공유 시트에서 다시 열기 위한 상태.
+   * 자동 유도는 한 번뿐이지만, "어디에 저장되는지"를 다시 확인하고 싶은 순간은 남는다.
+   */
+  const [saveInfoManual, setSaveInfoManual] = useState(false);
   /** 안내를 닫은 뒤에 공유 시트를 이어서 열지 */
   const shareAfterNudge = useRef(false);
   /** 한 번만 자동으로 열고, 같은 일정을 다시 열 때는 열지 않게 표시를 지운다. */
@@ -2824,7 +2829,14 @@ export function PlanScreen({
       </Modal>
 
       {/* v23.49 ② — 게스트 저장·백업 자동 1회 안내(장소 3곳 직후·공유 직전) — 닫으면 공유 시트가 이어진다. */}
-      <GuestSaveSheet open={saveNudge !== null} reason={saveNudge ?? undefined} onClose={closeSaveNudge} />
+      <GuestSaveSheet
+        open={saveNudge !== null || saveInfoManual}
+        reason={saveNudge ?? undefined}
+        onClose={() => {
+          setSaveInfoManual(false);
+          closeSaveNudge();
+        }}
+      />
 
       <Sheet
         open={shareOpen}
@@ -2885,7 +2897,9 @@ export function PlanScreen({
             >
               <Share2 size={12} /> {tr('카톡·문자로 링크 보내기', 'Send the link (KakaoTalk · SMS)')}
             </button>
-            {/* v23.42 ③ — 저장·백업 신뢰를 공유 시트에도 한 줄(마이에만 있던 안내를 넓힘) */}
+            {/* v23.42 ③ — 저장·백업 신뢰를 공유 시트에도 한 줄(마이에만 있던 안내를 넓힘)
+                v23.50 ③ — 같은 줄은 그대로 두고, 게스트에게는 그 **바로 아래에 누를 수 있는 재진입점**을 붙인다.
+                자동 1회 안내를 닫은 뒤에도 '어디에 저장되는지'를 다시 확인할 수 있는 자연스러운 자리다. */}
             <p className="mt-1.5 flex items-start gap-1 text-[10px] leading-relaxed text-ink-mute" data-testid="share-store-note">
               <ShieldCheck size={11} className="mt-[1px] shrink-0 text-brand" />
               <span className="min-w-0 flex-1">
@@ -2895,6 +2909,17 @@ export function PlanScreen({
                 )}
               </span>
             </p>
+            {user.is_guest && (
+              <button
+                type="button"
+                onClick={() => setSaveInfoManual(true)}
+                className="mt-1 inline-flex min-h-[28px] items-center gap-0.5 text-[10.5px] font-bold text-brand"
+                data-testid="share-store-reopen"
+              >
+                {tr('게스트 · 저장 위치·백업 안내 다시 보기', 'Guest · see where it is saved and how to back up')}
+                <ChevronRight size={11} />
+              </button>
+            )}
           </div>
 
           <div className="rounded-2xl border border-[#DCE9FF] bg-white p-3" data-testid="share-handle-invite">

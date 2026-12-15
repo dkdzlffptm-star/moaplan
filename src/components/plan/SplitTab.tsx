@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, ChevronRight, Check, Copy, CreditCard, FileSpreadsheet, Plus, Receipt, ScanLine, Trash2, UserMinus, UserPlus, Users, Wallet } from 'lucide-react';
 import { db } from '../../services/db';
 import { useToast } from '../ui/Toast';
@@ -76,6 +76,41 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
     return Math.max(0, RECEIPT_FREE_PER_PLAN - receiptScansUsed(plan.id));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pro, plan.id, receiptOpen, addOpen]);
+
+  /**
+   * v23.50 ④ — 빈 정산 화면의 **예시로 채워보기**.
+   * v23.49 는 정적 예시 카드(3명·45,000원)만 보여 줘서 "결과가 어떻게 나오는지"를 눌러 볼 수 없었다(GPT·Gemini).
+   * 여기서는 **로컬 상태의 예시 3명·3건**으로 앱과 같은 settleExpenses() 를 그대로 돌려,
+   * 결제 방식(한 명이 먼저 / 각자)만 바꾸면 송금액이 어떻게 달라지는지 즉시 보여 준다.
+   * DB 에는 아무것도 쓰지 않는다(지출·참여자 state 를 건드리지 않음) — '예시 지우기'로 언제든 되돌린다.
+   */
+  const [demoMode, setDemoMode] = useState<'none' | 'treasurer' | 'each'>('none');
+  const demo = useMemo(() => {
+    if (demoMode === 'none') return null;
+    const people: Member[] = [
+      { id: 'demo-jimin', plan_id: plan.id, name: tr('지민', 'Jimin'), is_me: true },
+      { id: 'demo-seojun', plan_id: plan.id, name: tr('서준', 'Seojun'), is_me: false },
+      { id: 'demo-haneul', plan_id: plan.id, name: tr('하늘', 'Haneul'), is_me: false },
+    ];
+    const [a, b, c] = people.map((m) => m.id);
+    const all = [a, b, c];
+    const rows: Expense[] = [
+      { id: 'demo-1', plan_id: plan.id, payer_id: a, title: tr('저녁', 'Dinner'), amount: 45000, participant_ids: all, category: 'food', created_at: '' },
+      { id: 'demo-2', plan_id: plan.id, payer_id: demoMode === 'treasurer' ? a : b, title: tr('택시', 'Taxi'), amount: 12000, participant_ids: all, category: 'move', created_at: '' },
+      { id: 'demo-3', plan_id: plan.id, payer_id: demoMode === 'treasurer' ? a : c, title: tr('카페', 'Cafe'), amount: 9000, participant_ids: all, category: 'cafe', created_at: '' },
+    ];
+    return { people, rows, result: settleExpenses(rows, people) };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [demoMode, plan.id]);
+  /* 예시를 켠 자리(버튼)보다 패널이 아래에 생겨 화면 밖으로 나가던 문제 — **처음 켜질 때만** 가운데로 당긴다.
+     결제 방식(한 명/각자)을 바꿀 때마다 화면이 튀지 않게 이전 상태를 기억한다. */
+  const demoWasOpen = useRef(false);
+  useEffect(() => {
+    if (demoMode !== 'none' && !demoWasOpen.current) {
+      document.querySelector('[data-testid="split-demo"]')?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    }
+    demoWasOpen.current = demoMode !== 'none';
+  }, [demoMode]);
 
   const saveAccount = () => {
     const value = accountInput.trim();
@@ -693,6 +728,92 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
             >
               <Plus size={13} /> {tr('예시처럼 첫 지출 넣기', 'Add your first expense')}
             </button>
+            {/* v23.50 ④ — 정적 예시 옆에 **눌러 보는 예시**. 로컬 상태로만 계산하고 저장하지 않는다. */}
+            {demoMode === 'none' ? (
+              <button
+                type="button"
+                onClick={() => setDemoMode('treasurer')}
+                className="mt-1.5 inline-flex min-h-[32px] items-center gap-1 rounded-full border border-[#DCE9FF] bg-[#F4F9FF] px-3 text-[11px] font-bold text-brand-700"
+                data-testid="split-demo-start"
+              >
+                <Users size={12} /> {tr('예시로 채워보기', 'Try a sample split')}
+              </button>
+            ) : (
+              demo && (
+                <div
+                  className="mt-2.5 w-full rounded-xl border border-[#DCE9FF] bg-[#F7FBFF] p-2.5 text-left"
+                  data-testid="split-demo"
+                  data-demo-mode={demoMode}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-[10.5px] font-extrabold text-brand-700">{tr('예시로 계산해 보기', 'Sample calculation')}</p>
+                    <span
+                      className="shrink-0 rounded-full bg-white px-1.5 py-0.5 text-[9px] font-bold text-ink-mute ring-1 ring-[#E5E8EB]"
+                      data-testid="split-demo-badge"
+                    >
+                      {tr('저장 안 됨', 'Not saved')}
+                    </span>
+                  </div>
+                  <div className="mt-1.5 flex gap-0.5 rounded-lg bg-white p-0.5 ring-1 ring-[#E5E8EB]" role="tablist" aria-label={tr('결제 방식', 'Who paid')}>
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={demoMode === 'treasurer'}
+                      onClick={() => setDemoMode('treasurer')}
+                      className={`min-h-[28px] flex-1 rounded-md text-[10.5px] font-bold ${demoMode === 'treasurer' ? 'bg-brand text-white' : 'text-ink-mute'}`}
+                      data-testid="split-demo-mode-treasurer"
+                    >
+                      {tr('한 명이 먼저 결제', 'One paid first')}
+                    </button>
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={demoMode === 'each'}
+                      onClick={() => setDemoMode('each')}
+                      className={`min-h-[28px] flex-1 rounded-md text-[10.5px] font-bold ${demoMode === 'each' ? 'bg-brand text-white' : 'text-ink-mute'}`}
+                      data-testid="split-demo-mode-each"
+                    >
+                      {tr('각자 결제', 'Each paid')}
+                    </button>
+                  </div>
+                  <ul className="mt-1.5 space-y-0.5">
+                    {demo.rows.map((row) => (
+                      <li key={row.id} className="flex items-baseline justify-between gap-2 text-[10.5px] text-ink-soft">
+                        <span className="min-w-0 truncate">
+                          {row.title} · {demo.people.find((m) => m.id === row.payer_id)?.name}
+                        </span>
+                        <span className="tnum shrink-0 font-semibold text-ink">{won(row.amount)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="mt-1.5 rounded-lg bg-white px-2 py-1.5" data-testid="split-demo-result">
+                    <p className="text-[10.5px] font-bold text-ink">
+                      {tr('총 {v}', 'Total {v}', { v: won(demo.result.total) })}
+                      <span className="mx-1 text-[9px] text-ink-faint">·</span>
+                      {tr('1인당 {v}', '{v} each', { v: won(demo.result.per_person) })}
+                    </p>
+                    {demo.result.transfers.length === 0 ? (
+                      <p className="mt-0.5 text-[10px] text-ink-mute">{tr('서로 보낼 돈이 없어요', 'Nothing to transfer')}</p>
+                    ) : (
+                      demo.result.transfers.map((t) => (
+                        <p key={`${t.from_id}-${t.to_id}`} className="mt-0.5 text-[10px] text-ink-soft" data-testid="split-demo-transfer">
+                          {t.from_name} → {t.to_name}{' '}
+                          <span className="tnum font-bold text-brand-700">{won(t.amount)}</span>
+                        </p>
+                      ))
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setDemoMode('none')}
+                    className="mt-1.5 inline-flex min-h-[28px] items-center gap-0.5 text-[10px] font-bold text-ink-mute"
+                    data-testid="split-demo-reset"
+                  >
+                    {tr('예시 지우기', 'Clear sample')}
+                  </button>
+                </div>
+              )
+            )}
           </div>
         )}
         {expenses.map((exp) => {

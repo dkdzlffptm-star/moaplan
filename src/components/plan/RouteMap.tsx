@@ -301,11 +301,12 @@ export function RouteMap({
               </div>
             )}
             <p className="text-[10px] leading-snug text-ink-faint">
-              {/* v23.49 ① — '직선거리 예상'만 적혀 있어 숫자의 근거를 알 수 없다는 지적(3자 평가) →
-                  어림에 쓰는 기준(도보 시속 4km · 직선거리)을 이 한 줄에 함께 적는다. */}
+              {/* v23.50 ② — 3자 평가(Gemini·Claude)가 "추정이라고 적혀 있지만 실제와 얼마나 다른지 모르겠다"고 했다.
+                  툴팁은 폰에서 보이지 않으므로, **화면에 보이는 이 줄**에서 바로 말한다.
+                  v23.49 의 '직선거리와 도보 시속 4km로 어림한 값' 문구는 그대로 두고 뒤에 한 마디만 붙인다. */}
               {trText(
-                '번호 핀을 누르면 장소 정보 · 📝는 메모 핀 · 거리·도보 시간은 직선거리와 도보 시속 4km로 어림한 값',
-                'Tap a pin for details · 📝 memo pin · distances and walk times are estimates from straight-line distance at 4 km/h',
+                '번호 핀을 누르면 장소 정보 · 📝는 메모 핀 · 거리·도보 시간은 직선거리와 도보 시속 4km로 어림한 값이라 실제와 다를 수 있어요',
+                'Tap a pin for details · 📝 memo pin · distances and walk times are estimates from straight-line distance at 4 km/h, so they can differ from the real route',
               )}
               {/* 지금 그려진 지도가 기본 지도일 때만 OSM 이라고 적는다 —
                   카카오맵을 보면서 '기본 지도 OpenStreetMap' 이라고 적히면 잘못 읽힌다(v23.23). */}
@@ -346,7 +347,7 @@ export function RouteMap({
                 `${seg.fromTitle}에서 ${seg.toTitle}까지 추정 ${routeGapLabel(seg.km, seg.fromTitle, seg.toTitle)} · 실제 길찾기 열기`,
                 `Estimated ${routeGapLabel(seg.km, seg.fromTitle, seg.toTitle)} from ${seg.fromTitle} to ${seg.toTitle} · open real directions`,
               )}
-              title={trText('직선거리 추정(도보 시속 4km 기준) · 눌러서 실제 길찾기 열기', 'Straight-line estimate at 4 km/h walking · tap to open real directions')}
+              title={trText('직선거리 추정(도보 시속 4km 기준) · 실제와 다를 수 있음 · 눌러서 실제 길찾기 열기', 'Straight-line estimate at 4 km/h walking · may differ from the real route · tap to open real directions')}
             >
               <span>
                 {seg.from}→{seg.to} {routeGapLabel(seg.km, seg.fromTitle, seg.toTitle)}

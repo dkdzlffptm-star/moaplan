@@ -12,7 +12,7 @@
  */
 import { preview } from 'vite';
 import { chromium } from 'playwright';
-import { mkdirSync, writeFileSync, existsSync } from 'node:fs';
+import { mkdirSync, writeFileSync, existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
 const ROOT = process.cwd();
@@ -220,7 +220,9 @@ try {
     await p.waitForTimeout(600);
   }
   const verText = await p.evaluate(() => document.body.innerText);
-  record('⑦ 마이 버전 0.8.49 (v23.49)', /0\.8\.49 \(v23\.49\)/.test(verText), (verText.match(/0\.8\.\d+ \(v23\.\d+\)/) ?? ['없음'])[0]);
+  const pkgVersion = JSON.parse(readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version;
+  const expectLabel = `${pkgVersion} (v23.${String(pkgVersion).split('.')[2]})`;
+  record(`⑦ 마이 버전 ${expectLabel}`, verText.includes(expectLabel), (verText.match(/0\.8\.\d+ \(v23\.\d+\)/) ?? ['없음'])[0]);
   await shot(p, '06-me-version');
 
   record('⑧ pageerror 0', errors.length === 0, errors.length ? errors.slice(0, 3).join(' | ') : '0');

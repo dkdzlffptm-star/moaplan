@@ -983,8 +983,8 @@ export function TimelineTab({
                             const gapApp = abroadLeg ? tr('구글맵', 'Google Maps') : tr('카카오맵', 'Kakao Map');
                             const gapTitle = km !== null
                               ? tr(
-                                  `직선거리로 계산한 추정값이에요(도보 시속 4km 기준) — 눌러서 실제 길찾기 열기 (${gapApp})`,
-                                  `Estimated from straight-line distance at 4 km/h walking — tap to open real directions (${gapApp})`,
+                                  `직선거리로 계산한 추정값이에요(도보 시속 4km 기준) · 실제와 다를 수 있어요 — 눌러서 실제 길찾기 열기 (${gapApp})`,
+                                  `Estimated from straight-line distance at 4 km/h walking · may differ from the real route — tap to open real directions (${gapApp})`,
                                 )
                               : abroadLeg
                                 ? tr('구글맵으로 열려요', 'Opens in Google Maps')

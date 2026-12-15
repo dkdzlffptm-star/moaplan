@@ -60,11 +60,11 @@ const store = new MemoryStorage();
 const guestNudge = await import('../src/lib/guestNudge');
 
 /* ① */
-check('① 버전·서비스워커 표기 일치(0.8.49 / v23.49 · 세 곳)', () => {
+check('① 버전·서비스워커 표기 일치(package.json 기준 · 세 곳)', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(pkg.version === '0.8.49', `package.json ${pkg.version}`);
-  ok(BUILD_TAG === 'v23.49', BUILD_TAG);
+  /* v23.50 — 버전 리터럴 대신 package.json 과 대조한다(회차마다 이 줄을 고치지 않게, v2348 ⑤ 와 같은 방식). */
+  ok(pkg.version === APP_VERSION, `package.json ${pkg.version} ≠ ${APP_VERSION}`);
   ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
@@ -140,7 +140,7 @@ check('⑦ 일정 화면이 장소 증가·공유 직전에 안내를 띄우고 
   ok(/prev === null\) return/.test(ps), '첫 로딩(이미 3곳)을 걸러 내지 않는다');
   ok(/sharing: true/.test(ps), '공유 직전 분기가 없다');
   ok(/shareAfterNudge\.current = true/.test(ps) && /setShareOpen\(true\)/.test(ps), '공유 이어 열기가 없다');
-  ok(/<GuestSaveSheet open=\{saveNudge !== null\}/.test(ps), '시트 렌더가 없다');
+  ok(/<GuestSaveSheet[\s\S]{0,160}open=\{saveNudge !== null/.test(ps), '시트 렌더가 없다');
   return '장소 증가 → places · 공유 직전 → share → 닫으면 공유 시트';
 });
 

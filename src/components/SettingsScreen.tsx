@@ -31,6 +31,7 @@ import { LegalModal } from './LegalModal';
 import { ProModal } from './ProModal';
 import { Modal } from './ui/Modal';
 import { ProfileSetupModal } from './ProfileSetupModal';
+import { GuestSaveSheet } from './GuestSaveSheet';
 import { useToast } from './ui/Toast';
 import { db, dataMode, modeLabel } from '../services/db';
 import { getProInfo, setPro, usePro } from '../lib/pro';
@@ -121,6 +122,8 @@ export function SettingsScreen({
     }
   }, []);
   const [linking, setLinking] = useState(false);
+  /** v23.50 ③ — 마이에서 저장·백업 안내 시트를 다시 여는 상태(자동 1회 유도를 놓친 게스트용). */
+  const [saveInfoOpen, setSaveInfoOpen] = useState(false);
   const proInfo = getProInfo();
 
   const linkGoogle = async () => {
@@ -406,7 +409,14 @@ export function SettingsScreen({
 
   return (
     <div className="app-shell">
-      <header className="safe-top sticky top-0 z-30 flex items-center gap-1 border-b border-[#EEF1F5]/70 bg-surface/95 px-2 pb-2 backdrop-blur-md">
+      {/*
+       * v23.50 ① — 스크롤할 때 본문 카드·버튼이 상단 헤더 **뒤로 비쳐** 글자가 겹쳐 보이던 문제(3자 평가 중 Gemini).
+       * 390×844 실측: 헤더 띠(0~57px) 안으로 본문 section·button 이 실제로 지나갔고, 배경이 `bg-surface/95`
+       * (알파 0.95)라 그 위 글자가 5% + 블러로 남아 '겹친 글자'처럼 읽혔다.
+       * 헤더만 **완전 불투명**으로 바꾸고, 경계가 흐려지지 않게 테두리를 조금 진하게 + 얕은 그림자를 준다.
+       * (다크모드도 `.bg-surface` 규칙(#10141a)을 그대로 쓴다.)
+       */}
+      <header className="safe-top sticky top-0 z-30 flex items-center gap-1 border-b border-[#E4E8EE] bg-surface px-2.5 pb-2.5 shadow-[0_1px_2px_rgba(17,24,39,0.04)]">
         <button type="button" onClick={onBack} className="rounded-full p-2 text-ink-soft active:bg-[#EBEEF2]" aria-label={tr('뒤로', 'Back')}>
           <ChevronLeft size={22} />
         </button>
@@ -439,6 +449,19 @@ export function SettingsScreen({
             {guestWarnOpen && (
               <div className="mt-1.5" data-testid="guest-warning-body">
                 <p className="text-[11.5px] leading-relaxed text-[#7A5A12]/85">{t('me.guestWarnBody')}</p>
+              {/*
+               * v23.50 ③ — 자동 1회 안내 시트를 닫은 게스트가 **다시 열 방법**을 마이에도 둔다.
+               * 이 배너는 접혀 있으면 제목 한 줄만 보이므로, 펼친 본문 끝에 한 줄 링크로 붙인다
+               * (별도 버튼을 늘리지 않아 첫 화면 높이가 그대로다).
+               */}
+              <button
+                type="button"
+                onClick={() => setSaveInfoOpen(true)}
+                className="mt-1.5 inline-flex min-h-[24px] items-center gap-1 text-[11px] font-bold text-[#7A5A12] underline underline-offset-2"
+                data-testid="me-guest-save-info"
+              >
+                {tr('저장·백업 안내 다시 보기', 'See where my plans are saved')}
+              </button>
             <div className="mt-2.5 flex gap-1.5">
               {/* v23.40: 데모(로컬 백엔드)에서는 연결이 꺼져 있어 누를 수 없는 파란 주 버튼만 남았다 —
                   로그인 화면의 '출시 예정'과 어긋나 보이던 자리(외부 평가 2회 지적). 대신 이유를 한 줄로 적는다.
@@ -860,6 +883,8 @@ export function SettingsScreen({
       </main>
 
       <BottomNav active="me" />
+      {/* v23.50 ③ — 홈 칩·공유 시트와 **같은 시트**를 마이에서도 연다(문구를 새로 만들지 않는다). */}
+      <GuestSaveSheet open={saveInfoOpen} onClose={() => setSaveInfoOpen(false)} />
       <LegalModal open={legal !== null} docId={legal ?? 'privacy'} onClose={() => setLegal(null)} />
       <ProModal open={proOpen} onClose={() => setProOpen(false)} />
 
