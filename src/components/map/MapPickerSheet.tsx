@@ -644,7 +644,7 @@ export function MapPickerSheet({
                   : tr(`Day ${day} ${time || '시간 미정'} 일정에 추가`, `Add to Day ${day}${time ? ` at ${time}` : ' (time TBD)'}`)
                 : tr('이 위치 담기', 'Save this spot')}
           </button>
-          <p className="text-center text-[10.5px] text-ink-faint">
+          <p className="text-center text-[10.5px] text-ink-soft">
             {pick ? `${pick.lat.toFixed(5)}, ${pick.lng.toFixed(5)}` : tr('아직 위치를 고르지 않았어요', 'No location picked yet')} ·
             {/* 지도 제공자는 실제로 그려진 지도(activeMap)를 따른다 — 해외에서 구글맵이 실패해
                 기본 지도(OSM)로 폴백했는데 '© Google'로 적히던 표기 불일치(v22.6). */}
@@ -688,8 +688,8 @@ export function MapPickerSheet({
               pinMode === 'memo'
                 ? tr('메모 위치 찾기 (예: 오사카 도톤보리)', 'Find a spot for the memo (e.g. Dotonbori)')
                 : overseas
-                  ? tr('현지 장소·주소 검색 (예: 하르파, Blue Lagoon)', 'Search local places (e.g. Harpa, Blue Lagoon)')
-                  : tr('장소·주소 검색 (예: 경복궁, 성수 카페, 도톤보리)', 'Search places (e.g. Gyeongbokgung, Dotonbori)')
+                  ? tr('현지 장소·주소 검색 (예: 하르파)', 'Search places (e.g. Harpa)')
+                  : tr('장소·주소 검색 (예: 경복궁, 성수 카페)', 'Search places (e.g. Gyeongbokgung, Seongsu)')
             }
             value={query}
             onChange={(e) => setQuery(e.target.value)}

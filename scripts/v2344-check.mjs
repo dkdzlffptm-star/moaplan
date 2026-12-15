@@ -167,6 +167,12 @@ try {
   await p.waitForTimeout(1100);
   await p.getByRole('button', { name: /팀 패스/ }).first().click().catch(() => undefined);
   await p.waitForTimeout(1000);
+  /* v23.47 ② — 비교표(5행)는 기본 접힘이라, 행 배치를 보는 이 검사는 먼저 펼친다(계약 갱신). */
+  const compareToggle = p.getByTestId('pro-compare-summary');
+  if (await compareToggle.count()) {
+    await compareToggle.click().catch(() => undefined);
+    await p.waitForTimeout(500);
+  }
   const pay = await p.evaluate(() => {
     const dlg = document.querySelector('[role="dialog"]');
     if (!dlg) return null;
@@ -188,6 +194,7 @@ try {
       .map((el) => (el.textContent ?? '').trim().replace(/\s+/g, ' '));
     return {
       baseline: { ...box(base), text: base?.textContent?.trim().replace(/\s+/g, ' ') ?? null },
+      summary: box(q('[data-testid="pro-compare-summary"]')),
       head: box(grid),
       cta: box(cta),
       option: box(option),
@@ -198,11 +205,29 @@ try {
       koMoney: (dlg.innerText.match(/3,900원/g) ?? []).length,
     };
   });
-  record('③ 기준 줄이 비교표 머리 바로 위에 있다', Boolean(pay?.baseline?.text) && pay.baseline.bottom <= (pay?.head?.top ?? 0) + 2 && (pay?.head?.top ?? 0) - pay.baseline.bottom <= 4, `기준 ${pay?.baseline?.bottom} → 머리 ${pay?.head?.top}`);
+  /* v23.47 ② — 기준 줄 바로 다음이 비교표 토글이다(표를 접어도 가격 기준은 보인다). */
+  record('③ 기준 줄이 비교표 토글 바로 위에 있다', Boolean(pay?.baseline?.text) && pay.baseline.bottom <= (pay?.summary?.top ?? 0) + 2 && (pay?.summary?.top ?? 0) - pay.baseline.bottom <= 10, `기준 ${pay?.baseline?.bottom} → 토글 ${pay?.summary?.top}`);
   record('③ 기준 줄이 "지금은 전부 무료 · 정식 출시 후 … 3,900원"', /지금은 전부 무료/.test(pay?.baseline?.text ?? '') && /정식 출시 후/.test(pay?.baseline?.text ?? '') && /3,900원/.test(pay?.baseline?.text ?? ''), pay?.baseline?.text ?? '없음');
   record('③ 한 쪽으로 삐져나오지 않는다(한 줄)', Boolean(pay?.baseline) && pay.baseline.h <= 32 && pay.baseline.w <= 358, `h ${pay?.baseline?.h} · w ${pay?.baseline?.w}`);
   record('③ 보이는 3,900원은 모두 출시 후 맥락', Boolean(pay) && pay.moneyLines.every((line) => /출시 후|정식 출시/.test(line)), `${pay?.koMoney}회 · ${JSON.stringify(pay?.moneyLines ?? [])}`);
-  record('③ 비교표 4행·옵션 카드가 CTA 위에서 안 잘림', Boolean(pay) && pay.tableRows >= 5 && pay.tableBottom < (pay?.cta?.top ?? 0) && (pay?.option?.bottom ?? 9e9) <= (pay?.cta?.top ?? 0), `행 ${pay?.tableRows} · 표 ${pay?.tableBottom} · 카드 ${pay?.option?.bottom} < CTA ${pay?.cta?.top}`);
+  /* 펼친 표·옵션 카드는 모달 본문 스크롤로 끝까지 닿는다 — 맨 아래로 내려 잘림이 없는지 본다(v23.47 ②). */
+  const clip = await p.evaluate(() => {
+    const dlg = document.querySelector('[role="dialog"]');
+    if (!dlg) return null;
+    dlg.scrollTop = dlg.scrollHeight;
+    const q = (sel) => dlg.querySelector(sel);
+    const grid = [...dlg.querySelectorAll('div')].find((d) => (d.className ?? '').includes('grid-cols-[1.25fr_1fr_1fr]') && /^혜택/.test((d.innerText ?? '').replace(/\s+/g, '')));
+    const wrap = grid?.parentElement;
+    const ctaBar = q('[data-testid="pro-trial-start"]')?.closest('div.sticky');
+    const r = (el) => (el ? Math.round(el.getBoundingClientRect().bottom) : null);
+    return {
+      tableBottom: r(wrap),
+      tableRows: wrap ? [...wrap.children].filter((c) => (c.className ?? '').includes('grid-cols-')).length : 0,
+      optionBottom: r(q('[data-testid="pro-option-team"]')),
+      ctaTop: ctaBar ? Math.round(ctaBar.getBoundingClientRect().top) : null,
+    };
+  });
+  record('③ 비교표 5행·옵션 카드가 CTA 위에서 안 잘림(끝까지 스크롤)', Boolean(clip) && clip.tableRows >= 6 && clip.tableBottom <= (clip.ctaTop ?? 0) && (clip.optionBottom ?? 9e9) <= (clip.ctaTop ?? 0), `행 ${clip?.tableRows} · 표 ${clip?.tableBottom} · 카드 ${clip?.optionBottom} ≤ CTA ${clip?.ctaTop}`);
   record('③ 고지가 CTA 바로 위', Boolean(pay) && (pay?.note?.bottom ?? 9e9) <= (pay?.cta?.top ?? 0), `고지 ${pay?.note?.bottom} ≤ CTA ${pay?.cta?.top}`);
   await shot(p, 'c04-paywall');
 

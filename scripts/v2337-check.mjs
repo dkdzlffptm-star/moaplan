@@ -175,7 +175,15 @@ try {
   await page.waitForTimeout(1100);
   await page.getByRole('button', { name: /팀 패스/ }).first().click();
   await page.waitForTimeout(900);
+  /* v23.47 ② — 비교표는 기본 접힘. 표 배치를 보는 이 검사는 먼저 펼친다(계약 갱신). */
+  const cmpSummary = page.getByTestId('pro-compare-summary');
+  if (await cmpSummary.count()) {
+    await cmpSummary.click().catch(() => undefined);
+    await page.waitForTimeout(500);
+  }
   const pay = await page.evaluate(() => {
+    const dlg0 = document.querySelector('[role="dialog"]');
+    if (dlg0) dlg0.scrollTop = dlg0.scrollHeight;
     const grid = [...document.querySelectorAll('div')].find((d) => (d.className ?? '').includes('grid-cols-[1.25fr_1fr_1fr]') && (d.innerText ?? '').includes('무제한'));
     const wrap = grid?.parentElement;
     const rows = wrap ? [...wrap.children].filter((c) => (c.className ?? '').includes('grid-cols-')).length : 0;
@@ -194,8 +202,8 @@ try {
     };
   });
   record(
-    '⑥ 비교표 4행이 CTA 위에서 전부 보인다',
-    pay.rows >= 5 && pay.tableBottom !== null && pay.ctaTop !== null && pay.tableBottom < pay.ctaTop,
+    '⑥ 비교표 4행이 CTA 위에서 전부 보인다(펼친 뒤 끝까지 스크롤)',
+    pay.rows >= 6 && pay.tableBottom !== null && pay.ctaTop !== null && pay.tableBottom <= pay.ctaTop,
     `행 ${pay.rows} · 표 아래 ${pay.tableBottom} < CTA ${pay.ctaTop} · scrollTop ${pay.scrollTop}`,
   );
   record('⑥ 카드 혜택 중복 없음 · 베타 고지가 CTA 위', !pay.hasFeatureList && pay.noteBottom !== null && pay.noteBottom <= pay.ctaTop, `혜택목록 ${pay.hasFeatureList} · 고지 ${pay.noteBottom} · CTA ${pay.ctaTop}`);

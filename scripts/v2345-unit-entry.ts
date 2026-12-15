@@ -53,7 +53,14 @@ check('② 게스트 저장 안내는 상시 24px 칩 + 첫 진입 토스트 1�
   const chip = home.slice(home.lastIndexOf('<button', chipAt), chipAt + 900);
   ok(/guestLive && \(/.test(home.slice(Math.max(0, chipAt - 700), chipAt)), '칩이 게스트 조건 없이 그려진다');
   ok(/h-6 /.test(chip), `칩 높이가 24px(h-6)이 아니다: ${chip.slice(0, 120)}`);
-  ok(/navigate\('\/me'\)/.test(chip), '칩이 마이로 가지 않는다');
+  /* v23.47 ① — 칩은 마이로 바로 가지 않고 **저장·백업 안내 시트**를 연다(그 시트가 마이로 이어진다). */
+  ok(/setSaveSheetOpen\(true\)/.test(chip), '칩이 저장·백업 안내 시트를 열지 않는다');
+  ok(/<GuestSaveSheet open=\{saveSheetOpen\}/.test(home), 'GuestSaveSheet 가 렌더되지 않는다');
+  const sheet = code('src/components/GuestSaveSheet.tsx');
+  ok(/data-testid="guest-save-sheet"/.test(sheet), '시트 본문 없음');
+  ok(/guest-sheet-backup/.test(sheet) && /navigate\('\/me'\)/.test(sheet), '시트에서 백업(마이)으로 이어지지 않는다');
+  ok(/moaplan\.me\.openAdvanced/.test(sheet), '백업 위치(고급)를 펼치는 신호가 없다');
+  ok(/카카오 로그인은 새 계정으로 시작돼요/.test(sheet), '시트의 카카오 고지가 없다');
   ok(/이 기기에 저장 중/.test(home), '칩 한국어 문구 없음');
   ok(/On this device/.test(home), '칩 영문 문구 없음');
   /* 백업·Google 연결로 이어지는 설명은 aria-label 이 갖는다 */

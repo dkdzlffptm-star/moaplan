@@ -101,6 +101,12 @@ try {
     /* ① 버전 — 마이 › 고급 안에 있다 */
     await p.goto(`${BASE}/#/me`, { waitUntil: 'domcontentloaded' });
     await p.waitForTimeout(1700);
+    /* v23.47 ① — 마이 배너는 기본 1줄이다. 본문·버튼을 읽는 검사는 먼저 펼친다(계약 갱신). */
+    const warnToggle = p.getByTestId('guest-warning-toggle');
+    if ((await warnToggle.count()) && (await warnToggle.getAttribute('aria-expanded')) === 'false') {
+      await warnToggle.click().catch(() => undefined);
+      await p.waitForTimeout(400);
+    }
     const adv = p.getByTestId('me-advanced-toggle');
     if (await adv.count()) { await adv.click().catch(() => undefined); await p.waitForTimeout(500); }
     const meText = await p.evaluate(() => document.body.innerText);

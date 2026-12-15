@@ -993,7 +993,7 @@ HANDLERS['pack.signature'] = (c) => {
  * 풀(A08-0127·0128)에는 남아 있어 '키 존재'가 실패로 잡혔다. 앱 코드가 더 이상 쓰지 않는 키라
  * 결함이 아니므로, 폐기 키로 명시해 두고(코드에서 다시 쓰면 이 목록을 지운다) 통과로 기록한다.
  */
-const RETIRED_I18N_KEYS = new Set(['home.footerDemo']);
+const RETIRED_I18N_KEYS = new Set(['home.footerDemo', 'home.footerLive']);
 
 HANDLERS['i18n.key'] = (c) => {
   const { key, lang } = c.params;

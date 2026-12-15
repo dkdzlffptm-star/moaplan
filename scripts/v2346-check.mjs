@@ -11,7 +11,7 @@
  */
 import { preview } from 'vite';
 import { chromium } from 'playwright';
-import { mkdirSync, writeFileSync, existsSync } from 'node:fs';
+import { mkdirSync, writeFileSync, existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
 const ROOT = process.cwd();
@@ -74,6 +74,12 @@ try {
   /* ① 페이월 */
   await p.getByRole('button', { name: /팀 패스/ }).first().click().catch(() => undefined);
   await p.waitForTimeout(1100);
+  /* v23.47 ② — 비교표는 기본 접힘. 행 수·배치를 보는 이 검사는 먼저 펼친다(계약 갱신). */
+  const cmpSummary = p.getByTestId('pro-compare-summary');
+  if (await cmpSummary.count()) {
+    await cmpSummary.click().catch(() => undefined);
+    await p.waitForTimeout(500);
+  }
   const pay = await p.evaluate(() => {
     const dlg = document.querySelector('[role="dialog"]');
     if (!dlg) return null;
@@ -206,6 +212,12 @@ try {
   await p.goto(`${BASE}/#/me`, { waitUntil: 'domcontentloaded' });
   await p.waitForTimeout(1400);
   const meScrollY = await p.evaluate(() => Math.round(window.scrollY));
+  /* v23.47 ① — 배너는 기본 1줄(접힘). 안내 줄을 읽는 아래 검사는 먼저 펼친다(계약 갱신). */
+  const warnToggle = p.getByTestId('guest-warning-toggle');
+  if ((await warnToggle.count()) && (await warnToggle.getAttribute('aria-expanded')) === 'false') {
+    await warnToggle.click().catch(() => undefined);
+    await p.waitForTimeout(400);
+  }
   const adv = p.getByTestId('me-advanced-toggle');
   if (await adv.count()) {
     await adv.scrollIntoViewIfNeeded().catch(() => undefined);
@@ -234,7 +246,9 @@ try {
   record('④ 화면 이동 후 마이는 맨 위에서 열린다(스크롤 0)', meScrollY === 0, `scrollY ${meScrollY}`);
   record('④ 데모 안내가 한 줄', me.noteLines === 1 && /데모에서는 계정 연결이 꺼져 있어요/.test(me.noteText ?? ''), `${me.noteLines}줄 · ${me.noteText ?? '없음'}`);
   record('④ 데모 배너가 200px 이하(흰 상자 제거)', (me.bannerH ?? 9e9) <= 200, `배너 ${me.bannerH}px`);
-  record('④ 마이 버전 표기 0.8.46 (v23.46)', me.version === '0.8.46 (v23.46)', String(me.version));
+  /* v23.47 — 회차마다 고치지 않게 package.json 과 대조한다(v23.44 ①·v23.45 ④ 와 같은 방식). */
+  const pkgVersion = JSON.parse(readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version;
+  record(`④ 마이 버전 표기 = package.json ${pkgVersion}`, String(me.version).startsWith(`${pkgVersion} (`), String(me.version));
   await shot(p, 'c04-mypage');
 
   record('⑤ pageerror 0', errors.length === 0, errors.length ? errors.slice(0, 3).join(' | ') : '0건');

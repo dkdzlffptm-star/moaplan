@@ -37,7 +37,7 @@ export function MapProviderSwitch({
 
   return (
     <div
-      className={`flex overflow-hidden rounded-full bg-white/95 p-0.5 shadow-sm ${className}`}
+      className={`flex overflow-hidden rounded-full bg-[#E9EDF3] p-0.5 ring-1 ring-[#DCE2EA] ${className}`}
       role="group"
       aria-label={label ?? tr('지도 종류 선택', 'Choose map type')}
       data-testid={`${testIdPrefix}-switch`}
@@ -51,8 +51,13 @@ export function MapProviderSwitch({
             onClick={() => setChoice(tab.key)}
             aria-pressed={active}
             data-testid={`${testIdPrefix}-${tab.key}`}
+            /*
+             * v23.47 ③ — 선택된 탭이 흰 배경 위 흰 배경 + 같은 회색 글자라 '고를 수 있는 칩 3개'처럼 보였다
+             * (Claude 지적: '기본 지도'가 선택된 상태가 시각적으로 약하다). 컨테이너를 한 단계 진한 회색으로,
+             * 선택 탭은 진한 파랑(brand-700, 흰 글자 4.9:1)으로 채워 **한 눈에** 구분되게 한다.
+             */
             className={`inline-flex min-h-[32px] items-center justify-center rounded-full px-2.5 py-1.5 text-[10px] font-bold transition-colors ${
-              active ? 'bg-ink text-white' : 'text-ink-soft'
+              active ? 'bg-brand-700 text-white shadow-sm' : 'text-ink-soft active:bg-white/70'
             }`}
           >
             {tab.label}

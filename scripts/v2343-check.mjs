@@ -121,6 +121,12 @@ try {
     /* ③ 마이 — 로그인 안내 한 곳 · 게스트 표기 */
     await p.goto(`${BASE}/#/me`, { waitUntil: 'domcontentloaded' });
     await p.waitForTimeout(1500);
+    /* v23.47 ① — 마이 배너는 기본 1줄이다. 본문·버튼을 읽는 검사는 먼저 펼친다(계약 갱신). */
+    const warnToggle = p.getByTestId('guest-warning-toggle');
+    if ((await warnToggle.count()) && (await warnToggle.getAttribute('aria-expanded')) === 'false') {
+      await warnToggle.click().catch(() => undefined);
+      await p.waitForTimeout(400);
+    }
     const me = await p.evaluate(() => {
       const warn = document.querySelector('[data-testid="guest-save-warning"]');
       const body = document.body.innerText;
@@ -146,7 +152,15 @@ try {
     await p.waitForTimeout(1100);
     await p.getByRole('button', { name: /팀 패스/ }).first().click().catch(() => undefined);
     await p.waitForTimeout(1000);
+    /* v23.47 ② — 비교표는 기본 접힘. 행 배치를 보는 이 검사는 먼저 펼친다(계약 갱신). */
+    const cmpSummary = p.getByTestId('pro-compare-summary');
+    if (await cmpSummary.count()) {
+      await cmpSummary.click().catch(() => undefined);
+      await p.waitForTimeout(500);
+    }
     const pay = await p.evaluate(() => {
+      const dlg0 = document.querySelector('[role="dialog"]');
+      if (dlg0) dlg0.scrollTop = dlg0.scrollHeight;
       const dlg = document.querySelector('[role="dialog"]');
       if (!dlg) return null;
       const q = (sel) => dlg.querySelector(sel);
@@ -182,7 +196,7 @@ try {
     record('④ 카드 가격이 무료(출시 후 유료, 금액은 위 기준 줄 한 곳)', /무료/.test(pay?.card ?? '') && /정식 출시 후 유료/.test(pay?.card ?? '') && !/3,900/.test(pay?.card ?? ''), (pay?.card ?? '없음').slice(0, 80));
     record('④ 화면에 3,900원 표기 1회', pay?.koMoney === 1, `${pay?.koMoney}회`);
     record('④ 보이는 베타 문장 3곳 이하', Boolean(pay) && pay.betaCount <= 3, `${pay?.betaCount}곳 · ${JSON.stringify(pay?.visibleBeta ?? [])}`);
-    record('⑤ 비교표 4행과 옵션 카드가 CTA 위에서 잘리지 않는다', Boolean(pay) && pay.tableRows >= 5 && pay.tableBottom < pay.ctaTop && pay.optionBottom <= pay.ctaTop, `행 ${pay?.tableRows} · 표 ${pay?.tableBottom} · 카드 ${pay?.optionBottom} < CTA ${pay?.ctaTop}`);
+    record('⑤ 비교표 4행과 옵션 카드가 CTA 위에서 잘리지 않는다(펼친 뒤)', Boolean(pay) && pay.tableRows >= 6 && pay.tableBottom <= pay.ctaTop && pay.optionBottom <= pay.ctaTop, `행 ${pay?.tableRows} · 표 ${pay?.tableBottom} · 카드 ${pay?.optionBottom} < CTA ${pay?.ctaTop}`);
     record('⑤ 고지가 CTA 바로 위', Boolean(pay) && pay.noteBottom !== null && pay.noteBottom <= (pay?.ctaTop ?? 0), `고지 ${pay?.noteBottom} ≤ CTA ${pay?.ctaTop}`);
     await shot(p, 'c04-paywall');
 

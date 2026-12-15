@@ -32,11 +32,12 @@ const read = (file: string) => readFileSync(file, 'utf8');
 const code = (file: string) => read(file).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 
 /* ① */
-check('① 버전·서비스워커 표기 일치(0.8.46 / v23.46 · 세 곳)', () => {
+check('① 버전·서비스워커 표기 일치(세 곳)', () => {
+  /* v23.47 — 회차마다 이 줄을 고치지 않게 'package.json 과 같은가'로 계약을 바꾼다(v23.45 ④ 와 같은 방식). */
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(pkg.version === '0.8.46', `package.json ${pkg.version}`);
-  ok(BUILD_TAG === 'v23.46', BUILD_TAG);
+  ok(/^v23\.\d+$/.test(BUILD_TAG), BUILD_TAG);
+  ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
   ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
@@ -55,7 +56,14 @@ check('② 페이월 힌트가 CTA에 가리지 않는다(소개 3줄·무료 �
   /* 무료 한도 구역은 한 문단 — 두 문단이면 다시 3줄이 되어 카드가 밀린다 */
   const noteAt = pro.indexOf('data-testid="pro-free-note"');
   ok(noteAt > 0, 'pro-free-note 없음');
-  const note = pro.slice(noteAt, pro.indexOf('</section>', noteAt));
+  /* v23.47 ② — 무료 한도 줄은 비교표 섹션에서 빠져 카드 위 한 줄 상자가 됐다(boundary: 가장 가까운 닫는 태그). */
+  const noteEnd = Math.min(
+    ...['</div>', '</section>'].map((tag) => {
+      const at = pro.indexOf(tag, noteAt);
+      return at < 0 ? Number.MAX_SAFE_INTEGER : at;
+    }),
+  );
+  const note = pro.slice(noteAt, noteEnd);
   const paras = (note.match(/<p[\s>]/g) ?? []).length;
   ok(paras === 1, `무료 한도 구역의 문단이 ${paras}개 — 1개여야 한다`);
   ok(/data-testid="pro-free-basis"/.test(note), 'pro-free-basis 없음');

@@ -89,7 +89,11 @@ export function SettingsScreen({
     handle: string;
   } | null>(null);
   const [theme, setTheme] = useState<ThemeMode>(getThemeMode);
-  const [guestWarnOpen, setGuestWarnOpen] = useState(true);
+  /**
+   * v23.47 ① — 게스트 배너는 **기본 1줄**(제목 + '자세히')로 접어 두고, 누르면 본문·버튼이 펼쳐진다.
+   * 3자 평가 공통 지적: 마이 상단 배너가 154px 를 차지해 그 아래 '내 정보'가 첫 화면에서 밀렸다.
+   */
+  const [guestWarnOpen, setGuestWarnOpen] = useState(false);
   /** 백업·저장소·버전은 '고급' 안으로 접어 둔다. */
   const [advancedOpen, setAdvancedOpen] = useState(false);
   /** 폰 홈 화면에 앱처럼 추가 — 안내 시트와 설치 가능 여부 */
@@ -101,6 +105,20 @@ export function SettingsScreen({
     setInstallable(canPromptInstall());
     const off = subscribeInstall(() => setInstallable(canPromptInstall()));
     return off;
+  }, []);
+  /**
+   * v23.47 ① — 홈의 저장·백업 안내 시트에서 '백업 파일로 저장하러 가기'로 들어오면
+   * **고급을 펼친 채** 마이가 열린다(sessionStorage 신호는 한 번만 쓴다).
+   */
+  useEffect(() => {
+    try {
+      if (sessionStorage.getItem('moaplan.me.openAdvanced') === '1') {
+        sessionStorage.removeItem('moaplan.me.openAdvanced');
+        setAdvancedOpen(true);
+      }
+    } catch {
+      /* 저장소를 못 쓰면 기본(접힘) 그대로 */
+    }
   }, []);
   const [linking, setLinking] = useState(false);
   const proInfo = getProInfo();
@@ -396,12 +414,31 @@ export function SettingsScreen({
       </header>
 
       <main className="flex-1 space-y-3 px-4 pb-[calc(env(safe-area-inset-bottom,0px)+92px)] pt-3">
-        {user.is_guest && guestWarnOpen && (
-          <section className="rounded-2xl border border-[#F3D9A4] bg-[#FFF9EC] p-3.5" data-testid="guest-save-warning">
-            <p className="flex items-center gap-1.5 text-[13px] font-extrabold text-[#7A5A12]">
-              <AlertTriangle size={14} /> {t('me.guestWarnTitle')}
-            </p>
-            <p className="mt-1 text-[11.5px] leading-relaxed text-[#7A5A12]/85">{t('me.guestWarnBody')}</p>
+        {user.is_guest && (
+          <section
+            className="rounded-2xl border border-[#F3D9A4] bg-[#FFF9EC] p-3.5"
+            data-testid="guest-save-warning"
+            data-collapsed={guestWarnOpen ? 'false' : 'true'}
+          >
+            {/* v23.47 ① — 기본은 한 줄, 누르면 본문·버튼이 펼쳐진다(배너 154px → 약 52px). */}
+            <button
+              type="button"
+              onClick={() => setGuestWarnOpen((v) => !v)}
+              aria-expanded={guestWarnOpen}
+              className="flex min-h-[32px] w-full items-center gap-1.5 text-left"
+              data-testid="guest-warning-toggle"
+            >
+              <AlertTriangle size={14} className="shrink-0 text-[#7A5A12]" />
+              <span className="min-w-0 flex-1 truncate text-[13px] font-extrabold text-[#7A5A12]">
+                {t('me.guestWarnTitle')}
+              </span>
+              <span className="shrink-0 text-[10.5px] font-bold text-[#7A5A12] underline underline-offset-2">
+                {guestWarnOpen ? tr('접기', 'Hide') : tr('자세히', 'Details')}
+              </span>
+            </button>
+            {guestWarnOpen && (
+              <div className="mt-1.5" data-testid="guest-warning-body">
+                <p className="text-[11.5px] leading-relaxed text-[#7A5A12]/85">{t('me.guestWarnBody')}</p>
             <div className="mt-2.5 flex gap-1.5">
               {/* v23.40: 데모(로컬 백엔드)에서는 연결이 꺼져 있어 누를 수 없는 파란 주 버튼만 남았다 —
                   로그인 화면의 '출시 예정'과 어긋나 보이던 자리(외부 평가 2회 지적). 대신 이유를 한 줄로 적는다.
@@ -434,6 +471,8 @@ export function SettingsScreen({
                 {t('me.guestWarnLater')}
               </button>
             </div>
+              </div>
+            )}
           </section>
         )}
 

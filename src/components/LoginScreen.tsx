@@ -242,6 +242,19 @@ export function LoginScreen({ onLogin, errorMessage }: { onLogin: (user: AppUser
                     <span className={ready ? '' : 'opacity-75 grayscale'}>{p.icon}</span>
                   )}
                   {t(p.labelKey)}
+                  {/*
+                   * v23.47 ① — 카카오는 기존 게스트 일정을 이어받지 않는다(새 계정으로 시작).
+                   * 마이 배너·저장 안내 시트가 그 말을 하지만, 로그인 버튼을 누르는 순간에는 보이지 않는다.
+                   * 버튼 안에 짧은 라벨로 붙여 **누르기 전에** 한 번 더 알린다(3자 평가 공통 지적).
+                   */}
+                  {p.id === 'kakao' && ready && (
+                    <span
+                      className="rounded-full bg-[#191919]/10 px-1.5 py-0.5 text-[9px] font-bold text-[#191919]/75"
+                      data-testid="login-kakao-newaccount"
+                    >
+                      {tr('새 계정으로 시작', 'new account')}
+                    </span>
+                  )}
                   {/* 9px 옅은 회색(2.01:1)은 사실상 읽히지 않았다 — AA(4.5:1)를 넘는 ink-soft 로(v23.31). */}
                   {!ready && (
                     <span className="rounded bg-white px-1.5 py-0.5 text-[9px] font-bold text-ink-soft ring-1 ring-[#E8EBEF]">{t('login.soon')}</span>

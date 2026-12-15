@@ -21,6 +21,7 @@ import { Logo } from './Logo';
 import { BottomNav } from './BottomNav';
 import { usePro } from '../lib/pro';
 import { ProModal } from './ProModal';
+import { GuestSaveSheet } from './GuestSaveSheet';
 import { useToast } from './ui/Toast';
 import { db, dataMode } from '../services/db';
 import { supabase, supabaseEnabled } from '../services/supabaseClient';
@@ -181,6 +182,8 @@ export function HomeScreen({
   const [counts, setCounts] = useState<Record<string, number>>({});
   const [filter, setFilter] = useState<Filter>('all');
   const [proOpen, setProOpen] = useState(false);
+  /** v23.47 ① — '이 기기에 저장 중' 칩 → 저장·백업 안내 시트 */
+  const [saveSheetOpen, setSaveSheetOpen] = useState(false);
   /** 이 기기에 저장한 오프라인 팩 — 서버에 못 붙어도 여기서 일정으로 들어갈 수 있다. */
   const [offlinePacks, setOfflinePacks] = useState<OfflinePackMeta[]>(() => listOfflinePacks(user.id));
   const [invites, setInvites] = useState<PlanInvite[]>([]);
@@ -507,11 +510,11 @@ export function HomeScreen({
             {guestLive && (
               <button
                 type="button"
-                onClick={() => navigate('/me')}
+                onClick={() => setSaveSheetOpen(true)}
                 className="flex h-6 shrink-0 items-center gap-1 rounded-full border border-[#E5E8EB] bg-white px-2 text-[9.5px] font-bold text-ink-soft shadow-card active:bg-[#F7F8FA]"
                 aria-label={tr(
-                  '이 기기에만 저장돼요 — 눌러서 백업·Google 연결(마이)',
-                  'Saved only on this device — tap for backup and Google sign-in (My page)',
+                  '이 기기에만 저장돼요 — 눌러서 저장 위치·백업·Google 연결 안내',
+                  'Saved only on this device — tap for where it is saved, backup and Google sign-in',
                 )}
                 data-testid="home-store-chip"
               >
@@ -910,6 +913,7 @@ export function HomeScreen({
 
       <BottomNav active="home" />
       <ProModal open={proOpen} onClose={() => setProOpen(false)} />
+      <GuestSaveSheet open={saveSheetOpen} onClose={() => setSaveSheetOpen(false)} />
     </div>
   );
 }

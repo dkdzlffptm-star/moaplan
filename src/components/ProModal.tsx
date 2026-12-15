@@ -110,50 +110,22 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
         </button>
       </div>
 
-      {/* v23.37: 비교표를 옵션 카드 **위**로 올렸다 — 아래에 있으면 88dvh 시트의 고정 CTA 가
-          표를 1행만 남기고 잘라 보였고(외부 평가), 카드 혜택 문구와 같은 말이 두 번 나왔다. */}
-      <section className="mt-3 overflow-hidden rounded-2xl border border-[#EEF1F5]">
-        {/* 무료 한도 기준은 **이 한 곳에서만** 말한다 — 표에는 횟수만 적어 기준이 두 개로 보이던 문제를 없앤다(v23.31). */}
-        <div className="border-b border-[#EEF1F5] bg-white px-3 py-1.5" data-testid="pro-free-note">
-          {/* v23.46 ① — 두 문단(1줄 + 2줄)을 한 문단(2줄)으로 합쳐 19px 이상을 돌려준다.
-              '베타에서는 지금 쓰는 기기에서 세요'라는 기준 문장은 그대로 남긴다(v23.31 계약). */}
-          <p className="text-[10.5px] leading-relaxed text-ink-soft" data-testid="pro-free-basis">
-            {tr(
-              '계속 무료인 기능은 뺐어요 — 무료 한도는 AI 계정당 2회 · 영수증 일정당 3장, 베타에서는 지금 쓰는 기기에서 세요.',
-              'Only what Team Pass changes is listed — free caps: 2 AI courses per account, 3 receipt scans per plan, counted on this device in the beta.',
-            )}
-          </p>
-        </div>
-        {/*
-         * v23.44 ② — 3,900원의 **기준 줄**. v23.43 에서 '지금은 무료'로 뜻을 모았지만,
-         * 외부 평가는 "무료 범위가 넓어 3,900원의 명분이 약하다"(Gemini, 수익 7.0→6.7)고 반대로 읽었다.
-         * 비교표 머리 바로 위에 '지금 / 출시 후'의 시간 기준을 한 줄로 못박아, 무료와 가격이
-         * 서로 다른 시점의 이야기임을 한 눈에 보이게 한다.
-         */}
-        <div
-          className="border-b border-[#FDE8C8] bg-[#FFFBF2] px-3 py-1.5 text-center text-[10.5px] font-extrabold text-[#8A5A08]"
-          data-testid="pro-free-baseline"
-        >
-          {tr('지금은 전부 무료 · 정식 출시 후 팀 패스 3,900원', 'Everything is free now · ₩3,900 for Team Pass after launch')}
-        </div>
-        <div className="grid grid-cols-[1.25fr_1fr_1fr] bg-[#F7F8FA] px-3 py-2 text-[10.5px] font-bold text-ink-soft">
-          <span>{tr('혜택', 'Benefit')}</span>
-          <span className="text-center">{tr('무료', 'Free')}</span>
-          <span className="text-center text-brand-700">{tr('팀 패스', 'Team Pass')}</span>
-        </div>
-        {COMPARE.map((row, idx) => (
-          <div
-            key={row.label.ko}
-            className={`grid grid-cols-[1.25fr_1fr_1fr] items-center px-3 py-1.5 text-[11px] ${
-              idx % 2 === 0 ? 'bg-white' : 'bg-[#FBFCFD]'
-            }`}
-          >
-            <span className="pr-1 font-semibold leading-snug text-ink-soft">{tr(row.label.ko, row.label.en)}</span>
-            <span className="text-center leading-snug text-ink-soft">{tr(row.free.ko, row.free.en)}</span>
-            <span className="text-center font-semibold leading-snug text-brand-700">{tr(row.pro.ko, row.pro.en)}</span>
-          </div>
-        ))}
-      </section>
+      {/*
+       * v23.47 ② — **옵션 카드 먼저, 비교표는 접어서**. 3자 외부 평가 공통 지적(Claude 4.5 · GPT 5.8):
+       * 한 화면에 제목·소개·기준 문단·5행 비교표·옵션 카드·아코디언·CTA 가 모두 있어 "정보 밀도가 높다".
+       * 사는 사람이 먼저 알아야 하는 것은 '무엇을 얼마에'이므로 옵션 카드를 위로 올리고,
+       * 항목별 비교표는 필요할 때 펼치는 토글로 내린다(접힌 채로도 5개 항목·3,900원 기준 줄은 요약에 보인다).
+       * 무료 한도 기준은 **이 한 곳에서만** 말한다(v23.31 계약) — 표에는 횟수만 적는다.
+       */}
+      <div className="mt-2 rounded-xl bg-[#F7F8FA] px-3 py-1.5" data-testid="pro-free-note">
+        {/* v23.46 ① — '베타에서는 지금 쓰는 기기에서 세요'라는 기준 문장은 그대로 남긴다(v23.31 계약). */}
+        <p className="text-[10.5px] leading-relaxed text-ink-soft" data-testid="pro-free-basis">
+          {tr(
+            '계속 무료인 기능은 뺐어요 — 무료 한도는 AI 계정당 2회 · 영수증 일정당 3장, 베타에서는 지금 쓰는 기기에서 세요.',
+            'Only what Team Pass changes is listed — free caps: 2 AI courses per account, 3 receipt scans per plan, counted on this device in the beta.',
+          )}
+        </p>
+      </div>
 
       {pro ? (
         <section className="mt-4 rounded-2xl border border-brand-200 bg-brand-50/60 p-3.5" data-testid="pro-active-card">
@@ -233,6 +205,47 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
           })}
         </div>
       )}
+
+      {/*
+       * v23.47 ② — 가격의 시간 기준(지금/출시 후)은 접힌 채로도 보이는 한 줄로 남긴다(v23.44 ② 계약).
+       * 항목별 비교(5행)는 아래 토글 안으로 내려 기본 접힘 — 카드·CTA 가 첫 화면에서 다 보인다.
+       */}
+      <div
+        className="mt-2 rounded-xl border border-[#FDE8C8] bg-[#FFFBF2] px-3 py-1.5 text-center text-[10.5px] font-extrabold text-[#8A5A08]"
+        data-testid="pro-free-baseline"
+      >
+        {tr('지금은 전부 무료 · 정식 출시 후 팀 패스 3,900원', 'Everything is free now · ₩3,900 for Team Pass after launch')}
+      </div>
+      <details className="group mt-1.5 overflow-hidden rounded-xl border border-[#EEF1F5]" data-testid="pro-compare-toggle">
+        <summary
+          className="flex cursor-pointer list-none items-center justify-between gap-2 px-2.5 py-2 text-[10.5px] font-bold text-ink-soft"
+          data-testid="pro-compare-summary"
+        >
+          <span className="inline-flex items-center gap-1">
+            {tr('무료와 팀 패스, 항목별로 비교 (5개)', 'Free vs Team Pass — compare 5 items')}
+          </span>
+          <span className="shrink-0 text-ink-mute transition-transform group-open:rotate-180">▾</span>
+        </summary>
+        <div className="border-t border-[#EEF1F5]">
+          <div className="grid grid-cols-[1.25fr_1fr_1fr] bg-[#F7F8FA] px-3 py-2 text-[10.5px] font-bold text-ink-soft">
+            <span>{tr('혜택', 'Benefit')}</span>
+            <span className="text-center">{tr('무료', 'Free')}</span>
+            <span className="text-center text-brand-700">{tr('팀 패스', 'Team Pass')}</span>
+          </div>
+          {COMPARE.map((row, idx) => (
+            <div
+              key={row.label.ko}
+              className={`grid grid-cols-[1.25fr_1fr_1fr] items-center px-3 py-1.5 text-[11px] ${
+                idx % 2 === 0 ? 'bg-white' : 'bg-[#FBFCFD]'
+              }`}
+            >
+              <span className="pr-1 font-semibold leading-snug text-ink-soft">{tr(row.label.ko, row.label.en)}</span>
+              <span className="text-center leading-snug text-ink-soft">{tr(row.free.ko, row.free.en)}</span>
+              <span className="text-center font-semibold leading-snug text-brand-700">{tr(row.pro.ko, row.pro.en)}</span>
+            </div>
+          ))}
+        </div>
+      </details>
 
 
       {/*

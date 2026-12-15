@@ -369,7 +369,7 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
             <span>{tr('지출 {n}건', '{n} expenses', { n: expenses.length })}</span>
           </div>
           {settlement.total > 0 && members.length > 1 && (
-            <p className="mt-1.5 text-[10px] leading-snug text-ink-faint" data-testid="split-rounding-note">
+            <p className="mt-1.5 text-[10px] leading-snug text-ink-soft" data-testid="split-rounding-note">
               {tr(
                 '1인당은 원 단위로 반올림한 평균이에요 · 송금액과 1~2원, 차등·외화는 조금 더 다를 수 있어요.',
                 'Per-person is the average rounded to the won — transfers can differ by ₩1–2, a little more with custom shares or foreign currency.',

@@ -824,7 +824,7 @@ export function PlaceSheet({
               className="input pl-10"
               placeholder={
                 overseasSearch
-                  ? tr('현지 장소·주소 검색 (예: 하르파, Blue Lagoon)', 'Search local places (e.g. Harpa, Blue Lagoon)')
+                  ? tr('현지 장소·주소 검색 (예: 하르파)', 'Search places (e.g. Harpa)')
                   : searchContext.scope === 'korea'
                     ? tr('한국 장소·지역으로 검색 (예: 성수 카페, 서대문구 나오스시)', 'Search Korean places (e.g. Seongsu cafe, Naosushi)')
                     : tr('장소명, 지역으로 검색 (예: 성수 카페)', 'Search by place or area')

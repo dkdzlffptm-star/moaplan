@@ -1,0 +1,157 @@
+import { useState } from 'react';
+import { AlertTriangle, CloudDownload, Info, ShieldCheck, Smartphone, X } from 'lucide-react';
+import { Modal } from './ui/Modal';
+import { useToast } from './ui/Toast';
+import { db, dataMode } from '../services/db';
+import { navigate } from '../lib/router';
+import { useTranslate } from '../lib/i18n';
+
+/**
+ * v23.47 ① — 홈의 '이 기기에 저장 중' 칩을 누르면 열리는 **저장·백업 안내 시트**.
+ *
+ * 왜 필요한가
+ *   v23.45 의 24px 칩은 "이 기기에 저장 중"이라는 **사실**만 말하고, 칩을 누르면 마이페이지로
+ *   바로 보냈다. 그런데 3자 외부 평가(Gemini·GPT-6 Luna·Claude Haiku)가 모두 같은 곳을 찍었다 —
+ *   "게스트 데이터가 언제 사라지는지, 지금 무엇을 해 두면 안전한지"가 화면 어디에도 없다.
+ *   칩을 누르는 사람의 질문은 "그래서 어떻게 해?"이므로, 그 자리에서 세 가지를 답한다.
+ *     · 어디에 저장되나(이 휴대폰 브라우저, 서버 계정 아님)
+ *     · 언제 사라지나(기록·사이트 데이터 삭제, 기기 변경)
+ *     · 지금 할 수 있는 일(백업 파일 저장 / Google 연결)
+ *   카카오 로그인은 게스트 일정을 이어받지 않으므로 그 자리에서 한 번 더 고지한다(카카오 탭 고지와 같은 말).
+ */
+export function GuestSaveSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const tr = useTranslate();
+  const toast = useToast();
+  const [linking, setLinking] = useState(false);
+
+  const linkGoogle = async () => {
+    setLinking(true);
+    try {
+      await db.linkGoogle?.();
+      toast.show(tr('Google 계정으로 이동해 연결을 마쳐 주세요.', 'Continue on Google to finish linking.'), 'success');
+    } catch (error) {
+      toast.show(
+        error instanceof Error && /manual linking|disabled/i.test(error.message)
+          ? tr(
+              '지금은 Google 연결 설정이 꺼져 있어요. 로그아웃 화면에서 Google 로그인을 이용해 주세요.',
+              'Google linking is not enabled yet. Please use Google sign-in from the login screen.',
+            )
+          : tr('Google 연결을 시작하지 못했어요. 잠시 후 다시 시도해 주세요.', "Couldn't start Google linking. Please try again."),
+        'error',
+      );
+    } finally {
+      setLinking(false);
+    }
+  };
+
+  /** 마이 › 고급(백업)을 펼친 상태로 연다 — 시트에서 '어디를 눌러야 하나'를 다시 찾지 않게. */
+  const goBackup = () => {
+    try {
+      sessionStorage.setItem('moaplan.me.openAdvanced', '1');
+    } catch {
+      /* 저장소를 못 쓰면 그냥 마이로 보낸다(고급은 한 번 더 누르면 된다) */
+    }
+    onClose();
+    navigate('/me');
+  };
+
+  return (
+    <Modal open={open} onClose={onClose} label={tr('저장·백업 안내', 'Where your plans are saved')}>
+      <div data-testid="guest-save-sheet">
+        <div className="flex items-start justify-between">
+          <div>
+            <p className="inline-flex items-center gap-1.5 rounded-full bg-[#EEF5FF] px-2.5 py-1 text-[10.5px] font-extrabold text-brand-700">
+              <Info size={12} /> {tr('게스트로 둘러보는 중', 'Browsing as a guest')}
+            </p>
+            <h2 className="mt-2 break-keep text-[18px] font-extrabold leading-snug tracking-tight text-ink">
+              {tr('일정은 이 기기에만 있어요', 'Your plans live on this device only')}
+            </h2>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="-mr-1.5 -mt-1 rounded-full p-2 text-ink-faint active:bg-[#F2F4F6]"
+            aria-label={tr('닫기', 'Close')}
+          >
+            <X size={18} />
+          </button>
+        </div>
+
+        <ul className="mt-3 space-y-2">
+          <li className="flex gap-2.5 rounded-2xl bg-[#F7F8FA] p-3" data-testid="guest-save-where">
+            <Smartphone size={16} className="mt-0.5 shrink-0 text-ink-soft" />
+            <div className="min-w-0">
+              <p className="text-[12.5px] font-extrabold text-ink">{tr('어디에 저장되나요', 'Where it is saved')}</p>
+              <p className="mt-0.5 text-[11.5px] leading-relaxed text-ink-soft">
+                {tr(
+                  '이 휴대폰 브라우저에 저장돼요. 서버 계정에는 아직 올라가지 않았어요.',
+                  'In this phone’s browser. Nothing has been uploaded to a server account yet.',
+                )}
+              </p>
+            </div>
+          </li>
+          <li className="flex gap-2.5 rounded-2xl bg-[#FFF9EC] p-3" data-testid="guest-save-risk">
+            <AlertTriangle size={16} className="mt-0.5 shrink-0 text-[#B4780A]" />
+            <div className="min-w-0">
+              <p className="text-[12.5px] font-extrabold text-[#7A5A12]">{tr('이럴 때 사라져요', 'When it can disappear')}</p>
+              <p className="mt-0.5 text-[11.5px] leading-relaxed text-[#7A5A12]/90">
+                {tr(
+                  '브라우저 기록·사이트 데이터를 지우거나, 기기를 바꾸거나, 시크릿 창을 닫으면 사라져요.',
+                  'Clearing browser history/site data, switching devices, or closing a private window erases it.',
+                )}
+              </p>
+            </div>
+          </li>
+          <li className="flex gap-2.5 rounded-2xl bg-[#F2F8F4] p-3" data-testid="guest-save-keep">
+            <ShieldCheck size={16} className="mt-0.5 shrink-0 text-[#0F8A65]" />
+            <div className="min-w-0">
+              <p className="text-[12.5px] font-extrabold text-[#0B6B4F]">{tr('지금 해 두면 안전해요', 'Safe to do now')}</p>
+              <p className="mt-0.5 text-[11.5px] leading-relaxed text-[#0B6B4F]/90">
+                {tr(
+                  '백업 파일로 한 번 받아 두거나, Google로 연결하면 다른 기기에서도 이어서 써요.',
+                  'Save a backup file once, or link Google to keep it on other devices.',
+                )}
+              </p>
+            </div>
+          </li>
+        </ul>
+
+        <div className="mt-3 space-y-2">
+          {dataMode === 'supabase' ? (
+            <button
+              type="button"
+              disabled={linking}
+              onClick={() => void linkGoogle()}
+              className="btn-primary disabled:opacity-60"
+              data-testid="guest-sheet-link-google"
+            >
+              <Smartphone size={16} /> {linking ? tr('연결 중…', 'Linking…') : tr('Google로 연결하고 이어 쓰기', 'Link Google and keep it')}
+            </button>
+          ) : (
+            <p className="rounded-xl bg-[#EEF5FF] px-3 py-2 text-[11px] font-semibold leading-relaxed text-brand-700" data-testid="guest-sheet-demo-note">
+              {tr(
+                '데모에서는 계정 연결이 꺼져 있어요 — 아래 백업 파일이 지금 쓸 수 있는 방법이에요.',
+                'Linking is off in this demo — the backup file below is the way to keep it.',
+              )}
+            </p>
+          )}
+          <button
+            type="button"
+            onClick={goBackup}
+            className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-white py-2.5 text-[13px] font-bold text-ink-soft ring-1 ring-[#E5E8EB] active:bg-[#F7F8FA]"
+            data-testid="guest-sheet-backup"
+          >
+            <CloudDownload size={15} /> {tr('백업 파일로 저장하러 가기', 'Go save a backup file')}
+          </button>
+        </div>
+
+        <p className="mt-2.5 rounded-xl bg-[#F7F8FA] px-3 py-2 text-[10.5px] leading-relaxed text-ink-soft" data-testid="guest-sheet-kakao">
+          {tr(
+            '카카오 로그인은 새 계정으로 시작돼요 — 지금 이 일정은 이어지지 않아요.',
+            'Kakao sign-in starts a new account — these plans are not carried over.',
+          )}
+        </p>
+      </div>
+    </Modal>
+  );
+}

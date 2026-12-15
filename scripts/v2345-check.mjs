@@ -159,6 +159,12 @@ try {
   await p.waitForTimeout(1100);
   await p.getByRole('button', { name: /팀 패스/ }).first().click().catch(() => undefined);
   await p.waitForTimeout(1000);
+  /* v23.47 ② — 비교표는 기본 접힘. 행 내용을 보는 이 검사는 먼저 펼친다(계약 갱신). */
+  const compareToggle = p.getByTestId('pro-compare-summary');
+  if (await compareToggle.count()) {
+    await compareToggle.click().catch(() => undefined);
+    await p.waitForTimeout(500);
+  }
   const pay = await p.evaluate(() => {
     const dlg = document.querySelector('[role="dialog"]');
     if (!dlg) return null;
@@ -181,7 +187,21 @@ try {
   record('③ 비교표에 포토북 행이 있다', Boolean(pay?.photo), pay?.photo?.text ?? '없음');
   record('③ 포토북 행: 무료 30장 → 패스 무제한', /30장/.test(pay?.photo?.text ?? '') && /무제한/.test(pay?.photo?.text ?? ''), pay?.photo?.text ?? '없음');
   record('③ 비교표 5행(머리 포함 6)', (pay?.rows ?? 0) === 6, `${pay?.rows}행`);
-  record('③ 표 하단이 CTA 위에서 잘리지 않는다', Boolean(pay) && (pay.tableBottom ?? 9e9) < (pay?.cta?.top ?? 0), `표 ${pay?.tableBottom} < CTA ${pay?.cta?.top}`);
+  /* 펼친 표는 모달 본문 스크롤로 끝까지 닿는다 — 맨 아래로 내려 잘림이 없는지 본다(v23.47 ②). */
+  const clip = await p.evaluate(() => {
+    const dlg = document.querySelector('[role="dialog"]');
+    if (!dlg) return null;
+    dlg.scrollTop = dlg.scrollHeight;
+    const q = (sel) => dlg.querySelector(sel);
+    const grid = [...dlg.querySelectorAll('div')].find((d) => (d.className ?? '').includes('grid-cols-[1.25fr_1fr_1fr]') && /^혜택/.test((d.innerText ?? '').replace(/\s+/g, '')));
+    const wrap = grid?.parentElement;
+    const ctaBar = q('[data-testid="pro-trial-start"]')?.closest('div.sticky');
+    return {
+      tableBottom: wrap ? Math.round(wrap.getBoundingClientRect().bottom) : null,
+      ctaTop: ctaBar ? Math.round(ctaBar.getBoundingClientRect().top) : null,
+    };
+  });
+  record('③ 표 하단이 CTA 위에서 잘리지 않는다(끝까지 스크롤)', Boolean(clip) && (clip.tableBottom ?? 9e9) <= (clip.ctaTop ?? 0), `표 ${clip?.tableBottom} ≤ CTA ${clip?.ctaTop}`);
   record('③ 기준 줄은 그대로', /지금은 전부 무료/.test(pay?.baseline ?? '') && /3,900원/.test(pay?.baseline ?? ''), pay?.baseline ?? '없음');
   await shot(p, 'c04-paywall');
 
