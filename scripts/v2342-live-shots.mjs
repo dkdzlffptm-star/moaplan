@@ -86,18 +86,22 @@ try {
     const g = r(guide);
     const n = r(note);
     const pw = r(pwa);
+    const closeBtn = guide ? [...guide.querySelectorAll('button')].pop() : null;
+    const cb = r(closeBtn);
     return {
       guideH: g ? Math.round(g.height) : null,
       note: note ? (note.textContent ?? '').trim() : null,
       noteLines: n ? Math.round(n.height) : null,
       truncated: note ? note.scrollWidth > note.clientWidth + 1 : null,
       pwa: pw ? { w: Math.round(pw.width), h: Math.round(pw.height) } : null,
+      pwaCloseGap: pw && cb ? Math.round(cb.left - pw.right) : null,
       firstCardTop: card ? Math.round(card.getBoundingClientRect().top) : null,
     };
   });
   rec('① 홈 안내 배너 한 줄(52px 이하)', home.guideH !== null && home.guideH <= 52, `${home.guideH}px`);
   rec('① 게스트 저장 안내 문구가 잘리지 않는다', home.truncated === false, `"${home.note}" · 문단 ${home.noteLines}px · 잘림 ${home.truncated}`);
   rec('① PWA 힌트 32px 아이콘', Boolean(home.pwa) && home.pwa.w === 32 && home.pwa.h === 32, home.pwa ?? '없음');
+  rec('① PWA 아이콘과 닫기 X 사이 8px 이상', home.pwaCloseGap !== null && home.pwaCloseGap >= 8, `${home.pwaCloseGap}px`);
   rec('① 첫 카드 위치', home.firstCardTop !== null && home.firstCardTop <= 300, `y${home.firstCardTop}`);
   await shot('01-home');
 
