@@ -11,7 +11,7 @@
  */
 import { preview } from 'vite';
 import { chromium } from 'playwright';
-import { mkdirSync, writeFileSync, existsSync } from 'node:fs';
+import { mkdirSync, writeFileSync, existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
 const ROOT = process.cwd();
@@ -346,7 +346,11 @@ try {
     await e2.waitForTimeout(600);
   }
   const verText = await e2.evaluate(() => document.body.innerText);
-  record('⑥ 마이 버전 0.8.50 (v23.50)', /0\.8\.50 \(v23\.50\)/.test(verText), (verText.match(/0\.8\.\d+ \(v23\.\d+\)/) ?? ['없음'])[0]);
+  /* v23.51 — 버전 리터럴 대신 package.json 과 대조한다(회차마다 이 줄을 고치지 않게, v2349 계약과 같게). */
+  const pkgVersion = JSON.parse(readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version;
+  const pkgTag = `v23.${String(pkgVersion).split('.')[2]}`;
+  const verRe = new RegExp(`${String(pkgVersion).replace(/\./g, '\\.')} \\(${pkgTag}\\)`);
+  record(`⑥ 마이 버전 ${pkgVersion} (${pkgTag})`, verRe.test(verText), (verText.match(/0\.8\.\d+ \(v23\.\d+\)/) ?? ['없음'])[0]);
   await shot(e2, '08-me-version');
   await emptyPlanCtx.close().catch(() => undefined);
 

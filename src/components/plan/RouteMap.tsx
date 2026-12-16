@@ -272,6 +272,55 @@ export function RouteMap({
           {/* 안내문 — 예전에는 조건부 문장이 이어 붙어 5줄이 됐다(v23.23 정보 밀도).
               지금은 (1) 실제로 문제가 있을 때만 작은 칩으로 알리고 (2) 공통 안내는 한 줄로 줄인다. */}
           <div className="border-t border-[#F2F4F6] px-3 py-1.5" data-testid="map-note">
+            {/*
+             * v23.51 ① — 기능별 '데모·추정·미지원' 배지.
+             * Claude 1순위 지적: "지도·이동시간이 무엇을 근거로 하는지, 대중교통은 왜 없는지가
+             * 화면 어디에도 없다." 돈을 쓰지 않는 한 지도 데이터(OSM)와 경로 계산(직선·도보 4km/h)은
+             * 바뀌지 않으므로, **바뀌지 않는 한계를 숨기지 않고 기능 옆에 붙인다.**
+             * 문장을 늘리면 밀도가 나빠지므로 배지(칩)로만 말하고 자세한 설명은 title 에 둔다.
+             */}
+            <div className="mb-1 flex flex-wrap items-center gap-1" data-testid="map-badges">
+              <span
+                className="rounded-full bg-[#F2F4F6] px-1.5 py-[1px] text-[9px] font-bold text-ink-soft"
+                title={trText(
+                  '지금은 OpenStreetMap 지도 위에 핀과 동선을 그려요. 영업시간·평점 같은 실시간 정보는 담기지 않아요.',
+                  'Pins and routes are drawn on OpenStreetMap. Live place details such as hours and ratings are not included.',
+                )}
+                data-testid="map-badge-source"
+              >
+                {trText('지도', 'Map')} · {activeMap === 'google' ? 'Google' : activeMap === 'kakao' ? 'Kakao' : 'OpenStreetMap'}
+              </span>
+              <span
+                className="rounded-full border border-dashed border-brand-300 bg-white px-1.5 py-[1px] text-[9px] font-bold text-brand-700"
+                title={trText(
+                  '직선거리와 도보 시속 4km로 어림한 시간이에요 — 실제 경로·교통 사정에 따라 달라요.',
+                  'Estimated from straight-line distance at 4 km/h walking — real routes and traffic can differ.',
+                )}
+                data-testid="map-badge-eta"
+              >
+                {trText('이동시간 · 추정', 'Walk time · est.')}
+              </span>
+              <span
+                className="rounded-full bg-[#F2F4F6] px-1.5 py-[1px] text-[9px] font-bold text-ink-soft"
+                title={trText(
+                  '장소의 이름·주소·좌표만 저장해요. 영업시간·평점·사진은 제공하지 않아요.',
+                  'Only name, address and coordinates are stored. Hours, ratings and photos are not provided.',
+                )}
+                data-testid="map-badge-place"
+              >
+                {trText('장소 정보 · 이름·좌표', 'Place data · name & pin')}
+              </span>
+              <span
+                className="rounded-full bg-[#FFF7E8] px-1.5 py-[1px] text-[9px] font-bold text-[#9A6A00]"
+                title={trText(
+                  '이 앱은 대중교통 경로를 계산하지 않아요 — 구간을 누르면 카카오맵·네이버지도·구글맵에서 대중교통 길안내가 열려요.',
+                  'This app does not compute transit routes — tap a leg to open transit directions in Kakao Map, Naver Map or Google Maps.',
+                )}
+                data-testid="map-badge-transit"
+              >
+                {trText('대중교통 · 지도 앱에서', 'Transit · in map apps')}
+              </span>
+            </div>
             {(overlapped > 0 || missingCount > 0 || offMap.length > 0) && (
               <div className="mb-1 flex flex-wrap items-center gap-1">
                 {overlapped > 0 && (

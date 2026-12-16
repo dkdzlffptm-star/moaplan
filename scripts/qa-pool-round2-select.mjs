@@ -29,6 +29,9 @@ const OUT = argOf('out', path.join(ROOT, 'qa-results/round2-ids.json'));
 /* --exclude qa-results/round2-ids.json[,다른파일] : 앞선 배치에서 이미 뽑은 케이스를 빼고 새 표본을 만든다.
    파일은 선택기 출력(JSON 의 ids) 또는 콤마로 이어진 id 목록(.txt) 어느 쪽이어도 된다. */
 const EXCLUDE_FILES = argOf('exclude', '') ? argOf('exclude', '').split(',').map((s) => s.trim()).filter(Boolean) : [];
+/* --proportional : 남은 풀이 몇 축에만 몰려 있을 때(5라운드 후반부) 고정 QUOTA 대신
+   **남은 풀 크기에 비례**해 SIZE 를 나눈다. 풀이 작은 축은 전량이 들어간다. */
+const PROPORTIONAL = args.includes('--proportional');
 const excluded = new Set();
 for (const file of EXCLUDE_FILES) {
   const raw = readFileSync(path.isAbsolute(file) ? file : path.join(ROOT, file), 'utf8');
@@ -140,8 +143,11 @@ files.forEach((f) => {
 const perAxis = {};
 const ids = [];
 const summary = [];
+const poolTotalRemaining = Object.values(pool).reduce((s, rows) => s + rows.length, 0);
 for (const [code, rows] of Object.entries(pool)) {
-  const quota = Math.min(rows.length, Math.max(20, Math.round(SIZE * (QUOTA[code] ?? 0.05))));
+  const quota = PROPORTIONAL
+    ? Math.min(rows.length, Math.max(1, Math.round((SIZE * rows.length) / Math.max(1, poolTotalRemaining))))
+    : Math.min(rows.length, Math.max(20, Math.round(SIZE * (QUOTA[code] ?? 0.05))));
   /* 1) 패밀리별 몫 — 패밀리 크기에 비례하되 작은 패밀리도 최소 6건은 들어가게 */
   const fams = [...new Set(rows.map((r) => r.family))];
   const famQuota = {};

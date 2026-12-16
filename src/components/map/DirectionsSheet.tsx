@@ -106,6 +106,13 @@ export function DirectionsSheet({
           </a>
         ))}
 
+        <p className="px-1 pt-0.5 text-[10px] leading-relaxed text-ink-faint" data-testid="directions-transit-note">
+          {/* v23.51 ① — 이 앱이 계산하는 것과 지도 앱에 넘기는 것을 구분해 말한다(대중교통 '미지원' 고지). */}
+          {tr(
+            '이 앱은 도보 거리만 어림해요 · 대중교통·운전 경로는 아래 지도 앱이 실제 경로로 안내해요.',
+            'This app estimates walking distance only — transit and driving routes come from the map apps below.',
+          )}
+        </p>
         <p className="px-1 pt-0.5 text-[10px] leading-relaxed text-ink-faint">
           {tr(
             '지도 앱이 설치되어 있으면 앱으로, 없으면 웹 지도로 열려요. 장소명만 있고 좌표가 없으면 이름으로 찾은 뒤 길 안내를 눌러 주세요.',

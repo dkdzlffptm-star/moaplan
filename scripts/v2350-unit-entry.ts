@@ -32,12 +32,12 @@ const read = (file: string) => readFileSync(file, 'utf8');
 const code = (file: string) => read(file).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 
 /* ① */
-check('① 버전·서비스워커 표기 일치(0.8.50 / v23.50 · 세 곳)', () => {
+check('① 버전·서비스워커 표기 일치(package.json · 세 곳)', () => {
+  /* v23.51 — 리터럴 대신 package.json 대조(회차마다 이 줄을 고치지 않게). */
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(pkg.version === '0.8.50', `package.json ${pkg.version}`);
-  ok(BUILD_TAG === 'v23.50', BUILD_TAG);
   ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
+  ok(BUILD_TAG === `v23.${pkg.version.split('.')[2]}`, BUILD_TAG);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');

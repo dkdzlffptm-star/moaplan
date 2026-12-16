@@ -7,7 +7,9 @@ import {
   ChevronRight,
   CloudDownload,
   Crown,
+  Eye,
   Info,
+  Layers,
   MailPlus,
   MapPin,
   Plus,
@@ -22,6 +24,7 @@ import { BottomNav } from './BottomNav';
 import { usePro } from '../lib/pro';
 import { ProModal } from './ProModal';
 import { GuestSaveSheet } from './GuestSaveSheet';
+import { SamplePlanSheet } from './SamplePlanSheet';
 import { useToast } from './ui/Toast';
 import { db, dataMode } from '../services/db';
 import { supabase, supabaseEnabled } from '../services/supabaseClient';
@@ -185,6 +188,12 @@ export function HomeScreen({
   const [proOpen, setProOpen] = useState(false);
   /** v23.47 ① — '이 기기에 저장 중' 칩 → 저장·백업 안내 시트 */
   const [saveSheetOpen, setSaveSheetOpen] = useState(false);
+  /**
+   * v23.51 ② — 첫 실행 '샘플 일정 둘러보기'.
+   *   일정이 하나도 없는 첫 화면에서 앱이 무엇을 보여 주는지 알 수 없다는 3자 공통 지적에,
+   *   DB에 아무것도 쓰지 않는 **화면 체험 시트**로 답한다(정산 '예시로 채워보기'와 같은 방식).
+   */
+  const [sampleOpen, setSampleOpen] = useState(false);
   /** 이 기기에 저장한 오프라인 팩 — 서버에 못 붙어도 여기서 일정으로 들어갈 수 있다. */
   const [offlinePacks, setOfflinePacks] = useState<OfflinePackMeta[]>(() => listOfflinePacks(user.id));
   const [invites, setInvites] = useState<PlanInvite[]>([]);
@@ -771,18 +780,38 @@ export function HomeScreen({
         )}
 
           {plans === null && (
-            <>
-              {[0, 1, 2].map((i) => (
-                <div key={i} className="card flex animate-pulse items-start gap-3.5 p-4">
-                  <div className="h-[54px] w-[54px] rounded-2xl bg-[#EEF1F5]" />
-                  <div className="flex-1 space-y-2 pt-1">
-                    <div className="h-3 w-24 rounded bg-[#EEF1F5]" />
-                    <div className="h-4 w-44 rounded bg-[#EEF1F5]" />
-                    <div className="h-3 w-32 rounded bg-[#EEF1F5]" />
-                  </div>
-                </div>
-              ))}
-            </>
+            /*
+             * v23.51 ② — 회색 뼈대 3장을 걷어낸다.
+             * 3자 평가가 '첫 화면이 로딩 스켈레톤 회색 상자'로 찍혀 첫인상 점수를 잃었고,
+             * Gemini 는 "빈 화면 대신 무엇이 오는지 보여 주라"고 했다. 불러오는 중이라는 사실은
+             * 한 줄로만 말하고, 그 자리에 **지금 바로 누를 수 있는** 샘플 카드를 둔다(로컬 화면이라
+             * 데이터를 기다리지 않는다).
+             */
+            <div className="card p-3.5" data-testid="home-loading-sample" aria-busy="true">
+              <div className="flex items-center gap-2">
+                <span className="h-2 w-2 animate-pulse rounded-full bg-brand/60" />
+                <p className="text-[11px] font-semibold text-ink-faint">{tr('일정을 불러오는 중…', 'Loading your plans…')}</p>
+              </div>
+              <div className="mt-2.5 flex items-center gap-2.5">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand">
+                  <Layers size={17} />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[13px] font-extrabold text-ink">{tr('샘플 일정 둘러보기', 'Sample plan walkthrough')}</span>
+                  <span className="mt-0.5 block text-[10.5px] leading-snug text-ink-mute">
+                    {tr('저장 없이 Day 타임라인·투표·정산 화면을 먼저 볼 수 있어요.', 'See the day timeline, polls and split without saving anything.')}
+                  </span>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setSampleOpen(true)}
+                  className="press flex min-h-[36px] shrink-0 items-center gap-1 rounded-full border border-brand-200 bg-brand-50 px-3 text-[11px] font-bold text-brand"
+                  data-testid="home-loading-sample-open"
+                >
+                  <Eye size={13} /> {tr('보기', 'View')}
+                </button>
+              </div>
+            </div>
           )}
 
           {plans !== null && visible.length === 0 && (
@@ -805,6 +834,16 @@ export function HomeScreen({
               <button type="button" onClick={onNewPlan} className="btn-ghost mt-4 px-5">
                 <Plus size={15} /> {t('home.emptyCta')}
               </button>
+              {/* v23.51 ② — 만들기 전에 '어떻게 보이는지' 먼저 볼 수 있게. 저장 없이 화면만 체험한다. */}
+              <button
+                type="button"
+                onClick={() => setSampleOpen(true)}
+                className="mt-2 inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-[#E5E8EB] bg-white px-4 text-[12px] font-bold text-ink-soft shadow-card active:bg-[#F7F8FA]"
+                data-testid="home-empty-sample"
+              >
+                <Layers size={14} className="text-brand" /> {tr('샘플 일정 둘러보기', 'Sample plan walkthrough')}
+              </button>
+              <p className="mt-1 text-[10.5px] text-ink-faint">{tr('저장 없이 예시 화면만 볼 수 있어요.', 'Nothing is saved — it is just a look.')}</p>
             </div>
           )}
 
@@ -946,6 +985,14 @@ export function HomeScreen({
       <BottomNav active="home" />
       <ProModal open={proOpen} onClose={() => setProOpen(false)} />
       <GuestSaveSheet open={saveSheetOpen} onClose={() => setSaveSheetOpen(false)} />
+      <SamplePlanSheet
+        open={sampleOpen}
+        onClose={() => setSampleOpen(false)}
+        onStart={() => {
+          setSampleOpen(false);
+          onNewPlan();
+        }}
+      />
     </div>
   );
 }

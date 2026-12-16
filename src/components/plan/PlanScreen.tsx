@@ -2114,7 +2114,7 @@ export function PlanScreen({
               }
               data-testid="plan-destination-open"
               aria-label={tr('목적지 선택·변경', 'Choose or change destination')}
-              className="flex min-h-[32px] min-w-0 items-center gap-1 rounded-lg py-[3px] pr-1 text-left active:bg-[#F2F6FC]"
+              className="flex min-h-[32px] min-w-0 flex-1 items-center gap-1 rounded-lg py-[3px] pr-1 text-left active:bg-[#F2F6FC]"
             >
               <MapPin size={11} className="shrink-0" />
               <span className={`truncate ${plan.destination ? '' : 'font-bold text-brand'}`}>
@@ -2123,21 +2123,27 @@ export function PlanScreen({
               </span>
               {isOwner && <Pencil size={10} className="shrink-0 text-ink-faint" />}
             </button>
-            <span className="text-ink-faint">·</span>
-            <span
-              className={`shrink-0 whitespace-nowrap font-bold ${
-                plan.is_public_template ? 'text-[#6A4DD1]' : plan.kind === 'travel' ? 'text-brand' : 'text-[#0F8A4B]'
-              }`}
-              data-testid="plan-owner-badge"
-            >
-              {plan.is_public_template
-                ? t('plan.publicCourse')
-                : isOwner
-                  ? t('plan.myPlan')
-                  : t('plan.sharedPlan')}
-            </span>
+            {/*
+             * v23.51 ③ — 상단 컨트롤 밀도: '내 일정' 배지는 **주최자에게 새 정보가 없다**.
+             * 390px 실측에서 목적지 버튼이 63px 로 줄어 '성수동' 밖에 못 보였는데, 배지가 45px 를
+             * 차지하고 있었다. 남에게 공유받은 일정('공유 일정')·공개 코스일 때만 배지를 남겨
+             * 목적지 이름이 제대로 보이게 한다.
+             */}
+            {(plan.is_public_template || !isOwner) && (
+              <>
+                <span className="shrink-0 text-ink-faint" aria-hidden>·</span>
+                <span
+                  className={`shrink-0 whitespace-nowrap font-bold ${
+                    plan.is_public_template ? 'text-[#6A4DD1]' : plan.kind === 'travel' ? 'text-brand' : 'text-[#0F8A4B]'
+                  }`}
+                  data-testid="plan-owner-badge"
+                >
+                  {plan.is_public_template ? t('plan.publicCourse') : t('plan.sharedPlan')}
+                </span>
+              </>
+            )}
           </span>
-          <div className="flex shrink-0 items-center gap-1">
+          <div className="flex shrink-0 items-center gap-0.5">
             <button
               type="button"
               onClick={() => {
@@ -2147,7 +2153,7 @@ export function PlanScreen({
               aria-label={`${tr('도착 현황', 'Live status')} (${t('plan.livePromise')})`}
               aria-pressed={liveOn}
               data-testid="plan-live-toggle"
-              className={`flex min-h-[32px] shrink-0 items-center gap-1 rounded-full border px-2.5 text-[10.5px] font-bold ${
+              className={`flex min-h-[32px] shrink-0 items-center gap-1 rounded-full border px-2 text-[10.5px] font-bold ${
                 liveOn ? 'border-brand/30 bg-brand-50 text-brand-700' : 'border-[#E5E8EB] bg-white text-ink-mute'
               }`}
             >
@@ -2155,7 +2161,7 @@ export function PlanScreen({
               {tr('도착 현황', 'Live')}
             </button>
             <label
-              className="flex min-h-[32px] shrink-0 items-center gap-1 whitespace-nowrap text-[11px] font-semibold text-ink-soft"
+              className="flex min-h-[32px] shrink-0 items-center gap-0.5 whitespace-nowrap text-[10.5px] font-semibold text-ink-soft"
               title={tr('켜면 현지 시각·환율·날씨·항공편을 함께 보여 줘요', 'Turns on local time, rates, weather and flights')}
             >
               {t('plan.travelMode')}
