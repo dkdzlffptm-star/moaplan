@@ -243,6 +243,17 @@ export function PlaceSheet({
     };
   }, [open, item]);
 
+  /**
+   * 시트를 닫으면 '지역 필터 끈 검색'(broaden)도 같이 풀린다 (v23.53 제미나이 교차검증).
+   * 예전에는 입력창 onChange 로만 초기화돼서, 필터를 끈 뒤 시트를 닫았다 다시 열면
+   * **다음 검색부터 필터가 꺼진 채** 전국·전세계 결과가 섞일 수 있었다.
+   */
+  useEffect(() => {
+    if (open) return;
+    setBroaden(false);
+    setPartialDone(false);
+  }, [open]);
+
   // 이름만 보고 카테고리를 짐작한다 — '내 장소 직접 입력'은 늘 '기타'로 들어가던 문제.
   // 사용자가 카테고리를 직접 고른 뒤에는(직접 수정 포함) 짐작으로 덮어쓰지 않는다.
   useEffect(() => {

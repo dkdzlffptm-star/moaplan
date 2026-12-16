@@ -123,7 +123,9 @@ try {
   }
   rec('⓪ 목적지 없는 새 일정 생성', p.url().includes('/plan/'), p.url().replace(BASE, ''));
 
-  /* ① 상단 컨트롤 */
+  /* ① 상단 컨트롤 — 일정 화면 헤더가 실제로 그려질 때까지 기다린 뒤 잰다. */
+  await p.locator('[data-testid="plan-destination-open"]').first().waitFor({ state: 'visible', timeout: 12000 }).catch(() => undefined);
+  await p.waitForTimeout(600);
   const head = await p.evaluate(() => {
     const box = (el) => {
       if (!el) return null;
@@ -211,7 +213,7 @@ try {
     if (await openPlace()) {
       await p.locator('input.input').first().fill('서울숲').catch(() => undefined);
       await p.waitForTimeout(3200);
-      if (await addFromSearch(1)) added += 1;
+      if (await addFromSearch(0)) added += 1;
     }
     await p.keyboard.press('Escape').catch(() => undefined);
     await p.waitForTimeout(600);
@@ -223,12 +225,15 @@ try {
   await shot('03-plan-timeline');
 
   /* ④ 지도 배지 근거 → 하단 안내 접기 */
+  /* 지도 카드는 장소가 쌓이면 **이미 펼쳐진 채** 그려진다 — 접혀 있을 때만 '지도 열기'를 누른다. */
   const openMap = p.locator('[aria-label="지도 열기"]').first();
   let mapState = null;
-  if (await openMap.count()) {
-    await openMap.scrollIntoViewIfNeeded().catch(() => undefined);
-    await openMap.click().catch(() => undefined);
-    await p.waitForTimeout(2600);
+  if ((await openMap.count()) || (await p.getByTestId('map-badges').count())) {
+    if (await openMap.count()) {
+      await openMap.scrollIntoViewIfNeeded().catch(() => undefined);
+      await openMap.click().catch(() => undefined);
+      await p.waitForTimeout(2600);
+    }
     await p.evaluate(() => document.querySelector('[data-testid="map-badges"]')?.scrollIntoView({ block: 'center' }));
     await p.waitForTimeout(700);
     const closedMap = await p.evaluate(() => ({

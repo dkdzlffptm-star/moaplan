@@ -183,22 +183,21 @@ export async function searchKakao(
 ): Promise<KakaoResult[]> {
   const q = query.trim();
   if (q.length < 2) return [];
-  const rest = searchKakaoRest(q, center ?? null, {
+  /*
+   * v23.53 (제미나이 교차검증 반영) — SDK 가 **이미 떠 있을 때**는 REST 를 같이 띄우지 않는다.
+   *  두 번 부르면 키 입력 한 번에 카카오 호출이 4번(주변·전국×SDK·REST)까지 늘어 무료 한도를 갉아 먹다.
+   *  SDK 가 없을 때(도메인 미등록 = 라이브 Vercel)만 REST 로 바로 간다 — 로딩 9초를 기다리지 않는다.
+   */
+  if (kakaoMapsReady()) {
+    const sdkRows = await searchKakaoSdk(q, center, opts);
+    if (sdkRows.length > 0) return sdkRows;
+  }
+  const rows = await searchKakaoRest(q, center ?? null, {
     size: opts.size,
     radiusM: opts.radius,
     sort: center ? 'distance' : 'accuracy',
   });
-  if (!kakaoMapsReady()) {
-    // SDK 가 아직/영영 없으면 로딩을 기다리지 않는다 — REST 가 같은 정보를 더 빨리 준다.
-    return (await rest).map(kakaoLocalToResult);
-  }
-  const sdkRows = await searchKakaoSdk(q, center, opts);
-  if (sdkRows.length > 0) {
-    // REST 요청은 이미 떴지만 결과는 버린다(요청 하나를 아끼는 것보다 단순함을 택했다).
-    void rest.catch(() => undefined);
-    return sdkRows;
-  }
-  return (await rest).map(kakaoLocalToResult);
+  return rows.map(kakaoLocalToResult);
 }
 
 /** REST 결과 → 앱 공통 결과(업종 코드를 앱 카테고리로 바꿔 끼운다). */

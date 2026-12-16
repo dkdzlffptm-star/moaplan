@@ -291,23 +291,30 @@ export async function searchOverseasPlaces(params: {
   const korean = hasHangul(q);
 
   /**
-   * v23.53 — 한국어 질의 + 목적지 중심이 있으면(해외 일정) 이름 변환을 **1.5초 뒤 미리** 띄운다.
-   * 예전에는 무료 소스가 모두 끝난 **뒤에야** 불렀고, 그 함수가 4.5초에서 끊긴 것을 6초로 또 불러
-   * 합계 10.5초를 아무 결과 없이 기다렸다(라이브 20초 0건의 절반이 이 대기).
-   *
-   * 지금: 1) 소스가 1.5초 안에 끝나면(대부분) 번역을 **시키지 않는다** — 이름이 맞았을 수 있다.
-   *       2) 1.5초가 지나면 다른 소스와 **동시에** 번역을 시작해, 필요할 때 이미 진행돼 있다.
-   *       3) 소스에 이름 일치가 없으면 이 결과를 그대로 쓴다(다시 부르지 않는다).
+   * v23.53 — 이름 변환을 **필요한 순간에 한 번** 띄운다.
+   *   1) 무료 소스가 1.5초 안에 이름을 맞추면(대부분) 변환은 **시키지 않는다**(Gemini 한도 절약).
+   *   2) 소스가 느리면 1.5초에 먼저 띄워 다른 소스와 **동시에** 돌린다.
+   *   3) 소스가 빨리 끝났는데 이름 일치가 없으면 **곧바로** 띄우고 그 결과를 그대로 쓴다.
+   *      (제미나이 교차검증 지적: 예전 구현은 1.5초 타이머를 기다렸다가 직렬로 다시 불러 9초를 더 기다렸다.)
    */
-  const probe = { sourcesSettled: false };
-  const candidatePromise: Promise<{ started: boolean; rows: PlaceQueryCandidate[] }> | null =
+  const translation: { begin: (() => void) | null; decided: boolean } = { begin: null, decided: false };
+  const candidatePromise: Promise<PlaceQueryCandidate[]> | null =
     korean && center
-      ? (async () => {
-          await new Promise((resolve) => setTimeout(resolve, 1500));
-          // 소스가 먼저 끝났으면 번역을 띄우지 않는다 — 이름 일치를 본 뒤 필요할 때만 부른다.
-          if (probe.sourcesSettled || signal?.aborted) return { started: false, rows: [] };
-          return { started: true, rows: await resolvePlaceQuery(q, destination).catch(() => []) };
-        })()
+      ? new Promise<PlaceQueryCandidate[]>((resolve) => {
+          let started = false;
+          translation.begin = () => {
+            if (started) return;
+            started = true;
+            if (signal?.aborted) {
+              resolve([]);
+              return;
+            }
+            resolvePlaceQuery(q, destination).then(resolve).catch(() => resolve([]));
+          };
+          setTimeout(() => {
+            if (!translation.decided) translation.begin?.();
+          }, 1500);
+        })
       : null;
 
   const [photonRows, osmRows, wikidataRows] = await Promise.all([
@@ -317,7 +324,7 @@ export async function searchOverseasPlaces(params: {
   ]);
 
   let merged = dedupe([...curatedHits, ...wikidataRows, ...osmRows, ...photonRows], center, q);
-  probe.sourcesSettled = true;
+  translation.decided = true;
 
   const strongMatch =
     korean &&
@@ -374,10 +381,11 @@ export async function searchOverseasPlaces(params: {
     }
   }
   if (!nameHit && korean && !signal?.aborted) {
-    // 미리 띄운 변환이 있으면 그 결과를, 아니면(소스가 빨리 끝났거나 중심 없음) 지금 한 번 부른다.
-    const pre = candidatePromise ? await candidatePromise : null;
-    const candidates: PlaceQueryCandidate[] =
-      pre?.started ? pre.rows : await resolvePlaceQuery(q, destination).catch(() => []);
+    // 이미 떠 있는 변환이 있으면 그 결과를, 아니면(이름 일치 없음이 방금 확인됨) 지금 한 번 부른다.
+    translation.begin?.();
+    const candidates: PlaceQueryCandidate[] = candidatePromise
+      ? await candidatePromise
+      : await resolvePlaceQuery(q, destination).catch(() => []);
     if (candidates.length > 0 && !signal?.aborted) {
       const queries = searchQueries(candidates);
       const extra = await Promise.all(

@@ -64,18 +64,18 @@ check('② 카카오 REST 직접 검색 — 무료·도메인 등록 불필요 �
 });
 
 /* ③ */
-check('③ searchKakao — SDK 로딩을 기다리지 않고 REST 와 병렬·0건이면 REST', () => {
+check('③ searchKakao — SDK 로딩을 기다리지 않고 REST 직접, SDK 가 있으면 SDK 우선', () => {
   const g = code('src/lib/geocode.ts');
   ok(/import \{ searchKakaoRest \} from '\.\/kakaoLocal'/.test(g), 'REST 검색을 쓰지 않는다');
   ok(/import \{[^}]*kakaoMapsReady[^}]*\} from '\.\/kakaoMaps'/.test(g), 'SDK 준비 상태를 보지 않는다');
   const fn = g.slice(g.indexOf('export async function searchKakao('), g.indexOf('function kakaoLocalToResult'));
-  ok(/const rest = searchKakaoRest\(/.test(fn), 'REST 요청을 먼저 띄우지 않는다');
-  ok(/const rest = searchKakaoRest\([\s\S]{0,200}?\);\n\s*if \(!kakaoMapsReady\(\)\)/.test(fn), 'SDK 가 없을 때 REST 로 바로 가지 않는다');
-  ok(/await searchKakaoSdk\(/.test(fn), 'SDK 경로가 사라졌다');
-  ok(/return \(await rest\)\.map\(kakaoLocalToResult\)/.test(fn), 'SDK 0건일 때 REST 로 폴백하지 않는다');
-  /* SDK 로더의 9초 타임아웃을 검색이 그대로 기다리면 예전 20초 대기가 돌아온다. */
-  ok(!/await loadKakaoMaps\(\)/.test(fn), '검색이 SDK 로딩을 직접 기다린다');
-  return 'REST 선행 · SDK 있으면 SDK · 없거나 0건이면 REST';
+  ok(/if \(kakaoMapsReady\(\)\) \{[\s\S]{0,160}?if \(sdkRows\.length > 0\) return sdkRows;/.test(fn), 'SDK 우선 경로가 없다');
+  ok(/const rows = await searchKakaoRest\(/.test(fn), 'REST 호출이 없다');
+  ok(/return rows\.map\(kakaoLocalToResult\)/.test(fn), 'REST 결과 변환이 없다');
+  /* 교차검증 반영 — SDK 가 떠 있을 때도 REST 를 같이 띄워 호출이 2배가 되면 안 된다. */
+  ok(!/const rest = searchKakaoRest\(/.test(fn), 'SDK 와 REST 를 동시에 띄워 중복 호출한다');
+  ok(!/await loadKakaoMaps\(\)/.test(fn), '검색이 SDK 로딩(9초)을 직접 기다린다');
+  return 'SDK 우선 · 없거나 0건이면 REST · 중복 호출 0';
 });
 
 /* ④ */
@@ -103,14 +103,16 @@ check('⑤ resolvePlaceQuery — 한 번 호출·기본 9초(직렬 재시도 �
 });
 
 /* ⑥ */
-check('⑥ searchOverseasPlaces — 이름 변환 1.5초 선행·재사용', () => {
+check('⑥ searchOverseasPlaces — 이름 변환은 필요한 순간 한 번(직렬 재대기 0)', () => {
   const os = code('src/lib/overseasSearch.ts');
-  ok(/const probe = \{ sourcesSettled: false \}/.test(os), '소스 완료 표시가 없다');
-  ok(/setTimeout\(resolve, 1500\)/.test(os), '1.5초 선행이 없다');
-  ok(/if \(probe\.sourcesSettled \|\| signal\?\.aborted\) return \{ started: false, rows: \[\] \}/.test(os), '소스가 먼저 끝나면 번역을 미루지 않는다');
-  ok(/pre\?\.started \? pre\.rows : await resolvePlaceQuery\(q, destination\)/.test(os), '미리 띄운 결과를 재사용하지 않는다');
-  ok(/probe\.sourcesSettled = true;/.test(os), '소스 완료 표시를 세우지 않는다');
-  return '1500ms 선행 · started 플래그 · 결과 재사용';
+  ok(/const translation: \{ begin: \(\(\) => void\) \| null; decided: boolean \}/.test(os), '지연 시작 핸들이 없다');
+  ok(/setTimeout\(\(\) => \{\n\s*if \(!translation\.decided\) translation\.begin\?\.\(\);\n\s*\}, 1500\)/.test(os), '1.5초 선행이 없다');
+  ok(/translation\.decided = true;/.test(os), '소스 완료 뒤 결정 표시가 없다');
+  ok(/if \(!nameHit && korean && !signal\?\.aborted\) \{[\s\S]{0,240}?translation\.begin\?\.\(\);/.test(os), '이름 일치가 없을 때 즉시 시작하지 않는다');
+  ok(!/pre\?\.started/.test(os), '예전 started 플래그가 남아 직렬로 다시 기다린다');
+  ok(!/probe\.sourcesSettled/.test(os), '예전 sourcesSettled 가 남았다');
+  ok(/onPartial\(limitToDestination\(merged\.filter\(sameCountry\)/.test(os), '중간 결과 콜백이 없다');
+  return '1500ms 선행 + 이름 일치 없을 때 즉시 · 직렬 재대기 0 · onPartial 유지';
 });
 
 /* ⑦ */
@@ -125,6 +127,7 @@ check("⑦ PlaceSheet — 0건 '지역 필터 끄고 전체 검색' 1탭", () =>
   ok(/center: broaden \? undefined : searchContext\.center/.test(ps), '국내 검색이 필터를 끄지 않는다');
   ok(/overseasSearch && !broaden \? rows\.filter/.test(ps), '필터를 꺼도 한국 결과를 걷어낸다');
   ok(/if \(broaden\) setBroaden\(false\)/.test(ps), '다른 말을 치면 필터가 그대로다');
+  ok(/if \(open\) return;\n\s*setBroaden\(false\);/.test(ps), '시트를 닫을 때 필터가 풀리지 않는다(교차검증)');
   ok(/\[query, open, step, overseasSearch, destination, contextCenter, searchContext\.center, searchContext\.countryCode, broaden\]/.test(ps), '효과 의존성에 broaden 이 없다');
   return 'broaden 상태 · 1탭 · 국내/해외/한국필터 3곳 해제';
 });
