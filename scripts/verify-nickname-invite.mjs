@@ -226,6 +226,14 @@ const openShareSheet = async (page) => {
     await page.getByTestId('nickname-later').click().catch(() => undefined);
     await page.waitForTimeout(700);
   }
+  /*
+   * v23.50 — 게스트가 **그 기기에서 처음** 공유를 누르면 저장·백업 안내(v23.49 ②)가 먼저 뜬다.
+   * 의도된 동작이고, 안내를 닫으면 공유 시트가 이어진다(계약: 자동화도 닫고 이어 간다).
+   */
+  if (await page.getByTestId('guest-save-sheet').isVisible({ timeout: 2500 }).catch(() => false)) {
+    await page.getByRole('button', { name: /^닫기$/ }).first().click().catch(() => undefined);
+    await page.waitForTimeout(1400);
+  }
   await page.getByTestId('share-handle-invite').waitFor({ timeout: 15000 });
   await page.waitForTimeout(600);
   /* 공유 링크가 꺼져 있으면 초대 검색이 잠긴다 — 켜고 진행. */
