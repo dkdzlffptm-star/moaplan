@@ -316,7 +316,13 @@ export function rankKakaoResults(
   const score = (row: KakaoResult) => {
     let s = 0;
     const name = row.name.replace(/\s+/g, '').toLowerCase();
-    if (needle && name.includes(needle)) s += 6;
+    /*
+     * v23.53 — 이름이 검색어와 **정확히 같으면** 위로 (예: '경복궁' → 경복궁불고기건대점이 아니라 경복궁).
+     * 예전에는 '검색어 포함'만 보아(+6) 카카오 거리 정렬이 더 긴 이름을 먼저 올렸다 —
+     * 성수 근처에서 '경복궁'을 찾으면 건대의 경복궁불고기집이 1번으로 나왔다(단위 밖 회차 검사에서 발견).
+     */
+    if (needle && name === needle) s += 8;
+    else if (needle && name.includes(needle)) s += 6;
     else if (needle && needle.includes(name) && name.length >= 2) s += 2;
     const hay = `${row.name} ${row.address} ${row.categoryName ?? ''}`;
     if (regions.some((region) => hay.includes(region))) s += 5;
