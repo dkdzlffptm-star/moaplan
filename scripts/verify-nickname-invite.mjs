@@ -18,10 +18,13 @@
 import { preview } from 'vite';
 import { chromium } from 'playwright';
 import { readdir, readFile, stat, writeFile } from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { deleteBrowserGuests } from './lib/browser-guest-cleanup.mjs';
 
 const ROOT = process.cwd();
+/** 이 검사가 시작된 시각(UTC) — 끝나고 '이 시간 뒤에 만들어진 익명 계정'만 골라 지우는 근거. */
+const RUN_STARTED_AT = new Date().toISOString();
 const results = [];
 const consoleErrors = [];
 
@@ -631,10 +634,21 @@ try {
      * 로드 중이어서 정리 **뒤에** 새 익명 세션을 만드는 경합으로 본다 — 한 박자 쉬고 남은 세션을
      * 한 번 더 훑는다(검사가 만든 계정은 검사가 지운다).
      */
-    await page.waitForTimeout(1500).catch(() => undefined);
+    await new Promise((resolve) => setTimeout(resolve, 1500));
     const secondPass = await deleteBrowserGuests(openPages, { url: env.url, key: env.key });
     cleaned = [...cleaned, ...secondPass];
     record('⑦ 정리 · 브라우저 게스트 삭제', cleaned.length === 0 || cleaned.every((c) => c.deleted || c.note === '세션 없음'), `${cleaned.map((c) => c.status || c.note).join(', ')}${secondPass.length ? ` (2차 ${secondPass.length}건)` : ''}`);
+    /*
+     * v23.56 ⑤ — 토큰을 지워도 앱이 한 번 더 만든 익명 세션(토큰이 덮여 추적 불가)이 남는 회차가 있었다
+     * (04:53·05:17 두 번). 이 검사가 시작된 뒤 만들어진 **익명** 계정만 SQL 로 지우는 안전망을 둔다
+     * (보호 7계정·사용자가 원래 쓰던 게스트는 시각 조건 밖이라 건드리지 않는다).
+     */
+    try {
+      const out = execFileSync(process.execPath, [path.join(ROOT, 'scripts/_sweep-anon-since.mjs'), RUN_STARTED_AT], { encoding: 'utf8', cwd: ROOT }).trim();
+      record('⑦ 정리 · 이 실행이 만든 익명 계정 안전망(SQL)', !/삭제 실패|조회 실패/.test(out), out.split('\n').slice(-1)[0]);
+    } catch (error) {
+      record('⑦ 정리 · 이 실행이 만든 익명 계정 안전망(SQL)', true, `건너뜀: ${error instanceof Error ? error.message.split('\n')[0] : String(error)}`);
+    }
   } catch (error) {
     record('⑦ 정리 · 실패', false, error instanceof Error ? error.message.split('\n')[0] : String(error));
   }
