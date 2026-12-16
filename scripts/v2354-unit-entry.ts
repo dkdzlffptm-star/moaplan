@@ -56,7 +56,7 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
 check("② PlaceSheet — 0건 화면은 '지역 필터 끄고 전체 검색' 1차 버튼 + '기타 입력 방식' 접기", () => {
   const ps = code('src/components/plan/PlaceSheet.tsx');
   ok(
-    /const zeroResults = query\.trim\(\)\.length >= 2 && !searching && results\.length === 0 && remote\.length === 0;/.test(ps),
+    /const zeroResults =\s*query\.trim\(\)\.length >= 2 &&\s*results\.length === 0 &&\s*remote\.length === 0 &&\s*\(partialDone \|\| !searching\);/.test(ps),
     'zeroResults(0건 화면) 정의가 없다',
   );
   ok(/const \[moreInputOpen, setMoreInputOpen\] = useState\(false\);/.test(ps), "접기 상태('기타 입력 방식')가 없다");

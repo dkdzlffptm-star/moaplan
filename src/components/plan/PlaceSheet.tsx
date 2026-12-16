@@ -332,7 +332,11 @@ export function PlaceSheet({
    * 이 상태에서는 '지역 필터 끄고 전체 검색'만 1차 버튼으로 보이고, 구글맵 검색·지도 앱·
    * 지도 링크·직접 입력은 '기타 입력 방식' 접기 안에 둔다.
    */
-  const zeroResults = query.trim().length >= 2 && !searching && results.length === 0 && remote.length === 0;
+  const zeroResults =
+    query.trim().length >= 2 &&
+    results.length === 0 &&
+    remote.length === 0 &&
+    (partialDone || !searching);
 
   /**
    * 항공편 도착 전·출발 후 시간에 일정을 넣으면 조용히 알려 준다(저장은 막지 않는다).

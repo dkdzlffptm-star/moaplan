@@ -92,14 +92,14 @@ check('④ searchKakaoContextual — 주변/전국 동시 조회 · id 기준 �
 });
 
 /* ⑤ */
-check('⑤ resolvePlaceQuery — 한 번 호출·기본 9초(직렬 재시도 제거)', () => {
+check('⑤ resolvePlaceQuery — 한 번 호출·기본 18초(직렬 재시도 제거)', () => {
   const pr = code('src/lib/placeResolve.ts');
-  ok(/timeoutMs = 9000/.test(pr), '기본 타임아웃이 9초가 아니다');
+  ok(/timeoutMs = 18000/.test(pr), '기본 타임아웃이 18초가 아니다');
   ok(!/timeoutMs = 4500/.test(pr), '4.5초 예산이 남았다');
   ok(/Promise\.race\(\[/.test(pr), '타임아웃 경주가 없다');
   const os = code('src/lib/overseasSearch.ts');
   ok(!/resolvePlaceQuery\(q, destination, 6000\)/.test(os), '6초 직렬 재시도가 남았다');
-  return '기본 9000ms · 단일 호출';
+  return '기본 18000ms · 단일 호출';
 });
 
 /* ⑥ */
