@@ -86,7 +86,8 @@ const readToken = () =>
   });
 const closeOverlays = async () => {
   for (const label of ['나중에', '닫기', '건너뛰기']) {
-    const btn = p.getByRole('button', { name: label }).first();
+    /* exact — '도착 안내 닫기'처럼 이름에 '닫기'가 들어간 요소를 실수로 누르지 않는다. */
+    const btn = p.getByRole('button', { name: label, exact: true }).first();
     if (await btn.count()) {
       await btn.click({ timeout: 2500 }).catch(() => undefined);
       await p.waitForTimeout(500);
@@ -113,6 +114,16 @@ try {
   await handleNickname();
   await closeOverlays();
   token = await readToken();
+  /* 홈 일정 목록이 실제로 불러와질 때까지(스켈레톤 0) 기다린 뒤 화면을 잡는다 — 00-home 이 로딩 중이면 안 된다. */
+  for (let i = 0; i < 30; i += 1) {
+    const state = await p.evaluate(() => ({
+      cards: document.querySelectorAll('[data-testid="plan-card"]').length,
+      loading: /일정을 불러오는 중/.test(document.body.innerText),
+    }));
+    if (state.cards > 0 && !state.loading) break;
+    await p.waitForTimeout(500);
+  }
+  await p.waitForTimeout(700);
   rec('⓪ 실서버 게스트 시작', Boolean(token), `token=${Boolean(token)} · ${p.url().replace(BASE, '')}`);
   await shot('00-home');
 
@@ -157,7 +168,8 @@ try {
   const destNow = await p.getByTestId('plan-destination-open').innerText().catch(() => '');
   rec('⓪ 오사카 목적지 일정 생성', p.url().includes('/plan/') && /오사카/.test(destNow), `${p.url().replace(BASE, '')} · dest=${destNow.trim()}`);
   await p.locator('[data-testid="plan-destination-open"]').first().waitFor({ state: 'visible', timeout: 12000 }).catch(() => undefined);
-  await p.waitForTimeout(700);
+  await p.locator('[data-testid="live-hint"]').first().waitFor({ state: 'visible', timeout: 4000 }).catch(() => undefined);
+  await p.waitForTimeout(500);
 
   /* ① 처음 연 일정 화면 — '도착' 뜻 말풍선 */
   const hint = await p.evaluate(() => {
@@ -295,7 +307,10 @@ try {
       else rec('④ 구글맵 데모 키 한도 미회복 — OSM 폴백으로 그려짐(정직 표기)', true, `active=${mapInfo.active} · ${mapInfo.badges.slice(0, 70)}`);
     }
 
-    /* ③ 이름 변환 대기 — '쿠라스시' (무료 소스에 한국어 이름이 잘 없는 질의) */
+    /* ③ 이름 변환 대기 — '쿠라스시' (무료 소스에 한국어 이름이 잘 없는 질의)
+       장소를 담으면 시트가 닫히므로 검색 시트를 다시 연다. */
+    const reopened = await openPlace();
+    rec('③ 이름 변환 검색을 위해 장소 검색 시트 다시 열기', reopened, `open=${reopened}`);
     const tryNameStage = async (query) => {
       net.length = 0;
       const t1 = Date.now();
