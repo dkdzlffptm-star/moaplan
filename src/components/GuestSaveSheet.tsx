@@ -129,9 +129,14 @@ export function GuestSaveSheet({
             <div className="min-w-0">
               <p className="text-[12.5px] font-extrabold text-ink">{tr('어디에 저장되나요', 'Where it is saved')}</p>
               <p className="mt-0.5 text-[11.5px] leading-relaxed text-ink-soft">
+                {/*
+                  * v23.52 ② — 사실과 맞춘다. 실서버에서 게스트는 '익명 게스트 계정'을 갖고 그 계정에 저장된다
+                  * (계정에 안 올라갔다고 적으면, 아래 카카오 로그인 고지와 앞뒤가 맞지 않는다).
+                  * 사용자에게 중요한 사실은 **그 계정이 이 기기에서만 열린다**는 것이다.
+                  */}
                 {tr(
-                  '이 휴대폰 브라우저에 저장돼요. 서버 계정에는 아직 올라가지 않았어요.',
-                  'In this phone’s browser. Nothing has been uploaded to a server account yet.',
+                  '이 기기에서만 열리는 임시 게스트 계정에 저장돼요. 로그인 계정과는 별개예요.',
+                  'Saved in a temporary guest account only this device can open — separate from a signed-in account.',
                 )}
               </p>
             </div>

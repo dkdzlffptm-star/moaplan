@@ -62,7 +62,9 @@ check('② 홈 칩 → 저장·백업 안내 시트(위치·위험·백업·Goog
   const sheet = code('src/components/GuestSaveSheet.tsx');
   ok(/data-testid="guest-save-sheet"/.test(sheet), '시트 본문 없음');
   ok(/guest-save-where/.test(sheet) && /guest-save-risk/.test(sheet), '저장 위치·유실 위험 항목 없음');
-  ok(/서버 계정에는 아직 올라가지 않았어요/.test(sheet), '서버 계정이 아니라는 사실이 없다');
+  /* v23.52 — 실서버 게스트는 '익명 게스트 계정'에 저장된다. 문구를 사실에 맞추고(이 기기에서만 열림·로그인 계정과 별개),
+     문구 자체가 아니라 '저장 위치를 말한다'는 계약만 본다(회차마다 문장을 고치지 않게). */
+  ok(/임시 게스트 계정에 저장돼요/.test(sheet) && /로그인 계정과는 별개/.test(sheet), '게스트 저장 위치 설명이 없다');
   ok(/브라우저 기록·사이트 데이터/.test(sheet), '유실 조건이 없다');
   ok(/guest-sheet-backup/.test(sheet) && /navigate\('\/me'\)/.test(sheet), '백업(마이)으로 이어지지 않는다');
   ok(/moaplan\.me\.openAdvanced/.test(sheet), '백업 위치(마이 › 고급)를 펼치는 신호가 없다');
