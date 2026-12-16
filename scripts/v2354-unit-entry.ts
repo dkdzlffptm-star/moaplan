@@ -141,7 +141,8 @@ check("⑥ SettingsScreen — '백업 파일에서 복원' 줄 testId + 포커�
   ok(/testId="me-restore-file"/.test(ss), '복원 줄 testId 가 없다');
   ok(/sessionStorage\.getItem\('moaplan\.me\.focusRestore'\) === '1'/.test(ss), '포커스 신호를 읽지 않는다');
   ok(/querySelector\('\[data-testid="me-restore-file"\]'\)\?\.scrollIntoView\(\{ block: 'center' \}\)/.test(ss), '복원 줄로 스크롤하지 않는다');
-  return 'me-restore-file · focusRestore → scrollIntoView(center)';
+  ok(/clearGuestImportHint\(\);/.test(ss), '계정 탈퇴 뒤 게스트 안내 기록을 지우지 않는다');
+  return 'me-restore-file · focusRestore → scrollIntoView(center) · 탈퇴 시 기록 삭제';
 });
 
 /* ⑦ */

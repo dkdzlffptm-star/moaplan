@@ -594,6 +594,8 @@ export function PlaceSheet({
           setAddedCount(nextCount);
           setStep('search');
           setQuery('');
+          setBroaden(false);
+          setMoreInputOpen(false);
           setTitle('');
           // 이어서 넣는 장소는 방금 저장한 시간 +90분으로 시작한다(밤 일정은 23:30에서 멈춤).
           // 카테고리는 마지막 선택을 그대로 두고, 이름으로 짐작하는 규칙만 다시 켠다.

@@ -39,6 +39,7 @@ import { validateBackupFile, type BackupData, type BackupBoardBundle, type Backu
 import { restoreBackupData, sortItemsForBackup } from '../lib/backupRestore';
 import { APP_VERSION, APP_VERSION_LABEL } from '../lib/version';
 import { clearOfflinePacksForUser } from '../lib/offlinePack';
+import { clearGuestImportHint } from '../lib/guestImport';
 import { formatShort, localISODate, todayISO } from '../lib/date';
 import { getThemeMode, setThemeMode, type ThemeMode } from '../lib/theme';
 import { copyText } from '../lib/format';
@@ -187,6 +188,8 @@ export function SettingsScreen({
       await db.deleteAccount();
       // 숙소 비번·예약번호가 담긴 오프라인 사본도 이 기기에서 함께 지운다.
       clearOfflinePacksForUser(user.id);
+      // v23.54 — 게스트 uid 안내 기록도 지운다(탈퇴 뒤 새 계정으로 로그인했을 때 '게스트 일정 가져오기'가 뜨지 않게).
+      clearGuestImportHint();
       setDeleteOpen(false);
       toast.show(tr('계정과 모든 데이터를 삭제했어요.', 'Your account and all data were deleted.'), 'success');
       onSignedOut();
