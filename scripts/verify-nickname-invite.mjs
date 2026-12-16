@@ -624,8 +624,17 @@ try {
     }
     await pageCleanupCheck();
     // v23.37: 브라우저 화면이 만든 익명 게스트도 함께 지운다(검사가 만든 계정은 검사가 지운다).
-    const cleaned = await deleteBrowserGuests(openPages, { url: env.url, key: env.key });
-    record('⑦ 정리 · 브라우저 게스트 삭제', cleaned.length === 0 || cleaned.every((c) => c.deleted || c.note === '세션 없음'), cleaned.map((c) => c.status || c.note).join(', '));
+    let cleaned = await deleteBrowserGuests(openPages, { url: env.url, key: env.key });
+    /*
+     * v23.56 ⑤ — 2026-12-17 04:53 회차에서 이 검사가 만든 익명 게스트 1개가 정리 뒤에 남았다
+     * (`verify:accounts` 가 8계정으로 잡음, `--sweep` 으로 정리). 마지막 화면(pageD 등)이 아직
+     * 로드 중이어서 정리 **뒤에** 새 익명 세션을 만드는 경합으로 본다 — 한 박자 쉬고 남은 세션을
+     * 한 번 더 훑는다(검사가 만든 계정은 검사가 지운다).
+     */
+    await page.waitForTimeout(1500).catch(() => undefined);
+    const secondPass = await deleteBrowserGuests(openPages, { url: env.url, key: env.key });
+    cleaned = [...cleaned, ...secondPass];
+    record('⑦ 정리 · 브라우저 게스트 삭제', cleaned.length === 0 || cleaned.every((c) => c.deleted || c.note === '세션 없음'), `${cleaned.map((c) => c.status || c.note).join(', ')}${secondPass.length ? ` (2차 ${secondPass.length}건)` : ''}`);
   } catch (error) {
     record('⑦ 정리 · 실패', false, error instanceof Error ? error.message.split('\n')[0] : String(error));
   }

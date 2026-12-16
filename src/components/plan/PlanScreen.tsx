@@ -2159,10 +2159,14 @@ export function PlanScreen({
            *
            * v23.54 ③ — 밀도 3차: '여행 모드' 스위치는 헤더에 그대로 두고(v2351/v2353 계약),
            * '도착 현황'(4자)을 '도착'(2자)으로 줄이고 안쪽 여백·간격을 한 단계 더 좁혔다.
-           * 읽기 도구 이름은 그대로 '도착 현황 (약속 라이브)' — 글자만 짧아진다.
+           *
+           * v23.56 ② — 2자 '도착'은 말풍선을 닫으면 뜻이 다시 흐려진다(3자 공통 지적).
+           * 390×844/360 실측으로 3~4자 기능어를 재 보고, **'위치 공유'(4자)** 로 정했다
+           * ('실시간' 250px · '위치 공유'/'도착 공유'/'도착 현황' 239px → 띠 안쪽 여백을 2px×2 줄여
+           * 243px 로 계약(목적지 ≥ 240px)을 지켰다). 읽기 이름은 '위치 공유 (약속 라이브)'.
            */}
           <div
-            className="flex shrink-0 items-center gap-0 rounded-full border border-[#E5E8EB] bg-white pl-0.5 pr-0.5"
+            className="flex shrink-0 items-center gap-0 rounded-full border border-[#E5E8EB] bg-white pl-0 pr-0"
             data-testid="plan-top-controls"
           >
             <button
@@ -2172,7 +2176,7 @@ export function PlanScreen({
                 if (liveHintOpen) dismissLiveHint();
                 setShowLive((v) => !v);
               }}
-              aria-label={`${tr('도착 현황', 'Live status')} (${t('plan.livePromise')})`}
+              aria-label={`${tr('위치 공유', 'Share location')} (${t('plan.livePromise')})`}
               aria-pressed={liveOn}
               data-testid="plan-live-toggle"
               className={`flex min-h-[32px] items-center gap-0.5 rounded-full px-1 text-[10px] font-bold ${
@@ -2180,7 +2184,7 @@ export function PlanScreen({
               }`}
             >
               <span className={`h-1.5 w-1.5 rounded-full ${liveOn ? 'bg-brand' : 'bg-[#C7CDD4]'}`} />
-              {tr('도착', 'Live')}
+              {tr('위치 공유', 'Share loc.')}
             </button>
             <span className="h-3 w-px shrink-0 bg-[#EDF0F3]" aria-hidden />
             <label
@@ -2213,8 +2217,8 @@ export function PlanScreen({
             <span aria-hidden className="shrink-0 text-[11px]">📍</span>
             <span className="min-w-0 flex-1 break-keep">
               {tr(
-                "'도착'을 누르면 일행과 실시간 위치를 공유해요 — 서로 어디쯤인지 함께 볼 수 있어요.",
-                "'Live' shares your location with your group in real time.",
+                "'위치 공유'를 누르면 일행과 실시간 위치를 공유해요 — 서로 어디쯤인지 함께 볼 수 있어요.",
+                "'Share loc.' shares your location with your group in real time.",
               )}
             </span>
             <button

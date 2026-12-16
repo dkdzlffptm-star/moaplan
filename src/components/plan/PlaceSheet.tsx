@@ -1224,7 +1224,14 @@ export function PlaceSheet({
               );
             })}
 
-            {query.trim().length >= 2 && (
+            {/*
+             * v23.56 ① — 이름 변환 대기 카드(place-name-resolving)가 떠 있는 동안에는
+             * 아래 출처 줄이 **같은 말을 스피너와 함께 되풀이**해(3자 공통 지적: "2단계 카드 아래
+             * '해외 장소 이름 찾는 중…'이 겹쳐 보인다") 대기 안내가 두 개로 갈라졌다.
+             * 결과가 아직 0건이면 카드가 그 역할을 하므로 출처 줄을 숨기고,
+             * 1차 결과가 이미 있는 경우(카드가 없는 경우)에만 출처 줄이 단계를 알린다.
+             */}
+            {query.trim().length >= 2 && !(nameStage && results.length === 0) && (
               <div className="mt-1 border-t border-[#F2F4F6] pt-1" data-testid="place-remote-results">
                 <p className="flex flex-wrap items-center gap-x-1 px-1 py-1 text-[10.5px] font-bold text-ink-faint" data-testid="place-remote-source">
                   {firstSearching || nameStage ? <Loader2 size={10} className="animate-spin" /> : '🌐'}

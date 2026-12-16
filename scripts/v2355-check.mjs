@@ -120,7 +120,7 @@ try {
       };
     });
   const head0 = await measureHead();
-  record('① 헤더 계약 유지 — 한 띠 안에 도착·여행 모드, 보이는 글자 도착(2자)', head0.hasGroup && Boolean(head0.live) && Boolean(head0.sw) && head0.liveText === '도착' && /^도착 현황 \(/.test(head0.liveAria), `dest=${head0.dest?.w}px live=${head0.live?.w}×${head0.live?.h}px switch=${head0.sw?.w}px`);
+  record('① 헤더 계약 유지 — 한 띠 안에 위치 공유·여행 모드, 보이는 글자 위치 공유(4자)', head0.hasGroup && Boolean(head0.live) && Boolean(head0.sw) && head0.liveText === '위치 공유' && /^위치 공유 \(/.test(head0.liveAria), `dest=${head0.dest?.w}px live=${head0.live?.w}×${head0.live?.h}px switch=${head0.sw?.w}px`);
   record('① 목적지 폭 ≥ 240px(v2354 계약) · 390 가로 넘침 0', (head0.dest?.w ?? 0) >= 240 && head0.scrollW <= 390, `dest=${head0.dest?.w}px scrollW=${head0.scrollW}`);
   record("① 처음 열면 '도착' 뜻 말풍선이 한 번 보인다(일행과 실시간 위치 공유)", Boolean(head0.hint) && /일행과 실시간 위치를 공유/.test(head0.hint?.text ?? '') && head0.hintCount === 1, head0.hint ? `h=${head0.hint.h} w=${head0.hint.w} · ${head0.hint.text.slice(0, 60)}` : '없음');
   record('① 말풍선이 390 안에 있고 헤더 아래에 붙는다(넘침 0)', Boolean(head0.hint) && (head0.hint?.w ?? 999) <= 390 && (head0.hint?.bottom ?? 0) > (head0.sw?.bottom ?? 0) - 40 && head0.scrollW <= 390, `w=${head0.hint?.w} bottom=${head0.hint?.bottom} scrollW=${head0.scrollW}`);
@@ -182,7 +182,7 @@ try {
     const r = el.getBoundingClientRect();
     return { text: (el.textContent ?? '').replace(/\s+/g, ' ').trim(), h: Math.round(r.height), w: Math.round(r.width), inView: r.top >= 0 && r.bottom <= window.innerHeight };
   });
-  record("② 빈 일정 화면에 '도착' 뜻 한 줄(live-hint-empty)이 보인다", Boolean(emptyHint) && /'도착'을 켜면 일행과 실시간 위치를 함께 볼 수 있어요/.test(emptyHint?.text ?? '') && (emptyHint?.w ?? 999) <= 390, emptyHint ? `h=${emptyHint.h} w=${emptyHint.w} · ${emptyHint.text}` : '없음');
+  record("② 빈 일정 화면에 '위치 공유' 한 줄(live-hint-empty)이 보인다", Boolean(emptyHint) && /'위치 공유'를 켜면 일행과 실시간 위치를 함께 볼 수 있어요/.test(emptyHint?.text ?? '') && (emptyHint?.w ?? 999) <= 390, emptyHint ? `h=${emptyHint.h} w=${emptyHint.w} · ${emptyHint.text}` : '없음');
   await shot(p, '02-empty-live-hint');
 
   const openPlace = async () => {
@@ -318,12 +318,13 @@ try {
     }
   }
   let bodyText = await p.evaluate(() => document.body.innerText);
-  if (!bodyText.includes('v23.55') && (await adv.count())) {
+  if (!bodyText.includes('v23.56') && (await adv.count())) {
     await adv.click().catch(() => undefined);
     await p.waitForTimeout(700);
     bodyText = await p.evaluate(() => document.body.innerText);
   }
-  record('⑥ 마이 버전 표기(package.json 대조)', bodyText.includes(PKG_VERSION) && bodyText.includes('v23.55'), `${PKG_VERSION} (v23.55)`);
+  /* v23.56 계약 갱신 — 버전 리터럴 */
+  record('⑥ 마이 버전 표기(package.json 대조)', bodyText.includes(PKG_VERSION) && bodyText.includes('v23.56'), `${PKG_VERSION} (v23.56)`);
   await shot(p, '06-me-version');
 
   /* ⑦ pageerror */

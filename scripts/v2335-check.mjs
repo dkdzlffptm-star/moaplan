@@ -353,6 +353,18 @@ async function openOsaka({ blockGoogle }) {
   await wait(2200);
   await page.evaluate(() => window.scrollTo(0, 1100));
   await wait(1200);
+  /*
+   * v23.56 ⑤ — 고정 대기(2.2s + 1.2s)만으로는 기기·번들 로드가 밀린 회차에 동선 하단(map-note)이
+   * 아직 안 그려져 E3 이 '일시 플레이크'로 떨어졌다(재실행하면 23/23). 문구가 실제로 나타날 때까지
+   * 최대 10초 기다리고, 그래도 없을 때만 실패로 남긴다 — 앱 결함이 아니라 하네스 대기 문제다.
+   */
+  for (let i = 0; i < 20; i += 1) {
+    const noteReady = await page
+      .evaluate(() => Boolean(document.querySelector('[data-testid="map-note"]')?.innerText.trim()))
+      .catch(() => false);
+    if (noteReady) break;
+    await wait(500);
+  }
   const en = await page.evaluate(() => {
     const badge = document.querySelector('[data-testid="map-auto-notice"]');
     const lock = document.querySelector('[data-testid="map-drag-toggle"]')?.getBoundingClientRect();

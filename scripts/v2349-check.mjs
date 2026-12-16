@@ -213,15 +213,25 @@ try {
   /* ⑦ 마이 버전 — 고급 안에 접혀 있으므로 펼쳐서 읽는다 */
   await p.goto(`${BASE}/#/me`, { waitUntil: 'domcontentloaded' }).catch(() => undefined);
   await p.waitForTimeout(1500);
-  const adv = p.getByTestId('me-advanced-toggle');
-  if (await adv.count()) {
-    await adv.scrollIntoViewIfNeeded().catch(() => undefined);
-    await adv.click().catch(() => undefined);
-    await p.waitForTimeout(600);
-  }
-  const verText = await p.evaluate(() => document.body.innerText);
   const pkgVersion = JSON.parse(readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version;
   const expectLabel = `${pkgVersion} (v23.${String(pkgVersion).split('.')[2]})`;
+  /*
+   * v23.56 ⑤ — 예전에는 1.5초 고정 대기 뒤 한 번만 읽었다. 시트 닫힘(`history.back`)과 `#/me` 이동이
+   * 겹치는 회차에 마이 화면이 아직 안 그려져 ⑦ 이 일시 플레이크로 떨어졌다(재실행 19/19).
+   * 화면이 실제로 그려질 때까지(최대 12초) 기다리고, 비어 있으면 `#/me` 로 한 번 더 들어가 본다.
+   */
+  let verText = '';
+  for (let attempt = 0; attempt < 24; attempt += 1) {
+    verText = await p.evaluate(() => document.body.innerText).catch(() => '');
+    if (verText.includes(expectLabel)) break;
+    if (attempt === 7) await p.goto(`${BASE}/#/me`, { waitUntil: 'domcontentloaded' }).catch(() => undefined);
+    const adv = p.getByTestId('me-advanced-toggle');
+    if (attempt % 4 === 3 && (await adv.count())) {
+      await adv.scrollIntoViewIfNeeded().catch(() => undefined);
+      await adv.click().catch(() => undefined);
+    }
+    await p.waitForTimeout(500);
+  }
   record(`⑦ 마이 버전 ${expectLabel}`, verText.includes(expectLabel), (verText.match(/0\.8\.\d+ \(v23\.\d+\)/) ?? ['없음'])[0]);
   await shot(p, '06-me-version');
 

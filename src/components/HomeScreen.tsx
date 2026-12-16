@@ -587,10 +587,10 @@ export function HomeScreen({
             </span>
             <span className="min-w-0 flex-1">
               <span className="block truncate text-[11.5px] font-bold text-ink">
-                {tr('게스트 일정은 이 기기에만 있어요', 'Guest plans live on this device only')}
+                {tr('게스트 일정, 백업해 두면 안심이에요', 'Guest plans — a backup keeps them safe')}
               </span>
               <span className="block truncate text-[10px] text-ink-mute">
-                {tr('백업 파일로 저장하면 기기를 바꿔도 이어갈 수 있어요', 'Save a backup file to keep them when you switch devices')}
+                {tr('기기를 바꾸거나 앱을 지워도 백업 파일로 이어갈 수 있어요', 'A backup file brings them back on a new device')}
               </span>
             </span>
             <span className="shrink-0 text-[10.5px] font-extrabold text-brand">{tr('백업 저장', 'Back up')}</span>

@@ -41,13 +41,14 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(/^v23\.55$/.test(BUILD_TAG), BUILD_TAG);
-  ok(pkg.version === '0.8.55', pkg.version);
+  /* v23.56 계약 갱신 — 버전 리터럴 */
+  ok(/^v23\.56$/.test(BUILD_TAG), BUILD_TAG);
+  ok(pkg.version === '0.8.56', pkg.version);
   return APP_VERSION_LABEL;
 });
 
 /* ② */
-check("② liveHint — '도착' 안내는 처음 한 번만: 닫기/도착 누름을 기억 · 헤더 계약 유지", () => {
+check("② liveHint — '위치 공유' 안내는 처음 한 번만: 닫기/도착 누름을 기억 · 헤더 계약 유지", () => {
   const store = new Map<string, string>();
   (globalThis as unknown as { localStorage: Storage }).localStorage = {
     get length() {
@@ -75,11 +76,12 @@ check("② liveHint — '도착' 안내는 처음 한 번만: 닫기/도착 누�
   ok(/if \(liveHintOpen\) dismissLiveHint\(\);/.test(p), "도착 버튼을 누를 때도 안내를 닫지 않는다");
   ok(/data-testid="plan-top-controls"/.test(p) && /data-testid="plan-live-toggle"/.test(p), 'v2351/v2353 헤더 계약이 사라졌다');
   ok(/<Switch checked=\{plan\.travel_mode\} onChange=\{toggleTravel\} label=\{t\('plan\.travelMode'\)\} \/>/.test(p), '여행 모드 스위치 계약이 바뀌었다');
-  ok(/\{tr\('도착', 'Live'\)\}/.test(p), "2자 축약 '도착' 표기가 바뀌었다");
+  /* v23.56 ② 계약 갱신 — 2자 '도착' → 4자 '위치 공유' */
+  ok(/\{tr\('위치 공유', 'Share loc\.'\)\}/.test(p), "4자 '위치 공유' 표기가 바뀌었다");
 
   const tl = code('src/components/plan/TimelineTab.tsx');
   ok(/data-testid="live-hint-empty"/.test(tl), '빈 화면의 도착 안내 한 줄이 없다');
-  ok(/'도착'을 켜면 일행과 실시간 위치를 함께 볼 수 있어요/.test(tl), '빈 화면 안내 문구가 없다');
+  ok(/'위치 공유'를 켜면 일행과 실시간 위치를 함께 볼 수 있어요/.test(tl), '빈 화면 안내 문구가 없다');
   return '1회 기억(open→dismiss→seen) · 헤더 계약 유지 · 빈 화면 한 줄';
 });
 
@@ -129,7 +131,8 @@ check("⑤ HomeScreen — 게스트가 일정을 가진 동안 조용한 한 줄
   const hs = code('src/components/HomeScreen.tsx');
   ok(/data-testid="home-guest-backup-nudge"/.test(hs), '상시 유도 한 줄 testid 가 없다');
   ok(/\{guestLive && \(plans\?\.length \?\? 0\) > 0 && \(/.test(hs), '게스트·일정 보유 조건이 없다');
-  ok(/게스트 일정은 이 기기에만 있어요/.test(hs) && /백업 파일로 저장하면 기기를 바꿔도 이어갈 수 있어요/.test(hs), '문구가 없다');
+  /* v23.56 ⑤ 계약 갱신 — 경고 톤('이 기기에만 있어요') → 권유 톤('백업해 두면 안심이에요') */
+  ok(/게스트 일정, 백업해 두면 안심이에요/.test(hs) && /기기를 바꾸거나 앱을 지워도 백업 파일로 이어갈 수 있어요/.test(hs), '문구가 없다');
   const at = hs.indexOf('data-testid="home-guest-backup-nudge"');
   const block = hs.slice(Math.max(0, at - 800), at + 900);
   ok(/onClick=\{\(\) => setSaveSheetOpen\(true\)\}/.test(block), '누르면 저장·백업 안내 시트를 열지 않는다');

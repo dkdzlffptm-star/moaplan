@@ -925,8 +925,12 @@ export function MapPickerSheet({
               data-testid="map-picker-fallback-notice"
             >
               {/* v23.33: 폴백을 '장애'로 읽히게 하던 문구를 "지금 이 지도로도 충분하다" 톤으로 — 지도는 핀·동선을 그대로 보여 준다.
-                  v23.35: 문장은 `lib/mapCopy` 한 곳에 있다(RouteMap·PlaceFullMap 과 같은 말). */}
+                  v23.35: 문장은 `lib/mapCopy` 한 곳에 있다(RouteMap·PlaceFullMap 과 같은 말).
+                  v23.56 ③: 왜 기본 지도인지·이 지도에 없는 것이 무엇인지를 둘째 줄로 한 줄 더 적는다. */}
               {tr(MAP_TEXT.fallbackNotice.ko, MAP_TEXT.fallbackNotice.en)}
+              <span className="mt-0.5 block text-[9px] font-medium text-ink-faint" data-testid="map-picker-fallback-why">
+                {tr(MAP_TEXT.fallbackWhy.ko, MAP_TEXT.fallbackWhy.en)}
+              </span>
             </div>
           )}
         </div>

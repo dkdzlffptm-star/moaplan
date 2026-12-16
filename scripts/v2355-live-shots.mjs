@@ -211,7 +211,8 @@ try {
     };
   });
   rec('① 상단 헤더 계약(plan-top-controls · 도착 · 여행 모드 스위치)', head.hasGroup && Boolean(head.live) && Boolean(head.sw) && /여행 모드/.test(head.labelText), `dest=${head.dest?.w}px live=${head.live?.w}px switch=${head.sw?.w}px`);
-  rec("① 보이는 글자 '도착' · 읽기 이름 '도착 현황'", head.liveText === '도착' && /^도착 현황/.test(head.liveAria), `text="${head.liveText}" aria="${head.liveAria}"`);
+  /* v23.56 ② 계약 갱신 — 2자 '도착' → 4자 '위치 공유' */
+  rec("① 보이는 글자 '위치 공유' · 읽기 이름 '위치 공유'", head.liveText === '위치 공유' && /^위치 공유/.test(head.liveAria), `text="${head.liveText}" aria="${head.liveAria}"`);
   rec('① 목적지 폭 ≥ 240px · 390 넘침 0', (head.dest?.w ?? 0) >= 240 && head.scrollW <= 390, `dest=${head.dest?.w}px scrollW=${head.scrollW}`);
   await shot('02-plan-header');
 

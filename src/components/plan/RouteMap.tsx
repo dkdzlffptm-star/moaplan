@@ -296,8 +296,12 @@ export function RouteMap({
               )}
             >
               {/* v23.33: 폴백을 장애처럼 읽히게 하던 문구를 긍정 톤으로 — 지도 위에는 이 배지 하나만 띄운다(하단 안내와 중복 금지).
-                  v23.35: 세 지도 화면이 같은 문장을 쓰도록 `lib/mapCopy` 로 옮겼다. */}
+                  v23.35: 세 지도 화면이 같은 문장을 쓰도록 `lib/mapCopy` 로 옮겼다.
+                  v23.56 ③: 왜 기본 지도인지·이 지도에 없는 것이 무엇인지를 둘째 줄로 한 줄 더 적는다. */}
               {trText(MAP_TEXT.fallbackNotice.ko, MAP_TEXT.fallbackNotice.en)}
+              <span className="mt-0.5 block text-[9px] font-medium text-ink-faint" data-testid="map-route-fallback-why">
+                {trText(MAP_TEXT.fallbackWhy.ko, MAP_TEXT.fallbackWhy.en)}
+              </span>
             </div>
           )}
           <button

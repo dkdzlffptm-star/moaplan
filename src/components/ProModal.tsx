@@ -207,15 +207,58 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
       )}
 
       {/*
-       * v23.47 ② — 가격의 시간 기준(지금/출시 후)은 접힌 채로도 보이는 한 줄로 남긴다(v23.44 ② 계약).
-       * 항목별 비교(5행)는 아래 토글 안으로 내려 기본 접힘 — 카드·CTA 가 첫 화면에서 다 보인다.
+       * v23.56 ④ — 무료 한도(AI 2회·영수증 3장)와 팀 패스(3,900원/30일/최대 10명) 차이를
+       * **접지 않고 한 화면에서** 나란히 본다(GPT-6 Luna: "수익 명분이 문단·카드·접힌 표로 흩어져 있다").
+       * v23.47 ② 의 밀도 계약은 그대로 둔다 — 옵션 카드 아래에 3행(높이 약 80px)만 더하고,
+       * 5행 상세는 계속 접힌 채로 둔다. 가격 축의 3,900원은 '출시 후' 맥락을 줄 안에 함께 적는다(v2344 ④ 계약).
        */}
-      <div
-        className="mt-2 rounded-xl border border-[#FDE8C8] bg-[#FFFBF2] px-3 py-1.5 text-center text-[10.5px] font-extrabold text-[#8A5A08]"
-        data-testid="pro-free-baseline"
-      >
-        {tr('지금은 전부 무료 · 정식 출시 후 팀 패스 3,900원', 'Everything is free now · ₩3,900 for Team Pass after launch')}
-      </div>
+      {!pro && (
+        <div className="mt-2 overflow-hidden rounded-xl border border-[#E5E8EB]" data-testid="pro-compare-glance">
+          <div className="grid grid-cols-[1.15fr_0.7fr_1.15fr] items-center bg-[#F7F8FA] px-2.5 py-1.5 text-[10px] font-bold text-ink-soft">
+            <span>{tr('한눈에', 'At a glance')}</span>
+            <span className="text-center">{tr('무료', 'Free')}</span>
+            <span className="text-center text-brand-700">{tr('팀 패스', 'Team Pass')}</span>
+          </div>
+          {[
+            {
+              label: { ko: 'AI 10초 코스', en: 'AI course' },
+              free: { ko: '2회', en: '2' },
+              pass: { ko: '무제한', en: 'Unlimited' },
+            },
+            {
+              label: { ko: '영수증 AI 스캔', en: 'Receipt scan' },
+              free: { ko: '3장', en: '3' },
+              pass: { ko: '무제한', en: 'Unlimited' },
+            },
+            {
+              label: { ko: '가격·기간·인원', en: 'Price · period · people' },
+              free: { ko: '0원', en: '₩0' },
+              /* 금액(3,900원)은 바로 아래 기준 줄 한 곳에만 둔다 — 화면에 같은 금액이 두 번 찍히면
+                 읽는 사람에게는 소음이고 v23.43 ④('3,900원 표기 1회') 계약과도 어긋난다. */
+              pass: { ko: '출시 후 유료 · 30일 · 최대 10명', en: 'Paid after launch · 30 days · up to 10' },
+            },
+          ].map((row, idx) => (
+            <div
+              key={row.label.ko}
+              className={`grid grid-cols-[1.15fr_0.7fr_1.15fr] items-center border-t border-[#F2F4F6] px-2.5 py-1.5 text-[11px] ${
+                idx % 2 === 0 ? 'bg-white' : 'bg-[#FBFCFD]'
+              }`}
+              data-testid={`pro-glance-row-${idx + 1}`}
+            >
+              <span className="pr-1 font-semibold leading-snug text-ink-soft">{tr(row.label.ko, row.label.en)}</span>
+              <span className="text-center leading-snug text-ink-soft">{tr(row.free.ko, row.free.en)}</span>
+              <span className="text-center font-semibold leading-snug text-brand-700">{tr(row.pass.ko, row.pass.en)}</span>
+            </div>
+          ))}
+          {/* 가격의 시간 기준(지금/출시 후)은 접힌 채로도 보이는 한 줄로 남긴다(v23.44 ② 계약). */}
+          <div
+            className="border-t border-[#FDE8C8] bg-[#FFFBF2] px-2.5 py-1 text-center text-[10.5px] font-extrabold text-[#8A5A08]"
+            data-testid="pro-free-baseline"
+          >
+            {tr('지금은 전부 무료 · 정식 출시 후 팀 패스 3,900원', 'Everything is free now · ₩3,900 for Team Pass after launch')}
+          </div>
+        </div>
+      )}
       <details className="group mt-1.5 overflow-hidden rounded-xl border border-[#EEF1F5]" data-testid="pro-compare-toggle">
         <summary
           className="flex cursor-pointer list-none items-center justify-between gap-2 px-2.5 py-2 text-[10.5px] font-bold text-ink-soft"

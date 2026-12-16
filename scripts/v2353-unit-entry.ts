@@ -43,7 +43,8 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(/^v23\.55$/.test(BUILD_TAG), BUILD_TAG);
+  /* v23.56 계약 갱신 — 버전 리터럴 */
+  ok(/^v23\.56$/.test(BUILD_TAG), BUILD_TAG);
   return APP_VERSION_LABEL;
 });
 
@@ -158,7 +159,8 @@ check('⑨ PlanScreen — 상단 컨트롤 한 띠(계약 testid 유지)', () =>
   const anchor = p.indexOf('data-testid="plan-top-controls"');
   const block = p.slice(Math.max(0, anchor - 300), anchor + 3200);
   ok((block.match(/rounded-full border border-\[#E5E8EB\]/g) ?? []).length === 1, `테두리가 한 개가 아니다(${(block.match(/rounded-full border border-\[#E5E8EB\]/g) ?? []).length}개)`);
-  ok(/aria-label=\{`\$\{tr\('도착 현황', 'Live status'\)\}/.test(p), '도착 현황 aria-label 이 바뀌었다');
+  /* v23.56 ② 계약 갱신 — 보이는 글자·읽기 이름이 '위치 공유' 로 바뀌었다 */
+  ok(/aria-label=\{`\$\{tr\('위치 공유', 'Share location'\)\}/.test(p), '위치 공유 aria-label 이 바뀌었다');
   return 'plan-top-controls 1개 테두리 · live/switch 계약 유지';
 });
 

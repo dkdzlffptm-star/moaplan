@@ -21,6 +21,18 @@ export const MAP_TEXT = {
     ko: '기본 지도로 보는 중 · 핀과 동선은 그대로예요',
     en: 'Showing the basic map · pins and routes stay as they are',
   },
+  /**
+   * v23.56 ③ — 폴백 배지에 **왜 이 지도인지·이 지도에 없는 것이 무엇인지**를 한 줄 더 적는다
+   * (Claude Haiku 5.5: "기본 지도인 이유와 한계가 한 줄도 없다").
+   *   · 구글맵 데모 키가 일일 한도에 닿는 날에는 화면이 늘 이 배지로 뜨는데,
+   *     예전 문구('핀과 동선은 그대로')는 **지금 이 지도로도 된다**는 말만 해 이유·한계를 말하지 않았다.
+   *   · 첫 줄(fallbackNotice)은 v23.33 톤 계약이라 그대로 두고, 둘째 줄로 덧붙인다
+   *     (v2333/v2335 단위 검사가 첫 줄 문장을 그대로 기대한다).
+   */
+  fallbackWhy: {
+    ko: '구글맵이 지금 안 떠서예요 · 영업시간·평점은 담기지 않아요',
+    en: 'Google Maps is unavailable right now · no hours or ratings here',
+  },
   fallbackAria: {
     ko: '기본 지도로 보고 있어요. 핀과 동선은 그대로 보이고, 길찾기는 구글맵으로 열 수 있어요.',
     en: 'Showing the basic map. Pins and routes stay as they are; directions open in Google Maps.',
