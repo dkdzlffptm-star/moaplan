@@ -2102,7 +2102,7 @@ export function PlanScreen({
           </button>
         </div>
 
-        <div className="mt-1 flex items-center justify-between gap-1.5 px-2" data-plan-destination={plan.destination} data-plan-currency={plan.currency}>
+        <div className="mt-1 flex items-center justify-between gap-1 px-1.5" data-plan-destination={plan.destination} data-plan-currency={plan.currency}>
           <span className="flex min-w-0 flex-1 items-center gap-1 text-[11px] font-medium text-ink-mute">
             {/* 목적지 줄을 누르면 언제든 도시를 고르고 바꾼다 — 현지 시간·통화도 함께 맞춰진다. */}
             <button
@@ -2149,6 +2149,10 @@ export function PlanScreen({
            * 나란히 있어 목적지 이름을 199px 로 밀어냈다(390px 실측).
            * 지금은 두 컨트롤을 **하나의 얹힌 띠(테두리 1개)** 로 묶어 테두리·간격을 줄인다.
            * `data-testid="plan-live-toggle"`·`role="switch"[aria-label="여행 모드"]`·누르는 높이는 그대로다.
+           *
+           * v23.54 ③ — 밀도 3차: '여행 모드' 스위치는 헤더에 그대로 두고(v2351/v2353 계약),
+           * '도착 현황'(4자)을 '도착'(2자)으로 줄이고 안쪽 여백·간격을 한 단계 더 좁혔다.
+           * 읽기 도구 이름은 그대로 '도착 현황 (약속 라이브)' — 글자만 짧아진다.
            */}
           <div
             className="flex shrink-0 items-center gap-0 rounded-full border border-[#E5E8EB] bg-white pl-0.5 pr-0.5"
@@ -2163,16 +2167,16 @@ export function PlanScreen({
               aria-label={`${tr('도착 현황', 'Live status')} (${t('plan.livePromise')})`}
               aria-pressed={liveOn}
               data-testid="plan-live-toggle"
-              className={`flex min-h-[32px] items-center gap-1 rounded-full px-1.5 text-[10px] font-bold ${
+              className={`flex min-h-[32px] items-center gap-0.5 rounded-full px-1 text-[10px] font-bold ${
                 liveOn ? 'bg-brand-50 text-brand-700' : 'text-ink-mute'
               }`}
             >
               <span className={`h-1.5 w-1.5 rounded-full ${liveOn ? 'bg-brand' : 'bg-[#C7CDD4]'}`} />
-              {tr('도착 현황', 'Live')}
+              {tr('도착', 'Live')}
             </button>
             <span className="h-3 w-px shrink-0 bg-[#EDF0F3]" aria-hidden />
             <label
-              className="flex min-h-[32px] shrink-0 items-center gap-0.5 whitespace-nowrap pl-1 pr-0.5 text-[10px] font-semibold text-ink-soft"
+              className="flex min-h-[32px] shrink-0 items-center gap-0 whitespace-nowrap pl-0.5 pr-0 text-[10px] font-semibold text-ink-soft"
               title={tr('여행 모드 — 켜면 현지 시각·환율·날씨·항공편을 함께 보여 줘요', 'Travel mode · turns on local time, rates, weather and flights')}
             >
               {/*

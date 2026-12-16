@@ -121,6 +121,24 @@ export function SettingsScreen({
       /* 저장소를 못 쓰면 기본(접힘) 그대로 */
     }
   }, []);
+  /**
+   * v23.54 ② — 홈의 '게스트 일정 가져오기'로 들어오면 고급을 펼친 뒤
+   * '백업 파일에서 복원' 줄을 화면 가운데로 당겨 준다(어디를 눌러야 하는지 찾지 않게).
+   */
+  useEffect(() => {
+    let focusRestore = false;
+    try {
+      focusRestore = sessionStorage.getItem('moaplan.me.focusRestore') === '1';
+      if (focusRestore) sessionStorage.removeItem('moaplan.me.focusRestore');
+    } catch {
+      focusRestore = false;
+    }
+    if (!focusRestore) return;
+    const timer = window.setTimeout(() => {
+      document.querySelector('[data-testid="me-restore-file"]')?.scrollIntoView({ block: 'center' });
+    }, 350);
+    return () => window.clearTimeout(timer);
+  }, []);
   const [linking, setLinking] = useState(false);
   /** v23.50 ③ — 마이에서 저장·백업 안내 시트를 다시 여는 상태(자동 1회 유도를 놓친 게스트용). */
   const [saveInfoOpen, setSaveInfoOpen] = useState(false);
@@ -792,6 +810,7 @@ export function SettingsScreen({
                 label={t('me.restoreFile')}
                 value={backupBusy === 'restore' ? tr('복원 중…', 'Restoring…') : undefined}
                 onClick={() => backupRef.current?.click()}
+                testId="me-restore-file"
               />
               <input
                 ref={backupRef}

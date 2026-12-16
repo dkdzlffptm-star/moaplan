@@ -38,6 +38,12 @@ import { t, useLang, useTranslate } from '../lib/i18n';
 import { OFFLINE_PACK_EVENT, listOfflinePacks, type OfflinePackMeta } from '../lib/offlinePack';
 import { AI_FREE_TRIES, aiTriesLeft } from '../lib/freeLimits';
 import { isStandalone } from '../lib/pwa';
+import {
+  clearGuestImportHint,
+  readGuestImportHint,
+  shouldOfferGuestImport,
+  type GuestImportHint,
+} from '../lib/guestImport';
 import type { AppUser, Plan, PlanInvite } from '../types';
 
 type Filter = 'all' | 'daily' | 'travel';
@@ -188,6 +194,27 @@ export function HomeScreen({
   const [proOpen, setProOpen] = useState(false);
   /** v23.47 ① — '이 기기에 저장 중' 칩 → 저장·백업 안내 시트 */
   const [saveSheetOpen, setSaveSheetOpen] = useState(false);
+  /**
+   * v23.54 ② — 게스트로 쓰다가 다른 계정으로 로그인한 직후, '게스트 일정 가져오기'(백업 파일 복원) 안내.
+   * 자동 이관은 하지 않는다(보류 항목) — 이미 있는 백업 파일 복원 줄을 열어 주기만 한다.
+   */
+  const [guestImportHint, setGuestImportHint] = useState<GuestImportHint | null>(() => readGuestImportHint());
+  const offerGuestImport = shouldOfferGuestImport(user, guestImportHint);
+  const goGuestImport = () => {
+    try {
+      sessionStorage.setItem('moaplan.me.openAdvanced', '1');
+      sessionStorage.setItem('moaplan.me.focusRestore', '1');
+    } catch {
+      /* 저장소를 못 써도 마이로는 간다 */
+    }
+    clearGuestImportHint();
+    setGuestImportHint(null);
+    navigate('/me');
+  };
+  const dismissGuestImport = () => {
+    clearGuestImportHint();
+    setGuestImportHint(null);
+  };
   /**
    * v23.51 ② — 첫 실행 '샘플 일정 둘러보기'.
    *   일정이 하나도 없는 첫 화면에서 앱이 무엇을 보여 주는지 알 수 없다는 3자 공통 지적에,
@@ -540,6 +567,42 @@ export function HomeScreen({
             )}
           </p>
         </section>
+
+        {offerGuestImport && (
+          <section
+            className="mt-3 rounded-2xl border border-[#DCE9FF] bg-white p-3 shadow-card"
+            data-testid="home-guest-import"
+          >
+            <p className="flex items-center gap-1.5 text-[12.5px] font-extrabold text-ink">
+              <CloudDownload size={13} className="shrink-0 text-brand" />
+              {tr('게스트 때 만든 일정이 있나요?', 'Have plans from guest mode?')}
+            </p>
+            <p className="mt-0.5 text-[11px] leading-relaxed text-ink-mute">
+              {tr(
+                "백업 파일로 저장해 두었다면, '백업 파일에서 복원'으로 이 계정에 새 일정으로 가져올 수 있어요.",
+                'If you saved a backup file, restore it from “Restore from backup file” to bring it into this account as new plans.',
+              )}
+            </p>
+            <div className="mt-2 flex gap-1.5">
+              <button
+                type="button"
+                onClick={goGuestImport}
+                className="btn-primary min-h-[40px] flex-1 py-2 text-[12px]"
+                data-testid="guest-import-go"
+              >
+                {tr('게스트 일정 가져오기', 'Bring in guest plans')}
+              </button>
+              <button
+                type="button"
+                onClick={dismissGuestImport}
+                className="shrink-0 rounded-xl bg-[#F2F4F6] px-3 text-[12px] font-bold text-ink-soft active:bg-[#E5E8EB]"
+                data-testid="guest-import-dismiss"
+              >
+                {tr('닫기', 'Dismiss')}
+              </button>
+            </div>
+          </section>
+        )}
 
         {invites.length > 0 && (
           <section className="mt-3 space-y-2" data-testid="home-invites">

@@ -144,6 +144,13 @@ export function PlaceSheet({
    * 사용자가 한 번에 필터를 끄고 전국·전세계에서 다시 찾을 수 있게 한다.
    */
   const [broaden, setBroaden] = useState(false);
+  /**
+   * v23.54 ① — 0건 화면의 **보조 입력 수단 접기('기타 입력 방식')**.
+   * 0건 화면에 버튼이 6개(지역 필터 끄기·구글맵 검색·지도 앱·지도 링크·직접 입력)나 있어
+   * '무엇을 먼저 눌러야 하나'가 안 보인다는 3자 평가(Gemini 1순위)에 따라,
+   * 1차 버튼은 '지역 필터 끄고 전체 검색' 하나만 두고 나머지는 이 접기 안으로 넣는다.
+   */
+  const [moreInputOpen, setMoreInputOpen] = useState(false);
   /** 무료 소스만으로 끝난 1차 결과가 도착했는지 — 느린 이름 변환을 기다리지 않고 0건 화면을 보여 주기 위해. */
   const [partialDone, setPartialDone] = useState(false);
   /** 지도에서 저장한 '내 장소' — 장소 추가 화면에서도 바로 고를 수 있게 */
@@ -187,6 +194,7 @@ export function PlaceSheet({
     setConfirmDelete(false);
     setLeaveOpen(false);
     setLinkOpen(false);
+    setMoreInputOpen(false);
     setLinkText('');
     setLinkBusy(false);
     setLinkUrl('');
@@ -251,6 +259,7 @@ export function PlaceSheet({
   useEffect(() => {
     if (open) return;
     setBroaden(false);
+    setMoreInputOpen(false);
     setPartialDone(false);
   }, [open]);
 
@@ -318,6 +327,12 @@ export function PlaceSheet({
    * 이치란을 쳐도 결과 1건이 시트 맨 아래에서 반쯤 잘려 보였다.
    */
   const hasQuery = query.trim().length >= 1;
+  /**
+   * v23.54 ① — **0건 화면**: 검색이 끝났는데 추천(`results`)·지도 검색(`remote`) 결과가 모두 없다.
+   * 이 상태에서는 '지역 필터 끄고 전체 검색'만 1차 버튼으로 보이고, 구글맵 검색·지도 앱·
+   * 지도 링크·직접 입력은 '기타 입력 방식' 접기 안에 둔다.
+   */
+  const zeroResults = query.trim().length >= 2 && !searching && results.length === 0 && remote.length === 0;
 
   /**
    * 항공편 도착 전·출발 후 시간에 일정을 넣으면 조용히 알려 준다(저장은 막지 않는다).
@@ -871,6 +886,7 @@ export function PlaceSheet({
                 setQuery(e.target.value);
                 // 다른 말을 치면 '필터 끈 검색'은 풀린다.
                 if (broaden) setBroaden(false);
+                if (moreInputOpen) setMoreInputOpen(false);
               }}
               autoComplete="off"
               // 시트를 열면 바로 칠 수 있게 — 검색창을 한 번 더 누르게 하지 않는다.
@@ -890,7 +906,9 @@ export function PlaceSheet({
             {tr(searchContext.hint, searchContext.hintEn)}
           </p>
 
-          {/* 지도 앱에서 본 장소를 그대로 붙여넣어 추가 — 검색어가 있으면 한 줄로 접어 아래에 둔다 */}
+          {/* 지도 앱에서 본 장소를 그대로 붙여넣어 추가 — 검색어가 있으면 한 줄로 접어 아래에 둔다
+             v23.54 ① — 0건 화면에서는 '기타 입력 방식' 접기를 열었을 때만 보인다. */}
+          {(!zeroResults || moreInputOpen) && (
           <div className={`order-4 ${hasQuery ? 'mt-1.5' : 'mt-2'}`}>
             {!linkOpen ? (
               hasQuery ? (
@@ -973,8 +991,9 @@ export function PlaceSheet({
               </div>
             )}
           </div>
+          )}
 
-          {query.trim().length > 0 && (
+          {query.trim().length > 0 && (!zeroResults || moreInputOpen) && (
             <div className="order-5">
             <MapOpenRow
               className="mt-2"
@@ -1084,7 +1103,9 @@ export function PlaceSheet({
                           : tr('전세계 지도 검색 결과 (Photon)', 'Worldwide results (Photon)')
                         : remoteSource === 'osm'
                           ? tr('OpenStreetMap 검색 결과', 'From OpenStreetMap')
-                          : tr('지도 검색 결과가 없어요 · 아래에서 직접 입력할 수 있어요', 'No map results · add it manually below')}
+                          : zeroResults
+                            ? tr("지도 검색 결과가 없어요 · '기타 입력 방식'에서 추가할 수 있어요", 'No map results · add it under “Other ways to add”')
+                            : tr('지도 검색 결과가 없어요 · 아래에서 직접 입력할 수 있어요', 'No map results · add it manually below')}
                   {/*
                    * v23.52 ③ — 지도 검색 결과(카카오·Photon·OSM)에는 영업시간·평점이 담기지 않는다.
                    * 3자 평가가 "장소 데이터가 빈약해 보이는데 이유를 모르겠다"고 했고,
@@ -1181,7 +1202,21 @@ export function PlaceSheet({
                     )}
                   </p>
                 )}
-                {!searching && remote.length === 0 && query.trim().length >= 2 && (
+                {zeroResults && (
+                  <button
+                    type="button"
+                    onClick={() => setMoreInputOpen((v) => !v)}
+                    aria-expanded={moreInputOpen}
+                    className="mt-1 flex w-full items-center justify-between gap-1 rounded-xl border border-[#E9EDF2] bg-white px-2.5 py-2 text-[11.5px] font-bold text-ink-soft active:bg-[#F7F8FA]"
+                    data-testid="place-more-input-toggle"
+                  >
+                    <span>{tr('기타 입력 방식', 'Other ways to add')}</span>
+                    <span className="text-[10px] font-semibold text-ink-faint">
+                      {moreInputOpen ? tr('접기', 'Hide') : tr('펼치기', 'Show')}
+                    </span>
+                  </button>
+                )}
+                {!searching && remote.length === 0 && query.trim().length >= 2 && (!zeroResults || moreInputOpen) && (
                   <a
                     href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
                       [query.trim(), destination].filter(Boolean).join(' '),

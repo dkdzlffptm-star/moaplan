@@ -18,6 +18,7 @@ import { clearKakaoLoginState, completeKakaoLogin, isKakaoCallback } from './lib
 import { navigate, parseLocation, type Route } from './lib/router';
 import { t, useLang } from './lib/i18n';
 import { restoreEntitlement } from './lib/pro';
+import { rememberGuestSession } from './lib/guestImport';
 import type { AppUser } from './types';
 
 export default function App() {
@@ -169,6 +170,15 @@ export default function App() {
     navigate('/');
     setRefreshKey((k) => k + 1);
   }, []);
+
+  /*
+   * v23.54 ② — 게스트로 쓰는 동안 그 계정 id 를 기기에 적어 둔다.
+   * 나중에 다른 계정으로 로그인하면(카카오 = 새 계정) 홈에서 '게스트 일정 가져오기'(백업 파일 복원)를 안내한다.
+   * 같은 계정에 Google 을 연결한 경우(linkIdentity)는 uid 가 같아 안내하지 않는다 — 일정이 이미 이어져 있다.
+   */
+  useEffect(() => {
+    if (user?.is_guest) rememberGuestSession(user.id);
+  }, [user]);
 
   const handleLogin = (next: AppUser) => {
     setUser(next);

@@ -92,9 +92,9 @@ check('⑤ 터치 타깃 32px — 탐색 메뉴·정렬 / 준비물 날씨 / 명
   const group = read('src/components/plan/GroupBoardSheet.tsx');
   ok(/ml-auto flex min-h-\[32px\] items-center gap-0\.5/.test(group), '명단 내보내기 버튼이 32px 가 아니다');
   const plan = read('src/components/plan/PlanScreen.tsx');
-  /* v23.52 — 글자 크기 리터럴(11px)은 v23.51 상단 밀도 정리에서 10.5px 로 바뀌었다.
-     계약은 '누를 수 있는 높이'이므로 높이·한 줄 표시만 본다(회차마다 글자 크기를 고치지 않게). */
-  ok(/flex min-h-\[32px\] shrink-0 items-center gap-0\.5 whitespace-nowrap text-\[10\.5px\] font-semibold text-ink-soft/.test(plan), '여행 모드 라벨이 32px 가 아니다');
+  /* v23.54 — 상단 밀도 3차에서 여행 모드 라벨의 간격을 줄였다(gap-0.5→gap-0, pl-1 pr-0.5→pl-0.5 pr-0).
+     계약은 '누를 수 있는 높이'이므로 높이·한 줄 표시만 본다(회차마다 여백·글자 크기를 고치지 않게). */
+  ok(/flex min-h-\[32px\] shrink-0 items-center gap-0 whitespace-nowrap pl-0\.5 pr-0 text-\[10px\] font-semibold text-ink-soft/.test(plan), '여행 모드 라벨이 32px 가 아니다');
   return '5곳 32px';
 });
 
