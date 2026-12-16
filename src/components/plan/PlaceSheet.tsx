@@ -1227,7 +1227,7 @@ export function PlaceSheet({
             {query.trim().length >= 2 && (
               <div className="mt-1 border-t border-[#F2F4F6] pt-1" data-testid="place-remote-results">
                 <p className="flex flex-wrap items-center gap-x-1 px-1 py-1 text-[10.5px] font-bold text-ink-faint" data-testid="place-remote-source">
-                  {searching ? <Loader2 size={10} className="animate-spin" /> : '🌐'}
+                  {firstSearching || nameStage ? <Loader2 size={10} className="animate-spin" /> : '🌐'}
                   {firstSearching
                     ? tr('전세계 장소 검색 중…', 'Searching places worldwide…')
                     : nameStage
