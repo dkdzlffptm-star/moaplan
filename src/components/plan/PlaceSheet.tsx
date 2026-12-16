@@ -1220,7 +1220,8 @@ export function PlaceSheet({
                     </span>
                   </button>
                 )}
-                {!searching && remote.length === 0 && query.trim().length >= 2 && (!zeroResults || moreInputOpen) && (
+                {/* v23.54 — 0건 화면에서 접기를 열었으면 이름 변환을 기다리는 중이어도 구글맵 검색을 함께 보여 준다. */}
+                {remote.length === 0 && query.trim().length >= 2 && (zeroResults ? moreInputOpen : !searching) && (
                   <a
                     href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
                       [query.trim(), destination].filter(Boolean).join(' '),

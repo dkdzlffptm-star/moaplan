@@ -66,7 +66,7 @@ check("② PlaceSheet — 0건 화면은 '지역 필터 끄고 전체 검색' 1�
   /* 보조 입력 수단 3종은 0건 화면에서 접힘 상태(기본)에 렌더되지 않는다. */
   ok(/\{\(!zeroResults \|\| moreInputOpen\) && \(\s*<div className=\{`order-4/.test(ps.replace(/\n/g, '\n')), '지도 링크·직접 입력 묶음이 0건 화면에서 열림 조건을 따르지 않는다');
   ok(/\{query\.trim\(\)\.length > 0 && \(!zeroResults \|\| moreInputOpen\) && \(\s*<div className="order-5">/.test(ps.replace(/[ \t]+/g, ' ')) || /query\.trim\(\)\.length > 0 && \(!zeroResults \|\| moreInputOpen\)/.test(ps), '지도 앱 열기(MapOpenRow)가 0건 화면에서 열림 조건을 따르지 않는다');
-  ok(/remote\.length === 0 && query\.trim\(\)\.length >= 2 && \(!zeroResults \|\| moreInputOpen\) && \(\s*<a/.test(ps.replace(/[ \t]+/g, ' ')), '구글맵 검색 링크가 0건 화면에서 열림 조건을 따르지 않는다');
+  ok(/remote\.length === 0 && query\.trim\(\)\.length >= 2 && \(zeroResults \? moreInputOpen : !searching\) && \(\s*<a/.test(ps.replace(/[ \t]+/g, ' ')), '구글맵 검색 링크가 0건 화면에서 열림 조건을 따르지 않는다');
   ok(/data-testid="place-search-broaden"/.test(ps), "1차 버튼 '지역 필터 끄고 전체 검색'이 없다");
   return 'zeroResults · place-more-input-toggle(aria-expanded) · 보조 3종은 접힘 열림 때만';
 });
