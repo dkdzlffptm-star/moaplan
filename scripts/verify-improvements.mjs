@@ -171,7 +171,7 @@ try {
   await page.locator('[aria-label$="수정"]').first().click();
   await page.waitForTimeout(400);
   await page.locator('#place-title').fill('이탈 경고 테스트');
-  await page.getByRole('button', { name: '닫기' }).click();
+  await page.getByRole('button', { name: '닫기', exact: true }).click();
   const discardVisible = await page.getByTestId('place-discard').count();
   record('입력 중 이탈 경고', discardVisible > 0);
   if (discardVisible > 0) await page.getByTestId('place-discard').click();
@@ -184,7 +184,7 @@ try {
   const walletRows = await page.getByTestId('voucher-wallet').locator('div.rounded-2xl').count();
   record('바우처 모아보기 지갑', walletRows > 0, `${walletRows}건`);
   await shot('voucher_wallet');
-  await page.getByRole('button', { name: '닫기' }).click();
+  await page.getByRole('button', { name: '닫기', exact: true }).click();
   await page.waitForTimeout(300);
 
   // 11) 공유 링크에 일정 스냅샷 담기 + 다른 기기(새 컨텍스트)에서 열람
@@ -205,7 +205,7 @@ try {
   await page.getByTestId('publish-confirm').click();
   await page.waitForTimeout(600);
   record('공개 코스 발행', (await page.getByText(/민감정보를 빼고 공개 코스로 발행/).count()) > 0);
-  await page.getByRole('button', { name: '닫기' }).click();
+  await page.getByRole('button', { name: '닫기', exact: true }).click();
   await page.waitForTimeout(300);
 
   // 13) 다른 기기에서 공유 링크 열람 (localStorage 비어 있는 새 컨텍스트)
@@ -312,7 +312,7 @@ try {
   record('v7 기사님 화면 현지어 8개 언어', driverLangs === 8 && jaPhrase > 0 && jaAddress > 0, `${driverLangs}개 · 일본어 문구 ${jaPhrase} · 주소 ${jaAddress}`);
   record('v7 기사님 화면 구글맵 길 안내', mapsBtn > 0);
   await shot('driver_ja');
-  await page.getByTestId('driver-screen').getByRole('button', { name: '닫기' }).click();
+  await page.getByTestId('driver-screen').getByRole('button', { name: '닫기', exact: true }).click();
   await page.waitForTimeout(250);
   await page.keyboard.press('Escape');
   await page.waitForTimeout(300);

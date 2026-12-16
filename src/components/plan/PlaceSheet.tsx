@@ -1093,7 +1093,10 @@ export function PlaceSheet({
           )}
 
           <div className="order-3 mt-3 space-y-1">
-            {hasQuery && searching && results.length === 0 && !nameStage && (
+            {/* v23.55 ③ (교차검증 보정) — 1차 무료 검색 중에만 이 상자를 보여 준다.
+                예전 조건(!nameStage)은 '기다리지 않기'를 누른 뒤 nameStage 가 거짓이 되며
+                이름 변환을 건너뛰었는데도 '장소를 찾는 중…'이 다시 튀어나왔다. */}
+            {hasQuery && firstSearching && results.length === 0 && (
               <div
                 className="flex items-center gap-2 rounded-xl bg-[#F7F8FA] px-3 py-3 text-[12px] font-semibold text-ink-mute"
                 data-testid="place-searching"

@@ -300,7 +300,15 @@ try {
 
   /* ⑧ 마이 버전 · ⑨ pageerror */
   await p.keyboard.press('Escape').catch(() => undefined);
+  /* v23.55 하네스 보정: 시트를 Escape 로 닫으면 오버레이 정리(history.back)가 한 틱 뒤에 돌아,
+     곹바로 p.goto('#/me') 하면 두 내이게이션이 경합해 goto 가 끊길 수 있다(앱 결손 아님).
+     한 박자 기다렸다가 가고, 주소가 /me 가 아니면 한 번 더 간다. */
+  await p.waitForTimeout(400);
   await p.goto(`${BASE}/#/me`, { waitUntil: 'networkidle' }).catch(() => undefined);
+  await p.waitForTimeout(300);
+  if (!(await p.evaluate(() => location.hash.startsWith('#/me')))) {
+    await p.goto(`${BASE}/#/me`, { waitUntil: 'networkidle' }).catch(() => undefined);
+  }
   await p.waitForTimeout(1500);
   const adv = p.getByTestId('me-advanced-toggle');
   if (await adv.count()) {

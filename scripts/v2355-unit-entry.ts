@@ -100,7 +100,8 @@ check('③ PlaceSheet — 검색 대기 단계 구분(무료 1차 검색 vs AI �
   ok(/if \(nameWaitSkipped\) setNameWaitSkipped\(false\);/.test(ps), '검색어를 바꾸면 건너뛰기 상태가 풀리지 않는다');
   const closeFx = ps.slice(ps.indexOf('useEffect(() => {\n    if (open) return;\n    setBroaden(false);'));
   ok(/setNameWaitSkipped\(false\);/.test(closeFx.slice(0, 200)), '시트를 닫을 때 건너뛰기 상태가 초기화되지 않는다');
-  ok(/hasQuery && searching && results.length === 0 && !nameStage && \(/.test(ps), '1차 검색 상자가 이름 변환 단계에서도 그대로 보인다');
+  ok(/hasQuery && firstSearching && results.length === 0 && \(/.test(ps), "1차 검색 상자가 이름 변환 단계에서도 그대로 보인다");
+  ok(!/hasQuery && searching && results.length === 0 && !nameStage && \(/.test(ps), "1차 검색 상자 조건이 옛 !nameStage 로 돌아갔다");
   return 'firstSearching / nameStage · 해외 장소 이름 찾는 중… · 기다리지 않기 · 다른 방법으로 추가';
 });
 
