@@ -147,7 +147,14 @@ try {
   const beforeCount = await page.locator('[data-item-id]').count();
   const deletedTitle = (await page.locator('[data-item-id] h4').first().textContent()) ?? '';
   await enableEditMode();
-  await page.getByTestId('timeline-item-delete').first().click();
+  /* v23.52 — 삭제 버튼은 화면 아래(스크롤 밖)에 있다. Playwright 의 자동 스크롤 직후 클릭은
+     상단 고정 헤더가 다시 붙는 순간과 겹쳐 **아무 데도 닿지 않을 수 있었다**(지도 카드가 36px 높아지며
+     스크롤 위치가 달라져 드러난 하네스 취약점 — 앱 동작은 정상, 손으로 누르면 바로 지워진다).
+     스크롤을 먼저 끝내고 300ms 쉬어 레이아웃이 멈춘 뒤 누른다. */
+  const deleteBtn = page.getByTestId('timeline-item-delete').first();
+  await deleteBtn.scrollIntoViewIfNeeded().catch(() => undefined);
+  await page.waitForTimeout(300);
+  await deleteBtn.click();
   await page.getByTestId('toast-action').waitFor({ timeout: 3000 });
   const afterDelete = await page.locator('[data-item-id]').count();
   await page.getByTestId('toast-action').click();

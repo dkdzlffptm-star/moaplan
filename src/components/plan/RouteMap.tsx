@@ -17,6 +17,30 @@ import { directionsUrl } from '../../lib/mapLinks';
 import { timeText } from '../../lib/itemOrder';
 
 /**
+ * 배지별 '근거' 문구 — 화면에 그대로 보이는 말이라 title 과 같은 내용을 담는다.
+ * (v23.52 ①) 폰에서는 title 툴팁이 뜨지 않으므로 배지를 누르면 이 문장이 아래에 열린다.
+ */
+type BadgeKey = 'source' | 'eta' | 'place' | 'transit';
+const BADGE_DETAIL: Record<BadgeKey, { ko: string; en: string }> = {
+  source: {
+    ko: '핀·동선은 OpenStreetMap 지도 위에 그려요. 영업시간·평점 같은 실시간 정보는 담기지 않아요.',
+    en: 'Pins and routes are drawn on OpenStreetMap. Live details such as hours and ratings are not included.',
+  },
+  eta: {
+    ko: '이동 시간은 직선거리와 도보 시속 4km로 어림한 값이에요 — 실제 경로·교통 사정에 따라 달라져요.',
+    en: 'Walk times are estimated from straight-line distance at 4 km/h — real routes and traffic can differ.',
+  },
+  place: {
+    ko: '장소는 이름·주소·좌표만 저장해요 — 영업시간·평점·사진은 제공하지 않아요.',
+    en: 'Only name, address and coordinates are saved — hours, ratings and photos are not provided.',
+  },
+  transit: {
+    ko: '이 앱은 대중교통 경로를 계산하지 않아요 — 구간을 누르면 카카오맵·네이버지도·구글맵에서 대중교통 길안내가 열려요.',
+    en: 'This app does not compute transit routes — tap a leg to open transit directions in Kakao Map, Naver Map or Google Maps.',
+  },
+};
+
+/**
  * 실제 도로·강·지명이 보이는 동선 지도.
  * 일정 장소를 번호 핀으로, 이동 순서를 점선 동선으로 올리고,
  * 핀을 누르면 장소 정보 팝업이 뜬다. 지도에서 바로 장소를 추가할 수도 있다.
@@ -54,6 +78,31 @@ export function RouteMap({
    */
   const fitTopPadding = canSwitchMap && overseas ? 64 : undefined;
   const [activeMap, setActiveMap] = useState<MapChoice | null>(null);
+  /**
+   * v23.52 ① — 배지의 '근거'를 폰에서 읽을 수 있게.
+   * v23.51 은 근거를 `title`(툴팁)에만 두었는데, 3자 평가(Claude·Gemini)가 "툴팁은 폰에서 안 보인다"고
+   * 정확히 짚었다. 배지를 누르면 그 배지의 근거 한 줄이 배지 바로 아래에 열린다(같은 배지를 다시 누르면 닫힘).
+   * 문장을 늘리지 않고 '누를 때만' 보여 주므로 정보 밀도는 그대로다.
+   */
+  const [badgeDetail, setBadgeDetail] = useState<BadgeKey | null>(null);
+  const toggleBadge = (key: BadgeKey) => setBadgeDetail((prev) => (prev === key ? null : key));
+  /**
+   * 지도 출처 근거는 **지금 그려진 지도**를 말해야 한다 — 구글맵을 보면서 'OpenStreetMap'이라고 적으면
+   * v23.23 에서 한 번 고쳤던 잘못 읽기(배지 쪽)를 상세 문장에서 되풀이하는 셈이다.
+   */
+  const sourceDetail = useMemo(() => {
+    if (activeMap === 'google')
+      return {
+        ko: '핀·동선은 구글맵 위에 그려요. 영업시간·평점 같은 실시간 정보는 담기지 않아요.',
+        en: 'Pins and routes are drawn on Google Maps. Live details such as hours and ratings are not included.',
+      };
+    if (activeMap === 'kakao')
+      return {
+        ko: '핀·동선은 카카오맵 위에 그려요. 영업시간·평점 같은 실시간 정보는 담기지 않아요.',
+        en: 'Pins and routes are drawn on Kakao Map. Live details such as hours and ratings are not included.',
+      };
+    return BADGE_DETAIL.source;
+  }, [activeMap]);
   /** 좌표가 실제로 저장된 장소만 — 지도 핀·동선·거리는 이 목록으로만 만든다(v23.20 ①-1). */
   const located = useMemo(
     () =>
@@ -273,54 +322,66 @@ export function RouteMap({
               지금은 (1) 실제로 문제가 있을 때만 작은 칩으로 알리고 (2) 공통 안내는 한 줄로 줄인다. */}
           <div className="border-t border-[#F2F4F6] px-3 py-1.5" data-testid="map-note">
             {/*
-             * v23.51 ① — 기능별 '데모·추정·미지원' 배지.
-             * Claude 1순위 지적: "지도·이동시간이 무엇을 근거로 하는지, 대중교통은 왜 없는지가
-             * 화면 어디에도 없다." 돈을 쓰지 않는 한 지도 데이터(OSM)와 경로 계산(직선·도보 4km/h)은
-             * 바뀌지 않으므로, **바뀌지 않는 한계를 숨기지 않고 기능 옆에 붙인다.**
-             * 문장을 늘리면 밀도가 나빠지므로 배지(칩)로만 말하고 자세한 설명은 title 에 둔다.
+             * v23.51 ① — 기능별 별 '데모·추정·미지원' 배지.
+             * v23.52 ① — 배지를 **누를 수 있게** 바꿔 근거를 화면에 꺼낸다.
+             * 3자 평가(Claude·Gemini): "근거가 툴툴팁에 숨음 — 폰에서는 툴툴팁이 안 보인다".
+             * 지도 데이터(OSM)와 걸음 시간(직선·도보 4km/h)은 무료 범위에서 바뀌지 않으므로,
+             * 숨기지 않고 기능 옆에 붙이고, 누르면 그 자리에서 근거를 읽게 한다.
              */}
             <div className="mb-1 flex flex-wrap items-center gap-1" data-testid="map-badges">
-              <span
-                className="rounded-full bg-[#F2F4F6] px-1.5 py-[1px] text-[9px] font-bold text-ink-soft"
-                title={trText(
-                  '지금은 OpenStreetMap 지도 위에 핀과 동선을 그려요. 영업시간·평점 같은 실시간 정보는 담기지 않아요.',
-                  'Pins and routes are drawn on OpenStreetMap. Live place details such as hours and ratings are not included.',
-                )}
+              <button
+                type="button"
+                aria-expanded={badgeDetail === 'source'}
+                onClick={() => toggleBadge('source')}
+                className={`relative rounded-full bg-[#F2F4F6] px-1.5 py-[1px] text-[9px] font-bold text-ink-soft after:absolute after:-bottom-[13px] after:-top-[13px] after:left-0 after:right-0 after:content-[''] ${badgeDetail === 'source' ? 'ring-1 ring-brand/40' : ''}`}
+                title={trText(BADGE_DETAIL.source.ko, BADGE_DETAIL.source.en)}
                 data-testid="map-badge-source"
               >
                 {trText('지도', 'Map')} · {activeMap === 'google' ? 'Google' : activeMap === 'kakao' ? 'Kakao' : 'OpenStreetMap'}
-              </span>
-              <span
-                className="rounded-full border border-dashed border-brand-300 bg-white px-1.5 py-[1px] text-[9px] font-bold text-brand-700"
-                title={trText(
-                  '직선거리와 도보 시속 4km로 어림한 시간이에요 — 실제 경로·교통 사정에 따라 달라요.',
-                  'Estimated from straight-line distance at 4 km/h walking — real routes and traffic can differ.',
-                )}
+              </button>
+              <button
+                type="button"
+                aria-expanded={badgeDetail === 'eta'}
+                onClick={() => toggleBadge('eta')}
+                className={`relative rounded-full border border-dashed border-brand-300 bg-white px-1.5 py-[1px] text-[9px] font-bold text-brand-700 after:absolute after:-bottom-[13px] after:-top-[13px] after:left-0 after:right-0 after:content-[''] ${badgeDetail === 'eta' ? 'ring-1 ring-brand/40' : ''}`}
+                title={trText(BADGE_DETAIL.eta.ko, BADGE_DETAIL.eta.en)}
                 data-testid="map-badge-eta"
               >
                 {trText('이동시간 · 추정', 'Walk time · est.')}
-              </span>
-              <span
-                className="rounded-full bg-[#F2F4F6] px-1.5 py-[1px] text-[9px] font-bold text-ink-soft"
-                title={trText(
-                  '장소의 이름·주소·좌표만 저장해요. 영업시간·평점·사진은 제공하지 않아요.',
-                  'Only name, address and coordinates are stored. Hours, ratings and photos are not provided.',
-                )}
+              </button>
+              <button
+                type="button"
+                aria-expanded={badgeDetail === 'place'}
+                onClick={() => toggleBadge('place')}
+                className={`relative rounded-full bg-[#F2F4F6] px-1.5 py-[1px] text-[9px] font-bold text-ink-soft after:absolute after:-bottom-[13px] after:-top-[13px] after:left-0 after:right-0 after:content-[''] ${badgeDetail === 'place' ? 'ring-1 ring-brand/40' : ''}`}
+                title={trText(BADGE_DETAIL.place.ko, BADGE_DETAIL.place.en)}
                 data-testid="map-badge-place"
               >
                 {trText('장소 정보 · 이름·좌표', 'Place data · name & pin')}
-              </span>
-              <span
-                className="rounded-full bg-[#FFF7E8] px-1.5 py-[1px] text-[9px] font-bold text-[#9A6A00]"
-                title={trText(
-                  '이 앱은 대중교통 경로를 계산하지 않아요 — 구간을 누르면 카카오맵·네이버지도·구글맵에서 대중교통 길안내가 열려요.',
-                  'This app does not compute transit routes — tap a leg to open transit directions in Kakao Map, Naver Map or Google Maps.',
-                )}
+              </button>
+              <button
+                type="button"
+                aria-expanded={badgeDetail === 'transit'}
+                onClick={() => toggleBadge('transit')}
+                className={`relative rounded-full bg-[#FFF7E8] px-1.5 py-[1px] text-[9px] font-bold text-[#9A6A00] after:absolute after:-bottom-[13px] after:-top-[13px] after:left-0 after:right-0 after:content-[''] ${badgeDetail === 'transit' ? 'ring-1 ring-[#B4780A]/40' : ''}`}
+                title={trText(BADGE_DETAIL.transit.ko, BADGE_DETAIL.transit.en)}
                 data-testid="map-badge-transit"
               >
                 {trText('대중교통 · 지도 앱에서', 'Transit · in map apps')}
-              </span>
+              </button>
             </div>
+            {badgeDetail && (
+              <p
+                className="mb-1 rounded-lg bg-[#F7F8FA] px-2 py-1 text-[10px] leading-snug text-ink-soft"
+                data-testid="map-badge-detail"
+                data-badge={badgeDetail}
+                role="status"
+              >
+                {badgeDetail === 'source'
+                  ? trText(sourceDetail.ko, sourceDetail.en)
+                  : trText(BADGE_DETAIL[badgeDetail].ko, BADGE_DETAIL[badgeDetail].en)}
+              </p>
+            )}
             {(overlapped > 0 || missingCount > 0 || offMap.length > 0) && (
               <div className="mb-1 flex flex-wrap items-center gap-1">
                 {overlapped > 0 && (
@@ -354,8 +415,8 @@ export function RouteMap({
                   툴팁은 폰에서 보이지 않으므로, **화면에 보이는 이 줄**에서 바로 말한다.
                   v23.49 의 '직선거리와 도보 시속 4km로 어림한 값' 문구는 그대로 두고 뒤에 한 마디만 붙인다. */}
               {trText(
-                '번호 핀을 누르면 장소 정보 · 📝는 메모 핀 · 거리·도보 시간은 직선거리와 도보 시속 4km로 어림한 값이라 실제와 다를 수 있어요',
-                'Tap a pin for details · 📝 memo pin · distances and walk times are estimates from straight-line distance at 4 km/h, so they can differ from the real route',
+                '번호 핀을 누르면 장소 정보 · 📝는 메모 핀 · 배지를 누르면 근거 · 거리·도보 시간은 직선거리와 도보 시속 4km로 어림한 값이라 실제와 다를 수 있어요',
+                'Tap a pin for details · 📝 memo pin · tap a badge for its basis · distances and walk times are estimates from straight-line distance at 4 km/h, so they can differ from the real route',
               )}
               {/* 지금 그려진 지도가 기본 지도일 때만 OSM 이라고 적는다 —
                   카카오맵을 보면서 '기본 지도 OpenStreetMap' 이라고 적히면 잘못 읽힌다(v23.23). */}

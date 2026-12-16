@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
-import { AlertTriangle, CloudDownload, Info, ShieldCheck, Smartphone, X } from 'lucide-react';
+import { AlertTriangle, CloudDownload, Info, LogIn, ShieldCheck, Smartphone, X } from 'lucide-react';
 import { Modal } from './ui/Modal';
 import { useToast } from './ui/Toast';
 import { db, dataMode } from '../services/db';
 import { navigate } from '../lib/router';
 import { useTranslate } from '../lib/i18n';
 import { markGuestNudgeSeen, type GuestNudgeReason } from '../lib/guestNudge';
+import { kakaoLoginAvailable, startKakaoLogin } from '../lib/kakaoLogin';
 
 /**
  * v23.47 ① — 홈의 '이 기기에 저장 중' 칩을 누르면 열리는 **저장·백업 안내 시트**.
@@ -67,6 +68,24 @@ export function GuestSaveSheet({
         'error',
       );
     } finally {
+      setLinking(false);
+    }
+  };
+
+  /**
+   * v23.52 ② — 카카오 로그인 진입.
+   * 카카오는 이 게스트 일정을 승계하지 않는다(보류 항목) — **새 계정으로 시작**하고
+   * 그때부터 만드는 일정이 계정에 남는다. 버튼 옆 한 줄이 그 사실을 먼저 말한다.
+   */
+  const signInKakao = () => {
+    setLinking(true);
+    try {
+      startKakaoLogin();
+    } catch (error) {
+      toast.show(
+        error instanceof Error ? error.message : tr('카카오 로그인을 시작하지 못했어요.', "Couldn't start Kakao sign-in."),
+        'error',
+      );
       setLinking(false);
     }
   };
@@ -145,15 +164,28 @@ export function GuestSaveSheet({
 
         <div className="mt-3 space-y-2">
           {dataMode === 'supabase' ? (
-            <button
-              type="button"
-              disabled={linking}
-              onClick={() => void linkGoogle()}
-              className="btn-primary disabled:opacity-60"
-              data-testid="guest-sheet-link-google"
-            >
-              <Smartphone size={16} /> {linking ? tr('연결 중…', 'Linking…') : tr('Google로 연결하고 이어 쓰기', 'Link Google and keep it')}
-            </button>
+            <>
+              <button
+                type="button"
+                disabled={linking}
+                onClick={() => void linkGoogle()}
+                className="btn-primary disabled:opacity-60"
+                data-testid="guest-sheet-link-google"
+              >
+                <Smartphone size={16} /> {linking ? tr('연결 중…', 'Linking…') : tr('Google로 연결하고 이어 쓰기', 'Link Google and keep it')}
+              </button>
+              {kakaoLoginAvailable && (
+                <button
+                  type="button"
+                  disabled={linking}
+                  onClick={signInKakao}
+                  className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#FEE500] py-2.5 text-[13px] font-bold text-[#191919] active:scale-[0.99] disabled:opacity-60"
+                  data-testid="guest-sheet-signin-kakao"
+                >
+                  <LogIn size={15} /> {tr('카카오로 로그인 (새 일정부터 계정에)', 'Sign in with Kakao (new plans saved to your account)')}
+                </button>
+              )}
+            </>
           ) : (
             <p className="rounded-xl bg-[#EEF5FF] px-3 py-2 text-[11px] font-semibold leading-relaxed text-brand-700" data-testid="guest-sheet-demo-note">
               {tr(
@@ -174,8 +206,8 @@ export function GuestSaveSheet({
 
         <p className="mt-2.5 rounded-xl bg-[#F7F8FA] px-3 py-2 text-[10.5px] leading-relaxed text-ink-soft" data-testid="guest-sheet-kakao">
           {tr(
-            '카카오 로그인은 새 계정으로 시작돼요 — 지금 이 일정은 이어지지 않아요.',
-            'Kakao sign-in starts a new account — these plans are not carried over.',
+            '카카오 로그인은 새 계정으로 시작돼요 — 지금 이 일정은 이어지지 않고, 로그인 뒤 만드는 일정부터 계정에 저장돼요.',
+            'Kakao sign-in starts a new account — these plans are not carried over, but plans you make after signing in are saved to it.',
           )}
         </p>
       </div>

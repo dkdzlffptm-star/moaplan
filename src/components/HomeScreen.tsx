@@ -673,8 +673,12 @@ export function HomeScreen({
             data-testid="home-start-primary"
           >
             <p className="text-[14.5px] font-extrabold tracking-tight text-ink">{tr('첫 일정, 1분이면 시작돼요', 'Your first plan takes a minute')}</p>
-            <p className="mt-0.5 text-[11.5px] leading-relaxed text-ink-mute">
-              {tr('오늘 약속부터 여행까지 — 장소를 담으면 동선·지도·N빵이 따라와요.', 'From today’s meetup to a trip — add places and routes, maps and splitting follow.')}
+            <p className="mt-0.5 text-[11.5px] leading-relaxed text-ink-mute" data-testid="home-first-value">
+              {/* v23.52 ③ — 첫 화면에서 '이 앱이 무엇을 해 주는지'를 3단계로 한 문장에. */}
+              {tr(
+                '링크 공유 → 일행 투표 → N빵 정산. 오늘 약속부터 여행까지 한곳에서.',
+                'Share a link → vote with your crew → split the bill. From today’s meetup to a trip.',
+              )}
             </p>
             <button type="button" onClick={onNewPlan} className="btn-primary mt-2.5 min-h-[46px]" data-testid="home-start-new">
               <Plus size={16} strokeWidth={2.6} /> {t('home.newPlan')}

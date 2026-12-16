@@ -15,7 +15,7 @@
  */
 import { preview } from 'vite';
 import { chromium } from 'playwright';
-import { mkdirSync, writeFileSync, existsSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
 
 const ROOT = process.cwd();
@@ -265,7 +265,11 @@ try {
     };
     return { source: one('map-badge-source'), eta: one('map-badge-eta'), place: one('map-badge-place'), transit: one('map-badge-transit'), scrollW: document.documentElement.scrollWidth };
   });
-  record('⑧ 지도 출처 배지(기본 지도 = OpenStreetMap)', Boolean(badges?.source) && /OpenStreetMap/.test(badges.source.text), badges?.source?.text ?? '없음');
+  /* v23.52 — 어떤 지도가 실제로 그려지는지는 환경(구글 데모 키 일일 한도)에 따라 달라진다.
+     계약은 '지금 그려진 지도'와 배지가 일치하는 것이므로, data-map-active 와 대조한다. */
+  const active = await pB.evaluate(() => document.querySelector('[data-map-active]')?.getAttribute('data-map-active') ?? '');
+  const expectSource = active === 'google' ? 'Google' : active === 'kakao' ? 'Kakao' : 'OpenStreetMap';
+  record('⑧ 지도 출처 배지(지금 그려진 지도와 일치)', Boolean(badges?.source) && badges.source.text.includes(expectSource), `${badges?.source?.text ?? '없음'} · data-map-active="${active}"`);
   record('⑧ 이동시간 추정 배지 + 근거 title', Boolean(badges?.eta) && /추정/.test(badges.eta.text) && /4km/.test(badges.eta.title), `${badges?.eta?.text} · ${badges?.eta?.title?.slice(0, 40)}`);
   record('⑧ 장소 데이터 한계 배지', Boolean(badges?.place) && /이름·좌표/.test(badges.place.text) && /영업시간/.test(badges.place.title), badges?.place?.text ?? '없음');
   record('⑧ 대중교통 미지원 배지 + 안내 title', Boolean(badges?.transit) && /대중교통/.test(badges.transit.text) && /대중교통 길안내/.test(badges.transit.title), badges?.transit?.text ?? '없음');
@@ -296,7 +300,9 @@ try {
   }
   const bodyText = await pB.evaluate(() => document.body.innerText);
   const verMatch = bodyText.match(/0\.8\.\d+ \(v23\.\d+\)/);
-  record('⑩ 마이 버전 0.8.51 (v23.51)', /0\.8\.51 \(v23\.51\)/.test(bodyText), verMatch?.[0] ?? '없음');
+  /* v23.52 — 리터럴 대신 package.json 대조(회차마다 이 줄을 고치지 않게). */
+  const pkgVersion = JSON.parse(readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version;
+  record('⑩ 마이 버전 표기(package.json 대조)', bodyText.includes(pkgVersion) && /v23\.\d+\)/.test(bodyText), verMatch?.[0] ?? '없음');
   await shot(pB, '09-me-version');
 
   /* ⑪ pageerror */

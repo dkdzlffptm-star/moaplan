@@ -1031,7 +1031,7 @@ export function PlaceSheet({
 
             {query.trim().length >= 2 && (
               <div className="mt-1 border-t border-[#F2F4F6] pt-1" data-testid="place-remote-results">
-                <p className="flex items-center gap-1 px-1 py-1 text-[10.5px] font-bold text-ink-faint">
+                <p className="flex flex-wrap items-center gap-x-1 px-1 py-1 text-[10.5px] font-bold text-ink-faint" data-testid="place-remote-source">
                   {searching ? <Loader2 size={10} className="animate-spin" /> : '🌐'}
                   {searching
                     ? tr('전세계 장소 검색 중…', 'Searching places worldwide…')
@@ -1044,6 +1044,17 @@ export function PlaceSheet({
                         : remoteSource === 'osm'
                           ? tr('OpenStreetMap 검색 결과', 'From OpenStreetMap')
                           : tr('지도 검색 결과가 없어요 · 아래에서 직접 입력할 수 있어요', 'No map results · add it manually below')}
+                  {/*
+                   * v23.52 ③ — 지도 검색 결과(카카오·Photon·OSM)에는 영업시간·평점이 담기지 않는다.
+                   * 3자 평가가 "장소 데이터가 빈약해 보이는데 이유를 모르겠다"고 했고,
+                   * 사실은 **데이터 한계**다. 결과 목록 머리에서 한 번만 말해
+                   * (행마다 붙이면 8줄이 늘어 밀도가 나빠진다) 오해를 걷어낸다.
+                   */}
+                  {!searching && Boolean(remoteSource) && (
+                    <span className="font-semibold text-ink-faint" data-testid="place-source-note">
+                      · {tr('영업시간·평점은 담기지 않아요', 'no hours or ratings')}
+                    </span>
+                  )}
                 </p>
                 {remote.map((row) => {
                   return (
@@ -1058,6 +1069,9 @@ export function PlaceSheet({
                       data-testid="place-remote-result"
                       data-name={row.name}
                       data-category={row.category ?? ''}
+                      /* 행마다 같은 말을 붙이면 목록이 길어지므로, 읽기 도구에는 행 이름에 담는다(v23.52 ③).
+                         출처(카카오·Photon·OSM)마다 이름을 박지 않고, 앱이 담지 않는 것만 말한다. */
+                      aria-label={`${row.name} · ${row.address} · ${tr('영업시간·평점 없음', 'no hours or ratings')}`}
                     >
                       <span
                         role="button"
