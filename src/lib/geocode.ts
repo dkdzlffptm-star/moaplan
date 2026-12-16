@@ -1,4 +1,5 @@
-import { loadKakaoMaps } from './kakaoMaps';
+import { loadKakaoMaps, kakaoMapsReady } from './kakaoMaps';
+import { searchKakaoRest } from './kakaoLocal';
 import { domesticRegionTokens } from './placeSearchContext';
 import type { ItemCategory } from '../types';
 
@@ -100,7 +101,7 @@ function kakaoCategory(code: string | undefined): ItemCategory {
  * 국내 장소는 카카오가 상호명·도로명 주소를 가장 정확히 준다 — 국내 Day 검색 1순위.
  * SDK 가 없거나 키·도메인이 막혀 있으면 빈 배열(→ 호출한 쪽이 OSM 으로 넘어간다).
  */
-export async function searchKakao(
+async function searchKakaoSdk(
   query: string,
   center?: { lat: number; lng: number },
   opts: { size?: number; radius?: number } = {},
@@ -160,6 +161,59 @@ export async function searchKakao(
       finish([]);
     }
   });
+}
+
+/**
+ * 국내 장소 검색 1순위 — **카카오 키워드 검색**(SDK 우선, 없으면 REST 직접 호출).
+ *
+ * v23.53 (라이브 결함 복구)
+ *   예전에는 JS SDK 만 썼다. SDK 는 카카오 콘솔에 등록한 웹 도메인에서만 동작해서,
+ *   새 주소 `moaplan-app.vercel.app` 에서는 `window.kakao` 가 아예 없었고 → 국내 검색 0건
+ *   → 해외 소스(+Gemini 이름변환)로 넘어가 20초를 기다린 뒤에도 0건이었다.
+ *
+ *   이제 REST 검색(`kakaoLocal.ts`)을 **SDK 를 기다리지 않고 동시에** 띄운다.
+ *   - SDK 가 이미 떠 있으면 SDK 결과를 쓴다(품질 동일, 추가 요청 없음).
+ *   - SDK 가 없거나 0건이면 REST 결과를 쓴다(도메인 등록 불필요·무료).
+ *   - SDK 로딩(최대 9초) 때문에 검색이 멈추는 일이 없다.
+ */
+export async function searchKakao(
+  query: string,
+  center?: { lat: number; lng: number },
+  opts: { size?: number; radius?: number } = {},
+): Promise<KakaoResult[]> {
+  const q = query.trim();
+  if (q.length < 2) return [];
+  const rest = searchKakaoRest(q, center ?? null, {
+    size: opts.size,
+    radiusM: opts.radius,
+    sort: center ? 'distance' : 'accuracy',
+  });
+  if (!kakaoMapsReady()) {
+    // SDK 가 아직/영영 없으면 로딩을 기다리지 않는다 — REST 가 같은 정보를 더 빨리 준다.
+    return (await rest).map(kakaoLocalToResult);
+  }
+  const sdkRows = await searchKakaoSdk(q, center, opts);
+  if (sdkRows.length > 0) {
+    // REST 요청은 이미 떴지만 결과는 버린다(요청 하나를 아끼는 것보다 단순함을 택했다).
+    void rest.catch(() => undefined);
+    return sdkRows;
+  }
+  return (await rest).map(kakaoLocalToResult);
+}
+
+/** REST 결과 → 앱 공통 결과(업종 코드를 앱 카테고리로 바꿔 끼운다). */
+function kakaoLocalToResult(row: Awaited<ReturnType<typeof searchKakaoRest>>[number]): KakaoResult {
+  return {
+    id: row.id,
+    name: row.name,
+    address: row.address,
+    lat: row.lat,
+    lng: row.lng,
+    source: 'kakao' as const,
+    category: kakaoCategory(row.categoryCode),
+    placeUrl: row.placeUrl,
+    categoryName: row.categoryName,
+  };
 }
 
 /**
@@ -294,18 +348,23 @@ export async function searchKakaoContextual(
   const regions = domesticRegionTokens(q);
   const startedAt = Date.now();
 
-  const biased = center ? await searchKakao(q, center, { size }) : [];
+  // v23.53 — 예전에는 주변 결과를 받은 **뒤에** 전국 검색을 띄워 두 번 기다렸다(느린 날 7초 예산을 다 썼다).
+  //   전국 검색이 필요한 경우는 미리 알 수 있으므로 두 요청을 동시에 띄운다.
+  const wantNationwide = !center || regions.length > 0;
+  const biasedPromise: Promise<KakaoResult[]> = center ? searchKakao(q, center, { size }) : Promise.resolve([]);
+  let nationwidePromise: Promise<KakaoResult[]> | null = wantNationwide ? searchKakao(q, undefined, { size }) : null;
+  const biased = await biasedPromise;
   const nearIds = new Set(biased.map((row) => row.id));
-  let nationwide: KakaoResult[] = [];
-  if (!center) {
-    nationwide = await searchKakao(q, undefined, { size });
-  } else if (regions.length > 0 || biased.length === 0) {
-    nationwide = await searchKakao(q, undefined, { size });
-  }
+  if (!nationwidePromise && biased.length === 0) nationwidePromise = searchKakao(q, undefined, { size });
+  const nationwide: KakaoResult[] = nationwidePromise ? await nationwidePromise : [];
 
   const merged: KakaoResult[] = [];
   for (const row of [...biased, ...nationwide]) {
-    if (merged.some((other) => isSamePlace(other, row))) continue;
+    // v23.53 — 카카오 결과끼리는 **id 가 같을 때만** 같은 장소다.
+    //  예전에는 150m 이내면 같은 곳으로 보고 지웠는데, 성수·연남처럼 카페가 밀집한 동네에서는
+    //  서로 다른 카페 4~5곳이 사라져 검색 결과가 4줄로 줄었다(라이브 '성수 카페' 실측).
+    //  가까운 중복 기준(`isSamePlace`)은 소스가 다른 결과(OSM·Photon)를 합칠 때만 쓴다.
+    if (merged.some((other) => other.id === row.id)) continue;
     merged.push(row);
   }
   if (merged.length > 0) return rankKakaoResults(merged, q, center, nearIds).slice(0, size);

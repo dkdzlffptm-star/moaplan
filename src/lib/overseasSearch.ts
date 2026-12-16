@@ -245,8 +245,13 @@ export async function searchOverseasPlaces(params: {
   /** 해외 여행지의 ISO2 국가 코드 — 다른 나라 동명 결과가 섞이지 않게 거른다. */
   countryCode?: string;
   signal?: AbortSignal;
+  /**
+   * v23.53 — 무료 소스 결과가 모인 **직후**(이름 변환 전) 한 번 불린다.
+   * 이름 변환이 느린 날(4~9초)에도 화면이 먼저 반응하고, 0건이면 바로 '지역 필터 끄고 전체 검색'을 보여 준다.
+   */
+  onPartial?: (rows: OverseasHit[]) => void;
 }): Promise<OverseasHit[]> {
-  const { query, center, destination = '', signal } = params;
+  const { query, center, destination = '', signal, onPartial } = params;
   const countryCode = (params.countryCode ?? '').trim().toUpperCase();
   const q = query.trim();
   if (q.length < 2) return [];
@@ -285,6 +290,26 @@ export async function searchOverseasPlaces(params: {
 
   const korean = hasHangul(q);
 
+  /**
+   * v23.53 — 한국어 질의 + 목적지 중심이 있으면(해외 일정) 이름 변환을 **1.5초 뒤 미리** 띄운다.
+   * 예전에는 무료 소스가 모두 끝난 **뒤에야** 불렀고, 그 함수가 4.5초에서 끊긴 것을 6초로 또 불러
+   * 합계 10.5초를 아무 결과 없이 기다렸다(라이브 20초 0건의 절반이 이 대기).
+   *
+   * 지금: 1) 소스가 1.5초 안에 끝나면(대부분) 번역을 **시키지 않는다** — 이름이 맞았을 수 있다.
+   *       2) 1.5초가 지나면 다른 소스와 **동시에** 번역을 시작해, 필요할 때 이미 진행돼 있다.
+   *       3) 소스에 이름 일치가 없으면 이 결과를 그대로 쓴다(다시 부르지 않는다).
+   */
+  const probe = { sourcesSettled: false };
+  const candidatePromise: Promise<{ started: boolean; rows: PlaceQueryCandidate[] }> | null =
+    korean && center
+      ? (async () => {
+          await new Promise((resolve) => setTimeout(resolve, 1500));
+          // 소스가 먼저 끝났으면 번역을 띄우지 않는다 — 이름 일치를 본 뒤 필요할 때만 부른다.
+          if (probe.sourcesSettled || signal?.aborted) return { started: false, rows: [] };
+          return { started: true, rows: await resolvePlaceQuery(q, destination).catch(() => []) };
+        })()
+      : null;
+
   const [photonRows, osmRows, wikidataRows] = await Promise.all([
     searchPhoton(q, center).catch(() => [] as PhotonResult[]),
     (korean ? searchOsmVariants(q, center) : searchOsm(q, center)).catch(() => [] as GeoResult[]),
@@ -292,6 +317,7 @@ export async function searchOverseasPlaces(params: {
   ]);
 
   let merged = dedupe([...curatedHits, ...wikidataRows, ...osmRows, ...photonRows], center, q);
+  probe.sourcesSettled = true;
 
   const strongMatch =
     korean &&
@@ -339,11 +365,19 @@ export async function searchOverseasPlaces(params: {
       return 0;
     });
   }
+  // 무료 소스만으로 이룬 결과를 먼저 알린다(이름 변환이 느려도 화면이 멈추지 않게).
+  if (onPartial && !signal?.aborted) {
+    try {
+      onPartial(limitToDestination(merged.filter(sameCountry), center, countryCode));
+    } catch {
+      /* 화면 콜백 오류는 검색을 막지 않는다 */
+    }
+  }
   if (!nameHit && korean && !signal?.aborted) {
-    let candidates = await resolvePlaceQuery(q, destination);
-    // 이름 변환은 Edge Function 이 하는데, 처음 호출이 느리면(콜드 스타트) 4.5초에 끊겨 빈손이 된다.
-    // 그때 한 번만 더 물어본다 — 이 한 번이 '이치란'이 어떤 날은 안 나오던 간헐 실패를 막는다.
-    if (candidates.length === 0 && !signal?.aborted) candidates = await resolvePlaceQuery(q, destination, 6000);
+    // 미리 띄운 변환이 있으면 그 결과를, 아니면(소스가 빨리 끝났거나 중심 없음) 지금 한 번 부른다.
+    const pre = candidatePromise ? await candidatePromise : null;
+    const candidates: PlaceQueryCandidate[] =
+      pre?.started ? pre.rows : await resolvePlaceQuery(q, destination).catch(() => []);
     if (candidates.length > 0 && !signal?.aborted) {
       const queries = searchQueries(candidates);
       const extra = await Promise.all(

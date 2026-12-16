@@ -40,11 +40,18 @@ function clean(value: unknown): string {
  * 한국어 장소명을 OSM 검색이 이해하는 현지어·영문명으로 바꾼다.
  * Supabase Edge Function(resolve-place-query, Gemini Flash)을 쓰고, 실패하면 빈 배열.
  * 좌표는 절대 AI에게 받지 않는다 — 변환된 이름으로 Photon/Nominatim이 좌표를 확정한다.
+ *
+ * v23.53 — 한 번만 부르고 **한 예산(timeoutMs, 기본 9초)** 안에서 끝낸다.
+ *   예전에는 4.5초에 끊고 6초로 한 번 더 불러(최대 10.5초) 결과를 두 번 버렸다.
+ *   실서버(게스트)에서 함수가 4.4~9.5초 걸리는데 4.5초에서 끊겨 늘 빈손이 됐고,
+ *   호출한 쪽이 이 대기를 **직렬로** 기다려 검색이 20초 동안 멈춰 있었다.
+ *   → 지금은 호출한 쪽(`overseasSearch`)이 다른 무료 소스와 **동시에** 띄우고,
+ *     이 함수는 성공한 한 번의 결과를 그대로 돌려준다.
  */
 export async function resolvePlaceQuery(
   query: string,
   destination: string,
-  timeoutMs = 4500,
+  timeoutMs = 9000,
 ): Promise<PlaceQueryCandidate[]> {
   const q = query.trim();
   if (q.length < 2) return [];

@@ -137,6 +137,15 @@ export function PlaceSheet({
   const [remote, setRemote] = useState<PhotonResult[]>([]);
   const [remoteSource, setRemoteSource] = useState<'kakao' | 'photon' | 'osm' | ''>('');
   const [searching, setSearching] = useState(false);
+  /**
+   * v23.53 — 0건 화면의 **'지역 필터 끄고 전체 검색'** 1탭.
+   * 검색은 목적지 도시(150km)·나라 코드로 결과를 솎아 낸다(오사카 일정에서 부천 라멘집을 막는다).
+   * 그런데 그 지역에 없는 장소(근처 지점이 없는 체인 등)를 찾을 때는 0건이 되므로,
+   * 사용자가 한 번에 필터를 끄고 전국·전세계에서 다시 찾을 수 있게 한다.
+   */
+  const [broaden, setBroaden] = useState(false);
+  /** 무료 소스만으로 끝난 1차 결과가 도착했는지 — 느린 이름 변환을 기다리지 않고 0건 화면을 보여 주기 위해. */
+  const [partialDone, setPartialDone] = useState(false);
   /** 지도에서 저장한 '내 장소' — 장소 추가 화면에서도 바로 고를 수 있게 */
   const [savedPlaces, setSavedPlaces] = useState<SavedPlace[]>([]);
   /** 썸네일을 눌러 크게 보는 사진 */
@@ -391,12 +400,14 @@ export function PlaceSheet({
       setSearching(false);
       return;
     }
+    // 필터 끈 검색은 그 검색어에만 적용한다 — 다른 말을 치면 입력창 onChange 가 broaden 을 끈다.
     let alive = true;
     // 새 검색어를 치는 순간 이전 검색 결과를 비운다 — 잠깐 동안 엉뚱한 옛 결과가 남아
     // 잘못 담기던 문제(v23.22 UX 점검 A1). 디바운스 대기 중에도 '찾는 중'을 보여 준다.
     setRemote([]);
     setRemoteSource('');
     setSearching(true);
+    setPartialDone(false);
     const timer = window.setTimeout(() => {
       setSearching(true);
       void (async () => {
@@ -426,8 +437,23 @@ export function PlaceSheet({
           const found = await searchOverseasPlaces({
             query: q,
             destination,
-            center: contextCenter,
-            countryCode: searchContext.countryCode,
+            // '지역 필터 끄고 전체 검색' — 목적지 150km·나라 코드 필터 없이 전세계에서 찾는다.
+            center: broaden ? undefined : contextCenter,
+            countryCode: broaden ? '' : searchContext.countryCode,
+            /*
+             * v23.53 — 무료 소스 결과가 모이는 즉시 화면에 올린다.
+             * 이름 변환(Gemini)이 4~9초 걸리는 날에도 '찾는 중…'에 갇히지 않고,
+             * 0건이면 '지역 필터 끄고 전체 검색' 1탭이 바로 뜨다.
+             */
+            onPartial: (partial) => {
+              if (!alive) return;
+              setPartialDone(true);
+              const visibleRows = broaden ? partial : partial.filter((row) => !isKoreaPoint(row));
+              if (visibleRows.length > 0) {
+                setRemote(toRows(visibleRows).slice(0, 8));
+                setRemoteSource('photon');
+              }
+            },
           });
           if (found.length > 0) {
             rows = toRows(found);
@@ -436,7 +462,7 @@ export function PlaceSheet({
           }
         } else if (/[\uAC00-\uD7A3]/.test(q)) {
           // 국내(또는 미정): 카카오를 중심으로 — 그날 일정·여행 도시 주변이 먼저, 전국 결과도 함께.
-          const kakao = await searchKakaoContextual(q, { center: searchContext.center });
+          const kakao = await searchKakaoContextual(q, { center: broaden ? undefined : searchContext.center });
           if (kakao.length > 0) {
             rows = kakao.map((row) => ({ ...row, source: 'photon' as const }));
             source = 'kakao';
@@ -444,7 +470,7 @@ export function PlaceSheet({
             // 국내 검색이 비었고 한국어로 찾았다면 해외일 수 있다 — 해외 소스(현지어·영문 변환 포함)로 한 번 더 찾는다.
             // (예: 목적지를 안 정한 여행 일정에서 '시부야 라멘'을 찾을 때 시애틀 동명 식당이 먼저 나오던 문제)
             // 카카오 SDK 가 막힌 환경(도메인 제한·키 없음)에서도 그날 동선이 참고되도록 중심을 넘긴다.
-            const found = await searchOverseasPlaces({ query: q, destination, center: contextCenter });
+            const found = await searchOverseasPlaces({ query: q, destination, center: broaden ? undefined : contextCenter });
             if (found.length > 0) {
               rows = toRows(found);
               source = found[0].source === 'osm' ? 'osm' : 'photon';
@@ -469,7 +495,7 @@ export function PlaceSheet({
         }
         if (!alive) return;
         // 해외 일정인데 나라 정보가 없는 소스가 섞으며 국내 장소가 올라오는 경우를 한 번 더 막는다.
-        const visible = overseasSearch ? rows.filter((row) => !isKoreaPoint(row)) : rows;
+        const visible = overseasSearch && !broaden ? rows.filter((row) => !isKoreaPoint(row)) : rows;
         setRemote(visible.slice(0, 8));
         setRemoteSource(visible.length > 0 ? source : '');
         } catch {
@@ -487,7 +513,7 @@ export function PlaceSheet({
       alive = false;
       window.clearTimeout(timer);
     };
-  }, [query, open, step, overseasSearch, destination, contextCenter, searchContext.center, searchContext.countryCode]);
+  }, [query, open, step, overseasSearch, destination, contextCenter, searchContext.center, searchContext.countryCode, broaden]);
 
   const save = async () => {
     if (!saveLock.tryEnter()) return;
@@ -830,7 +856,11 @@ export function PlaceSheet({
                     : tr('장소명, 지역으로 검색 (예: 성수 카페)', 'Search by place or area')
               }
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                // 다른 말을 치면 '필터 끈 검색'은 풀린다.
+                if (broaden) setBroaden(false);
+              }}
               autoComplete="off"
               // 시트를 열면 바로 칠 수 있게 — 검색창을 한 번 더 누르게 하지 않는다.
               autoFocus
@@ -1116,6 +1146,30 @@ export function PlaceSheet({
                     </button>
                   );
                 })}
+                {remote.length === 0 && query.trim().length >= 2 && !broaden && (partialDone || !searching) && (
+                  <button
+                    type="button"
+                    onClick={() => setBroaden(true)}
+                    className="mt-1 flex w-full items-center justify-between gap-1 rounded-xl border border-brand/30 bg-brand-50/50 px-2.5 py-2 text-[11.5px] font-bold text-brand-700 active:bg-brand-50"
+                    data-testid="place-search-broaden"
+                  >
+                    <span>🌏 {tr('지역 필터 끄고 전체 검색', 'Search everywhere (turn off area filter)')}</span>
+                    <span className="text-[10px] font-semibold text-brand/70">
+                      {overseasSearch ? tr('전세계', 'Worldwide') : tr('전국', 'Nationwide')}
+                    </span>
+                  </button>
+                )}
+                {broaden && (
+                  <p
+                    className="mt-1 rounded-lg bg-[#F7F8FA] px-2.5 py-2 text-[10.5px] font-semibold text-ink-mute"
+                    data-testid="place-search-broaden-basis"
+                  >
+                    {tr(
+                      '지역 필터를 끄고 전체에서 찾았어요 · 다른 말로도 찾아보세요',
+                      'Searched everywhere with the area filter off · try another word too',
+                    )}
+                  </p>
+                )}
                 {!searching && remote.length === 0 && query.trim().length >= 2 && (
                   <a
                     href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(

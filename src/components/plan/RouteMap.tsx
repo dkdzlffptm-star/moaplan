@@ -410,7 +410,15 @@ export function RouteMap({
                 )}
               </div>
             )}
-            <p className="text-[10px] leading-snug text-ink-faint">
+            {/*
+             * v23.53 ② — 근거 박스가 열렸을 때는 하단 **기본 안내 줄을 거둔다**.
+             * 예전에는 배지를 누르면 근거 2줄 + 기본 안내 2줄 = 4줄이 쌓여 지도 카드가 길어졌고,
+             * 같은 말('배지를 누르면 근거')을 두 줄에서 반복했다(3자 평가: 문장 중복).
+             * 지금은 근거가 열린 동안 기본 줄을 감싸고, 닫으면 그대로 돌아온다(회귀 계약: 닫힌 상태의
+             * `map-note` 에는 '배지를 누르면 근거'가 그대로 있다).
+             */}
+            {!badgeDetail && (
+            <p className="text-[10px] leading-snug text-ink-faint" data-testid="map-note-default">
               {/* v23.50 ② — 3자 평가(Gemini·Claude)가 "추정이라고 적혀 있지만 실제와 얼마나 다른지 모르겠다"고 했다.
                   툴팁은 폰에서 보이지 않으므로, **화면에 보이는 이 줄**에서 바로 말한다.
                   v23.49 의 '직선거리와 도보 시속 4km로 어림한 값' 문구는 그대로 두고 뒤에 한 마디만 붙인다. */}
@@ -428,6 +436,7 @@ export function RouteMap({
                   사용자가 알아야 하는 것은 '지금 지도에서도 핀·동선이 그대로 보인다'는 사실이다. */}
               {/* 해외는 지도 위 배지(MapAutoNotice)가 어떤 지도인지 말한다 — 하단에서 되풀이하지 않는다(v23.37). */}
             </p>
+            )}
             {missingCount > 0 && (
               <p className="mt-0.5 text-[9.5px] leading-snug text-ink-faint">
                 {trText('· 장소를 눌러 지도 위치를 지정하면 지도·거리에 함께 나와요', '· Tap a place and set its map pin to include it here')}

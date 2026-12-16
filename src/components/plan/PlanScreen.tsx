@@ -2143,7 +2143,17 @@ export function PlanScreen({
               </>
             )}
           </span>
-          <div className="flex shrink-0 items-center gap-0.5">
+          {/*
+           * v23.53 ① — 상단 컨트롤 2차 정리(ⓒ).
+           * 예전에는 '도착 현황' 알약 + '여행 모드' 라벨/스위치가 **각각 테두리를 가진 두 개의 알약**으로
+           * 나란히 있어 목적지 이름을 199px 로 밀어냈다(390px 실측).
+           * 지금은 두 컨트롤을 **하나의 얹힌 띠(테두리 1개)** 로 묶어 테두리·간격을 줄인다.
+           * `data-testid="plan-live-toggle"`·`role="switch"[aria-label="여행 모드"]`·누르는 높이는 그대로다.
+           */}
+          <div
+            className="flex shrink-0 items-center gap-0 rounded-full border border-[#E5E8EB] bg-white pl-0.5 pr-0.5"
+            data-testid="plan-top-controls"
+          >
             <button
               type="button"
               onClick={() => {
@@ -2153,18 +2163,25 @@ export function PlanScreen({
               aria-label={`${tr('도착 현황', 'Live status')} (${t('plan.livePromise')})`}
               aria-pressed={liveOn}
               data-testid="plan-live-toggle"
-              className={`flex min-h-[32px] shrink-0 items-center gap-1 rounded-full border px-2 text-[10.5px] font-bold ${
-                liveOn ? 'border-brand/30 bg-brand-50 text-brand-700' : 'border-[#E5E8EB] bg-white text-ink-mute'
+              className={`flex min-h-[32px] items-center gap-1 rounded-full px-1.5 text-[10px] font-bold ${
+                liveOn ? 'bg-brand-50 text-brand-700' : 'text-ink-mute'
               }`}
             >
               <span className={`h-1.5 w-1.5 rounded-full ${liveOn ? 'bg-brand' : 'bg-[#C7CDD4]'}`} />
               {tr('도착 현황', 'Live')}
             </button>
+            <span className="h-3 w-px shrink-0 bg-[#EDF0F3]" aria-hidden />
             <label
-              className="flex min-h-[32px] shrink-0 items-center gap-0.5 whitespace-nowrap text-[10.5px] font-semibold text-ink-soft"
-              title={tr('켜면 현지 시각·환율·날씨·항공편을 함께 보여 줘요', 'Turns on local time, rates, weather and flights')}
+              className="flex min-h-[32px] shrink-0 items-center gap-0.5 whitespace-nowrap pl-1 pr-0.5 text-[10px] font-semibold text-ink-soft"
+              title={tr('여행 모드 — 켜면 현지 시각·환율·날씨·항공편을 함께 보여 줘요', 'Travel mode · turns on local time, rates, weather and flights')}
             >
-              {t('plan.travelMode')}
+              {/*
+               * v23.53 ① — '여행 모드' 글자를 화면에서 빼고 비행기 아이콘으로 바꿨다.
+               * 라벨 글자(85px)가 목적지 이름을 밀어내던 가장 큰 요소였고(390px 실측),
+               * 켜짐/꺼짐은 스위치와 아이콘 색으로 읽힌다. 읽기 도구에는 `sr-only` 로 같은 글자를 남긴다.
+               */}
+              <Plane size={12} aria-hidden className={plan.travel_mode ? 'text-brand' : 'text-ink-faint'} />
+              <span className="sr-only">{t('plan.travelMode')}</span>
               <Switch checked={plan.travel_mode} onChange={toggleTravel} label={t('plan.travelMode')} />
             </label>
           </div>
