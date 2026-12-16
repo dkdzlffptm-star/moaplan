@@ -104,7 +104,17 @@ try {
   p.on('pageerror', (e) => errors.push(`pageerror: ${String(e?.message ?? e).slice(0, 200)}`));
   await p.goto(`${BASE}/`, { waitUntil: 'networkidle' });
   await enterGuest(p);
-  await p.waitForTimeout(1600);
+  /*
+   * v23.50 — 게스트 첫 화면은 예시 일정 2개가 **서버에서 시드된 뒤**에 완성된다.
+   * 1초만 기다리면 로딩 스켈레톤(.animate-pulse 3장) 상태가 찍혀 "빈 화면이 지저분하다"는
+   * 잘못된 인상을 준다(외부 평가 1차에서 이 화면이 그대로 들어갔다) — 스켈레톤이 사라질 때까지 기다린다.
+   */
+  for (let i = 0; i < 20; i += 1) {
+    const left = await p.evaluate(() => document.querySelectorAll('.animate-pulse').length);
+    if (left === 0) break;
+    await p.waitForTimeout(500);
+  }
+  await p.waitForTimeout(900);
 
   /* ① 첫 화면 */
   const home = await p.evaluate(() => {
@@ -119,6 +129,7 @@ try {
       startBtn: box('[data-testid="home-start-new"]'),
       ai: box('[data-testid="home-quick-ai"]'),
       hero: box('[data-testid="home-hero"]'),
+      skeleton: document.querySelectorAll('.animate-pulse').length,
       overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     };
   });
@@ -127,6 +138,7 @@ try {
     : Boolean(home.hero && home.ai && home.hero.y < home.ai.y);
   rec('① 첫 화면 — 새 일정(주 행동)이 AI 보조 줄보다 위', hierarchyOk, home.start ? `start y=${home.start.y} · ai y=${home.ai?.y}` : `hero y=${home.hero?.y} · ai y=${home.ai?.y}`);
   rec('①b 가로 넘침 0', home.overflow <= 1, `overflow=${home.overflow}px`);
+  rec('①c 로딩 스켈레톤 없이 정착', home.skeleton === 0, `skeleton=${home.skeleton}`);
   await shot(p, '01-home');
 
   /* ② 마이 — 헤더 불투명 + 버전 */
