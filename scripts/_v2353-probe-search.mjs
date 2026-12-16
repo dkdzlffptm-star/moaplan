@@ -3,9 +3,14 @@
  *   node scripts/_v2353-probe-search.mjs
  * 게스트 세션은 qa-results/_v2353-probe/guest-state.json 에 저장해 다음 실행에서 재사용한다(가입 한도 절약).
  * 정리: node scripts/_v2353-probe-search.mjs --cleanup
+ *
+ * v23.55 ⑤ — 게스트 정리 누수 막음.
+ *   · --cleanup 뒤에는 저장해 둔 세션 파일(guest-state.json)을 지운다. 예전에는 지운 계정의 토큰이 남아,
+ *     다음 실행이 죽은 세션으로 로그인 화면에 떨어져 **새 익명 계정을 또 만들었다**.
+ *   · 진단 실행이 끝나면(성공·실패 무관) 그 게스트를 스스로 지운다 — 예전에는 --cleanup 을 따로 불러야 했다.
  */
 import { chromium } from 'playwright';
-import { readFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { readFileSync, existsSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import path from 'node:path';
 
 const ROOT = process.cwd();
@@ -132,6 +137,7 @@ if (process.argv.includes('--cleanup')) {
     status = res.status;
   }
   console.log('cleanup status:', status);
+  if (status === 204) rmSync(STATE, { force: true });
   await browser.close();
   process.exit(0);
 }
@@ -190,4 +196,19 @@ console.log('--- net ---');
 for (const n of netLog) console.log(n.phase, n.status ?? '', n.err ?? '', n.url, n.body ? String(n.body).slice(0, 140) : '');
 console.log('--- console ---');
 for (const l of log) console.log(l.type, l.msg);
+/* v23.55 ⑤ — 진단이 끝나면 게스트를 스스로 지우고 세션 파일도 지운다(누수 방지). */
+try {
+  const endToken = token ?? (await readToken());
+  if (endToken) {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/delete_my_account`, {
+      method: 'POST',
+      headers: { apikey: ANON, Authorization: `Bearer ${endToken}`, 'Content-Type': 'application/json' },
+      body: '{}',
+    });
+    console.log('auto cleanup status:', res.status);
+    if (res.status === 204) rmSync(STATE, { force: true });
+  }
+} catch (error) {
+  console.log('auto cleanup failed:', String(error).slice(0, 160));
+}
 await browser.close();

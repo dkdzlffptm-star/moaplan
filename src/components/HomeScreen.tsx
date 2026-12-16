@@ -568,6 +568,35 @@ export function HomeScreen({
           </p>
         </section>
 
+        {/*
+         * v23.55 ④ — 게스트가 일정을 만든 뒤 홈에 **조용한 한 줄**로 백업 저장을 상시 권한다.
+         * v23.49 의 자동 안내는 한 번 뜨고 닫으면 그만이고, v23.54 의 '게스트 일정 가져오기' 카드는
+         * 다른 계정으로 로그인한 사람에게만 뜨었다. 게스트로 남아 일정을 가진 사람에게는
+         * 경고 배너처럼 크게 띄우지 않고, 누르면 저장·백업 안내 시트를 여는 한 줄만 계속 둔다.
+         */}
+        {guestLive && (plans?.length ?? 0) > 0 && (
+          <button
+            type="button"
+            onClick={() => setSaveSheetOpen(true)}
+            className="mt-2.5 flex w-full items-center gap-2 rounded-xl border border-[#E9EDF2] bg-white px-2.5 py-2 text-left shadow-card active:bg-[#F7F8FA]"
+            aria-label={tr('게스트 일정 백업 저장 안내 열기', 'Open guest backup guidance')}
+            data-testid="home-guest-backup-nudge"
+          >
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand">
+              <CloudDownload size={14} />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-[11.5px] font-bold text-ink">
+                {tr('게스트 일정은 이 기기에만 있어요', 'Guest plans live on this device only')}
+              </span>
+              <span className="block truncate text-[10px] text-ink-mute">
+                {tr('백업 파일로 저장하면 기기를 바꿔도 이어갈 수 있어요', 'Save a backup file to keep them when you switch devices')}
+              </span>
+            </span>
+            <span className="shrink-0 text-[10.5px] font-extrabold text-brand">{tr('백업 저장', 'Back up')}</span>
+          </button>
+        )}
+
         {offerGuestImport && (
           <section
             className="mt-3 rounded-2xl border border-[#DCE9FF] bg-white p-3 shadow-card"

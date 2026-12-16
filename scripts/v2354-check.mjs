@@ -1,5 +1,5 @@
 /**
- * v23.54 화면 검증 (데모, 390×844)
+ * v23.55 화면 검증 (데모, 390×844)
  *   ① 상단 밀도 3차 — '도착' 축약·간격 축소로 목적지 폭이 더 넓어진다(v2351/v2353 계약 유지 · 390/360 넘침 0)
  *   ② 0건 화면 버튼 정리 — 1차 버튼은 '지역 필터 끄고 전체 검색' 하나만, 닫힘 상태에서
  *      구글맵 검색·지도 앱·지도 링크·직접 입력은 렌더되지 않는다
@@ -359,12 +359,12 @@ try {
     }
   }
   let bodyText = await p.evaluate(() => document.body.innerText);
-  if (!bodyText.includes('v23.54') && (await adv.count())) {
+  if (!bodyText.includes('v23.55') && (await adv.count())) {
     await adv.click().catch(() => undefined);
     await p.waitForTimeout(700);
     bodyText = await p.evaluate(() => document.body.innerText);
   }
-  record('⑨ 마이 버전 표기(package.json 대조)', bodyText.includes(PKG_VERSION) && bodyText.includes('v23.54'), `${PKG_VERSION} (v23.54)`);
+  record('⑨ 마이 버전 표기(package.json 대조)', bodyText.includes(PKG_VERSION) && bodyText.includes('v23.55'), `${PKG_VERSION} (v23.55)`);
   await shot(p, '08-me-version');
 
   /* ⑩ pageerror */
@@ -377,5 +377,5 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.54 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.55 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

@@ -311,12 +311,12 @@ try {
     }
   }
   let bodyText = await p.evaluate(() => document.body.innerText);
-  if (!bodyText.includes('v23.54') && (await adv.count())) {
+  if (!bodyText.includes('v23.55') && (await adv.count())) {
     await adv.click().catch(() => undefined);
     await p.waitForTimeout(700);
     bodyText = await p.evaluate(() => document.body.innerText);
   }
-  record('⑧ 마이 버전 표기(package.json 대조)', bodyText.includes(PKG_VERSION) && bodyText.includes('v23.54'), `${PKG_VERSION} (v23.54)`);
+  record('⑧ 마이 버전 표기(package.json 대조)', bodyText.includes(PKG_VERSION) && bodyText.includes('v23.55'), `${PKG_VERSION} (v23.55)`);
   await shot(p, '07-me-version');
   record('⑨ pageerror 0', errors.length === 0, errors.join(' | ') || 'none');
 

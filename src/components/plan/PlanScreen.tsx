@@ -68,6 +68,7 @@ import { destinationOverseas, isKoreaPoint } from '../../lib/mapScope';
 import { directionUrlForApp, type MapTarget } from '../../lib/mapLinks';
 /* v23.49 ② — 게스트 저장·백업 유도(장소 3곳 직후·공유 직전 1회) */
 import { GUEST_NUDGE_PLACES, countNudgePlaces, guestNudgeReason, type GuestNudgeReason } from '../../lib/guestNudge';
+import { liveHintSeen, markLiveHintSeen } from '../../lib/liveHint';
 import { MAP_TEXT } from '../../lib/mapCopy';
 import { buildScheduleSummary } from '../../lib/scheduleSummary';
 import type { TripDestination } from '../../data/destinations';
@@ -286,6 +287,12 @@ export function PlanScreen({
   const [inlineEditing, setInlineEditing] = useState(false);
   const [showMap, setShowMap] = useState(true);
   const [showLive, setShowLive] = useState(true);
+  /** v23.55 ① — '도착' 2자 축약의 뜻(일행과 실시간 위치 공유)을 처음 한 번만 알려 주는 말풍선. */
+  const [liveHintOpen, setLiveHintOpen] = useState(() => !liveHintSeen());
+  const dismissLiveHint = useCallback(() => {
+    setLiveHintOpen(false);
+    markLiveHintSeen();
+  }, []);
   const [shareOpen, setShareOpen] = useState(Boolean(initialShare));
   /** v23.49 ② — 게스트 저장·백업 안내를 자동으로 한 번 띄울 때의 이유(없으면 닫혀 있음) */
   const [saveNudge, setSaveNudge] = useState<GuestNudgeReason | null>(null);
@@ -2162,6 +2169,7 @@ export function PlanScreen({
               type="button"
               onClick={() => {
                 liveTouched.current = true;
+                if (liveHintOpen) dismissLiveHint();
                 setShowLive((v) => !v);
               }}
               aria-label={`${tr('도착 현황', 'Live status')} (${t('plan.livePromise')})`}
@@ -2190,6 +2198,36 @@ export function PlanScreen({
             </label>
           </div>
         </div>
+
+        {/*
+         * v23.55 ① — 2자 '도착'이 무엇을 켜는 것인지 처음 한 번만 알려 준다.
+         * 헤더 계약(plan-top-controls · plan-live-toggle · 여행 모드 스위치)과 밀도 계약은 그대로 두고,
+         * 헤더 아래 한 줄 말풍선으로만 보충한다. 닫기(X) 또는 '도착'을 누르면 다시 띄우지 않는다.
+         */}
+        {liveHintOpen && (
+          <div
+            role="note"
+            className="mt-1 flex items-center gap-1.5 rounded-xl bg-brand-50 px-2.5 py-1.5 text-[10.5px] font-semibold leading-snug text-brand-700"
+            data-testid="live-hint"
+          >
+            <span aria-hidden className="shrink-0 text-[11px]">📍</span>
+            <span className="min-w-0 flex-1 break-keep">
+              {tr(
+                "'도착'을 누르면 일행과 실시간 위치를 공유해요 — 서로 어디쯤인지 함께 볼 수 있어요.",
+                "'Live' shares your location with your group in real time.",
+              )}
+            </span>
+            <button
+              type="button"
+              onClick={dismissLiveHint}
+              aria-label={tr('도착 안내 닫기', 'Dismiss live hint')}
+              data-testid="live-hint-close"
+              className="shrink-0 rounded-full p-0.5 text-brand-700/70 active:bg-brand-100"
+            >
+              <X size={12} />
+            </button>
+          </div>
+        )}
 
       </header>
 

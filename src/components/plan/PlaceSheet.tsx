@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronLeft, Copy, Link2, Loader2, MapPin, Plus, Search, Trash2, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Copy, Link2, Loader2, MapPin, Navigation, Plus, Search, Trash2, X } from 'lucide-react';
 import { Sheet } from '../ui/Sheet';
 import { Modal } from '../ui/Modal';
 import { Switch } from '../ui/Controls';
@@ -153,6 +153,8 @@ export function PlaceSheet({
   const [moreInputOpen, setMoreInputOpen] = useState(false);
   /** 무료 소스만으로 끝난 1차 결과가 도착했는지 — 느린 이름 변환을 기다리지 않고 0건 화면을 보여 주기 위해. */
   const [partialDone, setPartialDone] = useState(false);
+  /** v23.55 ③ — '해외 장소 이름 찾는 중…' 안내에서 '기다리지 않기'를 누른 상태(이 검색어에서만). */
+  const [nameWaitSkipped, setNameWaitSkipped] = useState(false);
   /** 지도에서 저장한 '내 장소' — 장소 추가 화면에서도 바로 고를 수 있게 */
   const [savedPlaces, setSavedPlaces] = useState<SavedPlace[]>([]);
   /** 썸네일을 눌러 크게 보는 사진 */
@@ -195,6 +197,7 @@ export function PlaceSheet({
     setLeaveOpen(false);
     setLinkOpen(false);
     setMoreInputOpen(false);
+    setNameWaitSkipped(false);
     setLinkText('');
     setLinkBusy(false);
     setLinkUrl('');
@@ -260,6 +263,7 @@ export function PlaceSheet({
     if (open) return;
     setBroaden(false);
     setMoreInputOpen(false);
+    setNameWaitSkipped(false);
     setPartialDone(false);
   }, [open]);
 
@@ -337,6 +341,15 @@ export function PlaceSheet({
     results.length === 0 &&
     remote.length === 0 &&
     (partialDone || !searching);
+  /**
+   * v23.55 ③ — 검색 대기 단계 구분.
+   *   · firstSearching: 무료 1차 검색(Photon·Nominatim·Wikidata·카카오) 중
+   *   · nameStage: 무료 1차 결과는 이미 왔는데(partialDone) 아직 '찾는 중'이면 **AI 이름 변환** 대기
+   *     (해외 한국어 질의를 현지어·영문 이름으로 바꿔 다시 찾는 단계). 0건 화면은 partialDone 직후부터
+   *     먼저 뜨고, 여기서는 이름 변환 중임을 따로 알리고 '기다리지 않기'·'다른 방법'을 준다.
+   */
+  const firstSearching = searching && !partialDone;
+  const nameStage = partialDone && searching && !nameWaitSkipped;
 
   /**
    * 항공편 도착 전·출발 후 시간에 일정을 넣으면 조용히 알려 준다(저장은 막지 않는다).
@@ -438,6 +451,7 @@ export function PlaceSheet({
     setRemoteSource('');
     setSearching(true);
     setPartialDone(false);
+    setNameWaitSkipped(false);
     const timer = window.setTimeout(() => {
       setSearching(true);
       void (async () => {
@@ -890,9 +904,10 @@ export function PlaceSheet({
               value={query}
               onChange={(e) => {
                 setQuery(e.target.value);
-                // 다른 말을 치면 '필터 끈 검색'은 풀린다.
+                // 다른 말을 치면 '필터 끈 검색'·'이름 변환 건너뛰기'는 풀린다.
                 if (broaden) setBroaden(false);
                 if (moreInputOpen) setMoreInputOpen(false);
+                if (nameWaitSkipped) setNameWaitSkipped(false);
               }}
               autoComplete="off"
               // 시트를 열면 바로 칠 수 있게 — 검색창을 한 번 더 누르게 하지 않는다.
@@ -916,7 +931,73 @@ export function PlaceSheet({
              v23.54 ① — 0건 화면에서는 '기타 입력 방식' 접기를 열었을 때만 보인다. */}
           {(!zeroResults || moreInputOpen) && (
           <div className={`order-4 ${hasQuery ? 'mt-1.5' : 'mt-2'}`}>
-            {!linkOpen ? (
+            {zeroResults && moreInputOpen && !linkOpen ? (
+              /*
+               * v23.55 ② — 0건 화면 '기타 입력 방식' 안을 **하나의 리스트형 메뉴**로 통일한다.
+               * 예전에는 구글맵 링크(테두리 없는 띠) · 지도 링크(반투명 점선 칸) · 내 장소(점선 테두리) ·
+               * 지도 앱(작은 칩 줄)이 저마다 다른 모양이라 같은 '보조 수단'으로 읽히지 않았다.
+               * 이제 한 카드 안의 같은 모양(아이콘 · 이름 · 꾸리표)인 줄들로 묶고, 지도 앱은 마지막 칸으로 둔다.
+               */
+              <div className="overflow-hidden rounded-xl border border-[#E9EDF2] bg-white" data-testid="place-more-input-menu">
+                <a
+                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                    [query.trim(), destination].filter(Boolean).join(' '),
+                  )}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex w-full items-center gap-2 px-2.5 py-2.5 text-left text-[12px] font-bold text-ink active:bg-[#F7F8FA]"
+                  data-testid="place-google-maps-search"
+                >
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#F2F4F6] text-[13px]" aria-hidden>
+                    🗺️
+                  </span>
+                  <span className="min-w-0 flex-1 truncate">
+                    {tr(`구글맵에서 '${query.trim()}' 검색`, `Search “${query.trim()}” on Google Maps`)}
+                  </span>
+                  <span className="shrink-0 text-[10px] font-semibold text-ink-faint">{tr('새 탭', 'New tab')}</span>
+                </a>
+                <div className="h-px bg-[#F2F4F6]" aria-hidden />
+                <button
+                  type="button"
+                  onClick={() => setLinkOpen(true)}
+                  className="flex w-full items-center gap-2 px-2.5 py-2.5 text-left text-[12px] font-bold text-ink active:bg-[#F7F8FA]"
+                  data-testid="place-link-open"
+                >
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#F2F4F6] text-ink-soft" aria-hidden>
+                    <Link2 size={14} />
+                  </span>
+                  <span className="min-w-0 flex-1">{tr('지도 링크로 추가', 'Add by map link')}</span>
+                  <ChevronRight size={14} className="shrink-0 text-ink-faint" aria-hidden />
+                </button>
+                <div className="h-px bg-[#F2F4F6]" aria-hidden />
+                <button
+                  type="button"
+                  onClick={() => pick(query.trim(), readCategoryMemory() ?? 'etc', '', true)}
+                  className="flex w-full items-center gap-2 px-2.5 py-2.5 text-left text-[12px] font-bold text-ink active:bg-[#F7F8FA]"
+                  data-testid="place-custom-open"
+                >
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#F2F4F6] text-brand" aria-hidden>
+                    <Plus size={14} />
+                  </span>
+                  <span className="min-w-0 flex-1">{tr('내 장소로 직접 입력', 'Enter my own place')}</span>
+                  <ChevronRight size={14} className="shrink-0 text-ink-faint" aria-hidden />
+                </button>
+                <div className="h-px bg-[#F2F4F6]" aria-hidden />
+                <div className="px-2.5 py-2" data-testid="place-map-apps">
+                  <p className="flex items-center gap-1.5 text-[11px] font-bold text-ink-mute">
+                    <Navigation size={11} className="text-brand" aria-hidden /> {tr('지도 앱에서 찾기', 'Find in a map app')}
+                  </p>
+                  <MapOpenRow
+                    className="mt-1.5"
+                    size="sm"
+                    showLabel={false}
+                    target={{ title: query.trim() }}
+                    overseas={overseas}
+                    testIdPrefix="place-search-map"
+                  />
+                </div>
+              </div>
+            ) : !linkOpen ? (
               hasQuery ? (
                 <div className="flex gap-1.5">
                   <button
@@ -999,7 +1080,7 @@ export function PlaceSheet({
           </div>
           )}
 
-          {query.trim().length > 0 && (!zeroResults || moreInputOpen) && (
+          {query.trim().length > 0 && (!zeroResults || moreInputOpen) && !(zeroResults && moreInputOpen && !linkOpen) && (
             <div className="order-5">
             <MapOpenRow
               className="mt-2"
@@ -1012,12 +1093,57 @@ export function PlaceSheet({
           )}
 
           <div className="order-3 mt-3 space-y-1">
-            {hasQuery && searching && results.length === 0 && (
+            {hasQuery && searching && results.length === 0 && !nameStage && (
               <div
                 className="flex items-center gap-2 rounded-xl bg-[#F7F8FA] px-3 py-3 text-[12px] font-semibold text-ink-mute"
                 data-testid="place-searching"
               >
                 <Loader2 size={14} className="animate-spin" /> {tr('장소를 찾는 중…', 'Looking for places…')}
+              </div>
+            )}
+            {hasQuery && nameStage && results.length === 0 && (
+              /*
+               * v23.55 ③ — 무료 1차 검색이 끝난 뒤에는 **AI 이름 변환 대기**를 따로 보여 준다.
+               * 예전에는 이 단계도 '전세계 장소 검색 중…'으로 같은 말을 해, 사용자가 무슨 일이 벌어지는지,
+               * 얼마나 더 기다려야 하는지 알 수 없었다. 단계·예상 시간을 밝히고 기다리지 않거나
+               * 다른 방법으로 추가할 길을 같이 준다.
+               */
+              <div
+                className="rounded-xl border border-[#DCE9FF] bg-[#F4F8FF] px-3 py-2.5"
+                data-testid="place-name-resolving"
+                role="status"
+              >
+                <p className="flex items-center gap-2 text-[12px] font-bold text-brand-700">
+                  <Loader2 size={14} className="animate-spin" />
+                  {tr('해외 장소 이름 찾는 중…', 'Finding the local name…')}
+                  <span className="ml-auto rounded-full bg-white px-1.5 py-0.5 text-[9.5px] font-extrabold text-brand" data-testid="place-name-resolving-step">
+                    {tr('2단계', 'Step 2')}
+                  </span>
+                </p>
+                <p className="mt-1 text-[10.5px] leading-relaxed text-ink-mute" data-testid="place-name-resolving-note">
+                  {tr(
+                    '무료 지도에서 바로 못 찾아 현지어 이름으로 다시 찾고 있어요. 최대 18초 걸려요.',
+                    'Not found on the free map yet — retrying with the local name. Up to 18 seconds.',
+                  )}
+                </p>
+                <div className="mt-1.5 flex gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setMoreInputOpen(true)}
+                    data-testid="place-name-other-way"
+                    className="min-h-[36px] flex-1 rounded-lg bg-white px-2 text-[11px] font-bold text-brand ring-1 ring-[#DCE9FF] active:bg-brand-50"
+                  >
+                    {tr('다른 방법으로 추가', 'Add another way')}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setNameWaitSkipped(true)}
+                    data-testid="place-name-wait-skip"
+                    className="min-h-[36px] shrink-0 rounded-lg bg-white px-2.5 text-[11px] font-bold text-ink-soft ring-1 ring-[#E5E8EB] active:bg-[#F7F8FA]"
+                  >
+                    {tr('기다리지 않기', 'Stop waiting')}
+                  </button>
+                </div>
               </div>
             )}
             {query.trim().length === 1 && !searching && results.length === 0 && (
@@ -1099,9 +1225,11 @@ export function PlaceSheet({
               <div className="mt-1 border-t border-[#F2F4F6] pt-1" data-testid="place-remote-results">
                 <p className="flex flex-wrap items-center gap-x-1 px-1 py-1 text-[10.5px] font-bold text-ink-faint" data-testid="place-remote-source">
                   {searching ? <Loader2 size={10} className="animate-spin" /> : '🌐'}
-                  {searching
+                  {firstSearching
                     ? tr('전세계 장소 검색 중…', 'Searching places worldwide…')
-                    : remoteSource === 'kakao'
+                    : nameStage
+                      ? tr('해외 장소 이름 찾는 중…', 'Finding the local name…')
+                      : remoteSource === 'kakao'
                       ? tr('카카오맵 검색 결과', 'From Kakao Map')
                       : remoteSource === 'photon'
                         ? overseasSearch
@@ -1223,7 +1351,7 @@ export function PlaceSheet({
                   </button>
                 )}
                 {/* v23.54 — 0건 화면에서 접기를 열었으면 이름 변환을 기다리는 중이어도 구글맵 검색을 함께 보여 준다. */}
-                {remote.length === 0 && query.trim().length >= 2 && (zeroResults ? moreInputOpen : !searching) && (
+                {remote.length === 0 && query.trim().length >= 2 && (zeroResults ? moreInputOpen && linkOpen : !searching) && (
                   <a
                     href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
                       [query.trim(), destination].filter(Boolean).join(' '),

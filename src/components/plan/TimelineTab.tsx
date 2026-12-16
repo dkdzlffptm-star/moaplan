@@ -819,6 +819,13 @@ export function TimelineTab({
           </span>
           <p className="text-[14px] font-bold text-ink">{t('timeline.emptyTitle')}</p>
           <p className="mt-1 text-[12px] leading-relaxed text-ink-mute">{t('timeline.emptyBody')}</p>
+          {/* v23.55 ① — 빈 일정 화면에서도 '도착' 2자 축약의 뜻을 한 줄로 보충한다. */}
+          <p
+            className="mt-1.5 rounded-full bg-brand-50 px-2.5 py-1 text-[10.5px] font-semibold leading-snug text-brand-700"
+            data-testid="live-hint-empty"
+          >
+            {tr("'도착'을 켜면 일행과 실시간 위치를 함께 볼 수 있어요", "'Live' shows where everyone is, in real time")}
+          </p>
           <div className="mt-4 flex w-full max-w-[280px] flex-col items-center gap-2">
             <button
               type="button"

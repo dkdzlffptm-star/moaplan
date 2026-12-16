@@ -151,11 +151,37 @@ const restSelect = async (token, query) => {
  * (랜딩 화면에도 'AI 10초 코스' 문구가 있어 텍스트로는 홈과 구분되지 않는다 — 익명 가입이
  *  429 등으로 실패하면 랜딩에 머문 채 통과해 버렸다.)
  */
+/**
+ * 게스트 세션이 이미 있는지 — 재시도에서 **새 익명 계정을 또 만들지 않기 위해** 먼저 본다.
+ * v23.55 ⑤: 첫 시도가 가입에는 성공했는데 홈이 늦게 떠서 재시도로 넘어가면,
+ * 예전에는 signInAnonymously 를 다시 불러 계정이 하나 더 생기고(먼저 만든 계정은 토큰이 바뀌며 추적 불가)
+ * 정리에서 빠졌다.
+ */
+const hasGuestSession = (page) =>
+  page
+    .evaluate(() => {
+      for (const k of Object.keys(localStorage)) {
+        if (!/-auth-token$/.test(k)) continue;
+        try {
+          const raw = JSON.parse(localStorage.getItem(k) ?? 'null');
+          const t = raw?.access_token ?? raw?.currentSession?.access_token ?? null;
+          if (t) return true;
+        } catch {
+          /* 다음 키 */
+        }
+      }
+      return false;
+    })
+    .catch(() => false);
+
 const signInGuest = async (page) => {
   const tryOnce = async () => {
     await page.goto(`${BASE}/`, { waitUntil: 'domcontentloaded' });
     await page.getByRole('heading', { name: '모아플랜' }).first().waitFor({ timeout: 30000 });
-    await page.getByRole('button', { name: /로그인 없이 둘러보기/ }).click();
+    /* 이미 익명 세션이 있으면 버튼을 다시 누르지 않는다 — 누르면 새 익명 계정이 하나 더 생긴다. */
+    if (!(await hasGuestSession(page))) {
+      await page.getByRole('button', { name: /로그인 없이 둘러보기/ }).click();
+    }
     return page.getByTestId('home-new-plan').waitFor({ timeout: 30000 }).then(() => true).catch(() => false);
   };
   if (await tryOnce()) return;
