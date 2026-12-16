@@ -191,7 +191,21 @@ try {
   });
   rec('③ 지도 배지 4종', /OpenStreetMap/.test(badges.source) && /추정/.test(badges.eta) && /이름·좌표/.test(badges.place) && /대중교통/.test(badges.transit), [badges.source, badges.eta, badges.place, badges.transit].join(' | '));
   rec('③b 배지 줄 가로 넘침 0', badges.overflow <= 1, `overflow=${badges.overflow}px`);
+  /* 배지가 화면에 실제로 보이도록 지도 카드 하단으로 스크롤한 뒤 찍는다(스크린샷은 대표 화면이므로). */
+  await p.evaluate(() => {
+    const note = document.querySelector('[data-testid="map-note"]');
+    const card = note?.closest('div');
+    (card ?? note)?.scrollIntoView({ block: 'center' });
+  });
+  await p.waitForTimeout(700);
   await shot(p, '03-plan-map-badges');
+  const mapVisible = await p.evaluate(() => {
+    const el = document.querySelector('[data-testid="map-badges"]');
+    if (!el) return null;
+    const r = el.getBoundingClientRect();
+    return { top: Math.round(r.top), inView: r.top >= 0 && r.bottom <= window.innerHeight };
+  });
+  rec('③c 배지가 화면 안에 실제로 보인다', mapVisible?.inView === true, `top=${mapVisible?.top}`);
 
   /* ④ 길찾기 시트 */
   const dirBtn = p.getByTestId('item-directions').first();
