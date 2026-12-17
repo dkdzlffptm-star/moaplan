@@ -248,48 +248,20 @@ try {
       ['google', 'kakao', 'basic'].includes(map0.mapActive),
       `active="${map0.mapActive}" drawn="${map0.drawn}" substituted="${map0.substituted}"`,
     );
-    const basicTab = map0.tabs.find((t) => t.label === '기본 지도');
-    const googleTab = map0.tabs.find((t) => t.label?.startsWith('구글맵'));
-    if (map0.mapActive === 'basic' && map0.tabs.length > 0) {
-      rec(
-        "③ 폴백 상태 — 활성 탭이 '기본 지도'이고 고른 지도(구글맵)에는 '대체' 표시(구글맵 파란 활성 잔존 0)",
-        map0.drawn === 'basic' && map0.substituted === '1' && basicTab?.pressed === 'true' && googleTab?.state === 'fallback' && /대체/.test(googleTab?.label ?? ''),
-        `기본=${basicTab?.pressed}/${basicTab?.state} 구글=${googleTab?.label}/${googleTab?.state} fallback="${map0.fallback.slice(0, 50)}"`,
-      );
-      rec('③ 폴백 이유 줄이 함께 남는다', /구글맵이 지금 안 떠서예요/.test(map0.why), `why="${map0.why.slice(0, 60)}"`);
-    } else if (map0.mapActive === 'google') {
-      rec('③ 구글맵 실화면 — 탭도 구글맵 활성', googleTab?.pressed === 'true' && map0.substituted === '0', `구글=${googleTab?.label}/${googleTab?.state}`);
-    }
+    /* 해외 일정은 설계상 전환 탭을 그리지 않는다(구글맵 자동 고정) — 이유는 자동 안내 배지가 말한다. */
+    const autoNotice = await p.evaluate(() => ({
+      text: (document.querySelector('[data-testid="map-auto-notice"]')?.textContent ?? '').replace(/\s+/g, ' ').trim(),
+      auto: document.querySelector('[data-testid="map-auto-notice"]')?.getAttribute('data-map-auto') ?? '',
+    }));
+    rec(
+      '③ 해외 일정 — 전환 탭 없이 자동 고정(설계) · 자동 안내 배지가 실제 지도를 말한다',
+      map0.tabs.length === 0 && autoNotice.text.length > 0 && (autoNotice.auto !== 'google' || map0.mapActive === 'google'),
+      `tabs=${map0.tabs.length} active="${map0.mapActive}" 자동배지="${autoNotice.text}"(${autoNotice.auto})`,
+    );
     rec('③ 지도 화면 가로 넘침 0', map0.scrollW <= 390, `scrollWidth ${map0.scrollW}`);
-    await p.evaluate(() => document.querySelector('[data-testid="map-provider-switch"]')?.scrollIntoView({ block: 'center' })).catch(() => undefined);
+    await p.evaluate(() => document.querySelector('[data-testid="map-note"]')?.scrollIntoView({ block: 'center' })).catch(() => undefined);
     await p.waitForTimeout(400);
-    await shot('03-map-tab-match');
-
-    /* 구글맵 데모 키 회복 여부 — 탭을 눌러 실제로 그려지는지 */
-    if (await p.getByTestId('map-provider-google').count()) {
-      await p.getByTestId('map-provider-google').click().catch(() => undefined);
-      let recovered = null;
-      for (let i = 0; i < 20; i += 1) {
-        await p.waitForTimeout(700);
-        const now = await mapRead();
-        if (now.mapActive === 'google') {
-          recovered = now;
-          break;
-        }
-        recovered = now;
-      }
-      if (recovered?.mapActive === 'google') {
-        await p.waitForTimeout(900);
-        await shot('04-google-map');
-        rec('③ 구글맵 데모 키 회복 — 실화면 촬영 · 탭도 구글맵 활성', recovered.substituted === '0', `active=google drawn=${recovered.drawn}`);
-      } else {
-        rec(
-          '③ 구글맵 데모 키 미회복 — OSM 폴백 유지 · 탭 일치 상태로 기록',
-          recovered?.mapActive === 'basic' && recovered?.drawn === 'basic',
-          `active="${recovered?.mapActive}" · 콘솔 ${consoleErrors.slice(0, 1).join('') || '오류 없음'}`,
-        );
-      }
-    }
+    await shot('03-map-overseas');
 
     /* ④ 0건 '기다리지 않기' → '기타 입력 방식' 메뉴 자동 펼침 */
     opened = await openPlace();
@@ -357,6 +329,129 @@ try {
     }
     await p.keyboard.press('Escape').catch(() => undefined);
     await p.waitForTimeout(600);
+  }
+
+  /* ③b 국내 일정 — 전환 탭 ↔ 실제 지도 일치 · 구글맵 데모 키 회복 실측 */
+  await p.goto(`${BASE}/#/`, { waitUntil: 'networkidle' }).catch(() => undefined);
+  await p.waitForTimeout(1500);
+  const startDomestic = (await p.getByTestId('home-start-new').count()) ? p.getByTestId('home-start-new') : p.getByTestId('home-new-plan');
+  if (await startDomestic.count()) {
+    await startDomestic.first().click().catch(() => undefined);
+    await p.waitForTimeout(1600);
+    if (await p.getByTestId('newplan-manual').count()) {
+      await p.getByTestId('newplan-manual').click().catch(() => undefined);
+      await p.waitForTimeout(900);
+    }
+    if (await p.getByTestId('newplan-dest-skip-domestic').count()) {
+      await p.getByTestId('newplan-dest-skip-domestic').click().catch(() => undefined);
+      await p.waitForTimeout(500);
+    }
+    if (await p.getByTestId('newplan-submit').count()) await p.getByTestId('newplan-submit').click().catch(() => undefined);
+    await p.waitForTimeout(3400);
+    await handleNickname();
+    await closeOverlays();
+  }
+  const domDest = await p.getByTestId('plan-destination-open').innerText().catch(() => '');
+  rec('③b 국내 일정 생성(전환 탭 확인용)', p.url().includes('/plan/'), `${p.url().replace(BASE, '')} · dest="${domDest.trim()}"`);
+  /* 빈 일정에는 동선 지도 카드가 없다 → 장소 하나를 담아 지도를 띄운다. */
+  if (await openPlace()) {
+    await p.locator('input.input').first().fill('성수 카페').catch(() => undefined);
+    let domRows = 0;
+    for (let i = 0; i < 60; i += 1) {
+      await p.waitForTimeout(400);
+      domRows = await p.locator('[data-testid="place-remote-result"]').count();
+      if (domRows > 0) break;
+    }
+    if (domRows > 0) {
+      await p.locator('[data-testid="place-remote-result"]').first().click({ timeout: 5000 }).catch(() => undefined);
+      await p.waitForTimeout(1200);
+      if (await p.getByTestId('place-save').count()) {
+        await p.getByTestId('place-save').click({ timeout: 5000 }).catch(() => undefined);
+        await p.waitForTimeout(2400);
+      }
+    }
+    rec('③b 국내 장소 담기(지도 카드 띄우기)', domRows > 0, `rows=${domRows}`);
+    await closeOverlays();
+    /* 시트 닫힘 전환·'장소를 담았어요' 토스트(최대 5.2초)가 끝난 뒤에 찍는다. */
+    for (let i = 0; i < 14; i += 1) {
+      const toastUp = await p.evaluate(() => Boolean(document.querySelector('[role="status"] [class*="bg-ink"], .fixed.bottom-4')));
+      if (!toastUp && i > 3) break;
+      await p.waitForTimeout(600);
+    }
+    await p.waitForTimeout(1200);
+  }
+  for (let i = 0; i < 12; i += 1) {
+    if (await p.getByTestId('map-provider-switch').count()) break;
+    const openMap2 = p.locator('[aria-label="지도 열기"]').first();
+    if (await openMap2.count()) {
+      await openMap2.scrollIntoViewIfNeeded().catch(() => undefined);
+      await openMap2.click().catch(() => undefined);
+      await p.waitForTimeout(1200);
+    }
+    await p.evaluate(() => window.scrollBy(0, 400));
+    await p.waitForTimeout(500);
+  }
+  await p.waitForTimeout(1600);
+  const dom = await mapRead();
+  const domBasic = dom.tabs.find((t) => t.label === '기본 지도');
+  const domGoogle = dom.tabs.find((t) => t.label?.startsWith('구글맵'));
+  rec(
+    '③b 국내 지도 — 탭 3개 · 실제 지도(data-map-active)를 사실대로 기록',
+    dom.tabs.length === 3 && ['google', 'kakao', 'basic'].includes(dom.mapActive),
+    `active="${dom.mapActive}" drawn="${dom.drawn}" substituted="${dom.substituted}" · ${dom.tabs.map((t) => `${t.label}[${t.state}]`).join(' · ')}`,
+  );
+  if (dom.mapActive === 'basic' && dom.substituted === '1') {
+    rec(
+      "③b 폴백 — 활성 탭이 '기본 지도'이고 고른 지도(구글맵)에는 '대체' 표시(구글맵 파란 활성 잔존 0)",
+      domBasic?.pressed === 'true' && domGoogle?.state === 'fallback' && /대체/.test(domGoogle?.label ?? ''),
+      `기본=${domBasic?.pressed}/${domBasic?.state} 구글=${domGoogle?.label}/${domGoogle?.state}`,
+    );
+    rec('③b 폴백 이유·한계 줄이 함께 남는다', /구글맵이 지금 안 떠서예요/.test(dom.why), `why="${dom.why.slice(0, 60)}"`);
+  } else if (dom.mapActive === 'google') {
+    rec('③b 구글맵 실화면 — 탭도 구글맵 활성(폴백 아님)', domGoogle?.pressed === 'true' && dom.substituted === '0', `구글=${domGoogle?.label}/${domGoogle?.state}`);
+  }
+  rec('③b 국내 지도 가로 넘침 0', dom.scrollW <= 390, `scrollWidth ${dom.scrollW}`);
+  /* 지도 카드만 잘라 찍는다 — 스크롤된 다른 줄의 잔상 없이 탭 상태가 한눈에 보이게. */
+  await p.evaluate(() => document.querySelector('[data-testid="map-provider-switch"]')?.closest('.card')?.scrollIntoView({ block: 'center' })).catch(() => undefined);
+  await p.waitForTimeout(1100);
+  await shot('04-map-tab-match');
+  try {
+    const cardBox = await p.evaluate(() => {
+      const card = document.querySelector('[data-testid="map-provider-switch"]')?.closest('.card');
+      if (!card) return null;
+      const r = card.getBoundingClientRect();
+      const top = Math.max(0, Math.round(r.top));
+      return { x: Math.max(0, Math.round(r.left)), y: top, width: Math.round(r.width), height: Math.max(80, Math.min(Math.round(r.bottom), window.innerHeight) - top) };
+    });
+    if (cardBox) {
+      const file = path.join(OUT, '04b-map-card_390x844.png');
+      await p.screenshot({ path: file, clip: cardBox });
+      shots.push(file);
+    }
+  } catch { /* 잘라 찍기 실패해도 전체 화면은 남는다 */ }
+
+  /* 구글맵 데모 키 회복 여부 — 탭을 눌러 실제로 그려지는지 */
+  if (await p.getByTestId('map-provider-google').count()) {
+    await p.getByTestId('map-provider-google').click().catch(() => undefined);
+    let recovered = null;
+    for (let i = 0; i < 20; i += 1) {
+      await p.waitForTimeout(700);
+      const now = await mapRead();
+      recovered = now;
+      if (now.mapActive === 'google') break;
+    }
+    if (recovered?.mapActive === 'google') {
+      await p.waitForTimeout(900);
+      await p.evaluate(() => document.querySelector('[data-testid="map-provider-switch"]')?.scrollIntoView({ block: 'center' })).catch(() => undefined);
+      await shot('05-google-map');
+      rec('③b 구글맵 데모 키 회복 — 실화면 촬영 · 탭도 구글맵 활성', recovered.substituted === '0' && recovered.drawn === 'google', `active=google drawn=${recovered.drawn}`);
+    } else {
+      rec(
+        '③b 구글맵 데모 키 미회복 — OSM 폴백 유지 · 탭 일치 상태 그대로',
+        recovered?.mapActive === 'basic' && recovered?.drawn === 'basic' && recovered?.substituted === '1',
+        `active="${recovered?.mapActive}" substituted="${recovered?.substituted}" · 콘솔 ${consoleErrors.slice(0, 1).join('').slice(0, 90) || '오류 없음'}`,
+      );
+    }
   }
 
   /* ⑤ 페이월 5행 상세표 펼침 */
