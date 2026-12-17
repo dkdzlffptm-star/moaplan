@@ -149,7 +149,7 @@ try {
     return { bundle, sw };
   });
   rec(
-    '⓪ 라이브 번들·서비스워커가 v23.65 이다',
+    '⓪ 라이브 번들·서비스워커가 v23.66 이다',
     /assets\/index-/.test(live.bundle) && live.sw === `moaplan-${TAG}`,
     `bundle=${live.bundle} · sw=${live.sw}`,
   );
@@ -363,9 +363,13 @@ try {
       (overlay.autoAlpha === null || overlay.autoAlpha >= 0.9),
     `active=${overlay.active} · 고지=${overlay.notice ? `${overlay.notice.top}~${overlay.notice.bottom}` : '없음'} · 지도 ${overlay.canvas?.top}~${overlay.canvas?.bottom} · 안내문 내부=${overlay.inside} · alpha=${overlay.noticeAlpha}`,
   );
+  /* 해외 자동 안내(map-auto-notice)는 누를 수 없는 상태 문구(한 줄 22px)라 폭을 허용하고,
+     **조작 요소**는 120px 을 넘지 않아야 한다 — 핀·동선을 가리는 띠가 없다는 뜻. */
+  const wideControls = overlay.overlays.filter((o) => o.w > 120 && o.id !== 'map-auto-notice');
+  const tallStatus = overlay.overlays.filter((o) => o.id === 'map-auto-notice' && o.h > 26);
   rec(
-    '① 라이브 지도 — 지도 위 오버레이는 조작 기둥뿐(폭 120px 초과 0개 · 넘침 0)',
-    overlay.overlays.filter((o) => o.w > 120).length === 0 && overlay.scrollW <= 390,
+    '① 라이브 지도 — 지도 위 오버레이는 조작 기둥뿐(조작 폭 120px 초과 0개 · 넘침 0)',
+    wideControls.length === 0 && tallStatus.length === 0 && overlay.scrollW <= 390,
     `${overlay.overlays.map((o) => `${o.id} ${o.w}×${o.h}`).join(' / ') || '없음'} · scrollW=${overlay.scrollW}`,
   );
 
