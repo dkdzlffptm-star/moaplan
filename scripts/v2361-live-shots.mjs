@@ -663,6 +663,33 @@ try {
   }).catch(() => undefined);
   await p.waitForTimeout(400);
   await shot('05b-paywall-example');
+  /* v23.61 — 페이월 촬영 함정: 시트를 아래로 스크롤한 상태로 찍으면 **헤더가 잘린 채** 남아
+     '모달이 깨진다'는 오독을 만든다(v23.60 Gemini 오독). 경계 카드 컷은 시트를 **맨 위로** 되돌린 뒤 찍는다.
+     고정 CTA 는 sticky 라 맨 위에서도 화면 아래에 그대로 보인다. */
+  await p.evaluate(() => {
+    const dlg = document.querySelector('[role="dialog"]');
+    const sc = dlg?.querySelector('.overflow-y-auto') ?? dlg;
+    if (sc) sc.scrollTop = 0;
+  }).catch(() => undefined);
+  await p.waitForTimeout(500);
+  const payHead = await p
+    .evaluate(() => {
+      const dlg = document.querySelector('[role="dialog"]');
+      const h = dlg?.querySelector('h2, [data-testid="pro-title"]');
+      const btn = document.querySelector('[data-testid="pro-trial-start"]');
+      return {
+        title: (h?.textContent ?? '').replace(/\s+/g, ' ').trim(),
+        headTop: h ? Math.round(h.getBoundingClientRect().top) : null,
+        dlgTop: dlg ? Math.round(dlg.getBoundingClientRect().top) : null,
+        cta: (btn?.textContent ?? '').replace(/\s+/g, ' ').trim(),
+      };
+    })
+    .catch(() => null);
+  rec(
+    '④ 페이월 — 시트를 맨 위로 되돌린 컷에서 헤더가 잘리지 않고 CTA 도 함께 보인다(오독 방지)',
+    Boolean(payHead?.title) && /이 일정 하나/.test(payHead?.title ?? '') && (payHead?.headTop ?? 0) >= (payHead?.dlgTop ?? 0) && /베타 기간 무료로 써 보기/.test(payHead?.cta ?? ''),
+    payHead ? `header="${payHead.title}"@${payHead.headTop}(시트 ${payHead.dlgTop}) · CTA="${payHead.cta}"` : '없음',
+  );
   await shot('05-paywall-boundary');
   const close = p.getByRole('button', { name: '닫기', exact: true }).first();
   if (await close.count()) await close.click().catch(() => undefined);

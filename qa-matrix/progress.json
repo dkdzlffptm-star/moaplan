@@ -3495,13 +3495,14 @@
   "checks": {
    "v2361:unit": "7/7",
    "verify:v2361": "18/18",
-   "v2361-live-shots": "33/33"
+   "v2361-live-shots": "34/34"
   },
   "external": {
-   "gemini": 7.7,
+   "gemini": 8.1,
    "gpt6luna": 6.7,
    "claude": 6.8,
-   "avg": 7.1
+   "avg": 7.2,
+   "note": "Gemini는 페이월 컷을 시트 맨 위로 재촬영한 세트로 재평가(정정 전 7.7)"
   },
   "gemini_code_review": "실결함 0 (3.5-flash-lite · 3.8-flash)"
  }
