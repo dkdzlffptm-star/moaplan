@@ -527,8 +527,10 @@ export function AiPlanModal({
               <span>
                 {tr(
                   // 기기 기준으로 센다(베타) — 다른 폰에서는 따로 센다.
-                  `무료 AI 코스 ${Math.min(aiUsed, AI_FREE_TRIES)}/${AI_FREE_TRIES}회 사용 · 이 기기 기준 · 팀 패스는 무제한`,
-                  `Free AI courses ${Math.min(aiUsed, AI_FREE_TRIES)}/${AI_FREE_TRIES} used · on this device · unlimited with Team Pass`,
+                  // v23.65 ④ — 3자 평가: "한도가 있다는 말은 많은데 남은 횟수가 안 보인다".
+                  // 사용한 횟수 옆에 **남은 횟수**를 같은 자리에서 말한다(계산은 aiTriesLeft 하나로).
+                  `무료 AI 코스 ${Math.min(aiUsed, AI_FREE_TRIES)}/${AI_FREE_TRIES}회 사용 · 남은 ${Math.max(0, AI_FREE_TRIES - aiUsed)}회 · 이 기기 기준 · 팀 패스는 무제한`,
+                  `Free AI courses ${Math.min(aiUsed, AI_FREE_TRIES)}/${AI_FREE_TRIES} used · ${Math.max(0, AI_FREE_TRIES - aiUsed)} left · on this device · unlimited with Team Pass`,
                 )}
               </span>
               <button

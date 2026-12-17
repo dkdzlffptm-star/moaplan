@@ -67,7 +67,9 @@ import { DirectionsSheet } from '../map/DirectionsSheet';
 import { destinationOverseas, isKoreaPoint } from '../../lib/mapScope';
 import { directionUrlForApp, type MapTarget } from '../../lib/mapLinks';
 /* v23.49 ② — 게스트 저장·백업 유도(장소 3곳 직후·공유 직전 1회) */
-import { GUEST_NUDGE_PLACES, countNudgePlaces, guestNudgeReason, type GuestNudgeReason } from '../../lib/guestNudge';
+import { GUEST_NUDGE_PLACES, countNudgePlaces, guestFirstSaveStrip, guestNudgeReason, type GuestNudgeReason } from '../../lib/guestNudge';
+/* v23.65 ① — 첫 항목을 담은 순간부터 두는 상주 안내(백업 확인되면 사라짐) */
+import { isBackupConfirmed, readLastBackupAt } from '../../lib/backupMemory';
 import { liveHintSeen, markLiveHintSeen } from '../../lib/liveHint';
 import { MAP_TEXT } from '../../lib/mapCopy';
 import { buildScheduleSummary } from '../../lib/scheduleSummary';
@@ -301,6 +303,18 @@ export function PlanScreen({
    * 자동 유도는 한 번뿐이지만, "어디에 저장되는지"를 다시 확인하고 싶은 순간은 남는다.
    */
   const [saveInfoManual, setSaveInfoManual] = useState(false);
+  /**
+   * v23.65 ① — 게스트가 항목을 처음 담은 때부터 보이는 상주 안내인가.
+   * 백업 파일을 받고 '저장했어요'까지 확인하면 사라진다(안내가 진전을 따라간다).
+   * 시트를 열었다 닫는 것만으로는 사라지지 않는다 — 자동 모달(v23.49)과 역할이 다르다.
+   *
+   * v23.65 교차검증 반영(제미나이 3.5 Flash Lite 지적) — useMemo 로 감싸면 시트 안에서
+   * '저장했어요'를 눌러도 의존성(items)이 그대로라 값이 남아 스트립이 늦게 사라졌다.
+   * localStorage 읽기는 두 키뿐이고 동기 비용이 작아, 렌더마다 읽어 상태를 사실에 맞춘다.
+   */
+  const guestStripShown = guestFirstSaveStrip(user.is_guest, items, {
+    backupConfirmed: isBackupConfirmed(readLastBackupAt()),
+  });
   /** 안내를 닫은 뒤에 공유 시트를 이어서 열지 */
   const shareAfterNudge = useRef(false);
   /** 한 번만 자동으로 열고, 같은 일정을 다시 열 때는 열지 않게 표시를 지운다. */
@@ -2391,6 +2405,29 @@ export function PlanScreen({
       )}
 
       <main className="flex-1 px-4 pb-[calc(env(safe-area-inset-bottom,0px)+92px)] pt-1.5">
+        {/*
+         * v23.65 ① — 게스트가 **처음 하나를 담은 순간**부터 보이는 한 줄 상주 안내.
+         * 모달을 하나 더 띄우지 않는다(v23.49 의 자동 1회 안내는 그대로) — 대신 일정을 보는 동안
+         * 계속 곁에 두고, 누르면 저장·백업 안내 시트가 열린다. 백업을 '저장했어요'까지 확인하면 사라진다.
+         * 높이는 22px 안바(여백 포함 24px) — 첫 일정 카드가 화면 위쪽 반에 오는 v23.41 계약을 지킨다.
+         */}
+        {guestStripShown && subTab === 'timeline' && (
+          <button
+            type="button"
+            onClick={() => setSaveInfoManual(true)}
+            className="mb-0.5 flex w-full items-center gap-1 rounded-lg border border-[#FDE8C8] bg-[#FFFBF2] px-2 py-[3px] text-left active:bg-[#FFF6E5]"
+            data-testid="guest-first-save-strip"
+          >
+            <ShieldCheck size={11} className="shrink-0 text-[#B4780A]" />
+            <span className="min-w-0 flex-1 truncate text-[10px] font-semibold leading-tight text-[#7A5A12]">
+              {tr(
+                '이 기기에만 있어요 · 백업/Google 연결로 보관',
+                'On this device only · keep it with a backup or Google link',
+              )}
+            </span>
+            <ChevronRight size={11} className="shrink-0 text-[#B4780A]" />
+          </button>
+        )}
         {subTab === 'timeline' && allDays && (
           <OverviewTable
             plan={plan}

@@ -227,8 +227,9 @@ export function ReceiptScanSheet({
             <span>
               {tr(
                 // 기준은 '이 일정 3장'. 베타에서는 기기에 남겨 세므로 기기 기준임을 함께 적는다(v23.29).
-                `이 일정 무료 스캔 ${Math.min(scansUsed, RECEIPT_FREE_PER_PLAN)}/${RECEIPT_FREE_PER_PLAN}장 (베타: 기기 기준) · 팀 패스는 무제한`,
-                `Free scans for this plan ${Math.min(scansUsed, RECEIPT_FREE_PER_PLAN)}/${RECEIPT_FREE_PER_PLAN} (beta: per device) · unlimited with Team Pass`,
+                // v23.65 ④ — 햇수 옆에 **남은 장수**를 같이 적어, 스캔할 때마다 줄어드는 것이 보이게 한다.
+                `이 일정 무료 스캔 ${Math.min(scansUsed, RECEIPT_FREE_PER_PLAN)}/${RECEIPT_FREE_PER_PLAN}장 · 남은 ${Math.max(0, RECEIPT_FREE_PER_PLAN - scansUsed)}장 (베타: 기기 기준) · 팀 패스는 무제한`,
+                `Free scans for this plan ${Math.min(scansUsed, RECEIPT_FREE_PER_PLAN)}/${RECEIPT_FREE_PER_PLAN} · ${Math.max(0, RECEIPT_FREE_PER_PLAN - scansUsed)} left (beta: per device) · unlimited with Team Pass`,
               )}
             </span>
             <button

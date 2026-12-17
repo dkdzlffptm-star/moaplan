@@ -120,7 +120,13 @@ export function PhotobookTab({
         <div className="mb-1.5 flex items-center justify-between">
           <span className="rounded-full bg-white/20 px-2 py-0.5 text-[11px] font-bold">{tr('공용 포토북 · WebP 자동압축', 'Shared photo book · WebP auto-compress')}</span>
           <span className="text-[11.5px] font-bold">
-            {photos.length} / {pro ? tr('무제한', 'unlimited') : tr('30장', '30')}
+            {/*
+             * v23.65 ④ — '몇 장 담았나'만 있으면 '더 몇 장 담을 수 있나'를 머리로 뻘샘해야 한다.
+             * 무료는 남은 장수를 같은 자리에 적는다(팀 패스는 '무제한').
+             */}
+            {pro
+              ? tr('{n}장 · 무제한', '{n} photos · unlimited', { n: photos.length })
+              : tr('{n}장 담음 · 남은 {m}장', '{n} photos · {m} left', { n: photos.length, m: remaining })}
           </span>
         </div>
         <p className="text-[14px] font-extrabold">{tr('장소별로 자동 정리되는 우리만의 추억 앨범', 'Our album, sorted by place automatically')}</p>

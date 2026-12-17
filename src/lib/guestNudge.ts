@@ -46,6 +46,26 @@ export function countNudgePlaces(items: PlanItem[]): number {
   return items.filter((item) => !item.memo_pin && (Boolean(item.address) || typeof item.lat === 'number')).length;
 }
 
+/**
+ * v23.65 ① — 게스트 **첫 저장 순간**의 상주(strip) 안내.
+ *
+ * 3자 외부 평가(v23.64)의 지적: 지금의 자동 안내는 '장소 3곳' 또는 '공유 직전'에 1회 떠서,
+ * 이미 세 번 백업한 사람에게만 닿는다 — 일정에 **처음 하나를 담는 순간**에는 아무 말이 없다.
+ * 그래서 모달을 하나 더 띄우는 대신(그건 방해다), 일정 화면 안에 **한 줄짜리 상주 안내**를 둔다.
+ *   · 게스트가 항목(장소·메모)을 하나라도 담으면 그때부터 보인다.
+ *   · 백업 파일을 받고 '저장했어요'까지 확인하면 사라진다 — 안내가 진전을 따라간다.
+ *   · 자동 이관은 여전히 보류다(문구에 '계정으로 옮긴다'를 약속하지 않는다).
+ */
+export function guestFirstSaveStrip(
+  isGuest: boolean,
+  items: PlanItem[],
+  opts: { backupConfirmed?: boolean } = {},
+): boolean {
+  if (!isGuest) return false;
+  if (opts.backupConfirmed) return false;
+  return items.length >= 1;
+}
+
 /** 지금 이 순간 안내를 띄워야 하는가 — 조건이 맞으면 이유를 돌려준다. */
 export function guestNudgeReason(
   isGuest: boolean,

@@ -674,9 +674,13 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
               )}
             </span>
             <span className="mt-0.5 block text-[10.5px] leading-relaxed text-ink-mute">
+              {/*
+               * v23.65 ② — 같은 카드 안의 형식 칩(엑셀 CSV · PDF · 인쇄)과 같은 말을 두 번 하지 않는다.
+               * 문장은 '무엇이 담기나'만 말하고, '어떤 파일로 나오나'는 아래 칩이 맡는다.
+               */}
               {tr(
-                '통화별 합계·적용 환율·참여자 부담·최소 이체를 엑셀 CSV와 PDF 한 장으로',
-                'Currency totals, rates, shares and fewest transfers in Excel CSV or a one-page PDF',
+                '통화별 합계·적용 환율·참여자 부담·최소 이체까지 한 번에',
+                'Currency totals, rates, shares and fewest transfers at once',
               )}
             </span>
           </span>
@@ -704,9 +708,13 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
           {' · '}
           {tr('패스 적용하면 리포트를 한 번에', 'with the pass, the report comes out in one go')}
           <span className="mt-0.5 block text-[10px] text-ink-faint">
+            {/*
+             * v23.65 ② — '자동 결제 없음'은 앞의 '일정 1건에 한 번(30일)'과 같은 사실이라 지웠다.
+             * 정산 화면에서 꼭 필요한 것(이 일정 인원수·1인당·결제 없음)만 남긴다.
+             */}
             {tr(
-              `1인당 약 ${won(Math.round(PRO_PASS_PRICE_KRW / members.length))}꼴 · 일정 1건에 한 번(${PRO_PASS_DAYS}일) · 자동 결제 없음 · 지금은 베타라 무료`,
-              `About ${won(Math.round(PRO_PASS_PRICE_KRW / members.length))} each · once per plan (${PRO_PASS_DAYS} days) · no auto-billing · free in the beta`,
+              `1인당 약 ${won(Math.round(PRO_PASS_PRICE_KRW / members.length))}꼴 · 일정 1건에 한 번(${PRO_PASS_DAYS}일) · 베타에는 결제 없음`,
+              `About ${won(Math.round(PRO_PASS_PRICE_KRW / members.length))} each · once per plan (${PRO_PASS_DAYS} days) · no charge in the beta`,
             )}
           </span>
         </p>
@@ -714,16 +722,15 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
 
       {/*
        * v23.64 ② — "왜 3,900원인가"의 **비교 기준**(3자 공통 최우선, 수익 6.2).
-       * v23.63 ① 은 1인당 환산만 보여 줬는데, 평가는 "무료 N빵과 유료 리포트가 결과에서 얼마나 다른지"를
-       * 물었다. 그래서 같은 숫자를 두 가지로 내는 방식을 **한 줄로 나란히** 적는다 — 무료는 화면에서 바로,
-       * 패스는 같은 숫자를 파일(CSV·PDF)로. 무료 기능을 줄이지 않고 설명만 더한다(미리보기 무제한 그대로).
-       * 건수·통화 수는 이 일정의 실제 값이 아니라 '예를 드는 기준'이라는 것이 문장에 드러나게 썼다.
+       * v23.65 ② — 3자 지적("같은 취지 문장이 정산·페이월·마이에 흘어져 있으면 피곤하다")대로,
+       * 뜻이 겹치는 꼬리를 질랐다 — '엑셀로 옮겨 적지 않고'는 바로 위 리포트 카드가 이미 말한다.
+       * 비교(무료는 화면 / 패스는 파일)는 이 한 줄에만 남기고, 항목별 상세 비교는 페이월이 가진다.
        */}
       {!pro && (
         <p className="mt-1 px-1 text-[10px] leading-relaxed text-ink-faint" data-testid="split-pass-compare">
           {tr(
-            '무료 정산은 화면에서 바로 · 패스 리포트는 같은 숫자를 엑셀 CSV·PDF 한 장으로(예: 통화 3종·지출 10건이면 옮겨 적지 않고 파일 하나)',
-            'Free split stays on screen · the pass report puts the same numbers in one CSV/PDF (e.g. 3 currencies and 10 expenses: one file, no retyping)',
+            '무료 정산은 화면에서 바로 · 패스 리포트는 같은 숫자를 CSV·PDF 파일 하나로(예: 통화 3종·지출 10건)',
+            'Free split stays on screen · the pass report puts the same numbers in one CSV/PDF (e.g. 3 currencies, 10 expenses)',
           )}
         </p>
       )}

@@ -8,7 +8,7 @@ import { MapResizeHandle, useMapHeight } from '../map/MapResizeHandle';
 import { MapProviderSwitch } from '../map/MapProviderSwitch';
 import { MapAutoNotice } from '../map/MapAutoNotice';
 import type { MapMarker } from '../map/LeafletMap';
-import { tr as trText, useLang } from '../../lib/i18n';
+import { tr as trText, useLang, categoryLabel } from '../../lib/i18n';
 import { MAP_TEXT } from '../../lib/mapCopy';
 import { googleMapsAvailable, kakaoMapsAvailable, useMapChoice, type MapChoice } from '../../lib/mapProvider';
 import { dayMapOverseas } from '../../lib/mapScope';
@@ -31,8 +31,8 @@ const BADGE_DETAIL: Record<BadgeKey, { ko: string; en: string }> = {
     en: 'Walk times are estimated from straight-line distance at 4 km/h — real routes and traffic can differ.',
   },
   place: {
-    ko: '장소는 이름·주소·좌표만 저장해요 — 영업시간·평점·사진은 제공하지 않아요.',
-    en: 'Only name, address and coordinates are saved — hours, ratings and photos are not provided.',
+    ko: '장소는 이름·주소·좌표로 저장해요 — 핀을 누르면 방문 순서·카테고리·직선거리를 보여 주고, 영업시간·평점·사진은 담기지 않아요.',
+    en: 'Places are saved by name, address and coordinates — tapping a pin shows the visit order, category and straight-line distance; hours, ratings and photos are not included.',
   },
   transit: {
     ko: '이 앱은 대중교통 경로를 계산하지 않아요 — 구간을 누르면 카카오맵·네이버지도·구글맵에서 대중교통 길안내가 열려요.',
@@ -217,6 +217,21 @@ export function RouteMap({
      */
     const spread = spreadOverlapping(keep);
     const clustered = spread.filter((row) => row.groupSize > 1).length;
+    /**
+     * v23.65 ③ — 기본 지도(OSM 폴백)에서는 평점·영업시간이 없다. 그 자리에 **OSM·로컬이 실제로 아는 것**
+     * (방문 순서·카테고리·바로 앞 장소에서의 직선거리)을 핀 팝업에 적는다(3자 평가 지적).
+     * 구글·카카오 지도일 때는 지금까지의 문장(시간·메모/주소)을 그대로 둔다 — 정보가 더 있는 화면에서
+     * 같은 자리에 다른 말을 하지 않는다.
+     */
+    const legKm = new Map<string, number>();
+    spread.forEach((entry, i) => {
+      if (i === 0) return;
+      const a = spread[i - 1].row.coord;
+      const b = entry.row.coord;
+      legKm.set(entry.row.item.id, haversineKm(a[0], a[1], b[0], b[1]));
+    });
+    const shortKm = (km: number) =>
+      km <= 0 ? '0m' : km < 1 ? `${Math.max(10, Math.round((km * 1000) / 10) * 10)}m` : `${km.toFixed(1)}km`;
     return {
       markers: spread.map(({ row, offset }) => {
         const item = row.item;
@@ -228,7 +243,15 @@ export function RouteMap({
           // 메모 핀은 번호 대신 📝 로 표시해 '장소'와 구분한다.
           ...(memoPin ? { label: '📝', tone: 'memo' as const } : { index: row.idx + 1, tone: 'brand' as const }),
           title: item.title,
-          sub: `${timeText(item.time)} · ${item.memo || item.address || trText('메모 없음', 'No note')}`,
+          sub: (() => {
+            if (activeMap !== 'basic') return `${timeText(item.time)} · ${item.memo || item.address || trText('메모 없음', 'No note')}`;
+            /* 메모 핀은 방문 순서·카테고리가 없다 — 사용자가 적은 메모를 그대로 보여 준다(제미나이 지적). */
+            if (memoPin) return `${timeText(item.time)} · ${item.memo || trText('메모 없음', 'No note')}`;
+            const parts = [timeText(item.time), trText(`${row.idx + 1}번째`, `#${row.idx + 1}`), categoryLabel(item.category ?? 'etc')];
+            const km = legKm.get(item.id);
+            if (typeof km === 'number') parts.push(trText(`앞 곳에서 직선 ${shortKm(km)}`, `${shortKm(km)} straight from previous`));
+            return parts.filter(Boolean).join(' · ');
+          })(),
           offset,
         };
       }),
@@ -239,7 +262,8 @@ export function RouteMap({
       offMap: rows.filter((row) => !keep.includes(row)).map((row) => ({ idx: row.idx, km: row.km })),
       overlapped: clustered,
     };
-  }, [located]);
+    /* v23.65 ③ — 팝업 문장이 '지금 그려진 지도'에 따라 달라진다(폴백이면 순서·카테고리·직선거리). */
+  }, [located, activeMap]);
 
   // 좌표가 하나도 없으면 목적지 중심(사전·전 세계 검색 도시)으로 지역 지도만 보여 준다.
   const destCenter = useMemo(() => destinationCenter(plan.destination), [plan.destination]);
