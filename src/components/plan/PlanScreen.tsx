@@ -67,7 +67,15 @@ import { DirectionsSheet } from '../map/DirectionsSheet';
 import { destinationOverseas, isKoreaPoint } from '../../lib/mapScope';
 import { directionUrlForApp, type MapTarget } from '../../lib/mapLinks';
 /* v23.49 ② — 게스트 저장·백업 유도(장소 3곳 직후·공유 직전 1회) */
-import { GUEST_NUDGE_PLACES, countNudgePlaces, guestFirstSaveStrip, guestNudgeReason, type GuestNudgeReason } from '../../lib/guestNudge';
+import {
+  GUEST_NUDGE_PLACES,
+  countNudgePlaces,
+  dismissGuestStrip,
+  guestFirstSaveStrip,
+  guestNudgeReason,
+  guestStripDismissed,
+  type GuestNudgeReason,
+} from '../../lib/guestNudge';
 /* v23.65 ① — 첫 항목을 담은 순간부터 두는 상주 안내(백업 확인되면 사라짐) */
 import { isBackupConfirmed, readLastBackupAt } from '../../lib/backupMemory';
 import { liveHintSeen, markLiveHintSeen } from '../../lib/liveHint';
@@ -312,8 +320,14 @@ export function PlanScreen({
    * '저장했어요'를 눌러도 의존성(items)이 그대로라 값이 남아 스트립이 늦게 사라졌다.
    * localStorage 읽기는 두 키뿐이고 동기 비용이 작아, 렌더마다 읽어 상태를 사실에 맞춘다.
    */
+  /**
+   * v23.66 ② — 사용자가 `×` 로 접은 상태. sessionStorage 를 렌더마다 읽어(위 v23.65 교차검증과 같은 이유)
+   * 접는 즉시 사라지고, 앱을 다시 열면 다시 보인다(이번 세션 동안만 숨김).
+   */
+  const [guestStripClosed, setGuestStripClosed] = useState(false);
   const guestStripShown = guestFirstSaveStrip(user.is_guest, items, {
     backupConfirmed: isBackupConfirmed(readLastBackupAt()),
+    dismissed: guestStripClosed || guestStripDismissed(),
   });
   /** 안내를 닫은 뒤에 공유 시트를 이어서 열지 */
   const shareAfterNudge = useRef(false);
@@ -2412,21 +2426,44 @@ export function PlanScreen({
          * 높이는 22px 안바(여백 포함 24px) — 첫 일정 카드가 화면 위쪽 반에 오는 v23.41 계약을 지킨다.
          */}
         {guestStripShown && subTab === 'timeline' && (
-          <button
-            type="button"
-            onClick={() => setSaveInfoManual(true)}
-            className="mb-0.5 flex w-full items-center gap-1 rounded-lg border border-[#FDE8C8] bg-[#FFFBF2] px-2 py-[3px] text-left active:bg-[#FFF6E5]"
+          /*
+           * v23.66 ①④ — 주황 강조를 걷어 차분한 안내 톤으로(초기 사용자에게 경고처럼 읽혔다, 3자 지적).
+           * v23.66 ② — 누르는 영역(안내 열기)과 접기(×)를 형제 버튼으로 나눈다 — 버튼 안에 버튼을 넣지 않는다.
+           * 높이 21px(여백 포함 24px)와 v23.41 '첫 항목 y≤480' 계약은 그대로다.
+           */
+          <div
+            className="mb-0.5 flex w-full items-center gap-1 rounded-lg border border-[#E5E8EB] bg-[#F7F8FA] pl-2 pr-1 py-[3px]"
             data-testid="guest-first-save-strip"
           >
-            <ShieldCheck size={11} className="shrink-0 text-[#B4780A]" />
-            <span className="min-w-0 flex-1 truncate text-[10px] font-semibold leading-tight text-[#7A5A12]">
-              {tr(
-                '이 기기에만 있어요 · 백업/Google 연결로 보관',
-                'On this device only · keep it with a backup or Google link',
-              )}
-            </span>
-            <ChevronRight size={11} className="shrink-0 text-[#B4780A]" />
-          </button>
+            <button
+              type="button"
+              onClick={() => setSaveInfoManual(true)}
+              className="flex min-w-0 flex-1 items-center gap-1 text-left active:opacity-70"
+              data-testid="guest-first-save-strip-open"
+            >
+              <ShieldCheck size={11} className="shrink-0 text-brand" />
+              <span className="min-w-0 flex-1 truncate text-[10px] font-semibold leading-tight text-ink-soft">
+                {tr(
+                  '이 기기에만 있어요 · 백업/Google 연결로 보관',
+                  'On this device only · keep it with a backup or Google link',
+                )}
+              </span>
+              <ChevronRight size={11} className="shrink-0 text-ink-faint" />
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setGuestStripClosed(true);
+                dismissGuestStrip();
+              }}
+              className="flex h-[15px] w-[15px] shrink-0 items-center justify-center rounded-full text-ink-faint active:bg-[#E9EDF2]"
+              aria-label={tr('이 안내 접기(이번 사용 동안)', 'Hide this tip for now')}
+              title={tr('이번 사용 동안 접기', 'Hide for now')}
+              data-testid="guest-first-save-strip-close"
+            >
+              <X size={11} />
+            </button>
+          </div>
         )}
         {subTab === 'timeline' && allDays && (
           <OverviewTable

@@ -42,8 +42,8 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
   /* v23.56 계약 갱신 — 버전 리터럴 */
-  ok(/^v23\.65$/.test(BUILD_TAG), BUILD_TAG);
-  ok(pkg.version === '0.8.65', pkg.version);
+  ok(/^v23\.66$/.test(BUILD_TAG), BUILD_TAG);
+  ok(pkg.version === '0.8.66', pkg.version);
   return APP_VERSION_LABEL;
 });
 

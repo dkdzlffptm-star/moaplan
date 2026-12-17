@@ -56,7 +56,7 @@ export function MapAutoNotice({
   if (!onGoogle) {
     return (
       <div
-        className={`pointer-events-none flex max-w-[calc(100%-120px)] items-center gap-1 rounded-full bg-white/97 px-2 py-1 text-[10px] font-bold text-ink-soft shadow-sm ring-1 ring-[#DCE9FF] ${className}`}
+        className={`pointer-events-none flex max-w-[calc(100%-120px)] items-center gap-1 rounded-full bg-white/95 px-2 py-1 text-[10px] font-bold text-ink-soft shadow-sm ring-1 ring-[#DCE9FF] ${className}`}
         data-testid={testId}
         data-map-auto="basic"
         role="status"

@@ -1,6 +1,6 @@
 /**
  * v23.65 단위 검증 — v23.64 3자 외부 평가의 지적 5건을 무료 범위에서 처리
- *   ① 버전·서비스워커 일치(package.json · version.ts · sw.js = 0.8.65 / v23.65)
+ *   ① 버전·서비스워커 일치(package.json · version.ts · sw.js = 0.8.66 / v23.66)
  *   ② 게스트 첫 저장 — **상주 스트립**(`guest-first-save-strip`)이 첫 항목부터 보이고,
  *      백업 확인 뒤 사라진다 · 자동 이관 문구 없음(보류 유지)
  *   ③ 가격 문구 중복 정리 — 정산(비교·근거 줄 단축) · 마이(현재 플랜 토스트에서 가격·한도 문장 제거)
@@ -44,8 +44,8 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.65', BUILD_TAG);
-  ok(pkg.version === '0.8.65', pkg.version);
+  ok(BUILD_TAG === 'v23.66', BUILD_TAG);
+  ok(pkg.version === '0.8.66', pkg.version);
   return APP_VERSION_LABEL;
 });
 

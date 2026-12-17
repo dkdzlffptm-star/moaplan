@@ -59,11 +59,41 @@ export function countNudgePlaces(items: PlanItem[]): number {
 export function guestFirstSaveStrip(
   isGuest: boolean,
   items: PlanItem[],
-  opts: { backupConfirmed?: boolean } = {},
+  opts: { backupConfirmed?: boolean; dismissed?: boolean } = {},
 ): boolean {
   if (!isGuest) return false;
   if (opts.backupConfirmed) return false;
+  /*
+   * v23.66 ② — 인지한 사람이 직접 접을 수 있다(3자 평가: "스트립을 인지 후 접을 수 없음").
+   * 접기는 **이번 세션 동안만** — `guestFirstSaveStripDismissKey` 를 sessionStorage 에 남겨
+   * 앱을 다시 열면(새 세션) 다시 보인다. 백업 확인 시 자동 소멸(v23.65 ①)은 그대로다.
+   */
+  if (opts.dismissed) return false;
   return items.length >= 1;
+}
+
+/**
+ * v23.66 ② — 스트립 접기 상태를 담는 세션 키. sessionStorage 라 탭·앱을 닫으면 사라지고,
+ * localStorage 처럼 '영구히 껐다'가 되지 않는다(안내가 영영 사라지는 쪽이 더 나쁘다).
+ */
+export const GUEST_STRIP_DISMISS_KEY = 'moaplan.guestFirstSaveStrip.closed.v1';
+
+/** 이번 세션에 사용자가 스트립을 접었는가. 저장소를 못 읽으면 접지 않은 것으로 본다. */
+export function guestStripDismissed(): boolean {
+  try {
+    return sessionStorage.getItem(GUEST_STRIP_DISMISS_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+/** 스트립을 이번 세션 동안 접는다(`×`). */
+export function dismissGuestStrip(): void {
+  try {
+    sessionStorage.setItem(GUEST_STRIP_DISMISS_KEY, '1');
+  } catch {
+    /* 저장을 못 하면 이번 화면에서만 사라진다(상위 state 로 처리) */
+  }
 }
 
 /** 지금 이 순간 안내를 띄워야 하는가 — 조건이 맞으면 이유를 돌려준다. */

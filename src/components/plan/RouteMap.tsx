@@ -385,37 +385,6 @@ export function RouteMap({
           {canSwitchMap && (
             <MapAutoNotice overseas={overseas} provider={activeMap} className="absolute left-2 top-2 z-[500]" />
           )}
-          {canSwitchMap && !overseas && activeMap === 'basic' && storedChoice !== 'basic' && (
-            <div
-              className="pointer-events-none absolute bottom-2 left-2 z-[500] flex max-w-[86%] items-start gap-1 rounded-lg border border-[#DCE9FF] bg-white/97 px-2 py-1.5 text-[10.5px] font-bold leading-snug text-ink shadow-md"
-              data-testid="map-route-fallback-notice"
-              /* v23.37: 하단 안내에서 폴백 문구를 뺐으므로, 이 배지가 보조기기에는 상태로 읽히게 한다. */
-              role="status"
-              aria-label={trText(
-                '기본 지도로 보고 있어요. 핀과 동선은 그대로 보이고, 길찾기는 구글맵으로 열 수 있어요.',
-                'Showing the basic map. Pins and routes stay as they are; directions open in Google Maps.',
-              )}
-            >
-              {/* v23.58 ④ — 폴백 고지 시인성(Claude: "폴백 고지가 눈에 띄지 않음").
-                  글자 9.5→10.5px·굵기를 올리고, 아이콘 박스·테두리·그림자로 지도 위에서 분명히 보이게 한다.
-                  문구는 v23.33 톤 · v23.56 ③ 두 줄 계약 그대로다. */}
-              <span className="mt-[1px] flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#EEF5FF] text-brand" aria-hidden="true">
-                <Info size={11} />
-              </span>
-              <span className="min-w-0">
-                {trText(MAP_TEXT.fallbackNotice.ko, MAP_TEXT.fallbackNotice.en)}
-                {/*
-                  * v23.62 ③ — 이유 줄을 지도 위에서 내렸다. v23.56 ③ 은 "폴백 이유가 없다"는 지적에
-                  * 둘째 줄을 붙였는데, v23.61 평가는 반대로 "지도 위 오버레이가 지도를 가린다"였다.
-                  * 이유는 지우지 않고 지도 아래 '자세히'(map-note-detail)와 aria-label 로 옮긴다 —
-                  * 화면에는 한 줄만 남고, 이유·한계는 한 번 누르면 그 자리에서 읽힌다.
-                  */}
-                <span className="sr-only" data-testid="map-route-fallback-why">
-                  {trText(MAP_TEXT.fallbackWhy.ko, MAP_TEXT.fallbackWhy.en)}
-                </span>
-              </span>
-            </div>
-          )}
           <button
             type="button"
             onClick={() => setLocked((prev) => !prev)}
@@ -486,6 +455,32 @@ export function RouteMap({
               v23.60 ④ — 세로 간격: 배지 줄·근거 상자·기본 줄이 4px 간격으로 붙어 '밀집'으로 읽혔다(Gemini).
               컨테이너 py 6→8px, 줄 사이 4→6px, 기본 줄에 2px 숨을 더 준다(총 4px 증가, 카드 높이 영향 小). */}
           <div className="border-t border-[#F2F4F6] px-3 py-2" data-testid="map-note">
+            {/*
+             * v23.66 ① — 폴백 고지를 지도 위(absolute)에서 **안내문 첫 줄(흐름)** 로 옮겼다.
+             * 배경은 실제로 생성되는 `bg-white/95` — v23.65 까지 쓰던 `bg-white/97` 은 Tailwind 3.4 가
+             * 만들어 주지 않아 배경이 아예 없었고, 그 탓에 지도 글자와 겹쳐 읽히지 않았다(실측).
+             */}
+            {canSwitchMap && !overseas && activeMap === 'basic' && storedChoice !== 'basic' && (
+              <div
+                className="mb-1.5 flex items-start gap-1 rounded-lg border border-[#DCE9FF] bg-white px-2 py-1.5 text-[10.5px] font-bold leading-snug text-ink shadow-md"
+                data-testid="map-route-fallback-notice"
+                role="status"
+                aria-label={trText(
+                  '기본 지도로 보고 있어요. 핀과 동선은 그대로 보이고, 길찾기는 구글맵으로 열 수 있어요.',
+                  'Showing the basic map. Pins and routes stay as they are; directions open in Google Maps.',
+                )}
+              >
+                <span className="mt-[1px] flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#EEF5FF] text-brand" aria-hidden="true">
+                  <Info size={11} />
+                </span>
+                <span className="min-w-0">
+                  {trText(MAP_TEXT.fallbackNotice.ko, MAP_TEXT.fallbackNotice.en)}
+                  <span className="sr-only" data-testid="map-route-fallback-why">
+                    {trText(MAP_TEXT.fallbackWhy.ko, MAP_TEXT.fallbackWhy.en)}
+                  </span>
+                </span>
+              </div>
+            )}
             {/*
              * v23.64 ③ — 폴백의 '구글맵 앱에서 이 동선 보기'를 **지도 바로 아래 첫 줄**로 올린다.
              * v23.63 ⑤ 는 이 링크를 안내문 맨 끝에 두었는데, '근거 더 보기'를 펼쳐 배지 근거를 읽으면

@@ -598,15 +598,20 @@ export function HomeScreen({
           <button
             type="button"
             onClick={() => setSaveSheetOpen(true)}
-            className="mt-2 flex w-full items-center gap-2 rounded-xl border border-[#E9EDF2] bg-white px-2.5 py-1.5 text-left shadow-card active:bg-[#F7F8FA]"
+            /*
+             * v23.66 ④ — 경고처럼 보이지 않게 톤을 낮춘다(3자 lite 지적: "홈 백업 안내가 알림처럼 느껴진다").
+             * 문구·testid·aria-label 계약(v2355·v2356)은 그대로 두고 **색·굵기·그림자만** 차분하게:
+             * 카드 그림자 제거, 아이콘 틀은 브랜드 색 대신 중립 회색, 제목은 semibold, CTA는 bold.
+             */
+            className="mt-2 flex w-full items-center gap-2 rounded-xl border border-[#EEF1F4] bg-[#FBFCFD] px-2.5 py-1.5 text-left active:bg-[#F4F6F8]"
             aria-label={tr('게스트 일정 백업 저장 안내 열기', 'Open guest backup guidance')}
             data-testid="home-guest-backup-nudge"
           >
-            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand">
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#F2F4F6] text-ink-soft">
               <CloudDownload size={14} />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-[11.5px] font-bold leading-snug text-ink">
+              <span className="block truncate text-[11.5px] font-semibold leading-snug text-ink-soft">
                 {tr('게스트 일정, 백업해 두면 안심이에요', 'Guest plans — a backup keeps them safe')}
               </span>
               {/* v23.60 ③ — 둘째 줄을 `truncate` 로 잘라 `…이어갈` 에서 끊기던 것을, 문장을 줄이고
@@ -626,7 +631,7 @@ export function HomeScreen({
                   : tr('아직 백업한 적 없어요 · 한 번 받아 두면 새 기기에서도 이어가요', 'No backup yet · one file carries it to a new device')}
               </span>
             </span>
-            <span className="shrink-0 text-[10.5px] font-extrabold text-brand">{tr('백업 저장', 'Back up')}</span>
+            <span className="shrink-0 text-[10.5px] font-bold text-brand">{tr('백업 저장', 'Back up')}</span>
           </button>
         )}
 

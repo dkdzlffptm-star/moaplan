@@ -242,6 +242,18 @@ export function ReceiptScanSheet({
             </button>
           </p>
         )}
+        {/*
+         * v23.66 ③ — **차감 시점** 한 줄. 실제 코드(`readFile` 의 finally → `consumeScan`)와 같은 사실만 적는다:
+         * 사진을 골라 인식이 **끝나면** 1장(성공·실패 모두), 파일 선택을 취소하면 줄지 않는다.
+         */}
+        {!pro && (
+          <p className="text-[10px] leading-snug text-ink-faint" data-testid="receipt-free-limit-when">
+            {tr(
+              '차감 시점: 사진을 골라 인식이 끝나면 1장 · 읽지 못해도 1장',
+              'Counts one scan when reading finishes — even if the photo could not be read',
+            )}
+          </p>
+        )}
         <div className="rounded-2xl border-2 border-dashed border-brand/25 bg-brand-50/50 p-4 text-center">
           <input
             ref={fileRef}

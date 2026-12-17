@@ -543,6 +543,19 @@ export function AiPlanModal({
               </button>
             </p>
           )}
+          {/*
+           * v23.66 ③ — **차감 시점**을 한 줄로 적는다(3자 지적: "언제 줄어드는지 모른다").
+           * 실제 코드와 같은 사실만 적는다: `recordAiTry` 는 `generatePlan` 이 끝난 뒤(위 `run`)
+           * 한 번 호출되므로, 결과를 담지 않아도 1회가 줄어든다(실패·앱 내 생성기 대체도 차감).
+           */}
+          {!pro && (
+            <p className="mt-1 text-[10px] leading-snug text-ink-faint" data-testid="ai-free-limit-when">
+              {tr(
+                '차감 시점: 코스를 만들면 1회(담지 않아도) · 다시 만들면 또 1회',
+                'Counts once per built course, even if you do not add it — rebuilding counts again',
+              )}
+            </p>
+          )}
           {aiLimitReached && (
             <p className="mt-1.5 rounded-xl bg-[#FFF9EC] px-3 py-2 text-[11px] font-semibold leading-relaxed text-[#7A5A12]" data-testid="ai-limit-reached">
               {tr(

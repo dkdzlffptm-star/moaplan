@@ -923,7 +923,7 @@ export function MapPickerSheet({
           )}
           {!overseas && activeMap === 'basic' && mapChoice !== 'basic' && (
             <div
-              className="pointer-events-none absolute bottom-2 left-2 z-[500] flex max-w-[86%] items-start gap-1 rounded-lg border border-[#DCE9FF] bg-white/97 px-2 py-1.5 text-[10.5px] font-bold leading-snug text-ink shadow-md"
+              className="pointer-events-none absolute bottom-2 left-2 z-[500] flex max-w-[86%] items-start gap-1 rounded-lg border border-[#DCE9FF] bg-white/95 px-2 py-1.5 text-[10.5px] font-bold leading-snug text-ink shadow-md"
               data-testid="map-picker-fallback-notice"
               role="status"
               aria-label={tr(MAP_TEXT.fallbackAria.ko, MAP_TEXT.fallbackAria.en)}
