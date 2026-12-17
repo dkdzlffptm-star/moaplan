@@ -85,6 +85,8 @@ check('③ 게스트 스트립 — × 로 이번 세션 동안 접기 · 자동 
   ok(/data-testid="guest-first-save-strip-close"/.test(plan), '접기 버튼이 없다');
   ok(/dismissGuestStrip\(\)/.test(plan), '접기 버튼이 상태를 남기지 않는다');
   ok(/onClick=\{\(\) => setSaveInfoManual\(true\)\}/.test(plan), '스트립 본문이 안내 시트를 열지 않는다');
+  /* 임의색 배경은 html.dark 자동 반전이 없다 — dark: 짝이 없으면 다크 테마에서 밝은 글자가 밝은 배경에 깔린다. */
+  ok(/bg-\[#F7F8FA\][^"]*dark:bg-white\/5/.test(plan), '스트립 배경에 다크 테마 짝이 없다');
   ok(!/자동으로 옮|자동 이관 시작/.test(plan), '자동 이관을 약속하고 있다');
   return '게스트 1항목→보임 · ×→세션 동안 숨김 · 백업 확인→자동 소멸';
 });
@@ -118,6 +120,8 @@ check('⑤ 홈 백업 안내 — 문구·testid·aria 유지, 색·굵기만 차
   ok(/bg-\[#FBFCFD\]/.test(block), '차분한 배경으로 바뀌지 않았다');
   ok(/bg-\[#F2F4F6\] text-ink-soft/.test(block), '아이콘 틀이 아직 브랜드 강조색이다');
   ok(/font-semibold/.test(block), '제목 굵기가 그대로다');
+  ok(/bg-\[#FBFCFD\][^"]*dark:bg-white\/5/.test(block), '홈 백업 안내 배경에 다크 테마 짝이 없다');
+  ok(/bg-\[#F2F4F6\][^"]*dark:bg-white\/10/.test(block), '아이콘 틀에 다크 테마 짝이 없다');
   return '그림자 0 · 중립 아이콘 · semibold';
 });
 

@@ -166,7 +166,8 @@ try {
           : Boolean(geo.notice) === false),
       `active=${geo.active} · 고지=${geo.notice ? `${geo.notice.top}~${geo.notice.bottom} (지도 ${geo.canvas?.top}~${geo.canvas?.bottom})` : '없음'} · 안내문 내부=${geo.inside}`,
     );
-    const wide = geo.overlays.filter((o) => o.w > 120);
+    /* 해외 자동 안내는 누를 수 없는 상태 문구(한 줄)라 폭을 허용하고, 조작 요소만 120px 로 묶는다. */
+    const wide = geo.overlays.filter((o) => o.w > 120 && o.id !== 'map-auto-notice');
     record(
       `① ${w}px — 지도 위 오버레이는 조작 기둥뿐(폭 120px 초과 0개 · 넘침 0)`,
       wide.length === 0 && geo.overlays.length <= 4 && (geo.scrollW ?? 9999) <= w,
@@ -218,6 +219,24 @@ try {
     const back = await p.evaluate(() => Boolean(document.querySelector('[data-testid="guest-first-save-strip"]')));
     record('② 새 세션에서는 다시 보인다(영구히 끄지 않는다)', back === true, `back=${back}`);
     await shot(p, '03-strip-session-back');
+    /* 다크 테마 — 임의색 배경(#F7F8FA)이 그대로면 밝은 글자가 밝은 배경에 깔린다(교차검증 보강). */
+    /* 해시만 바뀌는 이동은 문서를 다시 읽지 않아 initTheme 이 다시 돌지 않는다 — 반드시 reload. */
+    await p.evaluate(() => localStorage.setItem('moaplan.theme.v1', 'dark'));
+    await p.reload({ waitUntil: 'networkidle' }).catch(() => undefined);
+    await p.waitForTimeout(2400);
+    if (!(await p.getByTestId('guest-first-save-strip').count())) await openPlan(p, /성수동/);
+    const darkBg = await p.evaluate(() => {
+      const el = document.querySelector('[data-testid="guest-first-save-strip"]');
+      if (!el) return null;
+      const m = getComputedStyle(el).backgroundColor.match(/rgba?\(([^)]+)\)/);
+      const parts = m ? m[1].split(',').map((v) => Number(v.trim())) : [];
+      return { bg: parts.length ? `rgb(${parts[0]}, ${parts[1]}, ${parts[2]})` : null, r: parts[0] ?? 255, hasDark: document.documentElement.classList.contains('dark') };
+    });
+    record('② 다크 테마에서 스트립 배경이 어두워진다(밝은 배경 위 밝은 글자 0)', darkBg?.hasDark === true && (darkBg?.r ?? 255) < 120, `dark=${darkBg?.hasDark} · bg=${darkBg?.bg}`);
+    await shot(p, '03b-strip-dark');
+    await p.evaluate(() => localStorage.removeItem('moaplan.theme.v1'));
+    await p.reload({ waitUntil: 'networkidle' }).catch(() => undefined);
+    await p.waitForTimeout(2000);
   }
 
   /* ③ 차감 시점 — AI 모달 · 영수증 시트 */

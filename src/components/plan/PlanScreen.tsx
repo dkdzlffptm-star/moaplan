@@ -2430,9 +2430,10 @@ export function PlanScreen({
            * v23.66 ①④ — 주황 강조를 걷어 차분한 안내 톤으로(초기 사용자에게 경고처럼 읽혔다, 3자 지적).
            * v23.66 ② — 누르는 영역(안내 열기)과 접기(×)를 형제 버튼으로 나눈다 — 버튼 안에 버튼을 넣지 않는다.
            * 높이 21px(여백 포함 24px)와 v23.41 '첫 항목 y≤480' 계약은 그대로다.
+           * 다크 테마: 임의색 배경은 `html.dark` 자동 반전이 없어 dark: 짝을 반드시 함께 둔다(교차검증 보강).
            */
           <div
-            className="mb-0.5 flex w-full items-center gap-1 rounded-lg border border-[#E5E8EB] bg-[#F7F8FA] pl-2 pr-1 py-[3px]"
+            className="mb-0.5 flex w-full items-center gap-1 rounded-lg border border-[#E5E8EB] bg-[#F7F8FA] pl-2 pr-1 py-[3px] dark:border-white/10 dark:bg-white/5"
             data-testid="guest-first-save-strip"
           >
             <button
@@ -2456,7 +2457,7 @@ export function PlanScreen({
                 setGuestStripClosed(true);
                 dismissGuestStrip();
               }}
-              className="flex h-[15px] w-[15px] shrink-0 items-center justify-center rounded-full text-ink-faint active:bg-[#E9EDF2]"
+              className="flex h-[15px] w-[15px] shrink-0 items-center justify-center rounded-full text-ink-faint active:bg-[#E9EDF2] dark:active:bg-white/10"
               aria-label={tr('이 안내 접기(이번 사용 동안)', 'Hide this tip for now')}
               title={tr('이번 사용 동안 접기', 'Hide for now')}
               data-testid="guest-first-save-strip-close"

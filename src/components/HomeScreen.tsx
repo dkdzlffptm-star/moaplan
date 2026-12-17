@@ -602,12 +602,14 @@ export function HomeScreen({
              * v23.66 ④ — 경고처럼 보이지 않게 톤을 낮춘다(3자 lite 지적: "홈 백업 안내가 알림처럼 느껴진다").
              * 문구·testid·aria-label 계약(v2355·v2356)은 그대로 두고 **색·굵기·그림자만** 차분하게:
              * 카드 그림자 제거, 아이콘 틀은 브랜드 색 대신 중립 회색, 제목은 semibold, CTA는 bold.
+             * v23.66 교차검증 보강 — 임의색(#FBFCFD·#F2F4F6)은 `html.dark` 자동 반전이 없어 다크 테마에서
+             * 밝은 카드 위에 밝은 글자가 된다. dark: 짝을 반드시 함께 둔다.
              */
-            className="mt-2 flex w-full items-center gap-2 rounded-xl border border-[#EEF1F4] bg-[#FBFCFD] px-2.5 py-1.5 text-left active:bg-[#F4F6F8]"
+            className="mt-2 flex w-full items-center gap-2 rounded-xl border border-[#EEF1F4] bg-[#FBFCFD] px-2.5 py-1.5 text-left active:bg-[#F4F6F8] dark:border-white/10 dark:bg-white/5 dark:active:bg-white/10"
             aria-label={tr('게스트 일정 백업 저장 안내 열기', 'Open guest backup guidance')}
             data-testid="home-guest-backup-nudge"
           >
-            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#F2F4F6] text-ink-soft">
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#F2F4F6] text-ink-soft dark:bg-white/10 dark:text-white/80">
               <CloudDownload size={14} />
             </span>
             <span className="min-w-0 flex-1">
