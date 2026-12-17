@@ -135,9 +135,11 @@ try {
     })(),
     scrollW: document.documentElement.scrollWidth,
   }));
+  /* 새 게스트는 샘플 일정이 함께 생겨 '일정 0건'이 아닐 수 있다 → 두 상태 모두 사실대로 본다.
+     칩과 백업 카드가 **동시에** 뜨지 않는 것(밀도 계약)이 핵심이다. */
   rec(
-    '⓪ 홈(일정 0건) — 저장 칩이 보이고 백업 카드는 아직 없다',
-    emptyHome.chip === 1 && emptyHome.nudge === 0 && emptyHome.scrollW <= 390,
+    '⓪ 홈(첫 진입) — 저장 칩과 백업 카드가 겹치지 않는다(둘 중 하나만)',
+    (emptyHome.chip === 1 && emptyHome.nudge === 0) || (emptyHome.chip === 0 && emptyHome.nudge === 1) ? emptyHome.scrollW <= 390 && emptyHome.chip + emptyHome.nudge === 1 : false,
     `chip=${emptyHome.chip} nudge=${emptyHome.nudge} 넘침=${emptyHome.scrollW}`,
   );
 
