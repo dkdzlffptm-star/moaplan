@@ -46,22 +46,29 @@ export function MapAutoNotice({
    *   - 폭은 계속 `calc(100% - 120px)` 안이라 지도 조작 버튼(오른쪽)과 겹치지 않고,
    *     잘림 대신 줄바꿈으로 보여 준다(v2335 M3 '잘리지 않음' 계약 유지).
    */
+  /*
+   * v23.62 ③ — 해외 자동 안내 배지도 **한 줄로 얇게** (Gemini·Claude: "지도 위 오버레이가 지도를 가린다").
+   *   v23.60 ① 이 이유를 둘째 줄로 붙였는데, 폴백이 잦은 날에는 두 줄 배지가 지도 위를 차지해
+   *   핀·동선을 보기 어려웠다. 이유(`fallbackWhyShort`)는 지우지 않고 **지도 아래 '자세히' 안**과
+   *   aria-label 로 옮긴다 — 보조기기에는 그대로 읽히고, 지도 위에는 한 줄만 남는다(135px×22px).
+   *   v23.33 톤 계약('지금 보는 지도'라고 말한다)은 그대로다.
+   */
   if (!onGoogle) {
     return (
       <div
-        className={`pointer-events-none flex max-w-[calc(100%-120px)] items-start gap-1 rounded-lg border border-[#DCE9FF] bg-white/97 px-2 py-1 text-[10px] font-bold text-ink-soft shadow-sm ${className}`}
+        className={`pointer-events-none flex max-w-[calc(100%-120px)] items-center gap-1 rounded-full bg-white/97 px-2 py-1 text-[10px] font-bold text-ink-soft shadow-sm ring-1 ring-[#DCE9FF] ${className}`}
         data-testid={testId}
         data-map-auto="basic"
         role="status"
         aria-label={`${aria} ${tr(MAP_TEXT.fallbackWhyShort.ko, MAP_TEXT.fallbackWhyShort.en)}`}
         aria-live="polite"
       >
-        <Plane size={10} className="mt-[2px] shrink-0 text-brand" />
-        <span className="min-w-0">
-          <span className="block leading-snug">{label}</span>
-          <span className="mt-0.5 block break-keep text-[9.5px] font-medium leading-snug text-ink-soft" data-testid={`${testId}-why`}>
-            {tr(MAP_TEXT.fallbackWhyShort.ko, MAP_TEXT.fallbackWhyShort.en)}
-          </span>
+        <Plane size={10} className="shrink-0 text-brand" />
+        <span className="truncate leading-snug">{label}</span>
+        {/* 지도 아래 '자세히'와 같은 문장. aria-label 이 같은 이유를 이미 말하므로
+            보조기기에는 두 번 읽히지 않게 aria-hidden — 화면 계약(요소 존재)만 남긴다(제미나이 2026-12-17 ③). */}
+        <span className="sr-only" aria-hidden="true" data-testid={`${testId}-why`}>
+          {tr(MAP_TEXT.fallbackWhyShort.ko, MAP_TEXT.fallbackWhyShort.en)}
         </span>
       </div>
     );

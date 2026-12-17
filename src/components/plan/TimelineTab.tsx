@@ -825,6 +825,18 @@ export function TimelineTab({
           </span>
           <p className="text-[14px] font-bold text-ink">{t('timeline.emptyTitle')}</p>
           <p className="mt-1 text-[12px] leading-relaxed text-ink-mute">{t('timeline.emptyBody')}</p>
+          {/*
+           * v23.62 ④ — 빈 일정 화면에 **세 단계 흐름**을 한 줄로 (Claude: "빈 화면에서 이 앱이
+           * 무엇을 하는 앱인지 순서가 안 보인다"). 버튼을 누르기 전에 '이 화면이 어디로 이어지는지'를
+           * 10.5px 칩 세 개로만 말한다 — 높이 약 20px, 첫 버튼 위치는 그대로다.
+           */}
+          <p className="mt-1.5 flex flex-wrap items-center justify-center gap-1 text-[10px] font-bold text-ink-faint" data-testid="empty-flow">
+            <span className="rounded-full bg-white px-1.5 py-0.5 ring-1 ring-[#E7EBF0]">{tr('장소 추가', 'Add a place')}</span>
+            <span aria-hidden="true">→</span>
+            <span className="rounded-full bg-white px-1.5 py-0.5 ring-1 ring-[#E7EBF0]">{tr('지도 핀', 'Pin on map')}</span>
+            <span aria-hidden="true">→</span>
+            <span className="rounded-full bg-white px-1.5 py-0.5 ring-1 ring-[#E7EBF0]">{tr('N빵 정산', 'Split the bill')}</span>
+          </p>
           {/* v23.55 ① → v23.56 ② — 라벨이 '위치 공유'(4자)가 되어 뜻이 바로 읽힌다. 빈 화면 한 줄도 같은 낱말을 쓴다.
               v23.57 ② — 헤더 말풍선이 떠 있는 동안에는 같은 안내를 두 번 말하지 않는다(말풍선을 닫으면 다시 보인다). */}
           {!hintOpen && (

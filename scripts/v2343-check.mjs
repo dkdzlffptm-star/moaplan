@@ -181,8 +181,10 @@ try {
         card: option?.textContent?.trim().replace(/\s+/g, ' ') ?? null,
         cta: cta?.textContent?.trim().replace(/\s+/g, ' ') ?? null,
         ctaTop: top(cta),
+        ctaBottom: bottom(cta),
         note: note?.textContent?.trim().replace(/\s+/g, ' ') ?? null,
         noteBottom: bottom(note),
+        noteTop: top(note),
         optionBottom: bottom(option),
         tableRows: wrap ? [...wrap.children].filter((c) => (c.className ?? '').includes('grid-cols-')).length : 0,
         tableBottom: wrap ? bottom(wrap) : null,
@@ -197,7 +199,13 @@ try {
     record('④ 화면에 3,900원 표기 1회', pay?.koMoney === 1, `${pay?.koMoney}회`);
     record('④ 보이는 베타 문장 3곳 이하', Boolean(pay) && pay.betaCount <= 3, `${pay?.betaCount}곳 · ${JSON.stringify(pay?.visibleBeta ?? [])}`);
     record('⑤ 비교표 4행과 옵션 카드가 CTA 위에서 잘리지 않는다(펼친 뒤)', Boolean(pay) && pay.tableRows >= 6 && pay.tableBottom <= pay.ctaTop && pay.optionBottom <= pay.ctaTop, `행 ${pay?.tableRows} · 표 ${pay?.tableBottom} · 카드 ${pay?.optionBottom} < CTA ${pay?.ctaTop}`);
-    record('⑤ 고지가 CTA 바로 위', Boolean(pay) && pay.noteBottom !== null && pay.noteBottom <= (pay?.ctaTop ?? 0), `고지 ${pay?.noteBottom} ≤ CTA ${pay?.ctaTop}`);
+    /* v23.62 계약 갱신 — v23.62 ② 에서 고지(칩+한 줄)를 자동 결제 오해를 없애려고 CTA **아래**로 내렸다.
+       뜻은 그대로: 고지는 버튼에 붙어 한 덩어리로 읽히고, 비교표·옵션 카드는 여전히 CTA 위에 다 보인다. */
+    record(
+      '⑤ 고지가 CTA 바로 아래에 붙어 있다',
+      Boolean(pay) && pay.noteTop !== null && pay.ctaBottom !== null && pay.noteTop >= pay.ctaBottom - 2 && pay.noteBottom - pay.ctaBottom <= 60,
+      `CTA ${pay?.ctaTop}~${pay?.ctaBottom} · 고지 ${pay?.noteTop}~${pay?.noteBottom}`,
+    );
     await shot(p, 'c04-paywall');
 
     record('⑥ pageerror 0', errors.length === 0, errors.length ? errors.slice(0, 3).join(' | ') : '0건');

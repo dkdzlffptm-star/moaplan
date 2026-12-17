@@ -240,7 +240,12 @@ try {
     };
   });
   record('③ 비교표 5행·옵션 카드가 CTA 위에서 안 잘림(끝까지 스크롤)', Boolean(clip) && clip.tableRows >= 6 && clip.tableBottom <= (clip.ctaTop ?? 0) && (clip.optionBottom ?? 9e9) <= (clip.ctaTop ?? 0), `행 ${clip?.tableRows} · 표 ${clip?.tableBottom} · 카드 ${clip?.optionBottom} ≤ CTA ${clip?.ctaTop}`);
-  record('③ 고지가 CTA 바로 위', Boolean(pay) && (pay?.note?.bottom ?? 9e9) <= (pay?.cta?.top ?? 0), `고지 ${pay?.note?.bottom} ≤ CTA ${pay?.cta?.top}`);
+  /* v23.62 계약 갱신 — v23.62 ② 에서 고지를 CTA **아래**로 내렸다(자동 결제 오해 제거). */
+  record(
+    '③ 고지가 CTA 바로 아래에 붙어 있다',
+    Boolean(pay) && (pay?.note?.top ?? -9e9) >= ((pay?.cta?.bottom ?? 9e9) - 2) && ((pay?.note?.bottom ?? 9e9) - (pay?.cta?.bottom ?? 0)) <= 60,
+    `CTA ${pay?.cta?.top}~${pay?.cta?.bottom} · 고지 ${pay?.note?.top}~${pay?.note?.bottom}`,
+  );
   await shot(p, 'c04-paywall');
 
   /* ④ 마이 › 고급 — 백업 안내 한 줄 */

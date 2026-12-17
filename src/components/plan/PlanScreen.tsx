@@ -2049,7 +2049,7 @@ export function PlanScreen({
 
   return (
     <div className="app-shell relative">
-      <header className="safe-top sticky top-0 z-30 border-b border-[#EEF1F5]/70 bg-surface/95 px-2 pb-2 backdrop-blur-md">
+      <header className="safe-top sticky top-0 z-[600] border-b border-[#EEF1F5]/70 bg-surface/95 px-2 pb-2 backdrop-blur-md">
         <div className="flex items-center gap-0.5">
           <button type="button" onClick={onBack} className="icon-btn" aria-label={tr('뒤로', 'Back')}>
             <ChevronLeft size={22} />

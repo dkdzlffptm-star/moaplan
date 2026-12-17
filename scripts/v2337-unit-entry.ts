@@ -113,7 +113,7 @@ check('⑤ 페이월: 비교표가 옵션 카드 앞에 있고 카드 혜택 중
   ok(!pro.includes('<ul className="mt-2.5 space-y-1 pl-7">'), '혜택 ul 이 남아 있다');
   ok(pro.includes('data-testid="pro-beta-note"'), '베타 고지가 사라졌다');
   const noteAt = pro.indexOf('data-testid="pro-beta-note"');
-  /* v23.61 ② 계약 갱신 — 고지(칩 + '지금 결제 없음 …')는 자동 결제 오해를 없애려고 CTA **아래**로 내려갔다.
+  /* v23.62 ② 계약 갱신 — 고지(칩 + '지금 결제 없음 …')는 자동 결제 오해를 없애려고 CTA **아래**로 내려갔다.
      같은 고정 띠 안에서 버튼 바로 뒤에 붙어 있는지만 본다. */
   ok(noteAt > 0 && noteAt - ctaAt > 0 && noteAt - ctaAt < 1600, '베타 고지가 CTA 바로 아래가 아니다');
   ok(pro.includes('sticky -bottom-5'), 'CTA 고정 컨테이너 없음');

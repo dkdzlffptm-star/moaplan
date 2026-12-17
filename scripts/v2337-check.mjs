@@ -195,6 +195,8 @@ try {
       rows,
       tableBottom: wrap ? Math.round(wrap.getBoundingClientRect().bottom) : null,
       ctaTop: cta ? Math.round(cta.getBoundingClientRect().top) : null,
+      ctaBottom: cta ? Math.round(cta.getBoundingClientRect().bottom) : null,
+      noteTop: note ? Math.round(note.getBoundingClientRect().top) : null,
       noteBottom: note ? Math.round(note.getBoundingClientRect().bottom) : null,
       optionBottom: option ? Math.round(option.getBoundingClientRect().bottom) : null,
       hasFeatureList: Boolean(option?.querySelector('ul')),
@@ -206,7 +208,15 @@ try {
     pay.rows >= 6 && pay.tableBottom !== null && pay.ctaTop !== null && pay.tableBottom <= pay.ctaTop,
     `행 ${pay.rows} · 표 아래 ${pay.tableBottom} < CTA ${pay.ctaTop} · scrollTop ${pay.scrollTop}`,
   );
-  record('⑥ 카드 혜택 중복 없음 · 베타 고지가 CTA 위', !pay.hasFeatureList && pay.noteBottom !== null && pay.noteBottom <= pay.ctaTop, `혜택목록 ${pay.hasFeatureList} · 고지 ${pay.noteBottom} · CTA ${pay.ctaTop}`);
+  /* v23.62 계약 갱신 — v23.62 ② 에서 '자동 결제 오해'를 없애려고 고지(칩+한 줄)를 CTA **아래**로
+     내렸다(pro-cta-note-row). 이 검사는 그때 같이 갱신되지 않아 실제 화면과 어긋나 있었다
+     (v23.62 빌드에서도 같은 값으로 실패 — 이번 회차에 사실에 맞춘다). 계약의 뜻은 그대로다:
+     카드 안에 혜택 목록을 되풀이하지 않고, 고지가 CTA에 붙어 한 덩어리로 읽힌다. */
+  record(
+    '⑥ 카드 혜택 중복 없음 · 베타 고지가 CTA 바로 아래',
+    !pay.hasFeatureList && pay.noteTop !== null && pay.ctaBottom !== null && pay.noteTop >= pay.ctaBottom - 2 && pay.noteBottom - pay.ctaBottom <= 60,
+    `혜택목록 ${pay.hasFeatureList} · CTA ${pay.ctaTop}~${pay.ctaBottom} · 고지 ${pay.noteTop}~${pay.noteBottom}`,
+  );
   await shot('c08-paywall');
   await page.keyboard.press('Escape').catch(() => undefined);
   await page.waitForTimeout(400);

@@ -1,5 +1,5 @@
 /**
- * v23.61 화면 검증 (데모, 390×844 · 360×800)
+ * v23.62 화면 검증 (데모, 390×844 · 360×800)
  *   ① 홈 — 인사말 아래 앱 목적 한 줄(일정·지도·N빵 정산, 12px급)이 12px 이하로 보이고 첫 카드가 화면 안
  *   ② 페이월 — CTA 라벨 '베타 기간 무료로 써 보기' · 버튼 **아래** 한 줄 '지금 결제 없음 · 정식 요금은 출시 때 따로 안내'
  *      · 칩과 고지는 한 줄 · 5행 상세를 펼쳐도 전부 CTA 위 · 3,900원 화면 1회 · 넘침 0
@@ -109,7 +109,7 @@ try {
   p.on('pageerror', (e) => errors.push(String(e?.message ?? e).slice(0, 180)));
   await enterGuest(p);
 
-  /* ① 홈 — v23.61 ③ 앱 목적 한 줄 · 첫 카드 위치 */
+  /* ① 홈 — v23.62 ③ 앱 목적 한 줄 · 첫 카드 위치 */
   for (const [w, h] of [[390, 844], [360, 800]]) {
     await p.setViewportSize({ width: w, height: h });
     await p.goto(`${BASE}/#/`, { waitUntil: 'networkidle' }).catch(() => undefined);
@@ -294,5 +294,5 @@ try {
 
 writeFileSync(path.join(OUT, 'shots.json'), JSON.stringify({ version: PKG_VERSION, shots, results }, null, 1));
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.61 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.62 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

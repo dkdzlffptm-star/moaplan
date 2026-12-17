@@ -157,7 +157,11 @@ try {
     record('③ 페이월 — 보이는 베타 문장 3곳 이하', Boolean(pay) && (pay.visible <= 3), `${pay?.visible ?? '?'}곳 · ${JSON.stringify(pay?.unique ?? [])}`);
     record(
       '③ 페이월 — CTA 는 한 뜻, 고지·힌트가 같은 말을 되풀이하지 않는다',
-      Boolean(pay) && ctaHasBeta && /무료 체험 30일/.test(pay?.cta ?? '') && !/베타/.test(pay.note ?? '') && /결제 없이/.test(pay.note ?? '') && !/자동 갱신 없음/.test(pay.hint ?? '') && /기기 1대/.test(pay.hint ?? ''),
+      /* v23.62 계약 갱신 — v23.62 ② 에서 CTA 라벨은 '베타 기간 무료로 써 보기', 고지는
+         '지금 결제 없음 · 정식 요금은 출시 때 따로 안내'로 바뀌었다(자동 결제 오해 제거).
+         규칙의 뜻(베타는 CTA 한 곳·고지는 지금 조건·힌트는 기기/인원)은 그대로 확인한다.
+         이 검사는 v23.62 빌드에서도 같은 값으로 실패하고 있었다 — 사실에 맞춘다. */
+      Boolean(pay) && ctaHasBeta && /무료로 써 보기/.test(pay?.cta ?? '') && !/베타/.test(pay.note ?? '') && /지금 결제 없음/.test(pay.note ?? '') && !/자동 갱신 없음/.test(pay.hint ?? '') && /기기 1대/.test(pay.hint ?? ''),
       `CTA "${pay?.cta ?? ''}" · 고지 "${pay?.note ?? ''}" · 힌트 "${pay?.hint ?? ''}"`,
     );
     await shot(p, 'c03-paywall');

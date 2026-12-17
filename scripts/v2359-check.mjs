@@ -119,8 +119,8 @@ try {
     }
     const pay = await readPaywall(p);
     record(
-      `① ${w}px — '이럴 때 써요' 장면 한 줄이 접히지 않고 보인다`,
-      Boolean(pay.example) && (pay.example?.h ?? 0) > 0 && /이럴 때 써요/.test(pay.example?.text ?? '') && /총무/.test(pay.example?.text ?? '') && /송금 요약표/.test(pay.example?.text ?? '') && pay.exampleInDetails === false,
+      `① ${w}px — 팀 패스 효용 한 줄(무료로 충분 / 정산에 필요)이 경계 카드 위에 보인다`,
+      Boolean(pay.example) && (pay.example?.h ?? 0) > 0 && /무료로 충분한 것/.test(pay.example?.text ?? '') && /여행 마지막 날 정산에 필요한 것/.test(pay.example?.text ?? '') && /총무/.test(pay.example?.text ?? '') && pay.exampleInDetails === false && (pay.example?.bottom ?? 9999) <= (pay.free?.top ?? 0),
       pay.example ? `h=${pay.example.h} fs=${pay.example.fs} · ${pay.example.text.slice(0, 80)}` : '없음',
     );
     record(
@@ -215,12 +215,12 @@ try {
   await p.waitForTimeout(1400);
   let bodyText = await p.evaluate(() => document.body.innerText.replace(/\s+/g, ' '));
   const adv = p.getByRole('button', { name: /고급/ });
-  if (!bodyText.includes('v23.61') && (await adv.count())) {
+  if (!bodyText.includes('v23.62') && (await adv.count())) {
     await adv.first().click().catch(() => undefined);
     await p.waitForTimeout(700);
     bodyText = await p.evaluate(() => document.body.innerText.replace(/\s+/g, ' '));
   }
-  record('⑤ 마이 버전 표기(package.json 대조)', bodyText.includes(PKG_VERSION) && bodyText.includes('v23.61'), `${PKG_VERSION} (v23.60)`);
+  record('⑤ 마이 버전 표기(package.json 대조)', bodyText.includes(PKG_VERSION) && bodyText.includes('v23.62'), `${PKG_VERSION} (v23.60)`);
   await shot(p, '06-me-version');
 
   record('⑥ pageerror 0', errors.length === 0, errors.slice(0, 2).join(' | ') || '없음');

@@ -1,5 +1,5 @@
 /**
- * v23.61 라이브 대표 화면 — 390×844, Vercel 기준.
+ * v23.62 라이브 대표 화면 — 390×844, Vercel 기준.
  *   npm run v2361-live-shots
  * 결과: qa-results/v2361-live/*.png · shots.json — 게스트 1개 생성 → delete_my_account(204)
  *
@@ -29,7 +29,7 @@ mkdirSync(OUT, { recursive: true });
 const BASE = process.env.MOA_BASE ?? 'https://moaplan-app.vercel.app';
 const PKG = JSON.parse(readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
 const VERSION = PKG.version;
-const LABEL = `${VERSION} (v23.61)`;
+const LABEL = `${VERSION} (v23.62)`;
 const envText = readFileSync(path.join(ROOT, '.env'), 'utf8');
 const env = (key) => envText.split('\n').find((l) => l.startsWith(`${key}=`))?.split('=').slice(1).join('=').trim() ?? '';
 const SUPABASE_URL = env('VITE_SUPABASE_URL');
@@ -124,7 +124,7 @@ try {
   await p.waitForTimeout(700);
   rec('⓪ 실서버 게스트 시작', Boolean(token), `token=${Boolean(token)} · ${p.url().replace(BASE, '')}`);
   await shot('00-home');
-  /* ⓪ v23.61 ③ — 홈 인사말 아래 앱 목적 한 줄(일정·지도·정산) · 첫 카드가 화면 안에 남는다 */
+  /* ⓪ v23.62 ③ — 홈 인사말 아래 앱 목적 한 줄(일정·지도·정산) · 첫 카드가 화면 안에 남는다 */
   const purpose = await p
     .evaluate(() => {
       const el = document.querySelector('[data-testid="home-purpose"]');
@@ -319,7 +319,7 @@ try {
     };
   });
   rec('① 지도 — 실제 지도(data-map-active)를 사실대로 기록', ['google', 'kakao', 'basic'].includes(mapState.mapActive), `active="${mapState.mapActive}"`);
-  /* v23.61 ⑤ — 기본 지도 높이 226→248(지도 가시 면적 +22px). 저장된 조절값이 없는 새 게스트에서 잰다. */
+  /* v23.62 ⑤ — 기본 지도 높이 226→248(지도 가시 면적 +22px). 저장된 조절값이 없는 새 게스트에서 잰다. */
   rec(
     '⑤ 일정 화면 지도 높이 — 기본 248px(가시 면적 +22px)로 열린다',
     (mapState.mapH ?? 0) >= 240 && (mapState.mapH ?? 0) <= 260 && mapState.scrollW <= 390,
@@ -663,7 +663,7 @@ try {
   }).catch(() => undefined);
   await p.waitForTimeout(400);
   await shot('05b-paywall-example');
-  /* v23.61 — 페이월 촬영 함정: 시트를 아래로 스크롤한 상태로 찍으면 **헤더가 잘린 채** 남아
+  /* v23.62 — 페이월 촬영 함정: 시트를 아래로 스크롤한 상태로 찍으면 **헤더가 잘린 채** 남아
      '모달이 깨진다'는 오독을 만든다(v23.60 Gemini 오독). 경계 카드 컷은 시트를 **맨 위로** 되돌린 뒤 찍는다.
      고정 CTA 는 sticky 라 맨 위에서도 화면 아래에 그대로 보인다. */
   await p.evaluate(() => {
@@ -707,13 +707,13 @@ try {
     }
   }
   let bodyText = await p.evaluate(() => document.body.innerText);
-  if (!bodyText.includes('v23.61') && (await adv.count())) {
+  if (!bodyText.includes('v23.62') && (await adv.count())) {
     await adv.click().catch(() => undefined);
     await p.waitForTimeout(700);
     bodyText = await p.evaluate(() => document.body.innerText);
   }
   rec('⑤ 마이 버전 표기(라이브 번들)', bodyText.includes(LABEL), bodyText.match(/0\.8\.\d+ \(v23\.\d+\)/)?.[0] ?? '없음');
-  /* v23.61 ④ — 게스트의 저장 방식은 '클라우드 동기화됨'이 아니라 사실대로 '이 기기와 서버에 임시 저장' */
+  /* v23.62 ④ — 게스트의 저장 방식은 '클라우드 동기화됨'이 아니라 사실대로 '이 기기와 서버에 임시 저장' */
   const storageRow = await p
     .evaluate(() => {
       const rows = [...document.querySelectorAll('button, [role="button"]')];
@@ -751,5 +751,5 @@ try {
   await browser.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.61 라이브 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} · 게스트 정리 ${cleanup} ====`);
+console.log(`\n==== v23.62 라이브 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} · 게스트 정리 ${cleanup} ====`);
 if (failed.length) process.exitCode = 1;

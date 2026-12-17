@@ -1,6 +1,6 @@
 /**
- * v23.61 단위 검증 — v23.60 3자 외부 평가의 지적 5건을 무료 범위에서 정면으로 처리
- *   ① 버전·서비스워커 일치(package.json · version.ts · sw.js = 0.8.61 / v23.61)
+ * v23.62 단위 검증 — v23.60 3자 외부 평가의 지적 5건을 무료 범위에서 정면으로 처리
+ *   ① 버전·서비스워커 일치(package.json · version.ts · sw.js = 0.8.62 / v23.62)
  *   ② RouteMap — 배지 토글 라벨 `기준 +2` → **`근거 더 보기`**(무엇을 더하는지 바로 읽힌다) ·
  *      2+2 밀도 계약(기본 지도·이동시간 + 접힌 장소 정보·대중교통)과 근거 클릭 계약 불변
  *   ③ ProModal — CTA 라벨 `베타 기간 무료로 써 보기` · 고지가 버튼 **아래** 한 줄
@@ -43,8 +43,8 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.61', BUILD_TAG);
-  ok(pkg.version === '0.8.61', pkg.version);
+  ok(BUILD_TAG === 'v23.62', BUILD_TAG);
+  ok(pkg.version === '0.8.62', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -130,7 +130,7 @@ check('⑥ RouteMap — 일정 화면 지도 기본 높이 248px(가시 면적 +
 });
 
 /* ⑦ */
-check('⑦ 무료 원칙·보류 항목 불변 · v23.61 검사 3종 등록', () => {
+check('⑦ 무료 원칙·보류 항목 불변 · v23.62 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   ok(Boolean(pkg.scripts['verify:v2361:unit']), 'verify:v2361:unit 미등록');
   ok(Boolean(pkg.scripts['verify:v2361']), 'verify:v2361 미등록');
@@ -145,5 +145,5 @@ check('⑦ 무료 원칙·보류 항목 불변 · v23.61 검사 3종 등록', ()
 });
 
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.61 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.62 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

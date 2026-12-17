@@ -18,7 +18,7 @@ import { distanceLabel, routeGapLabel } from '../src/lib/geo';
 import { directionsUrl } from '../src/lib/mapLinks';
 import { setLang } from '../src/lib/i18n';
 
-/* v23.61 — Node 22 는 전역 `navigator`(en-US)를 제공해 문구 검사가 영어로 뒤집혔다.
+/* v23.62 — Node 22 는 전역 `navigator`(en-US)를 제공해 문구 검사가 영어로 뒤집혔다.
    단위 검사는 한국어 표기를 계약으로 보므로 시작할 때 언어를 못 박는다. */
 setLang('ko');
 

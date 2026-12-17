@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { ChevronDown, ChevronUp, CornerUpRight, Hand, Info, Lock, Map as MapIcon, Plus } from 'lucide-react';
+import { useMemo, useRef, useState } from 'react';
+import { ChevronDown, ChevronUp, CornerUpRight, Hand, Info, Lock, Map as MapIcon, Maximize2, Minimize2, Plus } from 'lucide-react';
 import type { Plan, PlanItem } from '../../types';
 import { dayDistanceKm, haversineKm, realCoordsOf, routeGapLabel } from '../../lib/geo';
 import { destinationCenter } from '../../data/destinations';
@@ -132,6 +132,32 @@ export function RouteMap({
    * 손가락 6px 오차·조절 핸들·저장값("moaplan.mapHeight.route") 계약은 그대로.
    */
   const [mapHeight, setMapHeight, resetMapHeight] = useMapHeight('moaplan.mapHeight.route', 248);
+  /**
+   * v23.62 ② — **지도 크게 보기(몰입)** 동선.
+   * v23.61 은 기본 높이를 22px 늘렸지만 3자 평가는 "여전히 손으로 만질 자리가 좁다"였다(Gemini 3순위).
+   * 기본 화면(타임라인과 함께 보는 지도)은 248px 그대로 두고, 지도를 조작하고 싶은 순간에만
+   * 지도 안 오른쪽 컨트롤(이동 잠금 바로 아래)의 `크게` 버튼으로 높이를 화면 기준으로 키운다.
+   * 저장된 높이(`moaplan.mapHeight.route`)와 조절 핸들 계약은 건드리지 않는다 — 몰입은 이번 화면에서만.
+   */
+  const [immersive, setImmersive] = useState(false);
+  const mapBoxRef = useRef<HTMLDivElement>(null);
+  const viewportH = typeof window !== 'undefined' && window.innerHeight ? window.innerHeight : 844;
+  /** 화면의 약 62%(최대 560px) — 상단 메타·하단 탭에 가리지 않는 높이. */
+  const immersiveHeight = Math.max(360, Math.min(560, Math.round(viewportH * 0.62)));
+  const mapHeightNow = immersive ? immersiveHeight : mapHeight;
+  const toggleImmersive = () => {
+    const next = !immersive;
+    setImmersive(next);
+    if (next) {
+      requestAnimationFrame(() => {
+        try {
+          mapBoxRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        } catch {
+          mapBoxRef.current?.scrollIntoView();
+        }
+      });
+    }
+  };
 
   const { markers, route, offMap, overlapped } = useMemo(() => {
     if (located.length === 0) {
@@ -281,13 +307,13 @@ export function RouteMap({
             </div>
           )}
           {/* 지도 위에 얹는 컨트롤(자동 안내·조작 버튼)은 지도 영역 안에 둔다 — 아래 안내문과 겹치지 않게 */}
-          <div className="relative">
+          <div className="relative" ref={mapBoxRef}>
           <MapView
             center={center}
             zoom={14}
             markers={markers}
             route={route}
-            height={mapHeight}
+            height={mapHeightNow}
             label={trText('Day {n} 이동 동선 지도', 'Day {n} route map', { n: day })}
             fit="markers"
             fitPaddingTop={fitTopPadding}
@@ -320,7 +346,13 @@ export function RouteMap({
               </span>
               <span className="min-w-0">
                 {trText(MAP_TEXT.fallbackNotice.ko, MAP_TEXT.fallbackNotice.en)}
-                <span className="mt-0.5 block text-[9.5px] font-medium text-ink-soft" data-testid="map-route-fallback-why">
+                {/*
+                  * v23.62 ③ — 이유 줄을 지도 위에서 내렸다. v23.56 ③ 은 "폴백 이유가 없다"는 지적에
+                  * 둘째 줄을 붙였는데, v23.61 평가는 반대로 "지도 위 오버레이가 지도를 가린다"였다.
+                  * 이유는 지우지 않고 지도 아래 '자세히'(map-note-detail)와 aria-label 로 옮긴다 —
+                  * 화면에는 한 줄만 남고, 이유·한계는 한 번 누르면 그 자리에서 읽힌다.
+                  */}
+                <span className="sr-only" data-testid="map-route-fallback-why">
                   {trText(MAP_TEXT.fallbackWhy.ko, MAP_TEXT.fallbackWhy.en)}
                 </span>
               </span>
@@ -336,6 +368,25 @@ export function RouteMap({
           >
             {locked ? <Hand size={11} /> : <Lock size={11} />}
             {locked ? trText('지도 조작', 'Pan map') : trText('이동 잠금', 'Lock map')}
+          </button>
+          {/*
+           * v23.62 ② — 크게 보기. 자리는 이동 잠금 바로 아래(오른쪽 컬럼) — 같은 '지도 조작' 도구끼리
+           * 모아 두어 핀·동선이 지나는 왼쪽·가운데를 가리지 않는다(버튼 32×32).
+           * 다시 누르면 원래 높이로 돌아간다(aria-pressed 로 상태를 말한다).
+           */}
+          <button
+            type="button"
+            onClick={toggleImmersive}
+            aria-pressed={immersive}
+            aria-label={immersive ? trText('지도 원래 크기로', 'Back to normal map size') : trText('지도 크게 보기', 'Expand map')}
+            title={immersive ? trText('지도 원래 크기로', 'Back to normal map size') : trText('지도 크게 보기', 'Expand map')}
+            className={`absolute right-2 z-[500] flex h-8 w-8 items-center justify-center rounded-full shadow-sm ${
+              immersive ? 'bg-white/95 text-brand' : 'bg-white/95 text-ink-soft'
+            }`}
+            style={{ top: 44 }}
+            data-testid="map-immersive"
+          >
+            {immersive ? <Minimize2 size={13} /> : <Maximize2 size={13} />}
           </button>
           </div>
           <MapResizeHandle
@@ -515,6 +566,14 @@ export function RouteMap({
                 {/* 지금 그려진 지도가 기본 지도일 때만 OSM 이라고 적는다(v23.23) — 배지와 같은 사실을 '자세히'에만 둔다. */}
                 {canSwitchMap && !overseas && activeMap === 'basic'
                   ? trText(' · 지도 출처 OpenStreetMap', ' · Map data: OpenStreetMap')
+                  : ''}
+                {/*
+                 * v23.62 ③ — 폴백 이유를 **지도 위 오버레이에서 이 '자세히' 안으로** 내린다.
+                 * 지도 위에는 한 줄 배지만 남기고, 왜 이 지도인지·이 지도에 없는 것은 여기서 말한다
+                 * (v23.56 ③ 의 약속은 지우지 않고 옮길 뿐이다).
+                 */}
+                {activeMap === 'basic' && (overseas || storedChoice !== 'basic')
+                  ? ` ${trText(MAP_TEXT.fallbackWhy.ko, MAP_TEXT.fallbackWhy.en)}`
                   : ''}
               </p>
             )}

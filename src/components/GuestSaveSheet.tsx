@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
-import { AlertTriangle, CloudDownload, Info, LogIn, ShieldCheck, Smartphone, X } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, CloudDownload, Info, LogIn, ShieldCheck, Smartphone, X } from 'lucide-react';
 import { Modal } from './ui/Modal';
 import { useToast } from './ui/Toast';
 import { db, dataMode } from '../services/db';
 import { navigate } from '../lib/router';
 import { useTranslate } from '../lib/i18n';
 import { markGuestNudgeSeen, type GuestNudgeReason } from '../lib/guestNudge';
-import { backupAgeLabel, formatBackupDay, readLastBackupAt } from '../lib/backupMemory';
+import { backupAgeLabel, formatBackupDay, isBackupConfirmed, markBackupConfirmed, readBackupConfirmedAt, readLastBackupAt } from '../lib/backupMemory';
 import { kakaoLoginAvailable, startKakaoLogin } from '../lib/kakaoLogin';
 
 /**
@@ -42,6 +42,27 @@ export function GuestSaveSheet({
   const [linking, setLinking] = useState(false);
   /* 시트를 열 때마다 마지막 백업 시각을 새로 읽는다(시트에서 백업하러 갔다가 돌아올 수 있다). */
   const lastBackupAt = open ? readLastBackupAt() : null;
+  /*
+   * v23.62 ⑤ — 백업 **확인** 상태. 시트에서 '저장했어요'를 누르면 그 자리에서 확인됨으로 바뀌고,
+   * 다음에 열 때도 마지막 백업 이후의 확인이면 그대로 확인됨이다(backupMemory 참고).
+   */
+  const [confirmedAt, setConfirmedAt] = useState<string | null>(null);
+  /* 제미나이 교차검증(2026-12-17) 실결함 ① — 상태 초깃값이 null 이라 기본 인자(저장소 읽기)가
+     쓰이지 않고, 시트를 닫았다 열면 '확인됨'이 사라졌다. 저장소 값을 함께 본다. */
+  const storedConfirmedAt = open ? readBackupConfirmedAt() : null;
+  const effectiveConfirmedAt = confirmedAt ?? storedConfirmedAt;
+  const backupConfirmed = isBackupConfirmed(lastBackupAt, effectiveConfirmedAt);
+  const confirmBackup = () => {
+    markBackupConfirmed();
+    setConfirmedAt(new Date().toISOString());
+    toast.show(
+      tr(
+        '확인했어요. 다음에 앱을 지우거나 기기를 바꿔도 이 파일로 일정을 되살릴 수 있어요.',
+        'Noted. If you change devices or clear the app, this file can restore your plans.',
+      ),
+      'success',
+    );
+  };
 
   /* 시트가 실제로 보이는 순간 '안내를 봤다'로 남긴다 — 자동 유도·직접 열기 모두 같은 키. */
   useEffect(() => {
@@ -175,6 +196,31 @@ export function GuestSaveSheet({
                     )
                   : tr('아직 백업 파일을 받은 적이 없어요', 'No backup file saved yet')}
               </p>
+              {/*
+               * v23.62 ⑤ — 받기만 하고 끝나지 않게 **확인** 한 단계를 둔다(GPT: "백업 알림만 있고 확인이 없다").
+               * 파일은 휴대폰 '다운로드' 폴더에 떨어지는데 그 사실을 모르면 잃어버리고도 백업했다고 믿는다.
+               * '저장했어요'를 누르면 기기에 확인 시각이 남아, 다음에 열 때는 확인된 상태로 보인다(강제 없음).
+               */}
+              {lastBackupAt &&
+                (backupConfirmed ? (
+                  <p className="mt-1 flex items-center gap-1 text-[10.5px] font-bold text-[#0B6B4F]" data-testid="guest-sheet-backup-confirmed">
+                    <CheckCircle2 size={11} />
+                    {tr(
+                      `파일 저장 확인됨 · ${formatBackupDay(effectiveConfirmedAt ?? lastBackupAt)}`,
+                      `File confirmed · ${formatBackupDay(effectiveConfirmedAt ?? lastBackupAt)}`,
+                    )}
+                  </p>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={confirmBackup}
+                    className="mt-1.5 inline-flex min-h-[32px] items-center gap-1 rounded-full bg-white px-2.5 text-[10.5px] font-bold text-[#0B6B4F] ring-1 ring-[#BFE3D2] active:bg-[#F2F8F4]"
+                    data-testid="guest-sheet-backup-confirm"
+                  >
+                    <CheckCircle2 size={11} />
+                    {tr("휴대폰 '다운로드' 폴더에 저장했어요", "I saved it to 'Downloads'")}
+                  </button>
+                ))}
             </div>
           </li>
         </ul>

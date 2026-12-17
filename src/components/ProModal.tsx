@@ -217,8 +217,27 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
        * v23.47 ② 의 밀도 계약은 그대로 둔다 — 옵션 카드 아래에 3행(높이 약 80px)만 더하고,
        * 5행 상세는 계속 접힌 채로 둔다. 가격 축의 3,900원은 '출시 후' 맥락을 줄 안에 함께 적는다(v2344 ④ 계약).
        */}
+      {/*
+       * v23.62 ① — 팀 패스의 **효용을 한 문장으로 가르는 줄**을 경계 카드 **위**에 둔다
+       * (GPT-6 Luna 수익 5.5 세 회차 연속 · Claude: "정산은 무료인데 내보내기만 유료").
+       * v23.59 ① 의 장면 한 줄(`이럴 때 써요 …`)을 카드 **아래에서 이 자리로 옮겨** 문장을
+       * '무료로 충분한 것 / 여행 마지막 날 정산에 필요한 것'의 대비로 다시 썼다 — 같은 장면을
+       * 두 번 말하지 않고, 카드의 첫 줄이 곧 답이 된다. 카드 높이는 그대로(아래 한 줄이 빠지고
+       * 위 한 줄이 들어왔다), 금액은 여기에 쓰지 않는다(3,900원 화면 1회 · v23.43 ④ 계약).
+       */}
       {!pro && (
-        <div className="mt-2 overflow-hidden rounded-xl border border-[#E5E8EB]" data-testid="pro-compare-glance">
+        <p
+          className="mt-2 break-keep rounded-lg bg-[#F7F8FA] px-2.5 py-1.5 text-[10.5px] font-semibold leading-snug text-ink-soft"
+          data-testid="pro-pass-example"
+        >
+          <span className="font-extrabold text-[#12724B]">{tr('무료로 충분한 것', 'Enough for free')}</span>{' '}
+          {tr('계획·공유·기본 지도·N빵 정산.', 'planning, sharing, basic map, splitting.')}{' '}
+          <span className="font-extrabold text-brand-700">{tr('여행 마지막 날 정산에 필요한 것', 'Needed on the last day')}</span>{' '}
+          {tr('총무 혼자 10명 정산을 끝낼 때.', 'when one treasurer settles for ten.')}
+        </p>
+      )}
+      {!pro && (
+        <div className="mt-1.5 overflow-hidden rounded-xl border border-[#E5E8EB]" data-testid="pro-compare-glance">
           {/*
            * v23.58 ① — **무료/유료 경계를 접지 않은 한 카드로 고정**(3자 공통 최다 지적: Claude 4.0).
            *   위: 계속 무료인 네 가지(실시간 위치 공유·일정 공유·기본 지도·N빵 정산) — '왜 돈을 내야 하지'의 답.
@@ -287,25 +306,6 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
             data-testid="pro-free-baseline"
           >
             {tr('지금은 전부 무료 · 정식 출시 후 팀 패스 3,900원', 'Everything is free now · ₩3,900 for Team Pass after launch')}
-          </div>
-          {/*
-           * v23.59 ① — 팀 패스의 **구매 명분**을 한 줄 예시로(GPT·Claude 공통: "정산은 무료인데 내보내기만
-           * 유료" · Claude 4.5 최저 항목). 기능 이름("CSV·PDF·복사")만으로는 여행 마지막 날 총무가
-           * 무엇이 편해지는지 안 보인다 → 실제 장면 한 줄을 경계 카드 맨 아래에 붙인다.
-           * 자리는 금액 기준 줄(지금은 전부 무료 · 출시 후 3,900원) **다음**이다 — 세로 여유가 0에 가까워
-           * 예시를 위에 두면 v23.58 의 '패스에서 열려요' 줄과 금액 줄이 고정 CTA 뒤로 밀렸다(실측).
-           * 금액은 여기에 쓰지 않는다(3,900원 화면 1회 · v23.43 ④ 계약).
-           */}
-          <div className="border-t border-[#F2F4F6] bg-white px-2.5 py-1" data-testid="pro-pass-example">
-            <p className="break-keep text-[10px] leading-snug text-ink-soft">
-              <span className="font-extrabold text-brand-700">{tr('이럴 때 써요', 'When it pays off')}</span>{' '}
-              <span className="font-semibold">
-                {tr(
-                  '여행 마지막 날, 총무 혼자 10명 정산 — 카톡방용 송금 요약표를 한 번에, 비행기에서도 오프라인 팩으로',
-                  'Last day of the trip, one treasurer for ten — transfer summary for the group chat at once, plan on the plane via the offline pack',
-                )}
-              </span>
-            </p>
           </div>
         </div>
       )}

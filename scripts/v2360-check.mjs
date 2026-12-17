@@ -122,7 +122,7 @@ try {
       await p.waitForTimeout(900);
     }
     const pay = await readPaywall(p);
-    /* v23.61 ② 계약 갱신 — 고지(칩+한 줄)가 CTA **아래**로 내려갔다(자동 결제 오해 제거).
+    /* v23.62 ② 계약 갱신 — 고지(칩+한 줄)가 CTA **아래**로 내려갔다(자동 결제 오해 제거).
        칩과 고지는 여전히 한 줄이고, 고정 CTA 띠 안에서 잘리지 않으며, 버튼 바로 아래에 붙어 있다. */
     record(
       `① ${w}px — '베타 · 실결제 없음' 칩이 고지와 한 줄, 버튼 바로 아래에 있고 잘리지 않는다`,
@@ -163,7 +163,7 @@ try {
     record(
       `② ${w}px — 3,900원 화면 1회 · 경계 4+5 · 장면 예시 유지`,
       pay.money === 1 && /실시간 위치 공유/.test(pay.free?.text ?? '') && /N빵 정산/.test(pay.free?.text ?? '') &&
-        /포토북 30장 이후/.test(pay.unlocks?.text ?? '') && /이럴 때 써요/.test(pay.example?.text ?? ''),
+        /포토북 30장 이후/.test(pay.unlocks?.text ?? '') && /무료로 충분한 것/.test(pay.example?.text ?? ''),
       `금액 ${pay.money}곳 · 예시 h=${pay.example?.h}`,
     );
     const close = p.getByRole('button', { name: '닫기', exact: true }).first();

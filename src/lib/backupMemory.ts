@@ -47,3 +47,37 @@ export function backupAgeLabel(iso: string, now: Date = new Date()): string {
   if (days === 1) return '어제';
   return `${days}일 전`;
 }
+
+/*
+ * v23.62 ⑤ — 게스트 백업 **확인** (GPT-6 Luna: "백업을 권하기만 하고, 파일을 실제로 저장했는지
+ * 확인하는 자리가 없다"). 내려받은 파일은 휴대폰 '다운로드' 폴더에 떨어지는데, 그 사실을 모르면
+ * 다음에 잃어버려도 '백업했는데?'가 된다. 그래서 마지막 백업 **뒤에** 사용자가 스스로
+ * '저장했어요'를 누른 때(`moaplan.backup.confirmedAt`)를 따로 기억하고, 시트가 그 상태를 말한다.
+ * 확인은 권유가 아니라 사실 기록이다 — 강제하지 않고, 누르지 않으면 '확인 전'으로 남는다.
+ */
+const CONFIRM_KEY = 'moaplan.backup.confirmedAt';
+
+export function markBackupConfirmed(at: Date = new Date()) {
+  try {
+    localStorage.setItem(CONFIRM_KEY, at.toISOString());
+  } catch {
+    /* 저장소를 못 쓰면 확인도 기억하지 못한다 — 화면은 '확인 전'으로 남는다. */
+  }
+}
+
+export function readBackupConfirmedAt(): string | null {
+  try {
+    const raw = localStorage.getItem(CONFIRM_KEY);
+    if (!raw) return null;
+    const ms = Date.parse(raw);
+    return Number.isNaN(ms) ? null : new Date(ms).toISOString();
+  } catch {
+    return null;
+  }
+}
+
+/** 마지막 백업이 있고, 그 백업 이후에 '저장했어요' 확인을 누른 상태인가. */
+export function isBackupConfirmed(lastBackupAt: string | null, confirmedAt: string | null = readBackupConfirmedAt()): boolean {
+  if (!lastBackupAt || !confirmedAt) return false;
+  return Date.parse(confirmedAt) >= Date.parse(lastBackupAt);
+}
