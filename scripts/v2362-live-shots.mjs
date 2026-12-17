@@ -752,11 +752,14 @@ try {
     Boolean(example) && (example?.h ?? 0) > 0 && /무료로 충분한 것/.test(example?.text ?? '') && /여행 마지막 날 정산에 필요한 것/.test(example?.text ?? '') && /총무/.test(example?.text ?? '') && example?.inDetails === false && (example?.bottom ?? 9999) <= (example?.cardTop ?? 0) + 1,
     example ? `h=${example.h} 줄끝=${example.bottom} < 카드 ${example.cardTop} · ${example.text.slice(0, 70)}` : '없음',
   );
+  /* v23.62 촬영 함정(v23.60 Gemini 오독) 대비 — 페이월 컷은 **시트를 맨 위로 되돌린 뒤** 찍는다.
+     아래로 스크롤한 컷은 헤더가 잘려 '모달이 깨진다'로 오독된다. 고정 CTA 는 sticky 라 맨 위에서도 보인다. */
   await p.evaluate(() => {
-    const dlg = document.querySelector('[role="dialog"] .overflow-y-auto, [role="dialog"]');
-    if (dlg) dlg.scrollTop = dlg.scrollHeight;
+    const dlg = document.querySelector('[role="dialog"]');
+    const sc = dlg?.querySelector('.overflow-y-auto') ?? dlg;
+    if (sc) sc.scrollTop = 0;
   }).catch(() => undefined);
-  await p.waitForTimeout(400);
+  await p.waitForTimeout(500);
   await shot('05b-paywall-example');
   /* v23.62 — 페이월 촬영 함정: 시트를 아래로 스크롤한 상태로 찍으면 **헤더가 잘린 채** 남아
      '모달이 깨진다'는 오독을 만든다(v23.60 Gemini 오독). 경계 카드 컷은 시트를 **맨 위로** 되돌린 뒤 찍는다.
