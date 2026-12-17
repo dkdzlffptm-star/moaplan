@@ -145,7 +145,7 @@ export function PlaceSheet({
    */
   const [broaden, setBroaden] = useState(false);
   /**
-   * v23.54 ① — 0건 화면의 **보조 입력 수단 접기('기타 입력 방식')**.
+   * v23.54 ① — 0건 화면의 **보조 입력 수단 접기('다른 방법으로 추가')**.
    * 0건 화면에 버튼이 6개(지역 필터 끄기·구글맵 검색·지도 앱·지도 링크·직접 입력)나 있어
    * '무엇을 먼저 눌러야 하나'가 안 보인다는 3자 평가(Gemini 1순위)에 따라,
    * 1차 버튼은 '지역 필터 끄고 전체 검색' 하나만 두고 나머지는 이 접기 안으로 넣는다.
@@ -334,7 +334,7 @@ export function PlaceSheet({
   /**
    * v23.54 ① — **0건 화면**: 검색이 끝났는데 추천(`results`)·지도 검색(`remote`) 결과가 모두 없다.
    * 이 상태에서는 '지역 필터 끄고 전체 검색'만 1차 버튼으로 보이고, 구글맵 검색·지도 앱·
-   * 지도 링크·직접 입력은 '기타 입력 방식' 접기 안에 둔다.
+   * 지도 링크·직접 입력은 '다른 방법으로 추가' 접기 안에 둔다.
    */
   const zeroResults =
     query.trim().length >= 2 &&
@@ -928,12 +928,12 @@ export function PlaceSheet({
           </p>
 
           {/* 지도 앱에서 본 장소를 그대로 붙여넣어 추가 — 검색어가 있으면 한 줄로 접어 아래에 둔다
-             v23.54 ① — 0건 화면에서는 '기타 입력 방식' 접기를 열었을 때만 보인다. */}
+             v23.54 ① — 0건 화면에서는 '다른 방법으로 추가' 접기를 열었을 때만 보인다. */}
           {(!zeroResults || moreInputOpen) && (
           <div className={`order-4 ${hasQuery ? 'mt-1.5' : 'mt-2'}`}>
             {zeroResults && moreInputOpen && !linkOpen ? (
               /*
-               * v23.55 ② — 0건 화면 '기타 입력 방식' 안을 **하나의 리스트형 메뉴**로 통일한다.
+               * v23.55 ② — 0건 화면 '다른 방법으로 추가' 안을 **하나의 리스트형 메뉴**로 통일한다.
                * 예전에는 구글맵 링크(테두리 없는 띠) · 지도 링크(반투명 점선 칸) · 내 장소(점선 테두리) ·
                * 지도 앱(작은 칩 줄)이 저마다 다른 모양이라 같은 '보조 수단'으로 읽히지 않았다.
                * 이제 한 카드 안의 같은 모양(아이콘 · 이름 · 꾸리표)인 줄들로 묶고, 지도 앱은 마지막 칸으로 둔다.
@@ -1142,7 +1142,7 @@ export function PlaceSheet({
                     type="button"
                     onClick={() => {
                       /* v23.57 ③ — '기다리지 않기'를 누른 사람이 바로 다음 수를 고를 수 있게
-                         '기타 입력 방식' 메뉴를 그 자리에서 펼쳐 둔다(0건 화면의 보조 입력 4줄). */
+                         '다른 방법으로 추가' 메뉴를 그 자리에서 펼쳐 둔다(0건 화면의 보조 입력 4줄). */
                       setNameWaitSkipped(true);
                       setMoreInputOpen(true);
                     }}
@@ -1253,7 +1253,7 @@ export function PlaceSheet({
                         : remoteSource === 'osm'
                           ? tr('OpenStreetMap 검색 결과', 'From OpenStreetMap')
                           : zeroResults
-                            ? tr("지도 검색 결과가 없어요 · '기타 입력 방식'에서 추가할 수 있어요", 'No map results · add it under “Other ways to add”')
+                            ? tr("지도 검색 결과가 없어요 · '다른 방법으로 추가'에서 고를 수 있어요", 'No map results · pick one under “Add another way”')
                             : tr('지도 검색 결과가 없어요 · 아래에서 직접 입력할 수 있어요', 'No map results · add it manually below')}
                   {/*
                    * v23.52 ③ — 지도 검색 결과(카카오·Photon·OSM)에는 영업시간·평점이 담기지 않는다.
@@ -1359,7 +1359,7 @@ export function PlaceSheet({
                     className="mt-1 flex w-full items-center justify-between gap-1 rounded-xl border border-[#E9EDF2] bg-white px-2.5 py-2 text-[11.5px] font-bold text-ink-soft active:bg-[#F7F8FA]"
                     data-testid="place-more-input-toggle"
                   >
-                    <span>{tr('기타 입력 방식', 'Other ways to add')}</span>
+                    <span>{tr('다른 방법으로 추가', 'Add another way')}</span>
                     <span className="text-[10px] font-semibold text-ink-faint">
                       {moreInputOpen ? tr('접기', 'Hide') : tr('펼치기', 'Show')}
                     </span>

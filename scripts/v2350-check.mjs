@@ -152,9 +152,18 @@ try {
   await p.getByRole('button', { name: /오사카 2박 3일/ }).first().click().catch(() => undefined);
   await p.getByText('Day 1').first().waitFor({ timeout: 15000 }).catch(() => undefined);
   await p.waitForTimeout(1200);
+  /* v23.58 ② 계약 갱신 — 하단 설명문은 한 줄 + '자세히'. 한계 고지는 '자세히'를 눌렀을 때
+     같은 카드 안에서 보이는지로 확인한다(툴팁만 있는 상태가 아니다). */
+  if (await p.getByTestId('map-note-more').count()) {
+    await p.getByTestId('map-note-more').click().catch(() => undefined);
+    await p.waitForTimeout(400);
+  }
   const gap = await p.evaluate(() => {
     const a = document.querySelector('[data-testid="route-go"]');
-    const note = [...document.querySelectorAll('p')].map((el) => el.textContent ?? '').find((t) => t.includes('번호 핀을 누르면')) ?? '';
+    const note = [
+      [...document.querySelectorAll('p')].map((el) => el.textContent ?? '').find((t) => t.includes('번호 핀을 누르면')) ?? '',
+      document.querySelector('[data-testid="map-note-detail"]')?.textContent ?? '',
+    ].join(' ');
     const seg = document.querySelector('[data-testid="route-map-seg"]');
     return {
       title: a?.getAttribute('title') ?? '',
@@ -169,7 +178,7 @@ try {
   });
   console.log('gap:', JSON.stringify(gap));
   record('③ 구간 칩 툴팁 — 실제와 다를 수 있어요', /실제와 다를 수 있어요/.test(gap.title) && /도보 시속 4km/.test(gap.title), gap.title || '칩 없음');
-  record('③-1 지도 안내 줄(보이는 자리)에 한계 고지', /실제와 다를 수 있어요/.test(gap.note), gap.note ? `${gap.note.slice(0, 60)}…` : '지도 안내 없음');
+  record("③-1 지도 안내 줄('자세히' 포함)에 한계 고지", /실제와 다를 수 있어요/.test(gap.note), gap.note ? `${gap.note.slice(0, 60)}…` : '지도 안내 없음');
   record('③-2 지도 구간 칩 툴팁도 같은 말', gap.segTitle === '' || /실제와 다를 수 있음/.test(gap.segTitle), gap.segTitle || '구간 목록 없음');
   record('③-3 지도 안내 줄이 390px에서 넘치지 않는다', gap.overflow <= 1 && gap.noteH < 120, `overflow=${gap.overflow}px · 높이 ${gap.noteH}px`);
   await shot(p, '04-gap-notice');

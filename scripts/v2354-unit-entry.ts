@@ -2,7 +2,7 @@
  * v23.55 단위 검증 — 0건 화면 버튼 정리 · 게스트 일정 가져오기 진입점 · 상단 밀도 3차
  *   ① 버전·서비스워커 일치(package.json 대조)
  *   ② PlaceSheet — 0건 화면(zeroResults)에서 '지역 필터 끄고 전체 검색'만 1차 버튼
- *      + 구글맵 검색·지도 앱·지도 링크·직접 입력은 '기타 입력 방식' 접기(aria-expanded) 안으로
+ *      + 구글맵 검색·지도 앱·지도 링크·직접 입력은 '다른 방법으로 추가' 접기(aria-expanded) 안으로
  *   ③ PlaceSheet — 접기 초기화 경로(다른 검색어를 치면·시트를 닫으면) · 결과가 있을 때는 그대로
  *   ④ guestImport — 게스트 uid 기억 · 다른 계정 로그인일 때만 안내(같은 계정 Google 연결은 안내 안 함) · 한 번만
  *   ⑤ HomeScreen — 로그인 직후 '게스트 일정 가져오기' 카드 + 백업 파일 복원으로 연결(마이 › 고급 펼침 + 복원 줄 포커스)
@@ -49,21 +49,23 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
   /* v23.56 계약 갱신 — 버전 리터럴 */
-  ok(/^v23\.57$/.test(BUILD_TAG), BUILD_TAG);
+  /* v23.58 계약 갱신 — 버전 리터럴 */
+  ok(/^v23\.58$/.test(BUILD_TAG), BUILD_TAG);
   return APP_VERSION_LABEL;
 });
 
 /* ② */
-check("② PlaceSheet — 0건 화면은 '지역 필터 끄고 전체 검색' 1차 버튼 + '기타 입력 방식' 접기", () => {
+check("② PlaceSheet — 0건 화면은 '지역 필터 끄고 전체 검색' 1차 버튼 + '다른 방법으로 추가' 접기", () => {
   const ps = code('src/components/plan/PlaceSheet.tsx');
   ok(
     /const zeroResults =\s*query\.trim\(\)\.length >= 2 &&\s*results\.length === 0 &&\s*remote\.length === 0 &&\s*\(partialDone \|\| !searching\);/.test(ps),
     'zeroResults(0건 화면) 정의가 없다',
   );
-  ok(/const \[moreInputOpen, setMoreInputOpen\] = useState\(false\);/.test(ps), "접기 상태('기타 입력 방식')가 없다");
+  ok(/const \[moreInputOpen, setMoreInputOpen\] = useState\(false\);/.test(ps), "접기 상태('다른 방법으로 추가')가 없다");
   ok(/data-testid="place-more-input-toggle"/.test(ps), '접기 토글 testid 가 없다');
   ok(/aria-expanded=\{moreInputOpen\}/.test(ps), '접기 토글 aria-expanded 가 없다');
-  ok(/tr\('기타 입력 방식', 'Other ways to add'\)/.test(ps), "'기타 입력 방식' 라벨이 없다");
+  /* v23.58 ③ 계약 갱신 — 기술적인 '다른 방법으로 추가' → 행동어 '다른 방법으로 추가'(이름 변환 카드와 같은 낱말). */
+  ok(/tr\('다른 방법으로 추가', 'Add another way'\)/.test(ps), "'다른 방법으로 추가' 라벨이 없다");
   /* 보조 입력 수단 3종은 0건 화면에서 접힘 상태(기본)에 렌더되지 않는다. */
   ok(/\{\(!zeroResults \|\| moreInputOpen\) && \(\s*<div className=\{`order-4/.test(ps.replace(/\n/g, '\n')), '지도 링크·직접 입력 묶음이 0건 화면에서 열림 조건을 따르지 않는다');
   ok(/\{query\.trim\(\)\.length > 0 && \(!zeroResults \|\| moreInputOpen\) && \(\s*<div className="order-5">/.test(ps.replace(/[ \t]+/g, ' ')) || /query\.trim\(\)\.length > 0 && \(!zeroResults \|\| moreInputOpen\)/.test(ps), '지도 앱 열기(MapOpenRow)가 0건 화면에서 열림 조건을 따르지 않는다');

@@ -124,9 +124,18 @@ try {
   await p.getByText('Day 1').first().waitFor({ timeout: 15000 }).catch(() => undefined);
   await p.waitForTimeout(1200);
 
+  /* v23.58 ② 계약 갱신 — 하단 설명문은 한 줄 + '자세히'로 접혔다. 한계 고지는 '자세히' 한 번으로
+     같은 자리에서 읽히는지로 확인한다(툴팁 아님 · 화면 안). */
+  if (await p.getByTestId('map-note-more').count()) {
+    await p.getByTestId('map-note-more').click().catch(() => undefined);
+    await p.waitForTimeout(400);
+  }
   const gapInfo = await p.evaluate(() => {
     const a = document.querySelector('[data-testid="route-go"]');
-    const mapNote = [...document.querySelectorAll('p')].map((el) => el.textContent ?? '').find((t) => t.includes('번호 핀을 누르면'));
+    const mapNote = [
+      [...document.querySelectorAll('p')].map((el) => el.textContent ?? '').find((t) => t.includes('번호 핀을 누르면')) ?? '',
+      document.querySelector('[data-testid="map-note-detail"]')?.textContent ?? '',
+    ].join(' ');
     const seg = document.querySelector('[data-testid="route-map-seg"]');
     return {
       hasGap: Boolean(a),
@@ -142,7 +151,7 @@ try {
     gapInfo.title || '구간 칩 없음',
   );
   record(
-    '④-1 지도 안내 줄에 같은 근거',
+    "④-1 지도 안내 줄('자세히' 포함)에 같은 근거",
     /직선거리와 도보 시속 4km/.test(gapInfo.mapNote),
     gapInfo.mapNote || '지도 안내 없음',
   );

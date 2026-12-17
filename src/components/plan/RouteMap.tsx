@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ChevronDown, ChevronUp, CornerUpRight, Hand, Lock, Map as MapIcon, Plus } from 'lucide-react';
+import { ChevronDown, ChevronUp, CornerUpRight, Hand, Info, Lock, Map as MapIcon, Plus } from 'lucide-react';
 import type { Plan, PlanItem } from '../../types';
 import { dayDistanceKm, haversineKm, realCoordsOf, routeGapLabel } from '../../lib/geo';
 import { destinationCenter } from '../../data/destinations';
@@ -86,6 +86,9 @@ export function RouteMap({
    */
   const [badgeDetail, setBadgeDetail] = useState<BadgeKey | null>(null);
   const toggleBadge = (key: BadgeKey) => setBadgeDetail((prev) => (prev === key ? null : key));
+  /* v23.58 ② — 지도 카드 하단의 긴 회색 설명문(4줄)을 **한 줄 + '자세히'** 로 접는다
+     (Gemini 2순위: 기본 화면의 텍스트 부담). 배지 근거 계약(v23.52 ①·v23.53 ②)은 그대로다. */
+  const [noteDetail, setNoteDetail] = useState(false);
   /**
    * 지도 출처 근거는 **지금 그려진 지도**를 말해야 한다 — 구글맵을 보면서 'OpenStreetMap'이라고 적으면
    * v23.23 에서 한 번 고쳤던 잘못 읽기(배지 쪽)를 상세 문장에서 되풀이하는 셈이다.
@@ -287,7 +290,7 @@ export function RouteMap({
           )}
           {canSwitchMap && !overseas && activeMap === 'basic' && storedChoice !== 'basic' && (
             <div
-              className="pointer-events-none absolute bottom-2 left-2 z-[500] max-w-[70%] rounded-lg bg-white/95 px-2 py-1 text-[9.5px] font-semibold leading-snug text-ink-soft shadow-sm"
+              className="pointer-events-none absolute bottom-2 left-2 z-[500] flex max-w-[86%] items-start gap-1 rounded-lg border border-[#DCE9FF] bg-white/97 px-2 py-1.5 text-[10.5px] font-bold leading-snug text-ink shadow-md"
               data-testid="map-route-fallback-notice"
               /* v23.37: 하단 안내에서 폴백 문구를 뺐으므로, 이 배지가 보조기기에는 상태로 읽히게 한다. */
               role="status"
@@ -296,12 +299,17 @@ export function RouteMap({
                 'Showing the basic map. Pins and routes stay as they are; directions open in Google Maps.',
               )}
             >
-              {/* v23.33: 폴백을 장애처럼 읽히게 하던 문구를 긍정 톤으로 — 지도 위에는 이 배지 하나만 띄운다(하단 안내와 중복 금지).
-                  v23.35: 세 지도 화면이 같은 문장을 쓰도록 `lib/mapCopy` 로 옮겼다.
-                  v23.56 ③: 왜 기본 지도인지·이 지도에 없는 것이 무엇인지를 둘째 줄로 한 줄 더 적는다. */}
-              {trText(MAP_TEXT.fallbackNotice.ko, MAP_TEXT.fallbackNotice.en)}
-              <span className="mt-0.5 block text-[9px] font-medium text-ink-faint" data-testid="map-route-fallback-why">
-                {trText(MAP_TEXT.fallbackWhy.ko, MAP_TEXT.fallbackWhy.en)}
+              {/* v23.58 ④ — 폴백 고지 시인성(Claude: "폴백 고지가 눈에 띄지 않음").
+                  글자 9.5→10.5px·굵기를 올리고, 아이콘 박스·테두리·그림자로 지도 위에서 분명히 보이게 한다.
+                  문구는 v23.33 톤 · v23.56 ③ 두 줄 계약 그대로다. */}
+              <span className="mt-[1px] flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#EEF5FF] text-brand" aria-hidden="true">
+                <Info size={11} />
+              </span>
+              <span className="min-w-0">
+                {trText(MAP_TEXT.fallbackNotice.ko, MAP_TEXT.fallbackNotice.en)}
+                <span className="mt-0.5 block text-[9.5px] font-medium text-ink-soft" data-testid="map-route-fallback-why">
+                  {trText(MAP_TEXT.fallbackWhy.ko, MAP_TEXT.fallbackWhy.en)}
+                </span>
               </span>
             </div>
           )}
@@ -423,24 +431,47 @@ export function RouteMap({
              * `map-note` 에는 '배지를 누르면 근거'가 그대로 있다).
              */}
             {!badgeDetail && (
-            <p className="text-[10px] leading-snug text-ink-faint" data-testid="map-note-default">
-              {/* v23.50 ② — 3자 평가(Gemini·Claude)가 "추정이라고 적혀 있지만 실제와 얼마나 다른지 모르겠다"고 했다.
-                  툴팁은 폰에서 보이지 않으므로, **화면에 보이는 이 줄**에서 바로 말한다.
-                  v23.49 의 '직선거리와 도보 시속 4km로 어림한 값' 문구는 그대로 두고 뒤에 한 마디만 붙인다. */}
-              {trText(
-                '번호 핀을 누르면 장소 정보 · 📝는 메모 핀 · 배지를 누르면 근거 · 거리·도보 시간은 직선거리와 도보 시속 4km로 어림한 값이라 실제와 다를 수 있어요',
-                'Tap a pin for details · 📝 memo pin · tap a badge for its basis · distances and walk times are estimates from straight-line distance at 4 km/h, so they can differ from the real route',
-              )}
-              {/* 지금 그려진 지도가 기본 지도일 때만 OSM 이라고 적는다 —
-                  카카오맵을 보면서 '기본 지도 OpenStreetMap' 이라고 적히면 잘못 읽힌다(v23.23). */}
-              {/* v23.37: 폴백 배지가 '기본 지도로 보는 중'을 이미 말한다 — 하단은 출처만 적는다. */}
-              {canSwitchMap && !overseas && activeMap === 'basic'
-                ? trText(' · 지도 출처 OpenStreetMap', ' · Map data: OpenStreetMap')
-                : ''}
-              {/* v23.35: 해외 기본 지도에서 '핀 위치 기준으로 그려요'는 핀을 좌표로 찍는다는 개발 설명처럼 읽혔다.
-                  사용자가 알아야 하는 것은 '지금 지도에서도 핀·동선이 그대로 보인다'는 사실이다. */}
-              {/* 해외는 지도 위 배지(MapAutoNotice)가 어떤 지도인지 말한다 — 하단에서 되풀이하지 않는다(v23.37). */}
-            </p>
+            <div className="flex items-start gap-1" data-testid="map-note-default">
+              <p className="min-w-0 flex-1 text-[10px] leading-snug text-ink-faint" data-testid="map-note-default-line">
+                {/* v23.58 ② — 기본 화면에는 **한 줄**만: 핀·배지의 쓰임과 '어림값'이라는 사실.
+                    4km 기준·메모 핀 같은 세부는 '자세히'를 눌렀을 때 그 자리에서 편쳐 보여 준다(밀도). */}
+                {trText(
+                  '번호 핀을 누르면 장소 정보 · 배지를 누르면 근거 · 거리·도보는 어림값',
+                  'Tap a pin for details · tap a badge for its basis · distances are estimates',
+                )}
+                {/* v23.58 ② — 지도 출처는 위 배지('지도 · OpenStreetMap')가 이미 말한다.
+                    하단 한 줄은 한 줄로 유지하고, 출처·4km 기준은 '자세히' 안에 함께 둔다. */}
+              </p>
+              <button
+                type="button"
+                aria-expanded={noteDetail}
+                aria-controls="map-note-detail"
+                onClick={() => setNoteDetail((v) => !v)}
+                data-testid="map-note-more"
+                className="relative -my-1 flex min-h-[26px] shrink-0 items-center gap-0.5 rounded-full px-1.5 text-[9.5px] font-bold text-ink-soft after:absolute after:-bottom-[6px] after:-top-[6px] after:left-0 after:right-0 after:content-[''] active:bg-[#F2F4F6]"
+              >
+                <Info size={10} />
+                {noteDetail ? trText('접기', 'Less') : trText('자세히', 'More')}
+              </button>
+            </div>
+            )}
+            {!badgeDetail && noteDetail && (
+              <p
+                id="map-note-detail"
+                className="mt-1 rounded-lg bg-[#F7F8FA] px-2 py-1 text-[10px] leading-snug text-ink-soft"
+                data-testid="map-note-detail"
+                role="note"
+              >
+                {/* v23.50 ② 문구(4km 기준)는 접었을 뿐 지우지 않는다 — '자세히' 안에 그대로 있다. */}
+                {trText(
+                  '📝는 메모 핀 · 번호 핀을 누르면 장소 정보가 열려요 · 거리·도보 시간은 직선거리와 도보 시속 4km로 어림한 값이라 실제와 다를 수 있어요',
+                  '📝 marks a memo pin · tap a numbered pin for details · distances and walk times are estimates from straight-line distance at 4 km/h, so they can differ from the real route',
+                )}
+                {/* 지금 그려진 지도가 기본 지도일 때만 OSM 이라고 적는다(v23.23) — 배지와 같은 사실을 '자세히'에만 둔다. */}
+                {canSwitchMap && !overseas && activeMap === 'basic'
+                  ? trText(' · 지도 출처 OpenStreetMap', ' · Map data: OpenStreetMap')
+                  : ''}
+              </p>
             )}
             {missingCount > 0 && (
               <p className="mt-0.5 text-[9.5px] leading-snug text-ink-faint">

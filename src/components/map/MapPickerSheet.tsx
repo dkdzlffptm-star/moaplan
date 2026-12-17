@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { BookmarkPlus, Check, ChevronDown, ChevronUp, Loader2, MapPin, Plus, Search, Sparkles, X } from 'lucide-react';
+import { BookmarkPlus, Check, ChevronDown, ChevronUp, Info, Loader2, MapPin, Plus, Search, Sparkles, X } from 'lucide-react';
 import { Sheet } from '../ui/Sheet';
 import { useToast } from '../ui/Toast';
 import { MapView } from './MapView';
@@ -923,15 +923,20 @@ export function MapPickerSheet({
           )}
           {!overseas && activeMap === 'basic' && mapChoice !== 'basic' && (
             <div
-              className="pointer-events-none absolute bottom-2 left-2 z-[500] max-w-[70%] rounded-lg bg-white/95 px-2 py-1 text-[9.5px] font-semibold leading-snug text-ink-soft shadow-sm"
+              className="pointer-events-none absolute bottom-2 left-2 z-[500] flex max-w-[86%] items-start gap-1 rounded-lg border border-[#DCE9FF] bg-white/97 px-2 py-1.5 text-[10.5px] font-bold leading-snug text-ink shadow-md"
               data-testid="map-picker-fallback-notice"
+              role="status"
+              aria-label={tr(MAP_TEXT.fallbackAria.ko, MAP_TEXT.fallbackAria.en)}
             >
-              {/* v23.33: 폴백을 '장애'로 읽히게 하던 문구를 "지금 이 지도로도 충분하다" 톤으로 — 지도는 핀·동선을 그대로 보여 준다.
-                  v23.35: 문장은 `lib/mapCopy` 한 곳에 있다(RouteMap·PlaceFullMap 과 같은 말).
-                  v23.56 ③: 왜 기본 지도인지·이 지도에 없는 것이 무엇인지를 둘째 줄로 한 줄 더 적는다. */}
-              {tr(MAP_TEXT.fallbackNotice.ko, MAP_TEXT.fallbackNotice.en)}
-              <span className="mt-0.5 block text-[9px] font-medium text-ink-faint" data-testid="map-picker-fallback-why">
-                {tr(MAP_TEXT.fallbackWhy.ko, MAP_TEXT.fallbackWhy.en)}
+              {/* v23.58 ④ — RouteMap 과 같은 배지 모양(아이콘·테두리·10.5px)으로 두 화면의 시인성을 맞춘다. */}
+              <span className="mt-[1px] flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#EEF5FF] text-brand" aria-hidden="true">
+                <Info size={11} />
+              </span>
+              <span className="min-w-0">
+                {tr(MAP_TEXT.fallbackNotice.ko, MAP_TEXT.fallbackNotice.en)}
+                <span className="mt-0.5 block text-[9.5px] font-medium text-ink-soft" data-testid="map-picker-fallback-why">
+                  {tr(MAP_TEXT.fallbackWhy.ko, MAP_TEXT.fallbackWhy.en)}
+                </span>
               </span>
             </div>
           )}

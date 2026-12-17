@@ -93,10 +93,15 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
            * 소개 문단을 한 줄 줄여(4→3줄) 그만큼 위 공간을 돌려준다 — 문장의 두 축('링크 하나로 …
            * 일행과 함께')은 그대로 두고, 무료 기능 나열만 '기본 기능'으로 묶었다.
            */}
+          {/*
+           * v23.58 ① — 소개 문단은 '무엇을 하는 앱인지'만 말한다. '계속 무료인 기능'의 목록은
+           * 아래 경계 카드(pro-free-forever)가 한 줄로 갖고 있으므로 여기서 두 번 말하지 않는다
+           * (3자 공통 지적: "무료/유료 경계가 문단·카드·접힌 표로 흩어져 있어 한 화면에서 안 읽힌다").
+           */}
           <p className="mt-1.5 text-[12.5px] leading-relaxed text-ink-soft" data-testid="pro-positioning">
             {tr(
-              '링크 하나로 일행과 함께 짜는 일정이에요 — 일정·공동편집·지도·N빵 같은 기본 기능은 계속 무료, 팀 패스는 AI·영수증 한도를 없애고 리포트·오프라인 팩을 더해요.',
-              'One link, one shared plan for your crew — plans, co-editing, maps and splitting stay free; Team Pass lifts the AI and receipt caps and adds reports and the offline pack.',
+              '링크 하나로 일행과 함께 짜는 일정이에요 — 팀 패스는 AI·영수증 한도를 없애고 리포트·오프라인 팩을 더해요.',
+              'One link, one shared plan for your crew — Team Pass lifts the AI and receipt caps and adds reports and the offline pack.',
             )}
           </p>
         </div>
@@ -121,8 +126,8 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
         {/* v23.46 ① — '베타에서는 지금 쓰는 기기에서 세요'라는 기준 문장은 그대로 남긴다(v23.31 계약). */}
         <p className="text-[10.5px] leading-relaxed text-ink-soft" data-testid="pro-free-basis">
           {tr(
-            '계속 무료인 기능은 뺐어요 — 무료 한도는 AI 계정당 2회 · 영수증 일정당 3장, 베타에서는 지금 쓰는 기기에서 세요.',
-            'Only what Team Pass changes is listed — free caps: 2 AI courses per account, 3 receipt scans per plan, counted on this device in the beta.',
+            '무료 한도는 AI 계정당 2회 · 영수증 일정당 3장, 베타에서는 지금 쓰는 기기에서 세요.',
+            'Free caps: 2 AI courses per account, 3 receipt scans per plan, counted on this device in the beta.',
           )}
         </p>
       </div>
@@ -214,6 +219,21 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
        */}
       {!pro && (
         <div className="mt-2 overflow-hidden rounded-xl border border-[#E5E8EB]" data-testid="pro-compare-glance">
+          {/*
+           * v23.58 ① — **무료/유료 경계를 접지 않은 한 카드로 고정**(3자 공통 최다 지적: Claude 4.0).
+           *   위: 계속 무료인 네 가지(실시간 위치 공유·일정 공유·기본 지도·N빵 정산) — '왜 돈을 내야 하지'의 답.
+           *   아래: 팀 패스에서 열리는 다섯 경계(AI 2회 이후·영수증 3장 이후·정산 CSV·PDF·복사·
+           *         오프라인 팩 저장·열람·포토북 30장 이후) — '무엇이 잠기는지'의 답.
+           * 3행 표·기준 줄(3,900원 1회)·접힌 5행 상세는 그대로 둔다(v23.56 ④·v23.43 ④·v23.47 ② 계약).
+           */}
+          <div className="border-b border-[#EEF1F5] bg-white px-2.5 py-1.5" data-testid="pro-free-forever">
+            <p className="flex flex-wrap items-center gap-x-1 text-[10px] leading-snug">
+              <span className="font-extrabold text-[#12724B]">{tr('계속 무료', 'Always free')}</span>
+              <span className="font-semibold text-ink-soft">
+                {tr('실시간 위치 공유 · 일정 공유 · 기본 지도 · N빵 정산', 'Live location · sharing plans · basic map · splitting')}
+              </span>
+            </p>
+          </div>
           <div className="grid grid-cols-[1.15fr_0.7fr_1.15fr] items-center bg-[#F7F8FA] px-2.5 py-1.5 text-[10px] font-bold text-ink-soft">
             <span>{tr('한눈에', 'At a glance')}</span>
             <span className="text-center">{tr('무료', 'Free')}</span>
@@ -250,6 +270,17 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
               <span className="text-center font-semibold leading-snug text-brand-700">{tr(row.pass.ko, row.pass.en)}</span>
             </div>
           ))}
+          <div className="border-t border-[#F2F4F6] bg-[#FBFCFD] px-2.5 py-1.5" data-testid="pro-pass-unlocks">
+            <p className="flex flex-wrap items-center gap-x-1 text-[10px] leading-snug">
+              <span className="font-extrabold text-brand-700">{tr('패스에서 열려요', 'Unlocked by the pass')}</span>
+              <span className="font-semibold text-ink-soft">
+                {tr(
+                  'AI 10초 코스 2회 이후 · 영수증 AI 스캔 3장 이후 · 정산 CSV·PDF·복사 · 오프라인 팩 저장·열람 · 포토북 30장 이후',
+                  'AI course past 2 · receipt scans past 3 · settlement CSV/PDF/copy · offline pack save & view · photo book past 30',
+                )}
+              </span>
+            </p>
+          </div>
           {/* 가격의 시간 기준(지금/출시 후)은 접힌 채로도 보이는 한 줄로 남긴다(v23.44 ② 계약). */}
           <div
             className="border-t border-[#FDE8C8] bg-[#FFFBF2] px-2.5 py-1 text-center text-[10.5px] font-extrabold text-[#8A5A08]"

@@ -1,7 +1,7 @@
 /**
  * v23.46 화면 검증 (데모, 390×844)
  *   ① 페이월 — 옵션 카드 힌트("지금은 이 기기 1대 · 출시 후 일행 10명까지")가 고정 CTA 에 가리지 않는다(겹침 0)
- *      + 소개 문단 3줄 · 무료 한도 1문단 · 비교표 5행(포토북) · 기준 줄 유지
+ *      + 소개 문단 2~3줄(v23.58 ①: 무료 목록은 경계 카드로 이동) · 무료 한도 1문단 · 비교표 5행(포토북) · 기준 줄 유지
  *   ② 정산 탭 — 타임라인을 내려 본 뒤 탭을 바꿔도 본문이 맨 위(상단 '지출 현황' 카드가 잘리지 않는다)
  *   ③ 지도 — 스위처 pill 과 1번 핀이 겹치지 않고, 핀 간격이 26px 이상
  *   ④ 마이 — 데모 안내가 한 줄, 버전 0.8.46 (v23.46)
@@ -116,7 +116,8 @@ try {
   const overlap = pay?.hint && pay?.ctaBar ? Math.max(0, pay.hint.bottom - pay.ctaBar.top) : null;
   record('① 옵션 카드 힌트가 고정 CTA에 가리지 않는다', overlap === 0, `힌트 아래 ${pay?.hint?.bottom} · CTA 위 ${pay?.ctaBar?.top} · 겹침 ${overlap}px`);
   record('① 힌트 문구는 그대로(기기 1대 · 10명)', /지금은 이 기기 1대 · 출시 후 일행 10명까지/.test(pay?.hintText ?? ''), pay?.hintText ?? '없음');
-  record('① 소개 문단 3줄', pay?.positioningLines === 3, `${pay?.positioningLines}줄`);
+  /* v23.58 ① 계약 갱신 — '계속 무료' 목록을 경계 카드로 옮겨 소개 문단이 2줄로 줄었다(3줄 이하 유지). */
+  record('① 소개 문단 2~3줄', (pay?.positioningLines ?? 0) >= 2 && (pay?.positioningLines ?? 0) <= 3, `${pay?.positioningLines}줄`);
   record('① 소개 문단 두 축 유지', /링크 하나로/.test(pay?.positioningText ?? '') && /일행과 함께/.test(pay?.positioningText ?? ''), pay?.positioningText?.slice(0, 60) ?? '없음');
   record('① 무료 한도는 한 문단(2줄)', pay?.basisParas === 1 && pay?.basisLines === 2, `문단 ${pay?.basisParas} · ${pay?.basisLines}줄`);
   record('① 비교표 5행(머리 포함 6) 유지', pay?.rows === 6, `${pay?.rows}행`);
