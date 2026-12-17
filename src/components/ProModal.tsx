@@ -385,23 +385,6 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
       {/* CTA는 스크롤과 무관하게 항상 보이도록 모달 하단에 고정한다. */}
       <div className="sticky -bottom-5 -mx-5 mt-3 border-t border-[#EEF1F5] bg-white px-5 pb-6 pt-3">
         {!pro && (
-          /* v23.37: 결제 조건 한 줄을 CTA 바로 위로 옮겼다 — 본문 아래에 두니 88dvh 시트에서
-             고정 CTA 가 이 줄을 잘라 '결제가 있는 것처럼' 보였다. 배지·버튼과 같은 말이라 한 줄로 줄인다. */
-          <div className="mb-2 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1">
-            <span
-              className="shrink-0 rounded-full bg-[#FBE7B5] px-1.5 py-[1px] text-[9px] font-extrabold tracking-wide text-[#7A5A12]"
-              data-testid="pro-cta-beta-chip"
-            >
-              {tr('베타 · 실결제 없음', 'Beta · no real payment')}
-            </span>
-            <p className="text-center text-[10px] font-semibold leading-relaxed text-[#7A5A12]" data-testid="pro-beta-note">
-              {/* v23.60 ④ — 칩과 한 줄에 서도록 문장을 '결제 없이 … 갱신·해지 없음'으로 줄인다
-                  (390·360 실측 한 줄, v2343 단위 계약 갱신: '자동 갱신도 해지도 없어요' → '갱신·해지 없음'). */}
-              {tr('결제 없이 30일이 켜져요 · 갱신·해지 없음', '30 days on with no payment · no renew or cancel')}
-            </p>
-          </div>
-        )}
-        {!pro && (
           <button
             type="button"
             className="btn-primary"
@@ -422,8 +405,29 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
             data-testid="pro-trial-start"
           >
             <Sparkles size={17} />{' '}
-            {tr('베타 무료 체험 30일 켜기', 'Start free 30-day beta trial')}
+            {/* v23.61 ② — '체험 30일 켜기' 라는 라벨과 바로 아래 '출시 후 3,900원' 이 한 화면에 있어
+                "체험 뒤 자동 결제되나"로 읽혔다(Claude 2순위). 라벨을 '베타 기간 무료로 써 보기'로 바꿔
+                지금 하는 일(무료로 켜기)만 말하고, 결제 여부는 버튼 아래 한 줄이 맡는다. */}
+            {tr('베타 기간 무료로 써 보기', 'Try it free during beta')}
           </button>
+        )}
+        {!pro && (
+          /* v23.61 ② — 결제 오해 제거용 한 줄. 예전에는 이 줄이 버튼 **위**에 있었고 문장이
+             '결제 없이 30일이 켜져요 · 갱신·해지 없음' 이었다. 버튼 아래로 내리고 "지금은 결제 없음,
+             정식 요금은 출시 때 따로"를 한 문장으로 합쳐 자동 결제로 읽히지 않게 한다.
+             무료·금액 1회 계약(v2344 ④)은 그대로 — 금액은 위 기준 줄 한 곳에만 있다.
+             베타 칩은 고지 문장과 분리된 요소로 남긴다(v2340 계약: 고지 문장 안에 '베타' 금지). */
+          <div className="mt-1.5 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1" data-testid="pro-cta-note-row">
+            <span
+              className="shrink-0 rounded-full bg-[#FBE7B5] px-1.5 py-[1px] text-[9px] font-extrabold tracking-wide text-[#7A5A12]"
+              data-testid="pro-cta-beta-chip"
+            >
+              {tr('베타 · 실결제 없음', 'Beta · no real payment')}
+            </span>
+            <p className="text-center text-[10px] font-semibold leading-relaxed text-[#7A5A12]" data-testid="pro-beta-note">
+              {tr('지금 결제 없음 · 정식 요금은 출시 때 따로 안내', 'No payment now · pricing is announced at launch')}
+            </p>
+          </div>
         )}
         <div className="mt-2 flex items-center justify-center gap-2">
           <button

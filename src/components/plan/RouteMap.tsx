@@ -125,7 +125,13 @@ export function RouteMap({
   const totalKm = useMemo(() => dayDistanceKm(plan, items), [plan, items]);
   const [locked, setLocked] = useState(true);
   /** 손가락·마우스로 조절한 지도 높이 — 기기에 저장돼 다음에도 그대로다. */
-  const [mapHeight, setMapHeight, resetMapHeight] = useMapHeight('moaplan.mapHeight.route', 226);
+  /**
+   * v23.61 ⑤ — 기본 높이 226→248. 일정 화면에서 상단 메타·일정 카드 아래에 끼어 지도가
+   * 실제로 만질 수 있는 높이가 좁다는 지적(Gemini 3순위). 지도는 타임라인 **아래**에 있어
+   * 높이를 늘려도 위 내용이 밀리지 않고, 핀·동선을 볼 수 있는 면적만 22px(약 10%) 넓어진다.
+   * 손가락 6px 오차·조절 핸들·저장값("moaplan.mapHeight.route") 계약은 그대로.
+   */
+  const [mapHeight, setMapHeight, resetMapHeight] = useMapHeight('moaplan.mapHeight.route', 248);
 
   const { markers, route, offMap, overlapped } = useMemo(() => {
     if (located.length === 0) {
@@ -390,7 +396,12 @@ export function RouteMap({
                 )}
                 data-testid="map-badges-more"
               >
-                {badgesMore ? trText('접기', 'Less') : trText('기준 +2', '+2 basis')}
+                {/*
+                 * v23.61 ① — '기준 +2' 가 무엇을 두 개 더한다는 건지 읽히지 않는다(Claude 1순위).
+                 * 배지가 '무엇을 근거로 그렸는지'를 말하는 자리이므로, 열기 전에는 **근거 더 보기**,
+                 * 연 뒤에는 **접기**로 같은 자리에서 상태를 말한다(v23.59 2+2 밀도 계약은 그대로 —
+                 * 기본 2개 + 접힌 2개). */}
+                {badgesMore ? trText('접기', 'Less') : trText('근거 더 보기', 'More basis')}
               </button>
               {badgesMore && (
                 <span id="map-badges-more" className="flex w-full flex-wrap items-center gap-x-1 gap-y-3 pt-1.5">

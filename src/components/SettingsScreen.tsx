@@ -832,12 +832,25 @@ export function SettingsScreen({
               <MenuRow
                 icon={<Database size={17} />}
                 label={t('me.storage')}
-                value={dataMode === 'supabase' ? tr('클라우드 동기화됨', 'Cloud sync on') : modeLabel}
+                value={
+                  dataMode === 'supabase'
+                    ? user.is_guest
+                      /*
+                       * v23.61 ④ — 게스트(익명 계정)는 서버에 저장되지만 기기를 잃으면 다시 열 수 없다.
+                       *  '클라우드 동기화됨'은 홈의 '게스트 일정, 백업해 두면 안심'과 서로 반대처럼 읽혔다
+                       * (Gemini 1순위). 게스트일 때는 **사실대로** '이 기기와 서버에 임시 저장'.
+                       */
+                      ? tr('이 기기와 서버에 임시 저장', 'Temp save: this device + server')
+                      : tr('클라우드 동기화됨', 'Cloud sync on')
+                    : modeLabel
+                }
                 onClick={() =>
                   toast.show(
                     dataMode === 'demo'
                       ? '데모 모드예요. 모든 일정은 이 기기 브라우저(localStorage)에만 저장되고 서버로 전송되지 않아요. 브라우저 데이터를 지우면 사라지니 백업을 받아 두세요.'
-                      : 'Supabase와 연결되어 기기 간에 일정이 동기화돼요.',
+                      : user.is_guest
+                        ? '게스트로 쓰는 동안 일정은 이 기기와 서버에 함께 저장돼요. 다만 계정이 아니라 앱을 지우거나 기기를 바꾸면 다시 열 수 없으니, 마이 › 고급에서 백업 파일을 받아 두세요.'
+                        : 'Supabase와 연결되어 기기 간에 일정이 동기화돼요.',
                   )
                 }
               />

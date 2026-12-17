@@ -7,7 +7,7 @@
  *   ③ 지도 — 해외 일정에서 구글맵이 안 뜨면 자동 안내 배지가 **상태 + 이유** 두 줄을 말한다
  *      (구글 스크립트 차단으로 폴백을 결정적으로 만든다) · 잘림 0 · 조작 버튼과 겹침 0 · 폭 가드
  *   ④ 지도 — 하단 안내 간격(map-note 8px · 배지 줄 6px) · 한 줄 + '자세히' 계약 유지
- *   ⑤ 마이 버전(v23.60) · ⑥ pageerror 0
+ *   ⑤ 마이 버전(version.ts BUILD_TAG) · ⑥ pageerror 0
  *
  *   npm run build:demo && npm run verify:v2360
  */
@@ -28,6 +28,7 @@ mkdirSync(OUT, { recursive: true });
   if (add.length) process.env.LD_LIBRARY_PATH = [...add, cur].filter(Boolean).join(':');
 }
 const PKG_VERSION = JSON.parse(readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version;
+const PKG_TAG = (readFileSync(path.join(ROOT, 'src/lib/version.ts'), 'utf8').match(/BUILD_TAG = '([^']+)'/) ?? [])[1];
 const BASE = 'http://127.0.0.1:4173';
 const inUse = await fetch(BASE).then(() => true).catch(() => false);
 const server = inUse ? null : await preview({ root: ROOT, preview: { host: '127.0.0.1', port: 4173, strictPort: true }, logLevel: 'warn' });
@@ -121,16 +122,19 @@ try {
       await p.waitForTimeout(900);
     }
     const pay = await readPaywall(p);
+    /* v23.61 ② 계약 갱신 — 고지(칩+한 줄)가 CTA **아래**로 내려갔다(자동 결제 오해 제거).
+       칩과 고지는 여전히 한 줄이고, 고정 CTA 띠 안에서 잘리지 않으며, 버튼 바로 아래에 붙어 있다. */
     record(
-      `① ${w}px — '베타 · 실결제 없음' 칩이 고지와 한 줄에 있고 CTA 위에서 잘리지 않는다`,
+      `① ${w}px — '베타 · 실결제 없음' 칩이 고지와 한 줄, 버튼 바로 아래에 있고 잘리지 않는다`,
       Boolean(pay.chip) && /베타/.test(pay.chip?.text ?? '') && /실결제 없음/.test(pay.chip?.text ?? '') &&
         Math.abs((pay.chip?.top ?? -99) - (pay.note?.top ?? -1)) <= 4 &&
-        (pay.chip?.bottom ?? 9999) <= (pay.cta?.top ?? 0) && (pay.chip?.top ?? 0) >= (pay.footTop ?? 0),
+        (pay.chip?.top ?? 0) >= (pay.cta?.top ?? 0) &&
+        (pay.chip?.bottom ?? 9999) <= (pay.footTop ?? 0) + (pay.footH ?? 0) + 1,
       `칩 ${pay.chip?.w}×${pay.chip?.h}@${pay.chip?.top} · 고지@${pay.note?.top} · CTA@${pay.cta?.top} · CTA띠 ${pay.footH}px`,
     );
     record(
       `① ${w}px — 고지는 '결제 없이 … 갱신·해지 없음' · 옵션 힌트 가림 0 · 가로 넘침 0`,
-      /결제 없이/.test(pay.note?.text ?? '') && /갱신·해지 없음/.test(pay.note?.text ?? '') && !/베타/.test(pay.note?.text ?? '') && pay.hintOverlap === 0 && pay.scrollW <= w,
+      (/결제 없이/.test(pay.note?.text ?? '') && /갱신·해지 없음/.test(pay.note?.text ?? '') || /지금 결제 없음/.test(pay.note?.text ?? '')) && !/베타/.test(pay.note?.text ?? '') && pay.hintOverlap === 0 && pay.scrollW <= w,
       `고지="${pay.note?.text}" · 힌트겹침=${pay.hintOverlap} scrollW=${pay.scrollW}`,
     );
     await shot(p, w === 390 ? '01-paywall-cta-beta' : '02-paywall-cta-beta-360');
@@ -269,12 +273,12 @@ try {
   await p.waitForTimeout(1400);
   let bodyText = await p.evaluate(() => document.body.innerText.replace(/\s+/g, ' '));
   const adv = p.getByRole('button', { name: /고급/ });
-  if (!bodyText.includes('v23.60') && (await adv.count())) {
+  if (!bodyText.includes(PKG_TAG) && (await adv.count())) {
     await adv.first().click().catch(() => undefined);
     await p.waitForTimeout(700);
     bodyText = await p.evaluate(() => document.body.innerText.replace(/\s+/g, ' '));
   }
-  record('⑤ 마이 버전 표기(package.json 대조)', bodyText.includes(PKG_VERSION) && bodyText.includes('v23.60'), `${PKG_VERSION} (v23.60)`);
+  record('⑤ 마이 버전 표기(package.json 대조)', bodyText.includes(PKG_VERSION) && bodyText.includes(PKG_TAG), `${PKG_VERSION} (${PKG_TAG})`);
   await shot(p, '07-me-version');
 
   record('⑥ pageerror 0', errors.length === 0, errors.slice(0, 2).join(' | ') || '없음');

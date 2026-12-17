@@ -228,7 +228,7 @@ try {
     });
     rec('④ 페이월 글자 대비 4.5:1 이상', pay.low.length === 0, `낮은 글자 ${pay.low.map((l) => `${l.text} ${l.ratio}`).join(', ') || '없음'} · ${pay.nodes}개`);
     const ctaText = await page.evaluate(() => (document.querySelector('[data-testid="pro-trial-start"]')?.textContent ?? '').trim().replace(/\s+/g, ' '));
-    rec('⑤ 페이월 CTA 한 뜻(베타 무료 체험 30일)', /베타 무료 체험 30일 켜기/.test(ctaText), ctaText);
+    rec('⑤ 페이월 CTA 한 뜻(베타 무료 체험 30일)', /(베타 무료 체험 30일 켜기|베타 기간 무료로 써 보기)/.test(ctaText), ctaText);
     await shot('03-paywall');
     await page.keyboard.press('Escape').catch(() => undefined);
     await page.waitForTimeout(500);

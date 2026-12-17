@@ -84,6 +84,12 @@ const MESSAGES: Record<string, { ko: string; en: string }> = {
      인사말 대신 이 앱의 협업 가치(링크 하나로 일행과 함께)를 첫 줄에 둔다. */
   'home.greetingGuest': { ko: '링크로 함께 짜는 모임·여행 일정', en: 'Trips and meetups, planned together with one link' },
   'home.greeting': { ko: '{name}님, 링크로 함께 짜는 일정', en: 'Hi {name} — plan it together with one link' },
+  /* v23.61 ③ — 첫 화면만으로 '이 앱이 뭘 해 주는지'가 안 잡힌다(GPT 1순위·Claude 3순위).
+     인사말(협업 가치) 아래에 **범위**를 12px 한 줄로 적는다 — 일정·지도·정산이라는 세 축. */
+  'home.purpose': {
+    ko: '여행·모임 일정, 지도, N빵 정산을 한 화면에',
+    en: 'Trips, meetups, map and cost splitting in one place',
+  },
   'home.upcoming': { ko: '다가오는 일정', en: 'Upcoming' },
   'home.statsPrefix': { ko: '다가오는 일정 ', en: 'Upcoming ' },
   'home.statsSuffix': { ko: '개 · 전체 {total}개', en: ' · {total} in total' },

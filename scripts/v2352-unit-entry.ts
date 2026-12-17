@@ -52,7 +52,9 @@ check('② 지도 배지 — 네 배지가 모두 눌리는 버튼이고 근거 
   }
   /* 배지는 span 이 아니라 button — 폰에서 탭 대상이 되려면 눌리는 요소여야 한다. */
   const badgeBlock = rm.slice(rm.indexOf('data-testid="map-badges"'), rm.indexOf('data-testid="map-badge-detail"'));
-  ok((badgeBlock.match(/<button/g) ?? []).length === 4, `배지 버튼 ${(badgeBlock.match(/<button/g) ?? []).length}개`);
+  /* v23.59 ② 부터 기본 2개(지도·이동시간) + 토글 + 접힌 2개(장소 정보·대중교통) = 버튼 5개. */
+  const badgeCount = (badgeBlock.match(/<button/g) ?? []).length;
+  ok((badgeCount === 4 || badgeCount === 5) && /map-badges-more/.test(badgeBlock), `배지 버튼 ${badgeCount}개`);
   ok(!/<span[^>]*data-testid="map-badge-(source|eta|place|transit)"/.test(badgeBlock), 'span 배지가 남았다');
   ok(/data-testid="map-badge-detail"/.test(rm) && /data-badge=\{badgeDetail\}/.test(rm), '근거 줄이 없다');
   /* 근거 문구가 실제로 '근거'를 담고 있는지 — 툴팁을 그대로 옮겨 오는지 확인한다. */
@@ -72,8 +74,8 @@ check('② 지도 배지 — 네 배지가 모두 눌리는 버튼이고 근거 
 check('③ 배지 누르는 띠가 44px 급 — 18px 칩을 손가락으로 누르게 하지 않는다', () => {
   const rm = code('src/components/plan/RouteMap.tsx');
   const band = (rm.match(/after:-bottom-\[13px\]/g) ?? []).length;
-  ok(band === 4, `넓힌 띠 ${band}개`);
-  return '4개 배지 모두 ±13px 띠(≈44px)';
+  ok(band === 4 || band === 5, `넓힌 띠 ${band}개`);
+  return '배지 모두 ±13px 띠(≈44px)';
 });
 
 /* ④ */

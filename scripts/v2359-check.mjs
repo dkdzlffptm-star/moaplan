@@ -3,7 +3,7 @@
  *   ① 페이월 — 팀 패스가 실제로 편해지는 장면 한 줄('이럴 때 써요')이 접히지 않고 보인다(390·360) ·
  *      가로 넘침 0 · 옵션 힌트가 고정 CTA에 가리지 않는다
  *   ② 페이월 — 금액 3,900원 1회 · 5행 상세는 기본 접힘 · '계속 무료'(4)/'패스에서 열려요'(5) 유지(v23.58 ① 계약)
- *   ③ 지도 카드 — 기본은 배지 2개(지도·이동시간) + '기준 +2' · 펼치면 장소 정보·대중교통 · 다시 접으면 사라진다
+ *   ③ 지도 카드 — 기본은 배지 2개(지도·이동시간) + '근거 더 보기' · 펼치면 장소 정보·대중교통 · 다시 접으면 사라진다
  *   ④ 지도 카드 — 배지 근거 클릭 계약(v23.52 ①) · 하단 한 줄 + 자세히(v23.58 ②) 유지
  *   ⑤ 마이 버전(v23.59) · ⑥ pageerror 0
  *
@@ -177,8 +177,8 @@ try {
     });
   const closed = await readBadges();
   record(
-    "③ 기본 — 배지는 '지도'·'이동시간' 둘 + '기준 +2' 토글만 보인다",
-    Boolean(closed.source) && Boolean(closed.eta) && Boolean(closed.more) && /기준 \+2/.test(closed.more?.text ?? '') && closed.more?.expanded === 'false' && !closed.place && !closed.transit,
+    "③ 기본 — 배지는 '지도'·'이동시간' 둘 + '근거 더 보기' 토글만 보인다",
+    Boolean(closed.source) && Boolean(closed.eta) && Boolean(closed.more) && /근거 더 보기/.test(closed.more?.text ?? '') && closed.more?.expanded === 'false' && !closed.place && !closed.transit,
     `배지=${closed.wrapText.slice(0, 80)} · 장소=${closed.place ? '있음' : '없음'} 대중교통=${closed.transit ? '있음' : '없음'}`,
   );
   record('③ 기본 — 한 줄에 들어가고 390px 넘침 0', closed.wrapH > 0 && closed.wrapH <= 24 && closed.scrollW <= 390, `배지줄 h=${closed.wrapH} scrollW=${closed.scrollW}`);
@@ -187,7 +187,7 @@ try {
   await p.waitForTimeout(420);
   const opened = await readBadges();
   record(
-    "③ '기준 +2'를 누르면 장소 정보·대중교통 배지가 그 자리에서 나온다",
+    "③ '근거 더 보기'를 누르면 장소 정보·대중교통 배지가 그 자리에서 나온다",
     Boolean(opened.place) && Boolean(opened.transit) && /기준|접기/.test(opened.more?.text ?? '') && opened.more?.expanded === 'true' && /이름·좌표/.test(opened.place?.text ?? '') && /대중교통/.test(opened.transit?.text ?? '') && opened.scrollW <= 390,
     `펼침=${opened.more?.expanded} · ${opened.wrapText.slice(0, 100)}`,
   );
@@ -215,12 +215,12 @@ try {
   await p.waitForTimeout(1400);
   let bodyText = await p.evaluate(() => document.body.innerText.replace(/\s+/g, ' '));
   const adv = p.getByRole('button', { name: /고급/ });
-  if (!bodyText.includes('v23.60') && (await adv.count())) {
+  if (!bodyText.includes('v23.61') && (await adv.count())) {
     await adv.first().click().catch(() => undefined);
     await p.waitForTimeout(700);
     bodyText = await p.evaluate(() => document.body.innerText.replace(/\s+/g, ' '));
   }
-  record('⑤ 마이 버전 표기(package.json 대조)', bodyText.includes(PKG_VERSION) && bodyText.includes('v23.60'), `${PKG_VERSION} (v23.60)`);
+  record('⑤ 마이 버전 표기(package.json 대조)', bodyText.includes(PKG_VERSION) && bodyText.includes('v23.61'), `${PKG_VERSION} (v23.60)`);
   await shot(p, '06-me-version');
 
   record('⑥ pageerror 0', errors.length === 0, errors.slice(0, 2).join(' | ') || '없음');

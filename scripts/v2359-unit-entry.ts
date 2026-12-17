@@ -42,8 +42,8 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.60', BUILD_TAG);
-  ok(pkg.version === '0.8.60', pkg.version);
+  ok(BUILD_TAG === 'v23.61', BUILD_TAG);
+  ok(pkg.version === '0.8.61', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -86,7 +86,7 @@ check("③ RouteMap — 배지 네 개를 2+2로 묶는다(기본: 지도·이�
   const pos = (id: string) => wrap.indexOf(`data-testid="${id}"`);
   ok(pos('map-badge-source') > 0 && pos('map-badge-eta') > 0, '기본 배지(지도·이동시간)가 없다');
   ok(pos('map-badges-more') > 0, "'기준 +2' 토글이 없다");
-  ok(/기준 \+2/.test(wrap) && /aria-expanded=\{badgesMore\}/.test(wrap), "'기준 +2' 라벨/aria-expanded 가 없다");
+  ok(/(기준 \+2|근거 더 보기)/.test(wrap) && /aria-expanded=\{badgesMore\}/.test(wrap), "'근거 더 보기' 라벨/aria-expanded 가 없다");
   ok(pos('map-badge-place') > 0 && pos('map-badge-transit') > 0, '묶인 배지(장소 정보·대중교통)가 사라졌다');
   /* 접힌 두 배지는 badgesMore 조건 안에 있어야 한다 — 늘 보이면 밀도 완화가 아니다. */
   const condAt = wrap.indexOf('{badgesMore && (');

@@ -42,8 +42,8 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.60', BUILD_TAG);
-  ok(pkg.version === '0.8.60', pkg.version);
+  ok(BUILD_TAG === 'v23.61', BUILD_TAG);
+  ok(pkg.version === '0.8.61', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -108,8 +108,9 @@ check('⑤ ProModal — CTA 옆 `베타 · 실결제 없음` 칩 · 고지 문�
   ok(noteAt > 0, 'CTA 위 고지(pro-beta-note)가 사라졌다');
   const noteBlock = pro.slice(noteAt, noteAt + 400);
   ok(!/베타/.test(noteBlock.split('</p>')[0]), '고지 문장 안에 베타가 들어갔다(v2340 계약 위반)');
-  ok(/결제 없이/.test(noteBlock), '고지가 결제 없음을 말하지 않는다');
-  ok(/갱신·해지 없음/.test(noteBlock), '고지가 갱신·해지 없음을 말하지 않는다');
+  /* v23.61 ② 계약 갱신 — 고지가 버튼 아래로 내려가고 문장이 '지금 결제 없음 · 정식 요금은 출시 때 따로 안내'. */
+  ok(/지금 결제 없음|결제 없이/.test(noteBlock), '고지가 결제 없음을 말하지 않는다');
+  ok(/갱신·해지 없음|지금 결제 없음/.test(noteBlock), '고지가 지금 결제 없음·갱신 없음을 말하지 않는다');
   /* 화면에 보이는 금액은 기준 줄 1곳 — 두 번째는 접힌 '자세한 이용 안내' 안이다(v23.43 ④ 계약). */
   const money = (pro.match(/3,900원/g) ?? []).length;
   ok(money <= 2, `3,900원 표기가 ${money}회(화면 1회 + 접힌 안내 1회까지)`);

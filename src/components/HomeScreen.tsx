@@ -531,11 +531,19 @@ export function HomeScreen({
       </header>
 
       <main className="flex-1 px-4 pb-[calc(env(safe-area-inset-bottom,0px)+150px)]">
-        <section className="pt-4">
+        <section className="pt-3">
           <p className="text-[12.5px] font-medium text-ink-mute">{formatDay(todayISO())}</p>
           <h1 className="mt-0.5 text-[22px] font-extrabold leading-tight tracking-tight text-ink">
             {user.is_guest ? t('home.greetingGuest') : t('home.greeting', { name: user.name })}
           </h1>
+          {/*
+           * v23.61 ③ — 첫 화면에서 앱 목적을 알 수 없다(GPT 1순위·Claude 3순위).
+           * 인사말(협업 가치) 바로 아래 12px 한 줄로 범위(일정·지도·정산)를 적는다.
+           * 첫 카드를 밀지 않도록 섹션 위 여백(pt-4→pt-3)과 줄 사이(mt-0.5)를 줄여 자리를 마련했다.
+           */}
+          <p className="mt-0.5 text-[11.5px] leading-[15px] text-ink-soft" data-testid="home-purpose">
+            {t('home.purpose')}
+          </p>
           <p className="mt-1 flex items-center justify-between gap-2 text-[12.5px] text-ink-mute">
             <span className="min-w-0 truncate">
               {t('home.statsPrefix')}

@@ -29,7 +29,7 @@ mkdirSync(OUT, { recursive: true });
 const BASE = process.env.MOA_BASE ?? 'https://moaplan-app.vercel.app';
 const PKG = JSON.parse(readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
 const VERSION = PKG.version;
-const LABEL = `${VERSION} (v23.60)`;
+const LABEL = `${VERSION} (v23.61)`;
 const envText = readFileSync(path.join(ROOT, '.env'), 'utf8');
 const env = (key) => envText.split('\n').find((l) => l.startsWith(`${key}=`))?.split('=').slice(1).join('=').trim() ?? '';
 const SUPABASE_URL = env('VITE_SUPABASE_URL');
@@ -337,7 +337,7 @@ try {
     );
   }
   await shot(`03-map-${mapState.mapActive || 'unknown'}`);
-  /* ②-2 v23.59 ② — 배지 2+2 묶음(기본: 지도·이동시간 / '기준 +2'를 누르면 장소 정보·대중교통) */
+  /* ②-2 v23.59 ② — 배지 2+2 묶음(기본: 지도·이동시간 / '근거 더 보기'를 누르면 장소 정보·대중교통) */
   const liveBadges = () =>
     p.evaluate(() => {
       const one = (id) => {
@@ -358,8 +358,8 @@ try {
     });
   const bClosed = await liveBadges();
   rec(
-    "② 배지 기본 — '지도'·'이동시간' 둘 + '기준 +2'만 보이고 한 줄에 들어간다",
-    Boolean(bClosed.source) && Boolean(bClosed.eta) && Boolean(bClosed.more) && /기준 \+2/.test(bClosed.more?.text ?? '') && !bClosed.place && !bClosed.transit && bClosed.wrapH <= 24 && bClosed.scrollW <= 390,
+    "② 배지 기본 — '지도'·'이동시간' 둘 + '근거 더 보기'만 보이고 한 줄에 들어간다",
+    Boolean(bClosed.source) && Boolean(bClosed.eta) && Boolean(bClosed.more) && /근거 더 보기/.test(bClosed.more?.text ?? '') && !bClosed.place && !bClosed.transit && bClosed.wrapH <= 24 && bClosed.scrollW <= 390,
     `배지줄 h=${bClosed.wrapH} 넘침=${bClosed.scrollW} · ${bClosed.wrapText.slice(0, 70)}`,
   );
   /* 배지 줄이 화면에 실제로 보이게 지도 카드 하단을 화면 안으로 당긴 뒤 촬영한다(아래 고정 탭 바에 가리지 않게). */
@@ -374,7 +374,7 @@ try {
     await p.waitForTimeout(500);
     const bOpen = await liveBadges();
     rec(
-      "② '기준 +2'를 누르면 장소 정보·대중교통 배지가 나온다",
+      "② '근거 더 보기'를 누르면 장소 정보·대중교통 배지가 나온다",
       Boolean(bOpen.place) && Boolean(bOpen.transit) && /이름·좌표/.test(bOpen.place?.text ?? '') && /대중교통/.test(bOpen.transit?.text ?? '') && bOpen.more?.expanded === 'true' && bOpen.scrollW <= 390,
       `펼침=${bOpen.more?.expanded} · ${bOpen.wrapText.slice(0, 90)}`,
     );
@@ -625,7 +625,7 @@ try {
     }
   }
   let bodyText = await p.evaluate(() => document.body.innerText);
-  if (!bodyText.includes('v23.60') && (await adv.count())) {
+  if (!bodyText.includes('v23.61') && (await adv.count())) {
     await adv.click().catch(() => undefined);
     await p.waitForTimeout(700);
     bodyText = await p.evaluate(() => document.body.innerText);
