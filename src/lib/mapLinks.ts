@@ -169,6 +169,28 @@ function googleDirUrl(from: MapTarget | undefined, to: MapTarget, walk: boolean)
 }
 
 /**
+ * v23.63 ⑤ — 폴백(기본 지도)에서 **이 동선 전체**를 구글맵 앱으로 한 번에 넘기는 주소.
+ *
+ * 지도 카드의 `구글맵 앱에서 이 동선 보기` 링크가 쓴다. API 키가 필요 없는 공개 길찾기 주소라
+ * 무료 범위에서 쓸 수 있고, 좌표가 있는 장소만 순서대로 넘긴다(구글맵은 최대 9개 경유지).
+ * 장소가 하나뿐이면 도착지만, 둘 이상이면 첫 장소를 출발지로, 마지막을 도착지로, 나머지를
+ * 경유지로 넘겨 앱에서 Day 순서 그대로 길안내가 열린다. 좌표가 하나도 없으면 null.
+ */
+export function googleRouteUrl(points: MapTarget[]): string | null {
+  const located = points.filter(hasCoords);
+  if (located.length === 0) return null;
+  const params = new URLSearchParams({ api: '1' });
+  const at = (t: MapTarget & { lat: number; lng: number }) => `${coordText(t.lat)},${coordText(t.lng)}`;
+  const last = located[located.length - 1];
+  params.set('destination', at(last));
+  if (located.length > 1) params.set('origin', at(located[0]));
+  const waypoints = located.slice(1, Math.min(located.length - 1, 9));
+  if (waypoints.length) params.set('waypoints', waypoints.map(at).join('|'));
+  params.set('travelmode', 'transit');
+  return `https://www.google.com/maps/dir/?${params.toString()}`;
+}
+
+/**
  * 지도 앱 하나로 '지금 있는 곳 → 이 장소' 길 안내를 바로 여는 주소.
  *
  * 타임라인 카드의 `길 찾기` 버튼이 쓴다.

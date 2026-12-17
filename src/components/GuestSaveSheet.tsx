@@ -203,13 +203,28 @@ export function GuestSaveSheet({
                */}
               {lastBackupAt &&
                 (backupConfirmed ? (
-                  <p className="mt-1 flex items-center gap-1 text-[10.5px] font-bold text-[#0B6B4F]" data-testid="guest-sheet-backup-confirmed">
-                    <CheckCircle2 size={11} />
-                    {tr(
-                      `파일 저장 확인됨 · ${formatBackupDay(effectiveConfirmedAt ?? lastBackupAt)}`,
-                      `File confirmed · ${formatBackupDay(effectiveConfirmedAt ?? lastBackupAt)}`,
-                    )}
-                  </p>
+                  <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1" data-testid="guest-sheet-backup-confirmed">
+                    <p className="flex items-center gap-1 text-[10.5px] font-bold text-[#0B6B4F]">
+                      <CheckCircle2 size={11} />
+                      {tr(
+                        `파일 저장 확인됨 · ${formatBackupDay(effectiveConfirmedAt ?? lastBackupAt)}`,
+                        `File confirmed · ${formatBackupDay(effectiveConfirmedAt ?? lastBackupAt)}`,
+                      )}
+                    </p>
+                    {/*
+                     * v23.63 ② — '확인됨'은 **내가 받았다고 누른 사실**이지 파일이 있다는 증거가 아니다
+                     * (Claude·GPT: "실제 파일 존재를 검증하지 않는다"). 다운로드를 못 찾은 사람이
+                     * 바로 다시 받을 수 있게, 확인 뒤에도 한 번 더 저장하는 길을 같은 자리에 둔다.
+                     */}
+                    <button
+                      type="button"
+                      onClick={goBackup}
+                      className="min-h-[26px] rounded-full px-1.5 text-[10px] font-bold text-[#0B6B4F] underline decoration-[#BFE3D2] underline-offset-2 active:bg-[#E8F4EE]"
+                      data-testid="guest-sheet-backup-again"
+                    >
+                      {tr('파일이 없으면 다시 저장', 'No file? Save again')}
+                    </button>
+                  </div>
                 ) : (
                   <button
                     type="button"

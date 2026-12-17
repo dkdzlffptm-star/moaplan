@@ -9,6 +9,11 @@ const KIND_KEY = 'moaplan.pro.kind.v1';
 export const PRO_TRIAL_DAYS = 7;
 /** 팀 패스 1회 결제 기간(일) — 상품 표기(3,900원 · 30일)와 같은 값. */
 export const PRO_PASS_DAYS = 30;
+/**
+ * v23.63 ① — 팀 패스 1회 가격(원). 상품 표기와 같은 값이며, 정산 화면의 '1인당 약 N원꼴'을
+ * 실제 인원수로 계산하는 데만 쓴다(금액을 화면에 한 번만 보이는 v23.43 ④ 계약은 페이월 기준 줄).
+ */
+export const PRO_PASS_PRICE_KRW = 3900;
 
 export type ProKind = 'trial' | 'pass';
 

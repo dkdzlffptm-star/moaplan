@@ -45,8 +45,8 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.62', BUILD_TAG);
-  ok(pkg.version === '0.8.62', pkg.version);
+  ok(BUILD_TAG === 'v23.63', BUILD_TAG);
+  ok(pkg.version === '0.8.63', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -95,7 +95,8 @@ check("④ 지도 폴백 — 오버레이는 한 줄, 이유는 '자세히'와 a
   const notice = code('src/components/map/MapAutoNotice.tsx');
   /* 해외 자동 안내: 한 줄 필 + 이유는 sr-only/aria. */
   ok(/data-map-auto="basic"/.test(notice), '해외 기본 지도 상태 표식이 없다');
-  ok(/className="sr-only" data-testid=\{`\$\{testId\}-why`\}/.test(notice), '이유가 화면 글자로 남아 있다(한 줄 배지 계약)');
+  /* v23.62 마감 뒤 aria-hidden(이중 낭독 방지)이 붙었다 — sr-only 자체는 그대로(계약 갱신 v23.63). */
+  ok(/className="sr-only" (aria-hidden="true" )?data-testid=\{`\$\{testId\}-why`\}/.test(notice), '이유가 화면 글자로 남아 있다(한 줄 배지 계약)');
   ok(/aria-label=\{`\$\{aria\} \$\{tr\(MAP_TEXT\.fallbackWhyShort\.ko/.test(notice), 'aria-label 에 이유가 없다');
   const rm = code('src/components/plan/RouteMap.tsx');
   ok(/className="sr-only" data-testid="map-route-fallback-why"/.test(rm), '국내 폴백 이유가 화면 글자로 남아 있다');

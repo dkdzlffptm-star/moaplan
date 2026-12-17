@@ -219,6 +219,8 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
        */}
       {/*
        * v23.62 ① — 팀 패스의 **효용을 한 문장으로 가르는 줄**을 경계 카드 **위**에 둔다
+       * v23.63 ① — 그 줄을 **무료 / 팀 패스 2열 칩**으로 나눴다(Gemini 1순위: "녹색·파란 볼드가
+       * 좁은 폭에 밀집해 시각 피로"). 같은 문장을 두 칸에 나눠 담기만 하고 새 혜택은 더하지 않는다.
        * (GPT-6 Luna 수익 5.5 세 회차 연속 · Claude: "정산은 무료인데 내보내기만 유료").
        * v23.59 ① 의 장면 한 줄(`이럴 때 써요 …`)을 카드 **아래에서 이 자리로 옮겨** 문장을
        * '무료로 충분한 것 / 여행 마지막 날 정산에 필요한 것'의 대비로 다시 썼다 — 같은 장면을
@@ -226,15 +228,24 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
        * 위 한 줄이 들어왔다), 금액은 여기에 쓰지 않는다(3,900원 화면 1회 · v23.43 ④ 계약).
        */}
       {!pro && (
-        <p
-          className="mt-2 break-keep rounded-lg bg-[#F7F8FA] px-2.5 py-1.5 text-[10.5px] font-semibold leading-snug text-ink-soft"
-          data-testid="pro-pass-example"
-        >
-          <span className="font-extrabold text-[#12724B]">{tr('무료로 충분한 것', 'Enough for free')}</span>{' '}
-          {tr('계획·공유·기본 지도·N빵 정산.', 'planning, sharing, basic map, splitting.')}{' '}
-          <span className="font-extrabold text-brand-700">{tr('여행 마지막 날 정산에 필요한 것', 'Needed on the last day')}</span>{' '}
-          {tr('총무 혼자 10명 정산을 끝낼 때.', 'when one treasurer settles for ten.')}
-        </p>
+        <div className="mt-2 grid grid-cols-[1fr_1.18fr] gap-1.5" data-testid="pro-pass-example">
+          <div className="rounded-lg bg-[#F1F8F3] px-2 py-1" data-testid="pro-pass-free-box">
+            <p className="text-[9px] font-extrabold leading-tight text-[#12724B]">
+              {tr('무료로 충분한 것', 'Enough for free')}
+            </p>
+            <p className="mt-0.5 break-keep text-[10px] font-semibold leading-[13px] text-ink-soft">
+              {tr('계획·공유·기본 지도·N빵 정산', 'Plan, share, basic map, split')}
+            </p>
+          </div>
+          <div className="rounded-lg bg-brand-50 px-2 py-1" data-testid="pro-pass-paid-box">
+            <p className="text-[9px] font-extrabold leading-tight text-brand-700">
+              {tr('여행 마지막 날 정산에 필요한 것', 'Needed on the last day')}
+            </p>
+            <p className="mt-0.5 break-keep text-[10px] font-semibold leading-[13px] text-ink-soft">
+              {tr('총무 혼자 10명 정산을 끝낼 때', 'When one treasurer settles for ten')}
+            </p>
+          </div>
+        </div>
       )}
       {!pro && (
         <div className="mt-1.5 overflow-hidden rounded-xl border border-[#E5E8EB]" data-testid="pro-compare-glance">

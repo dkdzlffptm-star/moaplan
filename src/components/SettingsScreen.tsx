@@ -523,6 +523,19 @@ export function SettingsScreen({
           </section>
         )}
 
+        {/*
+         * v23.63 ② — "보관 기간·삭제 경로가 없다"(3자 지적). 게스트 경고 배너 **바로 아래** 한 줄로
+         * 항상 보이게 두되, 배너 자체 높이 계약(v23.46/v23.47: 접힘 1줄 ≤80px)은 건드리지 않는다.
+         */}
+        {user.is_guest && (
+          <p className="-mt-1 px-1 text-[10px] leading-relaxed text-ink-faint" data-testid="me-storage-note">
+            {tr(
+              '보관 기간: 앱을 지우기 전까지 · 지우기: 브라우저 설정 › 사이트 데이터 삭제 (백업 파일은 파일 관리자 › 다운로드)',
+              'Kept until the app is gone · Delete: browser settings › site data (backup: Files › Downloads)',
+            )}
+          </p>
+        )}
+
         <section className="card p-4">
           <div className="flex items-center gap-3">
             <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#3186FF] to-[#7B61FF] text-[22px] font-extrabold text-white">

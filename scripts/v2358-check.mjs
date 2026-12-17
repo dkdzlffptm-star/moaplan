@@ -26,6 +26,7 @@ mkdirSync(OUT, { recursive: true });
   }
 }
 const PKG_VERSION = JSON.parse(readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version;
+const PKG_TAG = (readFileSync(path.join(ROOT, 'src/lib/version.ts'), 'utf8').match(/BUILD_TAG = '([^']+)'/) ?? [])[1];
 const BASE = 'http://127.0.0.1:4173';
 const inUse = await fetch(BASE).then(() => true).catch(() => false);
 const server = inUse ? null : await preview({ root: ROOT, preview: { host: '127.0.0.1', port: 4173, strictPort: true }, logLevel: 'warn' });
@@ -377,12 +378,12 @@ try {
     }
   }
   let bodyText = await p.evaluate(() => document.body.innerText);
-  if (!bodyText.includes('v23.62') && (await adv.count())) {
+  if (!bodyText.includes(PKG_TAG) && (await adv.count())) {
     await adv.click().catch(() => undefined);
     await p.waitForTimeout(700);
     bodyText = await p.evaluate(() => document.body.innerText);
   }
-  record('⑦ 마이 버전 표기(package.json 대조)', bodyText.includes(PKG_VERSION) && bodyText.includes('v23.62'), `${PKG_VERSION} (v23.58)`);
+  record('⑦ 마이 버전 표기(package.json 대조)', bodyText.includes(PKG_VERSION) && bodyText.includes(PKG_TAG), `${PKG_VERSION} (v23.58)`);
   await shot(p, '07-me-version');
 
   /* ⑧ pageerror */

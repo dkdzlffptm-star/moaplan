@@ -317,17 +317,19 @@ export function PlanScreen({
    */
   const [compactTop, setCompactTop] = useState(false);
   useEffect(() => {
-    // 접히면 문서가 ~48px 짧아져 scrollY 가 임계값 아래로 내려간다 → 여는 기준(120)과 닫는 기준(180)을
+    // 접히면 문서가 ~48px 짧아져 scrollY 가 임계값 아래로 내려간다 → 여는 기준(70)과 닫는 기준(110)을
     // 나눠 두지 않으면 접힘/펼침이 반복된다(제미나이 교차검증 지적). 스크롤 핸들러는 rAF 로 한 프레임 한 번만.
+    // v23.63 ④ — 닫는 기준을 180 → 110 으로 낮춰, 일정을 조금만 내려도 날씨·환율 칩이 먼저 비켜 준다
+    // (Gemini: 상단 보조 정보가 화면 30%를 차지). 여는 기준도 120 → 70 으로 함께 낮춰 히스테리시스 40px 유지.
     let compact = false;
     let raf = 0;
     const measure = () => {
       raf = 0;
       const y = window.scrollY;
-      if (!compact && y > 180) {
+      if (!compact && y > 110) {
         compact = true;
         setCompactTop(true);
-      } else if (compact && y < 120) {
+      } else if (compact && y < 70) {
         compact = false;
         setCompactTop(false);
       }
@@ -2208,7 +2210,11 @@ export function PlanScreen({
          * 헤더 계약(plan-top-controls · plan-live-toggle · 여행 모드 스위치)과 밀도 계약은 그대로 두고,
          * 헤더 아래 한 줄 말풍선으로만 보충한다. 닫기(X) 또는 '도착'을 누르면 다시 띄우지 않는다.
          */}
-        {liveHintOpen && (
+        {/*
+         * v23.63 ④ — 스크롤로 상단이 접히면 **이 1회 안내도 함께 비켜 준다**(닫지는 않는다 —
+         * 맨 위로 돌아오면 다시 보인다). 헤더 높이 계약·여행 모드 스위치 히트는 그대로다.
+         */}
+        {liveHintOpen && !compactTop && (
           <div
             role="note"
             className="mt-1 flex items-center gap-1.5 rounded-xl bg-brand-50 px-2.5 py-1.5 text-[10.5px] font-semibold leading-snug text-brand-700"

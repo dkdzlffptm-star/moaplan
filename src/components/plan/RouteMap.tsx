@@ -13,7 +13,7 @@ import { MAP_TEXT } from '../../lib/mapCopy';
 import { googleMapsAvailable, kakaoMapsAvailable, useMapChoice, type MapChoice } from '../../lib/mapProvider';
 import { dayMapOverseas } from '../../lib/mapScope';
 import { spreadOverlapping } from '../../lib/pinSpread';
-import { directionsUrl } from '../../lib/mapLinks';
+import { directionsUrl, googleRouteUrl } from '../../lib/mapLinks';
 import { timeText } from '../../lib/itemOrder';
 
 /**
@@ -122,6 +122,19 @@ export function RouteMap({
     [items],
   );
   const missingCount = items.length - located.length;
+  /** v23.63 ⑤ — 기본 지도(폴백)에서 Day 동선을 그대로 구글맵으로 넘기는 무료 링크. */
+  const googleRoute = useMemo(
+    () =>
+      googleRouteUrl(
+        located.map((row) => ({
+          title: row.item.title,
+          address: row.item.address,
+          lat: row.coord[0],
+          lng: row.coord[1],
+        })),
+      ),
+    [located],
+  );
   const totalKm = useMemo(() => dayDistanceKm(plan, items), [plan, items]);
   const [locked, setLocked] = useState(true);
   /** 손가락·마우스로 조절한 지도 높이 — 기기에 저장돼 다음에도 그대로다. */
@@ -140,6 +153,26 @@ export function RouteMap({
    * 저장된 높이(`moaplan.mapHeight.route`)와 조절 핸들 계약은 건드리지 않는다 — 몰입은 이번 화면에서만.
    */
   const [immersive, setImmersive] = useState(false);
+  /**
+   * v23.63 ③ — ⤢ 아이콘만으로는 '크게 보기'를 처음 쓰는 사람이 찾기 어렵다(Claude).
+   * 기기에 **처음 한 번만** 버튼 옆에 `지도 크게 보기` 라벨 칩을 붙이고, 누르거나 크게 보기를
+   * 켜면 다시 띄우지 않는다(liveHint 와 같은 1회 안내 문법). 화면을 가리지 않도록 26px 높이.
+   */
+  const [immersiveHint, setImmersiveHint] = useState(() => {
+    try {
+      return localStorage.getItem('moaplan.mapImmersiveHint.v1') !== 'done';
+    } catch {
+      return false;
+    }
+  });
+  const dismissImmersiveHint = () => {
+    setImmersiveHint(false);
+    try {
+      localStorage.setItem('moaplan.mapImmersiveHint.v1', 'done');
+    } catch {
+      /* 저장소를 못 쓰면 이번 화면에서만 감춰진다 */
+    }
+  };
   const mapBoxRef = useRef<HTMLDivElement>(null);
   const viewportH = typeof window !== 'undefined' && window.innerHeight ? window.innerHeight : 844;
   /** 화면의 약 62%(최대 560px) — 상단 메타·하단 탭에 가리지 않는 높이. */
@@ -148,6 +181,7 @@ export function RouteMap({
   const toggleImmersive = () => {
     const next = !immersive;
     setImmersive(next);
+    dismissImmersiveHint();
     if (next) {
       requestAnimationFrame(() => {
         try {
@@ -374,6 +408,21 @@ export function RouteMap({
            * 모아 두어 핀·동선이 지나는 왼쪽·가운데를 가리지 않는다(버튼 32×32).
            * 다시 누르면 원래 높이로 돌아간다(aria-pressed 로 상태를 말한다).
            */}
+          {/*
+           * v23.63 ③ — 첫 1회 라벨 칩. 버튼 오른쪽 컬럼 바로 왼쪽(8px 간격)에 서서
+           * 무엇을 하는 버튼인지 말하고, 누르면 같은 동작(크게 보기)을 한다.
+           */}
+          {immersiveHint && !immersive && (
+            <button
+              type="button"
+              onClick={toggleImmersive}
+              className="absolute right-12 z-[500] flex min-h-[26px] items-center rounded-full bg-white/95 px-2 text-[9.5px] font-bold text-brand-700 shadow-sm ring-1 ring-[#DCE9FF]"
+              style={{ top: 51 }}
+              data-testid="map-immersive-hint"
+            >
+              {trText('지도 크게 보기', 'Expand map')}
+            </button>
+          )}
           <button
             type="button"
             onClick={toggleImmersive}
@@ -383,7 +432,7 @@ export function RouteMap({
             className={`absolute right-2 z-[500] flex h-8 w-8 items-center justify-center rounded-full shadow-sm ${
               immersive ? 'bg-white/95 text-brand' : 'bg-white/95 text-ink-soft'
             }`}
-            style={{ top: 44 }}
+            style={{ top: 48 }}
             data-testid="map-immersive"
           >
             {immersive ? <Minimize2 size={13} /> : <Maximize2 size={13} />}
@@ -581,6 +630,26 @@ export function RouteMap({
               <p className="mt-1 text-[9.5px] leading-snug text-ink-faint">
                 {trText('· 장소를 눌러 지도 위치를 지정하면 지도·거리에 함께 나와요', '· Tap a place and set its map pin to include it here')}
               </p>
+            )}
+            {/*
+             * v23.63 ⑤ — 폴백에서는 이 지도에 도로·지명이 얇다. '그럼 실제 길은 어디서 보나'에
+             * 한 번으로 답한다: Day 순서 그대로 구글맵 길찾기 주소(API 키 불필요·무료)를 새 창으로.
+             * 지도 위가 아니라 지도 아래 줄이라 지도를 가리지 않는다.
+             */}
+            {activeMap === 'basic' && (overseas || storedChoice !== 'basic') && googleRoute && (
+              <a
+                href={googleRoute}
+                target="_blank"
+                rel="noreferrer"
+                data-testid="map-google-route"
+                className="mt-1.5 flex min-h-[32px] items-center justify-between gap-1 rounded-lg bg-[#EEF5FF] px-2 py-1 text-[10.5px] font-bold text-brand-700 active:bg-[#E3EEFF]"
+              >
+                <span className="inline-flex min-w-0 items-center gap-1">
+                  <CornerUpRight size={11} className="shrink-0" aria-hidden />
+                  <span className="truncate">{trText('구글맵 앱에서 이 동선 보기', 'Open this route in Google Maps')}</span>
+                </span>
+                <span className="shrink-0 text-[9px] font-semibold text-brand-700/70">{trText('무료 · 새 창', 'Free · new tab')}</span>
+              </a>
             )}
           </div>
         </div>

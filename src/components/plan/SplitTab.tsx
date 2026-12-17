@@ -12,7 +12,7 @@ import { EXPENSE_CATEGORY_META, CURRENCY_RATES } from '../../types';
 import { ReceiptScanSheet, type ReceiptScanPrefill } from './ReceiptScanSheet';
 import { CurrencyConvertCard } from './CurrencyConvertCard';
 import { SettlementReportSheet } from './SettlementReportSheet';
-import { usePro } from '../../lib/pro';
+import { usePro, PRO_PASS_DAYS, PRO_PASS_PRICE_KRW } from '../../lib/pro';
 import { RECEIPT_FREE_PER_PLAN, receiptScansUsed } from '../../lib/freeLimits';
 import { copyText, isAutoGuestName, memberDisplayNames, won, wonCompact } from '../../lib/format';
 import { useTranslate } from '../../lib/i18n';
@@ -691,6 +691,26 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
           <span className="ml-auto text-[10.5px] font-bold text-brand">{tr('리포트 보기', 'Open report')} ›</span>
         </div>
       </button>
+
+      {/*
+       * v23.63 ① — "3,900원이 여행 1회 기준으로 왜 그 값인가"(3자 공통 수익 지적)에 **숫자로** 답한다.
+       * 이 화면의 실제 인원수로 나눠 1인당 부담을 보여 주고, 구독이 아니라 **일정 1건에 한 번**임을
+       * 같은 줄에 적는다. 금액 자체는 페이월 기준 줄 1곳 계약(v23.43 ④)을 지키고 여기서는 1인당만.
+       * 지금은 베타라 실제 결제가 없다는 사실도 함께 둔다(과장 없음).
+       */}
+      {!pro && members.length >= 2 && (
+        <p className="mt-1.5 px-1 text-[10.5px] font-semibold leading-relaxed text-ink-soft" data-testid="split-pass-basis">
+          {tr(`이번 일정 ${members.length}명`, `${members.length} people on this plan`)}
+          {' · '}
+          {tr('패스 적용하면 리포트를 한 번에', 'with the pass, the report comes out in one go')}
+          <span className="mt-0.5 block text-[10px] text-ink-faint">
+            {tr(
+              `1인당 약 ${won(Math.round(PRO_PASS_PRICE_KRW / members.length))}꼴 · 일정 1건에 한 번(${PRO_PASS_DAYS}일) · 자동 결제 없음 · 지금은 베타라 무료`,
+              `About ${won(Math.round(PRO_PASS_PRICE_KRW / members.length))} each · once per plan (${PRO_PASS_DAYS} days) · no auto-billing · free in the beta`,
+            )}
+          </span>
+        </p>
+      )}
 
       <div className="space-y-1.5">
         {loading && <div className="h-16 animate-pulse rounded-2xl bg-white" />}
