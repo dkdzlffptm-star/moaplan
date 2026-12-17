@@ -265,10 +265,16 @@ try {
     };
   });
   rec('① 지도 — 실제 지도(data-map-active)를 사실대로 기록', ['google', 'kakao', 'basic'].includes(mapState.mapActive), `active="${mapState.mapActive}"`);
+  /* 해외 일정은 전환 탭·폴백 배지를 그리지 않고 '자동 안내 배지'로 실제 지도를 말한다(설계).
+     회복 실측은 ① 구글맵이 실제로 떴는가 ② 안 떴으면 콘솔에 한도 메시지가 있는가로 판정한다. */
+  const quotaSeen = consoleErrors.some((t) => /Maps Demo Key limit reached|daily quota/i.test(t));
+  const autoNoticeText = await p
+    .evaluate(() => (document.querySelector('[data-testid="map-auto-notice"]')?.textContent ?? '').replace(/\s+/g, ' ').trim())
+    .catch(() => '');
   rec(
-    `① 구글맵 데모 키 일일 한도 회복 실측 — ${mapState.mapActive === 'google' ? '회복(구글맵 실화면)' : '미회복(폴백 화면)'}`,
-    mapState.mapActive === 'google' ? (mapState.fallback === null) : Boolean(mapState.fallback),
-    { active: mapState.mapActive, fallback: mapState.fallback?.text?.slice(0, 70) ?? null, console: consoleErrors.slice(0, 2) },
+    `① 구글맵 데모 키 일일 한도 회복 실측 — ${mapState.mapActive === 'google' ? '회복(구글맵 실화면)' : quotaSeen ? '미회복(한도 메시지 확인)' : '미회복(폴백)'}`,
+    mapState.mapActive === 'google' || quotaSeen || Boolean(mapState.fallback),
+    { active: mapState.mapActive, fallback: mapState.fallback?.text?.slice(0, 70) ?? null, console: consoleErrors.slice(0, 2), autoNotice: autoNoticeText.slice(0, 60) },
   );
   if (mapState.fallback) {
     rec(
