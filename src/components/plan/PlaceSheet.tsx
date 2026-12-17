@@ -1140,7 +1140,12 @@ export function PlaceSheet({
                   </button>
                   <button
                     type="button"
-                    onClick={() => setNameWaitSkipped(true)}
+                    onClick={() => {
+                      /* v23.57 ③ — '기다리지 않기'를 누른 사람이 바로 다음 수를 고를 수 있게
+                         '기타 입력 방식' 메뉴를 그 자리에서 펼쳐 둔다(0건 화면의 보조 입력 4줄). */
+                      setNameWaitSkipped(true);
+                      setMoreInputOpen(true);
+                    }}
                     data-testid="place-name-wait-skip"
                     className="min-h-[36px] shrink-0 rounded-lg bg-white px-2.5 text-[11px] font-bold text-ink-soft ring-1 ring-[#E5E8EB] active:bg-[#F7F8FA]"
                   >

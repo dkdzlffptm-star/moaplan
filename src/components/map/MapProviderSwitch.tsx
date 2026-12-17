@@ -10,17 +10,23 @@ import { googleMapsAvailable, kakaoMapsAvailable, useMapChoice, type MapChoice }
  * - `overseas`(해외 좌표가 섞인 화면)면 **카카오맵 탭을 숨기고 전환 탭 자체를 그리지 않는다** —
  *   그 화면은 `MapView` 가 구글맵으로 자동 고정하기 때문에 고를 것이 없다(`MapAutoNotice` 가 이유를 알려 준다).
  * - 한 화면에 두 지도(시트 뒤 타임라인 지도 + 시트 안 지도)가 있어도 되도록 testId 접두사를 받는다.
+ * - `active` 는 **지금 실제로 그려진 지도**(MapView 의 `onProvider` 가 알려 준 값). 저장된 선택과 다르면
+ *   (구글맵 데모 키 한도 소진 등으로 기본 지도로 폴백) 탭의 활성 표시를 실제 지도로 옮기고,
+ *   고른 지도 탭에는 작은 '대체' 표시를 붙인다 — 탭이 '구글맵'인데 지도는 OSM 인 상태를 없앤다(v23.57 ①).
  */
 export function MapProviderSwitch({
   testIdPrefix = 'map-provider',
   className = '',
   label,
   overseas = false,
+  active = null,
 }: {
   testIdPrefix?: string;
   className?: string;
   label?: string;
   overseas?: boolean;
+  /** 실제로 그려진 지도(폴백 반영). null 이면 아직 모르므로 저장된 선택을 그대로 활성으로 둔다. */
+  active?: MapChoice | null;
 }) {
   const tr = useTranslate();
   const [choice, setChoice] = useMapChoice();
@@ -35,32 +41,61 @@ export function MapProviderSwitch({
     ...(hasKakao ? [{ key: 'kakao' as const, label: tr('카카오맵', 'Kakao map') }] : []),
   ];
 
+  /** 실제로 그려진 지도 — 아직 보고가 없으면 저장된 선택을 따른다. */
+  const drawn: MapChoice = active ?? choice;
+  /** 고른 지도가 지금 그려지지 못하고 다른 지도로 대체된 상태. */
+  const substituted = active !== null && active !== choice;
+
   return (
     <div
       className={`flex overflow-hidden rounded-full bg-[#E9EDF3] p-0.5 ring-1 ring-[#DCE2EA] ${className}`}
       role="group"
       aria-label={label ?? tr('지도 종류 선택', 'Choose map type')}
       data-testid={`${testIdPrefix}-switch`}
+      data-map-drawn={active ?? ''}
+      data-map-substituted={substituted ? '1' : '0'}
     >
       {tabs.map((tab) => {
-        const active = choice === tab.key;
+        /* 활성 표시는 **저장된 선택**이 아니라 **지금 그려진 지도**를 따른다(v23.57 ①). */
+        const shown = drawn === tab.key;
+        const chosen = choice === tab.key;
+        const replaced = substituted && chosen;
         return (
           <button
             key={tab.key}
             type="button"
             onClick={() => setChoice(tab.key)}
-            aria-pressed={active}
+            aria-pressed={shown}
+            aria-label={
+              replaced
+                ? tr(`${tab.label} — 지금은 기본 지도로 보여 주고 있어요`, `${tab.label} — showing the basic map for now`)
+                : tab.label
+            }
             data-testid={`${testIdPrefix}-${tab.key}`}
+            data-map-tab-state={shown ? 'active' : replaced ? 'fallback' : 'idle'}
             /*
              * v23.47 ③ — 선택된 탭이 흰 배경 위 흰 배경 + 같은 회색 글자라 '고를 수 있는 칩 3개'처럼 보였다
              * (Claude 지적: '기본 지도'가 선택된 상태가 시각적으로 약하다). 컨테이너를 한 단계 진한 회색으로,
              * 선택 탭은 진한 파랑(brand-700, 흰 글자 4.9:1)으로 채워 **한 눈에** 구분되게 한다.
+             * v23.57 ① — 대체된 탭은 채우지 않고 점선 테두리 + 작은 '대체' 표시로 남긴다.
              */
-            className={`inline-flex min-h-[32px] items-center justify-center rounded-full px-2.5 py-1.5 text-[10px] font-bold transition-colors ${
-              active ? 'bg-brand-700 text-white shadow-sm' : 'text-ink-soft active:bg-white/70'
+            className={`inline-flex min-h-[32px] items-center justify-center gap-0.5 rounded-full px-2.5 py-1.5 text-[10px] font-bold transition-colors ${
+              shown
+                ? 'bg-brand-700 text-white shadow-sm'
+                : replaced
+                  ? 'text-ink-soft ring-1 ring-inset ring-brand/25'
+                  : 'text-ink-soft active:bg-white/70'
             }`}
           >
             {tab.label}
+            {replaced && (
+              <span
+                className="shrink-0 text-[8.5px] font-extrabold leading-none text-brand-700"
+                data-testid={`${testIdPrefix}-fallback-tag`}
+              >
+                {tr('대체', 'alt')}
+              </span>
+            )}
           </button>
         );
       })}

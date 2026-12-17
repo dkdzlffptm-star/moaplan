@@ -52,7 +52,7 @@ const COMPARE: {
   // 표에는 횟수만 적고 기준(계정·일정·베타의 기기)은 위 안내문 한 곳에서만 말한다(v23.31 — 기준 이중 표기 제거).
   { label: { ko: 'AI 10초 코스', en: 'AI course' }, free: { ko: '2회', en: '2' }, pro: { ko: '무제한', en: 'Unlimited' } },
   { label: { ko: '영수증 AI 스캔', en: 'Receipt scan' }, free: { ko: '3장', en: '3' }, pro: { ko: '무제한', en: 'Unlimited' } },
-  { label: { ko: '카톡용 송금 요약표 · 정산 리포트', en: 'Transfer summary · settlement report' }, free: { ko: '미리보기', en: 'Preview' }, pro: { ko: 'CSV · PDF · 복사', en: 'CSV · PDF · copy' } },
+  { label: { ko: '카톡용 송금 요약표 · 정산 리포트', en: 'Transfer summary · settlement report' }, free: { ko: '미리보기', en: 'Preview' }, pro: { ko: 'CSV·PDF·복사', en: 'CSV·PDF·copy' } },
   { label: { ko: '오프라인 팩', en: 'Offline pack' }, free: { ko: '미리보기', en: 'Preview' }, pro: { ko: '저장 · 열람', en: 'Save · view' } },
   // v23.45 ③ — 마이페이지 혜택 줄은 '포토북 무제한'을 약속하는데 비교표에는 포토북 행이 없어
   // 화면끼리 어긋났다(외부 평가 수익 항목 감점). 사진 담기 한도(30장)와 패스의 무제한을 표에 올린다.
@@ -259,7 +259,26 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
           </div>
         </div>
       )}
-      <details className="group mt-1.5 overflow-hidden rounded-xl border border-[#EEF1F5]" data-testid="pro-compare-toggle">
+      <details
+        className="group mt-1.5 overflow-hidden rounded-xl border border-[#EEF1F5]"
+        data-testid="pro-compare-toggle"
+        /*
+         * v23.57 ④ — 펼친 5행 표가 하단 고정 CTA 띠(157px) 뒤로 통째로 숨어, 펼쳐도 1행만 보였다.
+         * 펼칠 때 표를 스크롤 영역 안으로 당겨 올려(고정 띠 높이만큼 scroll-margin) 모든 행을 바로 읽게 한다.
+         */
+        style={{ scrollMarginBottom: 172 }}
+        onToggle={(e) => {
+          const el = e.currentTarget;
+          if (!el.open) return;
+          requestAnimationFrame(() => {
+            try {
+              el.scrollIntoView({ block: 'end', behavior: 'smooth' });
+            } catch {
+              el.scrollIntoView({ block: 'end' });
+            }
+          });
+        }}
+      >
         <summary
           className="flex cursor-pointer list-none items-center justify-between gap-2 px-2.5 py-2 text-[10.5px] font-bold text-ink-soft"
           data-testid="pro-compare-summary"
@@ -282,7 +301,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
                 idx % 2 === 0 ? 'bg-white' : 'bg-[#FBFCFD]'
               }`}
             >
-              <span className="pr-1 font-semibold leading-snug text-ink-soft">{tr(row.label.ko, row.label.en)}</span>
+              <span className="break-keep pr-1 font-semibold leading-snug text-ink-soft">{tr(row.label.ko, row.label.en)}</span>
               <span className="text-center leading-snug text-ink-soft">{tr(row.free.ko, row.free.en)}</span>
               <span className="text-center font-semibold leading-snug text-brand-700">{tr(row.pro.ko, row.pro.en)}</span>
             </div>

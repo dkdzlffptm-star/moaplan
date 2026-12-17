@@ -42,8 +42,8 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
   /* v23.56 계약 갱신 — 버전 리터럴 */
-  ok(/^v23\.56$/.test(BUILD_TAG), BUILD_TAG);
-  ok(pkg.version === '0.8.56', pkg.version);
+  ok(/^v23\.57$/.test(BUILD_TAG), BUILD_TAG);
+  ok(pkg.version === '0.8.57', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -95,7 +95,8 @@ check('③ PlaceSheet — 검색 대기 단계 구분(무료 1차 검색 vs AI �
   ok(/해외 장소 이름 찾는 중…/.test(ps), "'해외 장소 이름 찾는 중…' 문구가 없다");
   ok(/최대 18초 걸려요/.test(ps), '예상 시간 안내가 없다');
   ok(/data-testid="place-name-wait-skip"/.test(ps) && /data-testid="place-name-other-way"/.test(ps), '건너뛰기·다른 방법 버튼이 없다');
-  ok(/onClick=\{\(\) => setNameWaitSkipped\(true\)\}/.test(ps), '기다리지 않기를 누르면 상태를 바꾸지 않는다');
+  /* v23.57 계약 갱신 — '기다리지 않기'는 건너뛰기 + '기타 입력 방식' 메뉴를 그 자리에서 펼친다. */
+  ok(/setNameWaitSkipped\(true\);\s*\n\s*setMoreInputOpen\(true\);/.test(ps), '기다리지 않기를 누르면 상태를 바꾸지 않는다');
   ok(/onClick=\{\(\) => setMoreInputOpen\(true\)\}/.test(ps), '다른 방법으로 추가가 접기를 열지 않는다');
   ok(/firstSearching\s*\n?\s*\? tr\('전세계 장소 검색 중…'/.test(ps), '무료 1차 검색 문구 분기가 없다');
   ok(/nameStage\s*\n?\s*\? tr\('해외 장소 이름 찾는 중…'/.test(ps), '이름 변환 대기 문구 분기가 없다');

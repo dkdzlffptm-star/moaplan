@@ -137,6 +137,8 @@ export function PlaceFullMap({
             testIdPrefix={`${testIdPrefix}-provider`}
             className="absolute left-2 top-2 z-[500]"
             overseas={overseas}
+            /* v23.57 ① — 폴백이면 탭의 활성 표시도 실제 지도로 돌린다. */
+            active={activeMap}
           />
         )}
         {canSwitchMap && (

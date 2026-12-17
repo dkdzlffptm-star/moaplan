@@ -521,6 +521,7 @@ export function TimelineTab({
   dayNumber,
   editing = false,
   onToggleEditing,
+  hintOpen = false,
 }: {
   plan: Plan;
   items: PlanItem[];
@@ -557,6 +558,11 @@ export function TimelineTab({
   editing?: boolean;
   /** 편집 모드 토글 — 요약 줄의 연필 버튼 */
   onToggleEditing?: () => void;
+  /**
+   * 헤더 아래 '위치 공유' 말풍선(live-hint)이 떠 있는 동안 true(v23.57 ②).
+   * 같은 안내를 빈 일정 화면에서 한 번 더 그리지 않게 한다 — 말풍선을 닫으면 빈 화면 안내가 다시 보인다.
+   */
+  hintOpen?: boolean;
 }) {
   useLang();
   const [local, setLocal] = useState<PlanItem[]>(items);
@@ -819,13 +825,16 @@ export function TimelineTab({
           </span>
           <p className="text-[14px] font-bold text-ink">{t('timeline.emptyTitle')}</p>
           <p className="mt-1 text-[12px] leading-relaxed text-ink-mute">{t('timeline.emptyBody')}</p>
-          {/* v23.55 ① → v23.56 ② — 라벨이 '위치 공유'(4자)가 되어 뜻이 바로 읽힌다. 빈 화면 한 줄도 같은 낱말을 쓴다. */}
-          <p
-            className="mt-1.5 rounded-full bg-brand-50 px-2.5 py-1 text-[10.5px] font-semibold leading-snug text-brand-700"
-            data-testid="live-hint-empty"
-          >
-            {tr("'위치 공유'를 켜면 일행과 실시간 위치를 함께 볼 수 있어요", "'Share loc.' shows where everyone is, in real time")}
-          </p>
+          {/* v23.55 ① → v23.56 ② — 라벨이 '위치 공유'(4자)가 되어 뜻이 바로 읽힌다. 빈 화면 한 줄도 같은 낱말을 쓴다.
+              v23.57 ② — 헤더 말풍선이 떠 있는 동안에는 같은 안내를 두 번 말하지 않는다(말풍선을 닫으면 다시 보인다). */}
+          {!hintOpen && (
+            <p
+              className="mt-1.5 rounded-full bg-brand-50 px-2.5 py-1 text-[10.5px] font-semibold leading-snug text-brand-700"
+              data-testid="live-hint-empty"
+            >
+              {tr("'위치 공유'를 켜면 일행과 실시간 위치를 함께 볼 수 있어요", "'Share loc.' shows where everyone is, in real time")}
+            </p>
+          )}
           <div className="mt-4 flex w-full max-w-[280px] flex-col items-center gap-2">
             <button
               type="button"

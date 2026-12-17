@@ -260,7 +260,8 @@ export function RouteMap({
           {/* v23.46 ③ — 지도 종류 전환 탭은 지도 위 줄에 둔다(오버레이였다가 1번 핀 머리를 덮었다). */}
           {canSwitchMap && !overseas && (
             <div className="flex justify-end border-t border-[#F2F4F6] px-2 pb-1 pt-1.5" data-testid="map-switch-row">
-              <MapProviderSwitch overseas={overseas} />
+              {/* v23.57 ① — 지도가 폴백됐으면 탭도 실제 지도를 가리킨다(activeMap 은 MapView 가 알려 준 값). */}
+              <MapProviderSwitch overseas={overseas} active={activeMap} />
             </div>
           )}
           {/* 지도 위에 얹는 컨트롤(자동 안내·조작 버튼)은 지도 영역 안에 둔다 — 아래 안내문과 겹치지 않게 */}

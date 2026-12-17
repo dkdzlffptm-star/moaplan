@@ -28,7 +28,7 @@ mkdirSync(OUT, { recursive: true });
 const BASE = process.env.MOA_BASE ?? 'https://moaplan-app.vercel.app';
 const PKG = JSON.parse(readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
 const VERSION = PKG.version;
-const LABEL = `${VERSION} (v23.56)`;
+const LABEL = `${VERSION} (v23.57)`;
 const envText = readFileSync(path.join(ROOT, '.env'), 'utf8');
 const env = (key) => envText.split('\n').find((l) => l.startsWith(`${key}=`))?.split('=').slice(1).join('=').trim() ?? '';
 const SUPABASE_URL = env('VITE_SUPABASE_URL');
@@ -371,7 +371,7 @@ try {
     }
   }
   let bodyText = await p.evaluate(() => document.body.innerText);
-  if (!bodyText.includes('v23.56') && (await adv.count())) {
+  if (!bodyText.includes('v23.57') && (await adv.count())) {
     await adv.click().catch(() => undefined);
     await p.waitForTimeout(700);
     bodyText = await p.evaluate(() => document.body.innerText);

@@ -320,12 +320,12 @@ try {
     }
   }
   let bodyText = await p.evaluate(() => document.body.innerText);
-  if (!bodyText.includes('v23.56') && (await adv.count())) {
+  if (!bodyText.includes('v23.57') && (await adv.count())) {
     await adv.click().catch(() => undefined);
     await p.waitForTimeout(700);
     bodyText = await p.evaluate(() => document.body.innerText);
   }
-  record('⑤ 마이 버전 표기(package.json 대조)', bodyText.includes(PKG_VERSION) && bodyText.includes('v23.56'), `${PKG_VERSION} (v23.56)`);
+  record('⑤ 마이 버전 표기(package.json 대조)', bodyText.includes(PKG_VERSION) && bodyText.includes('v23.57'), `${PKG_VERSION} (v23.57)`);
   await shot(p, '07-me-version');
 
   /* ⑥ pageerror */

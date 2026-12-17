@@ -2423,6 +2423,8 @@ export function PlanScreen({
             dayNumber={day}
             editing={inlineEditing}
             onToggleEditing={() => setInlineEditing((v) => !v)}
+            /* v23.57 ② — 헤더 말풍선이 떠 있는 동안 빈 화면 한 줄을 겹쳐 그리지 않는다. */
+            hintOpen={liveHintOpen}
             budget={plan.budget_krw || 0}
             spent={expenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0)}
             onOpenBudget={() => setSubTab('split')}
