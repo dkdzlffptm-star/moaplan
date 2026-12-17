@@ -309,9 +309,15 @@ try {
     Boolean(bClosed.source) && Boolean(bClosed.eta) && Boolean(bClosed.more) && /기준 \+2/.test(bClosed.more?.text ?? '') && !bClosed.place && !bClosed.transit && bClosed.wrapH <= 24 && bClosed.scrollW <= 390,
     `배지줄 h=${bClosed.wrapH} 넘침=${bClosed.scrollW} · ${bClosed.wrapText.slice(0, 70)}`,
   );
+  /* 배지 줄이 화면에 실제로 보이게 지도 카드 하단을 화면 안으로 당긴 뒤 촬영한다(아래 고정 탭 바에 가리지 않게). */
+  await p.getByTestId('map-note').scrollIntoViewIfNeeded().catch(() => undefined);
+  await p.evaluate(() => window.scrollBy(0, 60)).catch(() => undefined);
+  await p.waitForTimeout(500);
   await shot('03b-map-badges-collapsed');
   if (await p.getByTestId('map-badges-more').count()) {
-    await p.getByTestId('map-badges-more').click({ force: true }).catch(() => undefined);
+    /* 하단 탭 바가 배지 줄을 덮는 위치라 force 클릭은 탭 바를 눌렀다(실측) — 요소 자체를 눌러 펼친다. */
+    await p.getByTestId('map-badges-more').scrollIntoViewIfNeeded().catch(() => undefined);
+    await p.getByTestId('map-badges-more').evaluate((el) => el.click()).catch(() => undefined);
     await p.waitForTimeout(500);
     const bOpen = await liveBadges();
     rec(
@@ -319,8 +325,11 @@ try {
       Boolean(bOpen.place) && Boolean(bOpen.transit) && /이름·좌표/.test(bOpen.place?.text ?? '') && /대중교통/.test(bOpen.transit?.text ?? '') && bOpen.more?.expanded === 'true' && bOpen.scrollW <= 390,
       `펼침=${bOpen.more?.expanded} · ${bOpen.wrapText.slice(0, 90)}`,
     );
+    await p.getByTestId('map-note').scrollIntoViewIfNeeded().catch(() => undefined);
+    await p.evaluate(() => window.scrollBy(0, 60)).catch(() => undefined);
+    await p.waitForTimeout(500);
     await shot('03c-map-badges-open');
-    await p.getByTestId('map-badges-more').click({ force: true }).catch(() => undefined);
+    await p.getByTestId('map-badges-more').evaluate((el) => el.click()).catch(() => undefined);
     await p.waitForTimeout(400);
   }
   rec(
