@@ -45,6 +45,8 @@ import {
   type GuestImportHint,
 } from '../lib/guestImport';
 import type { AppUser, Plan, PlanInvite } from '../types';
+/* v23.59 ③ — 게스트 백업 한 줄이 '마지막 백업'을 사실대로 말하게 한다. */
+import { backupAgeLabel, formatBackupDay, readLastBackupAt } from '../lib/backupMemory';
 
 type Filter = 'all' | 'daily' | 'travel';
 
@@ -194,6 +196,8 @@ export function HomeScreen({
   const [proOpen, setProOpen] = useState(false);
   /** v23.47 ① — '이 기기에 저장 중' 칩 → 저장·백업 안내 시트 */
   const [saveSheetOpen, setSaveSheetOpen] = useState(false);
+  /* 마지막 백업 시각 — 마이 › 고급에서 백업을 마치고 홈으로 돌아오면 그 자리에서 새 값으로 다시 그려진다. */
+  const lastBackupAt = user.is_guest ? readLastBackupAt() : null;
   /**
    * v23.54 ② — 게스트로 쓰다가 다른 계정으로 로그인한 직후, '게스트 일정 가져오기'(백업 파일 복원) 안내.
    * 자동 이관은 하지 않는다(보류 항목) — 이미 있는 백업 파일 복원 줄을 열어 주기만 한다.
@@ -589,8 +593,18 @@ export function HomeScreen({
               <span className="block truncate text-[11.5px] font-bold text-ink">
                 {tr('게스트 일정, 백업해 두면 안심이에요', 'Guest plans — a backup keeps them safe')}
               </span>
-              <span className="block truncate text-[10px] text-ink-mute">
-                {tr('기기를 바꾸거나 앱을 지워도 백업 파일로 이어갈 수 있어요', 'A backup file brings them back on a new device')}
+              <span className="block truncate text-[10px] text-ink-mute" data-testid="home-guest-backup-state">
+                {/*
+                 * v23.59 ③ — 막연한 권유 대신 **지금 내 상태**를 말한다(GPT·Claude: "백업하면 뭐가 안전해지는지
+                 * 모르겠다"). 마이 › 고급에서 백업 파일을 받은 적이 있으면 그 날짜와 지난 날짜를, 없으면
+                 * '아직 없음'을 그대로 적는다. 서버 조회 없이 기기 기억만 읽는다(무료·개인정보 경계 불변).
+                 */}
+                {lastBackupAt
+                  ? tr(
+                      `마지막 백업 ${formatBackupDay(lastBackupAt)} (${backupAgeLabel(lastBackupAt)}) · 기기를 바꿔도 이 파일로 이어갈 수 있어요`,
+                      `Last backup ${formatBackupDay(lastBackupAt)} (${backupAgeLabel(lastBackupAt)}) · this file restores it on a new device`,
+                    )
+                  : tr('아직 백업한 적 없어요 · 한 번 받아 두면 기기를 바꿔도 이어갈 수 있어요', 'No backup yet · one file keeps it safe across devices')}
               </span>
             </span>
             <span className="shrink-0 text-[10.5px] font-extrabold text-brand">{tr('백업 저장', 'Back up')}</span>

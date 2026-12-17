@@ -38,6 +38,8 @@ import { getProInfo, setPro, usePro } from '../lib/pro';
 import { validateBackupFile, type BackupData, type BackupBoardBundle, type BackupPlanBundle } from '../lib/backup';
 import { restoreBackupData, sortItemsForBackup } from '../lib/backupRestore';
 import { APP_VERSION, APP_VERSION_LABEL } from '../lib/version';
+/* v23.59 ③ — 백업을 마친 때를 기기에 남긴다(홈 게스트 한 줄·저장 시트가 '마지막 백업'을 사실대로 말한다). */
+import { markBackupSaved } from '../lib/backupMemory';
 import { clearOfflinePacksForUser } from '../lib/offlinePack';
 import { clearGuestImportHint } from '../lib/guestImport';
 import { formatShort, localISODate, todayISO } from '../lib/date';
@@ -274,6 +276,7 @@ export function SettingsScreen({
       link.remove();
       URL.revokeObjectURL(url);
       const itemCount = planBundles.reduce((sum, bundle) => sum + bundle.items.length, 0);
+      markBackupSaved();
       toast.show(
         tr(
           `일정 ${planBundles.length}개 · 장소 ${itemCount}곳 · 보관함 ${boardBundles.length}개를 백업했어요.`,

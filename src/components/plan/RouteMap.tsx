@@ -89,6 +89,13 @@ export function RouteMap({
   /* v23.58 ② — 지도 카드 하단의 긴 회색 설명문(4줄)을 **한 줄 + '자세히'** 로 접는다
      (Gemini 2순위: 기본 화면의 텍스트 부담). 배지 근거 계약(v23.52 ①·v23.53 ②)은 그대로다. */
   const [noteDetail, setNoteDetail] = useState(false);
+  /*
+   * v23.59 ② — 배지 네 개를 한 줄에 다 깔면 지도 카드 위가 산만하다(Gemini 2순위: "4개 배지가 한꺼번에
+   * 보여 시선이 흩어진다"). 지금 화면에 직접 영향을 주는 둘(지도 출처·이동시간 추정)만 기본으로 두고,
+   * 나머지 둘(장소 정보·대중교통)은 '기준 더 보기'로 묶어 펼 때 보인다. 각 배지를 누르면 근거가 열리는
+   * v23.52 ① 계약과, 근거가 열린 동안 하단 기본 줄을 거두는 v23.53 ② 계약은 그대로다.
+   */
+  const [badgesMore, setBadgesMore] = useState(false);
   /**
    * 지도 출처 근거는 **지금 그려진 지도**를 말해야 한다 — 구글맵을 보면서 'OpenStreetMap'이라고 적으면
    * v23.23 에서 한 번 고쳤던 잘못 읽기(배지 쪽)를 상세 문장에서 되풀이하는 셈이다.
@@ -364,24 +371,49 @@ export function RouteMap({
               </button>
               <button
                 type="button"
-                aria-expanded={badgeDetail === 'place'}
-                onClick={() => toggleBadge('place')}
-                className={`relative rounded-full bg-[#F2F4F6] px-1.5 py-[1px] text-[9px] font-bold text-ink-soft after:absolute after:-bottom-[13px] after:-top-[13px] after:left-0 after:right-0 after:content-[''] ${badgeDetail === 'place' ? 'ring-1 ring-brand/40' : ''}`}
-                title={trText(BADGE_DETAIL.place.ko, BADGE_DETAIL.place.en)}
-                data-testid="map-badge-place"
+                aria-expanded={badgesMore}
+                aria-controls="map-badges-more"
+                onClick={() =>
+                  setBadgesMore((prev) => {
+                    const next = !prev;
+                    /* 접을 때 그 안의 배지 근거가 열려 있으면 함께 닫는다 — 보이지 않는 배지의 근거만 남지 않게. */
+                    if (!next) setBadgeDetail((cur) => (cur === 'place' || cur === 'transit' ? null : cur));
+                    return next;
+                  })
+                }
+                className="relative rounded-full border border-dashed border-[#DDE1E6] bg-white px-1.5 py-[1px] text-[9px] font-bold text-ink-faint after:absolute after:-bottom-[13px] after:-top-[13px] after:left-0 after:right-0 after:content-['']"
+                title={trText(
+                  '장소 정보·대중교통 기준도 볼 수 있어요',
+                  'More basis: place data and transit',
+                )}
+                data-testid="map-badges-more"
               >
-                {trText('장소 정보 · 이름·좌표', 'Place data · name & pin')}
+                {badgesMore ? trText('접기', 'Less') : trText('기준 +2', '+2 basis')}
               </button>
-              <button
-                type="button"
-                aria-expanded={badgeDetail === 'transit'}
-                onClick={() => toggleBadge('transit')}
-                className={`relative rounded-full bg-[#FFF7E8] px-1.5 py-[1px] text-[9px] font-bold text-[#9A6A00] after:absolute after:-bottom-[13px] after:-top-[13px] after:left-0 after:right-0 after:content-[''] ${badgeDetail === 'transit' ? 'ring-1 ring-[#B4780A]/40' : ''}`}
-                title={trText(BADGE_DETAIL.transit.ko, BADGE_DETAIL.transit.en)}
-                data-testid="map-badge-transit"
-              >
-                {trText('대중교통 · 지도 앱에서', 'Transit · in map apps')}
-              </button>
+              {badgesMore && (
+                <span id="map-badges-more" className="flex w-full flex-wrap items-center gap-x-1 gap-y-3 pt-1.5">
+                  <button
+                    type="button"
+                    aria-expanded={badgeDetail === 'place'}
+                    onClick={() => toggleBadge('place')}
+                    className={`relative rounded-full bg-[#F2F4F6] px-1.5 py-[1px] text-[9px] font-bold text-ink-soft after:absolute after:-bottom-[13px] after:-top-[13px] after:left-0 after:right-0 after:content-[''] ${badgeDetail === 'place' ? 'ring-1 ring-brand/40' : ''}`}
+                    title={trText(BADGE_DETAIL.place.ko, BADGE_DETAIL.place.en)}
+                    data-testid="map-badge-place"
+                  >
+                    {trText('장소 정보 · 이름·좌표', 'Place data · name & pin')}
+                  </button>
+                  <button
+                    type="button"
+                    aria-expanded={badgeDetail === 'transit'}
+                    onClick={() => toggleBadge('transit')}
+                    className={`relative rounded-full bg-[#FFF7E8] px-1.5 py-[1px] text-[9px] font-bold text-[#9A6A00] after:absolute after:-bottom-[13px] after:-top-[13px] after:left-0 after:right-0 after:content-[''] ${badgeDetail === 'transit' ? 'ring-1 ring-[#B4780A]/40' : ''}`}
+                    title={trText(BADGE_DETAIL.transit.ko, BADGE_DETAIL.transit.en)}
+                    data-testid="map-badge-transit"
+                  >
+                    {trText('대중교통 · 지도 앱에서', 'Transit · in map apps')}
+                  </button>
+                </span>
+              )}
             </div>
             {badgeDetail && (
               <p

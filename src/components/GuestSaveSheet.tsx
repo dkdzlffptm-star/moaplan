@@ -6,6 +6,7 @@ import { db, dataMode } from '../services/db';
 import { navigate } from '../lib/router';
 import { useTranslate } from '../lib/i18n';
 import { markGuestNudgeSeen, type GuestNudgeReason } from '../lib/guestNudge';
+import { backupAgeLabel, formatBackupDay, readLastBackupAt } from '../lib/backupMemory';
 import { kakaoLoginAvailable, startKakaoLogin } from '../lib/kakaoLogin';
 
 /**
@@ -39,6 +40,8 @@ export function GuestSaveSheet({
   const tr = useTranslate();
   const toast = useToast();
   const [linking, setLinking] = useState(false);
+  /* 시트를 열 때마다 마지막 백업 시각을 새로 읽는다(시트에서 백업하러 갔다가 돌아올 수 있다). */
+  const lastBackupAt = open ? readLastBackupAt() : null;
 
   /* 시트가 실제로 보이는 순간 '안내를 봤다'로 남긴다 — 자동 유도·직접 열기 모두 같은 키. */
   useEffect(() => {
@@ -162,6 +165,15 @@ export function GuestSaveSheet({
                   '백업 파일로 한 번 받아 두거나, Google로 연결하면 다른 기기에서도 이어서 써요.',
                   'Save a backup file once, or link Google to keep it on other devices.',
                 )}
+              </p>
+              {/* v23.59 ③ — 권유가 아니라 **지금 내 상태**를 적는다(GPT·Claude: 막연한 안내). */}
+              <p className="mt-1 text-[10.5px] font-semibold leading-relaxed text-[#0B6B4F]" data-testid="guest-sheet-last-backup">
+                {lastBackupAt
+                  ? tr(
+                      `마지막 백업 ${formatBackupDay(lastBackupAt)} (${backupAgeLabel(lastBackupAt)})`,
+                      `Last backup ${formatBackupDay(lastBackupAt)} (${backupAgeLabel(lastBackupAt)})`,
+                    )
+                  : tr('아직 백업 파일을 받은 적이 없어요', 'No backup file saved yet')}
               </p>
             </div>
           </li>

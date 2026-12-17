@@ -205,8 +205,20 @@ try {
       koMoney: (dlg.innerText.match(/3,900원/g) ?? []).length,
     };
   });
-  /* v23.47 ② — 기준 줄 바로 다음이 비교표 토글이다(표를 접어도 가격 기준은 보인다). */
-  record('③ 기준 줄이 비교표 토글 바로 위에 있다', Boolean(pay?.baseline?.text) && pay.baseline.bottom <= (pay?.summary?.top ?? 0) + 2 && (pay?.summary?.top ?? 0) - pay.baseline.bottom <= 10, `기준 ${pay?.baseline?.bottom} → 토글 ${pay?.summary?.top}`);
+  /* v23.47 ② — 기준 줄은 비교표 토글보다 위에 있다(표를 접어도 가격 기준은 보인다).
+     v23.59 ① 계약 갱신 — 기준 줄과 토글 사이에 팀 패스 명분 예시 한 줄(pro-pass-example)이 들어갔다.
+     기준 줄이 토글 위에 있고 그 사이가 예시 한 줄(≤70px)이면 계약을 지킨 것으로 본다. */
+  const exampleBox = await p.evaluate(() => {
+    const el = document.querySelector('[data-testid="pro-pass-example"]');
+    if (!el) return null;
+    const r = el.getBoundingClientRect();
+    return { top: Math.round(r.top), bottom: Math.round(r.bottom), h: Math.round(r.height) };
+  });
+  record(
+    '③ 기준 줄이 비교표 토글 바로 위에 있다',
+    Boolean(pay?.baseline?.text) && pay.baseline.bottom <= (pay?.summary?.top ?? 0) + 2 && (pay?.summary?.top ?? 0) - pay.baseline.bottom <= (Number(exampleBox?.h ?? 0) + 12) && (exampleBox?.h ?? 0) <= 70,
+    `기준 ${pay?.baseline?.bottom} → 예시 ${exampleBox?.h ?? 0}px → 토글 ${pay?.summary?.top}`,
+  );
   record('③ 기준 줄이 "지금은 전부 무료 · 정식 출시 후 … 3,900원"', /지금은 전부 무료/.test(pay?.baseline?.text ?? '') && /정식 출시 후/.test(pay?.baseline?.text ?? '') && /3,900원/.test(pay?.baseline?.text ?? ''), pay?.baseline?.text ?? '없음');
   record('③ 한 쪽으로 삐져나오지 않는다(한 줄)', Boolean(pay?.baseline) && pay.baseline.h <= 32 && pay.baseline.w <= 358, `h ${pay?.baseline?.h} · w ${pay?.baseline?.w}`);
   record('③ 보이는 3,900원은 모두 출시 후 맥락', Boolean(pay) && pay.moneyLines.every((line) => /출시 후|정식 출시/.test(line)), `${pay?.koMoney}회 · ${JSON.stringify(pay?.moneyLines ?? [])}`);

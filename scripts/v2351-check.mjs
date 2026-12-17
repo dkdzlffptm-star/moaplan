@@ -256,7 +256,11 @@ try {
     await openMap.click().catch(() => undefined);
     await pB.waitForTimeout(1500);
   }
+  /* v23.59 ② — 장소 정보·대중교통 배지는 '기준 +2' 그룹으로 접혀 있다. 계약 검사를 위해 펼친다. */
+  { const more = pB.getByTestId('map-badges-more'); if (await more.count()) { await more.first().click({ force: true }).catch(() => undefined); await pB.waitForTimeout(350); } }
   const badges = await pB.evaluate(() => {
+    /* v23.59 ② 계약 갱신 — 장소 정보·대중교통 배지는 '기준 +2'로 묶여 기본 화면에는 접혀 있다.
+       검사는 그 그룹을 펼친 뒤 네 배지를 모두 읽는다(각 배지의 근거 클릭 계약은 그대로). */
     const wrap = document.querySelector('[data-testid="map-badges"]');
     if (!wrap) return null;
     const one = (id) => {

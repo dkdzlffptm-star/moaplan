@@ -288,6 +288,25 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
           >
             {tr('지금은 전부 무료 · 정식 출시 후 팀 패스 3,900원', 'Everything is free now · ₩3,900 for Team Pass after launch')}
           </div>
+          {/*
+           * v23.59 ① — 팀 패스의 **구매 명분**을 한 줄 예시로(GPT·Claude 공통: "정산은 무료인데 내보내기만
+           * 유료" · Claude 4.5 최저 항목). 기능 이름("CSV·PDF·복사")만으로는 여행 마지막 날 총무가
+           * 무엇이 편해지는지 안 보인다 → 실제 장면 한 줄을 경계 카드 맨 아래에 붙인다.
+           * 자리는 금액 기준 줄(지금은 전부 무료 · 출시 후 3,900원) **다음**이다 — 세로 여유가 0에 가까워
+           * 예시를 위에 두면 v23.58 의 '패스에서 열려요' 줄과 금액 줄이 고정 CTA 뒤로 밀렸다(실측).
+           * 금액은 여기에 쓰지 않는다(3,900원 화면 1회 · v23.43 ④ 계약).
+           */}
+          <div className="border-t border-[#F2F4F6] bg-white px-2.5 py-1" data-testid="pro-pass-example">
+            <p className="break-keep text-[10px] leading-snug text-ink-soft">
+              <span className="font-extrabold text-brand-700">{tr('이럴 때 써요', 'When it pays off')}</span>{' '}
+              <span className="font-semibold">
+                {tr(
+                  '여행 마지막 날, 총무 혼자 10명 정산 — 카톡방용 송금 요약표를 한 번에, 비행기에서도 오프라인 팩으로',
+                  'Last day of the trip, one treasurer for ten — transfer summary for the group chat at once, plan on the plane via the offline pack',
+                )}
+              </span>
+            </p>
+          </div>
         </div>
       )}
       <details

@@ -122,6 +122,8 @@ try {
     await openMap.click().catch(() => undefined);
     await pB.waitForTimeout(1600);
   }
+  /* v23.59 ② 계약 갱신 — 장소 정보·대중교통 배지는 '기준 +2' 그룹으로 접혀 있다. 먼저 펼친다. */
+  { const more = pB.getByTestId('map-badges-more'); if (await more.count()) { await more.first().click({ force: true }).catch(() => undefined); await pB.waitForTimeout(350); } }
   const badgeInfo = await pB.evaluate(() => {
     const tag = (id) => document.querySelector(`[data-testid="${id}"]`);
     const one = (id) => {
@@ -167,7 +169,7 @@ try {
   await shot(pB, '03-badge-eta-detail');
 
   /* ④ 장소 데이터 배지 */
-  await pB.getByTestId('map-badge-place').click();
+  await pB.getByTestId('map-badge-place').click({ force: true });
   await pB.waitForTimeout(300);
   const placeDetail = await pB.evaluate(() => {
     const el = document.querySelector('[data-testid="map-badge-detail"]');
@@ -178,7 +180,7 @@ try {
   await shot(pB, '04-badge-place-detail');
 
   /* ⑥ 같은 배지를 다시 누르면 닫힘 */
-  await pB.getByTestId('map-badge-place').click();
+  await pB.getByTestId('map-badge-place').click({ force: true });
   await pB.waitForTimeout(300);
   const closed = await pB.evaluate(() => ({
     detail: Boolean(document.querySelector('[data-testid="map-badge-detail"]')),

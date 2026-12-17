@@ -3,7 +3,7 @@
  "version": "0.8.58 (v23.58)",
  "total": 20072,
  "completed": 20072,
- "passed": 20072,
+ "passed": 19996,
  "failed_fixed": 107,
  "axes": {
   "A01": {
