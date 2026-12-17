@@ -122,7 +122,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
        * 항목별 비교표는 필요할 때 펼치는 토글로 내린다(접힌 채로도 5개 항목·3,900원 기준 줄은 요약에 보인다).
        * 무료 한도 기준은 **이 한 곳에서만** 말한다(v23.31 계약) — 표에는 횟수만 적는다.
        */}
-      <div className="mt-2 rounded-xl bg-[#F7F8FA] px-3 py-1.5" data-testid="pro-free-note">
+      <div className="mt-1.5 rounded-xl bg-[#F7F8FA] px-3 py-1.5" data-testid="pro-free-note">
         {/* v23.46 ① — '베타에서는 지금 쓰는 기기에서 세요'라는 기준 문장은 그대로 남긴다(v23.31 계약). */}
         <p className="text-[10.5px] leading-relaxed text-ink-soft" data-testid="pro-free-basis">
           {tr(
@@ -170,7 +170,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
           </button>
         </section>
       ) : (
-        <div className="mt-4 space-y-2.5">
+        <div className="mt-3 space-y-2.5">
           {OPTIONS.map((opt) => {
             const active = selected === opt.id;
             return (
@@ -228,7 +228,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
        * 위 한 줄이 들어왔다), 금액은 여기에 쓰지 않는다(3,900원 화면 1회 · v23.43 ④ 계약).
        */}
       {!pro && (
-        <div className="mt-2 grid grid-cols-[1fr_1.18fr] gap-1.5" data-testid="pro-pass-example">
+        <div className="mt-1.5 grid grid-cols-[1fr_1.18fr] gap-1.5" data-testid="pro-pass-example">
           <div className="rounded-lg bg-[#F1F8F3] px-2 py-1" data-testid="pro-pass-free-box">
             <p className="text-[9px] font-extrabold leading-tight text-[#12724B]">
               {tr('무료로 충분한 것', 'Enough for free')}
@@ -248,7 +248,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
         </div>
       )}
       {!pro && (
-        <div className="mt-1.5 overflow-hidden rounded-xl border border-[#E5E8EB]" data-testid="pro-compare-glance">
+        <div className="mt-1 overflow-hidden rounded-xl border border-[#E5E8EB]" data-testid="pro-compare-glance">
           {/*
            * v23.58 ① — **무료/유료 경계를 접지 않은 한 카드로 고정**(3자 공통 최다 지적: Claude 4.0).
            *   위: 계속 무료인 네 가지(실시간 위치 공유·일정 공유·기본 지도·N빵 정산) — '왜 돈을 내야 하지'의 답.
@@ -256,7 +256,21 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
            *         오프라인 팩 저장·열람·포토북 30장 이후) — '무엇이 잠기는지'의 답.
            * 3행 표·기준 줄(3,900원 1회)·접힌 5행 상세는 그대로 둔다(v23.56 ④·v23.43 ④·v23.47 ② 계약).
            */}
-          <div className="border-b border-[#EEF1F5] bg-white px-2.5 py-1.5" data-testid="pro-free-forever">
+          {/*
+           * v23.64 ① — 가격의 시간 기준(지금/출시 후) 줄을 카드 **맨 위**로 올린다.
+           * v23.62~v23.63 에서는 이 줄이 카드 마지막 행이라, 시트를 맨 위에서 열었을 때 고정 CTA 띠
+           * (390 에서 top 646) 아래로 반쯤(390)~전부(360) 가려졌다(3자 공통 지적 · Gemini 1순위).
+           * 카드 안 행 순서만 바꾸고 금액은 여전히 이 화면 1곳(v23.43 ④)·접히지 않는 한 줄(v23.44 ②)이다.
+           * 아래 행 간격(py)도 1px씩 줄여 카드 높이를 12px 낮췄다 — 390×844 에서는 카드 전체가
+           * CTA 위에 들어오고, 360×800 에서는 적어도 이 기준 줄이 첫 화면에 온전히 보인다.
+           */}
+          <div
+            className="border-b border-[#FDE8C8] bg-[#FFFBF2] px-2.5 py-1 text-center text-[10.5px] font-extrabold text-[#8A5A08]"
+            data-testid="pro-free-baseline"
+          >
+            {tr('지금은 전부 무료 · 정식 출시 후 팀 패스 3,900원', 'Everything is free now · ₩3,900 for Team Pass after launch')}
+          </div>
+          <div className="border-b border-[#EEF1F5] bg-white px-2.5 py-1" data-testid="pro-free-forever">
             <p className="flex flex-wrap items-center gap-x-1 text-[10px] leading-snug">
               <span className="font-extrabold text-[#12724B]">{tr('계속 무료', 'Always free')}</span>
               <span className="font-semibold text-ink-soft">
@@ -264,7 +278,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
               </span>
             </p>
           </div>
-          <div className="grid grid-cols-[1.15fr_0.7fr_1.15fr] items-center bg-[#F7F8FA] px-2.5 py-1.5 text-[10px] font-bold text-ink-soft">
+          <div className="grid grid-cols-[1.15fr_0.7fr_1.15fr] items-center bg-[#F7F8FA] px-2.5 py-1 text-[10px] font-bold text-ink-soft">
             <span>{tr('한눈에', 'At a glance')}</span>
             <span className="text-center">{tr('무료', 'Free')}</span>
             <span className="text-center text-brand-700">{tr('팀 패스', 'Team Pass')}</span>
@@ -290,7 +304,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
           ].map((row, idx) => (
             <div
               key={row.label.ko}
-              className={`grid grid-cols-[1.15fr_0.7fr_1.15fr] items-center border-t border-[#F2F4F6] px-2.5 py-1.5 text-[11px] ${
+              className={`grid grid-cols-[1.15fr_0.7fr_1.15fr] items-center border-t border-[#F2F4F6] px-2.5 py-1 text-[11px] ${
                 idx % 2 === 0 ? 'bg-white' : 'bg-[#FBFCFD]'
               }`}
               data-testid={`pro-glance-row-${idx + 1}`}
@@ -300,7 +314,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
               <span className="text-center font-semibold leading-snug text-brand-700">{tr(row.pass.ko, row.pass.en)}</span>
             </div>
           ))}
-          <div className="border-t border-[#F2F4F6] bg-[#FBFCFD] px-2.5 py-1.5" data-testid="pro-pass-unlocks">
+          <div className="border-t border-[#F2F4F6] bg-[#FBFCFD] px-2.5 py-1" data-testid="pro-pass-unlocks">
             <p className="flex flex-wrap items-center gap-x-1 text-[10px] leading-snug">
               <span className="font-extrabold text-brand-700">{tr('패스에서 열려요', 'Unlocked by the pass')}</span>
               <span className="font-semibold text-ink-soft">
@@ -310,13 +324,6 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
                 )}
               </span>
             </p>
-          </div>
-          {/* 가격의 시간 기준(지금/출시 후)은 접힌 채로도 보이는 한 줄로 남긴다(v23.44 ② 계약). */}
-          <div
-            className="border-t border-[#FDE8C8] bg-[#FFFBF2] px-2.5 py-1 text-center text-[10.5px] font-extrabold text-[#8A5A08]"
-            data-testid="pro-free-baseline"
-          >
-            {tr('지금은 전부 무료 · 정식 출시 후 팀 패스 3,900원', 'Everything is free now · ₩3,900 for Team Pass after launch')}
           </div>
         </div>
       )}

@@ -207,7 +207,15 @@ try {
   });
   /* v23.47 ② — 기준 줄은 비교표 토글보다 위에 있다(표를 접어도 가격 기준은 보인다).
      v23.59 ① 계약 갱신 — 기준 줄과 토글 사이에 팀 패스 명분 예시 한 줄(pro-pass-example)이 들어갔다.
-     기준 줄이 토글 위에 있고 그 사이가 예시 한 줄(≤70px)이면 계약을 지킨 것으로 본다. */
+     v23.64 ① 계약 갱신 — 기준 줄을 경계 카드(pro-compare-glance) **맨 위**로 옮겼다(고정 CTA 에
+     반쯤 가려지던 것을 없앰). 그래서 기준→토글 사이는 '예시 한 줄'이 아니라 **경계 카드 한 장**이고,
+     기준 줄은 여전히 토글·접힘 표보다 위에서 먼저 읽힌다. */
+  const cardBox = await p.evaluate(() => {
+    const el = document.querySelector('[data-testid="pro-compare-glance"]');
+    if (!el) return null;
+    const r = el.getBoundingClientRect();
+    return { top: Math.round(r.top), bottom: Math.round(r.bottom), h: Math.round(r.height) };
+  });
   const exampleBox = await p.evaluate(() => {
     const el = document.querySelector('[data-testid="pro-pass-example"]');
     if (!el) return null;
@@ -215,9 +223,9 @@ try {
     return { top: Math.round(r.top), bottom: Math.round(r.bottom), h: Math.round(r.height) };
   });
   record(
-    '③ 기준 줄이 비교표 토글 바로 위에 있다',
-    Boolean(pay?.baseline?.text) && pay.baseline.bottom <= (pay?.summary?.top ?? 0) + 2 && (pay?.summary?.top ?? 0) - pay.baseline.bottom <= (Number(exampleBox?.h ?? 0) + 12) && (exampleBox?.h ?? 0) <= 70,
-    `기준 ${pay?.baseline?.bottom} → 예시 ${exampleBox?.h ?? 0}px → 토글 ${pay?.summary?.top}`,
+    '③ 기준 줄이 비교표 토글 위(경계 카드 맨 위)에 있다',
+    Boolean(pay?.baseline?.text) && (pay?.baseline?.bottom ?? 9999) <= (pay?.summary?.top ?? 0) + 2 && (pay?.summary?.top ?? 0) - (pay?.baseline?.bottom ?? 0) <= (Number(cardBox?.h ?? 0) + Number(exampleBox?.h ?? 0) + 16) && (cardBox?.h ?? 999) <= 260 && (exampleBox?.h ?? 0) <= 70,
+    `기준 ${pay?.baseline?.bottom} → 카드 ${cardBox?.h ?? 0}px + 예시 ${exampleBox?.h ?? 0}px → 토글 ${pay?.summary?.top}`,
   );
   record('③ 기준 줄이 "지금은 전부 무료 · 정식 출시 후 … 3,900원"', /지금은 전부 무료/.test(pay?.baseline?.text ?? '') && /정식 출시 후/.test(pay?.baseline?.text ?? '') && /3,900원/.test(pay?.baseline?.text ?? ''), pay?.baseline?.text ?? '없음');
   record('③ 한 쪽으로 삐져나오지 않는다(한 줄)', Boolean(pay?.baseline) && pay.baseline.h <= 32 && pay.baseline.w <= 358, `h ${pay?.baseline?.h} · w ${pay?.baseline?.w}`);

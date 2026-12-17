@@ -1,0 +1,654 @@
+/**
+ * v23.64 라이브 대표 화면 — 390×844, Vercel 기준.
+ *   npm run v2364-live-shots
+ * 결과: qa-results/v2364-live/*.png · shots.json — 게스트 1개 생성 → delete_my_account(204)
+ *
+ * 보는 것 (v23.64 변경점 중심 · 8장 고정 세트는 v23.59~62와 같은 이름)
+ *   ⓪ 홈(00-home) — 목적 한 줄·첫 카드 · 번들/서비스워커 버전 실측(0.8.64 · moaplan-v23.64)
+ *   ① 빈 일정(01-plan-empty) — 3단계 흐름 유지 · 스크롤 전 상단(날씨·환율·1회 안내) 높이 기록
+ *   ② 지도(03-map-basic·03c-map-badges-open) — 첫 1회 '지도 크게 보기' 라벨 힌트 · 잠금↔크게 보기 8px
+ *      · 힌트를 누르면 몰입(03b-map-immersive) · **구글맵 데모 키 한도 실측**
+ *   ③ 폴백일 때 지도 아래 '구글맵 앱에서 이 동선 보기'(07-map-google-route)
+ *   ④ 정산 — 실제 인원수·1인당 부담·일정 1건에 한 번(04-split-pass-basis)
+ *   ⑤ 페이월 — 무료/팀 패스 2열(05b-paywall-example) · 맨 위에서 헤더 잘림 0(05-paywall-boundary)
+ *   ⑥ 게스트 백업 확인 뒤 '파일이 없으면 다시 저장'(05c-guest-backup-again) · 마이 보관 기간 한 줄(06-me-version)
+ *   ⑦ 일정 스크롤 — 날씨·환율·1회 안내 접힘(08-plan-top-expanded → 09-plan-top-collapsed) · 헤더 z-600
+ *   ⑧ pageerror 0 · 게스트 정리 204
+ */
+import { chromium } from 'playwright';
+import { mkdirSync, writeFileSync, existsSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+
+const ROOT = process.cwd();
+const OUT = path.join(ROOT, 'qa-results', 'v2364-live');
+mkdirSync(OUT, { recursive: true });
+{
+  const sysroot = '/workspace/tmp/debs/sysroot/usr/lib/x86_64-linux-gnu';
+  const deps = ['/workspace/.tools/chromedeps/usr/lib/x86_64-linux-gnu', '/workspace/.tools/chromedeps/lib/x86_64-linux-gnu', '/workspace/.tools/libs/usr/lib/x86_64-linux-gnu', '/workspace/.tools/libs/lib/x86_64-linux-gnu'];
+  const extra = [sysroot, ...deps].filter((d) => existsSync(d));
+  const cur = String(process.env.LD_LIBRARY_PATH ?? '');
+  const add = extra.filter((d) => !cur.includes(d));
+  if (add.length) process.env.LD_LIBRARY_PATH = [...add, cur].filter(Boolean).join(':');
+}
+const BASE = process.env.MOA_BASE ?? 'https://moaplan-app.vercel.app';
+const PKG = JSON.parse(readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
+const VERSION = PKG.version;
+const TAG = (readFileSync(path.join(ROOT, 'src/lib/version.ts'), 'utf8').match(/BUILD_TAG = '([^']+)'/) ?? [])[1];
+const LABEL = `${VERSION} (${TAG})`;
+const envText = readFileSync(path.join(ROOT, '.env'), 'utf8');
+const env = (key) => envText.split('\n').find((l) => l.startsWith(`${key}=`))?.split('=').slice(1).join('=').trim() ?? '';
+const SUPABASE_URL = env('VITE_SUPABASE_URL');
+const SUPABASE_ANON = process.env.MOA_ANON ?? env('VITE_SUPABASE_ANON_KEY');
+
+const results = [];
+const rec = (step, ok, detail) => {
+  results.push({ step, ok, detail });
+  console.log(`${ok ? 'PASS' : 'FAIL'} · ${step} — ${JSON.stringify(detail).slice(0, 340)}`);
+};
+const shots = [];
+const errors = [];
+const consoleErrors = [];
+const browser = await chromium.launch({ args: ['--no-sandbox', '--disable-dev-shm-usage', '--font-render-hinting=none'] });
+const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'ko-KR', timezoneId: 'Asia/Seoul' });
+await ctx.addInitScript(() => {
+  try {
+    for (const [k, v] of Object.entries({
+      'moaplan:tour:optout': '1',
+      'moaplan.profile.skip': '1',
+      'moaplan.lang.v1': 'ko',
+      'moaplan.storeNotice.v1': 'done',
+      'moaplan.guestSaveNudge.v1': 'done',
+      'moaplan.guide.v1': 'done',
+    }))
+      localStorage.setItem(k, v);
+  } catch { /* ignore */ }
+});
+const p = await ctx.newPage();
+p.on('pageerror', (e) => errors.push(String(e?.message ?? e).slice(0, 180)));
+p.on('console', (m) => {
+  if (m.type() !== 'error') return;
+  const t = String(m.text() ?? '');
+  if (/Maps Demo Key|quota|Google Maps JavaScript API error|RefererNotAllowed/i.test(t)) consoleErrors.push(t.slice(0, 180));
+});
+const shot = async (name) => {
+  await p.evaluate(() => document.fonts.ready).catch(() => undefined);
+  await p.waitForTimeout(320);
+  const file = path.join(OUT, `${name}_390x844.png`);
+  await p.screenshot({ path: file });
+  shots.push(file);
+};
+const readToken = () =>
+  p.evaluate(() => {
+    for (const key of Object.keys(localStorage)) {
+      if (!key.includes('auth-token')) continue;
+      try {
+        const value = JSON.parse(localStorage.getItem(key) ?? '{}');
+        const found = value?.access_token ?? value?.currentSession?.access_token ?? value?.session?.access_token ?? null;
+        if (found) return found;
+      } catch { /* ignore */ }
+    }
+    return null;
+  });
+const closeOverlays = async () => {
+  for (const label of ['나중에', '닫기', '건너뛰기']) {
+    const btn = p.getByRole('button', { name: label, exact: true }).first();
+    if (await btn.count()) {
+      await btn.click({ timeout: 2500 }).catch(() => undefined);
+      await p.waitForTimeout(500);
+    }
+  }
+};
+const handleNickname = async () => {
+  if (!(await p.getByTestId('nickname-name').count())) return;
+  await p.getByTestId('nickname-name').fill('성우').catch(() => undefined);
+  await p.getByTestId('nickname-save').click().catch(() => undefined);
+  await p.waitForTimeout(2200);
+};
+const measureTop = () =>
+  p.evaluate(() => {
+    const wrap = document.querySelector('[data-testid="plan-travelbar-wrap"]');
+    const hint = document.querySelector('[data-testid="live-hint"]');
+    const header = document.querySelector('header');
+    return {
+      compact: wrap?.getAttribute('data-compact') ?? null,
+      wrapH: wrap ? Math.round(wrap.getBoundingClientRect().height) : null,
+      hintH: hint ? Math.round(hint.getBoundingClientRect().height) : 0,
+      headerZ: header ? getComputedStyle(header).zIndex : null,
+    };
+  });
+
+let token = null;
+let cleanup = null;
+
+try {
+  await p.goto(`${BASE}/`, { waitUntil: 'networkidle' });
+  await p.waitForTimeout(2200);
+  if (await p.getByText('로그인 없이 둘러보기').count()) {
+    await p.getByText('로그인 없이 둘러보기').first().click().catch(() => undefined);
+    await p.waitForTimeout(6500);
+  }
+  await handleNickname();
+  await closeOverlays();
+  token = await readToken();
+  await p.waitForTimeout(1600);
+  rec('⓪ 실서버 게스트 시작', Boolean(token), `token=${Boolean(token)} · ${p.url().replace(BASE, '')}`);
+
+  /* ⓪ 라이브 번들·서비스워커 버전 실측 */
+  const live = await p.evaluate(async () => {
+    const scripts = [...document.querySelectorAll('script[src]')].map((s) => s.getAttribute('src') ?? '');
+    const bundle = scripts.find((s) => /assets\/index-.*\.js$/.test(s)) ?? '';
+    let sw = '';
+    try {
+      const res = await fetch('/sw.js', { cache: 'no-store' });
+      const text = await res.text();
+      sw = (text.match(/moaplan-v23\.\d+/) ?? [''])[0];
+    } catch { /* ignore */ }
+    return { bundle, sw };
+  });
+  rec(
+    '⓪ 라이브 번들·서비스워커가 v23.63 이다',
+    /assets\/index-/.test(live.bundle) && live.sw === `moaplan-${TAG}`,
+    `bundle=${live.bundle} · sw=${live.sw}`,
+  );
+  await shot('00-home');
+  const homePurpose = await p.evaluate(() => (document.querySelector('[data-testid="home-purpose"]')?.textContent ?? '').replace(/\s+/g, ' ').trim());
+  rec('⓪ 홈 목적 한 줄 유지', /한 화면에/.test(homePurpose), homePurpose || '없음');
+
+  /* 오사카 일정 만들기 (빈 일정) */
+  const startNew = (await p.getByTestId('home-start-new').count()) ? p.getByTestId('home-start-new') : p.getByTestId('home-new-plan');
+  if (await startNew.count()) {
+    await startNew.first().click().catch(() => undefined);
+    await p.waitForTimeout(1600);
+    if (await p.getByTestId('newplan-quickcity-osaka').count()) {
+      await p.getByTestId('newplan-quickcity-osaka').click().catch(() => undefined);
+      await p.waitForTimeout(1400);
+    } else if (await p.getByTestId('newplan-manual').count()) {
+      await p.getByTestId('newplan-manual').click().catch(() => undefined);
+      await p.waitForTimeout(1100);
+    }
+    if (await p.getByTestId('newplan-submit').count()) await p.getByTestId('newplan-submit').click().catch(() => undefined);
+    await p.waitForTimeout(3800);
+    await handleNickname();
+    await closeOverlays();
+  }
+  const destNow = await p.getByTestId('plan-destination-open').innerText().catch(() => '');
+  rec('⓪ 오사카 목적지 일정 생성', p.url().includes('/plan/') && /오사카/.test(destNow), `${p.url().replace(BASE, '')} · dest=${destNow.trim()}`);
+  await p.waitForTimeout(1200);
+  const topExpanded = await measureTop();
+  rec('⑦ 스크롤 전 — 날씨·환율 칩과 1회 안내가 펼쳐져 있다(높이 기록)', (topExpanded.wrapH ?? 0) >= 20, `칩 ${topExpanded.wrapH}px · 안내 ${topExpanded.hintH}px · z=${topExpanded.headerZ}`);
+  await shot('08-plan-top-expanded');
+  await shot('01-plan-empty');
+
+  /* 장소 하나 담기 */
+  const openPlace = async () => {
+    if (await p.getByTestId('place-search-context').count()) return true;
+    const add = (await p.getByTestId('timeline-add-place').count()) ? p.getByTestId('timeline-add-place').first() : p.getByTestId('timeline-add-first').first();
+    if (await add.count()) {
+      await add.scrollIntoViewIfNeeded().catch(() => undefined);
+      await add.click({ timeout: 6000 }).catch(() => undefined);
+      await p.waitForTimeout(1500);
+    }
+    return (await p.getByTestId('place-search-context').count()) > 0;
+  };
+  let opened = await openPlace();
+  let rows = 0;
+  if (opened) {
+    await p.locator('input.input').first().fill('이치란').catch(() => undefined);
+    for (let i = 0; i < 60; i += 1) {
+      await p.waitForTimeout(400);
+      rows = await p.locator('[data-testid="place-remote-result"]').count();
+      if (rows > 0) break;
+    }
+    if (rows > 0) {
+      await p.locator('[data-testid="place-remote-result"]').first().click({ timeout: 5000 }).catch(() => undefined);
+      await p.waitForTimeout(1300);
+      if (await p.getByTestId('place-save').count()) {
+        await p.getByTestId('place-save').click({ timeout: 5000 }).catch(() => undefined);
+        await p.waitForTimeout(2400);
+      }
+    }
+    await closeOverlays();
+    await p.waitForTimeout(700);
+  }
+  rec('① 장소 하나 담기', rows > 0 && (await p.getByTestId('map-note').count()) >= 0, `rows=${rows}`);
+
+  /* 지도 — 지도 열기 + 폴백 기록 */
+  const openMap = p.locator('[aria-label="지도 열기"]').first();
+  if (await openMap.count()) {
+    await openMap.scrollIntoViewIfNeeded().catch(() => undefined);
+    await openMap.click({ timeout: 5000 }).catch(() => undefined);
+    await p.waitForTimeout(1600);
+  }
+  for (let i = 0; i < 12; i += 1) {
+    if (await p.getByTestId('map-note').count()) break;
+    await p.evaluate(() => window.scrollBy(0, 380));
+    await p.waitForTimeout(320);
+  }
+  await p.waitForTimeout(900);
+  const mapState = await p.evaluate(() => {
+    const scope = document.querySelector('[data-map-scope][data-map-active]');
+    return { active: scope?.getAttribute('data-map-active') ?? null, scope: scope?.getAttribute('data-map-scope') ?? null, scrollW: document.documentElement.scrollWidth };
+  });
+  rec(
+    '② 지도 상태 실측(구글맵 데모 키 한도 여부)',
+    ['google', 'kakao', 'basic'].includes(mapState.active),
+    `active="${mapState.active}" · scope=${mapState.scope} · console=${consoleErrors.length ? consoleErrors[0].slice(0, 80) : '한도 메시지 없음'}`,
+  );
+  await p.getByTestId('map-note').scrollIntoViewIfNeeded().catch(() => undefined);
+  await p.waitForTimeout(500);
+  await shot('03-map-basic');
+
+  /* ② 크게 보기 첫 1회 힌트 + 8px 간격 (라이브) */
+  const geom = await p.evaluate(() => {
+    const lock = document.querySelector('[data-testid="map-drag-toggle"]')?.getBoundingClientRect();
+    const imm = document.querySelector('[data-testid="map-immersive"]')?.getBoundingClientRect();
+    const hint = document.querySelector('[data-testid="map-immersive-hint"]');
+    const hr = hint?.getBoundingClientRect();
+    return {
+      gap: lock && imm ? Math.round(imm.top - lock.bottom) : null,
+      hint: hint ? { text: (hint.innerText ?? '').replace(/\s+/g, ' ').trim(), w: Math.round(hr.width), h: Math.round(hr.height), right: Math.round(hr.right) } : null,
+      immLeft: imm ? Math.round(imm.left) : null,
+    };
+  });
+  rec(
+    '② 라이브 — 잠금↔크게 보기 8px · 첫 1회 라벨 힌트가 버튼 왼쪽에 붙는다',
+    (geom.gap ?? 0) >= 8 && Boolean(geom.hint) && /지도 크게 보기/.test(geom.hint?.text ?? '') && (geom.hint?.right ?? 999) <= (geom.immLeft ?? 0) - 4,
+    `간격 ${geom.gap}px · 힌트 ${geom.hint ? `${geom.hint.w}×${geom.hint.h}@${geom.hint.right}` : '없음'} ≤ 버튼 ${geom.immLeft}`,
+  );
+  await shot('03a-map-immersive-hint');
+  if (geom.hint) {
+    await p.getByTestId('map-immersive-hint').click().catch(() => undefined);
+    await p.waitForTimeout(1200);
+  }
+  const immState = await p.evaluate(() => ({
+    pressed: document.querySelector('[data-testid="map-immersive"]')?.getAttribute('aria-pressed'),
+    stored: localStorage.getItem('moaplan.mapImmersiveHint.v1'),
+    height: (() => {
+      const scope = document.querySelector('[data-map-scope][data-map-active]');
+      const cand = scope ? [...scope.querySelectorAll('div')].filter((el) => el.style && /^\d+px$/.test(el.style.height)) : [];
+      return cand[0] ? Math.round(cand[0].getBoundingClientRect().height) : null;
+    })(),
+  }));
+  rec('② 힌트를 누르면 몰입(화면 62%)이 켜지고 힌트는 기기에 1회 기록된다', immState.pressed === 'true' && immState.stored === 'done' && (immState.height ?? 0) >= 480, `pressed=${immState.pressed} · h=${immState.height} · 저장=${immState.stored}`);
+  await p.getByTestId('map-note').scrollIntoViewIfNeeded().catch(() => undefined);
+  await p.waitForTimeout(400);
+  await shot('03b-map-immersive');
+  await p.getByTestId('map-immersive').click().catch(() => undefined);
+  await p.waitForTimeout(900);
+
+  /* 배지 근거 펼침 */
+  const badges = p.getByTestId('map-badges-more');
+  if (await badges.count()) {
+    await badges.first().click().catch(() => undefined);
+    await p.waitForTimeout(700);
+  }
+  await shot('03c-map-badges-open');
+
+  /* ③ 폴백 — '구글맵 앱에서 이 동선 보기' */
+  let fbActive = mapState.active;
+  let fb = null;
+  const readFallback = () =>
+    p.evaluate(() => {
+      const a = document.querySelector('[data-testid="map-google-route"]');
+      const scope = document.querySelector('[data-map-scope][data-map-active]');
+      if (!a) return { exists: false, active: scope?.getAttribute('data-map-active') ?? null };
+      const r = a.getBoundingClientRect();
+      return {
+        exists: true,
+        active: scope?.getAttribute('data-map-active') ?? null,
+        href: a.getAttribute('href') ?? '',
+        target: a.getAttribute('target') ?? '',
+        text: (a.innerText ?? '').replace(/\s+/g, ' ').trim(),
+        h: Math.round(r.height),
+        scrollW: document.documentElement.scrollWidth,
+      };
+    });
+  if (fbActive !== 'basic') {
+    await ctx.route(/maps\.googleapis\.com/, (r) => r.abort());
+    await p.goto(`${BASE}/#/`, { waitUntil: 'networkidle' }).catch(() => undefined);
+    await p.waitForTimeout(1500);
+    const card = p.getByRole('button', { name: /오사카/ }).first();
+    if (await card.count()) {
+      await card.click().catch(() => undefined);
+      await p.waitForTimeout(3000);
+    }
+    for (let i = 0; i < 14; i += 1) {
+      if (await p.getByTestId('map-note').count()) break;
+      const ob = p.locator('[aria-label="지도 열기"]').first();
+      if (await ob.count()) {
+        await ob.click().catch(() => undefined);
+        await p.waitForTimeout(800);
+      }
+      await p.evaluate(() => window.scrollBy(0, 380));
+      await p.waitForTimeout(320);
+    }
+    await p.waitForTimeout(900);
+    await ctx.unroute(/maps\.googleapis\.com/).catch(() => undefined);
+  }
+  fb = await readFallback();
+  let hrefOk = false;
+  try {
+    const u = new URL(fb.href ?? '');
+    hrefOk = u.hostname.endsWith('google.com') && u.pathname.startsWith('/maps/dir') && u.searchParams.get('api') === '1' && Boolean(u.searchParams.get('destination'));
+  } catch { hrefOk = false; }
+  rec(
+    "③ 라이브 폴백 — 지도 아래 '구글맵 앱에서 이 동선 보기' 원클릭(무료·새 창·키 없음)",
+    Boolean(fb.exists) && hrefOk && fb.target === '_blank' && /구글맵 앱에서 이 동선 보기/.test(fb.text ?? ''),
+    fb.exists ? `${(fb.href ?? '').slice(0, 110)} · active=${fb.active} · h=${fb.h}` : `링크 없음(active=${fb.active})`,
+  );
+  /* v23.64 ③ — 링크가 안내문 첫 줄(배지·근거 위)에 있고, 펼쳐도 같은 자리다. */
+  const routeRow = await p.evaluate(() => {
+    const box = (sel) => {
+      const el = document.querySelector(sel);
+      if (!el) return null;
+      const r = el.getBoundingClientRect();
+      return { top: Math.round(r.top), bottom: Math.round(r.bottom), h: Math.round(r.height) };
+    };
+    return { link: box('[data-testid="map-google-route"]'), badges: box('[data-testid="map-badges"]') };
+  });
+  rec(
+    '③ 라이브 — 폴백 링크가 안내문 첫 줄(배지 위)에 있다',
+    Boolean(routeRow.link) && Boolean(routeRow.badges) && (routeRow.link?.bottom ?? 9999) <= (routeRow.badges?.top ?? 0) + 1,
+    `링크 ${routeRow.link?.top}~${routeRow.link?.bottom} < 배지 ${routeRow.badges?.top} · h=${routeRow.link?.h}`,
+  );
+  const moreBtn = p.getByTestId('map-badges-more').first();
+  if (await moreBtn.count()) {
+    await moreBtn.click().catch(() => undefined);
+    await p.waitForTimeout(700);
+  }
+  const routeRowOpen = await p.evaluate(() => {
+    const box = (sel) => {
+      const el = document.querySelector(sel);
+      if (!el) return null;
+      const r = el.getBoundingClientRect();
+      return { top: Math.round(r.top), bottom: Math.round(r.bottom) };
+    };
+    return { link: box('[data-testid="map-google-route"]'), badges: box('[data-testid="map-badges"]') };
+  });
+  rec(
+    "③ 라이브 — '근거 더 보기'를 펼쳐도 폴백 링크가 같은 자리에 남는다",
+    Boolean(routeRowOpen.link) && (routeRowOpen.link?.bottom ?? 9999) <= (routeRowOpen.badges?.top ?? 0) + 1,
+    `펼침 뒤 링크 ${routeRowOpen.link?.top}~${routeRowOpen.link?.bottom} < 배지 ${routeRowOpen.badges?.top}`,
+  );
+  if (await moreBtn.count()) {
+    await moreBtn.click().catch(() => undefined);
+    await p.waitForTimeout(400);
+  }
+  await p.getByTestId('map-google-route').scrollIntoViewIfNeeded().catch(() => undefined);
+  await p.waitForTimeout(400);
+  await shot('07-map-google-route');
+
+  /* v23.64 ④ — ⤢ 아이콘 아래 상시 라벨(1회 힌트가 닫힌 뒤에도 남는다). */
+  const immLabel = await p.evaluate(() => {
+    const el = document.querySelector('[data-testid="map-immersive-label"]');
+    const btn = document.querySelector('[data-testid="map-immersive"]');
+    if (!el || !btn) return null;
+    const r = el.getBoundingClientRect();
+    const b = btn.getBoundingClientRect();
+    return { text: (el.innerText ?? '').trim(), w: Math.round(r.width), h: Math.round(r.height), top: Math.round(r.top), btnBottom: Math.round(b.bottom), pe: getComputedStyle(el).pointerEvents };
+  });
+  rec(
+    '④ 라이브 — 크게 보기 힌트가 닫힌 뒤에도 아이콘 아래 상시 라벨(32px)이 남는다',
+    Boolean(immLabel) && (immLabel?.w ?? 0) === 32 && (immLabel?.h ?? 0) >= 10 && (immLabel?.top ?? 0) >= (immLabel?.btnBottom ?? 9999) - 2 && immLabel?.pe === 'none',
+    immLabel ? `"${immLabel.text}" ${immLabel.w}×${immLabel.h}@${immLabel.top} ≥ 버튼 ${immLabel.btnBottom}` : '없음',
+  );
+  await shot('07b-map-immersive-label');
+
+  /* ④ 정산 — 실제 인원수 기반 가격 근거 */
+  const splitTab = p.getByTestId('plan-subtab-split');
+  if (await splitTab.count()) {
+    await splitTab.click().catch(() => undefined);
+    await p.waitForTimeout(1600);
+  }
+  const addMember = p.getByTestId('split-member-add').first();
+  if (await addMember.count()) {
+    await addMember.click().catch(() => undefined);
+    await p.waitForTimeout(900);
+    const nameInput = p.getByTestId('split-member-name');
+    if (await nameInput.count()) {
+      await nameInput.fill('수민').catch(() => undefined);
+      const save = p.getByTestId('split-member-add-save');
+      if (await save.count()) await save.first().click().catch(() => undefined);
+      await p.waitForTimeout(1800);
+    }
+  }
+  const basis = await p.evaluate(() => {
+    const el = document.querySelector('[data-testid="split-pass-basis"]');
+    if (!el) return null;
+    const r = el.getBoundingClientRect();
+    return { text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), h: Math.round(r.height), scrollW: document.documentElement.scrollWidth };
+  });
+  rec(
+    '④ 라이브 정산 — 실제 인원수·1인당 부담·일정 1건에 한 번',
+    Boolean(basis) && /이번 일정 \d+명/.test(basis?.text ?? '') && /1인당 약 [\d,]+원/.test(basis?.text ?? '') && /일정 1건에 한 번/.test(basis?.text ?? '') && /자동 결제 없음/.test(basis?.text ?? '') && (basis?.h ?? 99) <= 50,
+    basis ? `"${basis.text.slice(0, 88)}" · h=${basis.h}` : '없음(참여자 1명일 수 있음)',
+  );
+  const cmp = await p.evaluate(() => {
+    const el = document.querySelector('[data-testid="split-pass-compare"]');
+    if (!el) return null;
+    const r = el.getBoundingClientRect();
+    return { text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), h: Math.round(r.height), scrollW: document.documentElement.scrollWidth };
+  });
+  rec(
+    '④ 라이브 정산 — 무료 정산 vs 패스 리포트(CSV·PDF)의 차이를 비교 기준으로 보여 준다',
+    Boolean(cmp) && /무료 정산은 화면에서 바로/.test(cmp?.text ?? '') && /CSV·PDF/.test(cmp?.text ?? '') && /통화 3종·지출 10건/.test(cmp?.text ?? '') && (cmp?.h ?? 99) <= 40 && (cmp?.scrollW ?? 9999) <= 390,
+    cmp ? `"${cmp.text.slice(0, 76)}" · h=${cmp.h}` : '없음',
+  );
+  await p.getByTestId('split-pass-basis').scrollIntoViewIfNeeded().catch(() => undefined);
+  await p.evaluate(() => window.scrollBy(0, 90));
+  await p.waitForTimeout(400);
+  await shot('04-split-pass-basis');
+
+  /* ⑤ 페이월 — 무료/팀 패스 2열 · 맨 위 촬영 */
+  await p.goto(`${BASE}/#/`, { waitUntil: 'networkidle' }).catch(() => undefined);
+  await p.waitForTimeout(1600);
+  const chip = p.getByRole('button', { name: /팀 패스/ }).first();
+  if (await chip.count()) {
+    await chip.click().catch(() => undefined);
+    await p.waitForTimeout(1100);
+  }
+  const pay = await p.evaluate(() => {
+    const box = (sel) => {
+      const el = document.querySelector(sel);
+      if (!el) return null;
+      const r = el.getBoundingClientRect();
+      return { top: Math.round(r.top), bottom: Math.round(r.bottom), h: Math.round(r.height), w: Math.round(r.width), left: Math.round(r.left), text: (el.innerText ?? el.textContent ?? '').replace(/\s+/g, ' ').trim() };
+    };
+    const dlg = document.querySelector('[role="dialog"]');
+    const sc = dlg?.querySelector('.overflow-y-auto') ?? dlg;
+    if (sc) sc.scrollTop = 0;
+    const h = dlg?.querySelector('h2');
+    return {
+      free: box('[data-testid="pro-pass-free-box"]'),
+      paid: box('[data-testid="pro-pass-paid-box"]'),
+      example: box('[data-testid="pro-pass-example"]'),
+      card: box('[data-testid="pro-compare-glance"]'),
+      baseline: box('[data-testid="pro-free-baseline"]'),
+      ctaWrap: box('[role="dialog"] .sticky'),
+      money: (dlg?.innerText.match(/3,900원/g) ?? []).length,
+      headTop: h ? Math.round(h.getBoundingClientRect().top) : null,
+      dlgTop: dlg ? Math.round(dlg.getBoundingClientRect().top) : null,
+      scrollW: document.documentElement.scrollWidth,
+    };
+  });
+  rec(
+    '⑤ 라이브 페이월 — 무료/팀 패스 2열이 나란히 · 경계 카드 위 · 60px 이내 · 3,900원 1회',
+    Boolean(pay.free) && Boolean(pay.paid) && pay.free.left < pay.paid.left && Math.abs((pay.free.top ?? 0) - (pay.paid.top ?? 0)) <= 2 &&
+      /무료로 충분한 것/.test(pay.free?.text ?? '') && /총무/.test(pay.paid?.text ?? '') &&
+      (pay.example?.bottom ?? 9999) <= (pay.card?.top ?? 0) + 1 && (pay.example?.h ?? 99) <= 60 && pay.money === 1 && (pay.scrollW ?? 999) <= 390,
+    `무료 ${pay.free?.w}px · 팀 패스 ${pay.paid?.w}px · h=${pay.example?.h} · 금액 ${pay.money}곳`,
+  );
+  rec(
+    '⑤ 라이브 — 기준 줄이 시트 맨 위에서 고정 CTA 위에 온전히 보인다(카드 맨 위)',
+    Boolean(pay.baseline) && (pay.baseline?.bottom ?? 9999) <= (pay.ctaWrap?.top ?? 0) && (pay.baseline?.top ?? 0) >= (pay.dlgTop ?? 0),
+    `기준 ${pay.baseline?.top}~${pay.baseline?.bottom} ≤ CTA ${pay.ctaWrap?.top} · 카드 ${pay.card?.top}~${pay.card?.bottom}`,
+  );
+  await p.waitForTimeout(500);
+  await shot('05b-paywall-example');
+  await p.evaluate(() => {
+    const dlg = document.querySelector('[role="dialog"]');
+    const sc = dlg?.querySelector('.overflow-y-auto') ?? dlg;
+    if (sc) sc.scrollTop = 0;
+  }).catch(() => undefined);
+  await p.waitForTimeout(500);
+  rec('⑤ 페이월 컷은 시트 맨 위 — 헤더 잘림 0', (pay.headTop ?? 0) >= (pay.dlgTop ?? 0) && /이 일정 하나/.test(await p.evaluate(() => document.querySelector('[role="dialog"] h2')?.textContent ?? '')), `h2@${pay.headTop} ≥ 시트 ${pay.dlgTop}`);
+  await shot('05-paywall-boundary');
+  const close = p.getByRole('button', { name: '닫기', exact: true }).first();
+  if (await close.count()) await close.click().catch(() => undefined);
+  await p.waitForTimeout(500);
+
+  /* ⑥ 홈 밀도(일정이 생긴 뒤) */
+  await p.goto(`${BASE}/#/`, { waitUntil: 'networkidle' }).catch(() => undefined);
+  await p.waitForTimeout(1800);
+  await shot('04b-home-density');
+
+  /* ⑥ 게스트 백업 확인 + '파일이 없으면 다시 저장' */
+  await p.evaluate(() => {
+    try {
+      const d = new Date();
+      d.setDate(d.getDate() - 2);
+      localStorage.setItem('moaplan.backup.lastAt', d.toISOString());
+      localStorage.removeItem('moaplan.backup.confirmedAt');
+    } catch { /* ignore */ }
+  });
+  await p.goto(`${BASE}/#/me`, { waitUntil: 'networkidle' }).catch(() => undefined);
+  await p.waitForTimeout(1800);
+  const warn = p.getByTestId('guest-warning-toggle');
+  if (await warn.count()) {
+    await warn.first().click().catch(() => undefined);
+    await p.waitForTimeout(700);
+  }
+  const info = p.getByTestId('me-guest-save-info');
+  if (await info.count()) {
+    await info.first().click().catch(() => undefined);
+    await p.waitForTimeout(1000);
+  }
+  await shot('05-guest-save-sheet');
+  const confirmBtn = p.getByTestId('guest-sheet-backup-confirm');
+  if (await confirmBtn.count()) await confirmBtn.first().click().catch(() => undefined);
+  await p.waitForTimeout(800);
+  const again = await p.evaluate(() => {
+    const el = document.querySelector('[data-testid="guest-sheet-backup-again"]');
+    const conf = document.querySelector('[data-testid="guest-sheet-backup-confirmed"]');
+    if (!el) return null;
+    const r = el.getBoundingClientRect();
+    return { text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), h: Math.round(r.height), confirmed: Boolean(conf), scrollW: document.documentElement.scrollWidth };
+  });
+  rec(
+    "⑥ 게스트 백업 — 확인됨 뒤에도 '파일이 없으면 다시 저장' 길이 있다(라이브)",
+    Boolean(again) && again?.confirmed && /파일이 없으면 다시 저장/.test(again?.text ?? '') && (again?.h ?? 0) >= 22,
+    again ? `"${again.text}" · h=${again.h}` : '없음',
+  );
+  await shot('05c-guest-backup-again');
+  /* v23.64 ⑤ — 백업 횟수 3번째면 '이번엔 계정으로 옮겨 두기'를 한 번 권한다. */
+  await p.evaluate(() => {
+    try {
+      localStorage.setItem('moaplan.backup.count', '3');
+      const d = new Date();
+      d.setDate(d.getDate() - 1);
+      localStorage.setItem('moaplan.backup.lastAt', d.toISOString());
+      localStorage.setItem('moaplan.backup.confirmedAt', new Date().toISOString());
+    } catch { /* ignore */ }
+  });
+  let countLine = null;
+  for (let i = 0; i < 3; i += 1) {
+    const reInfo = p.getByTestId('me-guest-save-info');
+    if (await reInfo.count()) {
+      await reInfo.first().click().catch(() => undefined);
+      await p.waitForTimeout(800);
+    }
+    countLine = await p.evaluate(() => {
+      const el = document.querySelector('[data-testid="guest-sheet-backup-count"]');
+      return el ? { text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), h: Math.round(el.getBoundingClientRect().height) } : null;
+    });
+    if (countLine) break;
+  }
+  rec(
+    "⑤ 라이브 — 백업 3번째에 '계정으로 옮겨 두기'를 한 번 권한다(자동 이관 없음)",
+    Boolean(countLine) && /백업 3번째/.test(countLine?.text ?? '') && /계정으로 옮겨 두면/.test(countLine?.text ?? ''),
+    countLine ? `"${countLine.text}" · h=${countLine.h}` : '없음',
+  );
+  await shot('05d-guest-backup-third');
+  const closeSheet = p.getByRole('button', { name: '닫기', exact: true }).first();
+  if (await closeSheet.count()) await closeSheet.click().catch(() => undefined);
+  await p.waitForTimeout(600);
+
+  /* ⑥ 마이 — 보관 기간 한 줄 + 버전 */
+  await p.goto(`${BASE}/#/me`, { waitUntil: 'networkidle' }).catch(() => undefined);
+  await p.waitForTimeout(1600);
+  const me = await p.evaluate(() => {
+    const note = document.querySelector('[data-testid="me-storage-note"]');
+    return { note: (note?.innerText ?? '').replace(/\s+/g, ' ').trim(), h: note ? Math.round(note.getBoundingClientRect().height) : null, scrollW: document.documentElement.scrollWidth };
+  });
+  rec('⑥ 마이 — 보관 기간·삭제 경로 한 줄(라이브)', /보관 기간/.test(me.note) && /지우기/.test(me.note) && (me.scrollW ?? 999) <= 390, me.note ? `"${me.note.slice(0, 80)}" · h=${me.h}` : '없음');
+  const adv = p.getByTestId('me-advanced-toggle');
+  if (await adv.count()) {
+    await adv.scrollIntoViewIfNeeded().catch(() => undefined);
+    if ((await adv.getAttribute('aria-expanded')) !== 'true') {
+      await adv.click().catch(() => undefined);
+      await p.waitForTimeout(700);
+    }
+  }
+  let bodyText = await p.evaluate(() => document.body.innerText);
+  if (!bodyText.includes(TAG)) {
+    await adv.click().catch(() => undefined);
+    await p.waitForTimeout(700);
+    bodyText = await p.evaluate(() => document.body.innerText);
+  }
+  rec('⑥ 마이 버전 표기(라이브 번들)', bodyText.includes(LABEL), bodyText.match(/0\.8\.\d+ \(v23\.\d+\)/)?.[0] ?? '없음');
+  await shot('06-me-version');
+
+  /* ⑦ 일정 스크롤 — 상단 접힘 */
+  await p.goto(`${BASE}/#/`, { waitUntil: 'networkidle' }).catch(() => undefined);
+  await p.waitForTimeout(1400);
+  const card = p.getByRole('button', { name: /오사카/ }).first();
+  if (await card.count()) {
+    await card.click().catch(() => undefined);
+    await p.waitForTimeout(3000);
+  }
+  await p.evaluate(() => window.scrollTo(0, 0));
+  await p.waitForTimeout(700);
+  const before = await measureTop();
+  await p.evaluate(() => window.scrollTo(0, 420));
+  await p.waitForTimeout(900);
+  const after = await measureTop();
+  const switchHit = await p.evaluate(() => {
+    const s = document.querySelector('[role="switch"]');
+    if (!s) return null;
+    const r = s.getBoundingClientRect();
+    const mid = document.elementFromPoint(Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2));
+    return s.contains(mid) || mid === s;
+  });
+  rec(
+    '⑦ 라이브 — 스크롤하면 날씨·환율 칩이 접힌다(data-compact=1 · 높이 0)',
+    before.compact === '0' && (before.wrapH ?? 0) > 20 && after.compact === '1' && (after.wrapH ?? 99) === 0,
+    `${before.compact}(${before.wrapH}px) → ${after.compact}(${after.wrapH}px)`,
+  );
+  rec('⑦ 라이브 — 첫 1회 안내도 함께 비켜 준다', before.hintH > 8 && after.hintH === 0, `안내 ${before.hintH}px → ${after.hintH}px`);
+  rec('⑦ 라이브 — 헤더 z-[600] · 여행 모드 스위치 히트 유지', before.headerZ === '600' && switchHit === true, `z=${before.headerZ} · 스위치=${switchHit}`);
+  await shot('09-plan-top-collapsed');
+
+  rec('⑧ pageerror 0', errors.length === 0, errors.slice(0, 2).join(' | ') || '0');
+} catch (error) {
+  rec('실행 오류', false, error instanceof Error ? error.message : String(error));
+} finally {
+  if (token && SUPABASE_URL && SUPABASE_ANON) {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/delete_my_account`, {
+      method: 'POST',
+      headers: { apikey: SUPABASE_ANON, Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: '{}',
+    }).catch(() => null);
+    cleanup = res ? String(res.status) : 'error';
+    rec('⑨ 게스트 정리 delete_my_account', cleanup === '204', `status=${cleanup}`);
+  } else {
+    rec('⑨ 게스트 정리', false, `token=${Boolean(token)}`);
+  }
+  writeFileSync(
+    path.join(OUT, 'shots.json'),
+    JSON.stringify({ at: new Date().toISOString(), version: LABEL, base: BASE, results, shots, consoleErrors: consoleErrors.slice(0, 8), cleanup }, null, 1),
+  );
+  await browser.close().catch(() => undefined);
+}
+const failed = results.filter((r) => !r.ok);
+console.log(`\n==== v23.64 라이브 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} · 게스트 정리 ${cleanup} ====`);
+if (failed.length) process.exitCode = 1;

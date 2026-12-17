@@ -39,7 +39,7 @@ import { validateBackupFile, type BackupData, type BackupBoardBundle, type Backu
 import { restoreBackupData, sortItemsForBackup } from '../lib/backupRestore';
 import { APP_VERSION, APP_VERSION_LABEL } from '../lib/version';
 /* v23.59 ③ — 백업을 마친 때를 기기에 남긴다(홈 게스트 한 줄·저장 시트가 '마지막 백업'을 사실대로 말한다). */
-import { markBackupSaved } from '../lib/backupMemory';
+import { BACKUP_RECOMMEND_AT, markBackupSaved, readBackupCount } from '../lib/backupMemory';
 import { clearOfflinePacksForUser } from '../lib/offlinePack';
 import { clearGuestImportHint } from '../lib/guestImport';
 import { formatShort, localISODate, todayISO } from '../lib/date';
@@ -277,11 +277,20 @@ export function SettingsScreen({
       URL.revokeObjectURL(url);
       const itemCount = planBundles.reduce((sum, bundle) => sum + bundle.items.length, 0);
       markBackupSaved();
+      /* v23.64 ⑤ — 세 번째 백업을 받은 게스트에게만 '계정으로 옮겨 두기'를 토스트 한 줄로 권한다. */
+      const backupCount = readBackupCount();
+      const thirdBackupNote =
+        backupCount === BACKUP_RECOMMEND_AT && user.is_guest
+          ? tr(
+              ' 백업 3번째예요 — 계정으로 연결하면 기기를 바꿔도 집에 두고 이어서 쓸 수 있어요.',
+              ' That is backup 3 — linking an account keeps it when you change devices.',
+            )
+          : '';
       toast.show(
         tr(
           `일정 ${planBundles.length}개 · 장소 ${itemCount}곳 · 보관함 ${boardBundles.length}개를 백업했어요.`,
           `Backed up ${planBundles.length} plans, ${itemCount} places and ${boardBundles.length} boards.`,
-        ),
+        ) + thirdBackupNote,
         'success',
       );
     } catch (error) {

@@ -437,6 +437,19 @@ export function RouteMap({
           >
             {immersive ? <Minimize2 size={13} /> : <Maximize2 size={13} />}
           </button>
+          {/*
+           * v23.64 ④ — 1회 라벨 힌트가 닫힌 뒤에도 '크게 보기'를 다시 찾을 수 있게, 아이콘 지면
+           * 바로 아래에 **작은 상시 라벨**을 남긴다(32px 열에 맞춘 8.5px 글자, 높이 12px).
+           * 버튼 자리·크게 보기 동작·힌트 문법(v23.63 ③)은 그대로다 — 힌트와 달리 기기에 기록하지 않는다.
+           */}
+          <span
+            className="pointer-events-none absolute right-2 z-[500] w-8 text-center text-[8.5px] font-bold leading-[12px] text-ink-soft drop-shadow-[0_1px_1px_rgba(255,255,255,0.9)]"
+            style={{ top: 82 }}
+            aria-hidden="true"
+            data-testid="map-immersive-label"
+          >
+            {immersive ? trText('원래', 'Fit') : trText('크게', 'Big')}
+          </span>
           </div>
           <MapResizeHandle
             height={mapHeight}
@@ -449,6 +462,27 @@ export function RouteMap({
               v23.60 ④ — 세로 간격: 배지 줄·근거 상자·기본 줄이 4px 간격으로 붙어 '밀집'으로 읽혔다(Gemini).
               컨테이너 py 6→8px, 줄 사이 4→6px, 기본 줄에 2px 숨을 더 준다(총 4px 증가, 카드 높이 영향 小). */}
           <div className="border-t border-[#F2F4F6] px-3 py-2" data-testid="map-note">
+            {/*
+             * v23.64 ③ — 폴백의 '구글맵 앱에서 이 동선 보기'를 **지도 바로 아래 첫 줄**로 올린다.
+             * v23.63 ⑤ 는 이 링크를 안내문 맨 끝에 두었는데, '근거 더 보기'를 펼쳐 배지 근거를 읽으면
+             * 링크가 그 아래로 밀려 화면에서 사라졌다(3자 지적: "폅백 링크가 펌치면 밀려 보임").
+             * 자리를 첫 줄로 옮겨 펼침 상태와 무관하게 같은 자리에 둔다(지도 하단 고정 줄).
+             */}
+            {activeMap === 'basic' && (overseas || storedChoice !== 'basic') && googleRoute && (
+              <a
+                href={googleRoute}
+                target="_blank"
+                rel="noreferrer"
+                data-testid="map-google-route"
+                className="mb-1.5 flex min-h-[32px] items-center justify-between gap-1 rounded-lg bg-[#EEF5FF] px-2 py-1 text-[10.5px] font-bold text-brand-700 active:bg-[#E3EEFF]"
+              >
+                <span className="inline-flex min-w-0 items-center gap-1">
+                  <CornerUpRight size={11} className="shrink-0" aria-hidden />
+                  <span className="truncate">{trText('구글맵 앱에서 이 동선 보기', 'Open this route in Google Maps')}</span>
+                </span>
+                <span className="shrink-0 text-[9px] font-semibold text-brand-700/70">{trText('무료 · 새 창', 'Free · new tab')}</span>
+              </a>
+            )}
             {/*
              * v23.51 ① — 기능별 별 '데모·추정·미지원' 배지.
              * v23.52 ① — 배지를 **누를 수 있게** 바꿔 근거를 화면에 꺼낸다.
@@ -630,26 +664,6 @@ export function RouteMap({
               <p className="mt-1 text-[9.5px] leading-snug text-ink-faint">
                 {trText('· 장소를 눌러 지도 위치를 지정하면 지도·거리에 함께 나와요', '· Tap a place and set its map pin to include it here')}
               </p>
-            )}
-            {/*
-             * v23.63 ⑤ — 폴백에서는 이 지도에 도로·지명이 얇다. '그럼 실제 길은 어디서 보나'에
-             * 한 번으로 답한다: Day 순서 그대로 구글맵 길찾기 주소(API 키 불필요·무료)를 새 창으로.
-             * 지도 위가 아니라 지도 아래 줄이라 지도를 가리지 않는다.
-             */}
-            {activeMap === 'basic' && (overseas || storedChoice !== 'basic') && googleRoute && (
-              <a
-                href={googleRoute}
-                target="_blank"
-                rel="noreferrer"
-                data-testid="map-google-route"
-                className="mt-1.5 flex min-h-[32px] items-center justify-between gap-1 rounded-lg bg-[#EEF5FF] px-2 py-1 text-[10.5px] font-bold text-brand-700 active:bg-[#E3EEFF]"
-              >
-                <span className="inline-flex min-w-0 items-center gap-1">
-                  <CornerUpRight size={11} className="shrink-0" aria-hidden />
-                  <span className="truncate">{trText('구글맵 앱에서 이 동선 보기', 'Open this route in Google Maps')}</span>
-                </span>
-                <span className="shrink-0 text-[9px] font-semibold text-brand-700/70">{trText('무료 · 새 창', 'Free · new tab')}</span>
-              </a>
             )}
           </div>
         </div>

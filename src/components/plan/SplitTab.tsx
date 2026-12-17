@@ -712,6 +712,22 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
         </p>
       )}
 
+      {/*
+       * v23.64 ② — "왜 3,900원인가"의 **비교 기준**(3자 공통 최우선, 수익 6.2).
+       * v23.63 ① 은 1인당 환산만 보여 줬는데, 평가는 "무료 N빵과 유료 리포트가 결과에서 얼마나 다른지"를
+       * 물었다. 그래서 같은 숫자를 두 가지로 내는 방식을 **한 줄로 나란히** 적는다 — 무료는 화면에서 바로,
+       * 패스는 같은 숫자를 파일(CSV·PDF)로. 무료 기능을 줄이지 않고 설명만 더한다(미리보기 무제한 그대로).
+       * 건수·통화 수는 이 일정의 실제 값이 아니라 '예를 드는 기준'이라는 것이 문장에 드러나게 썼다.
+       */}
+      {!pro && (
+        <p className="mt-1 px-1 text-[10px] leading-relaxed text-ink-faint" data-testid="split-pass-compare">
+          {tr(
+            '무료 정산은 화면에서 바로 · 패스 리포트는 같은 숫자를 엑셀 CSV·PDF 한 장으로(예: 통화 3종·지출 10건이면 옮겨 적지 않고 파일 하나)',
+            'Free split stays on screen · the pass report puts the same numbers in one CSV/PDF (e.g. 3 currencies and 10 expenses: one file, no retyping)',
+          )}
+        </p>
+      )}
+
       <div className="space-y-1.5">
         {loading && <div className="h-16 animate-pulse rounded-2xl bg-white" />}
         {!loading && expenses.length === 0 && (

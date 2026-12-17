@@ -12,13 +12,7 @@
  */
 const KEY = 'moaplan.backup.lastAt';
 
-export function markBackupSaved(at: Date = new Date()) {
-  try {
-    localStorage.setItem(KEY, at.toISOString());
-  } catch {
-    /* 저장소를 못 쓰면 기억하지 않는다 — 화면은 '아직'으로 남을 뿐 기능은 그대로다. */
-  }
-}
+
 
 export function readLastBackupAt(): string | null {
   try {
@@ -80,4 +74,39 @@ export function readBackupConfirmedAt(): string | null {
 export function isBackupConfirmed(lastBackupAt: string | null, confirmedAt: string | null = readBackupConfirmedAt()): boolean {
   if (!lastBackupAt || !confirmedAt) return false;
   return Date.parse(confirmedAt) >= Date.parse(lastBackupAt);
+}
+
+/*
+ * v23.64 ⑤ — 이 기기에서 **백업 파일을 몇 번째 빈도로 받는지** 센다.
+ *
+ * 왜 필요한가
+ *   v23.62~v23.63 에서 '받았어요' 확인과 '다시 저장'까지 붙였지만, 같은 사람이 세 번째 백업을 받는
+ *   순간에도 화면은 첫 번째와 똑같은 문장을 반복했다(외부 평가: "반복 안내가 진전을 말하지 않는다").
+ *   백업을 세 번 받는 사람은 임시 게스트로 계속 쓰고 있다는 뜻이므로, 그 자리에서 **계정으로 옮겨 두기**를
+ *   한 번만 권한다(자동 이관은 여전히 보류 — 파일로 직접 옮기는 길만 안내한다).
+ *
+ * 저장 위치: localStorage `moaplan.backup.count` (정수 문자열)
+ */
+const COUNT_KEY = 'moaplan.backup.count';
+/** 이 횟수째에 '계정으로 옮겨 두기'를 권한다 — 임시 저장으로 세 번을 넘긴 시점. */
+export const BACKUP_RECOMMEND_AT = 3;
+
+export function markBackupSaved(at: Date = new Date()) {
+  try {
+    localStorage.setItem(KEY, at.toISOString());
+    const prev = Number(localStorage.getItem(COUNT_KEY) ?? '0');
+    localStorage.setItem(COUNT_KEY, String((Number.isFinite(prev) ? prev : 0) + 1));
+  } catch {
+    /* 저장소를 못 쓰면 기억하지 않는다 — 화면은 '아직'으로 남을 뿐 기능은 그대로다. */
+  }
+}
+
+/** 이 기기에서 백업 파일을 받은 횟수(읽지 못하면 0). */
+export function readBackupCount(): number {
+  try {
+    const n = Number(localStorage.getItem(COUNT_KEY) ?? '0');
+    return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
+  } catch {
+    return 0;
+  }
 }
