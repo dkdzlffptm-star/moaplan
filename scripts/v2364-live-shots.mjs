@@ -550,12 +550,18 @@ try {
       localStorage.setItem('moaplan.backup.confirmedAt', new Date().toISOString());
     } catch { /* ignore */ }
   });
+  /* 시트를 먼저 닫고(횟수를 바꾼 뒤 새로 열어야 다시 읽는다) 다시 연다. */
+  const preClose = p.getByRole('button', { name: '닫기', exact: true }).first();
+  if (await preClose.count()) await preClose.click().catch(() => undefined);
+  await p.waitForTimeout(600);
   let countLine = null;
   for (let i = 0; i < 3; i += 1) {
+    await p.goto(`${BASE}/#/me`, { waitUntil: 'networkidle' }).catch(() => undefined);
+    await p.waitForTimeout(1200);
     const reInfo = p.getByTestId('me-guest-save-info');
     if (await reInfo.count()) {
       await reInfo.first().click().catch(() => undefined);
-      await p.waitForTimeout(800);
+      await p.waitForTimeout(900);
     }
     countLine = await p.evaluate(() => {
       const el = document.querySelector('[data-testid="guest-sheet-backup-count"]');
@@ -599,12 +605,28 @@ try {
   await shot('06-me-version');
 
   /* ⑦ 일정 스크롤 — 상단 접힘 */
+  /* 앞 단계에서 열린 시트가 남아 있으면 카드 누름을 가로챈다 — 먼저 모두 닫는다. */
+  for (let i = 0; i < 3; i += 1) {
+    const open = await p.evaluate(() => Boolean(document.querySelector('[role="dialog"]')));
+    if (!open) break;
+    const closeDlg = p.getByRole('button', { name: '닫기', exact: true }).first();
+    if (await closeDlg.count()) await closeDlg.click().catch(() => undefined);
+    else await p.keyboard.press('Escape').catch(() => undefined);
+    await p.waitForTimeout(500);
+  }
   await p.goto(`${BASE}/#/`, { waitUntil: 'networkidle' }).catch(() => undefined);
   await p.waitForTimeout(1400);
-  const card = p.getByRole('button', { name: /오사카/ }).first();
-  if (await card.count()) {
-    await card.click().catch(() => undefined);
-    await p.waitForTimeout(3000);
+  for (let i = 0; i < 3; i += 1) {
+    if (/#\/plan\//.test(p.url())) break;
+    const card = p.getByRole('button', { name: /오사카/ }).first();
+    if (await card.count()) {
+      await card.click().catch(() => undefined);
+      await p.waitForTimeout(2500);
+    }
+    if (!/#\/plan\//.test(p.url())) {
+      await p.goto(`${BASE}/#/`, { waitUntil: 'networkidle' }).catch(() => undefined);
+      await p.waitForTimeout(1200);
+    }
   }
   await p.evaluate(() => window.scrollTo(0, 0));
   await p.waitForTimeout(700);
