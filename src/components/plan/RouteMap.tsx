@@ -339,8 +339,10 @@ export function RouteMap({
             testId="route-map-resize"
           />
           {/* 안내문 — 예전에는 조건부 문장이 이어 붙어 5줄이 됐다(v23.23 정보 밀도).
-              지금은 (1) 실제로 문제가 있을 때만 작은 칩으로 알리고 (2) 공통 안내는 한 줄로 줄인다. */}
-          <div className="border-t border-[#F2F4F6] px-3 py-1.5" data-testid="map-note">
+              지금은 (1) 실제로 문제가 있을 때만 작은 칩으로 알리고 (2) 공통 안내는 한 줄로 줄인다.
+              v23.60 ④ — 세로 간격: 배지 줄·근거 상자·기본 줄이 4px 간격으로 붙어 '밀집'으로 읽혔다(Gemini).
+              컨테이너 py 6→8px, 줄 사이 4→6px, 기본 줄에 2px 숨을 더 준다(총 4px 증가, 카드 높이 영향 小). */}
+          <div className="border-t border-[#F2F4F6] px-3 py-2" data-testid="map-note">
             {/*
              * v23.51 ① — 기능별 별 '데모·추정·미지원' 배지.
              * v23.52 ① — 배지를 **누를 수 있게** 바꿔 근거를 화면에 꺼낸다.
@@ -348,7 +350,7 @@ export function RouteMap({
              * 지도 데이터(OSM)와 걸음 시간(직선·도보 4km/h)은 무료 범위에서 바뀌지 않으므로,
              * 숨기지 않고 기능 옆에 붙이고, 누르면 그 자리에서 근거를 읽게 한다.
              */}
-            <div className="mb-1 flex flex-wrap items-center gap-1" data-testid="map-badges">
+            <div className="mb-1.5 flex flex-wrap items-center gap-1" data-testid="map-badges">
               <button
                 type="button"
                 aria-expanded={badgeDetail === 'source'}
@@ -417,7 +419,7 @@ export function RouteMap({
             </div>
             {badgeDetail && (
               <p
-                className="mb-1 rounded-lg bg-[#F7F8FA] px-2 py-1 text-[10px] leading-snug text-ink-soft"
+                className="mb-1.5 rounded-lg bg-[#F7F8FA] px-2 py-1 text-[10px] leading-snug text-ink-soft"
                 data-testid="map-badge-detail"
                 data-badge={badgeDetail}
                 role="status"
@@ -428,7 +430,7 @@ export function RouteMap({
               </p>
             )}
             {(overlapped > 0 || missingCount > 0 || offMap.length > 0) && (
-              <div className="mb-1 flex flex-wrap items-center gap-1">
+              <div className="mb-1.5 flex flex-wrap items-center gap-1">
                 {overlapped > 0 && (
                   <span
                     className="rounded-full bg-[#EEF5FF] px-2 py-0.5 text-[9.5px] font-bold text-brand"
@@ -463,7 +465,7 @@ export function RouteMap({
              * `map-note` 에는 '배지를 누르면 근거'가 그대로 있다).
              */}
             {!badgeDetail && (
-            <div className="flex items-start gap-1" data-testid="map-note-default">
+            <div className="flex items-start gap-1 pt-0.5" data-testid="map-note-default">
               <p className="min-w-0 flex-1 text-[10px] leading-snug text-ink-faint" data-testid="map-note-default-line">
                 {/* v23.58 ② — 기본 화면에는 **한 줄**만: 핀·배지의 쓰임과 '어림값'이라는 사실.
                     4km 기준·메모 핀 같은 세부는 '자세히'를 눌렀을 때 그 자리에서 편쳐 보여 준다(밀도). */}
@@ -506,7 +508,7 @@ export function RouteMap({
               </p>
             )}
             {missingCount > 0 && (
-              <p className="mt-0.5 text-[9.5px] leading-snug text-ink-faint">
+              <p className="mt-1 text-[9.5px] leading-snug text-ink-faint">
                 {trText('· 장소를 눌러 지도 위치를 지정하면 지도·거리에 함께 나와요', '· Tap a place and set its map pin to include it here')}
               </p>
             )}

@@ -43,8 +43,8 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.59', BUILD_TAG);
-  ok(pkg.version === '0.8.59', pkg.version);
+  ok(BUILD_TAG === 'v23.60', BUILD_TAG);
+  ok(pkg.version === '0.8.60', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -107,7 +107,7 @@ check('③ RouteMap — 지도 카드 하단 설명문을 한 줄 + 자세히로
   ok(/지도 출처 OpenStreetMap/.test(rm.slice(detailAt, detailAt + 2200)), '지도 출처가 자세히 안으로 옮겨지지 않았다');
   ok(/!badgeDetail && noteDetail && \(/.test(rm), "'자세히' 내용이 배지 근거와 함께 열린다(중복)");
   /* v23.53 ② 계약 — 배지 근거가 열린 동안 기본 줄은 그대로 감춘다. */
-  ok(/\{!badgeDetail && \(\s*<div className="flex items-start gap-1" data-testid="map-note-default">/.test(rm), '배지 근거 계약(기본 줄 감춤)이 깨졌다');
+  ok(/\{!badgeDetail && \(\s*<div className="[^"]*" data-testid="map-note-default">/.test(rm), '배지 근거 계약(기본 줄 감춤)이 깨졌다');
   ok(/배지를 누르면 근거/.test(rm), "닫힌 상태의 '배지를 누르면 근거' 문구가 없다");
   return '한 줄 + 자세히 · 4km 문구 보존 · 배지 계약 유지';
 });

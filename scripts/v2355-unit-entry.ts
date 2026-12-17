@@ -42,8 +42,8 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
   /* v23.56 계약 갱신 — 버전 리터럴 */
-  ok(/^v23\.59$/.test(BUILD_TAG), BUILD_TAG);
-  ok(pkg.version === '0.8.59', pkg.version);
+  ok(/^v23\.60$/.test(BUILD_TAG), BUILD_TAG);
+  ok(pkg.version === '0.8.60', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -134,13 +134,14 @@ check("⑤ HomeScreen — 게스트가 일정을 가진 동안 조용한 한 줄
   ok(/\{guestLive && \(plans\?\.length \?\? 0\) > 0 && \(/.test(hs), '게스트·일정 보유 조건이 없다');
   /* v23.56 ⑤ 계약 갱신 — 경고 톤('이 기기에만 있어요') → 권유 톤('백업해 두면 안심이에요') */
   /* v23.59 ③ 계약 갱신 — 둘째 줄이 막연한 권유 대신 '아직 백업한 적 없어요/마지막 백업 날짜'를 사실대로 말한다. */
-  ok(/게스트 일정, 백업해 두면 안심이에요/.test(hs) && /아직 백업한 적 없어요/.test(hs) && /기기를 바꿔도 이어갈 수 있어요/.test(hs), '문구가 없다');
+  ok(/게스트 일정, 백업해 두면 안심이에요/.test(hs) && /아직 백업한 적 없어요/.test(hs) && /기기를 바꿔도 이어가요/.test(hs) && /새 기기에서도 이어가요/.test(hs), '문구가 없다');
   const at = hs.indexOf('data-testid="home-guest-backup-nudge"');
   const block = hs.slice(Math.max(0, at - 800), at + 900);
   ok(/onClick=\{\(\) => setSaveSheetOpen\(true\)\}/.test(block), '누르면 저장·백업 안내 시트를 열지 않는다');
   ok(/aria-label=\{tr\('게스트 일정 백업 저장 안내 열기'/.test(block), '읽기 도구 이름이 없다');
   ok(/data-testid="home-store-chip"/.test(hs) && /data-testid="home-guest-import"/.test(hs), '기존 저장 칩·게스트 가져오기 카드 계약이 사라졌다');
-  ok(/min-h-\[32px\]|py-2 /.test(block), '한 줄 높이가 지나치게 커졌다');
+  /* v23.60 ② 계약 갱신 — 밀도: 카드 안쪽 여백을 py-2 → py-1.5 로 줄였다(높이는 실측 44px 이하). */
+  ok(/min-h-\[32px\]|py-1\.5 |py-2 /.test(block), '한 줄 높이가 지나치게 커졌다');
   return 'home-guest-backup-nudge(guestLive && plans>0) → GuestSaveSheet · 기존 칩/카드 유지';
 });
 

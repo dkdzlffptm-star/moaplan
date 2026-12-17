@@ -36,11 +36,41 @@ export function MapAutoNotice({
   const aria = onGoogle
     ? tr(MAP_TEXT.overseasBadgeGoogleAria.ko, MAP_TEXT.overseasBadgeGoogleAria.en)
     : tr(MAP_TEXT.overseasBadgeBasicAria.ko, MAP_TEXT.overseasBadgeBasicAria.en);
+  /*
+   * v23.60 ① — **왜 이 지도인지**를 사용자가 묻기 전에 배지 안에서 말한다(3자 공통 잔여 지적:
+   *   "해외 자동 안내 배지에는 이유 줄이 없다"). 구글맵이 한도·키 문제로 안 떠서 기본 지도가
+   *   그려지는 동안에는 두 번째 줄로 `MAP_TEXT.fallbackWhyShort`(이유 한 줄)를 적는다.
+   *   - 구글맵이 실제로 떠 있을 때는 이유가 없으므로 지금처럼 한 줄 필(pill)이다.
+   *   - v23.33 톤 계약('고장'이 아니라 '지금 보는 지도')은 그대로: 첫 줄은 `해외 일정 · 기본 지도로 보는 중`,
+   *     둘째 줄이 이유와 한계(영업시간·평점 없음)를 9.5px 보조 글자로 덧붙인다.
+   *   - 폭은 계속 `calc(100% - 120px)` 안이라 지도 조작 버튼(오른쪽)과 겹치지 않고,
+   *     잘림 대신 줄바꿈으로 보여 준다(v2335 M3 '잘리지 않음' 계약 유지).
+   */
+  if (!onGoogle) {
+    return (
+      <div
+        className={`pointer-events-none flex max-w-[calc(100%-120px)] items-start gap-1 rounded-lg border border-[#DCE9FF] bg-white/97 px-2 py-1 text-[10px] font-bold text-ink-soft shadow-sm ${className}`}
+        data-testid={testId}
+        data-map-auto="basic"
+        role="status"
+        aria-label={`${aria} ${tr(MAP_TEXT.fallbackWhyShort.ko, MAP_TEXT.fallbackWhyShort.en)}`}
+        aria-live="polite"
+      >
+        <Plane size={10} className="mt-[2px] shrink-0 text-brand" />
+        <span className="min-w-0">
+          <span className="block leading-snug">{label}</span>
+          <span className="mt-0.5 block break-keep text-[9.5px] font-medium leading-snug text-ink-soft" data-testid={`${testId}-why`}>
+            {tr(MAP_TEXT.fallbackWhyShort.ko, MAP_TEXT.fallbackWhyShort.en)}
+          </span>
+        </span>
+      </div>
+    );
+  }
   return (
     <div
       className={`pointer-events-none flex max-w-[calc(100%-120px)] items-center gap-1 rounded-full bg-white/95 px-2 py-1 text-[10px] font-bold text-ink-soft shadow-sm ${className}`}
       data-testid={testId}
-      data-map-auto={onGoogle ? 'google' : 'basic'}
+      data-map-auto="google"
       role="status"
       aria-label={aria}
       aria-live="polite"

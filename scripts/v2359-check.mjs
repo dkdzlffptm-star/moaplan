@@ -215,12 +215,12 @@ try {
   await p.waitForTimeout(1400);
   let bodyText = await p.evaluate(() => document.body.innerText.replace(/\s+/g, ' '));
   const adv = p.getByRole('button', { name: /고급/ });
-  if (!bodyText.includes('v23.59') && (await adv.count())) {
+  if (!bodyText.includes('v23.60') && (await adv.count())) {
     await adv.first().click().catch(() => undefined);
     await p.waitForTimeout(700);
     bodyText = await p.evaluate(() => document.body.innerText.replace(/\s+/g, ' '));
   }
-  record('⑤ 마이 버전 표기(package.json 대조)', bodyText.includes(PKG_VERSION) && bodyText.includes('v23.59'), `${PKG_VERSION} (v23.59)`);
+  record('⑤ 마이 버전 표기(package.json 대조)', bodyText.includes(PKG_VERSION) && bodyText.includes('v23.60'), `${PKG_VERSION} (v23.60)`);
   await shot(p, '06-me-version');
 
   record('⑥ pageerror 0', errors.length === 0, errors.slice(0, 2).join(' | ') || '없음');

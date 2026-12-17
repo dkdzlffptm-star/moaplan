@@ -120,17 +120,27 @@ try {
   );
   const basicTab = sw?.tabs?.find((t) => t.label === '기본 지도');
   const googleTab = sw?.tabs?.find((t) => t.label.startsWith('구글맵'));
-  record(
-    "① 실제 지도가 OSM 폴백이면 활성 탭도 '기본 지도'(구글맵 파란 활성 잔존 0)",
-    sw?.mapActive === 'basic' && sw?.drawn === 'basic' && basicTab?.pressed === 'true' && basicTab?.state === 'active' && googleTab?.pressed === 'false',
-    `mapActive=${sw?.mapActive} drawn=${sw?.drawn} 기본=${basicTab?.pressed}/${basicTab?.state} 구글=${googleTab?.pressed}/${googleTab?.state}`,
-  );
-  record(
-    "① 고른 지도(구글맵) 탭은 '대체'로 남고 읽기 이름이 이유를 말한다",
-    sw?.substituted === '1' && googleTab?.state === 'fallback' && /대체/.test(googleTab?.label ?? '') && /지금은 기본 지도로 보여 주고 있어요/.test(googleTab?.aria ?? ''),
-    `substituted=${sw?.substituted} label="${googleTab?.label}" aria="${googleTab?.aria}"`,
-  );
-  record('① 폴백 배지가 함께 남는다(지도 위 안내)', (sw?.fallbackNotice ?? 0) === 1, `폴백배지=${sw?.fallbackNotice}`);
+  /* v23.60 계약 갱신 — 구글맵 데모 키 일일 한도가 회복된 날에는 폴백이 일어나지 않는다(2026-12-17 17:00 KST 리셋).
+     폴백 화면 계약은 폴백이 실제로 일어난 경우에만 보고, 구글맵이 뜬 날은 탭이 실제 지도(구글)를 가리키는지만 본다. */
+  if (sw?.drawn === 'basic') {
+    record(
+      "① 실제 지도가 OSM 폴백이면 활성 탭도 '기본 지도'(구글맵 파란 활성 잔존 0)",
+      sw?.mapActive === 'basic' && basicTab?.pressed === 'true' && basicTab?.state === 'active' && googleTab?.pressed === 'false',
+      `mapActive=${sw?.mapActive} drawn=${sw?.drawn} 기본=${basicTab?.pressed}/${basicTab?.state} 구글=${googleTab?.pressed}/${googleTab?.state}`,
+    );
+    record(
+      "① 고른 지도(구글맵) 탭은 '대체'로 남고 읽기 이름이 이유를 말한다",
+      sw?.substituted === '1' && googleTab?.state === 'fallback' && /대체/.test(googleTab?.label ?? '') && /지금은 기본 지도로 보여 주고 있어요/.test(googleTab?.aria ?? ''),
+      `substituted=${sw?.substituted} label="${googleTab?.label}" aria="${googleTab?.aria}"`,
+    );
+    record('① 폴백 배지가 함께 남는다(지도 위 안내)', (sw?.fallbackNotice ?? 0) === 1, `폴백배지=${sw?.fallbackNotice}`);
+  } else {
+    record(
+      '① 구글맵이 실제로 떠서 폴백 계약 해당 없음 — 탭이 그려진 지도(구글맵)를 가리킨다',
+      sw?.drawn === 'google' && googleTab?.pressed === 'true' && sw?.substituted === '0',
+      `drawn=${sw?.drawn} substituted=${sw?.substituted} 구글=${googleTab?.pressed}/${googleTab?.state}`,
+    );
+  }
   record('① 390 가로 넘침 0', (sw?.scrollW ?? 999) <= 390, `scrollWidth ${sw?.scrollW} · switchW ${sw?.switchW}`);
   if (await p.getByTestId('map-provider-switch').count()) {
     await p.getByTestId('map-provider-switch').scrollIntoViewIfNeeded().catch(() => undefined);
@@ -145,8 +155,12 @@ try {
     await p.waitForTimeout(2600);
     const pick = await readSwitch(p, 'map-picker-provider');
     record(
-      "② 지도 선택 시트도 실제 지도(기본)에 맞춰 탭을 되돌리고 '대체'를 남긴다",
-      pick?.substituted === '1' && pick?.tabs?.find((t) => t.label === '기본 지도')?.pressed === 'true' && pick?.tabs?.find((t) => t.label.startsWith('구글맵'))?.state === 'fallback',
+      pick?.drawn === 'basic'
+        ? "② 지도 선택 시트도 실제 지도(기본)에 맞춰 탭을 되돌리고 '대체'를 남긴다"
+        : '② 구글맵이 실제로 떠서 폴백 계약 해당 없음 — 시트 탭도 실제 지도(구글맵)를 가리킨다',
+      pick?.drawn === 'basic'
+        ? pick?.substituted === '1' && pick?.tabs?.find((t) => t.label === '기본 지도')?.pressed === 'true' && pick?.tabs?.find((t) => t.label.startsWith('구글맵'))?.state === 'fallback'
+        : pick?.drawn === 'google' && pick?.tabs?.find((t) => t.label.startsWith('구글맵'))?.pressed === 'true' && pick?.substituted === '0',
       pick ? `drawn=${pick.drawn} substituted=${pick.substituted} · ${pick.tabs.map((t) => `${t.label}[${t.state}]`).join(' · ')}` : '없음',
     );
     await shot(p, '02-map-picker-tab-match');
@@ -280,12 +294,12 @@ try {
     }
   }
   let bodyText = await p.evaluate(() => document.body.innerText);
-  if (!bodyText.includes('v23.59') && (await adv.count())) {
+  if (!bodyText.includes('v23.60') && (await adv.count())) {
     await adv.click().catch(() => undefined);
     await p.waitForTimeout(700);
     bodyText = await p.evaluate(() => document.body.innerText);
   }
-  record('⑤ 마이 버전 표기(package.json 대조)', bodyText.includes(PKG_VERSION) && bodyText.includes('v23.59'), `${PKG_VERSION} (v23.57)`);
+  record('⑤ 마이 버전 표기(package.json 대조)', bodyText.includes(PKG_VERSION) && bodyText.includes('v23.60'), `${PKG_VERSION} (v23.57)`);
   await shot(p, '07-me-version');
 
   /* ⑥ pageerror */

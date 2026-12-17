@@ -387,12 +387,19 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
         {!pro && (
           /* v23.37: 결제 조건 한 줄을 CTA 바로 위로 옮겼다 — 본문 아래에 두니 88dvh 시트에서
              고정 CTA 가 이 줄을 잘라 '결제가 있는 것처럼' 보였다. 배지·버튼과 같은 말이라 한 줄로 줄인다. */
-          <p className="mb-2 rounded-lg bg-[#FFF9EC] px-2 py-1 text-center text-[10px] font-semibold leading-relaxed text-[#7A5A12]" data-testid="pro-beta-note">
-            {tr(
-              '지금은 결제 없이 30일이 그냥 켜져요 · 자동 갱신도 해지도 없어요',
-              'No payment now — the 30 days just turn on, with nothing to renew or cancel',
-            )}
-          </p>
+          <div className="mb-2 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1">
+            <span
+              className="shrink-0 rounded-full bg-[#FBE7B5] px-1.5 py-[1px] text-[9px] font-extrabold tracking-wide text-[#7A5A12]"
+              data-testid="pro-cta-beta-chip"
+            >
+              {tr('베타 · 실결제 없음', 'Beta · no real payment')}
+            </span>
+            <p className="text-center text-[10px] font-semibold leading-relaxed text-[#7A5A12]" data-testid="pro-beta-note">
+              {/* v23.60 ④ — 칩과 한 줄에 서도록 문장을 '결제 없이 … 갱신·해지 없음'으로 줄인다
+                  (390·360 실측 한 줄, v2343 단위 계약 갱신: '자동 갱신도 해지도 없어요' → '갱신·해지 없음'). */}
+              {tr('결제 없이 30일이 켜져요 · 갱신·해지 없음', '30 days on with no payment · no renew or cancel')}
+            </p>
+          </div>
         )}
         {!pro && (
           <button

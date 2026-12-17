@@ -552,7 +552,15 @@ export function HomeScreen({
             {/* v23.48 ② — 보이는 칩은 24px(줄 높이 유지)이지만, 누르는 띠는 위아래 10px씩 넓힌 44px로
                 맞춘다. 24×90px 칩은 손가락 목표(44px)에 못 미쳐 누르기 어렵다는 지적(3자 평가 중 Claude).
                 가짜 요소(after)는 레이아웃을 키우지 않아 첫 카드 위치가 그대로다. */}
-            {guestLive && (
+            {/*
+             * v23.60 ② — 첫 화면 밀도: 게스트가 일정을 가진 경우에는 바로 아래 백업 한 줄
+             * (`home-guest-backup-nudge`)이 같은 사실('이 기기에만 저장')을 더 구체적으로 말한다.
+             * 저장 칩까지 함께 두면 문장 줄 오른쪽 칩 + 백업 카드 + 헤더의 팀 패스 칩이 첫 카드 위에서
+             * 겹쳐 보인다(Gemini: "팀 패스 칩·저장 중 칩·백업 카드가 겹친다").
+             * 칩은 **안내할 일정이 없을 때**만 남긴다(그때는 백업 카드가 없다). v23.45 ①의 24px 칩·
+             * v23.48 ②의 44px 누르는 띠 계약은 그대로다.
+             */}
+            {guestLive && (plans?.length ?? 0) === 0 && (
               <button
                 type="button"
                 onClick={() => setSaveSheetOpen(true)}
@@ -582,7 +590,7 @@ export function HomeScreen({
           <button
             type="button"
             onClick={() => setSaveSheetOpen(true)}
-            className="mt-2.5 flex w-full items-center gap-2 rounded-xl border border-[#E9EDF2] bg-white px-2.5 py-2 text-left shadow-card active:bg-[#F7F8FA]"
+            className="mt-2 flex w-full items-center gap-2 rounded-xl border border-[#E9EDF2] bg-white px-2.5 py-1.5 text-left shadow-card active:bg-[#F7F8FA]"
             aria-label={tr('게스트 일정 백업 저장 안내 열기', 'Open guest backup guidance')}
             data-testid="home-guest-backup-nudge"
           >
@@ -590,10 +598,13 @@ export function HomeScreen({
               <CloudDownload size={14} />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-[11.5px] font-bold text-ink">
+              <span className="block truncate text-[11.5px] font-bold leading-snug text-ink">
                 {tr('게스트 일정, 백업해 두면 안심이에요', 'Guest plans — a backup keeps them safe')}
               </span>
-              <span className="block truncate text-[10px] text-ink-mute" data-testid="home-guest-backup-state">
+              {/* v23.60 ③ — 둘째 줄을 `truncate` 로 잘라 `…이어갈` 에서 끊기던 것을, 문장을 줄이고
+                  **두 줄까지** 보이게 한다(Gemini: "홈 백업 줄 둘째 문장이 잘린다"). 390px 에서는
+                  한 줄, 360px 에서는 두 줄로 접히며 카드가 13px 안에서만 자란다. */}
+              <span className="mt-0.5 block break-keep text-[10px] leading-snug text-ink-mute" data-testid="home-guest-backup-state">
                 {/*
                  * v23.59 ③ — 막연한 권유 대신 **지금 내 상태**를 말한다(GPT·Claude: "백업하면 뭐가 안전해지는지
                  * 모르겠다"). 마이 › 고급에서 백업 파일을 받은 적이 있으면 그 날짜와 지난 날짜를, 없으면
@@ -601,10 +612,10 @@ export function HomeScreen({
                  */}
                 {lastBackupAt
                   ? tr(
-                      `마지막 백업 ${formatBackupDay(lastBackupAt)} (${backupAgeLabel(lastBackupAt)}) · 기기를 바꿔도 이 파일로 이어갈 수 있어요`,
-                      `Last backup ${formatBackupDay(lastBackupAt)} (${backupAgeLabel(lastBackupAt)}) · this file restores it on a new device`,
+                      `마지막 백업 ${formatBackupDay(lastBackupAt)}(${backupAgeLabel(lastBackupAt)}) · 기기를 바꿔도 이어가요`,
+                      `Last backup ${formatBackupDay(lastBackupAt)} (${backupAgeLabel(lastBackupAt)}) · restores on a new device`,
                     )
-                  : tr('아직 백업한 적 없어요 · 한 번 받아 두면 기기를 바꿔도 이어갈 수 있어요', 'No backup yet · one file keeps it safe across devices')}
+                  : tr('아직 백업한 적 없어요 · 한 번 받아 두면 새 기기에서도 이어가요', 'No backup yet · one file carries it to a new device')}
               </span>
             </span>
             <span className="shrink-0 text-[10.5px] font-extrabold text-brand">{tr('백업 저장', 'Back up')}</span>

@@ -42,8 +42,8 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(/^v23\.59$/.test(BUILD_TAG), BUILD_TAG);
-  ok(pkg.version === '0.8.59', pkg.version);
+  ok(/^v23\.60$/.test(BUILD_TAG), BUILD_TAG);
+  ok(pkg.version === '0.8.60', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -138,7 +138,7 @@ check('⑥ HomeScreen — 게스트 백업 유도는 경고가 아니라 권유 
   ok(/data-testid="home-guest-backup-nudge"/.test(hs), '상시 유도 한 줄이 없다(v2355 계약)');
   ok(/게스트 일정, 백업해 두면 안심이에요/.test(hs), '권유 톤 문구가 없다');
   /* v23.59 ③ 계약 갱신 — 둘째 줄은 '아직 백업한 적 없어요'/마지막 백업 날짜로 사실을 말한다. */
-  ok(/아직 백업한 적 없어요/.test(hs) && /기기를 바꿔도 이어갈 수 있어요/.test(hs), '이득을 말하는 둘째 줄이 없다');
+  ok(/아직 백업한 적 없어요/.test(hs) && /기기를 바꿔도 이어가요/.test(hs), '이득을 말하는 둘째 줄이 없다');
   ok(!/게스트 일정은 이 기기에만 있어요/.test(hs), "경고 톤('이 기기에만 있어요')이 남아 있다");
   const at = hs.indexOf('data-testid="home-guest-backup-nudge"');
   const block = hs.slice(Math.max(0, at - 900), at + 900);

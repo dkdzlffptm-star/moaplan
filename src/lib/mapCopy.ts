@@ -37,6 +37,15 @@ export const MAP_TEXT = {
     ko: '기본 지도로 보고 있어요. 핀과 동선은 그대로 보이고, 길찾기는 구글맵으로 열 수 있어요.',
     en: 'Showing the basic map. Pins and routes stay as they are; directions open in Google Maps.',
   },
+  /**
+   * v23.60 ① — 해외 자동 안내 배지처럼 **지도 위 좁은 자리**에 이유를 한 줄만 붙이는 경우의 짧은 문장.
+   * 긴 문장(fallbackWhy)을 그대로 옮기면 배지가 3줄(52px)로 자라 지도를 가린다 — 이유만 말하고
+   * 한계(영업시간·평점)는 국내 폴백 배지·'자세히'가 맡는다.
+   */
+  fallbackWhyShort: {
+    ko: '구글맵이 지금 안 떠서예요',
+    en: 'Google Maps is not loading right now',
+  },
 
   /* ---------- 해외 일정 자동 전환 배지 ---------- */
   overseasBadgeGoogle: { ko: '해외 일정 · 구글맵 자동', en: 'Overseas · Google map' },
