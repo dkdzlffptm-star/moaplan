@@ -219,15 +219,21 @@ try {
   );
 
   /* ③ 폴백 오버레이 한 줄 — 구글 스크립트 차단으로 고정 */
-  await ctx.route(/maps\.googleapis\.com/, (r) => r.abort());
-  await openMapOnPlan(p, /오사카/);
+  /* v23.70 계약 갱신 — 구글맵 데모 키 회복(2026-12-18 17:00 KST 리셋) 이후 이 폴백 전용 검증은
+     요청을 막은 **새 컨텍스트**에서 잰다(이미 로드된 스크립트 재사용 방지). */
+  const ctxFb = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'ko-KR', timezoneId: 'Asia/Seoul' });
+  await ctxFb.addInitScript(initScript);
+  await ctxFb.route(/maps\.googleapis\.com/, (r) => r.abort());
+  const pFb = await ctxFb.newPage();
+  await enterGuest(pFb);
+  await openMapOnPlan(pFb, /오사카/);
   for (let i = 0; i < 12; i += 1) {
-    if (await p.getByTestId('map-auto-notice').count()) break;
-    await p.evaluate(() => window.scrollBy(0, 400));
-    await p.waitForTimeout(320);
+    if (await pFb.getByTestId('map-auto-notice').count()) break;
+    await pFb.evaluate(() => window.scrollBy(0, 400));
+    await pFb.waitForTimeout(320);
   }
-  await p.waitForTimeout(1000);
-  const badge = await p.evaluate(() => {
+  await pFb.waitForTimeout(1000);
+  const badge = await pFb.evaluate(() => {
     const el = document.querySelector('[data-testid="map-auto-notice"]');
     if (!el) return null;
     const r = el.getBoundingClientRect();
@@ -253,22 +259,22 @@ try {
     Boolean(badge) && /구글맵이 지금 안 떠서/.test(badge?.aria ?? '') && (badge?.whyH ?? 99) <= 1,
     badge ? `aria에 이유 · 화면 높이 ${badge.whyH}px` : '배지 없음',
   );
-  await shot(p, '05-map-fallback-thin');
-  const detailOpened = await p.evaluate(() => {
+  await shot(pFb, '05-map-fallback-thin');
+  const detailOpened = await pFb.evaluate(() => {
     const btn = document.querySelector('[data-testid="map-note-more"]');
     if (!btn) return null;
     btn.click();
     return true;
   });
-  await p.waitForTimeout(500);
-  const detail = await p.evaluate(() => (document.querySelector('[data-testid="map-note-detail"]')?.textContent ?? '').replace(/\s+/g, ' ').trim());
+  await pFb.waitForTimeout(500);
+  const detail = await pFb.evaluate(() => (document.querySelector('[data-testid="map-note-detail"]')?.textContent ?? '').replace(/\s+/g, ' ').trim());
   record(
     "③ 지도 아래 '자세히'를 열면 폴백 이유를 그 자리에서 읽는다",
     Boolean(detailOpened) && /구글맵이 지금 안 떠서/.test(detail) && /영업시간·평점/.test(detail),
     detail ? detail.slice(0, 80) : '자세히 없음',
   );
-  await shot(p, '06-map-detail-why');
-  await ctx.unroute(/maps\.googleapis\.com/).catch(() => undefined);
+  await shot(pFb, '06-map-detail-why');
+  await ctxFb.close().catch(() => undefined);
 
   /* ④ 빈 일정 3단계 흐름 */
   await p.goto(`${BASE}/#/`, { waitUntil: 'networkidle' }).catch(() => undefined);

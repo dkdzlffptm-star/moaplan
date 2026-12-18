@@ -311,10 +311,16 @@ try {
   await p.waitForTimeout(900);
 
   /* ⑤ 폴백 — 지도 아래 '구글맵 앱에서 이 동선 보기' */
-  await ctx.route(/maps\.googleapis\.com/, (r) => r.abort());
-  await openMapOnPlan(p, /오사카/);
-  await p.waitForTimeout(900);
-  const fb = await p.evaluate(() => {
+  /* v23.70 계약 갱신 — 2026-12-18 17:00 KST 리셋으로 구글맵 데모 키가 회복돼, 같은 컨텍스트에서는
+     이미 로드된 구글맵 스크립트로 그려진다. 폴백 전용 검증은 요청을 막은 **새 컨텍스트**에서 잰다. */
+  const ctxFb = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'ko-KR', timezoneId: 'Asia/Seoul' });
+  await ctxFb.addInitScript(initScript);
+  await ctxFb.route(/maps\.googleapis\.com/, (r) => r.abort());
+  const pFb = await ctxFb.newPage();
+  await enterGuest(pFb);
+  await openMapOnPlan(pFb, /오사카/);
+  await pFb.waitForTimeout(900);
+  const fb = await pFb.evaluate(() => {
     const a = document.querySelector('[data-testid="map-google-route"]');
     const note = document.querySelector('[data-testid="map-note"]')?.getBoundingClientRect();
     const scope = document.querySelector('[data-map-scope][data-map-active]');
@@ -347,8 +353,8 @@ try {
     hrefOk && fb.target === '_blank' && /noreferrer/.test(fb.rel ?? '') && /무료/.test(fb.text ?? ''),
     fb.exists ? `${(fb.href ?? '').slice(0, 120)} · target=${fb.target}` : '없음',
   );
-  await shot(p, '07-map-google-route');
-  await ctx.unroute(/maps\.googleapis\.com/).catch(() => undefined);
+  await shot(pFb, '07-map-google-route');
+  await ctxFb.close().catch(() => undefined);
 
   /* ⑥ 일정 상단 접기 — 날씨·환율 칩 + 1회 안내 */
   await openPlan(p, /오사카/);

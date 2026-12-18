@@ -43,8 +43,8 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.69', BUILD_TAG);
-  ok(pkg.version === '0.8.69', pkg.version);
+  ok(BUILD_TAG === 'v23.70', BUILD_TAG);
+  ok(pkg.version === '0.8.70', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -94,7 +94,7 @@ check('④ 홈 — 인사말 아래 12px급 앱 목적 한 줄(home.purpose ko/e
   ok(/'home\.purpose': \{/.test(i18n), 'i18n 에 home.purpose 키가 없다');
   const key = i18n.slice(i18n.indexOf("'home.purpose': {"), i18n.indexOf("'home.purpose': {") + 260);
   /* v23.69 ④ 계약 갱신 — '무엇이 중심이고 무엇이 붙는가'를 한눈에(GPT): 여행·모임 일정이 중심, 지도·정산이 붙는다. */
-  ok(/ko: '여행·모임 일정이 중심, 지도·정산이 붙어요'/.test(key), '한국어 문장이 계약과 다르다');
+  ok(/ko: '함께 짜고 장소 투표하는 여행·모임 일정 · 지도·정산'/.test(key), '한국어 문장이 계약과 다르다');
   ok(/en: '[^']+'/.test(key), '영어 문장이 없다');
   ok(/data-testid="home-purpose"/.test(hs) && /t\('home\.purpose'\)/.test(hs), '홈이 목적 한 줄을 그리지 않는다');
   const purposeAt = hs.indexOf('home-purpose');

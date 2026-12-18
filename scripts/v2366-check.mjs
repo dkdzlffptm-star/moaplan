@@ -108,6 +108,9 @@ try {
   await enterGuest(p);
 
   /* ① 지도 오버레이 — 폴백 고지는 지도 밖(안내문), 지도 위에는 조작 기둥만 */
+  /* v23.70 계약 갱신 — 구글맵 데모 키 회복(2026-12-18 17:00 KST 리셋) 이후 이 폴백 전용 검증은
+     구글맵 요청을 막아 폴백 상태를 만든 뒤 잰다(v2363 ⑤ 와 같은 방식). */
+  await ctx.route(/maps\.googleapis\.com/, (r) => r.abort());
   for (const [w, h] of [[390, 844], [360, 800]]) {
     await p.setViewportSize({ width: w, height: h });
     await openPlan(p, /성수동/);
@@ -186,6 +189,8 @@ try {
       await shot(p, '01-map-overlay-clean');
     }
   }
+
+  await ctx.unroute(/maps\.googleapis\.com/).catch(() => undefined);
 
   /* ② 게스트 스트립 — × 로 이번 세션 동안 접기 */
   await p.setViewportSize({ width: 390, height: 844 });

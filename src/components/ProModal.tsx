@@ -319,16 +319,26 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
               <span className="text-center font-semibold leading-snug text-brand-700">{tr(row.pass.ko, row.pass.en)}</span>
             </div>
           ))}
+          {/*
+            * v23.70 ④ — 경계 카드의 '패스에서 열려요'를 **기능 단위 대비**로 정리한다(GPT 1순위:
+            * "무료 한도·잠금 범위를 더 구체적인 기능/숫자 대비로"). 한 문단 나열 대신 왼쪽에 라벨,
+            * 오른쪽에 기능별 2열 항목 — 각 항목이 '무료 한도 → 팀 패스에서 열리는 것'을 그 자리에서 말한다.
+            * 기존 문구 조각(AI 10초 코스 2회 이후 등)과 카드 높이 예산(v2344 ≤260 · v2364 CTA 위)은 그대로.
+            */}
           <div className="border-t border-[#F2F4F6] bg-[#FBFCFD] px-2.5 py-1" data-testid="pro-pass-unlocks">
-            <p className="flex flex-wrap items-center gap-x-1 text-[10px] leading-snug">
-              <span className="font-extrabold text-brand-700">{tr('패스에서 열려요', 'Unlocked by the pass')}</span>
-              <span className="font-semibold text-ink-soft">
-                {tr(
-                  'AI 10초 코스 2회 이후 · 영수증 AI 스캔 3장 이후 · 정산 CSV·PDF·복사 · 오프라인 팩 저장·열람 · 포토북 30장 이후',
-                  'AI course past 2 · receipt scans past 3 · settlement CSV/PDF/copy · offline pack save & view · photo book past 30',
-                )}
-              </span>
-            </p>
+            <div className="flex items-start gap-1.5">
+              <p className="flex shrink-0 flex-col text-[9.5px] font-extrabold leading-[12px] text-brand-700">
+                <span>{tr('패스에서', 'Pass')}</span>
+                <span>{tr('열려요', 'unlocks')}</span>
+              </p>
+              <ul className="grid min-w-0 flex-1 grid-cols-2 gap-x-1.5 gap-y-0 text-[9.5px] font-semibold leading-[11px] text-ink-soft">
+                <li className="break-keep">{tr('AI 10초 코스 2회 이후 → 무제한', 'AI course past 2 → unlimited')}</li>
+                <li className="break-keep">{tr('영수증 AI 스캔 3장 이후 → 무제한', 'Receipt scans past 3 → unlimited')}</li>
+                <li className="break-keep">{tr('정산 CSV·PDF·복사 (무료: 미리보기)', 'Settlement CSV·PDF·copy (free: preview)')}</li>
+                <li className="break-keep">{tr('오프라인 팩 저장·열람 (무료: 미리보기)', 'Offline pack save & view (free: preview)')}</li>
+                <li className="break-keep">{tr('포토북 30장 이후 → 무제한', 'Photo book past 30 → unlimited')}</li>
+              </ul>
+            </div>
           </div>
         </div>
       )}

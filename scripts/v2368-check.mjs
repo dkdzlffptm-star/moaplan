@@ -112,6 +112,9 @@ try {
   await enterGuest(p);
 
   /* ① 지도 위 Floating UI — 힌트 칩 → 같은 자리 라벨 */
+  /* v23.70 계약 갱신 — 2026-12-18 17:00 KST 리셋으로 구글맵 데모 키가 회복돼, 폴백(기본 지도) 전용
+     검증은 v2363 ⑤ 와 같은 방식으로 구글맵 요청을 막아 폴백 상태를 만든 뒤 잰다. */
+  await ctx.route(/maps\.googleapis\.com/, (r) => r.abort());
   await openPlan(p, /성수동/);
   await openMap(p);
   const beforeUse = await p.evaluate(() => {
@@ -232,6 +235,8 @@ try {
   await shot(p, '03-badge-source-full-name');
   await p.getByTestId('map-badge-source').click().catch(() => undefined);
   await p.waitForTimeout(300);
+
+  await ctx.unroute(/maps\.googleapis\.com/).catch(() => undefined);
 
   /* ④ 해외 장소 카드 힌트 — 오사카 일정의 장소 추가 시트 */
   await openPlan(p, /오사카/);

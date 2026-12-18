@@ -121,8 +121,8 @@ try {
       return { text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), w: Math.round(r.width), h: Math.round(r.height), top: Math.round(r.top), fs: parseFloat(cs.fontSize), lines: Math.round(r.height / lh), scrollW: document.documentElement.scrollWidth };
     });
     record(
-      `① ${w}px — 홈 목적 한 줄 '여행·모임 일정이 중심, 지도·정산이 붙어요' · 한 줄 · 넘침 0`,
-      Boolean(purpose) && purpose.text === '여행·모임 일정이 중심, 지도·정산이 붙어요' && purpose.lines === 1 && purpose.h <= 18 && purpose.fs <= 12.5 && purpose.scrollW <= w,
+      `① ${w}px — 홈 목적 한 줄 '함께 짜고 장소 투표하는 여행·모임 일정 · 지도·정산' · 한 줄 · 넘침 0`,
+      Boolean(purpose) && purpose.text === '함께 짜고 장소 투표하는 여행·모임 일정 · 지도·정산' && purpose.lines === 1 && purpose.h <= 18 && purpose.fs <= 12.5 && purpose.scrollW <= w,
       purpose ? `"${purpose.text}" · h=${purpose.h} lines=${purpose.lines} fs=${purpose.fs} scrollW=${purpose.scrollW}` : '없음',
     );
   }
@@ -319,8 +319,8 @@ try {
     return { text: (steps?.innerText ?? '').replace(/\s+/g, ' ').trim(), cardW: Math.round(r.width), stepsH: steps ? Math.round(steps.getBoundingClientRect().height) : null };
   });
   record(
-    '⑥ 로그인 직후 홈 — 게스트 가져오기 카드에 3단계(1 백업 저장 → 2 로그인 완료 → 3 복원만 남았어요)',
-    Boolean(imp) && /1 백업 저장/.test(imp?.text ?? '') && /2 로그인 완료/.test(imp?.text ?? '') && /3 복원만 남았어요/.test(imp?.text ?? '') && (imp?.cardW ?? 999) <= 390,
+    '⑥ 로그인 직후 홈 — 게스트 가져오기 카드에 3단계 상태(1 백업 저장 전 → 2 로그인 완료 → 3 복원 남음)',
+    Boolean(imp) && /1 백업 저장/.test(imp?.text ?? '') && /2 로그인 완료/.test(imp?.text ?? '') && /3 복원 남음/.test(imp?.text ?? '') && (imp?.cardW ?? 999) <= 390,
     imp ? `"${imp.text}" · 카드 ${imp.cardW}px` : '없음',
   );
   await shot(p, '06-home-guest-import-steps');

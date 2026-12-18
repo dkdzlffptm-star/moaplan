@@ -89,8 +89,10 @@ const MESSAGES: Record<string, { ko: string; en: string }> = {
      v23.69 ④ — "무엇이 중심이고 무엇이 붙는가"를 한눈에(GPT): 여행·모임 일정이 중심, 지도·정산은 그에 붙는다.
      390·360 모두 한 줄(h ≤ 16) 계약(v2361 ③)을 지키도록 짧게 쓴다. */
   'home.purpose': {
-    ko: '여행·모임 일정이 중심, 지도·정산이 붙어요',
-    en: 'Trips and meetups first — map and splitting come along',
+    /* v23.70 ② — 협업(함께 짜기)과 장소 투표 차별점을 홈 부제에 직접 드러낸다(Claude).
+       390·360 모두 한 줄(h ≤ 16) 계약(v2361 ③)을 지키도록 짧게 쓴다. */
+    ko: '함께 짜고 장소 투표하는 여행·모임 일정 · 지도·정산',
+    en: 'Plan together, vote on places — trips, meetups, map & splitting',
   },
   'home.upcoming': { ko: '다가오는 일정', en: 'Upcoming' },
   'home.statsPrefix': { ko: '다가오는 일정 ', en: 'Upcoming ' },

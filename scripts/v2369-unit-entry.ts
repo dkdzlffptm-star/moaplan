@@ -42,23 +42,23 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.69', BUILD_TAG);
-  ok(pkg.version === '0.8.69', pkg.version);
+  ok(BUILD_TAG === 'v23.70', BUILD_TAG);
+  ok(pkg.version === '0.8.70', pkg.version);
   return APP_VERSION_LABEL;
 });
 
 /* ② */
-check('② 홈 목적 한 줄 — 여행·모임 일정이 중심이고 지도·정산이 붙는다(ko/en)', () => {
+check('② 홈 목적 한 줄 — 함께 짜고 장소 투표하는 여행·모임 일정 · 지도·정산(ko/en)', () => {
   const i18n = read('src/lib/i18n.ts');
   const at = i18n.indexOf("'home.purpose': {");
   ok(at > 0, 'i18n 에 home.purpose 키가 없다');
   const block = i18n.slice(at, at + 260);
-  ok(/ko: '여행·모임 일정이 중심, 지도·정산이 붙어요'/.test(block), '한국어 문장이 계약과 다르다');
+  ok(/ko: '함께 짜고 장소 투표하는 여행·모임 일정 · 지도·정산'/.test(block), '한국어 문장이 계약과 다르다');
   ok(/en: '[^']+'/.test(block), '영어 문장이 없다');
-  ok(/일정이 중심/.test(block) && /지도·정산이 붙/.test(block), '중심축·붙는 구조가 문장에 없다');
+  ok(/함께 짜고/.test(block) && /투표/.test(block) && /지도·정산/.test(block), '협업·투표·지도·정산 구조가 문장에 없다');
   const hs = code('src/components/HomeScreen.tsx');
   ok(/data-testid="home-purpose"/.test(hs) && /t\('home\.purpose'\)/.test(hs), '홈이 목적 한 줄을 그리지 않는다');
-  return 'ko: 여행·모임 일정이 중심, 지도·정산이 붙어요';
+  return 'ko: 함께 짜고 장소 투표하는 여행·모임 일정 · 지도·정산';
 });
 
 /* ③ */
@@ -116,7 +116,7 @@ check("⑤ 복원 완료 안내 — 성공 때 기기에 남겨 새로 고침 �
   const impAt = hs.indexOf('data-testid="home-guest-import-steps"');
   ok(impAt > 0, '홈 게스트 가져오기 카드에 3단계 재안내가 없다');
   const impBlock = hs.slice(impAt - 200, impAt + 900);
-  ok(/1 백업 저장/.test(impBlock) && /2 로그인 완료/.test(impBlock) && /3 복원만 남았어요/.test(impBlock), '로그인 직후 3단계가 1→2(완료)→3(복원 남음)이 아니다');
+  ok(/1 백업 저장/.test(impBlock) && /2 로그인 완료/.test(impBlock) && /3 복원 남음/.test(impBlock), '로그인 직후 3단계가 1→2(완료)→3(복원 남음)이 아니다');
   ok(!/자동으로 옮|자동 이관/.test(hs), '홈이 자동 이관을 약속한다(보류 항목)');
   return '기록 2경로 · 배너+닫기 · 홈 카드 3단계 · 자동 이관 0';
 });

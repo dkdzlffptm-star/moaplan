@@ -46,7 +46,7 @@ import {
 } from '../lib/guestImport';
 import type { AppUser, Plan, PlanInvite } from '../types';
 /* v23.59 ③ — 게스트 백업 한 줄이 '마지막 백업'을 사실대로 말하게 한다. */
-import { backupAgeLabel, formatBackupDay, readLastBackupAt } from '../lib/backupMemory';
+import { backupAgeLabel, formatBackupDay, isBackupConfirmed, readLastBackupAt, readRestoreComplete } from '../lib/backupMemory';
 
 type Filter = 'all' | 'daily' | 'travel';
 
@@ -198,12 +198,17 @@ export function HomeScreen({
   const [saveSheetOpen, setSaveSheetOpen] = useState(false);
   /* 마지막 백업 시각 — 마이 › 고급에서 백업을 마치고 홈으로 돌아오면 그 자리에서 새 값으로 다시 그려진다. */
   const lastBackupAt = user.is_guest ? readLastBackupAt() : null;
+  /* v23.70 ① — 백업 저장·로그인·복원 상태를 각각 구분해 보여 주기 위한 기기 기억(서버 조회 없음). */
+  const lastBackupConfirmed = user.is_guest ? isBackupConfirmed(lastBackupAt) : false;
+  const deviceBackupAt = readLastBackupAt();
   /**
    * v23.54 ② — 게스트로 쓰다가 다른 계정으로 로그인한 직후, '게스트 일정 가져오기'(백업 파일 복원) 안내.
    * 자동 이관은 하지 않는다(보류 항목) — 이미 있는 백업 파일 복원 줄을 열어 주기만 한다.
    */
   const [guestImportHint, setGuestImportHint] = useState<GuestImportHint | null>(() => readGuestImportHint());
   const offerGuestImport = shouldOfferGuestImport(user, guestImportHint);
+  /* v23.70 ① — 로그인 직후 '복원 남음/완료'를 구분해 보여 주기 위한 기기 기억. */
+  const restoreComplete = offerGuestImport ? readRestoreComplete() : null;
   const goGuestImport = () => {
     try {
       sessionStorage.setItem('moaplan.me.openAdvanced', '1');
@@ -632,6 +637,21 @@ export function HomeScreen({
                     )
                   : tr('아직 백업한 적 없어요 · 한 번 받아 두면 새 기기에서도 이어가요', 'No backup yet · one file carries it to a new device')}
               </span>
+              {/* v23.70 ① — 3단계를 '각각 어디까지 됐는지'로 나눠 보여 준다(GPT 1순위).
+                  게스트이므로 로그인·복원은 아직 남은 단계다 — 자동 이관은 약속하지 않는다. */}
+              <span className="mt-1 flex flex-wrap items-center gap-1 text-[9.5px] font-bold leading-4" data-testid="home-guest-backup-status">
+                <span className={lastBackupAt ? (lastBackupConfirmed ? 'rounded-full bg-[#E8F4EE] px-1.5 py-[1px] text-[#0B6B4F] dark:bg-emerald-400/15 dark:text-emerald-300' : 'rounded-full bg-[#FFF7E8] px-1.5 py-[1px] text-[#9A6A00] dark:bg-amber-400/15 dark:text-amber-300') : 'rounded-full bg-[#F2F4F6] px-1.5 py-[1px] text-ink-soft dark:bg-white/10 dark:text-white/80'}>
+                  {lastBackupAt
+                    ? lastBackupConfirmed
+                      ? tr('1 백업 저장 완료', '1 Backup saved')
+                      : tr('1 백업 저장 확인 전', '1 Backup unconfirmed')
+                    : tr('1 백업 저장 전', '1 Save backup')}
+                </span>
+                <span aria-hidden="true" className="text-ink-faint">→</span>
+                <span className="rounded-full bg-[#F2F4F6] px-1.5 py-[1px] text-ink-soft dark:bg-white/10 dark:text-white/80">{tr('2 로그인 전', '2 Sign-in pending')}</span>
+                <span aria-hidden="true" className="text-ink-faint">→</span>
+                <span className="rounded-full bg-[#EEF5FF] px-1.5 py-[1px] text-brand-700 dark:bg-brand/15 dark:text-brand-300">{tr('3 복원 남음', '3 Restore pending')}</span>
+              </span>
             </span>
             <span className="shrink-0 text-[10.5px] font-bold text-brand">{tr('백업 저장', 'Back up')}</span>
           </button>
@@ -656,15 +676,21 @@ export function HomeScreen({
              * v23.69 ② — 로그인 **직후**에도 3단계를 다시 붙인다(GPT 2순위: '로그인 직전·직후 반복 안내').
              * 1·2는 이미 지났고 지금은 3번(복원)만 남았다는 것을 한 줄로 — 자동 이관은 약속하지 않는다.
              */}
+            {/* v23.70 ① — 로그인 직후에도 세 단계를 '각각의 상태'로 구분한다(GPT 1순위):
+                백업 저장 완료/전 · 로그인 완료 · 복원 남음/완료. 자동 이관은 약속하지 않는다. */}
             <p
               className="mt-1 flex flex-wrap items-center gap-1 text-[10px] font-bold leading-4 text-brand-700"
               data-testid="home-guest-import-steps"
             >
-              <span className="rounded-full bg-brand-50 px-1.5 py-[1px]">{tr('1 백업 저장', '1 Save backup')}</span>
+              <span className={deviceBackupAt ? 'rounded-full bg-[#E8F4EE] px-1.5 py-[1px] text-[#0B6B4F]' : 'rounded-full bg-[#F2F4F6] px-1.5 py-[1px] text-ink-soft'}>
+                {deviceBackupAt ? tr('1 백업 저장 완료', '1 Backup saved') : tr('1 백업 저장 전', '1 Save backup')}
+              </span>
               <span aria-hidden="true">→</span>
-              <span className="rounded-full bg-brand-50 px-1.5 py-[1px]">{tr('2 로그인 완료', '2 Signed in')}</span>
+              <span className="rounded-full bg-[#E8F4EE] px-1.5 py-[1px] text-[#0B6B4F]">{tr('2 로그인 완료', '2 Signed in')}</span>
               <span aria-hidden="true">→</span>
-              <span className="rounded-full bg-brand px-1.5 py-[1px] text-white">{tr('3 복원만 남았어요', '3 Restore is left')}</span>
+              <span className={restoreComplete ? 'rounded-full bg-[#E8F4EE] px-1.5 py-[1px] text-[#0B6B4F]' : 'rounded-full bg-brand px-1.5 py-[1px] text-white'}>
+                {restoreComplete ? tr('3 복원 완료', '3 Restored') : tr('3 복원 남음', '3 Restore pending')}
+              </span>
             </p>
             <div className="mt-2 flex gap-1.5">
               <button

@@ -195,12 +195,20 @@ export function GuestSaveSheet({
                * 내부 스크롤 0)과 스트립·시트의 기존 testid 는 그대로다. 사실과 맞춘다: 복원은 마이 › 고급의
                * '백업 파일에서 복원'이 하는 일이다.
                */}
+              {/* v23.70 ① — 3단계를 '각각 어디까지 됐는지'로 구분한다(GPT 1순위: 백업 저장 완료 ·
+                  로그인 완료 · 복원 남음을 각각 표시). 게스트 시트이므로 로그인·복원은 아직 남은 단계다. */}
               <p className="mt-1 flex flex-wrap items-center gap-1 text-[10px] font-bold leading-4 text-[#0B6B4F]" data-testid="guest-sheet-steps">
-                <span className="rounded-full bg-[#FBFDFC] px-1.5 py-[1px] ring-1 ring-[#BFE3D2]">{tr('1 백업 저장', '1 Save backup')}</span>
+                <span className={lastBackupAt ? (backupConfirmed ? 'rounded-full bg-[#E8F4EE] px-1.5 py-[1px] ring-1 ring-[#BFE3D2]' : 'rounded-full bg-[#FFF7E8] px-1.5 py-[1px] text-[#7A5A12] ring-1 ring-[#F2D9A6]') : 'rounded-full bg-[#FBFDFC] px-1.5 py-[1px] ring-1 ring-[#BFE3D2]'}>
+                  {lastBackupAt
+                    ? backupConfirmed
+                      ? tr('1 백업 저장 완료', '1 Backup saved')
+                      : tr('1 백업 저장 확인 전', '1 Backup unconfirmed')
+                    : tr('1 백업 저장 전', '1 Save backup')}
+                </span>
                 <span aria-hidden="true">→</span>
-                <span className="rounded-full bg-[#FBFDFC] px-1.5 py-[1px] ring-1 ring-[#BFE3D2]">{tr('2 로그인', '2 Sign in')}</span>
+                <span className="rounded-full bg-[#FBFDFC] px-1.5 py-[1px] ring-1 ring-[#BFE3D2]">{tr('2 로그인 전', '2 Sign-in pending')}</span>
                 <span aria-hidden="true">→</span>
-                <span className="rounded-full bg-[#FBFDFC] px-1.5 py-[1px] ring-1 ring-[#BFE3D2]">{tr('3 복원', '3 Restore')}</span>
+                <span className="rounded-full bg-[#FBFDFC] px-1.5 py-[1px] ring-1 ring-[#BFE3D2]">{tr('3 복원 남음', '3 Restore pending')}</span>
               </p>
               {/*
                * v23.68 ⑥ — 3단계가 '무엇을 하는지'만 있고 '어디까지 해야 남는지'가 없었다(3자 공통:

@@ -204,7 +204,7 @@ try {
       record(
         `② ${w}px — 펼친 배지 4개가 한 줄(h=${opened?.h})에 들어가고 문구가 짧아졌다`,
         Boolean(opened) && opened.h <= 24 && opened.oneRow === true && opened.scrollW <= w &&
-          /지도 · OSM/.test(opened.text) && /장소 · 이름·좌표/.test(opened.text) && /대중교통 · 앱에서/.test(opened.text) && /접기/.test(opened.text),
+          /지도 · (OSM|Google)/.test(opened.text) && /장소 · 이름·좌표/.test(opened.text) && /대중교통 · 앱에서/.test(opened.text) && /접기/.test(opened.text),
         opened ? `h=${opened.h} 한줄=${opened.oneRow} · "${opened.text}"` : '없음',
       );
     } else {

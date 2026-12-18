@@ -502,10 +502,14 @@ export function RouteMap({
               if (!showNotice) return <div className="mb-1.5" data-testid="map-fallback-block">{link}</div>;
               return (
                 <div className="mb-1.5 overflow-hidden rounded-lg border border-[#DCE9FF] bg-[#F7FAFF]" data-testid="map-fallback-block">
+                  {/* v23.70 ⑤ — Lite 지적: 폴백 안내 카드의 여백이 빡빡하고 이유 설명이 화면에 없다.
+                      여백을 한 단계 넓히고(px-2.5 · pt-2 · pb-1.5 · gap-1.5), 이유를 title 툴팁으로도
+                      읽을 수 있게 한다(무료 범위 · 새 API 0 · 카드 구조와 문장은 그대로). */}
                   <div
-                    className="flex items-start gap-1 px-2 pb-1 pt-1.5 text-[10.5px] font-bold leading-snug text-ink"
+                    className="flex items-start gap-1.5 px-2.5 pb-1.5 pt-2 text-[10.5px] font-bold leading-snug text-ink"
                     data-testid="map-route-fallback-notice"
                     role="status"
+                    title={trText(MAP_TEXT.fallbackWhy.ko, MAP_TEXT.fallbackWhy.en)}
                     aria-label={trText(
                       '기본 지도로 보고 있어요. 핀과 동선은 그대로 보이고, 길찾기는 구글맵으로 열 수 있어요.',
                       'Showing the basic map. Pins and routes stay as they are; directions open in Google Maps.',
@@ -664,16 +668,27 @@ export function RouteMap({
              */}
             {!badgeDetail && (
             <div className="flex items-start gap-1 pt-0.5" data-testid="map-note-default">
-              <p className="min-w-0 flex-1 text-[10px] leading-snug text-ink-faint" data-testid="map-note-default-line">
-                {/* v23.58 ② — 기본 화면에는 **한 줄**만: 핀·배지의 쓰임과 '어림값'이라는 사실.
-                    4km 기준·메모 핀 같은 세부는 '자세히'를 눌렀을 때 그 자리에서 편쳐 보여 준다(밀도). */}
-                {trText(
-                  '번호 핀을 누르면 장소 정보 · 배지를 누르면 근거 · 거리·도보는 어림값',
-                  'Tap a pin for details · tap a badge for its basis · distances are estimates',
-                )}
-                {/* v23.58 ② — 지도 출처는 위 배지('지도 · OpenStreetMap')가 이미 말한다.
-                    하단 한 줄은 한 줄로 유지하고, 출처·4km 기준은 '자세히' 안에 함께 둔다. */}
-              </p>
+              <div className="min-w-0 flex-1">
+                <p className="text-[10px] leading-snug text-ink-faint" data-testid="map-note-default-line">
+                  {/* v23.58 ② — 기본 화면에는 **한 줄**만: 핀·배지의 쓰임과 '어림값'이라는 사실.
+                      4km 기준·메모 핀 같은 세부는 '자세히'를 눌렀을 때 그 자리에서 편쳐 보여 준다(밀도). */}
+                  {trText(
+                    '번호 핀을 누르면 장소 정보 · 배지를 누르면 근거 · 거리·도보는 어림값',
+                    'Tap a pin for details · tap a badge for its basis · distances are estimates',
+                  )}
+                  {/* v23.58 ② — 지도 출처는 위 배지('지도 · OpenStreetMap')가 이미 말한다.
+                      하단 한 줄은 한 줄로 유지하고, 출처·4km 기준은 '자세히' 안에 함께 둔다. */}
+                </p>
+                {/* v23.70 ③ — 길찾기 한계를 지도 카드에 짧게 명시한다(Claude): 외부 앱 버튼의 역할을
+                    먼저 말하고, 대중교통·운전 시간은 계산하지 않는다는 사실을 바로 뒤에 둔다.
+                    무료 범위 그대로(추가 API 0) — 근거 상자·'자세히' 계약은 건드리지 않는다. */}
+                <p className="mt-0.5 text-[10px] leading-snug text-ink-faint" data-testid="map-transit-limit">
+                  {trText(
+                    '구간을 누르면 외부 지도 앱에서 길찾기 — 대중교통·운전 시간은 계산하지 않아요',
+                    'Tap a leg for directions in a map app — transit and driving times are not calculated',
+                  )}
+                </p>
+              </div>
               <button
                 type="button"
                 aria-expanded={noteDetail}
