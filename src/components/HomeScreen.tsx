@@ -709,7 +709,7 @@ export function HomeScreen({
             >
               <Info size={12} className="shrink-0 text-ink-mute" aria-hidden="true" />
               <span className="min-w-0 flex-1 break-keep">
-                {tr('예시 일정으로 둘러보는 중이에요 · 내 일정을 만들면 백업 방법을 알려드려요', 'Browsing sample plans · we will show backup guidance once you make your own')}
+                {tr('예시 일정으로 둘러보는 중이에요 · 내 일정을 만들면 백업을 안내해요', 'Browsing sample plans · we will show backup guidance once you make your own')}
               </span>
               <ChevronRight size={12} className="shrink-0 text-ink-mute" aria-hidden="true" />
             </button>
