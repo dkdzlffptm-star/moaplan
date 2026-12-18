@@ -3,7 +3,7 @@
  *   ① 홈 히어로 카드 정보 계층 — '다가오는 일정 >' 제거 · 상단 배지 줄은 D-day+종류만 · '예시' 배지는 아래 메타 줄
  *   ② 지도 카드 하단 메타 아코디언 — 기본 접힘: 토글 '지도 안내 · 데이터 출처' 한 줄 + 11px 한계 줄만 ·
  *      펼치면 배지 4개 한 줄(h ≤ 24) + 기본 줄 · 배지 근거 열기 · '자세히' → map-note-detail · 다시 접힘
- *   ③ 샘플 견본 모달 CTA — '닫기' 옆 '팀 패스 무료로 써 보기'(40px · 나란히) · 정산 탭 → 페이월 열림 ·
+ *   ③ 샘플 견본 모달 CTA — '닫기' 옆 '무료로 써 보기'(v23.74 축약 · 40px · 나란히) · 정산 탭 → 페이월 열림 ·
  *      페이월 샘플 → 체험 시작(토스트 · 팀 패스 30일 켜짐, 실결제 0)
  *   ④ 복원 완료 확인 — 홈 가져오기 카드 '일정 N개를 이 계정에 불러왔어요'(plans·구형 summary 해석) ·
  *      마이 '복원된 일정 N개 — 계정에 저장됨' 알약 · 확인으로 닫힘
@@ -289,8 +289,8 @@ try {
     return { modal: Boolean(document.querySelector('[data-testid="sample-preview-sheet"]')), done: one('sample-preview-done'), tryPass: one('sample-preview-try-pass'), scrollW: document.documentElement.scrollWidth };
   });
   record(
-    "③ 샘플 모달 하단 — '닫기' 와 '팀 패스 무료로 써 보기' 가 나란히(같은 행 · 40px 이상)",
-    footer.modal && Boolean(footer.done && footer.tryPass) && /닫기/.test(footer.done?.text ?? '') && /팀 패스 무료로 써 보기/.test(footer.tryPass?.text ?? '') && Math.abs((footer.done?.top ?? 0) - (footer.tryPass?.top ?? 99)) <= 2 && (footer.done?.h ?? 0) >= 40 && (footer.tryPass?.h ?? 0) >= 40 && (footer.tryPass?.left ?? 0) >= (footer.done?.right ?? 999) - 2 && (footer.tryPass?.right ?? 999) <= 390 && footer.scrollW <= 390,
+    "③ 샘플 모달 하단 — '닫기' 와 '무료로 써 보기' 가 나란히(같은 행 · 40px 이상)",
+    footer.modal && Boolean(footer.done && footer.tryPass) && /닫기/.test(footer.done?.text ?? '') && /(팀 패스 )?무료로 써 보기/.test(footer.tryPass?.text ?? '') && Math.abs((footer.done?.top ?? 0) - (footer.tryPass?.top ?? 99)) <= 2 && (footer.done?.h ?? 0) >= 40 && (footer.tryPass?.h ?? 0) >= 40 && (footer.tryPass?.left ?? 0) >= (footer.done?.right ?? 999) - 2 && (footer.tryPass?.right ?? 999) <= 390 && footer.scrollW <= 390,
     footer.tryPass ? `닫기 ${footer.done?.w}×${footer.done?.h} · CTA ${footer.tryPass?.w}×${footer.tryPass?.h} "${footer.tryPass?.text}" bg=${footer.tryPass?.bg}` : 'CTA 없음',
   );
   await shotKeep(p, '03-sample-modal-cta');

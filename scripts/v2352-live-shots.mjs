@@ -296,12 +296,12 @@ try {
       kakaoText: (box?.querySelector('[data-testid="guest-sheet-signin-kakao"]')?.textContent ?? '').trim(),
       google: Boolean(box?.querySelector('[data-testid="guest-sheet-link-google"]')),
       backup: Boolean(box?.querySelector('[data-testid="guest-sheet-backup"]')),
-      notice: (box?.querySelector('[data-testid="guest-sheet-kakao"]')?.textContent ?? '').replace(/\s+/g, ' ').trim(),
+      notice: (box?.querySelector('[data-testid="guest-sheet-login-note"]')?.textContent ?? '').replace(/\s+/g, ' ').trim(),
       overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     };
   });
   rec('⑤ 게스트 시트 — 카카오 로그인 CTA(새 일정부터 계정)', sheet.open && sheet.kakao && /카카오로 로그인/.test(sheet.kakaoText), `${sheet.kakaoText || '없음'}`);
-  rec('⑤b 이관 없음 고지 + Google 연결·백업 유지', /이어지지 않고/.test(sheet.notice) && /계정에 저장/.test(sheet.notice) && sheet.google && sheet.backup, sheet.notice.slice(0, 70));
+  rec('⑤b 이관 없음 고지 + Google 연결·백업 유지', /넘어가지 않아요/.test(sheet.notice) && /카카오 로그인은 새 계정/.test(sheet.notice) && sheet.google && sheet.backup, sheet.notice.slice(0, 70));
   rec('⑤c 시트 가로 넘침 0', sheet.overflow <= 1, `overflow=${sheet.overflow}px`);
   await shot(p, '06-guest-save-sheet');
   await p.keyboard.press('Escape').catch(() => undefined);

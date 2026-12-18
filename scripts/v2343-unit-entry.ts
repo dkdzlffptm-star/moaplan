@@ -98,7 +98,7 @@ check('④ 홈 첫 문장 — 협업 가치(링크 하나로 함께)', () => {
 /* ⑤ */
 check('⑤ 페이월 CTA 한 뜻 — 지금은 무료, 3,900원은 정식 출시 후', () => {
   const pro = read('src/components/ProModal.tsx');
-  ok(pro.includes("tr('베타 기간 무료로 써 보기'") || pro.includes("tr('베타 무료 체험 30일 켜기'"), 'CTA 라벨이 베타 기간 무료로 써 보기로 바뀌지 않았다');
+  ok(pro.includes("tr('베타 30일 무료 체험'") || pro.includes("tr('베타 기간 무료로 써 보기'") || pro.includes("tr('베타 무료 체험 30일 켜기'"), 'CTA 라벨이 베타 30일 무료 체험으로 바뀌지 않았다');
   ok(!pro.includes("tr('팀 패스 30일 켜기'"), '옛 CTA 라벨이 남았다');
   const head = pro.split('headline ??')[1]?.slice(0, 700) ?? '';
   ok(/무료/.test(head), '헤드라인에 무료 표기 없음');
@@ -110,7 +110,7 @@ check('⑤ 페이월 CTA 한 뜻 — 지금은 무료, 3,900원은 정식 출시
   ok(koMoney <= 2, `한국어 화면에 3,900원 표기가 너무 많다(${koMoney}회)`);
   ok(/data-testid="pro-beta-note"/.test(pro), 'CTA 위 고지 없음');
   ok(/실결제 없이 30일|정식 요금은 출시 때 따로 안내|자동 갱신도 해지도 없어요|갱신·해지 없음/.test(pro), '고지가 지금 조건(실결제 없이 30일·출시 후 안내)을 말하지 않는다');
-  return 'CTA = 베타 기간 무료로 써 보기 · 카드 = 무료/정식 출시 후 유료(금액은 기준 줄 한 곳)';
+  return 'CTA = 베타 30일 무료 체험 · 카드 = 무료/정식 출시 후 유료(금액은 기준 줄 한 곳)';
 });
 
 /* ⑥ */

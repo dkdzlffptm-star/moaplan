@@ -478,7 +478,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
             {/* v23.61 ② — '체험 30일 켜기' 라는 라벨과 바로 아래 '출시 후 3,900원' 이 한 화면에 있어
                 "체험 뒤 자동 결제되나"로 읽혔다(Claude 2순위). 라벨을 '베타 기간 무료로 써 보기'로 바꿔
                 지금 하는 일(무료로 켜기)만 말하고, 결제 여부는 버튼 아래 한 줄이 맡는다. */}
-            {tr('베타 기간 무료로 써 보기', 'Try it free during beta')}
+            {tr('베타 30일 무료 체험', 'Free 30-day beta trial')}
           </button>
         )}
         {!pro && (

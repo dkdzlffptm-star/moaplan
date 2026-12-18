@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.73', BUILD_TAG);
-  ok(pkg.version === '0.8.73', pkg.version);
+  ok(BUILD_TAG === 'v23.74', BUILD_TAG);
+  ok(pkg.version === '0.8.74', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -135,7 +135,7 @@ check("⑤ 팀 패스 상태 문구 — '베타 · 실결제 없이 30일' 한 �
   ok(!/결제 없/.test(noteBlock), '고지가 칩의 결제 없음 문구를 되풀이한다');
   ok(!/베타/.test(noteBlock), "고지 문장 안에 '베타'가 들어갔다(v2340 계약)");
   ok((row.match(/결제 없|실결제 없/g) ?? []).length === 1, '결제 없음 문구가 CTA 근처에서 한 곳 이상이다');
-  ok(/data-testid="pro-trial-start"/.test(pro) && /베타 기간 무료로 써 보기/.test(pro), 'CTA 라벨 회귀');
+  ok(/data-testid="pro-trial-start"/.test(pro) && /(베타 30일 무료 체험|베타 기간 무료로 써 보기)/.test(pro), 'CTA 라벨 회귀');
   return '칩 = 베타 · 실결제 없이 30일 · 고지 = 정식 요금은 출시 때 따로 안내 · 결제 없음 1곳';
 });
 
@@ -150,7 +150,7 @@ check("⑥ 게스트 백업 3단계 — '백업 저장 → 로그인 → 복원'
   ok(/flex flex-wrap items-center/.test(line), '3단계가 한 줄 흐름으로 배치되지 않았다');
   ok(sheet.indexOf('guest-sheet-steps') > sheet.indexOf('data-testid="guest-save-keep"') && sheet.indexOf('guest-sheet-steps') < sheet.indexOf('data-testid="guest-sheet-last-backup"'),
     '3단계 줄이 "지금 해 두면 안전해요" 카드 안 제자리가 아니다');
-  for (const keep of ['data-testid="guest-sheet-backup-confirm"', 'data-testid="guest-sheet-backup-confirmed"', 'data-testid="guest-sheet-last-backup"', 'data-testid="guest-sheet-kakao"', 'data-testid="guest-sheet-backup"', 'data-testid="guest-save-sheet"']) {
+  for (const keep of ['data-testid="guest-sheet-backup-confirm"', 'data-testid="guest-sheet-backup-confirmed"', 'data-testid="guest-sheet-last-backup"', 'data-testid="guest-sheet-login-note"', 'data-testid="guest-sheet-backup"', 'data-testid="guest-save-sheet"']) {
     ok(sheet.includes(keep), `${keep} 계약이 사라졌다`);
   }
   return '1 백업 저장 → 2 로그인 → 3 복원 (한 줄) · 기존 시트 testid 유지';

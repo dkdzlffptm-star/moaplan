@@ -1772,7 +1772,11 @@ export function PlaceSheet({
             <textarea
               id="place-memo"
               className="input min-h-[64px] resize-none"
-              placeholder={tr('예) 웨이팅 30분, 2층 창가 자리', 'e.g. 30 min wait, window seat on 2F')}
+              placeholder={
+                overseasSearch
+                  ? tr('예) 영업시간 10:00–22:00 · 평점 4.5', 'e.g. Open 10:00–22:00 · rating 4.5')
+                  : tr('예) 웨이팅 30분, 2층 창가 자리', 'e.g. 30 min wait, window seat on 2F')
+              }
               value={memo}
               maxLength={160}
               onChange={(e) => setMemo(e.target.value)}
@@ -1785,8 +1789,8 @@ export function PlaceSheet({
             {overseasSearch && (
               <p className="mt-1 text-[10.5px] leading-relaxed text-ink-faint" data-testid="place-memo-overseas-hint">
                 {tr(
-                  '해외 장소는 영업시간·평점이 담기지 않아요 — 메모에 적어 두면 일정에서 바로 보여요. 현지어 주소를 넣어 두면 기사님께 보여주기에서 그대로 써요.',
-                  'Overseas places come without opening hours or ratings — note them here to see them in your plan. A local-language address is used as-is in the driver view.',
+                  '해외 장소는 영업시간·평점이 담기지 않아요 — 메모에 적어 두면 일정에서 바로 보여요(예: 영업시간 10:00–22:00, 평점 4.5). 현지어 주소를 넣어 두면 기사님께 보여주기에서 그대로 써요.',
+                  'Overseas places come without opening hours or ratings — note them here to see them in your plan (e.g. Open 10:00–22:00, rating 4.5). A local-language address is used as-is in the driver view.',
                 )}
               </p>
             )}

@@ -231,7 +231,8 @@ export function SamplePreviewSheet({
           )}
         </p>
         {/*
-         * v23.73 ② — 견본을 본 뒤 자연스럽게 이어지게(Gemini): '닫기' 옆에 '팀 패스 무료로 써 보기' CTA를 나란히 둔다.
+         * v23.73 ② — 견본을 본 뒤 자연스럽게 이어지게(Gemini): '닫기' 옆에 CTA를 나란히 둔다.
+         * v23.74 ① — 문구를 '무료로 써 보기'로 줄여 390px/360px에서 버튼 안 여백·균형을 확보(무료 체험임은 위 안내 줄이 말한다).
          * 100% 무료 범위(베타 체험·페이월 열기) — 실결제·카드 등록 없음. 페이월에서는 체험을 바로 켜고,
          * 정산 탭·오프라인 팩 시트에서는 페이월을 연다. '닫기'(sample-preview-done) 동작은 그대로다.
          */}
@@ -254,7 +255,7 @@ export function SamplePreviewSheet({
               className="flex min-h-[40px] flex-[1.5] items-center justify-center gap-1 rounded-xl bg-brand py-2.5 text-[12px] font-extrabold text-white active:bg-brand-600"
               data-testid="sample-preview-try-pass"
             >
-              <Sparkles size={14} /> {tr('팀 패스 무료로 써 보기', 'Try Team Pass free')}
+              <Sparkles size={14} /> {tr('무료로 써 보기', 'Try it free')}
             </button>
           )}
         </div>

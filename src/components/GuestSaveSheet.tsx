@@ -320,14 +320,19 @@ export function GuestSaveSheet({
                * "로그인하면 현재 기기의 일정은 자동으로 옮겨지지 않아요"를 버튼 주변에 명시).
                * 자동 이관은 여전히 보류 — 직접 복원하는 길만 안내한다.
                */}
-              {/* v23.73 ③ — 로그인 버튼 바로 위 한 줄(높이 예산 743 유지: 배경 상자 없이 10px 캡션). */}
+              {/*
+               * v23.73 ③ — 로그인 버튼 바로 위에서 자동 이관이 아님을 한 번 더 짚는다.
+               * v23.74 ② — 시트 맨 아래 따로 있던 카카오 고지(guest-sheet-kakao)와 같은 말이 두 곳에
+               * 흩어져 시선이 갈렸다(Gemini: 안내 위치 일원화). 로그인 버튼 공통 안내 한 줄이
+               * Google·카카오 둘 다를 한 번에 말하고, 맨 아래 상자는 없앤다(자동 이관 아님 유지).
+               */}
               <p
                 className="px-1 text-[10px] font-semibold leading-snug text-[#7A5A12]"
                 data-testid="guest-sheet-login-note"
               >
                 {tr(
-                  '로그인해도 이 일정은 계정으로 넘어가지 않아요 — 백업 파일 복원 필요',
-                  'Signing in does not move these plans to your account — restore from backup',
+                  '로그인해도 이 일정은 계정으로 넘어가지 않아요 — 카카오 로그인은 새 계정으로 시작돼요 · 백업 파일 복원 필요',
+                  'Signing in does not move these plans — Kakao starts a new account; restore from backup',
                 )}
               </p>
               <button
@@ -368,13 +373,6 @@ export function GuestSaveSheet({
             <CloudDownload size={15} /> {tr('백업 파일로 저장하러 가기', 'Go save a backup file')}
           </button>
         </div>
-
-        <p className="mt-2.5 rounded-xl bg-[#F7F8FA] px-3 py-2 text-[10.5px] leading-relaxed text-ink-soft" data-testid="guest-sheet-kakao">
-          {tr(
-            '카카오 로그인은 새 계정으로 시작돼요 — 지금 이 일정은 이어지지 않고, 로그인 뒤 만드는 일정부터 계정에 저장돼요.',
-            'Kakao sign-in starts a new account — these plans are not carried over, but plans you make after signing in are saved to it.',
-          )}
-        </p>
       </div>
     </Modal>
   );

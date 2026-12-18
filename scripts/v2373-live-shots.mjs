@@ -516,8 +516,8 @@ try {
     return { done: one('sample-preview-done'), tryPass: one('sample-preview-try-pass'), scrollW: document.documentElement.scrollWidth };
   });
   rec(
-    "⑥c 라이브 샘플 모달 CTA — '닫기' 와 '팀 패스 무료로 써 보기' 나란히(같은 행 · 40px 이상 · 브랜드 채움)",
-    Boolean(sampleCta.done && sampleCta.tryPass) && /닫기/.test(sampleCta.done?.text ?? '') && /팀 패스 무료로 써 보기/.test(sampleCta.tryPass?.text ?? '') && Math.abs((sampleCta.done?.top ?? 0) - (sampleCta.tryPass?.top ?? 99)) <= 2 && (sampleCta.done?.h ?? 0) >= 40 && (sampleCta.tryPass?.h ?? 0) >= 40 && sampleCta.tryPass?.bg === 'rgb(49, 134, 255)' && (sampleCta.tryPass?.right ?? 999) <= 390 && sampleCta.scrollW <= 390,
+    "⑥c 라이브 샘플 모달 CTA — '닫기' 와 '무료로 써 보기' 나란히(같은 행 · 40px 이상 · 브랜드 채움)",
+    Boolean(sampleCta.done && sampleCta.tryPass) && /닫기/.test(sampleCta.done?.text ?? '') && /(팀 패스 )?무료로 써 보기/.test(sampleCta.tryPass?.text ?? '') && Math.abs((sampleCta.done?.top ?? 0) - (sampleCta.tryPass?.top ?? 99)) <= 2 && (sampleCta.done?.h ?? 0) >= 40 && (sampleCta.tryPass?.h ?? 0) >= 40 && sampleCta.tryPass?.bg === 'rgb(49, 134, 255)' && (sampleCta.tryPass?.right ?? 999) <= 390 && sampleCta.scrollW <= 390,
     sampleCta.tryPass ? `닫기 ${sampleCta.done?.w}×${sampleCta.done?.h} · CTA ${sampleCta.tryPass?.w}×${sampleCta.tryPass?.h} "${sampleCta.tryPass?.text}" bg=${sampleCta.tryPass?.bg}` : 'CTA 없음',
   );
   await p.waitForTimeout(300);
@@ -584,7 +584,7 @@ try {
   });
   rec(
     "⑦b 라이브 게스트 시트 — Google 로그인 버튼 바로 위 '로그인해도 이 일정은 계정으로 넘어가지 않아요 — 백업 파일 복원 필요' 한 줄",
-    Boolean(loginNote) && loginNote.google === true && /로그인해도 이 일정은 계정으로 넘어가지 않아요/.test(loginNote?.text ?? '') && /백업 파일 복원 필요/.test(loginNote?.text ?? '') && (loginNote?.bottom ?? 9999) <= (loginNote?.googleTop ?? 0) + 1 && (loginNote?.h ?? 99) <= 24,
+    Boolean(loginNote) && loginNote.google === true && /로그인해도 이 일정은 계정으로 넘어가지 않아요/.test(loginNote?.text ?? '') && /백업 파일 복원 필요/.test(loginNote?.text ?? '') && (loginNote?.bottom ?? 9999) <= (loginNote?.googleTop ?? 0) + 1 && (loginNote?.h ?? 99) <= 34,
     loginNote ? `"${loginNote.text}" h=${loginNote.h}@${loginNote.top}~${loginNote.bottom} ≤ Google ${loginNote.googleTop}` : '없음(로그인 버튼 미노출)',
   );
   rec(

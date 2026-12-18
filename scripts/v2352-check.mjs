@@ -251,12 +251,13 @@ try {
       google: Boolean(box?.querySelector('[data-testid="guest-sheet-link-google"]')),
       demoNote: Boolean(box?.querySelector('[data-testid="guest-sheet-demo-note"]')),
       backup: Boolean(box?.querySelector('[data-testid="guest-sheet-backup"]')),
-      kakaoText: (box?.querySelector('[data-testid="guest-sheet-kakao"]')?.textContent ?? '').replace(/\s+/g, ' ').trim(),
+      /* v23.74 ② — 하단 카카오 고지 상자(guest-sheet-kakao) 제거. 데모에는 로그인 버튼이 없으므로 이관 없음 고지는 3단계 아래 안내(steps-note)가 맡는다. */
+      kakaoText: (box?.querySelector('[data-testid="guest-sheet-steps-note"]')?.textContent ?? '').replace(/\s+/g, ' ').trim(),
     };
   });
   record('⑧ 게스트 시트 열림', sheet.open === true, `open=${sheet.open}`);
   record('⑧ 데모에서는 카카오 CTA 숨김(깨진 버튼 금지)', sheet.kakao === false && sheet.demoNote === true, `kakao=${sheet.kakao} demoNote=${sheet.demoNote}`);
-  record('⑧ 이관 없음 고지 + 백업 버튼 유지', /이어지지 않고/.test(sheet.kakaoText) && /계정에 저장/.test(sheet.kakaoText) && sheet.backup === true, sheet.kakaoText.slice(0, 70));
+  record('⑧ 이관 없음 고지(복원까지 해야 계정에 남음) + 백업 버튼 유지', /복원까지 해야 계정에 남아요/.test(sheet.kakaoText) && sheet.backup === true, sheet.kakaoText.slice(0, 70));
   await shot(pB, '06-guest-save-sheet-demo');
   await pB.keyboard.press('Escape').catch(() => undefined);
   await pB.waitForTimeout(400);

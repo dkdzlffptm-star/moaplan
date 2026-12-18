@@ -177,7 +177,7 @@ try {
           text: (box.innerText ?? '').replace(/\s+/g, ' ').trim(),
           backup: btn('[data-testid="guest-sheet-backup"]'),
           google: btn('[data-testid="guest-sheet-link-google"]'),
-          kakao: (box.querySelector('[data-testid="guest-sheet-kakao"]')?.textContent ?? '').trim(),
+          kakao: (box.querySelector('[data-testid="guest-sheet-login-note"]')?.textContent ?? '').trim(),
         };
       });
       rec('①g 칩 → 저장·백업 안내 시트가 열린다(마이로 가지 않음)', Boolean(sheet) && !/\/me/.test(sheet.path ?? '') && /일정은 이 기기에만 있어요/.test(sheet.text ?? ''), `hash=${sheet?.path} · h${sheet?.h}`);
@@ -556,7 +556,7 @@ try {
     rec('② 기준 줄 문구 = 지금은 전부 무료 · 출시 후 3,900원', /지금은 전부 무료/.test(pay?.baseline?.text ?? '') && /정식 출시 후/.test(pay?.baseline?.text ?? ''), pay?.baseline?.text ?? '없음');
     rec('② 화면의 3,900원은 1회(중복 없음)', pay?.money === 1, `${pay?.money}회`);
     rec('② 비교표에 포토북 행(무료 30장 → 패스 무제한)', /30장/.test(pay?.photoRow ?? '') && /무제한/.test(pay?.photoRow ?? ''), pay?.photoRow ?? '없음');
-    rec('② CTA 는 베타 무료 체험 30일', /(베타 무료 체험 30일 켜기|베타 기간 무료로 써 보기)/.test(pay?.cta ?? ''), pay?.cta ?? '없음');
+    rec('② CTA 는 베타 무료 체험 30일', /(베타 무료 체험 30일 켜기|베타 기간 무료로 써 보기|베타 30일 무료 체험)/.test(pay?.cta ?? ''), pay?.cta ?? '없음');
     rec('② 옵션 카드 힌트가 CTA에 가리지 않는다(겹침 0)', pay?.hint?.overlap === 0 && /지금은 이 기기 1대/.test(pay?.hint?.text ?? ''), pay?.hint ?? '없음');
     await shot('03-paywall');
     await page.keyboard.press('Escape').catch(() => undefined);
