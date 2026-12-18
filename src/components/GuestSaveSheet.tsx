@@ -202,7 +202,17 @@ export function GuestSaveSheet({
                 <span aria-hidden="true">→</span>
                 <span className="rounded-full bg-[#FBFDFC] px-1.5 py-[1px] ring-1 ring-[#BFE3D2]">{tr('3 복원', '3 Restore')}</span>
               </p>
-              {/* v23.59 ③ — 권유가 아니라 **지금 내 상태**를 적는다(GPT·Claude: 막연한 안내). */}
+              {/*
+               * v23.68 ⑥ — 3단계가 '무엇을 하는지'만 있고 '어디까지 해야 남는지'가 없었다(3자 공통:
+               * 게스트→계정 이관 마찰). 사실대로 한 줄: 로그인만으로는 이 기기의 게스트 일정이 옮겨지지 않고,
+               * *복원*까지 해야 새 계정에 들어간다(자동 이관은 여전히 보류 — 직접 누르는 길만 안내).
+               */}
+              <p className="mt-0.5 text-[10px] leading-relaxed text-[#0B6B4F]/85" data-testid="guest-sheet-steps-note">
+                {tr(
+                  '3번 복원까지 해야 계정에 남아요 — 로그인만 하면 이 기기 게스트 계정에 그대로 있어요.',
+                  'Only after step 3 (restore) does it live in your account — signing in alone keeps it in this device’s guest account.',
+                )}
+              </p>
               <p className="mt-1 text-[10.5px] font-semibold leading-relaxed text-[#0B6B4F]" data-testid="guest-sheet-last-backup">
                 {lastBackupAt
                   ? tr(

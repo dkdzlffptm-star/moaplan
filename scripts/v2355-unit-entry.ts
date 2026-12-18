@@ -43,7 +43,7 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
   /* v23.56 계약 갱신 — 버전 리터럴 */
   ok(/^v23\.67$/.test(BUILD_TAG), BUILD_TAG);
-  ok(pkg.version === '0.8.67', pkg.version);
+  ok(pkg.version === '0.8.68', pkg.version);
   return APP_VERSION_LABEL;
 });
 

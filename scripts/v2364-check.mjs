@@ -286,12 +286,14 @@ try {
     if (!el || !btn) return null;
     const r = el.getBoundingClientRect();
     const b = btn.getBoundingClientRect();
-    return { text: (el.innerText ?? '').trim(), w: Math.round(r.width), h: Math.round(r.height), top: Math.round(r.top), btnBottom: Math.round(b.bottom), pe: getComputedStyle(el).pointerEvents };
+    const centerGap = Math.abs((r.top + r.bottom) / 2 - (b.top + b.bottom) / 2);
+    return { text: (el.innerText ?? '').trim(), w: Math.round(r.width), h: Math.round(r.height), right: Math.round(r.right), btnLeft: Math.round(b.left), centerGap: Math.round(centerGap), pe: getComputedStyle(el).pointerEvents };
   });
+  /* v23.68 ② 계약 갱신 — 라벨은 아이콘 **왼쪽·같은 높이**에 붙는다(지도 위 요소 하나 감소). */
   record(
-    '④ 지도 — ⤢ 아이콘 아래 상시 라벨(32px)이 보인다',
-    Boolean(immLabel) && (immLabel?.w ?? 0) === 32 && (immLabel?.h ?? 0) >= 10 && (immLabel?.top ?? 0) >= (immLabel?.btnBottom ?? 9999) - 2 && immLabel?.pe === 'none',
-    immLabel ? `"${immLabel.text}" ${immLabel.w}×${immLabel.h}@${immLabel.top} ≥ 버튼 ${immLabel.btnBottom} · ${immLabel.pe}` : '없음',
+    '④ 지도 — ⤢ 아이콘 왼쪽 상시 라벨이 보인다(같은 높이 · 겹침 없음)',
+    Boolean(immLabel) && (immLabel?.h ?? 0) >= 10 && (immLabel?.right ?? 999) <= (immLabel?.btnLeft ?? 0) - 1 && (immLabel?.centerGap ?? 99) <= 8 && immLabel?.pe === 'none',
+    immLabel ? `"${immLabel.text}" ${immLabel.w}×${immLabel.h} 우끝 ${immLabel.right} ≤ 버튼 왼끝 ${immLabel.btnLeft} · 높이차 ${immLabel.centerGap} · ${immLabel.pe}` : '없음',
   );
   const immToggle = await p.evaluate(async () => {
     const btn = document.querySelector('[data-testid="map-immersive"]');

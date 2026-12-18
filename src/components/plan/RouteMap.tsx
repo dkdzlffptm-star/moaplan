@@ -22,9 +22,14 @@ import { timeText } from '../../lib/itemOrder';
  */
 type BadgeKey = 'source' | 'eta' | 'place' | 'transit';
 const BADGE_DETAIL: Record<BadgeKey, { ko: string; en: string }> = {
+  /*
+   * v23.68 ④ — 배지 문구를 '지도 · OSM' 으로 줄이면서(v23.67 ②) 출처의 전체 이름이 화면에서 사라졌다
+   * (Claude: "축약으로 정보가 줄었다"). 폰에서는 title 툴팁이 안 뜨므로, 근거 상자가 **전체 이름을
+   * 앞세워** 시작하게 한다 — 첫 낱말이 곧 출처 이름이다.
+   */
   source: {
-    ko: '핀·동선은 OpenStreetMap 지도 위에 그려요. 영업시간·평점 같은 실시간 정보는 담기지 않아요.',
-    en: 'Pins and routes are drawn on OpenStreetMap. Live details such as hours and ratings are not included.',
+    ko: 'OpenStreetMap(오픈스트리트맵) · 핀·동선을 이 지도 위에 그려요. 영업시간·평점 같은 실시간 정보는 담기지 않아요.',
+    en: 'OpenStreetMap · pins and routes are drawn on this map. Live details such as hours and ratings are not included.',
   },
   eta: {
     ko: '이동 시간은 직선거리와 도보 시속 4km로 어림한 값이에요 — 실제 경로·교통 사정에 따라 달라져요.',
@@ -103,13 +108,13 @@ export function RouteMap({
   const sourceDetail = useMemo(() => {
     if (activeMap === 'google')
       return {
-        ko: '핀·동선은 구글맵 위에 그려요. 영업시간·평점 같은 실시간 정보는 담기지 않아요.',
-        en: 'Pins and routes are drawn on Google Maps. Live details such as hours and ratings are not included.',
+        ko: 'Google Maps(구글맵) · 핀·동선을 이 지도 위에 그려요. 영업시간·평점 같은 실시간 정보는 담기지 않아요.',
+        en: 'Google Maps · pins and routes are drawn on this map. Live details such as hours and ratings are not included.',
       };
     if (activeMap === 'kakao')
       return {
-        ko: '핀·동선은 카카오맵 위에 그려요. 영업시간·평점 같은 실시간 정보는 담기지 않아요.',
-        en: 'Pins and routes are drawn on Kakao Map. Live details such as hours and ratings are not included.',
+        ko: 'Kakao Map(카카오맵) · 핀·동선을 이 지도 위에 그려요. 영업시간·평점 같은 실시간 정보는 담기지 않아요.',
+        en: 'Kakao Map · pins and routes are drawn on this map. Live details such as hours and ratings are not included.',
       };
     return BADGE_DETAIL.source;
   }, [activeMap]);
@@ -411,7 +416,13 @@ export function RouteMap({
            * v23.63 ③ — 첫 1회 라벨 칩. 버튼 오른쪽 컬럼 바로 왼쪽(8px 간격)에 서서
            * 무엇을 하는 버튼인지 말하고, 누르면 같은 동작(크게 보기)을 한다.
            */}
-          {immersiveHint && !immersive && (
+          {/*
+           * v23.68 ② — 지도 위 Floating UI 밀도(3자 지적): '크게 보기' 힌트 칩과 그 아래 상시 라벨이
+           * 서로 다른 높이에 떠 있어 오른쪽 위가 네 겹(조작·크게·힌트·라벨)이 됐다. 둘을 **같은 자리**
+           * (버튼 왼쪽, 세로 가운데)에서 상태만 바꿔 보여 준다 — 처음엔 '지도 크게 보기' 칩,
+           * 한 번 쓰고 나면 '크게' 라벨. 그 자리 하나로 합쳐 지도 위에 뜨는 요소를 하나 줄인다.
+           */}
+          {immersiveHint && !immersive ? (
             <button
               type="button"
               onClick={toggleImmersive}
@@ -421,6 +432,15 @@ export function RouteMap({
             >
               {trText('지도 크게 보기', 'Expand map')}
             </button>
+          ) : (
+            <span
+              className="pointer-events-none absolute right-12 z-[500] flex items-center text-[8.5px] font-bold leading-[12px] text-ink-soft drop-shadow-[0_1px_1px_rgba(255,255,255,0.9)]"
+              style={{ top: 58 }}
+              aria-hidden="true"
+              data-testid="map-immersive-label"
+            >
+              {immersive ? trText('원래', 'Fit') : trText('크게', 'Big')}
+            </span>
           )}
           <button
             type="button"
@@ -436,19 +456,6 @@ export function RouteMap({
           >
             {immersive ? <Minimize2 size={13} /> : <Maximize2 size={13} />}
           </button>
-          {/*
-           * v23.64 ④ — 1회 라벨 힌트가 닫힌 뒤에도 '크게 보기'를 다시 찾을 수 있게, 아이콘 지면
-           * 바로 아래에 **작은 상시 라벨**을 남긴다(32px 열에 맞춘 8.5px 글자, 높이 12px).
-           * 버튼 자리·크게 보기 동작·힌트 문법(v23.63 ③)은 그대로다 — 힌트와 달리 기기에 기록하지 않는다.
-           */}
-          <span
-            className="pointer-events-none absolute right-2 z-[500] w-8 text-center text-[8.5px] font-bold leading-[12px] text-ink-soft drop-shadow-[0_1px_1px_rgba(255,255,255,0.9)]"
-            style={{ top: 82 }}
-            aria-hidden="true"
-            data-testid="map-immersive-label"
-          >
-            {immersive ? trText('원래', 'Fit') : trText('크게', 'Big')}
-          </span>
           </div>
           <MapResizeHandle
             height={mapHeight}
@@ -466,27 +473,58 @@ export function RouteMap({
              * 배경은 실제로 생성되는 `bg-white/95` — v23.65 까지 쓰던 `bg-white/97` 은 Tailwind 3.4 가
              * 만들어 주지 않아 배경이 아예 없었고, 그 탓에 지도 글자와 겹쳐 읽히지 않았다(실측).
              */}
-            {canSwitchMap && !overseas && activeMap === 'basic' && storedChoice !== 'basic' && (
-              <div
-                className="mb-1.5 flex items-start gap-1 rounded-lg border border-[#DCE9FF] bg-white px-2 py-1.5 text-[10.5px] font-bold leading-snug text-ink shadow-md"
-                data-testid="map-route-fallback-notice"
-                role="status"
-                aria-label={trText(
-                  '기본 지도로 보고 있어요. 핀과 동선은 그대로 보이고, 길찾기는 구글맵으로 열 수 있어요.',
-                  'Showing the basic map. Pins and routes stay as they are; directions open in Google Maps.',
-                )}
-              >
-                <span className="mt-[1px] flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#EEF5FF] text-brand" aria-hidden="true">
-                  <Info size={11} />
-                </span>
-                <span className="min-w-0">
-                  {trText(MAP_TEXT.fallbackNotice.ko, MAP_TEXT.fallbackNotice.en)}
-                  <span className="sr-only" data-testid="map-route-fallback-why">
-                    {trText(MAP_TEXT.fallbackWhy.ko, MAP_TEXT.fallbackWhy.en)}
+            {/*
+             * v23.68 ③ — 폴백 안내와 '구글맵 앱에서 이 동선 보기'를 한 덩어리로 묶는다.
+             * 두 줄이 각각 둥근 상자로 떠 있으면 한 카드에 상자가 둘(지도 위 배지·조작까지 합치면 넷)로
+             * 읽혀 밀도가 높았다. 이제 한 테두리 안에서 **설명(첫 줄) → 행동(굵은 파랑 버튼)** 순서다.
+             * 행동 버튼은 v23.64 의 연한 배경 링크에서 **브랜드 채움 버튼**(36px·11px 흰 글자)으로 올려
+             * '폴백 안내·구글맵 링크가 눈에 안 들어온다'는 지적(GPT·Claude)을 같은 자리에서 해결한다.
+             */}
+            {(() => {
+              const showNotice = canSwitchMap && !overseas && activeMap === 'basic' && storedChoice !== 'basic';
+              const showRoute = activeMap === 'basic' && (overseas || storedChoice !== 'basic') && Boolean(googleRoute);
+              if (!showNotice && !showRoute) return null;
+              const link = googleRoute ? (
+                <a
+                  href={googleRoute}
+                  target="_blank"
+                  rel="noreferrer"
+                  data-testid="map-google-route"
+                  className={`flex min-h-[36px] items-center justify-between gap-1 bg-brand px-2 py-1 text-[11px] font-extrabold text-white active:bg-brand-600 ${showNotice ? 'px-2' : 'mb-1.5 rounded-lg px-2.5'}`}
+                >
+                  <span className="inline-flex min-w-0 items-center gap-1">
+                    <CornerUpRight size={12} className="shrink-0" aria-hidden />
+                    <span className="truncate">{trText('구글맵 앱에서 이 동선 보기', 'Open this route in Google Maps')}</span>
                   </span>
-                </span>
-              </div>
-            )}
+                  <span className="shrink-0 text-[9px] font-semibold text-white/85">{trText('무료 · 새 창', 'Free · new tab')}</span>
+                </a>
+              ) : null;
+              if (!showNotice) return <div className="mb-1.5" data-testid="map-fallback-block">{link}</div>;
+              return (
+                <div className="mb-1.5 overflow-hidden rounded-lg border border-[#DCE9FF] bg-[#F7FAFF]" data-testid="map-fallback-block">
+                  <div
+                    className="flex items-start gap-1 px-2 pb-1 pt-1.5 text-[10.5px] font-bold leading-snug text-ink"
+                    data-testid="map-route-fallback-notice"
+                    role="status"
+                    aria-label={trText(
+                      '기본 지도로 보고 있어요. 핀과 동선은 그대로 보이고, 길찾기는 구글맵으로 열 수 있어요.',
+                      'Showing the basic map. Pins and routes stay as they are; directions open in Google Maps.',
+                    )}
+                  >
+                    <span className="mt-[1px] flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#EEF5FF] text-brand" aria-hidden="true">
+                      <Info size={11} />
+                    </span>
+                    <span className="min-w-0">
+                      {trText(MAP_TEXT.fallbackNotice.ko, MAP_TEXT.fallbackNotice.en)}
+                      <span className="sr-only" data-testid="map-route-fallback-why">
+                        {trText(MAP_TEXT.fallbackWhy.ko, MAP_TEXT.fallbackWhy.en)}
+                      </span>
+                    </span>
+                  </div>
+                  {link}
+                </div>
+              );
+            })()}
             {/*
              * v23.64 ③ — 폴백의 '구글맵 앱에서 이 동선 보기'를 **지도 바로 아래 첫 줄**로 올린다.
              * v23.63 ⑤ 는 이 링크를 안내문 맨 끝에 두었는데, '근거 더 보기'를 펼쳐 배지 근거를 읽으면
@@ -605,8 +643,7 @@ export function RouteMap({
                   ? trText(sourceDetail.ko, sourceDetail.en)
                   : trText(BADGE_DETAIL[badgeDetail].ko, BADGE_DETAIL[badgeDetail].en)}
               </p>
-            )}
-            {(overlapped > 0 || missingCount > 0 || offMap.length > 0) && (
+            )}            {(overlapped > 0 || missingCount > 0 || offMap.length > 0) && (
               <div className="mb-1.5 flex flex-wrap items-center gap-1">
                 {overlapped > 0 && (
                   <span

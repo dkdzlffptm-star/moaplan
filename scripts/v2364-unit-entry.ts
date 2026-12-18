@@ -46,8 +46,8 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.67', BUILD_TAG);
-  ok(pkg.version === '0.8.67', pkg.version);
+  ok(BUILD_TAG === 'v23.68', BUILD_TAG);
+  ok(pkg.version === '0.8.68', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -105,18 +105,22 @@ check('④ RouteMap — 폴백 링크가 안내문 첫 줄 · 크게 보기 상�
   ok(/activeMap === 'basic' && \(overseas \|\| storedChoice !== 'basic'\)/.test(linkBlock), '폴백일 때만 보이는 조건이 아니다');
   const labelAt = map.indexOf('data-testid="map-immersive-label"');
   ok(labelAt > 0, '크게 보기 상시 라벨이 없다');
-  const labelBlock = map.slice(labelAt - 500, labelAt + 300);
-  ok(/w-8/.test(labelBlock), '라벨 폭이 아이콘(32px)과 맞지 않는다');
-  ok(/top: 82/.test(labelBlock), '라벨이 아이콘(top 48·32px) 바로 아래가 아니다');
+  /* v23.68 ② 계약 갱신 — 상시 라벨이 아이콘 '아래'에서 **아이콘 왼쪽(같은 높이)** 으로 옮겨졌다.
+     1회 힌트 칩과 라벨이 같은 자리에서 상태만 바꿔 보이므로 지도 위에 뜨는 요소가 하나 줄었다. */
+  const labelBlock = map.slice(labelAt - 700, labelAt + 300);
+  ok(/right-12/.test(labelBlock), '라벨이 아이콘 왼쪽(right-12) 자리가 아니다');
+  ok(/top: 58/.test(labelBlock), '라벨이 아이콘(top 48·32px)과 같은 높이가 아니다');
   ok(/pointer-events-none/.test(labelBlock), '라벨이 지도 조작을 가로챈다');
   ok(/원래/.test(labelBlock) && /크게/.test(labelBlock), '라벨 문구(크게/원래)가 없다');
+  const hintAt = map.indexOf('data-testid="map-immersive-hint"');
+  ok(hintAt > 0 && hintAt < labelAt, '1회 힌트 칩과 라벨이 같은 자리의 either/or 가 아니다');
   const url = googleRouteUrl([
     { title: 'A', address: '오사카성', lat: 34.6873, lng: 135.5259 },
     { title: 'B', address: '도톤보리', lat: 34.6687, lng: 135.5013 },
   ]);
   ok(url.includes('google.com/maps/dir') && url.includes('api=1') && !url.includes('key='), '구글맵 동선 링크가 키 없는 dir 주소가 아니다');
   ok(directionsUrl({ title: 'A', lat: 1, lng: 2 }, { title: 'B', lat: 3, lng: 4 }).includes('google.com'), 'directionsUrl 회귀');
-  return '링크 첫 줄 · 라벨 32px@top 82 · 키 없는 dir';
+  return '링크 첫 줄 · 라벨 우측 12px@top 58 · 키 없는 dir';
 });
 
 /* ⑤ */

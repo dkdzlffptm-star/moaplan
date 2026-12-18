@@ -1460,6 +1460,20 @@ export function PlaceSheet({
                     )}
                   </p>
                 )}
+                {/*
+                 * v23.68 ⑤ — 해외 장소 카드에 **앱이 담지 않는 것과 대신 할 수 있는 일**을 한 줄로 적는다
+                 * (Gemini 제안: "영업시간·평점은 직접 메모" — 추가 유료 API 없이).
+                 * 같은 말을 이미 결과 목록 머리(place-source-note)가 하지만, 입력을 마치고 카드를 저장하는
+                 * 이 자리에서는 '그럼 어떻게 하지'가 남는다 — 메모로 적어 두는 길을 바로 옆에 붙인다.
+                 */}
+                {overseasSearch && (
+                  <p className="text-[10.5px] leading-relaxed text-ink-faint" data-testid="place-overseas-memo-hint">
+                    {tr(
+                      '영업시간·평점은 담기지 않아요 — 장소 메모에 적어 두면 일정에서 바로 보여요.',
+                      'No opening hours or ratings — add them in the place note to see them in your plan.',
+                    )}
+                  </p>
+                )}
                 <button
                   type="button"
                   onClick={() => pick('', readCategoryMemory() ?? 'etc', '', true)}
