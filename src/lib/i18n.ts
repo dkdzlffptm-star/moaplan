@@ -85,10 +85,12 @@ const MESSAGES: Record<string, { ko: string; en: string }> = {
   'home.greetingGuest': { ko: '링크로 함께 짜는 모임·여행 일정', en: 'Trips and meetups, planned together with one link' },
   'home.greeting': { ko: '{name}님, 링크로 함께 짜는 일정', en: 'Hi {name} — plan it together with one link' },
   /* v23.61 ③ — 첫 화면만으로 '이 앱이 뭘 해 주는지'가 안 잡힌다(GPT 1순위·Claude 3순위).
-     인사말(협업 가치) 아래에 **범위**를 12px 한 줄로 적는다 — 일정·지도·정산이라는 세 축. */
+     인사말(협업 가치) 아래에 **범위**를 12px 한 줄로 적는다 — 일정·지도·정산이라는 세 축.
+     v23.69 ④ — "무엇이 중심이고 무엇이 붙는가"를 한눈에(GPT): 여행·모임 일정이 중심, 지도·정산은 그에 붙는다.
+     390·360 모두 한 줄(h ≤ 16) 계약(v2361 ③)을 지키도록 짧게 쓴다. */
   'home.purpose': {
-    ko: '여행·모임 일정, 지도, N빵 정산을 한 화면에',
-    en: 'Trips, meetups, map and cost splitting in one place',
+    ko: '여행·모임 일정이 중심, 지도·정산이 붙어요',
+    en: 'Trips and meetups first — map and splitting come along',
   },
   'home.upcoming': { ko: '다가오는 일정', en: 'Upcoming' },
   'home.statsPrefix': { ko: '다가오는 일정 ', en: 'Upcoming ' },

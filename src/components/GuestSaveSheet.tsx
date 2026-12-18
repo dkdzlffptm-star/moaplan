@@ -281,6 +281,22 @@ export function GuestSaveSheet({
         </ul>
 
         <div className="mt-3 space-y-2">
+          {/*
+           * v23.69 ② — 게스트 백업 절차를 **로그인 흐름 직전**에 다시 붙인다(GPT 2순위: "로그인 직전·직후 반복 안내").
+           * 위 안내 카드의 3단계를 로그인 버튼 바로 위에서 한 번 더, 짧게: 1 백업 저장 → 2 로그인 → 3 복원.
+           * 자동 이관은 약속하지 않는다(사실만). 시트 높이 계약(≤743 · 내부 스크롤 0)은 화면 검사로 확인.
+           */}
+          <p
+            className="flex flex-wrap items-center justify-center gap-1 rounded-xl bg-[#EEF5FF] px-2.5 py-1.5 text-[10px] font-bold leading-4 text-brand-700"
+            data-testid="guest-sheet-login-steps"
+          >
+            <span>{tr('로그인 전', 'Before signing in')}</span>
+            <span className="rounded-full bg-white px-1.5 py-[1px] ring-1 ring-[#CFE2FF]">{tr('1 백업 저장', '1 Save backup')}</span>
+            <span aria-hidden="true">→</span>
+            <span className="rounded-full bg-white px-1.5 py-[1px] ring-1 ring-[#CFE2FF]">{tr('2 로그인', '2 Sign in')}</span>
+            <span aria-hidden="true">→</span>
+            <span className="rounded-full bg-white px-1.5 py-[1px] ring-1 ring-[#CFE2FF]">{tr('3 복원', '3 Restore')}</span>
+          </p>
           {dataMode === 'supabase' ? (
             <>
               <button

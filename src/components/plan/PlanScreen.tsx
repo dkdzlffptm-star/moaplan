@@ -2506,6 +2506,8 @@ export function PlanScreen({
             onToggleEditing={() => setInlineEditing((v) => !v)}
             /* v23.57 ② — 헤더 말풍선이 떠 있는 동안 빈 화면 한 줄을 겹쳐 그리지 않는다. */
             hintOpen={liveHintOpen}
+            /* v23.69 ① — 빈 일정 화면 '로그인 없이 바로 시작' 안내 한 줄(게스트일 때) */
+            isGuest={user.is_guest}
             budget={plan.budget_krw || 0}
             spent={expenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0)}
             onOpenBudget={() => setSubTab('split')}

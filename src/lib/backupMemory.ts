@@ -110,3 +110,49 @@ export function readBackupCount(): number {
     return 0;
   }
 }
+
+/*
+ * v23.69 ② — 게스트 백업 복원이 **끝났다**는 사실을 다음 화면에 남긴다.
+ *
+ * 왜 필요한가
+ *   백업 → 로그인 → 복원 3단계 중 마지막 '복원'은 성공 순간에 토스트 한 번, 곧바로 화면을 새로 고친다.
+ *   새로 고침 뒤에는 "복원이 됐는지"를 확인할 자리가 없었다(GPT 2순위: "복원 완료 여부 확인").
+ *   그래서 복원 성공 때 요약을 기기에 남기고, 새로 고친 마이 화면 맨 위에서
+ *   '복원 완료 — 계정에 저장됐어요' 배너로 이어 보여 준다. 서버·계정과 무관한 기기 로컬 값이다.
+ *
+ * 저장 위치: localStorage `moaplan.restoreComplete.v1` (JSON { at, summary })
+ */
+const RESTORE_KEY = 'moaplan.restoreComplete.v1';
+
+export interface RestoreCompleteNotice {
+  at: number;
+  summary: string;
+}
+
+export function markRestoreComplete(summary: string, at: Date = new Date()) {
+  try {
+    localStorage.setItem(RESTORE_KEY, JSON.stringify({ at: at.getTime(), summary } satisfies RestoreCompleteNotice));
+  } catch {
+    /* 저장소를 못 쓰면 배너만 못 띄운다 — 복원 자체는 이미 끝났다. */
+  }
+}
+
+export function readRestoreComplete(): RestoreCompleteNotice | null {
+  try {
+    const raw = localStorage.getItem(RESTORE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<RestoreCompleteNotice> | null;
+    if (!parsed || typeof parsed.summary !== 'string') return null;
+    return { at: typeof parsed.at === 'number' ? parsed.at : 0, summary: parsed.summary };
+  } catch {
+    return null;
+  }
+}
+
+export function clearRestoreComplete() {
+  try {
+    localStorage.removeItem(RESTORE_KEY);
+  } catch {
+    /* ignore */
+  }
+}

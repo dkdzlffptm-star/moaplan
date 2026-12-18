@@ -99,9 +99,14 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
            * (3자 공통 지적: "무료/유료 경계가 문단·카드·접힌 표로 흩어져 있어 한 화면에서 안 읽힌다").
            */}
           <p className="mt-1.5 text-[12.5px] leading-relaxed text-ink-soft" data-testid="pro-positioning">
+            {/*
+             * v23.69 ③ — '무료 대비 팀 패스만의 실질적 차이'를 한 줄로 분명히(GPT·Gemini: "혜택이 CSV·PDF에 집중").
+             * 무료 한도(AI 2회·영수증 3장)와의 차이를 문장 안에 직접 대비하고, 리포트·오프라인 팩을 함께 말한다.
+             * 두 축('링크 하나로'·'일행과 함께')과 2~3줄 계약(v2346 ②)은 유지.
+             */}
             {tr(
-              '링크 하나로 일행과 함께 짜는 일정이에요 — 팀 패스는 AI·영수증 한도를 없애고 리포트·오프라인 팩을 더해요.',
-              'One link, one shared plan for your crew — Team Pass lifts the AI and receipt caps and adds reports and the offline pack.',
+              '링크 하나로 일행과 함께 짜는 일정이에요 — 팀 패스는 한도 없이 리포트 CSV·PDF·오프라인 팩까지 열어요.',
+              'One link, one shared plan for your crew — Team Pass unlocks reports (CSV·PDF) and the offline pack with no limits.',
             )}
           </p>
         </div>

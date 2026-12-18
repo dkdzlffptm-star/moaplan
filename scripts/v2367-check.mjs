@@ -269,26 +269,38 @@ try {
         if (!el) return null;
         const r = el.getBoundingClientRect();
         const cs = getComputedStyle(el);
-        return { text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), w: Math.round(r.width), h: Math.round(r.height), top: Math.round(r.top), left: Math.round(r.left), bg: cs.backgroundColor, color: cs.color, fs: parseFloat(cs.fontSize), fw: Number(cs.fontWeight) };
+        return { text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), w: Math.round(r.width), h: Math.round(r.height), top: Math.round(r.top), left: Math.round(r.left), right: Math.round(r.right), bg: cs.backgroundColor, color: cs.color, fs: parseFloat(cs.fontSize), fw: Number(cs.fontWeight) };
       };
       const flow = document.querySelector('[data-testid="empty-flow"]')?.getBoundingClientRect();
       return {
-        add: one('timeline-add-first'), ai: one('empty-ai-fill'), memo: one('memo-add-empty'), map: one('map-add-place-empty'), course: one('empty-course-fill'),
+        add: one('timeline-add-first'), ai: one('empty-ai-fill'), note: one('empty-guest-note'), memo: one('memo-add-empty'), map: one('map-add-place-empty'), course: one('empty-course-fill'),
         flowBottom: flow ? Math.round(flow.bottom) : null,
         scrollW: document.documentElement.scrollWidth,
       };
     });
-    const primary = [cta.add, cta.ai].filter(Boolean);
+    /* v23.69 ① 계약 갱신 — 1차는 '첫 장소 추가' 하나(브랜드 채움·48px·전체 폭), AI 코스는 테두리 보조,
+       그 사이에 게스트에게 '로그인 없이 바로 시작' 한 줄이 붙는다. */
+    const addFilled = Boolean(cta.add) && cta.add.bg === 'rgb(49, 134, 255)' && cta.add.color === 'rgb(255, 255, 255)' && cta.add.h >= 48 && cta.add.w >= 260;
     record(
-      `③ ${w}px — 1차 행동 2개(첫 장소 추가 · AI 10초 코스)가 같은 줄 · 브랜드 채움 · 흰 글자 · 44px 이상`,
-      primary.length === 2 && primary.every((b) => b.bg === 'rgb(49, 134, 255)' && b.color === 'rgb(255, 255, 255)' && b.h >= 44) && Math.abs(cta.add.top - cta.ai.top) <= 1 && cta.ai.left > cta.add.left,
-      cta.add && cta.ai ? `장소 ${cta.add.w}×${cta.add.h}@${cta.add.left} · AI ${cta.ai.w}×${cta.ai.h}@${cta.ai.left} · bg ${cta.add.bg}` : '없음',
+      `③ ${w}px — 1차 행동 하나(첫 장소 추가) · 브랜드 채움 · 흰 글자 · 48px 이상 · 전체 폭`,
+      addFilled,
+      cta.add ? `장소 ${cta.add.w}×${cta.add.h}@${cta.add.left} · bg ${cta.add.bg} · fs ${cta.add.fs}` : '없음',
+    );
+    record(
+      `③ ${w}px — AI 10초 코스는 테두리 보조(흰 배경·브랜드 글자·44px 이상) · 첫 장소 추가 아래`,
+      Boolean(cta.ai) && cta.ai.bg === 'rgb(255, 255, 255)' && cta.ai.color === 'rgb(49, 134, 255)' && cta.ai.h >= 44 && cta.ai.top >= cta.add.top + cta.add.h + 2 && cta.ai.w >= 260,
+      cta.ai ? `AI ${cta.ai.w}×${cta.ai.h}@${cta.ai.top} · bg ${cta.ai.bg} · fg ${cta.ai.color}` : '없음',
+    );
+    record(
+      `③ ${w}px — 게스트 안내 한 줄(로그인 없이 바로 시작)이 첫 버튼 바로 아래 · 가로 넘침 0`,
+      Boolean(cta.note) && /로그인 없이 바로 시작/.test(cta.note?.text ?? '') && cta.note.top >= cta.add.top + cta.add.h && cta.note.top + cta.note.h <= (cta.ai?.top ?? 9999) && cta.note.right <= w && (cta.note?.fs ?? 99) <= 11.5,
+      cta.note ? `"${cta.note.text}" ${cta.note.w}×${cta.note.h}@${cta.note.top} · fs ${cta.note.fs}` : '없음',
     );
     const secondary = [cta.memo, cta.map, cta.course].filter(Boolean);
     record(
       `③ ${w}px — 보조 3개(메모 추가 · 지도에서 선택 · 공개 코스)는 흰 칩 · ink-soft · 1차보다 작다 · 한 줄`,
       secondary.length === 3 && secondary.every((b) => b.bg === 'rgb(255, 255, 255)' && b.color === 'rgb(78, 89, 104)' && b.h <= 36 && b.fs <= 11 && b.fw <= 600) &&
-        Math.abs(cta.memo.top - cta.course.top) <= 1 && cta.memo.top >= cta.add.top + cta.add.h,
+        Math.abs(cta.memo.top - cta.course.top) <= 1 && cta.memo.top >= cta.ai.top + cta.ai.h,
       secondary.length ? secondary.map((b) => `${b.text} ${b.w}×${b.h}/${b.fs}px/${b.fw}`).join(' · ') : '없음',
     );
     record(

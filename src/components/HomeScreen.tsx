@@ -652,6 +652,20 @@ export function HomeScreen({
                 'If you saved a backup file, restore it from “Restore from backup file” to bring it into this account as new plans.',
               )}
             </p>
+            {/*
+             * v23.69 ② — 로그인 **직후**에도 3단계를 다시 붙인다(GPT 2순위: '로그인 직전·직후 반복 안내').
+             * 1·2는 이미 지났고 지금은 3번(복원)만 남았다는 것을 한 줄로 — 자동 이관은 약속하지 않는다.
+             */}
+            <p
+              className="mt-1 flex flex-wrap items-center gap-1 text-[10px] font-bold leading-4 text-brand-700"
+              data-testid="home-guest-import-steps"
+            >
+              <span className="rounded-full bg-brand-50 px-1.5 py-[1px]">{tr('1 백업 저장', '1 Save backup')}</span>
+              <span aria-hidden="true">→</span>
+              <span className="rounded-full bg-brand-50 px-1.5 py-[1px]">{tr('2 로그인 완료', '2 Signed in')}</span>
+              <span aria-hidden="true">→</span>
+              <span className="rounded-full bg-brand px-1.5 py-[1px] text-white">{tr('3 복원만 남았어요', '3 Restore is left')}</span>
+            </p>
             <div className="mt-2 flex gap-1.5">
               <button
                 type="button"

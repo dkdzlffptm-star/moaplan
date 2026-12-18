@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.68', BUILD_TAG);
-  ok(pkg.version === '0.8.68', pkg.version);
+  ok(BUILD_TAG === 'v23.69', BUILD_TAG);
+  ok(pkg.version === '0.8.69', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -92,29 +92,37 @@ check("③ '근거 더 보기' 펼침 배지 — 문구 축약 + contents 한 �
 });
 
 /* ④ */
-check('④ 빈 일정 CTA 위계 — 1차는 장소 추가·AI 코스 둘뿐(브랜드 채움) · 메모·지도·공개 코스는 보조 칩', () => {
+check('④ 빈 일정 CTA 위계 — 1차는 첫 장소 추가 하나(브랜드 채움) · AI 코스는 테두리 보조 · 게스트 안내 한 줄 · 보조 칩 3개', () => {
   const tl = code('src/components/plan/TimelineTab.tsx');
   const at = tl.indexOf('data-testid="timeline-add-first"');
   ok(at > 0, '첫 장소 추가 버튼이 없다');
-  const block = tl.slice(at - 900, tl.indexOf('empty-quick-fill', at) + 2200);
   const addBtn = tl.slice(tl.lastIndexOf('<button', at), tl.indexOf('</button>', at));
-  ok(/min-h-\[44px\]/.test(addBtn) && /bg-brand/.test(addBtn) && /text-white/.test(addBtn), '첫 장소 추가가 1차 강조(브랜드 채움)가 아니다');
+  ok(/min-h-\[48px\]/.test(addBtn) && /bg-brand/.test(addBtn) && /text-white/.test(addBtn) && /w-full/.test(addBtn), '첫 장소 추가가 1차 강조(브랜드 채움·48px·전체 폭)가 아니다');
   const aiAt = tl.indexOf('data-testid="empty-ai-fill"');
   ok(aiAt > 0, 'AI 10초 코스 버튼이 없다');
   const aiBtn = tl.slice(tl.lastIndexOf('<button', aiAt), tl.indexOf('</button>', aiAt));
-  ok(/bg-brand/.test(aiBtn) && /text-white/.test(aiBtn) && /min-h-\[44px\]/.test(aiBtn), 'AI 10초 코스가 1차 강조(브랜드 채움)가 아니다');
-  ok(aiAt < tl.indexOf('data-testid="empty-quick-fill"'), 'AI 코스가 1차 행(row) 밖(보조 줄)에 있다');
+  /* v23.69 ① 계약 갱신 — AI 코스는 1차 채움이 아니라 브랜드 테두리 흰 버튼(보조)이다. */
+  ok(/bg-white/.test(aiBtn) && /text-brand/.test(aiBtn) && /border-brand/.test(aiBtn) && /min-h-\[44px\]/.test(aiBtn), 'AI 10초 코스가 보조(흰 배경·브랜드 테두리·글자)가 아니다');
+  ok(!/\bbg-brand\b(?!-)/.test(aiBtn), 'AI 10초 코스가 아직 1차 채움이다');
+  ok(aiAt > at && aiAt < tl.indexOf('data-testid="empty-quick-fill"'), 'AI 코스가 첫 장소 추가 아래(보조 줄)에 있지 않다');
+  /* v23.69 ① — 게스트에게 로그인 없이 시작할 수 있음을 알리는 한 줄(첫 버튼 바로 아래) */
+  const noteAt = tl.indexOf('data-testid="empty-guest-note"');
+  ok(noteAt > at && noteAt < aiAt, '게스트 안내 한 줄(empty-guest-note)이 첫 버튼과 AI 코스 사이에 없다');
+  ok(/로그인 없이 바로 시작/.test(tl.slice(noteAt - 200, noteAt + 500)), "'로그인 없이 바로 시작' 문구가 없다");
+  ok(/isGuest && \(/.test(tl.slice(noteAt - 300, noteAt)), '게스트 안내가 isGuest 조건부가 아니다');
+  const plan = code('src/components/plan/PlanScreen.tsx');
+  ok(/isGuest=\{user\.is_guest\}/.test(plan), 'PlanScreen 이 게스트 여부를 TimelineTab 에 넘기지 않는다');
   /* 보조 칩 3개 — 브랜드 채움·주황 강조가 아니라 흰 배경 + ink-soft + 작은 글자 */
   for (const id of ['memo-add-empty', 'map-add-place-empty', 'empty-course-fill']) {
     const i = tl.indexOf(`data-testid="${id}"`);
     ok(i > 0, `${id} 가 없다`);
     const btn = tl.slice(tl.lastIndexOf('<button', i), tl.indexOf('</button>', i));
-    ok(!/bg-brand\b/.test(btn) && !/bg-\[#EEF5FF\]/.test(btn) && !/bg-\[#F4F0FF\]/.test(btn) && !/bg-\[#FFF9EC\]/.test(btn), `${id} 가 아직 1차 강조 색이다`);
+    ok(!/\bbg-brand\b(?!-)/.test(btn) && !/bg-\[#EEF5FF\]/.test(btn) && !/bg-\[#F4F0FF\]/.test(btn) && !/bg-\[#FFF9EC\]/.test(btn), `${id} 가 아직 1차 강조 색이다`);
     ok(/bg-white/.test(btn) && /text-ink-soft/.test(btn), `${id} 가 보조 칩(흰 배경·ink-soft)이 아니다`);
     ok(/after:absolute/.test(btn) && /after:-top-\[6px\]/.test(btn), `${id} 보조 칩에 누르는 띠(44px)가 없다`);
   }
-  ok(tl.indexOf('data-testid="empty-flow"') < tl.indexOf('data-testid="timeline-add-first"'), '흐름 안내가 첫 버튼 아래에 있다(v2362 계약)');
-  return '1차: 첫 장소 추가 + AI 10초 코스(둘 다 브랜드 채움) · 보조: 메모 추가/지도에서 선택/공개 코스(흰 칩·누르는 띠 44px)';
+  ok(tl.indexOf('data-testid="empty-flow"') < tl.indexOf('data-testid="timeline-add-first"'), '흐름 안내가 첫 버튼 위에 있다(v2362 계약)');
+  return '1차: 첫 장소 추가 하나(브랜드 채움·48px) · 게스트 한 줄 · AI 코스(테두리 보조) · 보조 칩 3개';
 });
 
 /* ⑤ */

@@ -28,6 +28,7 @@ import {
   CornerUpRight,
   GripVertical,
   Heart,
+  Info,
   MapPin,
   MessageCircle,
   Pencil,
@@ -522,6 +523,7 @@ export function TimelineTab({
   editing = false,
   onToggleEditing,
   hintOpen = false,
+  isGuest = false,
 }: {
   plan: Plan;
   items: PlanItem[];
@@ -563,6 +565,8 @@ export function TimelineTab({
    * 같은 안내를 빈 일정 화면에서 한 번 더 그리지 않게 한다 — 말풍선을 닫으면 빈 화면 안내가 다시 보인다.
    */
   hintOpen?: boolean;
+  /** 게스트(로그인 전) — 빈 일정 화면에서 '로그인 없이 바로 시작' 안내 한 줄을 보여 준다(v23.69 ①). */
+  isGuest?: boolean;
 }) {
   useLang();
   const [local, setLocal] = useState<PlanItem[]>(items);
@@ -854,27 +858,41 @@ export function TimelineTab({
            * 기존 testid(timeline-add-first · memo-add-empty · map-add-place-empty · empty-ai-fill ·
            * empty-course-fill · empty-quick-fill)와 'empty-flow 가 첫 버튼 위'(v2362) 계약은 그대로다.
            */}
-          <div className="mt-4 flex w-full max-w-[280px] flex-col items-center gap-2">
-            <div className={onFillAi ? 'grid w-full grid-cols-2 gap-1.5' : 'w-full'}>
+          {/*
+           * v23.69 ① — 빈 일정 CTA 위계를 더 분명히(GPT 1순위: "시작 행동을 하나로 정리 + '로그인 없이 시작' 구분").
+           * 1차 행동은 **첫 장소 추가 하나**다 — 브랜드 채움·전체 폭·48px·굵은 그림자.
+           * AI 10초 코스는 같은 강도가 아니라 **브랜드 테두리 흰 버튼**(보조)으로 내려, 처음 보는 사람이
+           * 무엇부터 누를지 한눈에 정한다. 그 바로 아래 게스트에게는 '로그인 없이 바로 시작' 한 줄을 붙인다.
+           * 기존 testid(timeline-add-first · empty-ai-fill · empty-quick-fill · empty-flow)는 그대로다.
+           */}
+          <div className="mt-4 flex w-full max-w-[300px] flex-col items-center gap-2">
+            <button
+              type="button"
+              onClick={onAdd}
+              className="inline-flex min-h-[48px] w-full items-center justify-center gap-1.5 rounded-xl bg-brand px-3 py-3 text-[14.5px] font-extrabold text-white shadow-[0_6px_16px_rgba(49,134,255,0.28)] active:scale-[0.99]"
+              data-testid="timeline-add-first"
+            >
+              <Plus size={17} strokeWidth={2.6} /> {t('timeline.addFirst')}
+            </button>
+            {isGuest && (
+              <p
+                className="flex items-center justify-center gap-1 text-[10.5px] font-semibold leading-4 text-brand-700"
+                data-testid="empty-guest-note"
+              >
+                <Info size={11} className="shrink-0" />
+                {tr('로그인 없이 바로 시작해요 — 지금 만든 일정은 이 기기에 저장돼요', 'Start right away without signing in — plans stay on this device')}
+              </p>
+            )}
+            {onFillAi && (
               <button
                 type="button"
-                onClick={onAdd}
-                className="inline-flex min-h-[44px] w-full items-center justify-center gap-1 rounded-xl bg-brand px-3 py-2.5 text-[13px] font-bold text-white"
-                data-testid="timeline-add-first"
+                onClick={onFillAi}
+                className="inline-flex min-h-[44px] w-full items-center justify-center gap-1 rounded-xl border border-brand/35 bg-white px-3 py-2.5 text-[12.5px] font-bold text-brand active:bg-brand-50"
+                data-testid="empty-ai-fill"
               >
-                <Plus size={15} /> {t('timeline.addFirst')}
+                ✨ {tr('AI 10초 코스', 'AI 10-sec course')}
               </button>
-              {onFillAi && (
-                <button
-                  type="button"
-                  onClick={onFillAi}
-                  className="inline-flex min-h-[44px] w-full items-center justify-center gap-1 rounded-xl bg-brand px-2 py-2.5 text-[12.5px] font-bold text-white"
-                  data-testid="empty-ai-fill"
-                >
-                  ✨ {tr('AI 10초 코스', 'AI 10-sec course')}
-                </button>
-              )}
-            </div>
+            )}
             <div className="flex w-full flex-wrap items-center justify-center gap-x-1 gap-y-1" data-testid="empty-quick-fill">
               <button
                 type="button"

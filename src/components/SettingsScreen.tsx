@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
   AtSign,
+  CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Copy,
@@ -39,7 +40,15 @@ import { validateBackupFile, type BackupData, type BackupBoardBundle, type Backu
 import { restoreBackupData, sortItemsForBackup } from '../lib/backupRestore';
 import { APP_VERSION, APP_VERSION_LABEL } from '../lib/version';
 /* v23.59 ③ — 백업을 마친 때를 기기에 남긴다(홈 게스트 한 줄·저장 시트가 '마지막 백업'을 사실대로 말한다). */
-import { BACKUP_RECOMMEND_AT, markBackupSaved, readBackupCount } from '../lib/backupMemory';
+import {
+  BACKUP_RECOMMEND_AT,
+  clearRestoreComplete,
+  markBackupSaved,
+  markRestoreComplete,
+  readBackupCount,
+  readRestoreComplete,
+  type RestoreCompleteNotice,
+} from '../lib/backupMemory';
 import { clearOfflinePacksForUser } from '../lib/offlinePack';
 import { clearGuestImportHint } from '../lib/guestImport';
 import { formatShort, localISODate, todayISO } from '../lib/date';
@@ -103,6 +112,11 @@ export function SettingsScreen({
   /** 폰 홈 화면에 앱처럼 추가 — 안내 시트와 설치 가능 여부 */
   const [installOpen, setInstallOpen] = useState(false);
   const [installable, setInstallable] = useState(false);
+  /**
+   * v23.69 ② — 백업 복원이 끝났다는 사실을 새로 고친 뒤에도 이어 보여 준다(GPT 2순위: '복원 완료 여부 확인').
+   * 복원 성공 때 기기에 남긴 요약을 읽어 마이 맨 위에 한 번 보여 주고, '확인'을 누르면 지운다.
+   */
+  const [restoreNotice, setRestoreNotice] = useState<RestoreCompleteNotice | null>(() => readRestoreComplete());
   const standalone = isStandalone();
 
   useEffect(() => {
@@ -342,10 +356,12 @@ export function SettingsScreen({
             { duration: 7000 },
           );
         } else {
+          /* v23.69 ② — 복원 성공을 기기에 남겨, 새로 고침 뒤 마이 맨 위 배너로 이어 보여 준다. */
+          markRestoreComplete(parts.join(' · '));
           toast.show(
             tr(
-              `${parts.join(' · ')}을(를) 새 일정으로 복원했어요.`,
-              `Restored ${parts.join(' · ')} as new plans.`,
+              `${parts.join(' · ')}을(를) 새 일정으로 복원했어요${user.is_guest ? '' : ' — 이제 계정에 남아요'}.`,
+              `Restored ${parts.join(' · ')} as new plans${user.is_guest ? '' : ' — now saved in your account'}.`,
             ),
             'success',
             { duration: 5200 },
@@ -375,6 +391,7 @@ export function SettingsScreen({
       try {
         entries.forEach(([key]) => previous.set(key, localStorage.getItem(key)));
         entries.forEach(([key, value]) => localStorage.setItem(key, value));
+        markRestoreComplete(`${entries.length}개 항목`);
         toast.show(t('me.restored', { n: entries.length }), 'success');
         window.setTimeout(() => window.location.reload(), 700);
       } catch {
@@ -457,6 +474,39 @@ export function SettingsScreen({
       </header>
 
       <main className="flex-1 space-y-3 px-4 pb-[calc(env(safe-area-inset-bottom,0px)+92px)] pt-3">
+        {/*
+         * v23.69 ② — 백업 복원 완료 안내. 복원 성공 → 자동 새로 고침 뒤에도 이 배너가 이어져
+         * "3번 복원까지 마쳤는지"를 화면에서 확인해 준다. 확인을 누르면 지운다(자동 이관 아님).
+         */}
+        {restoreNotice && (
+          <section className="rounded-2xl border border-[#BFE3D2] bg-[#F2F8F4] p-3.5" data-testid="restore-complete-notice">
+            <div className="flex items-start gap-2">
+              <CheckCircle2 size={16} className="mt-0.5 shrink-0 text-[#0F8A65]" />
+              <div className="min-w-0 flex-1">
+                <p className="text-[12.5px] font-extrabold text-[#0B6B4F]">
+                  {tr('백업 복원 완료 — 이제 계정에 저장돼요', 'Backup restored — now saved in your account')}
+                </p>
+                <p className="mt-0.5 text-[11px] leading-relaxed text-[#0B6B4F]/90">
+                  {tr(
+                    `${restoreNotice.summary}을(를) 새 일정으로 불러왔어요. 이제 기기를 바꾸거나 브라우저 데이터를 지워도 계정에서 다시 열 수 있어요.`,
+                    `Loaded ${restoreNotice.summary} as new plans. They now stay in your account even if you change devices or clear browser data.`,
+                  )}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    clearRestoreComplete();
+                    setRestoreNotice(null);
+                  }}
+                  className="mt-1.5 inline-flex min-h-[32px] items-center rounded-full bg-white px-2.5 text-[10.5px] font-bold text-[#0B6B4F] ring-1 ring-[#BFE3D2] active:bg-[#E8F4EE]"
+                  data-testid="restore-complete-dismiss"
+                >
+                  {tr('확인', 'Got it')}
+                </button>
+              </div>
+            </div>
+          </section>
+        )}
         {user.is_guest && (
           <section
             className="rounded-2xl border border-[#F3D9A4] bg-[#FFF9EC] p-3.5"
