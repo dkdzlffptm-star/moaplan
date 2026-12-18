@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.74', BUILD_TAG);
-  ok(pkg.version === '0.8.74', pkg.version);
+  ok(BUILD_TAG === 'v23.75', BUILD_TAG);
+  ok(pkg.version === '0.8.75', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -116,7 +116,8 @@ check('④ 빈 일정 CTA 위계 — 1차는 첫 장소 추가 하나(브랜드 
     ok(i > 0, `${id} 가 없다`);
     const btn = tl.slice(tl.lastIndexOf('<button', i), tl.indexOf('</button>', i));
     ok(!/\bbg-brand\b(?!-)/.test(btn) && !/bg-\[#EEF5FF\]/.test(btn) && !/bg-\[#F4F0FF\]/.test(btn) && !/bg-\[#FFF9EC\]/.test(btn), `${id} 가 아직 1차 강조 색이다`);
-    ok(/bg-white/.test(btn) && /text-ink-soft/.test(btn), `${id} 가 보조 칩(흰 배경·ink-soft)이 아니다`);
+    /* v23.75 ③ — 알약 테두리·배경을 걷어낸 가벼운 글자 칩(ink-soft · 투명 배경). */
+    ok(/text-ink-soft/.test(btn) && !/border-hairline/.test(btn) && !/bg-white/.test(btn), `${id} 가 보조 글자 칩(ink-soft·테두리 없음)이 아니다`);
     ok(/after:absolute/.test(btn) && /after:-top-\[6px\]/.test(btn), `${id} 보조 칩에 누르는 띠(44px)가 없다`);
   }
   ok(tl.indexOf('data-testid="empty-flow"') < tl.indexOf('data-testid="timeline-add-first"'), '흐름 안내가 첫 버튼 위에 있다(v2362 계약)');

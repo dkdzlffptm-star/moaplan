@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.74', BUILD_TAG);
-  ok(pkg.version === '0.8.74', pkg.version);
+  ok(BUILD_TAG === 'v23.75', BUILD_TAG);
+  ok(pkg.version === '0.8.75', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -71,7 +71,7 @@ check("② 지도 위 Floating UI — 힌트 칩과 상시 라벨이 같은 자�
 });
 
 /* ③ */
-check("③ 폴백 카드 — 고지와 '구글맵 앱에서 이 동선 보기'가 한 테두리(설명→행동) · 링크는 브랜드 채움 36px", () => {
+check("③ 폴백 카드 — 고지와 '구글맵 앱에서 이 동선 보기'가 한 테두리(설명→행동) · 링크는 브랜드 채움 32px(v23.75 컴팩트)", () => {
   const map = code('src/components/plan/RouteMap.tsx');
   const wrapperAt = map.indexOf('overflow-hidden rounded-lg border border-[#DCE9FF] bg-[#F7FAFF]');
   ok(wrapperAt > 0, '폴백 카드(테두리·overflow-hidden)가 없다');
@@ -88,12 +88,12 @@ check("③ 폴백 카드 — 고지와 '구글맵 앱에서 이 동선 보기'�
   ok(linkCount === 1, `동선 링크가 ${linkCount}개 — 중복 렌더`);
   const linkBlock = map.slice(linkAt - 400, linkAt + 900);
   ok(/bg-brand/.test(linkBlock) && /text-white/.test(linkBlock) && /font-extrabold/.test(linkBlock), '동선 링크가 브랜드 채움·굵은 글자가 아니다');
-  ok(/min-h-\[36px\]/.test(linkBlock), '동선 링크 높이가 36px 이 아니다');
+  ok(/min-h-\[32px\]/.test(linkBlock), '동선 링크 높이가 32px 이 아니다');
   ok(/active:bg-brand-600/.test(linkBlock), '누를 때 피드백이 없다');
   ok(/activeMap === 'basic' && \(overseas \|\| storedChoice !== 'basic'\)/.test(linkBlock), '폴백일 때만 보이는 조건이 아니다');
   /* 지도 위에 얹히는 폴백 상자가 따로 떠 있지 않다 — 카드로 내려왔다(v23.66 ① 계약 유지). */
   ok(!/data-testid="map-route-fallback-notice"[\s\S]{0,80}absolute/.test(map), '폴백 고지가 다시 지도 위 absolute 로 돌아갔다');
-  return '한 테두리 · 고지 → 36px 브랜드 링크 · 지도 위 absolute 0';
+  return '한 테두리 · 고지 → 32px 브랜드 링크 · 지도 위 absolute 0';
 });
 
 /* ④ */

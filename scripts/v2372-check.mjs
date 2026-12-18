@@ -193,12 +193,12 @@ try {
     });
     record(
       `② ${w}px — 기존 CTA 위계 유지(첫 장소 추가 48px 브랜드 · 게스트 한 줄 · AI 코스 테두리 · 보조 3칩)`,
-      Boolean(cta.add && cta.ai && cta.memo && cta.map && cta.course) && cta.add.bg === 'rgb(49, 134, 255)' && cta.add.h >= 48 && cta.ai.bg === 'rgb(255, 255, 255)' && cta.ai.h >= 44 && cta.memo.bg === 'rgb(255, 255, 255)' && Math.abs(cta.memo.top - cta.course.top) <= 1 && (cta.flow?.bottom ?? 9999) <= cta.add.top && cta.scrollW <= w,
+      Boolean(cta.add && cta.ai && cta.memo && cta.map && cta.course) && cta.add.bg === 'rgb(49, 134, 255)' && cta.add.h >= 48 && cta.ai.bg === 'rgb(255, 255, 255)' && cta.ai.h >= 44 && /* v23.75 ③ — 보조 칩은 알약 배경·테두리를 걷어낸 가벼운 글자 칩(투명 배경 · 브랜드 아닌 ink-soft). */ cta.memo.bg === 'rgba(0, 0, 0, 0)' && cta.memo.color === 'rgb(78, 89, 104)' && Math.abs(cta.memo.top - cta.course.top) <= 1 && Math.abs(cta.memo.top - cta.invite.top) <= 1 && (cta.flow?.bottom ?? 9999) <= cta.add.top && cta.scrollW <= w,
       `장소 ${cta.add?.w}×${cta.add?.h} · AI ${cta.ai?.w}×${cta.ai?.h} · 보조 ${cta.memo?.h}px · 넘침 ${cta.scrollW}`,
     );
     record(
-      `② ${w}px — 협업 트리거 칩 2개(일행 초대 · 장소 투표) · 보조 칩 아래 12px 이상 · 32px대 · 넘침 0`,
-      Boolean(cta.chips && cta.invite && cta.poll) && /일행 초대/.test(cta.invite?.text ?? '') && /장소 투표/.test(cta.poll?.text ?? '') && cta.invite.h >= 30 && cta.invite.h <= 36 && cta.poll.h >= 30 && cta.poll.h <= 36 && Math.abs(cta.invite.top - cta.poll.top) <= 1 && cta.invite.top >= cta.memo.bottom + 10 && cta.invite.right <= w && cta.poll.right <= w && cta.scrollW <= w,
+      `② ${w}px — 보조 칩 5개 한 줄(메모·지도·코스 + 협업 일행 초대·장소 투표) · 32px대 · 넘침 0`,
+      Boolean(cta.chips && cta.invite && cta.poll) && /일행 초대/.test(cta.invite?.text ?? '') && /장소 투표/.test(cta.poll?.text ?? '') && cta.invite.h >= 30 && cta.invite.h <= 36 && cta.poll.h >= 30 && cta.poll.h <= 36 && Math.abs(cta.invite.top - cta.poll.top) <= 1 && cta.invite.right <= w && cta.poll.right <= w && cta.scrollW <= w,
       cta.chips ? `"${cta.invite?.text}" ${cta.invite?.w}×${cta.invite?.h} · "${cta.poll?.text}" ${cta.poll?.w}×${cta.poll?.h} · 보조 아래끝 ${cta.memo?.bottom} → 협업 ${cta.invite?.top}` : '없음',
     );
     if (w === 390) await shot(p, '02-empty-collab-chips');
@@ -662,8 +662,8 @@ try {
       `기본 ${map.line?.h}px ${map.line?.color} · eta bg ${map.eta?.bg} · 넘침 ${map.scrollW}`,
     );
     record(
-      '⑧ 폴백 카드(여백·title 툴팁·36px 링크) · 기본 지도 활성',
-      Boolean(map.notice) && /구글맵이 지금 안 떠서예요/.test(map.notice?.title ?? '') && (map.link?.h ?? 0) >= 34 && map.active === 'basic' && Boolean(map.note),
+      '⑧ 폴백 카드(여백·title 툴팁·32px 링크) · 기본 지도 활성',
+      Boolean(map.notice) && /구글맵이 지금 안 떠서예요/.test(map.notice?.title ?? '') && /* v23.75 ② — 폴백 카드 컴팩트: 동선 링크 36px → 32px. */ (map.link?.h ?? 0) >= 30 && map.active === 'basic' && Boolean(map.note),
       `active=${map.active} · 고지 title="${map.notice?.title?.slice(0, 24)}" · 링크 ${map.link?.h}px`,
     );
     await shot(p2, '08-map-note-hierarchy');

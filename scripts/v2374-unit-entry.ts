@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.74', BUILD_TAG);
-  ok(pkg.version === '0.8.74', pkg.version);
+  ok(BUILD_TAG === 'v23.75', BUILD_TAG);
+  ok(pkg.version === '0.8.75', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -89,9 +89,9 @@ check('④ 빈 일정 Day 탭 마이크로 안내 — 항목 0일 때만 · Day 
   const stripAt = ps.indexOf('data-testid="plan-tab-all"');
   const mainAt = ps.indexOf('<main className="flex-1 px-4');
   ok(stripAt > 0 && mainAt > at && at > stripAt, '안내가 Day 탭 줄과 main 사이에 있지 않다');
-  ok(/text-\[10\.5px\] font-semibold leading-snug text-ink-mute/.test(block), '마이크로 안내 타이포가 아니다');
+  ok(/text-\[11\.5px\] font-semibold leading-snug text-ink-soft/.test(block), '마이크로 안내 타이포가 아니다(v23.75 11.5px ink-soft)');
   ok(!/onClick/.test(block), '안내에 새 버튼이 붙었다');
-  return 'items.length === 0 && timeline 에서만 · Day 탭 줄 바로 아래 10.5px 한 줄';
+  return 'items.length === 0 && timeline 에서만 · Day 탭 줄 바로 아래 11.5px 한 줄';
 });
 
 /* ⑤ */

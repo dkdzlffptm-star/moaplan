@@ -149,7 +149,8 @@ try {
     });
     record(
       `③ ${w}px — 빈 일정 Day 탭 바로 아래 마이크로 안내 · 날짜별 타임라인 안내 문구 · 넘침 0`,
-      guide.present === true && /날짜 탭을 누르면/.test(guide.text ?? '') && /(날짜별로|Day별로)/.test(guide.text ?? '') && (guide.top ?? 0) >= (guide.stripBottom ?? guide.tabBottom ?? 0) - 1 && (guide.top ?? 9999) - (guide.stripBottom ?? guide.tabBottom ?? 0) <= 16 && (guide.addTop ?? 0) > (guide.bottom ?? 9999) && guide.right <= w && (guide.fs ?? 99) <= 11 && (guide.lines ?? 9) <= 2 && guide.scrollW <= w,
+      guide.present === true && /날짜 탭을 누르면/.test(guide.text ?? '') && /(날짜별로|Day별로)/.test(guide.text ?? '') && (guide.top ?? 0) >= (guide.stripBottom ?? guide.tabBottom ?? 0) - 1 && (guide.top ?? 9999) - (guide.stripBottom ?? guide.tabBottom ?? 0) <= 16 && (guide.addTop ?? 0) > (guide.bottom ?? 9999) && guide.right <= w && /* v23.75 ④ — 마이크로 안내 10.5px → 11.5px ink-soft(가독성). */
+      (guide.fs ?? 0) >= 11.5 && (guide.fs ?? 99) <= 12 && (guide.lines ?? 9) <= 2 && guide.scrollW <= w,
       guide.present ? `"${guide.text}" h=${guide.h} lines=${guide.lines} fs=${guide.fs} · 탭 줄 아래끝 ${guide.stripBottom ?? guide.tabBottom} → 안내 ${guide.top}~${guide.bottom} → 첫 버튼 ${guide.addTop}` : '안내 없음',
     );
     if (w === 390) await shotKeep(p, '01-empty-day-guide');

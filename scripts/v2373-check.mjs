@@ -199,8 +199,8 @@ try {
       });
     const closed = await readMap();
     record(
-      "② 지도 메타 기본 접힘 — 토글 '지도 안내 · 데이터 출처' 한 줄 + 11px 한계 줄만 · 배지·기본 줄 숨김",
-      Boolean(closed.toggle) && /지도 안내 · 데이터 출처/.test(closed.toggle?.text ?? '') && closed.toggle?.expanded === 'false' && closed.body === false && closed.badges.length === 0 && closed.line === null && Boolean(closed.limit) && closed.limit?.fs === 11 && /구간을 누르면 지도 앱 길찾기 · 대중교통·운전 시간은 계산하지 않아요/.test(closed.limit?.text ?? '') && (closed.limit?.h ?? 99) <= 20 && closed.scrollW <= 390,
+      "② 지도 메타 기본 접힘 — 토글 '지도 안내 · 데이터 출처' 한 줄 + 11.5px 한계 줄만 · 배지·기본 줄 숨김",
+      Boolean(closed.toggle) && /지도 안내 · 데이터 출처/.test(closed.toggle?.text ?? '') && closed.toggle?.expanded === 'false' && closed.body === false && closed.badges.length === 0 && closed.line === null && Boolean(closed.limit) && closed.limit?.fs === 11.5 && /구간을 누르면 지도 앱 길찾기 · 대중교통·운전 시간은 계산하지 않아요/.test(closed.limit?.text ?? '') && (closed.limit?.h ?? 99) <= 20 && closed.scrollW <= 390,
       closed.toggle ? `토글 "${closed.toggle.text}" h=${closed.toggle.h} · 한계줄 ${closed.limit?.w}×${closed.limit?.h} fs=${closed.limit?.fs} · map-note h=${closed.note?.h}` : '토글 없음',
     );
     record(

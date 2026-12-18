@@ -42,8 +42,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.74', BUILD_TAG);
-  ok(pkg.version === '0.8.74', pkg.version);
+  ok(BUILD_TAG === 'v23.75', BUILD_TAG);
+  ok(pkg.version === '0.8.75', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -117,8 +117,8 @@ check('④ 지도 한계 줄 — 9.5px → 11px · 한 줄 전체 폭(자세히 
   const at = rm.indexOf('data-testid="map-transit-limit"');
   ok(at > 0, 'map-transit-limit 줄이 없다');
   const block = rm.slice(at - 400, at + 620);
-  ok(/text-\[11px\]/.test(block), '한계 줄이 11px 가 아니다');
-  ok(/text-ink-faint/.test(block), '한계 줄이 보조 색(ink-faint)이 아니다');
+  ok(/text-\[11\.5px\]/.test(block), '한계 줄이 11.5px 가 아니다');
+  ok(/text-ink-soft/.test(block), '한계 줄이 보조 색(ink-soft)이 아니다');
   ok(/구간을 누르면 지도 앱 길찾기 · 대중교통·운전 시간은 계산하지 않아요/.test(rm.slice(at, at + 500)), '한계 줄 문구가 계약과 다르다');
   /* v23.73 ① 계약 갱신 — 메타 헤더 행(토글 + '자세히') 아래로 한계 줄이 늘 보이는 전체 폭 문단이다.
      배지·기본 줄·근거는 접힌 메타 아코디언(map-meta-body) 안으로 이동. */
@@ -128,7 +128,7 @@ check('④ 지도 한계 줄 — 9.5px → 11px · 한 줄 전체 폭(자세히 
   const moreAt = rm.indexOf('data-testid="map-note-more"');
   ok(moreAt > headAt && moreAt < at, "'자세히' 버튼이 한계 줄보다 위(같은 행)에 있지 않다");
   ok(/const \[metaOpen, setMetaOpen\] = useState\(false\)/.test(rm) && /\{metaOpen && \(/.test(rm), '메타 아코디언이 기본 접힘이 아니다');
-  ok(/<p className="mt-0\.5 text-\[11px\] leading-snug text-ink-faint" data-testid="map-transit-limit">/.test(rm), '한계 줄이 전체 폭 문단으로 바뀌지 않았다');
+  ok(/<p className="mt-0\.5 text-\[11\.5px\] leading-snug text-ink-soft" data-testid="map-transit-limit">/.test(rm), '한계 줄이 전체 폭 문단으로 바뀌지 않았다');
   ok(!/fetch\(|apiKey|key=/.test(rm.slice(at, at + 500)), '무료 범위를 넘는 외부 호출이 붙었다');
   return '한계 줄 11px ink-faint · 자세히 행 아래 전체 폭 · 문구 계약 유지';
 });

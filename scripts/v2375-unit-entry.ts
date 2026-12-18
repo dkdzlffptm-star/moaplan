@@ -1,0 +1,194 @@
+/**
+ * v23.75 단위 검증 — v23.74 3자 외부 평가의 공통 지적을 무료 범위에서 처리
+ *   ① 버전·서비스워커 일치(package.json · version.ts · sw.js = 0.8.75 / v23.75)
+ *   ② 홈 게스트 백업 카드 조건부 노출 — 예시(시드) 일정만 있는 첫 방문은 가벼운 한 줄(light),
+ *      내 일정(비시드)이 생기면 본격 백업 카드 · 같은 testid·같은 시트 · 자동 이관 약속 0
+ *   ③ 지도 카드 폴백 고지·동선 버튼 컴팩트 — 고지 11.5px 한 줄(py-1) · 32px 파란 버튼 · mb-1
+ *   ④ 마이크로 텍스트 가독성 — 지도 한계 줄 11.5px ink-soft · 메타 토글/기본 줄/근거 11.5px ·
+ *      day-tab-empty-guide 11.5px ink-soft · 빈 일정 안내(empty-flow·live-hint-empty·empty-guest-note) 11px+
+ *   ⑤ 빈 일정 보조 칩 5개 — 알약 테두리·배경·이모지 걷어내고 한 줄 가벼운 글자 칩(협업 2개는 브랜드 글자+아이콘)
+ *   ⑥ 홈 카드 협업 인지 — 열린 투표·초대한 일행 배지(히어로·카드) + 홈 하단 '공동보관함' 링크
+ *   ⑦ 무료 원칙·보류 항목 불변 · v23.75 검사 3종 등록
+ *
+ *   npm run verify:v2375:unit
+ */
+import { readFileSync } from 'node:fs';
+import { APP_VERSION, APP_VERSION_LABEL, BUILD_TAG, SW_CACHE_VERSION } from '../src/lib/version';
+
+const results: { name: string; ok: boolean; detail: string }[] = [];
+function check(name: string, fn: () => string) {
+  try {
+    const detail = fn();
+    results.push({ name, ok: true, detail });
+    console.log(`PASS · ${name} — ${detail}`);
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : String(error);
+    results.push({ name, ok: false, detail });
+    console.log(`FAIL · ${name} — ${detail}`);
+  }
+}
+function ok(cond: boolean, message: string) {
+  if (!cond) throw new Error(message);
+}
+const read = (file: string) => readFileSync(file, 'utf8');
+/** 주석을 걷어낸 코드만 본다 — 주석에 적힌 문구를 계약으로 착각하지 않게. */
+const code = (file: string) => read(file).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+
+/* ① */
+check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조)', () => {
+  const pkg = JSON.parse(read('package.json'));
+  const sw = read('public/sw.js');
+  ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
+  ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
+  ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
+  ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
+  ok(BUILD_TAG === 'v23.75', BUILD_TAG);
+  ok(pkg.version === '0.8.75', pkg.version);
+  return APP_VERSION_LABEL;
+});
+
+/* ② */
+check('② 홈 게스트 백업 조건부 — 예시 일정만 있으면 가벼운 한 줄(light) · 내 일정이 생기면 백업 카드', () => {
+  const hs = code('src/components/HomeScreen.tsx');
+  ok(/const hasOwnPlan = \(plans \?\? \[\]\)\.some\(\(p\) => !isStarterPlan\(p\)\)/.test(hs), 'hasOwnPlan(비시드 일정 존재) 계산이 없다');
+  const at = hs.indexOf('{guestLive && (plans?.length ?? 0) > 0 && (');
+  ok(at > 0, '게스트 백업 조건부 블록이 없다');
+  const block = hs.slice(at, at + 7000);
+  ok(/hasOwnPlan \? \(/.test(block), 'hasOwnPlan 삼항 분기가 아니다');
+  const lightAt = block.indexOf('data-variant="light"');
+  ok(lightAt > 0, '가벼운 한 줄(variant=light)이 없다');
+  const light = block.slice(Math.max(0, lightAt - 900), lightAt + 900);
+  ok(/data-testid="home-guest-backup-nudge"/.test(light), 'light 도 같은 testid(home-guest-backup-nudge)가 아니다');
+  ok(/onClick=\{\(\) => setSaveSheetOpen\(true\)\}/.test(light), 'light 가 같은 저장·백업 시트를 열지 않는다');
+  ok(/예시 일정으로 둘러보는 중이에요/.test(light) && /내 일정을 만들면/.test(light), 'light 문구가 예시 일정 안내가 아니다');
+  ok(!/유실|잃어버|사라져요/.test(light), 'light 문구가 유실 불안을 조성한다');
+  ok(/text-\[11\.5px\]/.test(light) && /px-1 py-1/.test(light), 'light 한 줄 타이포·여백이 아니다');
+  ok(!/home-guest-backup-progress|home-guest-backup-state|home-guest-backup-status/.test(light), 'light 안에 본격 카드의 막대·상태가 남았다');
+  /* 본격 카드는 hasOwnPlan 분기 안에 그대로 */
+  const fullAt = block.indexOf('data-testid="home-guest-backup-nudge"');
+  const full = block.slice(fullAt, fullAt + 4200);
+  ok(fullAt > 0 && fullAt < lightAt, '본격 백업 카드가 light 보다 앞(hasOwnPlan 분기)에 있지 않다');
+  ok(/게스트 일정, 백업해 두면 안심이에요/.test(full) && /home-guest-backup-progress/.test(full) && /home-guest-backup-status/.test(full), '본격 백업 카드 구조가 사라졌다');
+  ok(!/자동으로 옮|자동 이관/.test(hs), '홈이 자동 이관을 약속한다(보류 항목)');
+  return 'hasOwnPlan ? 본격 카드(:66px) : light 한 줄(11.5px · 같은 testid·시트) · 자동 이관 0';
+});
+
+/* ③ */
+check('③ 지도 폴백 카드 컴팩트 — 고지 11.5px 한 줄(py-1) + 32px 파란 동선 버튼 · mb-1', () => {
+  const rm = code('src/components/plan/RouteMap.tsx');
+  const noticeAt = rm.indexOf('data-testid="map-route-fallback-notice"');
+  ok(noticeAt > 0, '폴백 고지가 없다');
+  const notice = rm.slice(noticeAt - 500, noticeAt + 1300);
+  ok(/flex items-center gap-1\.5 px-2\.5 py-1 text-\[11\.5px\] font-bold leading-snug text-ink/.test(notice), '폴백 고지가 11.5px 한 줄(py-1) 컴팩트 계약이 아니다');
+  ok(/h-3\.5 w-3\.5/.test(notice) && /<Info size=\{10\} \/>/.test(notice), '폴백 고지 아이콘이 작아지지 않았다(14px 틀)');
+  ok(/title=\{trText\(MAP_TEXT\.fallbackWhy\.ko, MAP_TEXT\.fallbackWhy\.en\)\}/.test(notice), '폴백 이유 title 툴팁이 사라졌다');
+  ok(/data-testid="map-route-fallback-why"/.test(notice), 'sr-only 이유가 사라졌다');
+  const linkAt = rm.indexOf('data-testid="map-google-route"');
+  ok(linkAt > 0, '구글맵 동선 버튼이 없다');
+  const link = rm.slice(linkAt - 700, linkAt + 500);
+  ok(/min-h-\[32px\]/.test(link), '동선 버튼이 32px 컴팩트가 아니다');
+  ok(/bg-brand/.test(link) && /text-white/.test(link) && /text-\[11px\]/.test(link), '동선 버튼이 브랜드 채움 11px 이 아니다');
+  ok(/구글맵 앱에서 이 동선 보기/.test(link), '동선 버튼 문구가 바뀌었다');
+  ok(/mb-1 overflow-hidden rounded-lg border border-\[#DCE9FF\] bg-\[#F7FAFF\]/.test(rm), '폴백 카드 여백(mb-1)·테두리가 아니다');
+  ok(!/fetch\(|apiKey|key=/.test(notice + link), '유료 API·외부 호출이 붙었다');
+  return '고지 11.5px 한 줄(py-1 · 아이콘 14px 틀) + 32px 브랜드 버튼 + 카드 mb-1 · title/sr-only 이유 유지';
+});
+
+/* ④ */
+check('④ 마이크로 텍스트 11.5~12px — 지도 한계 줄 ink-soft · 메타·기본 줄·근거 · Day 탭 안내 · 빈 일정 안내', () => {
+  const rm = code('src/components/plan/RouteMap.tsx');
+  const limitAt = rm.indexOf('data-testid="map-transit-limit"');
+  ok(limitAt > 0 && /<p className="mt-0\.5 text-\[11\.5px\] leading-snug text-ink-soft" data-testid="map-transit-limit">/.test(rm), '한계 줄이 11.5px ink-soft 가 아니다');
+  ok(/구간을 누르면 지도 앱 길찾기 · 대중교통·운전 시간은 계산하지 않아요/.test(rm.slice(limitAt, limitAt + 400)), '한계 줄 문구가 바뀌었다');
+  const toggleAt = rm.indexOf('data-testid="map-meta-toggle"');
+  ok(toggleAt > 0 && /text-\[11\.5px\] font-bold text-ink-soft/.test(rm.slice(toggleAt - 500, toggleAt)), '메타 토글 11.5px 가 아니다');
+  const moreAt = rm.indexOf('data-testid="map-note-more"');
+  ok(moreAt > 0 && /text-\[11px\] font-bold text-ink-soft/.test(rm.slice(moreAt, moreAt + 600)), "'자세히' 11px 가 아니다");
+  ok(/<p className="mt-1\.5 text-\[11\.5px\] leading-snug text-ink-mute" data-testid="map-note-default-line">/.test(rm), '기본 안내 줄이 11.5px 가 아니다');
+  ok(/text-\[11\.5px\] leading-snug text-ink-soft"\s*data-testid="map-badge-detail"/.test(rm), '배지 근거가 11.5px 가 아니다');
+  ok(/text-\[11\.5px\] leading-snug text-ink-soft"\s*data-testid="map-note-detail"/.test(rm), "'자세히' 본문이 11.5px 가 아니다");
+  const ps = code('src/components/plan/PlanScreen.tsx');
+  const guideAt = ps.indexOf('data-testid="day-tab-empty-guide"');
+  ok(guideAt > 0 && /text-\[11\.5px\] font-semibold leading-snug text-ink-soft/.test(ps.slice(guideAt - 400, guideAt + 200)), 'Day 탭 안내가 11.5px ink-soft 가 아니다');
+  const tl = code('src/components/plan/TimelineTab.tsx');
+  ok(/text-\[11px\] font-bold text-ink-mute" data-testid="empty-flow"/.test(tl), '흐름 안내가 11px 가 아니다');
+  ok(/text-\[11\.5px\] font-semibold leading-snug text-brand-700"\s*data-testid="live-hint-empty"/.test(tl), '빈 화면 위치 공유 안내가 11.5px 가 아니다');
+  ok(/text-\[11\.5px\] font-semibold leading-4 text-brand-700"\s*data-testid="empty-guest-note"/.test(tl), '게스트 안내가 11.5px 가 아니다');
+  /* 남은 10.5px 안내 문구가 지도·Day 탭에 없는지(배지 칩 9px 등 장식 제외) */
+  ok(!/text-\[10\.5px\][^"`]*data-testid="map-(route-fallback-notice|meta-toggle|transit-limit)/.test(rm), '지도 안내 문구에 10.5px 가 남았다');
+  ok(!/text-\[10\.5px\][^"`]*data-testid="day-tab-empty-guide"/.test(ps), 'Day 탭 안내에 10.5px 가 남았다');
+  return '한계 줄·메타·기본 줄·근거 11.5px(한계 줄 ink-soft) · Day 안내 11.5px ink-soft · 흐름 11px · 빈 화면 안내 11.5px';
+});
+
+/* ⑤ */
+check('⑤ 빈 일정 보조 칩 5개 — 알약 배경·테두리·이모지 없이 한 줄 가벼운 글자 칩(협업 2개는 브랜드 글자+아이콘)', () => {
+  const tl = code('src/components/plan/TimelineTab.tsx');
+  const at = tl.indexOf('data-testid="empty-quick-fill"');
+  ok(at > 0, 'empty-quick-fill 이 없다');
+  const row = tl.slice(at - 300, at + 5200);
+  for (const id of ['memo-add-empty', 'map-add-place-empty', 'empty-course-fill', 'empty-invite-chip', 'empty-poll-chip']) {
+    ok(row.includes(`data-testid="${id}"`), `${id} 가 보조 칩 줄에 없다`);
+  }
+  ok(/data-testid="empty-collab-chips"/.test(row) && /className="contents"/.test(row.slice(row.indexOf('empty-collab-chips') - 160, row.indexOf('empty-collab-chips'))), '협업 칩이 같은 줄(contents 래퍼)에 없다');
+  const chip = (id: string) => {
+    const i = tl.indexOf(`data-testid="${id}"`);
+    return tl.slice(tl.lastIndexOf('<button', i), tl.indexOf('</button>', i));
+  };
+  for (const id of ['memo-add-empty', 'map-add-place-empty', 'empty-course-fill']) {
+    const b = chip(id);
+    ok(/text-\[11\.5px\]/.test(b) && /text-ink-soft/.test(b), `${id} 가 11.5px ink-soft 가 아니다`);
+    ok(!/border-hairline/.test(b) && !/bg-white/.test(b) && !/bg-brand/.test(b), `${id} 에 알약 테두리·배경이 남았다`);
+    ok(/after:absolute/.test(b) && /after:-top-\[6px\]/.test(b) && /after:-bottom-\[6px\]/.test(b), `${id} 에 44px 누르는 띠가 없다`);
+    ok(!/\p{Extended_Pictographic}/u.test(b.replace(/data-testid="[^"]*"/, '')), `${id} 에 이모지가 남았다`);
+  }
+  for (const id of ['empty-invite-chip', 'empty-poll-chip']) {
+    const b = chip(id);
+    ok(/text-\[11\.5px\] font-bold text-brand-700/.test(b), `${id} 가 브랜드 글자 칩이 아니다`);
+    ok(/bg-brand-50\/60|border-brand/.test(b) === false, `${id} 에 브랜드 틴트 알약이 남았다`);
+    ok(/<UserPlus size=\{11\} \/>|<Vote size=\{11\} \/>/.test(b), `${id} 아이콘이 없다`);
+    ok(/after:absolute/.test(b), `${id} 에 44px 누르는 띠가 없다`);
+  }
+  ok(/w-\[340px\] max-w-\[calc\(100vw-32px\)\]/.test(row.slice(0, 400)), '한 줄 폭(340px · 뷰포트-32px) 계약이 아니다');
+  ok(/actions\.onOpenShare/.test(row) && /actions\.onCreatePoll/.test(row) && /onAddMemo/.test(row) && /actions\.onOpenMapPicker/.test(row) && /onFillCourse/.test(row), '칩 동작 배선이 사라졌다');
+  return '5칩 한 줄(메모·지도·코스 = ink-soft 글자 · 일행 초대·장소 투표 = brand-700+아이콘) · 알약 배경 0 · 11.5px · 44px 히트';
+});
+
+/* ⑥ */
+check('⑥ 홈 카드 협업 인지 — 열린 투표·초대한 일행 배지(히어로·카드) + 홈 하단 공동보관함 링크', () => {
+  const hs = code('src/components/HomeScreen.tsx');
+  ok(/const openPolls = \(plan\.polls \?\? \[\]\)\.filter\(\(p\) => !p\.closed\)\.length/.test(hs), 'PlanCard 열린 투표 계산이 없다');
+  ok(/const guests = \(plan\.share_guests \?\? \[\]\)\.length/.test(hs), 'PlanCard 일행 수 계산이 없다');
+  ok(/data-testid="plan-card-poll-badge"/.test(hs) && /data-testid="plan-card-people-badge"/.test(hs), '목록 카드 협업 배지가 없다');
+  ok(/const heroOpenPolls = hero \? \(hero\.polls \?\? \[\]\)\.filter\(\(p\) => !p\.closed\)\.length : 0/.test(hs), '히어로 열린 투표 계산이 없다');
+  ok(/data-testid="hero-poll-badge"/.test(hs) && /data-testid="hero-people-badge"/.test(hs), '히어로 협업 배지가 없다');
+  ok(/openPolls > 0 && \(/.test(hs) && /guests > 0 && \(/.test(hs) && /heroOpenPolls > 0 && \(/.test(hs) && /heroGuests > 0 && \(/.test(hs), '협업 배지가 있을 때만 보이는 조건이 아니다');
+  ok(/tr\(`투표 \$\{openPolls\}`, `Vote \$\{openPolls\}`\)/.test(hs) && /tr\(`일행 \$\{guests\}`, `Crew \$\{guests\}`\)/.test(hs), '배지 문구가 투표 N · 일행 N 이 아니다');
+  ok(/data-testid="home-stash-link"/.test(hs) && /navigate\('\/stash'\)/.test(hs.slice(hs.indexOf('home-stash-link') - 400, hs.indexOf('home-stash-link') + 200)), '홈 공동보관함 링크가 없다');
+  ok(/공동보관함/.test(hs.slice(hs.indexOf('home-stash-link') - 500, hs.indexOf('home-stash-link') + 400)), '공동보관함 라벨이 없다');
+  ok(!/자동으로 옮|자동 이관/.test(hs), '홈이 자동 이관을 약속한다(보류 항목)');
+  return '히어로·카드 투표/일행 배지(있을 때만) + 홈 하단 공동보관함 링크(→ /stash)';
+});
+
+/* ⑦ */
+check('⑦ 무료 원칙·보류 항목 불변 · v23.75 검사 3종 등록', () => {
+  const files = [
+    'src/components/HomeScreen.tsx',
+    'src/components/plan/RouteMap.tsx',
+    'src/components/plan/TimelineTab.tsx',
+    'src/components/plan/PlanScreen.tsx',
+  ];
+  const all = files.map(code).join('\n');
+  ok(!/service_role/.test(all), 'service_role 키가 들어갔다');
+  ok(!/VITE_GOOGLE_MAPS_API_KEY/.test(all), '유료 지도 키를 화면 코드에서 참조한다');
+  ok(!/카드 등록|결제하기|purchase\(/.test(all), '결제·카드 흐름이 생겼다');
+  ok(!/자동으로 옮|자동 이관 시작/.test(all), '게스트 자동 이관을 약속하고 있다');
+  const pkg = JSON.parse(read('package.json'));
+  for (const name of ['verify:v2375:unit', 'verify:v2375', 'v2375-live-shots']) {
+    ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
+  }
+  return '무료 범위 · 결제/카드 0 · 검사 3종 등록';
+});
+
+const failed = results.filter((r) => !r.ok);
+console.log(`\n==== v23.75 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+if (failed.length) process.exitCode = 1;

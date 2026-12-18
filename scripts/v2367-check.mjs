@@ -303,8 +303,8 @@ try {
     );
     const secondary = [cta.memo, cta.map, cta.course].filter(Boolean);
     record(
-      `③ ${w}px — 보조 3개(메모 추가 · 지도에서 선택 · 공개 코스)는 흰 칩 · ink-soft · 1차보다 작다 · 한 줄`,
-      secondary.length === 3 && secondary.every((b) => b.bg === 'rgb(255, 255, 255)' && b.color === 'rgb(78, 89, 104)' && b.h <= 36 && b.fs <= 11 && b.fw <= 600) &&
+      `③ ${w}px — 보조 3개(메모 추가 · 지도에서 선택 · 공개 코스)는 가벼운 글자 칩(투명 배경·ink-soft) · 1차보다 작다 · 한 줄`,
+      secondary.length === 3 && /* v23.75 ③ — 알약 배경 대신 가벼운 글자 칩(투명 배경) · 11.5px. */ secondary.every((b) => b.bg === 'rgba(0, 0, 0, 0)' && b.color === 'rgb(78, 89, 104)' && b.h <= 36 && b.fs <= 12 && b.fw <= 600) &&
         Math.abs(cta.memo.top - cta.course.top) <= 1 && cta.memo.top >= cta.ai.top + cta.ai.h,
       secondary.length ? secondary.map((b) => `${b.text} ${b.w}×${b.h}/${b.fs}px/${b.fw}`).join(' · ') : '없음',
     );

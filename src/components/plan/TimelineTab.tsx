@@ -838,7 +838,7 @@ export function TimelineTab({
            * 무엇을 하는 앱인지 순서가 안 보인다"). 버튼을 누르기 전에 '이 화면이 어디로 이어지는지'를
            * 10.5px 칩 세 개로만 말한다 — 높이 약 20px, 첫 버튼 위치는 그대로다.
            */}
-          <p className="mt-1.5 flex flex-wrap items-center justify-center gap-1 text-[10px] font-bold text-ink-faint" data-testid="empty-flow">
+          <p className="mt-1.5 flex flex-wrap items-center justify-center gap-1 text-[11px] font-bold text-ink-mute" data-testid="empty-flow">
             <span className="rounded-full bg-white px-1.5 py-0.5 ring-1 ring-[#E7EBF0]">{tr('장소 추가', 'Add a place')}</span>
             <span aria-hidden="true">→</span>
             <span className="rounded-full bg-white px-1.5 py-0.5 ring-1 ring-[#E7EBF0]">{tr('지도 핀', 'Pin on map')}</span>
@@ -849,7 +849,7 @@ export function TimelineTab({
               v23.57 ② — 헤더 말풍선이 떠 있는 동안에는 같은 안내를 두 번 말하지 않는다(말풍선을 닫으면 다시 보인다). */}
           {!hintOpen && (
             <p
-              className="mt-1.5 rounded-full bg-brand-50 px-2.5 py-1 text-[10.5px] font-semibold leading-snug text-brand-700"
+              className="mt-1.5 rounded-full bg-brand-50 px-2.5 py-1 text-[11.5px] font-semibold leading-snug text-brand-700"
               data-testid="live-hint-empty"
             >
               {tr("'위치 공유'를 켜면 일행과 실시간 위치를 함께 볼 수 있어요", "'Share loc.' shows where everyone is, in real time")}
@@ -880,7 +880,7 @@ export function TimelineTab({
             </button>
             {isGuest && (
               <p
-                className="flex items-center justify-center gap-1 text-[10.5px] font-semibold leading-4 text-brand-700"
+                className="flex items-center justify-center gap-1 text-[11.5px] font-semibold leading-4 text-brand-700"
                 data-testid="empty-guest-note"
               >
                 <Info size={11} className="shrink-0" />
@@ -897,57 +897,61 @@ export function TimelineTab({
                 ✨ {tr('AI 10초 코스', 'AI 10-sec course')}
               </button>
             )}
-            <div className="flex w-full flex-wrap items-center justify-center gap-x-1 gap-y-1" data-testid="empty-quick-fill">
+            {/*
+             * v23.75 ③ — 빈 일정 보조 칩 5개의 시각 밀도·줄 균형 정리(Gemini).
+             * 두 줄(보조 3 + 협업 2)의 테두리·배경 알약과 이모지를 걷어내고, 한 줄에 흐르는 가벼운 글자 버튼으로
+             * 통일한다(보조 3은 ink-soft 글자, 협업 2는 브랜드 글자+작은 아이콘으로 구분은 유지).
+             * 누르는 영역은 32px 보이는 높이 + after ±6px = 44px. testid·동작 배선은 그대로다.
+             */}
+            <div className="flex w-[340px] max-w-[calc(100vw-32px)] flex-wrap items-center justify-center gap-x-0.5 gap-y-1" data-testid="empty-quick-fill">
               <button
                 type="button"
                 onClick={onAddMemo}
-                className="relative inline-flex min-h-[32px] items-center justify-center gap-1 rounded-full border border-hairline bg-white px-2 text-[10.5px] font-semibold text-ink-soft after:absolute after:-bottom-[6px] after:-top-[6px] after:left-0 after:right-0 after:content-['']"
+                className="relative inline-flex min-h-[32px] items-center justify-center gap-1 rounded-full px-1 text-[11.5px] font-semibold text-ink-soft after:absolute after:-bottom-[6px] after:-top-[6px] after:left-0 after:right-0 after:content-[''] active:bg-[#F2F4F6]"
                 data-testid="memo-add-empty"
               >
-                📝 {tr('메모 추가', 'Add note')}
+                {tr('메모 추가', 'Add note')}
               </button>
               <button
                 type="button"
                 onClick={actions.onOpenMapPicker}
-                className="relative inline-flex min-h-[32px] items-center justify-center gap-1 rounded-full border border-hairline bg-white px-2 text-[10.5px] font-semibold text-ink-soft after:absolute after:-bottom-[6px] after:-top-[6px] after:left-0 after:right-0 after:content-['']"
+                className="relative inline-flex min-h-[32px] items-center justify-center gap-1 rounded-full px-1 text-[11.5px] font-semibold text-ink-soft after:absolute after:-bottom-[6px] after:-top-[6px] after:left-0 after:right-0 after:content-[''] active:bg-[#F2F4F6]"
                 data-testid="map-add-place-empty"
               >
-                🗺️ {tr('지도에서 선택', 'On map')}
+                {tr('지도에서 선택', 'On map')}
               </button>
               {onFillCourse && (
                 <button
                   type="button"
                   onClick={onFillCourse}
-                  className="relative inline-flex min-h-[32px] items-center justify-center gap-1 rounded-full border border-hairline bg-white px-2 text-[10.5px] font-semibold text-ink-soft after:absolute after:-bottom-[6px] after:-top-[6px] after:left-0 after:right-0 after:content-['']"
+                  className="relative inline-flex min-h-[32px] items-center justify-center gap-1 rounded-full px-1 text-[11.5px] font-semibold text-ink-soft after:absolute after:-bottom-[6px] after:-top-[6px] after:left-0 after:right-0 after:content-[''] active:bg-[#F2F4F6]"
                   data-testid="empty-course-fill"
                 >
-                  🧭 {tr('공개 코스', 'Public')}
+                  {tr('공개 코스', 'Public')}
                 </button>
               )}
-            </div>
-            {/*
-             * v23.71 ⑤ — 빈 일정에서 협업으로 바로 이어지는 가벼운 트리거 칩(Gemini: "일행 초대·장소 투표로
-             * 협업 진입 장벽을 낮춰라"). 1차 행동(첫 장소 추가·AI 코스)의 위계는 그대로 두고, 보조 칩 줄
-             * **아래**에 브랜드 틴트 칩 두 개만 둔다 — 누르면 공유(초대) 시트 · 장소 투표 시트가 열린다.
-             * 보조 칩과의 간격은 12px(mt-1 + 부모 gap-2)로 두어 44px 누르는 띠가 겹치지 않는다.
-             */}
-            <div className="mt-1 flex w-full flex-wrap items-center justify-center gap-x-1 gap-y-1" data-testid="empty-collab-chips">
-              <button
-                type="button"
-                onClick={actions.onOpenShare}
-                className="relative inline-flex min-h-[32px] items-center justify-center gap-1 rounded-full border border-brand/25 bg-brand-50/60 px-2 text-[10.5px] font-bold text-brand-700 after:absolute after:-bottom-[6px] after:-top-[6px] after:left-0 after:right-0 after:content-['']"
-                data-testid="empty-invite-chip"
-              >
-                <UserPlus size={11} /> {tr('일행 초대', 'Invite friends')}
-              </button>
-              <button
-                type="button"
-                onClick={actions.onCreatePoll}
-                className="relative inline-flex min-h-[32px] items-center justify-center gap-1 rounded-full border border-brand/25 bg-brand-50/60 px-2 text-[10.5px] font-bold text-brand-700 after:absolute after:-bottom-[6px] after:-top-[6px] after:left-0 after:right-0 after:content-['']"
-                data-testid="empty-poll-chip"
-              >
-                <Vote size={11} /> {tr('장소 투표', 'Vote on places')}
-              </button>
+              {/*
+               * v23.71 ⑤ 의 협업 트리거 칩(일행 초대·장소 투표)은 같은 줄 안에서 브랜드 글자+아이콘으로 남긴다.
+               * 별도 알약 줄을 없애 두 줄의 3:2 빈틈과 시각 소음이 사라진다.
+               */}
+              <span className="contents" data-testid="empty-collab-chips">
+                <button
+                  type="button"
+                  onClick={actions.onOpenShare}
+                  className="relative inline-flex min-h-[32px] items-center justify-center gap-1 rounded-full px-1 text-[11.5px] font-bold text-brand-700 after:absolute after:-bottom-[6px] after:-top-[6px] after:left-0 after:right-0 after:content-[''] active:bg-brand-50"
+                  data-testid="empty-invite-chip"
+                >
+                  <UserPlus size={11} /> {tr('일행 초대', 'Invite friends')}
+                </button>
+                <button
+                  type="button"
+                  onClick={actions.onCreatePoll}
+                  className="relative inline-flex min-h-[32px] items-center justify-center gap-1 rounded-full px-1 text-[11.5px] font-bold text-brand-700 after:absolute after:-bottom-[6px] after:-top-[6px] after:left-0 after:right-0 after:content-[''] active:bg-brand-50"
+                  data-testid="empty-poll-chip"
+                >
+                  <Vote size={11} /> {tr('장소 투표', 'Vote on places')}
+                </button>
+              </span>
             </div>
           </div>
         </div>

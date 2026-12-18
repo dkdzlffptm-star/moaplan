@@ -358,8 +358,9 @@ try {
   });
   if (fallback.present) {
     record(
-      '⑥ 폴백 고지 — 10.5px 굵은 글자·두 줄·role=status 로 지도 위에서 눈에 띈다',
-      fallback.fs === '10.5px' && Number(fallback.weight) >= 700 && fallback.role === 'status' && /구글맵이 지금 안 떠서/.test(fallback.why ?? '') && fallback.scrollW <= 390,
+      '⑥ 폴백 고지 — 10.5~11.5px 굵은 글자·role=status 로 지도 위에서 눈에 띈다',
+      /* v23.75 ② — RouteMap 고지는 컴팩트 카드 안 11.5px 한 줄 · MapPickerSheet 배지는 10.5px. */
+      ['10.5px', '11.5px'].includes(fallback.fs) && Number(fallback.weight) >= 700 && fallback.role === 'status' && /구글맵이 지금 안 떠서/.test(fallback.why ?? '') && fallback.scrollW <= 390,
       `fs=${fallback.fs} weight=${fallback.weight} w=${fallback.w} h=${fallback.h} · ${fallback.lines?.slice(0, 70)}`,
     );
   } else {

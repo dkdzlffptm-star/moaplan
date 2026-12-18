@@ -480,7 +480,7 @@ export function RouteMap({
                   target="_blank"
                   rel="noreferrer"
                   data-testid="map-google-route"
-                  className={`flex min-h-[36px] items-center justify-between gap-1 bg-brand px-2 py-1 text-[11px] font-extrabold text-white active:bg-brand-600 ${showNotice ? 'px-2' : 'mb-1.5 rounded-lg px-2.5'}`}
+                  className={`flex min-h-[32px] items-center justify-between gap-1 bg-brand px-2 py-1 text-[11px] font-extrabold text-white active:bg-brand-600 ${showNotice ? 'px-2' : 'mb-1 rounded-lg px-2.5'}`}
                 >
                   <span className="inline-flex min-w-0 items-center gap-1">
                     <CornerUpRight size={12} className="shrink-0" aria-hidden />
@@ -489,14 +489,15 @@ export function RouteMap({
                   <span className="shrink-0 text-[9px] font-semibold text-white/85">{trText('무료 · 새 창', 'Free · new tab')}</span>
                 </a>
               ) : null;
-              if (!showNotice) return <div className="mb-1.5" data-testid="map-fallback-block">{link}</div>;
+              if (!showNotice) return <div className="mb-1" data-testid="map-fallback-block">{link}</div>;
               return (
-                <div className="mb-1.5 overflow-hidden rounded-lg border border-[#DCE9FF] bg-[#F7FAFF]" data-testid="map-fallback-block">
+                /* v23.75 ② — 폴백 카드의 세로 높이를 줄인다: 고지 한 줄(11.5px · py-1) + 32px 동선 버튼. */
+                <div className="mb-1 overflow-hidden rounded-lg border border-[#DCE9FF] bg-[#F7FAFF]" data-testid="map-fallback-block">
                   {/* v23.70 ⑤ — Lite 지적: 폴백 안내 카드의 여백이 빡빡하고 이유 설명이 화면에 없다.
                       여백을 한 단계 넓히고(px-2.5 · pt-2 · pb-1.5 · gap-1.5), 이유를 title 툴팁으로도
                       읽을 수 있게 한다(무료 범위 · 새 API 0 · 카드 구조와 문장은 그대로). */}
                   <div
-                    className="flex items-start gap-1.5 px-2.5 pb-1.5 pt-2 text-[10.5px] font-bold leading-snug text-ink"
+                    className="flex items-center gap-1.5 px-2.5 py-1 text-[11.5px] font-bold leading-snug text-ink"
                     data-testid="map-route-fallback-notice"
                     role="status"
                     title={trText(MAP_TEXT.fallbackWhy.ko, MAP_TEXT.fallbackWhy.en)}
@@ -505,8 +506,8 @@ export function RouteMap({
                       'Showing the basic map. Pins and routes stay as they are; directions open in Google Maps.',
                     )}
                   >
-                    <span className="mt-[1px] flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#EEF5FF] text-brand" aria-hidden="true">
-                      <Info size={11} />
+                    <span className="flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full bg-[#EEF5FF] text-brand" aria-hidden="true">
+                      <Info size={10} />
                     </span>
                     <span className="min-w-0">
                       {trText(MAP_TEXT.fallbackNotice.ko, MAP_TEXT.fallbackNotice.en)}
@@ -545,7 +546,7 @@ export function RouteMap({
                     return next;
                   })
                 }
-                className="relative -my-1 inline-flex min-h-[26px] items-center gap-1 rounded-full px-1.5 text-[10.5px] font-bold text-ink-soft after:absolute after:-bottom-[9px] after:-top-[9px] after:left-0 after:right-0 after:content-[''] active:bg-[#F2F4F6]"
+                className="relative -my-1 inline-flex min-h-[26px] items-center gap-1 rounded-full px-1.5 text-[11.5px] font-bold text-ink-soft after:absolute after:-bottom-[9px] after:-top-[9px] after:left-0 after:right-0 after:content-[''] active:bg-[#F2F4F6]"
                 title={trText('지도 안내와 데이터 출처·배지 근거를 펼쳐 봐요', 'Show the map guide, data sources and badge basis')}
                 data-testid="map-meta-toggle"
               >
@@ -559,7 +560,7 @@ export function RouteMap({
                 aria-controls="map-note-detail"
                 onClick={() => setNoteDetail((v) => !v)}
                 data-testid="map-note-more"
-                className="relative -my-1 flex min-h-[26px] shrink-0 items-center gap-0.5 rounded-full px-1.5 text-[9.5px] font-bold text-ink-soft after:absolute after:-bottom-[6px] after:-top-[6px] after:left-0 after:right-0 after:content-[''] active:bg-[#F2F4F6]"
+                className="relative -my-1 flex min-h-[26px] shrink-0 items-center gap-0.5 rounded-full px-1.5 text-[11px] font-bold text-ink-soft after:absolute after:-bottom-[6px] after:-top-[6px] after:left-0 after:right-0 after:content-[''] active:bg-[#F2F4F6]"
               >
                 <Info size={10} />
                 {noteDetail ? trText('접기', 'Less') : trText('자세히', 'More')}
@@ -619,7 +620,7 @@ export function RouteMap({
                 </div>
                 {badgeDetail && (
                   <p
-                    className="mt-1.5 rounded-lg bg-[#F7F8FA] px-2 py-1 text-[10px] leading-snug text-ink-soft"
+                    className="mt-1.5 rounded-lg bg-[#F7F8FA] px-2 py-1 text-[11.5px] leading-snug text-ink-soft"
                     data-testid="map-badge-detail"
                     data-badge={badgeDetail}
                     role="status"
@@ -634,7 +635,7 @@ export function RouteMap({
                  * v23.73 ① — 기본 안내 줄은 이제 접힌 메타 본문 안에만 있다(접힌 상태의 기본 화면을 가볍게).
                  */}
                 {!badgeDetail && (
-                  <p className="mt-1.5 text-[10px] leading-snug text-ink-mute" data-testid="map-note-default-line">
+                  <p className="mt-1.5 text-[11.5px] leading-snug text-ink-mute" data-testid="map-note-default-line">
                     {trText(
                       '번호 핀을 누르면 장소 정보 · 배지를 누르면 근거 · 거리·도보는 어림값',
                       'Tap a pin for details · tap a badge for its basis · distances are estimates',
@@ -680,7 +681,7 @@ export function RouteMap({
              * 배지 근거가 열려 있어도 한계 줄은 그대로 보이고, '자세히'는 badgeDetail 과 독립적으로 열린다
              * (헤더의 '자세히' 버튼이 늘 누를 수 있는데 눌러도 내용이 안 뜨는 상태를 만들지 않는다).
              */}
-            <p className="mt-0.5 text-[11px] leading-snug text-ink-faint" data-testid="map-transit-limit">
+            <p className="mt-0.5 text-[11.5px] leading-snug text-ink-soft" data-testid="map-transit-limit">
               {trText(
                 '구간을 누르면 지도 앱 길찾기 · 대중교통·운전 시간은 계산하지 않아요',
                 'Tap a leg for directions in a map app · transit and driving times are not calculated',
@@ -689,7 +690,7 @@ export function RouteMap({
             {noteDetail && (
               <p
                 id="map-note-detail"
-                className="mt-1 rounded-lg bg-[#F7F8FA] px-2 py-1 text-[10px] leading-snug text-ink-soft"
+                className="mt-1 rounded-lg bg-[#F7F8FA] px-2 py-1 text-[11.5px] leading-snug text-ink-soft"
                 data-testid="map-note-detail"
                 role="note"
               >
@@ -711,7 +712,7 @@ export function RouteMap({
               </p>
             )}
             {missingCount > 0 && (
-              <p className="mt-1 text-[9.5px] leading-snug text-ink-faint">
+              <p className="mt-1 text-[11px] leading-snug text-ink-mute">
                 {trText('· 장소를 눌러 지도 위치를 지정하면 지도·거리에 함께 나와요', '· Tap a place and set its map pin to include it here')}
               </p>
             )}

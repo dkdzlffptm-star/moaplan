@@ -214,8 +214,8 @@ try {
     `map-google-route ${card.linkCount}개`,
   );
   record(
-    "② '구글맵 앱에서 이 동선 보기' — 36px·브랜드 채움·흰 글자·390 안",
-    (card.link?.h ?? 0) >= 34 && Boolean(filledBrand) && Number(filledBrand?.[1]) === 49 && Number(filledBrand?.[2]) === 134 && /255, 255, 255/.test(card.link?.color ?? '') && Number(card.link?.weight) >= 800 && (card.link?.right ?? 999) <= 390 && card.scrollW <= 390,
+    "② '구글맵 앱에서 이 동선 보기' — 32px(v23.75 컴팩트)·브랜드 채움·흰 글자·390 안",
+    (card.link?.h ?? 0) >= 30 && Boolean(filledBrand) && Number(filledBrand?.[1]) === 49 && Number(filledBrand?.[2]) === 134 && /255, 255, 255/.test(card.link?.color ?? '') && Number(card.link?.weight) >= 800 && (card.link?.right ?? 999) <= 390 && card.scrollW <= 390,
     card.link ? `h=${card.link.h} bg=${card.link.bg} color=${card.link.color} weight=${card.link.weight} 우끝 ${card.link.right}` : '링크 없음',
   );
   await shot(p, '02-fallback-card');

@@ -2427,7 +2427,7 @@ export function PlanScreen({
        */}
       {subTab === 'timeline' && items.length === 0 && (
         <p
-          className="px-4 pb-0.5 text-[10.5px] font-semibold leading-snug text-ink-mute"
+          className="px-4 pb-0.5 text-[11.5px] font-semibold leading-snug text-ink-soft"
           data-testid="day-tab-empty-guide"
         >
           {tr(

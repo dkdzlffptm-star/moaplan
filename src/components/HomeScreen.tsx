@@ -18,6 +18,9 @@ import {
   Smartphone,
   Sparkles,
   UserPlus,
+  Users,
+  Vote,
+  BookmarkPlus,
   X,
 } from 'lucide-react';
 import { Logo } from './Logo';
@@ -89,6 +92,9 @@ function PlanCard({
   onShare?: () => void;
 }) {
   const tr = useTranslate();
+  /* v23.75 ⑤ — 홈 카드에서도 협업 흐름을 알아보게: 열린 장소 투표·초대한 일행 수(있을 때만). */
+  const openPolls = (plan.polls ?? []).filter((p) => !p.closed).length;
+  const guests = (plan.share_guests ?? []).length;
   // 포토북 대표사진(★)이 있으면 이모지 대신 그 사진을 카드 썸네일로 보여 준다.
   const cover = plan.cover_photo_id
     ? (plan.photos ?? []).find((p) => p.id === plan.cover_photo_id && p.data_url)
@@ -140,7 +146,7 @@ function PlanCard({
           </div>
           <h3 className="mt-1.5 truncate text-[16px] font-bold tracking-tight text-ink">{plan.title}</h3>
           <p className="mt-0.5 truncate text-[12.5px] text-ink-mute">{formatRange(plan.start_date, plan.end_date)}</p>
-          <div className="mt-2 flex items-center gap-3 pr-9 text-[11.5px] font-medium text-ink-mute">
+          <div className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 pr-9 text-[11.5px] font-medium text-ink-mute">
             {plan.destination && (
               <span className="inline-flex min-w-0 items-center gap-0.5">
                 <MapPin size={11} className="shrink-0" />
@@ -150,10 +156,21 @@ function PlanCard({
             <span className="inline-flex items-center gap-0.5">
               <CalendarPlus size={11} /> {t('home.itemCount', { count })}
             </span>
+            {/* v23.75 ⑤ — '일행 초대' 버튼만으로는 협업 흐름이 안 보인다(Gemini): 열린 투표·초대한 일행을 한눈에. */}
+            {openPolls > 0 && (
+              <span className="inline-flex shrink-0 items-center gap-0.5 text-brand-700" data-testid="plan-card-poll-badge">
+                <Vote size={11} /> {tr(`투표 ${openPolls}`, `Vote ${openPolls}`)}
+              </span>
+            )}
+            {guests > 0 && (
+              <span className="inline-flex shrink-0 items-center gap-0.5" data-testid="plan-card-people-badge">
+                <Users size={11} /> {tr(`일행 ${guests}`, `Crew ${guests}`)}
+              </span>
+            )}
             {/* v23.73 ④ — '예시' 배지는 제목·날짜 옆이 아니라 아래 메타 줄 끝으로 내려, 상단 배지 줄을 D-day·종류만 남긴다(Gemini). */}
             {isStarterPlan(plan) && (
               <span
-                className="ml-auto shrink-0 rounded-full bg-[#F2F4F6] px-1.5 py-[1px] text-[9px] font-bold text-ink-soft"
+                className="shrink-0 rounded-full bg-[#F2F4F6] px-1.5 py-[1px] text-[9px] font-bold text-ink-soft"
                 data-testid="plan-example-badge"
               >
                 {t('home.exampleBadge')}
@@ -486,6 +503,11 @@ export function HomeScreen({
   const hero = allGroups.upcoming[0] ?? null;
   /** 일정이 하나라도 있는지 — 첫 사용자에게만 시작 카드를 목록 위에 크게 보여 준다. */
   const hasAnyPlan = (plans ?? []).length > 0;
+  /** v23.75 ① — 예시(시드) 일정만 둘러보는 중인 첫 방문 게스트인지. 큰 백업 카드는 내 일정이 생겼을 때만. */
+  const hasOwnPlan = (plans ?? []).some((p) => !isStarterPlan(p));
+  /** v23.75 ⑤ — 히어로 카드의 협업 신호(열린 투표·초대한 일행). */
+  const heroOpenPolls = hero ? (hero.polls ?? []).filter((p) => !p.closed).length : 0;
+  const heroGuests = hero ? (hero.share_guests ?? []).length : 0;
   /**
    * AI 10초 코스 — v23.49 ③ 홈 위계: **주 행동은 새 일정·일행 초대**이고 AI 코스·백업은 보조 도구다.
    * v23.23 에서 일정이 있을 때 한 줄로 낮추었지만, 일정이 하나도 없는 첫 화면에서는 큰 그라데이션
@@ -604,6 +626,7 @@ export function HomeScreen({
          * 경고 배너처럼 크게 띄우지 않고, 누르면 저장·백업 안내 시트를 여는 한 줄만 계속 둔다.
          */}
         {guestLive && (plans?.length ?? 0) > 0 && (
+          hasOwnPlan ? (
           <button
             type="button"
             onClick={() => setSaveSheetOpen(true)}
@@ -670,6 +693,27 @@ export function HomeScreen({
               </span>
             </span>
           </button>
+          ) : (
+            /*
+             * v23.75 ① — 예시 일정만 있는 첫 방문 게스트에게는 66px 백업 카드를 크게 띄우지 않는다(3자 공통 1순위).
+             * 데이터 유실 불안을 먼저 조성하지 않도록, 내 일정을 만들면 백업 방법을 알려주겠다는 가벼운 한 줄만 둔다.
+             * 누르면 같은 저장·백업 안내 시트를 열고, 내 일정이 생기면 위의 본격 백업 카드로 바뀐다.
+             */
+            <button
+              type="button"
+              onClick={() => setSaveSheetOpen(true)}
+              className="mt-2 flex w-full items-center gap-1.5 px-1 py-1 text-left text-[11.5px] font-semibold leading-snug text-ink-soft active:opacity-70 dark:text-white/70"
+              aria-label={tr('게스트 일정 백업 저장 안내 열기', 'Open guest backup guidance')}
+              data-testid="home-guest-backup-nudge"
+              data-variant="light"
+            >
+              <Info size={12} className="shrink-0 text-ink-mute" aria-hidden="true" />
+              <span className="min-w-0 flex-1 break-keep">
+                {tr('예시 일정으로 둘러보는 중이에요 · 내 일정을 만들면 백업 방법을 알려드려요', 'Browsing sample plans · we will show backup guidance once you make your own')}
+              </span>
+              <ChevronRight size={12} className="shrink-0 text-ink-mute" aria-hidden="true" />
+            </button>
+          )
         )}
 
         {offerGuestImport && (
@@ -965,6 +1009,16 @@ export function HomeScreen({
             <span className="mt-3 mr-[100px] flex items-center gap-1.5 rounded-box bg-subtle px-3 py-2 text-[11.5px] font-semibold text-ink-soft">
               <MapPin size={12} className="shrink-0 text-brand" />
               <span className="truncate">{t('home.itemCount', { count: counts[hero.id] ?? 0 })}</span>
+              {heroOpenPolls > 0 && (
+                <span className="inline-flex shrink-0 items-center gap-0.5 text-brand-700" data-testid="hero-poll-badge">
+                  <Vote size={11} /> {tr(`투표 ${heroOpenPolls}`, `Vote ${heroOpenPolls}`)}
+                </span>
+              )}
+              {heroGuests > 0 && (
+                <span className="inline-flex shrink-0 items-center gap-0.5" data-testid="hero-people-badge">
+                  <Users size={11} /> {tr(`일행 ${heroGuests}`, `Crew ${heroGuests}`)}
+                </span>
+              )}
               {isStarterPlan(hero) && (
                 <span className="ml-auto shrink-0 text-[9.5px] font-bold text-ink-faint" data-testid="plan-example-badge">
                   {t('home.exampleBadge')}
@@ -1148,7 +1202,17 @@ export function HomeScreen({
          * 저장 위치는 위 배너, 로그인 전환은 마이 노란 배너, 여기는 '백업 파일로 내보내기' 한 동작.
          */}
         {(plans?.length ?? 0) > 0 && (
-          <div className="mt-5 flex items-center justify-center gap-2">
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
+            {/* v23.75 ⑤ — 홈에서도 '공동보관함' 협업 흐름을 이름으로 알아보게 조용히 한 자리. */}
+            <button
+              type="button"
+              onClick={() => navigate('/stash')}
+              className="flex min-h-[32px] items-center gap-1.5 rounded-full border border-[#E5E8EB] bg-white px-3 text-[11px] font-semibold text-ink-soft shadow-card active:bg-[#F7F8FA]"
+              aria-label={tr('공동보관함 열기 — 함께 담는 장소 목록', 'Open shared stash — places collected together')}
+              data-testid="home-stash-link"
+            >
+              <BookmarkPlus size={13} className="text-brand" /> {tr('공동보관함', 'Stash')}
+            </button>
             <button
               type="button"
               onClick={() => navigate('/me')}

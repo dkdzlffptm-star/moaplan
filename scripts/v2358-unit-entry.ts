@@ -43,8 +43,8 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.74', BUILD_TAG);
-  ok(pkg.version === '0.8.74', pkg.version);
+  ok(BUILD_TAG === 'v23.75', BUILD_TAG);
+  ok(pkg.version === '0.8.75', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -140,8 +140,9 @@ check('⑤ 지도 폴백 고지 — 두 화면 같은 모양(10.5px·아이콘·
     const at = src.indexOf(`data-testid="${id}"`);
     ok(at > 0, `${file}: 폴백 배지가 없다`);
     const block = src.slice(Math.max(0, at - 700), at + 1400);
-    ok(/text-\[10\.5px\] font-bold/.test(block), `${file}: 배지 글자가 9.5px 그대로다(시인성 미반영)`);
-    ok(/<Info size=\{11\}/.test(block), `${file}: 안내 아이콘이 없다`);
+    /* v23.75 ② — RouteMap 폴백 고지는 11.5px·작은 아이콘(10)으로 컴팩트하게, MapPickerSheet 배지는 10.5px 유지. */
+    ok(/text-\[(10\.5|11\.5)px\] font-bold/.test(block), `${file}: 배지 글자가 시인성 크기(10.5/11.5px)가 아니다`);
+    ok(/<Info size=\{1[01]\}/.test(block), `${file}: 안내 아이콘이 없다`);
     /* v23.68 ③ 계약 갱신 — RouteMap 고지는 '폴백 카드'(map-fallback-block) 안 첫 줄로 들어가
        테두리·배경을 **카드가** 맡는다(고지 자체의 shadow-md 는 밀도 때문에 걷었다). MapPickerSheet 는 그대로. */
     ok(
