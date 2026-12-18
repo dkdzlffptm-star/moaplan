@@ -288,11 +288,14 @@ async function openOsaka({ blockGoogle }) {
     const badges = [...document.querySelectorAll('[data-testid="map-picker-result"] ~ *, [data-testid="map-picker-result"] span')]
       .map((el) => (el.textContent ?? '').trim())
       .filter(Boolean);
-    const all = document.body.innerText;
+    const pickerRoot = document.querySelector('[data-testid="map-picker"]');
+    const all = (pickerRoot ?? document.body).innerText;
     return {
       count: rows.length,
       minH: rows.length ? Math.min(...rows.map((r) => Math.round(r.getBoundingClientRect().height))) : null,
       names: rows.slice(0, 5).map((r) => r.getAttribute('data-name') ?? ''),
+      /* v23.67 ② 계약 갱신 — 지도 카드 출처 배지가 '지도 · OSM' 으로 줄어(다른 배지와 한 줄) body 전역에는 OSM 이 보인다.
+         이 검사의 의도는 '장소 검색 결과 출처 배지'가 약어가 아니라는 것이므로 검색 시트(map-picker) 안만 본다. */
       jargon: /Photon|Wikidata|(^|\s)OSM(\s|$)/.test(all),
       localBadge: all.includes('오픈지도') || all.includes('명소'),
       overflow: document.documentElement.scrollWidth > window.innerWidth,

@@ -385,10 +385,16 @@ export function RouteMap({
           {canSwitchMap && (
             <MapAutoNotice overseas={overseas} provider={activeMap} className="absolute left-2 top-2 z-[500]" />
           )}
+          {/*
+           * v23.67 ① — 터치 히트 영역 44px(보이는 크기 32px 유지). `after:` 가짜 요소로 누르는 띠만 넓힌다
+           * (v23.48 ② 문법). 바로 아래 '크게 보기'(top 48)와의 시각 간격은 8px 그대로 두고,
+           * 위 버튼은 위로 8px·아래로 4px, 아래 버튼은 위로 4px·아래로 8px 확장해 **경계(y=44)에서만
+           * 맞닿게** 한다 — 두 히트 영역이 겹치지 않는다(실측으로 확인).
+           */}
           <button
             type="button"
             onClick={() => setLocked((prev) => !prev)}
-            className={`absolute right-2 top-2 z-[500] flex min-h-[32px] items-center gap-1 rounded-full px-2.5 py-1.5 text-[10px] font-bold shadow-sm ${
+            className={`absolute right-2 top-2 z-[500] flex min-h-[32px] items-center gap-1 rounded-full px-2.5 py-1.5 text-[10px] font-bold shadow-sm after:absolute after:-bottom-[4px] after:-top-[8px] after:left-0 after:right-0 after:content-[''] ${
               locked ? 'bg-white/95 text-ink-soft' : 'bg-ink text-white'
             }`}
             data-testid="map-drag-toggle"
@@ -422,7 +428,7 @@ export function RouteMap({
             aria-pressed={immersive}
             aria-label={immersive ? trText('지도 원래 크기로', 'Back to normal map size') : trText('지도 크게 보기', 'Expand map')}
             title={immersive ? trText('지도 원래 크기로', 'Back to normal map size') : trText('지도 크게 보기', 'Expand map')}
-            className={`absolute right-2 z-[500] flex h-8 w-8 items-center justify-center rounded-full shadow-sm ${
+            className={`absolute right-2 z-[500] flex h-8 w-8 items-center justify-center rounded-full shadow-sm after:absolute after:-bottom-[8px] after:-top-[4px] after:-left-[6px] after:-right-[6px] after:content-[''] ${
               immersive ? 'bg-white/95 text-brand' : 'bg-white/95 text-ink-soft'
             }`}
             style={{ top: 48 }}
@@ -518,7 +524,9 @@ export function RouteMap({
                 title={trText(BADGE_DETAIL.source.ko, BADGE_DETAIL.source.en)}
                 data-testid="map-badge-source"
               >
-                {trText('지도', 'Map')} · {activeMap === 'google' ? 'Google' : activeMap === 'kakao' ? 'Kakao' : 'OpenStreetMap'}
+                {/* v23.67 ② — 펼침 배지가 한 줄에 들어가도록 출처 표기를 'OSM' 으로 줄인다.
+                    전체 이름(OpenStreetMap)과 근거는 title·누르면 열리는 근거 상자에 그대로 있다. */}
+                {trText('지도', 'Map')} · {activeMap === 'google' ? 'Google' : activeMap === 'kakao' ? 'Kakao' : 'OSM'}
               </button>
               <button
                 type="button"
@@ -556,8 +564,13 @@ export function RouteMap({
                  * 기본 2개 + 접힌 2개). */}
                 {badgesMore ? trText('접기', 'Less') : trText('근거 더 보기', 'More basis')}
               </button>
+              {/*
+               * v23.67 ② — 펼침 배지 밀도: 두 줄(기본 줄 + w-full 새 줄)로 빽빽하던 것을 **배지 문구를
+               * 줄여 한 줄에 이어 붙게**(`contents`) 한다. 접힘 상태(기본 2개 + '근거 더 보기')는 그대로다.
+               * 펼침 순서: 지도·OSM → 이동시간·추정 → 접기 → 장소·이름·좌표 → 대중교통·앱에서.
+               */}
               {badgesMore && (
-                <span id="map-badges-more" className="flex w-full flex-wrap items-center gap-x-1 gap-y-3 pt-1.5">
+                <span id="map-badges-more" className="contents">
                   <button
                     type="button"
                     aria-expanded={badgeDetail === 'place'}
@@ -566,7 +579,7 @@ export function RouteMap({
                     title={trText(BADGE_DETAIL.place.ko, BADGE_DETAIL.place.en)}
                     data-testid="map-badge-place"
                   >
-                    {trText('장소 정보 · 이름·좌표', 'Place data · name & pin')}
+                    {trText('장소 · 이름·좌표', 'Place · name & pin')}
                   </button>
                   <button
                     type="button"
@@ -576,7 +589,7 @@ export function RouteMap({
                     title={trText(BADGE_DETAIL.transit.ko, BADGE_DETAIL.transit.en)}
                     data-testid="map-badge-transit"
                   >
-                    {trText('대중교통 · 지도 앱에서', 'Transit · in map apps')}
+                    {trText('대중교통 · 앱에서', 'Transit · via apps')}
                   </button>
                 </span>
               )}

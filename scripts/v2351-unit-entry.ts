@@ -51,7 +51,7 @@ check('② 지도 카드 — 출처·이동시간 추정·장소 데이터·대�
   ok(/data-testid="map-badge-source"/.test(rm) && /OpenStreetMap/.test(rm), '지도 출처 배지가 없다');
   ok(/data-testid="map-badge-eta"/.test(rm) && /이동시간 · 추정/.test(rm), '이동시간 추정 배지가 없다');
   ok(/data-testid="map-badge-place"/.test(rm) && /이름·좌표/.test(rm), '장소 데이터 한계 배지가 없다');
-  ok(/data-testid="map-badge-transit"/.test(rm) && /대중교통 · 지도 앱에서/.test(rm), '대중교통 미지원 배지가 없다');
+  ok(/data-testid="map-badge-transit"/.test(rm) && /대중교통 · 앱에서/.test(rm), '대중교통 미지원 배지가 없다');
   /* 배지는 '고지'이지 '광고'가 아니다 — 유료 지도 API 를 붙이라는 안내를 넣지 않는다. */
   ok(!/유료|결제하면|업그레이드하면/.test(rm), '배지가 유료 유도를 담고 있다');
   return 'source·eta·place·transit 4종(+title 에 근거)';

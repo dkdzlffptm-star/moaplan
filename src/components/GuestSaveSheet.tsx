@@ -189,6 +189,19 @@ export function GuestSaveSheet({
                   'Save a backup file once, or link Google to keep it on other devices.',
                 )}
               </p>
+              {/*
+               * v23.67 ⑤ — '백업 저장 → 로그인 → 복원' 3단계를 **한 줄**로(Claude 3순위).
+               * 같은 카드 안의 흐름 칩 세 개 + 화살표 — 높이 약 18px 만 늘고 시트 높이 계약(88dvh 안,
+               * 내부 스크롤 0)과 스트립·시트의 기존 testid 는 그대로다. 사실과 맞춘다: 복원은 마이 › 고급의
+               * '백업 파일에서 복원'이 하는 일이다.
+               */}
+              <p className="mt-1 flex flex-wrap items-center gap-1 text-[10px] font-bold leading-4 text-[#0B6B4F]" data-testid="guest-sheet-steps">
+                <span className="rounded-full bg-[#FBFDFC] px-1.5 py-[1px] ring-1 ring-[#BFE3D2]">{tr('1 백업 저장', '1 Save backup')}</span>
+                <span aria-hidden="true">→</span>
+                <span className="rounded-full bg-[#FBFDFC] px-1.5 py-[1px] ring-1 ring-[#BFE3D2]">{tr('2 로그인', '2 Sign in')}</span>
+                <span aria-hidden="true">→</span>
+                <span className="rounded-full bg-[#FBFDFC] px-1.5 py-[1px] ring-1 ring-[#BFE3D2]">{tr('3 복원', '3 Restore')}</span>
+              </p>
               {/* v23.59 ③ — 권유가 아니라 **지금 내 상태**를 적는다(GPT·Claude: 막연한 안내). */}
               <p className="mt-1 text-[10.5px] font-semibold leading-relaxed text-[#0B6B4F]" data-testid="guest-sheet-last-backup">
                 {lastBackupAt

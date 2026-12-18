@@ -148,7 +148,7 @@ try {
     );
     record(
       `① ${w}px — 3,900원 1회 · CTA 아래 고지 불변`,
-      pay.money === 1 && (pay.note?.top ?? 0) >= (pay.cta?.bottom ?? 0) - 2 && /지금 결제 없음/.test(pay.note?.text ?? ''),
+      pay.money === 1 && (pay.note?.top ?? 0) >= (pay.cta?.bottom ?? 0) - 2 && /정식 요금은 출시 때 따로 안내/.test(pay.note?.text ?? ''),
       `금액 ${pay.money}곳 · 고지 ${pay.note?.top} ≥ CTA ${pay.cta?.bottom}`,
     );
     await shot(p, w === 390 ? '01-paywall-tworow' : '02-paywall-tworow-360');

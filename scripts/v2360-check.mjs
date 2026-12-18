@@ -125,16 +125,16 @@ try {
     /* v23.62 ② 계약 갱신 — 고지(칩+한 줄)가 CTA **아래**로 내려갔다(자동 결제 오해 제거).
        칩과 고지는 여전히 한 줄이고, 고정 CTA 띠 안에서 잘리지 않으며, 버튼 바로 아래에 붙어 있다. */
     record(
-      `① ${w}px — '베타 · 실결제 없음' 칩이 고지와 한 줄, 버튼 바로 아래에 있고 잘리지 않는다`,
-      Boolean(pay.chip) && /베타/.test(pay.chip?.text ?? '') && /실결제 없음/.test(pay.chip?.text ?? '') &&
+      `① ${w}px — '베타 · 실결제 없이 30일' 칩이 고지와 한 줄, 버튼 바로 아래에 있고 잘리지 않는다`,
+      Boolean(pay.chip) && /베타/.test(pay.chip?.text ?? '') && /실결제 없이 30일/.test(pay.chip?.text ?? '') &&
         Math.abs((pay.chip?.top ?? -99) - (pay.note?.top ?? -1)) <= 4 &&
         (pay.chip?.top ?? 0) >= (pay.cta?.top ?? 0) &&
         (pay.chip?.bottom ?? 9999) <= (pay.footTop ?? 0) + (pay.footH ?? 0) + 1,
       `칩 ${pay.chip?.w}×${pay.chip?.h}@${pay.chip?.top} · 고지@${pay.note?.top} · CTA@${pay.cta?.top} · CTA띠 ${pay.footH}px`,
     );
     record(
-      `① ${w}px — 고지는 '결제 없이 … 갱신·해지 없음' · 옵션 힌트 가림 0 · 가로 넘침 0`,
-      (/결제 없이/.test(pay.note?.text ?? '') && /갱신·해지 없음/.test(pay.note?.text ?? '') || /지금 결제 없음/.test(pay.note?.text ?? '')) && !/베타/.test(pay.note?.text ?? '') && pay.hintOverlap === 0 && pay.scrollW <= w,
+      `① ${w}px — 고지는 '정식 요금은 출시 때 따로 안내'(칩과 중복 없이) · 옵션 힌트 가림 0 · 가로 넘침 0`,
+      /정식 요금은 출시 때 따로 안내/.test(pay.note?.text ?? '') && !/결제 없/.test(pay.note?.text ?? '') && !/베타/.test(pay.note?.text ?? '') && pay.hintOverlap === 0 && pay.scrollW <= w,
       `고지="${pay.note?.text}" · 힌트겹침=${pay.hintOverlap} scrollW=${pay.scrollW}`,
     );
     await shot(p, w === 390 ? '01-paywall-cta-beta' : '02-paywall-cta-beta-360');

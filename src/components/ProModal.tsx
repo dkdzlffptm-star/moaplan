@@ -433,17 +433,19 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
           /* v23.61 ② — 결제 오해 제거용 한 줄. 예전에는 이 줄이 버튼 **위**에 있었고 문장이
              '결제 없이 30일이 켜져요 · 갱신·해지 없음' 이었다. 버튼 아래로 내리고 "지금은 결제 없음,
              정식 요금은 출시 때 따로"를 한 문장으로 합쳐 자동 결제로 읽히지 않게 한다.
-             무료·금액 1회 계약(v2344 ④)은 그대로 — 금액은 위 기준 줄 한 곳에만 있다.
-             베타 칩은 고지 문장과 분리된 요소로 남긴다(v2340 계약: 고지 문장 안에 '베타' 금지). */
+             v23.67 ④ — 베타 칩을 현재 상태를 완전히 말하는 **한 곳**으로 정리한다(Claude 2순위):
+             '베타 · 실결제 없이 30일'(기간까지 말한다) + 고지는 금액 안내만('정식 요금은 출시 때 따로 안내').
+             '결제 없음'이 칩·고지 두 곳에 겹치지 않게 고지에서 걸었고, 고지 문장 안에 '베타' 금지(v2340 계약)는 유지.
+             무료·금액 1회 계약(v2344 ④)은 그대로 — 금액은 위 기준 줄 한 곳에만 있다. */
           <div className="mt-1.5 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1" data-testid="pro-cta-note-row">
             <span
               className="shrink-0 rounded-full bg-[#FBE7B5] px-1.5 py-[1px] text-[9px] font-extrabold tracking-wide text-[#7A5A12]"
               data-testid="pro-cta-beta-chip"
             >
-              {tr('베타 · 실결제 없음', 'Beta · no real payment')}
+              {tr('베타 · 실결제 없이 30일', 'Beta · 30 days, no real payment')}
             </span>
             <p className="text-center text-[10px] font-semibold leading-relaxed text-[#7A5A12]" data-testid="pro-beta-note">
-              {tr('지금 결제 없음 · 정식 요금은 출시 때 따로 안내', 'No payment now · pricing is announced at launch')}
+              {tr('정식 요금은 출시 때 따로 안내', 'Pricing is announced at launch')}
             </p>
           </div>
         )}

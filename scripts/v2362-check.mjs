@@ -168,7 +168,7 @@ try {
     record(
       `① ${w}px — 5행 상세를 펼쳐도 전부 고정 CTA 위 · 3,900원 1회 · CTA/고지 배치 불변`,
       five.n === 5 && five.hidden === 0 && five.lastBottom <= (five.footTop ?? 0) && pay.money === 1 &&
-        (pay.note?.top ?? 0) >= (pay.cta?.bottom ?? 0) - 2 && /지금 결제 없음/.test(pay.note?.text ?? ''),
+        (pay.note?.top ?? 0) >= (pay.cta?.bottom ?? 0) - 2 && /정식 요금은 출시 때 따로 안내/.test(pay.note?.text ?? ''),
       `행=${five.n} 가림=${five.hidden} 마지막=${five.lastBottom} CTA상단=${five.footTop} · 금액 ${pay.money}곳`,
     );
     await shot(p, w === 390 ? '01-paywall-value-line' : '02-paywall-value-line-360');

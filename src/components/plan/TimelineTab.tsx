@@ -847,20 +847,39 @@ export function TimelineTab({
               {tr("'위치 공유'를 켜면 일행과 실시간 위치를 함께 볼 수 있어요", "'Share loc.' shows where everyone is, in real time")}
             </p>
           )}
+          {/*
+           * v23.67 ③ — 빈 일정 CTA 위계: 1차 행동은 **장소 추가 + AI 10초 코스** 둘뿐이다(둘 다 브랜드 채움 ·
+           * 같은 강도로 나란히). 메모·지도·공개 코스는 1차 행동을 뺀း지 않도록 한 줄의 차분한 보조 칩
+           * (흰 배경 · ink-soft · 10.5px · 시각 32px / 누르는 띠 44px)으로 내렸다. Gemini 1순위 지적.
+           * 기존 testid(timeline-add-first · memo-add-empty · map-add-place-empty · empty-ai-fill ·
+           * empty-course-fill · empty-quick-fill)와 'empty-flow 가 첫 버튼 위'(v2362) 계약은 그대로다.
+           */}
           <div className="mt-4 flex w-full max-w-[280px] flex-col items-center gap-2">
-            <button
-              type="button"
-              onClick={onAdd}
-              className="inline-flex w-full items-center justify-center gap-1 rounded-xl bg-brand px-4 py-2.5 text-[13px] font-bold text-white"
-              data-testid="timeline-add-first"
-            >
-              <Plus size={15} /> {t('timeline.addFirst')}
-            </button>
-            <div className="grid w-full grid-cols-2 gap-1.5">
+            <div className={onFillAi ? 'grid w-full grid-cols-2 gap-1.5' : 'w-full'}>
+              <button
+                type="button"
+                onClick={onAdd}
+                className="inline-flex min-h-[44px] w-full items-center justify-center gap-1 rounded-xl bg-brand px-3 py-2.5 text-[13px] font-bold text-white"
+                data-testid="timeline-add-first"
+              >
+                <Plus size={15} /> {t('timeline.addFirst')}
+              </button>
+              {onFillAi && (
+                <button
+                  type="button"
+                  onClick={onFillAi}
+                  className="inline-flex min-h-[44px] w-full items-center justify-center gap-1 rounded-xl bg-brand px-2 py-2.5 text-[12.5px] font-bold text-white"
+                  data-testid="empty-ai-fill"
+                >
+                  ✨ {tr('AI 10초 코스', 'AI 10-sec course')}
+                </button>
+              )}
+            </div>
+            <div className="flex w-full flex-wrap items-center justify-center gap-x-1 gap-y-1" data-testid="empty-quick-fill">
               <button
                 type="button"
                 onClick={onAddMemo}
-                className="inline-flex min-h-[44px] items-center justify-center gap-1 rounded-xl border border-[#E5C98F] bg-[#FFF9EC] px-2 text-[12px] font-bold text-[#7A5A12]"
+                className="relative inline-flex min-h-[32px] items-center justify-center gap-1 rounded-full border border-hairline bg-white px-2 text-[10.5px] font-semibold text-ink-soft after:absolute after:-bottom-[6px] after:-top-[6px] after:left-0 after:right-0 after:content-['']"
                 data-testid="memo-add-empty"
               >
                 📝 {tr('메모 추가', 'Add note')}
@@ -868,43 +887,22 @@ export function TimelineTab({
               <button
                 type="button"
                 onClick={actions.onOpenMapPicker}
-                className="inline-flex min-h-[44px] items-center justify-center gap-1 rounded-xl border border-hairline bg-white px-2 text-[12px] font-bold text-ink-soft"
+                className="relative inline-flex min-h-[32px] items-center justify-center gap-1 rounded-full border border-hairline bg-white px-2 text-[10.5px] font-semibold text-ink-soft after:absolute after:-bottom-[6px] after:-top-[6px] after:left-0 after:right-0 after:content-['']"
                 data-testid="map-add-place-empty"
               >
                 🗺️ {tr('지도에서 선택', 'On map')}
               </button>
+              {onFillCourse && (
+                <button
+                  type="button"
+                  onClick={onFillCourse}
+                  className="relative inline-flex min-h-[32px] items-center justify-center gap-1 rounded-full border border-hairline bg-white px-2 text-[10.5px] font-semibold text-ink-soft after:absolute after:-bottom-[6px] after:-top-[6px] after:left-0 after:right-0 after:content-['']"
+                  data-testid="empty-course-fill"
+                >
+                  🧭 {tr('공개 코스', 'Public')}
+                </button>
+              )}
             </div>
-            {(onFillAi || onFillCourse) && (
-              <div className="mt-1 w-full" data-testid="empty-quick-fill">
-                <p className="mb-1.5 flex items-center gap-1.5 text-[10.5px] font-semibold text-ink-faint">
-                  <span className="h-px flex-1 bg-[#E7EBF0]" />
-                  {tr('또는 한 번에 채우기', 'or fill it at once')}
-                  <span className="h-px flex-1 bg-[#E7EBF0]" />
-                </p>
-                <div className="grid grid-cols-2 gap-1.5">
-                  {onFillAi && (
-                    <button
-                      type="button"
-                      onClick={onFillAi}
-                      className="inline-flex min-h-[44px] items-center justify-center gap-1 rounded-xl bg-[#EEF5FF] px-2 text-[11.5px] font-bold text-brand"
-                      data-testid="empty-ai-fill"
-                    >
-                      ✨ {tr('AI 10초 코스', 'AI 10-sec course')}
-                    </button>
-                  )}
-                  {onFillCourse && (
-                    <button
-                      type="button"
-                      onClick={onFillCourse}
-                      className="inline-flex min-h-[44px] items-center justify-center gap-1 rounded-xl bg-[#F4F0FF] px-2 text-[11.5px] font-bold text-[#5B45C6]"
-                      data-testid="empty-course-fill"
-                    >
-                      🧭 {tr('공개 코스', 'Public')}
-                    </button>
-                  )}
-                </div>
-              </div>
-            )}
           </div>
         </div>
       ) : (

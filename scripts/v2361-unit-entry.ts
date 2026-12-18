@@ -43,8 +43,8 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.66', BUILD_TAG);
-  ok(pkg.version === '0.8.66', pkg.version);
+  ok(BUILD_TAG === 'v23.67', BUILD_TAG);
+  ok(pkg.version === '0.8.67', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -66,7 +66,7 @@ check("② RouteMap — 배지 토글 라벨이 '근거 더 보기'(기준 +2 �
 });
 
 /* ③ */
-check("③ ProModal — CTA '베타 기간 무료로 써 보기' + 버튼 아래 한 줄 '지금 결제 없음 · 정식 요금은 출시 때 따로 안내'", () => {
+check("③ ProModal — CTA '베타 기간 무료로 써 보기' + 버튼 아래 한 줄 '정식 요금은 출시 때 따로 안내'", () => {
   const pro = code('src/components/ProModal.tsx');
   ok(/tr\('베타 기간 무료로 써 보기'/.test(pro), 'CTA 라벨이 계약과 다르다');
   ok(!/베타 무료 체험 30일 켜기/.test(pro), '옛 라벨(체험 30일 켜기)이 남아 있다');
@@ -74,15 +74,17 @@ check("③ ProModal — CTA '베타 기간 무료로 써 보기' + 버튼 아래
   const noteAt = pro.indexOf('data-testid="pro-beta-note"');
   ok(ctaAt > 0 && noteAt > ctaAt, '고지(pro-beta-note)가 CTA 뒤에 있지 않다');
   const noteBlock = pro.slice(noteAt, noteAt + 400).split('</p>')[0];
-  ok(/지금 결제 없음/.test(noteBlock), '고지가 지금 결제 없음을 말하지 않는다');
+  /* v23.67 ④ 계약 갱신 — 현재 상태(베타·실결제 없이 30일)는 칩 한 곳으로 모으고, 고지는 금액 안내만 맡는다
+     ('결제 없음'이 칩·고지 두 곳에 겹치지 않게 고지에서 걸었다). */
   ok(/출시 때 따로 안내/.test(noteBlock), '고지가 정식 요금 안내 시점을 말하지 않는다');
+  ok(!/결제 없/.test(noteBlock), '고지가 칩의 결제 없음 문구를 되풀이한다(v23.67 ④)');
   ok(!/베타/.test(noteBlock), '고지 문장 안에 베타가 들어갔다(v2340 계약 위반)');
-  ok(/data-testid="pro-cta-beta-chip"/.test(pro) && /베타 · 실결제 없음/.test(pro), '베타 칩이 분리 요소로 남아 있지 않다');
+  ok(/data-testid="pro-cta-beta-chip"/.test(pro) && /베타 · 실결제 없이 30일/.test(pro), '베타 칩이 분리 요소로 남아 있지 않다');
   /* 금액 1회(v23.43 ④) — 화면에 보이는 곳(자세히 접힘 밖)에서 3,900원은 기준 줄 한 곳뿐. */
   const visible = pro.replace(/<details[\s\S]*?<\/details>/g, '');
   const money = (visible.match(/3,900원/g) ?? []).length;
   ok(money === 1, `3,900원 표기 ${money}곳`);
-  return `CTA 라벨 교체 · 고지 = \"지금 결제 없음 · 정식 요금은 출시 때 따로 안내\"(버튼 아래) · 금액 1곳`;
+  return `CTA 라벨 교체 · 칩 = 베타·실결제 없이 30일(한 곳) · 고지 = 정식 요금은 출시 때 따로 안내(버튼 아래) · 금액 1곳`;
 });
 
 /* ④ */
