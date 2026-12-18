@@ -736,12 +736,21 @@ try {
     `기준 ${pay.baseline?.top}~${pay.baseline?.bottom} ≤ CTA ${pay.ctaWrap?.top} · 카드 ${pay.card?.top}~${pay.card?.bottom}`,
   );
   /* v23.67 ④ — 팀 패스 상태 문구: '베타 · 실결제 없이 30일' 한 곳 + 고지는 금액 안내만 */
+  const payClauses = {
+    hasChip: Boolean(pay.chip2),
+    chipText: /베타 · 실결제 없이 30일/.test(pay.chip2?.text ?? ''),
+    hasNote: Boolean(pay.note2),
+    noteText: /정식 요금은 출시 때 따로 안내/.test(pay.note2?.text ?? ''),
+    noteNoPay: !/결제 없/.test(pay.note2?.text ?? ''),
+    noteNoBeta: !/베타/.test(pay.note2?.text ?? ''),
+    sameRow: Math.abs((pay.chip2?.top ?? -99) - (pay.note2?.top ?? -1)) <= 4,
+    belowCta: (pay.chip2?.top ?? 0) >= (pay.cta?.bottom ?? 0) - 2,
+    rightOk: (pay.chip2?.left ?? 999) + (pay.chip2?.w ?? 0) <= 390,
+  };
   rec(
     "④ 라이브 페이월 — 칩 '베타 · 실결제 없이 30일' + 고지 '정식 요금은 출시 때 따로 안내' 한 줄 · 결제 없음 1곳",
-    Boolean(pay.chip2) && /베타 · 실결제 없이 30일/.test(pay.chip2?.text ?? '') && Boolean(pay.note2) && /정식 요금은 출시 때 따로 안내/.test(pay.note2?.text ?? '') &&
-      !/결제 없/.test(pay.note2?.text ?? '') && !/베타/.test(pay.note2?.text ?? '') &&
-      Math.abs((pay.chip2?.top ?? -99) - (pay.note2?.top ?? -1)) <= 4 && (pay.chip2?.top ?? 0) >= (pay.cta?.bottom ?? 0) - 2 && (pay.chip2?.right ?? 999) <= 390,
-    `칩 "${pay.chip2?.text}" ${pay.chip2?.w}×${pay.chip2?.h}@${pay.chip2?.top} · 고지 "${pay.note2?.text}"@${pay.note2?.top} · CTA ${pay.cta?.bottom}`,
+    Object.values(payClauses).every(Boolean),
+    `칩 "${pay.chip2?.text}" ${pay.chip2?.w}×${pay.chip2?.h}@${pay.chip2?.top}~${(pay.chip2?.left ?? 0) + (pay.chip2?.w ?? 0)} · 고지 "${pay.note2?.text}"@${pay.note2?.top}~${(pay.note2?.left ?? 0) + (pay.note2?.w ?? 0)} · CTA ${pay.cta?.bottom} · ${JSON.stringify(payClauses)}`,
   );
   await p.waitForTimeout(500);
   await shot('05b-paywall-example');
