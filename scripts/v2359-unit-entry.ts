@@ -42,8 +42,8 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.76', BUILD_TAG);
-  ok(pkg.version === '0.8.76', pkg.version);
+  ok(BUILD_TAG === 'v23.77', BUILD_TAG);
+  ok(pkg.version === '0.8.77', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -106,9 +106,12 @@ check("④ 게스트 백업 — 마지막 백업 시각을 남기고(SettingsScr
   ok(/moaplan\.backup\.lastAt/.test(lib), '저장 키가 다르다');
   ok(/export function formatBackupDay/.test(lib) && /export function backupAgeLabel/.test(lib), '표기 도우미가 없다');
   const me = code('src/components/SettingsScreen.tsx');
-  const countAt = me.indexOf('const itemCount = planBundles.reduce');
-  ok(countAt > 0, '백업 성공 지점(성공 토스트 직전)을 찾지 못했다');
-  ok(/markBackupSaved\(\);/.test(me.slice(countAt, countAt + 200)), '백업을 마쳐도 마지막 백업 시각을 남기지 않는다');
+  /* v23.77 ⑤ 계약 갱신 — 파일 내보내기는 lib/backupExport 한 곳이 하고, 그 안에서 markBackupSaved() 를 부른다. */
+  ok(/await exportBackupFile\(user\)/.test(me), '백업 성공 지점(exportBackupFile 호출)을 찾지 못했다');
+  const exp = code('src/lib/backupExport.ts');
+  const countAt = exp.indexOf('const itemCount = planBundles.reduce');
+  ok(countAt > 0, '백업 성공 지점(공용 내보내기)을 찾지 못했다');
+  ok(/markBackupSaved\(\);/.test(exp.slice(countAt, countAt + 200)), '백업을 마쳐도 마지막 백업 시각을 남기지 않는다');
   const home = code('src/components/HomeScreen.tsx');
   ok(/readLastBackupAt\(\)/.test(home), '홈이 마지막 백업을 읽지 않는다');
   ok(/data-testid="home-guest-backup-state"/.test(home), '홈 게스트 백업 한 줄의 상태 표기가 없다');

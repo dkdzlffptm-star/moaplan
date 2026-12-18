@@ -8,6 +8,8 @@ import { useTranslate } from '../lib/i18n';
 import { markGuestNudgeSeen, type GuestNudgeReason } from '../lib/guestNudge';
 import { backupAgeLabel, formatBackupDay, isBackupConfirmed, markBackupConfirmed, readBackupConfirmedAt, readBackupCount, readLastBackupAt, BACKUP_RECOMMEND_AT } from '../lib/backupMemory';
 import { kakaoLoginAvailable, startKakaoLogin } from '../lib/kakaoLogin';
+import { exportBackupFile } from '../lib/backupExport';
+import type { AppUser } from '../types';
 
 /**
  * v23.47 ① — 홈의 '이 기기에 저장 중' 칩을 누르면 열리는 **저장·백업 안내 시트**.
@@ -31,15 +33,20 @@ export function GuestSaveSheet({
   open,
   onClose,
   reason,
+  user = null,
 }: {
   open: boolean;
   onClose: () => void;
   /** 자동 유도 이유 — 없으면 홈 칩에서 직접 연 경우 */
   reason?: GuestNudgeReason;
+  /** v23.77 ③ — 시트 안에서 바로 백업 파일을 내려받을 때 쓴다(없으면 예전처럼 마이 › 고급으로 보낸다). */
+  user?: AppUser | null;
 }) {
   const tr = useTranslate();
   const toast = useToast();
   const [linking, setLinking] = useState(false);
+  /* v23.77 ③ — 시트의 1단계 버튼으로 백업 파일을 바로 내려받는 동안의 상태. */
+  const [backupBusy, setBackupBusy] = useState(false);
   /* 시트를 열 때마다 마지막 백업 시각을 새로 읽는다(시트에서 백업하러 갔다가 돌아올 수 있다). */
   const lastBackupAt = open ? readLastBackupAt() : null;
   /** v23.64 ⑤ — 이 기기에서 백업을 받은 횟수(세 번째에 '계정으로 옮겨 두기'를 한 번 권함). */
@@ -64,6 +71,42 @@ export function GuestSaveSheet({
       ),
       'success',
     );
+  };
+
+  /**
+   * v23.77 ③ — 1단계 버튼('백업 파일로 저장')을 누르면 **그 자리에서** 백업 파일을 내려받는다(마이 › 고급의 백업과
+   * 같은 함수 lib/backupExport). 받자마자 1단계 칩이 초록 '1 백업 저장 완료'로 바뀌고 2단계(로그인·복원) 안내로
+   * 넘어간다 — 화면을 떠났다 돌아와야만 진행이 보이던 흐름을 없앤다(3자 ⓐ). 자동 이관은 여전히 보류다.
+   * user 가 없으면(옛 호출부) 예전처럼 마이 › 고급으로 보낸다.
+   */
+  const runBackup = async () => {
+    if (backupBusy) return;
+    if (!user) {
+      goBackup();
+      return;
+    }
+    setBackupBusy(true);
+    try {
+      const result = await exportBackupFile(user);
+      markBackupConfirmed();
+      setConfirmedAt(new Date().toISOString());
+      toast.show(
+        tr(
+          `일정 ${result.plans}개 · 장소 ${result.items}곳을 백업했어요. 이제 Google로 연결해 주세요.`,
+          `Backed up ${result.plans} plans and ${result.items} places. Now link Google.`,
+        ),
+        'success',
+      );
+    } catch (error) {
+      toast.show(
+        error instanceof Error
+          ? error.message
+          : tr('백업 파일을 만들지 못했어요. 잠시 후 다시 시도해 주세요.', "Couldn't create the backup file. Please try again."),
+        'error',
+      );
+    } finally {
+      setBackupBusy(false);
+    }
   };
 
   /* 시트가 실제로 보이는 순간 '안내를 봤다'로 남긴다 — 자동 유도·직접 열기 모두 같은 키. */
@@ -166,7 +209,7 @@ export function GuestSaveSheet({
           </button>
         </div>
 
-        <ul className="mt-2.5 space-y-1.5">
+        <ul className="mt-2 space-y-1">
           <li className="flex gap-2.5 rounded-2xl bg-[#F7F8FA] p-3" data-testid="guest-save-where">
             <Smartphone size={16} className="mt-0.5 shrink-0 text-ink-soft" />
             <div className="min-w-0">
@@ -217,7 +260,7 @@ export function GuestSaveSheet({
                * "3단계 문구가 복잡 — 진행 막대 하나로"). 색·테두리 칩이 사라져 시트가 한결 차분해지고,
                * 첫 칸만 백업 상태에 따라 색이 바뀐다(전=연회색 · 확인 전=노랑 · 완료=초록).
                */}
-              <div className="mt-1.5" data-testid="guest-sheet-steps-wrap">
+              <div className="mt-1" data-testid="guest-sheet-steps-wrap">
                 <span className="flex items-center gap-1" aria-hidden="true" data-testid="guest-sheet-steps-bar">
                   <span className={`h-1.5 flex-1 rounded-full ${lastBackupAt ? (backupConfirmed ? 'bg-[#2E9E6B]' : 'bg-[#E2B14A]') : 'bg-[#DDE8E1]'}`} />
                   <span className={`h-1.5 flex-1 rounded-full ${backupConfirmed ? 'bg-brand/70' : 'bg-[#DDE8E1]'}`} />
@@ -268,13 +311,13 @@ export function GuestSaveSheet({
                * 한 줄로 분명히 안내한다(GPT: "저장 위치·파일명·복원 진입 경로를 명확히"). 실제 파일 이름은
                * 마이 › 고급의 내보내기가 `moaplan-backup-<날짜>.json` 으로 만든다.
                */}
-              <p className="mt-1.5 rounded-lg bg-[#FBFDFC] px-2 py-0.5 text-[10px] leading-snug text-[#0B6B4F]/90 ring-1 ring-[#D7EBE0]" data-testid="guest-sheet-backup-path">
+              <p className="mt-1 rounded-lg bg-[#FBFDFC] px-2 py-0.5 text-[10px] leading-snug text-[#0B6B4F]/90 ring-1 ring-[#D7EBE0]" data-testid="guest-sheet-backup-path">
                 {tr(
                   "저장: 휴대폰 '다운로드' 폴더 › moaplan-backup-날짜.json · 불러오기: 로그인 후 마이 › 고급 › '백업 파일에서 복원'",
                   "Saved: phone Downloads › moaplan-backup-date.json · Restore: after signing in, My › Advanced › 'Restore from a backup file'",
                 )}
               </p>
-              <p className="mt-1 text-[10.5px] font-semibold leading-relaxed text-[#0B6B4F]" data-testid="guest-sheet-last-backup">
+              <p className="mt-0.5 text-[10.5px] font-semibold leading-relaxed text-[#0B6B4F]" data-testid="guest-sheet-last-backup">
                 {lastBackupAt
                   ? tr(
                       `마지막 백업 ${formatBackupDay(lastBackupAt)} (${backupAgeLabel(lastBackupAt)})`,
@@ -288,7 +331,7 @@ export function GuestSaveSheet({
                 * (자동 이관은 여전히 보류 — 직접 누르는 길만 안내한다).
                 */}
               {backupCount > 0 && (
-                <p className="mt-0.5 text-[10.5px] font-semibold leading-relaxed text-[#0B6B4F]" data-testid="guest-sheet-backup-count">
+                <p className="text-[10.5px] font-semibold leading-relaxed text-[#0B6B4F]" data-testid="guest-sheet-backup-count">
                   {backupCount >= BACKUP_RECOMMEND_AT
                     ? tr(
                         `이 기기에서 백업 ${backupCount}번째 — 이제는 파일보다 계정으로 옮겨 두면 기기를 바꿔도 그대로 이어져요.`,
@@ -304,7 +347,7 @@ export function GuestSaveSheet({
                */}
               {lastBackupAt &&
                 (backupConfirmed ? (
-                  <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1" data-testid="guest-sheet-backup-confirmed">
+                  <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5" data-testid="guest-sheet-backup-confirmed">
                     <p className="flex items-center gap-1 text-[10.5px] font-bold text-[#0B6B4F]">
                       <CheckCircle2 size={11} />
                       {tr(
@@ -341,7 +384,7 @@ export function GuestSaveSheet({
           </li>
         </ul>
 
-        <div className="mt-2.5 space-y-1">
+        <div className="mt-2 space-y-1">
           {/*
            * v23.71 ④ — v23.69 ②의 로그인 버튼 직전 3단계 파란 띠는 바로 위 안내 카드의 진행 막대와
            * 같은 말을 두 번 하고 있어 걷어냈다(Claude·GPT: "3단계 표시가 복잡 / 단순화"). 이제 시트에는
@@ -372,8 +415,9 @@ export function GuestSaveSheet({
                */}
               <button
                 type="button"
-                onClick={goBackup}
-                className="btn-primary"
+                disabled={backupBusy}
+                onClick={() => void runBackup()}
+                className="btn-primary disabled:opacity-70"
                 data-testid="guest-sheet-backup"
               >
                 <span
@@ -382,7 +426,7 @@ export function GuestSaveSheet({
                 >
                   1
                 </span>
-                <CloudDownload size={15} /> {tr('백업 파일로 저장하러 가기', 'Go save a backup file')}
+                <CloudDownload size={15} /> {backupBusy ? tr('백업 만드는 중…', 'Preparing backup…') : backupConfirmed ? tr('백업 파일 다시 저장', 'Save the backup again') : tr('백업 파일로 저장하러 가기', 'Go save a backup file')}
               </button>
               {/*
                * v23.73 ③ — 로그인 버튼 **바로 위**에서 자동 이관이 아님을 한 번 더 짚는다(GPT·Claude 공통:
@@ -408,7 +452,9 @@ export function GuestSaveSheet({
                 type="button"
                 disabled={linking}
                 onClick={() => void linkGoogle()}
-                className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-white py-2.5 text-[13px] font-bold text-ink-soft ring-1 ring-[#E5E8EB] active:bg-[#F7F8FA] disabled:opacity-60"
+                className={`flex w-full items-center justify-center gap-1.5 rounded-xl bg-white py-2.5 text-[13px] font-bold ring-1 ring-[#E5E8EB] active:bg-[#F7F8FA] disabled:opacity-60 ${
+                  backupConfirmed ? 'text-brand-700 outline outline-2 outline-brand' : 'text-ink-soft'
+                }`}
                 data-testid="guest-sheet-link-google"
               >
                 <span
@@ -441,11 +487,12 @@ export function GuestSaveSheet({
               </p>
               <button
                 type="button"
-                onClick={goBackup}
-                className="btn-primary"
+                disabled={backupBusy}
+                onClick={() => void runBackup()}
+                className="btn-primary disabled:opacity-70"
                 data-testid="guest-sheet-backup"
               >
-                <CloudDownload size={15} /> {tr('백업 파일로 저장하러 가기', 'Go save a backup file')}
+                <CloudDownload size={15} /> {backupBusy ? tr('백업 만드는 중…', 'Preparing backup…') : backupConfirmed ? tr('백업 파일 다시 저장', 'Save the backup again') : tr('백업 파일로 저장하러 가기', 'Go save a backup file')}
               </button>
             </>
           )}

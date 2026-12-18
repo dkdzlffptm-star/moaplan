@@ -240,8 +240,8 @@ try {
     });
   const closed = await readBadges();
   record(
-    "③ 기본 — 메타는 접힘: 토글 '지도 안내 · 데이터 출처' 한 줄(aria-expanded=false) · 배지 숨김",
-    Boolean(closed.toggle) && /지도 안내 · 데이터 출처/.test(closed.toggle?.text ?? '') && closed.toggle?.expanded === 'false' && !closed.source && !closed.place && closed.metaBody === false && (closed.toggle?.h ?? 99) <= 30 && closed.scrollW <= 390,
+    "③ 기본 — 메타는 접힘: 토글 '지도 안내 · 출처(OSM)' 한 줄(aria-expanded=false) · 배지 숨김",
+    Boolean(closed.toggle) && /지도 안내 · 출처\(/.test(closed.toggle?.text ?? '') && closed.toggle?.expanded === 'false' && !closed.source && !closed.place && closed.metaBody === false && (closed.toggle?.h ?? 99) <= 30 && closed.scrollW <= 390,
     `토글 h=${closed.toggle?.h} · "${closed.toggle?.text}" · 배지=${closed.source ? '있음' : '없음'}`,
   );
   record(
@@ -257,7 +257,7 @@ try {
   await p.waitForTimeout(500);
   const opened = await readBadges();
   record(
-    "③ '지도 안내 · 데이터 출처'를 누르면 배지 4개(지도·이동시간·장소 정보·대중교통)가 한 줄에 나온다",
+    "③ '지도 안내 · 출처(OSM)'를 누르면 배지 4개(지도·이동시간·장소 정보·대중교통)가 한 줄에 나온다",
     Boolean(opened.source) && Boolean(opened.eta) && Boolean(opened.place) && Boolean(opened.transit) && /이름·좌표/.test(opened.place?.text ?? '') && /대중교통/.test(opened.transit?.text ?? '') && opened.toggle?.expanded === 'true' && /안내 접기/.test(opened.toggle?.text ?? '') && opened.wrapH <= 24 && opened.scrollW <= 390,
     `펼침=${opened.toggle?.expanded} · 배지줄 h=${opened.wrapH} · ${opened.wrapText.slice(0, 90)}`,
   );
@@ -270,7 +270,7 @@ try {
   const reclosed = await readBadges();
   record(
     "③ '안내 접기'로 다시 접으면 배지가 사라지고 토글 한 줄로 돌아간다",
-    !reclosed.source && !reclosed.place && !reclosed.transit && reclosed.metaBody === false && /지도 안내 · 데이터 출처/.test(reclosed.toggle?.text ?? '') && reclosed.toggle?.expanded === 'false',
+    !reclosed.source && !reclosed.place && !reclosed.transit && reclosed.metaBody === false && /지도 안내 · 출처\(/.test(reclosed.toggle?.text ?? '') && reclosed.toggle?.expanded === 'false',
     `다시접힘 · "${reclosed.toggle?.text}"`,
   );
 

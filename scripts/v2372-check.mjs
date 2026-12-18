@@ -680,7 +680,8 @@ try {
       const mb = mapBox ? mapBox.getBoundingClientRect() : null;
       const lock = one('[data-testid="map-drag-toggle"]');
       const imm = one('[data-testid="map-immersive"]');
-      const hint = one('[data-testid="map-immersive-hint"]');
+      /* v23.77 ① 계약 갱신 — 제공자 탭과 한 줄이 되면서 탭이 있는 화면에서는 1회 힌트 칩 대신 라벨('크게')을 둔다. either-or. */
+      const hint = one('[data-testid="map-immersive-hint"]') ?? one('[data-testid="map-immersive-label"]');
       const after = (sel) => {
         const el = document.querySelector(sel);
         if (!el) return null;

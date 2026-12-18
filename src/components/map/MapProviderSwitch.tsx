@@ -48,7 +48,7 @@ export function MapProviderSwitch({
 
   return (
     <div
-      className={`flex overflow-hidden rounded-full bg-[#E9EDF3] p-0.5 ring-1 ring-[#DCE2EA] ${className}`}
+      className={`flex overflow-hidden rounded-full bg-[#E9EDF3] ring-1 ring-[#DCE2EA] ${className}`}
       role="group"
       aria-label={label ?? tr('지도 종류 선택', 'Choose map type')}
       data-testid={`${testIdPrefix}-switch`}
@@ -79,7 +79,7 @@ export function MapProviderSwitch({
              * 선택 탭은 진한 파랑(brand-700, 흰 글자 4.9:1)으로 채워 **한 눈에** 구분되게 한다.
              * v23.57 ① — 대체된 탭은 채우지 않고 점선 테두리 + 작은 '대체' 표시로 남긴다.
              */
-            className={`inline-flex min-h-[32px] items-center justify-center gap-0.5 rounded-full px-2.5 py-1.5 text-[10px] font-bold transition-colors ${
+            className={`inline-flex min-h-[32px] shrink-0 items-center justify-center gap-0.5 whitespace-nowrap rounded-full px-2.5 py-1.5 text-[10px] font-bold transition-colors ${
               shown
                 ? 'bg-brand-700 text-white shadow-sm'
                 : replaced

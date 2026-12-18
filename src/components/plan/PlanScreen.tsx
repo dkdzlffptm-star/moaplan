@@ -3005,6 +3005,7 @@ export function PlanScreen({
       <GuestSaveSheet
         open={saveNudge !== null || saveInfoManual}
         reason={saveNudge ?? undefined}
+        user={user}
         onClose={() => {
           setSaveInfoManual(false);
           closeSaveNudge();

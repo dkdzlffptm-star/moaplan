@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.76', BUILD_TAG);
-  ok(pkg.version === '0.8.76', pkg.version);
+  ok(BUILD_TAG === 'v23.77', BUILD_TAG);
+  ok(pkg.version === '0.8.77', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -52,9 +52,10 @@ check("② 지도 위 Floating UI — 힌트 칩과 상시 라벨이 같은 자�
   const hintAt = map.indexOf('data-testid="map-immersive-hint"');
   const labelAt = map.indexOf('data-testid="map-immersive-label"');
   ok(hintAt > 0 && labelAt > hintAt, '힌트 칩과 상시 라벨이 같은 분기 안에 있지 않다');
-  const branch = map.slice(hintAt - 400, labelAt + 400);
+  const branch = map.slice(hintAt - 800, labelAt + 400);
   /* 같은 삼항 분기 — 힌트 아니면 라벨 (한 자리에서 상태만 바뀐다). */
-  ok(/immersiveHint && !immersive \?/.test(branch), '힌트/라벨이 either-or 삼항이 아니다');
+  /* v23.77 ① — 제공자 탭과 한 줄이 되며 탭이 있는 줄에선 힌트 칩을 내린다(삼항은 그대로 either-or). */
+  ok(/immersiveHint && !immersive/.test(branch) && /\? \(/.test(branch), '힌트/라벨이 either-or 삼항이 아니다');
   const hintBlock = map.slice(hintAt - 400, labelAt);
   const labelBlock = map.slice(labelAt - 300, labelAt + 400);
   /* v23.72 ② 계약 갱신 — 힌트·라벨은 지도 밖 상단 바(map-controls-bar)에서 크게 보기 버튼 왼쪽(8px) 한 자리에 붙는다. */

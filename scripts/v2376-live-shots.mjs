@@ -253,9 +253,9 @@ try {
   /* ④-d v23.76 — 0 상태 흐린 보조 힌트(투표 없음·일행 없음) */
   {
     const zeroes = [homeCollab.pollZero, homeCollab.peopleZero].filter(Boolean);
-    const zeroOk = zeroes.length === 0 || zeroes.every((zb) => /^(투표 0|일행 0)$/.test(zb.text) && zb.fs === 11.5 && /176, 184, 193/.test(zb.color) && zb.right <= 390);
+    const zeroOk = zeroes.length === 0 || zeroes.every((zb) => /^(투표 0|일행 0)$/.test(zb.text) && zb.fs === 11.5 && /139, 149, 161/.test(zb.color) && zb.right <= 390);
     rec(
-      '④-d 라이브 홈 — 0 상태 흐린 보조 힌트(투표 0·일행 0 · 11.5px ink-faint) · 넘침 0',
+      '④-d 라이브 홈 — 0 상태 흐린 보조 힌트(투표 0·일행 0 · 11.5px ink-mute) · 넘침 0',
       zeroOk && homeCollab.scrollW <= 390,
       zeroes.length ? zeroes.map((zb) => `"${zb.text}" fs=${zb.fs} ${zb.color} right=${zb.right}`).join(' · ') : '0 상태 힌트 없음(모든 샘플 일정에 활동 있음)',
     );
@@ -363,8 +363,8 @@ try {
     };
   });
   rec(
-    "②b 라이브 지도 메타 기본 접힘 — 토글 '지도 안내 · 데이터 출처' 한 줄 + 11.5px 한계 줄만 · 배지·기본 줄 숨김",
-    Boolean(metaClosed.toggle) && /지도 안내 · 데이터 출처/.test(metaClosed.toggle?.text ?? '') && metaClosed.toggle?.expanded === 'false' && metaClosed.body === false && metaClosed.badges === 0 && metaClosed.line === false && Boolean(metaClosed.limit) && metaClosed.limit?.fs === 11.5 && (metaClosed.toggle?.h ?? 99) <= 30 && Boolean(metaClosed.more) && metaClosed.more?.fs === 11.5 && metaClosed.scrollW <= 390,
+    "②b 라이브 지도 메타 기본 접힘 — 토글 '지도 안내 · 출처(OSM)' 한 줄 + 11.5px 한계 줄만 · 배지·기본 줄 숨김",
+    Boolean(metaClosed.toggle) && /지도 안내 · 출처\(/.test(metaClosed.toggle?.text ?? '') && metaClosed.toggle?.expanded === 'false' && metaClosed.body === false && metaClosed.badges === 0 && metaClosed.line === false && Boolean(metaClosed.limit) && metaClosed.limit?.fs === 11.5 && (metaClosed.toggle?.h ?? 99) <= 30 && Boolean(metaClosed.more) && metaClosed.more?.fs === 11.5 && metaClosed.scrollW <= 390,
     metaClosed.toggle ? `토글 "${metaClosed.toggle.text}" h=${metaClosed.toggle.h} · 자세히 h=${metaClosed.more?.h} fs=${metaClosed.more?.fs} · 한계줄 ${metaClosed.limit?.w}×${metaClosed.limit?.h} fs=${metaClosed.limit?.fs} · map-note h=${metaClosed.noteH}` : '토글 없음',
   );
   await p.getByTestId('map-meta-toggle').click().catch(() => undefined);

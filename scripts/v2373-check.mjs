@@ -1,7 +1,7 @@
 /**
  * v23.73 화면 검증 (데모, 390×844·360×800)
  *   ① 홈 히어로 카드 정보 계층 — '다가오는 일정 >' 제거 · 상단 배지 줄은 D-day+종류만 · '예시' 배지는 아래 메타 줄
- *   ② 지도 카드 하단 메타 아코디언 — 기본 접힘: 토글 '지도 안내 · 데이터 출처' 한 줄 + 11px 한계 줄만 ·
+ *   ② 지도 카드 하단 메타 아코디언 — 기본 접힘: 토글 '지도 안내 · 출처(OSM)' 한 줄 + 11px 한계 줄만 ·
  *      펼치면 배지 4개 한 줄(h ≤ 24) + 기본 줄 · 배지 근거 열기 · '자세히' → map-note-detail · 다시 접힘
  *   ③ 샘플 견본 모달 CTA — '닫기' 옆 '무료로 써 보기'(v23.74 축약 · 40px · 나란히) · 정산 탭 → 페이월 열림 ·
  *      페이월 샘플 → 체험 시작(토스트 · 팀 패스 30일 켜짐, 실결제 0)
@@ -199,8 +199,8 @@ try {
       });
     const closed = await readMap();
     record(
-      "② 지도 메타 기본 접힘 — 토글 '지도 안내 · 데이터 출처' 한 줄 + 11.5px 한계 줄만 · 배지·기본 줄 숨김",
-      Boolean(closed.toggle) && /지도 안내 · 데이터 출처/.test(closed.toggle?.text ?? '') && closed.toggle?.expanded === 'false' && closed.body === false && closed.badges.length === 0 && closed.line === null && Boolean(closed.limit) && closed.limit?.fs === 11.5 && /구간을 누르면 지도 앱 길찾기 · 대중교통·운전 시간은 계산하지 않아요/.test(closed.limit?.text ?? '') && (closed.limit?.h ?? 99) <= 20 && closed.scrollW <= 390,
+      "② 지도 메타 기본 접힘 — 토글 '지도 안내 · 출처(OSM)' 한 줄 + 11.5px 한계 줄만 · 배지·기본 줄 숨김",
+      Boolean(closed.toggle) && /지도 안내 · 출처\(/.test(closed.toggle?.text ?? '') && closed.toggle?.expanded === 'false' && closed.body === false && closed.badges.length === 0 && closed.line === null && Boolean(closed.limit) && closed.limit?.fs === 11.5 && /구간을 누르면 지도 앱 길찾기 · 대중교통·운전 시간은 계산하지 않아요/.test(closed.limit?.text ?? '') && (closed.limit?.h ?? 99) <= 20 && closed.scrollW <= 390,
       closed.toggle ? `토글 "${closed.toggle.text}" h=${closed.toggle.h} · 한계줄 ${closed.limit?.w}×${closed.limit?.h} fs=${closed.limit?.fs} · map-note h=${closed.note?.h}` : '토글 없음',
     );
     record(
@@ -254,7 +254,7 @@ try {
     const recollapsed = await readMap();
     record(
       "② '안내 접기' → 배지·기본 줄·근거가 사라지고 토글 한 줄(지도 안내 · 데이터 출처)로 돌아온다",
-      recollapsed.body === false && recollapsed.badges.length === 0 && recollapsed.line === null && recollapsed.badgeDetail === null && /지도 안내 · 데이터 출처/.test(recollapsed.toggle?.text ?? '') && recollapsed.toggle?.expanded === 'false' && Boolean(recollapsed.limit),
+      recollapsed.body === false && recollapsed.badges.length === 0 && recollapsed.line === null && recollapsed.badgeDetail === null && /지도 안내 · 출처\(/.test(recollapsed.toggle?.text ?? '') && recollapsed.toggle?.expanded === 'false' && Boolean(recollapsed.limit),
       `body=${recollapsed.body} · 토글 "${recollapsed.toggle?.text}" · 한계줄=${Boolean(recollapsed.limit)}`,
     );
     await ctx2.close().catch(() => undefined);

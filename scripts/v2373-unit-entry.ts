@@ -40,8 +40,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.76', BUILD_TAG);
-  ok(pkg.version === '0.8.76', pkg.version);
+  ok(BUILD_TAG === 'v23.77', BUILD_TAG);
+  ok(pkg.version === '0.8.77', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -52,7 +52,7 @@ check('② 지도 카드 하단 메타 아코디언 — 기본 접힘(토글 + 1
   const headAt = rm.indexOf('data-testid="map-meta-head"');
   ok(headAt > 0, 'map-meta-head 가 없다');
   const head = rm.slice(headAt - 200, headAt + 1600);
-  ok(/지도 안내 · 데이터 출처/.test(head) && /안내 접기/.test(head), "토글 라벨('지도 안내 · 데이터 출처' ↔ '안내 접기')이 없다");
+  ok(/지도 안내 · 출처\(/.test(head) && /안내 접기/.test(head), "토글 라벨('지도 안내 · 출처(OSM)' ↔ '안내 접기')이 없다");
   ok(/aria-expanded=\{metaOpen\}/.test(head) && /aria-controls="map-meta-body"/.test(head), '토글 aria-expanded/controls 가 없다');
   ok(/data-testid="map-note-more"/.test(head) && /aria-expanded=\{noteDetail\}/.test(head), "'자세히' 토글이 헤더 행에 없다");
   ok(/flex items-center justify-between gap-1/.test(rm.slice(headAt - 120, headAt)), '헤더가 토글·자세히 한 행(flex)이 아니다');
@@ -76,7 +76,7 @@ check('② 지도 카드 하단 메타 아코디언 — 기본 접힘(토글 + 1
   ok(/\{noteDetail && \(/.test(rm) && !/!badgeDetail && noteDetail/.test(rm) && /data-testid="map-note-detail"/.test(rm), "'자세히' 내용(map-note-detail) 계약이 깨졌다");
   ok(!/\{!badgeDetail && \(\s*<p className="mt-0\.5 text-\[11\.5px\]/.test(rm), '한계 줄이 배지 근거 상태에 종속돼 있다');
   ok(/직선거리와 도보 시속 4km로 어림한 값이라 실제와 다를 수 있어요/.test(rm), "'자세히' 안 4km 기준 문구가 사라졌다");
-  return "기본 접힘 토글 '지도 안내 · 데이터 출처' + 한계 줄 11px · 펼치면 배지 4개 + 기본 줄 · '자세히' 유지";
+  return "기본 접힘 토글 '지도 안내 · 출처(OSM)' + 한계 줄 11px · 펼치면 배지 4개 + 기본 줄 · '자세히' 유지";
 });
 
 /* ③ */
@@ -141,7 +141,7 @@ check("⑤ 홈 일정 카드 정보 계층 — 히어로 '다가오는 일정 >'
   ok(/data-testid="plan-example-badge"/.test(bottom) && /아래|ml-auto/.test(bottom) && /text-\[9\.5px\] font-bold text-ink-faint/.test(bottom), '예시 배지가 아래 메타 줄에 조용히 붙지 않았다');
   /* 카드(목록)도 상단 배지 줄은 D-day·종류만, 예시 배지는 아래 메타 줄 끝 */
   const cardAt = hs.indexOf('data-testid={ended ? \'plan-card-ended\' : \'plan-card\'}');
-  /* v23.76 ④ — 카드 상단 줄의 0 상태 힌트 블록만큼 길어져 슬라이스를 넓힌다. */
+  /* v23.77 ④ — 카드 상단 줄의 0 상태 힌트 블록만큼 길어져 슬라이스를 넓힌다. */
   const card = hs.slice(cardAt, cardAt + 6200);
   const cardTop = card.slice(0, card.indexOf('<h3'));
   ok(!/plan-example-badge/.test(cardTop), '목록 카드 상단 배지 줄에 예시 배지가 남았다');

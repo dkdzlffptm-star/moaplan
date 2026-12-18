@@ -262,7 +262,7 @@ try {
     );
     record(
       '⑤ 지도 메타 가독성 — 토글 11.5px · 자세히 11.5px · 기본 접힘(기본 줄·배지 숨김) · 닫힌 map-note h ≤ 120',
-      Boolean(map.toggle && map.more) && (map.toggle?.fs ?? 0) === 11.5 && (map.more?.fs ?? 0) === 11.5 && (map.toggle?.h ?? 99) <= 30 && (map.toggle?.text ?? '') === '지도 안내 · 데이터 출처' && (map.note?.h ?? 999) <= 120 && map.scrollW <= 390,
+      Boolean(map.toggle && map.more) && (map.toggle?.fs ?? 0) === 11.5 && (map.more?.fs ?? 0) === 11.5 && (map.toggle?.h ?? 99) <= 30 && (map.toggle?.text ?? '') === '지도 안내 · 출처(OSM)' && (map.note?.h ?? 999) <= 120 && map.scrollW <= 390,
       `토글 ${map.toggle?.text} h=${map.toggle?.h} fs=${map.toggle?.fs} · 자세히 fs=${map.more?.fs} · map-note h=${map.note?.h}`,
     );
     await shotKeep(p2, '03-map-compact');

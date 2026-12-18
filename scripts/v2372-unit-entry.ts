@@ -42,8 +42,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.76', BUILD_TAG);
-  ok(pkg.version === '0.8.76', pkg.version);
+  ok(BUILD_TAG === 'v23.77', BUILD_TAG);
+  ok(pkg.version === '0.8.77', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -86,7 +86,9 @@ check('③ 지도 조작 버튼 — 지도 밖 상단 바(map-controls-bar)로 �
   const lockAt = bar.indexOf('data-testid="map-drag-toggle"');
   ok(hintAt > 0 && labelAt > hintAt && immAt > labelAt && lockAt > immAt, '상단 바 안 요소 순서(힌트/라벨 → 크게 → 잠금)가 아니다');
   ok(/gap-2/.test(rm.slice(barAt - 300, barAt)), '상단 바 버튼 간격(gap-2 = 8px)이 없다');
-  ok(/immersiveHint && !immersive \?/.test(bar.slice(hintAt - 400, labelAt + 400)), '힌트/라벨이 either-or 삼항이 아니다');
+  ok(/immersiveHint && !immersive/.test(bar.slice(hintAt - 800, labelAt + 400)) && /\? \(/.test(bar.slice(hintAt - 800, hintAt)), '힌트/라벨이 either-or 삼항이 아니다');
+  /* v23.77 ① — 제공자 탭 줄과 한 줄로 합쳤다: 탭이 함께 있는 줄에서는 1회 힌트 칩을 내리고 라벨만 둔다(폭 예산). */
+  ok(/data-testid="map-switch-row"/.test(bar) && /!\(canSwitchMap && !overseas\)/.test(bar.slice(hintAt - 800, hintAt)), '제공자 탭 통합(한 줄) 또는 힌트 억제 조건이 없다');
   ok((rm.match(/data-testid="map-immersive-label"/g) ?? []).length === 1, '상시 라벨이 1개가 아니다');
   /* 크게 보기: 32×32 · after ±7px(46px 명목, 실측 ≥44) */
   const immBtn = bar.slice(bar.lastIndexOf('<button', immAt), bar.indexOf('</button>', immAt));

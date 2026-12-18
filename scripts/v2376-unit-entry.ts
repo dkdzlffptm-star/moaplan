@@ -1,12 +1,12 @@
 /**
- * v23.76 단위 검증 — v23.75 3자 외부 평가의 지적을 무료 범위에서 처리
- *   ① 버전·서비스워커 일치(package.json · version.ts · sw.js = 0.8.76 / v23.76)
+ * v23.77 단위 검증 — v23.75 3자 외부 평가의 지적을 무료 범위에서 처리
+ *   ① 버전·서비스워커 일치(package.json · version.ts · sw.js = 0.8.77 / v23.77)
  *   ② 게스트 시트 단계 대비 — 단계 칩(1 노랑·2 브랜드·3 회색) · 지금 할 일 한 줄(next-step) ·
  *      버튼 순서 1 백업 → 2 로그인(자동 이관 약속 0 · 시트 높이/스크롤 계약 유지)
  *   ③ 남은 11px → 11.5px 통일 — 지도 메타 '자세히' · 장소 누락 안내 · 빈 일정 흐름 줄 · 홈 0 상태 힌트
  *   ④ 홈 협업 상시 인지 — 카드 0 상태는 상단 줄 흐린 힌트(밀림 방지) · 히어로는 가운데 줄 흐린 상태
  *   ⑤ 정산→리포트 연결 — 견본 진입 바로 아래 '팀 패스 무료 체험(30일) → 내 일정 정산 리포트 PDF·CSV'
- *   ⑥ 무료 원칙·보류 항목 불변 · v23.76 검사 3종 등록
+ *   ⑥ 무료 원칙·보류 항목 불변 · v23.77 검사 3종 등록
  *
  *   npm run verify:v2376:unit
  */
@@ -40,8 +40,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.76', BUILD_TAG);
-  ok(pkg.version === '0.8.76', pkg.version);
+  ok(BUILD_TAG === 'v23.77', BUILD_TAG);
+  ok(pkg.version === '0.8.77', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -68,7 +68,7 @@ check('② 게스트 시트 단계 대비 — 단계 칩(활성=색) · 지금 �
   const googleAt = g.indexOf('data-testid="guest-sheet-link-google"');
   ok(backupAt > 0 && noteAt > backupAt && googleAt > noteAt && googleAt - noteAt < 1400, '버튼 순서가 1 백업 → 2 로그인이 아니다');
   const backupBtn = g.slice(g.lastIndexOf('<button', backupAt), g.indexOf('</button>', backupAt));
-  ok(/className="btn-primary"/.test(backupBtn) && />\s*1\s*</.test(backupBtn), '백업 버튼이 1단계 브랜드 버튼이 아니다');
+  ok(/className="btn-primary disabled:opacity-70"/.test(backupBtn) && />\s*1\s*</.test(backupBtn), '백업 버튼이 1단계 브랜드 버튼이 아니다');
   const googleBtn = g.slice(g.lastIndexOf('<button', googleAt), g.indexOf('</button>', googleAt));
   ok(/bg-white/.test(googleBtn) && /ring-1 ring-\[#E5E8EB\]/.test(googleBtn) && />\s*2\s*</.test(googleBtn), 'Google 버튼이 2단계 보조 버튼이 아니다');
   ok(!/guest-sheet-kakao/.test(g), '하단 카카오 상자가 남았다');
@@ -89,7 +89,8 @@ check('③ 남은 11px → 11.5px 통일 — 지도 자세히 · 장소 누락 �
   ok(/text-\[11\.5px\] font-bold text-ink-mute" data-testid="empty-flow"/.test(tl), 'empty-flow 가 11.5px 가 아니다');
   ok(/장소 추가/.test(tl) && /지도 핀/.test(tl) && /N빵 정산/.test(tl), '흐름 세 단계 문구가 사라졌다');
   const hs = code('src/components/HomeScreen.tsx');
-  ok(/gap-y-0\.5 text-\[11\.5px\] font-medium text-ink-faint/.test(hs), '홈 0 상태 힌트가 11.5px 가 아니다');
+  /* v23.77 ④ — 0 상태 힌트 대비를 ink-faint → ink-mute 로 올렸다(접근성). */
+  ok(/gap-y-0\.5 text-\[11\.5px\] font-medium text-ink-mute/.test(hs), '홈 0 상태 힌트가 11.5px ink-mute 가 아니다');
   /* 지도 메타 안내·빈 일정 흐름에 11px 이하가 남지 않았는지 */
   ok(!/text-\[11px\][^"`]*data-testid="map-note-more"/.test(rm), "'자세히'에 11px 이 남았다");
   ok(!/text-\[11px\][^"`]*data-testid="empty-flow"/.test(tl), 'empty-flow 에 11px 이 남았다');
@@ -114,8 +115,8 @@ check("④ 홈 협업 상시 인지 — 카드 0 상태는 상단 줄 흐린 힌
   const metaBlock = hs.slice(metaAt - 500, metaAt + 500);
   ok(!/plan-card-poll-zero/.test(metaBlock), '0 상태 힌트가 메타 줄에 섞였다(390px 밀림)');
   /* 히어로: 0 이어도 자리 유지(가운데 줄), 흐린 색 */
-  ok(/heroOpenPolls > 0 \? 'text-brand-700' : 'text-ink-faint'/.test(hs), '히어로 투표 0 흐림이 없다');
-  ok(/heroGuests > 0 \? 'text-ink-soft' : 'text-ink-faint'/.test(hs), '히어로 일행 0 흐림이 없다');
+  ok(/heroOpenPolls > 0 \? 'text-brand-700' : 'text-ink-mute'/.test(hs), '히어로 투표 0 흐림이 없다');
+  ok(/heroGuests > 0 \? 'text-ink-soft' : 'text-ink-mute'/.test(hs), '히어로 일행 0 흐림이 없다');
   ok(/heroOpenPolls > 0 \? tr\(`투표 \$\{heroOpenPolls\}`, `Vote \$\{heroOpenPolls\}`\) : tr\('투표 0', 'Vote 0'\)/.test(hs), '히어로 0 문구가 투표 0 이 아니다');
   ok(/data-state=\{heroOpenPolls > 0 \? 'active' : 'zero'\}/.test(hs) && /data-state=\{heroGuests > 0 \? 'active' : 'zero'\}/.test(hs), '히어로 0 상태 표시가 없다');
   return "카드: 상단 줄 ml-auto 흐린 힌트('투표 0'·'일행 0') + 메타 줄 활성 배지 유지 · 히어로: 0 도 흐린 상태";
@@ -140,7 +141,7 @@ check('⑤ 정산→리포트 연결 — 견본 진입 바로 아래 팀 패스 
 });
 
 /* ⑥ */
-check('⑥ 무료 원칙·보류 항목 불변 · v23.76 검사 3종 등록', () => {
+check('⑥ 무료 원칙·보류 항목 불변 · v23.77 검사 3종 등록', () => {
   const files = [
     'src/components/GuestSaveSheet.tsx',
     'src/components/HomeScreen.tsx',
@@ -161,5 +162,5 @@ check('⑥ 무료 원칙·보류 항목 불변 · v23.76 검사 3종 등록', ()
 });
 
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.76 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.77 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

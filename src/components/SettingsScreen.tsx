@@ -36,14 +36,14 @@ import { GuestSaveSheet } from './GuestSaveSheet';
 import { useToast } from './ui/Toast';
 import { db, dataMode, modeLabel } from '../services/db';
 import { getProInfo, setPro, usePro } from '../lib/pro';
-import { validateBackupFile, type BackupData, type BackupBoardBundle, type BackupPlanBundle } from '../lib/backup';
-import { restoreBackupData, sortItemsForBackup } from '../lib/backupRestore';
-import { APP_VERSION, APP_VERSION_LABEL } from '../lib/version';
+import { validateBackupFile, type BackupData } from '../lib/backup';
+import { restoreBackupData } from '../lib/backupRestore';
+import { exportBackupFile } from '../lib/backupExport';
+import { APP_VERSION_LABEL } from '../lib/version';
 /* v23.59 ③ — 백업을 마친 때를 기기에 남긴다(홈 게스트 한 줄·저장 시트가 '마지막 백업'을 사실대로 말한다). */
 import {
   BACKUP_RECOMMEND_AT,
   clearRestoreComplete,
-  markBackupSaved,
   markRestoreComplete,
   readBackupCount,
   readRestoreComplete,
@@ -51,7 +51,7 @@ import {
 } from '../lib/backupMemory';
 import { clearOfflinePacksForUser } from '../lib/offlinePack';
 import { clearGuestImportHint } from '../lib/guestImport';
-import { formatShort, localISODate, todayISO } from '../lib/date';
+import { formatShort, localISODate } from '../lib/date';
 import { getThemeMode, setThemeMode, type ThemeMode } from '../lib/theme';
 import { copyText } from '../lib/format';
 import { canPromptInstall, isStandalone, platform, promptInstall, subscribeInstall } from '../lib/pwa';
@@ -237,60 +237,8 @@ export function SettingsScreen({
     if (backupBusy) return;
     setBackupBusy('export');
     try {
-      const items: Record<string, string> = {};
-      for (let i = 0; i < localStorage.length; i += 1) {
-        const key = localStorage.key(i);
-        if (key && key.startsWith('moaplan.')) items[key] = localStorage.getItem(key) ?? '';
-      }
-
-      // 내가 주최자인 일정만 담는다 — 함께 쓰는 남의 일정을 내 계정 사본으로 만들지 않는다.
-      const plans = (await db.listPlans()).filter((plan) => !plan.is_preview);
-      const owned = plans.filter((plan) => plan.owner_id === user.id);
-      const planBundles: BackupPlanBundle[] = [];
-      for (const plan of owned) {
-        const [planItems, members, expenses] = await Promise.all([
-          db.listItems(plan.id),
-          db.listMembers(plan.id).catch(() => []),
-          db.listExpenses(plan.id).catch(() => []),
-        ]);
-        planBundles.push({ plan, items: sortItemsForBackup(planItems), members, expenses });
-      }
-
-      const boards = await db.listBoards().catch(() => []);
-      const boardBundles: BackupBoardBundle[] = [];
-      for (const board of boards.filter((row) => row.owner_id === user.id)) {
-        const stashItems = await db.listStashes(board.id).catch(() => []);
-        boardBundles.push({ board, items: stashItems });
-      }
-      const savedPlaces = await db.listSavedPlaces().catch(() => []);
-
-      const data: BackupData = {
-        plans: planBundles,
-        boards: boardBundles,
-        saved_places: savedPlaces,
-        shared_plans_skipped: plans.length - owned.length,
-      };
-      const payload = {
-        app: 'moaplan',
-        // 화면에 보이는 앱 버전과 같은 값 — 예전엔 '0.8.9' 로 굳어 있었다.
-        version: APP_VERSION,
-        exported_at: new Date().toISOString(),
-        mode: dataMode,
-        user: { id: user.id, name: user.name, handle: user.handle ?? '' },
-        items,
-        data,
-      };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = `moaplan-backup-${todayISO()}.json`;
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      URL.revokeObjectURL(url);
-      const itemCount = planBundles.reduce((sum, bundle) => sum + bundle.items.length, 0);
-      markBackupSaved();
+      /* v23.77 ③ — 파일을 만드는 일은 lib/backupExport 한 곳이 한다(게스트 저장 시트의 1단계 버튼과 같은 함수). */
+      const result = await exportBackupFile(user);
       /* v23.64 ⑤ — 세 번째 백업을 받은 게스트에게만 '계정으로 옮겨 두기'를 토스트 한 줄로 권한다. */
       const backupCount = readBackupCount();
       const thirdBackupNote =
@@ -302,8 +250,8 @@ export function SettingsScreen({
           : '';
       toast.show(
         tr(
-          `일정 ${planBundles.length}개 · 장소 ${itemCount}곳 · 보관함 ${boardBundles.length}개를 백업했어요.`,
-          `Backed up ${planBundles.length} plans, ${itemCount} places and ${boardBundles.length} boards.`,
+          `일정 ${result.plans}개 · 장소 ${result.items}곳 · 보관함 ${result.boards}개를 백업했어요.`,
+          `Backed up ${result.plans} plans, ${result.items} places and ${result.boards} boards.`,
         ) + thirdBackupNote,
         'success',
       );
@@ -1009,7 +957,7 @@ export function SettingsScreen({
 
       <BottomNav active="me" />
       {/* v23.50 ③ — 홈 칩·공유 시트와 **같은 시트**를 마이에서도 연다(문구를 새로 만들지 않는다). */}
-      <GuestSaveSheet open={saveInfoOpen} onClose={() => setSaveInfoOpen(false)} />
+      <GuestSaveSheet open={saveInfoOpen} onClose={() => setSaveInfoOpen(false)} user={user} />
       <LegalModal open={legal !== null} docId={legal ?? 'privacy'} onClose={() => setLegal(null)} />
       <ProModal open={proOpen} onClose={() => setProOpen(false)} />
 

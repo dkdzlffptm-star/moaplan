@@ -270,7 +270,8 @@ try {
   const geom = await p.evaluate(() => {
     const lock = document.querySelector('[data-testid="map-drag-toggle"]')?.getBoundingClientRect();
     const imm = document.querySelector('[data-testid="map-immersive"]')?.getBoundingClientRect();
-    const hint = document.querySelector('[data-testid="map-immersive-hint"]');
+    /* v23.77 ① 계약 갱신 — 제공자 탭과 한 줄이 되며 탭이 있는 화면에서는 1회 힌트 칩 대신 짧은 라벨('크게')을 둔다(either-or). */
+    const hint = document.querySelector('[data-testid="map-immersive-hint"]') ?? document.querySelector('[data-testid="map-immersive-label"]');
     const hr = hint?.getBoundingClientRect();
     return {
       /* v23.72 ② 계약 갱신 — 두 버튼이 지도 밖 상단 바에서 **한 줄**로 나란히(오른쪽 정렬: 크게 → 잠금). 간격은 가로 8px. */
@@ -286,8 +287,8 @@ try {
     (geom.gap ?? 0) >= 8,    `간격 ${geom.gap}px · 잠금 ${geom.lockH}px · 크게 보기 ${geom.imm?.w}×${geom.imm?.h}`,
   );
   record(
-    "④ 처음 한 번은 '지도 크게 보기' 라벨 힌트가 버튼 왼쪽에 붙는다(지도 가림 없음)",
-    Boolean(geom.hint) && /지도 크게 보기/.test(geom.hint?.text ?? '') && (geom.hint?.h ?? 99) <= 28 && (geom.hint?.right ?? 999) <= (geom.immLeft ?? 0) - 4,
+    "④ 처음 한 번은 '지도 크게 보기' 힌트/라벨('크게')이 버튼 왼쪽에 붙는다(지도 가림 없음)",
+    Boolean(geom.hint) && (/지도 크게 보기/.test(geom.hint?.text ?? '') || geom.hint?.text === '크게') && (geom.hint?.h ?? 99) <= 28 && (geom.hint?.right ?? 999) <= (geom.immLeft ?? 0) - 4,
     geom.hint ? `"${geom.hint.text}" ${geom.hint.w}×${geom.hint.h} · 오른쪽 ${geom.hint.right} ≤ 버튼 왼쪽 ${geom.immLeft}` : '힌트 없음',
   );
   await p.getByTestId('map-note').scrollIntoViewIfNeeded().catch(() => undefined);
@@ -297,13 +298,18 @@ try {
     await p.getByTestId('map-immersive-hint').click().catch(() => undefined);
     await p.waitForTimeout(1200);
   }
+  /* 탭 줄에서는 힌트 칩 대신 라벨뿐이라 — 크게 보기 버튼을 직접 눌러 같은 상태(1회 안내 종료)를 만든다. */
+  if (!(await p.getByTestId('map-immersive').getAttribute('aria-pressed').catch(() => ''))?.includes('true')) {
+    await p.getByTestId('map-immersive').click().catch(() => undefined);
+    await p.waitForTimeout(1000);
+  }
   const hintAfter = await p.evaluate(() => ({
     hint: Boolean(document.querySelector('[data-testid="map-immersive-hint"]')),
     pressed: document.querySelector('[data-testid="map-immersive"]')?.getAttribute('aria-pressed'),
     stored: localStorage.getItem('moaplan.mapImmersiveHint.v1'),
   }));
   record(
-    '④ 힌트를 누르면 크게 보기가 켜지고 힌트는 사라져 기기에 남는다(다시 안 뜸)',
+    '④ 크게 보기를 켜면 힌트는 사라져 기기에 남는다(다시 안 뜸)',
     !hintAfter.hint && hintAfter.pressed === 'true' && hintAfter.stored === 'done',
     `힌트=${hintAfter.hint} · pressed=${hintAfter.pressed} · 저장=${hintAfter.stored}`,
   );

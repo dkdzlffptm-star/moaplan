@@ -182,7 +182,7 @@ try {
     });
     record(
       `② ${w}px — 접힘 상태는 메타 토글 한 줄 + 한계 줄(배지·기본 줄은 접힘)`,
-      Boolean(closed.toggle) && /지도 안내 · 데이터 출처/.test(closed.toggle) && closed.badges === false && closed.limit === true,
+      Boolean(closed.toggle) && /지도 안내 · 출처\(/.test(closed.toggle) && closed.badges === false && closed.limit === true,
       `toggle="${closed.toggle}" · badges=${closed.badges} · limit=${closed.limit}`,
     );
     await p.getByTestId('map-meta-toggle').evaluate((el) => el.click()).catch(() => undefined);
@@ -233,7 +233,7 @@ try {
     });
     record(
       `② ${w}px — '안내 접기'로 돌아오면 다시 토글 한 줄(배지 접힘)`,
-      Boolean(recollapsed.toggle) && /지도 안내 · 데이터 출처/.test(recollapsed.toggle) && recollapsed.badges === false,
+      Boolean(recollapsed.toggle) && /지도 안내 · 출처\(/.test(recollapsed.toggle) && recollapsed.badges === false,
       `toggle="${recollapsed.toggle}" · badges=${recollapsed.badges}`,
     );
   }

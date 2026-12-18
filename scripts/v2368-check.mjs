@@ -138,10 +138,11 @@ try {
       : null;
     return { hint: box(hint), label: box(label), btn: b, overlays };
   });
+  /* v23.77 ① 계약 갱신 — 제공자 탭과 한 줄이 되면서, 탭이 있는 화면에서는 1회 힌트 칩 대신 짧은 라벨('크게')만 둔다(either-or). */
   record(
-    "① 지도 위 — 처음엔 '지도 크게 보기' 힌트 칩 하나(라벨 없음)",
-    Boolean(beforeUse.hint) && !beforeUse.label && /크게 보기/.test(beforeUse.hint?.text ?? ''),
-    beforeUse.hint ? `"${beforeUse.hint.text}" ${beforeUse.hint.w}×${beforeUse.hint.h} · 라벨=${beforeUse.label ? '있음' : '없음'}` : '힌트 없음',
+    "① 지도 상단 바 — 처음엔 '지도 크게 보기' 힌트 칩 하나(탭 있는 줄에선 라벨 '크게') — either-or",
+    (Boolean(beforeUse.hint) && !beforeUse.label && /크게 보기/.test(beforeUse.hint?.text ?? '')) || (!beforeUse.hint && beforeUse.label?.text === '크게'),
+    beforeUse.hint ? `"${beforeUse.hint.text}" ${beforeUse.hint.w}×${beforeUse.hint.h} · 라벨=${beforeUse.label ? '있음' : '없음'}` : beforeUse.label ? `힌트 없음(탭 줄) · 라벨 "${beforeUse.label.text}"` : '힌트·라벨 없음',
   );
   record(
     '① 지도 위에 뜬 오버레이 요소 수 ≤ 4 (자동 안내·조작·크게·힌트)',
@@ -149,7 +150,8 @@ try {
     `overlay=${beforeUse.overlays}`,
   );
   await shot(p, '01-map-immersive-hint');
-  await p.getByTestId('map-immersive-hint').click().catch(() => undefined);
+  if (beforeUse.hint) await p.getByTestId('map-immersive-hint').click().catch(() => undefined);
+  else await p.getByTestId('map-immersive').click().catch(() => undefined);
   await p.waitForTimeout(900);
   const afterUse = await p.evaluate(() => {
     const label = document.querySelector('[data-testid="map-immersive-label"]');
@@ -173,7 +175,7 @@ try {
   });
   record(
     '① 크게 본 뒤 — 같은 자리에 라벨(아이콘 왼쪽·같은 높이·겹침 0)로 바뀐다',
-    Boolean(afterUse.label) && !afterUse.hint && (afterUse.label?.right ?? 999) <= (afterUse.btnLeft ?? 0) - 1 && (afterUse.label?.centerGap ?? 99) <= 8 && afterUse.label?.pe === 'none',
+    Boolean(afterUse.label) && !afterUse.hint && /원래|크게/.test(afterUse.label?.text ?? '') && (afterUse.label?.right ?? 999) <= (afterUse.btnLeft ?? 0) - 1 && (afterUse.label?.centerGap ?? 99) <= 8 && afterUse.label?.pe === 'none',
     afterUse.label ? `"${afterUse.label.text}" 우끝 ${afterUse.label.right} ≤ 버튼 왼끝 ${afterUse.btnLeft} · 높이차 ${afterUse.label.centerGap} · 힌트=${afterUse.hint}` : '라벨 없음',
   );
   await shot(p, '01b-map-immersive-label');
