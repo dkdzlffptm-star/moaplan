@@ -142,6 +142,15 @@ try {
     }
   });
   await p.waitForTimeout(600);
+  /* v23.70 보정 — 게스트 홈의 샘플 일정이 다 불려 오기 전에 찍으면 '일정을 불러오는 중…'이 남는다
+     (v23.70 이미지 평가 Gemini 가 지적). 목록이 뜰 때까지 기다린 뒤 촬영한다. */
+  await waitHome(p);
+  for (let i = 0; i < 15; i += 1) {
+    const busy = await p.evaluate(() => /일정을 불러오는 중/.test(document.body.innerText ?? ''));
+    if (!busy) break;
+    await p.waitForTimeout(600);
+  }
+  await p.waitForTimeout(800);
   await p.evaluate(() => window.scrollTo(0, 0));
   await shot(p, '00-home');
 
