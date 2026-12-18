@@ -56,7 +56,8 @@ check('② 지도 — 폴백 고지가 지도 위를 떠나 안내문 첫 줄로
   ok(noteAt > 0 && at > noteAt, '폴백 고지가 아직 지도 위(안내문 앞)에 있다');
   const block = map.slice(at - 700, at + 900);
   ok(!/absolute/.test(block), '폴백 고지에 absolute 가 남아 지도 위를 덮는다');
-  ok(/bg-white\b/.test(block), '폴백 고지 배경이 사라졌다');
+  /* v23.68 ③ 계약 갱신 — 고지가 '폴백 카드'(테두리·bg-[#F7FAFF]) 안 첫 줄로 들어가 배경은 카드가 맡는다. */
+  ok(/bg-white\b/.test(block) || /map-fallback-block|bg-\[#F7FAFF\]/.test(block), '폴백 고지 배경이 사라졌다');
   ok(/role="status"/.test(block), '폴백 고지 role=status 회귀');
   ok(/data-testid="map-route-fallback-why"/.test(block), '폴백 이유(sr-only) 회귀');
   /* 지도 위에 남는 오버레이: 해외 자동 안내 + 오른쪽 조작 기둥뿐. */

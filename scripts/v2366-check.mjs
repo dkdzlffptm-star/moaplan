@@ -154,6 +154,8 @@ try {
         inside,
         overlays,
         noticeAlpha: alpha('[data-testid="map-route-fallback-notice"]'),
+        /* v23.68 ③ 계약 갱신 — 고지는 '폴백 카드'(bg-[#F7FAFF]) 안 첫 줄이라 배경은 카드가 칠한다. */
+        cardAlpha: alpha('[data-testid="map-fallback-block"]'),
         active: scope?.querySelector('[data-map-active]')?.getAttribute('data-map-active') ?? scope?.getAttribute('data-map-active') ?? null,
         scrollW: document.documentElement.scrollWidth,
       };
@@ -175,8 +177,8 @@ try {
     );
     record(
       `① ${w}px — 안내 배경이 실제로 칠해진다(투명도 ≥ 0.99)`,
-      geo.active === 'basic' ? (geo.noticeAlpha ?? 0) >= 0.99 : true,
-      `alpha=${geo.noticeAlpha}`,
+      geo.active === 'basic' ? Math.max(geo.noticeAlpha ?? 0, geo.cardAlpha ?? 0) >= 0.99 : true,
+      `고지 alpha=${geo.noticeAlpha} · 카드 alpha=${geo.cardAlpha}`,
     );
     if (w === 390) {
       await p.getByTestId('map-note').scrollIntoViewIfNeeded().catch(() => undefined);

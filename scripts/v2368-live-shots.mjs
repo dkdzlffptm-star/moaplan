@@ -52,6 +52,26 @@ const shot = async (p, name) => {
   shots.push(name);
 };
 
+
+/** 샘플 일정이 늦게 붙는 경우가 있어, 목록이 뜰 때까지 기다린다(없으면 '샘플 일정 둘러보기' 보기). */
+const waitHome = async (p) => {
+  for (let i = 0; i < 12; i += 1) {
+    const cards = await p.getByRole('button', { name: /성수동|오사카|제주/ }).count();
+    if (cards > 0) return true;
+    await p.waitForTimeout(700);
+  }
+  const sample = p.getByRole('button', { name: /^보기$/ }).first();
+  if (await sample.count()) {
+    await sample.click().catch(() => undefined);
+    await p.waitForTimeout(2500);
+    await p.goto(`${BASE}/#/`, { waitUntil: 'networkidle' }).catch(() => undefined);
+    await p.waitForTimeout(1500);
+    const again = await p.getByRole('button', { name: /성수동|오사카|제주/ }).count();
+    return again > 0;
+  }
+  return false;
+};
+
 const browser = await chromium.launch({ args: ['--no-sandbox', '--disable-dev-shm-usage'] });
 let token = null;
 let cleanup = 'skip';
@@ -111,11 +131,13 @@ try {
   /* ② 지도 폴백 카드 (성수동 예시 → 지도) */
   await p.goto(`${BASE}/#/`, { waitUntil: 'networkidle' }).catch(() => undefined);
   await p.waitForTimeout(1400);
+  const homeReady = await waitHome(p);
   const card = p.getByRole('button', { name: /성수동/ }).first();
   if (await card.count()) {
     await card.click().catch(() => undefined);
     await p.waitForTimeout(2600);
   }
+  rec('①b 홈 — 샘플 일정 목록이 떴다', homeReady, `cards=${homeReady ? '있음' : '없음'}`);
   const mapTab = p.getByTestId('plan-subtab-map');
   if (await mapTab.count()) {
     await mapTab.click().catch(() => undefined);
@@ -176,6 +198,7 @@ try {
   /* ④ 해외 장소 메모 힌트 (오사카) */
   await p.goto(`${BASE}/#/`, { waitUntil: 'networkidle' }).catch(() => undefined);
   await p.waitForTimeout(1400);
+  await waitHome(p);
   const osaka = p.getByRole('button', { name: /오사카/ }).first();
   if (await osaka.count()) {
     await osaka.click().catch(() => undefined);
