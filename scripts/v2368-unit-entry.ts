@@ -84,6 +84,9 @@ check("③ 폴백 카드 — 고지와 '구글맵 앱에서 이 동선 보기'�
   /* 링크 본체 — 어느 쪽(카드 안·해외 단독)에서도 같은 모양. */
   const linkAt = map.indexOf('data-testid="map-google-route"');
   ok(linkAt > 0, '동선 링크가 없다');
+  /* 2026-12-18 자체 발견 — 카드 안 버튼과 옛 v23.64 링크가 함께 남아 같은 링크가 두 번 보였다. */
+  const linkCount = (map.match(/data-testid="map-google-route"/g) ?? []).length;
+  ok(linkCount === 1, `동선 링크가 ${linkCount}개 — 중복 렌더`);
   const linkBlock = map.slice(linkAt - 400, linkAt + 900);
   ok(/bg-brand/.test(linkBlock) && /text-white/.test(linkBlock) && /font-extrabold/.test(linkBlock), '동선 링크가 브랜드 채움·굵은 글자가 아니다');
   ok(/min-h-\[36px\]/.test(linkBlock), '동선 링크 높이가 36px 이 아니다');

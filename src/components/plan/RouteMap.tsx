@@ -526,26 +526,10 @@ export function RouteMap({
               );
             })()}
             {/*
-             * v23.64 ③ — 폴백의 '구글맵 앱에서 이 동선 보기'를 **지도 바로 아래 첫 줄**로 올린다.
-             * v23.63 ⑤ 는 이 링크를 안내문 맨 끝에 두었는데, '근거 더 보기'를 펼쳐 배지 근거를 읽으면
-             * 링크가 그 아래로 밀려 화면에서 사라졌다(3자 지적: "폅백 링크가 펌치면 밀려 보임").
-             * 자리를 첫 줄로 옮겨 펼침 상태와 무관하게 같은 자리에 둔다(지도 하단 고정 줄).
+             * v23.68 ③ — v23.64 ③ 의 "첫 줄" 링크를 **폴백 카드 안 행동 버튼**으로 흡수하며 이 자리의
+             * 중복 링크를 걷어냈다(2026-12-18 자체 발견: 카드 안 버튼과 이 링크가 함께 그려져 같은 링크가
+             * 두 번 보였다). 자리 계약(배지 위 · 펌침과 무관)은 카드가 그대로 지킡다.
              */}
-            {activeMap === 'basic' && (overseas || storedChoice !== 'basic') && googleRoute && (
-              <a
-                href={googleRoute}
-                target="_blank"
-                rel="noreferrer"
-                data-testid="map-google-route"
-                className="mb-1.5 flex min-h-[32px] items-center justify-between gap-1 rounded-lg bg-[#EEF5FF] px-2 py-1 text-[10.5px] font-bold text-brand-700 active:bg-[#E3EEFF]"
-              >
-                <span className="inline-flex min-w-0 items-center gap-1">
-                  <CornerUpRight size={11} className="shrink-0" aria-hidden />
-                  <span className="truncate">{trText('구글맵 앱에서 이 동선 보기', 'Open this route in Google Maps')}</span>
-                </span>
-                <span className="shrink-0 text-[9px] font-semibold text-brand-700/70">{trText('무료 · 새 창', 'Free · new tab')}</span>
-              </a>
-            )}
             {/*
              * v23.51 ① — 기능별 별 '데모·추정·미지원' 배지.
              * v23.52 ① — 배지를 **누를 수 있게** 바꿔 근거를 화면에 꺼낸다.

@@ -194,6 +194,7 @@ try {
       notice: box(notice),
       link: box(link),
       linkText: link ? (link.innerText ?? '').replace(/\s+/g, ' ').trim() : null,
+      linkCount: document.querySelectorAll('[data-testid="map-google-route"]').length,
       mapActive: document.querySelector('[data-map-active]')?.getAttribute('data-map-active') ?? null,
       scrollW: document.documentElement.scrollWidth,
     };
@@ -203,6 +204,11 @@ try {
     '② 폴백 — 고지와 동선 링크가 한 테두리 카드 안(고지 위 · 링크 아래)',
     Boolean(card.block) && Boolean(card.notice) && Boolean(card.link) && (card.notice?.top ?? 0) < (card.link?.top ?? 0) && (card.notice?.top ?? 0) >= (card.block?.top ?? 0) - 1 && (card.link?.bottom ?? 0) <= (card.block?.bottom ?? 0) + 1,
     card.block ? `카드 ${card.block.h}px · 고지 ${card.notice?.h}px@${card.notice?.top} · 링크 ${card.link?.h}px@${card.link?.top}` : `카드 없음(map-active=${card.mapActive})`,
+  );
+  record(
+    '② 동선 링크는 화면에 하나만(중복 렌더 0)',
+    card.linkCount === 1,
+    `map-google-route ${card.linkCount}개`,
   );
   record(
     "② '구글맵 앱에서 이 동선 보기' — 36px·브랜드 채움·흰 글자·390 안",
