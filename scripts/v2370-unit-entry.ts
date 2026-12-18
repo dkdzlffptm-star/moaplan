@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.75', BUILD_TAG);
-  ok(pkg.version === '0.8.75', pkg.version);
+  ok(BUILD_TAG === 'v23.76', BUILD_TAG);
+  ok(pkg.version === '0.8.76', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -65,7 +65,8 @@ check("③ 백업·로그인·복원 상태 구분 — 게스트 시트·홈 상
   const g = code('src/components/GuestSaveSheet.tsx');
   const stepsAt = g.indexOf('data-testid="guest-sheet-steps"');
   ok(stepsAt > 0, 'guest-sheet-steps 가 없다');
-  const steps = g.slice(stepsAt - 120, stepsAt + 1200);
+  /* v23.76 ① — 단계 칩(data-step·data-active)이 붙어 블록이 길어졌다. */
+  const steps = g.slice(stepsAt - 120, stepsAt + 2600);
   for (const word of ['1 백업 저장 완료', '1 백업 저장 확인 전', '1 백업 저장 전', '2 로그인 전', '3 복원 남음']) {
     ok(steps.includes(word), `게스트 시트 3단계 상태 '${word}' 가 없다`);
   }

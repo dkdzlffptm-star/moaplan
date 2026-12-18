@@ -116,6 +116,22 @@ export function GuestSaveSheet({
     }
   };
 
+  /**
+   * v23.76 ① — 지금 해야 할 단계(1 백업 저장 → 2 로그인 → 3 복원)를 버튼 앞에서 한 줄로 강조한다.
+   * 자동 이관은 여전히 보류 — 단계의 순서만 분명히 말한다(백업 전/확인 전 = 1단계, 확인 완료 = 2단계).
+   */
+  const nextStep = dataMode === 'supabase' && backupConfirmed ? 2 : 1;
+  const nextStepText =
+    dataMode !== 'supabase'
+      ? lastBackupAt && backupConfirmed
+        ? tr('백업 파일 저장을 확인했어요 — 데모에서는 계정 연결이 꺼져 있어요', 'Backup confirmed — linking is off in this demo')
+        : tr("지금 할 일 — '백업 파일로 저장하러 가기'로 파일을 받아 두세요", 'Now: save a backup file first')
+      : !lastBackupAt
+        ? tr("지금 할 일 — '백업 파일로 저장하러 가기'로 파일을 받아 두세요", 'Now: save a backup file first')
+        : !backupConfirmed
+          ? tr("받은 파일을 확인했다면 '저장했어요'를 눌러 주세요", "Now: tap 'I saved it' once you've checked the file")
+          : tr('Google로 연결한 뒤 3단계 복원(마이 › 고급)을 해 주세요', 'Now: link Google, then restore in My › Advanced');
+
   /** 마이 › 고급(백업)을 펼친 상태로 연다 — 시트에서 '어디를 눌러야 하나'를 다시 찾지 않게. */
   const goBackup = () => {
     try {
@@ -203,11 +219,20 @@ export function GuestSaveSheet({
               <div className="mt-1.5" data-testid="guest-sheet-steps-wrap">
                 <span className="flex items-center gap-1" aria-hidden="true" data-testid="guest-sheet-steps-bar">
                   <span className={`h-1.5 flex-1 rounded-full ${lastBackupAt ? (backupConfirmed ? 'bg-[#2E9E6B]' : 'bg-[#E2B14A]') : 'bg-[#DDE8E1]'}`} />
-                  <span className="h-1.5 flex-1 rounded-full bg-[#DDE8E1]" />
+                  <span className={`h-1.5 flex-1 rounded-full ${backupConfirmed ? 'bg-brand/70' : 'bg-[#DDE8E1]'}`} />
                   <span className="h-1.5 flex-1 rounded-full bg-[#DDE8E1]" />
                 </span>
+                {/* v23.76 ① — 단계마다 칩을 입혀 지금 단계를 색으로 대비시킨다(백업 전/확인 전 = 노랑, 완료 = 초록, 로그인 차례 = 브랜드 채움). */}
                 <p className="mt-1 flex flex-wrap items-center gap-1 text-[10px] font-bold leading-4 text-[#0B6B4F]" data-testid="guest-sheet-steps">
-                  <span className={lastBackupAt ? (backupConfirmed ? 'text-[#0B6B4F]' : 'text-[#8A5A08]') : 'text-ink-mute'}>
+                  <span
+                    className={`rounded-full px-1.5 py-[1px] ${
+                      backupConfirmed
+                        ? 'bg-[#E8F7EF] text-[#0B6B4F] ring-1 ring-[#BFE3D2]'
+                        : 'bg-[#FFF3D6] text-[#7A5A12] ring-1 ring-[#E8D18D]'
+                    }`}
+                    data-step="1"
+                    data-active={backupConfirmed ? 'false' : 'true'}
+                  >
                     {lastBackupAt
                       ? backupConfirmed
                         ? tr('1 백업 저장 완료', '1 Backup saved')
@@ -215,9 +240,17 @@ export function GuestSaveSheet({
                       : tr('1 백업 저장 전', '1 Save backup')}
                   </span>
                   <span aria-hidden="true" className="text-ink-faint">→</span>
-                  <span className="text-ink-mute">{tr('2 로그인 전', '2 Sign-in pending')}</span>
+                  <span
+                    className={`rounded-full px-1.5 py-[1px] ${backupConfirmed ? 'bg-brand text-white' : 'text-ink-mute'}`}
+                    data-step="2"
+                    data-active={backupConfirmed ? 'true' : 'false'}
+                  >
+                    {tr('2 로그인 전', '2 Sign-in pending')}
+                  </span>
                   <span aria-hidden="true" className="text-ink-faint">→</span>
-                  <span className="text-ink-mute">{tr('3 복원 남음', '3 Restore pending')}</span>
+                  <span className="rounded-full px-1.5 py-[1px] text-ink-mute" data-step="3" data-active="false">
+                    {tr('3 복원 남음', '3 Restore pending')}
+                  </span>
                 </p>
               </div>
               {/*
@@ -313,8 +346,43 @@ export function GuestSaveSheet({
            * 같은 말을 두 번 하고 있어 걷어냈다(Claude·GPT: "3단계 표시가 복잡 / 단순화"). 이제 시트에는
            * 진행 막대 하나와 저장 위치·파일명·불러오기 경로 한 줄만 남는다. 자동 이관 약속은 없다.
            */}
+          {/*
+           * v23.76 ① — '백업 저장 → 로그인 → 복원' 순서를 버튼 앞에서 한 줄로 강조한다(3자 1순위: 순서가 헷갈린다).
+           * 단계 번호 원 + 지금 할 일 한 줄 — 자동 이관은 여전히 보류(직접 누르는 길만 안내).
+           */}
+          <p
+            className="flex items-center gap-1.5 rounded-xl bg-[#EEF5FF] px-2.5 py-1.5 text-[11.5px] font-bold leading-snug text-brand-700"
+            data-testid="guest-sheet-next-step"
+            data-step={nextStep}
+          >
+            <span
+              className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-brand text-[10px] font-black text-white"
+              aria-hidden="true"
+            >
+              {nextStep}
+            </span>
+            {nextStepText}
+          </p>
           {dataMode === 'supabase' ? (
             <>
+              {/*
+               * v23.76 ① — 1단계(백업 저장)를 먼저·브랜드 채움으로 올리고 2단계(로그인)는 그 아래로 내린다.
+               * 시트의 단계 순서와 버튼 순서를 같게 해 '로그인부터' 누르는 흐름을 줄인다(자동 이관 약속 없음).
+               */}
+              <button
+                type="button"
+                onClick={goBackup}
+                className="btn-primary"
+                data-testid="guest-sheet-backup"
+              >
+                <span
+                  className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-white/25 text-[10px] font-black text-white"
+                  aria-hidden="true"
+                >
+                  1
+                </span>
+                <CloudDownload size={15} /> {tr('백업 파일로 저장하러 가기', 'Go save a backup file')}
+              </button>
               {/*
                * v23.73 ③ — 로그인 버튼 **바로 위**에서 자동 이관이 아님을 한 번 더 짚는다(GPT·Claude 공통:
                * "로그인하면 현재 기기의 일정은 자동으로 옮겨지지 않아요"를 버튼 주변에 명시).
@@ -339,9 +407,15 @@ export function GuestSaveSheet({
                 type="button"
                 disabled={linking}
                 onClick={() => void linkGoogle()}
-                className="btn-primary disabled:opacity-60"
+                className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-white py-2.5 text-[13px] font-bold text-ink-soft ring-1 ring-[#E5E8EB] active:bg-[#F7F8FA] disabled:opacity-60"
                 data-testid="guest-sheet-link-google"
               >
+                <span
+                  className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-brand-50 text-[10px] font-black text-brand ring-1 ring-brand-200"
+                  aria-hidden="true"
+                >
+                  2
+                </span>
                 <Smartphone size={16} /> {linking ? tr('연결 중…', 'Linking…') : tr('Google로 연결하고 이어 쓰기', 'Link Google and keep it')}
               </button>
               {kakaoLoginAvailable && (
@@ -357,21 +431,23 @@ export function GuestSaveSheet({
               )}
             </>
           ) : (
-            <p className="rounded-xl bg-[#EEF5FF] px-3 py-2 text-[11px] font-semibold leading-relaxed text-brand-700" data-testid="guest-sheet-demo-note">
-              {tr(
-                '데모에서는 계정 연결이 꺼져 있어요 — 아래 백업 파일이 지금 쓸 수 있는 방법이에요.',
-                'Linking is off in this demo — the backup file below is the way to keep it.',
-              )}
-            </p>
+            <>
+              <p className="rounded-xl bg-[#EEF5FF] px-3 py-2 text-[11px] font-semibold leading-relaxed text-brand-700" data-testid="guest-sheet-demo-note">
+                {tr(
+                  '데모에서는 계정 연결이 꺼져 있어요 — 아래 백업 파일이 지금 쓸 수 있는 방법이에요.',
+                  'Linking is off in this demo — the backup file below is the way to keep it.',
+                )}
+              </p>
+              <button
+                type="button"
+                onClick={goBackup}
+                className="btn-primary"
+                data-testid="guest-sheet-backup"
+              >
+                <CloudDownload size={15} /> {tr('백업 파일로 저장하러 가기', 'Go save a backup file')}
+              </button>
+            </>
           )}
-          <button
-            type="button"
-            onClick={goBackup}
-            className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-white py-2.5 text-[13px] font-bold text-ink-soft ring-1 ring-[#E5E8EB] active:bg-[#F7F8FA]"
-            data-testid="guest-sheet-backup"
-          >
-            <CloudDownload size={15} /> {tr('백업 파일로 저장하러 가기', 'Go save a backup file')}
-          </button>
         </div>
       </div>
     </Modal>

@@ -4,8 +4,8 @@
  *   ② 빈 일정 보조 칩 5개 — 한 줄(메모·지도·코스 + 일행 초대·장소 투표) · 11.5px · 투명 배경 · 협업 2개 brand-700
  *   ③ 빈 일정 안내 가독성 — day-tab-empty-guide 11.5px ink-soft · empty-flow 11px · live-hint-empty/empty-guest-note 11.5px
  *   ④ 지도 폴백 카드 컴팩트 — 카드 h ≤ 60 · 고지 11.5px 한 줄(h ≤ 26) · 32px 파란 동선 버튼 · 한계 줄 11.5px ink-soft
- *   ⑤ 지도 메타 가독성 — 토글·기본 줄 11.5px · '자세히' 11px(펼친 본문 11.5px light)
- *   ⑥ 버전 0.8.75 (v23.75) · ⑦ pageerror 0
+ *   ⑤ 지도 메타 가독성 — 토글·기본 줄 11.5px · '자세히' 11.5px(펼친 본문 11.5px light)
+ *   ⑥ 버전 (package.json 기준) · ⑦ pageerror 0
  *
  *   npm run build:demo && npm run verify:v2375
  */
@@ -261,8 +261,8 @@ try {
       map.block ? `active=${map.active} · 카드 ${map.block.h}px · 고지 ${map.notice?.h}px fs=${map.notice?.fs} · 링크 ${map.link?.h}px ${map.link?.bg} · 한계 ${map.limit?.fs}px ${map.limit?.color} h=${map.limit?.h} · map-note ${map.note?.h}px` : `폴백 카드 없음(active=${map.active})`,
     );
     record(
-      '⑤ 지도 메타 가독성 — 토글 11.5px · 자세히 11px · 기본 접힘(기본 줄·배지 숨김) · 닫힌 map-note h ≤ 120',
-      Boolean(map.toggle && map.more) && (map.toggle?.fs ?? 0) === 11.5 && (map.more?.fs ?? 0) === 11 && (map.toggle?.h ?? 99) <= 30 && (map.toggle?.text ?? '') === '지도 안내 · 데이터 출처' && (map.note?.h ?? 999) <= 120 && map.scrollW <= 390,
+      '⑤ 지도 메타 가독성 — 토글 11.5px · 자세히 11.5px · 기본 접힘(기본 줄·배지 숨김) · 닫힌 map-note h ≤ 120',
+      Boolean(map.toggle && map.more) && (map.toggle?.fs ?? 0) === 11.5 && (map.more?.fs ?? 0) === 11.5 && (map.toggle?.h ?? 99) <= 30 && (map.toggle?.text ?? '') === '지도 안내 · 데이터 출처' && (map.note?.h ?? 999) <= 120 && map.scrollW <= 390,
       `토글 ${map.toggle?.text} h=${map.toggle?.h} fs=${map.toggle?.fs} · 자세히 fs=${map.more?.fs} · map-note h=${map.note?.h}`,
     );
     await shotKeep(p2, '03-map-compact');

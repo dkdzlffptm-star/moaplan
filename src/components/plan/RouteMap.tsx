@@ -560,7 +560,7 @@ export function RouteMap({
                 aria-controls="map-note-detail"
                 onClick={() => setNoteDetail((v) => !v)}
                 data-testid="map-note-more"
-                className="relative -my-1 flex min-h-[26px] shrink-0 items-center gap-0.5 rounded-full px-1.5 text-[11px] font-bold text-ink-soft after:absolute after:-bottom-[6px] after:-top-[6px] after:left-0 after:right-0 after:content-[''] active:bg-[#F2F4F6]"
+                className="relative -my-1 flex min-h-[26px] shrink-0 items-center gap-0.5 rounded-full px-1.5 text-[11.5px] font-bold text-ink-soft after:absolute after:-bottom-[6px] after:-top-[6px] after:left-0 after:right-0 after:content-[''] active:bg-[#F2F4F6]"
               >
                 <Info size={10} />
                 {noteDetail ? trText('접기', 'Less') : trText('자세히', 'More')}
@@ -712,7 +712,7 @@ export function RouteMap({
               </p>
             )}
             {missingCount > 0 && (
-              <p className="mt-1 text-[11px] leading-snug text-ink-mute">
+              <p className="mt-1 text-[11.5px] leading-snug text-ink-mute">
                 {trText('· 장소를 눌러 지도 위치를 지정하면 지도·거리에 함께 나와요', '· Tap a place and set its map pin to include it here')}
               </p>
             )}

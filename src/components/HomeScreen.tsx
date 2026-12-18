@@ -143,6 +143,33 @@ function PlanCard({
                 {t('home.sharedBadge')}
               </span>
             )}
+            {/*
+              v23.76 ④ — 일행·투표가 아직 0일 때도 흐린 보조 상태('투표 없음'·'일행 없음')로 협업 기능을 상시 인지시킨다.
+              메타 줄은 이미 항목 수·예시 배지로 가득 차 390px 에서 줄이 밀리므로(Gemini: 과밀 금지),
+              위쪽 D-day 줄의 남는 자리에 가볍게 오른쪽 정렬해 둔다(있을 때의 배지는 지금처럼 메타 줄에 강조).
+            */}
+            {(openPolls === 0 || guests === 0) && (
+              <span className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-x-1.5 gap-y-0.5 text-[11.5px] font-medium text-ink-faint">
+                {openPolls === 0 && (
+                  <span
+                    className="inline-flex shrink-0 items-center gap-0.5"
+                    data-testid="plan-card-poll-zero"
+                    title={tr('아직 장소 투표가 없어요 — 일정에서 장소 투표를 만들어 보세요', 'No place vote yet — create one in the plan')}
+                  >
+                    <Vote size={11} /> {tr('투표 없음', 'No votes')}
+                  </span>
+                )}
+                {guests === 0 && (
+                  <span
+                    className="inline-flex shrink-0 items-center gap-0.5"
+                    data-testid="plan-card-people-zero"
+                    title={tr('아직 초대한 일행이 없어요 — 일행 초대 버튼으로 함께 짜 보세요', 'No crew invited yet — invite people to plan together')}
+                  >
+                    <Users size={11} /> {tr('일행 없음', 'No crew')}
+                  </span>
+                )}
+              </span>
+            )}
           </div>
           <h3 className="mt-1.5 truncate text-[16px] font-bold tracking-tight text-ink">{plan.title}</h3>
           <p className="mt-0.5 truncate text-[12.5px] text-ink-mute">{formatRange(plan.start_date, plan.end_date)}</p>
@@ -1009,16 +1036,21 @@ export function HomeScreen({
             <span className="mt-3 mr-[100px] flex items-center gap-1.5 rounded-box bg-subtle px-3 py-2 text-[11.5px] font-semibold text-ink-soft">
               <MapPin size={12} className="shrink-0 text-brand" />
               <span className="truncate">{t('home.itemCount', { count: counts[hero.id] ?? 0 })}</span>
-              {heroOpenPolls > 0 && (
-                <span className="inline-flex shrink-0 items-center gap-0.5 text-brand-700" data-testid="hero-poll-badge">
-                  <Vote size={11} /> {tr(`투표 ${heroOpenPolls}`, `Vote ${heroOpenPolls}`)}
-                </span>
-              )}
-              {heroGuests > 0 && (
-                <span className="inline-flex shrink-0 items-center gap-0.5" data-testid="hero-people-badge">
-                  <Users size={11} /> {tr(`일행 ${heroGuests}`, `Crew ${heroGuests}`)}
-                </span>
-              )}
+              {/* v23.76 ④ — 히어로도 0일 때 흐린 보조 상태('투표 없음'·'일행 없음')로 협업 기능을 상시 인지(가운데 줄에 자리 여유). */}
+              <span
+                className={`inline-flex shrink-0 items-center gap-0.5 ${heroOpenPolls > 0 ? 'text-brand-700' : 'text-ink-faint'}`}
+                data-testid="hero-poll-badge"
+                data-state={heroOpenPolls > 0 ? 'active' : 'zero'}
+              >
+                <Vote size={11} /> {heroOpenPolls > 0 ? tr(`투표 ${heroOpenPolls}`, `Vote ${heroOpenPolls}`) : tr('투표 없음', 'No votes')}
+              </span>
+              <span
+                className={`inline-flex shrink-0 items-center gap-0.5 ${heroGuests > 0 ? 'text-ink-soft' : 'text-ink-faint'}`}
+                data-testid="hero-people-badge"
+                data-state={heroGuests > 0 ? 'active' : 'zero'}
+              >
+                <Users size={11} /> {heroGuests > 0 ? tr(`일행 ${heroGuests}`, `Crew ${heroGuests}`) : tr('일행 없음', 'No crew')}
+              </span>
               {isStarterPlan(hero) && (
                 <span className="ml-auto shrink-0 text-[9.5px] font-bold text-ink-faint" data-testid="plan-example-badge">
                   {t('home.exampleBadge')}

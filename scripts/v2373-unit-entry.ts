@@ -40,8 +40,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.75', BUILD_TAG);
-  ok(pkg.version === '0.8.75', pkg.version);
+  ok(BUILD_TAG === 'v23.76', BUILD_TAG);
+  ok(pkg.version === '0.8.76', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -141,7 +141,8 @@ check("⑤ 홈 일정 카드 정보 계층 — 히어로 '다가오는 일정 >'
   ok(/data-testid="plan-example-badge"/.test(bottom) && /아래|ml-auto/.test(bottom) && /text-\[9\.5px\] font-bold text-ink-faint/.test(bottom), '예시 배지가 아래 메타 줄에 조용히 붙지 않았다');
   /* 카드(목록)도 상단 배지 줄은 D-day·종류만, 예시 배지는 아래 메타 줄 끝 */
   const cardAt = hs.indexOf('data-testid={ended ? \'plan-card-ended\' : \'plan-card\'}');
-  const card = hs.slice(cardAt, cardAt + 3600);
+  /* v23.76 ④ — 카드 상단 줄의 0 상태 힌트 블록만큼 길어져 슬라이스를 넓힌다. */
+  const card = hs.slice(cardAt, cardAt + 6200);
   const cardTop = card.slice(0, card.indexOf('<h3'));
   ok(!/plan-example-badge/.test(cardTop), '목록 카드 상단 배지 줄에 예시 배지가 남았다');
   ok(/plan-example-badge/.test(card.slice(card.indexOf('<h3'))), '목록 카드 아래 메타 줄에 예시 배지가 없다');

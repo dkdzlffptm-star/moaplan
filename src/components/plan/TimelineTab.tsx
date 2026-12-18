@@ -838,7 +838,7 @@ export function TimelineTab({
            * 무엇을 하는 앱인지 순서가 안 보인다"). 버튼을 누르기 전에 '이 화면이 어디로 이어지는지'를
            * 10.5px 칩 세 개로만 말한다 — 높이 약 20px, 첫 버튼 위치는 그대로다.
            */}
-          <p className="mt-1.5 flex flex-wrap items-center justify-center gap-1 text-[11px] font-bold text-ink-mute" data-testid="empty-flow">
+          <p className="mt-1.5 flex flex-wrap items-center justify-center gap-1 text-[11.5px] font-bold text-ink-mute" data-testid="empty-flow">
             <span className="rounded-full bg-white px-1.5 py-0.5 ring-1 ring-[#E7EBF0]">{tr('장소 추가', 'Add a place')}</span>
             <span aria-hidden="true">→</span>
             <span className="rounded-full bg-white px-1.5 py-0.5 ring-1 ring-[#E7EBF0]">{tr('지도 핀', 'Pin on map')}</span>

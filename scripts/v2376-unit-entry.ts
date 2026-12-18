@@ -1,0 +1,165 @@
+/**
+ * v23.76 단위 검증 — v23.75 3자 외부 평가의 지적을 무료 범위에서 처리
+ *   ① 버전·서비스워커 일치(package.json · version.ts · sw.js = 0.8.76 / v23.76)
+ *   ② 게스트 시트 단계 대비 — 단계 칩(1 노랑·2 브랜드·3 회색) · 지금 할 일 한 줄(next-step) ·
+ *      버튼 순서 1 백업 → 2 로그인(자동 이관 약속 0 · 시트 높이/스크롤 계약 유지)
+ *   ③ 남은 11px → 11.5px 통일 — 지도 메타 '자세히' · 장소 누락 안내 · 빈 일정 흐름 줄 · 홈 0 상태 힌트
+ *   ④ 홈 협업 상시 인지 — 카드 0 상태는 상단 줄 흐린 힌트(밀림 방지) · 히어로는 가운데 줄 흐린 상태
+ *   ⑤ 정산→리포트 연결 — 견본 진입 바로 아래 '팀 패스 무료 체험(30일) → 내 일정 정산 리포트 PDF·CSV'
+ *   ⑥ 무료 원칙·보류 항목 불변 · v23.76 검사 3종 등록
+ *
+ *   npm run verify:v2376:unit
+ */
+import { readFileSync } from 'node:fs';
+import { APP_VERSION, APP_VERSION_LABEL, BUILD_TAG, SW_CACHE_VERSION } from '../src/lib/version';
+
+const results: { name: string; ok: boolean; detail: string }[] = [];
+function check(name: string, fn: () => string) {
+  try {
+    const detail = fn();
+    results.push({ name, ok: true, detail });
+    console.log(`PASS · ${name} — ${detail}`);
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : String(error);
+    results.push({ name, ok: false, detail });
+    console.log(`FAIL · ${name} — ${detail}`);
+  }
+}
+function ok(cond: boolean, message: string) {
+  if (!cond) throw new Error(message);
+}
+const read = (file: string) => readFileSync(file, 'utf8');
+/** 주석을 걷어낸 코드만 본다 — 주석에 적힌 문구를 계약으로 착각하지 않게. */
+const code = (file: string) => read(file).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+
+/* ① */
+check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조)', () => {
+  const pkg = JSON.parse(read('package.json'));
+  const sw = read('public/sw.js');
+  ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
+  ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
+  ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
+  ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
+  ok(BUILD_TAG === 'v23.76', BUILD_TAG);
+  ok(pkg.version === '0.8.76', pkg.version);
+  return APP_VERSION_LABEL;
+});
+
+/* ② */
+check('② 게스트 시트 단계 대비 — 단계 칩(활성=색) · 지금 할 일 한 줄 · 버튼 1 백업 → 2 로그인 · 자동 이관 0', () => {
+  const g = code('src/components/GuestSaveSheet.tsx');
+  /* 단계 칩: 지금 단계만 색으로 강조(data-active) */
+  ok(/data-testid="guest-sheet-steps"/.test(g), '단계 줄이 없다');
+  ok(/data-step="1"\s*\n?\s*data-active=\{backupConfirmed \? 'false' : 'true'\}/.test(g), '1단계 활성 표시가 없다');
+  ok(/className=\{`rounded-full px-1\.5 py-\[1px\] \$\{backupConfirmed \? 'bg-brand text-white' : 'text-ink-mute'\}`\}/.test(g), '2단계 활성 칩 스타일이 아니다');
+  ok(/backupConfirmed\s*\n?\s*\? 'bg-\[#E8F7EF\] text-\[#0B6B4F\] ring-1 ring-\[#BFE3D2\]'\s*\n?\s*: 'bg-\[#FFF3D6\] text-\[#7A5A12\] ring-1 ring-\[#E8D18D\]'/.test(g), '1단계 완료/대기 칩 대비가 아니다');
+  ok(/bg-brand\/70/.test(g), '2번째 진행 막대가 완료 시 브랜드로 바뀌지 않는다');
+  /* 지금 할 일 한 줄 */
+  const nextAt = g.indexOf("data-testid=\"guest-sheet-next-step\"");
+  ok(nextAt > 0, 'guest-sheet-next-step 이 없다');
+  const next = g.slice(nextAt - 300, nextAt + 500);
+  ok(/data-step=\{nextStep\}/.test(next), 'next-step 이 단계 값을 싣지 않는다');
+  ok(/text-\[11\.5px\]/.test(next) && /bg-\[#EEF5FF\]/.test(next), 'next-step 스타일이 아니다');
+  ok(/지금 할 일/.test(g) && /백업 파일로 저장하러 가기/.test(g), '지금 할 일 문구가 없다');
+  ok(/const nextStep = dataMode === 'supabase' && backupConfirmed \? 2 : 1;/.test(g), 'nextStep 계산이 다르다');
+  /* 버튼 순서: 1 백업(브랜드) → 로그인 안내 → 2 Google(흰 테두리) → 카카오 */
+  const backupAt = g.indexOf('data-testid="guest-sheet-backup"');
+  const noteAt = g.indexOf('data-testid="guest-sheet-login-note"');
+  const googleAt = g.indexOf('data-testid="guest-sheet-link-google"');
+  ok(backupAt > 0 && noteAt > backupAt && googleAt > noteAt && googleAt - noteAt < 1400, '버튼 순서가 1 백업 → 2 로그인이 아니다');
+  const backupBtn = g.slice(g.lastIndexOf('<button', backupAt), g.indexOf('</button>', backupAt));
+  ok(/className="btn-primary"/.test(backupBtn) && />\s*1\s*</.test(backupBtn), '백업 버튼이 1단계 브랜드 버튼이 아니다');
+  const googleBtn = g.slice(g.lastIndexOf('<button', googleAt), g.indexOf('</button>', googleAt));
+  ok(/bg-white/.test(googleBtn) && /ring-1 ring-\[#E5E8EB\]/.test(googleBtn) && />\s*2\s*</.test(googleBtn), 'Google 버튼이 2단계 보조 버튼이 아니다');
+  ok(!/guest-sheet-kakao/.test(g), '하단 카카오 상자가 남았다');
+  ok(/로그인해도 이 일정은 계정으로 넘어가지 않아요/.test(g), '자동 이관 아님 안내가 없다');
+  ok(!/자동으로 옮|자동 이관/.test(g), '자동 이관을 약속하고 있다(보류 항목)');
+  ok(/3번 복원까지 해야 계정에 남아요/.test(g) && /moaplan-backup/.test(g), '복원 안내·경로 줄이 사라졌다');
+  return '단계 칩(1 노랑/완료 초록 → 2 브랜드) · next-step 한 줄(11.5px) · 버튼 1 백업(btn-primary) → 2 Google(흰 테두리) · 자동 이관 0';
+});
+
+/* ③ */
+check('③ 남은 11px → 11.5px 통일 — 지도 자세히 · 장소 누락 안내 · empty-flow · 홈 0 힌트', () => {
+  const rm = code('src/components/plan/RouteMap.tsx');
+  const moreAt = rm.indexOf('data-testid="map-note-more"');
+  ok(moreAt > 0 && /text-\[11\.5px\] font-bold text-ink-soft/.test(rm.slice(moreAt, moreAt + 600)), "'자세히'가 11.5px 가 아니다");
+  const missAt = rm.indexOf('장소를 눌러 지도 위치를 지정하면');
+  ok(missAt > 0 && /text-\[11\.5px\] leading-snug text-ink-mute/.test(rm.slice(missAt - 200, missAt)), '장소 누락 안내가 11.5px 가 아니다');
+  const tl = code('src/components/plan/TimelineTab.tsx');
+  ok(/text-\[11\.5px\] font-bold text-ink-mute" data-testid="empty-flow"/.test(tl), 'empty-flow 가 11.5px 가 아니다');
+  ok(/장소 추가/.test(tl) && /지도 핀/.test(tl) && /N빵 정산/.test(tl), '흐름 세 단계 문구가 사라졌다');
+  const hs = code('src/components/HomeScreen.tsx');
+  ok(/gap-y-0\.5 text-\[11\.5px\] font-medium text-ink-faint/.test(hs), '홈 0 상태 힌트가 11.5px 가 아니다');
+  /* 지도 메타 안내·빈 일정 흐름에 11px 이하가 남지 않았는지 */
+  ok(!/text-\[11px\][^"`]*data-testid="map-note-more"/.test(rm), "'자세히'에 11px 이 남았다");
+  ok(!/text-\[11px\][^"`]*data-testid="empty-flow"/.test(tl), 'empty-flow 에 11px 이 남았다');
+  return "'자세히' 11.5px · 장소 누락 안내 11.5px · empty-flow 11.5px · 홈 0 힌트 11.5px";
+});
+
+/* ④ */
+check('④ 홈 협업 상시 인지 — 카드 0 상태는 상단 줄 흐린 힌트(메타 줄 밀림 방지) · 히어로는 흐린 상태', () => {
+  const hs = code('src/components/HomeScreen.tsx');
+  /* 카드: 활성 배지는 메타 줄(있을 때만), 0 상태는 상단 줄에 흐린 힌트 */
+  ok(/openPolls > 0 && \(/.test(hs) && /guests > 0 && \(/.test(hs), '활성 배지 조건이 바뀌었다');
+  const zeroAt = hs.indexOf('plan-card-poll-zero');
+  ok(zeroAt > 0, 'plan-card-poll-zero 가 없다');
+  const top = hs.slice(zeroAt - 1700, zeroAt + 1400);
+  ok(/\(openPolls === 0 \|\| guests === 0\) && \(/.test(top), '0 상태 힌트 조건이 아니다');
+  ok(/ml-auto flex min-w-0 flex-wrap items-center justify-end/.test(top), '0 상태 힌트가 상단 줄 오른쪽 정렬이 아니다');
+  ok(/data-testid="plan-card-poll-zero"/.test(top) && /data-testid="plan-card-people-zero"/.test(top), '0 상태 힌트 testid 가 없다');
+  ok(/tr\('투표 없음', 'No votes'\)/.test(top) && /tr\('일행 없음', 'No crew'\)/.test(top), '0 상태 문구가 없다');
+  ok(/title=\{tr\('아직 장소 투표가 없어요/.test(top) && /title=\{tr\('아직 초대한 일행이 없어요/.test(top), '0 상태 툴팁 안내가 없다');
+  /* 0 상태 힌트가 메타 줄(항목 수·예시 배지 옆)에 들어가지 않는다 */
+  const metaAt = hs.indexOf('data-testid="plan-card-poll-badge"');
+  const metaBlock = hs.slice(metaAt - 500, metaAt + 500);
+  ok(!/plan-card-poll-zero/.test(metaBlock), '0 상태 힌트가 메타 줄에 섞였다(390px 밀림)');
+  /* 히어로: 0 이어도 자리 유지(가운데 줄), 흐린 색 */
+  ok(/heroOpenPolls > 0 \? 'text-brand-700' : 'text-ink-faint'/.test(hs), '히어로 투표 0 흐림이 없다');
+  ok(/heroGuests > 0 \? 'text-ink-soft' : 'text-ink-faint'/.test(hs), '히어로 일행 0 흐림이 없다');
+  ok(/heroOpenPolls > 0 \? tr\(`투표 \$\{heroOpenPolls\}`, `Vote \$\{heroOpenPolls\}`\) : tr\('투표 없음', 'No votes'\)/.test(hs), '히어로 0 문구가 투표 없음이 아니다');
+  ok(/data-state=\{heroOpenPolls > 0 \? 'active' : 'zero'\}/.test(hs) && /data-state=\{heroGuests > 0 \? 'active' : 'zero'\}/.test(hs), '히어로 0 상태 표시가 없다');
+  return '카드: 상단 줄 ml-auto 흐린 힌트(투표 없음·일행 없음) + 메타 줄 활성 배지 유지 · 히어로: 0 도 흐린 상태';
+});
+
+/* ⑤ */
+check('⑤ 정산→리포트 연결 — 견본 진입 바로 아래 팀 패스 무료 체험(30일) → 내 일정 리포트 PDF·CSV 한 줄', () => {
+  const sp = code('src/components/plan/SplitTab.tsx');
+  const sampleAt = sp.indexOf('data-testid="report-sample-preview"');
+  const connectAt = sp.indexOf('data-testid="split-report-connect"');
+  ok(sampleAt > 0 && connectAt > sampleAt && connectAt - sampleAt < 1400, '연결 줄이 견본 진입 바로 아래가 아니다');
+  const conn = sp.slice(connectAt - 500, connectAt + 900);
+  ok(/setReportOpen\(true\)/.test(conn), '연결 줄이 내 일정 리포트 시트를 열지 않는다');
+  ok(/팀 패스 무료 체험\(30일\)/.test(conn), '팀 패스 무료 체험(30일) 문구가 없다');
+  ok(/내 일정 숫자 그대로/.test(conn) && /정산 리포트 PDF·CSV/.test(conn), '내 일정 리포트 PDF·CSV 연결 문구가 없다');
+  ok(/text-\[11\.5px\] font-bold/.test(conn), '연결 줄 글자가 11.5px 가 아니다');
+  ok(/mt-1 flex min-h-\[36px\] w-full/.test(conn), '연결 줄 버튼 높이(36px)가 아니다');
+  /* 결제·카드 등록 약속·문구 없음(베타 체험) */
+  ok(!/결제하기|카드 등록|purchase\(/.test(conn), '결제·카드 흐름이 생겼다');
+  ok(/베타/.test(sp) || /무료 체험/.test(conn), '베타 무료 체험 표기가 없다');
+  return "report-sample-preview 아래 split-report-connect(11.5px · 36px) → 내 일정 리포트 시트 · '팀 패스 무료 체험(30일)이면 … 내 일정 숫자 그대로 정산 리포트 PDF·CSV'";
+});
+
+/* ⑥ */
+check('⑥ 무료 원칙·보류 항목 불변 · v23.76 검사 3종 등록', () => {
+  const files = [
+    'src/components/GuestSaveSheet.tsx',
+    'src/components/HomeScreen.tsx',
+    'src/components/plan/SplitTab.tsx',
+    'src/components/plan/RouteMap.tsx',
+    'src/components/plan/TimelineTab.tsx',
+  ];
+  const all = files.map(code).join('\n');
+  ok(!/service_role/.test(all), 'service_role 키가 들어갔다');
+  ok(!/VITE_GOOGLE_MAPS_API_KEY/.test(all), '유료 지도 키를 화면 코드에서 참조한다');
+  ok(!/카드 등록|결제하기|purchase\(/.test(all), '결제·카드 흐름이 생겼다');
+  ok(!/자동으로 옮|자동 이관 시작/.test(all), '게스트 자동 이관을 약속하고 있다');
+  const pkg = JSON.parse(read('package.json'));
+  for (const name of ['verify:v2376:unit', 'verify:v2376', 'v2376-live-shots']) {
+    ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
+  }
+  return '무료 범위 · 결제/카드 0 · 자동 이관 0 · 검사 3종 등록';
+});
+
+const failed = results.filter((r) => !r.ok);
+console.log(`\n==== v23.76 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+if (failed.length) process.exitCode = 1;

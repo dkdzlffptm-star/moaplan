@@ -705,10 +705,30 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
       <button
         type="button"
         onClick={() => setSampleOpen(true)}
-        className="mt-1 flex min-h-[36px] w-full items-center justify-center gap-1 rounded-xl bg-[#F7F8FA] px-2 py-2 text-[11px] font-bold text-ink-soft ring-1 ring-[#E7EBF0] active:bg-[#EEF1F5]"
+        className="mt-1 flex min-h-[36px] w-full items-center justify-center gap-1 rounded-xl bg-[#F7F8FA] px-2 py-2 text-[11.5px] font-bold text-ink-soft ring-1 ring-[#E7EBF0] active:bg-[#EEF1F5]"
         data-testid="report-sample-preview"
       >
         {tr('샘플 미리보기 · PDF 리포트·오프라인 팩 견본', 'Sample preview · PDF report & offline pack')}
+      </button>
+      {/*
+       * v23.76 ③ — '정산 → 리포트' 연결(Claude: 유료 가치가 기능 목록으로만 보인다).
+       * 견본을 예시 데이터로 본 직후, 팀 패스 무료 체험(30일)이면 **내 일정 숫자 그대로** 리포트 PDF·CSV를
+       * 바로 만들 수 있음을 한 줄로 이어 준다 — 누르면 내 일정 리포트 시트(무료 미리보기 + 내보내기 안내)를 연다.
+       * 실결제·카드 등록 없음(베타 체험).
+       */}
+      <button
+        type="button"
+        onClick={() => setReportOpen(true)}
+        className="mt-1 flex min-h-[36px] w-full items-center justify-between gap-2 rounded-xl bg-[#EEF5FF] px-3 py-2 text-left active:bg-[#E0EDFF]"
+        data-testid="split-report-connect"
+      >
+        <span className="min-w-0 text-[11.5px] font-bold leading-snug text-brand-700">
+          {tr(
+            '팀 패스 무료 체험(30일)이면 예시가 아니라 내 일정 숫자 그대로 정산 리포트 PDF·CSV를 바로 만들어요',
+            'With the free 30-day Team Pass trial, make the report PDF/CSV from your own numbers, not a sample',
+          )}
+        </span>
+        <ChevronRight size={14} className="shrink-0 text-brand-700" aria-hidden="true" />
       </button>
 
       {/*
