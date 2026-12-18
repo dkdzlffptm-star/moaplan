@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { Sheet } from '../ui/Sheet';
 import { useToast } from '../ui/Toast';
+import { SamplePreviewSheet } from './SamplePreviewSheet';
 import { useTranslate } from '../../lib/i18n';
 import type { Expense, Member, Plan, PlanItem } from '../../types';
 import {
@@ -75,6 +76,8 @@ export function OfflinePackSheet({
   const toast = useToast();
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [busy, setBusy] = useState(false);
+  /* v23.71 ① — 예시 데이터로 만든 오프라인 팩 견본 모달 */
+  const [sampleOpen, setSampleOpen] = useState(false);
 
   const built = useMemo(() => buildOfflinePack(plan, items, expenses, members, '', userId), [plan, items, expenses, members, userId]);
   const pinCount = built.pins.length;
@@ -289,6 +292,15 @@ export function OfflinePackSheet({
             >
               <ExternalLink size={13} /> {trText('먼저 미리보기 (무료)', 'Preview first (free)')}
             </button>
+            {/* v23.71 ① — 지금 일정이 아닌 **예시 데이터** 견본(저장하면 어떤 화면·파일이 되는지) */}
+            <button
+              type="button"
+              onClick={() => setSampleOpen(true)}
+              className="flex min-h-[36px] w-full items-center justify-center gap-1 rounded-xl bg-[#F7F8FA] px-2 text-[11px] font-bold text-ink-soft ring-1 ring-[#E7EBF0] active:bg-[#EEF1F5]"
+              data-testid="offline-pack-sample"
+            >
+              {trText('샘플 견본 보기 (예시 데이터)', 'See a sample (example data)')}
+            </button>
             <p className="text-center text-[10px] text-ink-faint">
               {trText('베타 기간에는 결제 없이 체험할 수 있어요.', 'During beta you can try it with no payment.')}
             </p>
@@ -311,6 +323,7 @@ export function OfflinePackSheet({
           </p>
         )}
       </div>
+      <SamplePreviewSheet open={sampleOpen} initial="offline" onClose={() => setSampleOpen(false)} />
     </Sheet>
   );
 }

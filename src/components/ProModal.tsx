@@ -6,6 +6,7 @@ import { currentEntitlement, getProInfo, PRO_PASS_DAYS, PRO_TRIAL_DAYS, restoreE
 import { db } from '../services/db';
 import { useTranslate } from '../lib/i18n';
 import { formatShort, localISODate } from '../lib/date';
+import { SamplePreviewSheet } from './plan/SamplePreviewSheet';
 
 interface PlanOption {
   id: string;
@@ -61,6 +62,8 @@ const COMPARE: {
 
 export function ProModal({ open, onClose, headline }: { open: boolean; onClose: () => void; headline?: string }) {
   const [selected, setSelected] = useState('team');
+  /* v23.71 ① — 무료 사용자가 팀 패스 결과물(정산 PDF·오프라인 팩) 모양을 먼저 볼 수 있게 샘플 미리보기 모달 */
+  const [sampleOpen, setSampleOpen] = useState<'report' | 'offline' | null>(null);
   const toast = useToast();
   const tr = useTranslate();
   const pro = usePro();
@@ -334,8 +337,26 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
               <ul className="grid min-w-0 flex-1 grid-cols-2 gap-x-1.5 gap-y-0 text-[9.5px] font-semibold leading-[11px] text-ink-soft">
                 <li className="break-keep">{tr('AI 10초 코스 2회 이후 → 무제한', 'AI course past 2 → unlimited')}</li>
                 <li className="break-keep">{tr('영수증 AI 스캔 3장 이후 → 무제한', 'Receipt scans past 3 → unlimited')}</li>
-                <li className="break-keep">{tr('정산 CSV·PDF·복사 (무료: 미리보기)', 'Settlement CSV·PDF·copy (free: preview)')}</li>
-                <li className="break-keep">{tr('오프라인 팩 저장·열람 (무료: 미리보기)', 'Offline pack save & view (free: preview)')}</li>
+                <li className="break-keep">
+                  <button
+                    type="button"
+                    onClick={() => setSampleOpen('report')}
+                    className="text-left underline decoration-dotted underline-offset-2 active:text-brand"
+                    data-testid="pro-sample-report"
+                  >
+                    {tr('정산 CSV·PDF·복사 (무료: 미리보기)', 'Settlement CSV·PDF·copy (free: preview)')}
+                  </button>
+                </li>
+                <li className="break-keep">
+                  <button
+                    type="button"
+                    onClick={() => setSampleOpen('offline')}
+                    className="text-left underline decoration-dotted underline-offset-2 active:text-brand"
+                    data-testid="pro-sample-offline"
+                  >
+                    {tr('오프라인 팩 저장·열람 (무료: 미리보기)', 'Offline pack save & view (free: preview)')}
+                  </button>
+                </li>
                 <li className="break-keep">{tr('포토북 30장 이후 → 무제한', 'Photo book past 30 → unlimited')}</li>
               </ul>
             </div>
@@ -489,6 +510,11 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
         </div>
       </div>
 
+      <SamplePreviewSheet
+        open={sampleOpen !== null}
+        initial={sampleOpen ?? 'report'}
+        onClose={() => setSampleOpen(null)}
+      />
     </Modal>
   );
 }

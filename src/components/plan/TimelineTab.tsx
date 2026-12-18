@@ -40,7 +40,9 @@ import {
   TrainFront,
   Trash2,
   TriangleAlert,
+  UserPlus,
   Utensils,
+  Vote,
 } from 'lucide-react';
 import { CATEGORY_META, type Plan, type PlanItem, type PlanNotice, type NoticeCheck } from '../../types';
 import type { Voter } from '../../lib/polls';
@@ -73,6 +75,8 @@ interface TimelineActions {
   onTogglePollClosed: (pollId: string, closed: boolean) => void;
   onConfirmPoll: (pollId: string, pick: { optionId: string; day: number; time: string }) => void;
   onCreatePoll: () => void;
+  /** 공유 시트 열기(일행 초대) — 빈 일정 협업 트리거 칩 (v23.71 ⑤) */
+  onOpenShare: () => void;
   onOpenMapPicker: () => void;
   /** 지도·주소 없이 시간+내용만으로 넣는 단순 메모 */
   onAddMemo: () => void;
@@ -920,6 +924,30 @@ export function TimelineTab({
                   🧭 {tr('공개 코스', 'Public')}
                 </button>
               )}
+            </div>
+            {/*
+             * v23.71 ⑤ — 빈 일정에서 협업으로 바로 이어지는 가벼운 트리거 칩(Gemini: "일행 초대·장소 투표로
+             * 협업 진입 장벽을 낮춰라"). 1차 행동(첫 장소 추가·AI 코스)의 위계는 그대로 두고, 보조 칩 줄
+             * **아래**에 브랜드 틴트 칩 두 개만 둔다 — 누르면 공유(초대) 시트 · 장소 투표 시트가 열린다.
+             * 보조 칩과의 간격은 12px(mt-1 + 부모 gap-2)로 두어 44px 누르는 띠가 겹치지 않는다.
+             */}
+            <div className="mt-1 flex w-full flex-wrap items-center justify-center gap-x-1 gap-y-1" data-testid="empty-collab-chips">
+              <button
+                type="button"
+                onClick={actions.onOpenShare}
+                className="relative inline-flex min-h-[32px] items-center justify-center gap-1 rounded-full border border-brand/25 bg-brand-50/60 px-2 text-[10.5px] font-bold text-brand-700 after:absolute after:-bottom-[6px] after:-top-[6px] after:left-0 after:right-0 after:content-['']"
+                data-testid="empty-invite-chip"
+              >
+                <UserPlus size={11} /> {tr('일행 초대', 'Invite friends')}
+              </button>
+              <button
+                type="button"
+                onClick={actions.onCreatePoll}
+                className="relative inline-flex min-h-[32px] items-center justify-center gap-1 rounded-full border border-brand/25 bg-brand-50/60 px-2 text-[10.5px] font-bold text-brand-700 after:absolute after:-bottom-[6px] after:-top-[6px] after:left-0 after:right-0 after:content-['']"
+                data-testid="empty-poll-chip"
+              >
+                <Vote size={11} /> {tr('장소 투표', 'Vote on places')}
+              </button>
             </div>
           </div>
         </div>

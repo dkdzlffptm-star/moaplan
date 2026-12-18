@@ -558,7 +558,7 @@ export function RouteMap({
                 type="button"
                 aria-expanded={badgeDetail === 'eta'}
                 onClick={() => toggleBadge('eta')}
-                className={`relative rounded-full border border-dashed border-brand-300 bg-white px-1.5 py-[1px] text-[9px] font-bold text-brand-700 after:absolute after:-bottom-[13px] after:-top-[13px] after:left-0 after:right-0 after:content-[''] ${badgeDetail === 'eta' ? 'ring-1 ring-brand/40' : ''}`}
+                className={`relative rounded-full bg-[#F2F4F6] px-1.5 py-[1px] text-[9px] font-bold text-ink-soft after:absolute after:-bottom-[13px] after:-top-[13px] after:left-0 after:right-0 after:content-[''] ${badgeDetail === 'eta' ? 'ring-1 ring-brand/40' : ''}`}
                 title={trText(BADGE_DETAIL.eta.ko, BADGE_DETAIL.eta.en)}
                 data-testid="map-badge-eta"
               >
@@ -669,7 +669,10 @@ export function RouteMap({
             {!badgeDetail && (
             <div className="flex items-start gap-1 pt-0.5" data-testid="map-note-default">
               <div className="min-w-0 flex-1">
-                <p className="text-[10px] leading-snug text-ink-faint" data-testid="map-note-default-line">
+                {/* v23.71 ② — 하단 텍스트 위계: 첫 줄은 주 안내(ink-mute 10px), 둘째 줄은
+                    한계 고지(ink-faint 9.5px · 한 줄)로 낮춘다. 내용은 그대로, 길이만 줄여
+                    390px에서 '배지 → 안내 2줄 → 구간 칩'이 빽빽하게 이어지지 않게 한다. */}
+                <p className="text-[10px] leading-snug text-ink-mute" data-testid="map-note-default-line">
                   {/* v23.58 ② — 기본 화면에는 **한 줄**만: 핀·배지의 쓰임과 '어림값'이라는 사실.
                       4km 기준·메모 핀 같은 세부는 '자세히'를 눌렀을 때 그 자리에서 편쳐 보여 준다(밀도). */}
                   {trText(
@@ -682,10 +685,10 @@ export function RouteMap({
                 {/* v23.70 ③ — 길찾기 한계를 지도 카드에 짧게 명시한다(Claude): 외부 앱 버튼의 역할을
                     먼저 말하고, 대중교통·운전 시간은 계산하지 않는다는 사실을 바로 뒤에 둔다.
                     무료 범위 그대로(추가 API 0) — 근거 상자·'자세히' 계약은 건드리지 않는다. */}
-                <p className="mt-0.5 text-[10px] leading-snug text-ink-faint" data-testid="map-transit-limit">
+                <p className="mt-0.5 text-[9.5px] leading-snug text-ink-faint" data-testid="map-transit-limit">
                   {trText(
-                    '구간을 누르면 외부 지도 앱에서 길찾기 — 대중교통·운전 시간은 계산하지 않아요',
-                    'Tap a leg for directions in a map app — transit and driving times are not calculated',
+                    '구간을 누르면 지도 앱 길찾기 · 대중교통·운전 시간은 계산하지 않아요',
+                    'Tap a leg for directions in a map app · transit and driving times are not calculated',
                   )}
                 </p>
               </div>

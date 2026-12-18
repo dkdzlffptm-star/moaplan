@@ -637,10 +637,15 @@ export function HomeScreen({
                     )
                   : tr('아직 백업한 적 없어요 · 한 번 받아 두면 새 기기에서도 이어가요', 'No backup yet · one file carries it to a new device')}
               </span>
-              {/* v23.70 ① — 3단계를 '각각 어디까지 됐는지'로 나눠 보여 준다(GPT 1순위).
-                  게스트이므로 로그인·복원은 아직 남은 단계다 — 자동 이관은 약속하지 않는다. */}
+              {/* v23.71 ④ — 칩 3개 대신 진행 막대 + 한 줄 상태로 단순화한다(Claude·GPT).
+                  토큰('1 백업 저장 … · 2 로그인 전 · 3 복원 남음')은 그대로 두고 색·테두리만 걷어냈다. */}
+              <span className="mt-1.5 flex items-center gap-1" aria-hidden="true" data-testid="home-guest-backup-bar">
+                <span className={`h-1 flex-1 rounded-full ${lastBackupAt ? (lastBackupConfirmed ? 'bg-[#2E9E6B]' : 'bg-[#E2B14A]') : 'bg-[#D5DDE6] dark:bg-white/15'}`} />
+                <span className="h-1 flex-1 rounded-full bg-[#D5DDE6] dark:bg-white/15" />
+                <span className="h-1 flex-1 rounded-full bg-[#D5DDE6] dark:bg-white/15" />
+              </span>
               <span className="mt-1 flex flex-wrap items-center gap-1 text-[9.5px] font-bold leading-4" data-testid="home-guest-backup-status">
-                <span className={lastBackupAt ? (lastBackupConfirmed ? 'rounded-full bg-[#E8F4EE] px-1.5 py-[1px] text-[#0B6B4F] dark:bg-emerald-400/15 dark:text-emerald-300' : 'rounded-full bg-[#FFF7E8] px-1.5 py-[1px] text-[#9A6A00] dark:bg-amber-400/15 dark:text-amber-300') : 'rounded-full bg-[#F2F4F6] px-1.5 py-[1px] text-ink-soft dark:bg-white/10 dark:text-white/80'}>
+                <span className={lastBackupAt ? (lastBackupConfirmed ? 'text-[#0B6B4F] dark:text-emerald-300' : 'text-[#9A6A00] dark:text-amber-300') : 'text-ink-soft'}>
                   {lastBackupAt
                     ? lastBackupConfirmed
                       ? tr('1 백업 저장 완료', '1 Backup saved')
@@ -648,9 +653,15 @@ export function HomeScreen({
                     : tr('1 백업 저장 전', '1 Save backup')}
                 </span>
                 <span aria-hidden="true" className="text-ink-faint">→</span>
-                <span className="rounded-full bg-[#F2F4F6] px-1.5 py-[1px] text-ink-soft dark:bg-white/10 dark:text-white/80">{tr('2 로그인 전', '2 Sign-in pending')}</span>
+                <span className="text-ink-mute">{tr('2 로그인 전', '2 Sign-in pending')}</span>
                 <span aria-hidden="true" className="text-ink-faint">→</span>
-                <span className="rounded-full bg-[#EEF5FF] px-1.5 py-[1px] text-brand-700 dark:bg-brand/15 dark:text-brand-300">{tr('3 복원 남음', '3 Restore pending')}</span>
+                <span className="text-ink-mute">{tr('3 복원 남음', '3 Restore pending')}</span>
+              </span>
+              <span className="mt-0.5 block break-keep text-[9.5px] leading-snug text-ink-mute" data-testid="home-guest-backup-path">
+                {tr(
+                  "다운로드 › moaplan-backup-날짜.json → 로그인 후 마이 › 고급 › '백업 파일에서 복원'",
+                  "Downloads › moaplan-backup-date.json → after signing in, My › Advanced › 'Restore from a backup file'",
+                )}
               </span>
             </span>
             <span className="shrink-0 text-[10.5px] font-bold text-brand">{tr('백업 저장', 'Back up')}</span>
@@ -676,21 +687,31 @@ export function HomeScreen({
              * v23.69 ② — 로그인 **직후**에도 3단계를 다시 붙인다(GPT 2순위: '로그인 직전·직후 반복 안내').
              * 1·2는 이미 지났고 지금은 3번(복원)만 남았다는 것을 한 줄로 — 자동 이관은 약속하지 않는다.
              */}
-            {/* v23.70 ① — 로그인 직후에도 세 단계를 '각각의 상태'로 구분한다(GPT 1순위):
-                백업 저장 완료/전 · 로그인 완료 · 복원 남음/완료. 자동 이관은 약속하지 않는다. */}
+            {/* v23.71 ④ — 3단계 칩을 진행 막대 + 한 줄 상태로 단순화(토큰은 그대로). */}
+            <span className="mt-1.5 flex items-center gap-1" aria-hidden="true" data-testid="home-guest-import-bar">
+              <span className={`h-1 flex-1 rounded-full ${deviceBackupAt ? 'bg-[#2E9E6B]' : 'bg-[#D5DDE6]'}`} />
+              <span className="h-1 flex-1 rounded-full bg-[#2E9E6B]" />
+              <span className={`h-1 flex-1 rounded-full ${restoreComplete ? 'bg-[#2E9E6B]' : 'bg-[#D5DDE6]'}`} />
+            </span>
             <p
               className="mt-1 flex flex-wrap items-center gap-1 text-[10px] font-bold leading-4 text-brand-700"
               data-testid="home-guest-import-steps"
             >
-              <span className={deviceBackupAt ? 'rounded-full bg-[#E8F4EE] px-1.5 py-[1px] text-[#0B6B4F]' : 'rounded-full bg-[#F2F4F6] px-1.5 py-[1px] text-ink-soft'}>
+              <span className={deviceBackupAt ? 'text-[#0B6B4F]' : 'text-ink-soft'}>
                 {deviceBackupAt ? tr('1 백업 저장 완료', '1 Backup saved') : tr('1 백업 저장 전', '1 Save backup')}
               </span>
-              <span aria-hidden="true">→</span>
-              <span className="rounded-full bg-[#E8F4EE] px-1.5 py-[1px] text-[#0B6B4F]">{tr('2 로그인 완료', '2 Signed in')}</span>
-              <span aria-hidden="true">→</span>
-              <span className={restoreComplete ? 'rounded-full bg-[#E8F4EE] px-1.5 py-[1px] text-[#0B6B4F]' : 'rounded-full bg-brand px-1.5 py-[1px] text-white'}>
+              <span aria-hidden="true" className="text-ink-faint">→</span>
+              <span className="text-[#0B6B4F]">{tr('2 로그인 완료', '2 Signed in')}</span>
+              <span aria-hidden="true" className="text-ink-faint">→</span>
+              <span className={restoreComplete ? 'text-[#0B6B4F]' : 'text-brand'}>
                 {restoreComplete ? tr('3 복원 완료', '3 Restored') : tr('3 복원 남음', '3 Restore pending')}
               </span>
+            </p>
+            <p className="mt-0.5 text-[10px] leading-relaxed text-ink-mute" data-testid="home-guest-import-path">
+              {tr(
+                "다운로드 › moaplan-backup-날짜.json → 마이 › 고급 › '백업 파일에서 복원'",
+                "Downloads › moaplan-backup-date.json → My › Advanced › 'Restore from a backup file'",
+              )}
             </p>
             <div className="mt-2 flex gap-1.5">
               <button

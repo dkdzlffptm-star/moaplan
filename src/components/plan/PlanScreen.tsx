@@ -2022,6 +2022,20 @@ export function PlanScreen({
     );
   }
 
+  const openShareFlow = () => {
+    void (async () => {
+      await ensureNamed();
+      /* v23.49 ② — 공유 직전: 아직 저장·백업 안내를 보지 않은 게스트면 그 안내를 먼저 띄우고,
+         닫을 때 공유 시트를 이어서 연다(남에게 보여 주기 전에 알려 주는 마지막 자리). */
+      if (guestNudgeReason(user.is_guest, items, { sharing: true })) {
+        shareAfterNudge.current = true;
+        setSaveNudge('share');
+        return;
+      }
+      setShareOpen(true);
+    })();
+  };
+
   const actions = {
     onLike: likeItem,
     onOpenPlanB: (item: PlanItem) => setPlanBItem(item),
@@ -2037,6 +2051,8 @@ export function PlanScreen({
     onConfirmPoll: (pollId: string, pick: { optionId: string; day: number; time: string }) =>
       void confirmPollWinner(pollId, pick),
     onCreatePoll: () => setPollEditorOpen(true),
+    /* v23.71 ⑤ — 빈 일정 협업 트리거 칩 '일행 초대'가 헤더 공유 버튼과 같은 흐름을 연다. */
+    onOpenShare: openShareFlow,
     onOpenMapPicker: () => setMapPickerOpen(true),
     onAddMemo: openMemoAdd,
     onOpenItemMap: (item: PlanItem) => setItemMapItem(item),
@@ -2109,19 +2125,7 @@ export function PlanScreen({
           </button>
           <button
             type="button"
-            onClick={() => {
-              void (async () => {
-                await ensureNamed();
-                /* v23.49 ② — 공유 직전: 아직 저장·백업 안내를 보지 않은 게스트면 그 안내를 먼저 띄우고,
-                   닫을 때 공유 시트를 이어서 연다(남에게 보여 주기 전에 알려 주는 마지막 자리). */
-                if (guestNudgeReason(user.is_guest, items, { sharing: true })) {
-                  shareAfterNudge.current = true;
-                  setSaveNudge('share');
-                  return;
-                }
-                setShareOpen(true);
-              })();
-            }}
+            onClick={openShareFlow}
             className="icon-btn text-brand"
             aria-label={t('plan.share')}
             data-testid="plan-share"

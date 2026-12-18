@@ -195,21 +195,31 @@ export function GuestSaveSheet({
                * 내부 스크롤 0)과 스트립·시트의 기존 testid 는 그대로다. 사실과 맞춘다: 복원은 마이 › 고급의
                * '백업 파일에서 복원'이 하는 일이다.
                */}
-              {/* v23.70 ① — 3단계를 '각각 어디까지 됐는지'로 구분한다(GPT 1순위: 백업 저장 완료 ·
-                  로그인 완료 · 복원 남음을 각각 표시). 게스트 시트이므로 로그인·복원은 아직 남은 단계다. */}
-              <p className="mt-1 flex flex-wrap items-center gap-1 text-[10px] font-bold leading-4 text-[#0B6B4F]" data-testid="guest-sheet-steps">
-                <span className={lastBackupAt ? (backupConfirmed ? 'rounded-full bg-[#E8F4EE] px-1.5 py-[1px] ring-1 ring-[#BFE3D2]' : 'rounded-full bg-[#FFF7E8] px-1.5 py-[1px] text-[#7A5A12] ring-1 ring-[#F2D9A6]') : 'rounded-full bg-[#FBFDFC] px-1.5 py-[1px] ring-1 ring-[#BFE3D2]'}>
-                  {lastBackupAt
-                    ? backupConfirmed
-                      ? tr('1 백업 저장 완료', '1 Backup saved')
-                      : tr('1 백업 저장 확인 전', '1 Backup unconfirmed')
-                    : tr('1 백업 저장 전', '1 Save backup')}
+              {/*
+               * v23.71 ④ — 3단계를 칩 3개 대신 **진행 막대 하나 + 한 줄 상태**로 단순화한다(Claude:
+               * "3단계 문구가 복잡 — 진행 막대 하나로"). 색·테두리 칩이 사라져 시트가 한결 차분해지고,
+               * 첫 칸만 백업 상태에 따라 색이 바뀐다(전=연회색 · 확인 전=노랑 · 완료=초록).
+               */}
+              <div className="mt-1.5" data-testid="guest-sheet-steps-wrap">
+                <span className="flex items-center gap-1" aria-hidden="true" data-testid="guest-sheet-steps-bar">
+                  <span className={`h-1.5 flex-1 rounded-full ${lastBackupAt ? (backupConfirmed ? 'bg-[#2E9E6B]' : 'bg-[#E2B14A]') : 'bg-[#DDE8E1]'}`} />
+                  <span className="h-1.5 flex-1 rounded-full bg-[#DDE8E1]" />
+                  <span className="h-1.5 flex-1 rounded-full bg-[#DDE8E1]" />
                 </span>
-                <span aria-hidden="true">→</span>
-                <span className="rounded-full bg-[#FBFDFC] px-1.5 py-[1px] ring-1 ring-[#BFE3D2]">{tr('2 로그인 전', '2 Sign-in pending')}</span>
-                <span aria-hidden="true">→</span>
-                <span className="rounded-full bg-[#FBFDFC] px-1.5 py-[1px] ring-1 ring-[#BFE3D2]">{tr('3 복원 남음', '3 Restore pending')}</span>
-              </p>
+                <p className="mt-1 flex flex-wrap items-center gap-1 text-[10px] font-bold leading-4 text-[#0B6B4F]" data-testid="guest-sheet-steps">
+                  <span className={lastBackupAt ? (backupConfirmed ? 'text-[#0B6B4F]' : 'text-[#8A5A08]') : 'text-ink-mute'}>
+                    {lastBackupAt
+                      ? backupConfirmed
+                        ? tr('1 백업 저장 완료', '1 Backup saved')
+                        : tr('1 백업 저장 확인 전', '1 Backup unconfirmed')
+                      : tr('1 백업 저장 전', '1 Save backup')}
+                  </span>
+                  <span aria-hidden="true" className="text-ink-faint">→</span>
+                  <span className="text-ink-mute">{tr('2 로그인 전', '2 Sign-in pending')}</span>
+                  <span aria-hidden="true" className="text-ink-faint">→</span>
+                  <span className="text-ink-mute">{tr('3 복원 남음', '3 Restore pending')}</span>
+                </p>
+              </div>
               {/*
                * v23.68 ⑥ — 3단계가 '무엇을 하는지'만 있고 '어디까지 해야 남는지'가 없었다(3자 공통:
                * 게스트→계정 이관 마찰). 사실대로 한 줄: 로그인만으로는 이 기기의 게스트 일정이 옮겨지지 않고,
@@ -219,6 +229,17 @@ export function GuestSaveSheet({
                 {tr(
                   '3번 복원까지 해야 계정에 남아요 — 로그인만 하면 이 기기 게스트 계정에 그대로 있어요.',
                   'Only after step 3 (restore) does it live in your account — signing in alone keeps it in this device’s guest account.',
+                )}
+              </p>
+              {/*
+               * v23.71 ④ — 백업 파일이 **어디에 어떤 이름으로** 저장되고, 로그인 후 **어디서** 불러오는지
+               * 한 줄로 분명히 안내한다(GPT: "저장 위치·파일명·복원 진입 경로를 명확히"). 실제 파일 이름은
+               * 마이 › 고급의 내보내기가 `moaplan-backup-<날짜>.json` 으로 만든다.
+               */}
+              <p className="mt-1.5 rounded-lg bg-[#FBFDFC] px-2 py-1 text-[10px] leading-relaxed text-[#0B6B4F]/90 ring-1 ring-[#D7EBE0]" data-testid="guest-sheet-backup-path">
+                {tr(
+                  "저장: 휴대폰 '다운로드' 폴더 › moaplan-backup-날짜.json · 불러오기: 로그인 후 마이 › 고급 › '백업 파일에서 복원'",
+                  "Saved: phone Downloads › moaplan-backup-date.json · Restore: after signing in, My › Advanced › 'Restore from a backup file'",
                 )}
               </p>
               <p className="mt-1 text-[10.5px] font-semibold leading-relaxed text-[#0B6B4F]" data-testid="guest-sheet-last-backup">
@@ -290,21 +311,10 @@ export function GuestSaveSheet({
 
         <div className="mt-3 space-y-2">
           {/*
-           * v23.69 ② — 게스트 백업 절차를 **로그인 흐름 직전**에 다시 붙인다(GPT 2순위: "로그인 직전·직후 반복 안내").
-           * 위 안내 카드의 3단계를 로그인 버튼 바로 위에서 한 번 더, 짧게: 1 백업 저장 → 2 로그인 → 3 복원.
-           * 자동 이관은 약속하지 않는다(사실만). 시트 높이 계약(≤743 · 내부 스크롤 0)은 화면 검사로 확인.
+           * v23.71 ④ — v23.69 ②의 로그인 버튼 직전 3단계 파란 띠는 바로 위 안내 카드의 진행 막대와
+           * 같은 말을 두 번 하고 있어 걷어냈다(Claude·GPT: "3단계 표시가 복잡 / 단순화"). 이제 시트에는
+           * 진행 막대 하나와 저장 위치·파일명·불러오기 경로 한 줄만 남는다. 자동 이관 약속은 없다.
            */}
-          <p
-            className="flex flex-wrap items-center justify-center gap-1 rounded-xl bg-[#EEF5FF] px-2.5 py-1.5 text-[10px] font-bold leading-4 text-brand-700"
-            data-testid="guest-sheet-login-steps"
-          >
-            <span>{tr('로그인 전', 'Before signing in')}</span>
-            <span className="rounded-full bg-white px-1.5 py-[1px] ring-1 ring-[#CFE2FF]">{tr('1 백업 저장', '1 Save backup')}</span>
-            <span aria-hidden="true">→</span>
-            <span className="rounded-full bg-white px-1.5 py-[1px] ring-1 ring-[#CFE2FF]">{tr('2 로그인', '2 Sign in')}</span>
-            <span aria-hidden="true">→</span>
-            <span className="rounded-full bg-white px-1.5 py-[1px] ring-1 ring-[#CFE2FF]">{tr('3 복원', '3 Restore')}</span>
-          </p>
           {dataMode === 'supabase' ? (
             <>
               <button

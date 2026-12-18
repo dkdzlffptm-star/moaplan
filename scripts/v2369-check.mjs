@@ -121,8 +121,8 @@ try {
       return { text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), w: Math.round(r.width), h: Math.round(r.height), top: Math.round(r.top), fs: parseFloat(cs.fontSize), lines: Math.round(r.height / lh), scrollW: document.documentElement.scrollWidth };
     });
     record(
-      `① ${w}px — 홈 목적 한 줄 '함께 짜고 장소 투표하는 여행·모임 일정 · 지도·정산' · 한 줄 · 넘침 0`,
-      Boolean(purpose) && purpose.text === '함께 짜고 장소 투표하는 여행·모임 일정 · 지도·정산' && purpose.lines === 1 && purpose.h <= 18 && purpose.fs <= 12.5 && purpose.scrollW <= w,
+      `① ${w}px — 홈 목적 한 줄 '링크로 함께 짜고 장소 투표 · 여행·모임 일정·지도·N빵 정산' · 한 줄 · 넘침 0`,
+      Boolean(purpose) && purpose.text === '링크로 함께 짜고 장소 투표 · 여행·모임 일정·지도·N빵 정산' && purpose.lines === 1 && purpose.h <= 18 && purpose.fs <= 12.5 && purpose.scrollW <= w,
       purpose ? `"${purpose.text}" · h=${purpose.h} lines=${purpose.lines} fs=${purpose.fs} scrollW=${purpose.scrollW}` : '없음',
     );
   }
@@ -220,31 +220,33 @@ try {
     const dlg = document.querySelector('[role="dialog"]');
     const steps = document.querySelector('[data-testid="guest-sheet-steps"]');
     const note = document.querySelector('[data-testid="guest-sheet-steps-note"]');
-    const loginSteps = document.querySelector('[data-testid="guest-sheet-login-steps"]');
+    const path = document.querySelector('[data-testid="guest-sheet-backup-path"]');
     const backupBtn = document.querySelector('[data-testid="guest-sheet-backup"]');
-    if (!dlg || !steps || !loginSteps) return { dlg: Boolean(dlg), steps: Boolean(steps), loginSteps: Boolean(loginSteps) };
+    if (!dlg || !steps || !path) return { dlg: Boolean(dlg), steps: Boolean(steps), path: Boolean(path) };
     const rect = (el) => {
       const r = el.getBoundingClientRect();
       return { top: Math.round(r.top), bottom: Math.round(r.bottom), h: Math.round(r.height), right: Math.round(r.right) };
     };
-    const lr = rect(loginSteps);
+    const pr = rect(path);
     const nr = rect(note);
     const br = backupBtn ? rect(backupBtn) : null;
     return {
       dlg: true,
       steps: Boolean(steps),
-      loginText: (loginSteps.innerText ?? '').replace(/\s+/g, ' ').trim(),
-      login: lr,
+      pathText: (path.innerText ?? '').replace(/\s+/g, ' ').trim(),
+      path: pr,
       noteBottom: nr.bottom,
       backupTop: br?.top ?? null,
+      hasLoginSteps: Boolean(document.querySelector('[data-testid="guest-sheet-login-steps"]')),
+      hasBar: Boolean(document.querySelector('[data-testid="guest-sheet-steps-bar"]')),
       dialog: { h: Math.round(dlg.getBoundingClientRect().height), scrollH: dlg.scrollHeight, clientH: dlg.clientHeight },
       scrollW: document.documentElement.scrollWidth,
     };
   });
   record(
-    '③ 게스트 시트 — 로그인 직전 3단계 재안내(1 백업 저장 → 2 로그인 → 3 복원) · 안내 카드 아래·버튼 위',
-    Boolean(sheet.dlg) && sheet.steps && sheet.loginText.includes('백업 저장') && sheet.loginText.includes('로그인') && sheet.loginText.includes('복원') && sheet.login.top > sheet.noteBottom && (sheet.backupTop === null || sheet.login.bottom <= sheet.backupTop) && sheet.login.right <= 390,
-    sheet.dlg ? `"${sheet.loginText}" ${sheet.login?.w ?? '-'}×${sheet.login?.h}@${sheet.login?.top} · 안내카드 아래끝 ${sheet.noteBottom} · 버튼 위 ${sheet.backupTop}` : '시트 없음',
+    '③ 게스트 시트 — 진행 막대 + 경로 한 줄(다운로드 › moaplan-backup-날짜.json → 마이 › 고급 › 백업 파일에서 복원) · 중복 3단계 띠 없음',
+    Boolean(sheet.dlg) && sheet.steps && sheet.hasBar === true && sheet.hasLoginSteps === false && sheet.pathText.includes('다운로드') && sheet.pathText.includes('moaplan-backup') && sheet.pathText.includes('마이') && sheet.pathText.includes('고급') && sheet.pathText.includes('백업 파일에서 복원') && sheet.path.top > sheet.noteBottom && (sheet.backupTop === null || sheet.path.bottom <= sheet.backupTop) && sheet.path.right <= 390,
+    sheet.dlg ? `"${sheet.pathText.slice(0, 70)}" ${sheet.path?.w ?? '-'}×${sheet.path?.h}@${sheet.path?.top} · 안내카드 아래끝 ${sheet.noteBottom} · 버튼 위 ${sheet.backupTop}` : '시트 없음',
   );
   record(
     '③ 한 줄이 늘어도 시트가 화면 안(내부 스크롤 0 · h ≤ 743)',

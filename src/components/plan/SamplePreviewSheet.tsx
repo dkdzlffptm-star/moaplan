@@ -1,0 +1,241 @@
+import { useEffect, useState } from 'react';
+import { CloudDownload, FileText, Lock, X } from 'lucide-react';
+import { Modal } from '../ui/Modal';
+import { useTranslate } from '../../lib/i18n';
+
+type SampleTab = 'report' | 'offline';
+
+/**
+ * v23.71 ① — 팀 패스 결과물 **샘플 미리보기**(정산 PDF 리포트 · 오프라인 팩).
+ *
+ * 왜 만들었나
+ *   v23.70 3자 외부 평가 공통 1순위: "오프라인 팩·PDF 리포트 샘플이 없어 잠금 기능의 결과물을
+ *   미리 판단하기 어렵다 — 무료 '미리보기'는 내 일정만 보여 줄 뿐, 팀 패스에서 **어떤 모양의 파일**이
+ *   나오는지 보여 주지 않는다." 이 모달은 **예시 데이터만**으로 만든 견본을 보여 준다 —
+ *   내 일정의 실제 금액·이름·예약번호는 담기지 않는다(무료 범위 · 외부 호출 0 · 실결제 없음).
+ *
+ * 정산 탭의 '샘플 미리보기' 버튼, 팀 패스 페이월의 경계 카드 항목, 오프라인 팩 시트에서 열린다.
+ * 팀 패스 모달(Modal, z-940) 위에 겹쳐 떠야 하므로 Sheet(z-900) 대신 Modal 을 쓴다.
+ */
+export function SamplePreviewSheet({
+  open,
+  onClose,
+  initial = 'report',
+}: {
+  open: boolean;
+  onClose: () => void;
+  initial?: SampleTab;
+}) {
+  const tr = useTranslate();
+  const [tab, setTab] = useState<SampleTab>(initial);
+
+  useEffect(() => {
+    if (open) setTab(initial);
+  }, [open, initial]);
+
+  return (
+    <Modal open={open} onClose={onClose} label={tr('샘플 미리보기', 'Sample preview')}>
+      <div data-testid="sample-preview-sheet">
+        <div className="flex items-start justify-between gap-2">
+          <div className="min-w-0">
+            <h2 className="text-[17px] font-extrabold tracking-tight text-ink">{tr('샘플 미리보기', 'Sample preview')}</h2>
+            <p className="mt-0.5 text-[11px] leading-relaxed text-ink-mute">
+              {tr(
+                '예시 데이터로 만든 견본이에요 · 내 일정의 이름·금액·예약번호는 담기지 않아요.',
+                'A sample built from example data — none of your plan names, amounts or booking codes are used.',
+              )}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="-mr-1.5 -mt-1 rounded-full p-2 text-ink-faint active:bg-[#F2F4F6]"
+            aria-label={tr('닫기', 'Close')}
+            data-testid="sample-preview-close"
+          >
+            <X size={18} />
+          </button>
+        </div>
+
+        <div className="mt-2.5 grid grid-cols-2 gap-1.5 rounded-xl bg-[#F2F4F6] p-1" role="tablist">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === 'report'}
+            onClick={() => setTab('report')}
+            data-testid="sample-preview-tab-report"
+            className={`flex min-h-[36px] items-center justify-center gap-1 rounded-lg text-[11.5px] font-bold transition-colors ${
+              tab === 'report' ? 'bg-white text-brand-700 shadow-sm' : 'text-ink-soft'
+            }`}
+          >
+            <FileText size={13} /> {tr('정산 리포트 PDF', 'Report PDF')}
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === 'offline'}
+            onClick={() => setTab('offline')}
+            data-testid="sample-preview-tab-offline"
+            className={`flex min-h-[36px] items-center justify-center gap-1 rounded-lg text-[11.5px] font-bold transition-colors ${
+              tab === 'offline' ? 'bg-white text-brand-700 shadow-sm' : 'text-ink-soft'
+            }`}
+          >
+            <CloudDownload size={13} /> {tr('오프라인 팩', 'Offline pack')}
+          </button>
+        </div>
+
+        {tab === 'report' ? (
+          <div
+            className="mt-2.5 rounded-2xl border border-[#DDE3EA] bg-white p-3 shadow-sm"
+            data-testid="sample-report-page"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-[10px] font-extrabold tracking-wide text-brand">
+                MOAPLAN · {tr('정산 리포트 (예시)', 'SETTLEMENT REPORT (SAMPLE)')}
+              </p>
+              <span
+                className="shrink-0 rounded-full bg-[#FFF3D6] px-1.5 py-0.5 text-[9px] font-extrabold text-[#8A5A08]"
+                data-testid="sample-preview-badge"
+              >
+                {tr('샘플 · 예시 데이터', 'Sample · example data')}
+              </span>
+            </div>
+            <h3 className="mt-1 text-[14px] font-extrabold text-ink">
+              {tr('오사카 2박 3일 정산 리포트', 'Osaka 3-day settlement report')}
+            </h3>
+            <p className="mt-0.5 text-[10px] text-ink-mute">
+              {tr('2026. 3. 14 – 3. 16 · 오사카 · 참여자 4명 (민지 · 도윤 · 서연 · 나)', '14–16 Mar 2026 · Osaka · 4 people (Minji, Doyun, Seoyeon, Me)')}
+            </p>
+            <div className="mt-2 grid grid-cols-3 gap-1.5">
+              {[
+                { label: tr('총 지출', 'Total'), value: '₩1,284,500' },
+                { label: tr('1인당 평균', 'Per person'), value: '₩321,125' },
+                { label: tr('통화', 'Currencies'), value: tr('2종', '2') },
+              ].map((cell) => (
+                <div key={cell.label} className="rounded-lg bg-[#F7F8FA] px-2 py-1.5">
+                  <p className="text-[9px] font-bold text-ink-faint">{cell.label}</p>
+                  <p className="tnum text-[11.5px] font-extrabold text-ink">{cell.value}</p>
+                </div>
+              ))}
+            </div>
+            <div className="mt-2 space-y-1">
+              <div className="flex items-center justify-between rounded-lg bg-[#F7F8FA] px-2 py-1 text-[10px]">
+                <span className="font-bold text-ink-soft">JPY ¥ · 12{tr('건', ' items')}</span>
+                <span className="tnum text-ink-mute">
+                  ¥98,400 <span className="text-[9px] text-ink-faint">(1JPY = 9.27원)</span> = <b className="text-ink">₩912,000</b>
+                </span>
+              </div>
+              <div className="flex items-center justify-between rounded-lg bg-[#F7F8FA] px-2 py-1 text-[10px]">
+                <span className="font-bold text-ink-soft">KRW ₩ · 5{tr('건', ' items')}</span>
+                <span className="tnum text-ink-mute">₩372,500</span>
+              </div>
+            </div>
+            <div className="mt-2 rounded-xl border border-[#EEF1F5] p-2" data-testid="sample-report-transfers">
+              <p className="text-[10.5px] font-extrabold text-ink">{tr('최소 이체로 정산 (3건)', 'Settle with fewest transfers (3)')}</p>
+              {[
+                { from: tr('도윤', 'Doyun'), amount: '₩201,125' },
+                { from: tr('서연', 'Seoyeon'), amount: '₩191,125' },
+                { from: tr('나', 'Me'), amount: '₩186,625' },
+              ].map((row) => (
+                <div key={row.from} className="mt-1 flex items-center justify-between text-[10.5px]">
+                  <span className="font-semibold text-ink">
+                    {row.from} <span className="text-ink-faint">→</span> {tr('민지', 'Minji')}
+                  </span>
+                  <span className="tnum font-extrabold text-brand">{row.amount}</span>
+                </div>
+              ))}
+              <p className="mt-1 text-[9.5px] text-ink-faint">{tr('받을 계좌 · 예시 000-0000-0000', 'Account · sample 000-0000-0000')}</p>
+            </div>
+            <div className="mt-2 overflow-hidden rounded-xl border border-[#EEF1F5]" data-testid="sample-report-members">
+              <div className="grid grid-cols-[1fr_62px_62px_62px] bg-[#F7F8FA] px-2 py-1 text-[9px] font-bold text-ink-mute">
+                <span>{tr('이름', 'Name')}</span>
+                <span className="text-right">{tr('냄', 'Paid')}</span>
+                <span className="text-right">{tr('부담', 'Share')}</span>
+                <span className="text-right">{tr('잔액', 'Balance')}</span>
+              </div>
+              {[
+                { name: tr('민지', 'Minji'), paid: '900,000', balance: '+578,875' },
+                { name: tr('도윤', 'Doyun'), paid: '120,000', balance: '-201,125' },
+                { name: tr('서연', 'Seoyeon'), paid: '130,000', balance: '-191,125' },
+                { name: tr('나', 'Me'), paid: '134,500', balance: '-186,625' },
+              ].map((m) => (
+                <div key={m.name} className="grid grid-cols-[1fr_62px_62px_62px] items-center border-t border-[#F2F4F6] px-2 py-1 text-[10px]">
+                  <span className="truncate font-semibold text-ink">{m.name}</span>
+                  <span className="tnum text-right text-ink-soft">{m.paid}</span>
+                  <span className="tnum text-right text-ink-soft">321,125</span>
+                  <span className={`tnum text-right font-extrabold ${m.balance.startsWith('+') ? 'text-[#0F8A4B]' : 'text-[#D14343]'}`}>{m.balance}</span>
+                </div>
+              ))}
+            </div>
+            <p className="mt-2 rounded-lg bg-[#F7F8FA] px-2 py-1.5 text-[9.5px] leading-relaxed text-ink-mute">
+              {tr(
+                'PDF·인쇄로 저장하면 A4 한 장에 이렇게 담겨요 · CSV는 같은 숫자를 엑셀 표로 내보내요.',
+                'Save as PDF or print and this lands on one A4 page · CSV exports the same numbers as a spreadsheet.',
+              )}
+            </p>
+          </div>
+        ) : (
+          <div
+            className="mt-2.5 rounded-2xl border border-[#DDE3EA] bg-white p-3 shadow-sm"
+            data-testid="sample-offline-page"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <p className="flex items-center gap-1 text-[10px] font-extrabold tracking-wide text-[#1B6BE8]">
+                <CloudDownload size={12} /> MOAPLAN · {tr('오프라인 팩 (예시)', 'OFFLINE PACK (SAMPLE)')}
+              </p>
+              <span className="shrink-0 rounded-full bg-[#FFF3D6] px-1.5 py-0.5 text-[9px] font-extrabold text-[#8A5A08]">
+                {tr('샘플 · 예시 데이터', 'Sample · example data')}
+              </span>
+            </div>
+            <h3 className="mt-1 text-[14px] font-extrabold text-ink">{tr('오사카 2박 3일 (예시)', 'Osaka 3 days (sample)')}</h3>
+            <p className="mt-0.5 text-[10px] text-ink-mute">
+              {tr('약 42KB · 사진은 담지 않아요 · 인터넷 없이 이 화면 그대로 열려요', 'About 42 KB · no photos · opens like this without internet')}
+            </p>
+            <div className="mt-2 rounded-xl bg-[#F4F9FF] p-2.5">
+              <p className="text-[10px] font-extrabold text-[#1B6BE8]">{tr('Day 1 · 3. 14 (토)', 'Day 1 · 14 Mar')}</p>
+              <ul className="mt-1 space-y-1.5">
+                {[
+                  { time: '10:00', title: tr('간사이공항 도착', 'Arrive at Kansai Airport'), sub: tr('항공편 KE123 · 터미널 1', 'Flight KE123 · Terminal 1') },
+                  { time: '13:30', title: tr('난바 호텔 체크인', 'Check in at Namba hotel'), sub: tr('현지어 주소 大阪市中央区… · 숙소 출입번호 포함', 'Local address · door code included') },
+                  { time: '15:00', title: tr('도톤보리 산책', 'Walk Dotonbori'), sub: tr('메모 핀 · 저녁 18:30 예약', 'Note pin · dinner booked 18:30') },
+                ].map((row) => (
+                  <li key={row.time} className="flex gap-2 text-[10.5px]">
+                    <span className="tnum shrink-0 font-extrabold text-brand">{row.time}</span>
+                    <span className="min-w-0">
+                      <span className="block font-bold text-ink">{row.title}</span>
+                      <span className="block text-[9.5px] text-ink-mute">{row.sub}</span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-2 flex items-center gap-1 border-t border-[#DCE9FF] pt-1.5 text-[9.5px] font-semibold text-[#1B6BE8]">
+                <Lock size={10} /> {tr('고정 정보 2개 · 동선 스케치 1 → 2 → 3 · 바우처 번호', '2 pinned items · route sketch 1 → 2 → 3 · voucher codes')}
+              </div>
+            </div>
+            <p className="mt-2 rounded-lg bg-[#F7F8FA] px-2 py-1.5 text-[9.5px] leading-relaxed text-ink-mute">
+              {tr(
+                '저장한 오프라인 팩은 비행기·지하철에서도 이 모양 그대로 열리고, HTML 파일로 내보낼 수도 있어요.',
+                'A saved offline pack opens like this on a plane or underground, and can also export as an HTML file.',
+              )}
+            </p>
+          </div>
+        )}
+
+        <p className="mt-2.5 text-center text-[10px] leading-relaxed text-ink-faint">
+          {tr(
+            '지금은 전부 무료예요 · 팀 패스(베타 무료)에서 내 일정으로 이 모양을 만들 수 있어요.',
+            'Everything is free now · Team Pass (free in beta) makes this from your own plan.',
+          )}
+        </p>
+        <button
+          type="button"
+          onClick={onClose}
+          className="mt-2 w-full rounded-xl bg-[#F2F4F6] py-2.5 text-[12px] font-bold text-ink-soft active:bg-[#E5E8EB]"
+          data-testid="sample-preview-done"
+        >
+          {tr('닫기', 'Close')}
+        </button>
+      </div>
+    </Modal>
+  );
+}

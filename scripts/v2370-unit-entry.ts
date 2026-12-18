@@ -41,23 +41,23 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.70', BUILD_TAG);
-  ok(pkg.version === '0.8.70', pkg.version);
+  ok(BUILD_TAG === 'v23.71', BUILD_TAG);
+  ok(pkg.version === '0.8.71', pkg.version);
   return APP_VERSION_LABEL;
 });
 
 /* ② */
-check('② 홈 목적 한 줄 — 함께 짜고 장소 투표하는 여행·모임 일정 · 지도·정산(ko/en)', () => {
+check('② 홈 목적 한 줄 — 링크로 함께 짜고 장소 투표 · 여행·모임 일정·지도·N빵 정산(ko/en)', () => {
   const i18n = read('src/lib/i18n.ts');
   const at = i18n.indexOf("'home.purpose': {");
   ok(at > 0, 'i18n 에 home.purpose 키가 없다');
   const block = i18n.slice(at, at + 420);
-  ok(/ko: '함께 짜고 장소 투표하는 여행·모임 일정 · 지도·정산'/.test(block), '한국어 문장이 계약과 다르다');
+  ok(/ko: '링크로 함께 짜고 장소 투표 · 여행·모임 일정·지도·N빵 정산'/.test(block), '한국어 문장이 계약과 다르다');
   ok(/en: '[^']+'/.test(block), '영어 문장이 없다');
-  ok(/함께 짜고/.test(block) && /투표/.test(block) && /일정/.test(block) && /지도/.test(block) && /정산/.test(block), '협업·투표·일정·지도·정산이 문장에 없다');
+  ok(/함께 짜고/.test(block) && /투표/.test(block) && /일정/.test(block) && /지도/.test(block) && /N빵 정산/.test(block), '협업·투표·일정·지도·정산이 문장에 없다');
   const hs = code('src/components/HomeScreen.tsx');
   ok(/data-testid="home-purpose"/.test(hs) && /t\('home\.purpose'\)/.test(hs), '홈이 목적 한 줄을 그리지 않는다');
-  return 'ko: 함께 짜고 장소 투표하는 여행·모임 일정 · 지도·정산';
+  return 'ko: 링크로 함께 짜고 장소 투표 · 여행·모임 일정·지도·N빵 정산';
 });
 
 /* ③ */
@@ -97,7 +97,7 @@ check("④ 지도 카드 — '대중교통·운전 시간은 계산하지 않아
   ok(at > 0, 'map-transit-limit 줄이 없다');
   const block = rm.slice(at - 200, at + 700);
   ok(/대중교통·운전 시간은 계산하지 않아요/.test(block), '수단별 시간을 계산하지 않는다는 문구가 없다');
-  ok(/구간을 누르면 외부 지도 앱/.test(block), '외부 지도 앱 버튼의 역할을 먼저 말하지 않는다');
+  ok(/구간을 누르면 지도 앱 길찾기/.test(block), '외부 지도 앱 버튼의 역할을 먼저 말하지 않는다');
   ok(!/fetch\(|apiKey|key=/.test(block), '무료 범위를 넘는 외부 호출이 붙었다');
   ok(rm.includes('data-testid="map-note-default"') && at > rm.indexOf('data-testid="map-note-default"'), '한계 줄이 기본 안내(map-note-default) 안에 없다');
   /* 폴백 안내 카드 여백 + 이유 title 툴팁 — 기존 sr-only 이유·구조는 유지 */

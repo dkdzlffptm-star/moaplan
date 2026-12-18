@@ -12,6 +12,7 @@ import { EXPENSE_CATEGORY_META, CURRENCY_RATES } from '../../types';
 import { ReceiptScanSheet, type ReceiptScanPrefill } from './ReceiptScanSheet';
 import { CurrencyConvertCard } from './CurrencyConvertCard';
 import { SettlementReportSheet } from './SettlementReportSheet';
+import { SamplePreviewSheet } from './SamplePreviewSheet';
 import { usePro, PRO_PASS_DAYS, PRO_PASS_PRICE_KRW } from '../../lib/pro';
 import { RECEIPT_FREE_PER_PLAN, receiptScansUsed } from '../../lib/freeLimits';
 import { copyText, isAutoGuestName, memberDisplayNames, won, wonCompact } from '../../lib/format';
@@ -60,6 +61,8 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
   const [memberConfirmRemove, setMemberConfirmRemove] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
+  /* v23.71 ① — 정산 탭에서 여는 예시 데이터 샘플 미리보기(PDF 리포트·오프라인 팩 견본) */
+  const [sampleOpen, setSampleOpen] = useState(false);
   const [account, setAccount] = useState('');
   const [accountInput, setAccountInput] = useState('');
   /** 단체(7명+): 미정산만 보기 · 참여자별 잔액 펼치기 */
@@ -695,6 +698,18 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
           <span className="ml-auto text-[10.5px] font-bold text-brand">{tr('리포트 보기', 'Open report')} ›</span>
         </div>
       </button>
+      {/*
+       * v23.71 ① — 3자 공통 1순위: 팀 패스 결과물(정산 PDF 리포트·오프라인 팩)의 **모양**을
+       * 무료 사용자도 예시 데이터로 먼저 볼 수 있게 한다. 리포트 카드 바로 아래 가벼운 버튼 하나.
+       */}
+      <button
+        type="button"
+        onClick={() => setSampleOpen(true)}
+        className="mt-1 flex min-h-[36px] w-full items-center justify-center gap-1 rounded-xl bg-[#F7F8FA] px-2 py-2 text-[11px] font-bold text-ink-soft ring-1 ring-[#E7EBF0] active:bg-[#EEF1F5]"
+        data-testid="report-sample-preview"
+      >
+        {tr('샘플 미리보기 · PDF 리포트·오프라인 팩 견본', 'Sample preview · PDF report & offline pack')}
+      </button>
 
       {/*
        * v23.63 ① — "3,900원이 여행 1회 기준으로 왜 그 값인가"(3자 공통 수익 지적)에 **숫자로** 답한다.
@@ -1025,6 +1040,8 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
           onOpenPaywall?.(tr('팀 패스로 정산 리포트를 내보내세요', 'Export the settlement report with Team Pass'));
         }}
       />
+
+      <SamplePreviewSheet open={sampleOpen} onClose={() => setSampleOpen(false)} />
 
       <Modal open={budgetOpen} onClose={() => setBudgetOpen(false)} label={tr('목표 예산 설정', 'Set a budget')}>
         <h2 className="text-[17px] font-bold text-ink">{tr('목표 총 예산 (원)', 'Total budget (KRW)')}</h2>
