@@ -41,36 +41,35 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.71', BUILD_TAG);
-  ok(pkg.version === '0.8.71', pkg.version);
+  ok(BUILD_TAG === 'v23.72', BUILD_TAG);
+  ok(pkg.version === '0.8.72', pkg.version);
   return APP_VERSION_LABEL;
 });
 
 /* ② */
-check('② 지도 조작 버튼 — 보이는 32px 유지 · after: 히트 띠로 위아래/좌우 44px · 두 띠 겹침 0', () => {
+check('② 지도 조작 버튼 — 상단 바에서 보이는 32px 유지 · after: 히트 띠 44px(위아래·좌우 7px) · 두 띠 겹침 0', () => {
   const map = code('src/components/plan/RouteMap.tsx');
   const lockAt = map.indexOf('data-testid="map-drag-toggle"');
   ok(lockAt > 0, '지도 조작 토글이 사라졌다');
   const lockBlock = map.slice(lockAt - 700, lockAt);
   ok(/min-h-\[32px\]/.test(lockBlock), '지도 조작 토글 보이는 높이(32px) 계약이 깨졌다');
-  ok(/absolute right-2 top-2 z-\[500\]/.test(lockBlock), '지도 조작 토글 자리(top-2 right-2) 회귀');
-  /* 위로 8 · 아래로 4 → 32+12=44. 아래 버튼은 위로 4 · 아래로 8(8px 간격을 반씩 나눠 쓴다). */
-  ok(/after:absolute/.test(lockBlock) && /after:-top-\[8px\]/.test(lockBlock) && /after:-bottom-\[4px\]/.test(lockBlock) && /after:left-0/.test(lockBlock) && /after:right-0/.test(lockBlock) && /after:content-\[''\]/.test(lockBlock),
-    '지도 조작 토글 히트 띠(위 8 · 아래 4)가 없다');
+  /* v23.72 ② 계약 갱신 — 지도 위 플로팅(top-2 right-2) → 지도 밖 상단 바(map-controls-bar) */
+  ok(/data-testid="map-controls-bar"/.test(map.slice(lockAt - 3000, lockAt)), '지도 조작이 상단 바(map-controls-bar) 안에 없다');
+  ok(!/absolute right-2 top-2 z-\[500\]/.test(lockBlock), '지도 조작이 아직 지도 위 플로팅(top-2 right-2)이다');
+  /* 위아래 7px씩 → 32+14=46 명목(실측 ≥44). 옆 버튼과 8px 간격이어도 좌우 띠 7px 확장은 겹치지 않는다(7 < 8). */
+  ok(/after:absolute/.test(lockBlock) && /after:-top-\[7px\]/.test(lockBlock) && /after:-bottom-\[7px\]/.test(lockBlock) && /after:left-0/.test(lockBlock) && /after:right-0/.test(lockBlock) && /after:content-\[''\]/.test(lockBlock),
+    '지도 조작 토글 히트 띠(위아래 7px)가 없다');
   const immAt = map.indexOf('data-testid="map-immersive"');
   ok(immAt > 0, '크게 보기 버튼이 사라졌다');
   const immBlock = map.slice(immAt - 900, immAt);
   ok(/flex h-8 w-8/.test(immBlock), '크게 보기 버튼 보이는 크기(32×32) 회귀');
-  ok(/style=\{\{ top: 48 \}\}/.test(immBlock), '크게 보기 버튼 top 48 회귀');
-  ok(/after:absolute/.test(immBlock) && /after:-top-\[4px\]/.test(immBlock) && /after:-bottom-\[8px\]/.test(immBlock) && /after:-left-\[6px\]/.test(immBlock) && /after:-right-\[6px\]/.test(immBlock),
-    '크게 보기 히트 띠(위 4 · 아래 8 · 좌우 6)가 없다');
-  /* 간격 8px: 위 버튼 bottom(8+32=40) + 8 = 아래 버튼 top 48. 히트는 경계 44 에서만 맞닿는다. */
-  const lockHitBottom = 40 + 4;
-  const immHitTop = 48 - 4;
-  ok(lockHitBottom === immHitTop, `히트 경계 ${lockHitBottom} ≠ ${immHitTop}`);
-  ok(32 + 8 + 4 === 44 && 32 + 4 + 8 === 44, '히트 높이 합산이 44px 이 아니다');
-  ok(32 + 6 + 6 === 44, '크게 보기 히트 폭이 44px 이 아니다');
-  return '시각 32px · 간격 8px 유지 · 히트 44px(겹침 0, y=44 경계)';
+  ok(!/style=\{\{ top: 48 \}\}/.test(immBlock), '크게 보기가 아직 지도 위(top 48)다');
+  ok(/after:absolute/.test(immBlock) && /after:-top-\[7px\]/.test(immBlock) && /after:-bottom-\[7px\]/.test(immBlock) && /after:-left-\[7px\]/.test(immBlock) && /after:-right-\[7px\]/.test(immBlock),
+    '크게 보기 히트 띠(위아래·좌우 7px)가 없다');
+  ok(/justify-end gap-2/.test(map.slice(immAt - 2500, immAt)), '상단 바 버튼 간격(gap-2 = 8px)이 아니다');
+  ok(32 + 7 + 7 === 46 && 32 + 7 + 7 >= 44, '히트 띠 합산(32+14)이 44px 이상이 아니다');
+  ok(7 < 8, '히트 띠 좌우 확장(7px)이 간격(8px)을 넘는다');
+  return '상단 바 · 시각 32px · 간격 8px · 히트 44px(after ±7px, 겹침 0)';
 });
 
 /* ③ */

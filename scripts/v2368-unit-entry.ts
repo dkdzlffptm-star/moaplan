@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.71', BUILD_TAG);
-  ok(pkg.version === '0.8.71', pkg.version);
+  ok(BUILD_TAG === 'v23.72', BUILD_TAG);
+  ok(pkg.version === '0.8.72', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -57,18 +57,17 @@ check("② 지도 위 Floating UI — 힌트 칩과 상시 라벨이 같은 자�
   ok(/immersiveHint && !immersive \?/.test(branch), '힌트/라벨이 either-or 삼항이 아니다');
   const hintBlock = map.slice(hintAt - 400, labelAt);
   const labelBlock = map.slice(labelAt - 300, labelAt + 400);
-  ok(/right-12/.test(hintBlock) && /right-12/.test(labelBlock), '힌트·라벨이 같은 x 자리(right-12)가 아니다');
-  /* 버튼 히트 띠는 after: -left-[6px] — 390 기준 히트 왼끝 = 390-8-32-6 = 344, right-12(48) 오른끝 = 342. */
-  const hitLeft = 390 - 8 - 32 - 6;
-  const labelRight = 390 - 48;
-  ok(labelRight <= hitLeft - 1, `라벨 오른끝(${labelRight})이 히트 띠 왼끝(${hitLeft})과 겹친다`);
+  /* v23.72 ② 계약 갱신 — 힌트·라벨은 지도 밖 상단 바(map-controls-bar)에서 크게 보기 버튼 왼쪽(8px) 한 자리에 붙는다. */
+  ok(/data-testid="map-controls-bar"/.test(map.slice(hintAt - 1500, hintAt)), '힌트/라벨이 상단 바 안에 없다');
+  ok(/justify-end gap-2/.test(map.slice(hintAt - 1500, hintAt)), '힌트/라벨 자리가 버튼 왼쪽 8px(gap-2)가 아니다');
+  /* 버튼 히트 띠는 after: -left-[7px] — 8px 간격 안에 들어와 라벨과 겹치지 않는다. */
+  ok(7 < 8, '히트 띠(7px)가 간격(8px)을 넘는다');
   ok(/pointer-events-none/.test(labelBlock), '상시 라벨이 지도 조작을 가로챈다');
-  ok(/top: 58/.test(labelBlock), '상시 라벨이 아이콘과 같은 높이(top 58)가 아니다');
   /* v23.64 ④ 의 '재발견' 계약은 남는다 — 1회 힌트 뒤에도 같은 자리에 라벨. */
   ok(/원래/.test(labelBlock) && /크게/.test(labelBlock), '라벨 문구(크게/원래)가 없다');
   const labelCount = (map.match(/data-testid="map-immersive-label"/g) ?? []).length;
   ok(labelCount === 1, `상시 라벨이 ${labelCount}개 — 지도 위 요소가 늘었다`);
-  return '힌트/라벨 한 자리 · 오른끝 342 ≤ 히트 왼끝 344 · 라벨 1개';
+  return '힌트/라벨 한 자리 · 상단 바 버튼 왼쪽 8px · 라벨 1개';
 });
 
 /* ③ */

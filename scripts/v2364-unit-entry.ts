@@ -46,8 +46,8 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.71', BUILD_TAG);
-  ok(pkg.version === '0.8.71', pkg.version);
+  ok(BUILD_TAG === 'v23.72', BUILD_TAG);
+  ok(pkg.version === '0.8.72', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -108,8 +108,9 @@ check('④ RouteMap — 폴백 링크가 안내문 첫 줄 · 크게 보기 상�
   /* v23.68 ② 계약 갱신 — 상시 라벨이 아이콘 '아래'에서 **아이콘 왼쪽(같은 높이)** 으로 옮겨졌다.
      1회 힌트 칩과 라벨이 같은 자리에서 상태만 바꿔 보이므로 지도 위에 뜨는 요소가 하나 줄었다. */
   const labelBlock = map.slice(labelAt - 700, labelAt + 300);
-  ok(/right-12/.test(labelBlock), '라벨이 아이콘 왼쪽(right-12) 자리가 아니다');
-  ok(/top: 58/.test(labelBlock), '라벨이 아이콘(top 48·32px)과 같은 높이가 아니다');
+  /* v23.72 ② 계약 갱신 — 상시 라벨은 지도 밖 상단 바(map-controls-bar)에서 크게 보기 버튼 왼쪽(gap 8px)에 붙는다. */
+  ok(/data-testid="map-controls-bar"/.test(map.slice(labelAt - 3500, labelAt)), '상시 라벨이 상단 바 안에 없다');
+  ok(/justify-end gap-2/.test(map.slice(labelAt - 3500, labelAt)), '라벨이 크게 보기 버튼 바로 왼쪽(8px)이 아니다');
   ok(/pointer-events-none/.test(labelBlock), '라벨이 지도 조작을 가로챈다');
   ok(/원래/.test(labelBlock) && /크게/.test(labelBlock), '라벨 문구(크게/원래)가 없다');
   const hintAt = map.indexOf('data-testid="map-immersive-hint"');

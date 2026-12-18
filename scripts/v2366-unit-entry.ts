@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.71', BUILD_TAG);
-  ok(pkg.version === '0.8.71', pkg.version);
+  ok(BUILD_TAG === 'v23.72', BUILD_TAG);
+  ok(pkg.version === '0.8.72', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -61,7 +61,8 @@ check('② 지도 — 폴백 고지가 지도 위를 떠나 안내문 첫 줄로
   ok(/role="status"/.test(block), '폴백 고지 role=status 회귀');
   ok(/data-testid="map-route-fallback-why"/.test(block), '폴백 이유(sr-only) 회귀');
   /* 지도 위에 남는 오버레이: 해외 자동 안내 + 오른쪽 조작 기둥뿐. */
-  ok(/absolute right-2 top-2 z-\[500\]/.test(map), '오른쪽 조작 기둥 위치 회귀');
+  /* v23.72 ② 계약 갱신 — 오른쪽 조작 기둥은 지도 밖 상단 바(map-controls-bar)로 옮겼다. 해외 자동 안내는 지도 위에 남는다. */
+  ok(/data-testid="map-controls-bar"/.test(map), '지도 상단 조작 바(map-controls-bar) 위치 회귀');
   ok(/MapAutoNotice/.test(map), '해외 자동 안내 회귀');
   /* Tailwind 3.4 가 만들지 않는 /97 은 쓰지 않는다(실측: 생성 CSS 에 규칙 없음 → 배경 없음).
      RouteMap 은 주석에 옛 클래스 이름을 남겨 두므로 **주석을 걷어낸 코드**로 본다. */

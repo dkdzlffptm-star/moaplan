@@ -610,20 +610,26 @@ export function HomeScreen({
              * v23.66 교차검증 보강 — 임의색(#FBFCFD·#F2F4F6)은 `html.dark` 자동 반전이 없어 다크 테마에서
              * 밝은 카드 위에 밝은 글자가 된다. dark: 짝을 반드시 함께 둔다.
              */
-            className="mt-2 flex w-full items-center gap-2 rounded-xl border border-[#EEF1F4] bg-[#FBFCFD] px-2.5 py-1.5 text-left active:bg-[#F4F6F8] dark:border-white/10 dark:bg-white/5 dark:active:bg-white/10"
+            className="mt-2 flex w-full items-start gap-2 rounded-xl border border-[#EEF1F4] bg-[#FBFCFD] px-2.5 py-1.5 text-left active:bg-[#F4F6F8] dark:border-white/10 dark:bg-white/5 dark:active:bg-white/10"
             aria-label={tr('게스트 일정 백업 저장 안내 열기', 'Open guest backup guidance')}
             data-testid="home-guest-backup-nudge"
           >
-            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#F2F4F6] text-ink-soft dark:bg-white/10 dark:text-white/80">
-              <CloudDownload size={14} />
+            <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#F2F4F6] text-ink-soft dark:bg-white/10 dark:text-white/80">
+              <CloudDownload size={13} />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-[11.5px] font-semibold leading-snug text-ink-soft">
-                {tr('게스트 일정, 백업해 두면 안심이에요', 'Guest plans — a backup keeps them safe')}
+              {/*
+               * v23.72 ③ — 홈 상단 밀도 정리(Gemini: "첫 화면에서 백업 안내 박스가 지나치게 크다 — 1줄 배너로 축소").
+               * v23.71 까지 다섯 줄(제목·상태·막대·3단계·경로)이 115px 남짓을 차지해 일정 카드가 밀렸다.
+               * 제목 옆에 '백업 저장'을 올리고, 막대와 3단계를 한 줄에 나란히, 상태는 그 아래 한 줄만 남겼다.
+               * 긴 저장 위치·파일명·복원 경로는 이 카드에서 거두어 시트(GuestSaveSheet) 안에 집중한다.
+               */}
+              <span className="flex items-center justify-between gap-1.5">
+                <span className="text-[11.5px] font-semibold leading-snug text-ink-soft">
+                  {tr('게스트 일정, 백업해 두면 안심이에요', 'Guest plans — a backup keeps them safe')}
+                </span>
+                <span className="shrink-0 text-[10.5px] font-bold text-brand">{tr('백업 저장', 'Back up')}</span>
               </span>
-              {/* v23.60 ③ — 둘째 줄을 `truncate` 로 잘라 `…이어갈` 에서 끊기던 것을, 문장을 줄이고
-                  **두 줄까지** 보이게 한다(Gemini: "홈 백업 줄 둘째 문장이 잘린다"). 390px 에서는
-                  한 줄, 360px 에서는 두 줄로 접히며 카드가 13px 안에서만 자란다. */}
               <span className="mt-0.5 block break-keep text-[10px] leading-snug text-ink-mute" data-testid="home-guest-backup-state">
                 {/*
                  * v23.59 ③ — 막연한 권유 대신 **지금 내 상태**를 말한다(GPT·Claude: "백업하면 뭐가 안전해지는지
@@ -637,34 +643,28 @@ export function HomeScreen({
                     )
                   : tr('아직 백업한 적 없어요 · 한 번 받아 두면 새 기기에서도 이어가요', 'No backup yet · one file carries it to a new device')}
               </span>
-              {/* v23.71 ④ — 칩 3개 대신 진행 막대 + 한 줄 상태로 단순화한다(Claude·GPT).
-                  토큰('1 백업 저장 … · 2 로그인 전 · 3 복원 남음')은 그대로 두고 색·테두리만 걷어냈다. */}
-              <span className="mt-1.5 flex items-center gap-1" aria-hidden="true" data-testid="home-guest-backup-bar">
-                <span className={`h-1 flex-1 rounded-full ${lastBackupAt ? (lastBackupConfirmed ? 'bg-[#2E9E6B]' : 'bg-[#E2B14A]') : 'bg-[#D5DDE6] dark:bg-white/15'}`} />
-                <span className="h-1 flex-1 rounded-full bg-[#D5DDE6] dark:bg-white/15" />
-                <span className="h-1 flex-1 rounded-full bg-[#D5DDE6] dark:bg-white/15" />
-              </span>
-              <span className="mt-1 flex flex-wrap items-center gap-1 text-[9.5px] font-bold leading-4" data-testid="home-guest-backup-status">
-                <span className={lastBackupAt ? (lastBackupConfirmed ? 'text-[#0B6B4F] dark:text-emerald-300' : 'text-[#9A6A00] dark:text-amber-300') : 'text-ink-soft'}>
-                  {lastBackupAt
-                    ? lastBackupConfirmed
-                      ? tr('1 백업 저장 완료', '1 Backup saved')
-                      : tr('1 백업 저장 확인 전', '1 Backup unconfirmed')
-                    : tr('1 백업 저장 전', '1 Save backup')}
+              {/* v23.71 ④ 칩 3개 → 진행 막대 + 한 줄 상태. v23.72 ③ 막대와 상태를 한 줄에 나란히 둔다. */}
+              <span className="mt-1 flex items-center gap-1.5" data-testid="home-guest-backup-progress">
+                <span className="flex w-14 shrink-0 items-center gap-0.5" aria-hidden="true" data-testid="home-guest-backup-bar">
+                  <span className={`h-1 flex-1 rounded-full ${lastBackupAt ? (lastBackupConfirmed ? 'bg-[#2E9E6B]' : 'bg-[#E2B14A]') : 'bg-[#D5DDE6] dark:bg-white/15'}`} />
+                  <span className="h-1 flex-1 rounded-full bg-[#D5DDE6] dark:bg-white/15" />
+                  <span className="h-1 flex-1 rounded-full bg-[#D5DDE6] dark:bg-white/15" />
                 </span>
-                <span aria-hidden="true" className="text-ink-faint">→</span>
-                <span className="text-ink-mute">{tr('2 로그인 전', '2 Sign-in pending')}</span>
-                <span aria-hidden="true" className="text-ink-faint">→</span>
-                <span className="text-ink-mute">{tr('3 복원 남음', '3 Restore pending')}</span>
-              </span>
-              <span className="mt-0.5 block break-keep text-[9.5px] leading-snug text-ink-mute" data-testid="home-guest-backup-path">
-                {tr(
-                  "다운로드 › moaplan-backup-날짜.json → 로그인 후 마이 › 고급 › '백업 파일에서 복원'",
-                  "Downloads › moaplan-backup-date.json → after signing in, My › Advanced › 'Restore from a backup file'",
-                )}
+                <span className="flex min-w-0 flex-wrap items-center gap-x-1 text-[9.5px] font-bold leading-4" data-testid="home-guest-backup-status">
+                  <span className={lastBackupAt ? (lastBackupConfirmed ? 'text-[#0B6B4F] dark:text-emerald-300' : 'text-[#9A6A00] dark:text-amber-300') : 'text-ink-soft'}>
+                    {lastBackupAt
+                      ? lastBackupConfirmed
+                        ? tr('1 백업 저장 완료', '1 Backup saved')
+                        : tr('1 백업 저장 확인 전', '1 Backup unconfirmed')
+                      : tr('1 백업 저장 전', '1 Save backup')}
+                  </span>
+                  <span aria-hidden="true" className="text-ink-faint">→</span>
+                  <span className="text-ink-mute">{tr('2 로그인 전', '2 Sign-in pending')}</span>
+                  <span aria-hidden="true" className="text-ink-faint">→</span>
+                  <span className="text-ink-mute">{tr('3 복원 남음', '3 Restore pending')}</span>
+                </span>
               </span>
             </span>
-            <span className="shrink-0 text-[10.5px] font-bold text-brand">{tr('백업 저장', 'Back up')}</span>
           </button>
         )}
 

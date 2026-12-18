@@ -43,8 +43,8 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.71', BUILD_TAG);
-  ok(pkg.version === '0.8.71', pkg.version);
+  ok(BUILD_TAG === 'v23.72', BUILD_TAG);
+  ok(pkg.version === '0.8.72', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -62,8 +62,8 @@ check('② ProModal — 무료/유료 경계(계속 무료 4가지 + 패스에�
   for (const word of [
     'AI 10초 코스 2회 이후',
     '영수증 AI 스캔 3장 이후',
-    '정산 CSV·PDF·복사',
-    '오프라인 팩 저장·열람',
+    '정산 리포트',
+    '오프라인 팩',
     '포토북 30장 이후',
   ]) {
     ok(glance.includes(word), `잠기는 경계 '${word}' 가 없다`);

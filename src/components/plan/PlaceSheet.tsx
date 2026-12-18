@@ -1777,6 +1777,19 @@ export function PlaceSheet({
               maxLength={160}
               onChange={(e) => setMemo(e.target.value)}
             />
+            {/*
+             * v23.72 ④ — 해외 장소는 영업시간·평점이 지도에서 오지 않는다(Claude: "그 한 줄을 장소 추가 시점의
+             * 입력 안내로 바꿔 사용자가 직접 정보를 채우게"). 검색을 마치고 **이 장소를 입력하는 이 자리**에서
+             * 메모와 현지어 주소를 어떻게 쓸지 알려 준다 — 새 필드·외부 호출 없이 안내만 보탠다.
+             */}
+            {overseasSearch && (
+              <p className="mt-1 text-[10.5px] leading-relaxed text-ink-faint" data-testid="place-memo-overseas-hint">
+                {tr(
+                  '해외 장소는 영업시간·평점이 담기지 않아요 — 메모에 적어 두면 일정에서 바로 보여요. 현지어 주소를 넣어 두면 기사님께 보여주기에서 그대로 써요.',
+                  'Overseas places come without opening hours or ratings — note them here to see them in your plan. A local-language address is used as-is in the driver view.',
+                )}
+              </p>
+            )}
           </div>
 
           {isCustom && (

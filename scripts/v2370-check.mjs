@@ -367,7 +367,7 @@ try {
   });
   record(
     "⑤ 경계 카드 '패스에서 열려요' — 기능 단위 2열 대비(무료 한도 → 팀 패스)",
-    passDetail.grid && passDetail.items.length === 5 && ['AI 10초 코스 2회 이후 → 무제한', '영수증 AI 스캔 3장 이후 → 무제한', '정산 CSV·PDF·복사 (무료: 미리보기)', '오프라인 팩 저장·열람 (무료: 미리보기)', '포토북 30장 이후 → 무제한'].every((t) => passDetail.items.includes(t)),
+    passDetail.grid && passDetail.items.length === 5 && ['AI 10초 코스 2회 이후 → 무제한', '영수증 AI 스캔 3장 이후 → 무제한', '정산 리포트 미리보기 ↗', '오프라인 팩 미리보기 ↗', '포토북 30장 이후 → 무제한'].every((t) => passDetail.items.includes(t)),
     `항목 ${passDetail.items.length}개 · ${passDetail.items.join(' / ').slice(0, 120)}`,
   );
   record(

@@ -45,8 +45,8 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.71', BUILD_TAG);
-  ok(pkg.version === '0.8.71', pkg.version);
+  ok(BUILD_TAG === 'v23.72', BUILD_TAG);
+  ok(pkg.version === '0.8.72', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -132,9 +132,9 @@ check('⑥ RouteMap — 크게 보기 첫 1회 힌트 · 이동 잠금과 8px �
   ok(/moaplan\.mapImmersiveHint\.v1/.test(rm), '1회 기록 키가 없다');
   ok(/localStorage\.getItem\('moaplan\.mapImmersiveHint\.v1'\) !== 'done'/.test(rm), '처음 한 번만 띄우지 않는다');
   ok(/dismissImmersiveHint/.test(rm) && /toggleImmersive[\s\S]{0,200}dismissImmersiveHint\(\)/.test(rm), '크게 보기를 켜도 힌트가 남는다');
-  ok(/style=\{\{ top: 48 \}\}/.test(rm), '크게 보기 top 이 48px(간격 8px)이 아니다');
-  ok(/right-12/.test(rm), '힌트가 버튼 바로 옆(8px)이 아니다');
-  return '힌트 1회 · top 48px(잠금 8+32 → 8px 간격)';
+  ok(/data-testid="map-controls-bar"/.test(rm), '상단 바(map-controls-bar)가 없다');
+  ok(/justify-end gap-2/.test(rm.slice(rm.indexOf('data-testid="map-controls-bar"') - 300, rm.indexOf('data-testid="map-immersive-hint"') + 200)), '힌트가 버튼 바로 옆(gap 8px)이 아니다');
+  return '힌트 1회 · 상단 바 gap 8px(잠금·크게 옆)';
 });
 
 /* ⑦ */

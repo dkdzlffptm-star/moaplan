@@ -369,7 +369,63 @@ export function RouteMap({
               <MapProviderSwitch overseas={overseas} active={activeMap} />
             </div>
           )}
-          {/* 지도 위에 얹는 컨트롤(자동 안내·조작 버튼)은 지도 영역 안에 둔다 — 아래 안내문과 겹치지 않게 */}
+          {/*
+           * v23.72 ② — 지도 위 플로팅 버튼(지도 조작·지도 크게 보기)을 **지도 밖 상단 바**로 옮겼다(Gemini:
+           * "'지도 크게 보기'·'지도 조작' 플로팅 버튼이 핀·경로 선을 가린다 — 지도 밖 상단 열로").
+           * 지도 위에 떠 있던 버튼·힌트가 사라져 가운데 핀·동선을 그대로 본다. 오른쪽 정렬 순서는
+           * [힌트/라벨] [크게 보기 32×32] [지도 조작 73×32] — 8px 간격, after: 히트 띠는 위아래/좌우 6px
+           * (32+12=44)로 확장하고 두 띠가 겹치지 않는다(실측 검사). 힌트/라벨 either-or 와 라벨 계약 유지.
+           */}
+          <div className="flex items-center justify-end gap-2 border-t border-[#F2F4F6] px-2 py-1.5" data-testid="map-controls-bar">
+          {immersiveHint && !immersive ? (
+            <button
+              type="button"
+              onClick={toggleImmersive}
+              className="inline-flex min-h-[26px] items-center rounded-full bg-white px-2 text-[9.5px] font-bold text-brand-700 shadow-sm ring-1 ring-[#DCE9FF] dark:bg-white/10 dark:text-brand-200 dark:ring-white/20"
+              data-testid="map-immersive-hint"
+            >
+              {trText('지도 크게 보기', 'Expand map')}
+            </button>
+          ) : (
+            <span
+              className="pointer-events-none flex items-center text-[9px] font-bold leading-[12px] text-ink-soft"
+              aria-hidden="true"
+              data-testid="map-immersive-label"
+            >
+              {immersive ? trText('원래', 'Fit') : trText('크게', 'Big')}
+            </span>
+          )}
+          <button
+            type="button"
+            onClick={toggleImmersive}
+            aria-pressed={immersive}
+            aria-label={immersive ? trText('지도 원래 크기로', 'Back to normal map size') : trText('지도 크게 보기', 'Expand map')}
+            title={immersive ? trText('지도 원래 크기로', 'Back to normal map size') : trText('지도 크게 보기', 'Expand map')}
+            className={`relative flex h-8 w-8 items-center justify-center rounded-full border border-[#E5E8EB] bg-white shadow-sm after:absolute after:-bottom-[7px] after:-top-[7px] after:-left-[7px] after:-right-[7px] after:content-[''] dark:border-white/15 dark:bg-white/10 ${
+              immersive ? 'text-brand' : 'text-ink-soft'
+            }`}
+            data-testid="map-immersive"
+          >
+            {immersive ? <Minimize2 size={13} /> : <Maximize2 size={13} />}
+          </button>
+          {/*
+           * v23.67 ① — 터치 히트 영역 44px(보이는 크기 32px 유지). `after:` 가짜 요소로 누르는 띠만 넓힌다
+           * (v23.48 ② 문법). v23.72 ② 상단 바에서도 위아래 7px씩(32+14=46 → 실측 44 이상) 확장하고,
+           * 옆 버튼과는 8px 간격이라 크게 보기의 좌우 7px 띠와 닿지 않는다(겹침 0, 실측).
+           */}
+          <button
+            type="button"
+            onClick={() => setLocked((prev) => !prev)}
+            className={`relative flex min-h-[32px] items-center gap-1 rounded-full px-2.5 py-1.5 text-[10px] font-bold shadow-sm after:absolute after:-bottom-[7px] after:-top-[7px] after:left-0 after:right-0 after:content-[''] ${
+              locked ? 'bg-[#F2F4F6] text-ink-soft dark:bg-white/10 dark:text-white/80' : 'bg-ink text-white'
+            }`}
+            data-testid="map-drag-toggle"
+          >
+            {locked ? <Hand size={11} /> : <Lock size={11} />}
+            {locked ? trText('지도 조작', 'Pan map') : trText('이동 잠금', 'Lock map')}
+          </button>
+          </div>
+          {/* 지도 위에 얹는 컨트롤(자동 안내)은 지도 영역 안에 둔다 — 아래 안내문과 겹치지 않게 */}
           <div className="relative" ref={mapBoxRef}>
           <MapView
             center={center}
@@ -390,72 +446,6 @@ export function RouteMap({
           {canSwitchMap && (
             <MapAutoNotice overseas={overseas} provider={activeMap} className="absolute left-2 top-2 z-[500]" />
           )}
-          {/*
-           * v23.67 ① — 터치 히트 영역 44px(보이는 크기 32px 유지). `after:` 가짜 요소로 누르는 띠만 넓힌다
-           * (v23.48 ② 문법). 바로 아래 '크게 보기'(top 48)와의 시각 간격은 8px 그대로 두고,
-           * 위 버튼은 위로 8px·아래로 4px, 아래 버튼은 위로 4px·아래로 8px 확장해 **경계(y=44)에서만
-           * 맞닿게** 한다 — 두 히트 영역이 겹치지 않는다(실측으로 확인).
-           */}
-          <button
-            type="button"
-            onClick={() => setLocked((prev) => !prev)}
-            className={`absolute right-2 top-2 z-[500] flex min-h-[32px] items-center gap-1 rounded-full px-2.5 py-1.5 text-[10px] font-bold shadow-sm after:absolute after:-bottom-[4px] after:-top-[8px] after:left-0 after:right-0 after:content-[''] ${
-              locked ? 'bg-white/95 text-ink-soft' : 'bg-ink text-white'
-            }`}
-            data-testid="map-drag-toggle"
-          >
-            {locked ? <Hand size={11} /> : <Lock size={11} />}
-            {locked ? trText('지도 조작', 'Pan map') : trText('이동 잠금', 'Lock map')}
-          </button>
-          {/*
-           * v23.62 ② — 크게 보기. 자리는 이동 잠금 바로 아래(오른쪽 컬럼) — 같은 '지도 조작' 도구끼리
-           * 모아 두어 핀·동선이 지나는 왼쪽·가운데를 가리지 않는다(버튼 32×32).
-           * 다시 누르면 원래 높이로 돌아간다(aria-pressed 로 상태를 말한다).
-           */}
-          {/*
-           * v23.63 ③ — 첫 1회 라벨 칩. 버튼 오른쪽 컬럼 바로 왼쪽(8px 간격)에 서서
-           * 무엇을 하는 버튼인지 말하고, 누르면 같은 동작(크게 보기)을 한다.
-           */}
-          {/*
-           * v23.68 ② — 지도 위 Floating UI 밀도(3자 지적): '크게 보기' 힌트 칩과 그 아래 상시 라벨이
-           * 서로 다른 높이에 떠 있어 오른쪽 위가 네 겹(조작·크게·힌트·라벨)이 됐다. 둘을 **같은 자리**
-           * (버튼 왼쪽, 세로 가운데)에서 상태만 바꿔 보여 준다 — 처음엔 '지도 크게 보기' 칩,
-           * 한 번 쓰고 나면 '크게' 라벨. 그 자리 하나로 합쳐 지도 위에 뜨는 요소를 하나 줄인다.
-           */}
-          {immersiveHint && !immersive ? (
-            <button
-              type="button"
-              onClick={toggleImmersive}
-              className="absolute right-12 z-[500] flex min-h-[26px] items-center rounded-full bg-white/95 px-2 text-[9.5px] font-bold text-brand-700 shadow-sm ring-1 ring-[#DCE9FF]"
-              style={{ top: 51 }}
-              data-testid="map-immersive-hint"
-            >
-              {trText('지도 크게 보기', 'Expand map')}
-            </button>
-          ) : (
-            <span
-              className="pointer-events-none absolute right-12 z-[500] flex items-center text-[8.5px] font-bold leading-[12px] text-ink-soft drop-shadow-[0_1px_1px_rgba(255,255,255,0.9)]"
-              style={{ top: 58 }}
-              aria-hidden="true"
-              data-testid="map-immersive-label"
-            >
-              {immersive ? trText('원래', 'Fit') : trText('크게', 'Big')}
-            </span>
-          )}
-          <button
-            type="button"
-            onClick={toggleImmersive}
-            aria-pressed={immersive}
-            aria-label={immersive ? trText('지도 원래 크기로', 'Back to normal map size') : trText('지도 크게 보기', 'Expand map')}
-            title={immersive ? trText('지도 원래 크기로', 'Back to normal map size') : trText('지도 크게 보기', 'Expand map')}
-            className={`absolute right-2 z-[500] flex h-8 w-8 items-center justify-center rounded-full shadow-sm after:absolute after:-bottom-[8px] after:-top-[4px] after:-left-[6px] after:-right-[6px] after:content-[''] ${
-              immersive ? 'bg-white/95 text-brand' : 'bg-white/95 text-ink-soft'
-            }`}
-            style={{ top: 48 }}
-            data-testid="map-immersive"
-          >
-            {immersive ? <Minimize2 size={13} /> : <Maximize2 size={13} />}
-          </button>
           </div>
           <MapResizeHandle
             height={mapHeight}
@@ -667,12 +657,9 @@ export function RouteMap({
              * `map-note` 에는 '배지를 누르면 근거'가 그대로 있다).
              */}
             {!badgeDetail && (
-            <div className="flex items-start gap-1 pt-0.5" data-testid="map-note-default">
-              <div className="min-w-0 flex-1">
-                {/* v23.71 ② — 하단 텍스트 위계: 첫 줄은 주 안내(ink-mute 10px), 둘째 줄은
-                    한계 고지(ink-faint 9.5px · 한 줄)로 낮춘다. 내용은 그대로, 길이만 줄여
-                    390px에서 '배지 → 안내 2줄 → 구간 칩'이 빽빽하게 이어지지 않게 한다. */}
-                <p className="text-[10px] leading-snug text-ink-mute" data-testid="map-note-default-line">
+            <div className="pt-0.5" data-testid="map-note-default">
+              <div className="flex items-start gap-1">
+                <p className="min-w-0 flex-1 text-[10px] leading-snug text-ink-mute" data-testid="map-note-default-line">
                   {/* v23.58 ② — 기본 화면에는 **한 줄**만: 핀·배지의 쓰임과 '어림값'이라는 사실.
                       4km 기준·메모 핀 같은 세부는 '자세히'를 눌렀을 때 그 자리에서 편쳐 보여 준다(밀도). */}
                   {trText(
@@ -682,27 +669,28 @@ export function RouteMap({
                   {/* v23.58 ② — 지도 출처는 위 배지('지도 · OpenStreetMap')가 이미 말한다.
                       하단 한 줄은 한 줄로 유지하고, 출처·4km 기준은 '자세히' 안에 함께 둔다. */}
                 </p>
-                {/* v23.70 ③ — 길찾기 한계를 지도 카드에 짧게 명시한다(Claude): 외부 앱 버튼의 역할을
-                    먼저 말하고, 대중교통·운전 시간은 계산하지 않는다는 사실을 바로 뒤에 둔다.
-                    무료 범위 그대로(추가 API 0) — 근거 상자·'자세히' 계약은 건드리지 않는다. */}
-                <p className="mt-0.5 text-[9.5px] leading-snug text-ink-faint" data-testid="map-transit-limit">
-                  {trText(
-                    '구간을 누르면 지도 앱 길찾기 · 대중교통·운전 시간은 계산하지 않아요',
-                    'Tap a leg for directions in a map app · transit and driving times are not calculated',
-                  )}
-                </p>
+                <button
+                  type="button"
+                  aria-expanded={noteDetail}
+                  aria-controls="map-note-detail"
+                  onClick={() => setNoteDetail((v) => !v)}
+                  data-testid="map-note-more"
+                  className="relative -my-1 flex min-h-[26px] shrink-0 items-center gap-0.5 rounded-full px-1.5 text-[9.5px] font-bold text-ink-soft after:absolute after:-bottom-[6px] after:-top-[6px] after:left-0 after:right-0 after:content-[''] active:bg-[#F2F4F6]"
+                >
+                  <Info size={10} />
+                  {noteDetail ? trText('접기', 'Less') : trText('자세히', 'More')}
+                </button>
               </div>
-              <button
-                type="button"
-                aria-expanded={noteDetail}
-                aria-controls="map-note-detail"
-                onClick={() => setNoteDetail((v) => !v)}
-                data-testid="map-note-more"
-                className="relative -my-1 flex min-h-[26px] shrink-0 items-center gap-0.5 rounded-full px-1.5 text-[9.5px] font-bold text-ink-soft after:absolute after:-bottom-[6px] after:-top-[6px] after:left-0 after:right-0 after:content-[''] active:bg-[#F2F4F6]"
-              >
-                <Info size={10} />
-                {noteDetail ? trText('접기', 'Less') : trText('자세히', 'More')}
-              </button>
+              {/* v23.70 ③ — 길찾기 한계를 지도 카드에 짧게 명시한다(Claude): 외부 앱 버튼의 역할을
+                  먼저 말하고, 대중교통·운전 시간은 계산하지 않는다는 사실을 바로 뒤에 둔다.
+                  v23.72 ④ — 9.5px 는 작다는 지적(Claude)대로 **11px** 로 키우고, '자세히' 옆에 끼지 않고
+                  한 줄 전체 폭을 쓴다(390px 한 줄 실측). 무료 범위·문구 계약은 그대로. */}
+              <p className="mt-0.5 text-[11px] leading-snug text-ink-faint" data-testid="map-transit-limit">
+                {trText(
+                  '구간을 누르면 지도 앱 길찾기 · 대중교통·운전 시간은 계산하지 않아요',
+                  'Tap a leg for directions in a map app · transit and driving times are not calculated',
+                )}
+              </p>
             </div>
             )}
             {!badgeDetail && noteDetail && (

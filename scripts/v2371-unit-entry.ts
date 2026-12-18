@@ -43,8 +43,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.71', BUILD_TAG);
-  ok(pkg.version === '0.8.71', pkg.version);
+  ok(BUILD_TAG === 'v23.72', BUILD_TAG);
+  ok(pkg.version === '0.8.72', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -69,7 +69,7 @@ check('② 샘플 미리보기 — 예시 데이터 견본(정산 리포트 PDF 
   const proAt = pro.indexOf('data-testid="pro-pass-unlocks"');
   const unlocks = pro.slice(proAt, proAt + 2600);
   ok(unlocks.indexOf('pro-sample-report') > 0 && unlocks.indexOf('pro-sample-offline') > 0, '샘플 진입이 경계 카드 안에 없다');
-  ok(unlocks.includes('정산 CSV·PDF·복사 (무료: 미리보기)') && unlocks.includes('오프라인 팩 저장·열람 (무료: 미리보기)'), '기존 경계 카드 문구가 바뀌었다');
+  ok(unlocks.includes('정산 리포트') && unlocks.includes('오프라인 팩') && /rounded-full/.test(unlocks) && /무료 미리보기/.test(unlocks), '경계 카드 샘플 항목(알약형 미리보기)이 바뀌었다');
 
   const split = code('src/components/plan/SplitTab.tsx');
   ok(/data-testid="report-sample-preview"/.test(split), '정산 탭에 샘플 미리보기 버튼이 없다');
@@ -102,7 +102,7 @@ check('④ 지도 카드 하단 위계 — 한계 줄 한 줄(지도 앱 길찾�
   ok(at > 0, 'map-transit-limit 줄이 없다');
   const block = rm.slice(at - 260, at + 620);
   ok(/구간을 누르면 지도 앱 길찾기 · 대중교통·운전 시간은 계산하지 않아요/.test(block), '한계 줄 문구가 계약과 다르다');
-  ok(/text-\[9\.5px\]/.test(block), '한계 줄이 보조 크기(9.5px)가 아니다');
+  ok(/text-\[11px\]/.test(block), '한계 줄이 시인성 크기(11px)가 아니다');
   ok(/text-ink-faint/.test(block), '한계 줄이 보조 색이 아니다');
   ok(/data-testid="map-note-default-line"[\s\S]{0,200}text-ink-mute|text-ink-mute[\s\S]{0,200}data-testid="map-note-default-line"/.test(rm), '기본 안내 줄이 주 안내 색(ink-mute)으로 올라오지 않았다');
   ok(rm.includes('번호 핀을 누르면 장소 정보 · 배지를 누르면 근거 · 거리·도보는 어림값'), '기본 안내 문구가 바뀌었다(v2358 계약)');
@@ -138,7 +138,7 @@ check('⑤ 게스트 백업 3단계 단순화 + 경로 — 진행 막대·한 �
   for (const word of ['1 백업 저장 완료', '1 백업 저장 확인 전', '1 백업 저장 전', '2 로그인 전', '3 복원 남음']) {
     ok(status.includes(word), `홈 게스트 상태 줄에 '${word}' 가 없다`);
   }
-  ok(/data-testid="home-guest-backup-path"/.test(hs) && /data-testid="home-guest-import-path"/.test(hs), '홈 경로 한 줄이 없다');
+  ok(/data-testid="home-guest-backup-progress"/.test(hs) && /data-testid="home-guest-import-path"/.test(hs) && !/data-testid="home-guest-backup-path"/.test(hs), '홈 백업 카드 밀도 계약(경로는 시트로)이 바뀌었다');
   const impAt = hs.indexOf('data-testid="home-guest-import-steps"');
   const imp = hs.slice(impAt, impAt + 1300);
   for (const word of ['1 백업 저장 완료', '1 백업 저장 전', '2 로그인 완료', '3 복원 완료', '3 복원 남음']) {

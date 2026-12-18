@@ -148,7 +148,7 @@ try {
       return {
         lock,
         imm,
-        gap: lock && imm ? Math.round(imm.rect.top - lock.rect.bottom) : null,
+        gap: lock && imm ? Math.round(lock.rect.left - imm.rect.right) : null,
         hintRight: hintRect ? Math.round(hintRect.right) : null,
         scrollW: document.documentElement.scrollWidth,
       };
@@ -164,9 +164,9 @@ try {
       `잠금 띠 h=${geom.lock?.band.h}(${geom.lock?.band.top}~${geom.lock?.band.bottom}) · 크게 띠 ${geom.imm?.band.w}×${geom.imm?.band.h}(${geom.imm?.band.top}~${geom.imm?.band.bottom})`,
     );
     record(
-      `① ${w}px — 두 히트 띠가 겹치지 않는다(잠금 아래 끝 < 크게 위 시작) · 첫 1회 힌트와도 안 겹친다`,
-      Boolean(geom.lock && geom.imm) && geom.lock.band.bottom < geom.imm.band.top && (geom.hintRight === null || geom.hintRight <= geom.imm.band.left),
-      `잠금 끝 ${geom.lock?.band.bottom} < 크게 시작 ${geom.imm?.band.top} · 힌트 오른끝 ${geom.hintRight ?? '없음'} ≤ 크게 띠 왼끝 ${geom.imm?.band.left}`,
+      `① ${w}px — 두 히트 띠가 겹치지 않는다(크게 오른끝 < 잠금 왼끝) · 첫 1회 힌트와도 안 겹친다`,
+      Boolean(geom.lock && geom.imm) && geom.imm.band.right < geom.lock.band.left && (geom.hintRight === null || geom.hintRight <= geom.imm.band.left),
+      `크게 띠 오른끝 ${geom.imm?.band.right} < 잠금 띠 왼끝 ${geom.lock?.band.left} · 힌트 오른끝 ${geom.hintRight ?? '없음'} ≤ 크게 띠 왼끝 ${geom.imm?.band.left}`,
     );
     if (w === 390) await shot(p, '01-map-hit-44');
 

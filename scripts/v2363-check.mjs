@@ -273,7 +273,8 @@ try {
     const hint = document.querySelector('[data-testid="map-immersive-hint"]');
     const hr = hint?.getBoundingClientRect();
     return {
-      gap: lock && imm ? Math.round(imm.top - lock.bottom) : null,
+      /* v23.72 ② 계약 갱신 — 두 버튼이 지도 밖 상단 바에서 **한 줄**로 나란히(오른쪽 정렬: 크게 → 잠금). 간격은 가로 8px. */
+      gap: lock && imm ? Math.round(lock.left - imm.right) : null,
       lockH: lock ? Math.round(lock.height) : null,
       imm: imm ? { w: Math.round(imm.width), h: Math.round(imm.height) } : null,
       hint: hint ? { text: (hint.innerText ?? '').replace(/\s+/g, ' ').trim(), h: Math.round(hr.height), w: Math.round(hr.width), right: Math.round(hr.right) } : null,
@@ -282,8 +283,7 @@ try {
   });
   record(
     '④ 이동 잠금 버튼과 크게 보기 버튼 사이가 8px 이상이다',
-    (geom.gap ?? 0) >= 8,
-    `간격 ${geom.gap}px · 잠금 ${geom.lockH}px · 크게 보기 ${geom.imm?.w}×${geom.imm?.h}`,
+    (geom.gap ?? 0) >= 8,    `간격 ${geom.gap}px · 잠금 ${geom.lockH}px · 크게 보기 ${geom.imm?.w}×${geom.imm?.h}`,
   );
   record(
     "④ 처음 한 번은 '지도 크게 보기' 라벨 힌트가 버튼 왼쪽에 붙는다(지도 가림 없음)",

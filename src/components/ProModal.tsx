@@ -334,27 +334,37 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
                 <span>{tr('패스에서', 'Pass')}</span>
                 <span>{tr('열려요', 'unlocks')}</span>
               </p>
-              <ul className="grid min-w-0 flex-1 grid-cols-2 gap-x-1.5 gap-y-0 text-[9.5px] font-semibold leading-[11px] text-ink-soft">
+              <ul className="grid min-w-0 flex-1 grid-cols-2 gap-x-1.5 gap-y-0.5 text-[9.5px] font-semibold leading-[11px] text-ink-soft">
                 <li className="break-keep">{tr('AI 10초 코스 2회 이후 → 무제한', 'AI course past 2 → unlimited')}</li>
                 <li className="break-keep">{tr('영수증 AI 스캔 3장 이후 → 무제한', 'Receipt scans past 3 → unlimited')}</li>
-                <li className="break-keep">
+                {/*
+                 * v23.72 ① — '무료: 미리보기' 점선 밑줄 텍스트는 일반 안내처럼 보여 탭 유도가 약했다(Gemini).
+                 * 기능 이름 옆에 **알약형 '미리보기 ↗' 버튼**을 붙여 '눌러서 견본을 볼 수 있다'를 분명히 한다.
+                 * 문장(무료는 미리보기까지)은 버튼 aria-label 이 그대로 말하고, 카드 높이 예산(≤260·CTA 위)은
+                 * 한 줄에 나란히(flex-wrap) 들어가 오히려 줄었다.
+                 */}
+                <li className="flex flex-wrap items-center gap-x-1 break-keep">
+                  <span>{tr('정산 리포트', 'Settlement report')}</span>
                   <button
                     type="button"
                     onClick={() => setSampleOpen('report')}
-                    className="text-left underline decoration-dotted underline-offset-2 active:text-brand"
+                    className="inline-flex min-h-[18px] shrink-0 items-center gap-0.5 rounded-full bg-white px-1.5 py-[1px] text-[9px] font-bold leading-[12px] text-brand-700 ring-1 ring-[#B9D2FF] active:bg-brand-50 dark:bg-white/10 dark:text-brand-200 dark:ring-white/20"
                     data-testid="pro-sample-report"
+                    aria-label={tr('정산 리포트 CSV·PDF·복사 무료 미리보기 (예시 데이터 견본) 열기', 'Open a free preview of the settlement report with sample data')}
                   >
-                    {tr('정산 CSV·PDF·복사 (무료: 미리보기)', 'Settlement CSV·PDF·copy (free: preview)')}
+                    {tr('미리보기', 'Preview')} <span aria-hidden="true">↗</span>
                   </button>
                 </li>
-                <li className="break-keep">
+                <li className="flex flex-wrap items-center gap-x-1 break-keep">
+                  <span>{tr('오프라인 팩', 'Offline pack')}</span>
                   <button
                     type="button"
                     onClick={() => setSampleOpen('offline')}
-                    className="text-left underline decoration-dotted underline-offset-2 active:text-brand"
+                    className="inline-flex min-h-[18px] shrink-0 items-center gap-0.5 rounded-full bg-white px-1.5 py-[1px] text-[9px] font-bold leading-[12px] text-brand-700 ring-1 ring-[#B9D2FF] active:bg-brand-50 dark:bg-white/10 dark:text-brand-200 dark:ring-white/20"
                     data-testid="pro-sample-offline"
+                    aria-label={tr('오프라인 팩 저장·열람 무료 미리보기 (예시 데이터 견본) 열기', 'Open a free preview of the offline pack with sample data')}
                   >
-                    {tr('오프라인 팩 저장·열람 (무료: 미리보기)', 'Offline pack save & view (free: preview)')}
+                    {tr('미리보기', 'Preview')} <span aria-hidden="true">↗</span>
                   </button>
                 </li>
                 <li className="break-keep">{tr('포토북 30장 이후 → 무제한', 'Photo book past 30 → unlimited')}</li>
