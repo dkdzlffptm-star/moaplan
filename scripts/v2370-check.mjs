@@ -506,6 +506,27 @@ try {
         scrollW: document.documentElement.scrollWidth,
       };
     });
+
+    /* v23.73 ① 계약 갱신 — 기본 줄·배지·근거는 접이식 메타 아코디언 안으로. 펼쳐서 기본 줄·eta 배지를 읽는다. */
+    const metaBtn2 = p2.getByTestId('map-meta-toggle').first();
+    if (await p2.getByTestId('map-meta-toggle').count()) {
+      await metaBtn2.click().catch(() => undefined);
+      await p2.waitForTimeout(450);
+    }
+    const metaOpenMap = await p2.evaluate(() => {
+      const one = (id) => {
+        const el = document.querySelector(`[data-testid="${id}"]`);
+        if (!el) return null;
+        const r = el.getBoundingClientRect();
+        const cs = getComputedStyle(el);
+        return { text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), w: Math.round(r.width), h: Math.round(r.height), top: Math.round(r.top), bottom: Math.round(r.bottom), right: Math.round(r.right), color: cs.color, bg: cs.backgroundColor, fs: parseFloat(cs.fontSize) };
+      };
+      return { line: one('map-note-default-line'), eta: one('map-badge-eta'), limit: one('map-transit-limit'), body: Boolean(document.querySelector('[data-testid="map-meta-body"]')) };
+    });
+    map.line = metaOpenMap.line;
+    map.eta = metaOpenMap.eta;
+    map.limit = metaOpenMap.limit ?? map.limit;
+    map.metaBody = metaOpenMap.body;
     record(
       "⑧ 지도 카드 기본 안내 — '구간을 누르면 지도 앱 길찾기 · 대중교통·운전 시간은 계산하지 않아요' 한 줄",
       Boolean(map.limit) && /구간을 누르면 지도 앱 길찾기/.test(map.limit?.text ?? '') && /대중교통·운전 시간은 계산하지 않아요/.test(map.limit?.text ?? '') && (map.limit?.h ?? 99) <= 30 && (map.limit?.right ?? 999) <= 390 && map.limit.top >= (map.line?.bottom ?? 0) - 1,

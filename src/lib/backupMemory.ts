@@ -127,11 +127,17 @@ const RESTORE_KEY = 'moaplan.restoreComplete.v1';
 export interface RestoreCompleteNotice {
   at: number;
   summary: string;
+  /**
+   * v23.73 ③ — 복원된 **일정 개수**를 구조로 남긴다(GPT·Claude: "복원 완료 확인 강화").
+   * 마이 배너·홈 가져오기 카드가 '일정 N개를 계정에 불러왔어요'를 분명히 보여 준다.
+   * 이 필드가 없는 예전 기억값은 summary('일정 2개 · 장소 5곳')에서 읽어 낸다.
+   */
+  plans: number;
 }
 
-export function markRestoreComplete(summary: string, at: Date = new Date()) {
+export function markRestoreComplete(summary: string, plans = 0, at: Date = new Date()) {
   try {
-    localStorage.setItem(RESTORE_KEY, JSON.stringify({ at: at.getTime(), summary } satisfies RestoreCompleteNotice));
+    localStorage.setItem(RESTORE_KEY, JSON.stringify({ at: at.getTime(), summary, plans } satisfies RestoreCompleteNotice));
   } catch {
     /* 저장소를 못 쓰면 배너만 못 띄운다 — 복원 자체는 이미 끝났다. */
   }
@@ -143,7 +149,12 @@ export function readRestoreComplete(): RestoreCompleteNotice | null {
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Partial<RestoreCompleteNotice> | null;
     if (!parsed || typeof parsed.summary !== 'string') return null;
-    return { at: typeof parsed.at === 'number' ? parsed.at : 0, summary: parsed.summary };
+    const fromSummary = Number((/일정\s*(\d+)/.exec(parsed.summary) ?? [])[1] ?? 0) || 0;
+    return {
+      at: typeof parsed.at === 'number' ? parsed.at : 0,
+      summary: parsed.summary,
+      plans: typeof parsed.plans === 'number' ? parsed.plans : fromSummary,
+    };
   } catch {
     return null;
   }

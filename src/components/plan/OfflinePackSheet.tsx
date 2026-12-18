@@ -323,7 +323,7 @@ export function OfflinePackSheet({
           </p>
         )}
       </div>
-      <SamplePreviewSheet open={sampleOpen} initial="offline" onClose={() => setSampleOpen(false)} />
+      <SamplePreviewSheet open={sampleOpen} initial="offline" onClose={() => setSampleOpen(false)} onTryPass={() => onUpgrade()} />
     </Sheet>
   );
 }

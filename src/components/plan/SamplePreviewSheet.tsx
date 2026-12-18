@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { CloudDownload, FileText, Lock, X } from 'lucide-react';
+import { CloudDownload, FileText, Lock, Sparkles, X } from 'lucide-react';
 import { Modal } from '../ui/Modal';
 import { useTranslate } from '../../lib/i18n';
 
@@ -21,10 +21,13 @@ export function SamplePreviewSheet({
   open,
   onClose,
   initial = 'report',
+  onTryPass,
 }: {
   open: boolean;
   onClose: () => void;
   initial?: SampleTab;
+  /** v23.73 ② — '팀 패스 무료로 써 보기' CTA: 페이월을 열거나(정산·오프라인 팩 진입) 팀 패스 체험을 바로 연결한다(ProModal 진입). */
+  onTryPass?: () => void;
 }) {
   const tr = useTranslate();
   const [tab, setTab] = useState<SampleTab>(initial);
@@ -227,14 +230,34 @@ export function SamplePreviewSheet({
             'Everything is free now · Team Pass (free in beta) makes this from your own plan.',
           )}
         </p>
-        <button
-          type="button"
-          onClick={onClose}
-          className="mt-2 w-full rounded-xl bg-[#F2F4F6] py-2.5 text-[12px] font-bold text-ink-soft active:bg-[#E5E8EB]"
-          data-testid="sample-preview-done"
-        >
-          {tr('닫기', 'Close')}
-        </button>
+        {/*
+         * v23.73 ② — 견본을 본 뒤 자연스럽게 이어지게(Gemini): '닫기' 옆에 '팀 패스 무료로 써 보기' CTA를 나란히 둔다.
+         * 100% 무료 범위(베타 체험·페이월 열기) — 실결제·카드 등록 없음. 페이월에서는 체험을 바로 켜고,
+         * 정산 탭·오프라인 팩 시트에서는 페이월을 연다. '닫기'(sample-preview-done) 동작은 그대로다.
+         */}
+        <div className="mt-2 flex gap-1.5">
+          <button
+            type="button"
+            onClick={onClose}
+            className="flex min-h-[40px] flex-1 items-center justify-center rounded-xl bg-[#F2F4F6] py-2.5 text-[12px] font-bold text-ink-soft active:bg-[#E5E8EB]"
+            data-testid="sample-preview-done"
+          >
+            {tr('닫기', 'Close')}
+          </button>
+          {onTryPass && (
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                onTryPass();
+              }}
+              className="flex min-h-[40px] flex-[1.5] items-center justify-center gap-1 rounded-xl bg-brand py-2.5 text-[12px] font-extrabold text-white active:bg-brand-600"
+              data-testid="sample-preview-try-pass"
+            >
+              <Sparkles size={14} /> {tr('팀 패스 무료로 써 보기', 'Try Team Pass free')}
+            </button>
+          )}
+        </div>
       </div>
     </Modal>
   );

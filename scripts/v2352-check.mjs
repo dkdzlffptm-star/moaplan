@@ -122,8 +122,8 @@ try {
     await openMap.click().catch(() => undefined);
     await pB.waitForTimeout(1600);
   }
-  /* v23.59 ② 계약 갱신 — 장소 정보·대중교통 배지는 '기준 +2' 그룹으로 접혀 있다. 먼저 펼친다. */
-  { const more = pB.getByTestId('map-badges-more'); if (await more.count()) { await more.first().click({ force: true }).catch(() => undefined); await pB.waitForTimeout(350); } }
+  /* v23.73 ① 계약 갱신 — 배지 4개는 접이식 메타 아코디언(map-meta-toggle) 안에 있다. 먼저 펼친다. */
+  { const more = pB.getByTestId('map-meta-toggle'); if (await more.count()) { await more.first().click({ force: true }).catch(() => undefined); await pB.waitForTimeout(400); } }
   const badgeInfo = await pB.evaluate(() => {
     const tag = (id) => document.querySelector(`[data-testid="${id}"]`);
     const one = (id) => {

@@ -3,6 +3,7 @@ import {
   Archive,
   CalendarPlus,
   Check,
+  CheckCircle2,
   ChevronDown,
   ChevronRight,
   CloudDownload,
@@ -136,12 +137,6 @@ function PlanCard({
                 {t('home.sharedBadge')}
               </span>
             )}
-            {/* 자동으로 만들어진 시작 일정 — 내가 만든 일정으로 오해하지 않게 표시한다(v23.31). */}
-            {isStarterPlan(plan) && (
-              <span className="chip bg-[#F2F4F6] text-ink-soft" data-testid="plan-example-badge">
-                {t('home.exampleBadge')}
-              </span>
-            )}
           </div>
           <h3 className="mt-1.5 truncate text-[16px] font-bold tracking-tight text-ink">{plan.title}</h3>
           <p className="mt-0.5 truncate text-[12.5px] text-ink-mute">{formatRange(plan.start_date, plan.end_date)}</p>
@@ -155,6 +150,15 @@ function PlanCard({
             <span className="inline-flex items-center gap-0.5">
               <CalendarPlus size={11} /> {t('home.itemCount', { count })}
             </span>
+            {/* v23.73 ④ — '예시' 배지는 제목·날짜 옆이 아니라 아래 메타 줄 끝으로 내려, 상단 배지 줄을 D-day·종류만 남긴다(Gemini). */}
+            {isStarterPlan(plan) && (
+              <span
+                className="ml-auto shrink-0 rounded-full bg-[#F2F4F6] px-1.5 py-[1px] text-[9px] font-bold text-ink-soft"
+                data-testid="plan-example-badge"
+              >
+                {t('home.exampleBadge')}
+              </span>
+            )}
           </div>
         </div>
         <ChevronRight size={18} className="mt-4 shrink-0 text-ink-faint" />
@@ -713,6 +717,18 @@ export function HomeScreen({
                 "Downloads › moaplan-backup-date.json → My › Advanced › 'Restore from a backup file'",
               )}
             </p>
+            {/* v23.73 ③ — 복원 완료 확인 강화(GPT·Claude): 홈에서도 복원된 **일정 개수**를 분명히 보여 준다. */}
+            {restoreComplete && (
+              <p
+                className="mt-1 inline-flex min-h-[24px] items-center gap-1 rounded-full bg-[#EAF7F0] px-2 py-0.5 text-[10.5px] font-extrabold text-[#0B6B4F]"
+                data-testid="home-guest-import-restored"
+              >
+                <CheckCircle2 size={11} />
+                {restoreComplete.plans > 0
+                  ? tr(`일정 ${restoreComplete.plans}개를 이 계정에 불러왔어요`, `Brought ${restoreComplete.plans} ${restoreComplete.plans === 1 ? 'plan' : 'plans'} into this account`)
+                  : tr('복원을 마쳤어요 — 이 계정에 불러왔어요', 'Restore done — brought into this account')}
+              </p>
+            )}
             <div className="mt-2 flex gap-1.5">
               <button
                 type="button"
@@ -917,29 +933,20 @@ export function HomeScreen({
             className="hero-card press block w-full text-left"
             data-testid="home-hero"
           >
-            <span className="flex items-center justify-between">
-              <span className="flex items-center gap-1.5">
-                <DdayBadge plan={hero} />
-                <span
-                  className={`chip ${hero.kind === 'travel' ? 'bg-[#EEF0FF] text-[#4B45C6]' : 'bg-subtle text-ink-soft'}`}
-                >
-                  {hero.kind === 'travel' ? t('home.filterTravel') : t('home.filterDaily')}
+            <span className="flex items-center gap-1.5">
+              <DdayBadge plan={hero} />
+              <span
+                className={`chip ${hero.kind === 'travel' ? 'bg-[#EEF0FF] text-[#4B45C6]' : 'bg-subtle text-ink-soft'}`}
+              >
+                {hero.kind === 'travel' ? t('home.filterTravel') : t('home.filterDaily')}
+              </span>
+              {hero.owner_id !== user.id && (
+                <span className="chip bg-[#FFF4E5] text-[#9A6A00]" data-testid="plan-shared-badge">
+                  {t('home.sharedBadge')}
                 </span>
-                {hero.owner_id !== user.id && (
-                  <span className="chip bg-[#FFF4E5] text-[#9A6A00]" data-testid="plan-shared-badge">
-                    {t('home.sharedBadge')}
-                  </span>
-                )}
-                {isStarterPlan(hero) && (
-                  <span className="chip bg-[#F2F4F6] text-ink-soft" data-testid="plan-example-badge">
-                    {t('home.exampleBadge')}
-                  </span>
-                )}
-              </span>
-              <span className="inline-flex items-center gap-0.5 text-[11px] font-bold text-brand">
-                {t('home.upcoming')}
-                <ChevronRight size={13} />
-              </span>
+              )}
+              {/* v23.73 ④ — 히어로 상단에서 '다가오는 일정 >' 텍스트 링크를 걷어내고(이미 첫 카드임) '예시' 배지는
+                  아래 장소 수 줄 끝으로 내려, 제목이 먼저 읽히게 한다(Gemini: 상단 칩 4개가 빽빽). */}
             </span>
             <div className="mt-2.5 flex items-center gap-2.5">
               <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-box bg-gradient-to-br from-brand-50 to-[#F4F0FF] text-[24px]">
@@ -958,6 +965,11 @@ export function HomeScreen({
             <span className="mt-3 mr-[100px] flex items-center gap-1.5 rounded-box bg-subtle px-3 py-2 text-[11.5px] font-semibold text-ink-soft">
               <MapPin size={12} className="shrink-0 text-brand" />
               <span className="truncate">{t('home.itemCount', { count: counts[hero.id] ?? 0 })}</span>
+              {isStarterPlan(hero) && (
+                <span className="ml-auto shrink-0 text-[9.5px] font-bold text-ink-faint" data-testid="plan-example-badge">
+                  {t('home.exampleBadge')}
+                </span>
+              )}
             </span>
           </button>
           {/* 히어로에서도 바로 일행 초대 — v23.49 ③: 32px 아이콘만이라 '무슨 버튼인지 모른다'는 지적에

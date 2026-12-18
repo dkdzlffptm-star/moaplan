@@ -1041,7 +1041,11 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
         }}
       />
 
-      <SamplePreviewSheet open={sampleOpen} onClose={() => setSampleOpen(false)} />
+      <SamplePreviewSheet
+        open={sampleOpen}
+        onClose={() => setSampleOpen(false)}
+        onTryPass={() => onOpenPaywall?.(tr('팀 패스로 정산 리포트를 내보내세요', 'Export the settlement report with Team Pass'))}
+      />
 
       <Modal open={budgetOpen} onClose={() => setBudgetOpen(false)} label={tr('목표 예산 설정', 'Set a budget')}>
         <h2 className="text-[17px] font-bold text-ink">{tr('목표 총 예산 (원)', 'Total budget (KRW)')}</h2>

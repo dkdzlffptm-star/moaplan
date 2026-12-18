@@ -43,26 +43,27 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.72', BUILD_TAG);
-  ok(pkg.version === '0.8.72', pkg.version);
+  ok(BUILD_TAG === 'v23.73', BUILD_TAG);
+  ok(pkg.version === '0.8.73', pkg.version);
   return APP_VERSION_LABEL;
 });
 
 /* ② */
-check("② RouteMap — 배지 토글 라벨이 '근거 더 보기'(기준 +2 아님) · 2+2 밀도 계약 불변", () => {
+check("② RouteMap — 메타 아코디언 토글 '지도 안내 · 데이터 출처' ↔ '안내 접기' · aria-expanded/controls", () => {
   const rm = code('src/components/plan/RouteMap.tsx');
-  const block = rm.slice(rm.indexOf('data-testid="map-badges"'), rm.indexOf('data-testid="map-badge-detail"'));
-  ok(/근거 더 보기/.test(block), "토글 라벨이 '근거 더 보기'가 아니다");
-  ok(!/기준 \+2/.test(block), "'기준 +2' 라벨이 남아 있다");
-  ok(/badgesMore \? trText\('접기'/.test(block), '펼친 뒤 접기 라벨이 없다');
-  ok(/aria-expanded=\{badgesMore\}/.test(block) && /aria-controls="map-badges-more"/.test(block), 'aria-expanded/controls 계약이 없다');
-  /* 기본 두 배지는 접힘 상태에서 그대로 — 2+2 밀도(v23.59 ②) 유지 */
-  const beforeToggle = block.slice(0, block.indexOf('map-badges-more'));
-  ok(/map-badge-source/.test(beforeToggle) && /map-badge-eta/.test(beforeToggle), '기본 배지(지도·이동시간)가 토글보다 앞에 있지 않다');
-  ok(/map-badge-place/.test(block) && /map-badge-transit/.test(block), '접힌 배지(장소 정보·대중교통)가 사라졌다');
+  const block = rm.slice(rm.indexOf('data-testid="map-meta-head"'), rm.indexOf('data-testid="map-badge-detail"'));
+  ok(/지도 안내 · 데이터 출처/.test(block), "토글 라벨이 '지도 안내 · 데이터 출처'가 아니다");
+  ok(/안내 접기/.test(block), '펼친 뒤 접기 라벨이 없다');
+  ok(/aria-expanded=\{metaOpen\}/.test(block) && /aria-controls="map-meta-body"/.test(block), 'aria-expanded/controls 계약이 없다');
+  /* v23.73 ① — 배지 4개는 모두 펼침 본문 안, 한 줄에 나란히. */
+  ok(/map-badge-source/.test(block) && /map-badge-eta/.test(block), '지도·이동시간 배지가 없다');
+  ok(/map-badge-place/.test(block) && /map-badge-transit/.test(block), '장소 정보·대중교통 배지가 사라졌다');
+  ok(!/map-badges-more/.test(block), "안쪽 '근거 더 보기' 토글이 남았다");
+  /* '자세히' 버튼은 메타 헤더 행 오른쪽에 남는다(v23.58 계약) */
+  ok(/data-testid="map-note-more"/.test(block) && /noteDetail \? trText\('접기'/.test(block), "'자세히' 토글 계약이 사라졌다");
   /* 배지를 누르면 근거가 열리는 계약(v23.52 ①) 불변 */
   ok(/toggleBadge\('place'\)/.test(block) && /toggleBadge\('transit'\)/.test(block), '배지 근거 클릭이 사라졌다');
-  return "'근거 더 보기' ↔ '접기' · 기본 2 + 접힌 2 · 근거 클릭 유지";
+  return "메타 토글 '지도 안내 · 데이터 출처' ↔ '안내 접기' · 배지 4개 · 근거 클릭 유지";
 });
 
 /* ③ */

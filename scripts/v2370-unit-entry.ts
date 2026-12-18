@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.72', BUILD_TAG);
-  ok(pkg.version === '0.8.72', pkg.version);
+  ok(BUILD_TAG === 'v23.73', BUILD_TAG);
+  ok(pkg.version === '0.8.73', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -99,7 +99,7 @@ check("④ 지도 카드 — '대중교통·운전 시간은 계산하지 않아
   ok(/대중교통·운전 시간은 계산하지 않아요/.test(block), '수단별 시간을 계산하지 않는다는 문구가 없다');
   ok(/구간을 누르면 지도 앱 길찾기/.test(block), '외부 지도 앱 버튼의 역할을 먼저 말하지 않는다');
   ok(!/fetch\(|apiKey|key=/.test(block), '무료 범위를 넘는 외부 호출이 붙었다');
-  ok(rm.includes('data-testid="map-note-default"') && at > rm.indexOf('data-testid="map-note-default"'), '한계 줄이 기본 안내(map-note-default) 안에 없다');
+  ok(rm.includes('data-testid="map-meta-head"') && at > rm.indexOf('data-testid="map-meta-head"'), '한계 줄이 메타 토글 아래 늘 보이는 자리에 없다');
   /* 폴백 안내 카드 여백 + 이유 title 툴팁 — 기존 sr-only 이유·구조는 유지 */
   const noticeAt = rm.indexOf('data-testid="map-route-fallback-notice"');
   ok(noticeAt > 0, '폴백 고지가 없다');

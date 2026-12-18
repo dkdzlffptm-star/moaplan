@@ -170,17 +170,22 @@ try {
     );
     if (w === 390) await shot(p, '01-map-hit-44');
 
-    /* ② 배지 펼침 밀도 */
+    /* ② 메타 아코디언 — 기본 접힘(토글 한 줄 + 한계 줄), 펼치면 배지 4개가 한 줄 (v23.73 ① 계약 갱신) */
     const closed = await p.evaluate(() => {
-      const wrap = document.querySelector('[data-testid="map-badges"]');
-      return wrap ? { h: Math.round(wrap.getBoundingClientRect().height), text: (wrap.innerText ?? '').replace(/\s+/g, ' ').trim() } : null;
+      const t = document.querySelector('[data-testid="map-meta-toggle"]');
+      const limit = document.querySelector('[data-testid="map-transit-limit"]');
+      return {
+        toggle: t ? (t.innerText ?? '').replace(/\s+/g, ' ').trim() : null,
+        badges: Boolean(document.querySelector('[data-testid="map-badges"]')),
+        limit: Boolean(limit),
+      };
     });
     record(
-      `② ${w}px — 접힘 상태는 기본 배지 2개 + '근거 더 보기' 한 줄(h≤24)`,
-      Boolean(closed) && closed.h <= 24 && /근거 더 보기/.test(closed.text) && !/장소 · 이름·좌표/.test(closed.text),
-      closed ? `h=${closed.h} · "${closed.text}"` : '없음',
+      `② ${w}px — 접힘 상태는 메타 토글 한 줄 + 한계 줄(배지·기본 줄은 접힘)`,
+      Boolean(closed.toggle) && /지도 안내 · 데이터 출처/.test(closed.toggle) && closed.badges === false && closed.limit === true,
+      `toggle="${closed.toggle}" · badges=${closed.badges} · limit=${closed.limit}`,
     );
-    await p.getByTestId('map-badges-more').evaluate((el) => el.click()).catch(() => undefined);
+    await p.getByTestId('map-meta-toggle').evaluate((el) => el.click()).catch(() => undefined);
     await p.waitForTimeout(450);
     const opened = await p.evaluate(() => {
       const wrap = document.querySelector('[data-testid="map-badges"]');
@@ -191,7 +196,7 @@ try {
         const r = el.getBoundingClientRect();
         return { text: (el.innerText ?? '').trim(), top: Math.round(r.top), left: Math.round(r.left), right: Math.round(r.right) };
       };
-      const ids = ['map-badge-source', 'map-badge-eta', 'map-badges-more', 'map-badge-place', 'map-badge-transit'].map(one);
+      const ids = ['map-badge-source', 'map-badge-eta', 'map-badge-place', 'map-badge-transit'].map(one);
       return {
         h: Math.round(wrap.getBoundingClientRect().height),
         text: (wrap.innerText ?? '').replace(/\s+/g, ' ').trim(),
@@ -204,7 +209,7 @@ try {
       record(
         `② ${w}px — 펼친 배지 4개가 한 줄(h=${opened?.h})에 들어가고 문구가 짧아졌다`,
         Boolean(opened) && opened.h <= 24 && opened.oneRow === true && opened.scrollW <= w &&
-          /지도 · (OSM|Google)/.test(opened.text) && /장소 · 이름·좌표/.test(opened.text) && /대중교통 · 앱에서/.test(opened.text) && /접기/.test(opened.text),
+          /지도 · (OSM|Google)/.test(opened.text) && /장소 · 이름·좌표/.test(opened.text) && /대중교통 · 앱에서/.test(opened.text) && !/근거 더 보기/.test(opened.text),
         opened ? `h=${opened.h} 한줄=${opened.oneRow} · "${opened.text}"` : '없음',
       );
     } else {
@@ -220,16 +225,16 @@ try {
       await p.waitForTimeout(350);
       await shot(p, '02-map-badges-open');
     }
-    await p.getByTestId('map-badges-more').evaluate((el) => el.click()).catch(() => undefined);
+    await p.getByTestId('map-meta-toggle').evaluate((el) => el.click()).catch(() => undefined);
     await p.waitForTimeout(300);
     const recollapsed = await p.evaluate(() => {
-      const wrap = document.querySelector('[data-testid="map-badges"]');
-      return wrap ? { h: Math.round(wrap.getBoundingClientRect().height), text: (wrap.innerText ?? '').replace(/\s+/g, ' ').trim() } : null;
+      const t = document.querySelector('[data-testid="map-meta-toggle"]');
+      return { toggle: t ? (t.innerText ?? '').replace(/\s+/g, ' ').trim() : null, badges: Boolean(document.querySelector('[data-testid="map-badges"]')) };
     });
     record(
-      `② ${w}px — '접기'로 돌아오면 기본 두 배지 + '근거 더 보기' 한 줄`,
-      Boolean(recollapsed) && recollapsed.h <= 24 && /근거 더 보기/.test(recollapsed.text) && !/대중교통/.test(recollapsed.text),
-      recollapsed ? `h=${recollapsed.h} · "${recollapsed.text}"` : '없음',
+      `② ${w}px — '안내 접기'로 돌아오면 다시 토글 한 줄(배지 접힘)`,
+      Boolean(recollapsed.toggle) && /지도 안내 · 데이터 출처/.test(recollapsed.toggle) && recollapsed.badges === false,
+      `toggle="${recollapsed.toggle}" · badges=${recollapsed.badges}`,
     );
   }
 

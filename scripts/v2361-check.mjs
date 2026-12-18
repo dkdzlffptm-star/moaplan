@@ -199,14 +199,14 @@ try {
     await p.waitForTimeout(450);
   }
 
-  /* ③ 지도 — '근거 더 보기' 라벨 · 2+2 · 기본 높이 248 */
+  /* ③ 지도 — 메타 아코디언(기본 접힘) · 펼치면 배지 4개 · 기본 높이 248 (v23.73 ① 계약 갱신) */
   await p.setViewportSize({ width: 390, height: 844 });
   await p.goto(`${BASE}/#/`, { waitUntil: 'networkidle' }).catch(() => undefined);
   await p.waitForTimeout(1200);
   await p.getByRole('button', { name: /성수동/ }).first().click().catch(() => undefined);
   await p.waitForTimeout(2600);
   for (let i = 0; i < 12; i += 1) {
-    if (await p.getByTestId('map-badges').count()) break;
+    if (await p.getByTestId('map-meta-toggle').count()) break;
     const openMap = p.getByRole('button', { name: /지도 열기/ });
     if (await openMap.count()) {
       await openMap.first().click().catch(() => undefined);
@@ -228,20 +228,21 @@ try {
       return {
         source: one('map-badge-source'),
         eta: one('map-badge-eta'),
-        more: one('map-badges-more'),
+        toggle: one('map-meta-toggle'),
         place: one('map-badge-place'),
         transit: one('map-badge-transit'),
         wrapH: Math.round(wrap?.getBoundingClientRect().height ?? 0),
         wrapText: (wrap?.textContent ?? '').replace(/\s+/g, ' ').trim(),
+        metaBody: Boolean(document.querySelector('[data-testid="map-meta-body"]')),
         mapH: cand[0] ? Math.round(cand[0].getBoundingClientRect().height) : null,
         scrollW: document.documentElement.scrollWidth,
       };
     });
   const closed = await readBadges();
   record(
-    "③ 기본 — '지도'·'이동시간' 둘 + 토글 라벨 '근거 더 보기'만 보이고 한 줄에 들어간다",
-    Boolean(closed.source) && Boolean(closed.eta) && Boolean(closed.more) && /근거 더 보기/.test(closed.more?.text ?? '') && !closed.place && !closed.transit && closed.wrapH <= 24 && closed.scrollW <= 390,
-    `배지줄 h=${closed.wrapH} · ${closed.wrapText.slice(0, 70)}`,
+    "③ 기본 — 메타는 접힘: 토글 '지도 안내 · 데이터 출처' 한 줄(aria-expanded=false) · 배지 숨김",
+    Boolean(closed.toggle) && /지도 안내 · 데이터 출처/.test(closed.toggle?.text ?? '') && closed.toggle?.expanded === 'false' && !closed.source && !closed.place && closed.metaBody === false && (closed.toggle?.h ?? 99) <= 30 && closed.scrollW <= 390,
+    `토글 h=${closed.toggle?.h} · "${closed.toggle?.text}" · 배지=${closed.source ? '있음' : '없음'}`,
   );
   record(
     '③ 기본 지도 높이 248px — 지도 가시 면적이 v23.60(226)보다 넓다',
@@ -252,25 +253,25 @@ try {
   await p.evaluate(() => window.scrollBy(0, 60)).catch(() => undefined);
   await p.waitForTimeout(500);
   await shot(p, '05-map-badges-collapsed');
-  await p.getByTestId('map-badges-more').evaluate((el) => el.click()).catch(() => undefined);
+  await p.getByTestId('map-meta-toggle').evaluate((el) => el.click()).catch(() => undefined);
   await p.waitForTimeout(500);
   const opened = await readBadges();
   record(
-    "③ '근거 더 보기'를 누르면 장소 정보·대중교통 배지가 나온다",
-    Boolean(opened.place) && Boolean(opened.transit) && /이름·좌표/.test(opened.place?.text ?? '') && /대중교통/.test(opened.transit?.text ?? '') && opened.more?.expanded === 'true' && opened.scrollW <= 390,
-    `펼침=${opened.more?.expanded} · ${opened.wrapText.slice(0, 90)}`,
+    "③ '지도 안내 · 데이터 출처'를 누르면 배지 4개(지도·이동시간·장소 정보·대중교통)가 한 줄에 나온다",
+    Boolean(opened.source) && Boolean(opened.eta) && Boolean(opened.place) && Boolean(opened.transit) && /이름·좌표/.test(opened.place?.text ?? '') && /대중교통/.test(opened.transit?.text ?? '') && opened.toggle?.expanded === 'true' && /안내 접기/.test(opened.toggle?.text ?? '') && opened.wrapH <= 24 && opened.scrollW <= 390,
+    `펼침=${opened.toggle?.expanded} · 배지줄 h=${opened.wrapH} · ${opened.wrapText.slice(0, 90)}`,
   );
   await p.getByTestId('map-note').scrollIntoViewIfNeeded().catch(() => undefined);
   await p.evaluate(() => window.scrollBy(0, 60)).catch(() => undefined);
   await p.waitForTimeout(400);
   await shot(p, '06-map-badges-open');
-  await p.getByTestId('map-badges-more').evaluate((el) => el.click()).catch(() => undefined);
+  await p.getByTestId('map-meta-toggle').evaluate((el) => el.click()).catch(() => undefined);
   await p.waitForTimeout(400);
   const reclosed = await readBadges();
   record(
-    "③ '접기'로 다시 접으면 장소 정보·대중교통이 사라지고 기본 두 배지로 돌아온다",
-    !reclosed.place && !reclosed.transit && /근거 더 보기/.test(reclosed.more?.text ?? '') && reclosed.wrapH <= 24,
-    `다시접힘 · ${reclosed.wrapText.slice(0, 60)}`,
+    "③ '안내 접기'로 다시 접으면 배지가 사라지고 토글 한 줄로 돌아간다",
+    !reclosed.source && !reclosed.place && !reclosed.transit && reclosed.metaBody === false && /지도 안내 · 데이터 출처/.test(reclosed.toggle?.text ?? '') && reclosed.toggle?.expanded === 'false',
+    `다시접힘 · "${reclosed.toggle?.text}"`,
   );
 
   /* ④ 마이 버전 */

@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.72', BUILD_TAG);
-  ok(pkg.version === '0.8.72', pkg.version);
+  ok(BUILD_TAG === 'v23.73', BUILD_TAG);
+  ok(pkg.version === '0.8.73', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -73,21 +73,20 @@ check('② 지도 조작 버튼 — 상단 바에서 보이는 32px 유지 · af
 });
 
 /* ③ */
-check("③ '근거 더 보기' 펼침 배지 — 문구 축약 + contents 한 줄(접힘 2+2 계약 유지)", () => {
+check("③ 메타 아코디언 펼침 배지 — 문구 축약 4개가 한 줄(안쪽 '근거 더 보기' 없음)", () => {
   const map = code('src/components/plan/RouteMap.tsx');
   const wrapAt = map.indexOf('data-testid="map-badges"');
   const wrap = map.slice(wrapAt, map.indexOf('{badgeDetail && (', wrapAt));
-  ok(/id="map-badges-more" className="contents"/.test(wrap), '펼침 배지가 한 줄로 이어 붙지 않는다(contents)');
-  ok(!/w-full/.test(wrap.slice(wrap.indexOf('id="map-badges-more"'))), '펼침 배지에 w-full 이 남아 새 줄을 강제한다');
+  ok(!/map-badges-more/.test(wrap), "안쪽 '근거 더 보기' 토글이 남았다");
+  ok(/mb-1\.5 flex flex-wrap items-center gap-1/.test(map.slice(wrapAt - 160, wrapAt)), '배지 4개가 한 줄 flex-wrap 이 아니다');
   ok(/장소 · 이름·좌표/.test(wrap), "장소 배지 문구가 '장소 · 이름·좌표'로 줄지 않았다");
   ok(/대중교통 · 앱에서/.test(wrap), "대중교통 배지 문구가 '대중교통 · 앱에서'로 줄지 않았다");
   ok(/: 'OSM'\}/.test(wrap), "지도 출처 배지가 'OSM' 으로 줄지 않았다");
   ok(/OpenStreetMap/.test(map), '전체 이름(OpenStreetMap) 근거가 사라졌다');
-  /* 접힘 상태 계약: 기본 2개 + '근거 더 보기' ↔ '접기' · 2+2 묶음 조건 유지 */
-  ok(/근거 더 보기/.test(wrap) && /접기/.test(wrap), "'근거 더 보기'/'접기' 토글이 사라졌다");
-  ok(/\{badgesMore && \(/.test(wrap), '펼침 조건({badgesMore && (}) 회귀');
-  ok((wrap.match(/<button/g) ?? []).length === 5, '배지 버튼이 5개(기본 2 + 토글 + 접힘 2)가 아니다');
-  return "지도·OSM / 이동시간·추정 / 접기 / 장소·이름·좌표 / 대중교통·앱에서 — 한 줄(contents)";
+  /* v23.73 ① 접힘 계약: 메타 아코디언(metaOpen) 안에서 배지 4개가 나란히 보인다 */
+  ok(/const \[metaOpen, setMetaOpen\] = useState\(false\)/.test(map) && /\{metaOpen && \(/.test(map), '메타 아코디언 접힘 조건이 사라졌다');
+  ok((wrap.match(/<button/g) ?? []).length === 4, '배지 버튼이 4개(지도·이동시간·장소·대중교통)가 아니다');
+  return "지도·OSM / 이동시간·추정 / 장소·이름·좌표 / 대중교통·앱에서 — 한 줄 · 메타 아코디언 안";
 });
 
 /* ④ */

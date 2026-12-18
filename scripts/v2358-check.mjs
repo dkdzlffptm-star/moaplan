@@ -161,7 +161,7 @@ try {
   await p.getByRole('button', { name: /성수동/ }).first().click().catch(() => undefined);
   await p.waitForTimeout(2600);
   for (let i = 0; i < 12; i += 1) {
-    if (await p.getByTestId('map-note-default').count()) break;
+    if (await p.getByTestId('map-meta-toggle').count()) break;
     const openMap = p.getByRole('button', { name: /지도 열기/ });
     if (await openMap.count()) {
       await openMap.first().click().catch(() => undefined);
@@ -171,6 +171,11 @@ try {
     await p.waitForTimeout(320);
   }
   await p.waitForTimeout(1200);
+  /* v23.73 ① 계약 갱신 — 배지·기본 줄은 접이식 메타 아코디언 안. 펼쳐서 검사한다. */
+  if (await p.getByTestId('map-meta-toggle').count()) {
+    await p.getByTestId('map-meta-toggle').click().catch(() => undefined);
+    await p.waitForTimeout(450);
+  }
   const readNote = () =>
     p.evaluate(() => {
       const box = (sel) => {

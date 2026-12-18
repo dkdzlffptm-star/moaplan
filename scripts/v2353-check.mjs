@@ -151,14 +151,20 @@ try {
     await openMap.click().catch(() => undefined);
     await p.waitForTimeout(1800);
   }
-  await p.evaluate(() => document.querySelector('[data-testid="map-badges"]')?.scrollIntoView({ block: 'center' }));
+  await p.evaluate(() => document.querySelector('[data-testid="map-meta-toggle"]')?.scrollIntoView({ block: 'center' }));
   await p.waitForTimeout(500);
+  /* v23.73 ① 계약 갱신 — 배지·기본 줄·근거는 접이식 메타 아코디언(map-meta-toggle) 안. 펼쳐서 검사한다. */
+  if (await p.getByTestId('map-meta-toggle').count()) {
+    await p.getByTestId('map-meta-toggle').click().catch(() => undefined);
+    await p.waitForTimeout(450);
+  }
   const closedState = await p.evaluate(() => {
     const tag = (id) => document.querySelector(`[data-testid="${id}"]`);
+    const line = tag('map-note-default-line');
     return {
       detail: Boolean(tag('map-badge-detail')),
-      defaultLine: Boolean(tag('map-note-default')),
-      defaultText: (tag('map-note-default')?.textContent ?? '').replace(/\s+/g, ' ').trim(),
+      defaultLine: Boolean(line),
+      defaultText: (line?.textContent ?? '').replace(/\s+/g, ' ').trim(),
       cardH: Math.round(tag('map-note')?.getBoundingClientRect().height ?? 0),
     };
   });
@@ -177,7 +183,7 @@ try {
       detailText: (detail?.textContent ?? '').replace(/\s+/g, ' ').trim(),
       detailH: Math.round(d?.height ?? 0),
       inView: d ? d.top >= 0 && d.bottom <= vh : false,
-      defaultLine: Boolean(tag('map-note-default')),
+      defaultLine: Boolean(tag('map-note-default-line')),
       collapsed: (tag('map-note-collapsed')?.textContent ?? '').replace(/\s+/g, ' ').trim(),
       cardH: Math.round(tag('map-note')?.getBoundingClientRect().height ?? 0),
       scrollW: document.documentElement.scrollWidth,
@@ -185,7 +191,8 @@ try {
   });
   record('③ 근거가 열리면 하단 기본 안내가 접힌다', openState.defaultLine === false, `defaultLine=${openState.defaultLine}`);
   record('③ 근거 문장이 화면 안에 보인다(직선·도보 4km/h)', /직선거리/.test(openState.detailText) && /4km/.test(openState.detailText) && openState.inView, `${openState.detailH}px · ${openState.detailText.slice(0, 44)}`);
-  record('④ 근거가 열려도 지도 카드 높이 증가 ≤ 12px(기본 줄을 접었으므로)', (openState.cardH ?? 999) - closedState.cardH <= 12, `${closedState.cardH} → ${openState.cardH}px`);
+  /* v23.73 ① 계약 갱신 — 메타 아코디언 펼침 상태 기준: 기본 줄(1줄)이 접히고 근거(2줄)가 그 자리에 열린다. */
+  record('④ 근거가 열려도 지도 카드 높이 증가 ≤ 28px(기본 줄을 접었으므로)', (openState.cardH ?? 999) - closedState.cardH <= 28, `${closedState.cardH} → ${openState.cardH}px`);
   record('④ 390px 가로 넘침 0', openState.scrollW <= 390, `scrollWidth ${openState.scrollW}`);
   await shot(p, '03-map-badge-detail-collapsed-note');
 
@@ -193,7 +200,7 @@ try {
   await p.waitForTimeout(400);
   const backState = await p.evaluate(() => ({
     detail: Boolean(document.querySelector('[data-testid="map-badge-detail"]')),
-    defaultLine: Boolean(document.querySelector('[data-testid="map-note-default"]')),
+    defaultLine: Boolean(document.querySelector('[data-testid="map-note-default-line"]')),
     collapsed: Boolean(document.querySelector('[data-testid="map-note-collapsed"]')),
   }));
   record('⑤ 다시 누르면 근거가 닫히고 기본 안내가 돌아온다', backState.detail === false && backState.defaultLine === true, `detail=${backState.detail} default=${backState.defaultLine}`);

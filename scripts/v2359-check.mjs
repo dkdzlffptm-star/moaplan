@@ -147,7 +147,7 @@ try {
   await p.getByRole('button', { name: /성수동/ }).first().click().catch(() => undefined);
   await p.waitForTimeout(2600);
   for (let i = 0; i < 12; i += 1) {
-    if (await p.getByTestId('map-badges').count()) break;
+    if (await p.getByTestId('map-meta-toggle').count()) break;
     const openMap = p.getByRole('button', { name: /지도 열기/ });
     if (await openMap.count()) {
       await openMap.first().click().catch(() => undefined);
@@ -167,31 +167,35 @@ try {
       return {
         source: one('map-badge-source'),
         eta: one('map-badge-eta'),
-        more: one('map-badges-more'),
+        toggle: one('map-meta-toggle'),
         place: one('map-badge-place'),
         transit: one('map-badge-transit'),
         wrapH: Math.round(wrap?.getBoundingClientRect().height ?? 0),
         wrapText: (wrap?.textContent ?? '').replace(/\s+/g, ' ').trim(),
         noteLine: (document.querySelector('[data-testid="map-note-default-line"]')?.textContent ?? '').replace(/\s+/g, ' ').trim(),
+        metaBody: Boolean(document.querySelector('[data-testid="map-meta-body"]')),
+        limit: Boolean(document.querySelector('[data-testid="map-transit-limit"]')),
         scrollW: document.documentElement.scrollWidth,
       };
     });
   const closed = await readBadges();
+  /* v23.73 ① 계약 갱신 — 배지·기본 줄·근거는 하나의 접이식 메타 아코디언 안으로. 기본은 접힘. */
   record(
-    "③ 기본 — 배지는 '지도'·'이동시간' 둘 + '근거 더 보기' 토글만 보인다",
-    Boolean(closed.source) && Boolean(closed.eta) && Boolean(closed.more) && /근거 더 보기/.test(closed.more?.text ?? '') && closed.more?.expanded === 'false' && !closed.place && !closed.transit,
-    `배지=${closed.wrapText.slice(0, 80)} · 장소=${closed.place ? '있음' : '없음'} 대중교통=${closed.transit ? '있음' : '없음'}`,
+    "③ 기본 — 메타는 접힘: 토글 '지도 안내 · 데이터 출처' 한 줄 + 11px 한계 줄만 보이고 배지·기본 줄은 숨는다",
+    Boolean(closed.toggle) && /지도 안내 · 데이터 출처/.test(closed.toggle?.text ?? '') && closed.toggle?.expanded === 'false' && !closed.source && !closed.eta && !closed.place && closed.metaBody === false && closed.limit === true && closed.noteLine === '',
+    `토글="${closed.toggle?.text}" · 배지=${closed.source ? '있음' : '없음'} · metaBody=${closed.metaBody} · 한계줄=${closed.limit}`,
   );
-  record('③ 기본 — 한 줄에 들어가고 390px 넘침 0', closed.wrapH > 0 && closed.wrapH <= 24 && closed.scrollW <= 390, `배지줄 h=${closed.wrapH} scrollW=${closed.scrollW}`);
+  record('③ 기본 — 토글 한 줄이 카드에 들어가고 390px 넘침 0', (closed.toggle?.h ?? 0) > 0 && (closed.toggle?.h ?? 99) <= 30 && closed.scrollW <= 390, `토글 h=${closed.toggle?.h} scrollW=${closed.scrollW}`);
   await shot(p, '03-map-badges-collapsed');
-  await p.getByTestId('map-badges-more').click().catch(() => undefined);
+  await p.getByTestId('map-meta-toggle').click().catch(() => undefined);
   await p.waitForTimeout(420);
   const opened = await readBadges();
   record(
-    "③ '근거 더 보기'를 누르면 장소 정보·대중교통 배지가 그 자리에서 나온다",
-    Boolean(opened.place) && Boolean(opened.transit) && /기준|접기/.test(opened.more?.text ?? '') && opened.more?.expanded === 'true' && /이름·좌표/.test(opened.place?.text ?? '') && /대중교통/.test(opened.transit?.text ?? '') && opened.scrollW <= 390,
-    `펼침=${opened.more?.expanded} · ${opened.wrapText.slice(0, 100)}`,
+    "③ '지도 안내 · 데이터 출처'를 누르면 배지 4개(지도·이동시간·장소·대중교통)가 한 줄에 나온다",
+    Boolean(opened.source) && Boolean(opened.eta) && Boolean(opened.place) && Boolean(opened.transit) && /안내 접기/.test(opened.toggle?.text ?? '') && opened.toggle?.expanded === 'true' && /이름·좌표/.test(opened.place?.text ?? '') && /대중교통/.test(opened.transit?.text ?? '') && opened.wrapH <= 24 && opened.scrollW <= 390,
+    `펼침=${opened.toggle?.expanded} · 배지줄 h=${opened.wrapH} · ${opened.wrapText.slice(0, 100)}`,
   );
+  record('④ 하단 한 줄 + 자세히 계약 유지(v23.58 ②)', /번호 핀을 누르면 장소 정보/.test(opened.noteLine) && /배지를 누르면 근거/.test(opened.noteLine), opened.noteLine.slice(0, 70));
   await shot(p, '04-map-badges-open');
   await p.getByTestId('map-badge-place').click({ force: true }).catch(() => undefined);
   await p.waitForTimeout(380);
@@ -201,15 +205,14 @@ try {
   });
   record('④ 묶인 배지도 눌러 근거가 열린다(v23.52 ① 계약 유지)', placeDetail?.badge === 'place' && /영업시간/.test(placeDetail?.text ?? ''), placeDetail?.text ?? '없음');
   await shot(p, '05-map-badge-place-detail');
-  await p.getByTestId('map-badges-more').click({ force: true }).catch(() => undefined);
+  await p.getByTestId('map-meta-toggle').click({ force: true }).catch(() => undefined);
   await p.waitForTimeout(380);
   const recollapsed = await readBadges();
   record(
-    '③ 다시 접으면 장소 정보·대중교통과 그 근거가 사라진다',
-    !recollapsed.place && !recollapsed.transit && recollapsed.more?.expanded === 'false',
-    `장소=${recollapsed.place ? '있음' : '없음'} · ${recollapsed.wrapText.slice(0, 60)}`,
+    '③ 다시 접으면 배지와 근거가 사라지고 토글 한 줄(지도 안내 · 데이터 출처)로 돌아온다',
+    !recollapsed.source && !recollapsed.place && !recollapsed.transit && recollapsed.metaBody === false && recollapsed.toggle?.expanded === 'false' && /지도 안내 · 데이터 출처/.test(recollapsed.toggle?.text ?? ''),
+    `장소=${recollapsed.place ? '있음' : '없음'} · 토글="${recollapsed.toggle?.text}"`,
   );
-  record('④ 하단 한 줄 + 자세히 계약 유지(v23.58 ②)', /번호 핀을 누르면 장소 정보/.test(recollapsed.noteLine) && /배지를 누르면 근거/.test(recollapsed.noteLine), recollapsed.noteLine.slice(0, 70));
 
   /* ⑤ 마이 버전 */
   await p.goto(`${BASE}/#/me`, { waitUntil: 'networkidle' }).catch(() => undefined);

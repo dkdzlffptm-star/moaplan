@@ -247,17 +247,23 @@ try {
         const r = el.getBoundingClientRect();
         return { top: Math.round(r.top), bottom: Math.round(r.bottom), h: Math.round(r.height) };
       };
-      return { link: box('[data-testid="map-google-route"]'), badges: box('[data-testid="map-badges"]'), note: box('[data-testid="map-note"]') };
+      /* v23.73 ① 계약 갱신 — 배지·기본 줄·근거는 접이식 메타(map-meta-head) 안. 폴백 링크는 여전히 메타 헤더 위(첫 줄)다. */
+      return { link: box('[data-testid="map-google-route"]'), badges: box('[data-testid="map-meta-head"]'), note: box('[data-testid="map-note"]') };
     });
     record(
-      '③ 지도 — 폴백 링크가 안내문 첫 줄(배지 위)에 있다',
+      '③ 지도 — 폴백 링크가 안내문 첫 줄(메타 헤더 위)에 있다',
       Boolean(rows.link) && Boolean(rows.badges) && (rows.link?.bottom ?? 9999) <= (rows.badges?.top ?? 0) + 1 && (rows.link?.h ?? 0) >= 30,
-      `링크 ${rows.link?.top}~${rows.link?.bottom} < 배지 ${rows.badges?.top} · h=${rows.link?.h}`,
+      `링크 ${rows.link?.top}~${rows.link?.bottom} < 메타 헤더 ${rows.badges?.top} · h=${rows.link?.h}`,
     );
-    const more = p.getByTestId('map-badges-more').first();
+    const more = p.getByTestId('map-meta-toggle').first();
     if (await more.count()) {
       await more.click().catch(() => undefined);
       await p.waitForTimeout(600);
+    }
+    const srcBadge = p.getByTestId('map-badge-source').first();
+    if (await srcBadge.count()) {
+      await srcBadge.click({ force: true }).catch(() => undefined);
+      await p.waitForTimeout(400);
     }
     const after = await p.evaluate(() => {
       const box = (sel) => {
@@ -269,8 +275,8 @@ try {
       return { link: box('[data-testid="map-google-route"]'), badges: box('[data-testid="map-badges"]'), detail: Boolean(document.querySelector('[data-testid="map-badge-detail"]')) };
     });
     record(
-      "③ 지도 — '근거 더 보기'를 펼쳐도 폴백 링크가 같은 자리에 남는다",
-      Boolean(after.link) && (after.link?.bottom ?? 9999) <= (after.badges?.top ?? 0) + 1,
+      "③ 지도 — 메타 아코디언을 펼쳐 근거를 열어도 폴백 링크가 같은 자리에 남는다",
+      Boolean(after.link) && Boolean(after.badges) && (after.link?.bottom ?? 9999) <= (after.badges?.top ?? 0) + 1 && after.detail === true,
       `펼침 detail=${after.detail} · 링크 ${after.link?.top}~${after.link?.bottom} < 배지 ${after.badges?.top}`,
     );
     await shot(p, '05-map-google-route-first');

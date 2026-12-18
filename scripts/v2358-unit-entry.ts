@@ -43,8 +43,8 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.72', BUILD_TAG);
-  ok(pkg.version === '0.8.72', pkg.version);
+  ok(BUILD_TAG === 'v23.73', BUILD_TAG);
+  ok(pkg.version === '0.8.73', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -95,9 +95,9 @@ check('② ProModal — 무료/유료 경계(계속 무료 4가지 + 패스에�
 check('③ RouteMap — 지도 카드 하단 설명문을 한 줄 + 자세히로 접고, 4km 기준은 자세히 안에 보존', () => {
   const rm = code('src/components/plan/RouteMap.tsx');
   ok(/const \[noteDetail, setNoteDetail\] = useState\(false\);/.test(rm), "'자세히' 상태가 없다");
-  ok(/data-testid="map-note-default"/.test(rm) && /data-testid="map-note-default-line"/.test(rm), '한 줄 기본 안내가 없다');
+  ok(/data-testid="map-meta-body"/.test(rm) && /data-testid="map-note-default-line"/.test(rm), '한 줄 기본 안내가 없다');
   const lineAt = rm.indexOf('data-testid="map-note-default-line"');
-  const line = rm.slice(lineAt, rm.indexOf('data-testid="map-note-more"', lineAt));
+  const line = rm.slice(lineAt, rm.indexOf('</p>', lineAt));
   ok(/번호 핀을 누르면 장소 정보 · 배지를 누르면 근거 · 거리·도보는 어림값/.test(line), '한 줄 요지가 없다');
   ok(!/지도 출처/.test(line), '지도 출처가 기본 줄에 남아 두 줄이 된다(배지가 이미 말한다)');
   ok(!/직선거리와 도보 시속 4km/.test(line), '긴 4km 설명이 기본 줄에 그대로 남았다(밀도 축소 실패)');
@@ -105,9 +105,10 @@ check('③ RouteMap — 지도 카드 하단 설명문을 한 줄 + 자세히로
   ok(/data-testid="map-note-detail"/.test(rm) && /직선거리와 도보 시속 4km로 어림한 값이라 실제와 다를 수 있어요/.test(rm), "'자세히' 안에 4km 기준 문구가 없다");
   const detailAt = rm.indexOf('data-testid="map-note-detail"');
   ok(/지도 출처 OpenStreetMap/.test(rm.slice(detailAt, detailAt + 2200)), '지도 출처가 자세히 안으로 옮겨지지 않았다');
-  ok(/!badgeDetail && noteDetail && \(/.test(rm), "'자세히' 내용이 배지 근거와 함께 열린다(중복)");
+  /* v23.73 ① 교차검증 반영 — '자세히'는 헤더에 늘 보이므로 배지 근거와 독립적으로 열린다(!badgeDetail 가드 없음). */
+  ok(/\{noteDetail && \(/.test(rm) && !/!badgeDetail && noteDetail/.test(rm), "'자세히' 내용이 배지 근거 상태에 종속돼 있다");
   /* v23.53 ② 계약 — 배지 근거가 열린 동안 기본 줄은 그대로 감춘다. */
-  ok(/\{!badgeDetail && \(\s*<div className="[^"]*" data-testid="map-note-default">/.test(rm), '배지 근거 계약(기본 줄 감춤)이 깨졌다');
+  ok(/\{!badgeDetail && \(\s*<p className="[^"]*" data-testid="map-note-default-line">/.test(rm), '배지 근거 계약(기본 줄 감춤)이 깨졌다');
   ok(/배지를 누르면 근거/.test(rm), "닫힌 상태의 '배지를 누르면 근거' 문구가 없다");
   return '한 줄 + 자세히 · 4km 문구 보존 · 배지 계약 유지';
 });

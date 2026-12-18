@@ -220,7 +220,11 @@ try {
   );
   await shot(p, '02-fallback-card');
 
-  /* ③ 배지 근거 — 전체 이름 */
+  /* ③ 배지 근거 — 전체 이름 (v23.73 ①: 배지는 접이식 메타 아코디언 안 — 먼저 펼친다) */
+  if (await p.getByTestId('map-meta-toggle').count()) {
+    await p.getByTestId('map-meta-toggle').click().catch(() => undefined);
+    await p.waitForTimeout(450);
+  }
   await p.getByTestId('map-badge-source').click().catch(() => undefined);
   await p.waitForTimeout(500);
   const detail = await p.evaluate(() => {

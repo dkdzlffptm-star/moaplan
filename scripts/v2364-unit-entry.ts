@@ -46,8 +46,8 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.72', BUILD_TAG);
-  ok(pkg.version === '0.8.72', pkg.version);
+  ok(BUILD_TAG === 'v23.73', BUILD_TAG);
+  ok(pkg.version === '0.8.73', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -97,9 +97,10 @@ check('④ RouteMap — 폴백 링크가 안내문 첫 줄 · 크게 보기 상�
   const map = code('src/components/plan/RouteMap.tsx');
   const noteAt = map.indexOf('data-testid="map-note"');
   const routeAt = map.indexOf('data-testid="map-google-route"');
-  const badgesAt = map.indexOf('data-testid="map-badges"');
-  ok(noteAt > 0 && routeAt > 0 && badgesAt > 0, '안내문·폴백 링크·배지 중 없는 것이 있다');
-  ok(noteAt < routeAt && routeAt < badgesAt, '폴백 링크가 배지(근거 더 보기)보다 앞에 있지 않다');
+  /* v23.73 ① — 배지·기본 줄은 접이식 메타(map-meta-head) 안으로. 폴백 링크는 여전히 그보다 앞(첫 줄)이다. */
+  const badgesAt = map.indexOf('data-testid="map-meta-head"');
+  ok(noteAt > 0 && routeAt > 0 && badgesAt > 0, '안내문·폴백 링크·메타 헤더 중 없는 것이 있다');
+  ok(noteAt < routeAt && routeAt < badgesAt, '폴백 링크가 메타(배지·근거)보다 앞에 있지 않다');
   const linkBlock = map.slice(routeAt - 400, badgesAt);
   ok(/mb-1\.5/.test(linkBlock) && !/mt-1\.5/.test(linkBlock), '링크 간격이 첫 줄용(mb-1.5)으로 바뀌지 않았다');
   ok(/activeMap === 'basic' && \(overseas \|\| storedChoice !== 'basic'\)/.test(linkBlock), '폴백일 때만 보이는 조건이 아니다');

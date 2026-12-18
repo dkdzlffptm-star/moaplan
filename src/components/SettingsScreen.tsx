@@ -356,8 +356,9 @@ export function SettingsScreen({
             { duration: 7000 },
           );
         } else {
-          /* v23.69 ② — 복원 성공을 기기에 남겨, 새로 고침 뒤 마이 맨 위 배너로 이어 보여 준다. */
-          markRestoreComplete(parts.join(' · '));
+          /* v23.69 ② — 복원 성공을 기기에 남겨, 새로 고침 뒤 마이 맨 위 배너로 이어 보여 준다.
+             v23.73 ③ — 복원된 일정 개수(summary.plans)도 함께 남긴다. */
+          markRestoreComplete(parts.join(' · '), summary.plans);
           toast.show(
             tr(
               `${parts.join(' · ')}을(를) 새 일정으로 복원했어요${user.is_guest ? '' : ' — 이제 계정에 남아요'}.`,
@@ -492,6 +493,16 @@ export function SettingsScreen({
                     `Loaded ${restoreNotice.summary} as new plans. They now stay in your account even if you change devices or clear browser data.`,
                   )}
                 </p>
+                {/* v23.73 ③ — 복원 완료 확인 강화(GPT·Claude): 복원된 **일정 개수**를 굵은 알약으로 분명히 보여 준다. */}
+                {restoreNotice.plans > 0 && (
+                  <p
+                    className="mt-1.5 inline-flex min-h-[24px] items-center gap-1 rounded-full bg-white px-2 py-0.5 text-[11px] font-extrabold text-[#0B6B4F] ring-1 ring-[#BFE3D2]"
+                    data-testid="restore-complete-count"
+                  >
+                    <CheckCircle2 size={12} />
+                    {tr(`복원된 일정 ${restoreNotice.plans}개 — 계정에 저장됨`, `Restored ${restoreNotice.plans} ${restoreNotice.plans === 1 ? 'plan' : 'plans'} — saved to your account`)}
+                  </p>
+                )}
                 <button
                   type="button"
                   onClick={() => {

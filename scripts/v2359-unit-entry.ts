@@ -42,8 +42,8 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.72', BUILD_TAG);
-  ok(pkg.version === '0.8.72', pkg.version);
+  ok(BUILD_TAG === 'v23.73', BUILD_TAG);
+  ok(pkg.version === '0.8.73', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -77,29 +77,26 @@ check("② ProModal — 팀 패스 효용 한 줄('무료로 충분한 것 / 여
 });
 
 /* ③ */
-check("③ RouteMap — 배지 네 개를 2+2로 묶는다(기본: 지도·이동시간 / 접힘: 장소 정보·대중교통 · '기준 +2')", () => {
+check("③ RouteMap — 지도 하단 메타를 하나의 접이식으로 묶는다(기본 접힘 · 펼치면 배지 4개)", () => {
   const rm = code('src/components/plan/RouteMap.tsx');
-  ok(/const \[badgesMore, setBadgesMore\] = useState\(false\)/.test(rm), "'기준 +2' 펼침 상태가 없다");
+  ok(/const \[metaOpen, setMetaOpen\] = useState\(false\)/.test(rm), '메타 아코디언 상태가 없다');
   const wrapAt = rm.indexOf('data-testid="map-badges"');
   ok(wrapAt > 0, '배지 묶음(map-badges)이 없다');
   const wrap = rm.slice(wrapAt, rm.indexOf('{badgeDetail && (', wrapAt));
   const pos = (id: string) => wrap.indexOf(`data-testid="${id}"`);
   ok(pos('map-badge-source') > 0 && pos('map-badge-eta') > 0, '기본 배지(지도·이동시간)가 없다');
-  ok(pos('map-badges-more') > 0, "'기준 +2' 토글이 없다");
-  ok(/(기준 \+2|근거 더 보기)/.test(wrap) && /aria-expanded=\{badgesMore\}/.test(wrap), "'근거 더 보기' 라벨/aria-expanded 가 없다");
   ok(pos('map-badge-place') > 0 && pos('map-badge-transit') > 0, '묶인 배지(장소 정보·대중교통)가 사라졌다');
-  /* 접힌 두 배지는 badgesMore 조건 안에 있어야 한다 — 늘 보이면 밀도 완화가 아니다. */
-  const condAt = wrap.indexOf('{badgesMore && (');
-  ok(condAt > 0 && condAt < pos('map-badge-place') && condAt < pos('map-badge-transit'), '장소 정보·대중교통이 펼침 조건 밖에 있다');
-  ok(condAt > pos('map-badge-eta'), '기본 배지가 펼침 조건 안으로 들어갔다');
-  /* 접을 때 그 안의 근거가 남지 않게 닫는다. */
-  ok(/setBadgeDetail\(\(cur\) => \(cur === 'place' \|\| cur === 'transit' \? null : cur\)\)/.test(rm), '접을 때 묶인 배지의 근거를 닫지 않는다');
+  ok(!/map-badges-more/.test(wrap), "'근거 더 보기' 안쪽 접기가 남았다");
+  /* 메타 본문 전체가 metaOpen 조건 안에 있다 — 접힌 기본 화면에는 토글 한 줄과 한계 줄만. */
+  const condAt = rm.indexOf('{metaOpen && (');
+  ok(condAt > 0 && condAt < wrapAt, '배지가 펼침 조건(metaOpen) 밖에 있다');
+  ok(/if \(!next\) setBadgeDetail\(null\)/.test(rm), '접을 때 열린 배지 근거를 닫지 않는다');
   /* 기존 계약(근거 클릭·기본 줄 감춤·하단 한 줄 + 자세히) 불변 */
   ok(/const toggleBadge = \(key: BadgeKey\) => setBadgeDetail/.test(rm), 'v23.52 ① 근거 클릭 계약이 사라졌다');
   ok(/\{!badgeDetail && \(/.test(rm), 'v23.53 ② 근거 열림 시 기본 줄 감춤이 사라졌다');
   ok(/data-testid="map-note-more"/.test(rm) && /data-testid="map-note-default-line"/.test(rm), 'v23.58 ② 한 줄 + 자세히가 사라졌다');
   ok(/배지를 누르면 근거/.test(rm), '상시 줄의 배지 안내가 사라졌다');
-  return "'지도·이동시간' 기본 + '기준 +2'(장소 정보·대중교통) · 근거 계약 불변";
+  return "기본 접힘 메타 아코디언(토글 + 한계 줄) · 펼치면 배지 4개 · 근거 계약 불변";
 });
 
 /* ④ */
@@ -143,10 +140,11 @@ check('⑤ 무료 원칙 불변 — 유료 API·카드·커스텀 도메인 0 ·
 
 /* ⑥ */
 check('⑥ 하네스·계약 동기화 — v2351·v2352 가 배지 묶음을 펼치고 보고, 신설 스크립트 3종이 package.json 에 있다', () => {
+  /* v23.73 ① 계약 갱신 — 배지 묶음은 '근거 더 보기' 대신 접이식 메타 아코디언(map-meta-toggle) 안. 두 검사 모두 그것을 펼치고 읽는다. */
   for (const file of ['scripts/v2351-check.mjs', 'scripts/v2352-check.mjs']) {
     const src = read(file);
-    ok(/map-badges-more/.test(src), `${file} 가 '기준 +2' 묶음을 펼치지 않는다`);
-    const moreAt = src.indexOf("getByTestId('map-badges-more')");
+    ok(/map-meta-toggle/.test(src), `${file} 가 메타 아코디언을 펼치지 않는다`);
+    const moreAt = src.indexOf("getByTestId('map-meta-toggle')");
     const readAt = src.indexOf('map-badge-place');
     ok(moreAt > 0 && (readAt < 0 || moreAt < readAt || /click/.test(src.slice(moreAt, moreAt + 200))), `${file}: 펼치기 전에 장소 배지를 읽는다`);
   }

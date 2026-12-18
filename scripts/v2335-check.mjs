@@ -118,6 +118,11 @@ async function openOsaka({ blockGoogle }) {
     JSON.stringify({ truncated: badge?.truncated, right: badge?.right, lockLeft: badge?.lockLeft }),
   );
 
+  /* v23.73 ① 계약 갱신 — 기본 안내 줄은 접이식 메타 아코디언 안으로. 펼쳐서 하단 안내문을 읽는다. */
+  if (await page.getByTestId('map-meta-toggle').count()) {
+    await page.getByTestId('map-meta-toggle').first().click({ force: true }).catch(() => undefined);
+    await wait(450);
+  }
   const note = await page.evaluate(() => {
     const el = document.querySelector('[data-testid="map-note"]');
     return el ? el.innerText.replace(/\s+/g, ' ').trim() : null;
@@ -367,6 +372,11 @@ async function openOsaka({ blockGoogle }) {
       .catch(() => false);
     if (noteReady) break;
     await wait(500);
+  }
+  /* v23.73 ① 계약 갱신 — 배지·기본 안내 줄은 접이식 메타 아코디언 안. 펼쳐서 읽는다. */
+  if (await page.getByTestId('map-meta-toggle').count()) {
+    await page.getByTestId('map-meta-toggle').first().click({ force: true }).catch(() => undefined);
+    await wait(450);
   }
   const en = await page.evaluate(() => {
     const badge = document.querySelector('[data-testid="map-auto-notice"]');

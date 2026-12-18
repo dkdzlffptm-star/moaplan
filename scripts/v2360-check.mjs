@@ -235,6 +235,11 @@ try {
     await p.waitForTimeout(320);
   }
   await p.waitForTimeout(1200);
+  /* v23.73 ① 계약 갱신 — 배지·기본 줄은 접이식 메타 아코디언 안. 펼쳐서 간격을 잰다. */
+  if (await p.getByTestId('map-meta-toggle').count()) {
+    await p.getByTestId('map-meta-toggle').click().catch(() => undefined);
+    await p.waitForTimeout(450);
+  }
   const note = await p.evaluate(() => {
     const rect = (sel) => {
       const el = document.querySelector(sel);
@@ -244,7 +249,7 @@ try {
       return { top: Math.round(r.top), bottom: Math.round(r.bottom), h: Math.round(r.height), pt: cs.paddingTop, pb: cs.paddingBottom };
     };
     const badges = rect('[data-testid="map-badges"]');
-    const line = rect('[data-testid="map-note-default"]');
+    const line = rect('[data-testid="map-note-default-line"]');
     const box = rect('[data-testid="map-note"]');
     return {
       badges,

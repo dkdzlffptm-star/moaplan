@@ -69,6 +69,25 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
   const pro = usePro();
   const info = getProInfo();
 
+  /**
+   * v23.73 ② — 베타 팀 패스 체험을 켜는 한 동작. 페이월 CTA(pro-trial-start)와 샘플 견본 모달의
+   * '팀 패스 무료로 써 보기' CTA(sample-preview-try-pass)가 같은 함수를 쓴다 — 100% 무료 범위(베타).
+   */
+  const startTrial = () => {
+    startPass();
+    const next = getProInfo();
+    const ent = currentEntitlement();
+    if (ent) void db.setProUntil(ent.until, ent.kind);
+    toast.show(
+      tr(
+        `팀 패스 ${PRO_PASS_DAYS}일을 켰어요. ${next.until ? formatShort(localISODate(next.until)) + '까지' : ''} AI 코스·영수증 스캔 무제한과 정산 리포트를 써 볼 수 있어요.`,
+        `${PRO_PASS_DAYS}-day Team Pass is on until ${next.until ? formatShort(localISODate(next.until)) : 'it ends'}.`,
+      ),
+      'success',
+    );
+    onClose();
+  };
+
   return (
     <Modal open={open} onClose={onClose} label={tr('모아플랜 팀 패스 요금제', 'MoaPlan Team Pass pricing')}>
       <div className="flex items-start justify-between">
@@ -452,20 +471,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
           <button
             type="button"
             className="btn-primary"
-            onClick={() => {
-              startPass();
-              const next = getProInfo();
-              const ent = currentEntitlement();
-              if (ent) void db.setProUntil(ent.until, ent.kind);
-              toast.show(
-                tr(
-                  `팀 패스 ${PRO_PASS_DAYS}일을 켰어요. ${next.until ? formatShort(localISODate(next.until)) + '까지' : ''} AI 코스·영수증 스캔 무제한과 정산 리포트를 써 볼 수 있어요.`,
-                  `${PRO_PASS_DAYS}-day Team Pass is on until ${next.until ? formatShort(localISODate(next.until)) : 'it ends'}.`,
-                ),
-                'success',
-              );
-              onClose();
-            }}
+            onClick={startTrial}
             data-testid="pro-trial-start"
           >
             <Sparkles size={17} />{' '}
@@ -524,6 +530,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
         open={sampleOpen !== null}
         initial={sampleOpen ?? 'report'}
         onClose={() => setSampleOpen(null)}
+        onTryPass={startTrial}
       />
     </Modal>
   );

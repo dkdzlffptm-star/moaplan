@@ -225,11 +225,9 @@ export function GuestSaveSheet({
                * 게스트→계정 이관 마찰). 사실대로 한 줄: 로그인만으로는 이 기기의 게스트 일정이 옮겨지지 않고,
                * *복원*까지 해야 새 계정에 들어간다(자동 이관은 여전히 보류 — 직접 누르는 길만 안내).
                */}
+              {/* v23.73 ③ — 로그인 버튼 위 한 줄(guest-sheet-login-note)이 같은 사실을 말하므로 이 줄은 짧게(시트 높이 예산 유지). */}
               <p className="mt-0.5 text-[10px] leading-relaxed text-[#0B6B4F]/85" data-testid="guest-sheet-steps-note">
-                {tr(
-                  '3번 복원까지 해야 계정에 남아요 — 로그인만 하면 이 기기 게스트 계정에 그대로 있어요.',
-                  'Only after step 3 (restore) does it live in your account — signing in alone keeps it in this device’s guest account.',
-                )}
+                {tr('3번 복원까지 해야 계정에 남아요.', 'Only after step 3 (restore) does it live in your account.')}
               </p>
               {/*
                * v23.71 ④ — 백업 파일이 **어디에 어떤 이름으로** 저장되고, 로그인 후 **어디서** 불러오는지
@@ -309,7 +307,7 @@ export function GuestSaveSheet({
           </li>
         </ul>
 
-        <div className="mt-3 space-y-2">
+        <div className="mt-3 space-y-1.5">
           {/*
            * v23.71 ④ — v23.69 ②의 로그인 버튼 직전 3단계 파란 띠는 바로 위 안내 카드의 진행 막대와
            * 같은 말을 두 번 하고 있어 걷어냈다(Claude·GPT: "3단계 표시가 복잡 / 단순화"). 이제 시트에는
@@ -317,6 +315,21 @@ export function GuestSaveSheet({
            */}
           {dataMode === 'supabase' ? (
             <>
+              {/*
+               * v23.73 ③ — 로그인 버튼 **바로 위**에서 자동 이관이 아님을 한 번 더 짚는다(GPT·Claude 공통:
+               * "로그인하면 현재 기기의 일정은 자동으로 옮겨지지 않아요"를 버튼 주변에 명시).
+               * 자동 이관은 여전히 보류 — 직접 복원하는 길만 안내한다.
+               */}
+              {/* v23.73 ③ — 로그인 버튼 바로 위 한 줄(높이 예산 743 유지: 배경 상자 없이 10px 캡션). */}
+              <p
+                className="px-1 text-[10px] font-semibold leading-snug text-[#7A5A12]"
+                data-testid="guest-sheet-login-note"
+              >
+                {tr(
+                  '로그인해도 이 일정은 계정으로 넘어가지 않아요 — 백업 파일 복원 필요',
+                  'Signing in does not move these plans to your account — restore from backup',
+                )}
+              </p>
               <button
                 type="button"
                 disabled={linking}

@@ -95,12 +95,12 @@ export function RouteMap({
      (Gemini 2순위: 기본 화면의 텍스트 부담). 배지 근거 계약(v23.52 ①·v23.53 ②)은 그대로다. */
   const [noteDetail, setNoteDetail] = useState(false);
   /*
-   * v23.59 ② — 배지 네 개를 한 줄에 다 깔면 지도 카드 위가 산만하다(Gemini 2순위: "4개 배지가 한꺼번에
-   * 보여 시선이 흩어진다"). 지금 화면에 직접 영향을 주는 둘(지도 출처·이동시간 추정)만 기본으로 두고,
-   * 나머지 둘(장소 정보·대중교통)은 '기준 더 보기'로 묶어 펼 때 보인다. 각 배지를 누르면 근거가 열리는
-   * v23.52 ① 계약과, 근거가 열린 동안 하단 기본 줄을 거두는 v23.53 ② 계약은 그대로다.
+   * v23.59 ② — 배지 네 개를 한 줄에 다 깔면 지도 카드 위가 산만하다(2+2).
+   * v23.73 ① — 그 배지 줄·기본 안내 줄·근거를 **하나의 접이식 메타 아코디언**(metaOpen) 안으로 모았다.
+   * 기본 화면(접힘)에는 토글 한 줄과 11px 한계 줄만 남고, 펼치면 네 배지가 한 줄에 나란히 보인다.
+   * 각 배지를 누르면 근거가 열리는 v23.52 ① 계약과, 근거가 열린 동안 기본 줄을 거두는 v23.53 ② 계약은 그대로다.
    */
-  const [badgesMore, setBadgesMore] = useState(false);
+  const [metaOpen, setMetaOpen] = useState(false);
   /**
    * 지도 출처 근거는 **지금 그려진 지도**를 말해야 한다 — 구글맵을 보면서 'OpenStreetMap'이라고 적으면
    * v23.23 에서 한 번 고쳤던 잘못 읽기(배지 쪽)를 상세 문장에서 되풀이하는 셈이다.
@@ -525,68 +525,77 @@ export function RouteMap({
              * 두 번 보였다). 자리 계약(배지 위 · 펌침과 무관)은 카드가 그대로 지킡다.
              */}
             {/*
-             * v23.51 ① — 기능별 별 '데모·추정·미지원' 배지.
-             * v23.52 ① — 배지를 **누를 수 있게** 바꿔 근거를 화면에 꺼낸다.
-             * 3자 평가(Claude·Gemini): "근거가 툴툴팁에 숨음 — 폰에서는 툴툴팁이 안 보인다".
-             * 지도 데이터(OSM)와 걸음 시간(직선·도보 4km/h)은 무료 범위에서 바뀌지 않으므로,
-             * 숨기지 않고 기능 옆에 붙이고, 누르면 그 자리에서 근거를 읽게 한다.
+             * v23.73 ① — 지도 카드 하단 메타 아코디언(Gemini 1순위).
+             * v23.72 까지 지도 아래에 [배지 줄] + [기본 안내 줄 + 자세히] + [한계 줄]이 늘 펼쳐져 있어
+             * 메타 텍스트가 5단으로 쌓였다. 출처 배지·기본 안내 줄·배지 근거는 **하나의 접이식**
+             * ('지도 안내 · 데이터 출처') 안으로 모으고, 접힌 상태에서는 그 토글 한 줄과 11px 한계 줄만 남긴다.
+             * '자세히'(map-note-more → map-note-detail) 계약과 각 배지를 눌러 근거를 여는(v23.52 ①) 계약은 그대로다.
+             * 펼친 상태의 배지 4개(지도·이동시간·장소·대중교통)는 한 줄에 나란히 — '근거 더 보기' 안쪽 접기는 없앴다.
              */}
-            <div className="mb-1.5 flex flex-wrap items-center gap-1" data-testid="map-badges">
+            <div className="flex items-center justify-between gap-1" data-testid="map-meta-head">
               <button
                 type="button"
-                aria-expanded={badgeDetail === 'source'}
-                onClick={() => toggleBadge('source')}
-                className={`relative rounded-full bg-[#F2F4F6] px-1.5 py-[1px] text-[9px] font-bold text-ink-soft after:absolute after:-bottom-[13px] after:-top-[13px] after:left-0 after:right-0 after:content-[''] ${badgeDetail === 'source' ? 'ring-1 ring-brand/40' : ''}`}
-                title={trText(BADGE_DETAIL.source.ko, BADGE_DETAIL.source.en)}
-                data-testid="map-badge-source"
-              >
-                {/* v23.67 ② — 펼침 배지가 한 줄에 들어가도록 출처 표기를 'OSM' 으로 줄인다.
-                    전체 이름(OpenStreetMap)과 근거는 title·누르면 열리는 근거 상자에 그대로 있다. */}
-                {trText('지도', 'Map')} · {activeMap === 'google' ? 'Google' : activeMap === 'kakao' ? 'Kakao' : 'OSM'}
-              </button>
-              <button
-                type="button"
-                aria-expanded={badgeDetail === 'eta'}
-                onClick={() => toggleBadge('eta')}
-                className={`relative rounded-full bg-[#F2F4F6] px-1.5 py-[1px] text-[9px] font-bold text-ink-soft after:absolute after:-bottom-[13px] after:-top-[13px] after:left-0 after:right-0 after:content-[''] ${badgeDetail === 'eta' ? 'ring-1 ring-brand/40' : ''}`}
-                title={trText(BADGE_DETAIL.eta.ko, BADGE_DETAIL.eta.en)}
-                data-testid="map-badge-eta"
-              >
-                {trText('이동시간 · 추정', 'Walk time · est.')}
-              </button>
-              <button
-                type="button"
-                aria-expanded={badgesMore}
-                aria-controls="map-badges-more"
+                aria-expanded={metaOpen}
+                aria-controls="map-meta-body"
                 onClick={() =>
-                  setBadgesMore((prev) => {
+                  setMetaOpen((prev) => {
                     const next = !prev;
-                    /* 접을 때 그 안의 배지 근거가 열려 있으면 함께 닫는다 — 보이지 않는 배지의 근거만 남지 않게. */
-                    if (!next) setBadgeDetail((cur) => (cur === 'place' || cur === 'transit' ? null : cur));
+                    /* 접을 때 열려 있던 배지 근거도 함께 닫는다 — 보이지 않는 배지의 근거만 남지 않게. */
+                    if (!next) setBadgeDetail(null);
                     return next;
                   })
                 }
-                className="relative rounded-full border border-dashed border-[#DDE1E6] bg-white px-1.5 py-[1px] text-[9px] font-bold text-ink-faint after:absolute after:-bottom-[13px] after:-top-[13px] after:left-0 after:right-0 after:content-['']"
-                title={trText(
-                  '장소 정보·대중교통 기준도 볼 수 있어요',
-                  'More basis: place data and transit',
-                )}
-                data-testid="map-badges-more"
+                className="relative -my-1 inline-flex min-h-[26px] items-center gap-1 rounded-full px-1.5 text-[10.5px] font-bold text-ink-soft after:absolute after:-bottom-[9px] after:-top-[9px] after:left-0 after:right-0 after:content-[''] active:bg-[#F2F4F6]"
+                title={trText('지도 안내와 데이터 출처·배지 근거를 펼쳐 봐요', 'Show the map guide, data sources and badge basis')}
+                data-testid="map-meta-toggle"
               >
-                {/*
-                 * v23.61 ① — '기준 +2' 가 무엇을 두 개 더한다는 건지 읽히지 않는다(Claude 1순위).
-                 * 배지가 '무엇을 근거로 그렸는지'를 말하는 자리이므로, 열기 전에는 **근거 더 보기**,
-                 * 연 뒤에는 **접기**로 같은 자리에서 상태를 말한다(v23.59 2+2 밀도 계약은 그대로 —
-                 * 기본 2개 + 접힌 2개). */}
-                {badgesMore ? trText('접기', 'Less') : trText('근거 더 보기', 'More basis')}
+                <Info size={11} />
+                {metaOpen ? trText('안내 접기', 'Hide guide') : trText('지도 안내 · 데이터 출처', 'Map guide & sources')}
+                <ChevronDown size={11} className={`transition-transform ${metaOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
               </button>
-              {/*
-               * v23.67 ② — 펼침 배지 밀도: 두 줄(기본 줄 + w-full 새 줄)로 빽빽하던 것을 **배지 문구를
-               * 줄여 한 줄에 이어 붙게**(`contents`) 한다. 접힘 상태(기본 2개 + '근거 더 보기')는 그대로다.
-               * 펼침 순서: 지도·OSM → 이동시간·추정 → 접기 → 장소·이름·좌표 → 대중교통·앱에서.
-               */}
-              {badgesMore && (
-                <span id="map-badges-more" className="contents">
+              <button
+                type="button"
+                aria-expanded={noteDetail}
+                aria-controls="map-note-detail"
+                onClick={() => setNoteDetail((v) => !v)}
+                data-testid="map-note-more"
+                className="relative -my-1 flex min-h-[26px] shrink-0 items-center gap-0.5 rounded-full px-1.5 text-[9.5px] font-bold text-ink-soft after:absolute after:-bottom-[6px] after:-top-[6px] after:left-0 after:right-0 after:content-[''] active:bg-[#F2F4F6]"
+              >
+                <Info size={10} />
+                {noteDetail ? trText('접기', 'Less') : trText('자세히', 'More')}
+              </button>
+            </div>
+            {metaOpen && (
+              <div id="map-meta-body" className="mt-1.5" data-testid="map-meta-body">
+                {/*
+                 * v23.51 ① — 기능별 별 '데모·추정·미지원' 배지.
+                 * v23.52 ① — 배지를 **누를 수 있게** 바꿔 근거를 화면에 꺼낸다.
+                 * 지도 데이터(OSM)와 걸음 시간(직선·도보 4km/h)은 무료 범위에서 바뀌지 않으므로,
+                 * 숨기지 않고 기능 옆에 붙이고, 누르면 그 자리에서 근거를 읽게 한다.
+                 */}
+                <div className="mb-1.5 flex flex-wrap items-center gap-1" data-testid="map-badges">
+                  <button
+                    type="button"
+                    aria-expanded={badgeDetail === 'source'}
+                    onClick={() => toggleBadge('source')}
+                    className={`relative rounded-full bg-[#F2F4F6] px-1.5 py-[1px] text-[9px] font-bold text-ink-soft after:absolute after:-bottom-[13px] after:-top-[13px] after:left-0 after:right-0 after:content-[''] ${badgeDetail === 'source' ? 'ring-1 ring-brand/40' : ''}`}
+                    title={trText(BADGE_DETAIL.source.ko, BADGE_DETAIL.source.en)}
+                    data-testid="map-badge-source"
+                  >
+                    {/* v23.67 ② — 펼침 배지가 한 줄에 들어가도록 출처 표기를 'OSM' 으로 줄인다.
+                        전체 이름(OpenStreetMap)과 근거는 title·누르면 열리는 근거 상자에 그대로 있다. */}
+                    {trText('지도', 'Map')} · {activeMap === 'google' ? 'Google' : activeMap === 'kakao' ? 'Kakao' : 'OSM'}
+                  </button>
+                  <button
+                    type="button"
+                    aria-expanded={badgeDetail === 'eta'}
+                    onClick={() => toggleBadge('eta')}
+                    className={`relative rounded-full bg-[#F2F4F6] px-1.5 py-[1px] text-[9px] font-bold text-ink-soft after:absolute after:-bottom-[13px] after:-top-[13px] after:left-0 after:right-0 after:content-[''] ${badgeDetail === 'eta' ? 'ring-1 ring-brand/40' : ''}`}
+                    title={trText(BADGE_DETAIL.eta.ko, BADGE_DETAIL.eta.en)}
+                    data-testid="map-badge-eta"
+                  >
+                    {trText('이동시간 · 추정', 'Walk time · est.')}
+                  </button>
                   <button
                     type="button"
                     aria-expanded={badgeDetail === 'place'}
@@ -607,22 +616,35 @@ export function RouteMap({
                   >
                     {trText('대중교통 · 앱에서', 'Transit · via apps')}
                   </button>
-                </span>
-              )}
-            </div>
-            {badgeDetail && (
-              <p
-                className="mb-1.5 rounded-lg bg-[#F7F8FA] px-2 py-1 text-[10px] leading-snug text-ink-soft"
-                data-testid="map-badge-detail"
-                data-badge={badgeDetail}
-                role="status"
-              >
-                {badgeDetail === 'source'
-                  ? trText(sourceDetail.ko, sourceDetail.en)
-                  : trText(BADGE_DETAIL[badgeDetail].ko, BADGE_DETAIL[badgeDetail].en)}
-              </p>
-            )}            {(overlapped > 0 || missingCount > 0 || offMap.length > 0) && (
-              <div className="mb-1.5 flex flex-wrap items-center gap-1">
+                </div>
+                {badgeDetail && (
+                  <p
+                    className="mt-1.5 rounded-lg bg-[#F7F8FA] px-2 py-1 text-[10px] leading-snug text-ink-soft"
+                    data-testid="map-badge-detail"
+                    data-badge={badgeDetail}
+                    role="status"
+                  >
+                    {badgeDetail === 'source'
+                      ? trText(sourceDetail.ko, sourceDetail.en)
+                      : trText(BADGE_DETAIL[badgeDetail].ko, BADGE_DETAIL[badgeDetail].en)}
+                  </p>
+                )}
+                {/*
+                 * v23.53 ② — 근거 박스가 열렸을 때는 기본 안내 줄을 거둔다(문장 중복 방지).
+                 * v23.73 ① — 기본 안내 줄은 이제 접힌 메타 본문 안에만 있다(접힌 상태의 기본 화면을 가볍게).
+                 */}
+                {!badgeDetail && (
+                  <p className="mt-1.5 text-[10px] leading-snug text-ink-mute" data-testid="map-note-default-line">
+                    {trText(
+                      '번호 핀을 누르면 장소 정보 · 배지를 누르면 근거 · 거리·도보는 어림값',
+                      'Tap a pin for details · tap a badge for its basis · distances are estimates',
+                    )}
+                  </p>
+                )}
+              </div>
+            )}
+            {(overlapped > 0 || missingCount > 0 || offMap.length > 0) && (
+              <div className="mb-1.5 mt-1.5 flex flex-wrap items-center gap-1">
                 {overlapped > 0 && (
                   <span
                     className="rounded-full bg-[#EEF5FF] px-2 py-0.5 text-[9.5px] font-bold text-brand"
@@ -649,51 +671,22 @@ export function RouteMap({
                 )}
               </div>
             )}
+            {/* v23.70 ③ — 길찾기 한계를 지도 카드에 짧게 명시한다(Claude): 외부 앱 버튼의 역할을
+                먼저 말하고, 대중교통·운전 시간은 계산하지 않는다는 사실을 바로 뒤에 둔다.
+                v23.72 ④ — 9.5px 는 작다는 지적(Claude)대로 **11px** 로 키우고, 한 줄 전체 폭을 쓴다.
+                v23.73 ① — 접힌 메타 밖에서 늘 보이는 자리(토글 바로 아래)로 올렸다. 무료 범위·문구 계약 유지. */}
             {/*
-             * v23.53 ② — 근거 박스가 열렸을 때는 하단 **기본 안내 줄을 거둔다**.
-             * 예전에는 배지를 누르면 근거 2줄 + 기본 안내 2줄 = 4줄이 쌓여 지도 카드가 길어졌고,
-             * 같은 말('배지를 누르면 근거')을 두 줄에서 반복했다(3자 평가: 문장 중복).
-             * 지금은 근거가 열린 동안 기본 줄을 감싸고, 닫으면 그대로 돌아온다(회귀 계약: 닫힌 상태의
-             * `map-note` 에는 '배지를 누르면 근거'가 그대로 있다).
+             * v23.73 ① 교차검증 반영 — 한계 줄과 '자세히' 내용은 헤더 아래 늘 보이는 자리다.
+             * 배지 근거가 열려 있어도 한계 줄은 그대로 보이고, '자세히'는 badgeDetail 과 독립적으로 열린다
+             * (헤더의 '자세히' 버튼이 늘 누를 수 있는데 눌러도 내용이 안 뜨는 상태를 만들지 않는다).
              */}
-            {!badgeDetail && (
-            <div className="pt-0.5" data-testid="map-note-default">
-              <div className="flex items-start gap-1">
-                <p className="min-w-0 flex-1 text-[10px] leading-snug text-ink-mute" data-testid="map-note-default-line">
-                  {/* v23.58 ② — 기본 화면에는 **한 줄**만: 핀·배지의 쓰임과 '어림값'이라는 사실.
-                      4km 기준·메모 핀 같은 세부는 '자세히'를 눌렀을 때 그 자리에서 편쳐 보여 준다(밀도). */}
-                  {trText(
-                    '번호 핀을 누르면 장소 정보 · 배지를 누르면 근거 · 거리·도보는 어림값',
-                    'Tap a pin for details · tap a badge for its basis · distances are estimates',
-                  )}
-                  {/* v23.58 ② — 지도 출처는 위 배지('지도 · OpenStreetMap')가 이미 말한다.
-                      하단 한 줄은 한 줄로 유지하고, 출처·4km 기준은 '자세히' 안에 함께 둔다. */}
-                </p>
-                <button
-                  type="button"
-                  aria-expanded={noteDetail}
-                  aria-controls="map-note-detail"
-                  onClick={() => setNoteDetail((v) => !v)}
-                  data-testid="map-note-more"
-                  className="relative -my-1 flex min-h-[26px] shrink-0 items-center gap-0.5 rounded-full px-1.5 text-[9.5px] font-bold text-ink-soft after:absolute after:-bottom-[6px] after:-top-[6px] after:left-0 after:right-0 after:content-[''] active:bg-[#F2F4F6]"
-                >
-                  <Info size={10} />
-                  {noteDetail ? trText('접기', 'Less') : trText('자세히', 'More')}
-                </button>
-              </div>
-              {/* v23.70 ③ — 길찾기 한계를 지도 카드에 짧게 명시한다(Claude): 외부 앱 버튼의 역할을
-                  먼저 말하고, 대중교통·운전 시간은 계산하지 않는다는 사실을 바로 뒤에 둔다.
-                  v23.72 ④ — 9.5px 는 작다는 지적(Claude)대로 **11px** 로 키우고, '자세히' 옆에 끼지 않고
-                  한 줄 전체 폭을 쓴다(390px 한 줄 실측). 무료 범위·문구 계약은 그대로. */}
-              <p className="mt-0.5 text-[11px] leading-snug text-ink-faint" data-testid="map-transit-limit">
-                {trText(
-                  '구간을 누르면 지도 앱 길찾기 · 대중교통·운전 시간은 계산하지 않아요',
-                  'Tap a leg for directions in a map app · transit and driving times are not calculated',
-                )}
-              </p>
-            </div>
-            )}
-            {!badgeDetail && noteDetail && (
+            <p className="mt-0.5 text-[11px] leading-snug text-ink-faint" data-testid="map-transit-limit">
+              {trText(
+                '구간을 누르면 지도 앱 길찾기 · 대중교통·운전 시간은 계산하지 않아요',
+                'Tap a leg for directions in a map app · transit and driving times are not calculated',
+              )}
+            </p>
+            {noteDetail && (
               <p
                 id="map-note-detail"
                 className="mt-1 rounded-lg bg-[#F7F8FA] px-2 py-1 text-[10px] leading-snug text-ink-soft"
@@ -710,9 +703,7 @@ export function RouteMap({
                   ? trText(' · 지도 출처 OpenStreetMap', ' · Map data: OpenStreetMap')
                   : ''}
                 {/*
-                 * v23.62 ③ — 폴백 이유를 **지도 위 오버레이에서 이 '자세히' 안으로** 내린다.
-                 * 지도 위에는 한 줄 배지만 남기고, 왜 이 지도인지·이 지도에 없는 것은 여기서 말한다
-                 * (v23.56 ③ 의 약속은 지우지 않고 옮길 뿐이다).
+                 * v23.62 ③ — 폴백 이유는 '자세히' 안에 함께 둔다(지도 위에는 한 줄 배지만).
                  */}
                 {activeMap === 'basic' && (overseas || storedChoice !== 'basic')
                   ? ` ${trText(MAP_TEXT.fallbackWhy.ko, MAP_TEXT.fallbackWhy.en)}`

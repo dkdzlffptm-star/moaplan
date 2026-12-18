@@ -45,7 +45,7 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
   /* v23.56 계약 갱신 — 버전 리터럴 */
   /* v23.58 · v23.59 계약 갱신 — 버전 리터럴 */
-  ok(/^v23\.72$/.test(BUILD_TAG), BUILD_TAG);
+  ok(/^v23\.73$/.test(BUILD_TAG), BUILD_TAG);
   return APP_VERSION_LABEL;
 });
 
@@ -137,7 +137,7 @@ check("⑦ PlaceSheet — 0건 '지역 필터 끄고 전체 검색' 1탭", () =>
 /* ⑧ */
 check('⑧ RouteMap — 근거 열림 동안 하단 기본 안내 접기', () => {
   const rm = code('src/components/plan/RouteMap.tsx');
-  ok(/\{!badgeDetail && \(/.test(rm) && /data-testid="map-note-default"/.test(rm), '기본 안내를 접지 않는다');
+  ok(/\{!badgeDetail && \(/.test(rm) && /data-testid="map-note-default-line"/.test(rm) && /data-testid="map-meta-body"/.test(rm), '기본 안내를 접지 않는다');
   /* 접힘 자리에 또 다른 줄을 넣으면 '중복 정리'가 아니다 — 근거 줄 하나만 남는다. */
   ok(!/map-note-collapsed/.test(rm), '접힌 자리에 대체 줄을 또 넣었다');
   ok(/data-testid="map-badge-detail"/.test(rm) && /role="status"/.test(rm), '근거 줄 계약이 깨졌다');

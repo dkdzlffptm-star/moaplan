@@ -42,8 +42,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.72', BUILD_TAG);
-  ok(pkg.version === '0.8.72', pkg.version);
+  ok(BUILD_TAG === 'v23.73', BUILD_TAG);
+  ok(pkg.version === '0.8.73', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -111,7 +111,7 @@ check("⑤ 복원 완료 안내 — 성공 때 기기에 남겨 새로 고침 �
   ok(/RESTORE_KEY = 'moaplan\.restoreComplete\.v1'/.test(mem), 'restoreComplete 저장 키가 없다');
   ok(/export function markRestoreComplete/.test(mem) && /export function readRestoreComplete/.test(mem) && /export function clearRestoreComplete/.test(mem), 'restoreComplete 함수 3종이 없다');
   const me = code('src/components/SettingsScreen.tsx');
-  ok(/markRestoreComplete\(parts\.join\(' · '\)\)/.test(me), '새 형식 복원 성공 때 기록하지 않는다');
+  ok(/markRestoreComplete\(parts\.join\(' · '\), summary\.plans\)/.test(me), '새 형식 복원 성공 때 기록하지 않는다');
   ok(/markRestoreComplete\(`\$\{entries\.length\}개 항목`\)/.test(me), '옛 형식 복원 성공 때 기록하지 않는다');
   ok(/data-testid="restore-complete-notice"/.test(me) && /백업 복원 완료/.test(me), '복원 완료 배너가 없다');
   ok(/data-testid="restore-complete-dismiss"/.test(me) && /clearRestoreComplete\(\)/.test(me), '배너 닫기(확인)가 없다');
