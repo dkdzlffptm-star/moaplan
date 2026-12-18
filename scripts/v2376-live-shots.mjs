@@ -247,7 +247,7 @@ try {
   const collabPeopleText = `${homeCollab.heroPeople?.text ?? ''} ${homeCollab.people?.text ?? ''}`.trim();
   rec(
     '④-c 라이브 홈 — 협업 신호(투표·일행 배지) + 공동보관함 링크(32px · 공동보관함 글자) · 넘침 0',
-    Boolean(homeCollab.stash) && /공동보관함/.test(homeCollab.stash?.text ?? '') && (homeCollab.stash?.h ?? 0) >= 32 && (homeCollab.stash?.right ?? 999) <= 390 && (collabPollText === '' || /투표 \d/.test(collabPollText)) && (collabPeopleText === '' || /일행 \d/.test(collabPeopleText)) && homeCollab.scrollW <= 390,
+    Boolean(homeCollab.stash) && /공동보관함/.test(homeCollab.stash?.text ?? '') && (homeCollab.stash?.h ?? 0) >= 32 && (homeCollab.stash?.right ?? 999) <= 390 && (collabPollText === '' || /투표 (\d|없음)/.test(collabPollText)) && (collabPeopleText === '' || /일행 (\d|없음)/.test(collabPeopleText)) && homeCollab.scrollW <= 390,
     `투표배지="${collabPollText || '없음'}" · 일행배지="${collabPeopleText || '없음'}" · 공동보관함 ${homeCollab.stash?.w}×${homeCollab.stash?.h} right=${homeCollab.stash?.right} · scrollW=${homeCollab.scrollW}`,
   );
   /* ④-d v23.76 — 0 상태 흐린 보조 힌트(투표 없음·일행 없음) */
@@ -722,8 +722,8 @@ try {
   }
   const sheet2 = await readSheetLive();
   rec(
-    "⑦-c 라이브 게스트 시트(백업 확인 후) — 1 완료(초록) · 2 활성(브랜드) · next-step data-step=2 'Google로 연결한 뒤 3단계 복원' · 스크롤 0 · h ≤ 743",
-    Boolean(sheet2.dlg) && /1 백업 저장 완료/.test(sheet2.steps ?? '') && sheet2.stepKids[0]?.active === 'false' && sheet2.stepKids[0]?.bg === 'rgb(232, 247, 239)' && sheet2.stepKids[1]?.active === 'true' && sheet2.stepKids[1]?.bg === 'rgb(49, 134, 255)' && sheet2.stepKids[1]?.color === 'rgb(255, 255, 255)' && sheet2.next?.step === '2' && /Google로 연결한 뒤 3단계 복원/.test(sheet2.next?.text ?? '') && (sheet2.scrollH ?? 9999) <= (sheet2.clientH ?? 0) + 1 && (sheet2.h ?? 9999) <= 743,
+    "⑦-c 라이브 게스트 시트(백업 확인 후) — 1 완료(초록) · 2 활성(브랜드) · next-step data-step=2 'Google로 연결한 뒤 마이 › 고급에서 복원' · 스크롤 0 · h ≤ 743",
+    Boolean(sheet2.dlg) && /1 백업 저장 완료/.test(sheet2.steps ?? '') && sheet2.stepKids[0]?.active === 'false' && sheet2.stepKids[0]?.bg === 'rgb(232, 247, 239)' && sheet2.stepKids[1]?.active === 'true' && sheet2.stepKids[1]?.bg === 'rgb(49, 134, 255)' && sheet2.stepKids[1]?.color === 'rgb(255, 255, 255)' && sheet2.next?.step === '2' && /Google로 연결한 뒤 마이 › 고급에서 복원하세요/.test(sheet2.next?.text ?? '') && (sheet2.scrollH ?? 9999) <= (sheet2.clientH ?? 0) + 1 && (sheet2.h ?? 9999) <= 743,
     sheet2.dlg ? `steps "${sheet2.steps}" · step1 bg=${sheet2.stepKids[0]?.bg} · step2 bg=${sheet2.stepKids[1]?.bg} · next="${sheet2.next?.text}" step=${sheet2.next?.step} · h=${sheet2.h} scrollH=${sheet2.scrollH}/${sheet2.clientH}` : '시트 없음',
   );
   await p.screenshot({ path: path.join(SRC, '05g-guest-sheet-confirmed.png') });

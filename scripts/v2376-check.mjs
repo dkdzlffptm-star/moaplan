@@ -343,7 +343,7 @@ try {
     "④ 390px — 게스트 시트(백업 전): 단계 칩 1 활성(노랑 bg #FFF3D6) · next-step '지금 할 일' 11.5px data-step=1 · 1 백업 버튼 브랜드 채움 · h ≤ 743 · 스크롤 0",
     Boolean(sheet.dlg) && /1 백업 저장 전/.test(sheet.stepsText) && (sheet.stepsH ?? 99) <= 26 &&
       sheet.stepKids.length === 3 && sheet.stepKids[0].active === 'true' && sheet.stepKids[0].bg === 'rgb(255, 243, 214)' && sheet.stepKids[1].active === 'false' && sheet.stepKids[1].bg === 'rgba(0, 0, 0, 0)' &&
-      Boolean(sheet.next) && sheet.next?.step === '1' && sheet.next?.fs === 11.5 && /지금 할 일/.test(sheet.next?.text ?? '') && /백업 파일로 저장하러 가기/.test(sheet.next?.text ?? '') &&
+      Boolean(sheet.next) && sheet.next?.step === '1' && sheet.next?.fs === 11.5 && /지금 할 일/.test(sheet.next?.text ?? '') && /백업 파일을 먼저 저장해 두세요/.test(sheet.next?.text ?? '') &&
       Boolean(sheet.backup) && sheet.backup?.bg === 'rgb(49, 134, 255)' && (sheet.backup?.h ?? 0) >= 46 && (sheet.next?.bottom ?? 9999) <= (sheet.backup?.top ?? 0) + 1 &&
       (sheet.dlg?.scrollH ?? 9999) <= (sheet.dlg?.clientH ?? 0) + 1 && (sheet.dlg?.h ?? 9999) <= 743 && sheet.scrollW <= 390,
     sheet.dlg ? `시트 h=${sheet.dlg.h} scrollH=${sheet.dlg.scrollH}/${sheet.dlg.clientH} · steps \"${sheet.stepsText}\" h=${sheet.stepsH} · step1 active=${sheet.stepKids[0]?.active} bg=${sheet.stepKids[0]?.bg} · step2 active=${sheet.stepKids[1]?.active} bg=${sheet.stepKids[1]?.bg} · next=\"${sheet.next?.text}\" step=${sheet.next?.step} fs=${sheet.next?.fs} h=${sheet.next?.h} bottom=${sheet.next?.bottom} · backup h=${sheet.backup?.h} bg=${sheet.backup?.bg} top=${sheet.backup?.top}` : '시트 없음',
@@ -368,7 +368,7 @@ try {
   const sheet2 = await readSheet();
   record(
     "④b 390px — 게스트 시트(백업 확인 후·데모): 1 완료(초록 bg #E8F7EF) · 2 활성(bg 브랜드 rgb(49,134,255)) · next-step 데모 안내 · 스크롤 0",
-    Boolean(sheet2.dlg) && /1 백업 저장 완료/.test(sheet2.stepsText) && sheet2.stepKids[0]?.active === 'false' && sheet2.stepKids[0]?.bg === 'rgb(232, 247, 239)' && sheet2.stepKids[1]?.active === 'true' && sheet2.stepKids[1]?.bg === 'rgb(49, 134, 255)' && sheet2.stepKids[1]?.color === 'rgb(255, 255, 255)' && /백업 파일 저장을 확인했어요 — 데모에서는 계정 연결이 꺼져 있어요/.test(sheet2.next?.text ?? '') && (sheet2.dlg?.scrollH ?? 9999) <= (sheet2.dlg?.clientH ?? 0) + 1 && (sheet2.dlg?.h ?? 9999) <= 743,
+    Boolean(sheet2.dlg) && /1 백업 저장 완료/.test(sheet2.stepsText) && sheet2.stepKids[0]?.active === 'false' && sheet2.stepKids[0]?.bg === 'rgb(232, 247, 239)' && sheet2.stepKids[1]?.active === 'true' && sheet2.stepKids[1]?.bg === 'rgb(49, 134, 255)' && sheet2.stepKids[1]?.color === 'rgb(255, 255, 255)' && /저장 확인 완료 — 데모에서는 계정 연결이 꺼져 있어요/.test(sheet2.next?.text ?? '') && (sheet2.dlg?.scrollH ?? 9999) <= (sheet2.dlg?.clientH ?? 0) + 1 && (sheet2.dlg?.h ?? 9999) <= 743,
     sheet2.dlg ? `steps \"${sheet2.stepsText}\" · step1 bg=${sheet2.stepKids[0]?.bg} · step2 bg=${sheet2.stepKids[1]?.bg} ${sheet2.stepKids[1]?.color} · next=\"${sheet2.next?.text}\" · h=${sheet2.dlg.h}` : '시트 없음',
   );
   await shotKeep(p, '04b-guest-sheet-step2');

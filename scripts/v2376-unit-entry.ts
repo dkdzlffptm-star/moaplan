@@ -60,7 +60,7 @@ check('② 게스트 시트 단계 대비 — 단계 칩(활성=색) · 지금 �
   const next = g.slice(nextAt - 300, nextAt + 500);
   ok(/data-step=\{nextStep\}/.test(next), 'next-step 이 단계 값을 싣지 않는다');
   ok(/text-\[11\.5px\]/.test(next) && /bg-\[#EEF5FF\]/.test(next), 'next-step 스타일이 아니다');
-  ok(/지금 할 일/.test(g) && /백업 파일로 저장하러 가기/.test(g), '지금 할 일 문구가 없다');
+  ok(/지금 할 일/.test(g) && /백업 파일을 먼저 저장해 두세요/.test(g), '지금 할 일 문구가 없다');
   ok(/const nextStep = dataMode === 'supabase' && backupConfirmed \? 2 : 1;/.test(g), 'nextStep 계산이 다르다');
   /* 버튼 순서: 1 백업(브랜드) → 로그인 안내 → 2 Google(흰 테두리) → 카카오 */
   const backupAt = g.indexOf('data-testid="guest-sheet-backup"');

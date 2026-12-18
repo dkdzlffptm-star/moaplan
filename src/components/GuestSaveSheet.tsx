@@ -121,16 +121,17 @@ export function GuestSaveSheet({
    * 자동 이관은 여전히 보류 — 단계의 순서만 분명히 말한다(백업 전/확인 전 = 1단계, 확인 완료 = 2단계).
    */
   const nextStep = dataMode === 'supabase' && backupConfirmed ? 2 : 1;
+  /* v23.76 ① — 시트 높이(≤743 · 스크롤 0)를 지키려고 한 줄에 들어가는 짧은 문장으로 둔다(390px 시트 안쪽 310px). */
   const nextStepText =
     dataMode !== 'supabase'
       ? lastBackupAt && backupConfirmed
-        ? tr('백업 파일 저장을 확인했어요 — 데모에서는 계정 연결이 꺼져 있어요', 'Backup confirmed — linking is off in this demo')
-        : tr("지금 할 일 — '백업 파일로 저장하러 가기'로 파일을 받아 두세요", 'Now: save a backup file first')
+        ? tr('저장 확인 완료 — 데모에서는 계정 연결이 꺼져 있어요', 'Backup confirmed — linking is off in this demo')
+        : tr('지금 할 일 — 백업 파일을 먼저 저장해 두세요', 'Now: save a backup file first')
       : !lastBackupAt
-        ? tr("지금 할 일 — '백업 파일로 저장하러 가기'로 파일을 받아 두세요", 'Now: save a backup file first')
+        ? tr('지금 할 일 — 백업 파일을 먼저 저장해 두세요', 'Now: save a backup file first')
         : !backupConfirmed
-          ? tr("받은 파일을 확인했다면 '저장했어요'를 눌러 주세요", "Now: tap 'I saved it' once you've checked the file")
-          : tr('Google로 연결한 뒤 3단계 복원(마이 › 고급)을 해 주세요', 'Now: link Google, then restore in My › Advanced');
+          ? tr("파일을 확인하고 '저장했어요'를 눌러 주세요", "Now: tap 'I saved it' once you've checked the file")
+          : tr('Google로 연결한 뒤 마이 › 고급에서 복원하세요', 'Now: link Google, then restore in My › Advanced');
 
   /** 마이 › 고급(백업)을 펼친 상태로 연다 — 시트에서 '어디를 눌러야 하나'를 다시 찾지 않게. */
   const goBackup = () => {
@@ -165,7 +166,7 @@ export function GuestSaveSheet({
           </button>
         </div>
 
-        <ul className="mt-3 space-y-2">
+        <ul className="mt-2.5 space-y-1.5">
           <li className="flex gap-2.5 rounded-2xl bg-[#F7F8FA] p-3" data-testid="guest-save-where">
             <Smartphone size={16} className="mt-0.5 shrink-0 text-ink-soft" />
             <div className="min-w-0">
@@ -267,7 +268,7 @@ export function GuestSaveSheet({
                * 한 줄로 분명히 안내한다(GPT: "저장 위치·파일명·복원 진입 경로를 명확히"). 실제 파일 이름은
                * 마이 › 고급의 내보내기가 `moaplan-backup-<날짜>.json` 으로 만든다.
                */}
-              <p className="mt-1.5 rounded-lg bg-[#FBFDFC] px-2 py-1 text-[10px] leading-relaxed text-[#0B6B4F]/90 ring-1 ring-[#D7EBE0]" data-testid="guest-sheet-backup-path">
+              <p className="mt-1.5 rounded-lg bg-[#FBFDFC] px-2 py-0.5 text-[10px] leading-snug text-[#0B6B4F]/90 ring-1 ring-[#D7EBE0]" data-testid="guest-sheet-backup-path">
                 {tr(
                   "저장: 휴대폰 '다운로드' 폴더 › moaplan-backup-날짜.json · 불러오기: 로그인 후 마이 › 고급 › '백업 파일에서 복원'",
                   "Saved: phone Downloads › moaplan-backup-date.json · Restore: after signing in, My › Advanced › 'Restore from a backup file'",
@@ -340,7 +341,7 @@ export function GuestSaveSheet({
           </li>
         </ul>
 
-        <div className="mt-3 space-y-1.5">
+        <div className="mt-2.5 space-y-1">
           {/*
            * v23.71 ④ — v23.69 ②의 로그인 버튼 직전 3단계 파란 띠는 바로 위 안내 카드의 진행 막대와
            * 같은 말을 두 번 하고 있어 걷어냈다(Claude·GPT: "3단계 표시가 복잡 / 단순화"). 이제 시트에는
@@ -351,7 +352,7 @@ export function GuestSaveSheet({
            * 단계 번호 원 + 지금 할 일 한 줄 — 자동 이관은 여전히 보류(직접 누르는 길만 안내).
            */}
           <p
-            className="flex items-center gap-1.5 rounded-xl bg-[#EEF5FF] px-2.5 py-1.5 text-[11.5px] font-bold leading-snug text-brand-700"
+            className="flex items-center gap-1.5 rounded-xl bg-[#EEF5FF] px-2.5 py-1 text-[11.5px] font-bold leading-snug text-brand-700"
             data-testid="guest-sheet-next-step"
             data-step={nextStep}
           >
