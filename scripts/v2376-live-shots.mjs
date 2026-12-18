@@ -241,21 +241,21 @@ try {
       return { text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), h: Math.round(r.height), right: Math.round(r.right), w: Math.round(r.width), count: document.querySelectorAll(`[data-testid="${id}"]`).length };
     };
     const z = (id) => { const el = document.querySelector(`[data-testid="${id}"]`); if (!el) return null; const r = el.getBoundingClientRect(); const cs = getComputedStyle(el); return { text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), h: Math.round(r.height), right: Math.round(r.right), fs: parseFloat(cs.fontSize), color: cs.color }; };
-    return { heroPoll: one('hero-poll-badge'), heroPeople: one('hero-people-badge'), poll: one('plan-card-poll-badge'), people: one('plan-card-people-badge'), stash: one('home-stash-link'), pollZero: z('plan-card-poll-zero'), peopleZero: z('plan-card-people-zero'), scrollW: document.documentElement.scrollWidth };
+    return { heroPoll: one('hero-poll-badge'), heroPeople: one('hero-people-badge'), poll: one('plan-card-poll-badge'), people: one('plan-card-people-badge'), stash: one('home-stash-link'), pollZero: z('plan-card-poll-zero'), peopleZero: z('plan-card-people-zero'), trunc: [...document.querySelectorAll('[data-testid="home-hero"] span.truncate')].map((el) => ({ text: (el.innerText ?? '').trim(), cw: el.clientWidth, sw: el.scrollWidth })), scrollW: document.documentElement.scrollWidth };
   });
   const collabPollText = `${homeCollab.heroPoll?.text ?? ''} ${homeCollab.poll?.text ?? ''}`.trim();
   const collabPeopleText = `${homeCollab.heroPeople?.text ?? ''} ${homeCollab.people?.text ?? ''}`.trim();
   rec(
-    '④-c 라이브 홈 — 협업 신호(투표·일행 배지) + 공동보관함 링크(32px · 공동보관함 글자) · 넘침 0',
-    Boolean(homeCollab.stash) && /공동보관함/.test(homeCollab.stash?.text ?? '') && (homeCollab.stash?.h ?? 0) >= 32 && (homeCollab.stash?.right ?? 999) <= 390 && (collabPollText === '' || /투표 (\d|없음)/.test(collabPollText)) && (collabPeopleText === '' || /일행 (\d|없음)/.test(collabPeopleText)) && homeCollab.scrollW <= 390,
-    `투표배지="${collabPollText || '없음'}" · 일행배지="${collabPeopleText || '없음'}" · 공동보관함 ${homeCollab.stash?.w}×${homeCollab.stash?.h} right=${homeCollab.stash?.right} · scrollW=${homeCollab.scrollW}`,
+    '④-c 라이브 홈 — 협업 신호(투표·일행 배지 · 히어로 항목 수 잘림 0) + 공동보관함 링크(32px · 공동보관함 글자) · 넘침 0',
+    Boolean(homeCollab.stash) && /공동보관함/.test(homeCollab.stash?.text ?? '') && (homeCollab.stash?.h ?? 0) >= 32 && (homeCollab.stash?.right ?? 999) <= 390 && (collabPollText === '' || /투표 \d/.test(collabPollText)) && (collabPeopleText === '' || /일행 \d/.test(collabPeopleText)) && (homeCollab.trunc ?? []).every((t) => t.sw <= t.cw + 1) && homeCollab.scrollW <= 390,
+    `투표배지="${collabPollText || '없음'}" · 일행배지="${collabPeopleText || '없음'}" · 히어로 항목수 "${(homeCollab.trunc ?? []).map((t) => t.text + (t.sw > t.cw + 1 ? ' [잘림]' : '')).join(' / ')}" · 공동보관함 ${homeCollab.stash?.w}×${homeCollab.stash?.h} right=${homeCollab.stash?.right} · scrollW=${homeCollab.scrollW}`,
   );
   /* ④-d v23.76 — 0 상태 흐린 보조 힌트(투표 없음·일행 없음) */
   {
     const zeroes = [homeCollab.pollZero, homeCollab.peopleZero].filter(Boolean);
-    const zeroOk = zeroes.length === 0 || zeroes.every((zb) => /^(투표 없음|일행 없음)$/.test(zb.text) && zb.fs === 11.5 && /176, 184, 193/.test(zb.color) && zb.right <= 390);
+    const zeroOk = zeroes.length === 0 || zeroes.every((zb) => /^(투표 0|일행 0)$/.test(zb.text) && zb.fs === 11.5 && /176, 184, 193/.test(zb.color) && zb.right <= 390);
     rec(
-      '④-d 라이브 홈 — 0 상태 흐린 보조 힌트(투표 없음·일행 없음 · 11.5px ink-faint) · 넘침 0',
+      '④-d 라이브 홈 — 0 상태 흐린 보조 힌트(투표 0·일행 0 · 11.5px ink-faint) · 넘침 0',
       zeroOk && homeCollab.scrollW <= 390,
       zeroes.length ? zeroes.map((zb) => `"${zb.text}" fs=${zb.fs} ${zb.color} right=${zb.right}`).join(' · ') : '0 상태 힌트 없음(모든 샘플 일정에 활동 있음)',
     );

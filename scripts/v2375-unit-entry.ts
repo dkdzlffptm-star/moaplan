@@ -165,7 +165,7 @@ check('⑥ 홈 카드 협업 인지 — 열린 투표·초대한 일행 배지(�
   ok(/tr\(`투표 \$\{openPolls\}`, `Vote \$\{openPolls\}`\)/.test(hs) && /tr\(`일행 \$\{guests\}`, `Crew \$\{guests\}`\)/.test(hs), '배지 문구가 투표 N · 일행 N 이 아니다');
   /* v23.76 ④ — 0일 때도 흐린 보조 상태: 카드는 상단 줄(밀림 방지), 히어로는 가운데 줄에 '투표 없음'·'일행 없음' */
   ok(/data-testid="plan-card-poll-zero"/.test(hs) && /data-testid="plan-card-people-zero"/.test(hs), '카드 0 상태 힌트(plan-card-*-zero)가 없다');
-  ok(/text-ink-faint/.test(hs) && /tr\('투표 없음', 'No votes'\)/.test(hs) && /tr\('일행 없음', 'No crew'\)/.test(hs), '0 상태 흐린 문구가 없다');
+  ok(/text-ink-faint/.test(hs) && /tr\('투표 0', 'Vote 0'\)/.test(hs) && /tr\('일행 0', 'Crew 0'\)/.test(hs), '0 상태 흐린 문구가 없다');
   ok(/heroOpenPolls > 0 \? 'text-brand-700' : 'text-ink-faint'/.test(hs) && /heroGuests > 0 \? 'text-ink-soft' : 'text-ink-faint'/.test(hs), '히어로 0 상태 흐림 처리가 아니다');
   ok(/data-testid="home-stash-link"/.test(hs) && /navigate\('\/stash'\)/.test(hs.slice(hs.indexOf('home-stash-link') - 400, hs.indexOf('home-stash-link') + 200)), '홈 공동보관함 링크가 없다');
   ok(/공동보관함/.test(hs.slice(hs.indexOf('home-stash-link') - 500, hs.indexOf('home-stash-link') + 400)), '공동보관함 라벨이 없다');

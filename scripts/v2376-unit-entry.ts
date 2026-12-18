@@ -97,7 +97,7 @@ check('③ 남은 11px → 11.5px 통일 — 지도 자세히 · 장소 누락 �
 });
 
 /* ④ */
-check('④ 홈 협업 상시 인지 — 카드 0 상태는 상단 줄 흐린 힌트(메타 줄 밀림 방지) · 히어로는 흐린 상태', () => {
+check("④ 홈 협업 상시 인지 — 카드 0 상태는 상단 줄 흐린 힌트('투표 0'·'일행 0', 메타 줄 밀림 방지) · 히어로는 흐린 상태(잘림 방지)", () => {
   const hs = code('src/components/HomeScreen.tsx');
   /* 카드: 활성 배지는 메타 줄(있을 때만), 0 상태는 상단 줄에 흐린 힌트 */
   ok(/openPolls > 0 && \(/.test(hs) && /guests > 0 && \(/.test(hs), '활성 배지 조건이 바뀌었다');
@@ -107,7 +107,7 @@ check('④ 홈 협업 상시 인지 — 카드 0 상태는 상단 줄 흐린 힌
   ok(/\(openPolls === 0 \|\| guests === 0\) && \(/.test(top), '0 상태 힌트 조건이 아니다');
   ok(/ml-auto flex min-w-0 flex-wrap items-center justify-end/.test(top), '0 상태 힌트가 상단 줄 오른쪽 정렬이 아니다');
   ok(/data-testid="plan-card-poll-zero"/.test(top) && /data-testid="plan-card-people-zero"/.test(top), '0 상태 힌트 testid 가 없다');
-  ok(/tr\('투표 없음', 'No votes'\)/.test(top) && /tr\('일행 없음', 'No crew'\)/.test(top), '0 상태 문구가 없다');
+  ok(/tr\('투표 0', 'Vote 0'\)/.test(top) && /tr\('일행 0', 'Crew 0'\)/.test(top), '0 상태 문구가 없다');
   ok(/title=\{tr\('아직 장소 투표가 없어요/.test(top) && /title=\{tr\('아직 초대한 일행이 없어요/.test(top), '0 상태 툴팁 안내가 없다');
   /* 0 상태 힌트가 메타 줄(항목 수·예시 배지 옆)에 들어가지 않는다 */
   const metaAt = hs.indexOf('data-testid="plan-card-poll-badge"');
@@ -116,9 +116,9 @@ check('④ 홈 협업 상시 인지 — 카드 0 상태는 상단 줄 흐린 힌
   /* 히어로: 0 이어도 자리 유지(가운데 줄), 흐린 색 */
   ok(/heroOpenPolls > 0 \? 'text-brand-700' : 'text-ink-faint'/.test(hs), '히어로 투표 0 흐림이 없다');
   ok(/heroGuests > 0 \? 'text-ink-soft' : 'text-ink-faint'/.test(hs), '히어로 일행 0 흐림이 없다');
-  ok(/heroOpenPolls > 0 \? tr\(`투표 \$\{heroOpenPolls\}`, `Vote \$\{heroOpenPolls\}`\) : tr\('투표 없음', 'No votes'\)/.test(hs), '히어로 0 문구가 투표 없음이 아니다');
+  ok(/heroOpenPolls > 0 \? tr\(`투표 \$\{heroOpenPolls\}`, `Vote \$\{heroOpenPolls\}`\) : tr\('투표 0', 'Vote 0'\)/.test(hs), '히어로 0 문구가 투표 0 이 아니다');
   ok(/data-state=\{heroOpenPolls > 0 \? 'active' : 'zero'\}/.test(hs) && /data-state=\{heroGuests > 0 \? 'active' : 'zero'\}/.test(hs), '히어로 0 상태 표시가 없다');
-  return '카드: 상단 줄 ml-auto 흐린 힌트(투표 없음·일행 없음) + 메타 줄 활성 배지 유지 · 히어로: 0 도 흐린 상태';
+  return "카드: 상단 줄 ml-auto 흐린 힌트('투표 0'·'일행 0') + 메타 줄 활성 배지 유지 · 히어로: 0 도 흐린 상태";
 });
 
 /* ⑤ */
