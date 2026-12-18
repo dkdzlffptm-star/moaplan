@@ -288,7 +288,7 @@ try {
       if (!el) return null;
       const r = el.getBoundingClientRect();
       const cs = getComputedStyle(el);
-      return { text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), w: Math.round(r.width), h: Math.round(r.height), top: Math.round(r.top), bottom: Math.round(r.bottom), bg: cs.backgroundColor, color: cs.color, fs: parseFloat(cs.fontSize) };
+      return { text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), w: Math.round(r.width), h: Math.round(r.height), top: Math.round(r.top), bottom: Math.round(r.bottom), left: Math.round(r.left), right: Math.round(r.right), bg: cs.backgroundColor, color: cs.color, fs: parseFloat(cs.fontSize) };
     };
     return { add: one('timeline-add-first'), ai: one('empty-ai-fill'), note: one('empty-guest-note'), flow: one('empty-flow'), chips: one('empty-collab-chips'), invite: one('empty-invite-chip'), poll: one('empty-poll-chip'), scrollW: document.documentElement.scrollWidth };
   });
@@ -300,7 +300,7 @@ try {
   rec(
     "⑤b 라이브 빈 일정 — 협업 트리거 칩 2개(일행 초대 · 장소 투표) · 한 줄 · 넘침 0",
     Boolean(cta.chips && cta.invite && cta.poll) && /일행 초대/.test(cta.invite?.text ?? '') && /장소 투표/.test(cta.poll?.text ?? '') && cta.invite.h >= 30 && cta.invite.h <= 36 && Math.abs(cta.invite.top - cta.poll.top) <= 1 && cta.poll.right <= 390 && cta.scrollW <= 390,
-    cta.chips ? `"${cta.invite?.text}" ${cta.invite?.w}×${cta.invite?.h} · "${cta.poll?.text}" ${cta.poll?.w}×${cta.poll?.h}` : '없음',
+    cta.chips ? `"${cta.invite?.text}" ${cta.invite?.w}×${cta.invite?.h}@${cta.invite?.top} · "${cta.poll?.text}" ${cta.poll?.w}×${cta.poll?.h}@${cta.poll?.top} right=${cta.poll?.right} scrollW=${cta.scrollW}` : '없음',
   );
 
   /* ⑥ 홈 밀도 */
