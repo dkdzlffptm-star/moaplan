@@ -1,0 +1,366 @@
+diff --git a/src/components/GuestSaveSheet.tsx b/src/components/GuestSaveSheet.tsx
+index d16d750..db516ec 100644
+--- a/src/components/GuestSaveSheet.tsx
++++ b/src/components/GuestSaveSheet.tsx
+@@ -281,6 +281,22 @@ export function GuestSaveSheet({
+         </ul>
+ 
+         <div className="mt-3 space-y-2">
++          {/*
++           * v23.69 ② — 게스트 백업 절차를 **로그인 흐름 직전**에 다시 붙인다(GPT 2순위: "로그인 직전·직후 반복 안내").
++           * 위 안내 카드의 3단계를 로그인 버튼 바로 위에서 한 번 더, 짧게: 1 백업 저장 → 2 로그인 → 3 복원.
++           * 자동 이관은 약속하지 않는다(사실만). 시트 높이 계약(≤743 · 내부 스크롤 0)은 화면 검사로 확인.
++           */}
++          <p
++            className="flex flex-wrap items-center justify-center gap-1 rounded-xl bg-[#EEF5FF] px-2.5 py-1.5 text-[10px] font-bold leading-4 text-brand-700"
++            data-testid="guest-sheet-login-steps"
++          >
++            <span>{tr('로그인 전', 'Before signing in')}</span>
++            <span className="rounded-full bg-white px-1.5 py-[1px] ring-1 ring-[#CFE2FF]">{tr('1 백업 저장', '1 Save backup')}</span>
++            <span aria-hidden="true">→</span>
++            <span className="rounded-full bg-white px-1.5 py-[1px] ring-1 ring-[#CFE2FF]">{tr('2 로그인', '2 Sign in')}</span>
++            <span aria-hidden="true">→</span>
++            <span className="rounded-full bg-white px-1.5 py-[1px] ring-1 ring-[#CFE2FF]">{tr('3 복원', '3 Restore')}</span>
++          </p>
+           {dataMode === 'supabase' ? (
+             <>
+               <button
+diff --git a/src/components/HomeScreen.tsx b/src/components/HomeScreen.tsx
+index a916ce6..fb3e50e 100644
+--- a/src/components/HomeScreen.tsx
++++ b/src/components/HomeScreen.tsx
+@@ -652,6 +652,20 @@ export function HomeScreen({
+                 'If you saved a backup file, restore it from “Restore from backup file” to bring it into this account as new plans.',
+               )}
+             </p>
++            {/*
++             * v23.69 ② — 로그인 **직후**에도 3단계를 다시 붙인다(GPT 2순위: '로그인 직전·직후 반복 안내').
++             * 1·2는 이미 지났고 지금은 3번(복원)만 남았다는 것을 한 줄로 — 자동 이관은 약속하지 않는다.
++             */}
++            <p
++              className="mt-1 flex flex-wrap items-center gap-1 text-[10px] font-bold leading-4 text-brand-700"
++              data-testid="home-guest-import-steps"
++            >
++              <span className="rounded-full bg-brand-50 px-1.5 py-[1px]">{tr('1 백업 저장', '1 Save backup')}</span>
++              <span aria-hidden="true">→</span>
++              <span className="rounded-full bg-brand-50 px-1.5 py-[1px]">{tr('2 로그인 완료', '2 Signed in')}</span>
++              <span aria-hidden="true">→</span>
++              <span className="rounded-full bg-brand px-1.5 py-[1px] text-white">{tr('3 복원만 남았어요', '3 Restore is left')}</span>
++            </p>
+             <div className="mt-2 flex gap-1.5">
+               <button
+                 type="button"
+diff --git a/src/components/ProModal.tsx b/src/components/ProModal.tsx
+index 1f5929f..f3f49c8 100644
+--- a/src/components/ProModal.tsx
++++ b/src/components/ProModal.tsx
+@@ -99,9 +99,14 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose:
+            * (3자 공통 지적: "무료/유료 경계가 문단·카드·접힌 표로 흩어져 있어 한 화면에서 안 읽힌다").
+            */}
+           <p className="mt-1.5 text-[12.5px] leading-relaxed text-ink-soft" data-testid="pro-positioning">
++            {/*
++             * v23.69 ③ — '무료 대비 팀 패스만의 실질적 차이'를 한 줄로 분명히(GPT·Gemini: "혜택이 CSV·PDF에 집중").
++             * 무료 한도(AI 2회·영수증 3장)와의 차이를 문장 안에 직접 대비하고, 리포트·오프라인 팩을 함께 말한다.
++             * 두 축('링크 하나로'·'일행과 함께')과 2~3줄 계약(v2346 ②)은 유지.
++             */}
+             {tr(
+-              '링크 하나로 일행과 함께 짜는 일정이에요 — 팀 패스는 AI·영수증 한도를 없애고 리포트·오프라인 팩을 더해요.',
+-              'One link, one shared plan for your crew — Team Pass lifts the AI and receipt caps and adds reports and the offline pack.',
++              '링크 하나로 일행과 함께 짜는 일정이에요 — 팀 패스는 한도 없이 리포트 CSV·PDF·오프라인 팩까지 열어요.',
++              'One link, one shared plan for your crew — Team Pass unlocks reports (CSV·PDF) and the offline pack with no limits.',
+             )}
+           </p>
+         </div>
+diff --git a/src/components/SettingsScreen.tsx b/src/components/SettingsScreen.tsx
+index 3a29dd0..042a71e 100644
+--- a/src/components/SettingsScreen.tsx
++++ b/src/components/SettingsScreen.tsx
+@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
+ import {
+   AlertTriangle,
+   AtSign,
++  CheckCircle2,
+   ChevronLeft,
+   ChevronRight,
+   Copy,
+@@ -39,7 +40,15 @@ import { validateBackupFile, type BackupData, type BackupBoardBundle, type Backu
+ import { restoreBackupData, sortItemsForBackup } from '../lib/backupRestore';
+ import { APP_VERSION, APP_VERSION_LABEL } from '../lib/version';
+ /* v23.59 ③ — 백업을 마친 때를 기기에 남긴다(홈 게스트 한 줄·저장 시트가 '마지막 백업'을 사실대로 말한다). */
+-import { BACKUP_RECOMMEND_AT, markBackupSaved, readBackupCount } from '../lib/backupMemory';
++import {
++  BACKUP_RECOMMEND_AT,
++  clearRestoreComplete,
++  markBackupSaved,
++  markRestoreComplete,
++  readBackupCount,
++  readRestoreComplete,
++  type RestoreCompleteNotice,
++} from '../lib/backupMemory';
+ import { clearOfflinePacksForUser } from '../lib/offlinePack';
+ import { clearGuestImportHint } from '../lib/guestImport';
+ import { formatShort, localISODate, todayISO } from '../lib/date';
+@@ -103,6 +112,11 @@ export function SettingsScreen({
+   /** 폰 홈 화면에 앱처럼 추가 — 안내 시트와 설치 가능 여부 */
+   const [installOpen, setInstallOpen] = useState(false);
+   const [installable, setInstallable] = useState(false);
++  /**
++   * v23.69 ② — 백업 복원이 끝났다는 사실을 새로 고친 뒤에도 이어 보여 준다(GPT 2순위: '복원 완료 여부 확인').
++   * 복원 성공 때 기기에 남긴 요약을 읽어 마이 맨 위에 한 번 보여 주고, '확인'을 누르면 지운다.
++   */
++  const [restoreNotice, setRestoreNotice] = useState<RestoreCompleteNotice | null>(() => readRestoreComplete());
+   const standalone = isStandalone();
+ 
+   useEffect(() => {
+@@ -342,10 +356,12 @@ export function SettingsScreen({
+             { duration: 7000 },
+           );
+         } else {
++          /* v23.69 ② — 복원 성공을 기기에 남겨, 새로 고침 뒤 마이 맨 위 배너로 이어 보여 준다. */
++          markRestoreComplete(parts.join(' · '));
+           toast.show(
+             tr(
+-              `${parts.join(' · ')}을(를) 새 일정으로 복원했어요.`,
+-              `Restored ${parts.join(' · ')} as new plans.`,
++              `${parts.join(' · ')}을(를) 새 일정으로 복원했어요${user.is_guest ? '' : ' — 이제 계정에 남아요'}.`,
++              `Restored ${parts.join(' · ')} as new plans${user.is_guest ? '' : ' — now saved in your account'}.`,
+             ),
+             'success',
+             { duration: 5200 },
+@@ -375,6 +391,7 @@ export function SettingsScreen({
+       try {
+         entries.forEach(([key]) => previous.set(key, localStorage.getItem(key)));
+         entries.forEach(([key, value]) => localStorage.setItem(key, value));
++        markRestoreComplete(`${entries.length}개 항목`);
+         toast.show(t('me.restored', { n: entries.length }), 'success');
+         window.setTimeout(() => window.location.reload(), 700);
+       } catch {
+@@ -457,6 +474,39 @@ export function SettingsScreen({
+       </header>
+ 
+       <main className="flex-1 space-y-3 px-4 pb-[calc(env(safe-area-inset-bottom,0px)+92px)] pt-3">
++        {/*
++         * v23.69 ② — 백업 복원 완료 안내. 복원 성공 → 자동 새로 고침 뒤에도 이 배너가 이어져
++         * "3번 복원까지 마쳤는지"를 화면에서 확인해 준다. 확인을 누르면 지운다(자동 이관 아님).
++         */}
++        {restoreNotice && (
++          <section className="rounded-2xl border border-[#BFE3D2] bg-[#F2F8F4] p-3.5" data-testid="restore-complete-notice">
++            <div className="flex items-start gap-2">
++              <CheckCircle2 size={16} className="mt-0.5 shrink-0 text-[#0F8A65]" />
++              <div className="min-w-0 flex-1">
++                <p className="text-[12.5px] font-extrabold text-[#0B6B4F]">
++                  {tr('백업 복원 완료 — 이제 계정에 저장돼요', 'Backup restored — now saved in your account')}
++                </p>
++                <p className="mt-0.5 text-[11px] leading-relaxed text-[#0B6B4F]/90">
++                  {tr(
++                    `${restoreNotice.summary}을(를) 새 일정으로 불러왔어요. 이제 기기를 바꾸거나 브라우저 데이터를 지워도 계정에서 다시 열 수 있어요.`,
++                    `Loaded ${restoreNotice.summary} as new plans. They now stay in your account even if you change devices or clear browser data.`,
++                  )}
++                </p>
++                <button
++                  type="button"
++                  onClick={() => {
++                    clearRestoreComplete();
++                    setRestoreNotice(null);
++                  }}
++                  className="mt-1.5 inline-flex min-h-[32px] items-center rounded-full bg-white px-2.5 text-[10.5px] font-bold text-[#0B6B4F] ring-1 ring-[#BFE3D2] active:bg-[#E8F4EE]"
++                  data-testid="restore-complete-dismiss"
++                >
++                  {tr('확인', 'Got it')}
++                </button>
++              </div>
++            </div>
++          </section>
++        )}
+         {user.is_guest && (
+           <section
+             className="rounded-2xl border border-[#F3D9A4] bg-[#FFF9EC] p-3.5"
+diff --git a/src/components/plan/PlanScreen.tsx b/src/components/plan/PlanScreen.tsx
+index e7bc425..a2f40f7 100644
+--- a/src/components/plan/PlanScreen.tsx
++++ b/src/components/plan/PlanScreen.tsx
+@@ -2506,6 +2506,8 @@ export function PlanScreen({
+             onToggleEditing={() => setInlineEditing((v) => !v)}
+             /* v23.57 ② — 헤더 말풍선이 떠 있는 동안 빈 화면 한 줄을 겹쳐 그리지 않는다. */
+             hintOpen={liveHintOpen}
++            /* v23.69 ① — 빈 일정 화면 '로그인 없이 바로 시작' 안내 한 줄(게스트일 때) */
++            isGuest={user.is_guest}
+             budget={plan.budget_krw || 0}
+             spent={expenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0)}
+             onOpenBudget={() => setSubTab('split')}
+diff --git a/src/components/plan/TimelineTab.tsx b/src/components/plan/TimelineTab.tsx
+index a7d6040..91cee64 100644
+--- a/src/components/plan/TimelineTab.tsx
++++ b/src/components/plan/TimelineTab.tsx
+@@ -28,6 +28,7 @@ import {
+   CornerUpRight,
+   GripVertical,
+   Heart,
++  Info,
+   MapPin,
+   MessageCircle,
+   Pencil,
+@@ -522,6 +523,7 @@ export function TimelineTab({
+   editing = false,
+   onToggleEditing,
+   hintOpen = false,
++  isGuest = false,
+ }: {
+   plan: Plan;
+   items: PlanItem[];
+@@ -563,6 +565,8 @@ export function TimelineTab({
+    * 같은 안내를 빈 일정 화면에서 한 번 더 그리지 않게 한다 — 말풍선을 닫으면 빈 화면 안내가 다시 보인다.
+    */
+   hintOpen?: boolean;
++  /** 게스트(로그인 전) — 빈 일정 화면에서 '로그인 없이 바로 시작' 안내 한 줄을 보여 준다(v23.69 ①). */
++  isGuest?: boolean;
+ }) {
+   useLang();
+   const [local, setLocal] = useState<PlanItem[]>(items);
+@@ -854,27 +858,41 @@ export function TimelineTab({
+            * 기존 testid(timeline-add-first · memo-add-empty · map-add-place-empty · empty-ai-fill ·
+            * empty-course-fill · empty-quick-fill)와 'empty-flow 가 첫 버튼 위'(v2362) 계약은 그대로다.
+            */}
+-          <div className="mt-4 flex w-full max-w-[280px] flex-col items-center gap-2">
+-            <div className={onFillAi ? 'grid w-full grid-cols-2 gap-1.5' : 'w-full'}>
++          {/*
++           * v23.69 ① — 빈 일정 CTA 위계를 더 분명히(GPT 1순위: "시작 행동을 하나로 정리 + '로그인 없이 시작' 구분").
++           * 1차 행동은 **첫 장소 추가 하나**다 — 브랜드 채움·전체 폭·48px·굵은 그림자.
++           * AI 10초 코스는 같은 강도가 아니라 **브랜드 테두리 흰 버튼**(보조)으로 내려, 처음 보는 사람이
++           * 무엇부터 누를지 한눈에 정한다. 그 바로 아래 게스트에게는 '로그인 없이 바로 시작' 한 줄을 붙인다.
++           * 기존 testid(timeline-add-first · empty-ai-fill · empty-quick-fill · empty-flow)는 그대로다.
++           */}
++          <div className="mt-4 flex w-full max-w-[300px] flex-col items-center gap-2">
++            <button
++              type="button"
++              onClick={onAdd}
++              className="inline-flex min-h-[48px] w-full items-center justify-center gap-1.5 rounded-xl bg-brand px-3 py-3 text-[14.5px] font-extrabold text-white shadow-[0_6px_16px_rgba(49,134,255,0.28)] active:scale-[0.99]"
++              data-testid="timeline-add-first"
++            >
++              <Plus size={17} strokeWidth={2.6} /> {t('timeline.addFirst')}
++            </button>
++            {isGuest && (
++              <p
++                className="flex items-center justify-center gap-1 text-[10.5px] font-semibold leading-4 text-brand-700"
++                data-testid="empty-guest-note"
++              >
++                <Info size={11} className="shrink-0" />
++                {tr('로그인 없이 바로 시작해요 — 지금 만든 일정은 이 기기에 저장돼요', 'Start right away without signing in — plans stay on this device')}
++              </p>
++            )}
++            {onFillAi && (
+               <button
+                 type="button"
+-                onClick={onAdd}
+-                className="inline-flex min-h-[44px] w-full items-center justify-center gap-1 rounded-xl bg-brand px-3 py-2.5 text-[13px] font-bold text-white"
+-                data-testid="timeline-add-first"
++                onClick={onFillAi}
++                className="inline-flex min-h-[44px] w-full items-center justify-center gap-1 rounded-xl border border-brand/35 bg-white px-3 py-2.5 text-[12.5px] font-bold text-brand active:bg-brand-50"
++                data-testid="empty-ai-fill"
+               >
+-                <Plus size={15} /> {t('timeline.addFirst')}
++                ✨ {tr('AI 10초 코스', 'AI 10-sec course')}
+               </button>
+-              {onFillAi && (
+-                <button
+-                  type="button"
+-                  onClick={onFillAi}
+-                  className="inline-flex min-h-[44px] w-full items-center justify-center gap-1 rounded-xl bg-brand px-2 py-2.5 text-[12.5px] font-bold text-white"
+-                  data-testid="empty-ai-fill"
+-                >
+-                  ✨ {tr('AI 10초 코스', 'AI 10-sec course')}
+-                </button>
+-              )}
+-            </div>
++            )}
+             <div className="flex w-full flex-wrap items-center justify-center gap-x-1 gap-y-1" data-testid="empty-quick-fill">
+               <button
+                 type="button"
+diff --git a/src/lib/backupMemory.ts b/src/lib/backupMemory.ts
+index 2858ea7..2777436 100644
+--- a/src/lib/backupMemory.ts
++++ b/src/lib/backupMemory.ts
+@@ -110,3 +110,49 @@ export function readBackupCount(): number {
+     return 0;
+   }
+ }
++
++/*
++ * v23.69 ② — 게스트 백업 복원이 **끝났다**는 사실을 다음 화면에 남긴다.
++ *
++ * 왜 필요한가
++ *   백업 → 로그인 → 복원 3단계 중 마지막 '복원'은 성공 순간에 토스트 한 번, 곧바로 화면을 새로 고친다.
++ *   새로 고침 뒤에는 "복원이 됐는지"를 확인할 자리가 없었다(GPT 2순위: "복원 완료 여부 확인").
++ *   그래서 복원 성공 때 요약을 기기에 남기고, 새로 고친 마이 화면 맨 위에서
++ *   '복원 완료 — 계정에 저장됐어요' 배너로 이어 보여 준다. 서버·계정과 무관한 기기 로컬 값이다.
++ *
++ * 저장 위치: localStorage `moaplan.restoreComplete.v1` (JSON { at, summary })
++ */
++const RESTORE_KEY = 'moaplan.restoreComplete.v1';
++
++export interface RestoreCompleteNotice {
++  at: number;
++  summary: string;
++}
++
++export function markRestoreComplete(summary: string, at: Date = new Date()) {
++  try {
++    localStorage.setItem(RESTORE_KEY, JSON.stringify({ at: at.getTime(), summary } satisfies RestoreCompleteNotice));
++  } catch {
++    /* 저장소를 못 쓰면 배너만 못 띄운다 — 복원 자체는 이미 끝났다. */
++  }
++}
++
++export function readRestoreComplete(): RestoreCompleteNotice | null {
++  try {
++    const raw = localStorage.getItem(RESTORE_KEY);
++    if (!raw) return null;
++    const parsed = JSON.parse(raw) as Partial<RestoreCompleteNotice> | null;
++    if (!parsed || typeof parsed.summary !== 'string') return null;
++    return { at: typeof parsed.at === 'number' ? parsed.at : 0, summary: parsed.summary };
++  } catch {
++    return null;
++  }
++}
++
++export function clearRestoreComplete() {
++  try {
++    localStorage.removeItem(RESTORE_KEY);
++  } catch {
++    /* ignore */
++  }
++}
+diff --git a/src/lib/i18n.ts b/src/lib/i18n.ts
+index 0736ac5..2025148 100644
+--- a/src/lib/i18n.ts
++++ b/src/lib/i18n.ts
+@@ -85,10 +85,12 @@ const MESSAGES: Record<string, { ko: string; en: string }> = {
+   'home.greetingGuest': { ko: '링크로 함께 짜는 모임·여행 일정', en: 'Trips and meetups, planned together with one link' },
+   'home.greeting': { ko: '{name}님, 링크로 함께 짜는 일정', en: 'Hi {name} — plan it together with one link' },
+   /* v23.61 ③ — 첫 화면만으로 '이 앱이 뭘 해 주는지'가 안 잡힌다(GPT 1순위·Claude 3순위).
+-     인사말(협업 가치) 아래에 **범위**를 12px 한 줄로 적는다 — 일정·지도·정산이라는 세 축. */
++     인사말(협업 가치) 아래에 **범위**를 12px 한 줄로 적는다 — 일정·지도·정산이라는 세 축.
++     v23.69 ④ — "무엇이 중심이고 무엇이 붙는가"를 한눈에(GPT): 여행·모임 일정이 중심, 지도·정산은 그에 붙는다.
++     390·360 모두 한 줄(h ≤ 16) 계약(v2361 ③)을 지키도록 짧게 쓴다. */
+   'home.purpose': {
+-    ko: '여행·모임 일정, 지도, N빵 정산을 한 화면에',
+-    en: 'Trips, meetups, map and cost splitting in one place',
++    ko: '여행·모임 일정이 중심, 지도·정산이 붙어요',
++    en: 'Trips and meetups first — map and splitting come along',
+   },
+   'home.upcoming': { ko: '다가오는 일정', en: 'Upcoming' },
+   'home.statsPrefix': { ko: '다가오는 일정 ', en: 'Upcoming ' },
+diff --git a/src/lib/version.ts b/src/lib/version.ts
+index 23ce519..91ee294 100644
+--- a/src/lib/version.ts
++++ b/src/lib/version.ts
+@@ -7,7 +7,7 @@
+  *
+  * `scripts/v239-unit-entry.ts` 가 `package.json`·`public/sw.js` 와 이 값을 대조한다.
+  */
+-export const APP_VERSION = '0.8.68';
+-export const BUILD_TAG = 'v23.68';
++export const APP_VERSION = '0.8.69';
++export const BUILD_TAG = 'v23.69';
+ export const APP_VERSION_LABEL = `${APP_VERSION} (${BUILD_TAG})`;
+ export const SW_CACHE_VERSION = `moaplan-${BUILD_TAG}`;

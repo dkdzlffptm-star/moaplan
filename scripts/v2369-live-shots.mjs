@@ -124,6 +124,14 @@ try {
     await p.getByTestId('profile-save').click().catch(() => undefined);
     await p.waitForTimeout(2400);
   }
+  /* 첫 방문(서버 게스트 생성)이 느릴 수 있다 — '모아플랜을 준비하고 있어요' 오버레이가 사라지고 홈이 뜰 때까지 기다린다. */
+  for (let i = 0; i < 25; i += 1) {
+    const ready = await p.evaluate(() => Boolean(document.querySelector('[data-testid="home-purpose"]')) && !document.querySelector('[data-testid="guest-entering"]'));
+    if (ready) break;
+    await p.waitForTimeout(600);
+  }
+  /* '둘러보기 모드로 시작합니다' 토스트(약 2.6초)가 걷힌 뒤에 홈을 찍는다. */
+  await p.waitForTimeout(2900);
   token = await p.evaluate(() => {
     try {
       const raw = Object.keys(localStorage).find((k) => k.includes('auth-token'));
@@ -226,7 +234,7 @@ try {
   /* ⑤ 빈 일정 — 새 일정 만들기(오사카 빠른 선택) → 진짜 빈 타임라인 촬영·실측 */
   await p.goto(`${BASE}/#/`, { waitUntil: 'networkidle' }).catch(() => undefined);
   await p.waitForTimeout(1400);
-  const newBtn = p.getByTestId('new-plan').first();
+  const newBtn = (await p.getByTestId('home-new-plan').count()) ? p.getByTestId('home-new-plan').first() : p.getByTestId('home-start-new').first();
   if (await newBtn.count()) {
     await newBtn.click().catch(() => undefined);
     await p.waitForTimeout(1400);
