@@ -117,7 +117,7 @@ try {
     const jeju = home.jeju;
     record(
       `① ${w}px — 홈 0 상태 힌트 대비 상향: '투표 0' ink-soft(rgb(78,89,104)) · 11.5px · 카드 한 줄 유지 · 넘침 0`,
-      Boolean(jeju && jeju.pollZero) && jeju.pollZero?.text === '투표 0' && jeju.pollZero?.fs === 11.5 && /78, 89, 104/.test(jeju.pollZero?.color ?? '') && (jeju?.h ?? 999) <= (w === 390 ? 132 : 150) &&
+      Boolean(jeju && jeju.pollZero) && jeju.pollZero?.text === '투표 0' && jeju.pollZero?.fs === 12 && /78, 89, 104/.test(jeju.pollZero?.color ?? '') && (jeju?.h ?? 999) <= (w === 390 ? 132 : 150) &&
         home.heroPoll?.text === '투표 2' && home.osaka?.pollBadge?.text === '투표 1' && (jeju?.right ?? 999) <= w && (jeju?.pollZero?.right ?? 999) <= w && home.scrollW <= w,
       jeju ? `제주 h=${jeju.h} zero="${jeju.pollZero?.text}" fs=${jeju.pollZero?.fs} ${jeju.pollZero?.color} right=${jeju.pollZero?.right} · hero "${home.heroPoll?.text}/${home.heroPeople?.text}" · 오사카 "${home.osaka?.pollBadge?.text}" · scrollW=${home.scrollW}` : '제주 카드 없음',
     );
@@ -152,7 +152,7 @@ try {
   const fresh = newCard.cards.find((c) => c.zero.length === 2);
   record(
     "①b 390px — 새 일정(0/0) 카드: '투표 0' + '일행 0' 같은 줄 · ink-soft · 11.5px · 넘침 0",
-    Boolean(fresh) && fresh.zero.length === 2 && Math.abs(fresh.zero[0].top - fresh.zero[1].top) <= 1 && (fresh.h ?? 999) <= 132 && fresh.zero.every((z) => /78, 89, 104/.test(z.color) && z.fs === 11.5 && z.right <= 360) && newCard.scrollW <= 390,
+    Boolean(fresh) && fresh.zero.length === 2 && Math.abs(fresh.zero[0].top - fresh.zero[1].top) <= 1 && (fresh.h ?? 999) <= 132 && fresh.zero.every((z) => /78, 89, 104/.test(z.color) && z.fs === 12 && z.right <= 360) && newCard.scrollW <= 390,
     fresh ? `"${fresh.title}" h=${fresh.h} zero=[${fresh.zero.map((z) => `${z.text}@${z.top} ${z.color} fs${z.fs}`).join(', ')}]` : `0/0 카드 없음(${newCard.cards.map((c) => c.title + ':' + c.zero.length).join(' / ')})`,
   );
 

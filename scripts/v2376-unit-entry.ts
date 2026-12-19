@@ -40,8 +40,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.80', BUILD_TAG);
-  ok(pkg.version === '0.8.80', pkg.version);
+  ok(BUILD_TAG === 'v23.81', BUILD_TAG);
+  ok(pkg.version === '0.8.81', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -59,7 +59,7 @@ check('② 게스트 시트 단계 대비 — 단계 칩(활성=색) · 지금 �
   ok(nextAt > 0, 'guest-sheet-next-step 이 없다');
   const next = g.slice(nextAt - 300, nextAt + 500);
   ok(/data-step=\{nextStep\}/.test(next), 'next-step 이 단계 값을 싣지 않는다');
-  ok(/text-\[11\.5px\]/.test(next) && /bg-\[#EEF5FF\]/.test(next), 'next-step 스타일이 아니다');
+  ok(/text-\[12px\]/.test(next) && /bg-\[#EEF5FF\]/.test(next), 'next-step 스타일이 아니다(v23.81 — 12px)');
   ok(/지금 할 일/.test(g) && /백업 파일을 먼저 저장해 두세요/.test(g), '지금 할 일 문구가 없다');
   ok(/const nextStep = dataMode === 'supabase' && backupConfirmed \? 2 : 1;/.test(g), 'nextStep 계산이 다르다');
   /* 버튼 순서: 1 백업(브랜드) → 로그인 안내 → 2 Google(흰 테두리) → 카카오 */
@@ -89,7 +89,7 @@ check('③ 남은 11px → 11.5px 통일 — 지도 자세히 · 장소 누락 �
   ok(/장소 추가/.test(tl) && /지도 핀/.test(tl) && /N빵 정산/.test(tl), '흐름 세 단계 문구가 사라졌다');
   const hs = code('src/components/HomeScreen.tsx');
   /* v23.80 ③ — 0 상태 힌트 대비를 ink-mute → ink-soft 로 한 단계 더 올렸다. */
-  ok(/gap-y-0\.5 text-\[11\.5px\] font-medium text-ink-soft/.test(hs), '홈 0 상태 힌트가 11.5px ink-soft 가 아니다');
+  ok(/gap-y-0\.5 text-\[12px\] font-medium text-ink-soft/.test(hs), '홈 0 상태 힌트가 12px ink-soft 가 아니다(v23.81 ③)');
   /* 지도 메타 안내·빈 일정 흐름에 11px 이하가 남지 않았는지 */
   ok(!/text-\[11px\][^"`]*data-testid="map-note-detail"/.test(rm), "'자세히' 본문에 11px 이 남았다");
   ok(!/text-\[11px\][^"`]*data-testid="empty-flow"/.test(tl), 'empty-flow 에 11px 이 남았다');
@@ -131,7 +131,7 @@ check('⑤ 정산→리포트 연결 — 견본 진입 바로 아래 팀 패스 
   ok(/setReportOpen\(true\)/.test(conn), '연결 줄이 내 일정 리포트 시트를 열지 않는다');
   ok(/팀 패스 무료 체험\(30일\)/.test(conn), '팀 패스 무료 체험(30일) 문구가 없다');
   ok(/내 일정 숫자 그대로/.test(conn) && /정산 리포트 PDF·CSV/.test(conn), '내 일정 리포트 PDF·CSV 연결 문구가 없다');
-  ok(/text-\[11\.5px\] font-bold/.test(conn), '연결 줄 글자가 11.5px 가 아니다');
+  ok(/text-\[12px\] font-bold/.test(conn), '연결 줄 글자가 12px 가 아니다(v23.81 ③)');
   ok(/mt-1 flex min-h-\[36px\] w-full/.test(conn), '연결 줄 버튼 높이(36px)가 아니다');
   /* 결제·카드 등록 약속·문구 없음(베타 체험) */
   ok(!/결제하기|카드 등록|purchase\(/.test(conn), '결제·카드 흐름이 생겼다');

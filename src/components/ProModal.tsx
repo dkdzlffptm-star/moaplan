@@ -268,8 +268,9 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
             <p className="text-[9px] font-extrabold leading-tight text-brand-700">
               {tr('여행 마지막 날 정산에 필요한 것', 'Needed on the last day')}
             </p>
+            {/* v23.81 ④ — '가치 명분'을 결과물 이름으로 또렷하게: 총무가 마지막 날 만들게 되는 정산 리포트 PDF·CSV·오프라인 팩. */}
             <p className="mt-0.5 break-keep text-[10px] font-semibold leading-[13px] text-ink-soft">
-              {tr('총무 혼자 10명 정산을 끝낼 때', 'When one treasurer settles for ten')}
+              {tr('총무 리포트 PDF·CSV·오프라인팩', 'Treasurer report PDF·CSV + offline pack')}
             </p>
           </div>
         </div>

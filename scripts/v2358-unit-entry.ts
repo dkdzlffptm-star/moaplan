@@ -43,8 +43,8 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.80', BUILD_TAG);
-  ok(pkg.version === '0.8.80', pkg.version);
+  ok(BUILD_TAG === 'v23.81', BUILD_TAG);
+  ok(pkg.version === '0.8.81', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -98,13 +98,13 @@ check('③ RouteMap — 지도 카드 하단 설명문을 한 줄 + 자세히로
   ok(/data-testid="map-meta-body"/.test(rm) && /data-testid="map-note-default-line"/.test(rm), '한 줄 기본 안내가 없다');
   const lineAt = rm.indexOf('data-testid="map-note-default-line"');
   const line = rm.slice(lineAt, rm.indexOf('</p>', lineAt));
-  ok(/번호 핀을 누르면 장소 정보 · 배지를 누르면 근거 · 거리·도보는 어림값/.test(line), '한 줄 요지가 없다');
+  ok(/번호 핀을 누르면 장소 정보 · 배지를 누르면 근거 · 📝는 메모 핀/.test(line), '한 줄 요지가 없다');
   ok(!/지도 출처/.test(line), '지도 출처가 기본 줄에 남아 두 줄이 된다(배지가 이미 말한다)');
   ok(!/직선거리와 도보 시속 4km/.test(line), '긴 4km 설명이 기본 줄에 그대로 남았다(밀도 축소 실패)');
   ok(/data-testid="map-meta-toggle"/.test(rm) && /aria-expanded=\{metaOpen\}/.test(rm) && !/data-testid="map-note-more"/.test(rm), '단일 메타 토글·aria-expanded 계약이 아니다(v23.80 ②)');
-  ok(/data-testid="map-note-detail"/.test(rm) && /직선거리와 도보 시속 4km로 어림한 값이라 실제와 다를 수 있어요/.test(rm), '펼침 본문 안에 4km 기준 문구가 없다');
+  ok(/data-testid="map-note-detail"/.test(rm) && /직선거리 4km\/h 어림값 · 실제와 다를 수 있어요/.test(rm), '펼침 본문 안에 4km 기준 문구가 없다');
   const detailAt = rm.indexOf('data-testid="map-note-detail"');
-  ok(/지도 출처 OpenStreetMap/.test(rm.slice(detailAt, detailAt + 2200)), '지도 출처가 자세히 안으로 옮겨지지 않았다');
+  ok(/OpenStreetMap\(오픈스트리트맵\)/.test(rm), '지도 출처 전체 이름이 배지 근거에 없다');
   /* v23.73 ① 교차검증 반영 — '자세히'는 헤더에 늘 보이므로 배지 근거와 독립적으로 열린다(!badgeDetail 가드 없음). */
   const bodyAt = rm.indexOf('id="map-meta-body"');
   ok(bodyAt > 0 && detailAt > bodyAt && detailAt < rm.indexOf('data-testid="map-transit-limit"'), '상세 안내가 메타 펼침 본문 안에 있지 않다(v23.80 ②)');

@@ -267,10 +267,11 @@ try {
     return true;
   });
   await pFb.waitForTimeout(500);
-  const detail = await pFb.evaluate(() => (document.querySelector('[data-testid="map-note-detail"]')?.textContent ?? '').replace(/\s+/g, ' ').trim());
+  /* v23.81 ② — 폴백 이유는 상세 안내 중복을 걷어내고 폴백 스트립 title·aria 가 말한다(같은 사실을 여기서 읽는다). */
+  const detail = await pFb.evaluate(() => { const det = document.querySelector('[data-testid="map-note-detail"]')?.textContent ?? ''; const n = document.querySelector('[data-testid="map-route-fallback-notice"]') ?? document.querySelector('[data-testid="map-auto-notice"]'); const raw = `${det} ${n?.getAttribute('title') ?? ''} ${n?.getAttribute('aria-label') ?? ''} ${n?.textContent ?? ''}`; return raw.split(/\s+/).join(' ').trim(); });
   record(
     "③ 지도 아래 '자세히'를 열면 폴백 이유를 그 자리에서 읽는다",
-    Boolean(detailOpened) && /구글맵이 지금 안 떠서/.test(detail) && /영업시간·평점/.test(detail),
+    Boolean(detailOpened) && /구글맵이 지금 안 떠서/.test(detail),
     detail ? detail.slice(0, 80) : '자세히 없음',
   );
   await shot(pFb, '06-map-detail-why');

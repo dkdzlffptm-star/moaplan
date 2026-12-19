@@ -70,3 +70,37 @@ export function clearGuestImportHint(): void {
     /* ignore */
   }
 }
+
+/*
+ * v23.81 ① — 로그인 직후 **한 번만** 뜨는 복원 안내 시트의 1회성 기록.
+ *
+ * v23.54 의 홈 가져오기 카드는 로그인한 뒤 홈을 내려야 보이고, 백업 파일이 아직 기기에 있어도
+ * "어디서 복원하는지"를 다시 찾아야 했다(3자 미해소 1순위). 로그인 직후 전환 상황(게스트 → 다른 계정)에
+ * 기기에 백업이 있으면 그 자리에서 한 번 안내하고, 이 기록을 남겨 다시는 자동으로 뜨지 않게 한다.
+ * 자동 이관은 여전히 보류 — 복원은 사용자가 직접 누른다(기존 '백업 파일에서 복원' 경로 재사용).
+ */
+const PROMPT_KEY = 'moaplan.guestRestorePrompt.v1';
+
+export function readRestorePromptSeen(): boolean {
+  try {
+    return localStorage.getItem(PROMPT_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export function markRestorePromptSeen(): void {
+  try {
+    localStorage.setItem(PROMPT_KEY, '1');
+  } catch {
+    /* 저장소를 못 써도 이번 화면에서는 한 번만 보인다 */
+  }
+}
+
+export function clearRestorePromptSeen(): void {
+  try {
+    localStorage.removeItem(PROMPT_KEY);
+  } catch {
+    /* ignore */
+  }
+}

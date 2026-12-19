@@ -43,8 +43,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.80', BUILD_TAG);
-  ok(pkg.version === '0.8.80', pkg.version);
+  ok(BUILD_TAG === 'v23.81', BUILD_TAG);
+  ok(pkg.version === '0.8.81', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -105,7 +105,7 @@ check('④ 지도 카드 하단 위계 — 한계 줄 한 줄(지도 앱 길찾�
   ok(/text-\[12px\]/.test(block), '한계 줄이 시인성 크기(12px)가 아니다');
   ok(/text-ink-soft/.test(block), '한계 줄이 보조 색(ink-soft)이 아니다');
   ok(/data-testid="map-note-default-line"[\s\S]{0,200}text-ink-mute|text-ink-mute[\s\S]{0,200}data-testid="map-note-default-line"/.test(rm), '기본 안내 줄이 주 안내 색(ink-mute)으로 올라오지 않았다');
-  ok(rm.includes('번호 핀을 누르면 장소 정보 · 배지를 누르면 근거 · 거리·도보는 어림값'), '기본 안내 문구가 바뀌었다(v2358 계약)');
+  ok(rm.includes('번호 핀을 누르면 장소 정보 · 배지를 누르면 근거 · 📝는 메모 핀'), '기본 안내 문구가 바뀌었다(v2358 계약)');
   /* '이동시간 · 추정' 배지 — 색·점선 테두리를 걷고 중립 배지로 */
   const etaAt = rm.indexOf('data-testid="map-badge-eta"');
   const etaBtn = rm.slice(rm.lastIndexOf('<button', etaAt), etaAt);

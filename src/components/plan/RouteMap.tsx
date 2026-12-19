@@ -644,14 +644,17 @@ export function RouteMap({
                 {!badgeDetail && (
                   <p className="mt-1.5 text-[12px] leading-snug text-ink-mute" data-testid="map-note-default-line">
                     {trText(
-                      '번호 핀을 누르면 장소 정보 · 배지를 누르면 근거 · 거리·도보는 어림값',
-                      'Tap a pin for details · tap a badge for its basis · distances are estimates',
+                      '번호 핀을 누르면 장소 정보 · 배지를 누르면 근거 · 📝는 메모 핀',
+                      'Tap a pin for details · tap a badge for its basis · 📝 marks a memo pin',
                     )}
                   </p>
                 )}
                 {/*
-                 * v23.80 ② — 예전에는 헤더 오른쪽 '자세히'를 한 번 더 눌러야 열리던 상세 안내를
-                 * 메타 펼침 본문에 그대로 넣었다(1탭에 필요한 안내가 다 보인다). 문구 계약은 그대로다.
+                 * v23.81 ② — 펼친 영역 분량 축약(224px → 한 덩어리). v23.80 에서 기본 줄과 상세 안내가
+                 * "번호 핀을 누르면 장소 정보", "거리·도보는 어림값"을 두 번 말하고, 폴백 이유도 위 폴백 스트립
+                 * (title·aria)과 지도 출처 배지 근거가 이미 갖고 있어 같은 말이 네 줄로 늘어났다.
+                 * 상세 안내는 한 줄로 줄인다 — 거리·도보의 기준(직선거리·도보 시속 4km)만 남기고,
+                 * 지도 출처 전체 이름은 지도 하단 Leaflet 표기·출처 배지 근거 상자가 그대로 말한다.
                  */}
                 <p
                   id="map-note-detail"
@@ -659,19 +662,10 @@ export function RouteMap({
                   data-testid="map-note-detail"
                   role="note"
                 >
-                  {/* v23.50 ② 문구(4km 기준)는 접었을 뿐 지우지 않는다 — 펼침 본문 안에 그대로 있다. */}
                   {trText(
-                    '📝는 메모 핀 · 번호 핀을 누르면 장소 정보가 열려요 · 거리·도보 시간은 직선거리와 도보 시속 4km로 어림한 값이라 실제와 다를 수 있어요',
-                    '📝 marks a memo pin · tap a numbered pin for details · distances and walk times are estimates from straight-line distance at 4 km/h, so they can differ from the real route',
+                    '거리·도보는 직선거리 4km/h 어림값 · 실제와 다를 수 있어요',
+                    'Distances and walk times are straight-line estimates at 4 km/h and may differ',
                   )}
-                  {/* 지금 그려진 지도가 기본 지도일 때만 OSM 이라고 적는다(v23.23) — 배지와 같은 사실을 상세 안내에 둔다. */}
-                  {canSwitchMap && !overseas && activeMap === 'basic'
-                    ? trText(' · 지도 출처 OpenStreetMap', ' · Map data: OpenStreetMap')
-                    : ''}
-                  {/* v23.62 ③ — 폴백 이유는 이 상세 안내에 함께 둔다(지도 위에는 한 줄 배지만). */}
-                  {activeMap === 'basic' && (overseas || storedChoice !== 'basic')
-                    ? ` ${trText(MAP_TEXT.fallbackWhy.ko, MAP_TEXT.fallbackWhy.en)}`
-                    : ''}
                 </p>
               </div>
             )}
@@ -679,7 +673,7 @@ export function RouteMap({
               <div className="mb-1.5 mt-1.5 flex flex-wrap items-center gap-1">
                 {overlapped > 0 && (
                   <span
-                    className="rounded-full bg-[#EEF5FF] px-2 py-0.5 text-[11px] font-bold text-brand"
+                    className="rounded-full bg-[#EEF5FF] px-2 py-0.5 text-[12px] font-bold text-brand"
                     data-testid="map-note-overlap"
                   >
                     {trText(`같은 자리 ${overlapped}곳은 펼쳐서 표시했어요`, `${overlapped} pins at the same spot are spread out`)}
@@ -687,7 +681,7 @@ export function RouteMap({
                 )}
                 {missingCount > 0 && (
                   <span
-                    className="rounded-full bg-[#FFF7E8] px-2 py-0.5 text-[11px] font-bold text-[#9A6A00]"
+                    className="rounded-full bg-[#FFF7E8] px-2 py-0.5 text-[12px] font-bold text-[#9A6A00]"
                     data-testid="map-note-missing"
                   >
                     {trText(MAP_TEXT.missingPinChip.ko, MAP_TEXT.missingPinChip.en, { n: missingCount })}
@@ -695,7 +689,7 @@ export function RouteMap({
                 )}
                 {offMap.length > 0 && (
                   <span
-                    className="rounded-full bg-[#F2F4F6] px-2 py-0.5 text-[11px] font-bold text-ink-soft"
+                    className="rounded-full bg-[#F2F4F6] px-2 py-0.5 text-[12px] font-bold text-ink-soft"
                     data-testid="map-note-offmap"
                   >
                     {trText(MAP_TEXT.offMapChip.ko, MAP_TEXT.offMapChip.en, { list: offMap.map((o) => o.idx + 1).join('·') })}

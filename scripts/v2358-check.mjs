@@ -211,20 +211,20 @@ try {
   const lineMax = 30;
   record(
     "③ 지도 카드 하단 — 1탭 펼침에 기본 줄과 상세 안내(4km·OSM)가 함께 열리고 '자세히' 별도 버튼은 없다(v23.80 ②)",
-    Boolean(noteClosed.toggle) && noteClosed.toggle?.expanded === 'true' && Boolean(noteClosed.line) && Boolean(noteClosed.detail) && /직선거리와 도보 시속 4km/.test(noteClosed.detail?.text ?? '') && noteClosed.more === null,
+    Boolean(noteClosed.toggle) && noteClosed.toggle?.expanded === 'true' && Boolean(noteClosed.line) && Boolean(noteClosed.detail) && /직선거리 4km.h/.test(noteClosed.detail?.text ?? '') && noteClosed.more === null,
     `toggle=${noteClosed.toggle?.w}×${noteClosed.toggle?.h} expanded=${noteClosed.toggle?.expanded} · line=${noteClosed.line ? '있음' : '숨김'} · detail=${noteClosed.detail ? '있음' : '숨김'} · 자세히버튼=${noteClosed.more}`,
   );
   await p.getByTestId('map-meta-toggle').click().catch(() => undefined);
   await p.waitForTimeout(400);
   const noteCollapsed = await readNote();
-  record('③ 접으면 긴 4km 설명·기본 줄이 화면에서 사라진다(밀도 축소)', !noteCollapsed.detail && !noteCollapsed.line && !/직선거리와 도보 시속 4km/.test(noteCollapsed.note?.text ?? '') && (noteCollapsed.toggle?.h ?? 99) <= 30, noteCollapsed.note?.text?.slice(0, 90) ?? '없음');
+  record('③ 접으면 긴 4km 설명·기본 줄이 화면에서 사라진다(밀도 축소)', !noteCollapsed.detail && !noteCollapsed.line && !/직선거리 4km.h/.test(noteCollapsed.note?.text ?? '') && (noteCollapsed.toggle?.h ?? 99) <= 30, noteCollapsed.note?.text?.slice(0, 90) ?? '없음');
   await p.getByTestId('map-meta-toggle').click().catch(() => undefined);
   await p.waitForTimeout(400);
   await shot(p, '03-map-note-collapsed');
   const noteOpen = await readNote();
   record(
     "③ 토글 1탭으로 기본 줄과 4km 상세 안내가 함께 열린다(v23.80 ②)",
-    Boolean(noteOpen.detail) && /직선거리와 도보 시속 4km로 어림한 값이라 실제와 다를 수 있어요/.test(noteOpen.detail?.text ?? '') && noteOpen.toggle?.expanded === 'true' && noteOpen.scrollW <= 390,
+    Boolean(noteOpen.detail) && /직선거리 4km.h 어림값 · 실제와 다를 수 있어요/.test(noteOpen.detail?.text ?? '') && noteOpen.toggle?.expanded === 'true' && noteOpen.scrollW <= 390,
     `detail h=${noteOpen.detail?.h} · ${noteOpen.detail?.text?.slice(0, 70)}`,
   );
   await shot(p, '04-map-note-open');

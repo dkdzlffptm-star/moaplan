@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.80', BUILD_TAG);
-  ok(pkg.version === '0.8.80', pkg.version);
+  ok(BUILD_TAG === 'v23.81', BUILD_TAG);
+  ok(pkg.version === '0.8.81', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -142,7 +142,7 @@ check('⑤ 백업 내보내기 공용화(lib/backupExport) — 마이 › 고급
 /* ⑥ */
 check('⑥ 홈 0 상태 힌트 대비 상향 — ink-soft (카드·히어로) · 11.5px 유지 (v23.80 ③ 계약 갱신)', () => {
   const hs = code('src/components/HomeScreen.tsx');
-  ok(/gap-y-0\.5 text-\[11\.5px\] font-medium text-ink-soft/.test(hs), '카드 0 상태 힌트가 ink-soft 가 아니다');
+  ok(/gap-y-0\.5 text-\[12px\] font-medium text-ink-soft/.test(hs), '카드 0 상태 힌트가 ink-soft 12px 가 아니다(v23.81 ③)');
   ok(/heroOpenPolls > 0 \? 'text-brand-700' : 'text-ink-soft'/.test(hs), '히어로 투표 0 흐림이 ink-soft 가 아니다');
   ok(/heroGuests > 0 \? 'text-ink-soft' : 'text-ink-soft'/.test(hs), '히어로 일행 0 흐림이 ink-soft 가 아니다');
   ok(!/gap-y-0\.5 text-\[11\.5px\] font-medium text-ink-mute/.test(hs), '카드 0 힌트에 ink-mute 가 남았다');

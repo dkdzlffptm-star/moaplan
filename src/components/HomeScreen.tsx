@@ -28,6 +28,7 @@ import { BottomNav } from './BottomNav';
 import { usePro } from '../lib/pro';
 import { ProModal } from './ProModal';
 import { GuestSaveSheet } from './GuestSaveSheet';
+import { GuestRestorePrompt } from './GuestRestorePrompt';
 import { SamplePlanSheet } from './SamplePlanSheet';
 import { useToast } from './ui/Toast';
 import { db, dataMode } from '../services/db';
@@ -44,7 +45,9 @@ import { AI_FREE_TRIES, aiTriesLeft } from '../lib/freeLimits';
 import { isStandalone } from '../lib/pwa';
 import {
   clearGuestImportHint,
+  markRestorePromptSeen,
   readGuestImportHint,
+  readRestorePromptSeen,
   shouldOfferGuestImport,
   type GuestImportHint,
 } from '../lib/guestImport';
@@ -149,15 +152,15 @@ function PlanCard({
               위쪽 D-day 줄의 남는 자리에 가볍게 오른쪽 정렬해 둔다(있을 때의 배지는 지금처럼 메타 줄에 강조).
             */}
             {(openPolls === 0 || guests === 0) && (
-              /* v23.78 ③ — 0 상태 힌트 대비를 ink-mute(#8B95A1, 약 3:1)에서 ink-soft(#4E5968, 약 7:1)로 올려 WCAG AA(4.5:1)에 가깝게. 11.5px 유지. */
-              <span className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-x-1.5 gap-y-0.5 text-[11.5px] font-medium text-ink-soft">
+              /* v23.78 ③ — 0 상태 힌트 대비를 ink-mute(#8B95A1, 약 3:1)에서 ink-soft(#4E5968, 약 7:1)로 올려 WCAG AA(4.5:1)에 가깝게. v23.81 ③ — 11.5→12px. */
+              <span className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-x-1.5 gap-y-0.5 text-[12px] font-medium text-ink-soft">
                 {openPolls === 0 && (
                   <span
                     className="inline-flex shrink-0 items-center gap-0.5"
                     data-testid="plan-card-poll-zero"
                     title={tr('아직 장소 투표가 없어요 — 일정에서 장소 투표를 만들어 보세요', 'No place vote yet — create one in the plan')}
                   >
-                    <Vote size={11} /> {tr('투표 0', 'Vote 0')}
+                    <Vote size={12} /> {tr('투표 0', 'Vote 0')}
                   </span>
                 )}
                 {guests === 0 && (
@@ -166,7 +169,7 @@ function PlanCard({
                     data-testid="plan-card-people-zero"
                     title={tr('아직 초대한 일행이 없어요 — 일행 초대 버튼으로 함께 짜 보세요', 'No crew invited yet — invite people to plan together')}
                   >
-                    <Users size={11} /> {tr('일행 0', 'Crew 0')}
+                    <Users size={12} /> {tr('일행 0', 'Crew 0')}
                   </span>
                 )}
               </span>
@@ -258,6 +261,17 @@ export function HomeScreen({
   const offerGuestImport = shouldOfferGuestImport(user, guestImportHint);
   /* v23.70 ① — 로그인 직후 '복원 남음/완료'를 구분해 보여 주기 위한 기기 기억. */
   const restoreComplete = offerGuestImport ? readRestoreComplete() : null;
+  /*
+   * v23.81 ① — 로그인 직후 1회성 복원 안내 시트. 전환 상황(다른 게스트 uid → 로그인 계정)에서
+   * 기기에 백업 파일이 있고 아직 복원을 마치지 않았을 때, 홈 위에 한 번만 띄운다(자동 이관 아님).
+   */
+  const [restorePromptOpen, setRestorePromptOpen] = useState(false);
+  useEffect(() => {
+    if (!offerGuestImport || !deviceBackupAt || restoreComplete) return;
+    if (readRestorePromptSeen()) return;
+    markRestorePromptSeen();
+    setRestorePromptOpen(true);
+  }, [offerGuestImport, deviceBackupAt, restoreComplete]);
   const goGuestImport = () => {
     try {
       sessionStorage.setItem('moaplan.me.openAdvanced', '1');
@@ -1291,6 +1305,15 @@ export function HomeScreen({
       <BottomNav active="home" />
       <ProModal open={proOpen} onClose={() => setProOpen(false)} />
       <GuestSaveSheet open={saveSheetOpen} onClose={() => setSaveSheetOpen(false)} user={user} />
+      <GuestRestorePrompt
+        open={restorePromptOpen}
+        lastBackupAt={deviceBackupAt}
+        onGoRestore={() => {
+          setRestorePromptOpen(false);
+          goGuestImport();
+        }}
+        onClose={() => setRestorePromptOpen(false)}
+      />
       <SamplePlanSheet
         open={sampleOpen}
         onClose={() => setSampleOpen(false)}

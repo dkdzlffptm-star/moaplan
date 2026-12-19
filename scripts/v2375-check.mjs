@@ -297,7 +297,7 @@ try {
     });
     record(
       "⑤ '자세히' 본문 12px · 4km 기준 문구 유지",
-      Boolean(detail) && detail?.fs === 12 && /직선거리와 도보 시속 4km로 어림한 값이라 실제와 다를 수 있어요/.test(detail?.text ?? ''),
+      Boolean(detail) && detail?.fs === 12 && /직선거리 4km.h 어림값 · 실제와 다를 수 있어요/.test(detail?.text ?? ''),
       detail ? `fs=${detail.fs} · "${detail.text.slice(0, 40)}"` : '없음',
     );
     await ctx2.close().catch(() => undefined);

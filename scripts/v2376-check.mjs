@@ -130,7 +130,7 @@ try {
     const jeju = home.jeju;
     record(
       `① ${w}px — 홈 카드 0 상태 상단 줄 흐린 힌트('투표 0' 11.5px ink-soft) · 활성 배지 유지 · 제주 카드 한 줄(h 129급) · 넘침 0`,
-      Boolean(jeju && jeju.pollZero) && jeju.pollZero?.text === '투표 0' && jeju.pollZero?.fs === 11.5 && /78, 89, 104/.test(jeju.pollZero?.color ?? '') && (jeju?.h ?? 999) <= (w === 390 ? 132 : 150) &&
+      Boolean(jeju && jeju.pollZero) && jeju.pollZero?.text === '투표 0' && jeju.pollZero?.fs === 12 && /78, 89, 104/.test(jeju.pollZero?.color ?? '') && (jeju?.h ?? 999) <= (w === 390 ? 132 : 150) &&
         home.heroPoll?.text === '투표 2' && home.heroPeople?.text === '일행 2' && home.osaka?.pollBadge?.text === '투표 1' && home.osaka?.pollBadge?.fs === 11.5 &&
         (jeju?.right ?? 999) <= w && (jeju?.pollZero?.right ?? 999) <= w && home.scrollW <= w,
       jeju ? `제주 h=${jeju.h} metaH=${jeju.metaH} zero=\"${jeju.pollZero?.text}\" fs=${jeju.pollZero?.fs} ${jeju.pollZero?.color} right=${jeju.pollZero?.right} · hero \"${home.heroPoll?.text}/${home.heroPeople?.text}\" · 오사카 \"${home.osaka?.pollBadge?.text}\" · scrollW=${home.scrollW}` : '제주 카드 없음',
@@ -271,7 +271,7 @@ try {
     });
     record(
       "⑤ 390px — 정산→리포트 연결 줄: 견본 진입 바로 아래 · 11.5px · 36px+ · '팀 패스 무료 체험(30일)' + '내 일정 숫자 그대로' + '정산 리포트 PDF·CSV' · 넘침 0",
-      Boolean(split.connect && split.sample) && split.connect?.text?.includes('팀 패스 무료 체험(30일)') && split.connect?.text?.includes('내 일정 숫자 그대로') && split.connect?.text?.includes('정산 리포트 PDF·CSV') && split.innerFs === 11.5 && (split.connect?.h ?? 0) >= 36 && (split.connect?.h ?? 999) <= 64 && (split.connect?.right ?? 999) <= 390 && split.sample && (split.sample?.top ?? 0) < (split.connect?.top ?? 0) && /rgb\(238, 245, 255\)/.test(split.connect?.bg ?? '') && split.scrollW <= 390,
+      Boolean(split.connect && split.sample) && split.connect?.text?.includes('팀 패스 무료 체험(30일)') && split.connect?.text?.includes('내 일정 숫자 그대로') && split.connect?.text?.includes('정산 리포트 PDF·CSV') && split.innerFs === 12 && (split.connect?.h ?? 0) >= 36 && (split.connect?.h ?? 999) <= 64 && (split.connect?.right ?? 999) <= 390 && split.sample && (split.sample?.top ?? 0) < (split.connect?.top ?? 0) && /rgb\(238, 245, 255\)/.test(split.connect?.bg ?? '') && split.scrollW <= 390,
       split.connect ? `연결 h=${split.connect.h} fs=${split.innerFs} right=${split.connect.right} bg=${split.connect.bg} · 견본 top=${split.sample?.top} < 연결 top=${split.connect.top}` : '연결 줄 없음',
     );
     await shotKeep(p2, '05-split-report-connect');
@@ -343,7 +343,7 @@ try {
     "④ 390px — 게스트 시트(백업 전): 단계 칩 1 활성(노랑 bg #FFF3D6) · next-step '지금 할 일' 11.5px data-step=1 · 1 백업 버튼 브랜드 채움 · h ≤ 743 · 스크롤 0",
     Boolean(sheet.dlg) && /1 백업 저장 전/.test(sheet.stepsText) && (sheet.stepsH ?? 99) <= 26 &&
       sheet.stepKids.length === 3 && sheet.stepKids[0].active === 'true' && sheet.stepKids[0].bg === 'rgb(255, 243, 214)' && sheet.stepKids[1].active === 'false' && sheet.stepKids[1].bg === 'rgba(0, 0, 0, 0)' &&
-      Boolean(sheet.next) && sheet.next?.step === '1' && sheet.next?.fs === 11.5 && /지금 할 일/.test(sheet.next?.text ?? '') && /백업 파일을 먼저 저장해 두세요/.test(sheet.next?.text ?? '') &&
+      Boolean(sheet.next) && sheet.next?.step === '1' && sheet.next?.fs === 12 && /지금 할 일/.test(sheet.next?.text ?? '') && /백업 파일을 먼저 저장해 두세요/.test(sheet.next?.text ?? '') &&
       Boolean(sheet.backup) && sheet.backup?.bg === 'rgb(49, 134, 255)' && (sheet.backup?.h ?? 0) >= 46 && (sheet.next?.bottom ?? 9999) <= (sheet.backup?.top ?? 0) + 1 &&
       (sheet.dlg?.scrollH ?? 9999) <= (sheet.dlg?.clientH ?? 0) + 1 && (sheet.dlg?.h ?? 9999) <= 743 && sheet.scrollW <= 390,
     sheet.dlg ? `시트 h=${sheet.dlg.h} scrollH=${sheet.dlg.scrollH}/${sheet.dlg.clientH} · steps \"${sheet.stepsText}\" h=${sheet.stepsH} · step1 active=${sheet.stepKids[0]?.active} bg=${sheet.stepKids[0]?.bg} · step2 active=${sheet.stepKids[1]?.active} bg=${sheet.stepKids[1]?.bg} · next=\"${sheet.next?.text}\" step=${sheet.next?.step} fs=${sheet.next?.fs} h=${sheet.next?.h} bottom=${sheet.next?.bottom} · backup h=${sheet.backup?.h} bg=${sheet.backup?.bg} top=${sheet.backup?.top}` : '시트 없음',

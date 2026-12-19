@@ -94,7 +94,7 @@ check('④ 지도 폴백 어구는 배지 한 곳 — 하단 안내에서 뺐다
   ok(!copy.includes('overseasNoteBasic') && !copy.includes('overseasNoteGoogle'), '해외 하단 폴백 문구 키가 남아 있다');
   ok(!route.includes('MAP_TEXT.overseasNote'), '해외 하단이 아직 폴백 문구를 그린다');
   ok(route.includes('번호 핀을 누르면'), '하단 핀 읽기 안내가 사라졌다');
-  ok(route.includes('· 지도 출처 OpenStreetMap'), '국내 하단이 출처만 적지 않는다');
+  ok(route.includes('OpenStreetMap(오픈스트리트맵)'), '국내 하단이 출처를 말하지 않는다(v23.81 — 전체 이름은 배지 근거 상자)');
   ok(/data-testid="map-route-fallback-notice"[\s\S]{0,400}role="status"/.test(route), '국내 폴백 배지가 상태로 읽히지 않는다');
   ok(route.includes('MAP_TEXT.fallbackNotice.ko'), '폴백 배지가 사라졌다');
   ok(read('src/components/map/MapAutoNotice.tsx').includes('overseasBadgeBasic'), '해외 배지 없음');

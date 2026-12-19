@@ -722,10 +722,10 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
         className="mt-1 flex min-h-[36px] w-full items-center justify-between gap-2 rounded-xl bg-[#EEF5FF] px-3 py-2 text-left active:bg-[#E0EDFF]"
         data-testid="split-report-connect"
       >
-        <span className="min-w-0 text-[11.5px] font-bold leading-snug text-brand-700">
+        <span className="min-w-0 text-[12px] font-bold leading-snug text-brand-700">
           {tr(
-            '팀 패스 무료 체험(30일)이면 예시가 아니라 내 일정 숫자 그대로 정산 리포트 PDF·CSV를 바로 만들어요',
-            'With the free 30-day Team Pass trial, make the report PDF/CSV from your own numbers, not a sample',
+            '지금은 전부 무료 베타 · 팀 패스 무료 체험(30일)이면 내 일정 숫자 그대로 정산 리포트 PDF·CSV·오프라인 팩까지',
+            'All free in beta · with the free 30-day Team Pass trial, make the report PDF/CSV and offline pack from your own numbers',
           )}
         </span>
         <ChevronRight size={14} className="shrink-0 text-brand-700" aria-hidden="true" />
@@ -739,17 +739,15 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
        */}
       {!pro && members.length >= 2 && (
         <p className="mt-1.5 px-1 text-[10.5px] font-semibold leading-relaxed text-ink-soft" data-testid="split-pass-basis">
-          {tr(`이번 일정 ${members.length}명`, `${members.length} people on this plan`)}
-          {' · '}
-          {tr('패스 적용하면 리포트를 한 번에', 'with the pass, the report comes out in one go')}
+          {tr(`이번 일정 ${members.length}명 · 정식 출시 후 팀 패스 ${won(Math.round(PRO_PASS_PRICE_KRW))}이면 1인당 약 ${won(Math.round(PRO_PASS_PRICE_KRW / members.length))}꼴`, `${members.length} people on this plan · the ${won(Math.round(PRO_PASS_PRICE_KRW))} Team Pass after launch is about ${won(Math.round(PRO_PASS_PRICE_KRW / members.length))} each`)}
           <span className="mt-0.5 block text-[10px] text-ink-faint">
             {/*
+             * v23.81 ④ — 3,900원의 가치 명분(리포트 PDF·CSV·오프라인 팩)과 베타 신뢰를 같은 줄에 또렷하게.
              * v23.65 ② — '자동 결제 없음'은 앞의 '일정 1건에 한 번(30일)'과 같은 사실이라 지웠다.
-             * 정산 화면에서 꼭 필요한 것(이 일정 인원수·1인당·결제 없음)만 남긴다.
              */}
             {tr(
-              `1인당 약 ${won(Math.round(PRO_PASS_PRICE_KRW / members.length))}꼴 · 일정 1건에 한 번(${PRO_PASS_DAYS}일) · 베타에는 결제 없음`,
-              `About ${won(Math.round(PRO_PASS_PRICE_KRW / members.length))} each · once per plan (${PRO_PASS_DAYS} days) · no charge in the beta`,
+              `리포트 PDF·CSV·오프라인 팩까지 · 일정 1건에 한 번(${PRO_PASS_DAYS}일) · 베타에는 결제 없음`,
+              `Report PDF·CSV and offline pack · once per plan (${PRO_PASS_DAYS} days) · no charge in the beta`,
             )}
           </span>
         </p>
