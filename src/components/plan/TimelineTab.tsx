@@ -910,7 +910,7 @@ export function TimelineTab({
              * 무료 로컬 큐레이션(목적지 도시 3곳) · 외부 호출 0.
              */}
             {onAddLandmark && landmarkSuggestions.length > 0 && (
-              <div className="mt-1 w-full max-w-[300px]" data-testid="empty-landmark-suggest">
+              <div className="mt-1 w-[340px] max-w-[calc(100vw-32px)]" data-testid="empty-landmark-suggest">
                 <p className="text-[12px] font-semibold text-ink-mute">
                   {tr('추천 랜드마크 · 누르면 바로 담겨요', 'Suggested landmarks · tap to add')}
                 </p>
