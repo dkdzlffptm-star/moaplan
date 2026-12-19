@@ -292,7 +292,7 @@ try {
   );
   record(
     '④ 기준 줄(지금은 전부 무료 · 정식 출시 후 3,900원)이 접히지 않고 보인다(v23.84 ④ 비교표 제거)',
-    /지금은 전부 무료 · 정식 출시 후 팀 패스 3,900원/.test(paywall.baseline) && paywall.compareOpen === null,
+    /지금은 베타 무료 체험 중/.test(paywall.baseline) && /정식 출시 후 팀 패스 3,900원 예정/.test(paywall.baseline) && paywall.compareOpen === null,
     `baseline="${paywall.baseline.slice(0, 50)}" 5행펼침=${paywall.compareOpen}`,
   );
   record(

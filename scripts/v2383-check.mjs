@@ -230,8 +230,8 @@ try {
       (pay.card?.h ?? 999) <= 260 &&
       (w === 390 ? (pay.card?.bottom ?? 9999) <= (pay.ctaTop ?? 0) : Boolean(pay.unlocks) && (pay.unlocks?.top ?? 9999) < (pay.ctaTop ?? 0) && (pay.lis[0]?.top ?? 9999) < (pay.ctaTop ?? 0)) &&
       pay.money === 1 &&
-      /지금은 전부 무료 · 정식 출시 후 팀 패스 3,900원/.test(pay.baseline?.text ?? '') &&
-      /베타 · 실결제 없이 30일/.test(pay.chip?.text ?? '') && /정식 요금은 출시 때 따로 안내/.test(pay.note?.text ?? '') &&
+      /지금은 베타 무료 체험 중/.test(pay.baseline?.text ?? '') && /정식 출시 후 팀 패스 3,900원 예정/.test(pay.baseline?.text ?? '') &&
+      /베타 · 실결제 없이 30일/.test(pay.chip?.text ?? '') && /누르면 30일 체험이 켜져요/.test(pay.note?.text ?? '') &&
       pay.scrollW <= w;
     record(
       `③ ${w}px — 페이월 '패스에서 열려요' 2열 5칸(같은 높이·카드 안) · '한눈에' 표 0 · 카드 ≤ 260 · 카드 아래 ≤ CTA 위 · 금액 1회 · 넘침 0`,

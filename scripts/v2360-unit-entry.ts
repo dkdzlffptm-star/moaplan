@@ -42,8 +42,8 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.84', BUILD_TAG);
-  ok(pkg.version === '0.8.84', pkg.version);
+  ok(BUILD_TAG === 'v23.85', BUILD_TAG);
+  ok(pkg.version === '0.8.85', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -88,15 +88,15 @@ check('④ RouteMap — 하단 안내가 8px 여백·줄 사이 6px 로 벌어�
   const noteAt = rm.indexOf('data-testid="map-note"');
   ok(noteAt > 0, 'map-note 가 없다');
   const noteTag = rm.slice(noteAt - 200, noteAt);
-  ok(/py-2/.test(noteTag), 'map-note 세로 여백이 8px 가 아니다');
+  ok(/py-1\.5/.test(noteTag), 'map-note 세로 여백이 6px(py-1.5) 가 아니다(v23.85 압축)');
   const badgesAt = rm.indexOf('data-testid="map-badges"');
   ok(badgesAt > 0, 'map-badges 가 없다');
-  ok(/mb-1\.5/.test(rm.slice(badgesAt - 120, badgesAt)), '배지 줄 아래 간격이 6px 가 아니다');
+  ok(/mb-1(?!\.5)/.test(rm.slice(badgesAt - 120, badgesAt)), '배지 줄 아래 간격이 4px(mb-1) 가 아니다(v23.85 압축)');
   ok(/data-testid="map-note-default-line"/.test(rm), '하단 한 줄이 사라졌다');
   ok(/data-testid="map-meta-toggle"/.test(rm) && !/data-testid="map-note-more"/.test(rm) && /data-testid="map-note-detail"/.test(rm), 'v23.80 ② 단일 아코디언 계약이 아니다');
   ok(/const toggleBadge = \(key: BadgeKey\) => setBadgeDetail/.test(rm), 'v23.52 ① 근거 클릭 계약이 사라졌다');
   ok(/\{!badgeDetail && \(/.test(rm), 'v23.53 ② 근거 열림 시 기본 줄 감춤이 사라졌다');
-  return 'map-note py-2 · 배지 줄 mb-1.5 · 근거/자세히 계약 유지';
+  return 'map-note py-1.5 · 배지 줄 mb-1 · 근거/자세히 계약 유지(v23.85 압축)';
 });
 
 /* ⑤ */
@@ -110,7 +110,7 @@ check('⑤ ProModal — CTA 옆 `베타 · 실결제 없이 30일` 칩 · 고지
   ok(!/베타/.test(noteBlock.split('</p>')[0]), '고지 문장 안에 베타가 들어갔다(v2340 계약 위반)');
   /* v23.67 ④ 계약 갱신 — 현재 상태(베타·실결제 없이 30일)는 칩 한 곳, 고지는 금액 안내만
      ('지금 결제 없음 · 정식 요금은 출시 때 따로 안내' → '정식 요금은 출시 때 따로 안내'). */
-  ok(/출시 때 따로 안내/.test(noteBlock), '고지가 정식 요금 안내 시점을 말하지 않는다');
+  ok(/누르면 30일 체험이 켜져요/.test(noteBlock), '고지가 누른 뒤 동작(30일 체험)을 말하지 않는다(v23.85)');
   ok(!/결제 없/.test(noteBlock.split('</p>')[0]), '고지가 칩의 결제 없음 문구를 되풀이한다(v23.67 ④)');
   /* 화면에 보이는 금액은 기준 줄 1곳 — 두 번째는 접힌 '자세한 이용 안내' 안이다(v23.43 ④ 계약). */
   const money = (pro.match(/3,900원/g) ?? []).length;

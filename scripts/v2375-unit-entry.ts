@@ -42,8 +42,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.84', BUILD_TAG);
-  ok(pkg.version === '0.8.84', pkg.version);
+  ok(BUILD_TAG === 'v23.85', BUILD_TAG);
+  ok(pkg.version === '0.8.85', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -103,7 +103,7 @@ check('④ 마이크로 텍스트 11.5~12px — 지도 한계 줄 ink-soft · �
   const toggleAt = rm.indexOf('data-testid="map-meta-toggle"');
   ok(toggleAt > 0 && /text-\[12px\] font-bold text-ink-soft/.test(rm.slice(toggleAt - 500, toggleAt)), '메타 토글 12px 가 아니다');
   ok(!/data-testid="map-note-more"/.test(rm), "v23.80 ② '자세히' 별도 버튼이 남았다");
-  ok(/<p className="mt-1\.5 text-\[12px\] leading-snug text-ink-mute" data-testid="map-note-default-line">/.test(rm), '기본 안내 줄이 12px 가 아니다');
+  ok(/<p className="mt-1 text-\[12px\] leading-snug text-ink-mute" data-testid="map-note-default-line">/.test(rm), '기본 안내 줄이 12px·mt-1 이 아니다(v23.85 압축)');
   ok(/text-\[12px\] leading-snug text-ink-soft"\s*data-testid="map-badge-detail"/.test(rm), '배지 근거가 12px 가 아니다');
   ok(/text-\[13px\] leading-snug text-ink-soft"\s*data-testid="map-note-detail"/.test(rm), "'자세히' 본문이 13px 가 아니다(v23.84 ③)");
   const ps = code('src/components/plan/PlanScreen.tsx');

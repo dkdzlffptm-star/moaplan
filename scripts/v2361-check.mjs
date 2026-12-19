@@ -157,7 +157,7 @@ try {
     const pay = await readPaywall(p);
     record(
       `② ${w}px — CTA 라벨 '베타 30일 무료 체험' · 아래 한 줄 '정식 요금은 출시 때 따로 안내'`,
-      /(베타 30일 무료 체험|베타 기간 무료로 써 보기)/.test(pay.cta?.text ?? '') && /정식 요금은 출시 때 따로 안내/.test(pay.note?.text ?? '') &&
+      /(베타 30일 무료 체험|베타 기간 무료로 써 보기)/.test(pay.cta?.text ?? '') && /누르면 30일 체험이 켜져요/.test(pay.note?.text ?? '') &&
         (pay.note?.top ?? 0) >= (pay.cta?.top ?? 0),
       `CTA="${pay.cta?.text}" · 고지="${pay.note?.text}"`,
     );

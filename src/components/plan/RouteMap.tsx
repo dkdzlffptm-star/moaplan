@@ -465,7 +465,7 @@ export function RouteMap({
               지금은 (1) 실제로 문제가 있을 때만 작은 칩으로 알리고 (2) 공통 안내는 한 줄로 줄인다.
               v23.60 ④ — 세로 간격: 배지 줄·근거 상자·기본 줄이 4px 간격으로 붙어 '밀집'으로 읽혔다(Gemini).
               컨테이너 py 6→8px, 줄 사이 4→6px, 기본 줄에 2px 숨을 더 준다(총 4px 증가, 카드 높이 영향 小). */}
-          <div className="border-t border-[#F2F4F6] px-3 py-2" data-testid="map-note">
+          <div className="border-t border-[#F2F4F6] px-3 py-1.5" data-testid="map-note">
             {/*
              * v23.66 ① — 폴백 고지를 지도 위(absolute)에서 **안내문 첫 줄(흐름)** 로 옮겼다.
              * 배경은 실제로 생성되는 `bg-white/95` — v23.65 까지 쓰던 `bg-white/97` 은 Tailwind 3.4 가
@@ -581,7 +581,7 @@ export function RouteMap({
                  * 지도 데이터(OSM)와 걸음 시간(직선·도보 4km/h)은 무료 범위에서 바뀌지 않으므로,
                  * 숨기지 않고 기능 옆에 붙이고, 누르면 그 자리에서 근거를 읽게 한다.
                  */}
-                <div className="mb-1.5 flex flex-wrap items-center gap-1" data-testid="map-badges">
+                <div className="mb-1 flex flex-wrap items-center gap-1" data-testid="map-badges">
                   <button
                     type="button"
                     aria-expanded={badgeDetail === 'source'}
@@ -627,7 +627,7 @@ export function RouteMap({
                 </div>
                 {badgeDetail && (
                   <p
-                    className="mt-1.5 rounded-lg bg-[#F7F8FA] px-2 py-1 text-[12px] leading-snug text-ink-soft"
+                    className="mt-1 rounded-lg bg-[#F7F8FA] px-2 py-0.5 text-[12px] leading-snug text-ink-soft"
                     data-testid="map-badge-detail"
                     data-badge={badgeDetail}
                     role="status"
@@ -642,7 +642,7 @@ export function RouteMap({
                  * v23.73 ① — 기본 안내 줄은 이제 접힌 메타 본문 안에만 있다(접힌 상태의 기본 화면을 가볍게).
                  */}
                 {!badgeDetail && (
-                  <p className="mt-1.5 text-[12px] leading-snug text-ink-mute" data-testid="map-note-default-line">
+                  <p className="mt-1 text-[12px] leading-snug text-ink-mute" data-testid="map-note-default-line">
                     {trText(
                       '번호 핀을 누르면 장소 정보 · 배지를 누르면 근거 · 📝는 메모 핀',
                       'Tap a pin for details · tap a badge for its basis · 📝 marks a memo pin',
@@ -658,7 +658,7 @@ export function RouteMap({
                  */}
                 <p
                   id="map-note-detail"
-                  className="mt-1 rounded-lg bg-[#F7F8FA] px-2 py-1 text-[13px] leading-snug text-ink-soft"
+                  className="mt-0.5 rounded-lg bg-[#F7F8FA] px-2 py-0.5 text-[13px] leading-snug text-ink-soft"
                   data-testid="map-note-detail"
                   role="note"
                 >
@@ -724,7 +724,7 @@ export function RouteMap({
       {show && segments.length > 0 && (
         /* v23.48 ① (교차검증 반영) — 칩이 여러 줄로 접힐 때 위아래 누르는 띠가 겹치지 않도록
            줄 간격을 gap-y-3(12px)으로 벌리고, 보이는 높이를 32px·띠를 ±6px(44px)로 맞춘다. */
-        <div className="flex flex-wrap gap-x-1 gap-y-3 border-t border-[#F2F4F6] px-3 py-2" data-testid="route-map-segments">
+        <div className="flex flex-wrap gap-x-1 gap-y-3 border-t border-[#F2F4F6] px-3 py-1.5" data-testid="route-map-segments">
           {segments.map((seg) => (
             <a
               key={`${seg.from}-${seg.to}`}

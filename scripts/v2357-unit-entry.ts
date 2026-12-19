@@ -42,8 +42,8 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(/^v23\.84$/.test(BUILD_TAG), BUILD_TAG);
-  ok(pkg.version === '0.8.84', pkg.version);
+  ok(/^v23\.85$/.test(BUILD_TAG), BUILD_TAG);
+  ok(pkg.version === '0.8.85', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -120,7 +120,7 @@ check('⑥ ProModal — 5행 비교표 제거(v23.84 ④) · 경계 격자가 CS
   /* v23.43 ④ — 금액은 화면에 한 번(기준 줄). 표·카드에서 3,900원을 되풀이하지 않는다. */
   const money = [...pm.matchAll(/3,900원/g)].map((m) => m[0]);
   ok(money.length <= 2, `3,900원 표기가 ${money.length}곳`);
-  ok(/3,900원/.test(pm.slice(pm.indexOf('data-testid="pro-free-baseline"') - 200, pm.indexOf('data-testid="pro-free-baseline"') + 400)), '기준 줄에서 3,900원이 사라졌다');
+  ok(/3,900원/.test(pm.slice(pm.indexOf('data-testid="pro-free-baseline"') - 200, pm.indexOf('data-testid="pro-free-baseline"') + 1600)), '기준 줄에서 3,900원이 사라졌다');
   return 'scroll-margin 172 + onToggle scrollIntoView · CSV·PDF·복사 · break-keep';
 });
 

@@ -134,7 +134,7 @@ try {
     );
     record(
       `① ${w}px — 고지는 '정식 요금은 출시 때 따로 안내'(칩과 중복 없이) · 옵션 힌트 가림 0 · 가로 넘침 0`,
-      /정식 요금은 출시 때 따로 안내/.test(pay.note?.text ?? '') && !/결제 없/.test(pay.note?.text ?? '') && !/베타/.test(pay.note?.text ?? '') && pay.hintOverlap === 0 && pay.scrollW <= w,
+      /누르면 30일 체험이 켜져요/.test(pay.note?.text ?? '') && !/결제 없/.test(pay.note?.text ?? '') && !/베타/.test(pay.note?.text ?? '') && pay.hintOverlap === 0 && pay.scrollW <= w,
       `고지="${pay.note?.text}" · 힌트겹침=${pay.hintOverlap} scrollW=${pay.scrollW}`,
     );
     await shot(p, w === 390 ? '01-paywall-cta-beta' : '02-paywall-cta-beta-360');
@@ -265,8 +265,8 @@ try {
     };
   });
   record(
-    '④ 지도 하단 — 컨테이너 위아래 8px · 배지 줄과 기본 줄 사이 6px 이상',
-    note.box?.pt === '8px' && note.box?.pb === '8px' && (note.gap ?? 0) >= 6 && note.scrollW <= 390,
+    '④ 지도 하단 — 컨테이너 위아래 6px · 배지 줄과 기본 줄 사이 4px 이상(v23.85 펼침 높이 압축)',
+    note.box?.pt === '6px' && note.box?.pb === '6px' && (note.gap ?? 0) >= 4 && note.scrollW <= 390,
     `pt=${note.box?.pt} pb=${note.box?.pb} 배지↔줄=${note.gap}px scrollW=${note.scrollW}`,
   );
   record(

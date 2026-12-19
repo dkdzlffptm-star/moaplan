@@ -658,6 +658,14 @@ export function SettingsScreen({
               e.target.value = '';
             }}
           />
+          {/* v23.85 ② — 복원이 처음이라도 부담 없이 시험해 볼 수 있다는 한 줄 안내(GPT 지적).
+              저장 버튼으로 받은 파일을 그대로 다시 복원해 볼 수 있고, 복원은 기존 일정을 지우거나 덮어쓰지 않는다. */}
+          <p className="mt-1.5 break-keep text-[12px] leading-snug text-ink-soft" data-testid="me-backup-trial-hint">
+            {tr(
+              "복원 전에 저장한 파일로 바로 시험해 볼 수 있어요 — 복원해도 지금 일정은 그대로 남아요.",
+              "You can try restore right away with a file you saved — your current plans stay as they are.",
+            )}
+          </p>
         </section>
 
         <button

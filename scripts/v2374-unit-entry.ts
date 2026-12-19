@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.84', BUILD_TAG);
-  ok(pkg.version === '0.8.84', pkg.version);
+  ok(BUILD_TAG === 'v23.85', BUILD_TAG);
+  ok(pkg.version === '0.8.85', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -112,7 +112,7 @@ check("⑥ 페이월 CTA '베타 30일 무료 체험' · '베타 · 실결제 �
   ok(!/베타 기간 무료로 써 보기/.test(pro), '옛 CTA 라벨이 남았다');
   ok(/data-testid="pro-trial-start"/.test(pro) && /onClick=\{startTrial\}/.test(pro), 'CTA 가 체험 시작에 연결되지 않았다');
   ok(/베타 · 실결제 없이 30일/.test(pro), "'실결제 없이 30일' 칩이 사라졌다");
-  ok(/정식 요금은 출시 때 따로 안내/.test(pro), '요금 고지 한 줄이 사라졌다');
+  ok(/누르면 30일 체험이 켜져요/.test(pro), '고지가 누른 뒤 동작을 말하지 않는다(v23.85)');
   ok(/const startTrial = \(\) => \{/.test(pro), '무료 체험 시작 동작이 없다');
   ok(!/purchase\(|결제하기|카드 등록/.test(pro), '실결제·카드 흐름이 생겼다');
   return "CTA = 베타 30일 무료 체험 · 칩 유지 · 고지 유지 · 실결제 0";

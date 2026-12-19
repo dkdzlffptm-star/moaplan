@@ -120,7 +120,7 @@ try {
   record('① 소개 문단 두 축 유지', /링크 하나로/.test(pay?.positioningText ?? '') && /일행과 함께/.test(pay?.positioningText ?? ''), pay?.positioningText?.slice(0, 60) ?? '없음');
   record('① 무료 한도는 한 문단(2줄)', pay?.basisParas === 1 && pay?.basisLines === 2, `문단 ${pay?.basisParas} · ${pay?.basisLines}줄`);
   record('① 경계 격자 5칸 유지(v23.84 ④ 비교표 통합)', pay?.rows === 5, `${pay?.rows}칸`);
-  record('① 기준 줄 유지(지금은 전부 무료 · 3,900원)', /지금은 전부 무료/.test(pay?.baseline ?? '') && /3,900원/.test(pay?.baseline ?? ''), pay?.baseline ?? '없음');
+  record('① 기준 줄 유지(지금은 전부 무료 · 3,900원)', /지금은 베타 무료 체험 중/.test(pay?.baseline ?? '') && /정식 출시 후 팀 패스 3,900원 예정/.test(pay?.baseline ?? ''), pay?.baseline ?? '없음');
   record('① 3,900원 표기는 한 곳', pay?.money === 1, `${pay?.money}곳`);
   await shot(p, 'c01-paywall');
 

@@ -347,7 +347,7 @@ try {
   });
   record(
     "④ 페이월 CTA 아래 — 칩 '베타 · 실결제 없이 30일' + 고지 '정식 요금은 출시 때 따로 안내' 한 줄",
-    Boolean(pay.chip) && /베타 · 실결제 없이 30일/.test(pay.chip?.text ?? '') && Boolean(pay.note) && /정식 요금은 출시 때 따로 안내/.test(pay.note?.text ?? '') &&
+    Boolean(pay.chip) && /베타 · 실결제 없이 30일/.test(pay.chip?.text ?? '') && Boolean(pay.note) && /누르면 30일 체험이 켜져요/.test(pay.note?.text ?? '') &&
       Math.abs((pay.chip?.top ?? -99) - (pay.note?.top ?? -1)) <= 4 && (pay.chip?.top ?? 0) >= (pay.cta?.bottom ?? 0) - 2 && (pay.row?.right ?? 999) <= 390,
     `칩 "${pay.chip?.text}" ${pay.chip?.w}×${pay.chip?.h} · 고지 "${pay.note?.text}" · CTA 아래 ${pay.cta?.bottom} ≤ ${pay.chip?.top}`,
   );

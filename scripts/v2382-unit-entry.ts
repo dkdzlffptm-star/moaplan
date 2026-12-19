@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.84', BUILD_TAG);
-  ok(pkg.version === '0.8.84', pkg.version);
+  ok(BUILD_TAG === 'v23.85', BUILD_TAG);
+  ok(pkg.version === '0.8.85', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -95,11 +95,11 @@ check('④ 페이월 베타 고지 다이어트 — 기준 줄 + CTA 2곳으로 
   ok(!/정식 출시 후 유료/.test(pro), "옵션 카드 '정식 출시 후 유료' 부제가 남았다");
   ok(!/출시 후 유료 · 30일/.test(pro), "비교표 '출시 후 유료' 반복이 남았다");
   ok(!/베타에서는 지금 쓰는 기기에서 세요/.test(pro), '무료 한도 줄에 베타 반복이 남았다');
-  ok(/지금은 전부 무료 · 정식 출시 후 팀 패스 3,900원/.test(pro), '기준 줄(첫 번째 고지)이 사라졌다');
-  ok(/베타 · 실결제 없이 30일/.test(pro) && /정식 요금은 출시 때 따로 안내/.test(pro) && /베타 30일 무료 체험/.test(pro), 'CTA 주변 고지(두 번째 고지)가 사라졌다');
+  ok(/지금은 베타 무료 체험 중/.test(pro) && /정식 출시 후 팀 패스 3,900원 예정/.test(pro), '기준 줄(첫 번째 고지)이 사라졌다(v23.85 상태 두 줄 분리)');
+  ok(/베타 · 실결제 없이 30일/.test(pro) && /누르면 30일 체험이 켜져요/.test(pro) && /베타 30일 무료 체험/.test(pro), 'CTA 주변 고지(두 번째 고지)가 사라졌다');
   const repeats = ['베타 · 결제 없이 체험', '정식 출시 후 유료', '출시 후 유료 ·', '베타에서는 지금 쓰는 기기에서 세요'].filter((t) => pro.includes(t));
   ok(repeats.length === 0, `반복 고지가 남았다: ${repeats.join(', ')}`);
-  ok((pro.match(/지금은 전부 무료/g) ?? []).length === 1, "'지금은 전부 무료'가 한 곳(기준 줄)이 아니다");
+  ok((pro.match(/지금은 베타 무료 체험 중/g) ?? []).length === 1, "'지금은 베타 무료 체험 중'이 한 곳(기준 줄)이 아니다");
   return '상단 칩·옵션 부제·비교표 부제·무료 한도 베타 문구 제거 → 기준 줄 + CTA 주변 2곳 · 3,900원 1회';
 });
 

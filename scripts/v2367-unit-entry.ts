@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.84', BUILD_TAG);
-  ok(pkg.version === '0.8.84', pkg.version);
+  ok(BUILD_TAG === 'v23.85', BUILD_TAG);
+  ok(pkg.version === '0.8.85', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -78,7 +78,7 @@ check("③ 메타 아코디언 펼침 배지 — 문구 축약 4개가 한 줄(�
   const wrapAt = map.indexOf('data-testid="map-badges"');
   const wrap = map.slice(wrapAt, map.indexOf('{badgeDetail && (', wrapAt));
   ok(!/map-badges-more/.test(wrap), "안쪽 '근거 더 보기' 토글이 남았다");
-  ok(/mb-1\.5 flex flex-wrap items-center gap-1/.test(map.slice(wrapAt - 160, wrapAt)), '배지 4개가 한 줄 flex-wrap 이 아니다');
+  ok(/mb-1 flex flex-wrap items-center gap-1/.test(map.slice(wrapAt - 160, wrapAt)), '배지 4개가 한 줄 flex-wrap 이 아니다(v23.85 mb-1)');
   ok(/장소 · 이름·좌표/.test(wrap), "장소 배지 문구가 '장소 · 이름·좌표'로 줄지 않았다");
   ok(/대중교통 · 앱에서/.test(wrap), "대중교통 배지 문구가 '대중교통 · 앱에서'로 줄지 않았다");
   ok(/: 'OSM'\}/.test(wrap), "지도 출처 배지가 'OSM' 으로 줄지 않았다");
@@ -131,13 +131,13 @@ check("⑤ 팀 패스 상태 문구 — '베타 · 실결제 없이 30일' 한 �
   ok(rowAt > 0, 'CTA 고지 줄(pro-cta-note-row)이 사라졌다');
   const row = pro.slice(rowAt, rowAt + 900);
   ok(/data-testid="pro-cta-beta-chip"/.test(row) && /베타 · 실결제 없이 30일/.test(row), "베타 칩이 '베타 · 실결제 없이 30일'이 아니다");
-  ok(/data-testid="pro-beta-note"/.test(row) && /정식 요금은 출시 때 따로 안내/.test(row), '고지가 금액 안내 시점을 말하지 않는다');
+  ok(/data-testid="pro-beta-note"/.test(row) && /누르면 30일 체험이 켜져요/.test(row), '고지가 누른 뒤 동작(30일 체험)을 말하지 않는다(v23.85)');
   const noteBlock = row.slice(row.indexOf('data-testid="pro-beta-note"')).split('</p>')[0];
   ok(!/결제 없/.test(noteBlock), '고지가 칩의 결제 없음 문구를 되풀이한다');
   ok(!/베타/.test(noteBlock), "고지 문장 안에 '베타'가 들어갔다(v2340 계약)");
   ok((row.match(/결제 없|실결제 없/g) ?? []).length === 1, '결제 없음 문구가 CTA 근처에서 한 곳 이상이다');
   ok(/data-testid="pro-trial-start"/.test(pro) && /(베타 30일 무료 체험|베타 기간 무료로 써 보기)/.test(pro), 'CTA 라벨 회귀');
-  return '칩 = 베타 · 실결제 없이 30일 · 고지 = 정식 요금은 출시 때 따로 안내 · 결제 없음 1곳';
+  return '칩 = 베타 · 실결제 없이 30일 · 고지 = 누르면 30일 체험이 켜져요 · 결제 없음 1곳';
 });
 
 /* ⑥ */
