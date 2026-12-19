@@ -194,15 +194,15 @@ function PlanCard({
           </div>
           <h3 className="mt-1.5 truncate text-[16px] font-bold tracking-tight text-ink">{plan.title}</h3>
           <p className="mt-0.5 truncate text-[12.5px] text-ink-mute">{formatRange(plan.start_date, plan.end_date)}</p>
-          {/* v23.84 ② — 오른쪽 아래 '일행 초대' 라벨 알약(히어로와 같은 클래스)만큼 오른쪽 여백을 비운다. */}
-          <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-0.5 pr-[48px] text-[12px] font-medium text-ink-mute">
+          {/* v23.86 ② — 메타 줄 간격 정돈: 줄 간격 gap-y-1(4px)·line-height 16px·아이콘과 글자 사이 gap-1 로 목록 카드 기준을 통일. */}
+          <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 pr-[48px] text-[12px] font-medium leading-4 text-ink-mute">
             {plan.destination && (
-              <span className="inline-flex min-w-0 items-center gap-0.5">
+              <span className="inline-flex min-w-0 items-center gap-1">
                 <MapPin size={11} className="shrink-0" />
                 <span className="truncate">{planDestinationLabel(plan)}</span>
               </span>
             )}
-            <span className="inline-flex items-center gap-0.5">
+            <span className="inline-flex items-center gap-1">
               <CalendarPlus size={11} /> {t('home.itemCount', { count })}
             </span>
             {/* v23.73 ④·v23.84 ② — '예시' 알약은 아래 메타 줄 끝, 히어로와 같은 모양. */}
@@ -1073,7 +1073,7 @@ export function HomeScreen({
                 </span>
               </span>
             </div>
-            <span className="mt-3 mr-[100px] flex items-center gap-1.5 rounded-box bg-subtle px-3 py-2 text-[12px] font-semibold text-ink-soft">
+            <span className="mt-3 mr-[100px] flex items-center gap-1.5 rounded-box bg-subtle px-3 py-2 text-[12px] font-semibold leading-4 text-ink-soft">
               <MapPin size={12} className="shrink-0 text-brand" />
               <span className="truncate">{t('home.itemCount', { count: counts[hero.id] ?? 0 })}</span>
               {/* v23.84 ② — '예시' 알약을 목록 카드와 같은 모양으로(아래 줄 끝). 협업 상태는 위 상단 줄로 올렸다. */}

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { AlertTriangle, CheckCircle2, CloudDownload, Info, LogIn, ShieldCheck, Smartphone, X } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, ChevronDown, CloudDownload, Info, LogIn, Smartphone, X } from 'lucide-react';
 import { Modal } from './ui/Modal';
 import { useToast } from './ui/Toast';
 import { db, dataMode } from '../services/db';
@@ -209,184 +209,199 @@ export function GuestSaveSheet({
           </button>
         </div>
 
-        <ul className="mt-1 space-y-1">
-          <li className="flex gap-2.5 rounded-2xl bg-[#F7F8FA] px-3 py-1.5" data-testid="guest-save-where">
-            <Smartphone size={16} className="mt-0.5 shrink-0 text-ink-soft" />
-            <div className="min-w-0">
-              <p className="text-[12.5px] font-extrabold text-ink">{tr('어디에 저장되나요', 'Where it is saved')}</p>
-              <p className="mt-0.5 text-[12px] leading-snug text-ink-soft">
-                {/*
-                  * v23.52 ② — 사실과 맞춘다. 실서버에서 게스트는 '익명 게스트 계정'을 갖고 그 계정에 저장된다
-                  * (계정에 안 올라갔다고 적으면, 아래 카카오 로그인 고지와 앞뒤가 맞지 않는다).
-                  * 사용자에게 중요한 사실은 **그 계정이 이 기기에서만 열린다**는 것이다.
-                  * v23.81 ① — 중복 설명을 압축(16자 ↓)하고 12px 로 읽기 쉽게.
-                  */}
-                {tr(
-                  '이 기기에서만 열리는 임시 게스트 계정에 저장돼요 · 로그인 계정과는 별개예요.',
-                  'Saved in a temporary guest account only this device can open — separate from a signed-in account.',
-                )}
-              </p>
-            </div>
-          </li>
-          <li className="flex gap-2.5 rounded-2xl bg-[#FFF9EC] px-3 py-1.5" data-testid="guest-save-risk">
+        {/*
+         * v23.86 ① — 설명서형 3단 안내(어디에 저장되나요 / 이럴 때 사라져요 / 지금 해 두면 안전해요)를
+         * 첫 화면에서는 **핵심 경고 한 블록**만 남기고, 나머지 설명은 '자세히 보기'(details)로 접는다.
+         * 사실은 하나도 줄이지 않는다 — 임시 게스트 계정·사실과 맞춘 문구·① 백업 → ② 로그인 → ③ 복원 안내는
+         * details 안에 그대로 있고, 진행 막대·단계 칩·경로·마지막 백업·확인 버튼은 아래 초록 카드에 그대로 있다.
+         */}
+        <ul className="mt-1.5 space-y-1">
+          <li className="flex gap-2.5 rounded-2xl bg-[#FFF9EC] px-3 py-1.5" data-testid="guest-save-summary">
             <AlertTriangle size={16} className="mt-0.5 shrink-0 text-[#B4780A]" />
             <div className="min-w-0">
-              <p className="text-[12.5px] font-extrabold text-[#7A5A12]">{tr('이럴 때 사라져요', 'When it can disappear')}</p>
+              <p className="text-[13px] font-extrabold leading-snug text-[#7A5A12]">
+                {tr('이 휴대폰의 임시 게스트 계정에만 저장돼요', 'Saved only in a temporary guest account on this phone')}
+              </p>
               <p className="mt-0.5 text-[12px] leading-snug text-[#7A5A12]/90">
-                {tr(
-                  '브라우저 기록·사이트 데이터 삭제, 기기 변경, 시크릿 창을 닫으면 사라져요.',
-                  'Clearing browser history/site data, switching devices, or closing a private window erases it.',
-                )}
+                {tr('브라우저 기록·사이트 데이터를 지우거나 기기를 바꾸면 사라져요.', 'Clearing browser history/site data or switching devices erases it.')}
               </p>
             </div>
           </li>
-          <li className="flex gap-2.5 rounded-2xl bg-[#F2F8F4] px-3 py-1.5" data-testid="guest-save-keep">
-            <ShieldCheck size={16} className="mt-0.5 shrink-0 text-[#0F8A65]" />
-            <div className="min-w-0">
-              <p className="text-[12.5px] font-extrabold text-[#0B6B4F]">{tr('지금 해 두면 안전해요', 'Safe to do now')}</p>
-              <p className="mt-0.5 text-[12px] leading-snug text-[#0B6B4F]/90">
-                {tr(
-                  "① 백업 파일을 한 번 받아 두고, ② 로그인 뒤 ③ 마이 › '백업 파일에서 복원'으로 불러오면 다른 기기에서도 이어져요.",
-                  "① Save a backup file once, ② sign in, then ③ restore from My › 'Restore from backup' to keep it on other devices.",
-                )}
-              </p>
-              {/*
-               * v23.67 ⑤ — '백업 저장 → 로그인 → 복원' 3단계를 **한 줄**로(Claude 3순위).
-               * 같은 카드 안의 흐름 칩 세 개 + 화살표 — 높이 약 18px 만 늘고 시트 높이 계약(88dvh 안,
-               * 내부 스크롤 0)과 스트립·시트의 기존 testid 는 그대로다. 사실과 맞춘다: 복원은 마이 › 고급의
-               * '백업 파일에서 복원'이 하는 일이다.
-               */}
-              {/*
-               * v23.71 ④ — 3단계를 칩 3개 대신 **진행 막대 하나 + 한 줄 상태**로 단순화한다(Claude:
-               * "3단계 문구가 복잡 — 진행 막대 하나로"). 색·테두리 칩이 사라져 시트가 한결 차분해지고,
-               * 첫 칸만 백업 상태에 따라 색이 바뀐다(전=연회색 · 확인 전=노랑 · 완료=초록).
-               */}
-              <div className="mt-0.5" data-testid="guest-sheet-steps-wrap">
-                <span className="flex items-center gap-1" aria-hidden="true" data-testid="guest-sheet-steps-bar">
-                  <span className={`h-1.5 flex-1 rounded-full ${lastBackupAt ? (backupConfirmed ? 'bg-[#2E9E6B]' : 'bg-[#E2B14A]') : 'bg-[#DDE8E1]'}`} />
-                  <span className={`h-1.5 flex-1 rounded-full ${backupConfirmed ? 'bg-brand/70' : 'bg-[#DDE8E1]'}`} />
-                  <span className="h-1.5 flex-1 rounded-full bg-[#DDE8E1]" />
+          <li>
+            <details className="group rounded-2xl bg-[#F7F8FA] px-3 py-1" data-testid="guest-sheet-more">
+              <summary className="flex min-h-[32px] cursor-pointer list-none items-center justify-between gap-1 text-[12px] font-bold text-ink-soft">
+                <span className="inline-flex items-center gap-1">
+                  <Info size={12} /> {tr('자세히 보기 — 저장 위치 · 사라질 때 · 안전하게 남기기', 'More — where it is saved · when it disappears · keeping it safe')}
                 </span>
-                {/* v23.76 ① — 단계마다 칩을 입혀 지금 단계를 색으로 대비시킨다(백업 전/확인 전 = 노랑, 완료 = 초록, 로그인 차례 = 브랜드 채움). */}
-                <p className="mt-1 flex flex-wrap items-center gap-1 text-[12px] font-bold leading-4 text-[#0B6B4F]" data-testid="guest-sheet-steps">
-                  <span
-                    className={`rounded-full px-1.5 py-[1px] ${
-                      backupConfirmed
-                        ? 'bg-[#E8F7EF] text-[#0B6B4F] ring-1 ring-[#BFE3D2]'
-                        : 'bg-[#FFF3D6] text-[#7A5A12] ring-1 ring-[#E8D18D]'
-                    }`}
-                    data-step="1"
-                    data-active={backupConfirmed ? 'false' : 'true'}
-                  >
-                    {lastBackupAt
-                      ? backupConfirmed
-                        ? tr('1 백업 저장 완료', '1 Backup saved')
-                        : tr('1 백업 저장 확인 전', '1 Backup unconfirmed')
-                      : tr('1 백업 저장 전', '1 Save backup')}
-                  </span>
-                  <span aria-hidden="true" className="text-ink-faint">→</span>
-                  <span
-                    className={`rounded-full px-1.5 py-[1px] ${backupConfirmed ? 'bg-brand text-white' : 'text-ink-mute'}`}
-                    data-step="2"
-                    data-active={backupConfirmed ? 'true' : 'false'}
-                  >
-                    {tr('2 로그인 전', '2 Sign-in pending')}
-                  </span>
-                  <span aria-hidden="true" className="text-ink-faint">→</span>
-                  <span className="rounded-full px-1.5 py-[1px] text-ink-mute" data-step="3" data-active="false">
-                    {tr('3 복원 남음', '3 Restore pending')}
-                  </span>
-                </p>
-              </div>
-              {/*
-               * v23.68 ⑥ — 3단계가 '무엇을 하는지'만 있고 '어디까지 해야 남는지'가 없었다(3자 공통:
-               * 게스트→계정 이관 마찰). 사실대로 한 줄: 로그인만으로는 이 기기의 게스트 일정이 옮겨지지 않고,
-               * *복원*까지 해야 새 계정에 들어간다(자동 이관은 여전히 보류 — 직접 누르는 길만 안내).
-               */}
-              {/* v23.73 ③ — 로그인 버튼 위 한 줄(guest-sheet-login-note)이 같은 사실을 말하므로 이 줄은 짧게(시트 높이 예산 유지). */}
-              <p className="mt-0.5 text-[13px] leading-snug text-[#0B6B4F]/85" data-testid="guest-sheet-steps-note">
-                {tr('③ 복원까지 해야 이 계정에 남아요.', 'Only after ③ restore does it live in this account.')}
-              </p>
-              {/*
-               * v23.71 ④ — 백업 파일이 **어디에 어떤 이름으로** 저장되고, 로그인 후 **어디서** 불러오는지
-               * 한 줄로 분명히 안내한다(GPT: "저장 위치·파일명·복원 진입 경로를 명확히"). 실제 파일 이름은
-               * 마이 › 고급의 내보내기가 `moaplan-backup-<날짜>.json` 으로 만든다.
-               * v23.81 ① — 두 줄로 늘어나던 경로를 한 줄 상자로 압축(중복 설명 제거)하고 11px 로 읽기 쉽게.
-               */}
-              <p className="mt-0.5 rounded-lg bg-[#FBFDFC] px-2 py-0.5 text-[12px] leading-[15px] text-[#0B6B4F]/90 ring-1 ring-[#D7EBE0]" data-testid="guest-sheet-backup-path">
-                <span className="block">
-                  {tr('① 백업 저장 → 다운로드 › moaplan-backup-날짜.json', '① Save backup → Downloads › moaplan-backup-date.json')}
-                </span>
-                <span className="block">
-                  {tr("② 로그인 → ③ 마이 › '백업 파일에서 복원'", "② Sign in → ③ My › 'Restore from backup file'")}
-                </span>
-              </p>
-              <p className="mt-0.5 text-[12px] font-semibold leading-snug text-[#0B6B4F]" data-testid="guest-sheet-last-backup">
-                {lastBackupAt
-                  ? tr(
-                      `마지막 백업 ${formatBackupDay(lastBackupAt)} (${backupAgeLabel(lastBackupAt)})`,
-                      `Last backup ${formatBackupDay(lastBackupAt)} (${backupAgeLabel(lastBackupAt)})`,
-                    )
-                  : tr('아직 백업 파일을 받은 적이 없어요', 'No backup file saved yet')}
-              </p>
-              {/*
-                * v23.64 ⑤ — 같은 안내를 세 번 반복하면 '진전'이 없다. 받은 **횟수**를 사실로 적고,
-                * 세 번째부터는 파일을 더 받는 대신 **계정으로 옮겨 두기**를 한 번 권인다
-                * (자동 이관은 여전히 보류 — 직접 누르는 길만 안내한다).
-                */}
-              {backupCount > 0 && (
-                <p className="text-[12px] font-semibold leading-snug text-[#0B6B4F]" data-testid="guest-sheet-backup-count">
-                  {backupCount >= BACKUP_RECOMMEND_AT
-                    ? tr(
-                        `이 기기에서 백업 ${backupCount}번째 — 이제는 파일보다 계정으로 옮겨 두면 기기를 바꿔도 그대로 이어져요.`,
-                        `Backup ${backupCount} on this device — at this point, moving to an account keeps it across devices.`,
-                      )
-                    : tr(`이 기기에서 백업 ${backupCount}번째예요.`, `Backup ${backupCount} on this device.`) }
-                </p>
-              )}
-              {/*
-               * v23.62 ⑤ — 받기만 하고 끝나지 않게 **확인** 한 단계를 둔다(GPT: "백업 알림만 있고 확인이 없다").
-               * 파일은 휴대폰 '다운로드' 폴더에 떨어지는데 그 사실을 모르면 잃어버리고도 백업했다고 믿는다.
-               * '저장했어요'를 누르면 기기에 확인 시각이 남아, 다음에 열 때는 확인된 상태로 보인다(강제 없음).
-               */}
-              {lastBackupAt &&
-                (backupConfirmed ? (
-                  <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5" data-testid="guest-sheet-backup-confirmed">
-                    <p className="flex items-center gap-1 text-[12px] font-bold text-[#0B6B4F]">
-                      <CheckCircle2 size={12} />
-                      {tr(
-                        `파일 저장 확인됨 · ${formatBackupDay(effectiveConfirmedAt ?? lastBackupAt)}`,
-                        `File confirmed · ${formatBackupDay(effectiveConfirmedAt ?? lastBackupAt)}`,
-                      )}
-                    </p>
+                <ChevronDown size={12} className="shrink-0 transition-transform group-open:rotate-180" aria-hidden="true" />
+              </summary>
+              <div className="space-y-1.5 pb-1.5">
+                <div data-testid="guest-save-where">
+                  <p className="text-[12.5px] font-extrabold text-ink">{tr('어디에 저장되나요', 'Where it is saved')}</p>
+                  <p className="mt-0.5 text-[12px] leading-snug text-ink-soft">
                     {/*
-                     * v23.63 ② — '확인됨'은 **내가 받았다고 누른 사실**이지 파일이 있다는 증거가 아니다
-                     * (Claude·GPT: "실제 파일 존재를 검증하지 않는다"). 다운로드를 못 찾은 사람이
-                     * 바로 다시 받을 수 있게, 확인 뒤에도 한 번 더 저장하는 길을 같은 자리에 둔다.
-                     */}
-                    <button
-                      type="button"
-                      onClick={goBackup}
-                      className="min-h-[26px] rounded-full px-1.5 text-[12px] font-bold text-[#0B6B4F] underline decoration-[#BFE3D2] underline-offset-2 active:bg-[#E8F4EE]"
-                      data-testid="guest-sheet-backup-again"
-                    >
-                      {tr('파일이 없으면 다시 저장', 'No file? Save again')}
-                    </button>
-                  </div>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={confirmBackup}
-                    className="mt-1.5 inline-flex min-h-[32px] items-center gap-1 rounded-full bg-white px-2.5 text-[12px] font-bold text-[#0B6B4F] ring-1 ring-[#BFE3D2] active:bg-[#F2F8F4]"
-                    data-testid="guest-sheet-backup-confirm"
-                  >
-                    <CheckCircle2 size={12} />
-                    {tr("휴대폰 '다운로드' 폴더에 저장했어요", "I saved it to 'Downloads'")}
-                  </button>
-                ))}
-            </div>
+                      * v23.52 ② — 사실과 맞춘다. 실서버에서 게스트는 '익명 게스트 계정'을 갖고 그 계정에 저장된다
+                      * (계정에 안 올라갔다고 적으면, 아래 카카오 로그인 고지와 앞뒤가 맞지 않는다).
+                      * 사용자에게 중요한 사실은 **그 계정이 이 기기에서만 열린다**는 것이다.
+                      */}
+                    {tr(
+                      '이 기기에서만 열리는 임시 게스트 계정에 저장돼요 · 로그인 계정과는 별개예요.',
+                      'Saved in a temporary guest account only this device can open — separate from a signed-in account.',
+                    )}
+                  </p>
+                </div>
+                <div data-testid="guest-save-risk">
+                  <p className="text-[12.5px] font-extrabold text-[#7A5A12]">{tr('이럴 때 사라져요', 'When it can disappear')}</p>
+                  <p className="mt-0.5 text-[12px] leading-snug text-[#7A5A12]/90">
+                    {tr(
+                      '브라우저 기록·사이트 데이터 삭제, 기기 변경, 시크릿 창을 닫으면 사라져요.',
+                      'Clearing browser history/site data, switching devices, or closing a private window erases it.',
+                    )}
+                  </p>
+                </div>
+                <div data-testid="guest-save-keep">
+                  <p className="text-[12.5px] font-extrabold text-[#0B6B4F]">{tr('지금 해 두면 안전해요', 'Safe to do now')}</p>
+                  <p className="mt-0.5 text-[12px] leading-snug text-[#0B6B4F]/90">
+                    {tr(
+                      "① 백업 파일을 한 번 받아 두고, ② 로그인 뒤 ③ 마이 › '백업 파일에서 복원'으로 불러오면 다른 기기에서도 이어져요.",
+                      "① Save a backup file once, ② sign in, then ③ restore from My › 'Restore from backup' to keep it on other devices.",
+                    )}
+                  </p>
+                </div>
+              </div>
+            </details>
           </li>
         </ul>
+
+        {/* 지금 해 두면 안전해요 — 슬림 카드: 진행 막대 · 단계 칩 · 경로 · 마지막 백업 · 확인 */}
+        <div className="mt-1.5 rounded-2xl bg-[#F2F8F4] px-3 py-2" data-testid="guest-sheet-safe-card">
+          {/*
+           * v23.67 ⑤ — '백업 저장 → 로그인 → 복원' 3단계를 **한 줄**로(Claude 3순위).
+           * v23.71 ④ — 3단계를 칩 3개 대신 **진행 막대 하나 + 한 줄 상태**로 단순화한다(Claude:
+           * "3단계 문구가 복잡 — 진행 막대 하나로"). 첫 칸만 백업 상태에 따라 색이 바뀐다(전=연회색 · 확인 전=노랑 · 완료=초록).
+           */}
+          <div data-testid="guest-sheet-steps-wrap">
+            <span className="flex items-center gap-1" aria-hidden="true" data-testid="guest-sheet-steps-bar">
+              <span className={`h-1.5 flex-1 rounded-full ${lastBackupAt ? (backupConfirmed ? 'bg-[#2E9E6B]' : 'bg-[#E2B14A]') : 'bg-[#DDE8E1]'}`} />
+              <span className={`h-1.5 flex-1 rounded-full ${backupConfirmed ? 'bg-brand/70' : 'bg-[#DDE8E1]'}`} />
+              <span className="h-1.5 flex-1 rounded-full bg-[#DDE8E1]" />
+            </span>
+            {/* v23.76 ① — 단계마다 칩을 입혀 지금 단계를 색으로 대비시킨다(백업 전/확인 전 = 노랑, 완료 = 초록, 로그인 차례 = 브랜드 채움). */}
+            <p className="mt-1 flex flex-wrap items-center gap-1 text-[12px] font-bold leading-4 text-[#0B6B4F]" data-testid="guest-sheet-steps">
+              <span
+                className={`rounded-full px-1.5 py-[1px] ${
+                  backupConfirmed
+                    ? 'bg-[#E8F7EF] text-[#0B6B4F] ring-1 ring-[#BFE3D2]'
+                    : 'bg-[#FFF3D6] text-[#7A5A12] ring-1 ring-[#E8D18D]'
+                }`}
+                data-step="1"
+                data-active={backupConfirmed ? 'false' : 'true'}
+              >
+                {lastBackupAt
+                  ? backupConfirmed
+                    ? tr('1 백업 저장 완료', '1 Backup saved')
+                    : tr('1 백업 저장 확인 전', '1 Backup unconfirmed')
+                  : tr('1 백업 저장 전', '1 Save backup')}
+              </span>
+              <span aria-hidden="true" className="text-ink-faint">→</span>
+              <span
+                className={`rounded-full px-1.5 py-[1px] ${backupConfirmed ? 'bg-brand text-white' : 'text-ink-mute'}`}
+                data-step="2"
+                data-active={backupConfirmed ? 'true' : 'false'}
+              >
+                {tr('2 로그인 전', '2 Sign-in pending')}
+              </span>
+              <span aria-hidden="true" className="text-ink-faint">→</span>
+              <span className="rounded-full px-1.5 py-[1px] text-ink-mute" data-step="3" data-active="false">
+                {tr('3 복원 남음', '3 Restore pending')}
+              </span>
+            </p>
+          </div>
+          {/*
+           * v23.68 ⑥ — 로그인만으로는 이 기기의 게스트 일정이 옮겨지지 않고, *복원*까지 해야 새 계정에 들어간다
+           * (자동 이관은 여전히 보류 — 직접 누르는 길만 안내). v23.73 ③ — 로그인 버튼 위 한 줄이 같은 사실을 말하므로 짧게.
+           */}
+          <p className="mt-0.5 text-[13px] leading-snug text-[#0B6B4F]/85" data-testid="guest-sheet-steps-note">
+            {tr('③ 복원까지 해야 이 계정에 남아요.', 'Only after ③ restore does it live in this account.')}
+          </p>
+          {/*
+           * v23.71 ④ — 백업 파일이 **어디에 어떤 이름으로** 저장되고, 로그인 후 **어디서** 불러오는지
+           * 한 줄로 분명히 안내한다(GPT: "저장 위치·파일명·복원 진입 경로를 명확히"). 실제 파일 이름은
+           * 마이 › 고급의 내보내기가 `moaplan-backup-<날짜>.json` 으로 만든다.
+           * v23.81 ① — 두 줄로 늘어나던 경로를 한 줄 상자로 압축(중복 설명 제거)하고 12px 로 읽기 쉽게.
+           */}
+          <p className="mt-0.5 rounded-lg bg-[#FBFDFC] px-2 py-0.5 text-[12px] leading-[15px] text-[#0B6B4F]/90 ring-1 ring-[#D7EBE0]" data-testid="guest-sheet-backup-path">
+            <span className="block">
+              {tr('① 백업 저장 → 다운로드 › moaplan-backup-날짜.json', '① Save backup → Downloads › moaplan-backup-date.json')}
+            </span>
+            <span className="block">
+              {tr("② 로그인 → ③ 마이 › '백업 파일에서 복원'", "② Sign in → ③ My › 'Restore from backup file'")}
+            </span>
+          </p>
+          <p className="mt-0.5 text-[12px] font-semibold leading-snug text-[#0B6B4F]" data-testid="guest-sheet-last-backup">
+            {lastBackupAt
+              ? tr(
+                  `마지막 백업 ${formatBackupDay(lastBackupAt)} (${backupAgeLabel(lastBackupAt)})`,
+                  `Last backup ${formatBackupDay(lastBackupAt)} (${backupAgeLabel(lastBackupAt)})`,
+                )
+              : tr('아직 백업 파일을 받은 적이 없어요', 'No backup file saved yet')}
+          </p>
+          {/*
+            * v23.64 ⑤ — 같은 안내를 세 번 반복하면 '진전'이 없다. 받은 **횟수**를 사실로 적고,
+            * 세 번째부터는 파일을 더 받는 대신 **계정으로 옮겨 두기**를 한 번 권인다
+            * (자동 이관은 여전히 보류 — 직접 누르는 길만 안내한다).
+            */}
+          {backupCount > 0 && (
+            <p className="text-[12px] font-semibold leading-snug text-[#0B6B4F]" data-testid="guest-sheet-backup-count">
+              {backupCount >= BACKUP_RECOMMEND_AT
+                ? tr(
+                    `이 기기에서 백업 ${backupCount}번째 — 이제는 파일보다 계정으로 옮겨 두면 기기를 바꿔도 그대로 이어져요.`,
+                    `Backup ${backupCount} on this device — at this point, moving to an account keeps it across devices.`,
+                  )
+                : tr(`이 기기에서 백업 ${backupCount}번째예요.`, `Backup ${backupCount} on this device.`)}
+            </p>
+          )}
+          {/*
+           * v23.62 ⑤ — 받기만 하고 끝나지 않게 **확인** 한 단계를 둔다(GPT: "백업 알림만 있고 확인이 없다").
+           * 파일은 휴대폰 '다운로드' 폴더에 떨어지는데 그 사실을 모르면 잃어버리고도 백업했다고 믿는다.
+           * '저장했어요'를 누르면 기기에 확인 시각이 남아, 다음에 열 때는 확인된 상태로 보인다(강제 없음).
+           */}
+          {lastBackupAt &&
+            (backupConfirmed ? (
+              <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5" data-testid="guest-sheet-backup-confirmed">
+                <p className="flex items-center gap-1 text-[12px] font-bold text-[#0B6B4F]">
+                  <CheckCircle2 size={12} />
+                  {tr(
+                    `파일 저장 확인됨 · ${formatBackupDay(effectiveConfirmedAt ?? lastBackupAt)}`,
+                    `File confirmed · ${formatBackupDay(effectiveConfirmedAt ?? lastBackupAt)}`,
+                  )}
+                </p>
+                {/*
+                 * v23.63 ② — '확인됨'은 **내가 받았다고 누른 사실**이지 파일이 있다는 증거가 아니다
+                 * (Claude·GPT: "실제 파일 존재를 검증하지 않는다"). 다운로드를 못 찾은 사람이
+                 * 바로 다시 받을 수 있게, 확인 뒤에도 한 번 더 저장하는 길을 같은 자리에 둔다.
+                 */}
+                <button
+                  type="button"
+                  onClick={goBackup}
+                  className="min-h-[26px] rounded-full px-1.5 text-[12px] font-bold text-[#0B6B4F] underline decoration-[#BFE3D2] underline-offset-2 active:bg-[#E8F4EE]"
+                  data-testid="guest-sheet-backup-again"
+                >
+                  {tr('파일이 없으면 다시 저장', 'No file? Save again')}
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={confirmBackup}
+                className="mt-1.5 inline-flex min-h-[32px] items-center gap-1 rounded-full bg-white px-2.5 text-[12px] font-bold text-[#0B6B4F] ring-1 ring-[#BFE3D2] active:bg-[#F2F8F4]"
+                data-testid="guest-sheet-backup-confirm"
+              >
+                <CheckCircle2 size={12} />
+                {tr("휴대폰 '다운로드' 폴더에 저장했어요", "I saved it to 'Downloads'")}
+              </button>
+            ))}
+        </div>
 
         <div className="mt-1.5 space-y-1">
           {/*

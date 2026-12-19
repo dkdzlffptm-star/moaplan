@@ -28,20 +28,20 @@ const BADGE_DETAIL: Record<BadgeKey, { ko: string; en: string }> = {
    * 앞세워** 시작하게 한다 — 첫 낱말이 곧 출처 이름이다.
    */
   source: {
-    ko: 'OpenStreetMap(오픈스트리트맵) · 핀·동선을 이 지도 위에 그려요. 영업시간·평점 같은 실시간 정보는 담기지 않아요.',
-    en: 'OpenStreetMap · pins and routes are drawn on this map. Live details such as hours and ratings are not included.',
+    ko: 'OpenStreetMap(오픈스트리트맵) · 핀·동선을 이 지도 위에 그려요. 영업시간·평점은 담기지 않아요.',
+    en: 'OpenStreetMap · pins and routes are drawn on this map. Hours and ratings are not included.',
   },
   eta: {
-    ko: '이동 시간은 직선거리와 도보 시속 4km로 어림한 값이에요 — 실제 경로·교통 사정에 따라 달라져요.',
-    en: 'Walk times are estimated from straight-line distance at 4 km/h — real routes and traffic can differ.',
+    ko: '직선거리와 도보 시속 4km로 어림한 값이에요 — 실제 경로와 다를 수 있어요.',
+    en: 'Straight-line distance at 4 km/h walking — real routes may differ.',
   },
   place: {
-    ko: '장소는 이름·주소·좌표로 저장해요 — 핀을 누르면 방문 순서·카테고리·직선거리를 보여 주고, 영업시간·평점·사진은 담기지 않아요.',
-    en: 'Places are saved by name, address and coordinates — tapping a pin shows the visit order, category and straight-line distance; hours, ratings and photos are not included.',
+    ko: '이름·주소·좌표로 저장해요 — 핀을 누르면 방문 순서·카테고리·직선거리를 보여 주고, 영업시간·평점·사진은 담기지 않아요.',
+    en: 'Saved by name, address and coordinates — a pin shows order, category and straight-line distance; hours, ratings and photos are not included.',
   },
   transit: {
-    ko: '이 앱은 대중교통 경로를 계산하지 않아요 — 구간을 누르면 카카오맵·네이버지도·구글맵에서 대중교통 길안내가 열려요.',
-    en: 'This app does not compute transit routes — tap a leg to open transit directions in Kakao Map, Naver Map or Google Maps.',
+    ko: '대중교통 경로는 계산하지 않아요 — 구간을 누르면 카카오맵·네이버지도·구글맵에서 대중교통 길안내가 열려요.',
+    en: 'Transit routes are not computed — tap a leg to open directions in Kakao Map, Naver Map or Google Maps.',
   },
 };
 
@@ -111,13 +111,13 @@ export function RouteMap({
   const sourceDetail = useMemo(() => {
     if (activeMap === 'google')
       return {
-        ko: 'Google Maps(구글맵) · 핀·동선을 이 지도 위에 그려요. 영업시간·평점 같은 실시간 정보는 담기지 않아요.',
-        en: 'Google Maps · pins and routes are drawn on this map. Live details such as hours and ratings are not included.',
+        ko: 'Google Maps(구글맵) · 핀·동선을 이 지도 위에 그려요. 영업시간·평점은 담기지 않아요.',
+        en: 'Google Maps · pins and routes are drawn on this map. Hours and ratings are not included.',
       };
     if (activeMap === 'kakao')
       return {
-        ko: 'Kakao Map(카카오맵) · 핀·동선을 이 지도 위에 그려요. 영업시간·평점 같은 실시간 정보는 담기지 않아요.',
-        en: 'Kakao Map · pins and routes are drawn on this map. Live details such as hours and ratings are not included.',
+        ko: 'Kakao Map(카카오맵) · 핀·동선을 이 지도 위에 그려요. 영업시간·평점은 담기지 않아요.',
+        en: 'Kakao Map · pins and routes are drawn on this map. Hours and ratings are not included.',
       };
     return BADGE_DETAIL.source;
   }, [activeMap]);

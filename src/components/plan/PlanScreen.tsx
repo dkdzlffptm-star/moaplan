@@ -1286,7 +1286,8 @@ export function PlanScreen({
         address: getLang() === 'en' ? landmark.addressEn : landmark.address,
       });
       await load();
-      toast.show(tr(`'${title}'을(를) Day ${day}에 담았어요.`, `Added '${title}' to Day ${day}.`), 'success');
+      /* v23.86 ② — 결과를 먼저 말하는 토스트('Day N에 추가했어요 · 장소') + 3초 유지로 더 분명히. */
+      toast.show(tr(`Day ${day}에 추가했어요 · ${title}`, `Added to Day ${day} · ${title}`), 'success', { duration: 3000 });
     } catch (error) {
       toast.show(error instanceof Error ? error.message : tr('장소를 담지 못했어요.', "Couldn't add the place."), 'error');
     } finally {
@@ -1527,7 +1528,7 @@ export function PlanScreen({
       polls: (plan.polls ?? []).map((row) => (row.id === pollId ? { ...row, closed: true } : row)),
     });
     await load();
-    toast.show(`'${chosen.name}'을(를) Day ${targetDay} ${pick.time} 일정에 확정했어요.`, 'success');
+    toast.show(`Day ${targetDay} ${pick.time} 일정에 확정했어요 · ${chosen.name}`, 'success');
   };
 
   const likeItem = async (item: PlanItem) => {

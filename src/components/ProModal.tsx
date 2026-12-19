@@ -104,8 +104,8 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
              * 두 축('링크 하나로'·'일행과 함께')과 2~3줄 계약(v2346 ②)은 유지.
              */}
             {tr(
-              '링크 하나로 일행과 함께 짜는 일정이에요 — 팀 패스는 한도 없이 리포트 CSV·PDF·오프라인 팩까지 열어요.',
-              'One link, one shared plan for your crew — Team Pass unlocks reports (CSV·PDF) and the offline pack with no limits.',
+              '링크 하나로 일행과 함께 짜는 일정 — 팀 패스는 한도 없이 리포트 CSV·PDF·오프라인 팩까지 열어요.',
+              'One link, one shared plan for your crew — Team Pass unlocks reports (CSV·PDF) and the offline pack, no limits.',
             )}
           </p>
         </div>
@@ -146,8 +146,8 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
           </p>
           <p className="mt-1 text-[12px] leading-relaxed text-ink-soft">
             {tr(
-              '결제 없이 체험 중이에요. AI 코스·영수증 스캔 무제한, 정산 리포트(CSV·PDF), 오프라인 팩을 쓸 수 있어요.',
-              'No payment is being taken. Unlimited AI courses and receipt scans, settlement reports (CSV/PDF) and the offline pack are unlocked.',
+              '결제 없이 체험 중 — AI 코스·영수증 스캔 무제한, 정산 리포트(CSV·PDF), 오프라인 팩을 쓸 수 있어요.',
+              'No payment taken — unlimited AI courses and receipt scans, settlement reports (CSV/PDF) and the offline pack are unlocked.',
             )}
           </p>
           <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[12px] font-semibold text-ink-soft">
@@ -318,14 +318,14 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
               </li>
               <li
                 className="flex h-7 items-center justify-between gap-1 rounded-md bg-white px-1.5 ring-1 ring-[#EAF0F7]"
-                title={tr('정산 리포트 — 무료는 미리보기까지, 팀 패스는 CSV·PDF·복사', 'Settlement report — preview for free, CSV·PDF·copy with a pass')}
+                title={tr('무료는 미리보기까지 · 팀 패스는 CSV·PDF·복사', 'Preview for free · CSV·PDF·copy with a pass')}
               >
                 <span className="truncate font-semibold text-ink-soft">{tr('정산 리포트', 'Report')}</span>
                 <span className="shrink-0 font-extrabold text-brand-700">{tr('CSV·PDF', 'CSV·PDF')}</span>
               </li>
               <li
                 className="flex h-7 items-center justify-between gap-1 rounded-md bg-white px-1.5 ring-1 ring-[#EAF0F7]"
-                title={tr('오프라인 팩 — 무료는 미리보기까지, 팀 패스는 저장·열람', 'Offline pack — preview for free, save·view with a pass')}
+                title={tr('무료는 미리보기까지 · 팀 패스는 저장·열람', 'Preview for free · save·view with a pass')}
               >
                 <span className="truncate font-semibold text-ink-soft">{tr('오프라인팩', 'Offline')}</span>
                 <span className="shrink-0 font-extrabold text-brand-700">{tr('저장·열람', 'Save·view')}</span>
@@ -350,7 +350,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
                 onClick={() => setSampleOpen('report')}
                 className="relative inline-flex h-[28px] shrink-0 items-center gap-0.5 rounded-full bg-[#F1F7FF] px-2 text-[12px] font-bold leading-none text-brand-700 ring-1 ring-[#B9D2FF] after:absolute after:-inset-y-2 after:inset-x-0 after:content-[''] active:bg-brand-50 dark:bg-white/10 dark:text-brand-200 dark:ring-white/20"
                 data-testid="pro-sample-report"
-                aria-label={tr('정산 리포트 CSV·PDF·복사 무료 미리보기 (예시 데이터 견본) 열기', 'Open a free preview of the settlement report with sample data')}
+                aria-label={tr('정산 리포트 CSV·PDF·복사 무료 미리보기 견본 열기', 'Open a free preview sample of the settlement report')}
               >
                 {tr('정산 리포트', 'Report')} <span aria-hidden="true">↗</span>
               </button>
@@ -359,7 +359,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
                 onClick={() => setSampleOpen('offline')}
                 className="relative inline-flex h-[28px] shrink-0 items-center gap-0.5 rounded-full bg-[#F1F7FF] px-2 text-[12px] font-bold leading-none text-brand-700 ring-1 ring-[#B9D2FF] after:absolute after:-inset-y-2 after:inset-x-0 after:content-[''] active:bg-brand-50 dark:bg-white/10 dark:text-brand-200 dark:ring-white/20"
                 data-testid="pro-sample-offline"
-                aria-label={tr('오프라인 팩 저장·열람 무료 미리보기 (예시 데이터 견본) 열기', 'Open a free preview of the offline pack with sample data')}
+                aria-label={tr('오프라인 팩 저장·열람 무료 미리보기 견본 열기', 'Open a free preview sample of the offline pack')}
               >
                 {tr('오프라인 팩', 'Offline pack')} <span aria-hidden="true">↗</span>
               </button>
@@ -380,12 +380,12 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
         </summary>
         <div className="mt-1.5 space-y-0.5 text-[12px] leading-relaxed text-ink-soft">
           <p>· {tr('팀 패스는 일정 1건에 3,900원, 30일이며 자동 갱신되지 않아요.', 'Team Pass is ₩3,900 for one plan for 30 days, and never auto-renews.')}</p>
-          <p>· {tr('베타에서는 지금 쓰는 기기 1대에서만 켜져요. 정식 출시 후 결제가 붙으면 총무 1명 결제로 그 일정의 일행 최대 10명이 함께 써요.', 'In the beta it turns on for this one device. Once billing ships, one treasurer pays and up to 10 people on the plan share it.')}</p>
+          <p>· {tr('베타에서는 이 기기 1대에서만 켜져요. 출시 후에는 총무 1명 결제로 일행 최대 10명이 함께 써요.', 'In the beta it turns on for this one device. After launch, one treasurer pays and up to 10 people share it.')}</p>
           <p>· {tr('표시 가격은 정식 출시 예정가이며 VAT가 포함된 금액이에요.', 'Prices are the planned launch prices with VAT included.')}</p>
-          <p>· {tr('정식 출시 후 안드로이드는 Google Play에서 결제·해지·환불이 처리되고, 청약철회는 결제 후 7일 이내에 요청할 수 있어요.', 'At launch, Android payments, cancellations and refunds run through Google Play; you can withdraw within 7 days of purchase.')}</p>
-          <p>· {tr('아이폰(사파리 홈 화면 앱)은 스토어 결제가 붙기 전까지 베타 체험으로만 켜져요.', 'On iPhone (Safari home-screen app) the pass stays in beta trial mode until store billing is added.')}</p>
-          <p>· {tr('패스가 끝나도 이미 저장한 오프라인 팩은 계속 열려요. 새로 저장·내보내기만 패스가 필요해요.', 'Saved offline packs keep opening after the pass ends; only new saves and exports need a pass.')}</p>
-          <p>· {tr('패스는 계정에도 저장돼, 기기를 바꾸거나 앱을 다시 설치해도 \'패스 복원\'으로 되살릴 수 있어요.', 'The pass is saved on your account, so “Restore pass” brings it back on a new device.')}</p>
+          <p>· {tr('출시 후 안드로이드는 Google Play에서 결제·해지·환불이 처리되고, 청약철회는 결제 후 7일 이내에 요청할 수 있어요.', 'After launch, Android payments, cancellations and refunds run through Google Play; you can withdraw within 7 days of purchase.')}</p>
+          <p>· {tr('아이폰(사파리 홈 화면 앱)은 스토어 결제 전까지 베타 체험으로만 켜져요.', 'On iPhone (Safari home-screen app) the pass stays in beta trial until store billing is added.')}</p>
+          <p>· {tr('패스가 끝나도 저장한 오프라인 팩은 계속 열려요. 새 저장·내보내기만 패스가 필요해요.', 'Saved offline packs keep opening after the pass ends; only new saves and exports need a pass.')}</p>
+          <p>· {tr('패스는 계정에도 저장돼 기기를 바꾸거나 앱을 다시 설치해도 \'패스 복원\'으로 되살릴 수 있어요.', 'The pass is saved on your account, so “Restore pass” brings it back on a new device.')}</p>
         </div>
       </details>
 

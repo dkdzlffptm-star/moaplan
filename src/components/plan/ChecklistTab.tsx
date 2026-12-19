@@ -7,6 +7,8 @@ import { useTranslate } from '../../lib/i18n';
 import { addDays, dayCount, formatShort } from '../../lib/date';
 import { forecastForDate, type ForecastInfo } from '../../lib/weather';
 import { packingCount, recommendPacking, type PackingGroup, type PackingItemDef } from '../../lib/packing';
+import { isOverseasPlan } from '../../lib/timezone';
+import { currencyForDestination } from '../../lib/planCurrency';
 import type { ChecklistEntry, Member, Plan } from '../../types';
 
 /** 준비물 추천 묶음 — 한 번에 담아 타이핑을 줄인다. 담을 때 중복은 건너뛴다. */
@@ -19,7 +21,7 @@ const CHECKLIST_PACKS: { id: string; emoji: string; ko: string; en: string; item
     items: [
       ['여권', 'Passport'],
       ['항공권·탑승권', 'Ticket'],
-      ['유심·eSIM', 'SIM / eSIM'],
+      ['유심·eSIM·로밍', 'SIM / eSIM / roaming'],
       ['충전기·보조배터리', 'Charger / power bank'],
       ['돼지코 어댑터', 'Plug adapter'],
       ['상비약', 'Medicines'],
@@ -68,6 +70,9 @@ export function ChecklistTab({
   const tr = useTranslate();
   /** 여행 모드 — 준비물 예시·추천 묶음·예보 문구를 여행/일상으로 나눈다(v23.25). */
   const travel = Boolean(plan.travel_mode);
+  /** v23.86 ② — travel_mode 가 없어도 해외 목적지 일정이면 해외여행 기본팩을 붙인다(공유·가져오기 일정 포함).
+   *  다만 국내 목적지(제주 등 KRW)에 여행 모드만 켜진 일정에는 해외팩(여권·어댑터)을 띄우지 않는다(교차검증 반영). */
+  const overseasTrip = isOverseasPlan(plan) || (travel && (!plan.destination?.trim() || currencyForDestination(plan.destination) !== 'KRW'));
   const [text, setText] = useState('');
   const [assignee, setAssignee] = useState('공통');
   const [members, setMembers] = useState<Member[]>([]);
@@ -80,11 +85,12 @@ export function ChecklistTab({
    */
   const tripDays = dayCount(plan.start_date, plan.end_date);
   const packs = CHECKLIST_PACKS.filter((pack) => {
-    if (pack.id === 'overseas') return travel;
+    if (pack.id === 'overseas') return overseasTrip;
     if (pack.id === 'stay') return tripDays > 1;
     // 당일치기팩은 1일 일정에서만 — 여러 날 여행에는 1박 묶음이 맞다.
     return tripDays <= 1;
   });
+  const overseasPack = packs.find((pack) => pack.id === 'overseas') ?? null;
   const list = plan.checklist ?? [];
   const done = list.filter((c) => c.done).length;
   const percent = list.length === 0 ? 0 : Math.round((done / list.length) * 100);
@@ -327,7 +333,7 @@ export function ChecklistTab({
         </select>
         <input
           className="input flex-1"
-          placeholder={travel ? tr('예) 여권, 상비약', 'e.g. Passport, medicines') : tr('예) 우산, 보조배터리', 'e.g. Umbrella, power bank')}
+          placeholder={overseasTrip ? tr('예) 여권, 상비약', 'e.g. Passport, medicines') : tr('예) 우산, 보조배터리', 'e.g. Umbrella, power bank')}
           value={text}
           maxLength={60}
           onChange={(e) => setText(e.target.value)}
@@ -358,10 +364,22 @@ export function ChecklistTab({
               {tr('챙길 것이 고민이면 아래 추천 묶음에서 골라 보세요', 'Tap a pack below to start your list')}
             </p>
             <p className="mt-0.5 text-[11.5px] leading-relaxed text-ink-mute">
-              {travel
+              {overseasTrip
                 ? tr('여권·상비약처럼 빠뜨리기 쉬운 것부터 담아 드려요.', 'We add the easy-to-forget things first.')
                 : tr('우산·보조배터리처럼 빠뜨리기 쉬운 것부터 담아 드려요.', 'We add the easy-to-forget things first.')}
             </p>
+            {/* v23.86 ② — 해외여행이면 기본 템플릿(여권·유심·어댑터 등)을 빈 화면에서 1탭으로 붙인다. */}
+            {overseasPack && (
+              <button
+                type="button"
+                onClick={() => void addPack(overseasPack)}
+                disabled={saving}
+                className="mt-2 inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl border border-[#DCE9FF] bg-[#F4F9FF] px-3 text-[12px] font-bold text-[#1B6BE8] active:bg-[#E9F2FF] disabled:opacity-50"
+                data-testid="checklist-empty-overseas-pack"
+              >
+                {overseasPack.emoji} {tr(`해외여행 기본팩 ${overseasPack.items.length}개 한 번에 담기`, `Add all ${overseasPack.items.length} overseas basics`)}
+              </button>
+            )}
           </div>
         )}
         {list.map((item) => (
