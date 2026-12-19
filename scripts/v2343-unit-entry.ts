@@ -101,11 +101,11 @@ check('⑤ 페이월 CTA 한 뜻 — 지금은 무료, 3,900원은 정식 출시
   ok(pro.includes("tr('베타 30일 무료 체험'") || pro.includes("tr('베타 기간 무료로 써 보기'") || pro.includes("tr('베타 무료 체험 30일 켜기'"), 'CTA 라벨이 베타 30일 무료 체험으로 바뀌지 않았다');
   ok(!pro.includes("tr('팀 패스 30일 켜기'"), '옛 CTA 라벨이 남았다');
   const head = pro.split('headline ??')[1]?.slice(0, 700) ?? '';
-  ok(/무료/.test(head), '헤드라인에 무료 표기 없음');
+  ok(/팀\s*패스/.test(head), '헤드라인에 팀 패스 표기 없음(v23.82 ④ 무료 반복 제거)');
   ok(!/3,900원으로/.test(head), '헤드라인이 아직 3,900원으로 시작한다');
   const option = pro.split("id: 'team'")[1]?.slice(0, 900) ?? '';
   ok(/price: \{ ko: '무료'/.test(option), `카드 가격이 무료가 아니다: ${option.slice(0, 160)}`);
-  ok(/정식 출시 후 유료/.test(pro), '카드에 출시 후 유료 표기 없음');
+  ok(/지금은 전부 무료 · 정식 출시 후 팀 패스 3,900원/.test(pro) && !/정식 출시 후 유료/.test(pro), '기준 줄에 출시 후 가격 표기 · 옵션 부제는 없어야 한다(v23.82 ④)');
   const koMoney = (pro.replace(/\/\*[\s\S]*?\*\//g, '').match(/3,900원/g) ?? []).length;
   ok(koMoney <= 2, `한국어 화면에 3,900원 표기가 너무 많다(${koMoney}회)`);
   ok(/data-testid="pro-beta-note"/.test(pro), 'CTA 위 고지 없음');

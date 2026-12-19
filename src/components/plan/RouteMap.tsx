@@ -325,7 +325,7 @@ export function RouteMap({
           >
             {trText('Day {n} 동선 지도', 'Day {n} route map', { n: day })}
           </span>
-          <span className="shrink-0 rounded-full bg-brand-50 px-2 py-0.5 text-[10.5px] font-bold text-brand">
+          <span className="shrink-0 rounded-full bg-brand-50 px-2 py-0.5 text-[12px] font-bold text-brand">
             {located.length < 2
               ? trText(`지도에 ${located.length}곳`, located.length === 1 ? '1 on map' : `${located.length} on map`)
               : `${trText('총', 'Total')} ${totalKm < 1 ? `${Math.round(totalKm * 1000)}m` : `${totalKm.toFixed(1)}km`}`}
@@ -336,7 +336,7 @@ export function RouteMap({
             <button
               type="button"
               onClick={onAddPlace}
-              className="inline-flex h-8 shrink-0 items-center gap-1 whitespace-nowrap rounded-btn bg-brand px-2.5 text-[11px] font-bold leading-none text-white active:bg-brand-600"
+              className="inline-flex h-8 shrink-0 items-center gap-1 whitespace-nowrap rounded-btn bg-brand px-2.5 text-[12px] font-bold leading-none text-white active:bg-brand-600"
               data-testid="map-add-place"
               aria-label={trText('지도에서 장소 고르기', 'Pick a place on the map')}
             >
@@ -388,14 +388,14 @@ export function RouteMap({
                 <button
                   type="button"
                   onClick={toggleImmersive}
-                  className="inline-flex min-h-[26px] items-center rounded-full bg-white px-2 text-[9.5px] font-bold text-brand-700 shadow-sm ring-1 ring-[#DCE9FF] dark:bg-white/10 dark:text-brand-200 dark:ring-white/20"
+                  className="inline-flex min-h-[28px] items-center rounded-full bg-white px-2 text-[12px] font-bold text-brand-700 shadow-sm ring-1 ring-[#DCE9FF] dark:bg-white/10 dark:text-brand-200 dark:ring-white/20"
                   data-testid="map-immersive-hint"
                 >
                   {trText('지도 크게 보기', 'Expand map')}
                 </button>
               ) : (
                 <span
-                  className="pointer-events-none hidden min-[380px]:flex items-center text-[9px] font-bold leading-[12px] text-ink-soft"
+                  className="pointer-events-none hidden min-[380px]:flex items-center text-[12px] font-bold leading-4 text-ink-soft"
                   aria-hidden="true"
                   data-testid="map-immersive-label"
                 >
@@ -423,7 +423,7 @@ export function RouteMap({
               <button
                 type="button"
                 onClick={() => setLocked((prev) => !prev)}
-                className={`relative flex min-h-[32px] items-center gap-1 rounded-full px-2.5 py-1.5 text-[10px] font-bold shadow-sm after:absolute after:-bottom-[7px] after:-top-[7px] after:left-0 after:right-0 after:content-[''] ${
+                className={`relative flex min-h-[32px] items-center gap-1 rounded-full px-2.5 py-1.5 text-[12px] font-bold shadow-sm after:absolute after:-bottom-[7px] after:-top-[7px] after:left-0 after:right-0 after:content-[''] ${
                   locked ? 'bg-[#F2F4F6] text-ink-soft dark:bg-white/10 dark:text-white/80' : 'bg-ink text-white'
                 }`}
                 data-testid="map-drag-toggle"
@@ -490,7 +490,7 @@ export function RouteMap({
                   data-testid="map-google-route"
                   aria-label={trText('구글맵 앱에서 이 동선 보기 — 무료 · 새 창', 'Open this route in Google Maps — free · new tab')}
                   title={trText('무료 · 새 창에서 구글맵 앱으로 이 동선을 열어요', 'Free · opens this route in Google Maps in a new tab')}
-                  className={`flex min-h-[32px] shrink-0 items-center gap-1 bg-brand text-[11px] font-extrabold text-white active:bg-brand-600 ${showNotice ? 'rounded-btn px-2' : 'mb-1 rounded-lg px-2.5 py-1'}`}
+                  className={`flex min-h-[32px] shrink-0 items-center gap-1 bg-brand text-[12px] font-extrabold text-white active:bg-brand-600 ${showNotice ? 'rounded-btn px-2' : 'mb-1 rounded-lg px-2.5 py-1'}`}
                 >
                   <CornerUpRight size={12} className="shrink-0" aria-hidden />
                   <span className="whitespace-nowrap">{trText('구글맵 동선 보기', 'Google Maps route')}</span>
@@ -586,7 +586,7 @@ export function RouteMap({
                     type="button"
                     aria-expanded={badgeDetail === 'source'}
                     onClick={() => toggleBadge('source')}
-                    className={`relative rounded-full bg-[#F2F4F6] px-1.5 py-[1px] text-[10.5px] font-bold text-ink-soft after:absolute after:-bottom-[13px] after:-top-[13px] after:left-0 after:right-0 after:content-[''] ${badgeDetail === 'source' ? 'ring-1 ring-brand/40' : ''}`}
+                    className={`relative rounded-full bg-[#F2F4F6] px-1 py-0.5 text-[12px] font-bold tracking-tight text-ink-soft after:absolute after:-bottom-[13px] after:-top-[13px] after:left-0 after:right-0 after:content-[''] ${badgeDetail === 'source' ? 'ring-1 ring-brand/40' : ''}`}
                     title={trText(BADGE_DETAIL.source.ko, BADGE_DETAIL.source.en)}
                     data-testid="map-badge-source"
                   >
@@ -598,7 +598,7 @@ export function RouteMap({
                     type="button"
                     aria-expanded={badgeDetail === 'eta'}
                     onClick={() => toggleBadge('eta')}
-                    className={`relative rounded-full bg-[#F2F4F6] px-1.5 py-[1px] text-[10.5px] font-bold text-ink-soft after:absolute after:-bottom-[13px] after:-top-[13px] after:left-0 after:right-0 after:content-[''] ${badgeDetail === 'eta' ? 'ring-1 ring-brand/40' : ''}`}
+                    className={`relative rounded-full bg-[#F2F4F6] px-1 py-0.5 text-[12px] font-bold tracking-tight text-ink-soft after:absolute after:-bottom-[13px] after:-top-[13px] after:left-0 after:right-0 after:content-[''] ${badgeDetail === 'eta' ? 'ring-1 ring-brand/40' : ''}`}
                     title={trText(BADGE_DETAIL.eta.ko, BADGE_DETAIL.eta.en)}
                     data-testid="map-badge-eta"
                   >
@@ -608,7 +608,7 @@ export function RouteMap({
                     type="button"
                     aria-expanded={badgeDetail === 'place'}
                     onClick={() => toggleBadge('place')}
-                    className={`relative rounded-full bg-[#F2F4F6] px-1.5 py-[1px] text-[10.5px] font-bold text-ink-soft after:absolute after:-bottom-[13px] after:-top-[13px] after:left-0 after:right-0 after:content-[''] ${badgeDetail === 'place' ? 'ring-1 ring-brand/40' : ''}`}
+                    className={`relative rounded-full bg-[#F2F4F6] px-1 py-0.5 text-[12px] font-bold tracking-tight text-ink-soft after:absolute after:-bottom-[13px] after:-top-[13px] after:left-0 after:right-0 after:content-[''] ${badgeDetail === 'place' ? 'ring-1 ring-brand/40' : ''}`}
                     title={trText(BADGE_DETAIL.place.ko, BADGE_DETAIL.place.en)}
                     data-testid="map-badge-place"
                   >
@@ -618,7 +618,7 @@ export function RouteMap({
                     type="button"
                     aria-expanded={badgeDetail === 'transit'}
                     onClick={() => toggleBadge('transit')}
-                    className={`relative rounded-full bg-[#FFF7E8] px-1.5 py-[1px] text-[10.5px] font-bold text-[#9A6A00] after:absolute after:-bottom-[13px] after:-top-[13px] after:left-0 after:right-0 after:content-[''] ${badgeDetail === 'transit' ? 'ring-1 ring-[#B4780A]/40' : ''}`}
+                    className={`relative rounded-full bg-[#FFF7E8] px-1 py-0.5 text-[12px] font-bold tracking-tight text-[#9A6A00] after:absolute after:-bottom-[13px] after:-top-[13px] after:left-0 after:right-0 after:content-[''] ${badgeDetail === 'transit' ? 'ring-1 ring-[#B4780A]/40' : ''}`}
                     title={trText(BADGE_DETAIL.transit.ko, BADGE_DETAIL.transit.en)}
                     data-testid="map-badge-transit"
                   >
@@ -735,7 +735,7 @@ export function RouteMap({
               )}
               target="_blank"
               rel="noreferrer"
-              className="relative inline-flex min-h-[32px] items-center gap-1 rounded-full bg-brand-50/70 px-2 py-0.5 text-[11.5px] font-semibold text-brand-700 after:absolute after:-bottom-[6px] after:-top-[6px] after:left-0 after:right-0 after:content-['']"
+              className="relative inline-flex min-h-[32px] items-center gap-1 rounded-full bg-brand-50/70 px-2 py-0.5 text-[12px] font-semibold text-brand-700 after:absolute after:-bottom-[6px] after:-top-[6px] after:left-0 after:right-0 after:content-['']"
               data-testid="route-map-seg"
               aria-label={trText(
                 `${seg.fromTitle}에서 ${seg.toTitle}까지 추정 ${routeGapLabel(seg.km, seg.fromTitle, seg.toTitle)} · 실제 길찾기 열기`,
@@ -746,7 +746,7 @@ export function RouteMap({
               <span>
                 {seg.from}→{seg.to} {routeGapLabel(seg.km, seg.fromTitle, seg.toTitle)}
               </span>
-              <span className="rounded-full border border-dashed border-brand-300 bg-white px-1 py-[1px] text-[9.5px] font-bold leading-none text-brand-700">
+              <span className="rounded-full border border-dashed border-brand-300 bg-white px-1.5 py-[1px] text-[12px] font-bold leading-none text-brand-700">
                 {trText('추정', 'est.')}
               </span>
               <CornerUpRight size={10} aria-hidden />

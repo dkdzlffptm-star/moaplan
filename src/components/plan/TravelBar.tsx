@@ -200,7 +200,7 @@ export function TravelBar({
     return (
       <div className="mx-4 mb-1.5 flex" data-testid="travelbar">
         <span
-          className="flex items-center gap-1 rounded-full bg-[#F2F7FF] px-2.5 py-1 text-[11px] text-ink-soft"
+          className="flex items-center gap-1 rounded-full bg-[#F2F7FF] px-2.5 py-1 text-[12px] text-ink-soft"
           data-testid="plan-local-time"
           title={`${planTz} · ${cityLabel} · ${offsetDiffLabel(planTz, getLang(), clock)}`}
         >
@@ -227,7 +227,7 @@ export function TravelBar({
         >
           {showLocalTime && (
             <span
-              className="flex shrink-0 items-center gap-1 rounded-full bg-[#F2F7FF] px-2 py-1 text-[11px] text-ink-soft"
+              className="flex shrink-0 items-center gap-1 rounded-full bg-[#F2F7FF] px-2 py-1 text-[12px] text-ink-soft"
               data-testid="plan-local-time"
               title={`${planTz} · ${cityLabel} · ${offsetDiffLabel(planTz, getLang(), clock)}`}
             >
@@ -256,7 +256,7 @@ export function TravelBar({
                 <span className="max-w-[92px] truncate text-ink-soft">{dataText(weather.text)}</span>
                 {/* 날씨 위치가 목적지와 같으면 생략 — 같은 줄에서 도시명이 세 번 반복되던 문제(v23.29). */}
                 {dataText(weather.location) && dataText(weather.location) !== cityLabel && (
-                  <span className="shrink-0 text-[10.5px] text-ink-faint">{dataText(weather.location)}</span>
+                  <span className="shrink-0 text-[12px] text-ink-faint">{dataText(weather.location)}</span>
                 )}
               </>
             ) : (
@@ -290,7 +290,7 @@ export function TravelBar({
               {rateLabel}
               {rateBadge && (
                 <span
-                  className={`rounded-full px-1.5 py-[1px] text-[9px] font-extrabold ${
+                  className={`rounded-full px-1.5 py-[1px] text-[12px] font-extrabold ${
                     fx.source === 'live' ? 'bg-[#E8F7EF] text-[#0F8A4B]' : 'bg-[#FFF4E5] text-[#B25E00]'
                   }`}
                   data-testid="travelbar-rate-source"
@@ -315,7 +315,7 @@ export function TravelBar({
             <button
               type="button"
               onClick={() => void applySuggestedCurrency()}
-              className="shrink-0 rounded-full border border-[#DCE9FF] bg-[#F4F9FF] px-2 py-[3px] text-[10.5px] font-extrabold text-brand"
+              className="shrink-0 rounded-full border border-[#DCE9FF] bg-[#F4F9FF] px-2 py-[3px] text-[12px] font-extrabold text-brand"
               data-testid="travelbar-currency-fix"
               title={tr(`목적지 통화 ${suggestedMeta.label}로 바꾸기`, `Switch to ${suggestedMeta.label}`)}
             >
@@ -325,7 +325,7 @@ export function TravelBar({
           {/* 선택한 Day의 예보 — 같은 줄 끝 칩으로 붙여 두 번째 줄을 만들지 않는다. */}
           {dayForecast ? (
             <span
-              className="flex shrink-0 items-center gap-1 rounded-full bg-[#F7F8FA] px-2 py-1 text-[10.5px] font-semibold text-ink-mute"
+              className="flex shrink-0 items-center gap-1 rounded-full bg-[#F7F8FA] px-2 py-1 text-[12px] font-semibold text-ink-mute"
               data-testid="travelbar-forecast"
             >
               <span className="whitespace-nowrap text-ink-faint">
@@ -339,7 +339,7 @@ export function TravelBar({
             </span>
           ) : weather ? (
             <span
-              className="shrink-0 whitespace-nowrap rounded-full bg-[#F7F8FA] px-2 py-1 text-[10.5px] font-semibold text-ink-faint"
+              className="shrink-0 whitespace-nowrap rounded-full bg-[#F7F8FA] px-2 py-1 text-[12px] font-semibold text-ink-faint"
               data-testid="travelbar-weather-note"
             >
               {startIn > 0 ? tr(`출발 D-${startIn}`, `D-${startIn} to go`) : tr('현지 현재 날씨', 'Local weather now')}
@@ -376,7 +376,7 @@ export function TravelBar({
         <div className="space-y-4 pb-2">
           {currencyMismatch && (
             <div
-              className="rounded-xl border border-[#DCE9FF] bg-[#F4F9FF] p-3 text-[11.5px] leading-relaxed text-[#1B6BE8]"
+              className="rounded-xl border border-[#DCE9FF] bg-[#F4F9FF] p-3 text-[12px] leading-relaxed text-[#1B6BE8]"
               data-testid="travelbar-currency-mismatch"
             >
               <p className="font-extrabold">
@@ -403,7 +403,7 @@ export function TravelBar({
           )}
 
           <div
-            className={`rounded-xl border p-3 text-[11.5px] leading-relaxed ${
+            className={`rounded-xl border p-3 text-[12px] leading-relaxed ${
               fx.source === 'live'
                 ? 'border-[#CDEBD9] bg-[#F1FBF5] text-[#0F7A45]'
                 : fx.source === 'manual'
@@ -431,7 +431,7 @@ export function TravelBar({
                 <button
                   type="button"
                   onClick={useLiveRate}
-                  className="mt-2 rounded-lg border border-[#E9C98E] bg-white px-2.5 py-1.5 text-[11.5px] font-bold text-[#9A5B00]"
+                  className="mt-2 rounded-lg border border-[#E9C98E] bg-white px-2.5 py-1.5 text-[12px] font-bold text-[#9A5B00]"
                   data-testid="travelbar-rate-reset"
                 >
                   {tr('참고 환율로 되돌리기', 'Use the reference rate')}
@@ -470,7 +470,7 @@ export function TravelBar({
               value={rate}
               onChange={(e) => setRate(e.target.value)}
             />
-            <p className="mt-1.5 text-[11px] leading-relaxed text-ink-mute">
+            <p className="mt-1.5 text-[12px] leading-relaxed text-ink-mute">
               {tr(
                 '예) 100엔이 940원이면 1 JPY = 9.4원으로 입력하세요. 예상 비용은 원화로 표시돼요.',
                 'e.g. if 100 JPY is ₩940, enter 9.4. Estimated costs show in KRW.',

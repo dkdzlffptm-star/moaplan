@@ -20,7 +20,6 @@ import {
   UserPlus,
   Users,
   Vote,
-  BookmarkPlus,
   X,
 } from 'lucide-react';
 import { Logo } from './Logo';
@@ -109,7 +108,7 @@ function PlanCard({
     <button
       type="button"
       onClick={onOpen}
-      className="list-card press block w-full p-4 text-left"
+      className="list-card press block w-full px-4 py-3.5 text-left"
       data-testid={ended ? 'plan-card-ended' : 'plan-card'}
       data-ended={ended ? '1' : '0'}
     >
@@ -177,7 +176,7 @@ function PlanCard({
           </div>
           <h3 className="mt-1.5 truncate text-[16px] font-bold tracking-tight text-ink">{plan.title}</h3>
           <p className="mt-0.5 truncate text-[12.5px] text-ink-mute">{formatRange(plan.start_date, plan.end_date)}</p>
-          <div className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 pr-9 text-[11.5px] font-medium text-ink-mute">
+          <div className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 pr-9 text-[12px] font-medium text-ink-mute">
             {plan.destination && (
               <span className="inline-flex min-w-0 items-center gap-0.5">
                 <MapPin size={11} className="shrink-0" />
@@ -201,7 +200,7 @@ function PlanCard({
             {/* v23.73 ④ — '예시' 배지는 제목·날짜 옆이 아니라 아래 메타 줄 끝으로 내려, 상단 배지 줄을 D-day·종류만 남긴다(Gemini). */}
             {isStarterPlan(plan) && (
               <span
-                className="shrink-0 rounded-full bg-[#F2F4F6] px-1.5 py-[1px] text-[9px] font-bold text-ink-soft"
+                className="shrink-0 rounded-full bg-[#F2F4F6] px-1.5 py-[1px] text-[12px] font-bold text-ink-soft"
                 data-testid="plan-example-badge"
               >
                 {t('home.exampleBadge')}
@@ -571,7 +570,7 @@ export function HomeScreen({
           {t('home.aiTitle')}
           {/* v23.49 ④ — '무료'라는 말 대신 **한도 숫자**를 적는다(계정당 2회). 남은 횟수까지 보여 준다. */}
           <span
-            className="rounded-full bg-surface px-1.5 py-0.5 text-[9px] font-extrabold text-brand"
+            className="rounded-full bg-surface px-1.5 py-0.5 text-[12px] font-extrabold text-brand"
             data-testid="home-ai-free-badge"
             title={pro ? tr('팀 패스 — 횟수 제한 없음', 'Team Pass — no limit') : tr(`무료 AI 코스 ${AI_FREE_TRIES}회 중 ${aiFreeLeft}회 남음`, `${aiFreeLeft} of ${AI_FREE_TRIES} free AI courses left`)}
           >
@@ -594,7 +593,7 @@ export function HomeScreen({
             <button
               type="button"
               onClick={() => setProOpen(true)}
-              className="inline-flex min-h-[32px] items-center gap-0.5 rounded-full bg-brand-50 px-2.5 py-1 text-[9.5px] font-extrabold tracking-wider text-brand"
+              className="inline-flex min-h-[32px] items-center gap-0.5 rounded-full bg-brand-50 px-2.5 py-1 text-[12px] font-extrabold tracking-wider text-brand"
               aria-label={t('home.proLabel')}
             >
               <Crown size={9} strokeWidth={2.6} /> {pro ? t('home.proUsing') : tr('팀 패스', 'Team Pass')}
@@ -614,7 +613,7 @@ export function HomeScreen({
            * 인사말(협업 가치) 바로 아래 12px 한 줄로 범위(일정·지도·정산)를 적는다.
            * 첫 카드를 밀지 않도록 섹션 위 여백(pt-4→pt-3)과 줄 사이(mt-0.5)를 줄여 자리를 마련했다.
            */}
-          <p className="mt-0.5 text-[11.5px] leading-[15px] text-ink-soft" data-testid="home-purpose">
+          <p className="mt-0.5 text-[12px] leading-[15px] text-ink-soft" data-testid="home-purpose">
             {t('home.purpose')}
           </p>
           <p className="mt-1 flex items-center justify-between gap-2 text-[12.5px] text-ink-mute">
@@ -645,7 +644,7 @@ export function HomeScreen({
               <button
                 type="button"
                 onClick={() => setSaveSheetOpen(true)}
-                className="relative flex h-6 shrink-0 items-center gap-1 rounded-full border border-[#E5E8EB] bg-white px-2 text-[9.5px] font-bold text-ink-soft shadow-card after:absolute after:left-0 after:right-0 after:top-1/2 after:h-11 after:-translate-y-1/2 after:content-[''] active:bg-[#F7F8FA]"
+                className="relative flex h-6 shrink-0 items-center gap-1 rounded-full border border-[#E5E8EB] bg-white px-2 text-[12px] font-bold text-ink-soft shadow-card after:absolute after:left-0 after:right-0 after:top-1/2 after:h-11 after:-translate-y-1/2 after:content-[''] active:bg-[#F7F8FA]"
                 aria-label={tr(
                   '이 기기에만 저장돼요 — 눌러서 저장 위치·백업·Google 연결 안내',
                   'Saved only on this device — tap for where it is saved, backup and Google sign-in',
@@ -694,12 +693,12 @@ export function HomeScreen({
                * 긴 저장 위치·파일명·복원 경로는 이 카드에서 거두어 시트(GuestSaveSheet) 안에 집중한다.
                */}
               <span className="flex items-center justify-between gap-1.5">
-                <span className="text-[11.5px] font-semibold leading-snug text-ink-soft">
+                <span className="text-[12px] font-semibold leading-snug text-ink-soft">
                   {tr('게스트 일정, 백업해 두면 안심이에요', 'Guest plans — a backup keeps them safe')}
                 </span>
-                <span className="shrink-0 text-[10.5px] font-bold text-brand">{tr('백업 저장', 'Back up')}</span>
+                <span className="shrink-0 text-[12px] font-bold text-brand">{tr('백업 저장', 'Back up')}</span>
               </span>
-              <span className="mt-0.5 block break-keep text-[10px] leading-snug text-ink-mute" data-testid="home-guest-backup-state">
+              <span className="mt-0.5 block break-keep text-[12px] leading-snug text-ink-mute" data-testid="home-guest-backup-state">
                 {/*
                  * v23.59 ③ — 막연한 권유 대신 **지금 내 상태**를 말한다(GPT·Claude: "백업하면 뭐가 안전해지는지
                  * 모르겠다"). 마이 › 고급에서 백업 파일을 받은 적이 있으면 그 날짜와 지난 날짜를, 없으면
@@ -719,7 +718,7 @@ export function HomeScreen({
                   <span className="h-1 flex-1 rounded-full bg-[#D5DDE6] dark:bg-white/15" />
                   <span className="h-1 flex-1 rounded-full bg-[#D5DDE6] dark:bg-white/15" />
                 </span>
-                <span className="flex min-w-0 flex-wrap items-center gap-x-1 text-[9.5px] font-bold leading-4" data-testid="home-guest-backup-status">
+                <span className="flex min-w-0 flex-wrap items-center gap-x-1 text-[12px] font-bold leading-4" data-testid="home-guest-backup-status">
                   <span className={lastBackupAt ? (lastBackupConfirmed ? 'text-[#0B6B4F] dark:text-emerald-300' : 'text-[#9A6A00] dark:text-amber-300') : 'text-ink-soft'}>
                     {lastBackupAt
                       ? lastBackupConfirmed
@@ -744,7 +743,7 @@ export function HomeScreen({
             <button
               type="button"
               onClick={() => setSaveSheetOpen(true)}
-              className="mt-2 flex w-full items-center gap-1.5 px-1 py-1 text-left text-[11.5px] font-semibold leading-snug text-ink-soft active:opacity-70 dark:text-white/70"
+              className="mt-2 flex w-full items-center gap-1.5 px-1 py-1 text-left text-[12px] font-semibold leading-snug text-ink-soft active:opacity-70 dark:text-white/70"
               aria-label={tr('게스트 일정 백업 저장 안내 열기', 'Open guest backup guidance')}
               data-testid="home-guest-backup-nudge"
               data-variant="light"
@@ -767,7 +766,7 @@ export function HomeScreen({
               <CloudDownload size={13} className="shrink-0 text-brand" />
               {tr('게스트 때 만든 일정이 있나요?', 'Have plans from guest mode?')}
             </p>
-            <p className="mt-0.5 text-[11px] leading-relaxed text-ink-mute">
+            <p className="mt-0.5 text-[12px] leading-relaxed text-ink-mute">
               {tr(
                 "백업 파일로 저장해 두었다면, 마이 › 고급의 '백업 파일에서 복원'으로 이 계정에 새 일정으로 가져올 수 있어요.",
                 "If you saved a backup file, use 'Restore from backup file' in My › Advanced to bring it into this account as new plans.",
@@ -784,7 +783,7 @@ export function HomeScreen({
               <span className={`h-1 flex-1 rounded-full ${restoreComplete ? 'bg-[#2E9E6B]' : 'bg-[#D5DDE6]'}`} />
             </span>
             <p
-              className="mt-1 flex flex-wrap items-center gap-1 text-[10px] font-bold leading-4 text-brand-700"
+              className="mt-1 flex flex-wrap items-center gap-1 text-[12px] font-bold leading-4 text-brand-700"
               data-testid="home-guest-import-steps"
             >
               <span className={deviceBackupAt ? 'text-[#0B6B4F]' : 'text-ink-soft'}>
@@ -797,7 +796,7 @@ export function HomeScreen({
                 {restoreComplete ? tr('3 복원 완료', '3 Restored') : tr('3 복원 남음', '3 Restore pending')}
               </span>
             </p>
-            <p className="mt-0.5 text-[10px] leading-relaxed text-ink-mute" data-testid="home-guest-import-path">
+            <p className="mt-0.5 text-[12px] leading-relaxed text-ink-mute" data-testid="home-guest-import-path">
               {tr(
                 "다운로드 › moaplan-backup-날짜.json → 마이 › 고급 › '백업 파일에서 복원'",
                 "Downloads › moaplan-backup-date.json → My › Advanced › 'Restore from a backup file'",
@@ -806,7 +805,7 @@ export function HomeScreen({
             {/* v23.73 ③ — 복원 완료 확인 강화(GPT·Claude): 홈에서도 복원된 **일정 개수**를 분명히 보여 준다. */}
             {restoreComplete && (
               <p
-                className="mt-1 inline-flex min-h-[24px] items-center gap-1 rounded-full bg-[#EAF7F0] px-2 py-0.5 text-[10.5px] font-extrabold text-[#0B6B4F]"
+                className="mt-1 inline-flex min-h-[24px] items-center gap-1 rounded-full bg-[#EAF7F0] px-2 py-0.5 text-[12px] font-extrabold text-[#0B6B4F]"
                 data-testid="home-guest-import-restored"
               >
                 <CheckCircle2 size={11} />
@@ -840,7 +839,7 @@ export function HomeScreen({
           <section className="mt-3 space-y-2" data-testid="home-invites">
             <p className="flex items-center gap-1.5 text-[12.5px] font-extrabold text-ink">
               <MailPlus size={14} className="text-brand" /> {tr('초대받은 일정', 'Invitations')}
-              <span className="rounded-full bg-brand-50 px-1.5 py-0.5 text-[10px] font-extrabold text-brand">{invites.length}</span>
+              <span className="rounded-full bg-brand-50 px-1.5 py-0.5 text-[12px] font-extrabold text-brand">{invites.length}</span>
             </p>
             {invites.map((invite) => (
               <div key={invite.id} className="card p-3.5" data-testid="invite-card">
@@ -850,8 +849,8 @@ export function HomeScreen({
                   </span>
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-[14.5px] font-extrabold text-ink">{invite.title}</p>
-                    <p className="mt-0.5 truncate text-[11px] text-ink-mute">{formatRange(invite.start_date, invite.end_date)}</p>
-                    <p className="mt-1 truncate text-[10.5px] font-semibold text-brand">
+                    <p className="mt-0.5 truncate text-[12px] text-ink-mute">{formatRange(invite.start_date, invite.end_date)}</p>
+                    <p className="mt-1 truncate text-[12px] font-semibold text-brand">
                       {invite.inviter_name}
                       {/* 닉네임만 보여 준다 — @아이디는 내부 식별자라 화면에 노출하지 않는다(v23.25). */}
                       {tr('님이 초대했어요', ' invited you')}
@@ -896,7 +895,7 @@ export function HomeScreen({
           >
             <ShieldCheck size={13} className="shrink-0 text-brand" />
             <p
-              className="min-w-0 flex-1 truncate text-[11px] font-semibold leading-relaxed text-ink-soft"
+              className="min-w-0 flex-1 truncate text-[12px] font-semibold leading-relaxed text-ink-soft"
               title={storeNote}
               data-testid="home-store-note"
             >
@@ -928,8 +927,8 @@ export function HomeScreen({
           <section className="mt-2.5 rounded-[16px] border border-[#DCE7F7] bg-[#F4F9FF] p-2.5" data-testid="home-offline-packs">
             <div className="flex items-center gap-1.5 px-0.5">
               <CloudDownload size={12} className="text-[#1B6BE8]" />
-              <span className="text-[11px] font-extrabold text-[#1B6BE8]">{tr('오프라인 저장한 일정', 'Saved offline')}</span>
-              <span className="ml-auto text-[9.5px] font-bold text-[#1B6BE8]/70">{tr('인터넷 없이 열려요', 'opens without internet')}</span>
+              <span className="text-[12px] font-extrabold text-[#1B6BE8]">{tr('오프라인 저장한 일정', 'Saved offline')}</span>
+              <span className="ml-auto text-[12px] font-bold text-[#1B6BE8]/70">{tr('인터넷 없이 열려요', 'opens without internet')}</span>
             </div>
             <div className="mt-1.5 space-y-1">
               {offlinePacks.slice(0, 2).map((pack) => (
@@ -941,16 +940,16 @@ export function HomeScreen({
                   data-testid="home-offline-pack"
                 >
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[11.5px] font-bold text-ink">{pack.title}</span>
-                    <span className="block truncate text-[9.5px] text-ink-mute">
+                    <span className="block truncate text-[12px] font-bold text-ink">{pack.title}</span>
+                    <span className="block truncate text-[12px] text-ink-mute">
                       {pack.startDate} ~ {pack.endDate} · {tr(`장소 ${pack.placeCount}곳`, `${pack.placeCount} places`)}
                     </span>
                   </span>
-                  <span className="shrink-0 text-[10px] font-bold text-[#1B6BE8]">{tr('열기', 'Open')} ›</span>
+                  <span className="shrink-0 text-[12px] font-bold text-[#1B6BE8]">{tr('열기', 'Open')} ›</span>
                 </button>
               ))}
               {offlinePacks.length > 2 && (
-                <p className="px-1 text-[9.5px] text-ink-faint">{tr(`외 ${offlinePacks.length - 2}개`, `+${offlinePacks.length - 2} more`)}</p>
+                <p className="px-1 text-[12px] text-ink-faint">{tr(`외 ${offlinePacks.length - 2}개`, `+${offlinePacks.length - 2} more`)}</p>
               )}
             </div>
           </section>
@@ -968,7 +967,7 @@ export function HomeScreen({
             data-testid="home-start-primary"
           >
             <p className="text-[14.5px] font-extrabold tracking-tight text-ink">{tr('첫 일정, 1분이면 시작돼요', 'Your first plan takes a minute')}</p>
-            <p className="mt-0.5 text-[11.5px] leading-relaxed text-ink-mute" data-testid="home-first-value">
+            <p className="mt-0.5 text-[12px] leading-relaxed text-ink-mute" data-testid="home-first-value">
               {/* v23.52 ③ — 첫 화면에서 '이 앱이 무엇을 해 주는지'를 3단계로 한 문장에. */}
               {tr(
                 '링크 공유 → 일행 투표 → N빵 정산. 오늘 약속부터 여행까지 한곳에서.',
@@ -978,7 +977,7 @@ export function HomeScreen({
             <button type="button" onClick={onNewPlan} className="btn-primary mt-2.5 min-h-[46px]" data-testid="home-start-new">
               <Plus size={16} strokeWidth={2.6} /> {t('home.newPlan')}
             </button>
-            <p className="mt-1.5 text-center text-[10.5px] text-ink-faint">
+            <p className="mt-1.5 text-center text-[12px] text-ink-faint">
               {tr('일행 초대는 일정을 만든 뒤 링크 하나로', 'Invite your crew with one link once it exists')}
             </p>
           </section>
@@ -999,7 +998,7 @@ export function HomeScreen({
                   data-active={active}
                 >
                   {t(f.labelKey)}
-                  <span className={`tnum text-[11px] font-semibold ${active ? 'text-brand' : 'text-ink-faint'}`}>{count}</span>
+                  <span className={`tnum text-[12px] font-semibold ${active ? 'text-brand' : 'text-ink-faint'}`}>{count}</span>
                 </button>
               );
             })}
@@ -1048,7 +1047,7 @@ export function HomeScreen({
                 </span>
               </span>
             </div>
-            <span className="mt-3 mr-[100px] flex items-center gap-1.5 rounded-box bg-subtle px-3 py-2 text-[11.5px] font-semibold text-ink-soft">
+            <span className="mt-3 mr-[100px] flex items-center gap-1.5 rounded-box bg-subtle px-3 py-2 text-[12px] font-semibold text-ink-soft">
               <MapPin size={12} className="shrink-0 text-brand" />
               <span className="truncate">{t('home.itemCount', { count: counts[hero.id] ?? 0 })}</span>
               {/* v23.76 ④ — 히어로도 0일 때 흐린 보조 상태('투표 0'·'일행 0')로 협업 기능을 상시 인지(히어로 좁은 줄·'항목 N개' 잘림 방지). */}
@@ -1067,7 +1066,7 @@ export function HomeScreen({
                 <Users size={11} /> {heroGuests > 0 ? tr(`일행 ${heroGuests}`, `Crew ${heroGuests}`) : tr('일행 0', 'Crew 0')}
               </span>
               {isStarterPlan(hero) && (
-                <span className="ml-auto shrink-0 text-[9.5px] font-bold text-ink-faint" data-testid="plan-example-badge">
+                <span className="ml-auto shrink-0 text-[12px] font-bold text-ink-faint" data-testid="plan-example-badge">
                   {t('home.exampleBadge')}
                 </span>
               )}
@@ -1080,7 +1079,7 @@ export function HomeScreen({
             onClick={() => onSharePlan(hero)}
             aria-label={tr(`${hero.title} 일행 초대`, `Invite people to ${hero.title}`)}
             data-testid="plan-share-quick"
-            className="absolute bottom-3 right-3 flex min-h-[32px] items-center gap-1 rounded-full border border-brand-200 bg-brand-50 px-2.5 text-[11px] font-bold text-brand shadow-sm after:absolute after:-bottom-[6px] after:-top-[6px] after:left-0 after:right-0 after:content-[''] active:bg-white"
+            className="absolute bottom-3 right-3 flex min-h-[32px] items-center gap-1 rounded-full border border-brand-200 bg-brand-50 px-2.5 text-[12px] font-bold text-brand shadow-sm after:absolute after:-bottom-[6px] after:-top-[6px] after:left-0 after:right-0 after:content-[''] active:bg-white"
           >
             <UserPlus size={13} />
             {/* 390px 에서 카드 폭을 넘지 않도록 라벨은 4자로 줄인다. */}
@@ -1100,7 +1099,7 @@ export function HomeScreen({
             <div className="card p-3.5" data-testid="home-loading-sample" aria-busy="true">
               <div className="flex items-center gap-2">
                 <span className="h-2 w-2 animate-pulse rounded-full bg-brand/60" />
-                <p className="text-[11px] font-semibold text-ink-faint">{tr('일정을 불러오는 중…', 'Loading your plans…')}</p>
+                <p className="text-[12px] font-semibold text-ink-faint">{tr('일정을 불러오는 중…', 'Loading your plans…')}</p>
               </div>
               <div className="mt-2.5 flex items-center gap-2.5">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand">
@@ -1108,14 +1107,14 @@ export function HomeScreen({
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-[13px] font-extrabold text-ink">{tr('샘플 일정 둘러보기', 'Sample plan walkthrough')}</span>
-                  <span className="mt-0.5 block text-[10.5px] leading-snug text-ink-mute">
+                  <span className="mt-0.5 block text-[12px] leading-snug text-ink-mute">
                     {tr('저장 없이 Day 타임라인·투표·정산 화면을 먼저 볼 수 있어요.', 'See the day timeline, polls and split without saving anything.')}
                   </span>
                 </span>
                 <button
                   type="button"
                   onClick={() => setSampleOpen(true)}
-                  className="press flex min-h-[36px] shrink-0 items-center gap-1 rounded-full border border-brand-200 bg-brand-50 px-3 text-[11px] font-bold text-brand"
+                  className="press flex min-h-[36px] shrink-0 items-center gap-1 rounded-full border border-brand-200 bg-brand-50 px-3 text-[12px] font-bold text-brand"
                   data-testid="home-loading-sample-open"
                 >
                   <Eye size={13} /> {tr('보기', 'View')}
@@ -1153,7 +1152,7 @@ export function HomeScreen({
               >
                 <Layers size={14} className="text-brand" /> {tr('샘플 일정 둘러보기', 'Sample plan walkthrough')}
               </button>
-              <p className="mt-1 text-[10.5px] text-ink-faint">{tr('저장 없이 예시 화면만 볼 수 있어요.', 'Nothing is saved — it is just a look.')}</p>
+              <p className="mt-1 text-[12px] text-ink-faint">{tr('저장 없이 예시 화면만 볼 수 있어요.', 'Nothing is saved — it is just a look.')}</p>
             </div>
           )}
 
@@ -1170,7 +1169,7 @@ export function HomeScreen({
                     ? t('home.noUpcomingDaily')
                     : t('home.noUpcomingAll')}
               </p>
-              <p className="mt-1 text-[11.5px] leading-relaxed text-ink-mute">{t('home.noUpcomingBody')}</p>
+              <p className="mt-1 text-[12px] leading-relaxed text-ink-mute">{t('home.noUpcomingBody')}</p>
               <button type="button" onClick={onNewPlan} className="btn-ghost mt-3.5 px-4">
                 <Plus size={14} /> {t('home.emptyCta')}
               </button>
@@ -1210,12 +1209,12 @@ export function HomeScreen({
                 </span>
                 <span className="text-[13px] font-extrabold text-ink">{t('home.endedTitle')}</span>
                 <span
-                  className="tnum rounded-full bg-[#F2F4F6] px-1.5 py-0.5 text-[10.5px] font-extrabold text-ink-soft"
+                  className="tnum rounded-full bg-[#F2F4F6] px-1.5 py-0.5 text-[12px] font-extrabold text-ink-soft"
                   data-testid="home-ended-count"
                 >
                   {groups.ended.length}
                 </span>
-                <span className="ml-auto inline-flex shrink-0 items-center gap-0.5 text-[11px] font-semibold text-ink-faint">
+                <span className="ml-auto inline-flex shrink-0 items-center gap-0.5 text-[12px] font-semibold text-ink-faint">
                   {endedOpen ? t('home.endedCollapse') : t('home.endedExpand')}
                   <ChevronDown
                     size={14}
@@ -1250,20 +1249,11 @@ export function HomeScreen({
          */}
         {(plans?.length ?? 0) > 0 && (
           <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
-            {/* v23.75 ⑤ — 홈에서도 '공동보관함' 협업 흐름을 이름으로 알아보게 조용히 한 자리. */}
-            <button
-              type="button"
-              onClick={() => navigate('/stash')}
-              className="flex min-h-[32px] items-center gap-1.5 rounded-full border border-[#E5E8EB] bg-white px-3 text-[11px] font-semibold text-ink-soft shadow-card active:bg-[#F7F8FA]"
-              aria-label={tr('공동보관함 열기 — 함께 담는 장소 목록', 'Open shared stash — places collected together')}
-              data-testid="home-stash-link"
-            >
-              <BookmarkPlus size={13} className="text-brand" /> {tr('공동보관함', 'Stash')}
-            </button>
+            {/* v23.82 ④ — 홈 본문의 '공동보관함' 알약 버튼 제거(하단 탭과 중복 — Gemini). */}
             <button
               type="button"
               onClick={() => navigate('/me')}
-              className="flex min-h-[32px] items-center gap-1.5 rounded-full border border-[#E5E8EB] bg-white px-3 text-[11px] font-semibold text-ink-soft shadow-card active:bg-[#F7F8FA]"
+              className="flex min-h-[32px] items-center gap-1.5 rounded-full border border-[#E5E8EB] bg-white px-3 text-[12px] font-semibold text-ink-soft shadow-card active:bg-[#F7F8FA]"
               aria-label={tr('백업 파일로 내보내기 — 마이페이지에서', 'Export a backup file — in My page')}
               data-testid="home-store-footer"
             >
@@ -1277,7 +1267,7 @@ export function HomeScreen({
               <button
                 type="button"
                 onClick={() => navigate('/me')}
-                className="flex min-h-[32px] shrink-0 items-center gap-1 rounded-full border border-[#E5E8EB] bg-white px-2.5 text-[11px] font-semibold text-ink-soft shadow-card active:bg-[#F7F8FA]"
+                className="flex min-h-[32px] shrink-0 items-center gap-1 rounded-full border border-[#E5E8EB] bg-white px-2.5 text-[12px] font-semibold text-ink-soft shadow-card active:bg-[#F7F8FA]"
                 aria-label={tr('폰 홈 화면에 추가 — 마이에서 방법 보기', 'Add to your home screen — see how in My page')}
                 data-testid="home-pwa-hint"
               >

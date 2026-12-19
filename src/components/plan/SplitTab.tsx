@@ -329,7 +329,7 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
               setBudgetInput(String(budget || 0));
               setBudgetOpen(true);
             }}
-            className="-my-1 -mr-1 inline-flex min-h-[32px] items-center px-1.5 py-1.5 text-[11px] font-bold text-brand"
+            className="-my-1 -mr-1 inline-flex min-h-[32px] items-center px-1.5 py-1.5 text-[12px] font-bold text-brand"
             data-testid="split-budget-edit"
           >
             {budget > 0 ? tr('예산 수정', 'Edit budget') : tr('예산 설정', 'Set budget')}
@@ -337,7 +337,7 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
         </div>
         <div className="mb-1.5 flex items-baseline justify-between">
           <span className={`text-[17px] font-extrabold ${over ? 'text-[#D14343]' : 'text-ink'}`}>{won(settlement.total)}</span>
-          <span className="text-[11.5px] text-ink-mute">
+          <span className="text-[12px] text-ink-mute">
             {budget > 0
               ? tr('목표 {v} ({p}%)', 'Budget {v} ({p}%)', { v: won(budget), p: usedPct })
               : tr('목표 예산 없음', 'No budget set')}
@@ -360,7 +360,7 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
                 />
               ))}
             </div>
-            <div className="flex flex-wrap gap-2 text-[10.5px] text-ink-soft">
+            <div className="flex flex-wrap gap-2 text-[12px] text-ink-soft">
               {catEntries.map((key) => (
                 <span key={key} className="flex items-center gap-1">
                   <span className="h-2 w-2 rounded-full" style={{ backgroundColor: EXPENSE_CATEGORY_META[key].dot }} />
@@ -370,7 +370,7 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
             </div>
           </>
         )}
-        {over && <p className="mt-2 text-[11px] font-semibold text-[#D14343]">{tr('예산을 {v} 초과했어요.', 'Over budget by {v}.', { v: won(settlement.total - budget) })}</p>}
+        {over && <p className="mt-2 text-[12px] font-semibold text-[#D14343]">{tr('예산을 {v} 초과했어요.', 'Over budget by {v}.', { v: won(settlement.total - budget) })}</p>}
       </div>
 
       {/* 지출 0건: 아래로 한참 내려야 '지출 추가'를 만날 수 있던 문제 — 예산 카드 바로 밑에 첫 지출 버튼을 둔다. */}
@@ -382,7 +382,7 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
           <span className="text-[18px]">🧾</span>
           <div className="min-w-0 flex-1">
             <p className="text-[12.5px] font-bold text-ink">{tr('아직 지출이 없어요', 'No expenses yet')}</p>
-            <p className="mt-0.5 text-[10.5px] leading-snug text-ink-mute">
+            <p className="mt-0.5 text-[12px] leading-snug text-ink-mute">
               {tr('첫 지출만 넣으면 1인당·송금액을 바로 계산해요.', 'Add one expense and we split it instantly.')}
             </p>
           </div>
@@ -396,7 +396,7 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
               }
               setAddOpen(true);
             }}
-            className="shrink-0 rounded-xl bg-brand px-3 py-2.5 text-[11.5px] font-bold text-white"
+            className="shrink-0 rounded-xl bg-brand px-3 py-2.5 text-[12px] font-bold text-white"
             data-testid="split-empty-add"
           >
             <Plus size={12} className="mr-0.5 inline" /> {tr('첫 지출', 'First one')}
@@ -406,11 +406,11 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
 
       <div className="card overflow-hidden">
         <div className="p-4">
-          <div className="flex items-center gap-1.5 text-[11.5px] font-semibold text-ink-mute">
+          <div className="flex items-center gap-1.5 text-[12px] font-semibold text-ink-mute">
             <Wallet size={13} className="text-brand" /> {tr('함께 쓴 돈', 'Spent together')}
           </div>
           <p className="tnum mt-0.5 text-t1 text-ink">{won(settlement.total)}</p>
-          <div className="mt-1 flex items-center gap-2 text-[11.5px] text-ink-mute">
+          <div className="mt-1 flex items-center gap-2 text-[12px] text-ink-mute">
             <span>{tr('{n}명', '{n} people', { n: members.length })}</span>
             <span className="h-1 w-1 rounded-full bg-strongline" />
             <span>{tr('1인당 약 {v}', 'About {v} each', { v: won(settlement.per_person) })}</span>
@@ -418,7 +418,7 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
             <span>{tr('지출 {n}건', '{n} expenses', { n: expenses.length })}</span>
           </div>
           {settlement.total > 0 && members.length > 1 && (
-            <p className="mt-1.5 text-[10px] leading-snug text-ink-soft" data-testid="split-rounding-note">
+            <p className="mt-1.5 text-[12px] leading-snug text-ink-soft" data-testid="split-rounding-note">
               {tr(
                 '1인당은 원 단위로 반올림한 평균이에요 · 송금액과 1~2원, 차등·외화는 조금 더 다를 수 있어요.',
                 'Per-person is the average rounded to the won — transfers can differ by ₩1–2, a little more with custom shares or foreign currency.',
@@ -434,22 +434,22 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
                 <h3 className="flex items-center gap-1.5 text-[13px] font-extrabold text-ink">
                   <Users size={14} className="text-brand" /> {tr('총무 정산 요약', 'Treasurer summary')}
                 </h3>
-                <span className="rounded-full bg-[#F2F4F6] px-2 py-0.5 text-[10px] font-bold text-ink-soft">
+                <span className="rounded-full bg-[#F2F4F6] px-2 py-0.5 text-[12px] font-bold text-ink-soft">
                   {tr('{n}명', '{n} people', { n: members.length })}
                 </span>
               </div>
               <div className="mt-2 grid grid-cols-3 gap-1.5 text-center">
                 <div className="rounded-xl bg-white py-1.5">
                   <p className="text-[13px] font-extrabold text-ink">{won(settlement.per_person)}</p>
-                  <p className="text-[9.5px] font-bold text-ink-faint">{tr('1인당', 'Per person')}</p>
+                  <p className="text-[12px] font-bold text-ink-faint">{tr('1인당', 'Per person')}</p>
                 </div>
                 <div className="rounded-xl bg-white py-1.5">
                   <p className="text-[13px] font-extrabold text-[#0F8A4B]">{doneCount}/{settlement.transfers.length}</p>
-                  <p className="text-[9.5px] font-bold text-[#0F8A4B]">{tr('송금 완료', 'Settled')}</p>
+                  <p className="text-[12px] font-bold text-[#0F8A4B]">{tr('송금 완료', 'Settled')}</p>
                 </div>
                 <div className="rounded-xl bg-white py-1.5">
                   <p className="text-[13px] font-extrabold text-[#D14343]">{won(pendingAmount)}</p>
-                  <p className="text-[9.5px] font-bold text-[#D14343]">{tr('미정산', 'Pending')}</p>
+                  <p className="text-[12px] font-bold text-[#D14343]">{tr('미정산', 'Pending')}</p>
                 </div>
               </div>
               <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-[#E9EDF2]">
@@ -462,7 +462,7 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
                 <button
                   type="button"
                   onClick={copyPending}
-                  className="flex items-center gap-1 rounded-lg bg-white px-2 py-1 text-[10.5px] font-bold text-ink-soft shadow-sm"
+                  className="flex items-center gap-1 rounded-lg bg-white px-2 py-1 text-[12px] font-bold text-ink-soft shadow-sm"
                   data-testid="split-copy-pending"
                 >
                   <Copy size={10} /> {tr('미정산 {n}명 복사', 'Copy {n} pending', { n: pendingPayers.length })}
@@ -470,7 +470,7 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
                 <button
                   type="button"
                   onClick={() => setShowBalances((v) => !v)}
-                  className="ml-auto text-[10.5px] font-bold text-brand"
+                  className="ml-auto text-[12px] font-bold text-brand"
                   data-testid="split-balances-toggle"
                 >
                   {showBalances ? tr('참여자별 접기', 'Hide members') : tr('참여자별 낸 돈·잔액', 'Member balances')}
@@ -482,14 +482,14 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
                     <button
                       type="button"
                       onClick={() => setBalanceOnly(true)}
-                      className={`rounded-md px-2 py-0.5 text-[10px] font-bold ${balanceOnly ? 'bg-[#FFF1F2] text-[#D14343]' : 'bg-[#F2F4F6] text-ink-soft'}`}
+                      className={`rounded-md px-2 py-0.5 text-[12px] font-bold ${balanceOnly ? 'bg-[#FFF1F2] text-[#D14343]' : 'bg-[#F2F4F6] text-ink-soft'}`}
                     >
                       {tr('미정산 {n}', 'Pending {n}', { n: unsettledMembers.length })}
                     </button>
                     <button
                       type="button"
                       onClick={() => setBalanceOnly(false)}
-                      className={`rounded-md px-2 py-0.5 text-[10px] font-bold ${!balanceOnly ? 'bg-ink text-white' : 'bg-[#F2F4F6] text-ink-soft'}`}
+                      className={`rounded-md px-2 py-0.5 text-[12px] font-bold ${!balanceOnly ? 'bg-ink text-white' : 'bg-[#F2F4F6] text-ink-soft'}`}
                     >
                       {tr('전체 {n}', 'All {n}', { n: members.length })}
                     </button>
@@ -498,15 +498,15 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
                     {(balanceOnly ? unsettledMembers : members).map((m, idx) => {
                       const balance = settlement.balance[m.id] ?? 0;
                       return (
-                        <div key={m.id} className="flex items-center gap-1.5 py-1.5 text-[11px]" data-testid="split-balance-row">
+                        <div key={m.id} className="flex items-center gap-1.5 py-1.5 text-[12px]" data-testid="split-balance-row">
                           <Avatar name={nm(m)} size={20} index={colorIndex(m.id)} />
                           <div className="min-w-0 flex-1">
-                            <p className="truncate text-[11.5px] font-semibold text-ink">{nm(m)}</p>
-                            <p className="truncate whitespace-nowrap text-[9.5px] text-ink-faint">
+                            <p className="truncate text-[12px] font-semibold text-ink">{nm(m)}</p>
+                            <p className="truncate whitespace-nowrap text-[12px] text-ink-faint">
                               {tr('냄', 'paid')} {wonCompact(settlement.paid[m.id] ?? 0)} · {tr('부담', 'share')} {wonCompact(settlement.share[m.id] ?? 0)}
                             </p>
                           </div>
-                          <span className={`shrink-0 whitespace-nowrap text-[11.5px] font-extrabold ${balance < -0.5 ? 'text-[#D14343]' : balance > 0.5 ? 'text-[#0F8A4B]' : 'text-ink-faint'}`}>
+                          <span className={`shrink-0 whitespace-nowrap text-[12px] font-extrabold ${balance < -0.5 ? 'text-[#D14343]' : balance > 0.5 ? 'text-[#0F8A4B]' : 'text-ink-faint'}`}>
                             {balance > 0.5 ? '+' : ''}{wonCompact(Math.round(balance))}
                           </span>
                           {idx < 0 ? null : null}
@@ -514,7 +514,7 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
                       );
                     })}
                     {(balanceOnly ? unsettledMembers : members).length === 0 && (
-                      <p className="py-3 text-center text-[11px] text-ink-faint">{tr('모두 정산됐어요 🎉', 'Everyone is settled 🎉')}</p>
+                      <p className="py-3 text-center text-[12px] text-ink-faint">{tr('모두 정산됐어요 🎉', 'Everyone is settled 🎉')}</p>
                     )}
                   </div>
                 </div>
@@ -530,7 +530,7 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
                 <button
                   type="button"
                   onClick={() => setPendingOnly((v) => !v)}
-                  className={`flex items-center gap-1 rounded-lg px-2 py-1.5 text-[10.5px] font-bold ${
+                  className={`flex items-center gap-1 rounded-lg px-2 py-1.5 text-[12px] font-bold ${
                     pendingOnly ? 'bg-[#FFF1F2] text-[#D14343]' : 'bg-[#F2F4F6] text-ink-soft'
                   }`}
                   aria-pressed={pendingOnly}
@@ -545,7 +545,7 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
                   setAccountInput(account);
                   setAccountOpen(true);
                 }}
-                className={`flex min-h-[32px] items-center gap-1 rounded-lg px-2 py-1.5 text-[11px] font-semibold ${
+                className={`flex min-h-[32px] items-center gap-1 rounded-lg px-2 py-1.5 text-[12px] font-semibold ${
                   account ? 'bg-[#E8F7EF] text-[#0F8A4B]' : 'bg-[#F2F4F6] text-ink-soft'
                 }`}
               >
@@ -554,7 +554,7 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
               <button
                 type="button"
                 onClick={copySummary}
-                className="flex min-h-[32px] items-center gap-1 rounded-lg bg-[#F2F4F6] px-2 py-1.5 text-[11px] font-semibold text-ink-soft"
+                className="flex min-h-[32px] items-center gap-1 rounded-lg bg-[#F2F4F6] px-2 py-1.5 text-[12px] font-semibold text-ink-soft"
               >
                 <Copy size={12} /> {tr('복사', 'Copy')}
               </button>
@@ -588,7 +588,7 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
                       type="button"
                       onClick={() => void toggleDone(t.from_id, t.to_id, t.amount)}
                       aria-pressed={done}
-                      className={`shrink-0 whitespace-nowrap rounded-lg px-1.5 py-1.5 text-[10px] font-bold inline-flex min-h-[32px] items-center ${
+                      className={`shrink-0 whitespace-nowrap rounded-lg px-1.5 py-1.5 text-[12px] font-bold inline-flex min-h-[32px] items-center ${
                         done ? 'bg-[#E8F7EF] text-[#0F8A4B]' : 'bg-[#F2F4F6] text-ink-soft'
                       }`}
                       data-testid="split-transfer-done"
@@ -597,7 +597,7 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
                     </button>
                   </div>
                   {state.stale && (
-                    <p className="mt-0.5 pl-6 text-[9.5px] font-bold text-[#C2410C]" data-testid="split-transfer-stale">
+                    <p className="mt-0.5 pl-6 text-[12px] font-bold text-[#C2410C]" data-testid="split-transfer-stale">
                       {tr('금액이 바뀌었어요 · 다시 확인해 주세요', 'Amount changed · check again')}
                     </p>
                   )}
@@ -620,33 +620,33 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
                   setMemberName(m.name);
                   setMemberConfirmRemove(false);
                 }}
-                className="inline-flex min-h-[32px] shrink-0 items-center gap-1.5 rounded-full bg-[#F7F8FA] py-1 pl-2 pr-2.5 text-[11.5px] font-medium text-ink-soft active:bg-[#E9EDF2]"
+                className="inline-flex min-h-[32px] shrink-0 items-center gap-1.5 rounded-full bg-[#F7F8FA] py-1 pl-2 pr-2.5 text-[12px] font-medium text-ink-soft active:bg-[#E9EDF2]"
                 aria-label={tr(`${nm(m)} 참여자 수정`, `Edit ${nm(m)}`)}
                 data-testid="split-member-chip"
               >
                 <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: avatarColor(idx) }} />
                 {nm(m)}
                 {m.is_me && m.name !== '나' && !isAutoGuestName(m.name) && (
-                  <span className="text-[10px] font-bold text-brand">{tr('나', 'me')}</span>
+                  <span className="text-[12px] font-bold text-brand">{tr('나', 'me')}</span>
                 )}
               </button>
             ))}
             {isGroup && members.length > 6 && (
-              <span className="rounded-full bg-[#F2F4F6] px-2 py-1 text-[10.5px] font-bold text-ink-soft">
+              <span className="rounded-full bg-[#F2F4F6] px-2 py-1 text-[12px] font-bold text-ink-soft">
                 {tr('외 {n}명', '+{n}', { n: members.length - 6 })}
               </span>
             )}
             <button
               type="button"
               onClick={() => setMemberOpen(true)}
-              className="inline-flex min-h-[32px] shrink-0 items-center gap-0.5 rounded-full border border-dashed border-[#D5DCE4] px-2 py-1 text-[11.5px] font-semibold text-ink-mute"
+              className="inline-flex min-h-[32px] shrink-0 items-center gap-0.5 rounded-full border border-dashed border-[#D5DCE4] px-2 py-1 text-[12px] font-semibold text-ink-mute"
               data-testid="split-member-add"
             >
               <UserPlus size={11} /> {tr('추가', 'Add')}
             </button>
           </div>
           {members.some((m) => isAutoGuestName(m.name) && !m.is_me) && (
-            <p className="mt-1.5 text-[10.5px] leading-relaxed text-ink-faint" data-testid="split-unnamed-hint">
+            <p className="mt-1.5 text-[12px] leading-relaxed text-ink-faint" data-testid="split-unnamed-hint">
               {tr(
                 '이름을 정하지 않은 동행은 \'이름 미정\'으로 보여요. 이름을 눌러 바꾸면 정산·지출 기록에 함께 반영돼요.',
                 'People who haven\'t set a name show as “Unnamed” — tap a name to change it everywhere.',
@@ -671,12 +671,12 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
             <span className="flex items-center gap-1.5">
               <span className="text-[13px] font-extrabold text-ink">{tr('다통화 정산 리포트', 'Multi-currency report')}</span>
               {pro ? (
-                <span className="rounded-full bg-[#E8F7EF] px-1.5 py-0.5 text-[9px] font-bold text-[#0F8A4B]">{tr('패스 사용 중', 'Pass active')}</span>
+                <span className="rounded-full bg-[#E8F7EF] px-1.5 py-0.5 text-[12px] font-bold text-[#0F8A4B]">{tr('패스 사용 중', 'Pass active')}</span>
               ) : (
-                <span className="rounded-full bg-[#FFF3D6] px-1.5 py-0.5 text-[9px] font-bold text-[#B3760A]">{tr('미리보기 무료', 'Free preview')}</span>
+                <span className="rounded-full bg-[#FFF3D6] px-1.5 py-0.5 text-[12px] font-bold text-[#B3760A]">{tr('미리보기 무료', 'Free preview')}</span>
               )}
             </span>
-            <span className="mt-0.5 block text-[10.5px] leading-relaxed text-ink-mute">
+            <span className="mt-0.5 block text-[12px] leading-relaxed text-ink-mute">
               {/*
                * v23.65 ② — 같은 카드 안의 형식 칩(엑셀 CSV · PDF · 인쇄)과 같은 말을 두 번 하지 않는다.
                * 문장은 '무엇이 담기나'만 말하고, '어떤 파일로 나오나'는 아래 칩이 맡는다.
@@ -687,15 +687,15 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
               )}
             </span>
           </span>
-          <span className="shrink-0 rounded-lg bg-[#F2F4F6] px-2 py-1 text-[10px] font-bold text-ink-soft">
+          <span className="shrink-0 rounded-lg bg-[#F2F4F6] px-2 py-1 text-[12px] font-bold text-ink-soft">
             {tr(`${reportCurrencyCount}종 · ${expenses.length}건`, `${reportCurrencyCount} cur · ${expenses.length}`)}
           </span>
         </div>
         <div className="mt-2 flex flex-wrap items-center gap-1.5">
-          <span className="rounded-md bg-[#F7F8FA] px-1.5 py-0.5 text-[9.5px] font-bold text-ink-soft">엑셀 CSV</span>
-          <span className="rounded-md bg-[#F7F8FA] px-1.5 py-0.5 text-[9.5px] font-bold text-ink-soft">PDF · 인쇄</span>
-          <span className="rounded-md bg-[#F7F8FA] px-1.5 py-0.5 text-[9.5px] font-bold text-ink-soft">{tr('총무 공유용', 'for the treasurer')}</span>
-          <span className="ml-auto text-[10.5px] font-bold text-brand">{tr('리포트 보기', 'Open report')} ›</span>
+          <span className="rounded-md bg-[#F7F8FA] px-1.5 py-0.5 text-[12px] font-bold text-ink-soft">엑셀 CSV</span>
+          <span className="rounded-md bg-[#F7F8FA] px-1.5 py-0.5 text-[12px] font-bold text-ink-soft">PDF · 인쇄</span>
+          <span className="rounded-md bg-[#F7F8FA] px-1.5 py-0.5 text-[12px] font-bold text-ink-soft">{tr('총무 공유용', 'for the treasurer')}</span>
+          <span className="ml-auto text-[12px] font-bold text-brand">{tr('리포트 보기', 'Open report')} ›</span>
         </div>
       </button>
       {/*
@@ -705,68 +705,46 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
       <button
         type="button"
         onClick={() => setSampleOpen(true)}
-        className="mt-1 flex min-h-[36px] w-full items-center justify-center gap-1 rounded-xl bg-[#F7F8FA] px-2 py-2 text-[11.5px] font-bold text-ink-soft ring-1 ring-[#E7EBF0] active:bg-[#EEF1F5]"
+        className="mt-1 flex min-h-[36px] w-full items-center justify-center gap-1 rounded-xl bg-[#F7F8FA] px-2 py-2 text-[12px] font-bold text-ink-soft ring-1 ring-[#E7EBF0] active:bg-[#EEF1F5]"
         data-testid="report-sample-preview"
       >
         {tr('샘플 미리보기 · PDF 리포트·오프라인 팩 견본', 'Sample preview · PDF report & offline pack')}
       </button>
       {/*
-       * v23.76 ③ — '정산 → 리포트' 연결(Claude: 유료 가치가 기능 목록으로만 보인다).
-       * 견본을 예시 데이터로 본 직후, 팀 패스 무료 체험(30일)이면 **내 일정 숫자 그대로** 리포트 PDF·CSV를
-       * 바로 만들 수 있음을 한 줄로 이어 준다 — 누르면 내 일정 리포트 시트(무료 미리보기 + 내보내기 안내)를 연다.
-       * 실결제·카드 등록 없음(베타 체험).
+       * v23.82 ③ — 정산 탭의 팀 패스 안내를 한 블록으로 모은다(3자 지적: 정산 탭에도 팀 패스 문구가
+       * 연결 띠·근거 줄·비교 줄 세 곳에 흘어져 피곤하다). 연결 띠와 인원수 기반 1인당 근거만
+       * 한 카드 안에 두고, 별도 비교 줄(split-pass-compare)은 리포트 카드가 이미 말하므로 걷어낸다.
+       * 실결제·카드 등록 없음(무료 베타 체험) — 베타 고지·가격 기준은 페이월 한 곳과 같은 사실이다.
        */}
-      <button
-        type="button"
-        onClick={() => setReportOpen(true)}
-        className="mt-1 flex min-h-[36px] w-full items-center justify-between gap-2 rounded-xl bg-[#EEF5FF] px-3 py-2 text-left active:bg-[#E0EDFF]"
-        data-testid="split-report-connect"
-      >
-        <span className="min-w-0 text-[12px] font-bold leading-snug text-brand-700">
-          {tr(
-            '지금은 전부 무료 베타 · 팀 패스 무료 체험(30일)이면 내 일정 숫자 그대로 정산 리포트 PDF·CSV·오프라인 팩까지',
-            'All free in beta · with the free 30-day Team Pass trial, make the report PDF/CSV and offline pack from your own numbers',
-          )}
-        </span>
-        <ChevronRight size={14} className="shrink-0 text-brand-700" aria-hidden="true" />
-      </button>
-
-      {/*
-       * v23.63 ① — "3,900원이 여행 1회 기준으로 왜 그 값인가"(3자 공통 수익 지적)에 **숫자로** 답한다.
-       * 이 화면의 실제 인원수로 나눠 1인당 부담을 보여 주고, 구독이 아니라 **일정 1건에 한 번**임을
-       * 같은 줄에 적는다. 금액 자체는 페이월 기준 줄 1곳 계약(v23.43 ④)을 지키고 여기서는 1인당만.
-       * 지금은 베타라 실제 결제가 없다는 사실도 함께 둔다(과장 없음).
-       */}
-      {!pro && members.length >= 2 && (
-        <p className="mt-1.5 px-1 text-[10.5px] font-semibold leading-relaxed text-ink-soft" data-testid="split-pass-basis">
-          {tr(`이번 일정 ${members.length}명 · 정식 출시 후 팀 패스 ${won(Math.round(PRO_PASS_PRICE_KRW))}이면 1인당 약 ${won(Math.round(PRO_PASS_PRICE_KRW / members.length))}꼴`, `${members.length} people on this plan · the ${won(Math.round(PRO_PASS_PRICE_KRW))} Team Pass after launch is about ${won(Math.round(PRO_PASS_PRICE_KRW / members.length))} each`)}
-          <span className="mt-0.5 block text-[10px] text-ink-faint">
-            {/*
-             * v23.81 ④ — 3,900원의 가치 명분(리포트 PDF·CSV·오프라인 팩)과 베타 신뢰를 같은 줄에 또렷하게.
-             * v23.65 ② — '자동 결제 없음'은 앞의 '일정 1건에 한 번(30일)'과 같은 사실이라 지웠다.
-             */}
+      <div className="mt-1 rounded-xl bg-[#EEF5FF] p-1.5" data-testid="split-pass-block">
+        <button
+          type="button"
+          onClick={() => setReportOpen(true)}
+          className="flex min-h-[36px] w-full items-center justify-between gap-2 rounded-lg px-1.5 py-1 text-left active:bg-[#E0EDFF]"
+          data-testid="split-report-connect"
+        >
+          <span className="min-w-0 text-[12px] font-bold leading-snug text-brand-700">
             {tr(
-              `리포트 PDF·CSV·오프라인 팩까지 · 일정 1건에 한 번(${PRO_PASS_DAYS}일) · 베타에는 결제 없음`,
-              `Report PDF·CSV and offline pack · once per plan (${PRO_PASS_DAYS} days) · no charge in the beta`,
+              '지금은 전부 무료 베타 · 팀 패스 무료 체험(30일)이면 내 일정 숫자 그대로 정산 리포트 PDF·CSV·오프라인 팩까지',
+              'All free in beta · with the free 30-day Team Pass trial, make the report PDF/CSV and offline pack from your own numbers',
             )}
           </span>
-        </p>
-      )}
-
-      {/*
-       * v23.64 ② — "왜 3,900원인가"의 **비교 기준**(3자 공통 최우선, 수익 6.2).
-       * v23.65 ② — 3자 지적("같은 취지 문장이 정산·페이월·마이에 흘어져 있으면 피곤하다")대로,
-       * 뜻이 겹치는 꼬리를 질랐다 — '엑셀로 옮겨 적지 않고'는 바로 위 리포트 카드가 이미 말한다.
-       * 비교(무료는 화면 / 패스는 파일)는 이 한 줄에만 남기고, 항목별 상세 비교는 페이월이 가진다.
-       */}
-      {!pro && (
-        <p className="mt-1 px-1 text-[10px] leading-relaxed text-ink-faint" data-testid="split-pass-compare">
-          {tr(
-            '무료 정산은 화면에서 바로 · 패스 리포트는 같은 숫자를 CSV·PDF 파일 하나로(예: 통화 3종·지출 10건)',
-            'Free split stays on screen · the pass report puts the same numbers in one CSV/PDF (e.g. 3 currencies, 10 expenses)',
-          )}
-        </p>
-      )}
+          <ChevronRight size={14} className="shrink-0 text-brand-700" aria-hidden="true" />
+        </button>
+        {/*
+         * v23.63 ① — "3,900원이 여행 1회 기준으로 왜 그 값인가"(3자 공통 수익 지적)에 **숫자로** 답한다.
+         * 실제 인원수로 나눠 1인당 부담을 보여 주고, 구독이 아니라 **일정 1건에 한 번**임을 같은 줄에 적는다.
+         * 금액 자체는 페이월 기준 줄 1곳 계약(v23.43 ④)을 지키고 여기서는 1인당만 — 문구는 이 블록 한 곳에 모은다.
+         */}
+        {!pro && members.length >= 2 && (
+          <p className="mt-0.5 px-1.5 text-[12px] font-semibold leading-relaxed text-brand-700/90" data-testid="split-pass-basis">
+            {tr(
+              `이번 일정 ${members.length}명 · 정식 출시 후 팀 패스 ${won(Math.round(PRO_PASS_PRICE_KRW))}이면 1인당 약 ${won(Math.round(PRO_PASS_PRICE_KRW / members.length))}꼴 · 일정 1건에 한 번(${PRO_PASS_DAYS}일)`,
+              `${members.length} people on this plan · the ${won(Math.round(PRO_PASS_PRICE_KRW))} Team Pass after launch is about ${won(Math.round(PRO_PASS_PRICE_KRW / members.length))} each · once per plan (${PRO_PASS_DAYS} days)`,
+            )}
+          </p>
+        )}
+      </div>
 
       <div className="space-y-1.5">
         {loading && <div className="h-16 animate-pulse rounded-2xl bg-white" />}
@@ -776,7 +754,7 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
               <Receipt size={24} />
             </span>
             <p className="text-[13px] font-semibold text-ink-soft">{tr('숙소·식비·티켓을 기록해 보세요', 'Log stays, meals and tickets')}</p>
-            <p className="mt-0.5 text-[11.5px] text-ink-mute">{tr('참여자별로 나눠서 정확하게 계산해 드려요.', 'We split it per person.')}</p>
+            <p className="mt-0.5 text-[12px] text-ink-mute">{tr('참여자별로 나눠서 정확하게 계산해 드려요.', 'We split it per person.')}</p>
             {/*
              * v23.49 ④ — 비어 있는 정산 탭이 "무엇을 넣으면 무엇이 나오는지"를 보여 주지 않아(Claude·Gemini)
              * 첫 지출을 넣기 전에 결과 모양을 알 수 없었다. DB 시드 없이 **화면 안 예시**로만 보여 준다.
@@ -785,9 +763,9 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
               className="mt-2.5 w-full rounded-xl border border-dashed border-[#DDE3EA] bg-white/70 px-3 py-2 text-left"
               data-testid="split-empty-example"
             >
-              <p className="text-[10px] font-extrabold tracking-wide text-ink-soft">{tr('예시 · 3명이 저녁 45,000원', 'Example · dinner ₩45,000 for 3')}</p>
-              <p className="mt-1 text-[10.5px] leading-snug text-ink-mute">{tr('총무가 먼저 냈다면 → 두 명이 15,000원씩 보내면 끝', 'Treasurer paid → the other two send ₩15,000 each')}</p>
-              <p className="mt-0.5 text-[10.5px] leading-snug text-ink-mute">{tr('한 명이 더 냈다면 → 적게 낸 사람 몫만 채워서 계산', 'Someone paid more → only the gap is settled')}</p>
+              <p className="text-[12px] font-extrabold tracking-wide text-ink-soft">{tr('예시 · 3명이 저녁 45,000원', 'Example · dinner ₩45,000 for 3')}</p>
+              <p className="mt-1 text-[12px] leading-snug text-ink-mute">{tr('총무가 먼저 냈다면 → 두 명이 15,000원씩 보내면 끝', 'Treasurer paid → the other two send ₩15,000 each')}</p>
+              <p className="mt-0.5 text-[12px] leading-snug text-ink-mute">{tr('한 명이 더 냈다면 → 적게 낸 사람 몫만 채워서 계산', 'Someone paid more → only the gap is settled')}</p>
             </div>
             <button
               type="button"
@@ -809,7 +787,7 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
               <button
                 type="button"
                 onClick={() => setDemoMode('treasurer')}
-                className="mt-1.5 inline-flex min-h-[32px] items-center gap-1 rounded-full border border-[#DCE9FF] bg-[#F4F9FF] px-3 text-[11px] font-bold text-brand-700"
+                className="mt-1.5 inline-flex min-h-[32px] items-center gap-1 rounded-full border border-[#DCE9FF] bg-[#F4F9FF] px-3 text-[12px] font-bold text-brand-700"
                 data-testid="split-demo-start"
               >
                 <Users size={12} /> {tr('예시로 채워보기', 'Try a sample split')}
@@ -822,9 +800,9 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
                   data-demo-mode={demoMode}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <p className="text-[10.5px] font-extrabold text-brand-700">{tr('예시로 계산해 보기', 'Sample calculation')}</p>
+                    <p className="text-[12px] font-extrabold text-brand-700">{tr('예시로 계산해 보기', 'Sample calculation')}</p>
                     <span
-                      className="shrink-0 rounded-full bg-white px-1.5 py-0.5 text-[9px] font-bold text-ink-mute ring-1 ring-[#E5E8EB]"
+                      className="shrink-0 rounded-full bg-white px-1.5 py-0.5 text-[12px] font-bold text-ink-mute ring-1 ring-[#E5E8EB]"
                       data-testid="split-demo-badge"
                     >
                       {tr('저장 안 됨', 'Not saved')}
@@ -836,7 +814,7 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
                       role="tab"
                       aria-selected={demoMode === 'treasurer'}
                       onClick={() => setDemoMode('treasurer')}
-                      className={`min-h-[28px] flex-1 rounded-md text-[10.5px] font-bold ${demoMode === 'treasurer' ? 'bg-brand text-white' : 'text-ink-mute'}`}
+                      className={`min-h-[28px] flex-1 rounded-md text-[12px] font-bold ${demoMode === 'treasurer' ? 'bg-brand text-white' : 'text-ink-mute'}`}
                       data-testid="split-demo-mode-treasurer"
                     >
                       {tr('한 명이 먼저 결제', 'One paid first')}
@@ -846,7 +824,7 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
                       role="tab"
                       aria-selected={demoMode === 'each'}
                       onClick={() => setDemoMode('each')}
-                      className={`min-h-[28px] flex-1 rounded-md text-[10.5px] font-bold ${demoMode === 'each' ? 'bg-brand text-white' : 'text-ink-mute'}`}
+                      className={`min-h-[28px] flex-1 rounded-md text-[12px] font-bold ${demoMode === 'each' ? 'bg-brand text-white' : 'text-ink-mute'}`}
                       data-testid="split-demo-mode-each"
                     >
                       {tr('각자 결제', 'Each paid')}
@@ -854,7 +832,7 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
                   </div>
                   <ul className="mt-1.5 space-y-0.5">
                     {demo.rows.map((row) => (
-                      <li key={row.id} className="flex items-baseline justify-between gap-2 text-[10.5px] text-ink-soft">
+                      <li key={row.id} className="flex items-baseline justify-between gap-2 text-[12px] text-ink-soft">
                         <span className="min-w-0 truncate">
                           {row.title} · {demo.people.find((m) => m.id === row.payer_id)?.name}
                         </span>
@@ -863,16 +841,16 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
                     ))}
                   </ul>
                   <div className="mt-1.5 rounded-lg bg-white px-2 py-1.5" data-testid="split-demo-result">
-                    <p className="text-[10.5px] font-bold text-ink">
+                    <p className="text-[12px] font-bold text-ink">
                       {tr('총 {v}', 'Total {v}', { v: won(demo.result.total) })}
-                      <span className="mx-1 text-[9px] text-ink-faint">·</span>
+                      <span className="mx-1 text-[12px] text-ink-faint">·</span>
                       {tr('1인당 {v}', '{v} each', { v: won(demo.result.per_person) })}
                     </p>
                     {demo.result.transfers.length === 0 ? (
-                      <p className="mt-0.5 text-[10px] text-ink-mute">{tr('서로 보낼 돈이 없어요', 'Nothing to transfer')}</p>
+                      <p className="mt-0.5 text-[12px] text-ink-mute">{tr('서로 보낼 돈이 없어요', 'Nothing to transfer')}</p>
                     ) : (
                       demo.result.transfers.map((t) => (
-                        <p key={`${t.from_id}-${t.to_id}`} className="mt-0.5 text-[10px] text-ink-soft" data-testid="split-demo-transfer">
+                        <p key={`${t.from_id}-${t.to_id}`} className="mt-0.5 text-[12px] text-ink-soft" data-testid="split-demo-transfer">
                           {t.from_name} → {t.to_name}{' '}
                           <span className="tnum font-bold text-brand-700">{won(t.amount)}</span>
                         </p>
@@ -882,7 +860,7 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
                   <button
                     type="button"
                     onClick={() => setDemoMode('none')}
-                    className="mt-1.5 inline-flex min-h-[28px] items-center gap-0.5 text-[10px] font-bold text-ink-mute"
+                    className="mt-1.5 inline-flex min-h-[28px] items-center gap-0.5 text-[12px] font-bold text-ink-mute"
                     data-testid="split-demo-reset"
                   >
                     {tr('예시 지우기', 'Clear sample')}
@@ -907,7 +885,7 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
               <Avatar name={payer ? nm(payer) : '?'} size={30} index={payer ? colorIndex(payer.id) : 0} />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-[13.5px] font-semibold text-ink">{exp.title}</p>
-                <p className="mt-0.5 flex items-center gap-1 text-[11px] text-ink-mute">
+                <p className="mt-0.5 flex items-center gap-1 text-[12px] text-ink-mute">
                   <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: EXPENSE_CATEGORY_META[(exp.category ?? 'etc') as keyof typeof EXPENSE_CATEGORY_META].dot }} />
                   {EXPENSE_CATEGORY_META[(exp.category ?? 'etc') as keyof typeof EXPENSE_CATEGORY_META].label} · {tr('{n} 결제', 'paid by {n}', { n: payer ? nm(payer) : tr('알 수 없음', 'Unknown') })} ·{' '}
                   {exp.split_mode === 'exact'
@@ -917,12 +895,12 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
                 {hasSnapshot && snapshotCurrency ? (
                   <>
                     {/* 금액은 제목(`구로몬 시장 간식 (¥8,000)`)이 이미 말한다 — 여기서는 '그때 환율'만. */}
-                    <p className="mt-0.5 text-[10.5px] text-ink-mute" data-testid="expense-fx">
+                    <p className="mt-0.5 text-[12px] text-ink-mute" data-testid="expense-fx">
                       {tr('작성 시점 환율', 'rate at entry')}{' '}
                       {tr(ratePairLabel(snapshotCurrency, snapshotRate), ratePairLabel(snapshotCurrency, snapshotRate, true))}
                     </p>
                     {rateDiffers && (
-                      <p className="mt-0.5 text-[10.5px] leading-snug text-ink-soft" data-testid="expense-fx-now">
+                      <p className="mt-0.5 text-[12px] leading-snug text-ink-soft" data-testid="expense-fx-now">
                         {tr(
                           `현재 참고 ${ratePairLabel(snapshotCurrency, nowRate)} · 기록한 날 환율로 계산`,
                           `now ${ratePairLabel(snapshotCurrency, nowRate, true)} · rate set at log time`,
@@ -936,7 +914,7 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
               <button
                 type="button"
                 onClick={() => removeExpense(exp.id)}
-                className={`-my-1 flex min-h-[30px] min-w-[30px] shrink-0 items-center justify-center rounded-md px-2 text-[10.5px] font-bold ${
+                className={`-my-1 flex min-h-[30px] min-w-[30px] shrink-0 items-center justify-center rounded-md px-2 text-[12px] font-bold ${
                   confirmDelete === exp.id ? 'bg-[#FFECEE] text-[#D14343]' : 'text-ink-faint'
                 }`}
                 aria-label={tr(`${exp.title} 삭제`, `Delete ${exp.title}`)}
@@ -970,7 +948,7 @@ export function SplitTab({ plan, onPlanChanged, onOpenPaywall }: { plan: Plan; o
               <span className="inline-flex items-center gap-1">
                 <ScanLine size={16} /> {tr('영수증 1초 스캔', 'Scan a receipt')}
               </span>
-              <span className="mt-0.5 text-[9.5px] font-semibold text-ink-faint" data-testid="receipt-free-left">
+              <span className="mt-0.5 text-[12px] font-semibold text-ink-faint" data-testid="receipt-free-left">
                 {pro
                   ? tr('팀 패스 · 무제한', 'Team Pass · unlimited')
                   : tr(`무료 ${scansLeft}/${RECEIPT_FREE_PER_PLAN}장 남음`, `${scansLeft} of ${RECEIPT_FREE_PER_PLAN} free left`)}

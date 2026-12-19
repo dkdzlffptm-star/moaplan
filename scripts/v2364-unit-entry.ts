@@ -46,8 +46,8 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.81', BUILD_TAG);
-  ok(pkg.version === '0.8.81', pkg.version);
+  ok(BUILD_TAG === 'v23.82', BUILD_TAG);
+  ok(pkg.version === '0.8.82', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -74,22 +74,16 @@ check('② ProModal — 기준 줄이 경계 카드 맨 위(CTA 가림 해소) �
 /* ③ */
 check('③ SplitTab — 무료 정산과 패스 리포트의 차이를 비교 기준 한 줄로 보여 준다', () => {
   const split = code('src/components/plan/SplitTab.tsx');
-  const at = split.indexOf('data-testid="split-pass-compare"');
-  ok(at > 0, '비교 기준 줄(split-pass-compare)이 없다');
-  const block = split.slice(at - 600, at + 900);
-  ok(/무료 정산은 화면에서 바로/.test(block), '무료 쪽 기준이 없다');
-  ok(/CSV·PDF/.test(block), '패스 리포트 결과물(CSV·PDF)이 없다');
-  ok(/통화 3종·지출 10건/.test(block), '비교 예시(통화·건수)가 없다');
-  /*
-   * v23.65 ② — '엑셀로 옮겨 적지 않고…' 꼬리를 질라 한 줄로 줄였다(같은 뜻이 리포트 카드·마이와
-   * 겹쳤다). 비교의 핵심(무료=화면 / 패스=파일 하나)과 예시는 그대로 남아 있는지만 본다.
-   */
-  ok(/파일 하나로/.test(block), '패스 리포트 결과물이 파일 하나라는 점이 없다');
+  ok(/data-testid="split-pass-block"/.test(split), '팀 패스 안내 블록(split-pass-block)이 없다');
+  const at = split.indexOf('data-testid="split-pass-block"');
+  const block = split.slice(at - 200, at + 2600);
+  ok(!/data-testid="split-pass-compare"/.test(split), '별도 비교 줄(split-pass-compare)이 남았다(v23.82 ③)');
+  ok(/무료/.test(block) && /PDF·CSV/.test(block) && /오프라인 팩/.test(block), '무료/패스 결과물 대비가 사라졌다');
+  ok(/1인당 약/.test(block), '1인당 근거가 블록에 없다');
+  ok(/PRO_PASS_PRICE_KRW/.test(block), '가격 상수로 계산하지 않는다');
   ok(!/3,900원/.test(block), '금액 리터럴이 들어갔다(페이월 1회 계약)');
-  /* 무료 기능을 줄이지 않는다 — 비교 줄은 설명이고, 미리보기·무료 정산 문구는 그대로 있어야 한다. */
   ok(/미리보기 무료/.test(split), '무료 미리보기 문구가 사라졌다');
-  ok(!/한도|제한|잠금/.test(block), '비교 줄이 무료 기능 제한처럼 읽히는 단어를 쓴다');
-  return '무료=화면 / 패스=CSV·PDF 한 장 · 제한 없음';
+  return '팀 패스 안내 한 블록(무료/패스 대비 + 1인당 근거) · 비교 줄 제거';
 });
 
 /* ④ */

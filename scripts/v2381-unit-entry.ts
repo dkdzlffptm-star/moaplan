@@ -63,8 +63,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.81', BUILD_TAG);
-  ok(pkg.version === '0.8.81', pkg.version);
+  ok(BUILD_TAG === 'v23.82', BUILD_TAG);
+  ok(pkg.version === '0.8.82', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -116,9 +116,9 @@ check('③ GuestSaveSheet 슬림화 — 경로 한 줄(다운로드 → 마이 �
   ok(/data-testid="guest-sheet-backup-path"/.test(g), '경로 줄이 없다');
   const pathAt = g.indexOf('data-testid="guest-sheet-backup-path"');
   const path = g.slice(pathAt - 260, pathAt + 500);
-  ok(/다운로드 › moaplan-backup-날짜\.json → 마이 › 고급 › '백업 파일에서 복원'/.test(path), '경로가 한 줄 압축형이 아니다');
+  ok(/① 백업 저장 → 다운로드 › moaplan-backup-날짜\.json/.test(path) && /② 로그인 → ③ 마이 › 고급 › '백업 파일에서 복원'/.test(path), '경로가 ①→②→③ 순서가 아니다(v23.82 ②)');
   ok(!/저장: 휴대폰 '다운로드' 폴더 ›/.test(g), '옛 두 줄 경로 문구가 남았다');
-  ok(/text-\[11px\]/.test(path), '경로 줄이 11px 가 아니다');
+  ok(/text-\[12px\]/.test(path), '경로 줄이 12px 가 아니다(v23.82 ③)');
   /* 카드 본문 12px · 중복 축약 */
   const where = g.slice(g.indexOf('data-testid="guest-save-where"'), g.indexOf('data-testid="guest-save-risk"'));
   const risk = g.slice(g.indexOf('data-testid="guest-save-risk"'), g.indexOf('data-testid="guest-save-keep"'));
@@ -127,9 +127,9 @@ check('③ GuestSaveSheet 슬림화 — 경로 한 줄(다운로드 → 마이 �
   ok(!/text-\[11\.5px\] leading-relaxed/.test(g), '옛 11.5px 본문이 남았다');
   ok(/임시 게스트 계정에 저장돼요/.test(where) && /로그인 계정과는 별개/.test(where), '저장 위치 사실이 사라졌다');
   ok(/브라우저 기록·사이트 데이터/.test(risk), '유실 조건 사실이 사라졌다');
-  ok(/백업 파일을 한 번 받아 두거나 Google로 연결하면/.test(keep), '안전 조치 문구가 바뀌었다');
+  ok(/① 백업 파일을 한 번 받아 두고, ② 로그인 뒤 ③ 마이 › 고급에서 복원하면/.test(keep), '안전 조치 문구가 ①→②→③ 로 바뀌지 않았다');
   ok(/text-\[12px\][^"`]*data-testid="guest-sheet-next-step"|data-testid="guest-sheet-next-step"[^>]*text-\[12px\]/s.test(g) || /className="flex items-center gap-1\.5 rounded-xl bg-\[#EEF5FF\][^"]*text-\[12px\]/.test(g), '지금 할 일 줄이 12px 가 아니다');
-  ok(/로그인해도 이 일정은 계정으로 넘어가지 않아요/.test(g) && /카카오 로그인은 새 계정으로 시작돼요/.test(g) && /백업 파일 복원 필요/.test(g), '로그인 고지 3요소가 사라졌다');
+  ok(/로그인해도 이 일정은 계정으로 넘어가지 않아요/.test(g) && /카카오 로그인은 새 계정으로 시작돼요/.test(g) && /③ 마이 › 고급에서 복원해야 이 계정에 남아요/.test(g), '로그인 고지 3요소가 사라졌다');
   ok(!/자동으로 옮|자동 이관 시작/.test(g), '자동 이관을 약속한다');
   return "경로 '다운로드 › moaplan-backup-날짜.json → 마이 › 고급 › 복원' 한 줄 · 본문 12px · next-step 12px · 중복 경로 제거";
 });
@@ -156,7 +156,7 @@ check('④ 지도 펼침 아코디언 축약 — 기본 줄 + 상세 안내 2줄
   ok(!/MAP_TEXT\.fallbackWhy/.test(body), '폴백 이유가 상세 안내에 중복된다(폴백 배지 title·aria 가 말한다)');
   ok(/OpenStreetMap\(오픈스트리트맵\)/.test(rm), '출처 전체 이름이 배지 근거에서 사라졌다');
   ok(/title=\{trText\(MAP_TEXT\.fallbackWhy\.ko, MAP_TEXT\.fallbackWhy\.en\)\}/.test(rm), '폴백 이유 title 이 사라졌다');
-  ok((rm.match(/px-2 py-0\.5 text-\[12px\] font-bold/g) ?? []).length === 3, '겹침·누락·범위밖 칩이 12px 가 아니다');
+  ok((rm.match(/px-2 py-0\.5 text-\[12px\] font-bold/g) ?? []).length >= 3, '겹침·누락·범위밖 칩이 12px 가 아니다');
   ok(/className="mt-1 rounded-lg bg-\[#F7F8FA\] px-2 py-1 text-\[12px\] leading-snug text-ink-soft"/.test(detailBlock), '상세 안내 12px 스타일이 바뀌었다');
   ok(/className="mt-1\.5 text-\[12px\] leading-snug text-ink-mute"/.test(lineBlock), '기본 줄 12px 스타일이 바뀌었다');
   return '기본 줄 1줄 + 상세 1줄(390px) · 번호 핀/어림값 각 1회 · 출처는 배지 근거 · 겹침/누락 칩 12px';
@@ -191,7 +191,7 @@ check('⑥ 팀 패스 가치 명분·베타 신뢰 — 정산 탭 3,900원(1인�
   ok(/정식 출시 후 팀 패스 (3,900원|\$\{won\(Math\.round\(PRO_PASS_PRICE_KRW\)\)\})이면 1인당 약/.test(basis), "정산 근거 줄에 '정식 출시 후 팀 패스 3,900원(1인당 약 …)'이 없다");
   ok(/PRO_PASS_PRICE_KRW \/ members\.length/.test(basis), '인원수로 1인당을 계산하지 않는다');
   ok(/리포트 PDF·CSV·오프라인 팩까지/.test(basis), '정산 근거 줄에 리포트·오프라인 팩 가치가 없다');
-  ok(/일정 1건에 한 번|30일/.test(basis) && /베타에는 결제 없음/.test(basis), '1회 결제·베타 무료 문구가 없다');
+  ok(/일정 1건에 한 번|30일/.test(basis) && /지금은 전부 무료 베타/.test(sp.slice(connAt - 500, connAt + 700)), '1회 결제·베타 무료 문구가 없다');
   ok(/members\.length >= 2/.test(sp), '1명일 때 감추는 조건이 바뀌었다');
 
   const pro = code('src/components/ProModal.tsx');

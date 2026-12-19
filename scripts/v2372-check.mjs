@@ -432,7 +432,7 @@ try {
   });
   record(
     "⑤ 경계 카드 '패스에서 열려요' — 기능 단위 2열 대비 5항목 · 샘플 2항목은 알약형 '미리보기 ↗' 버튼",
-    passDetail.grid && passDetail.items.length === 5 && passDetail.items[0] === 'AI 10초 코스 2회 이후 → 무제한' && passDetail.items[1] === '영수증 AI 스캔 3장 이후 → 무제한' && passDetail.items[4] === '포토북 30장 이후 → 무제한' && /^정산 리포트 미리보기 ↗$/.test(passDetail.items[2] ?? '') && /^오프라인 팩 미리보기 ↗$/.test(passDetail.items[3] ?? ''),
+    passDetail.grid && passDetail.items.length === 5 && passDetail.items[0] === 'AI 코스 2회↑ 무제한' && passDetail.items[1] === '영수증 3장↑ 무제한' && passDetail.items[4] === '포토북 30장↑ 무제한' && /^정산 리포트 미리보기 ↗$/.test(passDetail.items[2] ?? '') && /^오프라인팩 미리보기 ↗$/.test(passDetail.items[3] ?? ''),
     `항목 ${passDetail.items.length}개 · ${passDetail.items.join(' / ').slice(0, 120)}`,
   );
   record(

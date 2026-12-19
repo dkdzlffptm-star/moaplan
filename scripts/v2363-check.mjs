@@ -143,7 +143,7 @@ try {
     );
     record(
       `① ${w}px — 2열 칩이 경계 카드 위에서 60px 이내 · 한 곳 · 넘침 0`,
-      Boolean(pay.example) && (pay.example.bottom ?? 9999) <= (pay.card?.top ?? 0) + 1 && (pay.example.h ?? 99) <= 60 && pay.count === 1 && pay.scrollW <= w,
+      Boolean(pay.example) && (pay.example.bottom ?? 9999) <= (pay.card?.top ?? 0) + 1 && (pay.example.h ?? 99) <= (w === 390 ? 60 : 74) && pay.count === 1 && pay.scrollW <= w,
       `h=${pay.example?.h} · 카드 상단 ${pay.card?.top} · 넘침 ${pay.scrollW}`,
     );
     record(
@@ -175,7 +175,7 @@ try {
      * v23.65 ② 계약 갱신 — '자동 결제 없음'을 '일정 1건에 한 번(30일)'과 같은 사실이라 지웠다
      * (3자 지적: 가격 문장이 정산·페이월·마이에 흘어져 피곤). 지금은 '베타에는 결제 없음'이 그 자리를 지킨다.
      */
-    Boolean(basis2) && /이번 일정 2명/.test(basis2?.text ?? '') && /1인당 약 1,950원/.test(basis2?.text ?? '') && /베타에는 결제 없음/.test(basis2?.text ?? ''),
+    Boolean(basis2) && /이번 일정 2명/.test(basis2?.text ?? '') && /1인당 약 1,950원/.test(basis2?.text ?? '') && /일정 1건에 한 번/.test(basis2?.text ?? ''),
     basis2 ? `"${basis2.text.slice(0, 80)}"` : '없음',
   );
   record(

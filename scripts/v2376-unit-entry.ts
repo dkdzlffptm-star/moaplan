@@ -40,8 +40,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.81', BUILD_TAG);
-  ok(pkg.version === '0.8.81', pkg.version);
+  ok(BUILD_TAG === 'v23.82', BUILD_TAG);
+  ok(pkg.version === '0.8.82', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -74,7 +74,7 @@ check('② 게스트 시트 단계 대비 — 단계 칩(활성=색) · 지금 �
   ok(!/guest-sheet-kakao/.test(g), '하단 카카오 상자가 남았다');
   ok(/로그인해도 이 일정은 계정으로 넘어가지 않아요/.test(g), '자동 이관 아님 안내가 없다');
   ok(!/자동으로 옮|자동 이관/.test(g), '자동 이관을 약속하고 있다(보류 항목)');
-  ok(/3번 복원까지 해야 계정에 남아요/.test(g) && /moaplan-backup/.test(g), '복원 안내·경로 줄이 사라졌다');
+  ok(/③ 복원까지 해야 이 계정에 남아요/.test(g) && /moaplan-backup/.test(g), '복원 안내·경로 줄이 사라졌다');
   return '단계 칩(1 노랑/완료 초록 → 2 브랜드) · next-step 한 줄(11.5px) · 버튼 1 백업(btn-primary) → 2 Google(흰 테두리) · 자동 이관 0';
 });
 
@@ -132,7 +132,7 @@ check('⑤ 정산→리포트 연결 — 견본 진입 바로 아래 팀 패스 
   ok(/팀 패스 무료 체험\(30일\)/.test(conn), '팀 패스 무료 체험(30일) 문구가 없다');
   ok(/내 일정 숫자 그대로/.test(conn) && /정산 리포트 PDF·CSV/.test(conn), '내 일정 리포트 PDF·CSV 연결 문구가 없다');
   ok(/text-\[12px\] font-bold/.test(conn), '연결 줄 글자가 12px 가 아니다(v23.81 ③)');
-  ok(/mt-1 flex min-h-\[36px\] w-full/.test(conn), '연결 줄 버튼 높이(36px)가 아니다');
+  ok(/flex min-h-\[36px\] w-full items-center justify-between/.test(conn), '연결 줄 버튼 높이(36px)가 아니다');
   /* 결제·카드 등록 약속·문구 없음(베타 체험) */
   ok(!/결제하기|카드 등록|purchase\(/.test(conn), '결제·카드 흐름이 생겼다');
   ok(/베타/.test(sp) || /무료 체험/.test(conn), '베타 무료 체험 표기가 없다');

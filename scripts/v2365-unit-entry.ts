@@ -44,8 +44,8 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.81', BUILD_TAG);
-  ok(pkg.version === '0.8.81', pkg.version);
+  ok(BUILD_TAG === 'v23.82', BUILD_TAG);
+  ok(pkg.version === '0.8.82', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -74,15 +74,14 @@ check('② 게스트 첫 저장 — 첫 항목부터 상주 스트립 · 백업 
 check('③ 가격 문구 — 정산·마이는 짧게, 기준·비교는 페이월에', () => {
   const split = code('src/components/plan/SplitTab.tsx');
   const basisAt = split.indexOf('data-testid="split-pass-basis"');
-  const cmpAt = split.indexOf('data-testid="split-pass-compare"');
-  ok(basisAt > 0 && cmpAt > 0, '정산의 근거·비교 줄이 없다');
-  const basis = split.slice(basisAt - 400, basisAt + 900);
+  ok(basisAt > 0, '정산의 근거 줄이 없다');
+  const basis = split.slice(basisAt - 1200, basisAt + 900);
   ok(/1인당 약/.test(basis) && /일정 1건에 한 번/.test(basis), '1인당·1회 근거가 사라졌다');
-  ok(/베타에는 결제 없음/.test(basis), '베타 무료 사실이 없다');
+  ok(/지금은 전부 무료 베타/.test(basis), '무료 베타 사실이 없다');
   ok(!/자동 결제 없음/.test(basis), "'자동 결제 없음'이 '일정 1건에 한 번'과 겹친 채 남아 있다");
-  const cmp = split.slice(cmpAt - 200, cmpAt + 700);
-  ok(/무료 정산은 화면에서 바로/.test(cmp) && /CSV·PDF/.test(cmp), '무료/패스 차이가 사라졌다');
-  ok(!/엑셀/.test(cmp), "비교 줄에 '엑셀'이 남아 카드 칩과 겹친다");
+  ok(/정산 리포트 PDF·CSV·오프라인 팩까지/.test(basis) && /PDF·CSV/.test(basis), '무료/패스 차이가 사라졌다');
+  ok(!/data-testid="split-pass-compare"/.test(split), '별도 비교 줄이 남았다(v23.82 ③)');
+  ok(!/엑셀/.test(basis), "'엑셀'이 남아 카드 칩과 겹친다");
   /* 리포트 카드는 '무엇이 담기나'만 말하고 형식은 칩이 맡는다. */
   ok(!/엑셀 CSV와 PDF 한 장으로/.test(split), '리포트 카드 문장이 형식 칩과 같은 말을 두 번 한다');
   ok(/통화별 합계·적용 환율·참여자 부담·최소 이체까지/.test(split), '리포트 카드가 무엇이 담기는지 말하지 않는다');

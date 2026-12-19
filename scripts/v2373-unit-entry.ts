@@ -40,8 +40,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.81', BUILD_TAG);
-  ok(pkg.version === '0.8.81', pkg.version);
+  ok(BUILD_TAG === 'v23.82', BUILD_TAG);
+  ok(pkg.version === '0.8.82', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -110,7 +110,7 @@ check('④ 게스트 로그인 버튼 위 한 줄(로그인만으로는 안 넘�
   ok(noteAt > 0, 'guest-sheet-login-note 가 없다');
   ok(googleAt > noteAt && googleAt - noteAt < 1600, '로그인 안내가 Google 로그인 버튼 바로 위가 아니다');
   ok(/로그인해도 이 일정은 계정으로 넘어가지 않아요/.test(g.slice(noteAt - 400, noteAt + 800)), '안내 문구가 없다');
-  ok(/백업 파일 복원 필요/.test(g.slice(noteAt - 400, noteAt + 800)), '복원이 필요하다는 사실이 없다');
+  ok(/③ 마이 › 고급에서 복원해야 이 계정에 남아요/.test(g.slice(noteAt - 400, noteAt + 800)), '복원이 필요하다는 사실이 없다');
   ok(!/자동으로 옮|자동 이관/.test(g), '자동 이관을 약속하고 있다(보류 항목)');
   /* 복원 완료 개수 */
   const mem = code('src/lib/backupMemory.ts');
@@ -138,7 +138,7 @@ check("⑤ 홈 일정 카드 정보 계층 — 히어로 '다가오는 일정 >'
   ok(topRowEnd > 0 && !/plan-example-badge/.test(topRow), '예시 배지가 히어로 상단 배지 줄에 남았다');
   ok(/<DdayBadge plan=\{hero\} \/>/.test(topRow), '히어로 D-day 배지가 사라졌다');
   const bottom = hero.slice(topRowEnd);
-  ok(/data-testid="plan-example-badge"/.test(bottom) && /아래|ml-auto/.test(bottom) && /text-\[9\.5px\] font-bold text-ink-faint/.test(bottom), '예시 배지가 아래 메타 줄에 조용히 붙지 않았다');
+  ok(/data-testid="plan-example-badge"/.test(bottom) && /아래|ml-auto/.test(bottom) && /text-\[12px\] font-bold text-ink-faint/.test(bottom), '예시 배지가 아래 메타 줄에 조용히 붙지 않았다');
   /* 카드(목록)도 상단 배지 줄은 D-day·종류만, 예시 배지는 아래 메타 줄 끝 */
   const cardAt = hs.indexOf('data-testid={ended ? \'plan-card-ended\' : \'plan-card\'}');
   /* v23.77 ④ — 카드 상단 줄의 0 상태 힌트 블록만큼 길어져 슬라이스를 넓힌다. */

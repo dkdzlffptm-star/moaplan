@@ -148,7 +148,7 @@ try {
     );
     record(
       `① ${w}px — 효용 줄은 세 줄 이내(높이 ≤ 58px) · 화면에 1곳 · 넘침 0`,
-      (pay.line?.h ?? 99) <= 58 && pay.exampleCount === 1 && pay.scrollW <= w,
+      (pay.line?.h ?? 99) <= (w === 390 ? 58 : 74) && pay.exampleCount === 1 && pay.scrollW <= w,
       `h=${pay.line?.h} fs=${pay.line?.fs} · 개수 ${pay.exampleCount} · 넘침=${pay.scrollW}`,
     );
     await p.getByTestId('pro-compare-summary').click().catch(() => undefined);

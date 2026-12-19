@@ -42,8 +42,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.81', BUILD_TAG);
-  ok(pkg.version === '0.8.81', pkg.version);
+  ok(BUILD_TAG === 'v23.82', BUILD_TAG);
+  ok(pkg.version === '0.8.82', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -60,14 +60,14 @@ check("② 페이월 샘플 미리보기 — 알약형 '미리보기 ↗' 버튼
     const start = unlocks.lastIndexOf('<button', at);
     const btn = unlocks.slice(start, unlocks.indexOf('</button>', at) + 9);
     ok(/rounded-full/.test(btn), `${id} 가 알약형(rounded-full) 버튼이 아니다`);
-    ok(/min-h-\[18px\]/.test(btn) && /text-\[9px\]/.test(btn), `${id} 버튼 크기 계약이 다르다`);
+    ok(/min-h-\[22px\]/.test(btn) && /text-\[12px\]/.test(btn), `${id} 버튼 크기 계약이 다르다(v23.82 ③ 12px)`);
     ok(/bg-white/.test(btn) && /ring-1/.test(btn) && /text-brand-700/.test(btn), `${id} 가 버튼으로 보이지 않는다(배경·테두리·글자색)`);
     ok(/미리보기/.test(btn) && /↗/.test(btn), `${id} 문구가 '미리보기 ↗' 가 아니다`);
     ok(/무료 미리보기/.test(btn), `${id} aria 에 '무료 미리보기' 가 없다`);
     ok(!/underline/.test(btn) && !/decoration-dotted/.test(btn), `${id} 에 점선 밑줄이 남았다`);
   }
-  ok(unlocks.includes('정산 리포트') && unlocks.includes('오프라인 팩'), '기능 이름이 사라졌다');
-  for (const word of ['AI 10초 코스 2회 이후', '영수증 AI 스캔 3장 이후', '포토북 30장 이후']) ok(unlocks.includes(word), `기존 항목 '${word}' 가 없다`);
+  ok(unlocks.includes('정산 리포트') && unlocks.includes('오프라인팩'), '기능 이름이 사라졌다');
+  for (const word of ['AI 코스 2회↑', '영수증 3장↑', '포토북 30장↑']) ok(unlocks.includes(word), `기존 항목 '${word}' 가 없다`);
   ok(/setSampleOpen\('report'\)/.test(pro) && /setSampleOpen\('offline'\)/.test(pro), '페이월이 샘플 모달을 열지 않는다');
   ok(/SamplePreviewSheet/.test(pro), '샘플 모달이 연결되지 않았다');
   return "정산·오프라인 팩 항목 옆 알약형 '미리보기 ↗' 버튼 2개 · 점선 밑줄 0";

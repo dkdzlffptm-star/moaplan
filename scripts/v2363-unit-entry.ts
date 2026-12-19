@@ -45,8 +45,8 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.81', BUILD_TAG);
-  ok(pkg.version === '0.8.81', pkg.version);
+  ok(BUILD_TAG === 'v23.82', BUILD_TAG);
+  ok(pkg.version === '0.8.82', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -89,7 +89,7 @@ check('③ SplitTab — 정산 화면에 실제 인원수·1인당 부담·1회 
    * v23.65 ② 계약 갱신 — '자동 결제 없음'은 '일정 1건에 한 번'과 같은 사실이라 지웠고,
    * '지금은 베타라 무료'는 '베타에는 결제 없음'으로 짧게 바뀌었다(3자 지적: 가격 문장 중복).
    */
-  ok(/베타에는 결제 없음/.test(block), '베타 무료 사실이 없다');
+  ok(/지금은 전부 무료 베타/.test(block), '무료 베타 사실이 없다');
   ok(/정식 출시 후 팀 패스 (3,900원|\$\{won\(Math\.round\(PRO_PASS_PRICE_KRW\)\)\})/.test(block), '정산 화면의 3,900원 가치 근거 줄이 없다(v23.81 ④)');
   ok(/!pro && members\.length >= 2/.test(block), '팀 패스 사용 중이거나 1명일 때 감추지 않는다');
   const pro = code('src/lib/pro.ts');

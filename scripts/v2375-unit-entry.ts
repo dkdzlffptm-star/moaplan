@@ -42,8 +42,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.81', BUILD_TAG);
-  ok(pkg.version === '0.8.81', pkg.version);
+  ok(BUILD_TAG === 'v23.82', BUILD_TAG);
+  ok(pkg.version === '0.8.82', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -62,7 +62,7 @@ check('② 홈 게스트 백업 조건부 — 예시 일정만 있으면 가벼�
   ok(/onClick=\{\(\) => setSaveSheetOpen\(true\)\}/.test(light), 'light 가 같은 저장·백업 시트를 열지 않는다');
   ok(/예시 일정으로 둘러보는 중이에요/.test(light) && /내 일정을 만들면/.test(light), 'light 문구가 예시 일정 안내가 아니다');
   ok(!/유실|잃어버|사라져요/.test(light), 'light 문구가 유실 불안을 조성한다');
-  ok(/text-\[11\.5px\]/.test(light) && /px-1 py-1/.test(light), 'light 한 줄 타이포·여백이 아니다');
+  ok(/text-\[12px\]/.test(light) && /px-1 py-1/.test(light), 'light 한 줄 타이포·여백이 아니다');
   ok(!/home-guest-backup-progress|home-guest-backup-state|home-guest-backup-status/.test(light), 'light 안에 본격 카드의 막대·상태가 남았다');
   /* 본격 카드는 hasOwnPlan 분기 안에 그대로 */
   const fullAt = block.indexOf('data-testid="home-guest-backup-nudge"');
@@ -87,7 +87,7 @@ check('③ 지도 폴백 카드 컴팩트 — 고지 11.5px 한 줄(py-1) + 32px
   ok(linkAt > 0, '구글맵 동선 버튼이 없다');
   const link = rm.slice(linkAt - 700, linkAt + 900);
   ok(/min-h-\[32px\]/.test(link), '동선 버튼이 32px 컴팩트가 아니다');
-  ok(/bg-brand/.test(link) && /text-white/.test(link) && /text-\[11px\]/.test(link), '동선 버튼이 브랜드 채움 11px 이 아니다');
+  ok(/bg-brand/.test(link) && /text-white/.test(link) && /text-\[12px\]/.test(link), '동선 버튼이 브랜드 채움 12px 이 아니다');
   ok(/trText\('구글맵 동선 보기'/.test(link) && /구글맵 앱에서 이 동선 보기 — 무료 · 새 창/.test(link), '동선 버튼 문구가 바뀌었다');
   ok(/overflow-hidden rounded-lg border border-\[#DCE9FF\] bg-\[#F7FAFF\] py-1 pl-2\.5 pr-1/.test(rm), '폴백 카드 여백·테두리가 아니다');
   ok(!/fetch\(|apiKey|key=/.test(notice + link), '유료 API·외부 호출이 붙었다');
@@ -167,8 +167,8 @@ check('⑥ 홈 카드 협업 인지 — 열린 투표·초대한 일행 배지(�
   /* v23.77 ④ — 0 상태 힌트 대비를 ink-faint → ink-mute 로 올렸다(접근성). */
   ok(/text-ink-(faint|mute)/.test(hs) && /tr\('투표 0', 'Vote 0'\)/.test(hs) && /tr\('일행 0', 'Crew 0'\)/.test(hs), '0 상태 흐린 문구가 없다');
   ok(/heroOpenPolls > 0 \? 'text-brand-700' : 'text-ink-soft'/.test(hs) && /heroGuests > 0 \? 'text-ink-soft' : 'text-ink-soft'/.test(hs), '히어로 0 상태 흐림 처리가 아니다');
-  ok(/data-testid="home-stash-link"/.test(hs) && /navigate\('\/stash'\)/.test(hs.slice(hs.indexOf('home-stash-link') - 400, hs.indexOf('home-stash-link') + 200)), '홈 공동보관함 링크가 없다');
-  ok(/공동보관함/.test(hs.slice(hs.indexOf('home-stash-link') - 500, hs.indexOf('home-stash-link') + 400)), '공동보관함 라벨이 없다');
+  ok(!/data-testid="home-stash-link"/.test(hs), '홈 공동보관함 알약이 남았다(v23.82 ④ 하단 탭과 중복 제거)');
+  ok(/data-testid="home-store-footer"/.test(hs), '홈 백업 내보내기 버튼이 사라졌다');
   ok(!/자동으로 옮|자동 이관/.test(hs), '홈이 자동 이관을 약속한다(보류 항목)');
   return '히어로·카드 투표/일행 배지(있을 때만) + 홈 하단 공동보관함 링크(→ /stash)';
 });

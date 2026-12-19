@@ -42,8 +42,8 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(/^v23\.81$/.test(BUILD_TAG), BUILD_TAG);
-  ok(pkg.version === '0.8.81', pkg.version);
+  ok(/^v23\.82$/.test(BUILD_TAG), BUILD_TAG);
+  ok(pkg.version === '0.8.82', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -106,7 +106,7 @@ check('⑤ ProModal — 무료 한도와 팀 패스(3,900원/30일/최대 10명)
   const glance = pro.slice(glanceAt, pro.indexOf('data-testid="pro-compare-toggle"', glanceAt));
   ok(/AI 10초 코스/.test(glance) && /영수증 AI 스캔/.test(glance), '무료 한도 두 축(AI·영수증)이 없다');
   ok(/2회/.test(glance) && /3장/.test(glance), '무료 한도 숫자(2회·3장)가 없다');
-  ok(/출시 후 유료 · 30일 · 최대 10명/.test(glance), '팀 패스 기간·인원이 한 줄에 없다');
+  ok(/30일 · 최대 10명/.test(glance), '팀 패스 기간·인원이 한 줄에 없다');
   /* 금액은 같은 카드의 기준 줄 한 곳에만 — v23.43 ④(3,900원 화면 1회) 계약 유지 */
   ok(/정식 출시 후 팀 패스 3,900원/.test(glance), '한눈 카드 안에 금액(3,900원)이 함께 보이지 않는다');
   ok((glance.match(/3,900원/g) ?? []).length === 1, '한눈 카드에서 금액이 두 번 찍힌다');

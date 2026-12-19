@@ -164,27 +164,27 @@ try {
     };
     return {
       basis: get('[data-testid="split-pass-basis"]'),
-      compare: get('[data-testid="split-pass-compare"]'),
+      block: get('[data-testid="split-pass-block"]'),
       card: get('[data-testid="settlement-report-card"]'),
       scrollW: document.documentElement.scrollWidth,
     };
   });
   record(
     '② 정산 — 근거 줄이 인원수·1인당·1회·베타 무료만 말한다',
-    Boolean(texts.basis) && /1인당 약/.test(texts.basis?.text ?? '') && /일정 1건에 한 번/.test(texts.basis?.text ?? '') && /베타에는 결제 없음/.test(texts.basis?.text ?? '') && !/자동 결제 없음/.test(texts.basis?.text ?? ''),
+    Boolean(texts.basis) && /1인당 약/.test(texts.basis?.text ?? '') && /일정 1건에 한 번/.test(texts.basis?.text ?? '') && !/자동 결제 없음/.test(texts.basis?.text ?? ''),
     texts.basis ? `h=${texts.basis.h} · "${texts.basis.text.slice(0, 70)}"` : '없음',
   );
   record(
-    '② 정산 — 비교 줄이 한 줄로 줄었다(엑셀 꼬리 제거 · 40px 이내)',
-    Boolean(texts.compare) && /무료 정산은 화면에서 바로/.test(texts.compare?.text ?? '') && /CSV·PDF/.test(texts.compare?.text ?? '') && !/엑셀/.test(texts.compare?.text ?? '') && (texts.compare?.h ?? 99) <= 40 && (texts.scrollW ?? 9999) <= 390,
-    texts.compare ? `h=${texts.compare.h} · "${texts.compare.text.slice(0, 70)}"` : '없음',
+    '② 정산 — 팀 패스 안내가 한 블록(연결 띠 + 1인당 근거)으로 모였다(v23.82 ③)',
+    Boolean(texts.block) && /지금은 전부 무료 베타/.test(texts.block?.text ?? '') && /PDF·CSV/.test(texts.block?.text ?? '') && !/엑셀/.test(texts.block?.text ?? '') && (texts.block?.h ?? 999) <= 130 && (texts.scrollW ?? 9999) <= 390,
+    texts.block ? `h=${texts.block.h} · "${texts.block.text.slice(0, 70)}"` : '없음',
   );
   record(
     '② 정산 — 리포트 카드는 담기는 항목만 말한다(형식은 칩이 맡는다)',
     /통화별 합계·적용 환율·참여자 부담·최소 이체까지 한 번에/.test(texts.card?.text ?? '') && !/엑셀 CSV와 PDF 한 장으로/.test(texts.card?.text ?? ''),
     texts.card ? `"${texts.card.text.slice(0, 80)}"` : '없음',
   );
-  await p.getByTestId('split-pass-compare').scrollIntoViewIfNeeded().catch(() => undefined);
+  await p.getByTestId('split-pass-block').scrollIntoViewIfNeeded().catch(() => undefined);
   await p.waitForTimeout(300);
   await shot(p, '03-split-short-copy');
 

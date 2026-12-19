@@ -136,7 +136,7 @@ try {
     );
     record(
       `① ${w}px — 헤더 잘림 0 · 금액 1회 · 2열 칩 불변`,
-      (pay.h2?.top ?? 0) >= (pay.dlg?.top ?? 0) && pay.money === 1 && Boolean(pay.free) && Boolean(pay.paid) && pay.free.left < pay.paid.left && (pay.example?.h ?? 99) <= 60 && (pay.scrollW ?? 9999) <= w,
+      (pay.h2?.top ?? 0) >= (pay.dlg?.top ?? 0) && pay.money === 1 && Boolean(pay.free) && Boolean(pay.paid) && pay.free.left < pay.paid.left && (pay.example?.h ?? 99) <= (w === 390 ? 60 : 74) && (pay.scrollW ?? 9999) <= w,
       `h2@${pay.h2?.top} ≥ 시트 ${pay.dlg?.top} · 금액 ${pay.money} · 칩 h=${pay.example?.h} · 넘침 ${pay.scrollW}`,
     );
     if (w === 390) {
@@ -190,7 +190,7 @@ try {
   await p.getByTestId('plan-subtab-split').click().catch(() => undefined);
   await p.waitForTimeout(1500);
   const cmp = await p.evaluate(() => {
-    const el = document.querySelector('[data-testid="split-pass-compare"]');
+    const el = document.querySelector('[data-testid="split-pass-block"]');
     if (!el) return null;
     const r = el.getBoundingClientRect();
     return {
@@ -203,8 +203,8 @@ try {
     };
   });
   record(
-    '② 정산 — 무료 정산과 패스 리포트의 차이를 비교 기준 한 줄로 보여 준다',
-    Boolean(cmp) && /무료 정산은 화면에서 바로/.test(cmp?.text ?? '') && /CSV·PDF/.test(cmp?.text ?? '') && /통화 3종·지출 10건/.test(cmp?.text ?? '') && (cmp?.h ?? 99) <= 40 && (cmp?.scrollW ?? 9999) <= 390,
+    '② 정산 — 팀 패스 안내 한 블록(무료 베타 · 리포트 PDF·CSV·오프라인 팩 · 1인당 근거)으로 모았다(v23.82 ③)',
+    Boolean(cmp) && /지금은 전부 무료 베타/.test(cmp?.text ?? '') && /PDF·CSV/.test(cmp?.text ?? '') && /일정 1건에 한 번/.test(cmp?.text ?? '') && (cmp?.h ?? 999) <= 120 && (cmp?.scrollW ?? 9999) <= 390,
     cmp ? `h=${cmp.h} · "${cmp.text.slice(0, 70)}"` : '없음',
   );
   record(
@@ -212,7 +212,7 @@ try {
     Boolean(cmp?.basis) && (cmp?.right ?? 9999) <= 390,
     `기준 줄 유지=${cmp?.basis} · 오른쪽 끝 ${cmp?.right}`,
   );
-  await p.getByTestId('split-pass-compare').scrollIntoViewIfNeeded().catch(() => undefined);
+  await p.getByTestId('split-pass-block').scrollIntoViewIfNeeded().catch(() => undefined);
   await p.waitForTimeout(300);
   await shot(p, '04-split-pass-compare');
 

@@ -131,7 +131,7 @@ try {
     );
     record(
       `② ${w}px — 3,900원 1회 · 5행 상세 기본 접힘 · 경계 4+5 유지`,
-      pay.money === 1 && pay.compareOpen === false && /실시간 위치 공유/.test(pay.free?.text ?? '') && /N빵 정산/.test(pay.free?.text ?? '') && /포토북 30장 이후/.test(pay.unlocks?.text ?? ''),
+      pay.money === 1 && pay.compareOpen === false && /실시간 위치 공유/.test(pay.free?.text ?? '') && /N빵 정산/.test(pay.free?.text ?? '') && /포토북 30장↑/.test(pay.unlocks?.text ?? ''),
       `금액 ${pay.money}곳 · 접힘 open=${pay.compareOpen}`,
     );
     await shot(p, w === 390 ? '01-paywall-example' : '02-paywall-example-360');

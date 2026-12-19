@@ -116,8 +116,8 @@ try {
     });
     const jeju = home.jeju;
     record(
-      `① ${w}px — 홈 0 상태 힌트 대비 상향: '투표 0' ink-soft(rgb(78,89,104)) · 11.5px · 카드 한 줄 유지 · 넘침 0`,
-      Boolean(jeju && jeju.pollZero) && jeju.pollZero?.text === '투표 0' && jeju.pollZero?.fs === 12 && /78, 89, 104/.test(jeju.pollZero?.color ?? '') && (jeju?.h ?? 999) <= (w === 390 ? 132 : 150) &&
+      `① ${w}px — 홈 0 상태 힌트 대비 상향: '투표 0' ink-soft(rgb(78,89,104)) · 12px · 카드 h ≤ 150 · 넘침 0`,
+      Boolean(jeju && jeju.pollZero) && jeju.pollZero?.text === '투표 0' && jeju.pollZero?.fs === 12 && /78, 89, 104/.test(jeju.pollZero?.color ?? '') && (jeju?.h ?? 999) <= 150 &&
         home.heroPoll?.text === '투표 2' && home.osaka?.pollBadge?.text === '투표 1' && (jeju?.right ?? 999) <= w && (jeju?.pollZero?.right ?? 999) <= w && home.scrollW <= w,
       jeju ? `제주 h=${jeju.h} zero="${jeju.pollZero?.text}" fs=${jeju.pollZero?.fs} ${jeju.pollZero?.color} right=${jeju.pollZero?.right} · hero "${home.heroPoll?.text}/${home.heroPeople?.text}" · 오사카 "${home.osaka?.pollBadge?.text}" · scrollW=${home.scrollW}` : '제주 카드 없음',
     );

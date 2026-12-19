@@ -92,8 +92,8 @@ export function GuestSaveSheet({
       setConfirmedAt(new Date().toISOString());
       toast.show(
         tr(
-          `일정 ${result.plans}개 · 장소 ${result.items}곳을 백업했어요. 이제 Google로 연결해 주세요.`,
-          `Backed up ${result.plans} plans and ${result.items} places. Now link Google.`,
+          `일정 ${result.plans}개 · 장소 ${result.items}곳을 백업했어요. 이제 ② Google로 로그인하고 ③ 복원해 주세요.`,
+          `Backed up ${result.plans} plans and ${result.items} places. Now ② sign in with Google and ③ restore.`,
         ),
         'success',
       );
@@ -174,7 +174,7 @@ export function GuestSaveSheet({
         ? tr('지금 할 일 — 백업 파일을 먼저 저장해 두세요', 'Now: save a backup file first')
         : !backupConfirmed
           ? tr("파일을 확인하고 '저장했어요'를 눌러 주세요", "Now: tap 'I saved it' once you've checked the file")
-          : tr("마이 › 고급 › '백업 파일에서 복원'", "My › Advanced › 'Restore from a backup file'");
+          : tr('Google로 로그인 → ③ 마이 › 고급에서 복원', 'Sign in with Google → ③ restore in My › Advanced');
 
   /** 마이 › 고급(백업)을 펼친 상태로 연다 — 시트에서 '어디를 눌러야 하나'를 다시 찾지 않게. */
   const goBackup = () => {
@@ -192,10 +192,10 @@ export function GuestSaveSheet({
       <div data-testid="guest-save-sheet" data-nudge={reason ?? ''}>
         <div className="flex items-start justify-between">
           <div>
-            <p className="inline-flex items-center gap-1.5 rounded-full bg-[#EEF5FF] px-2.5 py-1 text-[11.5px] font-extrabold text-brand-700">
+            <p className="inline-flex items-center gap-1.5 rounded-full bg-[#EEF5FF] px-2.5 py-0.5 text-[12px] font-extrabold text-brand-700">
               <Info size={12} /> {tr('게스트로 둘러보는 중', 'Browsing as a guest')}
             </p>
-            <h2 className="mt-2 break-keep text-[18px] font-extrabold leading-snug tracking-tight text-ink">
+            <h2 className="mt-1.5 break-keep text-[18px] font-extrabold leading-snug tracking-tight text-ink">
               {headline}
             </h2>
           </div>
@@ -209,8 +209,8 @@ export function GuestSaveSheet({
           </button>
         </div>
 
-        <ul className="mt-1.5 space-y-1">
-          <li className="flex gap-2.5 rounded-2xl bg-[#F7F8FA] px-3 py-2" data-testid="guest-save-where">
+        <ul className="mt-1 space-y-1">
+          <li className="flex gap-2.5 rounded-2xl bg-[#F7F8FA] px-3 py-1.5" data-testid="guest-save-where">
             <Smartphone size={16} className="mt-0.5 shrink-0 text-ink-soft" />
             <div className="min-w-0">
               <p className="text-[12.5px] font-extrabold text-ink">{tr('어디에 저장되나요', 'Where it is saved')}</p>
@@ -228,7 +228,7 @@ export function GuestSaveSheet({
               </p>
             </div>
           </li>
-          <li className="flex gap-2.5 rounded-2xl bg-[#FFF9EC] px-3 py-2" data-testid="guest-save-risk">
+          <li className="flex gap-2.5 rounded-2xl bg-[#FFF9EC] px-3 py-1.5" data-testid="guest-save-risk">
             <AlertTriangle size={16} className="mt-0.5 shrink-0 text-[#B4780A]" />
             <div className="min-w-0">
               <p className="text-[12.5px] font-extrabold text-[#7A5A12]">{tr('이럴 때 사라져요', 'When it can disappear')}</p>
@@ -240,14 +240,14 @@ export function GuestSaveSheet({
               </p>
             </div>
           </li>
-          <li className="flex gap-2.5 rounded-2xl bg-[#F2F8F4] px-3 py-2" data-testid="guest-save-keep">
+          <li className="flex gap-2.5 rounded-2xl bg-[#F2F8F4] px-3 py-1.5" data-testid="guest-save-keep">
             <ShieldCheck size={16} className="mt-0.5 shrink-0 text-[#0F8A65]" />
             <div className="min-w-0">
               <p className="text-[12.5px] font-extrabold text-[#0B6B4F]">{tr('지금 해 두면 안전해요', 'Safe to do now')}</p>
               <p className="mt-0.5 text-[12px] leading-snug text-[#0B6B4F]/90">
                 {tr(
-                  '백업 파일을 한 번 받아 두거나 Google로 연결하면 다른 기기에서도 이어져요.',
-                  'Save a backup file once, or link Google to keep it on other devices.',
+                  '① 백업 파일을 한 번 받아 두고, ② 로그인 뒤 ③ 마이 › 고급에서 복원하면 다른 기기에서도 이어져요.',
+                  '① Save a backup file once, ② sign in, then ③ restore in My › Advanced to keep it on other devices.',
                 )}
               </p>
               {/*
@@ -261,14 +261,14 @@ export function GuestSaveSheet({
                * "3단계 문구가 복잡 — 진행 막대 하나로"). 색·테두리 칩이 사라져 시트가 한결 차분해지고,
                * 첫 칸만 백업 상태에 따라 색이 바뀐다(전=연회색 · 확인 전=노랑 · 완료=초록).
                */}
-              <div className="mt-1" data-testid="guest-sheet-steps-wrap">
+              <div className="mt-0.5" data-testid="guest-sheet-steps-wrap">
                 <span className="flex items-center gap-1" aria-hidden="true" data-testid="guest-sheet-steps-bar">
                   <span className={`h-1.5 flex-1 rounded-full ${lastBackupAt ? (backupConfirmed ? 'bg-[#2E9E6B]' : 'bg-[#E2B14A]') : 'bg-[#DDE8E1]'}`} />
                   <span className={`h-1.5 flex-1 rounded-full ${backupConfirmed ? 'bg-brand/70' : 'bg-[#DDE8E1]'}`} />
                   <span className="h-1.5 flex-1 rounded-full bg-[#DDE8E1]" />
                 </span>
                 {/* v23.76 ① — 단계마다 칩을 입혀 지금 단계를 색으로 대비시킨다(백업 전/확인 전 = 노랑, 완료 = 초록, 로그인 차례 = 브랜드 채움). */}
-                <p className="mt-1 flex flex-wrap items-center gap-1 text-[10.5px] font-bold leading-4 text-[#0B6B4F]" data-testid="guest-sheet-steps">
+                <p className="mt-1 flex flex-wrap items-center gap-1 text-[12px] font-bold leading-4 text-[#0B6B4F]" data-testid="guest-sheet-steps">
                   <span
                     className={`rounded-full px-1.5 py-[1px] ${
                       backupConfirmed
@@ -304,8 +304,8 @@ export function GuestSaveSheet({
                * *복원*까지 해야 새 계정에 들어간다(자동 이관은 여전히 보류 — 직접 누르는 길만 안내).
                */}
               {/* v23.73 ③ — 로그인 버튼 위 한 줄(guest-sheet-login-note)이 같은 사실을 말하므로 이 줄은 짧게(시트 높이 예산 유지). */}
-              <p className="mt-0.5 text-[11px] leading-snug text-[#0B6B4F]/85" data-testid="guest-sheet-steps-note">
-                {tr('3번 복원까지 해야 계정에 남아요.', 'Only after step 3 (restore) does it live in your account.')}
+              <p className="mt-0.5 text-[12px] leading-snug text-[#0B6B4F]/85" data-testid="guest-sheet-steps-note">
+                {tr('③ 복원까지 해야 이 계정에 남아요.', 'Only after ③ restore does it live in this account.')}
               </p>
               {/*
                * v23.71 ④ — 백업 파일이 **어디에 어떤 이름으로** 저장되고, 로그인 후 **어디서** 불러오는지
@@ -313,13 +313,15 @@ export function GuestSaveSheet({
                * 마이 › 고급의 내보내기가 `moaplan-backup-<날짜>.json` 으로 만든다.
                * v23.81 ① — 두 줄로 늘어나던 경로를 한 줄 상자로 압축(중복 설명 제거)하고 11px 로 읽기 쉽게.
                */}
-              <p className="mt-1 rounded-lg bg-[#FBFDFC] px-2 py-0.5 text-[11px] leading-snug text-[#0B6B4F]/90 ring-1 ring-[#D7EBE0]" data-testid="guest-sheet-backup-path">
-                {tr(
-                  "다운로드 › moaplan-backup-날짜.json → 마이 › 고급 › '백업 파일에서 복원'",
-                  "Downloads › moaplan-backup-date.json → My › Advanced › 'Restore from a backup file'",
-                )}
+              <p className="mt-0.5 rounded-lg bg-[#FBFDFC] px-2 py-0.5 text-[12px] leading-[15px] text-[#0B6B4F]/90 ring-1 ring-[#D7EBE0]" data-testid="guest-sheet-backup-path">
+                <span className="block">
+                  {tr('① 백업 저장 → 다운로드 › moaplan-backup-날짜.json', '① Save backup → Downloads › moaplan-backup-date.json')}
+                </span>
+                <span className="block">
+                  {tr("② 로그인 → ③ 마이 › 고급 › '백업 파일에서 복원'", "② Sign in → ③ My › Advanced › 'Restore from a backup file'")}
+                </span>
               </p>
-              <p className="mt-0.5 text-[11.5px] font-semibold leading-snug text-[#0B6B4F]" data-testid="guest-sheet-last-backup">
+              <p className="mt-0.5 text-[12px] font-semibold leading-snug text-[#0B6B4F]" data-testid="guest-sheet-last-backup">
                 {lastBackupAt
                   ? tr(
                       `마지막 백업 ${formatBackupDay(lastBackupAt)} (${backupAgeLabel(lastBackupAt)})`,
@@ -333,7 +335,7 @@ export function GuestSaveSheet({
                 * (자동 이관은 여전히 보류 — 직접 누르는 길만 안내한다).
                 */}
               {backupCount > 0 && (
-                <p className="text-[11.5px] font-semibold leading-snug text-[#0B6B4F]" data-testid="guest-sheet-backup-count">
+                <p className="text-[12px] font-semibold leading-snug text-[#0B6B4F]" data-testid="guest-sheet-backup-count">
                   {backupCount >= BACKUP_RECOMMEND_AT
                     ? tr(
                         `이 기기에서 백업 ${backupCount}번째 — 이제는 파일보다 계정으로 옮겨 두면 기기를 바꿔도 그대로 이어져요.`,
@@ -350,8 +352,8 @@ export function GuestSaveSheet({
               {lastBackupAt &&
                 (backupConfirmed ? (
                   <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5" data-testid="guest-sheet-backup-confirmed">
-                    <p className="flex items-center gap-1 text-[11.5px] font-bold text-[#0B6B4F]">
-                      <CheckCircle2 size={11} />
+                    <p className="flex items-center gap-1 text-[12px] font-bold text-[#0B6B4F]">
+                      <CheckCircle2 size={12} />
                       {tr(
                         `파일 저장 확인됨 · ${formatBackupDay(effectiveConfirmedAt ?? lastBackupAt)}`,
                         `File confirmed · ${formatBackupDay(effectiveConfirmedAt ?? lastBackupAt)}`,
@@ -365,7 +367,7 @@ export function GuestSaveSheet({
                     <button
                       type="button"
                       onClick={goBackup}
-                      className="min-h-[26px] rounded-full px-1.5 text-[11px] font-bold text-[#0B6B4F] underline decoration-[#BFE3D2] underline-offset-2 active:bg-[#E8F4EE]"
+                      className="min-h-[26px] rounded-full px-1.5 text-[12px] font-bold text-[#0B6B4F] underline decoration-[#BFE3D2] underline-offset-2 active:bg-[#E8F4EE]"
                       data-testid="guest-sheet-backup-again"
                     >
                       {tr('파일이 없으면 다시 저장', 'No file? Save again')}
@@ -375,10 +377,10 @@ export function GuestSaveSheet({
                   <button
                     type="button"
                     onClick={confirmBackup}
-                    className="mt-1.5 inline-flex min-h-[32px] items-center gap-1 rounded-full bg-white px-2.5 text-[11.5px] font-bold text-[#0B6B4F] ring-1 ring-[#BFE3D2] active:bg-[#F2F8F4]"
+                    className="mt-1.5 inline-flex min-h-[32px] items-center gap-1 rounded-full bg-white px-2.5 text-[12px] font-bold text-[#0B6B4F] ring-1 ring-[#BFE3D2] active:bg-[#F2F8F4]"
                     data-testid="guest-sheet-backup-confirm"
                   >
-                    <CheckCircle2 size={11} />
+                    <CheckCircle2 size={12} />
                     {tr("휴대폰 '다운로드' 폴더에 저장했어요", "I saved it to 'Downloads'")}
                   </button>
                 ))}
@@ -386,7 +388,7 @@ export function GuestSaveSheet({
           </li>
         </ul>
 
-        <div className="mt-2 space-y-1">
+        <div className="mt-1.5 space-y-1">
           {/*
            * v23.71 ④ — v23.69 ②의 로그인 버튼 직전 3단계 파란 띠는 바로 위 안내 카드의 진행 막대와
            * 같은 말을 두 번 하고 있어 걷어냈다(Claude·GPT: "3단계 표시가 복잡 / 단순화"). 이제 시트에는
@@ -397,12 +399,12 @@ export function GuestSaveSheet({
            * 단계 번호 원 + 지금 할 일 한 줄 — 자동 이관은 여전히 보류(직접 누르는 길만 안내).
            */}
           <p
-            className="flex items-center gap-1.5 rounded-xl bg-[#EEF5FF] px-2.5 py-1 text-[12px] font-bold leading-snug text-brand-700"
+            className="flex items-center gap-1.5 rounded-xl bg-[#EEF5FF] px-2.5 py-0.5 text-[12px] font-bold leading-snug text-brand-700"
             data-testid="guest-sheet-next-step"
             data-step={nextStep}
           >
             <span
-              className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-brand text-[10px] font-black text-white"
+              className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-brand text-[12px] font-black leading-none text-white"
               aria-hidden="true"
             >
               {nextStep}
@@ -433,7 +435,7 @@ export function GuestSaveSheet({
                 data-emphasis={backupConfirmed ? 'secondary' : 'primary'}
               >
                 <span
-                  className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[10px] font-black ${
+                  className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[12px] font-black leading-none ${
                     backupConfirmed ? 'bg-brand-50 text-brand ring-1 ring-brand-200' : 'bg-white/25 text-white'
                   }`}
                   aria-hidden="true"
@@ -454,12 +456,12 @@ export function GuestSaveSheet({
                * Google·카카오 둘 다를 한 번에 말하고, 맨 아래 상자는 없앤다(자동 이관 아님 유지).
                */}
               <p
-                className="px-1 text-[11.5px] font-semibold leading-snug text-[#7A5A12]"
+                className="px-1 text-[12px] font-semibold leading-snug text-[#7A5A12]"
                 data-testid="guest-sheet-login-note"
               >
                 {tr(
-                  '로그인해도 이 일정은 계정으로 넘어가지 않아요 — 카카오 로그인은 새 계정으로 시작돼요 · 백업 파일 복원 필요',
-                  'Signing in does not move these plans — Kakao starts a new account; restore from backup',
+                  '로그인해도 이 일정은 계정으로 넘어가지 않아요 — ③ 마이 › 고급에서 복원해야 이 계정에 남아요 · 카카오 로그인은 새 계정으로 시작돼요',
+                  'Signing in does not move these plans — ③ restore from backup to bring them in; Kakao starts a new account',
                 )}
               </p>
               <button
@@ -475,14 +477,14 @@ export function GuestSaveSheet({
                 data-emphasis={backupConfirmed ? 'primary' : 'outline'}
               >
                 <span
-                  className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[10px] font-black ${
+                  className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[12px] font-black leading-none ${
                     backupConfirmed ? 'bg-white/25 text-white' : 'bg-brand-50 text-brand ring-1 ring-brand-200'
                   }`}
                   aria-hidden="true"
                 >
                   2
                 </span>
-                <Smartphone size={16} /> {linking ? tr('연결 중…', 'Linking…') : tr('Google로 연결하고 이어 쓰기', 'Link Google and keep it')}
+                <Smartphone size={16} /> {linking ? tr('연결 중…', 'Linking…') : tr('Google로 로그인', 'Sign in with Google')}
               </button>
               {kakaoLoginAvailable && (
                 <button
@@ -492,13 +494,13 @@ export function GuestSaveSheet({
                   className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#FEE500] py-2.5 text-[13px] font-bold text-[#191919] active:scale-[0.99] disabled:opacity-60"
                   data-testid="guest-sheet-signin-kakao"
                 >
-                  <LogIn size={15} /> {tr('카카오로 로그인 (새 일정부터 계정에)', 'Sign in with Kakao (new plans saved to your account)')}
+                  <LogIn size={15} /> {tr('카카오로 로그인 (새 계정으로 시작)', 'Sign in with Kakao (new account)')}
                 </button>
               )}
             </>
           ) : (
             <>
-              <p className="rounded-xl bg-[#EEF5FF] px-3 py-2 text-[12px] font-semibold leading-relaxed text-brand-700" data-testid="guest-sheet-demo-note">
+              <p className="rounded-xl bg-[#EEF5FF] px-3 py-1.5 text-[12px] font-semibold leading-snug text-brand-700" data-testid="guest-sheet-demo-note">
                 {tr(
                   '데모에서는 계정 연결이 꺼져 있어요 — 아래 백업 파일이 지금 쓸 수 있는 방법이에요.',
                   'Linking is off in this demo — the backup file below is the way to keep it.',

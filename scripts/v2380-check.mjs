@@ -104,10 +104,10 @@ try {
       return { ai: one('home-quick-ai'), stash: one('home-stash-link'), footer: one('home-store-footer'), scrollW: document.documentElement.scrollWidth };
     });
     record(
-      `④ ${w}px — 홈 AI 보조 줄 한 줄(설명 줄 0 · h ≤ 58 · 'AI 10초 코스') · 하단 '백업 내보내기' · 공동보관함 32px · 넘침 0`,
+      `④ ${w}px — 홈 AI 보조 줄 한 줄(설명 줄 0 · h ≤ 58 · 'AI 10초 코스') · 하단 '백업 내보내기' · 공동보관함 알약 0(하단 탭만 · v23.82 ④) · 넘침 0`,
       Boolean(home.ai) && /AI 10초 코스/.test(home.ai?.text ?? '') && !/한 줄 요청으로/.test(home.ai?.text ?? '') && (home.ai?.h ?? 99) <= 58 && (home.ai?.right ?? 999) <= w &&
         Boolean(home.footer) && home.footer?.text === '백업 내보내기' && (home.footer?.h ?? 0) >= 32 && (home.footer?.right ?? 999) <= w &&
-        Boolean(home.stash) && /공동보관함/.test(home.stash?.text ?? '') && (home.stash?.h ?? 0) >= 32 && home.scrollW <= w,
+        home.stash === null && home.scrollW <= w,
       home.ai ? `AI ${home.ai.w}×${home.ai.h} "${home.ai.text}" · footer "${home.footer?.text}" ${home.footer?.w}×${home.footer?.h} · 보관함 ${home.stash?.w}×${home.stash?.h} · scrollW=${home.scrollW}` : 'AI 줄 없음',
     );
     if (w === 390) await shot(p, '01-home-ai-minimal');
@@ -254,8 +254,8 @@ try {
     return { line: one('map-note-default-line'), detail: one('map-note-detail'), note: one('map-note'), more: Boolean(document.querySelector('[data-testid="map-note-more"]')), badgeFs, badges: [...document.querySelectorAll('[data-testid="map-badges"] button')].map((b) => Math.round(b.getBoundingClientRect().top)), scrollW: document.documentElement.scrollWidth };
   });
   record(
-    '② 390px — 지도 메타 1탭 펼침: 배지 4개(10.5px) 한 줄 · 기본 줄 12px · 상세 안내(4km·OSM)도 같은 펼침에 · 자세히 버튼 없음 · 넘침 0',
-    Boolean(open.line) && open.line?.fs === 12 && open.line?.text?.includes('번호 핀을 누르면 장소 정보') && (open.line?.h ?? 99) <= 20 && open.badges.length === 4 && open.badges.every((t) => Math.abs(t - open.badges[0]) <= 8) && open.badgeFs.every((f) => f === 10.5) && (open.note?.h ?? 0) > 100 &&
+    '② 390px — 지도 메타 1탭 펼침: 배지 4개(12px) 한 줄 · 기본 줄 12px · 상세 안내(4km)도 같은 펼침에 · 자세히 버튼 없음 · 넘침 0',
+    Boolean(open.line) && open.line?.fs === 12 && open.line?.text?.includes('번호 핀을 누르면 장소 정보') && (open.line?.h ?? 99) <= 20 && open.badges.length === 4 && open.badges.every((t) => Math.abs(t - open.badges[0]) <= 8) && open.badgeFs.every((f) => f === 12) && (open.note?.h ?? 0) > 100 &&
       Boolean(open.detail) && open.detail?.fs === 12 && /직선거리 4km.h 어림값 · 실제와 다를 수 있어요/.test(open.detail?.text ?? '') && open.more === false && open.scrollW <= 390,
     `기본 줄 fs=${open.line?.fs} h=${open.line?.h} · 배지 fs=${open.badgeFs.join('/')} top=${open.badges.join('/')} · 상세 fs=${open.detail?.fs} h=${open.detail?.h} · 자세히버튼=${open.more} · map-note h=${open.note?.h}`,
   );

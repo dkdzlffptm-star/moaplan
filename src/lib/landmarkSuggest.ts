@@ -103,6 +103,81 @@ const LANDMARKS: Record<string, LandmarkSuggestion[]> = {
     { id: 'taipei-ximending', title: '시먼딩', titleEn: 'Ximending', address: '대만 타이베이시 완화구', addressEn: 'Wanhua District, Taipei', lat: 25.0421, lng: 121.5075, category: 'sight' },
     { id: 'taipei-jiufen', title: '지우펀', titleEn: 'Jiufen Old Street', address: '대만 신베이시 루이팡구 지우펀', addressEn: 'Jiufen, Ruifang District, New Taipei', lat: 25.1096, lng: 121.8446, category: 'sight' },
   ],
+  sapporo: [
+    { id: "sapporo-odori", title: "오도리 공원", titleEn: "Odori Park", address: "일본 홋카이도 삿포로시 주오구 오도리", addressEn: "Odori, Chuo-ku, Sapporo", lat: 43.0606, lng: 141.3469, category: "sight" },
+    { id: "sapporo-clock", title: "삿포로 시계탑", titleEn: "Sapporo Clock Tower", address: "일본 홋카이도 삿포로시 주오구 기타1조 니시2", addressEn: "Kita 1-jo Nishi 2, Chuo-ku, Sapporo", lat: 43.0636, lng: 141.3537, category: "sight" },
+    { id: "sapporo-mt", title: "모이와산 전망대", titleEn: "Mt. Moiwa Observatory", address: "일본 홋카이도 삿포로시 주오구 모이와산", addressEn: "Mt. Moiwa, Chuo-ku, Sapporo", lat: 43.0294, lng: 141.3236, category: "sight" },
+  ],
+  okinawa: [
+    { id: "okinawa-shuri", title: "슈리성", titleEn: "Shuri Castle", address: "일본 오키나와현 나하시 슈리 킨조초 1-2", addressEn: "1-2 Kinjo-cho, Shuri, Naha, Okinawa", lat: 26.217, lng: 127.7193, category: "sight" },
+    { id: "okinawa-kokusai", title: "국제거리", titleEn: "Kokusai Street", address: "일본 오키나와현 나하시 마키시", addressEn: "Makishi, Naha, Okinawa", lat: 26.215, lng: 127.6868, category: "food" },
+    { id: "okinawa-chatan", title: "차탄 해변", titleEn: "Chatan Beach", address: "일본 오키나와현 나카가미군 차탄정", addressEn: "Chatan, Okinawa", lat: 26.3186, lng: 127.757, category: "sight" },
+  ],
+  nhatrang: [
+    { id: "nhatrang-beach", title: "나트랑 해변", titleEn: "Nha Trang Beach", address: "베트남 칸호아성 나트랑 쩐푸", addressEn: "Tran Phu, Nha Trang", lat: 12.2388, lng: 109.1967, category: "sight" },
+    { id: "nhatrang-ponagar", title: "포나가르 참탑", titleEn: "Po Nagar Cham Towers", address: "베트남 칸호아성 나트랑 2-4 Thap Ba", addressEn: "2-4 Thap Ba, Nha Trang", lat: 12.2653, lng: 109.197, category: "sight" },
+    { id: "nhatrang-honchong", title: "혼총 곶", titleEn: "Hon Chong Promontory", address: "베트남 칸호아성 나트랑 빈호아", addressEn: "Vinh Hoa, Nha Trang", lat: 12.2725, lng: 109.2058, category: "sight" },
+  ],
+  phuket: [
+    { id: "phuket-patong", title: "파통 비치", titleEn: "Patong Beach", address: "태국 푸껫 파통", addressEn: "Patong, Phuket", lat: 7.8966, lng: 98.2966, category: "sight" },
+    { id: "phuket-bigbuddha", title: "빅 부다", titleEn: "Big Buddha", address: "태국 푸껫 차롱", addressEn: "Chalong, Phuket", lat: 7.8276, lng: 98.3128, category: "sight" },
+    { id: "phuket-promthep", title: "프롬텝 곶", titleEn: "Promthep Cape", address: "태국 푸껫 라와이", addressEn: "Rawai, Phuket", lat: 7.7611, lng: 98.3017, category: "sight" },
+  ],
+  hongkong: [
+    { id: "hongkong-peak", title: "빅토리아 피크", titleEn: "Victoria Peak", address: "홍콩 피크 로드 128", addressEn: "128 Peak Rd, Hong Kong", lat: 22.2759, lng: 114.1455, category: "sight" },
+    { id: "hongkong-star", title: "스타의 대로", titleEn: "Avenue of Stars", address: "홍콩 침사추이 살리스버리 로드", addressEn: "Salisbury Rd, Tsim Sha Tsui", lat: 22.2931, lng: 114.1722, category: "sight" },
+    { id: "hongkong-mongkok", title: "몽콕 야시장", titleEn: "Mong Kok Night Market", address: "홍콩 몽콕 퉁초이 가", addressEn: "Tung Choi St, Mong Kok", lat: 22.3183, lng: 114.1693, category: "food" },
+  ],
+  bali: [
+    { id: "bali-uluwatu", title: "울루와투 사원", titleEn: "Uluwatu Temple", address: "인도네시아 발리 부키트 페니다", addressEn: "Pecatu, Bali", lat: -8.8291, lng: 115.0849, category: "sight" },
+    { id: "bali-tanah", title: "따나롯 사원", titleEn: "Tanah Lot Temple", address: "인도네시아 발리 타바난", addressEn: "Kediri, Tabanan, Bali", lat: -8.6212, lng: 115.0868, category: "sight" },
+    { id: "bali-ubud", title: "우붓 시장", titleEn: "Ubud Market", address: "인도네시아 발리 기안야르 우붓", addressEn: "Ubud, Gianyar, Bali", lat: -8.5069, lng: 115.2625, category: "food" },
+  ],
+  sydney: [
+    { id: "sydney-opera", title: "시드니 오페라 하우스", titleEn: "Sydney Opera House", address: "호주 시드니 베넬롱 포인트", addressEn: "Bennelong Point, Sydney", lat: -33.8568, lng: 151.2153, category: "sight" },
+    { id: "sydney-harbour", title: "하버 브리지", titleEn: "Harbour Bridge", address: "호주 시드니 밀러스 포인트", addressEn: "Millers Point, Sydney", lat: -33.8523, lng: 151.2108, category: "sight" },
+    { id: "sydney-bondi", title: "본다이 비치", titleEn: "Bondi Beach", address: "호주 시드니 본다이 비치", addressEn: "Bondi Beach, Sydney", lat: -33.8908, lng: 151.2743, category: "sight" },
+  ],
+  london: [
+    { id: "london-bigben", title: "빅벤", titleEn: "Big Ben", address: "영국 런던 웨스트민스터", addressEn: "Westminster, London", lat: 51.5007, lng: -0.1246, category: "sight" },
+    { id: "london-tower", title: "타워 브리지", titleEn: "Tower Bridge", address: "영국 런던 타워 브리지 로드", addressEn: "Tower Bridge Rd, London", lat: 51.5055, lng: -0.0754, category: "sight" },
+    { id: "london-british", title: "대영박물관", titleEn: "British Museum", address: "영국 런던 그레이트 러셀 가", addressEn: "Great Russell St, London", lat: 51.5194, lng: -0.127, category: "sight" },
+  ],
+  rome: [
+    { id: "rome-colosseum", title: "콜로세움", titleEn: "Colosseum", address: "이탈리아 로마 피아차 델 콜로세오 1", addressEn: "1 Piazza del Colosseo, Rome", lat: 41.8902, lng: 12.4922, category: "sight" },
+    { id: "rome-trevi", title: "트레비 분수", titleEn: "Trevi Fountain", address: "이탈리아 로마 피아차 디 트레비", addressEn: "Piazza di Trevi, Rome", lat: 41.9009, lng: 12.4833, category: "sight" },
+    { id: "rome-pantheon", title: "판테온", titleEn: "Pantheon", address: "이탈리아 로마 델라 로톤다 광장", addressEn: "Piazza della Rotonda, Rome", lat: 41.8986, lng: 12.4769, category: "sight" },
+  ],
+  barcelona: [
+    { id: "barcelona-sagrada", title: "사그라다 파밀리아", titleEn: "Sagrada Familia", address: "스페인 바르셀로나 마요르카 가", addressEn: "Carrer de Mallorca, Barcelona", lat: 41.4036, lng: 2.1744, category: "sight" },
+    { id: "barcelona-guell", title: "구엘 공원", titleEn: "Park Guell", address: "스페인 바르셀로나 올로트 가", addressEn: "Carrer d Olot, Barcelona", lat: 41.4145, lng: 2.1527, category: "sight" },
+    { id: "barcelona-rambla", title: "람블라스 거리", titleEn: "La Rambla", address: "스페인 바르셀로나 람블라", addressEn: "La Rambla, Barcelona", lat: 41.3809, lng: 2.1731, category: "sight" },
+  ],
+  newyork: [
+    { id: "newyork-times", title: "타임스퀘어", titleEn: "Times Square", address: "미국 뉴욕 브로드웨이", addressEn: "Broadway, New York", lat: 40.758, lng: -73.9855, category: "sight" },
+    { id: "newyork-central", title: "센트럴 파크", titleEn: "Central Park", address: "미국 뉴욕 5번가", addressEn: "5th Ave, New York", lat: 40.7829, lng: -73.9654, category: "sight" },
+    { id: "newyork-liberty", title: "자유의 여신상", titleEn: "Statue of Liberty", address: "미국 뉴욕 리버티 아일랜드", addressEn: "Liberty Island, New York", lat: 40.6892, lng: -74.0445, category: "sight" },
+  ],
+  hawaii: [
+    { id: "hawaii-waikiki", title: "와이키키 해변", titleEn: "Waikiki Beach", address: "미국 하와이 호놀룰루 칼라카우아", addressEn: "Kalakaua Ave, Honolulu", lat: 21.2766, lng: -157.8268, category: "sight" },
+    { id: "hawaii-diamond", title: "다이아몬드 헤드", titleEn: "Diamond Head", address: "미국 하와이 호놀룰루 다이아몬드 헤드 로드", addressEn: "Diamond Head Rd, Honolulu", lat: 21.262, lng: -157.805, category: "sight" },
+    { id: "hawaii-pearl", title: "진주만", titleEn: "Pearl Harbor", address: "미국 하와이 오아후 진주만", addressEn: "Pearl Harbor, Oahu", lat: 21.3649, lng: -157.95, category: "sight" },
+  ],
+  guam: [
+    { id: "guam-tumon", title: "투몬 해변", titleEn: "Tumon Beach", address: "괌 투몬 베이 로드", addressEn: "Tumon Bay Rd, Guam", lat: 13.5133, lng: 144.8022, category: "sight" },
+    { id: "guam-lovers", title: "러버스 포인트", titleEn: "Two Lovers Point", address: "괌 타무닝 베이뷰 드라이브", addressEn: "Bayview Dr, Tamuning, Guam", lat: 13.5349, lng: 144.8023, category: "sight" },
+    { id: "guam-chamorro", title: "차모로 빌리지", titleEn: "Chamorro Village", address: "괌 하갓냐 차모로 빌리지", addressEn: "Hagatna, Guam", lat: 13.4754, lng: 144.7537, category: "sight" },
+  ],
+  dubai: [
+    { id: "dubai-burj", title: "부르즈 할리파", titleEn: "Burj Khalifa", address: "아랍에미리트 두바이 셰이크 자예드 로드 1", addressEn: "1 Sheikh Zayed Rd, Dubai", lat: 25.1972, lng: 55.2744, category: "sight" },
+    { id: "dubai-mall", title: "두바이 몰", titleEn: "Dubai Mall", address: "아랍에미리트 두바이 파이낸셜 센터 로드", addressEn: "Financial Centre Rd, Dubai", lat: 25.1985, lng: 55.2796, category: "sight" },
+    { id: "dubai-palm", title: "팜 주메이라", titleEn: "Palm Jumeirah", address: "아랍에미리트 두바이 팜 주메이라", addressEn: "Palm Jumeirah, Dubai", lat: 25.1169, lng: 55.1386, category: "sight" },
+  ],
+  prague: [
+    { id: "prague-charles", title: "카를교", titleEn: "Charles Bridge", address: "체코 프라하 카를루프 모스트", addressEn: "Karluv most, Prague", lat: 50.0865, lng: 14.4114, category: "sight" },
+    { id: "prague-castle", title: "프라하 성", titleEn: "Prague Castle", address: "체코 프라하 흐라드차니", addressEn: "Hradcany, Prague", lat: 50.0911, lng: 14.4004, category: "sight" },
+    { id: "prague-square", title: "구시가지 광장", titleEn: "Old Town Square", address: "체코 프라하 스타레 메스토", addressEn: "Stare Mesto, Prague", lat: 50.0875, lng: 14.4213, category: "sight" },
+  ],
 };
 
 /** 빈 일정 추천에 쓸 도시 id — 모르면 null(해외 미지 도시는 추천하지 않는다). */

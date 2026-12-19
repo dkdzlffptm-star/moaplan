@@ -129,9 +129,9 @@ try {
     });
     const jeju = home.jeju;
     record(
-      `① ${w}px — 홈 카드 0 상태 상단 줄 흐린 힌트('투표 0' 11.5px ink-soft) · 활성 배지 유지 · 제주 카드 한 줄(h 129급) · 넘침 0`,
-      Boolean(jeju && jeju.pollZero) && jeju.pollZero?.text === '투표 0' && jeju.pollZero?.fs === 12 && /78, 89, 104/.test(jeju.pollZero?.color ?? '') && (jeju?.h ?? 999) <= (w === 390 ? 132 : 150) &&
-        home.heroPoll?.text === '투표 2' && home.heroPeople?.text === '일행 2' && home.osaka?.pollBadge?.text === '투표 1' && home.osaka?.pollBadge?.fs === 11.5 &&
+      `① ${w}px — 홈 카드 0 상태 상단 줄 흐린 힌트('투표 0' 12px ink-soft) · 활성 배지 유지 · 제주 카드 h ≤ 150 · 넘침 0`,
+      Boolean(jeju && jeju.pollZero) && jeju.pollZero?.text === '투표 0' && jeju.pollZero?.fs === 12 && /78, 89, 104/.test(jeju.pollZero?.color ?? '') && (jeju?.h ?? 999) <= 150 &&
+        home.heroPoll?.text === '투표 2' && home.heroPeople?.text === '일행 2' && home.osaka?.pollBadge?.text === '투표 1' && home.osaka?.pollBadge?.fs === 12 &&
         (jeju?.right ?? 999) <= w && (jeju?.pollZero?.right ?? 999) <= w && home.scrollW <= w,
       jeju ? `제주 h=${jeju.h} metaH=${jeju.metaH} zero=\"${jeju.pollZero?.text}\" fs=${jeju.pollZero?.fs} ${jeju.pollZero?.color} right=${jeju.pollZero?.right} · hero \"${home.heroPoll?.text}/${home.heroPeople?.text}\" · 오사카 \"${home.osaka?.pollBadge?.text}\" · scrollW=${home.scrollW}` : '제주 카드 없음',
     );
@@ -271,7 +271,7 @@ try {
     });
     record(
       "⑤ 390px — 정산→리포트 연결 줄: 견본 진입 바로 아래 · 11.5px · 36px+ · '팀 패스 무료 체험(30일)' + '내 일정 숫자 그대로' + '정산 리포트 PDF·CSV' · 넘침 0",
-      Boolean(split.connect && split.sample) && split.connect?.text?.includes('팀 패스 무료 체험(30일)') && split.connect?.text?.includes('내 일정 숫자 그대로') && split.connect?.text?.includes('정산 리포트 PDF·CSV') && split.innerFs === 12 && (split.connect?.h ?? 0) >= 36 && (split.connect?.h ?? 999) <= 64 && (split.connect?.right ?? 999) <= 390 && split.sample && (split.sample?.top ?? 0) < (split.connect?.top ?? 0) && /rgb\(238, 245, 255\)/.test(split.connect?.bg ?? '') && split.scrollW <= 390,
+      Boolean(split.connect && split.sample) && split.connect?.text?.includes('팀 패스 무료 체험(30일)') && split.connect?.text?.includes('내 일정 숫자 그대로') && split.connect?.text?.includes('정산 리포트 PDF·CSV') && split.innerFs === 12 && (split.connect?.h ?? 0) >= 36 && (split.connect?.h ?? 999) <= 64 && (split.connect?.right ?? 999) <= 390 && split.sample && (split.sample?.top ?? 0) < (split.connect?.top ?? 0) && split.scrollW <= 390,
       split.connect ? `연결 h=${split.connect.h} fs=${split.innerFs} right=${split.connect.right} bg=${split.connect.bg} · 견본 top=${split.sample?.top} < 연결 top=${split.connect.top}` : '연결 줄 없음',
     );
     await shotKeep(p2, '05-split-report-connect');

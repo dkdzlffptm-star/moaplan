@@ -39,8 +39,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.81', BUILD_TAG);
-  ok(pkg.version === '0.8.81', pkg.version);
+  ok(BUILD_TAG === 'v23.82', BUILD_TAG);
+  ok(pkg.version === '0.8.82', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -113,9 +113,9 @@ check('④ AI 코스·보조 진입점 텍스트 미니멀화 — 빈 일정 AI 
 /* ⑤ */
 check("⑤ 백업 후 로그인·복원 안내 일관성 — 시트 step2 = 마이 › 고급 › '백업 파일에서 복원' · 홈/마이 같은 말", () => {
   const g = code('src/components/GuestSaveSheet.tsx');
-  ok(/tr\("마이 › 고급 › '백업 파일에서 복원'", "My › Advanced › 'Restore from a backup file'"\)/.test(g), '시트 2단계 다음 행동이 메뉴 경로와 다르다');
+    ok(/tr\('Google로 로그인 → ③ 마이 › 고급에서 복원', 'Sign in with Google → ③ restore in My › Advanced'\)/.test(g), '시트 2단계 다음 행동이 메뉴 경로와 다르다');
   ok(/마이 › 고급 › '백업 파일에서 복원'/.test(g), '시트 경로 한 줄이 메뉴 이름과 다르다');
-  ok(/복원까지 해야 계정에 남아요/.test(g), '복원 안내 한 줄이 사라졌다');
+  ok(/③ 복원까지 해야 이 계정에 남아요/.test(g), '복원 안내 한 줄이 사라졌다');
   const hs = code('src/components/HomeScreen.tsx');
   ok(/백업 파일로 저장해 두었다면, 마이 › 고급의 '백업 파일에서 복원'으로 이 계정에 새 일정으로 가져올 수 있어요\./.test(hs), '홈 가져오기 카드 설명이 메뉴 경로를 말하지 않는다');
   ok(/복원 완료 · 일정 \$\{restoreComplete\.plans\}개를 이 계정에 불러왔어요/.test(hs), '홈 복원 완료 문구가 마이와 같은 말(복원 완료)로 시작하지 않는다');

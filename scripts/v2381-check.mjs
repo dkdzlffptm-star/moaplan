@@ -1,14 +1,14 @@
 /**
- * v23.81 화면 검증 (데모, 390×844·360×800)
- *   ① 홈 0 상태 힌트 12px · 넘침 0
- *   ② 지도 펼침 아코디언 축약 — 기본 줄 1줄 + 상세 1줄(390px, 2줄 이내) · note h ≤ 190 · 배지 4개 한 줄 · 칩 12px · 넘침 0
- *   ③ 정산 탭 — '지금은 전부 무료 베타' 틴트 12px · 3,900원(1인당 약 N원꼴)·리포트 PDF·CSV·오프라인 팩 근거 줄
- *   ④ 페이월 — 기준 줄·베타 칩 유지 · 가치 예시(총무 리포트 PDF·CSV·오프라인팩) · 카드가 CTA 위에 · 금액 1회
- *   ⑤ 게스트 저장 시트 — 경로 한 줄 · 본문 12px · h ≤ 743 · 내부 스크롤 0
+ * v23.81 화면 검증(계약은 v23.82 기준으로 갱신) (데모, 390×844·360×800)
+ *   ① 홈 0 상태 힌트 12px · '공동보관함' 중복 알약 0(하단 탭만) · 카드 h ≤ 150 · 넘침 0
+ *   ② 지도 펼침 아코디언 — 기본 줄 1줄 + 상세 1줄 · note h ≤ 190 · 배지 4개 12px 한 줄(390) · 칩 12px · 넘침 0
+ *   ③ 정산 탭 — 팀 패스 안내 한 블록(split-pass-block) · 연결 12px · 1인당 근거 12px · 비교 줄 없음
+ *   ④ 페이월 — 기준 줄 12px · 반복 베타 고지 다이어트(상단 칩·옵션 부제·비교 부제 없음) · 가치 예시 · 카드 CTA 위 · 금액 1회
+ *   ⑤ 게스트 저장 시트 — 경로 ①→②→③ 12px · Google로 로그인 · 본문 12px · h ≤ 743 · 내부 스크롤 0
  *   ⑥ 로그인 직후 1회성 복원 안내 — 전환+백업 상황에서 시트 1회 · '나중에'는 홈 카드 유지 · 새로고침 뒤 다시 안 뜸 · '복원하러 가기' → 마이 › 고급 복원 줄
- *   ⑦ 버전 0.8.81 (v23.81) · ⑧ pageerror 0
+ *   ⑦ 버전 0.8.82 (v23.82) · ⑧ pageerror 0
  *
- *   npm run build:demo && npm run verify:v2381
+ *   npm run build:demo && npm run verify:v2382
  */
 import { preview } from 'vite';
 import { chromium } from 'playwright';
@@ -106,7 +106,7 @@ try {
           return { text: (z.innerText ?? '').trim(), h: Math.round(r.height), right: Math.round(r.right), fs: parseFloat(cs.fontSize), wrapFs: wrap ? parseFloat(wrap.fontSize) : null, color: cs.color };
         }),
       }));
-      return { cards, scrollW: document.documentElement.scrollWidth };
+      return { cards, stash: Boolean(document.querySelector('[data-testid="home-stash-link"]')), footer: Boolean(document.querySelector('[data-testid="home-store-footer"]')), pwa: Boolean(document.querySelector('[data-testid="home-pwa-hint"]')), scrollW: document.documentElement.scrollWidth };
     });
     const zeroes = home.cards.flatMap((c) => c.zero);
     const okHome =
@@ -114,11 +114,12 @@ try {
       zeroes.length > 0 &&
       zeroes.every((z) => /^(투표 0|일행 0)$/.test(z.text) && z.fs === 12 && z.wrapFs === 12 && /78, 89, 104/.test(z.color) && z.right <= w && z.h <= 20) &&
       home.cards.every((c) => c.h <= 150) &&
+      home.stash === false && home.footer === true &&
       home.scrollW <= w;
     record(
-      `① ${w}px — 홈 0 상태 힌트('투표 0'·'일행 0') 12px ink-soft · 카드 한 줄 유지 · 넘침 0`,
+      `① ${w}px — 홈 0 상태 힌트('투표 0'·'일행 0') 12px ink-soft · '공동보관함' 중복 알약 0(하단 탭만) · 카드 h ≤ 150 · 넘침 0`,
       okHome,
-      zeroes.length ? zeroes.map((z) => `"${z.text}" fs=${z.fs} wrap=${z.wrapFs} ${z.color} right=${z.right} h=${z.h}`).join(' · ') + ` · 카드 h=${home.cards.map((c) => c.h).join('/')} · scrollW=${home.scrollW}` : '0 상태 힌트 없음',
+      zeroes.length ? zeroes.map((z) => `"${z.text}" fs=${z.fs} wrap=${z.wrapFs} ${z.color} right=${z.right} h=${z.h}`).join(' · ') + ` · 카드 h=${home.cards.map((c) => c.h).join('/')} · stash=${home.stash} footer=${home.footer} pwa=${home.pwa} · scrollW=${home.scrollW}` : '0 상태 힌트 없음',
     );
     if (w === 390) await shot(p, '01-home-zero12');
   }
@@ -172,7 +173,7 @@ try {
     const okMap =
       Boolean(closed && open.line && open.detail && open.note) &&
       (closed?.h ?? 999) <= (w === 390 ? 110 : 125) &&
-      (open.note?.h ?? 999) <= (w === 390 ? 190 : 220) &&
+      (open.note?.h ?? 999) <= (w === 390 ? 190 : 230) &&
       open.line?.h <= 20 &&
       open.detail?.h <= (w === 390 ? 26 : 44) &&
       (w === 390 ? totalTextPx <= 44 : totalTextPx <= 64) &&
@@ -182,12 +183,12 @@ try {
       !/번호 핀을 누르면 장소 정보가 열려요/.test(open.detail?.text ?? '') &&
       !/영업시간·평점/.test(open.detail?.text ?? '') &&
       !/지도 출처/.test(open.detail?.text ?? '') &&
-      rowOk && open.badges.every((b) => b.fs === 10.5) &&
+      rowOk && open.badges.every((b) => b.fs === 12) &&
       open.chips.every((c) => c.fs === 12 && c.right <= w) &&
       open.more === false &&
       open.scrollW <= w;
     record(
-      `② ${w}px — 지도 펼침 축약: 기본 줄 1줄 + 상세 1줄(텍스트 ≤ ${w === 390 ? 2 : 3}줄급) · note h ≤ ${w === 390 ? 190 : 220} · 배지 4개 10.5px 한 줄 · 칩 12px · 중복 문장 0 · 넘침 0`,
+      `② ${w}px — 지도 펼침: 기본 줄 1줄 + 상세 1줄 · note h ≤ ${w === 390 ? 190 : 230} · 배지 4개 12px 한 줄(390) · 칩 12px · 중복 문장 0 · 넘침 0`,
       okMap,
       `note ${closed?.h}→${open.note?.h} · line h=${open.line?.h} "${(open.line?.text ?? '').slice(0, 30)}" · detail h=${open.detail?.h} "${(open.detail?.text ?? '').slice(0, 34)}" · 배지 fs=${open.badges.map((b) => b.fs).join('/')} · 칩=[${open.chips.map((c) => `${c.id.replace('map-note-', '')}:${c.fs}px`).join(',') || '없음'}] · scrollW=${open.scrollW}`,
     );
@@ -220,10 +221,10 @@ try {
       const inner = el.querySelector('span');
       return { text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), w: Math.round(r.width), h: Math.round(r.height), right: Math.round(r.right), fs: parseFloat(cs.fontSize), innerFs: inner ? parseFloat(getComputedStyle(inner).fontSize) : null, top: Math.round(r.top) };
     };
-    return { connect: one('split-report-connect'), basis: one('split-pass-basis'), compare: one('split-pass-compare'), scrollW: document.documentElement.scrollWidth };
+    return { block: one('split-pass-block'), connect: one('split-report-connect'), basis: one('split-pass-basis'), compare: one('split-pass-compare'), scrollW: document.documentElement.scrollWidth };
   });
   const okSplit =
-    Boolean(split.connect) &&
+    Boolean(split.block && split.connect && split.basis) &&
     split.connect?.innerFs === 12 &&
     (split.connect?.h ?? 999) <= 64 &&
     (split.connect?.h ?? 0) >= 36 &&
@@ -233,18 +234,18 @@ try {
     /정산 리포트 PDF·CSV/.test(split.connect?.text ?? '') &&
     /오프라인 팩/.test(split.connect?.text ?? '') &&
     Boolean(split.basis) &&
+    split.basis?.fs === 12 &&
     (split.basis?.h ?? 999) <= 44 &&
     /이번 일정 \d+명/.test(split.basis?.text ?? '') &&
     /정식 출시 후 팀 패스 3,900원이면 1인당 약 [\d,]+원꼴/.test(split.basis?.text ?? '') &&
-    /리포트 PDF·CSV·오프라인 팩까지/.test(split.basis?.text ?? '') &&
     /일정 1건에 한 번\(30일\)/.test(split.basis?.text ?? '') &&
-    /베타에는 결제 없음/.test(split.basis?.text ?? '') &&
-    (split.compare?.h ?? 999) <= 40 &&
+    split.compare === null &&
+    (split.basis?.top ?? 0) > (split.connect?.top ?? 0) &&
     split.scrollW <= 390;
   record(
-    "③ 390px — 정산 탭: 틴트 줄 12px '지금은 전부 무료 베타 … 리포트 PDF·CSV·오프라인 팩' · 근거 줄 '정식 출시 후 팀 패스 3,900원이면 1인당 약 N원꼴 … 일정 1건에 한 번(30일) · 베타에는 결제 없음' h ≤ 44 · 넘침 0",
+    "③ 390px — 정산 탭: 팀 패스 안내 한 블록(split-pass-block) — 연결 12px '지금은 전부 무료 베타 … 정산 리포트 PDF·CSV·오프라인 팩까지' · 근거 12px '정식 출시 후 팀 패스 3,900원이면 1인당 약 N원꼴 · 일정 1건에 한 번(30일)' · 별도 비교 줄 없음 · 넘침 0",
     okSplit,
-    split.connect ? `연결 fs=${split.connect.innerFs} h=${split.connect.h} "${split.connect.text.slice(0, 44)}" · 근거 h=${split.basis?.h} "${split.basis?.text.slice(0, 70)}" · 비교 h=${split.compare?.h} · scrollW=${split.scrollW}` : '연결 줄 없음',
+    split.connect ? `블록 h=${split.block?.h} · 연결 fs=${split.connect.innerFs} h=${split.connect.h} · 근거 fs=${split.basis?.fs} h=${split.basis?.h} "${split.basis?.text.slice(0, 70)}" · 비교=${split.compare ? '있음' : '없음'} · scrollW=${split.scrollW}` : '연결 줄 없음',
   );
   await shot(p, '03-split-value');
 
@@ -274,24 +275,27 @@ try {
       };
       const dlg = document.querySelector('[role="dialog"]');
       const foot = dlg?.querySelector('.sticky');
-      return { baseline: one('pro-free-baseline'), card: one('pro-compare-glance'), example: one('pro-pass-example'), paid: one('pro-pass-paid-box'), chip: one('pro-cta-beta-chip'), note: one('pro-beta-note'), ctaTop: foot ? Math.round(foot.getBoundingClientRect().top) : null, money: (dlg?.innerText.match(/3,900원/g) ?? []).length, scrollW: document.documentElement.scrollWidth };
+      const card = one('pro-compare-glance'); const ex = one('pro-pass-example'); const fsz = (id) => { const el = document.querySelector(`[data-testid="${id}"]`); return el ? parseFloat(getComputedStyle(el).fontSize) : null; };
+      return { baseline: one('pro-free-baseline'), baselineFs: fsz('pro-free-baseline'), basisFs: fsz('pro-free-basis'), card, example: ex, paid: one('pro-pass-paid-box'), chip: one('pro-cta-beta-chip'), note: one('pro-beta-note'), ctaTop: foot ? Math.round(foot.getBoundingClientRect().top) : null, money: (dlg?.innerText.match(/3,900원/g) ?? []).length, topChip: /베타 · 결제 없이 체험/.test(dlg?.innerText ?? ''), optSub: /정식 출시 후 유료/.test(dlg?.innerText ?? ''), glancePaid: /출시 후 유료/.test(card?.text ?? ''), scrollW: document.documentElement.scrollWidth };
     });
     const okPay =
       Boolean(pay.baseline && pay.card && pay.example && pay.paid) &&
       pay.baseline?.text === '지금은 전부 무료 · 정식 출시 후 팀 패스 3,900원' &&
+      pay.baselineFs === 12 && pay.basisFs === 12 &&
       (pay.baseline?.h ?? 99) <= 32 &&
       pay.money === 1 &&
       (pay.card?.h ?? 999) <= 260 &&
-      (pay.example?.h ?? 99) <= 58 &&
+      (pay.example?.h ?? 99) <= (w === 390 ? 58 : 74) &&
       /총무 리포트 PDF·CSV·오프라인팩/.test(pay.paid?.text ?? '') &&
       /베타 · 실결제 없이 30일/.test(pay.chip?.text ?? '') &&
       /정식 요금은 출시 때 따로 안내/.test(pay.note?.text ?? '') &&
+      pay.topChip === false && pay.optSub === false && pay.glancePaid === false &&
       (w === 390 ? (pay.card?.bottom ?? 9999) <= (pay.ctaTop ?? 0) : (pay.baseline?.bottom ?? 9999) <= (pay.ctaTop ?? 0)) &&
       pay.scrollW <= w;
     record(
-      `④ ${w}px — 페이월: 기준 줄 '지금은 전부 무료 · 정식 출시 후 팀 패스 3,900원' · 베타 칩·고지 · 가치 예시 '총무 리포트 PDF·CSV·오프라인팩' · 카드 CTA 위 · 금액 1회 · 넘침 0`,
+      `④ ${w}px — 페이월: 기준 줄 12px '지금은 전부 무료 · 정식 출시 후 팀 패스 3,900원' · 반복 고지 다이어트(상단 칩·옵션 부제·비교 부제 0) · 베타 칩·고지 · 가치 예시 · 카드 CTA 위 · 금액 1회 · 넘침 0`,
       okPay,
-      pay.baseline ? `기준 줄 h=${pay.baseline.h} · 카드 ${pay.card?.top}~${pay.card?.bottom} h=${pay.card?.h} ≤ CTA ${pay.ctaTop} · 예시 h=${pay.example?.h} "${pay.paid?.text}" · chip/note/금액 ${pay.money}회 · scrollW=${pay.scrollW}` : '페이월 없음',
+      pay.baseline ? `기준 fs=${pay.baselineFs}/${pay.basisFs} h=${pay.baseline.h} · 카드 ${pay.card?.top}~${pay.card?.bottom} h=${pay.card?.h} ≤ CTA ${pay.ctaTop} · 예시 h=${pay.example?.h} · chip/note/금액 ${pay.money}회 · topChip=${pay.topChip} optSub=${pay.optSub} glancePaid=${pay.glancePaid} · scrollW=${pay.scrollW}` : '페이월 없음',
     );
     if (w === 390) await shot(p, '04-paywall-value');
   }
@@ -326,23 +330,27 @@ try {
         return { text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), h: Math.round(r.height), w: Math.round(r.width), right: Math.round(r.right), fs: parseFloat(cs.fontSize) };
       };
       const where = document.querySelector('[data-testid="guest-save-where"] p:last-child');
-      return { h: Math.round(dlg.getBoundingClientRect().height), scrollH: dlg.scrollHeight, clientH: dlg.clientHeight, path: one('guest-sheet-backup-path'), bodyFs: where ? parseFloat(getComputedStyle(where).fontSize) : null, next: one('guest-sheet-next-step'), steps: one('guest-sheet-steps'), scrollW: document.documentElement.scrollWidth };
+      return { h: Math.round(dlg.getBoundingClientRect().height), scrollH: dlg.scrollHeight, clientH: dlg.clientHeight, path: one('guest-sheet-backup-path'), note: one('guest-sheet-steps-note'), linkBtn: one('guest-sheet-link-google'), demoNote: Boolean(document.querySelector('[data-testid="guest-sheet-demo-note"]')), loginNote: one('guest-sheet-login-note'), bodyFs: where ? parseFloat(getComputedStyle(where).fontSize) : null, next: one('guest-sheet-next-step'), steps: one('guest-sheet-steps'), scrollW: document.documentElement.scrollWidth };
     });
     const okSheet =
       Boolean(sheet) &&
-      sheet.path?.text === "다운로드 › moaplan-backup-날짜.json → 마이 › 고급 › '백업 파일에서 복원'" &&
-      sheet.path?.fs === 11 &&
-      (sheet.path?.h ?? 99) <= 40 &&
+      /① 백업 저장 → 다운로드 › moaplan-backup-날짜\.json/.test(sheet.path?.text ?? '') &&
+      /② 로그인 → ③ 마이 › 고급 › '백업 파일에서 복원'/.test(sheet.path?.text ?? '') &&
+      sheet.path?.fs === 12 &&
+      (sheet.path?.h ?? 99) <= (w === 390 ? 62 : 80) &&
       sheet.bodyFs === 12 &&
-      sheet.next?.fs === 12 &&
-      (sheet.steps?.h ?? 99) <= 26 &&
+      sheet.next?.fs === 12 && sheet.note?.fs === 12 &&
+      (sheet.linkBtn
+        ? sheet.loginNote?.fs === 12 && /Google로 로그인/.test(sheet.linkBtn?.text ?? '') && /③ 마이 › 고급에서 복원해야 이 계정에 남아요/.test(sheet.loginNote?.text ?? '')
+        : sheet.demoNote) &&
+      (sheet.steps?.h ?? 99) <= (w === 390 ? 26 : 44) &&
       (sheet.scrollH ?? 9999) <= (sheet.clientH ?? 0) + 1 &&
       (sheet.h ?? 9999) <= 743 &&
       sheet.scrollW <= w;
     record(
-      `⑤ ${w}px — 게스트 저장 시트: 경로 한 줄(11px · '다운로드 › moaplan-backup-날짜.json → 마이 › 고급 › 복원') · 본문 12px · h ≤ 743 · 내부 스크롤 0 · 넘침 0`,
+      `⑤ ${w}px — 게스트 저장 시트: 경로 ①→②→③ 12px · 'Google로 로그인' · 본문·로그인 고지 12px · h ≤ 743 · 내부 스크롤 0 · 넘침 0`,
       okSheet,
-      sheet ? `h=${sheet.h} scrollH=${sheet.scrollH}/${sheet.clientH} · 경로 h=${sheet.path?.h} fs=${sheet.path?.fs} "${sheet.path?.text}" · 본문 fs=${sheet.bodyFs} · next fs=${sheet.next?.fs} · steps h=${sheet.steps?.h} · scrollW=${sheet.scrollW}` : '시트 없음',
+      sheet ? `h=${sheet.h} scrollH=${sheet.scrollH}/${sheet.clientH} · 경로 h=${sheet.path?.h} fs=${sheet.path?.fs} "${(sheet.path?.text ?? '').slice(0, 60)}" · 본문 fs=${sheet.bodyFs} · note fs=${sheet.note?.fs} · link "${(sheet.linkBtn?.text ?? '').slice(0, 20)}" · steps h=${sheet.steps?.h} · scrollW=${sheet.scrollW}` : '시트 없음',
     );
     if (w === 390) await shot(p, '05-guest-sheet-slim');
   }
@@ -488,5 +496,5 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.81 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.82 기준 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

@@ -2282,10 +2282,10 @@ export function PlanScreen({
         {liveHintOpen && !compactTop && (
           <div
             role="note"
-            className="mt-1 flex items-center gap-1.5 rounded-xl bg-brand-50 px-2.5 py-1.5 text-[10.5px] font-semibold leading-snug text-brand-700"
+            className="mt-1 flex items-center gap-1.5 rounded-xl bg-brand-50 px-2.5 py-1.5 text-[12px] font-semibold leading-snug text-brand-700"
             data-testid="live-hint"
           >
-            <span aria-hidden className="shrink-0 text-[11px]">📍</span>
+            <span aria-hidden className="shrink-0 text-[12px]">📍</span>
             <span className="min-w-0 flex-1 break-keep">
               {tr(
                 "'위치 공유'를 누르면 일행과 실시간 위치를 공유해요 — 서로 어디쯤인지 함께 볼 수 있어요.",

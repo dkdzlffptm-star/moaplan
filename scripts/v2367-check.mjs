@@ -214,8 +214,8 @@ try {
       );
     } else {
       record(
-        `② ${w}px — 360 에서도 짧아진 문구로 두 줄 이내(h≤40) · 넘침 0`,
-        Boolean(opened) && opened.h <= 40 && opened.scrollW <= w && /대중교통 · 앱에서/.test(opened.text),
+        `② ${w}px — 360 에서도 짧아진 문구로 두 줄 이내(h≤56 · 12px v23.82 ③) · 넘침 0`,
+        Boolean(opened) && opened.h <= 56 && opened.scrollW <= w && /대중교통 · 앱에서/.test(opened.text),
         opened ? `h=${opened.h} · "${opened.text}"` : '없음',
       );
     }
@@ -399,7 +399,7 @@ try {
   });
   record(
     "⑤ 게스트 저장 시트 — '1 백업 저장 → 2 로그인 → 3 복원' 이 한 줄",
-    Boolean(sheet.steps) && /백업 저장/.test(sheet.steps?.text ?? '') && /로그인/.test(sheet.steps?.text ?? '') && /복원/.test(sheet.steps?.text ?? '') && /→/.test(sheet.steps?.text ?? '') && (sheet.steps?.h ?? 99) <= 26 && (sheet.steps?.right ?? 999) <= 390,
+    Boolean(sheet.steps) && /백업 저장/.test(sheet.steps?.text ?? '') && /로그인/.test(sheet.steps?.text ?? '') && /복원/.test(sheet.steps?.text ?? '') && /→/.test(sheet.steps?.text ?? '') && (sheet.steps?.h ?? 99) <= 44 && (sheet.steps?.right ?? 999) <= 390,
     sheet.steps ? `"${sheet.steps.text}" · ${sheet.steps.w}×${sheet.steps.h}` : '없음',
   );
   record(

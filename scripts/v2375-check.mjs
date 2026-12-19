@@ -121,10 +121,10 @@ try {
     const pollText = `${home.heroPoll?.text ?? ''} ${home.poll?.text ?? ''}`.trim();
     const peopleText = `${home.heroPeople?.text ?? ''} ${home.people?.text ?? ''}`.trim();
     record(
-      `① ${w}px — 홈 카드 협업 신호 — 히어로/카드 '투표 N'·'일행 N' 배지 · 공동보관함 링크 32px · 넘침 0`,
+      `① ${w}px — 홈 카드 협업 신호 — 히어로/카드 '투표 N'·'일행 N' 배지 · 공동보관함 알약 0(하단 탭만 · v23.82 ④) · 넘침 0`,
       Boolean(home.heroPoll && home.poll) && /^투표 \d+$/.test(home.heroPoll?.text ?? '') && /^투표 \d+$/.test(home.poll?.text ?? '') && (home.heroPoll?.fs ?? 0) >= 11.5 && (home.poll?.fs ?? 0) >= 11.5 &&
         Boolean(home.heroPeople && home.people) && /^일행 \d+$/.test(home.heroPeople?.text ?? '') && /^일행 \d+$/.test(home.people?.text ?? '') &&
-        Boolean(home.stash) && /공동보관함/.test(home.stash?.text ?? '') && (home.stash?.h ?? 0) >= 32 && (home.stash?.right ?? 999) <= w && (home.footer?.right ?? 999) <= w &&
+        home.stash === null && (home.footer?.right ?? 999) <= w &&
         (home.card?.right ?? 999) <= w && home.scrollW <= w,
       `hero "${home.heroPoll?.text}" "${home.heroPeople?.text}" · card "${home.poll?.text}" "${home.people?.text}" · 보관함 ${home.stash?.w}×${home.stash?.h} right=${home.stash?.right} · footer right=${home.footer?.right} · scrollW=${home.scrollW}`,
     );
@@ -134,15 +134,13 @@ try {
   /* 공동보관함 링크 → 보관함 화면 */
   await p.goto(`${BASE}/#/`, { waitUntil: 'networkidle' }).catch(() => undefined);
   await p.waitForTimeout(1200);
-  const stashLink = p.getByTestId('home-stash-link');
+  const stashLink = p.locator('nav button').filter({ hasText: '공동보관함' }).first();
   if (await stashLink.count()) {
-    await stashLink.first().evaluate((el) => el.scrollIntoView({ block: 'center' })).catch(() => undefined);
-    await p.waitForTimeout(300);
-    await stashLink.first().click().catch(() => undefined);
+    await stashLink.click().catch(() => undefined);
     await p.waitForTimeout(1200);
   }
   const stashHash = await p.evaluate(() => location.hash);
-  record('① 공동보관함 링크 → 보관함 화면(#/stash)으로 이동', /^#\/stash/.test(stashHash), stashHash || '없음');
+  record('① 홈 공동보관함 알약 제거 — 하단 탭 공동보관함 → 보관함 화면(#/stash)으로 이동', /^#\/stash/.test(stashHash), stashHash || '없음');
   await shot(p, '01b-stash');
 
   /* ②③ 빈 일정 — 새 일정 만들기 */

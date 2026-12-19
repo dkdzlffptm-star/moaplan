@@ -286,7 +286,7 @@ try {
   record('④ 페이월이 열리고 한눈 비교 블록(pro-compare-glance)이 보인다', paywall.dialog && Boolean(paywall.glance), `glance=${JSON.stringify(paywall.glance)}`);
   record(
     '④ 한눈 비교 3행 — 무료 2회·3장 vs 팀 패스 무제한 · 출시 후 유료·30일·최대 10명(금액은 기준 줄)',
-    /AI 10초 코스/.test(paywall.text) && /2회/.test(paywall.text) && /3장/.test(paywall.text) && /출시 후 유료 · 30일 · 최대 10명/.test(paywall.text) && /3,900원/.test(paywall.baseline),
+    /AI 10초 코스/.test(paywall.text) && /2회/.test(paywall.text) && /3장/.test(paywall.text) && /30일 · 최대 10명/.test(paywall.text) && /3,900원/.test(paywall.baseline),
     paywall.text.slice(0, 160),
   );
   record(
