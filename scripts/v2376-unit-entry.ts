@@ -40,8 +40,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.78', BUILD_TAG);
-  ok(pkg.version === '0.8.78', pkg.version);
+  ok(BUILD_TAG === 'v23.79', BUILD_TAG);
+  ok(pkg.version === '0.8.79', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -82,14 +82,14 @@ check('② 게스트 시트 단계 대비 — 단계 칩(활성=색) · 지금 �
 check('③ 남은 11px → 11.5px 통일 — 지도 자세히 · 장소 누락 안내 · empty-flow · 홈 0 힌트', () => {
   const rm = code('src/components/plan/RouteMap.tsx');
   const moreAt = rm.indexOf('data-testid="map-note-more"');
-  ok(moreAt > 0 && /text-\[11\.5px\] font-bold text-ink-soft/.test(rm.slice(moreAt, moreAt + 600)), "'자세히'가 11.5px 가 아니다");
+  ok(moreAt > 0 && /text-\[12px\] font-bold text-ink-soft/.test(rm.slice(moreAt, moreAt + 600)), "'자세히'가 12px 가 아니다");
   const missAt = rm.indexOf('장소를 눌러 지도 위치를 지정하면');
-  ok(missAt > 0 && /text-\[11\.5px\] leading-snug text-ink-mute/.test(rm.slice(missAt - 200, missAt)), '장소 누락 안내가 11.5px 가 아니다');
+  ok(missAt > 0 && /text-\[12px\] leading-snug text-ink-mute/.test(rm.slice(missAt - 200, missAt)), '장소 누락 안내가 12px 가 아니다');
   const tl = code('src/components/plan/TimelineTab.tsx');
-  ok(/text-\[11\.5px\] font-semibold leading-snug text-ink-soft" data-testid="empty-flow"/.test(tl), 'empty-flow 가 11.5px ink-soft 캡션이 아니다(v23.78)');
+  ok(/text-\[12px\] font-semibold leading-snug text-ink-soft" data-testid="empty-flow"/.test(tl), 'empty-flow 가 12px ink-soft 캡션이 아니다(v23.79)');
   ok(/장소 추가/.test(tl) && /지도 핀/.test(tl) && /N빵 정산/.test(tl), '흐름 세 단계 문구가 사라졌다');
   const hs = code('src/components/HomeScreen.tsx');
-  /* v23.78 ③ — 0 상태 힌트 대비를 ink-mute → ink-soft 로 한 단계 더 올렸다. */
+  /* v23.79 ③ — 0 상태 힌트 대비를 ink-mute → ink-soft 로 한 단계 더 올렸다. */
   ok(/gap-y-0\.5 text-\[11\.5px\] font-medium text-ink-soft/.test(hs), '홈 0 상태 힌트가 11.5px ink-soft 가 아니다');
   /* 지도 메타 안내·빈 일정 흐름에 11px 이하가 남지 않았는지 */
   ok(!/text-\[11px\][^"`]*data-testid="map-note-more"/.test(rm), "'자세히'에 11px 이 남았다");

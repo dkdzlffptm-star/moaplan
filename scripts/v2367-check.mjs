@@ -298,7 +298,7 @@ try {
     );
     record(
       `③ ${w}px — 게스트 안내 한 줄(로그인 없이 바로 시작)이 첫 버튼 바로 아래 · 가로 넘침 0`,
-      Boolean(cta.note) && /로그인 없이 바로 시작/.test(cta.note?.text ?? '') && cta.note.top >= cta.add.top + cta.add.h && cta.note.top + cta.note.h <= (cta.ai?.top ?? 9999) && cta.note.right <= w && (cta.note?.fs ?? 99) <= 11.5,
+      Boolean(cta.note) && /로그인 없이 바로 시작/.test(cta.note?.text ?? '') && cta.note.top >= cta.add.top + cta.add.h && cta.note.top + cta.note.h <= (cta.ai?.top ?? 9999) && cta.note.right <= w && (cta.note?.fs ?? 99) <= 12,
       cta.note ? `"${cta.note.text}" ${cta.note.w}×${cta.note.h}@${cta.note.top} · fs ${cta.note.fs}` : '없음',
     );
     const secondary = [cta.memo, cta.map, cta.course].filter(Boolean);

@@ -339,6 +339,8 @@ try {
       target: a.getAttribute('target') ?? '',
       rel: a.getAttribute('rel') ?? '',
       text: (a.innerText ?? '').replace(/\s+/g, ' ').trim(),
+      aria: a.getAttribute('aria-label') ?? '',
+      title: a.getAttribute('title') ?? '',
       h: Math.round(r.height),
       belowMap: note ? r.top >= note.top - 1 : null,
       scrollW: document.documentElement.scrollWidth,
@@ -351,12 +353,12 @@ try {
   } catch { hrefOk = false; }
   record(
     '⑤ 기본 지도 폴백에서 지도 아래 원클릭 구글맵 동선 링크가 보인다',
-    Boolean(fb.exists) && fb.active === 'basic' && /구글맵 앱에서 이 동선 보기/.test(fb.text ?? '') && (fb.h ?? 0) >= 30 && Boolean(fb.belowMap) && (fb.scrollW ?? 999) <= 390,
+    Boolean(fb.exists) && fb.active === 'basic' && /구글맵 동선 보기/.test(fb.text ?? '') && (fb.h ?? 0) >= 30 && Boolean(fb.belowMap) && (fb.scrollW ?? 999) <= 390,
     fb.exists ? `"${fb.text}" · h=${fb.h} · active=${fb.active}` : `링크 없음(active=${fb.active})`,
   );
   record(
     '⑤ 링크는 API 키 없는 구글맵 길찾기 주소 · 새 창 · 무료 표기',
-    hrefOk && fb.target === '_blank' && /noreferrer/.test(fb.rel ?? '') && /무료/.test(fb.text ?? ''),
+    hrefOk && fb.target === '_blank' && /noreferrer/.test(fb.rel ?? '') && /무료/.test(`${fb.aria ?? ''} ${fb.title ?? ''}`),
     fb.exists ? `${(fb.href ?? '').slice(0, 120)} · target=${fb.target}` : '없음',
   );
   await shot(pFb, '07-map-google-route');

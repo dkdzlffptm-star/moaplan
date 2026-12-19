@@ -181,7 +181,7 @@ try {
     );
     record(
       `② ${w}px — 게스트 한 줄(로그인 없이 바로 시작)이 첫 버튼 바로 아래 · AI 코스 위 · 넘침 0`,
-      Boolean(cta.note) && /로그인 없이 바로 시작/.test(cta.note?.text ?? '') && cta.note.top >= cta.add.bottom && cta.note.bottom <= (cta.ai?.top ?? 9999) && cta.note.right <= w && cta.note.fs <= 11.5,
+      Boolean(cta.note) && /로그인 없이 바로 시작/.test(cta.note?.text ?? '') && cta.note.top >= cta.add.bottom && cta.note.bottom <= (cta.ai?.top ?? 9999) && cta.note.right <= w && cta.note.fs <= 12,
       cta.note ? `"${cta.note.text}" ${cta.note.w}×${cta.note.h}@${cta.note.top}` : '없음',
     );
     record(

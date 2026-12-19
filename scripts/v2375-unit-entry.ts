@@ -42,8 +42,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.78', BUILD_TAG);
-  ok(pkg.version === '0.8.78', pkg.version);
+  ok(BUILD_TAG === 'v23.79', BUILD_TAG);
+  ok(pkg.version === '0.8.79', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -79,17 +79,17 @@ check('③ 지도 폴백 카드 컴팩트 — 고지 11.5px 한 줄(py-1) + 32px
   const noticeAt = rm.indexOf('data-testid="map-route-fallback-notice"');
   ok(noticeAt > 0, '폴백 고지가 없다');
   const notice = rm.slice(noticeAt - 500, noticeAt + 1300);
-  ok(/flex items-center gap-1\.5 px-2\.5 py-1 text-\[11\.5px\] font-bold leading-snug text-ink/.test(notice), '폴백 고지가 11.5px 한 줄(py-1) 컴팩트 계약이 아니다');
+  ok(/flex min-w-0 flex-1 items-center gap-1\.5 text-\[12px\] font-bold leading-snug text-ink/.test(notice), '폴백 고지가 12px 한 줄 스트립 계약이 아니다');
   ok(/h-3\.5 w-3\.5/.test(notice) && /<Info size=\{10\} \/>/.test(notice), '폴백 고지 아이콘이 작아지지 않았다(14px 틀)');
   ok(/title=\{trText\(MAP_TEXT\.fallbackWhy\.ko, MAP_TEXT\.fallbackWhy\.en\)\}/.test(notice), '폴백 이유 title 툴팁이 사라졌다');
   ok(/data-testid="map-route-fallback-why"/.test(notice), 'sr-only 이유가 사라졌다');
   const linkAt = rm.indexOf('data-testid="map-google-route"');
   ok(linkAt > 0, '구글맵 동선 버튼이 없다');
-  const link = rm.slice(linkAt - 700, linkAt + 500);
+  const link = rm.slice(linkAt - 700, linkAt + 900);
   ok(/min-h-\[32px\]/.test(link), '동선 버튼이 32px 컴팩트가 아니다');
   ok(/bg-brand/.test(link) && /text-white/.test(link) && /text-\[11px\]/.test(link), '동선 버튼이 브랜드 채움 11px 이 아니다');
-  ok(/구글맵 앱에서 이 동선 보기/.test(link), '동선 버튼 문구가 바뀌었다');
-  ok(/mb-1 overflow-hidden rounded-lg border border-\[#DCE9FF\] bg-\[#F7FAFF\]/.test(rm), '폴백 카드 여백(mb-1)·테두리가 아니다');
+  ok(/trText\('구글맵 동선 보기'/.test(link) && /구글맵 앱에서 이 동선 보기 — 무료 · 새 창/.test(link), '동선 버튼 문구가 바뀌었다');
+  ok(/overflow-hidden rounded-lg border border-\[#DCE9FF\] bg-\[#F7FAFF\] py-1 pl-2\.5 pr-1/.test(rm), '폴백 카드 여백·테두리가 아니다');
   ok(!/fetch\(|apiKey|key=/.test(notice + link), '유료 API·외부 호출이 붙었다');
   return '고지 11.5px 한 줄(py-1 · 아이콘 14px 틀) + 32px 브랜드 버튼 + 카드 mb-1 · title/sr-only 이유 유지';
 });
@@ -98,23 +98,23 @@ check('③ 지도 폴백 카드 컴팩트 — 고지 11.5px 한 줄(py-1) + 32px
 check('④ 마이크로 텍스트 11.5~12px — 지도 한계 줄 ink-soft · 메타·기본 줄·근거 · Day 탭 안내 · 빈 일정 안내', () => {
   const rm = code('src/components/plan/RouteMap.tsx');
   const limitAt = rm.indexOf('data-testid="map-transit-limit"');
-  ok(limitAt > 0 && /<p className="mt-0\.5 text-\[11\.5px\] leading-snug text-ink-soft" data-testid="map-transit-limit">/.test(rm), '한계 줄이 11.5px ink-soft 가 아니다');
+  ok(limitAt > 0 && /<p className="mt-0\.5 text-\[12px\] leading-snug text-ink-soft" data-testid="map-transit-limit">/.test(rm), '한계 줄이 12px ink-soft 가 아니다');
   ok(/구간을 누르면 지도 앱 길찾기 · 대중교통·운전 시간은 계산하지 않아요/.test(rm.slice(limitAt, limitAt + 400)), '한계 줄 문구가 바뀌었다');
   const toggleAt = rm.indexOf('data-testid="map-meta-toggle"');
-  ok(toggleAt > 0 && /text-\[11\.5px\] font-bold text-ink-soft/.test(rm.slice(toggleAt - 500, toggleAt)), '메타 토글 11.5px 가 아니다');
+  ok(toggleAt > 0 && /text-\[12px\] font-bold text-ink-soft/.test(rm.slice(toggleAt - 500, toggleAt)), '메타 토글 12px 가 아니다');
   const moreAt = rm.indexOf('data-testid="map-note-more"');
-  ok(moreAt > 0 && /text-\[11\.5px\] font-bold text-ink-soft/.test(rm.slice(moreAt, moreAt + 600)), "'자세히' 11.5px 가 아니다");
-  ok(/<p className="mt-1\.5 text-\[11\.5px\] leading-snug text-ink-mute" data-testid="map-note-default-line">/.test(rm), '기본 안내 줄이 11.5px 가 아니다');
-  ok(/text-\[11\.5px\] leading-snug text-ink-soft"\s*data-testid="map-badge-detail"/.test(rm), '배지 근거가 11.5px 가 아니다');
-  ok(/text-\[11\.5px\] leading-snug text-ink-soft"\s*data-testid="map-note-detail"/.test(rm), "'자세히' 본문이 11.5px 가 아니다");
+  ok(moreAt > 0 && /text-\[12px\] font-bold text-ink-soft/.test(rm.slice(moreAt, moreAt + 600)), "'자세히' 12px 가 아니다");
+  ok(/<p className="mt-1\.5 text-\[12px\] leading-snug text-ink-mute" data-testid="map-note-default-line">/.test(rm), '기본 안내 줄이 12px 가 아니다');
+  ok(/text-\[12px\] leading-snug text-ink-soft"\s*data-testid="map-badge-detail"/.test(rm), '배지 근거가 12px 가 아니다');
+  ok(/text-\[12px\] leading-snug text-ink-soft"\s*data-testid="map-note-detail"/.test(rm), "'자세히' 본문이 12px 가 아니다");
   const ps = code('src/components/plan/PlanScreen.tsx');
-  /* v23.78 ① — 빈 일정 Day 탭 안내 줄 제거(빈 카드 설명으로 흡수). */
-  ok(!ps.includes('day-tab-empty-guide'), 'Day 탭 안내 줄이 아직 있다(v23.78 제거)');
+  /* v23.79 ① — 빈 일정 Day 탭 안내 줄 제거(빈 카드 설명으로 흡수). */
+  ok(!ps.includes('day-tab-empty-guide'), 'Day 탭 안내 줄이 아직 있다(v23.79 제거)');
   const tl = code('src/components/plan/TimelineTab.tsx');
-  /* v23.78 ① — 흐름 캡션은 테두리·배경을 걷어낸 한 줄(11.5px ink-soft) · 빈 화면 안내도 11.5px 유지. */
-  ok(/text-\[11\.5px\] font-semibold leading-snug text-ink-soft" data-testid="empty-flow"/.test(tl), '흐름 안내가 11.5px ink-soft 캡션이 아니다');
-  ok(/text-\[11\.5px\] font-semibold leading-snug text-brand-700"\s*data-testid="live-hint-empty"/.test(tl), '빈 화면 위치 공유 안내가 11.5px 가 아니다');
-  ok(/text-\[11\.5px\] font-semibold leading-4 text-brand-700"\s*data-testid="empty-guest-note"/.test(tl), '게스트 안내가 11.5px 가 아니다');
+  /* v23.79 ① — 흐름 캡션은 테두리·배경을 걷어낸 한 줄(11.5px ink-soft) · 빈 화면 안내도 11.5px 유지. */
+  ok(/text-\[12px\] font-semibold leading-snug text-ink-soft" data-testid="empty-flow"/.test(tl), '흐름 안내가 12px ink-soft 캡션이 아니다');
+  ok(/text-\[12px\] font-semibold leading-snug text-brand-700"\s*data-testid="live-hint-empty"/.test(tl), '빈 화면 위치 공유 안내가 12px 가 아니다');
+  ok(/text-\[12px\] font-semibold leading-5 text-brand-700"\s*data-testid="empty-guest-note"/.test(tl), '게스트 안내가 12px leading-5 가 아니다');
   /* 남은 10.5px 안내 문구가 지도에 없는지(배지 칩 9px 등 장식 제외) */
   ok(!/text-\[10\.5px\][^"`]*data-testid="map-(route-fallback-notice|meta-toggle|transit-limit)/.test(rm), '지도 안내 문구에 10.5px 가 남았다');
   return '한계 줄·메타·기본 줄·근거 11.5px(한계 줄 ink-soft) · 흐름 11.5px ink-soft 캡션 · 빈 화면 안내 11.5px';

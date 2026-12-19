@@ -174,7 +174,7 @@ export function GuestSaveSheet({
         ? tr('지금 할 일 — 백업 파일을 먼저 저장해 두세요', 'Now: save a backup file first')
         : !backupConfirmed
           ? tr("파일을 확인하고 '저장했어요'를 눌러 주세요", "Now: tap 'I saved it' once you've checked the file")
-          : tr('Google로 연결한 뒤 마이 › 고급에서 복원하세요', 'Now: link Google, then restore in My › Advanced');
+          : tr("마이 › 고급 › '백업 파일에서 복원'", "My › Advanced › 'Restore from a backup file'");
 
   /** 마이 › 고급(백업)을 펼친 상태로 연다 — 시트에서 '어디를 눌러야 하나'를 다시 찾지 않게. */
   const goBackup = () => {

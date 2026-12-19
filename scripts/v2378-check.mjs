@@ -1,12 +1,12 @@
 /**
- * v23.78 화면 검증 (데모, 390×844·360×800)
+ * v23.79 화면 검증 (데모, 390×844·360×800)
  *   ① 홈 0 상태 힌트 대비 상향 — '투표 0'·'일행 0' ink-soft(rgb(78,89,104)) · 11.5px · 넘침 0
  *   ①b 새 일정(0/0) 카드 — 두 힌트 같은 줄 · ink-soft
  *   ② 빈 일정 화면 밀도 정리 — Day 탭 안내 줄 0 · 흐름 11.5px ink-soft 캡션(배경 0) · 게스트 안내 한 줄 ·
  *      말풍선을 닫으면 위치 공유 안내도 캡션(배경 0) · 첫 CTA 48px 불변 · 보조 칩 5개 유지 · 넘침 0
  *   ③ 해외 장소 메모 템플릿 칩 — 원탭 추가(영업시간 00:00–00:00 · 평점 0.0) · 중복 가드 · 160자 · 넘침 0
  *   ④ 게스트 시트(데모) — 백업 버튼 클릭 → 즉시 1단계 초록 · h ≤ 743 · 내부 스크롤 0 (데모는 계정 연결 꺼짐 그대로)
- *   ⑤ 버전 0.8.78 (v23.78) · ⑥ pageerror 0
+ *   ⑤ 버전 0.8.79 (v23.79) · ⑥ pageerror 0
  *
  *   npm run build:demo && npm run verify:v2378
  */
@@ -193,8 +193,8 @@ try {
     const five = [empty.memo, empty.map, empty.course, empty.invite, empty.poll].filter(Boolean);
     record(
       `② ${w}px — 빈 일정 밀도 정리: Day 탭 안내 줄 0 · 흐름 11.5px ink-soft 캡션(배경 0 · 첫 버튼 위) · 게스트 안내 한 줄 · 첫 CTA 48px · 보조 칩 5개 한 줄 · 넘침 0`,
-      empty.guide === 0 && Boolean(empty.flow && empty.add) && empty.flow?.text === '장소 추가 → 지도 핀 → N빵 정산' && empty.flow?.fs === 11.5 && empty.flow?.color === 'rgb(78, 89, 104)' && empty.flow?.bg === 'rgba(0, 0, 0, 0)' && empty.flowKids.every((b) => b === 'rgba(0, 0, 0, 0)') && (empty.flow?.h ?? 99) <= 26 && (empty.flow?.bottom ?? 9999) <= (empty.add?.top ?? 0) &&
-        Boolean(empty.note) && empty.note?.text === '로그인 없이 바로 시작 — 이 기기에 저장돼요' && empty.note?.fs === 11.5 && (empty.note?.h ?? 99) <= 20 && (empty.note?.w ?? 999) <= w - 32 &&
+      empty.guide === 0 && Boolean(empty.flow && empty.add) && empty.flow?.text === '장소 추가 → 지도 핀 → N빵 정산' && empty.flow?.fs === 12 && empty.flow?.color === 'rgb(78, 89, 104)' && empty.flow?.bg === 'rgba(0, 0, 0, 0)' && empty.flowKids.every((b) => b === 'rgba(0, 0, 0, 0)') && (empty.flow?.h ?? 99) <= 26 && (empty.flow?.bottom ?? 9999) <= (empty.add?.top ?? 0) &&
+        Boolean(empty.note) && empty.note?.text === '로그인 없이 바로 시작 — 이 기기에 저장돼요' && empty.note?.fs === 12 && (empty.note?.h ?? 99) <= 20 && (empty.note?.w ?? 999) <= w - 32 &&
         empty.add?.bg === 'rgb(49, 134, 255)' && (empty.add?.h ?? 0) >= 48 && Boolean(empty.ai) && empty.ai?.bg === 'rgb(255, 255, 255)' && (empty.ai?.h ?? 0) >= 44 &&
         /날짜별 시간순 타임라인/.test(empty.art?.body ?? '') && five.length === 5 && five.every((b) => b.fs === 11.5 && b.h >= 30 && b.h <= 36 && b.right <= w) && five.every((b) => Math.abs(b.top - five[0].top) <= 1) && empty.scrollW <= w,
       `guide=${empty.guide} · flow fs=${empty.flow?.fs} ${empty.flow?.color} h=${empty.flow?.h} bg=${empty.flow?.bg} bottom=${empty.flow?.bottom} ≤ add ${empty.add?.top} · note h=${empty.note?.h} w=${empty.note?.w} "${empty.note?.text}" · art h=${empty.art?.h} · add h=${empty.add?.h} · scrollW=${empty.scrollW}`,
@@ -207,7 +207,7 @@ try {
     const hint = await p.evaluate(() => { const el = document.querySelector('[data-testid="live-hint-empty"]'); if (!el) return null; const r = el.getBoundingClientRect(); const cs = getComputedStyle(el); return { text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), h: Math.round(r.height), top: Math.round(r.top), bottom: Math.round(r.bottom), right: Math.round(r.right), bg: cs.backgroundColor, color: cs.color, fs: parseFloat(cs.fontSize) }; });
     record(
       `②-2 ${w}px — 말풍선을 닫으면 위치 공유 안내 캡션(브랜드 글자 · 배경 0 · 11.5px) · 첫 버튼 위 · 넘침 0`,
-      Boolean(hint) && /'위치 공유'를 켜면/.test(hint?.text ?? '') && hint?.bg === 'rgba(0, 0, 0, 0)' && hint?.fs === 11.5 && hint?.color === 'rgb(22, 85, 186)' && (hint?.h ?? 99) <= 36 && (hint?.right ?? 999) <= w,
+      Boolean(hint) && /'위치 공유'를 켜면/.test(hint?.text ?? '') && hint?.bg === 'rgba(0, 0, 0, 0)' && hint?.fs === 12 && hint?.color === 'rgb(22, 85, 186)' && (hint?.h ?? 99) <= 36 && (hint?.right ?? 999) <= w,
       hint ? `"${hint?.text?.slice(0, 30)}" h=${hint?.h} bg=${hint?.bg} fs=${hint?.fs} ${hint?.color}` : '없음',
     );
     if (w === 390) await shot(p, '02-empty-density');
@@ -383,5 +383,5 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.78 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.79 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.78', BUILD_TAG);
-  ok(pkg.version === '0.8.78', pkg.version);
+  ok(BUILD_TAG === 'v23.79', BUILD_TAG);
+  ok(pkg.version === '0.8.79', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -104,10 +104,10 @@ check("④ 지도 카드 — '대중교통·운전 시간은 계산하지 않아
   /* 폴백 안내 카드 여백 + 이유 title 툴팁 — 기존 sr-only 이유·구조는 유지 */
   const noticeAt = rm.indexOf('data-testid="map-route-fallback-notice"');
   ok(noticeAt > 0, '폴백 고지가 없다');
-  const notice = rm.slice(noticeAt - 400, noticeAt + 900);
+  const notice = rm.slice(noticeAt - 400, noticeAt + 1700);
   ok(/title=\{trText\(MAP_TEXT\.fallbackWhy\.ko, MAP_TEXT\.fallbackWhy\.en\)\}/.test(notice), '폴백 이유가 title 툴팁으로 없다');
   /* v23.75 ② — 폴백 카드를 컴팩트하게: 고지 한 줄(py-1 · 11.5px) + 32px 동선 버튼. */
-  ok(/px-2\.5/.test(notice) && /py-1/.test(notice) && /gap-1\.5/.test(notice) && /text-\[11\.5px\]/.test(notice), '폴백 안내 카드 여백·크기가 컴팩트 계약과 다르다');
+  ok(/pl-2\.5/.test(notice) && /py-1/.test(notice) && /gap-1\.5/.test(notice) && /text-\[12px\]/.test(notice), '폴백 안내 카드 여백·크기가 컴팩트 계약과 다르다');
   ok(/data-testid="map-route-fallback-why"/.test(notice), '기존 sr-only 이유가 사라졌다');
   ok(/data-testid="map-google-route"/.test(rm), '구글맵 동선 링크가 사라졌다');
   return '구간→외부 앱 길찾기 · 대중교통·운전 시간 미계산 · 폴백 카드 여백·title';

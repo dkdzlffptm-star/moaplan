@@ -206,8 +206,8 @@ try {
   });
   const filledBrand = (card.link?.bg ?? '').match(/rgb\((\d+), (\d+), (\d+)\)/);
   record(
-    '② 폴백 — 고지와 동선 링크가 한 테두리 카드 안(고지 위 · 링크 아래)',
-    Boolean(card.block) && Boolean(card.notice) && Boolean(card.link) && (card.notice?.top ?? 0) < (card.link?.top ?? 0) && (card.notice?.top ?? 0) >= (card.block?.top ?? 0) - 1 && (card.link?.bottom ?? 0) <= (card.block?.bottom ?? 0) + 1,
+    '② 폴백 — 고지와 동선 링크가 한 테두리 카드 안 한 줄(고지 왼쪽 · 링크 오른쪽)',
+    Boolean(card.block) && Boolean(card.notice) && Boolean(card.link) && Math.abs((card.notice?.top ?? 0) + (card.notice?.bottom ?? 0) - (card.link?.top ?? 0) - (card.link?.bottom ?? 0)) <= 12 && (card.notice?.right ?? 9999) <= (card.link?.left ?? 0) + 1 && (card.notice?.top ?? 0) >= (card.block?.top ?? 0) - 1 && (card.link?.bottom ?? 0) <= (card.block?.bottom ?? 0) + 1,
     card.block ? `카드 ${card.block.h}px · 고지 ${card.notice?.h}px@${card.notice?.top} · 링크 ${card.link?.h}px@${card.link?.top}` : `카드 없음(map-active=${card.mapActive})`,
   );
   record(

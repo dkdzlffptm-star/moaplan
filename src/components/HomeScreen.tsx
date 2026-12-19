@@ -564,7 +564,7 @@ export function HomeScreen({
             {pro ? tr('무제한', 'Unlimited') : tr(`무료 ${aiFreeLeft}/${AI_FREE_TRIES}회`, `${aiFreeLeft}/${AI_FREE_TRIES} free`)}
           </span>
         </span>
-        <span className="mt-0.5 line-clamp-1 block text-[10.5px] text-ink-mute">{t('home.aiDesc')}</span>
+        {/* v23.79 ④ — 보조 진입점 텍스트 미니멀화(Gemini): 설명 한 줄(home.aiDesc)을 걱지어 AI 보조 줄을 한 줄로 낮춘다. */}
       </span>
       <ChevronRight size={15} className="shrink-0 text-ink-faint" />
     </button>
@@ -755,8 +755,8 @@ export function HomeScreen({
             </p>
             <p className="mt-0.5 text-[11px] leading-relaxed text-ink-mute">
               {tr(
-                "백업 파일로 저장해 두었다면, '백업 파일에서 복원'으로 이 계정에 새 일정으로 가져올 수 있어요.",
-                'If you saved a backup file, restore it from “Restore from backup file” to bring it into this account as new plans.',
+                "백업 파일로 저장해 두었다면, 마이 › 고급의 '백업 파일에서 복원'으로 이 계정에 새 일정으로 가져올 수 있어요.",
+                "If you saved a backup file, use 'Restore from backup file' in My › Advanced to bring it into this account as new plans.",
               )}
             </p>
             {/*
@@ -797,8 +797,8 @@ export function HomeScreen({
               >
                 <CheckCircle2 size={11} />
                 {restoreComplete.plans > 0
-                  ? tr(`일정 ${restoreComplete.plans}개를 이 계정에 불러왔어요`, `Brought ${restoreComplete.plans} ${restoreComplete.plans === 1 ? 'plan' : 'plans'} into this account`)
-                  : tr('복원을 마쳤어요 — 이 계정에 불러왔어요', 'Restore done — brought into this account')}
+                  ? tr(`복원 완료 · 일정 ${restoreComplete.plans}개를 이 계정에 불러왔어요`, `Restored · brought ${restoreComplete.plans} ${restoreComplete.plans === 1 ? 'plan' : 'plans'} into this account`)
+                  : tr('복원 완료 — 이 계정에 불러왔어요', 'Restore done — brought into this account')}
               </p>
             )}
             <div className="mt-2 flex gap-1.5">
@@ -1253,7 +1253,7 @@ export function HomeScreen({
               aria-label={tr('백업 파일로 내보내기 — 마이페이지에서', 'Export a backup file — in My page')}
               data-testid="home-store-footer"
             >
-              <CloudDownload size={13} /> {tr('백업 파일로 내보내기', 'Export a backup file')}
+              <CloudDownload size={13} /> {tr('백업 내보내기', 'Export backup')}
             </button>
             {/*
              * v23.45 ② — 게스트 PWA 안내는 v23.44 에서 이 줄로 옮겼지만 **32px 아이콘만**이라

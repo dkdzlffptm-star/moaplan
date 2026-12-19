@@ -837,7 +837,7 @@ export function TimelineTab({
            * v23.78 ① — 빈 일정 화면 정보 밀도 정리(3자 공통): 흐름 안내를 흰 테두리 알약 3개에서
            * 색·테두리 없는 한 줄 캡션으로 낮춰 첫 CTA('+ 첫 장소 추가')로 시선을 모은다. testid·문구·첫 버튼 위 계약은 그대로.
            */}
-          <p className="mt-1.5 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 text-[11.5px] font-semibold leading-snug text-ink-soft" data-testid="empty-flow">
+          <p className="mt-1.5 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 text-[12px] font-semibold leading-snug text-ink-soft" data-testid="empty-flow">
             <span>{tr('장소 추가', 'Add a place')}</span>
             <span aria-hidden="true">→</span>
             <span>{tr('지도 핀', 'Pin on map')}</span>
@@ -849,7 +849,7 @@ export function TimelineTab({
               v23.78 ① — 브랜드 알약 배경을 걷어 보조 캡션 한 줄로(첫 CTA와 경쟁하지 않게). */}
           {!hintOpen && (
             <p
-              className="mt-1 text-[11.5px] font-semibold leading-snug text-brand-700"
+              className="mt-1 text-[12px] font-semibold leading-snug text-brand-700"
               data-testid="live-hint-empty"
             >
               {tr("'위치 공유'를 켜면 일행과 실시간 위치를 함께 볼 수 있어요", "'Share loc.' shows where everyone is, in real time")}
@@ -880,7 +880,7 @@ export function TimelineTab({
             </button>
             {isGuest && (
               <p
-                className="flex items-center justify-center gap-1 text-[11.5px] font-semibold leading-4 text-brand-700"
+                className="flex items-center justify-center gap-1 text-[12px] font-semibold leading-5 text-brand-700"
                 data-testid="empty-guest-note"
               >
                 <Info size={11} className="shrink-0" />
@@ -895,7 +895,7 @@ export function TimelineTab({
                 className="inline-flex min-h-[44px] w-full items-center justify-center gap-1 rounded-xl border border-brand/35 bg-white px-3 py-2.5 text-[12.5px] font-bold text-brand active:bg-brand-50"
                 data-testid="empty-ai-fill"
               >
-                ✨ {tr('AI 10초 코스', 'AI 10-sec course')}
+                ✨ {tr('AI 코스', 'AI course')}
               </button>
             )}
             {/*
@@ -911,7 +911,7 @@ export function TimelineTab({
                 className="relative inline-flex min-h-[32px] items-center justify-center gap-1 rounded-full px-1 text-[11.5px] font-semibold text-ink-soft after:absolute after:-bottom-[6px] after:-top-[6px] after:left-0 after:right-0 after:content-[''] active:bg-[#F2F4F6]"
                 data-testid="memo-add-empty"
               >
-                {tr('메모 추가', 'Add note')}
+                {tr('메모', 'Note')}
               </button>
               <button
                 type="button"
@@ -919,7 +919,7 @@ export function TimelineTab({
                 className="relative inline-flex min-h-[32px] items-center justify-center gap-1 rounded-full px-1 text-[11.5px] font-semibold text-ink-soft after:absolute after:-bottom-[6px] after:-top-[6px] after:left-0 after:right-0 after:content-[''] active:bg-[#F2F4F6]"
                 data-testid="map-add-place-empty"
               >
-                {tr('지도에서 선택', 'On map')}
+                {tr('지도 선택', 'On map')}
               </button>
               {onFillCourse && (
                 <button

@@ -198,12 +198,12 @@ try {
       `② ${w}px — 빈 일정 보조 칩 5개 한 줄(메모·지도·코스 + 일행 초대·장소 투표) · 32px · 11.5px · 투명 배경 · 협업 2개 brand-700`,
       Boolean(empty.quick && empty.chips) && five.length === 5 && ['memo', 'map', 'course', 'invite', 'poll'].every((k) => Math.abs(empty[k].top - empty.memo.top) <= 1) &&
         five.every((b) => b.h >= 30 && b.h <= 36 && b.fs === 11.5 && b.bg === 'rgba(0, 0, 0, 0)' && b.right <= w) &&
-        /메모 추가/.test(empty.memo?.text ?? '') && /지도에서 선택/.test(empty.map?.text ?? '') && /공개 코스/.test(empty.course?.text ?? '') && /일행 초대/.test(empty.invite?.text ?? '') && /장소 투표/.test(empty.poll?.text ?? '') &&
+        empty.memo?.text === '메모' && empty.map?.text === '지도 선택' && /공개 코스/.test(empty.course?.text ?? '') && /일행 초대/.test(empty.invite?.text ?? '') && /장소 투표/.test(empty.poll?.text ?? '') &&
         empty.memo.color === 'rgb(78, 89, 104)' && empty.invite.color !== 'rgb(78, 89, 104)' && empty.quick.h <= 36 && empty.scrollW <= w,
       empty.quick ? `top=${five.map((b) => b.top).join('/')} · w=${five.map((b) => b.w).join('/')} · h=${five.map((b) => b.h).join('/')} · fs=${five.map((b) => b.fs).join('/')} · memo ${empty.memo?.color} · invite ${empty.invite?.color} · quick h=${empty.quick.h} · scrollW=${empty.scrollW}` : '없음',
     );
     record(
-      `③ ${w}px — v23.78 빈 일정 밀도 정리: Day 탭 안내 줄 0 · 흐름 11.5px ink-soft 캡션(배경 0) · 게스트 안내 한 줄(≤ 20) · 위치 안내 11.5px · 첫 CTA 48px 불변`,
+      `③ ${w}px — v23.79 빈 일정 밀도 정리: Day 탭 안내 줄 0 · 흐름 11.5px ink-soft 캡션(배경 0) · 게스트 안내 한 줄(≤ 20) · 위치 안내 11.5px · 첫 CTA 48px 불변`,
       empty.guide === null &&
         (empty.flow?.fs ?? 0) >= 11 && empty.flow?.color === 'rgb(78, 89, 104)' && empty.flow?.bg === 'rgba(0, 0, 0, 0)' && (empty.flow?.h ?? 99) <= 26 &&
         (empty.note?.fs ?? 0) >= 11.5 && (empty.note?.h ?? 99) <= 20 && (empty.hint === null || ((empty.hint?.fs ?? 0) >= 11.5 && empty.hint?.bg === 'rgba(0, 0, 0, 0)')) && empty.scrollW <= w &&
@@ -256,14 +256,14 @@ try {
       };
     });
     record(
-      '④ 지도 폴백 카드 컴팩트 — 카드 h ≤ 60 · 고지 11.5px 한 줄(h ≤ 26 · title 이유) · 32px 파란 동선 버튼 · 한계 줄 11.5px ink-soft',
-      map.active === 'basic' && Boolean(map.block && map.notice && map.link) && (map.block?.h ?? 999) <= 60 && (map.notice?.h ?? 999) <= 26 && (map.notice?.fs ?? 0) === 11.5 && (map.notice?.h ?? 999) <= 26 && (map.notice?.top ?? 0) < (map.link?.top ?? 0) && (map.link?.h ?? 0) === 32 && /rgb\(49, 134, 255\)/.test(map.link?.bg ?? '') && /구글맵 앱에서 이 동선 보기/.test(map.link?.text ?? '') && /구글맵이 지금 안 떠서예요/.test(map.notice?.title ?? '') &&
-        Boolean(map.limit) && map.limit?.text === '구간을 누르면 지도 앱 길찾기 · 대중교통·운전 시간은 계산하지 않아요' && (map.limit?.fs ?? 0) === 11.5 && map.limit?.color === 'rgb(78, 89, 104)' && (map.limit?.h ?? 99) <= 20 && (map.limit?.right ?? 999) <= 390 && map.scrollW <= 390,
+      '④ 지도 폴백 한 줄 스트립 — 카드 h ≤ 44 · 고지 12px 왼쪽(≤ 20 · title 이유) · 32px 파란 버튼 오른쪽 · 한계 줄 12px ink-soft',
+      map.active === 'basic' && Boolean(map.block && map.notice && map.link) && (map.block?.h ?? 999) <= 44 && (map.notice?.h ?? 999) <= 20 && (map.notice?.fs ?? 0) === 12 && Math.abs((map.notice?.top ?? 0) + (map.notice?.h ?? 0) / 2 - (map.link?.top ?? 0) - (map.link?.h ?? 0) / 2) <= 6 && (map.link?.h ?? 0) === 32 && /rgb\(49, 134, 255\)/.test(map.link?.bg ?? '') && /구글맵 동선 보기/.test(map.link?.text ?? '') && /구글맵이 지금 안 떠서예요/.test(map.notice?.title ?? '') &&
+        Boolean(map.limit) && map.limit?.text === '구간을 누르면 지도 앱 길찾기 · 대중교통·운전 시간은 계산하지 않아요' && (map.limit?.fs ?? 0) === 12 && map.limit?.color === 'rgb(78, 89, 104)' && (map.limit?.h ?? 99) <= 20 && (map.limit?.right ?? 999) <= 390 && map.scrollW <= 390,
       map.block ? `active=${map.active} · 카드 ${map.block.h}px · 고지 ${map.notice?.h}px fs=${map.notice?.fs} · 링크 ${map.link?.h}px ${map.link?.bg} · 한계 ${map.limit?.fs}px ${map.limit?.color} h=${map.limit?.h} · map-note ${map.note?.h}px` : `폴백 카드 없음(active=${map.active})`,
     );
     record(
-      '⑤ 지도 메타 가독성 — 토글 11.5px · 자세히 11.5px · 기본 접힘(기본 줄·배지 숨김) · 닫힌 map-note h ≤ 120',
-      Boolean(map.toggle && map.more) && (map.toggle?.fs ?? 0) === 11.5 && (map.more?.fs ?? 0) === 11.5 && (map.toggle?.h ?? 99) <= 30 && (map.toggle?.text ?? '') === '지도 안내 · 출처(OSM)' && (map.note?.h ?? 999) <= 120 && map.scrollW <= 390,
+      '⑤ 지도 메타 가독성 — 토글 12px · 자세히 12px · 기본 접힘(기본 줄·배지 숨김) · 닫힌 map-note h ≤ 120',
+      Boolean(map.toggle && map.more) && (map.toggle?.fs ?? 0) === 12 && (map.more?.fs ?? 0) === 12 && (map.toggle?.h ?? 99) <= 30 && (map.toggle?.text ?? '') === '지도 안내 · 출처(OSM)' && (map.note?.h ?? 999) <= 120 && map.scrollW <= 390,
       `토글 ${map.toggle?.text} h=${map.toggle?.h} fs=${map.toggle?.fs} · 자세히 fs=${map.more?.fs} · map-note h=${map.note?.h}`,
     );
     await shotKeep(p2, '03-map-compact');
@@ -280,8 +280,8 @@ try {
       return { line: one('map-note-default-line'), note: one('map-note'), badges: [...document.querySelectorAll('[data-testid="map-badges"] button')].map((b) => Math.round(b.getBoundingClientRect().top)), scrollW: document.documentElement.scrollWidth };
     });
     record(
-      '⑤ 펼침 — 기본 안내 줄 11.5px ink-mute · 배지 4개 한 줄 · 펼친 map-note 높이 증가',
-      Boolean(open.line) && open.line?.fs === 11.5 && open.line?.text?.includes('번호 핀을 누르면 장소 정보') && open.badges.length === 4 && open.badges.every((t) => Math.abs(t - open.badges[0]) <= 8) && (open.note?.h ?? 0) > (map.note?.h ?? 0) && open.scrollW <= 390,
+      '⑤ 펼침 — 기본 안내 줄 12px ink-mute · 배지 4개 한 줄 · 펼친 map-note 높이 증가',
+      Boolean(open.line) && open.line?.fs === 12 && open.line?.text?.includes('번호 핀을 누르면 장소 정보') && open.badges.length === 4 && open.badges.every((t) => Math.abs(t - open.badges[0]) <= 8) && (open.note?.h ?? 0) > (map.note?.h ?? 0) && open.scrollW <= 390,
       `기본 줄 fs=${open.line?.fs} h=${open.line?.h} · 배지 top=${open.badges.join('/')} · map-note ${map.note?.h}→${open.note?.h}px`,
     );
     await shotKeep(p2, '03b-map-meta-open');
@@ -296,8 +296,8 @@ try {
       return { fs: parseFloat(cs.fontSize), text: (el.innerText ?? '').replace(/\s+/g, ' ').trim() };
     });
     record(
-      "⑤ '자세히' 본문 11.5px · 4km 기준 문구 유지",
-      Boolean(detail) && detail?.fs === 11.5 && /직선거리와 도보 시속 4km로 어림한 값이라 실제와 다를 수 있어요/.test(detail?.text ?? ''),
+      "⑤ '자세히' 본문 12px · 4km 기준 문구 유지",
+      Boolean(detail) && detail?.fs === 12 && /직선거리와 도보 시속 4km로 어림한 값이라 실제와 다를 수 있어요/.test(detail?.text ?? ''),
       detail ? `fs=${detail.fs} · "${detail.text.slice(0, 40)}"` : '없음',
     );
     await ctx2.close().catch(() => undefined);

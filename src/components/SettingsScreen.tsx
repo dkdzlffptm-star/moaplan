@@ -46,6 +46,7 @@ import {
   clearRestoreComplete,
   markRestoreComplete,
   readBackupCount,
+  readLastBackupAt,
   readRestoreComplete,
   type RestoreCompleteNotice,
 } from '../lib/backupMemory';
@@ -845,6 +846,18 @@ export function SettingsScreen({
                   "On another device, use 'Restore from backup file' below.",
                 )}
               </p>
+              {/*
+               * v23.79 ② — 게스트로 쓰다가 로그인한 사람도 같은 자리에서 길을 찾게 한다(자동 이관은 보류 유지).
+               * 홈 가져오기 카드·저장 시트와 같은 말(마이 › 고급 › '백업 파일에서 복원')로 이어 준다.
+               */}
+              {!user.is_guest && readLastBackupAt() && !restoreNotice && (
+                <p className="-mt-1 px-4 pb-2 text-[11px] leading-relaxed text-brand-700" data-testid="me-guest-restore-hint">
+                  {tr(
+                    "게스트 때 백업해 두었다면 로그인 뒤 여기서 '백업 파일에서 복원'으로 이 계정에 불러와요.",
+                    "Backed up while browsing as a guest? Use 'Restore from backup file' here to bring it into this account.",
+                  )}
+                </p>
+              )}
               <Divider />
               <MenuRow
                 icon={<Upload size={17} />}

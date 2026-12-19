@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.78', BUILD_TAG);
-  ok(pkg.version === '0.8.78', pkg.version);
+  ok(BUILD_TAG === 'v23.79', BUILD_TAG);
+  ok(pkg.version === '0.8.79', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -110,7 +110,7 @@ check('④ 게스트 시트 백업 버튼 — 그 자리에서 exportBackupFile(
   ok((g.match(/onClick=\{\(\) => void runBackup\(\)\}/g) ?? []).length === 2, '백업 버튼(2분기)이 runBackup 을 부르지 않는다');
   ok(/disabled=\{backupBusy\}/.test(g), '저장 중 중복 클릭 잠금이 없다');
   ok(/backupConfirmed \? tr\('백업 파일 다시 저장', 'Save the backup again'\)/.test(g), '완료 후 다시 저장 문구가 없다');
-  /* 완료 뒤 2단계(Google) 강조 · 자동 이관 약속 없음 — v23.78 ② 계약 갱신: Google 은 브랜드 채움(btn-primary) 주 버튼, 백업은 흰 테두리 보조로 물러난다 */
+  /* 완료 뒤 2단계(Google) 강조 · 자동 이관 약속 없음 — v23.79 ② 계약 갱신: Google 은 브랜드 채움(btn-primary) 주 버튼, 백업은 흰 테두리 보조로 물러난다 */
   ok(/backupConfirmed\s*\?\s*'btn-primary disabled:opacity-60'/.test(g), '백업 완료 뒤 Google 버튼(2단계)이 주 버튼(btn-primary)이 아니다');
   ok(/data-emphasis=\{backupConfirmed \? 'primary' : 'outline'\}/.test(g), 'Google 버튼 data-emphasis 전환이 없다');
   ok(/data-emphasis=\{backupConfirmed \? 'secondary' : 'primary'\}/.test(g), '백업 버튼 data-emphasis 전환이 없다');
@@ -140,7 +140,7 @@ check('⑤ 백업 내보내기 공용화(lib/backupExport) — 마이 › 고급
 });
 
 /* ⑥ */
-check('⑥ 홈 0 상태 힌트 대비 상향 — ink-soft (카드·히어로) · 11.5px 유지 (v23.78 ③ 계약 갱신)', () => {
+check('⑥ 홈 0 상태 힌트 대비 상향 — ink-soft (카드·히어로) · 11.5px 유지 (v23.79 ③ 계약 갱신)', () => {
   const hs = code('src/components/HomeScreen.tsx');
   ok(/gap-y-0\.5 text-\[11\.5px\] font-medium text-ink-soft/.test(hs), '카드 0 상태 힌트가 ink-soft 가 아니다');
   ok(/heroOpenPolls > 0 \? 'text-brand-700' : 'text-ink-soft'/.test(hs), '히어로 투표 0 흐림이 ink-soft 가 아니다');

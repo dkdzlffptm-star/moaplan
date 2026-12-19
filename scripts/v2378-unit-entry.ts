@@ -1,12 +1,12 @@
 /**
- * v23.78 단위 검증 — v23.77 3자 외부 평가의 지적을 무료 범위에서 처리
- *   ① 버전·서비스워커 일치(package.json · version.ts · sw.js = 0.8.78 / v23.78)
+ * v23.79 단위 검증 — v23.77 3자 외부 평가의 지적을 무료 범위에서 처리
+ *   ① 버전·서비스워커 일치(package.json · version.ts · sw.js = 0.8.79 / v23.79)
  *   ② 빈 일정 화면 정보 밀도 정리 — Day 탭 안내 줄 제거(빈 카드 설명으로 흡수) · 흐름 알약 → 한 줄 캡션 ·
  *      위치 공유 안내 알약 → 캡션 · 게스트 안내 한 줄 · 첫 CTA 48px 브랜드 불변
  *   ③ 접근성 대비 — 홈 0 상태 힌트('투표 0'·'일행 0') ink-soft(#4E5968) · 11.5px 유지 · 색이 아닌 문구로도 구분
  *   ④ 게스트 시트 — 백업 완료 뒤 2단계(Google) 주 버튼(btn-primary) 전환 · 백업 버튼 보조로 물러남 · 스크롤 0 유지
  *   ⑤ 해외 장소 메모 입력 보조 — 원탭 템플릿 칩(영업시간·평점) · 스키마 무변경(memo 문자열만) · 기존 placeholder/hint 유지
- *   ⑥ 무료 원칙·보류 항목 불변 · v23.78 검사 3종 등록
+ *   ⑥ 무료 원칙·보류 항목 불변 · v23.79 검사 3종 등록
  *
  *   npm run verify:v2378:unit
  */
@@ -40,8 +40,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.78', BUILD_TAG);
-  ok(pkg.version === '0.8.78', pkg.version);
+  ok(BUILD_TAG === 'v23.79', BUILD_TAG);
+  ok(pkg.version === '0.8.79', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -57,7 +57,7 @@ check('② 빈 일정 화면 정보 밀도 정리 — Day 탭 안내 줄 제거 
   const flowAt = tl.indexOf('data-testid="empty-flow"');
   ok(flowAt > 0, 'empty-flow 가 없다');
   const flowBlock = tl.slice(Math.max(0, flowAt - 500), flowAt + 700);
-  ok(/text-\[11\.5px\] font-semibold leading-snug text-ink-soft" data-testid="empty-flow"/.test(flowBlock), '흐름 캡션이 11.5px ink-soft 한 줄이 아니다');
+  ok(/text-\[12px\] font-semibold leading-snug text-ink-soft" data-testid="empty-flow"/.test(flowBlock), '흐름 캡션이 12px ink-soft 한 줄이 아니다');
   ok(!/rounded-full bg-white/.test(flowBlock), '흐름 안내에 알약 배경·테두리가 남았다');
   ok(/장소 추가/.test(flowBlock) && /지도 핀/.test(flowBlock) && /N빵 정산/.test(flowBlock), '흐름 세 단계 문구가 사라졌다');
   ok(flowAt < tl.indexOf('data-testid="timeline-add-first"'), '흐름이 첫 버튼보다 아래에 있다(v2362 계약)');
@@ -65,7 +65,7 @@ check('② 빈 일정 화면 정보 밀도 정리 — Day 탭 안내 줄 제거 
   const hintAt = tl.indexOf('data-testid="live-hint-empty"');
   ok(hintAt > 0, 'live-hint-empty 가 없다');
   const hintBlock = tl.slice(Math.max(0, hintAt - 500), hintAt + 300);
-  ok(/text-\[11\.5px\] font-semibold leading-snug text-brand-700"\s*data-testid="live-hint-empty"/.test(hintBlock), '위치 공유 안내가 11.5px 캡션이 아니다');
+  ok(/text-\[12px\] font-semibold leading-snug text-brand-700"\s*data-testid="live-hint-empty"/.test(hintBlock), '위치 공유 안내가 12px 캡션이 아니다');
   ok(!/bg-brand-50/.test(hintBlock), '위치 공유 안내에 알약 배경이 남았다');
   /* 게스트 한 줄 — 한 줄로 줄인 문구 */
   ok(/tr\('로그인 없이 바로 시작 — 이 기기에 저장돼요'/.test(tl), '게스트 안내 한 줄 문구가 아니다');
@@ -84,7 +84,7 @@ check('③ 접근성 대비 — 홈 0 상태 힌트 ink-soft(#4E5968, 약 7:1) �
   ok(/heroGuests > 0 \? 'text-ink-soft' : 'text-ink-soft'/.test(hs), '히어로 일행 0 배지가 ink-soft 가 아니다');
   ok(/tr\('투표 0', 'Vote 0'\)/.test(hs) && /tr\('일행 0', 'Crew 0'\)/.test(hs), '0 상태 문구가 사라졌다(색만으로 구분 금지)');
   const tl = code('src/components/plan/TimelineTab.tsx');
-  ok(/text-\[11\.5px\] font-semibold leading-snug text-ink-soft" data-testid="empty-flow"/.test(tl), '빈 일정 흐름 캡션이 ink-soft 가 아니다');
+  ok(/text-\[12px\] font-semibold leading-snug text-ink-soft" data-testid="empty-flow"/.test(tl), '빈 일정 흐름 캡션이 ink-soft 가 아니다');
   ok(!/text-\[11\.5px\][^"`]*text-ink-faint/.test(hs.slice(hs.indexOf('plan-card-poll-zero') - 600, hs.indexOf('plan-card-poll-zero') + 600)), '카드 0 힌트에 ink-faint 가 남았다');
   return "카드·히어로 0 힌트 text-ink-soft(#4E5968) · 11.5px · 문구 '투표 0'·'일행 0'";
 });
@@ -131,7 +131,7 @@ check('⑤ 해외 장소 메모 입력 보조 — 원탭 템플릿 칩(영업시
 });
 
 /* ⑥ */
-check('⑥ 무료 원칙·보류 항목 불변 · v23.78 검사 3종 등록', () => {
+check('⑥ 무료 원칙·보류 항목 불변 · v23.79 검사 3종 등록', () => {
   const files = [
     'src/components/GuestSaveSheet.tsx',
     'src/components/HomeScreen.tsx',
@@ -150,9 +150,9 @@ check('⑥ 무료 원칙·보류 항목 불변 · v23.78 검사 3종 등록', ()
   for (const name of ['verify:v2378:unit', 'verify:v2378', 'v2378-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
-  return '무료 범위 · 결제/카드 0 · 자동 이관 0 · v23.78 검사 3종 등록';
+  return '무료 범위 · 결제/카드 0 · 자동 이관 0 · v23.79 검사 3종 등록';
 });
 
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.78 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.79 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

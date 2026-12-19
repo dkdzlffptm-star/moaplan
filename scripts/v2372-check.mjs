@@ -653,7 +653,7 @@ try {
     map.metaBody = metaOpenMap.body;
     record(
       "⑧ 지도 카드 한계 줄 — '구간을 누르면 지도 앱 길찾기 · 대중교통·운전 시간은 계산하지 않아요' 한 줄 · 11px · h ≤ 20",
-      Boolean(map.limit) && map.limit?.text === '구간을 누르면 지도 앱 길찾기 · 대중교통·운전 시간은 계산하지 않아요' && (map.limit?.h ?? 99) <= 20 && (map.limit?.right ?? 999) <= 390 && (map.limit?.fs ?? 0) >= 10.5 && (map.limit?.fs ?? 0) <= 11.5 && map.limit.top >= (map.line?.bottom ?? 0) - 1,
+      Boolean(map.limit) && map.limit?.text === '구간을 누르면 지도 앱 길찾기 · 대중교통·운전 시간은 계산하지 않아요' && (map.limit?.h ?? 99) <= 20 && (map.limit?.right ?? 999) <= 390 && (map.limit?.fs ?? 0) >= 10.5 && (map.limit?.fs ?? 0) <= 12 && map.limit.top >= (map.line?.bottom ?? 0) - 1,
       map.limit ? `"${map.limit.text}" ${map.limit.w}×${map.limit.h}@${map.limit.top} · fs=${map.limit.fs}` : '없음',
     );
     record(

@@ -1,6 +1,6 @@
 /**
  * v23.77 화면 검증 (데모, 390×844·360×800)
- *   ① 홈 0 상태 흐린 힌트 대비 상향 — '투표 0'·'일행 0' 이 ink-soft(rgb(78,89,104)) v23.78 · 11.5px · 넘침 0
+ *   ① 홈 0 상태 흐린 힌트 대비 상향 — '투표 0'·'일행 0' 이 ink-soft(rgb(78,89,104)) v23.79 · 11.5px · 넘침 0
  *   ② 지도 상단 바 한 줄 통합 — 제공자 탭 + 크게 보기/지도 조작 같은 줄(bar h ≤ 44, 지도 바로 아래 · 지도 248px)
  *      · 간격 8px · 히트 띠 ±7px · 390/360 넘침 0
  *   ③ 지도 메타 접힘 토글 '지도 안내 · 출처(OSM)' → 펼침 '안내 접기' → 다시 접힘 · '자세히' 유지 · map-note h ≤ 120
@@ -235,8 +235,8 @@ try {
       `잠금 ${m.lock?.w}×${m.lock?.h} · 크게 ${m.imm?.w}×${m.imm?.h} · after 잠금 ${m.lockAfter?.top}/${m.lockAfter?.bottom} · 크게 ${m.immAfter?.top}/${m.immAfter?.bottom}/${m.immAfter?.left}/${m.immAfter?.right}`,
     );
     record(
-      "③ 390px — 지도 메타 접힘 토글 '지도 안내 · 출처(OSM)' 한 단어 노출 · 11.5px · h ≤ 30 · map-note h ≤ 120 · '자세히' 유지",
-      Boolean(m.toggle && m.more && m.limit) && m.toggle?.text === '지도 안내 · 출처(OSM)' && m.toggle?.fs === 11.5 && (m.toggle?.h ?? 99) <= 30 && m.toggle?.expanded === 'false' && m.body === false && m.more?.fs === 11.5 && m.limit?.fs === 11.5 && (m.note?.h ?? 999) <= 120 && (m.note?.right ?? 999) <= 390 && m.scrollW <= 390,
+      "③ 390px — 지도 메타 접힘 토글 '지도 안내 · 출처(OSM)' 한 단어 노출 · 12px · h ≤ 30 · map-note h ≤ 120 · '자세히' 유지",
+      Boolean(m.toggle && m.more && m.limit) && m.toggle?.text === '지도 안내 · 출처(OSM)' && m.toggle?.fs === 12 && (m.toggle?.h ?? 99) <= 30 && m.toggle?.expanded === 'false' && m.body === false && m.more?.fs === 12 && m.limit?.fs === 12 && (m.note?.h ?? 999) <= 120 && (m.note?.right ?? 999) <= 390 && m.scrollW <= 390,
       `토글 \"${m.toggle?.text}\" fs=${m.toggle?.fs} h=${m.toggle?.h} · 자세히 ${m.more?.w}×${m.more?.h} · 한계 fs=${m.limit?.fs} · map-note h=${m.note?.h} · active=${m.active}`,
     );
     await shot(p2, '03-map-one-bar');

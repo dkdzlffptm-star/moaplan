@@ -176,8 +176,8 @@ try {
       return { flow: one('empty-flow'), five: five.filter(Boolean), scrollW: document.documentElement.scrollWidth };
     });
     record(
-      `② ${w}px — 빈 일정 흐름 줄 11.5px('장소 추가 → 지도 핀 → N빵 정산') · 보조 칩 5개 11.5px 한 줄 유지 · 넘침 0`,
-      Boolean(empty.flow) && empty.flow?.text === '장소 추가 → 지도 핀 → N빵 정산' && empty.flow?.fs === 11.5 && (empty.flow?.h ?? 99) <= 26 && (empty.flow?.right ?? 999) <= w &&
+      `② ${w}px — 빈 일정 흐름 줄 12px('장소 추가 → 지도 핀 → N빵 정산') · 보조 칩 5개 11.5px 한 줄 유지 · 넘침 0`,
+      Boolean(empty.flow) && empty.flow?.text === '장소 추가 → 지도 핀 → N빵 정산' && empty.flow?.fs === 12 && (empty.flow?.h ?? 99) <= 26 && (empty.flow?.right ?? 999) <= w &&
         empty.five.length === 5 && empty.five.every((b) => b.fs === 11.5 && b.h >= 30 && b.h <= 36 && b.right <= w) && empty.five.every((b) => Math.abs(b.top - empty.five[0].top) <= 1) && empty.scrollW <= w,
       empty.flow ? `flow \"${empty.flow.text}\" fs=${empty.flow.fs} h=${empty.flow.h} · 칩 fs=${empty.five.map((b) => b.fs).join('/')} top=${empty.five.map((b) => b.top).join('/')} · scrollW=${empty.scrollW}` : '흐름 줄 없음',
     );
@@ -238,8 +238,8 @@ try {
       return { more: one('map-note-more'), toggle: one('map-meta-toggle'), limit: one('map-transit-limit'), note: one('map-note'), active: document.querySelector('[data-map-scope]')?.getAttribute('data-map-active') ?? null, scrollW: document.documentElement.scrollWidth };
     });
     record(
-      "③ 390px — 지도 메타 '자세히' 11.5px · 토글 11.5px · 한계 줄 11.5px ink-soft · 기본 접힘(map-note h ≤ 120) · 넘침 0",
-      Boolean(map.more && map.toggle && map.limit) && map.more?.fs === 11.5 && map.toggle?.fs === 11.5 && map.limit?.fs === 11.5 && /78, 89, 104/.test(map.limit?.color ?? '') && (map.toggle?.h ?? 99) <= 30 && (map.note?.h ?? 999) <= 120 && (map.more?.right ?? 999) <= 390 && map.scrollW <= 390,
+      "③ 390px — 지도 메타 '자세히' 12px · 토글 12px · 한계 줄 12px ink-soft · 기본 접힘(map-note h ≤ 120) · 넘침 0",
+      Boolean(map.more && map.toggle && map.limit) && map.more?.fs === 12 && map.toggle?.fs === 12 && map.limit?.fs === 12 && /78, 89, 104/.test(map.limit?.color ?? '') && (map.toggle?.h ?? 99) <= 30 && (map.note?.h ?? 999) <= 120 && (map.more?.right ?? 999) <= 390 && map.scrollW <= 390,
       map.more ? `active=${map.active} · 자세히 fs=${map.more.fs} h=${map.more.h} right=${map.more.right} · 토글 fs=${map.toggle?.fs} · 한계 fs=${map.limit?.fs} · map-note h=${map.note?.h}` : `map-note 없음(active=${map.active})`,
     );
     await shotKeep(p2, '03-map-meta');
