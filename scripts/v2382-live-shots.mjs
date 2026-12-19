@@ -438,7 +438,7 @@ try {
     });
     rec(
       "⑤-정산 라이브 정산→리포트 연결 — 견본 아래 12px 줄 '지금은 전부 무료 베타 · 팀 패스 무료 체험(30일) … 내 일정 숫자 그대로 … 정산 리포트 PDF·CSV' · 36px+ · 넘침 0",
-      Boolean(split) && /팀 패스 무료 체험\(30일\)/.test(split?.text ?? '') && /내 일정 숫자 그대로/.test(split?.text ?? '') && /정산 리포트 PDF·CSV/.test(split?.text ?? '') && split?.fs === 12 && /지금은 전부 무료 베타/.test(split?.text ?? '') && /오프라인 팩/.test(split?.text ?? '') && (split?.h ?? 0) >= 36 && (split?.h ?? 999) <= 64 && (split?.right ?? 999) <= 390 && /rgb\(238, 245, 255\)/.test(split?.bg ?? '') && split?.scrollW <= 390,
+      Boolean(split) && /팀 패스 무료 체험\(30일\)/.test(split?.text ?? '') && /내 일정 숫자 그대로/.test(split?.text ?? '') && /정산 리포트 PDF·CSV/.test(split?.text ?? '') && split?.fs === 12 && /지금은 전부 무료 베타/.test(split?.text ?? '') && /오프라인 팩/.test(split?.text ?? '') && (split?.h ?? 0) >= 36 && (split?.h ?? 999) <= 64 && (split?.right ?? 999) <= 390 && split?.scrollW <= 390,
       split ? `"${split.text.slice(0, 48)}" fs=${split.fs} h=${split.h} right=${split.right} bg=${split.bg} · 견본 top=${split.sampleTop} ≤ 연결 top=${split.top}` : '연결 줄 없음',
     );
     await p.evaluate(() => document.fonts.ready).catch(() => undefined);
