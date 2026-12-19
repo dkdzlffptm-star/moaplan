@@ -52,6 +52,7 @@ import { haversineKm, isClosedOnDay, realCoordsOf, routeGapLabel, weekdayKo } fr
 import { directionsUrl } from '../../lib/mapLinks';
 import { MAP_TEXT } from '../../lib/mapCopy';
 import { destinationOverseas, isKoreaPoint } from '../../lib/mapScope';
+import type { LandmarkSuggestion } from '../../lib/landmarkSuggest';
 import { categoryLabel, getLang, t, tr, useLang } from '../../lib/i18n';
 import { useLocalClock } from '../../hooks/useLocalClock';
 import { planTimezone, planTodayDayIndex, zonedMinutes } from '../../lib/timezone';
@@ -517,6 +518,8 @@ export function TimelineTab({
   onAddMemo,
   onFillAi,
   onFillCourse,
+  landmarkSuggestions = [],
+  onAddLandmark,
   onReorder,
   budget = 0,
   spent = 0,
@@ -549,6 +552,9 @@ export function TimelineTab({
   /** 빈 날 한 번에 채우기 — AI 코스 / 인기 공개 코스 */
   onFillAi?: () => void;
   onFillCourse?: () => void;
+  /** v23.80 ① — 빈 일정 '추천 랜드마크 1탭 추가'(무료 로컬 큐레이션 · 자동 시드 아님) */
+  landmarkSuggestions?: LandmarkSuggestion[];
+  onAddLandmark?: (landmark: LandmarkSuggestion) => void;
   onReorder: (orderedIds: string[]) => void;
   /** 목표 예산(원) — 0이면 미설정. 설정 시 요약 바에 '남은 예산' 칩을 보여 준다. */
   budget?: number;
@@ -899,6 +905,32 @@ export function TimelineTab({
               </button>
             )}
             {/*
+             * v23.80 ① — 빈 일정 '추천 랜드마크 1탭 추가' 경량 온보딩(3자 누적 1순위).
+             * 자동 시드가 아니라 사용자가 칩을 누를 때만 그 장소가 현재 Day 항목 1개로 담긴다.
+             * 무료 로컬 큐레이션(목적지 도시 3곳) · 외부 호출 0.
+             */}
+            {onAddLandmark && landmarkSuggestions.length > 0 && (
+              <div className="mt-1 w-full max-w-[300px]" data-testid="empty-landmark-suggest">
+                <p className="text-[12px] font-semibold text-ink-mute">
+                  {tr('추천 랜드마크 · 누르면 바로 담겨요', 'Suggested landmarks · tap to add')}
+                </p>
+                <div className="mt-1 flex flex-wrap items-center justify-center gap-1">
+                  {landmarkSuggestions.map((lm) => (
+                    <button
+                      key={lm.id}
+                      type="button"
+                      onClick={() => onAddLandmark(lm)}
+                      className="relative inline-flex min-h-[32px] items-center justify-center gap-1 rounded-full border border-brand-200 bg-brand-50 px-2.5 text-[12px] font-bold text-brand-700 after:absolute after:-bottom-[6px] after:-top-[6px] after:left-0 after:right-0 after:content-[''] active:bg-brand-100"
+                      data-testid={`empty-landmark-chip-${lm.id}`}
+                    >
+                      <Plus size={12} strokeWidth={2.6} />
+                      {getLang() === 'en' ? lm.titleEn : lm.title}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+            {/*
              * v23.75 ③ — 빈 일정 보조 칩 5개의 시각 밀도·줄 균형 정리(Gemini).
              * 두 줄(보조 3 + 협업 2)의 테두리·배경 알약과 이모지를 걷어내고, 한 줄에 흐르는 가벼운 글자 버튼으로
              * 통일한다(보조 3은 ink-soft 글자, 협업 2는 브랜드 글자+작은 아이콘으로 구분은 유지).
@@ -908,7 +940,7 @@ export function TimelineTab({
               <button
                 type="button"
                 onClick={onAddMemo}
-                className="relative inline-flex min-h-[32px] items-center justify-center gap-1 rounded-full px-1 text-[11.5px] font-semibold text-ink-soft after:absolute after:-bottom-[6px] after:-top-[6px] after:left-0 after:right-0 after:content-[''] active:bg-[#F2F4F6]"
+                className="relative inline-flex min-h-[32px] items-center justify-center gap-1 rounded-full px-1 text-[12px] font-semibold text-ink-soft after:absolute after:-bottom-[6px] after:-top-[6px] after:left-0 after:right-0 after:content-[''] active:bg-[#F2F4F6]"
                 data-testid="memo-add-empty"
               >
                 {tr('메모', 'Note')}
@@ -916,7 +948,7 @@ export function TimelineTab({
               <button
                 type="button"
                 onClick={actions.onOpenMapPicker}
-                className="relative inline-flex min-h-[32px] items-center justify-center gap-1 rounded-full px-1 text-[11.5px] font-semibold text-ink-soft after:absolute after:-bottom-[6px] after:-top-[6px] after:left-0 after:right-0 after:content-[''] active:bg-[#F2F4F6]"
+                className="relative inline-flex min-h-[32px] items-center justify-center gap-1 rounded-full px-1 text-[12px] font-semibold text-ink-soft after:absolute after:-bottom-[6px] after:-top-[6px] after:left-0 after:right-0 after:content-[''] active:bg-[#F2F4F6]"
                 data-testid="map-add-place-empty"
               >
                 {tr('지도 선택', 'On map')}
@@ -925,7 +957,7 @@ export function TimelineTab({
                 <button
                   type="button"
                   onClick={onFillCourse}
-                  className="relative inline-flex min-h-[32px] items-center justify-center gap-1 rounded-full px-1 text-[11.5px] font-semibold text-ink-soft after:absolute after:-bottom-[6px] after:-top-[6px] after:left-0 after:right-0 after:content-[''] active:bg-[#F2F4F6]"
+                  className="relative inline-flex min-h-[32px] items-center justify-center gap-1 rounded-full px-1 text-[12px] font-semibold text-ink-soft after:absolute after:-bottom-[6px] after:-top-[6px] after:left-0 after:right-0 after:content-[''] active:bg-[#F2F4F6]"
                   data-testid="empty-course-fill"
                 >
                   {tr('공개 코스', 'Public')}
@@ -939,7 +971,7 @@ export function TimelineTab({
                 <button
                   type="button"
                   onClick={actions.onOpenShare}
-                  className="relative inline-flex min-h-[32px] items-center justify-center gap-1 rounded-full px-1 text-[11.5px] font-bold text-brand-700 after:absolute after:-bottom-[6px] after:-top-[6px] after:left-0 after:right-0 after:content-[''] active:bg-brand-50"
+                  className="relative inline-flex min-h-[32px] items-center justify-center gap-1 rounded-full px-1 text-[12px] font-bold text-brand-700 after:absolute after:-bottom-[6px] after:-top-[6px] after:left-0 after:right-0 after:content-[''] active:bg-brand-50"
                   data-testid="empty-invite-chip"
                 >
                   <UserPlus size={11} /> {tr('일행 초대', 'Invite friends')}
@@ -947,7 +979,7 @@ export function TimelineTab({
                 <button
                   type="button"
                   onClick={actions.onCreatePoll}
-                  className="relative inline-flex min-h-[32px] items-center justify-center gap-1 rounded-full px-1 text-[11.5px] font-bold text-brand-700 after:absolute after:-bottom-[6px] after:-top-[6px] after:left-0 after:right-0 after:content-[''] active:bg-brand-50"
+                  className="relative inline-flex min-h-[32px] items-center justify-center gap-1 rounded-full px-1 text-[12px] font-bold text-brand-700 after:absolute after:-bottom-[6px] after:-top-[6px] after:left-0 after:right-0 after:content-[''] active:bg-brand-50"
                   data-testid="empty-poll-chip"
                 >
                   <Vote size={11} /> {tr('장소 투표', 'Vote on places')}

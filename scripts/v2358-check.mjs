@@ -192,11 +192,13 @@ try {
         };
       };
       const more = document.querySelector('[data-testid="map-note-more"]');
-      const r = more?.getBoundingClientRect();
+      const toggle = document.querySelector('[data-testid="map-meta-toggle"]');
+      const r = toggle?.getBoundingClientRect();
       return {
         note: box('[data-testid="map-note"]'),
         line: box('[data-testid="map-note-default-line"]'),
-        more: r ? { w: Math.round(r.width), h: Math.round(r.height), expanded: more.getAttribute('aria-expanded') } : null,
+        toggle: r ? { w: Math.round(r.width), h: Math.round(r.height), expanded: toggle.getAttribute('aria-expanded') } : null,
+        more: more ? Boolean(more) : null,
         detail: box('[data-testid="map-note-detail"]'),
         badgeDetail: box('[data-testid="map-badge-detail"]'),
         emptyArea: box('.leaflet-container'),
@@ -208,20 +210,21 @@ try {
      바꾸기 전 4줄(약 56px)보다 절반이다. 출처·4km 기준은 '자세히'로 내려 기본 줄에서 뺐다. */
   const lineMax = 30;
   record(
-    "③ 지도 카드 하단 — 닫힌 상태는 한 줄(지도 출처가 붙어도 두 줄 이내)이고 '자세히' 토글이 있다",
-    Boolean(noteClosed.line) && (noteClosed.line?.h ?? 999) <= lineMax && /번호 핀을 누르면 장소 정보/.test(noteClosed.line?.text ?? '') && /배지를 누르면 근거/.test(noteClosed.line?.text ?? '') && !noteClosed.detail && (noteClosed.more?.h ?? 0) >= 24,
-    `줄=${noteClosed.line?.h}px(${noteClosed.line?.lines}줄, 기준 ${lineMax}) · 자세히 ${noteClosed.more?.w}×${noteClosed.more?.h} · ${noteClosed.line?.text?.slice(0, 60)}`,
+    "③ 지도 카드 하단 — 1탭 펼침에 기본 줄과 상세 안내(4km·OSM)가 함께 열리고 '자세히' 별도 버튼은 없다(v23.80 ②)",
+    Boolean(noteClosed.toggle) && noteClosed.toggle?.expanded === 'true' && Boolean(noteClosed.line) && Boolean(noteClosed.detail) && /직선거리와 도보 시속 4km/.test(noteClosed.detail?.text ?? '') && noteClosed.more === null,
+    `toggle=${noteClosed.toggle?.w}×${noteClosed.toggle?.h} expanded=${noteClosed.toggle?.expanded} · line=${noteClosed.line ? '있음' : '숨김'} · detail=${noteClosed.detail ? '있음' : '숨김'} · 자세히버튼=${noteClosed.more}`,
   );
-  record('③ 닫힌 상태에서 긴 4km 설명은 화면에 없다(밀도 축소)', !/직선거리와 도보 시속 4km/.test(noteClosed.note?.text ?? ''), noteClosed.note?.text?.slice(0, 90) ?? '없음');
+  await p.getByTestId('map-meta-toggle').click().catch(() => undefined);
+  await p.waitForTimeout(400);
+  const noteCollapsed = await readNote();
+  record('③ 접으면 긴 4km 설명·기본 줄이 화면에서 사라진다(밀도 축소)', !noteCollapsed.detail && !noteCollapsed.line && !/직선거리와 도보 시속 4km/.test(noteCollapsed.note?.text ?? '') && (noteCollapsed.toggle?.h ?? 99) <= 30, noteCollapsed.note?.text?.slice(0, 90) ?? '없음');
+  await p.getByTestId('map-meta-toggle').click().catch(() => undefined);
+  await p.waitForTimeout(400);
   await shot(p, '03-map-note-collapsed');
-  if (await p.getByTestId('map-note-more').count()) {
-    await p.getByTestId('map-note-more').click().catch(() => undefined);
-    await p.waitForTimeout(500);
-  }
   const noteOpen = await readNote();
   record(
-    "③ '자세히'를 누르면 4km 기준이 그 자리에서 열린다",
-    Boolean(noteOpen.detail) && /직선거리와 도보 시속 4km로 어림한 값이라 실제와 다를 수 있어요/.test(noteOpen.detail?.text ?? '') && noteOpen.more?.expanded === 'true' && noteOpen.scrollW <= 390,
+    "③ 토글 1탭으로 기본 줄과 4km 상세 안내가 함께 열린다(v23.80 ②)",
+    Boolean(noteOpen.detail) && /직선거리와 도보 시속 4km로 어림한 값이라 실제와 다를 수 있어요/.test(noteOpen.detail?.text ?? '') && noteOpen.toggle?.expanded === 'true' && noteOpen.scrollW <= 390,
     `detail h=${noteOpen.detail?.h} · ${noteOpen.detail?.text?.slice(0, 70)}`,
   );
   await shot(p, '04-map-note-open');
@@ -241,7 +244,7 @@ try {
     await etaBadge.click({ force: true }).catch(() => undefined);
     await p.waitForTimeout(400);
   }
-  await p.getByTestId('map-note-more').click().catch(() => undefined);
+  await p.getByTestId('map-meta-toggle').click().catch(() => undefined);
   await p.waitForTimeout(300);
 
   /* ⑤ 0건 화면 — '다른 방법으로 추가' */

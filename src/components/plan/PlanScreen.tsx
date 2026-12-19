@@ -37,6 +37,7 @@ import { askNickname, needsNickname } from '../../lib/nicknameGate';
 import { downloadAlbumZip, sortPhotosForArchive } from '../../lib/albumExport';
 import { registerOverlay } from '../../lib/overlay';
 import { TimelineTab } from './TimelineTab';
+import { suggestLandmarks, type LandmarkSuggestion } from '../../lib/landmarkSuggest';
 import { OverviewTable } from './OverviewTable';
 import { ChecklistTab } from './ChecklistTab';
 import { SplitTab } from './SplitTab';
@@ -851,6 +852,9 @@ export function PlanScreen({
     return next <= last.time ? '23:30' : next;
   }, [dayItems]);
 
+  /** v23.80 ① — 빈 일정 추천 랜드마크(목적지 도시 로컬 큐레이션 3곳 · 외부 호출 0) */
+  const landmarkSuggestions = useMemo(() => (plan ? suggestLandmarks(plan.destination) : []), [plan?.destination]);
+
   const me = useMemo(() => {
     const memberName = members.find((member) => member.is_me)?.name;
     return { id: user.id, name: memberName || user.name };
@@ -1259,6 +1263,35 @@ export function PlanScreen({
       setEditingItem(null);
       setPlaceOpen(true);
     })();
+  };
+
+  /**
+   * v23.80 ① — 빈 일정 '추천 랜드마크 1탭 추가': 누른 그 자리에서 현재 Day 항목 1개로 담는다.
+   * 자동 시드가 아니라 사용자 탭 1회로만 추가되고, 좌표·주소는 로컬 큐레이션 값(외부 호출 0).
+   */
+  const quickAddLandmark = async (landmark: LandmarkSuggestion) => {
+    if (!plan) return;
+    if (!actionLocks.tryEnter(`landmark:${landmark.id}`)) return;
+    const title = getLang() === 'en' ? landmark.titleEn : landmark.title;
+    try {
+      await db.addItem(plan.id, {
+        day_index: day,
+        time: defaultTime,
+        title,
+        category: landmark.category,
+        memo: '',
+        cost: 0,
+        lat: landmark.lat,
+        lng: landmark.lng,
+        address: getLang() === 'en' ? landmark.addressEn : landmark.address,
+      });
+      await load();
+      toast.show(tr(`'${title}'을(를) Day ${day}에 담았어요.`, `Added '${title}' to Day ${day}.`), 'success');
+    } catch (error) {
+      toast.show(error instanceof Error ? error.message : tr('장소를 담지 못했어요.', "Couldn't add the place."), 'error');
+    } finally {
+      actionLocks.release(`landmark:${landmark.id}`);
+    }
   };
 
   const openMemoAdd = () => {
@@ -2508,6 +2541,8 @@ export function PlanScreen({
             onAddMemo={openMemoAdd}
             onFillAi={() => setAiFillOpen(true)}
             onFillCourse={() => setCourseFillOpen(true)}
+            landmarkSuggestions={landmarkSuggestions}
+            onAddLandmark={quickAddLandmark}
             onReorder={reorder}
             commentCounts={commentCounts}
             dayNumber={day}

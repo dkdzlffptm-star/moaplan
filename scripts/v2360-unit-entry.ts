@@ -42,8 +42,8 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.79', BUILD_TAG);
-  ok(pkg.version === '0.8.79', pkg.version);
+  ok(BUILD_TAG === 'v23.80', BUILD_TAG);
+  ok(pkg.version === '0.8.80', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -93,7 +93,7 @@ check('④ RouteMap — 하단 안내가 8px 여백·줄 사이 6px 로 벌어�
   ok(badgesAt > 0, 'map-badges 가 없다');
   ok(/mb-1\.5/.test(rm.slice(badgesAt - 120, badgesAt)), '배지 줄 아래 간격이 6px 가 아니다');
   ok(/data-testid="map-note-default-line"/.test(rm), '하단 한 줄이 사라졌다');
-  ok(/data-testid="map-note-more"/.test(rm), "'자세히' 토글이 사라졌다");
+  ok(/data-testid="map-meta-toggle"/.test(rm) && !/data-testid="map-note-more"/.test(rm) && /data-testid="map-note-detail"/.test(rm), 'v23.80 ② 단일 아코디언 계약이 아니다');
   ok(/const toggleBadge = \(key: BadgeKey\) => setBadgeDetail/.test(rm), 'v23.52 ① 근거 클릭 계약이 사라졌다');
   ok(/\{!badgeDetail && \(/.test(rm), 'v23.53 ② 근거 열림 시 기본 줄 감춤이 사라졌다');
   return 'map-note py-2 · 배지 줄 mb-1.5 · 근거/자세히 계약 유지';

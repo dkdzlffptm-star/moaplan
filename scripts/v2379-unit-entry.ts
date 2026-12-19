@@ -1,11 +1,11 @@
 /**
- * v23.79 단위 검증 — v23.78 3자 외부 평가의 지적을 무료 범위에서 처리
- *   ① 버전·서비스워커 일치(package.json · version.ts · sw.js = 0.8.79 / v23.79)
+ * v23.80 단위 검증 — v23.78 3자 외부 평가의 지적을 무료 범위에서 처리
+ *   ① 버전·서비스워커 일치(package.json · version.ts · sw.js = 0.8.80 / v23.80)
  *   ② 지도 폴백 카드 한 줄 스트립 — 고지(왼쪽) + 구글맵 동선 버튼(오른쪽) · 짧은 문구 · title/sr-only 이유 유지 · MAP_TEXT 사용
  *   ③ 마이크로 캡션 12px 상향 — 지도 한계 줄·메타 토글·자세히·기본 줄·배지 근거·자세히 본문 / 빈 일정 흐름·위치 안내·게스트 안내
  *   ④ AI 코스·보조 진입점 텍스트 미니멀화 — 빈 일정 AI 버튼 'AI 코스' · 보조 칩 '메모'·'지도 선택' · 홈 AI 설명 줄 제거 · 홈 하단 '백업 내보내기'
  *   ⑤ 백업 후 로그인·복원 안내 문구 일관성 — 게스트 시트 step2 = 마이 › 고급 › '백업 파일에서 복원' · 홈 카드 설명 경로 · 홈 복원 완료 '복원 완료 ·' · 마이 게스트 복원 힌트
- *   ⑥ 무료 원칙·보류 항목 불변 · v23.79 검사 3종 등록
+ *   ⑥ 무료 원칙·보류 항목 불변 · v23.80 검사 3종 등록
  *
  *   npm run verify:v2379:unit
  */
@@ -39,8 +39,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.79', BUILD_TAG);
-  ok(pkg.version === '0.8.79', pkg.version);
+  ok(BUILD_TAG === 'v23.80', BUILD_TAG);
+  ok(pkg.version === '0.8.80', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -81,8 +81,7 @@ check('③ 마이크로 캡션 12px 상향 — 지도 한계 줄·메타·기본
   ok(/구간을 누르면 지도 앱 길찾기 · 대중교통·운전 시간은 계산하지 않아요/.test(rm), '한계 줄 문구가 바뀌었다');
   const toggleAt = rm.indexOf('data-testid="map-meta-toggle"');
   ok(toggleAt > 0 && /text-\[12px\] font-bold text-ink-soft/.test(rm.slice(toggleAt - 500, toggleAt)), '메타 토글 12px 가 아니다');
-  const moreAt = rm.indexOf('data-testid="map-note-more"');
-  ok(moreAt > 0 && /text-\[12px\] font-bold text-ink-soft/.test(rm.slice(moreAt, moreAt + 600)), "'자세히' 12px 가 아니다");
+  ok(!/data-testid="map-note-more"/.test(rm), "v23.80 ② '자세히' 별도 버튼이 남았다(단일 아코디언으로 대체)");
   ok(/<p className="mt-1\.5 text-\[12px\] leading-snug text-ink-mute" data-testid="map-note-default-line">/.test(rm), '기본 안내 줄이 12px 가 아니다');
   ok(/text-\[12px\] leading-snug text-ink-soft"\s*data-testid="map-badge-detail"/.test(rm), '배지 근거가 12px 가 아니다');
   ok(/text-\[12px\] leading-snug text-ink-soft"\s*data-testid="map-note-detail"/.test(rm), "'자세히' 본문이 12px 가 아니다");
@@ -130,7 +129,7 @@ check("⑤ 백업 후 로그인·복원 안내 일관성 — 시트 step2 = 마�
 });
 
 /* ⑥ */
-check('⑥ 무료 원칙·보류 항목 불변 · v23.79 검사 3종 등록', () => {
+check('⑥ 무료 원칙·보류 항목 불변 · v23.80 검사 3종 등록', () => {
   const files = [
     'src/components/GuestSaveSheet.tsx',
     'src/components/HomeScreen.tsx',
@@ -147,9 +146,9 @@ check('⑥ 무료 원칙·보류 항목 불변 · v23.79 검사 3종 등록', ()
   for (const name of ['verify:v2379:unit', 'verify:v2379', 'v2379-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
-  return '무료 범위 · 결제/카드 0 · 자동 이관 0 · v23.79 검사 3종 등록';
+  return '무료 범위 · 결제/카드 0 · 자동 이관 0 · v23.80 검사 3종 등록';
 });
 
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.79 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.80 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

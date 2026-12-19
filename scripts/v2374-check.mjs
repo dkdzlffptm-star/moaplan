@@ -148,7 +148,7 @@ try {
       };
     });
     record(
-      `③ ${w}px — v23.79 빈 일정 Day 탭 안내 줄 제거(3자 공통 밀도 정리) · 빈 카드 설명에 날짜별 타임라인 흡수 · 넘침 0`,
+      `③ ${w}px — v23.80 빈 일정 Day 탭 안내 줄 제거(3자 공통 밀도 정리) · 빈 카드 설명에 날짜별 타임라인 흡수 · 넘침 0`,
       guide.present === false && /날짜별 시간순 타임라인/.test(guide.body ?? '') && (guide.scrollW ?? 999) <= w,
       guide.present ? `안내 줄 남음 "${guide.text}"` : `안내 줄 0 · 카드 설명 "${guide.body}"`,
     );

@@ -43,8 +43,8 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.79', BUILD_TAG);
-  ok(pkg.version === '0.8.79', pkg.version);
+  ok(BUILD_TAG === 'v23.80', BUILD_TAG);
+  ok(pkg.version === '0.8.80', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -60,7 +60,7 @@ check("② RouteMap — 메타 아코디언 토글 '지도 안내 · 출처(OSM)
   ok(/map-badge-place/.test(block) && /map-badge-transit/.test(block), '장소 정보·대중교통 배지가 사라졌다');
   ok(!/map-badges-more/.test(block), "안쪽 '근거 더 보기' 토글이 남았다");
   /* '자세히' 버튼은 메타 헤더 행 오른쪽에 남는다(v23.58 계약) */
-  ok(/data-testid="map-note-more"/.test(block) && /noteDetail \? trText\('접기'/.test(block), "'자세히' 토글 계약이 사라졌다");
+  ok(!/data-testid="map-note-more"/.test(block) && /data-testid="map-note-detail"/.test(rm), "v23.80 ② '자세히' 별도 토글은 사라지고 상세 안내가 펼침 본문에 들어간다");
   /* 배지를 누르면 근거가 열리는 계약(v23.52 ①) 불변 */
   ok(/toggleBadge\('place'\)/.test(block) && /toggleBadge\('transit'\)/.test(block), '배지 근거 클릭이 사라졌다');
   return "메타 토글 '지도 안내 · 출처(OSM)' ↔ '안내 접기' · 배지 4개 · 근거 클릭 유지";

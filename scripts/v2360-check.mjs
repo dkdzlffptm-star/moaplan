@@ -258,6 +258,7 @@ try {
       gap: badges && line ? Math.round(line.top - badges.bottom) : null,
       lineText: (document.querySelector('[data-testid="map-note-default-line"]')?.textContent ?? '').replace(/\s+/g, ' ').trim(),
       more: Boolean(document.querySelector('[data-testid="map-note-more"]')),
+      detail: Boolean(document.querySelector('[data-testid="map-note-detail"]')),
       scrollW: document.documentElement.scrollWidth,
     };
   });
@@ -267,8 +268,8 @@ try {
     `pt=${note.box?.pt} pb=${note.box?.pb} 배지↔줄=${note.gap}px scrollW=${note.scrollW}`,
   );
   record(
-    "④ 하단 한 줄 + '자세히' 계약 유지(v23.58 ②)",
-    /번호 핀을 누르면 장소 정보/.test(note.lineText) && /배지를 누르면 근거/.test(note.lineText) && note.more,
+    "④ 펼침 한 번에 기본 줄 + 상세 안내(v23.80 ② · '자세히' 별도 버튼 없음)",
+    /번호 핀을 누르면 장소 정보/.test(note.lineText) && /배지를 누르면 근거/.test(note.lineText) && !note.more && note.detail,
     note.lineText.slice(0, 60),
   );
   await shot(p, '06-map-note-spacing');

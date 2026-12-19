@@ -42,8 +42,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.79', BUILD_TAG);
-  ok(pkg.version === '0.8.79', pkg.version);
+  ok(BUILD_TAG === 'v23.80', BUILD_TAG);
+  ok(pkg.version === '0.8.80', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -102,16 +102,15 @@ check('④ 마이크로 텍스트 11.5~12px — 지도 한계 줄 ink-soft · �
   ok(/구간을 누르면 지도 앱 길찾기 · 대중교통·운전 시간은 계산하지 않아요/.test(rm.slice(limitAt, limitAt + 400)), '한계 줄 문구가 바뀌었다');
   const toggleAt = rm.indexOf('data-testid="map-meta-toggle"');
   ok(toggleAt > 0 && /text-\[12px\] font-bold text-ink-soft/.test(rm.slice(toggleAt - 500, toggleAt)), '메타 토글 12px 가 아니다');
-  const moreAt = rm.indexOf('data-testid="map-note-more"');
-  ok(moreAt > 0 && /text-\[12px\] font-bold text-ink-soft/.test(rm.slice(moreAt, moreAt + 600)), "'자세히' 12px 가 아니다");
+  ok(!/data-testid="map-note-more"/.test(rm), "v23.80 ② '자세히' 별도 버튼이 남았다");
   ok(/<p className="mt-1\.5 text-\[12px\] leading-snug text-ink-mute" data-testid="map-note-default-line">/.test(rm), '기본 안내 줄이 12px 가 아니다');
   ok(/text-\[12px\] leading-snug text-ink-soft"\s*data-testid="map-badge-detail"/.test(rm), '배지 근거가 12px 가 아니다');
   ok(/text-\[12px\] leading-snug text-ink-soft"\s*data-testid="map-note-detail"/.test(rm), "'자세히' 본문이 12px 가 아니다");
   const ps = code('src/components/plan/PlanScreen.tsx');
-  /* v23.79 ① — 빈 일정 Day 탭 안내 줄 제거(빈 카드 설명으로 흡수). */
-  ok(!ps.includes('day-tab-empty-guide'), 'Day 탭 안내 줄이 아직 있다(v23.79 제거)');
+  /* v23.80 ① — 빈 일정 Day 탭 안내 줄 제거(빈 카드 설명으로 흡수). */
+  ok(!ps.includes('day-tab-empty-guide'), 'Day 탭 안내 줄이 아직 있다(v23.80 제거)');
   const tl = code('src/components/plan/TimelineTab.tsx');
-  /* v23.79 ① — 흐름 캡션은 테두리·배경을 걷어낸 한 줄(11.5px ink-soft) · 빈 화면 안내도 11.5px 유지. */
+  /* v23.80 ① — 흐름 캡션은 테두리·배경을 걷어낸 한 줄(11.5px ink-soft) · 빈 화면 안내도 11.5px 유지. */
   ok(/text-\[12px\] font-semibold leading-snug text-ink-soft" data-testid="empty-flow"/.test(tl), '흐름 안내가 12px ink-soft 캡션이 아니다');
   ok(/text-\[12px\] font-semibold leading-snug text-brand-700"\s*data-testid="live-hint-empty"/.test(tl), '빈 화면 위치 공유 안내가 12px 가 아니다');
   ok(/text-\[12px\] font-semibold leading-5 text-brand-700"\s*data-testid="empty-guest-note"/.test(tl), '게스트 안내가 12px leading-5 가 아니다');
@@ -136,14 +135,14 @@ check('⑤ 빈 일정 보조 칩 5개 — 알약 배경·테두리·이모지 �
   };
   for (const id of ['memo-add-empty', 'map-add-place-empty', 'empty-course-fill']) {
     const b = chip(id);
-    ok(/text-\[11\.5px\]/.test(b) && /text-ink-soft/.test(b), `${id} 가 11.5px ink-soft 가 아니다`);
+    ok(/text-\[12px\]/.test(b) && /text-ink-soft/.test(b), `${id} 가 12px ink-soft 가 아니다`);
     ok(!/border-hairline/.test(b) && !/bg-white/.test(b) && !/bg-brand/.test(b), `${id} 에 알약 테두리·배경이 남았다`);
     ok(/after:absolute/.test(b) && /after:-top-\[6px\]/.test(b) && /after:-bottom-\[6px\]/.test(b), `${id} 에 44px 누르는 띠가 없다`);
     ok(!/\p{Extended_Pictographic}/u.test(b.replace(/data-testid="[^"]*"/, '')), `${id} 에 이모지가 남았다`);
   }
   for (const id of ['empty-invite-chip', 'empty-poll-chip']) {
     const b = chip(id);
-    ok(/text-\[11\.5px\] font-bold text-brand-700/.test(b), `${id} 가 브랜드 글자 칩이 아니다`);
+    ok(/text-\[12px\] font-bold text-brand-700/.test(b), `${id} 가 브랜드 글자 칩(12px)이 아니다`);
     ok(/bg-brand-50\/60|border-brand/.test(b) === false, `${id} 에 브랜드 틴트 알약이 남았다`);
     ok(/<UserPlus size=\{11\} \/>|<Vote size=\{11\} \/>/.test(b), `${id} 아이콘이 없다`);
     ok(/after:absolute/.test(b), `${id} 에 44px 누르는 띠가 없다`);

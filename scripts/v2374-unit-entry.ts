@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.79', BUILD_TAG);
-  ok(pkg.version === '0.8.79', pkg.version);
+  ok(BUILD_TAG === 'v23.80', BUILD_TAG);
+  ok(pkg.version === '0.8.80', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -77,8 +77,8 @@ check('③ 게스트 저장 시트 안내 일원화 — Google 위 한 줄이 �
   return 'Google 위 한 줄 = 이관 없음 + 카카오 새 계정 + 백업 복원 · 하단 상자 0';
 });
 
-/* ④ — v23.79 ① 계약 갱신: 빈 일정에서 Day 탭 안내 줄을 걷어내고(3자 공통 밀도 정리), 안내는 빈 카드 설명으로 흡수 */
-check('④ 빈 일정 Day 탭 안내 정리(v23.79) — 별도 안내 줄 제거 · 빈 카드 설명에 날짜별 타임라인 흡수', () => {
+/* ④ — v23.80 ① 계약 갱신: 빈 일정에서 Day 탭 안내 줄을 걷어내고(3자 공통 밀도 정리), 안내는 빈 카드 설명으로 흡수 */
+check('④ 빈 일정 Day 탭 안내 정리(v23.80) — 별도 안내 줄 제거 · 빈 카드 설명에 날짜별 타임라인 흡수', () => {
   const ps = code('src/components/plan/PlanScreen.tsx');
   const i18n = code('src/lib/i18n.ts');
   ok(!ps.includes('data-testid="day-tab-empty-guide"'), 'day-tab-empty-guide 가 아직 있다');

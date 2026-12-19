@@ -1,12 +1,12 @@
 /**
- * v23.79 단위 검증 — v23.77 3자 외부 평가의 지적을 무료 범위에서 처리
- *   ① 버전·서비스워커 일치(package.json · version.ts · sw.js = 0.8.79 / v23.79)
+ * v23.80 단위 검증 — v23.77 3자 외부 평가의 지적을 무료 범위에서 처리
+ *   ① 버전·서비스워커 일치(package.json · version.ts · sw.js = 0.8.80 / v23.80)
  *   ② 빈 일정 화면 정보 밀도 정리 — Day 탭 안내 줄 제거(빈 카드 설명으로 흡수) · 흐름 알약 → 한 줄 캡션 ·
  *      위치 공유 안내 알약 → 캡션 · 게스트 안내 한 줄 · 첫 CTA 48px 브랜드 불변
  *   ③ 접근성 대비 — 홈 0 상태 힌트('투표 0'·'일행 0') ink-soft(#4E5968) · 11.5px 유지 · 색이 아닌 문구로도 구분
  *   ④ 게스트 시트 — 백업 완료 뒤 2단계(Google) 주 버튼(btn-primary) 전환 · 백업 버튼 보조로 물러남 · 스크롤 0 유지
  *   ⑤ 해외 장소 메모 입력 보조 — 원탭 템플릿 칩(영업시간·평점) · 스키마 무변경(memo 문자열만) · 기존 placeholder/hint 유지
- *   ⑥ 무료 원칙·보류 항목 불변 · v23.79 검사 3종 등록
+ *   ⑥ 무료 원칙·보류 항목 불변 · v23.80 검사 3종 등록
  *
  *   npm run verify:v2378:unit
  */
@@ -40,8 +40,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.79', BUILD_TAG);
-  ok(pkg.version === '0.8.79', pkg.version);
+  ok(BUILD_TAG === 'v23.80', BUILD_TAG);
+  ok(pkg.version === '0.8.80', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -131,7 +131,7 @@ check('⑤ 해외 장소 메모 입력 보조 — 원탭 템플릿 칩(영업시
 });
 
 /* ⑥ */
-check('⑥ 무료 원칙·보류 항목 불변 · v23.79 검사 3종 등록', () => {
+check('⑥ 무료 원칙·보류 항목 불변 · v23.80 검사 3종 등록', () => {
   const files = [
     'src/components/GuestSaveSheet.tsx',
     'src/components/HomeScreen.tsx',
@@ -150,9 +150,9 @@ check('⑥ 무료 원칙·보류 항목 불변 · v23.79 검사 3종 등록', ()
   for (const name of ['verify:v2378:unit', 'verify:v2378', 'v2378-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
-  return '무료 범위 · 결제/카드 0 · 자동 이관 0 · v23.79 검사 3종 등록';
+  return '무료 범위 · 결제/카드 0 · 자동 이관 0 · v23.80 검사 3종 등록';
 });
 
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.79 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.80 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

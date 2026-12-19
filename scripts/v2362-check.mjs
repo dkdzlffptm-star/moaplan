@@ -261,7 +261,7 @@ try {
   );
   await shot(pFb, '05-map-fallback-thin');
   const detailOpened = await pFb.evaluate(() => {
-    const btn = document.querySelector('[data-testid="map-note-more"]');
+    const btn = document.querySelector('[data-testid="map-meta-toggle"]');
     if (!btn) return null;
     btn.click();
     return true;

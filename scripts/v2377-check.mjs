@@ -1,6 +1,6 @@
 /**
  * v23.77 화면 검증 (데모, 390×844·360×800)
- *   ① 홈 0 상태 흐린 힌트 대비 상향 — '투표 0'·'일행 0' 이 ink-soft(rgb(78,89,104)) v23.79 · 11.5px · 넘침 0
+ *   ① 홈 0 상태 흐린 힌트 대비 상향 — '투표 0'·'일행 0' 이 ink-soft(rgb(78,89,104)) v23.80 · 11.5px · 넘침 0
  *   ② 지도 상단 바 한 줄 통합 — 제공자 탭 + 크게 보기/지도 조작 같은 줄(bar h ≤ 44, 지도 바로 아래 · 지도 248px)
  *      · 간격 8px · 히트 띠 ±7px · 390/360 넘침 0
  *   ③ 지도 메타 접힘 토글 '지도 안내 · 출처(OSM)' → 펼침 '안내 접기' → 다시 접힘 · '자세히' 유지 · map-note h ≤ 120
@@ -236,7 +236,7 @@ try {
     );
     record(
       "③ 390px — 지도 메타 접힘 토글 '지도 안내 · 출처(OSM)' 한 단어 노출 · 12px · h ≤ 30 · map-note h ≤ 120 · '자세히' 유지",
-      Boolean(m.toggle && m.more && m.limit) && m.toggle?.text === '지도 안내 · 출처(OSM)' && m.toggle?.fs === 12 && (m.toggle?.h ?? 99) <= 30 && m.toggle?.expanded === 'false' && m.body === false && m.more?.fs === 12 && m.limit?.fs === 12 && (m.note?.h ?? 999) <= 120 && (m.note?.right ?? 999) <= 390 && m.scrollW <= 390,
+      Boolean(m.toggle && m.limit) && m.more === null && m.toggle?.text === '지도 안내 · 출처(OSM)' && m.toggle?.fs === 12 && (m.toggle?.h ?? 99) <= 30 && m.toggle?.expanded === 'false' && m.body === false && m.limit?.fs === 12 && (m.note?.h ?? 999) <= 120 && (m.note?.right ?? 999) <= 390 && m.scrollW <= 390,
       `토글 \"${m.toggle?.text}\" fs=${m.toggle?.fs} h=${m.toggle?.h} · 자세히 ${m.more?.w}×${m.more?.h} · 한계 fs=${m.limit?.fs} · map-note h=${m.note?.h} · active=${m.active}`,
     );
     await shot(p2, '03-map-one-bar');
@@ -244,8 +244,8 @@ try {
     await p2.waitForTimeout(450);
     const open = await p2.evaluate(() => ({ toggle: (document.querySelector('[data-testid="map-meta-toggle"]')?.innerText ?? '').replace(/\s+/g, ' ').trim(), body: Boolean(document.querySelector('[data-testid="map-meta-body"]')), badges: [...document.querySelectorAll('[data-testid^="map-badge-"]')].map((b) => { const r = b.getBoundingClientRect(); return { id: b.getAttribute('data-testid'), top: Math.round(r.top) }; }), noteH: Math.round(document.querySelector('[data-testid="map-note"]')?.getBoundingClientRect().height ?? 0) }));
     record(
-      "③-2 펼치면 '안내 접기' + 배지 4개 한 줄 + map-note 펼침(≤ 170)",
-      open.toggle === '안내 접기' && open.body && open.badges.length === 4 && open.badges.every((b) => Math.abs(b.top - open.badges[0].top) <= 1) && open.noteH <= 170,
+      "③-2 펼치면 '안내 접기' + 배지 4개 한 줄 + 상세 안내 포함 map-note 펼침(≤ 260)",
+      open.toggle === '안내 접기' && open.body && open.badges.length === 4 && open.badges.every((b) => Math.abs(b.top - open.badges[0].top) <= 1) && open.noteH <= 260,
       `토글 \"${open.toggle}\" · 배지 ${open.badges.map((b) => b.id.replace('map-badge-', '') + '@' + b.top).join(' ')} · map-note h=${open.noteH}`,
     );
     await shot(p2, '03b-map-meta-open');

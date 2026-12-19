@@ -1,11 +1,11 @@
 /**
- * v23.79 화면 검증 (데모, 390×844·360×800)
+ * v23.80 화면 검증 (데모, 390×844·360×800)
  *   ① 지도 폴백 카드 한 줄 스트립 — 고지(왼쪽)·구글맵 동선 버튼(오른쪽) 같은 줄 · 카드 h ≤ 44 · 고지 12px ·
  *      버튼 32px '구글맵 동선 보기'(무료는 aria/title) · 한계 줄 12px · 메타 토글·자세히 12px · map-note h ≤ 120
  *   ② 지도 메타 펼침 — 기본 줄 12px · 배지 4개 한 줄 · 배지 근거·자세히 본문 12px
  *   ③ 빈 일정 — 흐름 12px · 게스트 안내 12px(h ≤ 22) · AI 버튼 'AI 코스' · 보조 칩 '메모'·'지도 선택' 한 줄 · 넘침 0
  *   ④ 홈 — AI 보조 줄 한 줄(설명 줄 제거) · 하단 '백업 내보내기' · 공동보관함 링크 32px
- *   ⑤ 버전 0.8.79 (v23.79) · ⑥ pageerror 0
+ *   ⑤ 버전 0.8.80 (v23.80) · ⑥ pageerror 0
  *
  *   npm run build:demo && npm run verify:v2379
  */
@@ -207,7 +207,7 @@ try {
       map.active === 'basic' && Boolean(map.block && map.notice && map.link) && (map.block?.h ?? 999) <= 44 && sameRow && (map.notice?.fs ?? 0) === 12 && (map.notice?.h ?? 999) <= 20 && /기본 지도로 보는 중/.test(map.notice?.text ?? '') && /구글맵이 지금 안 떠서예요/.test(map.notice?.title ?? '') &&
         (map.link?.h ?? 0) === 32 && map.link?.text === '구글맵 동선 보기' && /rgb\(49, 134, 255\)/.test(map.link?.bg ?? '') && /255, 255, 255/.test(map.link?.color ?? '') && /무료/.test(map.link?.aria ?? '') && /무료/.test(map.link?.title ?? '') &&
         Boolean(map.limit) && map.limit?.text === '구간을 누르면 지도 앱 길찾기 · 대중교통·운전 시간은 계산하지 않아요' && map.limit?.fs === 12 && map.limit?.color === 'rgb(78, 89, 104)' && (map.limit?.h ?? 99) <= (w === 390 ? 20 : 36) && (map.limit?.right ?? 999) <= w &&
-        Boolean(map.toggle && map.more) && map.toggle?.fs === 12 && map.more?.fs === 12 && map.toggle?.text === '지도 안내 · 출처(OSM)' && (map.toggle?.h ?? 99) <= 30 && (map.note?.h ?? 999) <= (w === 390 ? 110 : 130) && map.scrollW <= w,
+        Boolean(map.toggle) && map.more === null && map.toggle?.fs === 12 && map.toggle?.text === '지도 안내 · 출처(OSM)' && (map.toggle?.h ?? 99) <= 30 && (map.note?.h ?? 999) <= (w === 390 ? 110 : 130) && map.scrollW <= w,
       map.block ? `active=${map.active} · 카드 h=${map.block.h} · 고지 ${map.notice?.w}×${map.notice?.h} fs=${map.notice?.fs} right=${map.notice?.right} · 버튼 ${map.link?.w}×${map.link?.h} left=${map.link?.left} "${map.link?.text}" · 한계 fs=${map.limit?.fs} h=${map.limit?.h} · 토글/자세히 fs=${map.toggle?.fs}/${map.more?.fs} · map-note h=${map.note?.h} · scrollW=${map.scrollW}` : `폴백 없음(active=${map.active})`,
     );
     if (w === 390) await shot(p, '03-map-strip');
@@ -247,19 +247,18 @@ try {
   await p.getByTestId('map-badge-source').click().catch(() => undefined);
   await p.waitForTimeout(300);
   await p.getByTestId('map-meta-toggle').click().catch(() => undefined);
-  await p.waitForTimeout(300);
-  await p.getByTestId('map-note-more').click().catch(() => undefined);
+  await p.waitForTimeout(350);
+  await p.getByTestId('map-meta-toggle').click().catch(() => undefined);
   await p.waitForTimeout(400);
   const nd = await p.evaluate(() => {
     const el = document.querySelector('[data-testid="map-note-detail"]');
     return el ? { fs: parseFloat(getComputedStyle(el).fontSize), text: (el.innerText ?? '').replace(/\s+/g, ' ').trim() } : null;
   });
   record(
-    "②-3 390px — '자세히' 본문 12px · 4km 기준 문구 유지",
+    "②-3 390px — 1탭 펼침에 상세 안내 12px(4km 기준 문구) 함께 열림(v23.80 ②)",
     Boolean(nd) && nd?.fs === 12 && /직선거리와 도보 시속 4km로 어림한 값이라 실제와 다를 수 있어요/.test(nd?.text ?? ''),
     nd ? `fs=${nd.fs}` : '없음',
   );
-  await p.getByTestId('map-note-more').click().catch(() => undefined);
 
   /* ⑤ 버전 */
   await p.evaluate(() => {
@@ -294,5 +293,5 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.79 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.80 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

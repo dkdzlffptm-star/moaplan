@@ -154,8 +154,8 @@ try {
   await p.waitForTimeout(1200);
   /* v23.58 ② 계약 갱신 — 하단 설명문은 한 줄 + '자세히'. 한계 고지는 '자세히'를 눌렀을 때
      같은 카드 안에서 보이는지로 확인한다(툴팁만 있는 상태가 아니다). */
-  if (await p.getByTestId('map-note-more').count()) {
-    await p.getByTestId('map-note-more').click().catch(() => undefined);
+  if (await p.getByTestId('map-meta-toggle').count()) {
+    await p.getByTestId('map-meta-toggle').click().catch(() => undefined);
     await p.waitForTimeout(400);
   }
   const gap = await p.evaluate(() => {

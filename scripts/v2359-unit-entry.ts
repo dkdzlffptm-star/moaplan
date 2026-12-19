@@ -42,8 +42,8 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.79', BUILD_TAG);
-  ok(pkg.version === '0.8.79', pkg.version);
+  ok(BUILD_TAG === 'v23.80', BUILD_TAG);
+  ok(pkg.version === '0.8.80', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -94,7 +94,7 @@ check("③ RouteMap — 지도 하단 메타를 하나의 접이식으로 묶는
   /* 기존 계약(근거 클릭·기본 줄 감춤·하단 한 줄 + 자세히) 불변 */
   ok(/const toggleBadge = \(key: BadgeKey\) => setBadgeDetail/.test(rm), 'v23.52 ① 근거 클릭 계약이 사라졌다');
   ok(/\{!badgeDetail && \(/.test(rm), 'v23.53 ② 근거 열림 시 기본 줄 감춤이 사라졌다');
-  ok(/data-testid="map-note-more"/.test(rm) && /data-testid="map-note-default-line"/.test(rm), 'v23.58 ② 한 줄 + 자세히가 사라졌다');
+  ok(!/data-testid="map-note-more"/.test(rm) && /data-testid="map-note-default-line"/.test(rm) && /data-testid="map-note-detail"/.test(rm), 'v23.80 ② 펼침 하나에 기본 줄·상세 안내가 함께 있지 않다');
   ok(/배지를 누르면 근거/.test(rm), '상시 줄의 배지 안내가 사라졌다');
   return "기본 접힘 메타 아코디언(토글 + 한계 줄) · 펼치면 배지 4개 · 근거 계약 불변";
 });

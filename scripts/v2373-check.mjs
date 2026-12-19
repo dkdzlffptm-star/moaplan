@@ -205,8 +205,8 @@ try {
     );
     record(
       "② '자세히' 토글은 메타 헤더 오른쪽에 늘 보인다(계약 유지)",
-      Boolean(closed.more) && /자세히/.test(closed.more?.text ?? '') && closed.more?.expanded === 'false' && closed.more?.top <= (closed.toggle?.bottom ?? 0) && (closed.more?.h ?? 0) >= 24 && closed.scrollW <= 390,
-      closed.more ? `"${closed.more.text}" ${closed.more.w}×${closed.more.h}@${closed.more.top} · 토글 ${closed.toggle?.left}~${closed.toggle?.right} · 자세히 ${closed.more?.left}~${closed.more?.right}` : '없음',
+      closed.more === null && /지도 안내 · 출처\(/.test(closed.toggle?.text ?? '') && closed.body === false && closed.scrollW <= 390,
+      `자세히 버튼=${closed.more ? '있음' : '없음'} · 토글 "${closed.toggle?.text}" · body=${closed.body}`,
     );
     const collapsedNoteH = closed.note?.h ?? 0;
     await shotKeep(p2, '02-map-meta-collapsed');
@@ -237,17 +237,13 @@ try {
     await shotKeep(p2, '02c-map-badge-detail');
     await p2.getByTestId('map-badge-eta').click({ force: true }).catch(() => undefined);
     await p2.waitForTimeout(350);
-    /* '자세히' 계약 */
-    await p2.getByTestId('map-note-more').click().catch(() => undefined);
-    await p2.waitForTimeout(400);
+    /* 1탭 펼침에 상세 안내(4km 기준)가 함께 열린다 — 별도 '자세히' 단계 없음(v23.80 ②) */
     const noteOpen = await readMap();
     record(
-      "② '자세히' → map-note-detail(4km 기준 문구) 이 그 자리에서 열린다(v23.58 계약)",
-      Boolean(noteOpen.detail) && /직선거리와 도보 시속 4km로 어림한 값이라 실제와 다를 수 있어요/.test(noteOpen.detail?.text ?? '') && noteOpen.more?.expanded === 'true' && noteOpen.scrollW <= 390,
+      "② 1탭 펼침에 map-note-detail(4km 기준 문구)이 함께 열린다(v23.80 ②)",
+      Boolean(noteOpen.detail) && /직선거리와 도보 시속 4km로 어림한 값이라 실제와 다를 수 있어요/.test(noteOpen.detail?.text ?? '') && noteOpen.more === null && noteOpen.scrollW <= 390,
       noteOpen.detail ? `detail h=${noteOpen.detail.h} · "${noteOpen.detail.text.slice(0, 50)}"` : '없음',
     );
-    await p2.getByTestId('map-note-more').click().catch(() => undefined);
-    await p2.waitForTimeout(300);
     /* 다시 접기 — 배지·근거 사라지고 토글 한 줄 */
     await p2.getByTestId('map-meta-toggle').click().catch(() => undefined);
     await p2.waitForTimeout(400);

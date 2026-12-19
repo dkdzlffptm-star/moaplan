@@ -197,13 +197,13 @@ try {
     record(
       `② ${w}px — 빈 일정 보조 칩 5개 한 줄(메모·지도·코스 + 일행 초대·장소 투표) · 32px · 11.5px · 투명 배경 · 협업 2개 brand-700`,
       Boolean(empty.quick && empty.chips) && five.length === 5 && ['memo', 'map', 'course', 'invite', 'poll'].every((k) => Math.abs(empty[k].top - empty.memo.top) <= 1) &&
-        five.every((b) => b.h >= 30 && b.h <= 36 && b.fs === 11.5 && b.bg === 'rgba(0, 0, 0, 0)' && b.right <= w) &&
+        five.every((b) => b.h >= 30 && b.h <= 36 && b.fs === 12 && b.bg === 'rgba(0, 0, 0, 0)' && b.right <= w) &&
         empty.memo?.text === '메모' && empty.map?.text === '지도 선택' && /공개 코스/.test(empty.course?.text ?? '') && /일행 초대/.test(empty.invite?.text ?? '') && /장소 투표/.test(empty.poll?.text ?? '') &&
         empty.memo.color === 'rgb(78, 89, 104)' && empty.invite.color !== 'rgb(78, 89, 104)' && empty.quick.h <= 36 && empty.scrollW <= w,
       empty.quick ? `top=${five.map((b) => b.top).join('/')} · w=${five.map((b) => b.w).join('/')} · h=${five.map((b) => b.h).join('/')} · fs=${five.map((b) => b.fs).join('/')} · memo ${empty.memo?.color} · invite ${empty.invite?.color} · quick h=${empty.quick.h} · scrollW=${empty.scrollW}` : '없음',
     );
     record(
-      `③ ${w}px — v23.79 빈 일정 밀도 정리: Day 탭 안내 줄 0 · 흐름 11.5px ink-soft 캡션(배경 0) · 게스트 안내 한 줄(≤ 20) · 위치 안내 11.5px · 첫 CTA 48px 불변`,
+      `③ ${w}px — v23.80 빈 일정 밀도 정리: Day 탭 안내 줄 0 · 흐름 11.5px ink-soft 캡션(배경 0) · 게스트 안내 한 줄(≤ 20) · 위치 안내 11.5px · 첫 CTA 48px 불변`,
       empty.guide === null &&
         (empty.flow?.fs ?? 0) >= 11 && empty.flow?.color === 'rgb(78, 89, 104)' && empty.flow?.bg === 'rgba(0, 0, 0, 0)' && (empty.flow?.h ?? 99) <= 26 &&
         (empty.note?.fs ?? 0) >= 11.5 && (empty.note?.h ?? 99) <= 20 && (empty.hint === null || ((empty.hint?.fs ?? 0) >= 11.5 && empty.hint?.bg === 'rgba(0, 0, 0, 0)')) && empty.scrollW <= w &&
@@ -263,7 +263,7 @@ try {
     );
     record(
       '⑤ 지도 메타 가독성 — 토글 12px · 자세히 12px · 기본 접힘(기본 줄·배지 숨김) · 닫힌 map-note h ≤ 120',
-      Boolean(map.toggle && map.more) && (map.toggle?.fs ?? 0) === 12 && (map.more?.fs ?? 0) === 12 && (map.toggle?.h ?? 99) <= 30 && (map.toggle?.text ?? '') === '지도 안내 · 출처(OSM)' && (map.note?.h ?? 999) <= 120 && map.scrollW <= 390,
+      Boolean(map.toggle) && map.more === null && (map.toggle?.fs ?? 0) === 12 && (map.toggle?.h ?? 99) <= 30 && (map.toggle?.text ?? '') === '지도 안내 · 출처(OSM)' && (map.note?.h ?? 999) <= 120 && map.scrollW <= 390,
       `토글 ${map.toggle?.text} h=${map.toggle?.h} fs=${map.toggle?.fs} · 자세히 fs=${map.more?.fs} · map-note h=${map.note?.h}`,
     );
     await shotKeep(p2, '03-map-compact');
@@ -287,7 +287,7 @@ try {
     await shotKeep(p2, '03b-map-meta-open');
     await p2.getByTestId('map-meta-toggle').click().catch(() => undefined);
     await p2.waitForTimeout(400);
-    await p2.getByTestId('map-note-more').click().catch(() => undefined);
+    await p2.getByTestId('map-meta-toggle').click().catch(() => undefined);
     await p2.waitForTimeout(400);
     const detail = await p2.evaluate(() => {
       const el = document.querySelector('[data-testid="map-note-detail"]');

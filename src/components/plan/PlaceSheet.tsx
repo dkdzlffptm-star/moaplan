@@ -1788,10 +1788,12 @@ export function PlaceSheet({
              */}
             {overseasSearch && (
               <div className="mt-1 flex flex-wrap items-center gap-1" data-testid="place-memo-overseas-templates">
-                <span className="text-[10.5px] font-semibold text-ink-soft">{tr('빠른 입력', 'Quick add')}</span>
+                <span className="text-[12px] font-semibold text-ink-soft">{tr('빠른 입력', 'Quick add')}</span>
                 {[
                   { id: 'hours', snippet: tr('영업시간 00:00–00:00', 'Open 00:00–00:00'), key: tr('영업시간', 'Open') },
                   { id: 'rating', snippet: tr('평점 0.0', 'Rating 0.0'), key: tr('평점', 'Rating') },
+                  { id: 'booking', snippet: tr('예약번호 0000', 'Booking no. 0000'), key: tr('예약번호', 'Booking') },
+                  { id: 'budget', snippet: tr('예산 00,000원', 'Budget 00,000'), key: tr('예산', 'Budget') },
                 ].map((tpl) => (
                   <button
                     key={tpl.id}
@@ -1803,7 +1805,7 @@ export function PlaceSheet({
                         return (cur ? `${cur} · ${tpl.snippet}` : tpl.snippet).slice(0, 160);
                       })
                     }
-                    className="min-h-[28px] rounded-full bg-brand-50 px-2 text-[10.5px] font-bold text-brand-700 active:bg-brand-100"
+                    className="min-h-[28px] rounded-full bg-brand-50 px-2 text-[12px] font-bold text-brand-700 active:bg-brand-100"
                     data-testid={`place-memo-tpl-${tpl.id}`}
                   >
                     + {tpl.snippet}
@@ -1817,7 +1819,7 @@ export function PlaceSheet({
              * 메모와 현지어 주소를 어떻게 쓸지 알려 준다 — 새 필드·외부 호출 없이 안내만 보탠다.
              */}
             {overseasSearch && (
-              <p className="mt-1 text-[10.5px] leading-relaxed text-ink-faint" data-testid="place-memo-overseas-hint">
+              <p className="mt-1 text-[11.5px] leading-relaxed text-ink-faint" data-testid="place-memo-overseas-hint">
                 {tr(
                   '해외 장소는 영업시간·평점이 담기지 않아요 — 메모에 적어 두면 일정에서 바로 보여요(예: 영업시간 10:00–22:00, 평점 4.5). 현지어 주소를 넣어 두면 기사님께 보여주기에서 그대로 써요.',
                   'Overseas places come without opening hours or ratings — note them here to see them in your plan (e.g. Open 10:00–22:00, rating 4.5). A local-language address is used as-is in the driver view.',

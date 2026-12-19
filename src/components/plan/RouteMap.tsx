@@ -94,8 +94,9 @@ export function RouteMap({
   const [badgeDetail, setBadgeDetail] = useState<BadgeKey | null>(null);
   const toggleBadge = (key: BadgeKey) => setBadgeDetail((prev) => (prev === key ? null : key));
   /* v23.58 ② — 지도 카드 하단의 긴 회색 설명문(4줄)을 **한 줄 + '자세히'** 로 접는다
-     (Gemini 2순위: 기본 화면의 텍스트 부담). 배지 근거 계약(v23.52 ①·v23.53 ②)은 그대로다. */
-  const [noteDetail, setNoteDetail] = useState(false);
+     (Gemini 2순위: 기본 화면의 텍스트 부담). 배지 근거 계약(v23.52 ①·v23.53 ②)은 그대로다.
+     v23.80 ② — '자세히' 별도 단계를 없앴다(지도 아코디언 깊이 단순화). 펼침 하나로 배지·기본 줄·상세 안내가
+     한 번에 나온다(1탭). */
   /*
    * v23.59 ② — 배지 네 개를 한 줄에 다 깔면 지도 카드 위가 산만하다(2+2).
    * v23.73 ① — 그 배지 줄·기본 안내 줄·근거를 **하나의 접이식 메타 아코디언**(metaOpen) 안으로 모았다.
@@ -566,17 +567,11 @@ export function RouteMap({
                 {metaOpen ? trText('안내 접기', 'Hide guide') : trText(`지도 안내 · 출처(${mapSourceLabel})`, `Map guide · source (${mapSourceLabel})`)}
                 <ChevronDown size={11} className={`transition-transform ${metaOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
               </button>
-              <button
-                type="button"
-                aria-expanded={noteDetail}
-                aria-controls="map-note-detail"
-                onClick={() => setNoteDetail((v) => !v)}
-                data-testid="map-note-more"
-                className="relative -my-1 flex min-h-[26px] shrink-0 items-center gap-0.5 rounded-full px-1.5 text-[12px] font-bold text-ink-soft after:absolute after:-bottom-[6px] after:-top-[6px] after:left-0 after:right-0 after:content-[''] active:bg-[#F2F4F6]"
-              >
-                <Info size={10} />
-                {noteDetail ? trText('접기', 'Less') : trText('자세히', 'More')}
-              </button>
+              {/*
+               * v23.80 ② — 별도 '자세히' 토글을 걷어냈다(토글→배지→근거→자세히 3~4단계 지적).
+               * 이제 '지도 안내 · 출처(OSM)' 한 번을 누르면 배지·기본 줄·상세 안내(map-note-detail)가
+               * 모두 그 자리에서 열린다 — 배지 근거만 알고 싶을 때 배지를 한 번 더 누르는 선택은 그대로다.
+               */}
             </div>
             {metaOpen && (
               <div id="map-meta-body" className="mt-1.5" data-testid="map-meta-body">
@@ -591,7 +586,7 @@ export function RouteMap({
                     type="button"
                     aria-expanded={badgeDetail === 'source'}
                     onClick={() => toggleBadge('source')}
-                    className={`relative rounded-full bg-[#F2F4F6] px-1.5 py-[1px] text-[9px] font-bold text-ink-soft after:absolute after:-bottom-[13px] after:-top-[13px] after:left-0 after:right-0 after:content-[''] ${badgeDetail === 'source' ? 'ring-1 ring-brand/40' : ''}`}
+                    className={`relative rounded-full bg-[#F2F4F6] px-1.5 py-[1px] text-[10.5px] font-bold text-ink-soft after:absolute after:-bottom-[13px] after:-top-[13px] after:left-0 after:right-0 after:content-[''] ${badgeDetail === 'source' ? 'ring-1 ring-brand/40' : ''}`}
                     title={trText(BADGE_DETAIL.source.ko, BADGE_DETAIL.source.en)}
                     data-testid="map-badge-source"
                   >
@@ -603,7 +598,7 @@ export function RouteMap({
                     type="button"
                     aria-expanded={badgeDetail === 'eta'}
                     onClick={() => toggleBadge('eta')}
-                    className={`relative rounded-full bg-[#F2F4F6] px-1.5 py-[1px] text-[9px] font-bold text-ink-soft after:absolute after:-bottom-[13px] after:-top-[13px] after:left-0 after:right-0 after:content-[''] ${badgeDetail === 'eta' ? 'ring-1 ring-brand/40' : ''}`}
+                    className={`relative rounded-full bg-[#F2F4F6] px-1.5 py-[1px] text-[10.5px] font-bold text-ink-soft after:absolute after:-bottom-[13px] after:-top-[13px] after:left-0 after:right-0 after:content-[''] ${badgeDetail === 'eta' ? 'ring-1 ring-brand/40' : ''}`}
                     title={trText(BADGE_DETAIL.eta.ko, BADGE_DETAIL.eta.en)}
                     data-testid="map-badge-eta"
                   >
@@ -613,7 +608,7 @@ export function RouteMap({
                     type="button"
                     aria-expanded={badgeDetail === 'place'}
                     onClick={() => toggleBadge('place')}
-                    className={`relative rounded-full bg-[#F2F4F6] px-1.5 py-[1px] text-[9px] font-bold text-ink-soft after:absolute after:-bottom-[13px] after:-top-[13px] after:left-0 after:right-0 after:content-[''] ${badgeDetail === 'place' ? 'ring-1 ring-brand/40' : ''}`}
+                    className={`relative rounded-full bg-[#F2F4F6] px-1.5 py-[1px] text-[10.5px] font-bold text-ink-soft after:absolute after:-bottom-[13px] after:-top-[13px] after:left-0 after:right-0 after:content-[''] ${badgeDetail === 'place' ? 'ring-1 ring-brand/40' : ''}`}
                     title={trText(BADGE_DETAIL.place.ko, BADGE_DETAIL.place.en)}
                     data-testid="map-badge-place"
                   >
@@ -623,7 +618,7 @@ export function RouteMap({
                     type="button"
                     aria-expanded={badgeDetail === 'transit'}
                     onClick={() => toggleBadge('transit')}
-                    className={`relative rounded-full bg-[#FFF7E8] px-1.5 py-[1px] text-[9px] font-bold text-[#9A6A00] after:absolute after:-bottom-[13px] after:-top-[13px] after:left-0 after:right-0 after:content-[''] ${badgeDetail === 'transit' ? 'ring-1 ring-[#B4780A]/40' : ''}`}
+                    className={`relative rounded-full bg-[#FFF7E8] px-1.5 py-[1px] text-[10.5px] font-bold text-[#9A6A00] after:absolute after:-bottom-[13px] after:-top-[13px] after:left-0 after:right-0 after:content-[''] ${badgeDetail === 'transit' ? 'ring-1 ring-[#B4780A]/40' : ''}`}
                     title={trText(BADGE_DETAIL.transit.ko, BADGE_DETAIL.transit.en)}
                     data-testid="map-badge-transit"
                   >
@@ -654,13 +649,37 @@ export function RouteMap({
                     )}
                   </p>
                 )}
+                {/*
+                 * v23.80 ② — 예전에는 헤더 오른쪽 '자세히'를 한 번 더 눌러야 열리던 상세 안내를
+                 * 메타 펼침 본문에 그대로 넣었다(1탭에 필요한 안내가 다 보인다). 문구 계약은 그대로다.
+                 */}
+                <p
+                  id="map-note-detail"
+                  className="mt-1 rounded-lg bg-[#F7F8FA] px-2 py-1 text-[12px] leading-snug text-ink-soft"
+                  data-testid="map-note-detail"
+                  role="note"
+                >
+                  {/* v23.50 ② 문구(4km 기준)는 접었을 뿐 지우지 않는다 — 펼침 본문 안에 그대로 있다. */}
+                  {trText(
+                    '📝는 메모 핀 · 번호 핀을 누르면 장소 정보가 열려요 · 거리·도보 시간은 직선거리와 도보 시속 4km로 어림한 값이라 실제와 다를 수 있어요',
+                    '📝 marks a memo pin · tap a numbered pin for details · distances and walk times are estimates from straight-line distance at 4 km/h, so they can differ from the real route',
+                  )}
+                  {/* 지금 그려진 지도가 기본 지도일 때만 OSM 이라고 적는다(v23.23) — 배지와 같은 사실을 상세 안내에 둔다. */}
+                  {canSwitchMap && !overseas && activeMap === 'basic'
+                    ? trText(' · 지도 출처 OpenStreetMap', ' · Map data: OpenStreetMap')
+                    : ''}
+                  {/* v23.62 ③ — 폴백 이유는 이 상세 안내에 함께 둔다(지도 위에는 한 줄 배지만). */}
+                  {activeMap === 'basic' && (overseas || storedChoice !== 'basic')
+                    ? ` ${trText(MAP_TEXT.fallbackWhy.ko, MAP_TEXT.fallbackWhy.en)}`
+                    : ''}
+                </p>
               </div>
             )}
             {(overlapped > 0 || missingCount > 0 || offMap.length > 0) && (
               <div className="mb-1.5 mt-1.5 flex flex-wrap items-center gap-1">
                 {overlapped > 0 && (
                   <span
-                    className="rounded-full bg-[#EEF5FF] px-2 py-0.5 text-[9.5px] font-bold text-brand"
+                    className="rounded-full bg-[#EEF5FF] px-2 py-0.5 text-[11px] font-bold text-brand"
                     data-testid="map-note-overlap"
                   >
                     {trText(`같은 자리 ${overlapped}곳은 펼쳐서 표시했어요`, `${overlapped} pins at the same spot are spread out`)}
@@ -668,7 +687,7 @@ export function RouteMap({
                 )}
                 {missingCount > 0 && (
                   <span
-                    className="rounded-full bg-[#FFF7E8] px-2 py-0.5 text-[9.5px] font-bold text-[#9A6A00]"
+                    className="rounded-full bg-[#FFF7E8] px-2 py-0.5 text-[11px] font-bold text-[#9A6A00]"
                     data-testid="map-note-missing"
                   >
                     {trText(MAP_TEXT.missingPinChip.ko, MAP_TEXT.missingPinChip.en, { n: missingCount })}
@@ -676,7 +695,7 @@ export function RouteMap({
                 )}
                 {offMap.length > 0 && (
                   <span
-                    className="rounded-full bg-[#F2F4F6] px-2 py-0.5 text-[9.5px] font-bold text-ink-soft"
+                    className="rounded-full bg-[#F2F4F6] px-2 py-0.5 text-[11px] font-bold text-ink-soft"
                     data-testid="map-note-offmap"
                   >
                     {trText(MAP_TEXT.offMapChip.ko, MAP_TEXT.offMapChip.en, { list: offMap.map((o) => o.idx + 1).join('·') })}
@@ -699,30 +718,6 @@ export function RouteMap({
                 'Tap a leg for directions in a map app · transit and driving times are not calculated',
               )}
             </p>
-            {noteDetail && (
-              <p
-                id="map-note-detail"
-                className="mt-1 rounded-lg bg-[#F7F8FA] px-2 py-1 text-[12px] leading-snug text-ink-soft"
-                data-testid="map-note-detail"
-                role="note"
-              >
-                {/* v23.50 ② 문구(4km 기준)는 접었을 뿐 지우지 않는다 — '자세히' 안에 그대로 있다. */}
-                {trText(
-                  '📝는 메모 핀 · 번호 핀을 누르면 장소 정보가 열려요 · 거리·도보 시간은 직선거리와 도보 시속 4km로 어림한 값이라 실제와 다를 수 있어요',
-                  '📝 marks a memo pin · tap a numbered pin for details · distances and walk times are estimates from straight-line distance at 4 km/h, so they can differ from the real route',
-                )}
-                {/* 지금 그려진 지도가 기본 지도일 때만 OSM 이라고 적는다(v23.23) — 배지와 같은 사실을 '자세히'에만 둔다. */}
-                {canSwitchMap && !overseas && activeMap === 'basic'
-                  ? trText(' · 지도 출처 OpenStreetMap', ' · Map data: OpenStreetMap')
-                  : ''}
-                {/*
-                 * v23.62 ③ — 폴백 이유는 '자세히' 안에 함께 둔다(지도 위에는 한 줄 배지만).
-                 */}
-                {activeMap === 'basic' && (overseas || storedChoice !== 'basic')
-                  ? ` ${trText(MAP_TEXT.fallbackWhy.ko, MAP_TEXT.fallbackWhy.en)}`
-                  : ''}
-              </p>
-            )}
             {missingCount > 0 && (
               <p className="mt-1 text-[12px] leading-snug text-ink-mute">
                 {trText('· 장소를 눌러 지도 위치를 지정하면 지도·거리에 함께 나와요', '· Tap a place and set its map pin to include it here')}
@@ -746,7 +741,7 @@ export function RouteMap({
               )}
               target="_blank"
               rel="noreferrer"
-              className="relative inline-flex min-h-[32px] items-center gap-1 rounded-full bg-brand-50/70 px-2 py-0.5 text-[10px] font-semibold text-brand-700 after:absolute after:-bottom-[6px] after:-top-[6px] after:left-0 after:right-0 after:content-['']"
+              className="relative inline-flex min-h-[32px] items-center gap-1 rounded-full bg-brand-50/70 px-2 py-0.5 text-[11.5px] font-semibold text-brand-700 after:absolute after:-bottom-[6px] after:-top-[6px] after:left-0 after:right-0 after:content-['']"
               data-testid="route-map-seg"
               aria-label={trText(
                 `${seg.fromTitle}에서 ${seg.toTitle}까지 추정 ${routeGapLabel(seg.km, seg.fromTitle, seg.toTitle)} · 실제 길찾기 열기`,
@@ -757,7 +752,7 @@ export function RouteMap({
               <span>
                 {seg.from}→{seg.to} {routeGapLabel(seg.km, seg.fromTitle, seg.toTitle)}
               </span>
-              <span className="rounded-full border border-dashed border-brand-300 bg-white px-1 py-[1px] text-[8.5px] font-bold leading-none text-brand-700">
+              <span className="rounded-full border border-dashed border-brand-300 bg-white px-1 py-[1px] text-[9.5px] font-bold leading-none text-brand-700">
                 {trText('추정', 'est.')}
               </span>
               <CornerUpRight size={10} aria-hidden />
