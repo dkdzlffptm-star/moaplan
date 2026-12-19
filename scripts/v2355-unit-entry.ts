@@ -42,8 +42,8 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
   /* v23.56 계약 갱신 — 버전 리터럴 */
-  ok(/^v23\.82$/.test(BUILD_TAG), BUILD_TAG);
-  ok(pkg.version === '0.8.82', pkg.version);
+  ok(/^v23\.83$/.test(BUILD_TAG), BUILD_TAG);
+  ok(pkg.version === '0.8.83', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -72,7 +72,8 @@ check("② liveHint — '위치 공유' 안내는 처음 한 번만: 닫기/도�
   ok(/setLiveHintOpen\(false\);\s*markLiveHintSeen\(\);/.test(p), '닫을 때 1회 기억을 남기지 않는다');
   ok(/data-testid="live-hint"/.test(p), '말풍선 testid 가 없다');
   ok(/data-testid="live-hint-close"/.test(p), '닫기 버튼이 없다');
-  ok(/일행과 실시간 위치를 공유해요/.test(p), '뜻을 풀어 주는 문구가 없다');
+  /* v23.83 ④ — 두 문장을 한 문장으로 줄였다(의미는 그대로: 켜면 함께 보인다). */
+  ok(/일행과 실시간 위치가 함께 보여요/.test(p), '뜻을 풀어 주는 문구가 없다');
   ok(/if \(liveHintOpen\) dismissLiveHint\(\);/.test(p), "도착 버튼을 누를 때도 안내를 닫지 않는다");
   ok(/data-testid="plan-top-controls"/.test(p) && /data-testid="plan-live-toggle"/.test(p), 'v2351/v2353 헤더 계약이 사라졌다');
   ok(/<Switch checked=\{plan\.travel_mode\} onChange=\{toggleTravel\} label=\{t\('plan\.travelMode'\)\} \/>/.test(p), '여행 모드 스위치 계약이 바뀌었다');

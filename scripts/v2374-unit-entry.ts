@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.82', BUILD_TAG);
-  ok(pkg.version === '0.8.82', pkg.version);
+  ok(BUILD_TAG === 'v23.83', BUILD_TAG);
+  ok(pkg.version === '0.8.83', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -71,7 +71,8 @@ check('③ 게스트 저장 시트 안내 일원화 — Google 위 한 줄이 �
   const note = g.slice(noteAt - 300, noteAt + 900);
   ok(/로그인해도 이 일정은 계정으로 넘어가지 않아요/.test(note), '이관되지 않는다는 안내가 없다');
   ok(/카카오 로그인은 새 계정으로 시작돼요/.test(note), '카카오 새 계정 고지가 없다');
-  ok(/③ 마이 › 고급에서 복원해야 이 계정에 남아요/.test(note), '백업 복원이 필요하다는 사실이 없다');
+  /* v23.83 ② — 복원 필요 문장은 초록 카드(steps-note) 한 곳이 맡는다. 로그인 고지는 이관 없음만. */
+  ok(!/복원해야 이 계정에 남아요/.test(note), '로그인 고지가 복원 문장을 되풀이한다');
   ok(!/자동으로 옮|자동 이관/.test(g), '자동 이관을 약속하고 있다(보류 항목)');
   ok((g.match(/카카오/g) ?? []).length >= 2, '카카오 안내가 통합 한 줄·버튼 밖에 없다');
   return 'Google 위 한 줄 = 이관 없음 + 카카오 새 계정 + 백업 복원 · 하단 상자 0';

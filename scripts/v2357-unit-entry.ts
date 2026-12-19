@@ -42,8 +42,8 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(/^v23\.82$/.test(BUILD_TAG), BUILD_TAG);
-  ok(pkg.version === '0.8.82', pkg.version);
+  ok(/^v23\.83$/.test(BUILD_TAG), BUILD_TAG);
+  ok(pkg.version === '0.8.83', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -120,7 +120,7 @@ check('⑥ ProModal — 5행 상세표를 펼치면 고정 CTA 뒤로 숨지 않
   ok(/el\.scrollIntoView\(\{ block: 'end'/.test(block), 'scrollIntoView(block: end) 가 없다');
   ok(/CSV·PDF·복사/.test(pm), "팀 패스 칸 문구가 360px 에서 한 줄로 읽히는 형태가 아니다");
   ok(/break-keep pr-1 font-semibold leading-snug text-ink-soft/.test(pm), '항목 이름 칸이 단어 중간에서 끊긴다(keep-all 없음)');
-  ok(/data-testid="pro-compare-glance"/.test(pm), 'v2356 ④ 한눈에 3행 계약이 사라졌다');
+  ok(/data-testid="pro-compare-glance"/.test(pm) && /data-testid="pro-pass-unlocks"/.test(pm), '경계 카드(기준 줄·2열 칸)가 사라졌다');
   /* v23.43 ④ — 금액은 화면에 한 번(기준 줄). 표·카드에서 3,900원을 되풀이하지 않는다. */
   const money = [...pm.matchAll(/3,900원/g)].map((m) => m[0]);
   ok(money.length <= 2, `3,900원 표기가 ${money.length}곳`);
@@ -152,7 +152,7 @@ check('⑦ 무료 원칙·보류 항목 불변 · v2356 계약 유지', () => {
   const tl = code('src/components/plan/TimelineTab.tsx');
   ok(/'위치 공유'/.test(tl), "v2356 ② '위치 공유' 낱말이 사라졌다");
   const pm = code('src/components/ProModal.tsx');
-  ok(/pro-glance-row-/.test(pm), 'v2356 ④ 한눈에 3행이 사라졌다');
+  ok(/pro-pass-unlocks/.test(pm), 'v23.83 ③ 무료 한도 → 팀 패스 2열 칸이 사라졌다');
   return '무료 API 만 · 실결제 0 · 자동 이관 0 · 보류 항목 0 · v2356 계약 유지';
 });
 

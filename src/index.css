@@ -158,12 +158,13 @@
   }
 
   /* 빈 상태 (v15) — 이모지 대신 원형 틴트 + 라인 아이콘 */
+  /* v23.83 ④ — 빈 일정 카드 여백·아이콘을 한 단계 줄여 첫 행동이 화면 위쪽에 오게 한다(390/360 실측). */
   .empty-art {
-    @apply flex flex-col items-center justify-center rounded-card border border-hairline bg-white px-5 py-9 text-center;
+    @apply flex flex-col items-center justify-center rounded-card border border-hairline bg-white px-5 py-6 text-center;
   }
 
   .empty-art-icon {
-    @apply mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-subtle text-ink-mute;
+    @apply mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-subtle text-ink-mute;
   }
 
   /* 숫자(시간·금액·D-day) 정렬 안정화 */

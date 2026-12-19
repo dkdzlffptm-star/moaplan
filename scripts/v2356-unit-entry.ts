@@ -42,8 +42,8 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(/^v23\.82$/.test(BUILD_TAG), BUILD_TAG);
-  ok(pkg.version === '0.8.82', pkg.version);
+  ok(/^v23\.83$/.test(BUILD_TAG), BUILD_TAG);
+  ok(pkg.version === '0.8.83', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -73,7 +73,8 @@ check("③ PlanScreen — '위치 공유'(4자) 라벨 · 읽기 이름 · 띠 �
   ok(/<Switch checked=\{plan\.travel_mode\} onChange=\{toggleTravel\} label=\{t\('plan\.travelMode'\)\} \/>/.test(p), '여행 모드 스위치 계약이 바뀌었다');
   /* 4자를 넣고 목적지 240px 를 지키려고 띠의 좌우 여백 2px×2 를 회수했다(실측 239 → 243). */
   ok(/flex shrink-0 items-center gap-0 rounded-full border border-\[#E5E8EB\] bg-white pl-0 pr-0/.test(p), '띠 안쪽 여백을 회수하지 않아 목적지가 240px 아래로 내려간다');
-  ok(/'위치 공유'를 누르면 일행과 실시간 위치를 공유해요/.test(p), '말풍선이 새 라벨을 부르지 않는다');
+  /* v23.83 ④ — 말풍선을 한 문장으로 줄였다. */
+  ok(/'위치 공유'를 켜면 일행과 실시간 위치가 함께 보여요/.test(p), '말풍선이 새 라벨을 부르지 않는다');
   const tl = code('src/components/plan/TimelineTab.tsx');
   ok(/'위치 공유'를 켜면 일행과 실시간 위치를 함께 볼 수 있어요/.test(tl), '빈 화면 안내가 새 라벨을 쓰지 않는다');
   return "'위치 공유'(4자) · aria '위치 공유 (약속 라이브)' · pl-0 pr-0 · 말풍선/빈 화면 낱말 일치";
@@ -104,14 +105,16 @@ check('⑤ ProModal — 무료 한도와 팀 패스(3,900원/30일/최대 10명)
   ok(/data-testid="pro-compare-glance"/.test(pro), '한눈 비교 블록이 없다');
   const glanceAt = pro.indexOf('data-testid="pro-compare-glance"');
   const glance = pro.slice(glanceAt, pro.indexOf('data-testid="pro-compare-toggle"', glanceAt));
-  ok(/AI 10초 코스/.test(glance) && /영수증 AI 스캔/.test(glance), '무료 한도 두 축(AI·영수증)이 없다');
+  /* v23.83 ③ — 중복 3행 표를 걷어내고 무료 한도 → 팀 패스 대비는 '패스에서 열려요' 2열 칸이 맡는다. */
+  ok(/패스에서 열려요/.test(glance), "'패스에서 열려요' 2열 칸이 없다");
+  ok(/AI 코스/.test(glance) && /영수증/.test(glance), '무료 한도 두 축(AI·영수증)이 없다');
   ok(/2회/.test(glance) && /3장/.test(glance), '무료 한도 숫자(2회·3장)가 없다');
-  ok(/30일 · 최대 10명/.test(glance), '팀 패스 기간·인원이 한 줄에 없다');
+  ok(/30일 · 최대 10명/.test(pro) || /일정 1건 · 30일/.test(pro), '팀 패스 기간·인원이 카드에 없다');
   /* 금액은 같은 카드의 기준 줄 한 곳에만 — v23.43 ④(3,900원 화면 1회) 계약 유지 */
   ok(/정식 출시 후 팀 패스 3,900원/.test(glance), '한눈 카드 안에 금액(3,900원)이 함께 보이지 않는다');
   ok((glance.match(/3,900원/g) ?? []).length === 1, '한눈 카드에서 금액이 두 번 찍힌다');
-  ok(/0원/.test(glance), '무료 쪽 가격 표기가 없다');
-  ok((glance.match(/data-testid=\{`pro-glance-row-\$\{idx \+ 1\}`\}/g) ?? []).length === 1 && /\.map\(\(row, idx\)/.test(glance), '3행 반복 구조가 아니다');
+  ok(!/pro-glance-row/.test(glance), '중복 3행 표가 남았다');
+  ok((glance.match(/grid-cols-2/g) ?? []).length >= 1, '2열 칸이 아니다');
   /* v2344 ④·v2347 ⑤ 계약 유지 — 기준 줄은 접히지 않고 표 머리 위, 3,900원 표기는 3곳 이하 + '출시 후/일정 1건' 맥락. */
   ok(/data-testid="pro-free-baseline"/.test(pro) && /지금은 전부 무료 · 정식 출시 후 팀 패스 3,900원/.test(pro), '기준 줄이 사라졌다');
   const cardAt = pro.indexOf('data-testid={`pro-option-${opt.id}`}');

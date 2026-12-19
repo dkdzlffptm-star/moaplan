@@ -454,14 +454,17 @@ export function GuestSaveSheet({
                * v23.74 ② — 시트 맨 아래 따로 있던 카카오 고지(guest-sheet-kakao)와 같은 말이 두 곳에
                * 흩어져 시선이 갈렸다(Gemini: 안내 위치 일원화). 로그인 버튼 공통 안내 한 줄이
                * Google·카카오 둘 다를 한 번에 말하고, 맨 아래 상자는 없앤다(자동 이관 아님 유지).
+               * v23.83 ② — '③ 복원까지 해야 이 계정에 남아요'가 초록 카드·경로 상자·이 고지 세 곳에
+               * 겹쳐 읽혔다(Gemini 2순위). 사실은 초록 카드 한 곳(③ 단계 안내)이 맡고, 이 줄은
+               * 로그인 자체의 뜻(자동 이관 아님·카카오 새 계정)만 짧게 남긴다.
                */}
               <p
                 className="px-1 text-[12px] font-semibold leading-snug text-[#7A5A12]"
                 data-testid="guest-sheet-login-note"
               >
                 {tr(
-                  '로그인해도 이 일정은 계정으로 넘어가지 않아요 — ③ 마이 › 고급에서 복원해야 이 계정에 남아요 · 카카오 로그인은 새 계정으로 시작돼요',
-                  'Signing in does not move these plans — ③ restore from backup to bring them in; Kakao starts a new account',
+                  '로그인해도 이 일정은 계정으로 넘어가지 않아요 · 카카오 로그인은 새 계정으로 시작돼요',
+                  'Signing in does not move these plans; Kakao starts a new account',
                 )}
               </p>
               <button

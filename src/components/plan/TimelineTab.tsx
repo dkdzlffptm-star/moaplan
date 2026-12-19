@@ -666,6 +666,14 @@ export function TimelineTab({
   return (
     <div className="space-y-3 pb-4" data-tour="timeline">
       {/* 요약·예산을 두 줄로 나눠 '예상'(계획 합계)과 '남은 예산'(총 예산 − 기록된 지출)의 기준을 밝힌다(v23.25). */}
+      {/*
+       * v23.83 ④ — 빈 날에는 요약 카드('장소 0곳' + 편집 버튼)를 그리지 않는다.
+       * 바로 아래 빈 카드 제목('이 날은 아직 일정이 없어요')과 같은 사실을 한 번 더 말하면서 44px 을 차지했고,
+       * 그만큼 '첫 장소 추가'가 화면 아래로 밀렸다(Claude: 빈 일정 화면 축소·첫 행동 집중).
+       * 항목이 있는 날의 요약·예산·편집 계약은 그대로다.
+       */}
+      {/* v23.83 ④ 보정 — 항목이 없어도 예산이 잡혀 있거나 편집 중이면 요약(예산 칩·편집)을 남긴다(교차검증 [상]). */}
+      {(local.length > 0 || budget > 0 || editing) && (
       <div className="rounded-box border border-hairline bg-white px-3 py-2" data-testid="timeline-summary">
         <div className="flex items-baseline justify-between gap-2 text-[11.5px] text-ink-mute">
           <span className="min-w-0 truncate">
@@ -755,6 +763,7 @@ export function TimelineTab({
           </p>
         )}
       </div>
+      )}
 
       {editing && (
         <div

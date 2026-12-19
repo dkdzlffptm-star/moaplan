@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.82', BUILD_TAG);
-  ok(pkg.version === '0.8.82', pkg.version);
+  ok(BUILD_TAG === 'v23.83', BUILD_TAG);
+  ok(pkg.version === '0.8.83', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -59,7 +59,9 @@ check('② GuestSaveSheet 문구 모순 해소 — ① 백업 → ② 로그인 
   ok(/① 백업 저장 → 다운로드 › moaplan-backup-날짜\.json/.test(g) && /② 로그인 → ③ 마이 › 고급 › '백업 파일에서 복원'/.test(g), '경로 상자가 ①→②→③ 순서가 아니다');
   ok(/③ 복원까지 해야 이 계정에 남아요/.test(g), '복원 안내 문구가 ③ 단계와 어긋난다');
   ok(/Google로 로그인 → ③ 마이 › 고급에서 복원/.test(g), '지금 할 일 줄이 ②→③ 순서가 아니다');
-  ok(/로그인해도 이 일정은 계정으로 넘어가지 않아요/.test(g) && /③ 마이 › 고급에서 복원해야 이 계정에 남아요/.test(g) && /카카오 로그인은 새 계정으로 시작돼요/.test(g), '로그인 고지 3요소가 사라졌다');
+  /* v23.83 ② — 복원 문장은 초록 카드 한 곳(③ 단계 아래)이 맡고, 로그인 고지는 이관 없음·카카오 새 계정만 남긴다. */
+  ok(/로그인해도 이 일정은 계정으로 넘어가지 않아요/.test(g) && /카카오 로그인은 새 계정으로 시작돼요/.test(g), '로그인 고지 요소가 사라졌다');
+  ok((g.match(/③ 복원까지 해야 이 계정에 남아요/g) ?? []).length === 1, '복원 안내 문장이 한 곳이 아니다');
   ok(/1 백업 저장 전/.test(g) && /2 로그인 전/.test(g) && /3 복원 남음/.test(g), '3단계 칩 문구가 바뀌었다');
   ok(!/text-\[(9|9\.5|10|10\.5|11|11\.5)px\]/.test(g), '게스트 시트에 12px 미만 글자가 남았다');
   ok(!/자동으로 옮|자동 이관 시작|저절로 넘어온다/.test(g), '자동 이관을 약속한다(보류 항목 위반)');

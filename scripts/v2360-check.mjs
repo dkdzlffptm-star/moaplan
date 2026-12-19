@@ -163,7 +163,7 @@ try {
     record(
       `② ${w}px — 3,900원 화면 1회 · 경계 4+5 · 장면 예시 유지`,
       pay.money === 1 && /실시간 위치 공유/.test(pay.free?.text ?? '') && /N빵 정산/.test(pay.free?.text ?? '') &&
-        /포토북 30장↑/.test(pay.unlocks?.text ?? '') && /무료로 충분한 것/.test(pay.example?.text ?? ''),
+        /포토북/.test(pay.unlocks?.text ?? '') && /30장↑ 무제한/.test(pay.unlocks?.text ?? '') && /무료로 충분한 것/.test(pay.example?.text ?? ''),
       `금액 ${pay.money}곳 · 예시 h=${pay.example?.h}`,
     );
     const close = p.getByRole('button', { name: '닫기', exact: true }).first();

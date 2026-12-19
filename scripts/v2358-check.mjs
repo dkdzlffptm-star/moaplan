@@ -135,7 +135,7 @@ try {
     record(
       `① ${w}px — '패스에서 열려요' 다섯 경계가 보인다`,
       Boolean(pay.unlocks) && (pay.unlocks?.h ?? 0) > 0 &&
-        ['AI 코스 2회↑', '영수증 3장↑', '정산 리포트', '오프라인팩', '포토북 30장↑'].every((t) => (pay.unlocks?.text ?? '').includes(t)),
+        ['AI 코스', '2회↑ 무제한', '영수증', '3장↑ 무제한', '정산 리포트', '오프라인팩', '포토북'].every((t) => (pay.unlocks?.text ?? '').includes(t)),
       pay.unlocks ? `h=${pay.unlocks.h} · ${pay.unlocks.text.slice(0, 120)}` : '없음',
     );
     record(

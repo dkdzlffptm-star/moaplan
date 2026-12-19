@@ -199,13 +199,14 @@ function main() {
   });
 
   // CHIP-1 — 환율·날씨 칩 줄은 가로 스크롤인데 힌트가 없었다 → 오른쪽 페이드.
-  check('CHIP-1 칩 줄 오른쪽 페이드 힌트', () => {
+  /* v23.83 ① 계약 갱신 — 가로 스크롤·페이드 대신 칩 줄이 줄바꿈(flex-wrap)으로 넘치는 칩을 둘째 줄로 내린다. */
+  check('CHIP-1 칩 줄은 잘리지 않게 줄바꿈(flex-wrap)으로 넘긴다', () => {
     const src = read('src/components/plan/TravelBar.tsx');
-    ok(src.includes('data-testid="travelbar-row"'), '스크롤 줄 testid 없음');
-    ok(src.includes('data-testid="travelbar-fade"'), '페이드 없음');
-    ok(src.includes('el.scrollWidth - el.clientWidth - el.scrollLeft > 4'), '스크롤 끝 판정 없음');
-    ok(src.includes('ResizeObserver'), '크기 변화 대응 없음');
-    return 'travelbar-row + fade(28px)';
+    ok(src.includes('data-testid="travelbar-row"'), '칩 줄 testid 없음');
+    ok(/className="flex flex-wrap items-center gap-x-1\.5 gap-y-1"/.test(src), '줄바꿈(flex-wrap) 레이아웃이 아님');
+    ok(!src.includes('overflow-x-auto'), '가로 스크롤이 남아 있음');
+    ok(!src.includes('data-testid="travelbar-fade"'), '사문화된 페이드 요소가 남음');
+    return 'travelbar-row + flex-wrap(잘림 0)';
   });
 
   const failed = results.filter((r) => !r.ok).length;

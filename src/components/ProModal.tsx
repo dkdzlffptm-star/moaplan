@@ -302,90 +302,60 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
               </span>
             </p>
           </div>
-          <div className="grid grid-cols-[1.15fr_0.7fr_1.15fr] items-center bg-[#F7F8FA] px-2.5 py-1 text-[12px] font-bold text-ink-soft">
-            <span>{tr('한눈에', 'At a glance')}</span>
-            <span className="text-center">{tr('무료', 'Free')}</span>
-            <span className="text-center text-brand-700">{tr('팀 패스', 'Team Pass')}</span>
-          </div>
-          {[
-            {
-              label: { ko: 'AI 10초 코스', en: 'AI course' },
-              free: { ko: '2회', en: '2' },
-              pass: { ko: '무제한', en: 'Unlimited' },
-            },
-            {
-              label: { ko: '영수증 AI 스캔', en: 'Receipt scan' },
-              free: { ko: '3장', en: '3' },
-              pass: { ko: '무제한', en: 'Unlimited' },
-            },
-            {
-              label: { ko: '가격·기간·인원', en: 'Price · period · people' },
-              free: { ko: '0원', en: '₩0' },
-              /* 금액(3,900원)은 바로 아래 기준 줄 한 곳에만 둔다 — 화면에 같은 금액이 두 번 찍히면
-                 읽는 사람에게는 소음이고 v23.43 ④('3,900원 표기 1회') 계약과도 어긋난다. */
-              pass: { ko: '30일 · 최대 10명', en: '30 days · up to 10' },
-            },
-          ].map((row, idx) => (
-            <div
-              key={row.label.ko}
-              className={`grid grid-cols-[1.15fr_0.7fr_1.15fr] items-center border-t border-[#F2F4F6] px-2.5 py-[2px] text-[12px] ${
-                idx % 2 === 0 ? 'bg-white' : 'bg-[#FBFCFD]'
-              }`}
-              data-testid={`pro-glance-row-${idx + 1}`}
-            >
-              <span className="pr-1 font-semibold leading-snug text-ink-soft">{tr(row.label.ko, row.label.en)}</span>
-              <span className="text-center leading-snug text-ink-soft">{tr(row.free.ko, row.free.en)}</span>
-              <span className="text-center font-semibold leading-snug text-brand-700">{tr(row.pass.ko, row.pass.en)}</span>
-            </div>
-          ))}
+          {/* v23.83 ③ — '한눈에' 3행 표는 아래 '패스에서 열려요' 칸과 같은 사실(AI 2회·영수증 3장·30일·10명)을
+              두 번 말하고 카드를 60px 키웠다. 표를 걷어내고, 무료 한도 → 팀 패스 대비는 아래 칸 한 곳이 맡는다. */}
           {/*
             * v23.70 ④ — 경계 카드의 '패스에서 열려요'를 **기능 단위 대비**로 정리한다(GPT 1순위:
             * "무료 한도·잠금 범위를 더 구체적인 기능/숫자 대비로"). 한 문단 나열 대신 왼쪽에 라벨,
             * 오른쪽에 기능별 2열 항목 — 각 항목이 '무료 한도 → 팀 패스에서 열리는 것'을 그 자리에서 말한다.
             * 기존 문구 조각(AI 10초 코스 2회 이후 등)과 카드 높이 예산(v2344 ≤260 · v2364 CTA 위)은 그대로.
             */}
-          <div className="border-t border-[#F2F4F6] bg-[#FBFCFD] px-2.5 py-1" data-testid="pro-pass-unlocks">
-            <div className="flex items-start gap-1.5">
-              <p className="flex shrink-0 flex-col text-[12px] font-extrabold leading-4 text-brand-700">
-                <span>{tr('패스에서', 'Pass')}</span>
-                <span>{tr('열려요', 'unlocks')}</span>
-              </p>
-              <ul className="grid min-w-0 flex-1 grid-cols-2 gap-x-1.5 gap-y-0.5 text-[12px] font-semibold leading-4 text-ink-soft">
-                <li className="break-keep">{tr('AI 코스 2회↑ 무제한', 'AI course 2+ → unlimited')}</li>
-                <li className="break-keep">{tr('영수증 3장↑ 무제한', 'Receipts 3+ → unlimited')}</li>
-                {/*
-                 * v23.72 ① — '무료: 미리보기' 점선 밑줄 텍스트는 일반 안내처럼 보여 탭 유도가 약했다(Gemini).
-                 * 기능 이름 옆에 **알약형 '미리보기 ↗' 버튼**을 붙여 '눌러서 견본을 볼 수 있다'를 분명히 한다.
-                 * 문장(무료는 미리보기까지)은 버튼 aria-label 이 그대로 말하고, 카드 높이 예산(≤260·CTA 위)은
-                 * 한 줄에 나란히(flex-wrap) 들어가 오히려 줄었다.
-                 */}
-                <li className="flex flex-wrap items-center gap-x-1 break-keep">
-                  <span>{tr('정산 리포트', 'Settlement report')}</span>
-                  <button
-                    type="button"
-                    onClick={() => setSampleOpen('report')}
-                    className="inline-flex min-h-[22px] shrink-0 items-center gap-0.5 rounded-full bg-white px-1.5 py-[1px] text-[12px] font-bold leading-4 text-brand-700 ring-1 ring-[#B9D2FF] active:bg-brand-50 dark:bg-white/10 dark:text-brand-200 dark:ring-white/20"
-                    data-testid="pro-sample-report"
-                    aria-label={tr('정산 리포트 CSV·PDF·복사 무료 미리보기 (예시 데이터 견본) 열기', 'Open a free preview of the settlement report with sample data')}
-                  >
-                    {tr('미리보기', 'Preview')} <span aria-hidden="true">↗</span>
-                  </button>
-                </li>
-                <li className="flex flex-wrap items-center gap-x-1 break-keep">
-                  <span>{tr('오프라인팩', 'Offline pack')}</span>
-                  <button
-                    type="button"
-                    onClick={() => setSampleOpen('offline')}
-                    className="inline-flex min-h-[22px] shrink-0 items-center gap-0.5 rounded-full bg-white px-1.5 py-[1px] text-[12px] font-bold leading-4 text-brand-700 ring-1 ring-[#B9D2FF] active:bg-brand-50 dark:bg-white/10 dark:text-brand-200 dark:ring-white/20"
-                    data-testid="pro-sample-offline"
-                    aria-label={tr('오프라인 팩 저장·열람 무료 미리보기 (예시 데이터 견본) 열기', 'Open a free preview of the offline pack with sample data')}
-                  >
-                    {tr('미리보기', 'Preview')} <span aria-hidden="true">↗</span>
-                  </button>
-                </li>
-                <li className="break-keep">{tr('포토북 30장↑ 무제한', 'Photo book 30+ → unlimited')}</li>
-              </ul>
-            </div>
+          {/*
+           * v23.83 ③ — '패스에서 열려요'를 **정렬된 2열 표**로 정돈한다(Gemini 실측: 기능 5개와 '미리보기 ↗'
+           * 알약 2개가 한 상자에서 제각각 줄바꿈돼 어수선했다). 이제 제목 한 줄 + 2열 칸(높이·여백 동일)으로
+           * 맞추고, 정산 리포트·오프라인팩 칸은 이름 왼쪽·미리보기 알약 오른쪽으로 고정한다.
+           * 항목 문구·testid(pro-sample-report/offline)·카드 높이 예산(≤260 · CTA 위)은 그대로다.
+           */}
+          <div className="border-t border-[#F2F4F6] bg-[#FBFCFD] px-2.5 py-0.5" data-testid="pro-pass-unlocks">
+            <p className="text-[12px] font-extrabold leading-4 text-brand-700">{tr('패스에서 열려요', 'Unlocked with a pass')}</p>
+            <ul className="mt-1 grid grid-cols-2 gap-x-1 gap-y-1 text-[12px]">
+              <li className="flex h-7 items-center justify-between gap-1 rounded-md bg-white px-1.5 ring-1 ring-[#EAF0F7]">
+                <span className="truncate font-semibold text-ink-soft">{tr('AI 코스', 'AI course')}</span>
+                <span className="shrink-0 font-extrabold text-brand-700">{tr('2회↑ 무제한', '2+ unlimited')}</span>
+              </li>
+              <li className="flex h-7 items-center justify-between gap-1 rounded-md bg-white px-1.5 ring-1 ring-[#EAF0F7]">
+                <span className="truncate font-semibold text-ink-soft">{tr('영수증', 'Receipts')}</span>
+                <span className="shrink-0 font-extrabold text-brand-700">{tr('3장↑ 무제한', '3+ unlimited')}</span>
+              </li>
+              <li className="flex h-7 items-center justify-between gap-1 rounded-md bg-white px-1.5 ring-1 ring-[#EAF0F7]">
+                <span className="truncate font-semibold text-ink-soft">{tr('정산 리포트', 'Report')}</span>
+                <button
+                  type="button"
+                  onClick={() => setSampleOpen('report')}
+                  className="inline-flex h-[26px] shrink-0 items-center gap-0.5 rounded-full bg-[#F1F7FF] px-2 text-[12px] font-bold leading-none text-brand-700 ring-1 ring-[#B9D2FF] active:bg-brand-50 dark:bg-white/10 dark:text-brand-200 dark:ring-white/20"
+                  data-testid="pro-sample-report"
+                  aria-label={tr('정산 리포트 CSV·PDF·복사 무료 미리보기 (예시 데이터 견본) 열기', 'Open a free preview of the settlement report with sample data')}
+                >
+                  {tr('미리보기', 'Preview')} <span aria-hidden="true">↗</span>
+                </button>
+              </li>
+              <li className="flex h-7 items-center justify-between gap-1 rounded-md bg-white px-1.5 ring-1 ring-[#EAF0F7]">
+                <span className="truncate font-semibold text-ink-soft">{tr('오프라인팩', 'Offline')}</span>
+                <button
+                  type="button"
+                  onClick={() => setSampleOpen('offline')}
+                  className="inline-flex h-[26px] shrink-0 items-center gap-0.5 rounded-full bg-[#F1F7FF] px-2 text-[12px] font-bold leading-none text-brand-700 ring-1 ring-[#B9D2FF] active:bg-brand-50 dark:bg-white/10 dark:text-brand-200 dark:ring-white/20"
+                  data-testid="pro-sample-offline"
+                  aria-label={tr('오프라인 팩 저장·열람 무료 미리보기 (예시 데이터 견본) 열기', 'Open a free preview of the offline pack with sample data')}
+                >
+                  {tr('미리보기', 'Preview')} <span aria-hidden="true">↗</span>
+                </button>
+              </li>
+              <li className="col-span-2 flex h-7 items-center justify-between gap-1 rounded-md bg-white px-1.5 ring-1 ring-[#EAF0F7]">
+                <span className="truncate font-semibold text-ink-soft">{tr('포토북 사진 담기', 'Photo book')}</span>
+                <span className="shrink-0 font-extrabold text-brand-700">{tr('30장↑ 무제한', '30+ unlimited')}</span>
+              </li>
+            </ul>
           </div>
         </div>
       )}

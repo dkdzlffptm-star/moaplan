@@ -2282,14 +2282,16 @@ export function PlanScreen({
         {liveHintOpen && !compactTop && (
           <div
             role="note"
-            className="mt-1 flex items-center gap-1.5 rounded-xl bg-brand-50 px-2.5 py-1.5 text-[12px] font-semibold leading-snug text-brand-700"
+            /* v23.83 ④ — 빈 일정 상단 밀도: 두 문장(공유한다 + 서로 보인다)이 같은 뜻을 되풀이하고 줄도 두 줄이었다.
+               한 문장·한 줄로 줄이고 여백도 낮춰(px-2.5 py-1) 첫 행동('+ 첫 장소 추가')이 더 위로 오게 한다. */
+            className="mt-1 flex items-center gap-1.5 rounded-xl bg-brand-50 px-2.5 py-1 text-[12px] font-semibold leading-snug text-brand-700"
             data-testid="live-hint"
           >
             <span aria-hidden className="shrink-0 text-[12px]">📍</span>
             <span className="min-w-0 flex-1 break-keep">
               {tr(
-                "'위치 공유'를 누르면 일행과 실시간 위치를 공유해요 — 서로 어디쯤인지 함께 볼 수 있어요.",
-                "'Share loc.' shares your location with your group in real time.",
+                "'위치 공유'를 켜면 일행과 실시간 위치가 함께 보여요.",
+                "'Share loc.' shows where everyone is, in real time.",
               )}
             </span>
             <button

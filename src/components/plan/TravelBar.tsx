@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Calculator, Clock, CloudSun, RefreshCw, Settings2 } from 'lucide-react';
 import { Sheet } from '../ui/Sheet';
 import { QuickFxSheet } from './QuickFxSheet';
@@ -60,33 +60,10 @@ export function TravelBar({
   const cityLabel = destinationCityLabel(plan.destination, plan.destination_meta);
   const fx = usePlanRate(plan);
   const [open, setOpen] = useState(false);
-  /** 칩 줄 오른쪽에 아직 볼 칩이 있는가 — 있을 때만 가장자리 흐림을 그린다(v23.28). */
-  const chipRowRef = useRef<HTMLDivElement | null>(null);
-  const [chipFade, setChipFade] = useState(false);
-  const updateChipFade = () => {
-    const el = chipRowRef.current;
-    if (!el) return;
-    setChipFade(el.scrollWidth - el.clientWidth - el.scrollLeft > 4);
-  };
-  useEffect(() => {
-    const el = chipRowRef.current;
-    if (!el) return;
-    updateChipFade();
-    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(updateChipFade) : null;
-    observer?.observe(el);
-    /** 칩 내용은 날씨·예보가 늦게 도착하며 늘어난다 — 줄 자체 크기는 그대로라 ResizeObserver 가 놓친다.
-     *  자식이 바뀌면 다시 재서 페이드 힌트가 사라지지 않게 한다(v23.29). */
-    const mutations =
-      typeof MutationObserver !== 'undefined' ? new MutationObserver(() => updateChipFade()) : null;
-    mutations?.observe(el, { childList: true, subtree: true, characterData: true });
-    window.addEventListener('resize', updateChipFade);
-    return () => {
-      observer?.disconnect();
-      mutations?.disconnect();
-      window.removeEventListener('resize', updateChipFade);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  /**
+   * v23.83 ① — 칩 줄이 가로 스크롤에서 **줄바꿈**으로 바뀌어(v23.28 의 페이드·스크롤 판정) 더 볼 칩을 가리던
+   * 가장자리 흐림과 ResizeObserver/MutationObserver 배선을 함께 걷어냈다. 넘치는 칩은 둘째 줄로 내려간다.
+   */
   /** 1초 환율 계산기 — 환율 칩을 눌러 열린다(설정은 옆 톱니바퀴로 그대로). */
   const [fxOpen, setFxOpen] = useState(false);
   const [currency, setCurrency] = useState(plan.currency || 'JPY');
@@ -219,10 +196,13 @@ export function TravelBar({
           v23.28: 오른쪽이 잘린 것처럼 보이지 않게, 더 볼 칩이 있을 때만 가장자리에 흐림(fade)을 준다. */}
       <div className="mx-4 mb-1.5 rounded-2xl bg-white px-2 py-1 shadow-card" data-testid="travelbar">
         <div className="relative">
+        {/*
+         * v23.83 ① — 칩 줄을 가로 스크롤에서 **줄바꿈**으로 바꾼다(외부 평가 실측: 오른쪽 '참고' 배지가 컨테이너 밖에서
+         * 잘려 보였다). 12px 로 키운 환율 캡슐이 390px 한 줄을 넘기면서 스크롤 끝 칩이 중간에서 잘렸는데, 넘치는 칩을
+         * 둘째 줄로 내리면 390·360px 모두 잘림이 0 이 된다. 칩 순서·문구·testid·페이드 요소는 그대로다.
+         */}
         <div
-          ref={chipRowRef}
-          onScroll={updateChipFade}
-          className="no-scrollbar flex items-center gap-1.5 overflow-x-auto"
+          className="flex flex-wrap items-center gap-x-1.5 gap-y-1"
           data-testid="travelbar-row"
         >
           {showLocalTime && (
@@ -270,8 +250,6 @@ export function TravelBar({
               </>
             )}
           </button>
-
-          <span className="h-5 w-px shrink-0 bg-[#EEF1F5]" />
 
           {/* 환율 칩 — 본문을 누르면 1초 계산기, 톱니바퀴를 누르면 기존 환율 설정. */}
           <span className="flex shrink-0 items-center rounded-full bg-[#F7F8FA] pl-1.5" data-testid="travelbar-fx">
@@ -341,24 +319,24 @@ export function TravelBar({
             <span
               className="shrink-0 whitespace-nowrap rounded-full bg-[#F7F8FA] px-2 py-1 text-[12px] font-semibold text-ink-faint"
               data-testid="travelbar-weather-note"
+              /* v23.83 ① 보정 — 범위 밖 안내는 title 만 두면 모바일에서 볼 수 없다(교차검증 [상]).
+                 화면에는 짧게 '· 예보 밖' 만 남기고, 긴 설명은 aria-label·title 로 함께 둔다. */
+              aria-label={
+                selectedDate && hasForecastRange
+                  ? tr('선택한 날짜가 16일 예보 범위 밖이에요', 'That date is beyond the 16-day forecast')
+                  : undefined
+              }
+              title={
+                selectedDate && hasForecastRange
+                  ? tr('선택한 날짜가 16일 예보 범위 밖이에요', 'That date is beyond the 16-day forecast')
+                  : undefined
+              }
             >
               {startIn > 0 ? tr(`출발 D-${startIn}`, `D-${startIn} to go`) : tr('현지 현재 날씨', 'Local weather now')}
-              {selectedDate && hasForecastRange
-                ? ` · ${tr('16일 예보 밖', 'beyond 16-day forecast')}`
-                : hasForecastRange
-                  ? ` · ${tr('Day 탭에 날짜별 예보', 'daily forecast in Day tabs')}`
-                  : ''}
+              {selectedDate && hasForecastRange ? tr(' · 예보 밖', ' · past forecast') : ''}
             </span>
           ) : null}
         </div>
-        {chipFade && (
-          <span
-            aria-hidden="true"
-            /* 잘라 보이지 않게 폭을 줄이고(from-white 구간을 짧게) 끝 칩과의 사이에 여백을 둔다(v23.29). */
-            className="pointer-events-none absolute inset-y-0 right-0 w-4 rounded-r-2xl bg-gradient-to-l from-white to-transparent"
-            data-testid="travelbar-fade"
-          />
-        )}
         </div>
       </div>
 

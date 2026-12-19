@@ -43,8 +43,8 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.82', BUILD_TAG);
-  ok(pkg.version === '0.8.82', pkg.version);
+  ok(BUILD_TAG === 'v23.83', BUILD_TAG);
+  ok(pkg.version === '0.8.83', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -59,12 +59,13 @@ check('② ProModal — 무료/유료 경계(계속 무료 4가지 + 패스에�
     ok(glance.includes(word), `계속 무료 항목 '${word}' 가 없다`);
   }
   ok(/data-testid="pro-pass-unlocks"/.test(glance), "'패스에서 열려요' 줄이 없다");
+  /* v23.83 ③ 계약 갱신 — 2열 칸은 [이름][값] 으로 나뉜다. */
   for (const word of [
-    'AI 코스 2회↑',
-    '영수증 3장↑',
+    'AI 코스',
+    '영수증',
     '정산 리포트',
-    '오프라인 팩',
-    '포토북 30장↑',
+    '오프라인팩',
+    '포토북',
   ]) {
     ok(glance.includes(word), `잠기는 경계 '${word}' 가 없다`);
   }
@@ -74,9 +75,10 @@ check('② ProModal — 무료/유료 경계(계속 무료 4가지 + 패스에�
   ok(headerAt > 0 && unlockAt > headerAt, '두 경계 줄의 순서가 뒤집혔다');
   ok(!/<details[\s\S]*pro-pass-unlocks/.test(glance.slice(0, unlockAt)), "경계 줄이 접힘 안에 들어갔다");
   /* 기존 계약 유지 — 3행 한눈 비교(v23.56) · 금액 1회(v23.43) · 접힌 5행 상세(v23.47 ②) */
-  ok(/pro-glance-row-\$\{idx \+ 1\}/.test(glance), '한눈 3행 구조가 사라졌다');
-  ok(/AI 10초 코스/.test(glance) && /2회/.test(glance) && /3장/.test(glance) && /0원/.test(glance), '한눈 3행의 값이 사라졌다');
-  ok(/30일 · 최대 10명/.test(glance), '기간·인원 줄이 사라졌다');
+  /* v23.83 ③ 계약 갱신 — 3행 표 → '패스에서 열려요' 2열 칸(AI 2회·영수증 3장·무제한). */
+  ok(/data-testid="pro-pass-unlocks"/.test(glance), '2열 칸이 사라졌다');
+  ok(/AI 코스/.test(glance) && /2회/.test(glance) && /3장/.test(glance) && /무제한/.test(glance), '무료 한도 → 팀 패스 값이 사라졌다');
+  ok(/일정 1건 · 30일/.test(pro) && /일행 10명까지/.test(pro), '기간·인원 표기가 사라졌다');
   ok((glance.match(/3,900원/g) ?? []).length === 1, '경계 카드에서 금액이 두 번 찍힌다');
   ok(/지금은 전부 무료 · 정식 출시 후 팀 패스 3,900원/.test(glance), '기준 줄이 사라졌다');
   const toggleAt = pro.indexOf('data-testid="pro-compare-toggle"');
