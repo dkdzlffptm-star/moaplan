@@ -1782,6 +1782,36 @@ export function PlaceSheet({
               onChange={(e) => setMemo(e.target.value)}
             />
             {/*
+             * v23.78 ④ — 해외 장소 메모의 경량 입력 보조(Claude: 저비용 완화). 스키마 변경 없이
+             * 메모 문자열에 영업시간·평점 칸을 원탭으로 넣어 주는 템플릿 칩 두 개만 둔다 —
+             * 사용자가 숫자만 고치면 된다. 이미 그 낱말이 메모에 있으면 다시 넣지 않는다.
+             */}
+            {overseasSearch && (
+              <div className="mt-1 flex flex-wrap items-center gap-1" data-testid="place-memo-overseas-templates">
+                <span className="text-[10.5px] font-semibold text-ink-soft">{tr('빠른 입력', 'Quick add')}</span>
+                {[
+                  { id: 'hours', snippet: tr('영업시간 00:00–00:00', 'Open 00:00–00:00'), key: tr('영업시간', 'Open') },
+                  { id: 'rating', snippet: tr('평점 0.0', 'Rating 0.0'), key: tr('평점', 'Rating') },
+                ].map((tpl) => (
+                  <button
+                    key={tpl.id}
+                    type="button"
+                    onClick={() =>
+                      setMemo((prev) => {
+                        if (prev.includes(tpl.key)) return prev;
+                        const cur = prev.trim();
+                        return (cur ? `${cur} · ${tpl.snippet}` : tpl.snippet).slice(0, 160);
+                      })
+                    }
+                    className="min-h-[28px] rounded-full bg-brand-50 px-2 text-[10.5px] font-bold text-brand-700 active:bg-brand-100"
+                    data-testid={`place-memo-tpl-${tpl.id}`}
+                  >
+                    + {tpl.snippet}
+                  </button>
+                ))}
+              </div>
+            )}
+            {/*
              * v23.72 ④ — 해외 장소는 영업시간·평점이 지도에서 오지 않는다(Claude: "그 한 줄을 장소 추가 시점의
              * 입력 안내로 바꿔 사용자가 직접 정보를 채우게"). 검색을 마치고 **이 장소를 입력하는 이 자리**에서
              * 메모와 현지어 주소를 어떻게 쓸지 알려 준다 — 새 필드·외부 호출 없이 안내만 보탠다.

@@ -413,15 +413,27 @@ export function GuestSaveSheet({
                * v23.76 ① — 1단계(백업 저장)를 먼저·브랜드 채움으로 올리고 2단계(로그인)는 그 아래로 내린다.
                * 시트의 단계 순서와 버튼 순서를 같게 해 '로그인부터' 누르는 흐름을 줄인다(자동 이관 약속 없음).
                */}
+              {/*
+               * v23.78 ② — 1단계(백업)가 끝나면 2단계(Google)가 주된 파란 채움 버튼이 되고,
+               * 백업 버튼은 흰 테두리 보조 버튼으로 물러난다(다음 행동이 한눈에 보이게).
+               * 백업 전에는 지금처럼 1단계가 브랜드 채움이다.
+               */}
               <button
                 type="button"
                 disabled={backupBusy}
                 onClick={() => void runBackup()}
-                className="btn-primary disabled:opacity-70"
+                className={
+                  backupConfirmed
+                    ? 'flex w-full items-center justify-center gap-1.5 rounded-xl bg-white py-2.5 text-[13px] font-bold text-ink-soft ring-1 ring-[#E5E8EB] active:bg-[#F7F8FA] disabled:opacity-60'
+                    : 'btn-primary disabled:opacity-70'
+                }
                 data-testid="guest-sheet-backup"
+                data-emphasis={backupConfirmed ? 'secondary' : 'primary'}
               >
                 <span
-                  className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-white/25 text-[10px] font-black text-white"
+                  className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[10px] font-black ${
+                    backupConfirmed ? 'bg-brand-50 text-brand ring-1 ring-brand-200' : 'bg-white/25 text-white'
+                  }`}
                   aria-hidden="true"
                 >
                   1
@@ -452,13 +464,18 @@ export function GuestSaveSheet({
                 type="button"
                 disabled={linking}
                 onClick={() => void linkGoogle()}
-                className={`flex w-full items-center justify-center gap-1.5 rounded-xl bg-white py-2.5 text-[13px] font-bold ring-1 ring-[#E5E8EB] active:bg-[#F7F8FA] disabled:opacity-60 ${
-                  backupConfirmed ? 'text-brand-700 outline outline-2 outline-brand' : 'text-ink-soft'
-                }`}
+                className={
+                  backupConfirmed
+                    ? 'btn-primary disabled:opacity-60'
+                    : 'flex w-full items-center justify-center gap-1.5 rounded-xl bg-white py-2.5 text-[13px] font-bold text-ink-soft ring-1 ring-[#E5E8EB] active:bg-[#F7F8FA] disabled:opacity-60'
+                }
                 data-testid="guest-sheet-link-google"
+                data-emphasis={backupConfirmed ? 'primary' : 'outline'}
               >
                 <span
-                  className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-brand-50 text-[10px] font-black text-brand ring-1 ring-brand-200"
+                  className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[10px] font-black ${
+                    backupConfirmed ? 'bg-white/25 text-white' : 'bg-brand-50 text-brand ring-1 ring-brand-200'
+                  }`}
                   aria-hidden="true"
                 >
                   2

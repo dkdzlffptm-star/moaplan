@@ -203,11 +203,12 @@ try {
       empty.quick ? `top=${five.map((b) => b.top).join('/')} · w=${five.map((b) => b.w).join('/')} · h=${five.map((b) => b.h).join('/')} · fs=${five.map((b) => b.fs).join('/')} · memo ${empty.memo?.color} · invite ${empty.invite?.color} · quick h=${empty.quick.h} · scrollW=${empty.scrollW}` : '없음',
     );
     record(
-      `③ ${w}px — 빈 일정 마이크로 안내 가독성 — Day 탭 안내 11.5px ink-soft · 흐름 11px · 게스트/위치 안내 11.5px · 탭 아래 바로`,
-      Boolean(empty.guide) && /날짜 탭을 누르면/.test(empty.guide?.text ?? '') && (empty.guide?.fs ?? 0) === 11.5 && empty.guide?.color === 'rgb(78, 89, 104)' && (empty.guide?.h ?? 99) <= 36 && (empty.guide?.top ?? 0) >= (empty.tabBottom ?? 0) - 1 && (empty.guide?.right ?? 999) <= w &&
-        (empty.flow?.fs ?? 0) >= 11 && (empty.note?.fs ?? 0) >= 11.5 && (empty.hint === null || (empty.hint?.fs ?? 0) >= 11.5) && empty.scrollW <= w &&
+      `③ ${w}px — v23.78 빈 일정 밀도 정리: Day 탭 안내 줄 0 · 흐름 11.5px ink-soft 캡션(배경 0) · 게스트 안내 한 줄(≤ 20) · 위치 안내 11.5px · 첫 CTA 48px 불변`,
+      empty.guide === null &&
+        (empty.flow?.fs ?? 0) >= 11 && empty.flow?.color === 'rgb(78, 89, 104)' && empty.flow?.bg === 'rgba(0, 0, 0, 0)' && (empty.flow?.h ?? 99) <= 26 &&
+        (empty.note?.fs ?? 0) >= 11.5 && (empty.note?.h ?? 99) <= 20 && (empty.hint === null || ((empty.hint?.fs ?? 0) >= 11.5 && empty.hint?.bg === 'rgba(0, 0, 0, 0)')) && empty.scrollW <= w &&
         Boolean(empty.add) && empty.add.bg === 'rgb(49, 134, 255)' && empty.add.h >= 48,
-      `guide fs=${empty.guide?.fs} ${empty.guide?.color} h=${empty.guide?.h} · flow fs=${empty.flow?.fs} · note fs=${empty.note?.fs} · hint fs=${empty.hint?.fs ?? '없음'} · add h=${empty.add?.h}`,
+      `guide=${empty.guide ? '있음' : '없음'} · flow fs=${empty.flow?.fs} ${empty.flow?.color} h=${empty.flow?.h} bg=${empty.flow?.bg} · note fs=${empty.note?.fs} h=${empty.note?.h} · hint fs=${empty.hint?.fs ?? '없음'} · add h=${empty.add?.h}`,
     );
     if (w === 390) await shotKeep(p, '02-empty-chips');
   }

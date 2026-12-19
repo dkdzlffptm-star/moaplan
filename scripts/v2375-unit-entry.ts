@@ -42,8 +42,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.77', BUILD_TAG);
-  ok(pkg.version === '0.8.77', pkg.version);
+  ok(BUILD_TAG === 'v23.78', BUILD_TAG);
+  ok(pkg.version === '0.8.78', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -108,16 +108,16 @@ check('④ 마이크로 텍스트 11.5~12px — 지도 한계 줄 ink-soft · �
   ok(/text-\[11\.5px\] leading-snug text-ink-soft"\s*data-testid="map-badge-detail"/.test(rm), '배지 근거가 11.5px 가 아니다');
   ok(/text-\[11\.5px\] leading-snug text-ink-soft"\s*data-testid="map-note-detail"/.test(rm), "'자세히' 본문이 11.5px 가 아니다");
   const ps = code('src/components/plan/PlanScreen.tsx');
-  const guideAt = ps.indexOf('data-testid="day-tab-empty-guide"');
-  ok(guideAt > 0 && /text-\[11\.5px\] font-semibold leading-snug text-ink-soft/.test(ps.slice(guideAt - 400, guideAt + 200)), 'Day 탭 안내가 11.5px ink-soft 가 아니다');
+  /* v23.78 ① — 빈 일정 Day 탭 안내 줄 제거(빈 카드 설명으로 흡수). */
+  ok(!ps.includes('day-tab-empty-guide'), 'Day 탭 안내 줄이 아직 있다(v23.78 제거)');
   const tl = code('src/components/plan/TimelineTab.tsx');
-  ok(/text-\[11\.5px\] font-bold text-ink-mute" data-testid="empty-flow"/.test(tl), '흐름 안내가 11.5px 가 아니다');
+  /* v23.78 ① — 흐름 캡션은 테두리·배경을 걷어낸 한 줄(11.5px ink-soft) · 빈 화면 안내도 11.5px 유지. */
+  ok(/text-\[11\.5px\] font-semibold leading-snug text-ink-soft" data-testid="empty-flow"/.test(tl), '흐름 안내가 11.5px ink-soft 캡션이 아니다');
   ok(/text-\[11\.5px\] font-semibold leading-snug text-brand-700"\s*data-testid="live-hint-empty"/.test(tl), '빈 화면 위치 공유 안내가 11.5px 가 아니다');
   ok(/text-\[11\.5px\] font-semibold leading-4 text-brand-700"\s*data-testid="empty-guest-note"/.test(tl), '게스트 안내가 11.5px 가 아니다');
-  /* 남은 10.5px 안내 문구가 지도·Day 탭에 없는지(배지 칩 9px 등 장식 제외) */
+  /* 남은 10.5px 안내 문구가 지도에 없는지(배지 칩 9px 등 장식 제외) */
   ok(!/text-\[10\.5px\][^"`]*data-testid="map-(route-fallback-notice|meta-toggle|transit-limit)/.test(rm), '지도 안내 문구에 10.5px 가 남았다');
-  ok(!/text-\[10\.5px\][^"`]*data-testid="day-tab-empty-guide"/.test(ps), 'Day 탭 안내에 10.5px 가 남았다');
-  return '한계 줄·메타·기본 줄·근거 11.5px(한계 줄 ink-soft) · Day 안내 11.5px ink-soft · 흐름 11.5px · 빈 화면 안내 11.5px';
+  return '한계 줄·메타·기본 줄·근거 11.5px(한계 줄 ink-soft) · 흐름 11.5px ink-soft 캡션 · 빈 화면 안내 11.5px';
 });
 
 /* ⑤ */
@@ -167,7 +167,7 @@ check('⑥ 홈 카드 협업 인지 — 열린 투표·초대한 일행 배지(�
   ok(/data-testid="plan-card-poll-zero"/.test(hs) && /data-testid="plan-card-people-zero"/.test(hs), '카드 0 상태 힌트(plan-card-*-zero)가 없다');
   /* v23.77 ④ — 0 상태 힌트 대비를 ink-faint → ink-mute 로 올렸다(접근성). */
   ok(/text-ink-(faint|mute)/.test(hs) && /tr\('투표 0', 'Vote 0'\)/.test(hs) && /tr\('일행 0', 'Crew 0'\)/.test(hs), '0 상태 흐린 문구가 없다');
-  ok(/heroOpenPolls > 0 \? 'text-brand-700' : 'text-ink-mute'/.test(hs) && /heroGuests > 0 \? 'text-ink-soft' : 'text-ink-mute'/.test(hs), '히어로 0 상태 흐림 처리가 아니다');
+  ok(/heroOpenPolls > 0 \? 'text-brand-700' : 'text-ink-soft'/.test(hs) && /heroGuests > 0 \? 'text-ink-soft' : 'text-ink-soft'/.test(hs), '히어로 0 상태 흐림 처리가 아니다');
   ok(/data-testid="home-stash-link"/.test(hs) && /navigate\('\/stash'\)/.test(hs.slice(hs.indexOf('home-stash-link') - 400, hs.indexOf('home-stash-link') + 200)), '홈 공동보관함 링크가 없다');
   ok(/공동보관함/.test(hs.slice(hs.indexOf('home-stash-link') - 500, hs.indexOf('home-stash-link') + 400)), '공동보관함 라벨이 없다');
   ok(!/자동으로 옮|자동 이관/.test(hs), '홈이 자동 이관을 약속한다(보류 항목)');

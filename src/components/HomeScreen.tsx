@@ -149,7 +149,8 @@ function PlanCard({
               위쪽 D-day 줄의 남는 자리에 가볍게 오른쪽 정렬해 둔다(있을 때의 배지는 지금처럼 메타 줄에 강조).
             */}
             {(openPolls === 0 || guests === 0) && (
-              <span className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-x-1.5 gap-y-0.5 text-[11.5px] font-medium text-ink-mute">
+              /* v23.78 ③ — 0 상태 힌트 대비를 ink-mute(#8B95A1, 약 3:1)에서 ink-soft(#4E5968, 약 7:1)로 올려 WCAG AA(4.5:1)에 가깝게. 11.5px 유지. */
+              <span className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-x-1.5 gap-y-0.5 text-[11.5px] font-medium text-ink-soft">
                 {openPolls === 0 && (
                   <span
                     className="inline-flex shrink-0 items-center gap-0.5"
@@ -1038,14 +1039,14 @@ export function HomeScreen({
               <span className="truncate">{t('home.itemCount', { count: counts[hero.id] ?? 0 })}</span>
               {/* v23.76 ④ — 히어로도 0일 때 흐린 보조 상태('투표 0'·'일행 0')로 협업 기능을 상시 인지(히어로 좁은 줄·'항목 N개' 잘림 방지). */}
               <span
-                className={`inline-flex shrink-0 items-center gap-0.5 ${heroOpenPolls > 0 ? 'text-brand-700' : 'text-ink-mute'}`}
+                className={`inline-flex shrink-0 items-center gap-0.5 ${heroOpenPolls > 0 ? 'text-brand-700' : 'text-ink-soft'}`}
                 data-testid="hero-poll-badge"
                 data-state={heroOpenPolls > 0 ? 'active' : 'zero'}
               >
                 <Vote size={11} /> {heroOpenPolls > 0 ? tr(`투표 ${heroOpenPolls}`, `Vote ${heroOpenPolls}`) : tr('투표 0', 'Vote 0')}
               </span>
               <span
-                className={`inline-flex shrink-0 items-center gap-0.5 ${heroGuests > 0 ? 'text-ink-soft' : 'text-ink-mute'}`}
+                className={`inline-flex shrink-0 items-center gap-0.5 ${heroGuests > 0 ? 'text-ink-soft' : 'text-ink-soft'}`}
                 data-testid="hero-people-badge"
                 data-state={heroGuests > 0 ? 'active' : 'zero'}
               >

@@ -1,6 +1,6 @@
 /**
  * v23.77 화면 검증 (데모, 390×844·360×800)
- *   ① 홈 0 상태 흐린 힌트 대비 상향 — '투표 0'·'일행 0' 이 ink-mute(rgb(139,149,161)) · 11.5px · 넘침 0
+ *   ① 홈 0 상태 흐린 힌트 대비 상향 — '투표 0'·'일행 0' 이 ink-soft(rgb(78,89,104)) v23.78 · 11.5px · 넘침 0
  *   ② 지도 상단 바 한 줄 통합 — 제공자 탭 + 크게 보기/지도 조작 같은 줄(bar h ≤ 44, 지도 바로 아래 · 지도 248px)
  *      · 간격 8px · 히트 띠 ±7px · 390/360 넘침 0
  *   ③ 지도 메타 접힘 토글 '지도 안내 · 출처(OSM)' → 펼침 '안내 접기' → 다시 접힘 · '자세히' 유지 · map-note h ≤ 120
@@ -90,7 +90,7 @@ try {
   p.on('pageerror', (e) => errors.push(String(e?.message ?? e).slice(0, 180)));
   await enterGuest(p);
 
-  /* ① 홈 — 0 상태 흐린 힌트 대비(ink-mute) 390/360 */
+  /* ① 홈 — 0 상태 흐린 힌트 대비(ink-soft) 390/360 */
   for (const [w, h] of [[390, 844], [360, 800]]) {
     await p.setViewportSize({ width: w, height: h });
     await p.goto(`${BASE}/#/`, { waitUntil: 'networkidle' }).catch(() => undefined);
@@ -116,8 +116,8 @@ try {
     });
     const jeju = home.jeju;
     record(
-      `① ${w}px — 홈 0 상태 힌트 대비 상향: '투표 0' ink-mute(rgb(139,149,161)) · 11.5px · 카드 한 줄 유지 · 넘침 0`,
-      Boolean(jeju && jeju.pollZero) && jeju.pollZero?.text === '투표 0' && jeju.pollZero?.fs === 11.5 && /139, 149, 161/.test(jeju.pollZero?.color ?? '') && (jeju?.h ?? 999) <= (w === 390 ? 132 : 150) &&
+      `① ${w}px — 홈 0 상태 힌트 대비 상향: '투표 0' ink-soft(rgb(78,89,104)) · 11.5px · 카드 한 줄 유지 · 넘침 0`,
+      Boolean(jeju && jeju.pollZero) && jeju.pollZero?.text === '투표 0' && jeju.pollZero?.fs === 11.5 && /78, 89, 104/.test(jeju.pollZero?.color ?? '') && (jeju?.h ?? 999) <= (w === 390 ? 132 : 150) &&
         home.heroPoll?.text === '투표 2' && home.osaka?.pollBadge?.text === '투표 1' && (jeju?.right ?? 999) <= w && (jeju?.pollZero?.right ?? 999) <= w && home.scrollW <= w,
       jeju ? `제주 h=${jeju.h} zero=\"${jeju.pollZero?.text}\" fs=${jeju.pollZero?.fs} ${jeju.pollZero?.color} right=${jeju.pollZero?.right} · hero \"${home.heroPoll?.text}/${home.heroPeople?.text}\" · 오사카 \"${home.osaka?.pollBadge?.text}\" · scrollW=${home.scrollW}` : '제주 카드 없음',
     );
@@ -152,8 +152,8 @@ try {
   const newCard = await p.evaluate(() => ({ cards: [...document.querySelectorAll('[data-testid="plan-card"]')].map((el) => ({ title: el.querySelector('h3')?.innerText ?? '', h: Math.round(el.getBoundingClientRect().height), zero: [...el.querySelectorAll('[data-testid$="-zero"]')].map((z) => { const r = z.getBoundingClientRect(); const cs = getComputedStyle(z); return { text: (z.innerText ?? '').trim(), top: Math.round(r.top), right: Math.round(r.right), color: cs.color }; }) })), scrollW: document.documentElement.scrollWidth }));
   const fresh = newCard.cards.find((c) => c.zero.length === 2);
   record(
-    "①b 390px — 새 일정(0/0) 카드: '투표 0' + '일행 0' 같은 줄 · ink-mute · 넘침 0",
-    Boolean(fresh) && fresh.zero.length === 2 && Math.abs(fresh.zero[0].top - fresh.zero[1].top) <= 1 && (fresh.h ?? 999) <= 132 && fresh.zero.every((z) => /139, 149, 161/.test(z.color) && z.right <= 360) && newCard.scrollW <= 390,
+    "①b 390px — 새 일정(0/0) 카드: '투표 0' + '일행 0' 같은 줄 · ink-soft · 넘침 0",
+    Boolean(fresh) && fresh.zero.length === 2 && Math.abs(fresh.zero[0].top - fresh.zero[1].top) <= 1 && (fresh.h ?? 999) <= 132 && fresh.zero.every((z) => /78, 89, 104/.test(z.color) && z.right <= 360) && newCard.scrollW <= 390,
     fresh ? `\"${fresh.title}\" h=${fresh.h} zero=[${fresh.zero.map((z) => `${z.text}@${z.top} ${z.color}`).join(', ')}]` : `0/0 카드 없음(${newCard.cards.map((c) => c.title + ':' + c.zero.length).join(' / ')})`,
   );
 

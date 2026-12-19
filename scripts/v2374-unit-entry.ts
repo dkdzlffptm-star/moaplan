@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.77', BUILD_TAG);
-  ok(pkg.version === '0.8.77', pkg.version);
+  ok(BUILD_TAG === 'v23.78', BUILD_TAG);
+  ok(pkg.version === '0.8.78', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -77,21 +77,14 @@ check('③ 게스트 저장 시트 안내 일원화 — Google 위 한 줄이 �
   return 'Google 위 한 줄 = 이관 없음 + 카카오 새 계정 + 백업 복원 · 하단 상자 0';
 });
 
-/* ④ */
-check('④ 빈 일정 Day 탭 마이크로 안내 — 항목 0일 때만 · Day 탭 바로 아래 · 날짜별 타임라인 안내', () => {
+/* ④ — v23.78 ① 계약 갱신: 빈 일정에서 Day 탭 안내 줄을 걷어내고(3자 공통 밀도 정리), 안내는 빈 카드 설명으로 흡수 */
+check('④ 빈 일정 Day 탭 안내 정리(v23.78) — 별도 안내 줄 제거 · 빈 카드 설명에 날짜별 타임라인 흡수', () => {
   const ps = code('src/components/plan/PlanScreen.tsx');
-  const at = ps.indexOf('data-testid="day-tab-empty-guide"');
-  ok(at > 0, 'day-tab-empty-guide 가 없다');
-  const block = ps.slice(at - 500, at + 700);
-  ok(/subTab === 'timeline' && items\.length === 0/.test(block), '빈 일정(항목 0)일 때만 보이는 조건이 아니다');
-  ok(/날짜 탭을 누르면/.test(block) && /(날짜별로|Day별로) 나뉘/.test(block), '날짜별 타임라인 안내 문구가 없다');
-  /* Day 탭 줄(plan-add-day·day-tab) 뒤, main 앞 */
-  const stripAt = ps.indexOf('data-testid="plan-tab-all"');
-  const mainAt = ps.indexOf('<main className="flex-1 px-4');
-  ok(stripAt > 0 && mainAt > at && at > stripAt, '안내가 Day 탭 줄과 main 사이에 있지 않다');
-  ok(/text-\[11\.5px\] font-semibold leading-snug text-ink-soft/.test(block), '마이크로 안내 타이포가 아니다(v23.75 11.5px ink-soft)');
-  ok(!/onClick/.test(block), '안내에 새 버튼이 붙었다');
-  return 'items.length === 0 && timeline 에서만 · Day 탭 줄 바로 아래 11.5px 한 줄';
+  const i18n = code('src/lib/i18n.ts');
+  ok(!ps.includes('data-testid="day-tab-empty-guide"'), 'day-tab-empty-guide 가 아직 있다');
+  ok(!ps.includes('날짜 탭을 누르면'), 'Day 탭 안내 문구가 아직 있다');
+  ok(/'timeline\.emptyBody': \{ ko: '장소를 담으면 날짜별 시간순 타임라인이 만들어져요\.'/.test(i18n), '빈 카드 설명에 날짜별 타임라인 안내가 없다');
+  return '별도 Day 탭 안내 줄 0 · 빈 카드 설명 = 날짜별 시간순 타임라인';
 });
 
 /* ⑤ */

@@ -42,8 +42,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.77', BUILD_TAG);
-  ok(pkg.version === '0.8.77', pkg.version);
+  ok(BUILD_TAG === 'v23.78', BUILD_TAG);
+  ok(pkg.version === '0.8.78', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -175,7 +175,7 @@ check('⑥ 해외 장소 입력 시트 — 메모 칸 아래 현지어·메모 �
   ok(at > 0, '해외 장소 입력 힌트(place-memo-overseas-hint)가 없다');
   const block = sheet.slice(at - 700, at + 900);
   ok(/overseasSearch &&/.test(block), '해외일 때만 보이는 조건이 아니다');
-  ok(/id="place-memo"/.test(sheet.slice(Math.max(0, at - 1400), at)), '메모 입력칸 바로 아래가 아니다');
+  ok(/id="place-memo"/.test(sheet.slice(Math.max(0, at - 2600), at)), '메모 입력칸 바로 아래가 아니다');
   ok(/영업시간·평점/.test(block) && /메모에 적어 두면/.test(block), '메모로 적으라는 안내가 없다');
   ok(/현지어 주소/.test(block) && /기사님께 보여주기/.test(block), '현지어 주소 활용 안내가 없다');
   ok(!/fetch\(|apiKey|key=/.test(block), '유료 API·외부 호출이 붙었다');

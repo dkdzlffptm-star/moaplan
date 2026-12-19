@@ -211,7 +211,7 @@ const MESSAGES: Record<string, { ko: string; en: string }> = {
   'timeline.placesCost': { ko: '{count}곳 · 예상 {cost}', en: '{count} places · est. {cost}' },
   'timeline.dragHint': { ko: '핸들을 잡고 끌어 순서 변경', en: 'Drag the handle to reorder' },
   'timeline.emptyTitle': { ko: '이 날은 아직 일정이 없어요', en: 'Nothing planned for this day yet' },
-  'timeline.emptyBody': { ko: '장소를 추가하면 시간순 타임라인이 만들어져요.', en: 'Add a place and a timeline builds itself in time order.' },
+  'timeline.emptyBody': { ko: '장소를 담으면 날짜별 시간순 타임라인이 만들어져요.', en: 'Add a place and a timeline builds itself by day, in time order.' },
   'timeline.addFirst': { ko: '첫 장소 추가', en: 'Add the first place' },
   'timeline.pickOnMap': { ko: '지도에서 장소 선택', en: 'Pick a place on the map' },
   'timeline.addPlace': { ko: '장소 추가', en: 'Add place' },

@@ -131,7 +131,7 @@ try {
       const strip = document.querySelector('[data-testid="plan-tab-all"]')?.closest('div');
       const tab = document.querySelector('[data-testid="plan-tab-all"]');
       const add = document.querySelector('[data-testid="timeline-add-first"]');
-      if (!el) return { present: false };
+      if (!el) return { present: false, body: (document.querySelector('.empty-art')?.innerText ?? '').replace(/\s+/g, ' ').trim().slice(0, 180), scrollW: document.documentElement.scrollWidth };
       const r = el.getBoundingClientRect();
       const cs = getComputedStyle(el);
       const st = strip?.getBoundingClientRect();
@@ -148,10 +148,9 @@ try {
       };
     });
     record(
-      `③ ${w}px — 빈 일정 Day 탭 바로 아래 마이크로 안내 · 날짜별 타임라인 안내 문구 · 넘침 0`,
-      guide.present === true && /날짜 탭을 누르면/.test(guide.text ?? '') && /(날짜별로|Day별로)/.test(guide.text ?? '') && (guide.top ?? 0) >= (guide.stripBottom ?? guide.tabBottom ?? 0) - 1 && (guide.top ?? 9999) - (guide.stripBottom ?? guide.tabBottom ?? 0) <= 16 && (guide.addTop ?? 0) > (guide.bottom ?? 9999) && guide.right <= w && /* v23.75 ④ — 마이크로 안내 10.5px → 11.5px ink-soft(가독성). */
-      (guide.fs ?? 0) >= 11.5 && (guide.fs ?? 99) <= 12 && (guide.lines ?? 9) <= 2 && guide.scrollW <= w,
-      guide.present ? `"${guide.text}" h=${guide.h} lines=${guide.lines} fs=${guide.fs} · 탭 줄 아래끝 ${guide.stripBottom ?? guide.tabBottom} → 안내 ${guide.top}~${guide.bottom} → 첫 버튼 ${guide.addTop}` : '안내 없음',
+      `③ ${w}px — v23.78 빈 일정 Day 탭 안내 줄 제거(3자 공통 밀도 정리) · 빈 카드 설명에 날짜별 타임라인 흡수 · 넘침 0`,
+      guide.present === false && /날짜별 시간순 타임라인/.test(guide.body ?? '') && (guide.scrollW ?? 999) <= w,
+      guide.present ? `안내 줄 남음 "${guide.text}"` : `안내 줄 0 · 카드 설명 "${guide.body}"`,
     );
     if (w === 390) await shotKeep(p, '01-empty-day-guide');
   }

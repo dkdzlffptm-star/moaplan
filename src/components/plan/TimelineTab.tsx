@@ -834,22 +834,22 @@ export function TimelineTab({
           <p className="text-[14px] font-bold text-ink">{t('timeline.emptyTitle')}</p>
           <p className="mt-1 text-[12px] leading-relaxed text-ink-mute">{t('timeline.emptyBody')}</p>
           {/*
-           * v23.62 ④ — 빈 일정 화면에 **세 단계 흐름**을 한 줄로 (Claude: "빈 화면에서 이 앱이
-           * 무엇을 하는 앱인지 순서가 안 보인다"). 버튼을 누르기 전에 '이 화면이 어디로 이어지는지'를
-           * 10.5px 칩 세 개로만 말한다 — 높이 약 20px, 첫 버튼 위치는 그대로다.
+           * v23.78 ① — 빈 일정 화면 정보 밀도 정리(3자 공통): 흐름 안내를 흰 테두리 알약 3개에서
+           * 색·테두리 없는 한 줄 캡션으로 낮춰 첫 CTA('+ 첫 장소 추가')로 시선을 모은다. testid·문구·첫 버튼 위 계약은 그대로.
            */}
-          <p className="mt-1.5 flex flex-wrap items-center justify-center gap-1 text-[11.5px] font-bold text-ink-mute" data-testid="empty-flow">
-            <span className="rounded-full bg-white px-1.5 py-0.5 ring-1 ring-[#E7EBF0]">{tr('장소 추가', 'Add a place')}</span>
+          <p className="mt-1.5 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 text-[11.5px] font-semibold leading-snug text-ink-soft" data-testid="empty-flow">
+            <span>{tr('장소 추가', 'Add a place')}</span>
             <span aria-hidden="true">→</span>
-            <span className="rounded-full bg-white px-1.5 py-0.5 ring-1 ring-[#E7EBF0]">{tr('지도 핀', 'Pin on map')}</span>
+            <span>{tr('지도 핀', 'Pin on map')}</span>
             <span aria-hidden="true">→</span>
-            <span className="rounded-full bg-white px-1.5 py-0.5 ring-1 ring-[#E7EBF0]">{tr('N빵 정산', 'Split the bill')}</span>
+            <span>{tr('N빵 정산', 'Split the bill')}</span>
           </p>
           {/* v23.55 ① → v23.56 ② — 라벨이 '위치 공유'(4자)가 되어 뜻이 바로 읽힌다. 빈 화면 한 줄도 같은 낱말을 쓴다.
-              v23.57 ② — 헤더 말풍선이 떠 있는 동안에는 같은 안내를 두 번 말하지 않는다(말풍선을 닫으면 다시 보인다). */}
+              v23.57 ② — 헤더 말풍선이 떠 있는 동안에는 같은 안내를 두 번 말하지 않는다(말풍선을 닫으면 다시 보인다).
+              v23.78 ① — 브랜드 알약 배경을 걷어 보조 캡션 한 줄로(첫 CTA와 경쟁하지 않게). */}
           {!hintOpen && (
             <p
-              className="mt-1.5 rounded-full bg-brand-50 px-2.5 py-1 text-[11.5px] font-semibold leading-snug text-brand-700"
+              className="mt-1 text-[11.5px] font-semibold leading-snug text-brand-700"
               data-testid="live-hint-empty"
             >
               {tr("'위치 공유'를 켜면 일행과 실시간 위치를 함께 볼 수 있어요", "'Share loc.' shows where everyone is, in real time")}
@@ -884,7 +884,8 @@ export function TimelineTab({
                 data-testid="empty-guest-note"
               >
                 <Info size={11} className="shrink-0" />
-                {tr('로그인 없이 바로 시작해요 — 지금 만든 일정은 이 기기에 저장돼요', 'Start right away without signing in — plans stay on this device')}
+                {/* v23.78 ① — 390px 에서 두 줄로 넘어가던 문장을 한 줄로 줄인다(문구 의미 유지). */}
+                {tr('로그인 없이 바로 시작 — 이 기기에 저장돼요', 'Start without signing in — saved on this device')}
               </p>
             )}
             {onFillAi && (

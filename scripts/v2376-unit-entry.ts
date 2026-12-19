@@ -40,8 +40,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.77', BUILD_TAG);
-  ok(pkg.version === '0.8.77', pkg.version);
+  ok(BUILD_TAG === 'v23.78', BUILD_TAG);
+  ok(pkg.version === '0.8.78', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -68,7 +68,7 @@ check('② 게스트 시트 단계 대비 — 단계 칩(활성=색) · 지금 �
   const googleAt = g.indexOf('data-testid="guest-sheet-link-google"');
   ok(backupAt > 0 && noteAt > backupAt && googleAt > noteAt && googleAt - noteAt < 1400, '버튼 순서가 1 백업 → 2 로그인이 아니다');
   const backupBtn = g.slice(g.lastIndexOf('<button', backupAt), g.indexOf('</button>', backupAt));
-  ok(/className="btn-primary disabled:opacity-70"/.test(backupBtn) && />\s*1\s*</.test(backupBtn), '백업 버튼이 1단계 브랜드 버튼이 아니다');
+  ok(/backupConfirmed\s*\n?\s*\?\s*'flex w-full items-center justify-center gap-1\.5 rounded-xl bg-white[^']*'\s*\n?\s*:\s*'btn-primary disabled:opacity-70'/.test(backupBtn) && />\s*1\s*</.test(backupBtn), '백업 버튼이 1단계 브랜드 버튼(완료 시 보조) 이 아니다');
   const googleBtn = g.slice(g.lastIndexOf('<button', googleAt), g.indexOf('</button>', googleAt));
   ok(/bg-white/.test(googleBtn) && /ring-1 ring-\[#E5E8EB\]/.test(googleBtn) && />\s*2\s*</.test(googleBtn), 'Google 버튼이 2단계 보조 버튼이 아니다');
   ok(!/guest-sheet-kakao/.test(g), '하단 카카오 상자가 남았다');
@@ -86,11 +86,11 @@ check('③ 남은 11px → 11.5px 통일 — 지도 자세히 · 장소 누락 �
   const missAt = rm.indexOf('장소를 눌러 지도 위치를 지정하면');
   ok(missAt > 0 && /text-\[11\.5px\] leading-snug text-ink-mute/.test(rm.slice(missAt - 200, missAt)), '장소 누락 안내가 11.5px 가 아니다');
   const tl = code('src/components/plan/TimelineTab.tsx');
-  ok(/text-\[11\.5px\] font-bold text-ink-mute" data-testid="empty-flow"/.test(tl), 'empty-flow 가 11.5px 가 아니다');
+  ok(/text-\[11\.5px\] font-semibold leading-snug text-ink-soft" data-testid="empty-flow"/.test(tl), 'empty-flow 가 11.5px ink-soft 캡션이 아니다(v23.78)');
   ok(/장소 추가/.test(tl) && /지도 핀/.test(tl) && /N빵 정산/.test(tl), '흐름 세 단계 문구가 사라졌다');
   const hs = code('src/components/HomeScreen.tsx');
-  /* v23.77 ④ — 0 상태 힌트 대비를 ink-faint → ink-mute 로 올렸다(접근성). */
-  ok(/gap-y-0\.5 text-\[11\.5px\] font-medium text-ink-mute/.test(hs), '홈 0 상태 힌트가 11.5px ink-mute 가 아니다');
+  /* v23.78 ③ — 0 상태 힌트 대비를 ink-mute → ink-soft 로 한 단계 더 올렸다. */
+  ok(/gap-y-0\.5 text-\[11\.5px\] font-medium text-ink-soft/.test(hs), '홈 0 상태 힌트가 11.5px ink-soft 가 아니다');
   /* 지도 메타 안내·빈 일정 흐름에 11px 이하가 남지 않았는지 */
   ok(!/text-\[11px\][^"`]*data-testid="map-note-more"/.test(rm), "'자세히'에 11px 이 남았다");
   ok(!/text-\[11px\][^"`]*data-testid="empty-flow"/.test(tl), 'empty-flow 에 11px 이 남았다');
@@ -115,8 +115,8 @@ check("④ 홈 협업 상시 인지 — 카드 0 상태는 상단 줄 흐린 힌
   const metaBlock = hs.slice(metaAt - 500, metaAt + 500);
   ok(!/plan-card-poll-zero/.test(metaBlock), '0 상태 힌트가 메타 줄에 섞였다(390px 밀림)');
   /* 히어로: 0 이어도 자리 유지(가운데 줄), 흐린 색 */
-  ok(/heroOpenPolls > 0 \? 'text-brand-700' : 'text-ink-mute'/.test(hs), '히어로 투표 0 흐림이 없다');
-  ok(/heroGuests > 0 \? 'text-ink-soft' : 'text-ink-mute'/.test(hs), '히어로 일행 0 흐림이 없다');
+  ok(/heroOpenPolls > 0 \? 'text-brand-700' : 'text-ink-soft'/.test(hs), '히어로 투표 0 흐림이 없다');
+  ok(/heroGuests > 0 \? 'text-ink-soft' : 'text-ink-soft'/.test(hs), '히어로 일행 0 흐림이 없다');
   ok(/heroOpenPolls > 0 \? tr\(`투표 \$\{heroOpenPolls\}`, `Vote \$\{heroOpenPolls\}`\) : tr\('투표 0', 'Vote 0'\)/.test(hs), '히어로 0 문구가 투표 0 이 아니다');
   ok(/data-state=\{heroOpenPolls > 0 \? 'active' : 'zero'\}/.test(hs) && /data-state=\{heroGuests > 0 \? 'active' : 'zero'\}/.test(hs), '히어로 0 상태 표시가 없다');
   return "카드: 상단 줄 ml-auto 흐린 힌트('투표 0'·'일행 0') + 메타 줄 활성 배지 유지 · 히어로: 0 도 흐린 상태";

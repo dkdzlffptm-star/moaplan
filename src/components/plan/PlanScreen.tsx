@@ -2422,20 +2422,10 @@ export function PlanScreen({
       </div>
       )}
       {/*
-       * v23.74 ③ — 장소가 하나도 없는 일정에서 Day 탭 바로 아래, 날짜 탭이 무엇을 하는지 한 줄로
-       * 알려 준다(Gemini: "빈 일정 Day 탭 마이크로 안내"). 새 버튼은 두지 않고 안내만 보탠다.
+       * v23.78 ① — 빈 일정에서 Day 탭 안내 줄(day-tab-empty-guide)을 걷어냈다(3자 공통: 탭 안내·카드 설명·
+       * 보조 칩이 세 겹으로 겹쳐 첫 CTA가 묻혔다). 정보는 빈 카드 설명(timeline.emptyBody: '… 날짜별 시간순
+       * 타임라인이 만들어져요.')으로 한 줄에 흡수했다 — 별도 안내 요소 없음.
        */}
-      {subTab === 'timeline' && items.length === 0 && (
-        <p
-          className="px-4 pb-0.5 text-[11.5px] font-semibold leading-snug text-ink-soft"
-          data-testid="day-tab-empty-guide"
-        >
-          {tr(
-            '날짜 탭을 누르면 그날 타임라인만 열려요 — 장소를 담으면 날짜별로 나뉘어요',
-            'Tap a day tab for just that day — places you add are grouped by day',
-          )}
-        </p>
-      )}
 
       <main className="flex-1 px-4 pb-[calc(env(safe-area-inset-bottom,0px)+92px)] pt-1.5">
         {/*
