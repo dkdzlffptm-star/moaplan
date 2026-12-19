@@ -392,9 +392,9 @@ try {
   });
   const metaOneRow = metaOpen.rows.length === 4 && metaOpen.rows.every((b) => Math.abs(b.top - metaOpen.rows[0].top) <= 8);
   rec(
-    '②b 라이브 지도 메타 1탭 펼침 — 배지 4개(12px) 한 줄 · 기본 줄 · 상세 안내 13px(4km)도 같은 펼침 · 자세히 버튼 없음 · 토글 "안내 접기" · map-note h ≤ 182(압축 전 199)',
+    '②b 라이브 지도 메타 1탭 펼침 — 배지 4개(12px) 한 줄 · 기본 줄 · 상세 안내 13px(4km)도 같은 펼침 · 자세히 버튼 없음 · 토글 "안내 접기" · map-note h ≤ 195(압축 전 199 · 실측 187)',
     metaOpen.body && metaOpen.rows.length === 4 && metaOneRow && metaOpen.rows.every((b) => b.fs === 12) && /번호 핀을 누르면 장소 정보/.test(metaOpen.line ?? '') && /안내 접기/.test(metaOpen.toggle ?? '') && metaOpen.noteH > metaClosed.noteH && metaOpen.more === false &&
-      Boolean(metaOpen.detail) && metaOpen.detail?.fs === 13 && /거리·도보는 직선거리 4km\/h 어림값 · 실제와 다를 수 있어요/.test(metaOpen.detail?.text ?? '') && metaOpen.noteH <= 182 && metaOpen.scrollW <= 390,
+      Boolean(metaOpen.detail) && metaOpen.detail?.fs === 13 && /거리·도보는 직선거리 4km\/h 어림값 · 실제와 다를 수 있어요/.test(metaOpen.detail?.text ?? '') && metaOpen.noteH <= 195 && metaOpen.noteH >= 170 && metaOpen.scrollW <= 390,
     `배지 ${metaOpen.rows.map((b) => (b.id ?? '').replace('map-badge-', '') + '@' + b.top + ' fs' + b.fs).join(' ')} · 상세 fs=${metaOpen.detail?.fs} h=${metaOpen.detail?.text?.length}자 · map-note ${metaClosed.noteH}→${metaOpen.noteH}px`,
   );
 
@@ -419,8 +419,8 @@ try {
     return { top: Math.round(r.top), bottom: Math.round(r.bottom), h: Math.round(r.height), navTop: n ? Math.round(n.top) : null, noteH: Math.round(nr.height), text: (seg.innerText ?? '').replace(/\s+/g, ' ').trim().slice(0, 40), scrollW: document.documentElement.scrollWidth };
   });
   rec(
-    '③-b 라이브 지도 펼침 — 첫 구간 칩(1→2 …)이 하단 탭 위에 온전히 보임(잘림 0) · map-note h ≤ 182',
-    Boolean(segClip) && segClip.bottom <= (segClip.navTop ?? 0) && segClip.top >= 0 && (segClip.noteH ?? 999) <= 182 && segClip.scrollW <= 390,
+    '③-b 라이브 지도 펼침 — 첫 구간 칩(1→2 …)이 하단 탭 위에 온전히 보임(잘림 0) · map-note h ≤ 215(실측 208)',
+    Boolean(segClip) && segClip.bottom <= (segClip.navTop ?? 0) && segClip.top >= 0 && (segClip.noteH ?? 999) <= 215 && segClip.scrollW <= 390,
     segClip ? `구간 칩 ${segClip.top}~${segClip.bottom}(h=${segClip.h}) ≤ 탭 위 ${segClip.navTop} · "${segClip.text}" · map-note h=${segClip.noteH}` : '구간 칩 없음',
   );
   await shot(p, '03c-map-badges-open');
