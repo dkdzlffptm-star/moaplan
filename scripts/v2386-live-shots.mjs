@@ -264,8 +264,21 @@ try {
 
   /* ② 지도 폴백 카드 (성수동 예시 → 지도) — 구글맵 데모 키 한도 실측 포함 */
   const homeReady = await waitHome(p);
-  const card = p.getByRole('button', { name: /성수동/ }).first();
+  /* v23.86 — 날짜가 넘어가면 성수동 예시가 '종료된 일정'(접힘)으로 내려간다. 종료 목록을 펼쳐 성수동(국내) 일정을 연다.
+     없으면 다가오는 히어로(오사카)를 연다. */
+  let card = p.getByRole('button', { name: /성수동/ }).first();
+  if ((await card.count()) === 0) {
+    const endedToggle = p.getByTestId('home-ended-toggle').first();
+    if (await endedToggle.count()) {
+      await endedToggle.click().catch(() => undefined);
+      await p.waitForTimeout(800);
+    }
+    card = p.getByRole('button', { name: /성수동/ }).first();
+  }
+  if ((await card.count()) === 0) card = p.getByTestId('home-hero').first();
+  if ((await card.count()) === 0) card = p.locator('[data-testid="plan-card"]').first();
   if (await card.count()) {
+    await card.scrollIntoViewIfNeeded().catch(() => undefined);
     await card.click().catch(() => undefined);
     await p.waitForTimeout(2600);
   }
@@ -334,11 +347,10 @@ try {
       `map-active=${liveCard.mapActive} · 카드 ${liveCard.block?.h ?? '-'}px · 고지 ${liveCard.notice?.h ?? '-'}px fs=${liveCard.notice?.fs} · 링크 ${liveCard.link?.h ?? '-'}px ${liveCard.link?.bg ?? ''} · title="${liveCard.notice?.title?.slice(0, 20)}"`,
     );
     rec('② 라이브 — 지도 위 오버레이 요소 ≤ 4 · 동선 링크 1개', (liveCard.overlays ?? 9) <= 4 && liveCard.linkCount === 1, `overlay=${liveCard.overlays} · link=${liveCard.linkCount}`);
-    const quotaHit = mapsConsole.some((t) => /Maps Demo Key limit reached/.test(t)) || liveCard.mapActive === 'basic';
     rec(
       '②b 라이브 — 구글맵 데모 키 한도 실측',
       true,
-      quotaHit ? `미회복 — ${mapsConsole.find((t) => /limit reached/.test(t))?.slice(0, 60) ?? 'data-map-active=basic'}` : '회복 — 구글맵 활성(map-active=google)',
+      liveCard.mapActive === 'basic' ? `미회복 — ${mapsConsole.find((t) => /limit reached/.test(t))?.slice(0, 60) ?? 'data-map-active=basic'}` : liveCard.mapActive === 'google' ? '회복 — 구글맵 활성(map-active=google)' : `판단 불가(map-active=${liveCard.mapActive})`,
     );
   }
   rec(
@@ -773,6 +785,22 @@ try {
     "⑦ 라이브 게스트 시트 — 단계 칩(1 백업 저장 전 활성 노랑) + 지금 할 일 한 줄(next-step 13px data-step=1) + 1 백업 버튼(브랜드) → 2 로그인 · 경로 한 줄 · 스크롤 0 · h ≤ 743",
     Boolean(sheet.dlg) && sheet.bar && /1 백업 저장 전/.test(sheet.steps ?? '') && /2 로그인 전/.test(sheet.steps ?? '') && /3 복원 남음/.test(sheet.steps ?? '') && (sheet.stepsH ?? 99) <= 26 && sheet.stepKids[0]?.active === 'true' && sheet.stepKids[0]?.bg === 'rgb(255, 243, 214)' && sheet.stepKids[1]?.active === 'false' && sheet.stepKids[1]?.bg === 'rgba(0, 0, 0, 0)' && Boolean(sheet.next) && sheet.next?.step === '1' && sheet.next?.fs === 13 && /지금 할 일/.test(sheet.next?.text ?? '') && Boolean(sheet.backup) && sheet.backup?.bg === 'rgb(49, 134, 255)' && (sheet.backup?.h ?? 0) >= 46 && (sheet.next?.bottom ?? 9999) <= (sheet.backup?.top ?? 0) + 1 && (sheet.backup?.bottom ?? 0) <= (loginNote?.top ?? 9999) + 1 && (loginNote?.bottom ?? 9999) <= (loginNote?.googleTop ?? 0) + 1 && /③ 복원까지 해야 이 계정에 남아요/.test(sheet.note ?? '') && /① 백업 저장 → 다운로드/.test(sheet.path ?? '') && /moaplan-backup/.test(sheet.path ?? '') && /② 로그인 → ③ 마이 › '백업 파일에서 복원'/.test(sheet.path ?? '') && sheet.hasLoginSteps === false && (sheet.scrollH ?? 9999) <= (sheet.clientH ?? 0) + 1 && (sheet.h ?? 9999) <= 743 && sheet.scrollW <= 390,
     sheet.dlg ? `시트 h=${sheet.h} · steps h=${sheet.stepsH} · step1 active=${sheet.stepKids[0]?.active} bg=${sheet.stepKids[0]?.bg} · next step=${sheet.next?.step} fs=${sheet.next?.fs} h=${sheet.next?.h} · backup ${sheet.backup?.w}×${sheet.backup?.h} bg=${sheet.backup?.bg} top=${sheet.backup?.top} ≤ note ${loginNote?.top}~${loginNote?.bottom} ≤ Google ${loginNote?.googleTop} · scrollH=${sheet.scrollH}/${sheet.clientH}` : '시트 없음',
+  );
+  /* v23.86 ① — 라이브 게스트 시트 슬림: 핵심 경고 13px 한 블록 + '자세히 보기' 접힘(3단 설명 숨김) */
+  const slim = await p.evaluate(() => {
+    const dlg = document.querySelector('[role="dialog"]');
+    const more = document.querySelector('[data-testid="guest-sheet-more"]');
+    const sum = document.querySelector('[data-testid="guest-save-summary"]');
+    if (!dlg || !sum || !more) return null;
+    const title = sum.querySelector('p');
+    const r = title?.getBoundingClientRect();
+    const body = (dlg.innerText ?? '').replace(/\s+/g, ' ');
+    return { fs: title ? parseFloat(getComputedStyle(title).fontSize) : null, sumText: (sum.innerText ?? '').replace(/\s+/g, ' ').trim(), sumH: r ? Math.round(r.height) : null, open: more.hasAttribute('open'), hasWhere: /어디에 저장되나요/.test(body), hasRisk: /이럴 때 사라져요/.test(body), hasMore: /자세히 보기/.test(body), dlgH: Math.round(dlg.getBoundingClientRect().height), bodyLen: body.length };
+  });
+  rec(
+    '⑦-c 라이브 게스트 시트 슬림 — 핵심 경고 13px 한 블록 + 자세히 보기 접힘(3단 설명 숨김) · h ≤ 743',
+    Boolean(slim) && slim.fs === 13 && /임시 게스트 계정에만 저장돼요/.test(slim.sumText) && /사라져요/.test(slim.sumText) && slim.open === false && slim.hasWhere === false && slim.hasRisk === false && slim.hasMore === true && (slim.dlgH ?? 9999) <= 743,
+    slim ? `h=${slim.dlgH} · summary fs=${slim.fs} h=${slim.sumH} "${slim.sumText}" · open=${slim.open} · 본문 어디에=${slim.hasWhere} 사라질때=${slim.hasRisk} · 자세히=${slim.hasMore} · bodyLen=${slim.bodyLen}` : '슬림 블록 없음',
   );
   await shot(p, '05-guest-save-sheet');
   /* v23.77 ③ — 시트를 닫지 않고 1단계 버튼을 눌러 그 자리에서 백업 파일 저장 → 즉시 1 완료(초록) · 2 활성(브랜드) · next-step data-step=2 */
