@@ -2,7 +2,7 @@
  * v23.60 화면 검증 (데모, 390×844 · 360×800)
  *   ① 페이월 CTA — `베타 · 실결제 없음` 칩이 고지와 **한 줄**에 있고 고정 CTA 위에서 잘리지 않는다(390·360)
  *      · 고지 문장은 '결제 없이 … 갱신·해지 없음' · 옵션 힌트 가림 0 · 가로 넘침 0
- *   ② 페이월 — 5행 상세를 펼쳐도 5행이 전부 고정 CTA 위에 보인다(v23.57 ④ 계약, CTA 높이 변동 대응) ·
+ *   ② 페이월 — 경계 격자 5칸이 끝까지 스크롤해 고정 CTA 위에 보인다(v23.84 ④)(v23.57 ④ 계약, CTA 높이 변동 대응) ·
  *      3,900원 화면 1회 · 경계 카드 4+5 · 장면 예시 줄 유지(v23.58 ①·v23.59 ①)
  *   ③ 지도 — 해외 일정에서 구글맵이 안 뜨면 자동 안내 배지가 **상태 + 이유** 두 줄을 말한다
  *      (구글 스크립트 차단으로 폴백을 결정적으로 만든다) · 잘림 0 · 조작 버튼과 겹침 0 · 폭 가드
@@ -143,7 +143,9 @@ try {
     await p.getByTestId('pro-compare-summary').click().catch(() => undefined);
     await p.waitForTimeout(1300);
     const five = await p.evaluate(() => {
-      const rows = Array.from(document.querySelectorAll('[data-testid="pro-compare-toggle"] .grid')).slice(1);
+      const dlg0 = document.querySelector('[role="dialog"]');
+      if (dlg0) dlg0.scrollTop = dlg0.scrollHeight;
+      const rows = Array.from(document.querySelectorAll('[data-testid="pro-pass-unlocks"] li'));
       const dlg = document.querySelector('[role="dialog"]');
       const foot = dlg?.querySelector('.sticky');
       const fb = foot ? foot.getBoundingClientRect() : null;
@@ -155,7 +157,7 @@ try {
       };
     });
     record(
-      `② ${w}px — 5행 상세를 펼쳐도 5행이 전부 고정 CTA 위에 보인다`,
+      `② ${w}px — 경계 격자 5칸이 끝까지 스크롤해 고정 CTA 위에 보인다(v23.84 ④)`,
       five.n === 5 && five.hidden === 0 && five.lastBottom <= (five.footTop ?? 0),
       `행=${five.n} 가림=${five.hidden} 마지막행=${five.lastBottom} CTA상단=${five.footTop}`,
     );

@@ -38,8 +38,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.83', BUILD_TAG);
-  ok(pkg.version === '0.8.83', pkg.version);
+  ok(BUILD_TAG === 'v23.84', BUILD_TAG);
+  ok(pkg.version === '0.8.84', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -76,7 +76,7 @@ check("③ 게스트 시트 — '③ 복원까지 해야 이 계정에 남아요
   ok(/로그인해도 이 일정은 계정으로 넘어가지 않아요/.test(login), '로그인 고지에 이관 없음이 없다');
   ok(/카카오 로그인은 새 계정으로 시작돼요/.test(login), '카카오 새 계정 고지가 없다');
   ok(!/복원해야 이 계정에 남아요/.test(login), '로그인 고지가 복원 문장을 또 반복한다');
-  ok(/① 백업 저장 → 다운로드 › moaplan-backup-날짜\.json/.test(g) && /② 로그인 → ③ 마이 › 고급 › '백업 파일에서 복원'/.test(g), '경로 상자가 ①→②→③ 순서가 아니다');
+  ok(/① 백업 저장 → 다운로드 › moaplan-backup-날짜\.json/.test(g) && /② 로그인 → ③ 마이 › '백업 파일에서 복원'/.test(g), '경로 상자가 ①→②→③ 순서가 아니다(v23.84 ① 새 경로)');
   ok(!/자동으로 옮|자동 이관 시작/.test(g), '자동 이관을 약속한다(보류 항목 위반)');
   return '복원 문장 1곳(초록 카드) · 로그인 고지 = 이관 없음 + 카카오 새 계정 · 경로 유지 · 자동 이관 0';
 });
@@ -91,13 +91,15 @@ check("④ 페이월 — '패스에서 열려요' 2열 칸(높이 동일) · 중
   ok(/패스에서 열려요/.test(block), "'패스에서 열려요' 제목 한 줄이 없다");
   const cells = (block.match(/flex h-7 items-center justify-between/g) ?? []).length;
   ok(cells === 5, `정렬된 칸이 ${cells}개다(5개 기대)`);
-  /* v23.83 ③ 보정(교차검증 [중]) — 미리보기 알약은 26px 로 키워 누르는 높이를 확보했다. */
-  ok((block.match(/inline-flex h-\[26px\]/g) ?? []).length === 2, '미리보기 알약이 26px 가 아니다');
+  /* v23.84 ④ — 미리보기 알약은 격자 밖 '견본 먼저 보기' 한 줄(28px)로 나갔다. */
+  ok(/CSV·PDF/.test(block) && /저장·열람/.test(block), '칸이 패스 값을 말하지 않는다(v23.84 ④)');
+  const previews = pro.slice(pro.indexOf('data-testid="pro-sample-previews"'), pro.indexOf('data-testid="pro-sample-previews"') + 2400);
+  ok((previews.match(/inline-flex h-\[28px\]/g) ?? []).length === 2, '미리보기 알약이 28px 가 아니다(v23.84 ④)');
   for (const word of ['AI 코스', '영수증', '정산 리포트', '오프라인팩', '포토북 사진 담기']) {
     ok(block.includes(word), `칸 이름 '${word}' 가 없다`);
   }
   ok(/2회↑ 무제한/.test(block) && /3장↑ 무제한/.test(block) && /30장↑ 무제한/.test(block), '무료 한도 → 무제한 대비가 없다');
-  ok(/data-testid="pro-sample-report"/.test(block) && /data-testid="pro-sample-offline"/.test(block), '미리보기 알약 2개가 칸 안에 없다');
+  ok(/data-testid="pro-sample-report"/.test(previews) && /data-testid="pro-sample-offline"/.test(previews), '미리보기 알약 2개가 견본 줄에 없다');
   ok(!/pro-glance-row/.test(pro), "중복 '한눈에' 3행 표가 남았다");
   ok(/data-testid="pro-compare-glance"/.test(pro) && /data-testid="pro-free-baseline"/.test(pro) && /data-testid="pro-free-forever"/.test(pro), '경계 카드 구조(기준 줄·계속 무료)가 사라졌다');
   ok(/지금은 전부 무료 · 정식 출시 후 팀 패스 3,900원/.test(pro), '기준 줄 문구가 바뀌었다');

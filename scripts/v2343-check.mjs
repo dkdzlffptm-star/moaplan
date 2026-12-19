@@ -188,6 +188,7 @@ try {
         optionBottom: bottom(option),
         tableRows: wrap ? [...wrap.children].filter((c) => (c.className ?? '').includes('grid-cols-')).length : 0,
         tableBottom: wrap ? bottom(wrap) : null,
+        unlocksBottom: bottom(document.querySelector('[data-testid="pro-pass-unlocks"]')),
         visibleBeta: [...new Set(leaves)],
         betaCount: leaves.length,
         koMoney: (dlg.innerText.match(/3,900원/g) ?? []).length,
@@ -198,7 +199,7 @@ try {
     record('④ 카드 가격이 무료(v23.82 ④ 옵션 부제 제거 · 금액은 위 기준 줄 한 곳)', /무료/.test(pay?.card ?? '') && !/정식 출시 후 유료/.test(pay?.card ?? '') && !/3,900/.test(pay?.card ?? ''), (pay?.card ?? '없음').slice(0, 80));
     record('④ 화면에 3,900원 표기 1회', pay?.koMoney === 1, `${pay?.koMoney}회`);
     record('④ 보이는 베타 문장 3곳 이하', Boolean(pay) && pay.betaCount <= 3, `${pay?.betaCount}곳 · ${JSON.stringify(pay?.visibleBeta ?? [])}`);
-    record('⑤ 비교표 4행과 옵션 카드가 CTA 위에서 잘리지 않는다(펼친 뒤)', Boolean(pay) && pay.tableRows >= 6 && pay.tableBottom <= pay.ctaTop && pay.optionBottom <= pay.ctaTop, `행 ${pay?.tableRows} · 표 ${pay?.tableBottom} · 카드 ${pay?.optionBottom} < CTA ${pay?.ctaTop}`);
+    record('⑤ 경계 격자와 옵션 카드가 CTA 위에서 잘리지 않는다(v23.84 ④ 격자로 통합)', Boolean(pay) && pay.unlocksBottom !== null && pay.unlocksBottom <= pay.ctaTop && pay.optionBottom <= pay.ctaTop, `행 ${pay?.tableRows} · 표 ${pay?.tableBottom} · 카드 ${pay?.optionBottom} < CTA ${pay?.ctaTop}`);
     /* v23.62 계약 갱신 — v23.62 ② 에서 고지(칩+한 줄)를 자동 결제 오해를 없애려고 CTA **아래**로 내렸다.
        뜻은 그대로: 고지는 버튼에 붙어 한 덩어리로 읽히고, 비교표·옵션 카드는 여전히 CTA 위에 다 보인다. */
     record(

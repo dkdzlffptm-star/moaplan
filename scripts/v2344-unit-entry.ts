@@ -104,8 +104,9 @@ check('④ 페이월 — "지금은 전부 무료 · 정식 출시 후 3,900원"
   ok(/지금은 전부 무료 · 정식 출시 후 팀 패스 3,900원/.test(pro), '기준 줄 한국어 문구 불일치');
   ok(/Everything is free now · ₩3,900 for Team Pass after launch/.test(pro), '기준 줄 영문 문구 불일치');
   const baseAt = pro.indexOf('pro-free-baseline');
-  const headAt = pro.indexOf("tr('혜택', 'Benefit')");
-  ok(baseAt > 0 && headAt > baseAt, '기준 줄이 비교표 머리 위에 있지 않다');
+  /* v23.84 ④ — 접힌 비교표가 사라져 기준 줄은 '패스에서 열려요' 격자 위에 있다. */
+  const headAt = pro.indexOf('data-testid="pro-pass-unlocks"');
+  ok(baseAt > 0 && headAt > baseAt, '기준 줄이 패스 비교 격자 위에 있지 않다');
   /* 3,900원은 '출시 후'·'일정 1건' 맥락에서만 — 지금 값처럼 읽히는 자리는 없다 */
   const money = [...pro.matchAll(/[^\n]{0,60}3,900원[^\n]{0,30}/g)].map((m) => m[0].trim());
   ok(money.length <= 3, `3,900원 표기가 ${money.length}곳 — 화면이 시끄럽다`);
@@ -115,18 +116,16 @@ check('④ 페이월 — "지금은 전부 무료 · 정식 출시 후 3,900원"
 });
 
 /* ⑤ */
-check('⑤ 마이 › 고급 — 백업과 복원 사이에 가져오기 위치 한 줄', () => {
+check('⑤ 마이 — 백업·복원 카드가 상단(고급 밖)에 · 복원 버튼 1탭(v23.84 ①)', () => {
   const me = read('src/components/SettingsScreen.tsx');
-  const i = me.indexOf('data-testid="me-backup-hint"');
-  ok(i > 0, 'me-backup-hint 없음');
-  const block = me.slice(Math.max(0, i - 700), i + 900);
-  ok(/백업 파일에서 복원/.test(block), '가져오기 위치(복원)를 말하지 않는다');
-  ok(/다른 기기에서는 아래 '백업 파일에서 복원'으로 불러와요\./.test(block), '한국어 안내 문구 없음');
-  ok(/On another device, use 'Restore from backup file' below\./.test(block), '영문 안내 문구 없음');
-  const exportAt = me.indexOf("label={t('me.backup')}");
-  const restoreAt = me.indexOf("label={t('me.restoreFile')}");
-  ok(i > exportAt && i < restoreAt, '안내가 백업·복원 두 줄 사이가 아니다');
-  return '백업 줄 바로 아래 · 복원 위치 안내';
+  const i = me.indexOf('data-testid="me-backup-card"');
+  ok(i > 0, 'me-backup-card 없음');
+  const block = me.slice(i, i + 3400);
+  ok(/백업 파일에서 복원/.test(block) && /백업 파일 저장/.test(block), '저장·복원 두 버튼을 말하지 않는다');
+  ok(/data-testid="me-backup-export"/.test(block) && /data-testid="me-restore-file"/.test(block), '저장·복원 버튼 testid 없음');
+  const advAt = me.indexOf('data-testid="me-advanced"');
+  ok(advAt > i, '백업·복원 카드가 고급보다 위(상단)에 있지 않다');
+  return '마이 상단 백업·복원 카드 · 복원 1탭 · 고급 밖';
 });
 
 /* ⑥ */

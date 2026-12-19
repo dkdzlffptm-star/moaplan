@@ -40,8 +40,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.83', BUILD_TAG);
-  ok(pkg.version === '0.8.83', pkg.version);
+  ok(BUILD_TAG === 'v23.84', BUILD_TAG);
+  ok(pkg.version === '0.8.84', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -102,7 +102,7 @@ check("③ 지도 아코디언 깊이 단순화 — '자세히' 별도 단계 �
   ok((rm.match(/px-2 py-0\.5 text-\[12px\] font-bold/g) ?? []).length >= 3, '겹침·누락·범위밖 칩이 12px 가 아니다(v23.81 ③)');
   ok(/px-2 py-0\.5 text-\[12px\] font-semibold text-brand-700/.test(rm), '구간 칩이 12px 가 아니다(v23.82 ③)');
   ok(/px-1\.5 py-\[1px\] text-\[12px\] font-bold/.test(rm), "구간 '추정' 표기가 12px 가 아니다(v23.82 ③)");
-  ok(/mt-0\.5 text-\[12px\] leading-snug text-ink-soft" data-testid="map-transit-limit"/.test(rm), '한계 줄 12px 계약이 깨졌다');
+  ok(/mt-0\.5 text-\[13px\] leading-snug text-ink-soft" data-testid="map-transit-limit"/.test(rm), '한계 줄 13px 계약이 깨졌다(v23.84 ③)');
   return "토글 1탭 → 배지 4개(10.5px)·기본 줄·상세 안내(4km·OSM·폴백 이유) · '자세히' 제거 · 칩 11 / 구간 11.5";
 });
 

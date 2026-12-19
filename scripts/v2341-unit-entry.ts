@@ -120,7 +120,8 @@ check('⑤ 홈 카드 초대 버튼은 카드 버튼의 형제(중첩 아님) ·
   const nested = /<button[^>]*>[\s\S]{0,4000}?data-testid="plan-share-quick"/.test(home)
     && home.indexOf('data-testid="plan-share-quick"') < home.indexOf('</button>');
   ok(!nested, '초대 버튼이 카드 버튼 안에 중첩돼 있다');
-  ok(/h-8 w-8/.test(home.split('data-testid="plan-share-quick"')[1]?.slice(0, 400) ?? ''), '32px(h-8 w-8) 아님');
+  /* v23.84 ② — 목록 카드도 히어로와 같은 '일행 초대' 라벨 알약(INVITE_PILL_CLASS · min-h-[32px]). */
+  ok(/INVITE_PILL_CLASS/.test(home.split('data-testid="plan-share-quick"')[1]?.slice(0, 200) ?? '') && /min-h-\[32px\]/.test(home), '32px(min-h-[32px]) 알약 아님');
   ok(/aria-label=\{tr\(`\$\{plan\.title\} 일행 초대`/.test(home) || home.includes('일행 초대'), 'aria-label 없음');
   const app = read('src/App.tsx');
   ok(app.includes('initialShare={sharePlanId === route.id}'), 'App → PlanScreen initialShare 배선 없음');

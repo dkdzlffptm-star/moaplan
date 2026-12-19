@@ -42,8 +42,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.83', BUILD_TAG);
-  ok(pkg.version === '0.8.83', pkg.version);
+  ok(BUILD_TAG === 'v23.84', BUILD_TAG);
+  ok(pkg.version === '0.8.84', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -97,7 +97,8 @@ check('④ 게스트 시트 — 3단계 진행 막대·경로 한 줄로 단순�
   const stepsBlock = g.slice(stepsAt - 200, noteAt + 200);
   ok(/1 백업 저장/.test(stepsBlock) && /2 로그인/.test(stepsBlock) && /3 복원/.test(stepsBlock), '3단계 토큰이 사라졌다');
   const pathBlock = g.slice(pathAt, pathAt + 700);
-  ok(/다운로드/.test(pathBlock) && /moaplan-backup/.test(pathBlock) && /마이/.test(pathBlock) && /고급/.test(pathBlock) && /백업 파일에서 복원/.test(pathBlock), '저장 위치·파일명·진입 경로가 한 줄에 없다');
+  /* v23.84 ① — 복원은 마이 상단 카드로 나가 '마이 › 백업 파일에서 복원' 1탭이다. */
+  ok(/다운로드/.test(pathBlock) && /moaplan-backup/.test(pathBlock) && /마이/.test(pathBlock) && /백업 파일에서 복원/.test(pathBlock), '저장 위치·파일명·진입 경로가 한 줄에 없다');
   const linkAt = g.indexOf('data-testid="guest-sheet-link-google"');
   const backupAt = g.indexOf('data-testid="guest-sheet-backup"');
   ok(pathAt < linkAt && pathAt < backupAt, '경로 안내가 로그인·백업 버튼보다 아래에 있다');

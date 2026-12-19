@@ -194,13 +194,13 @@ try {
       .map((el) => (el.textContent ?? '').trim().replace(/\s+/g, ' '));
     return {
       baseline: { ...box(base), text: base?.textContent?.trim().replace(/\s+/g, ' ') ?? null },
-      summary: box(q('[data-testid="pro-compare-summary"]')),
+      summary: box(q('[data-testid="pro-pass-unlocks"]')),
       head: box(grid),
       cta: box(cta),
       option: box(option),
       note: box(note),
-      tableBottom: wrap ? Math.round(wrap.getBoundingClientRect().bottom) : null,
-      tableRows: wrap ? [...wrap.children].filter((c) => (c.className ?? '').includes('grid-cols-')).length : 0,
+      tableBottom: (() => { const u = q('[data-testid="pro-pass-unlocks"]'); return u ? Math.round(u.getBoundingClientRect().bottom) : null; })(),
+      tableRows: [...dlg.querySelectorAll('[data-testid="pro-pass-unlocks"] li')].length,
       moneyLines: lines,
       koMoney: (dlg.innerText.match(/3,900원/g) ?? []).length,
     };
@@ -223,7 +223,7 @@ try {
     return { top: Math.round(r.top), bottom: Math.round(r.bottom), h: Math.round(r.height) };
   });
   record(
-    '③ 기준 줄이 비교표 토글 위(경계 카드 맨 위)에 있다',
+    '③ 기준 줄이 경계 격자 위(경계 카드 맨 위)에 있다(v23.84 ④)',
     Boolean(pay?.baseline?.text) && (pay?.baseline?.bottom ?? 9999) <= (pay?.summary?.top ?? 0) + 2 && (pay?.summary?.top ?? 0) - (pay?.baseline?.bottom ?? 0) <= (Number(cardBox?.h ?? 0) + Number(exampleBox?.h ?? 0) + 16) && (cardBox?.h ?? 999) <= 260 && (exampleBox?.h ?? 0) <= 70,
     `기준 ${pay?.baseline?.bottom} → 카드 ${cardBox?.h ?? 0}px + 예시 ${exampleBox?.h ?? 0}px → 토글 ${pay?.summary?.top}`,
   );
@@ -236,18 +236,17 @@ try {
     if (!dlg) return null;
     dlg.scrollTop = dlg.scrollHeight;
     const q = (sel) => dlg.querySelector(sel);
-    const grid = [...dlg.querySelectorAll('div')].find((d) => (d.className ?? '').includes('grid-cols-[1.25fr_1fr_1fr]') && /^혜택/.test((d.innerText ?? '').replace(/\s+/g, '')));
-    const wrap = grid?.parentElement;
+    const grid = q('[data-testid="pro-pass-unlocks"]');
     const ctaBar = q('[data-testid="pro-trial-start"]')?.closest('div.sticky');
     const r = (el) => (el ? Math.round(el.getBoundingClientRect().bottom) : null);
     return {
-      tableBottom: r(wrap),
-      tableRows: wrap ? [...wrap.children].filter((c) => (c.className ?? '').includes('grid-cols-')).length : 0,
+      tableBottom: r(grid),
+      tableRows: [...dlg.querySelectorAll('[data-testid="pro-pass-unlocks"] li')].length,
       optionBottom: r(q('[data-testid="pro-option-team"]')),
       ctaTop: ctaBar ? Math.round(ctaBar.getBoundingClientRect().top) : null,
     };
   });
-  record('③ 비교표 5행·옵션 카드가 CTA 위에서 안 잘림(끝까지 스크롤)', Boolean(clip) && clip.tableRows >= 6 && clip.tableBottom <= (clip.ctaTop ?? 0) && (clip.optionBottom ?? 9e9) <= (clip.ctaTop ?? 0), `행 ${clip?.tableRows} · 표 ${clip?.tableBottom} · 카드 ${clip?.optionBottom} ≤ CTA ${clip?.ctaTop}`);
+  record('③ 경계 격자 5칸·옵션 카드가 CTA 위에서 안 잘림(끝까지 스크롤)', Boolean(clip) && clip.tableRows === 5 && clip.tableBottom <= (clip.ctaTop ?? 0) && (clip.optionBottom ?? 9e9) <= (clip.ctaTop ?? 0), `행 ${clip?.tableRows} · 표 ${clip?.tableBottom} · 카드 ${clip?.optionBottom} ≤ CTA ${clip?.ctaTop}`);
   /* v23.62 계약 갱신 — v23.62 ② 에서 고지를 CTA **아래**로 내렸다(자동 결제 오해 제거). */
   record(
     '③ 고지가 CTA 바로 아래에 붙어 있다',
@@ -267,28 +266,24 @@ try {
     await advToggle.click().catch(() => undefined);
     await p.waitForTimeout(600);
   }
+  /* v23.84 ① — 백업·복원은 마이 상단 카드로 나갔다(고급 밖 · 1탭). */
   const adv = await p.evaluate(() => {
-    const hint = document.querySelector('[data-testid="me-backup-hint"]');
-    if (!hint) return null;
-    hint.scrollIntoView({ block: 'center' });
-    const r = hint.getBoundingClientRect();
-    const rows = [...document.querySelectorAll('[data-testid="me-advanced-body"] > button, [data-testid="me-advanced-body"] > div')].map((el) => (el.textContent ?? '').trim().replace(/\s+/g, ' ').slice(0, 40));
+    const card = document.querySelector('[data-testid="me-backup-card"]');
+    if (!card) return null;
+    card.scrollIntoView({ block: 'center' });
+    const r = card.getBoundingClientRect();
+    const rows = [...card.querySelectorAll('button')].map((el) => (el.textContent ?? '').trim().replace(/\s+/g, ' ').slice(0, 40));
     return {
-      text: hint.textContent?.trim().replace(/\s+/g, ' ') ?? null,
+      text: card.textContent?.trim().replace(/\s+/g, ' ') ?? null,
       h: Math.round(r.height),
-      lines: (() => {
-        const range = document.createRange();
-        range.selectNodeContents(hint);
-        return [...new Set([...range.getClientRects()].filter((x) => x.height > 4).map((x) => Math.round(x.top)))].length;
-      })(),
-      overflowX: hint.scrollWidth > hint.clientWidth + 1,
+      overflowX: card.scrollWidth > card.clientWidth + 1,
       order: rows,
       ver: (document.body.innerText.match(/0\.8\.\d+ \(v23\.\d+\)/) ?? [])[0] ?? null,
     };
   });
-  record('④ 백업 안내가 있어요(가져오기 위치)', Boolean(adv?.text) && /백업 파일에서 복원/.test(adv.text ?? ''), adv?.text ?? '없음');
-  record('④ 안내가 한 줄이고 넘치지 않는다', Boolean(adv) && adv.lines === 1 && adv.overflowX === false, `${adv?.lines}줄 · h${adv?.h} · 넘침 ${adv?.overflowX}`);
-  record('④ 안내가 백업 줄과 복원 줄 사이', Boolean(adv) && adv.order.findIndex((t) => /백업 파일 저장/.test(t)) < adv.order.findIndex((t) => /백업 파일에서 복원/.test(t)), (adv?.order ?? []).join(' | '));
+  record('④ 마이 상단 백업·복원 카드가 있어요(복원 1탭)', Boolean(adv?.text) && /백업 파일에서 복원/.test(adv.text ?? ''), adv?.text?.slice(0, 70) ?? '없음');
+  record('④ 카드가 상자 안에 넘치지 않는다', Boolean(adv) && adv.overflowX === false, `h${adv?.h} · 넘침 ${adv?.overflowX}`);
+  record('④ 카드 안에 저장 버튼 다음 복원 버튼', Boolean(adv) && adv.order.findIndex((t) => /백업 파일 저장/.test(t)) < adv.order.findIndex((t) => /백업 파일에서 복원/.test(t)), (adv?.order ?? []).join(' | '));
   await shot(p, 'c05-mypage-advanced');
   /* v23.45 — 버전 리터럴 계약을 'package.json 과 일치'로 바꾼다(회차마다 이 줄만 고치던 것). */
   const pkgVer = JSON.parse(readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version;

@@ -97,9 +97,8 @@ try {
     };
     const hint = q('[data-testid="pro-option-team"] p.text-brand-700');
     const ctaBar = q('[data-testid="pro-trial-start"]')?.closest('div.sticky');
-    const grid = [...dlg.querySelectorAll('div')].find((d) => (d.className ?? '').includes('grid-cols-[1.25fr_1fr_1fr]') && /^혜택/.test((d.innerText ?? '').replace(/\s+/g, '')));
-    const wrap = grid?.parentElement;
-    const rows = wrap ? [...wrap.children].filter((c) => (c.className ?? '').includes('grid-cols-')) : [];
+    /* v23.84 ④ — 접힌 비교표는 2열 경계 격자로 통합. */
+    const rows = [...dlg.querySelectorAll('[data-testid="pro-pass-unlocks"] li')];
     return {
       positioningLines: lines(q('[data-testid="pro-positioning"]')),
       positioningText: (q('[data-testid="pro-positioning"]')?.innerText ?? '').replace(/\n/g, ' '),
@@ -120,7 +119,7 @@ try {
   record('① 소개 문단 2~3줄', (pay?.positioningLines ?? 0) >= 2 && (pay?.positioningLines ?? 0) <= 3, `${pay?.positioningLines}줄`);
   record('① 소개 문단 두 축 유지', /링크 하나로/.test(pay?.positioningText ?? '') && /일행과 함께/.test(pay?.positioningText ?? ''), pay?.positioningText?.slice(0, 60) ?? '없음');
   record('① 무료 한도는 한 문단(2줄)', pay?.basisParas === 1 && pay?.basisLines === 2, `문단 ${pay?.basisParas} · ${pay?.basisLines}줄`);
-  record('① 비교표 5행(머리 포함 6) 유지', pay?.rows === 6, `${pay?.rows}행`);
+  record('① 경계 격자 5칸 유지(v23.84 ④ 비교표 통합)', pay?.rows === 5, `${pay?.rows}칸`);
   record('① 기준 줄 유지(지금은 전부 무료 · 3,900원)', /지금은 전부 무료/.test(pay?.baseline ?? '') && /3,900원/.test(pay?.baseline ?? ''), pay?.baseline ?? '없음');
   record('① 3,900원 표기는 한 곳', pay?.money === 1, `${pay?.money}곳`);
   await shot(p, 'c01-paywall');
@@ -246,7 +245,7 @@ try {
   });
   record('④ 화면 이동 후 마이는 맨 위에서 열린다(스크롤 0)', meScrollY === 0, `scrollY ${meScrollY}`);
   record('④ 데모 안내가 한 줄', me.noteLines === 1 && /데모에서는 계정 연결이 꺼져 있어요/.test(me.noteText ?? ''), `${me.noteLines}줄 · ${me.noteText ?? '없음'}`);
-  record('④ 데모 배너가 200px 이하(흰 상자 제거)', (me.bannerH ?? 9e9) <= 200, `배너 ${me.bannerH}px`);
+  record('④ 데모 배너가 220px 이하(v23.84 ③ 본문 13px 상향 계약)', (me.bannerH ?? 9e9) <= 220, `배너 ${me.bannerH}px`);
   /* v23.47 — 회차마다 고치지 않게 package.json 과 대조한다(v23.44 ①·v23.45 ④ 와 같은 방식). */
   const pkgVersion = JSON.parse(readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version;
   record(`④ 마이 버전 표기 = package.json ${pkgVersion}`, String(me.version).startsWith(`${pkgVersion} (`), String(me.version));

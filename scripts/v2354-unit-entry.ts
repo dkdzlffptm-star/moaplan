@@ -50,7 +50,7 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
   /* v23.56 계약 갱신 — 버전 리터럴 */
   /* v23.58 · v23.59 계약 갱신 — 버전 리터럴 */
-  ok(/^v23\.83$/.test(BUILD_TAG), BUILD_TAG);
+  ok(/^v23\.84$/.test(BUILD_TAG), BUILD_TAG);
   return APP_VERSION_LABEL;
 });
 
@@ -141,7 +141,7 @@ check("⑤ HomeScreen — 로그인 직후 '게스트 일정 가져오기' 카�
 /* ⑥ */
 check("⑥ SettingsScreen — '백업 파일에서 복원' 줄 testId + 포커스 스크롤", () => {
   const ss = code('src/components/SettingsScreen.tsx');
-  ok(/testId="me-restore-file"/.test(ss), '복원 줄 testId 가 없다');
+  ok(/data-testid="me-restore-file"/.test(ss), '복원 줄 testId 가 없다');
   ok(/sessionStorage\.getItem\('moaplan\.me\.focusRestore'\) === '1'/.test(ss), '포커스 신호를 읽지 않는다');
   ok(/querySelector\('\[data-testid="me-restore-file"\]'\)\?\.scrollIntoView\(\{ block: 'center' \}\)/.test(ss), '복원 줄로 스크롤하지 않는다');
   ok(/clearGuestImportHint\(\);/.test(ss), '계정 탈퇴 뒤 게스트 안내 기록을 지우지 않는다');

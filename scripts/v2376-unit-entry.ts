@@ -40,8 +40,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.83', BUILD_TAG);
-  ok(pkg.version === '0.8.83', pkg.version);
+  ok(BUILD_TAG === 'v23.84', BUILD_TAG);
+  ok(pkg.version === '0.8.84', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -81,7 +81,7 @@ check('② 게스트 시트 단계 대비 — 단계 칩(활성=색) · 지금 �
 /* ③ */
 check('③ 남은 11px → 11.5px 통일 — 지도 자세히 · 장소 누락 안내 · empty-flow · 홈 0 힌트', () => {
   const rm = code('src/components/plan/RouteMap.tsx');
-  ok(!/data-testid="map-note-more"/.test(rm) && /text-\[12px\] leading-snug text-ink-soft"\s*data-testid="map-note-detail"/.test(rm), "v23.80 ② '자세히' 별도 버튼은 없고 상세 안내가 12px 로 펼침 본문에 있다");
+  ok(!/data-testid="map-note-more"/.test(rm) && /text-\[13px\] leading-snug text-ink-soft"\s*data-testid="map-note-detail"/.test(rm), "v23.84 ③ '자세히' 별도 버튼은 없고 상세 안내가 13px 로 펼침 본문에 있다");
   const missAt = rm.indexOf('장소를 눌러 지도 위치를 지정하면');
   ok(missAt > 0 && /text-\[12px\] leading-snug text-ink-mute/.test(rm.slice(missAt - 200, missAt)), '장소 누락 안내가 12px 가 아니다');
   const tl = code('src/components/plan/TimelineTab.tsx');
@@ -89,7 +89,7 @@ check('③ 남은 11px → 11.5px 통일 — 지도 자세히 · 장소 누락 �
   ok(/장소 추가/.test(tl) && /지도 핀/.test(tl) && /N빵 정산/.test(tl), '흐름 세 단계 문구가 사라졌다');
   const hs = code('src/components/HomeScreen.tsx');
   /* v23.80 ③ — 0 상태 힌트 대비를 ink-mute → ink-soft 로 한 단계 더 올렸다. */
-  ok(/gap-y-0\.5 text-\[12px\] font-medium text-ink-soft/.test(hs), '홈 0 상태 힌트가 12px ink-soft 가 아니다(v23.81 ③)');
+  ok(/gap-y-0\.5 text-\[12px\]/.test(hs) && /font-medium text-ink-soft/.test(hs), '홈 0 상태 힌트가 12px ink-soft 가 아니다(v23.84 ② 클러스터 규칙)');
   /* 지도 메타 안내·빈 일정 흐름에 11px 이하가 남지 않았는지 */
   ok(!/text-\[11px\][^"`]*data-testid="map-note-detail"/.test(rm), "'자세히' 본문에 11px 이 남았다");
   ok(!/text-\[11px\][^"`]*data-testid="empty-flow"/.test(tl), 'empty-flow 에 11px 이 남았다');
@@ -104,18 +104,18 @@ check("④ 홈 협업 상시 인지 — 카드 0 상태는 상단 줄 흐린 힌
   const zeroAt = hs.indexOf('plan-card-poll-zero');
   ok(zeroAt > 0, 'plan-card-poll-zero 가 없다');
   const top = hs.slice(zeroAt - 1700, zeroAt + 1400);
-  ok(/\(openPolls === 0 \|\| guests === 0\) && \(/.test(top), '0 상태 힌트 조건이 아니다');
+  ok(/openPolls === 0 && \(/.test(top) && /guests === 0 && \(/.test(top), '0 상태 힌트 조건이 아니다(v23.84 ② 항목별 조건)');
   ok(/ml-auto flex min-w-0 flex-wrap items-center justify-end/.test(top), '0 상태 힌트가 상단 줄 오른쪽 정렬이 아니다');
   ok(/data-testid="plan-card-poll-zero"/.test(top) && /data-testid="plan-card-people-zero"/.test(top), '0 상태 힌트 testid 가 없다');
   ok(/tr\('투표 0', 'Vote 0'\)/.test(top) && /tr\('일행 0', 'Crew 0'\)/.test(top), '0 상태 문구가 없다');
   ok(/title=\{tr\('아직 장소 투표가 없어요/.test(top) && /title=\{tr\('아직 초대한 일행이 없어요/.test(top), '0 상태 툴팁 안내가 없다');
-  /* 0 상태 힌트가 메타 줄(항목 수·예시 배지 옆)에 들어가지 않는다 */
-  const metaAt = hs.indexOf('data-testid="plan-card-poll-badge"');
-  const metaBlock = hs.slice(metaAt - 500, metaAt + 500);
-  ok(!/plan-card-poll-zero/.test(metaBlock), '0 상태 힌트가 메타 줄에 섞였다(390px 밀림)');
+  /* v23.84 ② — 활성 배지·0 힌트 모두 상단 줄 클러스터(같은 규칙) — 메타 줄(<h3> 아래)에는 없다 */
+  const listAt = hs.indexOf("data-testid={ended ? 'plan-card-ended' : 'plan-card'}");
+  const listH3 = hs.indexOf('<h3', listAt);
+  ok(hs.indexOf('plan-card-poll-zero') < listH3 && hs.indexOf('plan-card-poll-badge') < listH3 && hs.indexOf('plan-card-poll-badge') > listAt, '협업 상태가 상단 줄 클러스터 밖(메타 줄)에 있다');
   /* 히어로: 0 이어도 자리 유지(가운데 줄), 흐린 색 */
   ok(/heroOpenPolls > 0 \? 'text-brand-700' : 'text-ink-soft'/.test(hs), '히어로 투표 0 흐림이 없다');
-  ok(/heroGuests > 0 \? 'text-ink-soft' : 'text-ink-soft'/.test(hs), '히어로 일행 0 흐림이 없다');
+  ok(/heroGuests > 0 \? 'text-brand-700' : 'text-ink-soft'/.test(hs), '히어로 일행 0 흐림이 없다(v23.84 ② 활성=brand-700)');
   ok(/heroOpenPolls > 0 \? tr\(`투표 \$\{heroOpenPolls\}`, `Vote \$\{heroOpenPolls\}`\) : tr\('투표 0', 'Vote 0'\)/.test(hs), '히어로 0 문구가 투표 0 이 아니다');
   ok(/data-state=\{heroOpenPolls > 0 \? 'active' : 'zero'\}/.test(hs) && /data-state=\{heroGuests > 0 \? 'active' : 'zero'\}/.test(hs), '히어로 0 상태 표시가 없다');
   return "카드: 상단 줄 ml-auto 흐린 힌트('투표 0'·'일행 0') + 메타 줄 활성 배지 유지 · 히어로: 0 도 흐린 상태";

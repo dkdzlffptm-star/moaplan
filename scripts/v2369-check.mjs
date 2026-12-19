@@ -244,8 +244,8 @@ try {
     };
   });
   record(
-    '③ 게스트 시트 — 진행 막대 + 경로 한 줄(다운로드 › moaplan-backup-날짜.json → 마이 › 고급 › 백업 파일에서 복원) · 중복 3단계 띠 없음',
-    Boolean(sheet.dlg) && sheet.steps && sheet.hasBar === true && sheet.hasLoginSteps === false && sheet.pathText.includes('다운로드') && sheet.pathText.includes('moaplan-backup') && sheet.pathText.includes('마이') && sheet.pathText.includes('고급') && sheet.pathText.includes('백업 파일에서 복원') && sheet.path.top > sheet.noteBottom && (sheet.backupTop === null || sheet.path.bottom <= sheet.backupTop) && sheet.path.right <= 390,
+    '③ 게스트 시트 — 진행 막대 + 경로 한 줄(다운로드 › moaplan-backup-날짜.json → 마이 › 백업 파일에서 복원) · 중복 3단계 띠 없음(v23.84 ①)',
+    Boolean(sheet.dlg) && sheet.steps && sheet.hasBar === true && sheet.hasLoginSteps === false && sheet.pathText.includes('다운로드') && sheet.pathText.includes('moaplan-backup') && sheet.pathText.includes('마이') && sheet.pathText.includes('백업 파일에서 복원') && sheet.path.top > sheet.noteBottom && (sheet.backupTop === null || sheet.path.bottom <= sheet.backupTop) && sheet.path.right <= 390,
     sheet.dlg ? `"${sheet.pathText.slice(0, 70)}" ${sheet.path?.w ?? '-'}×${sheet.path?.h}@${sheet.path?.top} · 안내카드 아래끝 ${sheet.noteBottom} · 버튼 위 ${sheet.backupTop}` : '시트 없음',
   );
   record(

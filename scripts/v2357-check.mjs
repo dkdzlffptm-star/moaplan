@@ -220,15 +220,17 @@ try {
   /* ④ 페이월 5행 상세표 — 펼친 직후 가림·줄바꿈·넘침 */
   const readPaywall = (p) =>
     p.evaluate(() => {
+      /* v23.84 ④ — 접힌 비교표는 2열 경계 격자로 통합. 격자 칸(li)이 고정 CTA에 가리지 않는지 본다. */
       const det = document.querySelector('[data-testid="pro-compare-toggle"]');
+      const grid = document.querySelector('[data-testid="pro-pass-unlocks"]');
       const box = (el) => {
         if (!el) return null;
         const r = el.getBoundingClientRect();
         return { top: Math.round(r.top), bottom: Math.round(r.bottom), h: Math.round(r.height), w: Math.round(r.width) };
       };
-      const footer = det?.closest('[role="dialog"]')?.querySelector('.sticky') ?? null;
+      const footer = grid?.closest('[role="dialog"]')?.querySelector('.sticky') ?? null;
       const footerBox = box(footer);
-      const rows = det ? [...det.querySelectorAll('.grid')].slice(1) : [];
+      const rows = grid ? [...grid.querySelectorAll('li')] : [];
       return {
         open: det?.hasAttribute('open') ?? null,
         footer: footerBox,
@@ -260,14 +262,13 @@ try {
       await chip.click().catch(() => undefined);
       await p.waitForTimeout(800);
     }
-    if (await p.getByTestId('pro-compare-summary').count()) {
-      await p.getByTestId('pro-compare-summary').click().catch(() => undefined);
-      await p.waitForTimeout(900);
-    }
+    /* v23.84 ④ — 격자 5칸이 CTA에 가리지 않는지 끝까지 스크롤해 확인한다. */
+    await p.evaluate(() => { const d = document.querySelector('[role="dialog"]'); if (d) d.scrollTop = d.scrollHeight; }).catch(() => undefined);
+    await p.waitForTimeout(500);
     const pay = await readPaywall(p);
     record(
-      `④ ${w}px — 5행 상세표가 펼쳐지고 어느 행도 고정 CTA에 가리지 않는다`,
-      pay.open === true && pay.rows.length === 5 && pay.rows.every((r) => !r.covered),
+      `④ ${w}px — 경계 격자 5칸이 접힘 없이 보이고 어느 칸도 고정 CTA에 가리지 않는다(v23.84 ④)`,
+      pay.open === null && pay.rows.length === 5 && pay.rows.every((r) => !r.covered),
       `open=${pay.open} 행=${pay.rows.length} 가림=${pay.rows.map((r) => (r.covered ? 'Y' : 'n')).join('')} CTA위=${pay.footer?.top}`,
     );
     record(

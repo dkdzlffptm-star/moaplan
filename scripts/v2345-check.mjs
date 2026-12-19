@@ -170,34 +170,33 @@ try {
     if (!dlg) return null;
     const q = (sel) => dlg.querySelector(sel);
     const box = (el) => (el ? { top: Math.round(el.getBoundingClientRect().top), bottom: Math.round(el.getBoundingClientRect().bottom), h: Math.round(el.getBoundingClientRect().height) } : null);
-    const grid = [...dlg.querySelectorAll('div')].find((d) => (d.className ?? '').includes('grid-cols-[1.25fr_1fr_1fr]') && /^혜택/.test((d.innerText ?? '').replace(/\s+/g, '')));
-    const wrap = grid?.parentElement;
-    const rows = wrap ? [...wrap.children].filter((c) => (c.className ?? '').includes('grid-cols-')) : [];
+    /* v23.84 ④ — 접힌 비교표는 2열 경계 격자로 통합(5칸 · 포토북 포함). */
+    const grid = q('[data-testid="pro-pass-unlocks"]');
+    const rows = grid ? [...grid.querySelectorAll('li')] : [];
     const photo = rows.find((r) => /포토북/.test(r.innerText ?? ''));
     const cta = q('[data-testid="pro-trial-start"]');
     return {
       rows: rows.length,
       rowTexts: rows.map((r) => (r.innerText ?? '').replace(/\s+/g, ' ').trim()),
       photo: photo ? { text: (photo.innerText ?? '').replace(/\s+/g, ' ').trim(), ...box(photo) } : null,
-      tableBottom: wrap ? Math.round(wrap.getBoundingClientRect().bottom) : null,
+      tableBottom: grid ? Math.round(grid.getBoundingClientRect().bottom) : null,
       cta: box(cta),
       baseline: (q('[data-testid="pro-free-baseline"]')?.textContent ?? '').replace(/\s+/g, ' ').trim(),
     };
   });
   record('③ 비교표에 포토북 행이 있다', Boolean(pay?.photo), pay?.photo?.text ?? '없음');
   record('③ 포토북 행: 무료 30장 → 패스 무제한', /30장/.test(pay?.photo?.text ?? '') && /무제한/.test(pay?.photo?.text ?? ''), pay?.photo?.text ?? '없음');
-  record('③ 비교표 5행(머리 포함 6)', (pay?.rows ?? 0) === 6, `${pay?.rows}행`);
+  record('③ 경계 격자 5칸(포토북 포함 · v23.84 ④ 비교표 통합)', (pay?.rows ?? 0) === 5, `${pay?.rows}칸`);
   /* 펼친 표는 모달 본문 스크롤로 끝까지 닿는다 — 맨 아래로 내려 잘림이 없는지 본다(v23.47 ②). */
   const clip = await p.evaluate(() => {
     const dlg = document.querySelector('[role="dialog"]');
     if (!dlg) return null;
     dlg.scrollTop = dlg.scrollHeight;
     const q = (sel) => dlg.querySelector(sel);
-    const grid = [...dlg.querySelectorAll('div')].find((d) => (d.className ?? '').includes('grid-cols-[1.25fr_1fr_1fr]') && /^혜택/.test((d.innerText ?? '').replace(/\s+/g, '')));
-    const wrap = grid?.parentElement;
+    const grid = q('[data-testid="pro-pass-unlocks"]');
     const ctaBar = q('[data-testid="pro-trial-start"]')?.closest('div.sticky');
     return {
-      tableBottom: wrap ? Math.round(wrap.getBoundingClientRect().bottom) : null,
+      tableBottom: grid ? Math.round(grid.getBoundingClientRect().bottom) : null,
       ctaTop: ctaBar ? Math.round(ctaBar.getBoundingClientRect().top) : null,
     };
   });

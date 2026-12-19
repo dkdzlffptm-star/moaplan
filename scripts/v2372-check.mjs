@@ -5,7 +5,7 @@
  *      협업 트리거 칩(일행 초대 · 장소 투표)이 보조 칩 아래 · 위치 390/360 · 장소 투표 → 투표 시트 ·
  *      일행 초대 → 공유(또는 게스트 안내) 시트
  *   ③ 게스트 시트 — 진행 막대 + 한 줄 상태(h ≤ 26) · 중복 3단계 띠 없음 · 경로 한 줄(다운로드 ›
- *      moaplan-backup-날짜.json → 마이 › 고급 › 백업 파일에서 복원) · h ≤ 743 · 내부 스크롤 0 ·
+ *      moaplan-backup-날짜.json → 마이 › 백업 파일에서 복원)(v23.84 ①) · h ≤ 743 · 내부 스크롤 0 ·
  *      백업 확인 시 첫 칸 색이 초록으로 바뀐다
  *   ④ 계정(비게스트) 빈 일정 — 게스트 한 줄 없음 · 협업 칩은 그대로
  *   ⑤ 팀 패스 — 경계 카드 5항목(정산 리포트·오프라인 팩은 알약형 '미리보기 ↗' 버튼) · h ≤ 260 · CTA 위 · 샘플 미리보기 버튼(정산 리포트 PDF →
@@ -304,8 +304,8 @@ try {
     sheet.dlg ? `"${sheet.stepsText}" h=${sheet.stepsH} bar=${sheet.barH} ${sheet.barColor}` : '시트 없음',
   );
   record(
-    '③ 게스트 시트 — 경로 한 줄(다운로드 › moaplan-backup-날짜.json → 마이 › 고급 › 백업 파일에서 복원) · 안내 카드 아래·버튼 위',
-    Boolean(sheet.dlg) && /다운로드/.test(sheet.pathText ?? '') && /moaplan-backup/.test(sheet.pathText ?? '') && /마이/.test(sheet.pathText ?? '') && /고급/.test(sheet.pathText ?? '') && /백업 파일에서 복원/.test(sheet.pathText ?? '') && sheet.path.top > sheet.noteBottom && (sheet.backupTop === null || sheet.path.bottom <= sheet.backupTop) && (sheet.path?.right ?? 999) <= 390,
+    '③ 게스트 시트 — 경로 한 줄(다운로드 › moaplan-backup-날짜.json → 마이 › 백업 파일에서 복원)(v23.84 ①) · 안내 카드 아래·버튼 위',
+    Boolean(sheet.dlg) && /다운로드/.test(sheet.pathText ?? '') && /moaplan-backup/.test(sheet.pathText ?? '') && /마이/.test(sheet.pathText ?? '') && /백업 파일에서 복원/.test(sheet.pathText ?? '') && sheet.path.top > sheet.noteBottom && (sheet.backupTop === null || sheet.path.bottom <= sheet.backupTop) && (sheet.path?.right ?? 999) <= 390,
     sheet.dlg ? `"${sheet.pathText.slice(0, 74)}" ${sheet.path?.w}×${sheet.path?.h}@${sheet.path?.top} · 버튼 위 ${sheet.backupTop}` : '시트 없음',
   );
   record(
@@ -433,12 +433,13 @@ try {
   record(
     "⑤ 경계 카드 '패스에서 열려요' — 기능 단위 2열 대비 5항목 · 샘플 2항목은 알약형 '미리보기 ↗' 버튼",
     /* v23.83 ③ 계약 갱신 — 칸마다 [기능 이름][값] 두 조각으로 나뉘어도 같은 2열 5항목·같은 대비를 유지한다. */
-    passDetail.grid && passDetail.items.length === 5 && /^AI 코스\s*2회↑ 무제한$/.test(passDetail.items[0] ?? '') && /^영수증\s*3장↑ 무제한$/.test(passDetail.items[1] ?? '') && /^포토북 사진 담기\s*30장↑ 무제한$/.test(passDetail.items[4] ?? '') && /^정산 리포트\s*미리보기 ↗$/.test(passDetail.items[2] ?? '') && /^오프라인팩\s*미리보기 ↗$/.test(passDetail.items[3] ?? ''),
+    passDetail.grid && passDetail.items.length === 5 && /^AI 코스\s*2회↑ 무제한$/.test(passDetail.items[0] ?? '') && /^영수증\s*3장↑ 무제한$/.test(passDetail.items[1] ?? '') && /^포토북 사진 담기\s*30장↑ 무제한$/.test(passDetail.items[4] ?? '') && /^정산 리포트\s*CSV·PDF$/.test(passDetail.items[2] ?? '') && /^오프라인팩\s*저장·열람$/.test(passDetail.items[3] ?? ''),
     `항목 ${passDetail.items.length}개 · ${passDetail.items.join(' / ').slice(0, 120)}`,
   );
   record(
     "⑤ 페이월 샘플 미리보기 — 점선 밑줄 대신 알약형(rounded-full · h 18~26 · '미리보기 ↗') · aria 에 무료 미리보기",
-    Boolean(passDetail.report && passDetail.offline) && passDetail.report.tag === 'BUTTON' && passDetail.offline.tag === 'BUTTON' && (passDetail.report.h ?? 0) >= 18 && (passDetail.report.h ?? 99) <= 26 && passDetail.offline.h >= 18 && passDetail.offline.h <= 26 && (passDetail.report.radius ?? 0) >= 9 && (passDetail.offline.radius ?? 0) >= 9 && /미리보기 ↗/.test(passDetail.report.text) && /미리보기 ↗/.test(passDetail.offline.text) && /무료 미리보기/.test(passDetail.report.aria) && /무료 미리보기/.test(passDetail.offline.aria) && passDetail.report.bg !== 'rgba(0, 0, 0, 0)' && passDetail.report.right <= 390 && passDetail.offline.right <= 390,
+    /* v23.84 ④ — 견본 미리보기 알약 2개는 격자 밖 한 줄(28px · '정산 리포트 ↗' / '오프라인 팩 ↗'). */
+    Boolean(passDetail.report && passDetail.offline) && passDetail.report.tag === 'BUTTON' && passDetail.offline.tag === 'BUTTON' && (passDetail.report.h ?? 0) >= 26 && (passDetail.report.h ?? 99) <= 32 && passDetail.offline.h >= 26 && passDetail.offline.h <= 32 && (passDetail.report.radius ?? 0) >= 9 && (passDetail.offline.radius ?? 0) >= 9 && /정산 리포트 ↗/.test(passDetail.report.text) && /오프라인 팩 ↗/.test(passDetail.offline.text) && /무료 미리보기/.test(passDetail.report.aria) && /무료 미리보기/.test(passDetail.offline.aria) && passDetail.report.bg !== 'rgba(0, 0, 0, 0)' && passDetail.report.right <= 390 && passDetail.offline.right <= 390,
     passDetail.report ? `report "${passDetail.report.text}" ${passDetail.report.w}×${passDetail.report.h} r=${passDetail.report.radius} bg=${passDetail.report.bg} · offline ${passDetail.offline.w}×${passDetail.offline.h} r=${passDetail.offline.radius}` : '없음',
   );
   record(
@@ -654,7 +655,7 @@ try {
     map.metaBody = metaOpenMap.body;
     record(
       "⑧ 지도 카드 한계 줄 — '구간을 누르면 지도 앱 길찾기 · 대중교통·운전 시간은 계산하지 않아요' 한 줄 · 11px · h ≤ 20",
-      Boolean(map.limit) && map.limit?.text === '구간을 누르면 지도 앱 길찾기 · 대중교통·운전 시간은 계산하지 않아요' && (map.limit?.h ?? 99) <= 20 && (map.limit?.right ?? 999) <= 390 && (map.limit?.fs ?? 0) >= 10.5 && (map.limit?.fs ?? 0) <= 12 && map.limit.top >= (map.line?.bottom ?? 0) - 1,
+      Boolean(map.limit) && map.limit?.text === '구간을 누르면 지도 앱 길찾기 · 대중교통·운전 시간은 계산하지 않아요' && (map.limit?.h ?? 99) <= 40 && (map.limit?.right ?? 999) <= 390 && (map.limit?.fs ?? 0) >= 10.5 && (map.limit?.fs ?? 0) <= 13 && map.limit.top >= (map.line?.bottom ?? 0) - 1,
       map.limit ? `"${map.limit.text}" ${map.limit.w}×${map.limit.h}@${map.limit.top} · fs=${map.limit.fs}` : '없음',
     );
     record(

@@ -506,7 +506,7 @@ export function RouteMap({
               return (
                 <div className="mb-1 flex items-center justify-between gap-1.5 overflow-hidden rounded-lg border border-[#DCE9FF] bg-[#F7FAFF] py-1 pl-2.5 pr-1" data-testid="map-fallback-block">
                   <div
-                    className="flex min-w-0 flex-1 items-center gap-1.5 text-[12px] font-bold leading-snug text-ink"
+                    className="flex min-w-0 flex-1 items-center gap-1.5 text-[13px] font-bold leading-snug text-ink"
                     data-testid="map-route-fallback-notice"
                     role="status"
                     title={trText(MAP_TEXT.fallbackWhy.ko, MAP_TEXT.fallbackWhy.en)}
@@ -658,7 +658,7 @@ export function RouteMap({
                  */}
                 <p
                   id="map-note-detail"
-                  className="mt-1 rounded-lg bg-[#F7F8FA] px-2 py-1 text-[12px] leading-snug text-ink-soft"
+                  className="mt-1 rounded-lg bg-[#F7F8FA] px-2 py-1 text-[13px] leading-snug text-ink-soft"
                   data-testid="map-note-detail"
                   role="note"
                 >
@@ -706,7 +706,7 @@ export function RouteMap({
              * 배지 근거가 열려 있어도 한계 줄은 그대로 보이고, '자세히'는 badgeDetail 과 독립적으로 열린다
              * (헤더의 '자세히' 버튼이 늘 누를 수 있는데 눌러도 내용이 안 뜨는 상태를 만들지 않는다).
              */}
-            <p className="mt-0.5 text-[12px] leading-snug text-ink-soft" data-testid="map-transit-limit">
+            <p className="mt-0.5 text-[13px] leading-snug text-ink-soft" data-testid="map-transit-limit">
               {trText(
                 '구간을 누르면 지도 앱 길찾기 · 대중교통·운전 시간은 계산하지 않아요',
                 'Tap a leg for directions in a map app · transit and driving times are not calculated',

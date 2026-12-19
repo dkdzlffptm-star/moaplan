@@ -172,12 +172,12 @@ try {
     const totalTextPx = (open.line?.h ?? 0) + (open.detail?.h ?? 0);
     const okMap =
       Boolean(closed && open.line && open.detail && open.note) &&
-      (closed?.h ?? 999) <= (w === 390 ? 110 : 125) &&
-      (open.note?.h ?? 999) <= (w === 390 ? 190 : 230) &&
+      (closed?.h ?? 999) <= (w === 390 ? 132 : 152) &&
+      (open.note?.h ?? 999) <= (w === 390 ? 215 : 260) &&
       open.line?.h <= 20 &&
-      open.detail?.h <= (w === 390 ? 26 : 44) &&
-      (w === 390 ? totalTextPx <= 44 : totalTextPx <= 64) &&
-      open.line?.fs === 12 && open.detail?.fs === 12 &&
+      open.detail?.h <= (w === 390 ? 30 : 48) &&
+      (w === 390 ? totalTextPx <= 48 : totalTextPx <= 68) &&
+      open.line?.fs === 12 && open.detail?.fs === 13 &&
       /번호 핀을 누르면 장소 정보 · 배지를 누르면 근거 · 📝는 메모 핀/.test(open.line?.text ?? '') &&
       /거리·도보는 직선거리 4km\/h 어림값 · 실제와 다를 수 있어요/.test(open.detail?.text ?? '') &&
       !/번호 핀을 누르면 장소 정보가 열려요/.test(open.detail?.text ?? '') &&
@@ -335,11 +335,11 @@ try {
     const okSheet =
       Boolean(sheet) &&
       /① 백업 저장 → 다운로드 › moaplan-backup-날짜\.json/.test(sheet.path?.text ?? '') &&
-      /② 로그인 → ③ 마이 › 고급 › '백업 파일에서 복원'/.test(sheet.path?.text ?? '') &&
+      /② 로그인 → ③ 마이 › '백업 파일에서 복원'/.test(sheet.path?.text ?? '') &&
       sheet.path?.fs === 12 &&
       (sheet.path?.h ?? 99) <= (w === 390 ? 62 : 80) &&
       sheet.bodyFs === 12 &&
-      sheet.next?.fs === 12 && sheet.note?.fs === 12 &&
+      sheet.next?.fs === 13 && sheet.note?.fs === 13 &&
       (sheet.linkBtn
         ? sheet.loginNote?.fs === 12 && /Google로 로그인/.test(sheet.linkBtn?.text ?? '') && /로그인해도 이 일정은 계정으로 넘어가지 않아요/.test(sheet.loginNote?.text ?? '') && !/복원해야 이 계정에 남아요/.test(sheet.loginNote?.text ?? '')
         : sheet.demoNote) &&

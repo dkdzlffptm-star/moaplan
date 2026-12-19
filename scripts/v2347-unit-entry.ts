@@ -104,25 +104,26 @@ check('④ 로그인 카카오 버튼 옆 "새 계정으로 시작" 재고지', 
 });
 
 /* ⑤ */
-check('⑤ 페이월 — 옵션 카드 먼저 · 비교표 기본 접힘', () => {
+check('⑤ 페이월 — 옵션 카드 먼저 · 경계 격자 5칸(접힘 없음) · 자세한 이용 안내 접힘(v23.84 ④)', () => {
   const pro = code('src/components/ProModal.tsx');
   const cardAt = pro.indexOf('data-testid={`pro-option-${opt.id}`}');
-  const toggleAt = pro.indexOf('data-testid="pro-compare-toggle"');
   const baselineAt = pro.indexOf('data-testid="pro-free-baseline"');
   const noteAt = pro.indexOf('data-testid="pro-free-note"');
-  ok(cardAt > 0 && toggleAt > 0 && baselineAt > 0 && noteAt > 0, '핵심 요소가 빠졌다');
+  const unlocksAt = pro.indexOf('data-testid="pro-pass-unlocks"');
+  ok(cardAt > 0 && baselineAt > 0 && noteAt > 0 && unlocksAt > 0, '핵심 요소가 빠졌다');
   ok(noteAt < cardAt, '무료 한도 줄이 카드보다 뒤에 있다');
-  ok(cardAt < baselineAt && baselineAt < toggleAt, '옵션 카드가 비교표보다 먼저 오지 않는다');
-  const details = pro.slice(pro.lastIndexOf('<details', toggleAt), toggleAt + 200);
-  ok(!/\sopen\b/.test(details), '비교표가 기본 펼침이다');
-  ok(/pro-compare-summary/.test(pro) && /항목별로 비교/.test(pro), '접힌 요약 줄이 없다');
+  ok(cardAt < baselineAt && baselineAt < unlocksAt, '옵션 카드가 경계 격자보다 먼저 오지 않는다');
+  ok(!/pro-compare-toggle/.test(pro), '중복 비교표(v23.84 ④ 제거)가 남았다');
+  const termsAt = pro.indexOf('data-testid="pro-terms-accordion"');
+  ok(termsAt > 0, '자세한 이용 안내(접힘)가 없다');
+  const details = pro.slice(pro.lastIndexOf('<details', termsAt), termsAt + 200);
+  ok(!/\sopen\b/.test(details), '자세한 이용 안내가 기본 펼침이다');
   ok(/group-open:rotate-180/.test(pro), '펼침 표시(▾)가 없다');
   /* 접힌 채로도 가격 기준은 보인다 — details 밖에 있어야 한다 */
-  ok(baselineAt < pro.lastIndexOf('<details', toggleAt), '기준 줄이 접히는 안쪽에 들어갔다');
-  const compareStart = pro.indexOf('const COMPARE');
-  const compare = pro.slice(compareStart, pro.indexOf('\n];', compareStart));
-  ok((compare.match(/label: \{ ko: '/g) ?? []).length === 5, '비교표 행 수가 5가 아니다');
-  return '무료 한도 → 옵션 카드 → 기준 줄 → 접힌 비교표(5행)';
+  ok(baselineAt < pro.lastIndexOf('<details', termsAt), '기준 줄이 접히는 안쪽에 들어갔다');
+  const grid = pro.slice(unlocksAt, pro.indexOf('data-testid="pro-sample-previews"'));
+  ok((grid.match(/flex h-7 items-center justify-between/g) ?? []).length === 5, '경계 격자 칸 수가 5가 아니다');
+  return '무료 한도 → 옵션 카드 → 기준 줄 → 경계 격자 5칸 · 이용 안내 접힘';
 });
 
 /* ⑥ */

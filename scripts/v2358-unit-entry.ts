@@ -43,8 +43,8 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.83', BUILD_TAG);
-  ok(pkg.version === '0.8.83', pkg.version);
+  ok(BUILD_TAG === 'v23.84', BUILD_TAG);
+  ok(pkg.version === '0.8.84', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -53,7 +53,7 @@ check('② ProModal — 무료/유료 경계(계속 무료 4가지 + 패스에�
   const pro = code('src/components/ProModal.tsx');
   ok(/data-testid="pro-compare-glance"/.test(pro), '경계 카드(pro-compare-glance)가 없다');
   const glanceAt = pro.indexOf('data-testid="pro-compare-glance"');
-  const glance = pro.slice(glanceAt, pro.indexOf('data-testid="pro-compare-toggle"', glanceAt));
+  const glance = pro.slice(glanceAt, pro.indexOf('data-testid="pro-terms-accordion"', glanceAt));
   ok(/data-testid="pro-free-forever"/.test(glance), "'계속 무료' 줄이 없다");
   for (const word of ['실시간 위치 공유', '일정 공유', '기본 지도', 'N빵 정산']) {
     ok(glance.includes(word), `계속 무료 항목 '${word}' 가 없다`);
@@ -81,12 +81,13 @@ check('② ProModal — 무료/유료 경계(계속 무료 4가지 + 패스에�
   ok(/일정 1건 · 30일/.test(pro) && /일행 10명까지/.test(pro), '기간·인원 표기가 사라졌다');
   ok((glance.match(/3,900원/g) ?? []).length === 1, '경계 카드에서 금액이 두 번 찍힌다');
   ok(/지금은 전부 무료 · 정식 출시 후 팀 패스 3,900원/.test(glance), '기준 줄이 사라졌다');
-  const toggleAt = pro.indexOf('data-testid="pro-compare-toggle"');
-  const details = pro.slice(pro.lastIndexOf('<details', toggleAt), toggleAt + 200);
-  ok(!/\sopen\b/.test(details), '5행 상세가 기본 펼침이다(v23.47 ② 계약)');
-  const compareStart = pro.indexOf('const COMPARE');
-  const compare = pro.slice(compareStart, pro.indexOf('\n];', compareStart));
-  ok((compare.match(/label: \{ ko: '/g) ?? []).length === 5, '상세 비교 행 수가 5가 아니다');
+  /* v23.84 ④ — 접힌 비교표는 2열 경계 격자로 통합(접힘 없음). */
+  ok(!/pro-compare-toggle/.test(pro), '중복 비교표가 남았다');
+  const termsAt = pro.indexOf('data-testid="pro-terms-accordion"');
+  const details = pro.slice(pro.lastIndexOf('<details', termsAt), termsAt + 200);
+  ok(!/\sopen\b/.test(details), '자세한 이용 안내가 기본 펼침이다');
+  const grid = pro.slice(pro.indexOf('data-testid="pro-pass-unlocks"'), pro.indexOf('data-testid="pro-sample-previews"'));
+  ok((grid.match(/flex h-7 items-center justify-between/g) ?? []).length === 5, '경계 격자 칸 수가 5가 아니다');
   /* 위치 공유·일정 공유가 유료로 넘어간 것처럼 읽히지 않게 — 프로 쪽 문장에 그 낱말이 없다. */
   const proSide = glance.slice(glance.indexOf('pro-pass-unlocks'));
   ok(!/실시간 위치 공유|일정 공유/.test(proSide.slice(0, 900)), '무료 기능이 패스 혜택으로 섞였다');
@@ -144,7 +145,7 @@ check('⑤ 지도 폴백 고지 — 두 화면 같은 모양(10.5px·아이콘·
     ok(at > 0, `${file}: 폴백 배지가 없다`);
     const block = src.slice(Math.max(0, at - 700), at + 1400);
     /* v23.75 ② — RouteMap 폴백 고지는 11.5px·작은 아이콘(10)으로 컴팩트하게, MapPickerSheet 배지는 10.5px 유지. */
-    ok(/text-\[(10\.5|11\.5|12)px\] font-bold/.test(block), `${file}: 배지 글자가 시인성 크기(10.5/11.5/12px)가 아니다`);
+    ok(/text-\[(10\.5|11\.5|12|13)px\] font-bold/.test(block), `${file}: 배지 글자가 시인성 크기(10.5/11.5/12/13px)가 아니다`);
     ok(/<Info size=\{1[01]\}/.test(block), `${file}: 안내 아이콘이 없다`);
     /* v23.68 ③ 계약 갱신 — RouteMap 고지는 '폴백 카드'(map-fallback-block) 안 첫 줄로 들어가
        테두리·배경을 **카드가** 맡는다(고지 자체의 shadow-md 는 밀도 때문에 걷었다). MapPickerSheet 는 그대로. */

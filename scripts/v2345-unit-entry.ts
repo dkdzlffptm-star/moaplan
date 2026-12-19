@@ -88,14 +88,14 @@ check('③ 홈 하단 PWA 안내에 라벨이 붙었다', () => {
 });
 
 /* ④ */
-check('④ 페이월 비교표에 포토북 행 — 마이 혜택 문구와 일치', () => {
+check('④ 페이월 경계 격자에 포토북 행 — 마이 혜택 문구와 일치(v23.84 ④ 비교표 통합)', () => {
   const pro = code('src/components/ProModal.tsx');
-  ok(/label: \{ ko: '포토북 사진 담기'/.test(pro), '포토북 행이 없다');
-  ok(/free: \{ ko: '30장'/.test(pro) && /pro: \{ ko: '무제한'/.test(pro), '포토북 무료/패스 값 불일치');
-  const compareStart = pro.indexOf('const COMPARE');
-  const compare = pro.slice(compareStart, pro.indexOf('\n];', compareStart));
-  const rows = (compare.match(/label: \{ ko: '/g) ?? []).length;
-  ok(rows === 5, `비교표 행이 ${rows}개 — 5개여야 한다`);
+  ok(/포토북 사진 담기/.test(pro), '포토북 행이 없다');
+  ok(/30장↑ 무제한/.test(pro), '포토북 무료/패스 값 불일치');
+  const gridStart = pro.indexOf('data-testid="pro-pass-unlocks"');
+  const grid = pro.slice(gridStart, pro.indexOf('data-testid="pro-sample-previews"'));
+  const rows = (grid.match(/flex h-7 items-center justify-between/g) ?? []).length;
+  ok(rows === 5, `경계 격자 칸이 ${rows}개 — 5개여야 한다`);
   /* 마이페이지가 약속하는 혜택과 같은 낱말을 쓴다 */
   const me = read('src/lib/i18n.ts');
   ok(/포토북 무제한/.test(me), '마이 혜택 문구에서 포토북이 사라졌다');

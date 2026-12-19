@@ -56,6 +56,17 @@ import { backupAgeLabel, formatBackupDay, isBackupConfirmed, readLastBackupAt, r
 
 type Filter = 'all' | 'daily' | 'travel';
 
+/**
+ * v23.84 ② — 홈 카드 레이아웃 통일: 히어로·목록 카드가 **같은 규칙**을 쓴다.
+ *   · 상단 줄 오른쪽: 협업 상태(투표 N/0 · 일행 N/0) — 0 이면 흐린 ink-soft, 있으면 브랜드 강조
+ *   · 아래 줄 끝: '예시' 알약(흰 바탕 + 옅은 테두리)
+ *   · 오른쪽 아래: '일행 초대' 라벨 알약(두 카드 같은 클래스)
+ */
+const INVITE_PILL_CLASS =
+  "absolute bottom-3 right-3 flex min-h-[32px] items-center gap-1 rounded-full border border-brand-200 bg-brand-50 px-2.5 text-[12px] font-bold text-brand shadow-sm after:absolute after:-bottom-[6px] after:-top-[6px] after:left-0 after:right-0 after:content-[''] active:bg-white";
+const EXAMPLE_BADGE_CLASS =
+  'shrink-0 rounded-full bg-white px-1.5 py-[1px] text-[12px] font-bold text-ink-soft ring-1 ring-[#DDE1E6]';
+
 const FILTERS: { value: Filter; labelKey: string }[] = [
   { value: 'all', labelKey: 'home.filterAll' },
   { value: 'daily', labelKey: 'home.filterDaily' },
@@ -146,37 +157,45 @@ function PlanCard({
               </span>
             )}
             {/*
-              v23.76 ④ — 일행·투표가 아직 0일 때도 흐린 보조 상태('투표 0'·'일행 0')로 협업 기능을 상시 인지시킨다.
-              메타 줄은 이미 항목 수·예시 배지로 가득 차 390px 에서 줄이 밀리므로(Gemini: 과밀 금지),
-              위쪽 D-day 줄의 남는 자리에 가볍게 오른쪽 정렬해 둔다(있을 때의 배지는 지금처럼 메타 줄에 강조).
+              v23.84 ② — 홈 카드 레이아웃 통일: 히어로와 같은 자리(상단 줄 오른쪽)에 협업 상태를 모은다.
+              v23.76 ④·v23.78 ③·v23.81 03 — 0 이면 흐린 보조 힌트('투표 0'·'일행 0', 12px ink-soft ink-soft 고대비),
+              있으면 같은 자리에서 브랜드 색으로 강조한다(메타 줄은 항목 수·예시 알약만).
             */}
-            {(openPolls === 0 || guests === 0) && (
-              /* v23.78 ③ — 0 상태 힌트 대비를 ink-mute(#8B95A1, 약 3:1)에서 ink-soft(#4E5968, 약 7:1)로 올려 WCAG AA(4.5:1)에 가깝게. v23.81 ③ — 11.5→12px. */
-              <span className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-x-1.5 gap-y-0.5 text-[12px] font-medium text-ink-soft">
-                {openPolls === 0 && (
-                  <span
-                    className="inline-flex shrink-0 items-center gap-0.5"
-                    data-testid="plan-card-poll-zero"
-                    title={tr('아직 장소 투표가 없어요 — 일정에서 장소 투표를 만들어 보세요', 'No place vote yet — create one in the plan')}
-                  >
-                    <Vote size={12} /> {tr('투표 0', 'Vote 0')}
-                  </span>
-                )}
-                {guests === 0 && (
-                  <span
-                    className="inline-flex shrink-0 items-center gap-0.5"
-                    data-testid="plan-card-people-zero"
-                    title={tr('아직 초대한 일행이 없어요 — 일행 초대 버튼으로 함께 짜 보세요', 'No crew invited yet — invite people to plan together')}
-                  >
-                    <Users size={12} /> {tr('일행 0', 'Crew 0')}
-                  </span>
-                )}
-              </span>
-            )}
+            <span className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-x-1.5 gap-y-0.5 text-[12px]">
+              {openPolls > 0 && (
+                <span className="inline-flex shrink-0 items-center gap-0.5 font-semibold text-brand-700" data-testid="plan-card-poll-badge">
+                  <Vote size={12} /> {tr(`투표 ${openPolls}`, `Vote ${openPolls}`)}
+                </span>
+              )}
+              {openPolls === 0 && (
+                <span
+                  className="inline-flex shrink-0 items-center gap-0.5 font-medium text-ink-soft"
+                  data-testid="plan-card-poll-zero"
+                  title={tr('아직 장소 투표가 없어요 — 일정에서 장소 투표를 만들어 보세요', 'No place vote yet — create one in the plan')}
+                >
+                  <Vote size={12} /> {tr('투표 0', 'Vote 0')}
+                </span>
+              )}
+              {guests > 0 && (
+                <span className="inline-flex shrink-0 items-center gap-0.5 font-medium text-brand-700" data-testid="plan-card-people-badge">
+                  <Users size={12} /> {tr(`일행 ${guests}`, `Crew ${guests}`)}
+                </span>
+              )}
+              {guests === 0 && (
+                <span
+                  className="inline-flex shrink-0 items-center gap-0.5 font-medium text-ink-soft"
+                  data-testid="plan-card-people-zero"
+                  title={tr('아직 초대한 일행이 없어요 — 일행 초대 버튼으로 함께 짜 보세요', 'No crew invited yet — invite people to plan together')}
+                >
+                  <Users size={12} /> {tr('일행 0', 'Crew 0')}
+                </span>
+              )}
+            </span>
           </div>
           <h3 className="mt-1.5 truncate text-[16px] font-bold tracking-tight text-ink">{plan.title}</h3>
           <p className="mt-0.5 truncate text-[12.5px] text-ink-mute">{formatRange(plan.start_date, plan.end_date)}</p>
-          <div className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 pr-9 text-[12px] font-medium text-ink-mute">
+          {/* v23.84 ② — 오른쪽 아래 '일행 초대' 라벨 알약(히어로와 같은 클래스)만큼 오른쪽 여백을 비운다. */}
+          <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-0.5 pr-[48px] text-[12px] font-medium text-ink-mute">
             {plan.destination && (
               <span className="inline-flex min-w-0 items-center gap-0.5">
                 <MapPin size={11} className="shrink-0" />
@@ -186,23 +205,9 @@ function PlanCard({
             <span className="inline-flex items-center gap-0.5">
               <CalendarPlus size={11} /> {t('home.itemCount', { count })}
             </span>
-            {/* v23.75 ⑤ — '일행 초대' 버튼만으로는 협업 흐름이 안 보인다(Gemini): 열린 투표·초대한 일행을 한눈에. */}
-            {openPolls > 0 && (
-              <span className="inline-flex shrink-0 items-center gap-0.5 text-brand-700" data-testid="plan-card-poll-badge">
-                <Vote size={11} /> {tr(`투표 ${openPolls}`, `Vote ${openPolls}`)}
-              </span>
-            )}
-            {guests > 0 && (
-              <span className="inline-flex shrink-0 items-center gap-0.5" data-testid="plan-card-people-badge">
-                <Users size={11} /> {tr(`일행 ${guests}`, `Crew ${guests}`)}
-              </span>
-            )}
-            {/* v23.73 ④ — '예시' 배지는 제목·날짜 옆이 아니라 아래 메타 줄 끝으로 내려, 상단 배지 줄을 D-day·종류만 남긴다(Gemini). */}
+            {/* v23.73 ④·v23.84 ② — '예시' 알약은 아래 메타 줄 끝, 히어로와 같은 모양. */}
             {isStarterPlan(plan) && (
-              <span
-                className="shrink-0 rounded-full bg-[#F2F4F6] px-1.5 py-[1px] text-[12px] font-bold text-ink-soft"
-                data-testid="plan-example-badge"
-              >
+              <span className={EXAMPLE_BADGE_CLASS} data-testid="plan-example-badge">
                 {t('home.exampleBadge')}
               </span>
             )}
@@ -218,9 +223,10 @@ function PlanCard({
         onClick={onShare}
         aria-label={tr(`${plan.title} 일행 초대`, `Invite people to ${plan.title}`)}
         data-testid="plan-share-quick"
-        className="absolute bottom-3 right-3 flex h-8 w-8 items-center justify-center rounded-full border border-brand-200 bg-brand-50 text-brand shadow-sm active:bg-white"
+        className={INVITE_PILL_CLASS}
       >
-        <UserPlus size={15} />
+        <UserPlus size={13} />
+        {tr('일행 초대', 'Invite')}
       </button>
     )}
     </div>
@@ -768,8 +774,8 @@ export function HomeScreen({
             </p>
             <p className="mt-0.5 text-[12px] leading-relaxed text-ink-mute">
               {tr(
-                "백업 파일로 저장해 두었다면, 마이 › 고급의 '백업 파일에서 복원'으로 이 계정에 새 일정으로 가져올 수 있어요.",
-                "If you saved a backup file, use 'Restore from backup file' in My › Advanced to bring it into this account as new plans.",
+                "백업 파일로 저장해 두었다면, 마이 › '백업 파일에서 복원'으로 이 계정에 새 일정으로 가져올 수 있어요.",
+                "If you saved a backup file, use 'Restore from backup file' at the top of My page to bring it into this account as new plans.",
               )}
             </p>
             {/*
@@ -798,8 +804,8 @@ export function HomeScreen({
             </p>
             <p className="mt-0.5 text-[12px] leading-relaxed text-ink-mute" data-testid="home-guest-import-path">
               {tr(
-                "다운로드 › moaplan-backup-날짜.json → 마이 › 고급 › '백업 파일에서 복원'",
-                "Downloads › moaplan-backup-date.json → My › Advanced › 'Restore from a backup file'",
+                "다운로드 › moaplan-backup-날짜.json → 마이 › '백업 파일에서 복원'",
+                "Downloads › moaplan-backup-date.json → My › 'Restore from backup file'",
               )}
             </p>
             {/* v23.73 ③ — 복원 완료 확인 강화(GPT·Claude): 홈에서도 복원된 **일정 개수**를 분명히 보여 준다. */}
@@ -1030,6 +1036,26 @@ export function HomeScreen({
                   {t('home.sharedBadge')}
                 </span>
               )}
+              {/*
+               * v23.84 ② — 협업 상태(투표·일행)를 목록 카드와 같은 자리(상단 줄 오른쪽)로 올린다.
+               * 0 이면 흐린 ink-soft, 있으면 브랜드 강조 — 두 카드가 같은 규칙을 쓴다.
+               */}
+              <span className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-x-1.5 gap-y-0.5 text-[12px]">
+                <span
+                  className={`inline-flex shrink-0 items-center gap-0.5 font-medium ${heroOpenPolls > 0 ? 'text-brand-700' : 'text-ink-soft'}`}
+                  data-testid="hero-poll-badge"
+                  data-state={heroOpenPolls > 0 ? 'active' : 'zero'}
+                >
+                  <Vote size={12} /> {heroOpenPolls > 0 ? tr(`투표 ${heroOpenPolls}`, `Vote ${heroOpenPolls}`) : tr('투표 0', 'Vote 0')}
+                </span>
+                <span
+                  className={`inline-flex shrink-0 items-center gap-0.5 font-medium ${heroGuests > 0 ? 'text-brand-700' : 'text-ink-soft'}`}
+                  data-testid="hero-people-badge"
+                  data-state={heroGuests > 0 ? 'active' : 'zero'}
+                >
+                  <Users size={12} /> {heroGuests > 0 ? tr(`일행 ${heroGuests}`, `Crew ${heroGuests}`) : tr('일행 0', 'Crew 0')}
+                </span>
+              </span>
               {/* v23.73 ④ — 히어로 상단에서 '다가오는 일정 >' 텍스트 링크를 걷어내고(이미 첫 카드임) '예시' 배지는
                   아래 장소 수 줄 끝으로 내려, 제목이 먼저 읽히게 한다(Gemini: 상단 칩 4개가 빽빽). */}
             </span>
@@ -1050,23 +1076,9 @@ export function HomeScreen({
             <span className="mt-3 mr-[100px] flex items-center gap-1.5 rounded-box bg-subtle px-3 py-2 text-[12px] font-semibold text-ink-soft">
               <MapPin size={12} className="shrink-0 text-brand" />
               <span className="truncate">{t('home.itemCount', { count: counts[hero.id] ?? 0 })}</span>
-              {/* v23.76 ④ — 히어로도 0일 때 흐린 보조 상태('투표 0'·'일행 0')로 협업 기능을 상시 인지(히어로 좁은 줄·'항목 N개' 잘림 방지). */}
-              <span
-                className={`inline-flex shrink-0 items-center gap-0.5 ${heroOpenPolls > 0 ? 'text-brand-700' : 'text-ink-soft'}`}
-                data-testid="hero-poll-badge"
-                data-state={heroOpenPolls > 0 ? 'active' : 'zero'}
-              >
-                <Vote size={11} /> {heroOpenPolls > 0 ? tr(`투표 ${heroOpenPolls}`, `Vote ${heroOpenPolls}`) : tr('투표 0', 'Vote 0')}
-              </span>
-              <span
-                className={`inline-flex shrink-0 items-center gap-0.5 ${heroGuests > 0 ? 'text-ink-soft' : 'text-ink-soft'}`}
-                data-testid="hero-people-badge"
-                data-state={heroGuests > 0 ? 'active' : 'zero'}
-              >
-                <Users size={11} /> {heroGuests > 0 ? tr(`일행 ${heroGuests}`, `Crew ${heroGuests}`) : tr('일행 0', 'Crew 0')}
-              </span>
+              {/* v23.84 ② — '예시' 알약을 목록 카드와 같은 모양으로(아래 줄 끝). 협업 상태는 위 상단 줄로 올렸다. */}
               {isStarterPlan(hero) && (
-                <span className="ml-auto shrink-0 text-[12px] font-bold text-ink-faint" data-testid="plan-example-badge">
+                <span className={`ml-auto ${EXAMPLE_BADGE_CLASS}`} data-testid="plan-example-badge">
                   {t('home.exampleBadge')}
                 </span>
               )}
@@ -1079,7 +1091,7 @@ export function HomeScreen({
             onClick={() => onSharePlan(hero)}
             aria-label={tr(`${hero.title} 일행 초대`, `Invite people to ${hero.title}`)}
             data-testid="plan-share-quick"
-            className="absolute bottom-3 right-3 flex min-h-[32px] items-center gap-1 rounded-full border border-brand-200 bg-brand-50 px-2.5 text-[12px] font-bold text-brand shadow-sm after:absolute after:-bottom-[6px] after:-top-[6px] after:left-0 after:right-0 after:content-[''] active:bg-white"
+            className={INVITE_PILL_CLASS}
           >
             <UserPlus size={13} />
             {/* 390px 에서 카드 폭을 넘지 않도록 라벨은 4자로 줄인다. */}

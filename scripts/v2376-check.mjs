@@ -239,7 +239,7 @@ try {
     });
     record(
       "③ 390px — 지도 메타 '자세히' 12px · 토글 12px · 한계 줄 12px ink-soft · 기본 접힘(map-note h ≤ 120) · 넘침 0",
-      Boolean(map.toggle && map.limit) && map.more === null && map.toggle?.fs === 12 && map.limit?.fs === 12 && /78, 89, 104/.test(map.limit?.color ?? '') && (map.toggle?.h ?? 99) <= 30 && (map.note?.h ?? 999) <= 120 && map.scrollW <= 390,
+      Boolean(map.toggle && map.limit) && map.more === null && map.toggle?.fs === 12 && map.limit?.fs === 13 && /78, 89, 104/.test(map.limit?.color ?? '') && (map.toggle?.h ?? 99) <= 30 && (map.note?.h ?? 999) <= 120 && map.scrollW <= 390,
       map.toggle ? `active=${map.active} · 자세히 버튼=${map.more ? '있음' : '없음'}(v23.80 ②) · 토글 fs=${map.toggle?.fs} · 한계 fs=${map.limit?.fs} · map-note h=${map.note?.h}` : `map-note 없음(active=${map.active})`,
     );
     await shotKeep(p2, '03-map-meta');
@@ -343,7 +343,7 @@ try {
     "④ 390px — 게스트 시트(백업 전): 단계 칩 1 활성(노랑 bg #FFF3D6) · next-step '지금 할 일' 11.5px data-step=1 · 1 백업 버튼 브랜드 채움 · h ≤ 743 · 스크롤 0",
     Boolean(sheet.dlg) && /1 백업 저장 전/.test(sheet.stepsText) && (sheet.stepsH ?? 99) <= 26 &&
       sheet.stepKids.length === 3 && sheet.stepKids[0].active === 'true' && sheet.stepKids[0].bg === 'rgb(255, 243, 214)' && sheet.stepKids[1].active === 'false' && sheet.stepKids[1].bg === 'rgba(0, 0, 0, 0)' &&
-      Boolean(sheet.next) && sheet.next?.step === '1' && sheet.next?.fs === 12 && /지금 할 일/.test(sheet.next?.text ?? '') && /백업 파일을 먼저 저장해 두세요/.test(sheet.next?.text ?? '') &&
+      Boolean(sheet.next) && sheet.next?.step === '1' && sheet.next?.fs === 13 && /지금 할 일/.test(sheet.next?.text ?? '') && /백업 파일을 먼저 저장해 두세요/.test(sheet.next?.text ?? '') &&
       Boolean(sheet.backup) && sheet.backup?.bg === 'rgb(49, 134, 255)' && (sheet.backup?.h ?? 0) >= 46 && (sheet.next?.bottom ?? 9999) <= (sheet.backup?.top ?? 0) + 1 &&
       (sheet.dlg?.scrollH ?? 9999) <= (sheet.dlg?.clientH ?? 0) + 1 && (sheet.dlg?.h ?? 9999) <= 743 && sheet.scrollW <= 390,
     sheet.dlg ? `시트 h=${sheet.dlg.h} scrollH=${sheet.dlg.scrollH}/${sheet.dlg.clientH} · steps \"${sheet.stepsText}\" h=${sheet.stepsH} · step1 active=${sheet.stepKids[0]?.active} bg=${sheet.stepKids[0]?.bg} · step2 active=${sheet.stepKids[1]?.active} bg=${sheet.stepKids[1]?.bg} · next=\"${sheet.next?.text}\" step=${sheet.next?.step} fs=${sheet.next?.fs} h=${sheet.next?.h} bottom=${sheet.next?.bottom} · backup h=${sheet.backup?.h} bg=${sheet.backup?.bg} top=${sheet.backup?.top}` : '시트 없음',

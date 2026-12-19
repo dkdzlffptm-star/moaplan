@@ -194,6 +194,7 @@ try {
     return {
       rows,
       tableBottom: wrap ? Math.round(wrap.getBoundingClientRect().bottom) : null,
+      unlocksBottom: (() => { const u = document.querySelector('[data-testid="pro-pass-unlocks"]'); return u ? Math.round(u.getBoundingClientRect().bottom) : null; })(),
       ctaTop: cta ? Math.round(cta.getBoundingClientRect().top) : null,
       ctaBottom: cta ? Math.round(cta.getBoundingClientRect().bottom) : null,
       noteTop: note ? Math.round(note.getBoundingClientRect().top) : null,
@@ -203,10 +204,11 @@ try {
       scrollTop: dlg?.scrollTop ?? null,
     };
   });
+  /* v23.84 ④ — 접힌 비교표는 2열 경계 격자로 통합 — 격자 아래끝이 CTA 위에 있는지 본다. */
   record(
-    '⑥ 비교표 4행이 CTA 위에서 전부 보인다(펼친 뒤 끝까지 스크롤)',
-    pay.rows >= 6 && pay.tableBottom !== null && pay.ctaTop !== null && pay.tableBottom <= pay.ctaTop,
-    `행 ${pay.rows} · 표 아래 ${pay.tableBottom} < CTA ${pay.ctaTop} · scrollTop ${pay.scrollTop}`,
+    '⑥ 경계 격자(패스에서 열려요)가 CTA 위에서 전부 보인다(끝까지 스크롤)',
+    pay.unlocksBottom !== null && pay.ctaTop !== null && pay.unlocksBottom <= pay.ctaTop,
+    `격자 아래 ${pay.unlocksBottom} < CTA ${pay.ctaTop} · scrollTop ${pay.scrollTop}`,
   );
   /* v23.62 계약 갱신 — v23.62 ② 에서 '자동 결제 오해'를 없애려고 고지(칩+한 줄)를 CTA **아래**로
      내렸다(pro-cta-note-row). 이 검사는 그때 같이 갱신되지 않아 실제 화면과 어긋나 있었다

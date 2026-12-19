@@ -42,8 +42,8 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.83', BUILD_TAG);
-  ok(pkg.version === '0.8.83', pkg.version);
+  ok(BUILD_TAG === 'v23.84', BUILD_TAG);
+  ok(pkg.version === '0.8.84', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -116,7 +116,7 @@ check('⑤ ProModal — CTA 옆 `베타 · 실결제 없이 30일` 칩 · 고지
   const money = (pro.match(/3,900원/g) ?? []).length;
   ok(money <= 2, `3,900원 표기가 ${money}회(화면 1회 + 접힌 안내 1회까지)`);
   ok(/data-testid="pro-free-baseline"/.test(pro), '금액 기준 줄이 사라졌다');
-  for (const keep of ['data-testid="pro-free-forever"', 'data-testid="pro-pass-unlocks"', 'data-testid="pro-pass-example"', 'data-testid="pro-compare-toggle"']) {
+  for (const keep of ['data-testid="pro-free-forever"', 'data-testid="pro-pass-unlocks"', 'data-testid="pro-pass-example"', 'data-testid="pro-sample-previews"']) {
     ok(pro.includes(keep), `${keep} 가 사라졌다`);
   }
   return '베타 칩 별도 요소 · 고지 유지 · 금액 1회 · 경계 카드 4+5/예시/5행 접힘 유지';

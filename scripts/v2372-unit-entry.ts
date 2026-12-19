@@ -42,8 +42,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.83', BUILD_TAG);
-  ok(pkg.version === '0.8.83', pkg.version);
+  ok(BUILD_TAG === 'v23.84', BUILD_TAG);
+  ok(pkg.version === '0.8.84', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -51,7 +51,7 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
 check("② 페이월 샘플 미리보기 — 알약형 '미리보기 ↗' 버튼(점선 밑줄 제거 · aria 무료 미리보기)", () => {
   const pro = code('src/components/ProModal.tsx');
   const unlocksAt = pro.indexOf('data-testid="pro-pass-unlocks"');
-  const unlocks = pro.slice(unlocksAt, unlocksAt + 3600);
+  const unlocks = pro.slice(unlocksAt, unlocksAt + 4800);
   ok(unlocksAt > 0, 'pro-pass-unlocks 가 없다');
   ok(/grid-cols-2/.test(unlocks), '기능 단위 2열 대비가 아니다');
   for (const id of ['pro-sample-report', 'pro-sample-offline']) {
@@ -60,10 +60,10 @@ check("② 페이월 샘플 미리보기 — 알약형 '미리보기 ↗' 버튼
     const start = unlocks.lastIndexOf('<button', at);
     const btn = unlocks.slice(start, unlocks.indexOf('</button>', at) + 9);
     ok(/rounded-full/.test(btn), `${id} 가 알약형(rounded-full) 버튼이 아니다`);
-    ok(/h-\[26px\]/.test(btn) && /text-\[12px\]/.test(btn), `${id} 버튼 크기 계약이 다르다(v23.83 ③ 26px·12px)`);
+    ok(/h-\[28px\]/.test(btn) && /text-\[12px\]/.test(btn), `${id} 버튼 크기 계약이 다르다(v23.84 ④ 28px·12px)`);
     /* v23.83 ③ — 알약은 칸(흰 카드) 안에서 연한 파랑 채움으로 바뀌었다. */
     ok(/bg-\[#F1F7FF\]/.test(btn) && /ring-1/.test(btn) && /text-brand-700/.test(btn), `${id} 가 버튼으로 보이지 않는다(배경·테두리·글자색)`);
-    ok(/미리보기/.test(btn) && /↗/.test(btn), `${id} 문구가 '미리보기 ↗' 가 아니다`);
+    ok(/정산 리포트|오프라인 팩/.test(btn) && /↗/.test(btn), `${id} 문구가 견본 라벨 ↗ 가 아니다`);
     ok(/무료 미리보기/.test(btn), `${id} aria 에 '무료 미리보기' 가 없다`);
     ok(!/underline/.test(btn) && !/decoration-dotted/.test(btn), `${id} 에 점선 밑줄이 남았다`);
   }
@@ -130,7 +130,7 @@ check('④ 지도 한계 줄 — 9.5px → 11px · 한 줄 전체 폭(자세히 
   ok(/flex items-center justify-between gap-1/.test(rm.slice(headAt - 120, headAt)), "메타 헤더가 토글·'자세히' 한 행이 아니다");
   ok(!/data-testid="map-note-more"/.test(rm), "v23.80 ② '자세히' 별도 버튼이 남았다(단일 아코디언)");
   ok(/const \[metaOpen, setMetaOpen\] = useState\(false\)/.test(rm) && /\{metaOpen && \(/.test(rm), '메타 아코디언이 기본 접힘이 아니다');
-  ok(/<p className="mt-0\.5 text-\[12px\] leading-snug text-ink-soft" data-testid="map-transit-limit">/.test(rm), '한계 줄이 전체 폭 문단으로 바뀌지 않았다');
+  ok(/<p className="mt-0\.5 text-\[13px\] leading-snug text-ink-soft" data-testid="map-transit-limit">/.test(rm), '한계 줄이 전체 폭 문단으로 바뀌지 않았다');
   ok(!/fetch\(|apiKey|key=/.test(rm.slice(at, at + 500)), '무료 범위를 넘는 외부 호출이 붙었다');
   return '한계 줄 11px ink-faint · 자세히 행 아래 전체 폭 · 문구 계약 유지';
 });

@@ -224,8 +224,9 @@ try {
       pay.glanceRows === 0 &&
       /패스에서 열려요/.test(pay.unlocks?.text ?? '') &&
       /AI 코스/.test(pay.lis[0]?.t ?? '') && /무제한/.test(pay.lis[0]?.t ?? '') &&
-      /영수증/.test(pay.lis[1]?.t ?? '') && /정산 리포트/.test(pay.lis[2]?.t ?? '') && /오프라인팩/.test(pay.lis[3]?.t ?? '') && /포토북/.test(pay.lis[4]?.t ?? '') &&
-      /미리보기 ↗/.test(pay.report?.text ?? '') && /미리보기 ↗/.test(pay.offline?.text ?? '') &&
+      /영수증/.test(pay.lis[1]?.t ?? '') && /정산 리포트/.test(pay.lis[2]?.t ?? '') && /CSV·PDF/.test(pay.lis[2]?.t ?? '') && /오프라인팩/.test(pay.lis[3]?.t ?? '') && /저장·열람/.test(pay.lis[3]?.t ?? '') && /포토북/.test(pay.lis[4]?.t ?? '') &&
+      /* v23.84 ④ — 미리보기 알약은 격자 밖 '견본 먼저 보기' 한 줄(28px · '정산 리포트 ↗'/'오프라인 팩 ↗'). */
+      /정산 리포트 ↗/.test(pay.report?.text ?? '') && /오프라인 팩 ↗/.test(pay.offline?.text ?? '') && (pay.report?.h ?? 0) >= 26 && (pay.report?.h ?? 0) <= 32 &&
       (pay.card?.h ?? 999) <= 260 &&
       (w === 390 ? (pay.card?.bottom ?? 9999) <= (pay.ctaTop ?? 0) : Boolean(pay.unlocks) && (pay.unlocks?.top ?? 9999) < (pay.ctaTop ?? 0) && (pay.lis[0]?.top ?? 9999) < (pay.ctaTop ?? 0)) &&
       pay.money === 1 &&

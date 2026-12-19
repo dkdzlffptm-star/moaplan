@@ -172,7 +172,9 @@ try {
     await p.getByTestId('pro-compare-summary').click().catch(() => undefined);
     await p.waitForTimeout(1300);
     const five = await p.evaluate(() => {
-      const rows = Array.from(document.querySelectorAll('[data-testid="pro-compare-toggle"] .grid')).slice(1);
+      const dlg0 = document.querySelector('[role="dialog"]');
+      if (dlg0) dlg0.scrollTop = dlg0.scrollHeight;
+      const rows = Array.from(document.querySelectorAll('[data-testid="pro-pass-unlocks"] li'));
       const dlg = document.querySelector('[role="dialog"]');
       const foot = dlg?.querySelector('.sticky');
       const fb = foot ? foot.getBoundingClientRect() : null;
@@ -184,7 +186,7 @@ try {
       };
     });
     record(
-      `② ${w}px — 5행 상세를 펼쳐도 5행이 전부 고정 CTA 위에 보인다`,
+      `② ${w}px — 경계 격자 5칸이 끝까지 스크롤해 고정 CTA 위에 보인다(v23.84 ④)`,
       five.n === 5 && five.hidden === 0 && five.lastBottom <= (five.footTop ?? 0),
       `행=${five.n} 가림=${five.hidden} 마지막행=${five.lastBottom} CTA상단=${five.footTop}`,
     );

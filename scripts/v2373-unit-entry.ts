@@ -40,8 +40,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.83', BUILD_TAG);
-  ok(pkg.version === '0.8.83', pkg.version);
+  ok(BUILD_TAG === 'v23.84', BUILD_TAG);
+  ok(pkg.version === '0.8.84', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -70,7 +70,7 @@ check('② 지도 카드 하단 메타 아코디언 — 기본 접힘(토글 + 1
   ok(/if \(!next\) setBadgeDetail\(null\)/.test(rm), '접을 때 열린 배지 근거를 닫지 않는다');
   /* 늘 보이는 자리: 11px 한계 줄 · '자세히' 내용 map-note-detail */
   const limitAt = rm.indexOf('data-testid="map-transit-limit"');
-  ok(limitAt > headAt && /text-\[12px\]/.test(rm.slice(limitAt - 120, limitAt)), '한계 줄이 헤더 아래 12px 문단이 아니다');
+  ok(limitAt > headAt && /text-\[13px\]/.test(rm.slice(limitAt - 120, limitAt)), '한계 줄이 헤더 아래 13px 문단이 아니다');
   ok(/구간을 누르면 지도 앱 길찾기 · 대중교통·운전 시간은 계산하지 않아요/.test(rm.slice(limitAt, limitAt + 400)), '한계 줄 문구가 바뀌었다');
   /* v23.80 ② — 상세 안내(map-note-detail)는 메타 펼침 본문 안에 함께 있다(별도 '자세히' 단계 없음). */
   ok(body.includes('data-testid="map-note-detail"') && !/noteDetail/.test(rm), "'자세히' 내용(map-note-detail)이 펼침 본문에 없다");
@@ -139,7 +139,7 @@ check("⑤ 홈 일정 카드 정보 계층 — 히어로 '다가오는 일정 >'
   ok(topRowEnd > 0 && !/plan-example-badge/.test(topRow), '예시 배지가 히어로 상단 배지 줄에 남았다');
   ok(/<DdayBadge plan=\{hero\} \/>/.test(topRow), '히어로 D-day 배지가 사라졌다');
   const bottom = hero.slice(topRowEnd);
-  ok(/data-testid="plan-example-badge"/.test(bottom) && /아래|ml-auto/.test(bottom) && /text-\[12px\] font-bold text-ink-faint/.test(bottom), '예시 배지가 아래 메타 줄에 조용히 붙지 않았다');
+  ok(/data-testid="plan-example-badge"/.test(bottom) && /ml-auto/.test(bottom) && /EXAMPLE_BADGE_CLASS/.test(bottom), '예시 배지가 아래 메타 줄에 같은 알약으로 붙지 않았다(v23.84 ②)');
   /* 카드(목록)도 상단 배지 줄은 D-day·종류만, 예시 배지는 아래 메타 줄 끝 */
   const cardAt = hs.indexOf('data-testid={ended ? \'plan-card-ended\' : \'plan-card\'}');
   /* v23.77 ④ — 카드 상단 줄의 0 상태 힌트 블록만큼 길어져 슬라이스를 넓힌다. */

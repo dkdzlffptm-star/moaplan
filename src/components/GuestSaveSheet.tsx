@@ -174,9 +174,9 @@ export function GuestSaveSheet({
         ? tr('지금 할 일 — 백업 파일을 먼저 저장해 두세요', 'Now: save a backup file first')
         : !backupConfirmed
           ? tr("파일을 확인하고 '저장했어요'를 눌러 주세요", "Now: tap 'I saved it' once you've checked the file")
-          : tr('Google로 로그인 → ③ 마이 › 고급에서 복원', 'Sign in with Google → ③ restore in My › Advanced');
+          : tr("Google로 로그인 → ③ 마이 › '백업 파일에서 복원'", "Sign in with Google → ③ My › 'Restore from backup'")
 
-  /** 마이 › 고급(백업)을 펼친 상태로 연다 — 시트에서 '어디를 눌러야 하나'를 다시 찾지 않게. */
+  /** 마이 화면으로 보낸다 — v23.84 ① 부터 백업·복원 카드가 마이 맨 위에 있어 고급을 펼칠 필요가 없다(기존 호환 신호는 남겨 둔다). */
   const goBackup = () => {
     try {
       sessionStorage.setItem('moaplan.me.openAdvanced', '1');
@@ -246,8 +246,8 @@ export function GuestSaveSheet({
               <p className="text-[12.5px] font-extrabold text-[#0B6B4F]">{tr('지금 해 두면 안전해요', 'Safe to do now')}</p>
               <p className="mt-0.5 text-[12px] leading-snug text-[#0B6B4F]/90">
                 {tr(
-                  '① 백업 파일을 한 번 받아 두고, ② 로그인 뒤 ③ 마이 › 고급에서 복원하면 다른 기기에서도 이어져요.',
-                  '① Save a backup file once, ② sign in, then ③ restore in My › Advanced to keep it on other devices.',
+                  "① 백업 파일을 한 번 받아 두고, ② 로그인 뒤 ③ 마이 › '백업 파일에서 복원'으로 불러오면 다른 기기에서도 이어져요.",
+                  "① Save a backup file once, ② sign in, then ③ restore from My › 'Restore from backup' to keep it on other devices.",
                 )}
               </p>
               {/*
@@ -304,7 +304,7 @@ export function GuestSaveSheet({
                * *복원*까지 해야 새 계정에 들어간다(자동 이관은 여전히 보류 — 직접 누르는 길만 안내).
                */}
               {/* v23.73 ③ — 로그인 버튼 위 한 줄(guest-sheet-login-note)이 같은 사실을 말하므로 이 줄은 짧게(시트 높이 예산 유지). */}
-              <p className="mt-0.5 text-[12px] leading-snug text-[#0B6B4F]/85" data-testid="guest-sheet-steps-note">
+              <p className="mt-0.5 text-[13px] leading-snug text-[#0B6B4F]/85" data-testid="guest-sheet-steps-note">
                 {tr('③ 복원까지 해야 이 계정에 남아요.', 'Only after ③ restore does it live in this account.')}
               </p>
               {/*
@@ -318,7 +318,7 @@ export function GuestSaveSheet({
                   {tr('① 백업 저장 → 다운로드 › moaplan-backup-날짜.json', '① Save backup → Downloads › moaplan-backup-date.json')}
                 </span>
                 <span className="block">
-                  {tr("② 로그인 → ③ 마이 › 고급 › '백업 파일에서 복원'", "② Sign in → ③ My › Advanced › 'Restore from a backup file'")}
+                  {tr("② 로그인 → ③ 마이 › '백업 파일에서 복원'", "② Sign in → ③ My › 'Restore from backup file'")}
                 </span>
               </p>
               <p className="mt-0.5 text-[12px] font-semibold leading-snug text-[#0B6B4F]" data-testid="guest-sheet-last-backup">
@@ -399,7 +399,7 @@ export function GuestSaveSheet({
            * 단계 번호 원 + 지금 할 일 한 줄 — 자동 이관은 여전히 보류(직접 누르는 길만 안내).
            */}
           <p
-            className="flex items-center gap-1.5 rounded-xl bg-[#EEF5FF] px-2.5 py-0.5 text-[12px] font-bold leading-snug text-brand-700"
+            className="flex items-center gap-1.5 rounded-xl bg-[#EEF5FF] px-2.5 py-1 text-[13px] font-bold leading-snug text-brand-700"
             data-testid="guest-sheet-next-step"
             data-step={nextStep}
           >
@@ -458,16 +458,19 @@ export function GuestSaveSheet({
                * 겹쳐 읽혔다(Gemini 2순위). 사실은 초록 카드 한 곳(③ 단계 안내)이 맡고, 이 줄은
                * 로그인 자체의 뜻(자동 이관 아님·카카오 새 계정)만 짧게 남긴다.
                */}
-              <p
-                className="px-1 text-[12px] font-semibold leading-snug text-[#7A5A12]"
-                data-testid="guest-sheet-login-note"
-              >
-                {tr(
-                  '로그인해도 이 일정은 계정으로 넘어가지 않아요 · 카카오 로그인은 새 계정으로 시작돼요',
-                  'Signing in does not move these plans; Kakao starts a new account',
-                )}
-              </p>
-              <button
+              {/* v23.84 ③ — 하단 밀도 정돈: 1단계(백업)와 2단계(로그인) 사이를 옅은 구분선으로 나누고,
+                  로그인 고지는 핵심 경고라 13px 로 키운다(문장은 한 줄 그대로). */}
+              <div className="!mt-2 space-y-1.5 border-t border-[#EEF1F5] pt-2" data-testid="guest-sheet-login-group">
+                <p
+                  className="px-1 text-[13px] font-semibold leading-snug text-[#7A5A12]"
+                  data-testid="guest-sheet-login-note"
+                >
+                  {tr(
+                    '로그인해도 이 일정은 계정으로 넘어가지 않아요 · 카카오 로그인은 새 계정으로 시작돼요',
+                    'Signing in does not move these plans; Kakao starts a new account',
+                  )}
+                </p>
+                <button
                 type="button"
                 disabled={linking}
                 onClick={() => void linkGoogle()}
@@ -500,10 +503,11 @@ export function GuestSaveSheet({
                   <LogIn size={15} /> {tr('카카오로 로그인 (새 계정으로 시작)', 'Sign in with Kakao (new account)')}
                 </button>
               )}
+              </div>
             </>
           ) : (
             <>
-              <p className="rounded-xl bg-[#EEF5FF] px-3 py-1.5 text-[12px] font-semibold leading-snug text-brand-700" data-testid="guest-sheet-demo-note">
+              <p className="rounded-xl bg-[#EEF5FF] px-3 py-1.5 text-[13px] font-semibold leading-snug text-brand-700" data-testid="guest-sheet-demo-note">
                 {tr(
                   '데모에서는 계정 연결이 꺼져 있어요 — 아래 백업 파일이 지금 쓸 수 있는 방법이에요.',
                   'Linking is off in this demo — the backup file below is the way to keep it.',

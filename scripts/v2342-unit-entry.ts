@@ -133,8 +133,9 @@ check('⑥ 페이월 — 베타 배지·비교표 머리·옵션 힌트 대비 4
   const pro = read('src/components/ProModal.tsx');
   ok(pro.includes('text-[#8A5A08]'), '베타 배지 색이 바뀌지 않았다');
   ok(!pro.includes('text-[#B3760A]'), '옛 베타 배지 색(#B3760A)이 남아 있다');
-  ok(!/text-center text-brand"/.test(pro), '비교표 머리가 text-brand 그대로다');
-  ok(pro.includes('text-center text-brand-700'), '비교표 머리 brand-700 아님');
+  /* v23.84 ④ — 접힌 비교표를 걷어내고 '패스에서 열려요' 격자가 무료→패스 대비를 맡는다(값은 brand-700). */
+  ok(!/text-center text-brand"/.test(pro), '패스 값이 text-brand 그대로다');
+  ok(/font-extrabold text-brand-700/.test(pro), '패스 값 brand-700 아님');
   ok(!/font-medium text-brand-600"/.test(pro), '옵션 힌트가 brand-600 그대로다');
   const badge = contrast('#8A5A08', '#FFF3D6');
   const head = contrast('#1655BA', '#F7F8FA');

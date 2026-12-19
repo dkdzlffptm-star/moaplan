@@ -40,26 +40,6 @@ const OPTIONS: PlanOption[] = [
   },
 ];
 
-/**
- * 실제 무료/팀 패스 차이만 적는다.
- * 무료로 되는 기능(실시간 공동편집·AI 코스·N빵·영수증 스캔·포토북 30장·기사님 화면)을
- * 유료 혜택처럼 쓰지 않고, '여행 중 편의'만 패스에 둔다.
- */
-const COMPARE: {
-  label: { ko: string; en: string };
-  free: { ko: string; en: string };
-  pro: { ko: string; en: string };
-}[] = [
-  // 표에는 횟수만 적고 기준(계정·일정·베타의 기기)은 위 안내문 한 곳에서만 말한다(v23.31 — 기준 이중 표기 제거).
-  { label: { ko: 'AI 10초 코스', en: 'AI course' }, free: { ko: '2회', en: '2' }, pro: { ko: '무제한', en: 'Unlimited' } },
-  { label: { ko: '영수증 AI 스캔', en: 'Receipt scan' }, free: { ko: '3장', en: '3' }, pro: { ko: '무제한', en: 'Unlimited' } },
-  { label: { ko: '카톡용 송금 요약표 · 정산 리포트', en: 'Transfer summary · settlement report' }, free: { ko: '미리보기', en: 'Preview' }, pro: { ko: 'CSV·PDF·복사', en: 'CSV·PDF·copy' } },
-  { label: { ko: '오프라인 팩', en: 'Offline pack' }, free: { ko: '미리보기', en: 'Preview' }, pro: { ko: '저장 · 열람', en: 'Save · view' } },
-  // v23.45 ③ — 마이페이지 혜택 줄은 '포토북 무제한'을 약속하는데 비교표에는 포토북 행이 없어
-  // 화면끼리 어긋났다(외부 평가 수익 항목 감점). 사진 담기 한도(30장)와 패스의 무제한을 표에 올린다.
-  { label: { ko: '포토북 사진 담기', en: 'Photo book' }, free: { ko: '30장', en: '30 photos' }, pro: { ko: '무제한', en: 'Unlimited' } },
-];
-
 export function ProModal({ open, onClose, headline }: { open: boolean; onClose: () => void; headline?: string }) {
   const [selected, setSelected] = useState('team');
   /* v23.71 ① — 무료 사용자가 팀 패스 결과물(정산 PDF·오프라인 팩) 모양을 먼저 볼 수 있게 샘플 미리보기 모달 */
@@ -327,29 +307,19 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
                 <span className="truncate font-semibold text-ink-soft">{tr('영수증', 'Receipts')}</span>
                 <span className="shrink-0 font-extrabold text-brand-700">{tr('3장↑ 무제한', '3+ unlimited')}</span>
               </li>
-              <li className="flex h-7 items-center justify-between gap-1 rounded-md bg-white px-1.5 ring-1 ring-[#EAF0F7]">
+              <li
+                className="flex h-7 items-center justify-between gap-1 rounded-md bg-white px-1.5 ring-1 ring-[#EAF0F7]"
+                title={tr('정산 리포트 — 무료는 미리보기까지, 팀 패스는 CSV·PDF·복사', 'Settlement report — preview for free, CSV·PDF·copy with a pass')}
+              >
                 <span className="truncate font-semibold text-ink-soft">{tr('정산 리포트', 'Report')}</span>
-                <button
-                  type="button"
-                  onClick={() => setSampleOpen('report')}
-                  className="inline-flex h-[26px] shrink-0 items-center gap-0.5 rounded-full bg-[#F1F7FF] px-2 text-[12px] font-bold leading-none text-brand-700 ring-1 ring-[#B9D2FF] active:bg-brand-50 dark:bg-white/10 dark:text-brand-200 dark:ring-white/20"
-                  data-testid="pro-sample-report"
-                  aria-label={tr('정산 리포트 CSV·PDF·복사 무료 미리보기 (예시 데이터 견본) 열기', 'Open a free preview of the settlement report with sample data')}
-                >
-                  {tr('미리보기', 'Preview')} <span aria-hidden="true">↗</span>
-                </button>
+                <span className="shrink-0 font-extrabold text-brand-700">{tr('CSV·PDF', 'CSV·PDF')}</span>
               </li>
-              <li className="flex h-7 items-center justify-between gap-1 rounded-md bg-white px-1.5 ring-1 ring-[#EAF0F7]">
+              <li
+                className="flex h-7 items-center justify-between gap-1 rounded-md bg-white px-1.5 ring-1 ring-[#EAF0F7]"
+                title={tr('오프라인 팩 — 무료는 미리보기까지, 팀 패스는 저장·열람', 'Offline pack — preview for free, save·view with a pass')}
+              >
                 <span className="truncate font-semibold text-ink-soft">{tr('오프라인팩', 'Offline')}</span>
-                <button
-                  type="button"
-                  onClick={() => setSampleOpen('offline')}
-                  className="inline-flex h-[26px] shrink-0 items-center gap-0.5 rounded-full bg-[#F1F7FF] px-2 text-[12px] font-bold leading-none text-brand-700 ring-1 ring-[#B9D2FF] active:bg-brand-50 dark:bg-white/10 dark:text-brand-200 dark:ring-white/20"
-                  data-testid="pro-sample-offline"
-                  aria-label={tr('오프라인 팩 저장·열람 무료 미리보기 (예시 데이터 견본) 열기', 'Open a free preview of the offline pack with sample data')}
-                >
-                  {tr('미리보기', 'Preview')} <span aria-hidden="true">↗</span>
-                </button>
+                <span className="shrink-0 font-extrabold text-brand-700">{tr('저장·열람', 'Save·view')}</span>
               </li>
               <li className="col-span-2 flex h-7 items-center justify-between gap-1 rounded-md bg-white px-1.5 ring-1 ring-[#EAF0F7]">
                 <span className="truncate font-semibold text-ink-soft">{tr('포토북 사진 담기', 'Photo book')}</span>
@@ -357,59 +327,37 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
               </li>
             </ul>
           </div>
+          {/*
+            v23.84 ④ — 접힌 5행 비교표('무료와 팀 패스, 항목별로 비교')는 위 2열 격자와 같은 5개 항목·같은 숫자를
+            두 번 말해 정보 중복·스크롤 부담이었다(Gemini). 격자 한 곳이 '무료 한도 → 패스에서 열리는 것'을
+            모두 말하도록 칸을 채우고(정산 리포트 CSV·PDF · 오프라인팩 저장·열람), 견본 미리보기 두 버튼은
+            격자 밖 한 줄로 분리한다. 같은 사실을 두 번 적지 않는다.
+          */}
+          <div className="flex flex-wrap items-center justify-between gap-1 border-t border-[#F2F4F6] bg-[#FBFCFD] px-2.5 py-1.5" data-testid="pro-sample-previews">
+            <span className="text-[12px] font-bold text-ink-soft">{tr('견본 먼저 보기', 'Preview samples')}</span>
+            <span className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setSampleOpen('report')}
+                className="relative inline-flex h-[28px] shrink-0 items-center gap-0.5 rounded-full bg-[#F1F7FF] px-2 text-[12px] font-bold leading-none text-brand-700 ring-1 ring-[#B9D2FF] after:absolute after:-inset-y-2 after:inset-x-0 after:content-[''] active:bg-brand-50 dark:bg-white/10 dark:text-brand-200 dark:ring-white/20"
+                data-testid="pro-sample-report"
+                aria-label={tr('정산 리포트 CSV·PDF·복사 무료 미리보기 (예시 데이터 견본) 열기', 'Open a free preview of the settlement report with sample data')}
+              >
+                {tr('정산 리포트', 'Report')} <span aria-hidden="true">↗</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setSampleOpen('offline')}
+                className="relative inline-flex h-[28px] shrink-0 items-center gap-0.5 rounded-full bg-[#F1F7FF] px-2 text-[12px] font-bold leading-none text-brand-700 ring-1 ring-[#B9D2FF] after:absolute after:-inset-y-2 after:inset-x-0 after:content-[''] active:bg-brand-50 dark:bg-white/10 dark:text-brand-200 dark:ring-white/20"
+                data-testid="pro-sample-offline"
+                aria-label={tr('오프라인 팩 저장·열람 무료 미리보기 (예시 데이터 견본) 열기', 'Open a free preview of the offline pack with sample data')}
+              >
+                {tr('오프라인 팩', 'Offline pack')} <span aria-hidden="true">↗</span>
+              </button>
+            </span>
+          </div>
         </div>
       )}
-      <details
-        className="group mt-1.5 overflow-hidden rounded-xl border border-[#EEF1F5]"
-        data-testid="pro-compare-toggle"
-        /*
-         * v23.57 ④ — 펼친 5행 표가 하단 고정 CTA 띠(157px) 뒤로 통째로 숨어, 펼쳐도 1행만 보였다.
-         * 펼칠 때 표를 스크롤 영역 안으로 당겨 올려(고정 띠 높이만큼 scroll-margin) 모든 행을 바로 읽게 한다.
-         */
-        style={{ scrollMarginBottom: 172 }}
-        onToggle={(e) => {
-          const el = e.currentTarget;
-          if (!el.open) return;
-          requestAnimationFrame(() => {
-            try {
-              el.scrollIntoView({ block: 'end', behavior: 'smooth' });
-            } catch {
-              el.scrollIntoView({ block: 'end' });
-            }
-          });
-        }}
-      >
-        <summary
-          className="flex cursor-pointer list-none items-center justify-between gap-2 px-2.5 py-2 text-[12px] font-bold text-ink-soft"
-          data-testid="pro-compare-summary"
-        >
-          <span className="inline-flex items-center gap-1">
-            {tr('무료와 팀 패스, 항목별로 비교 (5개)', 'Free vs Team Pass — compare 5 items')}
-          </span>
-          <span className="shrink-0 text-ink-mute transition-transform group-open:rotate-180">▾</span>
-        </summary>
-        <div className="border-t border-[#EEF1F5]">
-          <div className="grid grid-cols-[1.25fr_1fr_1fr] bg-[#F7F8FA] px-3 py-2 text-[12px] font-bold text-ink-soft">
-            <span>{tr('혜택', 'Benefit')}</span>
-            <span className="text-center">{tr('무료', 'Free')}</span>
-            <span className="text-center text-brand-700">{tr('팀 패스', 'Team Pass')}</span>
-          </div>
-          {COMPARE.map((row, idx) => (
-            <div
-              key={row.label.ko}
-              className={`grid grid-cols-[1.25fr_1fr_1fr] items-center px-3 py-1.5 text-[12px] ${
-                idx % 2 === 0 ? 'bg-white' : 'bg-[#FBFCFD]'
-              }`}
-            >
-              <span className="break-keep pr-1 font-semibold leading-snug text-ink-soft">{tr(row.label.ko, row.label.en)}</span>
-              <span className="text-center leading-snug text-ink-soft">{tr(row.free.ko, row.free.en)}</span>
-              <span className="text-center font-semibold leading-snug text-brand-700">{tr(row.pro.ko, row.pro.en)}</span>
-            </div>
-          ))}
-        </div>
-      </details>
-
-
       {/*
        * 결제 조건 8줄을 그대로 펼쳐 두면 구매 모달이 아니라 법무 고지서처럼 읽힌다(v23.30 평가).
        * 지금 알아야 하는 한 줄만 남기고, 나머지는 접어 둔 '자세한 이용 안내'로 옮겼다(v23.31).

@@ -45,8 +45,8 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.83', BUILD_TAG);
-  ok(pkg.version === '0.8.83', pkg.version);
+  ok(BUILD_TAG === 'v23.84', BUILD_TAG);
+  ok(pkg.version === '0.8.84', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -64,14 +64,14 @@ check("② ProModal — 팀 패스 효용 한 줄이 경계 카드 **위**에서
   ok(!/3,900원/.test(line), '효용 줄에 금액이 들어갔다(3,900원 1회 계약)');
   /* 카드 아래에 같은 장면을 되풀이하지 않는다 — 옮겼으므로 pro-pass-example 은 파일에 1회만. */
   ok((pro.match(/data-testid="pro-pass-example"/g) ?? []).length === 1, '효용 줄이 두 곳에 있다(중복)');
-  const glance = pro.slice(glanceAt, pro.indexOf('data-testid="pro-compare-toggle"', glanceAt));
+  const glance = pro.slice(glanceAt, pro.indexOf('data-testid="pro-terms-accordion"', glanceAt));
   ok(/data-testid="pro-free-forever"/.test(glance), "'계속 무료' 줄이 사라졌다");
   ok(/data-testid="pro-pass-unlocks"/.test(glance), "'패스에서 열려요' 줄이 사라졌다");
   ok(/data-testid="pro-free-baseline"/.test(glance), '금액 기준 줄이 사라졌다');
   /* 접힌 약관(pro-terms-accordion)의 금액은 화면에 보이지 않는다 — 보이는 영역(약관 앞까지)만 센다. */
   const visible = pro.slice(0, pro.indexOf('data-testid="pro-terms-accordion"'));
   ok((visible.match(/3,900원/g) ?? []).length === 1, `보이는 3,900원이 ${(visible.match(/3,900원/g) ?? []).length}곳`);
-  ok(/data-testid="pro-compare-summary"/.test(pro), '접힌 5행 상세가 사라졌다');
+  ok(/data-testid="pro-terms-accordion"/.test(pro), '자세한 이용 안내(접힘)가 사라졌다');
   return '카드 위 효용 1줄(무료로 충분 / 정산에 필요) · 중복 0 · 금액 1회 · 4+5 경계 유지';
 });
 

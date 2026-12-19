@@ -140,7 +140,7 @@ try {
   record('① 펼치면 본문·버튼이 나온다', open.body === true && /Google로 연결하면/.test(open.bodyText ?? ''), (open.bodyText ?? '없음').slice(0, 60));
   record('① 펼친 본문에 "카카오는 새 계정" 고지', /카카오 로그인은 새 계정으로 시작돼요/.test(open.bodyText ?? ''), (open.bodyText ?? '').slice(-40));
   record('① 펼친 데모 안내 한 줄', /데모에서는 계정 연결이 꺼져 있어요/.test(open.demoNote ?? ''), open.demoNote ?? '없음');
-  record('① 펼친 배너도 200px 이하', (open.banner?.h ?? 9e9) <= 200, `${open.banner?.h}px`);
+  record('① 펼친 배너도 220px 이하(v23.84 ③ 본문 13px 상향 계약)', (open.banner?.h ?? 9e9) <= 220, `${open.banner?.h}px`);
   await shot(p, 'c02-me-expanded');
 
   await p.getByTestId('guest-warning-toggle').click().catch(() => undefined);
@@ -175,27 +175,28 @@ try {
         const r = el.getBoundingClientRect();
         return { top: Math.round(r.top), bottom: Math.round(r.bottom), h: Math.round(r.height) };
       };
+      /* v23.84 ④ — 접힌 비교표 제거, 경계 격자('패스에서 열려요')가 비교를 맡는다. */
       const det = q('[data-testid="pro-compare-toggle"]');
-      const grid = [...dlg.querySelectorAll('div')].find((d) => (d.className ?? '').includes('grid-cols-[1.25fr_1fr_1fr]') && (d.innerText ?? '').trim().startsWith('혜택'));
-      const wrap = grid?.parentElement;
-      const visibleRows = wrap ? [...wrap.children].filter((c) => (c.className ?? '').includes('grid-cols-') && c.getBoundingClientRect().height > 4).length : 0;
+      const grid = q('[data-testid="pro-pass-unlocks"]');
+      const cells = grid ? [...grid.querySelectorAll('li')] : [];
+      const visibleRows = cells.filter((c) => c.getBoundingClientRect().height > 4).length;
       return {
         open: det?.hasAttribute('open') ?? null,
         card: box(q('[data-testid="pro-option-team"]')),
         hint: box(q('[data-testid="pro-option-team"] p.text-brand-700')),
         baseline: box(q('[data-testid="pro-free-baseline"]')),
-        summary: box(q('[data-testid="pro-compare-summary"]')),
+        summary: box(grid),
         cta: box(q('[data-testid="pro-trial-start"]')?.closest('div.sticky')),
-        rows: wrap ? [...wrap.children].filter((c) => (c.className ?? '').includes('grid-cols-')).length : 0,
+        rows: cells.length,
         visibleRows,
-        summaryText: (q('[data-testid="pro-compare-summary"]')?.innerText ?? '').replace(/\s+/g, ' ').trim(),
+        summaryText: (q('[data-testid="pro-pass-unlocks"]')?.innerText ?? '').replace(/\s+/g, ' ').trim(),
         money: (dlg.innerText.match(/3,900원/g) ?? []).length,
         baselineText: (q('[data-testid="pro-free-baseline"]')?.innerText ?? '').replace(/\s+/g, ' ').trim(),
       };
     });
   const payFolded = await readPay();
-  record('② 비교표가 기본 접힘', payFolded?.open === false && payFolded?.visibleRows === 0, `open ${payFolded?.open} · 보이는 행 ${payFolded?.visibleRows}`);
-  record('② 접힌 요약 줄에 "항목별로 비교 (5개)"', /항목별로 비교 \(5개\)/.test(payFolded?.summaryText ?? ''), payFolded?.summaryText ?? '없음');
+  record('② 중복 5행 비교표 없음(v23.84 ④ 격자로 통합)', payFolded?.open === null && payFolded?.rows === 5, `open ${payFolded?.open} · 격자 칸 ${payFolded?.rows}`);
+  record('② 경계 격자 "패스에서 열려요"가 접힘 없이 보인다', payFolded?.visibleRows === 5 && /패스에서 열려요/.test(payFolded?.summaryText ?? ''), `${payFolded?.visibleRows}칸 · ${(payFolded?.summaryText ?? '').slice(0, 30)}`);
   record('② 옵션 카드가 기준 줄·비교표보다 위', (payFolded?.card?.bottom ?? 9e9) <= (payFolded?.baseline?.top ?? 0) && (payFolded?.baseline?.bottom ?? 9e9) <= (payFolded?.summary?.top ?? 0), `카드 ${payFolded?.card?.bottom} ≤ 기준 ${payFolded?.baseline?.top} ≤ 토글 ${payFolded?.summary?.top}`);
   const overlapFolded = payFolded?.hint && payFolded?.cta ? Math.max(0, payFolded.hint.bottom - payFolded.cta.top) : null;
   record('② 옵션 카드 힌트가 고정 CTA에 가리지 않는다', overlapFolded === 0, `힌트 아래 ${payFolded?.hint?.bottom} · CTA 위 ${payFolded?.cta?.top} · 겹침 ${overlapFolded}px`);
@@ -204,7 +205,7 @@ try {
 
   await expandCompare(p);
   const payOpen = await readPay();
-  record('② 펼치면 비교표 5행(머리 포함 6)이 보인다', payOpen?.open === true && payOpen?.rows === 6 && payOpen?.visibleRows === 6, `open ${payOpen?.open} · 행 ${payOpen?.rows}/${payOpen?.visibleRows}`);
+  record('② 격자는 펼침 상태와 무관하게 5칸이 모두 보인다', payOpen?.open === null && payOpen?.rows === 5 && payOpen?.visibleRows === 5, `open ${payOpen?.open} · 칸 ${payOpen?.rows}/${payOpen?.visibleRows}`);
   await shot(p, 'c04-paywall-open');
   await p.keyboard.press('Escape').catch(() => undefined);
   await p.waitForTimeout(400);

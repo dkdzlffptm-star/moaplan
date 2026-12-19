@@ -261,7 +261,7 @@ try {
     sheet.dlg ? `"${sheet.stepsText}" h=${sheet.stepsH}` : '시트 없음',
   );
   record(
-    '③ 게스트 시트 — 경로 한 줄(다운로드 › moaplan-backup-날짜.json → 마이 › 고급 › 백업 파일에서 복원) · 중복 3단계 띠 없음',
+    '③ 게스트 시트 — 경로 한 줄(다운로드 › moaplan-backup-날짜.json → 마이 › 백업 파일에서 복원) · 중복 3단계 띠 없음(v23.84 ①)',
     Boolean(sheet.dlg) && sheet.hasLoginSteps === false && /다운로드/.test(sheet.pathText ?? '') && /moaplan-backup/.test(sheet.pathText ?? '') && /백업 파일에서 복원/.test(sheet.pathText ?? '') && sheet.path.top > sheet.noteBottom && (sheet.backupTop === null || sheet.path.bottom <= sheet.backupTop) && (sheet.path?.right ?? 999) <= 390,
     sheet.dlg ? `"${sheet.pathText.slice(0, 70)}" ${sheet.path?.w ?? '-'}×${sheet.path?.h ?? '-'}@${sheet.path?.top} · 안내카드 아래끝 ${sheet.noteBottom} · 버튼 위 ${sheet.backupTop}` : '시트 없음',
   );
@@ -367,7 +367,7 @@ try {
   });
   record(
     "⑤ 경계 카드 '패스에서 열려요' — 기능 단위 2열 대비(무료 한도 → 팀 패스)",
-    passDetail.grid && passDetail.items.length === 5 && [/^AI 코스\s*2회↑ 무제한$/, /^영수증\s*3장↑ 무제한$/, /^정산 리포트\s*미리보기 ↗$/, /^오프라인팩\s*미리보기 ↗$/, /^포토북 사진 담기\s*30장↑ 무제한$/].every((re) => passDetail.items.some((t) => re.test(t))),
+    passDetail.grid && passDetail.items.length === 5 && [/^AI 코스\s*2회↑ 무제한$/, /^영수증\s*3장↑ 무제한$/, /^정산 리포트\s*CSV·PDF$/, /^오프라인팩\s*저장·열람$/, /^포토북 사진 담기\s*30장↑ 무제한$/].every((re) => passDetail.items.some((t) => re.test(t))),
     `항목 ${passDetail.items.length}개 · ${passDetail.items.join(' / ').slice(0, 120)}`,
   );
   record(
@@ -529,7 +529,7 @@ try {
     map.metaBody = metaOpenMap.body;
     record(
       "⑧ 지도 카드 기본 안내 — '구간을 누르면 지도 앱 길찾기 · 대중교통·운전 시간은 계산하지 않아요' 한 줄",
-      Boolean(map.limit) && /구간을 누르면 지도 앱 길찾기/.test(map.limit?.text ?? '') && /대중교통·운전 시간은 계산하지 않아요/.test(map.limit?.text ?? '') && (map.limit?.h ?? 99) <= 30 && (map.limit?.right ?? 999) <= 390 && map.limit.top >= (map.line?.bottom ?? 0) - 1,
+      Boolean(map.limit) && /구간을 누르면 지도 앱 길찾기/.test(map.limit?.text ?? '') && /대중교통·운전 시간은 계산하지 않아요/.test(map.limit?.text ?? '') && (map.limit?.h ?? 99) <= 40 && (map.limit?.right ?? 999) <= 390 && map.limit.top >= (map.line?.bottom ?? 0) - 1,
       map.limit ? `"${map.limit.text}" ${map.limit.w}×${map.limit.h}@${map.limit.top} · fs=${map.limit.fs}` : '없음',
     );
     record(

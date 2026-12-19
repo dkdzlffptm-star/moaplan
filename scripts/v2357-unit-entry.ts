@@ -42,8 +42,8 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(/^v23\.83$/.test(BUILD_TAG), BUILD_TAG);
-  ok(pkg.version === '0.8.83', pkg.version);
+  ok(/^v23\.84$/.test(BUILD_TAG), BUILD_TAG);
+  ok(pkg.version === '0.8.84', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -110,17 +110,13 @@ check("⑤ PlaceSheet — '기다리지 않기'가 곧바로 '기타 입력 방�
 });
 
 /* ⑥ */
-check('⑥ ProModal — 5행 상세표를 펼치면 고정 CTA 뒤로 숨지 않는다(가독성)', () => {
+check('⑥ ProModal — 5행 비교표 제거(v23.84 ④) · 경계 격자가 CSV·PDF·저장·열람을 한 곳에서 말한다', () => {
   const pm = code('src/components/ProModal.tsx');
-  const at = pm.indexOf('data-testid="pro-compare-toggle"');
-  ok(at > 0, '5행 비교표 토글이 없다');
-  const block = pm.slice(at - 300, at + 900);
-  ok(/style=\{\{ scrollMarginBottom: 172 \}\}/.test(block), '고정 CTA 높이만큼 scroll-margin 이 없다');
-  ok(/onToggle=\{\(e\) => \{/.test(block), '펼칠 때 스크롤하는 처리(onToggle)가 없다');
-  ok(/el\.scrollIntoView\(\{ block: 'end'/.test(block), 'scrollIntoView(block: end) 가 없다');
-  ok(/CSV·PDF·복사/.test(pm), "팀 패스 칸 문구가 360px 에서 한 줄로 읽히는 형태가 아니다");
-  ok(/break-keep pr-1 font-semibold leading-snug text-ink-soft/.test(pm), '항목 이름 칸이 단어 중간에서 끊긴다(keep-all 없음)');
-  ok(/data-testid="pro-compare-glance"/.test(pm) && /data-testid="pro-pass-unlocks"/.test(pm), '경계 카드(기준 줄·2열 칸)가 사라졌다');
+  ok(!/pro-compare-toggle/.test(pm), '중복 비교표가 남았다(v23.84 ④ 제거)');
+  ok(/CSV·PDF/.test(pm) && /저장·열람/.test(pm), '격자 칸이 패스 값을 말하지 않는다');
+  ok(/font-extrabold text-brand-700/.test(pm) && /text-brand-700/.test(pm), '패스 값 강조가 없다');
+  ok(/data-testid="pro-compare-glance"/.test(pm) && /data-testid="pro-pass-unlocks"/.test(pm) && /data-testid="pro-sample-previews"/.test(pm), '경계 카드(기준 줄·2열 칸·견본 줄)가 사라졌다');
+  ok(/data-testid="pro-terms-accordion"/.test(pm), '자세한 이용 안내가 없다');
   /* v23.43 ④ — 금액은 화면에 한 번(기준 줄). 표·카드에서 3,900원을 되풀이하지 않는다. */
   const money = [...pm.matchAll(/3,900원/g)].map((m) => m[0]);
   ok(money.length <= 2, `3,900원 표기가 ${money.length}곳`);

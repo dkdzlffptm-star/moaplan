@@ -491,7 +491,7 @@ export function SettingsScreen({
             </button>
             {guestWarnOpen && (
               <div className="mt-1.5" data-testid="guest-warning-body">
-                <p className="text-[11.5px] leading-relaxed text-[#7A5A12]/85">{t('me.guestWarnBody')}</p>
+                <p className="text-[13px] leading-relaxed text-[#7A5A12]/90">{t('me.guestWarnBody')}</p>
               {/*
                * v23.50 ③ — 자동 1회 안내 시트를 닫은 게스트가 **다시 열 방법**을 마이에도 둔다.
                * 이 배너는 접혀 있으면 제목 한 줄만 보이므로, 펼친 본문 끝에 한 줄 링크로 붙인다
@@ -547,7 +547,7 @@ export function SettingsScreen({
          * 항상 보이게 두되, 배너 자체 높이 계약(v23.46/v23.47: 접힘 1줄 ≤80px)은 건드리지 않는다.
          */}
         {user.is_guest && (
-          <p className="-mt-1 px-1 text-[10px] leading-relaxed text-ink-faint" data-testid="me-storage-note">
+          <p className="-mt-1 px-1 text-[12px] leading-snug text-ink-soft" data-testid="me-storage-note">
             {tr(
               '보관 기간: 앱을 지우기 전까지 · 지우기: 브라우저 설정 › 사이트 데이터 삭제 (백업 파일은 파일 관리자 › 다운로드)',
               'Kept until the app is gone · Delete: browser settings › site data (backup: Files › Downloads)',
@@ -596,6 +596,68 @@ export function SettingsScreen({
               <p className="mt-0.5 text-[17px] font-extrabold text-ink">{t('me.placeCount', { n: stats.items })}</p>
             </div>
           </div>
+        </section>
+
+        {/*
+         * v23.84 ① — 복원 경로 1탭 단축(3자 공통 1순위): 마이 › 고급을 펼쳐야 보이던
+         * '백업 파일에서 복원'을 마이 상단 '백업·복원' 카드로 꺼내 노출한다. 게스트 저장 시트·
+         * 로그인 직후 1회성 복원 안내가 가리키는 곳도 이 카드다(자동 이관은 계속 보류).
+         */}
+        <section className="card p-3.5" data-testid="me-backup-card">
+          <div className="flex items-start gap-2.5">
+            <span className="mt-0.5 shrink-0 text-brand">
+              <Database size={17} />
+            </span>
+            <div className="min-w-0 flex-1">
+              <h2 className="text-[13.5px] font-extrabold text-ink">{tr('백업·복원', 'Backup & restore')}</h2>
+              <p className="mt-0.5 break-keep text-[12px] leading-snug text-ink-soft">
+                {tr(
+                  '백업 파일(JSON)을 받아 두면 기기를 바꾸거나 데이터를 지워도 일정을 새 일정으로 다시 불러올 수 있어요.',
+                  'Keep a backup file (JSON) to bring your plans back as new plans on another device or after clearing data.',
+                )}
+              </p>
+            </div>
+          </div>
+          {!user.is_guest && readLastBackupAt() && !restoreNotice && (
+            <p className="mt-1 text-[12px] font-semibold leading-snug text-brand-700" data-testid="me-guest-restore-hint">
+              {tr(
+                "게스트 때 백업해 두었다면 '백업 파일에서 복원'으로 이 계정에 불러와요.",
+                "Backed up as a guest? Use 'Restore from a backup file' to bring it into this account.",
+              )}
+            </p>
+          )}
+          <div className="mt-2.5 grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              disabled={backupBusy === 'export'}
+              onClick={() => void exportBackup()}
+              className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-brand-50 px-2 text-[13px] font-bold text-brand ring-1 ring-brand-200 active:bg-white disabled:opacity-60"
+              data-testid="me-backup-export"
+            >
+              <Download size={15} />
+              {backupBusy === 'export' ? tr('만드는 중…', 'Preparing…') : tr('백업 파일 저장', 'Save backup')}
+            </button>
+            <button
+              type="button"
+              disabled={backupBusy === 'restore'}
+              onClick={() => backupRef.current?.click()}
+              className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-brand px-2 text-[13px] font-bold text-white active:opacity-90 disabled:opacity-60"
+              data-testid="me-restore-file"
+            >
+              <Upload size={15} />
+              {backupBusy === 'restore' ? tr('복원 중…', 'Restoring…') : tr('백업 파일에서 복원', 'Restore from backup')}
+            </button>
+          </div>
+          <input
+            ref={backupRef}
+            type="file"
+            accept="application/json,.json"
+            className="hidden"
+            onChange={(e) => {
+              void restoreBackup(e.target.files?.[0]);
+              e.target.value = '';
+            }}
+          />
         </section>
 
         <button
@@ -822,61 +884,14 @@ export function SettingsScreen({
             <span className="min-w-0 flex-1">
               <span className="block text-[13.5px] font-semibold text-ink">{tr('고급', 'Advanced')}</span>
               <span className="mt-0.5 block text-[10.5px] leading-relaxed text-ink-faint">
-                {tr('일정 백업·복원, 저장소, 앱 버전', 'Backup and restore, storage, app version')}
+                {tr('저장소, 앱 버전', 'Storage, app version')}
               </span>
             </span>
             <ChevronRight size={16} className={`shrink-0 text-ink-faint transition-transform ${advancedOpen ? 'rotate-90' : ''}`} />
           </button>
           {advancedOpen && (
             <div className="border-t border-[#F2F4F6]" data-testid="me-advanced-body">
-              <MenuRow
-                icon={<Download size={17} />}
-                label={t('me.backup')}
-                value={backupBusy === 'export' ? tr('만드는 중…', 'Preparing…') : undefined}
-                onClick={() => void exportBackup()}
-              />
-              {/*
-               * v23.44 ④ — 백업을 받는 곳과 **가져오는 곳**을 한 줄로 이어 준다.
-               * 마이 › 고급에는 '일정 백업 파일 저장'과 '백업 파일에서 복원' 두 줄이 나란히 있는데,
-               * 백업을 받아 둔 사람이 새 기기·새로 설치한 앱에서 어디를 눌러야 하는지 알 길이 없었다.
-               */}
-              <p className="-mt-1 px-4 pb-2 text-[10.5px] leading-relaxed text-ink-soft" data-testid="me-backup-hint">
-                {tr(
-                  "다른 기기에서는 아래 '백업 파일에서 복원'으로 불러와요.",
-                  "On another device, use 'Restore from backup file' below.",
-                )}
-              </p>
-              {/*
-               * v23.79 ② — 게스트로 쓰다가 로그인한 사람도 같은 자리에서 길을 찾게 한다(자동 이관은 보류 유지).
-               * 홈 가져오기 카드·저장 시트와 같은 말(마이 › 고급 › '백업 파일에서 복원')로 이어 준다.
-               */}
-              {!user.is_guest && readLastBackupAt() && !restoreNotice && (
-                <p className="-mt-1 px-4 pb-2 text-[11px] leading-relaxed text-brand-700" data-testid="me-guest-restore-hint">
-                  {tr(
-                    "게스트 때 백업해 두었다면 로그인 뒤 여기서 '백업 파일에서 복원'으로 이 계정에 불러와요.",
-                    "Backed up while browsing as a guest? Use 'Restore from backup file' here to bring it into this account.",
-                  )}
-                </p>
-              )}
-              <Divider />
-              <MenuRow
-                icon={<Upload size={17} />}
-                label={t('me.restoreFile')}
-                value={backupBusy === 'restore' ? tr('복원 중…', 'Restoring…') : undefined}
-                onClick={() => backupRef.current?.click()}
-                testId="me-restore-file"
-              />
-              <input
-                ref={backupRef}
-                type="file"
-                accept="application/json,.json"
-                className="hidden"
-                onChange={(e) => {
-                  void restoreBackup(e.target.files?.[0]);
-                  e.target.value = '';
-                }}
-              />
-              <Divider />
+              {/* v23.84 ① — 백업·복원 두 버튼은 마이 상단 '백업·복원' 카드(me-backup-card)로 나갔다. */}
               <MenuRow
                 icon={<Database size={17} />}
                 label={t('me.storage')}
@@ -897,7 +912,7 @@ export function SettingsScreen({
                     dataMode === 'demo'
                       ? '데모 모드예요. 모든 일정은 이 기기 브라우저(localStorage)에만 저장되고 서버로 전송되지 않아요. 브라우저 데이터를 지우면 사라지니 백업을 받아 두세요.'
                       : user.is_guest
-                        ? '게스트로 쓰는 동안 일정은 이 기기와 서버에 함께 저장돼요. 다만 계정이 아니라 앱을 지우거나 기기를 바꾸면 다시 열 수 없으니, 마이 › 고급에서 백업 파일을 받아 두세요.'
+                        ? '게스트로 쓰는 동안 일정은 이 기기와 서버에 함께 저장돼요. 다만 계정이 아니라 앱을 지우거나 기기를 바꾸면 다시 열 수 없으니, 마이 맨 위 백업·복원에서 백업 파일을 받아 두세요.'
                         : 'Supabase와 연결되어 기기 간에 일정이 동기화돼요.',
                   )
                 }
@@ -952,11 +967,12 @@ export function SettingsScreen({
           <MenuRow icon={<Trash2 size={17} />} label={t('me.deleteAccount')} danger onClick={openDelete} />
         </section>
 
+        {/* v23.84 ③ — 데모 안내도 중요 고지라 12px ink-soft 로 올린다. */}
         {dataMode === 'demo' && (
-          <p className="px-1 text-[10.5px] leading-relaxed text-ink-faint">
+          <p className="px-1 text-[12px] leading-relaxed text-ink-soft" data-testid="me-demo-note">
             {tr(
-              '지금은 데모 버전이에요. 일정·사진은 이 기기 브라우저에만 임시 저장되며, 브라우저 데이터를 지우면 사라져요. 위의 고급 → 일정 백업 파일 저장으로 미리 보관해 두세요. Supabase 환경변수를 설정하면 로그인과 데이터가 서버에 저장되고, 여러 기기에서 같은 일정을 볼 수 있어요.',
-              'This is the demo build. Plans and photos live only in this browser, and clearing browser data erases them. Save a copy in Advanced → Save a backup file. With Supabase configured, sign-in and data live on the server and open on every device.',
+              '지금은 데모 버전이에요. 일정·사진은 이 기기 브라우저에만 임시 저장되며, 브라우저 데이터를 지우면 사라져요. 위의 백업·복원 카드 → 백업 파일 저장으로 미리 보관해 두세요. Supabase 환경변수를 설정하면 로그인과 데이터가 서버에 저장되고, 여러 기기에서 같은 일정을 볼 수 있어요.',
+              'This is the demo build. Plans and photos live only in this browser, and clearing browser data erases them. Save a copy from the Backup & restore card above → Save backup file. With Supabase configured, sign-in and data live on the server and open on every device.',
             )}
           </p>
         )}
@@ -1057,7 +1073,7 @@ export function SettingsScreen({
             ? [
                 {
                   q: '일정이 갑자기 사라졌어요',
-                  a: '지금은 이 기기 브라우저에 임시 저장돼요. 브라우저 데이터를 지우면 함께 사라지니 마이페이지 → 고급 → 일정 백업 파일 저장(JSON)으로 보관해 주세요. 복원은 같은 곳의 백업 파일에서 복원으로 할 수 있어요.',
+                  a: '지금은 이 기기 브라우저에 임시 저장돼요. 브라우저 데이터를 지우면 함께 사라지니 마이페이지 맨 위 백업·복원 → 백업 파일 저장(JSON)으로 보관해 주세요. 복원은 같은 카드의 백업 파일에서 복원으로 할 수 있어요.',
                 },
                 {
                   q: '친구 폰에서 공유 링크가 안 열려요',
@@ -1083,7 +1099,7 @@ export function SettingsScreen({
             : [
                 {
                   q: 'My plans suddenly disappeared',
-                  a: 'This demo stores plans in this browser. Clearing browser data erases them, so save a backup in My page → Advanced → Save a backup file (JSON) and restore it from the same menu.',
+                  a: 'This demo stores plans in this browser. Clearing browser data erases them, so save a backup from the Backup & restore card at the top of My page, and restore it from the same card.',
                 },
                 {
                   q: 'The share link will not open on my friend’s phone',

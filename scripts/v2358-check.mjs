@@ -144,8 +144,8 @@ try {
       `힌트겹침=${pay.hintOverlap} scrollW=${pay.scrollW} glanceW=${pay.glance?.w}`,
     );
     record(
-      `② ${w}px — 3,900원 1회 · 기준 줄 보이고 · 5행 상세는 기본 접힘`,
-      pay.money === 1 && /지금은 전부 무료 · 정식 출시 후 팀 패스 3,900원/.test(pay.baseline?.text ?? '') && pay.compareOpen === false,
+      `② ${w}px — 3,900원 1회 · 기준 줄 보이고 · 중복 비교표 없음(v23.84 ④)`,
+      pay.money === 1 && /지금은 전부 무료 · 정식 출시 후 팀 패스 3,900원/.test(pay.baseline?.text ?? '') && pay.compareOpen === null,
       `금액 ${pay.money}곳 · 접힘 open=${pay.compareOpen}`,
     );
     await shot(p, w === 390 ? '01-paywall-boundary' : '02-paywall-boundary-360');
@@ -361,9 +361,9 @@ try {
   });
   if (fallback.present) {
     record(
-      '⑥ 폴백 고지 — 10.5~12px 굵은 글자·role=status 로 지도 위에서 눈에 띈다',
-      /* v23.75 ② — RouteMap 고지는 컴팩트 카드 안 11.5px 한 줄 · MapPickerSheet 배지는 10.5px. */
-      ['10.5px', '11.5px', '12px'].includes(fallback.fs) && Number(fallback.weight) >= 700 && fallback.role === 'status' && /구글맵이 지금 안 떠서/.test(fallback.why ?? '') && fallback.scrollW <= 390,
+      '⑥ 폴백 고지 — 10.5~13px 굵은 글자·role=status 로 지도 위에서 눈에 띈다',
+      /* v23.75 ②·v23.84 ③ — RouteMap 고지는 13px 한 줄 스트립 · MapPickerSheet 배지는 10.5px. */
+      ['10.5px', '11.5px', '12px', '13px'].includes(fallback.fs) && Number(fallback.weight) >= 700 && fallback.role === 'status' && /구글맵이 지금 안 떠서/.test(fallback.why ?? '') && fallback.scrollW <= 390,
       `fs=${fallback.fs} weight=${fallback.weight} w=${fallback.w} h=${fallback.h} · ${fallback.lines?.slice(0, 70)}`,
     );
   } else {

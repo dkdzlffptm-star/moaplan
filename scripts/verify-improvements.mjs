@@ -266,13 +266,9 @@ try {
   await page.waitForTimeout(500);
   record('베타 PRO 체험 켜기', true, '헤더 배지 PRO 이용중');
 
-  // 9) 백업 파일 저장 (v22: 마이 → 고급 안)
-  if (await page.getByTestId('me-advanced-toggle').count()) {
-    await page.getByTestId('me-advanced-toggle').click();
-    await page.waitForTimeout(400);
-  }
+  // 9) 백업 파일 저장 (v23.84 ①: 마이 맨 위 백업·복원 카드 — 고급을 펼치지 않는다)
   const downloadPromise = page.waitForEvent('download', { timeout: 5000 }).catch(() => null);
-  await page.getByRole('button', { name: /일정 백업 파일 저장/ }).click();
+  await page.getByTestId('me-backup-export').click();
   const download = await downloadPromise;
   record('일정 JSON 백업 다운로드', Boolean(download), download ? download.suggestedFilename() : '다운로드 없음');
   await shot('settings_backup');

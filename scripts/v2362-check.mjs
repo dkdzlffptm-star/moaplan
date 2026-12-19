@@ -154,7 +154,9 @@ try {
     await p.getByTestId('pro-compare-summary').click().catch(() => undefined);
     await p.waitForTimeout(1200);
     const five = await p.evaluate(() => {
-      const rows = Array.from(document.querySelectorAll('[data-testid="pro-compare-toggle"] .grid')).slice(1);
+      const dlg0 = document.querySelector('[role="dialog"]');
+      if (dlg0) dlg0.scrollTop = dlg0.scrollHeight;
+      const rows = Array.from(document.querySelectorAll('[data-testid="pro-pass-unlocks"] li'));
       const dlg = document.querySelector('[role="dialog"]');
       const foot = dlg?.querySelector('.sticky');
       const fb = foot ? foot.getBoundingClientRect() : null;
@@ -166,7 +168,7 @@ try {
       };
     });
     record(
-      `① ${w}px — 5행 상세를 펼쳐도 전부 고정 CTA 위 · 3,900원 1회 · CTA/고지 배치 불변`,
+      `① ${w}px — 경계 격자 5칸이 끝까지 스크롤해 고정 CTA 위(v23.84 ④) · 3,900원 1회 · CTA/고지 배치 불변`,
       five.n === 5 && five.hidden === 0 && five.lastBottom <= (five.footTop ?? 0) && pay.money === 1 &&
         (pay.note?.top ?? 0) >= (pay.cta?.bottom ?? 0) - 2 && /정식 요금은 출시 때 따로 안내/.test(pay.note?.text ?? ''),
       `행=${five.n} 가림=${five.hidden} 마지막=${five.lastBottom} CTA상단=${five.footTop} · 금액 ${pay.money}곳`,

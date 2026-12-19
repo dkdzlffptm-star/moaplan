@@ -236,7 +236,7 @@ try {
     );
     record(
       "③ 390px — 지도 메타 접힘 토글 '지도 안내 · 출처(OSM)' 한 단어 노출 · 12px · h ≤ 30 · map-note h ≤ 120 · '자세히' 유지",
-      Boolean(m.toggle && m.limit) && m.more === null && m.toggle?.text === '지도 안내 · 출처(OSM)' && m.toggle?.fs === 12 && (m.toggle?.h ?? 99) <= 30 && m.toggle?.expanded === 'false' && m.body === false && m.limit?.fs === 12 && (m.note?.h ?? 999) <= 120 && (m.note?.right ?? 999) <= 390 && m.scrollW <= 390,
+      Boolean(m.toggle && m.limit) && m.more === null && m.toggle?.text === '지도 안내 · 출처(OSM)' && m.toggle?.fs === 12 && (m.toggle?.h ?? 99) <= 30 && m.toggle?.expanded === 'false' && m.body === false && m.limit?.fs === 13 && (m.note?.h ?? 999) <= 120 && (m.note?.right ?? 999) <= 390 && m.scrollW <= 390,
       `토글 \"${m.toggle?.text}\" fs=${m.toggle?.fs} h=${m.toggle?.h} · 자세히 ${m.more?.w}×${m.more?.h} · 한계 fs=${m.limit?.fs} · map-note h=${m.note?.h} · active=${m.active}`,
     );
     await shot(p2, '03-map-one-bar');

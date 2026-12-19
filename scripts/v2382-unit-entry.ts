@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.83', BUILD_TAG);
-  ok(pkg.version === '0.8.83', pkg.version);
+  ok(BUILD_TAG === 'v23.84', BUILD_TAG);
+  ok(pkg.version === '0.8.84', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -50,15 +50,15 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
 check('② GuestSaveSheet 문구 모순 해소 — ① 백업 → ② 로그인 → ③ 복원 순서 통일 · 자동 이관 오해 문구 0 · 12px 이상', () => {
   const g = code('src/components/GuestSaveSheet.tsx');
   ok(/data-testid="guest-save-keep"/.test(g), '안전 조치 카드가 없다');
-  ok(/① 백업 파일을 한 번 받아 두고, ② 로그인 뒤 ③ 마이 › 고급에서 복원하면/.test(g), '안전 조치 카드가 ①→②→③ 순서로 통일되지 않았다');
+  ok(/① 백업 파일을 한 번 받아 두고, ② 로그인 뒤 ③ 마이 › '백업 파일에서 복원'으로/.test(g), '안전 조치 카드가 ①→②→③ 순서로 통일되지 않았다(v23.84 ① 새 경로)');
   ok(!/받아 두거나 Google로 연결하면/.test(g), '자동 이관처럼 읽히는 옛 문구가 남았다');
   ok(!/Google로 연결하고 이어 쓰기/.test(g), "'연결하고 이어 쓰기' 버튼 문구가 남았다(자동 이관 오해)");
   ok(/Google로 로그인/.test(g), "Google 버튼이 'Google로 로그인'이 아니다");
   ok(/카카오로 로그인/.test(g), "카카오 버튼이 '카카오로 로그인'이 아니다");
   ok(/백업 파일로 저장하러 가기/.test(g) && /백업 파일 다시 저장/.test(g), '백업 버튼이 ① 단계로 표시되지 않는다');
-  ok(/① 백업 저장 → 다운로드 › moaplan-backup-날짜\.json/.test(g) && /② 로그인 → ③ 마이 › 고급 › '백업 파일에서 복원'/.test(g), '경로 상자가 ①→②→③ 순서가 아니다');
+  ok(/① 백업 저장 → 다운로드 › moaplan-backup-날짜\.json/.test(g) && /② 로그인 → ③ 마이 › '백업 파일에서 복원'/.test(g), '경로 상자가 ①→②→③ 순서가 아니다(v23.84 ① 새 경로)');
   ok(/③ 복원까지 해야 이 계정에 남아요/.test(g), '복원 안내 문구가 ③ 단계와 어긋난다');
-  ok(/Google로 로그인 → ③ 마이 › 고급에서 복원/.test(g), '지금 할 일 줄이 ②→③ 순서가 아니다');
+  ok(/Google로 로그인 → ③ 마이 › '백업 파일에서 복원'/.test(g), '지금 할 일 줄이 ②→③ 순서가 아니다(v23.84 ① 새 경로)');
   /* v23.83 ② — 복원 문장은 초록 카드 한 곳(③ 단계 아래)이 맡고, 로그인 고지는 이관 없음·카카오 새 계정만 남긴다. */
   ok(/로그인해도 이 일정은 계정으로 넘어가지 않아요/.test(g) && /카카오 로그인은 새 계정으로 시작돼요/.test(g), '로그인 고지 요소가 사라졌다');
   ok((g.match(/③ 복원까지 해야 이 계정에 남아요/g) ?? []).length === 1, '복원 안내 문장이 한 곳이 아니다');

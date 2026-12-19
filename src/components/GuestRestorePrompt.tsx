@@ -61,10 +61,10 @@ export function GuestRestorePrompt({
           </button>
         </div>
 
-        <p className="mt-2 break-keep text-[12.5px] leading-relaxed text-ink-soft" data-testid="guest-restore-body">
+        <p className="mt-2 break-keep text-[13px] leading-relaxed text-ink-soft" data-testid="guest-restore-body">
           {tr(
-            "게스트 때 받아 둔 백업 파일이 이 기기에 있어요. 마이 › 고급 › '백업 파일에서 복원'으로 이 계정에 새 일정으로 불러와요.",
-            "The backup file from guest mode is on this device. Use My › Advanced › 'Restore from a backup file' to bring it into this account.",
+            "게스트 때 받아 둔 백업 파일이 이 기기에 있어요. 마이 › '백업 파일에서 복원'으로 이 계정에 새 일정으로 불러와요.",
+            "The backup file from guest mode is on this device. Use My › 'Restore from backup file' to bring it into this account.",
           )}
         </p>
 
@@ -98,10 +98,10 @@ export function GuestRestorePrompt({
           </span>
         </p>
 
-        <p className="mt-1.5 px-1 text-[12px] font-semibold leading-snug text-[#7A5A12]" data-testid="guest-restore-note">
+        <p className="mt-1.5 px-1 text-[13px] font-semibold leading-snug text-[#7A5A12]" data-testid="guest-restore-note">
           {tr(
-            '저절로 넘어오지는 않아요 — 아래 버튼을 누르면 복원할 자리를 펼쳐 드려요.',
-            "Nothing moves by itself — the button below opens the place to restore it.",
+            '저절로 넘어오지는 않아요 — 아래 버튼을 누르면 마이 맨 위 복원 버튼으로 바로 가요.',
+            "Nothing moves by itself — the button below opens the restore button at the top of My.",
           )}
         </p>
 

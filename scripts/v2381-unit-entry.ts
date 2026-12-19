@@ -63,8 +63,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.83', BUILD_TAG);
-  ok(pkg.version === '0.8.83', pkg.version);
+  ok(BUILD_TAG === 'v23.84', BUILD_TAG);
+  ok(pkg.version === '0.8.84', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -116,7 +116,7 @@ check('③ GuestSaveSheet 슬림화 — 경로 한 줄(다운로드 → 마이 �
   ok(/data-testid="guest-sheet-backup-path"/.test(g), '경로 줄이 없다');
   const pathAt = g.indexOf('data-testid="guest-sheet-backup-path"');
   const path = g.slice(pathAt - 260, pathAt + 500);
-  ok(/① 백업 저장 → 다운로드 › moaplan-backup-날짜\.json/.test(path) && /② 로그인 → ③ 마이 › 고급 › '백업 파일에서 복원'/.test(path), '경로가 ①→②→③ 순서가 아니다(v23.82 ②)');
+  ok(/① 백업 저장 → 다운로드 › moaplan-backup-날짜\.json/.test(path) && /② 로그인 → ③ 마이 › '백업 파일에서 복원'/.test(path), '경로가 ①→②→③ 순서가 아니다(v23.84 ① 새 경로)');
   ok(!/저장: 휴대폰 '다운로드' 폴더 ›/.test(g), '옛 두 줄 경로 문구가 남았다');
   ok(/text-\[12px\]/.test(path), '경로 줄이 12px 가 아니다(v23.82 ③)');
   /* 카드 본문 12px · 중복 축약 */
@@ -127,8 +127,8 @@ check('③ GuestSaveSheet 슬림화 — 경로 한 줄(다운로드 → 마이 �
   ok(!/text-\[11\.5px\] leading-relaxed/.test(g), '옛 11.5px 본문이 남았다');
   ok(/임시 게스트 계정에 저장돼요/.test(where) && /로그인 계정과는 별개/.test(where), '저장 위치 사실이 사라졌다');
   ok(/브라우저 기록·사이트 데이터/.test(risk), '유실 조건 사실이 사라졌다');
-  ok(/① 백업 파일을 한 번 받아 두고, ② 로그인 뒤 ③ 마이 › 고급에서 복원하면/.test(keep), '안전 조치 문구가 ①→②→③ 로 바뀌지 않았다');
-  ok(/text-\[12px\][^"`]*data-testid="guest-sheet-next-step"|data-testid="guest-sheet-next-step"[^>]*text-\[12px\]/s.test(g) || /className="flex items-center gap-1\.5 rounded-xl bg-\[#EEF5FF\][^"]*text-\[12px\]/.test(g), '지금 할 일 줄이 12px 가 아니다');
+  ok(/① 백업 파일을 한 번 받아 두고, ② 로그인 뒤 ③ 마이 › '백업 파일에서 복원'으로/.test(keep), '안전 조치 문구가 ①→②→③ 로 바뀌지 않았다(v23.84 ① 새 경로)');
+  ok(/text-\[13px\][^"`]*data-testid="guest-sheet-next-step"|data-testid="guest-sheet-next-step"[^>]*text-\[13px\]/s.test(g) || /className="flex items-center gap-1\.5 rounded-xl bg-\[#EEF5FF\][^"]*text-\[13px\]/.test(g), '지금 할 일 줄이 13px 가 아니다(v23.84 ③)');
   /* v23.83 ② — 복원 문장은 초록 카드 한 곳, 로그인 고지는 이관 없음·카카오 새 계정만. */
   ok(/로그인해도 이 일정은 계정으로 넘어가지 않아요/.test(g) && /카카오 로그인은 새 계정으로 시작돼요/.test(g) && (g.match(/③ 복원까지 해야 이 계정에 남아요/g) ?? []).length === 1, '로그인 고지 요소가 사라졌다');
   ok(!/자동으로 옮|자동 이관 시작/.test(g), '자동 이관을 약속한다');
@@ -158,7 +158,7 @@ check('④ 지도 펼침 아코디언 축약 — 기본 줄 + 상세 안내 2줄
   ok(/OpenStreetMap\(오픈스트리트맵\)/.test(rm), '출처 전체 이름이 배지 근거에서 사라졌다');
   ok(/title=\{trText\(MAP_TEXT\.fallbackWhy\.ko, MAP_TEXT\.fallbackWhy\.en\)\}/.test(rm), '폴백 이유 title 이 사라졌다');
   ok((rm.match(/px-2 py-0\.5 text-\[12px\] font-bold/g) ?? []).length >= 3, '겹침·누락·범위밖 칩이 12px 가 아니다');
-  ok(/className="mt-1 rounded-lg bg-\[#F7F8FA\] px-2 py-1 text-\[12px\] leading-snug text-ink-soft"/.test(detailBlock), '상세 안내 12px 스타일이 바뀌었다');
+  ok(/className="mt-1 rounded-lg bg-\[#F7F8FA\] px-2 py-1 text-\[13px\] leading-snug text-ink-soft"/.test(detailBlock), '상세 안내 13px 스타일이 바뀌었다(v23.84 ③)');
   ok(/className="mt-1\.5 text-\[12px\] leading-snug text-ink-mute"/.test(lineBlock), '기본 줄 12px 스타일이 바뀌었다');
   return '기본 줄 1줄 + 상세 1줄(390px) · 번호 핀/어림값 각 1회 · 출처는 배지 근거 · 겹침/누락 칩 12px';
 });
@@ -166,7 +166,7 @@ check('④ 지도 펼침 아코디언 축약 — 기본 줄 + 상세 안내 2줄
 /* ⑤ */
 check('⑤ 남은 12px 미만 정리 — 홈 0 상태 힌트 12px · 정산 틴트 줄 12px · 지도 칩 12px', () => {
   const hs = code('src/components/HomeScreen.tsx');
-  ok(/gap-y-0\.5 text-\[12px\] font-medium text-ink-soft/.test(hs), '홈 0 상태 힌트가 12px ink-soft 가 아니다');
+  ok(/gap-y-0\.5 text-\[12px\]/.test(hs) && /font-medium text-ink-soft/.test(hs), '홈 0 상태 힌트가 12px ink-soft 가 아니다(v23.84 ② 클러스터 규칙)');
   ok(!/gap-y-0\.5 text-\[11\.5px\] font-medium text-ink-soft/.test(hs), '홈 0 상태 힌트에 11.5px 가 남았다');
   ok(/<Vote size=\{12\} \/> \{tr\('투표 0'/.test(hs) && /<Users size=\{12\} \/> \{tr\('일행 0'/.test(hs), '0 상태 아이콘이 12px 가 아니다');
   const sp = code('src/components/plan/SplitTab.tsx');

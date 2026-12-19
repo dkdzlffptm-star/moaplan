@@ -42,8 +42,8 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(/^v23\.83$/.test(BUILD_TAG), BUILD_TAG);
-  ok(pkg.version === '0.8.83', pkg.version);
+  ok(/^v23\.84$/.test(BUILD_TAG), BUILD_TAG);
+  ok(pkg.version === '0.8.84', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -104,7 +104,7 @@ check('⑤ ProModal — 무료 한도와 팀 패스(3,900원/30일/최대 10명)
   const pro = code('src/components/ProModal.tsx');
   ok(/data-testid="pro-compare-glance"/.test(pro), '한눈 비교 블록이 없다');
   const glanceAt = pro.indexOf('data-testid="pro-compare-glance"');
-  const glance = pro.slice(glanceAt, pro.indexOf('data-testid="pro-compare-toggle"', glanceAt));
+  const glance = pro.slice(glanceAt, pro.indexOf('data-testid="pro-terms-accordion"', glanceAt));
   /* v23.83 ③ — 중복 3행 표를 걷어내고 무료 한도 → 팀 패스 대비는 '패스에서 열려요' 2열 칸이 맡는다. */
   ok(/패스에서 열려요/.test(glance), "'패스에서 열려요' 2열 칸이 없다");
   ok(/AI 코스/.test(glance) && /영수증/.test(glance), '무료 한도 두 축(AI·영수증)이 없다');
@@ -118,16 +118,17 @@ check('⑤ ProModal — 무료 한도와 팀 패스(3,900원/30일/최대 10명)
   /* v2344 ④·v2347 ⑤ 계약 유지 — 기준 줄은 접히지 않고 표 머리 위, 3,900원 표기는 3곳 이하 + '출시 후/일정 1건' 맥락. */
   ok(/data-testid="pro-free-baseline"/.test(pro) && /지금은 전부 무료 · 정식 출시 후 팀 패스 3,900원/.test(pro), '기준 줄이 사라졌다');
   const cardAt = pro.indexOf('data-testid={`pro-option-${opt.id}`}');
-  const toggleAt = pro.indexOf('data-testid="pro-compare-toggle"');
+  /* v23.84 ④ — 접힌 비교표를 걷어내고 2열 경계 격자가 비교를 맡는다. */
+  const termsAt = pro.indexOf('data-testid="pro-terms-accordion"');
   const baselineAt = pro.indexOf('data-testid="pro-free-baseline"');
   const noteAt = pro.indexOf('data-testid="pro-free-note"');
-  ok(noteAt > 0 && noteAt < cardAt && cardAt < baselineAt && baselineAt < toggleAt, '무료 한도 → 카드 → 기준 줄 → 접힌 표 순서가 깨졌다');
-  ok(baselineAt < pro.lastIndexOf('<details', toggleAt), '기준 줄이 접히는 안쪽에 들어갔다');
-  const details = pro.slice(pro.lastIndexOf('<details', toggleAt), toggleAt + 200);
-  ok(!/\sopen\b/.test(details), '5행 상세가 기본 펼침이다(v2347 ② 계약)');
-  const compareStart = pro.indexOf('const COMPARE');
-  const compare = pro.slice(compareStart, pro.indexOf('\n];', compareStart));
-  ok((compare.match(/label: \{ ko: '/g) ?? []).length === 5, '상세 비교 행 수가 5가 아니다');
+  ok(noteAt > 0 && noteAt < cardAt && cardAt < baselineAt && baselineAt < termsAt, '무료 한도 → 카드 → 기준 줄 → 경계 격자 순서가 깨졌다');
+  ok(!/pro-compare-toggle/.test(pro), '중복 비교표가 남았다');
+  ok(baselineAt < pro.lastIndexOf('<details', termsAt), '기준 줄이 접히는 안쪽에 들어갔다');
+  const details = pro.slice(pro.lastIndexOf('<details', termsAt), termsAt + 200);
+  ok(!/\sopen\b/.test(details), '자세한 이용 안내가 기본 펼침이다');
+  const grid = pro.slice(pro.indexOf('data-testid="pro-pass-unlocks"'), pro.indexOf('data-testid="pro-sample-previews"'));
+  ok((grid.match(/flex h-7 items-center justify-between/g) ?? []).length === 5, '경계 격자 칸 수가 5가 아니다');
   const money = [...pro.matchAll(/[^\n]{0,60}3,900원[^\n]{0,30}/g)].map((m) => m[0].trim());
   ok(money.length <= 3, `3,900원 표기가 ${money.length}곳 — 화면이 시끄럽다`);
   for (const line of money) ok(/출시 후|일정 1건/.test(line), `'출시 후' 맥락 없는 3,900원: ${line}`);

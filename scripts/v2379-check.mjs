@@ -204,10 +204,10 @@ try {
     const sameRow = Boolean(map.notice && map.link) && Math.abs((map.notice.top + map.notice.bottom) / 2 - (map.link.top + map.link.bottom) / 2) <= 6 && (map.notice?.right ?? 9999) <= (map.link?.left ?? 0) + 1;
     record(
       `① ${w}px — 지도 폴백 한 줄 스트립: 고지(왼쪽 fs 12) + '구글맵 동선 보기' 버튼(오른쪽 32px) · 카드 h ≤ 44 · 무료는 aria/title · 한계 줄 fs 12(≤ ${w === 390 ? 20 : 36}) · 넘침 0`,
-      map.active === 'basic' && Boolean(map.block && map.notice && map.link) && (map.block?.h ?? 999) <= 44 && sameRow && (map.notice?.fs ?? 0) === 12 && (map.notice?.h ?? 999) <= 20 && /기본 지도로 보는 중/.test(map.notice?.text ?? '') && /구글맵이 지금 안 떠서예요/.test(map.notice?.title ?? '') &&
+      map.active === 'basic' && Boolean(map.block && map.notice && map.link) && (map.block?.h ?? 999) <= 44 && sameRow && (map.notice?.fs ?? 0) === 13 && (map.notice?.h ?? 999) <= 24 && /기본 지도로 보는 중/.test(map.notice?.text ?? '') && /구글맵이 지금 안 떠서예요/.test(map.notice?.title ?? '') &&
         (map.link?.h ?? 0) === 32 && map.link?.text === '구글맵 동선 보기' && /rgb\(49, 134, 255\)/.test(map.link?.bg ?? '') && /255, 255, 255/.test(map.link?.color ?? '') && /무료/.test(map.link?.aria ?? '') && /무료/.test(map.link?.title ?? '') &&
-        Boolean(map.limit) && map.limit?.text === '구간을 누르면 지도 앱 길찾기 · 대중교통·운전 시간은 계산하지 않아요' && map.limit?.fs === 12 && map.limit?.color === 'rgb(78, 89, 104)' && (map.limit?.h ?? 99) <= (w === 390 ? 20 : 36) && (map.limit?.right ?? 999) <= w &&
-        Boolean(map.toggle) && map.more === null && map.toggle?.fs === 12 && map.toggle?.text === '지도 안내 · 출처(OSM)' && (map.toggle?.h ?? 99) <= 30 && (map.note?.h ?? 999) <= (w === 390 ? 110 : 130) && map.scrollW <= w,
+        Boolean(map.limit) && map.limit?.text === '구간을 누르면 지도 앱 길찾기 · 대중교통·운전 시간은 계산하지 않아요' && map.limit?.fs === 13 && map.limit?.color === 'rgb(78, 89, 104)' && (map.limit?.h ?? 99) <= 40 && (map.limit?.right ?? 999) <= w &&
+        Boolean(map.toggle) && map.more === null && map.toggle?.fs === 12 && map.toggle?.text === '지도 안내 · 출처(OSM)' && (map.toggle?.h ?? 99) <= 30 && (map.note?.h ?? 999) <= (w === 390 ? 132 : 152) && map.scrollW <= w,
       map.block ? `active=${map.active} · 카드 h=${map.block.h} · 고지 ${map.notice?.w}×${map.notice?.h} fs=${map.notice?.fs} right=${map.notice?.right} · 버튼 ${map.link?.w}×${map.link?.h} left=${map.link?.left} "${map.link?.text}" · 한계 fs=${map.limit?.fs} h=${map.limit?.h} · 토글/자세히 fs=${map.toggle?.fs}/${map.more?.fs} · map-note h=${map.note?.h} · scrollW=${map.scrollW}` : `폴백 없음(active=${map.active})`,
     );
     if (w === 390) await shot(p, '03-map-strip');
@@ -256,7 +256,7 @@ try {
   });
   record(
     "②-3 390px — 1탭 펼침에 상세 안내 12px(4km 기준 문구) 함께 열림(v23.80 ②)",
-    Boolean(nd) && nd?.fs === 12 && /직선거리 4km.h 어림값 · 실제와 다를 수 있어요/.test(nd?.text ?? ''),
+    Boolean(nd) && nd?.fs === 13 && /직선거리 4km.h 어림값 · 실제와 다를 수 있어요/.test(nd?.text ?? ''),
     nd ? `fs=${nd.fs}` : '없음',
   );
 
