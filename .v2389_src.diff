@@ -169,18 +169,20 @@ index c901885..e52521e 100644
          >
            {tr('지도 타일 불러오는 중…', 'Loading map tiles…')}
 diff --git a/src/components/map/LeafletMap.tsx b/src/components/map/LeafletMap.tsx
-index 1cb6838..8c23e91 100644
+index 1cb6838..6005abf 100644
 --- a/src/components/map/LeafletMap.tsx
 +++ b/src/components/map/LeafletMap.tsx
-@@ -513,7 +513,10 @@ export function LeafletMap({
+@@ -513,7 +513,12 @@ export function LeafletMap({
          </div>
        )}
        {online && tiles !== 'ok' && (
 -        <div className="pointer-events-none absolute inset-x-2 top-2 z-[500] rounded-lg bg-white/90 px-2 py-1 text-center text-[10px] font-semibold text-ink-mute shadow-sm">
 +        /* v23.89 ② — 타일 로딩 안내를 지도 위쪽 전체 폭 띠에서 아래 가운데 알약으로 내렸다.
 +           해외 지도에서 위쪽 왼쪽의 '해외 일정 · 구글맵 자동' 배지와 한 줄로 붙어 보이고,
-+           화면 아래 토스트와도 겹쳐 보이던 문제(외부 평가 Gemini)를 맞춤. */
-+        <div className="pointer-events-none absolute bottom-5 left-1/2 z-[500] max-w-[calc(100%-24px)] -translate-x-1/2 whitespace-nowrap rounded-full bg-white/90 px-2.5 py-0.5 text-center text-[10px] font-semibold text-ink-mute shadow-sm" data-testid="map-loading-notice">
++           화면 아래 토스트와도 겹쳐 보이던 문제(외부 평가 Gemini)를 맞춤.
++           v23.89 교차검증 반영 — 긴 실패 문구('핀·동선은 그대로예요 · …')는 360px 에서 줄바꿈되게
++           nowrap·알약 모양은 짧은 '불러오는 중' 일 때만 적용한다. */
++        <div className={`pointer-events-none absolute bottom-5 left-1/2 z-[500] max-w-[calc(100%-24px)] -translate-x-1/2 text-center text-[10px] font-semibold text-ink-mute shadow-sm ${tiles === 'loading' ? 'whitespace-nowrap rounded-full px-2.5 py-0.5' : 'rounded-xl px-2 py-1'} bg-white/90`} data-testid="map-loading-notice">
            {tiles === 'loading'
              ? tr('지도 타일 불러오는 중…', 'Loading map tiles…')
              : tr('핀·동선은 그대로예요 · 지도 배경은 연결되면 채워져요', 'Pins and routes are exact · map background fills in when connected')}
@@ -265,10 +267,10 @@ index 2ff1434..63617e5 100644
                  </p>
                </div>
 diff --git a/src/lib/i18n.ts b/src/lib/i18n.ts
-index b9ac869..637ed7f 100644
+index b9ac869..4961bba 100644
 --- a/src/lib/i18n.ts
 +++ b/src/lib/i18n.ts
-@@ -282,8 +282,8 @@ const MESSAGES: Record<string, { ko: string; en: string }> = {
+@@ -282,10 +282,10 @@ const MESSAGES: Record<string, { ko: string; en: string }> = {
    'me.proBenefits': { ko: '오프라인 팩 · 다통화 정산 리포트 · 포토북 무제한', en: 'Offline pack · settlement report · unlimited photo book' },
    'me.guestWarnTitle': { ko: '지금은 이 기기에만 저장돼요', en: 'Saved on this device only' },
    'me.guestWarnBody': {
@@ -277,8 +279,11 @@ index b9ac869..637ed7f 100644
 +    ko: "브라우저 기록을 지우거나 기기를 바꾸면 게스트 일정이 사라질 수 있어요. 1/2 백업 파일을 저장하고 2/2 Google로 로그인한 뒤 마이 › '백업 파일에서 복원'으로 불러오면 이어져요. 카카오 로그인은 새 계정으로 시작돼요.",
 +    en: "Clearing browser data or switching devices can lose guest plans. 1/2 Save a backup file, 2/2 sign in with Google, then restore it under My › 'Restore from backup file'. Signing in with Kakao starts a new account.",
    },
-   'me.guestWarnCta': { ko: 'Google로 연결', en: 'Link Google' },
+-  'me.guestWarnCta': { ko: 'Google로 연결', en: 'Link Google' },
++  'me.guestWarnCta': { ko: 'Google로 로그인', en: 'Sign in with Google' },
    'me.guestWarnLater': { ko: '나중에', en: 'Later' },
+   'me.guestLinkDone': { ko: 'Google 계정에 연결했어요. 이제 다른 기기에서도 이어서 쓸 수 있어요.', en: 'Linked to Google. You can continue on other devices.' },
+   'me.guestLinkFail': { ko: 'Google 연결을 시작하지 못했어요. 잠시 후 다시 시도해 주세요.', en: "Couldn't start Google linking. Please try again." },
 diff --git a/src/lib/version.ts b/src/lib/version.ts
 index 7aeaab1..ad1353b 100644
 --- a/src/lib/version.ts
