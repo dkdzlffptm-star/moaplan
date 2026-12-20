@@ -275,11 +275,11 @@ try {
     const okPay =
       Boolean(pay.pos && pay.card && pay.baseline && pay.unlocks) &&
       pay.pos?.text === '링크 하나로 일행과 함께 짜는 일정 — 팀 패스는 한도 없이 리포트 CSV·PDF·오프라인 팩까지 열어요.' &&
-      /* v23.95 ④ 계약 갱신 */ pay.statusNow?.text === '지금은 베타 무료 체험 중 (정식 출시 전까지)' && pay.statusLaunch?.text === '정식 출시 후 유료 전환 예정 · 출시 일정 미정' &&
+      /* v23.95 ④ 계약 갱신 */ pay.statusNow?.text === '지금은 베타 기간 · 이 기기 1대에서 무료' && pay.statusLaunch?.text === '출시 후 1명 결제로 최대 10명 · 유료 전환 예정' &&
       (pay.statusLaunch?.top ?? 0) > (pay.statusNow?.top ?? 0) &&
       pay.money === 1 && (pay.card?.h ?? 999) <= 260 && pay.termsOpen === false &&
       pay.lis.length === 5 && pay.lis.every((x) => x === pay.lis[0]) &&
-      /베타 · 실결제 없이 30일/.test(pay.chip?.text ?? '') && /누르면 30일 체험이 켜져요/.test(pay.note?.text ?? '') &&
+      /베타 · 실결제 없음/.test(pay.chip?.text ?? '') && /누르면 30일 기능이 바로 켜져요/.test(pay.note?.text ?? '') &&
       (w === 390 ? (pay.card?.bottom ?? 9999) <= (pay.ctaTop ?? 0) : Boolean(pay.unlocks) && (pay.unlocks?.top ?? 9999) < (pay.ctaTop ?? 0)) &&
       pay.scrollW <= w;
     record(

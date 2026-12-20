@@ -889,7 +889,7 @@ export function PlaceSheet({
                       </span>
                     )}
                   </span>
-                  <span className="mt-0.5 block text-[10.5px] leading-snug text-ink-faint">
+                  <span className="mt-0.5 block text-[12px] leading-snug text-ink-mute">
                     {tr('저장해도 이 창이 열려 있어 다음 장소를 바로 넣어요', 'Stay on this sheet to add the next place')}
                   </span>
                 </button>
@@ -1062,7 +1062,7 @@ export function PlaceSheet({
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-[12.5px] font-bold text-ink">{tr('지도 링크 붙여넣기', 'Paste a map link')}</span>
-                  <span className="block text-[10.5px] leading-snug text-ink-mute" data-testid="place-link-desc">
+                  <span className="block text-[12px] leading-snug text-ink-soft" data-testid="place-link-desc">
                     {tr(
                       '네이버지도·카카오맵·구글맵 링크를 넣으면 장소 정보가 자동으로 채워져요',
                       'Paste a link from Naver, Kakao or Google Maps and the details fill in.',
@@ -1156,7 +1156,7 @@ export function PlaceSheet({
                     {tr('2단계', 'Step 2')}
                   </span>
                 </p>
-                <p className="mt-1 text-[10.5px] leading-relaxed text-ink-mute" data-testid="place-name-resolving-note">
+                <p className="mt-1 text-[12px] leading-relaxed text-ink-soft" data-testid="place-name-resolving-note">
                   {tr(
                     '무료 지도에서 바로 못 찾아 현지어 이름으로 다시 찾고 있어요. 최대 18초 걸려요.',
                     'Not found on the free map yet — retrying with the local name. Up to 18 seconds.',
@@ -1271,7 +1271,7 @@ export function PlaceSheet({
              */}
             {query.trim().length >= 2 && !(nameStage && results.length === 0) && (
               <div className="mt-1 border-t border-[#F2F4F6] pt-1" data-testid="place-remote-results">
-                <p className="flex flex-wrap items-center gap-x-1 px-1 py-1 text-[10.5px] font-bold text-ink-faint" data-testid="place-remote-source">
+                <p className="flex flex-wrap items-center gap-x-1 px-1 py-1 text-[12px] font-bold text-ink-mute" data-testid="place-remote-source">
                   {firstSearching || nameStage ? <Loader2 size={10} className="animate-spin motion-reduce:animate-none" /> : '🌐'}
                   {firstSearching
                     ? tr('전세계 장소 검색 중…', 'Searching places worldwide…')
@@ -1295,7 +1295,7 @@ export function PlaceSheet({
                    * (행마다 붙이면 8줄이 늘어 밀도가 나빠진다) 오해를 걷어낸다.
                    */}
                   {!searching && Boolean(remoteSource) && (
-                    <span className="font-semibold text-ink-faint" data-testid="place-source-note">
+                    <span className="font-semibold text-ink-mute" data-testid="place-source-note">
                       · {tr('영업시간·평점은 담기지 않아요', 'no hours or ratings')}
                     </span>
                   )}
@@ -1486,7 +1486,7 @@ export function PlaceSheet({
                   </button>
                 ))}
                 {overseasSearch && (
-                  <p className="text-[10.5px] leading-relaxed text-ink-faint" data-testid="place-overseas-hint">
+                  <p className="text-[12px] leading-relaxed text-ink-soft" data-testid="place-overseas-hint">
                     {tr(
                       '현지어·영문 이름으로 더 잘 찾아져요. 지도에서 직접 골라도 돼요.',
                       'The local or English name finds it best. You can also pick it on the map.',
@@ -1500,7 +1500,7 @@ export function PlaceSheet({
                  * 이 자리에서는 '그럼 어떻게 하지'가 남는다 — 메모로 적어 두는 길을 바로 옆에 붙인다.
                  */}
                 {overseasSearch && (
-                  <p className="text-[10.5px] leading-relaxed text-ink-faint" data-testid="place-overseas-memo-hint">
+                  <p className="text-[12px] leading-relaxed text-ink-soft" data-testid="place-overseas-memo-hint">
                     {tr(
                       '영업시간·평점은 담기지 않아요 — 장소 메모에 적어 두면 일정에서 바로 보여요.',
                       'No opening hours or ratings — add them in the place note to see them in your plan.',
@@ -1511,7 +1511,7 @@ export function PlaceSheet({
                  * v23.91 ④ — 장소 정보가 어디에서 오는지 한 줄로 밝힌다(무료 범위 데이터의 출처).
                  * 국내는 카카오맵, 해외는 OpenStreetMap 계열 검색이고, 평점·영업시간이 없는 이유와 이어진다.
                  */}
-                <p className="text-[10.5px] leading-relaxed text-ink-faint" data-testid="place-source-credit">
+                <p className="text-[12px] leading-relaxed text-ink-soft" data-testid="place-source-credit">
                   {tr(
                     '장소 정보 출처 — 국내 카카오맵 · 해외 OpenStreetMap(오픈스트리트맵)',
                     'Place data — Kakao Map (Korea) · OpenStreetMap (overseas)',
@@ -1531,7 +1531,7 @@ export function PlaceSheet({
       ) : (
         /* v23.90 ④ — 필드 간격 16→14px: 390×844 첫 화면에서 '지도 앱에서 찾기' 해외 안내 줄(place-map-abroad-note)이
            고정 푸터 경계에 반쯤 걸쳐 잘려 보이던 것을 막는다(외부 평가 Gemini Pro). 입력 필드는 그대로. */
-        <div className="space-y-[14px] pb-2">
+        <div className="space-y-[12px] pb-2">
           {!item && (
             <button
               type="button"
@@ -1626,7 +1626,7 @@ export function PlaceSheet({
             </div>
             <div>
               <label className="label" htmlFor="place-cost">
-                {tr('예상 비용', 'Estimated cost')} <span className="font-normal text-ink-faint">{tr('(원화 기준)', '(KRW)')}</span>
+                {tr('예상 비용', 'Estimated cost')} <span className="font-normal text-ink-mute">{tr('(원화 기준)', '(KRW)')}</span>
               </label>
               <input
                 id="place-cost"
@@ -1656,7 +1656,7 @@ export function PlaceSheet({
             </p>
           )}
           {!time && (
-            <p className="-mt-2 text-[10.5px] leading-relaxed text-ink-faint" data-testid="place-time-hint">
+            <p className="-mt-2 text-[12px] leading-relaxed text-ink-soft" data-testid="place-time-hint">
               {tr(
                 '시간을 넣지 않으면 그날 맨 뒤에 추가돼요. 나중에 장소를 눌러 시간을 넣을 수 있어요.',
                 'Without a time it is added at the end of the day. Tap the place later to set a time.',
@@ -1666,7 +1666,7 @@ export function PlaceSheet({
 
           <div>
             <label className="label" htmlFor="place-address">
-              {tr('주소', 'Address')} <span className="font-normal text-ink-faint">{tr('(선택)', '(optional)')}</span>
+              {tr('주소', 'Address')} <span className="font-normal text-ink-mute">{tr('(선택)', '(optional)')}</span>
             </label>
             <input
               id="place-address"
@@ -1681,7 +1681,7 @@ export function PlaceSheet({
           <div>
             <label className="label" htmlFor="place-local-address">
               {tr('현지어 주소', 'Local-language address')}{' '}
-              <span className="font-normal text-ink-faint">{tr('(선택 · 해외에서 기사님께 보여줄 때)', '(optional · to show the driver abroad)')}</span>
+              <span className="font-normal text-ink-mute">{tr('(선택 · 해외에서 기사님께 보여줄 때)', '(optional · to show the driver abroad)')}</span>
             </label>
             <input
               id="place-local-address"
@@ -1709,7 +1709,7 @@ export function PlaceSheet({
                     {tr('지도 위치', 'Map pin')} · {coords.lat.toFixed(5)}, {coords.lng.toFixed(5)}
                   </p>
                 ) : (
-                  <p className="text-[11.5px] font-semibold text-ink-faint" data-testid="place-coords-missing">
+                  <p className="text-[12px] font-semibold text-ink-soft" data-testid="place-coords-missing">
                     {tr('지도 위치 없음 · 지도·거리에 표시되지 않아요', 'No map pin · not shown on the map or distances')}
                   </p>
                 )}
@@ -1802,7 +1802,7 @@ export function PlaceSheet({
           </div>
 
           {linkUrl && (
-            <p className="-mt-2 flex items-center gap-1 truncate text-[10.5px] text-ink-faint" data-testid="place-link-saved">
+            <p className="-mt-2 flex items-center gap-1 truncate text-[12px] text-ink-soft" data-testid="place-link-saved">
               <Link2 size={10} className="shrink-0 text-brand" />
               <a href={linkUrl} target="_blank" rel="noreferrer" className="truncate underline decoration-dotted">
                 {linkUrl}
@@ -1823,7 +1823,7 @@ export function PlaceSheet({
 
           <div>
             <label className="label" htmlFor="place-memo">
-              {tr('메모', 'Note')} <span className="font-normal text-ink-faint">{tr('(선택)', '(optional)')}</span>
+              {tr('메모', 'Note')} <span className="font-normal text-ink-mute">{tr('(선택)', '(optional)')}</span>
             </label>
             <textarea
               id="place-memo"
@@ -1875,7 +1875,7 @@ export function PlaceSheet({
              * 메모와 현지어 주소를 어떻게 쓸지 알려 준다 — 새 필드·외부 호출 없이 안내만 보탠다.
              */}
             {overseasSearch && (
-              <p className="mt-1 text-[11.5px] leading-relaxed text-ink-faint" data-testid="place-memo-overseas-hint">
+              <p className="mt-1 text-[12px] leading-relaxed text-ink-soft" data-testid="place-memo-overseas-hint">
                 {tr(
                   '해외 장소는 영업시간·평점이 담기지 않아요 — 메모에 적어 두면 일정에서 바로 보여요(예: 영업시간 10:00–22:00, 평점 4.5). 현지어 주소를 넣어 두면 기사님께 보여주기에서 그대로 써요.',
                   'Overseas places come without opening hours or ratings — note them here to see them in your plan (e.g. Open 10:00–22:00, rating 4.5). A local-language address is used as-is in the driver view.',

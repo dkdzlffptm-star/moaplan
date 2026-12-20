@@ -281,15 +281,15 @@ try {
     });
     const okPay =
       Boolean(pay.baseline && pay.card && pay.example && pay.paid) &&
-      /지금은 베타 무료 체험 중/.test(pay.baseline?.text ?? '') && /정식 출시 후 유료 전환 예정/.test(pay.baseline?.text ?? '') &&
+      /지금은 베타 기간 · 이 기기 1대에서 무료/.test(pay.baseline?.text ?? '') && /출시 후 1명 결제로 최대 10명 · 유료 전환 예정/.test(pay.baseline?.text ?? '') &&
       pay.baselineFs === 12 && pay.basisFs === 12 &&
       (pay.baseline?.h ?? 99) <= 56 &&
       pay.money === 1 &&
       (pay.card?.h ?? 999) <= 260 &&
       (pay.example?.h ?? 99) <= (w === 390 ? 58 : 74) &&
       /총무 리포트 PDF·CSV·오프라인팩/.test(pay.paid?.text ?? '') &&
-      /베타 · 실결제 없이 30일/.test(pay.chip?.text ?? '') &&
-      /누르면 30일 체험이 켜져요/.test(pay.note?.text ?? '') &&
+      /베타 · 실결제 없음/.test(pay.chip?.text ?? '') &&
+      /누르면 30일 기능이 바로 켜져요/.test(pay.note?.text ?? '') &&
       pay.topChip === false && pay.optSub === false && pay.glancePaid === false &&
       (w === 390 ? (pay.card?.bottom ?? 9999) <= (pay.ctaTop ?? 0) : (pay.baseline?.bottom ?? 9999) <= (pay.ctaTop ?? 0)) &&
       pay.scrollW <= w;

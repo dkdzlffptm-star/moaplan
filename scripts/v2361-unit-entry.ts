@@ -43,8 +43,8 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.96', BUILD_TAG);
-  ok(pkg.version === '0.8.96', pkg.version);
+  ok(BUILD_TAG === 'v23.97', BUILD_TAG);
+  ok(pkg.version === '0.8.97', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -78,10 +78,10 @@ check("③ ProModal — CTA '베타 30일 무료 체험' + 버튼 아래 한 줄
   const noteBlock = pro.slice(noteAt, noteAt + 400).split('</p>')[0];
   /* v23.67 ④ 계약 갱신 — 현재 상태(베타·실결제 없이 30일)는 칩 한 곳으로 모으고, 고지는 금액 안내만 맡는다
      ('결제 없음'이 칩·고지 두 곳에 겹치지 않게 고지에서 걸었다). */
-  ok(/누르면 30일 체험이 켜져요/.test(noteBlock), '고지가 누른 뒤 동작(30일 체험)을 말하지 않는다(v23.85)');
+  ok(/누르면 30일 기능이 바로 켜져요/.test(noteBlock), '고지가 누른 뒤 동작(30일 기능)을 말하지 않는다(v23.97)');
   ok(!/결제 없/.test(noteBlock), '고지가 칩의 결제 없음 문구를 되풀이한다(v23.67 ④)');
   ok(!/베타/.test(noteBlock), '고지 문장 안에 베타가 들어갔다(v2340 계약 위반)');
-  ok(/data-testid="pro-cta-beta-chip"/.test(pro) && /베타 · 실결제 없이 30일/.test(pro), '베타 칩이 분리 요소로 남아 있지 않다');
+  ok(/data-testid="pro-cta-beta-chip"/.test(pro) && /베타 · 실결제 없음/.test(pro), '베타 칩이 분리 요소로 남아 있지 않다');
   /* 금액 1회(v23.43 ④) — 화면에 보이는 곳(자세히 접힘 밖)에서 3,900원은 기준 줄 한 곳뿐. */
   const visible = pro.replace(/<details[\s\S]*?<\/details>/g, '');
   const money = (visible.match(/3,900원/g) ?? []).length;

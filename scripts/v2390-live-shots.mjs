@@ -686,12 +686,12 @@ try {
   });
   rec(
     "⑥ 라이브 팀 패스 — 한 줄에 '한도 없이 · 리포트 CSV·PDF · 오프라인 팩' · 1~3줄 · 기준 줄 12px · 반복 베타 고지 다이어트(상단 칩·옵션 부제 0) · 베타 칩",
-    Boolean(pro) && /한도 없이/.test(pro?.text ?? '') && /CSV·PDF/.test(pro?.text ?? '') && /오프라인 팩/.test(pro?.text ?? '') && /링크 하나로/.test(pro?.text ?? '') && /일행과 함께/.test(pro?.text ?? '') && (pro?.lines ?? 0) >= 1 && (pro?.lines ?? 9) <= 3 && /베타 · 실결제 없이 30일/.test(pro?.chip ?? '') && /3,900원/.test(pro?.baseline ?? '') && pro?.baselineFs === 12 && pro?.topChip === false && pro?.optSub === false,
+    Boolean(pro) && /한도 없이/.test(pro?.text ?? '') && /CSV·PDF/.test(pro?.text ?? '') && /오프라인 팩/.test(pro?.text ?? '') && /링크 하나로/.test(pro?.text ?? '') && /일행과 함께/.test(pro?.text ?? '') && (pro?.lines ?? 0) >= 1 && (pro?.lines ?? 9) <= 3 && /베타 · 실결제 없음/.test(pro?.chip ?? '') && /3,900원/.test(pro?.baseline ?? '') && pro?.baselineFs === 12 && pro?.topChip === false && pro?.optSub === false,
     pro ? `l${pro.lines} "${pro.text.slice(0, 64)}" · 칩 "${pro.chip}" · 기준줄 fs=${pro.baselineFs} · topChip=${pro.topChip} optSub=${pro.optSub} · 경계카드 아래 ${pro.glanceBottom} / CTA 위 ${pro.ctaTop}` : '없음',
   );
   rec(
-    "⑥d 라이브 페이월 CTA — '베타 30일 무료 체험' · 아래 칩 '베타 · 실결제 없이 30일'",
-    /베타 30일 무료 체험/.test(pro?.ctaText ?? '') && /베타 · 실결제 없이 30일/.test(pro?.chip ?? ''),
+    "⑥d 라이브 페이월 CTA — '베타 30일 무료 체험' · 아래 칩 '베타 · 실결제 없음'",
+    /베타 30일 무료 체험/.test(pro?.ctaText ?? '') && /베타 · 실결제 없음/.test(pro?.chip ?? ''),
     `CTA "${pro?.ctaText ?? ''}" · 칩 "${pro?.chip ?? ''}"`,
   );
   const passItems = await p.evaluate(() => {

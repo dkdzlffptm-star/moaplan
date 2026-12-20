@@ -157,7 +157,7 @@ try {
     "①-1 390px — 마이 배너 슬림화 — 본문 3줄(≤66px) · '1/2 백업 저장 → 2/2 Google 로그인 → 복원' · 카카오 한 줄 · 옛 상세 문장 0 · 접힘 ≤ 80px · 넘침 0",
     Boolean(meBanner) && meBanner.bodyLines >= 2 && meBanner.bodyLines <= 3 && meBanner.bodyH <= 66 &&
       /1\/2 백업 저장 → 2\/2 Google 로그인 → 복원/.test(meBanner.body) && /카카오 로그인은 새 계정으로 시작돼요/.test(meBanner.body) &&
-      !/게스트 일정이 사라질/.test(meBanner.body) && !/불러오면 이어져요/.test(meBanner.body) && meBanner.bannerH <= 285 && /* v23.96 ① 펼친 본문 '1/2 백업 저장' 버튼 행(+44px) 반영 */
+      !/게스트 일정이 사라질/.test(meBanner.body) && !/불러오면 이어져요/.test(meBanner.body) && meBanner.bannerH <= 285 && /* v23.97 ① 펼친 본문 '1/2 백업 저장' 버튼 행(+44px) 반영 */
       Boolean(collapsed) && collapsed.collapsed === 'true' && (collapsed.h ?? 999) <= 80 &&
       Boolean(meBanner.info) && meBanner.info?.text === '저장·백업 안내 다시 보기' && meBanner.scrollW <= 390,
     meBanner ? `본문 ${meBanner.bodyLines}줄 h=${meBanner.bodyH} · 배너 h=${meBanner.bannerH} · 접힘 h=${collapsed?.h} · "${meBanner.body.slice(0, 80)}" · 정보버튼 "${meBanner.info?.text}"` : '배너 없음',
@@ -285,7 +285,7 @@ try {
   }));
   record(
     "②-5 390px — 후속 안내를 닫으면 미니 칩은 사라지고 위치 공유 말풍선·'이 기기에만 있어요' 띠가 다시 보인다",
-    afterClose.follow === false && afterClose.deviceChip === false && afterClose.liveHint === true && afterClose.guestStrip === true && /이 기기에만 있어요 · 로그인 전 백업 파일을 받아 두세요/.test(afterClose.stripText) && afterClose.scrollW <= 390,
+    afterClose.follow === false && afterClose.deviceChip === false && afterClose.liveHint === true && afterClose.guestStrip === true && /이 기기에만 있어요/.test(afterClose.stripText) && /백업 받기/.test(afterClose.stripText) && afterClose.scrollW <= 390,
     `follow=${afterClose.follow} chip=${afterClose.deviceChip} live=${afterClose.liveHint} strip=${afterClose.guestStrip} "${afterClose.stripText.slice(0, 40)}"`,
   );
 

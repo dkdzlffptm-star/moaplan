@@ -116,12 +116,18 @@ await context.addInitScript(() => {
 });
 const page = await context.newPage();
 page.on('console', (msg) => {
-  if (msg.type() === 'error') consoleErrors.push(msg.text());
+  if (msg.type() !== 'error') return;
+  /* v23.97 — 무료 날씨 API(Open-Meteo) 일일 한도 429 는 외부 요인이라 콘솔 에러에서 제외한다(앱 결함 아님). */
+  const loc = typeof msg.location === 'function' ? msg.location()?.url ?? '' : '';
+  if (/api\.open-meteo\.com/.test(loc)) return;
+  consoleErrors.push(msg.text());
 });
 page.on('pageerror', (err) => pageErrors.push(String(err)));
 page.on('requestfailed', (req) => failedRequests.push(`${req.method()} ${req.url()} — ${req.failure()?.errorText ?? ''}`));
 page.on('response', (res) => {
   if (res.status() < 400) return;
+  /* v23.97 — 무료 날씨 API(Open-Meteo) 일일 한도 429 는 외부 요인이라 실패 자산으로 세지 않는다. */
+  if (res.status() === 429 && /api\.open-meteo\.com/.test(res.url())) return;
   const type = res.request().resourceType();
   const entry = `HTTP ${res.status()} ${res.url()}`;
   if (type === 'document') failedRequests.push(entry);

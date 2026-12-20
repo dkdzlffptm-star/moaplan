@@ -4,7 +4,7 @@
  *      협업 상태(투표·일행)는 두 카드 모두 상단 줄 오른쪽 · 넘침 0
  *   ② 마이 — 백업·복원 카드가 고급을 펼치지 않고 보이며 1탭 복원 버튼(44px) · 저장 버튼 다운로드 · 고급=저장소·버전만
  *      · 복원 시험 한 줄(me-backup-trial-hint 12px)
- *   ④ 페이월 — 상태 두 줄 분리(지금은 베타 무료 체험 중 / 정식 출시 후 유료 전환 예정)
+ *   ④ 페이월 — 상태 두 줄 분리(지금은 베타 기간 · 이 기기 1대에서 무료 / 출시 후 1명 결제로 최대 10명 · 유료 전환 예정)
  *   ③ 중요 고지 13px — 게스트 시트 복원 안내·다음 할 일·데모 고지(시트 ≤743 · 스크롤 0) · 마이 게스트 경고 본문 13px
  *   ④ 페이월 — 접힌 5행 비교표 0 · 2열 5칸(CSV·PDF · 저장·열람) · 견본 미리보기 한 줄(28px) · 카드 ≤260 · 카드 아래 ≤ CTA 위 · 금액 1회
  *   ⑤ 지도 한계 줄 13px(폴백 고지·상세 안내 포함) · ⑥ 버전 0.8.85 (v23.85) · ⑦ pageerror 0
@@ -222,10 +222,10 @@ try {
         body: Boolean(body),
         text: (body?.innerText ?? '').replace(/\s+/g, ' ').trim(),
         restore: Boolean(body?.querySelector('[data-testid="me-restore-file"]')),
-        version: /0\.8\.96 \(v23\.96\)/.test(body?.innerText ?? ''),
+        version: /0\.8\.97 \(v23\.97\)/.test(body?.innerText ?? ''),
       };
     });
-    record('②-c 고급 펼침 — 저장소·앱 버전만(복원 버튼 0) · 버전 표기 0.8.96 (v23.96)', adv.body && !adv.restore && /데이터 저장 방식|저장소/.test(adv.text) && adv.version, adv.text.slice(0, 90));
+    record('②-c 고급 펼침 — 저장소·앱 버전만(복원 버튼 0) · 버전 표기 0.8.97 (v23.97)', adv.body && !adv.restore && /데이터 저장 방식|저장소/.test(adv.text) && adv.version, adv.text.slice(0, 90));
   }
 
   /* ③ 중요 고지 13px — 마이 게스트 경고 본문 */
@@ -364,11 +364,11 @@ try {
       (w === 390 ? (pay.card?.bottom ?? 9999) <= (pay.ctaTop ?? 0) : Boolean(pay.unlocks) && (pay.unlocks?.top ?? 9999) < (pay.ctaTop ?? 0) && (pay.lis[0]?.top ?? 9999) < (pay.ctaTop ?? 0)) &&
       pay.money === 1 &&
       /* v23.95 ④ 계약 갱신 — 베타 종료 시점·일정 미정 문구 추가 */
-      pay.statusNow?.text === '지금은 베타 무료 체험 중 (정식 출시 전까지)' &&
-      pay.statusLaunch?.text === '정식 출시 후 유료 전환 예정 · 출시 일정 미정' &&
+      pay.statusNow?.text === '지금은 베타 기간 · 이 기기 1대에서 무료' &&
+      pay.statusLaunch?.text === '출시 후 1명 결제로 최대 10명 · 유료 전환 예정' &&
       (pay.statusLaunch?.top ?? 0) > (pay.statusNow?.top ?? 0) &&
       (pay.statusNow?.bottom ?? 9999) <= (pay.baseline?.bottom ?? 0) + 1 &&
-      /베타 · 실결제 없이 30일/.test(pay.chip?.text ?? '') && /누르면 30일 체험이 켜져요/.test(pay.note?.text ?? '') &&
+      /베타 · 실결제 없음/.test(pay.chip?.text ?? '') && /누르면 30일 기능이 바로 켜져요/.test(pay.note?.text ?? '') &&
       pay.scrollW <= w;
     record(
       `④ ${w}px — 페이월: 상태 두 줄 분리(지금 베타 무료 체험 중 / 출시 후 3,900원 예정) · 접힌 5행 비교표 0 · 2열 5칸 · 미리보기 한 줄(28px) · 카드 ≤ 260 · 카드 아래 ≤ CTA 위 · 금액 1회 · 넘침 0`,

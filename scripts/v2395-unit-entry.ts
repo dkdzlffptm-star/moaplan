@@ -5,8 +5,8 @@
  *      GuestSaveSheet 를 'strip' 이유로 연다 · GuestSaveSheet 첫 문장 '로그인 전, 백업 파일을 먼저 받아 두세요'
  *   ③ 페이월 상단 요약부 압축 — 배지 mb-1 · 소개 leading-snug/mt-0 · 무료 한도 상자 py-0/leading-snug ·
  *      옵션 카드 py-1.5 · 예시·경계 카드 mt-0.5 · 격자 gap-y-[3px]·칸 h-6 · 기준 줄 py-[2px] · 3,900원 1곳 유지
- *   ④ 베타 종료/전환 기준 명확화 · 무료 한도 일관성 — 기준 줄 '지금은 베타 무료 체험 중 (정식 출시 전까지)' /
- *      '정식 출시 후 유료 전환 예정 · 출시 일정 미정' · 약관 '지금 (베타)' 베타 기간 문장 · 무료 한도 문단에
+ *   ④ 베타 종료/전환 기준 명확화 · 무료 한도 일관성 — 기준 줄 '지금은 베타 기간 · 이 기기 1대에서 무료' /
+ *      '출시 후 1명 결제로 최대 10명 · 유료 전환 예정' · 약관 '지금 (베타)' 베타 기간 문장 · 무료 한도 문단에
  *      포토북 일정당 30장 추가(기존 문장 유지)
  *   ⑤ 최소 글자 12px 상향 · 대비 — 07b place-cost-hint 12px leading-[15px] ink-soft · RouteMap 지도 각주
  *      네 곳 모두 text-ink-soft(ink-mute 0) · 08 복원 미리보기 라벨 12px ink-soft · FAQ 답변 12px ink-soft
@@ -47,8 +47,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.96', BUILD_TAG);
-  ok(pkg.version === '0.8.96', pkg.version);
+  ok(BUILD_TAG === 'v23.97', BUILD_TAG);
+  ok(pkg.version === '0.8.97', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -87,12 +87,12 @@ check('③ 페이월 상단 요약부 압축 — 여백·격자 축소(3,900원 
   ok(/<div className="mt-0\.5 overflow-hidden rounded-xl border border-\[#E5E8EB\]" data-testid="pro-compare-glance">/.test(pro), '경계 카드 여백이 mt-0.5 가 아니다');
   ok(/<div className="border-b border-\[#FDE8C8\] bg-\[#FFFBF2\] px-2\.5 py-\[2px\] text-center text-\[12px\]" data-testid="pro-free-baseline">/.test(pro), '기준 줄 세로 여백이 py-[2px] 가 아니다');
   ok(/<ul className="mt-0\.5 grid grid-cols-2 gap-x-1 gap-y-\[3px\] text-\[12px\]">/.test(pro), "'패스에서 열려요' 격자 간격이 축소되지 않았다");
-  /* v23.96 ④ 계약 갱신 — 포토북 단독 가로 행이 col-span-2 grid 두 칸(h-6)으로 바뀌었다 */
+  /* v23.97 ④ 계약 갱신 — 포토북 단독 가로 행이 col-span-2 grid 두 칸(h-6)으로 바뀌었다 */
   ok((pro.match(/h-6 items-center/g) ?? []).length >= 6 && (pro.match(/col-span-2 grid grid-cols-2 gap-x-1/) ?? []).length === 1, '격자 칸 높이가 h-6(24px) 로 줄지 않았다');
   const outsideTerms = pro.replace(/<details[\s\S]*?<\/details>/g, '');
   ok((outsideTerms.match(/3,900원/g) ?? []).length === 1, `약관 밖 3,900원 표기가 ${(outsideTerms.match(/3,900원/g) ?? []).length}곳이다(1곳이어야 함)`);
   ok(/data-testid=\{`pro-option-\$\{opt\.id\}`\}/.test(pro), 'pro-option-${opt.id} 가 사라졌다');
-  for (const id of ['pro-option-price-sub', 'pro-option-hint', 'pro-option-hint-sub', 'pro-status-now', 'pro-status-launch', 'pro-free-baseline', 'pro-compare-glance', 'pro-pass-example', 'pro-pass-unlocks', 'pro-sample-previews', 'pro-trial-start']) {
+  for (const id of ['pro-option-price-sub', 'pro-status-now', 'pro-status-launch', 'pro-free-baseline', 'pro-compare-glance', 'pro-pass-example', 'pro-pass-unlocks', 'pro-sample-previews', 'pro-trial-start']) {
     ok(pro.includes(`data-testid="${id}"`), `${id} 가 사라졌다`);
   }
   return 'mb-1 · mt-0/snug · py-0 · py-1.5 · mt-0.5 · gap-y-[3px]/h-6 · py-[2px] · 3,900원 1곳 · testid 유지';
@@ -101,14 +101,14 @@ check('③ 페이월 상단 요약부 압축 — 여백·격자 축소(3,900원 
 /* ④ */
 check("④ 베타 종료/전환 기준 명확화 · 무료 한도 일관성 — '정식 출시 전까지'·'출시 일정 미정' · 포토북 30장 한도 문구", () => {
   const pro = code('src/components/ProModal.tsx');
-  ok(/지금은 베타 무료 체험 중 \(정식 출시 전까지\)/.test(pro) && /Beta free trial now \(until launch\)/.test(pro), "'지금은 베타 무료 체험 중 (정식 출시 전까지)' 가 없다");
-  ok(/정식 출시 후 유료 전환 예정 · 출시 일정 미정/.test(pro) && /Paid Team Pass after launch · date TBD/.test(pro), "'정식 출시 후 유료 전환 예정 · 출시 일정 미정' 이 없다");
+  ok(/지금은 베타 기간 · 이 기기 1대에서 무료/.test(pro) && /Beta period now · free on this device/.test(pro), "'지금은 베타 기간 · 이 기기 1대에서 무료' 가 없다");
+  ok(/출시 후 1명 결제로 최대 10명 · 유료 전환 예정/.test(pro) && /After launch: one payer, up to 10 people · paid plan/.test(pro), "'출시 후 1명 결제로 최대 10명 · 유료 전환 예정' 이 없다");
   ok(/베타 기간은 정식 출시 전까지이고, 출시 일정은 아직 정해지지 않았어요\./.test(pro), '약관 지금 (베타) 묶음에 베타 기간 문장이 없다');
   ok(/무료 한도는 AI 계정당 2회 · 영수증 일정당 3장, 지금 쓰는 기기에서 세요 · 포토북은 일정당 30장까지 무료예요\./.test(pro), '무료 한도 문단에 포토북 30장 한도가 없다');
   ok(/Free caps: 2 AI courses per account, 3 receipt scans per plan, counted on this device · photo books: up to 30 photos per plan\./.test(pro), '영문 무료 한도 문단이 없다');
   const me = code('src/components/SettingsScreen.tsx');
   ok(/베타 기간은 정식 출시 전까지이고, 출시 일정은 아직 정해지지 않았어요\./.test(me), 'FAQ 팀 패스 답변에 베타 기간이 없다');
-  return "기준 줄 '지금은 베타 무료 체험 중 (정식 출시 전까지)' / '정식 출시 후 유료 전환 예정 · 출시 일정 미정' · 약관·FAQ 베타 기간 문장 · 무료 한도에 포토북 일정당 30장";
+  return "기준 줄 '지금은 베타 기간 · 이 기기 1대에서 무료' / '출시 후 1명 결제로 최대 10명 · 유료 전환 예정' · 약관·FAQ 베타 기간 문장 · 무료 한도에 포토북 일정당 30장";
 });
 
 /* ⑤ */
@@ -140,7 +140,7 @@ check("⑥ 05h 첫 화면 밀도(힌트 간격) · 토스트 힌트 재확인 �
   ok(hintAt > 0, 'toast-first-hint 가 없다');
   const hintBlock = toast.slice(hintAt - 300, hintAt + 420);
   ok(/aria-hidden="true"/.test(hintBlock) && /absolute left-1\/2 top-\[38px\] -translate-x-1\/2/.test(hintBlock), '첫 안내 줄이 알약 아래 38px 위치가 아니다');
-  /* v23.96 ② 계약 갱신 — 힌트 알약이 배경 없는 12px ink-soft 캡션 줄로 바뀌었다 */
+  /* v23.97 ② 계약 갱신 — 힌트 알약이 배경 없는 12px ink-soft 캡션 줄로 바뀌었다 */
   ok(/text-\[12px\] font-semibold leading-tight text-ink-soft/.test(hintBlock), '첫 안내 줄이 12px ink-soft 캡션 줄이 아니다');
   ok(hintAt > toast.indexOf('data-testid="toast-close"'), '첫 안내가 토스트 본문 안에 들어간다(innerText 오염)');
   ok(/root\.setAttribute\('data-top-toast', firstHint \? 'hint' : '1'\)/.test(toast), "data-top-toast 를 'hint' 로 켜지 않는다");

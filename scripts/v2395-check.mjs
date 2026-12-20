@@ -3,7 +3,7 @@
  *   ① 지도 하단 각주 대비 — '도보 4km/h 추정 · 구간 탭 시 길찾기' 12px ink-soft(rgb(78,89,104)) · h≤20 ·
  *      구간 조각이 그 줄 안 · 외부 지도 길찾기 36px 같은 줄 · 390/360 한 줄 · 넘침 0
  *   ② 페이월 — 상단 요약 압축(옵션 카드 h≤100 · 경계 카드 아래 ≤ CTA 위) · 기준 줄
- *      '지금은 베타 무료 체험 중 (정식 출시 전까지)' / '정식 출시 후 유료 전환 예정 · 출시 일정 미정' ·
+ *      '지금은 베타 기간 · 이 기기 1대에서 무료' / '출시 후 1명 결제로 최대 10명 · 유료 전환 예정' ·
  *      무료 한도 문단 한 문단에 포토북 일정당 30장 · 약관 '지금 (베타)' 에 베타 기간 문장 · 3,900원 1곳 · 390/360
  *   ③ 07b 직접 입력 — '해외도 원화로 환산해 적어요' 12px ink-soft(500) · 잘림 0 · 390/360 · 해외 안내 줄 보임
  *   ④ 08 복원 미리보기 — '복원될 일정' 라벨 12px ink-soft + 제목 목록 12.5px text-ink 별도 줄 · 390/360
@@ -145,7 +145,7 @@ try {
   const toast1 = await readToastState();
   record(
     "⑤-1 390px — 상단 토스트 첫 조작 안내 — 1회째 알약 아래 38px '누르면 닫기 · 길게 누르면 유지'(aria-hidden · 알약 밖 형제 · 12px ink-soft 캡션) · 토스트 innerText 는 메시지 그대로 · 자리 확보 56px · hint 아래 ≤ header 아래",
-    Boolean(toast1?.hint) && toast1?.hint?.text === '누르면 닫기 · 길게 누르면 유지' && toast1?.hint?.hidden === 'true' && toast1?.hint?.insideToast === false && toast1?.hint?.fs === 12 /* v23.96 ② 12px ink-soft 캡션 */ && toast1?.text === 'Day 1에 추가했어요 · 도톤보리' && (toast1?.rect?.top ?? 0) >= 104 && (toast1?.rect?.top ?? 999) <= 112 && (toast1?.rect?.h ?? 99) <= 40 && (toast1?.hint?.rect?.top ?? 0) >= (toast1?.rect?.bottom ?? 0) + 2 && (toast1?.hint?.rect?.top ?? 999) - (toast1?.rect?.bottom ?? 0) <= 4 && (toast1?.hint?.rect?.bottom ?? 999) <= (toast1?.headerBottom ?? 0) && toast1?.spacerH === 56 && toast1?.topAttr === 'hint' && toast1?.stored === '1' && toast1?.overlapHintBar === false && (toast1?.scrollW ?? 999) <= 390,
+    Boolean(toast1?.hint) && toast1?.hint?.text === '누르면 닫기 · 길게 누르면 유지' && toast1?.hint?.hidden === 'true' && toast1?.hint?.insideToast === false && toast1?.hint?.fs === 12 /* v23.97 ② 12px ink-soft 캡션 */ && toast1?.text === 'Day 1에 추가했어요 · 도톤보리' && (toast1?.rect?.top ?? 0) >= 104 && (toast1?.rect?.top ?? 999) <= 112 && (toast1?.rect?.h ?? 99) <= 40 && (toast1?.hint?.rect?.top ?? 0) >= (toast1?.rect?.bottom ?? 0) + 2 && (toast1?.hint?.rect?.top ?? 999) - (toast1?.rect?.bottom ?? 0) <= 4 && (toast1?.hint?.rect?.bottom ?? 999) <= (toast1?.headerBottom ?? 0) && toast1?.spacerH === 56 && toast1?.topAttr === 'hint' && toast1?.stored === '1' && toast1?.overlapHintBar === false && (toast1?.scrollW ?? 999) <= 390,
     toast1 ? `"${toast1.text}" · hint "${toast1.hint?.text}" ${toast1.hint?.rect?.top}~${toast1.hint?.rect?.bottom} fs=${toast1.hint?.fs} · toast ${toast1.rect?.top}~${toast1.rect?.bottom} · headerBottom=${toast1.headerBottom} · spacer=${toast1.spacerH} attr=${toast1.topAttr} stored=${toast1.stored} · scrollW=${toast1.scrollW}` : '토스트 없음',
   );
   await shot(p, '01-toast-first-hint-390');
@@ -177,7 +177,7 @@ try {
   const strip390 = await readStrip();
   record(
     "⑥-1 390px — 게스트 저장 시점 한 줄 '이 기기에만 있어요 · 로그인 전 백업 파일을 받아 두세요' · 11px · 잘림 0 · 높이 ≤32",
-    Boolean(strip390) && strip390?.text === '이 기기에만 있어요 · 로그인 전 백업 파일을 받아 두세요' && strip390?.fs === 11 && (strip390?.scrollW ?? 9999) <= (strip390?.clientW ?? 0) + 1 && (strip390?.h ?? 99) <= 32 && (strip390?.pageScrollW ?? 999) <= 390,
+    Boolean(strip390) && strip390?.text === '이 기기에만 있어요 백업 받기' && strip390?.fs === 12 && (strip390?.scrollW ?? 9999) <= (strip390?.clientW ?? 0) + 1 && (strip390?.h ?? 99) <= 32 && (strip390?.pageScrollW ?? 999) <= 390,
     strip390 ? `"${strip390.text}" fs=${strip390.fs} h=${strip390.h} ${strip390.scrollW}/${strip390.clientW} · scrollW=${strip390.pageScrollW}` : '띠 없음',
   );
   await shot(p, '02-guest-strip-390');
@@ -186,7 +186,7 @@ try {
   const strip360 = await readStrip();
   record(
     '⑥-2 360px — 게스트 한 줄 안내 잘림 0 · 가로 넘침 0',
-    Boolean(strip360) && strip360?.text === '이 기기에만 있어요 · 로그인 전 백업 파일을 받아 두세요' && (strip360?.scrollW ?? 9999) <= (strip360?.clientW ?? 0) + 1 && (strip360?.pageScrollW ?? 999) <= 360,
+    Boolean(strip360) && strip360?.text === '이 기기에만 있어요 백업 받기' && (strip360?.scrollW ?? 9999) <= (strip360?.clientW ?? 0) + 1 && (strip360?.pageScrollW ?? 999) <= 360,
     strip360 ? `"${strip360.text}" h=${strip360.h} ${strip360.scrollW}/${strip360.clientW} · scrollW=${strip360.pageScrollW}` : '띠 없음',
   );
   await p.setViewportSize({ width: 390, height: 844 });
@@ -428,8 +428,8 @@ try {
   });
   const pay = await readPay();
   record(
-    "②-1 390px — 페이월 압축·기준 명확화: 옵션 카드 '팀 패스 / 베타 무료 / 정식 3,900원' h≤104 · 기준 줄 '지금은 베타 무료 체험 중 (정식 출시 전까지)' / '정식 출시 후 유료 전환 예정 · 출시 일정 미정' · 무료 한도 한 문단에 포토북 일정당 30장 · 약관 '지금 (베타)' 에 베타 기간 문장 · 3,900원 1곳 · 경계 카드 아래 ≤ CTA 위 · 넘침 0",
-    Boolean(pay.priceSub && pay.launch && pay.now && pay.basis) && /^팀 패스 베타 무료 정식 3,900원 일정 1건 · 30일 베타 기간: 이 기기 1대 무료 체험 출시 후: 1명 결제·최대 10명$/.test(pay.optionText) && (pay.optionH ?? 999) <= 104 && pay.priceSub?.text === '정식 3,900원' && pay.now?.text === '지금은 베타 무료 체험 중 (정식 출시 전까지)' && pay.launch?.text === '정식 출시 후 유료 전환 예정 · 출시 일정 미정' && pay.basisParas === 1 && /포토북은 일정당 30장까지 무료예요/.test(pay.basis?.text ?? '') && /무료 한도는 AI 계정당 2회 · 영수증 일정당 3장, 지금 쓰는 기기에서 세요/.test(pay.basis?.text ?? '') && /베타 기간은 정식 출시 전까지이고, 출시 일정은 아직 정해지지 않았어요/.test(pay.termsNow ?? '') && pay.money === 1 && (pay.glanceBottom ?? 9999) <= (pay.ctaTop ?? 0) - 20 && pay.ctaText === '베타 30일 무료 체험' && pay.scrollW <= 390,
+    "②-1 390px — 페이월 압축·기준 명확화: 옵션 카드 '팀 패스 / 베타 무료 / 출시 후 3,900원' h≤104 · 기준 줄 '지금은 베타 기간 · 이 기기 1대에서 무료' / '출시 후 1명 결제로 최대 10명 · 유료 전환 예정' · 무료 한도 한 문단에 포토북 일정당 30장 · 약관 '지금 (베타)' 에 베타 기간 문장 · 3,900원 1곳 · 경계 카드 아래 ≤ CTA 위 · 넘침 0",
+    Boolean(pay.priceSub && pay.launch && pay.now && pay.basis) && /^팀 패스 지금 무료 출시 후 3,900원 일정 1건 · 30일$/.test(pay.optionText) && (pay.optionH ?? 999) <= 104 && pay.priceSub?.text === '출시 후 3,900원' && pay.now?.text === '지금은 베타 기간 · 이 기기 1대에서 무료' && pay.launch?.text === '출시 후 1명 결제로 최대 10명 · 유료 전환 예정' && pay.basisParas === 1 && /포토북은 일정당 30장까지 무료예요/.test(pay.basis?.text ?? '') && /무료 한도는 AI 계정당 2회 · 영수증 일정당 3장, 지금 쓰는 기기에서 세요/.test(pay.basis?.text ?? '') && /베타 기간은 정식 출시 전까지이고, 출시 일정은 아직 정해지지 않았어요/.test(pay.termsNow ?? '') && pay.money === 1 && (pay.glanceBottom ?? 9999) <= (pay.ctaTop ?? 0) - 20 && pay.ctaText === '베타 30일 무료 체험' && pay.scrollW <= 390,
     pay.priceSub ? `option "${pay.optionText}" h=${pay.optionH} · now "${pay.now?.text}" · launch "${pay.launch?.text}" · basis lines=${pay.basis?.lines} "${(pay.basis?.text ?? '').slice(0, 70)}" · money=${pay.money} · glanceBottom ${pay.glanceBottom} ≤ CTA ${pay.ctaTop} · scrollW=${pay.scrollW}` : '페이월 없음',
   );
   await shot(p, '07-paywall-390');
@@ -437,8 +437,8 @@ try {
   await p.waitForTimeout(350);
   const pay360 = await readPay();
   record(
-    "②-2 360px — 옵션 카드 '베타 무료 / 정식 3,900원' · 기준 줄 새 문구 · 3,900원 1곳 · 가로 넘침 0",
-    Boolean(pay360.priceSub) && pay360.priceSub?.text === '정식 3,900원' && pay360.now?.text === '지금은 베타 무료 체험 중 (정식 출시 전까지)' && pay360.launch?.text === '정식 출시 후 유료 전환 예정 · 출시 일정 미정' && pay360.money === 1 && pay360.scrollW <= 360,
+    "②-2 360px — 옵션 카드 '베타 무료 / 출시 후 3,900원' · 기준 줄 새 문구 · 3,900원 1곳 · 가로 넘침 0",
+    Boolean(pay360.priceSub) && pay360.priceSub?.text === '출시 후 3,900원' && pay360.now?.text === '지금은 베타 기간 · 이 기기 1대에서 무료' && pay360.launch?.text === '출시 후 1명 결제로 최대 10명 · 유료 전환 예정' && pay360.money === 1 && pay360.scrollW <= 360,
     pay360.priceSub ? `now "${pay360.now?.text}" · launch "${pay360.launch?.text}" · money=${pay360.money} · scrollW=${pay360.scrollW}` : '페이월 없음',
   );
   await p.setViewportSize({ width: 390, height: 844 });

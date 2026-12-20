@@ -83,7 +83,7 @@ const readPaywall = (p) =>
     const dlg = document.querySelector('[role="dialog"]');
     const foot = dlg?.querySelector('.sticky');
     const fb = foot ? foot.getBoundingClientRect() : null;
-    const hint = document.querySelector('[data-testid="pro-option-team"] p.text-brand-700');
+    const hint = document.querySelector('[data-testid="pro-free-baseline"]');
     const det = document.querySelector('[data-testid="pro-compare-toggle"]');
     return {
       dialog: Boolean(dlg),
@@ -158,13 +158,13 @@ try {
     const pay = await readPaywall(p);
     record(
       `② ${w}px — CTA 라벨 '베타 30일 무료 체험' · 아래 한 줄 '정식 요금은 출시 때 따로 안내'`,
-      /(베타 30일 무료 체험|베타 기간 무료로 써 보기)/.test(pay.cta?.text ?? '') && /누르면 30일 체험이 켜져요/.test(pay.note?.text ?? '') &&
+      /(베타 30일 무료 체험|베타 기간 무료로 써 보기)/.test(pay.cta?.text ?? '') && /누르면 30일 기능이 바로 켜져요/.test(pay.note?.text ?? '') &&
         (pay.note?.top ?? 0) >= (pay.cta?.top ?? 0),
       `CTA="${pay.cta?.text}" · 고지="${pay.note?.text}"`,
     );
     record(
-      `② ${w}px — '베타 · 실결제 없이 30일' 칩이 고지와 한 줄, 버튼 아래에서 잘리지 않는다`,
-      Boolean(pay.chip) && /베타/.test(pay.chip?.text ?? '') && /실결제 없이 30일/.test(pay.chip?.text ?? '') &&
+      `② ${w}px — '베타 · 실결제 없음' 칩이 고지와 한 줄, 버튼 아래에서 잘리지 않는다`,
+      Boolean(pay.chip) && /베타/.test(pay.chip?.text ?? '') && /실결제 없음/.test(pay.chip?.text ?? '') &&
         Math.abs((pay.chip?.top ?? -99) - (pay.note?.top ?? -1)) <= 4 &&
         (pay.chip?.top ?? 0) >= (pay.cta?.bottom ?? 0) - 2 &&
         (pay.chip?.bottom ?? 9999) <= (pay.footTop ?? 0) + (pay.footH ?? 0) + 1 && !/베타/.test(pay.note?.text ?? ''),

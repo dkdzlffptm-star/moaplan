@@ -95,7 +95,8 @@ try {
       const lh = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.5;
       return Math.round(el.getBoundingClientRect().height / lh);
     };
-    const hint = q('[data-testid="pro-option-team"] p.text-brand-700');
+    /* v23.97 ② — 옵션 카드 힌트 두 줄을 걷고 기준 줄이 기기·인원 기준을 맡는다. */
+    const hint = q('[data-testid="pro-free-baseline"]');
     const hintSub = q('[data-testid="pro-option-hint-sub"]');
     const ctaBar = q('[data-testid="pro-trial-start"]')?.closest('div.sticky');
     /* v23.84 ④ — 접힌 비교표는 2열 경계 격자로 통합. */
@@ -115,14 +116,14 @@ try {
     };
   });
   const overlap = pay?.hint && pay?.ctaBar ? Math.max(0, pay.hint.bottom - pay.ctaBar.top) : null;
-  record('① 옵션 카드 힌트가 고정 CTA에 가리지 않는다', overlap === 0, `힌트 아래 ${pay?.hint?.bottom} · CTA 위 ${pay?.ctaBar?.top} · 겹침 ${overlap}px`);
-  record('① 힌트 문구는 베타 기간(이 기기 1대) / 출시 후(1명 결제·최대 10명)', /베타 기간: 이 기기 1대 무료 체험/.test(pay?.hintText ?? '') && /출시 후: 1명 결제·최대 10명/.test(pay?.hintSubText ?? ''), `${pay?.hintText ?? '없음'} / ${pay?.hintSubText ?? '없음'}`);
+  record('① 옵션 카드·기준 줄이 고정 CTA에 가리지 않는다', overlap === 0, `힌트 아래 ${pay?.hint?.bottom} · CTA 위 ${pay?.ctaBar?.top} · 겹침 ${overlap}px`);
+  record('① 기준 줄에 기기 1대 / 출시 후 1명 결제·최대 10명 (옵션 힌트 두 줄 제거)', /이 기기 1대에서 무료/.test(pay?.baseline ?? '') && /출시 후 1명 결제로 최대 10명/.test(pay?.baseline ?? '') && pay?.hintSubText === '', `${pay?.baseline ?? '없음'} / hintSub "${pay?.hintSubText ?? ''}"`);
   /* v23.58 ① 계약 갱신 — '계속 무료' 목록을 경계 카드로 옮겨 소개 문단이 2줄로 줄었다(3줄 이하 유지). */
   record('① 소개 문단 2~3줄', (pay?.positioningLines ?? 0) >= 2 && (pay?.positioningLines ?? 0) <= 3, `${pay?.positioningLines}줄`);
   record('① 소개 문단 두 축 유지', /링크 하나로/.test(pay?.positioningText ?? '') && /일행과 함께/.test(pay?.positioningText ?? ''), pay?.positioningText?.slice(0, 60) ?? '없음');
   record('① 무료 한도는 한 문단(2줄)', pay?.basisParas === 1 && pay?.basisLines === 2, `문단 ${pay?.basisParas} · ${pay?.basisLines}줄`);
   record('① 경계 격자 5칸 유지(v23.84 ④ 비교표 통합)', pay?.rows === 5, `${pay?.rows}칸`);
-  record('① 기준 줄 유지(지금은 전부 무료 · 3,900원)', /지금은 베타 무료 체험 중/.test(pay?.baseline ?? '') && /정식 출시 후 유료 전환 예정/.test(pay?.baseline ?? ''), pay?.baseline ?? '없음');
+  record('① 기준 줄 유지(지금은 베타 기간 · 기기 1대 무료 / 출시 후 1명 결제·최대 10명)', /지금은 베타 기간 · 이 기기 1대에서 무료/.test(pay?.baseline ?? '') && /출시 후 1명 결제로 최대 10명 · 유료 전환 예정/.test(pay?.baseline ?? ''), pay?.baseline ?? '없음');
   record('① 3,900원 표기는 한 곳', pay?.money === 1, `${pay?.money}곳`);
   await shot(p, 'c01-paywall');
 
@@ -248,8 +249,8 @@ try {
   record('④ 화면 이동 후 마이는 맨 위에서 열린다(스크롤 0)', meScrollY === 0, `scrollY ${meScrollY}`);
   record('④ 데모 안내가 한 줄', me.noteLines === 1 && /데모에서는 계정 연결이 꺼져 있어요/.test(me.noteText ?? ''), `${me.noteLines}줄 · ${me.noteText ?? '없음'}`);
   /* v23.89 ① 계약 갱신 — 1/2 백업 저장 → 2/2 Google 로그인 → 복원 흐름 문구로 늘어 4줄(227px) → 232px 이하
-     v23.96 ① 계약 갱신 — 펼친 본문에 '1/2 백업 저장' 주 버튼(44px) 행이 생겨 265px → 285px 이하 */
-  record('④ 데모 배너가 285px 이하(v23.84 ③ 본문 13px 상향 · v23.89 ① 흐름 문구 · v23.96 ① 1/2 백업 버튼 행)', (me.bannerH ?? 9e9) <= 285, `배너 ${me.bannerH}px`);
+     v23.97 ① 계약 갱신 — 펼친 본문에 '1/2 백업 저장' 주 버튼(44px) 행이 생겨 265px → 285px 이하 */
+  record('④ 데모 배너가 285px 이하(v23.84 ③ 본문 13px 상향 · v23.89 ① 흐름 문구 · v23.97 ① 1/2 백업 버튼 행)', (me.bannerH ?? 9e9) <= 285, `배너 ${me.bannerH}px`);
   /* v23.47 — 회차마다 고치지 않게 package.json 과 대조한다(v23.44 ①·v23.45 ④ 와 같은 방식). */
   const pkgVersion = JSON.parse(readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version;
   record(`④ 마이 버전 표기 = package.json ${pkgVersion}`, String(me.version).startsWith(`${pkgVersion} (`), String(me.version));

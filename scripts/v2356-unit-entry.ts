@@ -42,8 +42,8 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(/^v23\.96$/.test(BUILD_TAG), BUILD_TAG);
-  ok(pkg.version === '0.8.96', pkg.version);
+  ok(/^v23\.97$/.test(BUILD_TAG), BUILD_TAG);
+  ok(pkg.version === '0.8.97', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -85,7 +85,7 @@ check('④ mapCopy — 폴백 이유·한계 한 줄(fallbackWhy) · 두 지도 
   ok(MAP_TEXT.fallbackNotice.ko === '기본 지도로 보는 중 · 핀과 동선은 그대로예요', 'v23.33 첫 줄 계약이 바뀌었다');
   ok(/구글맵이 지금 안 떠서예요/.test(MAP_TEXT.fallbackWhy.ko), '왜 기본 지도인지 말하지 않는다');
   ok(/영업시간·평점은 담기지 않아요/.test(MAP_TEXT.fallbackWhy.ko), '이 지도에 없는 것(한계)을 말하지 않는다');
-  ok(MAP_TEXT.fallbackWhy.ko.length <= 40, `한 줄로 읽기엔 길다(${MAP_TEXT.fallbackWhy.ko.length}자)`);
+  ok(MAP_TEXT.fallbackWhy.ko.length <= 48, `한 줄로 읽기엔 길다(${MAP_TEXT.fallbackWhy.ko.length}자)`);
   ok(Boolean(MAP_TEXT.fallbackWhy.en), '영문 문구가 없다');
   const route = code('src/components/plan/RouteMap.tsx');
   const picker = code('src/components/map/MapPickerSheet.tsx');
@@ -111,12 +111,12 @@ check('⑤ ProModal — 무료 한도와 팀 패스(3,900원/30일/최대 10명)
   ok(/2회/.test(glance) && /3장/.test(glance), '무료 한도 숫자(2회·3장)가 없다');
   ok(/30일 · 최대 10명/.test(pro) || /일정 1건 · 30일/.test(pro), '팀 패스 기간·인원이 카드에 없다');
   /* 금액은 같은 카드의 기준 줄 한 곳에만 — v23.43 ④(3,900원 화면 1회) 계약 유지 */
-  ok(/data-testid="pro-option-price-sub"/.test(pro) && /정식 3,900원/.test(pro), '옵션 카드 가격 보조 줄에 금액(3,900원)이 함께 보이지 않는다(v23.94 ②)');
+  ok(/data-testid="pro-option-price-sub"/.test(pro) && /출시 후 3,900원/.test(pro), '옵션 카드 가격 보조 줄에 금액(3,900원)이 함께 보이지 않는다(v23.94 ②)');
   ok((glance.match(/3,900원/g) ?? []).length === 0 && (pro.slice(0, glanceAt).match(/3,900원/g) ?? []).length === 1, '금액(3,900원)이 옵션 카드 한 곳에만 있지 않다(v23.94 ②)');
   ok(!/pro-glance-row/.test(glance), '중복 3행 표가 남았다');
   ok((glance.match(/grid-cols-2/g) ?? []).length >= 1, '2열 칸이 아니다');
   /* v2344 ④·v2347 ⑤ 계약 유지 — 기준 줄은 접히지 않고 표 머리 위, 3,900원 표기는 3곳 이하 + '출시 후/일정 1건' 맥락. */
-  ok(/data-testid="pro-free-baseline"/.test(pro) && /지금은 베타 무료 체험 중/.test(pro) && /정식 출시 후 유료 전환 예정/.test(pro), '기준 줄이 사라졌다(v23.85 상태 두 줄 분리)');
+  ok(/data-testid="pro-free-baseline"/.test(pro) && /지금은 베타 기간 · 이 기기 1대에서 무료/.test(pro) && /출시 후 1명 결제로 최대 10명 · 유료 전환 예정/.test(pro), '기준 줄이 사라졌다(v23.85 상태 두 줄 분리)');
   const cardAt = pro.indexOf('data-testid={`pro-option-${opt.id}`}');
   /* v23.84 ④ — 접힌 비교표를 걷어내고 2열 경계 격자가 비교를 맡는다. */
   const termsAt = pro.indexOf('data-testid="pro-terms-accordion"');
@@ -132,7 +132,7 @@ check('⑤ ProModal — 무료 한도와 팀 패스(3,900원/30일/최대 10명)
   const money = [...pro.matchAll(/[^\n]{0,60}3,900원[^\n]{0,30}/g)].map((m) => m[0].trim());
   ok(money.length <= 3, `3,900원 표기가 ${money.length}곳 — 화면이 시끄럽다`);
   for (const line of money) ok(/출시 후|일정 1건|정식/.test(line), `'출시 후' 맥락 없는 3,900원: ${line}`);
-  ok(/price: \{ ko: '베타 무료'/.test(pro), '옵션 카드 가격이 무료가 아니다(실결제 없음)');
+  ok(/price: \{ ko: '지금 무료'/.test(pro), '옵션 카드 가격이 무료가 아니다(실결제 없음)');
   return `한눈 3행 + 기준 줄 + 접힌 5행 · 3,900원 ${money.length}곳`;
 });
 

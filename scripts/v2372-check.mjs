@@ -451,7 +451,7 @@ try {
   );
   record(
     '⑤ 팀 패스 한 줄 — 링크 하나로·일행과 함께·한도 없이·CSV·PDF·오프라인 팩 · 1~3줄 · 베타 칩',
-    Boolean(pro) && /한도 없이/.test(pro?.text ?? '') && /CSV·PDF/.test(pro?.text ?? '') && /오프라인 팩/.test(pro?.text ?? '') && /링크 하나로/.test(pro?.text ?? '') && /일행과 함께/.test(pro?.text ?? '') && (pro?.lines ?? 0) >= 1 && (pro?.lines ?? 9) <= 3 && /베타 · 실결제 없이 30일/.test(pro?.chip ?? '') && /3,900원/.test(pro?.baseline ?? ''),
+    Boolean(pro) && /한도 없이/.test(pro?.text ?? '') && /CSV·PDF/.test(pro?.text ?? '') && /오프라인 팩/.test(pro?.text ?? '') && /링크 하나로/.test(pro?.text ?? '') && /일행과 함께/.test(pro?.text ?? '') && (pro?.lines ?? 0) >= 1 && (pro?.lines ?? 9) <= 3 && /베타 · 실결제 없음/.test(pro?.chip ?? '') && /3,900원/.test(pro?.baseline ?? ''),
     pro ? `l${pro.lines} "${pro.text.slice(0, 70)}" · 칩 "${pro.chip}"` : '없음',
   );
   await shotKeep(p, '05-paywall-boundary');
@@ -794,7 +794,7 @@ try {
   });
   record(
     '⑨ 해외 장소 입력 시트 — 검색 단계 힌트 유지 + 메모 칸 아래 현지어·메모 활용 유도 한 줄',
-    searchHint && memoHint.present && memoHint.memo === true && /영업시간·평점/.test(memoHint.text ?? '') && /메모/.test(memoHint.text ?? '') && /현지어 주소/.test(memoHint.text ?? '') && /기사님께 보여주기/.test(memoHint.text ?? '') && (memoHint.right ?? 999) <= 390 && memoHint.fs <= 11.5,
+    searchHint && memoHint.present && memoHint.memo === true && /영업시간·평점/.test(memoHint.text ?? '') && /메모/.test(memoHint.text ?? '') && /현지어 주소/.test(memoHint.text ?? '') && /기사님께 보여주기/.test(memoHint.text ?? '') && (memoHint.right ?? 999) <= 390 && memoHint.fs >= 12 && memoHint.fs <= 12.5,
     memoHint.present ? `"${memoHint.text.slice(0, 80)}" ${memoHint.w}px fs=${memoHint.fs} · 검색 힌트=${searchHint}` : `상세 힌트 없음 · 검색 힌트=${searchHint}`,
   );
   await shotKeep(p, '09b-overseas-memo-hint-detail');

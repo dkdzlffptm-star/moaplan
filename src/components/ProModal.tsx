@@ -32,23 +32,14 @@ const OPTIONS: PlanOption[] = [
        v23.94 ② — Gemini Pro: '무료'만 보면 영구 무료이거나 가격이 어디 있는지 한눈에 안 들어온다.
        우측 큰 값을 '베타 무료', 바로 아래 작은 보조 줄을 '정식 3,900원'으로 붙여 지금 값과
        출시 후 가격을 한 자리에서 읽게 한다. 금액은 이 화면 1곳(v23.43 ④) 계약을 지켜 여기로 옮긴다. */
-    price: { ko: '베타 무료', en: 'Beta free' },
-    priceSub: { ko: '정식 3,900원', en: '₩3,900 after launch' },
+    price: { ko: '지금 무료', en: 'Free now' },
+    priceSub: { ko: '출시 후 3,900원', en: '₩3,900 after launch' },
     period: { ko: '일정 1건 · 30일', en: 'One plan · 30 days' },
-    hint: {
-      // 베타는 기기 1대에만 켜지므로 '팀 전체 해제'를 약속하지 않는다(v23.29 — 문구 자기모순 제거).
-      // v23.40: '베타'·'자동 갱신 없음'은 아래 무료 한도 줄(pro-free-basis)과 CTA 가 이미 말한다.
-      // v23.43 ②: 두 줄짜리 힌트가 첫 화면에서 고정 CTA 에 반쯤 가려졌다 — 한 줄로 줄이고 상세는
-      //           '자세한 이용 안내' 아코디언이 그대로 갖고 있다.
-      // v23.92 ② — Gemini Pro: '지금은 이 기기 1대 · 출시 후 일행 10명까지' 한 줄이 두 시점을 섞어 읽기 어렵다.
-      //           지금(베타)과 출시 후를 라벨로 가른 두 줄로 또렷하게 적는다(높이는 한 줄만큼만 늘림).
-      ko: '베타 기간: 이 기기 1대 무료 체험',
-      en: 'Beta: free trial on this device',
-    },
-    hintSub: {
-      ko: '출시 후: 1명 결제·최대 10명',
-      en: 'After launch: 1 payer · up to 10 people',
-    },
+    /*
+     * v23.97 ② — 옵션 카드의 '베타 기간: 이 기기 1대 무료 체험 / 출시 후: 1명 결제·최대 10명' 두 줄을 걷어냈다.
+     * 카드의 금액과 바로 아래 기준 줄(지금은 베타 기간 · 이 기기 1대에서 무료 / 출시 후 1명 결제로 최대 10명)이
+     * 같은 사실을 두 번 말하던 것을 한 곳(pro-free-baseline)으로 모은다.
+     */
     features: [],
     highlight: true,
   },
@@ -224,14 +215,6 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
                 <p className="mt-0 pl-7 text-[12px] font-medium text-ink-soft">
                   {tr(opt.period.ko, opt.period.en)}
                 </p>
-                {opt.hint && (
-                  <div className="mt-0.5 pl-7 text-[12px] leading-[15px]">
-                    <p className="font-bold text-brand-700" data-testid="pro-option-hint">{tr(opt.hint.ko, opt.hint.en)}</p>
-                    {opt.hintSub && (
-                      <p className="font-medium text-ink-soft" data-testid="pro-option-hint-sub">{tr(opt.hintSub.ko, opt.hintSub.en)}</p>
-                    )}
-                  </div>
-                )}
                 {/* v23.37: 바로 위 비교표가 같은 네 가지를 이미 적고 있었다 — 카드에서 되풀이하지 않는다
                     (외부 평가: '혜택 4줄·비교표·아코디언·CTA 로 정보가 많다', CTA 가 카드 끝을 잘라 보임). */}
               </button>
@@ -302,11 +285,11 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
           <div className="border-b border-[#FDE8C8] bg-[#FFFBF2] px-2.5 py-[2px] text-center text-[12px]" data-testid="pro-free-baseline">
             <p className="flex flex-wrap items-center justify-center gap-x-1 text-[12px] font-extrabold leading-4 text-[#12724B]" data-testid="pro-status-now">
               <span className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[#12724B]" aria-hidden="true" />
-              {tr('지금은 베타 무료 체험 중 (정식 출시 전까지)', 'Beta free trial now (until launch)')}
+              {tr('지금은 베타 기간 · 이 기기 1대에서 무료', 'Beta period now · free on this device')}
             </p>
             <p className="mt-0.5 flex flex-wrap items-center justify-center gap-x-1 text-[12px] font-bold leading-4 text-[#8A5A08]" data-testid="pro-status-launch">
               <span className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[#B4780A]" aria-hidden="true" />
-              {tr('정식 출시 후 유료 전환 예정 · 출시 일정 미정', 'Paid Team Pass after launch · date TBD')}
+              {tr('출시 후 1명 결제로 최대 10명 · 유료 전환 예정', 'After launch: one payer, up to 10 people · paid plan')}
             </p>
           </div>
           <div className="border-b border-[#EEF1F5] bg-white px-2.5 py-0.5" data-testid="pro-free-forever">
@@ -474,10 +457,10 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
               className="shrink-0 rounded-full bg-[#FBE7B5] px-1.5 py-[1px] text-[12px] font-extrabold tracking-wide text-[#7A5A12]"
               data-testid="pro-cta-beta-chip"
             >
-              {tr('베타 · 실결제 없이 30일', 'Beta · 30 days, no real payment')}
+              {tr('베타 · 실결제 없음', 'Beta · no real payment')}
             </span>
             <p className="text-center text-[12px] font-semibold leading-relaxed text-[#7A5A12]" data-testid="pro-beta-note">
-              {tr('누르면 30일 체험이 켜져요', 'Turns on a 30-day trial')}
+              {tr('누르면 30일 기능이 바로 켜져요', 'Turns on 30-day features right away')}
             </p>
           </div>
         )}

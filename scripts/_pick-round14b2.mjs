@@ -70,7 +70,7 @@ for (const family of FAMS) {
 
 const meta = {
   size: ids.length,
-  batch: 'v23.96-a10-r14b2',
+  batch: 'v23.97-a10-r14b2',
   at: new Date().toISOString(),
   pool_total: cases.length,
   remaining_pool: remTotal,

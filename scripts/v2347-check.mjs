@@ -140,8 +140,8 @@ try {
   record('① 펼치면 본문·버튼이 나온다', open.body === true && /1\/2 백업 저장 → 2\/2 Google 로그인 → 복원/.test(open.bodyText ?? ''), (open.bodyText ?? '없음').slice(0, 60));
   record('① 펼친 본문에 "카카오는 새 계정" 고지', /카카오 로그인은 새 계정으로 시작돼요/.test(open.bodyText ?? ''), (open.bodyText ?? '').slice(-40));
   record('① 펼친 데모 안내 한 줄', /데모에서는 계정 연결이 꺼져 있어요/.test(open.demoNote ?? ''), open.demoNote ?? '없음');
-  /* v23.96 ① 계약 갱신 — 펼친 본문에 '1/2 백업 저장' 주 버튼(44px) 행이 생겨 265px → 285px 이하 */
-  record('① 펼친 배너도 285px 이하(v23.84 ③ 본문 13px 상향 · v23.89 ① 흐름 문구 · v23.96 ① 1/2 백업 버튼 행)', (open.banner?.h ?? 9e9) <= 285, `${open.banner?.h}px`);
+  /* v23.97 ① 계약 갱신 — 펼친 본문에 '1/2 백업 저장' 주 버튼(44px) 행이 생겨 265px → 285px 이하 */
+  record('① 펼친 배너도 285px 이하(v23.84 ③ 본문 13px 상향 · v23.89 ① 흐름 문구 · v23.97 ① 1/2 백업 버튼 행)', (open.banner?.h ?? 9e9) <= 285, `${open.banner?.h}px`);
   await shot(p, 'c02-me-expanded');
 
   await p.getByTestId('guest-warning-toggle').click().catch(() => undefined);
@@ -184,7 +184,7 @@ try {
       return {
         open: det?.hasAttribute('open') ?? null,
         card: box(q('[data-testid="pro-option-team"]')),
-        hint: box(q('[data-testid="pro-option-team"] p.text-brand-700')),
+        hint: box(q('[data-testid="pro-free-baseline"]')),
         baseline: box(q('[data-testid="pro-free-baseline"]')),
         summary: box(grid),
         cta: box(q('[data-testid="pro-trial-start"]')?.closest('div.sticky')),
@@ -201,7 +201,7 @@ try {
   record('② 옵션 카드가 기준 줄·비교표보다 위', (payFolded?.card?.bottom ?? 9e9) <= (payFolded?.baseline?.top ?? 0) && (payFolded?.baseline?.bottom ?? 9e9) <= (payFolded?.summary?.top ?? 0), `카드 ${payFolded?.card?.bottom} ≤ 기준 ${payFolded?.baseline?.top} ≤ 토글 ${payFolded?.summary?.top}`);
   const overlapFolded = payFolded?.hint && payFolded?.cta ? Math.max(0, payFolded.hint.bottom - payFolded.cta.top) : null;
   record('② 옵션 카드 힌트가 고정 CTA에 가리지 않는다', overlapFolded === 0, `힌트 아래 ${payFolded?.hint?.bottom} · CTA 위 ${payFolded?.cta?.top} · 겹침 ${overlapFolded}px`);
-  record('② 접힌 채로도 3,900원 기준 줄 한 곳', payFolded?.money === 1 && /지금은 베타 무료 체험 중/.test(payFolded?.baselineText ?? '') && /정식 출시 후 유료 전환 예정/.test(payFolded?.baselineText ?? ''), `${payFolded?.money}곳 · ${payFolded?.baselineText ?? '없음'}`);
+  record('② 접힌 채로도 3,900원 기준 줄 한 곳', payFolded?.money === 1 && /지금은 베타 기간 · 이 기기 1대에서 무료/.test(payFolded?.baselineText ?? '') && /출시 후 1명 결제로 최대 10명 · 유료 전환 예정/.test(payFolded?.baselineText ?? ''), `${payFolded?.money}곳 · ${payFolded?.baselineText ?? '없음'}`);
   await shot(p, 'c03-paywall-folded');
 
   await expandCompare(p);

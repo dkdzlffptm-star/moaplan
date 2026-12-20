@@ -41,7 +41,7 @@ export function MapOpenRow({
   return (
     <div className={className} data-testid={`${testIdPrefix}-row`}>
       {showLabel && (
-        <p className="mb-1.5 flex items-center gap-1 text-[11px] font-bold text-ink-mute">
+        <p className="mb-1.5 flex items-center gap-1 text-[12px] font-bold text-ink-soft">
           <Navigation size={11} className="text-brand" />
           {tr('지도 앱에서 찾기', 'Find in a map app')}
         </p>
@@ -75,7 +75,7 @@ export function MapOpenRow({
         ))}
       </div>
       {abroad && (
-        <p className="mt-1 text-[10px] leading-relaxed text-ink-faint" data-testid={`${testIdPrefix}-abroad-note`}>
+        <p className="mt-1 text-[12px] leading-snug text-ink-soft" data-testid={`${testIdPrefix}-abroad-note`}>
           {tr(MAP_TEXT.abroadMapRow.ko, MAP_TEXT.abroadMapRow.en)}
         </p>
       )}

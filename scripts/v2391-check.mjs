@@ -436,7 +436,7 @@ try {
   });
   record(
     "⑤ 390px — 장소 검색 첫 화면 출처 한 줄 '장소 정보 출처 — 국내 카카오맵 · 해외 OpenStreetMap(오픈스트리트맵)'(10.5px) · 영업시간·평점 안내 유지 · 첫 화면 안 · 넘침 0",
-    credit.present === true && credit.text === '장소 정보 출처 — 국내 카카오맵 · 해외 OpenStreetMap(오픈스트리트맵)' && credit.fs === 10.5 &&
+    credit.present === true && credit.text === '장소 정보 출처 — 국내 카카오맵 · 해외 OpenStreetMap(오픈스트리트맵)' && credit.fs === 12 &&
       /영업시간·평점은 담기지 않아요/.test(credit.memo ?? '') && (credit.bottom ?? 9999) <= (credit.vh ?? 0) && (credit.scrollW ?? 999) <= 390,
     credit.present ? `"${credit.text}" fs=${credit.fs} bottom=${credit.bottom} ≤ vh ${credit.vh} · memo "${(credit.memo ?? '').slice(0, 30)}"` : '출처 줄 없음',
   );

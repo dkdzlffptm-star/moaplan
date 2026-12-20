@@ -83,7 +83,7 @@ const readPaywall = (p) =>
     const dlg = document.querySelector('[role="dialog"]');
     const foot = dlg?.querySelector('.sticky');
     const fb = foot ? foot.getBoundingClientRect() : null;
-    const hint = document.querySelector('[data-testid="pro-option-team"] p.text-brand-700');
+    const hint = document.querySelector('[data-testid="pro-free-baseline"]');
     const det = document.querySelector('[data-testid="pro-compare-toggle"]');
     return {
       dialog: Boolean(dlg),

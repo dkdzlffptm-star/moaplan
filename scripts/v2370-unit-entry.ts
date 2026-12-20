@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.96', BUILD_TAG);
-  ok(pkg.version === '0.8.96', pkg.version);
+  ok(BUILD_TAG === 'v23.97', BUILD_TAG);
+  ok(pkg.version === '0.8.97', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -118,7 +118,7 @@ check('⑤ 팀 패스 경계 카드 — 기능 단위 대비(무료 한도 → �
   const pro = code('src/components/ProModal.tsx');
   const at = pro.indexOf('data-testid="pro-pass-unlocks"');
   ok(at > 0, 'pro-pass-unlocks 가 없다');
-  /* v23.96 ④ 계약 갱신 — 포토북 행이 2열 두 칸으로 나뉘며 DOM 이 늘었다(탐색 창 +3400 → +3700) */
+  /* v23.97 ④ 계약 갱신 — 포토북 행이 2열 두 칸으로 나뉘며 DOM 이 늘었다(탐색 창 +3400 → +3700) */
   const block = pro.slice(at - 400, at + 3700);
   ok(/grid-cols-2/.test(block), '기능 단위 2열 대비가 아니다');
   for (const word of ['AI 코스', '영수증', '정산 리포트', '오프라인팩', '포토북 사진 담기']) {
@@ -129,7 +129,7 @@ check('⑤ 팀 패스 경계 카드 — 기능 단위 대비(무료 한도 → �
   ok(/data-testid="pro-compare-glance"/.test(pro), '경계 카드가 사라졌다');
   ok(/data-testid="pro-free-baseline"/.test(pro) && /data-testid="pro-free-forever"/.test(pro), '기준 줄·계속 무료 줄이 사라졌다');
   ok(/data-testid="pro-pass-unlocks"/.test(pro), '무료 한도 → 팀 패스 2열 칸이 사라졌다');
-  ok(/data-testid="pro-cta-beta-chip"/.test(pro) && /베타 · 실결제 없이 30일/.test(pro), '베타·실결제 없음 칩이 사라졌다');
+  ok(/data-testid="pro-cta-beta-chip"/.test(pro) && /베타 · 실결제 없음/.test(pro), '베타·실결제 없음 칩이 사라졌다');
   ok(/3,900원/.test(pro), '3,900원 기준이 사라졌다');
   return '5개 기능 2열(무료 한도 → 팀 패스) · 기준 줄·3행·베타 칩 유지';
 });

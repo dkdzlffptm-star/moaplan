@@ -2529,16 +2529,23 @@ export function PlanScreen({
                 setSaveInfoManual(true);
               }}
               className="flex min-w-0 flex-1 items-center gap-1 text-left active:opacity-70"
+              aria-label={tr('이 기기에만 저장 중 — 백업 받기 안내 열기', 'On this device only — open the backup guide')}
               data-testid="guest-first-save-strip-open"
             >
-              <ShieldCheck size={11} className="shrink-0 text-brand" />
-              <span className="min-w-0 flex-1 truncate text-[11px] font-semibold leading-tight text-ink-soft">
-                {tr(
-                  '이 기기에만 있어요 · 로그인 전 백업 파일을 받아 두세요',
-                  'On this device only · save a backup file before signing in',
-                )}
+              <ShieldCheck size={12} className="shrink-0 text-brand" aria-hidden="true" />
+              <span
+                className="min-w-0 flex-1 truncate text-[12px] font-bold leading-tight text-ink-soft"
+                data-testid="guest-first-save-strip-status"
+              >
+                {tr('이 기기에만 있어요', 'On this device only')}
               </span>
-              <ChevronRight size={11} className="shrink-0 text-ink-faint" />
+              <span
+                className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-brand-50 px-1.5 py-[1px] text-[12px] font-bold leading-tight text-brand-700 dark:bg-brand/20 dark:text-brand-200"
+                data-testid="guest-first-save-strip-action"
+              >
+                {tr('백업 받기', 'Back up')}
+                <ChevronRight size={11} className="shrink-0" aria-hidden="true" />
+              </span>
             </button>
             <button
               type="button"

@@ -1,6 +1,6 @@
 /**
- * v23.96 단위 검증 — 외부 평가 v23.95 후보 5건(무료 범위)을 실제 코드로 확인한다.
- *   ① 버전·서비스워커 일치(package.json · version.ts · sw.js = 0.8.96 / v23.96) · 검사 3종 등록
+ * v23.97 단위 검증 — 외부 평가 v23.95 후보 5건(무료 범위)을 실제 코드로 확인한다.
+ *   ① 버전·서비스워커 일치(package.json · version.ts · sw.js = 0.8.97 / v23.97) · 검사 3종 등록
  *   ② 마이페이지 노란 경고 카드 버튼 우선순위 통일 — 1/2 백업 저장(주 강조 · 브랜드 채움 · 44px · exportBackup) →
  *      2/2 Google로 로그인(보조 · 흰 테두리 · 44px) · GuestSaveSheet 와 같은 순서 · 데모 고지 12px 유지
  *   ③ 토스트 아래 힌트 알약 경량화 — 배경·그림자·알약 모양 제거한 12px ink-soft 캡션 줄 ·
@@ -13,7 +13,7 @@
  *   ⑥ 게스트 시트 1/2 → 2/2 순서 불변 · 평가 보조 컷 02-guest-strip · 08-faq-toast 촬영 등록
  *   ⑦ 무료 원칙·보류 항목 불변
  *
- *   npm run verify:v2396:unit
+ *   npm run verify:v2397:unit
  */
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
@@ -38,16 +38,16 @@ const read = (file: string) => readFileSync(file, 'utf8');
 const code = (file: string) => read(file).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 
 /* ① */
-check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.96 검사 3종 등록', () => {
+check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.97 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
   ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.96', BUILD_TAG);
-  ok(pkg.version === '0.8.96', pkg.version);
-  for (const name of ['verify:v2396:unit', 'verify:v2396', 'v2396-live-shots']) {
+  ok(BUILD_TAG === 'v23.97', BUILD_TAG);
+  ok(pkg.version === '0.8.97', pkg.version);
+  for (const name of ['verify:v2397:unit', 'verify:v2397', 'v2397-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
   return `${APP_VERSION_LABEL} · sw ${SW_CACHE_VERSION} · 검사 3종 등록`;
@@ -152,11 +152,11 @@ check("⑤ 페이월 '패스에서 열려요' 포토북 2열 리듬 — col-span
 check('⑥ 게스트 시트 1/2 → 2/2 순서 불변 · 평가 보조 컷 02-guest-strip · 08-faq-toast 촬영 등록', () => {
   const gs = code('src/components/GuestSaveSheet.tsx');
   ok(/1\/2 백업 저장/.test(gs) && /2\/2 로그인 → 복원/.test(gs), '게스트 시트 1/2 → 2/2 문구가 사라졌다');
-  const live = read('scripts/v2396-live-shots.mjs');
+  const live = read('scripts/v2397-live-shots.mjs');
   ok(/shot\(p, '02-guest-strip'\)/.test(live), '02-guest-strip 촬영이 없다');
   ok(/shot\(p, '08-faq-toast'\)/.test(live), '08-faq-toast 촬영이 없다');
   ok(/shot\(p, '07b-place-manual'\)/.test(live) && /shot\(p, '08-restore-preview'\)/.test(live), '07b/08 보조 컷이 사라졌다');
-  const mk = read('scripts/_mk-v2396-1x.mjs');
+  const mk = read('scripts/_mk-v2397-1x.mjs');
   ok(/'02-guest-strip'/.test(mk) && /'08-faq-toast'/.test(mk), '1x 세트에 02-guest-strip·08-faq-toast 가 없다');
   return '시트 1/2→2/2 유지 · 라이브 보조 컷 02-guest-strip · 08-faq-toast · 07b · 08 등록';
 });
@@ -206,5 +206,5 @@ check('⑦ 무료 원칙·보류 항목 불변', () => {
 });
 
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.96 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.97 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

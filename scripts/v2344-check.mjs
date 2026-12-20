@@ -227,7 +227,7 @@ try {
     Boolean(pay?.baseline?.text) && (pay?.baseline?.bottom ?? 9999) <= (pay?.summary?.top ?? 0) + 2 && (pay?.summary?.top ?? 0) - (pay?.baseline?.bottom ?? 0) <= (Number(cardBox?.h ?? 0) + Number(exampleBox?.h ?? 0) + 16) && (cardBox?.h ?? 999) <= 260 && (exampleBox?.h ?? 0) <= 70,
     `기준 ${pay?.baseline?.bottom} → 카드 ${cardBox?.h ?? 0}px + 예시 ${exampleBox?.h ?? 0}px → 토글 ${pay?.summary?.top}`,
   );
-  record('③ 기준 줄이 "지금은 베타 무료 체험 중 · 정식 출시 후 … 3,900원 예정" 두 상태로 분리(v23.85)', /지금은 베타 무료 체험 중/.test(pay?.baseline?.text ?? '') && /정식 출시 후 유료 전환 예정/.test(pay?.baseline?.text ?? ''), pay?.baseline?.text ?? '없음');
+  record('③ 기준 줄이 "지금은 베타 기간 · 이 기기 1대에서 무료 · 정식 출시 후 … 3,900원 예정" 두 상태로 분리(v23.85)', /지금은 베타 기간 · 이 기기 1대에서 무료/.test(pay?.baseline?.text ?? '') && /출시 후 1명 결제로 최대 10명 · 유료 전환 예정/.test(pay?.baseline?.text ?? ''), pay?.baseline?.text ?? '없음');
   record('③ 한 쪽으로 삐져나오지 않는다(두 상태 줄 · h ≤ 56)', Boolean(pay?.baseline) && pay.baseline.h <= 56 && pay.baseline.w <= 358, `h ${pay?.baseline?.h} · w ${pay?.baseline?.w}`);
   record('③ 보이는 3,900원은 모두 출시 후 맥락', Boolean(pay) && pay.moneyLines.every((line) => /출시 후|정식/.test(line)), `${pay?.koMoney}회 · ${JSON.stringify(pay?.moneyLines ?? [])}`);
   /* 펼친 표·옵션 카드는 모달 본문 스크롤로 끝까지 닿는다 — 맨 아래로 내려 잘림이 없는지 본다(v23.47 ②). */

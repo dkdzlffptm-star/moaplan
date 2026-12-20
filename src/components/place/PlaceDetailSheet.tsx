@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Check, Loader2, MapPin, Maximize2, Plus } from 'lucide-react';
+import { Check, Info, Loader2, MapPin, Maximize2, Plus } from 'lucide-react';
 import { Sheet } from '../ui/Sheet';
 import { PlaceThumb } from './PlaceThumb';
 import { usePlaceThumbnails } from '../../hooks/usePlaceThumbnails';
@@ -176,57 +176,69 @@ export function PlaceDetailSheet({
                   {place.name}
                 </h3>
                 <div className="mt-1.5 flex flex-wrap items-center gap-1">
-                  <span className="inline-flex items-center gap-0.5 rounded-full bg-[#F2F4F6] px-2 py-0.5 text-[10.5px] font-bold text-ink-soft">
+                  <span className="inline-flex items-center gap-0.5 rounded-full bg-[#F2F4F6] px-2 py-0.5 text-[12px] font-bold text-ink-soft">
                     {CATEGORY_META[place.category ?? 'etc'].emoji} {categoryLabel(place.category ?? 'etc')}
                   </span>
                   {region && (
-                    <span className="inline-flex items-center gap-0.5 rounded-full bg-brand-50 px-2 py-0.5 text-[10.5px] font-bold text-brand">
+                    <span className="inline-flex items-center gap-0.5 rounded-full bg-brand-50 px-2 py-0.5 text-[12px] font-bold text-brand">
                       <MapPin size={9} /> {region}
                     </span>
                   )}
                   {sourceInfo && (
-                    <span className="rounded-full bg-subtle px-2 py-0.5 text-[9.5px] font-bold text-ink-faint" data-testid={`${testIdPrefix}-source-pill`}>
+                    <span className="rounded-full bg-subtle px-2 py-0.5 text-[12px] font-bold text-ink-soft" data-testid={`${testIdPrefix}-source-pill`}>
                       {sourceInfo.pill}
                     </span>
                   )}
                 </div>
                 {place.address && (
-                  <p className="mt-1.5 break-words text-[11.5px] leading-relaxed text-ink-mute" data-testid={`${testIdPrefix}-address`}>
+                  <p className="mt-1.5 break-words text-[12px] leading-relaxed text-ink-soft" data-testid={`${testIdPrefix}-address`}>
                     {place.address}
                   </p>
                 )}
               </div>
             </div>
 
-            <div className="space-y-1.5 rounded-xl bg-[#F7F8FA] px-3 py-2.5 text-[11.5px]">
+            <div className="space-y-1.5 rounded-xl bg-[#F7F8FA] px-3 py-2.5 text-[12.5px]">
               <div className="flex items-start gap-2">
                 <span className="w-9 shrink-0 font-bold text-ink-mute">{tr('주소', 'Address')}</span>
-                <span className="min-w-0 flex-1 break-words text-ink-soft" data-testid={`${testIdPrefix}-full-address`}>
+                <span className="min-w-0 flex-1 break-words text-ink" data-testid={`${testIdPrefix}-full-address`}>
                   {place.address?.trim() || tr('주소 정보 없음', 'No address')}
                 </span>
               </div>
               {sourceInfo && (
                 <div className="flex items-start gap-2">
                   <span className="w-9 shrink-0 font-bold text-ink-mute">{tr('출처', 'Source')}</span>
-                  <span className="min-w-0 flex-1 break-words text-ink-soft" data-testid={`${testIdPrefix}-source`}>
+                  <span className="min-w-0 flex-1 break-words text-ink" data-testid={`${testIdPrefix}-source`}>
                     {sourceInfo.full}
                   </span>
                 </div>
               )}
               <div className="flex items-start gap-2">
                 <span className="w-9 shrink-0 font-bold text-ink-mute">{tr('좌표', 'Coords')}</span>
-                <span className="min-w-0 flex-1 text-ink-soft" data-testid={`${testIdPrefix}-coords`}>
+                <span className="min-w-0 flex-1 text-ink" data-testid={`${testIdPrefix}-coords`}>
                   {coords || tr('좌표 없음', 'No coordinates')}
                 </span>
                 <button
                   type="button"
                   onClick={() => setMapOpen(true)}
-                  className="-my-1 inline-flex shrink-0 items-center gap-0.5 self-center rounded-full border border-[#E5E8EB] bg-white px-2 py-1 text-[10.5px] font-bold text-brand active:bg-brand-50"
+                  className="-my-1 inline-flex shrink-0 items-center gap-0.5 self-center rounded-full border border-[#E5E8EB] bg-white px-2 py-1 text-[12px] font-bold text-brand active:bg-brand-50"
                   data-testid={`${testIdPrefix}-map-expand`}
                 >
                   <Maximize2 size={10} strokeWidth={2.6} /> {tr('지도 크게 보기', 'Full map')}
                 </button>
               </div>
+              <p
+                className="flex items-start gap-1 border-t border-[#E5E8EB] pt-1.5 text-[12px] leading-snug text-ink-soft"
+                data-testid={`${testIdPrefix}-memo-hint`}
+              >
+                <Info size={13} className="mt-[1px] shrink-0 text-ink-mute" aria-hidden="true" />
+                <span className="min-w-0 flex-1">
+                  {tr(
+                    '영업시간·평점은 장소 정보에 없어요 — 메모에 적어 두면 일정에서 바로 보여요.',
+                    'Opening hours and ratings are not included — add them in the note to see them in your plan.',
+                  )}
+                </span>
+              </p>
             </div>
 
             <MapOpenRow

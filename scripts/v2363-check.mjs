@@ -149,7 +149,7 @@ try {
     );
     record(
       `① ${w}px — 3,900원 1회 · CTA 아래 고지 불변`,
-      pay.money === 1 && (pay.note?.top ?? 0) >= (pay.cta?.bottom ?? 0) - 2 && /누르면 30일 체험이 켜져요/.test(pay.note?.text ?? ''),
+      pay.money === 1 && (pay.note?.top ?? 0) >= (pay.cta?.bottom ?? 0) - 2 && /누르면 30일 기능이 바로 켜져요/.test(pay.note?.text ?? ''),
       `금액 ${pay.money}곳 · 고지 ${pay.note?.top} ≥ CTA ${pay.cta?.bottom}`,
     );
     await shot(p, w === 390 ? '01-paywall-tworow' : '02-paywall-tworow-360');

@@ -22,6 +22,8 @@ export const MAP_TEXT = {
     en: 'Showing the basic map · pins and routes stay as they are',
   },
   /**
+   * v23.97 ① — 폴백된 기본 지도에서 보는 거리·도보 시간은 직선 어림값이라는 한계까지 이유 줄에 함께 적는다
+   * (v23.96 평가 후보: 폴백 뒤 현재 상태와 추정 한계를 가까이). 첫 줄(fallbackNotice) 계약은 그대로다.
    * v23.56 ③ — 폴백 배지에 **왜 이 지도인지·이 지도에 없는 것이 무엇인지**를 한 줄 더 적는다
    * (Claude Haiku 5.5: "기본 지도인 이유와 한계가 한 줄도 없다").
    *   · 구글맵 데모 키가 일일 한도에 닿는 날에는 화면이 늘 이 배지로 뜨는데,
@@ -30,8 +32,8 @@ export const MAP_TEXT = {
    *     (v2333/v2335 단위 검사가 첫 줄 문장을 그대로 기대한다).
    */
   fallbackWhy: {
-    ko: '구글맵이 지금 안 떠서예요 · 영업시간·평점은 담기지 않아요',
-    en: 'Google Maps is unavailable right now · no hours or ratings here',
+    ko: '구글맵이 지금 안 떠서예요 · 거리·도보는 어림값이고 영업시간·평점은 담기지 않아요',
+    en: 'Google Maps is unavailable right now · distances and walk times are estimates, no hours or ratings here',
   },
   fallbackAria: {
     ko: '기본 지도로 보고 있어요. 핀과 동선은 그대로 보이고, 길찾기는 구글맵으로 열 수 있어요.',

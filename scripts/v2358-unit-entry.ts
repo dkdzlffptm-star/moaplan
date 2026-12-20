@@ -43,8 +43,8 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.96', BUILD_TAG);
-  ok(pkg.version === '0.8.96', pkg.version);
+  ok(BUILD_TAG === 'v23.97', BUILD_TAG);
+  ok(pkg.version === '0.8.97', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -80,7 +80,7 @@ check('② ProModal — 무료/유료 경계(계속 무료 4가지 + 패스에�
   ok(/AI 코스/.test(glance) && /2회/.test(glance) && /3장/.test(glance) && /무제한/.test(glance), '무료 한도 → 팀 패스 값이 사라졌다');
   ok(/일정 1건 · 30일/.test(pro) && /최대 10명/.test(pro), '기간·인원 표기가 사라졌다');
   ok((glance.match(/3,900원/g) ?? []).length === 0 && /data-testid="pro-option-price-sub"/.test(pro) && (pro.slice(0, glanceAt).match(/3,900원/g) ?? []).length === 1, '경계 카드에서 금액이 반복되거나 옵션 카드 보조 줄에 없다(v23.94 ②)');
-  ok(/지금은 베타 무료 체험 중/.test(glance) && /정식 출시 후 유료 전환 예정/.test(glance), '기준 줄이 사라졌다(v23.85 상태 두 줄 분리)');
+  ok(/지금은 베타 기간 · 이 기기 1대에서 무료/.test(glance) && /출시 후 1명 결제로 최대 10명 · 유료 전환 예정/.test(glance), '기준 줄이 사라졌다(v23.97 상태 두 줄 정리)');
   /* v23.84 ④ — 접힌 비교표는 2열 경계 격자로 통합(접힘 없음). */
   ok(!/pro-compare-toggle/.test(pro), '중복 비교표가 남았다');
   const termsAt = pro.indexOf('data-testid="pro-terms-accordion"');
@@ -157,7 +157,7 @@ check('⑤ 지도 폴백 고지 — 두 화면 같은 모양(10.5px·아이콘·
     ok(/MAP_TEXT\.fallbackNotice/.test(block) && /MAP_TEXT\.fallbackWhy/.test(block), `${file}: 문구가 MAP_TEXT 한 곳을 쓰지 않는다`);
   }
   ok(/fallbackNotice: \{[\s\S]*?기본 지도로 보는 중 · 핀과 동선은 그대로예요/.test(mc), 'v23.33 톤 문구가 바뀌었다');
-  ok(/fallbackWhy: \{[\s\S]*?구글맵이 지금 안 떠서예요 · 영업시간·평점은 담기지 않아요/.test(mc), 'v23.56 ③ 이유 줄이 바뀌었다');
+  ok(/fallbackWhy: \{[\s\S]*?구글맵이 지금 안 떠서예요 · 거리·도보는 어림값이고 영업시간·평점은 담기지 않아요/.test(mc), 'v23.56 ③ 이유 줄이 바뀌었다');
   return '두 화면 10.5~12px · 아이콘 · 테두리 · role=status';
 });
 
@@ -165,7 +165,7 @@ check('⑤ 지도 폴백 고지 — 두 화면 같은 모양(10.5px·아이콘·
 check('⑥ 무료 원칙 불변 — 유료 API·카드·커스텀 도메인 0 · 팀 패스 값 불변 · 보류 항목 미구현', () => {
   const pro = code('src/components/ProModal.tsx');
   const pkg = read('package.json');
-  ok(/price: \{ ko: '베타 무료'/.test(pro), '옵션 카드 가격이 무료가 아니다(실결제 없음)');
+  ok(/price: \{ ko: '지금 무료'/.test(pro), '옵션 카드 가격이 무료가 아니다(실결제 없음)');
   ok(/3,900원/.test(pro), '팀 패스 금액이 사라졌다');
   ok(!/maps\.googleapis\.com\/maps\/api\/directions|openrouteservice|transit\.land/.test(pkg), '유료 지도 API 의존이 생겼다');
   const srcFiles = readdirSync('src', { recursive: true, encoding: 'utf8' }).filter((f) => /\.(ts|tsx)$/.test(f));

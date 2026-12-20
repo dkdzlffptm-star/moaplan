@@ -420,18 +420,17 @@ try {
         dlgText: (document.querySelector('[role="dialog"]')?.innerText ?? '').replace(/\s+/g, ' ').trim(),
       };
     });
+    /* v23.97 ⑥ 계약 갱신 — 옵션 카드 힌트 두 줄을 걷고 가격은 '지금 무료 / 출시 후 3,900원', 기기·인원 기준은 기준 줄 한 곳으로 모은다. */
     const okHint =
-      Boolean(payView.hint && payView.hintSub) &&
-      payView.hint?.text === '베타 기간: 이 기기 1대 무료 체험' && payView.hintSub?.text === '출시 후: 1명 결제·최대 10명' &&
-      payView.hint?.fs === 12 && payView.hintSub?.fs === 12 &&
-      (payView.hint?.bottom ?? 9999) <= (payView.hintSub?.top ?? 0) + 1 &&
+      payView.hint === null && payView.hintSub === null &&
+      /팀 패스\s*지금 무료\s*출시 후 3,900원/.test((payView.dlgText ?? '').replace(/\s+/g, ' ')) &&
+      /지금은 베타 기간 · 이 기기 1대에서 무료/.test(payView.dlgText ?? '') && /출시 후 1명 결제로 최대 10명 · 유료 전환 예정/.test(payView.dlgText ?? '') &&
       (payView.optionBottom ?? 9999) <= (payView.ctaTop ?? 0) &&
-      (w !== 390 || (payView.glanceBottom ?? 9999) <= (payView.ctaTop ?? 0)) && payView.scrollW <= w &&
-      /베타 기간: 이 기기 1대 무료 체험/.test(payView.dlgText) && /출시 후: 1명 결제·최대 10명/.test(payView.dlgText);
+      (w !== 390 || (payView.glanceBottom ?? 9999) <= (payView.ctaTop ?? 0)) && payView.scrollW <= w;
     record(
-      `④-1 ${w}px — 페이월 옵션 카드 두 줄 명료화 — '베타 기간: 이 기기 1대 무료 체험'(브랜드) / '출시 후: 1명 결제·최대 10명'(보조) 12px · 카드·경계 카드가 CTA 위 · 넘침 0`,
+      `④-1 ${w}px — 페이월 옵션 카드 정돈 — '지금 무료 / 출시 후 3,900원' · 반복되던 힌트 두 줄 0(기준 줄에 기기 1대·최대 10명) · 카드·경계 카드가 CTA 위 · 넘침 0`,
       okHint,
-      payView.hint ? `hint "${payView.hint.text}" ${payView.hint.top}~${payView.hint.bottom}(${payView.hint.fs}px ${payView.hint.color}) · sub "${payView.hintSub?.text}" ${payView.hintSub?.top}~${payView.hintSub?.bottom} · optionBottom=${payView.optionBottom} glanceBottom=${payView.glanceBottom} ctaTop=${payView.ctaTop} scrollW=${payView.scrollW}` : '힌트 없음',
+      `hint=${payView.hint ? payView.hint.text : '없음'} · optionBottom=${payView.optionBottom} glanceBottom=${payView.glanceBottom} ctaTop=${payView.ctaTop} scrollW=${payView.scrollW}`,
     );
     const closedOpen = await p.evaluate(() => document.querySelector('[data-testid="pro-terms-accordion"]')?.hasAttribute('open') ?? null);
     await p.locator('[data-testid="pro-terms-accordion"] summary').first().click().catch(() => undefined);
@@ -508,7 +507,7 @@ try {
   const descFull = '네이버지도·카카오맵·구글맵 링크를 넣으면 장소 정보가 자동으로 채워져요';
   record(
     "⑤ 390px — 장소 검색 첫 화면 — '지도 링크 붙여넣기' 설명 말줄임(…) 0 · 줄바꿈으로 전체 문장 보임(overflow ≠ ellipsis · scrollW ≤ clientW) · 출처 한 줄(10.5px) 유지 · 첫 화면 안 · 넘침 0",
-    placeView.present === true && placeView.text === '장소 정보 출처 — 국내 카카오맵 · 해외 OpenStreetMap(오픈스트리트맵)' && placeView.fs === 10.5 &&
+    placeView.present === true && placeView.text === '장소 정보 출처 — 국내 카카오맵 · 해외 OpenStreetMap(오픈스트리트맵)' && placeView.fs === 12 &&
       Boolean(placeView.desc) && placeView.desc?.text === descFull && placeView.desc?.textOverflow !== 'ellipsis' && placeView.desc?.whiteSpace !== 'nowrap' &&
       (placeView.desc?.scrollW ?? 999) <= (placeView.desc?.clientW ?? 0) + 1 && (placeView.desc?.h ?? 0) >= 24 &&
       (placeView.bottom ?? 9999) <= (placeView.vh ?? 0) && (placeView.scrollW ?? 999) <= 390,

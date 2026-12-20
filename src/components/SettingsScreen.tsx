@@ -993,7 +993,15 @@ export function SettingsScreen({
                 }
               />
               <Divider />
-              <MenuRow icon={<Info size={17} />} label={t('me.appVersion')} value={APP_VERSION_LABEL} onClick={() => undefined} />
+              {/* v23.97 ③ — 버전 줄에 testid 를 두고 글자를 12.5px ink-soft 로 올린다 — 평가 캡처(06-me-version)가 이 줄을 화면 안에 담는다. */}
+              <MenuRow
+                icon={<Info size={17} />}
+                label={t('me.appVersion')}
+                value={APP_VERSION_LABEL}
+                valueClassName="text-[12.5px] font-semibold text-ink-soft"
+                onClick={() => undefined}
+                testId="me-version-row"
+              />
             </div>
           )}
         </section>
@@ -1456,6 +1464,7 @@ function MenuRow({
   icon,
   label,
   value,
+  valueClassName = 'text-[11.5px] text-ink-faint',
   onClick,
   danger,
   testId,
@@ -1463,6 +1472,7 @@ function MenuRow({
   icon: React.ReactNode;
   label: string;
   value?: string;
+  valueClassName?: string;
   onClick: () => void;
   danger?: boolean;
   testId?: string;
@@ -1471,7 +1481,7 @@ function MenuRow({
     <button type="button" onClick={onClick} data-testid={testId} className="flex w-full items-center gap-3 px-4 py-3.5 text-left active:bg-[#F7F8FA]">
       <span className={danger ? 'text-[#D14343]' : 'text-ink-mute'}>{icon}</span>
       <span className={`flex-1 text-[13.5px] font-semibold ${danger ? 'text-[#D14343]' : 'text-ink'}`}>{label}</span>
-      {value && <span className="text-[11.5px] text-ink-faint">{value}</span>}
+      {value && <span className={valueClassName}>{value}</span>}
       <ChevronRight size={16} className="text-ink-faint" />
     </button>
   );

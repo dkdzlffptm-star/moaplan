@@ -42,8 +42,8 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.96', BUILD_TAG);
-  ok(pkg.version === '0.8.96', pkg.version);
+  ok(BUILD_TAG === 'v23.97', BUILD_TAG);
+  ok(pkg.version === '0.8.97', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -130,7 +130,7 @@ check("④ 게스트 백업 — 마지막 백업 시각을 남기고(SettingsScr
 check('⑤ 무료 원칙 불변 — 유료 API·카드·커스텀 도메인 0 · 3,900원 1회 · 보류 항목 미구현', () => {
   const pro = code('src/components/ProModal.tsx');
   const pkg = read('package.json');
-  ok(/price: \{ ko: '베타 무료'/.test(pro), '옵션 카드 가격이 무료가 아니다(실결제 없음)');
+  ok(/price: \{ ko: '지금 무료'/.test(pro), '옵션 카드 가격이 무료가 아니다(실결제 없음)');
   ok(/3,900원/.test(pro), '팀 패스 금액이 사라졌다');
   ok(!/maps\.googleapis\.com\/maps\/api\/directions|openrouteservice|transit\.land/.test(pkg), '유료 지도 API 의존이 생겼다');
   const srcFiles = readdirSync('src', { recursive: true, encoding: 'utf8' }).filter((f) => /\.(ts|tsx)$/.test(f));

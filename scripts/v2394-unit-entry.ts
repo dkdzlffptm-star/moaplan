@@ -3,8 +3,8 @@
  *   ① 버전·서비스워커 일치(package.json · version.ts · sw.js = 0.8.94 / v23.94)
  *   ② 지도 하단 안내 1줄 통합 — map-note-detail 한 줄('도보 4km/h 추정' + '구간 탭 시 외부 지도 길찾기') ·
  *      map-transit-limit 은 그 안의 조각 · 옛 13px 별도 <p> 한계 줄 0 · '대중교통·운전은 미계산' 은 title 로 보존
- *   ③ 페이월 — 옵션 카드 '베타 무료' + 바로 아래 보조 줄 '정식 3,900원'(pro-option-price-sub) ·
- *      기준 줄 둘째 줄 '정식 출시 후 유료 전환 예정' · 금액 3,900원 화면 1곳(약관 밖)
+ *   ③ 페이월 — 옵션 카드 '베타 무료' + 바로 아래 보조 줄 '출시 후 3,900원'(pro-option-price-sub) ·
+ *      기준 줄 둘째 줄 '출시 후 1명 결제로 최대 10명 · 유료 전환 예정' · 금액 3,900원 화면 1곳(약관 밖)
  *   ④ 08 복원 미리보기 라벨·목록 분리(라벨 11px 캡션 줄 + 목록 12.5px text-ink) · 07b 원화 안내 11px ink-soft(10px 제거)
  *   ⑤ 상단 토스트 조작법 첫 1~2회 노출 — toast-first-hint(토스트 밖 형제 · aria-hidden) · localStorage 2회 제한 ·
  *      data-top-toast='hint' → 자리 확보 60px · sr-only 안내·aria-describedby 유지
@@ -43,8 +43,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.96', BUILD_TAG);
-  ok(pkg.version === '0.8.96', pkg.version);
+  ok(BUILD_TAG === 'v23.97', BUILD_TAG);
+  ok(pkg.version === '0.8.97', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -69,19 +69,19 @@ check("② 지도 하단 안내 1줄 통합 — '도보 4km/h 추정' + '구간 
 });
 
 /* ③ */
-check("③ 페이월 — 옵션 카드 '베타 무료' + 보조 줄 '정식 3,900원' · 기준 줄 '정식 출시 후 유료 전환 예정' · 3,900원 1곳", () => {
+check("③ 페이월 — 옵션 카드 '베타 무료' + 보조 줄 '출시 후 3,900원' · 기준 줄 '출시 후 1명 결제로 최대 10명 · 유료 전환 예정' · 3,900원 1곳", () => {
   const pro = code('src/components/ProModal.tsx');
-  ok(/price: \{ ko: '베타 무료', en: 'Beta free' \}/.test(pro), "옵션 카드 가격이 '베타 무료' 가 아니다");
-  ok(/priceSub: \{ ko: '정식 3,900원', en: '₩3,900 after launch' \}/.test(pro), "보조 줄이 '정식 3,900원' 이 아니다");
+  ok(/price: \{ ko: '지금 무료', en: 'Free now' \}/.test(pro), "옵션 카드 가격이 '지금 무료' 가 아니다");
+  ok(/priceSub: \{ ko: '출시 후 3,900원', en: '₩3,900 after launch' \}/.test(pro), "보조 줄이 '출시 후 3,900원' 이 아니다");
   ok(/data-testid="pro-option-price-sub"/.test(pro), 'pro-option-price-sub 가 없다');
   ok(/text-\[12px\] font-semibold leading-tight text-ink-mute" data-testid="pro-option-price-sub"/.test(pro), '보조 줄이 12px 보조 톤이 아니다');
-  ok(/data-testid="pro-status-now"/.test(pro) && /지금은 베타 무료 체험 중/.test(pro), "'지금은 베타 무료 체험 중' 상태 줄이 없다");
-  ok(/data-testid="pro-status-launch"/.test(pro) && /정식 출시 후 유료 전환 예정/.test(pro), "'정식 출시 후 유료 전환 예정' 상태 줄이 없다");
+  ok(/data-testid="pro-status-now"/.test(pro) && /지금은 베타 기간 · 이 기기 1대에서 무료/.test(pro), "'지금은 베타 기간 · 이 기기 1대에서 무료' 상태 줄이 없다");
+  ok(/data-testid="pro-status-launch"/.test(pro) && /출시 후 1명 결제로 최대 10명 · 유료 전환 예정/.test(pro), "'출시 후 1명 결제로 최대 10명 · 유료 전환 예정' 상태 줄이 없다");
   ok(!/정식 출시 후 팀 패스 3,900원 예정/.test(pro), '기준 줄에 옛 금액 문구가 남아 금액이 두 곳이 된다');
   const outsideTerms = pro.replace(/<details[\s\S]*?<\/details>/g, '');
   ok((outsideTerms.match(/3,900원/g) ?? []).length === 1, `약관 밖 3,900원 표기가 ${(outsideTerms.match(/3,900원/g) ?? []).length}곳이다(1곳이어야 함)`);
-  ok(/data-testid="pro-option-hint"/.test(pro) && /data-testid="pro-option-hint-sub"/.test(pro), '옵션 카드 힌트 두 줄이 사라졌다');
-  return "옵션 카드 '베타 무료' + '정식 3,900원'(12px) · 기준 줄 '정식 출시 후 유료 전환 예정' · 3,900원 1곳";
+  ok(!/data-testid="pro-option-hint"/.test(pro) && !/data-testid="pro-option-hint-sub"/.test(pro), '옵션 카드 힌트 두 줄이 남았다(v23.97 제거)');
+  return "옵션 카드 '베타 무료' + '출시 후 3,900원'(12px) · 기준 줄 '출시 후 1명 결제로 최대 10명 · 유료 전환 예정' · 3,900원 1곳";
 });
 
 /* ④ */
@@ -134,9 +134,9 @@ check("⑥ 게스트 저장 시점 한 줄 — '이 기기에만 있어요 · �
   const ps = code('src/components/plan/PlanScreen.tsx');
   const stripAt = ps.indexOf('data-testid="guest-first-save-strip"');
   ok(stripAt > 0, 'guest-first-save-strip 이 없다');
-  const strip = ps.slice(stripAt, stripAt + 1600);
-  ok(/이 기기에만 있어요 · 로그인 전 백업 파일을 받아 두세요/.test(strip), '게스트 저장 시점 한 줄 안내가 바뀌었다');
-  ok(/On this device only · save a backup file before signing in/.test(strip), '영문 안내가 없다');
+  const strip = ps.slice(stripAt, stripAt + 2600);
+  ok(/이 기기에만 있어요/.test(strip) && /백업 받기/.test(strip) && !/로그인 전 백업 파일을 받아 두세요/.test(ps), '게스트 저장 시점 한 줄 안내가 바뀌었다');
+  ok(/On this device only/.test(strip) && /Back up/.test(strip), '영문 안내가 없다');
   ok(/guest-first-save-strip-open/.test(strip) && /guest-first-save-strip-close/.test(strip), '열기/접기 버튼이 사라졌다');
   ok(!/백업\/Google 연결로 보관/.test(ps), '옛 안내 문구가 남았다');
   return "'이 기기에만 있어요 · 로그인 전 백업 파일을 받아 두세요' · 열기/접기 유지";

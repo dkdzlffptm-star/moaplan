@@ -46,8 +46,8 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.96', BUILD_TAG);
-  ok(pkg.version === '0.8.96', pkg.version);
+  ok(BUILD_TAG === 'v23.97', BUILD_TAG);
+  ok(pkg.version === '0.8.97', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -67,7 +67,7 @@ check('② ProModal — 기준 줄이 경계 카드 맨 위(CTA 가림 해소) �
   ok(/(py-1\b)/.test(glance), '행 간격(py-1) 축소가 반영되지 않았다');
   const visible = pro.slice(0, pro.indexOf('data-testid="pro-terms-accordion"'));
   ok((visible.match(/3,900원/g) ?? []).length === 1, `보이는 3,900원이 ${(visible.match(/3,900원/g) ?? []).length}곳`);
-  ok(/지금은 베타 무료 체험 중/.test(glance) && /정식 출시 후 유료 전환 예정/.test(glance), '기준 줄 문구가 바뀌었다(v23.85 상태 두 줄 분리)');
+  ok(/지금은 베타 기간 · 이 기기 1대에서 무료/.test(glance) && /출시 후 1명 결제로 최대 10명 · 유료 전환 예정/.test(glance), '기준 줄 문구가 바뀌었다(v23.97 상태 두 줄 정리)');
   return '기준 줄 카드 첫 행 · py-1 · 금액 1회';
 });
 

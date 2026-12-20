@@ -1,6 +1,6 @@
 /**
- * v23.95 단위 회귀 일괄 실행기 — verify:v2334:unit ~ verify:v2396:unit 를 차례로 spawn 해 통과/실패만 모은다.
- *   node scripts/_run-v2396-units.mjs
+ * v23.95 단위 회귀 일괄 실행기 — verify:v2334:unit ~ verify:v2397:unit 를 차례로 spawn 해 통과/실패만 모은다.
+ *   node scripts/_run-v2397-units.mjs
  */
 import { spawn } from 'node:child_process';
 import { readFileSync } from 'node:fs';

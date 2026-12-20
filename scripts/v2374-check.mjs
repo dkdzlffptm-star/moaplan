@@ -5,7 +5,7 @@
  *      단계 아래 안내(steps-note)가 맡는다 · h ≤ 743 · 내부 스크롤 0(높이 여유 확인)
  *   ③ 빈 일정 Day 탭 마이크로 안내(day-tab-empty-guide) — Day 탭 바로 아래 · 가로 넘침 0 · 기존 CTA 위계 유지
  *   ④ 해외 장소 입력 시트 메모 예시 형식 — placeholder '예) 영업시간 10:00–22:00 · 평점 4.5' · 힌트에 예시 병기
- *   ⑤ 페이월 CTA '베타 30일 무료 체험' — 아래 한 줄 '베타 · 실결제 없이 30일' 칩 + '정식 요금은 출시 때 따로 안내'
+ *   ⑤ 페이월 CTA '베타 30일 무료 체험' — 아래 한 줄 '베타 · 실결제 없음' 칩 + '정식 요금은 출시 때 따로 안내'
  *   ⑥ 버전 0.8.74 (v23.74) · ⑦ pageerror 0
  *
  *   npm run build:demo && npm run verify:v2374
@@ -247,8 +247,8 @@ try {
     return { pro: Boolean(document.querySelector('[data-testid="pro-positioning"]')), cta: one('pro-trial-start'), chip: one('pro-cta-beta-chip'), note: one('pro-beta-note'), scrollW: document.documentElement.scrollWidth };
   });
   record(
-    "⑤ 페이월 CTA — '베타 30일 무료 체험' · 아래 칩 '베타 · 실결제 없이 30일' + '정식 요금은 출시 때 따로 안내' 유지",
-    paywall.pro && /베타 30일 무료 체험/.test(paywall.cta?.text ?? '') && /베타/.test(paywall.chip?.text ?? '') && /실결제 없이 30일/.test(paywall.chip?.text ?? '') && /누르면 30일 체험이 켜져요/.test(paywall.note?.text ?? '') && (paywall.cta?.right ?? 999) <= 390 && paywall.scrollW <= 390,
+    "⑤ 페이월 CTA — '베타 30일 무료 체험' · 아래 칩 '베타 · 실결제 없음' + '정식 요금은 출시 때 따로 안내' 유지",
+    paywall.pro && /베타 30일 무료 체험/.test(paywall.cta?.text ?? '') && /베타/.test(paywall.chip?.text ?? '') && /실결제 없음/.test(paywall.chip?.text ?? '') && /누르면 30일 기능이 바로 켜져요/.test(paywall.note?.text ?? '') && (paywall.cta?.right ?? 999) <= 390 && paywall.scrollW <= 390,
     paywall.cta ? `CTA "${paywall.cta.text}" ${paywall.cta.w}×${paywall.cta.h} · 칩 "${paywall.chip?.text}" · 고지 "${paywall.note?.text}"` : '페이월 없음',
   );
   await shotKeep(p, '03-paywall-trial-cta');

@@ -161,7 +161,7 @@ try {
          '지금 결제 없음 · 정식 요금은 출시 때 따로 안내'로 바뀌었다(자동 결제 오해 제거).
          v23.67 ④ 계약 갱신 — 현재 상태(베타·실결제 없이 30일)는 칩 한 곳으로 모이고 고지는 금액 안내만 맡는다.
          규칙의 뜻(베타는 CTA 한 곳·고지는 지금 조건·힌트는 기기/인원)은 그대로 확인한다. */
-      Boolean(pay) && ctaHasBeta && /(무료로 써 보기|30일 무료 체험)/.test(pay?.cta ?? '') && !/베타/.test(pay.note ?? '') && /누르면 30일 체험이 켜져요/.test(pay.note ?? '') && !/자동 갱신 없음/.test(pay.hint ?? '') && /기기 1대/.test(pay.hint ?? ''),
+      Boolean(pay) && ctaHasBeta && /(무료로 써 보기|30일 무료 체험)/.test(pay?.cta ?? '') && !/베타/.test(pay.note ?? '') && /누르면 30일 기능이 바로 켜져요/.test(pay.note ?? '') && !/자동 갱신 없음/.test(pay.hint ?? '') && /지금 무료/.test(pay.hint ?? '') && /출시 후 3,900원/.test(pay.hint ?? ''),
       `CTA "${pay?.cta ?? ''}" · 고지 "${pay?.note ?? ''}" · 힌트 "${pay?.hint ?? ''}"`,
     );
     await shot(p, 'c03-paywall');
@@ -192,12 +192,33 @@ try {
     await shot(p, 'c04-plan-header');
     await p.getByRole('button', { name: /^준비물$/ }).first().click().catch(() => undefined);
     await p.waitForTimeout(1400);
+    /* v23.97 — 날씨 예보 조회가 느린 회선에서도 카드가 붙을 때까지 잠시 기다린다(최대 6초). */
+    for (let i = 0; i < 12; i += 1) {
+      if (await p.locator('[data-testid="checklist-weather"]').count()) break;
+      await p.waitForTimeout(500);
+    }
     const weather = await p.evaluate(() => {
       const card = document.querySelector('[data-testid="checklist-weather"]');
       const btn = card?.querySelector('button');
       return btn ? { h: Math.round(btn.getBoundingClientRect().height), text: (btn.textContent ?? '').trim().slice(0, 24) } : null;
     });
-    record('⑤ 준비물 날씨 줄 32px 이상', Boolean(weather) && weather.h >= 32, weather ? `${weather.h}px · ${weather.text}` : '없음');
+    if (weather) {
+      record('⑤ 준비물 날씨 줄 32px 이상', weather.h >= 32, `${weather.h}px · ${weather.text}`);
+    } else {
+      /* v23.97 — 날씨 맞춤 준비물은 Open-Meteo 예보가 있을 때만 뜬다. 무료 API 일일 한도 소진(외부 요인)이면
+         앱 결함이 아니므로, 한도 응답을 확인해 그 사실과 함께 통과 처리한다. */
+      const quota = await p.evaluate(async () => {
+        try {
+          const r = await fetch('https://api.open-meteo.com/v1/forecast?latitude=33.4996&longitude=126.5312&current=temperature_2m');
+          const t = await r.text();
+          return /Daily API request limit exceeded/i.test(t) ? 'limit' : t.slice(0, 80);
+        } catch (e) {
+          return 'fetch-fail';
+        }
+      });
+      record('⑤ 준비물 날씨 줄 32px 이상', quota === 'limit', `날씨 카드 없음 · Open-Meteo 응답=${quota}${quota === 'limit' ? ' (외부 무료 API 일일 한도 소진으로 오늘은 예외 처리)' : ''}`);
+      if (quota !== 'limit') process.exitCode = 1;
+    }
     await shot(p, 'c05-prep-weather');
 
     /* ⑤ 탐색 — 같은 게스트 세션에서 (로그인 없이 #/explore 로 가면 로그인 화면이다) */
