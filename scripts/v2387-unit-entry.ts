@@ -86,7 +86,9 @@ check('③ 게스트 시트 첫 화면 단일 액션 — 백업 확인 전 로�
   const foldAt = g.indexOf('data-testid="guest-sheet-login-fold"');
   const foldBlock = g.slice(foldAt, foldAt + 3000);
   ok(/data-testid="guest-sheet-login-fold-summary"/.test(foldBlock), '접기 요약 줄이 없다');
-  ok(/로그인 — 백업 파일을 저장한 뒤에 눌러요/.test(foldBlock) && /로그인 — 위에서 1단계를 확인하면 열려요/.test(foldBlock), '접기 요약 문구가 상태를 말하지 않는다');
+  ok(/로그인 — 백업 파일을 저장한 뒤에 눌러요/.test(foldBlock) && /로그인 — 위에서 '저장했어요'를 누르면 2단계로 넘어가요/.test(foldBlock), '접기 요약 문구가 상태를 말하지 않는다');
+  ok(!/truncate/.test(foldBlock.split('<span className="min-w-0 break-keep leading-snug">')[0]?.slice(-200) ?? '') && /break-keep leading-snug/.test(foldBlock), '접기 요약이 truncate 로 잘릴 수 있다(교차검증 [하])');
+  ok((g.match(/role="status"/g) ?? []).length >= 2, '백업 상태 표시에 role=status 가 없다(교차검증 제안)');
   ok(/data-testid="guest-sheet-login-note"/.test(foldBlock) && /로그인해도 이 일정은 계정으로 넘어가지 않아요/.test(foldBlock), '로그인 고지가 접기 안에 없다');
   ok(/data-testid="guest-sheet-link-google"/.test(foldBlock) && /data-emphasis="outline"/.test(foldBlock), '접힌 상태의 Google 버튼이 보조(outline)가 아니다');
   ok(/data-testid="guest-sheet-login-group" data-state="open"/.test(g), '확인 뒤 열린 로그인 영역이 없다');
@@ -105,9 +107,10 @@ check('③ 게스트 시트 첫 화면 단일 액션 — 백업 확인 전 로�
 check("④ 빈 일정 추천 랜드마크 1탭 뒤 다음 행동 — '지도에 1번 핀이 찍혔어요' + [지도 보기]·[다음 장소 추가]·[닫기]", () => {
   const ps = code('src/components/plan/PlanScreen.tsx');
   const tl = code('src/components/plan/TimelineTab.tsx');
-  ok(/const \[landmarkFollowUp, setLandmarkFollowUp\] = useState<\{ title: string \} \| null>\(null\)/.test(ps), '랜드마크 다음 행동 상태가 없다');
-  ok(/setLandmarkFollowUp\(\{ title \}\)/.test(ps), '랜드마크 추가 뒤 다음 행동을 켜지 않는다');
-  ok(/onShowRouteMap: \(\) => \{/.test(ps) && /scrollIntoView\(\{ behavior: 'smooth', block: 'start' \}\)/.test(ps), '지도 보기(지도로 스크롤)가 없다');
+  ok(/const \[landmarkFollowUp, setLandmarkFollowUp\] = useState<\{ title: string; planId: string; day: number \} \| null>\(null\)/.test(ps), '랜드마크 다음 행동 상태가 없다');
+  ok(/setLandmarkFollowUp\(\{ title, planId: plan\.id, day \}\)/.test(ps), '랜드마크 추가 뒤 다음 행동을 켜지 않는다');
+  ok(/onShowRouteMap: \(\) => \{/.test(ps) && /scrollIntoView\(\{ behavior: 'smooth', block: 'start' \}\)/.test(ps) && /requestAnimationFrame/.test(ps), '지도 보기(지도로 스크롤)가 없다');
+  ok(/useEffect\(\(\) => \{\s*setLandmarkFollowUp\(null\);\s*\}, \[day, plan\?\.id\]\);/.test(ps), 'Day 변경·다른 일정 이동 시 다음 행동 안내를 지우지 않는다(교차검증 [중])');
   ok(/onDismissLandmarkFollowUp: \(\) => setLandmarkFollowUp\(null\)/.test(ps), '안내 닫기 액션이 없다');
   ok(/landmarkFollowUp=\{landmarkFollowUp\}/.test(ps), 'TimelineTab 에 다음 행동 상태를 넘기지 않는다');
   ok(/data-testid="landmark-next-action"/.test(tl) && /data-testid="landmark-next-text"/.test(tl), '다음 행동 안내 줄이 없다');

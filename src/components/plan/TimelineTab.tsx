@@ -1050,7 +1050,7 @@ export function TimelineTab({
                 <button
                   type="button"
                   onClick={() => actions.onDismissLandmarkFollowUp?.()}
-                  className="flex h-[30px] w-6 shrink-0 items-center justify-center rounded-full text-brand-700 active:bg-white"
+                  className="flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-full text-brand-700 active:bg-white"
                   aria-label={tr('다음 행동 안내 닫기', 'Dismiss next-step tip')}
                   data-testid="landmark-next-close"
                 >

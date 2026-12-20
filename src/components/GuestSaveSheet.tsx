@@ -470,6 +470,7 @@ export function GuestSaveSheet({
                 }`}
                 data-testid="guest-sheet-backup-status"
                 data-state={backupConfirmed ? 'done' : lastBackupAt ? 'unconfirmed' : 'none'}
+                role="status"
               >
                 {backupConfirmed ? (
                   <CheckCircle2 size={12} className="shrink-0" aria-hidden="true" />
@@ -560,9 +561,9 @@ export function GuestSaveSheet({
                       >
                         2
                       </span>
-                      <span className="truncate">
+                      <span className="min-w-0 break-keep leading-snug">
                         {lastBackupAt
-                          ? tr('로그인 — 위에서 1단계를 확인하면 열려요', 'Sign in — opens once step 1 is confirmed')
+                          ? tr("로그인 — 위에서 '저장했어요'를 누르면 2단계로 넘어가요", "Sign in — tap 'I saved it' above to move to step 2")
                           : tr('로그인 — 백업 파일을 저장한 뒤에 눌러요', 'Sign in — after saving a backup file')}
                       </span>
                     </span>
@@ -634,6 +635,7 @@ export function GuestSaveSheet({
                 }`}
                 data-testid="guest-sheet-backup-status"
                 data-state={backupConfirmed ? 'done' : lastBackupAt ? 'unconfirmed' : 'none'}
+                role="status"
               >
                 {backupConfirmed ? (
                   <CheckCircle2 size={12} className="shrink-0" aria-hidden="true" />
