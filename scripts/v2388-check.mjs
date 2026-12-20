@@ -372,8 +372,8 @@ try {
     });
   }
   record(
-    "④-c 390px — 직접 입력 예시 — 장소명 '예) 도톤보리' · 주소 '예) 1-7-1 Dotonbori, Osaka' · 메모 '예) 영업시간 10:00–22:00 · 평점 4.5' · 넘침 0",
-    Boolean(form) && form?.title === '예) 도톤보리' && form?.address === '예) 1-7-1 Dotonbori, Osaka' && /영업시간 10:00–22:00/.test(form?.memo ?? '') && (form?.scrollW ?? 999) <= 390,
+    "④-c 390px — 직접 입력 예시 — 장소명 '예) 도톤보리' · 주소 '예) Dotonbori, Chuo-ku, Osaka'(여행지 랜드마크 주소) · 메모 '예) 영업시간 10:00–22:00 · 평점 4.5' · 넘침 0",
+    Boolean(form) && form?.title === '예) 도톤보리' && form?.address === '예) Dotonbori, Chuo-ku, Osaka' && /영업시간 10:00–22:00/.test(form?.memo ?? '') && (form?.scrollW ?? 999) <= 390,
     form ? `title "${form.title}" · address "${form.address}" · memo "${form.memo}" · scrollW=${form.scrollW}` : '직접 입력 버튼 없음',
   );
   await shot(p, '06-place-form-example');

@@ -54,10 +54,12 @@ check('② 홈 고정 헤더·필터 바 불투명 — 반투명(비침) 제거 
   ok(/sticky top-0/.test(header) && /bg-surface(?!\/)/.test(header), '헤더가 불투명 bg-surface 가 아니다');
   ok(!/backdrop-blur/.test(header) && !/bg-surface\/\d+/.test(header), '헤더에 반투명·블러가 남았다');
   ok(/border-b border-\[#EEF1F5\]/.test(header), '헤더 아래 경계선이 없다');
-  const filterAt = hs.indexOf('sticky top-[calc(env(safe-area-inset-top,0px)+56px)]');
+  ok(/dark:border-white\/10/.test(header), '다크 테마에서 헤더 경계선이 밝은 실선으로 남는다(dark:border 없음)');
+  const filterAt = hs.indexOf('sticky top-[calc(env(safe-area-inset-top,0px)+53px)]');
   ok(filterAt > 0, '고정 필터 바가 없다');
   const filter = hs.slice(filterAt - 40, filterAt + 300);
   ok(/bg-surface(?!\/)/.test(filter) && !/backdrop-blur/.test(filter), '필터 바가 불투명 bg-surface 가 아니다');
+  ok(/dark:border-white\/10/.test(filter), '다크 테마에서 필터 바 경계선이 밝은 실선으로 남는다');
   return '헤더·필터 바 모두 bg-surface 불투명 · 반투명/블러 0';
 });
 
@@ -80,7 +82,7 @@ check('③ 지도 안내 — 출처 배지 상시(map-source-badge) · 4km/h 각
   ok(footAt > 0, 'map-note-footnotes 묶음이 없다');
   const beforeFoot = rm.slice(rm.indexOf('id="map-meta-body"'), footAt);
   ok(/\)\}\s*<div className="mt-1">\s*<div className="space-y-0\.5 text-\[12px\] leading-snug text-ink-mute"$/.test(beforeFoot.trim()), '각주 묶음이 메타 펼침({metaOpen && (...)} ) 밖으로 나오지 않았다');
-  const footBlock = rm.slice(footAt - 100, footAt + 2200);
+  const footBlock = rm.slice(footAt - 100, footAt + 2800);
   ok(/data-testid="map-note-detail" role="note"/.test(footBlock) && /직선거리 4km\/h 어림값 · 실제와 다를 수 있어요/.test(footBlock), '4km/h 각주가 묶음 안에 없다');
   ok(/data-testid="map-external-directions"/.test(footBlock) && /href=\{googleRoute\}/.test(footBlock) && /target="_blank"/.test(footBlock), '외부 지도 길찾기 링크가 4km/h 각주 옆에 고정되어 있지 않다');
   ok(/data-testid="map-transit-limit"/.test(footBlock) && /구간을 누르면 지도 앱 길찾기 · 대중교통·운전 시간은 계산하지 않아요/.test(footBlock), '대중교통 미계산 한 줄이 묶음 안에 없다');
@@ -110,6 +112,9 @@ check("④ 게스트 시트·복원 안내 '1/2 → 2/2' 2단계 — 진행 막�
   ok(/1\/2 로그인 또는|1\/2/.test(g) && /\{nextStep\}\/2/.test(g), '다음 할 일 표시가 1/2 · 2/2 형식이 아니다');
   ok(/백업 저장 확인됨 — 이제 2\/2 로그인·복원 차례예요/.test(g), '완료 상태 문구가 2/2 와 어긋난다');
   ok(/1\/2 백업 저장 → 다운로드 › moaplan-backup-날짜\.json/.test(g) && /2\/2 로그인 → 마이 › '백업 파일에서 복원'/.test(g), '경로 줄이 1/2 → 2/2 가 아니다');
+  /* Gemini Pro 교차검증 [하] — 단계 배지 1/2·2/2 를 aria-hidden 으로 숨기면 스크린리더가 단계 숫자를 못 읽는다. */
+  ok(!/aria-hidden="true"\s*>\s*\n\s*(1\/2|2\/2)\s*\n\s*<\/span>/.test(g), '단계 배지(1/2·2/2)가 aria-hidden 이라 스크린리더가 숫자를 읽지 못한다');
+  ok((g.match(/>\s*\n\s*(1\/2|2\/2)\s*\n\s*<\/span>/g) ?? []).length >= 4, '버튼·요약의 단계 배지가 보이는 이름으로 남지 않았다');
 
   const rp = code('src/components/GuestRestorePrompt.tsx');
   ok(/1\/2 백업 저장 완료/.test(rp) && /2\/2 로그인 완료 · 복원 남음/.test(rp), '복원 안내 시트가 1/2 → 2/2 가 아니다');
@@ -142,6 +147,9 @@ check('⑤ 장소 입력 예시 여행지 맞춤 + 평가 세트 ② 컷 = 랜�
   ok(titleAt > 0 && /예\) \$\{titleExampleText\}/.test(ps.slice(titleAt - 500, titleAt + 200)), '장소명 placeholder 가 여행지 예시를 쓰지 않는다');
   ok(/suggestLandmarks\(plan\?\.destination \|\| destination, 3\)/.test(ps), '일정 목적지 기준으로 예시를 고르지 않는다');
   ok(/picked\.join\(', '\)\.length \+ 2 \+ name\.length <= 10/.test(ps), '예시 길이 상한(10자)이 없다');
+  /* Gemini Pro 교차검증 [하] — 긴 이름 도시에서 기본 예시(서울 성수)로 떨어지지 않게 첫 추천을 그대로 쓰는 폴백. */
+  ok(/if \(!picked\.length && rows\.length > 0\) picked\.push\(rows\[0\]\)/.test(ps), '이름이 다 길 때 서울 예시로 떨어지는 폴백이 없다');
+  ok(/addressExampleText/.test(ps) && /first\?\.addressEn/.test(ps), '해외 주소 예시가 여행지 주소(addressEn)와 함께 움직이지 않는다');
 
   const tl = code('src/components/plan/TimelineTab.tsx');
   ok(/data-testid="empty-search-example"/.test(tl) && /처럼 이름만 쳐도 돼요/.test(tl), '빈 일정 검색 예시 줄이 없다');

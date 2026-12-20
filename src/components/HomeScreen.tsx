@@ -592,7 +592,7 @@ export function HomeScreen({
   return (
     <div className="app-shell relative">
       {/* v23.88 ① — 스크롤 내용이 반투명 헤더 뒤로 비쳐 잘려 보이던 것(Gemini 실측) → 헤더 배경을 불투명하게. */}
-      <header className="safe-top sticky top-0 z-30 transform-gpu border-b border-[#EEF1F5] bg-surface px-4 pb-2.5">
+      <header className="safe-top sticky top-0 z-30 transform-gpu border-b border-[#EEF1F5] bg-surface px-4 pb-2.5 dark:border-white/10">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Logo size={30} />
@@ -989,7 +989,7 @@ export function HomeScreen({
 
         {/* v23.88 ① — 필터 바도 불투명 배경으로(스크롤 카드가 비쳐 보이지 않게).
             헤더 실제 높이(safe-top 10 + 행 32 + pb 10 + 선) 53px 에 맞춰 붙인다 — 56px 로는 3px 틈이 생겨 그 틈으로 내용이 보였다. */}
-        <div className="sticky top-[calc(env(safe-area-inset-top,0px)+53px)] z-20 -mx-4 mt-4 transform-gpu border-b border-[#EEF1F5] bg-surface px-4 py-2">
+        <div className="sticky top-[calc(env(safe-area-inset-top,0px)+53px)] z-20 -mx-4 mt-4 transform-gpu border-b border-[#EEF1F5] bg-surface px-4 py-2 dark:border-white/10">
           <div className="seg grid-cols-3">
             {FILTERS.map((f) => {
               const count = f.value === 'all' ? sorted.length : sorted.filter((p) => p.kind === f.value).length;

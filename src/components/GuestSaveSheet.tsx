@@ -453,7 +453,6 @@ export function GuestSaveSheet({
                   className={`flex h-4 min-w-[22px] shrink-0 items-center justify-center rounded-full px-1 text-[12px] font-black leading-none ${
                     backupConfirmed ? 'bg-brand-50 text-brand ring-1 ring-brand-200' : 'bg-white/25 text-white'
                   }`}
-                  aria-hidden="true"
                 >
                   1/2
                 </span>
@@ -523,7 +522,6 @@ export function GuestSaveSheet({
                   >
                     <span
                       className="flex h-4 min-w-[22px] shrink-0 items-center justify-center rounded-full bg-white/25 px-1 text-[12px] font-black leading-none text-white"
-                      aria-hidden="true"
                     >
                       2/2
                     </span>
@@ -554,7 +552,6 @@ export function GuestSaveSheet({
                     <span className="inline-flex min-w-0 items-center gap-1.5">
                       <span
                         className="flex h-4 min-w-[22px] shrink-0 items-center justify-center rounded-full bg-[#E9EDF2] px-1 text-[12px] font-black leading-none text-ink-mute"
-                        aria-hidden="true"
                       >
                         2/2
                       </span>
@@ -586,7 +583,6 @@ export function GuestSaveSheet({
                     >
                       <span
                         className="flex h-4 min-w-[22px] shrink-0 items-center justify-center rounded-full bg-brand-50 px-1 text-[12px] font-black leading-none text-brand ring-1 ring-brand-200"
-                        aria-hidden="true"
                       >
                         2/2
                       </span>
@@ -627,7 +623,6 @@ export function GuestSaveSheet({
                   className={`flex h-4 min-w-[22px] shrink-0 items-center justify-center rounded-full px-1 text-[12px] font-black leading-none ${
                     backupConfirmed ? 'bg-brand-50 text-brand ring-1 ring-brand-200' : 'bg-white/25 text-white'
                   }`}
-                  aria-hidden="true"
                 >
                   1/2
                 </span>

@@ -336,8 +336,15 @@ export function PlaceSheet({
       }
       if (picked.length >= 2) break;
     }
+    /* 이름이 모두 10자를 넘는 도시(영문 전환·긴 지명)라도 기본 예시(서울 성수)로 떨어지지 않게 첫 추천을 그대로 쓴다. */
+    if (!picked.length && rows.length > 0) picked.push(rows[0]);
     return picked;
   }, [plan?.destination, destination, lang]);
+  /* 해외 주소 예시도 이 여행지의 첫 추천 랜드마크 영문 주소로 바꾼다(오사카 외 도시에서 오사카 주소가 보이지 않게). */
+  const addressExampleText = useMemo(() => {
+    const first = suggestLandmarks(plan?.destination || destination, 1)[0];
+    return overseasSearch ? (first?.addressEn ?? '1-7-1 Dotonbori, Osaka') : '서울 성동구 아차산로 15';
+  }, [plan?.destination, destination, overseasSearch]);
   const searchExampleText = placeExamples.length > 0 ? placeExamples.join(', ') : tr('성수 카페', 'Seongsu cafe');
   const titleExampleText = placeExamples[0] ?? tr('어니언 성수', 'Onion Seongsu');
   const contextCenter = searchContext.center ?? undefined;
@@ -1643,7 +1650,7 @@ export function PlaceSheet({
             <input
               id="place-address"
               className="input"
-              placeholder={overseasSearch ? tr('예) 1-7-1 Dotonbori, Osaka', 'e.g. 1-7-1 Dotonbori, Osaka') : tr('예) 서울 성동구 아차산로 15', 'e.g. 15 Achasan-ro, Seongdong-gu, Seoul')}
+              placeholder={tr(`예) ${addressExampleText}`, `e.g. ${addressExampleText}`)}
               value={address}
               onChange={(e) => setAddress(e.target.value)}
               data-testid="place-address"

@@ -696,7 +696,7 @@ export function RouteMap({
                       data-testid="map-external-directions"
                       aria-label={trText('외부 지도 앱에서 이 동선 길찾기 열기 — 무료 · 새 창', 'Open this route in a map app — free · new tab')}
                       title={trText('무료 · 새 창에서 지도 앱으로 이 동선 길찾기를 열어요', 'Free · opens this route in a map app in a new tab')}
-                      className="inline-flex min-h-[24px] shrink-0 items-center gap-0.5 rounded-full bg-brand-50 px-1.5 py-[1px] text-[12px] font-bold text-brand-700 active:bg-brand-100"
+                      className="relative inline-flex min-h-[24px] shrink-0 items-center gap-0.5 rounded-full bg-brand-50 px-1.5 py-[1px] text-[12px] font-bold text-brand-700 after:absolute after:-bottom-[4px] after:-top-[4px] after:-left-1 after:-right-1 after:content-[''] active:bg-brand-100"
                     >
                       {trText('외부 지도 길찾기', 'Map app directions')}
                       <CornerUpRight size={10} className="shrink-0" aria-hidden="true" />
