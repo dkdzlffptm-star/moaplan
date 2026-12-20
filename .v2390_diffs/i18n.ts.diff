@@ -1,0 +1,17 @@
+diff --git a/src/lib/i18n.ts b/src/lib/i18n.ts
+index 4961bba..723b9a4 100644
+--- a/src/lib/i18n.ts
++++ b/src/lib/i18n.ts
+@@ -282,8 +282,10 @@ const MESSAGES: Record<string, { ko: string; en: string }> = {
+   'me.proBenefits': { ko: '오프라인 팩 · 다통화 정산 리포트 · 포토북 무제한', en: 'Offline pack · settlement report · unlimited photo book' },
+   'me.guestWarnTitle': { ko: '지금은 이 기기에만 저장돼요', en: 'Saved on this device only' },
+   'me.guestWarnBody': {
+-    ko: "브라우저 기록을 지우거나 기기를 바꾸면 게스트 일정이 사라질 수 있어요. 1/2 백업 파일을 저장하고 2/2 Google로 로그인한 뒤 마이 › '백업 파일에서 복원'으로 불러오면 이어져요. 카카오 로그인은 새 계정으로 시작돼요.",
+-    en: "Clearing browser data or switching devices can lose guest plans. 1/2 Save a backup file, 2/2 sign in with Google, then restore it under My › 'Restore from backup file'. Signing in with Kakao starts a new account.",
++    /* v23.90 ② — 배너 본문 4줄(227px) → 2~3줄. 복원 경로 같은 세부 절차는 바로 아래 '저장·백업 안내 다시 보기' 시트가 맡고,
++       배너는 위험·순서(1/2 백업 저장 → 2/2 Google 로그인 → 복원)·카카오 한 줄만 짧게 말한다. */
++    ko: "브라우저 기록을 지우거나 기기를 바꾸면 사라질 수 있어요. 1/2 백업 저장 → 2/2 Google 로그인 → 복원. 카카오 로그인은 새 계정으로 시작돼요.",
++    en: "Clearing browser data or switching devices can lose it. 1/2 Save a backup → 2/2 sign in with Google → restore. Kakao sign-in starts a new account.",
+   },
+   'me.guestWarnCta': { ko: 'Google로 로그인', en: 'Sign in with Google' },
+   'me.guestWarnLater': { ko: '나중에', en: 'Later' },

@@ -1,0 +1,73 @@
+diff --git a/src/components/ui/Toast.tsx b/src/components/ui/Toast.tsx
+index 2f3c162..97b2afb 100644
+--- a/src/components/ui/Toast.tsx
++++ b/src/components/ui/Toast.tsx
+@@ -12,6 +12,11 @@ export interface ToastOptions {
+   action?: ToastAction;
+   /** 표시 시간(ms). 기본 2600, 되돌림이 있으면 기본 5200 */
+   duration?: number;
++  /**
++   * v23.90 ① — 화면 아래 지도·바텀시트를 가리지 않게, 결과 알림을 상단 여백의 컴팩트 알약으로 띄운다.
++   * 기본은 'bottom'(아래 88px · 홈 140px). 'top' 은 헤더 바로 아래(58px)에 붙고 눌러서 닫을 수 있다.
++   */
++  placement?: 'top' | 'bottom';
+ }
+ 
+ interface ToastItem {
+@@ -21,6 +26,7 @@ interface ToastItem {
+   action?: ToastAction;
+   /** 표시 시간 — 되돌림 버튼이 사라지기까지의 남은 시간을 막대로 보여 준다. */
+   duration: number;
++  placement: 'top' | 'bottom';
+ }
+ 
+ interface ToastContextValue {
+@@ -40,7 +46,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
+   const show = useCallback((message: string, tone: ToastTone = 'default', options: ToastOptions = {}) => {
+     if (timer.current) window.clearTimeout(timer.current);
+     const duration = options.duration ?? (options.action ? 5200 : 2600);
+-    setToast({ id: Date.now(), message, tone, action: options.action, duration });
++    setToast({ id: Date.now(), message, tone, action: options.action, duration, placement: options.placement ?? 'bottom' });
+     timer.current = window.setTimeout(() => setToast(null), duration);
+   }, []);
+ 
+@@ -58,20 +64,35 @@ export function ToastProvider({ children }: { children: ReactNode }) {
+       <div
+         /* v23.40: 기본 88px 은 홈의 `+ 새 일정` FAB(아래에서 70~120px)와 겹쳐 첫 진입 토스트가
+            주 버튼을 2.6초 가렸다(390×844 실측 겹침 32px). App 이 화면별로 --toast-bottom 을 정한다
+-           — 홈 140px(등장 애니메이션 10px 포함), 나머지 88px. */
+-        className={`pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom,0px)+var(--toast-bottom,88px))] z-[1000] flex justify-center px-6`}
++           — 홈 140px(등장 애니메이션 10px 포함), 나머지 88px.
++           v23.90 ①: placement='top' 인 알림은 헤더(제목줄+목적지줄 약 101px) 바로 아래 104px 에 컴팩트 알약으로 뜬다 —
++           일정 화면에서 지도·하단 영역을 가리지 않게 한다. */
++        data-placement={toast?.placement ?? 'bottom'}
++        className={`pointer-events-none fixed inset-x-0 z-[1000] flex justify-center ${
++          toast?.placement === 'top'
++            ? 'top-[calc(env(safe-area-inset-top,0px)+104px)] px-4'
++            : 'bottom-[calc(env(safe-area-inset-bottom,0px)+var(--toast-bottom,88px))] px-6'
++        }`}
+       >
+         {toast && (
+           <div
+             key={toast.id}
+-            className={`animate-fade-up relative flex items-center gap-3 overflow-hidden rounded-xl px-4 py-3 text-[13.5px] font-semibold shadow-lg backdrop-blur ${
++            data-testid="toast"
++            data-placement={toast.placement}
++            onClick={toast.placement === 'top' && !toast.action ? () => setToast(null) : undefined}
++            className={`animate-fade-up relative flex items-center gap-3 overflow-hidden backdrop-blur ${
++              toast.placement === 'top'
++                ? 'max-w-full rounded-full px-3.5 py-2 text-[12.5px] font-bold shadow-md'
++                : 'rounded-xl px-4 py-3 text-[13.5px] font-semibold shadow-lg'
++            } ${
+               toast.tone === 'error'
+                 ? 'bg-[#3B1F22]/95 text-[#FFD9DC]'
+                 : toast.tone === 'success'
+                   ? 'bg-[#123524]/95 text-[#C9F7DD]'
+                   : 'bg-[#191F28]/95 text-white'
+-            } ${toast.action ? 'pointer-events-auto' : ''}`}
++            } ${toast.action || toast.placement === 'top' ? 'pointer-events-auto' : ''}`}
+             role="status"
++            title={toast.placement === 'top' && !toast.action ? '눌러서 닫기' : undefined}
+           >
+             <span className="min-w-0">{toast.message}</span>
+             {toast.action && (

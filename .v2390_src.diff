@@ -1,0 +1,213 @@
+diff --git a/package.json b/package.json
+index 296b051..ee8ff74 100644
+--- a/package.json
++++ b/package.json
+@@ -1,7 +1,7 @@
+ {
+   "name": "moaplan",
+   "private": true,
+-  "version": "0.8.89",
++  "version": "0.8.90",
+   "type": "module",
+   "description": "모아플랜 - 일상과 여행 일정을 한곳에 모아 관리하는 모바일 퍼스트 플래너",
+   "scripts": {
+@@ -247,7 +247,10 @@
+     "v2388-live-shots": "node scripts/v2388-live-shots.mjs",
+     "verify:v2389:unit": "node_modules/.bin/esbuild scripts/v2389-unit-entry.ts --bundle --format=esm --platform=node --outfile=qa-results/v2389-unit.mjs --define:import.meta.env='{\"BASE_URL\": \"/\", \"PROD\": false, \"VITE_SUPABASE_URL\": \"\", \"VITE_SUPABASE_ANON_KEY\": \"\", \"VITE_GOOGLE_MAPS_API_KEY\": \"\", \"VITE_KAKAO_MAPS_API_KEY\": \"\", \"VITE_SOCIAL_LOGIN_ENABLED\": \"\"}' && node qa-results/v2389-unit.mjs",
+     "verify:v2389": "node scripts/v2389-check.mjs",
+-    "v2389-live-shots": "node scripts/v2389-live-shots.mjs"
++    "v2389-live-shots": "node scripts/v2389-live-shots.mjs",
++    "verify:v2390:unit": "node_modules/.bin/esbuild scripts/v2390-unit-entry.ts --bundle --format=esm --platform=node --outfile=qa-results/v2390-unit.mjs --define:import.meta.env='{\"BASE_URL\": \"/\", \"PROD\": false, \"VITE_SUPABASE_URL\": \"\", \"VITE_SUPABASE_ANON_KEY\": \"\", \"VITE_GOOGLE_MAPS_API_KEY\": \"\", \"VITE_KAKAO_MAPS_API_KEY\": \"\", \"VITE_SOCIAL_LOGIN_ENABLED\": \"\"}' && node qa-results/v2390-unit.mjs",
++    "verify:v2390": "node scripts/v2390-check.mjs",
++    "v2390-live-shots": "node scripts/v2390-live-shots.mjs"
+   },
+   "dependencies": {
+     "@capacitor/android": "^8.6.3",
+diff --git a/public/sw.js b/public/sw.js
+index 62403e7..c048198 100644
+--- a/public/sw.js
++++ b/public/sw.js
+@@ -5,7 +5,7 @@
+  * - 지도 타일 같은 외부 요청은 건드리지 않는다(오프라인 안내는 앱이 직접 표시).
+  * - 새 버전이 설치되면 바로 활성화하고, 열려 있는 화면은 앱이 '새로고침' 배너로 알린다.
+  */
+-const VERSION = 'moaplan-v23.89';
++const VERSION = 'moaplan-v23.90';
+ const SHELL = new URL('./', self.registration.scope).toString();
+ const SHELL_INDEX = new URL('index.html', self.registration.scope).toString();
+ 
+diff --git a/src/components/plan/PlaceSheet.tsx b/src/components/plan/PlaceSheet.tsx
+index 5de5db2..d51d175 100644
+--- a/src/components/plan/PlaceSheet.tsx
++++ b/src/components/plan/PlaceSheet.tsx
+@@ -1519,7 +1519,9 @@ export function PlaceSheet({
+           </div>
+         </div>
+       ) : (
+-        <div className="space-y-4 pb-2">
++        /* v23.90 ④ — 필드 간격 16→12px: 390×844 첫 화면에서 '지도 앱에서 찾기' 해외 안내 줄(place-map-abroad-note)이
++           고정 푸터 경계에 반쯤 걸쳐 잘려 보이던 것을 막는다(외부 평가 Gemini Pro). 입력 필드는 그대로. */
++        <div className="space-y-[14px] pb-2">
+           {!item && (
+             <button
+               type="button"
+diff --git a/src/components/plan/PlanScreen.tsx b/src/components/plan/PlanScreen.tsx
+index 611941a..0cec28a 100644
+--- a/src/components/plan/PlanScreen.tsx
++++ b/src/components/plan/PlanScreen.tsx
+@@ -1296,8 +1296,10 @@ export function PlanScreen({
+         address: getLang() === 'en' ? landmark.addressEn : landmark.address,
+       });
+       await load();
+-      /* v23.86 ② — 결과를 먼저 말하는 토스트('Day N에 추가했어요 · 장소') + 3초 유지로 더 분명히. */
+-      toast.show(tr(`Day ${day}에 추가했어요 · ${title}`, `Added to Day ${day} · ${title}`), 'success', { duration: 3000 });
++      /* v23.86 ② — 결과를 먼저 말하는 토스트('Day N에 추가했어요 · 장소') + 3초 유지로 더 분명히.
++         v23.90 ① — 이 화면은 아래에 지도 카드가 있어 하단 토스트가 지도를 덮었다(외부 평가 Gemini Pro).
++         상단 여백(헤더 바로 아래)의 컴팩트 알약으로 띄워 지도·안내 띠와 겹치지 않게 하고, 누르면 닫힌다. */
++      toast.show(tr(`Day ${day}에 추가했어요 · ${title}`, `Added to Day ${day} · ${title}`), 'success', { duration: 3000, placement: 'top' });
+       /* v23.87 ③ — 토스트 뒤에 이어 갈 짧은 액션 유도(지도에 1번 핀 · 지도 보기/다음 장소 추가). */
+       setLandmarkFollowUp({ title, planId: plan.id, day });
+     } catch (error) {
+@@ -2541,6 +2543,24 @@ export function PlanScreen({
+             </button>
+           </div>
+         )}
++        {/*
++         * v23.90 ③ — 랜드마크 후속 안내 중에도 '이 기기에만 저장' 상태를 잃지 않게 미니 칩 하나를 남긴다.
++         * v23.89 에서 겹침을 줄이려 띠를 통째로 숨겼더니, 정작 첫 장소를 담은 직후(가장 필요한 순간)에
++         * 저장 위치 경고가 사라지는 역설이 생겼다(Claude Haiku 5.5). 두 층으로 쌓지 않고 20px 알약 하나만 둔다.
++         */}
++        {guestStripShown && subTab === 'timeline' && landmarkFollowUp && dayItems.length > 0 && (
++          <button
++            type="button"
++            onClick={() => setSaveInfoManual(true)}
++            className="mb-0.5 inline-flex min-h-[20px] items-center gap-1 rounded-full bg-[#F2F4F6] px-2 py-[2px] text-[10px] font-semibold leading-tight text-ink-soft active:opacity-70 dark:bg-white/10"
++            data-testid="guest-device-chip"
++            aria-label={tr('이 기기에만 저장돼 있어요 — 저장·백업 안내 열기', 'Saved on this device only — open the save & backup guide')}
++            title={tr('이 기기에만 저장돼 있어요 · 눌러서 백업 안내 보기', 'On this device only · tap to see backup guide')}
++          >
++            <ShieldCheck size={10} className="shrink-0 text-brand" aria-hidden="true" />
++            {tr('이 기기에만 저장', 'This device only')}
++          </button>
++        )}
+         {subTab === 'timeline' && allDays && (
+           <OverviewTable
+             plan={plan}
+diff --git a/src/components/plan/RouteMap.tsx b/src/components/plan/RouteMap.tsx
+index 63617e5..052ecc4 100644
+--- a/src/components/plan/RouteMap.tsx
++++ b/src/components/plan/RouteMap.tsx
+@@ -700,7 +700,8 @@ export function RouteMap({
+                       data-testid="map-external-directions"
+                       aria-label={trText('외부 지도 앱에서 이 동선 길찾기 열기 — 무료 · 새 창', 'Open this route in a map app — free · new tab')}
+                       title={trText('무료 · 새 창에서 지도 앱으로 이 동선 길찾기를 열어요', 'Free · opens this route in a map app in a new tab')}
+-                      className="relative inline-flex min-h-[30px] shrink-0 items-center gap-0.5 rounded-full bg-brand-50 px-2.5 py-[2px] text-[12px] font-bold text-brand-700 after:absolute after:-bottom-[7px] after:-top-[7px] after:-left-1 after:-right-1 after:content-[''] active:bg-brand-100"
++                      /* v23.90 ④ — 보이는 높이 30px → 36px(외부 평가 Gemini Pro: 알약이 얇다) + after ±4px = 누름 44px 유지. */
++                      className="relative inline-flex min-h-[36px] shrink-0 items-center gap-0.5 rounded-full bg-brand-50 px-2.5 py-[4px] text-[12px] font-bold text-brand-700 after:absolute after:-bottom-[4px] after:-top-[4px] after:-left-1 after:-right-1 after:content-[''] active:bg-brand-100"
+                     >
+                       {trText('외부 지도 길찾기', 'Map app directions')}
+                       <CornerUpRight size={10} className="shrink-0" aria-hidden="true" />
+diff --git a/src/components/ui/Toast.tsx b/src/components/ui/Toast.tsx
+index 2f3c162..97b2afb 100644
+--- a/src/components/ui/Toast.tsx
++++ b/src/components/ui/Toast.tsx
+@@ -12,6 +12,11 @@ export interface ToastOptions {
+   action?: ToastAction;
+   /** 표시 시간(ms). 기본 2600, 되돌림이 있으면 기본 5200 */
+   duration?: number;
++  /**
++   * v23.90 ① — 화면 아래 지도·바텀시트를 가리지 않게, 결과 알림을 상단 여백의 컴팩트 알약으로 띄운다.
++   * 기본은 'bottom'(아래 88px · 홈 140px). 'top' 은 헤더 바로 아래(58px)에 붙고 눌러서 닫을 수 있다.
++   */
++  placement?: 'top' | 'bottom';
+ }
+ 
+ interface ToastItem {
+@@ -21,6 +26,7 @@ interface ToastItem {
+   action?: ToastAction;
+   /** 표시 시간 — 되돌림 버튼이 사라지기까지의 남은 시간을 막대로 보여 준다. */
+   duration: number;
++  placement: 'top' | 'bottom';
+ }
+ 
+ interface ToastContextValue {
+@@ -40,7 +46,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
+   const show = useCallback((message: string, tone: ToastTone = 'default', options: ToastOptions = {}) => {
+     if (timer.current) window.clearTimeout(timer.current);
+     const duration = options.duration ?? (options.action ? 5200 : 2600);
+-    setToast({ id: Date.now(), message, tone, action: options.action, duration });
++    setToast({ id: Date.now(), message, tone, action: options.action, duration, placement: options.placement ?? 'bottom' });
+     timer.current = window.setTimeout(() => setToast(null), duration);
+   }, []);
+ 
+@@ -58,20 +64,35 @@ export function ToastProvider({ children }: { children: ReactNode }) {
+       <div
+         /* v23.40: 기본 88px 은 홈의 `+ 새 일정` FAB(아래에서 70~120px)와 겹쳐 첫 진입 토스트가
+            주 버튼을 2.6초 가렸다(390×844 실측 겹침 32px). App 이 화면별로 --toast-bottom 을 정한다
+-           — 홈 140px(등장 애니메이션 10px 포함), 나머지 88px. */
+-        className={`pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom,0px)+var(--toast-bottom,88px))] z-[1000] flex justify-center px-6`}
++           — 홈 140px(등장 애니메이션 10px 포함), 나머지 88px.
++           v23.90 ①: placement='top' 인 알림은 헤더(제목줄+목적지줄 약 101px) 바로 아래 104px 에 컴팩트 알약으로 뜬다 —
++           일정 화면에서 지도·하단 영역을 가리지 않게 한다. */
++        data-placement={toast?.placement ?? 'bottom'}
++        className={`pointer-events-none fixed inset-x-0 z-[1000] flex justify-center ${
++          toast?.placement === 'top'
++            ? 'top-[calc(env(safe-area-inset-top,0px)+104px)] px-4'
++            : 'bottom-[calc(env(safe-area-inset-bottom,0px)+var(--toast-bottom,88px))] px-6'
++        }`}
+       >
+         {toast && (
+           <div
+             key={toast.id}
+-            className={`animate-fade-up relative flex items-center gap-3 overflow-hidden rounded-xl px-4 py-3 text-[13.5px] font-semibold shadow-lg backdrop-blur ${
++            data-testid="toast"
++            data-placement={toast.placement}
++            onClick={toast.placement === 'top' && !toast.action ? () => setToast(null) : undefined}
++            className={`animate-fade-up relative flex items-center gap-3 overflow-hidden backdrop-blur ${
++              toast.placement === 'top'
++                ? 'max-w-full rounded-full px-3.5 py-2 text-[12.5px] font-bold shadow-md'
++                : 'rounded-xl px-4 py-3 text-[13.5px] font-semibold shadow-lg'
++            } ${
+               toast.tone === 'error'
+                 ? 'bg-[#3B1F22]/95 text-[#FFD9DC]'
+                 : toast.tone === 'success'
+                   ? 'bg-[#123524]/95 text-[#C9F7DD]'
+                   : 'bg-[#191F28]/95 text-white'
+-            } ${toast.action ? 'pointer-events-auto' : ''}`}
++            } ${toast.action || toast.placement === 'top' ? 'pointer-events-auto' : ''}`}
+             role="status"
++            title={toast.placement === 'top' && !toast.action ? '눌러서 닫기' : undefined}
+           >
+             <span className="min-w-0">{toast.message}</span>
+             {toast.action && (
+diff --git a/src/lib/i18n.ts b/src/lib/i18n.ts
+index 4961bba..723b9a4 100644
+--- a/src/lib/i18n.ts
++++ b/src/lib/i18n.ts
+@@ -282,8 +282,10 @@ const MESSAGES: Record<string, { ko: string; en: string }> = {
+   'me.proBenefits': { ko: '오프라인 팩 · 다통화 정산 리포트 · 포토북 무제한', en: 'Offline pack · settlement report · unlimited photo book' },
+   'me.guestWarnTitle': { ko: '지금은 이 기기에만 저장돼요', en: 'Saved on this device only' },
+   'me.guestWarnBody': {
+-    ko: "브라우저 기록을 지우거나 기기를 바꾸면 게스트 일정이 사라질 수 있어요. 1/2 백업 파일을 저장하고 2/2 Google로 로그인한 뒤 마이 › '백업 파일에서 복원'으로 불러오면 이어져요. 카카오 로그인은 새 계정으로 시작돼요.",
+-    en: "Clearing browser data or switching devices can lose guest plans. 1/2 Save a backup file, 2/2 sign in with Google, then restore it under My › 'Restore from backup file'. Signing in with Kakao starts a new account.",
++    /* v23.90 ② — 배너 본문 4줄(227px) → 2~3줄. 복원 경로 같은 세부 절차는 바로 아래 '저장·백업 안내 다시 보기' 시트가 맡고,
++       배너는 위험·순서(1/2 백업 저장 → 2/2 Google 로그인 → 복원)·카카오 한 줄만 짧게 말한다. */
++    ko: "브라우저 기록을 지우거나 기기를 바꾸면 사라질 수 있어요. 1/2 백업 저장 → 2/2 Google 로그인 → 복원. 카카오 로그인은 새 계정으로 시작돼요.",
++    en: "Clearing browser data or switching devices can lose it. 1/2 Save a backup → 2/2 sign in with Google → restore. Kakao sign-in starts a new account.",
+   },
+   'me.guestWarnCta': { ko: 'Google로 로그인', en: 'Sign in with Google' },
+   'me.guestWarnLater': { ko: '나중에', en: 'Later' },
+diff --git a/src/lib/version.ts b/src/lib/version.ts
+index ad1353b..fa9f956 100644
+--- a/src/lib/version.ts
++++ b/src/lib/version.ts
+@@ -7,7 +7,7 @@
+  *
+  * `scripts/v239-unit-entry.ts` 가 `package.json`·`public/sw.js` 와 이 값을 대조한다.
+  */
+-export const APP_VERSION = '0.8.89';
+-export const BUILD_TAG = 'v23.89';
++export const APP_VERSION = '0.8.90';
++export const BUILD_TAG = 'v23.90';
+ export const APP_VERSION_LABEL = `${APP_VERSION} (${BUILD_TAG})`;
+ export const SW_CACHE_VERSION = `moaplan-${BUILD_TAG}`;

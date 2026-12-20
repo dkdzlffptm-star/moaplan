@@ -1296,8 +1296,10 @@ export function PlanScreen({
         address: getLang() === 'en' ? landmark.addressEn : landmark.address,
       });
       await load();
-      /* v23.86 ② — 결과를 먼저 말하는 토스트('Day N에 추가했어요 · 장소') + 3초 유지로 더 분명히. */
-      toast.show(tr(`Day ${day}에 추가했어요 · ${title}`, `Added to Day ${day} · ${title}`), 'success', { duration: 3000 });
+      /* v23.86 ② — 결과를 먼저 말하는 토스트('Day N에 추가했어요 · 장소') + 3초 유지로 더 분명히.
+         v23.90 ① — 이 화면은 아래에 지도 카드가 있어 하단 토스트가 지도를 덮었다(외부 평가 Gemini Pro).
+         상단 여백(헤더 바로 아래)의 컴팩트 알약으로 띄워 지도·안내 띠와 겹치지 않게 하고, 누르면 닫힌다. */
+      toast.show(tr(`Day ${day}에 추가했어요 · ${title}`, `Added to Day ${day} · ${title}`), 'success', { duration: 3000, placement: 'top' });
       /* v23.87 ③ — 토스트 뒤에 이어 갈 짧은 액션 유도(지도에 1번 핀 · 지도 보기/다음 장소 추가). */
       setLandmarkFollowUp({ title, planId: plan.id, day });
     } catch (error) {
@@ -2540,6 +2542,24 @@ export function PlanScreen({
               <X size={11} />
             </button>
           </div>
+        )}
+        {/*
+         * v23.90 ③ — 랜드마크 후속 안내 중에도 '이 기기에만 저장' 상태를 잃지 않게 미니 칩 하나를 남긴다.
+         * v23.89 에서 겹침을 줄이려 띠를 통째로 숨겼더니, 정작 첫 장소를 담은 직후(가장 필요한 순간)에
+         * 저장 위치 경고가 사라지는 역설이 생겼다(Claude Haiku 5.5). 두 층으로 쌓지 않고 20px 알약 하나만 둔다.
+         */}
+        {guestStripShown && subTab === 'timeline' && landmarkFollowUp && dayItems.length > 0 && (
+          <button
+            type="button"
+            onClick={() => setSaveInfoManual(true)}
+            className="mb-0.5 inline-flex min-h-[20px] items-center gap-1 rounded-full bg-[#F2F4F6] px-2 py-[2px] text-[10px] font-semibold leading-tight text-ink-soft active:opacity-70 dark:bg-white/10"
+            data-testid="guest-device-chip"
+            aria-label={tr('이 기기에만 저장돼 있어요 — 저장·백업 안내 열기', 'Saved on this device only — open the save & backup guide')}
+            title={tr('이 기기에만 저장돼 있어요 · 눌러서 백업 안내 보기', 'On this device only · tap to see backup guide')}
+          >
+            <ShieldCheck size={10} className="shrink-0 text-brand" aria-hidden="true" />
+            {tr('이 기기에만 저장', 'This device only')}
+          </button>
         )}
         {subTab === 'timeline' && allDays && (
           <OverviewTable

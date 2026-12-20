@@ -39,8 +39,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.89', BUILD_TAG);
-  ok(pkg.version === '0.8.89', pkg.version);
+  ok(BUILD_TAG === 'v23.90', BUILD_TAG); /* v23.90 회차 — 버전 리터럴 갱신 */
+  ok(pkg.version === '0.8.90', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -49,12 +49,13 @@ check("② 마이↔홈↔시트 문구 일원화 — '1/2 백업 저장 → 2/2
   const i18n = read('src/lib/i18n.ts');
   const bodyAt = i18n.indexOf("'me.guestWarnBody'");
   const body = i18n.slice(bodyAt, bodyAt + 620);
-  ok(/1\/2 백업 파일을 저장하고 2\/2 Google로 로그인한 뒤 마이 › '백업 파일에서 복원'으로 불러오면 이어져요/.test(body), '마이 배너 본문이 백업→로그인→복원 흐름과 어긋난다');
+  /* v23.90 ② — 배너 4줄→3줄 슬림화: 흐름은 '1/2 백업 저장 → 2/2 Google 로그인 → 복원' 으로 유지, 상세 경로는 시트가 맡는다. */
+  ok(/1\/2 백업 저장 → 2\/2 Google 로그인 → 복원/.test(body), '마이 배너 본문이 백업→로그인→복원 흐름과 어긋난다');
   ok(/카카오 로그인은 새 계정으로 시작돼요/.test(body), '마이 배너의 카카오 새 계정 안내가 없다');
   ok(!/지금 일정 그대로 이어지고/.test(i18n), '자동 이관처럼 읽히는 옛 문구가 남았다');
   /* v23.89 교차검증 반영 — 버튼 라벨도('Google로 연결' → 'Google로 로그인') 시트·본문과 같은 말로. */
   ok(/'me\.guestWarnCta': \{ ko: 'Google로 로그인', en: 'Sign in with Google' \}/.test(i18n), '마이 배너 버튼 라벨이 로그인 흐름과 어긋난다');
-  ok(/Save a backup file, 2\/2 sign in with Google, then restore it/.test(body), '영문 배너 본문이 흐름과 어긋난다');
+  ok(/1\/2 Save a backup → 2\/2 sign in with Google → restore/.test(body), '영문 배너 본문이 흐름과 어긋난다');
 
   const hs = code('src/components/HomeScreen.tsx');
   ok(/이 브라우저에 저장돼요 · 기기를 바꾸려면 마이에서 백업·로그인/.test(hs), '홈 첫 진입 토스트가 백업·로그인 흐름을 말하지 않는다');
@@ -141,8 +142,9 @@ check("⑤ 지도 각주 한 줄·중복 해소 + 외부 지도 길찾기 터치
   const extAt = rm.indexOf('data-testid="map-external-directions"');
   ok(extAt > 0, '외부 지도 길찾기 링크가 없다');
   const ext = rm.slice(extAt - 120, extAt + 1200);
-  ok(/min-h-\[30px\]/.test(ext), '외부 지도 길찾기 보이는 높이가 30px 가 아니다');
-  ok(/after:-bottom-\[7px\] after:-top-\[7px\]/.test(ext), '외부 지도 길찾기 누르는 띠가 ±7px(30+14=44px)가 아니다');
+  /* v23.90 ④ — 보이는 높이 30→36px, after ±4px(36+8=44px). */
+  ok(/min-h-\[36px\]/.test(ext), '외부 지도 길찾기 보이는 높이가 36px 가 아니다');
+  ok(/after:-bottom-\[4px\] after:-top-\[4px\]/.test(ext), '외부 지도 길찾기 누르는 띠가 ±4px(36+8=44px)가 아니다');
   ok(/px-2\.5/.test(ext), '외부 지도 길찾기 좌우 여백이 보강되지 않았다');
   const detailAt = rm.indexOf('data-testid="map-note-detail"');
   const detailBlock = rm.slice(detailAt - 200, detailAt + 300);

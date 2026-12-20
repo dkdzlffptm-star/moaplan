@@ -1,0 +1,14 @@
+diff --git a/src/components/plan/RouteMap.tsx b/src/components/plan/RouteMap.tsx
+index 63617e5..052ecc4 100644
+--- a/src/components/plan/RouteMap.tsx
++++ b/src/components/plan/RouteMap.tsx
+@@ -700,7 +700,8 @@ export function RouteMap({
+                       data-testid="map-external-directions"
+                       aria-label={trText('외부 지도 앱에서 이 동선 길찾기 열기 — 무료 · 새 창', 'Open this route in a map app — free · new tab')}
+                       title={trText('무료 · 새 창에서 지도 앱으로 이 동선 길찾기를 열어요', 'Free · opens this route in a map app in a new tab')}
+-                      className="relative inline-flex min-h-[30px] shrink-0 items-center gap-0.5 rounded-full bg-brand-50 px-2.5 py-[2px] text-[12px] font-bold text-brand-700 after:absolute after:-bottom-[7px] after:-top-[7px] after:-left-1 after:-right-1 after:content-[''] active:bg-brand-100"
++                      /* v23.90 ④ — 보이는 높이 30px → 36px(외부 평가 Gemini Pro: 알약이 얇다) + after ±4px = 누름 44px 유지. */
++                      className="relative inline-flex min-h-[36px] shrink-0 items-center gap-0.5 rounded-full bg-brand-50 px-2.5 py-[4px] text-[12px] font-bold text-brand-700 after:absolute after:-bottom-[4px] after:-top-[4px] after:-left-1 after:-right-1 after:content-[''] active:bg-brand-100"
+                     >
+                       {trText('외부 지도 길찾기', 'Map app directions')}
+                       <CornerUpRight size={10} className="shrink-0" aria-hidden="true" />

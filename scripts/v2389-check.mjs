@@ -5,7 +5,7 @@
  *      · 다음 할 일 숫자 배지 없음 · 경로·상태·접기 요약 토큰 0 · '자세히 보기' 안전 조치 토큰 0 · h ≤ 743 · 스크롤 0
  *   ③ 상단 띠 — 빈 오사카 일정에서 랜드마크 1탭: 후속 안내가 뜨는 동안 위치 공유 말풍선·게스트 띠가 잠시 비켜남(닫으면 복귀)
  *      · 지도 타일 로딩 안내는 아래 가운데 알약(해외 배지·토스트와 겹침 0)
- *   ④ 지도 안내 기본(접힘): 4km/h 각주 한 줄 + 외부 지도 길찾기(보이는 30px · after ±7px = 44px) 한 줄 ·
+ *   ④ 지도 안내 기본(접힘): 4km/h 각주 한 줄 + 외부 지도 길찾기(보이는 36px · after ±4px = 44px) 한 줄 ·
  *      한계 줄 '…대중교통·운전은 미계산' 한 줄 · 펼치면 배지 4개 한 줄 · note h ≤ 175/212 · 넘침 0
  *   ⑤ 장소 입력 예시 — 빈 일정 검색 예시 · 검색 placeholder · 직접 입력 예시(여행지 맞춤) · 넘침 0
  *   ⑥ 버전 0.8.89 (v23.89) · ⑦ pageerror 0
@@ -132,8 +132,8 @@ try {
   const meBody = await p.evaluate(() => (document.querySelector('[data-testid="guest-warning-body"]')?.innerText ?? '').replace(/\s+/g, ' ').trim());
   record(
     "① 마이 배너 — 로그인 안내가 '1/2 백업 파일을 저장하고 2/2 Google로 로그인한 뒤 … 복원' 흐름과 일치 · 카카오 새 계정 · 자동 이관 표현 0",
-    /1\/2 백업 파일을 저장하고 2\/2 Google로 로그인한 뒤 마이 › '백업 파일에서 복원'으로 불러오면 이어져요/.test(meBody) &&
-      /카카오 로그인은 새 계정으로 시작돼요/.test(meBody) && !/지금 일정 그대로 이어지고/.test(meBody),
+    /1\/2 백업 저장 → 2\/2 Google 로그인 → 복원/.test(meBody) &&
+      /카카오 로그인은 새 계정으로 시작돼요/.test(meBody) && !/지금 일정 그대로 이어지고/.test(meBody), /* v23.90 ② 슬림화 문구 */
     meBody.slice(0, 120),
   );
   await shot(p, '01-me-banner');
@@ -368,12 +368,12 @@ try {
       closed.source.text === '지도 · OSM' && closed.source.fs === 12 && closed.source.h <= 26 && closed.source.right <= w &&
       closed.detail.text === '도보 4km/h 직선거리 어림값' && closed.detail.fs === 12 && closed.detail.h <= 20 &&
       closed.ext.text === '외부 지도 길찾기' && /^https:\/\/www\.google\.com\/maps\/dir\/\?/.test(closed.ext.href) && closed.ext.target === '_blank' &&
-      closed.ext.h === 30 && closed.ext.fs === 12 && closed.ext.right <= w && closed.ext.afterTop === -7 && closed.ext.afterBottom === -7 && closed.ext.touchH === 44 && sameRow &&
+      closed.ext.h === 36 && closed.ext.fs === 12 && closed.ext.right <= w && closed.ext.afterTop === -4 && closed.ext.afterBottom === -4 && closed.ext.touchH === 44 && sameRow &&
       closed.limit.text === '구간을 누르면 지도 앱 길찾기 · 대중교통·운전은 미계산' && closed.limit.fs === 13 && closed.limit.h <= 20 &&
       closed.line === null && closed.metaBody === false && closed.badges.length === 0 &&
       closed.noteH <= (w === 390 ? 165 : 185) && closed.scrollW <= w;
     record(
-      `④ ${w}px — 지도 안내 기본(접힘): 4km/h 각주 '도보 4km/h 직선거리 어림값' 1줄 + 외부 지도 길찾기 30px(누름 44px) 한 줄 · 한계 줄 '…대중교통·운전은 미계산' 1줄 · note h ≤ ${w === 390 ? 165 : 185} · 넘침 0`,
+      `④ ${w}px — 지도 안내 기본(접힘): 4km/h 각주 '도보 4km/h 직선거리 어림값' 1줄 + 외부 지도 길찾기 36px(누름 44px) 한 줄 · 한계 줄 '…대중교통·운전은 미계산' 1줄 · note h ≤ ${w === 390 ? 165 : 185} · 넘침 0`,
       okClosed,
       closed.toggle ? `note ${closed.noteH}px · detail "${closed.detail?.text}" h=${closed.detail?.h} · ext ${closed.ext?.w}×${closed.ext?.h} after ${closed.ext?.afterTop}/${closed.ext?.afterBottom} touch=${closed.ext?.touchH} sameRow=${sameRow} · limit "${closed.limit?.text}" h=${closed.limit?.h} fs=${closed.limit?.fs} · scrollW=${closed.scrollW}` : '지도 안내 없음',
     );
@@ -385,7 +385,7 @@ try {
     const okOpen =
       opened.toggle?.text === '안내 접기' && opened.metaBody && badgesOneRow &&
       opened.line && /번호 핀을 누르면 장소 정보 · 배지를 누르면 근거 · 📝는 메모 핀/.test(opened.line.text ?? '') && opened.line.fs === 12 &&
-      Boolean(opened.detail && opened.ext && opened.limit) && opened.source?.text === '지도 · OSM' && opened.ext.h === 30 && opened.ext.touchH === 44 &&
+      Boolean(opened.detail && opened.ext && opened.limit) && opened.source?.text === '지도 · OSM' && opened.ext.h === 36 && opened.ext.touchH === 44 &&
       opened.noteH > closed.noteH && opened.noteH <= (w === 390 ? 200 : 230) &&
       (opened.seg ? opened.seg.bottom <= (opened.seg.navTop ?? 0) : true) && opened.scrollW <= w;
     record(
