@@ -564,12 +564,25 @@ export function RouteMap({
                 data-testid="map-meta-toggle"
               >
                 <Info size={11} />
-                {metaOpen ? trText('안내 접기', 'Hide guide') : trText(`지도 안내 · 출처(${mapSourceLabel})`, `Map guide · source (${mapSourceLabel})`)}
+                {metaOpen ? trText('안내 접기', 'Hide guide') : trText('지도 안내', 'Map guide')}
                 <ChevronDown size={11} className={`transition-transform ${metaOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
               </button>
               {/*
+               * v23.88 ② — 접힌 기본 상태에서도 지금 그려진 지도 자료의 출처를 배지로 늘 보이게(Claude:
+               * "OSM 폴백 중임을 작은 라벨로 밝히고, 출처 배지를 상시 표시"). 토글 라벨은 '지도 안내'로 짧게 두고
+               * 출처는 이 배지 하나가 맡는다 — 같은 OSM 을 한 줄에 두 번 적지 않는다.
+               */}
+              <span
+                className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#F2F4F6] px-2 py-0.5 text-[12px] font-bold tracking-tight text-ink-soft"
+                data-testid="map-source-badge"
+                title={trText('지금 그려진 지도 자료의 출처', 'Source of the map drawn now')}
+              >
+                <span className="h-1.5 w-1.5 rounded-full bg-[#8B95A1]" aria-hidden="true" />
+                {trText('지도', 'Map')} · {mapSourceLabel}
+              </span>
+              {/*
                * v23.80 ② — 별도 '자세히' 토글을 걷어냈다(토글→배지→근거→자세히 3~4단계 지적).
-               * 이제 '지도 안내 · 출처(OSM)' 한 번을 누르면 배지·기본 줄·상세 안내(map-note-detail)가
+               * 이제 '지도 안내' 한 번을 누르면 배지·기본 줄·상세 안내가
                * 모두 그 자리에서 열린다 — 배지 근거만 알고 싶을 때 배지를 한 번 더 누르는 선택은 그대로다.
                */}
             </div>
@@ -641,34 +654,63 @@ export function RouteMap({
                  * v23.53 ② — 근거 박스가 열렸을 때는 기본 안내 줄을 거둔다(문장 중복 방지).
                  * v23.73 ① — 기본 안내 줄은 이제 접힌 메타 본문 안에만 있다(접힌 상태의 기본 화면을 가볍게).
                  * v23.87 ④ — 기본 안내 줄과 4km/h 어림값 줄을 **같은 톤·같은 밀도**(12px · ink-mute ·
-                 * 배경 상자 없음)의 각주 묶음으로 통일한다. 13px 회색 상자로 따로 떠 있던 어림값 줄이
-                 * 설명서처럼 느껴지던 것을 줄이고, 펼침 영역의 글자 층위를 하나로 맞췄다(사실·문구 유지).
+                 * 배경 상자 없음)의 각주 묶음으로 통일한다.
+                 * v23.88 ② — 각주 묶음(map-note-footnotes)을 메타 펼침 밖으로 꺼내 **접힌 상태에서도**
+                 * 4km/h 어림값과 외부 지도 길찾기 링크(map-external-directions)를 상시 보여 준다.
+                 * '직선거리 옆 외부 지도 길찾기 고정 · 4km/h 각주와 대중교통 미계산 각주를 길찾기 CTA와 한 묶음'
+                 * (Claude Haiku 5.5 제안). 기본 줄만 펼침에서 보인다.
                  */}
-                <div className="space-y-0.5 text-[12px] leading-snug text-ink-mute" data-testid="map-note-footnotes">
-                  {!badgeDetail && (
+              </div>
+            )}
+            <div className="mt-1">
+              <div className="space-y-0.5 text-[12px] leading-snug text-ink-mute" data-testid="map-note-footnotes">
+                {!badgeDetail && (
+                  metaOpen ? (
                     <p className="mt-1 text-[12px] leading-snug text-ink-mute" data-testid="map-note-default-line">
                       {trText(
                         '번호 핀을 누르면 장소 정보 · 배지를 누르면 근거 · 📝는 메모 핀',
                         'Tap a pin for details · tap a badge for its basis · 📝 marks a memo pin',
                       )}
                     </p>
+                  ) : null
+                )}
+                {/*
+                 * v23.81 ② — 펼친 영역 분량 축약(224px → 한 덩어리). 상세 안내는 한 줄로 줄인다 —
+                 * 거리·도보의 기준(직선거리·도보 시속 4km)만 남기고, 지도 출처 전체 이름은 배지 근거 상자가 말한다.
+                 */}
+                <div className="mt-0.5 flex items-center gap-x-1.5">
+                  <div className="min-w-0 flex-1">
+                    <p id="map-note-detail" className="mt-0.5 text-[12px] leading-snug text-ink-mute" data-testid="map-note-detail" role="note">
+                      {trText(
+                        '거리·도보는 직선거리 4km/h 어림값 · 실제와 다를 수 있어요',
+                        'Distances and walk times are straight-line estimates at 4 km/h and may differ',
+                      )}
+                    </p>
+                  </div>
+                  {/* v23.88 ② — 직선거리 각주 바로 옆에 외부 지도 길찾기 진입을 고정(무료 · 새 창). */}
+                  {googleRoute && (
+                    <a
+                      href={googleRoute}
+                      target="_blank"
+                      rel="noreferrer"
+                      data-testid="map-external-directions"
+                      aria-label={trText('외부 지도 앱에서 이 동선 길찾기 열기 — 무료 · 새 창', 'Open this route in a map app — free · new tab')}
+                      title={trText('무료 · 새 창에서 지도 앱으로 이 동선 길찾기를 열어요', 'Free · opens this route in a map app in a new tab')}
+                      className="inline-flex min-h-[24px] shrink-0 items-center gap-0.5 rounded-full bg-brand-50 px-1.5 py-[1px] text-[12px] font-bold text-brand-700 active:bg-brand-100"
+                    >
+                      {trText('외부 지도 길찾기', 'Map app directions')}
+                      <CornerUpRight size={10} className="shrink-0" aria-hidden="true" />
+                    </a>
                   )}
-                  {/*
-                   * v23.81 ② — 펼친 영역 분량 축약(224px → 한 덩어리). 기본 줄과 상세 안내가
-                   * "번호 핀을 누르면 장소 정보", "거리·도보는 어림값"을 두 번 말하고, 폴백 이유도 위 폴백 스트립
-                   * (title·aria)과 지도 출처 배지 근거가 이미 갖고 있어 같은 말이 네 줄로 늘어났다.
-                   * 상세 안내는 한 줄로 줄인다 — 거리·도보의 기준(직선거리·도보 시속 4km)만 남기고,
-                   * 지도 출처 전체 이름은 지도 하단 Leaflet 표기·출처 배지 근거 상자가 그대로 말한다.
-                   */}
-                  <p id="map-note-detail" className="mt-0.5 text-[12px] leading-snug text-ink-mute" data-testid="map-note-detail" role="note">
-                    {trText(
-                      '거리·도보는 직선거리 4km/h 어림값 · 실제와 다를 수 있어요',
-                      'Distances and walk times are straight-line estimates at 4 km/h and may differ',
-                    )}
-                  </p>
                 </div>
+                <p className="mt-0.5 text-[13px] leading-snug text-ink-soft" data-testid="map-transit-limit">
+                  {trText(
+                    '구간을 누르면 지도 앱 길찾기 · 대중교통·운전 시간은 계산하지 않아요',
+                    'Tap a leg for directions in a map app · transit and driving times are not calculated',
+                  )}
+                </p>
               </div>
-            )}
+            </div>
             {(overlapped > 0 || missingCount > 0 || offMap.length > 0) && (
               <div className="mb-1.5 mt-1.5 flex flex-wrap items-center gap-1">
                 {overlapped > 0 && (
@@ -699,19 +741,11 @@ export function RouteMap({
             )}
             {/* v23.70 ③ — 길찾기 한계를 지도 카드에 짧게 명시한다(Claude): 외부 앱 버튼의 역할을
                 먼저 말하고, 대중교통·운전 시간은 계산하지 않는다는 사실을 바로 뒤에 둔다.
-                v23.72 ④ — 9.5px 는 작다는 지적(Claude)대로 **11px** 로 키우고, 한 줄 전체 폭을 쓴다.
                 v23.73 ① — 접힌 메타 밖에서 늘 보이는 자리(토글 바로 아래)로 올렸다. 무료 범위·문구 계약 유지. */}
             {/*
              * v23.73 ① 교차검증 반영 — 한계 줄과 '자세히' 내용은 헤더 아래 늘 보이는 자리다.
-             * 배지 근거가 열려 있어도 한계 줄은 그대로 보이고, '자세히'는 badgeDetail 과 독립적으로 열린다
-             * (헤더의 '자세히' 버튼이 늘 누를 수 있는데 눌러도 내용이 안 뜨는 상태를 만들지 않는다).
+             * v23.88 ② — 한계 줄은 map-note-footnotes 묶음 안으로 들어가 4km/h 각주·외부 지도 길찾기와 한데 놓인다.
              */}
-            <p className="mt-0.5 text-[13px] leading-snug text-ink-soft" data-testid="map-transit-limit">
-              {trText(
-                '구간을 누르면 지도 앱 길찾기 · 대중교통·운전 시간은 계산하지 않아요',
-                'Tap a leg for directions in a map app · transit and driving times are not calculated',
-              )}
-            </p>
             {missingCount > 0 && (
               <p className="mt-1 text-[12px] leading-snug text-ink-mute">
                 {trText('· 장소를 눌러 지도 위치를 지정하면 지도·거리에 함께 나와요', '· Tap a place and set its map pin to include it here')}

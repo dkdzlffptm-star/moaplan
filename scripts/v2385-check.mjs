@@ -221,7 +221,7 @@ try {
         body: Boolean(body),
         text: (body?.innerText ?? '').replace(/\s+/g, ' ').trim(),
         restore: Boolean(body?.querySelector('[data-testid="me-restore-file"]')),
-        version: /0\.8\.87 \(v23\.87\)/.test(body?.innerText ?? ''),
+        version: /0\.8\.88 \(v23\.88\)/.test(body?.innerText ?? ''),
       };
     });
     record('②-c 고급 펼침 — 저장소·앱 버전만(복원 버튼 0) · 버전 표기 0.8.85 (v23.85)', adv.body && !adv.restore && /데이터 저장 방식|저장소/.test(adv.text) && adv.version, adv.text.slice(0, 90));
@@ -276,7 +276,7 @@ try {
           demoNote: one('guest-sheet-demo-note'),
           backup: one('guest-sheet-backup'),
           path: one('guest-sheet-backup-path'),
-          count: (dlg.innerText.match(/③ 복원까지 해야 이 계정에 남아요/g) ?? []).length,
+          count: (dlg.innerText.match(/2\/2 로그인 → 복원까지 해야 이 계정에 남아요/g) ?? []).length,
           scrollW: document.documentElement.scrollWidth,
         };
       });
@@ -441,8 +441,8 @@ try {
       `한계 fs=${map.limit?.fs} h=${map.limit?.h} "${(map.limit?.text ?? '').slice(0, 30)}" · 상세 fs=${detail?.fs} "${(detail?.text ?? '').slice(0, 30)}"`,
     );
     record(
-      '⑤-b 지도 안내 펼침(출처 근거 포함) 높이 압축 — map-note ≤ 210px(데모 · 라이브 199→≤182) · 12px 근거 · 구간 줄 바로 아래(간격 ≤ 10) · 첫 구간 칩이 하단 탭 위에 온전히 보임 · 넘침 0',
-      Boolean(mapOpen) && (mapOpen?.noteH ?? 999) <= 210 && (mapOpen?.noteH ?? 0) >= 140 && mapOpen?.badgeFs === 12 && mapOpen?.badgeH !== null && (mapOpen?.segGap ?? 999) <= 10 && (mapOpen?.segGap ?? -1) >= 0 && (mapOpen?.segBottom ?? 9999) <= (mapOpen?.navTop ?? 0) && mapOpen?.scrollW <= 390,
+      '⑤-b 지도 안내 펼침(출처 근거 포함) 높이 압축 — map-note ≤ 235px(출처 근거 펼침 포함 · v23.88 각주 상시) · 12px 근거 · 구간 줄 바로 아래(간격 ≤ 10) · 첫 구간 칩이 하단 탭 위에 온전히 보임 · 넘침 0',
+      Boolean(mapOpen) && (mapOpen?.noteH ?? 999) <= 235 && (mapOpen?.noteH ?? 0) >= 140 && mapOpen?.badgeFs === 12 && mapOpen?.badgeH !== null && (mapOpen?.segGap ?? 999) <= 10 && (mapOpen?.segGap ?? -1) >= 0 && (mapOpen?.segBottom ?? 9999) <= (mapOpen?.navTop ?? 0) && mapOpen?.scrollW <= 390,
       mapOpen ? `map-note h=${mapOpen.noteH}px · badge-detail fs=${mapOpen.badgeFs} h=${mapOpen.badgeH} · 구간 줄 간격 ${mapOpen.segGap}px @${mapOpen.segTop}~${mapOpen.segBottom} ≤ 탭 ${mapOpen.navTop} · scrollW=${mapOpen.scrollW}` : '측정 없음',
     );
   }

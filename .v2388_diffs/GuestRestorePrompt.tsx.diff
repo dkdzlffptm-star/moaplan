@@ -1,0 +1,27 @@
+diff --git a/src/components/GuestRestorePrompt.tsx b/src/components/GuestRestorePrompt.tsx
+index 887700f..5122ef3 100644
+--- a/src/components/GuestRestorePrompt.tsx
++++ b/src/components/GuestRestorePrompt.tsx
+@@ -68,19 +68,16 @@ export function GuestRestorePrompt({
+           )}
+         </p>
+ 
++        {/* v23.88 ③ — 3단계 칩을 2단계 흐름 '1/2 백업 저장 → 2/2 로그인·복원'으로 정리(3자 공통: '1/2 → 2/2'). */}
+         <p
+           className="mt-2 flex flex-wrap items-center gap-1 text-[12px] font-bold leading-5 text-brand-700"
+           data-testid="guest-restore-steps"
+         >
+           <span className="inline-flex items-center gap-1 rounded-full bg-[#E8F7EF] px-2 py-[1px] text-[#0B6B4F] ring-1 ring-[#BFE3D2]">
+-            <CheckCircle2 size={12} /> {tr('1 백업 저장 완료', '1 Backup saved')}
++            <CheckCircle2 size={12} /> {tr('1/2 백업 저장 완료', '1/2 Backup saved')}
+           </span>
+           <span aria-hidden="true" className="text-ink-faint">→</span>
+-          <span className="inline-flex items-center gap-1 rounded-full bg-[#E8F7EF] px-2 py-[1px] text-[#0B6B4F] ring-1 ring-[#BFE3D2]">
+-            <CheckCircle2 size={12} /> {tr('2 로그인 완료', '2 Signed in')}
+-          </span>
+-          <span aria-hidden="true" className="text-ink-faint">→</span>
+-          <span className="rounded-full bg-brand px-2 py-[1px] text-white">{tr('3 복원 남음', '3 Restore pending')}</span>
++          <span className="rounded-full bg-brand px-2 py-[1px] text-white">{tr('2/2 로그인 완료 · 복원 남음', '2/2 Signed in · restore pending')}</span>
+         </p>
+ 
+         <p

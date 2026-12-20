@@ -1,0 +1,20 @@
+diff --git a/src/components/plan/TimelineTab.tsx b/src/components/plan/TimelineTab.tsx
+index bef0ccb..5c719c0 100644
+--- a/src/components/plan/TimelineTab.tsx
++++ b/src/components/plan/TimelineTab.tsx
+@@ -857,6 +857,15 @@ export function TimelineTab({
+           </span>
+           <p className="text-[14px] font-bold text-ink">{t('timeline.emptyTitle')}</p>
+           <p className="mt-1 text-[12px] leading-relaxed text-ink-mute">{t('timeline.emptyBody')}</p>
++          {/* v23.88 ④ — 빈 일정에서도 '무엇을 어떻게 치는지' 예시를 이 여행지의 실제 장소로 보여 준다(외부 호출 0). */}
++          {landmarkSuggestions.length > 0 && (
++            <p className="mt-1 text-[12px] leading-relaxed text-ink-mute" data-testid="empty-search-example">
++              {tr(
++                `직접 검색할 땐 '${landmarkSuggestions[0].title}'처럼 이름만 쳐도 돼요`,
++                `Or just type a name like '${landmarkSuggestions[0].titleEn}'`,
++              )}
++            </p>
++          )}
+           {/*
+            * v23.78 ① — 빈 일정 화면 정보 밀도 정리(3자 공통): 흐름 안내를 흰 테두리 알약 3개에서
+            * 색·테두리 없는 한 줄 캡션으로 낮춰 첫 CTA('+ 첫 장소 추가')로 시선을 모은다. testid·문구·첫 버튼 위 계약은 그대로.

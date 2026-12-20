@@ -264,7 +264,7 @@ try {
     record(
       `②-2 ${w}px — 게스트 시트 자세히 보기 펼침: 3단 설명·①→②→③ 사실 유지 · h ≤ 743 · 넘침 0`,
       Boolean(opened) && opened.moreOpen === true && /어디에 저장되나요/.test(opened.bodyText) && /이럴 때 사라져요/.test(opened.bodyText) && /지금 해 두면 안전해요/.test(opened.bodyText) &&
-        /① 백업 파일을 한 번 받아 두고, ② 로그인 뒤 ③ 마이 › '백업 파일에서 복원'으로/.test(opened.bodyText) && (opened.h ?? 9999) <= 743 && opened.scrollW <= w && (w === 390 ? (opened.scrollH ?? 9999) <= (opened.clientH ?? 0) + 1 : true),
+        /1\/2 백업 파일을 한 번 받아 두고, 2\/2 로그인 뒤 마이 › '백업 파일에서 복원'으로/.test(opened.bodyText) && (opened.h ?? 9999) <= 743 && opened.scrollW <= w && (w === 390 ? (opened.scrollH ?? 9999) <= (opened.clientH ?? 0) + 1 : true),
       opened ? `h=${opened.h} scroll=${opened.scrollH}/${opened.clientH} · bodyLen=${opened.bodyText.length} · scrollW=${opened.scrollW}` : '시트 없음',
     );
     await p.locator('[data-testid="guest-sheet-more"] summary').click().catch(() => undefined);

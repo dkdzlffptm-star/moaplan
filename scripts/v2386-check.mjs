@@ -185,7 +185,7 @@ try {
       next: box('[data-testid="guest-sheet-next-step"]'),
       backup: box('[data-testid="guest-sheet-backup"]'),
       safeCard: box('[data-testid="guest-sheet-safe-card"]'),
-      restoreNoteCount: (dlg.innerText.match(/③ 복원까지 해야 이 계정에 남아요/g) ?? []).length,
+      restoreNoteCount: (dlg.innerText.match(/2\/2 로그인 → 복원까지 해야 이 계정에 남아요/g) ?? []).length,
       scrollW: document.documentElement.scrollWidth,
     };
   });
@@ -200,7 +200,7 @@ try {
       /자세히 보기/.test(closed.bodyText) &&
       !/어디에 저장되나요/.test(closed.bodyText) && !/이럴 때 사라져요/.test(closed.bodyText) &&
       closed.restoreNoteCount === 1 &&
-      /① 백업 저장 → 다운로드/.test(closed.path?.text ?? '') && /② 로그인 → ③ 마이 › '백업 파일에서 복원'/.test(closed.path?.text ?? '') &&
+      /1\/2 백업 저장 → 다운로드/.test(closed.path?.text ?? '') && /2\/2 로그인 → 마이 › '백업 파일에서 복원'/.test(closed.path?.text ?? '') &&
       Boolean(closed.next) && Boolean(closed.backup) &&
       (closed.scrollH ?? 9999) <= (closed.clientH ?? 0) + 1 && (closed.h ?? 9999) <= 743 && closed.scrollW <= w;
     record(
@@ -216,7 +216,7 @@ try {
     const okOpen =
       Boolean(opened) && opened.moreOpen === true &&
       /어디에 저장되나요/.test(opened.bodyText) && /이럴 때 사라져요/.test(opened.bodyText) && /지금 해 두면 안전해요/.test(opened.bodyText) &&
-      /임시 게스트 계정에 저장돼요/.test(opened.bodyText) && /브라우저 기록·사이트 데이터/.test(opened.bodyText) && /① 백업 파일을 한 번 받아 두고, ② 로그인 뒤 ③ 마이 › '백업 파일에서 복원'으로/.test(opened.bodyText) &&
+      /임시 게스트 계정에 저장돼요/.test(opened.bodyText) && /브라우저 기록·사이트 데이터/.test(opened.bodyText) && /1\/2 백업 파일을 한 번 받아 두고, 2\/2 로그인 뒤 마이 › '백업 파일에서 복원'으로/.test(opened.bodyText) &&
       opened.whereFs === 12 &&
       (opened.h ?? 9999) <= 743 && opened.scrollW <= w &&
       (w === 390 ? (opened.scrollH ?? 9999) <= (opened.clientH ?? 0) + 1 : true);
@@ -356,8 +356,8 @@ try {
     `출처 "${(srcDetail?.text ?? '').slice(0, 46)}…" (${srcDetail?.text?.length}자) · 이동 "${(etaDetail?.text ?? '').slice(0, 34)}" · 장소 ${placeDetail?.text?.length}자 · 대중교통 ${transitDetail?.text?.length}자`,
   );
   record(
-    '④-b 지도 안내 펼침 높이 — map-note ≤ 210 · 구간 줄 바로 아래(간격 ≤ 10) · 첫 구간 칩이 하단 탭 위 · 넘침 0',
-    Boolean(mapOpen) && (mapOpen?.noteH ?? 999) <= 210 && (mapOpen?.noteH ?? 0) >= 140 && (mapOpen?.segGap ?? 999) <= 10 && (mapOpen?.segGap ?? -1) >= 0 && (mapOpen?.segBottom ?? 9999) <= (mapOpen?.navTop ?? 0) && mapOpen?.scrollW <= 390,
+    '④-b 지도 안내 펼침 높이 — map-note ≤ 235 · 구간 줄 바로 아래(간격 ≤ 10) · 첫 구간 칩이 하단 탭 위 · 넘침 0',
+    Boolean(mapOpen) && (mapOpen?.noteH ?? 999) <= 235 && (mapOpen?.noteH ?? 0) >= 140 && (mapOpen?.segGap ?? 999) <= 10 && (mapOpen?.segGap ?? -1) >= 0 && (mapOpen?.segBottom ?? 9999) <= (mapOpen?.navTop ?? 0) && mapOpen?.scrollW <= 390,
     mapOpen ? `map-note h=${mapOpen.noteH}px · segGap=${mapOpen.segGap} · segBottom=${mapOpen.segBottom} ≤ navTop=${mapOpen.navTop} · scrollW=${mapOpen.scrollW}` : '측정 없음',
   );
   if (!inUse) await shot(p, '04-map-badges');

@@ -1,6 +1,6 @@
 /**
- * v23.87 단위 검증 — v23.86 3자 외부 평가의 '설명서형 과밀' 후속·다음 행동 유도 제안을 무료 범위에서 보완
- *   ① 버전·서비스워커 일치(package.json · version.ts · sw.js = 0.8.87 / v23.87)
+ * v23.88 단위 검증 — v23.86 3자 외부 평가의 '설명서형 과밀' 후속·다음 행동 유도 제안을 무료 범위에서 보완
+ *   ① 버전·서비스워커 일치(package.json · version.ts · sw.js = 0.8.88 / v23.88)
  *   ② 페이월 '자세한 이용 안내' 불릿 7줄 → '가격·자동 갱신 없음 / 환불·플랫폼 / 데이터·복원' 3묶음 압축
  *      (약관 사실·문구 유지: 3,900원·VAT 포함·Google Play·청약철회 7일·아이폰·패스 복원·오프라인 팩)
  *   ③ 게스트 시트 첫 화면 액션 단일화 — 1단계(백업 저장 확인) 전에는 로그인 영역을 접힌 details(login-fold)로
@@ -8,7 +8,7 @@
  *      확인 뒤에는 로그인 영역이 열리고 Google 이 주 버튼(자동 이관 약속 없음)
  *   ④ 빈 일정 추천 랜드마크 1탭 뒤 다음 행동 유도 — '지도에 1번 핀이 찍혔어요' + [지도 보기]·[다음 장소 추가]·[닫기]
  *   ⑤ 지도 안내 펼침 각주 톤·밀도 통일 — 기본 줄·4km/h 어림값 줄을 같은 12px ink-mute 묶음으로(13px 상자 제거)
- *   ⑥ 무료 원칙·보류 항목 불변 · v23.87 검사 3종 등록
+ *   ⑥ 무료 원칙·보류 항목 불변 · v23.88 검사 3종 등록
  *
  *   npm run verify:v2387:unit
  */
@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.87', BUILD_TAG);
-  ok(pkg.version === '0.8.87', pkg.version);
+  ok(BUILD_TAG === 'v23.88', BUILD_TAG);
+  ok(pkg.version === '0.8.88', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -80,13 +80,13 @@ check('③ 게스트 시트 첫 화면 단일 액션 — 백업 확인 전 로�
   const g = code('src/components/GuestSaveSheet.tsx');
   ok(/data-testid="guest-sheet-backup-status"/.test(g), '백업 상태 표시(guest-sheet-backup-status)가 없다');
   ok(/data-state=\{backupConfirmed \? 'done' : lastBackupAt \? 'unconfirmed' : 'none'\}/.test(g), '백업 상태 data-state 가 없다');
-  ok(/백업 저장 확인됨 — 이제 2단계 로그인 차례예요/.test(g), '완료 상태 문구가 없다');
+  ok(/백업 저장 확인됨 — 이제 2\/2 로그인·복원 차례예요/.test(g), '완료 상태 문구가 없다');
   ok(/백업 상태 · 아직 저장 전/.test(g), '저장 전 상태 문구가 없다');
   ok(/data-testid="guest-sheet-login-fold"/.test(g) && /<details\s+className="group !mt-2 rounded-xl/.test(g), '로그인 접기(details)가 없다');
   const foldAt = g.indexOf('data-testid="guest-sheet-login-fold"');
   const foldBlock = g.slice(foldAt, foldAt + 3000);
   ok(/data-testid="guest-sheet-login-fold-summary"/.test(foldBlock), '접기 요약 줄이 없다');
-  ok(/로그인 — 백업 파일을 저장한 뒤에 눌러요/.test(foldBlock) && /로그인 — 위에서 '저장했어요'를 누르면 2단계로 넘어가요/.test(foldBlock), '접기 요약 문구가 상태를 말하지 않는다');
+  ok(/로그인 — 백업 파일을 저장한 뒤에 눌러요/.test(foldBlock) && /로그인 — 위에서 '저장했어요'를 누르면 2\/2로 넘어가요/.test(foldBlock), '접기 요약 문구가 상태를 말하지 않는다');
   ok(!/truncate/.test(foldBlock.split('<span className="min-w-0 break-keep leading-snug">')[0]?.slice(-200) ?? '') && /break-keep leading-snug/.test(foldBlock), '접기 요약이 truncate 로 잘릴 수 있다(교차검증 [하])');
   ok((g.match(/role="status"/g) ?? []).length >= 2, '백업 상태 표시에 role=status 가 없다(교차검증 제안)');
   ok(/data-testid="guest-sheet-login-note"/.test(foldBlock) && /로그인해도 이 일정은 계정으로 넘어가지 않아요/.test(foldBlock), '로그인 고지가 접기 안에 없다');
@@ -143,7 +143,7 @@ check('⑤ 지도 안내 펼침 각주 톤·밀도 통일 — 기본 줄·4km/h 
 });
 
 /* ⑥ */
-check('⑥ 무료 원칙·보류 항목 불변 · v23.87 검사 3종 등록', () => {
+check('⑥ 무료 원칙·보류 항목 불변 · v23.88 검사 3종 등록', () => {
   const all = [
     code('src/components/ProModal.tsx'),
     code('src/components/GuestSaveSheet.tsx'),
@@ -163,5 +163,5 @@ check('⑥ 무료 원칙·보류 항목 불변 · v23.87 검사 3종 등록', ()
 });
 
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.87 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.88 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

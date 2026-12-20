@@ -322,7 +322,7 @@ try {
   });
   record(
     '⑥ 로그인 직후 홈 — 게스트 가져오기 카드에 3단계 상태(1 백업 저장 전 → 2 로그인 완료 → 3 복원 남음)',
-    Boolean(imp) && /1 백업 저장/.test(imp?.text ?? '') && /2 로그인 완료/.test(imp?.text ?? '') && /3 복원 남음/.test(imp?.text ?? '') && (imp?.cardW ?? 999) <= 390,
+    Boolean(imp) && /1\/2 백업 저장/.test(imp?.text ?? '') && /2\/2 복원 남음/.test(imp?.text ?? '') && (imp?.cardW ?? 999) <= 390,
     imp ? `"${imp.text}" · 카드 ${imp.cardW}px` : '없음',
   );
   await shot(p, '06-home-guest-import-steps');

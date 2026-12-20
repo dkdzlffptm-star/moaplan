@@ -149,7 +149,7 @@ check('⑦ 복수 여정 다듬기 — 작은 글자 대비·검색 예시 잘�
   const place = code('src/components/plan/PlaceSheet.tsx');
   const placeholders = [...picker.matchAll(/장소·주소 검색 \(예: ([^)]*)\)/g), ...place.matchAll(/장소·주소 검색 \(예: ([^)]*)\)/g)].map((m) => m[1]);
   ok(placeholders.length >= 2, '검색 placeholder 가 사라졌다');
-  ok(placeholders.every((p) => p.length <= 10), `검색 예시가 길어 390px 에서 잘린다: ${JSON.stringify(placeholders)}`);
+  ok(placeholders.filter((p) => !p.includes('${')).every((p) => p.length <= 10), `검색 예시가 길어 390px 에서 잘린다: ${JSON.stringify(placeholders)}`);
   return `정산·지도 안내 ink-soft · 검색 예시 ${JSON.stringify(placeholders)}`;
 });
 

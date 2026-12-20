@@ -43,8 +43,8 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.87', BUILD_TAG);
-  ok(pkg.version === '0.8.87', pkg.version);
+  ok(BUILD_TAG === 'v23.88', BUILD_TAG);
+  ok(pkg.version === '0.8.88', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -52,7 +52,8 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
 check("② RouteMap — 메타 아코디언 토글 '지도 안내 · 출처(OSM)' ↔ '안내 접기' · aria-expanded/controls", () => {
   const rm = code('src/components/plan/RouteMap.tsx');
   const block = rm.slice(rm.indexOf('data-testid="map-meta-head"'), rm.indexOf('data-testid="map-badge-detail"'));
-  ok(/지도 안내 · 출처\(/.test(block), "토글 라벨이 '지도 안내 · 출처(OSM)'가 아니다");
+  ok(/trText\('지도 안내', 'Map guide'\)/.test(block), "토글 라벨이 '지도 안내'가 아니다");
+  ok(/data-testid="map-source-badge"/.test(block) && /\{trText\('지도', 'Map'\)\} · \{mapSourceLabel\}/.test(block), '출처 배지(map-source-badge)가 상시 표시되지 않는다(v23.88 ②)');
   ok(/안내 접기/.test(block), '펼친 뒤 접기 라벨이 없다');
   ok(/aria-expanded=\{metaOpen\}/.test(block) && /aria-controls="map-meta-body"/.test(block), 'aria-expanded/controls 계약이 없다');
   /* v23.73 ① — 배지 4개는 모두 펼침 본문 안, 한 줄에 나란히. */

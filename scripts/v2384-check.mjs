@@ -209,7 +209,7 @@ try {
         body: Boolean(body),
         text: (body?.innerText ?? '').replace(/\s+/g, ' ').trim(),
         restore: Boolean(body?.querySelector('[data-testid="me-restore-file"]')),
-        version: /0\.8\.87 \(v23\.87\)/.test(body?.innerText ?? ''),
+        version: /0\.8\.88 \(v23\.88\)/.test(body?.innerText ?? ''),
       };
     });
     record('②-c 고급 펼침 — 저장소·앱 버전만(복원 버튼 0) · 버전 표기 0.8.84 (v23.84)', adv.body && !adv.restore && /데이터 저장 방식|저장소/.test(adv.text) && adv.version, adv.text.slice(0, 90));
@@ -264,7 +264,7 @@ try {
           demoNote: one('guest-sheet-demo-note'),
           backup: one('guest-sheet-backup'),
           path: one('guest-sheet-backup-path'),
-          count: (dlg.innerText.match(/③ 복원까지 해야 이 계정에 남아요/g) ?? []).length,
+          count: (dlg.innerText.match(/2\/2 로그인 → 복원까지 해야 이 계정에 남아요/g) ?? []).length,
           scrollW: document.documentElement.scrollWidth,
         };
       });

@@ -1,0 +1,213 @@
+diff --git a/src/components/GuestSaveSheet.tsx b/src/components/GuestSaveSheet.tsx
+index 60aa027..e9ce192 100644
+--- a/src/components/GuestSaveSheet.tsx
++++ b/src/components/GuestSaveSheet.tsx
+@@ -174,7 +174,7 @@ export function GuestSaveSheet({
+         ? tr('지금 할 일 — 백업 파일을 먼저 저장해 두세요', 'Now: save a backup file first')
+         : !backupConfirmed
+           ? tr("파일을 확인하고 '저장했어요'를 눌러 주세요", "Now: tap 'I saved it' once you've checked the file")
+-          : tr("Google로 로그인 → ③ 마이 › '백업 파일에서 복원'", "Sign in with Google → ③ My › 'Restore from backup'")
++          : tr("Google로 로그인 → 마이 › '백업 파일에서 복원'", "Sign in with Google → My › 'Restore from backup'")
+ 
+   /** 마이 화면으로 보낸다 — v23.84 ① 부터 백업·복원 카드가 마이 맨 위에 있어 고급을 펼칠 필요가 없다(기존 호환 신호는 남겨 둔다). */
+   const goBackup = () => {
+@@ -263,8 +263,8 @@ export function GuestSaveSheet({
+                   <p className="text-[12.5px] font-extrabold text-[#0B6B4F]">{tr('지금 해 두면 안전해요', 'Safe to do now')}</p>
+                   <p className="mt-0.5 text-[12px] leading-snug text-[#0B6B4F]/90">
+                     {tr(
+-                      "① 백업 파일을 한 번 받아 두고, ② 로그인 뒤 ③ 마이 › '백업 파일에서 복원'으로 불러오면 다른 기기에서도 이어져요.",
+-                      "① Save a backup file once, ② sign in, then ③ restore from My › 'Restore from backup' to keep it on other devices.",
++                      "1/2 백업 파일을 한 번 받아 두고, 2/2 로그인 뒤 마이 › '백업 파일에서 복원'으로 불러오면 다른 기기에서도 이어져요.",
++                      "1/2 Save a backup file once, 2/2 sign in, then restore from My › 'Restore from backup' to keep it on other devices.",
+                     )}
+                   </p>
+                 </div>
+@@ -280,13 +280,17 @@ export function GuestSaveSheet({
+            * v23.71 ④ — 3단계를 칩 3개 대신 **진행 막대 하나 + 한 줄 상태**로 단순화한다(Claude:
+            * "3단계 문구가 복잡 — 진행 막대 하나로"). 첫 칸만 백업 상태에 따라 색이 바뀐다(전=연회색 · 확인 전=노랑 · 완료=초록).
+            */}
++            {/*
++             * v23.88 ③ — 3단계(1 백업 저장 → 2 로그인 → 3 복원)를 **2단계 흐름** '1/2 백업 저장 → 2/2 로그인·복원'으로
++             * 정리한다(GPT-6 Luna·Claude Haiku 5.5 공통: '1/2 → 2/2처럼 단계를 숫자로, 복원까지 흐름을 더 짧게').
++             * 진행 막대도 2칸으로 줄이고, 첫 칸은 백업 상태에 따라 색이 바뀐다(전=연회색 · 확인 전=노랑 · 완료=초록).
++             */}
+           <div data-testid="guest-sheet-steps-wrap">
+             <span className="flex items-center gap-1" aria-hidden="true" data-testid="guest-sheet-steps-bar">
+               <span className={`h-1.5 flex-1 rounded-full ${lastBackupAt ? (backupConfirmed ? 'bg-[#2E9E6B]' : 'bg-[#E2B14A]') : 'bg-[#DDE8E1]'}`} />
+               <span className={`h-1.5 flex-1 rounded-full ${backupConfirmed ? 'bg-brand/70' : 'bg-[#DDE8E1]'}`} />
+-              <span className="h-1.5 flex-1 rounded-full bg-[#DDE8E1]" />
+             </span>
+-            {/* v23.76 ① — 단계마다 칩을 입혀 지금 단계를 색으로 대비시킨다(백업 전/확인 전 = 노랑, 완료 = 초록, 로그인 차례 = 브랜드 채움). */}
++            {/* v23.76 ① — 단계마다 칩을 입혀 지금 단계를 색으로 대비시킨다(백업 전/확인 전 = 노랑, 완료 = 초록, 2/2 차례 = 브랜드 채움). */}
+             <p className="mt-1 flex flex-wrap items-center gap-1 text-[12px] font-bold leading-4 text-[#0B6B4F]" data-testid="guest-sheet-steps">
+               <span
+                 className={`rounded-full px-1.5 py-[1px] ${
+@@ -299,9 +303,9 @@ export function GuestSaveSheet({
+               >
+                 {lastBackupAt
+                   ? backupConfirmed
+-                    ? tr('1 백업 저장 완료', '1 Backup saved')
+-                    : tr('1 백업 저장 확인 전', '1 Backup unconfirmed')
+-                  : tr('1 백업 저장 전', '1 Save backup')}
++                    ? tr('1/2 백업 저장 완료', '1/2 Backup saved')
++                    : tr('1/2 백업 저장 확인 전', '1/2 Backup unconfirmed')
++                  : tr('1/2 백업 저장 전', '1/2 Save backup')}
+               </span>
+               <span aria-hidden="true" className="text-ink-faint">→</span>
+               <span
+@@ -309,11 +313,7 @@ export function GuestSaveSheet({
+                 data-step="2"
+                 data-active={backupConfirmed ? 'true' : 'false'}
+               >
+-                {tr('2 로그인 전', '2 Sign-in pending')}
+-              </span>
+-              <span aria-hidden="true" className="text-ink-faint">→</span>
+-              <span className="rounded-full px-1.5 py-[1px] text-ink-mute" data-step="3" data-active="false">
+-                {tr('3 복원 남음', '3 Restore pending')}
++                {tr('2/2 로그인 → 복원', '2/2 Sign in → restore')}
+               </span>
+             </p>
+           </div>
+@@ -322,7 +322,7 @@ export function GuestSaveSheet({
+            * (자동 이관은 여전히 보류 — 직접 누르는 길만 안내). v23.73 ③ — 로그인 버튼 위 한 줄이 같은 사실을 말하므로 짧게.
+            */}
+           <p className="mt-0.5 text-[13px] leading-snug text-[#0B6B4F]/85" data-testid="guest-sheet-steps-note">
+-            {tr('③ 복원까지 해야 이 계정에 남아요.', 'Only after ③ restore does it live in this account.')}
++            {tr('2/2 로그인 → 복원까지 해야 이 계정에 남아요.', 'Only after 2/2 sign-in → restore does it live in this account.')}
+           </p>
+           {/*
+            * v23.71 ④ — 백업 파일이 **어디에 어떤 이름으로** 저장되고, 로그인 후 **어디서** 불러오는지
+@@ -332,10 +332,10 @@ export function GuestSaveSheet({
+            */}
+           <p className="mt-0.5 rounded-lg bg-[#FBFDFC] px-2 py-0.5 text-[12px] leading-[15px] text-[#0B6B4F]/90 ring-1 ring-[#D7EBE0]" data-testid="guest-sheet-backup-path">
+             <span className="block">
+-              {tr('① 백업 저장 → 다운로드 › moaplan-backup-날짜.json', '① Save backup → Downloads › moaplan-backup-date.json')}
++              {tr('1/2 백업 저장 → 다운로드 › moaplan-backup-날짜.json', '1/2 Save backup → Downloads › moaplan-backup-date.json')}
+             </span>
+             <span className="block">
+-              {tr("② 로그인 → ③ 마이 › '백업 파일에서 복원'", "② Sign in → ③ My › 'Restore from backup file'")}
++              {tr("2/2 로그인 → 마이 › '백업 파일에서 복원'", "2/2 Sign in → My › 'Restore from backup file'")}
+             </span>
+           </p>
+           <p className="mt-0.5 text-[12px] font-semibold leading-snug text-[#0B6B4F]" data-testid="guest-sheet-last-backup">
+@@ -419,10 +419,10 @@ export function GuestSaveSheet({
+             data-step={nextStep}
+           >
+             <span
+-              className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-brand text-[12px] font-black leading-none text-white"
++              className="flex h-4 min-w-[22px] shrink-0 items-center justify-center rounded-full bg-brand px-1 text-[12px] font-black leading-none text-white"
+               aria-hidden="true"
+             >
+-              {nextStep}
++              {nextStep}/2
+             </span>
+             {nextStepText}
+           </p>
+@@ -450,20 +450,17 @@ export function GuestSaveSheet({
+                 data-emphasis={backupConfirmed ? 'secondary' : 'primary'}
+               >
+                 <span
+-                  className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[12px] font-black leading-none ${
++                  className={`flex h-4 min-w-[22px] shrink-0 items-center justify-center rounded-full px-1 text-[12px] font-black leading-none ${
+                     backupConfirmed ? 'bg-brand-50 text-brand ring-1 ring-brand-200' : 'bg-white/25 text-white'
+                   }`}
+                   aria-hidden="true"
+                 >
+-                  1
++                  1/2
+                 </span>
+                 <CloudDownload size={15} /> {backupBusy ? tr('백업 만드는 중…', 'Preparing backup…') : backupConfirmed ? tr('백업 파일 다시 저장', 'Save the backup again') : tr('백업 파일로 저장하러 가기', 'Go save a backup file')}
+               </button>
+-              {/*
+-               * v23.87 ② — 백업 완료 여부를 쉬운 상태 표시로 버튼 바로 아래에 이어 붙인다(3자 제안).
+-               * 저장 전(회색 점) → 확인 전(노랑 점) → 저장 확인됨(초록 체크)으로 한눈에 읽히고,
+-               * 확인되면 이 줄이 '이제 2단계 로그인'으로 다음 행동을 알려 준다.
+-               */}
++                {/* v23.87 ② — 백업 완료 여부를 쉬운 상태 표시로 버튼 바로 아래에 이어 붙인다(3자 제안).
++                    v23.88 ③ — '이제 2/2 로그인·복원 차례'로 2단계 흐름에 맞춘다. */}
+               <p
+                 className={`flex items-center justify-center gap-1 px-0.5 text-[12px] font-bold leading-5 ${
+                   backupConfirmed ? 'text-[#0B6B4F]' : lastBackupAt ? 'text-[#8A5A08]' : 'text-ink-mute'
+@@ -478,9 +475,9 @@ export function GuestSaveSheet({
+                   <span className={`inline-block h-1.5 w-1.5 shrink-0 rounded-full ${lastBackupAt ? 'bg-[#E2B14A]' : 'bg-[#C9D1DA]'}`} aria-hidden="true" />
+                 )}
+                 {backupConfirmed
+-                  ? tr('백업 저장 확인됨 — 이제 2단계 로그인 차례예요', 'Backup confirmed — now step 2: sign in')
++                  ? tr('백업 저장 확인됨 — 이제 2/2 로그인·복원 차례예요', 'Backup confirmed — now step 2/2: sign in & restore')
+                   : lastBackupAt
+-                    ? tr("백업 파일 확인 전 — '저장했어요'를 누르면 1단계 완료", "Backup unconfirmed — tap 'I saved it' to finish step 1")
++                    ? tr("백업 파일 확인 전 — '저장했어요'를 누르면 1/2 완료", "Backup unconfirmed — tap 'I saved it' to finish 1/2")
+                     : tr('백업 상태 · 아직 저장 전', 'Backup status · not saved yet')}
+               </p>
+               {/*
+@@ -525,10 +522,10 @@ export function GuestSaveSheet({
+                     data-emphasis="primary"
+                   >
+                     <span
+-                      className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-white/25 text-[12px] font-black leading-none text-white"
++                      className="flex h-4 min-w-[22px] shrink-0 items-center justify-center rounded-full bg-white/25 px-1 text-[12px] font-black leading-none text-white"
+                       aria-hidden="true"
+                     >
+-                      2
++                      2/2
+                     </span>
+                     <Smartphone size={16} /> {linking ? tr('연결 중…', 'Linking…') : tr('Google로 로그인', 'Sign in with Google')}
+                   </button>
+@@ -556,14 +553,14 @@ export function GuestSaveSheet({
+                   >
+                     <span className="inline-flex min-w-0 items-center gap-1.5">
+                       <span
+-                        className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#E9EDF2] text-[12px] font-black leading-none text-ink-mute"
++                        className="flex h-4 min-w-[22px] shrink-0 items-center justify-center rounded-full bg-[#E9EDF2] px-1 text-[12px] font-black leading-none text-ink-mute"
+                         aria-hidden="true"
+                       >
+-                        2
++                        2/2
+                       </span>
+                       <span className="min-w-0 break-keep leading-snug">
+                         {lastBackupAt
+-                          ? tr("로그인 — 위에서 '저장했어요'를 누르면 2단계로 넘어가요", "Sign in — tap 'I saved it' above to move to step 2")
++                          ? tr("로그인 — 위에서 '저장했어요'를 누르면 2/2로 넘어가요", "Sign in — tap 'I saved it' above to move to 2/2")
+                           : tr('로그인 — 백업 파일을 저장한 뒤에 눌러요', 'Sign in — after saving a backup file')}
+                       </span>
+                     </span>
+@@ -588,10 +585,10 @@ export function GuestSaveSheet({
+                       data-emphasis="outline"
+                     >
+                       <span
+-                        className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-brand-50 text-[12px] font-black leading-none text-brand ring-1 ring-brand-200"
++                        className="flex h-4 min-w-[22px] shrink-0 items-center justify-center rounded-full bg-brand-50 px-1 text-[12px] font-black leading-none text-brand ring-1 ring-brand-200"
+                         aria-hidden="true"
+                       >
+-                        2
++                        2/2
+                       </span>
+                       <Smartphone size={16} /> {linking ? tr('연결 중…', 'Linking…') : tr('Google로 로그인', 'Sign in with Google')}
+                     </button>
+@@ -626,6 +623,14 @@ export function GuestSaveSheet({
+                 data-testid="guest-sheet-backup"
+                 data-emphasis={backupConfirmed ? 'secondary' : 'primary'}
+               >
++                <span
++                  className={`flex h-4 min-w-[22px] shrink-0 items-center justify-center rounded-full px-1 text-[12px] font-black leading-none ${
++                    backupConfirmed ? 'bg-brand-50 text-brand ring-1 ring-brand-200' : 'bg-white/25 text-white'
++                  }`}
++                  aria-hidden="true"
++                >
++                  1/2
++                </span>
+                 <CloudDownload size={15} /> {backupBusy ? tr('백업 만드는 중…', 'Preparing backup…') : backupConfirmed ? tr('백업 파일 다시 저장', 'Save the backup again') : tr('백업 파일로 저장하러 가기', 'Go save a backup file')}
+               </button>
+               {/* v23.87 ② — 데모에서도 같은 백업 상태 표시를 둔다(저장 전/확인 전/완료). */}
+@@ -643,9 +648,9 @@ export function GuestSaveSheet({
+                   <span className={`inline-block h-1.5 w-1.5 shrink-0 rounded-full ${lastBackupAt ? 'bg-[#E2B14A]' : 'bg-[#C9D1DA]'}`} aria-hidden="true" />
+                 )}
+                 {backupConfirmed
+-                  ? tr('백업 저장 확인됨 — 이제 2단계 로그인 차례예요', 'Backup confirmed — now step 2: sign in')
++                  ? tr('백업 저장 확인됨 — 이제 2/2 로그인·복원 차례예요', 'Backup confirmed — now step 2/2: sign in & restore')
+                   : lastBackupAt
+-                    ? tr("백업 파일 확인 전 — '저장했어요'를 누르면 1단계 완료", "Backup unconfirmed — tap 'I saved it' to finish step 1")
++                    ? tr("백업 파일 확인 전 — '저장했어요'를 누르면 1/2 완료", "Backup unconfirmed — tap 'I saved it' to finish 1/2")
+                     : tr('백업 상태 · 아직 저장 전', 'Backup status · not saved yet')}
+               </p>
+             </>

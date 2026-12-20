@@ -40,8 +40,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.87', BUILD_TAG);
-  ok(pkg.version === '0.8.87', pkg.version);
+  ok(BUILD_TAG === 'v23.88', BUILD_TAG);
+  ok(pkg.version === '0.8.88', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -65,25 +65,25 @@ check('② 게스트 시트 단계 대비 — 단계 칩(활성=색) · 지금 �
   /* 버튼 순서: 1 백업(브랜드) → 로그인 안내 → 2 Google(흰 테두리) → 카카오 */
   const backupAt = g.indexOf('data-testid="guest-sheet-backup"');
   const foldStart = g.indexOf('data-testid="guest-sheet-login-fold"');
-  ok(foldStart > backupAt, "로그인 접기(fold)가 백업 버튼 뒤에 없다(v23.87 ②)");
+  ok(foldStart > backupAt, "로그인 접기(fold)가 백업 버튼 뒤에 없다(v23.88 ②)");
   const noteAt = g.indexOf('data-testid="guest-sheet-login-note"', foldStart);
   const googleAt = g.indexOf('data-testid="guest-sheet-link-google"', foldStart);
   ok(backupAt > 0 && noteAt > backupAt && googleAt > noteAt && googleAt - noteAt < 1400, '버튼 순서가 1 백업 → 2 로그인이 아니다');
   const backupBtn = g.slice(g.lastIndexOf('<button', backupAt), g.indexOf('</button>', backupAt));
-  ok(/backupConfirmed\s*\n?\s*\?\s*'flex w-full items-center justify-center gap-1\.5 rounded-xl bg-white[^']*'\s*\n?\s*:\s*'btn-primary disabled:opacity-70'/.test(backupBtn) && />\s*1\s*</.test(backupBtn), '백업 버튼이 1단계 브랜드 버튼(완료 시 보조) 이 아니다');
+  ok(/backupConfirmed\s*\n?\s*\?\s*'flex w-full items-center justify-center gap-1\.5 rounded-xl bg-white[^']*'\s*\n?\s*:\s*'btn-primary disabled:opacity-70'/.test(backupBtn) && />\s*1\/2\s*</.test(backupBtn), '백업 버튼이 1단계 브랜드 버튼(완료 시 보조) 이 아니다');
   const googleBtn = g.slice(g.lastIndexOf('<button', googleAt), g.indexOf('</button>', googleAt));
-  ok(/bg-white/.test(googleBtn) && /ring-1 ring-\[#E5E8EB\]/.test(googleBtn) && />\s*2\s*</.test(googleBtn), 'Google 버튼이 2단계 보조 버튼이 아니다');
+  ok(/bg-white/.test(googleBtn) && /ring-1 ring-\[#E5E8EB\]/.test(googleBtn) && />\s*2\/2\s*</.test(googleBtn), 'Google 버튼이 2단계 보조 버튼이 아니다');
   ok(!/guest-sheet-kakao/.test(g), '하단 카카오 상자가 남았다');
   ok(/로그인해도 이 일정은 계정으로 넘어가지 않아요/.test(g), '자동 이관 아님 안내가 없다');
   ok(!/자동으로 옮|자동 이관/.test(g), '자동 이관을 약속하고 있다(보류 항목)');
-  ok(/③ 복원까지 해야 이 계정에 남아요/.test(g) && /moaplan-backup/.test(g), '복원 안내·경로 줄이 사라졌다');
+  ok(/2\/2 로그인 → 복원까지 해야 이 계정에 남아요/.test(g) && /moaplan-backup/.test(g), '복원 안내·경로 줄이 사라졌다');
   return '단계 칩(1 노랑/완료 초록 → 2 브랜드) · next-step 한 줄(11.5px) · 버튼 1 백업(btn-primary) → 2 Google(흰 테두리) · 자동 이관 0';
 });
 
 /* ③ */
 check('③ 남은 11px → 11.5px 통일 — 지도 자세히 · 장소 누락 안내 · empty-flow · 홈 0 힌트', () => {
   const rm = code('src/components/plan/RouteMap.tsx');
-  ok(!/data-testid="map-note-more"/.test(rm) && /className="mt-0\.5 text-\[12px\] leading-snug text-ink-mute" data-testid="map-note-detail" role="note"/.test(rm), "v23.87 ④ '자세히' 별도 버튼은 없고 상세 안내가 12px 각주로 펼침 본문에 있다");
+  ok(!/data-testid="map-note-more"/.test(rm) && /className="mt-0\.5 text-\[12px\] leading-snug text-ink-mute" data-testid="map-note-detail" role="note"/.test(rm), "v23.88 ④ '자세히' 별도 버튼은 없고 상세 안내가 12px 각주로 펼침 본문에 있다");
   const missAt = rm.indexOf('장소를 눌러 지도 위치를 지정하면');
   ok(missAt > 0 && /text-\[12px\] leading-snug text-ink-mute/.test(rm.slice(missAt - 200, missAt)), '장소 누락 안내가 12px 가 아니다');
   const tl = code('src/components/plan/TimelineTab.tsx');

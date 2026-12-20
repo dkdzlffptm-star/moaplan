@@ -207,7 +207,7 @@ try {
       map.active === 'basic' && Boolean(map.block && map.notice && map.link) && (map.block?.h ?? 999) <= 44 && sameRow && (map.notice?.fs ?? 0) === 13 && (map.notice?.h ?? 999) <= 24 && /기본 지도로 보는 중/.test(map.notice?.text ?? '') && /구글맵이 지금 안 떠서예요/.test(map.notice?.title ?? '') &&
         (map.link?.h ?? 0) === 32 && map.link?.text === '구글맵 동선 보기' && /rgb\(49, 134, 255\)/.test(map.link?.bg ?? '') && /255, 255, 255/.test(map.link?.color ?? '') && /무료/.test(map.link?.aria ?? '') && /무료/.test(map.link?.title ?? '') &&
         Boolean(map.limit) && map.limit?.text === '구간을 누르면 지도 앱 길찾기 · 대중교통·운전 시간은 계산하지 않아요' && map.limit?.fs === 13 && map.limit?.color === 'rgb(78, 89, 104)' && (map.limit?.h ?? 99) <= 40 && (map.limit?.right ?? 999) <= w &&
-        Boolean(map.toggle) && map.more === null && map.toggle?.fs === 12 && map.toggle?.text === '지도 안내 · 출처(OSM)' && (map.toggle?.h ?? 99) <= 30 && (map.note?.h ?? 999) <= (w === 390 ? 132 : 152) && map.scrollW <= w,
+        Boolean(map.toggle) && map.more === null && map.toggle?.fs === 12 && map.toggle?.text === '지도 안내' && (map.toggle?.h ?? 99) <= 30 && (map.note?.h ?? 999) <= (w === 390 ? 175 : 205) && map.scrollW <= w,
       map.block ? `active=${map.active} · 카드 h=${map.block.h} · 고지 ${map.notice?.w}×${map.notice?.h} fs=${map.notice?.fs} right=${map.notice?.right} · 버튼 ${map.link?.w}×${map.link?.h} left=${map.link?.left} "${map.link?.text}" · 한계 fs=${map.limit?.fs} h=${map.limit?.h} · 토글/자세히 fs=${map.toggle?.fs}/${map.more?.fs} · map-note h=${map.note?.h} · scrollW=${map.scrollW}` : `폴백 없음(active=${map.active})`,
     );
     if (w === 390) await shot(p, '03-map-strip');

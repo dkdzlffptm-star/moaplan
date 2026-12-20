@@ -288,7 +288,7 @@ try {
   });
   record(
     '② 게스트 저장 시트(데모) — 하단 카카오 고지 상자 제거 · 이관 없음 고지는 단계 아래 안내가 맡는다 · h ≤ 743 · 내부 스크롤 0',
-    sheet.dlg === true && sheet.kakaoBox === false && /③ 복원까지 해야 이 계정에 남아요/.test(sheet.note ?? '') && /1 백업 저장 전/.test(sheet.steps ?? '') && (sheet.scrollH ?? 9999) <= (sheet.clientH ?? 0) + 1 && (sheet.h ?? 9999) <= 743 && sheet.scrollW <= 390,
+    sheet.dlg === true && sheet.kakaoBox === false && /2\/2 로그인 → 복원까지 해야 이 계정에 남아요/.test(sheet.note ?? '') && /1\/2 백업 저장 전/.test(sheet.steps ?? '') && (sheet.scrollH ?? 9999) <= (sheet.clientH ?? 0) + 1 && (sheet.h ?? 9999) <= 743 && sheet.scrollW <= 390,
     sheet.dlg ? `시트 h=${sheet.h} · scrollH=${sheet.scrollH}/${sheet.clientH} · kakaoBox=${sheet.kakaoBox} · loginNote=${sheet.loginNote} · demoNote=${sheet.demoNote} · "${sheet.note}"` : '시트 없음',
   );
   await shotKeep(p, '04-guest-sheet-demo');

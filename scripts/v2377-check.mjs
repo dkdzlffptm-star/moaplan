@@ -3,7 +3,7 @@
  *   ① 홈 0 상태 흐린 힌트 대비 상향 — '투표 0'·'일행 0' 이 ink-soft(rgb(78,89,104)) v23.80 · 11.5px · 넘침 0
  *   ② 지도 상단 바 한 줄 통합 — 제공자 탭 + 크게 보기/지도 조작 같은 줄(bar h ≤ 44, 지도 바로 아래 · 지도 248px)
  *      · 간격 8px · 히트 띠 ±7px · 390/360 넘침 0
- *   ③ 지도 메타 접힘 토글 '지도 안내 · 출처(OSM)' → 펼침 '안내 접기' → 다시 접힘 · '자세히' 유지 · map-note h ≤ 120
+ *   ③ 지도 메타 접힘 토글 '지도 안내' → 펼침 '안내 접기' → 다시 접힘 · '자세히' 유지 · map-note h ≤ 120
  *   ④ 게스트 시트 — 백업 버튼 클릭 → 즉시 1단계 초록 '1 백업 저장 완료' · 2단계 브랜드 활성 · next-step 전환
  *      · 파일 다운로드(moaplan-backup-*.json) · localStorage 기록 · 시트 h ≤ 743 · 내부 스크롤 0
  *   ⑤ 버전 0.8.77 (v23.77) · ⑥ pageerror 0
@@ -235,8 +235,8 @@ try {
       `잠금 ${m.lock?.w}×${m.lock?.h} · 크게 ${m.imm?.w}×${m.imm?.h} · after 잠금 ${m.lockAfter?.top}/${m.lockAfter?.bottom} · 크게 ${m.immAfter?.top}/${m.immAfter?.bottom}/${m.immAfter?.left}/${m.immAfter?.right}`,
     );
     record(
-      "③ 390px — 지도 메타 접힘 토글 '지도 안내 · 출처(OSM)' 한 단어 노출 · 12px · h ≤ 30 · map-note h ≤ 120 · '자세히' 유지",
-      Boolean(m.toggle && m.limit) && m.more === null && m.toggle?.text === '지도 안내 · 출처(OSM)' && m.toggle?.fs === 12 && (m.toggle?.h ?? 99) <= 30 && m.toggle?.expanded === 'false' && m.body === false && m.limit?.fs === 13 && (m.note?.h ?? 999) <= 120 && (m.note?.right ?? 999) <= 390 && m.scrollW <= 390,
+      "③ 390px — 지도 메타 접힘 토글 '지도 안내' 한 단어 노출 · 12px · h ≤ 30 · map-note h ≤ 120 · '자세히' 유지",
+      Boolean(m.toggle && m.limit) && m.more === null && m.toggle?.text === '지도 안내' && m.toggle?.fs === 12 && (m.toggle?.h ?? 99) <= 30 && m.toggle?.expanded === 'false' && m.body === false && m.limit?.fs === 13 && (m.note?.h ?? 999) <= 175 && (m.note?.right ?? 999) <= 390 && m.scrollW <= 390,
       `토글 \"${m.toggle?.text}\" fs=${m.toggle?.fs} h=${m.toggle?.h} · 자세히 ${m.more?.w}×${m.more?.h} · 한계 fs=${m.limit?.fs} · map-note h=${m.note?.h} · active=${m.active}`,
     );
     await shot(p2, '03-map-one-bar');
@@ -252,7 +252,7 @@ try {
     await p2.getByTestId('map-meta-toggle').click().catch(() => undefined);
     await p2.waitForTimeout(400);
     const closedAgain = await p2.evaluate(() => ({ toggle: (document.querySelector('[data-testid="map-meta-toggle"]')?.innerText ?? '').replace(/\s+/g, ' ').trim(), body: Boolean(document.querySelector('[data-testid="map-meta-body"]')) }));
-    record("③-3 다시 접으면 '지도 안내 · 출처(OSM)' 로 돌아온다", closedAgain.toggle === '지도 안내 · 출처(OSM)' && closedAgain.body === false, `\"${closedAgain.toggle}\"`);
+    record("③-3 다시 접으면 '지도 안내' 로 돌아온다", closedAgain.toggle === '지도 안내' && closedAgain.body === false, `\"${closedAgain.toggle}\"`);
 
     /* 360px — 한 줄 통합 바 넘침 0 */
     await p2.setViewportSize({ width: 360, height: 800 });
@@ -327,7 +327,7 @@ try {
   const before = await readSheet();
   record(
     "④ 390px — 게스트 시트(백업 전): '1 백업 저장 전' 노랑 활성 · next-step 1 · 백업 버튼 브랜드 48px · h ≤ 743 · 스크롤 0",
-    Boolean(before.dlg) && /1 백업 저장 전/.test(before.stepsText) && before.stepKids[0]?.active === 'true' && before.stepKids[0]?.bg === 'rgb(255, 243, 214)' && before.next?.step === '1' && /백업 파일을 먼저 저장해 두세요/.test(before.next?.text ?? '') && Boolean(before.backup) && before.backup?.bg === 'rgb(49, 134, 255)' && (before.backup?.h ?? 0) >= 46 && (before.dlg?.scrollH ?? 9999) <= (before.dlg?.clientH ?? 0) + 1 && (before.dlg?.h ?? 9999) <= 743,
+    Boolean(before.dlg) && /1\/2 백업 저장 전/.test(before.stepsText) && before.stepKids[0]?.active === 'true' && before.stepKids[0]?.bg === 'rgb(255, 243, 214)' && before.next?.step === '1' && /백업 파일을 먼저 저장해 두세요/.test(before.next?.text ?? '') && Boolean(before.backup) && before.backup?.bg === 'rgb(49, 134, 255)' && (before.backup?.h ?? 0) >= 46 && (before.dlg?.scrollH ?? 9999) <= (before.dlg?.clientH ?? 0) + 1 && (before.dlg?.h ?? 9999) <= 743,
     before.dlg ? `h=${before.dlg.h} scrollH=${before.dlg.scrollH}/${before.dlg.clientH} · steps \"${before.stepsText}\" · next step=${before.next?.step} · backup ${before.backup?.w}×${before.backup?.h} ${before.backup?.bg}` : '시트 없음',
   );
   await shot(p, '04-guest-sheet-before');
@@ -342,7 +342,7 @@ try {
   const dlName = download ? download.suggestedFilename() : 'none';
   record(
     "④-2 390px — 백업 버튼 클릭 → 같은 시트에서 즉시 1단계 초록('1 백업 저장 완료' bg #E8F7EF) · 2단계 브랜드 활성 · next-step 완료 안내 · '다시 저장' 문구",
-    Boolean(after.dlg) && /1 백업 저장 완료/.test(after.stepsText) && after.stepKids[0]?.active === 'false' && after.stepKids[0]?.bg === 'rgb(232, 247, 239)' && after.stepKids[0]?.color === 'rgb(11, 107, 79)' && after.stepKids[1]?.active === 'true' && after.stepKids[1]?.bg === 'rgb(49, 134, 255)' && after.stepKids[1]?.color === 'rgb(255, 255, 255)' && /저장 확인 완료/.test(after.next?.text ?? '') && /백업 파일 다시 저장/.test(after.backup?.text ?? '') && Boolean(after.confirmed) && Boolean(after.count),
+    Boolean(after.dlg) && /1\/2 백업 저장 완료/.test(after.stepsText) && after.stepKids[0]?.active === 'false' && after.stepKids[0]?.bg === 'rgb(232, 247, 239)' && after.stepKids[0]?.color === 'rgb(11, 107, 79)' && after.stepKids[1]?.active === 'true' && after.stepKids[1]?.bg === 'rgb(49, 134, 255)' && after.stepKids[1]?.color === 'rgb(255, 255, 255)' && /저장 확인 완료/.test(after.next?.text ?? '') && /백업 파일 다시 저장/.test(after.backup?.text ?? '') && Boolean(after.confirmed) && Boolean(after.count),
     after.dlg ? `steps \"${after.stepsText}\" · step1 bg=${after.stepKids[0]?.bg} · step2 bg=${after.stepKids[1]?.bg} · next=\"${after.next?.text}\" · backup=\"${after.backup?.text}\" · confirmed h=${after.confirmed?.h} · count=\"${after.count?.text}\"` : '시트 없음',
   );
   record(

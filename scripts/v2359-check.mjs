@@ -181,8 +181,8 @@ try {
   const closed = await readBadges();
   /* v23.73 ① 계약 갱신 — 배지·기본 줄·근거는 하나의 접이식 메타 아코디언 안으로. 기본은 접힘. */
   record(
-    "③ 기본 — 메타는 접힘: 토글 '지도 안내 · 출처(OSM)' 한 줄 + 11px 한계 줄만 보이고 배지·기본 줄은 숨는다",
-    Boolean(closed.toggle) && /지도 안내 · 출처\(/.test(closed.toggle?.text ?? '') && closed.toggle?.expanded === 'false' && !closed.source && !closed.eta && !closed.place && closed.metaBody === false && closed.limit === true && closed.noteLine === '',
+    "③ 기본 — 메타는 접힘: 토글 '지도 안내' 한 줄 + 11px 한계 줄만 보이고 배지·기본 줄은 숨는다",
+    Boolean(closed.toggle) && /지도 안내/.test(closed.toggle?.text ?? '') && closed.toggle?.expanded === 'false' && !closed.source && !closed.eta && !closed.place && closed.metaBody === false && closed.limit === true && closed.noteLine === '',
     `토글="${closed.toggle?.text}" · 배지=${closed.source ? '있음' : '없음'} · metaBody=${closed.metaBody} · 한계줄=${closed.limit}`,
   );
   record('③ 기본 — 토글 한 줄이 카드에 들어가고 390px 넘침 0', (closed.toggle?.h ?? 0) > 0 && (closed.toggle?.h ?? 99) <= 30 && closed.scrollW <= 390, `토글 h=${closed.toggle?.h} scrollW=${closed.scrollW}`);
@@ -191,7 +191,7 @@ try {
   await p.waitForTimeout(420);
   const opened = await readBadges();
   record(
-    "③ '지도 안내 · 출처(OSM)'를 누르면 배지 4개(지도·이동시간·장소·대중교통)가 한 줄에 나온다",
+    "③ '지도 안내'를 누르면 배지 4개(지도·이동시간·장소·대중교통)가 한 줄에 나온다",
     Boolean(opened.source) && Boolean(opened.eta) && Boolean(opened.place) && Boolean(opened.transit) && /안내 접기/.test(opened.toggle?.text ?? '') && opened.toggle?.expanded === 'true' && /이름·좌표/.test(opened.place?.text ?? '') && /대중교통/.test(opened.transit?.text ?? '') && opened.wrapH <= 24 && opened.scrollW <= 390,
     `펼침=${opened.toggle?.expanded} · 배지줄 h=${opened.wrapH} · ${opened.wrapText.slice(0, 100)}`,
   );
@@ -210,7 +210,7 @@ try {
   const recollapsed = await readBadges();
   record(
     '③ 다시 접으면 배지와 근거가 사라지고 토글 한 줄(지도 안내 · 데이터 출처)로 돌아온다',
-    !recollapsed.source && !recollapsed.place && !recollapsed.transit && recollapsed.metaBody === false && recollapsed.toggle?.expanded === 'false' && /지도 안내 · 출처\(/.test(recollapsed.toggle?.text ?? ''),
+    !recollapsed.source && !recollapsed.place && !recollapsed.transit && recollapsed.metaBody === false && recollapsed.toggle?.expanded === 'false' && /지도 안내/.test(recollapsed.toggle?.text ?? ''),
     `장소=${recollapsed.place ? '있음' : '없음'} · 토글="${recollapsed.toggle?.text}"`,
   );
 

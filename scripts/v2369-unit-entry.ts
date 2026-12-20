@@ -42,8 +42,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.87', BUILD_TAG);
-  ok(pkg.version === '0.8.87', pkg.version);
+  ok(BUILD_TAG === 'v23.88', BUILD_TAG);
+  ok(pkg.version === '0.8.88', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -95,7 +95,7 @@ check('④ 게스트 시트 — 3단계 진행 막대·경로 한 줄로 단순�
   ok(/data-testid="guest-sheet-steps-bar"/.test(g), '진행 막대가 없다');
   ok(g.indexOf('data-testid="guest-sheet-login-steps"') === -1, '중복 3단계 띠(guest-sheet-login-steps)가 남아 있다');
   const stepsBlock = g.slice(stepsAt - 200, noteAt + 200);
-  ok(/1 백업 저장/.test(stepsBlock) && /2 로그인/.test(stepsBlock) && /3 복원/.test(stepsBlock), '3단계 토큰이 사라졌다');
+  ok(/1\/2 백업 저장/.test(stepsBlock) && /2\/2 로그인/.test(stepsBlock), '2단계 토큰(1/2 → 2/2)이 사라졌다');
   const pathBlock = g.slice(pathAt, pathAt + 700);
   /* v23.84 ① — 복원은 마이 상단 카드로 나가 '마이 › 백업 파일에서 복원' 1탭이다. */
   ok(/다운로드/.test(pathBlock) && /moaplan-backup/.test(pathBlock) && /마이/.test(pathBlock) && /백업 파일에서 복원/.test(pathBlock), '저장 위치·파일명·진입 경로가 한 줄에 없다');
@@ -121,7 +121,7 @@ check("⑤ 복원 완료 안내 — 성공 때 기기에 남겨 새로 고침 �
   const impAt = hs.indexOf('data-testid="home-guest-import-steps"');
   ok(impAt > 0, '홈 게스트 가져오기 카드에 3단계 재안내가 없다');
   const impBlock = hs.slice(impAt - 200, impAt + 900);
-  ok(/1 백업 저장/.test(impBlock) && /2 로그인 완료/.test(impBlock) && /3 복원 남음/.test(impBlock), '로그인 직후 3단계가 1→2(완료)→3(복원 남음)이 아니다');
+  ok(/1\/2 백업 저장/.test(impBlock) && /2\/2 복원 남음/.test(impBlock), '로그인 직후 2단계가 1/2 백업 저장 → 2/2 복원 남음이 아니다');
   ok(!/자동으로 옮|자동 이관/.test(hs), '홈이 자동 이관을 약속한다(보류 항목)');
   return '기록 2경로 · 배너+닫기 · 홈 카드 3단계 · 자동 이관 0';
 });

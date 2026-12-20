@@ -257,7 +257,7 @@ try {
   });
   record(
     "③ 게스트 시트 — 진행 막대 + 한 줄 상태: '1 백업 저장 전 → 2 로그인 전 → 3 복원 남음' · h ≤ 26",
-    Boolean(sheet.dlg) && sheet.hasBar === true && /1 백업 저장 전/.test(sheet.stepsText ?? '') && /2 로그인 전/.test(sheet.stepsText ?? '') && /3 복원 남음/.test(sheet.stepsText ?? '') && (sheet.stepsH ?? 99) <= 26,
+    Boolean(sheet.dlg) && sheet.hasBar === true && /1\/2 백업 저장 전/.test(sheet.stepsText ?? '') && /2\/2 로그인 → 복원/.test(sheet.stepsText ?? '') && (sheet.stepsH ?? 99) <= 26,
     sheet.dlg ? `"${sheet.stepsText}" h=${sheet.stepsH}` : '시트 없음',
   );
   record(
@@ -305,7 +305,7 @@ try {
   });
   record(
     "③ 백업 저장을 확인하면 첫 단계가 '1 백업 저장 완료'로 바뀐다 · 한 줄 유지",
-    sheet2.dlg && /1 백업 저장 완료/.test(sheet2.text ?? '') && /2 로그인 전/.test(sheet2.text ?? '') && /3 복원 남음/.test(sheet2.text ?? '') && (sheet2.h ?? 99) <= 26,
+    sheet2.dlg && /1\/2 백업 저장 완료/.test(sheet2.text ?? '') && /2\/2 로그인 → 복원/.test(sheet2.text ?? '') && (sheet2.h ?? 99) <= 26,
     sheet2.dlg ? `"${sheet2.text}" h=${sheet2.h}` : '시트 없음',
   );
   await p.keyboard.press('Escape').catch(() => undefined);
@@ -403,7 +403,7 @@ try {
   });
   record(
     '⑥ 로그인 직후 홈 — 게스트 가져오기 카드 3단계 상태(1 백업 저장 완료 → 2 로그인 완료 → 3 복원 남음)',
-    Boolean(imp) && /1 백업 저장 완료/.test(imp?.text ?? '') && /2 로그인 완료/.test(imp?.text ?? '') && /3 복원 남음/.test(imp?.text ?? '') && (imp?.cardW ?? 999) <= 390,
+    Boolean(imp) && /1\/2 백업 저장 완료/.test(imp?.text ?? '') && /2\/2 복원 남음/.test(imp?.text ?? '') && (imp?.cardW ?? 999) <= 390,
     imp ? `"${imp.text}" · 카드 ${imp.cardW}px` : '없음',
   );
   await shot(p, '06-home-guest-import-steps');
@@ -422,7 +422,7 @@ try {
   });
   record(
     "⑥ 복원을 마치면 3단계가 '3 복원 완료'로 바뀐다",
-    /1 백업 저장 완료/.test(impDone ?? '') && /2 로그인 완료/.test(impDone ?? '') && /3 복원 완료/.test(impDone ?? ''),
+    /1\/2 백업 저장 완료/.test(impDone ?? '') && /2\/2 복원 완료/.test(impDone ?? ''),
     impDone ?? '없음',
   );
   await p.evaluate(() => localStorage.removeItem('moaplan.guestImport.v1'));

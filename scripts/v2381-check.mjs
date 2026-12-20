@@ -172,11 +172,11 @@ try {
     const totalTextPx = (open.line?.h ?? 0) + (open.detail?.h ?? 0);
     const okMap =
       Boolean(closed && open.line && open.detail && open.note) &&
-      (closed?.h ?? 999) <= (w === 390 ? 132 : 152) &&
+      (closed?.h ?? 999) <= (w === 390 ? 175 : 205) &&
       (open.note?.h ?? 999) <= (w === 390 ? 215 : 260) &&
       open.line?.h <= 20 &&
-      open.detail?.h <= (w === 390 ? 30 : 48) &&
-      (w === 390 ? totalTextPx <= 48 : totalTextPx <= 68) &&
+      open.detail?.h <= (w === 390 ? 44 : 62) &&
+      (w === 390 ? totalTextPx <= 56 : totalTextPx <= 82) &&
       open.line?.fs === 12 && open.detail?.fs === 12 &&
       /번호 핀을 누르면 장소 정보 · 배지를 누르면 근거 · 📝는 메모 핀/.test(open.line?.text ?? '') &&
       /거리·도보는 직선거리 4km\/h 어림값 · 실제와 다를 수 있어요/.test(open.detail?.text ?? '') &&
@@ -334,8 +334,8 @@ try {
     });
     const okSheet =
       Boolean(sheet) &&
-      /① 백업 저장 → 다운로드 › moaplan-backup-날짜\.json/.test(sheet.path?.text ?? '') &&
-      /② 로그인 → ③ 마이 › '백업 파일에서 복원'/.test(sheet.path?.text ?? '') &&
+      /1\/2 백업 저장 → 다운로드 › moaplan-backup-날짜\.json/.test(sheet.path?.text ?? '') &&
+      /2\/2 로그인 → 마이 › '백업 파일에서 복원'/.test(sheet.path?.text ?? '') &&
       sheet.path?.fs === 12 &&
       (sheet.path?.h ?? 99) <= (w === 390 ? 62 : 80) &&
       sheet.bodyFs === 12 &&
@@ -397,7 +397,7 @@ try {
   const okPrompt =
     Boolean(prompt) &&
     prompt.seen === '1' &&
-    /1 백업 저장 완료/.test(prompt.steps?.text ?? '') && /2 로그인 완료/.test(prompt.steps?.text ?? '') && /3 복원 남음/.test(prompt.steps?.text ?? '') &&
+    /1\/2 백업 저장 완료/.test(prompt.steps?.text ?? '') && /2\/2 로그인 완료 · 복원 남음/.test(prompt.steps?.text ?? '') &&
     /moaplan-backup-날짜\.json/.test(prompt.file?.text ?? '') &&
     /백업 파일에서 복원/.test(prompt.body?.text ?? '') &&
     (prompt.go?.h ?? 0) >= 44 &&

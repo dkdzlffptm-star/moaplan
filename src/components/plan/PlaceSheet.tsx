@@ -19,6 +19,7 @@ import type { PlacePhoto } from '../../lib/placePhoto';
 import { isShortMapLink } from '../../lib/mapLinks';
 import { searchOverseasPlaces } from '../../lib/overseasSearch';
 import { resolvePlaceSearchContext } from '../../lib/placeSearchContext';
+import { suggestLandmarks } from '../../lib/landmarkSuggest';
 import { flightTimingMessage, flightTimingWarning } from '../../lib/flightTiming';
 import { isKoreaPoint } from '../../lib/mapScope';
 import { guessCategory, categoryOfPlace } from '../../lib/placeCategory';
@@ -315,6 +316,30 @@ export function PlaceSheet({
   );
   /** 이 화면이 해외 기준인가 — 일정 목적지뿐 아니라 그날 일정의 좌표까지 본 결과. */
   const overseasSearch = searchContext.scope === 'overseas' || (!plan && overseas);
+  /**
+   * v23.88 ④ — 장소 입력 예시를 **이 여행지의 실제 장소**로 바꾼다(무료 로컬 큐레이션 재사용 · 외부 호출 0).
+   * 예전에는 어느 도시든 '어니언 성수'·'하르파' 같은 고정 예시라 오사카 여행자가 그대로 따라 치기 어려웠다.
+   * 오사카면 '도톤보리 · 오사카성', 서울이면 '경복궁 · 서울숲'처럼 추천 랜드마크(suggestLandmarks)를 쓴다.
+   * 아는 도시가 아니면 기본 예시로 돌아간다.
+   */
+  const placeExamples = useMemo(() => {
+    const rows = suggestLandmarks(plan?.destination || destination, 3)
+      .map((row) => (lang === 'en' ? row.titleEn : row.title))
+      .filter(Boolean);
+    /* 검색창 placeholder 가 390px 에서 잘리지 않게 두 곳까지·합계 10자 이내로 고른다(예: 도톤보리, 오사카성). */
+    const picked: string[] = [];
+    for (const name of rows) {
+      if (!picked.length) {
+        if (name.length <= 10) picked.push(name);
+      } else if (picked.join(', ').length + 2 + name.length <= 10) {
+        picked.push(name);
+      }
+      if (picked.length >= 2) break;
+    }
+    return picked;
+  }, [plan?.destination, destination, lang]);
+  const searchExampleText = placeExamples.length > 0 ? placeExamples.join(', ') : tr('성수 카페', 'Seongsu cafe');
+  const titleExampleText = placeExamples[0] ?? tr('어니언 성수', 'Onion Seongsu');
   const contextCenter = searchContext.center ?? undefined;
 
   // 해외 일정에서는 추천 목록도 그 나라 장소만 남긴다(서울 동명 식당이 섞이지 않게).
@@ -894,12 +919,13 @@ export function PlaceSheet({
             <Search size={17} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-faint" />
             <input
               className="input pl-10"
+              data-testid="place-search-input"
               placeholder={
                 overseasSearch
-                  ? tr('현지 장소·주소 검색 (예: 하르파)', 'Search places (e.g. Harpa)')
+                  ? tr(`현지 장소·주소 검색 (예: ${searchExampleText})`, `Search places (e.g. ${searchExampleText})`)
                   : searchContext.scope === 'korea'
-                    ? tr('한국 장소·지역으로 검색 (예: 성수 카페, 서대문구 나오스시)', 'Search Korean places (e.g. Seongsu cafe, Naosushi)')
-                    : tr('장소명, 지역으로 검색 (예: 성수 카페)', 'Search by place or area')
+                    ? tr(`한국 장소·지역으로 검색 (예: ${searchExampleText}, 서대문구 나오스시)`, `Search Korean places (e.g. ${searchExampleText}, Naosushi)`)
+                    : tr(`장소명, 지역으로 검색 (예: ${searchExampleText})`, `Search by place or area (e.g. ${searchExampleText})`)
               }
               value={query}
               onChange={(e) => {
@@ -1504,10 +1530,11 @@ export function PlaceSheet({
             <input
               id="place-title"
               className="input"
-              placeholder={tr('예) 어니언 성수', 'e.g. Onion Seongsu')}
+              placeholder={tr(`예) ${titleExampleText}`, `e.g. ${titleExampleText}`)}
               value={title}
               maxLength={40}
               onChange={(e) => setTitle(e.target.value)}
+              data-testid="place-title"
             />
           </div>
 
@@ -1616,9 +1643,10 @@ export function PlaceSheet({
             <input
               id="place-address"
               className="input"
-              placeholder={tr('지도 검색용 주소', 'Address for map search')}
+              placeholder={overseasSearch ? tr('예) 1-7-1 Dotonbori, Osaka', 'e.g. 1-7-1 Dotonbori, Osaka') : tr('예) 서울 성동구 아차산로 15', 'e.g. 15 Achasan-ro, Seongdong-gu, Seoul')}
               value={address}
               onChange={(e) => setAddress(e.target.value)}
+              data-testid="place-address"
             />
           </div>
 

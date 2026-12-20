@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.87', BUILD_TAG);
-  ok(pkg.version === '0.8.87', pkg.version);
+  ok(BUILD_TAG === 'v23.88', BUILD_TAG);
+  ok(pkg.version === '0.8.88', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -50,19 +50,19 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
 check('② GuestSaveSheet 문구 모순 해소 — ① 백업 → ② 로그인 → ③ 복원 순서 통일 · 자동 이관 오해 문구 0 · 12px 이상', () => {
   const g = code('src/components/GuestSaveSheet.tsx');
   ok(/data-testid="guest-save-keep"/.test(g), '안전 조치 카드가 없다');
-  ok(/① 백업 파일을 한 번 받아 두고, ② 로그인 뒤 ③ 마이 › '백업 파일에서 복원'으로/.test(g), '안전 조치 카드가 ①→②→③ 순서로 통일되지 않았다(v23.84 ① 새 경로)');
+  ok(/1\/2 백업 파일을 한 번 받아 두고, 2\/2 로그인 뒤 마이 › '백업 파일에서 복원'으로/.test(g), '안전 조치 카드가 1/2 → 2/2 순서로 통일되지 않았다');
   ok(!/받아 두거나 Google로 연결하면/.test(g), '자동 이관처럼 읽히는 옛 문구가 남았다');
   ok(!/Google로 연결하고 이어 쓰기/.test(g), "'연결하고 이어 쓰기' 버튼 문구가 남았다(자동 이관 오해)");
   ok(/Google로 로그인/.test(g), "Google 버튼이 'Google로 로그인'이 아니다");
   ok(/카카오로 로그인/.test(g), "카카오 버튼이 '카카오로 로그인'이 아니다");
   ok(/백업 파일로 저장하러 가기/.test(g) && /백업 파일 다시 저장/.test(g), '백업 버튼이 ① 단계로 표시되지 않는다');
-  ok(/① 백업 저장 → 다운로드 › moaplan-backup-날짜\.json/.test(g) && /② 로그인 → ③ 마이 › '백업 파일에서 복원'/.test(g), '경로 상자가 ①→②→③ 순서가 아니다(v23.84 ① 새 경로)');
-  ok(/③ 복원까지 해야 이 계정에 남아요/.test(g), '복원 안내 문구가 ③ 단계와 어긋난다');
-  ok(/Google로 로그인 → ③ 마이 › '백업 파일에서 복원'/.test(g), '지금 할 일 줄이 ②→③ 순서가 아니다(v23.84 ① 새 경로)');
+  ok(/1\/2 백업 저장 → 다운로드 › moaplan-backup-날짜\.json/.test(g) && /2\/2 로그인 → 마이 › '백업 파일에서 복원'/.test(g), '경로 상자가 1/2 → 2/2 순서가 아니다');
+  ok(/2\/2 로그인 → 복원까지 해야 이 계정에 남아요/.test(g), '복원 안내 문구가 2/2 단계와 어긋난다');
+  ok(/Google로 로그인 → 마이 › '백업 파일에서 복원'/.test(g), '지금 할 일 줄이 새 경로와 다르다');
   /* v23.83 ② — 복원 문장은 초록 카드 한 곳(③ 단계 아래)이 맡고, 로그인 고지는 이관 없음·카카오 새 계정만 남긴다. */
   ok(/로그인해도 이 일정은 계정으로 넘어가지 않아요/.test(g) && /카카오 로그인은 새 계정으로 시작돼요/.test(g), '로그인 고지 요소가 사라졌다');
-  ok((g.match(/③ 복원까지 해야 이 계정에 남아요/g) ?? []).length === 1, '복원 안내 문장이 한 곳이 아니다');
-  ok(/1 백업 저장 전/.test(g) && /2 로그인 전/.test(g) && /3 복원 남음/.test(g), '3단계 칩 문구가 바뀌었다');
+  ok((g.match(/2\/2 로그인 → 복원까지 해야 이 계정에 남아요/g) ?? []).length === 1, '복원 안내 문장이 한 곳이 아니다');
+  ok(/1\/2 백업 저장 전/.test(g) && /2\/2 로그인 → 복원/.test(g), '2단계 칩 문구(1/2 → 2/2)가 바뀌었다');
   ok(!/text-\[(9|9\.5|10|10\.5|11|11\.5)px\]/.test(g), '게스트 시트에 12px 미만 글자가 남았다');
   ok(!/자동으로 옮|자동 이관 시작|저절로 넘어온다/.test(g), '자동 이관을 약속한다(보류 항목 위반)');
   return '① 백업 → ② 로그인 → ③ 복원 순서 통일 · 자동 이관 오해 0 · 게스트 시트 12px 미만 0';
@@ -201,7 +201,7 @@ check('⑧ Gemini Pro 교차검증 반영 — 랜드마크 좌표(발리 울루�
   ok(!/판타 델|판타 디/.test(lib) && /피아차 델 콜로세오 1/.test(lib) && /피아차 디 트레비/.test(lib), '로마 주소 표기가 바르지 않다');
   const g = code('src/components/GuestSaveSheet.tsx');
   ok(!/tr\('① 백업 파일/.test(g) && !/tr\('② Google로 로그인/.test(g) && !/tr\('② 카카오로 로그인/.test(g) && !/tr\('② 로그인 → ③ 마이/.test(g), '버튼 라벨에 단계 번호가 원형 배지와 이중 표기된다');
-  ok(/bg-brand text-\[12px\] font-black leading-none text-white/.test(g), 'next-step 번호 원이 12px 가 아니다');
+  ok(/bg-brand px-1 text-\[12px\] font-black leading-none text-white/.test(g), 'next-step 번호 원이 12px 가 아니다');
   return `울루와투 (${uluwatu.lat}, ${uluwatu.lng}) · 러버스 포인트 (${lovers.lat}, ${lovers.lng}) · 혼총 (${honchong.lat}, ${honchong.lng}) · 로마 피아차 주소 · 버튼 번호 중복 0`;
 });
 

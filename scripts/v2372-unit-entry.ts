@@ -42,8 +42,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.87', BUILD_TAG);
-  ok(pkg.version === '0.8.87', pkg.version);
+  ok(BUILD_TAG === 'v23.88', BUILD_TAG);
+  ok(pkg.version === '0.8.88', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -152,8 +152,8 @@ check('⑤ 홈 게스트 백업 카드 밀도 — 제목 옆 CTA · 막대+3단�
   const statAt = block.indexOf('data-testid="home-guest-backup-status"');
   ok(progAt > 0 && barAt > progAt && statAt > barAt, '진행 막대·상태 줄 구조가 아니다');
   ok(/mt-1 flex items-center gap-1\.5/.test(block.slice(progAt - 200, progAt)), '진행 막대와 상태가 한 줄 flex 가 아니다');
-  ok(/flex w-14 shrink-0 items-center gap-0\.5/.test(block.slice(barAt - 200, barAt)), '막대가 상태 옆 고정 폭(w-14)이 아니다');
-  for (const word of ['1 백업 저장 완료', '1 백업 저장 확인 전', '1 백업 저장 전', '2 로그인 전', '3 복원 남음']) {
+  ok(/flex w-10 shrink-0 items-center gap-0\.5/.test(block.slice(barAt - 200, barAt)), '막대가 상태 옆 고정 폭(w-10)이 아니다');
+  for (const word of ['1/2 백업 저장 완료', '1/2 백업 저장 확인 전', '1/2 백업 저장 전', '2/2 로그인 → 복원']) {
     ok(block.includes(word), `홈 게스트 상태 줄에 '${word}' 가 없다`);
   }
   ok(/data-testid="home-guest-backup-state"/.test(block) && /아직 백업한 적 없어요/.test(block) && /기기를 바꿔도 이어가요/.test(block), '상태 한 줄 문구가 없다');

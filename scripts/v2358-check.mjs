@@ -217,7 +217,7 @@ try {
   await p.getByTestId('map-meta-toggle').click().catch(() => undefined);
   await p.waitForTimeout(400);
   const noteCollapsed = await readNote();
-  record('③ 접으면 긴 4km 설명·기본 줄이 화면에서 사라진다(밀도 축소)', !noteCollapsed.detail && !noteCollapsed.line && !/직선거리 4km.h/.test(noteCollapsed.note?.text ?? '') && (noteCollapsed.toggle?.h ?? 99) <= 30, noteCollapsed.note?.text?.slice(0, 90) ?? '없음');
+  record('③ 접으면 기본 줄은 사라지고 4km/h 각주·외부 길찾기는 상시 보인다(v23.88 ②)', Boolean(noteCollapsed.detail) && !noteCollapsed.line && /직선거리 4km.h/.test(noteCollapsed.note?.text ?? '') && (noteCollapsed.toggle?.h ?? 99) <= 30, noteCollapsed.note?.text?.slice(0, 90) ?? '없음');
   await p.getByTestId('map-meta-toggle').click().catch(() => undefined);
   await p.waitForTimeout(400);
   await shot(p, '03-map-note-collapsed');

@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.87', BUILD_TAG);
-  ok(pkg.version === '0.8.87', pkg.version);
+  ok(BUILD_TAG === 'v23.88', BUILD_TAG);
+  ok(pkg.version === '0.8.88', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -67,7 +67,7 @@ check("③ 백업·로그인·복원 상태 구분 — 게스트 시트·홈 상
   ok(stepsAt > 0, 'guest-sheet-steps 가 없다');
   /* v23.77 ① — 단계 칩(data-step·data-active)이 붙어 블록이 길어졌다. */
   const steps = g.slice(stepsAt - 120, stepsAt + 2600);
-  for (const word of ['1 백업 저장 완료', '1 백업 저장 확인 전', '1 백업 저장 전', '2 로그인 전', '3 복원 남음']) {
+  for (const word of ['1/2 백업 저장 완료', '1/2 백업 저장 확인 전', '1/2 백업 저장 전', '2/2 로그인 → 복원']) {
     ok(steps.includes(word), `게스트 시트 3단계 상태 '${word}' 가 없다`);
   }
   ok(/backupConfirmed/.test(steps) && /lastBackupAt/.test(steps), '백업 상태(저장·확인)에 따라 표시가 갈리지 않는다');
@@ -77,13 +77,13 @@ check("③ 백업·로그인·복원 상태 구분 — 게스트 시트·홈 상
   const statusAt = hs.indexOf('data-testid="home-guest-backup-status"');
   ok(statusAt > 0, '홈 백업 안내 상태 줄(home-guest-backup-status)이 없다');
   const status = hs.slice(statusAt - 200, statusAt + 1400);
-  for (const word of ['1 백업 저장 완료', '1 백업 저장 확인 전', '1 백업 저장 전', '2 로그인 전', '3 복원 남음']) {
+  for (const word of ['1/2 백업 저장 완료', '1/2 백업 저장 확인 전', '1/2 백업 저장 전', '2/2 로그인 → 복원']) {
     ok(status.includes(word), `홈 게스트 상태 줄에 '${word}' 가 없다`);
   }
   const impAt = hs.indexOf('data-testid="home-guest-import-steps"');
   ok(impAt > 0, '홈 게스트 가져오기 3단계가 없다');
   const imp = hs.slice(impAt - 200, impAt + 1200);
-  for (const word of ['1 백업 저장 완료', '1 백업 저장 전', '2 로그인 완료', '3 복원 완료', '3 복원 남음']) {
+  for (const word of ['1/2 백업 저장 완료', '1/2 백업 저장 전', '2/2 복원 완료', '2/2 복원 남음']) {
     ok(imp.includes(word), `로그인 직후 3단계 상태 '${word}' 가 없다`);
   }
   ok(/readRestoreComplete/.test(hs) && /restoreComplete/.test(imp), '복원 완료 여부를 기기 기억에서 읽지 않는다');

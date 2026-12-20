@@ -40,8 +40,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.87', BUILD_TAG);
-  ok(pkg.version === '0.8.87', pkg.version);
+  ok(BUILD_TAG === 'v23.88', BUILD_TAG);
+  ok(pkg.version === '0.8.88', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -86,7 +86,7 @@ check("③ 지도 아코디언 깊이 단순화 — '자세히' 별도 단계 �
   ok(toggleAt > 0, '메타 토글이 없다');
   const head = rm.slice(toggleAt - 400, toggleAt + 1400);
   ok(!/map-note-more/.test(head), "헤더에 '자세히' 버튼이 남았다");
-  ok(/trText\(`지도 안내 · 출처\(\$\{mapSourceLabel\}\)`/.test(head), '토글 라벨이 바뀌었다');
+  ok(/trText\('지도 안내', 'Map guide'\)/.test(head) && /data-testid="map-source-badge"/.test(head), '토글 라벨·출처 배지가 바뀌었다');
   const bodyStart = rm.indexOf('id="map-meta-body"');
   const bodyEnd = rm.indexOf('data-testid="map-transit-limit"');
   const body = rm.slice(bodyStart, bodyEnd);

@@ -63,8 +63,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.87', BUILD_TAG);
-  ok(pkg.version === '0.8.87', pkg.version);
+  ok(BUILD_TAG === 'v23.88', BUILD_TAG);
+  ok(pkg.version === '0.8.88', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -92,7 +92,7 @@ check('② 로그인 직후 1회성 복원 안내 — 전환 + 기기 백업 + �
   ok(/data-testid="guest-restore-go"/.test(comp), "'복원하러 가기' 버튼이 없다");
   ok(/data-testid="guest-restore-later"/.test(comp), "'나중에' 버튼이 없다");
   ok(/data-testid="guest-restore-steps"/.test(comp), '3단계 표시가 없다');
-  ok(/1 백업 저장 완료/.test(comp) && /2 로그인 완료/.test(comp) && /3 복원 남음/.test(comp), '3단계 문구가 아니다');
+  ok(/1\/2 백업 저장 완료/.test(comp) && /2\/2 로그인 완료 · 복원 남음/.test(comp), '2단계 문구(1/2 → 2/2)가 아니다');
   ok(/data-testid="guest-restore-file"/.test(comp) && /moaplan-backup-날짜\.json/.test(comp), '백업 파일 위치 안내가 없다');
   ok(/백업 파일에서 복원/.test(comp), "기존 '백업 파일에서 복원' 경로 안내가 없다");
   ok(!/자동으로 옮|자동 이관 시작|저절로 넘어온다/.test(comp), '자동 이관을 약속한다(보류 항목 위반)');
@@ -116,7 +116,7 @@ check('③ GuestSaveSheet 슬림화 — 경로 한 줄(다운로드 → 마이 �
   ok(/data-testid="guest-sheet-backup-path"/.test(g), '경로 줄이 없다');
   const pathAt = g.indexOf('data-testid="guest-sheet-backup-path"');
   const path = g.slice(pathAt - 260, pathAt + 500);
-  ok(/① 백업 저장 → 다운로드 › moaplan-backup-날짜\.json/.test(path) && /② 로그인 → ③ 마이 › '백업 파일에서 복원'/.test(path), '경로가 ①→②→③ 순서가 아니다(v23.84 ① 새 경로)');
+  ok(/1\/2 백업 저장 → 다운로드 › moaplan-backup-날짜\.json/.test(path) && /2\/2 로그인 → 마이 › '백업 파일에서 복원'/.test(path), '경로가 1/2 → 2/2 순서가 아니다');
   ok(!/저장: 휴대폰 '다운로드' 폴더 ›/.test(g), '옛 두 줄 경로 문구가 남았다');
   ok(/text-\[12px\]/.test(path), '경로 줄이 12px 가 아니다(v23.82 ③)');
   /* 카드 본문 12px · 중복 축약 */
@@ -127,10 +127,10 @@ check('③ GuestSaveSheet 슬림화 — 경로 한 줄(다운로드 → 마이 �
   ok(!/text-\[11\.5px\] leading-relaxed/.test(g), '옛 11.5px 본문이 남았다');
   ok(/임시 게스트 계정에 저장돼요/.test(where) && /로그인 계정과는 별개/.test(where), '저장 위치 사실이 사라졌다');
   ok(/브라우저 기록·사이트 데이터/.test(risk), '유실 조건 사실이 사라졌다');
-  ok(/① 백업 파일을 한 번 받아 두고, ② 로그인 뒤 ③ 마이 › '백업 파일에서 복원'으로/.test(keep), '안전 조치 문구가 ①→②→③ 로 바뀌지 않았다(v23.84 ① 새 경로)');
+  ok(/1\/2 백업 파일을 한 번 받아 두고, 2\/2 로그인 뒤 마이 › '백업 파일에서 복원'으로/.test(keep), '안전 조치 문구가 1/2 → 2/2 로 바뀌지 않았다');
   ok(/text-\[13px\][^"`]*data-testid="guest-sheet-next-step"|data-testid="guest-sheet-next-step"[^>]*text-\[13px\]/s.test(g) || /className="flex items-center gap-1\.5 rounded-xl bg-\[#EEF5FF\][^"]*text-\[13px\]/.test(g), '지금 할 일 줄이 13px 가 아니다(v23.84 ③)');
   /* v23.83 ② — 복원 문장은 초록 카드 한 곳, 로그인 고지는 이관 없음·카카오 새 계정만. */
-  ok(/로그인해도 이 일정은 계정으로 넘어가지 않아요/.test(g) && /카카오 로그인은 새 계정으로 시작돼요/.test(g) && (g.match(/③ 복원까지 해야 이 계정에 남아요/g) ?? []).length === 1, '로그인 고지 요소가 사라졌다');
+  ok(/로그인해도 이 일정은 계정으로 넘어가지 않아요/.test(g) && /카카오 로그인은 새 계정으로 시작돼요/.test(g) && (g.match(/2\/2 로그인 → 복원까지 해야 이 계정에 남아요/g) ?? []).length === 1, '로그인 고지 요소가 사라졌다');
   ok(!/자동으로 옮|자동 이관 시작/.test(g), '자동 이관을 약속한다');
   return "경로 '다운로드 › moaplan-backup-날짜.json → 마이 › 고급 › 복원' 한 줄 · 본문 12px · next-step 12px · 중복 경로 제거";
 });
@@ -158,8 +158,8 @@ check('④ 지도 펼침 아코디언 축약 — 기본 줄 + 상세 안내 2줄
   ok(/OpenStreetMap\(오픈스트리트맵\)/.test(rm), '출처 전체 이름이 배지 근거에서 사라졌다');
   ok(/title=\{trText\(MAP_TEXT\.fallbackWhy\.ko, MAP_TEXT\.fallbackWhy\.en\)\}/.test(rm), '폴백 이유 title 이 사라졌다');
   ok((rm.match(/px-2 py-0\.5 text-\[12px\] font-bold/g) ?? []).length >= 3, '겹침·누락·범위밖 칩이 12px 가 아니다');
-  ok(/className="mt-0\.5 text-\[12px\] leading-snug text-ink-mute"/.test(detailBlock), '상세 안내 12px 스타일이 바뀌었다(v23.87 ④)');
-  ok(/className="mt-1 text-\[12px\] leading-snug text-ink-mute"/.test(lineBlock), '기본 줄 12px 스타일이 바뀌었다(v23.87 ④)');
+  ok(/className="mt-0\.5 text-\[12px\] leading-snug text-ink-mute"/.test(detailBlock), '상세 안내 12px 스타일이 바뀌었다(v23.88 ④)');
+  ok(/className="mt-1 text-\[12px\] leading-snug text-ink-mute"/.test(lineBlock), '기본 줄 12px 스타일이 바뀌었다(v23.88 ④)');
   return '기본 줄 1줄 + 상세 1줄(390px) · 번호 핀/어림값 각 1회 · 출처는 배지 근거 · 겹침/누락 칩 12px';
 });
 
