@@ -177,7 +177,7 @@ try {
       open.line?.h <= 20 &&
       open.detail?.h <= (w === 390 ? 30 : 48) &&
       (w === 390 ? totalTextPx <= 48 : totalTextPx <= 68) &&
-      open.line?.fs === 12 && open.detail?.fs === 13 &&
+      open.line?.fs === 12 && open.detail?.fs === 12 &&
       /번호 핀을 누르면 장소 정보 · 배지를 누르면 근거 · 📝는 메모 핀/.test(open.line?.text ?? '') &&
       /거리·도보는 직선거리 4km\/h 어림값 · 실제와 다를 수 있어요/.test(open.detail?.text ?? '') &&
       !/번호 핀을 누르면 장소 정보가 열려요/.test(open.detail?.text ?? '') &&

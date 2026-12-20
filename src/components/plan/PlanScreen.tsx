@@ -297,6 +297,12 @@ export function PlanScreen({
   /** 카드 편집 모드 — 기본 보기에서는 순서 핸들·삭제를 숨기고, 이 모드에서만 보여 준다(v23.25). */
   const [inlineEditing, setInlineEditing] = useState(false);
   const [showMap, setShowMap] = useState(true);
+  /**
+   * v23.87 ③ — 빈 일정에서 추천 랜드마크를 1탭으로 담은 직후 보여 주는 다음 행동 안내.
+   * 단순 토스트로 끝내지 않고 "지도에 1번 핀이 찍혔어요" 한 줄과 [지도 보기]·[다음 장소 추가]를
+   * 타임라인 위에 잠시 띄운다(닫거나 다음 장소를 열면 사라짐).
+   */
+  const [landmarkFollowUp, setLandmarkFollowUp] = useState<{ title: string } | null>(null);
   const [showLive, setShowLive] = useState(true);
   /** v23.55 ① — '도착' 2자 축약의 뜻(일행과 실시간 위치 공유)을 처음 한 번만 알려 주는 말풍선. */
   const [liveHintOpen, setLiveHintOpen] = useState(() => !liveHintSeen());
@@ -1288,6 +1294,8 @@ export function PlanScreen({
       await load();
       /* v23.86 ② — 결과를 먼저 말하는 토스트('Day N에 추가했어요 · 장소') + 3초 유지로 더 분명히. */
       toast.show(tr(`Day ${day}에 추가했어요 · ${title}`, `Added to Day ${day} · ${title}`), 'success', { duration: 3000 });
+      /* v23.87 ③ — 토스트 뒤에 이어 갈 짧은 액션 유도(지도에 1번 핀 · 지도 보기/다음 장소 추가). */
+      setLandmarkFollowUp({ title });
     } catch (error) {
       toast.show(error instanceof Error ? error.message : tr('장소를 담지 못했어요.', "Couldn't add the place."), 'error');
     } finally {
@@ -2088,6 +2096,14 @@ export function PlanScreen({
     /* v23.71 ⑤ — 빈 일정 협업 트리거 칩 '일행 초대'가 헤더 공유 버튼과 같은 흐름을 연다. */
     onOpenShare: openShareFlow,
     onOpenMapPicker: () => setMapPickerOpen(true),
+    /* v23.87 33 — 랜드마크 1탭 뒤 다음 행동 안내: 지도 보기(지도로 스크롤) · 안내 닫기 */
+    onShowRouteMap: () => {
+      setShowMap(true);
+      window.setTimeout(() => {
+        document.querySelector('[data-map-scope]')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 80);
+    },
+    onDismissLandmarkFollowUp: () => setLandmarkFollowUp(null),
     onAddMemo: openMemoAdd,
     onOpenItemMap: (item: PlanItem) => setItemMapItem(item),
     onOpenDirections: openDirections,
@@ -2546,6 +2562,7 @@ export function PlanScreen({
             onFillCourse={() => setCourseFillOpen(true)}
             landmarkSuggestions={landmarkSuggestions}
             onAddLandmark={quickAddLandmark}
+            landmarkFollowUp={landmarkFollowUp}
             onReorder={reorder}
             commentCounts={commentCounts}
             dayNumber={day}

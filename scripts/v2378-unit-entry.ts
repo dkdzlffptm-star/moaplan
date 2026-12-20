@@ -40,8 +40,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.86', BUILD_TAG);
-  ok(pkg.version === '0.8.86', pkg.version);
+  ok(BUILD_TAG === 'v23.87', BUILD_TAG);
+  ok(pkg.version === '0.8.87', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -99,8 +99,10 @@ check('④ 게스트 시트 — 백업 완료 뒤 2단계(Google) 주 버튼(btn
   const googleBtn = g.slice(g.lastIndexOf('<button', googleAt), g.indexOf('</button>', googleAt));
   ok(/backupConfirmed\s*\n?\s*\?\s*'flex w-full items-center justify-center gap-1\.5 rounded-xl bg-white py-2\.5 text-\[13px\] font-bold text-ink-soft ring-1 ring-\[#E5E8EB\][^']*'\s*\n?\s*:\s*'btn-primary disabled:opacity-70'/.test(backupBtn), '백업 버튼이 완료 시 보조(흰 테두리)로 물러나지 않는다');
   ok(/data-emphasis=\{backupConfirmed \? 'secondary' : 'primary'\}/.test(backupBtn), '백업 버튼 data-emphasis 가 없다');
-  ok(/backupConfirmed\s*\n?\s*\?\s*'btn-primary disabled:opacity-60'\s*\n?\s*:\s*'flex w-full items-center justify-center gap-1\.5 rounded-xl bg-white py-2\.5 text-\[13px\] font-bold text-ink-soft ring-1 ring-\[#E5E8EB\][^']*'/.test(googleBtn), 'Google 버튼이 완료 시 주 버튼(btn-primary)이 되지 않는다');
-  ok(/data-emphasis=\{backupConfirmed \? 'primary' : 'outline'\}/.test(googleBtn), 'Google 버튼 data-emphasis 가 없다');
+  ok(/className="btn-primary disabled:opacity-60"/.test(googleBtn), 'Google 버튼이 완료 시 주 버튼(btn-primary)이 되지 않는다');
+  ok(/data-emphasis="primary"/.test(googleBtn), 'Google 버튼 data-emphasis=primary 가 없다');
+  const foldBlockG = g.slice(g.indexOf('data-testid="guest-sheet-login-fold"'), g.indexOf('data-testid="guest-sheet-login-fold"') + 2600);
+  ok(/data-emphasis="outline"/.test(foldBlockG), '접힌 상태의 Google 버튼 data-emphasis=outline 이 없다(v23.87 ②)');
   ok(!/outline outline-2 outline-brand/.test(g), '옛 outline 강조가 남았다');
   ok(/Google로 로그인/.test(g), '2단계 Google 버튼 라벨이 사라졌다');
     ok(/backupConfirmed \? tr\('백업 파일 다시 저장', 'Save the backup again'\)/.test(g), '완료 후 다시 저장 문구가 없다');

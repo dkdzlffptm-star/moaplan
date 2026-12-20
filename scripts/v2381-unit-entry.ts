@@ -63,8 +63,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.86', BUILD_TAG);
-  ok(pkg.version === '0.8.86', pkg.version);
+  ok(BUILD_TAG === 'v23.87', BUILD_TAG);
+  ok(pkg.version === '0.8.87', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -158,8 +158,8 @@ check('④ 지도 펼침 아코디언 축약 — 기본 줄 + 상세 안내 2줄
   ok(/OpenStreetMap\(오픈스트리트맵\)/.test(rm), '출처 전체 이름이 배지 근거에서 사라졌다');
   ok(/title=\{trText\(MAP_TEXT\.fallbackWhy\.ko, MAP_TEXT\.fallbackWhy\.en\)\}/.test(rm), '폴백 이유 title 이 사라졌다');
   ok((rm.match(/px-2 py-0\.5 text-\[12px\] font-bold/g) ?? []).length >= 3, '겹침·누락·범위밖 칩이 12px 가 아니다');
-  ok(/className="mt-0\.5 rounded-lg bg-\[#F7F8FA\] px-2 py-0\.5 text-\[13px\] leading-snug text-ink-soft"/.test(detailBlock), '상세 안내 13px 스타일이 바뀌었다(v23.85 압축)');
-  ok(/className="mt-1 text-\[12px\] leading-snug text-ink-mute"/.test(lineBlock), '기본 줄 12px 스타일이 바뀌었다(v23.85 압축)');
+  ok(/className="mt-0\.5 text-\[12px\] leading-snug text-ink-mute"/.test(detailBlock), '상세 안내 12px 스타일이 바뀌었다(v23.87 ④)');
+  ok(/className="mt-1 text-\[12px\] leading-snug text-ink-mute"/.test(lineBlock), '기본 줄 12px 스타일이 바뀌었다(v23.87 ④)');
   return '기본 줄 1줄 + 상세 1줄(390px) · 번호 핀/어림값 각 1회 · 출처는 배지 근거 · 겹침/누락 칩 12px';
 });
 

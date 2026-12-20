@@ -43,6 +43,7 @@ import {
   UserPlus,
   Utensils,
   Vote,
+  X,
 } from 'lucide-react';
 import { CATEGORY_META, type Plan, type PlanItem, type PlanNotice, type NoticeCheck } from '../../types';
 import type { Voter } from '../../lib/polls';
@@ -79,6 +80,9 @@ interface TimelineActions {
   /** 공유 시트 열기(일행 초대) — 빈 일정 협업 트리거 칩 (v23.71 ⑤) */
   onOpenShare: () => void;
   onOpenMapPicker: () => void;
+  /** v23.87 ③ — 랜드마크 1탭 뒤 다음 행동 안내: 지도로 스크롤 · 안내 닫기 */
+  onShowRouteMap?: () => void;
+  onDismissLandmarkFollowUp?: () => void;
   /** 지도·주소 없이 시간+내용만으로 넣는 단순 메모 */
   onAddMemo: () => void;
   /** 장소 상세 지도 시트(기본 지도·네이버·카카오·구글) */
@@ -520,6 +524,7 @@ export function TimelineTab({
   onFillCourse,
   landmarkSuggestions = [],
   onAddLandmark,
+  landmarkFollowUp = null,
   onReorder,
   budget = 0,
   spent = 0,
@@ -555,6 +560,8 @@ export function TimelineTab({
   /** v23.80 ① — 빈 일정 '추천 랜드마크 1탭 추가'(무료 로컬 큐레이션 · 자동 시드 아님) */
   landmarkSuggestions?: LandmarkSuggestion[];
   onAddLandmark?: (landmark: LandmarkSuggestion) => void;
+  /** v23.87 ③ — 추천 랜드마크 1탭 추가 직후 타임라인 위 다음 행동 안내(지도 보기 · 다음 장소 추가) */
+  landmarkFollowUp?: { title: string } | null;
   onReorder: (orderedIds: string[]) => void;
   /** 목표 예산(원) — 0이면 미설정. 설정 시 요약 바에 '남은 예산' 칩을 보여 준다. */
   budget?: number;
@@ -626,6 +633,8 @@ export function TimelineTab({
     [local, tbdOnly],
   );
   const budgetLeft = budget > 0 ? budget - spent : 0;
+  /** v23.87 ③ — 방금 추천 랜드마크로 담긴 첫 장소 번호(보통 1). */
+  const firstPlaceNo = placeNumbers.values().next().value ?? 1;
   /*
    * v23.45 ④ — 칩이 "예상 지출 18만원" 옆에서 "100만원 남음"을 보여 주는 모순을 없앤다.
    * `budgetLeft` 는 **기록된 지출**만 빼므로(정산 탭과 같은 기준) 계획만 세운 상태에서는
@@ -998,7 +1007,59 @@ export function TimelineTab({
           </div>
         </div>
       ) : (
-        <div className="relative">
+        <>
+          {/*
+           * v23.87 ③ — 추천 랜드마크를 1탭으로 담은 직후, 단순 토스트를 넘어 다음 행동으로 이어 준다.
+           * "지도에 1번 핀이 찍혔어요" 한 줄 + [지도 보기]·[다음 장소 추가] — 첫 장소를 담고 나서
+           * 사용자가 어디로 가야 할지 바로 보이게 한다(닫으면 사라지고, 다음 날을 고르면 초기화는 하지 않음).
+           */}
+          {local.length > 0 && landmarkFollowUp && (
+            <div
+              className="mb-2 flex flex-wrap items-center gap-x-1.5 gap-y-1 rounded-xl border border-brand-200 bg-brand-50 px-2 py-1.5"
+              data-testid="landmark-next-action"
+            >
+              <p
+                className="flex min-w-0 flex-1 items-center gap-1 text-[12px] font-bold leading-4 text-brand-700"
+                data-testid="landmark-next-text"
+              >
+                <MapPin size={12} className="shrink-0" aria-hidden="true" />
+                <span className="min-w-0">
+                  {tr(`지도에 ${firstPlaceNo}번 핀이 찍혔어요`, `Pin ${firstPlaceNo} is on the map`)}
+                </span>
+              </p>
+              <span className="flex shrink-0 items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => actions.onShowRouteMap?.()}
+                  className="inline-flex min-h-[30px] items-center rounded-lg bg-brand px-2 text-[12px] font-extrabold text-white active:bg-brand-600"
+                  data-testid="landmark-next-map"
+                >
+                  {tr('지도 보기', 'View map')}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    actions.onDismissLandmarkFollowUp?.();
+                    onAdd();
+                  }}
+                  className="inline-flex min-h-[30px] items-center rounded-lg bg-white px-2 text-[12px] font-bold text-brand-700 ring-1 ring-brand-200 active:bg-brand-100"
+                  data-testid="landmark-next-add"
+                >
+                  {tr('다음 장소 추가', 'Add next place')}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => actions.onDismissLandmarkFollowUp?.()}
+                  className="flex h-[30px] w-6 shrink-0 items-center justify-center rounded-full text-brand-700 active:bg-white"
+                  aria-label={tr('다음 행동 안내 닫기', 'Dismiss next-step tip')}
+                  data-testid="landmark-next-close"
+                >
+                  <X size={12} aria-hidden="true" />
+                </button>
+              </span>
+            </div>
+          )}
+          <div className="relative">
           {tbdCount > 0 && (
             <div className="mb-1.5 flex items-center gap-1.5 pl-[56px]" data-testid="timeline-filter">
               <button
@@ -1155,7 +1216,8 @@ export function TimelineTab({
               {tr('시간 미정 항목이 없어요.', 'No items without a time.')}
             </div>
           )}
-        </div>
+          </div>
+        </>
       )}
 
       {local.length > 0 && (

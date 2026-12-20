@@ -1,0 +1,164 @@
+/**
+ * v23.87 단위 검증 — v23.86 3자 외부 평가의 '설명서형 과밀' 후속·다음 행동 유도 제안을 무료 범위에서 보완
+ *   ① 버전·서비스워커 일치(package.json · version.ts · sw.js = 0.8.87 / v23.87)
+ *   ② 페이월 '자세한 이용 안내' 불릿 7줄 → '가격·자동 갱신 없음 / 환불·플랫폼 / 데이터·복원' 3묶음 압축
+ *      (약관 사실·문구 유지: 3,900원·VAT 포함·Google Play·청약철회 7일·아이폰·패스 복원·오프라인 팩)
+ *   ③ 게스트 시트 첫 화면 액션 단일화 — 1단계(백업 저장 확인) 전에는 로그인 영역을 접힌 details(login-fold)로
+ *      낮추고 백업 버튼 하나만 브랜드 채움 · 백업 완료 여부를 guest-sheet-backup-status 로 연결 ·
+ *      확인 뒤에는 로그인 영역이 열리고 Google 이 주 버튼(자동 이관 약속 없음)
+ *   ④ 빈 일정 추천 랜드마크 1탭 뒤 다음 행동 유도 — '지도에 1번 핀이 찍혔어요' + [지도 보기]·[다음 장소 추가]·[닫기]
+ *   ⑤ 지도 안내 펼침 각주 톤·밀도 통일 — 기본 줄·4km/h 어림값 줄을 같은 12px ink-mute 묶음으로(13px 상자 제거)
+ *   ⑥ 무료 원칙·보류 항목 불변 · v23.87 검사 3종 등록
+ *
+ *   npm run verify:v2387:unit
+ */
+import { readFileSync } from 'node:fs';
+import { APP_VERSION, APP_VERSION_LABEL, BUILD_TAG, SW_CACHE_VERSION } from '../src/lib/version';
+
+const results: { name: string; ok: boolean; detail: string }[] = [];
+function check(name: string, fn: () => string) {
+  try {
+    const detail = fn();
+    results.push({ name, ok: true, detail });
+    console.log(`PASS · ${name} — ${detail}`);
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : String(error);
+    results.push({ name, ok: false, detail });
+    console.log(`FAIL · ${name} — ${detail}`);
+  }
+}
+function ok(cond: boolean, message: string) {
+  if (!cond) throw new Error(message);
+}
+const read = (file: string) => readFileSync(file, 'utf8');
+const code = (file: string) => read(file).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+
+/* ① */
+check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조)', () => {
+  const pkg = JSON.parse(read('package.json'));
+  const sw = read('public/sw.js');
+  ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
+  ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
+  ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
+  ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
+  ok(BUILD_TAG === 'v23.87', BUILD_TAG);
+  ok(pkg.version === '0.8.87', pkg.version);
+  return APP_VERSION_LABEL;
+});
+
+/* ② */
+check("② 페이월 '자세한 이용 안내' — 불릿 7줄 → 가격·자동 갱신 없음 / 환불·플랫폼 / 데이터·복원 3묶음(사실 유지)", () => {
+  const pro = code('src/components/ProModal.tsx');
+  ok(/data-testid="pro-terms-groups"/.test(pro), 'pro-terms-groups 묶음이 없다');
+  const at = pro.indexOf('data-testid="pro-terms-groups"');
+  const block = pro.slice(at - 200, pro.indexOf('</details>', at));
+  const ids = ['pro-terms-group-price', 'pro-terms-group-platform', 'pro-terms-group-data'];
+  let prev = -1;
+  for (const id of ids) {
+    const i = block.indexOf(`data-testid="${id}"`);
+    ok(i > prev, `${id} 순서·존재가 바르지 않다`);
+    prev = i;
+  }
+  ok((block.match(/data-testid="pro-terms-group-/g) ?? []).length === 3, '묶음이 3개가 아니다');
+  ok(/가격 · 자동 갱신 없음/.test(block) && /환불 · 플랫폼/.test(block) && /데이터 · 복원/.test(block), '3묶음 라벨이 없다');
+  /* 옛 불릿 나열('· ')이 남지 않는다 */
+  ok(!/<p>· /.test(block), '옛 불릿 7줄 나열이 남았다');
+  ok((block.match(/<p data-testid="pro-terms-group-/g) ?? []).length === 3, '묶음 문단 수가 3이 아니다');
+  /* 약관 사실 유지 */
+  for (const fact of ['일정 1건 3,900원', '30일', '자동 갱신 없음', '정식 출시 예정가이며 VAT가 포함된 금액', 'Google Play에서 결제·해지·환불', '청약철회는 결제 후 7일 이내', '아이폰(사파리 홈 화면 앱)', '오프라인 팩은 계속 열려요', '패스 복원']) {
+    ok(block.includes(fact), `약관 사실 누락: ${fact}`);
+  }
+  ok(/text-\[12px\]/.test(block) && /leading-\[18px\]/.test(block), '본문 12px·18px 줄간격이 아니다');
+  /* 3,900원 표시는 접힌 이용 안내 밖에서 한 곳 */
+  const outside = pro.replace(/<details[\s\S]*?<\/details>/g, '');
+  ok((outside.match(/3,900원/g) ?? []).length === 1, '3,900원 표기가 한 곳이 아니다');
+  return '3묶음(가격 72px·환불 72px·데이터 54px급 · 12px/18px) · 불릿 7줄 제거 · 약관 사실 유지';
+});
+
+/* ③ */
+check('③ 게스트 시트 첫 화면 단일 액션 — 백업 확인 전 로그인 접기(login-fold) · 백업 상태 표시 · 확인 후 Google 주 버튼', () => {
+  const g = code('src/components/GuestSaveSheet.tsx');
+  ok(/data-testid="guest-sheet-backup-status"/.test(g), '백업 상태 표시(guest-sheet-backup-status)가 없다');
+  ok(/data-state=\{backupConfirmed \? 'done' : lastBackupAt \? 'unconfirmed' : 'none'\}/.test(g), '백업 상태 data-state 가 없다');
+  ok(/백업 저장 확인됨 — 이제 2단계 로그인 차례예요/.test(g), '완료 상태 문구가 없다');
+  ok(/백업 상태 · 아직 저장 전/.test(g), '저장 전 상태 문구가 없다');
+  ok(/data-testid="guest-sheet-login-fold"/.test(g) && /<details\s+className="group !mt-2 rounded-xl/.test(g), '로그인 접기(details)가 없다');
+  const foldAt = g.indexOf('data-testid="guest-sheet-login-fold"');
+  const foldBlock = g.slice(foldAt, foldAt + 3000);
+  ok(/data-testid="guest-sheet-login-fold-summary"/.test(foldBlock), '접기 요약 줄이 없다');
+  ok(/② 로그인 — 백업 파일을 저장한 뒤에 눌러요/.test(foldBlock) && /② 로그인 — 위에서 1단계를 확인하면 열려요/.test(foldBlock), '접기 요약 문구가 상태를 말하지 않는다');
+  ok(/data-testid="guest-sheet-login-note"/.test(foldBlock) && /로그인해도 이 일정은 계정으로 넘어가지 않아요/.test(foldBlock), '로그인 고지가 접기 안에 없다');
+  ok(/data-testid="guest-sheet-link-google"/.test(foldBlock) && /data-emphasis="outline"/.test(foldBlock), '접힌 상태의 Google 버튼이 보조(outline)가 아니다');
+  ok(/data-testid="guest-sheet-login-group" data-state="open"/.test(g), '확인 뒤 열린 로그인 영역이 없다');
+  const openAt = g.indexOf('data-testid="guest-sheet-login-group"');
+  const openBlock = g.slice(openAt, openAt + 1800);
+  ok(/data-testid="guest-sheet-link-google"/.test(openBlock) && /data-emphasis="primary"/.test(openBlock) && /className="btn-primary/.test(openBlock), '확인 뒤 Google 버튼이 주 버튼이 아니다');
+  ok(/\{backupConfirmed \? \(/.test(g.slice(openAt - 400, openAt)), '확인 뒤에만 로그인 영역을 여는 조건이 아니다');
+  /* 첫 화면 주 버튼 하나 — 백업 버튼은 확인 전 btn-primary, 확인 뒤 secondary */
+  ok(/data-testid="guest-sheet-backup"/.test(g) && /data-emphasis=\{backupConfirmed \? 'secondary' : 'primary'\}/.test(g), '백업 버튼 강조 전환이 없다');
+  /* 카카오·자동 이관 약속 없음 */
+  ok(!/자동으로 옮|자동 이관 시작/.test(g), '자동 이관을 약속한다');
+  return '백업 확인 전: 백업 버튼 1개(primary) + 로그인 접기(outline) · 상태 표시 none→done · 확인 후 Google primary';
+});
+
+/* ④ */
+check("④ 빈 일정 추천 랜드마크 1탭 뒤 다음 행동 — '지도에 1번 핀이 찍혔어요' + [지도 보기]·[다음 장소 추가]·[닫기]", () => {
+  const ps = code('src/components/plan/PlanScreen.tsx');
+  const tl = code('src/components/plan/TimelineTab.tsx');
+  ok(/const \[landmarkFollowUp, setLandmarkFollowUp\] = useState<\{ title: string \} \| null>\(null\)/.test(ps), '랜드마크 다음 행동 상태가 없다');
+  ok(/setLandmarkFollowUp\(\{ title \}\)/.test(ps), '랜드마크 추가 뒤 다음 행동을 켜지 않는다');
+  ok(/onShowRouteMap: \(\) => \{/.test(ps) && /scrollIntoView\(\{ behavior: 'smooth', block: 'start' \}\)/.test(ps), '지도 보기(지도로 스크롤)가 없다');
+  ok(/onDismissLandmarkFollowUp: \(\) => setLandmarkFollowUp\(null\)/.test(ps), '안내 닫기 액션이 없다');
+  ok(/landmarkFollowUp=\{landmarkFollowUp\}/.test(ps), 'TimelineTab 에 다음 행동 상태를 넘기지 않는다');
+  ok(/data-testid="landmark-next-action"/.test(tl) && /data-testid="landmark-next-text"/.test(tl), '다음 행동 안내 줄이 없다');
+  ok(/지도에 \$\{firstPlaceNo\}번 핀이 찍혔어요/.test(tl), '핀 안내 문구가 없다');
+  ok(/data-testid="landmark-next-map"/.test(tl) && /actions\.onShowRouteMap\?\.\(\)/.test(tl), '[지도 보기] 버튼이 없다');
+  ok(/data-testid="landmark-next-add"/.test(tl) && /data-testid="landmark-next-close"/.test(tl), '[다음 장소 추가]·[닫기] 버튼이 없다');
+  ok(/local\.length > 0 && landmarkFollowUp &&/.test(tl), '항목이 생긴 뒤에만 안내가 보이는 조건이 아니다');
+  ok(/const firstPlaceNo = placeNumbers\.values\(\)\.next\(\)\.value \?\? 1/.test(tl), '첫 장소 번호(보통 1) 계산이 없다');
+  /* 기존 토스트·자동 시드 계약 유지 */
+  ok(/Day \$\{day\}에 추가했어요 · \$\{title\}/.test(ps) && /duration: 3000/.test(ps), '기존 랜드마크 토스트(3초)가 사라졌다');
+  ok(!/useEffect\([^)]*quickAddLandmark/s.test(ps), '추천을 자동으로 시드한다(보류 항목 위반)');
+  return "'지도에 1번 핀이 찍혔어요' + [지도 보기](스크롤)·[다음 장소 추가](장소 시트)·[닫기] · 토스트 유지";
+});
+
+/* ⑤ */
+check('⑤ 지도 안내 펼침 각주 톤·밀도 통일 — 기본 줄·4km/h 어림값 12px ink-mute 한 묶음(13px 회색 상자 제거)', () => {
+  const rm = code('src/components/plan/RouteMap.tsx');
+  ok(/data-testid="map-note-footnotes"/.test(rm), 'map-note-footnotes 묶음이 없다');
+  const at = rm.indexOf('data-testid="map-note-footnotes"');
+  const block = rm.slice(at - 200, at + 1400);
+  ok(/className="space-y-0\.5 text-\[12px\] leading-snug text-ink-mute"/.test(block) && /className="mt-1 text-\[12px\] leading-snug text-ink-mute" data-testid="map-note-default-line"/.test(block) && /className="mt-0\.5 text-\[12px\] leading-snug text-ink-mute" data-testid="map-note-detail"/.test(block), '각주 묶음·두 줄이 12px ink-mute 가 아니다');
+  ok(/data-testid="map-note-default-line"/.test(block) && /data-testid="map-note-detail"/.test(block), '기본 줄·상세 줄이 묶음 안에 없다');
+  ok(/번호 핀을 누르면 장소 정보 · 배지를 누르면 근거 · 📝는 메모 핀/.test(block), '기본 줄 문구가 사라졌다');
+  ok(/거리·도보는 직선거리 4km\/h 어림값 · 실제와 다를 수 있어요/.test(block), '4km/h 어림값 문구가 사라졌다');
+  ok(!/rounded-lg bg-\[#F7F8FA\] px-2 py-0\.5 text-\[13px\]/.test(rm), '옛 13px 회색 상자 상세 줄이 남았다');
+  /* 배지 근거 4종·한계 줄 계약 유지 */
+  ok(/영업시간·평점은 담기지 않아요/.test(rm) && /도보 시속 4km/.test(rm) && /대중교통 경로는 계산하지 않아요/.test(rm), '배지 근거 사실이 사라졌다');
+  ok(/구간을 누르면 지도 앱 길찾기 · 대중교통·운전 시간은 계산하지 않아요/.test(rm), '한계 줄 문구가 사라졌다');
+  return 'map-note-footnotes 12px ink-mute · 기본 줄+4km/h 한 묶음 · 13px 회색 상자 제거 · 배지 근거·한계 줄 유지';
+});
+
+/* ⑥ */
+check('⑥ 무료 원칙·보류 항목 불변 · v23.87 검사 3종 등록', () => {
+  const all = [
+    code('src/components/ProModal.tsx'),
+    code('src/components/GuestSaveSheet.tsx'),
+    code('src/components/plan/PlanScreen.tsx'),
+    code('src/components/plan/TimelineTab.tsx'),
+    code('src/components/plan/RouteMap.tsx'),
+  ].join('\n');
+  ok(!/service_role/.test(all), 'service_role 키가 들어갔다');
+  ok(!/VITE_GOOGLE_MAPS_API_KEY/.test(all), '유료 지도 키를 화면 코드에서 참조한다');
+  ok(!/카드 등록|결제하기|purchase\(/.test(all), '결제·카드 흐름이 생겼다');
+  ok(!/자동으로 옮|자동 이관 시작/.test(all), '게스트 자동 이관을 약속하고 있다');
+  const pkg = JSON.parse(read('package.json'));
+  for (const name of ['verify:v2387:unit', 'verify:v2387', 'v2387-live-shots']) {
+    ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
+  }
+  return '무료 범위·자동 이관 0 · 검사 3종 등록';
+});
+
+const failed = results.filter((r) => !r.ok);
+console.log(`\n==== v23.87 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+if (failed.length) process.exitCode = 1;

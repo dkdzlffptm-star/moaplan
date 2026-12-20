@@ -256,7 +256,7 @@ try {
   record(
     '② 390px — 지도 메타 1탭 펼침: 배지 4개(12px) 한 줄 · 기본 줄 12px · 상세 안내(4km)도 같은 펼침에 · 자세히 버튼 없음 · 넘침 0',
     Boolean(open.line) && open.line?.fs === 12 && open.line?.text?.includes('번호 핀을 누르면 장소 정보') && (open.line?.h ?? 99) <= 20 && open.badges.length === 4 && open.badges.every((t) => Math.abs(t - open.badges[0]) <= 8) && open.badgeFs.every((f) => f === 12) && (open.note?.h ?? 0) > 100 &&
-      Boolean(open.detail) && open.detail?.fs === 13 && /직선거리 4km.h 어림값 · 실제와 다를 수 있어요/.test(open.detail?.text ?? '') && open.more === false && open.scrollW <= 390,
+      Boolean(open.detail) && open.detail?.fs === 12 && /직선거리 4km.h 어림값 · 실제와 다를 수 있어요/.test(open.detail?.text ?? '') && open.more === false && open.scrollW <= 390,
     `기본 줄 fs=${open.line?.fs} h=${open.line?.h} · 배지 fs=${open.badgeFs.join('/')} top=${open.badges.join('/')} · 상세 fs=${open.detail?.fs} h=${open.detail?.h} · 자세히버튼=${open.more} · map-note h=${open.note?.h}`,
   );
   await p.getByTestId('map-badge-source').click().catch(() => undefined);
@@ -288,7 +288,7 @@ try {
   });
   record(
     '②-3 390px — 접으면 상세 안내·본문이 사라지고 토글 한 줄로 돌아온다 → 다시 1탭에 상세 안내 12px(4km 기준 문구)',
-    closedAgain.detail === false && closedAgain.body === false && /지도 안내 · 출처\(/.test(closedAgain.toggle) && Boolean(nd) && nd?.fs === 13 && /직선거리 4km.h 어림값 · 실제와 다를 수 있어요/.test(nd?.text ?? ''),
+    closedAgain.detail === false && closedAgain.body === false && /지도 안내 · 출처\(/.test(closedAgain.toggle) && Boolean(nd) && nd?.fs === 12 && /직선거리 4km.h 어림값 · 실제와 다를 수 있어요/.test(nd?.text ?? ''),
     `접힘 detail=${closedAgain.detail} body=${closedAgain.body} · 다시 펼침 fs=${nd?.fs ?? '없음'}`,
   );
 
