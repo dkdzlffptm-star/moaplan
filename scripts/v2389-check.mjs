@@ -342,6 +342,26 @@ try {
     await p.waitForTimeout(350);
     const closed = await readMap();
     const sameRow = Boolean(closed.detail && closed.ext) && !(closed.ext.top >= closed.detail.bottom - 1) && Math.abs((closed.detail.top + closed.detail.bottom) / 2 - (closed.ext.top + closed.ext.bottom) / 2) <= 14;
+    /* v23.89 ③ 교차검증 — 외부 길찾기 after 히트박스(±7px)가 위 메타 토글 히트박스와 겹치지 않는지 실측(가로 분리). */
+    const hitCheck = await p.evaluate(() => {
+      const hitOf = (id) => {
+        const el = document.querySelector(`[data-testid="${id}"]`);
+        if (!el) return null;
+        const a = getComputedStyle(el, '::after');
+        const r = el.getBoundingClientRect();
+        if (!(a.content && a.content !== 'none' && /absolute/.test(a.position))) return { left: r.left, right: r.right, top: r.top, bottom: r.bottom };
+        return { left: r.left, right: r.right, top: r.top + (parseFloat(a.top) || 0), bottom: r.bottom - (parseFloat(a.bottom) || 0) };
+      };
+      const inter = (x, y) => Boolean(x && y) && !(x.right <= y.left || x.left >= y.right || x.bottom <= y.top || x.top >= y.bottom);
+      const toggle = hitOf('map-meta-toggle');
+      const ext = hitOf('map-external-directions');
+      return { toggleOverlap: inter(toggle, ext), toggle, ext };
+    });
+    record(
+      `④-c ${w}px — 외부 지도 길찾기 누름 띠(44px)가 메타 토글 누름 띠와 겹치지 않는다(가로 분리)`,
+      hitCheck.toggleOverlap === false,
+      `toggle x${Math.round(hitCheck.toggle?.left)}~${Math.round(hitCheck.toggle?.right)} y${Math.round(hitCheck.toggle?.top)}~${Math.round(hitCheck.toggle?.bottom)} · ext x${Math.round(hitCheck.ext?.left)}~${Math.round(hitCheck.ext?.right)} y${Math.round(hitCheck.ext?.top)}~${Math.round(hitCheck.ext?.bottom)} · overlap=${hitCheck.toggleOverlap}`,
+    );
     const okClosed =
       Boolean(closed.toggle && closed.source && closed.detail && closed.ext && closed.limit) &&
       closed.toggle.text === '지도 안내' && closed.toggle.fs === 12 && closed.toggle.h <= 30 &&

@@ -515,8 +515,10 @@ export function LeafletMap({
       {online && tiles !== 'ok' && (
         /* v23.89 ② — 타일 로딩 안내를 지도 위쪽 전체 폭 띠에서 아래 가운데 알약으로 내렸다.
            해외 지도에서 위쪽 왼쪽의 '해외 일정 · 구글맵 자동' 배지와 한 줄로 붙어 보이고,
-           화면 아래 토스트와도 겹쳐 보이던 문제(외부 평가 Gemini)를 맞춤. */
-        <div className="pointer-events-none absolute bottom-5 left-1/2 z-[500] max-w-[calc(100%-24px)] -translate-x-1/2 whitespace-nowrap rounded-full bg-white/90 px-2.5 py-0.5 text-center text-[10px] font-semibold text-ink-mute shadow-sm" data-testid="map-loading-notice">
+           화면 아래 토스트와도 겹쳐 보이던 문제(외부 평가 Gemini)를 맞춤.
+           v23.89 교차검증 반영 — 긴 실패 문구('핀·동선은 그대로예요 · …')는 360px 에서 줄바꿈되게
+           nowrap·알약 모양은 짧은 '불러오는 중' 일 때만 적용한다. */}
+        <div className={`pointer-events-none absolute bottom-5 left-1/2 z-[500] max-w-[calc(100%-24px)] -translate-x-1/2 text-center text-[10px] font-semibold text-ink-mute shadow-sm ${tiles === 'loading' ? 'whitespace-nowrap rounded-full px-2.5 py-0.5' : 'rounded-xl px-2 py-1'} bg-white/90`} data-testid="map-loading-notice">
           {tiles === 'loading'
             ? tr('지도 타일 불러오는 중…', 'Loading map tiles…')
             : tr('핀·동선은 그대로예요 · 지도 배경은 연결되면 채워져요', 'Pins and routes are exact · map background fills in when connected')}

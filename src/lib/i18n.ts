@@ -285,7 +285,7 @@ const MESSAGES: Record<string, { ko: string; en: string }> = {
     ko: "브라우저 기록을 지우거나 기기를 바꾸면 게스트 일정이 사라질 수 있어요. 1/2 백업 파일을 저장하고 2/2 Google로 로그인한 뒤 마이 › '백업 파일에서 복원'으로 불러오면 이어져요. 카카오 로그인은 새 계정으로 시작돼요.",
     en: "Clearing browser data or switching devices can lose guest plans. 1/2 Save a backup file, 2/2 sign in with Google, then restore it under My › 'Restore from backup file'. Signing in with Kakao starts a new account.",
   },
-  'me.guestWarnCta': { ko: 'Google로 연결', en: 'Link Google' },
+  'me.guestWarnCta': { ko: 'Google로 로그인', en: 'Sign in with Google' },
   'me.guestWarnLater': { ko: '나중에', en: 'Later' },
   'me.guestLinkDone': { ko: 'Google 계정에 연결했어요. 이제 다른 기기에서도 이어서 쓸 수 있어요.', en: 'Linked to Google. You can continue on other devices.' },
   'me.guestLinkFail': { ko: 'Google 연결을 시작하지 못했어요. 잠시 후 다시 시도해 주세요.', en: "Couldn't start Google linking. Please try again." },

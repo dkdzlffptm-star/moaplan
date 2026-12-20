@@ -52,6 +52,8 @@ check("② 마이↔홈↔시트 문구 일원화 — '1/2 백업 저장 → 2/2
   ok(/1\/2 백업 파일을 저장하고 2\/2 Google로 로그인한 뒤 마이 › '백업 파일에서 복원'으로 불러오면 이어져요/.test(body), '마이 배너 본문이 백업→로그인→복원 흐름과 어긋난다');
   ok(/카카오 로그인은 새 계정으로 시작돼요/.test(body), '마이 배너의 카카오 새 계정 안내가 없다');
   ok(!/지금 일정 그대로 이어지고/.test(i18n), '자동 이관처럼 읽히는 옛 문구가 남았다');
+  /* v23.89 교차검증 반영 — 버튼 라벨도('Google로 연결' → 'Google로 로그인') 시트·본문과 같은 말로. */
+  ok(/'me\.guestWarnCta': \{ ko: 'Google로 로그인', en: 'Sign in with Google' \}/.test(i18n), '마이 배너 버튼 라벨이 로그인 흐름과 어긋난다');
   ok(/Save a backup file, 2\/2 sign in with Google, then restore it/.test(body), '영문 배너 본문이 흐름과 어긋난다');
 
   const hs = code('src/components/HomeScreen.tsx');
@@ -121,6 +123,7 @@ check('④ 상단 띠 중첩 완화 + 타일 로딩 안내 이동 — 랜드마�
   const lfBlock = lf.slice(lfAt - 500, lfAt + 400);
   ok(/data-testid="map-loading-notice"/.test(lfBlock), '기본 지도 로딩 안내에 testid 가 없다');
   ok(/bottom-5 left-1\/2/.test(lfBlock) && /-translate-x-1\/2/.test(lfBlock) && !/inset-x-2 top-2/.test(lfBlock), '기본 지도 로딩 안내가 아직 지도 위 전체 폭 띠다');
+  ok(/tiles === 'loading' \? 'whitespace-nowrap rounded-full px-2\.5 py-0\.5' : 'rounded-xl px-2 py-1'/.test(lfBlock), '기본 지도 실패 문구가 360px 에서 줄바꿈되지 않는다(nowrap 조건부 아님)');
   const gm = code('src/components/map/GoogleMapView.tsx');
   const gmAt = gm.indexOf('지도 타일 불러오는 중');
   const gmBlock = gm.slice(gmAt - 500, gmAt + 400);
