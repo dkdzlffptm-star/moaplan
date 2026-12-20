@@ -356,9 +356,18 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
                 <span className="truncate font-semibold text-ink-soft">{tr('오프라인팩', 'Offline')}</span>
                 <span className="shrink-0 font-extrabold text-brand-700">{tr('저장·열람', 'Save·view')}</span>
               </li>
-              <li className="col-span-2 flex h-6 items-center justify-between gap-1 rounded-md bg-white px-1.5 ring-1 ring-[#EAF0F7]">
-                <span className="truncate font-semibold text-ink-soft">{tr('포토북 사진 담기', 'Photo book')}</span>
-                <span className="shrink-0 font-extrabold text-brand-700">{tr('30장↑ 무제한', '30+ unlimited')}</span>
+              {/*
+               * v23.96 ④ — 홀로 가로 행으로 떨어지던 '포토북 사진 담기 30장↑ 무제한'을 2열 규격에 맞춘다
+               * (Gemini Pro: 단독 행이라 윗줄 대비 리듬이 깨짐). 한 항목(li) 안에서 같은 높이·테두리의 두 칸으로
+               * 나눠 좌표 라벨·우측 값이 다른 줄과 같은 열선에 앉게 한다(간격·높이 24px·문구·testid 유지).
+               */}
+              <li className="col-span-2 grid grid-cols-2 gap-x-1">
+                <span className="flex h-6 items-center justify-between gap-1 rounded-md bg-white px-1.5 ring-1 ring-[#EAF0F7]">
+                  <span className="truncate font-semibold text-ink-soft">{tr('포토북 사진 담기', 'Photo book')}</span>
+                </span>
+                <span className="flex h-6 items-center justify-end gap-1 rounded-md bg-white px-1.5 ring-1 ring-[#EAF0F7]">
+                  <span className="shrink-0 font-extrabold text-brand-700">{tr('30장↑ 무제한', '30+ unlimited')}</span>
+                </span>
               </li>
             </ul>
           </div>

@@ -140,8 +140,8 @@ try {
   await addLandmark();
   const toast1 = await readToastState();
   record(
-    "⑤-1 390px — 상단 토스트 첫 조작 안내 — 1회째 알약 아래 '누르면 닫기 · 길게 누르면 유지'(aria-hidden · 알약 밖 형제 · 11.5px) · 토스트 innerText 는 메시지 그대로 · 자리 확보 56px",
-    Boolean(toast1?.hint) && toast1?.hint?.text === '누르면 닫기 · 길게 누르면 유지' && toast1?.hint?.hidden === 'true' && toast1?.hint?.insideToast === false && toast1?.hint?.fs === 11.5 && toast1?.text === 'Day 1에 추가했어요 · 도톤보리' && (toast1?.hint?.rect?.top ?? 0) >= (toast1?.rect?.bottom ?? 0) + 2 && toast1?.spacerH === 56 && toast1?.topAttr === 'hint' && toast1?.stored === '1' && toast1?.overlapHintBar === false && (toast1?.scrollW ?? 999) <= 390,
+    "⑤-1 390px — 상단 토스트 첫 조작 안내 — 1회째 알약 아래 '누르면 닫기 · 길게 누르면 유지'(aria-hidden · 알약 밖 형제 · 12px ink-soft 캡션) · 토스트 innerText 는 메시지 그대로 · 자리 확보 56px",
+    Boolean(toast1?.hint) && toast1?.hint?.text === '누르면 닫기 · 길게 누르면 유지' && toast1?.hint?.hidden === 'true' && toast1?.hint?.insideToast === false && toast1?.hint?.fs === 12 /* v23.96 ② 12px ink-soft 캡션 */ && toast1?.text === 'Day 1에 추가했어요 · 도톤보리' && (toast1?.hint?.rect?.top ?? 0) >= (toast1?.rect?.bottom ?? 0) + 2 && toast1?.spacerH === 56 && toast1?.topAttr === 'hint' && toast1?.stored === '1' && toast1?.overlapHintBar === false && (toast1?.scrollW ?? 999) <= 390,
     toast1 ? `"${toast1.text}" · hint "${toast1.hint?.text}" ${toast1.hint?.rect?.top}~${toast1.hint?.rect?.bottom} inside=${toast1.hint?.insideToast} · toast ${toast1.rect?.top}~${toast1.rect?.bottom} · spacer=${toast1.spacerH} attr=${toast1.topAttr} stored=${toast1.stored} · scrollW=${toast1.scrollW}` : '토스트 없음',
   );
   await shot(p, '01-toast-first-hint-390');

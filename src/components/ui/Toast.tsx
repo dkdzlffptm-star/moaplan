@@ -283,12 +283,19 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             )}
           </div>
         )}
-        {/* v23.94 ④ — 처음 1~2회만 알약 바로 아래에 조작법을 짧은 안내 줄로 보여 준다(토스트 innerText 밖 형제). */}
+        {/*
+         * v23.94 ④ — 처음 1~2회만 알약 바로 아래에 조작법을 짧은 안내 줄로 보여 준다(토스트 innerText 밖 형제).
+         * v23.96 ② — 짙은 배경 알약이 완료 토스트에 바짝 붙어 아래 여행 정보 카드를 무겁게 누르던 것을
+         * 가벼운 캡션 줄로 낮춘다(Gemini Pro: '알약 대신 가벼운 텍스트 줄').
+         * 교차검증 [중] — 배경을 완전히 빼면 지도·사진·색 배너 위로 스크롤됐을 때 대비가 떨어지므로,
+         * 그림자 없이 아주 옅은 흰 유리(白 80% · backdrop-blur-sm)만 깔아 배경이 흔들려도 읽히게 둔다.
+         * 위치(알약 아래 38px)와 자리 확보 56px·sr-only 안내·횟수 제한은 그대로다.
+         */}
         {toast && toastDismissible && firstHint && (
           <div
             aria-hidden="true"
             data-testid="toast-first-hint"
-            className="pointer-events-none absolute left-1/2 top-[38px] -translate-x-1/2 whitespace-nowrap rounded-full bg-[#191F28]/85 px-2 py-[1.5px] text-[11.5px] font-semibold leading-tight text-white shadow-sm"
+            className="pointer-events-none absolute left-1/2 top-[38px] -translate-x-1/2 whitespace-nowrap rounded-full bg-white/80 px-2 text-[12px] font-semibold leading-tight text-ink-soft backdrop-blur-sm"
           >
             {tr('누르면 닫기 · 길게 누르면 유지', 'Tap to close · hold to keep')}
           </div>

@@ -47,8 +47,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.95', BUILD_TAG);
-  ok(pkg.version === '0.8.95', pkg.version);
+  ok(BUILD_TAG === 'v23.96', BUILD_TAG);
+  ok(pkg.version === '0.8.96', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -87,7 +87,8 @@ check('③ 페이월 상단 요약부 압축 — 여백·격자 축소(3,900원 
   ok(/<div className="mt-0\.5 overflow-hidden rounded-xl border border-\[#E5E8EB\]" data-testid="pro-compare-glance">/.test(pro), '경계 카드 여백이 mt-0.5 가 아니다');
   ok(/<div className="border-b border-\[#FDE8C8\] bg-\[#FFFBF2\] px-2\.5 py-\[2px\] text-center text-\[12px\]" data-testid="pro-free-baseline">/.test(pro), '기준 줄 세로 여백이 py-[2px] 가 아니다');
   ok(/<ul className="mt-0\.5 grid grid-cols-2 gap-x-1 gap-y-\[3px\] text-\[12px\]">/.test(pro), "'패스에서 열려요' 격자 간격이 축소되지 않았다");
-  ok((pro.match(/h-6 items-center justify-between/g) ?? []).length >= 4 && (pro.match(/col-span-2 flex h-6/g) ?? []).length === 1, '격자 칸 높이가 h-6(24px) 로 줄지 않았다');
+  /* v23.96 ④ 계약 갱신 — 포토북 단독 가로 행이 col-span-2 grid 두 칸(h-6)으로 바뀌었다 */
+  ok((pro.match(/h-6 items-center/g) ?? []).length >= 6 && (pro.match(/col-span-2 grid grid-cols-2 gap-x-1/) ?? []).length === 1, '격자 칸 높이가 h-6(24px) 로 줄지 않았다');
   const outsideTerms = pro.replace(/<details[\s\S]*?<\/details>/g, '');
   ok((outsideTerms.match(/3,900원/g) ?? []).length === 1, `약관 밖 3,900원 표기가 ${(outsideTerms.match(/3,900원/g) ?? []).length}곳이다(1곳이어야 함)`);
   ok(/data-testid=\{`pro-option-\$\{opt\.id\}`\}/.test(pro), 'pro-option-${opt.id} 가 사라졌다');
@@ -139,7 +140,8 @@ check("⑥ 05h 첫 화면 밀도(힌트 간격) · 토스트 힌트 재확인 �
   ok(hintAt > 0, 'toast-first-hint 가 없다');
   const hintBlock = toast.slice(hintAt - 300, hintAt + 420);
   ok(/aria-hidden="true"/.test(hintBlock) && /absolute left-1\/2 top-\[38px\] -translate-x-1\/2/.test(hintBlock), '첫 안내 줄이 알약 아래 38px 위치가 아니다');
-  ok(/px-2 py-\[1\.5px\] text-\[11\.5px\] font-semibold leading-tight text-white/.test(hintBlock), '첫 안내 줄이 11.5px·py-[1.5px] 가 아니다');
+  /* v23.96 ② 계약 갱신 — 힌트 알약이 배경 없는 12px ink-soft 캡션 줄로 바뀌었다 */
+  ok(/text-\[12px\] font-semibold leading-tight text-ink-soft/.test(hintBlock), '첫 안내 줄이 12px ink-soft 캡션 줄이 아니다');
   ok(hintAt > toast.indexOf('data-testid="toast-close"'), '첫 안내가 토스트 본문 안에 들어간다(innerText 오염)');
   ok(/root\.setAttribute\('data-top-toast', firstHint \? 'hint' : '1'\)/.test(toast), "data-top-toast 를 'hint' 로 켜지 않는다");
   ok(/html\[data-top-toast='hint'\] \.plan-toast-spacer\s*\{[^}]*height:\s*56px/.test(css), '안내 줄 높이만큼 자리를 비우는 규칙(56px)이 없다');

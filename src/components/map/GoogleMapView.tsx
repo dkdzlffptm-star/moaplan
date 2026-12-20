@@ -519,10 +519,28 @@ export function GoogleMapView({
           <div
             className="pointer-events-none absolute left-1/2 top-[46px] z-[500] inline-flex max-w-[calc(100%-24px)] -translate-x-1/2 items-center gap-1 whitespace-nowrap rounded-full bg-white/95 px-2.5 py-0.5 text-center text-[10px] font-semibold text-ink-mute shadow-sm"
             data-testid="map-loading-notice"
-            role="status"
           >
-            <Loader2 size={10} className="shrink-0 animate-spin motion-reduce:animate-none" aria-hidden="true" />
-            {tr('지도 타일 불러오는 중…', 'Loading map tiles…')}
+            {/* v23.96 교차검증 [하] — role=status 는 스피너·안내 문구에만 두고 버튼은 그 밖에 둔다(라이브 영역 안 버튼 중첩 제거). */}
+            <span className="inline-flex items-center gap-1" role="status">
+              <Loader2 size={10} className="shrink-0 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+              <span>{tr('지도 타일 불러오는 중…', 'Loading map tiles…')}</span>
+            </span>
+            {/*
+             * v23.96 ③ — 구글맵 타일을 기다리는 동안 기다리지 않고 바로 OSM 기본 지도로 넘어가는 가벼운 보조 버튼.
+             * 구글맵 데모 키 한도 소진·느린 회선에서 '스피너에 머무는' 체감을 줄인다(누르면 onUnavailable → MapView 가 기본 지도로 전환).
+             * 누름 띠 after:-inset-y-[15px] — 보이는 15px 높이를 44px 이상 누름 영역으로 넓힌다(교차검증 [하]).
+             */}
+            <button
+              type="button"
+              onClick={() => {
+                setFailed(true);
+                onUnavailable();
+              }}
+              className="pointer-events-auto relative ml-0.5 inline-flex shrink-0 items-center whitespace-nowrap rounded-full bg-[#F1F7FF] px-2 py-[2px] text-[11px] font-bold leading-none text-brand-700 ring-1 ring-[#B9D2FF] after:absolute after:-inset-y-[15px] after:inset-x-0 after:content-[''] active:bg-brand-50"
+              data-testid="map-loading-skip"
+            >
+              {tr('기본 지도로 바로 보기', 'Use basic map')}
+            </button>
           </div>
         </>
       )}

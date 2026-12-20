@@ -546,37 +546,63 @@ export function SettingsScreen({
               >
                 {tr('저장·백업 안내 다시 보기', 'See where my plans are saved')}
               </button>
-            <div className="mt-2.5 flex gap-1.5">
-              {/* v23.40: 데모(로컬 백엔드)에서는 연결이 꺼져 있어 누를 수 없는 파란 주 버튼만 남았다 —
-                  로그인 화면의 '출시 예정'과 어긋나 보이던 자리(외부 평가 2회 지적). 대신 이유를 한 줄로 적는다.
-                  실서버에서는 종전대로 Google 연결(linkIdentity) 버튼이다. */}
-              {dataMode === 'supabase' ? (
-                <button
-                  type="button"
-                  disabled={linking}
-                  onClick={() => void linkGoogle()}
-                  className="flex flex-1 items-center justify-center gap-1 rounded-xl bg-[#3186FF] py-2 text-[12px] font-bold text-white disabled:opacity-60"
-                  data-testid="guest-link-google"
-                >
-                  {linking ? tr('연결 중…', 'Linking…') : t('me.guestWarnCta')}
-                </button>
-              ) : (
-                <p
-                  className="flex flex-1 items-center px-0.5 text-[10.5px] font-semibold leading-snug text-[#7A5A12]"
-                  data-testid="guest-link-demo-note"
-                >
-                  {/* v23.46 — 흰 상자에 두 줄로 들어가며 바로 위 본문('Google로 연결하면 이어지고…')과 같은 말을
-                      되풀이했다. 데모에서만 다른 사실(연결이 꺼져 있다)만 한 줄로 남긴다. */}
-                  {tr('데모에서는 계정 연결이 꺼져 있어요', 'Linking is off in this demo')}
-                </p>
-              )}
+            {/*
+             * v23.96 ① — 버튼 우선순위를 게스트 저장 시트(GuestSaveSheet)와 같은 2단계로 맞춘다(Gemini Pro):
+             * 1/2 백업 저장(주 강조 · 브랜드 채움) → 2/2 Google로 로그인(보조 · 흰 테두리) → 복원.
+             * 예전에는 이 카드만 'Google로 로그인'이 파란 주 버튼이라 진입 경로에 따라 행동 순서가 달라 보였다.
+             * v23.40: 데모(로컬 백엔드)에서는 연결이 꺼져 있으므로 Google 버튼 대신 이유를 한 줄로 적는다.
+             * 1/2 백업 저장은 데모에서도 그대로 동작한다(exportBackup — 마이 백업·복원 카드와 같은 함수).
+             */}
+            <div className="mt-2.5 space-y-1.5" data-testid="guest-warn-actions">
               <button
                 type="button"
-                onClick={() => setGuestWarnOpen(false)}
-                className="rounded-xl bg-white px-3 py-2 text-[12px] font-bold text-[#7A5A12] ring-1 ring-[#F3D9A4]"
+                disabled={backupBusy === 'export'}
+                onClick={() => void exportBackup()}
+                className="flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl bg-[#3186FF] py-2 text-[13px] font-bold text-white disabled:opacity-60"
+                data-testid="guest-warn-backup"
+                data-emphasis="primary"
               >
-                {t('me.guestWarnLater')}
+                <span className="flex h-4 min-w-[22px] shrink-0 items-center justify-center rounded-full bg-white/25 px-1 text-[12px] font-black leading-none text-white">
+                  1/2
+                </span>
+                <Download size={15} aria-hidden="true" />
+                {backupBusy === 'export' ? tr('백업 만드는 중…', 'Preparing backup…') : tr('백업 저장', 'Save backup')}
               </button>
+              <div className="flex gap-1.5">
+                {dataMode === 'supabase' ? (
+                  <button
+                    type="button"
+                    disabled={linking}
+                    onClick={() => void linkGoogle()}
+                    className="flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-white py-2 text-[13px] font-bold text-ink-soft ring-1 ring-[#E5E8EB] active:bg-[#F7F8FA] disabled:opacity-60"
+                    data-testid="guest-link-google"
+                    data-emphasis="secondary"
+                  >
+                    <span className="flex h-4 min-w-[22px] shrink-0 items-center justify-center rounded-full bg-brand-50 px-1 text-[12px] font-black leading-none text-brand ring-1 ring-brand-200">
+                      2/2
+                    </span>
+                    <Smartphone size={15} aria-hidden="true" />
+                    {linking ? tr('연결 중…', 'Linking…') : t('me.guestWarnCta')}
+                  </button>
+                ) : (
+                  <p
+                    className="flex flex-1 items-center px-0.5 text-[12px] font-semibold leading-snug text-[#7A5A12]"
+                    data-testid="guest-link-demo-note"
+                  >
+                    {/* v23.46 — 흰 상자에 두 줄로 들어가며 바로 위 본문('Google로 연결하면 이어지고…')과 같은 말을
+                        되풀이했다. 데모에서만 다른 사실(연결이 꺼져 있다)만 한 줄로 남긴다. */}
+                    {tr('데모에서는 계정 연결이 꺼져 있어요', 'Linking is off in this demo')}
+                  </p>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setGuestWarnOpen(false)}
+                  className="min-h-[44px] rounded-xl bg-white px-3 py-2 text-[12px] font-bold text-[#7A5A12] ring-1 ring-[#F3D9A4]"
+                  data-testid="guest-warn-later"
+                >
+                  {t('me.guestWarnLater')}
+                </button>
+              </div>
             </div>
               </div>
             )}

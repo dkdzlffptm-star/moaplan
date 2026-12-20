@@ -247,8 +247,9 @@ try {
   });
   record('④ 화면 이동 후 마이는 맨 위에서 열린다(스크롤 0)', meScrollY === 0, `scrollY ${meScrollY}`);
   record('④ 데모 안내가 한 줄', me.noteLines === 1 && /데모에서는 계정 연결이 꺼져 있어요/.test(me.noteText ?? ''), `${me.noteLines}줄 · ${me.noteText ?? '없음'}`);
-  /* v23.89 ① 계약 갱신 — 1/2 백업 저장 → 2/2 Google 로그인 → 복원 흐름 문구로 늘어 4줄(227px) → 232px 이하 */
-  record('④ 데모 배너가 232px 이하(v23.84 ③ 본문 13px 상향 · v23.89 ① 흐름 문구)', (me.bannerH ?? 9e9) <= 232, `배너 ${me.bannerH}px`);
+  /* v23.89 ① 계약 갱신 — 1/2 백업 저장 → 2/2 Google 로그인 → 복원 흐름 문구로 늘어 4줄(227px) → 232px 이하
+     v23.96 ① 계약 갱신 — 펼친 본문에 '1/2 백업 저장' 주 버튼(44px) 행이 생겨 265px → 285px 이하 */
+  record('④ 데모 배너가 285px 이하(v23.84 ③ 본문 13px 상향 · v23.89 ① 흐름 문구 · v23.96 ① 1/2 백업 버튼 행)', (me.bannerH ?? 9e9) <= 285, `배너 ${me.bannerH}px`);
   /* v23.47 — 회차마다 고치지 않게 package.json 과 대조한다(v23.44 ①·v23.45 ④ 와 같은 방식). */
   const pkgVersion = JSON.parse(readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version;
   record(`④ 마이 버전 표기 = package.json ${pkgVersion}`, String(me.version).startsWith(`${pkgVersion} (`), String(me.version));
