@@ -265,9 +265,10 @@ try {
     };
   });
   const follow = await readFollow();
-  const loadOk = !follow.loadNotice || (/bottom-5/.test(follow.loadNotice.cls ?? '') && /-translate-x-1\/2/.test(follow.loadNotice.cls ?? '') && follow.toastLoadOverlap === false && follow.autoLoadOverlap === false && (follow.mapRect ? follow.loadNotice.rect.top >= (follow.mapRect.top + follow.mapRect.bottom) / 2 - 10 : true));
+  /* v23.93 ③ 계약 갱신 — 로딩 알약이 배지 바로 아래(top-[46px]) 가운데로 올라가도 해외 배지·토스트와 겹치지 않고 지도 안에 보여야 한다. */
+  const loadOk = !follow.loadNotice || (/top-\[46px\]/.test(follow.loadNotice.cls ?? '') && /-translate-x-1\/2/.test(follow.loadNotice.cls ?? '') && follow.toastLoadOverlap === false && follow.autoLoadOverlap === false && (follow.mapRect ? follow.loadNotice.rect.top >= follow.mapRect.top && follow.loadNotice.rect.top <= follow.mapRect.bottom : true));
   record(
-    "③ 390px — 랜드마크 1탭 직후: 위치 공유 말풍선·'이 기기에만 있어요' 띠 비켜남 · 다음 행동 안내 + 토스트 유지 · 타일 로딩 알약은 지도 아래(해외 배지·토스트 겹침 0) · 넘침 0",
+    "③ 390px — 랜드마크 1탭 직후: 위치 공유 말풍선·'이 기기에만 있어요' 띠 비켜남 · 다음 행동 안내 + 토스트 유지 · 타일 로딩 알약은 배지 아래 가운데(겹침 0) · 넘침 0",
     beforeFollow.liveHint === true && beforeFollow.guestStrip === false && beforeFollow.chips.length === 3 &&
       follow.follow !== null && /지도에 1번 핀이 찍혔어요/.test(follow.follow?.text ?? '') && /추가했어요/.test(follow.toast ?? '') &&
       follow.liveHint === false && follow.guestStrip === false && loadOk && follow.scrollW <= 390,

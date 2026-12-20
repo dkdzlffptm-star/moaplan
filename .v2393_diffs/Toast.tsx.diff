@@ -1,0 +1,55 @@
+diff --git a/src/components/ui/Toast.tsx b/src/components/ui/Toast.tsx
+index f67edb8..9f76763 100644
+--- a/src/components/ui/Toast.tsx
++++ b/src/components/ui/Toast.tsx
+@@ -1,4 +1,5 @@
+ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
++import { X } from 'lucide-react';
+ import { tr } from '../../lib/i18n';
+ 
+ type ToastTone = 'default' | 'success' | 'error';
+@@ -159,6 +160,11 @@ export function ToastProvider({ children }: { children: ReactNode }) {
+             : 'bottom-[calc(env(safe-area-inset-bottom,0px)+var(--toast-bottom,88px))] px-6'
+         }`}
+       >
++        {toast && toastDismissible && (
++          <span id="toast-usage-hint" className="sr-only" data-testid="toast-usage-hint">
++            {tr('누르면 닫기 · 길게 누르면 유지', 'Tap to close · hold to keep')}
++          </span>
++        )}
+         {toast && (
+           <div
+             key={toast.id}
+@@ -194,9 +200,32 @@ export function ToastProvider({ children }: { children: ReactNode }) {
+             } ${toast.action || toast.placement === 'top' ? 'pointer-events-auto' : ''} ${toastDismissible ? 'cursor-pointer' : ''}`}
+             role="status"
+             title={toastDismissible ? tr('눌러서 닫기', 'Tap to close') : undefined}
++            /* v23.93 교차검증 — role=status 래퍼의 aria-label 은 자식 메시지·× 버튼의 접근성 이름을 가릴 수 있어
++               (스크린 리더에 따라 자식을 건넌다) 래퍼에는 aria-label 을 두지 않고, 형제로 둔 sr-only 안내를
++               aria-describedby 로만 연결한다. */
++            aria-describedby={toastDismissible ? 'toast-usage-hint' : undefined}
+           >
+             {/* v23.91 ① — 상단 알약은 360px·긴 장소 이름에서도 한 줄(높이 36px)로 유지해 헤더 자리 확보(40px) 안에 반드시 들어오게 한다. */}
+             <span className={toast.placement === 'top' ? 'min-w-0 truncate' : 'min-w-0'}>{toast.message}</span>
++            {/* v23.93 ③ — 길게 누르기는 숨은 제스처라, 정지 화면·보조기기에서도 닫을 길을 보이게 × 버튼을 둔다. */}
++            {toastDismissible && (
++              <button
++                type="button"
++                aria-label={tr('알림 닫기', 'Dismiss notification')}
++                title={tr('알림 닫기', 'Dismiss notification')}
++                data-testid="toast-close"
++                className="relative -mr-1 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-current opacity-80 after:absolute after:-inset-2 after:content-[''] active:bg-white/15"
++                onPointerDown={(event) => event.stopPropagation()}
++                onPointerUp={(event) => event.stopPropagation()}
++                onPointerCancel={(event) => event.stopPropagation()}
++                onClick={(event) => {
++                  event.stopPropagation();
++                  dismiss();
++                }}
++              >
++                <X size={12} strokeWidth={2.6} aria-hidden="true" />
++              </button>
++            )}
+             {toast.action && (
+               <button
+                 type="button"

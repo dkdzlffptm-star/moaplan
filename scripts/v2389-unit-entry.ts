@@ -39,8 +39,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.92', BUILD_TAG); /* v23.90 회차 — 버전 리터럴 갱신 */
-  ok(pkg.version === '0.8.92', pkg.version);
+  ok(BUILD_TAG === 'v23.93', BUILD_TAG); /* v23.90 회차 — 버전 리터럴 갱신 */
+  ok(pkg.version === '0.8.93', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -114,7 +114,7 @@ check('③ 게스트 시트 단계 토큰 압축 — 1/2·2/2 는 진행 막대�
 });
 
 /* ④ */
-check('④ 상단 띠 중첩 완화 + 타일 로딩 안내 이동 — 랜드마크 후속 안내 중 위치 공유 말풍선·게스트 띠 숨김 · 로딩 알약은 지도 아래 가운데', () => {
+check('④ 상단 띠 중첩 완화 + 타일 로딩 안내 이동 — 랜드마크 후속 안내 중 위치 공유 말풍선·게스트 띠 숨김 · 로딩 알약은 지도 위 배지 아래 가운데(v23.93 갱신)', () => {
   const ps = code('src/components/plan/PlanScreen.tsx');
   ok(/liveHintOpen && !compactTop && !\(landmarkFollowUp && dayItems\.length > 0\)/.test(ps), '랜드마크 후속 안내 중 위치 공유 말풍선이 그대로 남는다');
   ok(/guestStripShown && subTab === 'timeline' && !\(landmarkFollowUp && dayItems\.length > 0\)/.test(ps), "랜드마크 후속 안내 중 '이 기기에만 있어요' 띠가 그대로 남는다");
@@ -124,13 +124,13 @@ check('④ 상단 띠 중첩 완화 + 타일 로딩 안내 이동 — 랜드마�
   const lfAt = lf.indexOf('지도 타일 불러오는 중');
   const lfBlock = lf.slice(lfAt - 500, lfAt + 400);
   ok(/data-testid="map-loading-notice"/.test(lfBlock), '기본 지도 로딩 안내에 testid 가 없다');
-  ok(/bottom-5 left-1\/2/.test(lfBlock) && /-translate-x-1\/2/.test(lfBlock) && !/inset-x-2 top-2/.test(lfBlock), '기본 지도 로딩 안내가 아직 지도 위 전체 폭 띠다');
+  ok(/left-1\/2 top-\[46px\]/.test(lfBlock) && /-translate-x-1\/2/.test(lfBlock) && !/inset-x-2 top-2/.test(lfBlock), '기본 지도 로딩 안내가 지도 위 배지 아래 가운데가 아니다');
   ok(/tiles === 'loading' \? 'whitespace-nowrap rounded-full px-2\.5 py-0\.5' : 'rounded-xl px-2 py-1'/.test(lfBlock), '기본 지도 실패 문구가 360px 에서 줄바꿈되지 않는다(nowrap 조건부 아님)');
   const gm = code('src/components/map/GoogleMapView.tsx');
   const gmAt = gm.indexOf('지도 타일 불러오는 중');
   const gmBlock = gm.slice(gmAt - 500, gmAt + 400);
-  ok(/data-testid="map-loading-notice"/.test(gmBlock) && /bottom-5 left-1\/2/.test(gmBlock) && /-translate-x-1\/2/.test(gmBlock), '구글 지도 로딩 안내가 아래 알약이 아니다');
-  return '후속 안내 중 live-hint·guest-first-save-strip 숨김 · 타일 로딩 안내 bottom-5 가운데 알약(상단 해외 배지·토스트와 분리)';
+  ok(/data-testid="map-loading-notice"/.test(gmBlock) && /left-1\/2 top-\[46px\]/.test(gmBlock) && /-translate-x-1\/2/.test(gmBlock), '구글 지도 로딩 안내가 배지 아래 가운데 알약이 아니다');
+  return '후속 안내 중 live-hint·guest-first-save-strip 숨김 · 타일 로딩 안내 top-38 가운데 알약(해외 배지 바로 아래 · 토스트와 분리)';
 });
 
 /* ⑤ */

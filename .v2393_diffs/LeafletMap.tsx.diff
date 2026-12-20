@@ -1,0 +1,25 @@
+diff --git a/src/components/map/LeafletMap.tsx b/src/components/map/LeafletMap.tsx
+index 6005abf..cfa8dcd 100644
+--- a/src/components/map/LeafletMap.tsx
++++ b/src/components/map/LeafletMap.tsx
+@@ -513,12 +513,14 @@ export function LeafletMap({
+         </div>
+       )}
+       {online && tiles !== 'ok' && (
+-        /* v23.89 ② — 타일 로딩 안내를 지도 위쪽 전체 폭 띠에서 아래 가운데 알약으로 내렸다.
+-           해외 지도에서 위쪽 왼쪽의 '해외 일정 · 구글맵 자동' 배지와 한 줄로 붙어 보이고,
+-           화면 아래 토스트와도 겹쳐 보이던 문제(외부 평가 Gemini)를 맞춤.
+-           v23.89 교차검증 반영 — 긴 실패 문구('핀·동선은 그대로예요 · …')는 360px 에서 줄바꿈되게
+-           nowrap·알약 모양은 짧은 '불러오는 중' 일 때만 적용한다. */
+-        <div className={`pointer-events-none absolute bottom-5 left-1/2 z-[500] max-w-[calc(100%-24px)] -translate-x-1/2 text-center text-[10px] font-semibold text-ink-mute shadow-sm ${tiles === 'loading' ? 'whitespace-nowrap rounded-full px-2.5 py-0.5' : 'rounded-xl px-2 py-1'} bg-white/90`} data-testid="map-loading-notice">
++        /*
++         * v23.89 ② — 타일 로딩 안내를 지도 위쪽 전체 폭 띠에서 가운데 알약으로 옮겼다.
++         * v23.93 ③ — 위치를 상단 배지·지도 종류 탭(높이 32 + top 8 = 40px) 아래(46px) 가운데로 올려,
++         * 05h 처럼 지도 윗부분만 화면에 보여도 '불러오는 중'이 읽히게 한다(구글맵 로딩 알약과 같은 위치·문구·모양).
++         * v23.93 교차검증 — 38px 은 미니 지도·맵 피커의 상단 탭(40px)과 2px 겹칠 수 있어 46px 로 내렸다.
++         * v23.89 교차검증 반영 — 긴 실패 문구('핀·동선은 그대로예요 · …')는 360px 에서 줄바꿈되게
++         * nowrap·알약 모양은 짧은 '불러오는 중' 일 때만 적용한다. */
++        <div className={`pointer-events-none absolute left-1/2 top-[46px] z-[500] max-w-[calc(100%-24px)] -translate-x-1/2 text-center text-[10px] font-semibold text-ink-mute shadow-sm ${tiles === 'loading' ? 'whitespace-nowrap rounded-full px-2.5 py-0.5' : 'rounded-xl px-2 py-1'} bg-white/95`} data-testid="map-loading-notice" role="status">
+           {tiles === 'loading'
+             ? tr('지도 타일 불러오는 중…', 'Loading map tiles…')
+             : tr('핀·동선은 그대로예요 · 지도 배경은 연결되면 채워져요', 'Pins and routes are exact · map background fills in when connected')}

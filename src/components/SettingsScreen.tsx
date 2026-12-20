@@ -116,6 +116,8 @@ export function SettingsScreen({
     boards: number;
     savedPlaces: number;
     entryCount: number;
+    /* v23.93 ⑧ — 복원될 일정 제목(최대 3개 + 초과 시 '+ N건')으로 올바른 백업인지 눈으로 확인한다. */
+    planTitles: string[];
   } | null>(null);
   const [theme, setTheme] = useState<ThemeMode>(getThemeMode);
   /**
@@ -440,6 +442,9 @@ export function SettingsScreen({
       boards: data?.boards?.length ?? 0,
       savedPlaces: data?.saved_places?.length ?? 0,
       entryCount: entries.length,
+      planTitles: data
+        ? data.plans.map((bundle) => (typeof bundle.plan?.title === 'string' ? bundle.plan.title.trim() : ''))
+        : [],
     });
   };
 
@@ -1235,6 +1240,21 @@ export function SettingsScreen({
                   .filter(Boolean)
                   .join(' · ') || tr(`기기 저장 항목 ${restorePreview.entryCount}개`, `${restorePreview.entryCount} device entries`)}
               </li>
+              {/* v23.93 ⑧ — 복원될 일정 제목을 최대 3개까지 보여 주고 나머지는 '+ N건'으로 줄인다. */}
+              {restorePreview.planTitles.length > 0 && (
+                <li data-testid="restore-preview-titles">
+                  <span className="font-semibold text-ink-mute">{tr('복원될 일정', 'Plans to restore')}</span>{' '}
+                  <span className="break-words">
+                    {restorePreview.planTitles
+                      .slice(0, 3)
+                      .map((title) => title || tr('이름 없는 일정', 'Untitled plan'))
+                      .join(' · ')}
+                    {restorePreview.planTitles.length > 3
+                      ? tr(` + ${restorePreview.planTitles.length - 3}건`, ` + ${restorePreview.planTitles.length - 3} more`)
+                      : ''}
+                  </span>
+                </li>
+              )}
             </ul>
             <div className="mt-4 flex gap-2">
               <button type="button" className="btn-ghost flex-1" onClick={() => setRestorePreview(null)} data-testid="restore-preview-cancel">

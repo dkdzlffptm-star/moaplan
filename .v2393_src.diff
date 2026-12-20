@@ -1,0 +1,237 @@
+diff --git a/package.json b/package.json
+index 74d1686..4aa4797 100644
+--- a/package.json
++++ b/package.json
+@@ -1,7 +1,7 @@
+ {
+   "name": "moaplan",
+   "private": true,
+-  "version": "0.8.92",
++  "version": "0.8.93",
+   "type": "module",
+   "description": "모아플랜 - 일상과 여행 일정을 한곳에 모아 관리하는 모바일 퍼스트 플래너",
+   "scripts": {
+@@ -256,7 +256,10 @@
+     "v2391-live-shots": "node scripts/v2391-live-shots.mjs",
+     "verify:v2392": "node scripts/v2392-check.mjs",
+     "verify:v2392:unit": "node_modules/.bin/esbuild scripts/v2392-unit-entry.ts --bundle --format=esm --platform=node --outfile=qa-results/v2392-unit.mjs --define:import.meta.env='{\"BASE_URL\": \"/\", \"PROD\": false, \"VITE_SUPABASE_URL\": \"\", \"VITE_SUPABASE_ANON_KEY\": \"\", \"VITE_GOOGLE_MAPS_API_KEY\": \"\", \"VITE_KAKAO_MAPS_API_KEY\": \"\", \"VITE_SOCIAL_LOGIN_ENABLED\": \"\"}' && node qa-results/v2392-unit.mjs",
+-    "v2392-live-shots": "node scripts/v2392-live-shots.mjs"
++    "v2392-live-shots": "node scripts/v2392-live-shots.mjs",
++    "verify:v2393:unit": "node_modules/.bin/esbuild scripts/v2393-unit-entry.ts --bundle --format=esm --platform=node --outfile=qa-results/v2393-unit.mjs --define:import.meta.env='{\"BASE_URL\": \"/\", \"PROD\": false, \"VITE_SUPABASE_URL\": \"\", \"VITE_SUPABASE_ANON_KEY\": \"\", \"VITE_GOOGLE_MAPS_API_KEY\": \"\", \"VITE_KAKAO_MAPS_API_KEY\": \"\", \"VITE_SOCIAL_LOGIN_ENABLED\": \"\"}' && node qa-results/v2393-unit.mjs",
++    "verify:v2393": "node scripts/v2393-check.mjs",
++    "v2393-live-shots": "node scripts/v2393-live-shots.mjs"
+   },
+   "dependencies": {
+     "@capacitor/android": "^8.6.3",
+diff --git a/public/sw.js b/public/sw.js
+index 71f3eb9..1887c3f 100644
+--- a/public/sw.js
++++ b/public/sw.js
+@@ -5,7 +5,7 @@
+  * - 지도 타일 같은 외부 요청은 건드리지 않는다(오프라인 안내는 앱이 직접 표시).
+  * - 새 버전이 설치되면 바로 활성화하고, 열려 있는 화면은 앱이 '새로고침' 배너로 알린다.
+  */
+-const VERSION = 'moaplan-v23.92';
++const VERSION = 'moaplan-v23.93';
+ const SHELL = new URL('./', self.registration.scope).toString();
+ const SHELL_INDEX = new URL('index.html', self.registration.scope).toString();
+ 
+diff --git a/src/components/SettingsScreen.tsx b/src/components/SettingsScreen.tsx
+index 61b945c..290eaf9 100644
+--- a/src/components/SettingsScreen.tsx
++++ b/src/components/SettingsScreen.tsx
+@@ -116,6 +116,8 @@ export function SettingsScreen({
+     boards: number;
+     savedPlaces: number;
+     entryCount: number;
++    /* v23.93 ⑧ — 복원될 일정 제목(최대 3개 + 초과 시 '+ N건')으로 올바른 백업인지 눈으로 확인한다. */
++    planTitles: string[];
+   } | null>(null);
+   const [theme, setTheme] = useState<ThemeMode>(getThemeMode);
+   /**
+@@ -440,6 +442,9 @@ export function SettingsScreen({
+       boards: data?.boards?.length ?? 0,
+       savedPlaces: data?.saved_places?.length ?? 0,
+       entryCount: entries.length,
++      planTitles: data
++        ? data.plans.map((bundle) => (typeof bundle.plan?.title === 'string' ? bundle.plan.title.trim() : ''))
++        : [],
+     });
+   };
+ 
+@@ -1235,6 +1240,21 @@ export function SettingsScreen({
+                   .filter(Boolean)
+                   .join(' · ') || tr(`기기 저장 항목 ${restorePreview.entryCount}개`, `${restorePreview.entryCount} device entries`)}
+               </li>
++              {/* v23.93 ⑧ — 복원될 일정 제목을 최대 3개까지 보여 주고 나머지는 '+ N건'으로 줄인다. */}
++              {restorePreview.planTitles.length > 0 && (
++                <li data-testid="restore-preview-titles">
++                  <span className="font-semibold text-ink-mute">{tr('복원될 일정', 'Plans to restore')}</span>{' '}
++                  <span className="break-words">
++                    {restorePreview.planTitles
++                      .slice(0, 3)
++                      .map((title) => title || tr('이름 없는 일정', 'Untitled plan'))
++                      .join(' · ')}
++                    {restorePreview.planTitles.length > 3
++                      ? tr(` + ${restorePreview.planTitles.length - 3}건`, ` + ${restorePreview.planTitles.length - 3} more`)
++                      : ''}
++                  </span>
++                </li>
++              )}
+             </ul>
+             <div className="mt-4 flex gap-2">
+               <button type="button" className="btn-ghost flex-1" onClick={() => setRestorePreview(null)} data-testid="restore-preview-cancel">
+diff --git a/src/components/map/GoogleMapView.tsx b/src/components/map/GoogleMapView.tsx
+index e52521e..f63585c 100644
+--- a/src/components/map/GoogleMapView.tsx
++++ b/src/components/map/GoogleMapView.tsx
+@@ -492,7 +492,7 @@ export function GoogleMapView({
+ 
+   return (
+     <div
+-      className={`relative isolate overflow-hidden rounded-xl bg-[#E8EEF4] ${className}`}
++      className={`relative isolate overflow-hidden rounded-xl ${!tilesOk && !failed ? 'mp-map-fallback' : 'bg-[#E8EEF4]'} ${className}`}
+       style={{ height }}
+       data-map-provider={failed ? 'google-failed' : 'google'}
+       data-map-tiles={tilesOk ? 'ok' : 'loading'}
+@@ -503,10 +503,16 @@ export function GoogleMapView({
+     >
+       <div ref={hostRef} className="absolute inset-0" />
+       {!tilesOk && !failed && (
+-        /* v23.89 ② — 타일 로딩 안내를 아래 가운데 알약으로(지도 위쪽 '해외 일정 · 구글맵 자동' 배지·하단 토스트와 겹침 없음). */
++        /*
++         * v23.93 ③ — 로딩 중인 구글맵 자리가 민회색 빈 상자로 남으면 '오류'처럼 읽혔다(외부 평가 Gemini: 05h 하단 지도).
++         * 기본 지도(Leaflet)와 같은 도로 패턴 배경(mp-map-fallback) 위에,
++         * 로딩 알약은 해외 자동 배지 바로 아래(38px) 가운데에 둔다 — 05h 처럼 지도 윗부분만 보여도 읽히고
++         * 배지·하단 토스트와 겹치지 않는다(구글·기본 지도 동일 문구·모양).
++         */
+         <div
+-          className="pointer-events-none absolute bottom-5 left-1/2 z-[500] max-w-[calc(100%-24px)] -translate-x-1/2 whitespace-nowrap rounded-full bg-white/90 px-2.5 py-0.5 text-center text-[10px] font-semibold text-ink-mute shadow-sm"
++          className="pointer-events-none absolute left-1/2 top-[38px] z-[500] max-w-[calc(100%-24px)] -translate-x-1/2 whitespace-nowrap rounded-full bg-white/95 px-2.5 py-0.5 text-center text-[10px] font-semibold text-ink-mute shadow-sm"
+           data-testid="map-loading-notice"
++          role="status"
+         >
+           {tr('지도 타일 불러오는 중…', 'Loading map tiles…')}
+         </div>
+diff --git a/src/components/map/LeafletMap.tsx b/src/components/map/LeafletMap.tsx
+index 6005abf..822f695 100644
+--- a/src/components/map/LeafletMap.tsx
++++ b/src/components/map/LeafletMap.tsx
+@@ -513,12 +513,13 @@ export function LeafletMap({
+         </div>
+       )}
+       {online && tiles !== 'ok' && (
+-        /* v23.89 ② — 타일 로딩 안내를 지도 위쪽 전체 폭 띠에서 아래 가운데 알약으로 내렸다.
+-           해외 지도에서 위쪽 왼쪽의 '해외 일정 · 구글맵 자동' 배지와 한 줄로 붙어 보이고,
+-           화면 아래 토스트와도 겹쳐 보이던 문제(외부 평가 Gemini)를 맞춤.
+-           v23.89 교차검증 반영 — 긴 실패 문구('핀·동선은 그대로예요 · …')는 360px 에서 줄바꿈되게
+-           nowrap·알약 모양은 짧은 '불러오는 중' 일 때만 적용한다. */
+-        <div className={`pointer-events-none absolute bottom-5 left-1/2 z-[500] max-w-[calc(100%-24px)] -translate-x-1/2 text-center text-[10px] font-semibold text-ink-mute shadow-sm ${tiles === 'loading' ? 'whitespace-nowrap rounded-full px-2.5 py-0.5' : 'rounded-xl px-2 py-1'} bg-white/90`} data-testid="map-loading-notice">
++        /*
++         * v23.89 ② — 타일 로딩 안내를 지도 위쪽 전체 폭 띠에서 가운데 알약으로 옮겼다.
++         * v23.93 ③ — 위치를 배지 바로 아래(38px)로 올려, 05h 처럼 지도 윗부분만 화면에 보여도
++         * '불러오는 중'이 읽히게 한다(구글맵 로딩 알약과 같은 위치·문구·모양 — 폴백 안내 일관성).
++         * v23.89 교차검증 반영 — 긴 실패 문구('핀·동선은 그대로예요 · …')는 360px 에서 줄바꿈되게
++         * nowrap·알약 모양은 짧은 '불러오는 중' 일 때만 적용한다. */
++        <div className={`pointer-events-none absolute left-1/2 top-[38px] z-[500] max-w-[calc(100%-24px)] -translate-x-1/2 text-center text-[10px] font-semibold text-ink-mute shadow-sm ${tiles === 'loading' ? 'whitespace-nowrap rounded-full px-2.5 py-0.5' : 'rounded-xl px-2 py-1'} bg-white/95`} data-testid="map-loading-notice" role="status">
+           {tiles === 'loading'
+             ? tr('지도 타일 불러오는 중…', 'Loading map tiles…')
+             : tr('핀·동선은 그대로예요 · 지도 배경은 연결되면 채워져요', 'Pins and routes are exact · map background fills in when connected')}
+diff --git a/src/components/plan/PlaceSheet.tsx b/src/components/plan/PlaceSheet.tsx
+index 83600af..a1b8158 100644
+--- a/src/components/plan/PlaceSheet.tsx
++++ b/src/components/plan/PlaceSheet.tsx
+@@ -1626,7 +1626,7 @@ export function PlaceSheet({
+             </div>
+             <div>
+               <label className="label" htmlFor="place-cost">
+-                {tr('예상 비용', 'Estimated cost')} <span className="font-normal text-ink-faint">{tr('(원)', '(KRW)')}</span>
++                {tr('예상 비용', 'Estimated cost')} <span className="font-normal text-ink-faint">{tr('(원화 기준)', '(KRW)')}</span>
+               </label>
+               <input
+                 id="place-cost"
+@@ -1636,6 +1636,12 @@ export function PlaceSheet({
+                 value={cost}
+                 onChange={(e) => setCost(e.target.value)}
+               />
++              {/* v23.93 07b — 해외 일정에서도 비용은 원화(KRW)로 환산해 적는 칸임을 한 줄로 알려 준다. */}
++              {overseasSearch && (
++                <p className="mt-1 text-[10px] leading-tight text-ink-faint" data-testid="place-cost-hint">
++                  {tr('해외도 원화로 환산해 적어요', 'Even overseas, enter KRW')}
++                </p>
++              )}
+             </div>
+           </div>
+           {flightWarn && (
+@@ -1676,8 +1682,8 @@ export function PlaceSheet({
+             </label>
+             <input
+               id="place-local-address"
+-              className="input"
+-              placeholder={tr('예) 大阪市中央区難波1-2-3 / 1-2-3 Namba, Osaka', 'e.g. 1-2-3 Namba, Chuo-ku, Osaka')}
++              className="input px-3"
++              placeholder={tr('예) 大阪市中央区難波1-2-3', 'e.g. 1-2-3 Namba, Osaka')}
+               value={localAddress}
+               onChange={(e) => setLocalAddress(e.target.value)}
+               data-testid="place-local-address"
+diff --git a/src/components/ui/Toast.tsx b/src/components/ui/Toast.tsx
+index f67edb8..7a916cb 100644
+--- a/src/components/ui/Toast.tsx
++++ b/src/components/ui/Toast.tsx
+@@ -1,4 +1,5 @@
+ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
++import { X } from 'lucide-react';
+ import { tr } from '../../lib/i18n';
+ 
+ type ToastTone = 'default' | 'success' | 'error';
+@@ -194,9 +195,36 @@ export function ToastProvider({ children }: { children: ReactNode }) {
+             } ${toast.action || toast.placement === 'top' ? 'pointer-events-auto' : ''} ${toastDismissible ? 'cursor-pointer' : ''}`}
+             role="status"
+             title={toastDismissible ? tr('눌러서 닫기', 'Tap to close') : undefined}
++            aria-label={
++              toastDismissible
++                ? tr(
++                    `${toast.message} — 누르면 닫기 · 길게 누르면 유지`,
++                    `${toast.message} — tap to close · hold to keep`,
++                  )
++                : undefined
++            }
+           >
+             {/* v23.91 ① — 상단 알약은 360px·긴 장소 이름에서도 한 줄(높이 36px)로 유지해 헤더 자리 확보(40px) 안에 반드시 들어오게 한다. */}
+             <span className={toast.placement === 'top' ? 'min-w-0 truncate' : 'min-w-0'}>{toast.message}</span>
++            {/* v23.93 ③ — 길게 누르기는 숨은 제스처라, 정지 화면·보조기기에서도 닫을 길을 보이게 × 버튼을 둔다. */}
++            {toastDismissible && (
++              <button
++                type="button"
++                aria-label={tr('알림 닫기', 'Dismiss notification')}
++                title={tr('알림 닫기', 'Dismiss notification')}
++                data-testid="toast-close"
++                className="relative -mr-1 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-current opacity-80 after:absolute after:-inset-2 after:content-[''] active:bg-white/15"
++                onPointerDown={(event) => event.stopPropagation()}
++                onPointerUp={(event) => event.stopPropagation()}
++                onPointerCancel={(event) => event.stopPropagation()}
++                onClick={(event) => {
++                  event.stopPropagation();
++                  dismiss();
++                }}
++              >
++                <X size={12} strokeWidth={2.6} aria-hidden="true" />
++              </button>
++            )}
+             {toast.action && (
+               <button
+                 type="button"
+diff --git a/src/lib/version.ts b/src/lib/version.ts
+index f42bbed..05f4956 100644
+--- a/src/lib/version.ts
++++ b/src/lib/version.ts
+@@ -7,7 +7,7 @@
+  *
+  * `scripts/v239-unit-entry.ts` 가 `package.json`·`public/sw.js` 와 이 값을 대조한다.
+  */
+-export const APP_VERSION = '0.8.92';
+-export const BUILD_TAG = 'v23.92';
++export const APP_VERSION = '0.8.93';
++export const BUILD_TAG = 'v23.93';
+ export const APP_VERSION_LABEL = `${APP_VERSION} (${BUILD_TAG})`;
+ export const SW_CACHE_VERSION = `moaplan-${BUILD_TAG}`;

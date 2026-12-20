@@ -492,7 +492,7 @@ export function GoogleMapView({
 
   return (
     <div
-      className={`relative isolate overflow-hidden rounded-xl bg-[#E8EEF4] ${className}`}
+      className={`relative isolate overflow-hidden rounded-xl ${!tilesOk && !failed ? 'mp-map-fallback' : 'bg-[#E8EEF4]'} ${className}`}
       style={{ height }}
       data-map-provider={failed ? 'google-failed' : 'google'}
       data-map-tiles={tilesOk ? 'ok' : 'loading'}
@@ -503,10 +503,17 @@ export function GoogleMapView({
     >
       <div ref={hostRef} className="absolute inset-0" />
       {!tilesOk && !failed && (
-        /* v23.89 ② — 타일 로딩 안내를 아래 가운데 알약으로(지도 위쪽 '해외 일정 · 구글맵 자동' 배지·하단 토스트와 겹침 없음). */
+        /*
+         * v23.93 ③ — 로딩 중인 구글맵 자리가 민회색 빈 상자로 남으면 '오류'처럼 읽혔다(외부 평가 Gemini: 05h 하단 지도).
+         * 기본 지도(Leaflet)와 같은 도로 패턴 배경(mp-map-fallback) 위에,
+         * 로딩 알약은 해외 자동 배지·지도 종류 탭(높이 32 + top 8 = 40px) 아래(46px) 가운데에 둔다 —
+         * 05h 처럼 지도 윗부분만 보여도 읽히고, 어떤 MapView 사용처에서도 상단 컨트롤과 겹치지 않는다
+         * (구글·기본 지도 동일 문구·모양 · v23.93 교차검증 반영).
+         */
         <div
-          className="pointer-events-none absolute bottom-5 left-1/2 z-[500] max-w-[calc(100%-24px)] -translate-x-1/2 whitespace-nowrap rounded-full bg-white/90 px-2.5 py-0.5 text-center text-[10px] font-semibold text-ink-mute shadow-sm"
+          className="pointer-events-none absolute left-1/2 top-[46px] z-[500] max-w-[calc(100%-24px)] -translate-x-1/2 whitespace-nowrap rounded-full bg-white/95 px-2.5 py-0.5 text-center text-[10px] font-semibold text-ink-mute shadow-sm"
           data-testid="map-loading-notice"
+          role="status"
         >
           {tr('지도 타일 불러오는 중…', 'Loading map tiles…')}
         </div>
