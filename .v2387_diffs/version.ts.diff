@@ -1,0 +1,9 @@
+diff --git a/src/lib/version.ts b/src/lib/version.ts
+index 5907b5f..9825745 100644
+--- a/src/lib/version.ts
++++ b/src/lib/version.ts
+@@ -10,2 +10,2 @@
+-export const APP_VERSION = '0.8.86';
+-export const BUILD_TAG = 'v23.86';
++export const APP_VERSION = '0.8.87';
++export const BUILD_TAG = 'v23.87';

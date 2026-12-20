@@ -1,0 +1,77 @@
+diff --git a/src/components/plan/TimelineTab.tsx b/src/components/plan/TimelineTab.tsx
+index ec7eac5..a34e077 100644
+--- a/src/components/plan/TimelineTab.tsx
++++ b/src/components/plan/TimelineTab.tsx
+@@ -45,0 +46 @@ import {
++  X,
+@@ -81,0 +83,3 @@ interface TimelineActions {
++  /** v23.87 ③ — 랜드마크 1탭 뒤 다음 행동 안내: 지도로 스크롤 · 안내 닫기 */
++  onShowRouteMap?: () => void;
++  onDismissLandmarkFollowUp?: () => void;
+@@ -522,0 +527 @@ export function TimelineTab({
++  landmarkFollowUp = null,
+@@ -557,0 +563,2 @@ export function TimelineTab({
++  /** v23.87 ③ — 추천 랜드마크 1탭 추가 직후 타임라인 위 다음 행동 안내(지도 보기 · 다음 장소 추가) */
++  landmarkFollowUp?: { title: string } | null;
+@@ -628,0 +636,2 @@ export function TimelineTab({
++  /** v23.87 ③ — 방금 추천 랜드마크로 담긴 첫 장소 번호(보통 1). */
++  const firstPlaceNo = placeNumbers.values().next().value ?? 1;
+@@ -1001 +1010,53 @@ export function TimelineTab({
+-        <div className="relative">
++        <>
++          {/*
++           * v23.87 ③ — 추천 랜드마크를 1탭으로 담은 직후, 단순 토스트를 넘어 다음 행동으로 이어 준다.
++           * "지도에 1번 핀이 찍혔어요" 한 줄 + [지도 보기]·[다음 장소 추가] — 첫 장소를 담고 나서
++           * 사용자가 어디로 가야 할지 바로 보이게 한다(닫으면 사라지고, 다음 날을 고르면 초기화는 하지 않음).
++           */}
++          {local.length > 0 && landmarkFollowUp && (
++            <div
++              className="mb-2 flex flex-wrap items-center gap-x-1.5 gap-y-1 rounded-xl border border-brand-200 bg-brand-50 px-2 py-1.5"
++              data-testid="landmark-next-action"
++            >
++              <p
++                className="flex min-w-0 flex-1 items-center gap-1 text-[12px] font-bold leading-4 text-brand-700"
++                data-testid="landmark-next-text"
++              >
++                <MapPin size={12} className="shrink-0" aria-hidden="true" />
++                <span className="min-w-0">
++                  {tr(`지도에 ${firstPlaceNo}번 핀이 찍혔어요`, `Pin ${firstPlaceNo} is on the map`)}
++                </span>
++              </p>
++              <span className="flex shrink-0 items-center gap-1">
++                <button
++                  type="button"
++                  onClick={() => actions.onShowRouteMap?.()}
++                  className="inline-flex min-h-[30px] items-center rounded-lg bg-brand px-2 text-[12px] font-extrabold text-white active:bg-brand-600"
++                  data-testid="landmark-next-map"
++                >
++                  {tr('지도 보기', 'View map')}
++                </button>
++                <button
++                  type="button"
++                  onClick={() => {
++                    actions.onDismissLandmarkFollowUp?.();
++                    onAdd();
++                  }}
++                  className="inline-flex min-h-[30px] items-center rounded-lg bg-white px-2 text-[12px] font-bold text-brand-700 ring-1 ring-brand-200 active:bg-brand-100"
++                  data-testid="landmark-next-add"
++                >
++                  {tr('다음 장소 추가', 'Add next place')}
++                </button>
++                <button
++                  type="button"
++                  onClick={() => actions.onDismissLandmarkFollowUp?.()}
++                  className="flex h-[30px] w-6 shrink-0 items-center justify-center rounded-full text-brand-700 active:bg-white"
++                  aria-label={tr('다음 행동 안내 닫기', 'Dismiss next-step tip')}
++                  data-testid="landmark-next-close"
++                >
++                  <X size={12} aria-hidden="true" />
++                </button>
++              </span>
++            </div>
++          )}
++          <div className="relative">
+@@ -1158 +1219,2 @@ export function TimelineTab({
+-        </div>
++          </div>
++        </>

@@ -1,0 +1,7 @@
+diff --git a/public/sw.js b/public/sw.js
+index 0dbeba6..a29ff4b 100644
+--- a/public/sw.js
++++ b/public/sw.js
+@@ -8 +8 @@
+-const VERSION = 'moaplan-v23.86';
++const VERSION = 'moaplan-v23.87';

@@ -1,0 +1,54 @@
+diff --git a/src/components/plan/RouteMap.tsx b/src/components/plan/RouteMap.tsx
+index 442ad79..1fed531 100644
+--- a/src/components/plan/RouteMap.tsx
++++ b/src/components/plan/RouteMap.tsx
+@@ -642,0 +643,3 @@ export function RouteMap({
++                 * v23.87 ④ — 기본 안내 줄과 4km/h 어림값 줄을 **같은 톤·같은 밀도**(12px · ink-mute ·
++                 * 배경 상자 없음)의 각주 묶음으로 통일한다. 13px 회색 상자로 따로 떠 있던 어림값 줄이
++                 * 설명서처럼 느껴지던 것을 줄이고, 펼침 영역의 글자 층위를 하나로 맞췄다(사실·문구 유지).
+@@ -644,2 +647,17 @@ export function RouteMap({
+-                {!badgeDetail && (
+-                  <p className="mt-1 text-[12px] leading-snug text-ink-mute" data-testid="map-note-default-line">
++                <div className="space-y-0.5 text-[12px] leading-snug text-ink-mute" data-testid="map-note-footnotes">
++                  {!badgeDetail && (
++                    <p className="mt-1 text-[12px] leading-snug text-ink-mute" data-testid="map-note-default-line">
++                      {trText(
++                        '번호 핀을 누르면 장소 정보 · 배지를 누르면 근거 · 📝는 메모 핀',
++                        'Tap a pin for details · tap a badge for its basis · 📝 marks a memo pin',
++                      )}
++                    </p>
++                  )}
++                  {/*
++                   * v23.81 ② — 펼친 영역 분량 축약(224px → 한 덩어리). 기본 줄과 상세 안내가
++                   * "번호 핀을 누르면 장소 정보", "거리·도보는 어림값"을 두 번 말하고, 폴백 이유도 위 폴백 스트립
++                   * (title·aria)과 지도 출처 배지 근거가 이미 갖고 있어 같은 말이 네 줄로 늘어났다.
++                   * 상세 안내는 한 줄로 줄인다 — 거리·도보의 기준(직선거리·도보 시속 4km)만 남기고,
++                   * 지도 출처 전체 이름은 지도 하단 Leaflet 표기·출처 배지 근거 상자가 그대로 말한다.
++                   */}
++                  <p id="map-note-detail" className="mt-0.5 text-[12px] leading-snug text-ink-mute" data-testid="map-note-detail" role="note">
+@@ -647,2 +665,2 @@ export function RouteMap({
+-                      '번호 핀을 누르면 장소 정보 · 배지를 누르면 근거 · 📝는 메모 핀',
+-                      'Tap a pin for details · tap a badge for its basis · 📝 marks a memo pin',
++                      '거리·도보는 직선거리 4km/h 어림값 · 실제와 다를 수 있어요',
++                      'Distances and walk times are straight-line estimates at 4 km/h and may differ',
+@@ -651,19 +669 @@ export function RouteMap({
+-                )}
+-                {/*
+-                 * v23.81 ② — 펼친 영역 분량 축약(224px → 한 덩어리). v23.80 에서 기본 줄과 상세 안내가
+-                 * "번호 핀을 누르면 장소 정보", "거리·도보는 어림값"을 두 번 말하고, 폴백 이유도 위 폴백 스트립
+-                 * (title·aria)과 지도 출처 배지 근거가 이미 갖고 있어 같은 말이 네 줄로 늘어났다.
+-                 * 상세 안내는 한 줄로 줄인다 — 거리·도보의 기준(직선거리·도보 시속 4km)만 남기고,
+-                 * 지도 출처 전체 이름은 지도 하단 Leaflet 표기·출처 배지 근거 상자가 그대로 말한다.
+-                 */}
+-                <p
+-                  id="map-note-detail"
+-                  className="mt-0.5 rounded-lg bg-[#F7F8FA] px-2 py-0.5 text-[13px] leading-snug text-ink-soft"
+-                  data-testid="map-note-detail"
+-                  role="note"
+-                >
+-                  {trText(
+-                    '거리·도보는 직선거리 4km/h 어림값 · 실제와 다를 수 있어요',
+-                    'Distances and walk times are straight-line estimates at 4 km/h and may differ',
+-                  )}
+-                </p>
++                </div>
