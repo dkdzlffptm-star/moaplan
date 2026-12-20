@@ -1,6 +1,6 @@
 {
- "updated_at": "2026-12-20T10:20:00.000Z",
- "version": "0.8.92 (v23.92)",
+ "updated_at": "2026-12-20T12:45:00.000Z",
+ "version": "0.8.93 (v23.93)",
  "total": 20072,
  "completed": 20072,
  "passed": 19996,
@@ -2297,6 +2297,38 @@
    ],
    "at": "2026-12-20T10:20:00.000Z",
    "note": "A10 실서버 13라운드 3차 — 1,004 풀에서 13라운드 1~2차(360) 제외 잔여 644건에서 층화 180건(rls 100·rpc 40·limit 40, qa-results/a10-r13b3-ids.json, scripts/_pick-round13b3.mjs, seed 0x13b3) → 90×2(chunk1·chunk2, --no-cleanup, accounts a10-r13b3-accounts.json) → _a10-cleanup 204×3, auth.users 7 복귀. 13라운드 누적 540/1,004."
+  },
+  {
+   "batch": "v23.93-r9b10",
+   "size": 1968,
+   "passed": 1968,
+   "failed": 0,
+   "axes": [
+    "A01",
+    "A02",
+    "A03",
+    "A04",
+    "A05",
+    "A06",
+    "A07",
+    "A08",
+    "A09",
+    "A11",
+    "A12"
+   ],
+   "at": "2026-12-20T12:45:00.000Z",
+   "note": "9라운드 10차(단위) — 19,068(비A10) 풀에서 9라운드 1~9차(17,100)를 제외한 잔여 1,968건 **전수**(qa-results/round9b10-ids.json, scripts/_pick-round9b10-unit.mjs), 492×4 --only(r9b10-c1~c4). 앱 결함 0. 9라운드 누적 19,068/19,068 · 100% 완주(잔여 0)."
+  },
+  {
+   "batch": "v23.93-a10-r13b4",
+   "size": 180,
+   "passed": 180,
+   "failed": 0,
+   "axes": [
+    "A10"
+   ],
+   "at": "2026-12-20T12:45:00.000Z",
+   "note": "A10 실서버 13라운드 4차 — 1,004 풀에서 13라운드 1~3차(540) 제외 잔여 464건에서 층화 180건(rls 100·rpc 40·limit 40 = 남은 rpc·limit 전수 + rls 100, qa-results/a10-r13b4-ids.json, scripts/_pick-round13b4.mjs, seed 0x13b4) → 90×2(chunk1·chunk2, --no-cleanup, accounts a10-r13b4-accounts.json) → _a10-cleanup 204×3, auth.users 7 복귀. 13라운드 누적 720/1,004(잔여 284)."
   }
  ],
  "first_batch": {
@@ -4997,6 +5029,59 @@
     "prev_avg": 7.6,
     "note": "Gemini Pro 이미지 최종 8.0(8.2/8.4/8.2/7.7/7.8 · 1차 10장 7.9 → 보조 컷 3장 반영 8.0) · Duck.ai GPT-6 Luna 텍스트 7.8(7.8/8.2/7.7/7.8/7.2) · Duck.ai Claude Haiku 5.5 텍스트 7.1(7.0/7.5/6.8/7.8/6.0). 3자 평균 7.6(비반올림 7.63 유지 — 항목 평균 7.7/8.0/7.6/7.8/7.0/7.6). 직전 후보: ①게스트 시트 해소 3/3 · ②페이월 두 줄 해소 3/3 · ③지도 링크 말줄임 해소 3/3 · ④장소 상세 출처 부분 2·해소 1(상세 시트 컷 없음) · ⑤토스트 길게 누르기 부분 3/3(정지 캡처·숨은 제스처). 새 후보: 08-restore-preview 일정 제목 미리보기 · 07b 원화 비용·현지어 주소 플레이스홀더 잘림 · 토스트 길게 누르기 발견 가능성·접근성 · 지도 폴백 안내 일관성 · 검색 결과 출처 일관성 · 게스트 백업·복원 한 흐름 점검. 조건: 구글맵 데모 키 한도 소진으로 ③④ OSM 폴백."
    }
+  },
+  {
+   "round": 50,
+   "batch": "v23.93-r9b10 / a10-r13b4",
+   "at": "2026-12-20T12:45:00.000Z",
+   "version": "0.8.93 (v23.93)",
+   "unit": {
+    "executed": 1968,
+    "passed": 1968,
+    "failed": 0,
+    "per_axis": {
+     "A01": 368,
+     "A02": 152,
+     "A03": 138,
+     "A04": 23,
+     "A05": 691,
+     "A06": 201,
+     "A07": 122,
+     "A08": 79,
+     "A09": 100,
+     "A11": 45,
+     "A12": 49
+    },
+    "selection": "qa-results/round9b10-ids.json — 19,068(비A10) 풀에서 9라운드 1~9차(17,100, round9b1~round9b9-ids.json)를 제외한 잔여 1,968건 전수(scripts/_pick-round9b10-unit.mjs) → 492×4 --only(r9b10-c1~c4) → qa-results/round9b10-c1~c4.json (batch v23.93-r9b10-c1~c4). 앱 결함 0. 9라운드 누적 19,068/19,068 · 100% 완주(잔여 0)."
+   },
+   "live": {
+    "a10": {
+     "executed": 180,
+     "passed": 180,
+     "failed": 0,
+     "byFamily": {
+      "live.rls": 100,
+      "live.rpc": 40,
+      "live.limit": 40
+     },
+     "files": [
+      "qa-results/a10-r13b4-c1.json",
+      "qa-results/a10-r13b4-c2.json"
+     ],
+     "note": "A10 실서버 13라운드 4차 — 1,004 풀에서 13라운드 1~3차(540) 제외 잔여 464건에서 층화 180건(rls 100·rpc 40·limit 40, qa-results/a10-r13b4-ids.json, scripts/_pick-round13b4.mjs) → 90×2(--no-cleanup, accounts a10-r13b4-accounts.json) → _a10-cleanup 204×3 → auth.users 7. 13라운드 누적 720/1,004(잔여 284·rls)."
+    }
+   },
+   "guests": "auth.users 7계정 유지(6e6744d7·681900d1·beef658d·2d828ae7·94ca3c8f·8532998f·534ac790) — 회차 시작 확인(보호 7/7) · A10 종료(_a10-cleanup 204×3 → 7) · v2334 뒤(7) · 라이브 검사 뒤(게스트 정리 204 → 7) · directions:live 뒤(204 → 7) · invite 뒤 · 최종 확인(auth.users 7 · 보호 7/7 · 보호 외 0).",
+   "ux": "v23.93 — 외부 평가 v23.92 후속 무료 범위 후보+교차검증: ① 복원 전 미리보기 모달에 일정 제목 — SettingsScreen planTitles · restore-preview-titles '복원될 일정' 최대 3개(' · ' 연결) + 4건 이상 ' + N건', 빈 제목 '이름 없는 일정', 기존 저장 날짜·건수·취소/복원하기 유지 · ② 07b 직접 입력 — 예상 비용 '(원)'→'(원화 기준)' + 해외 일정 한정 10px '해외도 원화로 환산해 적어요'(place-cost-hint) · 현지어 주소 input px-3 + 짧은 플레이스홀더 '예) 大阪市中央区難波1-2-3'/영문, 390/360px 끝 글자 잘림 0 · 해외 안내 줄 691~707 ≤ 본문/푸터 708 유지 · ③ 상단 토스트 × 닫기 버튼(toast-close · lucide X 12px · 보이는 20×20 h-5 w-5 + after:-inset-2 36px · aria-label/title '알림 닫기' · onPointerDown/Up/Cancel/Click stopPropagation · 높이 36px 유지) + role=status 래퍼 aria-label 0 → sr-only 형제 toast-usage-hint('누르면 닫기 · 길게 누르면 유지')를 aria-describedby 로 연결 · ④ 지도 로딩 상태 — GoogleMapView 로딩 중 mp-map-fallback 도로 패턴 배경(!tilesOk && !failed) · 로딩 알약 '지도 타일 불러오는 중…' role=status bg-white/95 left-1/2 top-[46px] -translate-x-1/2 가운데(배지·상단 탭 32+8=40 아래 6px, Leaflet 동일) · RouteMap 국내 폴백 한 줄 스트립·해외 동선 링크 유지 · ⑤ 보조 컷 09-place-detail(장소 상세 시트 — 배지 '추천 장소' · '출처 | 앱 추천 목록') 추가(10장 고정 세트 유지).",
+   "evals": {
+    "gemini": 8.2,
+    "gemini_model": "Google AI Pro 계정 · 브라우저 gemini.google.com · 헬륨 모드 · 이미지 10장(390px 1x) + 보조 컷 4장(2번째 메시지) + 프롬프트 3,726자 (대화 cee7ab0f1d7903bd)",
+    "gpt6luna": 7.8,
+    "claude": 7.2,
+    "avg": 7.7,
+    "prev_avg": 7.6,
+    "note": "Gemini Pro 이미지 최종 8.2(8.0/8.4/8.3/8.1/8.0 · 1차 10장 8.0 → 보조 컷 4장 반영 8.2) · Duck.ai GPT-6 Luna 텍스트 7.8(7.7/8.2/7.6/7.8/7.3) · Duck.ai Claude Haiku 5.5 텍스트 7.2(7.0/7.5/7.0/8.0/6.0). 3자 평균 7.7(비반올림 7.63→7.73 · 항목 평균 7.6/8.0/7.6/8.0/7.1/7.7). 직전 후보 6건: ①07b 원화 기준 해소 3/3 · ②07b 현지어 주소 잘림 해소 3/3 · ③08 복원 제목 해소 3/3(이미지 실측) · ④토스트 닫기·길게 유지 해소 2·부분 1(숨은 제스처) · ⑤05h 지도 로딩 해소 2·부분 1(도로 패턴 오인 가능) · ⑥09 장소 상세 출처 해소 3/3. 새 후보: 지도 하단 안내 1줄 통합 · 페이월 가격 표기 단순화 · 08 라벨·목록 구분+07b 안내 대비 · 토스트 조작법 첫 노출 · 도로 패턴 배경 오인 방지 · 게스트 저장 시점 백업 안내. 조건: 구글맵 데모 키 한도 소진 — 05h 로딩(mp-map-fallback·알약)·03/03c OSM 폴백 실측."
+   }
   }
  ],
  "note_v2322": "v23.22(0.8.22) UX 불편·부족 일괄 개선 회차 — 마스터 풀 재실행 없음(신규 단위 11건·로컬 UI 25건·길찾기 26건). 변경: AI 코스 진행률·취소·Day 지정·행위 좌표 차단, 검색 결과 상단 배치·오염 억제·해외 카테고리, 수정 시트 좌표 지정, 환율 반올림, 초대 재발급 경고, 터치 타깃·용어.",
@@ -5525,5 +5610,6 @@
  "note_v2389": "v23.89 (0.8.89) — 무료 범위 UX: 마이↔홈↔시트 로그인 안내 일원화('1/2 백업 저장 → 2/2 Google 로그인 → 복원', 버튼 'Google로 로그인') · 게스트 시트 단계 토큰 1/2·2/2 압축(Info·LogIn 아이콘, 경로·상태·접기·자세히 토큰 제거, 칩+버튼 배지만) · 랜드마크 후속 안내 중 위치 공유 말풍선·게스트 띠 잠시 숨김 · 지도 타일 로딩 안내를 하단 가운데 알약으로 · 지도 각주 '도보 4km/h 직선거리 어림값'·한계 '…대중교통·운전은 미계산' 한 줄 + 외부 길찾기 30px(누름 44px) · 장소 검색·직접 입력 보조 컷(07-place-search·07b-place-manual). 9라운드 6차 1,900/1,900(누적 11,400/19,068) · A10 12라운드 5차 284/284(잔여 전수 → 12라운드 1,004/1,004 100% 완주) · v2389 단위 7/7·화면 18/18·라이브 49/49(게스트 204) · 회귀 단위 56종·화면 누적 54종(v2335~v2389 데모)·v2334 실서버 13/13·directions 26·directions:live 17·invite 47·ui 42·qa 49·pages 44 전부 통과. Gemini Pro 교차검증 [하] 라벨 불일치 반영 + Leaflet 실패 문구 줄바꿈 반영 · 히트박스 겹침 0 실측 확인(④-c) 후 재배포. 3자 외부 평가 Gemini Pro 이미지 7.9 + GPT-6 Luna 7.6 + Claude Haiku 5.5 7.1 → 평균 7.5(v23.88 7.6, −0.1). 배포 main 12ef52a → Vercel assets/index-BOwBi8ML.js · gh-pages assets/index-B7a04vR5.js, 둘 다 0.8.89 (v23.89)·SW moaplan-v23.89.",
  "note_v2390": "v23.90 (0.8.90) — 무료 범위 UX 4건: 랜드마크 완료 토스트 상단 컴팩트 알약(지도 겹침 0·탭/키보드 닫기·i18n 툴팁) · 마이 배너 4줄→3줄 슬림화('1/2 백업 저장 → 2/2 Google 로그인 → 복원'·상세는 시트) · 후속 안내 중 '이 기기에만 저장' 미니 칩 guest-device-chip(20px·누름 44px) 유지 · 외부 지도 길찾기 보이는 30→36px(누름 44px) · 07b 직접 입력 폼 간격 16→14px로 해외 안내 줄 잘림 0. 9라운드 7차 1,900/1,900(누적 13,300/19,068 · 잔여 5,768) · A10 13라운드 1차 180/180(새 라운드 · rls 116·rpc 24·limit 40) · v2390 단위 7/7·화면 17/17·라이브 51/51(게스트 204) · 회귀 단위 57종·화면 누적 55종(v2335~v2390 데모)·v2334 실서버 13/13·directions 26·directions:live 17·invite 47·ui 42·qa 49·pages 44 전부 통과. Gemini Pro 교차검증 [하] 3건(상단 토스트 키보드 접근성·툴팁 번역, 주석 위치값 불일치 2건)+제안 3건 반영 후 재검증·재배포. 3자 외부 평가 Gemini Pro 이미지 8.0 + GPT-6 Luna 7.6 + Claude Haiku 5.5 7.1 → 평균 7.6(v23.89 7.5, +0.1 · Gemini 8.0 최고). 배포 main f4347a8 → Vercel assets/index-sRlvgr3B.js · gh-pages assets/index-fURhqjaL.js, 둘 다 0.8.90 (v23.90)·SW moaplan-v23.90.",
  "note_v2391": "v23.91 (0.8.91) — 무료 범위 UX 4건: 상단 완료 토스트 13px·3.8초 + 헤더 안 자리 확보 40px로 '현지 시각' 카드 겹침 0(360px 한 줄 고정) · 미니 칩 11.5px · 게스트 시트 버튼 아래 '백업 상태' 줄 제거(다음 단계 띠 role=status · '1단계 / 2단계' · sr-only 단계 번호) · 페이월 이용 안내 '지금 (베타) / 정식 출시 후 / 데이터·복원' 3묶음 · 마이 복원 전 미리보기 모달(저장 날짜·담긴 양 → 취소/복원하기) + 시험 안내 한 줄 + 장소 출처 한 줄(Photon 약어 제거). 9라운드 8차 1,900/1,900(누적 15,200/19,068 · 잔여 3,868) · A10 13라운드 2차 180/180(rls 100·rpc 40·limit 40 · 누적 360/1,004) · v2391 단위 7/7·화면 17/17·라이브 49/49(게스트 204 · 구글맵 데모 키 한도 회복 실측) · 회귀 단위 58종·화면 누적 56종(v2335~v2391 데모)·v2334 실서버 13/13·directions 26·directions:live 17·invite 47·ui 42·qa 49·pages 44 전부 통과(구글맵 회복 대비 지도 출처 검사 제공자 허용·v2380 구글 차단). Gemini Pro 교차검증 [하] 2건 중 1건(13px 알약 줄바꿈) + 제안 1건(exported_at 날짜만) 반영, sr-only 중복은 v23.88 계약 유지 → 재검증·재배포. 3자 외부 평가 Gemini Pro 이미지 8.0 + GPT-6 Luna 7.8 + Claude Haiku 5.5 7.1 → 평균 7.6(비반올림 7.57→7.63 · Gemini 8.0 최고). 배포 main 1e3f78e → Vercel assets/index-DJvWFUdm.js · gh-pages assets/index-D6G2t3CA.js, 둘 다 0.8.91 (v23.91)·SW moaplan-v23.91.",
- "note_v2392": "v23.92 (0.8.92) — 무료 범위 UX 4건: 게스트 시트 녹색 박스 축약('1/2 백업 저장'·'아직 없어요' 제거·마지막 백업은 백업 후만·시트 445) · 페이월 옵션 카드 두 줄('베타 기간: 이 기기 1대 무료 체험' / '출시 후: 1명 결제·최대 10명') + 여백 축소로 경계 카드 598 ≤ CTA 642 · 지도 링크 설명 말줄임 제거(두 줄) · 장소 상세 출처 확장(placeSourceInfo 카카오맵/OpenStreetMap/추천 장소/Wikidata 명소 + 출처 행) · 상단 토스트 길게 누르면 유지(HOLD 400ms · +1.6초 · 포인터 전용 suppress · suppressTimer 정리) + 라이브 보조 컷 08-restore-preview. 9라운드 9차 1,900/1,900(누적 17,100/19,068 · 잔여 1,968) · A10 13라운드 3차 180/180(rls 100·rpc 40·limit 40 · 누적 540/1,004) · v2392 단위 6/6·화면 20/20·라이브 54/54(게스트 204 · OSM 폴백 실측) · 회귀 단위 58종·화면 누적 57종(v2335~v2392 데모)·v2334 실서버 13/13·directions 26·directions:live 17·invite 47·ui 42·qa 49·pages 44 전부 통과. Gemini Pro 교차검증 [하] 1건(suppressTimer·키보드/포인터 click 분리) + 제안 3건 반영 후 재검증 [상]0/[중]0/[하]0. 3자 외부 평가 Gemini Pro 이미지 8.0(1차 7.9 → 보조 컷 반영 8.0) + GPT-6 Luna 7.8 + Claude Haiku 5.5 7.1 → 평균 7.6(비반올림 7.63 유지 · 8.0 목표 미달). 배포 main e4d358c → Vercel assets/index-DAY4JKBd.js · gh-pages assets/index-B2lRwa0q.js, 둘 다 0.8.92 (v23.92)·SW moaplan-v23.92."
+ "note_v2392": "v23.92 (0.8.92) — 무료 범위 UX 4건: 게스트 시트 녹색 박스 축약('1/2 백업 저장'·'아직 없어요' 제거·마지막 백업은 백업 후만·시트 445) · 페이월 옵션 카드 두 줄('베타 기간: 이 기기 1대 무료 체험' / '출시 후: 1명 결제·최대 10명') + 여백 축소로 경계 카드 598 ≤ CTA 642 · 지도 링크 설명 말줄임 제거(두 줄) · 장소 상세 출처 확장(placeSourceInfo 카카오맵/OpenStreetMap/추천 장소/Wikidata 명소 + 출처 행) · 상단 토스트 길게 누르면 유지(HOLD 400ms · +1.6초 · 포인터 전용 suppress · suppressTimer 정리) + 라이브 보조 컷 08-restore-preview. 9라운드 9차 1,900/1,900(누적 17,100/19,068 · 잔여 1,968) · A10 13라운드 3차 180/180(rls 100·rpc 40·limit 40 · 누적 540/1,004) · v2392 단위 6/6·화면 20/20·라이브 54/54(게스트 204 · OSM 폴백 실측) · 회귀 단위 58종·화면 누적 57종(v2335~v2392 데모)·v2334 실서버 13/13·directions 26·directions:live 17·invite 47·ui 42·qa 49·pages 44 전부 통과. Gemini Pro 교차검증 [하] 1건(suppressTimer·키보드/포인터 click 분리) + 제안 3건 반영 후 재검증 [상]0/[중]0/[하]0. 3자 외부 평가 Gemini Pro 이미지 8.0(1차 7.9 → 보조 컷 반영 8.0) + GPT-6 Luna 7.8 + Claude Haiku 5.5 7.1 → 평균 7.6(비반올림 7.63 유지 · 8.0 목표 미달). 배포 main e4d358c → Vercel assets/index-DAY4JKBd.js · gh-pages assets/index-B2lRwa0q.js, 둘 다 0.8.92 (v23.92)·SW moaplan-v23.92.",
+ "note_v2393": "v23.93 (0.8.93) — 무료 범위 UX+교차검증: 복원 미리보기 일정 제목('복원될 일정' 최대 3개 + '+ N건' · 이름 없는 일정) · 07b 직접 입력 '예상 비용 (원화 기준)'+해외 원화 환산 안내+현지어 주소 px-3/짧은 예시(390/360 잘림 0) · 상단 토스트 × 닫기 버튼(20×20 보임·36px 누름·'알림 닫기'·stopPropagation·높이 36px) + sr-only toast-usage-hint aria-describedby(래퍼 aria-label 0) · 구글맵 로딩 mp-map-fallback 도로 패턴+로딩 알약 role=status top-[46px](Leaflet 동일·상단 탭 40px 아래) · 보조 컷 09-place-detail(출처 '추천 장소'·'앱 추천 목록'). 9라운드 10차 1,968/1,968(잔여 0 → 9라운드 19,068/19,068 100% 완주) · A10 13라운드 4차 180/180(rls 100·rpc 40·limit 40 · 누적 720/1,004) · v2393 단위 6/6·화면 14/14·라이브 58/58(게스트 204 · 05h 로딩 mp-map-fallback 실측 · DB 7) · 회귀 단위 60종·화면 누적 58종(v2335~v2393 데모)·v2334 실서버 13/13·directions 26·directions:live 17·invite 47·ui 42·qa 49·pages 44 전부 통과. Gemini Pro 교차검증 [하] 2건(토스트 래퍼 aria-label → sr-only 형제+aria-describedby · 로딩 알약 top 38→46px) 반영 후 재검증 [상]0/[중]0/[하]0. 3자 외부 평가 Gemini Pro 이미지 8.2(1차 8.0 → 보조 컷 4장 반영 8.2) + GPT-6 Luna 7.8 + Claude Haiku 5.5 7.2 → 평균 7.7(비반올림 7.73 · 직전 7.6 대비 ▲0.1 · 8.0 목표 미달). 배포 main c3c1222 → Vercel assets/index-B09YsTQw.js · gh-pages 4f2501d assets/index-Bc2Jd1y7.js, 둘 다 0.8.93 (v23.93)·SW moaplan-v23.93."
 }
