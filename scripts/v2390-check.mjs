@@ -210,7 +210,8 @@ try {
     const tr = rect(toastEl);
     const hr = rect(document.querySelector('header'));
     const fr = rect(document.querySelector('[data-testid="landmark-next-action"]'));
-    const cr = rect(document.querySelector('[data-testid="guest-device-chip"]'));
+    const chipEl = document.querySelector('[data-testid="guest-device-chip"]');
+    const cr = rect(chipEl);
     const mr = rect(document.querySelector('[data-map-scope]'));
     return {
       liveHint: Boolean(document.querySelector('[data-testid="live-hint"]')),
@@ -229,6 +230,8 @@ try {
       overlapMap: overlap(tr, mr),
       overlapChipFollow: overlap(cr, fr),
       overlapChipMap: overlap(cr, mr),
+      chipHit: chipEl ? (() => { const a = getComputedStyle(chipEl, '::after'); const r = chipEl.getBoundingClientRect(); return { top: Math.round(r.top + (parseFloat(a.top) || 0)), bottom: Math.round(r.bottom - (parseFloat(a.bottom) || 0)), left: Math.round(r.left), right: Math.round(r.right), h: Math.round(r.height - (parseFloat(a.top) || 0) - (parseFloat(a.bottom) || 0)) }; })() : null,
+      chipHitOverlaps: chipEl ? (() => { const a = getComputedStyle(chipEl, '::after'); const r = chipEl.getBoundingClientRect(); const hr = { top: r.top + (parseFloat(a.top) || 0), bottom: r.bottom - (parseFloat(a.bottom) || 0), left: r.left, right: r.right }; return [...document.querySelectorAll('button, a, input, textarea, [role="button"]')].filter((el) => el.getAttribute('data-testid') !== 'guest-device-chip').filter((el) => { const er = el.getBoundingClientRect(); if (er.width === 0 || er.height === 0) return false; return !(hr.right <= er.left || hr.left >= er.right || hr.bottom <= er.top || hr.top >= er.bottom); }).map((el) => el.getAttribute('data-testid') || (el.innerText ?? '').trim().slice(0, 12)).slice(0, 4); })() : [],
       scrollW: document.documentElement.scrollWidth,
     };
   });
@@ -248,8 +251,9 @@ try {
       Boolean(follow.deviceChip) && follow.deviceChip?.text === '이 기기에만 저장' && (follow.deviceChip?.h ?? 99) <= 22 &&
       (follow.deviceChip?.right ?? 999) <= 390 && (follow.deviceChip?.bottom ?? 9999) <= (follow.follow?.top ?? 0) &&
       follow.liveHint === false && follow.guestStrip === false && follow.overlapChipFollow === false && follow.overlapChipMap === false &&
+      (follow.chipHit?.h ?? 0) >= 44 && (follow.chipHitOverlaps ?? []).length === 0 &&
       /이 기기에만 저장/.test(follow.deviceChip?.aria ?? '') && follow.scrollW <= 390,
-    follow.deviceChip ? `chip "${follow.deviceChip.text}" ${follow.deviceChip.w}×${follow.deviceChip.h}@${follow.deviceChip.top}~${follow.deviceChip.bottom} · follow top=${follow.follow?.top} · before live=${beforeFollow.liveHint} strip=${beforeFollow.guestStrip} · after live=${follow.liveHint} strip=${follow.guestStrip}` : '미니 칩 없음',
+    follow.deviceChip ? `chip "${follow.deviceChip.text}" ${follow.deviceChip.w}×${follow.deviceChip.h}@${follow.deviceChip.top}~${follow.deviceChip.bottom} · 누름 ${follow.chipHit?.top}~${follow.chipHit?.bottom}(h=${follow.chipHit?.h}) · overlaps=[${(follow.chipHitOverlaps ?? []).join(',')}] · follow top=${follow.follow?.top} · before live=${beforeFollow.liveHint} strip=${beforeFollow.guestStrip} · after live=${follow.liveHint} strip=${follow.guestStrip}` : '미니 칩 없음',
   );
   await shot(p, '02-landmark-top-toast-chip');
   /* 토스트를 누르면 닫힌다 */

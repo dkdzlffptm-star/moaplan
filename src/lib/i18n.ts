@@ -285,7 +285,7 @@ const MESSAGES: Record<string, { ko: string; en: string }> = {
     /* v23.90 ② — 배너 본문 4줄(227px) → 2~3줄. 복원 경로 같은 세부 절차는 바로 아래 '저장·백업 안내 다시 보기' 시트가 맡고,
        배너는 위험·순서(1/2 백업 저장 → 2/2 Google 로그인 → 복원)·카카오 한 줄만 짧게 말한다. */
     ko: "브라우저 기록을 지우거나 기기를 바꾸면 사라질 수 있어요. 1/2 백업 저장 → 2/2 Google 로그인 → 복원. 카카오 로그인은 새 계정으로 시작돼요.",
-    en: "Clearing browser data or switching devices can lose it. 1/2 Save a backup → 2/2 sign in with Google → restore. Kakao sign-in starts a new account.",
+    en: "Clearing browser data or switching devices can lose your plans. 1/2 Save a backup → 2/2 sign in with Google → restore. Kakao sign-in starts a new account.",
   },
   'me.guestWarnCta': { ko: 'Google로 로그인', en: 'Sign in with Google' },
   'me.guestWarnLater': { ko: '나중에', en: 'Later' },

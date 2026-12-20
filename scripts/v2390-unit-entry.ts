@@ -52,7 +52,13 @@ check('② 랜드마크 추가 토스트 — 지도 대신 헤더 아래(104px) 
   ok(/top-\[calc\(env\(safe-area-inset-top,0px\)\+104px\)\]/.test(toast), '상단 토스트 위치가 헤더 아래(104px)가 아니다');
   ok(/data-placement=\{toast\.placement\}/.test(toast), '토스트에 data-placement 가 없다');
   ok(/max-w-full rounded-full px-3\.5 py-2 text-\[12\.5px\] font-bold shadow-md/.test(toast), '상단 토스트가 컴팩트 알약 스타일이 아니다');
-  ok(/onClick=\{toast\.placement === 'top' && !toast\.action \? \(\) => setToast\(null\) : undefined\}/.test(toast), '상단 토스트를 눌러 닫을 수 없다');
+  ok(/onClick=\{toastDismissible \? dismiss : undefined\}/.test(toast), '상단 토스트를 눌러 닫을 수 없다');
+  ok(/onKeyDown=\{[\s\S]{0,260}?event\.key === 'Enter' \|\| event\.key === ' '/.test(toast), '상단 토스트를 키보드(Enter/Space)로 닫을 수 없다');
+  ok(/tabIndex=\{toastDismissible \? 0 : undefined\}/.test(toast), '상단 토스트가 키보드 포커스를 받지 않는다');
+  ok(/const toastDismissible = Boolean\(toast && toast\.placement === 'top' && !toast\.action\)/.test(toast), '닫힘 가능 조건이 없다');
+  ok(/const dismiss = useCallback\(\(\) => \{[\s\S]{0,200}?window\.clearTimeout\(timer\.current\)[\s\S]{0,120}?setToast\(null\)/.test(toast), '닫을 때 타이머를 함께 정리하지 않는다');
+  ok(/title=\{toastDismissible \? tr\('눌러서 닫기', 'Tap to close'\) : undefined\}/.test(toast), '상단 토스트 툴팁이 언어를 따르지 않는다');
+  ok(/cursor-pointer/.test(toast), '상단 토스트에 cursor-pointer 가 없다');
   ok(/data-testid="toast"/.test(toast), '토스트 testid 가 없다');
   const ps = code('src/components/plan/PlanScreen.tsx');
   const at = ps.indexOf('Day ${day}에 추가했어요');
@@ -60,7 +66,7 @@ check('② 랜드마크 추가 토스트 — 지도 대신 헤더 아래(104px) 
   const call = ps.slice(at - 120, at + 260);
   ok(/placement: 'top'/.test(call), '랜드마크 완료 토스트가 상단 배치(placement: top)가 아니다');
   ok(/duration: 3000/.test(call), '토스트 유지 시간 3초가 사라졌다');
-  return 'Toast placement=top · top 104px · rounded-full 12.5px 35px · 눌러 닫기 · quickAddLandmark 만 상단 배치';
+  return 'Toast placement=top · top 104px · rounded-full 12.5px 35px · 탭·키보드 닫기(타이머 정리·i18n 툴팁) · quickAddLandmark 만 상단 배치';
 });
 
 /* ③ */
@@ -76,7 +82,7 @@ check("③ 마이 배너 슬림화 — 128자 → 87자(3줄) · 복원 경로�
   ok(ko.includes('1/2 백업 저장 → 2/2 Google 로그인 → 복원'), 'KO 배너가 1/2 → 2/2 흐름을 말하지 않는다');
   ok(/카카오 로그인은 새 계정으로 시작돼요/.test(ko), 'KO 배너의 카카오 새 계정 안내가 없다');
   ok(!/게스트 일정이 사라질/.test(ko) && !/불러오면 이어져요/.test(ko) && !/마이 › '백업 파일에서 복원'/.test(ko), 'KO 배너에 시트로 위임한 상세 문장이 남았다');
-  ok(/1\/2 Save a backup → 2\/2 sign in with Google → restore/.test(en) && /Kakao/.test(en), 'EN 배너가 새 흐름과 어긋난다');
+  ok(/1\/2 Save a backup → 2\/2 sign in with Google → restore/.test(en) && /Kakao/.test(en) && /lose your plans/.test(en), 'EN 배너가 새 흐름과 어긋난다');
   const me = code('src/components/SettingsScreen.tsx');
   ok(/data-testid="me-guest-save-info"/.test(me) && /저장·백업 안내 다시 보기/.test(me), '상세 절차를 여는 "저장·백업 안내 다시 보기" 버튼이 없다');
   ok(/setSaveInfoOpen\(true\)/.test(me), '저장·백업 안내 다시 보기가 시트를 열지 않는다');
@@ -95,10 +101,11 @@ check("④ 랜드마크 후속 안내 중 '이 기기에만 저장' 미니 칩 �
   ok(/guestStripShown && subTab === 'timeline' && landmarkFollowUp && dayItems\.length > 0/.test(block), '미니 칩의 표시 조건이 후속 안내 중으로 좁혀지지 않았다');
   ok(/onClick=\{\(\) => setSaveInfoManual\(true\)\}/.test(block), '미니 칩이 저장·백업 안내를 열지 않는다');
   ok(/min-h-\[20px\]/.test(block) && /text-\[10px\]/.test(block), '미니 칩이 아주 짧은 한 줄(20px·10px)이 아니다');
+  ok(/after:absolute after:-bottom-\[12px\] after:-top-\[12px\] after:left-0 after:right-0 after:content-\[''\]/.test(block), '미니 칩의 누름 영역(20+24=44px)이 없다');
   ok(/이 기기에만 저장/.test(block) && /ShieldCheck/.test(block), '미니 칩에 기기 저장 문구·아이콘이 없다');
   ok(/dark:bg-white\/10/.test(block), '미니 칩에 다크 테마 배경 짝이 없다');
   ok(/liveHintOpen && !compactTop && !\(landmarkFollowUp && dayItems\.length > 0\)/.test(ps), '후속 안내 중 위치 공유 말풍선 숨김이 바뀌었다');
-  return '미니 칩 guest-device-chip (20px·10px·링크) + 위치 공유 말풍선 비켜남 유지';
+  return '미니 칩 guest-device-chip (20px·10px·링크·after ±12px=44px) + 위치 공유 말풍선 비켜남 유지';
 });
 
 /* ⑤ */

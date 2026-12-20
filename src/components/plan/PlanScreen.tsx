@@ -2552,7 +2552,7 @@ export function PlanScreen({
           <button
             type="button"
             onClick={() => setSaveInfoManual(true)}
-            className="mb-0.5 inline-flex min-h-[20px] items-center gap-1 rounded-full bg-[#F2F4F6] px-2 py-[2px] text-[10px] font-semibold leading-tight text-ink-soft active:opacity-70 dark:bg-white/10"
+            className="relative mb-0.5 inline-flex min-h-[20px] items-center gap-1 rounded-full bg-[#F2F4F6] px-2 py-[2px] text-[10px] font-semibold leading-tight text-ink-soft after:absolute after:-bottom-[12px] after:-top-[12px] after:left-0 after:right-0 after:content-[''] active:opacity-70 dark:bg-white/10"
             data-testid="guest-device-chip"
             aria-label={tr('이 기기에만 저장돼 있어요 — 저장·백업 안내 열기', 'Saved on this device only — open the save & backup guide')}
             title={tr('이 기기에만 저장돼 있어요 · 눌러서 백업 안내 보기', 'On this device only · tap to see backup guide')}

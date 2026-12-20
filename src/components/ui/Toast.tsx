@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { tr } from '../../lib/i18n';
 
 type ToastTone = 'default' | 'success' | 'error';
 
@@ -14,7 +15,7 @@ export interface ToastOptions {
   duration?: number;
   /**
    * v23.90 ① — 화면 아래 지도·바텀시트를 가리지 않게, 결과 알림을 상단 여백의 컴팩트 알약으로 띄운다.
-   * 기본은 'bottom'(아래 88px · 홈 140px). 'top' 은 헤더 바로 아래(58px)에 붙고 눌러서 닫을 수 있다.
+   * 기본은 'bottom'(아래 88px · 홈 140px). 'top' 은 헤더 바로 아래(104px)에 붙고 눌러서 닫을 수 있다.
    */
   placement?: 'top' | 'bottom';
 }
@@ -50,11 +51,21 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     timer.current = window.setTimeout(() => setToast(null), duration);
   }, []);
 
+  /** v23.90 교차검증 — 탭·키보드(Enter/Space)로 닫을 때 타이머도 함께 정리한다(남은 타이머가 뒤 토스트를 지우지 않게). */
+  const dismiss = useCallback(() => {
+    if (timer.current) window.clearTimeout(timer.current);
+    timer.current = null;
+    setToast(null);
+  }, []);
+
   useEffect(() => {
     return () => {
       if (timer.current) window.clearTimeout(timer.current);
     };
   }, []);
+
+  /** 상단 컴팩트 알약(되돌림 버튼 없음)만 눌러서/키보드로 닫힌다. */
+  const toastDismissible = Boolean(toast && toast.placement === 'top' && !toast.action);
 
   const value = useMemo(() => ({ show }), [show]);
 
@@ -79,7 +90,19 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             key={toast.id}
             data-testid="toast"
             data-placement={toast.placement}
-            onClick={toast.placement === 'top' && !toast.action ? () => setToast(null) : undefined}
+            /* v23.90 교차검증 — 상단 알약은 탭뿐 아니라 키보드(포커스 + Enter/Space)로도 닫히게 하고, 툴팁은 언어를 따른다. */
+            onClick={toastDismissible ? dismiss : undefined}
+            onKeyDown={
+              toastDismissible
+                ? (event) => {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                      event.preventDefault();
+                      dismiss();
+                    }
+                  }
+                : undefined
+            }
+            tabIndex={toastDismissible ? 0 : undefined}
             className={`animate-fade-up relative flex items-center gap-3 overflow-hidden backdrop-blur ${
               toast.placement === 'top'
                 ? 'max-w-full rounded-full px-3.5 py-2 text-[12.5px] font-bold shadow-md'
@@ -90,9 +113,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                 : toast.tone === 'success'
                   ? 'bg-[#123524]/95 text-[#C9F7DD]'
                   : 'bg-[#191F28]/95 text-white'
-            } ${toast.action || toast.placement === 'top' ? 'pointer-events-auto' : ''}`}
+            } ${toast.action || toast.placement === 'top' ? 'pointer-events-auto' : ''} ${toastDismissible ? 'cursor-pointer' : ''}`}
             role="status"
-            title={toast.placement === 'top' && !toast.action ? '눌러서 닫기' : undefined}
+            title={toastDismissible ? tr('눌러서 닫기', 'Tap to close') : undefined}
           >
             <span className="min-w-0">{toast.message}</span>
             {toast.action && (

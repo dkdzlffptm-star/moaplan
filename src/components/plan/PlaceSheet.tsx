@@ -1519,7 +1519,7 @@ export function PlaceSheet({
           </div>
         </div>
       ) : (
-        /* v23.90 ④ — 필드 간격 16→12px: 390×844 첫 화면에서 '지도 앱에서 찾기' 해외 안내 줄(place-map-abroad-note)이
+        /* v23.90 ④ — 필드 간격 16→14px: 390×844 첫 화면에서 '지도 앱에서 찾기' 해외 안내 줄(place-map-abroad-note)이
            고정 푸터 경계에 반쯤 걸쳐 잘려 보이던 것을 막는다(외부 평가 Gemini Pro). 입력 필드는 그대로. */
         <div className="space-y-[14px] pb-2">
           {!item && (
