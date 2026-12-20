@@ -349,7 +349,7 @@ try {
   });
   record(
     '④ 지도 배지 근거 4종 축약 — 출처(OpenStreetMap(오픈스트리트맵)·영업시간·평점) · 이동시간(도보 시속 4km) · 장소(순서·카테고리·직선거리) · 대중교통(길안내) 사실 유지',
-    srcDetail?.fs === 12 && /^OpenStreetMap\(오픈스트리트맵\)/.test(srcDetail?.text ?? '') && /영업시간·평점은 담기지 않아요/.test(srcDetail?.text ?? '') &&
+    srcDetail?.fs === 12 && /^(OpenStreetMap\(오픈스트리트맵\)|Google Maps\(구글맵\))/.test(srcDetail?.text ?? '') /* v23.91: 그려진 지도 제공자에 따라 OSM·Google */ && /영업시간·평점은 담기지 않아요/.test(srcDetail?.text ?? '') &&
       /도보 시속 4km/.test(etaDetail?.text ?? '') && /실제 경로와 다를 수 있어요/.test(etaDetail?.text ?? '') &&
       /방문 순서·카테고리·직선거리/.test(placeDetail?.text ?? '') && /영업시간·평점·사진은 담기지 않아요/.test(placeDetail?.text ?? '') &&
       /대중교통 경로는 계산하지 않아요/.test(transitDetail?.text ?? '') && /대중교통 길안내/.test(transitDetail?.text ?? ''),

@@ -84,6 +84,9 @@ const openPlan = async (p, nameRe) => {
 try {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'ko-KR', timezoneId: 'Asia/Seoul' });
   await ctx.addInitScript(initScript);
+  /* v23.91 — 이 검사는 '기본 지도 폴백' 상태를 확인한다. 구글맵 데모 키 한도가 회복된 날에도 같은 상태를 재현하도록
+     구글맵 스크립트·타일 요청만 끊는다(지도 타일 지도는 그대로). */
+  await ctx.route(/maps\.googleapis\.com|maps\.gstatic\.com/, (route) => route.abort());
   const p = await ctx.newPage();
   p.on('pageerror', (e) => errors.push(String(e?.message ?? e).slice(0, 180)));
   await enterGuest(p);
@@ -267,7 +270,7 @@ try {
   });
   record(
     '②-2 390px — 배지 근거 12px · OpenStreetMap 전체 이름으로 시작',
-    Boolean(detail) && detail?.fs === 12 && /^OpenStreetMap/.test(detail?.text ?? ''),
+    Boolean(detail) && detail?.fs === 12 && /^(OpenStreetMap|Google Maps)/.test(detail?.text ?? ''),
     detail ? `fs=${detail.fs} "${detail.text.slice(0, 44)}"` : '없음',
   );
   await shot(p, '03b-map-meta-open');

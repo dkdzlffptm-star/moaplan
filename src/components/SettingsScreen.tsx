@@ -397,8 +397,12 @@ export function SettingsScreen({
       /* v23.91 ④ — 파일을 저장한 날(exported_at)을 ISO 날짜로 뽑아 미리보기에 보여 준다. */
       const rawExported = (parsed as { exported_at?: unknown }).exported_at;
       if (typeof rawExported === 'string') {
-        const dt = new Date(rawExported);
-        if (!Number.isNaN(dt.getTime())) exportedAt = localISODate(dt);
+        /* 날짜만 적힌 파일(YYYY-MM-DD)은 시간대 변환 없이 그대로 쓴다 — UTC 로 읽어 하루 전으로 밀리는 것 방지. */
+        if (/^\d{4}-\d{2}-\d{2}$/.test(rawExported)) exportedAt = rawExported;
+        else {
+          const dt = new Date(rawExported);
+          if (!Number.isNaN(dt.getTime())) exportedAt = localISODate(dt);
+        }
       }
       // 새 형식은 백업을 만든 계정을 함께 적는다 — 다른 사람 파일이면 한 번 확인한다.
       const parsedUser = (parsed as { user?: { id?: unknown; name?: unknown; handle?: unknown } }).user;

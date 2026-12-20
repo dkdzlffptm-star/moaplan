@@ -1,5 +1,5 @@
 diff --git a/src/components/ui/Toast.tsx b/src/components/ui/Toast.tsx
-index d0517ab..26968f4 100644
+index d0517ab..9e366d9 100644
 --- a/src/components/ui/Toast.tsx
 +++ b/src/components/ui/Toast.tsx
 @@ -16,6 +16,8 @@ export interface ToastOptions {
@@ -38,3 +38,13 @@ index d0517ab..26968f4 100644
                  : 'rounded-xl px-4 py-3 text-[13.5px] font-semibold shadow-lg'
              } ${
                toast.tone === 'error'
+@@ -117,7 +130,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
+             role="status"
+             title={toastDismissible ? tr('눌러서 닫기', 'Tap to close') : undefined}
+           >
+-            <span className="min-w-0">{toast.message}</span>
++            {/* v23.91 ① — 상단 알약은 360px·긴 장소 이름에서도 한 줄(높이 36px)로 유지해 헤더 자리 확보(40px) 안에 반드시 들어오게 한다. */}
++            <span className={toast.placement === 'top' ? 'min-w-0 truncate' : 'min-w-0'}>{toast.message}</span>
+             {toast.action && (
+               <button
+                 type="button"

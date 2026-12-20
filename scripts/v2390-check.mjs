@@ -362,7 +362,7 @@ try {
     const okClosed =
       Boolean(closed.toggle && closed.source && closed.detail && closed.ext && closed.limit) &&
       closed.toggle.text === '지도 안내' && closed.toggle.fs === 12 && closed.toggle.h <= 30 &&
-      closed.source.text === '지도 · OSM' && closed.source.fs === 12 && closed.source.h <= 26 && closed.source.right <= w &&
+      /^지도 · (OSM|Google|Kakao)$/.test(closed.source.text ?? '') /* v23.91: 데모 키 한도 회복 시 Google */ && closed.source.fs === 12 && closed.source.h <= 26 && closed.source.right <= w &&
       closed.detail.text === '도보 4km/h 직선거리 어림값' && closed.detail.fs === 12 && closed.detail.h <= 20 &&
       closed.ext.text === '외부 지도 길찾기' && /^https:\/\/www\.google\.com\/maps\/dir\/\?/.test(closed.ext.href) && closed.ext.target === '_blank' &&
       closed.ext.h === 36 && closed.ext.fs === 12 && closed.ext.right <= w && closed.ext.afterTop === -4 && closed.ext.afterBottom === -4 && closed.ext.touchH === 44 && sameRow &&
@@ -382,7 +382,7 @@ try {
     const okOpen =
       opened.toggle?.text === '안내 접기' && opened.metaBody && badgesOneRow &&
       opened.line && /번호 핀을 누르면 장소 정보 · 배지를 누르면 근거 · 📝는 메모 핀/.test(opened.line.text ?? '') && opened.line.fs === 12 &&
-      Boolean(opened.detail && opened.ext && opened.limit) && opened.source?.text === '지도 · OSM' && opened.ext.h === 36 && opened.ext.touchH === 44 &&
+      Boolean(opened.detail && opened.ext && opened.limit) && /^지도 · (OSM|Google|Kakao)$/.test(opened.source?.text ?? '') /* v23.91 */ && opened.ext.h === 36 && opened.ext.touchH === 44 &&
       opened.noteH > closed.noteH && opened.noteH <= (w === 390 ? 200 : 230) &&
       (opened.seg ? opened.seg.bottom <= (opened.seg.navTop ?? 0) : true) && opened.scrollW <= w;
     record(

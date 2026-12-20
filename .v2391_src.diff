@@ -246,7 +246,7 @@ index 12ea275..86a65b9 100644
            </p>
            <p data-testid="pro-terms-group-data">
 diff --git a/src/components/SettingsScreen.tsx b/src/components/SettingsScreen.tsx
-index e152659..a804769 100644
+index e152659..61b945c 100644
 --- a/src/components/SettingsScreen.tsx
 +++ b/src/components/SettingsScreen.tsx
 @@ -102,6 +102,21 @@ export function SettingsScreen({
@@ -279,20 +279,24 @@ index e152659..a804769 100644
      try {
        const parsed = JSON.parse(await file.text()) as unknown;
        // 일정의 날짜·항목까지 검사한다 — 깨진 파일로 복원하면 화면이 죽을 수 있다(v23.7).
-@@ -378,6 +394,12 @@ export function SettingsScreen({
+@@ -378,6 +394,16 @@ export function SettingsScreen({
        if (!checked.ok) throw new Error(checked.error ?? 'invalid');
        entries = checked.entries;
        data = checked.data;
 +      /* v23.91 ④ — 파일을 저장한 날(exported_at)을 ISO 날짜로 뽑아 미리보기에 보여 준다. */
 +      const rawExported = (parsed as { exported_at?: unknown }).exported_at;
 +      if (typeof rawExported === 'string') {
-+        const dt = new Date(rawExported);
-+        if (!Number.isNaN(dt.getTime())) exportedAt = localISODate(dt);
++        /* 날짜만 적힌 파일(YYYY-MM-DD)은 시간대 변환 없이 그대로 쓴다 — UTC 로 읽어 하루 전으로 밀리는 것 방지. */
++        if (/^\d{4}-\d{2}-\d{2}$/.test(rawExported)) exportedAt = rawExported;
++        else {
++          const dt = new Date(rawExported);
++          if (!Number.isNaN(dt.getTime())) exportedAt = localISODate(dt);
++        }
 +      }
        // 새 형식은 백업을 만든 계정을 함께 적는다 — 다른 사람 파일이면 한 번 확인한다.
        const parsedUser = (parsed as { user?: { id?: unknown; name?: unknown; handle?: unknown } }).user;
        if (parsedUser && typeof parsedUser.id === 'string') {
-@@ -404,7 +426,17 @@ export function SettingsScreen({
+@@ -404,7 +430,17 @@ export function SettingsScreen({
        });
        return;
      }
@@ -311,7 +315,7 @@ index e152659..a804769 100644
    };
  
    return (
-@@ -662,8 +694,8 @@ export function SettingsScreen({
+@@ -662,8 +698,8 @@ export function SettingsScreen({
                저장 버튼으로 받은 파일을 그대로 다시 복원해 볼 수 있고, 복원은 기존 일정을 지우거나 덮어쓰지 않는다. */}
            <p className="mt-1.5 break-keep text-[12px] leading-snug text-ink-soft" data-testid="me-backup-trial-hint">
              {tr(
@@ -322,7 +326,7 @@ index e152659..a804769 100644
              )}
            </p>
          </section>
-@@ -1166,6 +1198,61 @@ export function SettingsScreen({
+@@ -1166,6 +1202,61 @@ export function SettingsScreen({
          </button>
        </Modal>
  
@@ -385,7 +389,7 @@ index e152659..a804769 100644
          {otherBackup && (
            <div data-testid="restore-other-backup">
 diff --git a/src/components/ui/Toast.tsx b/src/components/ui/Toast.tsx
-index d0517ab..26968f4 100644
+index d0517ab..9e366d9 100644
 --- a/src/components/ui/Toast.tsx
 +++ b/src/components/ui/Toast.tsx
 @@ -16,6 +16,8 @@ export interface ToastOptions {
@@ -424,6 +428,16 @@ index d0517ab..26968f4 100644
                  : 'rounded-xl px-4 py-3 text-[13.5px] font-semibold shadow-lg'
              } ${
                toast.tone === 'error'
+@@ -117,7 +130,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
+             role="status"
+             title={toastDismissible ? tr('눌러서 닫기', 'Tap to close') : undefined}
+           >
+-            <span className="min-w-0">{toast.message}</span>
++            {/* v23.91 ① — 상단 알약은 360px·긴 장소 이름에서도 한 줄(높이 36px)로 유지해 헤더 자리 확보(40px) 안에 반드시 들어오게 한다. */}
++            <span className={toast.placement === 'top' ? 'min-w-0 truncate' : 'min-w-0'}>{toast.message}</span>
+             {toast.action && (
+               <button
+                 type="button"
 diff --git a/src/index.css b/src/index.css
 index 0b2ec3a..bb28f0e 100644
 --- a/src/index.css
