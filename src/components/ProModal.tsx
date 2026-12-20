@@ -12,6 +12,8 @@ interface PlanOption {
   id: string;
   name: { ko: string; en: string };
   price: { ko: string; en: string };
+  /** v23.94 ② — 지금 값 옆에 정식 출시 가격을 작은 보조 줄로 붙인다(금액은 화면 1곳 계약 유지). */
+  priceSub?: { ko: string; en: string };
   period: { ko: string; en: string };
   hint?: { ko: string; en: string };
   /** v23.92 ② — 힌트 둘째 줄: 출시 후 조건을 한 줄 더 또렷하게(한눈에 지금/출시 후 구분). */
@@ -26,8 +28,12 @@ const OPTIONS: PlanOption[] = [
     name: { ko: '팀 패스', en: 'Team Pass' },
     /* v23.43 ② — 베타 기간에는 실제로 돈이 나가지 않는데 카드 첫 줄이 금액이라
        CTA('베타 무료 체험')와 뜻이 섞였다(Claude 평가). 지금 값은 '무료', 금액은
-       '정식 출시 후 가격'으로 내려 카드 안에서도 한 뜻만 말한다. */
-    price: { ko: '무료', en: 'Free' },
+       '정식 출시 후 가격'으로 내려 카드 안에서도 한 뜻만 말한다.
+       v23.94 ② — Gemini Pro: '무료'만 보면 영구 무료이거나 가격이 어디 있는지 한눈에 안 들어온다.
+       우측 큰 값을 '베타 무료', 바로 아래 작은 보조 줄을 '정식 3,900원'으로 붙여 지금 값과
+       출시 후 가격을 한 자리에서 읽게 한다. 금액은 이 화면 1곳(v23.43 ④) 계약을 지켜 여기로 옮긴다. */
+    price: { ko: '베타 무료', en: 'Beta free' },
+    priceSub: { ko: '정식 3,900원', en: '₩3,900 after launch' },
     period: { ko: '일정 1건 · 30일', en: 'One plan · 30 days' },
     hint: {
       // 베타는 기기 1대에만 켜지므로 '팀 전체 해제'를 약속하지 않는다(v23.29 — 문구 자기모순 제거).
@@ -207,7 +213,12 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
                     <span className="text-[15px] font-bold text-ink">{tr(opt.name.ko, opt.name.en)}</span>
                   </div>
                   <div className="text-right">
-                    <div className="text-[15px] font-extrabold text-ink">{tr(opt.price.ko, opt.price.en)}</div>
+                    <div className="text-[15px] font-extrabold leading-tight text-ink">{tr(opt.price.ko, opt.price.en)}</div>
+                    {opt.priceSub && (
+                      <div className="text-[12px] font-semibold leading-tight text-ink-mute" data-testid="pro-option-price-sub">
+                        {tr(opt.priceSub.ko, opt.priceSub.en)}
+                      </div>
+                    )}
                   </div>
                 </div>
                 <p className="mt-0 pl-7 text-[12px] font-medium text-ink-soft">
@@ -295,7 +306,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
             </p>
             <p className="mt-0.5 flex flex-wrap items-center justify-center gap-x-1 text-[12px] font-bold leading-4 text-[#8A5A08]" data-testid="pro-status-launch">
               <span className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[#B4780A]" aria-hidden="true" />
-              {tr('정식 출시 후 팀 패스 3,900원 예정', '₩3,900 Team Pass planned after launch')}
+              {tr('정식 출시 후 유료 전환 예정', 'Paid Team Pass after launch')}
             </p>
           </div>
           <div className="border-b border-[#EEF1F5] bg-white px-2.5 py-1" data-testid="pro-free-forever">

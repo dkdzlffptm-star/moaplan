@@ -42,8 +42,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.93', BUILD_TAG);
-  ok(pkg.version === '0.8.93', pkg.version);
+  ok(BUILD_TAG === 'v23.94', BUILD_TAG);
+  ok(pkg.version === '0.8.94', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -119,7 +119,7 @@ check('⑤ 상단 토스트 길게 누르면 유지 — pointer down/up · HOLD 
   ok(/clearSuppress\(\);/.test(toast.slice(toast.indexOf('const show = useCallback'), toast.indexOf('const dismiss = useCallback'))) && /clearSuppress\(\);/.test(toast.slice(toast.indexOf('const dismiss = useCallback'), toast.indexOf('const onPressStart = useCallback'))), 'show/dismiss 가 해제 타이머를 정리하지 않는다');
   ok(/onClick=\{toastDismissible \? dismiss : undefined\}/.test(toast), '짧게 누르면 닫히는 onClick 식이 바뀌었다');
   ok(/title=\{toastDismissible \? tr\('눌러서 닫기', 'Tap to close'\) : undefined\}/.test(toast), '툴팁 식이 바뀌었다');
-  ok(/if \(toast && toast\.placement === 'top'\) root\.setAttribute\('data-top-toast', '1'\)/.test(toast), 'data-top-toast 가 깨졌다');
+  ok(/if \(toast && toast\.placement === 'top'\) root\.setAttribute\('data-top-toast', firstHint \? 'hint' : '1'\)/.test(toast), 'data-top-toast 가 깨졌다');
   return 'pointer 4종 · HOLD_MS 400 · HOLD_EXTRA_MS 1600 · suppressClick · onClick/title 식 유지';
 });
 

@@ -54,6 +54,7 @@ const initScript = () => {
       'moaplan.storeNotice.v1': 'done',
       'moaplan.lang.v1': 'ko',
       'moaplan.guestSaveNudge.v1': 'done',
+      'moaplan.toastHint.v1': '2',
     })) localStorage.setItem(k, v);
   } catch {
     /* ignore */
@@ -209,7 +210,7 @@ try {
         body: Boolean(body),
         text: (body?.innerText ?? '').replace(/\s+/g, ' ').trim(),
         restore: Boolean(body?.querySelector('[data-testid="me-restore-file"]')),
-        version: /0\.8\.93 \(v23\.93\)/.test(body?.innerText ?? ''),
+        version: /0\.8\.94 \(v23\.94\)/.test(body?.innerText ?? ''),
       };
     });
     record('②-c 고급 펼침 — 저장소·앱 버전만(복원 버튼 0) · 버전 표기 0.8.93 (v23.93)', adv.body && !adv.restore && /데이터 저장 방식|저장소/.test(adv.text) && adv.version, adv.text.slice(0, 90));
@@ -350,7 +351,7 @@ try {
       (pay.card?.h ?? 999) <= 260 &&
       (w === 390 ? (pay.card?.bottom ?? 9999) <= (pay.ctaTop ?? 0) : Boolean(pay.unlocks) && (pay.unlocks?.top ?? 9999) < (pay.ctaTop ?? 0) && (pay.lis[0]?.top ?? 9999) < (pay.ctaTop ?? 0)) &&
       pay.money === 1 &&
-      /지금은 베타 무료 체험 중/.test(pay.statusNow?.text ?? '') && /정식 출시 후 팀 패스 3,900원 예정/.test(pay.statusLaunch?.text ?? '') &&
+      /지금은 베타 무료 체험 중/.test(pay.statusNow?.text ?? '') && /정식 출시 후 유료 전환 예정/.test(pay.statusLaunch?.text ?? '') &&
       /베타 · 실결제 없이 30일/.test(pay.chip?.text ?? '') && /누르면 30일 체험이 켜져요/.test(pay.note?.text ?? '') &&
       pay.scrollW <= w;
     record(
@@ -407,7 +408,7 @@ try {
     }
     record(
       '⑤ 지도 한계 줄(map-transit-limit) 13px · 상세 안내(map-note-detail) 13px · 넘침 0',
-      Boolean(map.limit) && map.limit.fs === 13 && /대중교통·운전은 미계산/.test(map.limit?.text ?? '') && Boolean(detail) && detail.fs === 12 && /4km\/h 직선거리 어림값/.test(detail?.text ?? '') && map.scrollW <= 390,
+      Boolean(map.limit) && map.limit.fs === 12 && /구간 탭 시 길찾기/.test(map.limit?.text ?? '') && Boolean(detail) && detail.fs === 12 && /4km\/h 추정 · 구간 탭 시 길찾기/.test(detail?.text ?? '') && map.scrollW <= 390,
       `한계 fs=${map.limit?.fs} h=${map.limit?.h} "${(map.limit?.text ?? '').slice(0, 30)}" · 상세 fs=${detail?.fs} "${(detail?.text ?? '').slice(0, 30)}"`,
     );
   }

@@ -39,12 +39,23 @@ interface ToastContextValue {
 
 const ToastContext = createContext<ToastContextValue>({ show: () => undefined });
 
+/**
+ * v23.94 ④ — 상단 알약의 조작법(누르면 닫기 · 길게 누르면 유지)을 **처음 1~2회**만 알약 아래
+ * 작은 안내 줄로 보여 준다(Haiku 5.5: × 는 생겼어도 길게 누르기는 여전히 숨은 제스처).
+ * 보여 준 횟수를 localStorage 에 적어 세 번째부터는 띄우지 않는다 — 스크린리더용 설명(sr-only
+ * toast-usage-hint)과 aria-describedby 는 매번 그대로다.
+ */
+const TOAST_HINT_KEY = 'moaplan.toastHint.v1';
+const TOAST_HINT_LIMIT = 2;
+
 export function useToast() {
   return useContext(ToastContext);
 }
 
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [toast, setToast] = useState<ToastItem | null>(null);
+  /** v23.94 ④ — 이번 토스트에서 첫 사용 안내 줄을 함께 보여 줄지. */
+  const [firstHint, setFirstHint] = useState(false);
   const timer = useRef<number | null>(null);
   /* v23.92 ④ — 상단 알약을 길게 누르는 동안은 타이머를 멈춰 사라지지 않게 하고, 손을 떼면 남은 시간에
      읽을 여유(1.6초)를 더한다. 짧게 누르면 하던 대로 바로 닫힌다. */
@@ -66,6 +77,28 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const show = useCallback((message: string, tone: ToastTone = 'default', options: ToastOptions = {}) => {
     if (timer.current) window.clearTimeout(timer.current);
     clearSuppress();
+    /* v23.94 ④ — 상단 알약(닫을 수 있는 것)만 조작법을 처음 1~2회 보여 준다. */
+    if (options.placement === 'top' && !options.action) {
+      let seen = TOAST_HINT_LIMIT;
+      try {
+        const raw = localStorage.getItem(TOAST_HINT_KEY);
+        seen = raw === null ? 0 : Number(raw) || 0;
+      } catch {
+        seen = TOAST_HINT_LIMIT;
+      }
+      if (seen < TOAST_HINT_LIMIT) {
+        setFirstHint(true);
+        try {
+          localStorage.setItem(TOAST_HINT_KEY, String(seen + 1));
+        } catch {
+          /* 저장소를 못 쓰면 이번 한 번만 보여 준다 */
+        }
+      } else {
+        setFirstHint(false);
+      }
+    } else {
+      setFirstHint(false);
+    }
     const duration = options.duration ?? (options.action ? 5200 : 2600);
     remainingMs.current = duration;
     startedMs.current = Date.now();
@@ -128,12 +161,13 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  /** v23.91 ① — 상단 알약이 떠 있는 동안만 루트에 표시를 켠다(헤더 안 자리 확보 상자의 CSS 켜기). */
+  /** v23.91 ① — 상단 알약이 떠 있는 동안만 루트에 표시를 켠다(헤더 안 자리 확보 상자의 CSS 켜기).
+      v23.94 ④ — 첫 사용 안내 줄이 함께 뜨면 'hint' 로 켜서 자리 확보 상자가 그만큼 더 비운다. */
   useEffect(() => {
     const root = document.documentElement;
-    if (toast && toast.placement === 'top') root.setAttribute('data-top-toast', '1');
+    if (toast && toast.placement === 'top') root.setAttribute('data-top-toast', firstHint ? 'hint' : '1');
     else root.removeAttribute('data-top-toast');
-  }, [toast]);
+  }, [toast, firstHint]);
   useEffect(() => {
     const root = document.documentElement;
     return () => root.removeAttribute('data-top-toast');
@@ -247,6 +281,16 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                 style={{ animationDuration: `${toast.duration}ms` }}
               />
             )}
+          </div>
+        )}
+        {/* v23.94 ④ — 처음 1~2회만 알약 바로 아래에 조작법을 짧은 안내 줄로 보여 준다(토스트 innerText 밖 형제). */}
+        {toast && toastDismissible && firstHint && (
+          <div
+            aria-hidden="true"
+            data-testid="toast-first-hint"
+            className="pointer-events-none absolute left-1/2 top-[42px] -translate-x-1/2 whitespace-nowrap rounded-full bg-[#191F28]/85 px-2 py-[2px] text-[10px] font-semibold leading-tight text-white shadow-sm"
+          >
+            {tr('누르면 닫기 · 길게 누르면 유지', 'Tap to close · hold to keep')}
           </div>
         )}
       </div>

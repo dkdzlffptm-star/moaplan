@@ -59,6 +59,7 @@ const initScript = () => {
       'moaplan.storeNotice.v1': 'done',
       'moaplan.lang.v1': 'ko',
       'moaplan.guestSaveNudge.v1': 'done',
+      'moaplan.toastHint.v1': '2',
     })) localStorage.setItem(k, v);
   } catch {
     /* ignore */
@@ -345,7 +346,8 @@ try {
       text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(),
       lines: Math.round(el.getBoundingClientRect().height / lh),
       chip: (chip?.innerText ?? '').trim(),
-      baseline: (baseline?.textContent ?? '').replace(/\s+/g, ' ').trim(),
+      /* v23.94 ② 계약 갱신 — 금액은 옵션 카드 보조 줄(pro-option-price-sub)로 이동 */
+      baseline: ((baseline?.textContent ?? '') + ' ' + (document.querySelector('[data-testid="pro-option-price-sub"]')?.textContent ?? '')).replace(/\s+/g, ' ').trim(),
     };
   });
   const passDetail = await p.evaluate(() => {
@@ -528,8 +530,8 @@ try {
     map.limit = metaOpenMap.limit ?? map.limit;
     map.metaBody = metaOpenMap.body;
     record(
-      "⑧ 지도 카드 기본 안내 — '구간을 누르면 지도 앱 길찾기 · 대중교통·운전은 미계산' 한 줄",
-      Boolean(map.limit) && /구간을 누르면 지도 앱 길찾기/.test(map.limit?.text ?? '') && /대중교통·운전은 미계산/.test(map.limit?.text ?? '') && (map.limit?.h ?? 99) <= 40 && (map.limit?.right ?? 999) <= 390 && map.limit.top >= (map.line?.bottom ?? 0) - 1,
+      "⑧ 지도 카드 기본 안내 — '구간 탭 시 길찾기' 한 줄",
+      Boolean(map.limit) && map.limit?.text === '구간 탭 시 길찾기' && (map.limit?.h ?? 99) <= 40 && (map.limit?.right ?? 999) <= 390 && map.limit.top >= (map.line?.bottom ?? 0) - 1,
       map.limit ? `"${map.limit.text}" ${map.limit.w}×${map.limit.h}@${map.limit.top} · fs=${map.limit.fs}` : '없음',
     );
     record(

@@ -201,7 +201,7 @@ try {
   record('② 옵션 카드가 기준 줄·비교표보다 위', (payFolded?.card?.bottom ?? 9e9) <= (payFolded?.baseline?.top ?? 0) && (payFolded?.baseline?.bottom ?? 9e9) <= (payFolded?.summary?.top ?? 0), `카드 ${payFolded?.card?.bottom} ≤ 기준 ${payFolded?.baseline?.top} ≤ 토글 ${payFolded?.summary?.top}`);
   const overlapFolded = payFolded?.hint && payFolded?.cta ? Math.max(0, payFolded.hint.bottom - payFolded.cta.top) : null;
   record('② 옵션 카드 힌트가 고정 CTA에 가리지 않는다', overlapFolded === 0, `힌트 아래 ${payFolded?.hint?.bottom} · CTA 위 ${payFolded?.cta?.top} · 겹침 ${overlapFolded}px`);
-  record('② 접힌 채로도 3,900원 기준 줄 한 곳', payFolded?.money === 1 && /지금은 베타 무료 체험 중/.test(payFolded?.baselineText ?? '') && /정식 출시 후 팀 패스 3,900원 예정/.test(payFolded?.baselineText ?? ''), `${payFolded?.money}곳 · ${payFolded?.baselineText ?? '없음'}`);
+  record('② 접힌 채로도 3,900원 기준 줄 한 곳', payFolded?.money === 1 && /지금은 베타 무료 체험 중/.test(payFolded?.baselineText ?? '') && /정식 출시 후 유료 전환 예정/.test(payFolded?.baselineText ?? ''), `${payFolded?.money}곳 · ${payFolded?.baselineText ?? '없음'}`);
   await shot(p, 'c03-paywall-folded');
 
   await expandCompare(p);

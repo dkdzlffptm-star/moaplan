@@ -40,8 +40,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.93', BUILD_TAG);
-  ok(pkg.version === '0.8.93', pkg.version);
+  ok(BUILD_TAG === 'v23.94', BUILD_TAG);
+  ok(pkg.version === '0.8.94', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -83,13 +83,13 @@ check('③ 지도 안내 — 출처 배지 상시(map-source-badge) · 4km/h 각
   const beforeFoot = rm.slice(rm.indexOf('id="map-meta-body"'), footAt);
   ok(/\)\}\s*<div className="mt-1">\s*<div className="space-y-0\.5 text-\[12px\] leading-snug text-ink-mute"$/.test(beforeFoot.trim()), '각주 묶음이 메타 펼침({metaOpen && (...)} ) 밖으로 나오지 않았다');
   const footBlock = rm.slice(footAt - 100, footAt + 2800);
-  ok(/data-testid="map-note-detail" role="note"/.test(footBlock) && /도보 4km\/h 직선거리 어림값/.test(footBlock), '4km/h 각주가 묶음 안에 없다');
+  ok(/data-testid="map-note-detail" role="note"/.test(footBlock) && /도보 4km\/h 추정/.test(footBlock), '4km/h 각주가 묶음 안에 없다');
   ok(/data-testid="map-external-directions"/.test(footBlock) && /href=\{googleRoute\}/.test(footBlock) && /target="_blank"/.test(footBlock), '외부 지도 길찾기 링크가 4km/h 각주 옆에 고정되어 있지 않다');
-  ok(/data-testid="map-transit-limit"/.test(footBlock) && /구간을 누르면 지도 앱 길찾기 · 대중교통·운전은 미계산/.test(footBlock), '대중교통 미계산 한 줄이 묶음 안에 없다');
+  ok(/data-testid="map-transit-limit"/.test(footBlock) && /구간 탭 시 외부 지도 길찾기/.test(footBlock), '대중교통 미계산 한 줄이 묶음 안에 없다');
   const detailPos = footBlock.indexOf('data-testid="map-note-detail"');
   const extPos = footBlock.indexOf('data-testid="map-external-directions"');
   const limitPos = footBlock.indexOf('data-testid="map-transit-limit"');
-  ok(detailPos < extPos && extPos < limitPos, '4km/h 각주 → 외부 길찾기 → 한계 줄 순서가 아니다');
+  ok(detailPos < limitPos && limitPos < extPos, '4km/h 각주(안에 구간 탭 안내) → 외부 길찾기 순서가 아니다(v23.94 ① 한 줄 통합)');
   ok(/data-testid="map-note-default-line"/.test(footBlock) && /metaOpen \? \(/.test(footBlock), '기본 줄은 펼침에서만 보이는 조건이 아니다');
   return '지도 안내 토글 + 지도 · OSM 배지 상시 · 4km/h 각주 + 외부 지도 길찾기 + 대중교통 미계산 한 묶음';
 });

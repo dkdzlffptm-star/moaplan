@@ -39,8 +39,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.93', BUILD_TAG); /* v23.90 회차 — 버전 리터럴 갱신 */
-  ok(pkg.version === '0.8.93', pkg.version);
+  ok(BUILD_TAG === 'v23.94', BUILD_TAG); /* v23.90 회차 — 버전 리터럴 갱신 */
+  ok(pkg.version === '0.8.94', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -134,11 +134,11 @@ check('④ 상단 띠 중첩 완화 + 타일 로딩 안내 이동 — 랜드마�
 });
 
 /* ⑤ */
-check("⑤ 지도 각주 한 줄·중복 해소 + 외부 지도 길찾기 터치 44px — '도보 4km/h 직선거리 어림값' · '…대중교통·운전은 미계산'", () => {
+check("⑤ 지도 각주 한 줄·중복 해소 + 외부 지도 길찾기 터치 44px — '도보 4km/h 추정' · '…대중교통·운전은 미계산'", () => {
   const rm = code('src/components/plan/RouteMap.tsx');
-  ok(/도보 4km\/h 직선거리 어림값/.test(rm), '4km/h 각주가 한 줄 문구로 바뀌지 않았다');
+  ok(/도보 4km\/h 추정/.test(rm), '4km/h 각주가 한 줄 문구로 바뀌지 않았다');
   ok(!/실제와 다를 수 있어요/.test(rm), "4km/h 각주에 '실제와 다를 수 있어요' 가 남아 아래 한계 줄과 겹친다");
-  ok(/구간을 누르면 지도 앱 길찾기 · 대중교통·운전은 미계산/.test(rm), '대중교통·운전 미계산 한계 줄이 간결한 문구로 바뀌지 않았다');
+  ok(/구간 탭 시 외부 지도 길찾기/.test(rm), '대중교통·운전 미계산 한계 줄이 간결한 문구로 바뀌지 않았다');
   ok(!/대중교통·운전 시간은 계산하지 않아요/.test(rm), '옛 한계 줄 문구가 남았다');
   const extAt = rm.indexOf('data-testid="map-external-directions"');
   ok(extAt > 0, '외부 지도 길찾기 링크가 없다');
@@ -150,7 +150,7 @@ check("⑤ 지도 각주 한 줄·중복 해소 + 외부 지도 길찾기 터치
   const detailAt = rm.indexOf('data-testid="map-note-detail"');
   const detailBlock = rm.slice(detailAt - 200, detailAt + 300);
   ok(/mt-0\.5 text-\[12px\] leading-snug text-ink-mute/.test(detailBlock), '각주 12px·ink-mute 톤이 바뀌었다');
-  return '각주 1줄(도보 4km/h 직선거리 어림값) · 한계 1줄(미계산) · 외부 길찾기 30px 보임 + after ±7px = 44px';
+  return '각주 1줄(도보 4km/h 추정) · 한계 1줄(미계산) · 외부 길찾기 30px 보임 + after ±7px = 44px';
 });
 
 /* ⑥ */

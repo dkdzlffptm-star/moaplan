@@ -43,8 +43,8 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.93', BUILD_TAG);
-  ok(pkg.version === '0.8.93', pkg.version);
+  ok(BUILD_TAG === 'v23.94', BUILD_TAG);
+  ok(pkg.version === '0.8.94', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -79,8 +79,8 @@ check('② ProModal — 무료/유료 경계(계속 무료 4가지 + 패스에�
   ok(/data-testid="pro-pass-unlocks"/.test(glance), '2열 칸이 사라졌다');
   ok(/AI 코스/.test(glance) && /2회/.test(glance) && /3장/.test(glance) && /무제한/.test(glance), '무료 한도 → 팀 패스 값이 사라졌다');
   ok(/일정 1건 · 30일/.test(pro) && /최대 10명/.test(pro), '기간·인원 표기가 사라졌다');
-  ok((glance.match(/3,900원/g) ?? []).length === 1, '경계 카드에서 금액이 두 번 찍힌다');
-  ok(/지금은 베타 무료 체험 중/.test(glance) && /정식 출시 후 팀 패스 3,900원 예정/.test(glance), '기준 줄이 사라졌다(v23.85 상태 두 줄 분리)');
+  ok((glance.match(/3,900원/g) ?? []).length === 0 && /data-testid="pro-option-price-sub"/.test(pro) && (pro.slice(0, glanceAt).match(/3,900원/g) ?? []).length === 1, '경계 카드에서 금액이 반복되거나 옵션 카드 보조 줄에 없다(v23.94 ②)');
+  ok(/지금은 베타 무료 체험 중/.test(glance) && /정식 출시 후 유료 전환 예정/.test(glance), '기준 줄이 사라졌다(v23.85 상태 두 줄 분리)');
   /* v23.84 ④ — 접힌 비교표는 2열 경계 격자로 통합(접힘 없음). */
   ok(!/pro-compare-toggle/.test(pro), '중복 비교표가 남았다');
   const termsAt = pro.indexOf('data-testid="pro-terms-accordion"');
@@ -105,7 +105,7 @@ check('③ RouteMap — 지도 카드 하단 설명문을 한 줄 + 자세히로
   ok(!/지도 출처/.test(line), '지도 출처가 기본 줄에 남아 두 줄이 된다(배지가 이미 말한다)');
   ok(!/직선거리와 도보 시속 4km/.test(line), '긴 4km 설명이 기본 줄에 그대로 남았다(밀도 축소 실패)');
   ok(/data-testid="map-meta-toggle"/.test(rm) && /aria-expanded=\{metaOpen\}/.test(rm) && !/data-testid="map-note-more"/.test(rm), '단일 메타 토글·aria-expanded 계약이 아니다(v23.80 ②)');
-  ok(/data-testid="map-note-detail"/.test(rm) && /도보 4km\/h 직선거리 어림값/.test(rm), '펼침 본문 안에 4km 기준 문구가 없다');
+  ok(/data-testid="map-note-detail"/.test(rm) && /도보 4km\/h 추정/.test(rm), '펼침 본문 안에 4km 기준 문구가 없다');
   const detailAt = rm.indexOf('data-testid="map-note-detail"');
   ok(/OpenStreetMap\(오픈스트리트맵\)/.test(rm), '지도 출처 전체 이름이 배지 근거에 없다');
   /* v23.73 ① 교차검증 반영 — '자세히'는 헤더에 늘 보이므로 배지 근거와 독립적으로 열린다(!badgeDetail 가드 없음). */
@@ -165,7 +165,7 @@ check('⑤ 지도 폴백 고지 — 두 화면 같은 모양(10.5px·아이콘·
 check('⑥ 무료 원칙 불변 — 유료 API·카드·커스텀 도메인 0 · 팀 패스 값 불변 · 보류 항목 미구현', () => {
   const pro = code('src/components/ProModal.tsx');
   const pkg = read('package.json');
-  ok(/price: \{ ko: '무료'/.test(pro), '옵션 카드 가격이 무료가 아니다(실결제 없음)');
+  ok(/price: \{ ko: '베타 무료'/.test(pro), '옵션 카드 가격이 무료가 아니다(실결제 없음)');
   ok(/3,900원/.test(pro), '팀 패스 금액이 사라졌다');
   ok(!/maps\.googleapis\.com\/maps\/api\/directions|openrouteservice|transit\.land/.test(pkg), '유료 지도 API 의존이 생겼다');
   const srcFiles = readdirSync('src', { recursive: true, encoding: 'utf8' }).filter((f) => /\.(ts|tsx)$/.test(f));

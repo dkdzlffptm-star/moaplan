@@ -53,6 +53,7 @@ const initScript = () => {
       'moaplan.storeNotice.v1': 'done',
       'moaplan.lang.v1': 'ko',
       'moaplan.guestSaveNudge.v1': 'done',
+      'moaplan.toastHint.v1': '2',
     })) localStorage.setItem(k, v);
   } catch {
     /* ignore */
@@ -230,7 +231,7 @@ try {
       (pay.card?.h ?? 999) <= 260 &&
       (w === 390 ? (pay.card?.bottom ?? 9999) <= (pay.ctaTop ?? 0) : Boolean(pay.unlocks) && (pay.unlocks?.top ?? 9999) < (pay.ctaTop ?? 0) && (pay.lis[0]?.top ?? 9999) < (pay.ctaTop ?? 0)) &&
       pay.money === 1 &&
-      /지금은 베타 무료 체험 중/.test(pay.baseline?.text ?? '') && /정식 출시 후 팀 패스 3,900원 예정/.test(pay.baseline?.text ?? '') &&
+      /지금은 베타 무료 체험 중/.test(pay.baseline?.text ?? '') && /정식 출시 후 유료 전환 예정/.test(pay.baseline?.text ?? '') &&
       /베타 · 실결제 없이 30일/.test(pay.chip?.text ?? '') && /누르면 30일 체험이 켜져요/.test(pay.note?.text ?? '') &&
       pay.scrollW <= w;
     record(

@@ -57,6 +57,7 @@ const initScript = () => {
       'moaplan.storeNotice.v1': 'done',
       'moaplan.lang.v1': 'ko',
       'moaplan.guestSaveNudge.v1': 'done',
+      'moaplan.toastHint.v1': '2',
     })) localStorage.setItem(k, v);
   } catch {
     /* ignore */
@@ -274,7 +275,7 @@ try {
     const okPay =
       Boolean(pay.pos && pay.card && pay.baseline && pay.unlocks) &&
       pay.pos?.text === '링크 하나로 일행과 함께 짜는 일정 — 팀 패스는 한도 없이 리포트 CSV·PDF·오프라인 팩까지 열어요.' &&
-      pay.statusNow?.text === '지금은 베타 무료 체험 중' && pay.statusLaunch?.text === '정식 출시 후 팀 패스 3,900원 예정' &&
+      pay.statusNow?.text === '지금은 베타 무료 체험 중' && pay.statusLaunch?.text === '정식 출시 후 유료 전환 예정' &&
       (pay.statusLaunch?.top ?? 0) > (pay.statusNow?.top ?? 0) &&
       pay.money === 1 && (pay.card?.h ?? 999) <= 260 && pay.termsOpen === false &&
       pay.lis.length === 5 && pay.lis.every((x) => x === pay.lis[0]) &&

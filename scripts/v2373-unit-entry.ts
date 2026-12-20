@@ -40,8 +40,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.93', BUILD_TAG);
-  ok(pkg.version === '0.8.93', pkg.version);
+  ok(BUILD_TAG === 'v23.94', BUILD_TAG);
+  ok(pkg.version === '0.8.94', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -70,12 +70,12 @@ check('② 지도 카드 하단 메타 아코디언 — 기본 접힘(토글 + 1
   ok(/if \(!next\) setBadgeDetail\(null\)/.test(rm), '접을 때 열린 배지 근거를 닫지 않는다');
   /* 늘 보이는 자리: 11px 한계 줄 · '자세히' 내용 map-note-detail */
   const limitAt = rm.indexOf('data-testid="map-transit-limit"');
-  ok(limitAt > headAt && /text-\[13px\]/.test(rm.slice(limitAt - 120, limitAt)), '한계 줄이 헤더 아래 13px 문단이 아니다');
-  ok(/구간을 누르면 지도 앱 길찾기 · 대중교통·운전은 미계산/.test(rm.slice(limitAt, limitAt + 400)), '한계 줄 문구가 바뀌었다');
+  ok(limitAt > headAt && /text-\[12px\]/.test(rm.slice(limitAt - 200, limitAt)), '한계 줄이 헤더 아래 12px 각주 줄이 아니다(v23.94 ① 한 줄 통합)');
+  ok(/구간 탭 시 외부 지도 길찾기/.test(rm.slice(limitAt, limitAt + 400)), '한계 줄 문구가 바뀌었다');
   /* v23.80 ② — 상세 안내(map-note-detail)는 메타 펼침 본문 안에 함께 있다(별도 '자세히' 단계 없음). */
   ok(body.includes('data-testid="map-note-detail"') && !/noteDetail/.test(rm), "'자세히' 내용(map-note-detail)이 펼침 본문에 없다");
   ok(!/\{!badgeDetail && \(\s*<p className="mt-0\.5 text-\[12px\]/.test(rm), '한계 줄이 배지 근거 상태에 종속돼 있다');
-  ok(/도보 4km\/h 직선거리 어림값/.test(rm), "'자세히' 안 4km 기준 문구가 사라졌다");
+  ok(/도보 4km\/h 추정/.test(rm), "'자세히' 안 4km 기준 문구가 사라졌다");
   return "기본 접힘 토글 '지도 안내 · 출처(OSM)' + 한계 줄 11px · 펼치면 배지 4개 + 기본 줄 · '자세히' 유지";
 });
 

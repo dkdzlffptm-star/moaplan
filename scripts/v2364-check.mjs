@@ -56,6 +56,7 @@ const initScript = () => {
       'moaplan.storeNotice.v1': 'done',
       'moaplan.lang.v1': 'ko',
       'moaplan.guestSaveNudge.v1': 'done',
+      'moaplan.toastHint.v1': '2',
       /* v23.68 ② 계약 갱신 — 1회 힌트를 이미 쓴 상태에서 상시 라벨을 잰다(힌트↔라벨은 같은 자리 either/or). */
       'moaplan.mapImmersiveHint.v1': 'done',
     })) localStorage.setItem(k, v);

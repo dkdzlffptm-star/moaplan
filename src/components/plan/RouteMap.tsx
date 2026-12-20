@@ -675,20 +675,19 @@ export function RouteMap({
                   ) : null
                 )}
                 {/*
-                 * v23.81 ② — 펼친 영역 분량 축약(224px → 한 덩어리). 상세 안내는 한 줄로 줄인다 —
-                 * 거리·도보의 기준(직선거리·도보 시속 4km)만 남기고, 지도 출처 전체 이름은 배지 근거 상자가 말한다.
+                 * v23.94 ① — 지도 하단 안내 4단(폴백 스트립 · 지도 안내 토글 · 4km/h 각주 · 한계 줄)을 줄인다(외부 평가 Gemini Pro).
+                 * v23.89 의 두 줄 각주(도보 4km/h 어림값 / 구간을 누르면 지도 앱 길찾기 · 대중교통·운전 미계산)를
+                 * 한 줄 '도보 4km/h 추정 · 구간 탭 시 길찾기'로 합쳐 지도 개방감을 돌려준다(360px 에서도 한 줄, 옆의 '외부 지도 길찾기' 알약이 어디로 가는지 말한다).
+                 * 대중교통·운전을 계산하지 않는다는 사실은 '대중교통 · 앱에서' 배지 근거가 그대로 말한다.
                  */}
                 <div className="mt-0.5 flex items-center gap-x-1.5">
                   <div className="min-w-0 flex-1">
-                    {/*
-                     * v23.89 ③ — 4km/h 각주를 한 줄로 줄이고(외부 지도 길찾기 버튼과 같은 줄 · 390/360 넘침 없음),
-                     * 바로 아래 '구간을 누르면…' 한계 줄과 겹치던 '실제와 다를 수 있어요' 를 '어림값'에 합쳤다.
-                     */}
                     <p id="map-note-detail" className="mt-0.5 text-[12px] leading-snug text-ink-mute" data-testid="map-note-detail" role="note">
-                      {trText(
-                        '도보 4km/h 직선거리 어림값',
-                        'Walk: straight-line estimate at 4 km/h',
-                      )}
+                      {trText('도보 4km/h 추정', 'Walk: est. at 4 km/h')}
+                      <span aria-hidden="true"> · </span>
+                      <span className="text-[12px] leading-snug text-ink-mute" data-testid="map-transit-limit" title={trText('구간 탭 시 외부 지도 길찾기 · 대중교통·운전은 미계산', 'Tap a leg for map-app directions · transit and driving not estimated')}>
+                        {trText('구간 탭 시 길찾기', 'tap a leg for map directions')}
+                      </span>
                     </p>
                   </div>
                   {/* v23.88 ② — 직선거리 각주 바로 옆에 외부 지도 길찾기 진입을 고정(무료 · 새 창). */}
@@ -708,13 +707,6 @@ export function RouteMap({
                     </a>
                   )}
                 </div>
-                {/* v23.89 ③ — 한계 줄을 한 줄로(390/360 실측) · 위 4km/h 각주와 말이 겹치지 않게 '미계산'으로 간결히. */}
-                <p className="mt-0.5 text-[13px] leading-snug text-ink-soft" data-testid="map-transit-limit">
-                  {trText(
-                    '구간을 누르면 지도 앱 길찾기 · 대중교통·운전은 미계산',
-                    'Tap a leg for directions in a map app · transit and driving not estimated',
-                  )}
-                </p>
               </div>
             </div>
             {(overlapped > 0 || missingCount > 0 || offMap.length > 0) && (

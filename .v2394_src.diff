@@ -1,0 +1,397 @@
+diff --git a/package.json b/package.json
+index 4aa4797..635ddeb 100644
+--- a/package.json
++++ b/package.json
+@@ -1,7 +1,7 @@
+ {
+   "name": "moaplan",
+   "private": true,
+-  "version": "0.8.93",
++  "version": "0.8.94",
+   "type": "module",
+   "description": "모아플랜 - 일상과 여행 일정을 한곳에 모아 관리하는 모바일 퍼스트 플래너",
+   "scripts": {
+@@ -259,7 +259,10 @@
+     "v2392-live-shots": "node scripts/v2392-live-shots.mjs",
+     "verify:v2393:unit": "node_modules/.bin/esbuild scripts/v2393-unit-entry.ts --bundle --format=esm --platform=node --outfile=qa-results/v2393-unit.mjs --define:import.meta.env='{\"BASE_URL\": \"/\", \"PROD\": false, \"VITE_SUPABASE_URL\": \"\", \"VITE_SUPABASE_ANON_KEY\": \"\", \"VITE_GOOGLE_MAPS_API_KEY\": \"\", \"VITE_KAKAO_MAPS_API_KEY\": \"\", \"VITE_SOCIAL_LOGIN_ENABLED\": \"\"}' && node qa-results/v2393-unit.mjs",
+     "verify:v2393": "node scripts/v2393-check.mjs",
+-    "v2393-live-shots": "node scripts/v2393-live-shots.mjs"
++    "v2393-live-shots": "node scripts/v2393-live-shots.mjs",
++    "verify:v2394:unit": "node_modules/.bin/esbuild scripts/v2394-unit-entry.ts --bundle --format=esm --platform=node --outfile=qa-results/v2394-unit.mjs --define:import.meta.env='{\"BASE_URL\": \"/\", \"PROD\": false, \"VITE_SUPABASE_URL\": \"\", \"VITE_SUPABASE_ANON_KEY\": \"\", \"VITE_GOOGLE_MAPS_API_KEY\": \"\", \"VITE_KAKAO_MAPS_API_KEY\": \"\", \"VITE_SOCIAL_LOGIN_ENABLED\": \"\"}' && node qa-results/v2394-unit.mjs",
++    "verify:v2394": "node scripts/v2394-check.mjs",
++    "v2394-live-shots": "node scripts/v2394-live-shots.mjs"
+   },
+   "dependencies": {
+     "@capacitor/android": "^8.6.3",
+diff --git a/public/sw.js b/public/sw.js
+index 1887c3f..db89c08 100644
+--- a/public/sw.js
++++ b/public/sw.js
+@@ -5,7 +5,7 @@
+  * - 지도 타일 같은 외부 요청은 건드리지 않는다(오프라인 안내는 앱이 직접 표시).
+  * - 새 버전이 설치되면 바로 활성화하고, 열려 있는 화면은 앱이 '새로고침' 배너로 알린다.
+  */
+-const VERSION = 'moaplan-v23.93';
++const VERSION = 'moaplan-v23.94';
+ const SHELL = new URL('./', self.registration.scope).toString();
+ const SHELL_INDEX = new URL('index.html', self.registration.scope).toString();
+ 
+diff --git a/src/components/ProModal.tsx b/src/components/ProModal.tsx
+index 36a162c..49d05f5 100644
+--- a/src/components/ProModal.tsx
++++ b/src/components/ProModal.tsx
+@@ -12,6 +12,8 @@ interface PlanOption {
+   id: string;
+   name: { ko: string; en: string };
+   price: { ko: string; en: string };
++  /** v23.94 ② — 지금 값 옆에 정식 출시 가격을 작은 보조 줄로 붙인다(금액은 화면 1곳 계약 유지). */
++  priceSub?: { ko: string; en: string };
+   period: { ko: string; en: string };
+   hint?: { ko: string; en: string };
+   /** v23.92 ② — 힌트 둘째 줄: 출시 후 조건을 한 줄 더 또렷하게(한눈에 지금/출시 후 구분). */
+@@ -26,8 +28,12 @@ const OPTIONS: PlanOption[] = [
+     name: { ko: '팀 패스', en: 'Team Pass' },
+     /* v23.43 ② — 베타 기간에는 실제로 돈이 나가지 않는데 카드 첫 줄이 금액이라
+        CTA('베타 무료 체험')와 뜻이 섞였다(Claude 평가). 지금 값은 '무료', 금액은
+-       '정식 출시 후 가격'으로 내려 카드 안에서도 한 뜻만 말한다. */
+-    price: { ko: '무료', en: 'Free' },
++       '정식 출시 후 가격'으로 내려 카드 안에서도 한 뜻만 말한다.
++       v23.94 ② — Gemini Pro: '무료'만 보면 영구 무료이거나 가격이 어디 있는지 한눈에 안 들어온다.
++       우측 큰 값을 '베타 무료', 바로 아래 작은 보조 줄을 '정식 3,900원'으로 붙여 지금 값과
++       출시 후 가격을 한 자리에서 읽게 한다. 금액은 이 화면 1곳(v23.43 ④) 계약을 지켜 여기로 옮긴다. */
++    price: { ko: '베타 무료', en: 'Beta free' },
++    priceSub: { ko: '정식 3,900원', en: '₩3,900 after launch' },
+     period: { ko: '일정 1건 · 30일', en: 'One plan · 30 days' },
+     hint: {
+       // 베타는 기기 1대에만 켜지므로 '팀 전체 해제'를 약속하지 않는다(v23.29 — 문구 자기모순 제거).
+@@ -207,7 +213,12 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose:
+                     <span className="text-[15px] font-bold text-ink">{tr(opt.name.ko, opt.name.en)}</span>
+                   </div>
+                   <div className="text-right">
+-                    <div className="text-[15px] font-extrabold text-ink">{tr(opt.price.ko, opt.price.en)}</div>
++                    <div className="text-[15px] font-extrabold leading-tight text-ink">{tr(opt.price.ko, opt.price.en)}</div>
++                    {opt.priceSub && (
++                      <div className="text-[12px] font-semibold leading-tight text-ink-mute" data-testid="pro-option-price-sub">
++                        {tr(opt.priceSub.ko, opt.priceSub.en)}
++                      </div>
++                    )}
+                   </div>
+                 </div>
+                 <p className="mt-0 pl-7 text-[12px] font-medium text-ink-soft">
+@@ -295,7 +306,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose:
+             </p>
+             <p className="mt-0.5 flex flex-wrap items-center justify-center gap-x-1 text-[12px] font-bold leading-4 text-[#8A5A08]" data-testid="pro-status-launch">
+               <span className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[#B4780A]" aria-hidden="true" />
+-              {tr('정식 출시 후 팀 패스 3,900원 예정', '₩3,900 Team Pass planned after launch')}
++              {tr('정식 출시 후 유료 전환 예정', 'Paid Team Pass after launch')}
+             </p>
+           </div>
+           <div className="border-b border-[#EEF1F5] bg-white px-2.5 py-1" data-testid="pro-free-forever">
+diff --git a/src/components/SettingsScreen.tsx b/src/components/SettingsScreen.tsx
+index 290eaf9..5737010 100644
+--- a/src/components/SettingsScreen.tsx
++++ b/src/components/SettingsScreen.tsx
+@@ -1240,11 +1240,20 @@ export function SettingsScreen({
+                   .filter(Boolean)
+                   .join(' · ') || tr(`기기 저장 항목 ${restorePreview.entryCount}개`, `${restorePreview.entryCount} device entries`)}
+               </li>
+-              {/* v23.93 ⑧ — 복원될 일정 제목을 최대 3개까지 보여 주고 나머지는 '+ N건'으로 줄인다. */}
++              {/*
++               * v23.93 ⑧ — 복원될 일정 제목을 최대 3개까지 보여 주고 나머지는 '+ N건'으로 줄인다.
++               * v23.94 ③ — Gemini Pro: 라벨과 제목이 한 줄에 이어져 시선 분리가 약했다.
++               * 라벨을 작은 캡션 줄로 올리고, 제목 목록은 아래 별도 줄·흰 바탕·진한 글씨로 나눈다.
++               */}
+               {restorePreview.planTitles.length > 0 && (
+-                <li data-testid="restore-preview-titles">
+-                  <span className="font-semibold text-ink-mute">{tr('복원될 일정', 'Plans to restore')}</span>{' '}
+-                  <span className="break-words">
++                <li data-testid="restore-preview-titles" className="rounded-lg bg-white px-2.5 py-1.5 ring-1 ring-[#E6EBF1]">
++                  <p className="text-[11px] font-bold tracking-tight text-ink-mute" data-testid="restore-preview-titles-label">
++                    {tr('복원될 일정', 'Plans to restore')}
++                  </p>
++                  <p
++                    className="mt-0.5 break-words text-[12.5px] font-semibold leading-snug text-ink"
++                    data-testid="restore-preview-titles-list"
++                  >
+                     {restorePreview.planTitles
+                       .slice(0, 3)
+                       .map((title) => title || tr('이름 없는 일정', 'Untitled plan'))
+@@ -1252,7 +1261,7 @@ export function SettingsScreen({
+                     {restorePreview.planTitles.length > 3
+                       ? tr(` + ${restorePreview.planTitles.length - 3}건`, ` + ${restorePreview.planTitles.length - 3} more`)
+                       : ''}
+-                  </span>
++                  </p>
+                 </li>
+               )}
+             </ul>
+diff --git a/src/components/map/GoogleMapView.tsx b/src/components/map/GoogleMapView.tsx
+index 6878acd..3a5138a 100644
+--- a/src/components/map/GoogleMapView.tsx
++++ b/src/components/map/GoogleMapView.tsx
+@@ -1,4 +1,5 @@
+ import { useEffect, useRef, useState } from 'react';
++import { Loader2 } from 'lucide-react';
+ import { GOOGLE_MAPS_API_KEY, MAP_MAX_ZOOM } from '../../lib/mapTiles';
+ import { offsetCoord } from '../../lib/pinSpread';
+ import { useTranslate } from '../../lib/i18n';
+@@ -509,14 +510,21 @@ export function GoogleMapView({
+          * 로딩 알약은 해외 자동 배지·지도 종류 탭(높이 32 + top 8 = 40px) 아래(46px) 가운데에 둔다 —
+          * 05h 처럼 지도 윗부분만 보여도 읽히고, 어떤 MapView 사용처에서도 상단 컨트롤과 겹치지 않는다
+          * (구글·기본 지도 동일 문구·모양 · v23.93 교차검증 반영).
++         * v23.94 ④ — Haiku 5.5: 도로 패턴이 실제 지도처럼 보여 타일 없는 상태를 오인할 수 있다.
++         * 로딩 중에는 반투명 흰 막(map-loading-veil)으로 패턴을 흐리게 깔고, 알약에 도는 표시(Loader2)를 붙여
++         * '아직 불러오는 중'임을 바로 읽게 한다.
+          */
+-        <div
+-          className="pointer-events-none absolute left-1/2 top-[46px] z-[500] max-w-[calc(100%-24px)] -translate-x-1/2 whitespace-nowrap rounded-full bg-white/95 px-2.5 py-0.5 text-center text-[10px] font-semibold text-ink-mute shadow-sm"
+-          data-testid="map-loading-notice"
+-          role="status"
+-        >
+-          {tr('지도 타일 불러오는 중…', 'Loading map tiles…')}
+-        </div>
++        <>
++          <div className="pointer-events-none absolute inset-0 z-[400] bg-white/55" data-testid="map-loading-veil" aria-hidden="true" />
++          <div
++            className="pointer-events-none absolute left-1/2 top-[46px] z-[500] inline-flex max-w-[calc(100%-24px)] -translate-x-1/2 items-center gap-1 whitespace-nowrap rounded-full bg-white/95 px-2.5 py-0.5 text-center text-[10px] font-semibold text-ink-mute shadow-sm"
++            data-testid="map-loading-notice"
++            role="status"
++          >
++            <Loader2 size={10} className="shrink-0 animate-spin" aria-hidden="true" />
++            {tr('지도 타일 불러오는 중…', 'Loading map tiles…')}
++          </div>
++        </>
+       )}
+       <MapOfflineNotice />
+     </div>
+diff --git a/src/components/map/LeafletMap.tsx b/src/components/map/LeafletMap.tsx
+index cfa8dcd..c483061 100644
+--- a/src/components/map/LeafletMap.tsx
++++ b/src/components/map/LeafletMap.tsx
+@@ -1,4 +1,5 @@
+ import { useEffect, useRef, useState } from 'react';
++import { Loader2 } from 'lucide-react';
+ import L from 'leaflet';
+ import 'leaflet/dist/leaflet.css';
+ import { MAP_MAX_ZOOM, TILE_SOURCES } from '../../lib/mapTiles';
+@@ -501,6 +502,10 @@ export function LeafletMap({
+       aria-label={label ?? tr('지도', 'Map')}
+     >
+       <div className="mp-map-fallback absolute inset-0" aria-hidden="true" />
++      {/* v23.94 ④ — 타일이 아직/못 오는 동안 도로 패턴을 흐리게 덮어 '실제 지도'로 오인하지 않게 한다(핀·동선보다 아래). */}
++      {online && tiles !== 'ok' && (
++        <div className="pointer-events-none absolute inset-0 bg-white/55" data-testid="map-loading-veil" aria-hidden="true" />
++      )}
+       <div ref={hostRef} className="mp-leaflet absolute inset-0 z-[1]" />      {!online && (
+         <div
+           className="pointer-events-none absolute inset-x-2 top-2 z-[500] rounded-lg bg-ink/90 px-2 py-1.5 text-center text-[10px] font-semibold leading-snug text-white shadow-sm"
+@@ -520,7 +525,8 @@ export function LeafletMap({
+          * v23.93 교차검증 — 38px 은 미니 지도·맵 피커의 상단 탭(40px)과 2px 겹칠 수 있어 46px 로 내렸다.
+          * v23.89 교차검증 반영 — 긴 실패 문구('핀·동선은 그대로예요 · …')는 360px 에서 줄바꿈되게
+          * nowrap·알약 모양은 짧은 '불러오는 중' 일 때만 적용한다. */
+-        <div className={`pointer-events-none absolute left-1/2 top-[46px] z-[500] max-w-[calc(100%-24px)] -translate-x-1/2 text-center text-[10px] font-semibold text-ink-mute shadow-sm ${tiles === 'loading' ? 'whitespace-nowrap rounded-full px-2.5 py-0.5' : 'rounded-xl px-2 py-1'} bg-white/95`} data-testid="map-loading-notice" role="status">
++        <div className={`pointer-events-none absolute left-1/2 top-[46px] z-[500] inline-flex max-w-[calc(100%-24px)] -translate-x-1/2 items-center gap-1 text-center text-[10px] font-semibold text-ink-mute shadow-sm ${tiles === 'loading' ? 'whitespace-nowrap rounded-full px-2.5 py-0.5' : 'rounded-xl px-2 py-1'} bg-white/95`} data-testid="map-loading-notice" role="status">
++          {tiles === 'loading' && <Loader2 size={10} className="shrink-0 animate-spin" aria-hidden="true" />}
+           {tiles === 'loading'
+             ? tr('지도 타일 불러오는 중…', 'Loading map tiles…')
+             : tr('핀·동선은 그대로예요 · 지도 배경은 연결되면 채워져요', 'Pins and routes are exact · map background fills in when connected')}
+diff --git a/src/components/plan/PlaceSheet.tsx b/src/components/plan/PlaceSheet.tsx
+index a1b8158..38c7ad1 100644
+--- a/src/components/plan/PlaceSheet.tsx
++++ b/src/components/plan/PlaceSheet.tsx
+@@ -1636,9 +1636,12 @@ export function PlaceSheet({
+                 value={cost}
+                 onChange={(e) => setCost(e.target.value)}
+               />
+-              {/* v23.93 07b — 해외 일정에서도 비용은 원화(KRW)로 환산해 적는 칸임을 한 줄로 알려 준다. */}
++              {/* v23.93 07b — 해외 일정에서도 비용은 원화(KRW)로 환산해 적는 칸임을 한 줄로 알려 준다.
++                  v23.94 ③ — 10px·옅은 회색은 잘 안 읽혔다는 지적(Gemini Pro · Haiku 5.5)으로 11px·ink-soft 로 올린다.
++                  줄 높이(14px)·윗 여백(mt-0.5)으로 기존 10px 안내 줄과 같은 높이를 지켜, 아래 해외 지도 안내 줄이
++                  390px 시트 바닥에 잘리지 않게 한다. */}
+               {overseasSearch && (
+-                <p className="mt-1 text-[10px] leading-tight text-ink-faint" data-testid="place-cost-hint">
++                <p className="mt-0.5 text-[11px] font-medium leading-[14px] text-ink-soft" data-testid="place-cost-hint">
+                   {tr('해외도 원화로 환산해 적어요', 'Even overseas, enter KRW')}
+                 </p>
+               )}
+diff --git a/src/components/plan/PlanScreen.tsx b/src/components/plan/PlanScreen.tsx
+index 46df127..0a4f371 100644
+--- a/src/components/plan/PlanScreen.tsx
++++ b/src/components/plan/PlanScreen.tsx
+@@ -2529,8 +2529,8 @@ export function PlanScreen({
+               <ShieldCheck size={11} className="shrink-0 text-brand" />
+               <span className="min-w-0 flex-1 truncate text-[10px] font-semibold leading-tight text-ink-soft">
+                 {tr(
+-                  '이 기기에만 있어요 · 백업/Google 연결로 보관',
+-                  'On this device only · keep it with a backup or Google link',
++                  '이 기기에만 있어요 · 로그인 전 백업 파일을 받아 두세요',
++                  'On this device only · save a backup file before signing in',
+                 )}
+               </span>
+               <ChevronRight size={11} className="shrink-0 text-ink-faint" />
+diff --git a/src/components/plan/RouteMap.tsx b/src/components/plan/RouteMap.tsx
+index 052ecc4..cfaa7c6 100644
+--- a/src/components/plan/RouteMap.tsx
++++ b/src/components/plan/RouteMap.tsx
+@@ -675,20 +675,19 @@ export function RouteMap({
+                   ) : null
+                 )}
+                 {/*
+-                 * v23.81 ② — 펼친 영역 분량 축약(224px → 한 덩어리). 상세 안내는 한 줄로 줄인다 —
+-                 * 거리·도보의 기준(직선거리·도보 시속 4km)만 남기고, 지도 출처 전체 이름은 배지 근거 상자가 말한다.
++                 * v23.94 ① — 지도 하단 안내 4단(폴백 스트립 · 지도 안내 토글 · 4km/h 각주 · 한계 줄)을 줄인다(외부 평가 Gemini Pro).
++                 * v23.89 의 두 줄 각주(도보 4km/h 어림값 / 구간을 누르면 지도 앱 길찾기 · 대중교통·운전 미계산)를
++                 * 한 줄 '도보 4km/h 추정 · 구간 탭 시 길찾기'로 합쳐 지도 개방감을 돌려준다(360px 에서도 한 줄, 옆의 '외부 지도 길찾기' 알약이 어디로 가는지 말한다).
++                 * 대중교통·운전을 계산하지 않는다는 사실은 '대중교통 · 앱에서' 배지 근거가 그대로 말한다.
+                  */}
+                 <div className="mt-0.5 flex items-center gap-x-1.5">
+                   <div className="min-w-0 flex-1">
+-                    {/*
+-                     * v23.89 ③ — 4km/h 각주를 한 줄로 줄이고(외부 지도 길찾기 버튼과 같은 줄 · 390/360 넘침 없음),
+-                     * 바로 아래 '구간을 누르면…' 한계 줄과 겹치던 '실제와 다를 수 있어요' 를 '어림값'에 합쳤다.
+-                     */}
+                     <p id="map-note-detail" className="mt-0.5 text-[12px] leading-snug text-ink-mute" data-testid="map-note-detail" role="note">
+-                      {trText(
+-                        '도보 4km/h 직선거리 어림값',
+-                        'Walk: straight-line estimate at 4 km/h',
+-                      )}
++                      {trText('도보 4km/h 추정', 'Walk: est. at 4 km/h')}
++                      <span aria-hidden="true"> · </span>
++                      <span className="text-[12px] leading-snug text-ink-mute" data-testid="map-transit-limit" title={trText('구간 탭 시 외부 지도 길찾기 · 대중교통·운전은 미계산', 'Tap a leg for map-app directions · transit and driving not estimated')}>
++                        {trText('구간 탭 시 길찾기', 'tap a leg for map directions')}
++                      </span>
+                     </p>
+                   </div>
+                   {/* v23.88 ② — 직선거리 각주 바로 옆에 외부 지도 길찾기 진입을 고정(무료 · 새 창). */}
+@@ -708,13 +707,6 @@ export function RouteMap({
+                     </a>
+                   )}
+                 </div>
+-                {/* v23.89 ③ — 한계 줄을 한 줄로(390/360 실측) · 위 4km/h 각주와 말이 겹치지 않게 '미계산'으로 간결히. */}
+-                <p className="mt-0.5 text-[13px] leading-snug text-ink-soft" data-testid="map-transit-limit">
+-                  {trText(
+-                    '구간을 누르면 지도 앱 길찾기 · 대중교통·운전은 미계산',
+-                    'Tap a leg for directions in a map app · transit and driving not estimated',
+-                  )}
+-                </p>
+               </div>
+             </div>
+             {(overlapped > 0 || missingCount > 0 || offMap.length > 0) && (
+diff --git a/src/components/ui/Toast.tsx b/src/components/ui/Toast.tsx
+index 9f76763..261c79b 100644
+--- a/src/components/ui/Toast.tsx
++++ b/src/components/ui/Toast.tsx
+@@ -39,12 +39,23 @@ interface ToastContextValue {
+ 
+ const ToastContext = createContext<ToastContextValue>({ show: () => undefined });
+ 
++/**
++ * v23.94 ④ — 상단 알약의 조작법(누르면 닫기 · 길게 누르면 유지)을 **처음 1~2회**만 알약 아래
++ * 작은 안내 줄로 보여 준다(Haiku 5.5: × 는 생겼어도 길게 누르기는 여전히 숨은 제스처).
++ * 보여 준 횟수를 localStorage 에 적어 세 번째부터는 띄우지 않는다 — 스크린리더용 설명(sr-only
++ * toast-usage-hint)과 aria-describedby 는 매번 그대로다.
++ */
++const TOAST_HINT_KEY = 'moaplan.toastHint.v1';
++const TOAST_HINT_LIMIT = 2;
++
+ export function useToast() {
+   return useContext(ToastContext);
+ }
+ 
+ export function ToastProvider({ children }: { children: ReactNode }) {
+   const [toast, setToast] = useState<ToastItem | null>(null);
++  /** v23.94 ④ — 이번 토스트에서 첫 사용 안내 줄을 함께 보여 줄지. */
++  const [firstHint, setFirstHint] = useState(false);
+   const timer = useRef<number | null>(null);
+   /* v23.92 ④ — 상단 알약을 길게 누르는 동안은 타이머를 멈춰 사라지지 않게 하고, 손을 떼면 남은 시간에
+      읽을 여유(1.6초)를 더한다. 짧게 누르면 하던 대로 바로 닫힌다. */
+@@ -66,6 +77,28 @@ export function ToastProvider({ children }: { children: ReactNode }) {
+   const show = useCallback((message: string, tone: ToastTone = 'default', options: ToastOptions = {}) => {
+     if (timer.current) window.clearTimeout(timer.current);
+     clearSuppress();
++    /* v23.94 ④ — 상단 알약(닫을 수 있는 것)만 조작법을 처음 1~2회 보여 준다. */
++    if (options.placement === 'top' && !options.action) {
++      let seen = TOAST_HINT_LIMIT;
++      try {
++        const raw = localStorage.getItem(TOAST_HINT_KEY);
++        seen = raw === null ? 0 : Number(raw) || 0;
++      } catch {
++        seen = TOAST_HINT_LIMIT;
++      }
++      if (seen < TOAST_HINT_LIMIT) {
++        setFirstHint(true);
++        try {
++          localStorage.setItem(TOAST_HINT_KEY, String(seen + 1));
++        } catch {
++          /* 저장소를 못 쓰면 이번 한 번만 보여 준다 */
++        }
++      } else {
++        setFirstHint(false);
++      }
++    } else {
++      setFirstHint(false);
++    }
+     const duration = options.duration ?? (options.action ? 5200 : 2600);
+     remainingMs.current = duration;
+     startedMs.current = Date.now();
+@@ -128,12 +161,13 @@ export function ToastProvider({ children }: { children: ReactNode }) {
+     };
+   }, []);
+ 
+-  /** v23.91 ① — 상단 알약이 떠 있는 동안만 루트에 표시를 켠다(헤더 안 자리 확보 상자의 CSS 켜기). */
++  /** v23.91 ① — 상단 알약이 떠 있는 동안만 루트에 표시를 켠다(헤더 안 자리 확보 상자의 CSS 켜기).
++      v23.94 ④ — 첫 사용 안내 줄이 함께 뜨면 'hint' 로 켜서 자리 확보 상자가 그만큼 더 비운다. */
+   useEffect(() => {
+     const root = document.documentElement;
+-    if (toast && toast.placement === 'top') root.setAttribute('data-top-toast', '1');
++    if (toast && toast.placement === 'top') root.setAttribute('data-top-toast', firstHint ? 'hint' : '1');
+     else root.removeAttribute('data-top-toast');
+-  }, [toast]);
++  }, [toast, firstHint]);
+   useEffect(() => {
+     const root = document.documentElement;
+     return () => root.removeAttribute('data-top-toast');
+@@ -249,6 +283,16 @@ export function ToastProvider({ children }: { children: ReactNode }) {
+             )}
+           </div>
+         )}
++        {/* v23.94 ④ — 처음 1~2회만 알약 바로 아래에 조작법을 짧은 안내 줄로 보여 준다(토스트 innerText 밖 형제). */}
++        {toast && toastDismissible && firstHint && (
++          <div
++            aria-hidden="true"
++            data-testid="toast-first-hint"
++            className="pointer-events-none absolute left-1/2 top-[42px] -translate-x-1/2 whitespace-nowrap rounded-full bg-[#191F28]/85 px-2 py-[2px] text-[10px] font-semibold leading-tight text-white shadow-sm"
++          >
++            {tr('누르면 닫기 · 길게 누르면 유지', 'Tap to close · hold to keep')}
++          </div>
++        )}
+       </div>
+     </ToastContext.Provider>
+   );
+diff --git a/src/index.css b/src/index.css
+index bb28f0e..4148ecb 100644
+--- a/src/index.css
++++ b/src/index.css
+@@ -604,3 +604,8 @@ html[data-top-toast='1'] .plan-toast-spacer {
+   height: 38px;
+   margin-top: 2px;
+ }
++/* v23.94 ④ — 첫 1~2회 상단 알약 아래 조작법 안내 줄(약 20px)이 함께 뜰 때만 그만큼 더 비운다. */
++html[data-top-toast='hint'] .plan-toast-spacer {
++  height: 60px;
++  margin-top: 2px;
++}
+diff --git a/src/lib/version.ts b/src/lib/version.ts
+index 05f4956..16c21c5 100644
+--- a/src/lib/version.ts
++++ b/src/lib/version.ts
+@@ -7,7 +7,7 @@
+  *
+  * `scripts/v239-unit-entry.ts` 가 `package.json`·`public/sw.js` 와 이 값을 대조한다.
+  */
+-export const APP_VERSION = '0.8.93';
+-export const BUILD_TAG = 'v23.93';
++export const APP_VERSION = '0.8.94';
++export const BUILD_TAG = 'v23.94';
+ export const APP_VERSION_LABEL = `${APP_VERSION} (${BUILD_TAG})`;
+ export const SW_CACHE_VERSION = `moaplan-${BUILD_TAG}`;

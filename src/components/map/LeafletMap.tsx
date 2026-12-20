@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Loader2 } from 'lucide-react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { MAP_MAX_ZOOM, TILE_SOURCES } from '../../lib/mapTiles';
@@ -501,6 +502,10 @@ export function LeafletMap({
       aria-label={label ?? tr('지도', 'Map')}
     >
       <div className="mp-map-fallback absolute inset-0" aria-hidden="true" />
+      {/* v23.94 ④ — 타일이 아직/못 오는 동안 도로 패턴을 흐리게 덮어 '실제 지도'로 오인하지 않게 한다(핀·동선보다 아래). */}
+      {online && tiles !== 'ok' && (
+        <div className="pointer-events-none absolute inset-0 bg-white/55" data-testid="map-loading-veil" aria-hidden="true" />
+      )}
       <div ref={hostRef} className="mp-leaflet absolute inset-0 z-[1]" />      {!online && (
         <div
           className="pointer-events-none absolute inset-x-2 top-2 z-[500] rounded-lg bg-ink/90 px-2 py-1.5 text-center text-[10px] font-semibold leading-snug text-white shadow-sm"
@@ -520,7 +525,8 @@ export function LeafletMap({
          * v23.93 교차검증 — 38px 은 미니 지도·맵 피커의 상단 탭(40px)과 2px 겹칠 수 있어 46px 로 내렸다.
          * v23.89 교차검증 반영 — 긴 실패 문구('핀·동선은 그대로예요 · …')는 360px 에서 줄바꿈되게
          * nowrap·알약 모양은 짧은 '불러오는 중' 일 때만 적용한다. */
-        <div className={`pointer-events-none absolute left-1/2 top-[46px] z-[500] max-w-[calc(100%-24px)] -translate-x-1/2 text-center text-[10px] font-semibold text-ink-mute shadow-sm ${tiles === 'loading' ? 'whitespace-nowrap rounded-full px-2.5 py-0.5' : 'rounded-xl px-2 py-1'} bg-white/95`} data-testid="map-loading-notice" role="status">
+        <div className={`pointer-events-none absolute left-1/2 top-[46px] z-[500] inline-flex max-w-[calc(100%-24px)] -translate-x-1/2 items-center gap-1 text-center text-[10px] font-semibold text-ink-mute shadow-sm ${tiles === 'loading' ? 'whitespace-nowrap rounded-full px-2.5 py-0.5' : 'rounded-xl px-2 py-1'} bg-white/95`} data-testid="map-loading-notice" role="status">
+          {tiles === 'loading' && <Loader2 size={10} className="shrink-0 animate-spin" aria-hidden="true" />}
           {tiles === 'loading'
             ? tr('지도 타일 불러오는 중…', 'Loading map tiles…')
             : tr('핀·동선은 그대로예요 · 지도 배경은 연결되면 채워져요', 'Pins and routes are exact · map background fills in when connected')}

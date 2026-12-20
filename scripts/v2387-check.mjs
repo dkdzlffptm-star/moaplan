@@ -58,6 +58,7 @@ const initScript = () => {
       'moaplan.storeNotice.v1': 'done',
       'moaplan.lang.v1': 'ko',
       'moaplan.guestSaveNudge.v1': 'done',
+      'moaplan.toastHint.v1': '2',
     })) localStorage.setItem(k, v);
   } catch {
     /* ignore */
@@ -413,9 +414,9 @@ try {
       mapTone.line?.color === mapTone.detail?.color && /139, 149, 161/.test(mapTone.detail?.color ?? '') &&
       mapTone.detail?.bg === 'rgba(0, 0, 0, 0)' && mapTone.detail?.radius === 0 &&
       /번호 핀을 누르면 장소 정보 · 배지를 누르면 근거 · 📝는 메모 핀/.test(mapTone.line?.text ?? '') &&
-      /도보 4km\/h 직선거리 어림값/.test(mapTone.detail?.text ?? '') &&
+      /도보 4km\/h 추정 · 구간 탭 시 길찾기/.test(mapTone.detail?.text ?? '') &&
       mapTone.badges.length === 4 && mapTone.badges.every((b) => Math.abs(b.top - mapTone.badges[0].top) <= 8 && b.fs === 12) &&
-      mapTone.limit?.fs === 13 && /구간을 누르면 지도 앱 길찾기 · 대중교통·운전은 미계산/.test(mapTone.limit?.text ?? '') &&
+      mapTone.limit?.fs === 12 && /구간 탭 시 길찾기/.test(mapTone.limit?.text ?? '') &&
       (mapTone.noteH ?? 999) <= 210 && (mapTone.segGap ?? 999) <= 10 && (mapTone.segGap ?? -1) >= 0 &&
       (mapTone.segBottom ?? 9999) <= (mapTone.navTop ?? 0) && mapTone.scrollW <= 390,
     mapTone.line ? `line ${mapTone.line.fs}px/${mapTone.line.lh} ${mapTone.line.color} · detail ${mapTone.detail?.fs}px/${mapTone.detail?.lh} ${mapTone.detail?.color} bg=${mapTone.detail?.bg} r=${mapTone.detail?.radius} · map-note h=${mapTone.noteH} segGap=${mapTone.segGap} segBottom=${mapTone.segBottom} ≤ navTop=${mapTone.navTop} · limit fs=${mapTone.limit?.fs} · scrollW=${mapTone.scrollW}` : '지도 안내 없음',

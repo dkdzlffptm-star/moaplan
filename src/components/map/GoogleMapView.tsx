@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Loader2 } from 'lucide-react';
 import { GOOGLE_MAPS_API_KEY, MAP_MAX_ZOOM } from '../../lib/mapTiles';
 import { offsetCoord } from '../../lib/pinSpread';
 import { useTranslate } from '../../lib/i18n';
@@ -509,14 +510,21 @@ export function GoogleMapView({
          * 로딩 알약은 해외 자동 배지·지도 종류 탭(높이 32 + top 8 = 40px) 아래(46px) 가운데에 둔다 —
          * 05h 처럼 지도 윗부분만 보여도 읽히고, 어떤 MapView 사용처에서도 상단 컨트롤과 겹치지 않는다
          * (구글·기본 지도 동일 문구·모양 · v23.93 교차검증 반영).
+         * v23.94 ④ — Haiku 5.5: 도로 패턴이 실제 지도처럼 보여 타일 없는 상태를 오인할 수 있다.
+         * 로딩 중에는 반투명 흰 막(map-loading-veil)으로 패턴을 흐리게 깔고, 알약에 도는 표시(Loader2)를 붙여
+         * '아직 불러오는 중'임을 바로 읽게 한다.
          */
-        <div
-          className="pointer-events-none absolute left-1/2 top-[46px] z-[500] max-w-[calc(100%-24px)] -translate-x-1/2 whitespace-nowrap rounded-full bg-white/95 px-2.5 py-0.5 text-center text-[10px] font-semibold text-ink-mute shadow-sm"
-          data-testid="map-loading-notice"
-          role="status"
-        >
-          {tr('지도 타일 불러오는 중…', 'Loading map tiles…')}
-        </div>
+        <>
+          <div className="pointer-events-none absolute inset-0 z-[400] bg-white/55" data-testid="map-loading-veil" aria-hidden="true" />
+          <div
+            className="pointer-events-none absolute left-1/2 top-[46px] z-[500] inline-flex max-w-[calc(100%-24px)] -translate-x-1/2 items-center gap-1 whitespace-nowrap rounded-full bg-white/95 px-2.5 py-0.5 text-center text-[10px] font-semibold text-ink-mute shadow-sm"
+            data-testid="map-loading-notice"
+            role="status"
+          >
+            <Loader2 size={10} className="shrink-0 animate-spin" aria-hidden="true" />
+            {tr('지도 타일 불러오는 중…', 'Loading map tiles…')}
+          </div>
+        </>
       )}
       <MapOfflineNotice />
     </div>

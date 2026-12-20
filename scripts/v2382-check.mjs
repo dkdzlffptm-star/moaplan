@@ -55,6 +55,7 @@ const initScript = () => {
       'moaplan.storeNotice.v1': 'done',
       'moaplan.lang.v1': 'ko',
       'moaplan.guestSaveNudge.v1': 'done',
+      'moaplan.toastHint.v1': '2',
     })) localStorage.setItem(k, v);
   } catch {
     /* ignore */
@@ -179,7 +180,7 @@ try {
       (w === 390 ? totalTextPx <= 56 : totalTextPx <= 82) &&
       open.line?.fs === 12 && open.detail?.fs === 12 &&
       /번호 핀을 누르면 장소 정보 · 배지를 누르면 근거 · 📝는 메모 핀/.test(open.line?.text ?? '') &&
-      /도보 4km\/h 직선거리 어림값/.test(open.detail?.text ?? '') &&
+      /도보 4km\/h 추정 · 구간 탭 시 길찾기/.test(open.detail?.text ?? '') &&
       !/번호 핀을 누르면 장소 정보가 열려요/.test(open.detail?.text ?? '') &&
       !/영업시간·평점/.test(open.detail?.text ?? '') &&
       !/지도 출처/.test(open.detail?.text ?? '') &&
@@ -276,11 +277,11 @@ try {
       const dlg = document.querySelector('[role="dialog"]');
       const foot = dlg?.querySelector('.sticky');
       const card = one('pro-compare-glance'); const ex = one('pro-pass-example'); const fsz = (id) => { const el = document.querySelector(`[data-testid="${id}"]`); return el ? parseFloat(getComputedStyle(el).fontSize) : null; };
-      return { baseline: one('pro-free-baseline'), baselineFs: fsz('pro-free-baseline'), basisFs: fsz('pro-free-basis'), card, example: ex, paid: one('pro-pass-paid-box'), chip: one('pro-cta-beta-chip'), note: one('pro-beta-note'), ctaTop: foot ? Math.round(foot.getBoundingClientRect().top) : null, money: (dlg?.innerText.match(/3,900원/g) ?? []).length, topChip: /베타 · 결제 없이 체험/.test(dlg?.innerText ?? ''), optSub: /정식 출시 후 유료/.test(dlg?.innerText ?? ''), glancePaid: /출시 후 유료/.test(card?.text ?? ''), scrollW: document.documentElement.scrollWidth };
+      return { baseline: one('pro-free-baseline'), baselineFs: fsz('pro-free-baseline'), basisFs: fsz('pro-free-basis'), card, example: ex, paid: one('pro-pass-paid-box'), chip: one('pro-cta-beta-chip'), note: one('pro-beta-note'), ctaTop: foot ? Math.round(foot.getBoundingClientRect().top) : null, money: (dlg?.innerText.match(/3,900원/g) ?? []).length, topChip: /베타 · 결제 없이 체험/.test(dlg?.innerText ?? ''), optSub: /정식 출시 후 유료(?! 전환 예정)/.test(dlg?.innerText ?? ''), glancePaid: /출시 후 유료(?! 전환 예정)/.test(card?.text ?? ''), scrollW: document.documentElement.scrollWidth };
     });
     const okPay =
       Boolean(pay.baseline && pay.card && pay.example && pay.paid) &&
-      /지금은 베타 무료 체험 중/.test(pay.baseline?.text ?? '') && /정식 출시 후 팀 패스 3,900원 예정/.test(pay.baseline?.text ?? '') &&
+      /지금은 베타 무료 체험 중/.test(pay.baseline?.text ?? '') && /정식 출시 후 유료 전환 예정/.test(pay.baseline?.text ?? '') &&
       pay.baselineFs === 12 && pay.basisFs === 12 &&
       (pay.baseline?.h ?? 99) <= 56 &&
       pay.money === 1 &&

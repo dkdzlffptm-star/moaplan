@@ -63,8 +63,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.93', BUILD_TAG);
-  ok(pkg.version === '0.8.93', pkg.version);
+  ok(BUILD_TAG === 'v23.94', BUILD_TAG);
+  ok(pkg.version === '0.8.94', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -149,10 +149,10 @@ check('④ 지도 펼침 아코디언 축약 — 기본 줄 + 상세 안내 2줄
   const lineBlock = body.slice(body.lastIndexOf('<p', lineAt), body.indexOf('</p>', lineAt));
   const detailBlock = body.slice(body.lastIndexOf('<p', detailAt), body.indexOf('</p>', detailAt));
   ok(/번호 핀을 누르면 장소 정보 · 배지를 누르면 근거 · 📝는 메모 핀/.test(lineBlock), '기본 줄 문구가 아니다');
-  ok(/도보 4km\/h 직선거리 어림값/.test(detailBlock), '상세 안내가 한 줄 어림값 문구가 아니다');
+  ok(/도보 4km\/h 추정/.test(detailBlock), '상세 안내가 한 줄 어림값 문구가 아니다');
   /* 중복 문장 제거: 번호 핀 안내·거리 어림값은 본문에서 한 번씩만 */
   ok((body.match(/번호 핀을 누르면 장소 정보/g) ?? []).length === 1, '번호 핀 안내가 본문에서 반복된다');
-  ok((body.match(/어림값/g) ?? []).length === 1, '어림값 안내가 본문에서 반복된다');
+  ok((body.match(/4km\/h 추정/g) ?? []).length === 1, '4km/h 추정 안내가 본문에서 반복된다');
   ok((body.match(/지도 출처|OpenStreetMap/g) ?? []).length === 0, '상세 안내에 출처 문장이 중복된다(배지·Leaflet 표기로 충분)');
   ok(!/MAP_TEXT\.fallbackWhy/.test(body), '폴백 이유가 상세 안내에 중복된다(폴백 배지 title·aria 가 말한다)');
   ok(/OpenStreetMap\(오픈스트리트맵\)/.test(rm), '출처 전체 이름이 배지 근거에서 사라졌다');
@@ -196,7 +196,7 @@ check('⑥ 팀 패스 가치 명분·베타 신뢰 — 정산 탭 3,900원(1인�
   ok(/members\.length >= 2/.test(sp), '1명일 때 감추는 조건이 바뀌었다');
 
   const pro = code('src/components/ProModal.tsx');
-  ok(/지금은 베타 무료 체험 중/.test(pro) && /정식 출시 후 팀 패스 3,900원 예정/.test(pro), '페이월 기준 줄이 바뀌었다(v23.85 상태 두 줄 분리)');
+  ok(/지금은 베타 무료 체험 중/.test(pro) && /정식 출시 후 유료 전환 예정/.test(pro), '페이월 기준 줄이 바뀌었다(v23.85 상태 두 줄 분리)');
   ok(/베타 · 실결제 없이 30일/.test(pro) && /누르면 30일 체험이 켜져요/.test(pro), '베타 신뢰 칩·고지가 사라졌다');
   ok(/총무 리포트 PDF·CSV·오프라인팩/.test(pro), '페이월 예시 칸의 가치 명분이 없다');
   ok(/한도 없이 리포트 CSV·PDF·오프라인 팩까지 열어요/.test(pro), '페이월 소개 문단의 가치 명분이 바뀌었다');

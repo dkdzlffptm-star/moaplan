@@ -62,6 +62,7 @@ const initScript = () => {
       'moaplan.storeNotice.v1': 'done',
       'moaplan.lang.v1': 'ko',
       'moaplan.guestSaveNudge.v1': 'done',
+      'moaplan.toastHint.v1': '2',
     })) localStorage.setItem(k, v);
   } catch {
     /* ignore */
@@ -256,7 +257,7 @@ try {
     record(
       '④ 지도 폴백 한 줄 스트립 — 카드 h ≤ 44 · 고지 12px 왼쪽(≤ 20 · title 이유) · 32px 파란 버튼 오른쪽 · 한계 줄 12px ink-soft',
       map.active === 'basic' && Boolean(map.block && map.notice && map.link) && (map.block?.h ?? 999) <= 44 && (map.notice?.h ?? 999) <= 24 && (map.notice?.fs ?? 0) === 13 && Math.abs((map.notice?.top ?? 0) + (map.notice?.h ?? 0) / 2 - (map.link?.top ?? 0) - (map.link?.h ?? 0) / 2) <= 6 && (map.link?.h ?? 0) === 32 && /rgb\(49, 134, 255\)/.test(map.link?.bg ?? '') && /구글맵 동선 보기/.test(map.link?.text ?? '') && /구글맵이 지금 안 떠서예요/.test(map.notice?.title ?? '') &&
-        Boolean(map.limit) && map.limit?.text === '구간을 누르면 지도 앱 길찾기 · 대중교통·운전은 미계산' && (map.limit?.fs ?? 0) === 13 && map.limit?.color === 'rgb(78, 89, 104)' && (map.limit?.h ?? 99) <= 40 && (map.limit?.right ?? 999) <= 390 && map.scrollW <= 390,
+        Boolean(map.limit) && map.limit?.text === '구간 탭 시 길찾기' && (map.limit?.fs ?? 0) === 12 && map.limit?.color === 'rgb(139, 149, 161)' && (map.limit?.h ?? 99) <= 40 && (map.limit?.right ?? 999) <= 390 && map.scrollW <= 390,
       map.block ? `active=${map.active} · 카드 ${map.block.h}px · 고지 ${map.notice?.h}px fs=${map.notice?.fs} · 링크 ${map.link?.h}px ${map.link?.bg} · 한계 ${map.limit?.fs}px ${map.limit?.color} h=${map.limit?.h} · map-note ${map.note?.h}px` : `폴백 카드 없음(active=${map.active})`,
     );
     record(
@@ -295,7 +296,7 @@ try {
     });
     record(
       "⑤ '자세히' 본문 12px · 4km 기준 문구 유지",
-      Boolean(detail) && detail?.fs === 12 && /도보 4km.h 직선거리 어림값/.test(detail?.text ?? ''),
+      Boolean(detail) && detail?.fs === 12 && /도보 4km.h 추정 · 구간 탭 시 길찾기/.test(detail?.text ?? ''),
       detail ? `fs=${detail.fs} · "${detail.text.slice(0, 40)}"` : '없음',
     );
     await ctx2.close().catch(() => undefined);

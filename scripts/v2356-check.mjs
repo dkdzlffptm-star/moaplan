@@ -52,6 +52,7 @@ const initScript = () => {
       'moaplan.storeNotice.v1': 'done',
       'moaplan.lang.v1': 'ko',
       'moaplan.guestSaveNudge.v1': 'done',
+      'moaplan.toastHint.v1': '2',
     })) localStorage.setItem(k, v);
   } catch { /* ignore */ }
 };
@@ -287,12 +288,12 @@ try {
   /* v23.83 ③ 계약 갱신 — 중복 '한눈에' 3행 표 제거, 무료 한도 → 팀 패스 대비는 '패스에서 열려요' 2열 칸이 맡는다. */
   record(
     '④ 한눈 비교 — 무료 2회·3장 → 팀 패스 무제한(2열 칸) · 기준 줄 3,900원 유지 · 중복 3행 표 0',
-    /패스에서 열려요/.test(paywall.text) && /2회/.test(paywall.text) && /3장/.test(paywall.text) && /무제한/.test(paywall.text) && /3,900원/.test(paywall.baseline) && (paywall.rows ?? []).every((r) => r === null),
+    /패스에서 열려요/.test(paywall.text) && /2회/.test(paywall.text) && /3장/.test(paywall.text) && /무제한/.test(paywall.text) && /3,900원/.test(paywall.hint ?? '') && /정식 출시 후 유료 전환 예정/.test(paywall.baseline) && (paywall.rows ?? []).every((r) => r === null),
     paywall.text.slice(0, 160),
   );
   record(
     '④ 기준 줄(지금은 전부 무료 · 정식 출시 후 3,900원)이 접히지 않고 보인다(v23.84 ④ 비교표 제거)',
-    /지금은 베타 무료 체험 중/.test(paywall.baseline) && /정식 출시 후 팀 패스 3,900원 예정/.test(paywall.baseline) && paywall.compareOpen === null,
+    /지금은 베타 무료 체험 중/.test(paywall.baseline) && /정식 출시 후 유료 전환 예정/.test(paywall.baseline) && paywall.compareOpen === null,
     `baseline="${paywall.baseline.slice(0, 50)}" 5행펼침=${paywall.compareOpen}`,
   );
   record(

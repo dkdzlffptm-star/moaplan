@@ -57,6 +57,7 @@ const initScript = () => {
       'moaplan.storeNotice.v1': 'done',
       'moaplan.lang.v1': 'ko',
       'moaplan.guestSaveNudge.v1': 'done',
+      'moaplan.toastHint.v1': '2',
     })) localStorage.setItem(k, v);
   } catch {
     /* ignore */
@@ -286,7 +287,7 @@ try {
   }));
   record(
     "③-b 390px — 후속 안내를 닫으면 위치 공유 말풍선·'이 기기에만 있어요' 띠가 다시 보인다(잠시 숨김 · 닫지 않음)",
-    afterClose.follow === false && afterClose.liveHint === true && afterClose.guestStrip === true && /이 기기에만 있어요 · 백업\/Google 연결로 보관/.test(afterClose.stripText) && afterClose.scrollW <= 390,
+    afterClose.follow === false && afterClose.liveHint === true && afterClose.guestStrip === true && /이 기기에만 있어요 · 로그인 전 백업 파일을 받아 두세요/.test(afterClose.stripText) && afterClose.scrollW <= 390,
     `follow=${afterClose.follow} live=${afterClose.liveHint} strip=${afterClose.guestStrip} "${afterClose.stripText.slice(0, 40)}"`,
   );
 
@@ -368,14 +369,14 @@ try {
       Boolean(closed.toggle && closed.source && closed.detail && closed.ext && closed.limit) &&
       closed.toggle.text === '지도 안내' && closed.toggle.fs === 12 && closed.toggle.h <= 30 &&
       /^지도 · (OSM|Google|Kakao)$/.test(closed.source.text ?? '') /* v23.91: 데모 키 한도 회복 시 Google */ && closed.source.fs === 12 && closed.source.h <= 26 && closed.source.right <= w &&
-      closed.detail.text === '도보 4km/h 직선거리 어림값' && closed.detail.fs === 12 && closed.detail.h <= 20 &&
+      closed.detail.text === '도보 4km/h 추정 · 구간 탭 시 길찾기' && closed.detail.fs === 12 && closed.detail.h <= 20 &&
       closed.ext.text === '외부 지도 길찾기' && /^https:\/\/www\.google\.com\/maps\/dir\/\?/.test(closed.ext.href) && closed.ext.target === '_blank' &&
       closed.ext.h === 36 && closed.ext.fs === 12 && closed.ext.right <= w && closed.ext.afterTop === -4 && closed.ext.afterBottom === -4 && closed.ext.touchH === 44 && sameRow &&
-      closed.limit.text === '구간을 누르면 지도 앱 길찾기 · 대중교통·운전은 미계산' && closed.limit.fs === 13 && closed.limit.h <= 20 &&
+      closed.limit.text === '구간 탭 시 길찾기' && closed.limit.fs === 12 && closed.limit.h <= 20 &&
       closed.line === null && closed.metaBody === false && closed.badges.length === 0 &&
       closed.noteH <= (w === 390 ? 165 : 185) && closed.scrollW <= w;
     record(
-      `④ ${w}px — 지도 안내 기본(접힘): 4km/h 각주 '도보 4km/h 직선거리 어림값' 1줄 + 외부 지도 길찾기 36px(누름 44px) 한 줄 · 한계 줄 '…대중교통·운전은 미계산' 1줄 · note h ≤ ${w === 390 ? 165 : 185} · 넘침 0`,
+      `④ ${w}px — 지도 안내 기본(접힘): 4km/h 각주 '도보 4km/h 추정 · 구간 탭 시 길찾기' 1줄 + 외부 지도 길찾기 36px(누름 44px) 한 줄 · 한계 줄 '…대중교통·운전은 미계산' 1줄 · note h ≤ ${w === 390 ? 165 : 185} · 넘침 0`,
       okClosed,
       closed.toggle ? `note ${closed.noteH}px · detail "${closed.detail?.text}" h=${closed.detail?.h} · ext ${closed.ext?.w}×${closed.ext?.h} after ${closed.ext?.afterTop}/${closed.ext?.afterBottom} touch=${closed.ext?.touchH} sameRow=${sameRow} · limit "${closed.limit?.text}" h=${closed.limit?.h} fs=${closed.limit?.fs} · scrollW=${closed.scrollW}` : '지도 안내 없음',
     );

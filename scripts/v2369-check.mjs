@@ -58,6 +58,7 @@ const initScript = () => {
       'moaplan.storeNotice.v1': 'done',
       'moaplan.lang.v1': 'ko',
       'moaplan.guestSaveNudge.v1': 'done',
+      'moaplan.toastHint.v1': '2',
     })) localStorage.setItem(k, v);
   } catch {
     /* ignore */
@@ -291,7 +292,8 @@ try {
       text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(),
       lines: Math.round(el.getBoundingClientRect().height / lh),
       chip: (chip?.innerText ?? '').trim(),
-      baseline: (baseline?.textContent ?? '').replace(/\s+/g, ' ').trim(),
+      /* v23.94 ② 계약 갱신 — 금액은 옵션 카드 보조 줄(pro-option-price-sub)로 이동 */
+      baseline: ((baseline?.textContent ?? '') + ' ' + (document.querySelector('[data-testid="pro-option-price-sub"]')?.textContent ?? '')).replace(/\s+/g, ' ').trim(),
     };
   });
   record(

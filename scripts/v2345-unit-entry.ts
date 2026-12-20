@@ -102,7 +102,7 @@ check('④ 페이월 경계 격자에 포토북 행 — 마이 혜택 문구와 
   /* 3,900원은 여전히 한 곳(기준 줄)에서만 — 새 행이 금액을 늘리지 않는다 */
   const money = [...pro.matchAll(/[^\n]{0,60}3,900원[^\n]{0,30}/g)].map((m) => m[0].trim());
   ok(money.length <= 3, `3,900원 표기가 ${money.length}곳`);
-  for (const line of money) ok(/출시 후|일정 1건/.test(line), `'출시 후' 맥락 없는 3,900원: ${line}`);
+  for (const line of money) ok(/출시 후|일정 1건|정식/.test(line), `'출시 후' 맥락 없는 3,900원: ${line}`);
   return `비교표 ${rows}행 · 3,900원 ${money.length}곳`;
 });
 

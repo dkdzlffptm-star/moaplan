@@ -1636,9 +1636,12 @@ export function PlaceSheet({
                 value={cost}
                 onChange={(e) => setCost(e.target.value)}
               />
-              {/* v23.93 07b — 해외 일정에서도 비용은 원화(KRW)로 환산해 적는 칸임을 한 줄로 알려 준다. */}
+              {/* v23.93 07b — 해외 일정에서도 비용은 원화(KRW)로 환산해 적는 칸임을 한 줄로 알려 준다.
+                  v23.94 ③ — 10px·옅은 회색은 잘 안 읽혔다는 지적(Gemini Pro · Haiku 5.5)으로 11px·ink-soft 로 올린다.
+                  줄 높이(14px)·윗 여백(mt-0.5)으로 기존 10px 안내 줄과 같은 높이를 지켜, 아래 해외 지도 안내 줄이
+                  390px 시트 바닥에 잘리지 않게 한다. */}
               {overseasSearch && (
-                <p className="mt-1 text-[10px] leading-tight text-ink-faint" data-testid="place-cost-hint">
+                <p className="mt-0.5 text-[11px] font-medium leading-[14px] text-ink-soft" data-testid="place-cost-hint">
                   {tr('해외도 원화로 환산해 적어요', 'Even overseas, enter KRW')}
                 </p>
               )}

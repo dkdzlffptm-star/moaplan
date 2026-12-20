@@ -2529,8 +2529,8 @@ export function PlanScreen({
               <ShieldCheck size={11} className="shrink-0 text-brand" />
               <span className="min-w-0 flex-1 truncate text-[10px] font-semibold leading-tight text-ink-soft">
                 {tr(
-                  '이 기기에만 있어요 · 백업/Google 연결로 보관',
-                  'On this device only · keep it with a backup or Google link',
+                  '이 기기에만 있어요 · 로그인 전 백업 파일을 받아 두세요',
+                  'On this device only · save a backup file before signing in',
                 )}
               </span>
               <ChevronRight size={11} className="shrink-0 text-ink-faint" />

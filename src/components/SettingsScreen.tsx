@@ -1240,11 +1240,20 @@ export function SettingsScreen({
                   .filter(Boolean)
                   .join(' · ') || tr(`기기 저장 항목 ${restorePreview.entryCount}개`, `${restorePreview.entryCount} device entries`)}
               </li>
-              {/* v23.93 ⑧ — 복원될 일정 제목을 최대 3개까지 보여 주고 나머지는 '+ N건'으로 줄인다. */}
+              {/*
+               * v23.93 ⑧ — 복원될 일정 제목을 최대 3개까지 보여 주고 나머지는 '+ N건'으로 줄인다.
+               * v23.94 ③ — Gemini Pro: 라벨과 제목이 한 줄에 이어져 시선 분리가 약했다.
+               * 라벨을 작은 캡션 줄로 올리고, 제목 목록은 아래 별도 줄·흰 바탕·진한 글씨로 나눈다.
+               */}
               {restorePreview.planTitles.length > 0 && (
-                <li data-testid="restore-preview-titles">
-                  <span className="font-semibold text-ink-mute">{tr('복원될 일정', 'Plans to restore')}</span>{' '}
-                  <span className="break-words">
+                <li data-testid="restore-preview-titles" className="rounded-lg bg-white px-2.5 py-1.5 ring-1 ring-[#E6EBF1]">
+                  <p className="text-[11px] font-bold tracking-tight text-ink-mute" data-testid="restore-preview-titles-label">
+                    {tr('복원될 일정', 'Plans to restore')}
+                  </p>
+                  <p
+                    className="mt-0.5 break-words text-[12.5px] font-semibold leading-snug text-ink"
+                    data-testid="restore-preview-titles-list"
+                  >
                     {restorePreview.planTitles
                       .slice(0, 3)
                       .map((title) => title || tr('이름 없는 일정', 'Untitled plan'))
@@ -1252,7 +1261,7 @@ export function SettingsScreen({
                     {restorePreview.planTitles.length > 3
                       ? tr(` + ${restorePreview.planTitles.length - 3}건`, ` + ${restorePreview.planTitles.length - 3} more`)
                       : ''}
-                  </span>
+                  </p>
                 </li>
               )}
             </ul>

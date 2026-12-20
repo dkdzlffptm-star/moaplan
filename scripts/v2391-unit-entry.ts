@@ -40,8 +40,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.93', BUILD_TAG);
-  ok(pkg.version === '0.8.93', pkg.version);
+  ok(BUILD_TAG === 'v23.94', BUILD_TAG);
+  ok(pkg.version === '0.8.94', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -51,7 +51,7 @@ check('② 상단 토스트 겹침 해소 — 13px 알약 · 3.8초 · data-top-
   ok(/top-\[calc\(env\(safe-area-inset-top,0px\)\+104px\)\]/.test(toast), '상단 토스트 위치가 헤더 아래(104px)가 아니다');
   ok(/max-w-full rounded-full px-3\.5 py-2 text-\[13px\] font-bold shadow-md/.test(toast), '상단 토스트가 13px 컴팩트 알약이 아니다');
   ok(!/text-\[12\.5px\]/.test(toast), '옛 12.5px 글자 크기가 남았다');
-  ok(/if \(toast && toast\.placement === 'top'\) root\.setAttribute\('data-top-toast', '1'\)/.test(toast), 'data-top-toast 를 켜지 않는다');
+  ok(/if \(toast && toast\.placement === 'top'\) root\.setAttribute\('data-top-toast', firstHint \? 'hint' : '1'\)/.test(toast), 'data-top-toast 를 켜지 않는다');
   ok(/else root\.removeAttribute\('data-top-toast'\)/.test(toast), 'data-top-toast 를 끄지 않는다');
   ok(/return \(\) => root\.removeAttribute\('data-top-toast'\)/.test(toast), '언마운트 때 data-top-toast 를 정리하지 않는다');
   const css = read('src/index.css');

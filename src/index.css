@@ -604,3 +604,8 @@ html[data-top-toast='1'] .plan-toast-spacer {
   height: 38px;
   margin-top: 2px;
 }
+/* v23.94 ④ — 첫 1~2회 상단 알약 아래 조작법 안내 줄(약 20px)이 함께 뜰 때만 그만큼 더 비운다. */
+html[data-top-toast='hint'] .plan-toast-spacer {
+  height: 60px;
+  margin-top: 2px;
+}

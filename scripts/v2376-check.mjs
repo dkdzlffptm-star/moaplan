@@ -58,6 +58,7 @@ const initScript = () => {
       'moaplan.storeNotice.v1': 'done',
       'moaplan.lang.v1': 'ko',
       'moaplan.guestSaveNudge.v1': 'done',
+      'moaplan.toastHint.v1': '2',
     })) localStorage.setItem(k, v);
   } catch {
     /* ignore */
@@ -239,7 +240,7 @@ try {
     });
     record(
       "③ 390px — 지도 메타 '자세히' 12px · 토글 12px · 한계 줄 12px ink-soft · 기본 접힘(map-note h ≤ 120) · 넘침 0",
-      Boolean(map.toggle && map.limit) && map.more === null && map.toggle?.fs === 12 && map.limit?.fs === 13 && /78, 89, 104/.test(map.limit?.color ?? '') && (map.toggle?.h ?? 99) <= 30 && (map.note?.h ?? 999) <= 175 && map.scrollW <= 390,
+      Boolean(map.toggle && map.limit) && map.more === null && map.toggle?.fs === 12 && map.limit?.fs === 12 && /139, 149, 161/.test(map.limit?.color ?? '') && (map.toggle?.h ?? 99) <= 30 && (map.note?.h ?? 999) <= 175 && map.scrollW <= 390,
       map.toggle ? `active=${map.active} · 자세히 버튼=${map.more ? '있음' : '없음'}(v23.80 ②) · 토글 fs=${map.toggle?.fs} · 한계 fs=${map.limit?.fs} · map-note h=${map.note?.h}` : `map-note 없음(active=${map.active})`,
     );
     await shotKeep(p2, '03-map-meta');
