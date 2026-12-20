@@ -1,0 +1,86 @@
+@@ -518,2 +551,59 @@ export function GuestSaveSheet({
+-                  <LogIn size={15} /> {tr('카카오로 로그인 (새 계정으로 시작)', 'Sign in with Kakao (new account)')}
+-                </button>
++                  <summary
++                    className="flex min-h-[36px] cursor-pointer list-none items-center justify-between gap-1 text-[12px] font-bold text-ink-soft"
++                    data-testid="guest-sheet-login-fold-summary"
++                    data-state={lastBackupAt ? 'unconfirmed' : 'none'}
++                  >
++                    <span className="inline-flex min-w-0 items-center gap-1.5">
++                      <span
++                        className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#E9EDF2] text-[12px] font-black leading-none text-ink-mute"
++                        aria-hidden="true"
++                      >
++                        2
++                      </span>
++                      <span className="truncate">
++                        {lastBackupAt
++                          ? tr('로그인 — 위에서 1단계를 확인하면 열려요', 'Sign in — opens once step 1 is confirmed')
++                          : tr('로그인 — 백업 파일을 저장한 뒤에 눌러요', 'Sign in — after saving a backup file')}
++                      </span>
++                    </span>
++                    <ChevronDown size={12} className="shrink-0 transition-transform group-open:rotate-180" aria-hidden="true" />
++                  </summary>
++                  <div className="space-y-1.5 pb-2" data-testid="guest-sheet-login-fold-body">
++                    <p
++                      className="px-1 text-[13px] font-semibold leading-snug text-[#7A5A12]"
++                      data-testid="guest-sheet-login-note"
++                    >
++                      {tr(
++                        '로그인해도 이 일정은 계정으로 넘어가지 않아요 · 카카오 로그인은 새 계정으로 시작돼요',
++                        'Signing in does not move these plans; Kakao starts a new account',
++                      )}
++                    </p>
++                    <button
++                      type="button"
++                      disabled={linking}
++                      onClick={() => void linkGoogle()}
++                      className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-white py-2.5 text-[13px] font-bold text-ink-soft ring-1 ring-[#E5E8EB] active:bg-[#F7F8FA] disabled:opacity-60"
++                      data-testid="guest-sheet-link-google"
++                      data-emphasis="outline"
++                    >
++                      <span
++                        className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-brand-50 text-[12px] font-black leading-none text-brand ring-1 ring-brand-200"
++                        aria-hidden="true"
++                      >
++                        2
++                      </span>
++                      <Smartphone size={16} /> {linking ? tr('연결 중…', 'Linking…') : tr('Google로 로그인', 'Sign in with Google')}
++                    </button>
++                    {kakaoLoginAvailable && (
++                      <button
++                        type="button"
++                        disabled={linking}
++                        onClick={signInKakao}
++                        className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#FEE500] py-2.5 text-[13px] font-bold text-[#191919] active:scale-[0.99] disabled:opacity-60"
++                        data-testid="guest-sheet-signin-kakao"
++                      >
++                        <LogIn size={15} /> {tr('카카오로 로그인 (새 계정으로 시작)', 'Sign in with Kakao (new account)')}
++                      </button>
++                    )}
++                  </div>
++                </details>
+@@ -521 +610,0 @@ export function GuestSaveSheet({
+-              </div>
+@@ -536,0 +626 @@ export function GuestSaveSheet({
++                data-emphasis={backupConfirmed ? 'secondary' : 'primary'}
+@@ -539,0 +630,19 @@ export function GuestSaveSheet({
++              {/* v23.87 ② — 데모에서도 같은 백업 상태 표시를 둔다(저장 전/확인 전/완료). */}
++              <p
++                className={`flex items-center justify-center gap-1 px-0.5 text-[12px] font-bold leading-5 ${
++                  backupConfirmed ? 'text-[#0B6B4F]' : lastBackupAt ? 'text-[#8A5A08]' : 'text-ink-mute'
++                }`}
++                data-testid="guest-sheet-backup-status"
++                data-state={backupConfirmed ? 'done' : lastBackupAt ? 'unconfirmed' : 'none'}
++              >
++                {backupConfirmed ? (
++                  <CheckCircle2 size={12} className="shrink-0" aria-hidden="true" />
++                ) : (
++                  <span className={`inline-block h-1.5 w-1.5 shrink-0 rounded-full ${lastBackupAt ? 'bg-[#E2B14A]' : 'bg-[#C9D1DA]'}`} aria-hidden="true" />
++                )}
++                {backupConfirmed
++                  ? tr('백업 저장 확인됨 — 이제 2단계 로그인 차례예요', 'Backup confirmed — now step 2: sign in')
++                  : lastBackupAt
++                    ? tr("백업 파일 확인 전 — '저장했어요'를 누르면 1단계 완료", "Backup unconfirmed — tap 'I saved it' to finish step 1")
++                    : tr('백업 상태 · 아직 저장 전', 'Backup status · not saved yet')}
++              </p>
