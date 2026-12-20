@@ -64,7 +64,7 @@ index 887700f..5122ef3 100644
  
          <p
 diff --git a/src/components/GuestSaveSheet.tsx b/src/components/GuestSaveSheet.tsx
-index 60aa027..e9ce192 100644
+index 60aa027..f9a114a 100644
 --- a/src/components/GuestSaveSheet.tsx
 +++ b/src/components/GuestSaveSheet.tsx
 @@ -174,7 +174,7 @@ export function GuestSaveSheet({
@@ -168,7 +168,7 @@ index 60aa027..e9ce192 100644
              </span>
              {nextStepText}
            </p>
-@@ -450,20 +450,17 @@ export function GuestSaveSheet({
+@@ -450,20 +450,16 @@ export function GuestSaveSheet({
                  data-emphasis={backupConfirmed ? 'secondary' : 'primary'}
                >
                  <span
@@ -176,7 +176,7 @@ index 60aa027..e9ce192 100644
 +                  className={`flex h-4 min-w-[22px] shrink-0 items-center justify-center rounded-full px-1 text-[12px] font-black leading-none ${
                      backupConfirmed ? 'bg-brand-50 text-brand ring-1 ring-brand-200' : 'bg-white/25 text-white'
                    }`}
-                   aria-hidden="true"
+-                  aria-hidden="true"
                  >
 -                  1
 +                  1/2
@@ -193,7 +193,7 @@ index 60aa027..e9ce192 100644
                <p
                  className={`flex items-center justify-center gap-1 px-0.5 text-[12px] font-bold leading-5 ${
                    backupConfirmed ? 'text-[#0B6B4F]' : lastBackupAt ? 'text-[#8A5A08]' : 'text-ink-mute'
-@@ -478,9 +475,9 @@ export function GuestSaveSheet({
+@@ -478,9 +474,9 @@ export function GuestSaveSheet({
                    <span className={`inline-block h-1.5 w-1.5 shrink-0 rounded-full ${lastBackupAt ? 'bg-[#E2B14A]' : 'bg-[#C9D1DA]'}`} aria-hidden="true" />
                  )}
                  {backupConfirmed
@@ -205,26 +205,26 @@ index 60aa027..e9ce192 100644
                      : tr('백업 상태 · 아직 저장 전', 'Backup status · not saved yet')}
                </p>
                {/*
-@@ -525,10 +522,10 @@ export function GuestSaveSheet({
+@@ -525,10 +521,9 @@ export function GuestSaveSheet({
                      data-emphasis="primary"
                    >
                      <span
 -                      className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-white/25 text-[12px] font-black leading-none text-white"
+-                      aria-hidden="true"
 +                      className="flex h-4 min-w-[22px] shrink-0 items-center justify-center rounded-full bg-white/25 px-1 text-[12px] font-black leading-none text-white"
-                       aria-hidden="true"
                      >
 -                      2
 +                      2/2
                      </span>
                      <Smartphone size={16} /> {linking ? tr('연결 중…', 'Linking…') : tr('Google로 로그인', 'Sign in with Google')}
                    </button>
-@@ -556,14 +553,14 @@ export function GuestSaveSheet({
+@@ -556,14 +551,13 @@ export function GuestSaveSheet({
                    >
                      <span className="inline-flex min-w-0 items-center gap-1.5">
                        <span
 -                        className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#E9EDF2] text-[12px] font-black leading-none text-ink-mute"
+-                        aria-hidden="true"
 +                        className="flex h-4 min-w-[22px] shrink-0 items-center justify-center rounded-full bg-[#E9EDF2] px-1 text-[12px] font-black leading-none text-ink-mute"
-                         aria-hidden="true"
                        >
 -                        2
 +                        2/2
@@ -236,20 +236,20 @@ index 60aa027..e9ce192 100644
                            : tr('로그인 — 백업 파일을 저장한 뒤에 눌러요', 'Sign in — after saving a backup file')}
                        </span>
                      </span>
-@@ -588,10 +585,10 @@ export function GuestSaveSheet({
+@@ -588,10 +582,9 @@ export function GuestSaveSheet({
                        data-emphasis="outline"
                      >
                        <span
 -                        className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-brand-50 text-[12px] font-black leading-none text-brand ring-1 ring-brand-200"
+-                        aria-hidden="true"
 +                        className="flex h-4 min-w-[22px] shrink-0 items-center justify-center rounded-full bg-brand-50 px-1 text-[12px] font-black leading-none text-brand ring-1 ring-brand-200"
-                         aria-hidden="true"
                        >
 -                        2
 +                        2/2
                        </span>
                        <Smartphone size={16} /> {linking ? tr('연결 중…', 'Linking…') : tr('Google로 로그인', 'Sign in with Google')}
                      </button>
-@@ -626,6 +623,14 @@ export function GuestSaveSheet({
+@@ -626,6 +619,13 @@ export function GuestSaveSheet({
                  data-testid="guest-sheet-backup"
                  data-emphasis={backupConfirmed ? 'secondary' : 'primary'}
                >
@@ -257,14 +257,13 @@ index 60aa027..e9ce192 100644
 +                  className={`flex h-4 min-w-[22px] shrink-0 items-center justify-center rounded-full px-1 text-[12px] font-black leading-none ${
 +                    backupConfirmed ? 'bg-brand-50 text-brand ring-1 ring-brand-200' : 'bg-white/25 text-white'
 +                  }`}
-+                  aria-hidden="true"
 +                >
 +                  1/2
 +                </span>
                  <CloudDownload size={15} /> {backupBusy ? tr('백업 만드는 중…', 'Preparing backup…') : backupConfirmed ? tr('백업 파일 다시 저장', 'Save the backup again') : tr('백업 파일로 저장하러 가기', 'Go save a backup file')}
                </button>
                {/* v23.87 ② — 데모에서도 같은 백업 상태 표시를 둔다(저장 전/확인 전/완료). */}
-@@ -643,9 +648,9 @@ export function GuestSaveSheet({
+@@ -643,9 +643,9 @@ export function GuestSaveSheet({
                    <span className={`inline-block h-1.5 w-1.5 shrink-0 rounded-full ${lastBackupAt ? 'bg-[#E2B14A]' : 'bg-[#C9D1DA]'}`} aria-hidden="true" />
                  )}
                  {backupConfirmed
@@ -277,7 +276,7 @@ index 60aa027..e9ce192 100644
                </p>
              </>
 diff --git a/src/components/HomeScreen.tsx b/src/components/HomeScreen.tsx
-index ac4fc6d..2396f75 100644
+index ac4fc6d..f9d5c80 100644
 --- a/src/components/HomeScreen.tsx
 +++ b/src/components/HomeScreen.tsx
 @@ -591,7 +591,8 @@ export function HomeScreen({
@@ -286,7 +285,7 @@ index ac4fc6d..2396f75 100644
      <div className="app-shell relative">
 -      <header className="safe-top sticky top-0 z-30 transform-gpu border-b border-[#EEF1F5]/70 bg-surface/90 px-4 pb-2.5 backdrop-blur-md">
 +      {/* v23.88 ① — 스크롤 내용이 반투명 헤더 뒤로 비쳐 잘려 보이던 것(Gemini 실측) → 헤더 배경을 불투명하게. */}
-+      <header className="safe-top sticky top-0 z-30 transform-gpu border-b border-[#EEF1F5] bg-surface px-4 pb-2.5">
++      <header className="safe-top sticky top-0 z-30 transform-gpu border-b border-[#EEF1F5] bg-surface px-4 pb-2.5 dark:border-white/10">
          <div className="flex items-center justify-between">
            <div className="flex items-center gap-2">
              <Logo size={30} />
@@ -360,12 +359,12 @@ index ac4fc6d..2396f75 100644
 -        <div className="sticky top-[calc(env(safe-area-inset-top,0px)+56px)] z-20 -mx-4 mt-4 transform-gpu bg-surface/95 px-4 py-2 backdrop-blur-md">
 +        {/* v23.88 ① — 필터 바도 불투명 배경으로(스크롤 카드가 비쳐 보이지 않게).
 +            헤더 실제 높이(safe-top 10 + 행 32 + pb 10 + 선) 53px 에 맞춰 붙인다 — 56px 로는 3px 틈이 생겨 그 틈으로 내용이 보였다. */}
-+        <div className="sticky top-[calc(env(safe-area-inset-top,0px)+53px)] z-20 -mx-4 mt-4 transform-gpu border-b border-[#EEF1F5] bg-surface px-4 py-2">
++        <div className="sticky top-[calc(env(safe-area-inset-top,0px)+53px)] z-20 -mx-4 mt-4 transform-gpu border-b border-[#EEF1F5] bg-surface px-4 py-2 dark:border-white/10">
            <div className="seg grid-cols-3">
              {FILTERS.map((f) => {
                const count = f.value === 'all' ? sorted.length : sorted.filter((p) => p.kind === f.value).length;
 diff --git a/src/components/plan/PlaceSheet.tsx b/src/components/plan/PlaceSheet.tsx
-index 0d0e682..b52e24f 100644
+index 0d0e682..5de5db2 100644
 --- a/src/components/plan/PlaceSheet.tsx
 +++ b/src/components/plan/PlaceSheet.tsx
 @@ -19,6 +19,7 @@ import type { PlacePhoto } from '../../lib/placePhoto';
@@ -376,7 +375,7 @@ index 0d0e682..b52e24f 100644
  import { flightTimingMessage, flightTimingWarning } from '../../lib/flightTiming';
  import { isKoreaPoint } from '../../lib/mapScope';
  import { guessCategory, categoryOfPlace } from '../../lib/placeCategory';
-@@ -315,6 +316,30 @@ export function PlaceSheet({
+@@ -315,6 +316,37 @@ export function PlaceSheet({
    );
    /** 이 화면이 해외 기준인가 — 일정 목적지뿐 아니라 그날 일정의 좌표까지 본 결과. */
    const overseasSearch = searchContext.scope === 'overseas' || (!plan && overseas);
@@ -400,14 +399,21 @@ index 0d0e682..b52e24f 100644
 +      }
 +      if (picked.length >= 2) break;
 +    }
++    /* 이름이 모두 10자를 넘는 도시(영문 전환·긴 지명)라도 기본 예시(서울 성수)로 떨어지지 않게 첫 추천을 그대로 쓴다. */
++    if (!picked.length && rows.length > 0) picked.push(rows[0]);
 +    return picked;
 +  }, [plan?.destination, destination, lang]);
++  /* 해외 주소 예시도 이 여행지의 첫 추천 랜드마크 영문 주소로 바꾼다(오사카 외 도시에서 오사카 주소가 보이지 않게). */
++  const addressExampleText = useMemo(() => {
++    const first = suggestLandmarks(plan?.destination || destination, 1)[0];
++    return overseasSearch ? (first?.addressEn ?? '1-7-1 Dotonbori, Osaka') : '서울 성동구 아차산로 15';
++  }, [plan?.destination, destination, overseasSearch]);
 +  const searchExampleText = placeExamples.length > 0 ? placeExamples.join(', ') : tr('성수 카페', 'Seongsu cafe');
 +  const titleExampleText = placeExamples[0] ?? tr('어니언 성수', 'Onion Seongsu');
    const contextCenter = searchContext.center ?? undefined;
  
    // 해외 일정에서는 추천 목록도 그 나라 장소만 남긴다(서울 동명 식당이 섞이지 않게).
-@@ -894,12 +919,13 @@ export function PlaceSheet({
+@@ -894,12 +926,13 @@ export function PlaceSheet({
              <Search size={17} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-faint" />
              <input
                className="input pl-10"
@@ -424,7 +430,7 @@ index 0d0e682..b52e24f 100644
                }
                value={query}
                onChange={(e) => {
-@@ -1504,10 +1530,11 @@ export function PlaceSheet({
+@@ -1504,10 +1537,11 @@ export function PlaceSheet({
              <input
                id="place-title"
                className="input"
@@ -437,12 +443,12 @@ index 0d0e682..b52e24f 100644
              />
            </div>
  
-@@ -1616,9 +1643,10 @@ export function PlaceSheet({
+@@ -1616,9 +1650,10 @@ export function PlaceSheet({
              <input
                id="place-address"
                className="input"
 -              placeholder={tr('지도 검색용 주소', 'Address for map search')}
-+              placeholder={overseasSearch ? tr('예) 1-7-1 Dotonbori, Osaka', 'e.g. 1-7-1 Dotonbori, Osaka') : tr('예) 서울 성동구 아차산로 15', 'e.g. 15 Achasan-ro, Seongdong-gu, Seoul')}
++              placeholder={tr(`예) ${addressExampleText}`, `e.g. ${addressExampleText}`)}
                value={address}
                onChange={(e) => setAddress(e.target.value)}
 +              data-testid="place-address"
@@ -450,7 +456,7 @@ index 0d0e682..b52e24f 100644
            </div>
  
 diff --git a/src/components/plan/RouteMap.tsx b/src/components/plan/RouteMap.tsx
-index 1fed531..7de334c 100644
+index 1fed531..2ff1434 100644
 --- a/src/components/plan/RouteMap.tsx
 +++ b/src/components/plan/RouteMap.tsx
 @@ -564,12 +564,25 @@ export function RouteMap({
@@ -531,7 +537,7 @@ index 1fed531..7de334c 100644
 +                      data-testid="map-external-directions"
 +                      aria-label={trText('외부 지도 앱에서 이 동선 길찾기 열기 — 무료 · 새 창', 'Open this route in a map app — free · new tab')}
 +                      title={trText('무료 · 새 창에서 지도 앱으로 이 동선 길찾기를 열어요', 'Free · opens this route in a map app in a new tab')}
-+                      className="inline-flex min-h-[24px] shrink-0 items-center gap-0.5 rounded-full bg-brand-50 px-1.5 py-[1px] text-[12px] font-bold text-brand-700 active:bg-brand-100"
++                      className="relative inline-flex min-h-[24px] shrink-0 items-center gap-0.5 rounded-full bg-brand-50 px-1.5 py-[1px] text-[12px] font-bold text-brand-700 after:absolute after:-bottom-[4px] after:-top-[4px] after:-left-1 after:-right-1 after:content-[''] active:bg-brand-100"
 +                    >
 +                      {trText('외부 지도 길찾기', 'Map app directions')}
 +                      <CornerUpRight size={10} className="shrink-0" aria-hidden="true" />

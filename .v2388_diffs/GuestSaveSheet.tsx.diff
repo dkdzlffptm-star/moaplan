@@ -1,5 +1,5 @@
 diff --git a/src/components/GuestSaveSheet.tsx b/src/components/GuestSaveSheet.tsx
-index 60aa027..e9ce192 100644
+index 60aa027..f9a114a 100644
 --- a/src/components/GuestSaveSheet.tsx
 +++ b/src/components/GuestSaveSheet.tsx
 @@ -174,7 +174,7 @@ export function GuestSaveSheet({
@@ -103,7 +103,7 @@ index 60aa027..e9ce192 100644
              </span>
              {nextStepText}
            </p>
-@@ -450,20 +450,17 @@ export function GuestSaveSheet({
+@@ -450,20 +450,16 @@ export function GuestSaveSheet({
                  data-emphasis={backupConfirmed ? 'secondary' : 'primary'}
                >
                  <span
@@ -111,7 +111,7 @@ index 60aa027..e9ce192 100644
 +                  className={`flex h-4 min-w-[22px] shrink-0 items-center justify-center rounded-full px-1 text-[12px] font-black leading-none ${
                      backupConfirmed ? 'bg-brand-50 text-brand ring-1 ring-brand-200' : 'bg-white/25 text-white'
                    }`}
-                   aria-hidden="true"
+-                  aria-hidden="true"
                  >
 -                  1
 +                  1/2
@@ -128,7 +128,7 @@ index 60aa027..e9ce192 100644
                <p
                  className={`flex items-center justify-center gap-1 px-0.5 text-[12px] font-bold leading-5 ${
                    backupConfirmed ? 'text-[#0B6B4F]' : lastBackupAt ? 'text-[#8A5A08]' : 'text-ink-mute'
-@@ -478,9 +475,9 @@ export function GuestSaveSheet({
+@@ -478,9 +474,9 @@ export function GuestSaveSheet({
                    <span className={`inline-block h-1.5 w-1.5 shrink-0 rounded-full ${lastBackupAt ? 'bg-[#E2B14A]' : 'bg-[#C9D1DA]'}`} aria-hidden="true" />
                  )}
                  {backupConfirmed
@@ -140,26 +140,26 @@ index 60aa027..e9ce192 100644
                      : tr('백업 상태 · 아직 저장 전', 'Backup status · not saved yet')}
                </p>
                {/*
-@@ -525,10 +522,10 @@ export function GuestSaveSheet({
+@@ -525,10 +521,9 @@ export function GuestSaveSheet({
                      data-emphasis="primary"
                    >
                      <span
 -                      className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-white/25 text-[12px] font-black leading-none text-white"
+-                      aria-hidden="true"
 +                      className="flex h-4 min-w-[22px] shrink-0 items-center justify-center rounded-full bg-white/25 px-1 text-[12px] font-black leading-none text-white"
-                       aria-hidden="true"
                      >
 -                      2
 +                      2/2
                      </span>
                      <Smartphone size={16} /> {linking ? tr('연결 중…', 'Linking…') : tr('Google로 로그인', 'Sign in with Google')}
                    </button>
-@@ -556,14 +553,14 @@ export function GuestSaveSheet({
+@@ -556,14 +551,13 @@ export function GuestSaveSheet({
                    >
                      <span className="inline-flex min-w-0 items-center gap-1.5">
                        <span
 -                        className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#E9EDF2] text-[12px] font-black leading-none text-ink-mute"
+-                        aria-hidden="true"
 +                        className="flex h-4 min-w-[22px] shrink-0 items-center justify-center rounded-full bg-[#E9EDF2] px-1 text-[12px] font-black leading-none text-ink-mute"
-                         aria-hidden="true"
                        >
 -                        2
 +                        2/2
@@ -171,20 +171,20 @@ index 60aa027..e9ce192 100644
                            : tr('로그인 — 백업 파일을 저장한 뒤에 눌러요', 'Sign in — after saving a backup file')}
                        </span>
                      </span>
-@@ -588,10 +585,10 @@ export function GuestSaveSheet({
+@@ -588,10 +582,9 @@ export function GuestSaveSheet({
                        data-emphasis="outline"
                      >
                        <span
 -                        className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-brand-50 text-[12px] font-black leading-none text-brand ring-1 ring-brand-200"
+-                        aria-hidden="true"
 +                        className="flex h-4 min-w-[22px] shrink-0 items-center justify-center rounded-full bg-brand-50 px-1 text-[12px] font-black leading-none text-brand ring-1 ring-brand-200"
-                         aria-hidden="true"
                        >
 -                        2
 +                        2/2
                        </span>
                        <Smartphone size={16} /> {linking ? tr('연결 중…', 'Linking…') : tr('Google로 로그인', 'Sign in with Google')}
                      </button>
-@@ -626,6 +623,14 @@ export function GuestSaveSheet({
+@@ -626,6 +619,13 @@ export function GuestSaveSheet({
                  data-testid="guest-sheet-backup"
                  data-emphasis={backupConfirmed ? 'secondary' : 'primary'}
                >
@@ -192,14 +192,13 @@ index 60aa027..e9ce192 100644
 +                  className={`flex h-4 min-w-[22px] shrink-0 items-center justify-center rounded-full px-1 text-[12px] font-black leading-none ${
 +                    backupConfirmed ? 'bg-brand-50 text-brand ring-1 ring-brand-200' : 'bg-white/25 text-white'
 +                  }`}
-+                  aria-hidden="true"
 +                >
 +                  1/2
 +                </span>
                  <CloudDownload size={15} /> {backupBusy ? tr('백업 만드는 중…', 'Preparing backup…') : backupConfirmed ? tr('백업 파일 다시 저장', 'Save the backup again') : tr('백업 파일로 저장하러 가기', 'Go save a backup file')}
                </button>
                {/* v23.87 ② — 데모에서도 같은 백업 상태 표시를 둔다(저장 전/확인 전/완료). */}
-@@ -643,9 +648,9 @@ export function GuestSaveSheet({
+@@ -643,9 +643,9 @@ export function GuestSaveSheet({
                    <span className={`inline-block h-1.5 w-1.5 shrink-0 rounded-full ${lastBackupAt ? 'bg-[#E2B14A]' : 'bg-[#C9D1DA]'}`} aria-hidden="true" />
                  )}
                  {backupConfirmed
