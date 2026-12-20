@@ -43,8 +43,8 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.91', BUILD_TAG);
-  ok(pkg.version === '0.8.91', pkg.version);
+  ok(BUILD_TAG === 'v23.92', BUILD_TAG);
+  ok(pkg.version === '0.8.92', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -78,7 +78,7 @@ check('② ProModal — 무료/유료 경계(계속 무료 4가지 + 패스에�
   /* v23.83 ③ 계약 갱신 — 3행 표 → '패스에서 열려요' 2열 칸(AI 2회·영수증 3장·무제한). */
   ok(/data-testid="pro-pass-unlocks"/.test(glance), '2열 칸이 사라졌다');
   ok(/AI 코스/.test(glance) && /2회/.test(glance) && /3장/.test(glance) && /무제한/.test(glance), '무료 한도 → 팀 패스 값이 사라졌다');
-  ok(/일정 1건 · 30일/.test(pro) && /일행 10명까지/.test(pro), '기간·인원 표기가 사라졌다');
+  ok(/일정 1건 · 30일/.test(pro) && /최대 10명/.test(pro), '기간·인원 표기가 사라졌다');
   ok((glance.match(/3,900원/g) ?? []).length === 1, '경계 카드에서 금액이 두 번 찍힌다');
   ok(/지금은 베타 무료 체험 중/.test(glance) && /정식 출시 후 팀 패스 3,900원 예정/.test(glance), '기준 줄이 사라졌다(v23.85 상태 두 줄 분리)');
   /* v23.84 ④ — 접힌 비교표는 2열 경계 격자로 통합(접힘 없음). */

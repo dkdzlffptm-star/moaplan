@@ -28,8 +28,23 @@ export interface PlaceDetailValue {
   lat?: number | null;
   lng?: number | null;
   region?: string;
-  /** 검색 출처 — '카카오'·'Photon'·'OSM'·'추천' 같은 짧은 표시 */
+  /** 검색 출처 — '카카오'·'Photon'·'OSM'·'추천' 같은 짧은 표시(코드값도 받는다) */
   source?: string;
+}
+
+/**
+ * v23.92 ④ — 장소 상세에도 출처를 읽기 쉬운 이름으로 보여 준다(짧은 코드·약어를 그대로 노출하지 않는다).
+ * 호출자가 'kakao'·'osm' 같은 코드를 넘기거나 이미 번역된 라벨('카카오'·'오픈지도')을 넘길 수 있어 둘 다 받는다.
+ */
+function placeSourceInfo(tr: (ko: string, en: string) => string, source: string): { pill: string; full: string } {
+  const s = source.trim();
+  if (s === '카카오' || s === 'kakao' || s === 'Kakao') return { pill: tr('카카오맵', 'Kakao Map'), full: tr('국내 카카오맵', 'Kakao Map (Korea)') };
+  if (s === 'OSM' || s === 'osm' || s === 'Photon' || s === 'photon' || s === '오픈지도' || s === 'Open map') {
+    return { pill: tr('OpenStreetMap', 'OpenStreetMap'), full: tr('해외 OpenStreetMap', 'OpenStreetMap (overseas)') };
+  }
+  if (s === '추천' || s === 'local' || s === 'Suggested' || s === 'curated') return { pill: tr('추천 장소', 'Suggested'), full: tr('앱 추천 목록', 'App suggestions') };
+  if (s === 'Wikidata' || s === 'wikidata' || s === '명소' || s === 'Landmark') return { pill: tr('Wikidata 명소', 'Wikidata landmark'), full: tr('Wikidata 명소', 'Wikidata landmark') };
+  return { pill: s, full: s };
 }
 
 export function PlaceDetailSheet({
@@ -73,6 +88,7 @@ export function PlaceDetailSheet({
     ? Boolean(thumbs.loadingMap[placePhotoKey({ name: place.name, lat: place.lat ?? undefined, lng: place.lng ?? undefined })])
     : false;
   const region = place ? place.region?.trim() || regionFromAddress(place.address ?? '') : '';
+  const sourceInfo = place?.source?.trim() ? placeSourceInfo(tr, place.source ?? '') : null;
   const coords = hasCoords ? `${place?.lat?.toFixed(5)}, ${place?.lng?.toFixed(5)}` : '';
   /** 사진이 아니라 '지도 위치' 미니맵이 보이는 중일 때만 썸네일 자체를 지도 열기 버튼으로 쓴다. */
   const thumbIsMiniMap = hasCoords && !photo;
@@ -168,9 +184,9 @@ export function PlaceDetailSheet({
                       <MapPin size={9} /> {region}
                     </span>
                   )}
-                  {place.source && (
-                    <span className="rounded-full bg-subtle px-2 py-0.5 text-[9.5px] font-bold text-ink-faint">
-                      {place.source}
+                  {sourceInfo && (
+                    <span className="rounded-full bg-subtle px-2 py-0.5 text-[9.5px] font-bold text-ink-faint" data-testid={`${testIdPrefix}-source-pill`}>
+                      {sourceInfo.pill}
                     </span>
                   )}
                 </div>
@@ -189,6 +205,14 @@ export function PlaceDetailSheet({
                   {place.address?.trim() || tr('주소 정보 없음', 'No address')}
                 </span>
               </div>
+              {sourceInfo && (
+                <div className="flex items-start gap-2">
+                  <span className="w-9 shrink-0 font-bold text-ink-mute">{tr('출처', 'Source')}</span>
+                  <span className="min-w-0 flex-1 break-words text-ink-soft" data-testid={`${testIdPrefix}-source`}>
+                    {sourceInfo.full}
+                  </span>
+                </div>
+              )}
               <div className="flex items-start gap-2">
                 <span className="w-9 shrink-0 font-bold text-ink-mute">{tr('좌표', 'Coords')}</span>
                 <span className="min-w-0 flex-1 text-ink-soft" data-testid={`${testIdPrefix}-coords`}>

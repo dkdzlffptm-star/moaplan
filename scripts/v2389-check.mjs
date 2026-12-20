@@ -192,7 +192,7 @@ try {
     const pathOk = !/[12]\/2/.test(s.pathText ?? '') && /백업 저장 → 다운로드 › moaplan-backup-날짜\.json/.test(s.pathText ?? '') && /로그인 → 마이 › '백업 파일에서 복원'/.test(s.pathText ?? '');
     const okSheet =
       Boolean(s) && s.barSegs === 2 &&
-      /^1단계 1\/2 백업 저장 전 → 2단계 2\/2 로그인 → 복원$/.test(s.steps?.text ?? '') && s.steps?.fs === 12 && s.steps?.h <= 22 &&
+      /^1단계 1\/2 백업 저장 → 2단계 2\/2 로그인 → 복원$/.test(s.steps?.text ?? '') && s.steps?.fs === 12 && s.steps?.h <= 22 &&
       s.stepKids.length === 2 && s.stepKids[0]?.step === '1' && s.stepKids[0]?.active === 'true' && /^rgb\(255, 243, 214\)$/.test(s.stepKids[0]?.bg ?? '') &&
       s.stepKids[1]?.step === '2' && s.stepKids[1]?.active === 'false' &&
       s.statusCount === 0 &&

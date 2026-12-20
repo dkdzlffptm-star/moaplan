@@ -257,7 +257,7 @@ try {
   });
   record(
     "③ 게스트 시트 — 진행 막대 + 한 줄 상태: '1 백업 저장 전 → 2 로그인 전 → 3 복원 남음' · h ≤ 26",
-    Boolean(sheet.dlg) && sheet.hasBar === true && /1\/2 백업 저장 전/.test(sheet.stepsText ?? '') && /2\/2 로그인 → 복원/.test(sheet.stepsText ?? '') && (sheet.stepsH ?? 99) <= 26,
+    Boolean(sheet.dlg) && sheet.hasBar === true && /1\/2 백업 저장/.test(sheet.stepsText ?? '') && /2\/2 로그인 → 복원/.test(sheet.stepsText ?? '') && (sheet.stepsH ?? 99) <= 26,
     sheet.dlg ? `"${sheet.stepsText}" h=${sheet.stepsH}` : '시트 없음',
   );
   record(

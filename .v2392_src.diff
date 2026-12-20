@@ -1,0 +1,375 @@
+diff --git a/package.json b/package.json
+index ee4d271..74d1686 100644
+--- a/package.json
++++ b/package.json
+@@ -1,7 +1,7 @@
+ {
+   "name": "moaplan",
+   "private": true,
+-  "version": "0.8.91",
++  "version": "0.8.92",
+   "type": "module",
+   "description": "모아플랜 - 일상과 여행 일정을 한곳에 모아 관리하는 모바일 퍼스트 플래너",
+   "scripts": {
+@@ -253,7 +253,10 @@
+     "v2390-live-shots": "node scripts/v2390-live-shots.mjs",
+     "verify:v2391:unit": "node_modules/.bin/esbuild scripts/v2391-unit-entry.ts --bundle --format=esm --platform=node --outfile=qa-results/v2391-unit.mjs --define:import.meta.env='{\"BASE_URL\": \"/\", \"PROD\": false, \"VITE_SUPABASE_URL\": \"\", \"VITE_SUPABASE_ANON_KEY\": \"\", \"VITE_GOOGLE_MAPS_API_KEY\": \"\", \"VITE_KAKAO_MAPS_API_KEY\": \"\", \"VITE_SOCIAL_LOGIN_ENABLED\": \"\"}' && node qa-results/v2391-unit.mjs",
+     "verify:v2391": "node scripts/v2391-check.mjs",
+-    "v2391-live-shots": "node scripts/v2391-live-shots.mjs"
++    "v2391-live-shots": "node scripts/v2391-live-shots.mjs",
++    "verify:v2392": "node scripts/v2392-check.mjs",
++    "verify:v2392:unit": "node_modules/.bin/esbuild scripts/v2392-unit-entry.ts --bundle --format=esm --platform=node --outfile=qa-results/v2392-unit.mjs --define:import.meta.env='{\"BASE_URL\": \"/\", \"PROD\": false, \"VITE_SUPABASE_URL\": \"\", \"VITE_SUPABASE_ANON_KEY\": \"\", \"VITE_GOOGLE_MAPS_API_KEY\": \"\", \"VITE_KAKAO_MAPS_API_KEY\": \"\", \"VITE_SOCIAL_LOGIN_ENABLED\": \"\"}' && node qa-results/v2392-unit.mjs",
++    "v2392-live-shots": "node scripts/v2392-live-shots.mjs"
+   },
+   "dependencies": {
+     "@capacitor/android": "^8.6.3",
+diff --git a/public/sw.js b/public/sw.js
+index 70e43d5..71f3eb9 100644
+--- a/public/sw.js
++++ b/public/sw.js
+@@ -5,7 +5,7 @@
+  * - 지도 타일 같은 외부 요청은 건드리지 않는다(오프라인 안내는 앱이 직접 표시).
+  * - 새 버전이 설치되면 바로 활성화하고, 열려 있는 화면은 앱이 '새로고침' 배너로 알린다.
+  */
+-const VERSION = 'moaplan-v23.91';
++const VERSION = 'moaplan-v23.92';
+ const SHELL = new URL('./', self.registration.scope).toString();
+ const SHELL_INDEX = new URL('index.html', self.registration.scope).toString();
+ 
+diff --git a/src/components/GuestSaveSheet.tsx b/src/components/GuestSaveSheet.tsx
+index ea0b660..0a7c218 100644
+--- a/src/components/GuestSaveSheet.tsx
++++ b/src/components/GuestSaveSheet.tsx
+@@ -311,7 +311,7 @@ export function GuestSaveSheet({
+                   ? backupConfirmed
+                     ? tr('1/2 백업 저장 완료', '1/2 Backup saved')
+                     : tr('1/2 백업 저장 확인 전', '1/2 Backup unconfirmed')
+-                  : tr('1/2 백업 저장 전', '1/2 Save backup')}
++                  : tr('1/2 백업 저장', '1/2 Save backup')}
+               </span>
+               <span aria-hidden="true" className="text-ink-faint">→</span>
+               <span
+@@ -345,14 +345,16 @@ export function GuestSaveSheet({
+               {tr("로그인 → 마이 › '백업 파일에서 복원'", "Sign in → My › 'Restore from backup file'")}
+             </span>
+           </p>
+-          <p className="mt-0.5 text-[12px] font-semibold leading-snug text-[#0B6B4F]" data-testid="guest-sheet-last-backup">
+-            {lastBackupAt
+-              ? tr(
+-                  `마지막 백업 ${formatBackupDay(lastBackupAt)} (${backupAgeLabel(lastBackupAt)})`,
+-                  `Last backup ${formatBackupDay(lastBackupAt)} (${backupAgeLabel(lastBackupAt)})`,
+-                )
+-              : tr('아직 백업 파일을 받은 적이 없어요', 'No backup file saved yet')}
+-          </p>
++          {/* v23.92 ① — 백업 전에는 '아직 백업 파일을 받은 적이 없어요'를 띄우지 않는다. 1/2 칩과 다음 단계 띠가
++              이미 '저장 전'을 말하므로 같은 말이 세 번 겹쳤다(Gemini Pro). 마지막 백업 시각이 있을 때만 사실을 보여 준다. */}
++          {typeof lastBackupAt === 'string' && lastBackupAt && (
++            <p className="mt-0.5 text-[12px] font-semibold leading-snug text-[#0B6B4F]" data-testid="guest-sheet-last-backup">
++              {tr(
++                `마지막 백업 ${formatBackupDay(lastBackupAt)} (${backupAgeLabel(lastBackupAt)})`,
++                `Last backup ${formatBackupDay(lastBackupAt)} (${backupAgeLabel(lastBackupAt)})`,
++              )}
++            </p>
++          )}
+           {/*
+             * v23.64 ⑤ — 같은 안내를 세 번 반복하면 '진전'이 없다. 받은 **횟수**를 사실로 적고,
+             * 세 번째부터는 파일을 더 받는 대신 **계정으로 옮겨 두기**를 한 번 권인다
+diff --git a/src/components/ProModal.tsx b/src/components/ProModal.tsx
+index 86a65b9..36a162c 100644
+--- a/src/components/ProModal.tsx
++++ b/src/components/ProModal.tsx
+@@ -14,6 +14,8 @@ interface PlanOption {
+   price: { ko: string; en: string };
+   period: { ko: string; en: string };
+   hint?: { ko: string; en: string };
++  /** v23.92 ② — 힌트 둘째 줄: 출시 후 조건을 한 줄 더 또렷하게(한눈에 지금/출시 후 구분). */
++  hintSub?: { ko: string; en: string };
+   features: { ko: string; en: string }[];
+   highlight?: boolean;
+ }
+@@ -32,8 +34,14 @@ const OPTIONS: PlanOption[] = [
+       // v23.40: '베타'·'자동 갱신 없음'은 아래 무료 한도 줄(pro-free-basis)과 CTA 가 이미 말한다.
+       // v23.43 ②: 두 줄짜리 힌트가 첫 화면에서 고정 CTA 에 반쯤 가려졌다 — 한 줄로 줄이고 상세는
+       //           '자세한 이용 안내' 아코디언이 그대로 갖고 있다.
+-      ko: '지금은 이 기기 1대 · 출시 후 일행 10명까지',
+-      en: 'One device now · up to 10 people after launch',
++      // v23.92 ② — Gemini Pro: '지금은 이 기기 1대 · 출시 후 일행 10명까지' 한 줄이 두 시점을 섞어 읽기 어렵다.
++      //           지금(베타)과 출시 후를 라벨로 가른 두 줄로 또렷하게 적는다(높이는 한 줄만큼만 늘림).
++      ko: '베타 기간: 이 기기 1대 무료 체험',
++      en: 'Beta: free trial on this device',
++    },
++    hintSub: {
++      ko: '출시 후: 1명 결제·최대 10명',
++      en: 'After launch: 1 payer · up to 10 people',
+     },
+     features: [],
+     highlight: true,
+@@ -97,7 +105,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose:
+            * 아래 경계 카드(pro-free-forever)가 한 줄로 갖고 있으므로 여기서 두 번 말하지 않는다
+            * (3자 공통 지적: "무료/유료 경계가 문단·카드·접힌 표로 흩어져 있어 한 화면에서 안 읽힌다").
+            */}
+-          <p className="mt-1 text-[12.5px] leading-relaxed text-ink-soft" data-testid="pro-positioning">
++          <p className="mt-0.5 text-[12.5px] leading-relaxed text-ink-soft" data-testid="pro-positioning">
+             {/*
+              * v23.69 ③ — '무료 대비 팀 패스만의 실질적 차이'를 한 줄로 분명히(GPT·Gemini: "혜택이 CSV·PDF에 집중").
+              * 무료 한도(AI 2회·영수증 3장)와의 차이를 문장 안에 직접 대비하고, 리포트·오프라인 팩을 함께 말한다.
+@@ -126,7 +134,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose:
+        * 항목별 비교표는 필요할 때 펼치는 토글로 내린다(접힌 채로도 5개 항목·3,900원 기준 줄은 요약에 보인다).
+        * 무료 한도 기준은 **이 한 곳에서만** 말한다(v23.31 계약) — 표에는 횟수만 적는다.
+        */}
+-      <div className="mt-1 rounded-xl bg-[#F7F8FA] px-3 py-1" data-testid="pro-free-note">
++      <div className="mt-1 rounded-xl bg-[#F7F8FA] px-3 py-0.5" data-testid="pro-free-note">
+         {/* v23.46 ① — '베타에서는 지금 쓰는 기기에서 세요'라는 기준 문장은 그대로 남긴다(v23.31 계약). */}
+         <p className="text-[12px] leading-relaxed text-ink-soft" data-testid="pro-free-basis">
+           {tr(
+@@ -174,7 +182,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose:
+           </button>
+         </section>
+       ) : (
+-        <div className="mt-2 space-y-2">
++        <div className="mt-1.5 space-y-1.5">
+           {OPTIONS.map((opt) => {
+             const active = selected === opt.id;
+             return (
+@@ -182,7 +190,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose:
+                 key={opt.id}
+                 type="button"
+                 onClick={() => setSelected(opt.id)}
+-                className={`w-full rounded-2xl border px-3.5 py-3 text-left transition-all ${
++                className={`w-full rounded-2xl border px-3.5 py-2 text-left transition-all ${
+                   active ? 'border-brand bg-brand-50/70 ring-2 ring-brand/15' : 'border-[#E5E8EB] bg-white'
+                 }`}
+                 data-testid={`pro-option-${opt.id}`}
+@@ -202,10 +210,17 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose:
+                     <div className="text-[15px] font-extrabold text-ink">{tr(opt.price.ko, opt.price.en)}</div>
+                   </div>
+                 </div>
+-                <p className="mt-0.5 pl-7 text-[12px] font-medium text-ink-soft">
++                <p className="mt-0 pl-7 text-[12px] font-medium text-ink-soft">
+                   {tr(opt.period.ko, opt.period.en)}
+                 </p>
+-                {opt.hint && <p className="mt-1 pl-7 text-[12px] font-medium text-brand-700">{tr(opt.hint.ko, opt.hint.en)}</p>}
++                {opt.hint && (
++                  <div className="mt-0.5 pl-7 text-[12px] leading-[15px]">
++                    <p className="font-bold text-brand-700" data-testid="pro-option-hint">{tr(opt.hint.ko, opt.hint.en)}</p>
++                    {opt.hintSub && (
++                      <p className="font-medium text-ink-soft" data-testid="pro-option-hint-sub">{tr(opt.hintSub.ko, opt.hintSub.en)}</p>
++                    )}
++                  </div>
++                )}
+                 {/* v23.37: 바로 위 비교표가 같은 네 가지를 이미 적고 있었다 — 카드에서 되풀이하지 않는다
+                     (외부 평가: '혜택 4줄·비교표·아코디언·CTA 로 정보가 많다', CTA 가 카드 끝을 잘라 보임). */}
+               </button>
+@@ -273,7 +288,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose:
+             * 출시 후 가격을 한 문장에 섞어 GPT 평가에서 혼동 지적을 받았다. 두 상태를 지금/출시 후 라벨로
+             * 분리해 두 줄로 읽히게 한다(금액은 여전히 이 화면 1곳 · v23.43 ④ 계약 유지).
+             */}
+-          <div className="border-b border-[#FDE8C8] bg-[#FFFBF2] px-2.5 py-1 text-center text-[12px]" data-testid="pro-free-baseline">
++          <div className="border-b border-[#FDE8C8] bg-[#FFFBF2] px-2.5 py-0.5 text-center text-[12px]" data-testid="pro-free-baseline">
+             <p className="flex flex-wrap items-center justify-center gap-x-1 text-[12px] font-extrabold leading-4 text-[#12724B]" data-testid="pro-status-now">
+               <span className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[#12724B]" aria-hidden="true" />
+               {tr('지금은 베타 무료 체험 중', 'Beta free trial now')}
+diff --git a/src/components/place/PlaceDetailSheet.tsx b/src/components/place/PlaceDetailSheet.tsx
+index 03af19e..c52b6d1 100644
+--- a/src/components/place/PlaceDetailSheet.tsx
++++ b/src/components/place/PlaceDetailSheet.tsx
+@@ -28,10 +28,25 @@ export interface PlaceDetailValue {
+   lat?: number | null;
+   lng?: number | null;
+   region?: string;
+-  /** 검색 출처 — '카카오'·'Photon'·'OSM'·'추천' 같은 짧은 표시 */
++  /** 검색 출처 — '카카오'·'Photon'·'OSM'·'추천' 같은 짧은 표시(코드값도 받는다) */
+   source?: string;
+ }
+ 
++/**
++ * v23.92 ④ — 장소 상세에도 출처를 읽기 쉬운 이름으로 보여 준다(짧은 코드·약어를 그대로 노출하지 않는다).
++ * 호출자가 'kakao'·'osm' 같은 코드를 넘기거나 이미 번역된 라벨('카카오'·'오픈지도')을 넘길 수 있어 둘 다 받는다.
++ */
++function placeSourceInfo(tr: (ko: string, en: string) => string, source: string): { pill: string; full: string } {
++  const s = source.trim();
++  if (s === '카카오' || s === 'kakao' || s === 'Kakao') return { pill: tr('카카오맵', 'Kakao Map'), full: tr('국내 카카오맵', 'Kakao Map (Korea)') };
++  if (s === 'OSM' || s === 'osm' || s === 'Photon' || s === 'photon' || s === '오픈지도' || s === 'Open map') {
++    return { pill: tr('OpenStreetMap', 'OpenStreetMap'), full: tr('해외 OpenStreetMap', 'OpenStreetMap (overseas)') };
++  }
++  if (s === '추천' || s === 'local' || s === 'Suggested' || s === 'curated') return { pill: tr('추천 장소', 'Suggested'), full: tr('앱 추천 목록', 'App suggestions') };
++  if (s === 'Wikidata' || s === 'wikidata' || s === '명소' || s === 'Landmark') return { pill: tr('Wikidata 명소', 'Wikidata landmark'), full: tr('Wikidata 명소', 'Wikidata landmark') };
++  return { pill: s, full: s };
++}
++
+ export function PlaceDetailSheet({
+   open,
+   onClose,
+@@ -73,6 +88,7 @@ export function PlaceDetailSheet({
+     ? Boolean(thumbs.loadingMap[placePhotoKey({ name: place.name, lat: place.lat ?? undefined, lng: place.lng ?? undefined })])
+     : false;
+   const region = place ? place.region?.trim() || regionFromAddress(place.address ?? '') : '';
++  const sourceInfo = place?.source?.trim() ? placeSourceInfo(tr, place.source ?? '') : null;
+   const coords = hasCoords ? `${place?.lat?.toFixed(5)}, ${place?.lng?.toFixed(5)}` : '';
+   /** 사진이 아니라 '지도 위치' 미니맵이 보이는 중일 때만 썸네일 자체를 지도 열기 버튼으로 쓴다. */
+   const thumbIsMiniMap = hasCoords && !photo;
+@@ -168,9 +184,9 @@ export function PlaceDetailSheet({
+                       <MapPin size={9} /> {region}
+                     </span>
+                   )}
+-                  {place.source && (
+-                    <span className="rounded-full bg-subtle px-2 py-0.5 text-[9.5px] font-bold text-ink-faint">
+-                      {place.source}
++                  {sourceInfo && (
++                    <span className="rounded-full bg-subtle px-2 py-0.5 text-[9.5px] font-bold text-ink-faint" data-testid={`${testIdPrefix}-source-pill`}>
++                      {sourceInfo.pill}
+                     </span>
+                   )}
+                 </div>
+@@ -189,6 +205,14 @@ export function PlaceDetailSheet({
+                   {place.address?.trim() || tr('주소 정보 없음', 'No address')}
+                 </span>
+               </div>
++              {sourceInfo && (
++                <div className="flex items-start gap-2">
++                  <span className="w-9 shrink-0 font-bold text-ink-mute">{tr('출처', 'Source')}</span>
++                  <span className="min-w-0 flex-1 break-words text-ink-soft" data-testid={`${testIdPrefix}-source`}>
++                    {sourceInfo.full}
++                  </span>
++                </div>
++              )}
+               <div className="flex items-start gap-2">
+                 <span className="w-9 shrink-0 font-bold text-ink-mute">{tr('좌표', 'Coords')}</span>
+                 <span className="min-w-0 flex-1 text-ink-soft" data-testid={`${testIdPrefix}-coords`}>
+diff --git a/src/components/plan/PlaceSheet.tsx b/src/components/plan/PlaceSheet.tsx
+index 0b465e4..83600af 100644
+--- a/src/components/plan/PlaceSheet.tsx
++++ b/src/components/plan/PlaceSheet.tsx
+@@ -1062,10 +1062,10 @@ export function PlaceSheet({
+                 </span>
+                 <span className="min-w-0 flex-1">
+                   <span className="block text-[12.5px] font-bold text-ink">{tr('지도 링크 붙여넣기', 'Paste a map link')}</span>
+-                  <span className="block truncate text-[10.5px] text-ink-mute">
++                  <span className="block text-[10.5px] leading-snug text-ink-mute" data-testid="place-link-desc">
+                     {tr(
+-                      '네이버지도·카카오맵·구글맵에서 복사한 링크를 넣으면 장소 정보가 자동으로 채워져요',
+-                      'Paste a link copied from Naver, Kakao or Google Maps and the details fill in.',
++                      '네이버지도·카카오맵·구글맵 링크를 넣으면 장소 정보가 자동으로 채워져요',
++                      'Paste a link from Naver, Kakao or Google Maps and the details fill in.',
+                     )}
+                   </span>
+                 </span>
+diff --git a/src/components/ui/Toast.tsx b/src/components/ui/Toast.tsx
+index 9e366d9..f67edb8 100644
+--- a/src/components/ui/Toast.tsx
++++ b/src/components/ui/Toast.tsx
+@@ -45,24 +45,85 @@ export function useToast() {
+ export function ToastProvider({ children }: { children: ReactNode }) {
+   const [toast, setToast] = useState<ToastItem | null>(null);
+   const timer = useRef<number | null>(null);
++  /* v23.92 ④ — 상단 알약을 길게 누르는 동안은 타이머를 멈춰 사라지지 않게 하고, 손을 떼면 남은 시간에
++     읽을 여유(1.6초)를 더한다. 짧게 누르면 하던 대로 바로 닫힌다. */
++  const remainingMs = useRef(0);
++  const startedMs = useRef(0);
++  const pressAt = useRef(0);
++  const suppressClick = useRef(false);
++  /** v23.92 교차검증 — suppressClick 해제 타이머도 ref 로 들고 다녀 show/dismiss/언마운트에서 함께 정리한다(경합 방지). */
++  const suppressTimer = useRef<number | null>(null);
++  const HOLD_MS = 400;
++  const HOLD_EXTRA_MS = 1600;
++
++  const clearSuppress = useCallback(() => {
++    if (suppressTimer.current) window.clearTimeout(suppressTimer.current);
++    suppressTimer.current = null;
++    suppressClick.current = false;
++  }, []);
+ 
+   const show = useCallback((message: string, tone: ToastTone = 'default', options: ToastOptions = {}) => {
+     if (timer.current) window.clearTimeout(timer.current);
++    clearSuppress();
+     const duration = options.duration ?? (options.action ? 5200 : 2600);
++    remainingMs.current = duration;
++    startedMs.current = Date.now();
++    pressAt.current = 0;
+     setToast({ id: Date.now(), message, tone, action: options.action, duration, placement: options.placement ?? 'bottom' });
+     timer.current = window.setTimeout(() => setToast(null), duration);
+-  }, []);
++  }, [clearSuppress]);
+ 
+-  /** v23.90 교차검증 — 탭·키보드(Enter/Space)로 닫을 때 타이머도 함께 정리한다(남은 타이머가 뒤 토스트를 지우지 않게). */
+-  const dismiss = useCallback(() => {
++  /** v23.90 교차검증 — 탭·키보드(Enter/Space)로 닫을 때 타이머도 함께 정리한다(남은 타이머가 뒤 토스트를 지우지 않게).
++      v23.92 ④ — 길게 누른 뒤 따라오는 **포인터** click 한 번은 닫기로 쓰지 않는다(읽는 동안 실수로 사라지지 않게).
++      v23.92 교차검증 — 키보드로 생기는 click(detail=0)은 막지 않는다(터치 직후 Enter/Space 닫기가 한 번 무시되던 문제). */
++  const dismiss = useCallback((event?: { detail?: number }) => {
++    const fromPointer = typeof event?.detail === 'number' && event.detail > 0;
++    if (fromPointer && suppressClick.current) {
++      clearSuppress();
++      return;
++    }
+     if (timer.current) window.clearTimeout(timer.current);
+     timer.current = null;
++    pressAt.current = 0;
++    clearSuppress();
+     setToast(null);
+-  }, []);
++  }, [clearSuppress]);
++
++  /** v23.92 ④ — 길게 누르기 시작: 남은 시간을 재 두고 타이머를 멈춘다. */
++  const onPressStart = useCallback(() => {
++    if (!timer.current) return;
++    window.clearTimeout(timer.current);
++    timer.current = null;
++    clearSuppress();
++    pressAt.current = Date.now();
++    remainingMs.current = Math.max(0, remainingMs.current - (Date.now() - startedMs.current));
++  }, [clearSuppress]);
++
++  /** v23.92 ④ — 손을 뗐을 때: 길게(≥400ms) 눌렀으면 남은 시간+1.6초 뒤에 닫고, 짧게 눌렀으면 원래 남은 시간으로 다시 잇는다. */
++  const onPressEnd = useCallback(() => {
++    if (!pressAt.current) return;
++    const held = Date.now() - pressAt.current;
++    pressAt.current = 0;
++    const wait = held >= HOLD_MS ? remainingMs.current + HOLD_EXTRA_MS : Math.max(remainingMs.current, 800);
++    if (held >= HOLD_MS) {
++      remainingMs.current = wait;
++      clearSuppress();
++      suppressClick.current = true;
++      /* click 은 pointerup 직후에 따라오므로 그 한 번만 막고, 안 오면 0.7초 뒤 스스로 푼다. */
++      suppressTimer.current = window.setTimeout(() => {
++        suppressTimer.current = null;
++        suppressClick.current = false;
++      }, 700);
++    }
++    startedMs.current = Date.now();
++    if (timer.current) window.clearTimeout(timer.current);
++    timer.current = window.setTimeout(() => setToast(null), wait);
++  }, [clearSuppress]);
+ 
+   useEffect(() => {
+     return () => {
+       if (timer.current) window.clearTimeout(timer.current);
++      if (suppressTimer.current) window.clearTimeout(suppressTimer.current);
+     };
+   }, []);
+ 
+@@ -105,6 +166,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
+             data-placement={toast.placement}
+             /* v23.90 교차검증 — 상단 알약은 탭뿐 아니라 키보드(포커스 + Enter/Space)로도 닫히게 하고, 툴팁은 언어를 따른다. */
+             onClick={toastDismissible ? dismiss : undefined}
++            onPointerDown={toastDismissible ? onPressStart : undefined}
++            onPointerUp={toastDismissible ? onPressEnd : undefined}
++            onPointerCancel={toastDismissible ? onPressEnd : undefined}
++            onPointerLeave={toastDismissible ? onPressEnd : undefined}
+             onKeyDown={
+               toastDismissible
+                 ? (event) => {
+diff --git a/src/lib/version.ts b/src/lib/version.ts
+index 20584e0..f42bbed 100644
+--- a/src/lib/version.ts
++++ b/src/lib/version.ts
+@@ -7,7 +7,7 @@
+  *
+  * `scripts/v239-unit-entry.ts` 가 `package.json`·`public/sw.js` 와 이 값을 대조한다.
+  */
+-export const APP_VERSION = '0.8.91';
+-export const BUILD_TAG = 'v23.91';
++export const APP_VERSION = '0.8.92';
++export const BUILD_TAG = 'v23.92';
+ export const APP_VERSION_LABEL = `${APP_VERSION} (${BUILD_TAG})`;
+ export const SW_CACHE_VERSION = `moaplan-${BUILD_TAG}`;

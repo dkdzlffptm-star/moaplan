@@ -45,24 +45,85 @@ export function useToast() {
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [toast, setToast] = useState<ToastItem | null>(null);
   const timer = useRef<number | null>(null);
+  /* v23.92 ④ — 상단 알약을 길게 누르는 동안은 타이머를 멈춰 사라지지 않게 하고, 손을 떼면 남은 시간에
+     읽을 여유(1.6초)를 더한다. 짧게 누르면 하던 대로 바로 닫힌다. */
+  const remainingMs = useRef(0);
+  const startedMs = useRef(0);
+  const pressAt = useRef(0);
+  const suppressClick = useRef(false);
+  /** v23.92 교차검증 — suppressClick 해제 타이머도 ref 로 들고 다녀 show/dismiss/언마운트에서 함께 정리한다(경합 방지). */
+  const suppressTimer = useRef<number | null>(null);
+  const HOLD_MS = 400;
+  const HOLD_EXTRA_MS = 1600;
+
+  const clearSuppress = useCallback(() => {
+    if (suppressTimer.current) window.clearTimeout(suppressTimer.current);
+    suppressTimer.current = null;
+    suppressClick.current = false;
+  }, []);
 
   const show = useCallback((message: string, tone: ToastTone = 'default', options: ToastOptions = {}) => {
     if (timer.current) window.clearTimeout(timer.current);
+    clearSuppress();
     const duration = options.duration ?? (options.action ? 5200 : 2600);
+    remainingMs.current = duration;
+    startedMs.current = Date.now();
+    pressAt.current = 0;
     setToast({ id: Date.now(), message, tone, action: options.action, duration, placement: options.placement ?? 'bottom' });
     timer.current = window.setTimeout(() => setToast(null), duration);
-  }, []);
+  }, [clearSuppress]);
 
-  /** v23.90 교차검증 — 탭·키보드(Enter/Space)로 닫을 때 타이머도 함께 정리한다(남은 타이머가 뒤 토스트를 지우지 않게). */
-  const dismiss = useCallback(() => {
+  /** v23.90 교차검증 — 탭·키보드(Enter/Space)로 닫을 때 타이머도 함께 정리한다(남은 타이머가 뒤 토스트를 지우지 않게).
+      v23.92 ④ — 길게 누른 뒤 따라오는 **포인터** click 한 번은 닫기로 쓰지 않는다(읽는 동안 실수로 사라지지 않게).
+      v23.92 교차검증 — 키보드로 생기는 click(detail=0)은 막지 않는다(터치 직후 Enter/Space 닫기가 한 번 무시되던 문제). */
+  const dismiss = useCallback((event?: { detail?: number }) => {
+    const fromPointer = typeof event?.detail === 'number' && event.detail > 0;
+    if (fromPointer && suppressClick.current) {
+      clearSuppress();
+      return;
+    }
     if (timer.current) window.clearTimeout(timer.current);
     timer.current = null;
+    pressAt.current = 0;
+    clearSuppress();
     setToast(null);
-  }, []);
+  }, [clearSuppress]);
+
+  /** v23.92 ④ — 길게 누르기 시작: 남은 시간을 재 두고 타이머를 멈춘다. */
+  const onPressStart = useCallback(() => {
+    if (!timer.current) return;
+    window.clearTimeout(timer.current);
+    timer.current = null;
+    clearSuppress();
+    pressAt.current = Date.now();
+    remainingMs.current = Math.max(0, remainingMs.current - (Date.now() - startedMs.current));
+  }, [clearSuppress]);
+
+  /** v23.92 ④ — 손을 뗐을 때: 길게(≥400ms) 눌렀으면 남은 시간+1.6초 뒤에 닫고, 짧게 눌렀으면 원래 남은 시간으로 다시 잇는다. */
+  const onPressEnd = useCallback(() => {
+    if (!pressAt.current) return;
+    const held = Date.now() - pressAt.current;
+    pressAt.current = 0;
+    const wait = held >= HOLD_MS ? remainingMs.current + HOLD_EXTRA_MS : Math.max(remainingMs.current, 800);
+    if (held >= HOLD_MS) {
+      remainingMs.current = wait;
+      clearSuppress();
+      suppressClick.current = true;
+      /* click 은 pointerup 직후에 따라오므로 그 한 번만 막고, 안 오면 0.7초 뒤 스스로 푼다. */
+      suppressTimer.current = window.setTimeout(() => {
+        suppressTimer.current = null;
+        suppressClick.current = false;
+      }, 700);
+    }
+    startedMs.current = Date.now();
+    if (timer.current) window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setToast(null), wait);
+  }, [clearSuppress]);
 
   useEffect(() => {
     return () => {
       if (timer.current) window.clearTimeout(timer.current);
+      if (suppressTimer.current) window.clearTimeout(suppressTimer.current);
     };
   }, []);
 
@@ -105,6 +166,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             data-placement={toast.placement}
             /* v23.90 교차검증 — 상단 알약은 탭뿐 아니라 키보드(포커스 + Enter/Space)로도 닫히게 하고, 툴팁은 언어를 따른다. */
             onClick={toastDismissible ? dismiss : undefined}
+            onPointerDown={toastDismissible ? onPressStart : undefined}
+            onPointerUp={toastDismissible ? onPressEnd : undefined}
+            onPointerCancel={toastDismissible ? onPressEnd : undefined}
+            onPointerLeave={toastDismissible ? onPressEnd : undefined}
             onKeyDown={
               toastDismissible
                 ? (event) => {

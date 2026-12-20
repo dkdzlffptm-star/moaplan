@@ -302,7 +302,7 @@ try {
   );
   record(
     '④ 옵션 카드 힌트가 고정 CTA에 가리지 않는다(첫 화면)',
-    /지금은 이 기기 1대 · 출시 후 일행 10명까지/.test(paywall.hint) && (paywall.cta?.top ?? 0) > (paywall.glance?.top ?? 0),
+    /베타 기간: 이 기기 1대 무료 체험/.test(paywall.hint) && /출시 후: 1명 결제·최대 10명/.test(paywall.hint) && (paywall.cta?.top ?? 0) > (paywall.glance?.top ?? 0),
     `hint=${paywall.hint.slice(0, 40)} ctaTop=${paywall.cta?.top} glanceTop=${paywall.glance?.top}`,
   );
   await shot(p, '06-paywall-glance');

@@ -39,8 +39,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.91', BUILD_TAG); /* v23.90 회차 — 버전 리터럴 갱신 */
-  ok(pkg.version === '0.8.91', pkg.version);
+  ok(BUILD_TAG === 'v23.92', BUILD_TAG); /* v23.90 회차 — 버전 리터럴 갱신 */
+  ok(pkg.version === '0.8.92', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -78,7 +78,7 @@ check("② 마이↔홈↔시트 문구 일원화 — '1/2 백업 저장 → 2/2
 check('③ 게스트 시트 단계 토큰 압축 — 1/2·2/2 는 진행 막대·칩 + 버튼 배지만 · 다음 할 일·경로·상태·접기·자세히 토큰 0', () => {
   const g = code('src/components/GuestSaveSheet.tsx');
   /* 칩(2단계)은 그대로 — 상단 진행 막대·칩이 단계 번호의 기준이다. */
-  for (const word of ['1/2 백업 저장 완료', '1/2 백업 저장 확인 전', '1/2 백업 저장 전', '2/2 로그인 → 복원']) {
+  for (const word of ['1/2 백업 저장 완료', '1/2 백업 저장 확인 전', '1/2 백업 저장', '2/2 로그인 → 복원']) {
     ok(g.includes(word), `게스트 시트 단계 칩 문구 '${word}' 가 없다`);
   }
   ok(/data-step="1"/.test(g) && /data-step="2"/.test(g) && !/data-step="3"/.test(g), '단계 칩 data-step 이 1·2 만이 아니다');

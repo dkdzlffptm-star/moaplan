@@ -1,6 +1,6 @@
 /**
  * v23.90 단위 검증 — 외부 평가 v23.89 의 무료 범위 후보 4건을 실제 코드로 확인한다.
- *   ① 버전·서비스워커 일치(package.json · version.ts · sw.js = 0.8.91 / v23.91)
+ *   ① 버전·서비스워커 일치(package.json · version.ts · sw.js = 0.8.92 / v23.92)
  *   ② 랜드마크 1탭 완료 토스트 — 지도(하단) 대신 헤더 아래(104px) 컴팩트 알약 · 눌러서 닫기
  *   ③ 마이 배너 슬림화 — 4줄(128자) → 3줄(≤90자) · 복원 경로 상세는 '저장·백업 안내 다시 보기' 시트로 위임 · 카카오 한 줄 유지
  *   ④ 랜드마크 후속 안내 중 '이 기기에만 저장' 미니 칩 유지(guest-device-chip) · 위치 공유 말풍선은 계속 비켜남
@@ -39,8 +39,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.91', BUILD_TAG);
-  ok(pkg.version === '0.8.91', pkg.version);
+  ok(BUILD_TAG === 'v23.92', BUILD_TAG);
+  ok(pkg.version === '0.8.92', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -56,7 +56,7 @@ check('② 랜드마크 추가 토스트 — 지도 대신 헤더 아래(104px) 
   ok(/onKeyDown=\{[\s\S]{0,260}?event\.key === 'Enter' \|\| event\.key === ' '/.test(toast), '상단 토스트를 키보드(Enter/Space)로 닫을 수 없다');
   ok(/tabIndex=\{toastDismissible \? 0 : undefined\}/.test(toast), '상단 토스트가 키보드 포커스를 받지 않는다');
   ok(/const toastDismissible = Boolean\(toast && toast\.placement === 'top' && !toast\.action\)/.test(toast), '닫힘 가능 조건이 없다');
-  ok(/const dismiss = useCallback\(\(\) => \{[\s\S]{0,200}?window\.clearTimeout\(timer\.current\)[\s\S]{0,120}?setToast\(null\)/.test(toast), '닫을 때 타이머를 함께 정리하지 않는다');
+  ok(/const dismiss = useCallback\([\s\S]{0,800}?window\.clearTimeout\(timer\.current\)[\s\S]{0,300}?setToast\(null\)/.test(toast), '닫을 때 타이머를 함께 정리하지 않는다'); /* v23.92 교차검증 — dismiss(event) 포인터 클릭 가드 + clearSuppress */
   ok(/title=\{toastDismissible \? tr\('눌러서 닫기', 'Tap to close'\) : undefined\}/.test(toast), '상단 토스트 툴팁이 언어를 따르지 않는다');
   ok(/cursor-pointer/.test(toast), '상단 토스트에 cursor-pointer 가 없다');
   ok(/data-testid="toast"/.test(toast), '토스트 testid 가 없다');

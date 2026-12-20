@@ -59,17 +59,18 @@ check('② 토스트가 홈 FAB(아래 70~120px) 위로 올라간다 — 화면�
 check('③ 페이월 — 같은 베타 문장이 카드·버튼에 겹치지 않는다', () => {
   const pro = read('src/components/ProModal.tsx');
   ok(!pro.includes('베타는 지금 쓰는 기기 1대에 켜져요'), "옵션 카드 힌트에 '베타는 …' 문장이 남아 있다");
-  /* v23.43 ②: 힌트가 두 줄이라 고정 CTA 에 반쯤 가리던 것을 한 줄로 줄였다 — 기기 기준은 그대로 남는다. */
-  const hintKo = pro.match(/ko: '(지금은 이 기기 1대[^']*)'/);
+  /* v23.92 ② 계약 갱신 — 힌트를 '베타 기간 / 출시 후' 두 줄로 갈라 지금 범위와 출시 후 조건을 또렷하게 적는다. */
+  const hintKo = pro.match(/ko: '(베타 기간:[^']*)'/);
   ok(Boolean(hintKo), '옵션 카드 힌트 문장을 찾지 못했다');
-  ok(!/베타|자동 갱신/.test(hintKo![1]), `옵션 카드 힌트가 CTA 고지와 같은 말을 되풀이한다: ${hintKo![1]}`);
+  ok(/이 기기 1대 무료 체험/.test(hintKo![1]), `옵션 카드 힌트가 기기 기준을 잃었다: ${hintKo![1]}`);
+  ok(!/자동 갱신|결제 없음/.test(hintKo![1]), `옵션 카드 힌트가 CTA 고지와 같은 말을 되풀이한다: ${hintKo![1]}`);
   ok(!pro.includes('(베타 · 결제 없음)'), 'CTA 버튼 라벨이 베타·결제 없음을 되풀이한다(바로 위 고지와 중복)');
   /* 한 곳씩은 남아 있어야 한다 */
   ok(pro.includes('data-testid="pro-free-basis"'), '무료 한도 기준 줄이 사라졌다');
   ok(pro.includes('data-testid="pro-beta-note"'), 'CTA 위 베타 고지가 사라졌다');
-  const hint = pro.match(/ko: '지금은 이 기기 1대[^']*'/);
-  ok(Boolean(hint), '옵션 카드 힌트가 기기 기준을 잃었다(패스가 계정 전체로 오해될 수 있다)');
-  return '카드 힌트=기기·10명 / CTA 고지=결제·갱신 / 버튼=동작만';
+  const hintSub = pro.match(/ko: '(출시 후:[^']*)'/);
+  ok(Boolean(hintSub) && /1명 결제/.test(hintSub![1]) && /최대 10명/.test(hintSub![1]), '옵션 카드 출시 후 힌트가 1명 결제·최대 10명 기준을 잃었다');
+  return '카드 힌트=베타 기간(이 기기 1대) / 출시 후(1명 결제·최대 10명) / CTA 고지=결제·갱신 / 버튼=동작만';
 });
 
 // ④ 데모 배너

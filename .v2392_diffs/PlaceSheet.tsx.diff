@@ -1,0 +1,18 @@
+diff --git a/src/components/plan/PlaceSheet.tsx b/src/components/plan/PlaceSheet.tsx
+index 0b465e4..83600af 100644
+--- a/src/components/plan/PlaceSheet.tsx
++++ b/src/components/plan/PlaceSheet.tsx
+@@ -1062,10 +1062,10 @@ export function PlaceSheet({
+                 </span>
+                 <span className="min-w-0 flex-1">
+                   <span className="block text-[12.5px] font-bold text-ink">{tr('지도 링크 붙여넣기', 'Paste a map link')}</span>
+-                  <span className="block truncate text-[10.5px] text-ink-mute">
++                  <span className="block text-[10.5px] leading-snug text-ink-mute" data-testid="place-link-desc">
+                     {tr(
+-                      '네이버지도·카카오맵·구글맵에서 복사한 링크를 넣으면 장소 정보가 자동으로 채워져요',
+-                      'Paste a link copied from Naver, Kakao or Google Maps and the details fill in.',
++                      '네이버지도·카카오맵·구글맵 링크를 넣으면 장소 정보가 자동으로 채워져요',
++                      'Paste a link from Naver, Kakao or Google Maps and the details fill in.',
+                     )}
+                   </span>
+                 </span>

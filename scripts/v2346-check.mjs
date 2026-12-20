@@ -96,6 +96,7 @@ try {
       return Math.round(el.getBoundingClientRect().height / lh);
     };
     const hint = q('[data-testid="pro-option-team"] p.text-brand-700');
+    const hintSub = q('[data-testid="pro-option-hint-sub"]');
     const ctaBar = q('[data-testid="pro-trial-start"]')?.closest('div.sticky');
     /* v23.84 ④ — 접힌 비교표는 2열 경계 격자로 통합. */
     const rows = [...dlg.querySelectorAll('[data-testid="pro-pass-unlocks"] li')];
@@ -105,7 +106,8 @@ try {
       basisLines: lines(q('[data-testid="pro-free-basis"]')),
       basisParas: [...(q('[data-testid="pro-free-note"]')?.querySelectorAll('p') ?? [])].length,
       hintText: (hint?.innerText ?? '').replace(/\s+/g, ' ').trim(),
-      hint: box(hint),
+      hintSubText: (hintSub?.innerText ?? '').replace(/\s+/g, ' ').trim(),
+      hint: box(hintSub ?? hint),
       ctaBar: box(ctaBar),
       rows: rows.length,
       baseline: (q('[data-testid="pro-free-baseline"]')?.textContent ?? '').replace(/\s+/g, ' ').trim(),
@@ -114,7 +116,7 @@ try {
   });
   const overlap = pay?.hint && pay?.ctaBar ? Math.max(0, pay.hint.bottom - pay.ctaBar.top) : null;
   record('① 옵션 카드 힌트가 고정 CTA에 가리지 않는다', overlap === 0, `힌트 아래 ${pay?.hint?.bottom} · CTA 위 ${pay?.ctaBar?.top} · 겹침 ${overlap}px`);
-  record('① 힌트 문구는 그대로(기기 1대 · 10명)', /지금은 이 기기 1대 · 출시 후 일행 10명까지/.test(pay?.hintText ?? ''), pay?.hintText ?? '없음');
+  record('① 힌트 문구는 베타 기간(이 기기 1대) / 출시 후(1명 결제·최대 10명)', /베타 기간: 이 기기 1대 무료 체험/.test(pay?.hintText ?? '') && /출시 후: 1명 결제·최대 10명/.test(pay?.hintSubText ?? ''), `${pay?.hintText ?? '없음'} / ${pay?.hintSubText ?? '없음'}`);
   /* v23.58 ① 계약 갱신 — '계속 무료' 목록을 경계 카드로 옮겨 소개 문단이 2줄로 줄었다(3줄 이하 유지). */
   record('① 소개 문단 2~3줄', (pay?.positioningLines ?? 0) >= 2 && (pay?.positioningLines ?? 0) <= 3, `${pay?.positioningLines}줄`);
   record('① 소개 문단 두 축 유지', /링크 하나로/.test(pay?.positioningText ?? '') && /일행과 함께/.test(pay?.positioningText ?? ''), pay?.positioningText?.slice(0, 60) ?? '없음');

@@ -341,7 +341,7 @@ try {
   const sheet = await readSheet();
   record(
     "④ 390px — 게스트 시트(백업 전): 단계 칩 1 활성(노랑 bg #FFF3D6) · next-step '1단계 — 백업 파일을 먼저 저장해 두세요' 13px data-step=1 · 1 백업 버튼 브랜드 채움 · h ≤ 743 · 스크롤 0",
-    Boolean(sheet.dlg) && /1\/2 백업 저장 전/.test(sheet.stepsText) && (sheet.stepsH ?? 99) <= 26 &&
+    Boolean(sheet.dlg) && /1\/2 백업 저장/.test(sheet.stepsText) && (sheet.stepsH ?? 99) <= 26 &&
       sheet.stepKids.length === 2 && sheet.stepKids[0].active === 'true' && sheet.stepKids[0].bg === 'rgb(255, 243, 214)' && sheet.stepKids[1].active === 'false' && sheet.stepKids[1].bg === 'rgba(0, 0, 0, 0)' &&
       Boolean(sheet.next) && sheet.next?.step === '1' && sheet.next?.fs === 13 && /1단계 — 백업 파일을 먼저 저장해 두세요/.test(sheet.next?.text ?? '') &&
       Boolean(sheet.backup) && sheet.backup?.bg === 'rgb(49, 134, 255)' && (sheet.backup?.h ?? 0) >= 46 && (sheet.next?.bottom ?? 9999) <= (sheet.backup?.top ?? 0) + 1 &&

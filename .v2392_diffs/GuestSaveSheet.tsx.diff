@@ -1,0 +1,38 @@
+diff --git a/src/components/GuestSaveSheet.tsx b/src/components/GuestSaveSheet.tsx
+index ea0b660..0a7c218 100644
+--- a/src/components/GuestSaveSheet.tsx
++++ b/src/components/GuestSaveSheet.tsx
+@@ -311,7 +311,7 @@ export function GuestSaveSheet({
+                   ? backupConfirmed
+                     ? tr('1/2 백업 저장 완료', '1/2 Backup saved')
+                     : tr('1/2 백업 저장 확인 전', '1/2 Backup unconfirmed')
+-                  : tr('1/2 백업 저장 전', '1/2 Save backup')}
++                  : tr('1/2 백업 저장', '1/2 Save backup')}
+               </span>
+               <span aria-hidden="true" className="text-ink-faint">→</span>
+               <span
+@@ -345,14 +345,16 @@ export function GuestSaveSheet({
+               {tr("로그인 → 마이 › '백업 파일에서 복원'", "Sign in → My › 'Restore from backup file'")}
+             </span>
+           </p>
+-          <p className="mt-0.5 text-[12px] font-semibold leading-snug text-[#0B6B4F]" data-testid="guest-sheet-last-backup">
+-            {lastBackupAt
+-              ? tr(
+-                  `마지막 백업 ${formatBackupDay(lastBackupAt)} (${backupAgeLabel(lastBackupAt)})`,
+-                  `Last backup ${formatBackupDay(lastBackupAt)} (${backupAgeLabel(lastBackupAt)})`,
+-                )
+-              : tr('아직 백업 파일을 받은 적이 없어요', 'No backup file saved yet')}
+-          </p>
++          {/* v23.92 ① — 백업 전에는 '아직 백업 파일을 받은 적이 없어요'를 띄우지 않는다. 1/2 칩과 다음 단계 띠가
++              이미 '저장 전'을 말하므로 같은 말이 세 번 겹쳤다(Gemini Pro). 마지막 백업 시각이 있을 때만 사실을 보여 준다. */}
++          {typeof lastBackupAt === 'string' && lastBackupAt && (
++            <p className="mt-0.5 text-[12px] font-semibold leading-snug text-[#0B6B4F]" data-testid="guest-sheet-last-backup">
++              {tr(
++                `마지막 백업 ${formatBackupDay(lastBackupAt)} (${backupAgeLabel(lastBackupAt)})`,
++                `Last backup ${formatBackupDay(lastBackupAt)} (${backupAgeLabel(lastBackupAt)})`,
++              )}
++            </p>
++          )}
+           {/*
+             * v23.64 ⑤ — 같은 안내를 세 번 반복하면 '진전'이 없다. 받은 **횟수**를 사실로 적고,
+             * 세 번째부터는 파일을 더 받는 대신 **계정으로 옮겨 두기**를 한 번 권인다

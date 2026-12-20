@@ -1,0 +1,95 @@
+diff --git a/src/components/ProModal.tsx b/src/components/ProModal.tsx
+index 86a65b9..36a162c 100644
+--- a/src/components/ProModal.tsx
++++ b/src/components/ProModal.tsx
+@@ -14,6 +14,8 @@ interface PlanOption {
+   price: { ko: string; en: string };
+   period: { ko: string; en: string };
+   hint?: { ko: string; en: string };
++  /** v23.92 ② — 힌트 둘째 줄: 출시 후 조건을 한 줄 더 또렷하게(한눈에 지금/출시 후 구분). */
++  hintSub?: { ko: string; en: string };
+   features: { ko: string; en: string }[];
+   highlight?: boolean;
+ }
+@@ -32,8 +34,14 @@ const OPTIONS: PlanOption[] = [
+       // v23.40: '베타'·'자동 갱신 없음'은 아래 무료 한도 줄(pro-free-basis)과 CTA 가 이미 말한다.
+       // v23.43 ②: 두 줄짜리 힌트가 첫 화면에서 고정 CTA 에 반쯤 가려졌다 — 한 줄로 줄이고 상세는
+       //           '자세한 이용 안내' 아코디언이 그대로 갖고 있다.
+-      ko: '지금은 이 기기 1대 · 출시 후 일행 10명까지',
+-      en: 'One device now · up to 10 people after launch',
++      // v23.92 ② — Gemini Pro: '지금은 이 기기 1대 · 출시 후 일행 10명까지' 한 줄이 두 시점을 섞어 읽기 어렵다.
++      //           지금(베타)과 출시 후를 라벨로 가른 두 줄로 또렷하게 적는다(높이는 한 줄만큼만 늘림).
++      ko: '베타 기간: 이 기기 1대 무료 체험',
++      en: 'Beta: free trial on this device',
++    },
++    hintSub: {
++      ko: '출시 후: 1명 결제·최대 10명',
++      en: 'After launch: 1 payer · up to 10 people',
+     },
+     features: [],
+     highlight: true,
+@@ -97,7 +105,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose:
+            * 아래 경계 카드(pro-free-forever)가 한 줄로 갖고 있으므로 여기서 두 번 말하지 않는다
+            * (3자 공통 지적: "무료/유료 경계가 문단·카드·접힌 표로 흩어져 있어 한 화면에서 안 읽힌다").
+            */}
+-          <p className="mt-1 text-[12.5px] leading-relaxed text-ink-soft" data-testid="pro-positioning">
++          <p className="mt-0.5 text-[12.5px] leading-relaxed text-ink-soft" data-testid="pro-positioning">
+             {/*
+              * v23.69 ③ — '무료 대비 팀 패스만의 실질적 차이'를 한 줄로 분명히(GPT·Gemini: "혜택이 CSV·PDF에 집중").
+              * 무료 한도(AI 2회·영수증 3장)와의 차이를 문장 안에 직접 대비하고, 리포트·오프라인 팩을 함께 말한다.
+@@ -126,7 +134,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose:
+        * 항목별 비교표는 필요할 때 펼치는 토글로 내린다(접힌 채로도 5개 항목·3,900원 기준 줄은 요약에 보인다).
+        * 무료 한도 기준은 **이 한 곳에서만** 말한다(v23.31 계약) — 표에는 횟수만 적는다.
+        */}
+-      <div className="mt-1 rounded-xl bg-[#F7F8FA] px-3 py-1" data-testid="pro-free-note">
++      <div className="mt-1 rounded-xl bg-[#F7F8FA] px-3 py-0.5" data-testid="pro-free-note">
+         {/* v23.46 ① — '베타에서는 지금 쓰는 기기에서 세요'라는 기준 문장은 그대로 남긴다(v23.31 계약). */}
+         <p className="text-[12px] leading-relaxed text-ink-soft" data-testid="pro-free-basis">
+           {tr(
+@@ -174,7 +182,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose:
+           </button>
+         </section>
+       ) : (
+-        <div className="mt-2 space-y-2">
++        <div className="mt-1.5 space-y-1.5">
+           {OPTIONS.map((opt) => {
+             const active = selected === opt.id;
+             return (
+@@ -182,7 +190,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose:
+                 key={opt.id}
+                 type="button"
+                 onClick={() => setSelected(opt.id)}
+-                className={`w-full rounded-2xl border px-3.5 py-3 text-left transition-all ${
++                className={`w-full rounded-2xl border px-3.5 py-2 text-left transition-all ${
+                   active ? 'border-brand bg-brand-50/70 ring-2 ring-brand/15' : 'border-[#E5E8EB] bg-white'
+                 }`}
+                 data-testid={`pro-option-${opt.id}`}
+@@ -202,10 +210,17 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose:
+                     <div className="text-[15px] font-extrabold text-ink">{tr(opt.price.ko, opt.price.en)}</div>
+                   </div>
+                 </div>
+-                <p className="mt-0.5 pl-7 text-[12px] font-medium text-ink-soft">
++                <p className="mt-0 pl-7 text-[12px] font-medium text-ink-soft">
+                   {tr(opt.period.ko, opt.period.en)}
+                 </p>
+-                {opt.hint && <p className="mt-1 pl-7 text-[12px] font-medium text-brand-700">{tr(opt.hint.ko, opt.hint.en)}</p>}
++                {opt.hint && (
++                  <div className="mt-0.5 pl-7 text-[12px] leading-[15px]">
++                    <p className="font-bold text-brand-700" data-testid="pro-option-hint">{tr(opt.hint.ko, opt.hint.en)}</p>
++                    {opt.hintSub && (
++                      <p className="font-medium text-ink-soft" data-testid="pro-option-hint-sub">{tr(opt.hintSub.ko, opt.hintSub.en)}</p>
++                    )}
++                  </div>
++                )}
+                 {/* v23.37: 바로 위 비교표가 같은 네 가지를 이미 적고 있었다 — 카드에서 되풀이하지 않는다
+                     (외부 평가: '혜택 4줄·비교표·아코디언·CTA 로 정보가 많다', CTA 가 카드 끝을 잘라 보임). */}
+               </button>
+@@ -273,7 +288,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose:
+             * 출시 후 가격을 한 문장에 섞어 GPT 평가에서 혼동 지적을 받았다. 두 상태를 지금/출시 후 라벨로
+             * 분리해 두 줄로 읽히게 한다(금액은 여전히 이 화면 1곳 · v23.43 ④ 계약 유지).
+             */}
+-          <div className="border-b border-[#FDE8C8] bg-[#FFFBF2] px-2.5 py-1 text-center text-[12px]" data-testid="pro-free-baseline">
++          <div className="border-b border-[#FDE8C8] bg-[#FFFBF2] px-2.5 py-0.5 text-center text-[12px]" data-testid="pro-free-baseline">
+             <p className="flex flex-wrap items-center justify-center gap-x-1 text-[12px] font-extrabold leading-4 text-[#12724B]" data-testid="pro-status-now">
+               <span className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[#12724B]" aria-hidden="true" />
+               {tr('지금은 베타 무료 체험 중', 'Beta free trial now')}

@@ -70,7 +70,8 @@ check('② 페이월 힌트가 CTA에 가리지 않는다(소개 3줄·무료 �
   ok(/무료 한도는 AI 계정당 2회 · 영수증 일정당 3장, 지금 쓰는 기기에서 세요/.test(note), '기기 기준 문장이 사라졌다(v23.82 ④ 베타 반복 제거)');
   ok(/계정당 2회/.test(note) && /일정당 3장/.test(note), '무료 한도 숫자가 사라졌다');
   /* 옵션 카드 힌트는 한 줄 그대로 */
-  ok(/ko: '지금은 이 기기 1대 · 출시 후 일행 10명까지'/.test(pro), '옵션 카드 힌트 문구가 바뀌었다');
+  /* v23.92 ② 계약 갱신 — 옵션 카드 힌트는 베타 기간 / 출시 후 두 줄. */
+  ok(/ko: '베타 기간: 이 기기 1대 무료 체험'/.test(pro) && /ko: '출시 후: 1명 결제·최대 10명'/.test(pro), '옵션 카드 힌트 문구가 바뀌었다');
   /* v23.84 ④ — 접힌 비교표는 2열 경계 격자로 통합(5칸 · 포토북 포함) */
   const gridStart = pro.indexOf('data-testid="pro-pass-unlocks"');
   const grid = pro.slice(gridStart, pro.indexOf('data-testid="pro-sample-previews"'));

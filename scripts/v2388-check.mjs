@@ -5,7 +5,7 @@
  *   ② 지도 안내 — 접힌 기본 상태: 토글 '지도 안내' + 출처 배지 '지도 · OSM' 상시 · 4km/h 각주(map-note-detail) ·
  *      외부 지도 길찾기(map-external-directions, 각주와 한 줄) · 대중교통 미계산 한 줄(map-transit-limit) ·
  *      기본 줄/배지 숨김 · note h ≤ 175 · 펼치면 배지 4개 한 줄 + 기본 줄 · note h ≤ 212 · 첫 구간 칩 하단 탭 위 · 넘침 0
- *   ③ 게스트 시트 '1/2 → 2/2' — 진행 막대 2칸 · 단계 칩 '1/2 백업 저장 전 → 2/2 로그인 → 복원' · 다음 할 일 '1/2 …' ·
+ *   ③ 게스트 시트 '1/2 → 2/2' — 진행 막대 2칸 · 단계 칩 '1/2 백업 저장 → 2/2 로그인 → 복원' · 다음 할 일 '1/2 …' ·
  *      백업 버튼 배지 1/2 · 로그인 접기 배지 2/2 · h ≤ 743 · 내부 스크롤 0 · 360 넘침 0
  *   ④ 장소 입력 예시 — 오사카 빈 일정: empty-search-example('도톤보리') · 장소 검색 placeholder '예: 도톤보리, 오사카성' ·
  *      직접 입력 장소명 '예) 도톤보리' · 주소 '예) 1-7-1 Dotonbori, Osaka' · 넘침 0
@@ -305,7 +305,7 @@ try {
     const s = await readSheet();
     const okSheet =
       Boolean(s) && s.barSegs === 2 &&
-      /^1단계 1\/2 백업 저장 전 → 2단계 2\/2 로그인 → 복원$/.test(s.steps?.text ?? '') && s.steps?.fs === 12 && s.steps?.h <= 22 &&
+      /^1단계 1\/2 백업 저장 → 2단계 2\/2 로그인 → 복원$/.test(s.steps?.text ?? '') && s.steps?.fs === 12 && s.steps?.h <= 22 &&
       s.stepKids.length === 2 && s.stepKids[0]?.step === '1' && s.stepKids[0]?.active === 'true' && /^rgb\(255, 243, 214\)$/.test(s.stepKids[0]?.bg ?? '') &&
       s.stepKids[1]?.step === '2' && s.stepKids[1]?.active === 'false' &&
       s.status === null &&

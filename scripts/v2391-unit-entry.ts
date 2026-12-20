@@ -1,6 +1,6 @@
 /**
  * v23.91 단위 검증 — 외부 평가 v23.90 의 무료 범위 후보 4건을 실제 코드로 확인한다.
- *   ① 버전·서비스워커 일치(package.json · version.ts · sw.js = 0.8.91 / v23.91)
+ *   ① 버전·서비스워커 일치(package.json · version.ts · sw.js = 0.8.92 / v23.92)
  *   ② 상단 완료 토스트 겹침 해소 — 알약 13px · 3.8초 · Toast 가 data-top-toast 를 켜고(끄고)
  *      일정 헤더의 자리 확보 상자(plan-toast-spacer 38+2=40px)가 여행 정보 카드를 내려 준다 · 미니 칩 11.5px(20px·누름 44px)
  *   ③ 게스트 시트 안내 정리 — 버튼 아래 '백업 상태' 줄 제거 · 다음 단계 띠가 role=status · 본문 '1단계 / 2단계' · 칩 스크린리더 '1단계 / 2단계' · 백업 토스트 '2단계'
@@ -40,8 +40,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.91', BUILD_TAG);
-  ok(pkg.version === '0.8.91', pkg.version);
+  ok(BUILD_TAG === 'v23.92', BUILD_TAG);
+  ok(pkg.version === '0.8.92', pkg.version);
   return APP_VERSION_LABEL;
 });
 

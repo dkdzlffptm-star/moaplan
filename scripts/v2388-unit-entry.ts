@@ -40,8 +40,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.91', BUILD_TAG);
-  ok(pkg.version === '0.8.91', pkg.version);
+  ok(BUILD_TAG === 'v23.92', BUILD_TAG);
+  ok(pkg.version === '0.8.92', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -104,7 +104,7 @@ check("④ 게스트 시트·복원 안내 '1/2 → 2/2' 2단계 — 진행 막�
   const barAt = g.indexOf('data-testid="guest-sheet-steps-bar"');
   const bar = g.slice(barAt, g.indexOf('</span>', barAt));
   ok((bar.match(/flex-1 rounded-full/g) ?? []).length === 2, '진행 막대가 2칸이 아니다');
-  for (const word of ['1/2 백업 저장 완료', '1/2 백업 저장 확인 전', '1/2 백업 저장 전', '2/2 로그인 → 복원']) {
+  for (const word of ['1/2 백업 저장 완료', '1/2 백업 저장 확인 전', '1/2 백업 저장', '2/2 로그인 → 복원']) {
     ok(g.includes(word), `게스트 시트 2단계 문구 '${word}' 가 없다`);
   }
   ok(!/1 백업 저장 (전|완료|확인 전)/.test(g) && !/2 로그인 전/.test(g) && !/3 복원 남음/.test(g), '옛 3단계 토큰이 남았다');
@@ -122,11 +122,11 @@ check("④ 게스트 시트·복원 안내 '1/2 → 2/2' 2단계 — 진행 막�
 
   const hs = code('src/components/HomeScreen.tsx');
   const nudge = hs.slice(hs.indexOf('data-testid="home-guest-backup-status"') - 200, hs.indexOf('data-testid="home-guest-backup-status"') + 1400);
-  for (const word of ['1/2 백업 저장 완료', '1/2 백업 저장 확인 전', '1/2 백업 저장 전', '2/2 로그인 → 복원']) {
+  for (const word of ['1/2 백업 저장 완료', '1/2 백업 저장 확인 전', '1/2 백업 저장', '2/2 로그인 → 복원']) {
     ok(nudge.includes(word), `홈 백업 상태 줄에 '${word}' 가 없다`);
   }
   const imp = hs.slice(hs.indexOf('data-testid="home-guest-import-steps"') - 200, hs.indexOf('data-testid="home-guest-import-steps"') + 1300);
-  for (const word of ['1/2 백업 저장 완료', '1/2 백업 저장 전', '2/2 복원 완료', '2/2 복원 남음']) {
+  for (const word of ['1/2 백업 저장 완료', '1/2 백업 저장', '2/2 복원 완료', '2/2 복원 남음']) {
     ok(imp.includes(word), `홈 가져오기 카드에 '${word}' 가 없다`);
   }
   ok(!/3 복원 남음/.test(hs) && !/2 로그인 완료/.test(hs), '홈 카드에 옛 3단계 토큰이 남았다');

@@ -177,7 +177,7 @@ try {
     const s = await readSheet();
     const okSheet =
       Boolean(s) && s.statusCount === 0 &&
-      /1단계 1\/2 백업 저장 전/.test(s.steps?.text ?? '') && /2단계 2\/2 로그인 → 복원/.test(s.steps?.text ?? '') && s.steps?.fs === 12 &&
+      /1단계 1\/2 백업 저장/.test(s.steps?.text ?? '') && /2단계 2\/2 로그인 → 복원/.test(s.steps?.text ?? '') && s.steps?.fs === 12 &&
       s.stepKids.length === 2 && s.stepKids[0]?.step === '1' && s.stepKids[0]?.active === 'true' && s.stepKids[1]?.step === '2' && s.stepKids[1]?.active === 'false' &&
       s.next?.role === 'status' && s.next?.step === '1' && s.next?.fs === 13 &&
       /^1단계 — 백업 파일을 먼저 저장해 두세요$/.test(s.next?.text ?? '') &&
