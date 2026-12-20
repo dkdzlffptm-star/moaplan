@@ -1105,7 +1105,7 @@ export function PlaceSheet({
                   className="btn-primary mt-1.5 flex items-center justify-center gap-1 py-2.5 text-[12.5px]"
                   data-testid="place-link-apply"
                 >
-                  {linkBusy ? <Loader2 size={14} className="animate-spin" /> : <Link2 size={14} />}
+                  {linkBusy ? <Loader2 size={14} className="animate-spin motion-reduce:animate-none" /> : <Link2 size={14} />}
                   {linkBusy ? tr('링크 읽는 중…', 'Reading link…') : tr('링크 읽어서 채우기', 'Read link')}
                 </button>
               </div>
@@ -1134,7 +1134,7 @@ export function PlaceSheet({
                 className="flex items-center gap-2 rounded-xl bg-[#F7F8FA] px-3 py-3 text-[12px] font-semibold text-ink-mute"
                 data-testid="place-searching"
               >
-                <Loader2 size={14} className="animate-spin" /> {tr('장소를 찾는 중…', 'Looking for places…')}
+                <Loader2 size={14} className="animate-spin motion-reduce:animate-none" /> {tr('장소를 찾는 중…', 'Looking for places…')}
               </div>
             )}
             {hasQuery && nameStage && results.length === 0 && (
@@ -1150,7 +1150,7 @@ export function PlaceSheet({
                 role="status"
               >
                 <p className="flex items-center gap-2 text-[12px] font-bold text-brand-700">
-                  <Loader2 size={14} className="animate-spin" />
+                  <Loader2 size={14} className="animate-spin motion-reduce:animate-none" />
                   {tr('해외 장소 이름 찾는 중…', 'Finding the local name…')}
                   <span className="ml-auto rounded-full bg-white px-1.5 py-0.5 text-[9.5px] font-extrabold text-brand" data-testid="place-name-resolving-step">
                     {tr('2단계', 'Step 2')}
@@ -1272,7 +1272,7 @@ export function PlaceSheet({
             {query.trim().length >= 2 && !(nameStage && results.length === 0) && (
               <div className="mt-1 border-t border-[#F2F4F6] pt-1" data-testid="place-remote-results">
                 <p className="flex flex-wrap items-center gap-x-1 px-1 py-1 text-[10.5px] font-bold text-ink-faint" data-testid="place-remote-source">
-                  {firstSearching || nameStage ? <Loader2 size={10} className="animate-spin" /> : '🌐'}
+                  {firstSearching || nameStage ? <Loader2 size={10} className="animate-spin motion-reduce:animate-none" /> : '🌐'}
                   {firstSearching
                     ? tr('전세계 장소 검색 중…', 'Searching places worldwide…')
                     : nameStage
@@ -1638,10 +1638,10 @@ export function PlaceSheet({
               />
               {/* v23.93 07b — 해외 일정에서도 비용은 원화(KRW)로 환산해 적는 칸임을 한 줄로 알려 준다.
                   v23.94 ③ — 10px·옅은 회색은 잘 안 읽혔다는 지적(Gemini Pro · Haiku 5.5)으로 11px·ink-soft 로 올린다.
-                  줄 높이(14px)·윗 여백(mt-0.5)으로 기존 10px 안내 줄과 같은 높이를 지켜, 아래 해외 지도 안내 줄이
+                  v23.95 ③ — 최소 12px 상향(leading 15px · mt-0.5) — 390/360 한 줄·잘림 0 실측, 아래 해외 지도 안내 줄이
                   390px 시트 바닥에 잘리지 않게 한다. */}
               {overseasSearch && (
-                <p className="mt-0.5 text-[11px] font-medium leading-[14px] text-ink-soft" data-testid="place-cost-hint">
+                <p className="mt-0.5 text-[12px] font-medium leading-[15px] text-ink-soft" data-testid="place-cost-hint">
                   {tr('해외도 원화로 환산해 적어요', 'Even overseas, enter KRW')}
                 </p>
               )}
@@ -1735,7 +1735,7 @@ export function PlaceSheet({
                 className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-[#E5E8EB] bg-white px-2.5 text-[11.5px] font-bold text-ink-soft active:bg-[#F7F8FA] disabled:opacity-50"
                 data-testid="place-coord-refetch"
               >
-                {coordBusy ? <Loader2 size={12} className="animate-spin" /> : '🔎'}
+                {coordBusy ? <Loader2 size={12} className="animate-spin motion-reduce:animate-none" /> : '🔎'}
                 {coordBusy ? tr('위치 찾는 중…', 'Finding the pin…') : tr('이름·주소로 찾기', 'Find by name')}
               </button>
               {coords && (

@@ -38,8 +38,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.94', BUILD_TAG);
-  ok(pkg.version === '0.8.94', pkg.version);
+  ok(BUILD_TAG === 'v23.95', BUILD_TAG);
+  ok(pkg.version === '0.8.95', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -89,7 +89,7 @@ check("④ 페이월 — '패스에서 열려요' 2열 칸(높이 동일) · 중
   const block = pro.slice(at, at + 3600);
   ok(/grid-cols-2/.test(block), '2열 격자가 아니다');
   ok(/패스에서 열려요/.test(block), "'패스에서 열려요' 제목 한 줄이 없다");
-  const cells = (block.match(/flex h-7 items-center justify-between/g) ?? []).length;
+  const cells = (block.match(/flex h-6 items-center justify-between/g) ?? []).length;
   ok(cells === 5, `정렬된 칸이 ${cells}개다(5개 기대)`);
   /* v23.84 ④ — 미리보기 알약은 격자 밖 '견본 먼저 보기' 한 줄(28px)로 나갔다. */
   ok(/CSV·PDF/.test(block) && /저장·열람/.test(block), '칸이 패스 값을 말하지 않는다(v23.84 ④)');

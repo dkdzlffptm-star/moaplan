@@ -222,7 +222,7 @@ try {
         body: Boolean(body),
         text: (body?.innerText ?? '').replace(/\s+/g, ' ').trim(),
         restore: Boolean(body?.querySelector('[data-testid="me-restore-file"]')),
-        version: /0\.8\.94 \(v23\.94\)/.test(body?.innerText ?? ''),
+        version: /0\.8\.95 \(v23\.95\)/.test(body?.innerText ?? ''),
       };
     });
     record('②-c 고급 펼침 — 저장소·앱 버전만(복원 버튼 0) · 버전 표기 0.8.93 (v23.93)', adv.body && !adv.restore && /데이터 저장 방식|저장소/.test(adv.text) && adv.version, adv.text.slice(0, 90));
@@ -348,7 +348,7 @@ try {
         scrollW: document.documentElement.scrollWidth,
       };
     });
-    const twoCols = pay.lis.length === 5 && pay.lis[0].top === pay.lis[1].top && pay.lis[2].top === pay.lis[3].top && pay.lis[4].left === pay.lis[0].left && pay.lis[4].right >= pay.lis[1].right && pay.lis.every((l) => l.h === pay.lis[0].h) && (pay.lis[0]?.h ?? 0) >= 26;
+    const twoCols = pay.lis.length === 5 && pay.lis[0].top === pay.lis[1].top && pay.lis[2].top === pay.lis[3].top && pay.lis[4].left === pay.lis[0].left && pay.lis[4].right >= pay.lis[1].right && pay.lis.every((l) => l.h === pay.lis[0].h) && (pay.lis[0]?.h ?? 0) >= 22;
     const okPay =
       Boolean(pay.unlocks && pay.card && pay.baseline && pay.previews && pay.report && pay.offline) &&
       twoCols &&
@@ -363,8 +363,9 @@ try {
       (pay.card?.h ?? 999) <= 260 &&
       (w === 390 ? (pay.card?.bottom ?? 9999) <= (pay.ctaTop ?? 0) : Boolean(pay.unlocks) && (pay.unlocks?.top ?? 9999) < (pay.ctaTop ?? 0) && (pay.lis[0]?.top ?? 9999) < (pay.ctaTop ?? 0)) &&
       pay.money === 1 &&
-      pay.statusNow?.text === '지금은 베타 무료 체험 중' &&
-      pay.statusLaunch?.text === '정식 출시 후 유료 전환 예정' &&
+      /* v23.95 ④ 계약 갱신 — 베타 종료 시점·일정 미정 문구 추가 */
+      pay.statusNow?.text === '지금은 베타 무료 체험 중 (정식 출시 전까지)' &&
+      pay.statusLaunch?.text === '정식 출시 후 유료 전환 예정 · 출시 일정 미정' &&
       (pay.statusLaunch?.top ?? 0) > (pay.statusNow?.top ?? 0) &&
       (pay.statusNow?.bottom ?? 9999) <= (pay.baseline?.bottom ?? 0) + 1 &&
       /베타 · 실결제 없이 30일/.test(pay.chip?.text ?? '') && /누르면 30일 체험이 켜져요/.test(pay.note?.text ?? '') &&

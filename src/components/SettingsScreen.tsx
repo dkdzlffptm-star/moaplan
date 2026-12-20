@@ -1130,7 +1130,11 @@ export function SettingsScreen({
                 },
                 {
                   q: '팀 패스는 결제되나요?',
-                  a: '지금은 결제 없는 무료 베타 체험이에요. 정식 출시 후 팀 패스는 일정 1건에 3,900원(30일)이고 자동 갱신되지 않아요. 총무 1명이 결제하면 그 일정의 일행 최대 10명이 모두 해제됩니다. 가격·해지·환불 조건은 결제 화면에 표시됩니다.',
+                  a: '지금은 결제 없는 무료 베타 체험이에요. 베타 기간은 정식 출시 전까지이고, 출시 일정은 아직 정해지지 않았어요. 정식 출시 후 팀 패스는 일정 1건에 3,900원(30일)이고 자동 갱신되지 않아요. 총무 1명이 결제하면 그 일정의 일행 최대 10명이 모두 해제됩니다. 가격·해지·환불 조건은 결제 화면에 표시됩니다.',
+                },
+                {
+                  q: '알림(토스트)이 금방 사라져요 — 다시 보거나 유지하려면?',
+                  a: '위쪽에 잠깐 뜨는 알림은 누르면 바로 닫히고, 0.4초 이상 길게 누르면 잠시 더 유지돼요. 오른쪽 × 버튼으로도 닫을 수 있어요. 처음 1~2번은 알림 아래에 조작법을 함께 보여 주고, 이 안내는 이 자주 묻는 질문에서 언제든 다시 볼 수 있어요.',
                 },
                 {
                   q: '영수증 스캔·AI 10초 코스는 진짜인가요?',
@@ -1156,7 +1160,11 @@ export function SettingsScreen({
                 },
                 {
                   q: 'Will Team Pass charge me?',
-                  a: 'Not now — it is a free beta trial with no payment. After release the Team Pass is ₩3,900 for one plan for 30 days and never auto-renews. One treasurer pays and up to 10 people on that plan are unlocked. Price, cancellation and refund terms appear on the checkout screen.',
+                  a: 'Not now — it is a free beta trial with no payment. Beta runs until the official launch, whose date is not set yet. After release the Team Pass is ₩3,900 for one plan for 30 days and never auto-renews. One treasurer pays and up to 10 people on that plan are unlocked. Price, cancellation and refund terms appear on the checkout screen.',
+                },
+                {
+                  q: 'Notifications (toasts) disappear quickly — how do I read or keep one?',
+                  a: 'Tap a top toast to close it right away, or hold it for 0.4 seconds or more to keep it a little longer. The × button closes it too. The first one or two toasts show these controls underneath, and this answer stays here in the FAQ.',
                 },
                 {
                   q: 'Are receipt scan and the AI course real?',
@@ -1174,7 +1182,7 @@ export function SettingsScreen({
           ).map((item) => (
             <details key={item.q} className="rounded-xl border border-[#EEF1F5] p-3">
               <summary className="cursor-pointer text-[12.5px] font-bold text-ink">{item.q}</summary>
-              <p className="mt-1.5 text-[11.5px] leading-relaxed text-ink-mute">{item.a}</p>
+              <p className="mt-1.5 text-[12px] leading-relaxed text-ink-soft">{item.a}</p>
             </details>
           ))}
         </div>
@@ -1247,7 +1255,7 @@ export function SettingsScreen({
                */}
               {restorePreview.planTitles.length > 0 && (
                 <li data-testid="restore-preview-titles" className="rounded-lg bg-white px-2.5 py-1.5 ring-1 ring-[#E6EBF1]">
-                  <p className="text-[11px] font-bold tracking-tight text-ink-mute" data-testid="restore-preview-titles-label">
+                  <p className="text-[12px] font-bold tracking-tight text-ink-soft" data-testid="restore-preview-titles-label">
                     {tr('복원될 일정', 'Plans to restore')}
                   </p>
                   <p

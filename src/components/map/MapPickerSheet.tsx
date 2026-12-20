@@ -784,7 +784,7 @@ export function MapPickerSheet({
                       aria-label={tr(`${row.name} 바로 추가`, `Add ${row.name} now`)}
                       data-testid="map-picker-quick-add"
                     >
-                      {quickBusyId === row.id ? <Loader2 size={13} className="animate-spin" /> : '+'}
+                      {quickBusyId === row.id ? <Loader2 size={13} className="animate-spin motion-reduce:animate-none" /> : '+'}
                     </button>
                   ) : stashSavedKeys.has(stashKeyOf(row.name, row.lat, row.lng)) ? (
                     <span
@@ -802,7 +802,7 @@ export function MapPickerSheet({
                       aria-label={tr(`${row.name} 바로 담기`, `Save ${row.name} now`)}
                       data-testid="map-picker-quick-add"
                     >
-                      {quickBusyId === row.id ? <Loader2 size={11} className="animate-spin" /> : <Plus size={11} />}
+                      {quickBusyId === row.id ? <Loader2 size={11} className="animate-spin motion-reduce:animate-none" /> : <Plus size={11} />}
                       {tr('담기', 'Save')}
                     </button>
                   )}
@@ -811,7 +811,7 @@ export function MapPickerSheet({
             })}
             {searching && (
               <p className="flex items-center gap-1 px-3 py-1.5 text-[10.5px] text-ink-faint">
-                <Loader2 size={11} className="animate-spin" />
+                <Loader2 size={11} className="animate-spin motion-reduce:animate-none" />
                 {tr('장소 검색 중…', 'Searching places…')}
               </p>
             )}
@@ -866,7 +866,7 @@ export function MapPickerSheet({
                       aria-label={tr(`${place.name} 바로 추가`, `Add ${place.name} now`)}
                       data-testid="saved-place-quick-add"
                     >
-                      {quickBusyId === place.id ? <Loader2 size={12} className="animate-spin" /> : '+'}
+                      {quickBusyId === place.id ? <Loader2 size={12} className="animate-spin motion-reduce:animate-none" /> : '+'}
                     </button>
                     <button
                       type="button"

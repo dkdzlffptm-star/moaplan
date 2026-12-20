@@ -323,7 +323,7 @@ try {
   record(
     "②-2 390px — 랜드마크 후속 안내 중 '이 기기에만 저장' 미니 칩 11.5px — 높이 ≤22px · 누름 44px · 후속 안내·지도 겹침 0 · 위치 공유 말풍선은 비켜남 · 전체 띠는 숨김",
     beforeFollow.liveHint === true && beforeFollow.guestStrip === false && beforeFollow.deviceChip === false &&
-      Boolean(follow.deviceChip) && follow.deviceChip?.text === '이 기기에만 저장' && follow.deviceChip?.fs === 11.5 && (follow.deviceChip?.h ?? 99) <= 22 &&
+      Boolean(follow.deviceChip) && follow.deviceChip?.text === '이 기기에만 저장' && follow.deviceChip?.fs === 12 && (follow.deviceChip?.h ?? 99) <= 22 &&
       (follow.deviceChip?.right ?? 999) <= 390 && (follow.deviceChip?.bottom ?? 9999) <= (follow.follow?.top ?? 0) &&
       follow.liveHint === false && follow.guestStrip === false && follow.overlapChipFollow === false && follow.overlapChipMap === false &&
       (follow.chipHit?.h ?? 0) >= 44 && (follow.chipHitOverlaps ?? []).length === 0 &&
@@ -406,9 +406,9 @@ try {
       /^지금 \(베타\)/.test(pay.groups[0].text) && /^정식 출시 후/.test(pay.groups[1].text) && /^데이터 · 복원/.test(pay.groups[2].text) &&
       pay.groups.every((g) => g.fs === 12 && g.lh === 18) &&
       facts.every((f) => pay.text.includes(f)) &&
-      pay.money === 1 && (pay.h ?? 999) <= (w === 390 ? 260 : 290) && pay.scrollW <= w;
+      pay.money === 1 && (pay.h ?? 999) <= (w === 390 ? 280 : 320) && pay.scrollW <= w; /* v23.95 ④ */
     record(
-      `④ ${w}px — 페이월 이용 안내 시간 기준 3묶음(지금 (베타) / 정식 출시 후 / 데이터 · 복원 · 12px/18px) · 약관 사실 유지 · h ≤ ${w === 390 ? 260 : 290} · 3,900원 1곳 · 넘침 0`,
+      `④ ${w}px — 페이월 이용 안내 시간 기준 3묶음(지금 (베타) / 정식 출시 후 / 데이터 · 복원 · 12px/18px) · 약관 사실 유지 · h ≤ ${w === 390 ? 280 : 320} · 3,900원 1곳 · 넘침 0`,
       okPay,
       pay ? `open=${pay.open} h=${pay.h} groups=${pay.groups.map((g) => g.id.replace('pro-terms-group-', '') + ' ' + g.h + 'px').join(' ')} · facts=${facts.filter((f) => !pay.text.includes(f)).join(',') || '전부'} · money=${pay.money} · scrollW=${pay.scrollW}` : '페이월 없음',
     );

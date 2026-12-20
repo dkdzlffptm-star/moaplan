@@ -278,7 +278,7 @@ export function FlightPicker({
           className="flex shrink-0 items-center gap-1 rounded-xl bg-brand px-3 py-1.5 text-[11.5px] font-bold text-white disabled:opacity-50"
         >
           {loading ? (
-            <Loader2 size={12} className="animate-spin" />
+            <Loader2 size={12} className="animate-spin motion-reduce:animate-none" />
           ) : foreignRoute ? (
             <PencilLine size={12} />
           ) : flights ? (

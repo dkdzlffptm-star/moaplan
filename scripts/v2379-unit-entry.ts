@@ -39,8 +39,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.94', BUILD_TAG);
-  ok(pkg.version === '0.8.94', pkg.version);
+  ok(BUILD_TAG === 'v23.95', BUILD_TAG);
+  ok(pkg.version === '0.8.95', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -77,14 +77,14 @@ check('② 지도 폴백 카드 한 줄 스트립 — 고지 왼쪽 + 구글맵 
 check('③ 마이크로 캡션 12px 상향 — 지도 한계 줄·메타·기본 줄·근거 / 빈 일정 흐름·위치·게스트 안내', () => {
   const rm = code('src/components/plan/RouteMap.tsx');
   const tl = code('src/components/plan/TimelineTab.tsx');
-  ok(/<span className="text-\[12px\] leading-snug text-ink-mute" data-testid="map-transit-limit"/.test(rm), '지도 한계 줄이 13px ink-soft 가 아니다');
+  ok(/<span className="text-\[12px\] leading-snug text-ink-soft" data-testid="map-transit-limit"/.test(rm), '지도 한계 줄이 13px ink-soft 가 아니다');
   ok(/구간 탭 시 외부 지도 길찾기/.test(rm), '한계 줄 문구가 바뀌었다');
   const toggleAt = rm.indexOf('data-testid="map-meta-toggle"');
   ok(toggleAt > 0 && /text-\[12px\] font-bold text-ink-soft/.test(rm.slice(toggleAt - 500, toggleAt)), '메타 토글 12px 가 아니다');
   ok(!/data-testid="map-note-more"/.test(rm), "v23.80 ② '자세히' 별도 버튼이 남았다(단일 아코디언으로 대체)");
-  ok(/<p className="mt-1 text-\[12px\] leading-snug text-ink-mute" data-testid="map-note-default-line">/.test(rm), '기본 안내 줄이 12px·mt-1 이 아니다(v23.85 압축)');
+  ok(/<p className="mt-1 text-\[12px\] leading-snug text-ink-soft" data-testid="map-note-default-line">/.test(rm), '기본 안내 줄이 12px·mt-1 이 아니다(v23.85 압축)');
   ok(/text-\[12px\] leading-snug text-ink-soft"\s*data-testid="map-badge-detail"/.test(rm), '배지 근거가 12px 가 아니다');
-  ok(/className="mt-0\.5 text-\[12px\] leading-snug text-ink-mute" data-testid="map-note-detail" role="note"/.test(rm), "'자세히' 본문이 12px 각주로 통일됐다(v23.88 ④)");
+  ok(/className="mt-0\.5 text-\[12px\] leading-snug text-ink-soft" data-testid="map-note-detail" role="note"/.test(rm), "'자세히' 본문이 12px 각주로 통일됐다(v23.88 ④)");
   ok(/text-\[12px\] font-semibold leading-snug text-ink-soft" data-testid="empty-flow"/.test(tl), '빈 일정 흐름 캡션이 12px 가 아니다');
   ok(/text-\[12px\] font-semibold leading-snug text-brand-700"\s*data-testid="live-hint-empty"/.test(tl), '위치 공유 안내가 12px 가 아니다');
   ok(/text-\[12px\] font-semibold leading-5 text-brand-700"\s*data-testid="empty-guest-note"/.test(tl), '게스트 안내가 12px leading-5 가 아니다');

@@ -521,7 +521,7 @@ export function GoogleMapView({
             data-testid="map-loading-notice"
             role="status"
           >
-            <Loader2 size={10} className="shrink-0 animate-spin" aria-hidden="true" />
+            <Loader2 size={10} className="shrink-0 animate-spin motion-reduce:animate-none" aria-hidden="true" />
             {tr('지도 타일 불러오는 중…', 'Loading map tiles…')}
           </div>
         </>

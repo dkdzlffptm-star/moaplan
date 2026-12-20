@@ -19,7 +19,7 @@ const SEEN_KEY = 'moaplan.guestSaveNudge.v1';
 /** 이만큼 담으면 '이제 잃으면 아깝다' — 3곳은 하루 동선 하나가 되는 최소 크기다. */
 export const GUEST_NUDGE_PLACES = 3;
 
-export type GuestNudgeReason = 'places' | 'share';
+export type GuestNudgeReason = 'places' | 'share' | 'strip';
 
 /** 저장·백업 안내를 이미 봤는가(자동 노출·홈 칩 모두 이 키를 쓴다). */
 export function guestNudgeSeen(): boolean {

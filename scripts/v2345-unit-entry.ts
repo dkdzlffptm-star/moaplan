@@ -94,7 +94,7 @@ check('④ 페이월 경계 격자에 포토북 행 — 마이 혜택 문구와 
   ok(/30장↑ 무제한/.test(pro), '포토북 무료/패스 값 불일치');
   const gridStart = pro.indexOf('data-testid="pro-pass-unlocks"');
   const grid = pro.slice(gridStart, pro.indexOf('data-testid="pro-sample-previews"'));
-  const rows = (grid.match(/flex h-7 items-center justify-between/g) ?? []).length;
+  const rows = (grid.match(/flex h-6 items-center justify-between/g) ?? []).length;
   ok(rows === 5, `경계 격자 칸이 ${rows}개 — 5개여야 한다`);
   /* 마이페이지가 약속하는 혜택과 같은 낱말을 쓴다 */
   const me = read('src/lib/i18n.ts');

@@ -316,7 +316,7 @@ try {
     });
     const noteVisible = Boolean(form?.note && form?.body && form?.footerTop != null) && form.note.top >= form.body.top && form.note.bottom <= form.body.bottom && form.note.bottom <= form.footerTop;
     const baseOk = Boolean(form) && form?.costLabel === '예상 비용 (원화 기준)' && (form?.costLabelScroll?.scrollW ?? 999) <= (form?.costLabelScroll?.clientW ?? 0) + 1 &&
-      form?.costHint?.text === '해외도 원화로 환산해 적어요' && form?.costHint?.fs === 11 && (form?.costHint?.scrollW ?? 999) <= (form?.costHint?.clientW ?? 0) + 1 &&
+      form?.costHint?.text === '해외도 원화로 환산해 적어요' && form?.costHint?.fs === 12 && (form?.costHint?.scrollW ?? 999) <= (form?.costHint?.clientW ?? 0) + 1 &&
       form?.local?.placeholder === '예) 大阪市中央区難波1-2-3' && form?.local?.paddingLeft === '12px' && form?.local?.paddingRight === '12px' &&
       (form?.local?.phWidth ?? 999) <= (form?.local?.innerW ?? 0) - 8 && (form?.local?.scrollW ?? 999) <= (form?.local?.clientW ?? 0) + 1 && (form?.scrollW ?? 999) <= w;
     record(

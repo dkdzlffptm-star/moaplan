@@ -663,10 +663,10 @@ export function RouteMap({
               </div>
             )}
             <div className="mt-1">
-              <div className="space-y-0.5 text-[12px] leading-snug text-ink-mute" data-testid="map-note-footnotes">
+              <div className="space-y-0.5 text-[12px] leading-snug text-ink-soft" data-testid="map-note-footnotes">
                 {!badgeDetail && (
                   metaOpen ? (
-                    <p className="mt-1 text-[12px] leading-snug text-ink-mute" data-testid="map-note-default-line">
+                    <p className="mt-1 text-[12px] leading-snug text-ink-soft" data-testid="map-note-default-line">
                       {trText(
                         '번호 핀을 누르면 장소 정보 · 배지를 누르면 근거 · 📝는 메모 핀',
                         'Tap a pin for details · tap a badge for its basis · 📝 marks a memo pin',
@@ -682,10 +682,10 @@ export function RouteMap({
                  */}
                 <div className="mt-0.5 flex items-center gap-x-1.5">
                   <div className="min-w-0 flex-1">
-                    <p id="map-note-detail" className="mt-0.5 text-[12px] leading-snug text-ink-mute" data-testid="map-note-detail" role="note">
+                    <p id="map-note-detail" className="mt-0.5 text-[12px] leading-snug text-ink-soft" data-testid="map-note-detail" role="note">
                       {trText('도보 4km/h 추정', 'Walk: est. at 4 km/h')}
                       <span aria-hidden="true"> · </span>
-                      <span className="text-[12px] leading-snug text-ink-mute" data-testid="map-transit-limit" title={trText('구간 탭 시 외부 지도 길찾기 · 대중교통·운전은 미계산', 'Tap a leg for map-app directions · transit and driving not estimated')}>
+                      <span className="text-[12px] leading-snug text-ink-soft" data-testid="map-transit-limit" title={trText('구간 탭 시 외부 지도 길찾기 · 대중교통·운전은 미계산', 'Tap a leg for map-app directions · transit and driving not estimated')}>
                         {trText('구간 탭 시 길찾기', 'tap a leg for map directions')}
                       </span>
                     </p>
@@ -745,7 +745,7 @@ export function RouteMap({
              * v23.88 ② — 한계 줄은 map-note-footnotes 묶음 안으로 들어가 4km/h 각주·외부 지도 길찾기와 한데 놓인다.
              */}
             {missingCount > 0 && (
-              <p className="mt-1 text-[12px] leading-snug text-ink-mute">
+              <p className="mt-1 text-[12px] leading-snug text-ink-soft">
                 {trText('· 장소를 눌러 지도 위치를 지정하면 지도·거리에 함께 나와요', '· Tap a place and set its map pin to include it here')}
               </p>
             )}

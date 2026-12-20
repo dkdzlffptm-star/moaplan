@@ -75,7 +75,7 @@ check('② 페이월 힌트가 CTA에 가리지 않는다(소개 3줄·무료 �
   /* v23.84 ④ — 접힌 비교표는 2열 경계 격자로 통합(5칸 · 포토북 포함) */
   const gridStart = pro.indexOf('data-testid="pro-pass-unlocks"');
   const grid = pro.slice(gridStart, pro.indexOf('data-testid="pro-sample-previews"'));
-  ok((grid.match(/flex h-7 items-center justify-between/g) ?? []).length === 5, '경계 격자 칸 수가 5가 아니다');
+  ok((grid.match(/flex h-6 items-center justify-between/g) ?? []).length === 5, '경계 격자 칸 수가 5가 아니다');
   return '소개 3줄 · 무료 한도 1문단(2줄) · 힌트 그대로';
 });
 

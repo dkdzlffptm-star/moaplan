@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.94', BUILD_TAG);
-  ok(pkg.version === '0.8.94', pkg.version);
+  ok(BUILD_TAG === 'v23.95', BUILD_TAG);
+  ok(pkg.version === '0.8.95', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -132,7 +132,7 @@ check('⑤ 지도 안내 펼침 각주 톤·밀도 통일 — 기본 줄·4km/h 
   ok(/data-testid="map-note-footnotes"/.test(rm), 'map-note-footnotes 묶음이 없다');
   const at = rm.indexOf('data-testid="map-note-footnotes"');
   const block = rm.slice(at - 200, at + 1400);
-  ok(/className="space-y-0\.5 text-\[12px\] leading-snug text-ink-mute"/.test(block) && /className="mt-1 text-\[12px\] leading-snug text-ink-mute" data-testid="map-note-default-line"/.test(block) && /className="mt-0\.5 text-\[12px\] leading-snug text-ink-mute" data-testid="map-note-detail"/.test(block), '각주 묶음·두 줄이 12px ink-mute 가 아니다');
+  ok(/className="space-y-0\.5 text-\[12px\] leading-snug text-ink-soft"/.test(block) && /className="mt-1 text-\[12px\] leading-snug text-ink-soft" data-testid="map-note-default-line"/.test(block) && /className="mt-0\.5 text-\[12px\] leading-snug text-ink-soft" data-testid="map-note-detail"/.test(block), '각주 묶음·두 줄이 12px ink-mute 가 아니다');
   ok(/data-testid="map-note-default-line"/.test(block) && /data-testid="map-note-detail"/.test(block), '기본 줄·상세 줄이 묶음 안에 없다');
   ok(/번호 핀을 누르면 장소 정보 · 배지를 누르면 근거 · 📝는 메모 핀/.test(block), '기본 줄 문구가 사라졌다');
   ok(/도보 4km\/h 추정/.test(block), '4km/h 어림값 문구가 사라졌다');

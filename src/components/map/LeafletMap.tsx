@@ -526,7 +526,7 @@ export function LeafletMap({
          * v23.89 교차검증 반영 — 긴 실패 문구('핀·동선은 그대로예요 · …')는 360px 에서 줄바꿈되게
          * nowrap·알약 모양은 짧은 '불러오는 중' 일 때만 적용한다. */
         <div className={`pointer-events-none absolute left-1/2 top-[46px] z-[500] inline-flex max-w-[calc(100%-24px)] -translate-x-1/2 items-center gap-1 text-center text-[10px] font-semibold text-ink-mute shadow-sm ${tiles === 'loading' ? 'whitespace-nowrap rounded-full px-2.5 py-0.5' : 'rounded-xl px-2 py-1'} bg-white/95`} data-testid="map-loading-notice" role="status">
-          {tiles === 'loading' && <Loader2 size={10} className="shrink-0 animate-spin" aria-hidden="true" />}
+          {tiles === 'loading' && <Loader2 size={10} className="shrink-0 animate-spin motion-reduce:animate-none" aria-hidden="true" />}
           {tiles === 'loading'
             ? tr('지도 타일 불러오는 중…', 'Loading map tiles…')
             : tr('핀·동선은 그대로예요 · 지도 배경은 연결되면 채워져요', 'Pins and routes are exact · map background fills in when connected')}

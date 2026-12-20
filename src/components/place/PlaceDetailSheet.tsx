@@ -125,7 +125,7 @@ export function PlaceDetailSheet({
                 className="btn-primary flex w-full items-center justify-center gap-1.5 py-3 text-[13.5px]"
                 data-testid={`${testIdPrefix}-save`}
               >
-                {busy ? <Loader2 size={16} className="animate-spin" /> : <Plus size={16} />}
+                {busy ? <Loader2 size={16} className="animate-spin motion-reduce:animate-none" /> : <Plus size={16} />}
                 {busy ? tr('담는 중…', 'Saving…') : tr('이 장소 담기', 'Save this place')}
               </button>
             )

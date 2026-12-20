@@ -470,7 +470,7 @@ export function AiPlanModal({
             <div className="space-y-2" data-testid="ai-locating">
               <div className="flex items-center justify-between text-[11.5px] font-bold text-brand">
                 <span className="inline-flex items-center gap-1">
-                  <Loader2 size={13} className="animate-spin" />
+                  <Loader2 size={13} className="animate-spin motion-reduce:animate-none" />
                   {tr(
                     `${locateProgress?.done ?? 0}/${locateProgress?.total ?? 0} 위치 찾는 중…`,
                     `Finding pins ${locateProgress?.done ?? 0}/${locateProgress?.total ?? 0}…`,

@@ -39,8 +39,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.94', BUILD_TAG);
-  ok(pkg.version === '0.8.94', pkg.version);
+  ok(BUILD_TAG === 'v23.95', BUILD_TAG);
+  ok(pkg.version === '0.8.95', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -99,8 +99,9 @@ check("④ 랜드마크 후속 안내 중 '이 기기에만 저장' 미니 칩 �
   ok(chipAt > 0, 'guest-device-chip 이 없다');
   const block = ps.slice(chipAt - 900, chipAt + 500);
   ok(/guestStripShown && subTab === 'timeline' && landmarkFollowUp && dayItems\.length > 0/.test(block), '미니 칩의 표시 조건이 후속 안내 중으로 좁혀지지 않았다');
-  ok(/onClick=\{\(\) => setSaveInfoManual\(true\)\}/.test(block), '미니 칩이 저장·백업 안내를 열지 않는다');
-  ok(/min-h-\[20px\]/.test(block) && /text-\[11\.5px\]/.test(block), '미니 칩이 짧은 한 줄(20px·11.5px)이 아니다'); /* v23.91 ② 11.5px */
+  /* v23.95 ① 계약 갱신 — 미니 칩도 'strip' 이유로 시트를 연다 */
+  ok(/setSaveInfoFromStrip\(true\)/.test(block) && /setSaveInfoManual\(true\)/.test(block), '미니 칩이 저장·백업 안내를 열지 않는다');
+  ok(/min-h-\[20px\]/.test(block) && /text-\[12px\]/.test(block), '미니 칩이 짧은 한 줄(20px·12px)이 아니다'); /* v23.91 ② 11.5px → v23.95 ③ 12px */
   ok(/after:absolute after:-bottom-\[18px\] after:-top-\[6px\] after:left-0 after:right-0 after:content-\[''\]/.test(block), '미니 칩의 누름 영역(20+6+18=44px)이 없다'); /* v23.91 ② Day 탭과 분리 */
   ok(/이 기기에만 저장/.test(block) && /ShieldCheck/.test(block), '미니 칩에 기기 저장 문구·아이콘이 없다');
   ok(/dark:bg-white\/10/.test(block), '미니 칩에 다크 테마 배경 짝이 없다');

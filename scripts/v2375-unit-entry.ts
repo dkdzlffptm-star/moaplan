@@ -42,8 +42,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.94', BUILD_TAG);
-  ok(pkg.version === '0.8.94', pkg.version);
+  ok(BUILD_TAG === 'v23.95', BUILD_TAG);
+  ok(pkg.version === '0.8.95', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -98,14 +98,14 @@ check('③ 지도 폴백 카드 컴팩트 — 고지 11.5px 한 줄(py-1) + 32px
 check('④ 마이크로 텍스트 11.5~12px — 지도 한계 줄 ink-soft · 메타·기본 줄·근거 · Day 탭 안내 · 빈 일정 안내', () => {
   const rm = code('src/components/plan/RouteMap.tsx');
   const limitAt = rm.indexOf('data-testid="map-transit-limit"');
-  ok(limitAt > 0 && /<span className="text-\[12px\] leading-snug text-ink-mute" data-testid="map-transit-limit"/.test(rm), '한계 줄이 13px ink-soft 가 아니다');
+  ok(limitAt > 0 && /<span className="text-\[12px\] leading-snug text-ink-soft" data-testid="map-transit-limit"/.test(rm), '한계 줄이 13px ink-soft 가 아니다');
   ok(/구간 탭 시 외부 지도 길찾기/.test(rm.slice(limitAt, limitAt + 400)), '한계 줄 문구가 바뀌었다');
   const toggleAt = rm.indexOf('data-testid="map-meta-toggle"');
   ok(toggleAt > 0 && /text-\[12px\] font-bold text-ink-soft/.test(rm.slice(toggleAt - 500, toggleAt)), '메타 토글 12px 가 아니다');
   ok(!/data-testid="map-note-more"/.test(rm), "v23.80 ② '자세히' 별도 버튼이 남았다");
-  ok(/<p className="mt-1 text-\[12px\] leading-snug text-ink-mute" data-testid="map-note-default-line">/.test(rm), '기본 안내 줄이 12px·mt-1 이 아니다(v23.85 압축)');
+  ok(/<p className="mt-1 text-\[12px\] leading-snug text-ink-soft" data-testid="map-note-default-line">/.test(rm), '기본 안내 줄이 12px·mt-1 이 아니다(v23.85 압축)');
   ok(/text-\[12px\] leading-snug text-ink-soft"\s*data-testid="map-badge-detail"/.test(rm), '배지 근거가 12px 가 아니다');
-  ok(/className="mt-0\.5 text-\[12px\] leading-snug text-ink-mute" data-testid="map-note-detail" role="note"/.test(rm), "상세 안내가 12px ink-mute 각주로 통일됐다(v23.88 ④)");
+  ok(/className="mt-0\.5 text-\[12px\] leading-snug text-ink-soft" data-testid="map-note-detail" role="note"/.test(rm), "상세 안내가 12px ink-mute 각주로 통일됐다(v23.88 ④)");
   const ps = code('src/components/plan/PlanScreen.tsx');
   /* v23.80 ① — 빈 일정 Day 탭 안내 줄 제거(빈 카드 설명으로 흡수). */
   ok(!ps.includes('day-tab-empty-guide'), 'Day 탭 안내 줄이 아직 있다(v23.80 제거)');

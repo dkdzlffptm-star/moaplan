@@ -170,9 +170,9 @@ try {
       pay.groups.every((g) => g.fs === 12 && g.lh === 18) &&
       facts.every((f) => pay.text.includes(f)) && pay.hasBullet === false &&
       pay.money === 1 &&
-      (pay.h ?? 999) <= (w === 390 ? 260 : 290) && pay.scrollW <= w;
+      (pay.h ?? 999) <= (w === 390 ? 280 : 320) && pay.scrollW <= w; /* v23.95 ④ 베타 기간 문장 +18px */
     record(
-      `① ${w}px — 페이월 이용 안내 3묶음(지금 (베타) / 정식 출시 후 / 데이터·복원 · 12px/18px) · 불릿 7줄 제거 · 약관 사실 유지 · h ≤ ${w === 390 ? 260 : 290} · 3,900원 1곳 · 넘침 0`,
+      `① ${w}px — 페이월 이용 안내 3묶음(지금 (베타) / 정식 출시 후 / 데이터·복원 · 12px/18px) · 불릿 7줄 제거 · 약관 사실 유지 · h ≤ ${w === 390 ? 280 : 320} · 3,900원 1곳 · 넘침 0`,
       okPay,
       pay ? `open=${pay.open} h=${pay.h} groups=${pay.groups.map((g) => g.id.replace('pro-terms-group-', '') + ' ' + g.h + 'px/' + g.fs + '·' + g.lh).join(' ')} · facts=${facts.filter((f) => !pay.text.includes(f)).join(',') || '전부'} · money=${pay.money} · scrollW=${pay.scrollW}` : '페이월 없음',
     );
@@ -411,7 +411,7 @@ try {
     '④ 390px — 지도 안내 펼침 각주: 기본 줄·4km/h 어림값 모두 12px·같은 색(ink-mute)·배경 상자 0(radius 0) · 배지 4개 한 줄 · 한계 줄 13px 유지',
     Boolean(mapTone.footnotes && mapTone.line && mapTone.detail) &&
       mapTone.line?.fs === 12 && mapTone.detail?.fs === 12 && mapTone.line?.lh === mapTone.detail?.lh &&
-      mapTone.line?.color === mapTone.detail?.color && /139, 149, 161/.test(mapTone.detail?.color ?? '') &&
+      mapTone.line?.color === mapTone.detail?.color && /78, 89, 104/.test(mapTone.detail?.color ?? '') &&
       mapTone.detail?.bg === 'rgba(0, 0, 0, 0)' && mapTone.detail?.radius === 0 &&
       /번호 핀을 누르면 장소 정보 · 배지를 누르면 근거 · 📝는 메모 핀/.test(mapTone.line?.text ?? '') &&
       /도보 4km\/h 추정 · 구간 탭 시 길찾기/.test(mapTone.detail?.text ?? '') &&

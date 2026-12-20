@@ -322,6 +322,8 @@ export function PlanScreen({
    * 자동 유도는 한 번뿐이지만, "어디에 저장되는지"를 다시 확인하고 싶은 순간은 남는다.
    */
   const [saveInfoManual, setSaveInfoManual] = useState(false);
+  /** v23.95 ① — 게스트 띠·미니 칩에서 열면 'strip' 이유를 넘겨 시트 첫 문장이 백업을 바로 말한다. */
+  const [saveInfoFromStrip, setSaveInfoFromStrip] = useState(false);
   /**
    * v23.65 ① — 게스트가 항목을 처음 담은 때부터 보이는 상주 안내인가.
    * 백업 파일을 받고 '저장했어요'까지 확인하면 사라진다(안내가 진전을 따라간다).
@@ -2522,12 +2524,15 @@ export function PlanScreen({
           >
             <button
               type="button"
-              onClick={() => setSaveInfoManual(true)}
+              onClick={() => {
+                setSaveInfoFromStrip(true);
+                setSaveInfoManual(true);
+              }}
               className="flex min-w-0 flex-1 items-center gap-1 text-left active:opacity-70"
               data-testid="guest-first-save-strip-open"
             >
               <ShieldCheck size={11} className="shrink-0 text-brand" />
-              <span className="min-w-0 flex-1 truncate text-[10px] font-semibold leading-tight text-ink-soft">
+              <span className="min-w-0 flex-1 truncate text-[11px] font-semibold leading-tight text-ink-soft">
                 {tr(
                   '이 기기에만 있어요 · 로그인 전 백업 파일을 받아 두세요',
                   'On this device only · save a backup file before signing in',
@@ -2558,8 +2563,11 @@ export function PlanScreen({
         {guestStripShown && subTab === 'timeline' && landmarkFollowUp && dayItems.length > 0 && (
           <button
             type="button"
-            onClick={() => setSaveInfoManual(true)}
-            className="relative mb-0.5 inline-flex min-h-[20px] items-center gap-1 rounded-full bg-[#F2F4F6] px-2 py-[1px] text-[11.5px] font-semibold leading-tight text-ink-soft after:absolute after:-bottom-[18px] after:-top-[6px] after:left-0 after:right-0 after:content-[''] active:opacity-70 dark:bg-white/10"
+            onClick={() => {
+              setSaveInfoFromStrip(true);
+              setSaveInfoManual(true);
+            }}
+            className="relative mb-0.5 inline-flex min-h-[20px] items-center gap-1 rounded-full bg-[#F2F4F6] px-2 py-[1px] text-[12px] font-semibold leading-tight text-ink-soft after:absolute after:-bottom-[18px] after:-top-[6px] after:left-0 after:right-0 after:content-[''] active:opacity-70 dark:bg-white/10"
             data-testid="guest-device-chip"
             aria-label={tr('이 기기에만 저장돼 있어요 — 저장·백업 안내 열기', 'Saved on this device only — open the save & backup guide')}
             title={tr('이 기기에만 저장돼 있어요 · 눌러서 백업 안내 보기', 'On this device only · tap to see backup guide')}
@@ -3090,10 +3098,11 @@ export function PlanScreen({
       {/* v23.49 ② — 게스트 저장·백업 자동 1회 안내(장소 3곳 직후·공유 직전) — 닫으면 공유 시트가 이어진다. */}
       <GuestSaveSheet
         open={saveNudge !== null || saveInfoManual}
-        reason={saveNudge ?? undefined}
+        reason={saveNudge ?? (saveInfoFromStrip ? 'strip' : undefined)}
         user={user}
         onClose={() => {
           setSaveInfoManual(false);
+          setSaveInfoFromStrip(false);
           closeSaveNudge();
         }}
       />
@@ -3210,7 +3219,7 @@ export function PlanScreen({
               />
               {inviteSearching && (
                 <span className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-faint">
-                  <Loader2 size={14} className="animate-spin" />
+                  <Loader2 size={14} className="animate-spin motion-reduce:animate-none" />
                 </span>
               )}
             </div>
@@ -3254,7 +3263,7 @@ export function PlanScreen({
                           className="shrink-0 rounded-lg bg-brand px-2.5 py-1.5 text-[11px] font-bold text-white disabled:opacity-50"
                           data-testid={`invite-send-${hit.handle}`}
                         >
-                          {invitingHandle === hit.handle ? <Loader2 size={12} className="animate-spin" /> : tr('초대', 'Invite')}
+                          {invitingHandle === hit.handle ? <Loader2 size={12} className="animate-spin motion-reduce:animate-none" /> : tr('초대', 'Invite')}
                         </button>
                       ) : (
                         <span

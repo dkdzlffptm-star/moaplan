@@ -210,7 +210,7 @@ try {
         body: Boolean(body),
         text: (body?.innerText ?? '').replace(/\s+/g, ' ').trim(),
         restore: Boolean(body?.querySelector('[data-testid="me-restore-file"]')),
-        version: /0\.8\.94 \(v23\.94\)/.test(body?.innerText ?? ''),
+        version: /0\.8\.95 \(v23\.95\)/.test(body?.innerText ?? ''),
       };
     });
     record('②-c 고급 펼침 — 저장소·앱 버전만(복원 버튼 0) · 버전 표기 0.8.93 (v23.93)', adv.body && !adv.restore && /데이터 저장 방식|저장소/.test(adv.text) && adv.version, adv.text.slice(0, 90));
@@ -336,7 +336,7 @@ try {
         scrollW: document.documentElement.scrollWidth,
       };
     });
-    const twoCols = pay.lis.length === 5 && pay.lis[0].top === pay.lis[1].top && pay.lis[2].top === pay.lis[3].top && pay.lis[4].left === pay.lis[0].left && pay.lis[4].right >= pay.lis[1].right && pay.lis.every((l) => l.h === pay.lis[0].h) && (pay.lis[0]?.h ?? 0) >= 26;
+    const twoCols = pay.lis.length === 5 && pay.lis[0].top === pay.lis[1].top && pay.lis[2].top === pay.lis[3].top && pay.lis[4].left === pay.lis[0].left && pay.lis[4].right >= pay.lis[1].right && pay.lis.every((l) => l.h === pay.lis[0].h) && (pay.lis[0]?.h ?? 0) >= 22;
     const okPay =
       Boolean(pay.unlocks && pay.card && pay.baseline && pay.previews && pay.report && pay.offline) &&
       twoCols &&

@@ -159,7 +159,7 @@ export function ProfileSetupModal({
       <button type="button" className="btn-primary mt-4" disabled={!canSubmit} onClick={() => void submit()} data-testid="profile-save">
         {saving ? (
           <>
-            <Loader2 size={15} className="animate-spin" /> {tr('저장하는 중…', 'Saving…')}
+            <Loader2 size={15} className="animate-spin motion-reduce:animate-none" /> {tr('저장하는 중…', 'Saving…')}
           </>
         ) : firstTime ? (
           tr('이대로 시작하기', 'Start with this')

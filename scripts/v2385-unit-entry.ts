@@ -42,8 +42,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.94', BUILD_TAG);
-  ok(pkg.version === '0.8.94', pkg.version);
+  ok(BUILD_TAG === 'v23.95', BUILD_TAG);
+  ok(pkg.version === '0.8.95', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -56,12 +56,12 @@ check('② 지도 안내 펼침 높이 압축 — map-note py-1.5 · badges mb-1
   ok(/id="map-meta-body" className="mt-1\.5"/.test(rm), '메타 본문 위 간격이 6px(mt-1.5) 이 아니다(배지 누름 영역 겹침 방지)');
   ok(/mb-1 flex flex-wrap items-center gap-1" data-testid="map-badges"/.test(rm), '배지 줄 아래 간격이 4px(mb-1) 이 아니다');
   ok(/className="mt-1 rounded-lg bg-\[#F7F8FA\] px-2 py-0\.5 text-\[12px\] leading-snug text-ink-soft"\s*\n?\s*data-testid="map-badge-detail"/.test(rm), '배지 근거 상자 여백이 2px(py-0.5) 가 아니다');
-  ok(/<p className="mt-1 text-\[12px\] leading-snug text-ink-mute" data-testid="map-note-default-line">/.test(rm), '기본 안내 줄 위 간격이 4px(mt-1) 가 아니다');
-  ok(/className="mt-0\.5 text-\[12px\] leading-snug text-ink-mute" data-testid="map-note-detail" role="note"/.test(rm), '상세 안내 12px 각주 계약이 아니다(v23.88 ④)');
+  ok(/<p className="mt-1 text-\[12px\] leading-snug text-ink-soft" data-testid="map-note-default-line">/.test(rm), '기본 안내 줄 위 간격이 4px(mt-1) 가 아니다');
+  ok(/className="mt-0\.5 text-\[12px\] leading-snug text-ink-soft" data-testid="map-note-detail" role="note"/.test(rm), '상세 안내 12px 각주 계약이 아니다(v23.88 ④)');
   ok(/border-t border-\[#F2F4F6\] px-3 py-1\.5" data-testid="route-map-segments"/.test(rm), '구간 줄 위 여백이 6px(py-1.5) 가 아니다');
   /* 13px 상향(v23.84 ③)은 그대로 — 글자를 줄이지 않고 여백만 줄였다 */
-  ok(/text-\[12px\] leading-snug text-ink-mute" data-testid="map-note-detail"/.test(rm), '상세 안내가 12px 각주다(v23.88 ④)');
-  ok(/text-\[12px\] leading-snug text-ink-mute" data-testid="map-transit-limit"/.test(rm), '한계 줄 13px 계약이 바뀌었다');
+  ok(/text-\[12px\] leading-snug text-ink-soft" data-testid="map-note-detail"/.test(rm), '상세 안내가 12px 각주다(v23.88 ④)');
+  ok(/text-\[12px\] leading-snug text-ink-soft" data-testid="map-transit-limit"/.test(rm), '한계 줄 13px 계약이 바뀌었다');
   return 'map-note py-1.5 · badges mb-1 · badge-detail/note-detail py-0.5 · segments py-1.5 · 13px 유지';
 });
 

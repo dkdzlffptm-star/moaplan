@@ -39,8 +39,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.94', BUILD_TAG); /* v23.90 회차 — 버전 리터럴 갱신 */
-  ok(pkg.version === '0.8.94', pkg.version);
+  ok(BUILD_TAG === 'v23.95', BUILD_TAG); /* v23.90 회차 — 버전 리터럴 갱신 */
+  ok(pkg.version === '0.8.95', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -122,13 +122,14 @@ check('④ 상단 띠 중첩 완화 + 타일 로딩 안내 이동 — 랜드마�
   ok(/onDismissLandmarkFollowUp: \(\) => setLandmarkFollowUp\(null\)/.test(ps), '후속 안내 닫기가 상태를 지우지 않는다');
   const lf = code('src/components/map/LeafletMap.tsx');
   const lfAt = lf.indexOf('지도 타일 불러오는 중');
-  const lfBlock = lf.slice(lfAt - 500, lfAt + 400);
+  /* v23.95 ⑦ 계약 갱신 — motion-reduce:animate-none 이 붙어 창을 '<div' 시작으로 좁힌다(오프라인 배너 오탐 방지) */
+  const lfBlock = lf.slice(lf.lastIndexOf('<div', lfAt), lfAt + 400);
   ok(/data-testid="map-loading-notice"/.test(lfBlock), '기본 지도 로딩 안내에 testid 가 없다');
   ok(/left-1\/2 top-\[46px\]/.test(lfBlock) && /-translate-x-1\/2/.test(lfBlock) && !/inset-x-2 top-2/.test(lfBlock), '기본 지도 로딩 안내가 지도 위 배지 아래 가운데가 아니다');
   ok(/tiles === 'loading' \? 'whitespace-nowrap rounded-full px-2\.5 py-0\.5' : 'rounded-xl px-2 py-1'/.test(lfBlock), '기본 지도 실패 문구가 360px 에서 줄바꿈되지 않는다(nowrap 조건부 아님)');
   const gm = code('src/components/map/GoogleMapView.tsx');
   const gmAt = gm.indexOf('지도 타일 불러오는 중');
-  const gmBlock = gm.slice(gmAt - 500, gmAt + 400);
+  const gmBlock = gm.slice(gm.lastIndexOf('<div', gmAt), gmAt + 400);
   ok(/data-testid="map-loading-notice"/.test(gmBlock) && /left-1\/2 top-\[46px\]/.test(gmBlock) && /-translate-x-1\/2/.test(gmBlock), '구글 지도 로딩 안내가 배지 아래 가운데 알약이 아니다');
   return '후속 안내 중 live-hint·guest-first-save-strip 숨김 · 타일 로딩 안내 top-38 가운데 알약(해외 배지 바로 아래 · 토스트와 분리)';
 });
@@ -149,7 +150,7 @@ check("⑤ 지도 각주 한 줄·중복 해소 + 외부 지도 길찾기 터치
   ok(/px-2\.5/.test(ext), '외부 지도 길찾기 좌우 여백이 보강되지 않았다');
   const detailAt = rm.indexOf('data-testid="map-note-detail"');
   const detailBlock = rm.slice(detailAt - 200, detailAt + 300);
-  ok(/mt-0\.5 text-\[12px\] leading-snug text-ink-mute/.test(detailBlock), '각주 12px·ink-mute 톤이 바뀌었다');
+  ok(/mt-0\.5 text-\[12px\] leading-snug text-ink-soft/.test(detailBlock), '각주 12px·ink-mute 톤이 바뀌었다');
   return '각주 1줄(도보 4km/h 추정) · 한계 1줄(미계산) · 외부 길찾기 30px 보임 + after ±7px = 44px';
 });
 

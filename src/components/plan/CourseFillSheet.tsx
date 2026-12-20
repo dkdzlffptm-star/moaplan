@@ -112,7 +112,7 @@ export function CourseFillSheet({
       <div className="space-y-2 pb-2" data-testid="course-fill-list">
         {loading && (
           <div className="flex items-center justify-center gap-2 py-10 text-[12.5px] font-semibold text-ink-mute">
-            <Loader2 size={16} className="animate-spin" /> {tr('코스를 불러오는 중…', 'Loading courses…')}
+            <Loader2 size={16} className="animate-spin motion-reduce:animate-none" /> {tr('코스를 불러오는 중…', 'Loading courses…')}
           </div>
         )}
         {days === 1 && (
@@ -154,7 +154,7 @@ export function CourseFillSheet({
                 className="mt-2.5 flex w-full items-center justify-center gap-1.5 rounded-xl bg-brand py-2.5 text-[12.5px] font-bold text-white disabled:opacity-60"
                 data-testid={`course-fill-apply-${tpl.id}`}
               >
-                {filling === tpl.id ? <Loader2 size={14} className="animate-spin" /> : <Compass size={14} />}
+                {filling === tpl.id ? <Loader2 size={14} className="animate-spin motion-reduce:animate-none" /> : <Compass size={14} />}
                 {filling === tpl.id
                   ? tr('담는 중…', 'Adding…')
                   : tr(`${tpl.items.length}곳 이 일정에 담기`, `Add ${tpl.items.length} places`)}

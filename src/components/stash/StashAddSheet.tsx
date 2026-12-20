@@ -520,7 +520,7 @@ export function StashAddSheet({
                       data-testid="stash-add-add"
                       aria-label={tr(`${row.name} 바로 담기`, `Save ${row.name} now`)}
                     >
-                      {busy ? <Loader2 size={10} className="animate-spin" /> : <Plus size={10} />}
+                      {busy ? <Loader2 size={10} className="animate-spin motion-reduce:animate-none" /> : <Plus size={10} />}
                       {tr('담기', 'Save')}
                     </button>
                   )}
@@ -529,7 +529,7 @@ export function StashAddSheet({
             })}
             {searching && rows.length === 0 && (
               <p className="flex items-center justify-center gap-1 px-2 py-3 text-[11px] text-ink-faint">
-                <Loader2 size={12} className="animate-spin" /> {tr('장소를 찾는 중…', 'Looking for places…')}
+                <Loader2 size={12} className="animate-spin motion-reduce:animate-none" /> {tr('장소를 찾는 중…', 'Looking for places…')}
               </p>
             )}
             {rows.length > 0 && (
@@ -579,7 +579,7 @@ export function StashAddSheet({
               className="btn-primary mt-1.5 flex w-full items-center justify-center gap-1 py-2 text-[12px]"
               data-testid="stash-add-link"
             >
-              {linkBusy ? <Loader2 size={13} className="animate-spin" /> : <BookmarkPlus size={13} />}
+              {linkBusy ? <Loader2 size={13} className="animate-spin motion-reduce:animate-none" /> : <BookmarkPlus size={13} />}
               {linkBusy ? tr('링크 읽는 중…', 'Reading link…') : tr('링크 읽어서 담기', 'Read & save')}
             </button>
           </div>

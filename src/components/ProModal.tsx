@@ -86,7 +86,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
     <Modal open={open} onClose={onClose} label={tr('모아플랜 팀 패스 요금제', 'MoaPlan Team Pass pricing')}>
       <div className="flex items-start justify-between">
         <div>
-          <div className="mb-2 flex flex-wrap items-center gap-1.5">
+          <div className="mb-1 flex flex-wrap items-center gap-1.5">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#3186FF] to-[#7B61FF] px-2.5 py-1 text-[12px] font-extrabold tracking-wide text-white">
               <Crown size={12} /> MOAPLAN TEAM PASS
             </span>
@@ -111,7 +111,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
            * 아래 경계 카드(pro-free-forever)가 한 줄로 갖고 있으므로 여기서 두 번 말하지 않는다
            * (3자 공통 지적: "무료/유료 경계가 문단·카드·접힌 표로 흩어져 있어 한 화면에서 안 읽힌다").
            */}
-          <p className="mt-0.5 text-[12.5px] leading-relaxed text-ink-soft" data-testid="pro-positioning">
+          <p className="mt-0 text-[12.5px] leading-snug text-ink-soft" data-testid="pro-positioning">
             {/*
              * v23.69 ③ — '무료 대비 팀 패스만의 실질적 차이'를 한 줄로 분명히(GPT·Gemini: "혜택이 CSV·PDF에 집중").
              * 무료 한도(AI 2회·영수증 3장)와의 차이를 문장 안에 직접 대비하고, 리포트·오프라인 팩을 함께 말한다.
@@ -140,12 +140,12 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
        * 항목별 비교표는 필요할 때 펼치는 토글로 내린다(접힌 채로도 5개 항목·3,900원 기준 줄은 요약에 보인다).
        * 무료 한도 기준은 **이 한 곳에서만** 말한다(v23.31 계약) — 표에는 횟수만 적는다.
        */}
-      <div className="mt-1 rounded-xl bg-[#F7F8FA] px-3 py-0.5" data-testid="pro-free-note">
+      <div className="mt-0.5 rounded-xl bg-[#F7F8FA] px-3 py-0" data-testid="pro-free-note">
         {/* v23.46 ① — '베타에서는 지금 쓰는 기기에서 세요'라는 기준 문장은 그대로 남긴다(v23.31 계약). */}
-        <p className="text-[12px] leading-relaxed text-ink-soft" data-testid="pro-free-basis">
+        <p className="text-[12px] leading-snug text-ink-soft" data-testid="pro-free-basis">
           {tr(
-            '무료 한도는 AI 계정당 2회 · 영수증 일정당 3장, 지금 쓰는 기기에서 세요.',
-            'Free caps: 2 AI courses per account, 3 receipt scans per plan, counted on this device.',
+            '무료 한도는 AI 계정당 2회 · 영수증 일정당 3장, 지금 쓰는 기기에서 세요 · 포토북은 일정당 30장까지 무료예요.',
+            'Free caps: 2 AI courses per account, 3 receipt scans per plan, counted on this device · photo books: up to 30 photos per plan.',
           )}
         </p>
       </div>
@@ -196,7 +196,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
                 key={opt.id}
                 type="button"
                 onClick={() => setSelected(opt.id)}
-                className={`w-full rounded-2xl border px-3.5 py-2 text-left transition-all ${
+                className={`w-full rounded-2xl border px-3.5 py-1.5 text-left transition-all ${
                   active ? 'border-brand bg-brand-50/70 ring-2 ring-brand/15' : 'border-[#E5E8EB] bg-white'
                 }`}
                 data-testid={`pro-option-${opt.id}`}
@@ -257,7 +257,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
        * 위 한 줄이 들어왔다), 금액은 여기에 쓰지 않는다(3,900원 화면 1회 · v23.43 ④ 계약).
        */}
       {!pro && (
-        <div className="mt-1 grid grid-cols-[1fr_1.18fr] gap-1.5" data-testid="pro-pass-example">
+        <div className="mt-0.5 grid grid-cols-[1fr_1.18fr] gap-1.5" data-testid="pro-pass-example">
           <div className="rounded-lg bg-[#F1F8F3] px-1.5 py-0.5" data-testid="pro-pass-free-box">
             <p className="text-[12px] font-extrabold leading-tight text-[#12724B]">
               {tr('무료로 충분한 것', 'Enough for free')}
@@ -278,7 +278,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
         </div>
       )}
       {!pro && (
-        <div className="mt-1 overflow-hidden rounded-xl border border-[#E5E8EB]" data-testid="pro-compare-glance">
+        <div className="mt-0.5 overflow-hidden rounded-xl border border-[#E5E8EB]" data-testid="pro-compare-glance">
           {/*
            * v23.58 ① — **무료/유료 경계를 접지 않은 한 카드로 고정**(3자 공통 최다 지적: Claude 4.0).
            *   위: 계속 무료인 네 가지(실시간 위치 공유·일정 공유·기본 지도·N빵 정산) — '왜 돈을 내야 하지'의 답.
@@ -299,17 +299,17 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
             * 출시 후 가격을 한 문장에 섞어 GPT 평가에서 혼동 지적을 받았다. 두 상태를 지금/출시 후 라벨로
             * 분리해 두 줄로 읽히게 한다(금액은 여전히 이 화면 1곳 · v23.43 ④ 계약 유지).
             */}
-          <div className="border-b border-[#FDE8C8] bg-[#FFFBF2] px-2.5 py-0.5 text-center text-[12px]" data-testid="pro-free-baseline">
+          <div className="border-b border-[#FDE8C8] bg-[#FFFBF2] px-2.5 py-[2px] text-center text-[12px]" data-testid="pro-free-baseline">
             <p className="flex flex-wrap items-center justify-center gap-x-1 text-[12px] font-extrabold leading-4 text-[#12724B]" data-testid="pro-status-now">
               <span className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[#12724B]" aria-hidden="true" />
-              {tr('지금은 베타 무료 체험 중', 'Beta free trial now')}
+              {tr('지금은 베타 무료 체험 중 (정식 출시 전까지)', 'Beta free trial now (until launch)')}
             </p>
             <p className="mt-0.5 flex flex-wrap items-center justify-center gap-x-1 text-[12px] font-bold leading-4 text-[#8A5A08]" data-testid="pro-status-launch">
               <span className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[#B4780A]" aria-hidden="true" />
-              {tr('정식 출시 후 유료 전환 예정', 'Paid Team Pass after launch')}
+              {tr('정식 출시 후 유료 전환 예정 · 출시 일정 미정', 'Paid Team Pass after launch · date TBD')}
             </p>
           </div>
-          <div className="border-b border-[#EEF1F5] bg-white px-2.5 py-1" data-testid="pro-free-forever">
+          <div className="border-b border-[#EEF1F5] bg-white px-2.5 py-0.5" data-testid="pro-free-forever">
             <p className="flex flex-wrap items-center gap-x-1 text-[12px] leading-snug">
               <span className="font-extrabold text-[#12724B]">{tr('계속 무료', 'Always free')}</span>
               <span className="font-semibold text-ink-soft">
@@ -333,30 +333,30 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
            */}
           <div className="border-t border-[#F2F4F6] bg-[#FBFCFD] px-2.5 py-0.5" data-testid="pro-pass-unlocks">
             <p className="text-[12px] font-extrabold leading-4 text-brand-700">{tr('패스에서 열려요', 'Unlocked with a pass')}</p>
-            <ul className="mt-1 grid grid-cols-2 gap-x-1 gap-y-1 text-[12px]">
-              <li className="flex h-7 items-center justify-between gap-1 rounded-md bg-white px-1.5 ring-1 ring-[#EAF0F7]">
+            <ul className="mt-0.5 grid grid-cols-2 gap-x-1 gap-y-[3px] text-[12px]">
+              <li className="flex h-6 items-center justify-between gap-1 rounded-md bg-white px-1.5 ring-1 ring-[#EAF0F7]">
                 <span className="truncate font-semibold text-ink-soft">{tr('AI 코스', 'AI course')}</span>
                 <span className="shrink-0 font-extrabold text-brand-700">{tr('2회↑ 무제한', '2+ unlimited')}</span>
               </li>
-              <li className="flex h-7 items-center justify-between gap-1 rounded-md bg-white px-1.5 ring-1 ring-[#EAF0F7]">
+              <li className="flex h-6 items-center justify-between gap-1 rounded-md bg-white px-1.5 ring-1 ring-[#EAF0F7]">
                 <span className="truncate font-semibold text-ink-soft">{tr('영수증', 'Receipts')}</span>
                 <span className="shrink-0 font-extrabold text-brand-700">{tr('3장↑ 무제한', '3+ unlimited')}</span>
               </li>
               <li
-                className="flex h-7 items-center justify-between gap-1 rounded-md bg-white px-1.5 ring-1 ring-[#EAF0F7]"
+                className="flex h-6 items-center justify-between gap-1 rounded-md bg-white px-1.5 ring-1 ring-[#EAF0F7]"
                 title={tr('무료는 미리보기까지 · 팀 패스는 CSV·PDF·복사', 'Preview for free · CSV·PDF·copy with a pass')}
               >
                 <span className="truncate font-semibold text-ink-soft">{tr('정산 리포트', 'Report')}</span>
                 <span className="shrink-0 font-extrabold text-brand-700">{tr('CSV·PDF', 'CSV·PDF')}</span>
               </li>
               <li
-                className="flex h-7 items-center justify-between gap-1 rounded-md bg-white px-1.5 ring-1 ring-[#EAF0F7]"
+                className="flex h-6 items-center justify-between gap-1 rounded-md bg-white px-1.5 ring-1 ring-[#EAF0F7]"
                 title={tr('무료는 미리보기까지 · 팀 패스는 저장·열람', 'Preview for free · save·view with a pass')}
               >
                 <span className="truncate font-semibold text-ink-soft">{tr('오프라인팩', 'Offline')}</span>
                 <span className="shrink-0 font-extrabold text-brand-700">{tr('저장·열람', 'Save·view')}</span>
               </li>
-              <li className="col-span-2 flex h-7 items-center justify-between gap-1 rounded-md bg-white px-1.5 ring-1 ring-[#EAF0F7]">
+              <li className="col-span-2 flex h-6 items-center justify-between gap-1 rounded-md bg-white px-1.5 ring-1 ring-[#EAF0F7]">
                 <span className="truncate font-semibold text-ink-soft">{tr('포토북 사진 담기', 'Photo book')}</span>
                 <span className="shrink-0 font-extrabold text-brand-700">{tr('30장↑ 무제한', '30+ unlimited')}</span>
               </li>
@@ -415,8 +415,8 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
           <p data-testid="pro-terms-group-now">
             <strong className="font-extrabold text-ink">{tr('지금 (베타)', 'Now (beta)')}</strong>{' '}
             {tr(
-              '실결제 없이 이 기기 1대에서만 30일 체험이 켜져요. 웹앱이라 스토어 결제가 아직 없어요.',
-              'No real payment — a 30-day trial turns on for this device only. It is a web app, so there is no store billing yet.',
+              '실결제 없이 이 기기 1대에서만 30일 체험이 켜져요. 베타 기간은 정식 출시 전까지이고, 출시 일정은 아직 정해지지 않았어요. 웹앱이라 스토어 결제가 아직 없어요.',
+              'No real payment — a 30-day trial turns on for this device only. Beta runs until the official launch, whose date is not set yet. It is a web app, so there is no store billing yet.',
             )}
           </p>
           <p data-testid="pro-terms-group-after">

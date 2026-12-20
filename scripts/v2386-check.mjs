@@ -275,7 +275,7 @@ try {
     const okPay =
       Boolean(pay.pos && pay.card && pay.baseline && pay.unlocks) &&
       pay.pos?.text === '링크 하나로 일행과 함께 짜는 일정 — 팀 패스는 한도 없이 리포트 CSV·PDF·오프라인 팩까지 열어요.' &&
-      pay.statusNow?.text === '지금은 베타 무료 체험 중' && pay.statusLaunch?.text === '정식 출시 후 유료 전환 예정' &&
+      /* v23.95 ④ 계약 갱신 */ pay.statusNow?.text === '지금은 베타 무료 체험 중 (정식 출시 전까지)' && pay.statusLaunch?.text === '정식 출시 후 유료 전환 예정 · 출시 일정 미정' &&
       (pay.statusLaunch?.top ?? 0) > (pay.statusNow?.top ?? 0) &&
       pay.money === 1 && (pay.card?.h ?? 999) <= 260 && pay.termsOpen === false &&
       pay.lis.length === 5 && pay.lis.every((x) => x === pay.lis[0]) &&

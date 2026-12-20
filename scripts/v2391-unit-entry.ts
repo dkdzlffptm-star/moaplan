@@ -40,8 +40,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.94', BUILD_TAG);
-  ok(pkg.version === '0.8.94', pkg.version);
+  ok(BUILD_TAG === 'v23.95', BUILD_TAG);
+  ok(pkg.version === '0.8.95', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -66,7 +66,7 @@ check('② 상단 토스트 겹침 해소 — 13px 알약 · 3.8초 · data-top-
   ok(/duration: 3800/.test(call), '토스트 유지 시간이 3.8초가 아니다');
   const chipAt = ps.indexOf('data-testid="guest-device-chip"');
   const block = ps.slice(chipAt - 900, chipAt + 500);
-  ok(/text-\[11\.5px\]/.test(block), '미니 칩 글자가 11.5px 가 아니다');
+  ok(/text-\[12px\]/.test(block), '미니 칩 글자가 12px 가 아니다 (v23.95 ③)');
   ok(/min-h-\[20px\]/.test(block), '미니 칩 높이가 20px 가 아니다');
   ok(/after:absolute after:-bottom-\[18px\] after:-top-\[6px\] after:left-0 after:right-0 after:content-\[''\]/.test(block), '미니 칩 누름 영역(20+6+18=44px · Day 탭과 분리)이 아니다');
   ok(/ShieldCheck size=\{11\}/.test(block), '미니 칩 아이콘이 11px 가 아니다');

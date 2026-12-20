@@ -43,8 +43,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.94', BUILD_TAG);
-  ok(pkg.version === '0.8.94', pkg.version);
+  ok(BUILD_TAG === 'v23.95', BUILD_TAG);
+  ok(pkg.version === '0.8.95', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -54,10 +54,10 @@ check("② 지도 하단 안내 1줄 통합 — '도보 4km/h 추정' + '구간 
   ok(/data-testid="map-note-footnotes"/.test(rm), 'map-note-footnotes 묶음이 없다');
   const detailAt = rm.indexOf('data-testid="map-note-detail"');
   ok(detailAt > 0, 'map-note-detail 이 없다');
-  ok(/className="mt-0\.5 text-\[12px\] leading-snug text-ink-mute" data-testid="map-note-detail" role="note"/.test(rm), 'map-note-detail 이 12px ink-mute 각주가 아니다');
+  ok(/className="mt-0\.5 text-\[12px\] leading-snug text-ink-soft" data-testid="map-note-detail" role="note"/.test(rm), 'map-note-detail 이 12px ink-soft 각주가 아니다');
   const detailBlock = rm.slice(detailAt, rm.indexOf('</p>', detailAt));
   ok(/도보 4km\/h 추정/.test(detailBlock), "한 줄 각주에 '도보 4km/h 추정' 이 없다");
-  ok(/<span className="text-\[12px\] leading-snug text-ink-mute" data-testid="map-transit-limit" title=\{trText\('구간 탭 시 외부 지도 길찾기 · 대중교통·운전은 미계산'/.test(detailBlock), "구간 탭 안내·미계산 title 이 한 줄 안에 없다");
+  ok(/<span className="text-\[12px\] leading-snug text-ink-soft" data-testid="map-transit-limit" title=\{trText\('구간 탭 시 외부 지도 길찾기 · 대중교통·운전은 미계산'/.test(detailBlock), "구간 탭 안내·미계산 title 이 한 줄 안에 없다");
   ok(/trText\('구간 탭 시 길찾기'/.test(detailBlock), "보이는 '구간 탭 시 길찾기' 문구가 없다(360px 한 줄)");
   ok(!/도보 4km\/h 직선거리 어림값/.test(rm), '옛 4km/h 각주 문구가 남았다');
   ok(!/구간을 누르면 지도 앱 길찾기 · 대중교통·운전은 미계산/.test(rm), '옛 한계 줄 문구가 남았다');
@@ -90,7 +90,7 @@ check("④ 08 복원 미리보기 라벨·목록 분리 + 07b 원화 안내 11px
   ok(/data-testid="restore-preview-titles"/.test(me), 'restore-preview-titles 가 없다');
   const tAt = me.indexOf('data-testid="restore-preview-titles"');
   const tBlock = me.slice(tAt - 200, tAt + 1600);
-  ok(/data-testid="restore-preview-titles-label"/.test(tBlock) && /text-\[11px\] font-bold[^"]*text-ink-mute/.test(tBlock), '라벨이 11px 캡션 줄이 아니다');
+  ok(/data-testid="restore-preview-titles-label"/.test(tBlock) && /text-\[12px\] font-bold[^"]*text-ink-soft/.test(tBlock), '라벨이 12px 캡션 줄이 아니다');
   ok(/data-testid="restore-preview-titles-list"/.test(tBlock) && /text-\[12\.5px\] font-semibold leading-snug text-ink"/.test(tBlock), '목록이 12.5px text-ink 별도 줄이 아니다');
   ok(/복원될 일정/.test(tBlock) && /Plans to restore/.test(tBlock), "'복원될 일정' 라벨이 없다");
   ok(/restorePreview\.planTitles\s*\.slice\(0,\s*3\)/.test(tBlock), '일정 제목 최대 3개 유지가 깨졌다');
@@ -102,7 +102,7 @@ check("④ 08 복원 미리보기 라벨·목록 분리 + 07b 원화 안내 11px
   const hintAt = ps.indexOf('data-testid="place-cost-hint"');
   ok(hintAt > 0, 'place-cost-hint 가 없다');
   const hintBlock = ps.slice(hintAt - 220, hintAt + 220);
-  ok(/text-\[11px\] font-medium leading-\[14px\] text-ink-soft/.test(hintBlock), '원화 안내가 11px ink-soft 가 아니다');
+  ok(/text-\[12px\] font-medium leading-\[15px\] text-ink-soft/.test(hintBlock), '원화 안내가 12px ink-soft 가 아니다');
   ok(!/text-\[10px\] leading-tight text-ink-faint/.test(ps), '옛 10px 옅은 회색 안내가 남았다');
   ok(/해외도 원화로 환산해 적어요/.test(hintBlock), '원화 환산 안내 문구가 없다');
   return "복원 미리보기 라벨 11px 캡션 + 목록 12.5px text-ink 별도 줄 · 07b 안내 11px ink-soft(14px 줄높이)";
@@ -119,14 +119,14 @@ check("⑤ 상단 토스트 조작법 첫 1~2회 노출 — toast-first-hint(토
   ok(/data-testid="toast-first-hint"/.test(toast) && /누르면 닫기 · 길게 누르면 유지/.test(toast), '첫 안내 줄이 없다');
   const hintAt = toast.indexOf('data-testid="toast-first-hint"');
   const hintBlock = toast.slice(hintAt - 400, hintAt + 500);
-  ok(/aria-hidden="true"/.test(hintBlock) && /absolute left-1\/2 top-\[42px\]/.test(hintBlock), '첫 안내 줄이 알약 아래 장식 요소가 아니다');
+  ok(/aria-hidden="true"/.test(hintBlock) && /absolute left-1\/2 top-\[38px\]/.test(hintBlock), '첫 안내 줄이 알약 아래 장식 요소가 아니다');
   ok(hintAt > toast.indexOf('data-testid="toast-close"'), '첫 안내가 토스트 본문 안에 들어간다(innerText 오염)');
   ok(/toast && toastDismissible && firstHint &&/.test(toast), '상단 닫힘 가능 알약에서만 안내를 띄우지 않는다');
   ok(/root\.setAttribute\('data-top-toast', firstHint \? 'hint' : '1'\)/.test(toast), "data-top-toast 를 'hint' 로 켜지 않는다");
-  ok(/html\[data-top-toast='hint'\] \.plan-toast-spacer\s*\{[^}]*height:\s*60px/.test(css), '안내 줄 높이만큼 자리를 비우는 규칙(60px)이 없다');
+  ok(/html\[data-top-toast='hint'\] \.plan-toast-spacer\s*\{[^}]*height:\s*56px/.test(css), '안내 줄 높이만큼 자리를 비우는 규칙(56px)이 없다');
   ok(/html\[data-top-toast='1'\] \.plan-toast-spacer\s*\{[^}]*height:\s*38px/.test(css), '기존 38px 자리 확보 규칙이 사라졌다');
   ok(/aria-describedby=\{toastDismissible \? 'toast-usage-hint' : undefined\}/.test(toast) && /id="toast-usage-hint"[^>]*sr-only|className="sr-only"[^>]*data-testid="toast-usage-hint"|id="toast-usage-hint" className="sr-only"/.test(toast), '스크린리더 안내 연결이 사라졌다');
-  return 'toast-first-hint(2회 제한 · 형제 요소 · 42px 아래) · data-top-toast=hint → spacer 60px · sr-only 유지';
+  return 'toast-first-hint(2회 제한 · 형제 요소 · 38px 아래 · 11.5px) · data-top-toast=hint → spacer 56px · sr-only 유지';
 });
 
 /* ⑥ */
@@ -151,7 +151,7 @@ check('⑦ 지도 로딩 오인 방지 — 반투명 막(map-loading-veil) + 도
     ok(/data-testid="map-loading-veil"/.test(src) && /bg-white\/55/.test(src) && /aria-hidden="true"/.test(src), `${name} 지도 로딩 막이 없다`);
     const at = src.indexOf('지도 타일 불러오는 중');
     const block = src.slice(at - 700, at + 300);
-    ok(/data-testid="map-loading-notice"/.test(block) && /<Loader2 size=\{10\} className="[^"]*animate-spin"/.test(block) && /role="status"/.test(block), `${name} 지도 로딩 알약에 도는 표시가 없다`);
+    ok(/data-testid="map-loading-notice"/.test(block) && /<Loader2 size=\{10\} className="[^"]*animate-spin motion-reduce:animate-none"/.test(block) && /role="status"/.test(block), `${name} 지도 로딩 알약에 도는 표시가 없다`);
     ok(/top-\[46px\]/.test(block) && /left-1\/2/.test(block) && /-translate-x-1\/2/.test(block), `${name} 지도 로딩 알약 위치가 바뀌었다`);
   }
   ok(/!tilesOk && !failed \? 'mp-map-fallback' : 'bg-\[#E8EEF4\]'/.test(gm), '구글맵 로딩 배경 mp-map-fallback 이 사라졌다');

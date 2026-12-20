@@ -236,7 +236,7 @@ export function LoginScreen({ onLogin, errorMessage }: { onLogin: (user: AppUser
                   data-provider-ready={ready ? 'true' : 'false'}
                 >
                   {busy === p.id ? (
-                    <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+                    <span className="h-4 w-4 animate-spin motion-reduce:animate-none rounded-full border-2 border-current border-t-transparent" />
                   ) : (
                     // 미오픈 로그인도 아이콘이 보이게 — 흰 Apple 아이콘이 연회색 배경에 묻히던 문제(v23.29).
                     <span className={ready ? '' : 'opacity-75 grayscale'}>{p.icon}</span>

@@ -93,7 +93,7 @@ export function NicknameSheet({
       subtitle={tr('한 칸이면 충분해요 · 나중에 마이에서 바꿀 수 있어요.', 'One field is enough — change it anytime in My.')}
       footer={
         <button type="button" className="btn-primary" disabled={saving} onClick={() => void save()} data-testid="nickname-save">
-          {saving ? <Loader2 size={15} className="animate-spin" /> : <UserRound size={15} />}
+          {saving ? <Loader2 size={15} className="animate-spin motion-reduce:animate-none" /> : <UserRound size={15} />}
           {saving ? tr('저장하는 중…', 'Saving…') : tr('이 이름으로 함께 쓰기', 'Use this name')}
         </button>
       }

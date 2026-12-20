@@ -40,8 +40,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.94', BUILD_TAG);
-  ok(pkg.version === '0.8.94', pkg.version);
+  ok(BUILD_TAG === 'v23.95', BUILD_TAG);
+  ok(pkg.version === '0.8.95', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -83,9 +83,9 @@ check('② 게스트 시트 단계 대비 — 단계 칩(활성=색) · 지금 �
 /* ③ */
 check('③ 남은 11px → 11.5px 통일 — 지도 자세히 · 장소 누락 안내 · empty-flow · 홈 0 힌트', () => {
   const rm = code('src/components/plan/RouteMap.tsx');
-  ok(!/data-testid="map-note-more"/.test(rm) && /className="mt-0\.5 text-\[12px\] leading-snug text-ink-mute" data-testid="map-note-detail" role="note"/.test(rm), "v23.88 ④ '자세히' 별도 버튼은 없고 상세 안내가 12px 각주로 펼침 본문에 있다");
+  ok(!/data-testid="map-note-more"/.test(rm) && /className="mt-0\.5 text-\[12px\] leading-snug text-ink-soft" data-testid="map-note-detail" role="note"/.test(rm), "v23.88 ④ '자세히' 별도 버튼은 없고 상세 안내가 12px 각주로 펼침 본문에 있다");
   const missAt = rm.indexOf('장소를 눌러 지도 위치를 지정하면');
-  ok(missAt > 0 && /text-\[12px\] leading-snug text-ink-mute/.test(rm.slice(missAt - 200, missAt)), '장소 누락 안내가 12px 가 아니다');
+  ok(missAt > 0 && /text-\[12px\] leading-snug text-ink-soft/.test(rm.slice(missAt - 200, missAt)), '장소 누락 안내가 12px 가 아니다');
   const tl = code('src/components/plan/TimelineTab.tsx');
   ok(/text-\[12px\] font-semibold leading-snug text-ink-soft" data-testid="empty-flow"/.test(tl), 'empty-flow 가 12px ink-soft 캡션이 아니다(v23.80)');
   ok(/장소 추가/.test(tl) && /지도 핀/.test(tl) && /N빵 정산/.test(tl), '흐름 세 단계 문구가 사라졌다');

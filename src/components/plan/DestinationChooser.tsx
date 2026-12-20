@@ -145,7 +145,7 @@ export function DestinationChooser({
         </span>
       </span>
       {picking === dest.id ? (
-        <Loader2 size={13} className="shrink-0 animate-spin text-brand" />
+        <Loader2 size={13} className="shrink-0 animate-spin motion-reduce:animate-none text-brand" />
       ) : kind === 'global' ? (
         <span className="shrink-0 rounded-md bg-[#EEF5FF] px-1.5 py-0.5 text-[9.5px] font-extrabold text-brand">
           {tr('전 세계', 'Worldwide')}
@@ -245,7 +245,7 @@ export function DestinationChooser({
                   <p className="flex items-center gap-1 text-[9.5px] font-extrabold tracking-wide text-ink-faint">
                     <Globe2 size={10} className="shrink-0 text-brand" />
                     {tr('전 세계 도시', 'Cities worldwide')}
-                    {globalLoading && <Loader2 size={10} className="animate-spin text-brand" />}
+                    {globalLoading && <Loader2 size={10} className="animate-spin motion-reduce:animate-none text-brand" />}
                   </p>
                   {globalRows.map((dest) => renderRow(dest, 'global'))}
                 </div>

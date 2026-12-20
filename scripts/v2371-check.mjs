@@ -636,7 +636,7 @@ try {
     );
     record(
       '⑧ 지도 카드 위계 — 기본 줄 문구 유지·ink-mute(우더)→ 한계 줄 ink-faint · eta 배지 중립색',
-      /번호 핀을 누르면 장소 정보/.test(map.line?.text ?? '') && /배지를 누르면 근거/.test(map.line?.text ?? '') && (map.line?.h ?? 99) <= 30 && map.line?.color === 'rgb(139, 149, 161)' && map.eta?.bg === 'rgb(242, 244, 246)' && map.scrollW <= 390,
+      /번호 핀을 누르면 장소 정보/.test(map.line?.text ?? '') && /배지를 누르면 근거/.test(map.line?.text ?? '') && (map.line?.h ?? 99) <= 30 && map.line?.color === 'rgb(78, 89, 104)' && map.eta?.bg === 'rgb(242, 244, 246)' && map.scrollW <= 390,
       `기본 ${map.line?.h}px ${map.line?.color} · eta bg ${map.eta?.bg} · 넘침 ${map.scrollW}`,
     );
     record(

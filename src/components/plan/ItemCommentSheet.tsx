@@ -129,7 +129,7 @@ export function ItemCommentSheet({ open, onClose, itemTitle, itemId, currentUser
             data-testid="comment-send"
             className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand text-white disabled:bg-[#D5DCE4]"
           >
-            {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+            {submitting ? <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" /> : <Send className="h-4 w-4" />}
           </button>
         </form>
       }
@@ -137,7 +137,7 @@ export function ItemCommentSheet({ open, onClose, itemTitle, itemId, currentUser
       <div className="min-h-[180px] max-h-[50vh] overflow-y-auto py-1">
         {loading ? (
           <div className="flex h-40 items-center justify-center text-ink-faint">
-            <Loader2 className="h-5 w-5 animate-spin" />
+            <Loader2 className="h-5 w-5 animate-spin motion-reduce:animate-none" />
           </div>
         ) : comments.length === 0 ? (
           <div className="flex h-40 flex-col items-center justify-center gap-2 text-center text-ink-faint">
@@ -168,7 +168,7 @@ export function ItemCommentSheet({ open, onClose, itemTitle, itemId, currentUser
                       aria-label={tr('코멘트 삭제', 'Delete comment')}
                       className="shrink-0 rounded-md p-1 text-ink-faint active:bg-[#F2F4F6] disabled:opacity-50"
                     >
-                      {deleting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}
+                      {deleting ? <Loader2 className="h-3.5 w-3.5 animate-spin motion-reduce:animate-none" /> : <Trash2 className="h-3.5 w-3.5" />}
                     </button>
                   )}
                 </li>

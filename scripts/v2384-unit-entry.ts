@@ -42,8 +42,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.94', BUILD_TAG);
-  ok(pkg.version === '0.8.94', pkg.version);
+  ok(BUILD_TAG === 'v23.95', BUILD_TAG);
+  ok(pkg.version === '0.8.95', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -118,8 +118,8 @@ check('④ 중요 고지 13px 상향 + 게스트 시트 하단 밀도 — 로그
   ok(/data-testid="guest-sheet-login-note"/.test(g) && /로그인 → 복원까지 해야 이 계정에 남아요/.test(g), '복원 문장이 사라졌다');
   ok((g.match(/로그인 → 복원까지 해야 이 계정에 남아요/g) ?? []).length === 1, '복원 문장이 한 곳이 아니다');
   const rm = code('src/components/plan/RouteMap.tsx');
-  ok(/text-\[12px\] leading-snug text-ink-mute" data-testid="map-transit-limit"/.test(rm), '지도 한계 줄이 13px 이 아니다');
-  ok(/className="mt-0\.5 text-\[12px\] leading-snug text-ink-mute" data-testid="map-note-detail" role="note"/.test(rm), '지도 상세 안내(map-note-detail)가 12px 각주로 통일됐다(v23.88 ④)');
+  ok(/text-\[12px\] leading-snug text-ink-soft" data-testid="map-transit-limit"/.test(rm), '지도 한계 줄이 13px 이 아니다');
+  ok(/className="mt-0\.5 text-\[12px\] leading-snug text-ink-soft" data-testid="map-note-detail" role="note"/.test(rm), '지도 상세 안내(map-note-detail)가 12px 각주로 통일됐다(v23.88 ④)');
   ok(/text-\[13px\] font-bold leading-snug text-ink"\s*\n?\s*data-testid="map-route-fallback-notice"/.test(rm), '지도 폴백 고지가 13px 이 아니다');
   const ss = code('src/components/SettingsScreen.tsx');
   ok(/text-\[13px\] leading-relaxed text-\[#7A5A12\]\/90/.test(ss), '마이 게스트 경고 본문이 13px 이 아니다');
@@ -139,7 +139,7 @@ check("⑤ 페이월 5행 비교 정리 — 중복 접힌 비교표(pro-compare-
   ok(at > 0, 'pro-pass-unlocks 가 없다');
   const block = pro.slice(at, pro.indexOf('data-testid="pro-sample-previews"'));
   ok(/grid-cols-2/.test(block), '2열 격자가 아니다');
-  const cells = (block.match(/flex h-7 items-center justify-between/g) ?? []).length;
+  const cells = (block.match(/flex h-6 items-center justify-between/g) ?? []).length;
   ok(cells === 5, `정렬된 칸이 ${cells}개다(5개 기대)`);
   for (const word of ['AI 코스', '영수증', '정산 리포트', '오프라인팩', '포토북 사진 담기']) {
     ok(block.includes(word), `칸 이름 '${word}' 가 없다`);

@@ -42,8 +42,8 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(/^v23\.94$/.test(BUILD_TAG), BUILD_TAG);
-  ok(pkg.version === '0.8.94', pkg.version);
+  ok(/^v23\.95$/.test(BUILD_TAG), BUILD_TAG);
+  ok(pkg.version === '0.8.95', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -128,7 +128,7 @@ check('⑤ ProModal — 무료 한도와 팀 패스(3,900원/30일/최대 10명)
   const details = pro.slice(pro.lastIndexOf('<details', termsAt), termsAt + 200);
   ok(!/\sopen\b/.test(details), '자세한 이용 안내가 기본 펼침이다');
   const grid = pro.slice(pro.indexOf('data-testid="pro-pass-unlocks"'), pro.indexOf('data-testid="pro-sample-previews"'));
-  ok((grid.match(/flex h-7 items-center justify-between/g) ?? []).length === 5, '경계 격자 칸 수가 5가 아니다');
+  ok((grid.match(/flex h-6 items-center justify-between/g) ?? []).length === 5, '경계 격자 칸 수가 5가 아니다');
   const money = [...pro.matchAll(/[^\n]{0,60}3,900원[^\n]{0,30}/g)].map((m) => m[0].trim());
   ok(money.length <= 3, `3,900원 표기가 ${money.length}곳 — 화면이 시끄럽다`);
   for (const line of money) ok(/출시 후|일정 1건|정식/.test(line), `'출시 후' 맥락 없는 3,900원: ${line}`);

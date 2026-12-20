@@ -140,8 +140,8 @@ try {
   await addLandmark();
   const toast1 = await readToastState();
   record(
-    "⑤-1 390px — 상단 토스트 첫 조작 안내 — 1회째 알약 아래 '누르면 닫기 · 길게 누르면 유지'(aria-hidden · 알약 밖 형제 · 10px) · 토스트 innerText 는 메시지 그대로 · 자리 확보 60px",
-    Boolean(toast1?.hint) && toast1?.hint?.text === '누르면 닫기 · 길게 누르면 유지' && toast1?.hint?.hidden === 'true' && toast1?.hint?.insideToast === false && toast1?.hint?.fs === 10 && toast1?.text === 'Day 1에 추가했어요 · 도톤보리' && (toast1?.hint?.rect?.top ?? 0) >= (toast1?.rect?.bottom ?? 0) + 2 && toast1?.spacerH === 60 && toast1?.topAttr === 'hint' && toast1?.stored === '1' && toast1?.overlapHintBar === false && (toast1?.scrollW ?? 999) <= 390,
+    "⑤-1 390px — 상단 토스트 첫 조작 안내 — 1회째 알약 아래 '누르면 닫기 · 길게 누르면 유지'(aria-hidden · 알약 밖 형제 · 11.5px) · 토스트 innerText 는 메시지 그대로 · 자리 확보 56px",
+    Boolean(toast1?.hint) && toast1?.hint?.text === '누르면 닫기 · 길게 누르면 유지' && toast1?.hint?.hidden === 'true' && toast1?.hint?.insideToast === false && toast1?.hint?.fs === 11.5 && toast1?.text === 'Day 1에 추가했어요 · 도톤보리' && (toast1?.hint?.rect?.top ?? 0) >= (toast1?.rect?.bottom ?? 0) + 2 && toast1?.spacerH === 56 && toast1?.topAttr === 'hint' && toast1?.stored === '1' && toast1?.overlapHintBar === false && (toast1?.scrollW ?? 999) <= 390,
     toast1 ? `"${toast1.text}" · hint "${toast1.hint?.text}" ${toast1.hint?.rect?.top}~${toast1.hint?.rect?.bottom} inside=${toast1.hint?.insideToast} · toast ${toast1.rect?.top}~${toast1.rect?.bottom} · spacer=${toast1.spacerH} attr=${toast1.topAttr} stored=${toast1.stored} · scrollW=${toast1.scrollW}` : '토스트 없음',
   );
   await shot(p, '01-toast-first-hint-390');
@@ -191,8 +191,8 @@ try {
   await addLandmark();
   const toast2 = await readToastState();
   record(
-    '⑤-4 2회째 상단 토스트 — 조작 안내 한 번 더(2/2) · stored=2 · 자리 확보 60px',
-    Boolean(toast2?.hint) && toast2?.hint?.text === '누르면 닫기 · 길게 누르면 유지' && toast2?.stored === '2' && toast2?.spacerH === 60 && toast2?.topAttr === 'hint',
+    '⑤-4 2회째 상단 토스트 — 조작 안내 한 번 더(2/2) · stored=2 · 자리 확보 56px',
+    Boolean(toast2?.hint) && toast2?.hint?.text === '누르면 닫기 · 길게 누르면 유지' && toast2?.stored === '2' && toast2?.spacerH === 56 && toast2?.topAttr === 'hint',
     toast2 ? `hint=${Boolean(toast2.hint)} stored=${toast2.stored} spacer=${toast2.spacerH} attr=${toast2.topAttr}` : '토스트 없음',
   );
   await p.getByTestId('toast-close').click().catch(() => undefined);
@@ -257,8 +257,8 @@ try {
     };
   });
   record(
-    "①-1 390px — 지도 하단 안내 1줄 통합 — '도보 4km/h 추정 · 구간 탭 시 길찾기'(12px ink-mute · h≤20) · 구간 안내 조각이 그 줄 안 · 옛 13px 한계 줄 문단 0 · 외부 지도 길찾기 36px 같은 줄 오른쪽 · 지도 안내 토글·출처 배지 유지 · 넘침 0",
-    Boolean(mapFooter.detail && mapFooter.limit && mapFooter.ext && mapFooter.toggle && mapFooter.source) && mapFooter.detail?.text === '도보 4km/h 추정 · 구간 탭 시 길찾기' && mapFooter.detail?.fs === 12 && (mapFooter.detail?.h ?? 99) <= 20 && /139, 149, 161/.test(mapFooter.detail?.color ?? '') && mapFooter.limit?.text === '구간 탭 시 길찾기' && mapFooter.limitInsideDetail === true && mapFooter.oldParagraph === false && /대중교통·운전은 미계산/.test(mapFooter.limit?.title ?? '') && mapFooter.ext?.text === '외부 지도 길찾기' && mapFooter.ext?.h === 36 && mapFooter.ext?.top <= mapFooter.detail?.bottom && mapFooter.ext?.bottom >= mapFooter.detail?.top && (mapFooter.foot?.h ?? 999) <= 40 && mapFooter.toggle?.text === '지도 안내' && /^지도 · (OSM|Google|Kakao)$/.test(mapFooter.source?.text ?? '') && mapFooter.pageScrollW <= 390,
+    "①-1 390px — 지도 하단 안내 1줄 통합 — '도보 4km/h 추정 · 구간 탭 시 길찾기'(12px ink-soft · h≤20) · 구간 안내 조각이 그 줄 안 · 옛 13px 한계 줄 문단 0 · 외부 지도 길찾기 36px 같은 줄 오른쪽 · 지도 안내 토글·출처 배지 유지 · 넘침 0",
+    Boolean(mapFooter.detail && mapFooter.limit && mapFooter.ext && mapFooter.toggle && mapFooter.source) && mapFooter.detail?.text === '도보 4km/h 추정 · 구간 탭 시 길찾기' && mapFooter.detail?.fs === 12 && (mapFooter.detail?.h ?? 99) <= 20 && /78, 89, 104/.test(mapFooter.detail?.color ?? '') && mapFooter.limit?.text === '구간 탭 시 길찾기' && mapFooter.limitInsideDetail === true && mapFooter.oldParagraph === false && /대중교통·운전은 미계산/.test(mapFooter.limit?.title ?? '') && mapFooter.ext?.text === '외부 지도 길찾기' && mapFooter.ext?.h === 36 && mapFooter.ext?.top <= mapFooter.detail?.bottom && mapFooter.ext?.bottom >= mapFooter.detail?.top && (mapFooter.foot?.h ?? 999) <= 40 && mapFooter.toggle?.text === '지도 안내' && /^지도 · (OSM|Google|Kakao)$/.test(mapFooter.source?.text ?? '') && mapFooter.pageScrollW <= 390,
     mapFooter.detail ? `detail "${mapFooter.detail.text}" h=${mapFooter.detail.h} fs=${mapFooter.detail.fs} · limit "${mapFooter.limit?.text}" inside=${mapFooter.limitInsideDetail} oldP=${mapFooter.oldParagraph} title="${mapFooter.limit?.title}" · ext ${mapFooter.ext?.h}px @${mapFooter.ext?.top}~${mapFooter.ext?.bottom} · foot h=${mapFooter.foot?.h} · note h=${mapFooter.note?.h} · toggle="${mapFooter.toggle?.text}" source="${mapFooter.source?.text}"` : 'map-note-detail 없음',
   );
   await shot(p, '04-map-footer-390');
@@ -320,10 +320,10 @@ try {
       };
     });
     const noteVisible = Boolean(form?.note && form?.body && form?.footerTop != null) && form.note.top >= form.body.top && form.note.bottom <= form.body.bottom && form.note.bottom <= form.footerTop;
-    const baseOk = Boolean(form) && form?.costLabel === '예상 비용 (원화 기준)' && form?.costHint?.text === '해외도 원화로 환산해 적어요' && form?.costHint?.fs === 11 && /rgb\(78, 89, 104\)/.test(form?.costHint?.color ?? '') && form?.costHint?.weight === '500' && (form?.costHint?.scrollW ?? 999) <= (form?.costHint?.clientW ?? 0) + 1 && form?.local?.placeholder === '예) 大阪市中央区難波1-2-3' && (form?.local?.phWidth ?? 999) <= (form?.local?.innerW ?? 0) - 8 && (form?.scrollW ?? 999) <= w;
+    const baseOk = Boolean(form) && form?.costLabel === '예상 비용 (원화 기준)' && form?.costHint?.text === '해외도 원화로 환산해 적어요' && form?.costHint?.fs === 12 && /rgb\(78, 89, 104\)/.test(form?.costHint?.color ?? '') && form?.costHint?.weight === '500' && (form?.costHint?.scrollW ?? 999) <= (form?.costHint?.clientW ?? 0) + 1 && form?.local?.placeholder === '예) 大阪市中央区難波1-2-3' && (form?.local?.phWidth ?? 999) <= (form?.local?.innerW ?? 0) - 8 && (form?.scrollW ?? 999) <= w;
     record(
       w === 390
-        ? "③ 390px — 07b 직접 입력: '해외도 원화로 환산해 적어요' 11px ink-soft(rgb(78,89,104) · 500) · 잘림 0 · 해외 지도 안내 줄 푸터에 잘림 0 · 넘침 0"
+        ? "③ 390px — 07b 직접 입력: '해외도 원화로 환산해 적어요' 12px ink-soft(rgb(78,89,104) · 500) · 잘림 0 · 해외 지도 안내 줄 푸터에 잘림 0 · 넘침 0"
         : '③-b 360px — 07b 직접 입력: 원화 안내·플레이스홀더 잘림 0 · 가로 넘침 0',
       w === 390 ? baseOk && form?.note?.text === '해외 장소는 구글맵·네이버지도로 열려요 · 카카오맵은 국내 전용이에요' && noteVisible : baseOk,
       form ? `hint "${form.costHint?.text}" fs=${form.costHint?.fs} ${form.costHint?.color} w=${form.costHint?.weight} h=${form.costHint?.h} ${form.costHint?.scrollW}/${form.costHint?.clientW} · note ${form.note?.top}~${form.note?.bottom} ≤ body ${form.body?.bottom} ≤ footer ${form.footerTop} visible=${noteVisible}` : '폼 없음',
@@ -380,7 +380,7 @@ try {
     const pv = await readPreview();
     const okPv = Boolean(pv) && backupTitles.length > 0 &&
       pv?.titles?.text === `복원될 일정 ${expectedTitles}` &&
-      pv?.label?.text === '복원될 일정' && pv?.label?.fs === 11 && /rgb\(139, 149, 161\)/.test(pv?.label?.color ?? '') &&
+      pv?.label?.text === '복원될 일정' && pv?.label?.fs === 12 && /rgb\(78, 89, 104\)/.test(pv?.label?.color ?? '') &&
       pv?.list?.text === expectedTitles && pv?.list?.fs === 12.5 && /rgb\(25, 31, 40\)/.test(pv?.list?.color ?? '') &&
       (pv?.label?.bottom ?? 0) <= (pv?.list?.top ?? 0) + 1 && (pv?.list?.top ?? 0) > (pv?.label?.top ?? 0) &&
       (pv?.titles?.scrollW ?? 999) <= (pv?.titles?.clientW ?? 0) + 1 && (pv?.list?.scrollW ?? 999) <= (pv?.list?.clientW ?? 0) + 1 &&
@@ -388,7 +388,7 @@ try {
       pv?.cancel === true && pv?.confirm === true && (pv?.scrollW ?? 999) <= w;
     record(
       w === 390
-        ? "④ 390px — 08 복원 미리보기: '복원될 일정' 라벨 11px 캡션(회색) + 제목 목록 12.5px text-ink 별도 줄 · 최대 3개 + '+ N건' · 잘림 0 · 넘침 0"
+        ? "④ 390px — 08 복원 미리보기: '복원될 일정' 라벨 12px 캡션(ink-soft) + 제목 목록 12.5px text-ink 별도 줄 · 최대 3개 + '+ N건' · 잘림 0 · 넘침 0"
         : '④-b 360px — 복원 미리보기 라벨·목록 분리 유지 · 목록 줄바꿈으로 전체 보임 · 가로 넘침 0',
       okPv,
       pv ? `label "${pv.label?.text}" fs=${pv.label?.fs} ${pv.label?.color} ${pv.label?.top}~${pv.label?.bottom} · list "${pv.list?.text}" fs=${pv.list?.fs} ${pv.list?.color} ${pv.list?.top}~${pv.list?.bottom} · titles scrollW=${pv.titles?.scrollW}/${pv.titles?.clientW} · h=${pv.h} · scrollW=${pv.scrollW}` : '미리보기 없음',
@@ -433,8 +433,8 @@ try {
   });
   const pay = await readPay();
   record(
-    "②-1 390px — 페이월 옵션 카드 '팀 패스 / 베타 무료' + 바로 아래 '정식 3,900원'(12px · ink-mute) · 기간·힌트 두 줄 유지 · 기준 줄 '지금은 베타 무료 체험 중' / '정식 출시 후 유료 전환 예정' · 3,900원 화면 1곳 · 경계 카드 아래 ≤ CTA 위 · 넘침 0",
-    Boolean(pay.priceSub && pay.launch && pay.now) && /^팀 패스 베타 무료 정식 3,900원 일정 1건 · 30일 베타 기간: 이 기기 1대 무료 체험 출시 후: 1명 결제·최대 10명$/.test(pay.optionText) && pay.priceSub?.text === '정식 3,900원' && pay.priceSub?.fs === 12 && /rgb\(139, 149, 161\)/.test(pay.priceSub?.color ?? '') && (pay.priceSub?.top ?? 0) > (pay.optionText ? 0 : 1) && pay.hint?.text === '베타 기간: 이 기기 1대 무료 체험' && pay.hintSub?.text === '출시 후: 1명 결제·최대 10명' && pay.now?.text === '지금은 베타 무료 체험 중' && pay.launch?.text === '정식 출시 후 유료 전환 예정' && pay.money === 1 && (pay.glanceBottom ?? 9999) <= (pay.ctaTop ?? 0) && pay.ctaText === '베타 30일 무료 체험' && pay.scrollW <= 390,
+    "②-1 390px — 페이월 옵션 카드 '팀 패스 / 베타 무료' + 바로 아래 '정식 3,900원'(12px · ink-mute) · 기간·힌트 두 줄 유지 · 기준 줄 '지금은 베타 무료 체험 중 (정식 출시 전까지)' / '정식 출시 후 유료 전환 예정 · 출시 일정 미정' · 3,900원 화면 1곳 · 경계 카드 아래 ≤ CTA 위 · 넘침 0",
+    Boolean(pay.priceSub && pay.launch && pay.now) && /^팀 패스 베타 무료 정식 3,900원 일정 1건 · 30일 베타 기간: 이 기기 1대 무료 체험 출시 후: 1명 결제·최대 10명$/.test(pay.optionText) && pay.priceSub?.text === '정식 3,900원' && pay.priceSub?.fs === 12 && /rgb\(139, 149, 161\)/.test(pay.priceSub?.color ?? '') && (pay.priceSub?.top ?? 0) > (pay.optionText ? 0 : 1) && pay.hint?.text === '베타 기간: 이 기기 1대 무료 체험' && pay.hintSub?.text === '출시 후: 1명 결제·최대 10명' && pay.now?.text === '지금은 베타 무료 체험 중 (정식 출시 전까지)' && pay.launch?.text === '정식 출시 후 유료 전환 예정 · 출시 일정 미정' && pay.money === 1 && (pay.glanceBottom ?? 9999) <= (pay.ctaTop ?? 0) && pay.ctaText === '베타 30일 무료 체험' && pay.scrollW <= 390,
     pay.priceSub ? `option "${pay.optionText}" · sub "${pay.priceSub.text}" fs=${pay.priceSub.fs} ${pay.priceSub.color} · now "${pay.now?.text}" launch "${pay.launch?.text}" money=${pay.money} · glanceBottom ${pay.glanceBottom} ≤ CTA ${pay.ctaTop} · scrollW=${pay.scrollW}` : '페이월 없음',
   );
   await shot(p, '07-paywall-390');
@@ -443,7 +443,7 @@ try {
   const pay360 = await readPay();
   record(
     "②-2 360px — 옵션 카드 '베타 무료 / 정식 3,900원' 잘림 0 · 3,900원 1곳 · 가로 넘침 0",
-    Boolean(pay360.priceSub) && pay360.priceSub?.text === '정식 3,900원' && pay360.now?.text === '지금은 베타 무료 체험 중' && pay360.launch?.text === '정식 출시 후 유료 전환 예정' && pay360.money === 1 && pay360.scrollW <= 360,
+    Boolean(pay360.priceSub) && pay360.priceSub?.text === '정식 3,900원' && pay360.now?.text === '지금은 베타 무료 체험 중 (정식 출시 전까지)' && pay360.launch?.text === '정식 출시 후 유료 전환 예정 · 출시 일정 미정' && pay360.money === 1 && pay360.scrollW <= 360,
     pay360.priceSub ? `sub "${pay360.priceSub.text}" · option "${pay360.optionText.slice(0, 48)}" · money=${pay360.money} · scrollW=${pay360.scrollW}` : '페이월 없음',
   );
   await p.setViewportSize({ width: 390, height: 844 });

@@ -119,7 +119,9 @@ export function GuestSaveSheet({
       ? tr('장소 3곳을 담았어요 — 아직 이 기기에만 있어요', 'Three places in — they still live on this device only')
       : reason === 'share'
         ? tr('공유하기 전에, 이 일정이 어디에 있는지 확인해 두세요', 'Before sharing, check where this plan lives')
-        : tr('일정은 이 기기에만 있어요', 'Your plans live on this device only');
+        : reason === 'strip'
+          ? tr('로그인 전, 백업 파일을 먼저 받아 두세요', 'Before signing in, save a backup file first')
+          : tr('일정은 이 기기에만 있어요', 'Your plans live on this device only');
 
   const linkGoogle = async () => {
     setLinking(true);

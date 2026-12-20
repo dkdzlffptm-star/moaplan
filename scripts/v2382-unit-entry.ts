@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.94', BUILD_TAG);
-  ok(pkg.version === '0.8.94', pkg.version);
+  ok(BUILD_TAG === 'v23.95', BUILD_TAG);
+  ok(pkg.version === '0.8.95', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -78,7 +78,7 @@ check('③ 남은 12px 미만 정리 — 지도 배지·페이월 기준 줄·�
   ok(/px-1 py-0\.5 text-\[12px\] font-bold tracking-tight/.test(badgeBlock), '지도 배지가 한 줄에 들어가는 여백이 아니다');
   const pro = code('src/components/ProModal.tsx');
   ok(!/text-\[(9|9\.5|10|10\.5|11|11\.5)px\]/.test(pro), '페이월에 12px 미만 글자가 남았다');
-  ok(/text-\[12px\] leading-relaxed text-ink-soft" data-testid="pro-free-basis"/.test(pro), '페이월 기준 줄이 12px 가 아니다');
+  ok(/text-\[12px\] leading-snug text-ink-soft" data-testid="pro-free-basis"/.test(pro), '페이월 기준 줄이 12px 가 아니다');
   ok(/text-\[12px\] font-extrabold text-\[#8A5A08\]"\s*data-testid="pro-free-baseline"/.test(pro) || /data-testid="pro-free-baseline"[^>]*text-\[12px\]/.test(pro) || /bg-\[#FFFBF2\][^"]*text-\[12px\][^>]*data-testid="pro-free-baseline"/.test(pro), '페이월 금액 기준 줄이 12px 가 아니다');
   const hs = code('src/components/HomeScreen.tsx');
   ok(!/text-\[(9|9\.5|10|10\.5|11|11\.5)px\]/.test(hs), '홈 화면에 12px 미만 글자가 남았다');

@@ -288,7 +288,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           <div
             aria-hidden="true"
             data-testid="toast-first-hint"
-            className="pointer-events-none absolute left-1/2 top-[42px] -translate-x-1/2 whitespace-nowrap rounded-full bg-[#191F28]/85 px-2 py-[2px] text-[10px] font-semibold leading-tight text-white shadow-sm"
+            className="pointer-events-none absolute left-1/2 top-[38px] -translate-x-1/2 whitespace-nowrap rounded-full bg-[#191F28]/85 px-2 py-[1.5px] text-[11.5px] font-semibold leading-tight text-white shadow-sm"
           >
             {tr('누르면 닫기 · 길게 누르면 유지', 'Tap to close · hold to keep')}
           </div>
