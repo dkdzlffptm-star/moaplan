@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.88', BUILD_TAG);
-  ok(pkg.version === '0.8.88', pkg.version);
+  ok(BUILD_TAG === 'v23.89', BUILD_TAG);
+  ok(pkg.version === '0.8.89', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -80,13 +80,13 @@ check('③ 게스트 시트 첫 화면 단일 액션 — 백업 확인 전 로�
   const g = code('src/components/GuestSaveSheet.tsx');
   ok(/data-testid="guest-sheet-backup-status"/.test(g), '백업 상태 표시(guest-sheet-backup-status)가 없다');
   ok(/data-state=\{backupConfirmed \? 'done' : lastBackupAt \? 'unconfirmed' : 'none'\}/.test(g), '백업 상태 data-state 가 없다');
-  ok(/백업 저장 확인됨 — 이제 2\/2 로그인·복원 차례예요/.test(g), '완료 상태 문구가 없다');
+  ok(/백업 저장 확인됨 — 이제 Google 로그인·복원 차례예요/.test(g), '완료 상태 문구가 없다');
   ok(/백업 상태 · 아직 저장 전/.test(g), '저장 전 상태 문구가 없다');
   ok(/data-testid="guest-sheet-login-fold"/.test(g) && /<details\s+className="group !mt-2 rounded-xl/.test(g), '로그인 접기(details)가 없다');
   const foldAt = g.indexOf('data-testid="guest-sheet-login-fold"');
   const foldBlock = g.slice(foldAt, foldAt + 3000);
   ok(/data-testid="guest-sheet-login-fold-summary"/.test(foldBlock), '접기 요약 줄이 없다');
-  ok(/로그인 — 백업 파일을 저장한 뒤에 눌러요/.test(foldBlock) && /로그인 — 위에서 '저장했어요'를 누르면 2\/2로 넘어가요/.test(foldBlock), '접기 요약 문구가 상태를 말하지 않는다');
+  ok(/로그인 — 백업 파일을 저장한 뒤에 눌러요/.test(foldBlock) && /로그인 — 위에서 '저장했어요'를 누르면 넘어가요/.test(foldBlock), '접기 요약 문구가 상태를 말하지 않는다');
   ok(!/truncate/.test(foldBlock.split('<span className="min-w-0 break-keep leading-snug">')[0]?.slice(-200) ?? '') && /break-keep leading-snug/.test(foldBlock), '접기 요약이 truncate 로 잘릴 수 있다(교차검증 [하])');
   ok((g.match(/role="status"/g) ?? []).length >= 2, '백업 상태 표시에 role=status 가 없다(교차검증 제안)');
   ok(/data-testid="guest-sheet-login-note"/.test(foldBlock) && /로그인해도 이 일정은 계정으로 넘어가지 않아요/.test(foldBlock), '로그인 고지가 접기 안에 없다');
@@ -134,11 +134,11 @@ check('⑤ 지도 안내 펼침 각주 톤·밀도 통일 — 기본 줄·4km/h 
   ok(/className="space-y-0\.5 text-\[12px\] leading-snug text-ink-mute"/.test(block) && /className="mt-1 text-\[12px\] leading-snug text-ink-mute" data-testid="map-note-default-line"/.test(block) && /className="mt-0\.5 text-\[12px\] leading-snug text-ink-mute" data-testid="map-note-detail"/.test(block), '각주 묶음·두 줄이 12px ink-mute 가 아니다');
   ok(/data-testid="map-note-default-line"/.test(block) && /data-testid="map-note-detail"/.test(block), '기본 줄·상세 줄이 묶음 안에 없다');
   ok(/번호 핀을 누르면 장소 정보 · 배지를 누르면 근거 · 📝는 메모 핀/.test(block), '기본 줄 문구가 사라졌다');
-  ok(/거리·도보는 직선거리 4km\/h 어림값 · 실제와 다를 수 있어요/.test(block), '4km/h 어림값 문구가 사라졌다');
+  ok(/도보 4km\/h 직선거리 어림값/.test(block), '4km/h 어림값 문구가 사라졌다');
   ok(!/rounded-lg bg-\[#F7F8FA\] px-2 py-0\.5 text-\[13px\]/.test(rm), '옛 13px 회색 상자 상세 줄이 남았다');
   /* 배지 근거 4종·한계 줄 계약 유지 */
   ok(/영업시간·평점은 담기지 않아요/.test(rm) && /도보 시속 4km/.test(rm) && /대중교통 경로는 계산하지 않아요/.test(rm), '배지 근거 사실이 사라졌다');
-  ok(/구간을 누르면 지도 앱 길찾기 · 대중교통·운전 시간은 계산하지 않아요/.test(rm), '한계 줄 문구가 사라졌다');
+  ok(/구간을 누르면 지도 앱 길찾기 · 대중교통·운전은 미계산/.test(rm), '한계 줄 문구가 사라졌다');
   return 'map-note-footnotes 12px ink-mute · 기본 줄+4km/h 한 묶음 · 13px 회색 상자 제거 · 배지 근거·한계 줄 유지';
 });
 

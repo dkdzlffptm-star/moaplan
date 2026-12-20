@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.88', BUILD_TAG);
-  ok(pkg.version === '0.8.88', pkg.version);
+  ok(BUILD_TAG === 'v23.89', BUILD_TAG);
+  ok(pkg.version === '0.8.89', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -128,7 +128,7 @@ check('⑥ 게스트→계정 이관 안내 — 3단계 아래 "복원까지 해
   const noteAt = g.indexOf('data-testid="guest-sheet-steps-note"');
   ok(stepsAt > 0 && noteAt > stepsAt, '3단계 아래 안내 줄이 없다');
   const note = g.slice(noteAt - 300, noteAt + 600);
-  ok(/2\/2 로그인 → 복원까지 해야 이 계정에 남아요/.test(note), '어디까지 해야 계정에 남는지 말하지 않는다');
+  ok(/로그인 → 복원까지 해야 이 계정에 남아요/.test(note), '어디까지 해야 계정에 남는지 말하지 않는다');
   /* v23.73 ③ 계약 갱신 — '로그인해도 계정으로 넘어가지 않는다'는 로그인 버튼 바로 위 guest-sheet-login-note 가 맡는다. */
   const loginAt = g.indexOf('data-testid="guest-sheet-login-note"');
   ok(loginAt > 0 && /로그인해도 이 일정은 계정으로 넘어가지 않아요/.test(g.slice(loginAt - 400, loginAt + 500)), '로그인만 한 상태를 말하지 않는다');

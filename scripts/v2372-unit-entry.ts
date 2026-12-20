@@ -42,8 +42,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.88', BUILD_TAG);
-  ok(pkg.version === '0.8.88', pkg.version);
+  ok(BUILD_TAG === 'v23.89', BUILD_TAG);
+  ok(pkg.version === '0.8.89', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -122,7 +122,7 @@ check('④ 지도 한계 줄 — 9.5px → 11px · 한 줄 전체 폭(자세히 
   const block = rm.slice(at - 400, at + 620);
   ok(/text-\[12px\]/.test(block), '한계 줄이 12px 가 아니다');
   ok(/text-ink-soft/.test(block), '한계 줄이 보조 색(ink-soft)이 아니다');
-  ok(/구간을 누르면 지도 앱 길찾기 · 대중교통·운전 시간은 계산하지 않아요/.test(rm.slice(at, at + 500)), '한계 줄 문구가 계약과 다르다');
+  ok(/구간을 누르면 지도 앱 길찾기 · 대중교통·운전은 미계산/.test(rm.slice(at, at + 500)), '한계 줄 문구가 계약과 다르다');
   /* v23.73 ① 계약 갱신 — 메타 헤더 행(토글 + '자세히') 아래로 한계 줄이 늘 보이는 전체 폭 문단이다.
      배지·기본 줄·근거는 접힌 메타 아코디언(map-meta-body) 안으로 이동. */
   const headAt = rm.indexOf('data-testid="map-meta-head"');

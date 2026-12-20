@@ -61,7 +61,7 @@ check('② 마이 헤더는 불투명 — bg-surface + 테두리 + 그림자, 95
 /* ③ */
 check('③ 이동 시간 — 보이는 줄과 칩 툴팁이 "실제와 다를 수 있음"을 말한다', () => {
   const rm = code('src/components/plan/RouteMap.tsx');
-  ok(/직선거리 4km\/h 어림값 · 실제와 다를 수 있어요/.test(rm), '지도 하단 줄에 한계 고지가 없다');
+  ok(/도보 4km\/h 직선거리 어림값/.test(rm), '지도 하단 줄에 한계 고지가 없다');
   ok(/번호 핀을 누르면 장소 정보/.test(rm), '지도 안내 앞머리가 사라졌다(v23.49 계약)');
   ok(/직선거리 추정\(도보 시속 4km 기준\) · 실제와 다를 수 있음 · 눌러서 실제 길찾기 열기/.test(rm), '구간 칩 툴팁에 한계 고지가 없다');
   const tl = code('src/components/plan/TimelineTab.tsx');

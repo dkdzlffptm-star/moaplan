@@ -8,7 +8,7 @@
  *   ⑤ 팀 패스 — pro-positioning + 기능 단위 2열 대비(2회 이후→무제한·3장 이후→무제한·정산 CSV·PDF·복사·오프라인 팩·포토북 30장 이후) · 경계 카드 CTA 위
  *   ⑥ 로그인 직후 홈 '게스트 일정 가져오기' 카드에 3단계 상태(1 백업 저장 전/완료 → 2 로그인 완료 → 3 복원 남음/완료)
  *   ⑦ 복원 완료 배너 — 새로 고침 뒤 마이 맨 위 '백업 복원 완료 — 이제 계정에 저장돼요' · 확인으로 닫힘
- *   ⑧ 지도 카드 — 길찾기 한계 한 줄('대중교통·운전 시간은 계산하지 않아요') · 폴백 안내 여백·title 툴팁(요청 차단 폴백)
+ *   ⑧ 지도 카드 — 길찾기 한계 한 줄('대중교통·운전은 미계산') · 폴백 안내 여백·title 툴팁(요청 차단 폴백)
  *   ⑨ 버전 0.8.70 (v23.70) · ⑩ pageerror 0
  *
  *   npm run build:demo && npm run verify:v2370
@@ -528,8 +528,8 @@ try {
     map.limit = metaOpenMap.limit ?? map.limit;
     map.metaBody = metaOpenMap.body;
     record(
-      "⑧ 지도 카드 기본 안내 — '구간을 누르면 지도 앱 길찾기 · 대중교통·운전 시간은 계산하지 않아요' 한 줄",
-      Boolean(map.limit) && /구간을 누르면 지도 앱 길찾기/.test(map.limit?.text ?? '') && /대중교통·운전 시간은 계산하지 않아요/.test(map.limit?.text ?? '') && (map.limit?.h ?? 99) <= 40 && (map.limit?.right ?? 999) <= 390 && map.limit.top >= (map.line?.bottom ?? 0) - 1,
+      "⑧ 지도 카드 기본 안내 — '구간을 누르면 지도 앱 길찾기 · 대중교통·운전은 미계산' 한 줄",
+      Boolean(map.limit) && /구간을 누르면 지도 앱 길찾기/.test(map.limit?.text ?? '') && /대중교통·운전은 미계산/.test(map.limit?.text ?? '') && (map.limit?.h ?? 99) <= 40 && (map.limit?.right ?? 999) <= 390 && map.limit.top >= (map.line?.bottom ?? 0) - 1,
       map.limit ? `"${map.limit.text}" ${map.limit.w}×${map.limit.h}@${map.limit.top} · fs=${map.limit.fs}` : '없음',
     );
     record(

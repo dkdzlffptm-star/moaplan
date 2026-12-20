@@ -224,9 +224,10 @@ try {
       Boolean(closed.toggle && closed.source && closed.detail && closed.ext && closed.limit) &&
       closed.toggle.text === '지도 안내' && closed.toggle.fs === 12 && closed.toggle.h <= 30 &&
       closed.source.text === '지도 · OSM' && closed.source.fs === 12 && closed.source.h <= 26 && closed.source.right <= w &&
-      /^거리·도보는 직선거리 4km\/h 어림값 · 실제와 다를 수 있어요$/.test(closed.detail.text ?? '') && closed.detail.fs === 12 &&
-      closed.ext.text === '외부 지도 길찾기' && /^https:\/\/www\.google\.com\/maps\/dir\/\?/.test(closed.ext.href) && closed.ext.target === '_blank' && closed.ext.h >= 24 && closed.ext.h <= 26 && closed.ext.fs === 12 && closed.ext.right <= w && sameRow &&
-      /^구간을 누르면 지도 앱 길찾기 · 대중교통·운전 시간은 계산하지 않아요$/.test(closed.limit.text ?? '') && closed.limit.fs === 13 &&
+      /* v23.89 ③ 계약 갱신 — 각주 한 줄(h ≤ 20) · 외부 길찾기 보이는 30px(누름 44px) · 한계 한 줄(h ≤ 20) */
+      /^도보 4km\/h 직선거리 어림값$/.test(closed.detail.text ?? '') && closed.detail.fs === 12 && closed.detail.h <= 20 &&
+      closed.ext.text === '외부 지도 길찾기' && /^https:\/\/www\.google\.com\/maps\/dir\/\?/.test(closed.ext.href) && closed.ext.target === '_blank' && closed.ext.h === 30 && closed.ext.fs === 12 && closed.ext.right <= w && sameRow &&
+      /^구간을 누르면 지도 앱 길찾기 · 대중교통·운전은 미계산$/.test(closed.limit.text ?? '') && closed.limit.fs === 13 && closed.limit.h <= 20 &&
       closed.line === null && closed.metaBody === false && closed.badges.length === 0 &&
       closed.noteH <= (w === 390 ? 175 : 205) && closed.scrollW <= w;
     record(
@@ -308,10 +309,10 @@ try {
       s.stepKids.length === 2 && s.stepKids[0]?.step === '1' && s.stepKids[0]?.active === 'true' && /^rgb\(255, 243, 214\)$/.test(s.stepKids[0]?.bg ?? '') &&
       s.stepKids[1]?.step === '2' && s.stepKids[1]?.active === 'false' &&
       s.status?.text === '백업 상태 · 아직 저장 전' && s.status?.fs === 12 &&
-      /^1\/2 지금 할 일 — 백업 파일을 먼저 저장해 두세요$/.test(s.next?.text ?? '') && s.next?.fs === 13 &&
+      /^지금 할 일 — 백업 파일을 먼저 저장해 두세요$/.test(s.next?.text ?? '') && s.next?.fs === 13 &&
       /^1\/2\s*백업 파일로 저장하러 가기$/.test(s.backup?.text ?? '') &&
       (s.fold === null || /^2\/2\s*로그인 — 백업 파일을 저장한 뒤에 눌러요$/.test(s.fold?.text ?? '')) &&
-      /1\/2 백업 저장 → 다운로드 › moaplan-backup-날짜\.json/.test(s.path?.text ?? '') && /2\/2 로그인 → 마이 › '백업 파일에서 복원'/.test(s.path?.text ?? '') &&
+      /백업 저장 → 다운로드 › moaplan-backup-날짜\.json/.test(s.path?.text ?? '') && /로그인 → 마이 › '백업 파일에서 복원'/.test(s.path?.text ?? '') &&
       !/1 백업 저장|2 로그인 전|3 복원 남음/.test(s.bodyText) &&
       s.scrollH <= s.clientH + 1 && s.h <= 743 && s.scrollW <= w;
     record(
@@ -324,8 +325,8 @@ try {
     await p.waitForTimeout(400);
     const more = await readSheet();
     record(
-      `③-2 ${w}px — 게스트 시트 자세히 보기: '1/2 백업 파일을 한 번 받아 두고, 2/2 로그인 뒤 … ' 사실 유지 · h ≤ 743 · 넘침 0`,
-      Boolean(more) && /1\/2 백업 파일을 한 번 받아 두고, 2\/2 로그인 뒤 마이 › '백업 파일에서 복원'으로/.test(more?.bodyText ?? '') && (more?.h ?? 9999) <= 743 && more.scrollW <= w,
+      `③-2 ${w}px — 게스트 시트 자세히 보기: '1/2 백업 파일을 한 번 받아 두고, 로그인 뒤 … ' 사실 유지 · h ≤ 743 · 넘침 0`,
+      Boolean(more) && /백업 파일을 한 번 받아 두고, 로그인 뒤 마이 › '백업 파일에서 복원'으로/.test(more?.bodyText ?? '') && (more?.h ?? 9999) <= 743 && more.scrollW <= w,
       more ? `h=${more.h} scroll=${more.scrollH}/${more.clientH} · scrollW=${more.scrollW}` : '시트 없음',
     );
     await p.locator('[data-testid="guest-sheet-more"] summary').click().catch(() => undefined);

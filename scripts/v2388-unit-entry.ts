@@ -40,8 +40,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.88', BUILD_TAG);
-  ok(pkg.version === '0.8.88', pkg.version);
+  ok(BUILD_TAG === 'v23.89', BUILD_TAG);
+  ok(pkg.version === '0.8.89', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -83,9 +83,9 @@ check('③ 지도 안내 — 출처 배지 상시(map-source-badge) · 4km/h 각
   const beforeFoot = rm.slice(rm.indexOf('id="map-meta-body"'), footAt);
   ok(/\)\}\s*<div className="mt-1">\s*<div className="space-y-0\.5 text-\[12px\] leading-snug text-ink-mute"$/.test(beforeFoot.trim()), '각주 묶음이 메타 펼침({metaOpen && (...)} ) 밖으로 나오지 않았다');
   const footBlock = rm.slice(footAt - 100, footAt + 2800);
-  ok(/data-testid="map-note-detail" role="note"/.test(footBlock) && /직선거리 4km\/h 어림값 · 실제와 다를 수 있어요/.test(footBlock), '4km/h 각주가 묶음 안에 없다');
+  ok(/data-testid="map-note-detail" role="note"/.test(footBlock) && /도보 4km\/h 직선거리 어림값/.test(footBlock), '4km/h 각주가 묶음 안에 없다');
   ok(/data-testid="map-external-directions"/.test(footBlock) && /href=\{googleRoute\}/.test(footBlock) && /target="_blank"/.test(footBlock), '외부 지도 길찾기 링크가 4km/h 각주 옆에 고정되어 있지 않다');
-  ok(/data-testid="map-transit-limit"/.test(footBlock) && /구간을 누르면 지도 앱 길찾기 · 대중교통·운전 시간은 계산하지 않아요/.test(footBlock), '대중교통 미계산 한 줄이 묶음 안에 없다');
+  ok(/data-testid="map-transit-limit"/.test(footBlock) && /구간을 누르면 지도 앱 길찾기 · 대중교통·운전은 미계산/.test(footBlock), '대중교통 미계산 한 줄이 묶음 안에 없다');
   const detailPos = footBlock.indexOf('data-testid="map-note-detail"');
   const extPos = footBlock.indexOf('data-testid="map-external-directions"');
   const limitPos = footBlock.indexOf('data-testid="map-transit-limit"');
@@ -109,9 +109,9 @@ check("④ 게스트 시트·복원 안내 '1/2 → 2/2' 2단계 — 진행 막�
   }
   ok(!/1 백업 저장 (전|완료|확인 전)/.test(g) && !/2 로그인 전/.test(g) && !/3 복원 남음/.test(g), '옛 3단계 토큰이 남았다');
   ok(/data-step="1"/.test(g) && /data-step="2"/.test(g) && !/data-step="3"/.test(g), '단계 칩 data-step 이 1·2 만이 아니다');
-  ok(/1\/2 로그인 또는|1\/2/.test(g) && /\{nextStep\}\/2/.test(g), '다음 할 일 표시가 1/2 · 2/2 형식이 아니다');
-  ok(/백업 저장 확인됨 — 이제 2\/2 로그인·복원 차례예요/.test(g), '완료 상태 문구가 2/2 와 어긋난다');
-  ok(/1\/2 백업 저장 → 다운로드 › moaplan-backup-날짜\.json/.test(g) && /2\/2 로그인 → 마이 › '백업 파일에서 복원'/.test(g), '경로 줄이 1/2 → 2/2 가 아니다');
+  ok(/1\/2 로그인 또는|1\/2/.test(g) && /data-step=\{nextStep\}/.test(g), '다음 할 일 표시가 단계 값(data-step)을 싣지 않는다(v23.89 ① 숫자 배지 제거)');
+  ok(/백업 저장 확인됨 — 이제 Google 로그인·복원 차례예요/.test(g), '완료 상태 문구가 2/2 와 어긋난다');
+  ok(/백업 저장 → 다운로드 › moaplan-backup-날짜\.json/.test(g) && /로그인 → 마이 › '백업 파일에서 복원'/.test(g), '경로 줄이 1/2 → 2/2 가 아니다');
   /* Gemini Pro 교차검증 [하] — 단계 배지 1/2·2/2 를 aria-hidden 으로 숨기면 스크린리더가 단계 숫자를 못 읽는다. */
   ok(!/aria-hidden="true"\s*>\s*\n\s*(1\/2|2\/2)\s*\n\s*<\/span>/.test(g), '단계 배지(1/2·2/2)가 aria-hidden 이라 스크린리더가 숫자를 읽지 못한다');
   ok((g.match(/>\s*\n\s*(1\/2|2\/2)\s*\n\s*<\/span>/g) ?? []).length >= 4, '버튼·요약의 단계 배지가 보이는 이름으로 남지 않았다');

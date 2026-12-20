@@ -330,8 +330,8 @@ try {
   const googleActive = liveCard.mapActive === 'google';
   await shot(p, googleActive ? '03-map-google' : '03-map-basic');
   rec(
-    "② 라이브 — 지도 카드 한계 한 줄: '구간을 누르면 지도 앱 길찾기 · 대중교통·운전 시간은 계산하지 않아요' · 13px ink-soft · h≤40",
-    Boolean(liveCard.limit) && liveCard.limit?.text === '구간을 누르면 지도 앱 길찾기 · 대중교통·운전 시간은 계산하지 않아요' && (liveCard.limit?.h ?? 99) <= 40 && (liveCard.limit?.right ?? 999) <= 390 && (liveCard.limit?.fs ?? 0) === 13 && /78, 89, 104/.test(liveCard.limit?.color ?? '') && liveCard.scrollW <= 390,
+    "② 라이브 — 지도 카드 한계 한 줄: '구간을 누르면 지도 앱 길찾기 · 대중교통·운전은 미계산' · 13px ink-soft · h≤40",
+    Boolean(liveCard.limit) && liveCard.limit?.text === '구간을 누르면 지도 앱 길찾기 · 대중교통·운전은 미계산' && (liveCard.limit?.h ?? 99) <= 40 && (liveCard.limit?.right ?? 999) <= 390 && (liveCard.limit?.fs ?? 0) === 13 && /78, 89, 104/.test(liveCard.limit?.color ?? '') && liveCard.scrollW <= 390,
     liveCard.limit ? `"${liveCard.limit.text}" h=${liveCard.limit.h} fs=${liveCard.limit.fs} · map-active=${liveCard.mapActive}` : `없음(map-active=${liveCard.mapActive})`,
   );
   if (googleActive) {
@@ -385,9 +385,9 @@ try {
     "②b 라이브 지도 안내 기본 접힘 — 토글 '지도 안내' + 출처 배지 상시 · 4km/h 각주 + 외부 지도 길찾기 + 13px 한계 줄 한 묶음 · 배지·기본 줄 숨김 · note h ≤ 175",
     Boolean(metaClosed.toggle && metaClosed.source && metaClosed.detail && metaClosed.ext && metaClosed.limit) && metaClosed.toggle?.text === '지도 안내' && metaClosed.toggle?.expanded === 'false' && metaClosed.body === false && metaClosed.badges === 0 && metaClosed.line === false &&
       /^지도 · (OSM|Google|Kakao)$/.test(metaClosed.source?.text ?? '') && metaClosed.source?.fs === 12 &&
-      /^거리·도보는 직선거리 4km\/h 어림값 · 실제와 다를 수 있어요$/.test(metaClosed.detail?.text ?? '') && metaClosed.detail?.fs === 12 &&
+      /^도보 4km\/h 직선거리 어림값$/.test(metaClosed.detail?.text ?? '') && metaClosed.detail?.fs === 12 &&
       metaClosed.ext?.text === '외부 지도 길찾기' && /^https:\/\/www\.google\.com\/maps\/dir\/\?/.test(metaClosed.ext?.href ?? '') && metaClosed.ext?.target === '_blank' &&
-      metaClosed.limit?.fs === 13 && /^구간을 누르면 지도 앱 길찾기 · 대중교통·운전 시간은 계산하지 않아요$/.test(metaClosed.limit?.text ?? '') && (metaClosed.toggle?.h ?? 99) <= 30 && metaClosed.more === null && metaClosed.noteH <= 175 && metaClosed.scrollW <= 390,
+      metaClosed.limit?.fs === 13 && /^구간을 누르면 지도 앱 길찾기 · 대중교통·운전은 미계산$/.test(metaClosed.limit?.text ?? '') && (metaClosed.toggle?.h ?? 99) <= 30 && metaClosed.more === null && metaClosed.noteH <= 175 && metaClosed.scrollW <= 390,
     metaClosed.toggle ? `토글 "${metaClosed.toggle.text}" h=${metaClosed.toggle.h} · 출처 "${metaClosed.source?.text}" · 각주 "${(metaClosed.detail?.text ?? '').slice(0, 20)}…" fs=${metaClosed.detail?.fs} · 외부 길찾기 ${metaClosed.ext?.h}px ${(metaClosed.ext?.href ?? '').slice(0, 44)} · 한계 fs=${metaClosed.limit?.fs} · map-note h=${metaClosed.noteH}` : '토글 없음',
   );
   await p.getByTestId('map-meta-toggle').click().catch(() => undefined);
@@ -417,7 +417,7 @@ try {
   rec(
     '②b 라이브 지도 메타 1탭 펼침 — 배지 4개(12px) 한 줄 · 기본 줄·4km 각주 모두 12px ink-mute(같은 톤 · 상자 없음) · 자세히 버튼 없음 · 토글 "안내 접기" · map-note h ≤ 212 · 넘침 0',
     metaOpen.body && metaOpen.rows.length === 4 && metaOneRow && metaOpen.rows.every((b) => b.fs === 12) && /번호 핀을 누르면 장소 정보/.test(metaOpen.line ?? '') && /안내 접기/.test(metaOpen.toggle ?? '') && metaOpen.noteH > metaClosed.noteH && metaOpen.more === false &&
-      Boolean(metaOpen.detail) && metaOpen.detail?.fs === 12 && /거리·도보는 직선거리 4km\/h 어림값 · 실제와 다를 수 있어요/.test(metaOpen.detail?.text ?? '') &&
+      Boolean(metaOpen.detail) && metaOpen.detail?.fs === 12 && /도보 4km\/h 직선거리 어림값/.test(metaOpen.detail?.text ?? '') &&
       toneOpen.line?.fs === 12 && toneOpen.detail?.fs === 12 && toneOpen.line?.color === toneOpen.detail?.color && /139, 149, 161/.test(toneOpen.detail?.color ?? '') && toneOpen.detail?.bg === 'rgba(0, 0, 0, 0)' && toneOpen.detail?.radius === 0 &&
       metaOpen.noteH <= 212 && metaOpen.noteH >= 150 && metaOpen.scrollW <= 390,
     `배지 ${metaOpen.rows.map((b) => (b.id ?? '').replace('map-badge-', '') + '@' + b.top + ' fs' + b.fs).join(' ')} · line ${toneOpen.line?.fs}px ${toneOpen.line?.color} · detail ${toneOpen.detail?.fs}px ${toneOpen.detail?.color} bg=${toneOpen.detail?.bg} r=${toneOpen.detail?.radius} · map-note ${metaClosed.noteH}→${metaOpen.noteH}px`,
@@ -865,7 +865,7 @@ try {
   );
   rec(
     "⑦ 라이브 게스트 시트 첫 화면 — 주 버튼 1개(백업: 브랜드 채움 ≥46px · emphasis=primary) + 백업 상태 '아직 저장 전'(12px · data-state=none) · 1/2 → 2/2 단계 · 경로 한 줄 · 스크롤 0 · h ≤ 743",
-    Boolean(sheet.dlg) && sheet.bar && /^1\/2 백업 저장 전 → 2\/2 로그인 → 복원$/.test(sheet.steps ?? '') && (sheet.stepsH ?? 99) <= 26 && sheet.stepKids.length === 2 && sheet.stepKids[0]?.active === 'true' && sheet.stepKids[0]?.bg === 'rgb(255, 243, 214)' && sheet.stepKids[1]?.active === 'false' && Boolean(sheet.next) && sheet.next?.step === '1' && sheet.next?.fs === 13 && /지금 할 일/.test(sheet.next?.text ?? '') && Boolean(sheet.backup) && sheet.backup?.bg === 'rgb(49, 134, 255)' && (sheet.backup?.h ?? 0) >= 46 && foldFirst?.backupEmphasis === 'primary' && Boolean(foldFirst?.statusText) && foldFirst?.statusState === 'none' && foldFirst?.statusFs === 12 && /백업 상태 · 아직 저장 전/.test(foldFirst?.statusText ?? '') && (sheet.next?.bottom ?? 9999) <= (sheet.backup?.top ?? 0) + 1 && /2\/2 로그인 → 복원까지 해야 이 계정에 남아요/.test(sheet.note ?? '') && /1\/2 백업 저장 → 다운로드/.test(sheet.path ?? '') && /moaplan-backup/.test(sheet.path ?? '') && /2\/2 로그인 → 마이 › '백업 파일에서 복원'/.test(sheet.path ?? '') && sheet.hasLoginSteps === false && (sheet.scrollH ?? 9999) <= (sheet.clientH ?? 0) + 1 && (sheet.h ?? 9999) <= 743 && sheet.scrollW <= 390,
+    Boolean(sheet.dlg) && sheet.bar && /^1\/2 백업 저장 전 → 2\/2 로그인 → 복원$/.test(sheet.steps ?? '') && (sheet.stepsH ?? 99) <= 26 && sheet.stepKids.length === 2 && sheet.stepKids[0]?.active === 'true' && sheet.stepKids[0]?.bg === 'rgb(255, 243, 214)' && sheet.stepKids[1]?.active === 'false' && Boolean(sheet.next) && sheet.next?.step === '1' && sheet.next?.fs === 13 && /지금 할 일/.test(sheet.next?.text ?? '') && Boolean(sheet.backup) && sheet.backup?.bg === 'rgb(49, 134, 255)' && (sheet.backup?.h ?? 0) >= 46 && foldFirst?.backupEmphasis === 'primary' && Boolean(foldFirst?.statusText) && foldFirst?.statusState === 'none' && foldFirst?.statusFs === 12 && /백업 상태 · 아직 저장 전/.test(foldFirst?.statusText ?? '') && (sheet.next?.bottom ?? 9999) <= (sheet.backup?.top ?? 0) + 1 && /로그인 → 복원까지 해야 이 계정에 남아요/.test(sheet.note ?? '') && /백업 저장 → 다운로드/.test(sheet.path ?? '') && /moaplan-backup/.test(sheet.path ?? '') && /로그인 → 마이 › '백업 파일에서 복원'/.test(sheet.path ?? '') && sheet.hasLoginSteps === false && (sheet.scrollH ?? 9999) <= (sheet.clientH ?? 0) + 1 && (sheet.h ?? 9999) <= 743 && sheet.scrollW <= 390,
     sheet.dlg ? `시트 h=${sheet.h} · steps h=${sheet.stepsH} · next step=${sheet.next?.step} fs=${sheet.next?.fs} · backup ${sheet.backup?.w}×${sheet.backup?.h} bg=${sheet.backup?.bg} emphasis=${foldFirst?.backupEmphasis} · status "${foldFirst?.statusText}"(${foldFirst?.statusState}/${foldFirst?.statusFs}px) · scrollH=${sheet.scrollH}/${sheet.clientH}` : '시트 없음',
   );
   /* v23.86 ① — 라이브 게스트 시트 슬림: 핵심 경고 13px 한 블록 + '자세히 보기' 접힘(3단 설명 숨김) */

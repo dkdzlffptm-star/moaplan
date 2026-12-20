@@ -40,8 +40,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.88', BUILD_TAG);
-  ok(pkg.version === '0.8.88', pkg.version);
+  ok(BUILD_TAG === 'v23.89', BUILD_TAG);
+  ok(pkg.version === '0.8.89', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -71,11 +71,11 @@ check('② 지도 카드 하단 메타 아코디언 — 기본 접힘(토글 + 1
   /* 늘 보이는 자리: 11px 한계 줄 · '자세히' 내용 map-note-detail */
   const limitAt = rm.indexOf('data-testid="map-transit-limit"');
   ok(limitAt > headAt && /text-\[13px\]/.test(rm.slice(limitAt - 120, limitAt)), '한계 줄이 헤더 아래 13px 문단이 아니다');
-  ok(/구간을 누르면 지도 앱 길찾기 · 대중교통·운전 시간은 계산하지 않아요/.test(rm.slice(limitAt, limitAt + 400)), '한계 줄 문구가 바뀌었다');
+  ok(/구간을 누르면 지도 앱 길찾기 · 대중교통·운전은 미계산/.test(rm.slice(limitAt, limitAt + 400)), '한계 줄 문구가 바뀌었다');
   /* v23.80 ② — 상세 안내(map-note-detail)는 메타 펼침 본문 안에 함께 있다(별도 '자세히' 단계 없음). */
   ok(body.includes('data-testid="map-note-detail"') && !/noteDetail/.test(rm), "'자세히' 내용(map-note-detail)이 펼침 본문에 없다");
   ok(!/\{!badgeDetail && \(\s*<p className="mt-0\.5 text-\[12px\]/.test(rm), '한계 줄이 배지 근거 상태에 종속돼 있다');
-  ok(/직선거리 4km\/h 어림값 · 실제와 다를 수 있어요/.test(rm), "'자세히' 안 4km 기준 문구가 사라졌다");
+  ok(/도보 4km\/h 직선거리 어림값/.test(rm), "'자세히' 안 4km 기준 문구가 사라졌다");
   return "기본 접힘 토글 '지도 안내 · 출처(OSM)' + 한계 줄 11px · 펼치면 배지 4개 + 기본 줄 · '자세히' 유지";
 });
 
@@ -111,7 +111,7 @@ check('④ 게스트 로그인 버튼 위 한 줄(로그인만으로는 안 넘�
   ok(googleAt > noteAt && googleAt - noteAt < 1600, '로그인 안내가 Google 로그인 버튼 바로 위가 아니다');
   ok(/로그인해도 이 일정은 계정으로 넘어가지 않아요/.test(g.slice(noteAt - 400, noteAt + 800)), '안내 문구가 없다');
   /* v23.83 ② — 복원 필요 문장은 초록 카드(steps-note) 한 곳이 맡는다. */
-  ok(/2\/2 로그인 → 복원까지 해야 이 계정에 남아요/.test(g), '복원이 필요하다는 사실이 없다');
+  ok(/로그인 → 복원까지 해야 이 계정에 남아요/.test(g), '복원이 필요하다는 사실이 없다');
   ok(!/자동으로 옮|자동 이관/.test(g), '자동 이관을 약속하고 있다(보류 항목)');
   /* 복원 완료 개수 */
   const mem = code('src/lib/backupMemory.ts');

@@ -185,7 +185,7 @@ try {
       next: box('[data-testid="guest-sheet-next-step"]'),
       backup: box('[data-testid="guest-sheet-backup"]'),
       safeCard: box('[data-testid="guest-sheet-safe-card"]'),
-      restoreNoteCount: (dlg.innerText.match(/2\/2 로그인 → 복원까지 해야 이 계정에 남아요/g) ?? []).length,
+      restoreNoteCount: (dlg.innerText.match(/로그인 → 복원까지 해야 이 계정에 남아요/g) ?? []).length,
       scrollW: document.documentElement.scrollWidth,
     };
   });
@@ -200,7 +200,7 @@ try {
       /자세히 보기/.test(closed.bodyText) &&
       !/어디에 저장되나요/.test(closed.bodyText) && !/이럴 때 사라져요/.test(closed.bodyText) &&
       closed.restoreNoteCount === 1 &&
-      /1\/2 백업 저장 → 다운로드/.test(closed.path?.text ?? '') && /2\/2 로그인 → 마이 › '백업 파일에서 복원'/.test(closed.path?.text ?? '') &&
+      /백업 저장 → 다운로드/.test(closed.path?.text ?? '') && /로그인 → 마이 › '백업 파일에서 복원'/.test(closed.path?.text ?? '') &&
       Boolean(closed.next) && Boolean(closed.backup) &&
       (closed.scrollH ?? 9999) <= (closed.clientH ?? 0) + 1 && (closed.h ?? 9999) <= 743 && closed.scrollW <= w;
     record(
@@ -216,7 +216,7 @@ try {
     const okOpen =
       Boolean(opened) && opened.moreOpen === true &&
       /어디에 저장되나요/.test(opened.bodyText) && /이럴 때 사라져요/.test(opened.bodyText) && /지금 해 두면 안전해요/.test(opened.bodyText) &&
-      /임시 게스트 계정에 저장돼요/.test(opened.bodyText) && /브라우저 기록·사이트 데이터/.test(opened.bodyText) && /1\/2 백업 파일을 한 번 받아 두고, 2\/2 로그인 뒤 마이 › '백업 파일에서 복원'으로/.test(opened.bodyText) &&
+      /임시 게스트 계정에 저장돼요/.test(opened.bodyText) && /브라우저 기록·사이트 데이터/.test(opened.bodyText) && /백업 파일을 한 번 받아 두고, 로그인 뒤 마이 › '백업 파일에서 복원'으로/.test(opened.bodyText) &&
       opened.whereFs === 12 &&
       (opened.h ?? 9999) <= 743 && opened.scrollW <= w &&
       (w === 390 ? (opened.scrollH ?? 9999) <= (opened.clientH ?? 0) + 1 : true);

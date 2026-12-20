@@ -136,7 +136,7 @@ try {
         providerLine: /게스트 \(둘러보기\)/.test(body),
       };
     });
-    record('③ 노란 배너가 로그인 전환을 안내한다', Boolean(me.warn) && /Google로 연결하면/.test(me.warn ?? ''), (me.warn ?? '없음').slice(0, 70));
+    record('③ 노란 배너가 로그인 전환을 안내한다', Boolean(me.warn) && /백업 파일을 저장하고/.test(me.warn ?? ''), (me.warn ?? '없음').slice(0, 70));
     record('③ 게스트 표기가 3회 이하(이름·배지)', me.guestCount <= 3, `${me.guestCount}회 · 제공자 줄 ${me.providerLine}`);
     await shot(p, 'c03-mypage');
     /* 버전은 '고급' 안에 있다(v2342 와 같은 경로) */

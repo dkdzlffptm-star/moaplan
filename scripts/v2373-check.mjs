@@ -200,7 +200,7 @@ try {
     const closed = await readMap();
     record(
       "② 지도 메타 기본 접힘 — 토글 '지도 안내' 한 줄 + 11.5px 한계 줄만 · 배지·기본 줄 숨김",
-      Boolean(closed.toggle) && /지도 안내/.test(closed.toggle?.text ?? '') && closed.toggle?.expanded === 'false' && closed.body === false && closed.badges.length === 0 && closed.line === null && Boolean(closed.limit) && closed.limit?.fs === 13 && /구간을 누르면 지도 앱 길찾기 · 대중교통·운전 시간은 계산하지 않아요/.test(closed.limit?.text ?? '') && (closed.limit?.h ?? 99) <= 40 && closed.scrollW <= 390,
+      Boolean(closed.toggle) && /지도 안내/.test(closed.toggle?.text ?? '') && closed.toggle?.expanded === 'false' && closed.body === false && closed.badges.length === 0 && closed.line === null && Boolean(closed.limit) && closed.limit?.fs === 13 && /구간을 누르면 지도 앱 길찾기 · 대중교통·운전은 미계산/.test(closed.limit?.text ?? '') && (closed.limit?.h ?? 99) <= 40 && closed.scrollW <= 390,
       closed.toggle ? `토글 "${closed.toggle.text}" h=${closed.toggle.h} · 한계줄 ${closed.limit?.w}×${closed.limit?.h} fs=${closed.limit?.fs} · map-note h=${closed.note?.h}` : '토글 없음',
     );
     record(
@@ -241,7 +241,7 @@ try {
     const noteOpen = await readMap();
     record(
       "② 1탭 펼침에 map-note-detail(4km 기준 문구)이 함께 열린다(v23.80 ②)",
-      Boolean(noteOpen.detail) && /직선거리 4km.h 어림값 · 실제와 다를 수 있어요/.test(noteOpen.detail?.text ?? '') && noteOpen.more === null && noteOpen.scrollW <= 390,
+      Boolean(noteOpen.detail) && /도보 4km.h 직선거리 어림값/.test(noteOpen.detail?.text ?? '') && noteOpen.more === null && noteOpen.scrollW <= 390,
       noteOpen.detail ? `detail h=${noteOpen.detail.h} · "${noteOpen.detail.text.slice(0, 50)}"` : '없음',
     );
     /* 다시 접기 — 배지·근거 사라지고 토글 한 줄 */

@@ -1,0 +1,43 @@
+diff --git a/src/components/plan/RouteMap.tsx b/src/components/plan/RouteMap.tsx
+index 2ff1434..63617e5 100644
+--- a/src/components/plan/RouteMap.tsx
++++ b/src/components/plan/RouteMap.tsx
+@@ -680,10 +680,14 @@ export function RouteMap({
+                  */}
+                 <div className="mt-0.5 flex items-center gap-x-1.5">
+                   <div className="min-w-0 flex-1">
++                    {/*
++                     * v23.89 ③ — 4km/h 각주를 한 줄로 줄이고(외부 지도 길찾기 버튼과 같은 줄 · 390/360 넘침 없음),
++                     * 바로 아래 '구간을 누르면…' 한계 줄과 겹치던 '실제와 다를 수 있어요' 를 '어림값'에 합쳤다.
++                     */}
+                     <p id="map-note-detail" className="mt-0.5 text-[12px] leading-snug text-ink-mute" data-testid="map-note-detail" role="note">
+                       {trText(
+-                        '거리·도보는 직선거리 4km/h 어림값 · 실제와 다를 수 있어요',
+-                        'Distances and walk times are straight-line estimates at 4 km/h and may differ',
++                        '도보 4km/h 직선거리 어림값',
++                        'Walk: straight-line estimate at 4 km/h',
+                       )}
+                     </p>
+                   </div>
+@@ -696,17 +700,18 @@ export function RouteMap({
+                       data-testid="map-external-directions"
+                       aria-label={trText('외부 지도 앱에서 이 동선 길찾기 열기 — 무료 · 새 창', 'Open this route in a map app — free · new tab')}
+                       title={trText('무료 · 새 창에서 지도 앱으로 이 동선 길찾기를 열어요', 'Free · opens this route in a map app in a new tab')}
+-                      className="relative inline-flex min-h-[24px] shrink-0 items-center gap-0.5 rounded-full bg-brand-50 px-1.5 py-[1px] text-[12px] font-bold text-brand-700 after:absolute after:-bottom-[4px] after:-top-[4px] after:-left-1 after:-right-1 after:content-[''] active:bg-brand-100"
++                      className="relative inline-flex min-h-[30px] shrink-0 items-center gap-0.5 rounded-full bg-brand-50 px-2.5 py-[2px] text-[12px] font-bold text-brand-700 after:absolute after:-bottom-[7px] after:-top-[7px] after:-left-1 after:-right-1 after:content-[''] active:bg-brand-100"
+                     >
+                       {trText('외부 지도 길찾기', 'Map app directions')}
+                       <CornerUpRight size={10} className="shrink-0" aria-hidden="true" />
+                     </a>
+                   )}
+                 </div>
++                {/* v23.89 ③ — 한계 줄을 한 줄로(390/360 실측) · 위 4km/h 각주와 말이 겹치지 않게 '미계산'으로 간결히. */}
+                 <p className="mt-0.5 text-[13px] leading-snug text-ink-soft" data-testid="map-transit-limit">
+                   {trText(
+-                    '구간을 누르면 지도 앱 길찾기 · 대중교통·운전 시간은 계산하지 않아요',
+-                    'Tap a leg for directions in a map app · transit and driving times are not calculated',
++                    '구간을 누르면 지도 앱 길찾기 · 대중교통·운전은 미계산',
++                    'Tap a leg for directions in a map app · transit and driving not estimated',
+                   )}
+                 </p>
+               </div>

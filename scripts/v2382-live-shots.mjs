@@ -316,8 +316,8 @@ try {
   const googleActive = liveCard.mapActive === 'google';
   await shot(p, googleActive ? '03-map-google' : '03-map-basic');
   rec(
-    "② 라이브 — 지도 카드 한계 한 줄: '구간을 누르면 지도 앱 길찾기 · 대중교통·운전 시간은 계산하지 않아요' · 12px ink-soft · h≤20",
-    Boolean(liveCard.limit) && liveCard.limit?.text === '구간을 누르면 지도 앱 길찾기 · 대중교통·운전 시간은 계산하지 않아요' && (liveCard.limit?.h ?? 99) <= 20 && (liveCard.limit?.right ?? 999) <= 390 && (liveCard.limit?.fs ?? 0) >= 11.5 && (liveCard.limit?.fs ?? 0) <= 12 && /78, 89, 104/.test(liveCard.limit?.color ?? '') && liveCard.scrollW <= 390,
+    "② 라이브 — 지도 카드 한계 한 줄: '구간을 누르면 지도 앱 길찾기 · 대중교통·운전은 미계산' · 12px ink-soft · h≤20",
+    Boolean(liveCard.limit) && liveCard.limit?.text === '구간을 누르면 지도 앱 길찾기 · 대중교통·운전은 미계산' && (liveCard.limit?.h ?? 99) <= 20 && (liveCard.limit?.right ?? 999) <= 390 && (liveCard.limit?.fs ?? 0) >= 11.5 && (liveCard.limit?.fs ?? 0) <= 12 && /78, 89, 104/.test(liveCard.limit?.color ?? '') && liveCard.scrollW <= 390,
     liveCard.limit ? `"${liveCard.limit.text}" h=${liveCard.limit.h} fs=${liveCard.limit.fs} · map-active=${liveCard.mapActive}` : `없음(map-active=${liveCard.mapActive})`,
   );
   if (googleActive) {
@@ -393,7 +393,7 @@ try {
   rec(
     '②b 라이브 지도 메타 1탭 펼침 — 배지 4개(12px) 한 줄 · 기본 줄 · 상세 안내(4km)도 같은 펼침 · 자세히 버튼 없음 · 토글 "안내 접기" · map-note h ≤ 190',
     metaOpen.body && metaOpen.rows.length === 4 && metaOneRow && metaOpen.rows.every((b) => b.fs === 12) && /번호 핀을 누르면 장소 정보/.test(metaOpen.line ?? '') && /안내 접기/.test(metaOpen.toggle ?? '') && metaOpen.noteH > metaClosed.noteH && metaOpen.more === false &&
-      Boolean(metaOpen.detail) && metaOpen.detail?.fs === 12 && /거리·도보는 직선거리 4km\/h 어림값 · 실제와 다를 수 있어요/.test(metaOpen.detail?.text ?? '') && metaOpen.noteH <= 190 && metaOpen.scrollW <= 390,
+      Boolean(metaOpen.detail) && metaOpen.detail?.fs === 12 && /도보 4km\/h 직선거리 어림값/.test(metaOpen.detail?.text ?? '') && metaOpen.noteH <= 190 && metaOpen.scrollW <= 390,
     `배지 ${metaOpen.rows.map((b) => (b.id ?? '').replace('map-badge-', '') + '@' + b.top + ' fs' + b.fs).join(' ')} · 상세 fs=${metaOpen.detail?.fs} h=${metaOpen.detail?.text?.length}자 · map-note ${metaClosed.noteH}→${metaOpen.noteH}px`,
   );
 

@@ -503,8 +503,9 @@ export function GoogleMapView({
     >
       <div ref={hostRef} className="absolute inset-0" />
       {!tilesOk && !failed && (
+        /* v23.89 ② — 타일 로딩 안내를 아래 가운데 알약으로(지도 위쪽 '해외 일정 · 구글맵 자동' 배지·하단 토스트와 겹침 없음). */
         <div
-          className="pointer-events-none absolute inset-x-2 top-2 z-[500] rounded-lg bg-white/90 px-2 py-1 text-center text-[10px] font-semibold text-ink-mute shadow-sm"
+          className="pointer-events-none absolute bottom-5 left-1/2 z-[500] max-w-[calc(100%-24px)] -translate-x-1/2 whitespace-nowrap rounded-full bg-white/90 px-2.5 py-0.5 text-center text-[10px] font-semibold text-ink-mute shadow-sm"
           data-testid="map-loading-notice"
         >
           {tr('지도 타일 불러오는 중…', 'Loading map tiles…')}

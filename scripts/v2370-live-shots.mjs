@@ -219,8 +219,8 @@ try {
   const googleActive = liveCard.mapActive === 'google';
   await shot(p, googleActive ? '03-map-google' : '03-map-basic');
   rec(
-    "② 라이브 — 지도 카드 한계 한 줄: '구간을 누르면 외부 지도 앱에서 길찾기 — 대중교통·운전 시간은 계산하지 않아요'",
-    Boolean(liveCard.limit) && /구간을 누르면 외부 지도 앱/.test(liveCard.limit?.text ?? '') && /대중교통·운전 시간은 계산하지 않아요/.test(liveCard.limit?.text ?? '') && (liveCard.limit?.right ?? 999) <= 390 && liveCard.scrollW <= 390,
+    "② 라이브 — 지도 카드 한계 한 줄: '구간을 누르면 외부 지도 앱에서 길찾기 — 대중교통·운전은 미계산'",
+    Boolean(liveCard.limit) && /구간을 누르면 외부 지도 앱/.test(liveCard.limit?.text ?? '') && /대중교통·운전은 미계산/.test(liveCard.limit?.text ?? '') && (liveCard.limit?.right ?? 999) <= 390 && liveCard.scrollW <= 390,
     liveCard.limit ? `"${liveCard.limit.text}" h=${liveCard.limit.h} · map-active=${liveCard.mapActive}` : `없음(map-active=${liveCard.mapActive})`,
   );
   if (googleActive) {

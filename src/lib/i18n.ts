@@ -282,8 +282,8 @@ const MESSAGES: Record<string, { ko: string; en: string }> = {
   'me.proBenefits': { ko: '오프라인 팩 · 다통화 정산 리포트 · 포토북 무제한', en: 'Offline pack · settlement report · unlimited photo book' },
   'me.guestWarnTitle': { ko: '지금은 이 기기에만 저장돼요', en: 'Saved on this device only' },
   'me.guestWarnBody': {
-    ko: '브라우저 기록을 지우거나 기기를 바꾸면 게스트 일정이 사라질 수 있어요. Google로 연결하면 지금 일정 그대로 이어지고, 카카오 로그인은 새 계정으로 시작돼요.',
-    en: 'Clearing browser data or switching devices can lose guest plans. Link Google to keep these plans; signing in with Kakao starts a new account.',
+    ko: "브라우저 기록을 지우거나 기기를 바꾸면 게스트 일정이 사라질 수 있어요. 1/2 백업 파일을 저장하고 2/2 Google로 로그인한 뒤 마이 › '백업 파일에서 복원'으로 불러오면 이어져요. 카카오 로그인은 새 계정으로 시작돼요.",
+    en: "Clearing browser data or switching devices can lose guest plans. 1/2 Save a backup file, 2/2 sign in with Google, then restore it under My › 'Restore from backup file'. Signing in with Kakao starts a new account.",
   },
   'me.guestWarnCta': { ko: 'Google로 연결', en: 'Link Google' },
   'me.guestWarnLater': { ko: '나중에', en: 'Later' },

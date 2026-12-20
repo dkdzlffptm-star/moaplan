@@ -73,7 +73,7 @@ check('③ 마이 노란 배너 — 로그인 전환 안내는 이 한 곳', () 
   ok(me.includes('data-testid="guest-save-warning"'), '노란 배너 없음');
   const dictSrc = read('src/lib/i18n.ts');
   const body = dictSrc.split("'me.guestWarnBody'")[1]?.slice(0, 400) ?? '';
-  ok(/Google로 연결하면[^']*이어지고/.test(body), `배너 문구에 로그인 전환 안내가 없다: ${body.slice(0, 120)}`);
+  ok(/1\/2 백업 파일을 저장하고 2\/2 Google로 로그인한 뒤/.test(body) && /불러오면 이어져요/.test(body), `배너 문구에 로그인 전환 안내가 없다: ${body.slice(0, 120)}`);
   ok(/카카오/.test(body), '카카오 새 계정 안내 없음');
   return 'guest-save-warning = Google 연결 시 이어짐 · 카카오는 새 계정';
 });

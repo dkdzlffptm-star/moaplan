@@ -4,7 +4,7 @@
  *   ② 홈 목적 한 줄 — '함께 짜고 장소 투표하는 여행·모임 일정 · 지도·정산'(협업·투표 차별점)
  *   ③ 백업·로그인·복원 상태 구분 표시 — 게스트 시트 steps·홈 백업 안내 상태 줄·로그인 직후 가져오기 카드
  *      ('백업 저장 완료/확인 전/전 · 로그인 전/완료 · 복원 남음/완료'), 자동 이관 약속 없음
- *   ④ 지도 카드에 길찾기 한계 한 줄 — '구간을 누르면 외부 지도 앱에서 길찾기 — 대중교통·운전 시간은 계산하지 않아요'
+ *   ④ 지도 카드에 길찾기 한계 한 줄 — '구간을 누르면 외부 지도 앱에서 길찾기 — 대중교통·운전은 미계산'
  *      + 폴백 안내 카드 여백 강화·이유 title 툴팁(무료 범위)
  *   ⑤ 팀 패스 경계 카드 — '패스에서 열려요'를 기능 단위 대비(무료 한도 → 팀 패스)로 정리
  *   ⑥ 무료 원칙·보류 항목 불변 · v23.70 검사 3종 등록
@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.88', BUILD_TAG);
-  ok(pkg.version === '0.8.88', pkg.version);
+  ok(BUILD_TAG === 'v23.89', BUILD_TAG);
+  ok(pkg.version === '0.8.89', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -92,12 +92,12 @@ check("③ 백업·로그인·복원 상태 구분 — 게스트 시트·홈 상
 });
 
 /* ④ */
-check("④ 지도 카드 — '대중교통·운전 시간은 계산하지 않아요' 한 줄 + 폴백 안내 여백·title 툴팁", () => {
+check("④ 지도 카드 — '대중교통·운전은 미계산' 한 줄 + 폴백 안내 여백·title 툴팁", () => {
   const rm = code('src/components/plan/RouteMap.tsx');
   const at = rm.indexOf('data-testid="map-transit-limit"');
   ok(at > 0, 'map-transit-limit 줄이 없다');
   const block = rm.slice(at - 200, at + 700);
-  ok(/대중교통·운전 시간은 계산하지 않아요/.test(block), '수단별 시간을 계산하지 않는다는 문구가 없다');
+  ok(/대중교통·운전은 미계산/.test(block), '수단별 시간을 계산하지 않는다는 문구가 없다');
   ok(/구간을 누르면 지도 앱 길찾기/.test(block), '외부 지도 앱 버튼의 역할을 먼저 말하지 않는다');
   ok(!/fetch\(|apiKey|key=/.test(block), '무료 범위를 넘는 외부 호출이 붙었다');
   ok(rm.includes('data-testid="map-meta-head"') && at > rm.indexOf('data-testid="map-meta-head"'), '한계 줄이 메타 토글 아래 늘 보이는 자리에 없다');

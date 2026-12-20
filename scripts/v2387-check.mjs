@@ -264,7 +264,7 @@ try {
     record(
       `②-2 ${w}px — 게스트 시트 자세히 보기 펼침: 3단 설명·①→②→③ 사실 유지 · h ≤ 743 · 넘침 0`,
       Boolean(opened) && opened.moreOpen === true && /어디에 저장되나요/.test(opened.bodyText) && /이럴 때 사라져요/.test(opened.bodyText) && /지금 해 두면 안전해요/.test(opened.bodyText) &&
-        /1\/2 백업 파일을 한 번 받아 두고, 2\/2 로그인 뒤 마이 › '백업 파일에서 복원'으로/.test(opened.bodyText) && (opened.h ?? 9999) <= 743 && opened.scrollW <= w && (w === 390 ? (opened.scrollH ?? 9999) <= (opened.clientH ?? 0) + 1 : true),
+        /백업 파일을 한 번 받아 두고, 로그인 뒤 마이 › '백업 파일에서 복원'으로/.test(opened.bodyText) && (opened.h ?? 9999) <= 743 && opened.scrollW <= w && (w === 390 ? (opened.scrollH ?? 9999) <= (opened.clientH ?? 0) + 1 : true),
       opened ? `h=${opened.h} scroll=${opened.scrollH}/${opened.clientH} · bodyLen=${opened.bodyText.length} · scrollW=${opened.scrollW}` : '시트 없음',
     );
     await p.locator('[data-testid="guest-sheet-more"] summary').click().catch(() => undefined);
@@ -413,9 +413,9 @@ try {
       mapTone.line?.color === mapTone.detail?.color && /139, 149, 161/.test(mapTone.detail?.color ?? '') &&
       mapTone.detail?.bg === 'rgba(0, 0, 0, 0)' && mapTone.detail?.radius === 0 &&
       /번호 핀을 누르면 장소 정보 · 배지를 누르면 근거 · 📝는 메모 핀/.test(mapTone.line?.text ?? '') &&
-      /거리·도보는 직선거리 4km\/h 어림값 · 실제와 다를 수 있어요/.test(mapTone.detail?.text ?? '') &&
+      /도보 4km\/h 직선거리 어림값/.test(mapTone.detail?.text ?? '') &&
       mapTone.badges.length === 4 && mapTone.badges.every((b) => Math.abs(b.top - mapTone.badges[0].top) <= 8 && b.fs === 12) &&
-      mapTone.limit?.fs === 13 && /구간을 누르면 지도 앱 길찾기 · 대중교통·운전 시간은 계산하지 않아요/.test(mapTone.limit?.text ?? '') &&
+      mapTone.limit?.fs === 13 && /구간을 누르면 지도 앱 길찾기 · 대중교통·운전은 미계산/.test(mapTone.limit?.text ?? '') &&
       (mapTone.noteH ?? 999) <= 210 && (mapTone.segGap ?? 999) <= 10 && (mapTone.segGap ?? -1) >= 0 &&
       (mapTone.segBottom ?? 9999) <= (mapTone.navTop ?? 0) && mapTone.scrollW <= 390,
     mapTone.line ? `line ${mapTone.line.fs}px/${mapTone.line.lh} ${mapTone.line.color} · detail ${mapTone.detail?.fs}px/${mapTone.detail?.lh} ${mapTone.detail?.color} bg=${mapTone.detail?.bg} r=${mapTone.detail?.radius} · map-note h=${mapTone.noteH} segGap=${mapTone.segGap} segBottom=${mapTone.segBottom} ≤ navTop=${mapTone.navTop} · limit fs=${mapTone.limit?.fs} · scrollW=${mapTone.scrollW}` : '지도 안내 없음',

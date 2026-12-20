@@ -179,7 +179,7 @@ try {
       (w === 390 ? totalTextPx <= 56 : totalTextPx <= 82) &&
       open.line?.fs === 12 && open.detail?.fs === 12 &&
       /번호 핀을 누르면 장소 정보 · 배지를 누르면 근거 · 📝는 메모 핀/.test(open.line?.text ?? '') &&
-      /거리·도보는 직선거리 4km\/h 어림값 · 실제와 다를 수 있어요/.test(open.detail?.text ?? '') &&
+      /도보 4km\/h 직선거리 어림값/.test(open.detail?.text ?? '') &&
       !/번호 핀을 누르면 장소 정보가 열려요/.test(open.detail?.text ?? '') &&
       !/영업시간·평점/.test(open.detail?.text ?? '') &&
       !/지도 출처/.test(open.detail?.text ?? '') &&
@@ -334,8 +334,8 @@ try {
     });
     const okSheet =
       Boolean(sheet) &&
-      /1\/2 백업 저장 → 다운로드 › moaplan-backup-날짜\.json/.test(sheet.path?.text ?? '') &&
-      /2\/2 로그인 → 마이 › '백업 파일에서 복원'/.test(sheet.path?.text ?? '') &&
+      /백업 저장 → 다운로드 › moaplan-backup-날짜\.json/.test(sheet.path?.text ?? '') &&
+      /로그인 → 마이 › '백업 파일에서 복원'/.test(sheet.path?.text ?? '') &&
       sheet.path?.fs === 12 &&
       (sheet.path?.h ?? 99) <= (w === 390 ? 62 : 80) &&
       sheet.bodyFs === 12 &&

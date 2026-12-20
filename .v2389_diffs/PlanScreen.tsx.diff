@@ -1,0 +1,37 @@
+diff --git a/src/components/plan/PlanScreen.tsx b/src/components/plan/PlanScreen.tsx
+index a31aeaf..611941a 100644
+--- a/src/components/plan/PlanScreen.tsx
++++ b/src/components/plan/PlanScreen.tsx
+@@ -2306,7 +2306,9 @@ export function PlanScreen({
+          * v23.63 ④ — 스크롤로 상단이 접히면 **이 1회 안내도 함께 비켜 준다**(닫지는 않는다 —
+          * 맨 위로 돌아오면 다시 보인다). 헤더 높이 계약·여행 모드 스위치 히트는 그대로다.
+          */}
+-        {liveHintOpen && !compactTop && (
++        {/* v23.89 ② — 랜드마크 1탭 직후에는 다음 행동 안내(landmark-next-action)가 한 줄을 맡으므로, 같은 자리의
++            1회성 위치 공유 말풍선은 잠시 비켜 준다(닫지 않음 — 안내를 닫으면 다시 보인다). 상단 4층 중첩 완화. */}
++        {liveHintOpen && !compactTop && !(landmarkFollowUp && dayItems.length > 0) && (
+           <div
+             role="note"
+             /* v23.83 ④ — 빈 일정 상단 밀도: 두 문장(공유한다 + 서로 보인다)이 같은 뜻을 되풀이하고 줄도 두 줄이었다.
+@@ -2496,7 +2498,9 @@ export function PlanScreen({
+          * 계속 곁에 두고, 누르면 저장·백업 안내 시트가 열린다. 백업을 '저장했어요'까지 확인하면 사라진다.
+          * 높이는 22px 안바(여백 포함 24px) — 첫 일정 카드가 화면 위쪽 반에 오는 v23.41 계약을 지킨다.
+          */}
+-        {guestStripShown && subTab === 'timeline' && (
++        {/* v23.89 ② — 랜드마크 후속 안내가 떠 있는 동안에는 '이 기기에만 있어요' 띠를 잠시 숨겨
++            보조 안내 띠가 두 층으로 겹치지 않게 한다(안내를 닫으면 다시 보인다). */}
++        {guestStripShown && subTab === 'timeline' && !(landmarkFollowUp && dayItems.length > 0) && (
+           /*
+            * v23.66 ①④ — 주황 강조를 걷어 차분한 안내 톤으로(초기 사용자에게 경고처럼 읽혔다, 3자 지적).
+            * v23.66 ② — 누르는 영역(안내 열기)과 접기(×)를 형제 버튼으로 나눈다 — 버튼 안에 버튼을 넣지 않는다.
+@@ -3133,8 +3137,8 @@ export function PlanScreen({
+               <ShieldCheck size={11} className="mt-[1px] shrink-0 text-brand" />
+               <span className="min-w-0 flex-1">
+                 {tr(
+-                  '일정은 자동 저장돼요 · 로그인하면 기기를 바꿔도 이어지고, 마이페이지에서 백업할 수 있어요.',
+-                  'The plan saves automatically · sign in to keep it across devices, and back it up in My page.',
++                  '일정은 자동 저장돼요 · 기기를 바꾸려면 마이페이지에서 백업을 저장하고, 로그인 뒤 복원해요.',
++                  'The plan saves automatically · to switch devices, save a backup in My page, then sign in and restore it.',
+                 )}
+               </span>
+             </p>

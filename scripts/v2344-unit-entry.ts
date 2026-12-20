@@ -60,8 +60,8 @@ check('② 게스트는 상시 배너 대신 첫 진입 토스트 1회', () => {
   /* 브라우저당 1회 플래그 + 첫 진입 토스트 문구(ko/en) */
   ok((home.match(/localStorage\.setItem\('moaplan\.storeNotice\.v1'/g) ?? []).length === 1, 'storeNotice 플래그를 쓰는 곳이 한 곳이 아니다');
   ok(/localStorage\.getItem\('moaplan\.storeNotice\.v1'\)/.test(home), 'storeNotice 플래그를 읽지 않는다');
-  ok(/이 브라우저에 저장돼요 · 기기를 바꾸면 마이에서 Google 연결/.test(home), '토스트 한국어 문구 없음');
-  ok(/Saved in this browser · link Google in My page/.test(home), '토스트 영문 문구 없음');
+  ok(/이 브라우저에 저장돼요 · 기기를 바꾸려면 마이에서 백업·로그인/.test(home), '토스트 한국어 문구 없음');
+  ok(/Saved in this browser · to switch devices, back up and sign in from My page/.test(home), '토스트 영문 문구 없음');
   ok(/duration: 6000/.test(home), '토스트 표시 시간(6초)이 없다');
   /* 1.2초 지연 — 로그인 화면의 '둘러보기' 토스트를 덮지 않게 */
   ok(/\}, 1200\)/.test(home), '첫 진입 토스트가 로그인 토스트와 겹친다(지연 없음)');

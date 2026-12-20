@@ -152,7 +152,7 @@ try {
   );
   record(
     "④-1 지도 안내 줄('자세히' 포함)에 같은 근거",
-    /직선거리 4km.h/.test(gapInfo.mapNote),
+    /도보 4km.h 직선거리 어림값/.test(gapInfo.mapNote),
     gapInfo.mapNote || '지도 안내 없음',
   );
   record(

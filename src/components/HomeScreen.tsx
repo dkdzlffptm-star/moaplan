@@ -380,8 +380,8 @@ export function HomeScreen({
     const timer = window.setTimeout(() => {
       toast.show(
         tr(
-          '이 브라우저에 저장돼요 · 기기를 바꾸면 마이에서 Google 연결',
-          'Saved in this browser · link Google in My page to keep it across devices',
+          '이 브라우저에 저장돼요 · 기기를 바꾸려면 마이에서 백업·로그인',
+          'Saved in this browser · to switch devices, back up and sign in from My page',
         ),
         'default',
         { duration: 6000 },

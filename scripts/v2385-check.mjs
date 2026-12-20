@@ -221,7 +221,7 @@ try {
         body: Boolean(body),
         text: (body?.innerText ?? '').replace(/\s+/g, ' ').trim(),
         restore: Boolean(body?.querySelector('[data-testid="me-restore-file"]')),
-        version: /0\.8\.88 \(v23\.88\)/.test(body?.innerText ?? ''),
+        version: /0\.8\.89 \(v23\.89\)/.test(body?.innerText ?? ''),
       };
     });
     record('②-c 고급 펼침 — 저장소·앱 버전만(복원 버튼 0) · 버전 표기 0.8.85 (v23.85)', adv.body && !adv.restore && /데이터 저장 방식|저장소/.test(adv.text) && adv.version, adv.text.slice(0, 90));
@@ -276,7 +276,7 @@ try {
           demoNote: one('guest-sheet-demo-note'),
           backup: one('guest-sheet-backup'),
           path: one('guest-sheet-backup-path'),
-          count: (dlg.innerText.match(/2\/2 로그인 → 복원까지 해야 이 계정에 남아요/g) ?? []).length,
+          count: (dlg.innerText.match(/로그인 → 복원까지 해야 이 계정에 남아요/g) ?? []).length,
           scrollW: document.documentElement.scrollWidth,
         };
       });
@@ -437,7 +437,7 @@ try {
     }
     record(
       '⑤ 지도 한계 줄(map-transit-limit) 13px · 상세 안내(map-note-detail) 13px · 넘침 0',
-      Boolean(map.limit) && map.limit.fs === 13 && /대중교통·운전 시간은 계산하지 않아요/.test(map.limit?.text ?? '') && Boolean(detail) && detail.fs === 12 && /4km\/h 어림값/.test(detail?.text ?? '') && map.scrollW <= 390,
+      Boolean(map.limit) && map.limit.fs === 13 && /대중교통·운전은 미계산/.test(map.limit?.text ?? '') && Boolean(detail) && detail.fs === 12 && /4km\/h 직선거리 어림값/.test(detail?.text ?? '') && map.scrollW <= 390,
       `한계 fs=${map.limit?.fs} h=${map.limit?.h} "${(map.limit?.text ?? '').slice(0, 30)}" · 상세 fs=${detail?.fs} "${(detail?.text ?? '').slice(0, 30)}"`,
     );
     record(

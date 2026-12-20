@@ -39,8 +39,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.88', BUILD_TAG);
-  ok(pkg.version === '0.8.88', pkg.version);
+  ok(BUILD_TAG === 'v23.89', BUILD_TAG);
+  ok(pkg.version === '0.8.89', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -78,7 +78,7 @@ check('③ 마이크로 캡션 12px 상향 — 지도 한계 줄·메타·기본
   const rm = code('src/components/plan/RouteMap.tsx');
   const tl = code('src/components/plan/TimelineTab.tsx');
   ok(/<p className="mt-0\.5 text-\[13px\] leading-snug text-ink-soft" data-testid="map-transit-limit">/.test(rm), '지도 한계 줄이 13px ink-soft 가 아니다');
-  ok(/구간을 누르면 지도 앱 길찾기 · 대중교통·운전 시간은 계산하지 않아요/.test(rm), '한계 줄 문구가 바뀌었다');
+  ok(/구간을 누르면 지도 앱 길찾기 · 대중교통·운전은 미계산/.test(rm), '한계 줄 문구가 바뀌었다');
   const toggleAt = rm.indexOf('data-testid="map-meta-toggle"');
   ok(toggleAt > 0 && /text-\[12px\] font-bold text-ink-soft/.test(rm.slice(toggleAt - 500, toggleAt)), '메타 토글 12px 가 아니다');
   ok(!/data-testid="map-note-more"/.test(rm), "v23.80 ② '자세히' 별도 버튼이 남았다(단일 아코디언으로 대체)");
@@ -114,7 +114,7 @@ check('④ AI 코스·보조 진입점 텍스트 미니멀화 — 빈 일정 AI 
 check("⑤ 백업 후 로그인·복원 안내 일관성 — 시트 step2 = 마이 › 고급 › '백업 파일에서 복원' · 홈/마이 같은 말", () => {
   const g = code('src/components/GuestSaveSheet.tsx');
     ok(/마이 › '백업 파일에서 복원'/.test(g), '시트 2단계 다음 행동이 새 경로(마이 › 백업 파일에서 복원)와 다르다(v23.84 ①)');
-  ok(/2\/2 로그인 → 복원까지 해야 이 계정에 남아요/.test(g), '복원 안내 한 줄이 사라졌다');
+  ok(/로그인 → 복원까지 해야 이 계정에 남아요/.test(g), '복원 안내 한 줄이 사라졌다');
   const hs = code('src/components/HomeScreen.tsx');
   ok(/백업 파일로 저장해 두었다면, 마이 › '백업 파일에서 복원'으로 이 계정에 새 일정으로 가져올 수 있어요\./.test(hs), '홈 가져오기 카드 설명이 새 경로를 말하지 않는다');
   ok(/복원 완료 · 일정 \$\{restoreComplete\.plans\}개를 이 계정에 불러왔어요/.test(hs), '홈 복원 완료 문구가 마이와 같은 말(복원 완료)로 시작하지 않는다');
