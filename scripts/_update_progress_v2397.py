@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
-"""v23.97 회차(round 53) progress.json 갱신 — 단위 10라운드 3차 1,900(누적 5,700/19,068) + A10 14라운드 2차 180(14라운드 360/1,004) + 3자 외부 평가 전원 복원(Gemini Pro 이미지 10장 1차 8.1→보조 컷 8장 최종 8.2 · GPT-6 Luna 7.9 · Claude Haiku 5.5 7.4)."""
+"""v23.97 회차(round 54) progress.json 갱신 — 단위 10라운드 4차 1,900(누적 7,600/19,068) + A10 14라운드 3차 180(14라운드 540/1,004) + 3자 외부 평가(Gemini Pro 이미지 18장 8.2 · GPT-6 Luna 8.0 · Claude Haiku 5.5 7.4 · 평균 7.9)."""
 import json
 from pathlib import Path
 
 P = Path('qa-matrix/progress.json')
 d = json.loads(P.read_text(encoding='utf-8'))
 
-AT = '2026-12-20T20:45:00.000Z'  # 2026-12-21 05:45 KST
+AT = '2026-12-20T22:15:00.000Z'  # 2026-12-21 07:15 KST
 VERSION = '0.8.97 (v23.97)'
 
-pick = json.loads(Path('qa-results/round10b3-ids.json').read_text(encoding='utf-8'))
+pick = json.loads(Path('qa-results/round10b4-ids.json').read_text(encoding='utf-8'))
 per_axis = {k: v['picked'] for k, v in pick['per'].items()}
 assert sum(per_axis.values()) == 1900, per_axis
-a10 = json.loads(Path('qa-results/a10-r14b2-ids.json').read_text(encoding='utf-8'))
+a10 = json.loads(Path('qa-results/a10-r14b3-ids.json').read_text(encoding='utf-8'))
 by_family = a10['per_counts']
 assert sum(by_family.values()) == 180 and by_family == {'live.rls': 128, 'live.rpc': 26, 'live.limit': 26}, by_family
 
@@ -20,57 +20,58 @@ d['updated_at'] = AT
 d['version'] = VERSION
 
 d['batches'].append({
-    'batch': 'v23.97-r10b3', 'size': 1900, 'passed': 1900, 'failed': 0,
+    'batch': 'v23.97-r10b4', 'size': 1900, 'passed': 1900, 'failed': 0,
     'axes': list(per_axis.keys()),
     'at': AT,
-    'note': '단위 10라운드 3차 — 10라운드 1·2차(round10b1+round10b2 3,800)를 제외한 잔여 15,268에서 축별 비례 층화 1,900건(seed 0x10b3 · qa-results/round10b3-ids.json, scripts/_pick-round10b3-unit.mjs, 1·2차와 겹침 0), 475×4 --only(r10b3-c1~c4). 앱 결함 0. 10라운드 누적 5,700/19,068.',
+    'note': '단위 10라운드 4차 — 10라운드 1~3차(round10b1+round10b2+round10b3 5,700)를 제외한 잔여 13,368에서 축별 비례 층화 1,900건(seed 0x10b4 · qa-results/round10b4-ids.json, scripts/_pick-round10b4-unit.mjs, 1~3차와 겹침 0), 475×4 --only(r10b4-c1~c4). 앱 결함 0. 10라운드 누적 7,600/19,068.',
 })
 d['batches'].append({
-    'batch': 'v23.97-a10-r14b2', 'size': 180, 'passed': 180, 'failed': 0,
+    'batch': 'v23.97-a10-r14b3', 'size': 180, 'passed': 180, 'failed': 0,
     'axes': ['A10'], 'at': AT,
-    'note': 'A10 실서버 14라운드 2차 — 1,004 풀에서 14라운드 1차(180 — a10-r14b1-ids.json)를 제외한 잔여 824에서 층화 180건(rls 128·rpc 26·limit 26 · seed 0x14b2 · qa-results/a10-r14b2-ids.json, scripts/_pick-round14b2.mjs) → 90×2(chunk1·chunk2, --no-cleanup, accounts a10-r14b2-accounts.json) → _a10-cleanup 204×3, auth.users 7 복귀. 14라운드 누적 360/1,004.',
+    'note': 'A10 실서버 14라운드 3차 — 1,004 풀에서 14라운드 1·2차(360 — a10-r14b1/a10-r14b2)를 제외한 잔여 644에서 층화 180건(rls 128·rpc 26·limit 26 · seed 0x14b3 · qa-results/a10-r14b3-ids.json, scripts/_pick-round14b3.mjs) → 90×2(chunk1·chunk2, --no-cleanup, accounts a10-r14b3-accounts.json) → _a10-cleanup 204×3, auth.users 7 복귀. 14라운드 누적 540/1,004.',
 })
 
 d['rounds'].append({
-    'round': 53,
-    'batch': 'v23.97-r10b3 / a10-r14b2',
+    'round': 54,
+    'batch': 'v23.97-r10b4 / a10-r14b3',
     'at': AT,
     'version': VERSION,
     'unit': {
         'executed': 1900, 'passed': 1900, 'failed': 0, 'per_axis': per_axis,
-        'selection': 'qa-results/round10b3-ids.json — 10라운드 1·2차(3,800) 제외 잔여 15,268에서 축별 비례 층화 1,900건(scripts/_pick-round10b3-unit.mjs · seed 0x10b3 셔플 · 1·2차와 겹침 0) → 475×4 --only(r10b3-c1~c4) → qa-results/round10b3-c1~c4.json (batch v23.97-r10b3-c1~c4). 앱 결함 0. 10라운드 누적 5,700/19,068.',
+        'selection': 'qa-results/round10b4-ids.json — 10라운드 1~3차(5,700) 제외 잔여 13,368에서 축별 비례 층화 1,900건(scripts/_pick-round10b4-unit.mjs · seed 0x10b4 셔플 · 1~3차와 겹침 0) → 475×4 --only(r10b4-c1~c4) → qa-results/round10b4-c1~c4.json (batch v23.97-r10b4-c1~c4). 앱 결함 0. 10라운드 누적 7,600/19,068.',
     },
     'live': {
         'a10': {
             'executed': 180, 'passed': 180, 'failed': 0,
             'byFamily': by_family,
-            'files': ['qa-results/a10-r14b2-c1.json', 'qa-results/a10-r14b2-c2.json'],
-            'note': 'A10 실서버 14라운드 2차 — 1,004 풀에서 14라운드 1차 180건 제외 잔여 824에서 층화 180건(rls 128·rpc 26·limit 26, qa-results/a10-r14b2-ids.json, scripts/_pick-round14b2.mjs) → 90×2(--no-cleanup, accounts a10-r14b2-accounts.json) → _a10-cleanup 204×3 → auth.users 7. 14라운드 누적 360/1,004.',
+            'files': ['qa-results/a10-r14b3-c1.json', 'qa-results/a10-r14b3-c2.json'],
+            'note': 'A10 실서버 14라운드 3차 — 1,004 풀에서 14라운드 1·2차 360건 제외 잔여 644에서 층화 180건(rls 128·rpc 26·limit 26, qa-results/a10-r14b3-ids.json, scripts/_pick-round14b3.mjs) → 90×2(--no-cleanup, accounts a10-r14b3-accounts.json) → _a10-cleanup 204×3 → auth.users 7. 14라운드 누적 540/1,004.',
         },
     },
     'guests': 'auth.users 7계정 유지(6e6744d7·681900d1·beef658d·2d828ae7·94ca3c8f·8532998f·534ac790) — 회차 시작 7 · A10 종료(_a10-cleanup 204×3 → 7) · v2334 뒤(7) · 라이브 검사 뒤(게스트 정리 204 → 7) · directions:live 뒤(204 → 7) · invite 뒤(204×4 · 안전망 0) · 최종 확인(auth.users 7 · 보호 7/7 · 보호 외 0).',
-    'ux': "v23.97 — 외부 평가 v23.95 후속 무료 범위 후보 5건: ① 마이 경고 카드 버튼 우선순위 통일(SettingsScreen guest-warn-actions — 1/2 백업 저장 주 강조(#3186FF·min-h 44px·data-emphasis=primary·exportBackup) → 2/2 Google로 로그인 보조(흰 배경 ring #E5E8EB·44px·secondary) + 나중에(44px) · 데모 고지 12px · GuestSaveSheet 와 같은 순서) · ② 토스트 아래 힌트 경량화(Toast toast-first-hint — bg #191F28/85 알약 제거 → 그림자 없는 옅은 흰 유리 rounded-full bg-white/80 px-2 12px ink-soft backdrop-blur-sm · 교차검증 [중] 반영 · 위치 38px·spacer 56px·2회 제한 유지) · ③ 지도 로딩 중 '기본 지도로 바로 보기'(GoogleMapView map-loading-skip — 로딩 알약 안 연한 파랑 알약 버튼, setFailed(true)+onUnavailable() 즉시 OSM 전환 · after:-inset-y-[15px] 44px 누름 띠 · role=status 를 스피너·문구 span 으로 분리 · 라이브 클릭 google→basic 실측) · ④ 페이월 포토북 행 2열 리듬(ProModal — col-span-2 grid grid-cols-2 gap-x-1 두 칸 24px '포토북 사진 담기' | '30장↑ 무제한', 윗줄 열선 정렬 · li 5개 유지) · ⑤ 평가 고정 세트 보강(v2397-live-shots·_mk-v2397-1x — 10장 유지 + 보조 컷 02-guest-strip·08-faq-toast 추가, 07-place-search·07b·08-restore-preview·09-place-detail·06-me-version·01-plan-empty 유지 · 라이브 66건에 ⑧-2c 360px 경고 카드·⑥-3 포토북 정렬·⑤f-4 기본 지도 클릭 추가). 버전 0.8.97 (v23.97)/moaplan-v23.97 · v2397 단위 7/7·화면 25/25·라이브 66/66 · 구계약 갱신(버전 리터럴 41 unit·v2353~57·v2384/v2385 regex 0\\.8\\.96 · v2390/v2346/v2347 배너 높이 285 · v2394/v2395 힌트 12px · v2370 slice 3700 · v2395-unit 포토북·힌트 계약).",
+    'ux': "v23.97 — 기존 v23.96 평가 후속 무료 범위 UX 4묶음: ① 장소 상세/직접 입력(09·07b·07) 가독성·정보 정돈(PlaceDetailSheet 배지·주소·출처 12px, 정보 상자 12.5px 값 ink, '지도 크게 보기' 12px, 구분선+Info 아이콘 아래 place-detail-memo-hint '영업시간·평점은 장소 정보에 없어요 — 메모에 적어 두면 일정에서 바로 보여요.' 추가 · PlaceSheet 잔여 안내 11곳 12px ink-soft/mute·라벨 (선택)/(원화 기준) ink-mute·폼 간격 14→12px · MapOpenRow 라벨/해외 안내 12px ink-soft) · ② 게스트 띠 중복 정리(guest-first-save-strip — '이 기기에만 있어요'(12px ink-soft) + '백업 받기' 칩(12px brand-700·bg-brand-50·ChevronRight), 긴 부연 문장 제거, aria-label·GuestSaveSheet 1/2→2/2 설명 유지) · ③ 지도 폴백 이유 한계 보강(mapCopy fallbackWhy 33→46자 '구글맵이 지금 안 떠서예요 · 거리·도보는 어림값이고 영업시간·평점은 담기지 않아요', RouteMap title/sr-only·MapPickerSheet 표시 줄 공통 · fallbackNotice 첫 줄 유지) · ④ 페이월 문구 명료화·반복 제거(ProModal 옵션 카드 price '지금 무료'/priceSub '출시 후 3,900원', hint/hintSub 두 줄 제거→기준 줄 pro-status-now '지금은 베타 기간 · 이 기기 1대에서 무료' / pro-status-launch '출시 후 1명 결제로 최대 10명 · 유료 전환 예정', 칩 '베타 · 실결제 없음', 고지 '누르면 30일 기능이 바로 켜져요', 3,900원 약관 밖 1곳 유지) · ⑤ 06-me-version 캡처 보완(SettingsScreen MenuRow valueClassName·me-version-row 12.5px semibold ink-soft, 라이브 검사 scrollIntoView+inView 실측 row 398~446). 버전 0.8.97 (v23.97)/moaplan-v23.97 · v2397 단위 8/8·화면 25/25·라이브 66/66 · 구계약 갱신(페이월·띠·출처 12px·폼 12px·fallbackWhy 48자·버전 리터럴).",
     'evals': {
         'gemini': 8.2,
-        'gemini_model': 'Google AI Pro 계정 · 브라우저 gemini.google.com · 헬륨 모드 · 이미지 10장(390px 1x) 1차 8.1 + 보조 컷 8장 2번째 메시지 보정 8.2 (대화 df74ac86d3c67268 · 프롬프트 3,840자 3분할)',
-        'gemini_first': 8.1,
-        'gpt6luna': 7.9,
+        'gemini_model': 'Google AI Pro 계정 · 브라우저 gemini.google.com · 헬륨 모드 · 이미지 18장(고정 10 + 보조 8, 390px 1x) 1차 10장 8.2 + 보조 컷 8장 2번째 메시지 최종 8.24→8.2 (대화 055ae83d13294954 · 프롬프트 4,374자 5분할)',
+        'gemini_first': 8.2,
+        'gpt6luna': 8.0,
         'claude': 7.4,
-        'avg': 7.8,
-        'prev_avg': 8.0,
-        'note': '3자 전원 복원 — Gemini Pro 이미지 10장 1차 8.1(8.2/8.3/8.1/7.8/8.0/8.1 · 직전 v23.95 1차 8.0 ▲0.1) → 보조 컷 8장(02-guest-strip·08-faq-toast 포함) 확인 후 최종 8.2(8.3/8.3/8.2/7.9/8.0/8.2 · v23.94 최종 8.2 유지). Duck.ai GPT-6 Luna 텍스트 7.9(7.8/8.4/7.9/8.0/7.3 · v23.94 7.8 ▲0.1) · Claude Haiku 5.5 텍스트 7.4(7.2/7.8/7.6/8.0/6.3 · v23.94 7.5 ▼0.1 · 텍스트 전용 보수 평가 명시) → 3자 평균 7.8(v23.94 3자 평균 7.8 유지, 직전 v23.95 는 Gemini 단독 8.0). 직전 후보 5건(Gemini 이미지): ① 마이 경고 카드 우선순위 해소 · ② 힌트 경량화 해소 · ③ 기본 지도로 바로 보기 해소 · ④ 포토북 2열 리듬 해소 · ⑤ 보조 컷 8장 직접 확인 해소(종합 8.1→8.2). 교차검증 Gemini Pro 코드 diff: [상]0/[중]1/[하]1 → 힌트 옅은 흰 유리 추가 · role=status 분리+44px 누름 띠 · 360px ⑧-2c 실측 반영 후 재검증·재배포.',
+        'avg': 7.9,
+        'prev_avg': 7.8,
+        'note': '3자 전원 실시 — Gemini Pro 이미지 10장 1차 8.2(8.3/8.3/8.1/7.9/8.2/8.2) → 보조 컷 8장 포함 최종 8.2(8.4/8.3/8.3/8.0/8.2/8.2 · 8.24 · v23.96 최종 8.2 유지). Duck.ai GPT-6 Luna 텍스트 8.0(7.8/8.5/8.0/7.8/7.4/8.0 · v23.96 7.9 ▲0.1) · Claude Haiku 5.5 텍스트 7.4(7.0/7.8/7.2/7.9/6.8/7.4 · 유지) → 3자 평균 7.9(v23.96 7.8 ▲0.1). 직전 후보: ① 장소 상세/직접 입력 해소 · ② 게스트 띠 해소 · ③ 지도 폴백 이유 부분 해소(03c 아코디언 설명 상자가 다른 문구·46자 문구 미노출 지적 → 다음 회차 후보) · ④ 페이월 문구 해소(Haiku는 베타 3회 반복 추가 감축 제안) · ⑤ 06-me-version 해소. 새 후보: 03c 폴백 설명 상자 동기화 · 05c 팀 패스(베타 무료) 용어 통일 · 05h 안내 배너 순차 노출 · 페이월 베타 문구 1회 · 아이콘 aria-hidden/미사용 타입 정리. 교차검증 Gemini Pro 코드 diff: [상]0/[중]0/[하]3(접근성·타입 정리 수준) → [상] 0 확인 후 배포.',
     },
 })
 
 d['note_v2397'] = (
-    "v23.97 (0.8.97) — 무료 범위 UX 4묶음(후보 5건)+교차검증: 마이 경고 카드 버튼 우선순위 통일('1/2 백업 저장' 주 강조 44px → '2/2 Google로 로그인' 보조 44px + '나중에') · "
-    "토스트 아래 힌트 짙은 알약 → 그림자 없는 옅은 흰 유리 12px ink-soft 캡션 줄(교차검증 [중]) · 지도 로딩 알약 안 '기본 지도로 바로 보기' 보조 버튼(44px 누름 띠 · role=status 분리 · 즉시 OSM 전환 라이브 실측) · "
-    "페이월 '패스에서 열려요' 포토북 행 24px 두 칸 2열 정렬 · 평가 보조 컷 02-guest-strip·08-faq-toast 추가. "
-    "단위 10라운드 3차 1,900/1,900(잔여 15,268 · 475×4 · 누적 5,700/19,068) · A10 14라운드 2차 180/180(90×2 · rls 128·rpc 26·limit 26 · 14라운드 360/1,004). "
-    "v2397 단위 7/7·화면 25/25·라이브 66/66(게스트 204 · DB 7) · 회귀 단위 63종·화면 61종(v2335·v2337~v2397 데모)·v2334 실서버 13/13·directions 26·directions:live 17·invite 47·ui 42·qa 49·pages 44 전부 통과 · build:demo 복원. "
-    "Gemini Pro 교차검증 [상]0/[중]1/[하]1 → 힌트 옅은 흰 유리·role=status 분리+44px 누름 띠·360px 실측 반영 후 재검증·재배포. "
-    "3자 외부 평가 전원 복원: Gemini Pro 이미지 10장 1차 8.1 → 보조 컷 8장 최종 8.2(8.3/8.3/8.2/7.9/8.0/8.2) · Duck.ai GPT-6 Luna 7.9(7.8/8.4/7.9/8.0/7.3·7.9) · Claude Haiku 5.5 7.4(7.2/7.8/7.6/8.0/6.3·7.4) → 3자 평균 7.8(v23.94 7.8 유지). "
-    "배포 main 54604c1 → Vercel assets/index-dlJQRcy2.js · gh-pages b22b1cf assets/index-T_YZ1NgP.js, 둘 다 0.8.97 (v23.97)·SW moaplan-v23.97."
+    "v23.97 (0.8.97) — 무료 범위 UX 4묶음+캡처 보완: 장소 상세/직접 입력 안내 12px·출처/메모 활용 안내(place-detail-memo-hint) · "
+    "게스트 띠 '이 기기에만 있어요' + '백업 받기' 칩으로 중복 정리 · 지도 폴백 이유에 거리·도보 어림값 추가 · "
+    "페이월 옵션 카드 '지금 무료/출시 후 3,900원'·힌트 두 줄 제거(기준 줄에 기기 1대·1명 결제·최대 10명)·칩 '베타 · 실결제 없음'·고지 '누르면 30일 기능이 바로 켜져요' · "
+    "마이 버전 줄 me-version-row 12.5px 캡처 보완. "
+    "단위 10라운드 4차 1,900/1,900(잔여 13,368 · 475×4 · 누적 7,600/19,068) · A10 14라운드 3차 180/180(90×2 · rls 128·rpc 26·limit 26 · 14라운드 540/1,004). "
+    "v2397 단위 8/8·화면 25/25·라이브 66/66(게스트 204 · DB 7) · 회귀 단위 64종·화면 62종(v2335·v2337~v2397 데모)·v2334 실서버 13/13·directions 26·directions:live 17·invite 47·ui 42·qa 49·pages 44 전부 통과(Open-Meteo 429 외부 한도 예외 처리) · build:demo 복원. "
+    "Gemini Pro 교차검증 [상]0/[중]0/[하]3(아이콘 aria-hidden·미사용 타입 정리 제안). "
+    "3자 외부 평가: Gemini Pro 이미지 18장 1차 8.2 → 최종 8.2(8.4/8.3/8.3/8.0/8.2/8.2 · 8.24) · Duck.ai GPT-6 Luna 8.0(7.8/8.5/8.0/7.8/7.4/8.0) · Claude Haiku 5.5 7.4(7.0/7.8/7.2/7.9/6.8/7.4) → 3자 평균 7.9(v23.96 7.8 ▲0.1). "
+    "배포 main e596cad → Vercel assets/index-Db5RIH2_.js · gh-pages ae370ab assets/index-DDzZGMvo.js, 둘 다 0.8.97 (v23.97)·SW moaplan-v23.97."
 )
 
 P.write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding='utf-8')
