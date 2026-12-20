@@ -39,8 +39,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.90', BUILD_TAG); /* v23.90 회차 — 버전 리터럴 갱신 */
-  ok(pkg.version === '0.8.90', pkg.version);
+  ok(BUILD_TAG === 'v23.91', BUILD_TAG); /* v23.90 회차 — 버전 리터럴 갱신 */
+  ok(pkg.version === '0.8.91', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -99,10 +99,11 @@ check('③ 게스트 시트 단계 토큰 압축 — 1/2·2/2 는 진행 막대�
   const fold = g.slice(foldAt - 120, foldAt + 1100);
   ok(/<LogIn size=\{10\}/.test(fold) && !/2\/2/.test(fold), '로그인 접기 요약에 2/2 토큰이 남았다');
   ok(/로그인 — 백업 파일을 저장한 뒤에 눌러요/.test(fold), '로그인 접기 요약 문구가 없다');
-  /* 상태 문구 — 숫자 토큰 없이 한 흐름. */
-  ok(/백업 저장 확인됨 — 이제 Google 로그인·복원 차례예요/.test(g), '완료 상태 문구가 새 흐름과 어긋난다');
-  ok(/백업 파일 확인 전 — '저장했어요'를 누르면 백업 1단계 완료/.test(g), '확인 전 상태 문구가 새 흐름과 어긋난다');
-  ok(/백업 상태 · 아직 저장 전/.test(g), '저장 전 상태 문구가 사라졌다');
+  /* 상태·다음 할 일 — v23.91 ② 숫자 토큰 없이 '1단계 / 2단계' 한 줄이 맡는다(버튼 아래 상태 줄 제거). */
+  ok(/2단계 — Google로 로그인 → 마이 › '백업 파일에서 복원'/.test(g), '완료 후 2단계 문구가 새 흐름과 어긋난다');
+  ok(/1단계 — 파일을 확인하고 '저장했어요'를 눌러 주세요/.test(g), '확인 전 1단계 문구가 새 흐름과 어긋난다');
+  ok(/1단계 — 백업 파일을 먼저 저장해 두세요/.test(g), '저장 전 1단계 문구가 사라졌다');
+  ok(!/guest-sheet-backup-status/.test(g), '버튼 아래 상태 줄이 남았다');
   /* 자세히 보기 안내문 — 토큰 없이 사실 유지. */
   ok(/백업 파일을 한 번 받아 두고, 로그인 뒤 마이 › '백업 파일에서 복원'으로 불러오면 다른 기기에서도 이어져요\./.test(g), '자세히 보기 안전 조치 문구가 없다');
   /* 1/2·2/2 토큰이 화면에 보이는 곳은 칩 + 버튼 배지뿐 — 남은 1/2·2/2 문자열은 전부 그 둘 안이어야 한다. */

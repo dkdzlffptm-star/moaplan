@@ -1281,8 +1281,8 @@ export function PlaceSheet({
                       ? tr('카카오맵 검색 결과', 'From Kakao Map')
                       : remoteSource === 'photon'
                         ? overseasSearch
-                          ? tr('해외 장소 검색 결과', 'Places for this trip')
-                          : tr('전세계 지도 검색 결과 (Photon)', 'Worldwide results (Photon)')
+                          ? tr('해외 장소 검색 결과 · OpenStreetMap(오픈스트리트맵)', 'Places for this trip · OpenStreetMap')
+                          : tr('전세계 장소 검색 결과 · OpenStreetMap(오픈스트리트맵)', 'Worldwide results · OpenStreetMap')
                         : remoteSource === 'osm'
                           ? tr('OpenStreetMap 검색 결과', 'From OpenStreetMap')
                           : zeroResults
@@ -1507,6 +1507,16 @@ export function PlaceSheet({
                     )}
                   </p>
                 )}
+                {/*
+                 * v23.91 ④ — 장소 정보가 어디에서 오는지 한 줄로 밝힌다(무료 범위 데이터의 출처).
+                 * 국내는 카카오맵, 해외는 OpenStreetMap 계열 검색이고, 평점·영업시간이 없는 이유와 이어진다.
+                 */}
+                <p className="text-[10.5px] leading-relaxed text-ink-faint" data-testid="place-source-credit">
+                  {tr(
+                    '장소 정보 출처 — 국내 카카오맵 · 해외 OpenStreetMap(오픈스트리트맵)',
+                    'Place data — Kakao Map (Korea) · OpenStreetMap (overseas)',
+                  )}
+                </p>
                 <button
                   type="button"
                   onClick={() => pick('', readCategoryMemory() ?? 'etc', '', true)}

@@ -1,0 +1,1088 @@
+/**
+ * v23.91 라이브 검사 (Vercel 390×844) — 배포본이 0.8.91 (v23.91) 인지 실측하고, 평가용 화면을 촬영한다.
+ *   ① 번들·SW 버전(Vercel · Pages) · 구글맵 데모 키 한도 실측(콘솔·data-map-active)
+ *   ② 지도 — 구글맵 회복 시 실화면(03-map-google) · 폴백 시 카드(고지+36px 링크) · 길찾기 한계 한 줄
+ *   ③ 배지 근거 전체 이름(Google Maps / OpenStreetMap — 지금 그려진 지도)
+ *   ④ 홈 목적 한 줄 '함께 짜고 장소 투표하는 여행·모임 일정 · 지도·정산'
+ *   ⑤ 빈 일정 CTA — 첫 장소 추가 하나(48px·브랜드 채움) · 게스트 한 줄 '로그인 없이 바로 시작' · AI 코스 테두리 보조
+ *   ⑥ 팀 패스 한 줄 — 한도 없이 · 리포트 CSV·PDF · 오프라인 팩 (2~3줄) · 베타 칩 · 기능 단위 2열 대비
+ *   ⑦ 게스트 시트 — 3단계 상태(백업 저장 전 · 로그인 전 · 복원 남음) + 경로 한 줄 · h ≤ 743 · 스크롤 0
+ *   ⑦-0 홈 게스트 백업 카드 밀도 — 제목+CTA 한 줄 · 상태 한 줄 · 막대+3단계 한 줄 · h ≤ 76 · 긴 경로 줄 없음
+ *   ⑦-1 지도 상단 바(map-controls-bar) — 지도 밖 상단 바에 지도 조작·크게 보기 · 지도 안 플로팅 0 · 한계 줄 11px
+ *   ⑧ 마이 버전 · ⑨ pageerror 0 · ⑩ 게스트 정리 204
+ *   v23.76 — v23.75 기능 위에 ① 게스트 시트 단계 대비·next-step·1 백업→2 로그인 · ② 카드 0 상태 흐린 힌트 · ③ '자세히'·흐름 11.5px · ④ 정산→리포트 연결
+ *   v23.75 — ②b 지도 메타 아코디언(접힘: 토글+한계 줄 · 펼침: 배지 4개) · ③b 히어로 정보 계층 · ⑥c 샘플 모달 CTA · ⑦b 로그인 버튼 위 한 줄
+ *   평가용 10장(고정 v23.89 = v23.88 과 같은 10장): 00-home · 05h-landmark-followup · 03-map-basic · 03c-map-badges-open · 04b-home-density · 05-paywall-boundary · 05b-paywall-example · 06a-me-top · 05-guest-save-sheet · 05c-sample-report
+ *   v23.91 — ⑤f 상단 토스트 13px·3.8초를 헤더 안 자리 확보(38+2=40px)로 올려 여행 정보 카드 겹침 0 · 미니 칩 11.5px · ⑦ 게스트 시트 상태 줄 0·다음 단계 띠 role=status '1단계 / 2단계' · ⑦-2 페이월 이용 안내 '지금 (베타) / 정식 출시 후 / 데이터·복원' · ⑤i 장소 출처 한 줄
+ *   v23.90 — ⑤f 랜드마크 1탭 완료 토스트 상단 컴팩트 알약 · 후속 안내 중 미니 칩 · ⑧-2 마이 배너 3줄 · ②b 외부 길찾기 36px · ⑤j 07b 해외 안내 줄 잘림 0
+ *   v23.86 — ⑥⑦ 컷 구분(05b = '자세한 이용 안내' 펼침) · ⑧ 06a-me-top(마이 상단 백업·복원 카드) 추가
+ *   v23.76 — 빈 일정 Day 탭 마이크로 안내 · 샘플 모달 CTA '무료로 써 보기' · 게스트 시트 통합 안내(하단 kakao 상자 0) · 페이월 CTA '베타 30일 무료 체험'
+ *
+ *   npm run v2389-live-shots
+ */
+import { chromium } from 'playwright';
+import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
+import path from 'node:path';
+
+const ROOT = process.cwd();
+const OUT = path.join(ROOT, 'qa-results', 'v2391-live');
+mkdirSync(OUT, { recursive: true });
+const ONE = path.join(ROOT, 'qa-results', 'v2391-live-1x');
+mkdirSync(ONE, { recursive: true });
+{
+  const sysroot = '/workspace/tmp/debs/sysroot/usr/lib/x86_64-linux-gnu';
+  const deps = ['/workspace/.tools/chromedeps/usr/lib/x86_64-linux-gnu', '/workspace/.tools/chromedeps/lib/x86_64-linux-gnu', '/workspace/.tools/libs/usr/lib/x86_64-linux-gnu', '/workspace/.tools/libs/lib/x86_64-linux-gnu'];
+  const extra = [sysroot, ...deps].filter((d) => existsSync(d));
+  const cur = String(process.env.LD_LIBRARY_PATH ?? '');
+  const add = extra.filter((d) => !cur.includes(d));
+  if (add.length) process.env.LD_LIBRARY_PATH = [...add, cur].filter(Boolean).join(':');
+}
+const PKG_VERSION = JSON.parse(readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version;
+const PKG_TAG = (readFileSync(path.join(ROOT, 'src/lib/version.ts'), 'utf8').match(/BUILD_TAG = '([^']+)'/) ?? [])[1];
+const LABEL = `${PKG_VERSION} (${PKG_TAG})`;
+const BASE = process.env.LIVE_BASE ?? 'https://moaplan-app.vercel.app';
+const PAGES = 'https://dkdzlffptm-star.github.io/moaplan/';
+const ENV = (() => {
+  const txt = readFileSync(path.join(ROOT, '.env'), 'utf8');
+  const get = (k) => (txt.match(new RegExp(`^${k}=(.+)$`, 'm')) ?? [])[1]?.trim();
+  return { url: get('VITE_SUPABASE_URL'), anon: get('VITE_SUPABASE_ANON_KEY') };
+})();
+
+const results = [];
+const rec = (name, ok, detail) => {
+  results.push({ name, ok, detail });
+  console.log(`${ok ? 'PASS' : 'FAIL'} · ${name} — ${detail}`);
+};
+const shots = [];
+const SRC = path.join(OUT, 'raw');
+mkdirSync(SRC, { recursive: true });
+const shot = async (p, name) => {
+  await p.evaluate(() => document.fonts.ready).catch(() => undefined);
+  await p.waitForTimeout(220);
+  const file = path.join(SRC, `${name}.png`);
+  await p.screenshot({ path: file });
+  shots.push(name);
+};
+
+/** 샘플 일정이 늦게 붙는 경우가 있어, 목록이 뜰 때까지 기다린다(없으면 '샘플 일정 둘러보기' 보기). */
+const waitHome = async (p) => {
+  for (let i = 0; i < 12; i += 1) {
+    const cards = await p.getByRole('button', { name: /성수동|오사카|제주/ }).count();
+    if (cards > 0) return true;
+    await p.waitForTimeout(700);
+  }
+  const sample = p.getByRole('button', { name: /^보기$/ }).first();
+  if (await sample.count()) {
+    await sample.click().catch(() => undefined);
+    await p.waitForTimeout(2500);
+    await p.goto(`${BASE}/#/`, { waitUntil: 'networkidle' }).catch(() => undefined);
+    await p.waitForTimeout(1500);
+    const again = await p.getByRole('button', { name: /성수동|오사카|제주/ }).count();
+    return again > 0;
+  }
+  return false;
+};
+
+const browser = await chromium.launch({ args: ['--no-sandbox', '--disable-dev-shm-usage'] });
+let token = null;
+let cleanup = 'skip';
+const errors = [];
+const mapsConsole = [];
+try {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'ko-KR', timezoneId: 'Asia/Seoul' });
+  await ctx.addInitScript(() => {
+    try {
+      for (const [k, v] of Object.entries({
+        'moaplan.profile.skip': '1',
+        'moaplan.guide.v1': 'done',
+        'moaplan:tour:optout': '1',
+        'moaplan.storeNotice.v1': 'done',
+        'moaplan.lang.v1': 'ko',
+        'moaplan.guestSaveNudge.v1': 'done',
+      })) localStorage.setItem(k, v);
+    } catch {
+      /* ignore */
+    }
+  });
+  const p = await ctx.newPage();
+  p.on('pageerror', (e) => errors.push(String(e?.message ?? e).slice(0, 160)));
+  p.on('console', (m) => {
+    const t = m.text();
+    if (/Maps Demo Key limit reached|Google Maps JavaScript API/i.test(t) && !mapsConsole.includes(t.slice(0, 120))) mapsConsole.push(t.slice(0, 120));
+  });
+
+  /* ① 배포본 버전 — HTML 이 가리키는 번들 이름 · SW */
+  for (const [label, url] of [['Vercel', `${BASE}/`], ['Pages', PAGES]]) {
+    const html = await fetch(url).then((r) => r.text()).catch(() => '');
+    const bundle = (html.match(/assets\/(index-[A-Za-z0-9_-]+\.js)/) ?? [])[1] ?? null;
+    const sw = await fetch(new URL('sw.js', url)).then((r) => r.text()).catch(() => '');
+    const ver = (sw.match(/const VERSION = '([^']+)'/) ?? [])[1] ?? null;
+    rec(`① ${label} 번들·SW — ${LABEL}`, Boolean(bundle) && ver === `moaplan-${PKG_TAG}`, `bundle=${bundle} · sw=${ver}`);
+  }
+
+  await p.goto(`${BASE}/`, { waitUntil: 'networkidle' });
+  await p.waitForTimeout(1200);
+  const enter = p.getByRole('button', { name: /둘러보기|게스트로 시작|체험/ }).first();
+  if (await enter.count()) {
+    await enter.click().catch(() => undefined);
+    await p.waitForTimeout(1800);
+  }
+  if (await p.getByTestId('profile-save').count()) {
+    await p.getByTestId('profile-save').click().catch(() => undefined);
+    await p.waitForTimeout(2400);
+  }
+  /* 첫 방문(서버 게스트 생성)이 느릴 수 있다 — '모아플랜을 준비하고 있어요' 오버레이가 사라지고 홈이 뜰 때까지 기다린다. */
+  for (let i = 0; i < 25; i += 1) {
+    const ready = await p.evaluate(() => Boolean(document.querySelector('[data-testid="home-purpose"]')) && !document.querySelector('[data-testid="guest-entering"]'));
+    if (ready) break;
+    await p.waitForTimeout(600);
+  }
+  /* '둘러보기 모드로 시작합니다' 토스트(약 2.6초)가 걷힌 뒤에 홈을 찍는다. */
+  await p.waitForTimeout(2900);
+  token = await p.evaluate(() => {
+    try {
+      const raw = Object.keys(localStorage).find((k) => k.includes('auth-token'));
+      const v = raw ? JSON.parse(localStorage.getItem(raw) ?? '{}') : null;
+      return v?.access_token ?? v?.currentSession?.access_token ?? null;
+    } catch {
+      return null;
+    }
+  });
+  await p.waitForTimeout(600);
+  /* v23.76 보정 — 게스트 홈의 샘플 일정이 다 불려 오기 전에 찍으면 '일정을 불러오는 중…'이 남는다
+     (v23.70 이미지 평가 Gemini 가 지적). 목록이 뜰 때까지 기다린 뒤 촬영한다. */
+  await waitHome(p);
+  for (let i = 0; i < 15; i += 1) {
+    const busy = await p.evaluate(() => /일정을 불러오는 중/.test(document.body.innerText ?? ''));
+    if (!busy) break;
+    await p.waitForTimeout(600);
+  }
+  await p.waitForTimeout(800);
+  await p.evaluate(() => window.scrollTo(0, 0));
+  const homeGuest = await p.evaluate(() => {
+    const nudge = document.querySelector('[data-testid="home-guest-backup-nudge"]');
+    if (!nudge) return null;
+    const bar = document.querySelector('[data-testid="home-guest-backup-bar"]');
+    const status = document.querySelector('[data-testid="home-guest-backup-status"]');
+    const state = document.querySelector('[data-testid="home-guest-backup-state"]');
+    const prog = document.querySelector('[data-testid="home-guest-backup-progress"]');
+    const r = nudge.getBoundingClientRect();
+    const rb = bar?.getBoundingClientRect();
+    const rs = status?.getBoundingClientRect();
+    return {
+      variant: nudge.getAttribute('data-variant') ?? 'full',
+      text: (nudge.innerText ?? '').replace(/\s+/g, ' ').trim(),
+      fs: parseFloat(getComputedStyle(nudge).fontSize),
+      h: Math.round(r.height), w: Math.round(r.width), right: Math.round(r.right),
+      bar: rb ? { x: Math.round(rb.left), y: Math.round(rb.top), w: Math.round(rb.width), h: Math.round(rb.height) } : null,
+      status: rs ? { x: Math.round(rs.left), y: Math.round(rs.top), w: Math.round(rs.width), h: Math.round(rs.height) } : null,
+      sameRow: Boolean(rb && rs) && Math.abs((rb.top + rb.bottom) / 2 - (rs.top + rs.bottom) / 2) <= 6,
+      stateText: (state?.innerText ?? '').replace(/\s+/g, ' ').trim(),
+      statusText: (status?.innerText ?? '').replace(/\s+/g, ' ').trim(),
+      progress: Boolean(prog),
+      hasPath: Boolean(document.querySelector('[data-testid="home-guest-backup-path"]')),
+      scrollW: document.documentElement.scrollWidth,
+    };
+  });
+  const lightOk = Boolean(homeGuest) && homeGuest.variant === 'light' && (homeGuest.h ?? 999) <= 34 && /예시 일정/.test(homeGuest.text ?? '') && /내 일정을 만들면/.test(homeGuest.text ?? '') && homeGuest.progress === false && homeGuest.hasPath === false && (homeGuest.fs ?? 0) >= 11.5 && (homeGuest.right ?? 999) <= 390 && homeGuest.scrollW <= 390;
+  const fullOk = Boolean(homeGuest) && homeGuest.variant === 'full' && homeGuest.progress && (homeGuest.h ?? 999) <= 76 && homeGuest.sameRow && /1\/2 백업 저장/.test(homeGuest.statusText ?? '') && /2\/2 로그인 → 복원/.test(homeGuest.statusText ?? '') && /아직 백업한 적 없어요|마지막 백업/.test(homeGuest.stateText ?? '') && homeGuest.hasPath === false && (homeGuest.right ?? 999) <= 390 && homeGuest.scrollW <= 390;
+  rec(
+    '⑦-0 라이브 홈 게스트 백업 — 예시 일정만 있는 첫 방문은 가벼운 한 줄(light · h ≤ 34 · 11.5px) / 내 일정 있으면 66px 카드',
+    lightOk || fullOk,
+    homeGuest ? `variant=${homeGuest.variant} h=${homeGuest.h} fs=${homeGuest.fs} · "${(homeGuest.text ?? '').slice(0, 46)}" · progress=${homeGuest.progress} 경로줄=${homeGuest.hasPath}` : '없음(게스트 카드 미노출)',
+  );
+  await shot(p, '00-home');
+
+  /* ④ 홈 목적 한 줄 (라이브) */
+  await p.goto(`${BASE}/#/`, { waitUntil: 'networkidle' }).catch(() => undefined);
+  await p.waitForTimeout(1400);
+  await waitHome(p);
+  const purpose = await p.evaluate(() => {
+    const el = document.querySelector('[data-testid="home-purpose"]');
+    if (!el) return null;
+    const r = el.getBoundingClientRect();
+    const cs = getComputedStyle(el);
+    const lh = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.4;
+    return { text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), h: Math.round(r.height), lines: Math.round(r.height / lh), scrollW: document.documentElement.scrollWidth };
+  });
+  rec(
+    "④ 라이브 홈 — 목적 한 줄 '링크로 함께 짜고 장소 투표 · 여행·모임 일정·지도·N빵 정산' · 한 줄",
+    Boolean(purpose) && purpose.text === '링크로 함께 짜고 장소 투표 · 여행·모임 일정·지도·N빵 정산' && purpose.lines === 1 && purpose.h <= 18 && purpose.scrollW <= 390,
+    purpose ? `"${purpose.text}" h=${purpose.h} lines=${purpose.lines}` : '없음',
+  );
+
+  /* ④-b 히어로 카드 정보 계층 — '다가오는 일정 >' 제거 · 예시 배지는 아래 메타 줄 */
+  const heroLive = await p.evaluate(() => {
+    const el = document.querySelector('[data-testid="home-hero"]');
+    if (!el) return null;
+    const h3 = el.querySelector('h3')?.getBoundingClientRect();
+    const ex = el.querySelector('[data-testid="plan-example-badge"]');
+    const exr = ex?.getBoundingClientRect();
+    const chips = [...el.querySelectorAll('.chip')].map((c) => (c.innerText ?? '').replace(/\s+/g, ' ').trim());
+    return {
+      text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(),
+      upcoming: /다가오는 일정/.test(el.innerText ?? ''),
+      hasDday: /D-\d|D-Day|오늘|진행 중/.test(el.innerText ?? ''),
+      chips,
+      example: ex ? { text: (ex.innerText ?? '').trim(), top: Math.round(exr.top) } : null,
+      titleBottom: h3 ? Math.round(h3.bottom) : null,
+      scrollW: document.documentElement.scrollWidth,
+    };
+  });
+  rec(
+    "④-b 라이브 히어로 — '다가오는 일정 >' 없음 · 상단 배지 줄은 D-day·종류만 · '예시' 배지는 아래 메타 줄",
+    Boolean(heroLive) && heroLive.upcoming === false && heroLive.hasDday && Boolean(heroLive.example) && (heroLive.titleBottom === null || heroLive.example.top >= heroLive.titleBottom) && !heroLive.chips.includes('예시') && heroLive.scrollW <= 390,
+    heroLive ? `chips=[${heroLive.chips.join(', ')}] · 예시 top=${heroLive.example?.top} ≥ 제목 아래 ${heroLive.titleBottom}` : '히어로 없음',
+  );
+
+  /* ④-c 홈 협업 신호 — 투표·일행 배지 + 공동보관함 링크(v23.76 ⑤) */
+  const homeCollab = await p.evaluate(() => {
+    const one = (id) => {
+      const el = document.querySelector(`[data-testid="${id}"]`);
+      if (!el) return null;
+      const r = el.getBoundingClientRect();
+      return { text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), h: Math.round(r.height), right: Math.round(r.right), w: Math.round(r.width), count: document.querySelectorAll(`[data-testid="${id}"]`).length };
+    };
+    const z = (id) => { const el = document.querySelector(`[data-testid="${id}"]`); if (!el) return null; const r = el.getBoundingClientRect(); const cs = getComputedStyle(el); return { text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), h: Math.round(r.height), right: Math.round(r.right), fs: parseFloat(cs.fontSize), color: cs.color }; };
+    return { heroPoll: one('hero-poll-badge'), heroPeople: one('hero-people-badge'), poll: one('plan-card-poll-badge'), people: one('plan-card-people-badge'), stash: one('home-stash-link'), footer: one('home-store-footer'), pollZero: z('plan-card-poll-zero'), peopleZero: z('plan-card-people-zero'), trunc: [...document.querySelectorAll('[data-testid="home-hero"] span.truncate')].map((el) => ({ text: (el.innerText ?? '').trim(), cw: el.clientWidth, sw: el.scrollWidth })), scrollW: document.documentElement.scrollWidth };
+  });
+  const collabPollText = `${homeCollab.heroPoll?.text ?? ''} ${homeCollab.poll?.text ?? ''}`.trim();
+  const collabPeopleText = `${homeCollab.heroPeople?.text ?? ''} ${homeCollab.people?.text ?? ''}`.trim();
+  rec(
+    '④-c 라이브 홈 — 협업 신호(투표·일행 배지 · 히어로 항목 수 잘림 0) + 공동보관함 중복 알약 0(하단 탭만 · v23.82 ④) · 백업 내보내기 유지 · 넘침 0',
+    homeCollab.stash === null && Boolean(homeCollab.footer) && /백업 내보내기/.test(homeCollab.footer?.text ?? '') && (homeCollab.footer?.right ?? 999) <= 390 && (collabPollText === '' || /투표 \d/.test(collabPollText)) && (collabPeopleText === '' || /일행 \d/.test(collabPeopleText)) && (homeCollab.trunc ?? []).every((t) => t.sw <= t.cw + 1) && homeCollab.scrollW <= 390,
+    `투표배지="${collabPollText || '없음'}" · 일행배지="${collabPeopleText || '없음'}" · 히어로 항목수 "${(homeCollab.trunc ?? []).map((t) => t.text + (t.sw > t.cw + 1 ? ' [잘림]' : '')).join(' / ')}" · 공동보관함 알약=${homeCollab.stash ? '있음' : '없음'} · 백업내보내기 ${homeCollab.footer?.w}×${homeCollab.footer?.h} · scrollW=${homeCollab.scrollW}`,
+  );
+  /* ④-d v23.76 — 0 상태 흐린 보조 힌트(투표 없음·일행 없음) */
+  {
+    const zeroes = [homeCollab.pollZero, homeCollab.peopleZero].filter(Boolean);
+    const zeroOk = zeroes.length === 0 || zeroes.every((zb) => /^(투표 0|일행 0)$/.test(zb.text) && zb.fs === 12 && /78, 89, 104/.test(zb.color) && zb.right <= 390);
+    rec(
+      '④-d 라이브 홈 — 0 상태 흐린 보조 힌트(투표 0·일행 0 · 12px ink-soft) · 넘침 0',
+      zeroOk && homeCollab.scrollW <= 390,
+      zeroes.length ? zeroes.map((zb) => `"${zb.text}" fs=${zb.fs} ${zb.color} right=${zb.right}`).join(' · ') : '0 상태 힌트 없음(모든 샘플 일정에 활동 있음)',
+    );
+  }
+
+  /* ② 지도 폴백 카드 (성수동 예시 → 지도) — 구글맵 데모 키 한도 실측 포함 */
+  const homeReady = await waitHome(p);
+  /* v23.86 — 날짜가 넘어가면 성수동 예시가 '종료된 일정'(접힘)으로 내려간다. 종료 목록을 펼쳐 성수동(국내) 일정을 연다.
+     없으면 다가오는 히어로(오사카)를 연다. */
+  let card = p.getByRole('button', { name: /성수동/ }).first();
+  if ((await card.count()) === 0) {
+    const endedToggle = p.getByTestId('home-ended-toggle').first();
+    if (await endedToggle.count()) {
+      await endedToggle.click().catch(() => undefined);
+      await p.waitForTimeout(800);
+    }
+    card = p.getByRole('button', { name: /성수동/ }).first();
+  }
+  if ((await card.count()) === 0) card = p.getByTestId('home-hero').first();
+  if ((await card.count()) === 0) card = p.locator('[data-testid="plan-card"]').first();
+  if (await card.count()) {
+    await card.scrollIntoViewIfNeeded().catch(() => undefined);
+    await card.click().catch(() => undefined);
+    await p.waitForTimeout(2600);
+  }
+  rec('①b 홈 — 샘플 일정 목록이 떴다', homeReady, `cards=${homeReady ? '있음' : '없음'}`);
+  const mapTab = p.getByTestId('plan-subtab-map');
+  if (await mapTab.count()) {
+    await mapTab.click().catch(() => undefined);
+    await p.waitForTimeout(1400);
+  }
+  for (let i = 0; i < 10; i += 1) {
+    if (await p.getByTestId('map-note').count()) break;
+    const ob = p.locator('[aria-label="지도 열기"]').first();
+    if (await ob.count()) {
+      await ob.click().catch(() => undefined);
+      await p.waitForTimeout(800);
+    }
+    await p.evaluate(() => window.scrollBy(0, 320));
+    await p.waitForTimeout(300);
+  }
+  await p.evaluate(() => document.querySelector('[data-map-scope]')?.scrollIntoView({ block: 'center' })).catch(() => undefined);
+  await p.waitForTimeout(1000);
+  const liveCard = await p.evaluate(() => {
+    const box = (el) => {
+      if (!el) return null;
+      const r = el.getBoundingClientRect();
+      const cs = getComputedStyle(el);
+      return { top: Math.round(r.top), bottom: Math.round(r.bottom), left: Math.round(r.left), h: Math.round(r.height), w: Math.round(r.width), right: Math.round(r.right), bg: cs.backgroundColor, color: cs.color, fs: parseFloat(cs.fontSize), text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), title: el.getAttribute('title') ?? '', aria: el.getAttribute('aria-label') ?? '' };
+    };
+    return {
+      block: box(document.querySelector('[data-testid="map-fallback-block"]')),
+      notice: box(document.querySelector('[data-testid="map-route-fallback-notice"]')),
+      link: box(document.querySelector('[data-testid="map-google-route"]')),
+      limit: (() => { const el = document.querySelector('[data-testid="map-transit-limit"]'); if (!el) return null; return { ...box(el), fs: parseFloat(getComputedStyle(el).fontSize) }; })(),
+      bar: box(document.querySelector('[data-testid="map-controls-bar"]')),
+      switchRow: box(document.querySelector('[data-testid="map-switch-row"]')),
+      label: box(document.querySelector('[data-testid="map-immersive-label"]')),
+      tabs: [...document.querySelectorAll('[data-testid^="map-provider-"][data-map-tab-state]')].map((el) => { const r = el.getBoundingClientRect(); return { text: (el.innerText ?? '').trim(), h: Math.round(r.height), right: Math.round(r.right) }; }),
+      mapTop: (() => { const bar = document.querySelector('[data-testid="map-controls-bar"]'); const mb = bar?.nextElementSibling?.getBoundingClientRect(); return mb ? Math.round(mb.top) : null; })(),
+      floatingInMap: (() => { const bar = document.querySelector('[data-testid="map-controls-bar"]'); const mb = bar?.nextElementSibling?.getBoundingClientRect(); if (!mb) return null; return Array.from(document.querySelectorAll('[data-map-scope] [data-testid="map-drag-toggle"], [data-map-scope] [data-testid="map-immersive"], [data-map-scope] [data-testid="map-immersive-hint"]')).filter((el) => { const r = el.getBoundingClientRect(); return r.top >= mb.top - 1 && r.bottom <= mb.bottom + 1; }).length; })(),
+      lock: box(document.querySelector('[data-testid="map-drag-toggle"]')),
+      imm: box(document.querySelector('[data-testid="map-immersive"]')),
+      overlays: Array.from(document.querySelectorAll('[data-map-scope] [data-testid="map-auto-notice"], [data-map-scope] [data-testid="map-drag-toggle"], [data-map-scope] [data-testid="map-immersive"], [data-map-scope] [data-testid="map-immersive-hint"], [data-map-scope] [data-testid="map-immersive-label"], [data-map-scope] [data-testid="map-route-fallback-notice"]')).filter((el) => el.getBoundingClientRect().width > 0).length,
+      linkCount: document.querySelectorAll('[data-testid="map-google-route"]').length,
+      googleCanvas: Boolean(document.querySelector('[data-map-scope] [aria-label*="지도"], [data-map-scope] .gm-style, [data-map-scope] [jsaction]')),
+      mapActive: document.querySelector('[data-map-scope] [data-map-active]')?.getAttribute('data-map-active') ?? document.querySelector('[data-map-active]')?.getAttribute('data-map-active') ?? null,
+      scrollW: document.documentElement.scrollWidth,
+    };
+  });
+  const googleActive = liveCard.mapActive === 'google';
+  await shot(p, googleActive ? '03-map-google' : '03-map-basic');
+  rec(
+    "② 라이브 — 지도 카드 한계 한 줄: '구간을 누르면 지도 앱 길찾기 · 대중교통·운전은 미계산' · 13px ink-soft · h≤40",
+    Boolean(liveCard.limit) && liveCard.limit?.text === '구간을 누르면 지도 앱 길찾기 · 대중교통·운전은 미계산' && (liveCard.limit?.h ?? 99) <= 40 && (liveCard.limit?.right ?? 999) <= 390 && (liveCard.limit?.fs ?? 0) === 13 && /78, 89, 104/.test(liveCard.limit?.color ?? '') && liveCard.scrollW <= 390,
+    liveCard.limit ? `"${liveCard.limit.text}" h=${liveCard.limit.h} fs=${liveCard.limit.fs} · map-active=${liveCard.mapActive}` : `없음(map-active=${liveCard.mapActive})`,
+  );
+  if (googleActive) {
+    rec(
+      '② 라이브 — 구글맵 실화면(map-active=google) · 구글맵 데모 키 한도 회복 실측',
+      liveCard.googleCanvas === true && mapsConsole.every((t) => !/limit reached/i.test(t)),
+      `map-active=google · googleCanvas=${liveCard.googleCanvas} · console=${mapsConsole.length ? mapsConsole.slice(0, 1).join('') : '오류 없음'}`,
+    );
+  } else {
+    rec(
+      '② 라이브 — 한 줄 폴백 스트립: 고지 13px(왼쪽) + 32px 브랜드 버튼(오른쪽 · 구글맵 동선 보기 · 무료는 aria) · 카드 h ≤ 44 · 이유 title 툴팁',
+      Boolean(liveCard.block) && Boolean(liveCard.notice) && Boolean(liveCard.link) && Math.abs((liveCard.notice?.top ?? 0) + (liveCard.notice?.h ?? 0) / 2 - (liveCard.link?.top ?? 0) - (liveCard.link?.h ?? 0) / 2) <= 6 && (liveCard.notice?.right ?? 9999) <= (liveCard.link?.left ?? 0) + 1 && (liveCard.link?.h ?? 0) === 32 && (liveCard.block?.h ?? 999) <= 44 && (liveCard.notice?.h ?? 999) <= 24 && (liveCard.notice?.fs ?? 0) === 13 && (liveCard.link?.text ?? '') === '구글맵 동선 보기' && /rgb\(49, 134, 255\)/.test(liveCard.link?.bg ?? '') && /255, 255, 255/.test(liveCard.link?.color ?? '') && /무료/.test(liveCard.link?.aria ?? '') && /구글맵이 지금 안 떠서예요/.test(liveCard.notice?.title ?? '') && liveCard.scrollW <= 390,
+      `map-active=${liveCard.mapActive} · 카드 ${liveCard.block?.h ?? '-'}px · 고지 ${liveCard.notice?.h ?? '-'}px fs=${liveCard.notice?.fs} · 링크 ${liveCard.link?.h ?? '-'}px ${liveCard.link?.bg ?? ''} · title="${liveCard.notice?.title?.slice(0, 20)}"`,
+    );
+    rec('② 라이브 — 지도 위 오버레이 요소 ≤ 4 · 동선 링크 1개', (liveCard.overlays ?? 9) <= 4 && liveCard.linkCount === 1, `overlay=${liveCard.overlays} · link=${liveCard.linkCount}`);
+    rec(
+      '②b 라이브 — 구글맵 데모 키 한도 실측',
+      true,
+      liveCard.mapActive === 'basic' ? `미회복 — ${mapsConsole.find((t) => /limit reached/.test(t))?.slice(0, 60) ?? 'data-map-active=basic'}` : liveCard.mapActive === 'google' ? '회복 — 구글맵 활성(map-active=google)' : `판단 불가(map-active=${liveCard.mapActive})`,
+    );
+  }
+  rec(
+    '⑦-1 라이브 지도 상단 바 — 2단(91px) → 한 줄(map-controls-bar h ≤ 44) 통합: 제공자 탭+크게·지도 조작 같은 줄 · 지도 상자가 바 바로 아래 · 지도 안 플로팅 0 · 지도 뷰포트 40px+ 확보',
+    Boolean(liveCard.bar && liveCard.lock && liveCard.imm && liveCard.switchRow && liveCard.label) && (liveCard.bar?.h ?? 99) <= 44 && (liveCard.bar?.bottom ?? 9999) <= (liveCard.mapTop ?? 0) + 1 && Math.abs((liveCard.switchRow?.top ?? 0) - (liveCard.bar?.top ?? 999)) <= 6 && (liveCard.label?.right ?? 999) <= (liveCard.imm?.left ?? 0) - 4 && liveCard.floatingInMap === 0 && liveCard.lock.h === 32 && liveCard.imm.w === 32 && liveCard.imm.h === 32 && Math.round((liveCard.lock?.left ?? 0) - (liveCard.imm?.right ?? 0)) === 8 && (liveCard.tabs ?? []).length === 3 && (liveCard.tabs ?? []).every((t) => t.h <= 34 && t.right <= (liveCard.switchRow?.right ?? 0) + 1) && (liveCard.switchRow?.right ?? 999) <= (liveCard.label?.left ?? 0) && liveCard.scrollW <= 390,
+    `bar ${liveCard.bar?.w}×${liveCard.bar?.h}@${liveCard.bar?.top}~${liveCard.bar?.bottom} → 지도 ${liveCard.mapTop} · 탭 ${liveCard.switchRow?.w}px right=${liveCard.switchRow?.right} ≤ 라벨 "${liveCard.label?.text}" ${liveCard.label?.left}~${liveCard.label?.right} ≤ 크게 ${liveCard.imm?.left} · 잠금 ${liveCard.lock?.w}×${liveCard.lock?.h} · 간격 ${Math.round((liveCard.lock?.left ?? 0) - (liveCard.imm?.right ?? 0))} · 지도 안 플로팅 ${liveCard.floatingInMap} · tabs=${(liveCard.tabs ?? []).map((t) => t.text + '@h' + t.h).join(' / ')} · scrollW=${liveCard.scrollW}`,
+  );
+
+  /* ②b 지도 카드 하단 메타 아코디언 — 기본 접힘(토글 + 11px 한계 줄) · 펼치면 배지 4개 한 줄 */
+  const metaClosed = await p.evaluate(() => {
+    const one = (id) => {
+      const el = document.querySelector(`[data-testid="${id}"]`);
+      if (!el) return null;
+      const r = el.getBoundingClientRect();
+      return { text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), h: Math.round(r.height), w: Math.round(r.width), expanded: el.getAttribute('aria-expanded'), fs: parseFloat(getComputedStyle(el).fontSize), href: el.getAttribute('href') ?? '', target: el.getAttribute('target') ?? '' };
+    };
+    return {
+      toggle: one('map-meta-toggle'),
+      source: one('map-source-badge'),
+      detail: one('map-note-detail'),
+      ext: one('map-external-directions'),
+      more: one('map-note-more'),
+      limit: one('map-transit-limit'),
+      body: Boolean(document.querySelector('[data-testid="map-meta-body"]')),
+      badges: document.querySelectorAll('[data-testid="map-badges"] button').length,
+      line: Boolean(document.querySelector('[data-testid="map-note-default-line"]')),
+      noteH: Math.round(document.querySelector('[data-testid="map-note"]')?.getBoundingClientRect().height ?? 0),
+      scrollW: document.documentElement.scrollWidth,
+    };
+  });
+  rec(
+    "②b 라이브 지도 안내 기본 접힘 — 토글 '지도 안내' + 출처 배지 상시 · 4km/h 각주 + 외부 지도 길찾기(보이는 36px) + 13px 한계 줄 한 묶음 · 배지·기본 줄 숨김 · note h ≤ 175",
+    Boolean(metaClosed.toggle && metaClosed.source && metaClosed.detail && metaClosed.ext && metaClosed.limit) && metaClosed.toggle?.text === '지도 안내' && metaClosed.toggle?.expanded === 'false' && metaClosed.body === false && metaClosed.badges === 0 && metaClosed.line === false &&
+      /^지도 · (OSM|Google|Kakao)$/.test(metaClosed.source?.text ?? '') && metaClosed.source?.fs === 12 &&
+      /^도보 4km\/h 직선거리 어림값$/.test(metaClosed.detail?.text ?? '') && metaClosed.detail?.fs === 12 && (metaClosed.detail?.h ?? 99) <= 20 &&
+      metaClosed.ext?.text === '외부 지도 길찾기' && /^https:\/\/www\.google\.com\/maps\/dir\/\?/.test(metaClosed.ext?.href ?? '') && metaClosed.ext?.target === '_blank' && metaClosed.ext?.h === 36 &&
+      metaClosed.limit?.fs === 13 && /^구간을 누르면 지도 앱 길찾기 · 대중교통·운전은 미계산$/.test(metaClosed.limit?.text ?? '') && (metaClosed.limit?.h ?? 99) <= 20 && (metaClosed.toggle?.h ?? 99) <= 30 && metaClosed.more === null && metaClosed.noteH <= 175 && metaClosed.scrollW <= 390,
+    metaClosed.toggle ? `토글 "${metaClosed.toggle.text}" h=${metaClosed.toggle.h} · 출처 "${metaClosed.source?.text}" · 각주 "${(metaClosed.detail?.text ?? '').slice(0, 20)}…" fs=${metaClosed.detail?.fs} · 외부 길찾기 ${metaClosed.ext?.h}px ${(metaClosed.ext?.href ?? '').slice(0, 44)} · 한계 fs=${metaClosed.limit?.fs} · map-note h=${metaClosed.noteH}` : '토글 없음',
+  );
+  await p.getByTestId('map-meta-toggle').click().catch(() => undefined);
+  await p.waitForTimeout(500);
+  const metaOpen = await p.evaluate(() => {
+    const rows = [...document.querySelectorAll('[data-testid="map-badges"] button')].map((b) => {
+      const r = b.getBoundingClientRect();
+      return { id: b.getAttribute('data-testid'), top: Math.round(r.top), w: Math.round(r.width), fs: parseFloat(getComputedStyle(b).fontSize) };
+    });
+    const det = document.querySelector('[data-testid="map-note-detail"]');
+    return {
+      body: Boolean(document.querySelector('[data-testid="map-meta-body"]')),
+      rows,
+      line: (document.querySelector('[data-testid="map-note-default-line"]')?.innerText ?? '').replace(/\s+/g, ' ').trim(),
+      detail: det ? { text: (det.innerText ?? '').replace(/\s+/g, ' ').trim(), fs: parseFloat(getComputedStyle(det).fontSize) } : null,
+      more: Boolean(document.querySelector('[data-testid="map-note-more"]')),
+      toggle: (document.querySelector('[data-testid="map-meta-toggle"]')?.innerText ?? '').replace(/\s+/g, ' ').trim(),
+      noteH: Math.round(document.querySelector('[data-testid="map-note"]')?.getBoundingClientRect().height ?? 0),
+      scrollW: document.documentElement.scrollWidth,
+    };
+  });
+  const metaOneRow = metaOpen.rows.length === 4 && metaOpen.rows.every((b) => Math.abs(b.top - metaOpen.rows[0].top) <= 8);
+  const toneOpen = await p.evaluate(() => {
+    const one = (id) => { const el = document.querySelector(`[data-testid="${id}"]`); if (!el) return null; const cs = getComputedStyle(el); return { fs: parseFloat(cs.fontSize), color: cs.color, bg: cs.backgroundColor, radius: parseFloat(cs.borderTopLeftRadius) }; };
+    return { line: one('map-note-default-line'), detail: one('map-note-detail'), foot: one('map-note-footnotes') };
+  });
+  rec(
+    '②b 라이브 지도 메타 1탭 펼침 — 배지 4개(12px) 한 줄 · 기본 줄·4km 각주 모두 12px ink-mute(같은 톤 · 상자 없음) · 자세히 버튼 없음 · 토글 "안내 접기" · map-note h ≤ 212 · 넘침 0',
+    metaOpen.body && metaOpen.rows.length === 4 && metaOneRow && metaOpen.rows.every((b) => b.fs === 12) && /번호 핀을 누르면 장소 정보/.test(metaOpen.line ?? '') && /안내 접기/.test(metaOpen.toggle ?? '') && metaOpen.noteH > metaClosed.noteH && metaOpen.more === false &&
+      Boolean(metaOpen.detail) && metaOpen.detail?.fs === 12 && /도보 4km\/h 직선거리 어림값/.test(metaOpen.detail?.text ?? '') &&
+      toneOpen.line?.fs === 12 && toneOpen.detail?.fs === 12 && toneOpen.line?.color === toneOpen.detail?.color && /139, 149, 161/.test(toneOpen.detail?.color ?? '') && toneOpen.detail?.bg === 'rgba(0, 0, 0, 0)' && toneOpen.detail?.radius === 0 &&
+      metaOpen.noteH <= 212 && metaOpen.noteH >= 150 && metaOpen.scrollW <= 390,
+    `배지 ${metaOpen.rows.map((b) => (b.id ?? '').replace('map-badge-', '') + '@' + b.top + ' fs' + b.fs).join(' ')} · line ${toneOpen.line?.fs}px ${toneOpen.line?.color} · detail ${toneOpen.detail?.fs}px ${toneOpen.detail?.color} bg=${toneOpen.detail?.bg} r=${toneOpen.detail?.radius} · map-note ${metaClosed.noteH}→${metaOpen.noteH}px`,
+  );
+
+  /* ③ 배지 근거 — 전체 이름(지금 그려진 지도에 맞게) */
+  await p.getByTestId('map-badge-source').click().catch(() => undefined);
+  await p.waitForTimeout(500);
+  const detail = await p.evaluate(() => {
+    const el = document.querySelector('[data-testid="map-badge-detail"]');
+    return el ? (el.innerText ?? '').replace(/\s+/g, ' ').trim() : null;
+  });
+  const sourceName = googleActive ? 'Google Maps' : 'OpenStreetMap';
+  rec(`③ 라이브 — 출처 근거가 '${sourceName}' 전체 이름으로 시작`, new RegExp('^' + sourceName).test(detail ?? ''), detail ? `"${detail.slice(0, 48)}"` : '없음');
+  /* v23.85 ① — 펼침 높이 압축(199→~177px) 뒤 화면 맨 아래 첫 구간 칩이 하단 탭 위에 온전히 보이는지 실측 */
+  const segClip = await p.evaluate(() => {
+    const seg = document.querySelector('[data-testid="route-map-seg"]');
+    const nav = document.querySelector('nav.fixed');
+    const note = document.querySelector('[data-testid="map-note"]');
+    if (!seg || !note) return null;
+    const r = seg.getBoundingClientRect();
+    const nr = note.getBoundingClientRect();
+    const n = nav?.getBoundingClientRect();
+    return { top: Math.round(r.top), bottom: Math.round(r.bottom), h: Math.round(r.height), navTop: n ? Math.round(n.top) : null, noteH: Math.round(nr.height), text: (seg.innerText ?? '').replace(/\s+/g, ' ').trim().slice(0, 40), scrollW: document.documentElement.scrollWidth };
+  });
+  rec(
+    '③-b 라이브 지도 펼침 — 첫 구간 칩(1→2 …)이 하단 탭 위에 온전히 보임(잘림 0) · map-note h ≤ 230',
+    Boolean(segClip) && segClip.bottom <= (segClip.navTop ?? 0) && segClip.top >= 0 && (segClip.noteH ?? 999) <= 230 && segClip.scrollW <= 390,
+    segClip ? `구간 칩 ${segClip.top}~${segClip.bottom}(h=${segClip.h}) ≤ 탭 위 ${segClip.navTop} · "${segClip.text}" · map-note h=${segClip.noteH}` : '구간 칩 없음',
+  );
+  await shot(p, '03c-map-badges-open');
+  await p.getByTestId('map-badge-source').click().catch(() => undefined);
+  await p.waitForTimeout(400);
+  await p.getByTestId('map-meta-toggle').click().catch(() => undefined);
+  await p.waitForTimeout(400);
+
+  /* ⑤-정산 v23.76 — 정산→리포트 연결 줄 (같은 일정의 정산 탭) */
+  {
+    const splitTab = p.getByTestId('plan-subtab-split');
+    if (await splitTab.count()) {
+      await splitTab.click().catch(() => undefined);
+      await p.waitForTimeout(1400);
+    }
+    for (let i = 0; i < 12; i += 1) {
+      if (await p.getByTestId('split-report-connect').count()) break;
+      await p.evaluate(() => window.scrollBy(0, 320));
+      await p.waitForTimeout(280);
+    }
+    await p.evaluate(() => document.querySelector('[data-testid="split-report-connect"]')?.scrollIntoView({ block: 'center' })).catch(() => undefined);
+    await p.waitForTimeout(400);
+    const split = await p.evaluate(() => {
+      const conn = document.querySelector('[data-testid="split-report-connect"]');
+      if (!conn) return null;
+      const r = conn.getBoundingClientRect();
+      const cs = getComputedStyle(conn);
+      const inner = conn.querySelector('span');
+      const sample = document.querySelector('[data-testid="report-sample-preview"]');
+      const sr = sample?.getBoundingClientRect();
+      return { text: (conn.innerText ?? '').replace(/\s+/g, ' ').trim(), w: Math.round(r.width), h: Math.round(r.height), top: Math.round(r.top), right: Math.round(r.right), bg: cs.backgroundColor, fs: inner ? parseFloat(getComputedStyle(inner).fontSize) : null, color: inner ? getComputedStyle(inner).color : null, sampleTop: sr ? Math.round(sr.top) : null, scrollW: document.documentElement.scrollWidth };
+    });
+    rec(
+      "⑤-정산 라이브 정산→리포트 연결 — 견본 아래 12px 줄 '지금은 전부 무료 베타 · 팀 패스 무료 체험(30일) … 내 일정 숫자 그대로 … 정산 리포트 PDF·CSV' · 36px+ · 넘침 0",
+      Boolean(split) && /팀 패스 무료 체험\(30일\)/.test(split?.text ?? '') && /내 일정 숫자 그대로/.test(split?.text ?? '') && /정산 리포트 PDF·CSV/.test(split?.text ?? '') && split?.fs === 12 && /지금은 전부 무료 베타/.test(split?.text ?? '') && /오프라인 팩/.test(split?.text ?? '') && (split?.h ?? 0) >= 36 && (split?.h ?? 999) <= 64 && (split?.right ?? 999) <= 390 && split?.scrollW <= 390,
+      split ? `"${split.text.slice(0, 48)}" fs=${split.fs} h=${split.h} right=${split.right} bg=${split.bg} · 견본 top=${split.sampleTop} ≤ 연결 top=${split.top}` : '연결 줄 없음',
+    );
+    await p.evaluate(() => document.fonts.ready).catch(() => undefined);
+    await p.waitForTimeout(200);
+    await p.screenshot({ path: path.join(SRC, '05e-split-connect.png') });
+    await p.getByTestId('split-report-connect').click().catch(() => undefined);
+    await p.waitForTimeout(800);
+    const opened = await p.evaluate(() => Boolean(document.querySelector('[data-testid="settlement-report-sheet"]')) || Boolean(document.querySelector('[role="dialog"]')));
+    rec('⑤-정산 연결 줄 클릭 → 내 일정 정산 리포트 시트 열림', opened, opened ? '열림' : '안 열림');
+    await p.screenshot({ path: path.join(SRC, '05f-report-sheet.png') });
+    await p.keyboard.press('Escape').catch(() => undefined);
+    await p.waitForTimeout(400);
+  }
+
+  /* ⑤ 빈 일정 — 새 일정 만들기(오사카 빠른 선택) → 진짜 빈 타임라인 촬영·실측 */
+  await p.goto(`${BASE}/#/`, { waitUntil: 'networkidle' }).catch(() => undefined);
+  await p.waitForTimeout(1400);
+  const newBtn = (await p.getByTestId('home-new-plan').count()) ? p.getByTestId('home-new-plan').first() : p.getByTestId('home-start-new').first();
+  if (await newBtn.count()) {
+    await newBtn.click().catch(() => undefined);
+    await p.waitForTimeout(1400);
+    if (await p.getByTestId('newplan-quickcity-osaka').count()) {
+      await p.getByTestId('newplan-quickcity-osaka').click().catch(() => undefined);
+      await p.waitForTimeout(1200);
+    } else if (await p.getByTestId('newplan-manual').count()) {
+      await p.getByTestId('newplan-manual').click().catch(() => undefined);
+      await p.waitForTimeout(1000);
+    }
+    if (await p.getByTestId('newplan-submit').count()) await p.getByTestId('newplan-submit').click().catch(() => undefined);
+    await p.waitForTimeout(3600);
+    for (const label of ['건너뛰기', '나중에', '닫기']) {
+      const b = p.getByRole('button', { name: label, exact: true }).first();
+      if (await b.count()) await b.click().catch(() => undefined);
+      await p.waitForTimeout(400);
+    }
+  }
+  await p.waitForTimeout(800);
+  await p.evaluate(() => window.scrollTo(0, 0));
+  await shot(p, '01-plan-empty');
+  const cta = await p.evaluate(() => {
+    const one = (id) => {
+      const el = document.querySelector(`[data-testid="${id}"]`);
+      if (!el) return null;
+      const r = el.getBoundingClientRect();
+      const cs = getComputedStyle(el);
+      return { text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), w: Math.round(r.width), h: Math.round(r.height), top: Math.round(r.top), bottom: Math.round(r.bottom), left: Math.round(r.left), right: Math.round(r.right), bg: cs.backgroundColor, color: cs.color, fs: parseFloat(cs.fontSize) };
+    };
+    const tab = document.querySelector('[data-testid="plan-tab-all"]')?.getBoundingClientRect();
+    const gEl = document.querySelector('[data-testid="day-tab-empty-guide"]');
+    const gr = gEl?.getBoundingClientRect();
+    return { add: one('timeline-add-first'), ai: one('empty-ai-fill'), note: one('empty-guest-note'), flow: one('empty-flow'), quick: one('empty-quick-fill'), chips: one('empty-collab-chips'), memo: one('memo-add-empty'), map: one('map-add-place-empty'), course: one('empty-course-fill'), invite: one('empty-invite-chip'), poll: one('empty-poll-chip'), land: one('empty-landmark-suggest'), landChips: [...document.querySelectorAll('[data-testid^="empty-landmark-chip-"]')].map((b) => { const r = b.getBoundingClientRect(); return { t: (b.innerText ?? '').replace(/\s+/g, ' ').trim(), w: Math.round(r.width), h: Math.round(r.height), top: Math.round(r.top), right: Math.round(r.right), fs: parseFloat(getComputedStyle(b).fontSize) }; }), guide: gEl ? { text: (gEl.innerText ?? '').replace(/\s+/g, ' ').trim(), top: Math.round(gr.top), bottom: Math.round(gr.bottom), h: Math.round(gr.height), fs: parseFloat(getComputedStyle(gEl).fontSize), right: Math.round(gr.right) } : null, tabBottom: tab ? Math.round(tab.bottom) : null, scrollW: document.documentElement.scrollWidth };
+  });
+  rec(
+    '⑤ 라이브 빈 일정 — 1차 첫 장소 추가(48px·브랜드 채움) · 게스트 한 줄(로그인 없이 바로 시작) · AI 테두리 보조',
+    Boolean(cta.add) && cta.add.bg === 'rgb(49, 134, 255)' && cta.add.color === 'rgb(255, 255, 255)' && cta.add.h >= 48 && Boolean(cta.note) && /로그인 없이 바로 시작/.test(cta.note?.text ?? '') && cta.note.top >= cta.add.bottom && cta.note.bottom <= (cta.ai?.top ?? 9999) && Boolean(cta.ai) && cta.ai.bg === 'rgb(255, 255, 255)' && cta.ai.color === 'rgb(49, 134, 255)' && cta.ai.h >= 44 && cta.ai.top >= cta.add.bottom && cta.scrollW <= 390,
+    cta.add ? `장소 ${cta.add.w}×${cta.add.h} · 게스트 "${cta.note?.text?.slice(0, 30)}" · AI ${cta.ai?.w}×${cta.ai?.h} ${cta.ai?.bg}` : '없음',
+  );
+  rec(
+    '⑤d 라이브 빈 일정 — 흐름 줄 12px("장소 추가 → 지도 핀 → N빵 정산") · h ≤ 26 · 넘침 0',
+    Boolean(cta.flow) && cta.flow?.text === '장소 추가 → 지도 핀 → N빵 정산' && cta.flow?.fs === 12 && cta.flow?.color === 'rgb(78, 89, 104)' && cta.flow?.bg === 'rgba(0, 0, 0, 0)' && (cta.flow?.h ?? 99) <= 26 && (cta.flow?.right ?? 999) <= 390 && cta.scrollW <= 390,
+    cta.flow ? `"${cta.flow.text}" fs=${cta.flow.fs} ${cta.flow.color} bg=${cta.flow.bg} h=${cta.flow.h} right=${cta.flow.right}` : '흐름 줄 없음',
+  );
+  const emptyCardText = await p.evaluate(() => (document.querySelector('.empty-art')?.innerText ?? '').replace(/\s+/g, ' ').trim());
+  rec(
+    '⑤c 라이브 빈 일정 — Day 탭 안내 줄 제거(v23.80) · 빈 카드 설명에 날짜별 시간순 타임라인 흡수 · 흐름 캡션 ink-soft · 게스트 한 줄 · 넘침 0',
+    cta.guide === null && /날짜별 시간순 타임라인/.test(emptyCardText) && cta.flow?.fs === 12 && cta.flow?.color === 'rgb(78, 89, 104)' && cta.flow?.bg === 'rgba(0, 0, 0, 0)' && (cta.flow?.h ?? 99) <= 26 && (cta.flow?.bottom ?? 9999) <= (cta.add?.top ?? 0) &&
+      /^로그인 없이 바로 시작 — 이 기기에 저장돼요$/.test(cta.note?.text ?? '') && (cta.note?.h ?? 99) <= 20 && cta.scrollW <= 390,
+    `guide=${cta.guide ? '있음' : '없음'} · flow fs=${cta.flow?.fs} ${cta.flow?.color} bg=${cta.flow?.bg} h=${cta.flow?.h} · note h=${cta.note?.h} "${cta.note?.text}" · card "${emptyCardText.slice(0, 46)}"`,
+  );
+  const fiveChips = [cta.memo, cta.map, cta.course, cta.invite, cta.poll].filter(Boolean);
+  rec(
+    '⑤b 라이브 빈 일정 — 보조 칩 5개(메모·지도·코스 + 일행 초대·장소 투표) 한 줄 · 32px · 12px · 가벼운 글자 칩(투명 배경) · 넘침 0',
+    Boolean(cta.chips) && fiveChips.length === 5 && cta.memo?.text === '메모' && cta.map?.text === '지도 선택' && /공개 코스/.test(cta.course?.text ?? '') && /일행 초대/.test(cta.invite?.text ?? '') && /장소 투표/.test(cta.poll?.text ?? '') && fiveChips.every((b) => Math.abs(b.top - cta.memo.top) <= 1 && b.h >= 30 && b.h <= 36 && b.fs === 12 && b.bg === 'rgba(0, 0, 0, 0)') && cta.poll.right <= 390 && cta.scrollW <= 390,
+    cta.chips ? `5칩 top=${fiveChips.map((b) => b.top).join('/')} · w=${fiveChips.map((b) => b.w).join('/')} · memo bg=${cta.memo?.bg} · invite color=${cta.invite?.color} · right=${cta.poll?.right}` : '없음',
+  );
+  const landChips = cta.landChips ?? [];
+  rec(
+    '⑤e 라이브 빈 일정 — 추천 랜드마크 3칩(오사카: 도톤보리·오사카성·USJ) 12px · 32px · 한 줄 · 브랜드 틴트 · AI 버튼 바로 아래 · 넘침 0',
+    Boolean(cta.land) && landChips.length === 3 && /도톤보리/.test(landChips[0]?.t ?? '') && /오사카성/.test(landChips[1]?.t ?? '') && landChips.every((b) => b.fs === 12 && b.h >= 30 && b.h <= 36 && Math.abs(b.top - landChips[0].top) <= 1 && b.right <= 390) && (cta.land?.top ?? 0) >= (cta.ai?.bottom ?? 0) && (cta.land?.bottom ?? 9999) <= (cta.quick?.top ?? 0) + 4 && cta.scrollW <= 390,
+    landChips.length ? `랜드마크 ${landChips.map((b) => b.t + ' ' + b.w + '×' + b.h + '@' + b.top + ' fs' + b.fs).join(' / ')} · land ${cta.land?.top}~${cta.land?.bottom} · AI bottom ${cta.ai?.bottom} · quick top ${cta.quick?.top}` : '랜드마크 칩 없음',
+  );
+
+  /* ⑤f v23.87 ③ — 추천 랜드마크 1탭 뒤 다음 행동 안내(지도에 1번 핀이 찍혔어요 + 지도 보기 · 다음 장소 추가 · 닫기)
+     v23.91 ①③ — 완료 토스트는 헤더 아래 상단 컴팩트 알약(지도 겹침 0 · 눌러서 닫기) · 후속 안내 중 미니 칩 '이 기기에만 저장' 유지 */
+  if (landChips.length > 0) {
+    const chipName = landChips[0].t.replace(/^\+?\s*/, '').trim();
+    const beforeFollow = await p.evaluate(() => ({ liveHint: Boolean(document.querySelector('[data-testid="live-hint"]')), guestStrip: Boolean(document.querySelector('[data-testid="guest-first-save-strip"]')), deviceChip: Boolean(document.querySelector('[data-testid="guest-device-chip"]')) }));
+    await p.locator('[data-testid^="empty-landmark-chip-"]').first().click().catch(() => undefined);
+    for (let i = 0; i < 20; i += 1) {
+      if (await p.getByTestId('landmark-next-action').count()) break;
+      await p.waitForTimeout(250);
+    }
+    await p.waitForTimeout(350);
+    const followLive = await p.evaluate(() => {
+      const one = (id) => { const el = document.querySelector(`[data-testid="${id}"]`); if (!el) return null; const r = el.getBoundingClientRect(); const cs = getComputedStyle(el); return { text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), top: Math.round(r.top), bottom: Math.round(r.bottom), left: Math.round(r.left), right: Math.round(r.right), h: Math.round(r.height), w: Math.round(r.width), bg: cs.backgroundColor, fs: parseFloat(cs.fontSize), radius: parseFloat(cs.borderTopLeftRadius), aria: el.getAttribute('aria-label') ?? '' }; };
+      const box = (el) => { if (!el) return null; const r = el.getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom), left: Math.round(r.left), right: Math.round(r.right), h: Math.round(r.height) }; };
+      const toastEl = [...document.querySelectorAll('[role="status"]')].find((el) => /추가했어요/.test(el.innerText ?? ''));
+      const tr = box(toastEl); const hr = box(document.querySelector('header')); const fr = box(document.querySelector('[data-testid="landmark-next-action"]')); const cr = box(document.querySelector('[data-testid="guest-device-chip"]')); const mr = box(document.querySelector('[data-map-scope]')); const bar = box(document.querySelector('[data-testid="travelbar"]')); const wrap = box(document.querySelector('[data-testid="plan-travelbar-wrap"]')); const sp = box(document.querySelector('[data-plan-toast-spacer]'));
+      const overlap = (a, b) => Boolean(a && b) && !(a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom);
+      return { strip: one('landmark-next-action'), text: one('landmark-next-text'), map: one('landmark-next-map'), add: one('landmark-next-add'), close: one('landmark-next-close'), chip: one('guest-device-chip'), toast: toastEl ? (toastEl.innerText ?? '').replace(/\s+/g, ' ').trim() : null, toastPlacement: toastEl?.getAttribute('data-placement') ?? null, toastRadius: toastEl ? parseFloat(getComputedStyle(toastEl).borderTopLeftRadius) : null, toastFs: toastEl ? parseFloat(getComputedStyle(toastEl).fontSize) : null, toastRect: tr, headerRect: hr, travelRect: bar, wrapRect: wrap, mapRect: mr, spacerH: sp ? sp.h : null, topToastAttr: document.documentElement.getAttribute('data-top-toast'), overlapHeader: overlap(tr, hr), overlapTravel: overlap(tr, bar), overlapWrap: overlap(tr, wrap), overlapFollow: overlap(tr, fr), overlapMap: overlap(tr, mr), overlapChipFollow: overlap(cr, fr), overlapChipMap: overlap(cr, mr), liveHint: Boolean(document.querySelector('[data-testid="live-hint"]')), guestStrip: Boolean(document.querySelector('[data-testid="guest-first-save-strip"]')), scrollW: document.documentElement.scrollWidth };
+    });
+    rec(
+      "⑤f 라이브 랜드마크 1탭 뒤 다음 행동 — '지도에 1번 핀이 찍혔어요'(12px) + [지도 보기](브랜드)·[다음 장소 추가]·닫기 한 줄 h ≤ 48 · 상단 완료 토스트(13px 알약 · 헤더 안 자리 확보 38+2=40px) · 여행 정보 카드·후속 안내·지도 겹침 0 · 넘침 0",
+      Boolean(followLive.strip) && followLive.text?.text === '지도에 1번 핀이 찍혔어요' && followLive.text?.fs === 12 && followLive.map?.text === '지도 보기' && followLive.map?.bg === 'rgb(49, 134, 255)' && followLive.add?.text === '다음 장소 추가' && Boolean(followLive.close) && /닫기/.test(followLive.close?.aria ?? '') && (followLive.toast ?? '') === `Day 1에 추가했어요 · ${chipName}` && followLive.toastPlacement === 'top' && followLive.toastRect?.top >= 104 && followLive.toastRect?.top <= 112 && (followLive.toastRect?.bottom ?? 999) <= (followLive.headerRect?.bottom ?? 0) && (followLive.spacerH ?? 0) >= 36 && (followLive.spacerH ?? 0) <= 40 && followLive.topToastAttr === '1' && (followLive.toastRect?.h ?? 99) <= 40 && followLive.toastFs === 13 && (followLive.toastRadius ?? 0) >= 16 && followLive.overlapTravel === false && followLive.overlapWrap === false && followLive.overlapFollow === false && followLive.overlapMap === false && (followLive.strip?.h ?? 999) <= 48 && followLive.strip?.left >= 0 && (followLive.strip?.right ?? 9999) <= 390 && followLive.scrollW <= 390 && beforeFollow.liveHint === true && followLive.liveHint === false && followLive.guestStrip === false,
+      followLive.strip ? `strip ${followLive.strip.w}×${followLive.strip.h}@${followLive.strip.left}~${followLive.strip.right} · toast ${followLive.toastRect?.left}~${followLive.toastRect?.right} × ${followLive.toastRect?.top}~${followLive.toastRect?.bottom}(h=${followLive.toastRect?.h} r=${followLive.toastRadius} fs=${followLive.toastFs} ${followLive.toastPlacement}) · headerBottom=${followLive.headerRect?.bottom} mapTop=${followLive.mapRect?.top} · overlaps travel/wrap/follow/map ${followLive.overlapTravel}/${followLive.overlapWrap}/${followLive.overlapFollow}/${followLive.overlapMap} · spacer=${followLive.spacerH} attr=${followLive.topToastAttr} · liveHint ${beforeFollow.liveHint}→${followLive.liveHint} · guestStrip ${beforeFollow.guestStrip}→${followLive.guestStrip} · scrollW=${followLive.scrollW}` : `안내 없음(chip=${chipName})`,
+    );
+    rec(
+      "⑤f-2 라이브 랜드마크 후속 안내 중 '이 기기에만 저장' 미니 칩 11.5px — 높이 ≤22px · 후속 안내·지도 겹침 0 · 누르면 저장·백업 시트",
+      Boolean(followLive.chip) && followLive.chip?.text === '이 기기에만 저장' && followLive.chip?.fs === 11.5 && (followLive.chip?.h ?? 99) <= 22 && followLive.chip?.right <= 390 && followLive.chip?.bottom <= (followLive.strip?.top ?? 0) && followLive.overlapChipFollow === false && followLive.overlapChipMap === false && /이 기기에만 저장/.test(followLive.chip?.aria ?? '') && beforeFollow.deviceChip === false,
+      followLive.chip ? `chip "${followLive.chip.text}" ${followLive.chip.w}×${followLive.chip.h}@${followLive.chip.top}~${followLive.chip.bottom} · follow top=${followLive.strip?.top} · before=${beforeFollow.deviceChip}` : '미니 칩 없음',
+    );
+    await shot(p, '05h-landmark-followup');
+    /* v23.91 ① — 상단 토스트는 눌러서 닫힌다 */
+    await p.getByTestId('toast').click().catch(() => undefined);
+    await p.waitForTimeout(250);
+    const toastGone = await p.evaluate(() => ![...document.querySelectorAll('[role="status"]')].some((el) => /추가했어요/.test(el.innerText ?? '')));
+    rec('⑤f-3 라이브 상단 완료 토스트 탭 → 바로 닫힘', toastGone === true, `gone=${toastGone}`);
+    await p.getByTestId('landmark-next-map').click().catch(() => undefined);
+    await p.waitForTimeout(1100);
+    const mapJump = await p.evaluate(() => { const m = document.querySelector('[data-map-scope]')?.getBoundingClientRect(); return { mapTop: m ? Math.round(m.top) : null }; });
+    rec('⑤g [지도 보기] 클릭 → 지도 동선 카드로 스크롤(0 ≤ top ≤ 400)', mapJump.mapTop !== null && mapJump.mapTop >= 0 && mapJump.mapTop <= 400, `mapTop=${mapJump.mapTop}`);
+    await p.getByTestId('landmark-next-close').click().catch(() => undefined);
+    await p.waitForTimeout(350);
+    const afterCloseLive = await p.evaluate(() => ({ gone: !document.querySelector('[data-testid="landmark-next-action"]'), chip: Boolean(document.querySelector('[data-testid="guest-device-chip"]')), liveHint: Boolean(document.querySelector('[data-testid="live-hint"]')), guestStrip: Boolean(document.querySelector('[data-testid="guest-first-save-strip"]')) }));
+    rec('⑤h [다음 행동 안내 닫기] → 안내 줄·미니 칩 사라짐 · 위치 공유 말풍선·게스트 띠 복귀', afterCloseLive.gone === true && afterCloseLive.chip === false && afterCloseLive.liveHint === true && afterCloseLive.guestStrip === true, `gone=${afterCloseLive.gone} chip=${afterCloseLive.chip} live=${afterCloseLive.liveHint} strip=${afterCloseLive.guestStrip}`);
+  }
+
+  /* ⑤i v23.89 ④ — 장소 검색/직접 입력 예시 보조 컷(10장 고정 세트 밖 · 평가 전송 시 보조 컷으로 첨부) */
+  {
+    await p.getByTestId('timeline-add-place').click().catch(() => undefined);
+    await p.waitForTimeout(1000);
+    const placeLive = await p.evaluate(() => {
+      const inp = document.querySelector('[data-testid="place-search-input"]') ?? document.querySelector('[role="dialog"] input');
+      const dlg = document.querySelector('[role="dialog"]');
+      const credit = document.querySelector('[data-testid="place-source-credit"]');
+      return { placeholder: inp?.getAttribute('placeholder') ?? null, dialog: Boolean(dlg), credit: (credit?.innerText ?? '').replace(/\s+/g, ' ').trim(), scrollW: document.documentElement.scrollWidth };
+    });
+    rec("⑤i 라이브 장소 검색 예시 — placeholder '현지 장소·주소 검색 (예: 도톤보리, 오사카성)' · 출처 한 줄 '장소 정보 출처 — 국내 카카오맵 · 해외 OpenStreetMap(오픈스트리트맵)' · 보조 컷 07-place-search", placeLive.dialog && placeLive.placeholder === '현지 장소·주소 검색 (예: 도톤보리, 오사카성)' && placeLive.credit === '장소 정보 출처 — 국내 카카오맵 · 해외 OpenStreetMap(오픈스트리트맵)' && placeLive.scrollW <= 390, `"${placeLive.placeholder}" dialog=${placeLive.dialog} credit="${placeLive.credit}" scrollW=${placeLive.scrollW}`);
+    await shot(p, '07-place-search');
+    await p.getByRole('button', { name: /내 장소 직접 입력/ }).first().click().catch(() => undefined);
+    await p.waitForTimeout(800);
+    const manualLive = await p.evaluate(() => {
+      const dlg = document.querySelector('[role="dialog"]');
+      const body = dlg?.querySelector('.overflow-y-auto');
+      const note = document.querySelector('[data-testid="place-map-abroad-note"]');
+      const footer = dlg?.querySelector(':scope > div:last-child');
+      const br = body?.getBoundingClientRect(); const nr = note?.getBoundingClientRect(); const fr = footer?.getBoundingClientRect();
+      return {
+        title: document.querySelector('[data-testid="place-title"]')?.getAttribute('placeholder') ?? document.querySelector('#place-title')?.getAttribute('placeholder') ?? null,
+        address: document.querySelector('[data-testid="place-address"]')?.getAttribute('placeholder') ?? document.querySelector('#place-address')?.getAttribute('placeholder') ?? null,
+        note: note ? { text: (note.innerText ?? '').replace(/\s+/g, ' ').trim(), top: Math.round(nr.top), bottom: Math.round(nr.bottom) } : null,
+        body: br ? { top: Math.round(br.top), bottom: Math.round(br.bottom) } : null,
+        footerTop: fr ? Math.round(fr.top) : null,
+        scrollW: document.documentElement.scrollWidth,
+      };
+    });
+    const noteVisible = Boolean(manualLive.note && manualLive.body && manualLive.footerTop != null) && manualLive.note.top >= manualLive.body.top && manualLive.note.bottom <= manualLive.body.bottom && manualLive.note.bottom <= manualLive.footerTop;
+    rec("⑤j 라이브 직접 입력 예시 — 장소명 '예) 도톤보리' · 주소 '예) Dotonbori, Chuo-ku, Osaka' · 해외 안내 줄 푸터에 잘림 0 · 보조 컷 07b-place-manual", manualLive.title === '예) 도톤보리' && manualLive.address === '예) Dotonbori, Chuo-ku, Osaka' && manualLive.note?.text === '해외 장소는 구글맵·네이버지도로 열려요 · 카카오맵은 국내 전용이에요' && noteVisible && manualLive.scrollW <= 390, `title "${manualLive.title}" · address "${manualLive.address}" · note ${manualLive.note?.top}~${manualLive.note?.bottom} ≤ body ${manualLive.body?.bottom} ≤ footer ${manualLive.footerTop} · visible=${noteVisible} · scrollW=${manualLive.scrollW}`);
+    await shot(p, '07b-place-manual');
+    await p.keyboard.press('Escape').catch(() => undefined);
+    await p.waitForTimeout(400);
+  }
+
+  /* ⑥ 홈 밀도 */
+  await p.goto(`${BASE}/#/`, { waitUntil: 'networkidle' }).catch(() => undefined);
+  await p.waitForTimeout(1400);
+  await p.evaluate(() => window.scrollBy(0, 420));
+  await p.waitForTimeout(500);
+  await shot(p, '04b-home-density');
+
+  /* ⑦ 페이월 */
+  await p.goto(`${BASE}/#/me`, { waitUntil: 'networkidle' }).catch(() => undefined);
+  await p.waitForTimeout(1600);
+  const pass = p.getByText(/팀 패스/).first();
+  if (await pass.count()) {
+    await pass.click().catch(() => undefined);
+    await p.waitForTimeout(1400);
+  }
+  const pro = await p.evaluate(() => {
+    const el = document.querySelector('[data-testid="pro-positioning"]');
+    if (!el) return null;
+    const cs = getComputedStyle(el);
+    const lh = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.5;
+    const chip = document.querySelector('[data-testid="pro-cta-beta-chip"]');
+    const baseline = document.querySelector('[data-testid="pro-free-baseline"]');
+    const glance = document.querySelector('[data-testid="pro-compare-glance"]');
+    const cta = document.querySelector('[data-testid="pro-trial-start"]')?.closest('div.sticky, div.fixed') ?? null;
+    const ctaBtn = document.querySelector('[data-testid="pro-trial-start"]');
+    const g = glance?.getBoundingClientRect();
+    const c = cta?.getBoundingClientRect();
+    return {
+      text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(),
+      lines: Math.round(el.getBoundingClientRect().height / lh),
+      chip: (chip?.innerText ?? '').trim(),
+      ctaText: (ctaBtn?.innerText ?? '').replace(/\s+/g, ' ').trim(),
+      baseline: (baseline?.textContent ?? '').replace(/\s+/g, ' ').trim(),
+      baselineFs: baseline ? parseFloat(getComputedStyle(baseline).fontSize) : null,
+      topChip: /베타 · 결제 없이 체험/.test(document.querySelector('[role="dialog"]')?.innerText ?? ''),
+      optSub: /정식 출시 후 유료/.test(document.querySelector('[role="dialog"]')?.innerText ?? ''),
+      glanceBottom: g ? Math.round(g.bottom) : null,
+      ctaTop: c ? Math.round(c.top) : null,
+    };
+  });
+  rec(
+    "⑥ 라이브 팀 패스 — 한 줄에 '한도 없이 · 리포트 CSV·PDF · 오프라인 팩' · 1~3줄 · 기준 줄 12px · 반복 베타 고지 다이어트(상단 칩·옵션 부제 0) · 베타 칩",
+    Boolean(pro) && /한도 없이/.test(pro?.text ?? '') && /CSV·PDF/.test(pro?.text ?? '') && /오프라인 팩/.test(pro?.text ?? '') && /링크 하나로/.test(pro?.text ?? '') && /일행과 함께/.test(pro?.text ?? '') && (pro?.lines ?? 0) >= 1 && (pro?.lines ?? 9) <= 3 && /베타 · 실결제 없이 30일/.test(pro?.chip ?? '') && /3,900원/.test(pro?.baseline ?? '') && pro?.baselineFs === 12 && pro?.topChip === false && pro?.optSub === false,
+    pro ? `l${pro.lines} "${pro.text.slice(0, 64)}" · 칩 "${pro.chip}" · 기준줄 fs=${pro.baselineFs} · topChip=${pro.topChip} optSub=${pro.optSub} · 경계카드 아래 ${pro.glanceBottom} / CTA 위 ${pro.ctaTop}` : '없음',
+  );
+  rec(
+    "⑥d 라이브 페이월 CTA — '베타 30일 무료 체험' · 아래 칩 '베타 · 실결제 없이 30일'",
+    /베타 30일 무료 체험/.test(pro?.ctaText ?? '') && /베타 · 실결제 없이 30일/.test(pro?.chip ?? ''),
+    `CTA "${pro?.ctaText ?? ''}" · 칩 "${pro?.chip ?? ''}"`,
+  );
+  const passItems = await p.evaluate(() => {
+    const unlocks = document.querySelector('[data-testid="pro-pass-unlocks"]');
+    return unlocks ? [...unlocks.querySelectorAll('li')].map((li) => (li.innerText ?? '').replace(/\s+/g, ' ').trim()) : [];
+  });
+  rec(
+    "⑥ 라이브 경계 카드 — 기능 단위 2열 대비(코스 2회↑ 무제한 · 영수증 3장↑ 무제한 · 정산 리포트 CSV·PDF · 오프라인팩 저장·열람 · 포토북 30장↑ 무제한) · 단축 문구로 카드 CTA 위",
+    passItems.length === 5 && [/^AI 코스\s*2회↑ 무제한$/, /^영수증\s*3장↑ 무제한$/, /^정산 리포트\s*CSV·PDF$/, /^오프라인팩\s*저장·열람$/, /^포토북 사진 담기\s*30장↑ 무제한$/].every((re) => passItems.some((t) => re.test(t))) && (pro?.glanceBottom ?? 9999) <= (pro?.ctaTop ?? 0),
+    `항목 ${passItems.length}개 · 카드 아래 ${pro?.glanceBottom} ≤ CTA ${pro?.ctaTop} · ${passItems.join(' / ').slice(0, 100)}`,
+  );
+  const payPills = await p.evaluate(() => {
+    const one = (id) => {
+      const el = document.querySelector(`[data-testid="${id}"]`);
+      if (!el) return null;
+      const r = el.getBoundingClientRect();
+      const cs = getComputedStyle(el);
+      return { text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), aria: el.getAttribute('aria-label') ?? '', w: Math.round(r.width), h: Math.round(r.height), radius: parseFloat(cs.borderTopLeftRadius), bg: cs.backgroundColor };
+    };
+    return { report: one('pro-sample-report'), offline: one('pro-sample-offline') };
+  });
+  rec(
+    "⑥ 라이브 페이월 샘플 미리보기 — 견본 줄 알약 2개(rounded-full · h 28 · '정산 리포트 ↗'/'오프라인 팩 ↗' · aria 무료 미리보기)",
+    Boolean(payPills.report && payPills.offline) && payPills.report.h >= 26 && payPills.report.h <= 32 && payPills.offline.h >= 26 && payPills.offline.h <= 32 && payPills.report.radius >= 9 && payPills.offline.radius >= 9 && /정산 리포트 ↗/.test(payPills.report.text) && /오프라인 팩 ↗/.test(payPills.offline.text) && /무료 미리보기/.test(payPills.report.aria) && /무료 미리보기/.test(payPills.offline.aria) && payPills.report.bg !== 'rgba(0, 0, 0, 0)',
+    payPills.report ? `report "${payPills.report.text}" ${payPills.report.w}×${payPills.report.h} r=${payPills.report.radius} · offline ${payPills.offline.w}×${payPills.offline.h}` : '없음',
+  );
+  /* v23.85 ③ — ⑥⑦ 컷 구분: 05-paywall-boundary 는 모달 맨 위(상태 두 줄·경계 격자·견본 줄),
+     05b-paywall-example 은 '자세한 이용 안내' 아코디언을 **펼친** 뒤 끝까지 내려 약관·고정 CTA 가 함께 읽히게 촬영한다. */
+  await p.evaluate(() => { const d = document.querySelector('[role="dialog"]'); if (d) d.scrollTop = 0; });
+  await p.waitForTimeout(350);
+  await shot(p, '05-paywall-boundary');
+  await p.evaluate(() => {
+    const d = document.querySelector('[data-testid="pro-terms-accordion"]');
+    if (d && d.tagName === 'DETAILS' && !d.open) {
+      const sum = d.querySelector('summary');
+      if (sum) sum.click();
+    }
+  });
+  await p.waitForTimeout(400);
+  const termsOpen = await p.evaluate(() => {
+    const d = document.querySelector('[data-testid="pro-terms-accordion"]');
+    if (!d) return null;
+    const r = d.getBoundingClientRect();
+    const dlg = document.querySelector('[role="dialog"]');
+    const foot = dlg?.querySelector('.sticky');
+    return {
+      open: Boolean(d.open),
+      text: (d.innerText ?? '').replace(/\s+/g, ' ').trim(),
+      h: Math.round(r.height),
+      top: Math.round(r.top),
+      ctaTop: foot ? Math.round(foot.getBoundingClientRect().top) : null,
+      groups: [...d.querySelectorAll('[data-testid^="pro-terms-group-"]')].map((el) => ({ id: el.getAttribute('data-testid'), text: (el.innerText ?? '').trim(), h: Math.round(el.getBoundingClientRect().height), fs: parseFloat(getComputedStyle(el).fontSize) })),
+      scrollTop: dlg ? Math.round(dlg.scrollTop) : null,
+      scrollH: dlg ? dlg.scrollHeight : null,
+      clientH: dlg ? dlg.clientHeight : null,
+    };
+  });
+  await p.evaluate(() => { const d = document.querySelector('[role="dialog"]'); if (d) d.scrollTop = d.scrollHeight; });
+  await p.waitForTimeout(450);
+  const termsAfter = await p.evaluate(() => {
+    const d = document.querySelector('[data-testid="pro-terms-accordion"]');
+    const dlg = document.querySelector('[role="dialog"]');
+    if (!d) return null;
+    const r = d.getBoundingClientRect();
+    const foot = dlg?.querySelector('.sticky');
+    return { open: Boolean(d.open), top: Math.round(r.top), bottom: Math.round(r.bottom), ctaTop: foot ? Math.round(foot.getBoundingClientRect().top) : null, text: (d.innerText ?? '').replace(/\s+/g, ' ').trim() };
+  });
+  rec(
+    "⑦-2 라이브 05b — '자세한 이용 안내' 펼침: 지금 (베타) / 정식 출시 후 / 데이터·복원 3묶음(12px · 불릿 7줄 제거) · 약관 사실 유지 · h ≤ 280 · 06 컷(맨 위 상태)과 구분 · 가로 넘침 0",
+    Boolean(termsOpen) && termsOpen.open === true && termsOpen.groups?.length === 3 && termsOpen.groups.every((g) => g.fs === 12) &&
+      /^지금 \(베타\)/.test(termsOpen.groups?.[0]?.text ?? '') && /^정식 출시 후/.test(termsOpen.groups?.[1]?.text ?? '') && /^데이터 · 복원/.test(termsOpen.groups?.[2]?.text ?? '') &&
+      /일정 1건 3,900원/.test(termsOpen.text ?? '') && /VAT가 포함된 금액/.test(termsOpen.text ?? '') && /Google Play에서 결제·해지·환불/.test(termsOpen.text ?? '') && /청약철회는 결제 후 7일 이내/.test(termsOpen.text ?? '') && /아이폰\(사파리 홈 화면 앱\)/.test(termsOpen.text ?? '') && /패스 복원/.test(termsOpen.text ?? '') &&
+      (termsOpen.h ?? 0) >= 180 && (termsOpen.h ?? 999) <= 280 && Boolean(termsAfter) && termsAfter.open === true && (termsAfter.top ?? 9999) < (termsAfter.ctaTop ?? 0) + 1,
+    termsOpen ? `open=${termsOpen.open} h=${termsOpen.h} groups=${termsOpen.groups?.map((g) => g.id.replace('pro-terms-group-', '') + ' ' + g.h + 'px/' + g.fs).join(' ')} · 끝까지 스크롤 뒤 ${termsAfter?.top}~${termsAfter?.bottom} ≤ CTA ${termsAfter?.ctaTop} · ${termsOpen.text.length}자` : '아코디언 없음',
+  );
+  await shot(p, '05b-paywall-example');
+  /* v23.71 ① — 페이월 경계 카드에서 샘플 미리보기(정산 리포트 PDF · 오프라인 팩 견본) */
+  await p.evaluate(() => {
+    try {
+      document.querySelector('[data-testid="pro-sample-report"]')?.scrollIntoView({ block: 'center' });
+    } catch {
+      /* ignore */
+    }
+  });
+  await p.waitForTimeout(400);
+  await p.getByTestId('pro-sample-report').click().catch(() => undefined);
+  await p.waitForTimeout(700);
+  const sample = await p.evaluate(() => {
+    const page = document.querySelector('[data-testid="sample-report-page"]');
+    const badge = document.querySelector('[data-testid="sample-preview-badge"]');
+    const text = (page?.innerText ?? '').replace(/\s+/g, ' ').trim();
+    return { open: Boolean(document.querySelector('[data-testid="sample-preview-sheet"]')), page: Boolean(page), badge: Boolean(badge), text };
+  });
+  rec(
+    '⑥b 라이브 페이월 — 샘플 미리보기(정산 리포트 PDF 견본 · 예시 데이터 · 민지/도윤 · 최소 이체)',
+    sample.open && sample.page && sample.badge && /오사카 2박 3일 정산 리포트/.test(sample.text) && /최소 이체로 정산/.test(sample.text) && /민지/.test(sample.text) && /도윤/.test(sample.text),
+    sample.page ? sample.text.slice(0, 80) : '열리지 않음',
+  );
+  const sampleCta = await p.evaluate(() => {
+    const one = (id) => {
+      const el = document.querySelector(`[data-testid="${id}"]`);
+      if (!el) return null;
+      const r = el.getBoundingClientRect();
+      const cs = getComputedStyle(el);
+      return { text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), w: Math.round(r.width), h: Math.round(r.height), top: Math.round(r.top), left: Math.round(r.left), right: Math.round(r.right), bg: cs.backgroundColor };
+    };
+    return { done: one('sample-preview-done'), tryPass: one('sample-preview-try-pass'), scrollW: document.documentElement.scrollWidth };
+  });
+  rec(
+    "⑥c 라이브 샘플 모달 CTA — '닫기' 와 '무료로 써 보기' 나란히(같은 행 · 40px 이상 · 브랜드 채움)",
+    Boolean(sampleCta.done && sampleCta.tryPass) && /닫기/.test(sampleCta.done?.text ?? '') && /(팀 패스 )?무료로 써 보기/.test(sampleCta.tryPass?.text ?? '') && Math.abs((sampleCta.done?.top ?? 0) - (sampleCta.tryPass?.top ?? 99)) <= 2 && (sampleCta.done?.h ?? 0) >= 40 && (sampleCta.tryPass?.h ?? 0) >= 40 && sampleCta.tryPass?.bg === 'rgb(49, 134, 255)' && (sampleCta.tryPass?.right ?? 999) <= 390 && sampleCta.scrollW <= 390,
+    sampleCta.tryPass ? `닫기 ${sampleCta.done?.w}×${sampleCta.done?.h} · CTA ${sampleCta.tryPass?.w}×${sampleCta.tryPass?.h} "${sampleCta.tryPass?.text}" bg=${sampleCta.tryPass?.bg}` : 'CTA 없음',
+  );
+  await p.waitForTimeout(300);
+  await p.evaluate(() => document.fonts.ready).catch(() => undefined);
+  await p.screenshot({ path: path.join(SRC, '05c-sample-report.png') });
+  await p.getByTestId('sample-preview-tab-offline').click().catch(() => undefined);
+  await p.waitForTimeout(500);
+  const sampleOff = await p.evaluate(() => {
+    const page = document.querySelector('[data-testid="sample-offline-page"]');
+    return { page: Boolean(page), text: (page?.innerText ?? '').replace(/\s+/g, ' ').trim() };
+  });
+  rec(
+    '⑥b 라이브 샘플 — 오프라인 팩 탭 견본(간사이공항 · 난바 호텔 · 동선 스케치)',
+    sampleOff.page && /오프라인 팩 \(예시\)/.test(sampleOff.text) && /간사이공항 도착/.test(sampleOff.text) && /동선 스케치/.test(sampleOff.text),
+    sampleOff.page ? sampleOff.text.slice(0, 70) : '없음',
+  );
+  await p.screenshot({ path: path.join(SRC, '05d-sample-offline.png') });
+  await p.getByTestId('sample-preview-close').click().catch(() => undefined);
+  await p.waitForTimeout(500);
+  const back = await p.evaluate(() => !document.querySelector('[data-testid="sample-preview-sheet"]') && Boolean(document.querySelector('[data-testid="pro-positioning"]')));
+  rec('⑥b 라이브 샘플 닫기 → 페이월 복귀', back, `back=${back}`);
+  await p.keyboard.press('Escape').catch(() => undefined);
+  await p.waitForTimeout(500);
+
+  /* ⑧ 게스트 저장 시트 — 9번째 보조 컷 */
+  await p.goto(`${BASE}/#/me`, { waitUntil: 'networkidle' }).catch(() => undefined);
+  await p.waitForTimeout(1500);
+  const warn = p.getByTestId('guest-warning-toggle');
+  if (await warn.count()) {
+    await warn.first().click().catch(() => undefined);
+    await p.waitForTimeout(600);
+  }
+  const meBannerLive = await p.evaluate(() => {
+    const bodyEl = document.querySelector('[data-testid="guest-warning-body"] p');
+    const banner = document.querySelector('[data-testid="guest-save-warning"]');
+    const pr = bodyEl?.getBoundingClientRect();
+    const cs = bodyEl ? getComputedStyle(bodyEl) : null;
+    const lh = cs ? parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.5 : 0;
+    return {
+      body: (document.querySelector('[data-testid="guest-warning-body"]')?.innerText ?? '').replace(/\s+/g, ' ').trim(),
+      lines: pr && lh ? Math.round(pr.height / lh) : null,
+      bodyH: Math.round(pr?.height ?? 0),
+      bannerH: Math.round(banner?.getBoundingClientRect().height ?? 0),
+    };
+  });
+  rec(
+    "⑧-2 라이브 마이 배너 — 3줄 슬림화 · '1/2 백업 저장 → 2/2 Google 로그인 → 복원' · 카카오 한 줄 · 옛 상세 문장 0 · 배너 h ≤ 215",
+    meBannerLive.lines >= 2 && meBannerLive.lines <= 3 && meBannerLive.bodyH <= 66 && /1\/2 백업 저장 → 2\/2 Google 로그인 → 복원/.test(meBannerLive.body) && /카카오 로그인은 새 계정으로 시작돼요/.test(meBannerLive.body) && !/게스트 일정이 사라질/.test(meBannerLive.body) && !/불러오면 이어져요/.test(meBannerLive.body) && !/지금 일정 그대로 이어지고/.test(meBannerLive.body) && meBannerLive.bannerH <= 215,
+    `본문 ${meBannerLive.lines}줄 h=${meBannerLive.bodyH} · 배너 h=${meBannerLive.bannerH} · "${meBannerLive.body.slice(0, 90)}"`,
+  );
+  const info = p.getByTestId('me-guest-save-info');
+  if (await info.count()) {
+    await info.first().click().catch(() => undefined);
+    await p.waitForTimeout(1000);
+  }
+  const readSheetLive = () => p.evaluate(() => {
+    const dlg = document.querySelector('[role="dialog"]');
+    const steps = document.querySelector('[data-testid="guest-sheet-steps"]');
+    const note = document.querySelector('[data-testid="guest-sheet-steps-note"]');
+    const pathEl = document.querySelector('[data-testid="guest-sheet-backup-path"]');
+    if (!dlg || !steps) return { dlg: false };
+    const box = (id) => { const el = document.querySelector(`[data-testid="${id}"]`); if (!el) return null; const r = el.getBoundingClientRect(); const cs = getComputedStyle(el); return { text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), h: Math.round(r.height), w: Math.round(r.width), top: Math.round(r.top), bottom: Math.round(r.bottom), fs: parseFloat(cs.fontSize), bg: cs.backgroundColor, color: cs.color, step: el.getAttribute('data-step'), role: el.getAttribute('role') }; };
+    const stepKids = [...steps.children].filter((el) => el.getAttribute('data-step')).map((el) => { const r = el.getBoundingClientRect(); const cs = getComputedStyle(el); return { step: el.getAttribute('data-step'), active: el.getAttribute('data-active'), text: (el.innerText ?? '').trim(), h: Math.round(r.height), bg: cs.backgroundColor, color: cs.color }; });
+    return {
+      dlg: true,
+      steps: (steps.innerText ?? '').replace(/\s+/g, ' ').trim(),
+      stepsH: Math.round(steps.getBoundingClientRect().height),
+      stepKids,
+      bar: Boolean(document.querySelector('[data-testid="guest-sheet-steps-bar"]')),
+      note: (note?.innerText ?? '').replace(/\s+/g, ' ').trim(),
+      path: (pathEl?.innerText ?? '').replace(/\s+/g, ' ').trim(),
+      hasLoginSteps: Boolean(document.querySelector('[data-testid="guest-sheet-login-steps"]')),
+      next: box('guest-sheet-next-step'),
+      backup: box('guest-sheet-backup'),
+      count12: ((dlg.innerText ?? '').match(/1\/2/g) ?? []).length,
+      count22: ((dlg.innerText ?? '').match(/2\/2/g) ?? []).length,
+      h: Math.round(dlg.getBoundingClientRect().height),
+      scrollH: dlg.scrollHeight,
+      clientH: dlg.clientHeight,
+      scrollW: document.documentElement.scrollWidth,
+    };
+  });
+  const sheet = await readSheetLive();
+  /* v23.87 ② — 백업 확인 전: 로그인 영역은 접힌 details(login-fold) 안이라 Google·카카오 버튼이 화면에 보이지 않고,
+     주 버튼은 '백업 파일로 저장하러 가기' 하나(브랜드 채움)다. 접기를 펼치면 13px 로그인 고지 + outline Google 이 나온다. */
+  const foldFirst = await p.evaluate(() => {
+    const dlg = document.querySelector('[role="dialog"]');
+    const fold = document.querySelector('[data-testid="guest-sheet-login-fold"]');
+    const summary = document.querySelector('[data-testid="guest-sheet-login-fold-summary"]');
+    const group = document.querySelector('[data-testid="guest-sheet-login-group"]');
+    const google = document.querySelector('[data-testid="guest-sheet-link-google"]');
+    const status = document.querySelector('[data-testid="guest-sheet-backup-status"]');
+    const backup = document.querySelector('[data-testid="guest-sheet-backup"]');
+    if (!dlg || !fold) return null;
+    const sr = summary?.getBoundingClientRect();
+    const vis = (el) => { if (!el) return false; if (typeof el.checkVisibility === 'function') return el.checkVisibility(); const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
+    return {
+      open: fold.hasAttribute('open'),
+      summaryText: (summary?.innerText ?? '').replace(/\s+/g, ' ').trim(),
+      summaryH: sr ? Math.round(sr.height) : null,
+      group: Boolean(group),
+      googleVisible: vis(google),
+      statusText: (status?.innerText ?? '').replace(/\s+/g, ' ').trim(),
+      statusState: status?.getAttribute('data-state') ?? null,
+      statusFs: status ? parseFloat(getComputedStyle(status).fontSize) : null,
+      backupBg: backup ? getComputedStyle(backup).backgroundColor : null,
+      backupH: backup ? Math.round(backup.getBoundingClientRect().height) : null,
+      backupEmphasis: backup?.getAttribute('data-emphasis') ?? null,
+      kakaoVisible: vis(document.querySelector('[data-testid="guest-sheet-signin-kakao"]')),
+    };
+  });
+  const foldOpen = await (async () => {
+    await p.locator('[data-testid="guest-sheet-login-fold"] summary').click().catch(() => undefined);
+    await p.waitForTimeout(450);
+    const r = await p.evaluate(() => {
+      const note = document.querySelector('[data-testid="guest-sheet-login-note"]');
+      const google = document.querySelector('[data-testid="guest-sheet-link-google"]');
+      if (!note || !google) return null;
+      const nr = note.getBoundingClientRect(); const gr = google.getBoundingClientRect(); const cs = getComputedStyle(google);
+      return { note: (note.innerText ?? '').replace(/\s+/g, ' ').trim(), noteH: Math.round(nr.height), noteBottom: Math.round(nr.bottom), googleTop: Math.round(gr.top), googleH: Math.round(gr.height), googleBg: cs.backgroundColor, emphasis: google.getAttribute('data-emphasis'), text: (google.innerText ?? '').replace(/\s+/g, ' ').trim() };
+    });
+    await p.locator('[data-testid="guest-sheet-login-fold"] summary').click().catch(() => undefined);
+    await p.waitForTimeout(350);
+    return r;
+  })();
+  rec(
+    "⑦b 라이브 게스트 시트 첫 화면 — 로그인 접기(닫힘 · summary '로그인 — 백업 파일을 저장한 뒤에 눌러요') · Google·카카오 화면에 안 보임 · 펼치면 13px 고지 + outline Google",
+    Boolean(foldFirst) && foldFirst.open === false && /로그인 — 백업 파일을 저장한 뒤에 눌러요/.test(foldFirst.summaryText ?? '') && (foldFirst.summaryH ?? 99) <= 40 && foldFirst.group === false && foldFirst.googleVisible === false && foldFirst.kakaoVisible === false &&
+      Boolean(foldOpen) && /로그인해도 이 일정은 계정으로 넘어가지 않아요/.test(foldOpen.note ?? '') && /카카오 로그인은 새 계정으로 시작돼요/.test(foldOpen.note ?? '') && foldOpen.emphasis === 'outline' && foldOpen.googleBg === 'rgb(255, 255, 255)' && /Google로 로그인/.test(foldOpen.text ?? ''),
+    foldFirst ? `fold open=${foldFirst.open} summary h=${foldFirst.summaryH} "${foldFirst.summaryText}" · group=${foldFirst.group} · google visible=${foldFirst.googleVisible} kakao visible=${foldFirst.kakaoVisible} · 펼침 Google ${foldOpen?.googleH}px bg=${foldOpen?.googleBg} emphasis=${foldOpen?.emphasis} "${(foldOpen?.note ?? '').slice(0, 30)}…"` : '로그인 접기 없음',
+  );
+  rec(
+    "⑦ 라이브 게스트 시트 첫 화면 — 주 버튼 1개(백업: 브랜드 채움 ≥46px · emphasis=primary) + 버튼 아래 상태 줄 0 · 다음 단계 띠 role=status '1단계 — 백업 파일을 먼저 저장해 두세요'(13px) · 1/2 → 2/2 단계 · 경로 한 줄 · 스크롤 0 · h ≤ 743",
+    Boolean(sheet.dlg) && sheet.bar && sheet.count12 === 2 && sheet.count22 === 1 && /^1단계 1\/2 백업 저장 전 → 2단계 2\/2 로그인 → 복원$/.test(sheet.steps ?? '') && (sheet.stepsH ?? 99) <= 26 && sheet.stepKids.length === 2 && sheet.stepKids[0]?.active === 'true' && sheet.stepKids[0]?.bg === 'rgb(255, 243, 214)' && sheet.stepKids[1]?.active === 'false' && Boolean(sheet.next) && sheet.next?.step === '1' && sheet.next?.fs === 13 && sheet.next?.role === 'status' && /^1단계 — 백업 파일을 먼저 저장해 두세요$/.test(sheet.next?.text ?? '') && Boolean(sheet.backup) && sheet.backup?.bg === 'rgb(49, 134, 255)' && (sheet.backup?.h ?? 0) >= 46 && foldFirst?.backupEmphasis === 'primary' && foldFirst?.statusText === '' && foldFirst?.statusState === null && (sheet.next?.bottom ?? 9999) <= (sheet.backup?.top ?? 0) + 1 && /로그인 → 복원까지 해야 이 계정에 남아요/.test(sheet.note ?? '') && /백업 저장 → 다운로드/.test(sheet.path ?? '') && /moaplan-backup/.test(sheet.path ?? '') && /로그인 → 마이 › '백업 파일에서 복원'/.test(sheet.path ?? '') && sheet.hasLoginSteps === false && (sheet.scrollH ?? 9999) <= (sheet.clientH ?? 0) + 1 && (sheet.h ?? 9999) <= 743 && sheet.scrollW <= 390,
+    sheet.dlg ? `시트 h=${sheet.h} · steps h=${sheet.stepsH} · next step=${sheet.next?.step} fs=${sheet.next?.fs} · backup ${sheet.backup?.w}×${sheet.backup?.h} bg=${sheet.backup?.bg} emphasis=${foldFirst?.backupEmphasis} · status "${foldFirst?.statusText}"(${foldFirst?.statusState}/${foldFirst?.statusFs}px) · scrollH=${sheet.scrollH}/${sheet.clientH}` : '시트 없음',
+  );
+  /* v23.86 ① — 라이브 게스트 시트 슬림: 핵심 경고 13px 한 블록 + '자세히 보기' 접힘(3단 설명 숨김) */
+  const slim = await p.evaluate(() => {
+    const dlg = document.querySelector('[role="dialog"]');
+    const more = document.querySelector('[data-testid="guest-sheet-more"]');
+    const sum = document.querySelector('[data-testid="guest-save-summary"]');
+    if (!dlg || !sum || !more) return null;
+    const title = sum.querySelector('p');
+    const r = title?.getBoundingClientRect();
+    const body = (dlg.innerText ?? '').replace(/\s+/g, ' ');
+    return { fs: title ? parseFloat(getComputedStyle(title).fontSize) : null, sumText: (sum.innerText ?? '').replace(/\s+/g, ' ').trim(), sumH: r ? Math.round(r.height) : null, open: more.hasAttribute('open'), hasWhere: /어디에 저장되나요/.test(body), hasRisk: /이럴 때 사라져요/.test(body), hasMore: /자세히 보기/.test(body), dlgH: Math.round(dlg.getBoundingClientRect().height), bodyLen: body.length };
+  });
+  rec(
+    '⑦-c 라이브 게스트 시트 슬림 — 핵심 경고 13px 한 블록 + 자세히 보기 접힘(3단 설명 숨김) · h ≤ 743',
+    Boolean(slim) && slim.fs === 13 && /임시 게스트 계정에만 저장돼요/.test(slim.sumText) && /사라져요/.test(slim.sumText) && slim.open === false && slim.hasWhere === false && slim.hasRisk === false && slim.hasMore === true && (slim.dlgH ?? 9999) <= 743,
+    slim ? `h=${slim.dlgH} · summary fs=${slim.fs} h=${slim.sumH} "${slim.sumText}" · open=${slim.open} · 본문 어디에=${slim.hasWhere} 사라질때=${slim.hasRisk} · 자세히=${slim.hasMore} · bodyLen=${slim.bodyLen}` : '슬림 블록 없음',
+  );
+  await shot(p, '05-guest-save-sheet');
+  /* v23.77 ③ — 시트를 닫지 않고 1단계 버튼을 눌러 그 자리에서 백업 파일 저장 → 즉시 1 완료(초록) · 2 활성(브랜드) · next-step data-step=2 */
+  const [dl] = await Promise.all([
+    p.waitForEvent('download', { timeout: 12000 }).catch(() => null),
+    p.getByTestId('guest-sheet-backup').click().catch(() => undefined),
+  ]);
+  await p.waitForTimeout(1800);
+  const dlName = dl ? dl.suggestedFilename() : 'none';
+  const sheet2 = await readSheetLive();
+  const lsAfter = await p.evaluate(() => ({ last: localStorage.getItem('moaplan.backup.lastAt'), conf: localStorage.getItem('moaplan.backup.confirmedAt'), count: localStorage.getItem('moaplan.backup.count') }));
+  const emphAfter = await p.evaluate(() => {
+    const one = (id) => { const el = document.querySelector(`[data-testid="${id}"]`); if (!el) return null; const r = el.getBoundingClientRect(); const cs = getComputedStyle(el); return { text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), h: Math.round(r.height), w: Math.round(r.width), top: Math.round(r.top), bottom: Math.round(r.bottom), bg: cs.backgroundColor, color: cs.color, fs: parseFloat(cs.fontSize), emphasis: el.getAttribute('data-emphasis'), outlineWidth: cs.outlineWidth }; };
+    const statusEl = document.querySelector('[data-testid="guest-sheet-backup-status"]');
+    const groupEl = document.querySelector('[data-testid="guest-sheet-login-group"]');
+    return { google: one('guest-sheet-link-google'), backup: one('guest-sheet-backup'), status: statusEl ? { text: (statusEl.innerText ?? '').replace(/\s+/g, ' ').trim(), state: statusEl.getAttribute('data-state'), fs: parseFloat(getComputedStyle(statusEl).fontSize) } : null, groupOpen: groupEl ? groupEl.getAttribute('data-state') === 'open' : false, foldLeft: Boolean(document.querySelector('[data-testid="guest-sheet-login-fold"]')) };
+  });
+  rec(
+    '⑦-d 라이브 게스트 시트 — 백업 완료 뒤 2단계 Google 이 주 버튼(btn-primary · 브랜드 채움 rgb(49,134,255) · 흰 글자 · ≥46px · data-emphasis=primary) · 백업은 흰 테두리 보조(secondary)로 물러남 · h ≤ 743 · 스크롤 0',
+    Boolean(emphAfter.google && emphAfter.backup) && emphAfter.google?.emphasis === 'primary' && emphAfter.google?.bg === 'rgb(49, 134, 255)' && /255, 255, 255/.test(emphAfter.google?.color ?? '') && (emphAfter.google?.h ?? 0) >= 46 && emphAfter.backup?.emphasis === 'secondary' && emphAfter.backup?.bg === 'rgb(255, 255, 255)' && (emphAfter.backup?.h ?? 99) <= 44 && /백업 파일 다시 저장/.test(emphAfter.backup?.text ?? '') && emphAfter.groupOpen === true && emphAfter.foldLeft === false && emphAfter.status === null && Boolean(sheet2.dlg) && sheet2.next?.step === '2' && /^2단계 — Google로 로그인 → 마이 › '백업 파일에서 복원'$/.test(sheet2.next?.text ?? '') && /Google로 로그인/.test(emphAfter.google?.text ?? '') && (sheet2.scrollH ?? 9999) <= (sheet2.clientH ?? 0) + 1 && (sheet2.h ?? 9999) <= 743 && sheet2.scrollW <= 390,
+    emphAfter.google ? `Google "${emphAfter.google.text.slice(0, 26)}" ${emphAfter.google.w}×${emphAfter.google.h} bg=${emphAfter.google.bg} color=${emphAfter.google.color} emphasis=${emphAfter.google.emphasis} · 백업 "${emphAfter.backup?.text}" ${emphAfter.backup?.w}×${emphAfter.backup?.h} bg=${emphAfter.backup?.bg} emphasis=${emphAfter.backup?.emphasis} · 상태 "${emphAfter.status?.text}"(${emphAfter.status?.state}) groupOpen=${emphAfter.groupOpen} foldLeft=${emphAfter.foldLeft} · 시트 h=${sheet2.h} scrollH=${sheet2.scrollH}/${sheet2.clientH}` : 'Google 버튼 없음(데모/미노출)',
+  );
+  rec(
+    '⑦-e 라이브 백업 클릭 — 파일 다운로드(moaplan-backup-YYYY-MM-DD.json) · 기록 저장(lastAt·confirmedAt·count=1)',
+    /^moaplan-backup-\d{4}-\d{2}-\d{2}\.json$/.test(dlName) && Boolean(lsAfter.last) && Boolean(lsAfter.conf) && lsAfter.count === '1',
+    `download=${dlName} · last=${lsAfter.last ? '있음' : '없음'} conf=${lsAfter.conf ? '있음' : '없음'} count=${lsAfter.count}`,
+  );
+  await p.screenshot({ path: path.join(SRC, '05g-guest-sheet-confirmed.png') });
+  await p.keyboard.press('Escape').catch(() => undefined);
+  await p.waitForTimeout(400);
+  await p.evaluate(() => {
+    try {
+      localStorage.removeItem('moaplan.backup.lastAt');
+      localStorage.removeItem('moaplan.backup.confirmedAt');
+      localStorage.removeItem('moaplan.backup.count');
+    } catch {
+      /* ignore */
+    }
+  }).catch(() => undefined);
+
+  /* ⑨ 마이 상단(06a-me-top — 백업·복원 카드가 화면에 보임) → 마이 버전(06-me-version) */
+  await p.goto(`${BASE}/#/me`, { waitUntil: 'networkidle' }).catch(() => undefined);
+  await p.waitForTimeout(1400);
+  await p.evaluate(() => window.scrollTo(0, 0)).catch(() => undefined);
+  await p.waitForTimeout(500);
+  const meTop = await p.evaluate(() => {
+    const card = document.querySelector('[data-testid="me-backup-card"]');
+    const res = document.querySelector('[data-testid="me-restore-file"]');
+    const exp = document.querySelector('[data-testid="me-backup-export"]');
+    const trial = document.querySelector('[data-testid="me-backup-trial-hint"]');
+    if (!card) return null;
+    const r = card.getBoundingClientRect();
+    const rr = res?.getBoundingClientRect();
+    const er = exp?.getBoundingClientRect();
+    const tr = trial?.getBoundingClientRect();
+    return {
+      top: Math.round(r.top), bottom: Math.round(r.bottom), h: Math.round(r.height),
+      restoreH: rr ? Math.round(rr.height) : null, exportH: er ? Math.round(er.height) : null,
+      restoreText: (res?.innerText ?? '').replace(/\s+/g, ' ').trim(),
+      trialText: (trial?.innerText ?? '').replace(/\s+/g, ' ').trim(),
+      trialTop: tr ? Math.round(tr.top) : null,
+      vh: window.innerHeight,
+      inView: Boolean(rr && er) && r.top >= 0 && r.bottom <= window.innerHeight && rr.bottom <= window.innerHeight && er.bottom <= window.innerHeight,
+      scrollW: document.documentElement.scrollWidth,
+    };
+  });
+  rec(
+    '⑧-0 라이브 06a-me-top — 마이 맨 위에서 백업·복원 카드(복원 1탭 ≥44px · 저장 ≥44px · 시험 안내 한 줄)가 화면 안에 보인다',
+    Boolean(meTop) && meTop.inView === true && (meTop.restoreH ?? 0) >= 44 && (meTop.exportH ?? 0) >= 44 && /백업 파일에서 복원/.test(meTop.restoreText ?? '') && /복원 전에 저장한 파일로 바로 시험해 볼 수 있어요/.test(meTop.trialText ?? '') && meTop.scrollW <= 390,
+    meTop ? `카드 ${meTop.top}~${meTop.bottom}(h=${meTop.h}) ≤ vh ${meTop.vh} · 복원 ${meTop.restoreH}px · 저장 ${meTop.exportH}px · 시범 안내 top=${meTop.trialTop}` : '카드 없음',
+  );
+  await shot(p, '06a-me-top');
+  await p.evaluate(() => {
+    try {
+      sessionStorage.setItem('moaplan.me.openAdvanced', '1');
+      localStorage.setItem('moaplan.me.openAdvanced', '1');
+    } catch {
+      /* ignore */
+    }
+  }).catch(() => undefined);
+  await p.goto(`${BASE}/#/me`, { waitUntil: 'networkidle' }).catch(() => undefined);
+  await p.waitForTimeout(1600);
+  /* v23.84 ① — 마이 상단 백업·복원 카드(고급을 펼치지 않고 1탭) */
+  const restoreCard = await p.evaluate(() => {
+    const card = document.querySelector('[data-testid="me-backup-card"]');
+    const res = document.querySelector('[data-testid="me-restore-file"]');
+    const exp = document.querySelector('[data-testid="me-backup-export"]');
+    if (!card) return null;
+    const r = card.getBoundingClientRect(); const rr = res?.getBoundingClientRect(); const er = exp?.getBoundingClientRect();
+    return { top: Math.round(r.top), h: Math.round(r.height), restoreH: rr ? Math.round(rr.height) : null, exportH: er ? Math.round(er.height) : null, restoreText: (res?.innerText ?? '').replace(/\s+/g, ' ').trim() };
+  });
+  rec(
+    '⑧-1 라이브 마이 — 백업·복원 카드가 고급 없이 맨 위에 보이고 복원 버튼 1탭(≥44px) · 저장 버튼도 ≥44px',
+    Boolean(restoreCard) && (restoreCard?.restoreH ?? 0) >= 44 && (restoreCard?.exportH ?? 0) >= 44 && /백업 파일에서 복원/.test(restoreCard?.restoreText ?? ''),
+    restoreCard ? `카드 top=${restoreCard.top} h=${restoreCard.h} · 저장 ${restoreCard.exportH}px · 복원 ${restoreCard.restoreH}px "${restoreCard.restoreText}"` : '카드 없음',
+  );
+  let meText = await p.evaluate(() => document.body.innerText);
+  if (!meText.includes(LABEL)) {
+    const adv = p.getByText(/고급/).first();
+    if (await adv.count()) {
+      await adv.click().catch(() => undefined);
+      await p.waitForTimeout(900);
+      meText = await p.evaluate(() => document.body.innerText);
+    }
+  }
+  rec('⑧ 라이브 마이 — 화면 버전 = 빌드 버전', meText.includes(LABEL), LABEL);
+  await shot(p, '06-me-version');
+
+  rec('⑨ pageerror 0', errors.length === 0, errors.slice(0, 2).join(' | ') || '0');
+} catch (error) {
+  rec('실행 오류', false, error instanceof Error ? error.message : String(error));
+} finally {
+  if (token && ENV.url && ENV.anon) {
+    const res = await fetch(`${ENV.url}/rest/v1/rpc/delete_my_account`, {
+      method: 'POST',
+      headers: { apikey: ENV.anon, Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: '{}',
+    }).catch(() => null);
+    cleanup = res ? String(res.status) : 'error';
+    rec('⑩ 게스트 정리 delete_my_account', cleanup === '204', `status=${cleanup}`);
+  } else {
+    rec('⑩ 게스트 정리', false, `token=${Boolean(token)}`);
+  }
+  writeFileSync(path.join(OUT, 'shots.json'), JSON.stringify({ at: new Date().toISOString(), version: LABEL, base: BASE, results, shots, raw: SRC, cleanup, mapsConsole, quotaHit: mapsConsole.some((t) => /limit reached/.test(t)) || results.some((r) => /map-active=basic/.test(r.detail ?? '')) }, null, 1));
+  await browser.close().catch(() => undefined);
+}
+const failed = results.filter((r) => !r.ok);
+console.log(`\n==== v23.91 라이브 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} · 게스트 정리 ${cleanup} ====`);
+console.log(`원본(2x): ${SRC}`);
+if (failed.length) process.exitCode = 1;

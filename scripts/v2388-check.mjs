@@ -279,7 +279,7 @@ try {
       if (!el) return null;
       const r = el.getBoundingClientRect();
       const cs = getComputedStyle(el);
-      return { text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), h: Math.round(r.height), top: Math.round(r.top), bottom: Math.round(r.bottom), fs: parseFloat(cs.fontSize), bg: cs.backgroundColor, color: cs.color, active: el.getAttribute('data-active'), step: el.getAttribute('data-step') };
+      return { text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), h: Math.round(r.height), top: Math.round(r.top), bottom: Math.round(r.bottom), fs: parseFloat(cs.fontSize), bg: cs.backgroundColor, color: cs.color, active: el.getAttribute('data-active'), step: el.getAttribute('data-step'), role: el.getAttribute('role') };
     };
     const bar = document.querySelector('[data-testid="guest-sheet-steps-bar"]');
     const stepsEl = document.querySelector('[data-testid="guest-sheet-steps"]');
@@ -305,11 +305,11 @@ try {
     const s = await readSheet();
     const okSheet =
       Boolean(s) && s.barSegs === 2 &&
-      /^1\/2 백업 저장 전 → 2\/2 로그인 → 복원$/.test(s.steps?.text ?? '') && s.steps?.fs === 12 && s.steps?.h <= 22 &&
+      /^1단계 1\/2 백업 저장 전 → 2단계 2\/2 로그인 → 복원$/.test(s.steps?.text ?? '') && s.steps?.fs === 12 && s.steps?.h <= 22 &&
       s.stepKids.length === 2 && s.stepKids[0]?.step === '1' && s.stepKids[0]?.active === 'true' && /^rgb\(255, 243, 214\)$/.test(s.stepKids[0]?.bg ?? '') &&
       s.stepKids[1]?.step === '2' && s.stepKids[1]?.active === 'false' &&
-      s.status?.text === '백업 상태 · 아직 저장 전' && s.status?.fs === 12 &&
-      /^지금 할 일 — 백업 파일을 먼저 저장해 두세요$/.test(s.next?.text ?? '') && s.next?.fs === 13 &&
+      s.status === null &&
+      /^1단계 — 백업 파일을 먼저 저장해 두세요$/.test(s.next?.text ?? '') && s.next?.fs === 13 && s.next?.role === 'status' &&
       /^1\/2\s*백업 파일로 저장하러 가기$/.test(s.backup?.text ?? '') &&
       (s.fold === null || /^2\/2\s*로그인 — 백업 파일을 저장한 뒤에 눌러요$/.test(s.fold?.text ?? '')) &&
       /백업 저장 → 다운로드 › moaplan-backup-날짜\.json/.test(s.path?.text ?? '') && /로그인 → 마이 › '백업 파일에서 복원'/.test(s.path?.text ?? '') &&

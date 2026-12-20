@@ -381,22 +381,23 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
         {/*
          * v23.87 ① — 불릿 7줄이 길게 이어져 펼치면 스크롤 피로가 남았다(3자 공통 지적 · Gemini 제안).
          * 같은 사실을 하나도 줄이지 않고 '가격·자동 갱신 없음 / 환불·플랫폼 / 데이터·복원' 3묶음으로 묶는다.
-         * 각 묶음은 굵은 라벨로 시작하는 한 문단 — 7줄 나열보다 3덩어리로 읽히게 하고 높이도 줄인다.
-         * 약관 사실(3,900원·VAT 포함·Google Play·청약철회 7일·아이폰·패스 복원)은 그대로다.
+         * v23.91 ③ — Gemini Pro: Google Play·아이폰 조건이 '지금(베타 웹앱)'과 '정식 출시 후' 사이를 오가 읽기 어렵다.
+         * 이제 첫 묶음은 **지금 (베타)**, 둘째 묶음은 **정식 출시 후**로 시간 기준을 갈라 적는다
+         * (가격·결제·환불·아이폰 조건은 모두 출시 후 묶음 한 곳에 모은다). 약관 사실은 그대로다.
          */}
         <div className="mt-1.5 space-y-1 text-[12px] leading-[18px] text-ink-soft" data-testid="pro-terms-groups">
-          <p data-testid="pro-terms-group-price">
-            <strong className="font-extrabold text-ink">{tr('가격 · 자동 갱신 없음', 'Price · no auto-renewal')}</strong>{' '}
+          <p data-testid="pro-terms-group-now">
+            <strong className="font-extrabold text-ink">{tr('지금 (베타)', 'Now (beta)')}</strong>{' '}
             {tr(
-              '일정 1건 3,900원 · 30일 · 자동 갱신 없음. 표시 가격은 정식 출시 예정가이며 VAT가 포함된 금액이에요. 베타에서는 이 기기 1대에서만 켜지고, 출시 후에는 총무 1명 결제로 일행 최대 10명이 함께 써요.',
-              '₩3,900 for one plan · 30 days · never auto-renews. Prices are the planned launch prices with VAT included. In the beta it turns on for this device only; after launch, one treasurer pays and up to 10 people share it.',
+              '실결제 없이 이 기기 1대에서만 30일 체험이 켜져요. 웹앱이라 스토어 결제가 아직 없어요.',
+              'No real payment — a 30-day trial turns on for this device only. It is a web app, so there is no store billing yet.',
             )}
           </p>
-          <p data-testid="pro-terms-group-platform">
-            <strong className="font-extrabold text-ink">{tr('환불 · 플랫폼', 'Refunds · platform')}</strong>{' '}
+          <p data-testid="pro-terms-group-after">
+            <strong className="font-extrabold text-ink">{tr('정식 출시 후', 'After launch')}</strong>{' '}
             {tr(
-              '출시 후 안드로이드는 Google Play에서 결제·해지·환불이 처리되고, 청약철회는 결제 후 7일 이내에 요청할 수 있어요. 아이폰(사파리 홈 화면 앱)은 스토어 결제 전까지 베타 체험으로만 켜져요.',
-              'After launch, Android payments, cancellations and refunds run through Google Play; you can withdraw within 7 days of purchase. On iPhone (Safari home-screen app) the pass stays in beta trial until store billing is added.',
+              '일정 1건 3,900원 · 30일 · 자동 갱신 없음. 표시 가격은 정식 출시 예정가이며 VAT가 포함된 금액이에요. 총무 1명 결제로 일행 최대 10명이 함께 써요. 안드로이드는 Google Play에서 결제·해지·환불이 처리되고, 청약철회는 결제 후 7일 이내에 요청할 수 있어요. 아이폰(사파리 홈 화면 앱)은 스토어 결제 전까지 베타 체험으로만 켜져요.',
+              '₩3,900 for one plan · 30 days · never auto-renews. Prices are the planned launch prices with VAT included. One treasurer pays and up to 10 people share it. On Android, Google Play handles payment, cancellation and refunds; you can withdraw within 7 days of purchase. On iPhone (Safari home-screen app) the pass stays in beta trial until store billing is added.',
             )}
           </p>
           <p data-testid="pro-terms-group-data">

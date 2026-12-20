@@ -210,6 +210,7 @@ try {
     const tr = rect(toastEl);
     const hr = rect(document.querySelector('header'));
     const fr = rect(document.querySelector('[data-testid="landmark-next-action"]'));
+    const bar = rect(document.querySelector('[data-testid="travelbar"]'));
     const chipEl = document.querySelector('[data-testid="guest-device-chip"]');
     const cr = rect(chipEl);
     const mr = rect(document.querySelector('[data-map-scope]'));
@@ -224,8 +225,10 @@ try {
       toastRadius: toastEl ? parseFloat(getComputedStyle(toastEl).borderTopLeftRadius) : null,
       toastFs: toastEl ? parseFloat(getComputedStyle(toastEl).fontSize) : null,
       headerRect: hr,
+      travelRect: bar,
       mapRect: mr,
       overlapHeader: overlap(tr, hr),
+      overlapTravel: overlap(tr, bar),
       overlapFollow: overlap(tr, fr),
       overlapMap: overlap(tr, mr),
       overlapChipFollow: overlap(cr, fr),
@@ -238,11 +241,12 @@ try {
   const follow = await readFollow();
   const chipName = (beforeFollow.chips[0] ?? '').replace(/^\+?\s*/, '').trim();
   record(
-    "②-1 390px — 랜드마크 1탭 직후 상단 완료 토스트 — 헤더 아래(≥104px) 컴팩트 알약(h ≤ 40 · 12.5px) · 헤더·후속 안내·지도 겹침 0 · 'Day 1에 추가했어요 · 장소'",
+    "②-1 390px — 랜드마크 1탭 직후 상단 완료 토스트 — 헤더 안 자리 확보(40px) 13px 알약(h ≤ 40) · 여행 정보 카드·후속 안내·지도 겹침 0 · 'Day 1에 추가했어요 · 장소'",
     Boolean(follow.toastRect) && follow.toast === `Day 1에 추가했어요 · ${chipName}` && follow.toastPlacement === 'top' &&
-      (follow.toastRect?.top ?? 0) >= (follow.headerRect?.bottom ?? 0) && (follow.toastRect?.top ?? 99) <= 112 &&
-      (follow.toastRect?.h ?? 99) <= 40 && follow.toastFs === 12.5 && (follow.toastRadius ?? 0) >= 16 &&
-      follow.overlapHeader === false && follow.overlapFollow === false && follow.overlapMap === false && follow.scrollW <= 390,
+      (follow.toastRect?.top ?? 0) >= 104 && (follow.toastRect?.top ?? 99) <= 112 &&
+      (follow.toastRect?.bottom ?? 999) <= (follow.headerRect?.bottom ?? 0) &&
+      (follow.toastRect?.h ?? 99) <= 40 && follow.toastFs === 13 && (follow.toastRadius ?? 0) >= 16 &&
+      follow.overlapTravel === false && follow.overlapFollow === false && follow.overlapMap === false && follow.scrollW <= 390,
     follow.toastRect ? `toast ${follow.toastRect.left}~${follow.toastRect.right} × ${follow.toastRect.top}~${follow.toastRect.bottom}(h=${follow.toastRect.h}) r=${follow.toastRadius} fs=${follow.toastFs} · headerBottom=${follow.headerRect?.bottom} · mapTop=${follow.mapRect?.top} · overlaps ${follow.overlapHeader}/${follow.overlapFollow}/${follow.overlapMap}` : '토스트 없음',
   );
   record(

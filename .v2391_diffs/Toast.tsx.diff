@@ -1,0 +1,40 @@
+diff --git a/src/components/ui/Toast.tsx b/src/components/ui/Toast.tsx
+index d0517ab..26968f4 100644
+--- a/src/components/ui/Toast.tsx
++++ b/src/components/ui/Toast.tsx
+@@ -16,6 +16,8 @@ export interface ToastOptions {
+   /**
+    * v23.90 ① — 화면 아래 지도·바텀시트를 가리지 않게, 결과 알림을 상단 여백의 컴팩트 알약으로 띄운다.
+    * 기본은 'bottom'(아래 88px · 홈 140px). 'top' 은 헤더 바로 아래(104px)에 붙고 눌러서 닫을 수 있다.
++   * v23.91 ① — 'top' 알약이 뜨는 동안 `<html data-top-toast="1">` 를 켜서, 일정 화면 헤더 안의
++   * 자리 확보 상자(`data-plan-toast-spacer`)가 같은 높이만큼 비어 현지 시각·환율 카드를 밀어 준다(겹침 0).
+    */
+   placement?: 'top' | 'bottom';
+ }
+@@ -64,6 +66,17 @@ export function ToastProvider({ children }: { children: ReactNode }) {
+     };
+   }, []);
+ 
++  /** v23.91 ① — 상단 알약이 떠 있는 동안만 루트에 표시를 켠다(헤더 안 자리 확보 상자의 CSS 켜기). */
++  useEffect(() => {
++    const root = document.documentElement;
++    if (toast && toast.placement === 'top') root.setAttribute('data-top-toast', '1');
++    else root.removeAttribute('data-top-toast');
++  }, [toast]);
++  useEffect(() => {
++    const root = document.documentElement;
++    return () => root.removeAttribute('data-top-toast');
++  }, []);
++
+   /** 상단 컴팩트 알약(되돌림 버튼 없음)만 눌러서/키보드로 닫힌다. */
+   const toastDismissible = Boolean(toast && toast.placement === 'top' && !toast.action);
+ 
+@@ -105,7 +118,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
+             tabIndex={toastDismissible ? 0 : undefined}
+             className={`animate-fade-up relative flex items-center gap-3 overflow-hidden backdrop-blur ${
+               toast.placement === 'top'
+-                ? 'max-w-full rounded-full px-3.5 py-2 text-[12.5px] font-bold shadow-md'
++                ? 'max-w-full rounded-full px-3.5 py-2 text-[13px] font-bold shadow-md'
+                 : 'rounded-xl px-4 py-3 text-[13.5px] font-semibold shadow-lg'
+             } ${
+               toast.tone === 'error'

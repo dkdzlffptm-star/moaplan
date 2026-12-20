@@ -92,8 +92,8 @@ export function GuestSaveSheet({
       setConfirmedAt(new Date().toISOString());
       toast.show(
         tr(
-          `일정 ${result.plans}개 · 장소 ${result.items}곳을 백업했어요. 이제 ② Google로 로그인하고 ③ 복원해 주세요.`,
-          `Backed up ${result.plans} plans and ${result.items} places. Now ② sign in with Google and ③ restore.`,
+          `일정 ${result.plans}개 · 장소 ${result.items}곳을 백업했어요. 이제 2단계 — Google로 로그인한 뒤 복원해 주세요.`,
+          `Backed up ${result.plans} plans and ${result.items} places. Next, step 2 — sign in with Google, then restore.`,
         ),
         'success',
       );
@@ -162,19 +162,23 @@ export function GuestSaveSheet({
   /**
    * v23.76 ① — 지금 해야 할 단계(1 백업 저장 → 2 로그인 → 3 복원)를 버튼 앞에서 한 줄로 강조한다.
    * 자동 이관은 여전히 보류 — 단계의 순서만 분명히 말한다(백업 전/확인 전 = 1단계, 확인 완료 = 2단계).
+   * v23.91 ② — '지금 할 일' 띠가 상태 줄(guest-sheet-backup-status)의 몫까지 한 줄로 맡는다.
+   * 단계 번호를 본문에서도 '1단계 / 2단계'로 분명히 적어 칩(1/2 → 2/2)·버튼 배지와 같은 흐름으로 읽히게 한다.
    */
   const nextStep = dataMode === 'supabase' && backupConfirmed ? 2 : 1;
   /* v23.76 ① — 시트 높이(≤743 · 스크롤 0)를 지키려고 한 줄에 들어가는 짧은 문장으로 둔다(390px 시트 안쪽 310px). */
   const nextStepText =
     dataMode !== 'supabase'
-      ? lastBackupAt && backupConfirmed
-        ? tr('저장 확인 완료 — 데모에서는 계정 연결이 꺼져 있어요', 'Backup confirmed — linking is off in this demo')
-        : tr('지금 할 일 — 백업 파일을 먼저 저장해 두세요', 'Now: save a backup file first')
+      ? lastBackupAt
+        ? backupConfirmed
+          ? tr('저장 확인 완료 — 데모에서는 계정 연결이 꺼져 있어요', 'Backup confirmed — linking is off in this demo')
+          : tr("1단계 — 파일을 확인하고 '저장했어요'를 눌러 주세요", "Step 1 — tap 'I saved it' once you've checked the file")
+        : tr('1단계 — 백업 파일을 먼저 저장해 두세요', 'Step 1 — save a backup file first')
       : !lastBackupAt
-        ? tr('지금 할 일 — 백업 파일을 먼저 저장해 두세요', 'Now: save a backup file first')
+        ? tr('1단계 — 백업 파일을 먼저 저장해 두세요', 'Step 1 — save a backup file first')
         : !backupConfirmed
-          ? tr("파일을 확인하고 '저장했어요'를 눌러 주세요", "Now: tap 'I saved it' once you've checked the file")
-          : tr("Google로 로그인 → 마이 › '백업 파일에서 복원'", "Sign in with Google → My › 'Restore from backup'")
+          ? tr("1단계 — 파일을 확인하고 '저장했어요'를 눌러 주세요", "Step 1 — tap 'I saved it' once you've checked the file")
+          : tr("2단계 — Google로 로그인 → 마이 › '백업 파일에서 복원'", "Step 2 — sign in with Google → My › 'Restore from backup'")
 
   /** 마이 화면으로 보낸다 — v23.84 ① 부터 백업·복원 카드가 마이 맨 위에 있어 고급을 펼칠 필요가 없다(기존 호환 신호는 남겨 둔다). */
   const goBackup = () => {
@@ -301,6 +305,8 @@ export function GuestSaveSheet({
                 data-step="1"
                 data-active={backupConfirmed ? 'false' : 'true'}
               >
+                {/* v23.91 ② — 시각 토큰(1/2)은 그대로 두고, 스크린리더에는 '1단계'로 읽히게 한다. */}
+                <span className="sr-only">{tr('1단계 ', 'Step 1 ')}</span>
                 {lastBackupAt
                   ? backupConfirmed
                     ? tr('1/2 백업 저장 완료', '1/2 Backup saved')
@@ -313,6 +319,7 @@ export function GuestSaveSheet({
                 data-step="2"
                 data-active={backupConfirmed ? 'true' : 'false'}
               >
+                <span className="sr-only">{tr('2단계 ', 'Step 2 ')}</span>
                 {tr('2/2 로그인 → 복원', '2/2 Sign in → restore')}
               </span>
             </p>
@@ -421,6 +428,7 @@ export function GuestSaveSheet({
             className="flex items-center gap-1.5 rounded-xl bg-[#EEF5FF] px-2.5 py-1 text-[13px] font-bold leading-snug text-brand-700"
             data-testid="guest-sheet-next-step"
             data-step={nextStep}
+            role="status"
           >
             <Info size={13} className="shrink-0" aria-hidden="true" />
             {nextStepText}
@@ -457,27 +465,11 @@ export function GuestSaveSheet({
                 </span>
                 <CloudDownload size={15} /> {backupBusy ? tr('백업 만드는 중…', 'Preparing backup…') : backupConfirmed ? tr('백업 파일 다시 저장', 'Save the backup again') : tr('백업 파일로 저장하러 가기', 'Go save a backup file')}
               </button>
-                {/* v23.87 ② — 백업 완료 여부를 쉬운 상태 표시로 버튼 바로 아래에 이어 붙인다(3자 제안).
-                    v23.88 ③ — '이제 2/2 로그인·복원 차례'로 2단계 흐름에 맞춘다. */}
-              <p
-                className={`flex items-center justify-center gap-1 px-0.5 text-[12px] font-bold leading-5 ${
-                  backupConfirmed ? 'text-[#0B6B4F]' : lastBackupAt ? 'text-[#8A5A08]' : 'text-ink-mute'
-                }`}
-                data-testid="guest-sheet-backup-status"
-                data-state={backupConfirmed ? 'done' : lastBackupAt ? 'unconfirmed' : 'none'}
-                role="status"
-              >
-                {backupConfirmed ? (
-                  <CheckCircle2 size={12} className="shrink-0" aria-hidden="true" />
-                ) : (
-                  <span className={`inline-block h-1.5 w-1.5 shrink-0 rounded-full ${lastBackupAt ? 'bg-[#E2B14A]' : 'bg-[#C9D1DA]'}`} aria-hidden="true" />
-                )}
-                {backupConfirmed
-                  ? tr('백업 저장 확인됨 — 이제 Google 로그인·복원 차례예요', 'Backup confirmed — now sign in with Google & restore')
-                  : lastBackupAt
-                    ? tr("백업 파일 확인 전 — '저장했어요'를 누르면 백업 1단계 완료", "Backup unconfirmed — tap 'I saved it' to finish step 1")
-                    : tr('백업 상태 · 아직 저장 전', 'Backup status · not saved yet')}
-              </p>
+                {/*
+                 * v23.91 ② — 버튼 아래 '백업 상태' 줄을 걷어냈다. 바로 위 '1단계/2단계' 띠가 같은 상태를
+                 * 한 곳에서 말하고(role=status), 시트에서 같은 말이 네 번 반복되던 것을 세 번으로 줄인다
+                 * (Gemini Pro: 상단 경고·진행 바·파란 줄·버튼 하단 상태가 같은 말을 되풀이).
+                 */}
               {/*
                * v23.73 ③ — 로그인 버튼 **바로 위**에서 자동 이관이 아님을 한 번 더 짚는다(GPT·Claude 공통:
                * "로그인하면 현재 기기의 일정은 자동으로 옮겨지지 않아요"를 버튼 주변에 명시).
@@ -628,26 +620,7 @@ export function GuestSaveSheet({
                 </span>
                 <CloudDownload size={15} /> {backupBusy ? tr('백업 만드는 중…', 'Preparing backup…') : backupConfirmed ? tr('백업 파일 다시 저장', 'Save the backup again') : tr('백업 파일로 저장하러 가기', 'Go save a backup file')}
               </button>
-              {/* v23.87 ② — 데모에서도 같은 백업 상태 표시를 둔다(저장 전/확인 전/완료). */}
-              <p
-                className={`flex items-center justify-center gap-1 px-0.5 text-[12px] font-bold leading-5 ${
-                  backupConfirmed ? 'text-[#0B6B4F]' : lastBackupAt ? 'text-[#8A5A08]' : 'text-ink-mute'
-                }`}
-                data-testid="guest-sheet-backup-status"
-                data-state={backupConfirmed ? 'done' : lastBackupAt ? 'unconfirmed' : 'none'}
-                role="status"
-              >
-                {backupConfirmed ? (
-                  <CheckCircle2 size={12} className="shrink-0" aria-hidden="true" />
-                ) : (
-                  <span className={`inline-block h-1.5 w-1.5 shrink-0 rounded-full ${lastBackupAt ? 'bg-[#E2B14A]' : 'bg-[#C9D1DA]'}`} aria-hidden="true" />
-                )}
-                {backupConfirmed
-                  ? tr('백업 저장 확인됨 — 이제 Google 로그인·복원 차례예요', 'Backup confirmed — now sign in with Google & restore')
-                  : lastBackupAt
-                    ? tr("백업 파일 확인 전 — '저장했어요'를 누르면 백업 1단계 완료", "Backup unconfirmed — tap 'I saved it' to finish step 1")
-                    : tr('백업 상태 · 아직 저장 전', 'Backup status · not saved yet')}
-              </p>
+              {/* v23.91 ② — 데모에서도 버튼 아래 '백업 상태' 줄은 걷어냈다(위 '1단계/2단계' 띠가 상태를 말한다). */}
             </>
           )}
         </div>

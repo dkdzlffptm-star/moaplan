@@ -400,13 +400,13 @@ try {
     return { toasts: els, navTop: nv ? Math.round(nv.top) : null, vh: window.innerHeight, cards: document.querySelectorAll('[data-testid="timeline-item-card"]').length, stillEmpty: Boolean(document.querySelector('[data-testid="timeline-add-first"]')) };
   }).catch(() => null);
   await shot(p, '05-landmark-toast');
-  await p.waitForTimeout(3100);
+  await p.waitForTimeout(3900);
   const toastGone = await p.evaluate(() => ![...document.querySelectorAll('[role="status"]')].some((el) => /추가했어요/.test(el.innerText ?? '')));
   const t0 = toast1?.toasts?.[0];
   record(
-    '⑤ 빈 일정 추천 랜드마크 칩 → \'Day 1에 추가했어요 · 장소\' 토스트가 하단 탭 위에 보이고 3초 뒤 사라짐 · 항목 담김',
+    '⑤ 빈 일정 추천 랜드마크 칩 → \'Day 1에 추가했어요 · 장소\' 토스트가 헤더 아래(104px)에 보이고 3.8초 뒤 사라짐 · 항목 담김',
     Boolean(chipName) && Boolean(t0) && t0?.text === `Day 1에 추가했어요 · ${chipName}` && (t0?.top ?? -1) >= 0 && (t0?.bottom ?? 9999) <= (toast1?.navTop ?? 0) && toast1?.stillEmpty === false && toastGone === true,
-    `칩 "${chipName}" · 토스트 ${t0 ? `"${t0.text}" @${t0.top}~${t0.bottom} ≤ 탭 ${toast1?.navTop}` : '없음'} · 3.4s 뒤 사라짐=${toastGone} · 빈 화면 사라짐=${toast1?.stillEmpty === false}`,
+    `칩 "${chipName}" · 토스트 ${t0 ? `"${t0.text}" @${t0.top}~${t0.bottom} ≤ 탭 ${toast1?.navTop}` : '없음'} · 3.8s+ 뒤 사라짐=${toastGone} · 빈 화면 사라짐=${toast1?.stillEmpty === false}`,
   );
 
   /* ⑥ 해외 준비물 기본팩 */

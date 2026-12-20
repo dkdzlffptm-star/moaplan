@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.90', BUILD_TAG);
-  ok(pkg.version === '0.8.90', pkg.version);
+  ok(BUILD_TAG === 'v23.91', BUILD_TAG);
+  ok(pkg.version === '0.8.91', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -52,7 +52,7 @@ check("② 페이월 '자세한 이용 안내' — 불릿 7줄 → 가격·자�
   ok(/data-testid="pro-terms-groups"/.test(pro), 'pro-terms-groups 묶음이 없다');
   const at = pro.indexOf('data-testid="pro-terms-groups"');
   const block = pro.slice(at - 200, pro.indexOf('</details>', at));
-  const ids = ['pro-terms-group-price', 'pro-terms-group-platform', 'pro-terms-group-data'];
+  const ids = ['pro-terms-group-now', 'pro-terms-group-after', 'pro-terms-group-data']; /* v23.91 ③ 시간 기준 분리 */
   let prev = -1;
   for (const id of ids) {
     const i = block.indexOf(`data-testid="${id}"`);
@@ -60,7 +60,7 @@ check("② 페이월 '자세한 이용 안내' — 불릿 7줄 → 가격·자�
     prev = i;
   }
   ok((block.match(/data-testid="pro-terms-group-/g) ?? []).length === 3, '묶음이 3개가 아니다');
-  ok(/가격 · 자동 갱신 없음/.test(block) && /환불 · 플랫폼/.test(block) && /데이터 · 복원/.test(block), '3묶음 라벨이 없다');
+  ok(/지금 \(베타\)/.test(block) && /정식 출시 후/.test(block) && /데이터 · 복원/.test(block), '3묶음 라벨이 없다');
   /* 옛 불릿 나열('· ')이 남지 않는다 */
   ok(!/<p>· /.test(block), '옛 불릿 7줄 나열이 남았다');
   ok((block.match(/<p data-testid="pro-terms-group-/g) ?? []).length === 3, '묶음 문단 수가 3이 아니다');
@@ -78,17 +78,18 @@ check("② 페이월 '자세한 이용 안내' — 불릿 7줄 → 가격·자�
 /* ③ */
 check('③ 게스트 시트 첫 화면 단일 액션 — 백업 확인 전 로그인 접기(login-fold) · 백업 상태 표시 · 확인 후 Google 주 버튼', () => {
   const g = code('src/components/GuestSaveSheet.tsx');
-  ok(/data-testid="guest-sheet-backup-status"/.test(g), '백업 상태 표시(guest-sheet-backup-status)가 없다');
-  ok(/data-state=\{backupConfirmed \? 'done' : lastBackupAt \? 'unconfirmed' : 'none'\}/.test(g), '백업 상태 data-state 가 없다');
-  ok(/백업 저장 확인됨 — 이제 Google 로그인·복원 차례예요/.test(g), '완료 상태 문구가 없다');
-  ok(/백업 상태 · 아직 저장 전/.test(g), '저장 전 상태 문구가 없다');
+  /* v23.91 ② — 버튼 아래 '백업 상태' 줄은 걷어내고 다음 단계 띠(next-step)가 role=status 로 상태를 맡는다. */
+  ok(!/guest-sheet-backup-status/.test(g), '버튼 아래 백업 상태 줄이 남았다');
+  ok(/data-testid="guest-sheet-next-step"[\s\S]{0,200}?role="status"/.test(g), '다음 단계 띠가 role=status 가 아니다');
+  ok(/1단계 — 백업 파일을 먼저 저장해 두세요/.test(g), '저장 전 1단계 문구가 없다');
+  ok(/2단계 — Google로 로그인 → 마이 › '백업 파일에서 복원'/.test(g), '완료 후 2단계 문구가 없다');
   ok(/data-testid="guest-sheet-login-fold"/.test(g) && /<details\s+className="group !mt-2 rounded-xl/.test(g), '로그인 접기(details)가 없다');
   const foldAt = g.indexOf('data-testid="guest-sheet-login-fold"');
   const foldBlock = g.slice(foldAt, foldAt + 3000);
   ok(/data-testid="guest-sheet-login-fold-summary"/.test(foldBlock), '접기 요약 줄이 없다');
   ok(/로그인 — 백업 파일을 저장한 뒤에 눌러요/.test(foldBlock) && /로그인 — 위에서 '저장했어요'를 누르면 넘어가요/.test(foldBlock), '접기 요약 문구가 상태를 말하지 않는다');
   ok(!/truncate/.test(foldBlock.split('<span className="min-w-0 break-keep leading-snug">')[0]?.slice(-200) ?? '') && /break-keep leading-snug/.test(foldBlock), '접기 요약이 truncate 로 잘릴 수 있다(교차검증 [하])');
-  ok((g.match(/role="status"/g) ?? []).length >= 2, '백업 상태 표시에 role=status 가 없다(교차검증 제안)');
+  ok((g.match(/role="status"/g) ?? []).length >= 1, '다음 단계 띠에 role=status 가 없다(교차검증 제안)');
   ok(/data-testid="guest-sheet-login-note"/.test(foldBlock) && /로그인해도 이 일정은 계정으로 넘어가지 않아요/.test(foldBlock), '로그인 고지가 접기 안에 없다');
   ok(/data-testid="guest-sheet-link-google"/.test(foldBlock) && /data-emphasis="outline"/.test(foldBlock), '접힌 상태의 Google 버튼이 보조(outline)가 아니다');
   ok(/data-testid="guest-sheet-login-group" data-state="open"/.test(g), '확인 뒤 열린 로그인 영역이 없다');
@@ -120,7 +121,7 @@ check("④ 빈 일정 추천 랜드마크 1탭 뒤 다음 행동 — '지도에 
   ok(/local\.length > 0 && landmarkFollowUp &&/.test(tl), '항목이 생긴 뒤에만 안내가 보이는 조건이 아니다');
   ok(/const firstPlaceNo = placeNumbers\.values\(\)\.next\(\)\.value \?\? 1/.test(tl), '첫 장소 번호(보통 1) 계산이 없다');
   /* 기존 토스트·자동 시드 계약 유지 */
-  ok(/Day \$\{day\}에 추가했어요 · \$\{title\}/.test(ps) && /duration: 3000/.test(ps), '기존 랜드마크 토스트(3초)가 사라졌다');
+  ok(/Day \$\{day\}에 추가했어요 · \$\{title\}/.test(ps) && /duration: 3800/.test(ps), '기존 랜드마크 토스트(3.8초)가 사라졌다');
   ok(!/useEffect\([^)]*quickAddLandmark/s.test(ps), '추천을 자동으로 시드한다(보류 항목 위반)');
   return "'지도에 1번 핀이 찍혔어요' + [지도 보기](스크롤)·[다음 장소 추가](장소 시트)·[닫기] · 토스트 유지";
 });

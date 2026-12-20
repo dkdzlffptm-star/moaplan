@@ -1,0 +1,21 @@
+diff --git a/src/index.css b/src/index.css
+index 0b2ec3a..bb28f0e 100644
+--- a/src/index.css
++++ b/src/index.css
+@@ -591,3 +591,16 @@ html.dark .leaflet-bar a {
+   animation-timing-function: linear;
+   animation-fill-mode: forwards;
+ }
++
++/* v23.91 ① — 상단 완료 토스트가 뜨는 동안 일정 헤더 안에 알약 높이(약 40px)만큼 자리를 비워 준다.
++   기본은 0이라 평소 화면 높이는 그대로다(Toast 가 루트에 data-top-toast 를 켜고 끈다).
++   토스트와 같은 프레임에 바로 열리도록 전환(transition) 없이 즉시 바꾸고, 헤더 안 포커스 순서에
++   영향을 주지 않게 aria-hidden 빈 상자다. */
++.plan-toast-spacer {
++  height: 0;
++  margin-top: 0;
++}
++html[data-top-toast='1'] .plan-toast-spacer {
++  height: 38px;
++  margin-top: 2px;
++}

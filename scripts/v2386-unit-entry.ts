@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.90', BUILD_TAG);
-  ok(pkg.version === '0.8.90', pkg.version);
+  ok(BUILD_TAG === 'v23.91', BUILD_TAG);
+  ok(pkg.version === '0.8.91', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -115,13 +115,13 @@ check('③ 페이월·지도 수식어 감축 — 의미·금액·필수 계약 
 check("④ 빈 일정 추천 랜드마크 칩 → 'Day N에 추가했어요 · 장소' 토스트(3초) · 자동 시드 아님", () => {
   const ps = code('src/components/plan/PlanScreen.tsx');
   ok(/const quickAddLandmark = async/.test(ps) && /db\.addItem\(plan\.id, \{/.test(ps), 'quickAddLandmark 가 항목을 담지 않는다');
-  ok(/toast\.show\(tr\(`Day \$\{day\}에 추가했어요 · \$\{title\}`, `Added to Day \$\{day\} · \$\{title\}`\), 'success', \{ duration: 3000, placement: 'top' \}\)/.test(ps), '랜드마크 추가 토스트가 결과 문구·3초로 바뀌지 않았다'); /* v23.90 ① 상단 배치 */
+  ok(/toast\.show\(tr\(`Day \$\{day\}에 추가했어요 · \$\{title\}`, `Added to Day \$\{day\} · \$\{title\}`\), 'success', \{ duration: 3800, placement: 'top' \}\)/.test(ps), '랜드마크 추가 토스트가 결과 문구·3.8초로 바뀌지 않았다'); /* v23.90 ① 상단 배치 · v23.91 ② 3.8초 */
   ok(!/을\(를\) Day/.test(ps), '어색한 을(를) 토스트가 남았다');
   const tl = code('src/components/plan/TimelineTab.tsx');
   ok(/data-testid="empty-landmark-suggest"/.test(tl) && /data-testid=\{`empty-landmark-chip-\$\{lm\.id\}`\}/.test(tl), '추천 랜드마크 칩이 없다');
   ok(/onAddLandmark=\{quickAddLandmark\}/.test(ps), 'TimelineTab 에 핸들러가 연결되지 않았다');
   ok(!/useEffect\([^)]*quickAddLandmark/s.test(ps), '추천을 자동으로 시드한다(보류 항목 위반)');
-  return "'Day N에 추가했어요 · 장소' 토스트 · duration 3000 · 자동 시드 0";
+  return "'Day N에 추가했어요 · 장소' 토스트 · duration 3800 · 자동 시드 0";
 });
 
 /* ⑤ */

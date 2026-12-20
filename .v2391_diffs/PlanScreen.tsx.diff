@@ -1,0 +1,46 @@
+diff --git a/src/components/plan/PlanScreen.tsx b/src/components/plan/PlanScreen.tsx
+index 9360feb..46df127 100644
+--- a/src/components/plan/PlanScreen.tsx
++++ b/src/components/plan/PlanScreen.tsx
+@@ -1296,10 +1296,10 @@ export function PlanScreen({
+         address: getLang() === 'en' ? landmark.addressEn : landmark.address,
+       });
+       await load();
+-      /* v23.86 ② — 결과를 먼저 말하는 토스트('Day N에 추가했어요 · 장소') + 3초 유지로 더 분명히.
++      /* v23.86 ② — 결과를 먼저 말하는 토스트('Day N에 추가했어요 · 장소') + 3.8초 유지(v23.91)로 더 분명히.
+          v23.90 ① — 이 화면은 아래에 지도 카드가 있어 하단 토스트가 지도를 덮었다(외부 평가 Gemini Pro).
+          상단 여백(헤더 바로 아래)의 컴팩트 알약으로 띄워 지도·안내 띠와 겹치지 않게 하고, 누르면 닫힌다. */
+-      toast.show(tr(`Day ${day}에 추가했어요 · ${title}`, `Added to Day ${day} · ${title}`), 'success', { duration: 3000, placement: 'top' });
++      toast.show(tr(`Day ${day}에 추가했어요 · ${title}`, `Added to Day ${day} · ${title}`), 'success', { duration: 3800, placement: 'top' });
+       /* v23.87 ③ — 토스트 뒤에 이어 갈 짧은 액션 유도(지도에 1번 핀 · 지도 보기/다음 장소 추가). */
+       setLandmarkFollowUp({ title, planId: plan.id, day });
+     } catch (error) {
+@@ -2299,6 +2299,13 @@ export function PlanScreen({
+           </div>
+         </div>
+ 
++        {/*
++         * v23.91 ① — 상단 완료 토스트가 뜨는 동안 헤더 안에 같은 높이(40px)의 자리를 비워,
++         * 알약(104px)이 바로 아래 여행 정보 바(현지 시각 15:23·환율 카드)의 윗변을 가리지 않게 한다.
++         * 높이는 index.css 의 `html[data-top-toast='1'] [data-plan-toast-spacer]` 가 켠다(기본 0).
++         */}
++        <div aria-hidden="true" data-plan-toast-spacer className="plan-toast-spacer" />
++
+         {/*
+          * v23.55 ① — 2자 '도착'이 무엇을 켜는 것인지 처음 한 번만 알려 준다.
+          * 헤더 계약(plan-top-controls · plan-live-toggle · 여행 모드 스위치)과 밀도 계약은 그대로 두고,
+@@ -2552,12 +2559,12 @@ export function PlanScreen({
+           <button
+             type="button"
+             onClick={() => setSaveInfoManual(true)}
+-            className="relative mb-0.5 inline-flex min-h-[20px] items-center gap-1 rounded-full bg-[#F2F4F6] px-2 py-[2px] text-[10px] font-semibold leading-tight text-ink-soft after:absolute after:-bottom-[12px] after:-top-[12px] after:left-0 after:right-0 after:content-[''] active:opacity-70 dark:bg-white/10"
++            className="relative mb-0.5 inline-flex min-h-[20px] items-center gap-1 rounded-full bg-[#F2F4F6] px-2 py-[1px] text-[11.5px] font-semibold leading-tight text-ink-soft after:absolute after:-bottom-[18px] after:-top-[6px] after:left-0 after:right-0 after:content-[''] active:opacity-70 dark:bg-white/10"
+             data-testid="guest-device-chip"
+             aria-label={tr('이 기기에만 저장돼 있어요 — 저장·백업 안내 열기', 'Saved on this device only — open the save & backup guide')}
+             title={tr('이 기기에만 저장돼 있어요 · 눌러서 백업 안내 보기', 'On this device only · tap to see backup guide')}
+           >
+-            <ShieldCheck size={10} className="shrink-0 text-brand" aria-hidden="true" />
++            <ShieldCheck size={11} className="shrink-0 text-brand" aria-hidden="true" />
+             {tr('이 기기에만 저장', 'This device only')}
+           </button>
+         )}

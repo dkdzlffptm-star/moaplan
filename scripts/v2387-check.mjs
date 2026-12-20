@@ -164,14 +164,14 @@ try {
     const okPay =
       closedOpen === false && Boolean(pay) && pay.open === true &&
       pay.groups.length === 3 &&
-      pay.groups.map((g) => g.id).join(',') === 'pro-terms-group-price,pro-terms-group-platform,pro-terms-group-data' &&
-      /^가격 · 자동 갱신 없음/.test(pay.groups[0].text) && /^환불 · 플랫폼/.test(pay.groups[1].text) && /^데이터 · 복원/.test(pay.groups[2].text) &&
+      pay.groups.map((g) => g.id).join(',') === 'pro-terms-group-now,pro-terms-group-after,pro-terms-group-data' &&
+      /^지금 \(베타\)/.test(pay.groups[0].text) && /^정식 출시 후/.test(pay.groups[1].text) && /^데이터 · 복원/.test(pay.groups[2].text) &&
       pay.groups.every((g) => g.fs === 12 && g.lh === 18) &&
       facts.every((f) => pay.text.includes(f)) && pay.hasBullet === false &&
       pay.money === 1 &&
       (pay.h ?? 999) <= (w === 390 ? 260 : 290) && pay.scrollW <= w;
     record(
-      `① ${w}px — 페이월 이용 안내 3묶음(가격·자동 갱신 없음 / 환불·플랫폼 / 데이터·복원 · 12px/18px) · 불릿 7줄 제거 · 약관 사실 유지 · h ≤ ${w === 390 ? 260 : 290} · 3,900원 1곳 · 넘침 0`,
+      `① ${w}px — 페이월 이용 안내 3묶음(지금 (베타) / 정식 출시 후 / 데이터·복원 · 12px/18px) · 불릿 7줄 제거 · 약관 사실 유지 · h ≤ ${w === 390 ? 260 : 290} · 3,900원 1곳 · 넘침 0`,
       okPay,
       pay ? `open=${pay.open} h=${pay.h} groups=${pay.groups.map((g) => g.id.replace('pro-terms-group-', '') + ' ' + g.h + 'px/' + g.fs + '·' + g.lh).join(' ')} · facts=${facts.filter((f) => !pay.text.includes(f)).join(',') || '전부'} · money=${pay.money} · scrollW=${pay.scrollW}` : '페이월 없음',
     );
@@ -222,7 +222,7 @@ try {
       if (!el) return null;
       const r = el.getBoundingClientRect();
       const cs = getComputedStyle(el);
-      return { h: Math.round(r.height), top: Math.round(r.top), bottom: Math.round(r.bottom), fs: parseFloat(cs.fontSize), text: (el.innerText ?? '').replace(/\s+/g, ' ').trim() };
+      return { h: Math.round(r.height), top: Math.round(r.top), bottom: Math.round(r.bottom), fs: parseFloat(cs.fontSize), text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), step: el.getAttribute('data-step'), role: el.getAttribute('role') };
     };
     const more = document.querySelector('[data-testid="guest-sheet-more"]');
     const sumTitle = document.querySelector('[data-testid="guest-save-summary"] p');
@@ -248,12 +248,12 @@ try {
       Boolean(closed) &&
       closed.summaryTitleFs === 13 && /임시 게스트 계정에만 저장돼요/.test(closed.bodyText) &&
       closed.moreOpen === false &&
-      Boolean(closed.status) && closed.status.state === 'none' && closed.status.fs === 12 && /백업 상태 · 아직 저장 전/.test(closed.status.text) &&
-      closed.next?.fs === 13 && /지금 할 일/.test(closed.next?.text ?? '') &&
+      closed.status === null &&
+      closed.next?.fs === 13 && closed.next?.step === '1' && /^1단계 — 백업 파일을 먼저 저장해 두세요$/.test(closed.next?.text ?? '') &&
       Boolean(closed.backup) &&
       (closed.scrollH ?? 9999) <= (closed.clientH ?? 0) + 1 && (closed.h ?? 9999) <= 743 && closed.scrollW <= w;
     record(
-      `② ${w}px — 게스트 시트 첫 화면: 백업 상태 '아직 저장 전'(12px · data-state=none) · 핵심 경고 13px + 자세히 보기 접힘 · h ≤ 743 · 스크롤 0 · 넘침 0`,
+      `② ${w}px — 게스트 시트 첫 화면: 버튼 아래 상태 줄 0 · 다음 단계 띠 '1단계 — 백업 파일을 먼저 저장해 두세요'(13px · role=status) · 핵심 경고 13px + 자세히 보기 접힘 · h ≤ 743 · 스크롤 0 · 넘침 0`,
       okClosed,
       closed ? `h=${closed.h} scroll=${closed.scrollH}/${closed.clientH} · status=\"${closed.status?.text}\"(${closed.status?.state}/${closed.status?.fs}px) · next h=${closed.next?.h} · backup h=${closed.backup?.h} · scrollW=${closed.scrollW}` : '시트 없음',
     );

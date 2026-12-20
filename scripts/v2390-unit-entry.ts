@@ -1,6 +1,6 @@
 /**
  * v23.90 단위 검증 — 외부 평가 v23.89 의 무료 범위 후보 4건을 실제 코드로 확인한다.
- *   ① 버전·서비스워커 일치(package.json · version.ts · sw.js = 0.8.90 / v23.90)
+ *   ① 버전·서비스워커 일치(package.json · version.ts · sw.js = 0.8.91 / v23.91)
  *   ② 랜드마크 1탭 완료 토스트 — 지도(하단) 대신 헤더 아래(104px) 컴팩트 알약 · 눌러서 닫기
  *   ③ 마이 배너 슬림화 — 4줄(128자) → 3줄(≤90자) · 복원 경로 상세는 '저장·백업 안내 다시 보기' 시트로 위임 · 카카오 한 줄 유지
  *   ④ 랜드마크 후속 안내 중 '이 기기에만 저장' 미니 칩 유지(guest-device-chip) · 위치 공유 말풍선은 계속 비켜남
@@ -39,8 +39,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.90', BUILD_TAG);
-  ok(pkg.version === '0.8.90', pkg.version);
+  ok(BUILD_TAG === 'v23.91', BUILD_TAG);
+  ok(pkg.version === '0.8.91', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -51,7 +51,7 @@ check('② 랜드마크 추가 토스트 — 지도 대신 헤더 아래(104px) 
   ok(/placement: options\.placement \?\? 'bottom'/.test(toast), "placement 기본값이 bottom 이 아니다");
   ok(/top-\[calc\(env\(safe-area-inset-top,0px\)\+104px\)\]/.test(toast), '상단 토스트 위치가 헤더 아래(104px)가 아니다');
   ok(/data-placement=\{toast\.placement\}/.test(toast), '토스트에 data-placement 가 없다');
-  ok(/max-w-full rounded-full px-3\.5 py-2 text-\[12\.5px\] font-bold shadow-md/.test(toast), '상단 토스트가 컴팩트 알약 스타일이 아니다');
+  ok(/max-w-full rounded-full px-3\.5 py-2 text-\[13px\] font-bold shadow-md/.test(toast), '상단 토스트가 컴팩트 알약 스타일이 아니다'); /* v23.91 ② 13px */
   ok(/onClick=\{toastDismissible \? dismiss : undefined\}/.test(toast), '상단 토스트를 눌러 닫을 수 없다');
   ok(/onKeyDown=\{[\s\S]{0,260}?event\.key === 'Enter' \|\| event\.key === ' '/.test(toast), '상단 토스트를 키보드(Enter/Space)로 닫을 수 없다');
   ok(/tabIndex=\{toastDismissible \? 0 : undefined\}/.test(toast), '상단 토스트가 키보드 포커스를 받지 않는다');
@@ -65,7 +65,7 @@ check('② 랜드마크 추가 토스트 — 지도 대신 헤더 아래(104px) 
   ok(at > 0, '랜드마크 완료 토스트 문구가 없다');
   const call = ps.slice(at - 120, at + 260);
   ok(/placement: 'top'/.test(call), '랜드마크 완료 토스트가 상단 배치(placement: top)가 아니다');
-  ok(/duration: 3000/.test(call), '토스트 유지 시간 3초가 사라졌다');
+  ok(/duration: 3800/.test(call), '토스트 유지 시간 3.8초가 사라졌다');
   return 'Toast placement=top · top 104px · rounded-full 12.5px 35px · 탭·키보드 닫기(타이머 정리·i18n 툴팁) · quickAddLandmark 만 상단 배치';
 });
 
@@ -100,8 +100,8 @@ check("④ 랜드마크 후속 안내 중 '이 기기에만 저장' 미니 칩 �
   const block = ps.slice(chipAt - 900, chipAt + 500);
   ok(/guestStripShown && subTab === 'timeline' && landmarkFollowUp && dayItems\.length > 0/.test(block), '미니 칩의 표시 조건이 후속 안내 중으로 좁혀지지 않았다');
   ok(/onClick=\{\(\) => setSaveInfoManual\(true\)\}/.test(block), '미니 칩이 저장·백업 안내를 열지 않는다');
-  ok(/min-h-\[20px\]/.test(block) && /text-\[10px\]/.test(block), '미니 칩이 아주 짧은 한 줄(20px·10px)이 아니다');
-  ok(/after:absolute after:-bottom-\[12px\] after:-top-\[12px\] after:left-0 after:right-0 after:content-\[''\]/.test(block), '미니 칩의 누름 영역(20+24=44px)이 없다');
+  ok(/min-h-\[20px\]/.test(block) && /text-\[11\.5px\]/.test(block), '미니 칩이 짧은 한 줄(20px·11.5px)이 아니다'); /* v23.91 ② 11.5px */
+  ok(/after:absolute after:-bottom-\[18px\] after:-top-\[6px\] after:left-0 after:right-0 after:content-\[''\]/.test(block), '미니 칩의 누름 영역(20+6+18=44px)이 없다'); /* v23.91 ② Day 탭과 분리 */
   ok(/이 기기에만 저장/.test(block) && /ShieldCheck/.test(block), '미니 칩에 기기 저장 문구·아이콘이 없다');
   ok(/dark:bg-white\/10/.test(block), '미니 칩에 다크 테마 배경 짝이 없다');
   ok(/liveHintOpen && !compactTop && !\(landmarkFollowUp && dayItems\.length > 0\)/.test(ps), '후속 안내 중 위치 공유 말풍선 숨김이 바뀌었다');

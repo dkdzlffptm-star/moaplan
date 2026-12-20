@@ -156,7 +156,7 @@ try {
       if (!el) return null;
       const r = el.getBoundingClientRect();
       const cs = getComputedStyle(el);
-      return { text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), h: Math.round(r.height), top: Math.round(r.top), bottom: Math.round(r.bottom), fs: parseFloat(cs.fontSize), bg: cs.backgroundColor, step: el.getAttribute('data-step'), dataActive: el.getAttribute('data-active') };
+      return { text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), h: Math.round(r.height), top: Math.round(r.top), bottom: Math.round(r.bottom), fs: parseFloat(cs.fontSize), bg: cs.backgroundColor, step: el.getAttribute('data-step'), dataActive: el.getAttribute('data-active'), role: el.getAttribute('role') };
     };
     const bar = document.querySelector('[data-testid="guest-sheet-steps-bar"]');
     const stepsEl = document.querySelector('[data-testid="guest-sheet-steps"]');
@@ -171,6 +171,7 @@ try {
       steps: box('[data-testid="guest-sheet-steps"]'),
       stepKids: kids.map((c) => ({ text: (c.innerText ?? '').trim(), step: c.getAttribute('data-step'), active: c.getAttribute('data-active'), bg: getComputedStyle(c).backgroundColor })),
       status: box('[data-testid="guest-sheet-backup-status"]'),
+      statusCount: document.querySelectorAll('[data-testid="guest-sheet-backup-status"]').length,
       next: box('[data-testid="guest-sheet-next-step"]'),
       nextHasIcon: Boolean(document.querySelector('[data-testid="guest-sheet-next-step"] svg')),
       backup: box('[data-testid="guest-sheet-backup"]'),
@@ -191,11 +192,11 @@ try {
     const pathOk = !/[12]\/2/.test(s.pathText ?? '') && /백업 저장 → 다운로드 › moaplan-backup-날짜\.json/.test(s.pathText ?? '') && /로그인 → 마이 › '백업 파일에서 복원'/.test(s.pathText ?? '');
     const okSheet =
       Boolean(s) && s.barSegs === 2 &&
-      /^1\/2 백업 저장 전 → 2\/2 로그인 → 복원$/.test(s.steps?.text ?? '') && s.steps?.fs === 12 && s.steps?.h <= 22 &&
+      /^1단계 1\/2 백업 저장 전 → 2단계 2\/2 로그인 → 복원$/.test(s.steps?.text ?? '') && s.steps?.fs === 12 && s.steps?.h <= 22 &&
       s.stepKids.length === 2 && s.stepKids[0]?.step === '1' && s.stepKids[0]?.active === 'true' && /^rgb\(255, 243, 214\)$/.test(s.stepKids[0]?.bg ?? '') &&
       s.stepKids[1]?.step === '2' && s.stepKids[1]?.active === 'false' &&
-      s.status?.text === '백업 상태 · 아직 저장 전' && s.status?.fs === 12 &&
-      /^지금 할 일 — 백업 파일을 먼저 저장해 두세요$/.test(s.next?.text ?? '') && s.next?.fs === 13 && s.next?.step === '1' && s.nextHasIcon === true &&
+      s.statusCount === 0 &&
+      /^1단계 — 백업 파일을 먼저 저장해 두세요$/.test(s.next?.text ?? '') && s.next?.fs === 13 && s.next?.step === '1' && s.nextHasIcon === true &&
       /^1\/2\s*백업 파일로 저장하러 가기$/.test(s.backup?.text ?? '') &&
       foldOk && pathOk &&
       /로그인 → 복원까지 해야 이 계정에 남아요\./.test(s.bodyText) &&
