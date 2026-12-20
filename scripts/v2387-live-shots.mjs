@@ -560,7 +560,11 @@ try {
   if (landChips.length > 0) {
     const chipName = landChips[0].t.replace(/^\+?\s*/, '').trim();
     await p.locator('[data-testid^="empty-landmark-chip-"]').first().click().catch(() => undefined);
-    await p.waitForTimeout(500);
+    for (let i = 0; i < 20; i += 1) {
+      if (await p.getByTestId('landmark-next-action').count()) break;
+      await p.waitForTimeout(250);
+    }
+    await p.waitForTimeout(350);
     const followLive = await p.evaluate(() => {
       const one = (id) => { const el = document.querySelector(`[data-testid="${id}"]`); if (!el) return null; const r = el.getBoundingClientRect(); const cs = getComputedStyle(el); return { text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), top: Math.round(r.top), bottom: Math.round(r.bottom), left: Math.round(r.left), right: Math.round(r.right), h: Math.round(r.height), w: Math.round(r.width), bg: cs.backgroundColor, fs: parseFloat(cs.fontSize), aria: el.getAttribute('aria-label') ?? '' }; };
       const toastEl = [...document.querySelectorAll('[role="status"]')].find((el) => /추가했어요/.test(el.innerText ?? ''));
@@ -816,7 +820,7 @@ try {
     const backup = document.querySelector('[data-testid="guest-sheet-backup"]');
     if (!dlg || !fold) return null;
     const sr = summary?.getBoundingClientRect();
-    const vis = (el) => { if (!el) return false; const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
+    const vis = (el) => { if (!el) return false; if (typeof el.checkVisibility === 'function') return el.checkVisibility(); const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
     return {
       open: fold.hasAttribute('open'),
       summaryText: (summary?.innerText ?? '').replace(/\s+/g, ' ').trim(),
@@ -847,8 +851,8 @@ try {
     return r;
   })();
   rec(
-    "⑦b 라이브 게스트 시트 첫 화면 — 로그인 접기(닫힘 · summary '② 로그인 — 백업 파일을 저장한 뒤에 눌러요') · Google·카카오 화면에 안 보임 · 펼치면 13px 고지 + outline Google",
-    Boolean(foldFirst) && foldFirst.open === false && /② 로그인 — 백업 파일을 저장한 뒤에 눌러요/.test(foldFirst.summaryText ?? '') && (foldFirst.summaryH ?? 99) <= 40 && foldFirst.group === false && foldFirst.googleVisible === false && foldFirst.kakaoVisible === false &&
+    "⑦b 라이브 게스트 시트 첫 화면 — 로그인 접기(닫힘 · summary '로그인 — 백업 파일을 저장한 뒤에 눌러요') · Google·카카오 화면에 안 보임 · 펼치면 13px 고지 + outline Google",
+    Boolean(foldFirst) && foldFirst.open === false && /로그인 — 백업 파일을 저장한 뒤에 눌러요/.test(foldFirst.summaryText ?? '') && (foldFirst.summaryH ?? 99) <= 40 && foldFirst.group === false && foldFirst.googleVisible === false && foldFirst.kakaoVisible === false &&
       Boolean(foldOpen) && /로그인해도 이 일정은 계정으로 넘어가지 않아요/.test(foldOpen.note ?? '') && /카카오 로그인은 새 계정으로 시작돼요/.test(foldOpen.note ?? '') && foldOpen.emphasis === 'outline' && foldOpen.googleBg === 'rgb(255, 255, 255)' && /Google로 로그인/.test(foldOpen.text ?? ''),
     foldFirst ? `fold open=${foldFirst.open} summary h=${foldFirst.summaryH} "${foldFirst.summaryText}" · group=${foldFirst.group} · google visible=${foldFirst.googleVisible} kakao visible=${foldFirst.kakaoVisible} · 펼침 Google ${foldOpen?.googleH}px bg=${foldOpen?.googleBg} emphasis=${foldOpen?.emphasis} "${(foldOpen?.note ?? '').slice(0, 30)}…"` : '로그인 접기 없음',
   );

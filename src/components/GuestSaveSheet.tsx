@@ -562,8 +562,8 @@ export function GuestSaveSheet({
                       </span>
                       <span className="truncate">
                         {lastBackupAt
-                          ? tr('② 로그인 — 위에서 1단계를 확인하면 열려요', '2 Sign-in — opens once step 1 is confirmed')
-                          : tr('② 로그인 — 백업 파일을 저장한 뒤에 눌러요', '2 Sign-in — after saving a backup file')}
+                          ? tr('로그인 — 위에서 1단계를 확인하면 열려요', 'Sign in — opens once step 1 is confirmed')
+                          : tr('로그인 — 백업 파일을 저장한 뒤에 눌러요', 'Sign in — after saving a backup file')}
                       </span>
                     </span>
                     <ChevronDown size={12} className="shrink-0 transition-transform group-open:rotate-180" aria-hidden="true" />

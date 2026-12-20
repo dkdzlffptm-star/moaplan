@@ -86,7 +86,7 @@ check('③ 게스트 시트 첫 화면 단일 액션 — 백업 확인 전 로�
   const foldAt = g.indexOf('data-testid="guest-sheet-login-fold"');
   const foldBlock = g.slice(foldAt, foldAt + 3000);
   ok(/data-testid="guest-sheet-login-fold-summary"/.test(foldBlock), '접기 요약 줄이 없다');
-  ok(/② 로그인 — 백업 파일을 저장한 뒤에 눌러요/.test(foldBlock) && /② 로그인 — 위에서 1단계를 확인하면 열려요/.test(foldBlock), '접기 요약 문구가 상태를 말하지 않는다');
+  ok(/로그인 — 백업 파일을 저장한 뒤에 눌러요/.test(foldBlock) && /로그인 — 위에서 1단계를 확인하면 열려요/.test(foldBlock), '접기 요약 문구가 상태를 말하지 않는다');
   ok(/data-testid="guest-sheet-login-note"/.test(foldBlock) && /로그인해도 이 일정은 계정으로 넘어가지 않아요/.test(foldBlock), '로그인 고지가 접기 안에 없다');
   ok(/data-testid="guest-sheet-link-google"/.test(foldBlock) && /data-emphasis="outline"/.test(foldBlock), '접힌 상태의 Google 버튼이 보조(outline)가 아니다');
   ok(/data-testid="guest-sheet-login-group" data-state="open"/.test(g), '확인 뒤 열린 로그인 영역이 없다');
