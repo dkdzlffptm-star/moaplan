@@ -283,6 +283,7 @@ export default function App() {
       <NewPlanSheet
         open={newPlanOpen}
         onClose={() => setNewPlanOpen(false)}
+        isGuest={Boolean(user?.is_guest)}
         onCreated={(plan) => {
           setNewPlanOpen(false);
           navigate(`/plan/${plan.id}`);

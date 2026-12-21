@@ -1171,8 +1171,8 @@ export function TimelineTab({
                             const gapApp = abroadLeg ? tr('구글맵', 'Google Maps') : tr('카카오맵', 'Kakao Map');
                             const gapTitle = km !== null
                               ? tr(
-                                  `직선거리로 계산한 추정값이에요(도보 시속 4km 기준) · 실제와 다를 수 있어요 — 눌러서 실제 길찾기 열기 (${gapApp})`,
-                                  `Estimated from straight-line distance at 4 km/h walking · may differ from the real route — tap to open real directions (${gapApp})`,
+                                  `실제 이동시간 아님 · 직선거리로 계산한 추정값이에요(도보 시속 4km 기준) · 실제와 다를 수 있어요 — 눌러서 실제 길찾기 열기 (${gapApp})`,
+                                  `Not a real travel time · Estimated from straight-line distance at 4 km/h walking · may differ from the real route — tap to open real directions (${gapApp})`,
                                 )
                               : abroadLeg
                                 ? tr('구글맵으로 열려요', 'Opens in Google Maps')
@@ -1182,7 +1182,7 @@ export function TimelineTab({
                                 href={gapHref}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="relative inline-flex min-h-[32px] items-center justify-center gap-1 font-bold text-brand after:absolute after:-bottom-[6px] after:-top-[6px] after:left-0 after:right-0 after:content-['']"
+                                className="relative inline-flex min-h-[32px] max-w-full flex-wrap items-center justify-center gap-1 font-bold text-brand after:absolute after:-bottom-[6px] after:-top-[6px] after:left-0 after:right-0 after:content-['']"
                                 data-testid="route-go"
                                 aria-label={gapAria}
                                 title={gapTitle}
@@ -1194,10 +1194,11 @@ export function TimelineTab({
                                 )}
                                 {km !== null && (
                                   <span
-                                    className="rounded-full border border-dashed border-brand-300 bg-white px-1.5 py-0.5 text-[9px] font-bold leading-none text-brand-700"
+                                    /* v23.101 ④ — 9px '추정' 대신 12px '4km/h 추정' 으로: 숫자가 어떤 기준의 어림값인지 한눈에 읽히게. */
+                                    className="rounded-full border border-dashed border-brand-300 bg-white px-1.5 py-1 text-[12px] font-bold leading-none text-brand-700"
                                     data-testid="route-gap-estimate"
                                   >
-                                    {tr('추정', 'est.')}
+                                    {tr('4km/h 추정', 'est. 4 km/h')}
                                   </span>
                                 )}
                                 {/* 카드의 '길 찾기'와 같은 글자를 두 번 쓰지 않는다 — 구간 줄은 아이콘·화살표만.

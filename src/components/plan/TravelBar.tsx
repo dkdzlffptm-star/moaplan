@@ -4,7 +4,7 @@ import { Sheet } from '../ui/Sheet';
 import { QuickFxSheet } from './QuickFxSheet';
 import { useToast } from '../ui/Toast';
 import { db } from '../../services/db';
-import { forecastForDate, tempRange, type ForecastInfo } from '../../lib/weather';
+import { forecastForDate, tempRange, weatherStaleAgo, weatherStaleLabel, type ForecastInfo } from '../../lib/weather';
 import {
   clearManualRate,
   formatRate,
@@ -80,6 +80,8 @@ export function TravelBar({
   /* v23.99 ② — 무료 날씨 API 실패(failed) 때는 추정값을 실시간처럼 보여 주지 않고 안내 문구로 바꾼다. */
   const weatherFailed = Boolean(forecast?.failed);
   const weather = weatherFailed ? null : forecast?.current ?? null;
+  /* v23.101 ② — 실패해도 마지막 성공 값(갱신 시각 포함)이 있으면 칩을 비우지 않고 그 값을 보여 준다. */
+  const stale = weatherFailed ? forecast?.lastGood ?? null : null;
   const selectedDate = !allDays && day >= 1 ? addDays(plan.start_date, day - 1) : null;
   const dayForecast = selectedDate ? forecastForDate(forecast ?? null, selectedDate) : null;
   const startIn = plan.start_date ? diffDays(todayISO(), plan.start_date) : 0;
@@ -241,6 +243,26 @@ export function TravelBar({
                   <span className="shrink-0 text-[12px] text-ink-faint">{dataText(weather.location)}</span>
                 )}
               </>
+            ) : stale ? (
+              /* v23.101 ② — 지금 날씨를 못 불러왔지만 마지막 성공 값이 있으면 시각과 함께 보여 준다. */
+              <span
+                className="flex min-w-0 items-center gap-1"
+                data-testid="travelbar-weather-stale-chip"
+                title={tr(
+                  `지금 날씨를 불러오지 못해 마지막 성공 값을 보여 줘요 — ${weatherStaleLabel(stale, Date.now(), false)}`,
+                  `Live weather failed — showing the last good reading · ${weatherStaleLabel(stale, Date.now(), true)}`,
+                )}
+              >
+                <span className="shrink-0 text-[15px]">{stale.emoji}</span>
+                <span className="shrink-0 font-extrabold text-ink">{stale.temp}°</span>
+                <span className="max-w-[72px] truncate text-ink-soft">{dataText(stale.text)}</span>
+                <span
+                  className="shrink-0 whitespace-nowrap rounded-full bg-[#FFF3D6] px-1.5 py-[1px] text-[12px] font-bold text-[#7A5A12]"
+                  data-testid="travelbar-weather-stale"
+                >
+                  {tr(`${weatherStaleAgo(stale.at, Date.now(), false)} 기준`, `${weatherStaleAgo(stale.at, Date.now(), true)}`)}
+                </span>
+              </span>
             ) : (
               <>
                 <CloudSun size={14} className="shrink-0 text-ink-faint" />

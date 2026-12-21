@@ -3,9 +3,9 @@ import { Check, ChevronDown, Plus, RefreshCw, Trash2, UserRound } from 'lucide-r
 import { db } from '../../services/db';
 import { useToast } from '../ui/Toast';
 import { uid } from '../../lib/format';
-import { useTranslate } from '../../lib/i18n';
+import { getLang, useTranslate } from '../../lib/i18n';
 import { addDays, dayCount, formatShort } from '../../lib/date';
-import { forecastForDate, type ForecastInfo } from '../../lib/weather';
+import { forecastForDate, weatherStaleLabel, type ForecastInfo } from '../../lib/weather';
 import { packingCount, recommendPacking, type PackingGroup, type PackingItemDef } from '../../lib/packing';
 import { isOverseasPlan } from '../../lib/timezone';
 import { currencyForDestination } from '../../lib/planCurrency';
@@ -62,6 +62,7 @@ export function ChecklistTab({
   forecast,
   onRetryWeather,
   weatherRetrying = false,
+  weatherRetryFailed = false,
 }: {
   plan: Plan;
   onChanged: (plan: Plan) => void;
@@ -70,6 +71,8 @@ export function ChecklistTab({
   /** v23.99 ② — 날씨 API 실패 시 '다시 시도' → 일정 화면이 캐시를 건너뛰고 다시 받는다 */
   onRetryWeather?: () => void;
   weatherRetrying?: boolean;
+  /** v23.101 ② — 방금 '다시 시도'도 실패했음을 폴백 줄 아래에 분명히 알린다 */
+  weatherRetryFailed?: boolean;
 }) {
   const toast = useToast();
   const tr = useTranslate();
@@ -241,28 +244,43 @@ export function ChecklistTab({
        */}
       {forecast?.failed && plan.destination?.trim() && (
         <div
-          className="card flex items-center justify-between gap-2 p-3"
+          className="card p-3"
           data-testid="checklist-weather-fallback"
           role="status"
         >
-          <p className="min-w-0 text-[12px] font-semibold leading-snug text-ink-soft">
-            🌤 {tr('날씨를 잠시 불러올 수 없어요', 'Weather is temporarily unavailable')}
-          </p>
-          {onRetryWeather && (
-            <button
-              type="button"
-              onClick={onRetryWeather}
-              disabled={weatherRetrying}
-              className="inline-flex min-h-[32px] shrink-0 items-center gap-1 rounded-full border border-brand-200 bg-brand-50 px-2.5 py-1 text-[12px] font-bold text-brand disabled:opacity-50"
-              data-testid="checklist-weather-retry"
-            >
-              <RefreshCw
-                size={11}
-                className={weatherRetrying ? 'animate-spin motion-reduce:animate-none' : ''}
-                aria-hidden="true"
-              />
-              {weatherRetrying ? tr('불러오는 중…', 'Loading…') : tr('다시 시도', 'Retry')}
-            </button>
+          <div className="flex items-center justify-between gap-2">
+            <p className="min-w-0 text-[12px] font-semibold leading-snug text-ink-soft">
+              🌤 {tr('날씨를 잠시 불러올 수 없어요', 'Weather is temporarily unavailable')}
+            </p>
+            {onRetryWeather && (
+              <button
+                type="button"
+                onClick={onRetryWeather}
+                disabled={weatherRetrying}
+                className="inline-flex min-h-[32px] shrink-0 items-center gap-1 rounded-full border border-brand-200 bg-brand-50 px-2.5 py-1 text-[12px] font-bold text-brand disabled:opacity-50"
+                data-testid="checklist-weather-retry"
+              >
+                <RefreshCw
+                  size={11}
+                  className={weatherRetrying ? 'animate-spin motion-reduce:animate-none' : ''}
+                  aria-hidden="true"
+                />
+                {weatherRetrying ? tr('불러오는 중…', 'Loading…') : tr('다시 시도', 'Retry')}
+              </button>
+            )}
+          </div>
+          {/* v23.101 ② — TTL 이 지난 캐시라도 마지막 성공 값이 있으면 갱신 시각과 함께 보여 준다. */}
+          {forecast.lastGood && (
+            <p className="mt-1 text-[12px] font-semibold leading-snug text-ink-soft" data-testid="checklist-weather-stale">
+              {forecast.lastGood.emoji} {weatherStaleLabel(forecast.lastGood, Date.now(), getLang() === 'en')}
+              <span className="text-ink-faint"> · {tr('마지막 성공 값', 'last good value')}</span>
+            </p>
+          )}
+          {/* v23.101 ② — '다시 시도'가 또 실패하면 결과를 사용자에게 분명히 말한다. */}
+          {weatherRetryFailed && (
+            <p className="mt-1 text-[12px] font-semibold leading-snug text-[#B25E00]" data-testid="checklist-weather-retry-result">
+              {tr('다시 시도했지만 아직 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.', 'Tried again, but it is still unavailable. Please retry shortly.')}
+            </p>
           )}
         </div>
       )}

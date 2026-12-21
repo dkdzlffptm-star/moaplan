@@ -610,7 +610,7 @@ export function RouteMap({
                     type="button"
                     aria-expanded={badgeDetail === 'source'}
                     onClick={() => toggleBadge('source')}
-                    className={`relative rounded-full bg-[#F2F4F6] px-1.5 py-0 text-[12px] font-bold tracking-tight text-ink-soft after:absolute after:-bottom-[13px] after:-top-[13px] after:left-0 after:right-0 after:content-[''] ${badgeDetail === 'source' ? 'ring-1 ring-brand/40' : ''}`}
+                    className={`relative rounded-full bg-[#F2F4F6] px-1 py-0 text-[12px] font-bold tracking-tight text-ink-soft after:absolute after:-bottom-[13px] after:-top-[13px] after:left-0 after:right-0 after:content-[''] ${badgeDetail === 'source' ? 'ring-1 ring-brand/40' : ''}`}
                     title={trText(sourceDetail.ko, sourceDetail.en)}
                     data-testid="map-badge-source"
                   >
@@ -622,7 +622,7 @@ export function RouteMap({
                     type="button"
                     aria-expanded={badgeDetail === 'eta'}
                     onClick={() => toggleBadge('eta')}
-                    className={`relative rounded-full bg-[#F2F4F6] px-1.5 py-0 text-[12px] font-bold tracking-tight text-ink-soft after:absolute after:-bottom-[13px] after:-top-[13px] after:left-0 after:right-0 after:content-[''] ${badgeDetail === 'eta' ? 'ring-1 ring-brand/40' : ''}`}
+                    className={`relative rounded-full bg-[#F2F4F6] px-1 py-0 text-[12px] font-bold tracking-tight text-ink-soft after:absolute after:-bottom-[13px] after:-top-[13px] after:left-0 after:right-0 after:content-[''] ${badgeDetail === 'eta' ? 'ring-1 ring-brand/40' : ''}`}
                     title={trText(BADGE_DETAIL.eta.ko, BADGE_DETAIL.eta.en)}
                     data-testid="map-badge-eta"
                   >
@@ -632,7 +632,7 @@ export function RouteMap({
                     type="button"
                     aria-expanded={badgeDetail === 'place'}
                     onClick={() => toggleBadge('place')}
-                    className={`relative rounded-full bg-[#F2F4F6] px-1.5 py-0 text-[12px] font-bold tracking-tight text-ink-soft after:absolute after:-bottom-[13px] after:-top-[13px] after:left-0 after:right-0 after:content-[''] ${badgeDetail === 'place' ? 'ring-1 ring-brand/40' : ''}`}
+                    className={`relative rounded-full bg-[#F2F4F6] px-1 py-0 text-[12px] font-bold tracking-tight text-ink-soft after:absolute after:-bottom-[13px] after:-top-[13px] after:left-0 after:right-0 after:content-[''] ${badgeDetail === 'place' ? 'ring-1 ring-brand/40' : ''}`}
                     title={trText(BADGE_DETAIL.place.ko, BADGE_DETAIL.place.en)}
                     data-testid="map-badge-place"
                   >
@@ -642,7 +642,7 @@ export function RouteMap({
                     type="button"
                     aria-expanded={badgeDetail === 'transit'}
                     onClick={() => toggleBadge('transit')}
-                    className={`relative rounded-full bg-[#FFF7E8] px-1.5 py-0 text-[12px] font-bold tracking-tight text-[#9A6A00] after:absolute after:-bottom-[13px] after:-top-[13px] after:left-0 after:right-0 after:content-[''] ${badgeDetail === 'transit' ? 'ring-1 ring-[#B4780A]/40' : ''}`}
+                    className={`relative rounded-full bg-[#FFF7E8] px-1 py-0 text-[12px] font-bold tracking-tight text-[#9A6A00] after:absolute after:-bottom-[13px] after:-top-[13px] after:left-0 after:right-0 after:content-[''] ${badgeDetail === 'transit' ? 'ring-1 ring-[#B4780A]/40' : ''}`}
                     title={trText(BADGE_DETAIL.transit.ko, BADGE_DETAIL.transit.en)}
                     data-testid="map-badge-transit"
                   >
@@ -784,13 +784,14 @@ export function RouteMap({
                 `${seg.fromTitle}에서 ${seg.toTitle}까지 추정 ${routeGapLabel(seg.km, seg.fromTitle, seg.toTitle)} · 실제 길찾기 열기`,
                 `Estimated ${routeGapLabel(seg.km, seg.fromTitle, seg.toTitle)} from ${seg.fromTitle} to ${seg.toTitle} · open real directions`,
               )}
-              title={trText('직선거리 추정(도보 시속 4km 기준) · 실제와 다를 수 있음 · 눌러서 실제 길찾기 열기', 'Straight-line estimate at 4 km/h walking · may differ from the real route · tap to open real directions')}
+              title={trText('실제 이동시간 아님 · 직선거리 추정(도보 시속 4km 기준) · 실제와 다를 수 있음 · 눌러서 실제 길찾기 열기', 'Not a real travel time · Straight-line estimate at 4 km/h walking · may differ from the real route · tap to open real directions')}
             >
               <span>
                 {seg.from}→{seg.to} {routeGapLabel(seg.km, seg.fromTitle, seg.toTitle)}
               </span>
               <span className="rounded-full border border-dashed border-brand-300 bg-white px-1.5 py-[1px] text-[12px] font-bold leading-none text-brand-700">
-                {trText('추정', 'est.')}
+                {/* v23.101 ④ — '추정'만으로는 기준이 안 보여 '4km/h 추정' 으로 의미를 분명히 한다. */}
+                {trText('4km/h 추정', 'est. 4 km/h')}
               </span>
               <CornerUpRight size={10} aria-hidden />
             </a>

@@ -865,11 +865,14 @@ export function PlanScreen({
    * 강제 재조회(force)로 살아 있는 예보를 다시 받는다. 실패하면 폴백 줄이 그대로 남는다.
    */
   const [weatherRetrying, setWeatherRetrying] = useState(false);
+  /** v23.101 ② — '다시 시도'도 실패했을 때 결과를 폴백 줄 아래·토스트로 함께 알린다. */
+  const [weatherRetryFailed, setWeatherRetryFailed] = useState(false);
   /* v23.99 교차검증 [하] — 재시도 응답이 목적지 변경·언마운트 뒤 늦게 도착해 현재 forecast 를 덮어쓰지 않게 요청 식별자로 가둔다. */
   const weatherRetrySeq = useRef(0);
   useEffect(() => {
     weatherRetrySeq.current += 1;
     setWeatherRetrying(false);
+    setWeatherRetryFailed(false);
     return () => {
       weatherRetrySeq.current += 1;
     };
@@ -878,17 +881,32 @@ export function PlanScreen({
     const destination = plan?.destination?.trim() ?? '';
     if (!destination || weatherRetrying) return;
     setWeatherRetrying(true);
+    setWeatherRetryFailed(false);
     const seq = ++weatherRetrySeq.current;
     fetchForecast(destination, true)
       .then((info) => {
         if (seq !== weatherRetrySeq.current) return;
         setForecast(info);
+        /* v23.101 ② — 재시도 결과(성공/실패)를 사용자에게 분명히 피드백한다. */
+        if (info?.failed) {
+          setWeatherRetryFailed(true);
+          toast.show(
+            tr(
+              '다시 시도했지만 아직 날씨를 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.',
+              'Tried again — weather is still unavailable. Please retry shortly.',
+            ),
+            'error',
+          );
+        } else {
+          setWeatherRetryFailed(false);
+          toast.show(tr('날씨를 다시 불러왔어요.', 'Weather loaded again.'), 'success');
+        }
       })
       .catch(() => undefined)
       .finally(() => {
         if (seq === weatherRetrySeq.current) setWeatherRetrying(false);
       });
-  }, [plan?.destination, weatherRetrying]);
+  }, [plan?.destination, weatherRetrying, toast]);
 
   // 해외 일정은 여행지 현지 날짜의 Day를 처음에 펼친다 — 기기가 한국이어도 파리의 '오늘'을 본다.
   // (사용자가 Day 탭을 직접 누른 뒤에는 건드리지 않는다.)
@@ -2725,6 +2743,7 @@ export function PlanScreen({
             forecast={forecast}
             onRetryWeather={retryWeather}
             weatherRetrying={weatherRetrying}
+            weatherRetryFailed={weatherRetryFailed}
           />
         )}
         {subTab === 'split' && <SplitTab plan={plan} onPlanChanged={setPlan} onOpenPaywall={openPaywall} />}

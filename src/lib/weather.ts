@@ -44,7 +44,21 @@ export interface ForecastInfo {
    * 캐시에는 저장하지 않는다(다음 방문·재시도에서 다시 살아 있는 날씨를 받기 위해).
    */
   failed?: boolean;
+  /**
+   * v23.101 ② — 실패해도 남아 있는 **마지막 성공 값**과 갱신 시각.
+   * 30분 TTL 이 지난 캐시까지(최대 7일) 되살려 "2시간 전 기준 · 맑음 18°" 처럼 연속성을 보여 준다.
+   */
+  lastGood?: LastGoodWeather | null;
   fetchedAt: string;
+}
+
+/** 마지막 성공 응답에서 남겨 두는 최소 정보(폴백 화면용). */
+export interface LastGoodWeather {
+  /** 마지막 성공 응답 시각(ISO) */
+  at: string;
+  temp: number;
+  text: string;
+  emoji: string;
 }
 
 const PLACES: { keys: string[]; coord: PlaceCoord }[] = [
@@ -192,9 +206,51 @@ export function isForecastDate(info: ForecastInfo | null, date: string): boolean
 
 const CACHE_KEY = 'moaplan:weather:v1';
 const CACHE_TTL_MS = 30 * 60 * 1000;
+/** 마지막 성공 값 폴백으로 보여 줄 최대 나이(지난 계절 값이 '지금'처럼 보이지 않게). */
+const STALE_MAX_MS = 7 * 24 * 60 * 60 * 1000;
 
 function cacheKey(destination: string) {
   return destination.trim().toLowerCase();
+}
+
+/**
+ * v23.101 ② — 30분 캐시(TTL)와 별개로, 캐시 맵에 남아 있는 **마지막 성공 값**을 되살린다.
+ * 실패 폴백에서 "N시간 전 기준 · 맑음 18°" 를 보여 주기 위한 것이며, 실패 결과·7일 초과 값은 쓰지 않는다.
+ */
+export function readLastGood(destination: string, now = Date.now()): LastGoodWeather | null {
+  try {
+    if (typeof localStorage === 'undefined') return null;
+    const raw = localStorage.getItem(CACHE_KEY);
+    if (!raw) return null;
+    const map = JSON.parse(raw) as Record<string, ForecastInfo>;
+    const hit = map[cacheKey(destination)];
+    if (!hit || !hit.current || hit.failed) return null;
+    const fetched = Date.parse(hit.fetchedAt);
+    /* v23.101 교차검증 [하] — 기기 시계 오차(5분)보다 미래인 캐시는 버린다(24시간 허용은 너무 느슨). */
+    if (!Number.isFinite(fetched) || now - fetched > STALE_MAX_MS || now < fetched - 5 * 60 * 1000) return null;
+    return { at: hit.fetchedAt, temp: hit.current.temp, text: hit.current.text, emoji: hit.current.emoji };
+  } catch {
+    return null;
+  }
+}
+
+/** "2시간 전" · "35분 전" — 마지막 성공 값이 언제 기준인지. */
+export function weatherStaleAgo(at: string, now = Date.now(), en = false): string {
+  const t = Date.parse(at);
+  if (!Number.isFinite(t)) return '';
+  const mins = Math.max(0, Math.floor((now - t) / 60000));
+  if (mins < 1) return en ? 'just now' : '방금 전';
+  if (mins < 60) return en ? `${mins} min ago` : `${mins}분 전`;
+  const hours = Math.floor(mins / 60);
+  if (hours < 24) return en ? `${hours} h ago` : `${hours}시간 전`;
+  const days = Math.floor(hours / 24);
+  return en ? `${days} d ago` : `${days}일 전`;
+}
+
+/** "2시간 전 기준 · 맑음 18°" — 실패 폴백에 붙는 마지막 성공 값 한 줄. */
+export function weatherStaleLabel(g: LastGoodWeather, now = Date.now(), en = false): string {
+  const ago = weatherStaleAgo(g.at, now, en);
+  return en ? `${ago} · ${g.text} ${g.temp}°` : `${ago} 기준 · ${g.text} ${g.temp}°`;
 }
 
 function readCache(destination: string): ForecastInfo | null {
@@ -254,6 +310,8 @@ export async function fetchForecast(destination: string, force = false): Promise
     source: 'estimate',
     /* v23.99 ② — 실시간 실패(HTTP 429/오프라인/형식 오류)라서 '추정'이 아니라 '실패'로 표시한다. */
     failed: true,
+    /* v23.101 ② — TTL 이 지난 캐시라도 마지막 성공 값이 있으면 함께 넘겨 준다. */
+    lastGood: readLastGood(destination),
     fetchedAt: new Date().toISOString(),
   });
 

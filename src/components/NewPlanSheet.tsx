@@ -25,6 +25,7 @@ import { AirportField } from './plan/AirportField';
 import { isKoreanAirport } from '../lib/flightSearchCore';
 import type { LiveFlight } from '../lib/flightSearch';
 import { currencyForDestination } from '../lib/planCurrency';
+import { takeFirstPlanNudge } from '../lib/guestNudge';
 import { uid } from '../lib/format';
 
 function defaultDates(kind: PlanKind): { start: string; end: string } {
@@ -117,11 +118,14 @@ export function NewPlanSheet({
   onClose,
   onCreated,
   onAi,
+  isGuest = false,
 }: {
   open: boolean;
   onClose: () => void;
   onCreated: (plan: Plan) => void;
   onAi: () => void;
+  /** v23.101 ① — 게스트 첫 일정 저장 순간 백업 안내 한 줄(토스트) */
+  isGuest?: boolean;
 }) {
   const toast = useToast();
   const tr = useTranslate();
@@ -402,12 +406,20 @@ export function NewPlanSheet({
         }
       }
 
-      toast.show(
-        airportCount > 0
-          ? tr(`일정을 만들고 공항 일정 ${airportCount}건을 함께 넣었어요.`, `Plan created with ${airportCount} airport stop(s).`)
-          : tr('일정을 만들었어요. 장소를 추가해 보세요!', 'Plan created. Add your first place!'),
-        'success',
-      );
+      /*
+       * v23.101 ① — 게스트의 첫 일정 저장 순간에는 생성 완료 토스트 대신 백업 안내 한 줄만 띄운다.
+       * 단일 토스트 슬롯이라 두 번 호출하면 앞 토스트가 읽히기도 전에 덮인다(교차검증 [중]).
+       */
+      if (takeFirstPlanNudge(isGuest)) {
+        toast.show(tr('이 기기에만 저장돼요 · 1/2 백업 저장', 'Saved on this device only · 1/2 Save a backup'), 'success', { duration: 4200 });
+      } else {
+        toast.show(
+          airportCount > 0
+            ? tr(`일정을 만들고 공항 일정 ${airportCount}건을 함께 넣었어요.`, `Plan created with ${airportCount} airport stop(s).`)
+            : tr('일정을 만들었어요. 장소를 추가해 보세요!', 'Plan created. Add your first place!'),
+          'success',
+        );
+      }
       onCreated(created);
     } catch (error) {
       toast.show(error instanceof Error ? error.message : '일정을 만들지 못했어요.', 'error');
@@ -432,10 +444,15 @@ export function NewPlanSheet({
         memo: '',
         emoji: preset.kind === 'travel' ? '✈️' : '📅',
       });
-      toast.show(
-        tr('일정을 만들었어요 · 제목은 도구에서 바꿀 수 있어요.', 'Plan created · rename it from Tools.'),
-        'success',
-      );
+      /* v23.101 ① — 빠른 시작도 같은 첫 저장 순간(한 번만, 생성 토스트 대신 백업 안내). */
+      if (takeFirstPlanNudge(isGuest)) {
+        toast.show(tr('이 기기에만 저장돼요 · 1/2 백업 저장', 'Saved on this device only · 1/2 Save a backup'), 'success', { duration: 4200 });
+      } else {
+        toast.show(
+          tr('일정을 만들었어요 · 제목은 도구에서 바꿀 수 있어요.', 'Plan created · rename it from Tools.'),
+          'success',
+        );
+      }
       onCreated(plan);
     } catch (error) {
       toast.show(error instanceof Error ? error.message : '일정을 만들지 못했어요.', 'error');

@@ -107,3 +107,25 @@ export function guestNudgeReason(
   if (opts.sharing) return 'share';
   return countNudgePlaces(items) >= GUEST_NUDGE_PLACES ? 'places' : null;
 }
+
+/**
+ * v23.101 ① — 게스트가 **첫 일정을 저장하는 순간** 한 번 띄우는 가벼운 백업 안내의 저장 키.
+ *
+ * 자동 이관은 보류 중이라, 첫 일정을 막 만든 직후가 '이 기기에만 저장된다'는 사실을
+ * 가장 먼저 알려 줄 자리다. 별도 배너·모달을 더 만들지 않고 일정 생성 토스트 한 번을
+ * 이 문구로 바꿔, 브라우저(기기)당 1회만 보여 준다 — 장소 3곳 안내(guestNudge)와 별개 흐름이다.
+ */
+export const FIRST_PLAN_NUDGE_KEY = 'moaplan.firstPlanNudge.v1';
+
+/** 첫 일정 저장 순간 안내를 지금 띄울지 — 게스트이고 아직 이 기기에서 안 띄웠으면 true(그리고 '봤음'으로 기록). */
+export function takeFirstPlanNudge(isGuest: boolean): boolean {
+  if (!isGuest) return false;
+  try {
+    if (localStorage.getItem(FIRST_PLAN_NUDGE_KEY) === 'done') return false;
+    localStorage.setItem(FIRST_PLAN_NUDGE_KEY, 'done');
+    return true;
+  } catch {
+    /* 저장소를 못 읽으면 반복 노출이 되므로 띄우지 않는다 */
+    return false;
+  }
+}

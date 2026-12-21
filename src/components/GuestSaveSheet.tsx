@@ -225,11 +225,12 @@ export function GuestSaveSheet({
           <li className="flex gap-2.5 rounded-2xl bg-[#FFF9EC] px-3 py-1.5" data-testid="guest-save-summary">
             <AlertTriangle size={16} className="mt-0.5 shrink-0 text-[#B4780A]" />
             <div className="min-w-0">
+              {/* v23.101 ③ — 12px 두 번째 줄을 13px 한 문장으로 합쳤다(같은 사실을 두 층으로 쌓지 않는다). */}
               <p className="text-[13px] font-extrabold leading-snug text-[#7A5A12]">
-                {tr('이 휴대폰의 임시 게스트 계정에만 저장돼요', 'Saved only in a temporary guest account on this phone')}
-              </p>
-              <p className="mt-0.5 text-[12px] leading-snug text-[#7A5A12]/90">
-                {tr('브라우저 기록·사이트 데이터를 지우거나 기기를 바꾸면 사라져요.', 'Clearing browser history/site data or switching devices erases it.')}
+                {tr(
+                  '이 휴대폰의 임시 게스트 계정에만 저장돼요 — 브라우저 기록·사이트 데이터를 지우거나 기기를 바꾸면 사라져요',
+                  'Saved only in a temporary guest account on this phone — clearing browser history/site data or switching devices erases it',
+                )}
               </p>
             </div>
           </li>
@@ -237,7 +238,7 @@ export function GuestSaveSheet({
             <details className="group rounded-2xl bg-[#F7F8FA] px-3 py-1" data-testid="guest-sheet-more">
               <summary className="flex min-h-[32px] cursor-pointer list-none items-center justify-between gap-1 text-[12px] font-bold text-ink-soft">
                 <span className="inline-flex items-center gap-1">
-                  <Info size={12} /> {tr('자세히 보기 — 저장 위치 · 사라질 때 · 안전하게 남기기', 'More — where it is saved · when it disappears · keeping it safe')}
+                  <Info size={12} /> {tr('자세히 보기', 'More')}
                 </span>
                 <ChevronDown size={12} className="shrink-0 transition-transform group-open:rotate-180" aria-hidden="true" />
               </summary>
@@ -334,6 +335,21 @@ export function GuestSaveSheet({
             {tr('로그인 → 복원까지 해야 이 계정에 남아요.', 'Only after sign-in → restore does it live in this account.')}
           </p>
           {/*
+           * v23.101 ③ — 별도 파란 상자로 떠 있던 '지금 할 일 한 줄'(guest-sheet-next-step)을 녹색 카드 안으로 합쳐
+           * 정보 층위를 하나 줄였다. 단계 칩 바로 아래에서 같은 흐름(칩 → 다음 할 일 → 버튼)으로 읽힌다.
+           */}
+          <div className="mt-1">
+            <p
+              className="flex items-center gap-1.5 rounded-xl bg-[#EEF5FF] px-2.5 py-1 text-[13px] font-bold leading-snug text-brand-700"
+              data-testid="guest-sheet-next-step"
+              data-step={nextStep}
+              role="status"
+            >
+              <Info size={13} className="shrink-0" aria-hidden="true" />
+              {nextStepText}
+            </p>
+          </div>
+          {/*
            * v23.71 ④ — 백업 파일이 **어디에 어떤 이름으로** 저장되고, 로그인 후 **어디서** 불러오는지
            * 한 줄로 분명히 안내한다(GPT: "저장 위치·파일명·복원 진입 경로를 명확히"). 실제 파일 이름은
            * 마이 › 고급의 내보내기가 `moaplan-backup-<날짜>.json` 으로 만든다.
@@ -427,16 +443,9 @@ export function GuestSaveSheet({
           {/*
            * v23.89 ① — 단계 숫자(1/2·2/2)는 위 진행 막대·칩과 버튼 배지만 맡는다. 이 줄의 숫자 배지를 걷어
            * 같은 토큰이 시트 안에서 반복 노출되던 것을 줄인다(Claude Haiku 5.5: 단계 표기 과잉 안내).
+           *
+           * v23.101 ③ — 이 '지금 할 일' 줄은 위 녹색 카드 안으로 옮겼다(goes inside guest-sheet-safe-card).
            */}
-          <p
-            className="flex items-center gap-1.5 rounded-xl bg-[#EEF5FF] px-2.5 py-1 text-[13px] font-bold leading-snug text-brand-700"
-            data-testid="guest-sheet-next-step"
-            data-step={nextStep}
-            role="status"
-          >
-            <Info size={13} className="shrink-0" aria-hidden="true" />
-            {nextStepText}
-          </p>
           {dataMode === 'supabase' ? (
             <>
               {/*

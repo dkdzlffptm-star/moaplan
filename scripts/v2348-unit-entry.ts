@@ -78,7 +78,7 @@ check('③ 구간 칩이 곧 길찾기 링크 — 칩·추정 태그·화살표�
   ok(/href=\{gapHref\}/.test(anchor), '링크가 directionsUrl 결과를 쓰지 않는다');
   ok(/data-testid="route-gap-km"/.test(anchor), '거리 칩이 링크 안에 없다 — 칩을 눌러도 반응하지 않는다');
   ok(/data-testid="route-gap-estimate"/.test(anchor), "'추정' 태그가 링크 안에 없다");
-  ok(/\{tr\('추정', 'est\.'\)\}/.test(anchor), "'추정/est.' 문구가 없다");
+  ok(/\{tr\('4km\/h 추정', 'est\. 4 km\/h'\)\}/.test(anchor), "'4km/h 추정/est. 4 km/h' 문구가 없다(v23.101 계약 갱신)");
   ok(/CornerUpRight/.test(anchor), '화살표 아이콘이 링크 밖으로 나갔다');
   ok(/gapEstimate/.test(tl) && /추정 \$\{routeGapLabel/.test(tl), 'aria-label 에 추정 거리가 없다(자식 텍스트가 덮인다)');
   const before = tl.slice(0, anchorStart);
