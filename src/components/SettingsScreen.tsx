@@ -1304,18 +1304,24 @@ export function SettingsScreen({
                   <p className="text-[12px] font-bold tracking-tight text-ink-soft" data-testid="restore-preview-titles-label">
                     {tr('복원될 일정', 'Plans to restore')}
                   </p>
-                  <p
-                    className="mt-0.5 break-words text-[12.5px] font-semibold leading-snug text-ink"
+                  {/* v23.100 ③ — 가운뎃점(·) 나열이라 두 번째 제목이 '· 오사카…'로 시작해 구분이 약했다(Gemini Pro).
+                      제목을 한 줄에 하나씩 불릿 목록으로 보여 주고, 3개를 넘는 몫만 마지막 줄에 '+ N건'으로 적는다. */}
+                  <ul
+                    className="mt-0.5 space-y-0.5 break-words text-[12.5px] font-semibold leading-snug text-ink"
                     data-testid="restore-preview-titles-list"
                   >
-                    {restorePreview.planTitles
-                      .slice(0, 3)
-                      .map((title) => title || tr('이름 없는 일정', 'Untitled plan'))
-                      .join(' · ')}
-                    {restorePreview.planTitles.length > 3
-                      ? tr(` + ${restorePreview.planTitles.length - 3}건`, ` + ${restorePreview.planTitles.length - 3} more`)
-                      : ''}
-                  </p>
+                    {restorePreview.planTitles.slice(0, 3).map((title, index) => (
+                      <li key={`${index}-${title}`} className="flex items-start gap-1.5">
+                        <span aria-hidden="true" className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-brand" />
+                        <span className="min-w-0 flex-1">{title || tr('이름 없는 일정', 'Untitled plan')}</span>
+                      </li>
+                    ))}
+                    {restorePreview.planTitles.length > 3 && (
+                      <li className="text-ink-soft" data-testid="restore-preview-titles-more">
+                        {tr(`+ ${restorePreview.planTitles.length - 3}건`, `+ ${restorePreview.planTitles.length - 3} more`)}
+                      </li>
+                    )}
+                  </ul>
                 </li>
               )}
             </ul>

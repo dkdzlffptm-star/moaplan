@@ -328,6 +328,11 @@ try {
   /* ⑥ 지도 폴백 고지 — 사실대로 기록 */
   await p.goto(`${BASE}/#/`, { waitUntil: 'networkidle' }).catch(() => undefined);
   await p.waitForTimeout(1000);
+  /* v23.100 — 내 일정이 있으면 예시(성수동)는 접힘 묶음으로 내려가므로 먼저 펼친다. */
+  if (await p.locator('[data-testid="home-example-group"][data-open="0"]').count()) {
+    await p.getByTestId('home-example-toggle').click().catch(() => undefined);
+    await p.waitForTimeout(450);
+  }
   await p.getByRole('button', { name: /성수동/ }).first().click().catch(() => undefined);
   await p.waitForTimeout(2400);
   for (let i = 0; i < 12; i += 1) {

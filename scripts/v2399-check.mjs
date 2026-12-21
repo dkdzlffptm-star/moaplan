@@ -246,8 +246,8 @@ try {
       return { text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), fs: parseFloat(cs.fontSize), color: cs.color, h: Math.round(r.height), w: Math.round(r.width), right: Math.round(r.right), scrollW: document.documentElement.scrollWidth };
     });
     record(
-      "③-1 390px — 05c 견본 리포트 하단 안내 대비 상향: sample-preview-footer 11px ink-soft(rgb(78,89,104)) · 문구 유지 · 넘침 0",
-      Boolean(footer) && footer?.fs === 11 && /rgb\(78, 89, 104\)/.test(footer?.color ?? '') && footer?.text === '지금은 전부 무료예요 · 팀 패스(지금 무료 · 베타)에서 내 일정으로 이 모양을 만들 수 있어요.' && (footer?.right ?? 999) <= 390 && footer?.scrollW <= 390,
+      "③-1 390px — 05c 견본 리포트 하단 안내 12px(v23.100 계약 갱신): sample-preview-footer 12px ink-soft(rgb(78,89,104)) · 문구 유지 · 넘침 0",
+      Boolean(footer) && footer?.fs === 12 && /rgb\(78, 89, 104\)/.test(footer?.color ?? '') && footer?.text === '지금은 전부 무료예요 · 팀 패스(지금 무료 · 베타)에서 내 일정으로 이 모양을 만들 수 있어요.' && (footer?.right ?? 999) <= 390 && footer?.scrollW <= 390,
       footer ? `"${footer.text}" fs=${footer.fs} ${footer.color} h=${footer.h} right=${footer.right} · scrollW=${footer.scrollW}` : '견본 하단 안내 없음',
     );
     await shot(p, '05-sample-report-footer-390');
@@ -259,7 +259,7 @@ try {
       const r = el.getBoundingClientRect();
       return { fs: parseFloat(getComputedStyle(el).fontSize), right: Math.round(r.right), scrollW: document.documentElement.scrollWidth };
     });
-    record('③-2 360px — 견본 하단 안내 11px 유지 · 가로 넘침 0', Boolean(footer360) && footer360?.fs === 11 && (footer360?.right ?? 999) <= 360 && footer360?.scrollW <= 360, footer360 ? `fs=${footer360.fs} right=${footer360.right} scrollW=${footer360.scrollW}` : '없음');
+    record('③-2 360px — 견본 하단 안내 12px 유지 · 가로 넘침 0', Boolean(footer360) && footer360?.fs === 12 && (footer360?.right ?? 999) <= 360 && footer360?.scrollW <= 360, footer360 ? `fs=${footer360.fs} right=${footer360.right} scrollW=${footer360.scrollW}` : '없음');
     await p.setViewportSize({ width: 390, height: 844 });
     await ctx.close();
   }
@@ -422,8 +422,8 @@ try {
       return { transfer: one('share-guest-transfer'), reopen: one('share-store-reopen'), note: one('share-store-note'), scrollW: document.documentElement.scrollWidth };
     });
     record(
-      "⑥-1 390px — 공유 시트 게스트 이전 안내 재노출: share-guest-transfer '아직 이 기기에만 있어요 · 공유 전에 백업 저장 → 로그인 → 복원' + 32px '백업·복원 안내' 버튼 · share-store-note 12px ink-soft",
-      Boolean(share.transfer && share.reopen && share.note) && /아직 이 기기에만 있어요 · 공유 전에 백업 저장 → 로그인 → 복원/.test(share.transfer?.text ?? '') && share.reopen?.text === '백업·복원 안내' && (share.reopen?.h ?? 0) >= 32 && share.note?.fs === 12 && /rgb\(78, 89, 104\)/.test(share.note?.color ?? '') && share.scrollW <= 390,
+      "⑥-1 390px — 공유 시트 게스트 이전 안내 통합(v23.100 계약 갱신): share-guest-transfer 노란 상자 하나 · '이 기기에만 자동 저장돼요 · 공유 전에 1/2 백업 저장 → 2/2 로그인 → 복원' + 32px '백업·복원 안내'",
+      Boolean(share.transfer && share.reopen && share.note) && /이 기기에만 자동 저장돼요 · 공유 전에 1\/2 백업 저장 → 2\/2 로그인 → 복원/.test(share.transfer?.text ?? '') && share.reopen?.text === '백업·복원 안내' && (share.reopen?.h ?? 0) >= 32 && share.note?.fs === 12 && share.note?.color === 'rgb(122, 90, 18)' && share.scrollW <= 390,
       share.transfer ? `transfer "${share.transfer.text}" · reopen "${share.reopen?.text}" ${share.reopen?.h}px · note fs=${share.note?.fs} ${share.note?.color} · scrollW=${share.scrollW}` : '공유 게스트 안내 없음',
     );
     await shot(p, '09-share-guest-transfer-390');

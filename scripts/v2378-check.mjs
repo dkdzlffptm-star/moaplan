@@ -154,12 +154,12 @@ try {
   }
   await p.goto(`${BASE}/#/`, { waitUntil: 'networkidle' }).catch(() => undefined);
   await p.waitForTimeout(1400);
-  const newCard = await p.evaluate(() => ({ cards: [...document.querySelectorAll('[data-testid="plan-card"]')].map((el) => ({ title: el.querySelector('h3')?.innerText ?? '', h: Math.round(el.getBoundingClientRect().height), zero: [...el.querySelectorAll('[data-testid$="-zero"]')].map((z) => { const r = z.getBoundingClientRect(); const cs = getComputedStyle(z); return { text: (z.innerText ?? '').trim(), top: Math.round(r.top), right: Math.round(r.right), color: cs.color, fs: parseFloat(cs.fontSize) }; }) })), scrollW: document.documentElement.scrollWidth }));
+  const newCard = await p.evaluate(() => ({ cards: [...document.querySelectorAll('[data-testid="home-hero"], [data-testid="plan-card"]')].map((el) => ({ title: el.querySelector('h3')?.innerText ?? '', hero: el.getAttribute('data-testid') === 'home-hero', h: Math.round(el.getBoundingClientRect().height), zero: [...el.querySelectorAll('[data-testid$="-zero"], [data-testid="hero-poll-badge"][data-state="zero"], [data-testid="hero-people-badge"][data-state="zero"]')].map((z) => { const r = z.getBoundingClientRect(); const cs = getComputedStyle(z); return { text: (z.innerText ?? '').trim(), top: Math.round(r.top), right: Math.round(r.right), color: cs.color, fs: parseFloat(cs.fontSize) }; }) })), scrollW: document.documentElement.scrollWidth }));
   const fresh = newCard.cards.find((c) => c.zero.length === 2);
   record(
     "①b 390px — 새 일정(0/0) 카드: '투표 0' + '일행 0' 같은 줄 · ink-soft · 11.5px · 넘침 0",
-    Boolean(fresh) && fresh.zero.length === 2 && Math.abs(fresh.zero[0].top - fresh.zero[1].top) <= 1 && (fresh.h ?? 999) <= 132 && fresh.zero.every((z) => /78, 89, 104/.test(z.color) && z.fs === 12 && z.right <= 360) && newCard.scrollW <= 390,
-    fresh ? `"${fresh.title}" h=${fresh.h} zero=[${fresh.zero.map((z) => `${z.text}@${z.top} ${z.color} fs${z.fs}`).join(', ')}]` : `0/0 카드 없음(${newCard.cards.map((c) => c.title + ':' + c.zero.length).join(' / ')})`,
+    Boolean(fresh) && fresh.zero.length === 2 && Math.abs(fresh.zero[0].top - fresh.zero[1].top) <= 1 && ((fresh.hero ? (fresh.h ?? 999) <= 190 : (fresh.h ?? 999) <= 132)) && fresh.zero.every((z) => /78, 89, 104/.test(z.color) && z.fs === 12 && z.right <= 360) && newCard.scrollW <= 390,
+    fresh ? `"${fresh.title}"${fresh.hero ? '(hero)' : ''} h=${fresh.h} zero=[${fresh.zero.map((z) => `${z.text}@${z.top} ${z.color} fs${z.fs}`).join(', ')}]` : `0/0 카드 없음(${newCard.cards.map((c) => c.title + ':' + c.zero.length).join(' / ')})`,
   );
 
   /* ② 빈 일정 화면 밀도 — 새 일정으로 진입 */

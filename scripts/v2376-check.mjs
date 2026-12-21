@@ -80,6 +80,11 @@ const enterGuest = async (p) => {
 const openPlan = async (p, nameRe) => {
   await p.goto(`${BASE}/#/`, { waitUntil: 'networkidle' }).catch(() => undefined);
   await p.waitForTimeout(1200);
+  /* v23.100 — 내 일정이 있으면 예시 일정은 접힘 묶음으로 내려가므로, 찾기 전에 먼저 펼친다. */
+  if (await p.locator('[data-testid="home-example-group"][data-open="0"]').count()) {
+    await p.getByTestId('home-example-toggle').click().catch(() => undefined);
+    await p.waitForTimeout(450);
+  }
   const card = p.getByRole('button', { name: nameRe }).first();
   if (await card.count()) {
     await card.click().catch(() => undefined);
@@ -188,18 +193,19 @@ try {
   await p.goto(`${BASE}/#/`, { waitUntil: 'networkidle' }).catch(() => undefined);
   await p.waitForTimeout(1400);
   const newCard = await p.evaluate(() => {
-    const cards = [...document.querySelectorAll('[data-testid="plan-card"]')].map((el) => ({
+    const cards = [...document.querySelectorAll('[data-testid="home-hero"], [data-testid="plan-card"]')].map((el) => ({
       title: el.querySelector('h3')?.innerText ?? '',
+      hero: el.getAttribute('data-testid') === 'home-hero',
       h: Math.round(el.getBoundingClientRect().height),
-      zero: [...el.querySelectorAll('[data-testid$="-zero"]')].map((z) => { const r = z.getBoundingClientRect(); return { id: z.getAttribute('data-testid'), text: (z.innerText ?? '').trim(), top: Math.round(r.top), right: Math.round(r.right) }; }),
+      zero: [...el.querySelectorAll('[data-testid$="-zero"], [data-testid="hero-poll-badge"][data-state="zero"], [data-testid="hero-people-badge"][data-state="zero"]')].map((z) => { const r = z.getBoundingClientRect(); return { id: z.getAttribute('data-testid'), text: (z.innerText ?? '').trim(), top: Math.round(r.top), right: Math.round(r.right) }; }),
     }));
     return { cards, scrollW: document.documentElement.scrollWidth };
   });
   const fresh = newCard.cards.find((c) => c.zero.length === 2);
   record(
     '①b 390px — 새 일정(0/0) 카드: \'투표 0\' + \'일행 0\' 같은 줄(상단) · 카드 한 줄(h ≤ 132) · 넘침 0',
-    Boolean(fresh) && fresh.zero.length === 2 && Math.abs(fresh.zero[0].top - fresh.zero[1].top) <= 1 && (fresh.h ?? 999) <= 132 && fresh.zero.every((z) => z.right <= 360) && newCard.scrollW <= 390,
-    fresh ? `\"${fresh.title}\" h=${fresh.h} zero=[${fresh.zero.map((z) => `${z.text}@${z.top}`).join(', ')}]` : `0/0 카드 없음(${newCard.cards.map((c) => c.title + ':' + c.zero.length).join(' / ')})`,
+    Boolean(fresh) && fresh.zero.length === 2 && Math.abs(fresh.zero[0].top - fresh.zero[1].top) <= 1 && ((fresh.hero ? (fresh.h ?? 999) <= 190 : (fresh.h ?? 999) <= 132)) && fresh.zero.every((z) => z.right <= 360) && newCard.scrollW <= 390,
+    fresh ? `\"${fresh.title}\"${fresh.hero ? '(hero)' : ''} h=${fresh.h} zero=[${fresh.zero.map((z) => `${z.text}@${z.top}`).join(', ')}]` : `0/0 카드 없음(${newCard.cards.map((c) => c.title + ':' + c.zero.length).join(' / ')})`,
   );
   await shot(p, '02-home-newplan-zero');
 

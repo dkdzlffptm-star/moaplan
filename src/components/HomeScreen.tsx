@@ -551,12 +551,19 @@ export function HomeScreen({
         ? tr('이 브라우저에 자동 저장', 'Saved in this browser')
         : tr('계정에 자동 저장 · 기기 바꿔도 그대로 열려요', 'Saved to your account · opens on any device');
   const upcomingCount = allGroups.upcoming.length;
-  /** v15: 가장 임박한 일정을 히어로 카드로 승격 — 목록에서는 중복 숨김 */
-  const hero = allGroups.upcoming[0] ?? null;
   /** 일정이 하나라도 있는지 — 첫 사용자에게만 시작 카드를 목록 위에 크게 보여 준다. */
   const hasAnyPlan = (plans ?? []).length > 0;
   /** v23.75 ① — 예시(시드) 일정만 둘러보는 중인 첫 방문 게스트인지. 큰 백업 카드는 내 일정이 생겼을 때만. */
   const hasOwnPlan = (plans ?? []).some((p) => !isStarterPlan(p));
+  /**
+   * v23.100 ① — 내 일정이 1건 이상이면 D-day 와 무관하게 **내 일정을 히어로**로 올린다.
+   * v23.99 에서는 allGroups.upcoming[0] 이라 시작일이 더 빠른 예시(성수동)가 내 일정보다 위에 남았다
+   * (3자 외부 평가 최상위 병목). 예시는 내 일정이 0건인 첫 방문에서만 히어로가 되고,
+   * 내 일정이 있으면 히어로를 포함한 모든 예시가 AI 코스 아래 접힘 묶음으로 내려간다.
+   */
+  const ownUpcomingAll = allGroups.upcoming.filter((p) => !isStarterPlan(p));
+  const exampleUpcomingAll = allGroups.upcoming.filter((p) => isStarterPlan(p));
+  const hero = ownUpcomingAll[0] ?? (hasOwnPlan ? null : (exampleUpcomingAll[0] ?? null));
   /** v23.99 ④ — 남은 예시 일정은 별도 묶음으로(내 일정이 있으면 기본 접힘 · 예시만 있으면 펼침). */
   const heroShownAtTop = Boolean(hero && (filter === 'all' || hero.kind === filter));
   const upcomingRest = groups.upcoming.filter((p) => !(heroShownAtTop && p.id === hero?.id));

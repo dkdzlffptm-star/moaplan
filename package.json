@@ -1,7 +1,7 @@
 {
   "name": "moaplan",
   "private": true,
-  "version": "0.8.99",
+  "version": "0.8.100",
   "type": "module",
   "description": "모아플랜 - 일상과 여행 일정을 한곳에 모아 관리하는 모바일 퍼스트 플래너",
   "scripts": {
@@ -277,7 +277,10 @@
     "verify:v2398:unit": "node_modules/.bin/esbuild scripts/v2398-unit-entry.ts --bundle --format=esm --platform=node --outfile=qa-results/v2398-unit.mjs --define:import.meta.env='{\"BASE_URL\": \"/\", \"PROD\": false, \"VITE_SUPABASE_URL\": \"\", \"VITE_SUPABASE_ANON_KEY\": \"\", \"VITE_GOOGLE_MAPS_API_KEY\": \"\", \"VITE_KAKAO_MAPS_API_KEY\": \"\", \"VITE_SOCIAL_LOGIN_ENABLED\": \"\"}' && node qa-results/v2398-unit.mjs",
     "verify:v2399": "node scripts/v2399-check.mjs",
     "v2399-live-shots": "node scripts/v2399-live-shots.mjs",
-    "verify:v2399:unit": "node_modules/.bin/esbuild scripts/v2399-unit-entry.ts --bundle --format=esm --platform=node --outfile=qa-results/v2399-unit.mjs --define:import.meta.env='{\"BASE_URL\": \"/\", \"PROD\": false, \"VITE_SUPABASE_URL\": \"\", \"VITE_SUPABASE_ANON_KEY\": \"\", \"VITE_GOOGLE_MAPS_API_KEY\": \"\", \"VITE_KAKAO_MAPS_API_KEY\": \"\", \"VITE_SOCIAL_LOGIN_ENABLED\": \"\"}' && node qa-results/v2399-unit.mjs"
+    "verify:v2399:unit": "node_modules/.bin/esbuild scripts/v2399-unit-entry.ts --bundle --format=esm --platform=node --outfile=qa-results/v2399-unit.mjs --define:import.meta.env='{\"BASE_URL\": \"/\", \"PROD\": false, \"VITE_SUPABASE_URL\": \"\", \"VITE_SUPABASE_ANON_KEY\": \"\", \"VITE_GOOGLE_MAPS_API_KEY\": \"\", \"VITE_KAKAO_MAPS_API_KEY\": \"\", \"VITE_SOCIAL_LOGIN_ENABLED\": \"\"}' && node qa-results/v2399-unit.mjs",
+    "verify:v23100": "node scripts/v23100-check.mjs",
+    "v23100-live-shots": "node scripts/v23100-live-shots.mjs",
+    "verify:v23100:unit": "node_modules/.bin/esbuild scripts/v23100-unit-entry.ts --bundle --format=esm --platform=node --outfile=qa-results/v23100-unit.mjs --define:import.meta.env='{\"BASE_URL\": \"/\", \"PROD\": false, \"VITE_SUPABASE_URL\": \"\", \"VITE_SUPABASE_ANON_KEY\": \"\", \"VITE_GOOGLE_MAPS_API_KEY\": \"\", \"VITE_KAKAO_MAPS_API_KEY\": \"\", \"VITE_SOCIAL_LOGIN_ENABLED\": \"\"}' && node qa-results/v23100-unit.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.6.3",

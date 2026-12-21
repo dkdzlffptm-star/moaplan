@@ -76,6 +76,11 @@ const enterGuest = async (p) => {
 const openPlan = async (p, nameRe) => {
   await p.goto(`${BASE}/#/`, { waitUntil: 'networkidle' }).catch(() => undefined);
   await p.waitForTimeout(1200);
+  /* v23.100 — 내 일정이 있으면 예시 일정은 접힘 묶음으로 내려가므로, 찾기 전에 먼저 펼친다. */
+  if (await p.locator('[data-testid="home-example-group"][data-open="0"]').count()) {
+    await p.getByTestId('home-example-toggle').click().catch(() => undefined);
+    await p.waitForTimeout(450);
+  }
   const card = p.getByRole('button', { name: nameRe }).first();
   if (await card.count()) {
     await card.click().catch(() => undefined);

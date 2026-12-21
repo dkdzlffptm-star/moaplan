@@ -343,7 +343,7 @@ try {
   }
   const backupJson = backupFile && existsSync(backupFile) ? JSON.parse(readFileSync(backupFile, 'utf8')) : null;
   const backupTitles = (backupJson?.data?.plans ?? []).map((b) => String(b?.plan?.title ?? '').trim());
-  const expectedTitles = backupTitles.slice(0, 3).join(' · ') + (backupTitles.length > 3 ? ` + ${backupTitles.length - 3}건` : '');
+  const expectedTitles = [...backupTitles.slice(0, 3), ...(backupTitles.length > 3 ? [`+ ${backupTitles.length - 3}건`] : [])].join(' ');
   const fileInput = p.locator('[data-testid="me-backup-card"] input[type="file"]');
   if (backupFile && (await fileInput.count())) {
     await fileInput.setInputFiles(backupFile).catch(() => undefined);

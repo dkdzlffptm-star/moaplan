@@ -1,0 +1,535 @@
+/**
+ * v23.100 화면 검증 (데모, 390×844 · 360×800)
+ *   ① 홈 예시 일정 정렬 — 첫 방문(예시만): 히어로(성수동 예시) → AI 코스 → 예시 묶음 2장 펼침(토글 '예시 일정 2개 접기')
+ *      · 내 일정을 만들면 **내 일정이 최고 히어로**(ex-own-hero · 예시 배지 0 · 성수동 아님)이고
+ *      예시(히어로 포함)는 모두 AI 코스 아래 접힘('예시 일정 3개 더 보기' · 예시 카드 0) · 펼치면 3장 복귀
+ *   ② 공유 시트 게스트 이전 안내 — 노란 상자 하나(share-guest-transfer) 안에 share-store-note 한 문장
+ *      '이 기기에만 자동 저장돼요 · 공유 전에 1/2 백업 저장 → 2/2 로그인 → 복원' · 중복 자동 저장 줄 0
+ *      · '백업·복원 안내'(32px) → GuestSaveSheet · 390/360
+ *   ③ 카톡 요약 미리보기 잘림 해소 — summary-preview max-height none · overflow non-scroll · scrollHeight ≤ clientHeight
+ *      · paddingBottom ≥ 12px · 복사 버튼이 미리보기 아래 6px 이상 · 390/360
+ *   ④ 03c 지도 메타 아코디언 펼침 높이 절감 — 접힘 대비 펼침 증가 ≤ 92px · 펼침 전체 ≤ 196px · 배지 4개 한 줄
+ *   ⑤ 외부 API(날씨) 실패 상태 UI — Open-Meteo 429 → checklist-weather-fallback + checklist-weather-retry(≥32px) → 다시 시도 회복
+ *   ⑥ 05c 견본 리포트 하단 안내 — 12px ink-soft(rgb(78,89,104)) · 문구 유지 · 390/360
+ *   ⑦ 08 복원 미리보기 — 복원될 일정 목록 한 줄 하나씩(li 수 = 최대 3 · 각 li top 이 다름 · '·' 나열 0 · '+ N건') · 390/360
+ *   ⑧ 버전 0.8.100 (v23.100) · ⑨ pageerror 0
+ *
+ *   npm run build:demo && npm run verify:v23100
+ */
+import { preview } from 'vite';
+import { chromium } from 'playwright';
+import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
+import path from 'node:path';
+
+const ROOT = process.cwd();
+const OUT = path.join(ROOT, 'qa-results', 'v23100');
+mkdirSync(OUT, { recursive: true });
+{
+  const sysroot = '/workspace/tmp/debs/sysroot/usr/lib/x86_64-linux-gnu';
+  const deps = ['/workspace/.tools/chromedeps/usr/lib/x86_64-linux-gnu', '/workspace/.tools/chromedeps/lib/x86_64-linux-gnu', '/workspace/.tools/libs/usr/lib/x86_64-linux-gnu', '/workspace/.tools/libs/lib/x86_64-linux-gnu'];
+  const extra = [sysroot, ...deps].filter((d) => existsSync(d));
+  const cur = String(process.env.LD_LIBRARY_PATH ?? '');
+  const add = extra.filter((d) => !cur.includes(d));
+  if (add.length) process.env.LD_LIBRARY_PATH = [...add, cur].filter(Boolean).join(':');
+}
+const PKG_VERSION = JSON.parse(readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version;
+const PKG_TAG = (readFileSync(path.join(ROOT, 'src/lib/version.ts'), 'utf8').match(/BUILD_TAG = '([^']+)'/) ?? [])[1];
+const BASE = 'http://127.0.0.1:4173';
+const inUse = await fetch(BASE).then(() => true).catch(() => false);
+const server = inUse ? null : await preview({ root: ROOT, preview: { host: '127.0.0.1', port: 4173, strictPort: true }, logLevel: 'warn' });
+const browser = await chromium.launch({ args: ['--no-sandbox', '--disable-dev-shm-usage'] });
+const results = [];
+const record = (name, ok, detail) => {
+  results.push({ name, ok, detail });
+  console.log(`${ok ? 'PASS' : 'FAIL'} · ${name} — ${detail}`);
+};
+const shots = [];
+const shot = async (p, name) => {
+  const file = path.join(OUT, `${name}.png`);
+  await p.evaluate(() => document.fonts.ready).catch(() => undefined);
+  await p.waitForTimeout(200);
+  await p.screenshot({ path: file });
+  shots.push(file);
+};
+const errors = [];
+const initScript = () => {
+  try {
+    for (const [k, v] of Object.entries({
+      'moaplan.profile.skip': '1',
+      'moaplan.guide.v1': 'done',
+      'moaplan:tour:optout': '1',
+      'moaplan.storeNotice.v1': 'done',
+      'moaplan.lang.v1': 'ko',
+      'moaplan.guestSaveNudge.v1': 'done',
+    })) localStorage.setItem(k, v);
+  } catch {
+    /* ignore */
+  }
+};
+const enterGuest = async (p) => {
+  await p.goto(`${BASE}/`, { waitUntil: 'networkidle' });
+  await p.waitForTimeout(900);
+  const enter = p.getByRole('button', { name: /둘러보기|게스트로 시작|체험/ }).first();
+  if (await enter.count()) {
+    await enter.click().catch(() => undefined);
+    await p.waitForTimeout(1500);
+  }
+  if (await p.getByTestId('profile-save').count()) {
+    await p.getByTestId('profile-save').click().catch(() => undefined);
+    await p.waitForTimeout(2200);
+  }
+};
+const createEmptyPlan = async (p) => {
+  await p.goto(`${BASE}/#/`, { waitUntil: 'networkidle' }).catch(() => undefined);
+  await p.waitForTimeout(1300);
+  const startNew = (await p.getByTestId('home-start-new').count()) ? p.getByTestId('home-start-new') : p.getByTestId('home-new-plan');
+  if (await startNew.count()) {
+    await startNew.first().click().catch(() => undefined);
+    await p.waitForTimeout(1400);
+    if (await p.getByTestId('newplan-quickcity-osaka').count()) {
+      await p.getByTestId('newplan-quickcity-osaka').click().catch(() => undefined);
+      await p.waitForTimeout(1200);
+    } else if (await p.getByTestId('newplan-manual').count()) {
+      await p.getByTestId('newplan-manual').click().catch(() => undefined);
+      await p.waitForTimeout(900);
+    }
+    if (await p.getByTestId('newplan-submit').count()) await p.getByTestId('newplan-submit').click().catch(() => undefined);
+    await p.waitForTimeout(3400);
+    for (const label of ['건너뛰기', '나중에', '닫기']) {
+      const b = p.getByRole('button', { name: label, exact: true }).first();
+      if (await b.count()) await b.click().catch(() => undefined);
+      await p.waitForTimeout(200);
+    }
+  }
+};
+const readHome = (p) => p.evaluate(() => {
+  const box = (el) => {
+    if (!el) return null;
+    const r = el.getBoundingClientRect();
+    return { top: Math.round(r.top), bottom: Math.round(r.bottom), h: Math.round(r.height), w: Math.round(r.width), right: Math.round(r.right) };
+  };
+  const cards = [...document.querySelectorAll('[data-testid="plan-card"]')];
+  const heroEl = document.querySelector('[data-testid="home-hero"]');
+  const g = document.querySelector('[data-testid="home-example-group"]');
+  const b = document.querySelector('[data-testid="home-example-toggle"]');
+  return {
+    hero: box(heroEl),
+    heroText: (heroEl?.innerText ?? '').replace(/\s+/g, ' ').trim(),
+    heroExample: Boolean(heroEl?.querySelector('[data-testid="plan-example-badge"]')),
+    ai: box(document.querySelector('[data-testid="home-quick-ai"]')),
+    firstCard: box(cards[0]),
+    cardCount: cards.length,
+    exampleCards: cards.filter((c) => c.querySelector('[data-testid="plan-example-badge"]')).length,
+    ownCards: cards.filter((c) => !c.querySelector('[data-testid="plan-example-badge"]')).length,
+    group: g ? { open: g.getAttribute('data-open'), top: Math.round(g.getBoundingClientRect().top), h: Math.round(g.getBoundingClientRect().height) } : null,
+    toggle: b ? { text: (b.innerText ?? '').replace(/\s+/g, ' ').trim(), expanded: b.getAttribute('aria-expanded'), h: Math.round(b.getBoundingClientRect().height) } : null,
+    list: Boolean(document.querySelector('[data-testid="home-example-list"]')),
+    scrollW: document.documentElement.scrollWidth,
+  };
+});
+
+try {
+  /* ① 홈 예시 일정 정렬 */
+  {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'ko-KR', timezoneId: 'Asia/Seoul' });
+    await ctx.addInitScript(initScript);
+    const p = await ctx.newPage();
+    p.on('pageerror', (e) => errors.push(String(e?.message ?? e).slice(0, 180)));
+    await enterGuest(p);
+    await p.waitForTimeout(1600);
+    const home = await readHome(p);
+    record(
+      "①-1 390px — 홈(예시만 있는 첫 방문): 예시 히어로 → AI 코스 → 예시 묶음(펼침 2장 + 토글 '예시 일정 2개 접기' · aria-expanded=true) · AI 코스가 예시 카드보다 위 · 넘침 0",
+      Boolean(home.hero && home.ai && home.group && home.toggle) && home.heroExample === true && home.cardCount === 2 && home.group?.open === '1' && /^예시 일정 2개 접기$/.test(home.toggle?.text ?? '') && home.toggle?.expanded === 'true' && home.ai.top > home.hero.top && home.ai.top < (home.firstCard?.top ?? 0) && home.group.top > home.ai.top && (home.toggle?.h ?? 0) >= 36 && home.scrollW <= 390,
+      `hero "${home.heroText.slice(0, 30)}" example=${home.heroExample} ${home.hero?.top}~${home.hero?.bottom} · ai ${home.ai?.top} · 예시 첫 카드 ${home.firstCard?.top} · group open=${home.group?.open} top=${home.group?.top} · toggle "${home.toggle?.text}" h=${home.toggle?.h} · cards=${home.cardCount} · scrollW=${home.scrollW}`,
+    );
+    await shot(p, '01-home-examples-open-390');
+    await p.getByTestId('home-example-toggle').click().catch(() => undefined);
+    await p.waitForTimeout(450);
+    const folded = await readHome(p);
+    record(
+      "①-2 예시 일정 접기 — plan-card 0 · 목록 숨김 · 토글 '예시 일정 2개 더 보기'(aria-expanded=false) · 히어로 유지",
+      folded.group?.open === '0' && folded.cardCount === 0 && folded.list === false && /^예시 일정 2개 더 보기$/.test(folded.toggle?.text ?? '') && folded.toggle?.expanded === 'false' && Boolean(folded.hero),
+      `open=${folded.group?.open} cards=${folded.cardCount} list=${folded.list} toggle="${folded.toggle?.text}" expanded=${folded.toggle?.expanded} hero=${Boolean(folded.hero)}`,
+    );
+    await shot(p, '02-home-examples-folded-390');
+    await p.getByTestId('home-example-toggle').click().catch(() => undefined);
+    await p.waitForTimeout(450);
+    const reopened = await readHome(p);
+    record("①-3 다시 펼치기 — 예시 카드 2장 복귀 · 토글 '예시 일정 2개 접기'", reopened.group?.open === '1' && reopened.cardCount === 2 && /^예시 일정 2개 접기$/.test(reopened.toggle?.text ?? ''), `open=${reopened.group?.open} cards=${reopened.cardCount} toggle="${reopened.toggle?.text}"`);
+
+    /* 내 일정이 생기면 내 일정이 히어로 · 예시(히어로 포함)는 모두 AI 코스 아래 접힘 */
+    await createEmptyPlan(p);
+    await p.goto(`${BASE}/#/`, { waitUntil: 'networkidle' }).catch(() => undefined);
+    await p.waitForTimeout(1600);
+    const afterOwn = await readHome(p);
+    record(
+      "①-4 내 일정을 만든 뒤 홈 — 내 일정이 최상단 히어로(ex-own-hero: 예시 배지 0 · 성수동 아님 · 오사카) · 예시는 기본 접힘(data-open=0 · '예시 일정 3개 더 보기' · 예시 카드 0 · AI 코스 아래) · 넘침 0",
+      Boolean(afterOwn.hero && afterOwn.ai && afterOwn.group && afterOwn.toggle) && afterOwn.heroExample === false && !/성수동/.test(afterOwn.heroText) && /오사카/.test(afterOwn.heroText) && afterOwn.hero.top < afterOwn.ai.top && afterOwn.group?.open === '0' && afterOwn.list === false && /^예시 일정 3개 더 보기$/.test(afterOwn.toggle?.text ?? '') && afterOwn.toggle?.expanded === 'false' && afterOwn.exampleCards === 0 && afterOwn.group.top > afterOwn.ai.top && afterOwn.scrollW <= 390,
+      `hero "${afterOwn.heroText.slice(0, 36)}" example=${afterOwn.heroExample} ${afterOwn.hero?.top}~${afterOwn.hero?.bottom} · ai ${afterOwn.ai?.top} · group open=${afterOwn.group?.open} top=${afterOwn.group?.top} · toggle "${afterOwn.toggle?.text}" · exampleCards=${afterOwn.exampleCards} · ownCards=${afterOwn.ownCards} · scrollW=${afterOwn.scrollW}`,
+    );
+    await shot(p, '03-home-own-plan-examples-folded-390');
+    await p.getByTestId('home-example-toggle').click().catch(() => undefined);
+    await p.waitForTimeout(450);
+    const afterExpand = await readHome(p);
+    record('①-5 예시 묶음 펼치기 — 예시 3장(성수동 포함)이 내 일정·AI 코스 아래에 복귀 · 히어로는 여전히 내 일정', afterExpand.group?.open === '1' && afterExpand.exampleCards === 3 && afterExpand.heroExample === false, `open=${afterExpand.group?.open} exampleCards=${afterExpand.exampleCards} heroExample=${afterExpand.heroExample}`);
+    await p.setViewportSize({ width: 360, height: 800 });
+    await p.waitForTimeout(350);
+    const home360 = await p.evaluate(() => document.documentElement.scrollWidth);
+    record('①-6 360px — 홈 가로 넘침 0', home360 <= 360, `scrollW=${home360}`);
+    await ctx.close();
+  }
+
+  /* ② 공유 시트 게스트 안내 통합 + ③ 카톡 요약 미리보기 잘림 해소 */
+  {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'ko-KR', timezoneId: 'Asia/Seoul' });
+    await ctx.addInitScript(initScript);
+    const p = await ctx.newPage();
+    p.on('pageerror', (e) => errors.push(String(e?.message ?? e).slice(0, 180)));
+    await enterGuest(p);
+    await p.waitForTimeout(1500);
+    await p.getByTestId('home-hero').first().click().catch(() => undefined);
+    await p.waitForTimeout(2400);
+    await p.getByTestId('plan-share').click().catch(() => undefined);
+    await p.waitForTimeout(1000);
+    const readShare = () => p.evaluate(() => {
+      const one = (id) => {
+        const el = document.querySelector(`[data-testid="${id}"]`);
+        if (!el) return null;
+        const r = el.getBoundingClientRect();
+        const cs = getComputedStyle(el);
+        return { text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), h: Math.round(r.height), top: Math.round(r.top), bottom: Math.round(r.bottom), fs: parseFloat(cs.fontSize), color: cs.color, bg: cs.backgroundColor };
+      };
+      const transfer = document.querySelector('[data-testid="share-guest-transfer"]');
+      const note = document.querySelector('[data-testid="share-store-note"]');
+      const pre = document.querySelector('[data-testid="summary-preview"]');
+      const toggle = document.querySelector('[data-testid="summary-toggle"]');
+      const copy = document.querySelector('[data-testid="summary-copy"]');
+      const pr = pre?.getBoundingClientRect();
+      const tr = toggle?.getBoundingClientRect();
+      const cr = copy?.getBoundingClientRect();
+      const pcs = pre ? getComputedStyle(pre) : null;
+      const dlg = document.querySelector('[role="dialog"]');
+      return {
+        transfer: one('share-guest-transfer'),
+        reopen: one('share-store-reopen'),
+        note: one('share-store-note'),
+        noteCount: document.querySelectorAll('[data-testid="share-store-note"]').length,
+        noteInside: Boolean(transfer && note && transfer.contains(note)),
+        oldLine: /일정은 자동 저장돼요 · 기기를 바꾸려면/.test((dlg?.innerText ?? '').replace(/\s+/g, ' ')),
+        summary: pre ? { h: Math.round(pr.height), top: Math.round(pr.top), bottom: Math.round(pr.bottom), clientH: pre.clientHeight, scrollH: pre.scrollHeight, overflow: pcs.overflowY, maxH: pcs.maxHeight, pb: parseFloat(pcs.paddingBottom), fs: parseFloat(pcs.fontSize), expanded: pre.getAttribute('data-expanded'), text: (pre.innerText ?? ''), textLen: (pre.innerText ?? '').length } : null,
+        toggle: toggle ? { text: (toggle.innerText ?? '').replace(/\s+/g, ' ').trim(), expanded: toggle.getAttribute('aria-expanded'), h: Math.round(tr.height), top: Math.round(tr.top), bottom: Math.round(tr.bottom) } : null,
+        copy: copy ? { top: Math.round(cr.top), bottom: Math.round(cr.bottom), h: Math.round(cr.height) } : null,
+        scrollW: document.documentElement.scrollWidth,
+      };
+    });
+    const share = await readShare();
+    record(
+      "②-1 390px — 공유 시트 게스트 안내 통합: 노란 상자 하나(share-guest-transfer) 안에 share-store-note 한 문장 '이 기기에만 자동 저장돼요 · 공유 전에 1/2 백업 저장 → 2/2 로그인 → 복원' + 32px '백업·복원 안내' · 중복 자동 저장 줄 0",
+      Boolean(share.transfer && share.reopen && share.note) && share.noteInside === true && share.noteCount === 1 && /^이 기기에만 자동 저장돼요 · 공유 전에 1\/2 백업 저장 → 2\/2 로그인 → 복원$/.test(share.note?.text ?? '') && share.reopen?.text === '백업·복원 안내' && (share.reopen?.h ?? 0) >= 32 && share.oldLine === false && share.note?.fs === 12 && share.note?.color === 'rgb(122, 90, 18)' && share.scrollW <= 390,
+      share.transfer ? `transfer "${share.transfer.text}" · note "${share.note?.text}" inside=${share.noteInside} count=${share.noteCount} fs=${share.note?.fs} ${share.note?.color} · reopen ${share.reopen?.h}px · oldLine=${share.oldLine} · scrollW=${share.scrollW}` : '공유 게스트 안내 없음',
+    );
+    await shot(p, '09-share-guest-transfer-390');
+    await p.evaluate(() => document.querySelector('[data-testid="summary-panel"]')?.scrollIntoView({ block: 'start' })).catch(() => undefined);
+    await p.waitForTimeout(500);
+    const share2 = await readShare();
+    record(
+      "③-1 390px — 카톡 요약 미리보기 잘림 해소(접힘): 앞 110자까지만 보이고 '…'으로 끝남 · 숨은 줄 0(overflow hidden 클립 아님) · '요약 전체 보기' 토글(32px · aria-expanded=false) · paddingBottom ≥ 12px · 복사 버튼이 토글 아래 ≥ 1px · 화면 안 · 넘침 0",
+      Boolean(share2.summary && share2.toggle && share2.copy) && share2.summary?.expanded === '0' && /…$/.test((share2.summary?.text ?? '').trim()) && (share2.summary?.textLen ?? 999) <= 115 && share2.summary?.overflow !== 'hidden' && (share2.summary?.scrollH ?? 9999) <= (share2.summary?.clientH ?? 0) + 1 && (share2.summary?.pb ?? 0) >= 12 && (share2.summary?.h ?? 999) <= 200 && share2.toggle?.text === '요약 전체 보기' && share2.toggle?.expanded === 'false' && (share2.toggle?.h ?? 0) >= 32 && (share2.copy?.top ?? 0) >= (share2.toggle?.bottom ?? share2.summary?.bottom ?? 0) + 1 && (share2.copy?.bottom ?? 9999) <= 844 && share2.scrollW <= 390,
+      share2.summary ? `pre h=${share2.summary.h} textLen=${share2.summary.textLen} endsWithEllipsis=${/…$/.test((share2.summary?.text ?? '').trim())} overflow=${share2.summary.overflow} scrollH/clientH=${share2.summary.scrollH}/${share2.summary.clientH} pb=${share2.summary.pb} expanded=${share2.summary.expanded} · toggle "${share2.toggle?.text}" h=${share2.toggle?.h} expanded=${share2.toggle?.expanded} · pre ${share2.summary.top}~${share2.summary.bottom} · toggle ${share2.toggle?.top}~${share2.toggle?.bottom} · copy ${share2.copy?.top}~${share2.copy?.bottom} · scrollW=${share2.scrollW}` : '미리보기 없음',
+    );
+    await shot(p, '10-share-summary-390');
+    await p.getByTestId('summary-toggle').click().catch(() => undefined);
+    await p.waitForTimeout(450);
+    const expanded = await readShare();
+    record(
+      "③-1b '요약 전체 보기' 펼침 — data-expanded=1 · 전체 요약 표시(textLen > 110 · '…' 끝 아님) · scrollHeight ≤ clientHeight(숨은 줄 0) · paddingBottom ≥ 12px · 토글 '요약 접기' · 복사 버튼이 미리보기 아래 ≥ 5px",
+      Boolean(expanded.summary && expanded.toggle && expanded.copy) && expanded.summary?.expanded === '1' && (expanded.summary?.textLen ?? 0) > 110 && !/…$/.test((expanded.summary?.text ?? '').trim()) && (expanded.summary?.h ?? 0) > 300 && (expanded.summary?.scrollH ?? 9999) <= (expanded.summary?.clientH ?? 0) + 1 && (expanded.summary?.pb ?? 0) >= 12 && expanded.toggle?.text === '요약 접기' && expanded.toggle?.expanded === 'true' && (expanded.copy?.top ?? 0) >= (expanded.summary?.bottom ?? 0) + 5,
+      expanded.summary ? `pre h=${expanded.summary.h} textLen=${expanded.summary.textLen} scrollH/clientH=${expanded.summary.scrollH}/${expanded.summary.clientH} pb=${expanded.summary.pb} expanded=${expanded.summary.expanded} · toggle "${expanded.toggle?.text}" · pre ${expanded.summary.top}~${expanded.summary.bottom} · copy ${expanded.copy?.top}` : '펼침 없음',
+    );
+    await p.getByTestId('summary-toggle').click().catch(() => undefined);
+    await p.waitForTimeout(350);
+    await p.setViewportSize({ width: 360, height: 800 });
+    await p.waitForTimeout(350);
+    const share360 = await readShare();
+    const share360ok = share360.transfer && share360.noteInside && share360.noteCount === 1 && share360.oldLine === false && share360.summary?.expanded === '0' && /…$/.test((share360.summary?.text ?? '').trim()) && (share360.summary?.textLen ?? 999) <= 115 && share360.toggle?.text === '요약 전체 보기' && (share360.copy?.top ?? 0) >= (share360.toggle?.bottom ?? 0) + 1 && share360.scrollW <= 360;
+    record('②-2·③-2 360px — 통합 안내·미리보기 7줄 말줄임·토글·복사 버튼 유지 · 가로 넘침 0', Boolean(share360ok), share360.summary ? `transferOk=${Boolean(share360.transfer)} noteInside=${share360.noteInside} count=${share360.noteCount} oldLine=${share360.oldLine} pre textLen=${share360.summary.textLen} h=${share360.summary.h} toggleTop=${share360.toggle?.top} copyTop=${share360.copy?.top} scrollW=${share360.scrollW}` : '없음');
+    await p.setViewportSize({ width: 390, height: 844 });
+    await p.waitForTimeout(300);
+    await p.evaluate(() => document.querySelector('[data-testid="share-guest-transfer"]')?.scrollIntoView({ block: 'center' })).catch(() => undefined);
+    await p.waitForTimeout(300);
+    await p.getByTestId('share-store-reopen').click().catch(() => undefined);
+    await p.waitForTimeout(700);
+    const sheet = await p.evaluate(() => {
+      const s = document.querySelector('[data-testid="guest-save-sheet"]');
+      return s ? { has: true, nudge: s.getAttribute('data-nudge') ?? '', heading: (s.querySelector('h2')?.innerText ?? '').replace(/\s+/g, ' ').trim() } : { has: false };
+    });
+    record("②-3 공유 시트 '백업·복원 안내' 탭 → 저장·백업 안내 시트(GuestSaveSheet) 열림", sheet.has === true, sheet.has ? `data-nudge="${sheet.nudge}" heading="${sheet.heading}"` : '열리지 않음');
+    await ctx.close();
+  }
+
+  /* ④ 03c 지도 메타 아코디언 펼침 높이 절감 */
+  {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'ko-KR', timezoneId: 'Asia/Seoul' });
+    await ctx.addInitScript(initScript);
+    const p = await ctx.newPage();
+    p.on('pageerror', (e) => errors.push(String(e?.message ?? e).slice(0, 180)));
+    await enterGuest(p);
+    await p.waitForTimeout(1500);
+    await p.getByTestId('home-hero').first().click().catch(() => undefined);
+    await p.waitForTimeout(2400);
+    const mapTab = p.getByTestId('plan-subtab-map');
+    if (await mapTab.count()) { await mapTab.click().catch(() => undefined); await p.waitForTimeout(1200); }
+    for (let i = 0; i < 10; i += 1) {
+      if (await p.getByTestId('map-note').count()) break;
+      await p.evaluate(() => window.scrollBy(0, 320));
+      await p.waitForTimeout(300);
+    }
+    await p.evaluate(() => document.querySelector('[data-testid="map-note"]')?.scrollIntoView({ block: 'center' })).catch(() => undefined);
+    await p.waitForTimeout(900);
+    const readNoteH = () => p.evaluate(() => {
+      const el = document.querySelector('[data-testid="map-note"]');
+      const body = document.querySelector('[data-testid="map-meta-body"]');
+      return {
+        noteH: el ? Math.round(el.getBoundingClientRect().height) : null,
+        body: Boolean(body),
+        bodyH: body ? Math.round(body.getBoundingClientRect().height) : null,
+        badges: [...document.querySelectorAll('[data-testid="map-badges"] button')].map((b) => Math.round(b.getBoundingClientRect().top)),
+        scrollW: document.documentElement.scrollWidth,
+      };
+    });
+    const closed = await readNoteH();
+    await p.getByTestId('map-meta-toggle').click().catch(() => undefined);
+    await p.waitForTimeout(500);
+    const open = await readNoteH();
+    const delta = (open.noteH ?? 0) - (closed.noteH ?? 0);
+    record(
+      '④ 390px — 03c 지도 메타 아코디언 펼침 높이 절감: 펼침 증가 ≤ 92px · 펼침 전체 ≤ 196px · 배지 4개 한 줄 · 넘침 0',
+      Boolean(closed.body === false && open.body === true && open.noteH && closed.noteH) && delta > 30 && delta <= 92 && (open.noteH ?? 999) <= 196 && open.badges?.length === 4 && open.badges.every((t) => Math.abs(t - open.badges[0]) <= 8) && open.scrollW <= 390,
+      `note ${closed.noteH} → ${open.noteH}px (증가 ${delta}px) · body ${open.bodyH}px · badges=${open.badges?.length} · scrollW=${open.scrollW}`,
+    );
+    await shot(p, '06-map-meta-compact-390');
+    await ctx.close();
+  }
+
+  /* ⑤ 날씨 API 실패 폴백 + 다시 시도 */
+  {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'ko-KR', timezoneId: 'Asia/Seoul' });
+    await ctx.addInitScript(initScript);
+    const p = await ctx.newPage();
+    p.on('pageerror', (e) => errors.push(String(e?.message ?? e).slice(0, 180)));
+    let weatherMode = 'fail';
+    const days = Array.from({ length: 16 }, (_, i) => {
+      const d = new Date();
+      d.setDate(d.getDate() + i);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    });
+    const mockWeather = {
+      current: { temperature_2m: 18.4, weather_code: 2 },
+      daily: {
+        time: days,
+        weather_code: days.map(() => 2),
+        temperature_2m_max: days.map(() => 21),
+        temperature_2m_min: days.map(() => 12),
+        precipitation_probability_max: days.map(() => 10),
+      },
+    };
+    await p.route('**/api.open-meteo.com/**', async (route) => {
+      if (weatherMode === 'fail') {
+        await route.fulfill({ status: 429, contentType: 'application/json', body: JSON.stringify({ error: true, reason: 'Daily API request limit exceeded' }) });
+      } else {
+        await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(mockWeather) });
+      }
+    });
+    await enterGuest(p);
+    await p.waitForTimeout(1500);
+    await p.getByTestId('home-hero').first().click().catch(() => undefined);
+    await p.waitForTimeout(2400);
+    await p.getByRole('button', { name: /^준비물$/ }).first().click().catch(() => undefined);
+    await p.waitForTimeout(1500);
+    const fb = await p.evaluate(() => {
+      const el = document.querySelector('[data-testid="checklist-weather-fallback"]');
+      const btn = document.querySelector('[data-testid="checklist-weather-retry"]');
+      if (!el) return null;
+      const r = el.getBoundingClientRect();
+      const br = btn?.getBoundingClientRect();
+      return {
+        text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(),
+        h: Math.round(r.height),
+        retry: btn ? { text: (btn.innerText ?? '').replace(/\s+/g, ' ').trim(), h: Math.round(br.height), w: Math.round(br.width) } : null,
+        card: Boolean(document.querySelector('[data-testid="checklist-weather"]')),
+        scrollW: document.documentElement.scrollWidth,
+      };
+    });
+    record(
+      "⑤-1 390px — Open-Meteo 429 실패: 폴백 줄 '날씨를 잠시 불러올 수 없어요' + '다시 시도' 버튼(≥32px) · 추정 날씨 카드 0 · 넘침 0",
+      Boolean(fb) && /^🌤\s*날씨를 잠시 불러올 수 없어요\s*다시 시도$/.test(fb?.text ?? '') && fb?.retry?.text === '다시 시도' && (fb?.retry?.h ?? 0) >= 32 && fb?.card === false && fb?.scrollW <= 390,
+      fb ? `"${fb.text}" h=${fb.h} · retry "${fb.retry?.text}" ${fb.retry?.w}×${fb.retry?.h} · card=${fb.card} · scrollW=${fb.scrollW}` : '폴백 줄 없음',
+    );
+    await shot(p, '07-weather-fallback-390');
+    weatherMode = 'ok';
+    await p.getByTestId('checklist-weather-retry').click().catch(() => undefined);
+    let liveCard = null;
+    for (let i = 0; i < 12; i += 1) {
+      await p.waitForTimeout(400);
+      liveCard = await p.evaluate(() => {
+        const c = document.querySelector('[data-testid="checklist-weather"]');
+        const basis = document.querySelector('[data-testid="checklist-weather-basis"]');
+        return {
+          card: Boolean(c),
+          title: (c?.querySelector('p')?.innerText ?? '').replace(/\s+/g, ' ').trim(),
+          basis: (basis?.innerText ?? '').replace(/\s+/g, ' ').trim(),
+          fallback: Boolean(document.querySelector('[data-testid="checklist-weather-fallback"]')),
+          scrollW: document.documentElement.scrollWidth,
+        };
+      });
+      if (liveCard.card) break;
+    }
+    record(
+      "⑤-2 '다시 시도' → 정상 응답이면 기존 날씨 맞춤 준비물 카드 복귀 · 폴백 줄 사라짐",
+      Boolean(liveCard?.card) && /날씨 맞춤 준비물/.test(liveCard?.title ?? '') && /예보 기준|현재 날씨 기준/.test(liveCard?.basis ?? '') && liveCard?.fallback === false && (liveCard?.scrollW ?? 999) <= 390,
+      liveCard ? `card=${liveCard.card} title="${liveCard.title}" basis="${liveCard.basis}" fallback=${liveCard.fallback}` : '카드 복귀 안 함',
+    );
+    await shot(p, '08-weather-recovered-390');
+    await ctx.close();
+  }
+
+  /* ⑥ 05c 견본 리포트 하단 안내 12px */
+  {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'ko-KR', timezoneId: 'Asia/Seoul' });
+    await ctx.addInitScript(initScript);
+    const p = await ctx.newPage();
+    p.on('pageerror', (e) => errors.push(String(e?.message ?? e).slice(0, 180)));
+    await enterGuest(p);
+    await p.waitForTimeout(1200);
+    await p.getByText(/팀 패스/).first().click().catch(() => undefined);
+    await p.waitForTimeout(1300);
+    await p.evaluate(() => { try { document.querySelector('[data-testid="pro-sample-report"]')?.scrollIntoView({ block: 'center' }); } catch { /* ignore */ } });
+    await p.waitForTimeout(350);
+    await p.getByTestId('pro-sample-report').click().catch(() => undefined);
+    await p.waitForTimeout(700);
+    const readFooter = () => p.evaluate(() => {
+      const el = document.querySelector('[data-testid="sample-preview-footer"]');
+      if (!el) return null;
+      const r = el.getBoundingClientRect();
+      const cs = getComputedStyle(el);
+      return { text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), fs: parseFloat(cs.fontSize), color: cs.color, h: Math.round(r.height), right: Math.round(r.right), scrollW: document.documentElement.scrollWidth };
+    });
+    const footer = await readFooter();
+    record(
+      '⑥-1 390px — 05c 견본 리포트 하단 안내 12px ink-soft(rgb(78,89,104)) · 문구 유지 · 넘침 0',
+      Boolean(footer) && footer?.fs === 12 && /rgb\(78, 89, 104\)/.test(footer?.color ?? '') && footer?.text === '지금은 전부 무료예요 · 팀 패스(지금 무료 · 베타)에서 내 일정으로 이 모양을 만들 수 있어요.' && (footer?.right ?? 999) <= 390 && footer?.scrollW <= 390,
+      footer ? `"${footer.text}" fs=${footer.fs} ${footer.color} h=${footer.h} right=${footer.right} · scrollW=${footer.scrollW}` : '견본 하단 안내 없음',
+    );
+    await shot(p, '05-sample-report-footer-390');
+    await p.setViewportSize({ width: 360, height: 800 });
+    await p.waitForTimeout(350);
+    const footer360 = await readFooter();
+    record('⑥-2 360px — 견본 하단 안내 12px 유지 · 가로 넘침 0', Boolean(footer360) && footer360?.fs === 12 && (footer360?.right ?? 999) <= 360 && (footer360?.scrollW ?? 999) <= 360, footer360 ? `fs=${footer360.fs} right=${footer360.right} scrollW=${footer360.scrollW}` : '없음');
+    await ctx.close();
+  }
+
+  /* ⑦ 08 복원 미리보기 — 목록 한 줄 하나씩 */
+  {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'ko-KR', timezoneId: 'Asia/Seoul', acceptDownloads: true });
+    await ctx.addInitScript(initScript);
+    const p = await ctx.newPage();
+    p.on('pageerror', (e) => errors.push(String(e?.message ?? e).slice(0, 180)));
+    await enterGuest(p);
+    await p.waitForTimeout(1500);
+    await createEmptyPlan(p);
+    await p.waitForTimeout(500);
+    await p.goto(`${BASE}/#/me`, { waitUntil: 'networkidle' }).catch(() => undefined);
+    await p.waitForTimeout(1500);
+    const [dl] = await Promise.all([
+      p.waitForEvent('download', { timeout: 15000 }).catch(() => null),
+      p.getByTestId('me-backup-export').click().catch(() => undefined),
+    ]);
+    let backupFile = null;
+    if (dl) {
+      backupFile = path.join(OUT, 'demo-backup.json');
+      await dl.saveAs(backupFile).catch(() => undefined);
+    }
+    const backupJson = backupFile && existsSync(backupFile) ? JSON.parse(readFileSync(backupFile, 'utf8')) : null;
+    const backupTitles = (backupJson?.data?.plans ?? []).map((b) => String(b?.plan?.title ?? '').trim());
+    const shownTitles = backupTitles.slice(0, 3).map((t) => t || '이름 없는 일정');
+    const fileInput = p.locator('[data-testid="me-backup-card"] input[type="file"]');
+    if (backupFile && (await fileInput.count())) {
+      await fileInput.setInputFiles(backupFile).catch(() => undefined);
+      await p.waitForTimeout(1000);
+    }
+    const readPreview = () => p.evaluate(() => {
+      const el = document.querySelector('[data-testid="restore-preview"]');
+      if (!el) return null;
+      const list = document.querySelector('[data-testid="restore-preview-titles-list"]');
+      const items = list ? [...list.querySelectorAll(':scope > li')].map((li) => {
+        const r = li.getBoundingClientRect();
+        const cs = getComputedStyle(li);
+        return { text: (li.innerText ?? '').replace(/\s+/g, ' ').trim(), top: Math.round(r.top), bottom: Math.round(r.bottom), fs: parseFloat(getComputedStyle(li).fontSize), color: cs.color, hasMore: li.getAttribute('data-testid') === 'restore-preview-titles-more' };
+      }) : [];
+      const r = el.getBoundingClientRect();
+      const lr = list?.getBoundingClientRect();
+      return {
+        text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(),
+        label: (document.querySelector('[data-testid="restore-preview-titles-label"]')?.innerText ?? '').replace(/\s+/g, ' ').trim(),
+        tag: list?.tagName ?? null,
+        items,
+        listText: (list?.innerText ?? '').replace(/\s+/g, ' ').trim(),
+        listFs: list ? parseFloat(getComputedStyle(list).fontSize) : null,
+        listColor: list ? getComputedStyle(list).color : null,
+        listScroll: list ? { sw: list.scrollWidth, cw: list.clientWidth } : null,
+        titlesBox: (() => { const x = document.querySelector('[data-testid="restore-preview-titles"]'); return x ? { sw: x.scrollWidth, cw: x.clientWidth } : null; })(),
+        h: Math.round(r.height),
+        scrollW: document.documentElement.scrollWidth,
+      };
+    });
+    for (const [w, h] of [[390, 844], [360, 800]]) {
+      await p.setViewportSize({ width: w, height: h });
+      await p.waitForTimeout(350);
+      const pv = await readPreview();
+      const titleItems = (pv?.items ?? []).filter((i) => !i.hasMore);
+      const moreItem = (pv?.items ?? []).find((i) => i.hasMore);
+      const onePerLine = titleItems.length >= 1 && titleItems.every((it, idx) => idx === 0 || it.top >= titleItems[idx - 1].bottom + 1);
+      const expectedMore = backupTitles.length > 3 ? `+ ${backupTitles.length - 3}건` : null;
+      const okPv = Boolean(pv) && backupTitles.length > 0 && pv?.tag === 'UL' && pv?.label === '복원될 일정' && titleItems.length === Math.min(3, backupTitles.length) && titleItems.every((it, idx) => it.text === shownTitles[idx]) && onePerLine && !/ · /.test(pv?.listText ?? '') && (expectedMore === null ? !moreItem : Boolean(moreItem && moreItem.text === expectedMore)) && pv?.listFs === 12.5 && /rgb\(25, 31, 40\)/.test(pv?.listColor ?? '') && (pv?.listScroll?.sw ?? 999) <= (pv?.listScroll?.cw ?? 0) + 1 && (pv?.titlesBox?.sw ?? 999) <= (pv?.titlesBox?.cw ?? 0) + 1 && (pv?.scrollW ?? 999) <= w;
+      record(
+        w === 390
+          ? "⑦ 390px — 08 복원 미리보기: '복원될 일정' 목록 ul > li 한 줄에 하나씩(불릿 · top 이 각기 다름) · 가운뎃점 나열 0 · '+ N건' 줄 · 12.5px text-ink · 잘림 0"
+          : '⑦-b 360px — 복원 일정 목록 한 줄씩 유지 · 가로 넘침 0',
+        okPv,
+        pv ? `tag=${pv.tag} label "${pv.label}" items=[${pv.items.map((i) => `${i.text}@${i.top}${i.hasMore ? '(more)' : ''}`).join(', ')}] onePerLine=${onePerLine} listFs=${pv.listFs} ${pv.listColor} scroll=${pv.listScroll?.sw}/${pv.listScroll?.cw} h=${pv.h} scrollW=${pv.scrollW}` : '미리보기 없음',
+      );
+      if (w === 390) await shot(p, '04-restore-preview-390');
+    }
+    await ctx.close();
+  }
+
+  /* ⑧ 버전 */
+  {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'ko-KR', timezoneId: 'Asia/Seoul' });
+    await ctx.addInitScript(initScript);
+    const p = await ctx.newPage();
+    await enterGuest(p);
+    await p.goto(`${BASE}/#/me`, { waitUntil: 'networkidle' }).catch(() => undefined);
+    await p.waitForTimeout(1500);
+    let bodyText = await p.evaluate(() => document.body.innerText);
+    if (!bodyText.includes(`${PKG_VERSION} (${PKG_TAG})`)) {
+      const adv = p.getByTestId('me-advanced-toggle').first();
+      if (await adv.count()) { await adv.click().catch(() => undefined); await p.waitForTimeout(700); bodyText = await p.evaluate(() => document.body.innerText); }
+    }
+    record(`⑧ 마이 — 버전 ${PKG_VERSION} (${PKG_TAG})`, bodyText.includes(`${PKG_VERSION} (${PKG_TAG})`), `${PKG_VERSION} (${PKG_TAG})`);
+    await ctx.close();
+  }
+
+  /* ⑨ pageerror */
+  record('⑨ pageerror 0', errors.length === 0, errors.slice(0, 2).join(' | ') || '0');
+} catch (error) {
+  record('실행 오류', false, error instanceof Error ? error.message : String(error));
+} finally {
+  writeFileSync(path.join(OUT, 'results.json'), JSON.stringify({ at: new Date().toISOString(), version: `${PKG_VERSION} (${PKG_TAG})`, results, shots, errors: errors.slice(0, 5) }, null, 1));
+  await browser.close().catch(() => undefined);
+  if (server) await server.close().catch(() => undefined);
+}
+const failed = results.filter((r) => !r.ok);
+console.log(`\n==== v23.100 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+if (failed.length) process.exitCode = 1;

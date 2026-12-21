@@ -48,8 +48,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.99', BUILD_TAG);
-  ok(pkg.version === '0.8.99', pkg.version);
+  ok(BUILD_TAG === 'v23.100', BUILD_TAG);
+  ok(pkg.version === '0.8.100', pkg.version);
   for (const name of ['verify:v2399:unit', 'verify:v2399', 'v2399-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -101,14 +101,14 @@ check("③ 외부 API(날씨) 실패 상태 UI — failed 표시 · ChecklistTab
 });
 
 /* ④ */
-check("④ 05c 견본 리포트 하단 안내 대비 상향 — 11px ink-soft · sample-preview-footer · 문구 유지", () => {
+check("④ 05c 견본 리포트 하단 안내 대비 상향 — 12px ink-soft(v23.100 계약 갱신) · sample-preview-footer · 문구 유지", () => {
   const sp = code('src/components/plan/SamplePreviewSheet.tsx');
-  ok(/className="mt-2\.5 text-center text-\[11px\] leading-relaxed text-ink-soft" data-testid="sample-preview-footer"/.test(sp), '하단 안내가 11px ink-soft 로 바뀌지 않았다');
+  ok(/className="mt-2\.5 text-center text-\[12px\] leading-relaxed text-ink-soft" data-testid="sample-preview-footer"/.test(sp), '하단 안내가 12px ink-soft 로 바뀌지 않았다');
   ok(/'지금은 전부 무료예요 · 팀 패스\(지금 무료 · 베타\)에서 내 일정으로 이 모양을 만들 수 있어요\.'/.test(sp), '하단 문구가 바뀌었다');
   ok(!/text-center text-\[10px\] leading-relaxed text-ink-faint/.test(sp), '옛 10px ink-faint 안내가 남았다');
   const live = read('scripts/v2399-live-shots.mjs');
   ok(/sample-preview-footer/.test(live), '라이브 검사가 견본 하단 안내 대비를 확인하지 않는다');
-  return 'sample-preview-footer · 11px ink-soft (rgb(78,89,104)) · 문구 유지';
+  return 'sample-preview-footer · 12px ink-soft (rgb(78,89,104)) · 문구 유지';
 });
 
 /* ⑤ */
@@ -144,12 +144,12 @@ check("⑦ 게스트 이전 안내 재노출 — 공유 시트 share-guest-trans
   const ps = code('src/components/plan/PlanScreen.tsx');
   ok(/const guestBackupAt = user\.is_guest \? readLastBackupAt\(\) : null;/.test(ps), '공유 시트 백업 상태를 읽지 않는다');
   ok(/data-testid="share-guest-transfer"/.test(ps), 'share-guest-transfer 안내 상자가 없다');
-  ok(/아직 이 기기에만 있어요 · 공유 전에 백업 저장 → 로그인 → 복원/.test(ps) && /1\/2 백업 저장됨 · 로그인 뒤 마이 › ‘백업 파일에서 복원’으로 옮겨요/.test(ps), '백업 전/후 상태 문구가 없다');
+  ok(/이 기기에만 자동 저장돼요 · 공유 전에 1\/2 백업 저장 → 2\/2 로그인 → 복원/.test(ps) && /1\/2 백업 저장됨 · 로그인 뒤 마이 › ‘백업 파일에서 복원’으로 옮겨요/.test(ps), '백업 전/후 상태 문구가 없다');
   ok(/inline-flex min-h-\[32px\] shrink-0 items-center gap-0\.5 rounded-full bg-white px-2\.5 text-\[12px\] font-bold text-brand ring-1 ring-brand-200 active:bg-brand-50"[\s\S]*?data-testid="share-store-reopen"/.test(ps), '공유 시트 재진입 버튼이 32px 로 바뀌지 않았다');
-  ok(/data-testid="share-store-note"[\s\S]{0,120}text-\[12px\] leading-relaxed text-ink-soft/.test(ps) || /text-\[12px\] leading-relaxed text-ink-soft" data-testid="share-store-note"/.test(ps), 'share-store-note 대비가 올라가지 않았다');
+  ok(/flex min-w-0 flex-1 items-start gap-1 text-\[12px\] font-semibold leading-snug text-\[#7A5A12\]"[\s\S]{0,80}data-testid="share-store-note"/.test(ps), 'share-store-note(v23.100 통합 상자)가 없다');
   const st = code('src/components/SettingsScreen.tsx');
   ok(/data-testid="guest-warn-login-note"/.test(st) && /로그인 전에 1\/2 백업 저장을 먼저/.test(st), '마이 로그인 직전 안내가 없다');
-  return 'share-guest-transfer(백업 전/후) + 32px 백업·복원 안내(share-store-reopen) · share-store-note 12px ink-soft · guest-warn-login-note';
+  return 'share-guest-transfer(통합 상자·백업 전/후) + 32px 백업·복원 안내(share-store-reopen) · share-store-note 12px · guest-warn-login-note';
 });
 
 /* ⑧ */

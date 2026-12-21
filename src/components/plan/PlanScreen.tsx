@@ -3,6 +3,7 @@ import {
   AlertTriangle,
   AtSign,
   CalendarDays,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   CircleHelp,
@@ -338,6 +339,12 @@ export function PlanScreen({
     markLiveHintSeen();
   }, []);
   const [shareOpen, setShareOpen] = useState(Boolean(initialShare));
+  /** v23.100 ② — 카톡용 요약 미리보기 접기/펼치기(기본 앞 110자 말줄임 · '요약 전체 보기'로 펼침). */
+  const [summaryExpanded, setSummaryExpanded] = useState(false);
+  /* v23.100 교차검증 [하] — 공유 시트를 닫으면 펼침 상태를 기본(접힘)으로 되돌린다. */
+  useEffect(() => {
+    if (!shareOpen) setSummaryExpanded(false);
+  }, [shareOpen]);
   /** v23.49 ② — 게스트 저장·백업 안내를 자동으로 한 번 띄울 때의 이유(없으면 닫혀 있음) */
   const [saveNudge, setSaveNudge] = useState<GuestNudgeReason | null>(null);
   /**
@@ -501,6 +508,17 @@ export function PlanScreen({
         : '',
     [plan, items, shareLink],
   );
+
+  /**
+   * v23.100 ② — 미리보기 기본값은 앞 110자(약 7줄)만 보여 주고 끝에 '…'을 붙인다.
+   * CSS 줄 수 제한(-webkit-line-clamp)은 pre-wrap 줄바꿈과 만나면 말줄임 위치가 어긋나
+   * 다음 줄 꼬리가 남는 경우가 있어, 글자 수로 자르고 전체 보기는 토글로 연다.
+   */
+  const summaryPreview = useMemo(() => {
+    const trimmed = summaryText.trim();
+    if (trimmed.length <= 110) return summaryText;
+    return `${Array.from(trimmed).slice(0, 110).join('').replace(/\s+$/, '')}…`;
+  }, [summaryText]);
 
   const copySummary = async () => {
     const ok = await copyText(summaryText);
@@ -3249,30 +3267,25 @@ export function PlanScreen({
             </button>
             {/* v23.42 ③ — 저장·백업 신뢰를 공유 시트에도 한 줄(마이에만 있던 안내를 넓힘)
                 v23.50 ③ — 같은 줄은 그대로 두고, 게스트에게는 그 **바로 아래에 누를 수 있는 재진입점**을 붙인다.
-                자동 1회 안내를 닫은 뒤에도 '어디에 저장되는지'를 다시 확인할 수 있는 자연스러운 자리다. */}
-            <p className="mt-1.5 flex items-start gap-1 text-[12px] leading-relaxed text-ink-soft" data-testid="share-store-note">
-              <ShieldCheck size={12} className="mt-[2px] shrink-0 text-brand" aria-hidden="true" />
-              <span className="min-w-0 flex-1">
-                {tr(
-                  '일정은 자동 저장돼요 · 기기를 바꾸려면 마이페이지에서 백업을 저장하고, 로그인 뒤 복원해요.',
-                  'The plan saves automatically · to switch devices, save a backup in My page, then sign in and restore it.',
-                )}
-              </span>
-            </p>
-            {/*
-             * v23.99 ⑤ — 게스트가 공유하는 시점에 백업·복원 안내를 한 번 더, 지금 백업 상태와 함께 보여 준다
-             * (GPT-6 Luna·Haiku: 게스트 이전 안내를 공유 시점에 재노출). 흐린 회색 한 줄 + 작은 링크 대신
-             * 따뜻한 안내 상자와 32px 버튼으로 올리고, 누르면 GuestSaveSheet(저장·백업 안내)가 열린다.
-             */}
-            {user.is_guest && (
+                v23.99 ⑤ — 게스트가 공유하는 시점에 백업·복원 안내를 한 번 더, 지금 백업 상태와 함께 보여 준다.
+                v23.100 ② — 바로 위 파란 방패 줄('일정은 자동 저장돼요 · …')과 같은 내용을 두 번 말해 중복이라는 지적
+                (Gemini Pro 10-share-guest-transfer) → 게스트에게는 노란 안내 상자 하나만 두고, 그 안에 자동 저장·
+                백업·복원 흐름을 한 문장으로 합친다. 계정 사용자에게만 회색 자동 저장 줄을 그대로 남긴다. */}
+            {user.is_guest ? (
               <div
                 className="mt-1.5 flex items-center justify-between gap-2 rounded-xl bg-[#FFF9EC] px-2 py-1.5 ring-1 ring-[#F3D9A4]"
                 data-testid="share-guest-transfer"
               >
-                <p className="min-w-0 text-[12px] font-semibold leading-snug text-[#7A5A12]">
-                  {guestBackupAt
-                    ? tr('1/2 백업 저장됨 · 로그인 뒤 마이 › ‘백업 파일에서 복원’으로 옮겨요', '1/2 backed up · sign in, then restore from My page')
-                    : tr('아직 이 기기에만 있어요 · 공유 전에 백업 저장 → 로그인 → 복원', 'On this device only · back up → sign in → restore before sharing')}
+                <p
+                  className="flex min-w-0 flex-1 items-start gap-1 text-[12px] font-semibold leading-snug text-[#7A5A12]"
+                  data-testid="share-store-note"
+                >
+                  <ShieldCheck size={12} className="mt-[2px] shrink-0 text-[#9A6A00]" aria-hidden="true" />
+                  <span className="min-w-0 flex-1">
+                    {guestBackupAt
+                      ? tr('1/2 백업 저장됨 · 로그인 뒤 마이 › ‘백업 파일에서 복원’으로 옮겨요', '1/2 backed up · sign in, then restore from My page')
+                      : tr('이 기기에만 자동 저장돼요 · 공유 전에 1/2 백업 저장 → 2/2 로그인 → 복원', 'Saved on this device only · 1/2 back up → 2/2 sign in → restore before sharing')}
+                  </span>
                 </p>
                 <button
                   type="button"
@@ -3284,6 +3297,16 @@ export function PlanScreen({
                   <ChevronRight size={12} aria-hidden="true" />
                 </button>
               </div>
+            ) : (
+              <p className="mt-1.5 flex items-start gap-1 text-[12px] leading-relaxed text-ink-soft" data-testid="share-store-note">
+                <ShieldCheck size={12} className="mt-[2px] shrink-0 text-brand" aria-hidden="true" />
+                <span className="min-w-0 flex-1">
+                  {tr(
+                    '일정은 자동 저장돼요 · 기기를 바꾸려면 마이페이지에서 백업을 저장하고, 로그인 뒤 복원해요.',
+                    'The plan saves automatically · to switch devices, save a backup in My page, then sign in and restore it.',
+                  )}
+                </span>
+              </p>
             )}
           </div>
 
@@ -3460,12 +3483,36 @@ export function PlanScreen({
                 'A tidy day-by-day text for a group chat. Booking numbers and lodging passwords are left out.',
               )}
             </p>
+            {/*
+              v23.100 ② — v23.99 라이브 캡처에서 max-h 180px 안쪽 마지막 줄이 상자 경계에 반쯤 잘려
+              녹색 버튼에 가린 것처럼 보였다(Gemini Pro). 안쪽 스크롤을 걷어내고 기본은 7줄 말줄임(…으로 끝나
+              줄이 반쯤 잘리지 않음), '요약 전체 보기'로 펼치면 상자 아래 여백과 함께 전체가 보인다.
+            */}
             <pre
-              className="mt-2 max-h-[180px] overflow-auto whitespace-pre-wrap break-words rounded-xl bg-[#F7F8FA] p-2.5 text-[12.5px] leading-relaxed text-ink-soft"
+              id="summary-preview"
+              className="mt-2 whitespace-pre-wrap break-words rounded-xl bg-[#F7F8FA] p-2.5 pb-3.5 text-[12.5px] leading-relaxed text-ink-soft"
               data-testid="summary-preview"
+              data-expanded={summaryExpanded ? '1' : '0'}
             >
-              {summaryText}
+              {summaryExpanded ? summaryText : summaryPreview}
             </pre>
+            {summaryText.trim().length > 110 && (
+              <button
+                type="button"
+                onClick={() => setSummaryExpanded((v) => !v)}
+                aria-expanded={summaryExpanded}
+                aria-controls="summary-preview"
+                className="mt-1 flex min-h-[32px] w-full items-center justify-center gap-1 rounded-lg text-[12px] font-bold text-brand active:bg-brand-50"
+                data-testid="summary-toggle"
+              >
+                {summaryExpanded ? tr('요약 접기', 'Collapse summary') : tr('요약 전체 보기', 'Show full summary')}
+                <ChevronDown
+                  size={13}
+                  className={`transition-transform ${summaryExpanded ? 'rotate-180' : ''}`}
+                  aria-hidden="true"
+                />
+              </button>
+            )}
             <button
               type="button"
               onClick={() => void copySummary()}
