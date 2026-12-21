@@ -1956,8 +1956,8 @@ try {
       scrollW: document.documentElement.scrollWidth,
     }));
     rec(
-      "⑬-2 라이브 '다시 시도' 실패 피드백 — 폴백 아래 '다시 시도했지만 아직 불러오지 못했어요…' + 오류 토스트 · 넘침 0(보조 컷 14-weather-retry-failed)",
-      /다시 시도했지만 아직 불러오지 못했어요/.test(retryFailLive.result ?? '') && /다시 시도했지만 아직 못 불러왔어요/.test(retryFailLive.toast ?? '') && !/잠시 뒤/.test(retryFailLive.toast ?? '') && (retryFailLive.scrollW ?? 999) <= 390,
+      "⑬-2 라이브 '다시 시도' 실패 피드백 — 폴백 아래 '잠시 뒤 다시 시도해 주세요.' 한 줄(v23.104 ②) + 오류 토스트 · 넘침 0(보조 컷 14-weather-retry-failed)",
+      /잠시 뒤 다시 시도해 주세요\./.test(retryFailLive.result ?? '') && !/다시 시도했지만/.test(retryFailLive.result ?? '') && /다시 시도했지만 아직 못 불러왔어요/.test(retryFailLive.toast ?? '') && !/잠시 뒤/.test(retryFailLive.toast ?? '') && (retryFailLive.scrollW ?? 999) <= 390,
       `result "${retryFailLive.result}" · toast "${retryFailLive.toast.slice(0, 64)}"`,
     );
     /* v23.104 ① — 재시도 실패 토스트 상단 배치: 하단 CTA('해외여행 기본팩 7개 한 번에 담기') 가림 0 */

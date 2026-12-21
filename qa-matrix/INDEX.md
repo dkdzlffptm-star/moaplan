@@ -1,6 +1,6 @@
 # 모아플랜 마스터 QA 케이스 풀 — INDEX
 
-- 생성: 2026-12-10T12:04:50.960Z · **총 20,072건** · 축 12개
+- 생성: 2026-12-10T12:04:50.960Z · **총 23,441건** · 축 13개 (10라운드 12축 20,072 + v23.104 11라운드 보강 A13 3,369)
 - 설계 협력: Gemini(`scripts/gemini-ask.mjs`, `gemini_v2315_pool.md`) + 실제 내보내기 함수 대조
 - 케이스 파일: `qa-matrix/axes/<축코드>-<slug>.jsonl` (한 줄 = `{id, axis, family, title, params, expect}`)
 - 실행기: `scripts/qa-pool-run.mjs`(esbuild 번들) · 진행: `progress.json` 의 `next_offset`
@@ -21,7 +21,8 @@
 | A10 | 실서버 RLS·RPC·데이터 정합·레이트리밋 | 1,004 | RLS 20동작×7행위자×5대상 = 700 + RPC 8시퀀스×6인원×3변형 = 144 + 한도 8종×5횟수×4변형 = 160 = 1,004 (회차 대표 실행) | 실서버(Supabase) — 회차 대표 실행 + 나머지는 단위/모의로 대체 |
 | A11 | 여행 패스·체험·복원·게이팅 | 426 | 패스 2×45×3 = 270 + 복원 8형식×4종류×3 = 96 + 만료 5기능×6시점×2 = 60 = 426 | 단위 |
 | A12 | 도시 사전·날씨 준비물·탐색 코스 사본 | 466 | 도시 68 + 준비물 10날씨×4기존×6일수 = 240 + 최근접 도시 20점×3 = 60 + 요약 6일×4밀도×2언어×2 = 96 = 464 | 단위 |
-| **합계** | | **20,072** | | |
+| A13 | **11라운드 — v23.94~v23.104 최신 기능·신규 엣지** | **3,369** | layout.gap 360·layout.const 32·weather.parse 404·weather.parsebad 60·weather.date 132·weather.stale 480·weather.lastgood 120·weather.fetch 245·guest.nudge 144·guest.firstplan 24·guest.strip 32·summary.clip 400·geo.gap 600·category.osm 60·now.state 200·weather.coord 76 = **3,369** (`scripts/_gen-round11-pool.mjs` → `qa-matrix/axes/A13-recent-edge.jsonl`) | 단위 |
+| **합계** | | **23,441** | | |
 
 ## 축별 설계 근거
 
@@ -120,6 +121,12 @@
 - 실행 계층: 단위
 - family: `city.search`, `packing`, `destination.guess`, `summary.build`
 - 첫 케이스: `A12-0001` 도시 검색 "오사카"
+
+### A13 11라운드 — v23.94~v23.104 최신 기능·신규 엣지 (v23.104 신설)
+- 목표: 10라운드 풀 소진(19,068/19,068) 뒤 **v23.94~v23.104 에 새로 들어온 로직**을 겨냥한 회귀 — LAYOUT 상수 겹침 판정(`layout.ts`), `weather.ts` 캐시·inflight 동시요청 1회·FAIL_RETRY_MS 30초·readLastGood 7일 TTL·미래시각 5분 가드, 첫 일정 저장 guestNudge 1회, 상단 띠 우선순위(guestStripShown vs live-hint), 카톡 요약 110자 클립, 랜드마크 칩 후속, 구간 4km/h 추정 배지, 카테고리 OSM 판정, 현지 시각 상태(nowState), 게스트 로그인 전환 안내.
+- 조합식(16 family): layout.gap 360 · layout.const 32 · weather.parse 404 · weather.parsebad 60 · weather.date 132 · weather.stale 480 · weather.lastgood 120 · weather.fetch 245 · guest.nudge 144 · guest.firstplan 24 · guest.strip 32 · summary.clip 400 · geo.gap 600 · category.osm 60 · now.state 200 · weather.coord 76 = **3,369**
+- 실행: `scripts/qa-pool-run-entry.ts` 에 핸들러 추가 → `scripts/_pick-round11-unit.mjs` → 843×3+840 네 청크 `--only` → `qa-results/round11-c1~c4.json` **3,369/3,369 통과(0 실패)** · 누적 23,441/23,441.
+- 비고: 1차 생성에서 기대 관계식 오류(layout.const 부등호)·geo.gap kind 분기·제주 변형 3건을 생성기에서 고친 뒤 전량 통과.
 
 ## Gemini 설계 원안 (참고 — 실제 실행 풀은 위 12축 20,072건)
 
@@ -223,3 +230,15 @@
 - 1차 실행에서 34건이 실패했으나 전부 **테스트 기대값·하네스 오류**였다(백업 검증 계약: members 생략·문자열 금액·null 투표 원소는 통과가 정상, i18n 빈 문자열 키, Pro 로컬 권한, 지도 이름 미포함 등). 기대값을 계약에 맞게 고친 뒤 2,800건 전부 통과.
 - **앱 코드 결함 0건** → 이번 회차는 버전 변경·배포 없음(라이브 `0.8.14 (v23.14)` 유지).
 - 다음 회차: `progress.json` 의 `next_offset` 부터 이어서 실행(회차당 1,000~2,000건 + 대표 UI·라이브).
+
+
+## 11라운드(A13) 실행 기록 (2026-12-22 · v23.104)
+
+| 항목 | 값 |
+| --- | --- |
+| 풀 | `qa-matrix/axes/A13-recent-edge.jsonl` 3,369건 (신설 · 16 family) |
+| 생성기 | `scripts/_gen-round11-pool.mjs` |
+| 단위 배치 | `v23.104-r11b1` — 843+843+843+840 네 청크(`--only`) · **3,369/3,369 통과 · 0 실패** |
+| 누적 | **23,441 / 23,441 (100%)** — 10라운드 19,068(완주) + 11라운드 3,369(완주) |
+| A10 실서버 | 15라운드 5차 180/180 (rls 150·rpc 30 · 90×2) → 15라운드 누적 **900/1,004**(잔여 104) |
+| 결과 파일 | `qa-results/round11-c1~c4.json` · `qa-results/a10-r15b5-c1~c2.json` · `qa-results/round11-ids.json` |
