@@ -1,0 +1,540 @@
+diff --git a/package.json b/package.json
+index b8f6c95..515db2e 100644
+--- a/package.json
++++ b/package.json
+@@ -1,7 +1,7 @@
+ {
+   "name": "moaplan",
+   "private": true,
+-  "version": "0.8.98",
++  "version": "0.8.99",
+   "type": "module",
+   "description": "모아플랜 - 일상과 여행 일정을 한곳에 모아 관리하는 모바일 퍼스트 플래너",
+   "scripts": {
+@@ -274,7 +274,10 @@
+     "v2397-live-shots": "node scripts/v2397-live-shots.mjs",
+     "v2398-live-shots": "node scripts/v2398-live-shots.mjs",
+     "verify:v2397:unit": "node_modules/.bin/esbuild scripts/v2397-unit-entry.ts --bundle --format=esm --platform=node --outfile=qa-results/v2397-unit.mjs --define:import.meta.env='{\"BASE_URL\": \"/\", \"PROD\": false, \"VITE_SUPABASE_URL\": \"\", \"VITE_SUPABASE_ANON_KEY\": \"\", \"VITE_GOOGLE_MAPS_API_KEY\": \"\", \"VITE_KAKAO_MAPS_API_KEY\": \"\", \"VITE_SOCIAL_LOGIN_ENABLED\": \"\"}' && node qa-results/v2397-unit.mjs",
+-    "verify:v2398:unit": "node_modules/.bin/esbuild scripts/v2398-unit-entry.ts --bundle --format=esm --platform=node --outfile=qa-results/v2398-unit.mjs --define:import.meta.env='{\"BASE_URL\": \"/\", \"PROD\": false, \"VITE_SUPABASE_URL\": \"\", \"VITE_SUPABASE_ANON_KEY\": \"\", \"VITE_GOOGLE_MAPS_API_KEY\": \"\", \"VITE_KAKAO_MAPS_API_KEY\": \"\", \"VITE_SOCIAL_LOGIN_ENABLED\": \"\"}' && node qa-results/v2398-unit.mjs"
++    "verify:v2398:unit": "node_modules/.bin/esbuild scripts/v2398-unit-entry.ts --bundle --format=esm --platform=node --outfile=qa-results/v2398-unit.mjs --define:import.meta.env='{\"BASE_URL\": \"/\", \"PROD\": false, \"VITE_SUPABASE_URL\": \"\", \"VITE_SUPABASE_ANON_KEY\": \"\", \"VITE_GOOGLE_MAPS_API_KEY\": \"\", \"VITE_KAKAO_MAPS_API_KEY\": \"\", \"VITE_SOCIAL_LOGIN_ENABLED\": \"\"}' && node qa-results/v2398-unit.mjs",
++    "verify:v2399": "node scripts/v2399-check.mjs",
++    "v2399-live-shots": "node scripts/v2399-live-shots.mjs",
++    "verify:v2399:unit": "node_modules/.bin/esbuild scripts/v2399-unit-entry.ts --bundle --format=esm --platform=node --outfile=qa-results/v2399-unit.mjs --define:import.meta.env='{\"BASE_URL\": \"/\", \"PROD\": false, \"VITE_SUPABASE_URL\": \"\", \"VITE_SUPABASE_ANON_KEY\": \"\", \"VITE_GOOGLE_MAPS_API_KEY\": \"\", \"VITE_KAKAO_MAPS_API_KEY\": \"\", \"VITE_SOCIAL_LOGIN_ENABLED\": \"\"}' && node qa-results/v2399-unit.mjs"
+   },
+   "dependencies": {
+     "@capacitor/android": "^8.6.3",
+diff --git a/public/sw.js b/public/sw.js
+index bc0f40f..61d6b68 100644
+--- a/public/sw.js
++++ b/public/sw.js
+@@ -5,7 +5,7 @@
+  * - 지도 타일 같은 외부 요청은 건드리지 않는다(오프라인 안내는 앱이 직접 표시).
+  * - 새 버전이 설치되면 바로 활성화하고, 열려 있는 화면은 앱이 '새로고침' 배너로 알린다.
+  */
+-const VERSION = 'moaplan-v23.98';
++const VERSION = 'moaplan-v23.99';
+ const SHELL = new URL('./', self.registration.scope).toString();
+ const SHELL_INDEX = new URL('index.html', self.registration.scope).toString();
+ 
+diff --git a/src/components/HomeScreen.tsx b/src/components/HomeScreen.tsx
+index 9559a2e..9e77b40 100644
+--- a/src/components/HomeScreen.tsx
++++ b/src/components/HomeScreen.tsx
+@@ -331,6 +331,11 @@ export function HomeScreen({
+       return true;
+     }
+   });
++  /**
++   * v23.99 ④ — 예시(샘플) 일정 접기 상태. null 이면 기본값(내 일정이 있으면 접힘, 예시만 있으면 펼침)을 따른다.
++   * 예시 일정은 AI 코스 아래로 내려 첫 화면 밀도를 낮춘다(04b Gemini Pro 지적: 3개 카드 누적).
++   */
++  const [exampleOverride, setExampleOverride] = useState<boolean | null>(null);
+   const toast = useToast();
+   const pro = usePro();
+   const tr = useTranslate();
+@@ -552,6 +557,12 @@ export function HomeScreen({
+   const hasAnyPlan = (plans ?? []).length > 0;
+   /** v23.75 ① — 예시(시드) 일정만 둘러보는 중인 첫 방문 게스트인지. 큰 백업 카드는 내 일정이 생겼을 때만. */
+   const hasOwnPlan = (plans ?? []).some((p) => !isStarterPlan(p));
++  /** v23.99 ④ — 남은 예시 일정은 별도 묶음으로(내 일정이 있으면 기본 접힘 · 예시만 있으면 펼침). */
++  const heroShownAtTop = Boolean(hero && (filter === 'all' || hero.kind === filter));
++  const upcomingRest = groups.upcoming.filter((p) => !(heroShownAtTop && p.id === hero?.id));
++  const ownUpcoming = upcomingRest.filter((p) => !isStarterPlan(p));
++  const exampleUpcoming = upcomingRest.filter((p) => isStarterPlan(p));
++  const examplesOpen = exampleOverride ?? !hasOwnPlan;
+   /** v23.75 ⑤ — 히어로 카드의 협업 신호(열린 투표·초대한 일행). */
+   const heroOpenPolls = hero ? (hero.polls ?? []).filter((p) => !p.closed).length : 0;
+   const heroGuests = hero ? (hero.share_guests ?? []).length : 0;
+@@ -1189,21 +1200,63 @@ export function HomeScreen({
+ 
+           {/* 히어로는 바로 위에서 이미 그렸으므로 목록에서는 건너뛴다 — 필터 카운터(sorted.length)는
+               히어로까지 세므로 숫자와 화면에 보이는 카드 수가 맞는다(v23.31). */}
+-          {groups.upcoming.map((plan) =>
+-            plan.id === hero?.id && (filter === 'all' || plan.kind === filter) ? null : (
+-              <PlanCard
+-                key={plan.id}
+-                plan={plan}
+-                count={counts[plan.id] ?? 0}
+-                isShared={plan.owner_id !== user.id}
+-                onOpen={() => onOpenPlan(plan)}
+-                onShare={() => onSharePlan(plan)}
+-              />
+-            ),
+-          )}
++          {ownUpcoming.map((plan) => (
++            <PlanCard
++              key={plan.id}
++              plan={plan}
++              count={counts[plan.id] ?? 0}
++              isShared={plan.owner_id !== user.id}
++              onOpen={() => onOpenPlan(plan)}
++              onShare={() => onSharePlan(plan)}
++            />
++          ))}
+ 
+           {hasAnyPlan && aiCard}
+ 
++          {/*
++           * v23.99 ④ — 예시(샘플) 일정은 AI 코스 아래로 내리고, 내 일정이 있으면 기본으로 접어 첫 화면 밀도를 낮춘다.
++           * 예시만 둘러보는 첫 방문에는 펼쳐 두어(v23.75 계약) 샘플을 바로 열 수 있고, 토글로 언제든 접고 펼친다.
++           */}
++          {exampleUpcoming.length > 0 && (
++            <section
++              className={examplesOpen ? 'space-y-2.5' : ''}
++              data-testid="home-example-group"
++              data-open={examplesOpen ? '1' : '0'}
++            >
++              {examplesOpen && (
++                <div id="home-example-list" className="space-y-2.5">
++                  {exampleUpcoming.map((plan) => (
++                    <PlanCard
++                      key={plan.id}
++                      plan={plan}
++                      count={counts[plan.id] ?? 0}
++                      isShared={plan.owner_id !== user.id}
++                      onOpen={() => onOpenPlan(plan)}
++                      onShare={() => onSharePlan(plan)}
++                    />
++                  ))}
++                </div>
++              )}
++              <button
++                type="button"
++                onClick={() => setExampleOverride(!examplesOpen)}
++                aria-expanded={examplesOpen}
++                aria-controls="home-example-list"
++                className="flex min-h-[36px] w-full items-center justify-center gap-1 rounded-xl border border-[#E7EAF0] bg-white px-3 py-2 text-[12px] font-bold text-ink-soft shadow-card active:bg-[#F7F8FA]"
++                data-testid="home-example-toggle"
++              >
++                {examplesOpen
++                  ? tr(`예시 일정 ${exampleUpcoming.length}개 접기`, `Hide ${exampleUpcoming.length} sample plans`)
++                  : tr(`예시 일정 ${exampleUpcoming.length}개 더 보기`, `Show ${exampleUpcoming.length} sample plans`)}
++                <ChevronDown
++                  size={13}
++                  className={`transition-transform ${examplesOpen ? 'rotate-180' : ''}`}
++                  aria-hidden="true"
++                />
++              </button>
++            </section>
++          )}
++
+           {/* 종료된 일정 — 접힌 상태에서도 몇 개인지 보이고, 탭하면 지난 일정을 그대로 연다. */}
+           {groups.ended.length > 0 && (
+             <section className="mt-1 pt-1" data-testid="home-ended">
+diff --git a/src/components/ProModal.tsx b/src/components/ProModal.tsx
+index 25e9d24..4924994 100644
+--- a/src/components/ProModal.tsx
++++ b/src/components/ProModal.tsx
+@@ -453,7 +453,10 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose:
+              '베타 · 실결제 없이 30일'(기간까지 말한다) + 고지는 금액 안내만('정식 요금은 출시 때 따로 안내').
+              '결제 없음'이 칩·고지 두 곳에 겹치지 않게 고지에서 걸었고, 고지 문장 안에 '베타' 금지(v2340 계약)는 유지.
+              무료·금액 1회 계약(v2344 ④)은 그대로 — 금액은 위 기준 줄 한 곳에만 있다. */
+-          <div className="mt-1.5 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1" data-testid="pro-cta-note-row">
++          <div
++            className="mt-1.5 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 rounded-xl bg-[#FFF9EC] px-2 py-1 ring-1 ring-[#FBE7B5]"
++            data-testid="pro-cta-note-row"
++          >
+             <span
+               className="shrink-0 rounded-full bg-[#FBE7B5] px-1.5 py-[1px] text-[12px] font-extrabold tracking-wide text-[#7A5A12]"
+               data-testid="pro-cta-beta-chip"
+@@ -461,8 +464,17 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose:
+               {/* v23.98 ③ — '베타'는 위 기준 줄 한 곳에만. 칩은 지금 조건(무료·실결제 없음)만 짧게 말한다. */}
+               {tr('지금 무료 · 실결제 없음', 'Free now · no real payment')}
+             </span>
+-            <p className="text-center text-[12px] font-semibold leading-relaxed text-[#7A5A12]" data-testid="pro-beta-note">
+-              {tr('누르면 30일 기능이 바로 켜져요', 'Turns on 30-day features right away')}
++            {/*
++             * v23.99 ① — CTA 아래 고지와 칩을 **한 문장으로 고정**한다(Claude Haiku 5.5 5 수익 7.0 · 공통 병목:
++             * '지금은 베타 기간'과 '출시 후 3,900원'을 함께 읽어야 과금 여부가 분명해지던 문제).
++             * 칩이 지금 조건(무료·실결제 없음)을, 오른쪽 문장이 누르는 동작과 출시 후 조건(1명만 결제)을 이어 말한다.
++             * 금액은 옵션 카드 '출시 후 3,900원' 한 곳(v23.43 ④)·'베타'는 기준 줄 한 곳(v23.98 ③) 계약을 그대로 지킨다.
++             */}
++            <p className="text-center text-[12.5px] font-bold leading-relaxed text-[#6B4A08]" data-testid="pro-beta-note">
++              {tr(
++                '누르면 30일 기능이 바로 켜져요 · 출시 후에만 1명이 결제해요',
++                'Turns on 30-day features right away · after launch, only one person pays',
++              )}
+             </p>
+           </div>
+         )}
+diff --git a/src/components/SettingsScreen.tsx b/src/components/SettingsScreen.tsx
+index e96f05b..6e6ca6c 100644
+--- a/src/components/SettingsScreen.tsx
++++ b/src/components/SettingsScreen.tsx
+@@ -554,6 +554,18 @@ export function SettingsScreen({
+              * 1/2 백업 저장은 데모에서도 그대로 동작한다(exportBackup — 마이 백업·복원 카드와 같은 함수).
+              */}
+             <div className="mt-2.5 space-y-1.5" data-testid="guest-warn-actions">
++              {/* v23.99 ⑤ — 로그인 직전(마이 › 게스트 경고 카드)에 백업 먼저 안내를 한 줄로 고정한다. */}
++              {dataMode === 'supabase' && (
++                <p
++                  className="rounded-lg bg-white/70 px-2 py-1 text-[12px] font-semibold leading-snug text-[#7A5A12]"
++                  data-testid="guest-warn-login-note"
++                >
++                  {tr(
++                    '로그인 전에 1/2 백업 저장을 먼저 — 로그인만으로는 이 기기 일정이 옮겨지지 않아요',
++                    'Save a 1/2 backup first — signing in alone does not move these plans',
++                  )}
++                </p>
++              )}
+               <button
+                 type="button"
+                 disabled={backupBusy === 'export'}
+diff --git a/src/components/plan/ChecklistTab.tsx b/src/components/plan/ChecklistTab.tsx
+index 741637b..804cda9 100644
+--- a/src/components/plan/ChecklistTab.tsx
++++ b/src/components/plan/ChecklistTab.tsx
+@@ -1,5 +1,5 @@
+ import { useEffect, useMemo, useState } from 'react';
+-import { Check, ChevronDown, Plus, Trash2, UserRound } from 'lucide-react';
++import { Check, ChevronDown, Plus, RefreshCw, Trash2, UserRound } from 'lucide-react';
+ import { db } from '../../services/db';
+ import { useToast } from '../ui/Toast';
+ import { uid } from '../../lib/format';
+@@ -60,11 +60,16 @@ export function ChecklistTab({
+   plan,
+   onChanged,
+   forecast,
++  onRetryWeather,
++  weatherRetrying = false,
+ }: {
+   plan: Plan;
+   onChanged: (plan: Plan) => void;
+   /** 일정 화면이 받아 둔 현재 날씨 + 16일 예보 (날씨 맞춤 준비물 추천에 쓴다) */
+   forecast?: ForecastInfo | null;
++  /** v23.99 ② — 날씨 API 실패 시 '다시 시도' → 일정 화면이 캐시를 건너뛰고 다시 받는다 */
++  onRetryWeather?: () => void;
++  weatherRetrying?: boolean;
+ }) {
+   const toast = useToast();
+   const tr = useTranslate();
+@@ -100,7 +105,8 @@ export function ChecklistTab({
+    * 16일 예보 밖(먼 미래)이면 현지 현재 날씨 하루를 기준으로 삼고, 그 사실을 카드에 적는다.
+    */
+   const packing = useMemo(() => {
+-    if (!forecast || !plan.destination?.trim()) return null;
++    /* v23.99 ② — 실시간 실패(failed)일 때는 추정 날씨로 추천을 만들지 않고 폴백·재시도 줄을 보여 준다. */
++    if (!forecast || forecast.failed || !plan.destination?.trim()) return null;
+     const days = dayCount(plan.start_date, plan.end_date);
+     const inRange = Array.from({ length: Math.min(days, 40) }, (_, i) =>
+       forecastForDate(forecast, addDays(plan.start_date, i)),
+@@ -229,6 +235,38 @@ export function ChecklistTab({
+         </div>
+       </div>
+ 
++      {/*
++       * v23.99 ② — 무료 날씨 API(Open-Meteo) 일일 한도·실패 상태 UI. 종전에는 추정 날씨로 카드를 띄우거나 아예 숨겨
++       * '날씨가 없다'처럼 보였다 → 가벼운 폴백 줄과 '다시 시도' 버튼을 둔다(정상 응답일 때는 아래 기존 날씨 카드 그대로).
++       */}
++      {forecast?.failed && plan.destination?.trim() && (
++        <div
++          className="card flex items-center justify-between gap-2 p-3"
++          data-testid="checklist-weather-fallback"
++          role="status"
++        >
++          <p className="min-w-0 text-[12px] font-semibold leading-snug text-ink-soft">
++            🌤 {tr('날씨를 잠시 불러올 수 없어요', 'Weather is temporarily unavailable')}
++          </p>
++          {onRetryWeather && (
++            <button
++              type="button"
++              onClick={onRetryWeather}
++              disabled={weatherRetrying}
++              className="inline-flex min-h-[32px] shrink-0 items-center gap-1 rounded-full border border-brand-200 bg-brand-50 px-2.5 py-1 text-[12px] font-bold text-brand disabled:opacity-50"
++              data-testid="checklist-weather-retry"
++            >
++              <RefreshCw
++                size={11}
++                className={weatherRetrying ? 'animate-spin motion-reduce:animate-none' : ''}
++                aria-hidden="true"
++              />
++              {weatherRetrying ? tr('불러오는 중…', 'Loading…') : tr('다시 시도', 'Retry')}
++            </button>
++          )}
++        </div>
++      )}
++
+       {packing && (packing.groups.length > 0 || packing.basis === 'forecast') && (
+         <div className="card p-3.5" data-testid="checklist-weather" data-open={weatherOpen ? '1' : '0'}>
+           <button
+diff --git a/src/components/plan/PlanScreen.tsx b/src/components/plan/PlanScreen.tsx
+index 6ef8527..561bc7e 100644
+--- a/src/components/plan/PlanScreen.tsx
++++ b/src/components/plan/PlanScreen.tsx
+@@ -365,6 +365,8 @@ export function PlanScreen({
+     backupConfirmed: isBackupConfirmed(readLastBackupAt()),
+     dismissed: guestStripClosed || guestStripDismissed(),
+   });
++  /** v23.99 ⑤ — 공유 시트 게스트 백업 안내가 지금 백업 상태(전/후)를 말하도록 기기 기억을 읽는다. */
++  const guestBackupAt = user.is_guest ? readLastBackupAt() : null;
+   /** 안내를 닫은 뒤에 공유 시트를 이어서 열지 */
+   const shareAfterNudge = useRef(false);
+   /** 한 번만 자동으로 열고, 같은 일정을 다시 열 때는 열지 않게 표시를 지운다. */
+@@ -840,6 +842,21 @@ export function PlanScreen({
+     };
+   }, [plan?.destination]);
+ 
++  /**
++   * v23.99 ② — 날씨 폴백 줄의 '다시 시도'. 무료 API(Open-Meteo) 일일 한도·일시 오류 뒤
++   * 강제 재조회(force)로 살아 있는 예보를 다시 받는다. 실패하면 폴백 줄이 그대로 남는다.
++   */
++  const [weatherRetrying, setWeatherRetrying] = useState(false);
++  const retryWeather = useCallback(() => {
++    const destination = plan?.destination?.trim() ?? '';
++    if (!destination || weatherRetrying) return;
++    setWeatherRetrying(true);
++    fetchForecast(destination, true)
++      .then((info) => setForecast(info))
++      .catch(() => undefined)
++      .finally(() => setWeatherRetrying(false));
++  }, [plan?.destination, weatherRetrying]);
++
+   // 해외 일정은 여행지 현지 날짜의 Day를 처음에 펼친다 — 기기가 한국이어도 파리의 '오늘'을 본다.
+   // (사용자가 Day 탭을 직접 누른 뒤에는 건드리지 않는다.)
+   useEffect(() => {
+@@ -2668,7 +2685,15 @@ export function PlanScreen({
+             actions={actions}
+           />
+         )}
+-        {subTab === 'checklist' && <ChecklistTab plan={plan} onChanged={setPlan} forecast={forecast} />}
++        {subTab === 'checklist' && (
++          <ChecklistTab
++            plan={plan}
++            onChanged={setPlan}
++            forecast={forecast}
++            onRetryWeather={retryWeather}
++            weatherRetrying={weatherRetrying}
++          />
++        )}
+         {subTab === 'split' && <SplitTab plan={plan} onPlanChanged={setPlan} onOpenPaywall={openPaywall} />}
+       </main>
+ 
+@@ -3210,8 +3235,8 @@ export function PlanScreen({
+             {/* v23.42 ③ — 저장·백업 신뢰를 공유 시트에도 한 줄(마이에만 있던 안내를 넓힘)
+                 v23.50 ③ — 같은 줄은 그대로 두고, 게스트에게는 그 **바로 아래에 누를 수 있는 재진입점**을 붙인다.
+                 자동 1회 안내를 닫은 뒤에도 '어디에 저장되는지'를 다시 확인할 수 있는 자연스러운 자리다. */}
+-            <p className="mt-1.5 flex items-start gap-1 text-[10px] leading-relaxed text-ink-mute" data-testid="share-store-note">
+-              <ShieldCheck size={11} className="mt-[1px] shrink-0 text-brand" />
++            <p className="mt-1.5 flex items-start gap-1 text-[12px] leading-relaxed text-ink-soft" data-testid="share-store-note">
++              <ShieldCheck size={12} className="mt-[2px] shrink-0 text-brand" aria-hidden="true" />
+               <span className="min-w-0 flex-1">
+                 {tr(
+                   '일정은 자동 저장돼요 · 기기를 바꾸려면 마이페이지에서 백업을 저장하고, 로그인 뒤 복원해요.',
+@@ -3219,16 +3244,31 @@ export function PlanScreen({
+                 )}
+               </span>
+             </p>
++            {/*
++             * v23.99 ⑤ — 게스트가 공유하는 시점에 백업·복원 안내를 한 번 더, 지금 백업 상태와 함께 보여 준다
++             * (GPT-6 Luna·Haiku: 게스트 이전 안내를 공유 시점에 재노출). 흐린 회색 한 줄 + 작은 링크 대신
++             * 따뜻한 안내 상자와 32px 버튼으로 올리고, 누르면 GuestSaveSheet(저장·백업 안내)가 열린다.
++             */}
+             {user.is_guest && (
+-              <button
+-                type="button"
+-                onClick={() => setSaveInfoManual(true)}
+-                className="mt-1 inline-flex min-h-[28px] items-center gap-0.5 text-[10.5px] font-bold text-brand"
+-                data-testid="share-store-reopen"
++              <div
++                className="mt-1.5 flex items-center justify-between gap-2 rounded-xl bg-[#FFF9EC] px-2 py-1.5 ring-1 ring-[#F3D9A4]"
++                data-testid="share-guest-transfer"
+               >
+-                {tr('게스트 · 저장 위치·백업 안내 다시 보기', 'Guest · see where it is saved and how to back up')}
+-                <ChevronRight size={11} />
+-              </button>
++                <p className="min-w-0 text-[12px] font-semibold leading-snug text-[#7A5A12]">
++                  {guestBackupAt
++                    ? tr('1/2 백업 저장됨 · 로그인 뒤 마이 › ‘백업 파일에서 복원’으로 옮겨요', '1/2 backed up · sign in, then restore from My page')
++                    : tr('아직 이 기기에만 있어요 · 공유 전에 백업 저장 → 로그인 → 복원', 'On this device only · back up → sign in → restore before sharing')}
++                </p>
++                <button
++                  type="button"
++                  onClick={() => setSaveInfoManual(true)}
++                  className="inline-flex min-h-[32px] shrink-0 items-center gap-0.5 rounded-full bg-white px-2.5 text-[12px] font-bold text-brand ring-1 ring-brand-200 active:bg-brand-50"
++                  data-testid="share-store-reopen"
++                >
++                  {tr('백업·복원 안내', 'Backup & restore')}
++                  <ChevronRight size={12} aria-hidden="true" />
++                </button>
++              </div>
+             )}
+           </div>
+ 
+diff --git a/src/components/plan/RouteMap.tsx b/src/components/plan/RouteMap.tsx
+index fbb5fce..7c05a6f 100644
+--- a/src/components/plan/RouteMap.tsx
++++ b/src/components/plan/RouteMap.tsx
+@@ -597,19 +597,20 @@ export function RouteMap({
+                */}
+             </div>
+             {metaOpen && (
+-              <div id="map-meta-body" className="mt-1.5" data-testid="map-meta-body">
++              /* v23.99 ④ — 펼침 높이를 조금 더 컴팩트하게(여백·간격 소폭 축소 · 문구·배지·계약 그대로). */
++              <div id="map-meta-body" className="mt-1" data-testid="map-meta-body">
+                 {/*
+                  * v23.51 ① — 기능별 별 '데모·추정·미지원' 배지.
+                  * v23.52 ① — 배지를 **누를 수 있게** 바꿔 근거를 화면에 꺼낸다.
+                  * 지도 데이터(OSM)와 걸음 시간(직선·도보 4km/h)은 무료 범위에서 바뀌지 않으므로,
+                  * 숨기지 않고 기능 옆에 붙이고, 누르면 그 자리에서 근거를 읽게 한다.
+                  */}
+-                <div className="mb-1 flex flex-wrap items-center gap-1" data-testid="map-badges">
++                <div className="mb-0.5 flex flex-wrap items-center gap-0.5" data-testid="map-badges">
+                   <button
+                     type="button"
+                     aria-expanded={badgeDetail === 'source'}
+                     onClick={() => toggleBadge('source')}
+-                    className={`relative rounded-full bg-[#F2F4F6] px-1 py-0.5 text-[12px] font-bold tracking-tight text-ink-soft after:absolute after:-bottom-[13px] after:-top-[13px] after:left-0 after:right-0 after:content-[''] ${badgeDetail === 'source' ? 'ring-1 ring-brand/40' : ''}`}
++                    className={`relative rounded-full bg-[#F2F4F6] px-1.5 py-0 text-[12px] font-bold tracking-tight text-ink-soft after:absolute after:-bottom-[13px] after:-top-[13px] after:left-0 after:right-0 after:content-[''] ${badgeDetail === 'source' ? 'ring-1 ring-brand/40' : ''}`}
+                     title={trText(sourceDetail.ko, sourceDetail.en)}
+                     data-testid="map-badge-source"
+                   >
+@@ -621,7 +622,7 @@ export function RouteMap({
+                     type="button"
+                     aria-expanded={badgeDetail === 'eta'}
+                     onClick={() => toggleBadge('eta')}
+-                    className={`relative rounded-full bg-[#F2F4F6] px-1 py-0.5 text-[12px] font-bold tracking-tight text-ink-soft after:absolute after:-bottom-[13px] after:-top-[13px] after:left-0 after:right-0 after:content-[''] ${badgeDetail === 'eta' ? 'ring-1 ring-brand/40' : ''}`}
++                    className={`relative rounded-full bg-[#F2F4F6] px-1.5 py-0 text-[12px] font-bold tracking-tight text-ink-soft after:absolute after:-bottom-[13px] after:-top-[13px] after:left-0 after:right-0 after:content-[''] ${badgeDetail === 'eta' ? 'ring-1 ring-brand/40' : ''}`}
+                     title={trText(BADGE_DETAIL.eta.ko, BADGE_DETAIL.eta.en)}
+                     data-testid="map-badge-eta"
+                   >
+@@ -631,7 +632,7 @@ export function RouteMap({
+                     type="button"
+                     aria-expanded={badgeDetail === 'place'}
+                     onClick={() => toggleBadge('place')}
+-                    className={`relative rounded-full bg-[#F2F4F6] px-1 py-0.5 text-[12px] font-bold tracking-tight text-ink-soft after:absolute after:-bottom-[13px] after:-top-[13px] after:left-0 after:right-0 after:content-[''] ${badgeDetail === 'place' ? 'ring-1 ring-brand/40' : ''}`}
++                    className={`relative rounded-full bg-[#F2F4F6] px-1.5 py-0 text-[12px] font-bold tracking-tight text-ink-soft after:absolute after:-bottom-[13px] after:-top-[13px] after:left-0 after:right-0 after:content-[''] ${badgeDetail === 'place' ? 'ring-1 ring-brand/40' : ''}`}
+                     title={trText(BADGE_DETAIL.place.ko, BADGE_DETAIL.place.en)}
+                     data-testid="map-badge-place"
+                   >
+@@ -641,7 +642,7 @@ export function RouteMap({
+                     type="button"
+                     aria-expanded={badgeDetail === 'transit'}
+                     onClick={() => toggleBadge('transit')}
+-                    className={`relative rounded-full bg-[#FFF7E8] px-1 py-0.5 text-[12px] font-bold tracking-tight text-[#9A6A00] after:absolute after:-bottom-[13px] after:-top-[13px] after:left-0 after:right-0 after:content-[''] ${badgeDetail === 'transit' ? 'ring-1 ring-[#B4780A]/40' : ''}`}
++                    className={`relative rounded-full bg-[#FFF7E8] px-1.5 py-0 text-[12px] font-bold tracking-tight text-[#9A6A00] after:absolute after:-bottom-[13px] after:-top-[13px] after:left-0 after:right-0 after:content-[''] ${badgeDetail === 'transit' ? 'ring-1 ring-[#B4780A]/40' : ''}`}
+                     title={trText(BADGE_DETAIL.transit.ko, BADGE_DETAIL.transit.en)}
+                     data-testid="map-badge-transit"
+                   >
+@@ -650,7 +651,7 @@ export function RouteMap({
+                 </div>
+                 {badgeDetail && (
+                   <p
+-                    className="mt-1 rounded-lg bg-[#F7F8FA] px-2 py-0.5 text-[12px] leading-snug text-ink-soft"
++                    className="mt-0.5 rounded-lg bg-[#F7F8FA] px-2 py-[1px] text-[12px] leading-[15px] text-ink-soft"
+                     data-testid="map-badge-detail"
+                     data-badge={badgeDetail}
+                     role="status"
+@@ -672,11 +673,11 @@ export function RouteMap({
+                  */}
+               </div>
+             )}
+-            <div className="mt-1">
++            <div className="mt-0.5">
+               <div className="space-y-0.5 text-[12px] leading-snug text-ink-soft" data-testid="map-note-footnotes">
+                 {!badgeDetail && (
+                   metaOpen ? (
+-                    <p className="mt-1 text-[12px] leading-snug text-ink-soft" data-testid="map-note-default-line">
++                    <p className="mt-0.5 text-[12px] leading-snug text-ink-soft" data-testid="map-note-default-line">
+                       {trText(
+                         '번호 핀을 누르면 장소 정보 · 배지를 누르면 근거 · 📝는 메모 핀',
+                         'Tap a pin for details · tap a badge for its basis · 📝 marks a memo pin',
+diff --git a/src/components/plan/SamplePreviewSheet.tsx b/src/components/plan/SamplePreviewSheet.tsx
+index 1afb414..a477351 100644
+--- a/src/components/plan/SamplePreviewSheet.tsx
++++ b/src/components/plan/SamplePreviewSheet.tsx
+@@ -224,7 +224,8 @@ export function SamplePreviewSheet({
+           </div>
+         )}
+ 
+-        <p className="mt-2.5 text-center text-[10px] leading-relaxed text-ink-faint">
++        {/* v23.99 ③ — 하단 안내가 10px ink-faint 로 옅어 묻히던 것(Gemini Pro 05c 지적) → 11px ink-soft 로 대비 상향. */}
++        <p className="mt-2.5 text-center text-[11px] leading-relaxed text-ink-soft" data-testid="sample-preview-footer">
+           {tr(
+             '지금은 전부 무료예요 · 팀 패스(지금 무료 · 베타)에서 내 일정으로 이 모양을 만들 수 있어요.',
+             'Everything is free now · Team Pass (free now · beta) makes this from your own plan.',
+diff --git a/src/components/plan/TravelBar.tsx b/src/components/plan/TravelBar.tsx
+index bf40bb1..fc0d2e4 100644
+--- a/src/components/plan/TravelBar.tsx
++++ b/src/components/plan/TravelBar.tsx
+@@ -77,7 +77,9 @@ export function TravelBar({
+     setRate(formatRate(fx.rate));
+   }, [fx.rate, currency]);
+ 
+-  const weather = forecast?.current ?? null;
++  /* v23.99 ② — 무료 날씨 API 실패(failed) 때는 추정값을 실시간처럼 보여 주지 않고 안내 문구로 바꾼다. */
++  const weatherFailed = Boolean(forecast?.failed);
++  const weather = weatherFailed ? null : forecast?.current ?? null;
+   const selectedDate = !allDays && day >= 1 ? addDays(plan.start_date, day - 1) : null;
+   const dayForecast = selectedDate ? forecastForDate(forecast ?? null, selectedDate) : null;
+   const startIn = plan.start_date ? diffDays(todayISO(), plan.start_date) : 0;
+@@ -245,7 +247,9 @@ export function TravelBar({
+                 <span className="max-w-[160px] truncate text-ink-mute">
+                   {forecast === undefined
+                     ? tr('날씨 불러오는 중…', 'Loading weather…')
+-                    : planDestinationLabel(plan) || tr('목적지 미설정', 'No destination')}
++                    : weatherFailed
++                      ? tr('날씨를 잠시 불러올 수 없어요', 'Weather is temporarily unavailable')
++                      : planDestinationLabel(plan) || tr('목적지 미설정', 'No destination')}
+                 </span>
+               </>
+             )}
+diff --git a/src/lib/version.ts b/src/lib/version.ts
+index 0f8d261..db9e673 100644
+--- a/src/lib/version.ts
++++ b/src/lib/version.ts
+@@ -7,7 +7,7 @@
+  *
+  * `scripts/v239-unit-entry.ts` 가 `package.json`·`public/sw.js` 와 이 값을 대조한다.
+  */
+-export const APP_VERSION = '0.8.98';
+-export const BUILD_TAG = 'v23.98';
++export const APP_VERSION = '0.8.99';
++export const BUILD_TAG = 'v23.99';
+ export const APP_VERSION_LABEL = `${APP_VERSION} (${BUILD_TAG})`;
+ export const SW_CACHE_VERSION = `moaplan-${BUILD_TAG}`;
+diff --git a/src/lib/weather.ts b/src/lib/weather.ts
+index 9c1bb42..eebc5fc 100644
+--- a/src/lib/weather.ts
++++ b/src/lib/weather.ts
+@@ -38,6 +38,12 @@ export interface ForecastInfo {
+   /** 오늘부터 16일치 */
+   days: DailyForecast[];
+   source: 'live' | 'estimate';
++  /**
++   * v23.99 ② — 무료 날씨 API(Open-Meteo) 한도·실패로 **추정값 대체 폴백**을 보여 주는 중인지.
++   * true 이면 준비물 탭은 추정 날씨 카드 대신 '날씨를 잠시 불러올 수 없어요 · 다시 시도' 폴백을 띄운다.
++   * 캐시에는 저장하지 않는다(다음 방문·재시도에서 다시 살아 있는 날씨를 받기 위해).
++   */
++  failed?: boolean;
+   fetchedAt: string;
+ }
+ 
+@@ -246,6 +252,8 @@ export async function fetchForecast(destination: string, force = false): Promise
+     current: { ...estimateWeather(coord.climate, new Date().getMonth() + 1), location: coord.label },
+     days: [],
+     source: 'estimate',
++    /* v23.99 ② — 실시간 실패(HTTP 429/오프라인/형식 오류)라서 '추정'이 아니라 '실패'로 표시한다. */
++    failed: true,
+     fetchedAt: new Date().toISOString(),
+   });
+ 

@@ -1,6 +1,6 @@
 {
- "updated_at": "2026-12-21T03:45:00.000Z",
- "version": "0.8.98 (v23.98)",
+ "updated_at": "2026-12-21T05:30:00.000Z",
+ "version": "0.8.99 (v23.99)",
  "total": 20072,
  "completed": 20072,
  "passed": 19996,
@@ -1925,6 +1925,38 @@
    ],
    "at": "2026-12-21T03:45:00.000Z",
    "note": "A10 실서버 14라운드 3차 — 1,004 풀에서 14라운드 1·2차(360 — a10-r14b1/a10-r14b2)를 제외한 잔여 644에서 층화 180건(rls 128·rpc 26·limit 26 · seed 0x14b3 · qa-results/a10-r14b4-ids.json, scripts/_pick-round14b3.mjs) → 90×2(chunk1·chunk2, --no-cleanup, accounts a10-r14b3-accounts.json) → _a10-cleanup 204×3, auth.users 7 복귀. 14라운드 누적 540/1,004."
+  },
+  {
+   "batch": "v23.99-r10b6",
+   "size": 1900,
+   "passed": 1900,
+   "failed": 0,
+   "axes": [
+    "A01",
+    "A02",
+    "A03",
+    "A04",
+    "A05",
+    "A06",
+    "A07",
+    "A08",
+    "A09",
+    "A11",
+    "A12"
+   ],
+   "at": "2026-12-21T05:30:00.000Z",
+   "note": "단위 10라운드 6차 — 10라운드 1~5차(round10b1~b5 9,500)를 제외한 잔여 9,568에서 축별 비례 층화 1,900건(seed 0x10b6 · qa-results/round10b6-ids.json, scripts/_pick-round10b6-unit.mjs · 475×4 청크 · 누적 11,400/19,068). 전부 통과."
+  },
+  {
+   "batch": "v23.99-a10-r14b5",
+   "size": 284,
+   "passed": 284,
+   "failed": 0,
+   "axes": [
+    "A10"
+   ],
+   "at": "2026-12-21T05:30:00.000Z",
+   "note": "A10 실서버 14라운드 5차(완주) — 1,004 풀에서 14라운드 1~4차(720 — a10-r14b1~b4)를 제외한 잔여 284건 전수(rls 200·rpc 42·limit 42 · qa-results/a10-r14b5-ids.json, scripts/_pick-round14b5.mjs · 71×4 파트 · --accounts a10-r14b5-accounts.json --no-cleanup → _a10-cleanup 204×3 · 14라운드 1,004/1,004 100% 완주). 전부 통과."
   }
  ],
  "first_batch": {
@@ -4944,6 +4976,62 @@
     "prev_avg": 7.9,
     "note": "3자 전원 실시 — Gemini Pro 이미지 10장 1차 8.2(8.4/8.3/8.3/8.0/8.2/8.2) → 보조 컷 8장 포함 최종 8.3(8.4/8.3/8.4/8.0/8.2/8.3 · v23.97 8.2 ▲0.1). Duck.ai GPT-6 Luna 텍스트 8.2(8.1/8.7/7.9/8.3/7.8/8.2 · v23.97 8.0 ▲0.2) · Claude Haiku 5.5 텍스트 7.8(7.6/8.3/7.8/8.1/7.0/7.8 · v23.97 7.4 ▲0.4) → 3자 평균 8.1(v23.97 7.9 ▲0.2). 목표 8.5 대비 −0.4. 직전 후보: ① 03c 폴백 설명 상자 해소 · ② 05c 용어 통일 해소(Gemini: 대비 상향 제안) · ③ 05h 후속 배너 지연 해소 · ④ 페이월 베타 1곳 해소(Haiku: 결제 문구 한 문장 고정 제안) · ⑤ aria-hidden/미사용 필드 정리(비시각, 코드 확인). 새 후보(v23.99): 결제 문구 한 문장 고정 · 외부 API 실패 상태 표시(날씨) · 05c 하단 대비 상향 · 04b 예시 일정 접기 · 03c 배지 펼침 높이 절감 · 게스트 이전 안내 로그인/공유 시점 재노출 · 무료/팀 패스 경계 흐름 내 설명. 교차검증 Gemini Pro 코드 diff: [상]0/[중]0/[하]3(Toast topActive 의존성·타이머 ref·testid 이름) → [하]2 반영 후 배포."
    }
+  },
+  {
+   "round": 56,
+   "batch": "v23.99-r10b6 / a10-r14b5",
+   "at": "2026-12-21T05:30:00.000Z",
+   "version": "0.8.99 (v23.99)",
+   "unit": {
+    "executed": 1900,
+    "passed": 1900,
+    "failed": 0,
+    "per_axis": {
+     "A01": 357,
+     "A02": 146,
+     "A03": 133,
+     "A04": 22,
+     "A05": 669,
+     "A06": 196,
+     "A07": 117,
+     "A08": 76,
+     "A09": 96,
+     "A11": 42,
+     "A12": 46
+    },
+    "selection": "qa-results/round10b6-ids.json — 10라운드 1~5차(9,500) 제외 잔여 9,568에서 축별 비례 층화 1,900건(scripts/_pick-round10b6-unit.mjs · seed 0x10b6 셔플 · 1~5차와 겹침 0) → 475×4 청크(round10b6-c1~c4.json, batch v23.99-r10b6-c1~c4) 전부 DONE 475/475."
+   },
+   "live": {
+    "a10": {
+     "executed": 284,
+     "passed": 284,
+     "failed": 0,
+     "byFamily": {
+      "live.rls": 200,
+      "live.rpc": 42,
+      "live.limit": 42
+     },
+     "files": [
+      "qa-results/a10-r14b5-part1.json",
+      "qa-results/a10-r14b5-part2.json",
+      "qa-results/a10-r14b5-part3.json",
+      "qa-results/a10-r14b5-part4.json"
+     ],
+     "note": "A10 실서버 14라운드 5차(완주) — 1,004 풀에서 14라운드 1~4차 720건 제외 잔여 284건 전수(rls 200·rpc 42·limit 42, qa-results/a10-r14b5-ids.json, scripts/_pick-round14b5.mjs). 71×4 파트(accounts a10-r14b5-accounts.json · --no-cleanup → _a10-cleanup 204×3). 71+71+71+71=284 통과 · 14라운드 1,004/1,004 100% 완주."
+    }
+   },
+   "guests": "auth.users 7계정 유지(6e6744d7·681900d1·beef658d·2d828ae7·94ca3c8f·8532998f·534ac790) — 회차 시작 7 · A10 part1 게스트 3 생성→10 · A10 종료 _a10-cleanup 204×3 → 7 · verify:accounts 7 · directions:live 204 · invite 브라우저 게스트 4·A/B 204 → 7 · 라이브 검사 뒤 게스트 delete_my_account 204 → 7 · 종료 verify:accounts 7.",
+   "ux": "v23.99 — v23.98 3자 평가 후속 무료 범위 UX 6묶음 + 교차검증 반영: ① 페이월 CTA 아래 고지·칩 한 상자 한 문장(ProModal pro-cta-note-row rounded-xl bg-[#FFF9EC] px-2 py-1 ring-[#FBE7B5] · pro-beta-note 12.5px bold #6B4A08 '누르면 30일 기능이 바로 켜져요 · 출시 후에만 1명이 결제해요' · 금액 3,900원 1곳·베타 1곳 계약 유지) ② 날씨 무료 API 실패 폴백(weather ForecastInfo.failed · 실패 fallback 캐시 미저장 · ChecklistTab checklist-weather-fallback '날씨를 잠시 불러올 수 없어요' + checklist-weather-retry '다시 시도' 32px · TravelBar 실패 문구 · PlanScreen retryWeather/weatherRetrying · 정상 복귀 시 기존 checklist-weather 카드) ③ 05c SamplePreviewSheet 하단 11px ink-soft 대비 상향(sample-preview-footer) ④ 04b HomeScreen 예시 일정 AI 코스 아래로 이동 + 내 일정 있으면 기본 접힘 토글('예시 일정 N개 더 보기/접기' · aria-controls 펼침일 때만) ⑤ 03c RouteMap 메타 아코디언 컴팩트(mt-1·mb-0.5·gap-0.5·px-1.5 py-0·py-[1px]·leading-[15px] badge-detail·mt-0.5 각주 · 기본 줄 leading-snug 유지) ⑥ 게스트 이전 안내 재노출(공유 시트 share-guest-transfer 상자 + share-store-reopen '백업·복원 안내' 32px · share-store-note 12px · SettingsScreen guest-warn-login-note 한 줄). 신규 검사 v2399 단위 8/8·화면 17/17·라이브 76/76 · 구계약 갱신(버전 리터럴·CTA 고지 한 상자·RouteMap 여백·접힌 예시 펼치기·05c 11px). 교차검증 [하]2 반영.",
+   "evals": {
+    "gemini": 8.3,
+    "gemini_model": "Google AI Pro 계정 · 브라우저 gemini.google.com · 헬륨 모드 · 이미지 19장(고정 10 + 보조 9, 390px 1x) 1차 10장 8.3 + 보조 컷 9장 2번째 메시지 최종 8.3 (대화 364fca8c2d973ce7 · 1차 8.4/8.5/8.2/8.0/8.3/8.3 → 최종 8.4/8.5/8.3/8.1/8.3/8.3)",
+    "gemini_first": 8.3,
+    "gpt6luna": 8.2,
+    "claude": 7.5,
+    "avg": 8.0,
+    "prev_avg": 8.1,
+    "note": "3자 전원 실시 — Gemini Pro 이미지 10장 1차 8.3(8.4/8.5/8.2/8.0/8.3/8.3) → 보조 컷 9장 포함 최종 8.3(8.4/8.5/8.3/8.1/8.3/8.3 · v23.98 8.3 유지). Duck.ai GPT-6 Luna 텍스트 8.2(8.2/8.7/8.1/8.2/7.9/8.2 · 유지). Duck.ai Claude Haiku 5.5 텍스트 7.5(7.0/8.0/7.4/8.2/6.6/7.5 · ▼0.3). 3자 평균 8.0(▼0.1) · 목표 8.5까지 −0.5. Gemini: ①③⑤⑥ 양호, ④ 부분 반영(04b에서 예시 히어로 성수동이 최상단에 남음 → v23.100 1순위), 공유 시트 파란 방패 줄 중복·카톡 요약 미리보기 잘림·복원 미리보기 가운뎃점 나열 새 지적. 새 후보: ① 04b 예시 일정 정렬 충돌 ② 10-share-guest-transfer 중복 축약·요약 미리보기 잘림 ③ 08-restore-preview 일정 목록 줄바꿈 ④ 05-guest-save-sheet 정보 층위 ⑤ 11px→12px ⑥ 날씨 폴백 마지막 성공 값·실패 캡처 ⑦ 첫 일정 저장 순간 백업 안내 ⑧ 자동 이관(보류) ⑨ 실결제 검증(범위 밖)."
+   }
   }
  ],
  "note_v2322": "v23.22(0.8.22) UX 불편·부족 일괄 개선 회차 — 마스터 풀 재실행 없음(신규 단위 11건·로컬 UI 25건·길찾기 26건). 변경: AI 코스 진행률·취소·Day 지정·행위 좌표 차단, 검색 결과 상단 배치·오염 억제·해외 카테고리, 수정 시트 좌표 지정, 환율 반올림, 초대 재발급 경고, 터치 타깃·용어.",
@@ -5478,5 +5566,6 @@
  "note_v2395": "v23.95 (0.8.95) — 무료 범위 UX 4묶음(후보 6건)+교차검증: 게스트 띠·미니 칩 탭 → 저장·백업 시트 직행('strip' · '로그인 전, 백업 파일을 먼저 받아 두세요' · 띠 11px·칩 12px) · 페이월 상단 요약 압축(격자 24px)+기준 줄 '정식 출시 전까지/출시 일정 미정'+약관·FAQ 베타 기간 문장+무료 한도에 포토북 30장 · 07b 원화 안내 12px · 지도 각주 4곳 ink-soft · 08 라벨·FAQ 답변 12px ink-soft · 토스트 힌트 38px 아래 11.5px·spacer 56px · FAQ 알림(토스트) 문답 · animate-spin 29곳 motion-reduce:animate-none. 단위 10라운드 2차 1,900/1,900(잔여 17,168 · 475×4 · 누적 3,800/19,068) · A10 14라운드 1차 180/180(90×2 · 14라운드 180/1,004). v2395 단위 8/8·화면 21/21·라이브 59/59(게스트 204 · DB 7) · 회귀 단위 62종·화면 60종(v2335~v2395 데모)·v2334 실서버 13/13·directions 26·directions:live 17·invite 47·ui 42·qa 49·pages 44 전부 통과 · build:demo 복원. Gemini Pro 교차검증 [상]0/[중]0/[하]0 — 배포 가능(제안 1건 주석 현행화). 외부 평가 Gemini Pro 이미지 10장 1차 8.0(8.1/8.3/7.9/7.7/8.0/8.0 · 보조 컷 4장 미첨부) · Duck.ai 2인 미실시(브라우저 사용량 소진 energy_exhausted) — 단독 8.0, 직전 3자 평균 7.8·Gemini 최종 8.2 와 조건 다름. 배포 main f45408a → Vercel assets/index-C090TcfW.js · gh-pages 53d8575 assets/index-CRsKdsI3.js, 둘 다 0.8.95 (v23.95)·SW moaplan-v23.95.",
  "note_v2396": "v23.96 (0.8.96) — 무료 범위 UX 4묶음(후보 5건)+교차검증: 마이 경고 카드 버튼 우선순위 통일('1/2 백업 저장' 주 강조 44px → '2/2 Google로 로그인' 보조 44px + '나중에') · 토스트 아래 힌트 짙은 알약 → 그림자 없는 옅은 흰 유리 12px ink-soft 캡션 줄(교차검증 [중]) · 지도 로딩 알약 안 '기본 지도로 바로 보기' 보조 버튼(44px 누름 띠 · role=status 분리 · 즉시 OSM 전환 라이브 실측) · 페이월 '패스에서 열려요' 포토북 행 24px 두 칸 2열 정렬 · 평가 보조 컷 02-guest-strip·08-faq-toast 추가. 단위 10라운드 3차 1,900/1,900(잔여 15,268 · 475×4 · 누적 5,700/19,068) · A10 14라운드 2차 180/180(90×2 · rls 128·rpc 26·limit 26 · 14라운드 360/1,004). v2396 단위 7/7·화면 25/25·라이브 66/66(게스트 204 · DB 7) · 회귀 단위 63종·화면 61종(v2335·v2337~v2396 데모)·v2334 실서버 13/13·directions 26·directions:live 17·invite 47·ui 42·qa 49·pages 44 전부 통과 · build:demo 복원. Gemini Pro 교차검증 [상]0/[중]1/[하]1 → 힌트 옅은 흰 유리·role=status 분리+44px 누름 띠·360px 실측 반영 후 재검증·재배포. 3자 외부 평가 전원 복원: Gemini Pro 이미지 10장 1차 8.1 → 보조 컷 8장 최종 8.2(8.3/8.3/8.2/7.9/8.0/8.2) · Duck.ai GPT-6 Luna 7.9(7.8/8.4/7.9/8.0/7.3·7.9) · Claude Haiku 5.5 7.4(7.2/7.8/7.6/8.0/6.3·7.4) → 3자 평균 7.8(v23.94 7.8 유지). 배포 main 54604c1 → Vercel assets/index-dlJQRcy2.js · gh-pages b22b1cf assets/index-T_YZ1NgP.js, 둘 다 0.8.96 (v23.96)·SW moaplan-v23.96.",
  "note_v2397": "v23.97 (0.8.97) — 무료 범위 UX 4묶음+캡처 보완: 장소 상세/직접 입력 안내 12px·출처/메모 활용 안내(place-detail-memo-hint) · 게스트 띠 '이 기기에만 있어요' + '백업 받기' 칩으로 중복 정리 · 지도 폴백 이유에 거리·도보 어림값 추가 · 페이월 옵션 카드 '지금 무료/출시 후 3,900원'·힌트 두 줄 제거(기준 줄에 기기 1대·1명 결제·최대 10명)·칩 '베타 · 실결제 없음'·고지 '누르면 30일 기능이 바로 켜져요' · 마이 버전 줄 me-version-row 12.5px 캡처 보완. 단위 10라운드 4차 1,900/1,900(잔여 13,368 · 475×4 · 누적 7,600/19,068) · A10 14라운드 3차 180/180(90×2 · rls 128·rpc 26·limit 26 · 14라운드 540/1,004). v2397 단위 8/8·화면 25/25·라이브 66/66(게스트 204 · DB 7) · 회귀 단위 64종·화면 62종(v2335·v2337~v2397 데모)·v2334 실서버 13/13·directions 26·directions:live 17·invite 47·ui 42·qa 49·pages 44 전부 통과(Open-Meteo 429 외부 한도 예외 처리) · build:demo 복원. Gemini Pro 교차검증 [상]0/[중]0/[하]3(아이콘 aria-hidden·미사용 타입 정리 제안). 3자 외부 평가: Gemini Pro 이미지 18장 1차 8.2 → 최종 8.2(8.4/8.3/8.3/8.0/8.2/8.2 · 8.24) · Duck.ai GPT-6 Luna 8.0(7.8/8.5/8.0/7.8/7.4/8.0) · Claude Haiku 5.5 7.4(7.0/7.8/7.2/7.9/6.8/7.4) → 3자 평균 7.9(v23.96 7.8 ▲0.1). 배포 main e596cad → Vercel assets/index-Db5RIH2_.js · gh-pages ae370ab assets/index-DDzZGMvo.js, 둘 다 0.8.97 (v23.97)·SW moaplan-v23.97.",
- "note_v2398": "v23.98 (0.8.98) — v23.97 평가 후속 무료 범위 UX 5묶음+교차검증 정리: 03c 지도 폴백 설명 상자에 이유·한계 문구 동기화(거리·도보 어림값·영업시간·평점 없음 · 배지 title 동일) · 05c 견본 리포트 하단 '팀 패스(지금 무료 · 베타)' 용어 통일 · 05h 랜드마크 후속 배너를 토스트(topActive) 동안 미루고 토스트 종료/닫기 뒤 표시(4.2초 안전 타이머 · 미니 칩만 유지) · 페이월 '베타' 기준 줄 한 곳으로(CTA '30일 무료 체험 켜기' · 칩 '지금 무료 · 실결제 없음') · 장식 아이콘 aria-hidden·게스트 띠 aria-label 문구 일치·PlanOption hint/hintSub 제거. 단위 10라운드 5차 1,900/1,900(잔여 11,468 · 475×4 · 누적 9,500/19,068) · A10 14라운드 4차 180/180(90×2 · rls 128·rpc 26·limit 26 · 14라운드 720/1,004). v2398 단위 8/8·화면 25/25·라이브 69/69(게스트 204 · DB 7) · 회귀 단위 65종·화면 63종(v2335·v2337~v2398 데모)·v2334 실서버 13/13·directions 26·directions:live 17·invite 47·ui 42·qa 49·pages 44 전부 통과 · build:demo 복원. Gemini Pro 교차검증 [상]0/[중]0/[하]3(Toast topActive 의존성·타이머 ref·testid 이름 → [하]2 반영). 3자 외부 평가: Gemini Pro 이미지 18장 1차 8.2 → 최종 8.3(8.4/8.3/8.4/8.0/8.2/8.3) · Duck.ai GPT-6 Luna 8.2(8.1/8.7/7.9/8.3/7.8/8.2) · Claude Haiku 5.5 7.8(7.6/8.3/7.8/8.1/7.0/7.8) → 3자 평균 8.1(v23.97 7.9 ▲0.2 · 목표 8.5 대비 −0.4). 배포 main 2df5176 → Vercel assets/index-tA9P6IeH.js · gh-pages ad32978 assets/index-fd2DhzVY.js, 둘 다 0.8.98 (v23.98)·SW moaplan-v23.98."
+ "note_v2398": "v23.98 (0.8.98) — v23.97 평가 후속 무료 범위 UX 5묶음+교차검증 정리: 03c 지도 폴백 설명 상자에 이유·한계 문구 동기화(거리·도보 어림값·영업시간·평점 없음 · 배지 title 동일) · 05c 견본 리포트 하단 '팀 패스(지금 무료 · 베타)' 용어 통일 · 05h 랜드마크 후속 배너를 토스트(topActive) 동안 미루고 토스트 종료/닫기 뒤 표시(4.2초 안전 타이머 · 미니 칩만 유지) · 페이월 '베타' 기준 줄 한 곳으로(CTA '30일 무료 체험 켜기' · 칩 '지금 무료 · 실결제 없음') · 장식 아이콘 aria-hidden·게스트 띠 aria-label 문구 일치·PlanOption hint/hintSub 제거. 단위 10라운드 5차 1,900/1,900(잔여 11,468 · 475×4 · 누적 9,500/19,068) · A10 14라운드 4차 180/180(90×2 · rls 128·rpc 26·limit 26 · 14라운드 720/1,004). v2398 단위 8/8·화면 25/25·라이브 69/69(게스트 204 · DB 7) · 회귀 단위 65종·화면 63종(v2335·v2337~v2398 데모)·v2334 실서버 13/13·directions 26·directions:live 17·invite 47·ui 42·qa 49·pages 44 전부 통과 · build:demo 복원. Gemini Pro 교차검증 [상]0/[중]0/[하]3(Toast topActive 의존성·타이머 ref·testid 이름 → [하]2 반영). 3자 외부 평가: Gemini Pro 이미지 18장 1차 8.2 → 최종 8.3(8.4/8.3/8.4/8.0/8.2/8.3) · Duck.ai GPT-6 Luna 8.2(8.1/8.7/7.9/8.3/7.8/8.2) · Claude Haiku 5.5 7.8(7.6/8.3/7.8/8.1/7.0/7.8) → 3자 평균 8.1(v23.97 7.9 ▲0.2 · 목표 8.5 대비 −0.4). 배포 main 2df5176 → Vercel assets/index-tA9P6IeH.js · gh-pages ad32978 assets/index-fd2DhzVY.js, 둘 다 0.8.98 (v23.98)·SW moaplan-v23.98.",
+ "note_v2399": "v23.99 (0.8.99) — v23.98 평가 후속 무료 범위 UX 6묶음+교차검증 [하]2: 페이월 CTA 아래 고지·칩 한 상자 한 문장('누르면 30일 기능이 바로 켜져요 · 출시 후에만 1명이 결제해요') · 날씨 무료 API 실패 폴백+다시 시도(weather.failed · ChecklistTab checklist-weather-fallback/retry · TravelBar · retryWeather) · 05c 하단 11px ink-soft 대비 · 04b 홈 예시 일정 AI 아래로 이동+내 일정 있으면 기본 접힘(토글·aria-controls) · 03c 지도 메타 컴팩트 · 게스트 공유 시트 이전 안내 상자+백업·복원 안내 32px+마이 경고 카드 한 줄. 교차검증(Gemini Pro · diff 12파일) [상]0/[중]0/[하]2(aria-controls 대상·retryWeather 경합 가드 → 반영). 단위 10라운드 6차 1,900/1,900(잔여 9,568 · 475×4 · 누적 11,400/19,068) · A10 14라운드 5차 완주 284/284(71×4 · rls 200·rpc 42·limit 42 · 14라운드 1,004/1,004 100%). v2399 단위 8/8·화면 17/17·라이브 76/76(게스트 204 · DB 7) · 회귀 단위 66종·화면 64종(v2335·v2337~v2399 데모)·v2334 13/13·directions 26·directions:live 17·invite 47·ui 42·qa 49·pages 44. 3자 외부 평가: Gemini Pro 이미지 19장 1차 8.3 → 최종 8.3(8.4/8.5/8.3/8.1/8.3/8.3) · GPT-6 Luna 8.2(8.2/8.7/8.1/8.2/7.9/8.2) · Haiku 5.5 7.5(7.0/8.0/7.4/8.2/6.6/7.5) → 3자 평균 8.0(▼0.1 · 목표 8.5까지 −0.5). 배포 main cc93b97 → Vercel assets/index-BlLkvAex.js · gh-pages assets/index-BVCS42Su.js, 둘 다 0.8.99 (v23.99)·SW moaplan-v23.99."
 }
