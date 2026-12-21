@@ -1731,8 +1731,20 @@ try {
     await p.reload({ waitUntil: 'networkidle' }).catch(() => undefined);
     await p.waitForTimeout(1500);
     await waitHome(p);
-    const planCard = (await p.getByTestId('home-hero').count()) ? p.getByTestId('home-hero').first() : p.getByTestId('plan-card').first();
-    if (await planCard.count()) { await planCard.click().catch(() => undefined); await p.waitForTimeout(2400); }
+    /* 성수동 예시(장소·좌표 있음)를 연다 — 내 일정이 히어로면 예시 묶음을 펼쳐 찾는다. */
+    let simCard = p.getByRole('button', { name: /성수동/ }).first();
+    if ((await simCard.count()) === 0) {
+      const exToggle = p.getByTestId('home-example-toggle').first();
+      if (await exToggle.count()) { await exToggle.click().catch(() => undefined); await p.waitForTimeout(600); }
+      simCard = p.getByRole('button', { name: /성수동/ }).first();
+    }
+    if ((await simCard.count()) === 0) {
+      const endedToggle = p.getByTestId('home-ended-toggle').first();
+      if (await endedToggle.count()) { await endedToggle.click().catch(() => undefined); await p.waitForTimeout(800); }
+      simCard = p.getByRole('button', { name: /성수동/ }).first();
+    }
+    if ((await simCard.count()) === 0) simCard = p.getByTestId('home-hero').first();
+    if (await simCard.count()) { await simCard.scrollIntoViewIfNeeded().catch(() => undefined); await simCard.click().catch(() => undefined); await p.waitForTimeout(2400); }
     for (let i = 0; i < 10; i += 1) {
       if (await p.getByTestId('route-gap-estimate').count()) break;
       await p.evaluate(() => window.scrollBy(0, 320));
@@ -1790,11 +1802,15 @@ try {
       try {
         const at = new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString();
         const entry = (loc) => ({ location: loc, current: { temp: 18, text: '맑음', emoji: '☀️', location: loc, source: 'live' }, days: [], source: 'live', fetchedAt: at });
-        localStorage.setItem('moaplan:weather:v1', JSON.stringify({ '서울': entry('서울'), '성수동': entry('서울'), '오사카': entry('오사카'), '제주': entry('제주') }));
+        const m = {}; for (const k of ['서울','성수동','오사카','일본 오사카','오사카 2박 3일','제주','부산','일본']) m[k] = entry(k.includes('성수') ? '서울' : k.includes('오사카') ? '오사카' : k); localStorage.setItem('moaplan:weather:v1', JSON.stringify(m));
       } catch { /* ignore */ }
     }).catch(() => undefined);
+    await p.goto(`${BASE}/#/`, { waitUntil: 'networkidle' }).catch(() => undefined);
     await p.reload({ waitUntil: 'networkidle' }).catch(() => undefined);
     await p.waitForTimeout(1700);
+    await waitHome(p);
+    const weatherPlan2 = (await p.getByTestId('home-hero').count()) ? p.getByTestId('home-hero').first() : p.getByTestId('plan-card').first();
+    if (await weatherPlan2.count()) { await weatherPlan2.click().catch(() => undefined); await p.waitForTimeout(2400); }
     await p.getByRole('button', { name: /^준비물$/ }).first().click().catch(() => undefined);
     await p.waitForTimeout(1400);
     let staleLive = null;
