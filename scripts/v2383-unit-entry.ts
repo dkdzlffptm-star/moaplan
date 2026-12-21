@@ -38,8 +38,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.101', BUILD_TAG);
-  ok(pkg.version === '0.8.101', pkg.version);
+  ok(BUILD_TAG === 'v23.102', BUILD_TAG);
+  ok(pkg.version === '0.8.102', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -98,7 +98,7 @@ check("④ 페이월 — '패스에서 열려요' 2열 칸(높이 동일) · 중
   for (const word of ['AI 코스', '영수증', '정산 리포트', '오프라인팩', '포토북 사진 담기']) {
     ok(block.includes(word), `칸 이름 '${word}' 가 없다`);
   }
-  ok(/2회↑ 무제한/.test(block) && /3장↑ 무제한/.test(block) && /30장↑ 무제한/.test(block), '무료 한도 → 무제한 대비가 없다');
+  ok(/\{tr\('2회↑', '2\+'\)\}<\/span> <span[^>]*>\{tr\('무제한', 'unlimited'\)\}/.test(block) && /\{tr\('3장↑', '3\+'\)\}<\/span> <span[^>]*>\{tr\('무제한', 'unlimited'\)\}/.test(block) && /\{tr\('30장↑', '30\+'\)\}<\/span> <span[^>]*>\{tr\('무제한', 'unlimited'\)\}/.test(block), '무료 한도 → 무제한 대비가 없다');
   ok(/data-testid="pro-sample-report"/.test(previews) && /data-testid="pro-sample-offline"/.test(previews), '미리보기 알약 2개가 견본 줄에 없다');
   ok(!/pro-glance-row/.test(pro), "중복 '한눈에' 3행 표가 남았다");
   ok(/data-testid="pro-compare-glance"/.test(pro) && /data-testid="pro-free-baseline"/.test(pro) && /data-testid="pro-free-forever"/.test(pro), '경계 카드 구조(기준 줄·계속 무료)가 사라졌다');
@@ -116,7 +116,7 @@ check('⑤ 빈 일정 집중 — 빈 날 요약 카드 숨김 · 상단 위치 �
   ok(sumAt > 0, 'timeline-summary 가 사라졌다(항목이 있는 날에는 남아야 한다)');
   const sumBefore = tl.slice(Math.max(0, sumAt - 700), sumAt);
   /* v23.83 ④ 보정(교차검증 [상]) — 항목이 없어도 예산·편집 상태면 요약을 남긴다. */
-  ok(/\(local\.length > 0 \|\| budget > 0 \|\| editing\) && \(/.test(sumBefore), '빈 날에 요약 카드를 숨기는 조건이 없다');
+  ok(/\(local\.length > 0 \|\| budget > 0 \|\| editing\) && (?:!\(landmarkFollowUp && budget === 0 && !editing\) && )?\(/.test(sumBefore), '빈 날에 요약 카드를 숨기는 조건이 없다');
   const plan = code('src/components/plan/PlanScreen.tsx');
   ok(/'위치 공유'를 켜면 일행과 실시간 위치가 함께 보여요\./.test(plan), '상단 위치 공유 안내가 한 문장으로 줄지 않았다');
   ok(!/서로 어디쯤인지 함께 볼 수 있어요/.test(plan), '되풀이하던 두 번째 문장이 남았다');

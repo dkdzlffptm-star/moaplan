@@ -887,7 +887,13 @@ export function PlanScreen({
       .then((info) => {
         if (seq !== weatherRetrySeq.current) return;
         setForecast(info);
-        /* v23.101 ② — 재시도 결과(성공/실패)를 사용자에게 분명히 피드백한다. */
+        /*
+         * v23.101 ② — 재시도 결과(성공/실패)를 사용자에게 분명히 피드백한다.
+         * v23.102 ① — 결과 토스트를 화면 아래(기본 88px)에 띄우면 준비물 빈 화면의
+         * '해외여행 기본팩 7개 한 번에 담기' CTA 를 가려 버린다(실화면 확인). 같은 메시지는 폴백 줄 아래
+         * 인라인(checklist-weather-retry-result)에도 있으므로, 토스트는 아래 CTA 를 가리지 않는
+         * 상단 컴팩트 알약(placement: 'top')으로 띄운다.
+         */
         if (info?.failed) {
           setWeatherRetryFailed(true);
           toast.show(
@@ -896,10 +902,11 @@ export function PlanScreen({
               'Tried again — weather is still unavailable. Please retry shortly.',
             ),
             'error',
+            { placement: 'top' },
           );
         } else {
           setWeatherRetryFailed(false);
-          toast.show(tr('날씨를 다시 불러왔어요.', 'Weather loaded again.'), 'success');
+          toast.show(tr('날씨를 다시 불러왔어요.', 'Weather loaded again.'), 'success', { placement: 'top' });
         }
       })
       .catch(() => undefined)

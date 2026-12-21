@@ -314,15 +314,31 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
            * 항목 문구·testid(pro-sample-report/offline)·카드 높이 예산(≤260 · CTA 위)은 그대로다.
            */}
           <div className="border-t border-[#F2F4F6] bg-[#FBFCFD] px-2.5 py-0.5" data-testid="pro-pass-unlocks">
-            <p className="text-[12px] font-extrabold leading-4 text-brand-700">{tr('패스에서 열려요', 'Unlocked with a pass')}</p>
+            {/*
+             * v23.102 ④ — '패스에서 열려요' 제목 줄 오른쪽에 '무료 → 팀 패스' 범례를 같은 줄에 둔다(높이 증가 0).
+             * 아래 각 칸의 왼쪽 숫자는 회색(무료 한도), 오른쪽은 파랑(패스에서 열리는 범위)으로 나눠 색만으로
+             * "2회↑ 무제한"의 방향이 읽히게 한다 — 문구·innerText 계약은 그대로다.
+             */}
+            <div className="flex items-center justify-between gap-1">
+              <p className="text-[12px] font-extrabold leading-4 text-brand-700">{tr('패스에서 열려요', 'Unlocked with a pass')}</p>
+              <p className="shrink-0 whitespace-nowrap text-[12px] font-bold leading-4 text-ink-mute" data-testid="pro-unlock-legend">
+                <span className="font-bold text-ink-soft">{tr('무료', 'Free')}</span>
+                <span aria-hidden="true"> → </span>
+                <span className="font-extrabold text-brand-700">{tr('팀 패스', 'Team Pass')}</span>
+              </p>
+            </div>
             <ul className="mt-0.5 grid grid-cols-2 gap-x-1 gap-y-[3px] text-[12px]">
               <li className="flex h-6 items-center justify-between gap-1 rounded-md bg-white px-1.5 ring-1 ring-[#EAF0F7]">
                 <span className="truncate font-semibold text-ink-soft">{tr('AI 코스', 'AI course')}</span>
-                <span className="shrink-0 font-extrabold text-brand-700">{tr('2회↑ 무제한', '2+ unlimited')}</span>
+                <span className="shrink-0">
+                  <span className="font-bold text-ink-soft">{tr('2회↑', '2+')}</span> <span className="font-extrabold text-brand-700">{tr('무제한', 'unlimited')}</span>
+                </span>
               </li>
               <li className="flex h-6 items-center justify-between gap-1 rounded-md bg-white px-1.5 ring-1 ring-[#EAF0F7]">
                 <span className="truncate font-semibold text-ink-soft">{tr('영수증', 'Receipts')}</span>
-                <span className="shrink-0 font-extrabold text-brand-700">{tr('3장↑ 무제한', '3+ unlimited')}</span>
+                <span className="shrink-0">
+                  <span className="font-bold text-ink-soft">{tr('3장↑', '3+')}</span> <span className="font-extrabold text-brand-700">{tr('무제한', 'unlimited')}</span>
+                </span>
               </li>
               <li
                 className="flex h-6 items-center justify-between gap-1 rounded-md bg-white px-1.5 ring-1 ring-[#EAF0F7]"
@@ -348,7 +364,9 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
                   <span className="truncate font-semibold text-ink-soft">{tr('포토북 사진 담기', 'Photo book')}</span>
                 </span>
                 <span className="flex h-6 items-center justify-end gap-1 rounded-md bg-white px-1.5 ring-1 ring-[#EAF0F7]">
-                  <span className="shrink-0 font-extrabold text-brand-700">{tr('30장↑ 무제한', '30+ unlimited')}</span>
+                  <span className="shrink-0">
+                    <span className="font-bold text-ink-soft">{tr('30장↑', '30+')}</span> <span className="font-extrabold text-brand-700">{tr('무제한', 'unlimited')}</span>
+                  </span>
                 </span>
               </li>
             </ul>

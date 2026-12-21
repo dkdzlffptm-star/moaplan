@@ -45,8 +45,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.101', BUILD_TAG);
-  ok(pkg.version === '0.8.101', pkg.version);
+  ok(BUILD_TAG === 'v23.102', BUILD_TAG);
+  ok(pkg.version === '0.8.102', pkg.version);
   for (const name of ['verify:v2397:unit', 'verify:v2397', 'v2397-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -138,7 +138,7 @@ check("⑤ 페이월 '패스에서 열려요' 포토북 2열 리듬 — col-span
   ok(liAt > 0, '포토북 2열 li 가 없다');
   const liBlock = pro.slice(liAt, liAt + 760);
   ok((liBlock.match(/flex h-6 items-center/g) ?? []).length === 2, '포토북 li 안 두 칸이 h-6 이 아니다');
-  ok(/포토북 사진 담기/.test(liBlock) && /Photo book/.test(liBlock) && /30장↑ 무제한/.test(liBlock) && /30\+ unlimited/.test(liBlock), '포토북 문구가 바뀌었다');
+  ok(/포토북 사진 담기/.test(liBlock) && /Photo book/.test(liBlock) && /\{tr\('30장↑', '30\+'\)\}<\/span> <span[^>]*>\{tr\('무제한', 'unlimited'\)\}/.test(liBlock), '포토북 문구가 바뀌었다');
   ok((pro.match(/h-6 items-center justify-between/g) ?? []).length >= 4 || (pro.match(/flex h-6 items-center/g) ?? []).length >= 6, '2열 칸 높이가 24px 로 유지되지 않았다');
   const outsideTerms = pro.replace(/<details[\s\S]*?<\/details>/g, '');
   ok((outsideTerms.match(/3,900원/g) ?? []).length === 1, `약관 밖 3,900원 표기가 ${(outsideTerms.match(/3,900원/g) ?? []).length}곳이다(1곳이어야 함)`);

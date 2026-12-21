@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronDown, ChevronUp, CornerUpRight, Hand, Info, Lock, Map as MapIcon, Maximize2, Minimize2, Plus } from 'lucide-react';
 import type { Plan, PlanItem } from '../../types';
 import { dayDistanceKm, haversineKm, realCoordsOf, routeGapLabel } from '../../lib/geo';
@@ -104,6 +104,32 @@ export function RouteMap({
    * 각 배지를 누르면 근거가 열리는 v23.52 ① 계약과, 근거가 열린 동안 기본 줄을 거두는 v23.53 ② 계약은 그대로다.
    */
   const [metaOpen, setMetaOpen] = useState(false);
+  /* v23.102 ①-b — 카드 안으로 조회를 한정하기 위한 루트 ref(교차검증 [중] — 전역 선택자 의존 축소). */
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  /*
+   * v23.102 ①-b — 지도 메타 아코디언(v23.101 03c)을 펼치면 카드가 약 60px 길어지면서 맨 아래 구간 칩 목록
+   * (route-map-segments)의 마지막 줄이 화면 아래 고정 탭바에 반쯤 가렸다(실화면 확인 · Gemini·Haiku 공통 지적).
+   * 펼침 직후 한 번만, 구간 목록의 아래 끝이 탭바 위로 올라오도록 그만큼 화면을 스크롤해 준다.
+   * v23.102 교차검증 [중] — 펼침이 **닫힘→열림**으로 바뀐 순간에만 돈다(day·plan 변경이나 지도 토글 같은
+   * 다른 상태 변화에 반응해 스크롤이 튀지 않게 metaWasOpen 으로 상승 에지를 가둔다).
+   */
+  const metaWasOpen = useRef(false);
+  useEffect(() => {
+    const rising = metaOpen && !metaWasOpen.current;
+    metaWasOpen.current = metaOpen;
+    if (!rising || !show) return;
+    const timer = window.setTimeout(() => {
+      const segs = rootRef.current?.querySelector('[data-testid="route-map-segments"]') ?? null;
+      if (!segs) return;
+      const nav = document.querySelector('nav.fixed.inset-x-0.bottom-0');
+      const navTop = nav ? nav.getBoundingClientRect().top : window.innerHeight;
+      const bottom = segs.getBoundingClientRect().bottom;
+      const overlapPx = bottom - (navTop - 10);
+      /* 즉시 이동(애니메이션 없음) — 펼침 직후 바로 아래 카드까지 한 번에 시야에 들어오게 한다. */
+      if (overlapPx > 0) window.scrollBy(0, Math.ceil(overlapPx));
+    }, 60);
+    return () => window.clearTimeout(timer);
+  }, [metaOpen, show]);
   /**
    * 지도 출처 근거는 **지금 그려진 지도**를 말해야 한다 — 구글맵을 보면서 'OpenStreetMap'이라고 적으면
    * v23.23 에서 한 번 고쳤던 잘못 읽기(배지 쪽)를 상세 문장에서 되풀이하는 셈이다.
@@ -321,7 +347,7 @@ export function RouteMap({
   }, [located]);
 
   return (
-    <div className="card overflow-hidden">
+    <div ref={rootRef} className="card overflow-hidden">
       <div className="flex items-center justify-between gap-2 border-b border-[#F2F4F6] px-3.5 py-2.5">
         <div className="flex min-w-0 items-center gap-1.5">
           <MapIcon size={15} className="shrink-0 text-brand" />

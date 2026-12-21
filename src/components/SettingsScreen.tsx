@@ -51,7 +51,7 @@ import {
   type RestoreCompleteNotice,
 } from '../lib/backupMemory';
 import { clearOfflinePacksForUser } from '../lib/offlinePack';
-import { clearGuestImportHint } from '../lib/guestImport';
+import { clearGuestImportHint, readGuestImportHint, shouldOfferGuestImport } from '../lib/guestImport';
 import { formatShort, localISODate } from '../lib/date';
 import { getThemeMode, setThemeMode, type ThemeMode } from '../lib/theme';
 import { copyText } from '../lib/format';
@@ -136,6 +136,12 @@ export function SettingsScreen({
    */
   const [restoreNotice, setRestoreNotice] = useState<RestoreCompleteNotice | null>(() => readRestoreComplete());
   const standalone = isStandalone();
+  /*
+   * v23.102 ③ — 게스트로 쓰다 다른 계정으로 로그인하면 그 일정은 이 계정에 없다(자동 이관은 보류).
+   * 홈에는 가져오기 카드가 있지만 마이는 백업 파일이 있을 때만 한 줄을 보여 줬다 — 전환 사실이
+   * 기기에 남아 있는 동안에는 백업 유무와 상관없이 한 줄로 복원 경로를 알려 준다(복원 완료 배너가 뜼면 숨김).
+   */
+  const loginRestoreHint = shouldOfferGuestImport(user, !user.is_guest ? readGuestImportHint() : null);
 
   useEffect(() => {
     setInstallable(canPromptInstall());
@@ -702,6 +708,15 @@ export function SettingsScreen({
               {tr(
                 "게스트 때 백업해 두었다면 '백업 파일에서 복원'으로 이 계정에 불러와요.",
                 "Backed up as a guest? Use 'Restore from a backup file' to bring it into this account.",
+              )}
+            </p>
+          )}
+          {/* v23.102 ③ — 게스트 → 로그인 직후 마이에서도 복원 안내 한 줄(백업 유무 무관 · 전환 사실이 남아 있을 때만). */}
+          {!user.is_guest && loginRestoreHint && !restoreNotice && !readLastBackupAt() && (
+            <p className="mt-1 text-[12px] font-semibold leading-snug text-brand-700" data-testid="me-login-restore-hint">
+              {tr(
+                "예전 게스트 일정이 있다면 마이 › '백업 파일에서 복원'으로 가져올 수 있어요.",
+                "Have plans from guest mode? Use My › 'Restore from a backup file' to bring them into this account.",
               )}
             </p>
           )}

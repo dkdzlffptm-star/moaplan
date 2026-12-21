@@ -338,9 +338,11 @@ export function GuestSaveSheet({
            * v23.101 ③ — 별도 파란 상자로 떠 있던 '지금 할 일 한 줄'(guest-sheet-next-step)을 녹색 카드 안으로 합쳐
            * 정보 층위를 하나 줄였다. 단계 칩 바로 아래에서 같은 흐름(칩 → 다음 할 일 → 버튼)으로 읽힌다.
            */}
+          {/* v23.102 ② — 녹색 안전 카드 안에 파란 상자·흰 경로 상자가 겹쳐 '상자 속 상자'로 읽히던 것을 줄인다(Gemini).
+              다음 할 일은 상자 없이 브랜드 글자 한 줄로, 경로는 상자 없이 12px 두 줄로 둔다(문구·testid·role 그대로). */}
           <div className="mt-1">
             <p
-              className="flex items-center gap-1.5 rounded-xl bg-[#EEF5FF] px-2.5 py-1 text-[13px] font-bold leading-snug text-brand-700"
+              className="flex items-center gap-1.5 text-[13px] font-bold leading-snug text-brand-700"
               data-testid="guest-sheet-next-step"
               data-step={nextStep}
               role="status"
@@ -355,7 +357,7 @@ export function GuestSaveSheet({
            * 마이 › 고급의 내보내기가 `moaplan-backup-<날짜>.json` 으로 만든다.
            * v23.81 ① — 두 줄로 늘어나던 경로를 한 줄 상자로 압축(중복 설명 제거)하고 12px 로 읽기 쉽게.
            */}
-          <p className="mt-0.5 rounded-lg bg-[#FBFDFC] px-2 py-0.5 text-[12px] leading-[15px] text-[#0B6B4F]/90 ring-1 ring-[#D7EBE0]" data-testid="guest-sheet-backup-path">
+          <p className="mt-0.5 text-[12px] leading-[15px] text-[#0B6B4F]/90" data-testid="guest-sheet-backup-path">
             <span className="block">
               {tr('백업 저장 → 다운로드 › moaplan-backup-날짜.json', 'Save backup → Downloads › moaplan-backup-date.json')}
             </span>

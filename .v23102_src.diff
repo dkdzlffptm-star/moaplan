@@ -1,0 +1,258 @@
+diff --git a/package.json b/package.json
+index 6c60c1d..c7d1019 100644
+--- a/package.json
++++ b/package.json
+@@ -1,7 +1,7 @@
+ {
+   "name": "moaplan",
+   "private": true,
+-  "version": "0.8.101",
++  "version": "0.8.102",
+   "type": "module",
+   "description": "모아플랜 - 일상과 여행 일정을 한곳에 모아 관리하는 모바일 퍼스트 플래너",
+   "scripts": {
+@@ -283,7 +283,10 @@
+     "verify:v23100:unit": "node_modules/.bin/esbuild scripts/v23100-unit-entry.ts --bundle --format=esm --platform=node --outfile=qa-results/v23100-unit.mjs --define:import.meta.env='{\"BASE_URL\": \"/\", \"PROD\": false, \"VITE_SUPABASE_URL\": \"\", \"VITE_SUPABASE_ANON_KEY\": \"\", \"VITE_GOOGLE_MAPS_API_KEY\": \"\", \"VITE_KAKAO_MAPS_API_KEY\": \"\", \"VITE_SOCIAL_LOGIN_ENABLED\": \"\"}' && node qa-results/v23100-unit.mjs",
+     "verify:v23101": "node scripts/v23101-check.mjs",
+     "v23101-live-shots": "node scripts/v23101-live-shots.mjs",
+-    "verify:v23101:unit": "node_modules/.bin/esbuild scripts/v23101-unit-entry.ts --bundle --format=esm --platform=node --outfile=qa-results/v23101-unit.mjs --define:import.meta.env='{\"BASE_URL\": \"/\", \"PROD\": false, \"VITE_SUPABASE_URL\": \"\", \"VITE_SUPABASE_ANON_KEY\": \"\", \"VITE_GOOGLE_MAPS_API_KEY\": \"\", \"VITE_KAKAO_MAPS_API_KEY\": \"\", \"VITE_SOCIAL_LOGIN_ENABLED\": \"\"}' && node qa-results/v23101-unit.mjs"
++    "verify:v23101:unit": "node_modules/.bin/esbuild scripts/v23101-unit-entry.ts --bundle --format=esm --platform=node --outfile=qa-results/v23101-unit.mjs --define:import.meta.env='{\"BASE_URL\": \"/\", \"PROD\": false, \"VITE_SUPABASE_URL\": \"\", \"VITE_SUPABASE_ANON_KEY\": \"\", \"VITE_GOOGLE_MAPS_API_KEY\": \"\", \"VITE_KAKAO_MAPS_API_KEY\": \"\", \"VITE_SOCIAL_LOGIN_ENABLED\": \"\"}' && node qa-results/v23101-unit.mjs",
++    "verify:v23102": "node scripts/v23102-check.mjs",
++    "v23102-live-shots": "node scripts/v23102-live-shots.mjs",
++    "verify:v23102:unit": "node_modules/.bin/esbuild scripts/v23102-unit-entry.ts --bundle --format=esm --platform=node --outfile=qa-results/v23102-unit.mjs --define:import.meta.env='{\"BASE_URL\": \"/\", \"PROD\": false, \"VITE_SUPABASE_URL\": \"\", \"VITE_SUPABASE_ANON_KEY\": \"\", \"VITE_GOOGLE_MAPS_API_KEY\": \"\", \"VITE_KAKAO_MAPS_API_KEY\": \"\", \"VITE_SOCIAL_LOGIN_ENABLED\": \"\"}' && node qa-results/v23102-unit.mjs"
+   },
+   "dependencies": {
+     "@capacitor/android": "^8.6.3",
+diff --git a/public/sw.js b/public/sw.js
+index ea786e4..7daa23e 100644
+--- a/public/sw.js
++++ b/public/sw.js
+@@ -5,7 +5,7 @@
+  * - 지도 타일 같은 외부 요청은 건드리지 않는다(오프라인 안내는 앱이 직접 표시).
+  * - 새 버전이 설치되면 바로 활성화하고, 열려 있는 화면은 앱이 '새로고침' 배너로 알린다.
+  */
+-const VERSION = 'moaplan-v23.101';
++const VERSION = 'moaplan-v23.102';
+ const SHELL = new URL('./', self.registration.scope).toString();
+ const SHELL_INDEX = new URL('index.html', self.registration.scope).toString();
+ 
+diff --git a/src/components/GuestSaveSheet.tsx b/src/components/GuestSaveSheet.tsx
+index 1c82911..0ac253d 100644
+--- a/src/components/GuestSaveSheet.tsx
++++ b/src/components/GuestSaveSheet.tsx
+@@ -338,9 +338,11 @@ export function GuestSaveSheet({
+            * v23.101 ③ — 별도 파란 상자로 떠 있던 '지금 할 일 한 줄'(guest-sheet-next-step)을 녹색 카드 안으로 합쳐
+            * 정보 층위를 하나 줄였다. 단계 칩 바로 아래에서 같은 흐름(칩 → 다음 할 일 → 버튼)으로 읽힌다.
+            */}
++          {/* v23.102 ② — 녹색 안전 카드 안에 파란 상자·흰 경로 상자가 겹쳐 '상자 속 상자'로 읽히던 것을 줄인다(Gemini).
++              다음 할 일은 상자 없이 브랜드 글자 한 줄로, 경로는 상자 없이 12px 두 줄로 둔다(문구·testid·role 그대로). */}
+           <div className="mt-1">
+             <p
+-              className="flex items-center gap-1.5 rounded-xl bg-[#EEF5FF] px-2.5 py-1 text-[13px] font-bold leading-snug text-brand-700"
++              className="flex items-center gap-1.5 text-[13px] font-bold leading-snug text-brand-700"
+               data-testid="guest-sheet-next-step"
+               data-step={nextStep}
+               role="status"
+@@ -355,7 +357,7 @@ export function GuestSaveSheet({
+            * 마이 › 고급의 내보내기가 `moaplan-backup-<날짜>.json` 으로 만든다.
+            * v23.81 ① — 두 줄로 늘어나던 경로를 한 줄 상자로 압축(중복 설명 제거)하고 12px 로 읽기 쉽게.
+            */}
+-          <p className="mt-0.5 rounded-lg bg-[#FBFDFC] px-2 py-0.5 text-[12px] leading-[15px] text-[#0B6B4F]/90 ring-1 ring-[#D7EBE0]" data-testid="guest-sheet-backup-path">
++          <p className="mt-0.5 text-[12px] leading-[15px] text-[#0B6B4F]/90" data-testid="guest-sheet-backup-path">
+             <span className="block">
+               {tr('백업 저장 → 다운로드 › moaplan-backup-날짜.json', 'Save backup → Downloads › moaplan-backup-date.json')}
+             </span>
+diff --git a/src/components/ProModal.tsx b/src/components/ProModal.tsx
+index 4924994..de7ae15 100644
+--- a/src/components/ProModal.tsx
++++ b/src/components/ProModal.tsx
+@@ -314,15 +314,31 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose:
+            * 항목 문구·testid(pro-sample-report/offline)·카드 높이 예산(≤260 · CTA 위)은 그대로다.
+            */}
+           <div className="border-t border-[#F2F4F6] bg-[#FBFCFD] px-2.5 py-0.5" data-testid="pro-pass-unlocks">
+-            <p className="text-[12px] font-extrabold leading-4 text-brand-700">{tr('패스에서 열려요', 'Unlocked with a pass')}</p>
++            {/*
++             * v23.102 ④ — '패스에서 열려요' 제목 줄 오른쪽에 '무료 → 팀 패스' 범례를 같은 줄에 둔다(높이 증가 0).
++             * 아래 각 칸의 왼쪽 숫자는 회색(무료 한도), 오른쪽은 파랑(패스에서 열리는 범위)으로 나눠 색만으로
++             * "2회↑ 무제한"의 방향이 읽히게 한다 — 문구·innerText 계약은 그대로다.
++             */}
++            <div className="flex items-center justify-between gap-1">
++              <p className="text-[12px] font-extrabold leading-4 text-brand-700">{tr('패스에서 열려요', 'Unlocked with a pass')}</p>
++              <p className="text-[12px] font-bold leading-4 text-ink-mute" data-testid="pro-unlock-legend">
++                <span className="font-bold text-ink-soft">{tr('무료', 'Free')}</span>
++                <span aria-hidden="true"> → </span>
++                <span className="font-extrabold text-brand-700">{tr('팀 패스', 'Team Pass')}</span>
++              </p>
++            </div>
+             <ul className="mt-0.5 grid grid-cols-2 gap-x-1 gap-y-[3px] text-[12px]">
+               <li className="flex h-6 items-center justify-between gap-1 rounded-md bg-white px-1.5 ring-1 ring-[#EAF0F7]">
+                 <span className="truncate font-semibold text-ink-soft">{tr('AI 코스', 'AI course')}</span>
+-                <span className="shrink-0 font-extrabold text-brand-700">{tr('2회↑ 무제한', '2+ unlimited')}</span>
++                <span className="shrink-0">
++                  <span className="font-bold text-ink-soft">{tr('2회↑', '2+')}</span> <span className="font-extrabold text-brand-700">{tr('무제한', 'unlimited')}</span>
++                </span>
+               </li>
+               <li className="flex h-6 items-center justify-between gap-1 rounded-md bg-white px-1.5 ring-1 ring-[#EAF0F7]">
+                 <span className="truncate font-semibold text-ink-soft">{tr('영수증', 'Receipts')}</span>
+-                <span className="shrink-0 font-extrabold text-brand-700">{tr('3장↑ 무제한', '3+ unlimited')}</span>
++                <span className="shrink-0">
++                  <span className="font-bold text-ink-soft">{tr('3장↑', '3+')}</span> <span className="font-extrabold text-brand-700">{tr('무제한', 'unlimited')}</span>
++                </span>
+               </li>
+               <li
+                 className="flex h-6 items-center justify-between gap-1 rounded-md bg-white px-1.5 ring-1 ring-[#EAF0F7]"
+@@ -348,7 +364,9 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose:
+                   <span className="truncate font-semibold text-ink-soft">{tr('포토북 사진 담기', 'Photo book')}</span>
+                 </span>
+                 <span className="flex h-6 items-center justify-end gap-1 rounded-md bg-white px-1.5 ring-1 ring-[#EAF0F7]">
+-                  <span className="shrink-0 font-extrabold text-brand-700">{tr('30장↑ 무제한', '30+ unlimited')}</span>
++                  <span className="shrink-0">
++                    <span className="font-bold text-ink-soft">{tr('30장↑', '30+')}</span> <span className="font-extrabold text-brand-700">{tr('무제한', 'unlimited')}</span>
++                  </span>
+                 </span>
+               </li>
+             </ul>
+diff --git a/src/components/SettingsScreen.tsx b/src/components/SettingsScreen.tsx
+index f258f40..8ef5008 100644
+--- a/src/components/SettingsScreen.tsx
++++ b/src/components/SettingsScreen.tsx
+@@ -51,7 +51,7 @@ import {
+   type RestoreCompleteNotice,
+ } from '../lib/backupMemory';
+ import { clearOfflinePacksForUser } from '../lib/offlinePack';
+-import { clearGuestImportHint } from '../lib/guestImport';
++import { clearGuestImportHint, readGuestImportHint, shouldOfferGuestImport } from '../lib/guestImport';
+ import { formatShort, localISODate } from '../lib/date';
+ import { getThemeMode, setThemeMode, type ThemeMode } from '../lib/theme';
+ import { copyText } from '../lib/format';
+@@ -136,6 +136,12 @@ export function SettingsScreen({
+    */
+   const [restoreNotice, setRestoreNotice] = useState<RestoreCompleteNotice | null>(() => readRestoreComplete());
+   const standalone = isStandalone();
++  /*
++   * v23.102 ③ — 게스트로 쓰다 다른 계정으로 로그인하면 그 일정은 이 계정에 없다(자동 이관은 보류).
++   * 홈에는 가져오기 카드가 있지만 마이는 백업 파일이 있을 때만 한 줄을 보여 줬다 — 전환 사실이
++   * 기기에 남아 있는 동안에는 백업 유무와 상관없이 한 줄로 복원 경로를 알려 준다(복원 완료 배너가 뜼면 숨김).
++   */
++  const loginRestoreHint = shouldOfferGuestImport(user, !user.is_guest ? readGuestImportHint() : null);
+ 
+   useEffect(() => {
+     setInstallable(canPromptInstall());
+@@ -705,6 +711,15 @@ export function SettingsScreen({
+               )}
+             </p>
+           )}
++          {/* v23.102 ③ — 게스트 → 로그인 직후 마이에서도 복원 안내 한 줄(백업 유무 무관 · 전환 사실이 남아 있을 때만). */}
++          {!user.is_guest && loginRestoreHint && !restoreNotice && (
++            <p className="mt-1 text-[12px] font-semibold leading-snug text-brand-700" data-testid="me-login-restore-hint">
++              {tr(
++                "예전 게스트 일정이 있다면 마이 › '백업 파일에서 복원'으로 가져올 수 있어요.",
++                "Have plans from guest mode? Use My › 'Restore from a backup file' to bring them into this account.",
++              )}
++            </p>
++          )}
+           <div className="mt-2.5 grid grid-cols-2 gap-2">
+             <button
+               type="button"
+diff --git a/src/components/plan/PlanScreen.tsx b/src/components/plan/PlanScreen.tsx
+index fb21554..537cd27 100644
+--- a/src/components/plan/PlanScreen.tsx
++++ b/src/components/plan/PlanScreen.tsx
+@@ -887,7 +887,13 @@ export function PlanScreen({
+       .then((info) => {
+         if (seq !== weatherRetrySeq.current) return;
+         setForecast(info);
+-        /* v23.101 ② — 재시도 결과(성공/실패)를 사용자에게 분명히 피드백한다. */
++        /*
++         * v23.101 ② — 재시도 결과(성공/실패)를 사용자에게 분명히 피드백한다.
++         * v23.102 ① — 결과 토스트를 화면 아래(기본 88px)에 띄우면 준비물 빈 화면의
++         * '해외여행 기본팩 7개 한 번에 담기' CTA 를 가려 버린다(실화면 확인). 같은 메시지는 폴백 줄 아래
++         * 인라인(checklist-weather-retry-result)에도 있으므로, 토스트는 아래 CTA 를 가리지 않는
++         * 상단 컴팩트 알약(placement: 'top')으로 띄운다.
++         */
+         if (info?.failed) {
+           setWeatherRetryFailed(true);
+           toast.show(
+@@ -896,10 +902,11 @@ export function PlanScreen({
+               'Tried again — weather is still unavailable. Please retry shortly.',
+             ),
+             'error',
++            { placement: 'top' },
+           );
+         } else {
+           setWeatherRetryFailed(false);
+-          toast.show(tr('날씨를 다시 불러왔어요.', 'Weather loaded again.'), 'success');
++          toast.show(tr('날씨를 다시 불러왔어요.', 'Weather loaded again.'), 'success', { placement: 'top' });
+         }
+       })
+       .catch(() => undefined)
+diff --git a/src/components/plan/RouteMap.tsx b/src/components/plan/RouteMap.tsx
+index f7b4c86..0c7f1c3 100644
+--- a/src/components/plan/RouteMap.tsx
++++ b/src/components/plan/RouteMap.tsx
+@@ -1,4 +1,4 @@
+-import { useMemo, useRef, useState } from 'react';
++import { useEffect, useMemo, useRef, useState } from 'react';
+ import { ChevronDown, ChevronUp, CornerUpRight, Hand, Info, Lock, Map as MapIcon, Maximize2, Minimize2, Plus } from 'lucide-react';
+ import type { Plan, PlanItem } from '../../types';
+ import { dayDistanceKm, haversineKm, realCoordsOf, routeGapLabel } from '../../lib/geo';
+@@ -104,6 +104,26 @@ export function RouteMap({
+    * 각 배지를 누르면 근거가 열리는 v23.52 ① 계약과, 근거가 열린 동안 기본 줄을 거두는 v23.53 ② 계약은 그대로다.
+    */
+   const [metaOpen, setMetaOpen] = useState(false);
++  /*
++   * v23.102 ①-b — 지도 메타 아코디언(v23.101 03c)을 펼치면 카드가 약 60px 길어지면서 맨 아래 구간 칩 목록
++   * (route-map-segments)의 마지막 줄이 화면 아래 고정 탭바에 반쯤 가렸다(실화면 확인 · Gemini·Haiku 공통 지적).
++   * 펼침 직후 한 번만, 구간 목록의 아래 끝이 탭바 위로 올라오도록 그만큼 화면을 스크롤해 준다.
++   * (접힐 때·사용자가 직접 스크롤한 뒤에는 건드리지 않는다.)
++   */
++  useEffect(() => {
++    if (!metaOpen || !show) return;
++    const timer = window.setTimeout(() => {
++      const segs = document.querySelector('[data-testid="route-map-segments"]');
++      if (!segs) return;
++      const nav = document.querySelector('nav.fixed.inset-x-0.bottom-0');
++      const navTop = nav ? nav.getBoundingClientRect().top : window.innerHeight;
++      const bottom = segs.getBoundingClientRect().bottom;
++      const overlapPx = bottom - (navTop - 10);
++      /* 즉시 이동(애니메이션 없음) — 펼침 직후 바로 아래 카드까지 한 번에 시야에 들어오게 한다. */
++      if (overlapPx > 0) window.scrollBy(0, Math.ceil(overlapPx));
++    }, 60);
++    return () => window.clearTimeout(timer);
++  }, [metaOpen, show, day, plan.id]);
+   /**
+    * 지도 출처 근거는 **지금 그려진 지도**를 말해야 한다 — 구글맵을 보면서 'OpenStreetMap'이라고 적으면
+    * v23.23 에서 한 번 고쳤던 잘못 읽기(배지 쪽)를 상세 문장에서 되풀이하는 셈이다.
+diff --git a/src/components/plan/TimelineTab.tsx b/src/components/plan/TimelineTab.tsx
+index 8679b06..e711298 100644
+--- a/src/components/plan/TimelineTab.tsx
++++ b/src/components/plan/TimelineTab.tsx
+@@ -682,7 +682,13 @@ export function TimelineTab({
+        * 항목이 있는 날의 요약·예산·편집 계약은 그대로다.
+        */}
+       {/* v23.83 ④ 보정 — 항목이 없어도 예산이 잡혀 있거나 편집 중이면 요약(예산 칩·편집)을 남긴다(교차검증 [상]). */}
+-      {(local.length > 0 || budget > 0 || editing) && (
++      {/*
++       * v23.102 ④-b — 추천 랜드마크 직후 후속 안내 배너(지도에 1번 핀이 찍혔어요)가 떠 있는 동안에는
++       * 요약 카드('장소 1곳 · 예상 지출 0원')를 잠시 숨긴다. 미니 칩 + 배너 + 요약 카드가 세 층으로 쌓여
++       * 첫 장소 카드(도톤보리)가 첫 화면 아래로 밀리던 것을 줄인다(Gemini 제안 — 첫 카드가 첫 화면 안에 오게).
++       * 배너를 닫으면 요약 카드는 그대로 돌아온다.
++       */}
++      {(local.length > 0 || budget > 0 || editing) && !landmarkFollowUp && (
+       <div className="rounded-box border border-hairline bg-white px-3 py-2" data-testid="timeline-summary">
+         <div className="flex items-baseline justify-between gap-2 text-[11.5px] text-ink-mute">
+           <span className="min-w-0 truncate">
+diff --git a/src/lib/version.ts b/src/lib/version.ts
+index 9521c69..d6d8c68 100644
+--- a/src/lib/version.ts
++++ b/src/lib/version.ts
+@@ -7,7 +7,7 @@
+  *
+  * `scripts/v239-unit-entry.ts` 가 `package.json`·`public/sw.js` 와 이 값을 대조한다.
+  */
+-export const APP_VERSION = '0.8.101';
+-export const BUILD_TAG = 'v23.101';
++export const APP_VERSION = '0.8.102';
++export const BUILD_TAG = 'v23.102';
+ export const APP_VERSION_LABEL = `${APP_VERSION} (${BUILD_TAG})`;
+ export const SW_CACHE_VERSION = `moaplan-${BUILD_TAG}`;

@@ -53,8 +53,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.101', BUILD_TAG);
-  ok(pkg.version === '0.8.101', pkg.version);
+  ok(BUILD_TAG === 'v23.102', BUILD_TAG);
+  ok(pkg.version === '0.8.102', pkg.version);
   for (const name of ['verify:v2397:unit', 'verify:v2397', 'v2397-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -176,7 +176,7 @@ check("⑥ 페이월 문구 명료화 — '지금 무료'·'출시 후 3,900원'
   for (const id of ['pro-option-price-sub', 'pro-status-now', 'pro-status-launch', 'pro-free-baseline', 'pro-free-forever', 'pro-pass-example', 'pro-compare-glance', 'pro-pass-unlocks', 'pro-sample-previews', 'pro-terms-accordion', 'pro-trial-start', 'pro-cta-beta-chip', 'pro-beta-note']) {
     ok(pro.includes(`data-testid="${id}"`), `${id} 가 사라졌다`);
   }
-  ok(/포토북 사진 담기/.test(pro) && /30장↑ 무제한/.test(pro), '포토북 2열 칸이 사라졌다');
+  ok(/포토북 사진 담기/.test(pro) && /\{tr\('30장↑', '30\+'\)\}<\/span> <span[^>]*>\{tr\('무제한', 'unlimited'\)\}/.test(pro), '포토북 2열 칸이 사라졌다');
   ok(/일정 1건 3,900원/.test(pro) && /VAT가 포함된 금액/.test(pro) && /Google Play에서 결제·해지·환불/.test(pro), '약관 사실이 사라졌다');
   return "지금 무료 / 출시 후 3,900원 · 힌트 두 줄 0 · 기준 줄 기기 1대·최대 10명 통합 · 칩 '지금 무료 · 실결제 없음' · 노트 '누르면 30일 기능이 바로 켜져요' · 3,900원 1곳";
 });

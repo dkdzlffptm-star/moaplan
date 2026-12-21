@@ -42,8 +42,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.101', BUILD_TAG);
-  ok(pkg.version === '0.8.101', pkg.version);
+  ok(BUILD_TAG === 'v23.102', BUILD_TAG);
+  ok(pkg.version === '0.8.102', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -112,7 +112,7 @@ check('④ 중요 고지 13px 상향 + 게스트 시트 하단 밀도 — 로그
   const g = code('src/components/GuestSaveSheet.tsx');
   ok(/text-\[13px\] font-semibold leading-snug text-\[#7A5A12\]"\s*\n?\s*data-testid="guest-sheet-login-note"/.test(g.replace(/\n\s*/g, '\n')) || /px-1 text-\[13px\] font-semibold leading-snug text-\[#7A5A12\]/.test(g), '로그인 고지가 13px 이 아니다');
   ok(/text-\[13px\] leading-snug text-\[#0B6B4F\]\/85" data-testid="guest-sheet-steps-note"/.test(g), '복원 안내(steps-note)가 13px 이 아니다');
-  ok(/rounded-xl bg-\[#EEF5FF\] px-2\.5 py-1 text-\[13px\] font-bold leading-snug text-brand-700"\s*\n?\s*data-testid="guest-sheet-next-step"/.test(g), '다음 할 일(next-step)이 13px 이 아니다');
+  ok(/className="flex items-center gap-1\.5 text-\[13px\] font-bold leading-snug text-brand-700"\s*\n?\s*data-testid="guest-sheet-next-step"/.test(g), '다음 할 일(next-step)이 13px 이 아니다(v23.102 ② 상자 없이)');
   ok(/rounded-xl bg-\[#EEF5FF\] px-3 py-1\.5 text-\[13px\] font-semibold leading-snug text-brand-700" data-testid="guest-sheet-demo-note"/.test(g), '데모 고지가 13px 이 아니다');
   ok(/data-testid="guest-sheet-login-group"/.test(g) && /border-t border-\[#EEF1F5\] pt-2/.test(g), '1단계/2단계 구분선 그룹이 없다');
   ok(/data-testid="guest-sheet-login-note"/.test(g) && /로그인 → 복원까지 해야 이 계정에 남아요/.test(g), '복원 문장이 사라졌다');
@@ -144,7 +144,7 @@ check("⑤ 페이월 5행 비교 정리 — 중복 접힌 비교표(pro-compare-
   for (const word of ['AI 코스', '영수증', '정산 리포트', '오프라인팩', '포토북 사진 담기']) {
     ok(block.includes(word), `칸 이름 '${word}' 가 없다`);
   }
-  ok(/2회↑ 무제한/.test(block) && /3장↑ 무제한/.test(block) && /30장↑ 무제한/.test(block), '무료 한도 → 무제한 대비가 없다');
+  ok(/\{tr\('2회↑', '2\+'\)\}<\/span> <span[^>]*>\{tr\('무제한', 'unlimited'\)\}/.test(block) && /\{tr\('3장↑', '3\+'\)\}<\/span> <span[^>]*>\{tr\('무제한', 'unlimited'\)\}/.test(block) && /\{tr\('30장↑', '30\+'\)\}<\/span> <span[^>]*>\{tr\('무제한', 'unlimited'\)\}/.test(block), '무료 한도 → 무제한 대비가 없다');
   ok(/CSV·PDF/.test(block) && /저장·열람/.test(block), '정산 리포트·오프라인팩 패스 값이 칸에 없다');
   ok(!/pro-sample-report/.test(block) && !/pro-sample-offline/.test(block), '미리보기 알약이 아직 격자 칸 안에 있다');
   ok(/data-testid="pro-sample-previews"/.test(pro), '견본 미리보기 줄이 없다');

@@ -43,8 +43,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.101', BUILD_TAG);
-  ok(pkg.version === '0.8.101', pkg.version);
+  ok(BUILD_TAG === 'v23.102', BUILD_TAG);
+  ok(pkg.version === '0.8.102', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -67,7 +67,7 @@ check('② 샘플 미리보기 — 예시 데이터 견본(정산 리포트 PDF 
   ok(/data-testid="pro-sample-report"/.test(pro) && /data-testid="pro-sample-offline"/.test(pro), '페이월 경계 카드에 샘플 미리보기 진입이 없다');
   ok(/SamplePreviewSheet/.test(pro) && /setSampleOpen\('report'\)/.test(pro) && /setSampleOpen\('offline'\)/.test(pro), '페이월이 샘플 모달을 열지 않는다');
   const proAt = pro.indexOf('data-testid="pro-pass-unlocks"');
-  const unlocks = pro.slice(proAt, proAt + 4200);
+  const unlocks = pro.slice(proAt, proAt + 5400);
   ok(unlocks.indexOf('pro-sample-report') > 0 && unlocks.indexOf('pro-sample-offline') > 0, '샘플 진입이 경계 카드 안에 없다');
   /* v23.83 ③ — 이름 표기가 '오프라인팩' 으로 통일되고 알약은 칸 안으로 들어갔다. */
   ok(unlocks.includes('정산 리포트') && unlocks.includes('오프라인팩') && /rounded-full/.test(unlocks) && /무료 미리보기/.test(unlocks), '경계 카드 샘플 항목(알약형 미리보기)이 바뀌었다');

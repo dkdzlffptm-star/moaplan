@@ -61,7 +61,7 @@ check('② 지도 배지 — 네 배지가 모두 눌리는 버튼이고 근거 
   ok(/4km/.test(rm) && /직선거리/.test(rm), '이동시간 근거(직선·도보 4km/h)가 화면 문구에 없다');
   ok(/영업시간/.test(rm) && /평점/.test(rm), '장소 데이터 한계(영업시간·평점 없음) 문구가 없다');
   /* 文구를 늘리지 않는다 — 근거는 '누를 때만' 보인다(항상 보이는 줄은 기존 한 줄 그대로). */
-  const always = rm.slice(rm.indexOf('data-testid="map-note"'), rm.indexOf('data-testid="route-map-segments"'));
+  const always = rm.slice(rm.indexOf('data-testid="map-note"'), rm.lastIndexOf('data-testid="route-map-segments"'));
   ok(/\{badgeDetail && \(/.test(always), '근거 줄이 조건 없이 항상 그려진다');
   ok(!/(^|\n)\s*\{trText\(BADGE_DETAIL\[badgeDetail\]\.ko/.test(always.replace(/\{badgeDetail && \([\s\S]*?\)\}/, '')), '근거 문장이 항상 보이는 자리에 있다');
   ok(/배지를 누르면 근거/.test(always), "상시 줄에 '배지를 누르면 근거' 안내가 없다");

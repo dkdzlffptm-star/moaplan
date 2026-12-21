@@ -682,7 +682,14 @@ export function TimelineTab({
        * 항목이 있는 날의 요약·예산·편집 계약은 그대로다.
        */}
       {/* v23.83 ④ 보정 — 항목이 없어도 예산이 잡혀 있거나 편집 중이면 요약(예산 칩·편집)을 남긴다(교차검증 [상]). */}
-      {(local.length > 0 || budget > 0 || editing) && (
+      {/*
+       * v23.102 ④-b — 추천 랜드마크 직후 후속 안내 배너(지도에 1번 핀이 찍혔어요)가 떠 있는 동안에는
+       * 요약 카드('장소 1곳 · 예상 지출 0원')를 잠시 숨긴다. 미니 칩 + 배너 + 요약 카드가 세 층으로 쌓여
+       * 첫 장소 카드(도톤보리)가 첫 화면 아래로 밀리던 것을 줄인다(Gemini 제안 — 첫 카드가 첫 화면 안에 오게).
+       * 배너를 닫으면 요약 카드는 그대로 돌아온다.
+        * v23.102 교차검증 [중] — 예산을 쓰거나 편집 중이면(그 카드의 예산 칩·편집 버튼이 필요) 숨기지 않는다.
+       */}
+      {(local.length > 0 || budget > 0 || editing) && !(landmarkFollowUp && budget === 0 && !editing) && (
       <div className="rounded-box border border-hairline bg-white px-3 py-2" data-testid="timeline-summary">
         <div className="flex items-baseline justify-between gap-2 text-[11.5px] text-ink-mute">
           <span className="min-w-0 truncate">

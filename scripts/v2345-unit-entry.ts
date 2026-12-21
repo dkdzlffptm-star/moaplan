@@ -91,7 +91,7 @@ check('③ 홈 하단 PWA 안내에 라벨이 붙었다', () => {
 check('④ 페이월 경계 격자에 포토북 행 — 마이 혜택 문구와 일치(v23.84 ④ 비교표 통합)', () => {
   const pro = code('src/components/ProModal.tsx');
   ok(/포토북 사진 담기/.test(pro), '포토북 행이 없다');
-  ok(/30장↑ 무제한/.test(pro), '포토북 무료/패스 값 불일치');
+  ok(/\{tr\('30장↑', '30\+'\)\}<\/span> <span[^>]*>\{tr\('무제한', 'unlimited'\)\}/.test(pro), '포토북 무료/패스 값 불일치');
   const gridStart = pro.indexOf('data-testid="pro-pass-unlocks"');
   const grid = pro.slice(gridStart, pro.indexOf('data-testid="pro-sample-previews"'));
   const rows = (grid.match(/flex h-6 items-center justify-between/g) ?? []).length;
