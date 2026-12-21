@@ -355,15 +355,14 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
                 <span className="shrink-0 font-extrabold text-brand-700">{tr('저장·열람', 'Save·view')}</span>
               </li>
               {/*
-               * v23.96 ④ — 홀로 가로 행으로 떨어지던 '포토북 사진 담기 30장↑ 무제한'을 2열 규격에 맞춘다
-               * (Gemini Pro: 단독 행이라 윗줄 대비 리듬이 깨짐). 한 항목(li) 안에서 같은 높이·테두리의 두 칸으로
-               * 나눠 좌표 라벨·우측 값이 다른 줄과 같은 열선에 앉게 한다(간격·높이 24px·문구·testid 유지).
+               * v23.96 ④ — 홀로 가로 행으로 떨어지던 '포토북 사진 담기 30장↑ 무제한'을 2열 규격에 맞춘다.
+               * v23.103 ② — 그 2열 분할이 오히려 왼쪽에 값 없는 빈 칸을 남겼다(Gemini Pro: '포토북 행 정렬이
+               * 다른 항목과 다르다'). 다른 칸과 **같은 한 칸 구조**(라벨 왼쪽 · 값 오른쪽 · 같은 24px 테두리)로
+               * 되돌리되, 가로 전체(col-span-2) 한 칸 안에서 라벨은 첫 열 왼쪽 선에, 값은 둘째 열 오른쪽 선에 앉는다.
                */}
-              <li className="col-span-2 grid grid-cols-2 gap-x-1">
+              <li className="col-span-2" title={tr('무료는 일정당 30장까지 · 팀 패스는 무제한', '30 photos per plan free · unlimited with a pass')}>
                 <span className="flex h-6 items-center justify-between gap-1 rounded-md bg-white px-1.5 ring-1 ring-[#EAF0F7]">
                   <span className="truncate font-semibold text-ink-soft">{tr('포토북 사진 담기', 'Photo book')}</span>
-                </span>
-                <span className="flex h-6 items-center justify-end gap-1 rounded-md bg-white px-1.5 ring-1 ring-[#EAF0F7]">
                   <span className="shrink-0">
                     <span className="font-bold text-ink-soft">{tr('30장↑', '30+')}</span> <span className="font-extrabold text-brand-700">{tr('무제한', 'unlimited')}</span>
                   </span>
@@ -485,13 +484,16 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
             {/*
              * v23.99 ① — CTA 아래 고지와 칩을 **한 문장으로 고정**한다(Claude Haiku 5.5 5 수익 7.0 · 공통 병목:
              * '지금은 베타 기간'과 '출시 후 3,900원'을 함께 읽어야 과금 여부가 분명해지던 문제).
-             * 칩이 지금 조건(무료·실결제 없음)을, 오른쪽 문장이 누르는 동작과 출시 후 조건(1명만 결제)을 이어 말한다.
-             * 금액은 옵션 카드 '출시 후 3,900원' 한 곳(v23.43 ④)·'베타'는 기준 줄 한 곳(v23.98 ③) 계약을 그대로 지킨다.
+             * 칩이 지금 조건(무료·실결제 없음)을, 오른쪽 문장이 누르는 동작을 이어 말한다.
+             * v23.103 ② — '출시 후에만 1명이 결제해요'가 위 기준 줄('출시 후 1명 결제로 최대 10명 · 유료 전환 예정')과
+             * 같은 말을 두 번 하고 있어(Gemini Pro: 상·하단 베타 고지 중복) 걷어낸다. 출시 후 조건은 기준 줄 한 곳이
+             * 맡고, CTA 옆 고지는 누른 뒤 무슨 일이 일어나는지만 말한다(칩은 지금 조건 그대로).
+             * 금액은 옵션 카드 '출시 후 3,900원' 한 곳(v23.43 ④)·'베타'는 기준 줄 한 곳(v23.98 ③) 계약도 그대로다.
              */}
             <p className="text-center text-[12.5px] font-bold leading-relaxed text-[#6B4A08]" data-testid="pro-beta-note">
               {tr(
-                '누르면 30일 기능이 바로 켜져요 · 출시 후에만 1명이 결제해요',
-                'Turns on 30-day features right away · after launch, only one person pays',
+                '누르면 30일 기능이 바로 켜져요',
+                'Turns on 30-day features right away',
               )}
             </p>
           </div>

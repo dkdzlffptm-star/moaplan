@@ -609,3 +609,9 @@ html[data-top-toast='hint'] .plan-toast-spacer {
   height: 56px;
   margin-top: 2px;
 }
+/* v23.103 ① — 상단 토스트가 떠 있는 동안 아래 '위치 공유' 말풍선은 조금 더 내려 스치지 않게 한다.
+   실측(390×844): 알약 아래 끝 140px · 띠 윗변 154px(14px) → 여기서 8px 더 벌어 22px(계약 ≥ 16px).
+   말풍선이 없을 때는 아무 영향이 없다(자리 확보 38px·56px 계약은 그대로). */
+html[data-top-toast] [data-testid='live-hint'] {
+  margin-top: 12px;
+}

@@ -15,6 +15,7 @@ import { dayMapOverseas } from '../../lib/mapScope';
 import { spreadOverlapping } from '../../lib/pinSpread';
 import { directionsUrl, googleRouteUrl } from '../../lib/mapLinks';
 import { timeText } from '../../lib/itemOrder';
+import { LAYOUT } from '../../lib/layout';
 
 /**
  * 배지별 '근거' 문구 — 화면에 그대로 보이는 말이라 title 과 같은 내용을 담는다.
@@ -120,14 +121,15 @@ export function RouteMap({
     if (!segs) return;
     const nav = document.querySelector('nav.fixed.inset-x-0.bottom-0');
     const navTop = nav ? nav.getBoundingClientRect().top : window.innerHeight;
-    const overlapPx = segs.getBoundingClientRect().bottom - (navTop - 10);
+    /* v23.103 ⑤ — 탭바 위 여유(10px)·보정 지연(60ms)은 layout.ts 공통 상수. */
+    const overlapPx = segs.getBoundingClientRect().bottom - (navTop - LAYOUT.navTopGap);
     if (overlapPx > 0) window.scrollBy(0, Math.ceil(overlapPx));
   };
   useEffect(() => {
     const rising = metaOpen && !metaWasOpen.current;
     metaWasOpen.current = metaOpen;
     if (!rising || !show) return;
-    const timer = window.setTimeout(scrollSegmentsAboveNav, 60);
+    const timer = window.setTimeout(scrollSegmentsAboveNav, LAYOUT.scrollCorrectionDelay);
     return () => window.clearTimeout(timer);
   }, [metaOpen, show]);
   /*
@@ -136,7 +138,7 @@ export function RouteMap({
    */
   useEffect(() => {
     if (!metaOpen || !badgeDetail) return;
-    const timer = window.setTimeout(scrollSegmentsAboveNav, 60);
+    const timer = window.setTimeout(scrollSegmentsAboveNav, LAYOUT.scrollCorrectionDelay);
     return () => window.clearTimeout(timer);
   }, [badgeDetail, metaOpen]);
   /**

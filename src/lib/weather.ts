@@ -286,6 +286,16 @@ function writeCache(destination: string, info: ForecastInfo) {
 }
 
 const memory = new Map<string, ForecastInfo>();
+/**
+ * v23.103 ⑤ — 외부 무료 API(Open-Meteo) 호출 간격 · 중복 요청 묶기.
+ *   · 같은 여행지 요청이 동시에 두 번 들어오면(in-flight) 하나의 요청을 함께 쓴다.
+ *   · 실패(429 · 오프라인 · 형식 오류)는 30초 동안 기억해, 화면을 다시 열 때마다 곧바로 같은 요청을
+ *     되풀이하지 않는다. '다시 시도'(force=true)는 이 간격과 캐시를 건너뛰고 곧바로 다시 받는다.
+ *   · 성공 값은 기존 30분 캐시(TTL)를 그대로 쓴다.
+ */
+const FAIL_RETRY_MS = 30 * 1000;
+const inflight = new Map<string, Promise<ForecastInfo | null>>();
+const failedAt = new Map<string, number>();
 
 /**
  * 여행지의 현재 날씨 + 16일 예보를 한 번에 받아 온다.
@@ -294,14 +304,7 @@ const memory = new Map<string, ForecastInfo>();
 export async function fetchForecast(destination: string, force = false): Promise<ForecastInfo | null> {
   const coord = destinationCoord(destination);
   if (!coord) return null;
-
-  if (!force) {
-    const cached = memory.get(cacheKey(destination)) ?? readCache(destination);
-    if (cached) {
-      memory.set(cacheKey(destination), cached);
-      return cached;
-    }
-  }
+  const key = cacheKey(destination);
 
   const fallback = (): ForecastInfo => ({
     location: coord.label,
@@ -315,24 +318,57 @@ export async function fetchForecast(destination: string, force = false): Promise
     fetchedAt: new Date().toISOString(),
   });
 
-  try {
+  if (!force) {
+    const cached = memory.get(key) ?? readCache(destination);
+    if (cached) {
+      memory.set(key, cached);
+      return cached;
+    }
+    const shared = inflight.get(key);
+    if (shared) return shared;
+    const failAt = failedAt.get(key);
+    if (failAt !== undefined && Date.now() - failAt < FAIL_RETRY_MS) return fallback();
+  }
+
+  const run = (async (): Promise<ForecastInfo> => {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 4500);
-    const url =
-      `https://api.open-meteo.com/v1/forecast?latitude=${coord.lat}&longitude=${coord.lng}` +
-      '&current=temperature_2m,weather_code' +
-      '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max' +
-      '&forecast_days=16&timezone=auto';
-    const res = await fetch(url, { signal: controller.signal });
-    clearTimeout(timer);
-    if (!res.ok) return fallback();
-    const parsed = parseOpenMeteo(await res.json(), coord.label);
-    if (!parsed) return fallback();
-    memory.set(cacheKey(destination), parsed);
-    writeCache(destination, parsed);
-    return parsed;
-  } catch {
-    return fallback();
+    try {
+      const url =
+        `https://api.open-meteo.com/v1/forecast?latitude=${coord.lat}&longitude=${coord.lng}` +
+        '&current=temperature_2m,weather_code' +
+        '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max' +
+        '&forecast_days=16&timezone=auto';
+      const res = await fetch(url, { signal: controller.signal });
+      if (!res.ok) {
+        failedAt.set(key, Date.now());
+        return fallback();
+      }
+      const parsed = parseOpenMeteo(await res.json(), coord.label);
+      if (!parsed) {
+        failedAt.set(key, Date.now());
+        return fallback();
+      }
+      /* v23.103 교차검증 [중] — 저장소 쓰기가 실패해도(사파리 프라이빗 등) 이미 받은 값을 버리지 않는다. */
+      memory.set(key, parsed);
+      writeCache(destination, parsed);
+      failedAt.delete(key);
+      return parsed;
+    } catch {
+      failedAt.set(key, Date.now());
+      return fallback();
+    } finally {
+      /* v23.103 교차검증 [중] — fetch 가 예외로 끝나도 4.5초 타이머가 남지 않는다. */
+      clearTimeout(timer);
+    }
+  })();
+
+  /* force 가 아니면 같은 요청을 함께 쓰고, 실패로 끝났으면 30초간 기억한다. */
+  if (!force) inflight.set(key, run);
+  try {
+    return await run;
+  } finally {
+    if (inflight.get(key) === run) inflight.delete(key);
   }
 }
 

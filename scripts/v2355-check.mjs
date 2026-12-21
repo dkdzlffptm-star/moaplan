@@ -121,6 +121,13 @@ try {
         scrollW: document.documentElement.scrollWidth,
       };
     });
+  /* v23.103 ③ 계약 갱신 — 게스트가 항목이 있는 일정을 열면 '이 기기에만 있어요' 띠가 먼저 보이고(상단 띠 1겹),
+     '위치 공유' 말풍선은 띠를 접으면 보인다(닫지 않고 미룸). */
+  const stripFirst103 = await p.evaluate(() => ({ strip: Boolean(document.querySelector('[data-testid="guest-first-save-strip"]')), hint: Boolean(document.querySelector('[data-testid="live-hint"]')) }));
+  if (stripFirst103.strip && !stripFirst103.hint) {
+    await p.getByTestId('guest-first-save-strip-close').click().catch(() => undefined);
+    await p.waitForTimeout(450);
+  }
   const head0 = await measureHead();
   record('① 헤더 계약 유지 — 한 띠 안에 위치 공유·여행 모드, 보이는 글자 위치 공유(4자)', head0.hasGroup && Boolean(head0.live) && Boolean(head0.sw) && head0.liveText === '위치 공유' && /^위치 공유 \(/.test(head0.liveAria), `dest=${head0.dest?.w}px live=${head0.live?.w}×${head0.live?.h}px switch=${head0.sw?.w}px`);
   record('① 목적지 폭 ≥ 240px(v2354 계약) · 390 가로 넘침 0', (head0.dest?.w ?? 0) >= 240 && head0.scrollW <= 390, `dest=${head0.dest?.w}px scrollW=${head0.scrollW}`);

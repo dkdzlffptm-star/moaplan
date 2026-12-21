@@ -46,9 +46,11 @@ check('② 토스트가 홈 FAB(아래 70~120px) 위로 올라간다 — 화면�
   const toast = read('src/components/ui/Toast.tsx');
   ok(toast.includes('var(--toast-bottom,88px)'), '토스트가 화면별 오프셋 변수를 쓰지 않는다');
   const app = read('src/App.tsx');
-  ok(/route\.name === 'home' \? '140px' : '88px'/.test(app), 'App 이 홈에서만 토스트를 올리지 않는다');
+  /* v23.103 ⑤ 계약 갱신 — 아래 여백 숫자는 layout.ts 공통 상수(LAYOUT.toastBottomHome/Default)에서 읽는다 */
+  ok(/route\.name === 'home' \? LAYOUT\.toastBottomHome : LAYOUT\.toastBottomDefault/.test(app) && /import \{ LAYOUT \} from '\.\/lib\/layout';/.test(app), 'App 이 홈에서만 토스트를 올리지 않는다');
   /* FAB: bottom 58px + pb-3(12) = 아래에서 70px, 높이 50px → 위 끝이 아래에서 120px */
-  const home = Number((app.match(/route\.name === 'home' \? '(\d+)px'/) ?? [])[1] ?? 0);
+  const layoutSrc = read('src/lib/layout.ts');
+  const home = Number((layoutSrc.match(/toastBottomHome:\s*(\d+)/) ?? [])[1] ?? 0);
   ok(home >= 122, `홈 토스트 ${home}px — FAB 위(아래에서 122px 이상)여야 한다`);
   const fab = read('src/components/HomeScreen.tsx');
   ok(fab.includes('bottom-[calc(env(safe-area-inset-bottom,0px)+58px)]'), 'FAB bottom 기준이 바뀌었다 — 토스트 계산을 다시 맞춰야 한다');

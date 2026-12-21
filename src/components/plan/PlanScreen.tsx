@@ -897,10 +897,13 @@ export function PlanScreen({
         if (info?.failed) {
           setWeatherRetryFailed(true);
           toast.show(
-            tr(
-              '다시 시도했지만 아직 날씨를 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.',
-              'Tried again — weather is still unavailable. Please retry shortly.',
-            ),
+            /*
+             * v23.103 ① — 상단 알약은 한 줄(360px 포함)로 끝나야 한다. 예전 문장('다시 시도했지만 아직 날씨를
+             * 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.')은 390px에서도 끝이 '잠시 뒤 ...'로 잘렸다(Gemini Pro).
+             * 같은 사실을 짧게 줄여 말줄임 없이 한 줄에 끝내고, 자세한 재시도 안내는 폴백 줄 아래
+             * 인라인(checklist-weather-retry-result)이 그대로 맡는다.
+             */
+            tr('다시 시도했지만 아직 못 불러왔어요', 'Tried again — still unavailable'),
             'error',
             { placement: 'top' },
           );
@@ -2428,7 +2431,13 @@ export function PlanScreen({
          */}
         {/* v23.89 ② — 랜드마크 1탭 직후에는 다음 행동 안내(landmark-next-action)가 한 줄을 맡으므로, 같은 자리의
             1회성 위치 공유 말풍선은 잠시 비켜 준다(닫지 않음 — 안내를 닫으면 다시 보인다). 상단 4층 중첩 완화. */}
-        {liveHintOpen && !compactTop && !(landmarkFollowUp && dayItems.length > 0) && (
+        {/*
+         * v23.103 ③ — '위치 공유' 말풍선과 '이 기기에만 있어요' 게스트 백업 띠(본문 맨 위)가 한 화면에 동시에 뜨면
+         * 상단 띠가 두 겹이 된다(Gemini Pro: 02-guest-strip · 12-estimate-meaning). 둘 다 데이터 안내라
+         * 우선순위를 둔다 — 게스트 백업 띠(지금 안 받으면 잃을 수 있음)를 먼저 보이고, 1회성 말풍선은
+         * 띠를 닫거나 백업을 마치면 그때 다시 보인다(닫지 않음 — 상태는 liveHintOpen 그대로).
+         */}
+        {liveHintOpen && !compactTop && !(landmarkFollowUp && dayItems.length > 0) && !(guestStripShown && subTab === 'timeline') && (
           <div
             role="note"
             /* v23.83 ④ — 빈 일정 상단 밀도: 두 문장(공유한다 + 서로 보인다)이 같은 뜻을 되풀이하고 줄도 두 줄이었다.

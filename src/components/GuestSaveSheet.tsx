@@ -509,13 +509,18 @@ export function GuestSaveSheet({
                */}
               {backupConfirmed ? (
                 <div className="!mt-2 space-y-1.5 border-t border-[#EEF1F5] pt-2" data-testid="guest-sheet-login-group" data-state="open">
+                  {/*
+                   * v23.103 ④ — 로그인 버튼 바로 위에서 '옮기지 못한다'만 말하던 것을 '어떻게 옮기는지'까지
+                   * 상시 한 줄로 잡아 준다(Haiku 5.5: "로그인 버튼 근처에 '기존 일정은 백업 파일로 옮길 수 있어요' 상시 안내").
+                   * 긍정 경로가 앞, 주의(자동 이관 아님·카카오 새 계정)가 뒤. 이관 약속은 아니다.
+                   */}
                   <p
                     className="px-1 text-[13px] font-semibold leading-snug text-[#7A5A12]"
                     data-testid="guest-sheet-login-note"
                   >
                     {tr(
-                      '로그인해도 이 일정은 계정으로 넘어가지 않아요 · 카카오 로그인은 새 계정으로 시작돼요',
-                      'Signing in does not move these plans; Kakao starts a new account',
+                      '기존 일정은 백업 파일로 옮길 수 있어요 — 로그인해도 이 일정은 계정으로 넘어가지 않아요 · 카카오 로그인은 새 계정으로 시작돼요',
+                      'Backup file moves your existing plans — signing in does not; Kakao starts a new account',
                     )}
                   </p>
                   <button
@@ -571,13 +576,14 @@ export function GuestSaveSheet({
                     <ChevronDown size={12} className="shrink-0 transition-transform group-open:rotate-180" aria-hidden="true" />
                   </summary>
                   <div className="space-y-1.5 pb-2" data-testid="guest-sheet-login-fold-body">
+                    {/* v23.103 ④ — 접힌 로그인 안내를 펼쳤을 때도 같은 긍정 경로 문장을 유지한다(상시). */}
                     <p
                       className="px-1 text-[13px] font-semibold leading-snug text-[#7A5A12]"
                       data-testid="guest-sheet-login-note"
                     >
                       {tr(
-                        '로그인해도 이 일정은 계정으로 넘어가지 않아요 · 카카오 로그인은 새 계정으로 시작돼요',
-                        'Signing in does not move these plans; Kakao starts a new account',
+                        '기존 일정은 백업 파일로 옮길 수 있어요 — 로그인해도 이 일정은 계정으로 넘어가지 않아요 · 카카오 로그인은 새 계정으로 시작돼요',
+                        'Backup file moves your existing plans — signing in does not; Kakao starts a new account',
                       )}
                     </p>
                     <button

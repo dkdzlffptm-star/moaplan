@@ -58,8 +58,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.102', BUILD_TAG);
-  ok(pkg.version === '0.8.102', pkg.version);
+  ok(BUILD_TAG === 'v23.103', BUILD_TAG);
+  ok(pkg.version === '0.8.103', pkg.version);
   for (const name of ['verify:v23101:unit', 'verify:v23101', 'v23101-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -141,7 +141,7 @@ check("③ 날씨 폴백 연속성 — 마지막 성공 값·갱신 시각('N시
 
   const ps = code('src/components/plan/PlanScreen.tsx');
   ok(/const \[weatherRetryFailed, setWeatherRetryFailed\] = useState\(false\);/.test(ps), 'weatherRetryFailed 상태가 없다');
-  ok(/다시 시도했지만 아직 날씨를 불러오지 못했어요/.test(ps) && /날씨를 다시 불러왔어요/.test(ps), '재시도 결과 토스트 피드백이 없다');
+  ok(/다시 시도했지만 아직 못 불러왔어요/.test(ps) && /날씨를 다시 불러왔어요/.test(ps), '재시도 결과 토스트 피드백이 없다');
   ok(/onRetryWeather=\{retryWeather\}[\s\S]{0,200}weatherRetrying=\{weatherRetrying\}[\s\S]{0,200}weatherRetryFailed=\{weatherRetryFailed\}/.test(ps), 'ChecklistTab 에 재시도 결과 prop 을 넘기지 않는다');
   ok(/tr\('날씨를 잠시 불러올 수 없어요', 'Weather is temporarily unavailable'\)/.test(cl), '기존 폴백 문구 계약이 바뀌었다');
 
@@ -197,7 +197,7 @@ check("⑤ 이동 추정치 의미 강화 — '4km/h 추정' 12px 배지 · 제�
 check('⑥ 05-paywall-boundary 베타 결제 고지 — CTA 바로 아래 한 상자 한 문장 유지', () => {
   const pm = code('src/components/ProModal.tsx');
   ok(/data-testid="pro-cta-note-row"/.test(pm) && /data-testid="pro-beta-note"/.test(pm), 'CTA 아래 고지 상자가 없다');
-  ok(/누르면 30일 기능이 바로 켜져요 · 출시 후에만 1명이 결제해요/.test(pm), '베타 결제 고지 문구가 바뀌었다');
+  ok(/누르면 30일 기능이 바로 켜져요/.test(pm), '베타 결제 고지 문구가 바뀌었다');
   ok(/rounded-xl bg-\[#FFF9EC\]/.test(pm), '한 상자 배경 계약이 바뀌었다');
   const chk = read('scripts/v23101-check.mjs');
   ok(/05-paywall-boundary/.test(chk) && /pro-beta-note/.test(chk), '화면 검사가 베타 결제 고지를 회귀 확인하지 않는다');

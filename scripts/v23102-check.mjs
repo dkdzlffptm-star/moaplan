@@ -644,7 +644,7 @@ try {
     });
     record(
       "⑪-3 390px — '다시 시도'도 실패: 폴백 아래 '다시 시도했지만 아직 불러오지 못했어요…'(12px) + 오류 토스트 피드백 · 넘침 0",
-      /다시 시도했지만 아직 불러오지 못했어요/.test(retryFail.result ?? '') && retryFail.resultFs === 12 && /다시 시도했지만 아직 날씨를 불러오지 못했어요/.test(retryFail.toast ?? '') && retryFail.fallback === true && (retryFail.scrollW ?? 999) <= 390,
+      /다시 시도했지만 아직 불러오지 못했어요/.test(retryFail.result ?? '') && retryFail.resultFs === 12 && /다시 시도했지만 아직 못 불러왔어요/.test(retryFail.toast ?? '') && retryFail.fallback === true && (retryFail.scrollW ?? 999) <= 390,
       `result "${retryFail.result}" fs=${retryFail.resultFs} · toast "${retryFail.toast.slice(0, 70)}" · fallback=${retryFail.fallback}`,
     );
     await shot(p, '13-weather-retry-failed-390');
@@ -829,8 +829,8 @@ try {
       return { row: one('pro-cta-note-row'), chip: one('pro-cta-beta-chip'), note: one('pro-beta-note'), scrollW: document.documentElement.scrollWidth };
     });
     record(
-      "⑭ 390px — 05-paywall-boundary 베타 결제 고지 유지: CTA 아래 한 상자(pro-cta-note-row #FFF9EC) 안에 칩 '지금 무료 · 실결제 없음' + '누르면 30일 기능이 바로 켜져요 · 출시 후에만 1명이 결제해요'(12.5px bold #6B4A08) · 넘침 0",
-      Boolean(note.row && note.chip && note.note) && note.chip?.text === '지금 무료 · 실결제 없음' && note.note?.text === '누르면 30일 기능이 바로 켜져요 · 출시 후에만 1명이 결제해요' && note.note?.fs === 12.5 && note.note?.weight === '700' && /rgb\(107, 74, 8\)/.test(note.note?.color ?? '') && note.row?.bg === 'rgb(255, 249, 236)' && (note.scrollW ?? 999) <= 390,
+      "⑭ 390px — 05-paywall-boundary 베타 결제 고지 유지: CTA 아래 한 상자(pro-cta-note-row #FFF9EC) 안에 칩 '지금 무료 · 실결제 없음' + '누르면 30일 기능이 바로 켜져요'(12.5px bold #6B4A08) · 넘침 0",
+      Boolean(note.row && note.chip && note.note) && note.chip?.text === '지금 무료 · 실결제 없음' && note.note?.text === '누르면 30일 기능이 바로 켜져요' && note.note?.fs === 12.5 && note.note?.weight === '700' && /rgb\(107, 74, 8\)/.test(note.note?.color ?? '') && note.row?.bg === 'rgb(255, 249, 236)' && (note.scrollW ?? 999) <= 390,
       note.note ? `row "${note.row?.text}" bg=${note.row?.bg} h=${note.row?.h} · chip "${note.chip?.text}" · note "${note.note?.text}" fs=${note.note?.fs} w=${note.note?.weight} ${note.note?.color} · scrollW=${note.scrollW}` : '페이월 고지 없음',
     );
     await shot(p, '06-paywall-boundary-390');
@@ -887,7 +887,7 @@ try {
       const r = await readRetry();
       record(
         (w === 390 ? '⑮-1 390px' : '⑮-2 360px') + " — 날씨 '다시 시도' 실패: 토스트가 상단 알약(placement=top) · 폴백 아래 인라인 '다시 시도했지만 아직 불러오지 못했어요…' · '해외여행 기본팩 7개 한 번에 담기' CTA 와 겹침 0 · 넘침 0",
-        wave?.fb === true && r.placement === 'top' && /다시 시도했지만 아직 날씨를 불러오지 못했어요/.test(r.toastText) && /다시 시도했지만 아직 불러오지 못했어요/.test(r.inline) && Boolean(r.pack) && r.overlap === false && (r.scrollW ?? 999) <= w,
+        wave?.fb === true && r.placement === 'top' && /다시 시도했지만 아직 못 불러왔어요/.test(r.toastText) && /다시 시도했지만 아직 불러오지 못했어요/.test(r.inline) && Boolean(r.pack) && r.overlap === false && (r.scrollW ?? 999) <= w,
         r.placement ? `toast ${r.placement} ${r.toastTop}~${r.toastBottom} · pack ${r.pack?.top}~${r.pack?.bottom} overlap=${r.overlap} · inline "${r.inline.slice(0, 40)}" · scrollW=${r.scrollW}` : `폴백=${wave?.fb} pack=${wave?.pack} 토스트 없음`,
       );
       if (w === 390) await shot(p, '07-weather-retry-top-390');

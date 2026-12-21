@@ -295,8 +295,8 @@ try {
     scrollW: document.documentElement.scrollWidth,
   }));
   record(
-    "③-b 390px — 후속 안내를 닫으면 위치 공유 말풍선·'이 기기에만 있어요' 띠가 다시 보인다(잠시 숨김 · 닫지 않음)",
-    afterClose.follow === false && afterClose.liveHint === true && afterClose.guestStrip === true && /이 기기에만 있어요/.test(afterClose.stripText) && /백업 받기/.test(afterClose.stripText) && afterClose.scrollW <= 390,
+    "③-b 390px — 후속 안내를 닫으면 게스트 띠가 먼저 돌아오고 위치 공유 말풍선은 미룬다(v23.103 ③ · 상단 띠 1겹)",
+    afterClose.follow === false && afterClose.liveHint === false && afterClose.guestStrip === true && /이 기기에만 있어요/.test(afterClose.stripText) && /백업 받기/.test(afterClose.stripText) && afterClose.scrollW <= 390,
     `follow=${afterClose.follow} live=${afterClose.liveHint} strip=${afterClose.guestStrip} "${afterClose.stripText.slice(0, 40)}"`,
   );
 

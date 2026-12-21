@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { X } from 'lucide-react';
 import { tr } from '../../lib/i18n';
+import { LAYOUT } from '../../lib/layout';
 
 type ToastTone = 'default' | 'success' | 'error';
 
@@ -192,6 +193,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
            v23.90 ①: placement='top' 인 알림은 헤더(제목줄+목적지줄 약 101px) 바로 아래 104px 에 컴팩트 알약으로 뜬다 —
            일정 화면에서 지도·하단 영역을 가리지 않게 한다. */
         data-placement={toast?.placement ?? 'bottom'}
+        /* v23.103 ⑤ — 상단 알약 위치는 layout.ts 공통 상수(LAYOUT.toastTopOffset = 104)로도 건다.
+           Tailwind 클래스(정적 스캔)는 그대로 두고, 같은 값을 한 곳에서 읽는다. */
+        style={toast?.placement === 'top' ? { top: `calc(env(safe-area-inset-top, 0px) + ${LAYOUT.toastTopOffset}px)` } : undefined}
         className={`pointer-events-none fixed inset-x-0 z-[1000] flex justify-center ${
           toast?.placement === 'top'
             ? 'top-[calc(env(safe-area-inset-top,0px)+104px)] px-4'

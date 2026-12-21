@@ -490,11 +490,11 @@ try {
       const col = [lis[0], lis[1]].map((el) => { if (!el) return null; const r = el.getBoundingClientRect(); return { left: Math.round(r.left), right: Math.round(r.right), top: Math.round(r.top), bottom: Math.round(r.bottom) }; });
       return { count: lis.length, lastText: (last.innerText ?? '').replace(/\s+/g, ' ').trim(), cells, col, lastH: Math.round(last.getBoundingClientRect().height), scrollW: document.documentElement.scrollWidth };
     });
-    const okPhoto = Boolean(photoRow) && photoRow.count === 5 && photoRow.cells.length === 2 && photoRow.cells.every((c) => c.h === 24 && c.radius >= 4 && c.bg === 'rgb(255, 255, 255)') && photoRow.cells[0].left === photoRow.col[0]?.left && photoRow.cells[0].right === photoRow.col[0]?.right && photoRow.cells[1].left === photoRow.col[1]?.left && photoRow.cells[1].right === photoRow.col[1]?.right && photoRow.cells[0].text === '포토북 사진 담기' && photoRow.cells[1].text === '30장↑ 무제한' && photoRow.lastText === '포토북 사진 담기 30장↑ 무제한' && (photoRow.lastH ?? 99) <= 26 && (photoRow.scrollW ?? 999) <= w;
+    const okPhoto = Boolean(photoRow) && photoRow.count === 5 && photoRow.cells.length === 1 && photoRow.cells[0].h === 24 && photoRow.cells[0].radius >= 4 && photoRow.cells[0].bg === 'rgb(255, 255, 255)' && photoRow.cells[0].left === photoRow.col[0]?.left && photoRow.cells[0].right === photoRow.col[1]?.right && photoRow.cells[0].text === '포토북 사진 담기 30장↑ 무제한' && photoRow.lastText === '포토북 사진 담기 30장↑ 무제한' && (photoRow.lastH ?? 99) <= 26 && (photoRow.scrollW ?? 999) <= w;
     record(
       w === 390
-        ? "②-3 390px — '패스에서 열려요' 포토북 행 2열 리듬: 같은 높이(24px) 두 칸으로 나뉘어 윗줄 첫째·둘째 열 좌우 열선에 정렬 · 문구 유지 · 넘침 0"
-        : '②-3b 360px — 포토북 행 2열 두 칸 정렬 유지 · 가로 넘침 0',
+        ? "②-3 390px — '패스에서 열려요' 포토북 행 정렬 통일(v23.103 ②): 다른 칸과 같은 한 칸(24px)으로 라벨 왼쪽·값 오른쪽 · 첫 열 왼쪽선~둘째 열 오른쪽선에 정렬 · 문구 유지 · 넘침 0"
+        : '②-3b 360px — 포토북 행 한 칸 정렬 유지 · 가로 넘침 0',
       okPhoto,
       photoRow ? `li ${photoRow.count}개 · cells ${photoRow.cells.map((c) => `"${c.text}" ${c.left}~${c.right} h=${c.h}`).join(' | ')} · col ${photoRow.col.map((c) => c ? `${c.left}~${c.right}` : 'x').join(' / ')} · lastH=${photoRow.lastH} · scrollW=${photoRow.scrollW}` : '포토북 행 없음',
     );

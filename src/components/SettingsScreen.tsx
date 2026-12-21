@@ -561,14 +561,16 @@ export function SettingsScreen({
              */}
             <div className="mt-2.5 space-y-1.5" data-testid="guest-warn-actions">
               {/* v23.99 ⑤ — 로그인 직전(마이 › 게스트 경고 카드)에 백업 먼저 안내를 한 줄로 고정한다. */}
+              {/* v23.103 ④ — '로그인만으로는 안 옮겨진다'만 말하던 줄에 '기존 일정은 백업 파일로 옮길 수 있어요'라는
+                  긍정 경로를 붙여, 로그인 버튼(2/2 Google로 로그인) 바로 위에서 늘 같은 안내를 본다(Haiku 5.5). */}
               {dataMode === 'supabase' && (
                 <p
                   className="rounded-lg bg-white/70 px-2 py-1 text-[12px] font-semibold leading-snug text-[#7A5A12]"
                   data-testid="guest-warn-login-note"
                 >
                   {tr(
-                    '로그인 전에 1/2 백업 저장을 먼저 — 로그인만으로는 이 기기 일정이 옮겨지지 않아요',
-                    'Save a 1/2 backup first — signing in alone does not move these plans',
+                    '로그인 전에 1/2 백업 저장을 먼저 — 기존 일정은 백업 파일로 옮길 수 있어요',
+                    'Save a 1/2 backup first — the backup file is how existing plans move over',
                   )}
                 </p>
               )}

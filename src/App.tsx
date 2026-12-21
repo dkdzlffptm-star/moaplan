@@ -19,6 +19,7 @@ import { navigate, parseLocation, type Route } from './lib/router';
 import { t, useLang } from './lib/i18n';
 import { restoreEntitlement } from './lib/pro';
 import { rememberGuestSession } from './lib/guestImport';
+import { LAYOUT } from './lib/layout';
 import type { AppUser } from './types';
 
 export default function App() {
@@ -48,8 +49,9 @@ export default function App() {
    * 화면마다 오프셋을 넓히면 다른 화면에서 토스트가 필요 없이 떠 보인다(제미나이 교차검증).
    */
   useEffect(() => {
-    const bottom = route.name === 'home' ? '140px' : '88px';
-    document.documentElement.style.setProperty('--toast-bottom', bottom);
+    /* v23.103 ⑤ — 아래 여백도 layout.ts 공통 상수에서 읽는다(홈 140 · 나머지 88). */
+    const bottom = route.name === 'home' ? LAYOUT.toastBottomHome : LAYOUT.toastBottomDefault;
+    document.documentElement.style.setProperty('--toast-bottom', `${bottom}px`);
   }, [route.name]);
 
   /**
