@@ -638,7 +638,7 @@ try {
     });
     record(
       "⑪-3 390px — '다시 시도'도 실패: 폴백 아래 '다시 시도했지만 아직 불러오지 못했어요…'(12px) + 오류 토스트 피드백 · 넘침 0",
-      /다시 시도했지만 아직 불러오지 못했어요/.test(retryFail.result ?? '') && retryFail.resultFs === 12 && /다시 시도했지만 아직 못 불러왔어요/.test(retryFail.toast ?? '') && retryFail.fallback === true && (retryFail.scrollW ?? 999) <= 390,
+      /잠시 뒤 다시 시도해 주세요/.test(retryFail.result ?? '') && retryFail.resultFs === 12 && /다시 시도했지만 아직 못 불러왔어요/.test(retryFail.toast ?? '') && retryFail.fallback === true && (retryFail.scrollW ?? 999) <= 390,
       `result "${retryFail.result}" fs=${retryFail.resultFs} · toast "${retryFail.toast.slice(0, 70)}" · fallback=${retryFail.fallback}`,
     );
     await shot(p, '13-weather-retry-failed-390');

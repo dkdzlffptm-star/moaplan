@@ -121,7 +121,7 @@ try {
   /* v23.58 ① 계약 갱신 — '계속 무료' 목록을 경계 카드로 옮겨 소개 문단이 2줄로 줄었다(3줄 이하 유지). */
   record('① 소개 문단 2~3줄', (pay?.positioningLines ?? 0) >= 2 && (pay?.positioningLines ?? 0) <= 3, `${pay?.positioningLines}줄`);
   record('① 소개 문단 두 축 유지', /링크 하나로/.test(pay?.positioningText ?? '') && /일행과 함께/.test(pay?.positioningText ?? ''), pay?.positioningText?.slice(0, 60) ?? '없음');
-  record('① 무료 한도는 한 문단(2줄)', pay?.basisParas === 1 && pay?.basisLines === 2, `문단 ${pay?.basisParas} · ${pay?.basisLines}줄`);
+  record('① 무료 한도 기준은 한 문단(1~2줄)', pay?.basisParas === 1 && (pay?.basisLines ?? 0) >= 1 && (pay?.basisLines ?? 0) <= 2, `문단 ${pay?.basisParas} · ${pay?.basisLines}줄`);
   record('① 경계 격자 5칸 유지(v23.84 ④ 비교표 통합)', pay?.rows === 5, `${pay?.rows}칸`);
   record('① 기준 줄 유지(지금은 베타 기간 · 기기 1대 무료 / 출시 후 1명 결제·최대 10명)', /지금은 베타 기간 · 이 기기 1대에서 무료/.test(pay?.baseline ?? '') && /출시 후 1명 결제로 최대 10명 · 유료 전환 예정/.test(pay?.baseline ?? ''), pay?.baseline ?? '없음');
   record('① 3,900원 표기는 한 곳', pay?.money === 1, `${pay?.money}곳`);

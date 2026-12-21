@@ -1753,6 +1753,21 @@ export function PlaceSheet({
                 </button>
               )}
             </div>
+            {/*
+             * v23.104 ⑤ — 장소 상세에도 데이터 출처 한 줄(카드와 같은 문구 · 12px).
+             * 해외는 OpenStreetMap 기반, 국내는 이름·좌표만 저장한다는 사실과 평점·영업시간이 없는 한계를 밝힌다.
+             */}
+            <p className="mt-1.5 break-keep text-[12px] leading-snug text-ink-mute" data-testid="place-data-source">
+              {overseas
+                ? tr(
+                    '장소 정보 · OpenStreetMap 기반 · 평점·영업시간 없음 · 직선거리 추정',
+                    'Place data · from OpenStreetMap · no ratings or hours · straight-line estimate',
+                  )
+                : tr(
+                    '장소 정보 · 이름·좌표만 저장 · 평점·영업시간 없음 · 직선거리 추정',
+                    'Place data · name and coordinates only · no ratings or hours · straight-line estimate',
+                  )}
+            </p>
             {coordOpen && (
               <div className="mt-2" data-testid="place-coord-map">
                 <MapView

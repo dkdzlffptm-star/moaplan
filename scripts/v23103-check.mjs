@@ -1,5 +1,5 @@
 /**
- * v23.103 화면 검증 (데모, 390×844 · 360×800) — v23.101 화면 회귀 + v23.103 신규 6항목
+ * v23.104 화면 검증 (데모, 390×844 · 360×800) — v23.101 화면 회귀 + v23.104 신규 6항목
  *   ① 홈 예시 일정 정렬 — 첫 방문(예시만): 히어로(성수동 예시) → AI 코스 → 예시 묶음 2장 펼침(토글 '예시 일정 2개 접기')
  *      · 내 일정을 만들면 **내 일정이 최고 히어로**(ex-own-hero · 예시 배지 0 · 성수동 아님)이고
  *      예시(히어로 포함)는 모두 AI 코스 아래 접힘('예시 일정 3개 더 보기' · 예시 카드 0) · 펼치면 3장 복귀
@@ -17,13 +17,13 @@
  *   ⑫ v23.101 ③ 05-guest-save-sheet 정보 층위 단순화 — 13px 한 문장 요약 · '자세히 보기' · 다음 할 일이 녹색 카드 안 · 390/360
  *   ⑬ v23.101 ④ 이동 추정치 의미 — 구간 배지 '4km/h 추정'(12px) · title '실제 이동시간 아님' · RouteMap 구간 배지 · 390/360
  *   ⑭ v23.101 ⑤ 05-paywall-boundary 베타 결제 고지 한 상자 유지 회귀
- *   ⑮ v23.103 ① 날씨 재시도 실패 토스트 상단 배치 — 하단 CTA('해외여행 기본팩 7개 한 번에 담기') 가림 0 · 인라인 안내 유지 · 390/360
- *   ⑯ v23.103 ①-b 03c 지도 메타 펼침 자동 스크롤 — 구간 칩 목록이 하단 탭바 위로 · 390
- *   ⑰ v23.103 ② 05-guest-save-sheet 상자 중첩 축소 — 녹색 카드 안 다음 할 일·경로 배경/테두리 상자 0 · 문구·12px/13px 유지 · 390/360
- *   ⑱ v23.103 ③ 로그인 직후 복원 안내 한 줄(me-login-restore-hint) — 데모 전환 시나리오 · 390
- *   ⑲ v23.103 ④ 페이월 무료 → 팀 패스 범례·색 분리 — pro-unlock-legend · 문구 계약 유지 · 카드 ≤ CTA 위 · 390/360
- *   ⑳ v23.103 ④-b 05h 상단 고지 압축 — 랜드마크 후속 안내 중 요약 카드 숨김(첫 장소 카드가 첫 화면 안) · 닫으면 복귀 · 390
- *   ⑧ 버전 0.8.103 (v23.103) · ⑨ pageerror 0
+ *   ⑮ v23.104 ① 날씨 재시도 실패 토스트 상단 배치 — 하단 CTA('해외여행 기본팩 7개 한 번에 담기') 가림 0 · 인라인 안내 유지 · 390/360
+ *   ⑯ v23.104 ①-b 03c 지도 메타 펼침 자동 스크롤 — 구간 칩 목록이 하단 탭바 위로 · 390
+ *   ⑰ v23.104 ② 05-guest-save-sheet 상자 중첩 축소 — 녹색 카드 안 다음 할 일·경로 배경/테두리 상자 0 · 문구·12px/13px 유지 · 390/360
+ *   ⑱ v23.104 ③ 로그인 직후 복원 안내 한 줄(me-login-restore-hint) — 데모 전환 시나리오 · 390
+ *   ⑲ v23.104 ④ 페이월 무료 → 팀 패스 범례·색 분리 — pro-unlock-legend · 문구 계약 유지 · 카드 ≤ CTA 위 · 390/360
+ *   ⑳ v23.104 ④-b 05h 상단 고지 압축 — 랜드마크 후속 안내 중 요약 카드 숨김(첫 장소 카드가 첫 화면 안) · 닫으면 복귀 · 390
+ *   ⑧ 버전 0.8.104 (v23.104) · ⑨ pageerror 0
  *
  *   npm run build:demo && npm run verify:v23103
  */
@@ -644,7 +644,7 @@ try {
     });
     record(
       "⑪-3 390px — '다시 시도'도 실패: 폴백 아래 '다시 시도했지만 아직 불러오지 못했어요…'(12px) + 오류 토스트 피드백 · 넘침 0",
-      /다시 시도했지만 아직 불러오지 못했어요/.test(retryFail.result ?? '') && retryFail.resultFs === 12 && /^다시 시도했지만 아직 못 불러왔어요$/.test(retryFail.toast ?? '') && retryFail.fallback === true && (retryFail.scrollW ?? 999) <= 390,
+      /잠시 뒤 다시 시도해 주세요/.test(retryFail.result ?? '') && retryFail.resultFs === 12 && /^다시 시도했지만 아직 못 불러왔어요$/.test(retryFail.toast ?? '') && retryFail.fallback === true && (retryFail.scrollW ?? 999) <= 390,
       `result "${retryFail.result}" fs=${retryFail.resultFs} · toast "${retryFail.toast.slice(0, 70)}" · fallback=${retryFail.fallback}`,
     );
     await shot(p, '13-weather-retry-failed-390');
@@ -838,7 +838,7 @@ try {
   }
 
 
-  /* ⑮ v23.103 ① — 날씨 재시도 실패 토스트 상단 배치: 하단 CTA('해외여행 기본팩 7개 한 번에 담기') 가림 0 */
+  /* ⑮ v23.104 ① — 날씨 재시도 실패 토스트 상단 배치: 하단 CTA('해외여행 기본팩 7개 한 번에 담기') 가림 0 */
   {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'ko-KR', timezoneId: 'Asia/Seoul' });
     await ctx.addInitScript(initScript);
@@ -895,7 +895,7 @@ try {
       const r = await readRetry();
       record(
         (w === 390 ? '⑮-1 390px' : '⑮-2 360px') + " — 날씨 '다시 시도' 실패: 토스트가 상단 알약(placement=top) · 문구 한 줄 끝까지(말줄임 0: '다시 시도했지만 아직 못 불러왔어요') · 아래 '위치 공유' 띠와 간격 ≥ 16px · 폴백 아래 인라인 '다시 시도했지만 아직 불러오지 못했어요…' · '해외여행 기본팩 7개 한 번에 담기' CTA 와 겹침 0 · 넘침 0",
-        wave?.fb === true && r.placement === 'top' && /^다시 시도했지만 아직 못 불러왔어요$/.test(r.spanText ?? '') && !/잠시 뒤/.test(r.toastText ?? '') && r.trunc === false && (r.toastH ?? 99) <= 40 && /다시 시도했지만 아직 불러오지 못했어요/.test(r.inline) && Boolean(r.pack) && r.overlap === false && Boolean(r.hint) && (r.gap ?? -1) >= 16 && (r.scrollW ?? 999) <= w,
+        wave?.fb === true && r.placement === 'top' && /^다시 시도했지만 아직 못 불러왔어요$/.test(r.spanText ?? '') && !/잠시 뒤/.test(r.toastText ?? '') && r.trunc === false && (r.toastH ?? 99) <= 40 && /잠시 뒤 다시 시도해 주세요/.test(r.inline) && Boolean(r.pack) && r.overlap === false && Boolean(r.hint) && (r.gap ?? -1) >= 16 && (r.scrollW ?? 999) <= w,
         r.placement ? `toast ${r.placement} ${r.toastTop}~${r.toastBottom}(h=${r.toastH}) span ${r.spanScrollW}/${r.spanClientW} trunc=${r.trunc} "${r.spanText}" · hint ${r.hint?.top}~${r.hint?.bottom} gap=${r.gap} · pack ${r.pack?.top}~${r.pack?.bottom} overlap=${r.overlap} · inline "${r.inline.slice(0, 40)}" · scrollW=${r.scrollW}` : `폴백=${wave?.fb} pack=${wave?.pack} 토스트 없음`,
       );
       if (w === 390) await shot(p, '07-weather-retry-top-390');
@@ -903,7 +903,7 @@ try {
     await ctx.close();
   }
 
-  /* ⑯ v23.103 ①-b — 03c 지도 메타 펼침 자동 스크롤: 구간 칩 목록이 하단 탭바 위로 */
+  /* ⑯ v23.104 ①-b — 03c 지도 메타 펼침 자동 스크롤: 구간 칩 목록이 하단 탭바 위로 */
   {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'ko-KR', timezoneId: 'Asia/Seoul' });
     await ctx.addInitScript(initScript);
@@ -942,7 +942,7 @@ try {
       Boolean(pre.segs && pre.navTop != null && post.body && post.segs) && post.segs.bottom <= post.navTop && post.chips.length >= 1 && post.chips.every((c) => c.right <= 390) && post.scrollW <= 390 && post.y >= pre.y,
       `pre segs ${pre.segs?.top}~${pre.segs?.bottom} nav ${pre.navTop} y=${pre.y} → post segs ${post.segs?.top}~${post.segs?.bottom} nav ${post.navTop} y=${post.y} · chips=${post.chips.length} · scrollW=${post.scrollW}`,
     );
-    /* v23.103 보강 — 펼친 뒤 배지 근거를 열어도 마지막 구간 칩이 탭바 위에 남는다 */
+    /* v23.104 보강 — 펼친 뒤 배지 근거를 열어도 마지막 구간 칩이 탭바 위에 남는다 */
     await p.getByTestId('map-badge-source').click().catch(() => undefined);
     await p.waitForTimeout(600);
     const afterDetail = await readSegs();
@@ -955,7 +955,7 @@ try {
     await ctx.close();
   }
 
-  /* ⑰ v23.103 ② — 05-guest-save-sheet 남은 상자 중첩 축소(녹색 카드 안 다음 할 일·경로) */
+  /* ⑰ v23.104 ② — 05-guest-save-sheet 남은 상자 중첩 축소(녹색 카드 안 다음 할 일·경로) */
   {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'ko-KR', timezoneId: 'Asia/Seoul' });
     await ctx.addInitScript(initScript);
@@ -999,7 +999,7 @@ try {
     await ctx.close();
   }
 
-  /* ⑱ v23.103 ③ — 로그인 직후 복원 안내 한 줄(마이 · 데모 전환 시나리오) */
+  /* ⑱ v23.104 ③ — 로그인 직후 복원 안내 한 줄(마이 · 데모 전환 시나리오) */
   {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'ko-KR', timezoneId: 'Asia/Seoul' });
     await ctx.addInitScript(initScript);
@@ -1050,7 +1050,7 @@ try {
     await ctx.close();
   }
 
-  /* ⑲ v23.103 ④ — 페이월 무료 vs 팀 패스 비교 명확화(범례·색 분리 · 문구 계약 유지 · 카드 ≤ CTA 위) */
+  /* ⑲ v23.104 ④ — 페이월 무료 vs 팀 패스 비교 명확화(범례·색 분리 · 문구 계약 유지 · 카드 ≤ CTA 위) */
   {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'ko-KR', timezoneId: 'Asia/Seoul' });
     await ctx.addInitScript(initScript);
@@ -1098,7 +1098,7 @@ try {
     await ctx.close();
   }
 
-  /* ⑳ v23.103 ④-b — 05h 상단 고지 압축: 랜드마크 후속 안내 중 요약 카드 숨김(첫 장소 카드 첫 화면 안) */
+  /* ⑳ v23.104 ④-b — 05h 상단 고지 압축: 랜드마크 후속 안내 중 요약 카드 숨김(첫 장소 카드 첫 화면 안) */
   {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'ko-KR', timezoneId: 'Asia/Seoul' });
     await ctx.addInitScript(initScript);
@@ -1151,7 +1151,7 @@ try {
     await ctx.close();
   }
 
-  /* ㉑ v23.103 ② — 05b 페이월 상·하단 중복 고지 축약 + 포토북 행 정렬 통일 (390/360) */
+  /* ㉑ v23.104 ② — 05b 페이월 상·하단 중복 고지 축약 + 포토북 행 정렬 통일 (390/360) */
   {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'ko-KR', timezoneId: 'Asia/Seoul' });
     await ctx.addInitScript(initScript);
@@ -1210,7 +1210,7 @@ try {
     await ctx.close();
   }
 
-  /* ㉒ v23.103 ③ — 상단 띠 2겹 정리: 게스트 백업 띠가 뜨면 '위치 공유' 말풍선은 미룸(동시 2겹 0) · 띠를 접으면 복귀 */
+  /* ㉒ v23.104 ③ — 상단 띠 2겹 정리: 게스트 백업 띠가 뜨면 '위치 공유' 말풍선은 미룸(동시 2겹 0) · 띠를 접으면 복귀 */
   {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'ko-KR', timezoneId: 'Asia/Seoul' });
     await ctx.addInitScript(initScript);
@@ -1281,5 +1281,5 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.103 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.104 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

@@ -378,6 +378,25 @@ function SortableItem({
               <span className="truncate">{item.address}</span>
             </div>
           )}
+          {/*
+           * v23.104 ⑤ — 장소 카드 데이터 출처 한 줄(Claude Haiku 5.5 · 8.5점 후보).
+           * 좌표가 있는 장소 카드에만 붙이고, 해외는 OpenStreetMap 기반 · 국내는 이름·좌표만 저장한다는
+           * 사실과 평점·영업시간이 없다는 한계, 거리가 직선거리 추정이라는 말을 12px 한 줄로 밝힌다.
+           * 카드마다 한 줄씩 늘지만 '어디서 온 정보인지'를 카드에서 바로 확인하게 하는 값이다.
+           */}
+          {!simpleMemo && cardCoords && (
+            <p className="mt-0.5 break-keep text-[12px] leading-snug text-ink-mute" data-testid="item-data-source">
+              {abroadTarget
+                ? tr(
+                    '장소 정보 · OpenStreetMap 기반 · 평점·영업시간 없음 · 직선거리 추정',
+                    'Place data · from OpenStreetMap · no ratings or hours · straight-line estimate',
+                  )
+                : tr(
+                    '장소 정보 · 이름·좌표만 저장 · 평점·영업시간 없음 · 직선거리 추정',
+                    'Place data · name and coordinates only · no ratings or hours · straight-line estimate',
+                  )}
+            </p>
+          )}
           {item.memo && <p className="mt-0.5 line-clamp-1 text-[11px] leading-relaxed text-ink-mute">{item.memo}</p>}
         </button>
 

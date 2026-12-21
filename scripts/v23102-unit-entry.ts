@@ -1,6 +1,6 @@
 /**
- * v23.103 단위 검증 — v23.101 제3자 외부 평가 후보(무료 범위)를 실제 코드로 확인한다.
- *   ① 버전·서비스워커 일치(package.json · version.ts · sw.js = 0.8.103 / v23.103) · 검사 3종 등록
+ * v23.104 단위 검증 — v23.101 제3자 외부 평가 후보(무료 범위)를 실제 코드로 확인한다.
+ *   ① 버전·서비스워커 일치(package.json · version.ts · sw.js = 0.8.104 / v23.104) · 검사 3종 등록
  *   ② 14-weather-retry-failed — 날씨 재시도 결과 토스트를 상단 배치(placement: 'top')로 올려 하단 CTA 를 가리지 않는다
  *      (인라인 실패 안내 checklist-weather-retry-result 는 그대로)
  *   ③ 03c 지도 메타 펼침 — 구간 칩 목록이 하단 탭바에 가리지 않게 펼침 직후 자동 스크롤 보정(RouteMap useEffect)
@@ -50,15 +50,15 @@ const fakeLocalStorage = {
 Object.defineProperty(globalThis, 'localStorage', { value: fakeLocalStorage, configurable: true, writable: true });
 
 /* ① */
-check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.103 검사 3종 등록', () => {
+check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.104 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
   ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.103', BUILD_TAG);
-  ok(pkg.version === '0.8.103', pkg.version);
+  ok(BUILD_TAG === 'v23.104', BUILD_TAG);
+  ok(pkg.version === '0.8.104', pkg.version);
   for (const name of ['verify:v23102:unit', 'verify:v23102', 'v23102-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -77,7 +77,7 @@ check("② 날씨 재시도 결과 토스트는 상단 배치(placement: 'top') 
   const okCall = block.slice(block.indexOf('날씨를 다시 불러왔어요'));
   ok(/'success', \{ placement: 'top' \}\)/.test(okCall.slice(0, 200)), "성공 토스트가 상단 배치(placement: 'top')가 아니다");
   const cl = code('src/components/plan/ChecklistTab.tsx');
-  ok(/data-testid="checklist-weather-retry-result"/.test(cl) && /다시 시도했지만 아직 불러오지 못했어요/.test(cl), '인라인 실패 안내가 사라졌다');
+  ok(/data-testid="checklist-weather-retry-result"/.test(cl) && /잠시 뒤 다시 시도해 주세요/.test(cl), '인라인 실패 안내가 사라졌다');
   const toast = code('src/components/ui/Toast.tsx');
   ok(/placement\?: 'top' \| 'bottom'/.test(toast) && /top-\[calc\(env\(safe-area-inset-top,0px\)\+104px\)\]/.test(toast), '상단 토스트 배치가 없다');
   const chk = read('scripts/v23102-check.mjs');
@@ -222,5 +222,5 @@ check('⑧ 무료 원칙·보류 항목 불변 · animate-spin motion-reduce 동
 });
 
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.103 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.104 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

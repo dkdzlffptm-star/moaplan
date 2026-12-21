@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
   AtSign,
+  Check,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
@@ -715,12 +716,50 @@ export function SettingsScreen({
           )}
           {/* v23.102 ③ — 게스트 → 로그인 직후 마이에서도 복원 안내 한 줄(백업 유무 무관 · 전환 사실이 남아 있을 때만). */}
           {!user.is_guest && loginRestoreHint && !restoreNotice && !readLastBackupAt() && (
-            <p className="mt-1 text-[12px] font-semibold leading-snug text-brand-700" data-testid="me-login-restore-hint">
-              {tr(
-                "예전 게스트 일정이 있다면 마이 › '백업 파일에서 복원'으로 가져올 수 있어요.",
-                "Have plans from guest mode? Use My › 'Restore from a backup file' to bring them into this account.",
-              )}
-            </p>
+            <>
+              {/*
+               * v23.104 ④ — 한 줄 안내 위에 이전(移轉) 3단계 체크리스트를 한 번만 보여 준다(Claude Haiku 5.5).
+               * 게스트 때 일정은 이 계정에 자동으로 넘어오지 않으므로, 옮기는 순서를 ①②③으로 고정한다.
+               * ② 로그인은 방금 끝났으니 완료 표시(✓)로 두고, 남은 두 기록(①·③)을 행동으로 읽게 한다.
+               * 자동 이관 아님·카카오 새 계정 경고는 종전 안내 문구가 이어서 말한다.
+               */}
+              <ol
+                className="mt-2 space-y-1 rounded-xl bg-[#F4F9FF] px-2.5 py-2 ring-1 ring-[#DCE7F7]"
+                data-testid="me-login-restore-steps"
+                aria-label={tr('게스트 일정 옮기기 3단계', 'Three steps to move guest plans')}
+              >
+                <li className="flex items-start gap-1.5 text-[12px] font-semibold leading-snug text-ink-soft" data-step="1">
+                  <span className="mt-[1px] flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-brand text-[10px] font-extrabold text-white" aria-hidden="true">1</span>
+                  <span className="min-w-0 flex-1 break-keep">
+                    {tr('게스트로 쓰던 기기에서 ', 'On the device you used as a guest: ')}
+                    <strong className="font-extrabold text-ink">{tr('백업 파일 저장', 'save a backup file')}</strong>
+                  </span>
+                </li>
+                <li className="flex items-start gap-1.5 text-[12px] font-semibold leading-snug text-ink-soft" data-step="2" data-done="1">
+                  <span className="mt-[1px] flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#2E9E6B] text-white" aria-hidden="true">
+                    <Check size={10} strokeWidth={3} />
+                  </span>
+                  <span className="min-w-0 flex-1 break-keep">
+                    <strong className="font-extrabold text-ink">{tr('로그인', 'Sign in')}</strong>{' '}
+                    {tr('(완료)', '(done)')}
+                  </span>
+                </li>
+                <li className="flex items-start gap-1.5 text-[12px] font-semibold leading-snug text-ink-soft" data-step="3">
+                  <span className="mt-[1px] flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-brand text-[10px] font-extrabold text-white" aria-hidden="true">3</span>
+                  <span className="min-w-0 flex-1 break-keep">
+                    {tr('이 화면의 ', 'Here, tap ')}
+                    <strong className="font-extrabold text-ink">{tr('백업 파일에서 복원', 'Restore from backup')}</strong>
+                    {tr(' — 새 일정으로 추가돼요', ' — it is added as new plans')}
+                  </span>
+                </li>
+              </ol>
+              <p className="mt-1 text-[12px] font-semibold leading-snug text-brand-700" data-testid="me-login-restore-hint">
+                {tr(
+                  "예전 게스트 일정이 있다면 마이 › '백업 파일에서 복원'으로 가져올 수 있어요.",
+                  "Have plans from guest mode? Use My › 'Restore from a backup file' to bring them into this account.",
+                )}
+              </p>
+            </>
           )}
           <div className="mt-2.5 grid grid-cols-2 gap-2">
             <button

@@ -1,0 +1,232 @@
+diff --git a/src/components/HomeScreen.tsx b/src/components/HomeScreen.tsx
+index 45cd8d7..8ed1852 100644
+--- a/src/components/HomeScreen.tsx
++++ b/src/components/HomeScreen.tsx
+@@ -630,4 +630,17 @@ export function HomeScreen({
+       <main className="flex-1 px-4 pb-[calc(env(safe-area-inset-bottom,0px)+150px)]">
+-        <section className="pt-3">
+-          <p className="text-[12.5px] font-medium text-ink-mute">{formatDay(todayISO())}</p>
++        <section className="pt-2" data-testid="home-head">
++          {/*
++            v23.104 ③ — 00-home 상단 헤더 다이어트(Gemini·GPT·Claude 공통 지적: 6단 밀도).
++            날짜 줄과 일정 수 줄을 **한 줄**(왼쪽 날짜 · 오른쪽 다가오는/전체)로 합치고 위 여백을 pt-3→pt-2 로 줄여
++            첫 화면 구성을 ① 날짜·현황 ② 제목+부제 ③ 예시 안내(게스트만) ④ 필터 탭 네 단으로 압축한다.
++            각 요소(testid·문구·칩 계약)는 그대로다.
++          <div className="flex items-center justify-between gap-2 text-[12.5px] leading-4 text-ink-mute" data-testid="home-date-row">
++            <p className="shrink-0 font-medium">{formatDay(todayISO())}</p>
++            <p className="min-w-0 truncate text-right" data-testid="home-stats">
++              {t('home.statsPrefix')}
++              <span className="font-bold text-brand">{upcomingCount}</span>
++              {t('home.statsSuffix', { total: plans?.length ?? 0 })}
++            </p>
++          </div>
+           <h1 className="mt-0.5 text-[22px] font-extrabold leading-tight tracking-tight text-ink">
+@@ -638,32 +651,15 @@ export function HomeScreen({
+            * 인사말(협업 가치) 바로 아래 12px 한 줄로 범위(일정·지도·정산)를 적는다.
+            */}
+-          <p className="mt-0.5 text-[12px] leading-[15px] text-ink-soft" data-testid="home-purpose">
++          <p className="mt-0 text-[12px] leading-[15px] text-ink-soft" data-testid="home-purpose">
+             {t('home.purpose')}
+           </p>
+-          <p className="mt-1 flex items-center justify-between gap-2 text-[12.5px] text-ink-mute">
+-            <span className="min-w-0 truncate">
+-              {t('home.statsPrefix')}
+-              <span className="font-bold text-brand">{upcomingCount}</span>
+-              {t('home.statsSuffix', { total: plans?.length ?? 0 })}
+-            </span>
+-            {/*
+-            {/* v23.48 ② — 보이는 칩은 24px(줄 높이 유지)이지만, 누르는 띠는 위아래 10px씩 넓힌 44px로
+-                맞춘다. 24×90px 칩은 손가락 목표(44px)에 못 미쳐 누르기 어렵다는 지적(3자 평가 중 Claude).
+-                가짜 요소(after)는 레이아웃을 키우지 않아 첫 카드 위치가 그대로다. */}
+-            {/*
+-            {guestLive && (plans?.length ?? 0) === 0 && (
++          {/*
++          {guestLive && (plans?.length ?? 0) === 0 && (
++            <div className="mt-1 flex justify-end">
+               <button
+@@ -683,4 +679,4 @@ export function HomeScreen({
+               </button>
+-            )}
+-          </p>
++            </div>
++          )}
+         </section>
+@@ -768,3 +764,3 @@ export function HomeScreen({
+               onClick={() => setSaveSheetOpen(true)}
+-              className="mt-2 flex w-full items-center gap-1.5 px-1 py-1 text-left text-[12px] font-semibold leading-snug text-ink-soft active:opacity-70 dark:text-white/70"
++              className="mt-1 flex w-full items-center gap-1.5 px-1 py-0.5 text-left text-[12px] font-semibold leading-snug text-ink-soft active:opacity-70 dark:text-white/70"
+               aria-label={tr('게스트 일정 백업 저장 안내 열기', 'Open guest backup guidance')}
+@@ -1009,3 +1005,3 @@ export function HomeScreen({
+             헤더 실제 높이(safe-top 10 + 행 32 + pb 10 + 선) 53px 에 맞춰 붙인다 — 56px 로는 3px 틈이 생겨 그 틈으로 내용이 보였다. */}
+-        <div className="sticky top-[calc(env(safe-area-inset-top,0px)+53px)] z-20 -mx-4 mt-4 transform-gpu border-b border-[#EEF1F5] bg-surface px-4 py-2 dark:border-white/10">
++        <div className="sticky top-[calc(env(safe-area-inset-top,0px)+53px)] z-20 -mx-4 mt-2 transform-gpu border-b border-[#EEF1F5] bg-surface px-4 py-1.5 dark:border-white/10">
+           <div className="seg grid-cols-3">
+diff --git a/src/components/ProModal.tsx b/src/components/ProModal.tsx
+index 42f0502..03c46eb 100644
+--- a/src/components/ProModal.tsx
++++ b/src/components/ProModal.tsx
+@@ -132,12 +132,2 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose:
+        */}
+-      <div className="mt-0.5 rounded-xl bg-[#F7F8FA] px-3 py-0" data-testid="pro-free-note">
+-        {/* v23.46 ① — '베타에서는 지금 쓰는 기기에서 세요'라는 기준 문장은 그대로 남긴다(v23.31 계약). */}
+-        <p className="text-[12px] leading-snug text-ink-soft" data-testid="pro-free-basis">
+-          {tr(
+-            '무료 한도는 AI 계정당 2회 · 영수증 일정당 3장, 지금 쓰는 기기에서 세요 · 포토북은 일정당 30장까지 무료예요.',
+-            'Free caps: 2 AI courses per account, 3 receipt scans per plan, counted on this device · photo books: up to 30 photos per plan.',
+-          )}
+-        </p>
+-      </div>
+-
+       {pro ? (
+@@ -283,11 +273,20 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose:
+             */}
+-          <div className="border-b border-[#FDE8C8] bg-[#FFFBF2] px-2.5 py-[2px] text-center text-[12px]" data-testid="pro-free-baseline">
+-            <p className="flex flex-wrap items-center justify-center gap-x-1 text-[12px] font-extrabold leading-4 text-[#12724B]" data-testid="pro-status-now">
+-              <span className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[#12724B]" aria-hidden="true" />
+-              {tr('지금은 베타 기간 · 이 기기 1대에서 무료', 'Beta period now · free on this device')}
+-            </p>
+-            <p className="mt-0.5 flex flex-wrap items-center justify-center gap-x-1 text-[12px] font-bold leading-4 text-[#8A5A08]" data-testid="pro-status-launch">
+-              <span className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[#B4780A]" aria-hidden="true" />
+-              {tr('출시 후 1명 결제로 최대 10명 · 유료 전환 예정', 'After launch: one payer, up to 10 people · paid plan')}
+-            </p>
++          {/*
++          <div className="border-b border-[#FDE8C8] text-center text-[12px]" data-testid="pro-free-baseline">
++            <div className="bg-[#F1F8F3] px-2.5 py-[1px]" data-testid="pro-status-now-row">
++              <p className="flex flex-wrap items-center justify-center gap-x-1 text-[12px] font-extrabold leading-4 text-[#12724B]" data-testid="pro-status-now">
++                <span className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[#12724B]" aria-hidden="true" />
++                {tr('지금은 베타 기간 · 이 기기 1대에서 무료', 'Beta period now · free on this device')}
++              </p>
++            </div>
++            <div className="border-t border-[#FDE8C8] bg-[#FFFBF2] px-2.5 py-[1px]" data-testid="pro-status-launch-row">
++              <p className="mt-0 flex flex-wrap items-center justify-center gap-x-1 text-[12px] font-bold leading-4 text-[#8A5A08]" data-testid="pro-status-launch">
++                <span className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[#B4780A]" aria-hidden="true" />
++                {tr('출시 후 1명 결제로 최대 10명 · 유료 전환 예정', 'After launch: one payer, up to 10 people · paid plan')}
++              </p>
++            </div>
+           </div>
+@@ -329,2 +328,15 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose:
+             </div>
++            {/*
++            <div className="mt-0.5" data-testid="pro-free-note">
++              <p className="text-[12px] leading-snug text-ink-soft" data-testid="pro-free-basis">
++                {tr(
++                  '무료 한도는 지금 쓰는 기기에서 세요 · 항목별 무료 한도는 아래 표에 모았어요.',
++                  'Free caps count on this device · per-item limits are in the table below.',
++                )}
++              </p>
++            </div>
+             <ul className="mt-0.5 grid grid-cols-2 gap-x-1 gap-y-[3px] text-[12px]">
+@@ -461,3 +473,3 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose:
+                 (Claude Haiku 5.5: 세 번 반복). CTA 는 하는 일만 '30일 무료 체험 켜기'로 짧게 말한다. */}
+-            {tr('30일 무료 체험 켜기', 'Start 30-day free trial')}
++            {tr('결제 없이 30일 무료 체험 켜기', 'Start 30-day free trial — no payment')}
+           </button>
+diff --git a/src/components/SettingsScreen.tsx b/src/components/SettingsScreen.tsx
+index 276de80..81235eb 100644
+--- a/src/components/SettingsScreen.tsx
++++ b/src/components/SettingsScreen.tsx
+@@ -4,2 +4,3 @@ import {
+   AtSign,
++  Check,
+   CheckCircle2,
+@@ -717,8 +718,46 @@ export function SettingsScreen({
+           {!user.is_guest && loginRestoreHint && !restoreNotice && !readLastBackupAt() && (
+-            <p className="mt-1 text-[12px] font-semibold leading-snug text-brand-700" data-testid="me-login-restore-hint">
+-              {tr(
+-                "예전 게스트 일정이 있다면 마이 › '백업 파일에서 복원'으로 가져올 수 있어요.",
+-                "Have plans from guest mode? Use My › 'Restore from a backup file' to bring them into this account.",
+-              )}
+-            </p>
++            <>
++              {/*
++              <ol
++                className="mt-2 space-y-1 rounded-xl bg-[#F4F9FF] px-2.5 py-2 ring-1 ring-[#DCE7F7]"
++                data-testid="me-login-restore-steps"
++                aria-label={tr('게스트 일정 옮기기 3단계', 'Three steps to move guest plans')}
++              >
++                <li className="flex items-start gap-1.5 text-[12px] font-semibold leading-snug text-ink-soft" data-step="1">
++                  <span className="mt-[1px] flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-brand text-[10px] font-extrabold text-white" aria-hidden="true">1</span>
++                  <span className="min-w-0 flex-1 break-keep">
++                    {tr('게스트로 쓰던 기기에서 ', 'On the device you used as a guest: ')}
++                    <strong className="font-extrabold text-ink">{tr('백업 파일 저장', 'save a backup file')}</strong>
++                  </span>
++                </li>
++                <li className="flex items-start gap-1.5 text-[12px] font-semibold leading-snug text-ink-soft" data-step="2" data-done="1">
++                  <span className="mt-[1px] flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#2E9E6B] text-white" aria-hidden="true">
++                    <Check size={10} strokeWidth={3} />
++                  </span>
++                  <span className="min-w-0 flex-1 break-keep">
++                    <strong className="font-extrabold text-ink">{tr('로그인', 'Sign in')}</strong>{' '}
++                    {tr('(완료)', '(done)')}
++                  </span>
++                </li>
++                <li className="flex items-start gap-1.5 text-[12px] font-semibold leading-snug text-ink-soft" data-step="3">
++                  <span className="mt-[1px] flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-brand text-[10px] font-extrabold text-white" aria-hidden="true">3</span>
++                  <span className="min-w-0 flex-1 break-keep">
++                    {tr('이 화면의 ', 'Here, tap ')}
++                    <strong className="font-extrabold text-ink">{tr('백업 파일에서 복원', 'Restore from backup')}</strong>
++                    {tr(' — 새 일정으로 추가돼요', ' — it is added as new plans')}
++                  </span>
++                </li>
++              </ol>
++              <p className="mt-1 text-[12px] font-semibold leading-snug text-brand-700" data-testid="me-login-restore-hint">
++                {tr(
++                  "예전 게스트 일정이 있다면 마이 › '백업 파일에서 복원'으로 가져올 수 있어요.",
++                  "Have plans from guest mode? Use My › 'Restore from a backup file' to bring them into this account.",
++                )}
++              </p>
++            </>
+           )}
+diff --git a/src/components/plan/ChecklistTab.tsx b/src/components/plan/ChecklistTab.tsx
+index 28fb8bb..9386b60 100644
+--- a/src/components/plan/ChecklistTab.tsx
++++ b/src/components/plan/ChecklistTab.tsx
+@@ -278,6 +278,10 @@ export function ChecklistTab({
+           )}
+-          {/* v23.101 ② — '다시 시도'가 또 실패하면 결과를 사용자에게 분명히 말한다. */}
++          {/*
+           {weatherRetryFailed && (
+             <p className="mt-1 text-[12px] font-semibold leading-snug text-[#B25E00]" data-testid="checklist-weather-retry-result">
+-              {tr('다시 시도했지만 아직 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.', 'Tried again, but it is still unavailable. Please retry shortly.')}
++              {tr('잠시 뒤 다시 시도해 주세요.', 'Please try again shortly.')}
+             </p>
+diff --git a/src/components/plan/PlaceSheet.tsx b/src/components/plan/PlaceSheet.tsx
+index 1ba2dff..63f4945 100644
+--- a/src/components/plan/PlaceSheet.tsx
++++ b/src/components/plan/PlaceSheet.tsx
+@@ -1755,2 +1755,17 @@ export function PlaceSheet({
+             </div>
++            {/*
++            <p className="mt-1.5 break-keep text-[12px] leading-snug text-ink-mute" data-testid="place-data-source">
++              {overseas
++                ? tr(
++                    '장소 정보 · OpenStreetMap 기반 · 평점·영업시간 없음 · 직선거리 추정',
++                    'Place data · from OpenStreetMap · no ratings or hours · straight-line estimate',
++                  )
++                : tr(
++                    '장소 정보 · 이름·좌표만 저장 · 평점·영업시간 없음 · 직선거리 추정',
++                    'Place data · name and coordinates only · no ratings or hours · straight-line estimate',
++                  )}
++            </p>
+             {coordOpen && (
+diff --git a/src/components/plan/TimelineTab.tsx b/src/components/plan/TimelineTab.tsx
+index d0b0bf6..b8a8cfe 100644
+--- a/src/components/plan/TimelineTab.tsx
++++ b/src/components/plan/TimelineTab.tsx
+@@ -380,2 +380,21 @@ function SortableItem({
+           )}
++          {/*
++          {!simpleMemo && cardCoords && (
++            <p className="mt-0.5 break-keep text-[12px] leading-snug text-ink-mute" data-testid="item-data-source">
++              {abroadTarget
++                ? tr(
++                    '장소 정보 · OpenStreetMap 기반 · 평점·영업시간 없음 · 직선거리 추정',
++                    'Place data · from OpenStreetMap · no ratings or hours · straight-line estimate',
++                  )
++                : tr(
++                    '장소 정보 · 이름·좌표만 저장 · 평점·영업시간 없음 · 직선거리 추정',
++                    'Place data · name and coordinates only · no ratings or hours · straight-line estimate',
++                  )}
++            </p>
++          )}
+           {item.memo && <p className="mt-0.5 line-clamp-1 text-[11px] leading-relaxed text-ink-mute">{item.memo}</p>}

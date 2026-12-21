@@ -1,0 +1,198 @@
+/**
+ * v23.104 단위 검증 — v23.103 제3자 외부 평가 후보(무료 범위)를 실제 코드로 확인한다.
+ *   ① 버전·서비스워커 일치(package.json · version.ts · sw.js = 0.8.104 / v23.104) · 검사 3종 등록
+ *   ② 00-home 상단 헤더 다이어트 — 날짜·일정 수 한 줄(home-date-row · home-stats) · pt-2 · 필터 mt-2 py-1.5 · 예시 안내 mt-1 py-0.5
+ *   ③ 05 페이월 — CTA '결제 없이 30일 무료 체험 켜기' · 칩 '지금 무료 · 실결제 없음' · 고지 '누르면 30일 기능이 바로 켜져요' ·
+ *      무료 한도 기준 줄(pro-free-basis)이 '패스에서 열려요' 격자 안 · 숫자 되풀이 0 · 지금(초록 띠)/출시 후(호박 띠) 분리
+ *   ④ 14 날씨 재시도 실패 — 인라인 '잠시 뒤 다시 시도해 주세요.' 한 줄(실패 사실은 상단 토스트가 말함)
+ *   ⑤ 06b 로그인 직후 마이 — 3단계 체크리스트(me-login-restore-steps) + 기존 한 줄 유지 · 노출 조건 그대로
+ *   ⑥ 장소 카드·상세 데이터 출처 한 줄(item-data-source · place-data-source · 12px · 해외 OpenStreetMap / 국내 이름·좌표만)
+ *   ⑦ 무료 원칙·보류 항목 불변 · animate-spin motion-reduce 동반
+ *
+ *   npm run verify:v23104:unit
+ */
+import { readFileSync, readdirSync, statSync } from 'node:fs';
+import path from 'node:path';
+import { APP_VERSION, APP_VERSION_LABEL, BUILD_TAG, SW_CACHE_VERSION } from '../src/lib/version';
+
+const results: { name: string; ok: boolean; detail: string }[] = [];
+function check(name: string, fn: () => string) {
+  try {
+    const detail = fn();
+    results.push({ name, ok: true, detail });
+    console.log(`PASS · ${name} — ${detail}`);
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : String(error);
+    results.push({ name, ok: false, detail });
+    console.log(`FAIL · ${name} — ${detail}`);
+  }
+}
+function ok(cond: boolean, message: string) {
+  if (!cond) throw new Error(message);
+}
+const read = (file: string) => readFileSync(file, 'utf8');
+const code = (file: string) => read(file).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+
+/* ① */
+check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.104 검사 3종 등록', () => {
+  const pkg = JSON.parse(read('package.json'));
+  const sw = read('public/sw.js');
+  ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
+  ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
+  ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
+  ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
+  ok(BUILD_TAG === 'v23.104', BUILD_TAG);
+  ok(pkg.version === '0.8.104', pkg.version);
+  for (const name of ['verify:v23104:unit', 'verify:v23104', 'v23104-live-shots']) {
+    ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
+  }
+  return `${APP_VERSION_LABEL} · sw ${SW_CACHE_VERSION} · 검사 3종 등록`;
+});
+
+/* ② */
+check('② 00-home 상단 헤더 다이어트 — 날짜·일정 수 한 줄(home-date-row · home-stats) · pt-2 · 필터 mt-2 py-1.5 · 예시 안내 mt-1 py-0.5', () => {
+  const hs = code('src/components/HomeScreen.tsx');
+  ok(/<section className="pt-2" data-testid="home-head">/.test(hs), '홈 헤더 섹션이 pt-2 · home-head 가 아니다');
+  ok(/data-testid="home-date-row"/.test(hs) && /data-testid="home-stats"/.test(hs), '날짜·일정 수 한 줄(home-date-row/home-stats)이 없다');
+  const rowAt = hs.indexOf('data-testid="home-date-row"');
+  const rowBlock = hs.slice(rowAt, rowAt + 700);
+  ok(/formatDay\(todayISO\(\)\)/.test(rowBlock), '날짜가 날짜 줄 안에 없다');
+  ok(/t\('home\.statsPrefix'\)/.test(rowBlock) && /t\('home\.statsSuffix'/.test(rowBlock), '일정 수가 같은 줄 안에 없다');
+  ok(/<h1 className="mt-0\.5 text-\[22px\] font-extrabold leading-tight tracking-tight text-ink">/.test(hs), 'h1 클래스가 바뀌었다');
+  ok(/<p className="mt-0 text-\[12px\] leading-\[15px\] text-ink-soft" data-testid="home-purpose">/.test(hs), 'home-purpose 가 mt-0 이 아니다');
+  ok(/class="sticky top-\[calc\(env\(safe-area-inset-top,0px\)\+53px\)\] z-20 -mx-4 mt-2 transform-gpu border-b border-\[#EEF1F5\] bg-surface px-4 py-1\.5 dark:border-white\/10"/.test(hs) || /mt-2 transform-gpu border-b border-\[#EEF1F5\] bg-surface px-4 py-1\.5/.test(hs), '필터 바 여백(mt-2 py-1.5)이 아니다');
+  ok(/className="mt-1 flex w-full items-center gap-1\.5 px-1 py-0\.5 text-left text-\[12px\] font-semibold leading-snug text-ink-soft/.test(hs), '예시 안내 한 줄이 mt-1 py-0.5 가 아니다');
+  ok(/guestLive && \(plans\?\.length \?\? 0\) === 0 && \(/.test(hs) && /data-testid="home-store-chip"/.test(hs), '게스트 저장 칩 분기가 바뀌었다');
+  const chk = read('scripts/v23104-check.mjs');
+  ok(/home-date-row/.test(chk) && /home-hero/.test(chk) && /hero\?\.top \?\? 9999\) <= 300/.test(chk), '화면 검사가 헤더 다이어트(한 줄·히어로 top≤300)를 확인하지 않는다');
+  return 'home-head pt-2 · home-date-row + home-stats 한 줄 · purpose mt-0(h≤16) · 필터 mt-2/py-1.5 · 예시 안내 mt-1/py-0.5';
+});
+
+/* ③ */
+check("③ 05 페이월 — CTA '결제 없이 30일 무료 체험 켜기' · 무료 한도 기준 줄을 '패스에서 열려요' 격자 안으로 통합 · 지금/출시 후 두 띠 분리", () => {
+  const pm = code('src/components/ProModal.tsx');
+  ok(/tr\('결제 없이 30일 무료 체험 켜기', 'Start 30-day free trial — no payment'\)/.test(pm), 'CTA 라벨이 체험·결제 없음 문구가 아니다');
+  ok(/tr\('지금 무료 · 실결제 없음', 'Free now · no real payment'\)/.test(pm), 'CTA 칩이 바뀌었다');
+  ok(/'누르면 30일 기능이 바로 켜져요',\s*'Turns on 30-day features right away',?\s*\)/.test(pm), 'CTA 고지가 바뀌었다');
+  /* 무료 한도 기준 줄은 상단 회색 상자가 아니라 '패스에서 열려요' 격자 안에 있다 */
+  const unlocksAt = pm.indexOf('data-testid="pro-pass-unlocks"');
+  const noteAt = pm.indexOf('data-testid="pro-free-note"');
+  const optionAt = pm.indexOf('data-testid={`pro-option-${opt.id}`}');
+  ok(unlocksAt > 0 && noteAt > unlocksAt && noteAt < pm.indexOf('data-testid="pro-sample-previews"'), 'pro-free-note 가 패스 격자 안에 있지 않다');
+  ok(optionAt > 0 && noteAt > optionAt, '무료 한도 안내가 아직 옵션 카드 위(상단)에 있다');
+  ok(/<div className="mt-0\.5" data-testid="pro-free-note">/.test(pm), 'pro-free-note 클래스가 바뀌었다');
+  ok(/<p className="text-\[12px\] leading-snug text-ink-soft" data-testid="pro-free-basis">/.test(pm), 'pro-free-basis 가 12px leading-snug 가 아니다');
+  ok(/무료 한도는 지금 쓰는 기기에서 세요 · 항목별 무료 한도는 아래 표에 모았어요\./.test(pm), '무료 한도 기준 문단이 바뀌었다');
+  ok(/Free caps count on this device · per-item limits are in the table below\./.test(pm), '영문 기준 문단이 없다');
+  ok(!/AI 계정당 2회 · 영수증 일정당 3장/.test(pm), '상단 안내에 무료 한도 숫자가 아직 되풀이된다');
+  ok(!/포토북은 일정당 30장까지 무료예요/.test(pm), '상단 안내에 포토북 30장 숫자가 아직 있다');
+  /* 지금(초록 띠) / 출시 후(호박 띠) 분리 */
+  ok(/<div className="border-b border-\[#FDE8C8\] text-center text-\[12px\]" data-testid="pro-free-baseline">/.test(pm), '기준 줄 상자가 두 띠 컨테이너가 아니다');
+  ok(/<div className="bg-\[#F1F8F3\] px-2\.5 py-\[1px\]" data-testid="pro-status-now-row">/.test(pm) && /<div className="border-t border-\[#FDE8C8\] bg-\[#FFFBF2\] px-2\.5 py-\[1px\]" data-testid="pro-status-launch-row">/.test(pm), '지금(초록)·출시 후(호박) 두 띠가 없다');
+  ok(/tr\('지금은 베타 기간 · 이 기기 1대에서 무료', 'Beta period now · free on this device'\)/.test(pm), '기준 줄(지금) 문구가 바뀌었다');
+  ok(/tr\('출시 후 1명 결제로 최대 10명 · 유료 전환 예정', 'After launch: one payer, up to 10 people · paid plan'\)/.test(pm), '기준 줄(출시 후) 문구가 바뀌었다');
+  const outsideTerms = pm.replace(/<details[\s\S]*?<\/details>/g, '');
+  ok((outsideTerms.match(/3,900원/g) ?? []).length === 1, `약관 밖 3,900원 표기가 ${(outsideTerms.match(/3,900원/g) ?? []).length}곳이다`);
+  ok((outsideTerms.match(/베타/g) ?? []).length <= 4, '약관 밖 베타 표기가 늘었다'); /* pro 활성 카드 3곳 + 기준 줄 1곳(기존) */
+  ok(!/베타/.test(pm.slice(pm.indexOf('data-testid="pro-trial-start"') - 200, pm.indexOf('data-testid="pro-trial-start"') + 1200)), 'CTA·칩·고지에 베타가 들어갔다(기준 줄 한 곳 계약)');
+  const chk = read('scripts/v23104-check.mjs');
+  ok(/pro-status-now-row/.test(chk) && /pro-status-launch-row/.test(chk) && /inUnlocks/.test(chk), '화면 검사가 무료 한도 통합·두 띠 분리를 확인하지 않는다');
+  return "CTA '결제 없이 30일 무료 체험 켜기' · pro-free-note 가 pro-pass-unlocks 안 · 기준 문단 '무료 한도는 지금 쓰는 기기에서 세요 · 항목별 무료 한도는 아래 표에 모았어요.' · 지금(초록)/출시 후(호박) 띠 분리";
+});
+
+/* ④ */
+check("④ 14 날씨 재시도 실패 — 인라인 '잠시 뒤 다시 시도해 주세요.' 한 줄 · 실패 사실·배치(top)는 토스트가 말한다", () => {
+  const cl = code('src/components/plan/ChecklistTab.tsx');
+  ok(/tr\('잠시 뒤 다시 시도해 주세요\.', 'Please try again shortly\.'\)/.test(cl), '인라인 문구가 한 줄 축약이 아니다');
+  ok(!/다시 시도했지만 아직 불러오지 못했어요/.test(cl), '인라인에 긴 실패 문구가 남았다');
+  ok(/data-testid="checklist-weather-retry-result"/.test(cl) && /weatherRetryFailed &&/.test(cl), '인라인 실패 안내 요소가 없다');
+  const ps = code('src/components/plan/PlanScreen.tsx');
+  const at = ps.indexOf('const retryWeather = useCallback(');
+  ok(at > 0, 'retryWeather 가 없다');
+  const block = ps.slice(at, ps.indexOf('}, [plan?.destination, weatherRetrying, toast]);', at));
+  ok(/tr\('다시 시도했지만 아직 못 불러왔어요', 'Tried again — still unavailable'\)/.test(block), '실패 토스트 문구가 바뀌었다');
+  ok(/\{ placement: 'top' \}/.test(block.slice(block.indexOf('다시 시도했지만 아직 못 불러왔어요')).slice(0, 300)), "실패 토스트가 상단 배치(placement: 'top')가 아니다");
+  const chk = read('scripts/v23104-check.mjs');
+  ok(/checklist-weather-retry-result/.test(chk) && /잠시 뒤 다시 시도해 주세요\./.test(chk), '화면 검사가 한 줄 인라인 안내를 확인하지 않는다');
+  return '인라인 = 잠시 뒤 다시 시도해 주세요.(12px) · 토스트 = 다시 시도했지만 아직 못 불러왔어요(top) ';
+});
+
+/* ⑤ */
+check('⑤ 06b 로그인 직후 마이 — 3단계 체크리스트(ol · ① 백업 파일 저장 ② 로그인(완료) ③ 백업 파일에서 복원) + 기존 한 줄 · 노출 조건 그대로', () => {
+  const me = code('src/components/SettingsScreen.tsx');
+  ok(/data-testid="me-login-restore-steps"/.test(me) && /<ol[\s\S]{0,200}data-testid="me-login-restore-steps"/.test(me), 'me-login-restore-steps(ol) 가 없다');
+  const olAt = me.indexOf('data-testid="me-login-restore-steps"');
+  const olBlock = me.slice(olAt - 400, olAt + 3200);
+  ok((olBlock.match(/<li /g) ?? []).length === 3, '체크리스트 항목이 3개가 아니다');
+  ok(/data-step="1"/.test(olBlock) && /data-step="2" data-done="1"/.test(olBlock) && /data-step="3"/.test(olBlock), '단계 표시(data-step/data-done)가 다르다');
+  ok(/백업 파일 저장/.test(olBlock) && /로그인/.test(olBlock) && /\(완료\)|완료/.test(olBlock) && /백업 파일에서 복원/.test(olBlock), '3단계 문구가 다르다');
+  ok(/Check size=\{10\}/.test(olBlock), '② 완료 체크 아이콘이 없다');
+  ok(/mt-2 space-y-1 rounded-xl bg-\[#F4F9FF\] px-2\.5 py-2 ring-1 ring-\[#DCE7F7\]/.test(olBlock), '체크리스트 상자 스타일이 바뀌었다');
+  ok(/me-login-restore-hint/.test(me) && /예전 게스트 일정이 있다면 마이 › '백업 파일에서 복원'으로 가져올 수 있어요\./.test(me), '기존 한 줄 안내가 바뀌었다');
+  ok(/!user\.is_guest && loginRestoreHint && !restoreNotice && !readLastBackupAt\(\) &&/.test(me), '노출 조건이 바뀌었다');
+  ok(/const loginRestoreHint = shouldOfferGuestImport\(user, !user\.is_guest \? readGuestImportHint\(\) : null\);/.test(me), 'loginRestoreHint 계산이 바뀌었다');
+  const chk = read('scripts/v23104-check.mjs');
+  ok(/me-login-restore-steps/.test(chk) && /data-done|done === '1'/.test(chk), '화면 검사가 3단계 체크리스트를 확인하지 않는다');
+  return 'ol 3단계(data-step 1/2/3 · ② data-done=1) · 12px · 기존 한 줄 유지 · 노출 조건 같은 곳';
+});
+
+/* ⑥ */
+check('⑥ 장소 카드·상세 데이터 출처 한 줄 — item-data-source · place-data-source (12px · 해외 OpenStreetMap / 국내 이름·좌표만 · 평점·영업시간 없음 · 직선거리 추정)', () => {
+  const tl = code('src/components/plan/TimelineTab.tsx');
+  ok(/data-testid="item-data-source"/.test(tl), 'item-data-source 가 없다');
+  const tlAt = tl.indexOf('data-testid="item-data-source"');
+  const tlBlock = tl.slice(tlAt - 600, tlAt + 700);
+  ok(/!simpleMemo && cardCoords &&/.test(tlBlock), '좌표 있는 장소 카드에만 붙이는 조건이 다르다');
+  ok(/OpenStreetMap 기반 · 평점·영업시간 없음 · 직선거리 추정/.test(tlBlock), '해외 문구가 다르다');
+  ok(/이름·좌표만 저장 · 평점·영업시간 없음 · 직선거리 추정/.test(tlBlock), '국내 문구가 다르다');
+  ok(/className="mt-0\.5 break-keep text-\[12px\] leading-snug text-ink-mute" data-testid="item-data-source"/.test(tl), 'item-data-source 가 12px 가 아니다');
+  const pl = code('src/components/plan/PlaceSheet.tsx');
+  ok(/data-testid="place-data-source"/.test(pl), 'place-data-source 가 없다');
+  const plAt = pl.indexOf('data-testid="place-data-source"');
+  const plBlock = pl.slice(plAt - 700, plAt + 600);
+  ok(/OpenStreetMap 기반 · 평점·영업시간 없음 · 직선거리 추정/.test(plBlock) && /이름·좌표만 저장 · 평점·영업시간 없음 · 직선거리 추정/.test(plBlock), '장소 상세 출처 문구가 다르다');
+  ok(/mt-1\.5 break-keep text-\[12px\] leading-snug text-ink-mute" data-testid="place-data-source"/.test(pl), 'place-data-source 가 12px 가 아니다');
+  ok(!/text-\[(9|9\.5|10|10\.5|11|11\.5)px\]/.test(pl.slice(plAt, pl.indexOf('data-testid="place-coord-map"', plAt))), '장소 상세 출처 줄에 12px 미만 글자가 있다');
+  const chk = read('scripts/v23104-check.mjs');
+  ok(/item-data-source/.test(chk) && /place-data-source/.test(chk), '화면 검사가 출처 줄 둘을 확인하지 않는다');
+  return 'item-data-source(카드 · cardCoords) · place-data-source(상세) · 12px · OSM/이름·좌표만 · 평점·영업시간 없음 · 직선거리 추정';
+});
+
+/* ⑦ */
+check('⑦ 무료 원칙·보류 항목 불변 · animate-spin motion-reduce 동반', () => {
+  const all = [
+    code('src/components/HomeScreen.tsx'),
+    code('src/components/SettingsScreen.tsx'),
+    code('src/components/ProModal.tsx'),
+    code('src/components/plan/TimelineTab.tsx'),
+    code('src/components/plan/PlaceSheet.tsx'),
+    code('src/components/plan/ChecklistTab.tsx'),
+  ].join('\n');
+  ok(!/service_role/.test(all), 'service_role 키가 들어갔다');
+  ok(!/VITE_GOOGLE_MAPS_API_KEY/.test(all), '유료 지도 키를 화면 코드에서 참조한다');
+  ok(!/카드 등록|결제하기|purchase\(/.test(all), '결제·카드 흐름이 생겼다');
+  ok(!/자동으로 옮|자동 이관 시작/.test(all), '게스트 자동 이관을 약속하고 있다');
+  const files: string[] = [];
+  const walk = (dir: string) => {
+    for (const name of readdirSync(dir)) {
+      const full = path.join(dir, name);
+      if (statSync(full).isDirectory()) walk(full);
+      else if (full.endsWith('.tsx')) files.push(full);
+    }
+  };
+  walk('src');
+  let spins = 0;
+  for (const file of files) {
+    const src = read(file);
+    const matches = src.match(/animate-spin/g) ?? [];
+    spins += matches.length;
+    const okCount = (src.match(/animate-spin motion-reduce:animate-none/g) ?? []).length;
+    ok(matches.length === okCount, `${file} 에 motion-reduce:animate-none 이 빠졌다`);
+  }
+  ok(spins >= 25, `animate-spin 이 ${spins}개뿐이다`);
+  return `무료 범위·자동 이관 0 · animate-spin ${spins}곳 motion-reduce 동반`;
+});
+
+const failed = results.filter((r) => !r.ok);
+console.log(`\n==== v23.104 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+if (failed.length) process.exitCode = 1;

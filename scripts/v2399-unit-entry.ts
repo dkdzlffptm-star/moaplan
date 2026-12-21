@@ -48,8 +48,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.103', BUILD_TAG);
-  ok(pkg.version === '0.8.103', pkg.version);
+  ok(BUILD_TAG === 'v23.104', BUILD_TAG);
+  ok(pkg.version === '0.8.104', pkg.version);
   for (const name of ['verify:v2399:unit', 'verify:v2399', 'v2399-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -63,7 +63,7 @@ check("② 페이월 CTA 아래 고지·칩 한 문장 고정 — 칩 '지금 �
   ok(/tr\(\s*'누르면 30일 기능이 바로 켜져요',\s*'Turns on 30-day features right away',\s*\)/.test(pro), 'CTA 고지 한 문장이 없다');
   ok(/data-testid="pro-cta-note-row"[^>]*>/.test(pro) && /rounded-xl bg-\[#FFF9EC\] px-2 py-1 ring-1 ring-\[#FBE7B5\]/.test(pro), 'CTA 고지 상자가 한 상자로 묶이지 않았다');
   ok(/text-\[12\.5px\] font-bold leading-relaxed text-\[#6B4A08\]" data-testid="pro-beta-note"/.test(pro), '고지 줄이 더 또렷해지지 않았다');
-  ok(/tr\('30일 무료 체험 켜기', 'Start 30-day free trial'\)/.test(pro), 'CTA 라벨이 바뀌었다');
+  ok(/tr\('결제 없이 30일 무료 체험 켜기', 'Start 30-day free trial — no payment'\)/.test(pro), 'CTA 라벨이 바뀌었다');
   ok(/tr\('지금은 베타 기간 · 이 기기 1대에서 무료', 'Beta period now · free on this device'\)/.test(pro), '기준 줄이 바뀌었다');
   const outsideTerms = pro.replace(/<details[\s\S]*?<\/details>/g, '');
   ok((outsideTerms.match(/3,900원/g) ?? []).length === 1, `약관 밖 3,900원 표기가 1곳이 아니다`);
@@ -83,7 +83,7 @@ check("③ 외부 API(날씨) 실패 상태 UI — failed 표시 · ChecklistTab
   ok(/failed\?: boolean;/.test(w), 'ForecastInfo 에 failed 가 없다');
   ok(/failed: true,/.test(w), '실패 fallback 에 failed: true 가 없다');
   ok(/fetchForecast\(destination: string, force = false\)/.test(w), 'force 재조회 시그니처가 없다');
-  ok(/return parsed;/.test(w) && /memory\.set\(key, parsed\);/.test(w), '실패 fallback 을 캐시에 저장하지 않는 구조가 아니다'); /* v23.103 교차검증 [하] — 이미 계산한 key 재사용 */
+  ok(/return parsed;/.test(w) && /memory\.set\(key, parsed\);/.test(w), '실패 fallback 을 캐시에 저장하지 않는 구조가 아니다'); /* v23.104 교차검증 [하] — 이미 계산한 key 재사용 */
   const cl = code('src/components/plan/ChecklistTab.tsx');
   ok(/if \(!forecast \|\| forecast\.failed \|\| !plan\.destination\?\.trim\(\)\) return null;/.test(cl), '실패 시 추정 준비물 추천을 막지 않는다');
   ok(/data-testid="checklist-weather-fallback"/.test(cl) && /tr\('날씨를 잠시 불러올 수 없어요', 'Weather is temporarily unavailable'\)/.test(cl), '날씨 실패 폴백 줄이 없다');

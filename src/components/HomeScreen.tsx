@@ -628,44 +628,40 @@ export function HomeScreen({
       </header>
 
       <main className="flex-1 px-4 pb-[calc(env(safe-area-inset-bottom,0px)+150px)]">
-        <section className="pt-3">
-          <p className="text-[12.5px] font-medium text-ink-mute">{formatDay(todayISO())}</p>
+        <section className="pt-2" data-testid="home-head">
+          {/*
+            v23.104 ③ — 00-home 상단 헤더 다이어트(Gemini·GPT·Claude 공통 지적: 6단 밀도).
+            날짜 줄과 일정 수 줄을 **한 줄**(왼쪽 날짜 · 오른쪽 다가오는/전체)로 합치고 위 여백을 pt-3→pt-2 로 줄여
+            첫 화면 구성을 ① 날짜·현황 ② 제목+부제 ③ 예시 안내(게스트만) ④ 필터 탭 네 단으로 압축한다.
+            각 요소(testid·문구·칩 계약)는 그대로다.
+          */}
+          <div className="flex items-center justify-between gap-2 text-[12.5px] leading-4 text-ink-mute" data-testid="home-date-row">
+            <p className="shrink-0 font-medium">{formatDay(todayISO())}</p>
+            <p className="min-w-0 truncate text-right" data-testid="home-stats">
+              {t('home.statsPrefix')}
+              <span className="font-bold text-brand">{upcomingCount}</span>
+              {t('home.statsSuffix', { total: plans?.length ?? 0 })}
+            </p>
+          </div>
           <h1 className="mt-0.5 text-[22px] font-extrabold leading-tight tracking-tight text-ink">
             {user.is_guest ? t('home.greetingGuest') : t('home.greeting', { name: user.name })}
           </h1>
           {/*
            * v23.61 ③ — 첫 화면에서 앱 목적을 알 수 없다(GPT 1순위·Claude 3순위).
            * 인사말(협업 가치) 바로 아래 12px 한 줄로 범위(일정·지도·정산)를 적는다.
-           * 첫 카드를 밀지 않도록 섹션 위 여백(pt-4→pt-3)과 줄 사이(mt-0.5)를 줄여 자리를 마련했다.
+           * v23.104 ③ — 위 날짜·현황 줄과 합치며 줄 사이 여백을 mt-0 으로 좁혀 제목+부제를 한 덩어리로 묶는다.
            */}
-          <p className="mt-0.5 text-[12px] leading-[15px] text-ink-soft" data-testid="home-purpose">
+          <p className="mt-0 text-[12px] leading-[15px] text-ink-soft" data-testid="home-purpose">
             {t('home.purpose')}
           </p>
-          <p className="mt-1 flex items-center justify-between gap-2 text-[12.5px] text-ink-mute">
-            <span className="min-w-0 truncate">
-              {t('home.statsPrefix')}
-              <span className="font-bold text-brand">{upcomingCount}</span>
-              {t('home.statsSuffix', { total: plans?.length ?? 0 })}
-            </span>
-            {/*
-             * v23.45 ① — 게스트 저장 안내를 **상시 24px 칩**으로.
-             * v23.44 는 배너(46px)를 걷어내고 첫 진입 토스트 6초 한 번만 남겼는데, 평가는
-             * 서로 반대로 갈렸다: Gemini "정갈해졌다", GPT·Claude "6초 토스트는 놓친다, 홈에 상시 안내가 없다".
-             * 둘 다 만족하는 자리는 **문장 줄 오른쪽의 작은 칩**이다 — 줄 높이를 늘리지 않아 첫 카드가
-             * 내려가지 않고, 놓쳐도 화면에 계속 남아 마이(백업·Google 연결)로 이어진다.
-             */}
-            {/* v23.48 ② — 보이는 칩은 24px(줄 높이 유지)이지만, 누르는 띠는 위아래 10px씩 넓힌 44px로
-                맞춘다. 24×90px 칩은 손가락 목표(44px)에 못 미쳐 누르기 어렵다는 지적(3자 평가 중 Claude).
-                가짜 요소(after)는 레이아웃을 키우지 않아 첫 카드 위치가 그대로다. */}
-            {/*
-             * v23.60 ② — 첫 화면 밀도: 게스트가 일정을 가진 경우에는 바로 아래 백업 한 줄
-             * (`home-guest-backup-nudge`)이 같은 사실('이 기기에만 저장')을 더 구체적으로 말한다.
-             * 저장 칩까지 함께 두면 문장 줄 오른쪽 칩 + 백업 카드 + 헤더의 팀 패스 칩이 첫 카드 위에서
-             * 겹쳐 보인다(Gemini: "팀 패스 칩·저장 중 칩·백업 카드가 겹친다").
-             * 칩은 **안내할 일정이 없을 때**만 남긴다(그때는 백업 카드가 없다). v23.45 ①의 24px 칩·
-             * v23.48 ②의 44px 누르는 띠 계약은 그대로다.
-             */}
-            {guestLive && (plans?.length ?? 0) === 0 && (
+          {/*
+           * v23.45 ① — 게스트 저장 안내를 **상시 24px 칩**으로(안내할 일정이 없을 때만 — v23.60 ②).
+           * v23.48 ② — 보이는 칩은 24px, 누르는 띠는 위아래 10px씩 넓힌 44px(after).
+           * v23.104 ③ — 일정 수 줄이 날짜 줄과 합쳐지며 칩 자리를 잃어, 이 경우에만 제목 아래 오른쪽 한 줄로 둔다
+           * (plans 가 0개일 때만 나오는 상태라 첫 카드를 밀지 않는다).
+           */}
+          {guestLive && (plans?.length ?? 0) === 0 && (
+            <div className="mt-1 flex justify-end">
               <button
                 type="button"
                 onClick={() => setSaveSheetOpen(true)}
@@ -681,8 +677,8 @@ export function HomeScreen({
                 <Info size={10} className="text-brand" />
                 {tr('이 기기에 저장 중', 'On this device')}
               </button>
-            )}
-          </p>
+            </div>
+          )}
         </section>
 
         {/*
@@ -766,7 +762,7 @@ export function HomeScreen({
             <button
               type="button"
               onClick={() => setSaveSheetOpen(true)}
-              className="mt-2 flex w-full items-center gap-1.5 px-1 py-1 text-left text-[12px] font-semibold leading-snug text-ink-soft active:opacity-70 dark:text-white/70"
+              className="mt-1 flex w-full items-center gap-1.5 px-1 py-0.5 text-left text-[12px] font-semibold leading-snug text-ink-soft active:opacity-70 dark:text-white/70"
               aria-label={tr('게스트 일정 백업 저장 안내 열기', 'Open guest backup guidance')}
               data-testid="home-guest-backup-nudge"
               data-variant="light"
@@ -1007,7 +1003,7 @@ export function HomeScreen({
 
         {/* v23.88 ① — 필터 바도 불투명 배경으로(스크롤 카드가 비쳐 보이지 않게).
             헤더 실제 높이(safe-top 10 + 행 32 + pb 10 + 선) 53px 에 맞춰 붙인다 — 56px 로는 3px 틈이 생겨 그 틈으로 내용이 보였다. */}
-        <div className="sticky top-[calc(env(safe-area-inset-top,0px)+53px)] z-20 -mx-4 mt-4 transform-gpu border-b border-[#EEF1F5] bg-surface px-4 py-2 dark:border-white/10">
+        <div className="sticky top-[calc(env(safe-area-inset-top,0px)+53px)] z-20 -mx-4 mt-2 transform-gpu border-b border-[#EEF1F5] bg-surface px-4 py-1.5 dark:border-white/10">
           <div className="seg grid-cols-3">
             {FILTERS.map((f) => {
               const count = f.value === 'all' ? sorted.length : sorted.filter((p) => p.kind === f.value).length;

@@ -293,7 +293,7 @@ try {
     scrollW: document.documentElement.scrollWidth,
   }));
   record(
-    "②-5 390px — 후속 안내를 닫으면 미니 칩은 사라지고 '이 기기에만 있어요' 띠가 먼저 돌아온다(위치 공유 말풍선은 띠와 동시 노출 0 — 미룸 · v23.103 ③)",
+    "②-5 390px — 후속 안내를 닫으면 미니 칩은 사라지고 '이 기기에만 있어요' 띠가 먼저 돌아온다(위치 공유 말풍선은 띠와 동시 노출 0 — 미룸 · v23.104 ③)",
     afterClose.follow === false && afterClose.deviceChip === false && afterClose.liveHint === false && afterClose.guestStrip === true && /이 기기에만 있어요/.test(afterClose.stripText) && /백업 받기/.test(afterClose.stripText) && afterClose.scrollW <= 390,
     `follow=${afterClose.follow} chip=${afterClose.deviceChip} live=${afterClose.liveHint} strip=${afterClose.guestStrip} "${afterClose.stripText.slice(0, 40)}"`,
   );

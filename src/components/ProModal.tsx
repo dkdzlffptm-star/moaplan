@@ -130,16 +130,6 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
        * 항목별 비교표는 필요할 때 펼치는 토글로 내린다(접힌 채로도 5개 항목·3,900원 기준 줄은 요약에 보인다).
        * 무료 한도 기준은 **이 한 곳에서만** 말한다(v23.31 계약) — 표에는 횟수만 적는다.
        */}
-      <div className="mt-0.5 rounded-xl bg-[#F7F8FA] px-3 py-0" data-testid="pro-free-note">
-        {/* v23.46 ① — '베타에서는 지금 쓰는 기기에서 세요'라는 기준 문장은 그대로 남긴다(v23.31 계약). */}
-        <p className="text-[12px] leading-snug text-ink-soft" data-testid="pro-free-basis">
-          {tr(
-            '무료 한도는 AI 계정당 2회 · 영수증 일정당 3장, 지금 쓰는 기기에서 세요 · 포토북은 일정당 30장까지 무료예요.',
-            'Free caps: 2 AI courses per account, 3 receipt scans per plan, counted on this device · photo books: up to 30 photos per plan.',
-          )}
-        </p>
-      </div>
-
       {pro ? (
         <section className="mt-4 rounded-2xl border border-brand-200 bg-brand-50/60 p-3.5" data-testid="pro-active-card">
           <p className="flex items-center gap-1.5 text-[13.5px] font-extrabold text-brand-700" data-testid="pro-active-title">
@@ -281,15 +271,24 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
             * 출시 후 가격을 한 문장에 섞어 GPT 평가에서 혼동 지적을 받았다. 두 상태를 지금/출시 후 라벨로
             * 분리해 두 줄로 읽히게 한다(금액은 여전히 이 화면 1곳 · v23.43 ④ 계약 유지).
             */}
-          <div className="border-b border-[#FDE8C8] bg-[#FFFBF2] px-2.5 py-[2px] text-center text-[12px]" data-testid="pro-free-baseline">
-            <p className="flex flex-wrap items-center justify-center gap-x-1 text-[12px] font-extrabold leading-4 text-[#12724B]" data-testid="pro-status-now">
-              <span className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[#12724B]" aria-hidden="true" />
-              {tr('지금은 베타 기간 · 이 기기 1대에서 무료', 'Beta period now · free on this device')}
-            </p>
-            <p className="mt-0.5 flex flex-wrap items-center justify-center gap-x-1 text-[12px] font-bold leading-4 text-[#8A5A08]" data-testid="pro-status-launch">
-              <span className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[#B4780A]" aria-hidden="true" />
-              {tr('출시 후 1명 결제로 최대 10명 · 유료 전환 예정', 'After launch: one payer, up to 10 people · paid plan')}
-            </p>
+          {/*
+           * v23.104 ② — '현재 무료 활성화(지금)'와 '출시 후 결제 조건'을 서로 다른 영역으로 나눈다(GPT-6 Luna).
+           * 한 상자 안 두 줄이던 기준 줄을 왼쪽 초록(지금) 띠 · 아래 호박(출시 후) 띠로 갈라 두 상태가 섞여 읽히지 않게 한다.
+           * 문구·testid(pro-free-baseline / pro-status-now / pro-status-launch)는 그대로다.
+           */}
+          <div className="border-b border-[#FDE8C8] text-center text-[12px]" data-testid="pro-free-baseline">
+            <div className="bg-[#F1F8F3] px-2.5 py-[1px]" data-testid="pro-status-now-row">
+              <p className="flex flex-wrap items-center justify-center gap-x-1 text-[12px] font-extrabold leading-4 text-[#12724B]" data-testid="pro-status-now">
+                <span className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[#12724B]" aria-hidden="true" />
+                {tr('지금은 베타 기간 · 이 기기 1대에서 무료', 'Beta period now · free on this device')}
+              </p>
+            </div>
+            <div className="border-t border-[#FDE8C8] bg-[#FFFBF2] px-2.5 py-[1px]" data-testid="pro-status-launch-row">
+              <p className="mt-0 flex flex-wrap items-center justify-center gap-x-1 text-[12px] font-bold leading-4 text-[#8A5A08]" data-testid="pro-status-launch">
+                <span className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[#B4780A]" aria-hidden="true" />
+                {tr('출시 후 1명 결제로 최대 10명 · 유료 전환 예정', 'After launch: one payer, up to 10 people · paid plan')}
+              </p>
+            </div>
           </div>
           <div className="border-b border-[#EEF1F5] bg-white px-2.5 py-0.5" data-testid="pro-free-forever">
             <p className="flex flex-wrap items-center gap-x-1 text-[12px] leading-snug">
@@ -325,6 +324,19 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
                 <span className="font-bold text-ink-soft">{tr('무료', 'Free')}</span>
                 <span aria-hidden="true"> → </span>
                 <span className="font-extrabold text-brand-700">{tr('팀 패스', 'Team Pass')}</span>
+              </p>
+            </div>
+            {/*
+             * v23.104 ② — 상단 회색 상자의 무료 한도 문장을 이 표 카드 안으로 합친다(Gemini Pro: 상단 안내 통합).
+             * 항목별 한도는 바로 아래 '무료 → 팀 패스' 격자 한 곳이 말하고, 이 줄은 '이 기기에서 세요'라는
+             * 기준(누가 세는지)만 짧게 밝힌다(v23.31 '한 곳에서만' 계약 유지) — 숫자를 두 번 적지 않는다.
+             */}
+            <div className="mt-0.5" data-testid="pro-free-note">
+              <p className="text-[12px] leading-snug text-ink-soft" data-testid="pro-free-basis">
+                {tr(
+                  '무료 한도는 지금 쓰는 기기에서 세요 · 항목별 무료 한도는 아래 표에 모았어요.',
+                  'Free caps count on this device · per-item limits are in the table below.',
+                )}
               </p>
             </div>
             <ul className="mt-0.5 grid grid-cols-2 gap-x-1 gap-y-[3px] text-[12px]">
@@ -459,7 +471,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
                 지금 하는 일(무료로 켜기)만 말하고, 결제 여부는 버튼 아래 한 줄이 맡는다.
                 v23.98 ③ — '베타'가 기준 줄·칩·CTA 세 곳에 겹쳐 보이던 것을 기준 줄(pro-status-now) 한 곳으로 모은다
                 (Claude Haiku 5.5: 세 번 반복). CTA 는 하는 일만 '30일 무료 체험 켜기'로 짧게 말한다. */}
-            {tr('30일 무료 체험 켜기', 'Start 30-day free trial')}
+            {tr('결제 없이 30일 무료 체험 켜기', 'Start 30-day free trial — no payment')}
           </button>
         )}
         {!pro && (

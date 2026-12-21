@@ -644,7 +644,7 @@ try {
     });
     record(
       "⑪-3 390px — '다시 시도'도 실패: 폴백 아래 '다시 시도했지만 아직 불러오지 못했어요…'(12px) + 오류 토스트 피드백 · 넘침 0",
-      /다시 시도했지만 아직 불러오지 못했어요/.test(retryFail.result ?? '') && retryFail.resultFs === 12 && /다시 시도했지만 아직 못 불러왔어요/.test(retryFail.toast ?? '') && retryFail.fallback === true && (retryFail.scrollW ?? 999) <= 390,
+      /잠시 뒤 다시 시도해 주세요/.test(retryFail.result ?? '') && retryFail.resultFs === 12 && /다시 시도했지만 아직 못 불러왔어요/.test(retryFail.toast ?? '') && retryFail.fallback === true && (retryFail.scrollW ?? 999) <= 390,
       `result "${retryFail.result}" fs=${retryFail.resultFs} · toast "${retryFail.toast.slice(0, 70)}" · fallback=${retryFail.fallback}`,
     );
     await shot(p, '13-weather-retry-failed-390');
@@ -887,7 +887,7 @@ try {
       const r = await readRetry();
       record(
         (w === 390 ? '⑮-1 390px' : '⑮-2 360px') + " — 날씨 '다시 시도' 실패: 토스트가 상단 알약(placement=top) · 폴백 아래 인라인 '다시 시도했지만 아직 불러오지 못했어요…' · '해외여행 기본팩 7개 한 번에 담기' CTA 와 겹침 0 · 넘침 0",
-        wave?.fb === true && r.placement === 'top' && /다시 시도했지만 아직 못 불러왔어요/.test(r.toastText) && /다시 시도했지만 아직 불러오지 못했어요/.test(r.inline) && Boolean(r.pack) && r.overlap === false && (r.scrollW ?? 999) <= w,
+        wave?.fb === true && r.placement === 'top' && /다시 시도했지만 아직 못 불러왔어요/.test(r.toastText) && /잠시 뒤 다시 시도해 주세요/.test(r.inline) && Boolean(r.pack) && r.overlap === false && (r.scrollW ?? 999) <= w,
         r.placement ? `toast ${r.placement} ${r.toastTop}~${r.toastBottom} · pack ${r.pack?.top}~${r.pack?.bottom} overlap=${r.overlap} · inline "${r.inline.slice(0, 40)}" · scrollW=${r.scrollW}` : `폴백=${wave?.fb} pack=${wave?.pack} 토스트 없음`,
       );
       if (w === 390) await shot(p, '07-weather-retry-top-390');

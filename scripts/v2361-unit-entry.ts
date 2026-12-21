@@ -3,7 +3,7 @@
  *   ① 버전·서비스워커 일치(package.json · version.ts · sw.js = 0.8.62 / v23.62)
  *   ② RouteMap — 배지 토글 라벨 `기준 +2` → **`근거 더 보기`**(무엇을 더하는지 바로 읽힌다) ·
  *      2+2 밀도 계약(기본 지도·이동시간 + 접힌 장소 정보·대중교통)과 근거 클릭 계약 불변
- *   ③ ProModal — CTA 라벨 `30일 무료 체험 켜기`(v23.74 갱신) · 고지가 버튼 **아래** 한 줄
+ *   ③ ProModal — CTA 라벨 `결제 없이 30일 무료 체험 켜기`(v23.74 갱신) · 고지가 버튼 **아래** 한 줄
  *      `지금 결제 없음 · 정식 요금은 출시 때 따로 안내` · 베타 칩은 분리 요소(고지 문장에 '베타' 금지) ·
  *      3,900원 화면 1회 계약 불변
  *   ④ 홈 — 인사말 아래 12px급 앱 목적 한 줄(`home.purpose`, ko/en) · 첫 카드 앞자리 순서 유지
@@ -43,8 +43,8 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.103', BUILD_TAG);
-  ok(pkg.version === '0.8.103', pkg.version);
+  ok(BUILD_TAG === 'v23.104', BUILD_TAG);
+  ok(pkg.version === '0.8.104', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -68,9 +68,9 @@ check("② RouteMap — 메타 아코디언 토글 '지도 안내 · 출처(OSM)
 });
 
 /* ③ */
-check("③ ProModal — CTA '30일 무료 체험 켜기' + 버튼 아래 한 줄 '정식 요금은 출시 때 따로 안내'", () => {
+check("③ ProModal — CTA '결제 없이 30일 무료 체험 켜기' + 버튼 아래 한 줄 '정식 요금은 출시 때 따로 안내'", () => {
   const pro = code('src/components/ProModal.tsx');
-  ok(/tr\('(30일 무료 체험 켜기|30일 무료 체험 켜기|베타 기간 무료로 써 보기)'/.test(pro), 'CTA 라벨이 계약과 다르다');
+  ok(/tr\('(결제 없이 30일 무료 체험 켜기|결제 없이 30일 무료 체험 켜기|베타 기간 무료로 써 보기)'/.test(pro), 'CTA 라벨이 계약과 다르다');
   ok(!/베타 무료 체험 30일 켜기/.test(pro), '옛 라벨(체험 30일 켜기)이 남아 있다');
   const ctaAt = pro.indexOf('data-testid="pro-trial-start"');
   const noteAt = pro.indexOf('data-testid="pro-beta-note"');
@@ -105,7 +105,8 @@ check('④ 홈 — 인사말 아래 12px급 앱 목적 한 줄(home.purpose ko/e
   ok(h1At > 0 && purposeAt > h1At, '목적 한 줄이 인사말(h1) 뒤가 아니다');
   ok(cardAt === -1 || purposeAt < cardAt, '목적 한 줄이 첫 카드 뒤에 있다');
   /* 섹션 위 여백으로 자리를 마련했다 — 목적 줄이 카드를 16px 넘게 밀지 않는다. */
-  ok(/<section className="pt-3">/.test(hs), '섹션 위 여백(pt-3)이 아니다');
+  /* v23.104 ③ 계약 갱신 — 헤더 다이어트로 섹션 여백이 pt-2 · home-head 가 됐다. */
+  ok(/<section className="pt-2" data-testid="home-head">/.test(hs), '섹션 위 여백(pt-2 · home-head)이 아니다');
   ok(/text-\[12px\]/.test(hs.slice(purposeAt - 200, purposeAt + 200)), '글자 크기가 12px 가 아니다(v23.82 ③)');
   return '인사말 → 목적 한 줄 → (예정·통계) → 첫 카드';
 });

@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.103', BUILD_TAG);
-  ok(pkg.version === '0.8.103', pkg.version);
+  ok(BUILD_TAG === 'v23.104', BUILD_TAG);
+  ok(pkg.version === '0.8.104', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -79,7 +79,7 @@ check('③ 남은 12px 미만 정리 — 지도 배지·페이월 기준 줄·�
   const pro = code('src/components/ProModal.tsx');
   ok(!/text-\[(9|9\.5|10|10\.5|11|11\.5)px\]/.test(pro), '페이월에 12px 미만 글자가 남았다');
   ok(/text-\[12px\] leading-snug text-ink-soft" data-testid="pro-free-basis"/.test(pro), '페이월 기준 줄이 12px 가 아니다');
-  ok(/text-\[12px\] font-extrabold text-\[#8A5A08\]"\s*data-testid="pro-free-baseline"/.test(pro) || /data-testid="pro-free-baseline"[^>]*text-\[12px\]/.test(pro) || /bg-\[#FFFBF2\][^"]*text-\[12px\][^>]*data-testid="pro-free-baseline"/.test(pro), '페이월 금액 기준 줄이 12px 가 아니다');
+  ok(/text-\[12px\] font-extrabold text-\[#8A5A08\]"\s*data-testid="pro-free-baseline"/.test(pro) || /data-testid="pro-free-baseline"[^>]*text-\[12px\]/.test(pro) || /bg-\[#FFFBF2\][^"]*text-\[12px\][^>]*data-testid="pro-free-baseline"/.test(pro) || /<div className="border-b border-\[#FDE8C8\] text-center text-\[12px\]" data-testid="pro-free-baseline">/.test(pro), '페이월 금액 기준 줄이 12px 가 아니다');
   const hs = code('src/components/HomeScreen.tsx');
   ok(!/text-\[(9|9\.5|10|10\.5|11|11\.5)px\]/.test(hs), '홈 화면에 12px 미만 글자가 남았다');
   const tb = code('src/components/plan/TravelBar.tsx');
@@ -96,7 +96,7 @@ check('④ 페이월 베타 고지 다이어트 — 기준 줄 + CTA 2곳으로 
   ok(!/출시 후 유료 · 30일/.test(pro), "비교표 '출시 후 유료' 반복이 남았다");
   ok(!/베타에서는 지금 쓰는 기기에서 세요/.test(pro), '무료 한도 줄에 베타 반복이 남았다');
   ok(/지금은 베타 기간 · 이 기기 1대에서 무료/.test(pro) && /출시 후 1명 결제로 최대 10명 · 유료 전환 예정/.test(pro), '기준 줄(첫 번째 고지)이 사라졌다(v23.99 상태 두 줄 정리)');
-  ok(/지금 무료 · 실결제 없음/.test(pro) && /누르면 30일 기능이 바로 켜져요/.test(pro) && /30일 무료 체험 켜기/.test(pro), 'CTA 주변 고지(두 번째 고지)가 사라졌다');
+  ok(/지금 무료 · 실결제 없음/.test(pro) && /누르면 30일 기능이 바로 켜져요/.test(pro) && /결제 없이 30일 무료 체험 켜기/.test(pro), 'CTA 주변 고지(두 번째 고지)가 사라졌다');
   const repeats = ['베타 · 결제 없이 체험', '정식 출시 후 유료 ·', '출시 후 유료 ·', '베타에서는 지금 쓰는 기기에서 세요'].filter((t) => pro.includes(t));
   ok(repeats.length === 0, `반복 고지가 남았다: ${repeats.join(', ')}`);
   ok((pro.match(/지금은 베타 기간/g) ?? []).length === 1, "'지금은 베타 기간'이 한 곳(기준 줄)이 아니다");

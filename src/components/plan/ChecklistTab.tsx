@@ -276,10 +276,14 @@ export function ChecklistTab({
               <span className="text-ink-faint"> · {tr('마지막 성공 값', 'last good value')}</span>
             </p>
           )}
-          {/* v23.101 ② — '다시 시도'가 또 실패하면 결과를 사용자에게 분명히 말한다. */}
+          {/*
+           * v23.101 ② — '다시 시도'가 또 실패하면 결과를 사용자에게 분명히 말한다.
+           * v23.104 ② — 실패 사실은 상단 토스트('다시 시도했지만 아직 못 불러왔어요')가 말하므로,
+           * 카드 안 주황 줄은 다음 행동만 한 줄로 남긴다(Gemini Pro: 실패 피드백 중복 축소).
+           */}
           {weatherRetryFailed && (
             <p className="mt-1 text-[12px] font-semibold leading-snug text-[#B25E00]" data-testid="checklist-weather-retry-result">
-              {tr('다시 시도했지만 아직 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.', 'Tried again, but it is still unavailable. Please retry shortly.')}
+              {tr('잠시 뒤 다시 시도해 주세요.', 'Please try again shortly.')}
             </p>
           )}
         </div>

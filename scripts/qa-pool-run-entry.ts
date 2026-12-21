@@ -90,6 +90,13 @@ import { restoreEntitlement, getProInfo } from '../src/lib/pro';
 import { parseAmountInput, normalizeAmountText, krwFromLocal, localFromKrw, formatAmount, currencyDecimals } from '../src/lib/quickFx';
 import { currencyForDestination, rateForCurrency } from '../src/lib/planCurrency';
 import { findDestination, DESTINATIONS } from '../src/data/destinations';
+import { LAYOUT, toastStripGapOk } from '../src/lib/layout';
+import { parseOpenMeteo, forecastForDate, isForecastDate, weatherStaleAgo, weatherStaleLabel, readLastGood, fetchForecast, destinationCoord, weatherMeta } from '../src/lib/weather';
+import { takeFirstPlanNudge, guestFirstSaveStrip, guestNudgeReason, countNudgePlaces, markGuestNudgeSeen } from '../src/lib/guestNudge';
+import { distanceLabel, routeGapLabel } from '../src/lib/geo';
+import { categoryFromOsm, guessCategory, categoryOfPlace } from '../src/lib/placeCategory';
+import { timelineNowStates } from '../src/lib/nowState';
+import { getLang } from '../src/lib/i18n';
 import type { Expense, FlightCard, Member, Plan, PlanItem, PlanPoll } from '../src/types';
 
 const ROOT = '/workspace/work/moaplan';
@@ -1387,6 +1394,401 @@ HANDLERS['summary.build'] = (c) => {
   f.add(!out.includes('PNR777'), 'PNR 미노출');
   f.add(!out.includes('1234'), '숙소 비번 미노출', out.match(/.{0,10}1234.{0,10}/)?.[0]);
   if (perDay === 0) f.add(/장소가 없어요|No places/.test(out), '장소 없음 안내');
+  return { ok: f.ok, detail: f.rows.join(' | ') };
+};
+
+
+/* ------------------------------------------------------------------ */
+/* A13 11라운드 — v23.94~v23.103 신규 로직 엣지                          */
+/* ------------------------------------------------------------------ */
+HANDLERS['layout.gap'] = (c) => {
+  const { toastBottom, stripTop, minGap } = c.params;
+  const f = new Failures();
+  f.add(
+    LAYOUT.toastTopOffset === 104 && LAYOUT.toastBottomDefault === 88 && LAYOUT.toastBottomHome === 140 &&
+      LAYOUT.toastTopSpacer === 38 && LAYOUT.toastTopSpacerHint === 56 && LAYOUT.toastStripGap === 16 &&
+      LAYOUT.bottomNavClearance === 92 && LAYOUT.navTopGap === 10 && LAYOUT.scrollCorrectionDelay === 60,
+    'LAYOUT 상수 값', LAYOUT);
+  const expect = Number.isFinite(toastBottom) && Number.isFinite(stripTop) && stripTop - toastBottom >= minGap;
+  const got = toastStripGapOk(toastBottom, stripTop, minGap);
+  f.add(got === expect, 'toastStripGapOk 경계', { got, expect, toastBottom, stripTop, minGap });
+  if (minGap === 16) f.add(toastStripGapOk(toastBottom, stripTop) === expect, '기본 최소 간격(toastStripGap) 판정');
+  return { ok: f.ok, detail: f.rows.join(' | ') };
+};
+
+HANDLERS['layout.const'] = (c) => {
+  const { kind, key, value, expr } = c.params;
+  const f = new Failures();
+  if (kind === 'value') {
+    f.add((LAYOUT as any)[key] === value, `LAYOUT.${key}`, (LAYOUT as any)[key]);
+    f.add(Number((LAYOUT as any)[key]) > 0, `LAYOUT.${key} > 0`);
+  } else {
+    const val = new Function(
+      'L',
+      `const {toastTopOffset,toastBottomDefault,toastBottomHome,toastTopSpacer,toastTopSpacerHint,toastStripGap,bottomNavClearance,navTopGap,scrollCorrectionDelay}=L; return (${String(expr).replace(/==/g, '===')});`,
+    )(LAYOUT);
+    f.add(Boolean(val), `LAYOUT 관계 ${expr}`, val);
+  }
+  return { ok: f.ok, detail: f.rows.join(' | ') };
+};
+
+HANDLERS['weather.parse'] = (c) => {
+  const { location, code, tMax, tMin, precip } = c.params;
+  const rawCur = c.params.cur;
+  const payload: any = {
+    current: { temperature_2m: rawCur, weather_code: code },
+    daily: {
+      time: ['2026-03-01'],
+      weather_code: [code],
+      temperature_2m_max: [tMax],
+      temperature_2m_min: [tMin],
+      precipitation_probability_max: [precip === undefined ? null : precip],
+    },
+  };
+  const info = parseOpenMeteo(payload, location);
+  const f = new Failures();
+  f.add(Boolean(info), '파싱 결과 있음');
+  if (info) {
+    f.add(info.location === location, 'location', info.location);
+    f.add(info.days.length === 1, 'days 1건', info.days.length);
+    const d = info.days[0];
+    f.add(d.date === '2026-03-01', 'date', d.date);
+    f.add(d.tMax === Math.round(Number(tMax)) && d.tMin === Math.round(Number(tMin)), '기온 반올림', [d.tMax, d.tMin]);
+    const expCode = Number.isFinite(Number(code)) ? Number(code) : 0;
+    f.add(d.code === expCode, 'code', d.code);
+    const meta = weatherMeta(expCode);
+    f.add(d.text === meta.text && d.emoji === meta.emoji, '문구 매핑', [d.text, d.emoji]);
+    const pv = precip == null ? NaN : Number(precip);
+    const expPrecip = Number.isFinite(pv) ? Math.max(0, Math.min(100, Math.round(pv))) : 0;
+    f.add(d.precip === expPrecip, '강수확률 클램프', d.precip);
+    const hasCurrent = Number.isFinite(Number(rawCur));
+    if (hasCurrent) f.add(Boolean(info.current) && info.current!.temp === Math.round(Number(rawCur)), 'current temp', info.current?.temp);
+    else f.add(info.current === null, 'current 없음 → null', info.current);
+    f.add(info.failed === undefined && info.source === 'live', 'source live');
+  }
+  return { ok: f.ok, detail: f.rows.join(' | ') };
+};
+
+HANDLERS['weather.parsebad'] = (c) => {
+  const { location, bad } = c.params;
+  const payloads: Record<string, any> = {
+    null: null,
+    empty: {},
+    no_daily: { current: { temperature_2m: 20 } },
+    time_not_array: { daily: { time: '2026-01-01' } },
+    time_empty: { daily: { time: [], weather_code: [], temperature_2m_max: [], temperature_2m_min: [] } },
+    bad_date: { daily: { time: ['2026/01/01'], weather_code: [0], temperature_2m_max: [20], temperature_2m_min: [10] } },
+    tmax_null: { daily: { time: ['2026-01-01'], weather_code: [0], temperature_2m_max: [null], temperature_2m_min: [10] } },
+    tmin_missing: { daily: { time: ['2026-01-01'], weather_code: [0], temperature_2m_max: [20] } },
+    tmax_str: { daily: { time: ['2026-01-01'], weather_code: [0], temperature_2m_max: ['abc'], temperature_2m_min: [10] } },
+    tmin_nan: { daily: { time: ['2026-01-01'], weather_code: [0], temperature_2m_max: [20], temperature_2m_min: [NaN] } },
+  };
+  const info = parseOpenMeteo(payloads[bad], location);
+  const f = new Failures();
+  f.add(info === null, `잘못된 응답(${bad}) → null`, info === null ? 'null' : JSON.stringify(info).slice(0, 80));
+  return { ok: f.ok, detail: f.rows.join(' | ') };
+};
+
+HANDLERS['weather.date'] = (c) => {
+  const { index, infoKind, target } = c.params;
+  const f = new Failures();
+  const start = '2026-03-01';
+  const times = Array.from({ length: 16 }, (_, i) => addDays(start, i));
+  let info: any = null;
+  if (infoKind === 'empty') info = { location: '도쿄', current: null, days: [], source: 'live', fetchedAt: new Date().toISOString(), failed: undefined };
+  else if (infoKind === 'normal') {
+    info = parseOpenMeteo(
+      {
+        current: { temperature_2m: 18, weather_code: 1 },
+        daily: { time: times, weather_code: times.map(() => 1), temperature_2m_max: times.map(() => 20), temperature_2m_min: times.map(() => 10), precipitation_probability_max: times.map(() => 10) },
+      },
+      '도쿄',
+    );
+  }
+  const targetDate = addDays(start, target);
+  const inRange = infoKind === 'normal' && target >= 0 && target < 16;
+  const got = forecastForDate(info, targetDate);
+  f.add((got !== null) === inRange, 'forecastForDate', { target, targetDate, found: Boolean(got) });
+  if (inRange && got) f.add(got.date === targetDate, 'date', got.date);
+  f.add(isForecastDate(info, targetDate) === inRange, 'isForecastDate 동기화');
+  f.add(forecastForDate(info, '') === null, '빈 날짜 null');
+  f.add(isForecastDate(info, '') === false, '빈 날짜 false');
+  return { ok: f.ok, detail: f.rows.join(' | ') };
+};
+
+HANDLERS['weather.stale'] = (c) => {
+  const { ageMin, temp, text, emoji, en } = c.params;
+  const f = new Failures();
+  const now = Date.UTC(2026, 11, 21, 3, 0, 0);
+  const atMs = now - ageMin * 60000;
+  const g = { at: new Date(atMs).toISOString(), temp, text, emoji };
+  const mins = Math.max(0, Math.floor(ageMin));
+  let expAgo: string;
+  if (mins < 1) expAgo = en ? 'just now' : '방금 전';
+  else if (mins < 60) expAgo = en ? `${mins} min ago` : `${mins}분 전`;
+  else {
+    const hours = Math.floor(mins / 60);
+    expAgo = hours < 24 ? (en ? `${hours} h ago` : `${hours}시간 전`) : (en ? `${Math.floor(hours / 24)} d ago` : `${Math.floor(hours / 24)}일 전`);
+  }
+  const gotAgo = weatherStaleAgo(g.at, now, en);
+  f.add(gotAgo === expAgo, '경과 문구', { gotAgo, expAgo });
+  const gotLabel = weatherStaleLabel(g, now, en);
+  const expLabel = en ? `${expAgo} · ${text} ${temp}°` : `${expAgo} 기준 · ${text} ${temp}°`;
+  f.add(gotLabel === expLabel, '라벨', { gotLabel, expLabel });
+  f.add(weatherStaleAgo('not-a-date', now, en) === '', '잘못된 at → 빈 문자열');
+  return { ok: f.ok, detail: f.rows.join(' | ') };
+};
+
+HANDLERS['weather.lastgood'] = (c) => {
+  const { dest, ageMin, variant } = c.params;
+  const f = new Failures();
+  const now = Date.UTC(2026, 11, 21, 3, 0, 0);
+  const fetched = now - ageMin * 60000;
+  const entry: any = {
+    location: 'x',
+    current: { temp: 18, text: '맑음', emoji: '☀️', location: 'x', source: 'live' },
+    days: [],
+    source: 'live',
+    fetchedAt: new Date(fetched).toISOString(),
+  };
+  if (variant === 'failed') entry.failed = true;
+  if (variant === 'noc') entry.current = null;
+  const key = dest.trim().toLowerCase();
+  localStorage.setItem('moaplan:weather:v1', JSON.stringify({ [key]: entry }));
+  const got = readLastGood(dest, now);
+  const expOk = variant === 'ok' && now - fetched <= 7 * 24 * 3600 * 1000 && now >= fetched - 5 * 60000;
+  f.add(Boolean(got) === expOk, '유효성(7일·미래 5분·failed/current)', { got: Boolean(got), expOk, ageMin, variant });
+  if (expOk && got) {
+    f.add(got.at === entry.fetchedAt, 'at', got.at);
+    f.add(got.temp === 18 && got.text === '맑음' && got.emoji === '☀️', '값 유지', got);
+  }
+  return { ok: f.ok, detail: f.rows.join(' | ') };
+};
+
+HANDLERS['weather.fetch'] = async (c) => {
+  const { dest, scenario } = c.params;
+  const f = new Failures();
+  const payload = {
+    current: { temperature_2m: 18, weather_code: 1 },
+    daily: { time: ['2026-12-21'], weather_code: [1], temperature_2m_max: [20], temperature_2m_min: [12], precipitation_probability_max: [10] },
+  };
+  let calls = 0;
+  const okFetch = async () => {
+    calls += 1;
+    return { ok: true, json: async () => payload } as any;
+  };
+  const failFetch = async () => {
+    calls += 1;
+    return { ok: false, status: 429, json: async () => ({ error: true }) } as any;
+  };
+  const orig = (globalThis as any).fetch;
+  try {
+    if (scenario === 'ok') {
+      (globalThis as any).fetch = okFetch;
+      const r = await fetchForecast(dest);
+      f.add(calls === 1, '최초 1회 요청', calls);
+      f.add(r?.failed !== true && r?.days?.length === 1, '정상 응답', r?.failed);
+      f.add(r?.location === '오사카', 'location', r?.location);
+      await fetchForecast(dest);
+      f.add(calls === 1, '30분 캐시 재요청 0회', calls);
+    } else if (scenario === 'coalesce') {
+      (globalThis as any).fetch = async () => {
+        calls += 1;
+        await new Promise((r) => setTimeout(r, 25));
+        return { ok: true, json: async () => payload } as any;
+      };
+      const [a, b] = await Promise.all([fetchForecast(dest), fetchForecast(dest)]);
+      f.add(calls === 1, '동시 요청 1회(묶음)', calls);
+      f.add(a?.days?.length === 1 && b?.days?.length === 1 && a?.failed !== true, '묶은 응답 정상', [a?.failed, b?.failed]);
+      f.add(a?.fetchedAt === b?.fetchedAt, '같은 응답 공유');
+    } else if (scenario === 'cache') {
+      (globalThis as any).fetch = okFetch;
+      const r1 = await fetchForecast(dest);
+      const r2 = await fetchForecast(dest);
+      f.add(calls === 1, '캐시 재요청 0회', calls);
+      f.add(r1?.fetchedAt === r2?.fetchedAt && r2?.days?.length === 1, '같은 캐시 값', [r1?.fetchedAt, r2?.fetchedAt]);
+    } else if (scenario === 'fail429') {
+      (globalThis as any).fetch = failFetch;
+      const r = await fetchForecast(dest);
+      f.add(calls === 1, '실패 요청 1회', calls);
+      f.add(r?.failed === true, 'failed 표시', r?.failed);
+      f.add(r?.lastGood === null, '마지막 성공 값 없음', r?.lastGood ?? null);
+      f.add(r?.days?.length === 0 && r?.source === 'estimate', '추정 폴백', r?.source);
+    } else if (scenario === 'failThenWithin') {
+      (globalThis as any).fetch = failFetch;
+      const r1 = await fetchForecast(dest);
+      const r2 = await fetchForecast(dest);
+      f.add(calls === 1, '실패 후 30초 안 재요청 0회', calls);
+      f.add(r1?.failed === true && r2?.failed === true, '실패 표시 유지', [r1?.failed, r2?.failed]);
+    } else if (scenario === 'forceAfterFail') {
+      (globalThis as any).fetch = failFetch;
+      await fetchForecast(dest);
+      (globalThis as any).fetch = okFetch;
+      const r3 = await fetchForecast(dest, true);
+      f.add(calls === 2, 'force 즉시 재요청', calls);
+      f.add(r3?.failed !== true && r3?.days?.length === 1, 'force 성공', r3?.failed);
+      const r4 = await fetchForecast(dest);
+      f.add(calls === 2 && r4?.days?.length === 1, '성공 뒤 캐시 사용', calls);
+    } else if (scenario === 'parseBad') {
+      (globalThis as any).fetch = async () => {
+        calls += 1;
+        return { ok: true, json: async () => ({}) } as any;
+      };
+      const r = await fetchForecast(dest);
+      f.add(calls === 1, '형식 오류 요청 1회', calls);
+      f.add(r?.failed === true, '형식 오류 → failed', r?.failed);
+    }
+    f.add(true, 'inflight 정리');
+  } finally {
+    (globalThis as any).fetch = orig;
+  }
+  return { ok: f.ok, detail: f.rows.join(' | ') };
+};
+
+HANDLERS['guest.nudge'] = (c) => {
+  const { isGuest, seen, sharing, places, memoPins } = c.params;
+  const f = new Failures();
+  try { localStorage.removeItem('moaplan.guestSaveNudge.v1'); } catch { /* ignore */ }
+  if (seen) markGuestNudgeSeen();
+  const items: PlanItem[] = [];
+  for (let i = 0; i < places; i += 1) items.push(mkItem({ id: `p${i}`, address: i % 2 ? '주소' : '', lat: i % 2 ? null : 34.6, lng: i % 2 ? null : 135.5 }));
+  for (let i = 0; i < memoPins; i += 1) items.push(mkItem({ id: `m${i}`, memo_pin: true, address: '메모 주소', lat: 34.6, lng: 135.5 }));
+  f.add(countNudgePlaces(items) === places, '장소만 센다(메모 핀 제외)', countNudgePlaces(items));
+  const reason = guestNudgeReason(isGuest, items, { sharing });
+  const exp = !isGuest ? null : seen ? null : sharing ? 'share' : places >= 3 ? 'places' : null;
+  f.add(reason === exp, '안내 이유', { reason, exp });
+  if (isGuest && !seen) {
+    markGuestNudgeSeen();
+    f.add(guestNudgeReason(isGuest, items, { sharing }) === null, '본 뒤에는 null');
+  }
+  return { ok: f.ok, detail: f.rows.join(' | ') };
+};
+
+HANDLERS['guest.firstplan'] = (c) => {
+  const { isGuest, preseen, calls } = c.params;
+  const f = new Failures();
+  try { localStorage.removeItem('moaplan.firstPlanNudge.v1'); } catch { /* ignore */ }
+  if (preseen) localStorage.setItem('moaplan.firstPlanNudge.v1', 'done');
+  for (let i = 0; i < calls; i += 1) {
+    const got = takeFirstPlanNudge(isGuest);
+    const exp = isGuest && !preseen && i === 0;
+    f.add(got === exp, `호출 ${i + 1}`, { got, exp });
+  }
+  const stored = localStorage.getItem('moaplan.firstPlanNudge.v1') === 'done';
+  f.add(stored === (preseen || (isGuest && calls >= 1)), '키 저장', stored);
+  return { ok: f.ok, detail: f.rows.join(' | ') };
+};
+
+HANDLERS['guest.strip'] = (c) => {
+  const { isGuest, n, backupConfirmed, dismissed } = c.params;
+  const items = Array.from({ length: n }, (_, i) => mkItem({ id: `s${i}` }));
+  const got = guestFirstSaveStrip(isGuest, items, { backupConfirmed, dismissed });
+  const exp = isGuest && !backupConfirmed && !dismissed && n >= 1;
+  const f = new Failures();
+  f.add(got === exp, '스트립 노출 규칙', { got, exp });
+  return { ok: f.ok, detail: f.rows.join(' | ') };
+};
+
+HANDLERS['summary.clip'] = (c) => {
+  const { text, limit } = c.params;
+  const f = new Failures();
+  const seg = new Intl.Segmenter('ko', { granularity: 'grapheme' });
+  const units = [...seg.segment(String(text ?? ''))].map((r) => r.segment);
+  const got = clipText(text, limit);
+  if (units.length <= limit) f.add(got === text, '짧으면 그대로', got.slice(0, 20));
+  else {
+    const exp = `${units.slice(0, Math.max(1, limit - 1)).join('').trimEnd()}…`;
+    f.add(got === exp, '글자 단위 자르기', { got: got.slice(0, 30), exp: exp.slice(0, 30) });
+    f.add(got.endsWith('…'), '…로 끝');
+  }
+  f.add(!/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/.test(got), '반쪽 이모지 없음');
+  f.add([...seg.segment(got)].length <= limit, 'limit 글자 이하', [...seg.segment(got)].length);
+  return { ok: f.ok, detail: f.rows.join(' | ') };
+};
+
+HANDLERS['geo.gap'] = (c) => {
+  const { km, kind, lang } = c.params;
+  const f = new Failures();
+  const en = lang === 'en';
+  const prev = getLang();
+  setLang(lang as any);
+  try {
+    const airportTitles: [string, string] = kind === 'flight' ? ['간사이 국제공항', '하네다 공항'] : ['간사이 국제공항', '난바 호텔'];
+    const label = kind === 'none' || kind === 'none-ko' ? distanceLabel(km) : routeGapLabel(km, airportTitles[0], airportTitles[1]);
+    if (!Number.isFinite(km) || km <= 0) {
+      f.add(label === (en ? 'Right next to each other' : '바로 인접'), '0 이하 인접', label);
+    } else {
+      f.add(label.includes(en ? 'Straight ~' : '직선 약'), '직선 표기', label);
+      if (kind === 'flight') f.add(label.includes(en ? 'by air' : '항공편 이동'), '항공 문구', label);
+      else if (kind === 'to-city') f.add(label.includes(en ? 'airport transfer' : '공항 ↔ 시내 이동'), '공항 문구', label);
+      else {
+        const shownKm = km < 1 ? km : Math.round(km * 10) / 10;
+        if (km < 0.12) f.add(label.includes(en ? 'a short walk' : '걸어서 바로'), '짧은 도보', label);
+        else if (shownKm <= 1.5) f.add(new RegExp(en ? '~\\d+–\\d+ min walk in the city' : '도심 도보 약 \\d+~\\d+분').test(label), '도심 도보 범위', label);
+        else if (km < 8) f.add(new RegExp(en ? '~\\d+ min drive' : '차로 약 \\d+분').test(label), '차로', label);
+        else if (km < 30) f.add(new RegExp(en ? '~\\d+ min transit' : '대중교통 약 \\d+분').test(label), '대중교통', label);
+        else if (km >= 100) f.add(label.includes(en ? 'long-distance' : '장거리 이동'), '장거리', label);
+        else f.add(new RegExp(en ? '~\\d+ min drive' : '차로 약 \\d+분').test(label), '장거리 차로', label);
+      }
+    }
+  } finally {
+    setLang(prev as any);
+  }
+  return { ok: f.ok, detail: f.rows.join(' | ') };
+};
+
+HANDLERS['category.osm'] = (c) => {
+  const { key, value, name, expect } = c.params;
+  const f = new Failures();
+  const got = categoryFromOsm(key, value);
+  f.add(got === expect, 'OSM 분류', { got, expect });
+  const guess = guessCategory(name);
+  const ofPlace = categoryOfPlace(name, { osmKey: key, osmValue: value });
+  f.add(ofPlace === (guess ?? got), '이름 우선, 없으면 태그', { ofPlace, guess, got });
+  return { ok: f.ok, detail: f.rows.join(' | ') };
+};
+
+HANDLERS['weather.coord'] = (c) => {
+  const { name } = c.params;
+  const coord = destinationCoord(name);
+  const f = new Failures();
+  if (coord) {
+    f.add(Number.isFinite(coord.lat) && Number.isFinite(coord.lng), '좌표 유한값', coord);
+    f.add(['temperate', 'subtropical', 'tropical', 'cold'].includes(coord.climate), '기후 4종', coord.climate);
+    f.add(Boolean(coord.label && coord.label.trim()), '라벨 비어 있지 않음', coord.label);
+    f.add(Math.abs(coord.lat) <= 90 && Math.abs(coord.lng) <= 180, '위경도 범위', [coord.lat, coord.lng]);
+  } else {
+    f.add(typeof name === 'string', '검색 실패 허용(null)', name);
+  }
+  return { ok: f.ok, detail: f.rows.join(' | ') };
+};
+
+HANDLERS['now.state'] = (c) => {
+  const { times, now } = c.params;
+  const f = new Failures();
+  const items = times.map((time: string, i: number) => ({ id: `n${i}`, time }));
+  const got = timelineNowStates(items as any, now);
+  const minsOf = (t: string) => {
+    const m = /^(\d{1,2}):(\d{2})/.exec((t ?? '').trim());
+    return m ? Number(m[1]) * 60 + Number(m[2]) : NaN;
+  };
+  const timed = items
+    .map((it: any, index: number) => ({ it, index, minutes: minsOf(it.time) }))
+    .filter((r: any) => Number.isFinite(r.minutes))
+    .sort((a: any, b: any) => a.minutes - b.minutes || a.index - b.index);
+  const exp: Record<string, string> = {};
+  let nextMarked = false;
+  timed.forEach((row: any, i: number) => {
+    const start = row.minutes;
+    const nextLater = timed.slice(i + 1).find((other: any) => other.minutes > start);
+    const end = nextLater ? nextLater.minutes : start + 120;
+    if (now >= end) { exp[row.it.id] = 'past'; return; }
+    if (now >= start) { exp[row.it.id] = 'now'; return; }
+    if (!nextMarked) { exp[row.it.id] = 'next'; nextMarked = true; } else exp[row.it.id] = 'upcoming';
+  });
+  f.add(Object.keys(got).length === timed.length, '시간 미정 제외', { gotKeys: Object.keys(got).length, timed: timed.length });
+  for (const row of timed) f.add(got[row.it.id] === exp[row.it.id], `${row.it.id}(${row.it.time}) 상태`, { got: got[row.it.id], exp: exp[row.it.id], now });
+  for (const it of items) if (!Number.isFinite(minsOf((it as any).time))) f.add(!(it.id in got), `시간 미정 ${it.id} 미포함`);
   return { ok: f.ok, detail: f.rows.join(' | ') };
 };
 

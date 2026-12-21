@@ -58,8 +58,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.103', BUILD_TAG);
-  ok(pkg.version === '0.8.103', pkg.version);
+  ok(BUILD_TAG === 'v23.104', BUILD_TAG);
+  ok(pkg.version === '0.8.104', pkg.version);
   for (const name of ['verify:v23101:unit', 'verify:v23101', 'v23101-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -131,7 +131,7 @@ check("③ 날씨 폴백 연속성 — 마지막 성공 값·갱신 시각('N시
   const cl = code('src/components/plan/ChecklistTab.tsx');
   ok(/data-testid="checklist-weather-stale"/.test(cl) && /weatherStaleLabel\(forecast\.lastGood/.test(cl), 'ChecklistTab 마지막 성공 값 줄이 없다');
   ok(/data-testid="checklist-weather-retry-result"/.test(cl) && /weatherRetryFailed &&/.test(cl), 'ChecklistTab 재시도 실패 피드백이 없다');
-  ok(/다시 시도했지만 아직 불러오지 못했어요/.test(cl), '재시도 실패 문구가 없다');
+  ok(/잠시 뒤 다시 시도해 주세요/.test(cl), '재시도 실패 문구가 없다');
   ok(/weatherRetryFailed\?: boolean;/.test(cl), 'weatherRetryFailed prop 이 없다');
 
   const tb = code('src/components/plan/TravelBar.tsx');

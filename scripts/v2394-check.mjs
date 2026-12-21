@@ -434,7 +434,7 @@ try {
   const pay = await readPay();
   record(
     "②-1 390px — 페이월 옵션 카드 '팀 패스 / 베타 무료' + 바로 아래 '출시 후 3,900원'(12px · ink-mute) · 기간·힌트 두 줄 유지 · 기준 줄 '지금은 베타 기간 · 이 기기 1대에서 무료' / '출시 후 1명 결제로 최대 10명 · 유료 전환 예정' · 3,900원 화면 1곳 · 경계 카드 아래 ≤ CTA 위 · 넘침 0",
-    Boolean(pay.priceSub && pay.launch && pay.now) && /^팀 패스 지금 무료 출시 후 3,900원 일정 1건 · 30일$/.test(pay.optionText) && pay.priceSub?.text === '출시 후 3,900원' && pay.priceSub?.fs === 12 && /rgb\(139, 149, 161\)/.test(pay.priceSub?.color ?? '') && (pay.priceSub?.top ?? 0) > (pay.optionText ? 0 : 1) && pay.hint === null && pay.hintSub === null && pay.now?.text === '지금은 베타 기간 · 이 기기 1대에서 무료' && pay.launch?.text === '출시 후 1명 결제로 최대 10명 · 유료 전환 예정' && pay.money === 1 && (pay.glanceBottom ?? 9999) <= (pay.ctaTop ?? 0) && pay.ctaText === '30일 무료 체험 켜기' && pay.scrollW <= 390,
+    Boolean(pay.priceSub && pay.launch && pay.now) && /^팀 패스 지금 무료 출시 후 3,900원 일정 1건 · 30일$/.test(pay.optionText) && pay.priceSub?.text === '출시 후 3,900원' && pay.priceSub?.fs === 12 && /rgb\(139, 149, 161\)/.test(pay.priceSub?.color ?? '') && (pay.priceSub?.top ?? 0) > (pay.optionText ? 0 : 1) && pay.hint === null && pay.hintSub === null && pay.now?.text === '지금은 베타 기간 · 이 기기 1대에서 무료' && pay.launch?.text === '출시 후 1명 결제로 최대 10명 · 유료 전환 예정' && pay.money === 1 && (pay.glanceBottom ?? 9999) <= (pay.ctaTop ?? 0) && pay.ctaText === '결제 없이 30일 무료 체험 켜기' && pay.scrollW <= 390,
     pay.priceSub ? `option "${pay.optionText}" · sub "${pay.priceSub.text}" fs=${pay.priceSub.fs} ${pay.priceSub.color} · now "${pay.now?.text}" launch "${pay.launch?.text}" money=${pay.money} · glanceBottom ${pay.glanceBottom} ≤ CTA ${pay.ctaTop} · scrollW=${pay.scrollW}` : '페이월 없음',
   );
   await shot(p, '07-paywall-390');

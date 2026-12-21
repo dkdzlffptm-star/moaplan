@@ -42,8 +42,8 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(/^v23\.103$/.test(BUILD_TAG), BUILD_TAG);
-  ok(pkg.version === '0.8.103', pkg.version);
+  ok(/^v23\.104$/.test(BUILD_TAG), BUILD_TAG);
+  ok(pkg.version === '0.8.104', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -122,7 +122,7 @@ check('⑤ ProModal — 무료 한도와 팀 패스(3,900원/30일/최대 10명)
   const termsAt = pro.indexOf('data-testid="pro-terms-accordion"');
   const baselineAt = pro.indexOf('data-testid="pro-free-baseline"');
   const noteAt = pro.indexOf('data-testid="pro-free-note"');
-  ok(noteAt > 0 && noteAt < cardAt && cardAt < baselineAt && baselineAt < termsAt, '무료 한도 → 카드 → 기준 줄 → 경계 격자 순서가 깨졌다');
+  ok(noteAt > 0 && cardAt < baselineAt && baselineAt < noteAt && noteAt < termsAt, '카드 → 기준 줄 → 무료 한도 안내 → 격자 순서가 깨졌다');
   ok(!/pro-compare-toggle/.test(pro), '중복 비교표가 남았다');
   ok(baselineAt < pro.lastIndexOf('<details', termsAt), '기준 줄이 접히는 안쪽에 들어갔다');
   const details = pro.slice(pro.lastIndexOf('<details', termsAt), termsAt + 200);

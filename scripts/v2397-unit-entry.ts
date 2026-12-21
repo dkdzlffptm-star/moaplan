@@ -53,8 +53,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.103', BUILD_TAG);
-  ok(pkg.version === '0.8.103', pkg.version);
+  ok(BUILD_TAG === 'v23.104', BUILD_TAG);
+  ok(pkg.version === '0.8.104', pkg.version);
   for (const name of ['verify:v2397:unit', 'verify:v2397', 'v2397-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -168,7 +168,7 @@ check("⑥ 페이월 문구 명료화 — '지금 무료'·'출시 후 3,900원'
   ok(/\{tr\('출시 후 1명 결제로 최대 10명 · 유료 전환 예정', 'After launch: one payer, up to 10 people · paid plan'\)\}/.test(pro), '기준 줄(출시 후)이 바뀌었다');
   ok(/\{tr\('지금 무료 · 실결제 없음', 'Free now · no real payment'\)\}/.test(pro), "칩이 '지금 무료 · 실결제 없음' 이 아니다");
   ok(/\{tr\(\s*'누르면 30일 기능이 바로 켜져요',\s*'Turns on 30-day features right away',\s*\)\}/.test(pro), 'CTA 아래 한 줄이 바뀌었다(v23.99 한 문장 고정)');
-  ok(/\{tr\('30일 무료 체험 켜기', 'Start 30-day free trial'\)\}/.test(pro), 'CTA 라벨이 바뀌었다');
+  ok(/\{tr\('결제 없이 30일 무료 체험 켜기', 'Start 30-day free trial — no payment'\)\}/.test(pro), 'CTA 라벨이 바뀌었다');
   const outsideTerms = pro.replace(/<details[\s\S]*?<\/details>/g, '');
   ok((outsideTerms.match(/3,900원/g) ?? []).length === 1, `약관 밖 3,900원 표기가 ${(outsideTerms.match(/3,900원/g) ?? []).length}곳이다(1곳이어야 함)`);
   ok((outsideTerms.match(/30일/g) ?? []).length <= 4, `약관 밖 '30일' 반복이 ${(outsideTerms.match(/30일/g) ?? []).length}곳으로 많다`);

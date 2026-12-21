@@ -1,0 +1,727 @@
+diff --git a/src/components/GuestRestorePrompt.tsx b/src/components/GuestRestorePrompt.tsx
+index e88db2f..887700f 100644
+--- a/src/components/GuestRestorePrompt.tsx
++++ b/src/components/GuestRestorePrompt.tsx
+@@ -61,10 +61,10 @@ export function GuestRestorePrompt({
+           </button>
+         </div>
+ 
+-        <p className="mt-2 break-keep text-[12.5px] leading-relaxed text-ink-soft" data-testid="guest-restore-body">
++        <p className="mt-2 break-keep text-[13px] leading-relaxed text-ink-soft" data-testid="guest-restore-body">
+           {tr(
+-            "게스트 때 받아 둔 백업 파일이 이 기기에 있어요. 마이 › 고급 › '백업 파일에서 복원'으로 이 계정에 새 일정으로 불러와요.",
+-            "The backup file from guest mode is on this device. Use My › Advanced › 'Restore from a backup file' to bring it into this account.",
++            "게스트 때 받아 둔 백업 파일이 이 기기에 있어요. 마이 › '백업 파일에서 복원'으로 이 계정에 새 일정으로 불러와요.",
++            "The backup file from guest mode is on this device. Use My › 'Restore from backup file' to bring it into this account.",
+           )}
+         </p>
+ 
+@@ -98,10 +98,10 @@ export function GuestRestorePrompt({
+           </span>
+         </p>
+ 
+-        <p className="mt-1.5 px-1 text-[12px] font-semibold leading-snug text-[#7A5A12]" data-testid="guest-restore-note">
++        <p className="mt-1.5 px-1 text-[13px] font-semibold leading-snug text-[#7A5A12]" data-testid="guest-restore-note">
+           {tr(
+-            '저절로 넘어오지는 않아요 — 아래 버튼을 누르면 복원할 자리를 펼쳐 드려요.',
+-            "Nothing moves by itself — the button below opens the place to restore it.",
++            '저절로 넘어오지는 않아요 — 아래 버튼을 누르면 마이 맨 위 복원 버튼으로 바로 가요.',
++            "Nothing moves by itself — the button below opens the restore button at the top of My.",
+           )}
+         </p>
+ 
+diff --git a/src/components/GuestSaveSheet.tsx b/src/components/GuestSaveSheet.tsx
+index f7ab78b..06561f7 100644
+--- a/src/components/GuestSaveSheet.tsx
++++ b/src/components/GuestSaveSheet.tsx
+@@ -174,7 +174,7 @@ export function GuestSaveSheet({
+         ? tr('지금 할 일 — 백업 파일을 먼저 저장해 두세요', 'Now: save a backup file first')
+         : !backupConfirmed
+           ? tr("파일을 확인하고 '저장했어요'를 눌러 주세요", "Now: tap 'I saved it' once you've checked the file")
+-          : tr('Google로 로그인 → ③ 마이 › 고급에서 복원', 'Sign in with Google → ③ restore in My › Advanced');
++          : tr("Google로 로그인 → ③ 마이 › '백업 파일에서 복원'", "Sign in with Google → ③ My › 'Restore from backup'")
+ 
+   /** 마이 › 고급(백업)을 펼친 상태로 연다 — 시트에서 '어디를 눌러야 하나'를 다시 찾지 않게. */
+   const goBackup = () => {
+@@ -246,8 +246,8 @@ export function GuestSaveSheet({
+               <p className="text-[12.5px] font-extrabold text-[#0B6B4F]">{tr('지금 해 두면 안전해요', 'Safe to do now')}</p>
+               <p className="mt-0.5 text-[12px] leading-snug text-[#0B6B4F]/90">
+                 {tr(
+-                  '① 백업 파일을 한 번 받아 두고, ② 로그인 뒤 ③ 마이 › 고급에서 복원하면 다른 기기에서도 이어져요.',
+-                  '① Save a backup file once, ② sign in, then ③ restore in My › Advanced to keep it on other devices.',
++                  "① 백업 파일을 한 번 받아 두고, ② 로그인 뒤 ③ 마이 › '백업 파일에서 복원'으로 불러오면 다른 기기에서도 이어져요.",
++                  "① Save a backup file once, ② sign in, then ③ restore from My › 'Restore from backup' to keep it on other devices.",
+                 )}
+               </p>
+               {/*
+@@ -304,7 +304,7 @@ export function GuestSaveSheet({
+                * *복원*까지 해야 새 계정에 들어간다(자동 이관은 여전히 보류 — 직접 누르는 길만 안내).
+                */}
+               {/* v23.73 ③ — 로그인 버튼 위 한 줄(guest-sheet-login-note)이 같은 사실을 말하므로 이 줄은 짧게(시트 높이 예산 유지). */}
+-              <p className="mt-0.5 text-[12px] leading-snug text-[#0B6B4F]/85" data-testid="guest-sheet-steps-note">
++              <p className="mt-0.5 text-[13px] leading-snug text-[#0B6B4F]/85" data-testid="guest-sheet-steps-note">
+                 {tr('③ 복원까지 해야 이 계정에 남아요.', 'Only after ③ restore does it live in this account.')}
+               </p>
+               {/*
+@@ -318,7 +318,7 @@ export function GuestSaveSheet({
+                   {tr('① 백업 저장 → 다운로드 › moaplan-backup-날짜.json', '① Save backup → Downloads › moaplan-backup-date.json')}
+                 </span>
+                 <span className="block">
+-                  {tr("② 로그인 → ③ 마이 › 고급 › '백업 파일에서 복원'", "② Sign in → ③ My › Advanced › 'Restore from a backup file'")}
++                  {tr("② 로그인 → ③ 마이 › '백업 파일에서 복원'", "② Sign in → ③ My › 'Restore from backup file'")}
+                 </span>
+               </p>
+               <p className="mt-0.5 text-[12px] font-semibold leading-snug text-[#0B6B4F]" data-testid="guest-sheet-last-backup">
+@@ -399,7 +399,7 @@ export function GuestSaveSheet({
+            * 단계 번호 원 + 지금 할 일 한 줄 — 자동 이관은 여전히 보류(직접 누르는 길만 안내).
+            */}
+           <p
+-            className="flex items-center gap-1.5 rounded-xl bg-[#EEF5FF] px-2.5 py-0.5 text-[12px] font-bold leading-snug text-brand-700"
++            className="flex items-center gap-1.5 rounded-xl bg-[#EEF5FF] px-2.5 py-1 text-[13px] font-bold leading-snug text-brand-700"
+             data-testid="guest-sheet-next-step"
+             data-step={nextStep}
+           >
+@@ -458,16 +458,19 @@ export function GuestSaveSheet({
+                * 겹쳐 읽혔다(Gemini 2순위). 사실은 초록 카드 한 곳(③ 단계 안내)이 맡고, 이 줄은
+                * 로그인 자체의 뜻(자동 이관 아님·카카오 새 계정)만 짧게 남긴다.
+                */}
+-              <p
+-                className="px-1 text-[12px] font-semibold leading-snug text-[#7A5A12]"
+-                data-testid="guest-sheet-login-note"
+-              >
+-                {tr(
+-                  '로그인해도 이 일정은 계정으로 넘어가지 않아요 · 카카오 로그인은 새 계정으로 시작돼요',
+-                  'Signing in does not move these plans; Kakao starts a new account',
+-                )}
+-              </p>
+-              <button
++              {/* v23.84 ③ — 하단 밀도 정돈: 1단계(백업)와 2단계(로그인) 사이를 옅은 구분선으로 나누고,
++                  로그인 고지는 핵심 경고라 13px 로 키운다(문장은 한 줄 그대로). */}
++              <div className="!mt-2 space-y-1.5 border-t border-[#EEF1F5] pt-2" data-testid="guest-sheet-login-group">
++                <p
++                  className="px-1 text-[13px] font-semibold leading-snug text-[#7A5A12]"
++                  data-testid="guest-sheet-login-note"
++                >
++                  {tr(
++                    '로그인해도 이 일정은 계정으로 넘어가지 않아요 · 카카오 로그인은 새 계정으로 시작돼요',
++                    'Signing in does not move these plans; Kakao starts a new account',
++                  )}
++                </p>
++                <button
+                 type="button"
+                 disabled={linking}
+                 onClick={() => void linkGoogle()}
+@@ -500,10 +503,11 @@ export function GuestSaveSheet({
+                   <LogIn size={15} /> {tr('카카오로 로그인 (새 계정으로 시작)', 'Sign in with Kakao (new account)')}
+                 </button>
+               )}
++              </div>
+             </>
+           ) : (
+             <>
+-              <p className="rounded-xl bg-[#EEF5FF] px-3 py-1.5 text-[12px] font-semibold leading-snug text-brand-700" data-testid="guest-sheet-demo-note">
++              <p className="rounded-xl bg-[#EEF5FF] px-3 py-1.5 text-[13px] font-semibold leading-snug text-brand-700" data-testid="guest-sheet-demo-note">
+                 {tr(
+                   '데모에서는 계정 연결이 꺼져 있어요 — 아래 백업 파일이 지금 쓸 수 있는 방법이에요.',
+                   'Linking is off in this demo — the backup file below is the way to keep it.',
+diff --git a/src/components/HomeScreen.tsx b/src/components/HomeScreen.tsx
+index 01d191e..b515d8c 100644
+--- a/src/components/HomeScreen.tsx
++++ b/src/components/HomeScreen.tsx
+@@ -56,6 +56,17 @@ import { backupAgeLabel, formatBackupDay, isBackupConfirmed, readLastBackupAt, r
+ 
+ type Filter = 'all' | 'daily' | 'travel';
+ 
++/**
++ * v23.84 ② — 홈 카드 레이아웃 통일: 히어로·목록 카드가 **같은 규칙**을 쓴다.
++ *   · 상단 줄 오른쪽: 협업 상태(투표 N/0 · 일행 N/0) — 0 이면 흐린 ink-soft, 있으면 브랜드 강조
++ *   · 아래 줄 끝: '예시' 알약(흰 바탕 + 옅은 테두리)
++ *   · 오른쪽 아래: '일행 초대' 라벨 알약(두 카드 같은 클래스)
++ */
++const INVITE_PILL_CLASS =
++  "absolute bottom-3 right-3 flex min-h-[32px] items-center gap-1 rounded-full border border-brand-200 bg-brand-50 px-2.5 text-[12px] font-bold text-brand shadow-sm after:absolute after:-bottom-[6px] after:-top-[6px] after:left-0 after:right-0 after:content-[''] active:bg-white";
++const EXAMPLE_BADGE_CLASS =
++  'shrink-0 rounded-full bg-white px-1.5 py-[1px] text-[12px] font-bold text-ink-soft ring-1 ring-[#DDE1E6]';
++
+ const FILTERS: { value: Filter; labelKey: string }[] = [
+   { value: 'all', labelKey: 'home.filterAll' },
+   { value: 'daily', labelKey: 'home.filterDaily' },
+@@ -146,37 +157,45 @@ function PlanCard({
+               </span>
+             )}
+             {/*
+-              v23.76 ④ — 일행·투표가 아직 0일 때도 흐린 보조 상태('투표 0'·'일행 0')로 협업 기능을 상시 인지시킨다.
+-              메타 줄은 이미 항목 수·예시 배지로 가득 차 390px 에서 줄이 밀리므로(Gemini: 과밀 금지),
+-              위쪽 D-day 줄의 남는 자리에 가볍게 오른쪽 정렬해 둔다(있을 때의 배지는 지금처럼 메타 줄에 강조).
++              v23.84 ② — 홈 카드 레이아웃 통일: 히어로와 같은 자리(상단 줄 오른쪽)에 협업 상태를 모은다.
++              v23.76 ④·v23.78 ③·v23.81 03 — 0 이면 흐린 보조 힌트('투표 0'·'일행 0', 12px ink-soft ink-soft 고대비),
++              있으면 같은 자리에서 브랜드 색으로 강조한다(메타 줄은 항목 수·예시 알약만).
+             */}
+-            {(openPolls === 0 || guests === 0) && (
+-              /* v23.78 ③ — 0 상태 힌트 대비를 ink-mute(#8B95A1, 약 3:1)에서 ink-soft(#4E5968, 약 7:1)로 올려 WCAG AA(4.5:1)에 가깝게. v23.81 ③ — 11.5→12px. */
+-              <span className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-x-1.5 gap-y-0.5 text-[12px] font-medium text-ink-soft">
+-                {openPolls === 0 && (
+-                  <span
+-                    className="inline-flex shrink-0 items-center gap-0.5"
+-                    data-testid="plan-card-poll-zero"
+-                    title={tr('아직 장소 투표가 없어요 — 일정에서 장소 투표를 만들어 보세요', 'No place vote yet — create one in the plan')}
+-                  >
+-                    <Vote size={12} /> {tr('투표 0', 'Vote 0')}
+-                  </span>
+-                )}
+-                {guests === 0 && (
+-                  <span
+-                    className="inline-flex shrink-0 items-center gap-0.5"
+-                    data-testid="plan-card-people-zero"
+-                    title={tr('아직 초대한 일행이 없어요 — 일행 초대 버튼으로 함께 짜 보세요', 'No crew invited yet — invite people to plan together')}
+-                  >
+-                    <Users size={12} /> {tr('일행 0', 'Crew 0')}
+-                  </span>
+-                )}
+-              </span>
+-            )}
++            <span className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-x-1.5 gap-y-0.5 text-[12px]">
++              {openPolls > 0 && (
++                <span className="inline-flex shrink-0 items-center gap-0.5 font-semibold text-brand-700" data-testid="plan-card-poll-badge">
++                  <Vote size={12} /> {tr(`투표 ${openPolls}`, `Vote ${openPolls}`)}
++                </span>
++              )}
++              {openPolls === 0 && (
++                <span
++                  className="inline-flex shrink-0 items-center gap-0.5 font-medium text-ink-soft"
++                  data-testid="plan-card-poll-zero"
++                  title={tr('아직 장소 투표가 없어요 — 일정에서 장소 투표를 만들어 보세요', 'No place vote yet — create one in the plan')}
++                >
++                  <Vote size={12} /> {tr('투표 0', 'Vote 0')}
++                </span>
++              )}
++              {guests > 0 && (
++                <span className="inline-flex shrink-0 items-center gap-0.5 font-medium text-brand-700" data-testid="plan-card-people-badge">
++                  <Users size={12} /> {tr(`일행 ${guests}`, `Crew ${guests}`)}
++                </span>
++              )}
++              {guests === 0 && (
++                <span
++                  className="inline-flex shrink-0 items-center gap-0.5 font-medium text-ink-soft"
++                  data-testid="plan-card-people-zero"
++                  title={tr('아직 초대한 일행이 없어요 — 일행 초대 버튼으로 함께 짜 보세요', 'No crew invited yet — invite people to plan together')}
++                >
++                  <Users size={12} /> {tr('일행 0', 'Crew 0')}
++                </span>
++              )}
++            </span>
+           </div>
+           <h3 className="mt-1.5 truncate text-[16px] font-bold tracking-tight text-ink">{plan.title}</h3>
+           <p className="mt-0.5 truncate text-[12.5px] text-ink-mute">{formatRange(plan.start_date, plan.end_date)}</p>
+-          <div className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 pr-9 text-[12px] font-medium text-ink-mute">
++          {/* v23.84 ② — 오른쪽 아래 '일행 초대' 라벨 알약(히어로와 같은 클래스)만큼 오른쪽 여백을 비운다. */}
++          <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-0.5 pr-[48px] text-[12px] font-medium text-ink-mute">
+             {plan.destination && (
+               <span className="inline-flex min-w-0 items-center gap-0.5">
+                 <MapPin size={11} className="shrink-0" />
+@@ -186,23 +205,9 @@ function PlanCard({
+             <span className="inline-flex items-center gap-0.5">
+               <CalendarPlus size={11} /> {t('home.itemCount', { count })}
+             </span>
+-            {/* v23.75 ⑤ — '일행 초대' 버튼만으로는 협업 흐름이 안 보인다(Gemini): 열린 투표·초대한 일행을 한눈에. */}
+-            {openPolls > 0 && (
+-              <span className="inline-flex shrink-0 items-center gap-0.5 text-brand-700" data-testid="plan-card-poll-badge">
+-                <Vote size={11} /> {tr(`투표 ${openPolls}`, `Vote ${openPolls}`)}
+-              </span>
+-            )}
+-            {guests > 0 && (
+-              <span className="inline-flex shrink-0 items-center gap-0.5" data-testid="plan-card-people-badge">
+-                <Users size={11} /> {tr(`일행 ${guests}`, `Crew ${guests}`)}
+-              </span>
+-            )}
+-            {/* v23.73 ④ — '예시' 배지는 제목·날짜 옆이 아니라 아래 메타 줄 끝으로 내려, 상단 배지 줄을 D-day·종류만 남긴다(Gemini). */}
++            {/* v23.73 ④·v23.84 ② — '예시' 알약은 아래 메타 줄 끝, 히어로와 같은 모양. */}
+             {isStarterPlan(plan) && (
+-              <span
+-                className="shrink-0 rounded-full bg-[#F2F4F6] px-1.5 py-[1px] text-[12px] font-bold text-ink-soft"
+-                data-testid="plan-example-badge"
+-              >
++              <span className={EXAMPLE_BADGE_CLASS} data-testid="plan-example-badge">
+                 {t('home.exampleBadge')}
+               </span>
+             )}
+@@ -218,9 +223,10 @@ function PlanCard({
+         onClick={onShare}
+         aria-label={tr(`${plan.title} 일행 초대`, `Invite people to ${plan.title}`)}
+         data-testid="plan-share-quick"
+-        className="absolute bottom-3 right-3 flex h-8 w-8 items-center justify-center rounded-full border border-brand-200 bg-brand-50 text-brand shadow-sm active:bg-white"
++        className={INVITE_PILL_CLASS}
+       >
+-        <UserPlus size={15} />
++        <UserPlus size={13} />
++        {tr('일행 초대', 'Invite')}
+       </button>
+     )}
+     </div>
+@@ -768,7 +774,7 @@ export function HomeScreen({
+             </p>
+             <p className="mt-0.5 text-[12px] leading-relaxed text-ink-mute">
+               {tr(
+-                "백업 파일로 저장해 두었다면, 마이 › 고급의 '백업 파일에서 복원'으로 이 계정에 새 일정으로 가져올 수 있어요.",
++                "백업 파일로 저장해 두었다면, 마이 › '백업 파일에서 복원'으로 이 계정에 새 일정으로 가져올 수 있어요.",
+                 "If you saved a backup file, use 'Restore from backup file' in My › Advanced to bring it into this account as new plans.",
+               )}
+             </p>
+@@ -798,7 +804,7 @@ export function HomeScreen({
+             </p>
+             <p className="mt-0.5 text-[12px] leading-relaxed text-ink-mute" data-testid="home-guest-import-path">
+               {tr(
+-                "다운로드 › moaplan-backup-날짜.json → 마이 › 고급 › '백업 파일에서 복원'",
++                "다운로드 › moaplan-backup-날짜.json → 마이 › '백업 파일에서 복원'",
+                 "Downloads › moaplan-backup-date.json → My › Advanced › 'Restore from a backup file'",
+               )}
+             </p>
+@@ -1030,6 +1036,26 @@ export function HomeScreen({
+                   {t('home.sharedBadge')}
+                 </span>
+               )}
++              {/*
++               * v23.84 ② — 협업 상태(투표·일행)를 목록 카드와 같은 자리(상단 줄 오른쪽)로 올린다.
++               * 0 이면 흐린 ink-soft, 있으면 브랜드 강조 — 두 카드가 같은 규칙을 쓴다.
++               */}
++              <span className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-x-1.5 gap-y-0.5 text-[12px]">
++                <span
++                  className={`inline-flex shrink-0 items-center gap-0.5 font-medium ${heroOpenPolls > 0 ? 'text-brand-700' : 'text-ink-soft'}`}
++                  data-testid="hero-poll-badge"
++                  data-state={heroOpenPolls > 0 ? 'active' : 'zero'}
++                >
++                  <Vote size={12} /> {heroOpenPolls > 0 ? tr(`투표 ${heroOpenPolls}`, `Vote ${heroOpenPolls}`) : tr('투표 0', 'Vote 0')}
++                </span>
++                <span
++                  className={`inline-flex shrink-0 items-center gap-0.5 font-medium ${heroGuests > 0 ? 'text-brand-700' : 'text-ink-soft'}`}
++                  data-testid="hero-people-badge"
++                  data-state={heroGuests > 0 ? 'active' : 'zero'}
++                >
++                  <Users size={12} /> {heroGuests > 0 ? tr(`일행 ${heroGuests}`, `Crew ${heroGuests}`) : tr('일행 0', 'Crew 0')}
++                </span>
++              </span>
+               {/* v23.73 ④ — 히어로 상단에서 '다가오는 일정 >' 텍스트 링크를 걷어내고(이미 첫 카드임) '예시' 배지는
+                   아래 장소 수 줄 끝으로 내려, 제목이 먼저 읽히게 한다(Gemini: 상단 칩 4개가 빽빽). */}
+             </span>
+@@ -1050,23 +1076,9 @@ export function HomeScreen({
+             <span className="mt-3 mr-[100px] flex items-center gap-1.5 rounded-box bg-subtle px-3 py-2 text-[12px] font-semibold text-ink-soft">
+               <MapPin size={12} className="shrink-0 text-brand" />
+               <span className="truncate">{t('home.itemCount', { count: counts[hero.id] ?? 0 })}</span>
+-              {/* v23.76 ④ — 히어로도 0일 때 흐린 보조 상태('투표 0'·'일행 0')로 협업 기능을 상시 인지(히어로 좁은 줄·'항목 N개' 잘림 방지). */}
+-              <span
+-                className={`inline-flex shrink-0 items-center gap-0.5 ${heroOpenPolls > 0 ? 'text-brand-700' : 'text-ink-soft'}`}
+-                data-testid="hero-poll-badge"
+-                data-state={heroOpenPolls > 0 ? 'active' : 'zero'}
+-              >
+-                <Vote size={11} /> {heroOpenPolls > 0 ? tr(`투표 ${heroOpenPolls}`, `Vote ${heroOpenPolls}`) : tr('투표 0', 'Vote 0')}
+-              </span>
+-              <span
+-                className={`inline-flex shrink-0 items-center gap-0.5 ${heroGuests > 0 ? 'text-ink-soft' : 'text-ink-soft'}`}
+-                data-testid="hero-people-badge"
+-                data-state={heroGuests > 0 ? 'active' : 'zero'}
+-              >
+-                <Users size={11} /> {heroGuests > 0 ? tr(`일행 ${heroGuests}`, `Crew ${heroGuests}`) : tr('일행 0', 'Crew 0')}
+-              </span>
++              {/* v23.84 ② — '예시' 알약을 목록 카드와 같은 모양으로(아래 줄 끝). 협업 상태는 위 상단 줄로 올렸다. */}
+               {isStarterPlan(hero) && (
+-                <span className="ml-auto shrink-0 text-[12px] font-bold text-ink-faint" data-testid="plan-example-badge">
++                <span className={`ml-auto ${EXAMPLE_BADGE_CLASS}`} data-testid="plan-example-badge">
+                   {t('home.exampleBadge')}
+                 </span>
+               )}
+@@ -1079,7 +1091,7 @@ export function HomeScreen({
+             onClick={() => onSharePlan(hero)}
+             aria-label={tr(`${hero.title} 일행 초대`, `Invite people to ${hero.title}`)}
+             data-testid="plan-share-quick"
+-            className="absolute bottom-3 right-3 flex min-h-[32px] items-center gap-1 rounded-full border border-brand-200 bg-brand-50 px-2.5 text-[12px] font-bold text-brand shadow-sm after:absolute after:-bottom-[6px] after:-top-[6px] after:left-0 after:right-0 after:content-[''] active:bg-white"
++            className={INVITE_PILL_CLASS}
+           >
+             <UserPlus size={13} />
+             {/* 390px 에서 카드 폭을 넘지 않도록 라벨은 4자로 줄인다. */}
+diff --git a/src/components/ProModal.tsx b/src/components/ProModal.tsx
+index 55b1352..08c48b0 100644
+--- a/src/components/ProModal.tsx
++++ b/src/components/ProModal.tsx
+@@ -40,26 +40,6 @@ const OPTIONS: PlanOption[] = [
+   },
+ ];
+ 
+-/**
+- * 실제 무료/팀 패스 차이만 적는다.
+- * 무료로 되는 기능(실시간 공동편집·AI 코스·N빵·영수증 스캔·포토북 30장·기사님 화면)을
+- * 유료 혜택처럼 쓰지 않고, '여행 중 편의'만 패스에 둔다.
+- */
+-const COMPARE: {
+-  label: { ko: string; en: string };
+-  free: { ko: string; en: string };
+-  pro: { ko: string; en: string };
+-}[] = [
+-  // 표에는 횟수만 적고 기준(계정·일정·베타의 기기)은 위 안내문 한 곳에서만 말한다(v23.31 — 기준 이중 표기 제거).
+-  { label: { ko: 'AI 10초 코스', en: 'AI course' }, free: { ko: '2회', en: '2' }, pro: { ko: '무제한', en: 'Unlimited' } },
+-  { label: { ko: '영수증 AI 스캔', en: 'Receipt scan' }, free: { ko: '3장', en: '3' }, pro: { ko: '무제한', en: 'Unlimited' } },
+-  { label: { ko: '카톡용 송금 요약표 · 정산 리포트', en: 'Transfer summary · settlement report' }, free: { ko: '미리보기', en: 'Preview' }, pro: { ko: 'CSV·PDF·복사', en: 'CSV·PDF·copy' } },
+-  { label: { ko: '오프라인 팩', en: 'Offline pack' }, free: { ko: '미리보기', en: 'Preview' }, pro: { ko: '저장 · 열람', en: 'Save · view' } },
+-  // v23.45 ③ — 마이페이지 혜택 줄은 '포토북 무제한'을 약속하는데 비교표에는 포토북 행이 없어
+-  // 화면끼리 어긋났다(외부 평가 수익 항목 감점). 사진 담기 한도(30장)와 패스의 무제한을 표에 올린다.
+-  { label: { ko: '포토북 사진 담기', en: 'Photo book' }, free: { ko: '30장', en: '30 photos' }, pro: { ko: '무제한', en: 'Unlimited' } },
+-];
+-
+ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: () => void; headline?: string }) {
+   const [selected, setSelected] = useState('team');
+   /* v23.71 ① — 무료 사용자가 팀 패스 결과물(정산 PDF·오프라인 팩) 모양을 먼저 볼 수 있게 샘플 미리보기 모달 */
+@@ -327,29 +307,19 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose:
+                 <span className="truncate font-semibold text-ink-soft">{tr('영수증', 'Receipts')}</span>
+                 <span className="shrink-0 font-extrabold text-brand-700">{tr('3장↑ 무제한', '3+ unlimited')}</span>
+               </li>
+-              <li className="flex h-7 items-center justify-between gap-1 rounded-md bg-white px-1.5 ring-1 ring-[#EAF0F7]">
++              <li
++                className="flex h-7 items-center justify-between gap-1 rounded-md bg-white px-1.5 ring-1 ring-[#EAF0F7]"
++                title={tr('정산 리포트 — 무료는 미리보기까지, 팀 패스는 CSV·PDF·복사', 'Settlement report — preview for free, CSV·PDF·copy with a pass')}
++              >
+                 <span className="truncate font-semibold text-ink-soft">{tr('정산 리포트', 'Report')}</span>
+-                <button
+-                  type="button"
+-                  onClick={() => setSampleOpen('report')}
+-                  className="inline-flex h-[26px] shrink-0 items-center gap-0.5 rounded-full bg-[#F1F7FF] px-2 text-[12px] font-bold leading-none text-brand-700 ring-1 ring-[#B9D2FF] active:bg-brand-50 dark:bg-white/10 dark:text-brand-200 dark:ring-white/20"
+-                  data-testid="pro-sample-report"
+-                  aria-label={tr('정산 리포트 CSV·PDF·복사 무료 미리보기 (예시 데이터 견본) 열기', 'Open a free preview of the settlement report with sample data')}
+-                >
+-                  {tr('미리보기', 'Preview')} <span aria-hidden="true">↗</span>
+-                </button>
++                <span className="shrink-0 font-extrabold text-brand-700">{tr('CSV·PDF', 'CSV·PDF')}</span>
+               </li>
+-              <li className="flex h-7 items-center justify-between gap-1 rounded-md bg-white px-1.5 ring-1 ring-[#EAF0F7]">
++              <li
++                className="flex h-7 items-center justify-between gap-1 rounded-md bg-white px-1.5 ring-1 ring-[#EAF0F7]"
++                title={tr('오프라인 팩 — 무료는 미리보기까지, 팀 패스는 저장·열람', 'Offline pack — preview for free, save·view with a pass')}
++              >
+                 <span className="truncate font-semibold text-ink-soft">{tr('오프라인팩', 'Offline')}</span>
+-                <button
+-                  type="button"
+-                  onClick={() => setSampleOpen('offline')}
+-                  className="inline-flex h-[26px] shrink-0 items-center gap-0.5 rounded-full bg-[#F1F7FF] px-2 text-[12px] font-bold leading-none text-brand-700 ring-1 ring-[#B9D2FF] active:bg-brand-50 dark:bg-white/10 dark:text-brand-200 dark:ring-white/20"
+-                  data-testid="pro-sample-offline"
+-                  aria-label={tr('오프라인 팩 저장·열람 무료 미리보기 (예시 데이터 견본) 열기', 'Open a free preview of the offline pack with sample data')}
+-                >
+-                  {tr('미리보기', 'Preview')} <span aria-hidden="true">↗</span>
+-                </button>
++                <span className="shrink-0 font-extrabold text-brand-700">{tr('저장·열람', 'Save·view')}</span>
+               </li>
+               <li className="col-span-2 flex h-7 items-center justify-between gap-1 rounded-md bg-white px-1.5 ring-1 ring-[#EAF0F7]">
+                 <span className="truncate font-semibold text-ink-soft">{tr('포토북 사진 담기', 'Photo book')}</span>
+@@ -357,59 +327,37 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose:
+               </li>
+             </ul>
+           </div>
+-        </div>
+-      )}
+-      <details
+-        className="group mt-1.5 overflow-hidden rounded-xl border border-[#EEF1F5]"
+-        data-testid="pro-compare-toggle"
+-        /*
+-         * v23.57 ④ — 펼친 5행 표가 하단 고정 CTA 띠(157px) 뒤로 통째로 숨어, 펼쳐도 1행만 보였다.
+-         * 펼칠 때 표를 스크롤 영역 안으로 당겨 올려(고정 띠 높이만큼 scroll-margin) 모든 행을 바로 읽게 한다.
+-         */
+-        style={{ scrollMarginBottom: 172 }}
+-        onToggle={(e) => {
+-          const el = e.currentTarget;
+-          if (!el.open) return;
+-          requestAnimationFrame(() => {
+-            try {
+-              el.scrollIntoView({ block: 'end', behavior: 'smooth' });
+-            } catch {
+-              el.scrollIntoView({ block: 'end' });
+-            }
+-          });
+-        }}
+-      >
+-        <summary
+-          className="flex cursor-pointer list-none items-center justify-between gap-2 px-2.5 py-2 text-[12px] font-bold text-ink-soft"
+-          data-testid="pro-compare-summary"
+-        >
+-          <span className="inline-flex items-center gap-1">
+-            {tr('무료와 팀 패스, 항목별로 비교 (5개)', 'Free vs Team Pass — compare 5 items')}
+-          </span>
+-          <span className="shrink-0 text-ink-mute transition-transform group-open:rotate-180">▾</span>
+-        </summary>
+-        <div className="border-t border-[#EEF1F5]">
+-          <div className="grid grid-cols-[1.25fr_1fr_1fr] bg-[#F7F8FA] px-3 py-2 text-[12px] font-bold text-ink-soft">
+-            <span>{tr('혜택', 'Benefit')}</span>
+-            <span className="text-center">{tr('무료', 'Free')}</span>
+-            <span className="text-center text-brand-700">{tr('팀 패스', 'Team Pass')}</span>
++          {/*
++            v23.84 ④ — 접힌 5행 비교표('무료와 팀 패스, 항목별로 비교')는 위 2열 격자와 같은 5개 항목·같은 숫자를
++            두 번 말해 정보 중복·스크롤 부담이었다(Gemini). 격자 한 곳이 '무료 한도 → 패스에서 열리는 것'을
++            모두 말하도록 칸을 채우고(정산 리포트 CSV·PDF · 오프라인팩 저장·열람), 견본 미리보기 두 버튼은
++            격자 밖 한 줄로 분리한다. 같은 사실을 두 번 적지 않는다.
++          */}
++          <div className="flex flex-wrap items-center justify-between gap-1 border-t border-[#F2F4F6] bg-[#FBFCFD] px-2.5 py-1.5" data-testid="pro-sample-previews">
++            <span className="text-[12px] font-bold text-ink-soft">{tr('견본 먼저 보기', 'Preview samples')}</span>
++            <span className="flex items-center gap-1.5">
++              <button
++                type="button"
++                onClick={() => setSampleOpen('report')}
++                className="inline-flex h-[28px] shrink-0 items-center gap-0.5 rounded-full bg-[#F1F7FF] px-2 text-[12px] font-bold leading-none text-brand-700 ring-1 ring-[#B9D2FF] active:bg-brand-50 dark:bg-white/10 dark:text-brand-200 dark:ring-white/20"
++                data-testid="pro-sample-report"
++                aria-label={tr('정산 리포트 CSV·PDF·복사 무료 미리보기 (예시 데이터 견본) 열기', 'Open a free preview of the settlement report with sample data')}
++              >
++                {tr('정산 리포트', 'Report')} <span aria-hidden="true">↗</span>
++              </button>
++              <button
++                type="button"
++                onClick={() => setSampleOpen('offline')}
++                className="inline-flex h-[28px] shrink-0 items-center gap-0.5 rounded-full bg-[#F1F7FF] px-2 text-[12px] font-bold leading-none text-brand-700 ring-1 ring-[#B9D2FF] active:bg-brand-50 dark:bg-white/10 dark:text-brand-200 dark:ring-white/20"
++                data-testid="pro-sample-offline"
++                aria-label={tr('오프라인 팩 저장·열람 무료 미리보기 (예시 데이터 견본) 열기', 'Open a free preview of the offline pack with sample data')}
++              >
++                {tr('오프라인 팩', 'Offline pack')} <span aria-hidden="true">↗</span>
++              </button>
++            </span>
+           </div>
+-          {COMPARE.map((row, idx) => (
+-            <div
+-              key={row.label.ko}
+-              className={`grid grid-cols-[1.25fr_1fr_1fr] items-center px-3 py-1.5 text-[12px] ${
+-                idx % 2 === 0 ? 'bg-white' : 'bg-[#FBFCFD]'
+-              }`}
+-            >
+-              <span className="break-keep pr-1 font-semibold leading-snug text-ink-soft">{tr(row.label.ko, row.label.en)}</span>
+-              <span className="text-center leading-snug text-ink-soft">{tr(row.free.ko, row.free.en)}</span>
+-              <span className="text-center font-semibold leading-snug text-brand-700">{tr(row.pro.ko, row.pro.en)}</span>
+-            </div>
+-          ))}
+         </div>
+-      </details>
+-
+-
++      )}
+       {/*
+        * 결제 조건 8줄을 그대로 펼쳐 두면 구매 모달이 아니라 법무 고지서처럼 읽힌다(v23.30 평가).
+        * 지금 알아야 하는 한 줄만 남기고, 나머지는 접어 둔 '자세한 이용 안내'로 옮겼다(v23.31).
+diff --git a/src/components/SettingsScreen.tsx b/src/components/SettingsScreen.tsx
+index 5e7d10b..ef467ca 100644
+--- a/src/components/SettingsScreen.tsx
++++ b/src/components/SettingsScreen.tsx
+@@ -491,7 +491,7 @@ export function SettingsScreen({
+             </button>
+             {guestWarnOpen && (
+               <div className="mt-1.5" data-testid="guest-warning-body">
+-                <p className="text-[11.5px] leading-relaxed text-[#7A5A12]/85">{t('me.guestWarnBody')}</p>
++                <p className="text-[13px] leading-relaxed text-[#7A5A12]/90">{t('me.guestWarnBody')}</p>
+               {/*
+                * v23.50 ③ — 자동 1회 안내 시트를 닫은 게스트가 **다시 열 방법**을 마이에도 둔다.
+                * 이 배너는 접혀 있으면 제목 한 줄만 보이므로, 펼친 본문 끝에 한 줄 링크로 붙인다
+@@ -547,7 +547,7 @@ export function SettingsScreen({
+          * 항상 보이게 두되, 배너 자체 높이 계약(v23.46/v23.47: 접힘 1줄 ≤80px)은 건드리지 않는다.
+          */}
+         {user.is_guest && (
+-          <p className="-mt-1 px-1 text-[10px] leading-relaxed text-ink-faint" data-testid="me-storage-note">
++          <p className="-mt-1 px-1 text-[12px] leading-snug text-ink-soft" data-testid="me-storage-note">
+             {tr(
+               '보관 기간: 앱을 지우기 전까지 · 지우기: 브라우저 설정 › 사이트 데이터 삭제 (백업 파일은 파일 관리자 › 다운로드)',
+               'Kept until the app is gone · Delete: browser settings › site data (backup: Files › Downloads)',
+@@ -598,6 +598,68 @@ export function SettingsScreen({
+           </div>
+         </section>
+ 
++        {/*
++         * v23.84 ① — 복원 경로 1탭 단축(3자 공통 1순위): 마이 › 고급을 펼쳐야 보이던
++         * '백업 파일에서 복원'을 마이 상단 '백업·복원' 카드로 꺼내 노출한다. 게스트 저장 시트·
++         * 로그인 직후 1회성 복원 안내가 가리키는 곳도 이 카드다(자동 이관은 계속 보류).
++         */}
++        <section className="card p-3.5" data-testid="me-backup-card">
++          <div className="flex items-start gap-2.5">
++            <span className="mt-0.5 shrink-0 text-brand">
++              <Database size={17} />
++            </span>
++            <div className="min-w-0 flex-1">
++              <h2 className="text-[13.5px] font-extrabold text-ink">{tr('백업·복원', 'Backup & restore')}</h2>
++              <p className="mt-0.5 break-keep text-[12px] leading-snug text-ink-soft">
++                {tr(
++                  '백업 파일(JSON)을 받아 두면 기기를 바꾸거나 데이터를 지워도 일정을 새 일정으로 다시 불러올 수 있어요.',
++                  'Keep a backup file (JSON) to bring your plans back as new plans on another device or after clearing data.',
++                )}
++              </p>
++            </div>
++          </div>
++          {!user.is_guest && readLastBackupAt() && !restoreNotice && (
++            <p className="mt-1 text-[12px] font-semibold leading-snug text-brand-700" data-testid="me-guest-restore-hint">
++              {tr(
++                "게스트 때 백업해 두었다면 '백업 파일에서 복원'으로 이 계정에 불러와요.",
++                "Backed up as a guest? Use 'Restore from a backup file' to bring it into this account.",
++              )}
++            </p>
++          )}
++          <div className="mt-2.5 grid grid-cols-2 gap-2">
++            <button
++              type="button"
++              disabled={backupBusy === 'export'}
++              onClick={() => void exportBackup()}
++              className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-brand-50 px-2 text-[13px] font-bold text-brand ring-1 ring-brand-200 active:bg-white disabled:opacity-60"
++              data-testid="me-backup-export"
++            >
++              <Download size={15} />
++              {backupBusy === 'export' ? tr('만드는 중…', 'Preparing…') : tr('백업 파일 저장', 'Save backup')}
++            </button>
++            <button
++              type="button"
++              disabled={backupBusy === 'restore'}
++              onClick={() => backupRef.current?.click()}
++              className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-brand px-2 text-[13px] font-bold text-white active:opacity-90 disabled:opacity-60"
++              data-testid="me-restore-file"
++            >
++              <Upload size={15} />
++              {backupBusy === 'restore' ? tr('복원 중…', 'Restoring…') : tr('백업 파일에서 복원', 'Restore from backup')}
++            </button>
++          </div>
++          <input
++            ref={backupRef}
++            type="file"
++            accept="application/json,.json"
++            className="hidden"
++            onChange={(e) => {
++              void restoreBackup(e.target.files?.[0]);
++              e.target.value = '';
++            }}
++          />
++        </section>
++
+         <button
+           type="button"
+           onClick={() => setProfileOpen(true)}
+@@ -822,61 +884,14 @@ export function SettingsScreen({
+             <span className="min-w-0 flex-1">
+               <span className="block text-[13.5px] font-semibold text-ink">{tr('고급', 'Advanced')}</span>
+               <span className="mt-0.5 block text-[10.5px] leading-relaxed text-ink-faint">
+-                {tr('일정 백업·복원, 저장소, 앱 버전', 'Backup and restore, storage, app version')}
++                {tr('저장소, 앱 버전', 'Storage, app version')}
+               </span>
+             </span>
+             <ChevronRight size={16} className={`shrink-0 text-ink-faint transition-transform ${advancedOpen ? 'rotate-90' : ''}`} />
+           </button>
+           {advancedOpen && (
+             <div className="border-t border-[#F2F4F6]" data-testid="me-advanced-body">
+-              <MenuRow
+-                icon={<Download size={17} />}
+-                label={t('me.backup')}
+-                value={backupBusy === 'export' ? tr('만드는 중…', 'Preparing…') : undefined}
+-                onClick={() => void exportBackup()}
+-              />
+-              {/*
+-               * v23.44 ④ — 백업을 받는 곳과 **가져오는 곳**을 한 줄로 이어 준다.
+-               * 마이 › 고급에는 '일정 백업 파일 저장'과 '백업 파일에서 복원' 두 줄이 나란히 있는데,
+-               * 백업을 받아 둔 사람이 새 기기·새로 설치한 앱에서 어디를 눌러야 하는지 알 길이 없었다.
+-               */}
+-              <p className="-mt-1 px-4 pb-2 text-[10.5px] leading-relaxed text-ink-soft" data-testid="me-backup-hint">
+-                {tr(
+-                  "다른 기기에서는 아래 '백업 파일에서 복원'으로 불러와요.",
+-                  "On another device, use 'Restore from backup file' below.",
+-                )}
+-              </p>
+-              {/*
+-               * v23.79 ② — 게스트로 쓰다가 로그인한 사람도 같은 자리에서 길을 찾게 한다(자동 이관은 보류 유지).
+-               * 홈 가져오기 카드·저장 시트와 같은 말(마이 › 고급 › '백업 파일에서 복원')로 이어 준다.
+-               */}
+-              {!user.is_guest && readLastBackupAt() && !restoreNotice && (
+-                <p className="-mt-1 px-4 pb-2 text-[11px] leading-relaxed text-brand-700" data-testid="me-guest-restore-hint">
+-                  {tr(
+-                    "게스트 때 백업해 두었다면 로그인 뒤 여기서 '백업 파일에서 복원'으로 이 계정에 불러와요.",
+-                    "Backed up while browsing as a guest? Use 'Restore from backup file' here to bring it into this account.",
+-                  )}
+-                </p>
+-              )}
+-              <Divider />
+-              <MenuRow
+-                icon={<Upload size={17} />}
+-                label={t('me.restoreFile')}
+-                value={backupBusy === 'restore' ? tr('복원 중…', 'Restoring…') : undefined}
+-                onClick={() => backupRef.current?.click()}
+-                testId="me-restore-file"
+-              />
+-              <input
+-                ref={backupRef}
+-                type="file"
+-                accept="application/json,.json"
+-                className="hidden"
+-                onChange={(e) => {
+-                  void restoreBackup(e.target.files?.[0]);
+-                  e.target.value = '';
+-                }}
+-              />
+-              <Divider />
++              {/* v23.84 ① — 백업·복원 두 버튼은 마이 상단 '백업·복원' 카드(me-backup-card)로 나갔다. */}
+               <MenuRow
+                 icon={<Database size={17} />}
+                 label={t('me.storage')}
+@@ -897,7 +912,7 @@ export function SettingsScreen({
+                     dataMode === 'demo'
+                       ? '데모 모드예요. 모든 일정은 이 기기 브라우저(localStorage)에만 저장되고 서버로 전송되지 않아요. 브라우저 데이터를 지우면 사라지니 백업을 받아 두세요.'
+                       : user.is_guest
+-                        ? '게스트로 쓰는 동안 일정은 이 기기와 서버에 함께 저장돼요. 다만 계정이 아니라 앱을 지우거나 기기를 바꾸면 다시 열 수 없으니, 마이 › 고급에서 백업 파일을 받아 두세요.'
++                        ? '게스트로 쓰는 동안 일정은 이 기기와 서버에 함께 저장돼요. 다만 계정이 아니라 앱을 지우거나 기기를 바꾸면 다시 열 수 없으니, 마이 맨 위 백업·복원에서 백업 파일을 받아 두세요.'
+                         : 'Supabase와 연결되어 기기 간에 일정이 동기화돼요.',
+                   )
+                 }
+@@ -955,7 +970,7 @@ export function SettingsScreen({
+         {dataMode === 'demo' && (
+           <p className="px-1 text-[10.5px] leading-relaxed text-ink-faint">
+             {tr(
+-              '지금은 데모 버전이에요. 일정·사진은 이 기기 브라우저에만 임시 저장되며, 브라우저 데이터를 지우면 사라져요. 위의 고급 → 일정 백업 파일 저장으로 미리 보관해 두세요. Supabase 환경변수를 설정하면 로그인과 데이터가 서버에 저장되고, 여러 기기에서 같은 일정을 볼 수 있어요.',
++              '지금은 데모 버전이에요. 일정·사진은 이 기기 브라우저에만 임시 저장되며, 브라우저 데이터를 지우면 사라져요. 위의 백업·복원 카드 → 백업 파일 저장으로 미리 보관해 두세요. Supabase 환경변수를 설정하면 로그인과 데이터가 서버에 저장되고, 여러 기기에서 같은 일정을 볼 수 있어요.',
+               'This is the demo build. Plans and photos live only in this browser, and clearing browser data erases them. Save a copy in Advanced → Save a backup file. With Supabase configured, sign-in and data live on the server and open on every device.',
+             )}
+           </p>
+@@ -1057,7 +1072,7 @@ export function SettingsScreen({
+             ? [
+                 {
+                   q: '일정이 갑자기 사라졌어요',
+-                  a: '지금은 이 기기 브라우저에 임시 저장돼요. 브라우저 데이터를 지우면 함께 사라지니 마이페이지 → 고급 → 일정 백업 파일 저장(JSON)으로 보관해 주세요. 복원은 같은 곳의 백업 파일에서 복원으로 할 수 있어요.',
++                  a: '지금은 이 기기 브라우저에 임시 저장돼요. 브라우저 데이터를 지우면 함께 사라지니 마이페이지 맨 위 백업·복원 → 백업 파일 저장(JSON)으로 보관해 주세요. 복원은 같은 카드의 백업 파일에서 복원으로 할 수 있어요.',
+                 },
+                 {
+                   q: '친구 폰에서 공유 링크가 안 열려요',
+diff --git a/src/components/plan/RouteMap.tsx b/src/components/plan/RouteMap.tsx
+index 58ac95e..617e396 100644
+--- a/src/components/plan/RouteMap.tsx
++++ b/src/components/plan/RouteMap.tsx
+@@ -506,7 +506,7 @@ export function RouteMap({
+               return (
+                 <div className="mb-1 flex items-center justify-between gap-1.5 overflow-hidden rounded-lg border border-[#DCE9FF] bg-[#F7FAFF] py-1 pl-2.5 pr-1" data-testid="map-fallback-block">
+                   <div
+-                    className="flex min-w-0 flex-1 items-center gap-1.5 text-[12px] font-bold leading-snug text-ink"
++                    className="flex min-w-0 flex-1 items-center gap-1.5 text-[13px] font-bold leading-snug text-ink"
+                     data-testid="map-route-fallback-notice"
+                     role="status"
+                     title={trText(MAP_TEXT.fallbackWhy.ko, MAP_TEXT.fallbackWhy.en)}
+@@ -658,7 +658,7 @@ export function RouteMap({
+                  */}
+                 <p
+                   id="map-note-detail"
+-                  className="mt-1 rounded-lg bg-[#F7F8FA] px-2 py-1 text-[12px] leading-snug text-ink-soft"
++                  className="mt-1 rounded-lg bg-[#F7F8FA] px-2 py-1 text-[13px] leading-snug text-ink-soft"
+                   data-testid="map-note-detail"
+                   role="note"
+                 >
+@@ -706,7 +706,7 @@ export function RouteMap({
+              * 배지 근거가 열려 있어도 한계 줄은 그대로 보이고, '자세히'는 badgeDetail 과 독립적으로 열린다
+              * (헤더의 '자세히' 버튼이 늘 누를 수 있는데 눌러도 내용이 안 뜨는 상태를 만들지 않는다).
+              */}
+-            <p className="mt-0.5 text-[12px] leading-snug text-ink-soft" data-testid="map-transit-limit">
++            <p className="mt-0.5 text-[13px] leading-snug text-ink-soft" data-testid="map-transit-limit">
+               {trText(
+                 '구간을 누르면 지도 앱 길찾기 · 대중교통·운전 시간은 계산하지 않아요',
+                 'Tap a leg for directions in a map app · transit and driving times are not calculated',
+diff --git a/src/lib/version.ts b/src/lib/version.ts
+index 3f63f0f..df9c3aa 100644
+--- a/src/lib/version.ts
++++ b/src/lib/version.ts
+@@ -7,7 +7,7 @@
+  *
+  * `scripts/v239-unit-entry.ts` 가 `package.json`·`public/sw.js` 와 이 값을 대조한다.
+  */
+-export const APP_VERSION = '0.8.83';
+-export const BUILD_TAG = 'v23.83';
++export const APP_VERSION = '0.8.84';
++export const BUILD_TAG = 'v23.84';
+ export const APP_VERSION_LABEL = `${APP_VERSION} (${BUILD_TAG})`;
+ export const SW_CACHE_VERSION = `moaplan-${BUILD_TAG}`;
