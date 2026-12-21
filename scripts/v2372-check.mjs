@@ -1,6 +1,6 @@
 /**
  * v23.72 화면 검증 (데모, 390×844·360×800)
- *   ① 홈 목적 한 줄 — '링크로 함께 짜고 장소 투표 · 여행·모임 일정·지도·N빵 정산' (한 줄 · 12px급)
+ *   ① 홈 목적 한 줄 — '장소 투표 · 지도 · N빵 정산을 일정 한곳에' (한 줄 · 12px급)
  *   ② 빈 일정 — 기존 CTA 위계(첫 장소 추가 48px · 게스트 한 줄 · AI 코스 테두리 · 보조 3칩) 유지 +
  *      협업 트리거 칩(일행 초대 · 장소 투표)이 보조 칩 아래 · 위치 390/360 · 장소 투표 → 투표 시트 ·
  *      일행 초대 → 공유(또는 게스트 안내) 시트
@@ -114,7 +114,7 @@ const setSession = async (p, session) => {
     else localStorage.setItem('moaplan.demo.session.v1', JSON.stringify(s));
   }, session);
 };
-const PURPOSE = '링크로 함께 짜고 장소 투표 · 여행·모임 일정·지도·N빵 정산';
+const PURPOSE = '장소 투표 · 지도 · N빵 정산을 일정 한곳에';
 
 try {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'ko-KR', timezoneId: 'Asia/Seoul' });

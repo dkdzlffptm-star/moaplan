@@ -456,8 +456,10 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
         </div>
       </details>
 
-      {/* CTA는 스크롤과 무관하게 항상 보이도록 모달 하단에 고정한다. */}
-      <div className="sticky -bottom-5 -mx-5 mt-3 border-t border-[#EEF1F5] bg-white px-5 pb-6 pt-3">
+      {/* CTA는 스크롤과 무관하게 항상 보이도록 모달 하단에 고정한다.
+          v23.105 ① — 360px 아코디언 펼침에서 답답하다는 지적: 스크롤 본문 아래 여유를 mt-3→mt-4 로 넓히고,
+          고정 CTA 띠의 상하 패딩을 pt-3→pt-2.5 · pb-6→pb-4 로 소폭 줄여 본문이 가려지는 높이를 낮춘다. */}
+      <div className="sticky -bottom-5 -mx-5 mt-4 border-t border-[#EEF1F5] bg-white px-5 pb-4 pt-2.5">
         {!pro && (
           <button
             type="button"

@@ -382,18 +382,18 @@ function SortableItem({
            * v23.104 ⑤ — 장소 카드 데이터 출처 한 줄(Claude Haiku 5.5 · 8.5점 후보).
            * 좌표가 있는 장소 카드에만 붙이고, 해외는 OpenStreetMap 기반 · 국내는 이름·좌표만 저장한다는
            * 사실과 평점·영업시간이 없다는 한계, 거리가 직선거리 추정이라는 말을 12px 한 줄로 밝힌다.
-           * 카드마다 한 줄씩 늘지만 '어디서 온 정보인지'를 카드에서 바로 확인하게 하는 값이다.
+           * v23.105 ③ — 390px 에서 두 줄로 꺾이지 않도록 '장소 정보 · OpenStreetMap'을 'OSM'으로 줄여 한 줄로 유지한다.
            */}
           {!simpleMemo && cardCoords && (
-            <p className="mt-0.5 break-keep text-[12px] leading-snug text-ink-mute" data-testid="item-data-source">
+            <p className="mt-0.5 truncate text-[12px] leading-snug text-ink-mute" data-testid="item-data-source" title={abroadTarget ? tr('장소 정보 · OSM 기반 · 평점·영업시간 없음 · 직선거리 추정', 'Place data · from OSM · no ratings or hours · straight-line estimate') : tr('장소 정보 · 이름·좌표만 저장 · 평점·영업시간 없음 · 직선거리 추정', 'Place data · name and coordinates only · no ratings or hours · straight-line estimate')}>
               {abroadTarget
                 ? tr(
-                    '장소 정보 · OpenStreetMap 기반 · 평점·영업시간 없음 · 직선거리 추정',
-                    'Place data · from OpenStreetMap · no ratings or hours · straight-line estimate',
+                    'OSM 기반 · 평점·영업시간 없음 · 직선거리 추정',
+                    'from OSM · no ratings or hours · straight-line estimate',
                   )
                 : tr(
-                    '장소 정보 · 이름·좌표만 저장 · 평점·영업시간 없음 · 직선거리 추정',
-                    'Place data · name and coordinates only · no ratings or hours · straight-line estimate',
+                    '이름·좌표만 저장 · 평점·영업시간 없음 · 직선거리 추정',
+                    'name and coordinates only · no ratings or hours · straight-line estimate',
                   )}
             </p>
           )}

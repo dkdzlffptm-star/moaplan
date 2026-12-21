@@ -43,8 +43,8 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.104', BUILD_TAG);
-  ok(pkg.version === '0.8.104', pkg.version);
+  ok(BUILD_TAG === 'v23.105', BUILD_TAG);
+  ok(pkg.version === '0.8.105', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -96,7 +96,7 @@ check('④ 홈 — 인사말 아래 12px급 앱 목적 한 줄(home.purpose ko/e
   ok(/'home\.purpose': \{/.test(i18n), 'i18n 에 home.purpose 키가 없다');
   const key = i18n.slice(i18n.indexOf("'home.purpose': {"), i18n.indexOf("'home.purpose': {") + 260);
   /* v23.71 ③ 계약 갱신 — 협업(링크로 함께 짜기)·장소 투표·정산 차별점(N빵)을 한 줄에(Claude). */
-  ok(/ko: '링크로 함께 짜고 장소 투표 · 여행·모임 일정·지도·N빵 정산'/.test(key), '한국어 문장이 계약과 다르다');
+  ok(/ko: '장소 투표 · 지도 · N빵 정산을 일정 한곳에'/.test(key), '한국어 문장이 계약과 다르다');
   ok(/en: '[^']+'/.test(key), '영어 문장이 없다');
   ok(/data-testid="home-purpose"/.test(hs) && /t\('home\.purpose'\)/.test(hs), '홈이 목적 한 줄을 그리지 않는다');
   const purposeAt = hs.indexOf('home-purpose');
@@ -105,7 +105,7 @@ check('④ 홈 — 인사말 아래 12px급 앱 목적 한 줄(home.purpose ko/e
   ok(h1At > 0 && purposeAt > h1At, '목적 한 줄이 인사말(h1) 뒤가 아니다');
   ok(cardAt === -1 || purposeAt < cardAt, '목적 한 줄이 첫 카드 뒤에 있다');
   /* 섹션 위 여백으로 자리를 마련했다 — 목적 줄이 카드를 16px 넘게 밀지 않는다. */
-  /* v23.104 ③ 계약 갱신 — 헤더 다이어트로 섹션 여백이 pt-2 · home-head 가 됐다. */
+  /* v23.105 ③ 계약 갱신 — 헤더 다이어트로 섹션 여백이 pt-2 · home-head 가 됐다. */
   ok(/<section className="pt-2" data-testid="home-head">/.test(hs), '섹션 위 여백(pt-2 · home-head)이 아니다');
   ok(/text-\[12px\]/.test(hs.slice(purposeAt - 200, purposeAt + 200)), '글자 크기가 12px 가 아니다(v23.82 ③)');
   return '인사말 → 목적 한 줄 → (예정·통계) → 첫 카드';

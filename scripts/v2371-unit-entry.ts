@@ -3,7 +3,7 @@
  *   ① 버전·서비스워커 일치(package.json · version.ts · sw.js = 0.8.71 / v23.71)
  *   ② 오프라인 팩·PDF 리포트 **샘플 미리보기** — 예시 데이터 견본 모달(SamplePreviewSheet)을
  *      정산 탭 · 팀 패스 페이월 · 오프라인 팩 시트에서 연다(실제 내 데이터 아님 · 실결제 없음)
- *   ③ 홈 목적 한 줄 — '링크로 함께 짜고 장소 투표 · 여행·모임 일정·지도·N빵 정산'(정산 차별점 보강)
+ *   ③ 홈 목적 한 줄 — '장소 투표 · 지도 · N빵 정산을 일정 한곳에'(정산 차별점 보강)
  *   ④ 지도 카드 하단 위계 — 한계 줄을 짧게(지도 앱 길찾기 · 대중교통·운전 시간 미계산) · 9.5px ·
  *      기본 줄은 ink-mute 로 올리고 배지 하나를 중립색으로 낮춰 밀도를 정리
  *   ⑤ 게스트 백업 3단계 단순화 + 저장 위치·파일명·진입 경로 — 진행 막대 + 한 줄 상태,
@@ -43,8 +43,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.104', BUILD_TAG);
-  ok(pkg.version === '0.8.104', pkg.version);
+  ok(BUILD_TAG === 'v23.105', BUILD_TAG);
+  ok(pkg.version === '0.8.105', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -83,17 +83,17 @@ check('② 샘플 미리보기 — 예시 데이터 견본(정산 리포트 PDF 
 });
 
 /* ③ */
-check('③ 홈 목적 한 줄 — 링크로 함께 짜고 장소 투표 · 여행·모임 일정·지도·N빵 정산(ko/en)', () => {
+check('③ 홈 목적 한 줄 — 장소 투표 · 지도 · N빵 정산을 일정 한곳에(ko/en)', () => {
   const i18n = read('src/lib/i18n.ts');
   const at = i18n.indexOf("'home.purpose': {");
   ok(at > 0, 'i18n 에 home.purpose 키가 없다');
   const block = i18n.slice(at, at + 420);
-  ok(/ko: '링크로 함께 짜고 장소 투표 · 여행·모임 일정·지도·N빵 정산'/.test(block), '한국어 문장이 계약과 다르다');
-  ok(/en: 'Plan together with one link[^']+'/.test(block), '영어 문장이 없다');
-  ok(/링크로/.test(block) && /함께 짜고/.test(block) && /투표/.test(block) && /일정/.test(block) && /지도/.test(block) && /N빵 정산/.test(block), '협업·투표·일정·지도·N빵 정산이 문장에 없다');
+  ok(/ko: '장소 투표 · 지도 · N빵 정산을 일정 한곳에'/.test(block), '한국어 문장이 계약과 다르다');
+  ok(/en: 'Place voting[^']+'/.test(block), '영어 문장이 없다');
+  ok(/투표/.test(block) && /일정/.test(block) && /지도/.test(block) && /N빵 정산/.test(block), '투표·일정·지도·N빵 정산이 문장에 없다');
   const hs = code('src/components/HomeScreen.tsx');
   ok(/data-testid="home-purpose"/.test(hs) && /t\('home\.purpose'\)/.test(hs), '홈이 목적 한 줄을 그리지 않는다');
-  return 'ko: 링크로 함께 짜고 장소 투표 · 여행·모임 일정·지도·N빵 정산';
+  return 'ko: 장소 투표 · 지도 · N빵 정산을 일정 한곳에';
 });
 
 /* ④ */

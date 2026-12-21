@@ -89,9 +89,9 @@ const MESSAGES: Record<string, { ko: string; en: string }> = {
      v23.69 ④ — "무엇이 중심이고 무엇이 붙는가"를 한눈에(GPT): 여행·모임 일정이 중심, 지도·정산은 그에 붙는다.
      390·360 모두 한 줄(h ≤ 16) 계약(v2361 ③)을 지키도록 짧게 쓴다. */
   'home.purpose': {
-    /* v23.71 ③ — '링크로 함께' 협업·투표에 N빵 정산 차별점을 더한다(Claude) · 360 한 줄 유지. */
-    ko: '링크로 함께 짜고 장소 투표 · 여행·모임 일정·지도·N빵 정산',
-    en: 'Plan together with one link, vote on places — trips, meetups, map & split the bill',
+    /* v23.105 ② — 제목과 겹치는 '링크로 함께 짜…여행·모임 일정'을 걷어내고 범위(투표·지도·정산)만 한 줄로. */
+    ko: '장소 투표 · 지도 · N빵 정산을 일정 한곳에',
+    en: 'Place voting, maps and bill splitting — all in one plan',
   },
   'home.upcoming': { ko: '다가오는 일정', en: 'Upcoming' },
   'home.statsPrefix': { ko: '다가오는 일정 ', en: 'Upcoming ' },

@@ -1,5 +1,5 @@
 /**
- * v23.104 화면 검증 (데모, 390×844 · 360×800) — v23.103 평가 후보 6항목의 실제 화면 동작
+ * v23.105 화면 검증 (데모, 390×844 · 360×800) — v23.103 평가 후보 6항목의 실제 화면 동작
  *   ① 00-home 상단 헤더 다이어트 — 날짜·일정 수 한 줄(home-date-row) + 제목·부제 + 예시 안내 + 필터(4덩어리) ·
  *      히어로 카드가 첫 화면 위쪽(≤300) · purpose h ≤ 16 · 390/360 넘침 0
  *   ② 05 페이월 — CTA '결제 없이 30일 무료 체험 켜기' · 칩 '지금 무료 · 실결제 없음' · 고지 '누르면 30일 기능이 바로 켜져요' ·
@@ -10,7 +10,7 @@
  *      전환 기록 지우면 사라짐 · 390
  *   ⑤ 장소 카드 데이터 출처 한 줄 — 일정 카드 item-data-source(해외: OpenStreetMap 기반 · 평점·영업시간 없음 · 직선거리 추정 · 12px) ·
  *      장소 상세 시트 place-data-source · 390
- *   ⑧ 버전 0.8.104 (v23.104) · ⑨ pageerror 0
+ *   ⑧ 버전 0.8.105 (v23.105) · ⑨ pageerror 0
  *
  *   npm run build:demo && npm run verify:v23104
  */
@@ -284,10 +284,10 @@ try {
     const on = await readSteps();
     const lis = on.steps?.lis ?? [];
     record(
-      "④-1 390px — 06b 로그인 직후 마이: 백업·복원 카드 안 3단계 체크리스트(ol · ① 백업 파일 저장 · ② 로그인(완료) · ③ 백업 파일에서 복원) + 기존 한 줄 유지 · 기존 me-guest-restore-hint 0 · 넘침 0",
+      "④-1 390px — 06b 로그인 직후 마이: 백업·복원 카드 안 3단계 체크리스트(ol · ① 백업 파일 저장 · ② 로그인(완료) · ③ 백업 파일에서 복원) · 중복 한 줄(me-login-restore-hint) 0 · 기존 me-guest-restore-hint 0 · 넘침 0",
       on.steps?.tag === 'OL' && lis.length === 3 && lis[0]?.step === '1' && /백업 파일 저장/.test(lis[0]?.text ?? '') && lis[1]?.step === '2' && lis[1]?.done === '1' && /로그인/.test(lis[1]?.text ?? '') && /완료/.test(lis[1]?.text ?? '') &&
         lis[2]?.step === '3' && /백업 파일에서 복원/.test(lis[2]?.text ?? '') && lis.every((li) => li.fs === 12 && li.h > 0) && on.inCard === true && on.old === false &&
-        on.hint === "예전 게스트 일정이 있다면 마이 › '백업 파일에서 복원'으로 가져올 수 있어요." && on.hintFs === 12 && (on.scrollW ?? 999) <= 390,
+        on.hint === null && (on.scrollW ?? 999) <= 390,
       on.steps ? `ol top=${on.steps.top} h=${on.steps.h} · steps [${lis.map((l) => `${l.step}:${l.text.slice(0, 24)}${l.done ? '(done)' : ''}`).join(' | ')}] · hint "${on.hint}" · inCard=${on.inCard} old=${on.old} · scrollW=${on.scrollW}` : '체크리스트 없음',
     );
     await shot(p, '04-me-login-steps-390');
@@ -296,7 +296,7 @@ try {
     await p.waitForTimeout(1800);
     if (await p.getByTestId('profile-save').count()) { await p.getByTestId('profile-save').click().catch(() => undefined); await p.waitForTimeout(1200); }
     const off = await readSteps();
-    record('④-2 390px — 전환 기록을 지우면 3단계 체크리스트와 한 줄 안내가 함께 사라진다', off.steps === null && off.hint === null && (off.scrollW ?? 999) <= 390, `steps=${Boolean(off.steps)} hint=${Boolean(off.hint)}`);
+    record('④-2 390px — 전환 기록을 지우면 3단계 체크리스트가 사라진다', off.steps === null && off.hint === null && (off.scrollW ?? 999) <= 390, `steps=${Boolean(off.steps)} hint=${Boolean(off.hint)}`);
     await ctx.close();
   }
 
@@ -324,8 +324,8 @@ try {
       return { text: (src.innerText ?? '').replace(/\s+/g, ' ').trim(), fs: parseFloat(cs.fontSize), h: Math.round(r.height), itemH: Math.round(itemR.height), scrollW: document.documentElement.scrollWidth };
     });
     record(
-      "⑤-1 390px — 장소 카드 데이터 출처 한 줄(item-data-source): '장소 정보 · OpenStreetMap 기반 · 평점·영업시간 없음 · 직선거리 추정' 12px · 카드 안 · 넘침 0",
-      Boolean(srcRead) && /OpenStreetMap 기반/.test(srcRead?.text ?? '') && /평점·영업시간 없음/.test(srcRead?.text ?? '') && /직선거리 추정/.test(srcRead?.text ?? '') && srcRead?.fs === 12 && (srcRead?.scrollW ?? 999) <= 390,
+      "⑤-1 390px — 장소 카드 데이터 출처 한 줄(item-data-source): 'OSM 기반 · 평점·영업시간 없음 · 직선거리 추정' 12px · 카드 안 · 넘침 0",
+      Boolean(srcRead) && /OSM 기반/.test(srcRead?.text ?? '') && /평점·영업시간 없음/.test(srcRead?.text ?? '') && /직선거리 추정/.test(srcRead?.text ?? '') && srcRead?.fs === 12 && (srcRead?.scrollW ?? 999) <= 390,
       srcRead ? `"${srcRead.text}" fs=${srcRead.fs} h=${srcRead.h} itemH=${srcRead.itemH} · scrollW=${srcRead.scrollW}` : '출처 줄 없음',
     );
     await shot(p, '05-item-data-source-390');
@@ -342,7 +342,7 @@ try {
     });
     record(
       "⑤-2 390px — 장소 상세 시트에도 데이터 출처 한 줄(place-data-source · 12px · 같은 문구) · 넘침 0",
-      Boolean(placeSrc) && /OpenStreetMap 기반/.test(placeSrc?.text ?? '') && /평점·영업시간 없음/.test(placeSrc?.text ?? '') && /직선거리 추정/.test(placeSrc?.text ?? '') && placeSrc?.fs === 12 && (placeSrc?.scrollW ?? 999) <= 390,
+      Boolean(placeSrc) && /OSM 기반/.test(placeSrc?.text ?? '') && /평점·영업시간 없음/.test(placeSrc?.text ?? '') && /직선거리 추정/.test(placeSrc?.text ?? '') && placeSrc?.fs === 12 && (placeSrc?.scrollW ?? 999) <= 390,
       placeSrc ? `"${placeSrc.text}" fs=${placeSrc.fs} h=${placeSrc.h} · scrollW=${placeSrc.scrollW}` : '상세 출처 줄 없음',
     );
     if (placeSrc) await shot(p, '05b-place-data-source-390');
@@ -376,5 +376,5 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.104 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.105 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

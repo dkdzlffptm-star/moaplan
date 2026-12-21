@@ -24,7 +24,7 @@ writeFileSync(
   JSON.stringify(
     {
       size: ids.length,
-      batch: 'v23.104-r11',
+      batch: 'v23.105-r11',
       at: new Date().toISOString(),
       pool_total: ids.length,
       round: 11,

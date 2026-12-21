@@ -202,8 +202,8 @@ try {
     return { text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), h: Math.round(r.height), lines: Math.round(r.height / lh), scrollW: document.documentElement.scrollWidth };
   });
   rec(
-    "④ 라이브 홈 — 목적 한 줄 '링크로 함께 짜고 장소 투표 · 여행·모임 일정·지도·N빵 정산' · 한 줄",
-    Boolean(purpose) && purpose.text === '링크로 함께 짜고 장소 투표 · 여행·모임 일정·지도·N빵 정산' && purpose.lines === 1 && purpose.h <= 18 && purpose.scrollW <= 390,
+    "④ 라이브 홈 — 목적 한 줄 '장소 투표 · 지도 · N빵 정산을 일정 한곳에' · 한 줄",
+    Boolean(purpose) && purpose.text === '장소 투표 · 지도 · N빵 정산을 일정 한곳에' && purpose.lines === 1 && purpose.h <= 18 && purpose.scrollW <= 390,
     purpose ? `"${purpose.text}" h=${purpose.h} lines=${purpose.lines}` : '없음',
   );
 

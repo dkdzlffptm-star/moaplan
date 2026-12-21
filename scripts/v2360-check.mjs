@@ -129,7 +129,7 @@ try {
       `① ${w}px — '지금 무료 · 실결제 없음' 칩이 고지와 한 상자(버튼 바로 아래)에 있고 잘리지 않는다(v23.99 한 문장 고정)`,
       Boolean(pay.chip) && /지금 무료/.test(pay.chip?.text ?? '') && /실결제 없음/.test(pay.chip?.text ?? '') &&
         (pay.chip?.top ?? -99) >= (pay.cta?.top ?? 0) &&
-        /* v23.104 ② 계약 갱신 — 고지가 한 줄로 줄어 칩과 같은 줄에 나란히(한 줄) 설 수 있다 */
+        /* v23.105 ② 계약 갱신 — 고지가 한 줄로 줄어 칩과 같은 줄에 나란히(한 줄) 설 수 있다 */
         ((pay.chip?.bottom ?? 0) <= (pay.note?.top ?? 9999) + 4 || Math.abs((pay.chip?.top ?? 0) - (pay.note?.top ?? 0)) <= 6) &&
         (pay.note?.bottom ?? 9999) <= (pay.footTop ?? 0) + (pay.footH ?? 0) + 1 &&
         (pay.chip?.bottom ?? 9999) <= (pay.footTop ?? 0) + (pay.footH ?? 0) + 1,

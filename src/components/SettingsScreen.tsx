@@ -753,12 +753,11 @@ export function SettingsScreen({
                   </span>
                 </li>
               </ol>
-              <p className="mt-1 text-[12px] font-semibold leading-snug text-brand-700" data-testid="me-login-restore-hint">
-                {tr(
-                  "예전 게스트 일정이 있다면 마이 › '백업 파일에서 복원'으로 가져올 수 있어요.",
-                  "Have plans from guest mode? Use My › 'Restore from a backup file' to bring them into this account.",
-                )}
-              </p>
+              {/*
+               * v23.105 ② — 체크리스트 바로 아래 파란 한 줄("예전 게스트 일정이 있다면 마이 › '백업 파일에서 복원'…")은
+               * 위 3단계(① 백업 파일 저장 → ② 로그인 → ③ 이 화면의 백업 파일에서 복원)와 같은 말을 되풀이해 걷어냈다.
+               * 옮기는 순서는 체크리스트 한 곳이 모두 말하고, 노출 조건도 그대로다.
+               */}
             </>
           )}
           <div className="mt-2.5 grid grid-cols-2 gap-2">

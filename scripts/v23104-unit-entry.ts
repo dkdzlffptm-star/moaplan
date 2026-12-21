@@ -1,6 +1,6 @@
 /**
- * v23.104 단위 검증 — v23.103 제3자 외부 평가 후보(무료 범위)를 실제 코드로 확인한다.
- *   ① 버전·서비스워커 일치(package.json · version.ts · sw.js = 0.8.104 / v23.104) · 검사 3종 등록
+ * v23.105 단위 검증 — v23.103 제3자 외부 평가 후보(무료 범위)를 실제 코드로 확인한다.
+ *   ① 버전·서비스워커 일치(package.json · version.ts · sw.js = 0.8.105 / v23.105) · 검사 3종 등록
  *   ② 00-home 상단 헤더 다이어트 — 날짜·일정 수 한 줄(home-date-row · home-stats) · pt-2 · 필터 mt-2 py-1.5 · 예시 안내 mt-1 py-0.5
  *   ③ 05 페이월 — CTA '결제 없이 30일 무료 체험 켜기' · 칩 '지금 무료 · 실결제 없음' · 고지 '누르면 30일 기능이 바로 켜져요' ·
  *      무료 한도 기준 줄(pro-free-basis)이 '패스에서 열려요' 격자 안 · 숫자 되풀이 0 · 지금(초록 띠)/출시 후(호박 띠) 분리
@@ -34,15 +34,15 @@ const read = (file: string) => readFileSync(file, 'utf8');
 const code = (file: string) => read(file).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 
 /* ① */
-check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.104 검사 3종 등록', () => {
+check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.105 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
   ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.104', BUILD_TAG);
-  ok(pkg.version === '0.8.104', pkg.version);
+  ok(BUILD_TAG === 'v23.105', BUILD_TAG);
+  ok(pkg.version === '0.8.105', pkg.version);
   for (const name of ['verify:v23104:unit', 'verify:v23104', 'v23104-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -128,7 +128,8 @@ check('⑤ 06b 로그인 직후 마이 — 3단계 체크리스트(ol · ① 백
   ok(/백업 파일 저장/.test(olBlock) && /로그인/.test(olBlock) && /\(완료\)|완료/.test(olBlock) && /백업 파일에서 복원/.test(olBlock), '3단계 문구가 다르다');
   ok(/Check size=\{10\}/.test(olBlock), '② 완료 체크 아이콘이 없다');
   ok(/mt-2 space-y-1 rounded-xl bg-\[#F4F9FF\] px-2\.5 py-2 ring-1 ring-\[#DCE7F7\]/.test(olBlock), '체크리스트 상자 스타일이 바뀌었다');
-  ok(/me-login-restore-hint/.test(me) && /예전 게스트 일정이 있다면 마이 › '백업 파일에서 복원'으로 가져올 수 있어요\./.test(me), '기존 한 줄 안내가 바뀌었다');
+  /* v23.105 ② 구계약 갱신 — 체크리스트와 같은 말을 되풀이하던 파란 한 줄(me-login-restore-hint)은 걷어냈다. */
+  ok(!/data-testid="me-login-restore-hint"/.test(me), '중복 한 줄(me-login-restore-hint)이 남았다');
   ok(/!user\.is_guest && loginRestoreHint && !restoreNotice && !readLastBackupAt\(\) &&/.test(me), '노출 조건이 바뀌었다');
   ok(/const loginRestoreHint = shouldOfferGuestImport\(user, !user\.is_guest \? readGuestImportHint\(\) : null\);/.test(me), 'loginRestoreHint 계산이 바뀌었다');
   const chk = read('scripts/v23104-check.mjs');
@@ -143,15 +144,15 @@ check('⑥ 장소 카드·상세 데이터 출처 한 줄 — item-data-source �
   const tlAt = tl.indexOf('data-testid="item-data-source"');
   const tlBlock = tl.slice(tlAt - 600, tlAt + 700);
   ok(/!simpleMemo && cardCoords &&/.test(tlBlock), '좌표 있는 장소 카드에만 붙이는 조건이 다르다');
-  ok(/OpenStreetMap 기반 · 평점·영업시간 없음 · 직선거리 추정/.test(tlBlock), '해외 문구가 다르다');
+  ok(/OSM 기반 · 평점·영업시간 없음 · 직선거리 추정/.test(tlBlock), '해외 문구가 다르다');
   ok(/이름·좌표만 저장 · 평점·영업시간 없음 · 직선거리 추정/.test(tlBlock), '국내 문구가 다르다');
-  ok(/className="mt-0\.5 break-keep text-\[12px\] leading-snug text-ink-mute" data-testid="item-data-source"/.test(tl), 'item-data-source 가 12px 가 아니다');
+  ok(/className="mt-0\.5 truncate text-\[12px\] leading-snug text-ink-mute" data-testid="item-data-source"/.test(tl), 'item-data-source 가 12px 한 줄 클래스가 아니다');
   const pl = code('src/components/plan/PlaceSheet.tsx');
   ok(/data-testid="place-data-source"/.test(pl), 'place-data-source 가 없다');
   const plAt = pl.indexOf('data-testid="place-data-source"');
   const plBlock = pl.slice(plAt - 700, plAt + 600);
-  ok(/OpenStreetMap 기반 · 평점·영업시간 없음 · 직선거리 추정/.test(plBlock) && /이름·좌표만 저장 · 평점·영업시간 없음 · 직선거리 추정/.test(plBlock), '장소 상세 출처 문구가 다르다');
-  ok(/mt-1\.5 break-keep text-\[12px\] leading-snug text-ink-mute" data-testid="place-data-source"/.test(pl), 'place-data-source 가 12px 가 아니다');
+  ok(/OSM 기반 · 평점·영업시간 없음 · 직선거리 추정/.test(plBlock) && /이름·좌표만 저장 · 평점·영업시간 없음 · 직선거리 추정/.test(plBlock), '장소 상세 출처 문구가 다르다');
+  ok(/mt-1\.5 text-\[12px\] leading-snug text-ink-mute" data-testid="place-data-source"/.test(pl), 'place-data-source 가 12px 가 아니다');
   ok(!/text-\[(9|9\.5|10|10\.5|11|11\.5)px\]/.test(pl.slice(plAt, pl.indexOf('data-testid="place-coord-map"', plAt))), '장소 상세 출처 줄에 12px 미만 글자가 있다');
   const chk = read('scripts/v23104-check.mjs');
   ok(/item-data-source/.test(chk) && /place-data-source/.test(chk), '화면 검사가 출처 줄 둘을 확인하지 않는다');
@@ -194,5 +195,5 @@ check('⑦ 무료 원칙·보류 항목 불변 · animate-spin motion-reduce 동
 });
 
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.104 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.105 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

@@ -295,7 +295,7 @@ try {
     scrollW: document.documentElement.scrollWidth,
   }));
   record(
-    "③-b 390px — 후속 안내를 닫으면 게스트 띠가 먼저 돌아오고 위치 공유 말풍선은 미룬다(v23.104 ③ · 상단 띠 1겹)",
+    "③-b 390px — 후속 안내를 닫으면 게스트 띠가 먼저 돌아오고 위치 공유 말풍선은 미룬다(v23.105 ③ · 상단 띠 1겹)",
     afterClose.follow === false && afterClose.liveHint === false && afterClose.guestStrip === true && /이 기기에만 있어요/.test(afterClose.stripText) && /백업 받기/.test(afterClose.stripText) && afterClose.scrollW <= 390,
     `follow=${afterClose.follow} live=${afterClose.liveHint} strip=${afterClose.guestStrip} "${afterClose.stripText.slice(0, 40)}"`,
   );

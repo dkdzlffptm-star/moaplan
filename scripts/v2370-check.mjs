@@ -123,8 +123,8 @@ try {
       return { text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), w: Math.round(r.width), h: Math.round(r.height), top: Math.round(r.top), fs: parseFloat(cs.fontSize), lines: Math.round(r.height / lh), scrollW: document.documentElement.scrollWidth };
     });
     record(
-      `① ${w}px — 홈 목적 한 줄 '링크로 함께 짜고 장소 투표 · 여행·모임 일정·지도·N빵 정산' · 한 줄 · 넘침 0`,
-      Boolean(purpose) && purpose.text === '링크로 함께 짜고 장소 투표 · 여행·모임 일정·지도·N빵 정산' && purpose.lines === 1 && purpose.h <= 18 && purpose.fs <= 12.5 && purpose.scrollW <= w,
+      `① ${w}px — 홈 목적 한 줄 '장소 투표 · 지도 · N빵 정산을 일정 한곳에' · 한 줄 · 넘침 0`,
+      Boolean(purpose) && purpose.text === '장소 투표 · 지도 · N빵 정산을 일정 한곳에' && purpose.lines === 1 && purpose.h <= 18 && purpose.fs <= 12.5 && purpose.scrollW <= w,
       purpose ? `"${purpose.text}" · h=${purpose.h} lines=${purpose.lines} fs=${purpose.fs} scrollW=${purpose.scrollW}` : '없음',
     );
   }

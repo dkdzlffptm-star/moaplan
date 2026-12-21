@@ -38,8 +38,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.104', BUILD_TAG);
-  ok(pkg.version === '0.8.104', pkg.version);
+  ok(BUILD_TAG === 'v23.105', BUILD_TAG);
+  ok(pkg.version === '0.8.105', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -86,7 +86,7 @@ check("④ 페이월 — '패스에서 열려요' 2열 칸(높이 동일) · 중
   const pro = code('src/components/ProModal.tsx');
   const at = pro.indexOf('data-testid="pro-pass-unlocks"');
   ok(at > 0, 'pro-pass-unlocks 가 없다');
-  const block = pro.slice(at, at + 5200); /* v23.104 ② 무료 한도 기준 줄이 격자 안으로 들어와 창을 넓힌다 */
+  const block = pro.slice(at, at + 5200); /* v23.105 ② 무료 한도 기준 줄이 격자 안으로 들어와 창을 넓힌다 */
   ok(/grid-cols-2/.test(block), '2열 격자가 아니다');
   ok(/패스에서 열려요/.test(block), "'패스에서 열려요' 제목 한 줄이 없다");
   const cells = (block.match(/flex h-6 items-center justify-between/g) ?? []).length;

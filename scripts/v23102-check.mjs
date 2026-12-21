@@ -1014,18 +1014,20 @@ try {
     if (await p.getByTestId('profile-save').count()) { await p.getByTestId('profile-save').click().catch(() => undefined); await p.waitForTimeout(1400); }
     await p.waitForTimeout(500);
     const readHint = () => p.evaluate(() => {
-      const el = document.querySelector('[data-testid="me-login-restore-hint"]');
+      /* v23.105 ② 구계약 갱신 — 중복 한 줄(me-login-restore-hint)은 3단계 체크리스트(me-login-restore-steps)로 흡수했다. */
+      const el = document.querySelector('[data-testid="me-login-restore-steps"]');
+      const dup = document.querySelector('[data-testid="me-login-restore-hint"]');
       const card = document.querySelector('[data-testid="me-backup-card"]');
       const old = document.querySelector('[data-testid="me-guest-restore-hint"]');
-      if (!el) return { hint: null, inCard: false, oldHint: Boolean(old), scrollW: document.documentElement.scrollWidth };
-      const r = el.getBoundingClientRect(); const cs = getComputedStyle(el);
-      return { hint: { text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), fs: parseFloat(cs.fontSize), color: cs.color, weight: cs.fontWeight }, inCard: Boolean(card && card.contains(el)), oldHint: Boolean(old), scrollW: document.documentElement.scrollWidth };
+      if (!el) return { hint: null, dup: Boolean(dup), inCard: false, oldHint: Boolean(old), scrollW: document.documentElement.scrollWidth };
+      const r = el.getBoundingClientRect(); const cs = getComputedStyle(el.querySelector('li') ?? el);
+      return { hint: { text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), fs: parseFloat(cs.fontSize), color: cs.color, weight: cs.fontWeight, lis: el.querySelectorAll('li').length }, dup: Boolean(dup), inCard: Boolean(card && card.contains(el)), oldHint: Boolean(old), scrollW: document.documentElement.scrollWidth };
     });
     const on = await readHint();
     record(
-      "⑱-1 390px — 게스트 → 로그인 직후 마이: 백업·복원 카드 안 한 줄 '예전 게스트 일정이 있다면 마이 › '백업 파일에서 복원'으로 가져올 수 있어요' (12px brand-700 · 백업 파일 없어도 · 기존 me-guest-restore-hint 0) · 넘침 0",
-      Boolean(on.hint) && on.hint?.text === "예전 게스트 일정이 있다면 마이 › '백업 파일에서 복원'으로 가져올 수 있어요." && on.hint?.fs === 12 && on.hint?.weight === '600' && on.inCard === true && on.oldHint === false && (on.scrollW ?? 999) <= 390,
-      on.hint ? `"${on.hint.text}" fs=${on.hint.fs} w=${on.hint.weight} ${on.hint.color} inCard=${on.inCard} old=${on.oldHint} scrollW=${on.scrollW}` : '힌트 없음',
+      "⑱-1 390px — 게스트 → 로그인 직후 마이: 백업·복원 카드 안 3단계 체크리스트(중복 한 줄 0) '예전 게스트 일정이 있다면 마이 › '백업 파일에서 복원'으로 가져올 수 있어요' (12px brand-700 · 백업 파일 없어도 · 기존 me-guest-restore-hint 0) · 넘침 0",
+      Boolean(on.hint) && on.hint?.lis === 3 && /백업 파일 저장/.test(on.hint?.text ?? '') && /로그인/.test(on.hint?.text ?? '') && /백업 파일에서 복원/.test(on.hint?.text ?? '') && on.hint?.fs === 12 && on.dup === false && on.inCard === true && on.oldHint === false && (on.scrollW ?? 999) <= 390,
+      on.hint ? `"${on.hint.text.slice(0, 60)}" fs=${on.hint.fs} li=${on.hint.lis} dup=${on.dup} inCard=${on.inCard} old=${on.oldHint} scrollW=${on.scrollW}` : '체크리스트 없음',
     );
     if (on.hint) await shot(p, '10-me-login-restore-hint-390');
     /* 전환 기록을 지우면 안내도 사라진다 */
