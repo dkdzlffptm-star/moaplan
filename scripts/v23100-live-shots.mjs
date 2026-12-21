@@ -867,6 +867,13 @@ try {
   /* ⑥ 홈 밀도 — v23.100 ①: 내 일정을 만든 뒤 홈은 내 일정이 히어로 · 예시(히어로 포함)는 모두 AI 코스 아래 접힘 */
   await p.goto(`${BASE}/#/`, { waitUntil: 'networkidle' }).catch(() => undefined);
   await p.waitForTimeout(1400);
+  /* v23.100 — 홈 목록이 늦게 붙는 경우가 있어 '일정을 불러오는 중…'이 사라질 때까지 기다린 뒤 잰다. */
+  for (let i = 0; i < 15; i += 1) {
+    const busy = await p.evaluate(() => /일정을 불러오는 중/.test(document.body.innerText ?? ''));
+    if (!busy) break;
+    await p.waitForTimeout(600);
+  }
+  await p.waitForTimeout(400);
   const homeDensity = await p.evaluate(() => {
     const g = document.querySelector('[data-testid="home-example-group"]');
     const b = document.querySelector('[data-testid="home-example-toggle"]');
@@ -1678,6 +1685,8 @@ try {
   });
   await p.evaluate(() => { try { localStorage.removeItem('moaplan:weather:v1'); } catch { /* ignore */ } }).catch(() => undefined);
   await p.goto(`${BASE}/#/`, { waitUntil: 'networkidle' }).catch(() => undefined);
+  /* v23.100 — 해시 이동만으로는 날씨 모듈 메모리 캐시가 남아 429 mock 이 안 먹으므로 문서를 새로고침한다. */
+  await p.reload({ waitUntil: 'networkidle' }).catch(() => undefined);
   await p.waitForTimeout(1600);
   await waitHome(p);
   const weatherPlan = (await p.getByTestId('home-hero').count()) ? p.getByTestId('home-hero').first() : p.getByTestId('plan-card').first();
