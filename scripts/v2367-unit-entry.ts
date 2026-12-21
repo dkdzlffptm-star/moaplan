@@ -5,7 +5,7 @@
  *      잠금↔크게 보기 8px 시각 간격은 그대로 · 두 히트 띠는 y=44 경계에서만 맞닿는다(겹침 0)
  *   ③ '근거 더 보기' 펼침 배지 밀도 — 배지 문구를 줄이고 `contents` 로 한 줄에 이어 붙인다(접힘 계약 유지)
  *   ④ 빈 일정 CTA 위계 — 1차(장소 추가·AI 10초 코스)만 브랜드 채움, 메모·지도·공개 코스는 보조 칩
- *   ⑤ 팀 패스 상태 문구 — '베타 · 실결제 없음' 한 곳 + 고지는 금액 안내만(중복 제거)
+ *   ⑤ 팀 패스 상태 문구 — '지금 무료 · 실결제 없음' 한 곳 + 고지는 금액 안내만(중복 제거)
  *   ⑥ 게스트 백업 3단계 — '백업 저장 → 로그인 → 복원' 한 줄
  *   ⑦ 무료 원칙·보류 항목 불변 · 신설 검사 3종 등록
  *
@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.97', BUILD_TAG);
-  ok(pkg.version === '0.8.97', pkg.version);
+  ok(BUILD_TAG === 'v23.98', BUILD_TAG);
+  ok(pkg.version === '0.8.98', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -125,19 +125,19 @@ check('④ 빈 일정 CTA 위계 — 1차는 첫 장소 추가 하나(브랜드 
 });
 
 /* ⑤ */
-check("⑤ 팀 패스 상태 문구 — '베타 · 실결제 없음' 한 곳 + 고지는 금액 안내만", () => {
+check("⑤ 팀 패스 상태 문구 — '지금 무료 · 실결제 없음' 한 곳 + 고지는 금액 안내만", () => {
   const pro = code('src/components/ProModal.tsx');
   const rowAt = pro.indexOf('data-testid="pro-cta-note-row"');
   ok(rowAt > 0, 'CTA 고지 줄(pro-cta-note-row)이 사라졌다');
   const row = pro.slice(rowAt, rowAt + 900);
-  ok(/data-testid="pro-cta-beta-chip"/.test(row) && /베타 · 실결제 없음/.test(row), "베타 칩이 '베타 · 실결제 없음'이 아니다");
-  ok(/data-testid="pro-beta-note"/.test(row) && /누르면 30일 기능이 바로 켜져요/.test(row), '고지가 누른 뒤 동작(30일 기능)을 말하지 않는다(v23.97)');
+  ok(/data-testid="pro-cta-beta-chip"/.test(row) && /지금 무료 · 실결제 없음/.test(row), "칩이 '지금 무료 · 실결제 없음'이 아니다");
+  ok(/data-testid="pro-beta-note"/.test(row) && /누르면 30일 기능이 바로 켜져요/.test(row), '고지가 누른 뒤 동작(30일 기능)을 말하지 않는다(v23.98)');
   const noteBlock = row.slice(row.indexOf('data-testid="pro-beta-note"')).split('</p>')[0];
   ok(!/결제 없/.test(noteBlock), '고지가 칩의 결제 없음 문구를 되풀이한다');
   ok(!/베타/.test(noteBlock), "고지 문장 안에 '베타'가 들어갔다(v2340 계약)");
   ok((row.match(/결제 없|실결제 없/g) ?? []).length === 1, '결제 없음 문구가 CTA 근처에서 한 곳 이상이다');
-  ok(/data-testid="pro-trial-start"/.test(pro) && /(베타 30일 무료 체험|베타 기간 무료로 써 보기)/.test(pro), 'CTA 라벨 회귀');
-  return '칩 = 베타 · 실결제 없음 · 고지 = 누르면 30일 기능이 바로 켜져요 · 결제 없음 1곳';
+  ok(/data-testid="pro-trial-start"/.test(pro) && /(30일 무료 체험 켜기|30일 무료 체험 켜기|베타 기간 무료로 써 보기)/.test(pro), 'CTA 라벨 회귀');
+  return '칩 = 지금 무료 · 실결제 없음 · 고지 = 누르면 30일 기능이 바로 켜져요 · 결제 없음 1곳';
 });
 
 /* ⑥ */

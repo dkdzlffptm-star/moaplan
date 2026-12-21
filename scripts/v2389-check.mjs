@@ -265,15 +265,19 @@ try {
       scrollW: document.documentElement.scrollWidth,
     };
   });
+  /* v23.98 ④ — 토스트 동안은 후속 배너를 미룬다. 토스트 문구(atToast)를 먼저 읽고, 토스트가 사라진 뒤 배너를 읽는다. */
+  const atToast = await readFollow();
+  for (let i = 0; i < 30; i += 1) { if (await p.getByTestId('landmark-next-action').count()) break; await p.waitForTimeout(200); }
+  await p.waitForTimeout(350);
   const follow = await readFollow();
   /* v23.93 ③ 계약 갱신 — 로딩 알약이 배지 바로 아래(top-[46px]) 가운데로 올라가도 해외 배지·토스트와 겹치지 않고 지도 안에 보여야 한다. */
   const loadOk = !follow.loadNotice || (/top-\[46px\]/.test(follow.loadNotice.cls ?? '') && /-translate-x-1\/2/.test(follow.loadNotice.cls ?? '') && follow.toastLoadOverlap === false && follow.autoLoadOverlap === false && (follow.mapRect ? follow.loadNotice.rect.top >= follow.mapRect.top && follow.loadNotice.rect.top <= follow.mapRect.bottom : true));
   record(
     "③ 390px — 랜드마크 1탭 직후: 위치 공유 말풍선·'이 기기에만 있어요' 띠 비켜남 · 다음 행동 안내 + 토스트 유지 · 타일 로딩 알약은 배지 아래 가운데(겹침 0) · 넘침 0",
     beforeFollow.liveHint === true && beforeFollow.guestStrip === false && beforeFollow.chips.length === 3 &&
-      follow.follow !== null && /지도에 1번 핀이 찍혔어요/.test(follow.follow?.text ?? '') && /추가했어요/.test(follow.toast ?? '') &&
+      follow.follow !== null && /지도에 1번 핀이 찍혔어요/.test(follow.follow?.text ?? '') && /추가했어요/.test(atToast.toast ?? '') &&
       follow.liveHint === false && follow.guestStrip === false && loadOk && follow.scrollW <= 390,
-    `before live=${beforeFollow.liveHint} strip=${beforeFollow.guestStrip} chips=${beforeFollow.chips.length} · after live=${follow.liveHint} strip=${follow.guestStrip} follow="${follow.follow?.text}" toast="${follow.toast}" · load=${follow.loadNotice ? follow.loadNotice.rect?.top + '~' + follow.loadNotice.rect?.bottom + ' (' + (follow.loadNotice.cls ?? '').slice(0, 40) + ')' : '없음'} · map=${follow.mapRect?.top}~${follow.mapRect?.bottom} · overlaps toast=${follow.toastLoadOverlap} auto=${follow.autoLoadOverlap} · scrollW=${follow.scrollW}`,
+    `before live=${beforeFollow.liveHint} strip=${beforeFollow.guestStrip} chips=${beforeFollow.chips.length} · after live=${follow.liveHint} strip=${follow.guestStrip} follow="${follow.follow?.text}" toast(동안)="${atToast.toast}" 뒤="${follow.toast ?? '없음'}" · load=${follow.loadNotice ? follow.loadNotice.rect?.top + '~' + follow.loadNotice.rect?.bottom + ' (' + (follow.loadNotice.cls ?? '').slice(0, 40) + ')' : '없음'} · map=${follow.mapRect?.top}~${follow.mapRect?.bottom} · overlaps toast=${follow.toastLoadOverlap} auto=${follow.autoLoadOverlap} · scrollW=${follow.scrollW}`,
   );
   await shot(p, '03-landmark-followup-destack');
   await p.getByTestId('landmark-next-close').click().catch(() => undefined);

@@ -288,7 +288,7 @@ try {
       (pay.card?.h ?? 999) <= 260 &&
       (pay.example?.h ?? 99) <= (w === 390 ? 58 : 74) &&
       /총무 리포트 PDF·CSV·오프라인팩/.test(pay.paid?.text ?? '') &&
-      /베타 · 실결제 없음/.test(pay.chip?.text ?? '') &&
+      /지금 무료 · 실결제 없음/.test(pay.chip?.text ?? '') &&
       /누르면 30일 기능이 바로 켜져요/.test(pay.note?.text ?? '') &&
       pay.topChip === false && pay.optSub === false && pay.glancePaid === false &&
       (w === 390 ? (pay.card?.bottom ?? 9999) <= (pay.ctaTop ?? 0) : (pay.baseline?.bottom ?? 9999) <= (pay.ctaTop ?? 0)) &&

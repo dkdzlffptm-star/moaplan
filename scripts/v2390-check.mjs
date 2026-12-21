@@ -157,7 +157,7 @@ try {
     "①-1 390px — 마이 배너 슬림화 — 본문 3줄(≤66px) · '1/2 백업 저장 → 2/2 Google 로그인 → 복원' · 카카오 한 줄 · 옛 상세 문장 0 · 접힘 ≤ 80px · 넘침 0",
     Boolean(meBanner) && meBanner.bodyLines >= 2 && meBanner.bodyLines <= 3 && meBanner.bodyH <= 66 &&
       /1\/2 백업 저장 → 2\/2 Google 로그인 → 복원/.test(meBanner.body) && /카카오 로그인은 새 계정으로 시작돼요/.test(meBanner.body) &&
-      !/게스트 일정이 사라질/.test(meBanner.body) && !/불러오면 이어져요/.test(meBanner.body) && meBanner.bannerH <= 285 && /* v23.97 ① 펼친 본문 '1/2 백업 저장' 버튼 행(+44px) 반영 */
+      !/게스트 일정이 사라질/.test(meBanner.body) && !/불러오면 이어져요/.test(meBanner.body) && meBanner.bannerH <= 285 && /* v23.98 ① 펼친 본문 '1/2 백업 저장' 버튼 행(+44px) 반영 */
       Boolean(collapsed) && collapsed.collapsed === 'true' && (collapsed.h ?? 999) <= 80 &&
       Boolean(meBanner.info) && meBanner.info?.text === '저장·백업 안내 다시 보기' && meBanner.scrollW <= 390,
     meBanner ? `본문 ${meBanner.bodyLines}줄 h=${meBanner.bodyH} · 배너 h=${meBanner.bannerH} · 접힘 h=${collapsed?.h} · "${meBanner.body.slice(0, 80)}" · 정보버튼 "${meBanner.info?.text}"` : '배너 없음',
@@ -239,16 +239,20 @@ try {
       scrollW: document.documentElement.scrollWidth,
     };
   });
+  /* v23.98 ④ — 토스트 동안은 후속 배너를 미룬다. ②-1 은 토스트가 떠 있는 순간(followToast), ②-2 는 토스트가 사라진 뒤(follow)를 읽는다. */
+  const followToast = await readFollow();
+  for (let i = 0; i < 30; i += 1) { if (await p.getByTestId('landmark-next-action').count()) break; await p.waitForTimeout(200); }
+  await p.waitForTimeout(350);
   const follow = await readFollow();
   const chipName = (beforeFollow.chips[0] ?? '').replace(/^\+?\s*/, '').trim();
   record(
     "②-1 390px — 랜드마크 1탭 직후 상단 완료 토스트 — 헤더 안 자리 확보(40px) 13px 알약(h ≤ 40) · 여행 정보 카드·후속 안내·지도 겹침 0 · 'Day 1에 추가했어요 · 장소'",
-    Boolean(follow.toastRect) && follow.toast === `Day 1에 추가했어요 · ${chipName}` && follow.toastPlacement === 'top' &&
-      (follow.toastRect?.top ?? 0) >= 104 && (follow.toastRect?.top ?? 99) <= 112 &&
-      (follow.toastRect?.bottom ?? 999) <= (follow.headerRect?.bottom ?? 0) &&
-      (follow.toastRect?.h ?? 99) <= 40 && follow.toastFs === 13 && (follow.toastRadius ?? 0) >= 16 &&
-      follow.overlapTravel === false && follow.overlapFollow === false && follow.overlapMap === false && follow.scrollW <= 390,
-    follow.toastRect ? `toast ${follow.toastRect.left}~${follow.toastRect.right} × ${follow.toastRect.top}~${follow.toastRect.bottom}(h=${follow.toastRect.h}) r=${follow.toastRadius} fs=${follow.toastFs} · headerBottom=${follow.headerRect?.bottom} · mapTop=${follow.mapRect?.top} · overlaps ${follow.overlapHeader}/${follow.overlapFollow}/${follow.overlapMap}` : '토스트 없음',
+    Boolean(followToast.toastRect) && followToast.toast === `Day 1에 추가했어요 · ${chipName}` && followToast.toastPlacement === 'top' &&
+      (followToast.toastRect?.top ?? 0) >= 104 && (followToast.toastRect?.top ?? 99) <= 112 &&
+      (followToast.toastRect?.bottom ?? 999) <= (followToast.headerRect?.bottom ?? 0) &&
+      (followToast.toastRect?.h ?? 99) <= 40 && followToast.toastFs === 13 && (followToast.toastRadius ?? 0) >= 16 &&
+      followToast.overlapTravel === false && followToast.overlapMap === false && followToast.scrollW <= 390,
+    followToast.toastRect ? `toast ${followToast.toastRect.left}~${followToast.toastRect.right} × ${followToast.toastRect.top}~${followToast.toastRect.bottom}(h=${followToast.toastRect.h}) r=${followToast.toastRadius} fs=${followToast.toastFs} · headerBottom=${followToast.headerRect?.bottom} · mapTop=${followToast.mapRect?.top} · overlaps travel/map ${followToast.overlapTravel}/${followToast.overlapMap}` : '토스트 없음',
   );
   record(
     "②-2 390px — 랜드마크 후속 안내 중 '이 기기에만 저장' 미니 칩 유지 — 20px 이하 알약 · 후속 안내·지도 겹침 0 · 위치 공유 말풍선은 비켜남 · 전체 띠는 숨김",

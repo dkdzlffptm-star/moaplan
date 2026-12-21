@@ -141,7 +141,7 @@ try {
   const toast1 = await readToastState();
   record(
     "⑤-1 390px — 상단 토스트 첫 조작 안내 — 1회째 알약 아래 '누르면 닫기 · 길게 누르면 유지'(aria-hidden · 알약 밖 형제 · 12px ink-soft 캡션) · 토스트 innerText 는 메시지 그대로 · 자리 확보 56px",
-    Boolean(toast1?.hint) && toast1?.hint?.text === '누르면 닫기 · 길게 누르면 유지' && toast1?.hint?.hidden === 'true' && toast1?.hint?.insideToast === false && toast1?.hint?.fs === 12 /* v23.97 ② 12px ink-soft 캡션 */ && toast1?.text === 'Day 1에 추가했어요 · 도톤보리' && (toast1?.hint?.rect?.top ?? 0) >= (toast1?.rect?.bottom ?? 0) + 2 && toast1?.spacerH === 56 && toast1?.topAttr === 'hint' && toast1?.stored === '1' && toast1?.overlapHintBar === false && (toast1?.scrollW ?? 999) <= 390,
+    Boolean(toast1?.hint) && toast1?.hint?.text === '누르면 닫기 · 길게 누르면 유지' && toast1?.hint?.hidden === 'true' && toast1?.hint?.insideToast === false && toast1?.hint?.fs === 12 /* v23.98 ② 12px ink-soft 캡션 */ && toast1?.text === 'Day 1에 추가했어요 · 도톤보리' && (toast1?.hint?.rect?.top ?? 0) >= (toast1?.rect?.bottom ?? 0) + 2 && toast1?.spacerH === 56 && toast1?.topAttr === 'hint' && toast1?.stored === '1' && toast1?.overlapHintBar === false && (toast1?.scrollW ?? 999) <= 390,
     toast1 ? `"${toast1.text}" · hint "${toast1.hint?.text}" ${toast1.hint?.rect?.top}~${toast1.hint?.rect?.bottom} inside=${toast1.hint?.insideToast} · toast ${toast1.rect?.top}~${toast1.rect?.bottom} · spacer=${toast1.spacerH} attr=${toast1.topAttr} stored=${toast1.stored} · scrollW=${toast1.scrollW}` : '토스트 없음',
   );
   await shot(p, '01-toast-first-hint-390');
@@ -434,7 +434,7 @@ try {
   const pay = await readPay();
   record(
     "②-1 390px — 페이월 옵션 카드 '팀 패스 / 베타 무료' + 바로 아래 '출시 후 3,900원'(12px · ink-mute) · 기간·힌트 두 줄 유지 · 기준 줄 '지금은 베타 기간 · 이 기기 1대에서 무료' / '출시 후 1명 결제로 최대 10명 · 유료 전환 예정' · 3,900원 화면 1곳 · 경계 카드 아래 ≤ CTA 위 · 넘침 0",
-    Boolean(pay.priceSub && pay.launch && pay.now) && /^팀 패스 지금 무료 출시 후 3,900원 일정 1건 · 30일$/.test(pay.optionText) && pay.priceSub?.text === '출시 후 3,900원' && pay.priceSub?.fs === 12 && /rgb\(139, 149, 161\)/.test(pay.priceSub?.color ?? '') && (pay.priceSub?.top ?? 0) > (pay.optionText ? 0 : 1) && pay.hint === null && pay.hintSub === null && pay.now?.text === '지금은 베타 기간 · 이 기기 1대에서 무료' && pay.launch?.text === '출시 후 1명 결제로 최대 10명 · 유료 전환 예정' && pay.money === 1 && (pay.glanceBottom ?? 9999) <= (pay.ctaTop ?? 0) && pay.ctaText === '베타 30일 무료 체험' && pay.scrollW <= 390,
+    Boolean(pay.priceSub && pay.launch && pay.now) && /^팀 패스 지금 무료 출시 후 3,900원 일정 1건 · 30일$/.test(pay.optionText) && pay.priceSub?.text === '출시 후 3,900원' && pay.priceSub?.fs === 12 && /rgb\(139, 149, 161\)/.test(pay.priceSub?.color ?? '') && (pay.priceSub?.top ?? 0) > (pay.optionText ? 0 : 1) && pay.hint === null && pay.hintSub === null && pay.now?.text === '지금은 베타 기간 · 이 기기 1대에서 무료' && pay.launch?.text === '출시 후 1명 결제로 최대 10명 · 유료 전환 예정' && pay.money === 1 && (pay.glanceBottom ?? 9999) <= (pay.ctaTop ?? 0) && pay.ctaText === '30일 무료 체험 켜기' && pay.scrollW <= 390,
     pay.priceSub ? `option "${pay.optionText}" · sub "${pay.priceSub.text}" fs=${pay.priceSub.fs} ${pay.priceSub.color} · now "${pay.now?.text}" launch "${pay.launch?.text}" money=${pay.money} · glanceBottom ${pay.glanceBottom} ≤ CTA ${pay.ctaTop} · scrollW=${pay.scrollW}` : '페이월 없음',
   );
   await shot(p, '07-paywall-390');

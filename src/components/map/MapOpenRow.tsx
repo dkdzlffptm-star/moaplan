@@ -42,7 +42,7 @@ export function MapOpenRow({
     <div className={className} data-testid={`${testIdPrefix}-row`}>
       {showLabel && (
         <p className="mb-1.5 flex items-center gap-1 text-[12px] font-bold text-ink-soft">
-          <Navigation size={11} className="text-brand" />
+          <Navigation size={12} className="shrink-0 text-brand" aria-hidden="true" />
           {tr('지도 앱에서 찾기', 'Find in a map app')}
         </p>
       )}
@@ -70,7 +70,7 @@ export function MapOpenRow({
               {MAP_APP_META[app].icon}
             </span>
             {mapAppText(app).short}
-            <ExternalLink size={9} className="opacity-60" />
+            <ExternalLink size={9} className="opacity-60" aria-hidden="true" />
           </a>
         ))}
       </div>

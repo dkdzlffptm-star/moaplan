@@ -90,7 +90,7 @@ writeFileSync(
   JSON.stringify(
     {
       size: ids.length,
-      batch: 'v23.97-r10b3',
+      batch: 'v23.98-r10b3',
       at: new Date().toISOString(),
       pool_total: total,
       excluded: 'round10b1 + round10b2 제외(3,800) — 잔여 15,268에서 재층화',

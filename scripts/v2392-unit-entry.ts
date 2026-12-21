@@ -42,8 +42,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.97', BUILD_TAG);
-  ok(pkg.version === '0.8.97', pkg.version);
+  ok(BUILD_TAG === 'v23.98', BUILD_TAG);
+  ok(pkg.version === '0.8.98', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -65,7 +65,7 @@ check("② 게스트 시트 녹색 박스 축약 — '1/2 백업 저장'(전 없
 /* ③ */
 check("③ 페이월 옵션 카드 두 줄 명료화 — '베타 기간: 이 기기 1대 무료 체험' / '출시 후: 1명 결제·최대 10명'", () => {
   const pro = code('src/components/ProModal.tsx');
-  ok(!/ko: '베타 기간: 이 기기 1대 무료 체험'/.test(pro), '옵션 카드 힌트 두 줄이 남았다(v23.97 제거)');
+  ok(!/ko: '베타 기간: 이 기기 1대 무료 체험'/.test(pro), '옵션 카드 힌트 두 줄이 남았다(v23.98 제거)');
   ok(/tr\('지금은 베타 기간 · 이 기기 1대에서 무료', 'Beta period now · free on this device'\)/.test(pro) && /tr\('출시 후 1명 결제로 최대 10명 · 유료 전환 예정', 'After launch: one payer, up to 10 people · paid plan'\)/.test(pro), '기준 줄에 기기·인원 기준이 없다');
   ok(/'Beta period now · free on this device'/.test(pro) && /'After launch: one payer, up to 10 people · paid plan'/.test(pro), '영문 기준 줄이 없다');
   ok(!/지금은 이 기기 1대 · 출시 후 일행 10명까지/.test(pro), '옛 한 줄 힌트가 남았다');

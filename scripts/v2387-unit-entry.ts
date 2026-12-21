@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.97', BUILD_TAG);
-  ok(pkg.version === '0.8.97', pkg.version);
+  ok(BUILD_TAG === 'v23.98', BUILD_TAG);
+  ok(pkg.version === '0.8.98', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -111,9 +111,9 @@ check("④ 빈 일정 추천 랜드마크 1탭 뒤 다음 행동 — '지도에 
   ok(/const \[landmarkFollowUp, setLandmarkFollowUp\] = useState<\{ title: string; planId: string; day: number \} \| null>\(null\)/.test(ps), '랜드마크 다음 행동 상태가 없다');
   ok(/setLandmarkFollowUp\(\{ title, planId: plan\.id, day \}\)/.test(ps), '랜드마크 추가 뒤 다음 행동을 켜지 않는다');
   ok(/onShowRouteMap: \(\) => \{/.test(ps) && /scrollIntoView\(\{ behavior: 'smooth', block: 'start' \}\)/.test(ps) && /requestAnimationFrame/.test(ps), '지도 보기(지도로 스크롤)가 없다');
-  ok(/useEffect\(\(\) => \{\s*setLandmarkFollowUp\(null\);\s*\}, \[day, plan\?\.id\]\);/.test(ps), 'Day 변경·다른 일정 이동 시 다음 행동 안내를 지우지 않는다(교차검증 [중])');
-  ok(/onDismissLandmarkFollowUp: \(\) => setLandmarkFollowUp\(null\)/.test(ps), '안내 닫기 액션이 없다');
-  ok(/landmarkFollowUp=\{landmarkFollowUp\}/.test(ps), 'TimelineTab 에 다음 행동 상태를 넘기지 않는다');
+  ok(/useEffect\(\(\) => \{[\s\S]{0,120}setLandmarkFollowUp\(null\);[\s\S]{0,80}\}, \[day, plan\?\.id, clearLandmarkFollowTimer\]\);/.test(ps), 'Day 변경·다른 일정 이동 시 다음 행동 안내를 지우지 않는다(교차검증 [중])');
+  ok(/onDismissLandmarkFollowUp: \(\) => \{[\s\S]{0,160}setLandmarkFollowUp\(null\);[\s\S]{0,80}\}/.test(ps), '안내 닫기 액션이 없다');
+  ok(/landmarkFollowUp=\{landmarkFollowUp && landmarkFollowUpReady \? landmarkFollowUp : null\}/.test(ps), 'TimelineTab 에 다음 행동 상태를 넘기지 않는다');
   ok(/data-testid="landmark-next-action"/.test(tl) && /data-testid="landmark-next-text"/.test(tl), '다음 행동 안내 줄이 없다');
   ok(/지도에 \$\{firstPlaceNo\}번 핀이 찍혔어요/.test(tl), '핀 안내 문구가 없다');
   ok(/data-testid="landmark-next-map"/.test(tl) && /actions\.onShowRouteMap\?\.\(\)/.test(tl), '[지도 보기] 버튼이 없다');

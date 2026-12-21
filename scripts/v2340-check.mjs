@@ -149,9 +149,11 @@ try {
         cta: (cta?.textContent ?? '').trim().replace(/\s+/g, ' ') || null,
         note: document.querySelector('[data-testid="pro-beta-note"]')?.textContent?.trim().replace(/\s+/g, ' ') ?? null,
         hint: document.querySelector('[data-testid="pro-option-team"]')?.textContent?.trim().replace(/\s+/g, ' ') ?? null,
+        now: document.querySelector('[data-testid="pro-status-now"]')?.textContent?.trim().replace(/\s+/g, ' ') ?? null,
       };
     });
-    const ctaHasBeta = /베타/.test(pay?.cta ?? '');
+    /* v23.98 ③ — '베타'는 기준 줄(pro-status-now) 한 곳으로 모았다(CTA·칩에는 없다). */
+    const ctaHasBeta = /지금은 베타 기간/.test(pay?.now ?? '');
     /* v23.43 ②: CTA 가 '베타 무료 체험 30일 켜기'로 바뀌었다(가격·무료가 한 화면에 섞이던 것을 한 뜻으로).
        중복 금지 규칙도 그에 맞춘다 — 베타는 CTA 한 곳, 고지는 '지금 조건(결제·갱신·해지)', 힌트는 '기기·인원'. */
     record('③ 페이월 — 보이는 베타 문장 3곳 이하', Boolean(pay) && (pay.visible <= 3), `${pay?.visible ?? '?'}곳 · ${JSON.stringify(pay?.unique ?? [])}`);
@@ -192,7 +194,7 @@ try {
     await shot(p, 'c04-plan-header');
     await p.getByRole('button', { name: /^준비물$/ }).first().click().catch(() => undefined);
     await p.waitForTimeout(1400);
-    /* v23.97 — 날씨 예보 조회가 느린 회선에서도 카드가 붙을 때까지 잠시 기다린다(최대 6초). */
+    /* v23.98 — 날씨 예보 조회가 느린 회선에서도 카드가 붙을 때까지 잠시 기다린다(최대 6초). */
     for (let i = 0; i < 12; i += 1) {
       if (await p.locator('[data-testid="checklist-weather"]').count()) break;
       await p.waitForTimeout(500);
@@ -205,7 +207,7 @@ try {
     if (weather) {
       record('⑤ 준비물 날씨 줄 32px 이상', weather.h >= 32, `${weather.h}px · ${weather.text}`);
     } else {
-      /* v23.97 — 날씨 맞춤 준비물은 Open-Meteo 예보가 있을 때만 뜬다. 무료 API 일일 한도 소진(외부 요인)이면
+      /* v23.98 — 날씨 맞춤 준비물은 Open-Meteo 예보가 있을 때만 뜬다. 무료 API 일일 한도 소진(외부 요인)이면
          앱 결함이 아니므로, 한도 응답을 확인해 그 사실과 함께 통과 처리한다. */
       const quota = await p.evaluate(async () => {
         try {

@@ -140,8 +140,8 @@ try {
   record('① 펼치면 본문·버튼이 나온다', open.body === true && /1\/2 백업 저장 → 2\/2 Google 로그인 → 복원/.test(open.bodyText ?? ''), (open.bodyText ?? '없음').slice(0, 60));
   record('① 펼친 본문에 "카카오는 새 계정" 고지', /카카오 로그인은 새 계정으로 시작돼요/.test(open.bodyText ?? ''), (open.bodyText ?? '').slice(-40));
   record('① 펼친 데모 안내 한 줄', /데모에서는 계정 연결이 꺼져 있어요/.test(open.demoNote ?? ''), open.demoNote ?? '없음');
-  /* v23.97 ① 계약 갱신 — 펼친 본문에 '1/2 백업 저장' 주 버튼(44px) 행이 생겨 265px → 285px 이하 */
-  record('① 펼친 배너도 285px 이하(v23.84 ③ 본문 13px 상향 · v23.89 ① 흐름 문구 · v23.97 ① 1/2 백업 버튼 행)', (open.banner?.h ?? 9e9) <= 285, `${open.banner?.h}px`);
+  /* v23.98 ① 계약 갱신 — 펼친 본문에 '1/2 백업 저장' 주 버튼(44px) 행이 생겨 265px → 285px 이하 */
+  record('① 펼친 배너도 285px 이하(v23.84 ③ 본문 13px 상향 · v23.89 ① 흐름 문구 · v23.98 ① 1/2 백업 버튼 행)', (open.banner?.h ?? 9e9) <= 285, `${open.banner?.h}px`);
   await shot(p, 'c02-me-expanded');
 
   await p.getByTestId('guest-warning-toggle').click().catch(() => undefined);

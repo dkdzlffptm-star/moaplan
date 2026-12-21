@@ -7,7 +7,7 @@
  *   ③ HomeScreen — 게스트 저장 칩은 **일정이 없을 때만**(백업 한 줄과 겹치지 않게) ·
  *      백업 둘째 줄은 truncate 없이 두 줄 허용 + 문장 축약(끝이 '…이어갈'에서 잘리지 않는다)
  *   ④ RouteMap — 지도 하단 안내 간격(py-2 · 줄 사이 6px) · 기존 계약(배지 근거·한 줄+자세히) 불변
- *   ⑤ ProModal — CTA 옆 `베타 · 실결제 없음` 칩(별도 요소) · 고지 문장은 베타라는 낱말 없이 유지 · 3,900원 1회
+ *   ⑤ ProModal — CTA 옆 `지금 무료 · 실결제 없음` 칩(별도 요소) · 고지 문장은 베타라는 낱말 없이 유지 · 3,900원 1회
  *   ⑥ 무료 원칙·보류 항목 불변 · 신설 스크립트 3종 등록
  *
  *   npm run verify:v2360:unit
@@ -42,8 +42,8 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.97', BUILD_TAG);
-  ok(pkg.version === '0.8.97', pkg.version);
+  ok(BUILD_TAG === 'v23.98', BUILD_TAG);
+  ok(pkg.version === '0.8.98', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -100,17 +100,17 @@ check('④ RouteMap — 하단 안내가 8px 여백·줄 사이 6px 로 벌어�
 });
 
 /* ⑤ */
-check('⑤ ProModal — CTA 옆 `베타 · 실결제 없음` 칩 · 고지 문장은 베타 없이 · 3,900원 1회', () => {
+check('⑤ ProModal — CTA 옆 `지금 무료 · 실결제 없음` 칩 · 고지 문장은 베타 없이 · 3,900원 1회', () => {
   const pro = code('src/components/ProModal.tsx');
   ok(/data-testid="pro-cta-beta-chip"/.test(pro), 'CTA 베타 칩이 없다');
-  ok(/베타 · 실결제 없음/.test(pro), '칩 문구가 계약과 다르다');
+  ok(/지금 무료 · 실결제 없음/.test(pro), '칩 문구가 계약과 다르다');
   const noteAt = pro.indexOf('data-testid="pro-beta-note"');
   ok(noteAt > 0, 'CTA 위 고지(pro-beta-note)가 사라졌다');
   const noteBlock = pro.slice(noteAt, noteAt + 400);
   ok(!/베타/.test(noteBlock.split('</p>')[0]), '고지 문장 안에 베타가 들어갔다(v2340 계약 위반)');
   /* v23.67 ④ 계약 갱신 — 현재 상태(베타·실결제 없이 30일)는 칩 한 곳, 고지는 금액 안내만
      ('지금 결제 없음 · 정식 요금은 출시 때 따로 안내' → '정식 요금은 출시 때 따로 안내'). */
-  ok(/누르면 30일 기능이 바로 켜져요/.test(noteBlock), '고지가 누른 뒤 동작(30일 기능)을 말하지 않는다(v23.97)');
+  ok(/누르면 30일 기능이 바로 켜져요/.test(noteBlock), '고지가 누른 뒤 동작(30일 기능)을 말하지 않는다(v23.98)');
   ok(!/결제 없/.test(noteBlock.split('</p>')[0]), '고지가 칩의 결제 없음 문구를 되풀이한다(v23.67 ④)');
   /* 화면에 보이는 금액은 기준 줄 1곳 — 두 번째는 접힌 '자세한 이용 안내' 안이다(v23.43 ④ 계약). */
   const money = (pro.match(/3,900원/g) ?? []).length;

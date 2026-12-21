@@ -420,7 +420,7 @@ try {
         dlgText: (document.querySelector('[role="dialog"]')?.innerText ?? '').replace(/\s+/g, ' ').trim(),
       };
     });
-    /* v23.97 ⑥ 계약 갱신 — 옵션 카드 힌트 두 줄을 걷고 가격은 '지금 무료 / 출시 후 3,900원', 기기·인원 기준은 기준 줄 한 곳으로 모은다. */
+    /* v23.98 ⑥ 계약 갱신 — 옵션 카드 힌트 두 줄을 걷고 가격은 '지금 무료 / 출시 후 3,900원', 기기·인원 기준은 기준 줄 한 곳으로 모은다. */
     const okHint =
       payView.hint === null && payView.hintSub === null &&
       /팀 패스\s*지금 무료\s*출시 후 3,900원/.test((payView.dlgText ?? '').replace(/\s+/g, ' ')) &&

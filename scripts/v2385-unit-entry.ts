@@ -42,8 +42,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.97', BUILD_TAG);
-  ok(pkg.version === '0.8.97', pkg.version);
+  ok(BUILD_TAG === 'v23.98', BUILD_TAG);
+  ok(pkg.version === '0.8.98', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -106,7 +106,7 @@ check("④ 페이월 베타 상태 분리 — '지금은 베타 기간 · 이 �
   ok(!/지금은 전부 무료/.test(pro), "옛 한 줄 문구('지금은 전부 무료')가 남았다");
   const outsideTerms = pro.replace(/<details[\s\S]*?<\/details>/g, '');
   ok((outsideTerms.match(/3,900원/g) ?? []).length === 1, '3,900원 표기가 한 곳(기준 줄)이 아니다');
-  ok(/data-testid="pro-cta-beta-chip"[^>]*>\s*\{tr\('베타 · 실결제 없음'/.test(pro) || /베타 · 실결제 없음/.test(pro), 'CTA 베타 칩이 사라졌다');
+  ok(/data-testid="pro-cta-beta-chip"[^>]*>\s*\{tr\('지금 무료 · 실결제 없음'/.test(pro) || /지금 무료 · 실결제 없음/.test(pro), 'CTA 지금 무료 칩이 사라졌다');
   ok(/data-testid="pro-beta-note"/.test(pro) && /누르면 30일 기능이 바로 켜져요/.test(pro), 'CTA 아래 한 줄이 누른 뒤 동작을 말하지 않는다');
   ok(!/정식 요금은 출시 때 따로 안내/.test(outsideTerms), "옛 고지('정식 요금은 출시 때 따로 안내')가 남아 출시 후 상태와 중복된다");
   ok(/pro-pass-unlocks/.test(pro) && /pro-sample-previews/.test(pro) && /pro-terms-accordion/.test(pro), '경계 격자·견본 줄·이용 안내 구조가 사라졌다');

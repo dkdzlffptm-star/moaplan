@@ -1,5 +1,5 @@
 /**
- * v23.97 화면 검증 (데모, 390×844 · 360×800)
+ * v23.98 화면 검증 (데모, 390×844 · 360×800)
  *   ① 지도 하단 각주 대비 — '도보 4km/h 추정 · 구간 탭 시 길찾기' 12px ink-soft(rgb(78,89,104)) · h≤20 ·
  *      구간 조각이 그 줄 안 · 외부 지도 길찾기 36px 같은 줄 · 390/360 한 줄 · 넘침 0
  *   ② 페이월 — 상단 요약 압축(옵션 카드 h≤100 · 경계 카드 아래 ≤ CTA 위) · 기준 줄
@@ -11,7 +11,7 @@
  *   ⑥ 게스트 띠 — '이 기기에만 있어요 · 로그인 전 백업 파일을 받아 두세요' 11px · 잘림 0 · 390/360 ·
  *      탭하면 바로 저장·백업 시트(data-nudge=strip · 첫 문장 '로그인 전, 백업 파일을 먼저 받아 두세요') · 닫기
  *   ⑦ FAQ 토스트 재확인 — 마이 › 자주 묻는 질문에 '알림(토스트)이 금방 사라져요' 문답 · 답변 12px ink-soft · 열림/닫힘
- *   ⑧ 버전 0.8.97 (v23.97) · ⑨ pageerror 0 · 360px 가로 넘침 0
+ *   ⑧ 버전 0.8.98 (v23.98) · ⑨ pageerror 0 · 360px 가로 넘침 0
  *
  *   npm run build:demo && npm run verify:v2397
  */
@@ -393,7 +393,7 @@ try {
   const afterCancel = await p.evaluate(() => ({ preview: Boolean(document.querySelector('[data-testid="restore-preview"]')), notice: Boolean(document.querySelector('[data-testid="restore-complete-notice"]')) }));
   record('④-c 미리보기 취소 → 모달 닫힘 · 복원 0', afterCancel.preview === false && afterCancel.notice === false, `preview=${afterCancel.preview} notice=${afterCancel.notice}`);
 
-  /* v23.97 ① — 마이 경고 카드(펼침) 버튼 우선순위: 1/2 백업 저장(주 강조) → 데모 고지 → 나중에(390/360) */
+  /* v23.98 ① — 마이 경고 카드(펼침) 버튼 우선순위: 1/2 백업 저장(주 강조) → 데모 고지 → 나중에(390/360) */
   const warnToggle = p.getByTestId('guest-warning-toggle');
   if (await warnToggle.count()) {
     const expandedNow = await p.evaluate(() => document.querySelector('[data-testid="guest-warning-toggle"]')?.getAttribute('aria-expanded'));
@@ -467,7 +467,7 @@ try {
   const pay = await readPay();
   record(
     "②-1 390px — 페이월 문구 명료화: 옵션 카드 '팀 패스 / 지금 무료 / 출시 후 3,900원' h≤104 · 힌트 두 줄 0 · 기준 줄 '지금은 베타 기간 · 이 기기 1대에서 무료' / '출시 후 1명 결제로 최대 10명 · 유료 전환 예정' · 무료 한도 한 문단에 포토북 일정당 30장 · 약관 '지금 (베타)' 에 베타 기간 문장 · 3,900원 1곳 · 경계 카드 아래 ≤ CTA 위 · 넘침 0",
-    Boolean(pay.priceSub && pay.launch && pay.now && pay.basis) && /^팀 패스 지금 무료 출시 후 3,900원 일정 1건 · 30일$/.test(pay.optionText) && (pay.optionH ?? 999) <= 104 && pay.hint === null && pay.hintSub === null && pay.priceSub?.text === '출시 후 3,900원' && pay.now?.text === '지금은 베타 기간 · 이 기기 1대에서 무료' && pay.launch?.text === '출시 후 1명 결제로 최대 10명 · 유료 전환 예정' && pay.basisParas === 1 && /포토북은 일정당 30장까지 무료예요/.test(pay.basis?.text ?? '') && /무료 한도는 AI 계정당 2회 · 영수증 일정당 3장, 지금 쓰는 기기에서 세요/.test(pay.basis?.text ?? '') && /베타 기간은 정식 출시 전까지이고, 출시 일정은 아직 정해지지 않았어요/.test(pay.termsNow ?? '') && pay.money === 1 && (pay.glanceBottom ?? 9999) <= (pay.ctaTop ?? 0) - 20 && pay.ctaText === '베타 30일 무료 체험' && pay.scrollW <= 390,
+    Boolean(pay.priceSub && pay.launch && pay.now && pay.basis) && /^팀 패스 지금 무료 출시 후 3,900원 일정 1건 · 30일$/.test(pay.optionText) && (pay.optionH ?? 999) <= 104 && pay.hint === null && pay.hintSub === null && pay.priceSub?.text === '출시 후 3,900원' && pay.now?.text === '지금은 베타 기간 · 이 기기 1대에서 무료' && pay.launch?.text === '출시 후 1명 결제로 최대 10명 · 유료 전환 예정' && pay.basisParas === 1 && /포토북은 일정당 30장까지 무료예요/.test(pay.basis?.text ?? '') && /무료 한도는 AI 계정당 2회 · 영수증 일정당 3장, 지금 쓰는 기기에서 세요/.test(pay.basis?.text ?? '') && /베타 기간은 정식 출시 전까지이고, 출시 일정은 아직 정해지지 않았어요/.test(pay.termsNow ?? '') && pay.money === 1 && (pay.glanceBottom ?? 9999) <= (pay.ctaTop ?? 0) - 20 && pay.ctaText === '30일 무료 체험 켜기' && pay.scrollW <= 390,
     pay.priceSub ? `option "${pay.optionText}" h=${pay.optionH} · now "${pay.now?.text}" · launch "${pay.launch?.text}" · basis lines=${pay.basis?.lines} "${(pay.basis?.text ?? '').slice(0, 70)}" · money=${pay.money} · glanceBottom ${pay.glanceBottom} ≤ CTA ${pay.ctaTop} · scrollW=${pay.scrollW}` : '페이월 없음',
   );
   await shot(p, '07-paywall-390');
@@ -479,7 +479,7 @@ try {
     Boolean(pay360.priceSub) && pay360.priceSub?.text === '출시 후 3,900원' && pay360.now?.text === '지금은 베타 기간 · 이 기기 1대에서 무료' && pay360.launch?.text === '출시 후 1명 결제로 최대 10명 · 유료 전환 예정' && pay360.money === 1 && pay360.scrollW <= 360,
     pay360.priceSub ? `now "${pay360.now?.text}" · launch "${pay360.launch?.text}" · money=${pay360.money} · scrollW=${pay360.scrollW}` : '페이월 없음',
   );
-  /* v23.97 ④ — '패스에서 열려요' 마지막 포토북 행이 2열 규격(같은 높이 두 칸)으로 앉았는지 390/360 실측 */
+  /* v23.98 ④ — '패스에서 열려요' 마지막 포토북 행이 2열 규격(같은 높이 두 칸)으로 앉았는지 390/360 실측 */
   for (const [w, h] of [[390, 844], [360, 800]]) {
     await p.setViewportSize({ width: w, height: h });
     await p.waitForTimeout(350);
@@ -556,5 +556,5 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.97 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.98 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

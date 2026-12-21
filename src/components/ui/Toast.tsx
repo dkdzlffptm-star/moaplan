@@ -35,9 +35,11 @@ interface ToastItem {
 
 interface ToastContextValue {
   show: (message: string, tone?: ToastTone, options?: ToastOptions) => void;
+  /** v23.98 ④ — 상단 알약(placement='top')이 지금 떠 있는지. 일정 화면이 랜드마크 후속 안내 배너를 잠시 미루는 데 쓴다. */
+  topActive: boolean;
 }
 
-const ToastContext = createContext<ToastContextValue>({ show: () => undefined });
+const ToastContext = createContext<ToastContextValue>({ show: () => undefined, topActive: false });
 
 /**
  * v23.94 ④ — 상단 알약의 조작법(누르면 닫기 · 길게 누르면 유지)을 **처음 1~2회**만 알약 아래
@@ -176,7 +178,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   /** 상단 컴팩트 알약(되돌림 버튼 없음)만 눌러서/키보드로 닫힌다. */
   const toastDismissible = Boolean(toast && toast.placement === 'top' && !toast.action);
 
-  const value = useMemo(() => ({ show }), [show]);
+  /* v23.98 교차검증 [하] — boolean 을 먼저 계산해 의존성에 넣는다(하단 토스트·연속 상단 토스트 때 불필요한 하위 리렌더 방지). */
+  const topActive = Boolean(toast && toast.placement === 'top');
+  const value = useMemo(() => ({ show, topActive }), [show, topActive]);
 
   return (
     <ToastContext.Provider value={value}>

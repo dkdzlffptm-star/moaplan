@@ -226,8 +226,8 @@ export function SamplePreviewSheet({
 
         <p className="mt-2.5 text-center text-[10px] leading-relaxed text-ink-faint">
           {tr(
-            '지금은 전부 무료예요 · 팀 패스(베타 무료)에서 내 일정으로 이 모양을 만들 수 있어요.',
-            'Everything is free now · Team Pass (free in beta) makes this from your own plan.',
+            '지금은 전부 무료예요 · 팀 패스(지금 무료 · 베타)에서 내 일정으로 이 모양을 만들 수 있어요.',
+            'Everything is free now · Team Pass (free now · beta) makes this from your own plan.',
           )}
         </p>
         {/*

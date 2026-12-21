@@ -15,9 +15,8 @@ interface PlanOption {
   /** v23.94 ② — 지금 값 옆에 정식 출시 가격을 작은 보조 줄로 붙인다(금액은 화면 1곳 계약 유지). */
   priceSub?: { ko: string; en: string };
   period: { ko: string; en: string };
-  hint?: { ko: string; en: string };
-  /** v23.92 ② — 힌트 둘째 줄: 출시 후 조건을 한 줄 더 또렷하게(한눈에 지금/출시 후 구분). */
-  hintSub?: { ko: string; en: string };
+  /* v23.98 ⑤ — v23.97 에서 화면에서 걷어낸 옵션 카드 힌트 두 줄(hint·hintSub)의 미사용 필드를 지운다
+     (Gemini Pro 교차검증 [하]·[제안]: 데드 코드). 기준 줄(pro-free-baseline)이 그 내용을 맡는다. */
   features: { ko: string; en: string }[];
   highlight?: boolean;
 }
@@ -440,8 +439,10 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
             <Sparkles size={17} />{' '}
             {/* v23.61 ② — '체험 30일 켜기' 라는 라벨과 바로 아래 '출시 후 3,900원' 이 한 화면에 있어
                 "체험 뒤 자동 결제되나"로 읽혔다(Claude 2순위). 라벨을 '베타 기간 무료로 써 보기'로 바꿔
-                지금 하는 일(무료로 켜기)만 말하고, 결제 여부는 버튼 아래 한 줄이 맡는다. */}
-            {tr('베타 30일 무료 체험', 'Free 30-day beta trial')}
+                지금 하는 일(무료로 켜기)만 말하고, 결제 여부는 버튼 아래 한 줄이 맡는다.
+                v23.98 ③ — '베타'가 기준 줄·칩·CTA 세 곳에 겹쳐 보이던 것을 기준 줄(pro-status-now) 한 곳으로 모은다
+                (Claude Haiku 5.5: 세 번 반복). CTA 는 하는 일만 '30일 무료 체험 켜기'로 짧게 말한다. */}
+            {tr('30일 무료 체험 켜기', 'Start 30-day free trial')}
           </button>
         )}
         {!pro && (
@@ -457,7 +458,8 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
               className="shrink-0 rounded-full bg-[#FBE7B5] px-1.5 py-[1px] text-[12px] font-extrabold tracking-wide text-[#7A5A12]"
               data-testid="pro-cta-beta-chip"
             >
-              {tr('베타 · 실결제 없음', 'Beta · no real payment')}
+              {/* v23.98 ③ — '베타'는 위 기준 줄 한 곳에만. 칩은 지금 조건(무료·실결제 없음)만 짧게 말한다. */}
+              {tr('지금 무료 · 실결제 없음', 'Free now · no real payment')}
             </span>
             <p className="text-center text-[12px] font-semibold leading-relaxed text-[#7A5A12]" data-testid="pro-beta-note">
               {tr('누르면 30일 기능이 바로 켜져요', 'Turns on 30-day features right away')}

@@ -1,0 +1,324 @@
+diff --git a/package.json b/package.json
+index d2be7e3..b8f6c95 100644
+--- a/package.json
++++ b/package.json
+@@ -1,7 +1,7 @@
+ {
+   "name": "moaplan",
+   "private": true,
+-  "version": "0.8.97",
++  "version": "0.8.98",
+   "type": "module",
+   "description": "모아플랜 - 일상과 여행 일정을 한곳에 모아 관리하는 모바일 퍼스트 플래너",
+   "scripts": {
+@@ -270,8 +270,11 @@
+     "v2396-live-shots": "node scripts/v2396-live-shots.mjs",
+     "verify:v2396:unit": "node_modules/.bin/esbuild scripts/v2396-unit-entry.ts --bundle --format=esm --platform=node --outfile=qa-results/v2396-unit.mjs --define:import.meta.env='{\"BASE_URL\": \"/\", \"PROD\": false, \"VITE_SUPABASE_URL\": \"\", \"VITE_SUPABASE_ANON_KEY\": \"\", \"VITE_GOOGLE_MAPS_API_KEY\": \"\", \"VITE_KAKAO_MAPS_API_KEY\": \"\", \"VITE_SOCIAL_LOGIN_ENABLED\": \"\"}' && node qa-results/v2396-unit.mjs",
+     "verify:v2397": "node scripts/v2397-check.mjs",
++    "verify:v2398": "node scripts/v2398-check.mjs",
+     "v2397-live-shots": "node scripts/v2397-live-shots.mjs",
+-    "verify:v2397:unit": "node_modules/.bin/esbuild scripts/v2397-unit-entry.ts --bundle --format=esm --platform=node --outfile=qa-results/v2397-unit.mjs --define:import.meta.env='{\"BASE_URL\": \"/\", \"PROD\": false, \"VITE_SUPABASE_URL\": \"\", \"VITE_SUPABASE_ANON_KEY\": \"\", \"VITE_GOOGLE_MAPS_API_KEY\": \"\", \"VITE_KAKAO_MAPS_API_KEY\": \"\", \"VITE_SOCIAL_LOGIN_ENABLED\": \"\"}' && node qa-results/v2397-unit.mjs"
++    "v2398-live-shots": "node scripts/v2398-live-shots.mjs",
++    "verify:v2397:unit": "node_modules/.bin/esbuild scripts/v2397-unit-entry.ts --bundle --format=esm --platform=node --outfile=qa-results/v2397-unit.mjs --define:import.meta.env='{\"BASE_URL\": \"/\", \"PROD\": false, \"VITE_SUPABASE_URL\": \"\", \"VITE_SUPABASE_ANON_KEY\": \"\", \"VITE_GOOGLE_MAPS_API_KEY\": \"\", \"VITE_KAKAO_MAPS_API_KEY\": \"\", \"VITE_SOCIAL_LOGIN_ENABLED\": \"\"}' && node qa-results/v2397-unit.mjs",
++    "verify:v2398:unit": "node_modules/.bin/esbuild scripts/v2398-unit-entry.ts --bundle --format=esm --platform=node --outfile=qa-results/v2398-unit.mjs --define:import.meta.env='{\"BASE_URL\": \"/\", \"PROD\": false, \"VITE_SUPABASE_URL\": \"\", \"VITE_SUPABASE_ANON_KEY\": \"\", \"VITE_GOOGLE_MAPS_API_KEY\": \"\", \"VITE_KAKAO_MAPS_API_KEY\": \"\", \"VITE_SOCIAL_LOGIN_ENABLED\": \"\"}' && node qa-results/v2398-unit.mjs"
+   },
+   "dependencies": {
+     "@capacitor/android": "^8.6.3",
+diff --git a/public/sw.js b/public/sw.js
+index cdbc873..bc0f40f 100644
+--- a/public/sw.js
++++ b/public/sw.js
+@@ -5,7 +5,7 @@
+  * - 지도 타일 같은 외부 요청은 건드리지 않는다(오프라인 안내는 앱이 직접 표시).
+  * - 새 버전이 설치되면 바로 활성화하고, 열려 있는 화면은 앱이 '새로고침' 배너로 알린다.
+  */
+-const VERSION = 'moaplan-v23.97';
++const VERSION = 'moaplan-v23.98';
+ const SHELL = new URL('./', self.registration.scope).toString();
+ const SHELL_INDEX = new URL('index.html', self.registration.scope).toString();
+ 
+diff --git a/src/components/ProModal.tsx b/src/components/ProModal.tsx
+index e2ac9f1..25e9d24 100644
+--- a/src/components/ProModal.tsx
++++ b/src/components/ProModal.tsx
+@@ -15,9 +15,8 @@ interface PlanOption {
+   /** v23.94 ② — 지금 값 옆에 정식 출시 가격을 작은 보조 줄로 붙인다(금액은 화면 1곳 계약 유지). */
+   priceSub?: { ko: string; en: string };
+   period: { ko: string; en: string };
+-  hint?: { ko: string; en: string };
+-  /** v23.92 ② — 힌트 둘째 줄: 출시 후 조건을 한 줄 더 또렷하게(한눈에 지금/출시 후 구분). */
+-  hintSub?: { ko: string; en: string };
++  /* v23.98 ⑤ — v23.97 에서 화면에서 걷어낸 옵션 카드 힌트 두 줄(hint·hintSub)의 미사용 필드를 지운다
++     (Gemini Pro 교차검증 [하]·[제안]: 데드 코드). 기준 줄(pro-free-baseline)이 그 내용을 맡는다. */
+   features: { ko: string; en: string }[];
+   highlight?: boolean;
+ }
+@@ -440,8 +439,10 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose:
+             <Sparkles size={17} />{' '}
+             {/* v23.61 ② — '체험 30일 켜기' 라는 라벨과 바로 아래 '출시 후 3,900원' 이 한 화면에 있어
+                 "체험 뒤 자동 결제되나"로 읽혔다(Claude 2순위). 라벨을 '베타 기간 무료로 써 보기'로 바꿔
+-                지금 하는 일(무료로 켜기)만 말하고, 결제 여부는 버튼 아래 한 줄이 맡는다. */}
+-            {tr('베타 30일 무료 체험', 'Free 30-day beta trial')}
++                지금 하는 일(무료로 켜기)만 말하고, 결제 여부는 버튼 아래 한 줄이 맡는다.
++                v23.98 ③ — '베타'가 기준 줄·칩·CTA 세 곳에 겹쳐 보이던 것을 기준 줄(pro-status-now) 한 곳으로 모은다
++                (Claude Haiku 5.5: 세 번 반복). CTA 는 하는 일만 '30일 무료 체험 켜기'로 짧게 말한다. */}
++            {tr('30일 무료 체험 켜기', 'Start 30-day free trial')}
+           </button>
+         )}
+         {!pro && (
+@@ -457,7 +458,8 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose:
+               className="shrink-0 rounded-full bg-[#FBE7B5] px-1.5 py-[1px] text-[12px] font-extrabold tracking-wide text-[#7A5A12]"
+               data-testid="pro-cta-beta-chip"
+             >
+-              {tr('베타 · 실결제 없음', 'Beta · no real payment')}
++              {/* v23.98 ③ — '베타'는 위 기준 줄 한 곳에만. 칩은 지금 조건(무료·실결제 없음)만 짧게 말한다. */}
++              {tr('지금 무료 · 실결제 없음', 'Free now · no real payment')}
+             </span>
+             <p className="text-center text-[12px] font-semibold leading-relaxed text-[#7A5A12]" data-testid="pro-beta-note">
+               {tr('누르면 30일 기능이 바로 켜져요', 'Turns on 30-day features right away')}
+diff --git a/src/components/map/MapOpenRow.tsx b/src/components/map/MapOpenRow.tsx
+index 4d33741..ac70bca 100644
+--- a/src/components/map/MapOpenRow.tsx
++++ b/src/components/map/MapOpenRow.tsx
+@@ -42,7 +42,7 @@ export function MapOpenRow({
+     <div className={className} data-testid={`${testIdPrefix}-row`}>
+       {showLabel && (
+         <p className="mb-1.5 flex items-center gap-1 text-[12px] font-bold text-ink-soft">
+-          <Navigation size={11} className="text-brand" />
++          <Navigation size={12} className="shrink-0 text-brand" aria-hidden="true" />
+           {tr('지도 앱에서 찾기', 'Find in a map app')}
+         </p>
+       )}
+@@ -70,7 +70,7 @@ export function MapOpenRow({
+               {MAP_APP_META[app].icon}
+             </span>
+             {mapAppText(app).short}
+-            <ExternalLink size={9} className="opacity-60" />
++            <ExternalLink size={9} className="opacity-60" aria-hidden="true" />
+           </a>
+         ))}
+       </div>
+diff --git a/src/components/place/PlaceDetailSheet.tsx b/src/components/place/PlaceDetailSheet.tsx
+index db7be36..cb1c4ed 100644
+--- a/src/components/place/PlaceDetailSheet.tsx
++++ b/src/components/place/PlaceDetailSheet.tsx
+@@ -115,7 +115,7 @@ export function PlaceDetailSheet({
+                 className="flex w-full items-center justify-center gap-1.5 rounded-btn bg-brand-50 py-3 text-[13.5px] font-bold text-brand"
+                 data-testid={`${testIdPrefix}-saved`}
+               >
+-                <Check size={16} /> {tr('담김', 'Saved')}
++                <Check size={16} aria-hidden="true" /> {tr('담김', 'Saved')}
+               </button>
+             ) : (
+               <button
+@@ -125,7 +125,7 @@ export function PlaceDetailSheet({
+                 className="btn-primary flex w-full items-center justify-center gap-1.5 py-3 text-[13.5px]"
+                 data-testid={`${testIdPrefix}-save`}
+               >
+-                {busy ? <Loader2 size={16} className="animate-spin motion-reduce:animate-none" /> : <Plus size={16} />}
++                {busy ? <Loader2 size={16} className="animate-spin motion-reduce:animate-none" aria-hidden="true" /> : <Plus size={16} aria-hidden="true" />}
+                 {busy ? tr('담는 중…', 'Saving…') : tr('이 장소 담기', 'Save this place')}
+               </button>
+             )
+@@ -155,7 +155,7 @@ export function PlaceDetailSheet({
+                     badge
+                   />
+                   <span className="pointer-events-none absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-full bg-[#0B1220]/60 text-white shadow-sm">
+-                    <Maximize2 size={12} strokeWidth={2.6} />
++                    <Maximize2 size={12} strokeWidth={2.6} aria-hidden="true" />
+                   </span>
+                 </button>
+               ) : (
+@@ -181,7 +181,7 @@ export function PlaceDetailSheet({
+                   </span>
+                   {region && (
+                     <span className="inline-flex items-center gap-0.5 rounded-full bg-brand-50 px-2 py-0.5 text-[12px] font-bold text-brand">
+-                      <MapPin size={9} /> {region}
++                      <MapPin size={9} aria-hidden="true" /> {region}
+                     </span>
+                   )}
+                   {sourceInfo && (
+@@ -224,7 +224,7 @@ export function PlaceDetailSheet({
+                   className="-my-1 inline-flex shrink-0 items-center gap-0.5 self-center rounded-full border border-[#E5E8EB] bg-white px-2 py-1 text-[12px] font-bold text-brand active:bg-brand-50"
+                   data-testid={`${testIdPrefix}-map-expand`}
+                 >
+-                  <Maximize2 size={10} strokeWidth={2.6} /> {tr('지도 크게 보기', 'Full map')}
++                  <Maximize2 size={10} strokeWidth={2.6} aria-hidden="true" /> {tr('지도 크게 보기', 'Full map')}
+                 </button>
+               </div>
+               <p
+diff --git a/src/components/plan/PlanScreen.tsx b/src/components/plan/PlanScreen.tsx
+index ec5380b..8cecab8 100644
+--- a/src/components/plan/PlanScreen.tsx
++++ b/src/components/plan/PlanScreen.tsx
+@@ -303,10 +303,33 @@ export function PlanScreen({
+    * 타임라인 위에 잠시 띄운다(닫거나 다음 장소를 열면 사라짐).
+    */
+   const [landmarkFollowUp, setLandmarkFollowUp] = useState<{ title: string; planId: string; day: number } | null>(null);
++  /**
++   * v23.98 ④ — 랜드마크 1탭 뒤 뜨는 상단 완료 토스트(3.8초·'누르면 닫기 · 길게 누르면 유지' 힌트)가 떠 있는 동안은
++   * 후속 안내 배너를 잠시 미룬다. 예전에는 토스트·힌트·환율/날씨 카드·게스트 배지·배너가 한 화면에 겹쳐
++   * 시각이 밀렸다(Gemini Pro v23.97 05h 지적). 토스트가 사라지면(또는 누르면 닫으면) 배너가 이어 뜬다.
++   * 안전 장치로 4.2초 타이머도 함께 둔다.
++   */
++  const [landmarkFollowUpReady, setLandmarkFollowUpReady] = useState(false);
++  const landmarkFollowTimer = useRef<number | null>(null);
++  const clearLandmarkFollowTimer = useCallback(() => {
++    if (landmarkFollowTimer.current) {
++      window.clearTimeout(landmarkFollowTimer.current);
++      landmarkFollowTimer.current = null;
++    }
++  }, []);
++  useEffect(() => {
++    if (landmarkFollowUp && !landmarkFollowUpReady && !toast.topActive) {
++      clearLandmarkFollowTimer();
++      setLandmarkFollowUpReady(true);
++    }
++  }, [landmarkFollowUp, landmarkFollowUpReady, toast.topActive, clearLandmarkFollowTimer]);
++  useEffect(() => clearLandmarkFollowTimer, [clearLandmarkFollowTimer]);
+   /** v23.87 교차검증 [중] — Day를 바꾸거나 다른 일정으로 이동하면 지난 안내 줄을 지운다(다른 날 핀 번호로 남지 않게). */
+   useEffect(() => {
++    clearLandmarkFollowTimer();
+     setLandmarkFollowUp(null);
+-  }, [day, plan?.id]);
++    setLandmarkFollowUpReady(false);
++  }, [day, plan?.id, clearLandmarkFollowTimer]);
+   const [showLive, setShowLive] = useState(true);
+   /** v23.55 ① — '도착' 2자 축약의 뜻(일행과 실시간 위치 공유)을 처음 한 번만 알려 주는 말풍선. */
+   const [liveHintOpen, setLiveHintOpen] = useState(() => !liveHintSeen());
+@@ -1302,8 +1325,12 @@ export function PlanScreen({
+          v23.90 ① — 이 화면은 아래에 지도 카드가 있어 하단 토스트가 지도를 덮었다(외부 평가 Gemini Pro).
+          상단 여백(헤더 바로 아래)의 컴팩트 알약으로 띄워 지도·안내 띠와 겹치지 않게 하고, 누르면 닫힌다. */
+       toast.show(tr(`Day ${day}에 추가했어요 · ${title}`, `Added to Day ${day} · ${title}`), 'success', { duration: 3800, placement: 'top' });
+-      /* v23.87 ③ — 토스트 뒤에 이어 갈 짧은 액션 유도(지도에 1번 핀 · 지도 보기/다음 장소 추가). */
++      /* v23.87 ③ — 토스트 뒤에 이어 갈 짧은 액션 유도(지도에 1번 핀 · 지도 보기/다음 장소 추가).
++         v23.98 ④ — 토스트가 떠 있는 동안은 배너를 미루고, 토스트가 사라지면(최대 4.2초) 보여 준다. */
+       setLandmarkFollowUp({ title, planId: plan.id, day });
++      setLandmarkFollowUpReady(false);
++      clearLandmarkFollowTimer();
++      landmarkFollowTimer.current = window.setTimeout(() => setLandmarkFollowUpReady(true), 4200);
+     } catch (error) {
+       toast.show(error instanceof Error ? error.message : tr('장소를 담지 못했어요.', "Couldn't add the place."), 'error');
+     } finally {
+@@ -2117,7 +2144,11 @@ export function PlanScreen({
+       };
+       jump();
+     },
+-    onDismissLandmarkFollowUp: () => setLandmarkFollowUp(null),
++    onDismissLandmarkFollowUp: () => {
++      clearLandmarkFollowTimer();
++      setLandmarkFollowUp(null);
++      setLandmarkFollowUpReady(false);
++    },
+     onAddMemo: openMemoAdd,
+     onOpenItemMap: (item: PlanItem) => setItemMapItem(item),
+     onOpenDirections: openDirections,
+@@ -2529,7 +2560,7 @@ export function PlanScreen({
+                 setSaveInfoManual(true);
+               }}
+               className="flex min-w-0 flex-1 items-center gap-1 text-left active:opacity-70"
+-              aria-label={tr('이 기기에만 저장 중 — 백업 받기 안내 열기', 'On this device only — open the backup guide')}
++              aria-label={tr('이 기기에만 있어요 · 백업 받기 안내 열기', 'On this device only — open the backup guide')}
+               data-testid="guest-first-save-strip-open"
+             >
+               <ShieldCheck size={12} className="shrink-0 text-brand" aria-hidden="true" />
+@@ -2618,7 +2649,7 @@ export function PlanScreen({
+             onFillCourse={() => setCourseFillOpen(true)}
+             landmarkSuggestions={landmarkSuggestions}
+             onAddLandmark={quickAddLandmark}
+-            landmarkFollowUp={landmarkFollowUp}
++            landmarkFollowUp={landmarkFollowUp && landmarkFollowUpReady ? landmarkFollowUp : null}
+             onReorder={reorder}
+             commentCounts={commentCounts}
+             dayNumber={day}
+diff --git a/src/components/plan/RouteMap.tsx b/src/components/plan/RouteMap.tsx
+index 7384e7f..fbb5fce 100644
+--- a/src/components/plan/RouteMap.tsx
++++ b/src/components/plan/RouteMap.tsx
+@@ -119,8 +119,18 @@ export function RouteMap({
+         ko: 'Kakao Map(카카오맵) · 핀·동선을 이 지도 위에 그려요. 영업시간·평점은 담기지 않아요.',
+         en: 'Kakao Map · pins and routes are drawn on this map. Hours and ratings are not included.',
+       };
++    /*
++     * v23.98 ① — 폴백으로 기본 지도(OSM)를 그리는 중이면 설명 상자에도 이유와 추정 한계를 함께 적는다
++     * (v23.97 외부 평가 Gemini Pro: 03c 아코디언 안 상자는 옛 문장만 보이고 fallbackWhy 는 sr-only·title 에만 있었다).
++     * fallbackWhy 의 두 축(이유 · 거리·도보는 어림값 · 영업시간·평점 미제공)을 그대로 이어 말한다.
++     */
++    if (activeMap === 'basic' && storedChoice !== 'basic')
++      return {
++        ko: 'OpenStreetMap(오픈스트리트맵) · 구글맵이 지금 안 떠서 기본 지도로 보는 중이에요. 거리·도보는 어림값이고 영업시간·평점은 담기지 않아요.',
++        en: 'OpenStreetMap · Google Maps is unavailable, so the basic map is shown. Distances and walk times are estimates, and hours and ratings are not included.',
++      };
+     return BADGE_DETAIL.source;
+-  }, [activeMap]);
++  }, [activeMap, storedChoice]);
+   /** 좌표가 실제로 저장된 장소만 — 지도 핀·동선·거리는 이 목록으로만 만든다(v23.20 ①-1). */
+   const located = useMemo(
+     () =>
+@@ -600,7 +610,7 @@ export function RouteMap({
+                     aria-expanded={badgeDetail === 'source'}
+                     onClick={() => toggleBadge('source')}
+                     className={`relative rounded-full bg-[#F2F4F6] px-1 py-0.5 text-[12px] font-bold tracking-tight text-ink-soft after:absolute after:-bottom-[13px] after:-top-[13px] after:left-0 after:right-0 after:content-[''] ${badgeDetail === 'source' ? 'ring-1 ring-brand/40' : ''}`}
+-                    title={trText(BADGE_DETAIL.source.ko, BADGE_DETAIL.source.en)}
++                    title={trText(sourceDetail.ko, sourceDetail.en)}
+                     data-testid="map-badge-source"
+                   >
+                     {/* v23.67 ② — 펼침 배지가 한 줄에 들어가도록 출처 표기를 'OSM' 으로 줄인다.
+diff --git a/src/components/plan/SamplePreviewSheet.tsx b/src/components/plan/SamplePreviewSheet.tsx
+index 7f2a937..1afb414 100644
+--- a/src/components/plan/SamplePreviewSheet.tsx
++++ b/src/components/plan/SamplePreviewSheet.tsx
+@@ -226,8 +226,8 @@ export function SamplePreviewSheet({
+ 
+         <p className="mt-2.5 text-center text-[10px] leading-relaxed text-ink-faint">
+           {tr(
+-            '지금은 전부 무료예요 · 팀 패스(베타 무료)에서 내 일정으로 이 모양을 만들 수 있어요.',
+-            'Everything is free now · Team Pass (free in beta) makes this from your own plan.',
++            '지금은 전부 무료예요 · 팀 패스(지금 무료 · 베타)에서 내 일정으로 이 모양을 만들 수 있어요.',
++            'Everything is free now · Team Pass (free now · beta) makes this from your own plan.',
+           )}
+         </p>
+         {/*
+diff --git a/src/components/ui/Toast.tsx b/src/components/ui/Toast.tsx
+index 5be2a65..0469a6e 100644
+--- a/src/components/ui/Toast.tsx
++++ b/src/components/ui/Toast.tsx
+@@ -35,9 +35,11 @@ interface ToastItem {
+ 
+ interface ToastContextValue {
+   show: (message: string, tone?: ToastTone, options?: ToastOptions) => void;
++  /** v23.98 ④ — 상단 알약(placement='top')이 지금 떠 있는지. 일정 화면이 랜드마크 후속 안내 배너를 잠시 미루는 데 쓴다. */
++  topActive: boolean;
+ }
+ 
+-const ToastContext = createContext<ToastContextValue>({ show: () => undefined });
++const ToastContext = createContext<ToastContextValue>({ show: () => undefined, topActive: false });
+ 
+ /**
+  * v23.94 ④ — 상단 알약의 조작법(누르면 닫기 · 길게 누르면 유지)을 **처음 1~2회**만 알약 아래
+@@ -176,7 +178,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
+   /** 상단 컴팩트 알약(되돌림 버튼 없음)만 눌러서/키보드로 닫힌다. */
+   const toastDismissible = Boolean(toast && toast.placement === 'top' && !toast.action);
+ 
+-  const value = useMemo(() => ({ show }), [show]);
++  const value = useMemo(
++    () => ({ show, topActive: Boolean(toast && toast.placement === 'top') }),
++    [show, toast],
++  );
+ 
+   return (
+     <ToastContext.Provider value={value}>
+diff --git a/src/lib/version.ts b/src/lib/version.ts
+index f2ac0e6..0f8d261 100644
+--- a/src/lib/version.ts
++++ b/src/lib/version.ts
+@@ -7,7 +7,7 @@
+  *
+  * `scripts/v239-unit-entry.ts` 가 `package.json`·`public/sw.js` 와 이 값을 대조한다.
+  */
+-export const APP_VERSION = '0.8.97';
+-export const BUILD_TAG = 'v23.97';
++export const APP_VERSION = '0.8.98';
++export const BUILD_TAG = 'v23.98';
+ export const APP_VERSION_LABEL = `${APP_VERSION} (${BUILD_TAG})`;
+ export const SW_CACHE_VERSION = `moaplan-${BUILD_TAG}`;

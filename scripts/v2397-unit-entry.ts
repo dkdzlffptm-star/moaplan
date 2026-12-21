@@ -1,6 +1,6 @@
 /**
- * v23.97 단위 검증 — 외부 평가 v23.96 후보(무료 범위)를 실제 코드로 확인한다.
- *   ① 버전·서비스워커 일치(package.json · version.ts · sw.js = 0.8.97 / v23.97) · 검사 3종 등록
+ * v23.98 단위 검증 — 외부 평가 v23.96 후보(무료 범위)를 실제 코드로 확인한다.
+ *   ① 버전·서비스워커 일치(package.json · version.ts · sw.js = 0.8.98 / v23.98) · 검사 3종 등록
  *   ② 장소 상세(09-place-detail) 가독성·정보 정돈 — 카테고리·지역·출처 배지 12px(출처 배지 ink-soft),
  *      주소 12px ink-soft, 정보 상자 12.5px ink, 좌표 옆 '지도 크게 보기' 12px,
  *      정보 상자 안 메모 활용 안내(place-detail-memo-hint · 12px ink-soft · Info 아이콘 · 국내/해외 공통)
@@ -15,7 +15,7 @@
  *      (길이 ≤48 · 영업시간·평점 미제공 유지) · RouteMap title/aria/sr-only · MapPickerSheet 표시 줄
  *   ⑥ 페이월 문구 명료화 — 옵션 카드 '지금 무료' + '출시 후 3,900원' · 옵션 카드 힌트 두 줄 제거(기준 줄로 통합) ·
  *      기준 줄 '지금은 베타 기간 · 이 기기 1대에서 무료' / '출시 후 1명 결제로 최대 10명 · 유료 전환 예정' ·
- *      칩 '베타 · 실결제 없음' + '누르면 30일 기능이 바로 켜져요' · 3,900원 약관 밖 1곳 유지
+ *      칩 '지금 무료 · 실결제 없음' + '누르면 30일 기능이 바로 켜져요' · 3,900원 약관 밖 1곳 유지
  *   ⑦ 06-me-version 캡처 보완 — 마이 버전 줄 me-version-row · 값 12.5px ink-soft ·
  *      라이브 스크립트가 버전 줄을 화면 안으로 스크롤한 뒤 화면 안(0 ≤ top · bottom ≤ vh)임을 확인하고 촬영
  *   ⑧ 게스트 시트 1/2 → 2/2 순서·흐름 불변 · 무료 원칙·보류 항목 불변
@@ -46,15 +46,15 @@ const read = (file: string) => readFileSync(file, 'utf8');
 const code = (file: string) => read(file).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 
 /* ① */
-check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.97 검사 3종 등록', () => {
+check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.98 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
   ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.97', BUILD_TAG);
-  ok(pkg.version === '0.8.97', pkg.version);
+  ok(BUILD_TAG === 'v23.98', BUILD_TAG);
+  ok(pkg.version === '0.8.98', pkg.version);
   for (const name of ['verify:v2397:unit', 'verify:v2397', 'v2397-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -124,7 +124,7 @@ check("④ 게스트 띠 중복 정리 — '이 기기에만 있어요' + '백�
   ok(/data-testid="guest-first-save-strip-action"/.test(block) && /\{tr\('백업 받기', 'Back up'\)\}/.test(block), "'백업 받기' 칩이 없다");
   ok(/text-\[12px\] font-bold leading-tight text-ink-soft/.test(block) && /text-\[12px\] font-bold leading-tight text-brand-700/.test(block), '띠 글자가 12px 가 아니다');
   ok(!/로그인 전 백업 파일을 받아 두세요/.test(plan), "띠에 '로그인 전 백업 파일을 받아 두세요' 부연이 남았다");
-  ok(/aria-label=\{tr\('이 기기에만 저장 중 — 백업 받기 안내 열기'/.test(block), '띠 열기 버튼의 접근 이름이 없다');
+  ok(/aria-label=\{tr\('이 기기에만 있어요 · 백업 받기 안내 열기'/.test(block), '띠 열기 버튼의 접근 이름이 없다');
   ok(/data-testid="guest-first-save-strip-close"/.test(block), '띠 접기 버튼이 사라졌다');
   const gs = code('src/components/GuestSaveSheet.tsx');
   ok(/1\/2 백업 저장/.test(gs) && /2\/2 로그인 → 복원/.test(gs), '게스트 시트 1/2 → 2/2 문구가 사라졌다');
@@ -157,7 +157,7 @@ check('⑤ 지도 폴백 안내 — fallbackNotice 계약 유지 · fallbackWhy 
 });
 
 /* ⑥ */
-check("⑥ 페이월 문구 명료화 — '지금 무료'·'출시 후 3,900원' · 옵션 힌트 두 줄 제거 · 기준 줄에 기기·인원 통합 · '베타 · 실결제 없음'", () => {
+check("⑥ 페이월 문구 명료화 — '지금 무료'·'출시 후 3,900원' · 옵션 힌트 두 줄 제거 · 기준 줄에 기기·인원 통합 · '지금 무료 · 실결제 없음'", () => {
   const pro = code('src/components/ProModal.tsx');
   ok(/price: \{ ko: '지금 무료', en: 'Free now' \}/.test(pro), "옵션 카드 가격이 '지금 무료' 가 아니다");
   ok(/priceSub: \{ ko: '출시 후 3,900원', en: '₩3,900 after launch' \}/.test(pro), "보조 줄이 '출시 후 3,900원' 이 아니다");
@@ -166,9 +166,9 @@ check("⑥ 페이월 문구 명료화 — '지금 무료'·'출시 후 3,900원'
   ok(!/pro-option-hint-sub/.test(pro), '옵션 카드 보조 힌트가 남았다');
   ok(/\{tr\('지금은 베타 기간 · 이 기기 1대에서 무료', 'Beta period now · free on this device'\)\}/.test(pro), '기준 줄(지금)이 바뀌었다');
   ok(/\{tr\('출시 후 1명 결제로 최대 10명 · 유료 전환 예정', 'After launch: one payer, up to 10 people · paid plan'\)\}/.test(pro), '기준 줄(출시 후)이 바뀌었다');
-  ok(/\{tr\('베타 · 실결제 없음', 'Beta · no real payment'\)\}/.test(pro), "칩이 '베타 · 실결제 없음' 이 아니다");
+  ok(/\{tr\('지금 무료 · 실결제 없음', 'Free now · no real payment'\)\}/.test(pro), "칩이 '지금 무료 · 실결제 없음' 이 아니다");
   ok(/\{tr\('누르면 30일 기능이 바로 켜져요', 'Turns on 30-day features right away'\)\}/.test(pro), 'CTA 아래 한 줄이 바뀌었다');
-  ok(/\{tr\('베타 30일 무료 체험', 'Free 30-day beta trial'\)\}/.test(pro), 'CTA 라벨이 바뀌었다');
+  ok(/\{tr\('30일 무료 체험 켜기', 'Start 30-day free trial'\)\}/.test(pro), 'CTA 라벨이 바뀌었다');
   const outsideTerms = pro.replace(/<details[\s\S]*?<\/details>/g, '');
   ok((outsideTerms.match(/3,900원/g) ?? []).length === 1, `약관 밖 3,900원 표기가 ${(outsideTerms.match(/3,900원/g) ?? []).length}곳이다(1곳이어야 함)`);
   ok((outsideTerms.match(/30일/g) ?? []).length <= 4, `약관 밖 '30일' 반복이 ${(outsideTerms.match(/30일/g) ?? []).length}곳으로 많다`);
@@ -178,7 +178,7 @@ check("⑥ 페이월 문구 명료화 — '지금 무료'·'출시 후 3,900원'
   }
   ok(/포토북 사진 담기/.test(pro) && /30장↑ 무제한/.test(pro), '포토북 2열 칸이 사라졌다');
   ok(/일정 1건 3,900원/.test(pro) && /VAT가 포함된 금액/.test(pro) && /Google Play에서 결제·해지·환불/.test(pro), '약관 사실이 사라졌다');
-  return "지금 무료 / 출시 후 3,900원 · 힌트 두 줄 0 · 기준 줄 기기 1대·최대 10명 통합 · 칩 '베타 · 실결제 없음' · 노트 '누르면 30일 기능이 바로 켜져요' · 3,900원 1곳";
+  return "지금 무료 / 출시 후 3,900원 · 힌트 두 줄 0 · 기준 줄 기기 1대·최대 10명 통합 · 칩 '지금 무료 · 실결제 없음' · 노트 '누르면 30일 기능이 바로 켜져요' · 3,900원 1곳";
 });
 
 /* ⑦ */
@@ -247,5 +247,5 @@ check('⑧ 무료 원칙·보류 항목 불변 · 게스트 띠 직행 유지', 
 });
 
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.97 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.98 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

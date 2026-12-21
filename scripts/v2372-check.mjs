@@ -451,7 +451,7 @@ try {
   );
   record(
     '⑤ 팀 패스 한 줄 — 링크 하나로·일행과 함께·한도 없이·CSV·PDF·오프라인 팩 · 1~3줄 · 베타 칩',
-    Boolean(pro) && /한도 없이/.test(pro?.text ?? '') && /CSV·PDF/.test(pro?.text ?? '') && /오프라인 팩/.test(pro?.text ?? '') && /링크 하나로/.test(pro?.text ?? '') && /일행과 함께/.test(pro?.text ?? '') && (pro?.lines ?? 0) >= 1 && (pro?.lines ?? 9) <= 3 && /베타 · 실결제 없음/.test(pro?.chip ?? '') && /3,900원/.test(pro?.baseline ?? ''),
+    Boolean(pro) && /한도 없이/.test(pro?.text ?? '') && /CSV·PDF/.test(pro?.text ?? '') && /오프라인 팩/.test(pro?.text ?? '') && /링크 하나로/.test(pro?.text ?? '') && /일행과 함께/.test(pro?.text ?? '') && (pro?.lines ?? 0) >= 1 && (pro?.lines ?? 9) <= 3 && /지금 무료 · 실결제 없음/.test(pro?.chip ?? '') && /3,900원/.test(pro?.baseline ?? ''),
     pro ? `l${pro.lines} "${pro.text.slice(0, 70)}" · 칩 "${pro.chip}"` : '없음',
   );
   await shotKeep(p, '05-paywall-boundary');

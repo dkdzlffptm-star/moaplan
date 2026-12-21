@@ -39,8 +39,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.97', BUILD_TAG); /* v23.90 회차 — 버전 리터럴 갱신 */
-  ok(pkg.version === '0.8.97', pkg.version);
+  ok(BUILD_TAG === 'v23.98', BUILD_TAG); /* v23.90 회차 — 버전 리터럴 갱신 */
+  ok(pkg.version === '0.8.98', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -119,7 +119,7 @@ check('④ 상단 띠 중첩 완화 + 타일 로딩 안내 이동 — 랜드마�
   ok(/liveHintOpen && !compactTop && !\(landmarkFollowUp && dayItems\.length > 0\)/.test(ps), '랜드마크 후속 안내 중 위치 공유 말풍선이 그대로 남는다');
   ok(/guestStripShown && subTab === 'timeline' && !\(landmarkFollowUp && dayItems\.length > 0\)/.test(ps), "랜드마크 후속 안내 중 '이 기기에만 있어요' 띠가 그대로 남는다");
   ok(/const \[landmarkFollowUp, setLandmarkFollowUp\] = useState/.test(ps) && /setLandmarkFollowUp\(null\)/.test(ps), '랜드마크 후속 안내 상태가 사라졌다');
-  ok(/onDismissLandmarkFollowUp: \(\) => setLandmarkFollowUp\(null\)/.test(ps), '후속 안내 닫기가 상태를 지우지 않는다');
+  ok(/onDismissLandmarkFollowUp: \(\) => \{[\s\S]{0,160}setLandmarkFollowUp\(null\);[\s\S]{0,80}\}/.test(ps), '후속 안내 닫기가 상태를 지우지 않는다');
   const lf = code('src/components/map/LeafletMap.tsx');
   const lfAt = lf.indexOf('지도 타일 불러오는 중');
   /* v23.95 ⑦ 계약 갱신 — motion-reduce:animate-none 이 붙어 창을 '<div' 시작으로 좁힌다(오프라인 배너 오탐 방지) */

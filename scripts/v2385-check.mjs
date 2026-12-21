@@ -222,10 +222,10 @@ try {
         body: Boolean(body),
         text: (body?.innerText ?? '').replace(/\s+/g, ' ').trim(),
         restore: Boolean(body?.querySelector('[data-testid="me-restore-file"]')),
-        version: /0\.8\.97 \(v23\.97\)/.test(body?.innerText ?? ''),
+        version: /0\.8\.98 \(v23\.98\)/.test(body?.innerText ?? ''),
       };
     });
-    record('②-c 고급 펼침 — 저장소·앱 버전만(복원 버튼 0) · 버전 표기 0.8.97 (v23.97)', adv.body && !adv.restore && /데이터 저장 방식|저장소/.test(adv.text) && adv.version, adv.text.slice(0, 90));
+    record('②-c 고급 펼침 — 저장소·앱 버전만(복원 버튼 0) · 버전 표기 0.8.98 (v23.98)', adv.body && !adv.restore && /데이터 저장 방식|저장소/.test(adv.text) && adv.version, adv.text.slice(0, 90));
   }
 
   /* ③ 중요 고지 13px — 마이 게스트 경고 본문 */
@@ -368,7 +368,7 @@ try {
       pay.statusLaunch?.text === '출시 후 1명 결제로 최대 10명 · 유료 전환 예정' &&
       (pay.statusLaunch?.top ?? 0) > (pay.statusNow?.top ?? 0) &&
       (pay.statusNow?.bottom ?? 9999) <= (pay.baseline?.bottom ?? 0) + 1 &&
-      /베타 · 실결제 없음/.test(pay.chip?.text ?? '') && /누르면 30일 기능이 바로 켜져요/.test(pay.note?.text ?? '') &&
+      /지금 무료 · 실결제 없음/.test(pay.chip?.text ?? '') && /누르면 30일 기능이 바로 켜져요/.test(pay.note?.text ?? '') &&
       pay.scrollW <= w;
     record(
       `④ ${w}px — 페이월: 상태 두 줄 분리(지금 베타 무료 체험 중 / 출시 후 3,900원 예정) · 접힌 5행 비교표 0 · 2열 5칸 · 미리보기 한 줄(28px) · 카드 ≤ 260 · 카드 아래 ≤ CTA 위 · 금액 1회 · 넘침 0`,

@@ -13,7 +13,7 @@
  *   v23.76 — v23.75 기능 위에 ① 게스트 시트 단계 대비·next-step·1 백업→2 로그인 · ② 카드 0 상태 흐린 힌트 · ③ '자세히'·흐름 11.5px · ④ 정산→리포트 연결
  *   v23.75 — ②b 지도 메타 아코디언(접힘: 토글+한계 줄 · 펼침: 배지 4개) · ③b 히어로 정보 계층 · ⑥c 샘플 모달 CTA · ⑦b 로그인 버튼 위 한 줄
  *   평가용 10장(고정): 00-home · 01-plan-empty · 03-map-basic · 03c-map-badges-open · 04b-home-density · 05-paywall-boundary · 05b-paywall-example · 06-me-version · 05-guest-save-sheet · 05c-sample-report
- *   v23.76 — 빈 일정 Day 탭 마이크로 안내 · 샘플 모달 CTA '무료로 써 보기' · 게스트 시트 통합 안내(하단 kakao 상자 0) · 페이월 CTA '베타 30일 무료 체험'
+ *   v23.76 — 빈 일정 Day 탭 마이크로 안내 · 샘플 모달 CTA '무료로 써 보기' · 게스트 시트 통합 안내(하단 kakao 상자 0) · 페이월 CTA '30일 무료 체험 켜기'
  *
  *   npm run v2380-live-shots
  */
@@ -560,12 +560,12 @@ try {
   });
   rec(
     "⑥ 라이브 팀 패스 — 한 줄에 '한도 없이 · 리포트 CSV·PDF · 오프라인 팩' · 1~3줄 · 베타 칩",
-    Boolean(pro) && /한도 없이/.test(pro?.text ?? '') && /CSV·PDF/.test(pro?.text ?? '') && /오프라인 팩/.test(pro?.text ?? '') && /링크 하나로/.test(pro?.text ?? '') && /일행과 함께/.test(pro?.text ?? '') && (pro?.lines ?? 0) >= 1 && (pro?.lines ?? 9) <= 3 && /베타 · 실결제 없음/.test(pro?.chip ?? '') && /3,900원/.test(pro?.baseline ?? ''),
+    Boolean(pro) && /한도 없이/.test(pro?.text ?? '') && /CSV·PDF/.test(pro?.text ?? '') && /오프라인 팩/.test(pro?.text ?? '') && /링크 하나로/.test(pro?.text ?? '') && /일행과 함께/.test(pro?.text ?? '') && (pro?.lines ?? 0) >= 1 && (pro?.lines ?? 9) <= 3 && /지금 무료 · 실결제 없음/.test(pro?.chip ?? '') && /3,900원/.test(pro?.baseline ?? ''),
     pro ? `l${pro.lines} "${pro.text.slice(0, 64)}" · 칩 "${pro.chip}" · 경계카드 아래 ${pro.glanceBottom} / CTA 위 ${pro.ctaTop}` : '없음',
   );
   rec(
-    "⑥d 라이브 페이월 CTA — '베타 30일 무료 체험' · 아래 칩 '베타 · 실결제 없음'",
-    /베타 30일 무료 체험/.test(pro?.ctaText ?? '') && /베타 · 실결제 없음/.test(pro?.chip ?? ''),
+    "⑥d 라이브 페이월 CTA — '30일 무료 체험 켜기' · 아래 칩 '지금 무료 · 실결제 없음'",
+    /30일 무료 체험 켜기/.test(pro?.ctaText ?? '') && /지금 무료 · 실결제 없음/.test(pro?.chip ?? ''),
     `CTA "${pro?.ctaText ?? ''}" · 칩 "${pro?.chip ?? ''}"`,
   );
   const passItems = await p.evaluate(() => {

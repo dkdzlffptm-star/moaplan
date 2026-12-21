@@ -279,7 +279,7 @@ try {
       (pay.statusLaunch?.top ?? 0) > (pay.statusNow?.top ?? 0) &&
       pay.money === 1 && (pay.card?.h ?? 999) <= 260 && pay.termsOpen === false &&
       pay.lis.length === 5 && pay.lis.every((x) => x === pay.lis[0]) &&
-      /베타 · 실결제 없음/.test(pay.chip?.text ?? '') && /누르면 30일 기능이 바로 켜져요/.test(pay.note?.text ?? '') &&
+      /지금 무료 · 실결제 없음/.test(pay.chip?.text ?? '') && /누르면 30일 기능이 바로 켜져요/.test(pay.note?.text ?? '') &&
       (w === 390 ? (pay.card?.bottom ?? 9999) <= (pay.ctaTop ?? 0) : Boolean(pay.unlocks) && (pay.unlocks?.top ?? 9999) < (pay.ctaTop ?? 0)) &&
       pay.scrollW <= w;
     record(

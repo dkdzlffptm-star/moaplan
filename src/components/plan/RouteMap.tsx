@@ -119,8 +119,18 @@ export function RouteMap({
         ko: 'Kakao Map(카카오맵) · 핀·동선을 이 지도 위에 그려요. 영업시간·평점은 담기지 않아요.',
         en: 'Kakao Map · pins and routes are drawn on this map. Hours and ratings are not included.',
       };
+    /*
+     * v23.98 ① — 폴백으로 기본 지도(OSM)를 그리는 중이면 설명 상자에도 이유와 추정 한계를 함께 적는다
+     * (v23.97 외부 평가 Gemini Pro: 03c 아코디언 안 상자는 옛 문장만 보이고 fallbackWhy 는 sr-only·title 에만 있었다).
+     * fallbackWhy 의 두 축(이유 · 거리·도보는 어림값 · 영업시간·평점 미제공)을 그대로 이어 말한다.
+     */
+    if (activeMap === 'basic' && storedChoice !== 'basic')
+      return {
+        ko: 'OpenStreetMap(오픈스트리트맵) · 구글맵이 지금 안 떠서 기본 지도로 보는 중이에요. 거리·도보는 어림값이고 영업시간·평점은 담기지 않아요.',
+        en: 'OpenStreetMap · Google Maps is unavailable, so the basic map is shown. Distances and walk times are estimates, and hours and ratings are not included.',
+      };
     return BADGE_DETAIL.source;
-  }, [activeMap]);
+  }, [activeMap, storedChoice]);
   /** 좌표가 실제로 저장된 장소만 — 지도 핀·동선·거리는 이 목록으로만 만든다(v23.20 ①-1). */
   const located = useMemo(
     () =>
@@ -600,7 +610,7 @@ export function RouteMap({
                     aria-expanded={badgeDetail === 'source'}
                     onClick={() => toggleBadge('source')}
                     className={`relative rounded-full bg-[#F2F4F6] px-1 py-0.5 text-[12px] font-bold tracking-tight text-ink-soft after:absolute after:-bottom-[13px] after:-top-[13px] after:left-0 after:right-0 after:content-[''] ${badgeDetail === 'source' ? 'ring-1 ring-brand/40' : ''}`}
-                    title={trText(BADGE_DETAIL.source.ko, BADGE_DETAIL.source.en)}
+                    title={trText(sourceDetail.ko, sourceDetail.en)}
                     data-testid="map-badge-source"
                   >
                     {/* v23.67 ② — 펼침 배지가 한 줄에 들어가도록 출처 표기를 'OSM' 으로 줄인다.

@@ -303,10 +303,33 @@ export function PlanScreen({
    * 타임라인 위에 잠시 띄운다(닫거나 다음 장소를 열면 사라짐).
    */
   const [landmarkFollowUp, setLandmarkFollowUp] = useState<{ title: string; planId: string; day: number } | null>(null);
+  /**
+   * v23.98 ④ — 랜드마크 1탭 뒤 뜨는 상단 완료 토스트(3.8초·'누르면 닫기 · 길게 누르면 유지' 힌트)가 떠 있는 동안은
+   * 후속 안내 배너를 잠시 미룬다. 예전에는 토스트·힌트·환율/날씨 카드·게스트 배지·배너가 한 화면에 겹쳐
+   * 시각이 밀렸다(Gemini Pro v23.97 05h 지적). 토스트가 사라지면(또는 누르면 닫으면) 배너가 이어 뜬다.
+   * 안전 장치로 4.2초 타이머도 함께 둔다.
+   */
+  const [landmarkFollowUpReady, setLandmarkFollowUpReady] = useState(false);
+  const landmarkFollowTimer = useRef<number | null>(null);
+  const clearLandmarkFollowTimer = useCallback(() => {
+    if (landmarkFollowTimer.current) {
+      window.clearTimeout(landmarkFollowTimer.current);
+      landmarkFollowTimer.current = null;
+    }
+  }, []);
+  useEffect(() => {
+    if (landmarkFollowUp && !landmarkFollowUpReady && !toast.topActive) {
+      clearLandmarkFollowTimer();
+      setLandmarkFollowUpReady(true);
+    }
+  }, [landmarkFollowUp, landmarkFollowUpReady, toast.topActive, clearLandmarkFollowTimer]);
+  useEffect(() => clearLandmarkFollowTimer, [clearLandmarkFollowTimer]);
   /** v23.87 교차검증 [중] — Day를 바꾸거나 다른 일정으로 이동하면 지난 안내 줄을 지운다(다른 날 핀 번호로 남지 않게). */
   useEffect(() => {
+    clearLandmarkFollowTimer();
     setLandmarkFollowUp(null);
-  }, [day, plan?.id]);
+    setLandmarkFollowUpReady(false);
+  }, [day, plan?.id, clearLandmarkFollowTimer]);
   const [showLive, setShowLive] = useState(true);
   /** v23.55 ① — '도착' 2자 축약의 뜻(일행과 실시간 위치 공유)을 처음 한 번만 알려 주는 말풍선. */
   const [liveHintOpen, setLiveHintOpen] = useState(() => !liveHintSeen());
@@ -1302,8 +1325,15 @@ export function PlanScreen({
          v23.90 ① — 이 화면은 아래에 지도 카드가 있어 하단 토스트가 지도를 덮었다(외부 평가 Gemini Pro).
          상단 여백(헤더 바로 아래)의 컴팩트 알약으로 띄워 지도·안내 띠와 겹치지 않게 하고, 누르면 닫힌다. */
       toast.show(tr(`Day ${day}에 추가했어요 · ${title}`, `Added to Day ${day} · ${title}`), 'success', { duration: 3800, placement: 'top' });
-      /* v23.87 ③ — 토스트 뒤에 이어 갈 짧은 액션 유도(지도에 1번 핀 · 지도 보기/다음 장소 추가). */
+      /* v23.87 ③ — 토스트 뒤에 이어 갈 짧은 액션 유도(지도에 1번 핀 · 지도 보기/다음 장소 추가).
+         v23.98 ④ — 토스트가 떠 있는 동안은 배너를 미루고, 토스트가 사라지면(최대 4.2초) 보여 준다. */
       setLandmarkFollowUp({ title, planId: plan.id, day });
+      setLandmarkFollowUpReady(false);
+      clearLandmarkFollowTimer();
+      landmarkFollowTimer.current = window.setTimeout(() => {
+        landmarkFollowTimer.current = null;
+        setLandmarkFollowUpReady(true);
+      }, 4200);
     } catch (error) {
       toast.show(error instanceof Error ? error.message : tr('장소를 담지 못했어요.', "Couldn't add the place."), 'error');
     } finally {
@@ -2117,7 +2147,11 @@ export function PlanScreen({
       };
       jump();
     },
-    onDismissLandmarkFollowUp: () => setLandmarkFollowUp(null),
+    onDismissLandmarkFollowUp: () => {
+      clearLandmarkFollowTimer();
+      setLandmarkFollowUp(null);
+      setLandmarkFollowUpReady(false);
+    },
     onAddMemo: openMemoAdd,
     onOpenItemMap: (item: PlanItem) => setItemMapItem(item),
     onOpenDirections: openDirections,
@@ -2529,7 +2563,7 @@ export function PlanScreen({
                 setSaveInfoManual(true);
               }}
               className="flex min-w-0 flex-1 items-center gap-1 text-left active:opacity-70"
-              aria-label={tr('이 기기에만 저장 중 — 백업 받기 안내 열기', 'On this device only — open the backup guide')}
+              aria-label={tr('이 기기에만 있어요 · 백업 받기 안내 열기', 'On this device only — open the backup guide')}
               data-testid="guest-first-save-strip-open"
             >
               <ShieldCheck size={12} className="shrink-0 text-brand" aria-hidden="true" />
@@ -2618,7 +2652,7 @@ export function PlanScreen({
             onFillCourse={() => setCourseFillOpen(true)}
             landmarkSuggestions={landmarkSuggestions}
             onAddLandmark={quickAddLandmark}
-            landmarkFollowUp={landmarkFollowUp}
+            landmarkFollowUp={landmarkFollowUp && landmarkFollowUpReady ? landmarkFollowUp : null}
             onReorder={reorder}
             commentCounts={commentCounts}
             dayNumber={day}

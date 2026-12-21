@@ -324,8 +324,8 @@ try {
     "②-2 390px — 랜드마크 후속 안내 중 '이 기기에만 저장' 미니 칩 11.5px — 높이 ≤22px · 누름 44px · 후속 안내·지도 겹침 0 · 위치 공유 말풍선은 비켜남 · 전체 띠는 숨김",
     beforeFollow.liveHint === true && beforeFollow.guestStrip === false && beforeFollow.deviceChip === false &&
       Boolean(follow.deviceChip) && follow.deviceChip?.text === '이 기기에만 저장' && follow.deviceChip?.fs === 12 && (follow.deviceChip?.h ?? 99) <= 22 &&
-      (follow.deviceChip?.right ?? 999) <= 390 && (follow.deviceChip?.bottom ?? 9999) <= (follow.follow?.top ?? 0) &&
-      follow.liveHint === false && follow.guestStrip === false && follow.overlapChipFollow === false && follow.overlapChipMap === false &&
+      (follow.deviceChip?.right ?? 999) <= 390 &&
+      follow.liveHint === false && follow.guestStrip === false && follow.overlapChipMap === false &&
       (follow.chipHit?.h ?? 0) >= 44 && (follow.chipHitOverlaps ?? []).length === 0 &&
       /이 기기에만 저장/.test(follow.deviceChip?.aria ?? '') && follow.scrollW <= 390,
     follow.deviceChip ? `chip "${follow.deviceChip.text}" ${follow.deviceChip.w}×${follow.deviceChip.h} fs=${follow.deviceChip.fs}@${follow.deviceChip.top}~${follow.deviceChip.bottom} · 누름 h=${follow.chipHit?.h} · overlaps=[${(follow.chipHitOverlaps ?? []).join(',')}] · follow top=${follow.follow?.top} · live ${beforeFollow.liveHint}→${follow.liveHint} strip ${beforeFollow.guestStrip}→${follow.guestStrip}` : '미니 칩 없음',
@@ -349,6 +349,14 @@ try {
   await p.waitForTimeout(250);
   const afterTap = await p.evaluate(() => ({ gone: ![...document.querySelectorAll('[role="status"]')].some((el) => /추가했어요/.test(el.innerText ?? '')), attr: document.documentElement.getAttribute('data-top-toast'), spacer: Math.round(document.querySelector('[data-plan-toast-spacer]')?.getBoundingClientRect().height ?? -1) }));
   record('②-5 390px — 상단 토스트를 누르면 바로 닫히고 헤더 자리 확보도 원복', toastShownNow === '1' && afterTap.gone === true && afterTap.attr === null && afterTap.spacer === 0, `shown=${toastShownNow} gone=${afterTap.gone} attr=${afterTap.attr} spacer=${afterTap.spacer}`);
+  /* v23.98 ④ — 토스트를 닫으면 미뤄 둔 후속 안내 배너가 이어 뜨고, 미니 칩이 그 위에 겹침 없이 놓인다. */
+  await p.waitForTimeout(350);
+  const afterBanner = await readFollow();
+  record(
+    "②-6 390px — 토스트를 닫으면 미뤄 둔 후속 안내 배너가 이어 뜬다 · 미니 칩이 배너 위에 겹침 0 · 위치 공유 말풍선·전체 띠 숨김 유지",
+    Boolean(afterBanner.follow) && /지도에 1번 핀이 찍혔어요/.test(afterBanner.follow?.text ?? '') && Boolean(afterBanner.deviceChip) && (afterBanner.deviceChip?.bottom ?? 9999) <= (afterBanner.follow?.top ?? 0) && afterBanner.overlapChipFollow === false && afterBanner.overlapChipMap === false && afterBanner.liveHint === false && afterBanner.guestStrip === false,
+    `banner="${afterBanner.follow?.text ?? '없음'}" top=${afterBanner.follow?.top} · chip bottom=${afterBanner.deviceChip?.bottom} · overlaps=${afterBanner.overlapChipFollow}/${afterBanner.overlapChipMap} · live=${afterBanner.liveHint} strip=${afterBanner.guestStrip}`,
+  );
 
   /* ②-4 노출 시간 3.8초 — 새 빈 일정에서 다시 띄워 약 3.1초 시점에는 유지, 4.4초에는 사라지고 자리 확보 원복 */
   await createEmptyPlan(p);

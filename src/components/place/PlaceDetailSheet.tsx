@@ -115,7 +115,7 @@ export function PlaceDetailSheet({
                 className="flex w-full items-center justify-center gap-1.5 rounded-btn bg-brand-50 py-3 text-[13.5px] font-bold text-brand"
                 data-testid={`${testIdPrefix}-saved`}
               >
-                <Check size={16} /> {tr('담김', 'Saved')}
+                <Check size={16} aria-hidden="true" /> {tr('담김', 'Saved')}
               </button>
             ) : (
               <button
@@ -125,7 +125,7 @@ export function PlaceDetailSheet({
                 className="btn-primary flex w-full items-center justify-center gap-1.5 py-3 text-[13.5px]"
                 data-testid={`${testIdPrefix}-save`}
               >
-                {busy ? <Loader2 size={16} className="animate-spin motion-reduce:animate-none" /> : <Plus size={16} />}
+                {busy ? <Loader2 size={16} className="animate-spin motion-reduce:animate-none" aria-hidden="true" /> : <Plus size={16} aria-hidden="true" />}
                 {busy ? tr('담는 중…', 'Saving…') : tr('이 장소 담기', 'Save this place')}
               </button>
             )
@@ -155,7 +155,7 @@ export function PlaceDetailSheet({
                     badge
                   />
                   <span className="pointer-events-none absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-full bg-[#0B1220]/60 text-white shadow-sm">
-                    <Maximize2 size={12} strokeWidth={2.6} />
+                    <Maximize2 size={12} strokeWidth={2.6} aria-hidden="true" />
                   </span>
                 </button>
               ) : (
@@ -181,7 +181,7 @@ export function PlaceDetailSheet({
                   </span>
                   {region && (
                     <span className="inline-flex items-center gap-0.5 rounded-full bg-brand-50 px-2 py-0.5 text-[12px] font-bold text-brand">
-                      <MapPin size={9} /> {region}
+                      <MapPin size={9} aria-hidden="true" /> {region}
                     </span>
                   )}
                   {sourceInfo && (
@@ -224,7 +224,7 @@ export function PlaceDetailSheet({
                   className="-my-1 inline-flex shrink-0 items-center gap-0.5 self-center rounded-full border border-[#E5E8EB] bg-white px-2 py-1 text-[12px] font-bold text-brand active:bg-brand-50"
                   data-testid={`${testIdPrefix}-map-expand`}
                 >
-                  <Maximize2 size={10} strokeWidth={2.6} /> {tr('지도 크게 보기', 'Full map')}
+                  <Maximize2 size={10} strokeWidth={2.6} aria-hidden="true" /> {tr('지도 크게 보기', 'Full map')}
                 </button>
               </div>
               <p

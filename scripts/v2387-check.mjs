@@ -283,6 +283,10 @@ try {
     await chip.click().catch(() => undefined);
     await p.waitForTimeout(450);
   }
+  /* v23.98 ④ — 완료 토스트가 뜬 동안은 후속 안내 배너를 미룬다. 토스트 문구를 먼저 읽고, 토스트가 사라진 뒤 배너를 기다린다. */
+  const toastSeen = await p.evaluate(() => { const el = [...document.querySelectorAll('[role="status"]')].find((x) => /추가했어요/.test(x.innerText ?? '')); return el ? (el.innerText ?? '').replace(/\s+/g, ' ').trim() : null; });
+  for (let i = 0; i < 30; i += 1) { if (await p.getByTestId('landmark-next-action').count()) break; await p.waitForTimeout(200); }
+  await p.waitForTimeout(350);
   const readFollow = () => p.evaluate(() => {
     const one = (id) => {
       const el = document.querySelector(`[data-testid="${id}"]`);
@@ -310,14 +314,14 @@ try {
     follow.map?.text === '지도 보기' && follow.map?.bg === 'rgb(49, 134, 255)' && (follow.map?.h ?? 0) >= 30 &&
     follow.add?.text === '다음 장소 추가' && follow.add?.bg === 'rgb(255, 255, 255)' &&
     Boolean(follow.close) && /닫기/.test(follow.close?.aria ?? '') &&
-    (follow.toast ?? '') === `Day 1에 추가했어요 · ${chipName}` &&
+    (toastSeen ?? '') === `Day 1에 추가했어요 · ${chipName}` &&
     Math.abs((follow.map?.top ?? 0) - (follow.add?.top ?? 9)) <= 1 &&
     (follow.strip?.h ?? 999) <= 48 &&
     follow.strip?.left >= 0 && (follow.strip?.right ?? 9999) <= follow.vw && follow.scrollW <= 390;
   record(
     "③ 390px — 랜드마크 1탭 뒤 '지도에 1번 핀이 찍혔어요' 안내 + [지도 보기](브랜드)·[다음 장소 추가]·닫기 · 토스트 'Day 1에 추가했어요 · 장소' · 한 줄 h ≤ 48 · 넘침 0",
     okFollow,
-    follow.strip ? `strip ${follow.strip.w}×${follow.strip.h}@${follow.strip.left}~${follow.strip.right} · text \"${follow.text?.text}\" fs=${follow.text?.fs} · map ${follow.map?.w}×${follow.map?.h} ${follow.map?.bg} · add ${follow.add?.w}×${follow.add?.h} · close aria=\"${follow.close?.aria}\" · toast \"${follow.toast}\" · scrollW=${follow.scrollW}` : `안내 없음(chip=${chipName || '없음'})`,
+    follow.strip ? `strip ${follow.strip.w}×${follow.strip.h}@${follow.strip.left}~${follow.strip.right} · text \"${follow.text?.text}\" fs=${follow.text?.fs} · map ${follow.map?.w}×${follow.map?.h} ${follow.map?.bg} · add ${follow.add?.w}×${follow.add?.h} · close aria=\"${follow.close?.aria}\" · toast \"${toastSeen}\" → 토스트 사라진 뒤 배너 · scrollW=${follow.scrollW}` : `안내 없음(chip=${chipName || '없음'})`,
   );
   await shot(p, '03-landmark-followup');
   await p.getByTestId('landmark-next-map').click().catch(() => undefined);
@@ -354,6 +358,9 @@ try {
     await chip2.click().catch(() => undefined);
     await p.waitForTimeout(450);
   }
+  /* v23.98 ④ — 토스트가 사라진 뒤 후속 배너가 뜬다. */
+  for (let i = 0; i < 30; i += 1) { if (await p.getByTestId('landmark-next-action').count()) break; await p.waitForTimeout(200); }
+  await p.waitForTimeout(350);
   const follow360 = await readFollow();
   const fit360 = Boolean(follow360.strip) && follow360.strip?.left >= 0 && (follow360.strip?.right ?? 9999) <= follow360.vw && follow360.scrollW <= 360 && (follow360.strip?.h ?? 999) <= 76 && (follow360.map?.right ?? 9999) <= follow360.vw && (follow360.add?.right ?? 9999) <= follow360.vw;
   await p.getByTestId('landmark-next-close').click().catch(() => undefined);

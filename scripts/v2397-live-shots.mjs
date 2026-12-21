@@ -1,5 +1,5 @@
 /**
- * v23.97 라이브 검사 (Vercel 390×844) — 배포본이 0.8.97 (v23.97) 인지 실측하고, 평가용 화면을 촬영한다.
+ * v23.98 라이브 검사 (Vercel 390×844) — 배포본이 0.8.98 (v23.98) 인지 실측하고, 평가용 화면을 촬영한다.
  *   ① 번들·SW 버전(Vercel · Pages) · 구글맵 데모 키 한도 실측(콘솔·data-map-active)
  *   ② 지도 — 구글맵 회복 시 실화면(03-map-google) · 폴백 시 카드(고지+36px 링크) · 길찾기 한계 한 줄
  *   ③ 배지 근거 전체 이름(Google Maps / OpenStreetMap — 지금 그려진 지도)
@@ -14,11 +14,11 @@
  *   v23.75 — ②b 지도 메타 아코디언(접힘: 토글+한계 줄 · 펼침: 배지 4개) · ③b 히어로 정보 계층 · ⑥c 샘플 모달 CTA · ⑦b 로그인 버튼 위 한 줄
  *   평가용 10장(고정 v23.89 = v23.88 과 같은 10장): 00-home · 05h-landmark-followup · 03-map-basic · 03c-map-badges-open · 04b-home-density · 05-paywall-boundary · 05b-paywall-example · 06a-me-top · 05-guest-save-sheet · 05c-sample-report
  *   v23.91 — ⑤f 상단 토스트 13px·3.8초를 헤더 안 자리 확보(38+2=40px)로 올려 여행 정보 카드 겹침 0 · 미니 칩 11.5px · ⑦ 게스트 시트 상태 줄 0·다음 단계 띠 role=status '1단계 / 2단계' · ⑦-2 페이월 이용 안내 '지금 (베타) / 정식 출시 후 / 데이터·복원' · ⑤i 장소 출처 한 줄
- *   v23.97 — ⑧-3 복원 미리보기에 복원될 일정 제목(최대 3개 + '+ N건') · ⑤j 직접 입력 '예상 비용 (원화 기준)' + '해외도 원화로 환산해 적어요' + 짧은 현지어 주소 플레이스홀더 · ⑤f-1b 상단 토스트 × 닫기 버튼 + aria 안내 · 지도 로딩/폴백 일관성 · 보조 컷 09-place-detail 추가
+ *   v23.98 — ⑧-3 복원 미리보기에 복원될 일정 제목(최대 3개 + '+ N건') · ⑤j 직접 입력 '예상 비용 (원화 기준)' + '해외도 원화로 환산해 적어요' + 짧은 현지어 주소 플레이스홀더 · ⑤f-1b 상단 토스트 × 닫기 버튼 + aria 안내 · 지도 로딩/폴백 일관성 · 보조 컷 09-place-detail 추가
  *   v23.92 — ⑦ 게스트 시트 녹색 박스 축약('1/2 백업 저장' · '아직 없어요' 0 · 마지막 백업 줄은 백업 후에만) · ⑥-2 페이월 옵션 카드 두 줄('베타 기간: 이 기기 1대 무료 체험' / '출시 후: 1명 결제·최대 10명') · ⑤k 지도 링크 설명 말줄임 0 · ⑧-3 복원 전 미리보기 모달 보조 컷(08-restore-preview)
  *   v23.90 — ⑤f 랜드마크 1탭 완료 토스트 상단 컴팩트 알약 · 후속 안내 중 미니 칩 · ⑧-2 마이 배너 3줄 · ②b 외부 길찾기 36px · ⑤j 07b 해외 안내 줄 잘림 0
  *   v23.86 — ⑥⑦ 컷 구분(05b = '자세한 이용 안내' 펼침) · ⑧ 06a-me-top(마이 상단 백업·복원 카드) 추가
- *   v23.76 — 빈 일정 Day 탭 마이크로 안내 · 샘플 모달 CTA '무료로 써 보기' · 게스트 시트 통합 안내(하단 kakao 상자 0) · 페이월 CTA '베타 30일 무료 체험'
+ *   v23.76 — 빈 일정 Day 탭 마이크로 안내 · 샘플 모달 CTA '무료로 써 보기' · 게스트 시트 통합 안내(하단 kakao 상자 0) · 페이월 CTA '30일 무료 체험 켜기'
  *
  *   npm run v2389-live-shots
  */
@@ -599,7 +599,7 @@ try {
       Boolean(followLive.chip) && followLive.chip?.text === '이 기기에만 저장' && followLive.chip?.fs === 12 && (followLive.chip?.h ?? 99) <= 22 && followLive.chip?.right <= 390 && followLive.chip?.bottom <= (followLive.strip?.top ?? 0) && followLive.overlapChipFollow === false && followLive.overlapChipMap === false && /이 기기에만 저장/.test(followLive.chip?.aria ?? '') && beforeFollow.deviceChip === false,
       followLive.chip ? `chip "${followLive.chip.text}" ${followLive.chip.w}×${followLive.chip.h}@${followLive.chip.top}~${followLive.chip.bottom} · follow top=${followLive.strip?.top} · before=${beforeFollow.deviceChip}` : '미니 칩 없음',
     );
-    /* v23.97 ③ — 토스트 × 버튼·접근 안내 + 지도 로딩/폴백 일관성 실측 */
+    /* v23.98 ③ — 토스트 × 버튼·접근 안내 + 지도 로딩/폴백 일관성 실측 */
     const toastCloseLive = await p.evaluate(() => {
       const el = document.querySelector('[data-testid="toast"]');
       const close = el?.querySelector('[data-testid="toast-close"]');
@@ -645,7 +645,7 @@ try {
       toastCloseLive.skip ? `skip "${toastCloseLive.skip.text}" ${toastCloseLive.skip.rect?.w}×${toastCloseLive.skip.rect?.h}@${toastCloseLive.skip.rect?.left}~${toastCloseLive.skip.rect?.right} pe=${toastCloseLive.skip.pe} fs=${toastCloseLive.skip.fs} inLoad=${toastCloseLive.skip.inLoad} overlapAuto=${toastCloseLive.skip.overlapAuto} tiles=${toastCloseLive.tiles}` : `보조 버튼 없음(provider=${toastCloseLive.provider} tiles=${toastCloseLive.tiles}) — 이미 타일 ok 또는 폴백 완료`,
     );
     await shot(p, '05h-landmark-followup');
-    /* v23.97 ③ — 로딩 중 보조 버튼을 누르면 기다리지 않고 OSM 기본 지도로 즉시 전환된다(실측) */
+    /* v23.98 ③ — 로딩 중 보조 버튼을 누르면 기다리지 않고 OSM 기본 지도로 즉시 전환된다(실측) */
     if (toastCloseLive.skip) {
       await p.getByTestId('map-loading-skip').click().catch(() => undefined);
       await p.waitForTimeout(1400);
@@ -667,7 +667,7 @@ try {
         `provider ${toastCloseLive.provider}→${skipped.provider} · tiles=${skipped.tiles} · active=${skipped.active} · leaflet=${skipped.leaflet} · skipLeft=${skipped.skipLeft} · scrollW=${skipped.scrollW}`,
       );
     }
-    /* v23.97 ③ — 상단 토스트는 × 버튼으로도 닫힌다(본문 탭 닫기는 데모 검증과 공존) */
+    /* v23.98 ③ — 상단 토스트는 × 버튼으로도 닫힌다(본문 탭 닫기는 데모 검증과 공존) */
     await p.getByTestId('toast-close').click().catch(() => undefined);
     await p.waitForTimeout(250);
     const toastGone = await p.evaluate(() => ![...document.querySelectorAll('[role="status"]')].some((el) => /추가했어요/.test(el.innerText ?? '')));
@@ -680,7 +680,7 @@ try {
     await p.waitForTimeout(350);
     const afterCloseLive = await p.evaluate(() => ({ gone: !document.querySelector('[data-testid="landmark-next-action"]'), chip: Boolean(document.querySelector('[data-testid="guest-device-chip"]')), liveHint: Boolean(document.querySelector('[data-testid="live-hint"]')), guestStrip: Boolean(document.querySelector('[data-testid="guest-first-save-strip"]')) }));
     rec('⑤h [다음 행동 안내 닫기] → 안내 줄·미니 칩 사라짐 · 위치 공유 말풍선·게스트 띠 복귀', afterCloseLive.gone === true && afterCloseLive.chip === false && afterCloseLive.liveHint === true && afterCloseLive.guestStrip === true, `gone=${afterCloseLive.gone} chip=${afterCloseLive.chip} live=${afterCloseLive.liveHint} strip=${afterCloseLive.guestStrip}`);
-    /* v23.97 ⑤ — 평가 보조 컷 02-guest-strip: 후속 안내를 닫은 뒤 돌아온 게스트 띠 */
+    /* v23.98 ⑤ — 평가 보조 컷 02-guest-strip: 후속 안내를 닫은 뒤 돌아온 게스트 띠 */
     const stripAfter = await p.evaluate(() => {
       const el = document.querySelector('[data-testid="guest-first-save-strip"]');
       if (!el) return null;
@@ -762,7 +762,7 @@ try {
       manualLive.scrollW <= 390;
     rec("⑤j 라이브 직접 입력 예시 — 장소명 '예) 도톤보리' · 주소 '예) Dotonbori, Chuo-ku, Osaka' · '예상 비용 (원화 기준)' + '해외도 원화로 환산해 적어요' · 현지어 주소 '예) 大阪市中央区難波1-2-3' px-3 잘림 0 · 해외 안내 줄 푸터에 잘림 0 · 보조 컷 07b-place-manual", manualOk, `title "${manualLive.title}" · cost label "${manualLive.costLabel}" · hint "${manualLive.costHint?.text}" ${manualLive.costHint?.scrollW}/${manualLive.costHint?.clientW} · local "${manualLive.local?.placeholder}" ${manualLive.local?.phWidth} ≤ inner ${manualLive.local?.innerW} pad ${manualLive.local?.paddingLeft}/${manualLive.local?.paddingRight} · note ${manualLive.note?.top}~${manualLive.note?.bottom} ≤ body ${manualLive.body?.bottom} ≤ footer ${manualLive.footerTop} · visible=${noteVisible} · scrollW=${manualLive.scrollW}`);
     await shot(p, '07b-place-manual');
-    /* v23.97 07b — 360px 폭에서도 라벨·안내·짧은 플레이스홀더가 잘리지 않는지 실측 */
+    /* v23.98 07b — 360px 폭에서도 라벨·안내·짧은 플레이스홀더가 잘리지 않는지 실측 */
     await p.setViewportSize({ width: 360, height: 800 });
     await p.waitForTimeout(350);
     const manual360 = await p.evaluate(() => {
@@ -841,7 +841,7 @@ try {
   });
   rec(
     "⑥ 라이브 팀 패스 — 한 줄에 '한도 없이 · 리포트 CSV·PDF · 오프라인 팩' · 1~3줄 · 기준 줄 12px · 반복 베타 고지 다이어트(상단 칩·옵션 부제 0) · 베타 칩",
-    Boolean(pro) && /한도 없이/.test(pro?.text ?? '') && /CSV·PDF/.test(pro?.text ?? '') && /오프라인 팩/.test(pro?.text ?? '') && /링크 하나로/.test(pro?.text ?? '') && /일행과 함께/.test(pro?.text ?? '') && (pro?.lines ?? 0) >= 1 && (pro?.lines ?? 9) <= 3 && /베타 · 실결제 없음/.test(pro?.chip ?? '') && /3,900원/.test(pro?.priceSub?.text ?? '') && /출시 후 1명 결제로 최대 10명 · 유료 전환 예정/.test(pro?.baseline ?? '') && pro?.baselineFs === 12 && pro?.topChip === false && pro?.optSub === false,
+    Boolean(pro) && /한도 없이/.test(pro?.text ?? '') && /CSV·PDF/.test(pro?.text ?? '') && /오프라인 팩/.test(pro?.text ?? '') && /링크 하나로/.test(pro?.text ?? '') && /일행과 함께/.test(pro?.text ?? '') && (pro?.lines ?? 0) >= 1 && (pro?.lines ?? 9) <= 3 && /지금 무료 · 실결제 없음/.test(pro?.chip ?? '') && /3,900원/.test(pro?.priceSub?.text ?? '') && /출시 후 1명 결제로 최대 10명 · 유료 전환 예정/.test(pro?.baseline ?? '') && pro?.baselineFs === 12 && pro?.topChip === false && pro?.optSub === false,
     pro ? `l${pro.lines} "${pro.text.slice(0, 64)}" · 칩 "${pro.chip}" · 기준줄 fs=${pro.baselineFs} · topChip=${pro.topChip} optSub=${pro.optSub} · 경계카드 아래 ${pro.glanceBottom} / CTA 위 ${pro.ctaTop}` : '없음',
   );
   rec(
@@ -855,8 +855,8 @@ try {
     pro ? `hint=${pro.hint ?? '없음'} sub=${pro.hintSub ?? '없음'} · baseline "${pro.baseline}" · 경계 카드 아래 ${pro.glanceBottom} ≤ CTA 위 ${pro.ctaTop}` : '없음',
   );
   rec(
-    "⑥d 라이브 페이월 CTA — '베타 30일 무료 체험' · 아래 칩 '베타 · 실결제 없음' · 실결제 없이 기능이 켜진다는 한 줄",
-    /베타 30일 무료 체험/.test(pro?.ctaText ?? '') && /베타 · 실결제 없음/.test(pro?.chip ?? '') && /누르면 30일 기능이 바로 켜져요/.test(pro?.ctaNote ?? ''),
+    "⑥d 라이브 페이월 CTA — '30일 무료 체험 켜기' · 아래 칩 '지금 무료 · 실결제 없음' · 실결제 없이 기능이 켜진다는 한 줄",
+    /30일 무료 체험 켜기/.test(pro?.ctaText ?? '') && /지금 무료 · 실결제 없음/.test(pro?.chip ?? '') && /누르면 30일 기능이 바로 켜져요/.test(pro?.ctaNote ?? ''),
     `CTA "${pro?.ctaText ?? ''}" · 칩 "${pro?.chip ?? ''}"`,
   );
   const passItems = await p.evaluate(() => {
@@ -868,7 +868,7 @@ try {
     passItems.length === 5 && [/^AI 코스\s*2회↑ 무제한$/, /^영수증\s*3장↑ 무제한$/, /^정산 리포트\s*CSV·PDF$/, /^오프라인팩\s*저장·열람$/, /^포토북 사진 담기\s*30장↑ 무제한$/].every((re) => passItems.some((t) => re.test(t))) && (pro?.glanceBottom ?? 9999) <= (pro?.ctaTop ?? 0),
     `항목 ${passItems.length}개 · 카드 아래 ${pro?.glanceBottom} ≤ CTA ${pro?.ctaTop} · ${passItems.join(' / ').slice(0, 100)}`,
   );
-  /* v23.97 ④ — '패스에서 열려요' 마지막 포토북 행이 2열 규격(같은 높이 두 칸)으로 앉았는지 실측 */
+  /* v23.98 ④ — '패스에서 열려요' 마지막 포토북 행이 2열 규격(같은 높이 두 칸)으로 앉았는지 실측 */
   const photoRow = await p.evaluate(() => {
     const unlocks = document.querySelector('[data-testid="pro-pass-unlocks"]');
     const lis = unlocks ? [...unlocks.querySelectorAll('li')] : [];
@@ -1044,13 +1044,13 @@ try {
     meBannerLive.lines >= 2 && meBannerLive.lines <= 3 && meBannerLive.bodyH <= 66 && /1\/2 백업 저장 → 2\/2 Google 로그인 → 복원/.test(meBannerLive.body) && /카카오 로그인은 새 계정으로 시작돼요/.test(meBannerLive.body) && !/게스트 일정이 사라질/.test(meBannerLive.body) && !/불러오면 이어져요/.test(meBannerLive.body) && !/지금 일정 그대로 이어지고/.test(meBannerLive.body) && meBannerLive.bannerH <= 320,
     `본문 ${meBannerLive.lines}줄 h=${meBannerLive.bodyH} · 배너 h=${meBannerLive.bannerH} · "${meBannerLive.body.slice(0, 90)}"`,
   );
-  /* v23.97 ① — 마이 경고 카드 버튼 우선순위를 게스트 저장 시트와 통일(1/2 백업 저장 주 강조 → 2/2 Google 보조) */
+  /* v23.98 ① — 마이 경고 카드 버튼 우선순위를 게스트 저장 시트와 통일(1/2 백업 저장 주 강조 → 2/2 Google 보조) */
   rec(
     "⑧-2b 라이브 마이 경고 카드 버튼 우선순위 — '1/2 백업 저장' 주 강조(브랜드 채움 · 44px · primary) → '2/2 Google로 로그인' 보조(흰 테두리 · 44px · secondary) · GuestSaveSheet 와 같은 순서 · 나중에 유지",
     Boolean(meBannerLive.backup && meBannerLive.google) && /^1\/2\s*백업 저장$/.test(meBannerLive.backup?.text ?? '') && meBannerLive.backup?.emphasis === 'primary' && meBannerLive.backup?.bg === 'rgb(49, 134, 255)' && /255, 255, 255/.test(meBannerLive.backup?.color ?? '') && (meBannerLive.backup?.h ?? 0) >= 44 && /^2\/2\s*Google로 로그인$/.test(meBannerLive.google?.text ?? '') && meBannerLive.google?.emphasis === 'secondary' && meBannerLive.google?.bg === 'rgb(255, 255, 255)' && (meBannerLive.google?.h ?? 0) >= 44 && (meBannerLive.backup?.top ?? 9999) < (meBannerLive.google?.top ?? 0) && meBannerLive.scrollW <= 390,
     meBannerLive.backup ? `백업 "${meBannerLive.backup.text}" ${meBannerLive.backup.h}px bg=${meBannerLive.backup.bg} emphasis=${meBannerLive.backup.emphasis} top=${meBannerLive.backup.top} · Google "${meBannerLive.google?.text}" ${meBannerLive.google?.h}px bg=${meBannerLive.google?.bg} color=${meBannerLive.google?.color} emphasis=${meBannerLive.google?.emphasis} top=${meBannerLive.google?.top} · scrollW=${meBannerLive.scrollW}` : '경고 카드 버튼 없음',
   );
-  /* v23.97 교차검증 [제안] — 360px 에서 '2/2 Google로 로그인' + '나중에' 한 행이 꺾이거나 넘치지 않는지 실측 */
+  /* v23.98 교차검증 [제안] — 360px 에서 '2/2 Google로 로그인' + '나중에' 한 행이 꺾이거나 넘치지 않는지 실측 */
   await p.setViewportSize({ width: 360, height: 800 });
   await p.waitForTimeout(350);
   const warn360 = await p.evaluate(() => {
@@ -1248,7 +1248,7 @@ try {
     meTop ? `카드 ${meTop.top}~${meTop.bottom}(h=${meTop.h}) ≤ vh ${meTop.vh} · 복원 ${meTop.restoreH}px · 저장 ${meTop.exportH}px · 시범 안내 top=${meTop.trialTop}` : '카드 없음',
   );
   await shot(p, '06a-me-top');
-  /* v23.97 ⑧ — 보조 컷: 복원 전 미리보기 모달(restore-preview)을 라이브에서 열어 일정 제목까지 촬영 → 취소(복원 안 함) */
+  /* v23.98 ⑧ — 보조 컷: 복원 전 미리보기 모달(restore-preview)을 라이브에서 열어 일정 제목까지 촬영 → 취소(복원 안 함) */
   let previewLive = null;
   const liveBackupJson = liveBackup && existsSync(liveBackup) ? JSON.parse(readFileSync(liveBackup, 'utf8')) : null;
   const liveBackupTitles = (liveBackupJson?.data?.plans ?? []).map((b) => String(b?.plan?.title ?? '').trim());
@@ -1299,7 +1299,7 @@ try {
       afterPreviewCancel.preview === false && afterPreviewCancel.notice === false,
     previewLive ? `date "${previewLive.date}" · count "${previewLive.count}" · titles "${previewLive.titles?.text}" (h=${previewLive.titles?.h} scrollW=${previewLive.titles?.scrollW}/${previewLive.titles?.clientW} · 백업 ${liveBackupTitles.length}건) · h=${previewLive.h} · 취소 후 preview=${afterPreviewCancel.preview} notice=${afterPreviewCancel.notice}` : '미리보기 모달 없음',
   );
-  /* v23.97 ④ — 보조 컷: 장소 상세 시트(PlaceDetailSheet 출처 표기) 09-place-detail */
+  /* v23.98 ④ — 보조 컷: 장소 상세 시트(PlaceDetailSheet 출처 표기) 09-place-detail */
   let placeDetailLive = null;
   await p.goto(`${BASE}/#/stash`, { waitUntil: 'networkidle' }).catch(() => undefined);
   await p.waitForTimeout(1400);
@@ -1382,7 +1382,7 @@ try {
     }
     meText = await p.evaluate(() => document.body.innerText);
   }
-  /* v23.97 ⑦ — 06-me-version 캡처 보완: 버전 줄(me-version-row)을 화면 안(가운데)으로 스크롤한 뒤
+  /* v23.98 ⑦ — 06-me-version 캡처 보완: 버전 줄(me-version-row)을 화면 안(가운데)으로 스크롤한 뒤
      잘리지 않고 화면에 온전히 들어왔는지 실측하고 촬영한다(직전 v23.96 컷은 상단만 담겨 버전이 화면 밖). */
   await p.evaluate(() => {
     const row = document.querySelector('[data-testid="me-version-row"]');
@@ -1411,7 +1411,7 @@ try {
   );
   await shot(p, '06-me-version');
 
-  /* v23.97 ⑤ — 평가 보조 컷 08-faq-toast: 마이 › 자주 묻는 질문(FAQ)에서 '알림(토스트)' 문답을 펼쳐 촬영 */
+  /* v23.98 ⑤ — 평가 보조 컷 08-faq-toast: 마이 › 자주 묻는 질문(FAQ)에서 '알림(토스트)' 문답을 펼쳐 촬영 */
   await p.evaluate(() => window.scrollTo(0, 0)).catch(() => undefined);
   await p.waitForTimeout(300);
   const faqBtn = p.getByText('자주 묻는 질문 (FAQ)').first();
@@ -1463,6 +1463,6 @@ try {
   await browser.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.97 라이브 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} · 게스트 정리 ${cleanup} ====`);
+console.log(`\n==== v23.98 라이브 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} · 게스트 정리 ${cleanup} ====`);
 console.log(`원본(2x): ${SRC}`);
 if (failed.length) process.exitCode = 1;

@@ -43,8 +43,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.97', BUILD_TAG);
-  ok(pkg.version === '0.8.97', pkg.version);
+  ok(BUILD_TAG === 'v23.98', BUILD_TAG);
+  ok(pkg.version === '0.8.98', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -80,7 +80,7 @@ check("③ 페이월 — 옵션 카드 '베타 무료' + 보조 줄 '출시 후 
   ok(!/정식 출시 후 팀 패스 3,900원 예정/.test(pro), '기준 줄에 옛 금액 문구가 남아 금액이 두 곳이 된다');
   const outsideTerms = pro.replace(/<details[\s\S]*?<\/details>/g, '');
   ok((outsideTerms.match(/3,900원/g) ?? []).length === 1, `약관 밖 3,900원 표기가 ${(outsideTerms.match(/3,900원/g) ?? []).length}곳이다(1곳이어야 함)`);
-  ok(!/data-testid="pro-option-hint"/.test(pro) && !/data-testid="pro-option-hint-sub"/.test(pro), '옵션 카드 힌트 두 줄이 남았다(v23.97 제거)');
+  ok(!/data-testid="pro-option-hint"/.test(pro) && !/data-testid="pro-option-hint-sub"/.test(pro), '옵션 카드 힌트 두 줄이 남았다(v23.98 제거)');
   return "옵션 카드 '베타 무료' + '출시 후 3,900원'(12px) · 기준 줄 '출시 후 1명 결제로 최대 10명 · 유료 전환 예정' · 3,900원 1곳";
 });
 
