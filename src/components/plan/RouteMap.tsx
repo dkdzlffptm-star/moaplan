@@ -114,22 +114,31 @@ export function RouteMap({
    * 다른 상태 변화에 반응해 스크롤이 튀지 않게 metaWasOpen 으로 상승 에지를 가둔다).
    */
   const metaWasOpen = useRef(false);
+  /* 구간 칩 목록의 아래 끝이 하단 탭바에 걸리면 그만큼 즉시 내려 준다(애니메이션 없음). */
+  const scrollSegmentsAboveNav = () => {
+    const segs = rootRef.current?.querySelector('[data-testid="route-map-segments"]') ?? null;
+    if (!segs) return;
+    const nav = document.querySelector('nav.fixed.inset-x-0.bottom-0');
+    const navTop = nav ? nav.getBoundingClientRect().top : window.innerHeight;
+    const overlapPx = segs.getBoundingClientRect().bottom - (navTop - 10);
+    if (overlapPx > 0) window.scrollBy(0, Math.ceil(overlapPx));
+  };
   useEffect(() => {
     const rising = metaOpen && !metaWasOpen.current;
     metaWasOpen.current = metaOpen;
     if (!rising || !show) return;
-    const timer = window.setTimeout(() => {
-      const segs = rootRef.current?.querySelector('[data-testid="route-map-segments"]') ?? null;
-      if (!segs) return;
-      const nav = document.querySelector('nav.fixed.inset-x-0.bottom-0');
-      const navTop = nav ? nav.getBoundingClientRect().top : window.innerHeight;
-      const bottom = segs.getBoundingClientRect().bottom;
-      const overlapPx = bottom - (navTop - 10);
-      /* 즉시 이동(애니메이션 없음) — 펼침 직후 바로 아래 카드까지 한 번에 시야에 들어오게 한다. */
-      if (overlapPx > 0) window.scrollBy(0, Math.ceil(overlapPx));
-    }, 60);
+    const timer = window.setTimeout(scrollSegmentsAboveNav, 60);
     return () => window.clearTimeout(timer);
   }, [metaOpen, show]);
+  /*
+   * v23.102 보강(실화면 재확인) — 펼친 뒤 배지를 눌러 근거 상자(map-badge-detail)가 열릴 때도 카드가 ~30px
+   * 더 길어져 마지막 구간 칩이 다시 탭바에 걸렸다. 근거가 열리는 순간에도 같은 보정을 한 번 더 한다.
+   */
+  useEffect(() => {
+    if (!metaOpen || !badgeDetail) return;
+    const timer = window.setTimeout(scrollSegmentsAboveNav, 60);
+    return () => window.clearTimeout(timer);
+  }, [badgeDetail, metaOpen]);
   /**
    * 지도 출처 근거는 **지금 그려진 지도**를 말해야 한다 — 구글맵을 보면서 'OpenStreetMap'이라고 적으면
    * v23.23 에서 한 번 고쳤던 잘못 읽기(배지 쪽)를 상세 문장에서 되풀이하는 셈이다.

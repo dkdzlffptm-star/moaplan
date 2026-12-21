@@ -934,6 +934,15 @@ try {
       Boolean(pre.segs && pre.navTop != null && post.body && post.segs) && post.segs.bottom <= post.navTop && post.chips.length >= 1 && post.chips.every((c) => c.right <= 390) && post.scrollW <= 390 && post.y >= pre.y,
       `pre segs ${pre.segs?.top}~${pre.segs?.bottom} nav ${pre.navTop} y=${pre.y} → post segs ${post.segs?.top}~${post.segs?.bottom} nav ${post.navTop} y=${post.y} · chips=${post.chips.length} · scrollW=${post.scrollW}`,
     );
+    /* v23.102 보강 — 펼친 뒤 배지 근거를 열어도 마지막 구간 칩이 탭바 위에 남는다 */
+    await p.getByTestId('map-badge-source').click().catch(() => undefined);
+    await p.waitForTimeout(600);
+    const afterDetail = await readSegs();
+    record(
+      '⑯-2 390px — 펼친 뒤 배지 근거 상자를 열어도 구간 칩 목록 아래 끝이 탭바 위 유지(자동 스크롤 한 번 더) · 넘침 0',
+      Boolean(afterDetail.body && afterDetail.segs) && afterDetail.segs.bottom <= afterDetail.navTop && afterDetail.scrollW <= 390,
+      `detail open: segs ${afterDetail.segs?.top}~${afterDetail.segs?.bottom} nav ${afterDetail.navTop} y=${afterDetail.y} · scrollW=${afterDetail.scrollW}`,
+    );
     await shot(p, '08-map-meta-autoscroll-390');
     await ctx.close();
   }

@@ -97,6 +97,7 @@ check('③ 03c 지도 메타 펼침 자동 스크롤 — 구간 칩 목록이 �
   ok(/nav\.fixed\.inset-x-0\.bottom-0/.test(eff), '하단 탭바를 찾지 않는다');
   ok(/overlapPx > 0\) window\.scrollBy\(0, Math\.ceil\(overlapPx\)\)/.test(eff), '넘친 만큼 스크롤하지 않는다');
   ok(/\}, \[metaOpen, show\]\);/.test(eff) && !/\[metaOpen, show, day, plan\.id\]/.test(eff), '펼침이 닫힘→열림으로 바뀔 때만 돈다(day·plan 변경에 반응하지 않게)');
+  ok(/if \(!metaOpen \|\| !badgeDetail\) return;/.test(eff) && /\}, \[badgeDetail, metaOpen\]\);/.test(eff), '배지 근거 상자를 열 때의 보정이 없다');
   ok(/data-testid="route-map-segments"/.test(rm), '구간 목록 testid 유지');
   const chk = read('scripts/v23102-check.mjs');
   ok(/route-map-segments/.test(chk) && /nav\.fixed|tabbar|bottomNav/.test(chk), '화면 검사가 탭바 가림 보정을 확인하지 않는다');
