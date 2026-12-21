@@ -365,6 +365,8 @@ export function PlanScreen({
     backupConfirmed: isBackupConfirmed(readLastBackupAt()),
     dismissed: guestStripClosed || guestStripDismissed(),
   });
+  /** v23.99 ⑤ — 공유 시트 게스트 백업 안내가 지금 백업 상태(전/후)를 말하도록 기기 기억을 읽는다. */
+  const guestBackupAt = user.is_guest ? readLastBackupAt() : null;
   /** 안내를 닫은 뒤에 공유 시트를 이어서 열지 */
   const shareAfterNudge = useRef(false);
   /** 한 번만 자동으로 열고, 같은 일정을 다시 열 때는 열지 않게 표시를 지운다. */
@@ -839,6 +841,36 @@ export function PlanScreen({
       alive = false;
     };
   }, [plan?.destination]);
+
+  /**
+   * v23.99 ② — 날씨 폴백 줄의 '다시 시도'. 무료 API(Open-Meteo) 일일 한도·일시 오류 뒤
+   * 강제 재조회(force)로 살아 있는 예보를 다시 받는다. 실패하면 폴백 줄이 그대로 남는다.
+   */
+  const [weatherRetrying, setWeatherRetrying] = useState(false);
+  /* v23.99 교차검증 [하] — 재시도 응답이 목적지 변경·언마운트 뒤 늦게 도착해 현재 forecast 를 덮어쓰지 않게 요청 식별자로 가둔다. */
+  const weatherRetrySeq = useRef(0);
+  useEffect(() => {
+    weatherRetrySeq.current += 1;
+    setWeatherRetrying(false);
+    return () => {
+      weatherRetrySeq.current += 1;
+    };
+  }, [plan?.destination]);
+  const retryWeather = useCallback(() => {
+    const destination = plan?.destination?.trim() ?? '';
+    if (!destination || weatherRetrying) return;
+    setWeatherRetrying(true);
+    const seq = ++weatherRetrySeq.current;
+    fetchForecast(destination, true)
+      .then((info) => {
+        if (seq !== weatherRetrySeq.current) return;
+        setForecast(info);
+      })
+      .catch(() => undefined)
+      .finally(() => {
+        if (seq === weatherRetrySeq.current) setWeatherRetrying(false);
+      });
+  }, [plan?.destination, weatherRetrying]);
 
   // 해외 일정은 여행지 현지 날짜의 Day를 처음에 펼친다 — 기기가 한국이어도 파리의 '오늘'을 본다.
   // (사용자가 Day 탭을 직접 누른 뒤에는 건드리지 않는다.)
@@ -2668,7 +2700,15 @@ export function PlanScreen({
             actions={actions}
           />
         )}
-        {subTab === 'checklist' && <ChecklistTab plan={plan} onChanged={setPlan} forecast={forecast} />}
+        {subTab === 'checklist' && (
+          <ChecklistTab
+            plan={plan}
+            onChanged={setPlan}
+            forecast={forecast}
+            onRetryWeather={retryWeather}
+            weatherRetrying={weatherRetrying}
+          />
+        )}
         {subTab === 'split' && <SplitTab plan={plan} onPlanChanged={setPlan} onOpenPaywall={openPaywall} />}
       </main>
 
@@ -3210,8 +3250,8 @@ export function PlanScreen({
             {/* v23.42 ③ — 저장·백업 신뢰를 공유 시트에도 한 줄(마이에만 있던 안내를 넓힘)
                 v23.50 ③ — 같은 줄은 그대로 두고, 게스트에게는 그 **바로 아래에 누를 수 있는 재진입점**을 붙인다.
                 자동 1회 안내를 닫은 뒤에도 '어디에 저장되는지'를 다시 확인할 수 있는 자연스러운 자리다. */}
-            <p className="mt-1.5 flex items-start gap-1 text-[10px] leading-relaxed text-ink-mute" data-testid="share-store-note">
-              <ShieldCheck size={11} className="mt-[1px] shrink-0 text-brand" />
+            <p className="mt-1.5 flex items-start gap-1 text-[12px] leading-relaxed text-ink-soft" data-testid="share-store-note">
+              <ShieldCheck size={12} className="mt-[2px] shrink-0 text-brand" aria-hidden="true" />
               <span className="min-w-0 flex-1">
                 {tr(
                   '일정은 자동 저장돼요 · 기기를 바꾸려면 마이페이지에서 백업을 저장하고, 로그인 뒤 복원해요.',
@@ -3219,16 +3259,31 @@ export function PlanScreen({
                 )}
               </span>
             </p>
+            {/*
+             * v23.99 ⑤ — 게스트가 공유하는 시점에 백업·복원 안내를 한 번 더, 지금 백업 상태와 함께 보여 준다
+             * (GPT-6 Luna·Haiku: 게스트 이전 안내를 공유 시점에 재노출). 흐린 회색 한 줄 + 작은 링크 대신
+             * 따뜻한 안내 상자와 32px 버튼으로 올리고, 누르면 GuestSaveSheet(저장·백업 안내)가 열린다.
+             */}
             {user.is_guest && (
-              <button
-                type="button"
-                onClick={() => setSaveInfoManual(true)}
-                className="mt-1 inline-flex min-h-[28px] items-center gap-0.5 text-[10.5px] font-bold text-brand"
-                data-testid="share-store-reopen"
+              <div
+                className="mt-1.5 flex items-center justify-between gap-2 rounded-xl bg-[#FFF9EC] px-2 py-1.5 ring-1 ring-[#F3D9A4]"
+                data-testid="share-guest-transfer"
               >
-                {tr('게스트 · 저장 위치·백업 안내 다시 보기', 'Guest · see where it is saved and how to back up')}
-                <ChevronRight size={11} />
-              </button>
+                <p className="min-w-0 text-[12px] font-semibold leading-snug text-[#7A5A12]">
+                  {guestBackupAt
+                    ? tr('1/2 백업 저장됨 · 로그인 뒤 마이 › ‘백업 파일에서 복원’으로 옮겨요', '1/2 backed up · sign in, then restore from My page')
+                    : tr('아직 이 기기에만 있어요 · 공유 전에 백업 저장 → 로그인 → 복원', 'On this device only · back up → sign in → restore before sharing')}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setSaveInfoManual(true)}
+                  className="inline-flex min-h-[32px] shrink-0 items-center gap-0.5 rounded-full bg-white px-2.5 text-[12px] font-bold text-brand ring-1 ring-brand-200 active:bg-brand-50"
+                  data-testid="share-store-reopen"
+                >
+                  {tr('백업·복원 안내', 'Backup & restore')}
+                  <ChevronRight size={12} aria-hidden="true" />
+                </button>
+              </div>
             )}
           </div>
 

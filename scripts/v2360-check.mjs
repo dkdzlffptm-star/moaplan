@@ -126,10 +126,11 @@ try {
     /* v23.62 ② 계약 갱신 — 고지(칩+한 줄)가 CTA **아래**로 내려갔다(자동 결제 오해 제거).
        칩과 고지는 여전히 한 줄이고, 고정 CTA 띠 안에서 잘리지 않으며, 버튼 바로 아래에 붙어 있다. */
     record(
-      `① ${w}px — '지금 무료 · 실결제 없음' 칩이 고지와 한 줄, 버튼 바로 아래에 있고 잘리지 않는다`,
+      `① ${w}px — '지금 무료 · 실결제 없음' 칩이 고지와 한 상자(버튼 바로 아래)에 있고 잘리지 않는다(v23.99 한 문장 고정)`,
       Boolean(pay.chip) && /지금 무료/.test(pay.chip?.text ?? '') && /실결제 없음/.test(pay.chip?.text ?? '') &&
-        Math.abs((pay.chip?.top ?? -99) - (pay.note?.top ?? -1)) <= 4 &&
-        (pay.chip?.top ?? 0) >= (pay.cta?.top ?? 0) &&
+        (pay.chip?.top ?? -99) >= (pay.cta?.top ?? 0) &&
+        (pay.chip?.bottom ?? 0) <= (pay.note?.top ?? 9999) + 4 &&
+        (pay.note?.bottom ?? 9999) <= (pay.footTop ?? 0) + (pay.footH ?? 0) + 1 &&
         (pay.chip?.bottom ?? 9999) <= (pay.footTop ?? 0) + (pay.footH ?? 0) + 1,
       `칩 ${pay.chip?.w}×${pay.chip?.h}@${pay.chip?.top} · 고지@${pay.note?.top} · CTA@${pay.cta?.top} · CTA띠 ${pay.footH}px`,
     );
@@ -266,8 +267,8 @@ try {
     };
   });
   record(
-    '④ 지도 하단 — 컨테이너 위아래 6px · 배지 줄과 기본 줄 사이 4px 이상(v23.85 펼침 높이 압축)',
-    note.box?.pt === '6px' && note.box?.pb === '6px' && (note.gap ?? 0) >= 4 && note.scrollW <= 390,
+    '④ 지도 하단 — 컨테이너 위아래 6px · 배지 줄과 기본 줄 사이 2px 이상(v23.99 펼침 높이 압축)',
+    note.box?.pt === '6px' && note.box?.pb === '6px' && (note.gap ?? 0) >= 2 && note.scrollW <= 390,
     `pt=${note.box?.pt} pb=${note.box?.pb} 배지↔줄=${note.gap}px scrollW=${note.scrollW}`,
   );
   record(

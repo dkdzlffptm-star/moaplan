@@ -38,6 +38,12 @@ export interface ForecastInfo {
   /** 오늘부터 16일치 */
   days: DailyForecast[];
   source: 'live' | 'estimate';
+  /**
+   * v23.99 ② — 무료 날씨 API(Open-Meteo) 한도·실패로 **추정값 대체 폴백**을 보여 주는 중인지.
+   * true 이면 준비물 탭은 추정 날씨 카드 대신 '날씨를 잠시 불러올 수 없어요 · 다시 시도' 폴백을 띄운다.
+   * 캐시에는 저장하지 않는다(다음 방문·재시도에서 다시 살아 있는 날씨를 받기 위해).
+   */
+  failed?: boolean;
   fetchedAt: string;
 }
 
@@ -246,6 +252,8 @@ export async function fetchForecast(destination: string, force = false): Promise
     current: { ...estimateWeather(coord.climate, new Date().getMonth() + 1), location: coord.label },
     days: [],
     source: 'estimate',
+    /* v23.99 ② — 실시간 실패(HTTP 429/오프라인/형식 오류)라서 '추정'이 아니라 '실패'로 표시한다. */
+    failed: true,
     fetchedAt: new Date().toISOString(),
   });
 

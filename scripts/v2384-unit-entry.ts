@@ -42,8 +42,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.98', BUILD_TAG);
-  ok(pkg.version === '0.8.98', pkg.version);
+  ok(BUILD_TAG === 'v23.99', BUILD_TAG);
+  ok(pkg.version === '0.8.99', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -153,7 +153,7 @@ check("⑤ 페이월 5행 비교 정리 — 중복 접힌 비교표(pro-compare-
   ok(/정산 리포트/.test(prev) && /오프라인 팩/.test(prev) && /↗/.test(prev), '미리보기 버튼 라벨이 없다');
   ok(/data-testid="pro-terms-accordion"/.test(pro), '자세한 이용 안내는 남아야 한다');
   ok(/data-testid="pro-compare-glance"/.test(pro) && /data-testid="pro-free-baseline"/.test(pro) && /data-testid="pro-free-forever"/.test(pro), '경계 카드 구조가 사라졌다');
-  ok(/지금은 베타 기간 · 이 기기 1대에서 무료/.test(pro) && /출시 후 1명 결제로 최대 10명 · 유료 전환 예정/.test(pro), '기준 줄 문구가 바뀌었다(v23.98 상태 두 줄 정리)');
+  ok(/지금은 베타 기간 · 이 기기 1대에서 무료/.test(pro) && /출시 후 1명 결제로 최대 10명 · 유료 전환 예정/.test(pro), '기준 줄 문구가 바뀌었다(v23.99 상태 두 줄 정리)');
   const outsideTerms = pro.replace(/<details[\s\S]*?<\/details>/g, '');
   ok((outsideTerms.match(/3,900원/g) ?? []).length === 1, '3,900원 표기가 한 곳(기준 줄)이 아니다');
   return '비교표 제거 · 격자 5칸(CSV·PDF·저장·열람) · 미리보기 한 줄(28px) · 이용 안내 유지 · 3,900원 1회';

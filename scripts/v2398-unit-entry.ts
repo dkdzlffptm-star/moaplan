@@ -1,6 +1,6 @@
 /**
- * v23.98 단위 검증 — 외부 평가 v23.97 후보(무료 범위)와 Gemini Pro 교차검증 [하]/[제안]을 실제 코드로 확인한다.
- *   ① 버전·서비스워커 일치(package.json · version.ts · sw.js = 0.8.98 / v23.98) · 검사 3종 등록
+ * v23.99 단위 검증 — 외부 평가 v23.97 후보(무료 범위)와 Gemini Pro 교차검증 [하]/[제안]을 실제 코드로 확인한다.
+ *   ① 버전·서비스워커 일치(package.json · version.ts · sw.js = 0.8.99 / v23.99) · 검사 3종 등록
  *   ② 03c 지도 폴백 설명 상자 문구 동기화 — RouteMap sourceDetail 이 폴백(activeMap basic · storedChoice !== basic)일 때
  *      'OpenStreetMap(오픈스트리트맵) · 구글맵이 지금 안 떠서 기본 지도로 보는 중이에요. 거리·도보는 어림값이고 영업시간·평점은 담기지 않아요.'
  *      · 출처 배지 title·근거 상자 모두 sourceDetail · fallbackNotice 첫 줄·fallbackWhy(46자) 계약 유지
@@ -40,15 +40,15 @@ const read = (file: string) => readFileSync(file, 'utf8');
 const code = (file: string) => read(file).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 
 /* ① */
-check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.98 검사 3종 등록', () => {
+check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.99 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
   ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.98', BUILD_TAG);
-  ok(pkg.version === '0.8.98', pkg.version);
+  ok(BUILD_TAG === 'v23.99', BUILD_TAG);
+  ok(pkg.version === '0.8.99', pkg.version);
   for (const name of ['verify:v2398:unit', 'verify:v2398', 'v2398-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -93,7 +93,7 @@ check("④ 페이월 '베타' 표시 한 곳 — 기준 줄만 · CTA '30일 무
   ok(!/베타 · 실결제 없음/.test(pro), "옛 칩 '베타 · 실결제 없음' 이 남았다");
   ok(/tr\('지금은 베타 기간 · 이 기기 1대에서 무료', 'Beta period now · free on this device'\)/.test(pro), '기준 줄(지금)이 바뀌었다');
   ok(/tr\('출시 후 1명 결제로 최대 10명 · 유료 전환 예정', 'After launch: one payer, up to 10 people · paid plan'\)/.test(pro), '기준 줄(출시 후)이 바뀌었다');
-  ok(/tr\('누르면 30일 기능이 바로 켜져요', 'Turns on 30-day features right away'\)/.test(pro), 'CTA 아래 한 줄이 바뀌었다');
+  ok(/tr\(\s*'누르면 30일 기능이 바로 켜져요 · 출시 후에만 1명이 결제해요',\s*'Turns on 30-day features right away · after launch, only one person pays',\s*\)/.test(pro), 'CTA 아래 한 줄이 바뀌었다(v23.99 한 문장 고정)');
   const outsideTerms = pro.replace(/<details[\s\S]*?<\/details>/g, '');
   const betaStrings = [...outsideTerms.matchAll(/tr\('([^']*)'[^)]*\)/g)].map((m) => m[1]).filter((t) => t.includes('베타'));
   ok(betaStrings.length === 4 && betaStrings.filter((t) => /팀 패스 체험 중|체험을 껐어요|체험 끄기/.test(t)).length === 3 && betaStrings.some((t) => t === '지금은 베타 기간 · 이 기기 1대에서 무료'), `약관 밖 '베타' 문구가 예상과 다르다: ${JSON.stringify(betaStrings)}`);
@@ -196,5 +196,5 @@ check('⑧ 무료 원칙·보류 항목 불변 · 게스트 띠 직행 유지', 
 });
 
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.98 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.99 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

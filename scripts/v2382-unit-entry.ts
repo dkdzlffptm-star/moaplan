@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.98', BUILD_TAG);
-  ok(pkg.version === '0.8.98', pkg.version);
+  ok(BUILD_TAG === 'v23.99', BUILD_TAG);
+  ok(pkg.version === '0.8.99', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -75,7 +75,7 @@ check('③ 남은 12px 미만 정리 — 지도 배지·페이월 기준 줄·�
   const badgesAt = rm.indexOf('data-testid="map-badges"');
   const badgeBlock = rm.slice(badgesAt, rm.indexOf('data-testid="map-badge-detail"'));
   ok((badgeBlock.match(/text-\[12px\]/g) ?? []).length >= 4, '지도 배지 4개가 12px 가 아니다');
-  ok(/px-1 py-0\.5 text-\[12px\] font-bold tracking-tight/.test(badgeBlock), '지도 배지가 한 줄에 들어가는 여백이 아니다');
+  ok(/px-1\.5 py-0 text-\[12px\] font-bold tracking-tight/.test(badgeBlock), '지도 배지가 한 줄에 들어가는 여백이 아니다');
   const pro = code('src/components/ProModal.tsx');
   ok(!/text-\[(9|9\.5|10|10\.5|11|11\.5)px\]/.test(pro), '페이월에 12px 미만 글자가 남았다');
   ok(/text-\[12px\] leading-snug text-ink-soft" data-testid="pro-free-basis"/.test(pro), '페이월 기준 줄이 12px 가 아니다');
@@ -95,7 +95,7 @@ check('④ 페이월 베타 고지 다이어트 — 기준 줄 + CTA 2곳으로 
   ok(!/정식 출시 후 유료(?! 전환 예정)/.test(pro), "옵션 카드 '정식 출시 후 유료' 부제가 남았다");
   ok(!/출시 후 유료 · 30일/.test(pro), "비교표 '출시 후 유료' 반복이 남았다");
   ok(!/베타에서는 지금 쓰는 기기에서 세요/.test(pro), '무료 한도 줄에 베타 반복이 남았다');
-  ok(/지금은 베타 기간 · 이 기기 1대에서 무료/.test(pro) && /출시 후 1명 결제로 최대 10명 · 유료 전환 예정/.test(pro), '기준 줄(첫 번째 고지)이 사라졌다(v23.98 상태 두 줄 정리)');
+  ok(/지금은 베타 기간 · 이 기기 1대에서 무료/.test(pro) && /출시 후 1명 결제로 최대 10명 · 유료 전환 예정/.test(pro), '기준 줄(첫 번째 고지)이 사라졌다(v23.99 상태 두 줄 정리)');
   ok(/지금 무료 · 실결제 없음/.test(pro) && /누르면 30일 기능이 바로 켜져요/.test(pro) && /30일 무료 체험 켜기/.test(pro), 'CTA 주변 고지(두 번째 고지)가 사라졌다');
   const repeats = ['베타 · 결제 없이 체험', '정식 출시 후 유료 ·', '출시 후 유료 ·', '베타에서는 지금 쓰는 기기에서 세요'].filter((t) => pro.includes(t));
   ok(repeats.length === 0, `반복 고지가 남았다: ${repeats.join(', ')}`);

@@ -597,19 +597,20 @@ export function RouteMap({
                */}
             </div>
             {metaOpen && (
-              <div id="map-meta-body" className="mt-1.5" data-testid="map-meta-body">
+              /* v23.99 ④ — 펼침 높이를 조금 더 컴팩트하게(여백·간격 소폭 축소 · 문구·배지·계약 그대로). */
+              <div id="map-meta-body" className="mt-1" data-testid="map-meta-body">
                 {/*
                  * v23.51 ① — 기능별 별 '데모·추정·미지원' 배지.
                  * v23.52 ① — 배지를 **누를 수 있게** 바꿔 근거를 화면에 꺼낸다.
                  * 지도 데이터(OSM)와 걸음 시간(직선·도보 4km/h)은 무료 범위에서 바뀌지 않으므로,
                  * 숨기지 않고 기능 옆에 붙이고, 누르면 그 자리에서 근거를 읽게 한다.
                  */}
-                <div className="mb-1 flex flex-wrap items-center gap-1" data-testid="map-badges">
+                <div className="mb-0.5 flex flex-wrap items-center gap-0.5" data-testid="map-badges">
                   <button
                     type="button"
                     aria-expanded={badgeDetail === 'source'}
                     onClick={() => toggleBadge('source')}
-                    className={`relative rounded-full bg-[#F2F4F6] px-1 py-0.5 text-[12px] font-bold tracking-tight text-ink-soft after:absolute after:-bottom-[13px] after:-top-[13px] after:left-0 after:right-0 after:content-[''] ${badgeDetail === 'source' ? 'ring-1 ring-brand/40' : ''}`}
+                    className={`relative rounded-full bg-[#F2F4F6] px-1.5 py-0 text-[12px] font-bold tracking-tight text-ink-soft after:absolute after:-bottom-[13px] after:-top-[13px] after:left-0 after:right-0 after:content-[''] ${badgeDetail === 'source' ? 'ring-1 ring-brand/40' : ''}`}
                     title={trText(sourceDetail.ko, sourceDetail.en)}
                     data-testid="map-badge-source"
                   >
@@ -621,7 +622,7 @@ export function RouteMap({
                     type="button"
                     aria-expanded={badgeDetail === 'eta'}
                     onClick={() => toggleBadge('eta')}
-                    className={`relative rounded-full bg-[#F2F4F6] px-1 py-0.5 text-[12px] font-bold tracking-tight text-ink-soft after:absolute after:-bottom-[13px] after:-top-[13px] after:left-0 after:right-0 after:content-[''] ${badgeDetail === 'eta' ? 'ring-1 ring-brand/40' : ''}`}
+                    className={`relative rounded-full bg-[#F2F4F6] px-1.5 py-0 text-[12px] font-bold tracking-tight text-ink-soft after:absolute after:-bottom-[13px] after:-top-[13px] after:left-0 after:right-0 after:content-[''] ${badgeDetail === 'eta' ? 'ring-1 ring-brand/40' : ''}`}
                     title={trText(BADGE_DETAIL.eta.ko, BADGE_DETAIL.eta.en)}
                     data-testid="map-badge-eta"
                   >
@@ -631,7 +632,7 @@ export function RouteMap({
                     type="button"
                     aria-expanded={badgeDetail === 'place'}
                     onClick={() => toggleBadge('place')}
-                    className={`relative rounded-full bg-[#F2F4F6] px-1 py-0.5 text-[12px] font-bold tracking-tight text-ink-soft after:absolute after:-bottom-[13px] after:-top-[13px] after:left-0 after:right-0 after:content-[''] ${badgeDetail === 'place' ? 'ring-1 ring-brand/40' : ''}`}
+                    className={`relative rounded-full bg-[#F2F4F6] px-1.5 py-0 text-[12px] font-bold tracking-tight text-ink-soft after:absolute after:-bottom-[13px] after:-top-[13px] after:left-0 after:right-0 after:content-[''] ${badgeDetail === 'place' ? 'ring-1 ring-brand/40' : ''}`}
                     title={trText(BADGE_DETAIL.place.ko, BADGE_DETAIL.place.en)}
                     data-testid="map-badge-place"
                   >
@@ -641,7 +642,7 @@ export function RouteMap({
                     type="button"
                     aria-expanded={badgeDetail === 'transit'}
                     onClick={() => toggleBadge('transit')}
-                    className={`relative rounded-full bg-[#FFF7E8] px-1 py-0.5 text-[12px] font-bold tracking-tight text-[#9A6A00] after:absolute after:-bottom-[13px] after:-top-[13px] after:left-0 after:right-0 after:content-[''] ${badgeDetail === 'transit' ? 'ring-1 ring-[#B4780A]/40' : ''}`}
+                    className={`relative rounded-full bg-[#FFF7E8] px-1.5 py-0 text-[12px] font-bold tracking-tight text-[#9A6A00] after:absolute after:-bottom-[13px] after:-top-[13px] after:left-0 after:right-0 after:content-[''] ${badgeDetail === 'transit' ? 'ring-1 ring-[#B4780A]/40' : ''}`}
                     title={trText(BADGE_DETAIL.transit.ko, BADGE_DETAIL.transit.en)}
                     data-testid="map-badge-transit"
                   >
@@ -650,7 +651,7 @@ export function RouteMap({
                 </div>
                 {badgeDetail && (
                   <p
-                    className="mt-1 rounded-lg bg-[#F7F8FA] px-2 py-0.5 text-[12px] leading-snug text-ink-soft"
+                    className="mt-0.5 rounded-lg bg-[#F7F8FA] px-2 py-[1px] text-[12px] leading-[15px] text-ink-soft"
                     data-testid="map-badge-detail"
                     data-badge={badgeDetail}
                     role="status"
@@ -672,11 +673,11 @@ export function RouteMap({
                  */}
               </div>
             )}
-            <div className="mt-1">
+            <div className="mt-0.5">
               <div className="space-y-0.5 text-[12px] leading-snug text-ink-soft" data-testid="map-note-footnotes">
                 {!badgeDetail && (
                   metaOpen ? (
-                    <p className="mt-1 text-[12px] leading-snug text-ink-soft" data-testid="map-note-default-line">
+                    <p className="mt-0.5 text-[12px] leading-snug text-ink-soft" data-testid="map-note-default-line">
                       {trText(
                         '번호 핀을 누르면 장소 정보 · 배지를 누르면 근거 · 📝는 메모 핀',
                         'Tap a pin for details · tap a badge for its basis · 📝 marks a memo pin',

@@ -163,10 +163,11 @@ try {
       `CTA="${pay.cta?.text}" · 고지="${pay.note?.text}"`,
     );
     record(
-      `② ${w}px — '지금 무료 · 실결제 없음' 칩이 고지와 한 줄, 버튼 아래에서 잘리지 않는다`,
+      `② ${w}px — '지금 무료 · 실결제 없음' 칩이 고지와 한 상자, 버튼 아래에서 잘리지 않는다(v23.99 한 문장 고정)`,
       Boolean(pay.chip) && /지금 무료/.test(pay.chip?.text ?? '') && /실결제 없음/.test(pay.chip?.text ?? '') &&
-        Math.abs((pay.chip?.top ?? -99) - (pay.note?.top ?? -1)) <= 4 &&
         (pay.chip?.top ?? 0) >= (pay.cta?.bottom ?? 0) - 2 &&
+        (pay.chip?.bottom ?? 0) <= (pay.note?.top ?? 9999) + 4 &&
+        (pay.note?.bottom ?? 9999) <= (pay.footTop ?? 0) + (pay.footH ?? 0) + 1 &&
         (pay.chip?.bottom ?? 9999) <= (pay.footTop ?? 0) + (pay.footH ?? 0) + 1 && !/베타/.test(pay.note?.text ?? ''),
       `칩 ${pay.chip?.w}x${pay.chip?.h}@${pay.chip?.top} · CTA ${pay.cta?.top}~${pay.cta?.bottom} · CTA띠 ${pay.footH}px`,
     );

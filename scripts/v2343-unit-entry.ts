@@ -99,7 +99,7 @@ check('④ 홈 첫 문장 — 협업 가치(링크 하나로 함께)', () => {
 /* ⑤ */
 check('⑤ 페이월 CTA 한 뜻 — 지금은 무료, 3,900원은 정식 출시 후', () => {
   const pro = read('src/components/ProModal.tsx');
-  ok(pro.includes("tr('30일 무료 체험 켜기'") || pro.includes("tr('30일 무료 체험 켜기'") || pro.includes("tr('베타 기간 무료로 써 보기'") || pro.includes("tr('베타 무료 체험 30일 켜기'"), 'CTA 라벨이 30일 무료 체험 켜기(v23.98)로 바뀌지 않았다');
+  ok(pro.includes("tr('30일 무료 체험 켜기'") || pro.includes("tr('30일 무료 체험 켜기'") || pro.includes("tr('베타 기간 무료로 써 보기'") || pro.includes("tr('베타 무료 체험 30일 켜기'"), 'CTA 라벨이 30일 무료 체험 켜기(v23.99)로 바뀌지 않았다');
   ok(!pro.includes("tr('팀 패스 30일 켜기'"), '옛 CTA 라벨이 남았다');
   const head = pro.split('headline ??')[1]?.slice(0, 700) ?? '';
   ok(/팀\s*패스/.test(head), '헤드라인에 팀 패스 표기 없음(v23.82 ④ 무료 반복 제거)');

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Check, ChevronDown, Plus, Trash2, UserRound } from 'lucide-react';
+import { Check, ChevronDown, Plus, RefreshCw, Trash2, UserRound } from 'lucide-react';
 import { db } from '../../services/db';
 import { useToast } from '../ui/Toast';
 import { uid } from '../../lib/format';
@@ -60,11 +60,16 @@ export function ChecklistTab({
   plan,
   onChanged,
   forecast,
+  onRetryWeather,
+  weatherRetrying = false,
 }: {
   plan: Plan;
   onChanged: (plan: Plan) => void;
   /** 일정 화면이 받아 둔 현재 날씨 + 16일 예보 (날씨 맞춤 준비물 추천에 쓴다) */
   forecast?: ForecastInfo | null;
+  /** v23.99 ② — 날씨 API 실패 시 '다시 시도' → 일정 화면이 캐시를 건너뛰고 다시 받는다 */
+  onRetryWeather?: () => void;
+  weatherRetrying?: boolean;
 }) {
   const toast = useToast();
   const tr = useTranslate();
@@ -100,7 +105,8 @@ export function ChecklistTab({
    * 16일 예보 밖(먼 미래)이면 현지 현재 날씨 하루를 기준으로 삼고, 그 사실을 카드에 적는다.
    */
   const packing = useMemo(() => {
-    if (!forecast || !plan.destination?.trim()) return null;
+    /* v23.99 ② — 실시간 실패(failed)일 때는 추정 날씨로 추천을 만들지 않고 폴백·재시도 줄을 보여 준다. */
+    if (!forecast || forecast.failed || !plan.destination?.trim()) return null;
     const days = dayCount(plan.start_date, plan.end_date);
     const inRange = Array.from({ length: Math.min(days, 40) }, (_, i) =>
       forecastForDate(forecast, addDays(plan.start_date, i)),
@@ -228,6 +234,38 @@ export function ChecklistTab({
           <div className="h-full rounded-full bg-brand transition-all duration-500" style={{ width: `${percent}%` }} />
         </div>
       </div>
+
+      {/*
+       * v23.99 ② — 무료 날씨 API(Open-Meteo) 일일 한도·실패 상태 UI. 종전에는 추정 날씨로 카드를 띄우거나 아예 숨겨
+       * '날씨가 없다'처럼 보였다 → 가벼운 폴백 줄과 '다시 시도' 버튼을 둔다(정상 응답일 때는 아래 기존 날씨 카드 그대로).
+       */}
+      {forecast?.failed && plan.destination?.trim() && (
+        <div
+          className="card flex items-center justify-between gap-2 p-3"
+          data-testid="checklist-weather-fallback"
+          role="status"
+        >
+          <p className="min-w-0 text-[12px] font-semibold leading-snug text-ink-soft">
+            🌤 {tr('날씨를 잠시 불러올 수 없어요', 'Weather is temporarily unavailable')}
+          </p>
+          {onRetryWeather && (
+            <button
+              type="button"
+              onClick={onRetryWeather}
+              disabled={weatherRetrying}
+              className="inline-flex min-h-[32px] shrink-0 items-center gap-1 rounded-full border border-brand-200 bg-brand-50 px-2.5 py-1 text-[12px] font-bold text-brand disabled:opacity-50"
+              data-testid="checklist-weather-retry"
+            >
+              <RefreshCw
+                size={11}
+                className={weatherRetrying ? 'animate-spin motion-reduce:animate-none' : ''}
+                aria-hidden="true"
+              />
+              {weatherRetrying ? tr('불러오는 중…', 'Loading…') : tr('다시 시도', 'Retry')}
+            </button>
+          )}
+        </div>
+      )}
 
       {packing && (packing.groups.length > 0 || packing.basis === 'forecast') && (
         <div className="card p-3.5" data-testid="checklist-weather" data-open={weatherOpen ? '1' : '0'}>

@@ -331,6 +331,11 @@ export function HomeScreen({
       return true;
     }
   });
+  /**
+   * v23.99 ④ — 예시(샘플) 일정 접기 상태. null 이면 기본값(내 일정이 있으면 접힘, 예시만 있으면 펼침)을 따른다.
+   * 예시 일정은 AI 코스 아래로 내려 첫 화면 밀도를 낮춘다(04b Gemini Pro 지적: 3개 카드 누적).
+   */
+  const [exampleOverride, setExampleOverride] = useState<boolean | null>(null);
   const toast = useToast();
   const pro = usePro();
   const tr = useTranslate();
@@ -552,6 +557,12 @@ export function HomeScreen({
   const hasAnyPlan = (plans ?? []).length > 0;
   /** v23.75 ① — 예시(시드) 일정만 둘러보는 중인 첫 방문 게스트인지. 큰 백업 카드는 내 일정이 생겼을 때만. */
   const hasOwnPlan = (plans ?? []).some((p) => !isStarterPlan(p));
+  /** v23.99 ④ — 남은 예시 일정은 별도 묶음으로(내 일정이 있으면 기본 접힘 · 예시만 있으면 펼침). */
+  const heroShownAtTop = Boolean(hero && (filter === 'all' || hero.kind === filter));
+  const upcomingRest = groups.upcoming.filter((p) => !(heroShownAtTop && p.id === hero?.id));
+  const ownUpcoming = upcomingRest.filter((p) => !isStarterPlan(p));
+  const exampleUpcoming = upcomingRest.filter((p) => isStarterPlan(p));
+  const examplesOpen = exampleOverride ?? !hasOwnPlan;
   /** v23.75 ⑤ — 히어로 카드의 협업 신호(열린 투표·초대한 일행). */
   const heroOpenPolls = hero ? (hero.polls ?? []).filter((p) => !p.closed).length : 0;
   const heroGuests = hero ? (hero.share_guests ?? []).length : 0;
@@ -1189,20 +1200,62 @@ export function HomeScreen({
 
           {/* 히어로는 바로 위에서 이미 그렸으므로 목록에서는 건너뛴다 — 필터 카운터(sorted.length)는
               히어로까지 세므로 숫자와 화면에 보이는 카드 수가 맞는다(v23.31). */}
-          {groups.upcoming.map((plan) =>
-            plan.id === hero?.id && (filter === 'all' || plan.kind === filter) ? null : (
-              <PlanCard
-                key={plan.id}
-                plan={plan}
-                count={counts[plan.id] ?? 0}
-                isShared={plan.owner_id !== user.id}
-                onOpen={() => onOpenPlan(plan)}
-                onShare={() => onSharePlan(plan)}
-              />
-            ),
-          )}
+          {ownUpcoming.map((plan) => (
+            <PlanCard
+              key={plan.id}
+              plan={plan}
+              count={counts[plan.id] ?? 0}
+              isShared={plan.owner_id !== user.id}
+              onOpen={() => onOpenPlan(plan)}
+              onShare={() => onSharePlan(plan)}
+            />
+          ))}
 
           {hasAnyPlan && aiCard}
+
+          {/*
+           * v23.99 ④ — 예시(샘플) 일정은 AI 코스 아래로 내리고, 내 일정이 있으면 기본으로 접어 첫 화면 밀도를 낮춘다.
+           * 예시만 둘러보는 첫 방문에는 펼쳐 두어(v23.75 계약) 샘플을 바로 열 수 있고, 토글로 언제든 접고 펼친다.
+           */}
+          {exampleUpcoming.length > 0 && (
+            <section
+              className={examplesOpen ? 'space-y-2.5' : ''}
+              data-testid="home-example-group"
+              data-open={examplesOpen ? '1' : '0'}
+            >
+              {examplesOpen && (
+                <div id="home-example-list" className="space-y-2.5">
+                  {exampleUpcoming.map((plan) => (
+                    <PlanCard
+                      key={plan.id}
+                      plan={plan}
+                      count={counts[plan.id] ?? 0}
+                      isShared={plan.owner_id !== user.id}
+                      onOpen={() => onOpenPlan(plan)}
+                      onShare={() => onSharePlan(plan)}
+                    />
+                  ))}
+                </div>
+              )}
+              <button
+                type="button"
+                onClick={() => setExampleOverride(!examplesOpen)}
+                aria-expanded={examplesOpen}
+                aria-controls={examplesOpen ? 'home-example-list' : undefined}
+                className="flex min-h-[36px] w-full items-center justify-center gap-1 rounded-xl border border-[#E7EAF0] bg-white px-3 py-2 text-[12px] font-bold text-ink-soft shadow-card active:bg-[#F7F8FA]"
+                data-testid="home-example-toggle"
+              >
+                {examplesOpen
+                  ? tr(`예시 일정 ${exampleUpcoming.length}개 접기`, `Hide ${exampleUpcoming.length} sample plans`)
+                  : tr(`예시 일정 ${exampleUpcoming.length}개 더 보기`, `Show ${exampleUpcoming.length} sample plans`)}
+                <ChevronDown
+                  size={13}
+                  className={`transition-transform ${examplesOpen ? 'rotate-180' : ''}`}
+                  aria-hidden="true"
+                />
+              </button>
+            </section>
+          )}
 
           {/* 종료된 일정 — 접힌 상태에서도 몇 개인지 보이고, 탭하면 지난 일정을 그대로 연다. */}
           {groups.ended.length > 0 && (

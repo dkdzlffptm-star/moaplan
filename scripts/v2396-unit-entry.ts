@@ -1,6 +1,6 @@
 /**
- * v23.98 단위 검증 — 외부 평가 v23.95 후보 5건(무료 범위)을 실제 코드로 확인한다.
- *   ① 버전·서비스워커 일치(package.json · version.ts · sw.js = 0.8.98 / v23.98) · 검사 3종 등록
+ * v23.99 단위 검증 — 외부 평가 v23.95 후보 5건(무료 범위)을 실제 코드로 확인한다.
+ *   ① 버전·서비스워커 일치(package.json · version.ts · sw.js = 0.8.99 / v23.99) · 검사 3종 등록
  *   ② 마이페이지 노란 경고 카드 버튼 우선순위 통일 — 1/2 백업 저장(주 강조 · 브랜드 채움 · 44px · exportBackup) →
  *      2/2 Google로 로그인(보조 · 흰 테두리 · 44px) · GuestSaveSheet 와 같은 순서 · 데모 고지 12px 유지
  *   ③ 토스트 아래 힌트 알약 경량화 — 배경·그림자·알약 모양 제거한 12px ink-soft 캡션 줄 ·
@@ -38,15 +38,15 @@ const read = (file: string) => readFileSync(file, 'utf8');
 const code = (file: string) => read(file).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 
 /* ① */
-check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.98 검사 3종 등록', () => {
+check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.99 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
   ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.98', BUILD_TAG);
-  ok(pkg.version === '0.8.98', pkg.version);
+  ok(BUILD_TAG === 'v23.99', BUILD_TAG);
+  ok(pkg.version === '0.8.99', pkg.version);
   for (const name of ['verify:v2397:unit', 'verify:v2397', 'v2397-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -206,5 +206,5 @@ check('⑦ 무료 원칙·보류 항목 불변', () => {
 });
 
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.98 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.99 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

@@ -39,8 +39,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.98', BUILD_TAG);
-  ok(pkg.version === '0.8.98', pkg.version);
+  ok(BUILD_TAG === 'v23.99', BUILD_TAG);
+  ok(pkg.version === '0.8.99', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -126,7 +126,7 @@ check('⑤ 외부 지도 길찾기 보이는 높이 36px(30→36) + after ±4px 
 /* ⑥ */
 check("⑥ 07b 직접 입력 폼 간격 14px — '지도 앱에서 찾기' 해외 안내 줄이 푸터에 걸쳐 잘리지 않게", () => {
   const p = code('src/components/plan/PlaceSheet.tsx');
-  ok(/<div className="space-y-\[12px\] pb-2">/.test(p), '직접 입력 폼 간격이 12px 가 아니다(v23.98 안내 글자 상향에 맞춰 조정)');
+  ok(/<div className="space-y-\[12px\] pb-2">/.test(p), '직접 입력 폼 간격이 12px 가 아니다(v23.99 안내 글자 상향에 맞춰 조정)');
   ok(!/<div className="space-y-4 pb-2">/.test(p), '옛 16px 간격이 남았다');
   const check = read('scripts/v2390-check.mjs');
   ok(/place-map-abroad-note/.test(check), 'v2390 화면 검사에 해외 안내 줄 실측이 없다');

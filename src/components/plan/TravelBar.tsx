@@ -77,7 +77,9 @@ export function TravelBar({
     setRate(formatRate(fx.rate));
   }, [fx.rate, currency]);
 
-  const weather = forecast?.current ?? null;
+  /* v23.99 ② — 무료 날씨 API 실패(failed) 때는 추정값을 실시간처럼 보여 주지 않고 안내 문구로 바꾼다. */
+  const weatherFailed = Boolean(forecast?.failed);
+  const weather = weatherFailed ? null : forecast?.current ?? null;
   const selectedDate = !allDays && day >= 1 ? addDays(plan.start_date, day - 1) : null;
   const dayForecast = selectedDate ? forecastForDate(forecast ?? null, selectedDate) : null;
   const startIn = plan.start_date ? diffDays(todayISO(), plan.start_date) : 0;
@@ -245,7 +247,9 @@ export function TravelBar({
                 <span className="max-w-[160px] truncate text-ink-mute">
                   {forecast === undefined
                     ? tr('날씨 불러오는 중…', 'Loading weather…')
-                    : planDestinationLabel(plan) || tr('목적지 미설정', 'No destination')}
+                    : weatherFailed
+                      ? tr('날씨를 잠시 불러올 수 없어요', 'Weather is temporarily unavailable')
+                      : planDestinationLabel(plan) || tr('목적지 미설정', 'No destination')}
                 </span>
               </>
             )}

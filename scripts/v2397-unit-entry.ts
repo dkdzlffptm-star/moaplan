@@ -1,6 +1,6 @@
 /**
- * v23.98 단위 검증 — 외부 평가 v23.96 후보(무료 범위)를 실제 코드로 확인한다.
- *   ① 버전·서비스워커 일치(package.json · version.ts · sw.js = 0.8.98 / v23.98) · 검사 3종 등록
+ * v23.99 단위 검증 — 외부 평가 v23.96 후보(무료 범위)를 실제 코드로 확인한다.
+ *   ① 버전·서비스워커 일치(package.json · version.ts · sw.js = 0.8.99 / v23.99) · 검사 3종 등록
  *   ② 장소 상세(09-place-detail) 가독성·정보 정돈 — 카테고리·지역·출처 배지 12px(출처 배지 ink-soft),
  *      주소 12px ink-soft, 정보 상자 12.5px ink, 좌표 옆 '지도 크게 보기' 12px,
  *      정보 상자 안 메모 활용 안내(place-detail-memo-hint · 12px ink-soft · Info 아이콘 · 국내/해외 공통)
@@ -46,15 +46,15 @@ const read = (file: string) => readFileSync(file, 'utf8');
 const code = (file: string) => read(file).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 
 /* ① */
-check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.98 검사 3종 등록', () => {
+check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.99 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
   ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.98', BUILD_TAG);
-  ok(pkg.version === '0.8.98', pkg.version);
+  ok(BUILD_TAG === 'v23.99', BUILD_TAG);
+  ok(pkg.version === '0.8.99', pkg.version);
   for (const name of ['verify:v2397:unit', 'verify:v2397', 'v2397-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -167,7 +167,7 @@ check("⑥ 페이월 문구 명료화 — '지금 무료'·'출시 후 3,900원'
   ok(/\{tr\('지금은 베타 기간 · 이 기기 1대에서 무료', 'Beta period now · free on this device'\)\}/.test(pro), '기준 줄(지금)이 바뀌었다');
   ok(/\{tr\('출시 후 1명 결제로 최대 10명 · 유료 전환 예정', 'After launch: one payer, up to 10 people · paid plan'\)\}/.test(pro), '기준 줄(출시 후)이 바뀌었다');
   ok(/\{tr\('지금 무료 · 실결제 없음', 'Free now · no real payment'\)\}/.test(pro), "칩이 '지금 무료 · 실결제 없음' 이 아니다");
-  ok(/\{tr\('누르면 30일 기능이 바로 켜져요', 'Turns on 30-day features right away'\)\}/.test(pro), 'CTA 아래 한 줄이 바뀌었다');
+  ok(/\{tr\(\s*'누르면 30일 기능이 바로 켜져요 · 출시 후에만 1명이 결제해요',\s*'Turns on 30-day features right away · after launch, only one person pays',\s*\)\}/.test(pro), 'CTA 아래 한 줄이 바뀌었다(v23.99 한 문장 고정)');
   ok(/\{tr\('30일 무료 체험 켜기', 'Start 30-day free trial'\)\}/.test(pro), 'CTA 라벨이 바뀌었다');
   const outsideTerms = pro.replace(/<details[\s\S]*?<\/details>/g, '');
   ok((outsideTerms.match(/3,900원/g) ?? []).length === 1, `약관 밖 3,900원 표기가 ${(outsideTerms.match(/3,900원/g) ?? []).length}곳이다(1곳이어야 함)`);
@@ -247,5 +247,5 @@ check('⑧ 무료 원칙·보류 항목 불변 · 게스트 띠 직행 유지', 
 });
 
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.98 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.99 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

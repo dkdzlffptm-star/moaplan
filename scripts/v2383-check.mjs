@@ -311,13 +311,18 @@ try {
   const openPlan = async (nameRe) => {
     await p.goto(`${BASE}/#/`, { waitUntil: 'networkidle' }).catch(() => undefined);
     await p.waitForTimeout(1200);
+    /* v23.99 — 내 일정이 생기면 예시 일정은 기본 접힘이라, 예시 일정을 찾을 때는 먼저 펼친다. */
+    if (await p.locator('[data-testid="home-example-group"][data-open="0"]').count()) {
+      await p.getByTestId('home-example-toggle').click().catch(() => undefined);
+      await p.waitForTimeout(450);
+    }
     const card = p.getByRole('button', { name: nameRe }).first();
     if (await card.count()) {
       await card.click().catch(() => undefined);
       await p.waitForTimeout(2400);
     }
   };
-  await openPlan(/오사카 2박 3일/);
+  await openPlan(/오사카 2박 3일 먹방/);
   const splitTab = p.getByTestId('plan-subtab-split');
   if (await splitTab.count()) {
     await splitTab.click().catch(() => undefined);

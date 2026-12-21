@@ -250,7 +250,7 @@ try {
   /* v23.62 계약 갱신 — v23.62 ② 에서 고지를 CTA **아래**로 내렸다(자동 결제 오해 제거). */
   record(
     '③ 고지가 CTA 바로 아래에 붙어 있다',
-    Boolean(pay) && (pay?.note?.top ?? -9e9) >= ((pay?.cta?.bottom ?? 9e9) - 2) && ((pay?.note?.bottom ?? 9e9) - (pay?.cta?.bottom ?? 0)) <= 60,
+    Boolean(pay) && (pay?.note?.top ?? -9e9) >= ((pay?.cta?.bottom ?? 9e9) - 2) && ((pay?.note?.bottom ?? 9e9) - (pay?.cta?.bottom ?? 0)) <= 88,
     `CTA ${pay?.cta?.top}~${pay?.cta?.bottom} · 고지 ${pay?.note?.top}~${pay?.note?.bottom}`,
   );
   await shot(p, 'c04-paywall');

@@ -453,7 +453,10 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
              '베타 · 실결제 없이 30일'(기간까지 말한다) + 고지는 금액 안내만('정식 요금은 출시 때 따로 안내').
              '결제 없음'이 칩·고지 두 곳에 겹치지 않게 고지에서 걸었고, 고지 문장 안에 '베타' 금지(v2340 계약)는 유지.
              무료·금액 1회 계약(v2344 ④)은 그대로 — 금액은 위 기준 줄 한 곳에만 있다. */
-          <div className="mt-1.5 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1" data-testid="pro-cta-note-row">
+          <div
+            className="mt-1.5 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 rounded-xl bg-[#FFF9EC] px-2 py-1 ring-1 ring-[#FBE7B5]"
+            data-testid="pro-cta-note-row"
+          >
             <span
               className="shrink-0 rounded-full bg-[#FBE7B5] px-1.5 py-[1px] text-[12px] font-extrabold tracking-wide text-[#7A5A12]"
               data-testid="pro-cta-beta-chip"
@@ -461,8 +464,17 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
               {/* v23.98 ③ — '베타'는 위 기준 줄 한 곳에만. 칩은 지금 조건(무료·실결제 없음)만 짧게 말한다. */}
               {tr('지금 무료 · 실결제 없음', 'Free now · no real payment')}
             </span>
-            <p className="text-center text-[12px] font-semibold leading-relaxed text-[#7A5A12]" data-testid="pro-beta-note">
-              {tr('누르면 30일 기능이 바로 켜져요', 'Turns on 30-day features right away')}
+            {/*
+             * v23.99 ① — CTA 아래 고지와 칩을 **한 문장으로 고정**한다(Claude Haiku 5.5 5 수익 7.0 · 공통 병목:
+             * '지금은 베타 기간'과 '출시 후 3,900원'을 함께 읽어야 과금 여부가 분명해지던 문제).
+             * 칩이 지금 조건(무료·실결제 없음)을, 오른쪽 문장이 누르는 동작과 출시 후 조건(1명만 결제)을 이어 말한다.
+             * 금액은 옵션 카드 '출시 후 3,900원' 한 곳(v23.43 ④)·'베타'는 기준 줄 한 곳(v23.98 ③) 계약을 그대로 지킨다.
+             */}
+            <p className="text-center text-[12.5px] font-bold leading-relaxed text-[#6B4A08]" data-testid="pro-beta-note">
+              {tr(
+                '누르면 30일 기능이 바로 켜져요 · 출시 후에만 1명이 결제해요',
+                'Turns on 30-day features right away · after launch, only one person pays',
+              )}
             </p>
           </div>
         )}

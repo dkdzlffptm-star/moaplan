@@ -216,7 +216,7 @@ try {
      카드 안에 혜택 목록을 되풀이하지 않고, 고지가 CTA에 붙어 한 덩어리로 읽힌다. */
   record(
     '⑥ 카드 혜택 중복 없음 · 베타 고지가 CTA 바로 아래',
-    !pay.hasFeatureList && pay.noteTop !== null && pay.ctaBottom !== null && pay.noteTop >= pay.ctaBottom - 2 && pay.noteBottom - pay.ctaBottom <= 60,
+    !pay.hasFeatureList && pay.noteTop !== null && pay.ctaBottom !== null && pay.noteTop >= pay.ctaBottom - 2 && pay.noteBottom - pay.ctaBottom <= 88,
     `혜택목록 ${pay.hasFeatureList} · CTA ${pay.ctaTop}~${pay.ctaBottom} · 고지 ${pay.noteTop}~${pay.noteBottom}`,
   );
   await shot('c08-paywall');

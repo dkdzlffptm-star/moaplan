@@ -224,7 +224,8 @@ export function SamplePreviewSheet({
           </div>
         )}
 
-        <p className="mt-2.5 text-center text-[10px] leading-relaxed text-ink-faint">
+        {/* v23.99 ③ — 하단 안내가 10px ink-faint 로 옅어 묻히던 것(Gemini Pro 05c 지적) → 11px ink-soft 로 대비 상향. */}
+        <p className="mt-2.5 text-center text-[11px] leading-relaxed text-ink-soft" data-testid="sample-preview-footer">
           {tr(
             '지금은 전부 무료예요 · 팀 패스(지금 무료 · 베타)에서 내 일정으로 이 모양을 만들 수 있어요.',
             'Everything is free now · Team Pass (free now · beta) makes this from your own plan.',

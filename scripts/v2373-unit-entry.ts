@@ -40,8 +40,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.98', BUILD_TAG);
-  ok(pkg.version === '0.8.98', pkg.version);
+  ok(BUILD_TAG === 'v23.99', BUILD_TAG);
+  ok(pkg.version === '0.8.99', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -64,7 +64,7 @@ check('② 지도 카드 하단 메타 아코디언 — 기본 접힘(토글 + 1
     ok(body.includes(`data-testid="${id}"`), `${id} 가 메타 본문에 없다`);
   }
   ok(!/map-badges-more/.test(body), "안쪽 '근거 더 보기' 토글이 남았다");
-  ok(/mb-1 flex flex-wrap items-center gap-1/.test(body), '배지 4개가 한 줄 flex-wrap 이 아니다(v23.85 mb-1)');
+  ok(/mb-0\.5 flex flex-wrap items-center gap-0\.5/.test(body), '배지 4개가 한 줄 flex-wrap 이 아니다(v23.99 mb-0.5)');
   ok(/data-testid="map-note-default-line"/.test(body) && /번호 핀을 누르면 장소 정보 · 배지를 누르면 근거/.test(body), '기본 안내 줄이 메타 본문에 없다');
   ok(/\{!badgeDetail && \(/.test(body), '배지 근거가 열린 동안 기본 줄을 거두는 계약이 깨졌다');
   ok(/if \(!next\) setBadgeDetail\(null\)/.test(rm), '접을 때 열린 배지 근거를 닫지 않는다');

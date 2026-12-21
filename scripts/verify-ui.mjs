@@ -363,6 +363,11 @@ try {
 
   // 오사카 샘플 일정 상세
   await page.goto(`${BASE}/`, { waitUntil: 'networkidle' });
+  /* v23.99 — 내 일정이 생기면 예시 일정은 기본 접힘이라, 예시 일정을 열기 전에 펼친다. */
+  if ((await page.locator('[data-testid="home-example-group"][data-open="0"]').count()) > 0) {
+    await page.getByTestId('home-example-toggle').click().catch(() => undefined);
+    await page.waitForTimeout(450);
+  }
   await page.getByRole('button', { name: /오사카 2박 3일 먹방/ }).first().click();
   await page.getByText('Day 1').first().waitFor({ timeout: 10000 });
   await page.waitForTimeout(600);

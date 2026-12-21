@@ -101,8 +101,8 @@ check('③ 타임라인 예산 요약은 접이식 1줄', () => {
 check('④ 페이월 — "지금은 전부 무료 · 정식 출시 후 3,900원" 기준 줄', () => {
   const pro = code('src/components/ProModal.tsx');
   ok(/data-testid="pro-free-baseline"/.test(pro), '기준 줄이 없다');
-  ok(/지금은 베타 기간 · 이 기기 1대에서 무료/.test(pro) && /출시 후 1명 결제로 최대 10명 · 유료 전환 예정/.test(pro), '기준 줄 한국어 문구 불일치(v23.98 상태 두 줄 정리)');
-  ok(/Beta period now · free on this device/.test(pro) && /After launch: one payer, up to 10 people · paid plan/.test(pro), '기준 줄 영문 문구 불일치(v23.98 상태 두 줄 정리)');
+  ok(/지금은 베타 기간 · 이 기기 1대에서 무료/.test(pro) && /출시 후 1명 결제로 최대 10명 · 유료 전환 예정/.test(pro), '기준 줄 한국어 문구 불일치(v23.99 상태 두 줄 정리)');
+  ok(/Beta period now · free on this device/.test(pro) && /After launch: one payer, up to 10 people · paid plan/.test(pro), '기준 줄 영문 문구 불일치(v23.99 상태 두 줄 정리)');
   const baseAt = pro.indexOf('pro-free-baseline');
   /* v23.84 ④ — 접힌 비교표가 사라져 기준 줄은 '패스에서 열려요' 격자 위에 있다. */
   const headAt = pro.indexOf('data-testid="pro-pass-unlocks"');

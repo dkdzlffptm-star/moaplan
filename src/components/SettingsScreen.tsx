@@ -554,6 +554,18 @@ export function SettingsScreen({
              * 1/2 백업 저장은 데모에서도 그대로 동작한다(exportBackup — 마이 백업·복원 카드와 같은 함수).
              */}
             <div className="mt-2.5 space-y-1.5" data-testid="guest-warn-actions">
+              {/* v23.99 ⑤ — 로그인 직전(마이 › 게스트 경고 카드)에 백업 먼저 안내를 한 줄로 고정한다. */}
+              {dataMode === 'supabase' && (
+                <p
+                  className="rounded-lg bg-white/70 px-2 py-1 text-[12px] font-semibold leading-snug text-[#7A5A12]"
+                  data-testid="guest-warn-login-note"
+                >
+                  {tr(
+                    '로그인 전에 1/2 백업 저장을 먼저 — 로그인만으로는 이 기기 일정이 옮겨지지 않아요',
+                    'Save a 1/2 backup first — signing in alone does not move these plans',
+                  )}
+                </p>
+              )}
               <button
                 type="button"
                 disabled={backupBusy === 'export'}

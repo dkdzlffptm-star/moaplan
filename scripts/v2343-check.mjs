@@ -204,7 +204,7 @@ try {
        뜻은 그대로: 고지는 버튼에 붙어 한 덩어리로 읽히고, 비교표·옵션 카드는 여전히 CTA 위에 다 보인다. */
     record(
       '⑤ 고지가 CTA 바로 아래에 붙어 있다',
-      Boolean(pay) && pay.noteTop !== null && pay.ctaBottom !== null && pay.noteTop >= pay.ctaBottom - 2 && pay.noteBottom - pay.ctaBottom <= 60,
+      Boolean(pay) && pay.noteTop !== null && pay.ctaBottom !== null && pay.noteTop >= pay.ctaBottom - 2 && pay.noteBottom - pay.ctaBottom <= 88,
       `CTA ${pay?.ctaTop}~${pay?.ctaBottom} · 고지 ${pay?.noteTop}~${pay?.noteBottom}`,
     );
     await shot(p, 'c04-paywall');

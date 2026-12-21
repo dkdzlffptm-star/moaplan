@@ -63,8 +63,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.98', BUILD_TAG);
-  ok(pkg.version === '0.8.98', pkg.version);
+  ok(BUILD_TAG === 'v23.99', BUILD_TAG);
+  ok(pkg.version === '0.8.99', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -159,7 +159,7 @@ check('④ 지도 펼침 아코디언 축약 — 기본 줄 + 상세 안내 2줄
   ok(/title=\{trText\(MAP_TEXT\.fallbackWhy\.ko, MAP_TEXT\.fallbackWhy\.en\)\}/.test(rm), '폴백 이유 title 이 사라졌다');
   ok((rm.match(/px-2 py-0\.5 text-\[12px\] font-bold/g) ?? []).length >= 3, '겹침·누락·범위밖 칩이 12px 가 아니다');
   ok(/className="mt-0\.5 text-\[12px\] leading-snug text-ink-soft"/.test(detailBlock), '상세 안내 12px 스타일이 바뀌었다(v23.88 ④)');
-  ok(/className="mt-1 text-\[12px\] leading-snug text-ink-soft"/.test(lineBlock), '기본 줄 12px 스타일이 바뀌었다(v23.88 ④)');
+  ok(/className="mt-0\.5 text-\[12px\] leading-snug text-ink-soft"/.test(lineBlock), '기본 줄 12px 스타일이 바뀌었다(v23.88 ④)');
   return '기본 줄 1줄 + 상세 1줄(390px) · 번호 핀/어림값 각 1회 · 출처는 배지 근거 · 겹침/누락 칩 12px';
 });
 
@@ -196,7 +196,7 @@ check('⑥ 팀 패스 가치 명분·베타 신뢰 — 정산 탭 3,900원(1인�
   ok(/members\.length >= 2/.test(sp), '1명일 때 감추는 조건이 바뀌었다');
 
   const pro = code('src/components/ProModal.tsx');
-  ok(/지금은 베타 기간 · 이 기기 1대에서 무료/.test(pro) && /출시 후 1명 결제로 최대 10명 · 유료 전환 예정/.test(pro), '페이월 기준 줄이 바뀌었다(v23.98 상태 두 줄 정리)');
+  ok(/지금은 베타 기간 · 이 기기 1대에서 무료/.test(pro) && /출시 후 1명 결제로 최대 10명 · 유료 전환 예정/.test(pro), '페이월 기준 줄이 바뀌었다(v23.99 상태 두 줄 정리)');
   ok(/지금 무료 · 실결제 없음/.test(pro) && /누르면 30일 기능이 바로 켜져요/.test(pro), '지금 무료 칩·고지가 사라졌다');
   ok(/총무 리포트 PDF·CSV·오프라인팩/.test(pro), '페이월 예시 칸의 가치 명분이 없다');
   ok(/한도 없이 리포트 CSV·PDF·오프라인 팩까지 열어요/.test(pro), '페이월 소개 문단의 가치 명분이 바뀌었다');
