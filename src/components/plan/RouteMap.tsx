@@ -562,12 +562,13 @@ export function RouteMap({
             </div>
           </div>
           {switchFallbackHint && (
+            /* v23.111 ② — 12px → 13px (Haiku 5.5: 모바일 가독성 우려). 360px 에서도 한국어·영어 모두 한 줄(잘림 0)을 실측 확인한다. */
             <p
-              className="flex items-center gap-1 border-t border-[#F2F4F6] bg-[#F7FAFF] px-2.5 py-1 text-[12px] font-semibold leading-4 text-ink-soft"
+              className="flex items-center gap-1 border-t border-[#F2F4F6] bg-[#F7FAFF] px-2.5 py-1 text-[13px] font-semibold leading-[18px] text-ink-soft"
               data-testid="map-switch-fallback-hint"
               role="status"
             >
-              <Info size={11} className="shrink-0 text-brand" aria-hidden="true" />
+              <Info size={12} className="shrink-0 text-brand" aria-hidden="true" />
               <span className="min-w-0 truncate">{trText(switchFallbackHint.ko, switchFallbackHint.en)}</span>
             </p>
           )}
@@ -625,12 +626,16 @@ export function RouteMap({
              * 해외 폴백(고지 없음)은 예전처럼 구글맵 동선 버튼 한 줄이 단독으로 선다.
              */}
             {fallbackNoticeActive ? (
+              /* v23.111 ② — 탭 직하단 힌트(map-switch-fallback-hint)가 이미 '구글맵이 지금 안 떠서 기본 지도로 보여요'를 말하므로,
+                 하단 상자의 '기본 지도로 보는 중' 반복 문구는 걷어낸다(상·하단 이중 고지 해소).
+                 자리에는 '지도 안내 ▾' 토글과 '지도 · OSM' 출처 배지만 가운데 한 줄로 남긴다.
+                 스크린리더용 폴백 고지는 sr-only 로 유지한다. */
               <div
-                className="mb-2.5 flex flex-wrap items-center justify-between gap-x-1.5 gap-y-0.5 rounded-lg border border-[#DCE9FF] bg-[#F7FAFF] py-1 pl-2.5 pr-1 max-[380px]:gap-x-1"
+                className="mb-2 flex items-center justify-center gap-1 rounded-lg border border-[#DCE9FF] bg-[#F7FAFF] px-2 py-0.5"
                 data-testid="map-fallback-block"
               >
-                <div
-                  className="flex min-w-0 items-center gap-1.5 text-[13px] font-bold leading-snug text-ink"
+                <span
+                  className="sr-only"
                   data-testid="map-route-fallback-notice"
                   role="status"
                   title={trText(MAP_TEXT.fallbackWhy.ko, MAP_TEXT.fallbackWhy.en)}
@@ -639,23 +644,10 @@ export function RouteMap({
                     'Showing the basic map. Pins and routes stay as they are; directions open in Google Maps.',
                   )}
                 >
-                  <span className="flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full bg-[#EEF5FF] text-brand" aria-hidden="true">
-                    <Info size={10} />
-                  </span>
-                  <span className="min-w-0 truncate" aria-hidden="true">
-                    {trText('기본 지도로 보는 중', 'Basic map')}
-                  </span>
-                  <span className="sr-only">
-                    {trText(MAP_TEXT.fallbackNotice.ko, MAP_TEXT.fallbackNotice.en)}
-                    {' — '}
-                  </span>
-                  <span className="sr-only" data-testid="map-route-fallback-why">
-                    {trText(MAP_TEXT.fallbackWhy.ko, MAP_TEXT.fallbackWhy.en)}
-                  </span>
-                </div>
+                  {trText(MAP_TEXT.fallbackNotice.ko, MAP_TEXT.fallbackNotice.en)}
+                  <span data-testid="map-route-fallback-why">{trText(MAP_TEXT.fallbackWhy.ko, MAP_TEXT.fallbackWhy.en)}</span>
+                </span>
                 {mapMetaHead}
-                {/* v23.110 ③ — v23.109 의 하단 이유 줄(map-fallback-reason)은 탭 직하단 map-switch-fallback-hint 로 옮겼다.
-                    아래 상자는 고지·지도 안내 토글·출처 배지만 둔 한 줄(32px)로 돌아온다. */}
               </div>
             ) : fallbackRouteOnly ? (
               <div className="mb-1" data-testid="map-fallback-block">

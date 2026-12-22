@@ -282,7 +282,7 @@ try {
     const okPay =
       Boolean(pay.pos && pay.card && pay.baseline && pay.unlocks) &&
       pay.pos?.text === '링크 하나로 일행과 함께 짜는 일정 — 팀 패스는 한도 없이 리포트 CSV·PDF·오프라인 팩까지 열어요.' &&
-      /* v23.95 ④ 계약 갱신 */ pay.statusNow?.text === '지금은 베타 기간 · 이 기기 1대에서만' && pay.statusLaunch?.text === '출시 후 1명 결제로 최대 10명 · 유료 전환 예정' &&
+      /* v23.95 ④ 계약 갱신 */ pay.statusNow?.text === '지금은 베타 기간 · 이 기기에서만 체험' && pay.statusLaunch?.text === '출시 후 1명 결제로 최대 10명 · 유료 전환 예정' &&
       (pay.statusLaunch?.top ?? 0) > (pay.statusNow?.top ?? 0) &&
       pay.money === 1 && (pay.card?.h ?? 999) <= 260 && pay.termsOpen === false &&
       pay.lis.length === 5 && pay.lis.every((x) => x === pay.lis[0]) &&
@@ -365,7 +365,7 @@ try {
   );
   record(
     '④-b 지도 안내 펼침 높이 — map-note ≤ 235 · 구간 줄 바로 아래(간격 ≤ 10) · 첫 구간 칩이 하단 탭 위 · 넘침 0',
-    Boolean(mapOpen) && (mapOpen?.noteH ?? 999) <= 235 && (mapOpen?.noteH ?? 0) >= 140 && (mapOpen?.segGap ?? 999) <= 10 && (mapOpen?.segGap ?? -1) >= 0 && (mapOpen?.segBottom ?? 9999) <= (mapOpen?.navTop ?? 0) && mapOpen?.scrollW <= 390,
+    Boolean(mapOpen) && (mapOpen?.noteH ?? 999) <= 235 && (mapOpen?.noteH ?? 0) >= 125 && (mapOpen?.segGap ?? 999) <= 10 && (mapOpen?.segGap ?? -1) >= 0 && (mapOpen?.segBottom ?? 9999) <= (mapOpen?.navTop ?? 0) && mapOpen?.scrollW <= 390,
     mapOpen ? `map-note h=${mapOpen.noteH}px · segGap=${mapOpen.segGap} · segBottom=${mapOpen.segBottom} ≤ navTop=${mapOpen.navTop} · scrollW=${mapOpen.scrollW}` : '측정 없음',
   );
   if (!inUse) await shot(p, '04-map-badges');

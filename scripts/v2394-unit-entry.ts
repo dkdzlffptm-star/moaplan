@@ -43,8 +43,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.110', BUILD_TAG);
-  ok(pkg.version === '0.8.110', pkg.version);
+  ok(BUILD_TAG === 'v23.111', BUILD_TAG);
+  ok(pkg.version === '0.8.111', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -75,7 +75,7 @@ check("③ 페이월 — 옵션 카드 '베타 무료' + 보조 줄 '출시 후 
   ok(/priceSub: \{ ko: '출시 후 3,900원', en: '₩3,900 after launch' \}/.test(pro), "보조 줄이 '출시 후 3,900원' 이 아니다");
   ok(/data-testid="pro-option-price-sub"/.test(pro), 'pro-option-price-sub 가 없다');
   ok(/text-\[12px\] font-semibold leading-tight text-ink-mute" data-testid="pro-option-price-sub"/.test(pro), '보조 줄이 12px 보조 톤이 아니다');
-  ok(/data-testid="pro-status-now"/.test(pro) && /지금은 베타 기간 · 이 기기 1대에서만/.test(pro), "'지금은 베타 기간 · 이 기기 1대에서만' 상태 줄이 없다");
+  ok(/data-testid="pro-status-now"/.test(pro) && /지금은 베타 기간 · 이 기기에서만 체험/.test(pro), "'지금은 베타 기간 · 이 기기에서만 체험' 상태 줄이 없다");
   ok(/data-testid="pro-status-launch"/.test(pro) && /출시 후 1명 결제로 최대 10명 · 유료 전환 예정/.test(pro), "'출시 후 1명 결제로 최대 10명 · 유료 전환 예정' 상태 줄이 없다");
   ok(!/정식 출시 후 팀 패스 3,900원 예정/.test(pro), '기준 줄에 옛 금액 문구가 남아 금액이 두 곳이 된다');
   const outsideTerms = pro.replace(/<details[\s\S]*?<\/details>/g, '');

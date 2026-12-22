@@ -4,7 +4,7 @@
  *   ② 모달·시트 딤·블러 한 단계 더 — 페이월(Modal) rgba(11,18,32,0.7) + blur 4px · 게스트 저장 시트(Modal) · 공유 시트(Sheet) 0.65 + blur 4px
  *   ③ 지도 하단 안내 1줄 압축(③ 항목, 구글맵 요청 차단) — 폴백 상자 한 줄(고지 13px 왼쪽 + 지도 안내 토글·출처 배지 오른쪽) ·
  *      카드 h ≤ 44 · 파란 구글맵 동선 버튼 0(외부 지도 길찾기 알약 36px 로 통일) · map-note h ≤ 100/120 · 펼침 배지 4개 한 줄
- *   ④ 버전 0.8.110 (v23.110) · ⑤ pageerror 0
+ *   ④ 버전 0.8.111 (v23.111) · ⑤ pageerror 0
  *
  *   npm run build:demo && npm run verify:v23108
  */
@@ -232,14 +232,15 @@ try {
       await p.setViewportSize({ width: w, height: h });
       await p.waitForTimeout(500);
       const M = await readNote();
-      const sameRow = Boolean(M.notice && M.toggle && M.source) &&
-        Math.abs((M.notice.t + M.notice.b) / 2 - (M.toggle.t + M.toggle.b) / 2) <= 16 &&
-        (M.notice.r ?? 9999) <= (M.toggle.l ?? 0) + 1 && (M.toggle.r ?? 9999) <= (M.source.l ?? 0) + 1;
+      /* v23.111 ② 계약 갱신 — 보이는 고지는 sr-only 로 가고 토글 + 출처 배지만 가운데 한 줄. */
+      const centered = Boolean(M.block && M.toggle && M.source) &&
+        Math.abs((M.block.l + M.block.r) / 2 - (M.toggle.l + M.source.r) / 2) <= 8 &&
+        (M.toggle.r ?? 9999) <= (M.source.l ?? 0) + 1;
       const inBlock = Boolean(M.block && M.notice && M.toggle && M.source) && M.notice.t >= M.block.t - 1 && M.source.b <= M.block.b + 1 && M.toggle.t >= M.block.t - 1;
       record(
         `③-${w} 지도 하단 안내 1줄 압축 — 폴백 상자 h ≤ 56 안에 고지(13px 왼쪽) + 지도 안내 토글·출처 배지(오른쪽 같은 줄) · 파란 구글맵 버튼 0 · map-note h ≤ ${w === 390 ? 125 : 135} · 외부 지도 길찾기 알약 36px · 넘침 0`,
-        M.active === 'basic' && Boolean(M.block && M.notice && M.toggle && M.source && M.ext && M.detail && M.limit) && (M.block?.h ?? 999) <= 56 && sameRow && inBlock &&
-          (M.notice?.fs ?? 0) === 13 && /기본 지도로 보는 중/.test(M.notice?.text ?? '') && /구글맵이 지금 안 떠서예요/.test(M.notice?.title ?? '') &&
+        M.active === 'basic' && Boolean(M.block && M.notice && M.toggle && M.source && M.ext && M.detail && M.limit) && (M.block?.h ?? 999) <= 56 && centered && inBlock &&
+          (M.notice?.w ?? 99) <= 1 && /기본 지도로 보는 중/.test(M.notice?.text ?? '') && /구글맵이 지금 안 떠서예요/.test(M.notice?.title ?? '') &&
           (M.toggle?.text ?? '') === '지도 안내' && (M.toggle?.h ?? 99) <= 30 && /^지도 · (OSM|Google|Kakao)$/.test(M.source?.text ?? '') && (M.source?.r ?? 9999) <= w && (M.toggle?.r ?? 9999) <= (M.source?.l ?? 0) + 1 &&
           M.link === null && (M.ext?.h ?? 0) === 36 && /외부 지도 길찾기/.test(M.ext?.text ?? '') && M.ext?.r <= w && /도보 4km\/h 추정 · 구간 탭 시 길찾기/.test(M.detail?.text ?? '') &&
           M.body === false && (M.note?.h ?? 999) <= (w === 390 ? 125 : 135) && M.scrollW <= w,

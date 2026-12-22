@@ -984,7 +984,7 @@ try {
   );
   rec(
     "⑥-2 라이브 페이월 옵션 카드 정돈 — 반복되던 힌트 두 줄 제거(기기 1대·최대 10명은 기준 줄 한 곳) · 경계 카드 아래 ≤ CTA 위",
-    pro?.hint === null && pro?.hintSub === null && /지금은 베타 기간 · 이 기기 1대에서만/.test(pro?.baseline ?? '') && /출시 후 1명 결제로 최대 10명 · 유료 전환 예정/.test(pro?.baseline ?? '') && (pro?.glanceBottom ?? 9999) <= (pro?.ctaTop ?? 0),
+    pro?.hint === null && pro?.hintSub === null && /지금은 베타 기간 · 이 기기에서만 체험/.test(pro?.baseline ?? '') && /출시 후 1명 결제로 최대 10명 · 유료 전환 예정/.test(pro?.baseline ?? '') && (pro?.glanceBottom ?? 9999) <= (pro?.ctaTop ?? 0),
     pro ? `hint=${pro.hint ?? '없음'} sub=${pro.hintSub ?? '없음'} · baseline "${pro.baseline}" · 경계 카드 아래 ${pro.glanceBottom} ≤ CTA 위 ${pro.ctaTop}` : '없음',
   );
   rec(
@@ -1015,7 +1015,7 @@ try {
     const clone = dlg.cloneNode(true);
     clone.querySelectorAll('details').forEach((d) => d.remove());
     const txt = (clone.textContent ?? '').replace(/\s+/g, ' ');
-    return { n: (txt.match(/베타/g) ?? []).length, hasBaseline: /지금은 베타 기간 · 이 기기 1대에서만/.test(txt), chip: /베타/.test(document.querySelector('[data-testid="pro-cta-beta-chip"]')?.textContent ?? ''), cta: /베타/.test(document.querySelector('[data-testid="pro-trial-start"]')?.textContent ?? '') };
+    return { n: (txt.match(/베타/g) ?? []).length, hasBaseline: /지금은 베타 기간 · 이 기기에서만 체험/.test(txt), chip: /베타/.test(document.querySelector('[data-testid="pro-cta-beta-chip"]')?.textContent ?? ''), cta: /베타/.test(document.querySelector('[data-testid="pro-trial-start"]')?.textContent ?? '') };
   });
   rec(
     "⑥e 라이브 페이월 '베타' 표시 한 곳 — 약관 접힘 밖 보이는 '베타' 1곳(기준 줄) · 칩·CTA 에 '베타' 0",

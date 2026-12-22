@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.110', BUILD_TAG);
-  ok(pkg.version === '0.8.110', pkg.version);
+  ok(BUILD_TAG === 'v23.111', BUILD_TAG);
+  ok(pkg.version === '0.8.111', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -54,7 +54,7 @@ check('② 지도 — 폴백 고지가 지도 위를 떠나 안내문 첫 줄로
   /* 지도 위(absolute)가 아니라 안내문(map-note) 안에 있어야 한다. */
   const noteAt = map.indexOf('data-testid="map-note"');
   ok(noteAt > 0 && at > noteAt, '폴백 고지가 아직 지도 위(안내문 앞)에 있다');
-  const block = map.slice(at - 700, at + 1900);
+  const block = map.slice(at - 700, map.indexOf('fallbackRouteOnly ? (', at));
   ok(!/absolute/.test(block), '폴백 고지에 absolute 가 남아 지도 위를 덮는다');
   /* v23.68 ③ 계약 갱신 — 고지가 '폴백 카드'(테두리·bg-[#F7FAFF]) 안 첫 줄로 들어가 배경은 카드가 맡는다. */
   ok(/bg-white\b/.test(block) || /map-fallback-block|bg-\[#F7FAFF\]/.test(block), '폴백 고지 배경이 사라졌다');

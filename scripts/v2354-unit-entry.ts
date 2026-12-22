@@ -50,7 +50,7 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
   /* v23.56 계약 갱신 — 버전 리터럴 */
   /* v23.58 · v23.59 계약 갱신 — 버전 리터럴 */
-  ok(/^v23\.110$/.test(BUILD_TAG), BUILD_TAG);
+  ok(/^v23\.111$/.test(BUILD_TAG), BUILD_TAG);
   return APP_VERSION_LABEL;
 });
 
@@ -134,7 +134,7 @@ check("⑤ HomeScreen — 로그인 직후 '게스트 일정 가져오기' 카�
   ok(/sessionStorage\.setItem\('moaplan\.me\.focusRestore', '1'\)/.test(hs), '복원 줄 포커스 신호가 없다');
   ok(/clearGuestImportHint\(\)/.test(hs), '한 번 본 뒤 기록을 지우지 않는다');
   ok(/if \(user\?\.is_guest\) rememberGuestSession\(user\.id\);/.test(app), 'App 이 게스트 uid 를 기록하지 않는다');
-  ok(/백업 파일로 저장해 두었다면/.test(hs) && /백업 파일에서 복원/.test(hs), '백업 파일 복원으로 가는 문장이 없다');
+  ok(/백업 파일을 이 계정으로 옮겨요/.test(hs) && /백업 파일에서 복원/.test(hs), '백업 파일 복원으로 가는 문장이 없다');
   return 'home-guest-import · go → /me(고급+복원 포커스) · dismiss · App 이 게스트 uid 기억';
 });
 

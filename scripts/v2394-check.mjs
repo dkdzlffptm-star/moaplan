@@ -2,7 +2,7 @@
  * v23.94 화면 검증 (데모, 390×844 · 360×800)
  *   ① 지도 하단 안내 1줄 통합 — map-note-detail '도보 4km/h 추정 · 구간 탭 시 외부 지도 길찾기' (12px · h≤20) ·
  *      외부 지도 길찾기 36px 한 줄 옆 · 옛 13px 한계 줄 0 · map-note 높이 축소
- *   ② 페이월 — 옵션 카드 '베타 무료' + 보조 줄 '출시 후 3,900원' · 기준 줄 '지금은 베타 기간 · 이 기기 1대에서만 / 출시 후 1명 결제로 최대 10명 · 유료 전환 예정' ·
+ *   ② 페이월 — 옵션 카드 '베타 무료' + 보조 줄 '출시 후 3,900원' · 기준 줄 '지금은 베타 기간 · 이 기기에서만 체험 / 출시 후 1명 결제로 최대 10명 · 유료 전환 예정' ·
  *      3,900원 화면 1곳 · 경계 카드 아래 ≤ CTA 위 · 390/360 넘침 0
  *   ③ 07b 직접 입력 — '해외도 원화로 환산해 적어요' 11px ink-soft · 잘림 0 · 해외 안내 줄 푸터에 잘림 0(390)
  *   ④ 08 복원 미리보기 — '복원될 일정' 라벨 11px 캡션 줄 + 제목 목록 12.5px text-ink 별도 줄 · 전체 제목 유지 · 390/360
@@ -437,8 +437,8 @@ try {
   });
   const pay = await readPay();
   record(
-    "②-1 390px — 페이월 옵션 카드 '팀 패스 / 베타 무료' + 바로 아래 '출시 후 3,900원'(12px · ink-mute) · 기간·힌트 두 줄 유지 · 기준 줄 '지금은 베타 기간 · 이 기기 1대에서만' / '출시 후 1명 결제로 최대 10명 · 유료 전환 예정' · 3,900원 화면 1곳 · 경계 카드 아래 ≤ CTA 위 · 넘침 0",
-    Boolean(pay.priceSub && pay.launch && pay.now) && /^팀 패스 지금 무료 출시 후 3,900원 일정 1건 · 30일$/.test(pay.optionText) && pay.priceSub?.text === '출시 후 3,900원' && pay.priceSub?.fs === 12 && /rgb\(139, 149, 161\)/.test(pay.priceSub?.color ?? '') && (pay.priceSub?.top ?? 0) > (pay.optionText ? 0 : 1) && pay.hint === null && pay.hintSub === null && pay.now?.text === '지금은 베타 기간 · 이 기기 1대에서만' && pay.launch?.text === '출시 후 1명 결제로 최대 10명 · 유료 전환 예정' && pay.money === 1 && (pay.glanceBottom ?? 9999) <= (pay.ctaTop ?? 0) && pay.ctaText === '30일 체험 켜기' && pay.scrollW <= 390,
+    "②-1 390px — 페이월 옵션 카드 '팀 패스 / 베타 무료' + 바로 아래 '출시 후 3,900원'(12px · ink-mute) · 기간·힌트 두 줄 유지 · 기준 줄 '지금은 베타 기간 · 이 기기에서만 체험' / '출시 후 1명 결제로 최대 10명 · 유료 전환 예정' · 3,900원 화면 1곳 · 경계 카드 아래 ≤ CTA 위 · 넘침 0",
+    Boolean(pay.priceSub && pay.launch && pay.now) && /^팀 패스 지금 무료 출시 후 3,900원 일정 1건 · 30일$/.test(pay.optionText) && pay.priceSub?.text === '출시 후 3,900원' && pay.priceSub?.fs === 12 && /rgb\(139, 149, 161\)/.test(pay.priceSub?.color ?? '') && (pay.priceSub?.top ?? 0) > (pay.optionText ? 0 : 1) && pay.hint === null && pay.hintSub === null && pay.now?.text === '지금은 베타 기간 · 이 기기에서만 체험' && pay.launch?.text === '출시 후 1명 결제로 최대 10명 · 유료 전환 예정' && pay.money === 1 && (pay.glanceBottom ?? 9999) <= (pay.ctaTop ?? 0) && pay.ctaText === '30일 체험 켜기' && pay.scrollW <= 390,
     pay.priceSub ? `option "${pay.optionText}" · sub "${pay.priceSub.text}" fs=${pay.priceSub.fs} ${pay.priceSub.color} · now "${pay.now?.text}" launch "${pay.launch?.text}" money=${pay.money} · glanceBottom ${pay.glanceBottom} ≤ CTA ${pay.ctaTop} · scrollW=${pay.scrollW}` : '페이월 없음',
   );
   await shot(p, '07-paywall-390');
@@ -447,7 +447,7 @@ try {
   const pay360 = await readPay();
   record(
     "②-2 360px — 옵션 카드 '베타 무료 / 출시 후 3,900원' 잘림 0 · 3,900원 1곳 · 가로 넘침 0",
-    Boolean(pay360.priceSub) && pay360.priceSub?.text === '출시 후 3,900원' && pay360.now?.text === '지금은 베타 기간 · 이 기기 1대에서만' && pay360.launch?.text === '출시 후 1명 결제로 최대 10명 · 유료 전환 예정' && pay360.money === 1 && pay360.scrollW <= 360,
+    Boolean(pay360.priceSub) && pay360.priceSub?.text === '출시 후 3,900원' && pay360.now?.text === '지금은 베타 기간 · 이 기기에서만 체험' && pay360.launch?.text === '출시 후 1명 결제로 최대 10명 · 유료 전환 예정' && pay360.money === 1 && pay360.scrollW <= 360,
     pay360.priceSub ? `sub "${pay360.priceSub.text}" · option "${pay360.optionText.slice(0, 48)}" · money=${pay360.money} · scrollW=${pay360.scrollW}` : '페이월 없음',
   );
   await p.setViewportSize({ width: 390, height: 844 });

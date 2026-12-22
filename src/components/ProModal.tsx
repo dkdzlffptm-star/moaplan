@@ -278,18 +278,21 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
            * 한 상자 안 두 줄이던 기준 줄을 왼쪽 초록(지금) 띠 · 아래 호박(출시 후) 띠로 갈라 두 상태가 섞여 읽히지 않게 한다.
            * 문구·testid(pro-free-baseline / pro-status-now / pro-status-launch)는 그대로다.
            */}
-          <div className="border-b border-[#FDE8C8] text-center text-[12px]" data-testid="pro-free-baseline">
-            <div className="bg-[#F1F8F3] px-2.5 py-[1px]" data-testid="pro-status-now-row">
-              <p className="flex flex-wrap items-center justify-center gap-x-1 text-[12px] font-extrabold leading-4 text-[#12724B]" data-testid="pro-status-now">
-                <span className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[#12724B]" aria-hidden="true" />
+          <div className="border-b border-[#F3E6CE] text-center text-[12px]" data-testid="pro-free-baseline">
+            {/* v23.111 ③ — 초록·호박 띠의 배경·글자 대비·굵기를 한 단계 차분하게 낮춰 CTA('30일 체험 켜기')로 시선이 가게.
+                (초록 #12724B/F1F8F3 5.51:1 → #3A7B64/F4F9F6 4.70:1 · 호박 #8A5A08/FFFBF2 5.73:1 → #8A6A24/FDFAF3 4.83:1 — 둘 다 4.5:1 이상)
+                문구도 '이 기기 1대에서만' → '이 기기에서만 체험'(자연스러운 말로). */}
+            <div className="bg-[#F4F9F6] px-2.5 py-[1px]" data-testid="pro-status-now-row">
+              <p className="flex flex-wrap items-center justify-center gap-x-1 text-[12px] font-bold leading-4 text-[#3A7B64]" data-testid="pro-status-now">
+                <span className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[#3A7B64]" aria-hidden="true" />
                 {/* v23.106 ① — 페이월 무료 문구 다이어트: '지금 무료·실결제 없음' 반복 4곳 → 2곳(가격 박스 '지금 무료' + CTA 칩).
                     이 기준 줄은 '무료'를 빼고 기간·기기만 말한다(Gemini Pro: 4회 반복이 CTA 집중도를 깎음). */}
-                {tr('지금은 베타 기간 · 이 기기 1대에서만', 'Beta period now · this device only')}
+                {tr('지금은 베타 기간 · 이 기기에서만 체험', 'Beta period now · trial on this device only')}
               </p>
             </div>
-            <div className="border-t border-[#FDE8C8] bg-[#FFFBF2] px-2.5 py-[1px]" data-testid="pro-status-launch-row">
-              <p className="mt-0 flex flex-wrap items-center justify-center gap-x-1 text-[12px] font-bold leading-4 text-[#8A5A08]" data-testid="pro-status-launch">
-                <span className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[#B4780A]" aria-hidden="true" />
+            <div className="border-t border-[#F3E6CE] bg-[#FDFAF3] px-2.5 py-[1px]" data-testid="pro-status-launch-row">
+              <p className="mt-0 flex flex-wrap items-center justify-center gap-x-1 text-[12px] font-semibold leading-4 text-[#8A6A24]" data-testid="pro-status-launch">
+                <span className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[#B08A3E]" aria-hidden="true" />
                 {tr('출시 후 1명 결제로 최대 10명 · 유료 전환 예정', 'After launch: one payer, up to 10 people · paid plan')}
               </p>
             </div>
@@ -431,7 +434,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
           <p data-testid="pro-terms-group-now">
             <strong className="font-extrabold text-ink">{tr('지금 (베타)', 'Now (beta)')}</strong>{' '}
             {tr(
-              '실결제 없이 이 기기 1대에서만 30일 체험이 켜져요. 베타 기간은 정식 출시 전까지이고, 출시 일정은 아직 정해지지 않았어요. 웹앱이라 스토어 결제가 아직 없어요.',
+              '실결제 없이 이 기기에서만 30일 체험이 켜져요. 베타 기간은 정식 출시 전까지이고, 출시 일정은 아직 정해지지 않았어요. 웹앱이라 스토어 결제가 아직 없어요.',
               'No real payment — a 30-day trial turns on for this device only. Beta runs until the official launch, whose date is not set yet. It is a web app, so there is no store billing yet.',
             )}
           </p>

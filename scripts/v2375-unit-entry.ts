@@ -42,8 +42,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.110', BUILD_TAG);
-  ok(pkg.version === '0.8.110', pkg.version);
+  ok(BUILD_TAG === 'v23.111', BUILD_TAG);
+  ok(pkg.version === '0.8.111', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -80,8 +80,10 @@ check('③ 지도 폴백 카드 컴팩트 — 고지 11.5px 한 줄(py-1) + 32px
   const noticeAt = rm.indexOf('data-testid="map-route-fallback-notice"');
   ok(noticeAt > 0, '폴백 고지가 없다');
   const notice = rm.slice(noticeAt - 500, noticeAt + 1300);
-  ok(/flex min-w-0 items-center gap-1\.5 text-\[13px\] font-bold leading-snug text-ink/.test(notice), '폴백 고지가 13px 한 줄 스트립 계약이 아니다(v23.110 ③)');
-  ok(/h-3\.5 w-3\.5/.test(notice) && /<Info size=\{10\} \/>/.test(notice), '폴백 고지 아이콘이 작아지지 않았다(14px 틀)');
+  /* v23.111 ② 계약 갱신 — 보이는 고지는 탭 직하단 13px 힌트로, 하단 상자의 고지는 sr-only 로. */
+  const hintSlice = rm.slice(rm.indexOf('data-testid="map-switch-fallback-hint"') - 400, rm.indexOf('data-testid="map-switch-fallback-hint"') + 400);
+  ok(/text-\[13px\] font-semibold leading-\[18px\] text-ink-soft/.test(hintSlice) && /<Info size=\{12\}/.test(hintSlice), '탭 직하단 힌트가 13px 계약이 아니다(v23.111 ②)');
+  ok(/className="sr-only"/.test(notice), '하단 고지가 sr-only 가 아니다');
   ok(/title=\{trText\(MAP_TEXT\.fallbackWhy\.ko, MAP_TEXT\.fallbackWhy\.en\)\}/.test(notice), '폴백 이유 title 툴팁이 사라졌다');
   ok(/data-testid="map-route-fallback-why"/.test(notice), 'sr-only 이유가 사라졌다');
   const linkAt = rm.indexOf('data-testid="map-google-route"');
@@ -90,7 +92,7 @@ check('③ 지도 폴백 카드 컴팩트 — 고지 11.5px 한 줄(py-1) + 32px
   ok(/min-h-\[32px\]/.test(link), '동선 버튼이 32px 컴팩트가 아니다');
   ok(/bg-brand/.test(link) && /text-white/.test(link) && /text-\[12px\]/.test(link), '동선 버튼이 브랜드 채움 12px 이 아니다');
   ok(/trText\('구글맵 동선 보기'/.test(link) && /구글맵 앱에서 이 동선 보기 — 무료 · 새 창/.test(link), '동선 버튼 문구가 바뀌었다');
-  ok(/rounded-lg border border-\[#DCE9FF\] bg-\[#F7FAFF\] py-1 pl-2\.5 pr-1 max-\[380px\]:gap-x-1/.test(rm), '폴백 카드 여백·테두리가 아니다(v23.110 ③ 한 줄 압축)');
+  ok(/rounded-lg border border-\[#DCE9FF\] bg-\[#F7FAFF\] px-2 py-0\.5/.test(rm), '폴백 카드 여백·테두리가 아니다(v23.111 ② 가운데 한 줄)');
   ok(/\{mapMetaHead\}/.test(rm), '폴백 카드 안에 메타 헤더(지도 안내·출처)가 없다');
   ok(!/fetch\(|apiKey|key=/.test(notice + link), '유료 API·외부 호출이 붙었다');
   return '고지 11.5px 한 줄(py-1 · 아이콘 14px 틀) + 32px 브랜드 버튼 + 카드 mb-1 · title/sr-only 이유 유지';

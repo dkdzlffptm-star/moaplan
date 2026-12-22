@@ -146,7 +146,7 @@ try {
     );
     record(
       `② ${w}px — 3,900원 1회 · 기준 줄 보이고 · 중복 비교표 없음(v23.84 ④)`,
-      pay.money === 1 && /지금은 베타 기간 · 이 기기 1대에서만/.test(pay.baseline?.text ?? '') && /출시 후 1명 결제로 최대 10명 · 유료 전환 예정/.test(pay.baseline?.text ?? '') && pay.compareOpen === null,
+      pay.money === 1 && /지금은 베타 기간 · 이 기기에서만 체험/.test(pay.baseline?.text ?? '') && /출시 후 1명 결제로 최대 10명 · 유료 전환 예정/.test(pay.baseline?.text ?? '') && pay.compareOpen === null,
       `금액 ${pay.money}곳 · 접힘 open=${pay.compareOpen}`,
     );
     await shot(p, w === 390 ? '01-paywall-boundary' : '02-paywall-boundary-360');
@@ -369,7 +369,8 @@ try {
     record(
       '⑥ 폴백 고지 — 10.5~13px 굵은 글자·role=status 로 지도 위에서 눈에 띈다',
       /* v23.75 ②·v23.84 ③ — RouteMap 고지는 13px 한 줄 스트립 · MapPickerSheet 배지는 10.5px. */
-      ['10.5px', '11.5px', '12px', '13px'].includes(fallback.fs) && Number(fallback.weight) >= 700 && fallback.role === 'status' && /구글맵이 지금 안 떠서/.test(fallback.why ?? '') && fallback.scrollW <= 390,
+      /* v23.111 ② 계약 갱신 — RouteMap 폴백 고지는 sr-only(w ≤ 1) 로 가고 보이는 이유는 탭 직하단 힌트(13px)가 맡는다. MapPickerSheet 배지는 종전 그대로. */
+      ((fallback.w <= 1 && fallback.h <= 1) || (['10.5px', '11.5px', '12px', '13px'].includes(fallback.fs) && Number(fallback.weight) >= 700)) && fallback.role === 'status' && /구글맵이 지금 안 떠서/.test(fallback.why ?? '') && fallback.scrollW <= 390,
       `fs=${fallback.fs} weight=${fallback.weight} w=${fallback.w} h=${fallback.h} · ${fallback.lines?.slice(0, 70)}`,
     );
   } else {

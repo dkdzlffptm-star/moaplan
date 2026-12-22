@@ -106,7 +106,7 @@ check('⑤ 페이월 CTA 한 뜻 — 지금은 무료, 3,900원은 정식 출시
   ok(!/3,900원으로/.test(head), '헤드라인이 아직 3,900원으로 시작한다');
   const option = pro.split("id: 'team'")[1]?.slice(0, 900) ?? '';
   ok(/price: \{ ko: '지금 무료'/.test(option), `카드 가격이 무료가 아니다: ${option.slice(0, 160)}`);
-  ok(/지금은 베타 기간 · 이 기기 1대에서만/.test(pro) && /출시 후 3,900원/.test(pro) && !/정식 출시 후 유료(?! 전환 예정)/.test(pro), '기준 줄에 출시 후 가격 표기 · 옵션 부제는 없어야 한다(v23.82 ④)');
+  ok(/지금은 베타 기간 · 이 기기에서만 체험/.test(pro) && /출시 후 3,900원/.test(pro) && !/정식 출시 후 유료(?! 전환 예정)/.test(pro), '기준 줄에 출시 후 가격 표기 · 옵션 부제는 없어야 한다(v23.82 ④)');
   const koMoney = (pro.replace(/\/\*[\s\S]*?\*\//g, '').match(/3,900원/g) ?? []).length;
   ok(koMoney <= 2, `한국어 화면에 3,900원 표기가 너무 많다(${koMoney}회)`);
   ok(/data-testid="pro-beta-note"/.test(pro), 'CTA 위 고지 없음');

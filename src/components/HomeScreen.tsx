@@ -794,9 +794,10 @@ export function HomeScreen({
               {tr('게스트 때 만든 일정이 있나요?', 'Have plans from guest mode?')}
             </p>
             <p className="mt-0.5 text-[12px] leading-relaxed text-ink-mute">
+              {/* v23.111 ④ — 행동 동사 중심으로 통일: '옮겨요 → 누르면 불러와요'(GuestRestorePrompt 본문과 같은 문구 체계). */}
               {tr(
-                "백업 파일로 저장해 두었다면, 마이 › '백업 파일에서 복원'으로 이 계정에 새 일정으로 가져올 수 있어요.",
-                "If you saved a backup file, use 'Restore from backup file' at the top of My page to bring it into this account as new plans.",
+                "백업 파일을 이 계정으로 옮겨요 — 마이 › '백업 파일에서 복원'을 누르면 새 일정으로 불러와요.",
+                "Move your backup file into this account — use 'Restore from backup file' at the top of My page to bring it in as new plans.",
               )}
             </p>
             {/*
@@ -1323,7 +1324,10 @@ export function HomeScreen({
          * 저장 위치는 위 배너, 로그인 전환은 마이 노란 배너, 여기는 '백업 파일로 내보내기' 한 동작.
          */}
         {(plans?.length ?? 0) > 0 && (
-          <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
+          /* v23.111 ① — 360×800 기본 뷰포트에서 `+ 새 일정` FAB(오른쪽 고정)가 '홈 화면에 추가' 버튼의 오른쪽을 가리던 겹침.
+             380px 이하에서는 두 버튼을 왼쪽 정렬 세로 배치(우측 112px 비움)로 바꿔 FAB 왼쪽 경계(약 240px) 안에 들어오게 한다.
+             391px 이상(390 포함)은 기존처럼 가운데 한 줄. */
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-2 max-[380px]:flex-col max-[380px]:items-start max-[380px]:pr-[112px]" data-testid="home-footer-row">
             {/* v23.82 ④ — 홈 본문의 '공동보관함' 알약 버튼 제거(하단 탭과 중복 — Gemini). */}
             <button
               type="button"

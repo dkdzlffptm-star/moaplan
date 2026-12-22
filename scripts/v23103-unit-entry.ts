@@ -70,8 +70,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.110', BUILD_TAG);
-  ok(pkg.version === '0.8.110', pkg.version);
+  ok(BUILD_TAG === 'v23.111', BUILD_TAG);
+  ok(pkg.version === '0.8.111', pkg.version);
   for (const name of ['verify:v23103:unit', 'verify:v23103', 'v23103-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -121,7 +121,7 @@ check("④ 05b 페이월 상·하단 중복 고지 축약 + 포토북 행 정렬
   ok(/'누르면 바로 켜져요',\s*'Turns on right away',?\s*\)/.test(noteBlock), 'CTA 고지가 축약 문구가 아니다');
   ok(!/출시 후에만 1명이 결제해요/.test(pm), '하단 고지에 출시 후 1명 결제 문장이 남았다(상단 기준 줄과 중복)');
   /* 상단 기준 줄(출시 후 조건 한 곳)과 칩(실결제 없음)은 그대로 */
-  ok(/tr\('지금은 베타 기간 · 이 기기 1대에서만', 'Beta period now · this device only'\)/.test(pm), '기준 줄(지금)이 바뀌었다');
+  ok(/tr\('지금은 베타 기간 · 이 기기에서만 체험', 'Beta period now · trial on this device only'\)/.test(pm), '기준 줄(지금)이 바뀌었다');
   ok(/tr\('출시 후 1명 결제로 최대 10명 · 유료 전환 예정', 'After launch: one payer, up to 10 people · paid plan'\)/.test(pm), '기준 줄(출시 후)이 바뀌었다');
   ok(/tr\('실결제 없음', 'No real payment'\)/.test(pm), 'CTA 칩이 바뀌었다');
   ok(/data-testid="pro-cta-note-row"/.test(pm) && /rounded-xl bg-\[#FFF9EC\] px-2 py-1 ring-1 ring-\[#FBE7B5\]/.test(pm), 'CTA 고지 한 상자가 바뀌었다');
