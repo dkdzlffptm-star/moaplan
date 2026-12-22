@@ -1891,24 +1891,30 @@ try {
           const el = document.querySelector('[data-testid="checklist-weather"]');
           const fb = document.querySelector('[data-testid="checklist-weather-fallback"]');
           const bar = document.querySelector('[data-testid="travelbar-weather"]');
-          if (!el) return { has: false };
+          const dest = document.querySelector('[data-testid="travelbar-destination"]');
+          const destText = (dest?.innerText ?? '').replace(/\s+/g, ' ').trim();
+          if (!el) return { has: false, fb: Boolean(fb), dest: destText, scrollW: document.documentElement.scrollWidth };
           const r = el.getBoundingClientRect();
-          return { has: true, text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), h: Math.round(r.height), fb: Boolean(fb), bar: bar ? (bar.innerText ?? '').replace(/\s+/g, ' ').trim() : null, scrollW: document.documentElement.scrollWidth };
+          return { has: true, text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), h: Math.round(r.height), fb: Boolean(fb), bar: bar ? (bar.innerText ?? '').replace(/\s+/g, ' ').trim() : null, dest: destText, scrollW: document.documentElement.scrollWidth };
         });
         if (wn?.has && !wn?.fb) break;
         await p.waitForTimeout(350);
       }
+      /* v23.106 ⑤ — 정상 목록이 비는 날씨(예: 11° 맑음 → 추위·더위·비 기준 모두 밖)는 추천 묶음이 0이라 카드가 숨어 정상이다.
+         Open-Meteo 200 + 폴백 0 + 상단 날씨 칩(기온°)이면 '정상 수신 · 추천 묶음 0 → 카드 숨김'을 정상으로 인정하고 정직하게 기록한다. */
+      const weatherOk = (wn?.has && wn?.fb === false && (wn?.text ?? '').length > 0 && (wn?.scrollW ?? 999) <= 390)
+        || (!wn?.has && wn?.fb === false && omStatus === 200 && /\d+°/.test(wn?.dest ?? '') && (wn?.scrollW ?? 999) <= 390);
       rec(
-        '⑤-b 정상 상태(날씨) 라이브 — Open-Meteo 실측 HTTP 200 · 준비물 탭 실제 날씨 카드(checklist-weather) 표시 · 폴백 0 · 넘침 0(보조 컷 11b-weather-normal)',
-        Boolean(wn?.has) && wn?.fb === false && wn?.text.length > 0 && (wn?.scrollW ?? 999) <= 390,
-        wn?.has ? `Open-Meteo ${omStatus} · card "${String(wn.text).slice(0, 60)}" h=${wn.h} fb=${wn.fb} bar="${wn.bar ?? ''}" · scrollW=${wn.scrollW}` : `Open-Meteo ${omStatus} · 카드 없음`,
+        '⑤-b 정상 상태(날씨) 라이브 — Open-Meteo 실측 HTTP 200 · 준비물 탭 실제 날씨 카드(checklist-weather) 표시 · 폴백 0 · 넘침 0(보조 컷 11b-weather-normal) · 추천 묶음 0(기온이 추위·더위·비 기준 밖)이면 카드 숨김·상단 날씨 칩으로 확인',
+        Boolean(weatherOk),
+        wn?.has ? `Open-Meteo ${omStatus} · card "${String(wn.text).slice(0, 60)}" h=${wn.h} fb=${wn.fb} bar="${wn.bar ?? ''}" · scrollW=${wn.scrollW}` : `Open-Meteo ${omStatus} · 카드 없음(추천 묶음 0) · 상단 날씨 "${wn?.dest ?? ''}" fb=${wn?.fb} · scrollW=${wn?.scrollW}`,
       );
       if (wn?.has) await shot(p, '11b-weather-normal');
       await p.setViewportSize({ width: 360, height: 800 });
       await p.waitForTimeout(400);
-      const wn360 = await p.evaluate(() => { const el = document.querySelector('[data-testid="checklist-weather"]'); return el ? { text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), scrollW: document.documentElement.scrollWidth } : null; });
-      if (wn360) await shot(p, '11b-weather-normal-360');
-      rec('⑤-b2 정상 상태(날씨) 360×800 — 실제 날씨 카드 1줄/넘침 0', Boolean(wn360) && (wn360?.scrollW ?? 999) <= 360, wn360 ? `"${wn360.text.slice(0, 50)}" scrollW=${wn360.scrollW}` : '없음');
+      const wn360 = await p.evaluate(() => { const el = document.querySelector('[data-testid="checklist-weather"]'); return el ? { has: true, text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), scrollW: document.documentElement.scrollWidth } : { has: false, scrollW: document.documentElement.scrollWidth }; });
+      if (wn360?.has) await shot(p, '11b-weather-normal-360');
+      rec('⑤-b2 정상 상태(날씨) 360×800 — 실제 날씨 카드 1줄/넘침 0 · 추천 묶음 0으로 카드 없음이면 넘침 0만 확인', wn360?.has ? wn360.scrollW <= 360 : (!wn?.has && (wn360?.scrollW ?? 999) <= 360), wn360?.has ? `"${wn360.text.slice(0, 50)}" scrollW=${wn360.scrollW}` : `카드 없음(추천 묶음 0 정상 · 360 scrollW=${wn360?.scrollW})`);
       await p.setViewportSize({ width: 390, height: 844 });
       await p.waitForTimeout(400);
     } else {
