@@ -690,7 +690,8 @@ try {
     await p.locator('[data-testid^="empty-landmark-chip-"]').first().click().catch(() => undefined);
     /* v23.98 ④ — 완료 토스트가 뜬 동안은 후속 안내 배너를 미룬다(동시 노출 완화).
        먼저 토스트가 뜬 순간의 화면(토스트·힌트·자리 확보·배너 없음)을 실측하고, 토스트가 사라진 뒤 배너를 다시 실측한다. */
-    for (let i = 0; i < 20; i += 1) {
+    /* v23.107 — 실서버 응답이 느린 회차(랜드마크 addItem+load 가 3.5초를 넘김)에 토스트를 놓치지 않도록 대기를 3초→6초로 늘린다. */
+    for (let i = 0; i < 40; i += 1) {
       if (await p.getByTestId('toast').count()) break;
       await p.waitForTimeout(150);
     }

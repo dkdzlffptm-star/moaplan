@@ -266,3 +266,19 @@
 | 누적 | **23,441 / 23,441 (100%)** — 11라운드 완주 유지, 12라운드 2차 1,900 |
 | A10 실서버 | 16라운드 1차 **180/180**(새 순환 · rls 116·rpc 24·limit 40 · seed 0x16b1 · 90×2) → 16라운드 누적 **180/1,004** |
 | 결과 파일 | `qa-results/round12b2-c1~c4.json` · `qa-results/a10-r16b1-c1~c2.json` · `qa-results/round12b2-ids.json` · `qa-results/a10-r16b1-ids.json` |
+
+
+## 12라운드 실행 기록 (2026-12-22 · v23.107 — 3차 / A10 16라운드 2차)
+
+| 항목 | 값 |
+| --- | --- |
+| 풀 | 12라운드 1차(v23.105-r12b1 1,900) + 2차(v23.106-r12b2 1,900) 제외 잔여 18,637건 (A01~A09·A11~A13) |
+| 표본 | `scripts/_pick-round12b3-unit.mjs` (seed 0x12b3) → 1,900건 비례 층화 (A01 303·A02 125·A03 114·A04 18·A05 569·A06 166·A07 99·A08 64·A09 81·A11 36·A12 39·A13 286 · 1·2차 겹침 0) |
+| 단위 배치 | `v23.107-r12b3` — 475×4 청크(`--only`) · **1,900/1,900 통과 · 0 실패** |
+| 누적 | **23,441 / 23,441 (100%)** — 11라운드 완주 유지, 12라운드 3차 1,900 |
+| A10 실서버 | 16라운드 2차 **180/180**(rls 116·rpc 24·limit 40 · seed 0x16b2 · 16라운드 1차 제외 잔여 824 · 90×2) → 16라운드 누적 **360/1,004** |
+| 결과 파일 | `qa-results/round12b3-c1~c4.json` · `qa-results/a10-r16b2-c1~c2.json` · `qa-results/round12b3-ids.json` · `qa-results/a10-r16b2-ids.json` |
+| UX·배포 | v23.107(0.8.107) — ① 05c 하단 무료 반복 정리(47→39자) ② 모달 딤 50→60%·45→55% + blur 2px ③ 00-home 360 오사카 카드 배지 한 줄(카드 162.8→124px · 390 diff 0) · 교차검증 [상]0/[중]0/[하]0 · main e71a9a0 · Vercel index-BgGf0SN8.js · Pages index-X8BtjsrE.js · SW moaplan-v23.107 |
+| 라이브·화면 | `v23107-live-shots` **103/103**(게스트 204 · quotaHit=true) · 1x 28장 · 단위 74종 실패 0 · 화면 72/72 · v2334 13/13 · directions 26/26 · directions:live 17/17 · invite 47/47 · ui 42/0 · qa 49/49 · pages 44/44 |
+| 외부 평가 | Gemini Pro 이미지 17장 **8.4**(8.4/8.7/8.3/8.4/8.2/8.4) · GPT-6 Luna 8.2 · Haiku 5.5 7.7 · **3자 평균 8.1**(▼0.1 · 목표 8.5까지 −0.4) — `qa-results/external_ai_evaluation_v231107.md` |
+| DB | `auth.users` **7계정 유지**(보호 7/7 · 중간 잔존 1건 `verify:accounts --sweep` 정리) |
