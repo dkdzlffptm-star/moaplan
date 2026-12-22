@@ -56,11 +56,11 @@ export const MAP_TEXT = {
    */
   switchFallbackHintGoogle: {
     ko: '구글맵이 지금 안 떠서 기본 지도로 보여요',
-    en: 'Google Maps not loading — showing basic map',
+    en: 'Google Maps not loading — basic map',
   },
   switchFallbackHintKakao: {
     ko: '카카오맵이 지금 안 떠서 기본 지도로 보여요',
-    en: 'Kakao Map not loading — showing basic map',
+    en: 'Kakao Map not loading — basic map',
   },
 
   /* ---------- 해외 일정 자동 전환 배지 ---------- */

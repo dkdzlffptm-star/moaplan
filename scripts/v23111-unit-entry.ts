@@ -71,8 +71,10 @@ check("② 03-map-basic 하단 폴백 상자 이중 고지 해소 — 보이는 
   ok(/data-testid="map-meta-toggle"/.test(rm) && /data-testid="map-source-badge"/.test(rm), '지도 안내 토글/출처 배지가 없다');
   /* 힌트 13px · 360px 한 줄 */
   ok(MAP_TEXT.switchFallbackHintGoogle.ko === '구글맵이 지금 안 떠서 기본 지도로 보여요', 'switchFallbackHintGoogle.ko 계약이 바뀌었다');
-  ok(MAP_TEXT.switchFallbackHintGoogle.en === 'Google Maps not loading — showing basic map', 'switchFallbackHintGoogle.en 이 바뀌었다');
-  ok(MAP_TEXT.switchFallbackHintKakao.en === 'Kakao Map not loading — showing basic map', 'switchFallbackHintKakao.en 이 바뀌었다');
+  ok(MAP_TEXT.switchFallbackHintGoogle.en === 'Google Maps not loading — basic map', 'switchFallbackHintGoogle.en 이 바뀌었다');
+  ok(MAP_TEXT.switchFallbackHintKakao.en === 'Kakao Map not loading — basic map', 'switchFallbackHintKakao.en 이 바뀌었다');
+  ok(!/className="sr-only"[\s\S]{0,120}role="status"/.test(rm), 'sr-only 고지에 role=status 가 남아 이중 낭독된다(교차검증 반영)');
+  ok(/data-testid="map-switch-fallback-hint"\s*\n?\s*role="status"/.test(rm), '탭 직하단 힌트가 상태(role=status)로 읽히지 않는다');
   const hintAt = rm.indexOf('data-testid="map-switch-fallback-hint"');
   const hintBlock = rm.slice(hintAt - 400, hintAt + 400);
   ok(/text-\[13px\] font-semibold leading-\[18px\] text-ink-soft/.test(hintBlock), '힌트 줄이 13px 이 아니다');

@@ -159,7 +159,7 @@ check('⑤ 지도 폴백 고지 — 두 화면 같은 모양(10.5px·아이콘·
       /border border-\[#DCE9FF\]/.test(block) && (/shadow-md/.test(block) || /map-fallback-block/.test(block)),
       `${file}: 테두리·그림자가 없다`,
     );
-    ok(/role="status"/.test(block), `${file}: 보조기기 상태(role=status)가 없다`);
+    ok(file === 'RouteMap' ? /data-testid="map-switch-fallback-hint"[\s\S]{0,160}role="status"/.test(src) : /role="status"/.test(block), `${file}: 보조기기 상태(role=status)가 없다`);
     ok(/MAP_TEXT\.fallbackNotice/.test(block) && /MAP_TEXT\.fallbackWhy/.test(block), `${file}: 문구가 MAP_TEXT 한 곳을 쓰지 않는다`);
   }
   ok(/fallbackNotice: \{[\s\S]*?기본 지도로 보는 중 · 핀과 동선은 그대로예요/.test(mc), 'v23.33 톤 문구가 바뀌었다');

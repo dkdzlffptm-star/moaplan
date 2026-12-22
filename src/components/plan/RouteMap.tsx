@@ -634,10 +634,10 @@ export function RouteMap({
                 className="mb-2 flex items-center justify-center gap-1 rounded-lg border border-[#DCE9FF] bg-[#F7FAFF] px-2 py-0.5"
                 data-testid="map-fallback-block"
               >
+                {/* v23.111 교차검증 반영 — 상단 힌트(role=status)가 상태를 알리므로 sr-only 고지의 role=status 는 걷어 이중 낭독을 막는다. */}
                 <span
                   className="sr-only"
                   data-testid="map-route-fallback-notice"
-                  role="status"
                   title={trText(MAP_TEXT.fallbackWhy.ko, MAP_TEXT.fallbackWhy.en)}
                   aria-label={trText(
                     '기본 지도로 보고 있어요. 핀과 동선은 그대로 보이고, 길찾기는 구글맵으로 열 수 있어요.',
@@ -645,6 +645,7 @@ export function RouteMap({
                   )}
                 >
                   {trText(MAP_TEXT.fallbackNotice.ko, MAP_TEXT.fallbackNotice.en)}
+                  {' — '}
                   <span data-testid="map-route-fallback-why">{trText(MAP_TEXT.fallbackWhy.ko, MAP_TEXT.fallbackWhy.en)}</span>
                 </span>
                 {mapMetaHead}

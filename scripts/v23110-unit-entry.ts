@@ -84,7 +84,7 @@ check("② 05i 로그인 아코디언 문구 압축 — '로그인해도 이 일
 /* ③ */
 check("③ '구글맵 대체' 탭 직하단 이유 힌트 — map-switch-fallback-hint(MAP_TEXT.switchFallbackHintGoogle '구글맵이 지금 안 떠서 기본 지도로 보여요') · 하단 map-fallback-reason 제거", () => {
   ok(MAP_TEXT.switchFallbackHintGoogle.ko === '구글맵이 지금 안 떠서 기본 지도로 보여요', 'switchFallbackHintGoogle.ko 계약이 바뀌었다');
-  ok(/Google Maps not loading — showing basic map/.test(MAP_TEXT.switchFallbackHintGoogle.en), 'switchFallbackHintGoogle.en 이 바뀌었다');
+  ok(/Google Maps not loading — basic map/.test(MAP_TEXT.switchFallbackHintGoogle.en), 'switchFallbackHintGoogle.en 이 바뀌었다');
   ok(MAP_TEXT.switchFallbackHintKakao.ko === '카카오맵이 지금 안 떠서 기본 지도로 보여요', 'switchFallbackHintKakao.ko 계약이 바뀌었다');
   ok(MAP_TEXT.fallbackWhyShort.ko === '구글맵이 지금 안 떠서예요', 'fallbackWhyShort 계약이 바뀌었다(해외 배지·sr-only 가 쓴다)');
   const rm = code('src/components/plan/RouteMap.tsx');

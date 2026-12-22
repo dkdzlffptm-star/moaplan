@@ -58,7 +58,7 @@ check('② 지도 폴백 카드 한 줄 스트립 — 고지 왼쪽 + 구글맵 
   ok(/MAP_TEXT\.fallbackNotice/.test(block) && /MAP_TEXT\.fallbackWhy/.test(block), '전체 안내·이유가 MAP_TEXT 한 곳을 쓰지 않는다');
   ok(/data-testid="map-route-fallback-why"/.test(block), 'sr-only 이유가 없다');
   ok(/title=\{trText\(MAP_TEXT\.fallbackWhy\.ko, MAP_TEXT\.fallbackWhy\.en\)\}/.test(block), '이유 title 툴팁이 없다');
-  ok(/role="status"/.test(block), 'role=status 가 없다');
+  ok(/data-testid="map-switch-fallback-hint"[\s\S]{0,160}role="status"/.test(rm), 'role=status 가 없다(v23.111 — 힌트가 맡는다)');
   /* 링크 — 짧은 라벨 + 무료·새 창은 aria/title 로. */
   const linkAt = rm.indexOf('data-testid="map-google-route"');
   const link = rm.slice(linkAt - 700, linkAt + 700);
