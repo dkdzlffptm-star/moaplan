@@ -39,8 +39,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.109', BUILD_TAG); /* v23.90 회차 — 버전 리터럴 갱신 */
-  ok(pkg.version === '0.8.109', pkg.version);
+  ok(BUILD_TAG === 'v23.110', BUILD_TAG); /* v23.90 회차 — 버전 리터럴 갱신 */
+  ok(pkg.version === '0.8.110', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -67,7 +67,7 @@ check("② 마이↔홈↔시트 문구 일원화 — '1/2 백업 저장 → 2/2
 
   const g = code('src/components/GuestSaveSheet.tsx');
   ok(/로그인 → 복원까지 해야 이 계정에 남아요\./.test(g), '시트 복원 안내가 없다');
-  ok(/로그인해도 이 일정은 계정으로 넘어가지 않아요/.test(g) && /카카오 로그인은 새 계정으로 시작돼요/.test(g), '시트 로그인 고지가 없다');
+  ok(/로그인해도 이 일정은 계정으로 안 넘어가요/.test(g) && /카카오는 새 계정이에요/.test(g), '시트 로그인 고지가 없다');
   ok(/로그인 → 마이 › '백업 파일에서 복원'/.test(g), '시트 경로 안내가 로그인→복원 흐름이 아니다');
   ok(/백업 저장 → 다운로드 › moaplan-backup-날짜\.json/.test(g), '시트 백업 경로 안내가 없다');
   ok(!/자동으로 옮|자동 이관 시작/.test(g + hs + ps), '자동 이관을 약속한다(보류 항목)');

@@ -249,7 +249,7 @@ try {
         return { top: Math.round(r.top), bottom: Math.round(r.bottom), h: Math.round(r.height) };
       };
       /* v23.73 ① 계약 갱신 — 배지·기본 줄·근거는 접이식 메타(map-meta-head) 안.
-         v23.109 ③ — 국내 OSM 폴백은 고지와 메타 헤더를 한 상자 한 줄로 합치고, 길찾기 링크는 아래 '외부 지도 길찾기' 알약이 맡는다. */
+         v23.110 ③ — 국내 OSM 폴백은 고지와 메타 헤더를 한 상자 한 줄로 합치고, 길찾기 링크는 아래 '외부 지도 길찾기' 알약이 맡는다. */
       return { block: box('[data-testid="map-fallback-block"]'), link: box('[data-testid="map-google-route"]'), ext: box('[data-testid="map-external-directions"]'), badges: box('[data-testid="map-meta-head"]'), note: box('[data-testid="map-note"]') };
     });
     record(

@@ -1,5 +1,5 @@
 /**
- * v23.109 라이브 검사 (Vercel 390×844) — 배포본이 0.8.109 (v23.109) 인지 실측하고, 평가용 화면을 촬영한다.
+ * v23.110 라이브 검사 (Vercel 390×844) — 배포본이 0.8.110 (v23.110) 인지 실측하고, 평가용 화면을 촬영한다.
  *   ① 번들·SW 버전(Vercel · Pages) · 구글맵 데모 키 한도 실측(콘솔·data-map-active)
  *   ② 지도 — 구글맵 회복 시 실화면(03-map-google) · 폴백 시 카드(고지+36px 링크) · 길찾기 한계 한 줄
  *   ③ 배지 근거 전체 이름(Google Maps / OpenStreetMap — 지금 그려진 지도)
@@ -20,7 +20,7 @@
  *   v23.86 — ⑥⑦ 컷 구분(05b = '자세한 이용 안내' 펼침) · ⑧ 06a-me-top(마이 상단 백업·복원 카드) 추가
  *   v23.76 — 빈 일정 Day 탭 마이크로 안내 · 샘플 모달 CTA '무료로 써 보기' · 게스트 시트 통합 안내(하단 kakao 상자 0) · 페이월 CTA '30일 체험 켜기'
  *
- *   v23.109 신규 실측(②b-2 자동 스크롤 · ⑤f-5 05h 요약 숨김 · ⑥f 범례 · ⑦-d 상자 평탄화 · ⑬-2b 재시도 상단 토스트)
+ *   v23.110 신규 실측(②b-2 자동 스크롤 · ⑤f-5 05h 요약 숨김 · ⑥f 범례 · ⑦-d 상자 평탄화 · ⑬-2b 재시도 상단 토스트)
  *
  *   npm run v23103-live-shots
  */
@@ -461,7 +461,7 @@ try {
     `map-note ${metaClosed.noteH} → ${metaOpen.noteH}px (증가 ${metaOpen.noteH - metaClosed.noteH}px) · 배지 4개 한 줄=${metaOneRow} · scrollW=${metaOpen.scrollW}`,
   );
 
-  /* v23.109 ①-b — 펼침 직후 자동 스크롤: 구간 칩 목록 아래 끝이 하단 탭바 위로 */
+  /* v23.110 ①-b — 펼침 직후 자동 스크롤: 구간 칩 목록 아래 끝이 하단 탭바 위로 */
   const autoScrollLive = await p.evaluate(() => {
     const segs = document.querySelector('[data-testid="route-map-segments"]');
     const nav = document.querySelector('nav.fixed.inset-x-0.bottom-0') ?? document.querySelector('nav.fixed');
@@ -734,7 +734,7 @@ try {
       Boolean(followLive.chip) && followLive.chip?.text === '이 기기에만 저장' && followLive.chip?.fs === 12 && (followLive.chip?.h ?? 99) <= 22 && followLive.chip?.right <= 390 && followLive.chip?.bottom <= (followLive.strip?.top ?? 0) && followLive.overlapChipFollow === false && followLive.overlapChipMap === false && /이 기기에만 저장/.test(followLive.chip?.aria ?? '') && beforeFollow.deviceChip === false && duringToast.deviceChip?.text === '이 기기에만 저장',
       followLive.chip ? `chip "${followLive.chip.text}" ${followLive.chip.w}×${followLive.chip.h}@${followLive.chip.top}~${followLive.chip.bottom} · follow top=${followLive.strip?.top} · before=${beforeFollow.deviceChip}` : '미니 칩 없음',
     );
-    /* v23.109 ④-b — 후속 안내 중 요약 카드 숨김 · 첫 장소 카드가 첫 화면 안 */
+    /* v23.110 ④-b — 후속 안내 중 요약 카드 숨김 · 첫 장소 카드가 첫 화면 안 */
     const compactLive = await p.evaluate(() => {
       const item = document.querySelector('[data-item-id]');
       const ir = item?.getBoundingClientRect();
@@ -794,7 +794,7 @@ try {
       Boolean(stripAfter) && stripAfter.status === '이 기기에만 있어요' && stripAfter.action === '백업 받기' && stripAfter.fs === 12 && stripAfter.actionFs === 12 && !/로그인 전 백업 파일을 받아 두세요/.test(stripAfter.text) && stripAfter.scrollW <= stripAfter.clientW + 1 && stripAfter.h <= 32 && stripAfter.pageScrollW <= 390,
       stripAfter ? `"${stripAfter.text}" status="${stripAfter.status}"(${stripAfter.fs}) · action="${stripAfter.action}"(${stripAfter.actionFs}) · h=${stripAfter.h} ${stripAfter.scrollW}/${stripAfter.clientW}` : '띠 없음',
     );
-    /* v23.109 ③ — 상단 띠 2겹 정리: 게스트 띠를 접으면 미뤄 둔 '위치 공유' 말풍선이 돌아온다(닫지 않음) */
+    /* v23.110 ③ — 상단 띠 2겹 정리: 게스트 띠를 접으면 미뤄 둔 '위치 공유' 말풍선이 돌아온다(닫지 않음) */
     await p.getByTestId('guest-first-save-strip-close').click().catch(() => undefined);
     await p.waitForTimeout(450);
     const afterStripCloseLive = await p.evaluate(() => { const h = document.querySelector('[data-testid="live-hint"]'); return { liveHint: Boolean(h), guestStrip: Boolean(document.querySelector('[data-testid="guest-first-save-strip"]')), hintTop: h ? Math.round(h.getBoundingClientRect().top) : null, hintH: h ? Math.round(h.getBoundingClientRect().height) : null, scrollW: document.documentElement.scrollWidth }; });
@@ -978,8 +978,8 @@ try {
     };
   });
   rec(
-    "⑥ 라이브 팀 패스 — 한 줄에 '한도 없이 · 리포트 CSV·PDF · 오프라인 팩' · 1~3줄 · 기준 줄 12px · 반복 베타 고지 다이어트(상단 칩·옵션 부제 0) · 칩 '지금 무료 · 실결제 없음'",
-    Boolean(pro) && /한도 없이/.test(pro?.text ?? '') && /CSV·PDF/.test(pro?.text ?? '') && /오프라인 팩/.test(pro?.text ?? '') && /링크 하나로/.test(pro?.text ?? '') && /일행과 함께/.test(pro?.text ?? '') && (pro?.lines ?? 0) >= 1 && (pro?.lines ?? 9) <= 3 && /지금 무료 · 실결제 없음/.test(pro?.chip ?? '') && /3,900원/.test(pro?.priceSub?.text ?? '') && /출시 후 1명 결제로 최대 10명 · 유료 전환 예정/.test(pro?.baseline ?? '') && pro?.baselineFs === 12 && pro?.topChip === false && pro?.optSub === false,
+    "⑥ 라이브 팀 패스 — 한 줄에 '한도 없이 · 리포트 CSV·PDF · 오프라인 팩' · 1~3줄 · 기준 줄 12px · 반복 베타 고지 다이어트(상단 칩·옵션 부제 0) · 칩 '실결제 없음'",
+    Boolean(pro) && /한도 없이/.test(pro?.text ?? '') && /CSV·PDF/.test(pro?.text ?? '') && /오프라인 팩/.test(pro?.text ?? '') && /링크 하나로/.test(pro?.text ?? '') && /일행과 함께/.test(pro?.text ?? '') && (pro?.lines ?? 0) >= 1 && (pro?.lines ?? 9) <= 3 && /실결제 없음/.test(pro?.chip ?? '') && /3,900원/.test(pro?.priceSub?.text ?? '') && /출시 후 1명 결제로 최대 10명 · 유료 전환 예정/.test(pro?.baseline ?? '') && pro?.baselineFs === 12 && pro?.topChip === false && pro?.optSub === false,
     pro ? `l${pro.lines} "${pro.text.slice(0, 64)}" · 칩 "${pro.chip}" · 기준줄 fs=${pro.baselineFs} · topChip=${pro.topChip} optSub=${pro.optSub} · 경계카드 아래 ${pro.glanceBottom} / CTA 위 ${pro.ctaTop}` : '없음',
   );
   rec(
@@ -989,12 +989,12 @@ try {
   );
   rec(
     "⑥-2 라이브 페이월 옵션 카드 정돈 — 반복되던 힌트 두 줄 제거(기기 1대·최대 10명은 기준 줄 한 곳) · 경계 카드 아래 ≤ CTA 위",
-    pro?.hint === null && pro?.hintSub === null && /지금은 베타 기간 · 이 기기 1대에서 30일 체험/.test(pro?.baseline ?? '') && /출시 후 1명 결제로 최대 10명 · 유료 전환 예정/.test(pro?.baseline ?? '') && (pro?.glanceBottom ?? 9999) <= (pro?.ctaTop ?? 0),
+    pro?.hint === null && pro?.hintSub === null && /지금은 베타 기간 · 이 기기 1대에서만/.test(pro?.baseline ?? '') && /출시 후 1명 결제로 최대 10명 · 유료 전환 예정/.test(pro?.baseline ?? '') && (pro?.glanceBottom ?? 9999) <= (pro?.ctaTop ?? 0),
     pro ? `hint=${pro.hint ?? '없음'} sub=${pro.hintSub ?? '없음'} · baseline "${pro.baseline}" · 경계 카드 아래 ${pro.glanceBottom} ≤ CTA 위 ${pro.ctaTop}` : '없음',
   );
   rec(
-    "⑥d 라이브 페이월 CTA — '30일 체험 켜기' · 아래 칩 '지금 무료 · 실결제 없음' · 실결제 없이 기능이 켜진다는 한 줄",
-    /30일 체험 켜기/.test(pro?.ctaText ?? '') && /지금 무료 · 실결제 없음/.test(pro?.chip ?? '') && /누르면 바로 켜져요/.test(pro?.ctaNote ?? ''),
+    "⑥d 라이브 페이월 CTA — '30일 체험 켜기' · 아래 칩 '실결제 없음' · 실결제 없이 기능이 켜진다는 한 줄",
+    /30일 체험 켜기/.test(pro?.ctaText ?? '') && /실결제 없음/.test(pro?.chip ?? '') && /누르면 바로 켜져요/.test(pro?.ctaNote ?? ''),
     `CTA "${pro?.ctaText ?? ''}" · 칩 "${pro?.chip ?? ''}"`,
   );
   /* v23.99 ① — CTA 아래 고지·칩 한 문장 고정(한 상자 · 12.5px bold #6B4A08) */
@@ -1009,8 +1009,8 @@ try {
     return { row: one('pro-cta-note-row'), chip: one('pro-cta-beta-chip'), note: one('pro-beta-note') };
   });
   rec(
-    "⑥d-1 라이브 페이월 CTA 한 문장 — 한 상자(rgb(255,249,236)) 안 칩 '지금 무료 · 실결제 없음' + '누르면 바로 켜져요'(12.5px bold rgb(107,74,8)) · 출시 후 조건은 기준 줄 한 곳(상·하단 중복 0)",
-    Boolean(ctaNoteLive.row && ctaNoteLive.chip && ctaNoteLive.note) && ctaNoteLive.chip?.text === '지금 무료 · 실결제 없음' && ctaNoteLive.note?.text === '누르면 바로 켜져요' && !/출시 후/.test(ctaNoteLive.note?.text ?? '') && (ctaNoteLive.note?.h ?? 999) <= 24 && ctaNoteLive.note?.fs === 12.5 && ctaNoteLive.note?.weight === '700' && /rgb\(107, 74, 8\)/.test(ctaNoteLive.note?.color ?? '') && ctaNoteLive.row?.bg === 'rgb(255, 249, 236)' && /출시 후 1명 결제로 최대 10명 · 유료 전환 예정/.test(pro?.baseline ?? ''),
+    "⑥d-1 라이브 페이월 CTA 한 문장 — 한 상자(rgb(255,249,236)) 안 칩 '실결제 없음' + '누르면 바로 켜져요'(12.5px bold rgb(107,74,8)) · 출시 후 조건은 기준 줄 한 곳(상·하단 중복 0)",
+    Boolean(ctaNoteLive.row && ctaNoteLive.chip && ctaNoteLive.note) && ctaNoteLive.chip?.text === '실결제 없음' && ctaNoteLive.note?.text === '누르면 바로 켜져요' && !/출시 후/.test(ctaNoteLive.note?.text ?? '') && (ctaNoteLive.note?.h ?? 999) <= 24 && ctaNoteLive.note?.fs === 12.5 && ctaNoteLive.note?.weight === '700' && /rgb\(107, 74, 8\)/.test(ctaNoteLive.note?.color ?? '') && ctaNoteLive.row?.bg === 'rgb(255, 249, 236)' && /출시 후 1명 결제로 최대 10명 · 유료 전환 예정/.test(pro?.baseline ?? ''),
     ctaNoteLive.note ? `row bg=${ctaNoteLive.row?.bg} h=${ctaNoteLive.row?.h} · chip "${ctaNoteLive.chip?.text}" · note "${ctaNoteLive.note?.text}" fs=${ctaNoteLive.note?.fs} w=${ctaNoteLive.note?.weight} ${ctaNoteLive.note?.color}` : '없음',
   );
   /* v23.98 ③ — '베타'는 기준 줄 한 곳에만(약관 접힘 제외). 칩·CTA 에서 뺐다. */
@@ -1020,7 +1020,7 @@ try {
     const clone = dlg.cloneNode(true);
     clone.querySelectorAll('details').forEach((d) => d.remove());
     const txt = (clone.textContent ?? '').replace(/\s+/g, ' ');
-    return { n: (txt.match(/베타/g) ?? []).length, hasBaseline: /지금은 베타 기간 · 이 기기 1대에서 30일 체험/.test(txt), chip: /베타/.test(document.querySelector('[data-testid="pro-cta-beta-chip"]')?.textContent ?? ''), cta: /베타/.test(document.querySelector('[data-testid="pro-trial-start"]')?.textContent ?? '') };
+    return { n: (txt.match(/베타/g) ?? []).length, hasBaseline: /지금은 베타 기간 · 이 기기 1대에서만/.test(txt), chip: /베타/.test(document.querySelector('[data-testid="pro-cta-beta-chip"]')?.textContent ?? ''), cta: /베타/.test(document.querySelector('[data-testid="pro-trial-start"]')?.textContent ?? '') };
   });
   rec(
     "⑥e 라이브 페이월 '베타' 표시 한 곳 — 약관 접힘 밖 보이는 '베타' 1곳(기준 줄) · 칩·CTA 에 '베타' 0",
@@ -1036,7 +1036,7 @@ try {
     passItems.length === 5 && [/^AI 코스\s*2회↑ 무제한$/, /^영수증\s*3장↑ 무제한$/, /^정산 리포트\s*CSV·PDF$/, /^오프라인팩\s*저장·열람$/, /^포토북 사진 담기\s*30장↑ 무제한$/].every((re) => passItems.some((t) => re.test(t))) && (pro?.glanceBottom ?? 9999) <= (pro?.ctaTop ?? 0),
     `항목 ${passItems.length}개 · 카드 아래 ${pro?.glanceBottom} ≤ CTA ${pro?.ctaTop} · ${passItems.join(' / ').slice(0, 100)}`,
   );
-  /* v23.109 ④ — 무료 → 팀 패스 범례 + 무료 한도 회색/패스 파랑 분리 */
+  /* v23.110 ④ — 무료 → 팀 패스 범례 + 무료 한도 회색/패스 파랑 분리 */
   const legendLive = await p.evaluate(() => {
     const leg = document.querySelector('[data-testid="pro-unlock-legend"]');
     const li = document.querySelector('[data-testid="pro-pass-unlocks"] li');
@@ -1243,7 +1243,7 @@ try {
     Boolean(meBannerLive.backup && meBannerLive.google) && /^1\/2\s*백업 저장$/.test(meBannerLive.backup?.text ?? '') && meBannerLive.backup?.emphasis === 'primary' && meBannerLive.backup?.bg === 'rgb(49, 134, 255)' && /255, 255, 255/.test(meBannerLive.backup?.color ?? '') && (meBannerLive.backup?.h ?? 0) >= 44 && /^2\/2\s*Google로 로그인$/.test(meBannerLive.google?.text ?? '') && meBannerLive.google?.emphasis === 'secondary' && meBannerLive.google?.bg === 'rgb(255, 255, 255)' && (meBannerLive.google?.h ?? 0) >= 44 && (meBannerLive.backup?.top ?? 9999) < (meBannerLive.google?.top ?? 0) && meBannerLive.scrollW <= 390,
     meBannerLive.backup ? `백업 "${meBannerLive.backup.text}" ${meBannerLive.backup.h}px bg=${meBannerLive.backup.bg} emphasis=${meBannerLive.backup.emphasis} top=${meBannerLive.backup.top} · Google "${meBannerLive.google?.text}" ${meBannerLive.google?.h}px bg=${meBannerLive.google?.bg} color=${meBannerLive.google?.color} emphasis=${meBannerLive.google?.emphasis} top=${meBannerLive.google?.top} · scrollW=${meBannerLive.scrollW}` : '경고 카드 버튼 없음',
   );
-  /* v23.109 ④ — 마이 게스트 경고 카드의 로그인 직전 안내에 '기존 일정은 백업 파일로 옮길 수 있어요' 상시 포함 */
+  /* v23.110 ④ — 마이 게스트 경고 카드의 로그인 직전 안내에 '기존 일정은 백업 파일로 옮길 수 있어요' 상시 포함 */
   rec(
     "⑧-2d 라이브 마이 경고 카드 로그인 전환 안내 — '로그인 전에 1/2 백업 저장을 먼저 — 기존 일정은 백업 파일로 옮길 수 있어요'(12px) · 백업 버튼·Google 버튼 위 · 넘침 0",
     Boolean(meBannerLive.loginNote) && /로그인 전에 1\/2 백업 저장을 먼저/.test(meBannerLive.loginNote?.text ?? '') && /기존 일정은 백업 파일로 옮길 수 있어요/.test(meBannerLive.loginNote?.text ?? '') && (meBannerLive.loginNote?.bottom ?? 9999) <= (meBannerLive.backup?.top ?? 0) + 1 && (meBannerLive.loginNote?.bottom ?? 9999) <= (meBannerLive.google?.top ?? 0) && meBannerLive.scrollW <= 390,
@@ -1347,7 +1347,7 @@ try {
   rec(
     "⑦b 라이브 게스트 시트 첫 화면 — 로그인 접기(닫힘 · summary '로그인 — 백업 파일을 저장한 뒤에 눌러요') · Google·카카오 화면에 안 보임 · 펼치면 13px 고지 + outline Google",
     Boolean(foldFirst) && foldFirst.open === false && /로그인 — 백업 파일을 저장한 뒤에 눌러요/.test(foldFirst.summaryText ?? '') && (foldFirst.summaryH ?? 99) <= 40 && foldFirst.group === false && foldFirst.googleVisible === false && foldFirst.kakaoVisible === false &&
-      Boolean(foldOpen) && /기존 일정은 백업 파일로 옮길 수 있어요/.test(foldOpen.note ?? '') && /로그인해도 이 일정은 계정으로 넘어가지 않아요/.test(foldOpen.note ?? '') && /카카오 로그인은 새 계정으로 시작돼요/.test(foldOpen.note ?? '') && foldOpen.emphasis === 'outline' && foldOpen.googleBg === 'rgb(255, 255, 255)' && /Google로 로그인/.test(foldOpen.text ?? ''),
+      Boolean(foldOpen) && /기존 일정은 백업 파일로 옮길 수 있어요/.test(foldOpen.note ?? '') && /로그인해도 이 일정은 계정으로 안 넘어가요/.test(foldOpen.note ?? '') && /카카오 로그인은 새 계정으로 시작돼요/.test(foldOpen.note ?? '') && foldOpen.emphasis === 'outline' && foldOpen.googleBg === 'rgb(255, 255, 255)' && /Google로 로그인/.test(foldOpen.text ?? ''),
     foldFirst ? `fold open=${foldFirst.open} summary h=${foldFirst.summaryH} "${foldFirst.summaryText}" · group=${foldFirst.group} · google visible=${foldFirst.googleVisible} kakao visible=${foldFirst.kakaoVisible} · 펼침 Google ${foldOpen?.googleH}px bg=${foldOpen?.googleBg} emphasis=${foldOpen?.emphasis} "${(foldOpen?.note ?? '').slice(0, 30)}…"` : '로그인 접기 없음',
   );
   rec(
@@ -1371,7 +1371,7 @@ try {
     Boolean(slim) && slim.fs === 13 && /임시 게스트 계정에만 저장돼요/.test(slim.sumText) && /사라져요/.test(slim.sumText) && slim.open === false && slim.hasWhere === false && slim.hasRisk === false && slim.hasMore === true && (slim.dlgH ?? 9999) <= 743,
     slim ? `h=${slim.dlgH} · summary fs=${slim.fs} h=${slim.sumH} "${slim.sumText}" · open=${slim.open} · 본문 어디에=${slim.hasWhere} 사라질때=${slim.hasRisk} · 자세히=${slim.hasMore} · bodyLen=${slim.bodyLen}` : '슬림 블록 없음',
   );
-  /* v23.109 ② — 녹색 카드 안 상자 중첩 축소(다음 할 일·경로 배경/그림자 없음) */
+  /* v23.110 ② — 녹색 카드 안 상자 중첩 축소(다음 할 일·경로 배경/그림자 없음) */
   const flatLive = await p.evaluate(() => {
     const next = document.querySelector('[data-testid="guest-sheet-next-step"]');
     const pathEl = document.querySelector('[data-testid="guest-sheet-backup-path"]');
@@ -1411,7 +1411,7 @@ try {
     Boolean(emphAfter.google && emphAfter.backup) && emphAfter.google?.emphasis === 'primary' && emphAfter.google?.bg === 'rgb(49, 134, 255)' && /255, 255, 255/.test(emphAfter.google?.color ?? '') && (emphAfter.google?.h ?? 0) >= 46 && emphAfter.backup?.emphasis === 'secondary' && emphAfter.backup?.bg === 'rgb(255, 255, 255)' && (emphAfter.backup?.h ?? 99) <= 44 && /백업 파일 다시 저장/.test(emphAfter.backup?.text ?? '') && emphAfter.groupOpen === true && emphAfter.foldLeft === false && emphAfter.status === null && Boolean(sheet2.dlg) && sheet2.next?.step === '2' && /^2단계 — Google로 로그인 → 마이 › '백업 파일에서 복원'$/.test(sheet2.next?.text ?? '') && /Google로 로그인/.test(emphAfter.google?.text ?? '') && (sheet2.scrollH ?? 9999) <= (sheet2.clientH ?? 0) + 1 && (sheet2.h ?? 9999) <= 743 && sheet2.scrollW <= 390,
     emphAfter.google ? `Google "${emphAfter.google.text.slice(0, 26)}" ${emphAfter.google.w}×${emphAfter.google.h} bg=${emphAfter.google.bg} color=${emphAfter.google.color} emphasis=${emphAfter.google.emphasis} · 백업 "${emphAfter.backup?.text}" ${emphAfter.backup?.w}×${emphAfter.backup?.h} bg=${emphAfter.backup?.bg} emphasis=${emphAfter.backup?.emphasis} · 상태 "${emphAfter.status?.text}"(${emphAfter.status?.state}) groupOpen=${emphAfter.groupOpen} foldLeft=${emphAfter.foldLeft} · 시트 h=${sheet2.h} scrollH=${sheet2.scrollH}/${sheet2.clientH}` : 'Google 버튼 없음(데모/미노출)',
   );
-  /* v23.109 ④ — 로그인 버튼 바로 위 전환 안내 상시화: '기존 일정은 백업 파일로 옮길 수 있어요' + 자동 이관 아님·카카오 새 계정 */
+  /* v23.110 ④ — 로그인 버튼 바로 위 전환 안내 상시화: '기존 일정은 백업 파일로 옮길 수 있어요' + 자동 이관 아님·카카오 새 계정 */
   const loginNoteLive = await p.evaluate(() => {
     const el = document.querySelector('[data-testid="guest-sheet-login-note"]');
     const google = document.querySelector('[data-testid="guest-sheet-link-google"]');
@@ -1420,8 +1420,8 @@ try {
     return { text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), h: Math.round(nr.height), bottom: Math.round(nr.bottom), googleTop: gr ? Math.round(gr.top) : null, fs: parseFloat(getComputedStyle(el).fontSize), scrollW: document.documentElement.scrollWidth };
   });
   rec(
-    "⑦-f 라이브 게스트 시트 로그인 버튼 바로 위 전환 안내 상시화 — '기존 일정은 백업 파일로 옮길 수 있어요' + '로그인해도 이 일정은 계정으로 넘어가지 않아요 · 카카오 로그인은 새 계정으로 시작돼요'(13px) · Google 버튼 위 · h ≤ 743 · 넘침 0",
-    Boolean(loginNoteLive) && /기존 일정은 백업 파일로 옮길 수 있어요/.test(loginNoteLive.text) && /로그인해도 이 일정은 계정으로 넘어가지 않아요/.test(loginNoteLive.text) && /카카오 로그인은 새 계정으로 시작돼요/.test(loginNoteLive.text) && loginNoteLive.fs === 13 && (loginNoteLive.bottom ?? 9999) <= (loginNoteLive.googleTop ?? 0) && (sheet2.h ?? 9999) <= 743 && (sheet2.scrollH ?? 9999) <= (sheet2.clientH ?? 0) + 1 && (loginNoteLive.scrollW ?? 999) <= 390,
+    "⑦-f 라이브 게스트 시트 로그인 버튼 바로 위 전환 안내 상시화 — '기존 일정은 백업 파일로 옮길 수 있어요' + '로그인해도 이 일정은 계정으로 안 넘어가요 · 카카오 로그인은 새 계정으로 시작돼요'(13px) · Google 버튼 위 · h ≤ 743 · 넘침 0",
+    Boolean(loginNoteLive) && /기존 일정은 백업 파일로 옮길 수 있어요/.test(loginNoteLive.text) && /로그인해도 이 일정은 계정으로 안 넘어가요/.test(loginNoteLive.text) && /카카오 로그인은 새 계정으로 시작돼요/.test(loginNoteLive.text) && loginNoteLive.fs === 13 && (loginNoteLive.bottom ?? 9999) <= (loginNoteLive.googleTop ?? 0) && (sheet2.h ?? 9999) <= 743 && (sheet2.scrollH ?? 9999) <= (sheet2.clientH ?? 0) + 1 && (loginNoteLive.scrollW ?? 999) <= 390,
     loginNoteLive ? `"${loginNoteLive.text}" fs=${loginNoteLive.fs} h=${loginNoteLive.h} bottom=${loginNoteLive.bottom} ≤ Google top=${loginNoteLive.googleTop} · 시트 h=${sheet2.h} scroll=${sheet2.scrollH}/${sheet2.clientH} · scrollW=${loginNoteLive.scrollW}` : '로그인 고지 없음',
   );
   rec(
@@ -1921,7 +1921,7 @@ try {
       /다시 시도했지만 아직 불러오지 못했어요/.test(retryFailLive.result ?? '') && /다시 시도했지만 아직 못 불러왔어요/.test(retryFailLive.toast ?? '') && !/잠시 뒤/.test(retryFailLive.toast ?? '') && (retryFailLive.scrollW ?? 999) <= 390,
       `result "${retryFailLive.result}" · toast "${retryFailLive.toast.slice(0, 64)}"`,
     );
-    /* v23.109 ① — 재시도 실패 토스트 상단 배치: 하단 CTA('해외여행 기본팩 7개 한 번에 담기') 가림 0 */
+    /* v23.110 ① — 재시도 실패 토스트 상단 배치: 하단 CTA('해외여행 기본팩 7개 한 번에 담기') 가림 0 */
     const retryTopLive = await p.evaluate(() => {
       const toast = document.querySelector('[data-testid="toast"]');
       const tr = toast?.getBoundingClientRect();
@@ -1942,7 +1942,7 @@ try {
     await p.unroute('**/api.open-meteo.com/**').catch(() => undefined);
   }
 
-  /* v23.109 ④ — 로그인 전환 직후 마이 화면(me-login-restore-hint) 시각 캡처 — 보조 컷 06b-me-login-restore-hint.
+  /* v23.110 ④ — 로그인 전환 직후 마이 화면(me-login-restore-hint) 시각 캡처 — 보조 컷 06b-me-login-restore-hint.
      라이브(Vercel)에는 익명 게스트 세션뿐이라, 같은 브라우저 안에서 /auth/v1/user 응답만 '로그인한 계정'으로 바꿔
      전환 직후 상태(기기에 남은 게스트 기록 + 다른 계정 id)를 그대로 재현한다. DB 권한은 그대로 게스트 세션이다. */
   {
@@ -2014,6 +2014,6 @@ try {
   await browser.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.109 라이브 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} · 게스트 정리 ${cleanup} ====`);
+console.log(`\n==== v23.110 라이브 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} · 게스트 정리 ${cleanup} ====`);
 console.log(`원본(2x): ${SRC}`);
 if (failed.length) process.exitCode = 1;

@@ -255,9 +255,9 @@ try {
         scrollW: document.documentElement.scrollWidth,
       };
     });
-    /* v23.109 ③ — 국내 OSM 폴백은 고지 + 메타 헤더(지도 안내 토글·출처 배지) 한 줄 상자로 압축하고, 동선 링크는 아래 '외부 지도 길찾기' 알약이 맡는다. */
+    /* v23.110 ③ — 국내 OSM 폴백은 고지 + 메타 헤더(지도 안내 토글·출처 배지) 한 줄 상자로 압축하고, 동선 링크는 아래 '외부 지도 길찾기' 알약이 맡는다. */
     record(
-      '④ 지도 하단 한 줄 압축(v23.109 ③) — 카드 h ≤ 44 · 고지 13px 왼쪽(title 이유) + 지도 안내 토글·출처 배지 오른쪽 · 한계 줄 12px ink-soft · 외부 지도 길찾기 알약',
+      '④ 지도 하단 한 줄 압축(v23.110 ③) — 카드 h ≤ 44 · 고지 13px 왼쪽(title 이유) + 지도 안내 토글·출처 배지 오른쪽 · 한계 줄 12px ink-soft · 외부 지도 길찾기 알약',
       map.active === 'basic' && Boolean(map.block && map.notice && map.toggle && map.source) && (map.block?.h ?? 999) <= 56 && (map.notice?.h ?? 999) <= 24 && (map.notice?.fs ?? 0) === 13 && Math.abs((map.notice?.top ?? 0) + (map.notice?.h ?? 0) / 2 - (map.toggle?.top ?? 0) - (map.toggle?.h ?? 0) / 2) <= 16 && (map.toggle?.text ?? '') === '지도 안내' && (map.source?.text ?? '') === '지도 · OSM' && map.link === null && Boolean(map.ext) && /외부 지도 길찾기/.test(map.ext?.text ?? '') && /구글맵이 지금 안 떠서예요/.test(map.notice?.title ?? '') &&
         Boolean(map.limit) && map.limit?.text === '구간 탭 시 길찾기' && (map.limit?.fs ?? 0) === 12 && map.limit?.color === 'rgb(78, 89, 104)' && (map.limit?.h ?? 99) <= 40 && (map.limit?.right ?? 999) <= 390 && map.scrollW <= 390,
       map.block ? `active=${map.active} · 카드 ${map.block.h}px · 고지 ${map.notice?.h}px fs=${map.notice?.fs} · 토글 "${map.toggle?.text}" · 배지 "${map.source?.text}" · 파란 링크=${map.link ? '있음' : '없음'} · 외부 길찾기 ${map.ext?.h}px · 한계 ${map.limit?.fs}px ${map.limit?.color} h=${map.limit?.h} · map-note ${map.note?.h}px` : `폴백 카드 없음(active=${map.active})`,

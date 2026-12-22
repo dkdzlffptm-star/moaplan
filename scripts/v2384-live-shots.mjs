@@ -563,12 +563,12 @@ try {
   });
   rec(
     "⑥ 라이브 팀 패스 — 한 줄에 '한도 없이 · 리포트 CSV·PDF · 오프라인 팩' · 1~3줄 · 기준 줄 12px · 반복 베타 고지 다이어트(상단 칩·옵션 부제 0) · 베타 칩",
-    Boolean(pro) && /한도 없이/.test(pro?.text ?? '') && /CSV·PDF/.test(pro?.text ?? '') && /오프라인 팩/.test(pro?.text ?? '') && /링크 하나로/.test(pro?.text ?? '') && /일행과 함께/.test(pro?.text ?? '') && (pro?.lines ?? 0) >= 1 && (pro?.lines ?? 9) <= 3 && /지금 무료 · 실결제 없음/.test(pro?.chip ?? '') && /3,900원/.test(pro?.baseline ?? '') && pro?.baselineFs === 12 && pro?.topChip === false && pro?.optSub === false,
+    Boolean(pro) && /한도 없이/.test(pro?.text ?? '') && /CSV·PDF/.test(pro?.text ?? '') && /오프라인 팩/.test(pro?.text ?? '') && /링크 하나로/.test(pro?.text ?? '') && /일행과 함께/.test(pro?.text ?? '') && (pro?.lines ?? 0) >= 1 && (pro?.lines ?? 9) <= 3 && /실결제 없음/.test(pro?.chip ?? '') && /3,900원/.test(pro?.baseline ?? '') && pro?.baselineFs === 12 && pro?.topChip === false && pro?.optSub === false,
     pro ? `l${pro.lines} "${pro.text.slice(0, 64)}" · 칩 "${pro.chip}" · 기준줄 fs=${pro.baselineFs} · topChip=${pro.topChip} optSub=${pro.optSub} · 경계카드 아래 ${pro.glanceBottom} / CTA 위 ${pro.ctaTop}` : '없음',
   );
   rec(
-    "⑥d 라이브 페이월 CTA — '30일 체험 켜기' · 아래 칩 '지금 무료 · 실결제 없음'",
-    /30일 체험 켜기/.test(pro?.ctaText ?? '') && /지금 무료 · 실결제 없음/.test(pro?.chip ?? ''),
+    "⑥d 라이브 페이월 CTA — '30일 체험 켜기' · 아래 칩 '실결제 없음'",
+    /30일 체험 켜기/.test(pro?.ctaText ?? '') && /실결제 없음/.test(pro?.chip ?? ''),
     `CTA "${pro?.ctaText ?? ''}" · 칩 "${pro?.chip ?? ''}"`,
   );
   const passItems = await p.evaluate(() => {
@@ -711,7 +711,7 @@ try {
   });
   rec(
     "⑦b 라이브 게스트 시트 — Google 버튼 바로 위 안내(이관 없음 + 카카오 새 계정 · 복원 문장은 초록 카드 한 곳) · 12px · 하단 kakao 상자 0",
-    Boolean(loginNote) && loginNote.google === true && /로그인해도 이 일정은 계정으로 넘어가지 않아요/.test(loginNote?.text ?? '') && /카카오 로그인은 새 계정으로 시작돼요/.test(loginNote?.text ?? '') && !/복원해야 이 계정에 남아요/.test(loginNote?.text ?? '') && loginNote.kakaoBox === false && (loginNote?.bottom ?? 9999) <= (loginNote?.googleTop ?? 0) + 1 && (loginNote?.h ?? 99) <= 60,
+    Boolean(loginNote) && loginNote.google === true && /로그인해도 이 일정은 계정으로 안 넘어가요/.test(loginNote?.text ?? '') && /카카오 로그인은 새 계정으로 시작돼요/.test(loginNote?.text ?? '') && !/복원해야 이 계정에 남아요/.test(loginNote?.text ?? '') && loginNote.kakaoBox === false && (loginNote?.bottom ?? 9999) <= (loginNote?.googleTop ?? 0) + 1 && (loginNote?.h ?? 99) <= 60,
     loginNote ? `"${loginNote.text}" h=${loginNote.h}@${loginNote.top}~${loginNote.bottom} ≤ Google ${loginNote.googleTop} · kakaoBox=${loginNote.kakaoBox}` : '없음(로그인 버튼 미노출)',
   );
   rec(

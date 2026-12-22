@@ -934,8 +934,8 @@ try {
     };
   });
   rec(
-    "⑥ 라이브 팀 패스 — 한 줄에 '한도 없이 · 리포트 CSV·PDF · 오프라인 팩' · 1~3줄 · 기준 줄 12px · 반복 베타 고지 다이어트(상단 칩·옵션 부제 0) · 칩 '지금 무료 · 실결제 없음'",
-    Boolean(pro) && /한도 없이/.test(pro?.text ?? '') && /CSV·PDF/.test(pro?.text ?? '') && /오프라인 팩/.test(pro?.text ?? '') && /링크 하나로/.test(pro?.text ?? '') && /일행과 함께/.test(pro?.text ?? '') && (pro?.lines ?? 0) >= 1 && (pro?.lines ?? 9) <= 3 && /지금 무료 · 실결제 없음/.test(pro?.chip ?? '') && /3,900원/.test(pro?.priceSub?.text ?? '') && /출시 후 1명 결제로 최대 10명 · 유료 전환 예정/.test(pro?.baseline ?? '') && pro?.baselineFs === 12 && pro?.topChip === false && pro?.optSub === false,
+    "⑥ 라이브 팀 패스 — 한 줄에 '한도 없이 · 리포트 CSV·PDF · 오프라인 팩' · 1~3줄 · 기준 줄 12px · 반복 베타 고지 다이어트(상단 칩·옵션 부제 0) · 칩 '실결제 없음'",
+    Boolean(pro) && /한도 없이/.test(pro?.text ?? '') && /CSV·PDF/.test(pro?.text ?? '') && /오프라인 팩/.test(pro?.text ?? '') && /링크 하나로/.test(pro?.text ?? '') && /일행과 함께/.test(pro?.text ?? '') && (pro?.lines ?? 0) >= 1 && (pro?.lines ?? 9) <= 3 && /실결제 없음/.test(pro?.chip ?? '') && /3,900원/.test(pro?.priceSub?.text ?? '') && /출시 후 1명 결제로 최대 10명 · 유료 전환 예정/.test(pro?.baseline ?? '') && pro?.baselineFs === 12 && pro?.topChip === false && pro?.optSub === false,
     pro ? `l${pro.lines} "${pro.text.slice(0, 64)}" · 칩 "${pro.chip}" · 기준줄 fs=${pro.baselineFs} · topChip=${pro.topChip} optSub=${pro.optSub} · 경계카드 아래 ${pro.glanceBottom} / CTA 위 ${pro.ctaTop}` : '없음',
   );
   rec(
@@ -945,12 +945,12 @@ try {
   );
   rec(
     "⑥-2 라이브 페이월 옵션 카드 정돈 — 반복되던 힌트 두 줄 제거(기기 1대·최대 10명은 기준 줄 한 곳) · 경계 카드 아래 ≤ CTA 위",
-    pro?.hint === null && pro?.hintSub === null && /지금은 베타 기간 · 이 기기 1대에서 30일 체험/.test(pro?.baseline ?? '') && /출시 후 1명 결제로 최대 10명 · 유료 전환 예정/.test(pro?.baseline ?? '') && (pro?.glanceBottom ?? 9999) <= (pro?.ctaTop ?? 0),
+    pro?.hint === null && pro?.hintSub === null && /지금은 베타 기간 · 이 기기 1대에서만/.test(pro?.baseline ?? '') && /출시 후 1명 결제로 최대 10명 · 유료 전환 예정/.test(pro?.baseline ?? '') && (pro?.glanceBottom ?? 9999) <= (pro?.ctaTop ?? 0),
     pro ? `hint=${pro.hint ?? '없음'} sub=${pro.hintSub ?? '없음'} · baseline "${pro.baseline}" · 경계 카드 아래 ${pro.glanceBottom} ≤ CTA 위 ${pro.ctaTop}` : '없음',
   );
   rec(
-    "⑥d 라이브 페이월 CTA — '30일 체험 켜기' · 아래 칩 '지금 무료 · 실결제 없음' · 실결제 없이 기능이 켜진다는 한 줄",
-    /30일 체험 켜기/.test(pro?.ctaText ?? '') && /지금 무료 · 실결제 없음/.test(pro?.chip ?? '') && /누르면 바로 켜져요/.test(pro?.ctaNote ?? ''),
+    "⑥d 라이브 페이월 CTA — '30일 체험 켜기' · 아래 칩 '실결제 없음' · 실결제 없이 기능이 켜진다는 한 줄",
+    /30일 체험 켜기/.test(pro?.ctaText ?? '') && /실결제 없음/.test(pro?.chip ?? '') && /누르면 바로 켜져요/.test(pro?.ctaNote ?? ''),
     `CTA "${pro?.ctaText ?? ''}" · 칩 "${pro?.chip ?? ''}"`,
   );
   /* v23.99 ① — CTA 아래 고지·칩 한 문장 고정(한 상자 · 12.5px bold #6B4A08) */
@@ -965,8 +965,8 @@ try {
     return { row: one('pro-cta-note-row'), chip: one('pro-cta-beta-chip'), note: one('pro-beta-note') };
   });
   rec(
-    "⑥d-1 라이브 페이월 CTA 한 문장 — 한 상자(rgb(255,249,236)) 안 칩 '지금 무료 · 실결제 없음' + '누르면 바로 켜져요 · 출시 후에만 1명이 결제해요'(12.5px bold rgb(107,74,8))",
-    Boolean(ctaNoteLive.row && ctaNoteLive.chip && ctaNoteLive.note) && ctaNoteLive.chip?.text === '지금 무료 · 실결제 없음' && ctaNoteLive.note?.text === '누르면 바로 켜져요 · 출시 후에만 1명이 결제해요' && ctaNoteLive.note?.fs === 12.5 && ctaNoteLive.note?.weight === '700' && /rgb\(107, 74, 8\)/.test(ctaNoteLive.note?.color ?? '') && ctaNoteLive.row?.bg === 'rgb(255, 249, 236)',
+    "⑥d-1 라이브 페이월 CTA 한 문장 — 한 상자(rgb(255,249,236)) 안 칩 '실결제 없음' + '누르면 바로 켜져요 · 출시 후에만 1명이 결제해요'(12.5px bold rgb(107,74,8))",
+    Boolean(ctaNoteLive.row && ctaNoteLive.chip && ctaNoteLive.note) && ctaNoteLive.chip?.text === '실결제 없음' && ctaNoteLive.note?.text === '누르면 바로 켜져요 · 출시 후에만 1명이 결제해요' && ctaNoteLive.note?.fs === 12.5 && ctaNoteLive.note?.weight === '700' && /rgb\(107, 74, 8\)/.test(ctaNoteLive.note?.color ?? '') && ctaNoteLive.row?.bg === 'rgb(255, 249, 236)',
     ctaNoteLive.note ? `row bg=${ctaNoteLive.row?.bg} h=${ctaNoteLive.row?.h} · chip "${ctaNoteLive.chip?.text}" · note "${ctaNoteLive.note?.text}" fs=${ctaNoteLive.note?.fs} w=${ctaNoteLive.note?.weight} ${ctaNoteLive.note?.color}` : '없음',
   );
   /* v23.98 ③ — '베타'는 기준 줄 한 곳에만(약관 접힘 제외). 칩·CTA 에서 뺐다. */
@@ -976,7 +976,7 @@ try {
     const clone = dlg.cloneNode(true);
     clone.querySelectorAll('details').forEach((d) => d.remove());
     const txt = (clone.textContent ?? '').replace(/\s+/g, ' ');
-    return { n: (txt.match(/베타/g) ?? []).length, hasBaseline: /지금은 베타 기간 · 이 기기 1대에서 30일 체험/.test(txt), chip: /베타/.test(document.querySelector('[data-testid="pro-cta-beta-chip"]')?.textContent ?? ''), cta: /베타/.test(document.querySelector('[data-testid="pro-trial-start"]')?.textContent ?? '') };
+    return { n: (txt.match(/베타/g) ?? []).length, hasBaseline: /지금은 베타 기간 · 이 기기 1대에서만/.test(txt), chip: /베타/.test(document.querySelector('[data-testid="pro-cta-beta-chip"]')?.textContent ?? ''), cta: /베타/.test(document.querySelector('[data-testid="pro-trial-start"]')?.textContent ?? '') };
   });
   rec(
     "⑥e 라이브 페이월 '베타' 표시 한 곳 — 약관 접힘 밖 보이는 '베타' 1곳(기준 줄) · 칩·CTA 에 '베타' 0",
@@ -1281,7 +1281,7 @@ try {
   rec(
     "⑦b 라이브 게스트 시트 첫 화면 — 로그인 접기(닫힘 · summary '로그인 — 백업 파일을 저장한 뒤에 눌러요') · Google·카카오 화면에 안 보임 · 펼치면 13px 고지 + outline Google",
     Boolean(foldFirst) && foldFirst.open === false && /로그인 — 백업 파일을 저장한 뒤에 눌러요/.test(foldFirst.summaryText ?? '') && (foldFirst.summaryH ?? 99) <= 40 && foldFirst.group === false && foldFirst.googleVisible === false && foldFirst.kakaoVisible === false &&
-      Boolean(foldOpen) && /로그인해도 이 일정은 계정으로 넘어가지 않아요/.test(foldOpen.note ?? '') && /카카오 로그인은 새 계정으로 시작돼요/.test(foldOpen.note ?? '') && foldOpen.emphasis === 'outline' && foldOpen.googleBg === 'rgb(255, 255, 255)' && /Google로 로그인/.test(foldOpen.text ?? ''),
+      Boolean(foldOpen) && /로그인해도 이 일정은 계정으로 안 넘어가요/.test(foldOpen.note ?? '') && /카카오 로그인은 새 계정으로 시작돼요/.test(foldOpen.note ?? '') && foldOpen.emphasis === 'outline' && foldOpen.googleBg === 'rgb(255, 255, 255)' && /Google로 로그인/.test(foldOpen.text ?? ''),
     foldFirst ? `fold open=${foldFirst.open} summary h=${foldFirst.summaryH} "${foldFirst.summaryText}" · group=${foldFirst.group} · google visible=${foldFirst.googleVisible} kakao visible=${foldFirst.kakaoVisible} · 펼침 Google ${foldOpen?.googleH}px bg=${foldOpen?.googleBg} emphasis=${foldOpen?.emphasis} "${(foldOpen?.note ?? '').slice(0, 30)}…"` : '로그인 접기 없음',
   );
   rec(

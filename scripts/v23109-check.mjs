@@ -1,13 +1,13 @@
 /**
- * v23.109 화면 검증 (데모, 390×844 · 360×800) — v23.108 제3자 외부 평가 후보 4항목의 실제 화면
- *   ① 05b 페이월 하단 노란 알약 1줄 — 390·360 모두 칩('지금 무료 · 실결제 없음')과 고지('누르면 바로 켜져요')가
+ * v23.110 화면 검증 (데모, 390×844 · 360×800) — v23.108 제3자 외부 평가 후보 4항목의 실제 화면
+ *   ① 05b 페이월 하단 노란 알약 1줄 — 390·360 모두 칩('실결제 없음')과 고지('누르면 바로 켜져요')가
  *      같은 행(sameRow) · 줄 높이 ≤ 32 · 넘침 0
  *   ② 03c 지도 펼침 OSM 중복 정리 — 펼침에서 헤더 출처 배지 숨김(헤더 map-source-badge 0) · 배지 줄 map-badge-source 1개 ·
  *      얇은 안내 영역의 '지도 · OSM' 표기 1회 · 근거 상자 경량 문구('무료 공개 지도예요' · '기본 지도로 보는 중이에요' 0)
  *   ③ 지도 폴백 이유 한 줄 — 폴백 상자 안 map-fallback-reason(11px · '구글맵이 지금 안 떠서예요') ·
  *      고지 13px 왼쪽 + 토글·출처 배지 오른쪽 같은 줄 · 상자 h ≤ 56 · map-note h ≤ 125(390)/135(360)
  *   ④ 06b 백업 안내 노출 조건 — 전환+백업기록 → 3단계 체크리스트(①✓②✓③) · 전환+백업없음 → 한 줄 · 일반 계정 → 둘 다 0
- *   ⑤ 버전 0.8.109 (v23.109) · ⑥ pageerror 0
+ *   ⑤ 버전 0.8.110 (v23.110) · ⑥ pageerror 0
  *
  *   npm run build:demo && npm run verify:v23109
  */
@@ -76,7 +76,7 @@ const enterGuest = async (p) => {
   }
 };
 const NOTE = '누르면 바로 켜져요';
-const CHIP = '지금 무료 · 실결제 없음';
+const CHIP = '실결제 없음';
 
 try {
   /* ① 05b 페이월 하단 노란 알약 1줄 (390 / 360) */
@@ -161,9 +161,12 @@ try {
       };
       const noteEl = document.querySelector('[data-testid="map-note"]');
       const noteText = (noteEl?.innerText ?? '').replace(/\s+/g, ' ');
+      const hintEl = document.querySelector('[data-testid="map-switch-fallback-hint"]');
+      const mapEl = hintEl ? hintEl.nextElementSibling : document.querySelector('[data-testid="map-controls-bar"]')?.nextElementSibling;
+      const mr = mapEl ? mapEl.getBoundingClientRect() : null;
       return {
         active: document.querySelector('[data-map-scope]')?.getAttribute('data-map-active') ?? null,
-        note: one('map-note'), block: one('map-fallback-block'), notice: one('map-route-fallback-notice'), reason: one('map-fallback-reason'),
+        note: one('map-note'), block: one('map-fallback-block'), notice: one('map-route-fallback-notice'), reason: one('map-fallback-reason'), hint: one('map-switch-fallback-hint'), bar: one('map-controls-bar'), mapTop: mr ? Math.round(mr.top) : null,
         toggle: one('map-meta-toggle'), source: one('map-source-badge'), badgeSource: one('map-badge-source'), detail: one('map-badge-detail'),
         body: Boolean(document.querySelector('[data-testid="map-meta-body"]')),
         osmInNote: (noteText.match(/지도 · OSM/g) ?? []).length,
@@ -180,12 +183,12 @@ try {
         Math.abs((M.notice.t + M.notice.b) / 2 - (M.toggle.t + M.toggle.b) / 2) <= 16 &&
         (M.notice.r ?? 9999) <= (M.toggle.l ?? 0) + 1 && (M.toggle.r ?? 9999) <= (M.source.l ?? 0) + 1;
       record(
-        `③-${w} 지도 폴백 이유 한 줄 — 폴백 상자 h ≤ 56 · 이유 줄(12px · '구글맵이 지금 안 떠서예요')이 상자 안 아래 · 고지 13px + 토글·출처 배지 같은 행 · map-note h ≤ ${w === 390 ? 125 : 135} · 이유 '구글맵이 지금 안 떠서예요' 1회 · 넘침 0`,
-        M.active === 'basic' && Boolean(M.block && M.notice && M.toggle && M.source && M.reason) && (M.block?.h ?? 999) <= 56 && sameRow &&
+        `③-${w} 지도 폴백 이유 한 줄(v23.110 ③ — 탭 직하단으로 이동) — bar 바로 아래 map-switch-fallback-hint('구글맵이 지금 안 떠서 기본 지도로 보여요' 12px) · 힌트 ≤ 지도 top · 폴백 상자 h ≤ 40(한 줄) · 고지 13px + 토글·출처 배지 같은 행 · 하단 이유 옛 자리 0 · map-note h ≤ 110 · 넘침 0`,
+        M.active === 'basic' && Boolean(M.bar && M.hint && M.block && M.notice && M.toggle && M.source) && M.reason === null && (M.block?.h ?? 999) <= 40 && sameRow &&
+          (M.hint?.text ?? '') === '구글맵이 지금 안 떠서 기본 지도로 보여요' && (M.hint?.fs ?? 0) === 12 && (M.hint?.t ?? 0) >= (M.bar?.b ?? 9999) - 1 && (M.hint?.b ?? 9999) <= (M.mapTop ?? 0) + 1 &&
           (M.notice?.fs ?? 0) === 13 && /기본 지도로 보는 중/.test(M.notice?.text ?? '') &&
-          (M.reason?.text ?? '') === '구글맵이 지금 안 떠서예요' && (M.reason?.fs ?? 0) === 12 && (M.reason?.t ?? 0) >= (M.notice?.b ?? 0) && (M.reason?.b ?? 9999) <= (M.block?.b ?? 0) + 1 && (M.reason?.l ?? 0) >= (M.block?.l ?? 0) - 1 && (M.reason?.r ?? 9999) <= (M.block?.r ?? 0) + 1 &&
-          M.source?.text === '지도 · OSM' && M.body === false && (M.note?.h ?? 999) <= (w === 390 ? 125 : 135) && (M.osmInNote ?? 9) === 1 && M.oldDetail === false && M.scrollW <= w,
-        M.block ? `active=${M.active} · 상자 ${M.block.w}×${M.block.h}@${M.block.t} · 이유 "${M.reason?.text}" fs=${M.reason?.fs} ${M.reason?.t}~${M.reason?.b} · notice fs=${M.notice?.fs} r=${M.notice?.r} · toggle l=${M.toggle?.l} · source "${M.source?.text}" l=${M.source?.l} r=${M.source?.r} · map-note h=${M.note?.h} · '지도 · OSM' ${M.osmInNote}회 · scrollW=${M.scrollW}` : `폴백 상자 없음(active=${M.active})`,
+          M.source?.text === '지도 · OSM' && M.body === false && (M.note?.h ?? 999) <= 110 && (M.osmInNote ?? 9) === 1 && M.oldDetail === false && M.scrollW <= w,
+        M.block ? `active=${M.active} · bar b=${M.bar?.b} → hint "${M.hint?.text}" fs=${M.hint?.fs} ${M.hint?.t}~${M.hint?.b} ≤ 지도 top=${M.mapTop} · 상자 ${M.block.w}×${M.block.h}@${M.block.t} · 이유 옛 자리=${M.reason ? '있음' : '0'} · notice fs=${M.notice?.fs} r=${M.notice?.r} · toggle l=${M.toggle?.l} · source "${M.source?.text}" l=${M.source?.l} r=${M.source?.r} · map-note h=${M.note?.h} · '지도 · OSM' ${M.osmInNote}회 · scrollW=${M.scrollW}` : `폴백 상자 없음(active=${M.active})`,
       );
       await shot(p, `02-map-fallback-${w}`);
       if (w === 390) {
@@ -307,5 +310,5 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.109 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.110 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

@@ -363,6 +363,15 @@ export function RouteMap({
   const fallbackNoticeActive = canSwitchMap && !overseas && activeMap === 'basic' && storedChoice !== 'basic';
   const fallbackRouteOnly = activeMap === 'basic' && (overseas || storedChoice !== 'basic') && Boolean(googleRoute);
   /**
+   * v23.110 ③ — '구글맵 대체' 탭 직하단(지도 맨 위)에 왜 기본 지도인지 한 줄로 붙인다(Gemini Pro: 비활성 '대체' 탭 근처에 이유가 없고
+   * 지도 아래 상자까지 시선을 내려야 했다). v23.109 ③ 의 하단 이유 줄(map-fallback-reason)은 이 줄로 옮겨 과한 중복을 거둔다.
+   */
+  const switchFallbackHint = fallbackNoticeActive
+    ? storedChoice === 'kakao'
+      ? MAP_TEXT.switchFallbackHintKakao
+      : MAP_TEXT.switchFallbackHintGoogle
+    : null;
+  /**
    * v23.108 ③ — 지도 하단 메타 헤더(지도 안내 토글 + 출처 배지). 국내 OSM 폴백일 때는 폴백 고지와 **한 줄**에
    * 합치기 위해 이 요소를 폴백 상자 안에 넣고, 그 밖에는 예전처럼 지도 아래 자기 줄에 둔다.
    * v23.73 ① — 지도 카드 하단 메타 아코디언: 접힌 기본 상태에서는 토글과 출처 배지 한 줄만 남는다.
@@ -552,6 +561,16 @@ export function RouteMap({
               </button>
             </div>
           </div>
+          {switchFallbackHint && (
+            <p
+              className="flex items-center gap-1 border-t border-[#F2F4F6] bg-[#F7FAFF] px-2.5 py-1 text-[12px] font-semibold leading-4 text-ink-soft"
+              data-testid="map-switch-fallback-hint"
+              role="status"
+            >
+              <Info size={11} className="shrink-0 text-brand" aria-hidden="true" />
+              <span className="min-w-0 truncate">{trText(switchFallbackHint.ko, switchFallbackHint.en)}</span>
+            </p>
+          )}
           {/* 지도 위에 얹는 컨트롤(자동 안내)은 지도 영역 안에 둔다 — 아래 안내문과 겹치지 않게 */}
           <div className="relative" ref={mapBoxRef}>
           <MapView
@@ -635,18 +654,8 @@ export function RouteMap({
                   </span>
                 </div>
                 {mapMetaHead}
-                {/*
-                 * v23.109 ③ — 왜 기본 지도인지 한 줄을 눈에 보이게 상자 안 아래에 붙인다(Claude Haiku).
-                 * 지금까지 이유(fallbackWhyShort)는 title·sr-only 에만 있어 눈으로는 알 수 없었다.
-                 * 폴백 상자(한 상자) 안에서 첫 줄(고지 + 토글/배지) 아래, 고지 글자 시작선에 맞춘 12px 각주다(앱 최소 글자 12px 규칙).
-                 */}
-                <span
-                  className="w-full pl-5 text-[12px] font-medium leading-4 text-ink-mute"
-                  data-testid="map-fallback-reason"
-                  aria-hidden="true"
-                >
-                  {trText(MAP_TEXT.fallbackWhyShort.ko, MAP_TEXT.fallbackWhyShort.en)}
-                </span>
+                {/* v23.110 ③ — v23.109 의 하단 이유 줄(map-fallback-reason)은 탭 직하단 map-switch-fallback-hint 로 옮겼다.
+                    아래 상자는 고지·지도 안내 토글·출처 배지만 둔 한 줄(32px)로 돌아온다. */}
               </div>
             ) : fallbackRouteOnly ? (
               <div className="mb-1" data-testid="map-fallback-block">

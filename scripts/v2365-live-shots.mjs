@@ -547,7 +547,7 @@ try {
   rec(
     '⑤ 라이브 페이월 — 무료/팀 패스 2열이 나란히 · 경계 카드 위 · 60px 이내 · 3,900원 1회',
     Boolean(pay.free) && Boolean(pay.paid) && pay.free.left < pay.paid.left && Math.abs((pay.free.top ?? 0) - (pay.paid.top ?? 0)) <= 2 &&
-      /무료로 충분한 것/.test(pay.free?.text ?? '') && /총무/.test(pay.paid?.text ?? '') &&
+      /계속 무료/.test(pay.free?.text ?? '') && /총무/.test(pay.paid?.text ?? '') &&
       (pay.example?.bottom ?? 9999) <= (pay.card?.top ?? 0) + 1 && (pay.example?.h ?? 99) <= 60 && pay.money === 1 && (pay.scrollW ?? 999) <= 390,
     `무료 ${pay.free?.w}px · 팀 패스 ${pay.paid?.w}px · h=${pay.example?.h} · 금액 ${pay.money}곳`,
   );

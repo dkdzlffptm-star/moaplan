@@ -94,7 +94,7 @@ const readPaywall = (p) =>
     const det = document.querySelector('[data-testid="pro-compare-toggle"]');
     return {
       dialog: Boolean(dlg),
-      free: box('[data-testid="pro-free-forever"]'),
+      free: box('[data-testid="pro-pass-free-box"]'),
       unlocks: box('[data-testid="pro-pass-unlocks"]'),
       glance: box('[data-testid="pro-compare-glance"]'),
       baseline: box('[data-testid="pro-free-baseline"]'),
@@ -103,7 +103,7 @@ const readPaywall = (p) =>
       hintOverlap: hint && fb ? Math.max(0, Math.round(hint.getBoundingClientRect().bottom - fb.top)) : null,
       money: (dlg?.innerText.match(/3,900원/g) ?? []).length,
       compareOpen: det?.hasAttribute('open') ?? null,
-      insideDetails: Boolean(det?.querySelector('[data-testid="pro-free-forever"], [data-testid="pro-pass-unlocks"]')),
+      insideDetails: Boolean(det?.querySelector('[data-testid="pro-pass-free-box"], [data-testid="pro-pass-unlocks"]')),
       scrollW: document.documentElement.scrollWidth,
       bodyText: (dlg?.innerText ?? '').replace(/\s+/g, ' '),
     };
@@ -146,7 +146,7 @@ try {
     );
     record(
       `② ${w}px — 3,900원 1회 · 기준 줄 보이고 · 중복 비교표 없음(v23.84 ④)`,
-      pay.money === 1 && /지금은 베타 기간 · 이 기기 1대에서 30일 체험/.test(pay.baseline?.text ?? '') && /출시 후 1명 결제로 최대 10명 · 유료 전환 예정/.test(pay.baseline?.text ?? '') && pay.compareOpen === null,
+      pay.money === 1 && /지금은 베타 기간 · 이 기기 1대에서만/.test(pay.baseline?.text ?? '') && /출시 후 1명 결제로 최대 10명 · 유료 전환 예정/.test(pay.baseline?.text ?? '') && pay.compareOpen === null,
       `금액 ${pay.money}곳 · 접힘 open=${pay.compareOpen}`,
     );
     await shot(p, w === 390 ? '01-paywall-boundary' : '02-paywall-boundary-360');

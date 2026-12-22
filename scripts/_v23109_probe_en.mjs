@@ -1,4 +1,4 @@
-/** v23.109 영어 로케일 360 페이월 하단 노란 알약 폭 실측 */
+/** v23.110 영어 로케일 360 페이월 하단 노란 알약 폭 실측 */
 import { preview } from 'vite';
 import { chromium } from 'playwright';
 import { existsSync } from 'node:fs';

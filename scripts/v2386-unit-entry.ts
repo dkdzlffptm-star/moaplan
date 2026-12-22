@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.109', BUILD_TAG);
-  ok(pkg.version === '0.8.109', pkg.version);
+  ok(BUILD_TAG === 'v23.110', BUILD_TAG);
+  ok(pkg.version === '0.8.110', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -82,7 +82,7 @@ check("② 게스트 시트 슬림 — 핵심 경고 한 블록(guest-save-summa
   /* 첫 화면 반복 문장 제거 — 옛 3단 li 카드가 다시 늘어놓지 않는다 */
   ok(!/data-testid="guest-save-where"[^>]*className="flex gap-2\.5 rounded-2xl/.test(g), '옛 3단 카드가 첫 화면에 남았다');
   ok((g.match(/로그인 → 복원까지 해야 이 계정에 남아요/g) ?? []).length === 1, '복원 문장이 한 곳이 아니다');
-  ok(/로그인해도 이 일정은 계정으로 넘어가지 않아요/.test(g) && /카카오 로그인은 새 계정으로 시작돼요/.test(g), '로그인 고지가 사라졌다');
+  ok(/로그인해도 이 일정은 계정으로 안 넘어가요/.test(g) && /카카오는 새 계정이에요/.test(g), '로그인 고지가 사라졌다');
   ok(!/자동으로 옮|자동 이관 시작/.test(g), '자동 이관을 약속한다');
   return "guest-save-summary 13px + details(자세히 보기) · 3단 설명 12px/details · 초록 카드 steps·path·confirm 유지";
 });
@@ -92,7 +92,7 @@ check('③ 페이월·지도 수식어 감축 — 의미·금액·필수 계약 
   const pro = code('src/components/ProModal.tsx');
   ok(/링크 하나로 일행과 함께 짜는 일정 — 팀 패스는 한도 없이 리포트 CSV·PDF·오프라인 팩까지 열어요\./.test(pro), '페이월 소개 문장이 축약형이 아니다');
   ok(!/일정이에요 —/.test(pro), '옛 군더더기 문장이 남았다');
-  ok(/지금은 베타 기간 · 이 기기 1대에서 30일 체험/.test(pro) && /출시 후 1명 결제로 최대 10명 · 유료 전환 예정/.test(pro), '상태 두 줄이 사라졌다');
+  ok(/지금은 베타 기간 · 이 기기 1대에서만/.test(pro) && /출시 후 1명 결제로 최대 10명 · 유료 전환 예정/.test(pro), '상태 두 줄이 사라졌다');
   ok(/표시 가격은 정식 출시 예정가이며 VAT가 포함된 금액이에요\./.test(pro), '가격 표시 문구가 없다');
   for (const line of ['Google Play에서 결제·해지·환불', '청약철회', '아이폰(사파리 홈 화면 앱)', '패스 복원']) {
     ok(pro.includes(line), `${line} 문구가 사라졌다`);

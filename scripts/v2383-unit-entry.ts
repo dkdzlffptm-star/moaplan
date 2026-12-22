@@ -38,8 +38,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.109', BUILD_TAG);
-  ok(pkg.version === '0.8.109', pkg.version);
+  ok(BUILD_TAG === 'v23.110', BUILD_TAG);
+  ok(pkg.version === '0.8.110', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -73,8 +73,8 @@ check("③ 게스트 시트 — '③ 복원까지 해야 이 계정에 남아요
   ok(noteAt > 0 && /로그인 → 복원까지 해야 이 계정에 남아요/.test(g.slice(noteAt - 120, noteAt + 300)), '복원 안내가 초록 카드(2/2 단계 아래)에 없다');
   const loginAt = g.indexOf('data-testid="guest-sheet-login-note"');
   const login = g.slice(loginAt - 200, loginAt + 500);
-  ok(/로그인해도 이 일정은 계정으로 넘어가지 않아요/.test(login), '로그인 고지에 이관 없음이 없다');
-  ok(/카카오 로그인은 새 계정으로 시작돼요/.test(login), '카카오 새 계정 고지가 없다');
+  ok(/로그인해도 이 일정은 계정으로 안 넘어가요/.test(login), '로그인 고지에 이관 없음이 없다');
+  ok(/카카오는 새 계정이에요/.test(login), '카카오 새 계정 고지가 없다');
   ok(!/복원해야 이 계정에 남아요/.test(login), '로그인 고지가 복원 문장을 또 반복한다');
   ok(/백업 저장 → 다운로드 › moaplan-backup-날짜\.json/.test(g) && /로그인 → 마이 › '백업 파일에서 복원'/.test(g), '경로 상자가 1/2 → 2/2 순서가 아니다');
   ok(!/자동으로 옮|자동 이관 시작/.test(g), '자동 이관을 약속한다(보류 항목 위반)');
@@ -86,7 +86,7 @@ check("④ 페이월 — '패스에서 열려요' 2열 칸(높이 동일) · 중
   const pro = code('src/components/ProModal.tsx');
   const at = pro.indexOf('data-testid="pro-pass-unlocks"');
   ok(at > 0, 'pro-pass-unlocks 가 없다');
-  const block = pro.slice(at, at + 5200); /* v23.109 ② 무료 한도 기준 줄이 격자 안으로 들어와 창을 넓힌다 */
+  const block = pro.slice(at, at + 5200); /* v23.110 ② 무료 한도 기준 줄이 격자 안으로 들어와 창을 넓힌다 */
   ok(/grid-cols-2/.test(block), '2열 격자가 아니다');
   ok(/패스에서 열려요/.test(block), "'패스에서 열려요' 제목 한 줄이 없다");
   const cells = (block.match(/flex h-6 items-center justify-between/g) ?? []).length;
@@ -101,9 +101,9 @@ check("④ 페이월 — '패스에서 열려요' 2열 칸(높이 동일) · 중
   ok(/\{tr\('2회↑', '2\+'\)\}<\/span> <span[^>]*>\{tr\('무제한', 'unlimited'\)\}/.test(block) && /\{tr\('3장↑', '3\+'\)\}<\/span> <span[^>]*>\{tr\('무제한', 'unlimited'\)\}/.test(block) && /\{tr\('30장↑', '30\+'\)\}<\/span> <span[^>]*>\{tr\('무제한', 'unlimited'\)\}/.test(block), '무료 한도 → 무제한 대비가 없다');
   ok(/data-testid="pro-sample-report"/.test(previews) && /data-testid="pro-sample-offline"/.test(previews), '미리보기 알약 2개가 견본 줄에 없다');
   ok(!/pro-glance-row/.test(pro), "중복 '한눈에' 3행 표가 남았다");
-  ok(/data-testid="pro-compare-glance"/.test(pro) && /data-testid="pro-free-baseline"/.test(pro) && /data-testid="pro-free-forever"/.test(pro), '경계 카드 구조(기준 줄·계속 무료)가 사라졌다');
-  ok(/지금은 베타 기간 · 이 기기 1대에서 30일 체험/.test(pro) && /출시 후 1명 결제로 최대 10명 · 유료 전환 예정/.test(pro), '기준 줄 문구가 바뀌었다(v23.99 상태 두 줄 정리)');
-  ok(/지금 무료 · 실결제 없음/.test(pro) && /누르면 바로 켜져요/.test(pro) && /30일 체험 켜기/.test(pro), 'CTA 주변 고지 2곳이 사라졌다');
+  ok(/data-testid="pro-compare-glance"/.test(pro) && /data-testid="pro-free-baseline"/.test(pro) && /data-testid="pro-pass-free-box"/.test(pro) && !/pro-free-forever/.test(pro), '경계 카드 구조(기준 줄·계속 무료 2열 무료 칸)가 사라졌다');
+  ok(/지금은 베타 기간 · 이 기기 1대에서만/.test(pro) && /출시 후 1명 결제로 최대 10명 · 유료 전환 예정/.test(pro), '기준 줄 문구가 바뀌었다(v23.99 상태 두 줄 정리)');
+  ok(/실결제 없음/.test(pro) && /누르면 바로 켜져요/.test(pro) && /30일 체험 켜기/.test(pro), 'CTA 주변 고지 2곳이 사라졌다');
   const outsideTerms = pro.replace(/<details[\s\S]*?<\/details>/g, '');
   ok((outsideTerms.match(/3,900원/g) ?? []).length === 1, '3,900원 표기가 한 곳(기준 줄)이 아니다');
   return '2열 5칸(28px 동일) · 미리보기 알약 26px · 한눈에 표 제거 · 기준 줄·계속 무료·3,900원 1회';

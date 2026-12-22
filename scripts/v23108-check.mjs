@@ -1,10 +1,10 @@
 /**
- * v23.109 화면 검증 (데모, 390×844 · 360×800) — v23.107 제3자 외부 평가 후보 3항목의 실제 화면
+ * v23.110 화면 검증 (데모, 390×844 · 360×800) — v23.107 제3자 외부 평가 후보 3항목의 실제 화면
  *   ① 05c 견본 모달 CTA '30일 체험 켜기' — 페이월 CTA 와 같은 용어 · 40px · 한 줄 · '무료로 써 보기' 0 · 390/360
  *   ② 모달·시트 딤·블러 한 단계 더 — 페이월(Modal) rgba(11,18,32,0.7) + blur 4px · 게스트 저장 시트(Modal) · 공유 시트(Sheet) 0.65 + blur 4px
  *   ③ 지도 하단 안내 1줄 압축(③ 항목, 구글맵 요청 차단) — 폴백 상자 한 줄(고지 13px 왼쪽 + 지도 안내 토글·출처 배지 오른쪽) ·
  *      카드 h ≤ 44 · 파란 구글맵 동선 버튼 0(외부 지도 길찾기 알약 36px 로 통일) · map-note h ≤ 100/120 · 펼침 배지 4개 한 줄
- *   ④ 버전 0.8.109 (v23.109) · ⑤ pageerror 0
+ *   ④ 버전 0.8.110 (v23.110) · ⑤ pageerror 0
  *
  *   npm run build:demo && npm run verify:v23108
  */
@@ -148,7 +148,7 @@ try {
     await p.waitForTimeout(1300);
     const payOverlay = await p.evaluate(overlayOf);
     record(
-      '②-paywall 페이월 모달 딤 — 오버레이 rgba(11,18,32,0.7)(v23.109 ②: 60→70%) + backdrop blur 4px',
+      '②-paywall 페이월 모달 딤 — 오버레이 rgba(11,18,32,0.7)(v23.110 ②: 60→70%) + backdrop blur 4px',
       Boolean(payOverlay) && /rgba\(11, 18, 32, 0\.7\)/.test(payOverlay.bg ?? '') && /blur\(4px\)/.test(payOverlay.blur ?? ''),
       payOverlay ? `bg=${payOverlay.bg} blur=${payOverlay.blur}` : '오버레이 없음',
     );
@@ -182,7 +182,7 @@ try {
     await p.waitForTimeout(900);
     const shareOverlay = await p.evaluate(overlayOf);
     record(
-      '②-share 공유 시트(Sheet) 딤 — 오버레이 rgba(11,18,32,0.65)(v23.109 ②: 55→65%) + backdrop blur 4px',
+      '②-share 공유 시트(Sheet) 딤 — 오버레이 rgba(11,18,32,0.65)(v23.110 ②: 55→65%) + backdrop blur 4px',
       Boolean(shareOverlay) && /rgba\(11, 18, 32, 0\.65\)/.test(shareOverlay.bg ?? '') && /blur\(4px\)/.test(shareOverlay.blur ?? ''),
       shareOverlay ? `bg=${shareOverlay.bg} blur=${shareOverlay.blur}` : '오버레이 없음',
     );
@@ -291,5 +291,5 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.109 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.110 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

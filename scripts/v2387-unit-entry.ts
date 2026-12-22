@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.109', BUILD_TAG);
-  ok(pkg.version === '0.8.109', pkg.version);
+  ok(BUILD_TAG === 'v23.110', BUILD_TAG);
+  ok(pkg.version === '0.8.110', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -90,7 +90,7 @@ check('③ 게스트 시트 첫 화면 단일 액션 — 백업 확인 전 로�
   ok(/로그인 — 백업 파일을 저장한 뒤에 눌러요/.test(foldBlock) && /로그인 — 위에서 '저장했어요'를 누르면 넘어가요/.test(foldBlock), '접기 요약 문구가 상태를 말하지 않는다');
   ok(!/truncate/.test(foldBlock.split('<span className="min-w-0 break-keep leading-snug">')[0]?.slice(-200) ?? '') && /break-keep leading-snug/.test(foldBlock), '접기 요약이 truncate 로 잘릴 수 있다(교차검증 [하])');
   ok((g.match(/role="status"/g) ?? []).length >= 1, '다음 단계 띠에 role=status 가 없다(교차검증 제안)');
-  ok(/data-testid="guest-sheet-login-note"/.test(foldBlock) && /로그인해도 이 일정은 계정으로 넘어가지 않아요/.test(foldBlock), '로그인 고지가 접기 안에 없다');
+  ok(/data-testid="guest-sheet-login-note"/.test(foldBlock) && /로그인해도 이 일정은 계정으로 안 넘어가요/.test(foldBlock), '로그인 고지가 접기 안에 없다');
   ok(/data-testid="guest-sheet-link-google"/.test(foldBlock) && /data-emphasis="outline"/.test(foldBlock), '접힌 상태의 Google 버튼이 보조(outline)가 아니다');
   ok(/data-testid="guest-sheet-login-group" data-state="open"/.test(g), '확인 뒤 열린 로그인 영역이 없다');
   const openAt = g.indexOf('data-testid="guest-sheet-login-group"');

@@ -48,6 +48,20 @@ export const MAP_TEXT = {
     ko: '구글맵이 지금 안 떠서예요',
     en: 'Google Maps is not loading right now',
   },
+  /**
+   * v23.110 ③ — '구글맵 대체' 탭 바로 아래(지도 맨 위)에 붙는 이유 한 줄.
+   * v23.109 까지는 이유가 지도 아래 폴백 상자 안(map-fallback-reason)에만 있어서, 비활성 '대체' 탭을 본 사람이
+   * 지도 아래까지 시선을 내려야 왜 기본 지도인지 알 수 있었다(Gemini Pro). 이제 탭 직하단이 이유를 먼저 말하고
+   * 아래 상자는 고지·지도 안내·출처 배지만 한 줄로 남긴다(과한 중복 정리).
+   */
+  switchFallbackHintGoogle: {
+    ko: '구글맵이 지금 안 떠서 기본 지도로 보여요',
+    en: 'Google Maps is not loading — showing the basic map',
+  },
+  switchFallbackHintKakao: {
+    ko: '카카오맵이 지금 안 떠서 기본 지도로 보여요',
+    en: 'Kakao Map is not loading right now — showing the basic map',
+  },
 
   /* ---------- 해외 일정 자동 전환 배지 ---------- */
   overseasBadgeGoogle: { ko: '해외 일정 · 구글맵 자동', en: 'Overseas · Google map' },

@@ -44,7 +44,7 @@ try {
   const c = pay.chip2 ?? {};
   console.log('clauses', {
     hasChip: Boolean(pay.chip2),
-    chipRe: /지금 무료 · 실결제 없음/.test(c.text ?? ''),
+    chipRe: /실결제 없음/.test(c.text ?? ''),
     hasNote: Boolean(pay.note2),
     noteRe: /정식 요금은 출시 때 따로 안내/.test(pay.note2?.text ?? ''),
     noPayInNote: !/결제 없/.test(pay.note2?.text ?? ''),

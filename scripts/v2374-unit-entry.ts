@@ -6,7 +6,7 @@
  *      하단 별도 상자(guest-sheet-kakao)는 제거 · 자동 이관 약속 0
  *   ④ 빈 일정 Day 탭 마이크로 안내(day-tab-empty-guide) — 항목 0일 때만 · 날짜별 타임라인 안내
  *   ⑤ 해외 장소 메모 예시 형식 — placeholder '예) 영업시간 10:00–22:00 · 평점 4.5' · 힌트에 예시 병기
- *   ⑥ 페이월 CTA '30일 체험 켜기' · '지금 무료 · 실결제 없음' 칩·'정식 요금은 출시 때 따로 안내' 유지
+ *   ⑥ 페이월 CTA '30일 체험 켜기' · '실결제 없음' 칩·'정식 요금은 출시 때 따로 안내' 유지
  *   ⑦ 무료 원칙·보류 항목 불변 · v23.74 검사 3종 등록
  *
  *   npm run verify:v2374:unit
@@ -41,18 +41,18 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.109', BUILD_TAG);
-  ok(pkg.version === '0.8.109', pkg.version);
+  ok(BUILD_TAG === 'v23.110', BUILD_TAG);
+  ok(pkg.version === '0.8.110', pkg.version);
   return APP_VERSION_LABEL;
 });
 
 /* ② */
-check("② 샘플 견본 모달 CTA — '30일 체험 켜기'(v23.109 ①) · Sparkles 아이콘 · 닫기와 나란히 · 실결제 0", () => {
+check("② 샘플 견본 모달 CTA — '30일 체험 켜기'(v23.110 ①) · Sparkles 아이콘 · 닫기와 나란히 · 실결제 0", () => {
   const sp = code('src/components/plan/SamplePreviewSheet.tsx');
   const tryAt = sp.indexOf('data-testid="sample-preview-try-pass"');
   ok(tryAt > 0, 'sample-preview-try-pass 버튼이 없다');
   const btn = sp.slice(tryAt - 700, tryAt + 400);
-  ok(/tr\('30일 체험 켜기'/.test(btn) && !/무료로 써 보기/.test(btn), "CTA 문구가 '30일 체험 켜기'(v23.109 ①)가 아니다");
+  ok(/tr\('30일 체험 켜기'/.test(btn) && !/무료로 써 보기/.test(btn), "CTA 문구가 '30일 체험 켜기'(v23.110 ①)가 아니다");
   ok(!/팀 패스 무료로 써 보기/.test(sp), "예전 '팀 패스 무료로 써 보기' 문구가 남았다");
   ok(/<Sparkles size=\{14\} \/>/.test(btn), 'Sparkles 아이콘이 사라졌다');
   ok(/flex min-h-\[40px\] flex-\[1\.5\]/.test(btn), 'CTA 가 닫기 옆 flex-[1.5] 40px 버튼이 아니다');
@@ -69,8 +69,8 @@ check('③ 게스트 저장 시트 안내 일원화 — Google 위 한 줄이 �
   ok(noteAt > 0, 'guest-sheet-login-note 가 없다');
   ok(googleAt > noteAt && googleAt - noteAt < 1600, '통합 안내가 Google 로그인 버튼 바로 위가 아니다');
   const note = g.slice(noteAt - 300, noteAt + 900);
-  ok(/로그인해도 이 일정은 계정으로 넘어가지 않아요/.test(note), '이관되지 않는다는 안내가 없다');
-  ok(/카카오 로그인은 새 계정으로 시작돼요/.test(note), '카카오 새 계정 고지가 없다');
+  ok(/로그인해도 이 일정은 계정으로 안 넘어가요/.test(note), '이관되지 않는다는 안내가 없다');
+  ok(/카카오는 새 계정이에요/.test(note), '카카오 새 계정 고지가 없다');
   /* v23.83 ② — 복원 필요 문장은 초록 카드(steps-note) 한 곳이 맡는다. 로그인 고지는 이관 없음만. */
   ok(!/복원해야 이 계정에 남아요/.test(note), '로그인 고지가 복원 문장을 되풀이한다');
   ok(!/자동으로 옮|자동 이관/.test(g), '자동 이관을 약속하고 있다(보류 항목)');
@@ -106,12 +106,12 @@ check("⑤ 해외 장소 메모 예시 형식 — placeholder '예) 영업시간
 });
 
 /* ⑥ */
-check("⑥ 페이월 CTA '30일 체험 켜기' · '지금 무료 · 실결제 없음' 칩·'정식 요금은 출시 때 따로 안내' 유지", () => {
+check("⑥ 페이월 CTA '30일 체험 켜기' · '실결제 없음' 칩·'정식 요금은 출시 때 따로 안내' 유지", () => {
   const pro = code('src/components/ProModal.tsx');
   ok(/tr\('(30일 체험 켜기|30일 체험 켜기)'/.test(pro), "CTA 라벨이 '30일 체험 켜기'가 아니다");
   ok(!/베타 기간 무료로 써 보기/.test(pro), '옛 CTA 라벨이 남았다');
   ok(/data-testid="pro-trial-start"/.test(pro) && /onClick=\{startTrial\}/.test(pro), 'CTA 가 체험 시작에 연결되지 않았다');
-  ok(/지금 무료 · 실결제 없음/.test(pro), "'실결제 없음' 칩이 사라졌다");
+  ok(/실결제 없음/.test(pro), "'실결제 없음' 칩이 사라졌다");
   ok(/누르면 바로 켜져요/.test(pro), '고지가 누른 뒤 동작을 말하지 않는다(v23.99)');
   ok(/const startTrial = \(\) => \{/.test(pro), '무료 체험 시작 동작이 없다');
   ok(!/purchase\(|결제하기|카드 등록/.test(pro), '실결제·카드 흐름이 생겼다');

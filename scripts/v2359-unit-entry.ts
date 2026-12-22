@@ -42,13 +42,13 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.109', BUILD_TAG);
-  ok(pkg.version === '0.8.109', pkg.version);
+  ok(BUILD_TAG === 'v23.110', BUILD_TAG);
+  ok(pkg.version === '0.8.110', pkg.version);
   return APP_VERSION_LABEL;
 });
 
 /* ② */
-check("② ProModal — 팀 패스 효용 한 줄('무료로 충분한 것 / 여행 마지막 날 정산에 필요한 것')이 경계 카드 **위**에 있다", () => {
+check("② ProModal — 팀 패스 효용 한 줄('계속 무료 / 여행 마지막 날 정산에 필요한 것')이 경계 카드 **위**에 있다", () => {
   const pro = code('src/components/ProModal.tsx');
   const glanceAt = pro.indexOf('data-testid="pro-compare-glance"');
   ok(glanceAt > 0, '경계 카드(pro-compare-glance)가 없다');
@@ -56,14 +56,17 @@ check("② ProModal — 팀 패스 효용 한 줄('무료로 충분한 것 / 여
   const exAt = pro.indexOf('data-testid="pro-pass-example"');
   ok(exAt > 0 && exAt < glanceAt, '효용 한 줄(pro-pass-example)이 경계 카드 위에 없다');
   const example = pro.slice(exAt, glanceAt);
-  ok(/무료로 충분한 것/.test(example), "'무료로 충분한 것'이 없다");
+  ok(/계속 무료/.test(example), "'계속 무료'이 없다");
   ok(/여행 마지막 날 정산에 필요한 것/.test(example), "'여행 마지막 날 정산에 필요한 것'이 없다");
   ok(/총무/.test(example), `예시가 실제 장면을 말하지 않는다('총무' 없음)`);
   ok(!/3,900원/.test(example), '효용 줄에 금액이 들어가 3,900원 표기가 두 번이 된다(v23.43 ④ 계약)');
   const glance = pro.slice(glanceAt, pro.indexOf('data-testid="pro-terms-accordion"', glanceAt));
   /* v23.58 ① 계약 유지 — 계속 무료 4 + 패스에서 열리는 5경계가 접히지 않은 채 그 카드 안에. */
-  ok(/data-testid="pro-free-forever"/.test(glance), "'계속 무료' 줄이 사라졌다");
-  for (const word of ['실시간 위치 공유', '일정 공유', '기본 지도', 'N빵 정산']) ok(glance.includes(word), `계속 무료 '${word}' 없음`);
+  ok(!/data-testid="pro-free-forever"/.test(pro), "중복 '계속 무료' 줄(pro-free-forever)이 남았다");
+  const freeAt = pro.indexOf('data-testid="pro-pass-free-box"');
+  const freeBox = pro.slice(freeAt, pro.indexOf('data-testid="pro-pass-paid-box"', freeAt));
+  ok(freeAt > 0 && freeAt < glanceAt && /계속 무료/.test(freeBox), "'계속 무료'가 2열 무료 칸에 없다");
+  for (const word of ['실시간 위치 공유', '일정 공유', '기본 지도', 'N빵 정산']) ok(freeBox.includes(word), `계속 무료 '${word}' 없음`);
   ok(/data-testid="pro-pass-unlocks"/.test(glance), "'패스에서 열려요' 줄이 사라졌다");
   /* 효용 줄은 5행 상세(details) 밖에 있어야 한다 — 접으면 사라지면 명분이 안 보인다. */
   /* v23.84 04 — 접힌 비교표가 사라져 효용 줄은 격자 밖(약관 앞)에 있으면 된다. */
@@ -122,7 +125,7 @@ check("④ 게스트 백업 — 마지막 백업 시각을 남기고(SettingsScr
   /* v23.92 ① 계약 갱신 — 백업 전에는 '아직 백업 파일을 받은 적이 없어요'를 띄우지 않는다(1/2 칩·다음 단계 띠와 겹침 제거). */
   ok(/typeof lastBackupAt === 'string' && lastBackupAt && \(\s*<p[^>]*data-testid="guest-sheet-last-backup"/.test(sheet), '마지막 백업 줄이 백업 시각이 있을 때만 보이지 않는다');
   /* 자동 이관은 여전히 없다(보류 항목) — 시트는 카카오가 이어받지 않는다고 그대로 말한다. */
-  ok(/카카오 로그인은 새 계정으로 시작돼요/.test(sheet), '카카오 미승계 고지가 사라졌다(보류 항목 불변)');
+  ok(/카카오는 새 계정이에요/.test(sheet), '카카오 미승계 고지가 사라졌다(보류 항목 불변)');
   return '백업 시각 기록 → 홈 한 줄·저장 시트에 사실 표기';
 });
 

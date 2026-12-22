@@ -42,8 +42,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.109', BUILD_TAG);
-  ok(pkg.version === '0.8.109', pkg.version);
+  ok(BUILD_TAG === 'v23.110', BUILD_TAG);
+  ok(pkg.version === '0.8.110', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -112,7 +112,7 @@ check('④ 중요 고지 13px 상향 + 게스트 시트 하단 밀도 — 로그
   const g = code('src/components/GuestSaveSheet.tsx');
   ok(/text-\[13px\] font-semibold leading-snug text-\[#7A5A12\]"\s*\n?\s*data-testid="guest-sheet-login-note"/.test(g.replace(/\n\s*/g, '\n')) || /px-1 text-\[13px\] font-semibold leading-snug text-\[#7A5A12\]/.test(g), '로그인 고지가 13px 이 아니다');
   ok(/text-\[13px\] leading-snug text-\[#0B6B4F\]\/85" data-testid="guest-sheet-steps-note"/.test(g), '복원 안내(steps-note)가 13px 이 아니다');
-  ok(/className="flex items-center gap-1\.5 text-\[13px\] font-bold leading-snug text-brand-700"\s*\n?\s*data-testid="guest-sheet-next-step"/.test(g), '다음 할 일(next-step)이 13px 이 아니다(v23.109 ② 상자 없이)');
+  ok(/className="flex items-center gap-1\.5 text-\[13px\] font-bold leading-snug text-brand-700"\s*\n?\s*data-testid="guest-sheet-next-step"/.test(g), '다음 할 일(next-step)이 13px 이 아니다(v23.110 ② 상자 없이)');
   ok(/rounded-xl bg-\[#EEF5FF\] px-3 py-1\.5 text-\[13px\] font-semibold leading-snug text-brand-700" data-testid="guest-sheet-demo-note"/.test(g), '데모 고지가 13px 이 아니다');
   ok(/data-testid="guest-sheet-login-group"/.test(g) && /border-t border-\[#EEF1F5\] pt-2/.test(g), '1단계/2단계 구분선 그룹이 없다');
   ok(/data-testid="guest-sheet-login-note"/.test(g) && /로그인 → 복원까지 해야 이 계정에 남아요/.test(g), '복원 문장이 사라졌다');
@@ -152,8 +152,8 @@ check("⑤ 페이월 5행 비교 정리 — 중복 접힌 비교표(pro-compare-
   ok(/data-testid="pro-sample-report"/.test(prev) && /data-testid="pro-sample-offline"/.test(prev), '미리보기 버튼 2개가 없다');
   ok(/정산 리포트/.test(prev) && /오프라인 팩/.test(prev) && /↗/.test(prev), '미리보기 버튼 라벨이 없다');
   ok(/data-testid="pro-terms-accordion"/.test(pro), '자세한 이용 안내는 남아야 한다');
-  ok(/data-testid="pro-compare-glance"/.test(pro) && /data-testid="pro-free-baseline"/.test(pro) && /data-testid="pro-free-forever"/.test(pro), '경계 카드 구조가 사라졌다');
-  ok(/지금은 베타 기간 · 이 기기 1대에서 30일 체험/.test(pro) && /출시 후 1명 결제로 최대 10명 · 유료 전환 예정/.test(pro), '기준 줄 문구가 바뀌었다(v23.99 상태 두 줄 정리)');
+  ok(/data-testid="pro-compare-glance"/.test(pro) && /data-testid="pro-free-baseline"/.test(pro) && /data-testid="pro-pass-free-box"/.test(pro) && !/pro-free-forever/.test(pro), '경계 카드 구조가 사라졌다');
+  ok(/지금은 베타 기간 · 이 기기 1대에서만/.test(pro) && /출시 후 1명 결제로 최대 10명 · 유료 전환 예정/.test(pro), '기준 줄 문구가 바뀌었다(v23.99 상태 두 줄 정리)');
   const outsideTerms = pro.replace(/<details[\s\S]*?<\/details>/g, '');
   ok((outsideTerms.match(/3,900원/g) ?? []).length === 1, '3,900원 표기가 한 곳(기준 줄)이 아니다');
   return '비교표 제거 · 격자 5칸(CSV·PDF·저장·열람) · 미리보기 한 줄(28px) · 이용 안내 유지 · 3,900원 1회';

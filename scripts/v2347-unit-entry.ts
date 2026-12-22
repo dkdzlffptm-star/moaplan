@@ -70,7 +70,7 @@ check('② 홈 칩 → 저장·백업 안내 시트(위치·위험·백업·Goog
   ok(/moaplan\.me\.openAdvanced/.test(sheet), '백업 위치(마이 › 고급)를 펼치는 신호가 없다');
   ok(/guest-sheet-link-google/.test(sheet) && /db\.linkGoogle/.test(sheet), 'Google 연결 버튼이 없다');
   /* v23.74 ② — 하단 별도 상자(guest-sheet-kakao)를 없애고 로그인 버튼 위 통합 안내(guest-sheet-login-note) 한 곳이 카카오 고지를 겸한다. */
-  ok(/guest-sheet-login-note/.test(sheet) && /카카오 로그인은 새 계정으로 시작돼요/.test(sheet) && !/guest-sheet-kakao/.test(sheet), '카카오 고지(통합 안내)가 없다');
+  ok(/guest-sheet-login-note/.test(sheet) && /카카오는 새 계정이에요/.test(sheet) && !/guest-sheet-kakao/.test(sheet), '카카오 고지(통합 안내)가 없다');
   /* 시트로 들어온 사람이 마이에서 고급을 한 번 더 찾지 않게 — 신호를 읽는 쪽도 계약이다. */
   const me = code('src/components/SettingsScreen.tsx');
   ok(/moaplan\.me\.openAdvanced/.test(me) && /setAdvancedOpen\(true\)/.test(me), '마이가 신호를 받아 고급을 펼치지 않는다');
@@ -111,7 +111,7 @@ check('⑤ 페이월 — 옵션 카드 먼저 · 경계 격자 5칸(접힘 없�
   const noteAt = pro.indexOf('data-testid="pro-free-note"');
   const unlocksAt = pro.indexOf('data-testid="pro-pass-unlocks"');
   ok(cardAt > 0 && baselineAt > 0 && noteAt > 0 && unlocksAt > 0, '핵심 요소가 빠졌다');
-  /* v23.109 ② — 무료 한도 기준 줄을 '패스에서 열려요' 격자 안으로 옮겼다. */
+  /* v23.110 ② — 무료 한도 기준 줄을 '패스에서 열려요' 격자 안으로 옮겼다. */
   ok(cardAt < noteAt, '무료 한도 줄이 카드보다 앞에 있다');
   ok(cardAt < baselineAt && baselineAt < unlocksAt, '옵션 카드가 경계 격자보다 먼저 오지 않는다');
   ok(!/pro-compare-toggle/.test(pro), '중복 비교표(v23.84 ④ 제거)가 남았다');

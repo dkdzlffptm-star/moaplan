@@ -7,7 +7,7 @@
  *   ③ HomeScreen — 게스트 저장 칩은 **일정이 없을 때만**(백업 한 줄과 겹치지 않게) ·
  *      백업 둘째 줄은 truncate 없이 두 줄 허용 + 문장 축약(끝이 '…이어갈'에서 잘리지 않는다)
  *   ④ RouteMap — 지도 하단 안내 간격(py-2 · 줄 사이 6px) · 기존 계약(배지 근거·한 줄+자세히) 불변
- *   ⑤ ProModal — CTA 옆 `지금 무료 · 실결제 없음` 칩(별도 요소) · 고지 문장은 베타라는 낱말 없이 유지 · 3,900원 1회
+ *   ⑤ ProModal — CTA 옆 `실결제 없음` 칩(별도 요소) · 고지 문장은 베타라는 낱말 없이 유지 · 3,900원 1회
  *   ⑥ 무료 원칙·보류 항목 불변 · 신설 스크립트 3종 등록
  *
  *   npm run verify:v2360:unit
@@ -42,8 +42,8 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.109', BUILD_TAG);
-  ok(pkg.version === '0.8.109', pkg.version);
+  ok(BUILD_TAG === 'v23.110', BUILD_TAG);
+  ok(pkg.version === '0.8.110', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -100,10 +100,10 @@ check('④ RouteMap — 하단 안내가 8px 여백·줄 사이 6px 로 벌어�
 });
 
 /* ⑤ */
-check('⑤ ProModal — CTA 옆 `지금 무료 · 실결제 없음` 칩 · 고지 문장은 베타 없이 · 3,900원 1회', () => {
+check('⑤ ProModal — CTA 옆 `실결제 없음` 칩 · 고지 문장은 베타 없이 · 3,900원 1회', () => {
   const pro = code('src/components/ProModal.tsx');
   ok(/data-testid="pro-cta-beta-chip"/.test(pro), 'CTA 베타 칩이 없다');
-  ok(/지금 무료 · 실결제 없음/.test(pro), '칩 문구가 계약과 다르다');
+  ok(/실결제 없음/.test(pro), '칩 문구가 계약과 다르다');
   const noteAt = pro.indexOf('data-testid="pro-beta-note"');
   ok(noteAt > 0, 'CTA 위 고지(pro-beta-note)가 사라졌다');
   const noteBlock = pro.slice(noteAt, noteAt + 400);
@@ -116,7 +116,7 @@ check('⑤ ProModal — CTA 옆 `지금 무료 · 실결제 없음` 칩 · 고�
   const money = (pro.match(/3,900원/g) ?? []).length;
   ok(money <= 2, `3,900원 표기가 ${money}회(화면 1회 + 접힌 안내 1회까지)`);
   ok(/data-testid="pro-free-baseline"/.test(pro), '금액 기준 줄이 사라졌다');
-  for (const keep of ['data-testid="pro-free-forever"', 'data-testid="pro-pass-unlocks"', 'data-testid="pro-pass-example"', 'data-testid="pro-sample-previews"']) {
+  for (const keep of ['data-testid="pro-pass-free-box"', 'data-testid="pro-pass-unlocks"', 'data-testid="pro-pass-example"', 'data-testid="pro-sample-previews"']) {
     ok(pro.includes(keep), `${keep} 가 사라졌다`);
   }
   return '베타 칩 별도 요소 · 고지 유지 · 금액 1회 · 경계 카드 4+5/예시/5행 접힘 유지';

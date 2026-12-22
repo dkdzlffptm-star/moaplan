@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.109', BUILD_TAG);
-  ok(pkg.version === '0.8.109', pkg.version);
+  ok(BUILD_TAG === 'v23.110', BUILD_TAG);
+  ok(pkg.version === '0.8.110', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -74,7 +74,7 @@ check("② 지도 위 Floating UI — 힌트 칩과 상시 라벨이 같은 자�
 /* ③ */
 check("③ 폴백 카드 — 고지와 '구글맵 앱에서 이 동선 보기'가 한 테두리(설명→행동) · 링크는 브랜드 채움 32px(v23.75 컴팩트)", () => {
   const map = code('src/components/plan/RouteMap.tsx');
-  /* v23.109 ③ — 국내 OSM 폴백은 고지 + 메타 헤더(지도 안내 토글·출처 배지)를 한 상자 한 줄로 압축(flex-wrap) */
+  /* v23.110 ③ — 국내 OSM 폴백은 고지 + 메타 헤더(지도 안내 토글·출처 배지)를 한 상자 한 줄로 압축(flex-wrap) */
   const wrapperAt = map.indexOf('data-testid="map-fallback-block"');
   ok(wrapperAt > 0, '폴백 카드(map-fallback-block)가 없다');
   const card = map.slice(wrapperAt - 400, wrapperAt + 2600);
@@ -134,7 +134,7 @@ check('⑥ 게스트→계정 이관 안내 — 3단계 아래 "복원까지 해
   ok(/로그인 → 복원까지 해야 이 계정에 남아요/.test(note), '어디까지 해야 계정에 남는지 말하지 않는다');
   /* v23.73 ③ 계약 갱신 — '로그인해도 계정으로 넘어가지 않는다'는 로그인 버튼 바로 위 guest-sheet-login-note 가 맡는다. */
   const loginAt = g.indexOf('data-testid="guest-sheet-login-note"');
-  ok(loginAt > 0 && /로그인해도 이 일정은 계정으로 넘어가지 않아요/.test(g.slice(loginAt - 400, loginAt + 500)), '로그인만 한 상태를 말하지 않는다');
+  ok(loginAt > 0 && /로그인해도 이 일정은 계정으로 안 넘어가요/.test(g.slice(loginAt - 400, loginAt + 500)), '로그인만 한 상태를 말하지 않는다');
   ok(!/자동으로 옮|자동 이관/.test(g), '자동 이관을 약속하고 있다(보류 항목)');
   return '3단계 아래 한 줄 · 자동 이관 0';
 });

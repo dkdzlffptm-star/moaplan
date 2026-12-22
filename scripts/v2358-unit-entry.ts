@@ -43,8 +43,8 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.109', BUILD_TAG);
-  ok(pkg.version === '0.8.109', pkg.version);
+  ok(BUILD_TAG === 'v23.110', BUILD_TAG);
+  ok(pkg.version === '0.8.110', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -54,10 +54,15 @@ check('② ProModal — 무료/유료 경계(계속 무료 4가지 + 패스에�
   ok(/data-testid="pro-compare-glance"/.test(pro), '경계 카드(pro-compare-glance)가 없다');
   const glanceAt = pro.indexOf('data-testid="pro-compare-glance"');
   const glance = pro.slice(glanceAt, pro.indexOf('data-testid="pro-terms-accordion"', glanceAt));
-  ok(/data-testid="pro-free-forever"/.test(glance), "'계속 무료' 줄이 없다");
+  /* v23.110 ① 계약 갱신 — '계속 무료' 목록은 경계 카드 위 2열 무료 칸(pro-pass-free-box) 한 곳이 맡는다(중복 줄 pro-free-forever 제거). */
+  const freeAt = pro.indexOf('data-testid="pro-pass-free-box"');
+  ok(freeAt > 0 && freeAt < glanceAt, "'계속 무료' 2열 무료 칸이 없다");
+  const freeBox = pro.slice(freeAt, pro.indexOf('data-testid="pro-pass-paid-box"', freeAt));
+  ok(/계속 무료/.test(freeBox), "'계속 무료' 제목이 없다");
   for (const word of ['실시간 위치 공유', '일정 공유', '기본 지도', 'N빵 정산']) {
-    ok(glance.includes(word), `계속 무료 항목 '${word}' 가 없다`);
+    ok(freeBox.includes(word), `계속 무료 항목 '${word}' 가 없다`);
   }
+  ok(!/data-testid="pro-free-forever"/.test(pro), "중복 '계속 무료' 줄(pro-free-forever)이 남았다");
   ok(/data-testid="pro-pass-unlocks"/.test(glance), "'패스에서 열려요' 줄이 없다");
   /* v23.83 ③ 계약 갱신 — 2열 칸은 [이름][값] 으로 나뉜다. */
   for (const word of [
@@ -70,9 +75,9 @@ check('② ProModal — 무료/유료 경계(계속 무료 4가지 + 패스에�
     ok(glance.includes(word), `잠기는 경계 '${word}' 가 없다`);
   }
   /* 두 줄 모두 접힘(details) 밖 — 접지 않은 영역에서 바로 읽힌다. */
-  const headerAt = glance.indexOf('data-testid="pro-free-forever"');
+  const headerAt = glance.indexOf('data-testid="pro-free-baseline"');
   const unlockAt = glance.indexOf('data-testid="pro-pass-unlocks"');
-  ok(headerAt > 0 && unlockAt > headerAt, '두 경계 줄의 순서가 뒤집혔다');
+  ok(headerAt > 0 && unlockAt > headerAt, '기준 줄·경계 줄의 순서가 뒤집혔다');
   ok(!/<details[\s\S]*pro-pass-unlocks/.test(glance.slice(0, unlockAt)), "경계 줄이 접힘 안에 들어갔다");
   /* 기존 계약 유지 — 3행 한눈 비교(v23.56) · 금액 1회(v23.43) · 접힌 5행 상세(v23.47 ②) */
   /* v23.83 ③ 계약 갱신 — 3행 표 → '패스에서 열려요' 2열 칸(AI 2회·영수증 3장·무제한). */
@@ -80,7 +85,7 @@ check('② ProModal — 무료/유료 경계(계속 무료 4가지 + 패스에�
   ok(/AI 코스/.test(glance) && /2회/.test(glance) && /3장/.test(glance) && /무제한/.test(glance), '무료 한도 → 팀 패스 값이 사라졌다');
   ok(/일정 1건 · 30일/.test(pro) && /최대 10명/.test(pro), '기간·인원 표기가 사라졌다');
   ok((glance.match(/3,900원/g) ?? []).length === 0 && /data-testid="pro-option-price-sub"/.test(pro) && (pro.slice(0, glanceAt).match(/3,900원/g) ?? []).length === 1, '경계 카드에서 금액이 반복되거나 옵션 카드 보조 줄에 없다(v23.94 ②)');
-  ok(/지금은 베타 기간 · 이 기기 1대에서 30일 체험/.test(glance) && /출시 후 1명 결제로 최대 10명 · 유료 전환 예정/.test(glance), '기준 줄이 사라졌다(v23.99 상태 두 줄 정리)');
+  ok(/지금은 베타 기간 · 이 기기 1대에서만/.test(glance) && /출시 후 1명 결제로 최대 10명 · 유료 전환 예정/.test(glance), '기준 줄이 사라졌다(v23.99 상태 두 줄 정리)');
   /* v23.84 ④ — 접힌 비교표는 2열 경계 격자로 통합(접힘 없음). */
   ok(!/pro-compare-toggle/.test(pro), '중복 비교표가 남았다');
   const termsAt = pro.indexOf('data-testid="pro-terms-accordion"');

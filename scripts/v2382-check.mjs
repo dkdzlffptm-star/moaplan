@@ -281,14 +281,14 @@ try {
     });
     const okPay =
       Boolean(pay.baseline && pay.card && pay.example && pay.paid) &&
-      /지금은 베타 기간 · 이 기기 1대에서 30일 체험/.test(pay.baseline?.text ?? '') && /출시 후 1명 결제로 최대 10명 · 유료 전환 예정/.test(pay.baseline?.text ?? '') &&
+      /지금은 베타 기간 · 이 기기 1대에서만/.test(pay.baseline?.text ?? '') && /출시 후 1명 결제로 최대 10명 · 유료 전환 예정/.test(pay.baseline?.text ?? '') &&
       pay.baselineFs === 12 && pay.basisFs === 12 &&
       (pay.baseline?.h ?? 99) <= 56 &&
       pay.money === 1 &&
       (pay.card?.h ?? 999) <= 260 &&
       (pay.example?.h ?? 99) <= (w === 390 ? 58 : 74) &&
       /총무 리포트 PDF·CSV·오프라인팩/.test(pay.paid?.text ?? '') &&
-      /지금 무료 · 실결제 없음/.test(pay.chip?.text ?? '') &&
+      /실결제 없음/.test(pay.chip?.text ?? '') &&
       /누르면 바로 켜져요/.test(pay.note?.text ?? '') &&
       pay.topChip === false && pay.optSub === false && pay.glancePaid === false &&
       (w === 390 ? (pay.card?.bottom ?? 9999) <= (pay.ctaTop ?? 0) : (pay.baseline?.bottom ?? 9999) <= (pay.ctaTop ?? 0)) &&
@@ -342,7 +342,7 @@ try {
       sheet.bodyFs === 12 &&
       sheet.next?.fs === 13 && sheet.note?.fs === 13 &&
       (sheet.linkBtn
-        ? sheet.loginNote?.fs === 12 && /Google로 로그인/.test(sheet.linkBtn?.text ?? '') && /로그인해도 이 일정은 계정으로 넘어가지 않아요/.test(sheet.loginNote?.text ?? '') && !/복원해야 이 계정에 남아요/.test(sheet.loginNote?.text ?? '')
+        ? sheet.loginNote?.fs === 12 && /Google로 로그인/.test(sheet.linkBtn?.text ?? '') && /로그인해도 이 일정은 계정으로 안 넘어가요/.test(sheet.loginNote?.text ?? '') && !/복원해야 이 계정에 남아요/.test(sheet.loginNote?.text ?? '')
         : sheet.demoNote) &&
       (sheet.steps?.h ?? 99) <= (w === 390 ? 26 : 44) &&
       (sheet.scrollH ?? 9999) <= (sheet.clientH ?? 0) + 1 &&

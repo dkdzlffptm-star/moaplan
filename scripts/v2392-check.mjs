@@ -424,7 +424,7 @@ try {
     const okHint =
       payView.hint === null && payView.hintSub === null &&
       /팀 패스\s*지금 무료\s*출시 후 3,900원/.test((payView.dlgText ?? '').replace(/\s+/g, ' ')) &&
-      /지금은 베타 기간 · 이 기기 1대에서 30일 체험/.test(payView.dlgText ?? '') && /출시 후 1명 결제로 최대 10명 · 유료 전환 예정/.test(payView.dlgText ?? '') &&
+      /지금은 베타 기간 · 이 기기 1대에서만/.test(payView.dlgText ?? '') && /출시 후 1명 결제로 최대 10명 · 유료 전환 예정/.test(payView.dlgText ?? '') &&
       (payView.optionBottom ?? 9999) <= (payView.ctaTop ?? 0) &&
       (w !== 390 || (payView.glanceBottom ?? 9999) <= (payView.ctaTop ?? 0)) && payView.scrollW <= w;
     record(

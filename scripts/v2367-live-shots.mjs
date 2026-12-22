@@ -726,7 +726,7 @@ try {
   rec(
     '⑤ 라이브 페이월 — 무료/팀 패스 2열이 나란히 · 경계 카드 위 · 60px 이내 · 3,900원 1회',
     Boolean(pay.free) && Boolean(pay.paid) && pay.free.left < pay.paid.left && Math.abs((pay.free.top ?? 0) - (pay.paid.top ?? 0)) <= 2 &&
-      /무료로 충분한 것/.test(pay.free?.text ?? '') && /총무/.test(pay.paid?.text ?? '') &&
+      /계속 무료/.test(pay.free?.text ?? '') && /총무/.test(pay.paid?.text ?? '') &&
       (pay.example?.bottom ?? 9999) <= (pay.card?.top ?? 0) + 1 && (pay.example?.h ?? 99) <= 60 && pay.money === 1 && (pay.scrollW ?? 999) <= 390,
     `무료 ${pay.free?.w}px · 팀 패스 ${pay.paid?.w}px · h=${pay.example?.h} · 금액 ${pay.money}곳`,
   );
@@ -735,10 +735,10 @@ try {
     Boolean(pay.baseline) && (pay.baseline?.bottom ?? 9999) <= (pay.ctaWrap?.top ?? 0) && (pay.baseline?.top ?? 0) >= (pay.dlgTop ?? 0),
     `기준 ${pay.baseline?.top}~${pay.baseline?.bottom} ≤ CTA ${pay.ctaWrap?.top} · 카드 ${pay.card?.top}~${pay.card?.bottom}`,
   );
-  /* v23.67 ④ — 팀 패스 상태 문구: '지금 무료 · 실결제 없음' 한 곳 + 고지는 금액 안내만 */
+  /* v23.67 ④ — 팀 패스 상태 문구: '실결제 없음' 한 곳 + 고지는 금액 안내만 */
   const payClauses = {
     hasChip: Boolean(pay.chip2),
-    chipText: /지금 무료 · 실결제 없음/.test(pay.chip2?.text ?? ''),
+    chipText: /실결제 없음/.test(pay.chip2?.text ?? ''),
     hasNote: Boolean(pay.note2),
     noteText: /정식 요금은 출시 때 따로 안내/.test(pay.note2?.text ?? ''),
     noteNoPay: !/결제 없/.test(pay.note2?.text ?? ''),
@@ -748,7 +748,7 @@ try {
     rightOk: (pay.chip2?.left ?? 999) + (pay.chip2?.w ?? 0) <= 390,
   };
   rec(
-    "④ 라이브 페이월 — 칩 '지금 무료 · 실결제 없음' + 고지 '정식 요금은 출시 때 따로 안내' 한 줄 · 결제 없음 1곳",
+    "④ 라이브 페이월 — 칩 '실결제 없음' + 고지 '정식 요금은 출시 때 따로 안내' 한 줄 · 결제 없음 1곳",
     Object.values(payClauses).every(Boolean),
     `칩 "${pay.chip2?.text}" ${pay.chip2?.w}×${pay.chip2?.h}@${pay.chip2?.top}~${(pay.chip2?.left ?? 0) + (pay.chip2?.w ?? 0)} · 고지 "${pay.note2?.text}"@${pay.note2?.top}~${(pay.note2?.left ?? 0) + (pay.note2?.w ?? 0)} · CTA ${pay.cta?.bottom} · ${JSON.stringify(payClauses)}`,
   );

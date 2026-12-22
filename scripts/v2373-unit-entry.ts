@@ -40,8 +40,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.109', BUILD_TAG);
-  ok(pkg.version === '0.8.109', pkg.version);
+  ok(BUILD_TAG === 'v23.110', BUILD_TAG);
+  ok(pkg.version === '0.8.110', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -55,7 +55,7 @@ check('② 지도 카드 하단 메타 아코디언 — 기본 접힘(토글 + 1
   ok(/지도 안내/.test(head) && /안내 접기/.test(head) && /map-source-badge/.test(head), "토글 라벨('지도 안내' ↔ '안내 접기')·출처 배지가 없다");
   ok(/aria-expanded=\{metaOpen\}/.test(head) && /aria-controls="map-meta-body"/.test(head), '토글 aria-expanded/controls 가 없다');
   ok(!/data-testid="map-note-more"/.test(head), "v23.80 ② '자세히' 별도 토글이 헤더에 남았다");
-  ok(/flex items-center gap-1 \$\{fallbackNoticeActive \? 'shrink-0' : 'justify-between'\}/.test(rm.slice(headAt - 160, headAt)), '헤더가 한 행(flex)이 아니다(v23.109 ③)');
+  ok(/flex items-center gap-1 \$\{fallbackNoticeActive \? 'shrink-0' : 'justify-between'\}/.test(rm.slice(headAt - 160, headAt)), '헤더가 한 행(flex)이 아니다(v23.110 ③)');
   /* 펼침 본문: 배지 4개 한 줄 + 기본 줄 — 안쪽 '근거 더 보기' 없음 */
   const bodyAt = rm.indexOf('{metaOpen && (');
   const body = rm.slice(bodyAt, rm.indexOf('data-testid="map-transit-limit"', bodyAt));
@@ -80,13 +80,13 @@ check('② 지도 카드 하단 메타 아코디언 — 기본 접힘(토글 + 1
 });
 
 /* ③ */
-check("③ 샘플 견본 모달 CTA — '닫기' 옆 '30일 체험 켜기'(v23.109 ① 페이월 용어 통일) · 3개 진입점 연결 · 실결제 0", () => {
+check("③ 샘플 견본 모달 CTA — '닫기' 옆 '30일 체험 켜기'(v23.110 ① 페이월 용어 통일) · 3개 진입점 연결 · 실결제 0", () => {
   const sp = code('src/components/plan/SamplePreviewSheet.tsx');
   ok(/onTryPass\?: \(\) => void;/.test(sp), 'onTryPass prop 이 없다');
   const tryAt = sp.indexOf('data-testid="sample-preview-try-pass"');
   const doneAt = sp.indexOf('data-testid="sample-preview-done"');
   ok(tryAt > 0 && doneAt > 0, '닫기/팀 패스 CTA 버튼이 없다');
-  ok(/tr\('30일 체험 켜기'/.test(sp.slice(tryAt - 800, tryAt + 500)) && !/무료로 써 보기/.test(sp.replace(/\/\*[\s\S]*?\*\//g, '')), "CTA 문구가 '30일 체험 켜기'(v23.109 ①)로 통일되지 않았다");
+  ok(/tr\('30일 체험 켜기'/.test(sp.slice(tryAt - 800, tryAt + 500)) && !/무료로 써 보기/.test(sp.replace(/\/\*[\s\S]*?\*\//g, '')), "CTA 문구가 '30일 체험 켜기'(v23.110 ①)로 통일되지 않았다");
   ok(/<div className="mt-2 flex gap-1\.5">/.test(sp.slice(doneAt - 900, doneAt)), "닫기와 CTA 가 나란히(flex) 있지 않다");
   ok(/onClose\(\);\s*onTryPass\(\);/.test(sp), 'CTA 가 모달을 닫고 onTryPass 를 부르지 않는다');
   ok(/flex min-h-\[40px\] flex-1/.test(sp.slice(doneAt - 400, doneAt)) && /min-h-\[40px\] flex-\[1\.5\]/.test(sp.slice(tryAt - 400, tryAt)), '두 버튼이 40px 높이로 나란히 있지 않다');
@@ -109,7 +109,7 @@ check('④ 게스트 로그인 버튼 위 한 줄(로그인만으로는 안 넘�
   const googleAt = g.indexOf('data-testid="guest-sheet-link-google"');
   ok(noteAt > 0, 'guest-sheet-login-note 가 없다');
   ok(googleAt > noteAt && googleAt - noteAt < 1600, '로그인 안내가 Google 로그인 버튼 바로 위가 아니다');
-  ok(/로그인해도 이 일정은 계정으로 넘어가지 않아요/.test(g.slice(noteAt - 400, noteAt + 800)), '안내 문구가 없다');
+  ok(/로그인해도 이 일정은 계정으로 안 넘어가요/.test(g.slice(noteAt - 400, noteAt + 800)), '안내 문구가 없다');
   /* v23.83 ② — 복원 필요 문장은 초록 카드(steps-note) 한 곳이 맡는다. */
   ok(/로그인 → 복원까지 해야 이 계정에 남아요/.test(g), '복원이 필요하다는 사실이 없다');
   ok(!/자동으로 옮|자동 이관/.test(g), '자동 이관을 약속하고 있다(보류 항목)');

@@ -4,7 +4,7 @@
  *      elementFromPoint 로 누르는 띠를 실측: 위아래/좌우 44px 이상, 두 띠가 겹치지 않는다
  *   ② '근거 더 보기' 펼침 배지 — 390 에서 한 줄(h≤24) · 축약 문구 · 360 은 두 줄 이내 · 넘침 0
  *   ③ 빈 일정 CTA 위계 — 1차 2개(브랜드 채움) 나란히 · 보조 3개(흰 칩) 한 줄 · 흐름 안내는 위
- *   ④ 페이월 상태 문구 — '지금 무료 · 실결제 없음' 칩 + '정식 요금은 출시 때 따로 안내' 한 줄, 결제 없음 1곳
+ *   ④ 페이월 상태 문구 — '실결제 없음' 칩 + '정식 요금은 출시 때 따로 안내' 한 줄, 결제 없음 1곳
  *   ⑤ 게스트 백업 3단계 — '1 백업 저장 → 2 로그인 → 3 복원' 한 줄, 시트가 화면 안에 들어온다(내부 스크롤 0)
  *   ⑥ 버전 · ⑦ pageerror 0
  *
@@ -347,9 +347,9 @@ try {
     };
   });
   record(
-    "④ 페이월 CTA 아래 — 칩 '지금 무료 · 실결제 없음' + 고지 한 문장이 한 상자(버튼 바로 아래 · v23.99 한 문장 고정)",
-    Boolean(pay.chip) && /지금 무료 · 실결제 없음/.test(pay.chip?.text ?? '') && Boolean(pay.note) && /누르면 바로 켜져요/.test(pay.note?.text ?? '') &&
-      /* v23.109 ② — 고지가 한 줄로 줄어 칩과 같은 줄에 나란히 설 수 있다 */
+    "④ 페이월 CTA 아래 — 칩 '실결제 없음' + 고지 한 문장이 한 상자(버튼 바로 아래 · v23.99 한 문장 고정)",
+    Boolean(pay.chip) && /실결제 없음/.test(pay.chip?.text ?? '') && Boolean(pay.note) && /누르면 바로 켜져요/.test(pay.note?.text ?? '') &&
+      /* v23.110 ② — 고지가 한 줄로 줄어 칩과 같은 줄에 나란히 설 수 있다 */
       ((pay.chip?.bottom ?? 0) <= (pay.note?.top ?? 9999) + 4 || Math.abs((pay.chip?.top ?? 0) - (pay.note?.top ?? 0)) <= 6) && (pay.chip?.top ?? 0) >= (pay.cta?.bottom ?? 0) - 2 && (pay.row?.right ?? 999) <= 390,
     `칩 "${pay.chip?.text}" ${pay.chip?.w}×${pay.chip?.h} · 고지 "${pay.note?.text}" · CTA 아래 ${pay.cta?.bottom} ≤ ${pay.chip?.top}`,
   );

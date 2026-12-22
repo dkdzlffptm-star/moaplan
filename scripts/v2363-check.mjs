@@ -138,7 +138,7 @@ try {
     record(
       `① ${w}px — 효용이 무료/팀 패스 2열 칩으로 나란히 선다(왼쪽 무료 · 오른쪽 팀 패스)`,
       Boolean(pay.free) && Boolean(pay.paid) && pay.free.left < pay.paid.left && Math.abs((pay.free.top ?? 0) - (pay.paid.top ?? 0)) <= 2 &&
-        /무료로 충분한 것/.test(pay.free?.text ?? '') && /계획·공유/.test(pay.free?.text ?? '') &&
+        /계속 무료/.test(pay.free?.text ?? '') && /실시간 위치 공유/.test(pay.free?.text ?? '') && /N빵 정산/.test(pay.free?.text ?? '') &&
         /여행 마지막 날 정산에 필요한 것/.test(pay.paid?.text ?? '') && /총무/.test(pay.paid?.text ?? ''),
       `무료 ${pay.free?.left}~${pay.free?.w}px · 팀 패스 ${pay.paid?.left}~${pay.paid?.w}px`,
     );
@@ -369,7 +369,7 @@ try {
   await openPlan(p, /오사카/);
   await p.evaluate(() => window.scrollTo(0, 0));
   await p.waitForTimeout(600);
-  /* v23.109 ③ — 게스트 백업 띠가 먼저 뜨면 접어 말풍선을 돌아오게 한 뒤 접힘을 잰다 */
+  /* v23.110 ③ — 게스트 백업 띠가 먼저 뜨면 접어 말풍선을 돌아오게 한 뒤 접힘을 잰다 */
   if ((await p.getByTestId('guest-first-save-strip').count()) && !(await p.getByTestId('live-hint').count())) {
     await p.getByTestId('guest-first-save-strip-close').click().catch(() => undefined);
     await p.waitForTimeout(450);

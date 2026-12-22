@@ -1,4 +1,4 @@
-/** v23.109 사전 실측 — ① 페이월 하단 노란 알약(360/390) · ②③ 지도 폴백 상자/펼침 배지 중복·이유 자리 (demo, google 차단) */
+/** v23.110 사전 실측 — ① 페이월 하단 노란 알약(360/390) · ②③ 지도 폴백 상자/펼침 배지 중복·이유 자리 (demo, google 차단) */
 import { preview } from 'vite';
 import { chromium } from 'playwright';
 import { existsSync } from 'node:fs';

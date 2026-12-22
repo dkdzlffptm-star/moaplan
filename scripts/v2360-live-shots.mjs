@@ -10,7 +10,7 @@
  *      **구글맵 데모 키 일일 한도 회복 여부 실측**(회복 시 구글맵 실화면 촬영)
  *   ② 지도 카드 하단 — 8px 여백·줄 사이 6px · 닫힌 한 줄 + '자세히' 계약 유지
  *   ③ 홈 백업 한 줄 — 둘째 줄이 잘리지 않고 끝까지 읽힌다(말줄임 0) · 저장 시트 사실 한 줄
- *   ④ 페이월 — CTA 옆 `지금 무료 · 실결제 없음` 칩 · '계속 무료' 4 + '패스에서 열려요' 5 · 3,900원 1회 · 5행 가림 0
+ *   ④ 페이월 — CTA 옆 `실결제 없음` 칩 · '계속 무료' 4 + '패스에서 열려요' 5 · 3,900원 1회 · 5행 가림 0
  *   ⑤ 마이 버전(v23.60) · ⑥ pageerror 0 · ⑦ 게스트 정리 204
  */
 import { chromium } from 'playwright';
@@ -572,7 +572,7 @@ try {
     })
     .catch(() => null);
   rec(
-    "④ 페이월 CTA — '지금 무료 · 실결제 없음' 칩이 고지와 한 줄에 있고 CTA 위에서 잘리지 않는다",
+    "④ 페이월 CTA — '실결제 없음' 칩이 고지와 한 줄에 있고 CTA 위에서 잘리지 않는다",
     Boolean(betaChip?.chip) && /베타/.test(betaChip?.chip?.text ?? '') && /실결제 없음/.test(betaChip?.chip?.text ?? '') &&
       Math.abs((betaChip?.chip?.top ?? -99) - (betaChip?.note?.top ?? -1)) <= 4 &&
       (betaChip?.chip?.bottom ?? 9999) <= (betaChip?.cta?.top ?? 0) && (betaChip?.chip?.top ?? 0) >= (betaChip?.footTop ?? 0) && betaChip?.noteHasBeta === false,

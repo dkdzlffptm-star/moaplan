@@ -98,7 +98,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
            */}
           {/*
            * v23.58 ① — 소개 문단은 '무엇을 하는 앱인지'만 말한다. '계속 무료인 기능'의 목록은
-           * 아래 경계 카드(pro-free-forever)가 한 줄로 갖고 있으므로 여기서 두 번 말하지 않는다
+           * 아래 경계 카드가 한 줄로 갖고 있으므로 여기서 두 번 말하지 않는다
            * (3자 공통 지적: "무료/유료 경계가 문단·카드·접힌 표로 흩어져 있어 한 화면에서 안 읽힌다").
            */}
           <p className="mt-0 text-[12.5px] leading-snug text-ink-soft" data-testid="pro-positioning">
@@ -224,18 +224,20 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
        * 좁은 폭에 밀집해 시각 피로"). 같은 문장을 두 칸에 나눠 담기만 하고 새 혜택은 더하지 않는다.
        * (GPT-6 Luna 수익 5.5 세 회차 연속 · Claude: "정산은 무료인데 내보내기만 유료").
        * v23.59 ① 의 장면 한 줄(`이럴 때 써요 …`)을 카드 **아래에서 이 자리로 옮겨** 문장을
-       * '무료로 충분한 것 / 여행 마지막 날 정산에 필요한 것'의 대비로 다시 썼다 — 같은 장면을
+       * '계속 무료 / 여행 마지막 날 정산에 필요한 것'의 대비로 다시 썼다 — 같은 장면을
        * 두 번 말하지 않고, 카드의 첫 줄이 곧 답이 된다. 카드 높이는 그대로(아래 한 줄이 빠지고
        * 위 한 줄이 들어왔다), 금액은 여기에 쓰지 않는다(3,900원 화면 1회 · v23.43 ④ 계약).
        */}
       {!pro && (
         <div className="mt-0.5 grid grid-cols-[1fr_1.18fr] gap-1.5" data-testid="pro-pass-example">
           <div className="rounded-lg bg-[#F1F8F3] px-1.5 py-0.5" data-testid="pro-pass-free-box">
+            {/* v23.110 ① — '무료로 충분한 것'과 경계 카드의 '계속 무료' 줄이 같은 네 가지를 두 번 적던 중복을 합친다.
+                무료 목록은 여기 한 곳(계속 무료 · 실시간 위치 공유·일정 공유·기본 지도·N빵 정산)만 말한다. */}
             <p className="text-[12px] font-extrabold leading-tight text-[#12724B]">
-              {tr('무료로 충분한 것', 'Enough for free')}
+              {tr('계속 무료', 'Always free')}
             </p>
             <p className="mt-0.5 break-keep text-[12px] font-semibold leading-4 text-ink-soft">
-              {tr('계획·공유·기본 지도·N빵 정산', 'Plan, share, basic map, split')}
+              {tr('실시간 위치 공유 · 일정 공유 · 기본 지도 · N빵 정산', 'Live location · sharing plans · basic map · splitting')}
             </p>
           </div>
           <div className="rounded-lg bg-brand-50 px-1.5 py-0.5" data-testid="pro-pass-paid-box">
@@ -282,7 +284,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
                 <span className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[#12724B]" aria-hidden="true" />
                 {/* v23.106 ① — 페이월 무료 문구 다이어트: '지금 무료·실결제 없음' 반복 4곳 → 2곳(가격 박스 '지금 무료' + CTA 칩).
                     이 기준 줄은 '무료'를 빼고 기간·기기만 말한다(Gemini Pro: 4회 반복이 CTA 집중도를 깎음). */}
-                {tr('지금은 베타 기간 · 이 기기 1대에서 30일 체험', 'Beta period now · 30-day trial on this device')}
+                {tr('지금은 베타 기간 · 이 기기 1대에서만', 'Beta period now · this device only')}
               </p>
             </div>
             <div className="border-t border-[#FDE8C8] bg-[#FFFBF2] px-2.5 py-[1px]" data-testid="pro-status-launch-row">
@@ -291,14 +293,6 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
                 {tr('출시 후 1명 결제로 최대 10명 · 유료 전환 예정', 'After launch: one payer, up to 10 people · paid plan')}
               </p>
             </div>
-          </div>
-          <div className="border-b border-[#EEF1F5] bg-white px-2.5 py-0.5" data-testid="pro-free-forever">
-            <p className="flex flex-wrap items-center gap-x-1 text-[12px] leading-snug">
-              <span className="font-extrabold text-[#12724B]">{tr('계속 무료', 'Always free')}</span>
-              <span className="font-semibold text-ink-soft">
-                {tr('실시간 위치 공유 · 일정 공유 · 기본 지도 · N빵 정산', 'Live location · sharing plans · basic map · splitting')}
-              </span>
-            </p>
           </div>
           {/* v23.83 ③ — '한눈에' 3행 표는 아래 '패스에서 열려요' 칸과 같은 사실(AI 2회·영수증 3장·30일·10명)을
               두 번 말하고 카드를 60px 키웠다. 표를 걷어내고, 무료 한도 → 팀 패스 대비는 아래 칸 한 곳이 맡는다. */}
@@ -496,7 +490,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
               data-testid="pro-cta-beta-chip"
             >
               {/* v23.98 ③ — '베타'는 위 기준 줄 한 곳에만. 칩은 지금 조건(무료·실결제 없음)만 짧게 말한다. */}
-              {tr('지금 무료 · 실결제 없음', 'Free now · no real payment')}
+              {tr('실결제 없음', 'No real payment')}
             </span>
             {/*
              * v23.99 ① — CTA 아래 고지와 칩을 **한 문장으로 고정**한다(Claude Haiku 5.5 5 수익 7.0 · 공통 병목:

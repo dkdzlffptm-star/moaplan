@@ -43,8 +43,8 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.109', BUILD_TAG);
-  ok(pkg.version === '0.8.109', pkg.version);
+  ok(BUILD_TAG === 'v23.110', BUILD_TAG);
+  ok(pkg.version === '0.8.110', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -81,7 +81,7 @@ check("③ ProModal — CTA '30일 체험 켜기' + 버튼 아래 한 줄 '정�
   ok(/누르면 바로 켜져요/.test(noteBlock), '고지가 누른 뒤 동작(30일 기능)을 말하지 않는다(v23.99)');
   ok(!/결제 없/.test(noteBlock), '고지가 칩의 결제 없음 문구를 되풀이한다(v23.67 ④)');
   ok(!/베타/.test(noteBlock), '고지 문장 안에 베타가 들어갔다(v2340 계약 위반)');
-  ok(/data-testid="pro-cta-beta-chip"/.test(pro) && /지금 무료 · 실결제 없음/.test(pro), '지금 무료 칩이 분리 요소로 남아 있지 않다');
+  ok(/data-testid="pro-cta-beta-chip"/.test(pro) && /실결제 없음/.test(pro), '지금 무료 칩이 분리 요소로 남아 있지 않다');
   /* 금액 1회(v23.43 ④) — 화면에 보이는 곳(자세히 접힘 밖)에서 3,900원은 기준 줄 한 곳뿐. */
   const visible = pro.replace(/<details[\s\S]*?<\/details>/g, '');
   const money = (visible.match(/3,900원/g) ?? []).length;
@@ -105,7 +105,7 @@ check('④ 홈 — 인사말 아래 12px급 앱 목적 한 줄(home.purpose ko/e
   ok(h1At > 0 && purposeAt > h1At, '목적 한 줄이 인사말(h1) 뒤가 아니다');
   ok(cardAt === -1 || purposeAt < cardAt, '목적 한 줄이 첫 카드 뒤에 있다');
   /* 섹션 위 여백으로 자리를 마련했다 — 목적 줄이 카드를 16px 넘게 밀지 않는다. */
-  /* v23.109 ③ 계약 갱신 — 헤더 다이어트로 섹션 여백이 pt-2 · home-head 가 됐다. */
+  /* v23.110 ③ 계약 갱신 — 헤더 다이어트로 섹션 여백이 pt-2 · home-head 가 됐다. */
   ok(/<section className="pt-2" data-testid="home-head">/.test(hs), '섹션 위 여백(pt-2 · home-head)이 아니다');
   ok(/text-\[12px\]/.test(hs.slice(purposeAt - 200, purposeAt + 200)), '글자 크기가 12px 가 아니다(v23.82 ③)');
   return '인사말 → 목적 한 줄 → (예정·통계) → 첫 카드';

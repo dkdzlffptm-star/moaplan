@@ -39,8 +39,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.109', BUILD_TAG);
-  ok(pkg.version === '0.8.109', pkg.version);
+  ok(BUILD_TAG === 'v23.110', BUILD_TAG);
+  ok(pkg.version === '0.8.110', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -50,10 +50,10 @@ check('② 지도 폴백 카드 한 줄 스트립 — 고지 왼쪽 + 구글맵 
   const blockAt = rm.indexOf('data-testid="map-fallback-block"');
   ok(blockAt > 0, 'map-fallback-block 이 없다');
   const block = rm.slice(Math.max(0, blockAt - 700), blockAt + 2600);
-  ok(/flex flex-wrap items-center justify-between gap-x-1\.5 gap-y-0\.5 rounded-lg border border-\[#DCE9FF\] bg-\[#F7FAFF\] py-1 pl-2\.5 pr-1 max-\[380px\]:gap-x-1/.test(block), '폴백 스트립이 한 줄 flex-wrap 가 아니다(v23.109 ③)');
+  ok(/flex flex-wrap items-center justify-between gap-x-1\.5 gap-y-0\.5 rounded-lg border border-\[#DCE9FF\] bg-\[#F7FAFF\] py-1 pl-2\.5 pr-1 max-\[380px\]:gap-x-1/.test(block), '폴백 스트립이 한 줄 flex-wrap 가 아니다(v23.110 ③)');
   const noticeAt = block.indexOf('data-testid="map-route-fallback-notice"');
   const slotAt = block.indexOf('{mapMetaHead}', noticeAt);
-  ok(noticeAt > 0 && slotAt > noticeAt, '고지 → 지도 안내·출처 한 줄 순서가 아니다(v23.109 ③)');
+  ok(noticeAt > 0 && slotAt > noticeAt, '고지 → 지도 안내·출처 한 줄 순서가 아니다(v23.110 ③)');
   ok(/text-\[13px\] font-bold leading-snug text-ink/.test(block), '고지 글자가 13px 굵은 글씨가 아니다');
   ok(/trText\('기본 지도로 보는 중', 'Basic map'\)/.test(block), "짧은 고지 문구('기본 지도로 보는 중')가 없다");
   ok(/MAP_TEXT\.fallbackNotice/.test(block) && /MAP_TEXT\.fallbackWhy/.test(block), '전체 안내·이유가 MAP_TEXT 한 곳을 쓰지 않는다');

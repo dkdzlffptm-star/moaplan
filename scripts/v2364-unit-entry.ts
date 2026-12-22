@@ -46,8 +46,8 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.109', BUILD_TAG);
-  ok(pkg.version === '0.8.109', pkg.version);
+  ok(BUILD_TAG === 'v23.110', BUILD_TAG);
+  ok(pkg.version === '0.8.110', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -58,16 +58,16 @@ check('② ProModal — 기준 줄이 경계 카드 맨 위(CTA 가림 해소) �
   ok(glanceAt > 0, '경계 카드가 없다');
   const glance = pro.slice(glanceAt, pro.indexOf('data-testid="pro-compare-toggle"', glanceAt));
   const baseAt = glance.indexOf('data-testid="pro-free-baseline"');
-  const foreverAt = glance.indexOf('data-testid="pro-free-forever"');
   const unlocksAt = glance.indexOf('data-testid="pro-pass-unlocks"');
-  ok(baseAt > 0 && foreverAt > 0 && unlocksAt > 0, '카드 안 세 줄(기준·계속 무료·패스에서 열려요)이 모두 있어야 한다');
-  ok(baseAt < foreverAt && foreverAt < unlocksAt, '기준 줄이 카드 맨 위가 아니다');
+  ok(baseAt > 0 && unlocksAt > 0, '카드 안 두 줄(기준·패스에서 열려요)이 모두 있어야 한다');
+  ok(baseAt < unlocksAt, '기준 줄이 카드 맨 위가 아니다');
+  ok(!/data-testid="pro-free-forever"/.test(pro), "중복 '계속 무료' 줄이 남았다(v23.110 ①)");
   /* 카드 안에서 기준 줄이 마지막 행이면 다시 CTA 아래로 잘린다 — 첫 행 계약을 코드 순서로 고정한다. */
   ok(!/pro-pass-unlocks[\s\S]*pro-free-baseline/.test(glance), '기준 줄이 아직 카드 끝에 있다');
   ok(/(py-1\b)/.test(glance), '행 간격(py-1) 축소가 반영되지 않았다');
   const visible = pro.slice(0, pro.indexOf('data-testid="pro-terms-accordion"'));
   ok((visible.match(/3,900원/g) ?? []).length === 1, `보이는 3,900원이 ${(visible.match(/3,900원/g) ?? []).length}곳`);
-  ok(/지금은 베타 기간 · 이 기기 1대에서 30일 체험/.test(glance) && /출시 후 1명 결제로 최대 10명 · 유료 전환 예정/.test(glance), '기준 줄 문구가 바뀌었다(v23.99 상태 두 줄 정리)');
+  ok(/지금은 베타 기간 · 이 기기 1대에서만/.test(glance) && /출시 후 1명 결제로 최대 10명 · 유료 전환 예정/.test(glance), '기준 줄 문구가 바뀌었다(v23.99 상태 두 줄 정리)');
   return '기준 줄 카드 첫 행 · py-1 · 금액 1회';
 });
 
@@ -94,7 +94,7 @@ check('④ RouteMap — 폴백 링크가 안내문 첫 줄 · 크게 보기 상�
   /* v23.73 ① — 배지·기본 줄은 접이식 메타(map-meta-head) 안으로. 폴백 링크는 여전히 그보다 앞(첫 줄)이다. */
   const badgesAt = map.indexOf('data-testid="map-meta-head"');
   ok(noteAt > 0 && routeAt > 0 && badgesAt > 0, '안내문·폴백 링크·메타 헤더 중 없는 것이 있다');
-  /* v23.109 ③ 계약 갱신 — 국내 OSM 폴백은 고지와 메타 헤더를 한 상자 한 줄로 합치고(mapMetaHead),
+  /* v23.110 ③ 계약 갱신 — 국내 OSM 폴백은 고지와 메타 헤더를 한 상자 한 줄로 합치고(mapMetaHead),
      파란 '구글맵 동선 보기' 링크(mapGoogleRouteLink)는 해외 폴백(fallbackRouteOnly)에만 선다. */
   const fbAt = map.indexOf('data-testid="map-fallback-block"');
   const routeOnlyAt = map.indexOf(') : fallbackRouteOnly ? (', fbAt);

@@ -42,8 +42,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.109', BUILD_TAG);
-  ok(pkg.version === '0.8.109', pkg.version);
+  ok(BUILD_TAG === 'v23.110', BUILD_TAG);
+  ok(pkg.version === '0.8.110', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -127,7 +127,7 @@ check('④ 지도 한계 줄 — 9.5px → 11px · 한 줄 전체 폭(자세히 
      배지·기본 줄·근거는 접힌 메타 아코디언(map-meta-body) 안으로 이동. */
   const headAt = rm.indexOf('data-testid="map-meta-head"');
   ok(headAt > 0 && at > headAt, '한계 줄이 메타 헤더 아래 늘 보이는 자리에 없다');
-  /* v23.109 ③ — 메타 헤더는 폴백일 때 폴백 상자 안(shrink-0), 그 밖엔 양끝 정렬(justify-between)로 같은 className 템플릿을 쓴다. */
+  /* v23.110 ③ — 메타 헤더는 폴백일 때 폴백 상자 안(shrink-0), 그 밖엔 양끝 정렬(justify-between)로 같은 className 템플릿을 쓴다. */
   ok(/flex items-center gap-1 \$\{fallbackNoticeActive \? 'shrink-0' : 'justify-between'\}/.test(rm.slice(headAt - 160, headAt)), "메타 헤더가 토글·출처 배지 한 행이 아니다");
   ok(!/data-testid="map-note-more"/.test(rm), "v23.80 ② '자세히' 별도 버튼이 남았다(단일 아코디언)");
   ok(/const \[metaOpen, setMetaOpen\] = useState\(false\)/.test(rm) && /\{metaOpen && \(/.test(rm), '메타 아코디언이 기본 접힘이 아니다');

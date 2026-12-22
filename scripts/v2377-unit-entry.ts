@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.109', BUILD_TAG);
-  ok(pkg.version === '0.8.109', pkg.version);
+  ok(BUILD_TAG === 'v23.110', BUILD_TAG);
+  ok(pkg.version === '0.8.110', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -120,7 +120,7 @@ check('④ 게스트 시트 백업 버튼 — 그 자리에서 exportBackupFile(
   ok(/data-emphasis=\{backupConfirmed \? 'secondary' : 'primary'\}/.test(g), '백업 버튼 data-emphasis 전환이 없다');
   ok(/const nextStep = dataMode === 'supabase' && backupConfirmed \? 2 : 1;/.test(g), 'nextStep 계산이 바뀌었다');
   ok(!/자동으로 옮|자동 이관/.test(g), '자동 이관을 약속하고 있다(보류 항목)');
-  ok(/로그인해도 이 일정은 계정으로 넘어가지 않아요/.test(g), '자동 이관 아님 안내가 사라졌다');
+  ok(/로그인해도 이 일정은 계정으로 안 넘어가요/.test(g), '자동 이관 아님 안내가 사라졌다');
   /* 호출부 3곳이 user 를 넘긴다 */
   ok(/<GuestSaveSheet open=\{saveSheetOpen\} onClose=\{\(\) => setSaveSheetOpen\(false\)\} user=\{user\} \/>/.test(code('src/components/HomeScreen.tsx')), '홈 호출부가 user 를 넘기지 않는다');
   ok(/<GuestSaveSheet open=\{saveInfoOpen\} onClose=\{\(\) => setSaveInfoOpen\(false\)\} user=\{user\} \/>/.test(code('src/components/SettingsScreen.tsx')), '마이 호출부가 user 를 넘기지 않는다');

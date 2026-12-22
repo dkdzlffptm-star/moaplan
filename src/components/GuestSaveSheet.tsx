@@ -521,7 +521,7 @@ export function GuestSaveSheet({
                     data-testid="guest-sheet-login-note"
                   >
                     {tr(
-                      '로그인해도 이 일정은 계정으로 넘어가지 않아요 — 기존 일정은 백업 파일로 옮길 수 있어요 · 카카오 로그인은 새 계정으로 시작돼요',
+                      '로그인해도 이 일정은 계정으로 안 넘어가요 — 백업 파일로 옮기고 · 카카오는 새 계정이에요',
                       'Signing in does not move this plan — a backup file does; Kakao starts a new account',
                     )}
                   </p>
@@ -584,7 +584,7 @@ export function GuestSaveSheet({
                       data-testid="guest-sheet-login-note"
                     >
                       {tr(
-                        '로그인해도 이 일정은 계정으로 넘어가지 않아요 — 기존 일정은 백업 파일로 옮길 수 있어요 · 카카오 로그인은 새 계정으로 시작돼요',
+                        '로그인해도 이 일정은 계정으로 안 넘어가요 — 백업 파일로 옮기고 · 카카오는 새 계정이에요',
                         'Signing in does not move this plan — a backup file does; Kakao starts a new account',
                       )}
                     </p>

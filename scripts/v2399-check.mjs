@@ -3,7 +3,7 @@
  *   ① 홈 예시 일정 접기·하단 이동 — 예시만 있으면 펼침(토글 '예시 일정 2개 접기') · AI 코스 카드 앞(위)에
  *      성수동 히어로, 그 아래 AI 코스, 그 아래 예시 묶음(2장) · 접으면 plan-card 0 · 다시 펼침 ·
  *      내 일정을 만들면 기본 접힘('예시 일정 N개 더 보기')
- *   ② 페이월 CTA 고지 한 문장 — 칩 '지금 무료 · 실결제 없음' + '누르면 바로 켜져요'
+ *   ② 페이월 CTA 고지 한 문장 — 칩 '실결제 없음' + '누르면 바로 켜져요'
  *      · 12.5px bold #6B4A08 한 상자(배경) · 보이는 '베타' 1곳 · 3,900원 1곳 · 경계 카드 아래 ≤ CTA 위 · 390/360
  *   ③ 05c 견본 리포트 하단 안내 — 11px ink-soft(rgb(78,89,104)) · sample-preview-footer · 문구 유지 · 390/360
  *   ④ 03c 지도 메타 아코디언 펼침 높이 절감 — 접힘 대비 펼침 증가 ≤ 92px · 펼침 전체 ≤ 196px · 배지 4개 한 줄 · 390
@@ -221,8 +221,8 @@ try {
     });
     const note = await readNote();
     record(
-      "②-1 390px — 페이월 CTA 고지 한 문장: 한 상자 안에 칩 '지금 무료 · 실결제 없음' + '누르면 바로 켜져요'(12.5px bold #6B4A08) · 보이는 '베타' 1곳 · 3,900원 1곳 · 경계 카드 아래 ≤ CTA 위",
-      Boolean(note.row && note.chip && note.note) && note.chip?.text === '지금 무료 · 실결제 없음' && note.note?.text === '누르면 바로 켜져요' && note.note?.fs === 12.5 && note.note?.weight === '700' && /rgb\(107, 74, 8\)/.test(note.note?.color ?? '') && note.row?.bg === 'rgb(255, 249, 236)' && note.beta === 1 && note.money === 1 && (note.glanceBottom ?? 9999) <= (note.ctaTop ?? 0) - 20 && note.scrollW <= 390,
+      "②-1 390px — 페이월 CTA 고지 한 문장: 한 상자 안에 칩 '실결제 없음' + '누르면 바로 켜져요'(12.5px bold #6B4A08) · 보이는 '베타' 1곳 · 3,900원 1곳 · 경계 카드 아래 ≤ CTA 위",
+      Boolean(note.row && note.chip && note.note) && note.chip?.text === '실결제 없음' && note.note?.text === '누르면 바로 켜져요' && note.note?.fs === 12.5 && note.note?.weight === '700' && /rgb\(107, 74, 8\)/.test(note.note?.color ?? '') && note.row?.bg === 'rgb(255, 249, 236)' && note.beta === 1 && note.money === 1 && (note.glanceBottom ?? 9999) <= (note.ctaTop ?? 0) - 20 && note.scrollW <= 390,
       note.note ? `row "${note.row?.text}" bg=${note.row?.bg} h=${note.row?.h} · chip "${note.chip?.text}" · note "${note.note?.text}" fs=${note.note?.fs} w=${note.note?.weight} ${note.note?.color} · beta=${note.beta} money=${note.money} · glanceBottom ${note.glanceBottom} ≤ CTA ${note.ctaTop} · scrollW=${note.scrollW}` : '페이월 없음',
     );
     await shot(p, '04-paywall-cta-note-390');

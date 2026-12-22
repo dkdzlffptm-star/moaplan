@@ -452,7 +452,7 @@ try {
   });
   rec(
     "⑥ 라이브 팀 패스 — 한 줄에 '한도 없이 · 리포트 CSV·PDF · 오프라인 팩' · 1~3줄 · 베타 칩",
-    Boolean(pro) && /한도 없이/.test(pro?.text ?? '') && /CSV·PDF/.test(pro?.text ?? '') && /오프라인 팩/.test(pro?.text ?? '') && /링크 하나로/.test(pro?.text ?? '') && /일행과 함께/.test(pro?.text ?? '') && (pro?.lines ?? 0) >= 1 && (pro?.lines ?? 9) <= 3 && /지금 무료 · 실결제 없음/.test(pro?.chip ?? '') && /3,900원/.test(pro?.baseline ?? ''),
+    Boolean(pro) && /한도 없이/.test(pro?.text ?? '') && /CSV·PDF/.test(pro?.text ?? '') && /오프라인 팩/.test(pro?.text ?? '') && /링크 하나로/.test(pro?.text ?? '') && /일행과 함께/.test(pro?.text ?? '') && (pro?.lines ?? 0) >= 1 && (pro?.lines ?? 9) <= 3 && /실결제 없음/.test(pro?.chip ?? '') && /3,900원/.test(pro?.baseline ?? ''),
     pro ? `l${pro.lines} "${pro.text.slice(0, 64)}" · 칩 "${pro.chip}" · 경계카드 아래 ${pro.glanceBottom} / CTA 위 ${pro.ctaTop}` : '없음',
   );
   const passItems = await p.evaluate(() => {
@@ -583,8 +583,8 @@ try {
     return { text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), top: Math.round(r.top), bottom: Math.round(r.bottom), h: Math.round(r.height), googleTop: g ? Math.round(g.top) : null, google: Boolean(google) };
   });
   rec(
-    "⑦b 라이브 게스트 시트 — Google 로그인 버튼 바로 위 '로그인해도 이 일정은 계정으로 넘어가지 않아요 — 백업 파일 복원 필요' 한 줄",
-    Boolean(loginNote) && loginNote.google === true && /로그인해도 이 일정은 계정으로 넘어가지 않아요/.test(loginNote?.text ?? '') && /백업 파일 복원 필요/.test(loginNote?.text ?? '') && (loginNote?.bottom ?? 9999) <= (loginNote?.googleTop ?? 0) + 1 && (loginNote?.h ?? 99) <= 34,
+    "⑦b 라이브 게스트 시트 — Google 로그인 버튼 바로 위 '로그인해도 이 일정은 계정으로 안 넘어가요 — 백업 파일 복원 필요' 한 줄",
+    Boolean(loginNote) && loginNote.google === true && /로그인해도 이 일정은 계정으로 안 넘어가요/.test(loginNote?.text ?? '') && /백업 파일 복원 필요/.test(loginNote?.text ?? '') && (loginNote?.bottom ?? 9999) <= (loginNote?.googleTop ?? 0) + 1 && (loginNote?.h ?? 99) <= 34,
     loginNote ? `"${loginNote.text}" h=${loginNote.h}@${loginNote.top}~${loginNote.bottom} ≤ Google ${loginNote.googleTop}` : '없음(로그인 버튼 미노출)',
   );
   rec(

@@ -198,15 +198,19 @@ try {
         return { text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), w: Math.round(r.width), h: Math.round(r.height), top: Math.round(r.top), bottom: Math.round(r.bottom), left: Math.round(r.left), right: Math.round(r.right), fs: parseFloat(cs.fontSize), color: cs.color, expanded: el.getAttribute('aria-expanded') };
       };
       const bar = document.querySelector('[data-testid="map-controls-bar"]');
-      const box = bar?.nextElementSibling;
+      const hintRow0 = document.querySelector('[data-testid="map-switch-fallback-hint"]');
+      const n0 = bar?.nextElementSibling;
+      const box = hintRow0 && n0 === hintRow0 ? hintRow0.nextElementSibling : n0;
       const br = bar?.getBoundingClientRect();
       const bx = box?.getBoundingClientRect();
+      const hr0 = hintRow0 ? hintRow0.getBoundingClientRect() : null;
       const afterOf = (sel) => { const el = document.querySelector(sel); if (!el) return null; const cs = getComputedStyle(el, '::after'); return { top: cs.top, bottom: cs.bottom, left: cs.left, right: cs.right, content: cs.content }; };
       const tabs = [...document.querySelectorAll('[data-testid^="map-provider-"][data-map-tab-state]')].map((el) => { const r = el.getBoundingClientRect(); return { id: el.getAttribute('data-testid'), text: (el.innerText ?? '').trim(), left: Math.round(r.left), right: Math.round(r.right), h: Math.round(r.height) }; });
       return {
         bar: one('[data-testid="map-controls-bar"]'),
         barRect: br ? { top: Math.round(br.top), bottom: Math.round(br.bottom), h: Math.round(br.height) } : null,
         boxTop: bx ? Math.round(bx.top) : null, boxH: bx ? Math.round(bx.height) : null,
+        hintRow: hr0 ? { top: Math.round(hr0.top), bottom: Math.round(hr0.bottom), h: Math.round(hr0.height) } : null,
         switchRow: one('[data-testid="map-switch-row"]'),
         tabs,
         hint: one('[data-testid="map-immersive-hint"]'),
@@ -226,7 +230,7 @@ try {
     const m = await readMap();
     record(
       '② 390px — 지도 상단 2단 바 → 한 줄 통합: bar h ≤ 44 · 제공자 탭+조작 같은 줄(탭 아래 여분 줄 0) · 지도 상자가 바 바로 아래 · 지도 248px',
-      Boolean(m.barRect && m.switchRow && m.lock && m.imm && m.label) && (m.barRect?.h ?? 99) <= 44 && Math.abs((m.switchRow?.top ?? 0) - (m.barRect?.top ?? 999)) <= 6 && m.boxTop === m.barRect?.bottom && (m.boxH ?? 0) === 248 && m.hint === null && m.label?.text === '크게' &&
+      Boolean(m.barRect && m.switchRow && m.lock && m.imm && m.label) && (m.barRect?.h ?? 99) <= 44 && Math.abs((m.switchRow?.top ?? 0) - (m.barRect?.top ?? 999)) <= 6 && (m.hintRow ? (m.hintRow.top === m.barRect?.bottom && m.boxTop === m.hintRow.bottom) : m.boxTop === m.barRect?.bottom) && (m.boxH ?? 0) === 248 && m.hint === null && m.label?.text === '크게' &&
         m.bar?.right <= 390 && m.switchRow?.left >= m.bar?.left && m.switchRow?.right <= m.label?.left && m.label?.right <= m.imm.left - 4 && Math.abs(Math.round(m.imm.left - m.label.right) - 8) <= 2 && Math.round(m.lock.left - m.imm.right) === 8 && m.scrollW <= 390,
       `bar ${m.bar?.w}×${m.barRect?.h}@${m.barRect?.top}~${m.barRect?.bottom} → 지도 ${m.boxTop} (h=${m.boxH}) · 탭 ${m.switchRow?.w}px right=${m.switchRow?.right} ≤ 라벨 ${m.label?.left}~${m.label?.right} ≤ 크게 ${m.imm?.left} · 잠금 ${m.lock?.w}×${m.lock?.h} · 간격 ${Math.round((m.lock?.left ?? 0) - (m.imm?.right ?? 0))} · hint=${m.hint ? '있음' : '없음(탭 줄)'} · scrollW=${m.scrollW}`,
     );
@@ -267,7 +271,7 @@ try {
     const labelHidden360 = !m360.label || m360.label.w === 0;
     record(
       '②-4 360px — 한 줄 상단 바 넘침 0 · 탭+버튼 같은 줄(≤379px 에선 짧은 라벨 숨김) · 탭 글자 줄바꿈 0 · 지도 상자 바로 아래',
-      Boolean(m360.barRect && m360.switchRow && m360.imm && m360.lock) && (m360.barRect?.h ?? 99) <= 44 && m360.bar?.right <= 360 && m360.boxTop === m360.barRect?.bottom && m360.scrollW <= 360 && labelHidden360 && m360.switchRow?.right <= m360.imm.left - 4 && (m360.tabs ?? []).every((t) => t.h <= 34) && (m360.tabs ?? []).length === 3,
+      Boolean(m360.barRect && m360.switchRow && m360.imm && m360.lock) && (m360.barRect?.h ?? 99) <= 44 && m360.bar?.right <= 360 && (m360.hintRow ? (m360.hintRow.top === m360.barRect?.bottom && m360.boxTop === m360.hintRow.bottom) : m360.boxTop === m360.barRect?.bottom) && m360.scrollW <= 360 && labelHidden360 && m360.switchRow?.right <= m360.imm.left - 4 && (m360.tabs ?? []).every((t) => t.h <= 34) && (m360.tabs ?? []).length === 3,
       `bar ${m360.bar?.w}×${m360.barRect?.h}@${m360.barRect?.top}~${m360.barRect?.bottom} right=${m360.bar?.right} → 지도 ${m360.boxTop} · 탭 right=${m360.switchRow?.right} ≤ 크게 ${m360.imm?.left} · 라벨 ${labelHidden360 ? '숨김' : '보임'} · 탭 h=${(m360.tabs ?? []).map((t) => t.h).join('/')} · scrollW=${m360.scrollW}`,
     );
     await shot(p2, '03c-map-one-bar-360');

@@ -829,8 +829,8 @@ try {
       return { row: one('pro-cta-note-row'), chip: one('pro-cta-beta-chip'), note: one('pro-beta-note'), scrollW: document.documentElement.scrollWidth };
     });
     record(
-      "⑭ 390px — 05-paywall-boundary 베타 결제 고지 유지: CTA 아래 한 상자(pro-cta-note-row #FFF9EC) 안에 칩 '지금 무료 · 실결제 없음' + '누르면 바로 켜져요'(12.5px bold #6B4A08) · 넘침 0",
-      Boolean(note.row && note.chip && note.note) && note.chip?.text === '지금 무료 · 실결제 없음' && note.note?.text === '누르면 바로 켜져요' && note.note?.fs === 12.5 && note.note?.weight === '700' && /rgb\(107, 74, 8\)/.test(note.note?.color ?? '') && note.row?.bg === 'rgb(255, 249, 236)' && (note.scrollW ?? 999) <= 390,
+      "⑭ 390px — 05-paywall-boundary 베타 결제 고지 유지: CTA 아래 한 상자(pro-cta-note-row #FFF9EC) 안에 칩 '실결제 없음' + '누르면 바로 켜져요'(12.5px bold #6B4A08) · 넘침 0",
+      Boolean(note.row && note.chip && note.note) && note.chip?.text === '실결제 없음' && note.note?.text === '누르면 바로 켜져요' && note.note?.fs === 12.5 && note.note?.weight === '700' && /rgb\(107, 74, 8\)/.test(note.note?.color ?? '') && note.row?.bg === 'rgb(255, 249, 236)' && (note.scrollW ?? 999) <= 390,
       note.note ? `row "${note.row?.text}" bg=${note.row?.bg} h=${note.row?.h} · chip "${note.chip?.text}" · note "${note.note?.text}" fs=${note.note?.fs} w=${note.note?.weight} ${note.note?.color} · scrollW=${note.scrollW}` : '페이월 고지 없음',
     );
     await shot(p, '06-paywall-boundary-390');
@@ -1003,7 +1003,7 @@ try {
       try {
         localStorage.setItem('moaplan.demo.session.v1', JSON.stringify({ provider: 'google', name: '박성우', email: 'dkdzlffptm@gmail.com', id: 'u_demo_moa', handle: null }));
         localStorage.setItem('moaplan.guestImport.v1', JSON.stringify({ guestUid: 'demo-other-guest', at: Date.now() }));
-        localStorage.setItem('moaplan.backup.lastAt', new Date(Date.now() - 3600000).toISOString()); /* v23.109 ④: 체크리스트는 백업 기록이 있을 때만 */
+        localStorage.setItem('moaplan.backup.lastAt', new Date(Date.now() - 3600000).toISOString()); /* v23.110 ④: 체크리스트는 백업 기록이 있을 때만 */
         localStorage.setItem('moaplan.guestRestorePrompt.v1', '1');
         localStorage.removeItem('moaplan.restoreComplete.v1');
       } catch { /* ignore */ }
@@ -1014,7 +1014,7 @@ try {
     if (await p.getByTestId('profile-save').count()) { await p.getByTestId('profile-save').click().catch(() => undefined); await p.waitForTimeout(1400); }
     await p.waitForTimeout(500);
     const readHint = () => p.evaluate(() => {
-      /* v23.109 ② 구계약 갱신 — 중복 한 줄(me-login-restore-hint)은 3단계 체크리스트(me-login-restore-steps)로 흡수했다. */
+      /* v23.110 ② 구계약 갱신 — 중복 한 줄(me-login-restore-hint)은 3단계 체크리스트(me-login-restore-steps)로 흡수했다. */
       const el = document.querySelector('[data-testid="me-login-restore-steps"]');
       const dup = document.querySelector('[data-testid="me-login-restore-hint"]');
       const card = document.querySelector('[data-testid="me-backup-card"]');

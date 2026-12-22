@@ -237,7 +237,7 @@ try {
     });
     const sameRow = Boolean(map.notice && map.toggle) && Math.abs((map.notice.top + map.notice.bottom) / 2 - (map.toggle.top + map.toggle.bottom) / 2) <= 16 && (map.notice?.right ?? 9999) <= (map.toggle?.left ?? 0) + 1;
     record(
-      `① ${w}px — 지도 하단 한 줄 압축(v23.109 ③): 폴백 상자 안 고지(13px 왼쪽) + '지도 안내' 토글·출처 배지(오른쪽) · 카드 h ≤ 44 · 한계 줄 fs 12 · 넘침 0`,
+      `① ${w}px — 지도 하단 한 줄 압축(v23.110 ③): 폴백 상자 안 고지(13px 왼쪽) + '지도 안내' 토글·출처 배지(오른쪽) · 카드 h ≤ 44 · 한계 줄 fs 12 · 넘침 0`,
       map.active === 'basic' && Boolean(map.block && map.notice && map.toggle && map.source) && (map.block?.h ?? 999) <= 56 && sameRow && (map.notice?.fs ?? 0) === 13 && (map.notice?.h ?? 999) <= 24 && /기본 지도로 보는 중/.test(map.notice?.text ?? '') && /구글맵이 지금 안 떠서예요/.test(map.notice?.title ?? '') &&
         (map.toggle?.h ?? 99) <= 30 && map.toggle?.fs === 12 && map.toggle?.text === '지도 안내' && /^지도 · (OSM|Google|Kakao)$/.test(map.source?.text ?? '') && map.source?.fs === 12 && (map.source?.right ?? 9999) <= w && map.link === null && Boolean(map.ext) && /외부 지도 길찾기/.test(map.ext?.text ?? '') &&
         Boolean(map.limit) && map.limit?.text === '구간 탭 시 길찾기' && map.limit?.fs === 12 && map.limit?.color === 'rgb(78, 89, 104)' && (map.limit?.h ?? 99) <= 40 && (map.limit?.right ?? 999) <= w &&

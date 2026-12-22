@@ -61,7 +61,7 @@ check('② 게스트 저장 안내는 상시 24px 칩 + 첫 진입 토스트 1�
   ok(/data-testid="guest-save-sheet"/.test(sheet), '시트 본문 없음');
   ok(/guest-sheet-backup/.test(sheet) && /navigate\('\/me'\)/.test(sheet), '시트에서 백업(마이)으로 이어지지 않는다');
   ok(/moaplan\.me\.openAdvanced/.test(sheet), '백업 위치(고급)를 펼치는 신호가 없다');
-  ok(/카카오 로그인은 새 계정으로 시작돼요/.test(sheet), '시트의 카카오 고지가 없다');
+  ok(/카카오는 새 계정이에요/.test(sheet), '시트의 카카오 고지가 없다');
   ok(/이 기기에 저장 중/.test(home), '칩 한국어 문구 없음');
   ok(/On this device/.test(home), '칩 영문 문구 없음');
   /* 백업·Google 연결로 이어지는 설명은 aria-label 이 갖는다 */

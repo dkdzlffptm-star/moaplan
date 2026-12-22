@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.109', BUILD_TAG);
-  ok(pkg.version === '0.8.109', pkg.version);
+  ok(BUILD_TAG === 'v23.110', BUILD_TAG);
+  ok(pkg.version === '0.8.110', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -60,7 +60,7 @@ check('② GuestSaveSheet 문구 모순 해소 — ① 백업 → ② 로그인 
   ok(/로그인 → 복원까지 해야 이 계정에 남아요/.test(g), '복원 안내 문구가 2/2 단계와 어긋난다');
   ok(/Google로 로그인 → 마이 › '백업 파일에서 복원'/.test(g), '지금 할 일 줄이 새 경로와 다르다');
   /* v23.83 ② — 복원 문장은 초록 카드 한 곳(③ 단계 아래)이 맡고, 로그인 고지는 이관 없음·카카오 새 계정만 남긴다. */
-  ok(/로그인해도 이 일정은 계정으로 넘어가지 않아요/.test(g) && /카카오 로그인은 새 계정으로 시작돼요/.test(g), '로그인 고지 요소가 사라졌다');
+  ok(/로그인해도 이 일정은 계정으로 안 넘어가요/.test(g) && /카카오는 새 계정이에요/.test(g), '로그인 고지 요소가 사라졌다');
   ok((g.match(/로그인 → 복원까지 해야 이 계정에 남아요/g) ?? []).length === 1, '복원 안내 문장이 한 곳이 아니다');
   ok(/1\/2 백업 저장/.test(g) && /2\/2 로그인 → 복원/.test(g), '2단계 칩 문구(1/2 → 2/2)가 바뀌었다');
   ok(!/text-\[(9|9\.5|10|10\.5|11|11\.5)px\]/.test(g), '게스트 시트에 12px 미만 글자가 남았다');
@@ -95,8 +95,8 @@ check('④ 페이월 베타 고지 다이어트 — 기준 줄 + CTA 2곳으로 
   ok(!/정식 출시 후 유료(?! 전환 예정)/.test(pro), "옵션 카드 '정식 출시 후 유료' 부제가 남았다");
   ok(!/출시 후 유료 · 30일/.test(pro), "비교표 '출시 후 유료' 반복이 남았다");
   ok(!/베타에서는 지금 쓰는 기기에서 세요/.test(pro), '무료 한도 줄에 베타 반복이 남았다');
-  ok(/지금은 베타 기간 · 이 기기 1대에서 30일 체험/.test(pro) && /출시 후 1명 결제로 최대 10명 · 유료 전환 예정/.test(pro), '기준 줄(첫 번째 고지)이 사라졌다(v23.99 상태 두 줄 정리)');
-  ok(/지금 무료 · 실결제 없음/.test(pro) && /누르면 바로 켜져요/.test(pro) && /30일 체험 켜기/.test(pro), 'CTA 주변 고지(두 번째 고지)가 사라졌다');
+  ok(/지금은 베타 기간 · 이 기기 1대에서만/.test(pro) && /출시 후 1명 결제로 최대 10명 · 유료 전환 예정/.test(pro), '기준 줄(첫 번째 고지)이 사라졌다(v23.99 상태 두 줄 정리)');
+  ok(/실결제 없음/.test(pro) && /누르면 바로 켜져요/.test(pro) && /30일 체험 켜기/.test(pro), 'CTA 주변 고지(두 번째 고지)가 사라졌다');
   const repeats = ['베타 · 결제 없이 체험', '정식 출시 후 유료 ·', '출시 후 유료 ·', '베타에서는 지금 쓰는 기기에서 세요'].filter((t) => pro.includes(t));
   ok(repeats.length === 0, `반복 고지가 남았다: ${repeats.join(', ')}`);
   ok((pro.match(/지금은 베타 기간/g) ?? []).length === 1, "'지금은 베타 기간'이 한 곳(기준 줄)이 아니다");

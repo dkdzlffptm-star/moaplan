@@ -1,6 +1,6 @@
 /**
  * v23.60 화면 검증 (데모, 390×844 · 360×800)
- *   ① 페이월 CTA — `지금 무료 · 실결제 없음` 칩이 고지와 **한 줄**에 있고 고정 CTA 위에서 잘리지 않는다(390·360)
+ *   ① 페이월 CTA — `실결제 없음` 칩이 고지와 **한 줄**에 있고 고정 CTA 위에서 잘리지 않는다(390·360)
  *      · 고지 문장은 '결제 없이 … 갱신·해지 없음' · 옵션 힌트 가림 0 · 가로 넘침 0
  *   ② 페이월 — 경계 격자 5칸이 끝까지 스크롤해 고정 CTA 위에 보인다(v23.84 ④)(v23.57 ④ 계약, CTA 높이 변동 대응) ·
  *      3,900원 화면 1회 · 경계 카드 4+5 · 장면 예시 줄 유지(v23.58 ①·v23.59 ①)
@@ -95,7 +95,7 @@ const readPaywall = (p) =>
       footTop: fb ? Math.round(fb.top) : null,
       footH: fb ? Math.round(fb.height) : null,
       example: box('[data-testid="pro-pass-example"]'),
-      free: box('[data-testid="pro-free-forever"]'),
+      free: box('[data-testid="pro-pass-free-box"]'),
       unlocks: box('[data-testid="pro-pass-unlocks"]'),
       hintOverlap: hint && fb ? Math.max(0, Math.round(hint.getBoundingClientRect().bottom - fb.top)) : null,
       money: (dlg?.innerText.match(/3,900원/g) ?? []).length,
@@ -126,10 +126,10 @@ try {
     /* v23.62 ② 계약 갱신 — 고지(칩+한 줄)가 CTA **아래**로 내려갔다(자동 결제 오해 제거).
        칩과 고지는 여전히 한 줄이고, 고정 CTA 띠 안에서 잘리지 않으며, 버튼 바로 아래에 붙어 있다. */
     record(
-      `① ${w}px — '지금 무료 · 실결제 없음' 칩이 고지와 한 상자(버튼 바로 아래)에 있고 잘리지 않는다(v23.99 한 문장 고정)`,
-      Boolean(pay.chip) && /지금 무료/.test(pay.chip?.text ?? '') && /실결제 없음/.test(pay.chip?.text ?? '') &&
+      `① ${w}px — '실결제 없음' 칩이 고지와 한 상자(버튼 바로 아래)에 있고 잘리지 않는다(v23.99 한 문장 고정)`,
+      Boolean(pay.chip) && /실결제 없음/.test(pay.chip?.text ?? '') &&
         (pay.chip?.top ?? -99) >= (pay.cta?.top ?? 0) &&
-        /* v23.109 ② 계약 갱신 — 고지가 한 줄로 줄어 칩과 같은 줄에 나란히(한 줄) 설 수 있다 */
+        /* v23.110 ② 계약 갱신 — 고지가 한 줄로 줄어 칩과 같은 줄에 나란히(한 줄) 설 수 있다 */
         ((pay.chip?.bottom ?? 0) <= (pay.note?.top ?? 9999) + 4 || Math.abs((pay.chip?.top ?? 0) - (pay.note?.top ?? 0)) <= 6) &&
         (pay.note?.bottom ?? 9999) <= (pay.footTop ?? 0) + (pay.footH ?? 0) + 1 &&
         (pay.chip?.bottom ?? 9999) <= (pay.footTop ?? 0) + (pay.footH ?? 0) + 1,
@@ -168,7 +168,7 @@ try {
     record(
       `② ${w}px — 3,900원 화면 1회 · 경계 4+5 · 장면 예시 유지`,
       pay.money === 1 && /실시간 위치 공유/.test(pay.free?.text ?? '') && /N빵 정산/.test(pay.free?.text ?? '') &&
-        /포토북/.test(pay.unlocks?.text ?? '') && /30장↑ 무제한/.test(pay.unlocks?.text ?? '') && /무료로 충분한 것/.test(pay.example?.text ?? ''),
+        /포토북/.test(pay.unlocks?.text ?? '') && /30장↑ 무제한/.test(pay.unlocks?.text ?? '') && /계속 무료/.test(pay.example?.text ?? ''),
       `금액 ${pay.money}곳 · 예시 h=${pay.example?.h}`,
     );
     const close = p.getByRole('button', { name: '닫기', exact: true }).first();

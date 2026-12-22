@@ -1,5 +1,5 @@
 /**
- * 단위 12라운드 2차 표본 추출 — 12라운드 1차(v23.109-r12b1 · 1,900건)를 제외한 잔여 풀에서
+ * 단위 12라운드 2차 표본 추출 — 12라운드 1차(v23.110-r12b1 · 1,900건)를 제외한 잔여 풀에서
  * 축별 비례 층화로 1,900건. A10(실서버) 제외 22,437 풀(A01~A09·A11~A13)에서 1차와 겹침 0.
  * 1차와 같은 간격 표본이 되지 않도록 축 안에서 결정적 시드 셔플(0x12b2) 뒤 균등 간격으로 뽑는다.
  * 475×4 청크 --only 로 실행한다.
@@ -97,10 +97,10 @@ writeFileSync(
   JSON.stringify(
     {
       size: ids.length,
-      batch: 'v23.109-r12b2',
+      batch: 'v23.110-r12b2',
       at: new Date().toISOString(),
       pool_total: total,
-      excluded: `12라운드 1차 v23.109-r12b1 ${prevInPool}건 제외`,
+      excluded: `12라운드 1차 v23.110-r12b1 ${prevInPool}건 제외`,
       seed: SEED,
       round: 12,
       batch_no: 2,

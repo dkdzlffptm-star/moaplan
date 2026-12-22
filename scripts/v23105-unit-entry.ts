@@ -1,6 +1,6 @@
 /**
- * v23.109 단위 검증 — v23.104 제3자 외부 평가 후보(무료 범위)를 실제 코드로 확인한다.
- *   ① 버전·서비스워커 일치(package.json · version.ts · sw.js = 0.8.109 / v23.109) · 검사 3종 등록
+ * v23.110 단위 검증 — v23.104 제3자 외부 평가 후보(무료 범위)를 실제 코드로 확인한다.
+ *   ① 버전·서비스워커 일치(package.json · version.ts · sw.js = 0.8.110 / v23.110) · 검사 3종 등록
  *   ② 360px 하단 여백 — 00-home 리스트 하단 pb 150→190px(+40) · ProModal 고정 CTA pt-2.5/pb-4 · mt-4
  *   ③ 중복 문구 2곳 다이어트 — 06b 파란 한 줄(me-login-restore-hint) 제거(체크리스트에 흡수) ·
  *      00-home 부제(home.purpose)에서 제목과 겹치는 '링크로 함께 짜…여행·모임 일정' 제거
@@ -33,15 +33,15 @@ const read = (file: string) => readFileSync(file, 'utf8');
 const code = (file: string) => read(file).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 
 /* ① */
-check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.109 검사 3종 등록', () => {
+check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.110 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
   ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.109', BUILD_TAG);
-  ok(pkg.version === '0.8.109', pkg.version);
+  ok(BUILD_TAG === 'v23.110', BUILD_TAG);
+  ok(pkg.version === '0.8.110', pkg.version);
   for (const name of ['verify:v23105:unit', 'verify:v23105', 'v23105-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -107,7 +107,7 @@ check("④ 타임라인 출처 줄 1줄 축약 — 'OSM 기반 · 평점·영업
 /* ⑤ */
 check("⑤ 게스트 이관 안내 로그인 직전 1회 — guest-sheet-login-note 문장 정리('로그인해도 … — 기존 일정은 백업 파일로 옮길 수 있어요 · 카카오 로그인은 새 계정으로 시작돼요') · Google 버튼 바로 위 2곳", () => {
   const g = code('src/components/GuestSaveSheet.tsx');
-  const phrase = '로그인해도 이 일정은 계정으로 넘어가지 않아요 — 기존 일정은 백업 파일로 옮길 수 있어요 · 카카오 로그인은 새 계정으로 시작돼요';
+  const phrase = '로그인해도 이 일정은 계정으로 안 넘어가요 — 백업 파일로 옮기고 · 카카오는 새 계정이에요';
   const occ = g.split(phrase).length - 1;
   ok(occ === 2, `게스트 시트 로그인 고지 문장이 2곳이 아니다: ${occ}`);
   ok((g.match(/data-testid="guest-sheet-login-note"/g) ?? []).length === 2, 'guest-sheet-login-note 가 2곳이 아니다');
@@ -155,5 +155,5 @@ check('⑥ 무료 원칙·보류 항목 불변 · animate-spin motion-reduce 동
 });
 
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.109 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.110 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

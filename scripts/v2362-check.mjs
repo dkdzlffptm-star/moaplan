@@ -144,7 +144,7 @@ try {
     record(
       `① ${w}px — 팀 패스 효용 한 줄이 경계 카드 위에 있고 '무료로 충분 / 정산에 필요'를 가른다`,
       Boolean(pay.line) && Boolean(pay.card) && (pay.line?.bottom ?? 9999) <= (pay.card?.top ?? 0) + 1 &&
-        /무료로 충분한 것/.test(pay.line?.text ?? '') && /여행 마지막 날 정산에 필요한 것/.test(pay.line?.text ?? '') && /총무/.test(pay.line?.text ?? ''),
+        /계속 무료/.test(pay.line?.text ?? '') && /여행 마지막 날 정산에 필요한 것/.test(pay.line?.text ?? '') && /총무/.test(pay.line?.text ?? ''),
       `줄 ${pay.line?.top}~${pay.line?.bottom} < 카드 ${pay.card?.top} · \"${(pay.line?.text ?? '').slice(0, 60)}\"`,
     );
     record(
