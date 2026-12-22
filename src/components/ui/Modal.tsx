@@ -37,10 +37,11 @@ export function Modal({ open, onClose, children, label, dismissable = true }: Mo
 
   if (!open) return null;
 
-  /* v23.107 ② — 딤을 소폭 올리고(50% → 60%) 약한 블러(2px)를 더해 뒤 화면(예: 마이의 노란 경고 배너)이 모달 내용과 겹쳐 읽히지 않게 한다. */
+  /* v23.107 ② — 딤을 소폭 올리고(50% → 60%) 약한 블러(2px)를 더해 뒤 화면(예: 마이의 노란 경고 배너)이 모달 내용과 겹쳐 읽히지 않게 한다.
+     v23.108 ② — 60% + blur 2px 로는 노란 배너 바탕색·윤곽 잔상이 남아(Gemini Pro 05i·05b-360) → 70% + blur 4px 로 한 단계 더. */
   return createPortal(
     <div
-      className="fixed inset-0 z-[940] flex items-center justify-center bg-[#0B1220]/60 px-5 backdrop-blur-[2px] animate-fade-in"
+      className="fixed inset-0 z-[940] flex items-center justify-center bg-[#0B1220]/70 px-5 backdrop-blur-[4px] animate-fade-in"
       onClick={() => dismissable && onClose()}
     >
       <div

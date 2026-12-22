@@ -118,7 +118,7 @@ try {
         scrollW: document.documentElement.scrollWidth,
       };
     });
-  /* v23.107 ③ 계약 갱신 — 게스트 백업 띠가 먼저(상단 띠 1겹) · 접으면 '위치 공유' 말풍선이 보인다 */
+  /* v23.108 ③ 계약 갱신 — 게스트 백업 띠가 먼저(상단 띠 1겹) · 접으면 '위치 공유' 말풍선이 보인다 */
   const stripFirst103 = await p.evaluate(() => ({ strip: Boolean(document.querySelector('[data-testid="guest-first-save-strip"]')), hint: Boolean(document.querySelector('[data-testid="live-hint"]')) }));
   if (stripFirst103.strip && !stripFirst103.hint) {
     await p.getByTestId('guest-first-save-strip-close').click().catch(() => undefined);

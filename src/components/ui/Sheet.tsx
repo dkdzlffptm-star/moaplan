@@ -74,9 +74,10 @@ export function Sheet({ open, onClose, title, subtitle, children, footer, escape
 
   if (!open) return null;
 
-  /* v23.107 ② — 모달과 같은 결로 딤 45% → 55% + 약한 블러(2px). 뒤 화면이 시트 내용과 겹쳐 보이지 않게. */
+  /* v23.107 ② — 모달과 같은 결로 딤 45% → 55% + 약한 블러(2px). 뒤 화면이 시트 내용과 겹쳐 보이지 않게.
+     v23.108 ② — 모달과 함께 한 단계 더(55% → 65% + blur 4px). */
   return createPortal(
-    <div className="fixed inset-0 z-[900] flex justify-center bg-[#0B1220]/55 backdrop-blur-[2px] animate-fade-in" onClick={onClose}>
+    <div className="fixed inset-0 z-[900] flex justify-center bg-[#0B1220]/65 backdrop-blur-[4px] animate-fade-in" onClick={onClose}>
       <div
         className={`absolute flex w-full max-w-[480px] flex-col overflow-hidden rounded-t-[24px] bg-white shadow-sheet animate-sheet-up ${
           size === 'tall' ? 'h-[92dvh]' : 'max-h-[92dvh]'

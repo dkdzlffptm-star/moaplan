@@ -1,5 +1,5 @@
 /**
- * v23.107 화면 검증 (데모, 390×844 · 360×800) — v23.103 평가 후보 6항목의 실제 화면 동작
+ * v23.108 화면 검증 (데모, 390×844 · 360×800) — v23.103 평가 후보 6항목의 실제 화면 동작
  *   ① 00-home 상단 헤더 다이어트 — 날짜·일정 수 한 줄(home-date-row) + 제목·부제 + 예시 안내 + 필터(4덩어리) ·
  *      히어로 카드가 첫 화면 위쪽(≤300) · purpose h ≤ 16 · 390/360 넘침 0
  *   ② 05 페이월 — CTA '30일 체험 켜기' · 칩 '지금 무료 · 실결제 없음' · 고지 '누르면 30일 기능이 바로 켜져요' ·
@@ -10,7 +10,7 @@
  *      전환 기록 지우면 사라짐 · 390
  *   ⑤ 장소 카드 데이터 출처 한 줄 — 일정 카드 item-data-source(해외: OpenStreetMap 기반 · 평점·영업시간 없음 · 직선거리 추정 · 12px) ·
  *      장소 상세 시트 place-data-source · 390
- *   ⑧ 버전 0.8.107 (v23.107) · ⑨ pageerror 0
+ *   ⑧ 버전 0.8.108 (v23.108) · ⑨ pageerror 0
  *
  *   npm run build:demo && npm run verify:v23104
  */
@@ -376,5 +376,5 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.107 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.108 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

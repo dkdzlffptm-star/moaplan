@@ -46,8 +46,8 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.107', BUILD_TAG);
-  ok(pkg.version === '0.8.107', pkg.version);
+  ok(BUILD_TAG === 'v23.108', BUILD_TAG);
+  ok(pkg.version === '0.8.108', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -94,11 +94,17 @@ check('④ RouteMap — 폴백 링크가 안내문 첫 줄 · 크게 보기 상�
   /* v23.73 ① — 배지·기본 줄은 접이식 메타(map-meta-head) 안으로. 폴백 링크는 여전히 그보다 앞(첫 줄)이다. */
   const badgesAt = map.indexOf('data-testid="map-meta-head"');
   ok(noteAt > 0 && routeAt > 0 && badgesAt > 0, '안내문·폴백 링크·메타 헤더 중 없는 것이 있다');
-  ok(noteAt < routeAt && routeAt < badgesAt, '폴백 링크가 메타(배지·근거)보다 앞에 있지 않다');
-  const linkBlock = map.slice(routeAt - 400, badgesAt);
-  /* v23.75 ② — 컴팩트 후에도 폴백 링크 간격은 mb-1(아래). */
-  ok(/mb-1(?!\.5)/.test(linkBlock) && !/mt-1\.5/.test(linkBlock), '링크 간격이 첫 줄용(mb-1)으로 바뀌지 않았다');
-  ok(/activeMap === 'basic' && \(overseas \|\| storedChoice !== 'basic'\)/.test(linkBlock), '폴백일 때만 보이는 조건이 아니다');
+  /* v23.108 ③ 계약 갱신 — 국내 OSM 폴백은 고지와 메타 헤더를 한 상자 한 줄로 합치고(mapMetaHead),
+     파란 '구글맵 동선 보기' 링크(mapGoogleRouteLink)는 해외 폴백(fallbackRouteOnly)에만 선다. */
+  const fbAt = map.indexOf('data-testid="map-fallback-block"');
+  const routeOnlyAt = map.indexOf(') : fallbackRouteOnly ? (', fbAt);
+  const fbRow = map.slice(fbAt - 200, routeOnlyAt);
+  ok(fbAt > 0 && routeOnlyAt > fbAt, '폴백 상자 분기가 없다');
+  ok(/\{mapMetaHead\}/.test(fbRow) && /data-testid="map-route-fallback-notice"/.test(fbRow) && !/\{mapGoogleRouteLink\}/.test(fbRow), '국내 폴백 상자에 고지·메타 헤더가 한 줄로 있지 않다');
+  const linkBlock = map.slice(routeAt - 400, routeAt + 600);
+  /* v23.75 ② — 해외 폴백 링크 간격은 mb-1(아래). */
+  ok(/mb-1(?!\.5)/.test(linkBlock) && !/mt-1\.5/.test(linkBlock), '링크 간격이 mb-1 이 아니다');
+  ok(/activeMap === 'basic' && \(overseas \|\| storedChoice !== 'basic'\)/.test(map.slice(map.indexOf('const fallbackRouteOnly'), map.indexOf('const fallbackRouteOnly') + 260)), '폴백일 때만 보이는 조건이 아니다');
   const labelAt = map.indexOf('data-testid="map-immersive-label"');
   ok(labelAt > 0, '크게 보기 상시 라벨이 없다');
   /* v23.68 ② 계약 갱신 — 상시 라벨이 아이콘 '아래'에서 **아이콘 왼쪽(같은 높이)** 으로 옮겨졌다.
@@ -117,7 +123,7 @@ check('④ RouteMap — 폴백 링크가 안내문 첫 줄 · 크게 보기 상�
   ]);
   ok(url.includes('google.com/maps/dir') && url.includes('api=1') && !url.includes('key='), '구글맵 동선 링크가 키 없는 dir 주소가 아니다');
   ok(directionsUrl({ title: 'A', lat: 1, lng: 2 }, { title: 'B', lat: 3, lng: 4 }).includes('google.com'), 'directionsUrl 회귀');
-  return '링크 첫 줄 · 라벨 우측 12px@top 58 · 키 없는 dir';
+  return '국내 폴백 한 줄(고지+메타 헤더) · 해외 폴백 링크 별도 · 라벨 우측 12px@top 58 · 키 없는 dir';
 });
 
 /* ⑤ */

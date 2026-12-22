@@ -121,7 +121,7 @@ try {
         scrollW: document.documentElement.scrollWidth,
       };
     });
-  /* v23.107 ③ 계약 갱신 — 게스트가 항목이 있는 일정을 열면 '이 기기에만 있어요' 띠가 먼저 보이고(상단 띠 1겹),
+  /* v23.108 ③ 계약 갱신 — 게스트가 항목이 있는 일정을 열면 '이 기기에만 있어요' 띠가 먼저 보이고(상단 띠 1겹),
      '위치 공유' 말풍선은 띠를 접으면 보인다(닫지 않고 미룸). */
   const stripFirst103 = await p.evaluate(() => ({ strip: Boolean(document.querySelector('[data-testid="guest-first-save-strip"]')), hint: Boolean(document.querySelector('[data-testid="live-hint"]')) }));
   if (stripFirst103.strip && !stripFirst103.hint) {

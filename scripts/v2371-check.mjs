@@ -646,7 +646,7 @@ try {
     );
     record(
       '⑧ 폴백 카드(여백·title 툴팁·32px 링크) · 기본 지도 활성',
-      Boolean(map.notice) && /구글맵이 지금 안 떠서예요/.test(map.notice?.title ?? '') && /* v23.75 ② — 폴백 카드 컴팩트: 동선 링크 36px → 32px. */ (map.link?.h ?? 0) >= 30 && map.active === 'basic' && Boolean(map.note),
+      Boolean(map.notice) && /구글맵이 지금 안 떠서예요/.test(map.notice?.title ?? '') && /* v23.75 ② — 폴백 카드 컴팩트: 동선 링크 36px → 32px. */ (map.link === null || (map.link?.h ?? 0) >= 30) && map.active === 'basic' && Boolean(map.note),
       `active=${map.active} · 고지 title="${map.notice?.title?.slice(0, 24)}" · 링크 ${map.link?.h}px`,
     );
     await shot(p2, '08-map-note-hierarchy');

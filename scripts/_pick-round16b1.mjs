@@ -50,7 +50,7 @@ for (const family of Object.keys(WANT)) {
 
 const meta = {
   size: ids.length,
-  batch: 'v23.107-a10-r16b1',
+  batch: 'v23.108-a10-r16b1',
   at: new Date().toISOString(),
   pool_total: cases.length,
   round: 16,

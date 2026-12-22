@@ -40,7 +40,7 @@ writeFileSync(
   JSON.stringify(
     {
       size: ids.length,
-      batch: 'v23.107-r10b10',
+      batch: 'v23.108-r10b10',
       at: new Date().toISOString(),
       pool_total: ids.length,
       excluded: 'round10b1~round10b9 제외(17,100) — 잔여 전량(10라운드 완주)',

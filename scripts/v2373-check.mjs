@@ -286,8 +286,8 @@ try {
     return { modal: Boolean(document.querySelector('[data-testid="sample-preview-sheet"]')), done: one('sample-preview-done'), tryPass: one('sample-preview-try-pass'), scrollW: document.documentElement.scrollWidth };
   });
   record(
-    "③ 샘플 모달 하단 — '닫기' 와 '무료로 써 보기' 가 나란히(같은 행 · 40px 이상)",
-    footer.modal && Boolean(footer.done && footer.tryPass) && /닫기/.test(footer.done?.text ?? '') && /(팀 패스 )?무료로 써 보기/.test(footer.tryPass?.text ?? '') && Math.abs((footer.done?.top ?? 0) - (footer.tryPass?.top ?? 99)) <= 2 && (footer.done?.h ?? 0) >= 40 && (footer.tryPass?.h ?? 0) >= 40 && (footer.tryPass?.left ?? 0) >= (footer.done?.right ?? 999) - 2 && (footer.tryPass?.right ?? 999) <= 390 && footer.scrollW <= 390,
+    "③ 샘플 모달 하단 — '닫기' 와 '30일 체험 켜기' 가 나란히(같은 행 · 40px 이상)" /* v23.108 ①: CTA 를 페이월 용어로 통일 */,
+    footer.modal && Boolean(footer.done && footer.tryPass) && /닫기/.test(footer.done?.text ?? '') && /30일 체험 켜기/.test(footer.tryPass?.text ?? '') && !/무료로 써 보기/.test(footer.tryPass?.text ?? '') && Math.abs((footer.done?.top ?? 0) - (footer.tryPass?.top ?? 99)) <= 2 && (footer.done?.h ?? 0) >= 40 && (footer.tryPass?.h ?? 0) >= 40 && (footer.tryPass?.left ?? 0) >= (footer.done?.right ?? 999) - 2 && (footer.tryPass?.right ?? 999) <= 390 && footer.scrollW <= 390,
     footer.tryPass ? `닫기 ${footer.done?.w}×${footer.done?.h} · CTA ${footer.tryPass?.w}×${footer.tryPass?.h} "${footer.tryPass?.text}" bg=${footer.tryPass?.bg}` : 'CTA 없음',
   );
   await shotKeep(p, '03-sample-modal-cta');

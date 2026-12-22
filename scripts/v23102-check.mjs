@@ -1014,7 +1014,7 @@ try {
     if (await p.getByTestId('profile-save').count()) { await p.getByTestId('profile-save').click().catch(() => undefined); await p.waitForTimeout(1400); }
     await p.waitForTimeout(500);
     const readHint = () => p.evaluate(() => {
-      /* v23.107 ② 구계약 갱신 — 중복 한 줄(me-login-restore-hint)은 3단계 체크리스트(me-login-restore-steps)로 흡수했다. */
+      /* v23.108 ② 구계약 갱신 — 중복 한 줄(me-login-restore-hint)은 3단계 체크리스트(me-login-restore-steps)로 흡수했다. */
       const el = document.querySelector('[data-testid="me-login-restore-steps"]');
       const dup = document.querySelector('[data-testid="me-login-restore-hint"]');
       const card = document.querySelector('[data-testid="me-backup-card"]');

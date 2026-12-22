@@ -48,8 +48,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.107', BUILD_TAG);
-  ok(pkg.version === '0.8.107', pkg.version);
+  ok(BUILD_TAG === 'v23.108', BUILD_TAG);
+  ok(pkg.version === '0.8.108', pkg.version);
   for (const name of ['verify:v2399:unit', 'verify:v2399', 'v2399-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -83,7 +83,7 @@ check("③ 외부 API(날씨) 실패 상태 UI — failed 표시 · ChecklistTab
   ok(/failed\?: boolean;/.test(w), 'ForecastInfo 에 failed 가 없다');
   ok(/failed: true,/.test(w), '실패 fallback 에 failed: true 가 없다');
   ok(/fetchForecast\(destination: string, force = false\)/.test(w), 'force 재조회 시그니처가 없다');
-  ok(/return parsed;/.test(w) && /memory\.set\(key, parsed\);/.test(w), '실패 fallback 을 캐시에 저장하지 않는 구조가 아니다'); /* v23.107 교차검증 [하] — 이미 계산한 key 재사용 */
+  ok(/return parsed;/.test(w) && /memory\.set\(key, parsed\);/.test(w), '실패 fallback 을 캐시에 저장하지 않는 구조가 아니다'); /* v23.108 교차검증 [하] — 이미 계산한 key 재사용 */
   const cl = code('src/components/plan/ChecklistTab.tsx');
   ok(/if \(!forecast \|\| forecast\.failed \|\| !plan\.destination\?\.trim\(\)\) return null;/.test(cl), '실패 시 추정 준비물 추천을 막지 않는다');
   ok(/data-testid="checklist-weather-fallback"/.test(cl) && /tr\('날씨를 잠시 불러올 수 없어요', 'Weather is temporarily unavailable'\)/.test(cl), '날씨 실패 폴백 줄이 없다');

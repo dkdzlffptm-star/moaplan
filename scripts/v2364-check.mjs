@@ -248,13 +248,14 @@ try {
         const r = el.getBoundingClientRect();
         return { top: Math.round(r.top), bottom: Math.round(r.bottom), h: Math.round(r.height) };
       };
-      /* v23.73 ① 계약 갱신 — 배지·기본 줄·근거는 접이식 메타(map-meta-head) 안. 폴백 링크는 여전히 메타 헤더 위(첫 줄)다. */
-      return { link: box('[data-testid="map-google-route"]'), badges: box('[data-testid="map-meta-head"]'), note: box('[data-testid="map-note"]') };
+      /* v23.73 ① 계약 갱신 — 배지·기본 줄·근거는 접이식 메타(map-meta-head) 안.
+         v23.108 ③ — 국내 OSM 폴백은 고지와 메타 헤더를 한 상자 한 줄로 합치고, 길찾기 링크는 아래 '외부 지도 길찾기' 알약이 맡는다. */
+      return { block: box('[data-testid="map-fallback-block"]'), link: box('[data-testid="map-google-route"]'), ext: box('[data-testid="map-external-directions"]'), badges: box('[data-testid="map-meta-head"]'), note: box('[data-testid="map-note"]') };
     });
     record(
-      '③ 지도 — 폴백 링크가 안내문 첫 줄(메타 헤더 위)에 있다',
-      Boolean(rows.link) && Boolean(rows.badges) && (rows.link?.bottom ?? 9999) <= (rows.badges?.top ?? 0) + 1 && (rows.link?.h ?? 0) >= 30,
-      `링크 ${rows.link?.top}~${rows.link?.bottom} < 메타 헤더 ${rows.badges?.top} · h=${rows.link?.h}`,
+      '③ 지도 — 국내 OSM 폴백 한 줄 압축: 고지·메타 헤더가 한 상자 안 · 파란 동선 버튼 대신 외부 지도 길찾기 알약',
+      Boolean(rows.block) && Boolean(rows.badges) && (rows.badges?.top ?? 0) >= (rows.block?.top ?? 0) - 1 && (rows.badges?.bottom ?? 0) <= (rows.block?.bottom ?? 0) + 1 && rows.link === null && Boolean(rows.ext) && (rows.ext?.top ?? 0) >= (rows.block?.bottom ?? 0) - 1 && (rows.ext?.h ?? 0) >= 30,
+      `상자 ${rows.block?.top}~${rows.block?.bottom} ⊃ 메타 헤더 ${rows.badges?.top}~${rows.badges?.bottom} · 파란 링크 ${rows.link ? '있음' : '없음'} · 외부 지도 길찾기 ${rows.ext?.top}~${rows.ext?.bottom} h=${rows.ext?.h}`,
     );
     const more = p.getByTestId('map-meta-toggle').first();
     if (await more.count()) {
@@ -273,12 +274,12 @@ try {
         const r = el.getBoundingClientRect();
         return { top: Math.round(r.top), bottom: Math.round(r.bottom), h: Math.round(r.height) };
       };
-      return { link: box('[data-testid="map-google-route"]'), badges: box('[data-testid="map-badges"]'), detail: Boolean(document.querySelector('[data-testid="map-badge-detail"]')) };
+      return { link: box('[data-testid="map-google-route"]'), ext: box('[data-testid="map-external-directions"]'), badges: box('[data-testid="map-badges"]'), detail: Boolean(document.querySelector('[data-testid="map-badge-detail"]')) };
     });
     record(
-      "③ 지도 — 메타 아코디언을 펼쳐 근거를 열어도 폴백 링크가 같은 자리에 남는다",
-      Boolean(after.link) && Boolean(after.badges) && (after.link?.bottom ?? 9999) <= (after.badges?.top ?? 0) + 1 && after.detail === true,
-      `펼침 detail=${after.detail} · 링크 ${after.link?.top}~${after.link?.bottom} < 배지 ${after.badges?.top}`,
+      "③ 지도 — 메타 아코디언을 펼쳐 근거를 열어도 외부 지도 길찾기 알약이 같은 자리에 남는다",
+      Boolean(after.ext) && Boolean(after.badges) && (after.ext?.top ?? 0) >= (after.badges?.bottom ?? 0) - 1 && after.detail === true && after.link === null,
+      `펼침 detail=${after.detail} · 배지 ${after.badges?.top}~${after.badges?.bottom} < 외부 지도 길찾기 ${after.ext?.top}~${after.ext?.bottom} · 파란 링크 ${after.link ? '있음' : '없음'}`,
     );
     await shot(p, '05-map-google-route-first');
     if (await more.count()) {

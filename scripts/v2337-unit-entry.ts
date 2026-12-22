@@ -107,7 +107,7 @@ check('⑤ 페이월: 비교표가 옵션 카드 앞에 있고 카드 혜택 중
   const tableAt = pro.indexOf('data-testid="pro-free-note"');
   const optionAt = pro.indexOf('data-testid={`pro-option-${opt.id}`}');
   const ctaAt = pro.indexOf('data-testid="pro-trial-start"');
-  /* v23.107 ② — 상단 안내를 '패스에서 열려요' 격자 카드 안으로 합쳤다(카드 아래 · CTA 앞). */
+  /* v23.108 ② — 상단 안내를 '패스에서 열려요' 격자 카드 안으로 합쳤다(카드 아래 · CTA 앞). */
   ok(tableAt > 0 && optionAt > 0 && tableAt > optionAt && ctaAt > tableAt, '무료 한도 줄이 옵션 카드·경계 격자보다 앞에 있다');
   ok(ctaAt > optionAt, 'CTA 순서가 이상하다');
   ok(!pro.includes('PASS_FEATURES'), '카드 혜택 목록(표와 중복)이 남아 있다');

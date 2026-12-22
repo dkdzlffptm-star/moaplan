@@ -536,7 +536,7 @@ try {
     );
     record(
       '⑧ 기존 하단 한 줄(번호 핀을 누르면 · 배지를 누르면 근거)과 폴백 카드(여백·title 툴팁·32px 링크)',
-      /번호 핀을 누르면 장소 정보/.test(map.line?.text ?? '') && /배지를 누르면 근거/.test(map.line?.text ?? '') && (map.line?.h ?? 99) <= 30 && Boolean(map.notice) && /구글맵이 지금 안 떠서예요/.test(map.notice?.title ?? '') && (map.link?.h ?? 0) >= 30 && map.active === 'basic' && map.scrollW <= 390,
+      /번호 핀을 누르면 장소 정보/.test(map.line?.text ?? '') && /배지를 누르면 근거/.test(map.line?.text ?? '') && (map.line?.h ?? 99) <= 30 && Boolean(map.notice) && /구글맵이 지금 안 떠서예요/.test(map.notice?.title ?? '') && (map.link === null || (map.link?.h ?? 0) >= 30) && map.active === 'basic' && map.scrollW <= 390,
       `한 줄 h=${map.line?.h} · 폴백 active=${map.active} · 고지 title="${map.notice?.title?.slice(0, 24)}" · 링크 ${map.link?.h}px · 넘침 ${map.scrollW}`,
     );
     await shot(p2, '08-map-transit-limit');

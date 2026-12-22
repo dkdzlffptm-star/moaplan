@@ -4,7 +4,7 @@
  *   ② 03c 지도 폴백 설명 상자 문구 동기화 — RouteMap sourceDetail 이 폴백(activeMap basic · storedChoice !== basic)일 때
  *      'OpenStreetMap(오픈스트리트맵) · 구글맵이 지금 안 떠서 기본 지도로 보는 중이에요. 거리·도보는 어림값이고 영업시간·평점은 담기지 않아요.'
  *      · 출처 배지 title·근거 상자 모두 sourceDetail · fallbackNotice 첫 줄·fallbackWhy(46자) 계약 유지
- *   ③ 05c 견본 리포트 무료 반복 정리 — '베타 기간 중 팀 패스를 켜면 내 일정으로 이 모양을 만들 수 있어요.' (v23.107 계약 갱신 · 옛 '팀 패스(지금 무료 · 베타)' 0)
+ *   ③ 05c 견본 리포트 무료 반복 정리 — '베타 기간 중 팀 패스를 켜면 내 일정으로 이 모양을 만들 수 있어요.' (v23.108 계약 갱신 · 옛 '팀 패스(지금 무료 · 베타)' 0)
  *   ④ 페이월 '베타' 표시 한 곳 — 기준 줄 '지금은 베타 기간 · 이 기기 1대에서 30일 체험' 만 · CTA '30일 체험 켜기' ·
  *      칩 '지금 무료 · 실결제 없음' · 약관 밖 '베타' 1회 · 고지에 베타 0
  *   ⑤ 05h 랜드마크 후속 배너 지연 — Toast topActive · PlanScreen landmarkFollowUpReady + 4200ms 안전 타이머 ·
@@ -47,8 +47,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.107', BUILD_TAG);
-  ok(pkg.version === '0.8.107', pkg.version);
+  ok(BUILD_TAG === 'v23.108', BUILD_TAG);
+  ok(pkg.version === '0.8.108', pkg.version);
   for (const name of ['verify:v2398:unit', 'verify:v2398', 'v2398-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }

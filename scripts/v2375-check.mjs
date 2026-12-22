@@ -250,15 +250,17 @@ try {
       return {
         block: one('map-fallback-block'), notice: one('map-route-fallback-notice'), link: one('map-google-route'),
         limit: one('map-transit-limit'), toggle: one('map-meta-toggle'), more: one('map-note-more'), note: one('map-note'),
+        source: one('map-source-badge'), ext: one('map-external-directions'),
         active: document.querySelector('[data-map-active]')?.getAttribute('data-map-active') ?? document.querySelector('[data-map-scope]')?.getAttribute('data-map-active') ?? null,
         scrollW: document.documentElement.scrollWidth,
       };
     });
+    /* v23.108 ③ — 국내 OSM 폴백은 고지 + 메타 헤더(지도 안내 토글·출처 배지) 한 줄 상자로 압축하고, 동선 링크는 아래 '외부 지도 길찾기' 알약이 맡는다. */
     record(
-      '④ 지도 폴백 한 줄 스트립 — 카드 h ≤ 44 · 고지 12px 왼쪽(≤ 20 · title 이유) · 32px 파란 버튼 오른쪽 · 한계 줄 12px ink-soft',
-      map.active === 'basic' && Boolean(map.block && map.notice && map.link) && (map.block?.h ?? 999) <= 44 && (map.notice?.h ?? 999) <= 24 && (map.notice?.fs ?? 0) === 13 && Math.abs((map.notice?.top ?? 0) + (map.notice?.h ?? 0) / 2 - (map.link?.top ?? 0) - (map.link?.h ?? 0) / 2) <= 6 && (map.link?.h ?? 0) === 32 && /rgb\(49, 134, 255\)/.test(map.link?.bg ?? '') && /구글맵 동선 보기/.test(map.link?.text ?? '') && /구글맵이 지금 안 떠서예요/.test(map.notice?.title ?? '') &&
+      '④ 지도 하단 한 줄 압축(v23.108 ③) — 카드 h ≤ 44 · 고지 13px 왼쪽(title 이유) + 지도 안내 토글·출처 배지 오른쪽 · 한계 줄 12px ink-soft · 외부 지도 길찾기 알약',
+      map.active === 'basic' && Boolean(map.block && map.notice && map.toggle && map.source) && (map.block?.h ?? 999) <= 44 && (map.notice?.h ?? 999) <= 24 && (map.notice?.fs ?? 0) === 13 && Math.abs((map.notice?.top ?? 0) + (map.notice?.h ?? 0) / 2 - (map.toggle?.top ?? 0) - (map.toggle?.h ?? 0) / 2) <= 16 && (map.toggle?.text ?? '') === '지도 안내' && (map.source?.text ?? '') === '지도 · OSM' && map.link === null && Boolean(map.ext) && /외부 지도 길찾기/.test(map.ext?.text ?? '') && /구글맵이 지금 안 떠서예요/.test(map.notice?.title ?? '') &&
         Boolean(map.limit) && map.limit?.text === '구간 탭 시 길찾기' && (map.limit?.fs ?? 0) === 12 && map.limit?.color === 'rgb(78, 89, 104)' && (map.limit?.h ?? 99) <= 40 && (map.limit?.right ?? 999) <= 390 && map.scrollW <= 390,
-      map.block ? `active=${map.active} · 카드 ${map.block.h}px · 고지 ${map.notice?.h}px fs=${map.notice?.fs} · 링크 ${map.link?.h}px ${map.link?.bg} · 한계 ${map.limit?.fs}px ${map.limit?.color} h=${map.limit?.h} · map-note ${map.note?.h}px` : `폴백 카드 없음(active=${map.active})`,
+      map.block ? `active=${map.active} · 카드 ${map.block.h}px · 고지 ${map.notice?.h}px fs=${map.notice?.fs} · 토글 "${map.toggle?.text}" · 배지 "${map.source?.text}" · 파란 링크=${map.link ? '있음' : '없음'} · 외부 길찾기 ${map.ext?.h}px · 한계 ${map.limit?.fs}px ${map.limit?.color} h=${map.limit?.h} · map-note ${map.note?.h}px` : `폴백 카드 없음(active=${map.active})`,
     );
     record(
       '⑤ 지도 메타 가독성 — 토글 12px · 자세히 12px · 기본 접힘(기본 줄·배지 숨김) · 닫힌 map-note h ≤ 120',

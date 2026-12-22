@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.107', BUILD_TAG);
-  ok(pkg.version === '0.8.107', pkg.version);
+  ok(BUILD_TAG === 'v23.108', BUILD_TAG);
+  ok(pkg.version === '0.8.108', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -74,13 +74,15 @@ check("② 지도 위 Floating UI — 힌트 칩과 상시 라벨이 같은 자�
 /* ③ */
 check("③ 폴백 카드 — 고지와 '구글맵 앱에서 이 동선 보기'가 한 테두리(설명→행동) · 링크는 브랜드 채움 32px(v23.75 컴팩트)", () => {
   const map = code('src/components/plan/RouteMap.tsx');
-  const wrapperAt = map.indexOf('overflow-hidden rounded-lg border border-[#DCE9FF] bg-[#F7FAFF]');
-  ok(wrapperAt > 0, '폴백 카드(테두리·overflow-hidden)가 없다');
-  const card = map.slice(wrapperAt, wrapperAt + 2600);
+  /* v23.108 ③ — 국내 OSM 폴백은 고지 + 메타 헤더(지도 안내 토글·출처 배지)를 한 상자 한 줄로 압축(flex-wrap) */
+  const wrapperAt = map.indexOf('data-testid="map-fallback-block"');
+  ok(wrapperAt > 0, '폴백 카드(map-fallback-block)가 없다');
+  const card = map.slice(wrapperAt - 400, wrapperAt + 2600);
   const noticeAt = card.indexOf('data-testid="map-route-fallback-notice"');
-  const slotAt = card.indexOf('{link}');
-  ok(noticeAt > 0 && slotAt > noticeAt, '카드 안 순서가 설명(고지) → 행동(링크)이 아니다');
-  ok(/data-testid="map-fallback-block"/.test(card), '폴백 카드에 testid 가 없다');
+  const slotAt = card.indexOf('{mapMetaHead}', noticeAt);
+  ok(noticeAt > 0 && slotAt > noticeAt, '카드 안 순서가 고지 → 메타 헤더(한 줄)가 아니다');
+  ok(/flex flex-wrap items-center justify-between gap-x-1\.5 gap-y-0\.5 rounded-lg border border-\[#DCE9FF\] bg-\[#F7FAFF\] py-1 pl-2\.5 pr-1 max-\[380px\]:gap-x-1/.test(card), '폴백 카드가 한 줄 flex-wrap 상자가 아니다');
+  ok(!/\{mapGoogleRouteLink\}/.test(card.slice(0, card.indexOf(') : fallbackRouteOnly ? (') + 1)), '국내 폴백 상자에 파란 동선 버튼이 남았다');
   /* 링크 본체 — 어느 쪽(카드 안·해외 단독)에서도 같은 모양. */
   const linkAt = map.indexOf('data-testid="map-google-route"');
   ok(linkAt > 0, '동선 링크가 없다');
@@ -91,10 +93,11 @@ check("③ 폴백 카드 — 고지와 '구글맵 앱에서 이 동선 보기'�
   ok(/bg-brand/.test(linkBlock) && /text-white/.test(linkBlock) && /font-extrabold/.test(linkBlock), '동선 링크가 브랜드 채움·굵은 글자가 아니다');
   ok(/min-h-\[32px\]/.test(linkBlock), '동선 링크 높이가 32px 이 아니다');
   ok(/active:bg-brand-600/.test(linkBlock), '누를 때 피드백이 없다');
-  ok(/activeMap === 'basic' && \(overseas \|\| storedChoice !== 'basic'\)/.test(linkBlock), '폴백일 때만 보이는 조건이 아니다');
+  ok(/const fallbackRouteOnly = activeMap === 'basic' && \(overseas \|\| storedChoice !== 'basic'\) && Boolean\(googleRoute\);/.test(map), '해외 폴백 링크 조건이 아니다');
+  ok(/fallbackRouteOnly \? \(\s*<div className="mb-1" data-testid="map-fallback-block">\s*\{mapGoogleRouteLink\}/.test(map), '파란 동선 버튼이 해외 폴백 분기에만 서지 않는다');
   /* 지도 위에 얹히는 폴백 상자가 따로 떠 있지 않다 — 카드로 내려왔다(v23.66 ① 계약 유지). */
   ok(!/data-testid="map-route-fallback-notice"[\s\S]{0,80}absolute/.test(map), '폴백 고지가 다시 지도 위 absolute 로 돌아갔다');
-  return '한 테두리 · 고지 → 32px 브랜드 링크 · 지도 위 absolute 0';
+  return '국내 폴백 한 줄 상자(고지 → 지도 안내·출처) · 파란 32px 브랜드 링크는 해외 폴백 전용 · 지도 위 absolute 0';
 });
 
 /* ④ */

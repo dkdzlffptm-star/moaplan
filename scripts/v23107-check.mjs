@@ -1,12 +1,12 @@
 /**
- * v23.107 화면 검증 (데모, 390×844 · 360×800) — v23.106 제3자 외부 평가 후보 3항목의 실제 화면
+ * v23.108 화면 검증 (데모, 390×844 · 360×800) — v23.106 제3자 외부 평가 후보 3항목의 실제 화면
  *   ① 05c 견본 리포트 하단 '무료' 반복 정리 — '베타 기간 중 팀 패스를 켜면 내 일정으로 이 모양을 만들 수 있어요.'
  *      12px ink-soft(rgb(78,89,104)) · '지금은 전부 무료예요' 0 · 390 한 줄(h≤24) · 360 ≤2줄(h≤40) · 넘침 0
- *   ② 모달 딤 대비 강화 — 페이월(Modal)·게스트 저장 시트(Modal) 오버레이 rgba(11,18,32,0.6)(50→60%) + blur 2px ·
- *      공유 시트(Sheet) 오버레이 rgba(11,18,32,0.55)(45→55%) + blur 2px
+ *   ② 모달 딤 대비 강화 — 페이월(Modal)·게스트 저장 시트(Modal) 오버레이 rgba(11,18,32,0.7)(v23.108 ②: 60→70%) + blur 4px ·
+ *      공유 시트(Sheet) 오버레이 rgba(11,18,32,0.65)(v23.108 ②: 55→65%) + blur 4px
  *   ③ 00-home 360×800 오사카 카드 상단 배지 정렬 — '투표 0'·'일행 0' 한 줄(같은 top) · '예시' 알약 메타 첫 줄 · 카드 h ≤ 130 ·
  *      390px 에서는 기본 간격(gap-x 6/8px) 그대로(회귀 0)
- *   ④ 버전 0.8.107 (v23.107) · ⑤ pageerror 0
+ *   ④ 버전 0.8.108 (v23.108) · ⑤ pageerror 0
  *
  *   npm run build:demo && npm run verify:v23107
  */
@@ -120,7 +120,7 @@ try {
     await ctx.close();
   }
 
-  /* ② 모달 딤 대비 강화 — 페이월(Modal · 0.6 + blur 2px) / 게스트 저장 시트(Modal) / 공유 시트(Sheet · 0.55 + blur 2px) */
+  /* ② 모달 딤 대비 강화 — 페이월(Modal · 0.7 + blur 4px) / 게스트 저장 시트(Modal) / 공유 시트(Sheet · 0.65 + blur 4px) */
   {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'ko-KR', timezoneId: 'Asia/Seoul' });
     await ctx.addInitScript(initScript);
@@ -137,8 +137,8 @@ try {
       return { bg: cs.backgroundColor, blur: cs.backdropFilter || cs.webkitBackdropFilter || 'none' };
     });
     record(
-      '②-paywall 페이월 모달 딤 — 오버레이 rgba(11,18,32,0.6)(50→60%) + backdrop blur 2px',
-      Boolean(payOverlay) && /rgba\(11, 18, 32, 0\.6\)/.test(payOverlay.bg ?? '') && /blur\(2px\)/.test(payOverlay.blur ?? ''),
+      '②-paywall 페이월 모달 딤 — 오버레이 rgba(11,18,32,0.7)(v23.108 ②) + backdrop blur 4px',
+      Boolean(payOverlay) && /rgba\(11, 18, 32, 0\.7\)/.test(payOverlay.bg ?? '') && /blur\(4px\)/.test(payOverlay.blur ?? ''),
       payOverlay ? `bg=${payOverlay.bg} blur=${payOverlay.blur}` : '오버레이 없음',
     );
     await shot(p, '02-paywall-overlay-390');
@@ -158,8 +158,8 @@ try {
       return { bg: cs.backgroundColor, blur: cs.backdropFilter || cs.webkitBackdropFilter || 'none' };
     });
     record(
-      '②-guest-sheet 게스트 저장 시트(모달) 딤 — 오버레이 rgba(11,18,32,0.6) + blur 2px · 뒤 마이 노란 경고 배너 비침 완화',
-      Boolean(sheetOverlay) && /rgba\(11, 18, 32, 0\.6\)/.test(sheetOverlay.bg ?? '') && /blur\(2px\)/.test(sheetOverlay.blur ?? ''),
+      '②-guest-sheet 게스트 저장 시트(모달) 딤 — 오버레이 rgba(11,18,32,0.7) + blur 4px · 뒤 마이 노란 경고 배너 비침 완화',
+      Boolean(sheetOverlay) && /rgba\(11, 18, 32, 0\.7\)/.test(sheetOverlay.bg ?? '') && /blur\(4px\)/.test(sheetOverlay.blur ?? ''),
       sheetOverlay ? `bg=${sheetOverlay.bg} blur=${sheetOverlay.blur}` : '오버레이 없음',
     );
     await p.locator('[data-testid="guest-sheet-login-fold"] summary').click().catch(() => undefined);
@@ -181,8 +181,8 @@ try {
       return { bg: cs.backgroundColor, blur: cs.backdropFilter || cs.webkitBackdropFilter || 'none' };
     });
     record(
-      '②-share 공유 시트(Sheet) 딤 — 오버레이 rgba(11,18,32,0.55)(45→55%) + backdrop blur 2px',
-      Boolean(shareOverlay) && /rgba\(11, 18, 32, 0\.55\)/.test(shareOverlay.bg ?? '') && /blur\(2px\)/.test(shareOverlay.blur ?? ''),
+      '②-share 공유 시트(Sheet) 딤 — 오버레이 rgba(11,18,32,0.65)(v23.108 ②) + backdrop blur 4px',
+      Boolean(shareOverlay) && /rgba\(11, 18, 32, 0\.65\)/.test(shareOverlay.bg ?? '') && /blur\(4px\)/.test(shareOverlay.blur ?? ''),
       shareOverlay ? `bg=${shareOverlay.bg} blur=${shareOverlay.blur}` : '오버레이 없음',
     );
     await ctx.close();
@@ -264,5 +264,5 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.107 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.108 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

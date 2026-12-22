@@ -224,8 +224,8 @@ try {
       return { modal: Boolean(document.querySelector('[data-testid="sample-preview-sheet"]')), done: one('sample-preview-done'), tryPass: one('sample-preview-try-pass'), trial: one('pro-trial-start'), scrollW: document.documentElement.scrollWidth };
     });
     record(
-      `① ${w}px — 샘플 모달 CTA '무료로 써 보기' 축약 — 닫기와 나란히(같은 행 · 40px 이상) · 한 줄 · 오른쪽 여백 16px 이상`,
-      cta.modal && Boolean(cta.done && cta.tryPass) && /닫기/.test(cta.done?.text ?? '') && /무료로 써 보기/.test(cta.tryPass?.text ?? '') && !/팀 패스/.test(cta.tryPass?.text ?? '') && Math.abs((cta.done?.top ?? 0) - (cta.tryPass?.top ?? 99)) <= 2 && (cta.done?.h ?? 0) >= 40 && (cta.tryPass?.h ?? 0) >= 40 && (cta.tryPass?.h ?? 0) <= 44 && (cta.tryPass?.tr?.bottom ?? 99) - (cta.tryPass?.tr?.top ?? 0) <= 20 && (cta.tryPass?.padR ?? 0) >= 16 && (cta.tryPass?.right ?? 999) <= w && cta.scrollW <= w,
+      `① ${w}px — 샘플 모달 CTA '30일 체험 켜기' — 닫기와 나란히(같은 행 · 40px 이상) · 한 줄 · 오른쪽 여백 16px 이상` /* v23.108 ① */,
+      cta.modal && Boolean(cta.done && cta.tryPass) && /닫기/.test(cta.done?.text ?? '') && /30일 체험 켜기/.test(cta.tryPass?.text ?? '') && !/팀 패스/.test(cta.tryPass?.text ?? '') && !/무료로 써 보기/.test(cta.tryPass?.text ?? '') && Math.abs((cta.done?.top ?? 0) - (cta.tryPass?.top ?? 99)) <= 2 && (cta.done?.h ?? 0) >= 40 && (cta.tryPass?.h ?? 0) >= 40 && (cta.tryPass?.h ?? 0) <= 44 && (cta.tryPass?.tr?.bottom ?? 99) - (cta.tryPass?.tr?.top ?? 0) <= 20 && (cta.tryPass?.padR ?? 0) >= 16 && (cta.tryPass?.right ?? 999) <= w && cta.scrollW <= w,
       cta.tryPass ? `닫기 ${cta.done?.w}×${cta.done?.h} · CTA ${cta.tryPass?.w}×${cta.tryPass?.h} "${cta.tryPass?.text}" 글자폭 ${cta.tryPass?.tw} · 오른쪽 여백 ${cta.tryPass?.padR}px` : 'CTA 없음',
     );
     if (w === 390) await shotKeep(p, '02-sample-cta-short');

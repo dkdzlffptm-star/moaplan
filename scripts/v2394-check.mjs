@@ -103,7 +103,7 @@ const createEmptyPlan = async (p) => {
 try {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'ko-KR', timezoneId: 'Asia/Seoul', acceptDownloads: true });
   await ctx.addInitScript(initScript);
-  /* v23.107 — 구글맵 데모 키가 회복된 시간대에는 실제 Google 지도가 떠서 '타일 지연(로딩 막)'이 재현되지 않는다.
+  /* v23.108 — 구글맵 데모 키가 회복된 시간대에는 실제 Google 지도가 떠서 '타일 지연(로딩 막)'이 재현되지 않는다.
      구글 지도 요청은 처음부터 끊어 OSM 폴백으로 가고, OSM 타일 요청은 처음부터 붙잡아 둔다(⑦ 지도 로딩 장면 결정적 재현). */
   const heldRoutes = [];
   await ctx.route(/maps\.googleapis\.com|maps\.gstatic\.com/, (route) => route.abort());
@@ -213,7 +213,7 @@ try {
   await p.waitForTimeout(300);
 
   /* ① 지도 하단 안내 1줄 통합 + ⑦ 지도 로딩 오인 방지(타일 지연) */
-  /* v23.107 — OSM 타일 요청은 컨텍스트 생성 때부터 붙잡아 두었다(⑦ 지도 로딩 장면). */
+  /* v23.108 — OSM 타일 요청은 컨텍스트 생성 때부터 붙잡아 두었다(⑦ 지도 로딩 장면). */
   await p.getByTestId('landmark-next-close').click().catch(() => undefined);
   await p.waitForTimeout(400);
   const mapArea = p.locator('[data-map-scope]').first();

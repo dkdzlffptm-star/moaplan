@@ -40,8 +40,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.107', BUILD_TAG);
-  ok(pkg.version === '0.8.107', pkg.version);
+  ok(BUILD_TAG === 'v23.108', BUILD_TAG);
+  ok(pkg.version === '0.8.108', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -55,7 +55,7 @@ check('② 지도 카드 하단 메타 아코디언 — 기본 접힘(토글 + 1
   ok(/지도 안내/.test(head) && /안내 접기/.test(head) && /map-source-badge/.test(head), "토글 라벨('지도 안내' ↔ '안내 접기')·출처 배지가 없다");
   ok(/aria-expanded=\{metaOpen\}/.test(head) && /aria-controls="map-meta-body"/.test(head), '토글 aria-expanded/controls 가 없다');
   ok(!/data-testid="map-note-more"/.test(head), "v23.80 ② '자세히' 별도 토글이 헤더에 남았다");
-  ok(/flex items-center justify-between gap-1/.test(rm.slice(headAt - 120, headAt)), '헤더가 한 행(flex)이 아니다');
+  ok(/flex items-center gap-1 \$\{fallbackNoticeActive \? 'shrink-0' : 'justify-between'\}/.test(rm.slice(headAt - 160, headAt)), '헤더가 한 행(flex)이 아니다(v23.108 ③)');
   /* 펼침 본문: 배지 4개 한 줄 + 기본 줄 — 안쪽 '근거 더 보기' 없음 */
   const bodyAt = rm.indexOf('{metaOpen && (');
   const body = rm.slice(bodyAt, rm.indexOf('data-testid="map-transit-limit"', bodyAt));
@@ -80,13 +80,13 @@ check('② 지도 카드 하단 메타 아코디언 — 기본 접힘(토글 + 1
 });
 
 /* ③ */
-check("③ 샘플 견본 모달 CTA — '닫기' 옆 '무료로 써 보기'(v23.74 축약) · 3개 진입점 연결 · 실결제 0", () => {
+check("③ 샘플 견본 모달 CTA — '닫기' 옆 '30일 체험 켜기'(v23.108 ① 페이월 용어 통일) · 3개 진입점 연결 · 실결제 0", () => {
   const sp = code('src/components/plan/SamplePreviewSheet.tsx');
   ok(/onTryPass\?: \(\) => void;/.test(sp), 'onTryPass prop 이 없다');
   const tryAt = sp.indexOf('data-testid="sample-preview-try-pass"');
   const doneAt = sp.indexOf('data-testid="sample-preview-done"');
   ok(tryAt > 0 && doneAt > 0, '닫기/팀 패스 CTA 버튼이 없다');
-  ok(/tr\('무료로 써 보기'/.test(sp.slice(tryAt - 800, tryAt + 500)) && !/팀 패스 무료로 써 보기/.test(sp.replace(/\/\*[\s\S]*?\*\//g, '')), "CTA 문구가 '무료로 써 보기'로 축약되지 않았다");
+  ok(/tr\('30일 체험 켜기'/.test(sp.slice(tryAt - 800, tryAt + 500)) && !/무료로 써 보기/.test(sp.replace(/\/\*[\s\S]*?\*\//g, '')), "CTA 문구가 '30일 체험 켜기'(v23.108 ①)로 통일되지 않았다");
   ok(/<div className="mt-2 flex gap-1\.5">/.test(sp.slice(doneAt - 900, doneAt)), "닫기와 CTA 가 나란히(flex) 있지 않다");
   ok(/onClose\(\);\s*onTryPass\(\);/.test(sp), 'CTA 가 모달을 닫고 onTryPass 를 부르지 않는다');
   ok(/flex min-h-\[40px\] flex-1/.test(sp.slice(doneAt - 400, doneAt)) && /min-h-\[40px\] flex-\[1\.5\]/.test(sp.slice(tryAt - 400, tryAt)), '두 버튼이 40px 높이로 나란히 있지 않다');
@@ -99,7 +99,7 @@ check("③ 샘플 견본 모달 CTA — '닫기' 옆 '무료로 써 보기'(v23.
   const pro = code('src/components/ProModal.tsx');
   ok(/const startTrial = \(\) => \{/.test(pro) && /onClick=\{startTrial\}/.test(pro), '페이월 체험 시작 동작이 분리되지 않았다');
   ok(/<SamplePreviewSheet[\s\S]{0,300}onTryPass=\{startTrial\}/.test(pro), '페이월의 샘플 CTA 가 체험 시작으로 이어지지 않는다');
-  return "'닫기' + '무료로 써 보기'(축약) 나란히 · 정산/오프라인→페이월 · 페이월→체험 시작 · 실결제 0";
+  return "'닫기' + '30일 체험 켜기' 나란히 · 정산/오프라인→페이월 · 페이월→체험 시작 · 실결제 0";
 });
 
 /* ④ */

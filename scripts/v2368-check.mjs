@@ -188,6 +188,10 @@ try {
     const block = document.querySelector('[data-testid="map-fallback-block"]');
     const notice = document.querySelector('[data-testid="map-route-fallback-notice"]');
     const link = document.querySelector('[data-testid="map-google-route"]');
+    const metaHead = document.querySelector('[data-testid="map-meta-head"]');
+    const toggle = document.querySelector('[data-testid="map-meta-toggle"]');
+    const source = document.querySelector('[data-testid="map-source-badge"]');
+    const ext = document.querySelector('[data-testid="map-external-directions"]');
     const box = (el) => {
       if (!el) return null;
       const r = el.getBoundingClientRect();
@@ -200,26 +204,34 @@ try {
       notice: box(notice),
       link: box(link),
       linkText: link ? (link.innerText ?? '').replace(/\s+/g, ' ').trim() : null,
+      metaHead: box(metaHead),
+      toggle: box(toggle),
+      source: box(source),
+      ext: box(ext),
+      extText: ext ? (ext.innerText ?? '').replace(/\s+/g, ' ').trim() : null,
       linkCount: document.querySelectorAll('[data-testid="map-google-route"]').length,
+      extCount: document.querySelectorAll('[data-testid="map-external-directions"]').length,
       mapActive: document.querySelector('[data-map-active]')?.getAttribute('data-map-active') ?? null,
       scrollW: document.documentElement.scrollWidth,
     };
   });
   const filledBrand = (card.link?.bg ?? '').match(/rgb\((\d+), (\d+), (\d+)\)/);
+  /* v23.108 ③ — 국내 OSM 폴백은 고지 + 메타 헤더(지도 안내 토글·출처 배지)를 한 상자 한 줄로 압축하고,
+     길찾기 링크는 바로 아래 '외부 지도 길찾기' 알약(map-external-directions) 하나가 맡는다(파란 버튼 걷어냄). */
   record(
-    '② 폴백 — 고지와 동선 링크가 한 테두리 카드 안 한 줄(고지 왼쪽 · 링크 오른쪽)',
-    Boolean(card.block) && Boolean(card.notice) && Boolean(card.link) && Math.abs((card.notice?.top ?? 0) + (card.notice?.bottom ?? 0) - (card.link?.top ?? 0) - (card.link?.bottom ?? 0)) <= 12 && (card.notice?.right ?? 9999) <= (card.link?.left ?? 0) + 1 && (card.notice?.top ?? 0) >= (card.block?.top ?? 0) - 1 && (card.link?.bottom ?? 0) <= (card.block?.bottom ?? 0) + 1,
-    card.block ? `카드 ${card.block.h}px · 고지 ${card.notice?.h}px@${card.notice?.top} · 링크 ${card.link?.h}px@${card.link?.top}` : `카드 없음(map-active=${card.mapActive})`,
+    '② 폴백 한 줄 압축 — 고지(왼쪽) + 지도 안내 토글·출처 배지(오른쪽)가 한 테두리 카드 안 같은 줄 · 카드 h ≤ 44',
+    Boolean(card.block) && Boolean(card.notice) && Boolean(card.toggle) && Boolean(card.source) && (card.block?.h ?? 999) <= 44 && Math.abs((card.notice?.top ?? 0) + (card.notice?.bottom ?? 0) - (card.toggle?.top ?? 0) - (card.toggle?.bottom ?? 0)) <= 16 && (card.notice?.right ?? 9999) <= (card.toggle?.left ?? 0) + 1 && (card.toggle?.right ?? 9999) <= (card.source?.left ?? 0) + 1 && (card.notice?.top ?? 0) >= (card.block?.top ?? 0) - 1 && (card.source?.bottom ?? 0) <= (card.block?.bottom ?? 0) + 1 && card.link === null,
+    card.block ? `카드 ${card.block.h}px · 고지 ${card.notice?.h}px@${card.notice?.top} · 토글 ${card.toggle?.h}px@${card.toggle?.top} · 배지 ${card.source?.h}px@${card.source?.top} · 파란 링크=${card.link ? '있음' : '없음'}` : `카드 없음(map-active=${card.mapActive})`,
   );
   record(
-    '② 동선 링크는 화면에 하나만(중복 렌더 0)',
-    card.linkCount === 1,
-    `map-google-route ${card.linkCount}개`,
+    '② 동선 링크는 화면에 하나만(중복 렌더 0) — 국내 폴백 파란 버튼 0 · 외부 지도 길찾기 알약 1',
+    card.linkCount === 0 && card.extCount === 1,
+    `map-google-route ${card.linkCount}개 · map-external-directions ${card.extCount}개`,
   );
   record(
-    "② '구글맵 앱에서 이 동선 보기' — 32px(v23.75 컴팩트)·브랜드 채움·흰 글자·390 안",
-    (card.link?.h ?? 0) >= 30 && Boolean(filledBrand) && Number(filledBrand?.[1]) === 49 && Number(filledBrand?.[2]) === 134 && /255, 255, 255/.test(card.link?.color ?? '') && Number(card.link?.weight) >= 800 && (card.link?.right ?? 999) <= 390 && card.scrollW <= 390,
-    card.link ? `h=${card.link.h} bg=${card.link.bg} color=${card.link.color} weight=${card.link.weight} 우끝 ${card.link.right}` : '링크 없음',
+    "② '외부 지도 길찾기' 알약 — 36px·brand-50 채움·굵은 글씨·390 안",
+    (card.ext?.h ?? 0) === 36 && /rgb\(238, 245, 255\)/.test(card.ext?.bg ?? '') && Number(card.ext?.weight) >= 700 && /외부 지도 길찾기/.test(card.extText ?? '') && (card.ext?.right ?? 999) <= 390 && card.scrollW <= 390,
+    card.ext ? `h=${card.ext.h} bg=${card.ext.bg} weight=${card.ext.weight} text="${card.extText}" 우끝 ${card.ext.right}` : '알약 없음',
   );
   await shot(p, '02-fallback-card');
 

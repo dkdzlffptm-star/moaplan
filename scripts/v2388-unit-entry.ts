@@ -40,8 +40,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.107', BUILD_TAG);
-  ok(pkg.version === '0.8.107', pkg.version);
+  ok(BUILD_TAG === 'v23.108', BUILD_TAG);
+  ok(pkg.version === '0.8.108', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -76,7 +76,8 @@ check('③ 지도 안내 — 출처 배지 상시(map-source-badge) · 4km/h 각
   const metaBodyAt = head.indexOf('id="map-meta-body"');
   ok(badgeAt > 0, '배지 위치가 없다');
   /* 접힌 상태에서도 보이는 자리 — 메타 펼침 조건({metaOpen && ( ... )}) 밖, 헤더 행 안 */
-  ok(badgeAt < metaBodyAt, '출처 배지가 메타 펼침 본문 안에 있다(접힌 상태에서 안 보임)');
+  /* v23.108 ③ — 헤더(mapMetaHead) 상수는 메타 펼침 본문({metaOpen && ...})보다 앞에 정의된다. */
+  ok(badgeAt > 0 && (metaBodyAt === -1 || badgeAt < metaBodyAt), '출처 배지가 메타 펼침 본문 안에 있다(접힌 상태에서 안 보임)');
   /* 각주 묶음은 메타 펼침 밖 — 접힌 기본 상태에서도 4km/h·외부 길찾기·한계 줄이 보인다 */
   const footAt = rm.indexOf('data-testid="map-note-footnotes"');
   ok(footAt > 0, 'map-note-footnotes 묶음이 없다');

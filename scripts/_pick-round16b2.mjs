@@ -1,5 +1,5 @@
 /**
- * A10 실서버 16라운드 2차 표본 추출 — 16라운드 1차(v23.107-a10-r16b1 · 180건)를 제외한 잔여 824에서
+ * A10 실서버 16라운드 2차 표본 추출 — 16라운드 1차(v23.108-a10-r16b1 · 180건)를 제외한 잔여 824에서
  * 층화로 180건(live.rls 116 · live.rpc 24 · live.limit 40). 가족 안에서 결정적 시드 셔플(0x16b2)로 뽑는다.
  * 90+90 두 회차로 나눠 실행한다(게스트 3개 재사용 · 마지막에 delete_my_account 204).
  *
@@ -63,7 +63,7 @@ for (const family of Object.keys(WANT)) {
 
 const meta = {
   size: ids.length,
-  batch: 'v23.107-a10-r16b2',
+  batch: 'v23.108-a10-r16b2',
   at: new Date().toISOString(),
   pool_total: cases.length - prevInPool,
   round: 16,

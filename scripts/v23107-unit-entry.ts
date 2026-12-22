@@ -1,6 +1,6 @@
 /**
- * v23.107 단위 검증 — v23.106 제3자 외부 평가 후보(무료 범위)를 실제 코드로 확인한다.
- *   ① 버전·서비스워커 일치(package.json · version.ts · sw.js = 0.8.107 / v23.107) · 검사 3종 등록
+ * v23.108 단위 검증 — v23.106 제3자 외부 평가 후보(무료 범위)를 실제 코드로 확인한다.
+ *   ① 버전·서비스워커 일치(package.json · version.ts · sw.js = 0.8.108 / v23.108) · 검사 3종 등록
  *   ② 05c 견본 리포트 하단 '무료' 반복 정리 — '베타 기간 중 팀 패스를 켜면 내 일정으로 이 모양을 만들 수 있어요.'(en 동기화)
  *      · '지금은 전부 무료예요'/'팀 패스(지금 무료 · 베타)' 0 · 12px ink-soft · sample-preview-footer 유지
  *   ③ 모달 backdrop 딤 대비 강화 — Modal 50% → 60% + backdrop-blur-[2px] · Sheet 45% → 55% + backdrop-blur-[2px]
@@ -35,15 +35,15 @@ const NEW_FOOTER = '베타 기간 중 팀 패스를 켜면 내 일정으로 이 
 const NEW_FOOTER_EN = 'During the beta, turn on Team Pass to make this from your own plan.';
 
 /* ① */
-check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.107 검사 3종 등록', () => {
+check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.108 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
   ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.107', BUILD_TAG);
-  ok(pkg.version === '0.8.107', pkg.version);
+  ok(BUILD_TAG === 'v23.108', BUILD_TAG);
+  ok(pkg.version === '0.8.108', pkg.version);
   for (const name of ['verify:v23107:unit', 'verify:v23107', 'v23107-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -68,18 +68,18 @@ check("② 05c 견본 리포트 하단 무료 반복 정리 — '베타 기간 �
 });
 
 /* ③ */
-check('③ 모달 backdrop 딤 대비 강화 — Modal 50→60% + blur 2px · Sheet 45→55% + blur 2px', () => {
+check('③ 모달 backdrop 딤 대비 강화 — v23.108 ②: Modal 70% + blur 4px · Sheet 65% + blur 4px(직전 60/55% + blur 2px)', () => {
   const m = code('src/components/ui/Modal.tsx');
   const s = code('src/components/ui/Sheet.tsx');
-  ok(/className="fixed inset-0 z-\[940\] flex items-center justify-center bg-\[#0B1220\]\/60 px-5 backdrop-blur-\[2px\] animate-fade-in"/.test(m), 'Modal 오버레이가 60% + blur 2px 가 아니다');
-  ok(!/bg-\[#0B1220\]\/50/.test(m), 'Modal 옛 50% 딤이 남았다');
-  ok(/className="fixed inset-0 z-\[900\] flex justify-center bg-\[#0B1220\]\/55 backdrop-blur-\[2px\] animate-fade-in"/.test(s), 'Sheet 오버레이가 55% + blur 2px 가 아니다');
-  ok(!/bg-\[#0B1220\]\/45/.test(s), 'Sheet 옛 45% 딤이 남았다');
+  ok(/className="fixed inset-0 z-\[940\] flex items-center justify-center bg-\[#0B1220\]\/70 px-5 backdrop-blur-\[4px\] animate-fade-in"/.test(m), 'Modal 오버레이가 70% + blur 4px 가 아니다');
+  ok(!/bg-\[#0B1220\]\/60/.test(m), 'Modal 옛 60% 딤이 남았다');
+  ok(/className="fixed inset-0 z-\[900\] flex justify-center bg-\[#0B1220\]\/65 backdrop-blur-\[4px\] animate-fade-in"/.test(s), 'Sheet 오버레이가 65% + blur 4px 가 아니다');
+  ok(!/bg-\[#0B1220\]\/55/.test(s), 'Sheet 옛 55% 딤이 남았다');
   const chk = read('scripts/v23107-check.mjs');
-  ok(/rgba\\\(11, 18, 32, 0\\\.6\\\)/.test(chk) && /rgba\\\(11, 18, 32, 0\\\.55\\\)/.test(chk) && /blur\\\(2px\\\)/.test(chk), '화면 검사가 모달·시트 딤 값을 확인하지 않는다');
+  ok(/rgba\\\(11, 18, 32, 0\\\.7\\\)/.test(chk) && /rgba\\\(11, 18, 32, 0\\\.65\\\)/.test(chk) && /blur\\\(4px\\\)/.test(chk), '화면 검사가 모달·시트 딤 값을 확인하지 않는다');
   const live = read('scripts/v23107-live-shots.mjs');
   ok(live.includes('⑥b-0 라이브 모달 딤') && live.includes('⑦-e 라이브 게스트 시트 모달 딤'), '라이브 검사가 모달 딤(⑥b-0·⑦-e)을 확인하지 않는다');
-  return 'Modal bg #0B1220/60 + blur(2px) · Sheet #0B1220/55 + blur(2px) · 이전 50% / 45%';
+  return 'Modal bg #0B1220/70 + blur(4px) · Sheet #0B1220/65 + blur(4px) · 이전 60% / 55% + blur 2px(v23.108 ②)';
 });
 
 /* ④ */
@@ -131,5 +131,5 @@ check('⑤ 무료 원칙·보류 항목 불변 · animate-spin motion-reduce 동
 });
 
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.107 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.108 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

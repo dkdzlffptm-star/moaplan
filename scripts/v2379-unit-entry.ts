@@ -39,8 +39,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.107', BUILD_TAG);
-  ok(pkg.version === '0.8.107', pkg.version);
+  ok(BUILD_TAG === 'v23.108', BUILD_TAG);
+  ok(pkg.version === '0.8.108', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -50,10 +50,10 @@ check('② 지도 폴백 카드 한 줄 스트립 — 고지 왼쪽 + 구글맵 
   const blockAt = rm.indexOf('data-testid="map-fallback-block"');
   ok(blockAt > 0, 'map-fallback-block 이 없다');
   const block = rm.slice(Math.max(0, blockAt - 700), blockAt + 2600);
-  ok(/flex items-center justify-between gap-1\.5 overflow-hidden rounded-lg border border-\[#DCE9FF\] bg-\[#F7FAFF\] py-1 pl-2\.5 pr-1/.test(block), '폴백 스트립이 한 줄 flex 가 아니다');
+  ok(/flex flex-wrap items-center justify-between gap-x-1\.5 gap-y-0\.5 rounded-lg border border-\[#DCE9FF\] bg-\[#F7FAFF\] py-1 pl-2\.5 pr-1 max-\[380px\]:gap-x-1/.test(block), '폴백 스트립이 한 줄 flex-wrap 가 아니다(v23.108 ③)');
   const noticeAt = block.indexOf('data-testid="map-route-fallback-notice"');
-  const slotAt = block.indexOf('{link}', noticeAt);
-  ok(noticeAt > 0 && slotAt > noticeAt, '고지 → 버튼 순서가 아니다');
+  const slotAt = block.indexOf('{mapMetaHead}', noticeAt);
+  ok(noticeAt > 0 && slotAt > noticeAt, '고지 → 지도 안내·출처 한 줄 순서가 아니다(v23.108 ③)');
   ok(/text-\[13px\] font-bold leading-snug text-ink/.test(block), '고지 글자가 13px 굵은 글씨가 아니다');
   ok(/trText\('기본 지도로 보는 중', 'Basic map'\)/.test(block), "짧은 고지 문구('기본 지도로 보는 중')가 없다");
   ok(/MAP_TEXT\.fallbackNotice/.test(block) && /MAP_TEXT\.fallbackWhy/.test(block), '전체 안내·이유가 MAP_TEXT 한 곳을 쓰지 않는다');
@@ -66,11 +66,11 @@ check('② 지도 폴백 카드 한 줄 스트립 — 고지 왼쪽 + 구글맵 
   ok(/min-h-\[32px\]/.test(link), '동선 버튼이 32px 가 아니다');
   ok(/bg-brand/.test(link) && /text-white/.test(link) && /font-extrabold/.test(link), '동선 버튼이 브랜드 채움·굵은 글자가 아니다');
   ok(/trText\('구글맵 동선 보기'/.test(link), "동선 버튼 라벨이 '구글맵 동선 보기'가 아니다");
-  ok(/activeMap === 'basic' && \(overseas \|\| storedChoice !== 'basic'\)/.test(link), '폴백일 때만 보이는 조건이 아니다');
+  ok(/const fallbackRouteOnly = activeMap === 'basic' && \(overseas \|\| storedChoice !== 'basic'\) && Boolean\(googleRoute\);/.test(rm), '해외 폴백 링크 조건이 아니다');
   ok(/aria-label=\{trText\('구글맵 앱에서 이 동선 보기 — 무료 · 새 창'/.test(link), 'aria 에 무료·새 창 안내가 없다');
   ok(!/무료 · 새 창<\/span>/.test(link), '보이는 무료 표기가 아직 버튼 안에 남았다');
   ok(!/data-testid="map-route-fallback-notice"[\s\S]{0,80}absolute/.test(rm), '폴백 고지가 지도 위 absolute 로 돌아갔다');
-  return '한 줄 스트립 · 고지 12px(짧은 문구+sr-only 전체) · 32px 브랜드 버튼(구글맵 동선 보기, 무료는 aria/title)';
+  return '한 줄 상자(고지+지도 안내 토글·출처 배지) · 고지 13px(짧은 문구+sr-only 전체) · 32px 브랜드 버튼은 해외 폴백 전용(무료는 aria/title)';
 });
 
 /* ③ */

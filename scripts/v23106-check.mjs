@@ -1,5 +1,5 @@
 /**
- * v23.107 화면 검증 (데모, 390×844 · 360×800) — v23.105 제3자 외부 평가 후보 3항목의 실제 화면
+ * v23.108 화면 검증 (데모, 390×844 · 360×800) — v23.105 제3자 외부 평가 후보 3항목의 실제 화면
  *   ① 페이월 무료 문구 다이어트(4곳 → 2곳) — '지금 무료' 2곳(가격 박스 + CTA 칩)만 · 기준 줄 '지금은 베타 기간 · 이 기기 1대에서 30일 체험' 1줄 ·
  *      CTA '30일 체험 켜기'(무료·결제 없이 0) · 칩 '지금 무료 · 실결제 없음' · 노트 '누르면 30일 기능이 바로 켜져요' ·
  *      아코디언 펼침 끝까지 스크롤 시 약관 마지막 줄이 고정 CTA 위로 ≥12px · pt 10px/pb 16px · 넘침 0
@@ -7,7 +7,7 @@
  *      390·360 모두 2줄(h≤38) · 시트 h≤743 · 스크롤 0 · '자세히 보기' 안 원래 사실 문장 유지
  *   ③ 공유 시트 상단 설명 1줄 — 부제 '링크를 아는 사람은 일정을 보고 좋아요를 남겨요.' 1줄(h≤22) · 링크 패널 설명
  *      '링크로 바로 보고, 함께 장소를 추가하려면 닉네임으로 참여해요.' 1줄(h≤18) · 390·360 · 넘침 0
- *   ④ 버전 0.8.107 (v23.107) · ⑤ pageerror 0
+ *   ④ 버전 0.8.108 (v23.108) · ⑤ pageerror 0
  *
  *   npm run build:demo && npm run verify:v23106
  */
@@ -262,5 +262,5 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.107 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.108 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

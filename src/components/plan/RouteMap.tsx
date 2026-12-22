@@ -357,6 +357,72 @@ export function RouteMap({
     return rows;
   }, [located]);
 
+  /** v23.108 ③ — 국내 OSM 폴백(구글맵 데모 키 소진 등): 지도 아래 안내를 한 줄로 압축한다. */
+  const fallbackNoticeActive = canSwitchMap && !overseas && activeMap === 'basic' && storedChoice !== 'basic';
+  const fallbackRouteOnly = activeMap === 'basic' && (overseas || storedChoice !== 'basic') && Boolean(googleRoute);
+  /**
+   * v23.108 ③ — 지도 하단 메타 헤더(지도 안내 토글 + 출처 배지). 국내 OSM 폴백일 때는 폴백 고지와 **한 줄**에
+   * 합치기 위해 이 요소를 폴백 상자 안에 넣고, 그 밖에는 예전처럼 지도 아래 자기 줄에 둔다.
+   * v23.73 ① — 지도 카드 하단 메타 아코디언: 접힌 기본 상태에서는 토글과 출처 배지 한 줄만 남는다.
+   */
+  const mapMetaHead = (
+    <div className={`flex items-center gap-1 ${fallbackNoticeActive ? 'shrink-0' : 'justify-between'}`} data-testid="map-meta-head">
+      <button
+        type="button"
+        aria-expanded={metaOpen}
+        aria-controls="map-meta-body"
+        onClick={() =>
+          setMetaOpen((prev) => {
+            const next = !prev;
+            /* 접을 때 열려 있던 배지 근거도 함께 닫는다 — 보이지 않는 배지의 근거만 남지 않게. */
+            if (!next) setBadgeDetail(null);
+            return next;
+          })
+        }
+        className="relative -my-1 inline-flex min-h-[26px] items-center gap-1 rounded-full px-1.5 text-[12px] font-bold text-ink-soft after:absolute after:-bottom-[9px] after:-top-[9px] after:left-0 after:right-0 after:content-[''] active:bg-[#F2F4F6] max-[380px]:px-1"
+        title={trText('지도 안내와 데이터 출처·배지 근거를 펼쳐 봐요', 'Show the map guide, data sources and badge basis')}
+        data-testid="map-meta-toggle"
+      >
+        <Info size={11} />
+        {metaOpen ? trText('안내 접기', 'Hide guide') : trText('지도 안내', 'Map guide')}
+        <ChevronDown size={11} className={`transition-transform ${metaOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
+      </button>
+      {/*
+       * v23.88 ② — 접힌 기본 상태에서도 지금 그려진 지도 자료의 출처를 배지로 늘 보이게(Claude:
+       * "OSM 폴백 중임을 작은 라벨로 밝히고, 출처 배지를 상시 표시"). 토글 라벨은 '지도 안내'로 짧게 두고
+       * 출처는 이 배지 하나가 맡는다 — 같은 OSM 을 한 줄에 두 번 적지 않는다.
+       */}
+      <span
+        className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#F2F4F6] px-2 py-0.5 text-[12px] font-bold tracking-tight text-ink-soft max-[380px]:px-1.5"
+        data-testid="map-source-badge"
+        title={trText('지금 그려진 지도 자료의 출처', 'Source of the map drawn now')}
+      >
+        <span className="h-1.5 w-1.5 rounded-full bg-[#8B95A1]" aria-hidden="true" />
+        {trText('지도', 'Map')} · {mapSourceLabel}
+      </span>
+      {/*
+       * v23.80 ② — 별도 '자세히' 토글을 걷어냈다(토글→배지→근거→자세히 3~4단계 지적).
+       * 이제 '지도 안내' 한 번을 누르면 배지·기본 줄·상세 안내가
+       * 모두 그 자리에서 열린다 — 배지 근거만 알고 싶을 때 배지를 한 번 더 누르는 선택은 그대로다.
+       */}
+    </div>
+  );
+  /** v23.63 ⑤ — 기본 지도(폴백)에서 Day 동선을 그대로 구글맵으로 넘기는 무료 링크(해외 폴백에서 단독으로 선다). */
+  const mapGoogleRouteLink = googleRoute ? (
+    <a
+      href={googleRoute}
+      target="_blank"
+      rel="noreferrer"
+      data-testid="map-google-route"
+      aria-label={trText('구글맵 앱에서 이 동선 보기 — 무료 · 새 창', 'Open this route in Google Maps — free · new tab')}
+      title={trText('무료 · 새 창에서 구글맵 앱으로 이 동선을 열어요', 'Free · opens this route in Google Maps in a new tab')}
+      className="mb-1 flex min-h-[32px] shrink-0 items-center gap-1 rounded-lg bg-brand px-2.5 py-1 text-[12px] font-extrabold text-white active:bg-brand-600"
+    >
+      <CornerUpRight size={12} className="shrink-0" aria-hidden />
+      <span className="whitespace-nowrap">{trText('구글맵 동선 보기', 'Google Maps route')}</span>
+    </a>
+  ) : null;
+
   return (
     <div ref={rootRef} className="card overflow-hidden">
       <div className="flex items-center justify-between gap-2 border-b border-[#F2F4F6] px-3.5 py-2.5">
@@ -525,114 +591,51 @@ export function RouteMap({
              * 행동 버튼은 v23.64 의 연한 배경 링크에서 **브랜드 채움 버튼**(36px·11px 흰 글자)으로 올려
              * '폴백 안내·구글맵 링크가 눈에 안 들어온다'는 지적(GPT·Claude)을 같은 자리에서 해결한다.
              */}
-            {(() => {
-              const showNotice = canSwitchMap && !overseas && activeMap === 'basic' && storedChoice !== 'basic';
-              const showRoute = activeMap === 'basic' && (overseas || storedChoice !== 'basic') && Boolean(googleRoute);
-              if (!showNotice && !showRoute) return null;
-              const link = googleRoute ? (
-                <a
-                  href={googleRoute}
-                  target="_blank"
-                  rel="noreferrer"
-                  data-testid="map-google-route"
-                  aria-label={trText('구글맵 앱에서 이 동선 보기 — 무료 · 새 창', 'Open this route in Google Maps — free · new tab')}
-                  title={trText('무료 · 새 창에서 구글맵 앱으로 이 동선을 열어요', 'Free · opens this route in Google Maps in a new tab')}
-                  className={`flex min-h-[32px] shrink-0 items-center gap-1 bg-brand text-[12px] font-extrabold text-white active:bg-brand-600 ${showNotice ? 'rounded-btn px-2' : 'mb-1 rounded-lg px-2.5 py-1'}`}
+            {/*
+             * v23.108 ③ — 국내 OSM 폴백이면 폴백 고지와 메타 헤더(지도 안내 토글 + 출처 배지)를 **한 줄**로 합친다.
+             * v23.107 까지는 ① 고지 + 구글맵 동선 버튼 ② 지도 안내 토글 + 출처 배지 ③ 도보 각주 + 외부 길찾기 3줄(119px)이었다.
+             * 위 두 줄을 한 상자 한 줄로 접고, 길찾기 링크는 바로 아래 '외부 지도 길찾기' 알약 하나가 맡는다
+             * (같은 주소를 두 번 보여 주던 파란 '구글맵 동선 보기' 버튼은 걷어냈다 — Gemini Pro: 지도 아래 안내 적층).
+             * 360px 처럼 폭이 좁으면 토글·출처 배지만 둘째 줄로 가볍게 접힌다(flex-wrap).
+             * 해외 폴백(고지 없음)은 예전처럼 구글맵 동선 버튼 한 줄이 단독으로 선다.
+             */}
+            {fallbackNoticeActive ? (
+              <div
+                className="mb-2.5 flex flex-wrap items-center justify-between gap-x-1.5 gap-y-0.5 rounded-lg border border-[#DCE9FF] bg-[#F7FAFF] py-1 pl-2.5 pr-1 max-[380px]:gap-x-1"
+                data-testid="map-fallback-block"
+              >
+                <div
+                  className="flex min-w-0 items-center gap-1.5 text-[13px] font-bold leading-snug text-ink"
+                  data-testid="map-route-fallback-notice"
+                  role="status"
+                  title={trText(MAP_TEXT.fallbackWhy.ko, MAP_TEXT.fallbackWhy.en)}
+                  aria-label={trText(
+                    '기본 지도로 보고 있어요. 핀과 동선은 그대로 보이고, 길찾기는 구글맵으로 열 수 있어요.',
+                    'Showing the basic map. Pins and routes stay as they are; directions open in Google Maps.',
+                  )}
                 >
-                  <CornerUpRight size={12} className="shrink-0" aria-hidden />
-                  <span className="whitespace-nowrap">{trText('구글맵 동선 보기', 'Google Maps route')}</span>
-                </a>
-              ) : null;
-              if (!showNotice) return <div className="mb-1" data-testid="map-fallback-block">{link}</div>;
-              /*
-               * v23.79 ① — 폴백 고지와 동선 버튼을 **한 줄 스트립**으로 통합한다(3자 공통 1순위: 지도 아래 안내 카드 밀도).
-               * 예전에는 고지 한 줄(24px) + 32px 파란 버튼이 세로로 쌓여 카드가 58px 이었다 — 한 줄(40px)로 줄여
-               * 지도와 아래 이동 구간 목록이 한눈에 보이게 한다. 보이는 고지는 짧게 '기본 지도로 보는 중'만 두고
-               * 전체 문장(MAP_TEXT.fallbackNotice)과 이유(fallbackWhy)는 sr-only·title·aria 에 그대로 남긴다.
-               */
-              return (
-                <div className="mb-1 flex items-center justify-between gap-1.5 overflow-hidden rounded-lg border border-[#DCE9FF] bg-[#F7FAFF] py-1 pl-2.5 pr-1" data-testid="map-fallback-block">
-                  <div
-                    className="flex min-w-0 flex-1 items-center gap-1.5 text-[13px] font-bold leading-snug text-ink"
-                    data-testid="map-route-fallback-notice"
-                    role="status"
-                    title={trText(MAP_TEXT.fallbackWhy.ko, MAP_TEXT.fallbackWhy.en)}
-                    aria-label={trText(
-                      '기본 지도로 보고 있어요. 핀과 동선은 그대로 보이고, 길찾기는 구글맵으로 열 수 있어요.',
-                      'Showing the basic map. Pins and routes stay as they are; directions open in Google Maps.',
-                    )}
-                  >
-                    <span className="flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full bg-[#EEF5FF] text-brand" aria-hidden="true">
-                      <Info size={10} />
-                    </span>
-                    <span className="min-w-0 truncate" aria-hidden="true">
-                      {trText('기본 지도로 보는 중', 'Basic map')}
-                    </span>
-                    <span className="sr-only">
-                      {trText(MAP_TEXT.fallbackNotice.ko, MAP_TEXT.fallbackNotice.en)}
-                      {' — '}
-                    </span>
-                    <span className="sr-only" data-testid="map-route-fallback-why">
-                      {trText(MAP_TEXT.fallbackWhy.ko, MAP_TEXT.fallbackWhy.en)}
-                    </span>
-                  </div>
-                  {link}
+                  <span className="flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full bg-[#EEF5FF] text-brand" aria-hidden="true">
+                    <Info size={10} />
+                  </span>
+                  <span className="min-w-0 truncate" aria-hidden="true">
+                    {trText('기본 지도로 보는 중', 'Basic map')}
+                  </span>
+                  <span className="sr-only">
+                    {trText(MAP_TEXT.fallbackNotice.ko, MAP_TEXT.fallbackNotice.en)}
+                    {' — '}
+                  </span>
+                  <span className="sr-only" data-testid="map-route-fallback-why">
+                    {trText(MAP_TEXT.fallbackWhy.ko, MAP_TEXT.fallbackWhy.en)}
+                  </span>
                 </div>
-              );
-            })()}
-            {/*
-             * v23.68 ③ — v23.64 ③ 의 "첫 줄" 링크를 **폴백 카드 안 행동 버튼**으로 흡수하며 이 자리의
-             * 중복 링크를 걷어냈다(2026-12-18 자체 발견: 카드 안 버튼과 이 링크가 함께 그려져 같은 링크가
-             * 두 번 보였다). 자리 계약(배지 위 · 펌침과 무관)은 카드가 그대로 지킡다.
-             */}
-            {/*
-             * v23.73 ① — 지도 카드 하단 메타 아코디언(Gemini 1순위).
-             * v23.72 까지 지도 아래에 [배지 줄] + [기본 안내 줄 + 자세히] + [한계 줄]이 늘 펼쳐져 있어
-             * 메타 텍스트가 5단으로 쌓였다. 출처 배지·기본 안내 줄·배지 근거는 **하나의 접이식**
-             * ('지도 안내 · 데이터 출처') 안으로 모으고, 접힌 상태에서는 그 토글 한 줄과 11px 한계 줄만 남긴다.
-             * '자세히'(map-note-more → map-note-detail) 계약과 각 배지를 눌러 근거를 여는(v23.52 ①) 계약은 그대로다.
-             * 펼친 상태의 배지 4개(지도·이동시간·장소·대중교통)는 한 줄에 나란히 — '근거 더 보기' 안쪽 접기는 없앴다.
-             */}
-            <div className="flex items-center justify-between gap-1" data-testid="map-meta-head">
-              <button
-                type="button"
-                aria-expanded={metaOpen}
-                aria-controls="map-meta-body"
-                onClick={() =>
-                  setMetaOpen((prev) => {
-                    const next = !prev;
-                    /* 접을 때 열려 있던 배지 근거도 함께 닫는다 — 보이지 않는 배지의 근거만 남지 않게. */
-                    if (!next) setBadgeDetail(null);
-                    return next;
-                  })
-                }
-                className="relative -my-1 inline-flex min-h-[26px] items-center gap-1 rounded-full px-1.5 text-[12px] font-bold text-ink-soft after:absolute after:-bottom-[9px] after:-top-[9px] after:left-0 after:right-0 after:content-[''] active:bg-[#F2F4F6]"
-                title={trText('지도 안내와 데이터 출처·배지 근거를 펼쳐 봐요', 'Show the map guide, data sources and badge basis')}
-                data-testid="map-meta-toggle"
-              >
-                <Info size={11} />
-                {metaOpen ? trText('안내 접기', 'Hide guide') : trText('지도 안내', 'Map guide')}
-                <ChevronDown size={11} className={`transition-transform ${metaOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
-              </button>
-              {/*
-               * v23.88 ② — 접힌 기본 상태에서도 지금 그려진 지도 자료의 출처를 배지로 늘 보이게(Claude:
-               * "OSM 폴백 중임을 작은 라벨로 밝히고, 출처 배지를 상시 표시"). 토글 라벨은 '지도 안내'로 짧게 두고
-               * 출처는 이 배지 하나가 맡는다 — 같은 OSM 을 한 줄에 두 번 적지 않는다.
-               */}
-              <span
-                className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#F2F4F6] px-2 py-0.5 text-[12px] font-bold tracking-tight text-ink-soft"
-                data-testid="map-source-badge"
-                title={trText('지금 그려진 지도 자료의 출처', 'Source of the map drawn now')}
-              >
-                <span className="h-1.5 w-1.5 rounded-full bg-[#8B95A1]" aria-hidden="true" />
-                {trText('지도', 'Map')} · {mapSourceLabel}
-              </span>
-              {/*
-               * v23.80 ② — 별도 '자세히' 토글을 걷어냈다(토글→배지→근거→자세히 3~4단계 지적).
-               * 이제 '지도 안내' 한 번을 누르면 배지·기본 줄·상세 안내가
-               * 모두 그 자리에서 열린다 — 배지 근거만 알고 싶을 때 배지를 한 번 더 누르는 선택은 그대로다.
-               */}
-            </div>
+                {mapMetaHead}
+              </div>
+            ) : fallbackRouteOnly ? (
+              <div className="mb-1" data-testid="map-fallback-block">
+                {mapGoogleRouteLink}
+              </div>
+            ) : null}
+            {!fallbackNoticeActive && mapMetaHead}
             {metaOpen && (
               /* v23.99 ④ — 펼침 높이를 조금 더 컴팩트하게(여백·간격 소폭 축소 · 문구·배지·계약 그대로). */
               <div id="map-meta-body" className="mt-1" data-testid="map-meta-body">
