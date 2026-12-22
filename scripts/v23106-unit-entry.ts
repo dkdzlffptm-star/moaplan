@@ -1,6 +1,6 @@
 /**
- * v23.108 단위 검증 — v23.105 제3자 외부 평가 후보(무료 범위)를 실제 코드로 확인한다.
- *   ① 버전·서비스워커 일치(package.json · version.ts · sw.js = 0.8.108 / v23.108) · 검사 3종 등록
+ * v23.109 단위 검증 — v23.105 제3자 외부 평가 후보(무료 범위)를 실제 코드로 확인한다.
+ *   ① 버전·서비스워커 일치(package.json · version.ts · sw.js = 0.8.109 / v23.109) · 검사 3종 등록
  *   ② 페이월 무료 문구 다이어트(4곳 → 2곳) — 가격 박스 '지금 무료' + CTA 칩 '지금 무료 · 실결제 없음'만 남기고
  *      기준 줄은 '지금은 베타 기간 · 이 기기 1대에서 30일 체험', CTA 는 '30일 체험 켜기'로 압축
  *   ③ 게스트 저장 시트 상단 설명 20~30% 축약(60자 → 47자) · 같은 사실은 '자세히 보기'(guest-save-risk)에 유지
@@ -33,15 +33,15 @@ const read = (file: string) => readFileSync(file, 'utf8');
 const code = (file: string) => read(file).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 
 /* ① */
-check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.108 검사 3종 등록', () => {
+check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.109 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
   ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.108', BUILD_TAG);
-  ok(pkg.version === '0.8.108', pkg.version);
+  ok(BUILD_TAG === 'v23.109', BUILD_TAG);
+  ok(pkg.version === '0.8.109', pkg.version);
   for (const name of ['verify:v23106:unit', 'verify:v23106', 'v23106-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -62,7 +62,7 @@ check("② 페이월 무료 문구 다이어트(4곳 → 2곳) — 가격 박스
   ok(statusFree === 2, `'지금 무료' 문구가 2곳이 아니다: ${statusFree}`);
   ok(!/pro-status-now[\s\S]{0,300}무료/.test(pm.slice(pm.indexOf('data-testid="pro-status-now"') - 200, pm.indexOf('data-testid="pro-status-now"') + 300)), '기준 줄에 무료가 남았다');
   ok(!/pro-trial-start[\s\S]{0,400}무료/.test(pm.slice(pm.indexOf('data-testid="pro-trial-start"'), pm.indexOf('data-testid="pro-trial-start"') + 500)), 'CTA 버튼에 무료가 남았다');
-  ok(/tr\(\s*'누르면 30일 기능이 바로 켜져요',\s*'Turns on 30-day features right away',?\s*\)/.test(pm), 'CTA 옆 노트가 바뀌었다');
+  ok(/tr\(\s*'누르면 바로 켜져요',\s*'Turns on right away',?\s*\)/.test(pm), 'CTA 옆 노트가 바뀌었다');
   const chk = read('scripts/v23106-check.mjs');
   ok(/지금 무료/.test(chk) && /30일 체험 켜기/.test(chk), '화면 검사가 페이월 무료 문구 다이어트를 확인하지 않는다');
   return "가격 박스 '지금 무료' + 칩 '지금 무료 · 실결제 없음' 2곳 · 기준 줄 '지금은 베타 기간 · 이 기기 1대에서 30일 체험' · CTA '30일 체험 켜기'";
@@ -131,5 +131,5 @@ check('⑤ 무료 원칙·보류 항목 불변 · animate-spin motion-reduce 동
 });
 
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.108 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.109 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

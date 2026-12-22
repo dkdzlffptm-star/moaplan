@@ -40,8 +40,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.108', BUILD_TAG);
-  ok(pkg.version === '0.8.108', pkg.version);
+  ok(BUILD_TAG === 'v23.109', BUILD_TAG);
+  ok(pkg.version === '0.8.109', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -123,8 +123,8 @@ check('⑤ 지도 로딩/폴백 일관성 — 구글맵 로딩 배경 mp-map-fal
   ok(/role="status"/.test(lfBlock), '기본 지도 로딩 알약이 상태로 읽히지 않는다');
   ok(/bg-white\/95/.test(gmBlock) && /bg-white\/95/.test(lfBlock), '로딩 알약 배경이 두 지도에서 다르다');
   const rm = code('src/components/plan/RouteMap.tsx');
-  ok(/const fallbackNoticeActive = canSwitchMap && !overseas && activeMap === 'basic' && storedChoice !== 'basic';/.test(rm), '국내 폴백 스트립 조건이 바뀌었다(v23.108 ③)');
-  ok(/const fallbackRouteOnly = activeMap === 'basic' && \(overseas \|\| storedChoice !== 'basic'\) && Boolean\(googleRoute\);/.test(rm), '동선 링크 조건이 바뀌었다(v23.108 ③)');
+  ok(/const fallbackNoticeActive = canSwitchMap && !overseas && activeMap === 'basic' && storedChoice !== 'basic';/.test(rm), '국내 폴백 스트립 조건이 바뀌었다(v23.109 ③)');
+  ok(/const fallbackRouteOnly = activeMap === 'basic' && \(overseas \|\| storedChoice !== 'basic'\) && Boolean\(googleRoute\);/.test(rm), '동선 링크 조건이 바뀌었다(v23.109 ③)');
   ok(/기본 지도로 보는 중/.test(rm) && /map-route-fallback-notice/.test(rm) && /map-google-route/.test(rm), '폴백 스트립 구성이 바뀌었다');
   return "구글맵 로딩 mp-map-fallback · 알약 top-[46px] 가운데 role=status(두 지도 동일) · 국내 폴백 한 줄 스트립·해외 링크 유지";
 });

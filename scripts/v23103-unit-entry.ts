@@ -1,9 +1,9 @@
 /**
- * v23.108 단위 검증 — v23.102 제3자 외부 평가 후보(무료 범위)를 실제 코드로 확인한다.
- *   ① 버전·서비스워커 일치(package.json · version.ts · sw.js = 0.8.108 / v23.108) · 검사 3종 등록
+ * v23.109 단위 검증 — v23.102 제3자 외부 평가 후보(무료 범위)를 실제 코드로 확인한다.
+ *   ① 버전·서비스워커 일치(package.json · version.ts · sw.js = 0.8.109 / v23.109) · 검사 3종 등록
  *   ② 14 상단 토스트 문구 축약 — '다시 시도했지만 아직 못 불러왔어요'(말줄임 없이 한 줄 · placement 'top' 유지)
  *   ③ 위치 공유 띠 세로 간격 — index.css 상단 토스트 동안 live-hint margin-top 12px · LAYOUT.toastStripGap(≥16)
- *   ④ 05b 페이월 중복 고지 축약 — CTA 옆 고지는 '누르면 30일 기능이 바로 켜져요'만(출시 후 조건은 기준 줄 한 곳)
+ *   ④ 05b 페이월 중복 고지 축약 — CTA 옆 고지는 '누르면 바로 켜져요'만(출시 후 조건은 기준 줄 한 곳)
  *      + 포토북 행을 다른 칸과 같은 한 칸(col-span-2 · justify-between · 24px)으로 정렬 통일
  *   ⑤ 상단 띠 2겹 정리 — 게스트 백업 띠가 뜨면 '위치 공유' 말풍선은 미룬다(닫지 않음)
  *   ⑥ 게스트 로그인 전환 안내 상시화 — 로그인 버튼 위 '기존 일정은 백업 파일로 옮길 수 있어요'(시트 2곳 + 마이)
@@ -63,15 +63,15 @@ const fakeLocalStorage = {
 Object.defineProperty(globalThis, 'localStorage', { value: fakeLocalStorage, configurable: true, writable: true });
 
 /* ① */
-check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.108 검사 3종 등록', () => {
+check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.109 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
   ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.108', BUILD_TAG);
-  ok(pkg.version === '0.8.108', pkg.version);
+  ok(BUILD_TAG === 'v23.109', BUILD_TAG);
+  ok(pkg.version === '0.8.109', pkg.version);
   for (const name of ['verify:v23103:unit', 'verify:v23103', 'v23103-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -113,12 +113,12 @@ check('③ 상단 토스트 ↔ 위치 공유 띠 세로 간격 — 상단 토�
 });
 
 /* ④ */
-check("④ 05b 페이월 상·하단 중복 고지 축약 + 포토북 행 정렬 통일 — CTA 고지는 '누르면 30일 기능이 바로 켜져요'만 · 포토북은 다른 칸과 같은 한 칸", () => {
+check("④ 05b 페이월 상·하단 중복 고지 축약 + 포토북 행 정렬 통일 — CTA 고지는 '누르면 바로 켜져요'만 · 포토북은 다른 칸과 같은 한 칸", () => {
   const pm = code('src/components/ProModal.tsx');
   ok(/data-testid="pro-beta-note"/.test(pm), 'pro-beta-note 가 없다');
   const noteAt = pm.indexOf('data-testid="pro-beta-note"');
   const noteBlock = pm.slice(noteAt - 200, noteAt + 200);
-  ok(/'누르면 30일 기능이 바로 켜져요',\s*'Turns on 30-day features right away',?\s*\)/.test(noteBlock), 'CTA 고지가 축약 문구가 아니다');
+  ok(/'누르면 바로 켜져요',\s*'Turns on right away',?\s*\)/.test(noteBlock), 'CTA 고지가 축약 문구가 아니다');
   ok(!/출시 후에만 1명이 결제해요/.test(pm), '하단 고지에 출시 후 1명 결제 문장이 남았다(상단 기준 줄과 중복)');
   /* 상단 기준 줄(출시 후 조건 한 곳)과 칩(지금 무료 · 실결제 없음)은 그대로 */
   ok(/tr\('지금은 베타 기간 · 이 기기 1대에서 30일 체험', 'Beta period now · 30-day trial on this device'\)/.test(pm), '기준 줄(지금)이 바뀌었다');
@@ -135,7 +135,7 @@ check("④ 05b 페이월 상·하단 중복 고지 축약 + 포토북 행 정렬
   ok((pm.match(/h-6 items-center justify-between/g) ?? []).length >= 5, 'h-6 정렬 칸 수가 모자라다');
   const chk = read('scripts/v23103-check.mjs');
   ok(/hasDupNote/.test(chk) && /countLaunchOne/.test(chk) && /justify === 'space-between'/.test(chk), '화면 검사가 중복 고지·포토북 정렬을 확인하지 않는다');
-  return "하단 고지 '누르면 30일 기능이 바로 켜져요'(출시 후 조건은 기준 줄 한 곳) · 칩 '지금 무료 · 실결제 없음' 유지 · 포토북 한 칸(h-6 justify-between) 정렬";
+  return "하단 고지 '누르면 바로 켜져요'(출시 후 조건은 기준 줄 한 곳) · 칩 '지금 무료 · 실결제 없음' 유지 · 포토북 한 칸(h-6 justify-between) 정렬";
 });
 
 /* ⑤ */
@@ -282,5 +282,5 @@ check('⑨ 무료 원칙·보류 항목 불변 · animate-spin motion-reduce 동
 });
 
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.108 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.109 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

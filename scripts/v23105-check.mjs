@@ -1,5 +1,5 @@
 /**
- * v23.108 화면 검증 (데모, 390×844 · 360×800) — v23.104 평가 후보 5항목의 실제 화면 동작
+ * v23.109 화면 검증 (데모, 390×844 · 360×800) — v23.104 평가 후보 5항목의 실제 화면 동작
  *   ① 360px 하단 여백 — 00-home 리스트 하단 pb 190px(계산값) · 끝까지 스크롤하면 마지막 줄(`백업 내보내기`/`홈 화면에 추가`)이
  *      `+ 새 일정` FAB 위로 24px 이상 떨어진다 · 390/360 넘침 0 · 360 대표 컷(하단·상단)
  *   ② 00-home 부제 다이어트 — '장소 투표 · 지도 · N빵 정산을 일정 한곳에' 한 줄(h≤16) · 제목과 겹치는 '링크로 함께 짜…' 0
@@ -7,7 +7,7 @@
  *      CTA '30일 체험 켜기' 유지 · 390/360 넘침 0
  *   ④ 06b 로그인 직후 마이 — 3단계 체크리스트 유지 · 중복 파란 한 줄(me-login-restore-hint) 0 · 390
  *   ⑤ 장소 카드·상세 출처 줄 — 'OSM 기반 · 평점·영업시간 없음 · 직선거리 추정' 12px · 390·360 모두 1줄(h≤18) · 넘침 0
- *   ⑥ 버전 0.8.108 (v23.108) · ⑦ pageerror 0
+ *   ⑥ 버전 0.8.109 (v23.109) · ⑦ pageerror 0
  *
  *   npm run build:demo && npm run verify:v23105
  */
@@ -224,7 +224,7 @@ try {
       try {
         localStorage.setItem('moaplan.demo.session.v1', JSON.stringify({ provider: 'google', name: '박성우', email: 'dkdzlffptm@gmail.com', id: 'u_demo_moa', handle: null }));
         localStorage.setItem('moaplan.guestImport.v1', JSON.stringify({ guestUid: 'demo-other-guest', at: Date.now() }));
-        localStorage.removeItem('moaplan.backup.lastAt');
+        localStorage.setItem('moaplan.backup.lastAt', new Date(Date.now() - 3600000).toISOString()); /* v23.109 ④: 체크리스트는 백업 기록이 있을 때만 */
         localStorage.setItem('moaplan.guestRestorePrompt.v1', '1');
         localStorage.removeItem('moaplan.restoreComplete.v1');
       } catch { /* ignore */ }
@@ -332,5 +332,5 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.108 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.109 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

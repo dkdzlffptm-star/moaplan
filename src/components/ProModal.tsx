@@ -502,15 +502,14 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
              * v23.99 ① — CTA 아래 고지와 칩을 **한 문장으로 고정**한다(Claude Haiku 5.5 5 수익 7.0 · 공통 병목:
              * '지금은 베타 기간'과 '출시 후 3,900원'을 함께 읽어야 과금 여부가 분명해지던 문제).
              * 칩이 지금 조건(무료·실결제 없음)을, 오른쪽 문장이 누르는 동작을 이어 말한다.
-             * v23.103 ② — '출시 후에만 1명이 결제해요'가 위 기준 줄('출시 후 1명 결제로 최대 10명 · 유료 전환 예정')과
-             * 같은 말을 두 번 하고 있어(Gemini Pro: 상·하단 베타 고지 중복) 걷어낸다. 출시 후 조건은 기준 줄 한 곳이
-             * 맡고, CTA 옆 고지는 누른 뒤 무슨 일이 일어나는지만 말한다(칩은 지금 조건 그대로).
+             * v23.103 ② — '출시 후' 조건은 기준 줄 한 곳이 맡고, 고지는 누른 뒤 일어나는 일만 말한다.
              * 금액은 옵션 카드 '출시 후 3,900원' 한 곳(v23.43 ④)·'베타'는 기준 줄 한 곳(v23.98 ③) 계약도 그대로다.
              */}
-            <p className="text-center text-[12.5px] font-bold leading-relaxed text-[#6B4A08]" data-testid="pro-beta-note">
+            {/* v23.109 ① — 360 한 줄: 고지는 동작만. */}
+            <p className="whitespace-nowrap text-center text-[12.5px] font-bold leading-relaxed text-[#6B4A08]" data-testid="pro-beta-note">
               {tr(
-                '누르면 30일 기능이 바로 켜져요',
-                'Turns on 30-day features right away',
+                '누르면 바로 켜져요',
+                'Turns on right away',
               )}
             </p>
           </div>

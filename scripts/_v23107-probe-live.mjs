@@ -1,4 +1,4 @@
-/** v23.108 라이브 프로브 — 360·390 홈 카드 배지 줄바꿈 실측 + 게스트 정리(delete_my_account) */
+/** v23.109 라이브 프로브 — 360·390 홈 카드 배지 줄바꿈 실측 + 게스트 정리(delete_my_account) */
 import { chromium } from 'playwright';
 import { existsSync } from 'node:fs';
 

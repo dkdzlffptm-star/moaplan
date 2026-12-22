@@ -1,4 +1,4 @@
-/** v23.108 사전 실측 — 지도 하단 안내(map-note) 요소별 폭·높이를 390/360 에서 잰다. (demo, google 차단) */
+/** v23.109 사전 실측 — 지도 하단 안내(map-note) 요소별 폭·높이를 390/360 에서 잰다. (demo, google 차단) */
 import { preview } from 'vite';
 import { chromium } from 'playwright';
 import { existsSync } from 'node:fs';

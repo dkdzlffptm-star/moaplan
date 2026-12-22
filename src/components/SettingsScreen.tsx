@@ -52,7 +52,7 @@ import {
   type RestoreCompleteNotice,
 } from '../lib/backupMemory';
 import { clearOfflinePacksForUser } from '../lib/offlinePack';
-import { clearGuestImportHint, readGuestImportHint, shouldOfferGuestImport } from '../lib/guestImport';
+import { clearGuestImportHint, readGuestImportHint, readRestorePromptSeen, clearRestorePromptSeen, shouldOfferGuestImport } from '../lib/guestImport';
 import { formatShort, localISODate } from '../lib/date';
 import { getThemeMode, setThemeMode, type ThemeMode } from '../lib/theme';
 import { copyText } from '../lib/format';
@@ -143,6 +143,16 @@ export function SettingsScreen({
    * 기기에 남아 있는 동안에는 백업 유무와 상관없이 한 줄로 복원 경로를 알려 준다(복원 완료 배너가 뜼면 숨김).
    */
   const loginRestoreHint = shouldOfferGuestImport(user, !user.is_guest ? readGuestImportHint() : null);
+  /*
+   * v23.109 ④ — 06b 백업 안내 노출 조건 정리(Gemini Pro: 마이 백업·복원 카드와 게스트 저장 시트의 백업 안내 중복).
+   * 게스트 → 계정 전환 사실이 남아 있는 동안(홈 가져오기 안내 또는 로그인 직후 1회 복원 안내 시트를 본 기록):
+   *   · 이 기기에 백업 기록(readLastBackupAt)이 있으면 → 3단계 체크리스트(① 백업 저장 ✓ · ② 로그인 ✓ · ③ 복원 남음).
+   *   · 백업 기록이 없으면 → 조건부 한 줄('게스트 때 백업해 두었다면 …'). 이미 로그인한 뒤라 ①을 다시 할 수 없는 상태에
+   *     체크리스트를 보여 주지 않는다.
+   * 전환 사실이 없는 일반 계정에는 두 안내 모두 보이지 않는다(전에는 백업만 있으면 '게스트 때…' 줄이 늘 떠 있었다).
+   */
+  const guestTransition = loginRestoreHint || readRestorePromptSeen();
+  const lastBackupAt = readLastBackupAt();
 
   useEffect(() => {
     setInstallable(canPromptInstall());
@@ -332,6 +342,12 @@ export function SettingsScreen({
           /* v23.69 ② — 복원 성공을 기기에 남겨, 새로 고침 뒤 마이 맨 위 배너로 이어 보여 준다.
              v23.73 ③ — 복원된 일정 개수(summary.plans)도 함께 남긴다. */
           markRestoreComplete(parts.join(' · '), summary.plans);
+          /* v23.109 ④ — 복원을 마쳤으면 전환(게스트→계정) 안내 기록도 거둔다. 복원 완료 배너를 닫은 뒤
+             백업·복원 카드에 '게스트 때 백업해 두었다면…' 안내가 다시 떠오르지 않게 한다. */
+          if (!user.is_guest) {
+            clearGuestImportHint();
+            clearRestorePromptSeen();
+          }
           toast.show(
             tr(
               `${parts.join(' · ')}을(를) 새 일정으로 복원했어요${user.is_guest ? '' : ' — 이제 계정에 남아요'}.`,
@@ -366,6 +382,10 @@ export function SettingsScreen({
         entries.forEach(([key]) => previous.set(key, localStorage.getItem(key)));
         entries.forEach(([key, value]) => localStorage.setItem(key, value));
         markRestoreComplete(`${entries.length}개 항목`);
+        if (!user.is_guest) {
+          clearGuestImportHint();
+          clearRestorePromptSeen();
+        }
         toast.show(t('me.restored', { n: entries.length }), 'success');
         window.setTimeout(() => window.location.reload(), 700);
       } catch {
@@ -706,7 +726,7 @@ export function SettingsScreen({
               </p>
             </div>
           </div>
-          {!user.is_guest && readLastBackupAt() && !restoreNotice && (
+          {!user.is_guest && loginRestoreHint && !lastBackupAt && !restoreNotice && (
             <p className="mt-1 text-[12px] font-semibold leading-snug text-brand-700" data-testid="me-guest-restore-hint">
               {tr(
                 "게스트 때 백업해 두었다면 '백업 파일에서 복원'으로 이 계정에 불러와요.",
@@ -714,25 +734,26 @@ export function SettingsScreen({
               )}
             </p>
           )}
-          {/* v23.102 ③ — 게스트 → 로그인 직후 마이에서도 복원 안내 한 줄(백업 유무 무관 · 전환 사실이 남아 있을 때만). */}
-          {!user.is_guest && loginRestoreHint && !restoreNotice && !readLastBackupAt() && (
+          {/*
+           * v23.102 ③ — 게스트 → 로그인 직후 마이에서도 복원 안내(전환 사실이 남아 있을 때만).
+           * v23.104 ④ — 게스트 때 일정은 이 계정에 자동으로 넘어오지 않으므로, 옮기는 순서를 ①②③으로 고정한다.
+           * v23.109 ④ — 체크리스트는 이 기기에 백업 기록이 실제로 있을 때만 보여 준다(①② 는 완료 ✓, 남은 ③만 행동).
+           *   백업 기록이 없으면 위 조건부 한 줄이 맡고, 두 안내는 서로 배타다.
+           */}
+          {!user.is_guest && guestTransition && Boolean(lastBackupAt) && !restoreNotice && (
             <>
-              {/*
-               * v23.104 ④ — 한 줄 안내 위에 이전(移轉) 3단계 체크리스트를 한 번만 보여 준다(Claude Haiku 5.5).
-               * 게스트 때 일정은 이 계정에 자동으로 넘어오지 않으므로, 옮기는 순서를 ①②③으로 고정한다.
-               * ② 로그인은 방금 끝났으니 완료 표시(✓)로 두고, 남은 두 기록(①·③)을 행동으로 읽게 한다.
-               * 자동 이관 아님·카카오 새 계정 경고는 종전 안내 문구가 이어서 말한다.
-               */}
               <ol
                 className="mt-2 space-y-1 rounded-xl bg-[#F4F9FF] px-2.5 py-2 ring-1 ring-[#DCE7F7]"
                 data-testid="me-login-restore-steps"
                 aria-label={tr('게스트 일정 옮기기 3단계', 'Three steps to move guest plans')}
               >
-                <li className="flex items-start gap-1.5 text-[12px] font-semibold leading-snug text-ink-soft" data-step="1">
-                  <span className="mt-[1px] flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-brand text-[10px] font-extrabold text-white" aria-hidden="true">1</span>
+                <li className="flex items-start gap-1.5 text-[12px] font-semibold leading-snug text-ink-soft" data-step="1" data-done="1">
+                  <span className="mt-[1px] flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#2E9E6B] text-white" aria-hidden="true">
+                    <Check size={10} strokeWidth={3} />
+                  </span>
                   <span className="min-w-0 flex-1 break-keep">
-                    {tr('게스트로 쓰던 기기에서 ', 'On the device you used as a guest: ')}
-                    <strong className="font-extrabold text-ink">{tr('백업 파일 저장', 'save a backup file')}</strong>
+                    <strong className="font-extrabold text-ink">{tr('백업 파일 저장', 'Save a backup file')}</strong>{' '}
+                    {tr('(완료)', '(done)')}
                   </span>
                 </li>
                 <li className="flex items-start gap-1.5 text-[12px] font-semibold leading-snug text-ink-soft" data-step="2" data-done="1">

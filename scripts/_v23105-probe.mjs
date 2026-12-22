@@ -1,4 +1,4 @@
-/** v23.108 작업 전 실측 프로브 — 홈 하단/FAB 겹침 · 페이월 아코디언 펼침 하단 */
+/** v23.109 작업 전 실측 프로브 — 홈 하단/FAB 겹침 · 페이월 아코디언 펼침 하단 */
 import { preview } from 'vite';
 import { chromium } from 'playwright';
 import { existsSync } from 'node:fs';

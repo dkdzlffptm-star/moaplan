@@ -163,8 +163,10 @@ export function RouteMap({
      */
     if (activeMap === 'basic' && storedChoice !== 'basic')
       return {
-        ko: 'OpenStreetMap(오픈스트리트맵) · 구글맵이 지금 안 떠서 기본 지도로 보는 중이에요. 거리·도보는 어림값이고 영업시간·평점은 담기지 않아요.',
-        en: 'OpenStreetMap · Google Maps is unavailable, so the basic map is shown. Distances and walk times are estimates, and hours and ratings are not included.',
+        /* v23.109 ②③ — 위 고지('기본 지도로 보는 중')·펄침 배지('지도 · OSM')·이유 줄('구글맵이 지금 안 떠서예요')과
+           같은 말을 되풀이하지 않는다. 근거 상자는 출처 전체 이름과 추정 한계만 말한다. */
+        ko: 'OpenStreetMap(오픈스트리트맵) · 무료 공개 지도예요. 거리·도보는 어림값이고 영업시간·평점은 담기지 않아요.',
+        en: 'OpenStreetMap · a free open map. Distances and walk times are estimates, and hours and ratings are not included.',
       };
     return BADGE_DETAIL.source;
   }, [activeMap, storedChoice]);
@@ -391,15 +393,19 @@ export function RouteMap({
        * v23.88 ② — 접힌 기본 상태에서도 지금 그려진 지도 자료의 출처를 배지로 늘 보이게(Claude:
        * "OSM 폴백 중임을 작은 라벨로 밝히고, 출처 배지를 상시 표시"). 토글 라벨은 '지도 안내'로 짧게 두고
        * 출처는 이 배지 하나가 맡는다 — 같은 OSM 을 한 줄에 두 번 적지 않는다.
+       * v23.109 ② — 펼침(metaOpen)에서는 배지 줄의 출처 배지(map-badge-source)가 같은 출처를 맡으므로
+       * 헤더 배지는 거둔다 — 03c 펼침 화면에 '지도 · OSM' 이 두 번 보이던 중복을 없앤다.
        */}
-      <span
-        className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#F2F4F6] px-2 py-0.5 text-[12px] font-bold tracking-tight text-ink-soft max-[380px]:px-1.5"
-        data-testid="map-source-badge"
-        title={trText('지금 그려진 지도 자료의 출처', 'Source of the map drawn now')}
-      >
-        <span className="h-1.5 w-1.5 rounded-full bg-[#8B95A1]" aria-hidden="true" />
-        {trText('지도', 'Map')} · {mapSourceLabel}
-      </span>
+      {!metaOpen && (
+        <span
+          className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#F2F4F6] px-2 py-0.5 text-[12px] font-bold tracking-tight text-ink-soft max-[380px]:px-1.5"
+          data-testid="map-source-badge"
+          title={trText('지금 그려진 지도 자료의 출처', 'Source of the map drawn now')}
+        >
+          <span className="h-1.5 w-1.5 rounded-full bg-[#8B95A1]" aria-hidden="true" />
+          {trText('지도', 'Map')} · {mapSourceLabel}
+        </span>
+      )}
       {/*
        * v23.80 ② — 별도 '자세히' 토글을 걷어냈다(토글→배지→근거→자세히 3~4단계 지적).
        * 이제 '지도 안내' 한 번을 누르면 배지·기본 줄·상세 안내가
@@ -629,6 +635,18 @@ export function RouteMap({
                   </span>
                 </div>
                 {mapMetaHead}
+                {/*
+                 * v23.109 ③ — 왜 기본 지도인지 한 줄을 눈에 보이게 상자 안 아래에 붙인다(Claude Haiku).
+                 * 지금까지 이유(fallbackWhyShort)는 title·sr-only 에만 있어 눈으로는 알 수 없었다.
+                 * 폴백 상자(한 상자) 안에서 첫 줄(고지 + 토글/배지) 아래, 고지 글자 시작선에 맞춘 12px 각주다(앱 최소 글자 12px 규칙).
+                 */}
+                <span
+                  className="w-full pl-5 text-[12px] font-medium leading-4 text-ink-mute"
+                  data-testid="map-fallback-reason"
+                  aria-hidden="true"
+                >
+                  {trText(MAP_TEXT.fallbackWhyShort.ko, MAP_TEXT.fallbackWhyShort.en)}
+                </span>
               </div>
             ) : fallbackRouteOnly ? (
               <div className="mb-1" data-testid="map-fallback-block">

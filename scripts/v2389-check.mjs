@@ -295,7 +295,7 @@ try {
     scrollW: document.documentElement.scrollWidth,
   }));
   record(
-    "③-b 390px — 후속 안내를 닫으면 게스트 띠가 먼저 돌아오고 위치 공유 말풍선은 미룬다(v23.108 ③ · 상단 띠 1겹)",
+    "③-b 390px — 후속 안내를 닫으면 게스트 띠가 먼저 돌아오고 위치 공유 말풍선은 미룬다(v23.109 ③ · 상단 띠 1겹)",
     afterClose.follow === false && afterClose.liveHint === false && afterClose.guestStrip === true && /이 기기에만 있어요/.test(afterClose.stripText) && /백업 받기/.test(afterClose.stripText) && afterClose.scrollW <= 390,
     `follow=${afterClose.follow} live=${afterClose.liveHint} strip=${afterClose.guestStrip} "${afterClose.stripText.slice(0, 40)}"`,
   );
@@ -397,7 +397,7 @@ try {
     const okOpen =
       opened.toggle?.text === '안내 접기' && opened.metaBody && badgesOneRow &&
       opened.line && /번호 핀을 누르면 장소 정보 · 배지를 누르면 근거 · 📝는 메모 핀/.test(opened.line.text ?? '') && opened.line.fs === 12 &&
-      Boolean(opened.detail && opened.ext && opened.limit) && /^지도 · (OSM|Google|Kakao)$/.test(opened.source?.text ?? '') /* v23.91 */ && opened.ext.h === 36 && opened.ext.touchH === 44 &&
+      Boolean(opened.detail && opened.ext && opened.limit) && opened.source === null && opened.badges.some((b) => b.id === 'map-badge-source') /* v23.109 ②: 펼침에서는 헤더 출처 배지 대신 배지 줄의 출처 배지 하나 */ && opened.ext.h === 36 && opened.ext.touchH === 44 &&
       opened.noteH > closed.noteH && opened.noteH <= (w === 390 ? 200 : 230) &&
       (opened.seg ? opened.seg.bottom <= (opened.seg.navTop ?? 0) : true) && opened.scrollW <= w;
     record(

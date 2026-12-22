@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.108', BUILD_TAG);
-  ok(pkg.version === '0.8.108', pkg.version);
+  ok(BUILD_TAG === 'v23.109', BUILD_TAG);
+  ok(pkg.version === '0.8.109', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -74,7 +74,7 @@ check("② 지도 위 Floating UI — 힌트 칩과 상시 라벨이 같은 자�
 /* ③ */
 check("③ 폴백 카드 — 고지와 '구글맵 앱에서 이 동선 보기'가 한 테두리(설명→행동) · 링크는 브랜드 채움 32px(v23.75 컴팩트)", () => {
   const map = code('src/components/plan/RouteMap.tsx');
-  /* v23.108 ③ — 국내 OSM 폴백은 고지 + 메타 헤더(지도 안내 토글·출처 배지)를 한 상자 한 줄로 압축(flex-wrap) */
+  /* v23.109 ③ — 국내 OSM 폴백은 고지 + 메타 헤더(지도 안내 토글·출처 배지)를 한 상자 한 줄로 압축(flex-wrap) */
   const wrapperAt = map.indexOf('data-testid="map-fallback-block"');
   ok(wrapperAt > 0, '폴백 카드(map-fallback-block)가 없다');
   const card = map.slice(wrapperAt - 400, wrapperAt + 2600);

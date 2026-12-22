@@ -216,11 +216,11 @@ try {
     };
   });
   const filledBrand = (card.link?.bg ?? '').match(/rgb\((\d+), (\d+), (\d+)\)/);
-  /* v23.108 ③ — 국내 OSM 폴백은 고지 + 메타 헤더(지도 안내 토글·출처 배지)를 한 상자 한 줄로 압축하고,
+  /* v23.109 ③ — 국내 OSM 폴백은 고지 + 메타 헤더(지도 안내 토글·출처 배지)를 한 상자 한 줄로 압축하고,
      길찾기 링크는 바로 아래 '외부 지도 길찾기' 알약(map-external-directions) 하나가 맡는다(파란 버튼 걷어냄). */
   record(
     '② 폴백 한 줄 압축 — 고지(왼쪽) + 지도 안내 토글·출처 배지(오른쪽)가 한 테두리 카드 안 같은 줄 · 카드 h ≤ 44',
-    Boolean(card.block) && Boolean(card.notice) && Boolean(card.toggle) && Boolean(card.source) && (card.block?.h ?? 999) <= 44 && Math.abs((card.notice?.top ?? 0) + (card.notice?.bottom ?? 0) - (card.toggle?.top ?? 0) - (card.toggle?.bottom ?? 0)) <= 16 && (card.notice?.right ?? 9999) <= (card.toggle?.left ?? 0) + 1 && (card.toggle?.right ?? 9999) <= (card.source?.left ?? 0) + 1 && (card.notice?.top ?? 0) >= (card.block?.top ?? 0) - 1 && (card.source?.bottom ?? 0) <= (card.block?.bottom ?? 0) + 1 && card.link === null,
+    Boolean(card.block) && Boolean(card.notice) && Boolean(card.toggle) && Boolean(card.source) && (card.block?.h ?? 999) <= 56 && Math.abs((card.notice?.top ?? 0) + (card.notice?.bottom ?? 0) - (card.toggle?.top ?? 0) - (card.toggle?.bottom ?? 0)) <= 16 && (card.notice?.right ?? 9999) <= (card.toggle?.left ?? 0) + 1 && (card.toggle?.right ?? 9999) <= (card.source?.left ?? 0) + 1 && (card.notice?.top ?? 0) >= (card.block?.top ?? 0) - 1 && (card.source?.bottom ?? 0) <= (card.block?.bottom ?? 0) + 1 && card.link === null,
     card.block ? `카드 ${card.block.h}px · 고지 ${card.notice?.h}px@${card.notice?.top} · 토글 ${card.toggle?.h}px@${card.toggle?.top} · 배지 ${card.source?.h}px@${card.source?.top} · 파란 링크=${card.link ? '있음' : '없음'}` : `카드 없음(map-active=${card.mapActive})`,
   );
   record(

@@ -950,7 +950,7 @@ try {
   );
   rec(
     "⑥d 라이브 페이월 CTA — '30일 체험 켜기' · 아래 칩 '지금 무료 · 실결제 없음' · 실결제 없이 기능이 켜진다는 한 줄",
-    /30일 체험 켜기/.test(pro?.ctaText ?? '') && /지금 무료 · 실결제 없음/.test(pro?.chip ?? '') && /누르면 30일 기능이 바로 켜져요/.test(pro?.ctaNote ?? ''),
+    /30일 체험 켜기/.test(pro?.ctaText ?? '') && /지금 무료 · 실결제 없음/.test(pro?.chip ?? '') && /누르면 바로 켜져요/.test(pro?.ctaNote ?? ''),
     `CTA "${pro?.ctaText ?? ''}" · 칩 "${pro?.chip ?? ''}"`,
   );
   /* v23.99 ① — CTA 아래 고지·칩 한 문장 고정(한 상자 · 12.5px bold #6B4A08) */
@@ -965,8 +965,8 @@ try {
     return { row: one('pro-cta-note-row'), chip: one('pro-cta-beta-chip'), note: one('pro-beta-note') };
   });
   rec(
-    "⑥d-1 라이브 페이월 CTA 한 문장 — 한 상자(rgb(255,249,236)) 안 칩 '지금 무료 · 실결제 없음' + '누르면 30일 기능이 바로 켜져요 · 출시 후에만 1명이 결제해요'(12.5px bold rgb(107,74,8))",
-    Boolean(ctaNoteLive.row && ctaNoteLive.chip && ctaNoteLive.note) && ctaNoteLive.chip?.text === '지금 무료 · 실결제 없음' && ctaNoteLive.note?.text === '누르면 30일 기능이 바로 켜져요 · 출시 후에만 1명이 결제해요' && ctaNoteLive.note?.fs === 12.5 && ctaNoteLive.note?.weight === '700' && /rgb\(107, 74, 8\)/.test(ctaNoteLive.note?.color ?? '') && ctaNoteLive.row?.bg === 'rgb(255, 249, 236)',
+    "⑥d-1 라이브 페이월 CTA 한 문장 — 한 상자(rgb(255,249,236)) 안 칩 '지금 무료 · 실결제 없음' + '누르면 바로 켜져요 · 출시 후에만 1명이 결제해요'(12.5px bold rgb(107,74,8))",
+    Boolean(ctaNoteLive.row && ctaNoteLive.chip && ctaNoteLive.note) && ctaNoteLive.chip?.text === '지금 무료 · 실결제 없음' && ctaNoteLive.note?.text === '누르면 바로 켜져요 · 출시 후에만 1명이 결제해요' && ctaNoteLive.note?.fs === 12.5 && ctaNoteLive.note?.weight === '700' && /rgb\(107, 74, 8\)/.test(ctaNoteLive.note?.color ?? '') && ctaNoteLive.row?.bg === 'rgb(255, 249, 236)',
     ctaNoteLive.note ? `row bg=${ctaNoteLive.row?.bg} h=${ctaNoteLive.row?.h} · chip "${ctaNoteLive.chip?.text}" · note "${ctaNoteLive.note?.text}" fs=${ctaNoteLive.note?.fs} w=${ctaNoteLive.note?.weight} ${ctaNoteLive.note?.color}` : '없음',
   );
   /* v23.98 ③ — '베타'는 기준 줄 한 곳에만(약관 접힘 제외). 칩·CTA 에서 뺐다. */

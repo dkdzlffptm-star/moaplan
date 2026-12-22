@@ -158,7 +158,7 @@ try {
     const pay = await readPaywall(p);
     record(
       `② ${w}px — CTA 라벨 '30일 체험 켜기' · 아래 한 줄 '정식 요금은 출시 때 따로 안내'`,
-      /(30일 체험 켜기|베타 기간 무료로 써 보기)/.test(pay.cta?.text ?? '') && /누르면 30일 기능이 바로 켜져요/.test(pay.note?.text ?? '') &&
+      /(30일 체험 켜기|베타 기간 무료로 써 보기)/.test(pay.cta?.text ?? '') && /누르면 바로 켜져요/.test(pay.note?.text ?? '') &&
         (pay.note?.top ?? 0) >= (pay.cta?.top ?? 0),
       `CTA="${pay.cta?.text}" · 고지="${pay.note?.text}"`,
     );
@@ -166,7 +166,7 @@ try {
       `② ${w}px — '지금 무료 · 실결제 없음' 칩이 고지와 한 상자, 버튼 아래에서 잘리지 않는다(v23.99 한 문장 고정)`,
       Boolean(pay.chip) && /지금 무료/.test(pay.chip?.text ?? '') && /실결제 없음/.test(pay.chip?.text ?? '') &&
         (pay.chip?.top ?? 0) >= (pay.cta?.bottom ?? 0) - 2 &&
-        /* v23.108 ② 계약 갱신 — 고지가 한 줄로 줄어 칩과 같은 줄에 나란히 설 수 있다 */
+        /* v23.109 ② 계약 갱신 — 고지가 한 줄로 줄어 칩과 같은 줄에 나란히 설 수 있다 */
         ((pay.chip?.bottom ?? 0) <= (pay.note?.top ?? 9999) + 4 || Math.abs((pay.chip?.top ?? 0) - (pay.note?.top ?? 0)) <= 6) &&
         (pay.note?.bottom ?? 9999) <= (pay.footTop ?? 0) + (pay.footH ?? 0) + 1 &&
         (pay.chip?.bottom ?? 9999) <= (pay.footTop ?? 0) + (pay.footH ?? 0) + 1 && !/베타/.test(pay.note?.text ?? ''),

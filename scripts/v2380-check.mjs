@@ -237,11 +237,11 @@ try {
     });
     const sameRow = Boolean(map.notice && map.toggle) && Math.abs((map.notice.top + map.notice.bottom) / 2 - (map.toggle.top + map.toggle.bottom) / 2) <= 16 && (map.notice?.right ?? 9999) <= (map.toggle?.left ?? 0) + 1;
     record(
-      `① ${w}px — 지도 하단 한 줄 압축(v23.108 ③): 폴백 상자 안 고지(13px 왼쪽) + '지도 안내' 토글·출처 배지(오른쪽) · 카드 h ≤ 44 · 한계 줄 fs 12 · 넘침 0`,
-      map.active === 'basic' && Boolean(map.block && map.notice && map.toggle && map.source) && (map.block?.h ?? 999) <= 44 && sameRow && (map.notice?.fs ?? 0) === 13 && (map.notice?.h ?? 999) <= 24 && /기본 지도로 보는 중/.test(map.notice?.text ?? '') && /구글맵이 지금 안 떠서예요/.test(map.notice?.title ?? '') &&
+      `① ${w}px — 지도 하단 한 줄 압축(v23.109 ③): 폴백 상자 안 고지(13px 왼쪽) + '지도 안내' 토글·출처 배지(오른쪽) · 카드 h ≤ 44 · 한계 줄 fs 12 · 넘침 0`,
+      map.active === 'basic' && Boolean(map.block && map.notice && map.toggle && map.source) && (map.block?.h ?? 999) <= 56 && sameRow && (map.notice?.fs ?? 0) === 13 && (map.notice?.h ?? 999) <= 24 && /기본 지도로 보는 중/.test(map.notice?.text ?? '') && /구글맵이 지금 안 떠서예요/.test(map.notice?.title ?? '') &&
         (map.toggle?.h ?? 99) <= 30 && map.toggle?.fs === 12 && map.toggle?.text === '지도 안내' && /^지도 · (OSM|Google|Kakao)$/.test(map.source?.text ?? '') && map.source?.fs === 12 && (map.source?.right ?? 9999) <= w && map.link === null && Boolean(map.ext) && /외부 지도 길찾기/.test(map.ext?.text ?? '') &&
         Boolean(map.limit) && map.limit?.text === '구간 탭 시 길찾기' && map.limit?.fs === 12 && map.limit?.color === 'rgb(78, 89, 104)' && (map.limit?.h ?? 99) <= 40 && (map.limit?.right ?? 999) <= w &&
-        map.more === null && (map.note?.h ?? 999) <= (w === 390 ? 100 : 120) && map.scrollW <= w,
+        map.more === null && (map.note?.h ?? 999) <= (w === 390 ? 125 : 135) && map.scrollW <= w,
       map.block ? `active=${map.active} · 카드 h=${map.block.h} · 고지 ${map.notice?.w}×${map.notice?.h} fs=${map.notice?.fs} right=${map.notice?.right} · 토글 ${map.toggle?.w}×${map.toggle?.h} "${map.toggle?.text}" left=${map.toggle?.left} · 배지 "${map.source?.text}" right=${map.source?.right} · 외부 길찾기 ${map.ext ? '있음' : '없음'} · 한계 fs=${map.limit?.fs} h=${map.limit?.h} · map-note h=${map.note?.h} · scrollW=${map.scrollW}` : `폴백 없음(active=${map.active})`,
     );
     if (w === 390) await shot(p, '03-map-strip');

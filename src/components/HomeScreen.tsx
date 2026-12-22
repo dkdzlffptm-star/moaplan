@@ -44,6 +44,7 @@ import { AI_FREE_TRIES, aiTriesLeft } from '../lib/freeLimits';
 import { isStandalone } from '../lib/pwa';
 import {
   clearGuestImportHint,
+  clearRestorePromptSeen,
   markRestorePromptSeen,
   readGuestImportHint,
   readRestorePromptSeen,
@@ -293,6 +294,8 @@ export function HomeScreen({
   };
   const dismissGuestImport = () => {
     clearGuestImportHint();
+    /* v23.109 ④ — 홈의 가져오기 안내를 닫으면 마이의 전환 안내(체크리스트)도 함께 거둔다(1회 복원 시트 기록까지 정리). */
+    clearRestorePromptSeen();
     setGuestImportHint(null);
   };
   /**

@@ -41,18 +41,18 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.108', BUILD_TAG);
-  ok(pkg.version === '0.8.108', pkg.version);
+  ok(BUILD_TAG === 'v23.109', BUILD_TAG);
+  ok(pkg.version === '0.8.109', pkg.version);
   return APP_VERSION_LABEL;
 });
 
 /* ② */
-check("② 샘플 견본 모달 CTA — '30일 체험 켜기'(v23.108 ①) · Sparkles 아이콘 · 닫기와 나란히 · 실결제 0", () => {
+check("② 샘플 견본 모달 CTA — '30일 체험 켜기'(v23.109 ①) · Sparkles 아이콘 · 닫기와 나란히 · 실결제 0", () => {
   const sp = code('src/components/plan/SamplePreviewSheet.tsx');
   const tryAt = sp.indexOf('data-testid="sample-preview-try-pass"');
   ok(tryAt > 0, 'sample-preview-try-pass 버튼이 없다');
   const btn = sp.slice(tryAt - 700, tryAt + 400);
-  ok(/tr\('30일 체험 켜기'/.test(btn) && !/무료로 써 보기/.test(btn), "CTA 문구가 '30일 체험 켜기'(v23.108 ①)가 아니다");
+  ok(/tr\('30일 체험 켜기'/.test(btn) && !/무료로 써 보기/.test(btn), "CTA 문구가 '30일 체험 켜기'(v23.109 ①)가 아니다");
   ok(!/팀 패스 무료로 써 보기/.test(sp), "예전 '팀 패스 무료로 써 보기' 문구가 남았다");
   ok(/<Sparkles size=\{14\} \/>/.test(btn), 'Sparkles 아이콘이 사라졌다');
   ok(/flex min-h-\[40px\] flex-\[1\.5\]/.test(btn), 'CTA 가 닫기 옆 flex-[1.5] 40px 버튼이 아니다');
@@ -112,7 +112,7 @@ check("⑥ 페이월 CTA '30일 체험 켜기' · '지금 무료 · 실결제 �
   ok(!/베타 기간 무료로 써 보기/.test(pro), '옛 CTA 라벨이 남았다');
   ok(/data-testid="pro-trial-start"/.test(pro) && /onClick=\{startTrial\}/.test(pro), 'CTA 가 체험 시작에 연결되지 않았다');
   ok(/지금 무료 · 실결제 없음/.test(pro), "'실결제 없음' 칩이 사라졌다");
-  ok(/누르면 30일 기능이 바로 켜져요/.test(pro), '고지가 누른 뒤 동작을 말하지 않는다(v23.99)');
+  ok(/누르면 바로 켜져요/.test(pro), '고지가 누른 뒤 동작을 말하지 않는다(v23.99)');
   ok(/const startTrial = \(\) => \{/.test(pro), '무료 체험 시작 동작이 없다');
   ok(!/purchase\(|결제하기|카드 등록/.test(pro), '실결제·카드 흐름이 생겼다');
   return "CTA = 30일 체험 켜기 · 칩 유지 · 고지 유지 · 실결제 0";

@@ -149,7 +149,7 @@ try {
     );
     record(
       `① ${w}px — 3,900원 1회 · CTA 아래 고지 불변`,
-      pay.money === 1 && (pay.note?.top ?? 0) >= (pay.cta?.bottom ?? 0) - 2 && /누르면 30일 기능이 바로 켜져요/.test(pay.note?.text ?? ''),
+      pay.money === 1 && (pay.note?.top ?? 0) >= (pay.cta?.bottom ?? 0) - 2 && /누르면 바로 켜져요/.test(pay.note?.text ?? ''),
       `금액 ${pay.money}곳 · 고지 ${pay.note?.top} ≥ CTA ${pay.cta?.bottom}`,
     );
     await shot(p, w === 390 ? '01-paywall-tworow' : '02-paywall-tworow-360');
@@ -369,7 +369,7 @@ try {
   await openPlan(p, /오사카/);
   await p.evaluate(() => window.scrollTo(0, 0));
   await p.waitForTimeout(600);
-  /* v23.108 ③ — 게스트 백업 띠가 먼저 뜨면 접어 말풍선을 돌아오게 한 뒤 접힘을 잰다 */
+  /* v23.109 ③ — 게스트 백업 띠가 먼저 뜨면 접어 말풍선을 돌아오게 한 뒤 접힘을 잰다 */
   if ((await p.getByTestId('guest-first-save-strip').count()) && !(await p.getByTestId('live-hint').count())) {
     await p.getByTestId('guest-first-save-strip-close').click().catch(() => undefined);
     await p.waitForTimeout(450);

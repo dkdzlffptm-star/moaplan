@@ -7,7 +7,7 @@
  *      복원해도 기존 일정 유지(자동 이관 보류 불변)
  *   ④ 페이월 베타 상태 분리 — '지금은 베타 기간 · 이 기기 1대에서 30일 체험'(pro-status-now)과
  *      '출시 후 1명 결제로 최대 10명 · 유료 전환 예정'(pro-status-launch)을 두 줄로 분리, 3,900원은 화면 1회 유지,
- *      CTA 아래 한 줄은 '누르면 30일 기능이 바로 켜져요'로 누른 뒤 동작을 말한다
+ *      CTA 아래 한 줄은 '누르면 바로 켜져요'로 누른 뒤 동작을 말한다
  *   ⑤ 평가 10장 세트 촬영 개선 — 06a-me-top(마이 상단 백업·복원 카드) · 05b 는 '자세한 이용 안내' 펼침
  *   ⑥ 무료 원칙·보류 항목 불변 · v23.85 검사 3종 등록
  *
@@ -42,8 +42,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.108', BUILD_TAG);
-  ok(pkg.version === '0.8.108', pkg.version);
+  ok(BUILD_TAG === 'v23.109', BUILD_TAG);
+  ok(pkg.version === '0.8.109', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -84,7 +84,7 @@ check("③ 마이 백업·복원 카드 — 복원 시험 한 줄(me-backup-tria
 });
 
 /* ④ */
-check("④ 페이월 베타 상태 분리 — '지금은 베타 기간 · 이 기기 1대에서 30일 체험' · '출시 후 1명 결제로 최대 10명 · 유료 전환 예정' 두 줄 · 3,900원 1회 · CTA 아래 '누르면 30일 기능이 바로 켜져요'", () => {
+check("④ 페이월 베타 상태 분리 — '지금은 베타 기간 · 이 기기 1대에서 30일 체험' · '출시 후 1명 결제로 최대 10명 · 유료 전환 예정' 두 줄 · 3,900원 1회 · CTA 아래 '누르면 바로 켜져요'", () => {
   const pro = code('src/components/ProModal.tsx');
   ok(/data-testid="pro-free-baseline"/.test(pro), '기준 줄(pro-free-baseline)이 없다');
   const baseAt = pro.indexOf('data-testid="pro-free-baseline"');
@@ -107,10 +107,10 @@ check("④ 페이월 베타 상태 분리 — '지금은 베타 기간 · 이 �
   const outsideTerms = pro.replace(/<details[\s\S]*?<\/details>/g, '');
   ok((outsideTerms.match(/3,900원/g) ?? []).length === 1, '3,900원 표기가 한 곳(기준 줄)이 아니다');
   ok(/data-testid="pro-cta-beta-chip"[^>]*>\s*\{tr\('지금 무료 · 실결제 없음'/.test(pro) || /지금 무료 · 실결제 없음/.test(pro), 'CTA 지금 무료 칩이 사라졌다');
-  ok(/data-testid="pro-beta-note"/.test(pro) && /누르면 30일 기능이 바로 켜져요/.test(pro), 'CTA 아래 한 줄이 누른 뒤 동작을 말하지 않는다');
+  ok(/data-testid="pro-beta-note"/.test(pro) && /누르면 바로 켜져요/.test(pro), 'CTA 아래 한 줄이 누른 뒤 동작을 말하지 않는다');
   ok(!/정식 요금은 출시 때 따로 안내/.test(outsideTerms), "옛 고지('정식 요금은 출시 때 따로 안내')가 남아 출시 후 상태와 중복된다");
   ok(/pro-pass-unlocks/.test(pro) && /pro-sample-previews/.test(pro) && /pro-terms-accordion/.test(pro), '경계 격자·견본 줄·이용 안내 구조가 사라졌다');
-  return "pro-status-now '지금은 베타 기간 · 이 기기 1대에서 30일 체험' + pro-status-launch '출시 후 1명 결제로 최대 10명 · 유료 전환 예정' · 3,900원 1회 · CTA '누르면 30일 기능이 바로 켜져요'";
+  return "pro-status-now '지금은 베타 기간 · 이 기기 1대에서 30일 체험' + pro-status-launch '출시 후 1명 결제로 최대 10명 · 유료 전환 예정' · 3,900원 1회 · CTA '누르면 바로 켜져요'";
 });
 
 /* ⑤ */

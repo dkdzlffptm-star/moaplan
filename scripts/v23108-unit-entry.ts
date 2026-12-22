@@ -1,9 +1,9 @@
 /**
- * v23.108 단위 검증 — v23.107 제3자 외부 평가 후보(무료 범위)를 실제 코드로 확인한다.
- *   ① 버전·서비스워커 일치(package.json · version.ts · sw.js = 0.8.108 / v23.108) · 검사 3종 등록
+ * v23.109 단위 검증 — v23.107 제3자 외부 평가 후보(무료 범위)를 실제 코드로 확인한다.
+ *   ① 버전·서비스워커 일치(package.json · version.ts · sw.js = 0.8.109 / v23.109) · 검사 3종 등록
  *   ② 05c 견본 CTA '무료로 써 보기' → 페이월과 같은 용어 '30일 체험 켜기'(en 'Start the 30-day trial')
  *   ③ 모달·시트 backdrop 딤·블러 한 단계 더 — Modal /70 + blur-[4px] · Sheet /65 + blur-[4px]
- *   ④ 지도 하단 안내 1줄 압축(v23.108 ③) — 국내 OSM 폴백: 고지 + 메타 헤더(지도 안내 토글·출처 배지) 한 상자 한 줄,
+ *   ④ 지도 하단 안내 1줄 압축(v23.109 ③) — 국내 OSM 폴백: 고지 + 메타 헤더(지도 안내 토글·출처 배지) 한 상자 한 줄,
  *      파란 '구글맵 동선 보기' 버튼은 국내 폴백에서 걷고 해외 폴백에만 남김 · 360px 간격 보정(max-[380px])
  *   ⑤ 무료 원칙·보류 항목 불변 · animate-spin motion-reduce 동반
  *
@@ -32,15 +32,15 @@ const read = (file: string) => readFileSync(file, 'utf8');
 const code = (file: string) => read(file).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 
 /* ① */
-check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.108 검사 3종 등록', () => {
+check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.109 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
   ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.108', BUILD_TAG);
-  ok(pkg.version === '0.8.108', pkg.version);
+  ok(BUILD_TAG === 'v23.109', BUILD_TAG);
+  ok(pkg.version === '0.8.109', pkg.version);
   for (const name of ['verify:v23108:unit', 'verify:v23108', 'v23108-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -133,5 +133,5 @@ check('⑤ 무료 원칙·보류 항목 불변 · animate-spin motion-reduce 동
 });
 
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.108 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.109 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

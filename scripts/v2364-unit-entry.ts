@@ -46,8 +46,8 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.108', BUILD_TAG);
-  ok(pkg.version === '0.8.108', pkg.version);
+  ok(BUILD_TAG === 'v23.109', BUILD_TAG);
+  ok(pkg.version === '0.8.109', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -94,7 +94,7 @@ check('④ RouteMap — 폴백 링크가 안내문 첫 줄 · 크게 보기 상�
   /* v23.73 ① — 배지·기본 줄은 접이식 메타(map-meta-head) 안으로. 폴백 링크는 여전히 그보다 앞(첫 줄)이다. */
   const badgesAt = map.indexOf('data-testid="map-meta-head"');
   ok(noteAt > 0 && routeAt > 0 && badgesAt > 0, '안내문·폴백 링크·메타 헤더 중 없는 것이 있다');
-  /* v23.108 ③ 계약 갱신 — 국내 OSM 폴백은 고지와 메타 헤더를 한 상자 한 줄로 합치고(mapMetaHead),
+  /* v23.109 ③ 계약 갱신 — 국내 OSM 폴백은 고지와 메타 헤더를 한 상자 한 줄로 합치고(mapMetaHead),
      파란 '구글맵 동선 보기' 링크(mapGoogleRouteLink)는 해외 폴백(fallbackRouteOnly)에만 선다. */
   const fbAt = map.indexOf('data-testid="map-fallback-block"');
   const routeOnlyAt = map.indexOf(') : fallbackRouteOnly ? (', fbAt);

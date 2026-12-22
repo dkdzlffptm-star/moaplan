@@ -46,7 +46,7 @@ check('② 토스트가 홈 FAB(아래 70~120px) 위로 올라간다 — 화면�
   const toast = read('src/components/ui/Toast.tsx');
   ok(toast.includes('var(--toast-bottom,88px)'), '토스트가 화면별 오프셋 변수를 쓰지 않는다');
   const app = read('src/App.tsx');
-  /* v23.108 ⑤ 계약 갱신 — 아래 여백 숫자는 layout.ts 공통 상수(LAYOUT.toastBottomHome/Default)에서 읽는다 */
+  /* v23.109 ⑤ 계약 갱신 — 아래 여백 숫자는 layout.ts 공통 상수(LAYOUT.toastBottomHome/Default)에서 읽는다 */
   ok(/route\.name === 'home' \? LAYOUT\.toastBottomHome : LAYOUT\.toastBottomDefault/.test(app) && /import \{ LAYOUT \} from '\.\/lib\/layout';/.test(app), 'App 이 홈에서만 토스트를 올리지 않는다');
   /* FAB: bottom 58px + pb-3(12) = 아래에서 70px, 높이 50px → 위 끝이 아래에서 120px */
   const layoutSrc = read('src/lib/layout.ts');

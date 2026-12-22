@@ -224,7 +224,7 @@ try {
       return { modal: Boolean(document.querySelector('[data-testid="sample-preview-sheet"]')), done: one('sample-preview-done'), tryPass: one('sample-preview-try-pass'), trial: one('pro-trial-start'), scrollW: document.documentElement.scrollWidth };
     });
     record(
-      `① ${w}px — 샘플 모달 CTA '30일 체험 켜기' — 닫기와 나란히(같은 행 · 40px 이상) · 한 줄 · 오른쪽 여백 16px 이상` /* v23.108 ① */,
+      `① ${w}px — 샘플 모달 CTA '30일 체험 켜기' — 닫기와 나란히(같은 행 · 40px 이상) · 한 줄 · 오른쪽 여백 16px 이상` /* v23.109 ① */,
       cta.modal && Boolean(cta.done && cta.tryPass) && /닫기/.test(cta.done?.text ?? '') && /30일 체험 켜기/.test(cta.tryPass?.text ?? '') && !/팀 패스/.test(cta.tryPass?.text ?? '') && !/무료로 써 보기/.test(cta.tryPass?.text ?? '') && Math.abs((cta.done?.top ?? 0) - (cta.tryPass?.top ?? 99)) <= 2 && (cta.done?.h ?? 0) >= 40 && (cta.tryPass?.h ?? 0) >= 40 && (cta.tryPass?.h ?? 0) <= 44 && (cta.tryPass?.tr?.bottom ?? 99) - (cta.tryPass?.tr?.top ?? 0) <= 20 && (cta.tryPass?.padR ?? 0) >= 16 && (cta.tryPass?.right ?? 999) <= w && cta.scrollW <= w,
       cta.tryPass ? `닫기 ${cta.done?.w}×${cta.done?.h} · CTA ${cta.tryPass?.w}×${cta.tryPass?.h} "${cta.tryPass?.text}" 글자폭 ${cta.tryPass?.tw} · 오른쪽 여백 ${cta.tryPass?.padR}px` : 'CTA 없음',
     );
@@ -253,7 +253,7 @@ try {
   });
   record(
     "⑤ 페이월 CTA — '30일 체험 켜기' · 아래 칩 '지금 무료 · 실결제 없음' + '정식 요금은 출시 때 따로 안내' 유지",
-    paywall.pro && /30일 체험 켜기/.test(paywall.cta?.text ?? '') && /지금 무료/.test(paywall.chip?.text ?? '') && /실결제 없음/.test(paywall.chip?.text ?? '') && /누르면 30일 기능이 바로 켜져요/.test(paywall.note?.text ?? '') && (paywall.cta?.right ?? 999) <= 390 && paywall.scrollW <= 390,
+    paywall.pro && /30일 체험 켜기/.test(paywall.cta?.text ?? '') && /지금 무료/.test(paywall.chip?.text ?? '') && /실결제 없음/.test(paywall.chip?.text ?? '') && /누르면 바로 켜져요/.test(paywall.note?.text ?? '') && (paywall.cta?.right ?? 999) <= 390 && paywall.scrollW <= 390,
     paywall.cta ? `CTA "${paywall.cta.text}" ${paywall.cta.w}×${paywall.cta.h} · 칩 "${paywall.chip?.text}" · 고지 "${paywall.note?.text}"` : '페이월 없음',
   );
   await shotKeep(p, '03-paywall-trial-cta');

@@ -129,7 +129,7 @@ try {
       `① ${w}px — '지금 무료 · 실결제 없음' 칩이 고지와 한 상자(버튼 바로 아래)에 있고 잘리지 않는다(v23.99 한 문장 고정)`,
       Boolean(pay.chip) && /지금 무료/.test(pay.chip?.text ?? '') && /실결제 없음/.test(pay.chip?.text ?? '') &&
         (pay.chip?.top ?? -99) >= (pay.cta?.top ?? 0) &&
-        /* v23.108 ② 계약 갱신 — 고지가 한 줄로 줄어 칩과 같은 줄에 나란히(한 줄) 설 수 있다 */
+        /* v23.109 ② 계약 갱신 — 고지가 한 줄로 줄어 칩과 같은 줄에 나란히(한 줄) 설 수 있다 */
         ((pay.chip?.bottom ?? 0) <= (pay.note?.top ?? 9999) + 4 || Math.abs((pay.chip?.top ?? 0) - (pay.note?.top ?? 0)) <= 6) &&
         (pay.note?.bottom ?? 9999) <= (pay.footTop ?? 0) + (pay.footH ?? 0) + 1 &&
         (pay.chip?.bottom ?? 9999) <= (pay.footTop ?? 0) + (pay.footH ?? 0) + 1,
@@ -137,7 +137,7 @@ try {
     );
     record(
       `① ${w}px — 고지는 '정식 요금은 출시 때 따로 안내'(칩과 중복 없이) · 옵션 힌트 가림 0 · 가로 넘침 0`,
-      /누르면 30일 기능이 바로 켜져요/.test(pay.note?.text ?? '') && !/결제 없/.test(pay.note?.text ?? '') && !/베타/.test(pay.note?.text ?? '') && pay.hintOverlap === 0 && pay.scrollW <= w,
+      /누르면 바로 켜져요/.test(pay.note?.text ?? '') && !/결제 없/.test(pay.note?.text ?? '') && !/베타/.test(pay.note?.text ?? '') && pay.hintOverlap === 0 && pay.scrollW <= w,
       `고지="${pay.note?.text}" · 힌트겹침=${pay.hintOverlap} scrollW=${pay.scrollW}`,
     );
     await shot(p, w === 390 ? '01-paywall-cta-beta' : '02-paywall-cta-beta-360');

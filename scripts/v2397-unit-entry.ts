@@ -15,7 +15,7 @@
  *      (길이 ≤48 · 영업시간·평점 미제공 유지) · RouteMap title/aria/sr-only · MapPickerSheet 표시 줄
  *   ⑥ 페이월 문구 명료화 — 옵션 카드 '지금 무료' + '출시 후 3,900원' · 옵션 카드 힌트 두 줄 제거(기준 줄로 통합) ·
  *      기준 줄 '지금은 베타 기간 · 이 기기 1대에서 30일 체험' / '출시 후 1명 결제로 최대 10명 · 유료 전환 예정' ·
- *      칩 '지금 무료 · 실결제 없음' + '누르면 30일 기능이 바로 켜져요' · 3,900원 약관 밖 1곳 유지
+ *      칩 '지금 무료 · 실결제 없음' + '누르면 바로 켜져요' · 3,900원 약관 밖 1곳 유지
  *   ⑦ 06-me-version 캡처 보완 — 마이 버전 줄 me-version-row · 값 12.5px ink-soft ·
  *      라이브 스크립트가 버전 줄을 화면 안으로 스크롤한 뒤 화면 안(0 ≤ top · bottom ≤ vh)임을 확인하고 촬영
  *   ⑧ 게스트 시트 1/2 → 2/2 순서·흐름 불변 · 무료 원칙·보류 항목 불변
@@ -53,8 +53,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.108', BUILD_TAG);
-  ok(pkg.version === '0.8.108', pkg.version);
+  ok(BUILD_TAG === 'v23.109', BUILD_TAG);
+  ok(pkg.version === '0.8.109', pkg.version);
   for (const name of ['verify:v2397:unit', 'verify:v2397', 'v2397-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -167,11 +167,11 @@ check("⑥ 페이월 문구 명료화 — '지금 무료'·'출시 후 3,900원'
   ok(/\{tr\('지금은 베타 기간 · 이 기기 1대에서 30일 체험', 'Beta period now · 30-day trial on this device'\)\}/.test(pro), '기준 줄(지금)이 바뀌었다');
   ok(/\{tr\('출시 후 1명 결제로 최대 10명 · 유료 전환 예정', 'After launch: one payer, up to 10 people · paid plan'\)\}/.test(pro), '기준 줄(출시 후)이 바뀌었다');
   ok(/\{tr\('지금 무료 · 실결제 없음', 'Free now · no real payment'\)\}/.test(pro), "칩이 '지금 무료 · 실결제 없음' 이 아니다");
-  ok(/\{tr\(\s*'누르면 30일 기능이 바로 켜져요',\s*'Turns on 30-day features right away',\s*\)\}/.test(pro), 'CTA 아래 한 줄이 바뀌었다(v23.99 한 문장 고정)');
+  ok(/\{tr\(\s*'누르면 바로 켜져요',\s*'Turns on right away',\s*\)\}/.test(pro), 'CTA 아래 한 줄이 바뀌었다(v23.99 한 문장 고정)');
   ok(/\{tr\('30일 체험 켜기', 'Start the 30-day trial'\)\}/.test(pro), 'CTA 라벨이 바뀌었다');
   const outsideTerms = pro.replace(/<details[\s\S]*?<\/details>/g, '');
   ok((outsideTerms.match(/3,900원/g) ?? []).length === 1, `약관 밖 3,900원 표기가 ${(outsideTerms.match(/3,900원/g) ?? []).length}곳이다(1곳이어야 함)`);
-  /* v23.108 ① 계약 갱신 — 페이월 무료 문구 다이어트로 기준 줄이 '무료' 대신 기간(30일 체험)을 말한다(약관 밖 '30일' 4→5곳). */
+  /* v23.109 ① 계약 갱신 — 페이월 무료 문구 다이어트로 기준 줄이 '무료' 대신 기간(30일 체험)을 말한다(약관 밖 '30일' 4→5곳). */
   ok((outsideTerms.match(/30일/g) ?? []).length <= 5, `약관 밖 '30일' 반복이 ${(outsideTerms.match(/30일/g) ?? []).length}곳으로 많다`);
   ok(/data-testid=\{`pro-option-\$\{opt\.id\}`\}/.test(pro), 'pro-option-${opt.id} 가 사라졌다');
   for (const id of ['pro-option-price-sub', 'pro-status-now', 'pro-status-launch', 'pro-free-baseline', 'pro-free-forever', 'pro-pass-example', 'pro-compare-glance', 'pro-pass-unlocks', 'pro-sample-previews', 'pro-terms-accordion', 'pro-trial-start', 'pro-cta-beta-chip', 'pro-beta-note']) {
@@ -179,7 +179,7 @@ check("⑥ 페이월 문구 명료화 — '지금 무료'·'출시 후 3,900원'
   }
   ok(/포토북 사진 담기/.test(pro) && /\{tr\('30장↑', '30\+'\)\}<\/span> <span[^>]*>\{tr\('무제한', 'unlimited'\)\}/.test(pro), '포토북 2열 칸이 사라졌다');
   ok(/일정 1건 3,900원/.test(pro) && /VAT가 포함된 금액/.test(pro) && /Google Play에서 결제·해지·환불/.test(pro), '약관 사실이 사라졌다');
-  return "지금 무료 / 출시 후 3,900원 · 힌트 두 줄 0 · 기준 줄 기기 1대·최대 10명 통합 · 칩 '지금 무료 · 실결제 없음' · 노트 '누르면 30일 기능이 바로 켜져요' · 3,900원 1곳";
+  return "지금 무료 / 출시 후 3,900원 · 힌트 두 줄 0 · 기준 줄 기기 1대·최대 10명 통합 · 칩 '지금 무료 · 실결제 없음' · 노트 '누르면 바로 켜져요' · 3,900원 1곳";
 });
 
 /* ⑦ */

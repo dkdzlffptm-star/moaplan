@@ -2,9 +2,9 @@
  * v23.99 단위 검증 — 외부 평가 v23.97 후보(무료 범위)와 Gemini Pro 교차검증 [하]/[제안]을 실제 코드로 확인한다.
  *   ① 버전·서비스워커 일치(package.json · version.ts · sw.js = 0.8.99 / v23.99) · 검사 3종 등록
  *   ② 03c 지도 폴백 설명 상자 문구 동기화 — RouteMap sourceDetail 이 폴백(activeMap basic · storedChoice !== basic)일 때
- *      'OpenStreetMap(오픈스트리트맵) · 구글맵이 지금 안 떠서 기본 지도로 보는 중이에요. 거리·도보는 어림값이고 영업시간·평점은 담기지 않아요.'
+ *      'OpenStreetMap(오픈스트리트맵) · 무료 공개 지도예요. 거리·도보는 어림값이고 영업시간·평점은 담기지 않아요.'
  *      · 출처 배지 title·근거 상자 모두 sourceDetail · fallbackNotice 첫 줄·fallbackWhy(46자) 계약 유지
- *   ③ 05c 견본 리포트 무료 반복 정리 — '베타 기간 중 팀 패스를 켜면 내 일정으로 이 모양을 만들 수 있어요.' (v23.108 계약 갱신 · 옛 '팀 패스(지금 무료 · 베타)' 0)
+ *   ③ 05c 견본 리포트 무료 반복 정리 — '베타 기간 중 팀 패스를 켜면 내 일정으로 이 모양을 만들 수 있어요.' (v23.109 계약 갱신 · 옛 '팀 패스(지금 무료 · 베타)' 0)
  *   ④ 페이월 '베타' 표시 한 곳 — 기준 줄 '지금은 베타 기간 · 이 기기 1대에서 30일 체험' 만 · CTA '30일 체험 켜기' ·
  *      칩 '지금 무료 · 실결제 없음' · 약관 밖 '베타' 1회 · 고지에 베타 0
  *   ⑤ 05h 랜드마크 후속 배너 지연 — Toast topActive · PlanScreen landmarkFollowUpReady + 4200ms 안전 타이머 ·
@@ -47,8 +47,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.108', BUILD_TAG);
-  ok(pkg.version === '0.8.108', pkg.version);
+  ok(BUILD_TAG === 'v23.109', BUILD_TAG);
+  ok(pkg.version === '0.8.109', pkg.version);
   for (const name of ['verify:v2398:unit', 'verify:v2398', 'v2398-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -61,7 +61,7 @@ check('② 03c 지도 폴백 설명 상자 문구 동기화 — 폴백일 때 OS
   ok(/구글맵이 지금 안 떠서예요/.test(MAP_TEXT.fallbackWhy.ko) && /거리·도보는 어림값/.test(MAP_TEXT.fallbackWhy.ko) && /영업시간·평점은 담기지 않아요/.test(MAP_TEXT.fallbackWhy.ko), 'fallbackWhy 계약이 바뀌었다');
   const rm = code('src/components/plan/RouteMap.tsx');
   ok(/if \(activeMap === 'basic' && storedChoice !== 'basic'\)/.test(rm), '폴백(기본 지도) 분기가 없다');
-  ok(/OpenStreetMap\(오픈스트리트맵\) · 구글맵이 지금 안 떠서 기본 지도로 보는 중이에요\. 거리·도보는 어림값이고 영업시간·평점은 담기지 않아요\./.test(rm), '폴백 OSM 설명 상자 문구가 fallbackWhy 와 동기화되지 않았다');
+  ok(/OpenStreetMap\(오픈스트리트맵\) · 무료 공개 지도예요\. 거리·도보는 어림값이고 영업시간·평점은 담기지 않아요\./.test(rm), '폴백 OSM 설명 상자 문구가 fallbackWhy 와 동기화되지 않았다');
   ok(/Distances and walk times are estimates, and hours and ratings are not included\./.test(rm), '영문 설명 상자에 추정 한계가 없다');
   ok(/return BADGE_DETAIL\.source;/.test(rm), '비폴백 OSM 설명이 사라졌다');
   ok(/title=\{trText\(sourceDetail\.ko, sourceDetail\.en\)\}/.test(rm), '출처 배지 title 이 sourceDetail 을 쓰지 않는다');
@@ -70,7 +70,7 @@ check('② 03c 지도 폴백 설명 상자 문구 동기화 — 폴백일 때 OS
   ok(/\[activeMap, storedChoice\]/.test(rm), 'sourceDetail 의존성에 storedChoice 가 없다');
   const live = read('scripts/v2398-live-shots.mjs');
   ok(/③-a 라이브 03c/.test(live) && /구글맵이 지금 안 떠서/.test(live) && /거리·도보는 어림값/.test(live), '라이브 검사가 03c 폴백 문구를 확인하지 않는다');
-  return '폴백 OSM 상자 = OpenStreetMap(오픈스트리트맵) · 구글맵이 지금 안 떠서 기본 지도로 보는 중이에요. 거리·도보는 어림값이고 영업시간·평점은 담기지 않아요. · 배지 title 도 sourceDetail';
+  return '폴백 OSM 상자 = OpenStreetMap(오픈스트리트맵) · 무료 공개 지도예요. 거리·도보는 어림값이고 영업시간·평점은 담기지 않아요. · 배지 title 도 sourceDetail';
 });
 
 /* ③ */
@@ -93,7 +93,7 @@ check("④ 페이월 '베타' 표시 한 곳 — 기준 줄만 · CTA '30일 체
   ok(!/베타 · 실결제 없음/.test(pro), "옛 칩 '베타 · 실결제 없음' 이 남았다");
   ok(/tr\('지금은 베타 기간 · 이 기기 1대에서 30일 체험', 'Beta period now · 30-day trial on this device'\)/.test(pro), '기준 줄(지금)이 바뀌었다');
   ok(/tr\('출시 후 1명 결제로 최대 10명 · 유료 전환 예정', 'After launch: one payer, up to 10 people · paid plan'\)/.test(pro), '기준 줄(출시 후)이 바뀌었다');
-  ok(/tr\(\s*'누르면 30일 기능이 바로 켜져요',\s*'Turns on 30-day features right away',\s*\)/.test(pro), 'CTA 아래 한 줄이 바뀌었다(v23.99 한 문장 고정)');
+  ok(/tr\(\s*'누르면 바로 켜져요',\s*'Turns on right away',\s*\)/.test(pro), 'CTA 아래 한 줄이 바뀌었다(v23.99 한 문장 고정)');
   const outsideTerms = pro.replace(/<details[\s\S]*?<\/details>/g, '');
   const betaStrings = [...outsideTerms.matchAll(/tr\('([^']*)'[^)]*\)/g)].map((m) => m[1]).filter((t) => t.includes('베타'));
   ok(betaStrings.length === 4 && betaStrings.filter((t) => /팀 패스 체험 중|체험을 껐어요|체험 끄기/.test(t)).length === 3 && betaStrings.some((t) => t === '지금은 베타 기간 · 이 기기 1대에서 30일 체험'), `약관 밖 '베타' 문구가 예상과 다르다: ${JSON.stringify(betaStrings)}`);

@@ -232,7 +232,7 @@ try {
       (w === 390 ? (pay.card?.bottom ?? 9999) <= (pay.ctaTop ?? 0) : Boolean(pay.unlocks) && (pay.unlocks?.top ?? 9999) < (pay.ctaTop ?? 0) && (pay.lis[0]?.top ?? 9999) < (pay.ctaTop ?? 0)) &&
       pay.money === 1 &&
       /지금은 베타 기간 · 이 기기 1대에서 30일 체험/.test(pay.baseline?.text ?? '') && /출시 후 1명 결제로 최대 10명 · 유료 전환 예정/.test(pay.baseline?.text ?? '') &&
-      /지금 무료 · 실결제 없음/.test(pay.chip?.text ?? '') && /누르면 30일 기능이 바로 켜져요/.test(pay.note?.text ?? '') &&
+      /지금 무료 · 실결제 없음/.test(pay.chip?.text ?? '') && /누르면 바로 켜져요/.test(pay.note?.text ?? '') &&
       pay.scrollW <= w;
     record(
       `③ ${w}px — 페이월 '패스에서 열려요' 2열 5칸(같은 높이·카드 안) · '한눈에' 표 0 · 카드 ≤ 260 · 카드 아래 ≤ CTA 위 · 금액 1회 · 넘침 0`,

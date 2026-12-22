@@ -1,4 +1,4 @@
-/** v23.108 로컬 실측 프로브 — 360 오사카 카드 배지 줄바꿈 · 모달 딤(오버레이 배경) 값 (390/360) */
+/** v23.109 로컬 실측 프로브 — 360 오사카 카드 배지 줄바꿈 · 모달 딤(오버레이 배경) 값 (390/360) */
 import { preview } from 'vite';
 import { chromium } from 'playwright';
 import { existsSync, mkdirSync } from 'node:fs';

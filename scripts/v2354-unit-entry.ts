@@ -50,7 +50,7 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
   /* v23.56 계약 갱신 — 버전 리터럴 */
   /* v23.58 · v23.59 계약 갱신 — 버전 리터럴 */
-  ok(/^v23\.108$/.test(BUILD_TAG), BUILD_TAG);
+  ok(/^v23\.109$/.test(BUILD_TAG), BUILD_TAG);
   return APP_VERSION_LABEL;
 });
 
@@ -125,7 +125,7 @@ check('④ guestImport — 다른 계정 로그인일 때만 안내(같은 계�
 check("⑤ HomeScreen — 로그인 직후 '게스트 일정 가져오기' 카드 → 백업 파일 복원으로 연결", () => {
   const hs = code('src/components/HomeScreen.tsx');
   const app = code('src/App.tsx');
-  ok(/import \{[\s\S]{0,120}shouldOfferGuestImport[\s\S]{0,40}\} from '\.\.\/lib\/guestImport'/.test(hs.replace(/\n/g, ' ')), 'guestImport 를 쓰지 않는다');
+  ok(/import \{[\s\S]{0,260}shouldOfferGuestImport[\s\S]{0,80}\} from '\.\.\/lib\/guestImport'/.test(hs.replace(/\n/g, ' ')), 'guestImport 를 쓰지 않는다');
   ok(/const offerGuestImport = shouldOfferGuestImport\(user, guestImportHint\);/.test(hs), '안내 조건이 없다');
   ok(/data-testid="home-guest-import"/.test(hs), '홈 안내 카드 testid 가 없다');
   ok(/data-testid="guest-import-go"/.test(hs) && /tr\('게스트 일정 가져오기', 'Bring in guest plans'\)/.test(hs), "'게스트 일정 가져오기' 버튼이 없다");

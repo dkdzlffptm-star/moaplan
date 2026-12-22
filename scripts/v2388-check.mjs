@@ -245,7 +245,7 @@ try {
     const okOpen =
       opened.toggle?.text === '안내 접기' && opened.metaBody && badgesOneRow &&
       opened.line && /번호 핀을 누르면 장소 정보 · 배지를 누르면 근거 · 📝는 메모 핀/.test(opened.line.text ?? '') && opened.line.fs === 12 &&
-      Boolean(opened.detail && opened.ext && opened.limit) && /^지도 · (OSM|Google|Kakao)$/.test(opened.source?.text ?? '') /* v23.91 */ &&
+      Boolean(opened.detail && opened.ext && opened.limit) && opened.source === null && opened.badges.some((b) => b.id === 'map-badge-source') /* v23.109 ②: 펼침에서는 헤더 출처 배지 대신 배지 줄의 출처 배지 하나 */ &&
       opened.noteH > closed.noteH && opened.noteH <= (w === 390 ? 212 : 240) &&
       (opened.seg ? opened.seg.bottom <= (opened.seg.navTop ?? 0) : true) && opened.scrollW <= w;
     record(

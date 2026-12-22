@@ -1,13 +1,13 @@
 /**
- * v23.108 화면 검증 (데모, 390×844 · 360×800) — v23.105 제3자 외부 평가 후보 3항목의 실제 화면
+ * v23.109 화면 검증 (데모, 390×844 · 360×800) — v23.105 제3자 외부 평가 후보 3항목의 실제 화면
  *   ① 페이월 무료 문구 다이어트(4곳 → 2곳) — '지금 무료' 2곳(가격 박스 + CTA 칩)만 · 기준 줄 '지금은 베타 기간 · 이 기기 1대에서 30일 체험' 1줄 ·
- *      CTA '30일 체험 켜기'(무료·결제 없이 0) · 칩 '지금 무료 · 실결제 없음' · 노트 '누르면 30일 기능이 바로 켜져요' ·
+ *      CTA '30일 체험 켜기'(무료·결제 없이 0) · 칩 '지금 무료 · 실결제 없음' · 노트 '누르면 바로 켜져요' ·
  *      아코디언 펼침 끝까지 스크롤 시 약관 마지막 줄이 고정 CTA 위로 ≥12px · pt 10px/pb 16px · 넘침 0
  *   ② 게스트 저장 시트 상단 설명 축약 — '이 휴대폰의 임시 게스트 계정에만 저장돼요 — 기록을 지우거나 기기를 바꾸면 사라져요' 13px ·
  *      390·360 모두 2줄(h≤38) · 시트 h≤743 · 스크롤 0 · '자세히 보기' 안 원래 사실 문장 유지
  *   ③ 공유 시트 상단 설명 1줄 — 부제 '링크를 아는 사람은 일정을 보고 좋아요를 남겨요.' 1줄(h≤22) · 링크 패널 설명
  *      '링크로 바로 보고, 함께 장소를 추가하려면 닉네임으로 참여해요.' 1줄(h≤18) · 390·360 · 넘침 0
- *   ④ 버전 0.8.108 (v23.108) · ⑤ pageerror 0
+ *   ④ 버전 0.8.109 (v23.109) · ⑤ pageerror 0
  *
  *   npm run build:demo && npm run verify:v23106
  */
@@ -109,12 +109,12 @@ try {
         };
       });
       record(
-        `①-${w} 390px 페이월 무료 문구 다이어트 — '지금 무료' 2곳(가격 박스 '지금 무료' + 칩 '지금 무료 · 실결제 없음')만 · 기준 줄 '지금은 베타 기간 · 이 기기 1대에서 30일 체험' 1줄(h≤16) · CTA '30일 체험 켜기' · 노트 '누르면 30일 기능이 바로 켜져요' · 넘침 0`,
+        `①-${w} 390px 페이월 무료 문구 다이어트 — '지금 무료' 2곳(가격 박스 '지금 무료' + 칩 '지금 무료 · 실결제 없음')만 · 기준 줄 '지금은 베타 기간 · 이 기기 1대에서 30일 체험' 1줄(h≤16) · CTA '30일 체험 켜기' · 노트 '누르면 바로 켜져요' · 넘침 0`,
         Boolean(P.now && P.cta && P.chip && P.note) &&
           P.nowFree === 2 && P.nowFreeWord === false && P.ctaFree === false && P.chipFree === true &&
           P.now?.text === '지금은 베타 기간 · 이 기기 1대에서 30일 체험' && P.now?.lines === 1 && (P.now?.h ?? 99) <= 16 &&
           P.cta?.text === '30일 체험 켜기' && (P.cta?.h ?? 0) >= 46 &&
-          P.chip?.text === '지금 무료 · 실결제 없음' && P.note?.text === '누르면 30일 기능이 바로 켜져요' &&
+          P.chip?.text === '지금 무료 · 실결제 없음' && P.note?.text === '누르면 바로 켜져요' &&
           /^팀 패스 지금 무료 출시 후 3,900원 일정 1건 · 30일$/.test(P.option?.text ?? '') &&
           (P.scrollW ?? 999) <= w,
         P.now ? `'지금 무료' ${P.nowFree}곳 · now "${P.now.text}" h=${P.now.h} lines=${P.now.lines} · cta "${P.cta?.text}" h=${P.cta?.h} · chip "${P.chip?.text}" · note "${P.note?.text}" · scrollW=${P.scrollW}` : '페이월 없음',
@@ -262,5 +262,5 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.108 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.109 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

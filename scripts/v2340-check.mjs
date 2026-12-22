@@ -163,7 +163,7 @@ try {
          '지금 결제 없음 · 정식 요금은 출시 때 따로 안내'로 바뀌었다(자동 결제 오해 제거).
          v23.67 ④ 계약 갱신 — 현재 상태(베타·실결제 없이 30일)는 칩 한 곳으로 모이고 고지는 금액 안내만 맡는다.
          규칙의 뜻(베타는 CTA 한 곳·고지는 지금 조건·힌트는 기기/인원)은 그대로 확인한다. */
-      Boolean(pay) && ctaHasBeta && /(무료로 써 보기|30일 무료 체험|30일 체험 켜기)/.test(pay?.cta ?? '') && !/베타/.test(pay.note ?? '') && /누르면 30일 기능이 바로 켜져요/.test(pay.note ?? '') && !/자동 갱신 없음/.test(pay.hint ?? '') && /지금 무료/.test(pay.hint ?? '') && /출시 후 3,900원/.test(pay.hint ?? ''),
+      Boolean(pay) && ctaHasBeta && /(무료로 써 보기|30일 무료 체험|30일 체험 켜기)/.test(pay?.cta ?? '') && !/베타/.test(pay.note ?? '') && /누르면 바로 켜져요/.test(pay.note ?? '') && !/자동 갱신 없음/.test(pay.hint ?? '') && /지금 무료/.test(pay.hint ?? '') && /출시 후 3,900원/.test(pay.hint ?? ''),
       `CTA "${pay?.cta ?? ''}" · 고지 "${pay?.note ?? ''}" · 힌트 "${pay?.hint ?? ''}"`,
     );
     await shot(p, 'c03-paywall');

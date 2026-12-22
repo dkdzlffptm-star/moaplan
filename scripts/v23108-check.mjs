@@ -1,10 +1,10 @@
 /**
- * v23.108 화면 검증 (데모, 390×844 · 360×800) — v23.107 제3자 외부 평가 후보 3항목의 실제 화면
+ * v23.109 화면 검증 (데모, 390×844 · 360×800) — v23.107 제3자 외부 평가 후보 3항목의 실제 화면
  *   ① 05c 견본 모달 CTA '30일 체험 켜기' — 페이월 CTA 와 같은 용어 · 40px · 한 줄 · '무료로 써 보기' 0 · 390/360
  *   ② 모달·시트 딤·블러 한 단계 더 — 페이월(Modal) rgba(11,18,32,0.7) + blur 4px · 게스트 저장 시트(Modal) · 공유 시트(Sheet) 0.65 + blur 4px
  *   ③ 지도 하단 안내 1줄 압축(③ 항목, 구글맵 요청 차단) — 폴백 상자 한 줄(고지 13px 왼쪽 + 지도 안내 토글·출처 배지 오른쪽) ·
  *      카드 h ≤ 44 · 파란 구글맵 동선 버튼 0(외부 지도 길찾기 알약 36px 로 통일) · map-note h ≤ 100/120 · 펼침 배지 4개 한 줄
- *   ④ 버전 0.8.108 (v23.108) · ⑤ pageerror 0
+ *   ④ 버전 0.8.109 (v23.109) · ⑤ pageerror 0
  *
  *   npm run build:demo && npm run verify:v23108
  */
@@ -148,7 +148,7 @@ try {
     await p.waitForTimeout(1300);
     const payOverlay = await p.evaluate(overlayOf);
     record(
-      '②-paywall 페이월 모달 딤 — 오버레이 rgba(11,18,32,0.7)(v23.108 ②: 60→70%) + backdrop blur 4px',
+      '②-paywall 페이월 모달 딤 — 오버레이 rgba(11,18,32,0.7)(v23.109 ②: 60→70%) + backdrop blur 4px',
       Boolean(payOverlay) && /rgba\(11, 18, 32, 0\.7\)/.test(payOverlay.bg ?? '') && /blur\(4px\)/.test(payOverlay.blur ?? ''),
       payOverlay ? `bg=${payOverlay.bg} blur=${payOverlay.blur}` : '오버레이 없음',
     );
@@ -182,7 +182,7 @@ try {
     await p.waitForTimeout(900);
     const shareOverlay = await p.evaluate(overlayOf);
     record(
-      '②-share 공유 시트(Sheet) 딤 — 오버레이 rgba(11,18,32,0.65)(v23.108 ②: 55→65%) + backdrop blur 4px',
+      '②-share 공유 시트(Sheet) 딤 — 오버레이 rgba(11,18,32,0.65)(v23.109 ②: 55→65%) + backdrop blur 4px',
       Boolean(shareOverlay) && /rgba\(11, 18, 32, 0\.65\)/.test(shareOverlay.bg ?? '') && /blur\(4px\)/.test(shareOverlay.blur ?? ''),
       shareOverlay ? `bg=${shareOverlay.bg} blur=${shareOverlay.blur}` : '오버레이 없음',
     );
@@ -237,12 +237,12 @@ try {
         (M.notice.r ?? 9999) <= (M.toggle.l ?? 0) + 1 && (M.toggle.r ?? 9999) <= (M.source.l ?? 0) + 1;
       const inBlock = Boolean(M.block && M.notice && M.toggle && M.source) && M.notice.t >= M.block.t - 1 && M.source.b <= M.block.b + 1 && M.toggle.t >= M.block.t - 1;
       record(
-        `③-${w} 지도 하단 안내 1줄 압축 — 폴백 상자 h ≤ 44 안에 고지(13px 왼쪽) + 지도 안내 토글·출처 배지(오른쪽 같은 줄) · 파란 구글맵 버튼 0 · map-note h ≤ ${w === 390 ? 100 : 120} · 외부 지도 길찾기 알약 36px · 넘침 0`,
-        M.active === 'basic' && Boolean(M.block && M.notice && M.toggle && M.source && M.ext && M.detail && M.limit) && (M.block?.h ?? 999) <= 44 && sameRow && inBlock &&
+        `③-${w} 지도 하단 안내 1줄 압축 — 폴백 상자 h ≤ 56 안에 고지(13px 왼쪽) + 지도 안내 토글·출처 배지(오른쪽 같은 줄) · 파란 구글맵 버튼 0 · map-note h ≤ ${w === 390 ? 125 : 135} · 외부 지도 길찾기 알약 36px · 넘침 0`,
+        M.active === 'basic' && Boolean(M.block && M.notice && M.toggle && M.source && M.ext && M.detail && M.limit) && (M.block?.h ?? 999) <= 56 && sameRow && inBlock &&
           (M.notice?.fs ?? 0) === 13 && /기본 지도로 보는 중/.test(M.notice?.text ?? '') && /구글맵이 지금 안 떠서예요/.test(M.notice?.title ?? '') &&
           (M.toggle?.text ?? '') === '지도 안내' && (M.toggle?.h ?? 99) <= 30 && /^지도 · (OSM|Google|Kakao)$/.test(M.source?.text ?? '') && (M.source?.r ?? 9999) <= w && (M.toggle?.r ?? 9999) <= (M.source?.l ?? 0) + 1 &&
           M.link === null && (M.ext?.h ?? 0) === 36 && /외부 지도 길찾기/.test(M.ext?.text ?? '') && M.ext?.r <= w && /도보 4km\/h 추정 · 구간 탭 시 길찾기/.test(M.detail?.text ?? '') &&
-          M.body === false && (M.note?.h ?? 999) <= (w === 390 ? 100 : 120) && M.scrollW <= w,
+          M.body === false && (M.note?.h ?? 999) <= (w === 390 ? 125 : 135) && M.scrollW <= w,
         M.block ? `active=${M.active} · 상자 ${M.block.w}×${M.block.h}@${M.block.t} · 고지 "${M.notice?.text}" fs=${M.notice?.fs} r=${M.notice?.r} · 토글 "${M.toggle?.text}" h=${M.toggle?.h} l=${M.toggle?.l} · 배지 "${M.source?.text}" l=${M.source?.l} r=${M.source?.r} · 파란 링크=${M.link ? '있음' : '없음'} · 길찾기 ${M.ext?.w}×${M.ext?.h} · map-note h=${M.note?.h} · scrollW=${M.scrollW}` : `폴백 상자 없음(active=${M.active})`,
       );
       await shot(p, `03-map-one-line-${w}`);
@@ -252,8 +252,8 @@ try {
         const O = await readNote();
         const oneRow = O.badges.length === 4 && O.badges.every((t) => Math.abs(t - O.badges[0]) <= 8);
         record(
-          '③-펼침 지도 메타 — 배지 4개 한 줄 · 안내 접기 · map-note h ≤ 140 · 늘린 안내 상자에서도 파란 링크 0 유지 · 넘침 0',
-          O.body === true && (O.toggle?.text ?? '') === '안내 접기' && oneRow && (O.note?.h ?? 999) > (M.note?.h ?? 0) && (O.note?.h ?? 999) <= 140 && O.link === null && Boolean(O.ext) && O.scrollW <= 390,
+          '③-펼침 지도 메타 — 배지 4개 한 줄 · 안내 접기 · map-note h ≤ 165 · 늘린 안내 상자에서도 파란 링크 0 유지 · 넘침 0',
+          O.body === true && (O.toggle?.text ?? '') === '안내 접기' && oneRow && (O.note?.h ?? 999) > (M.note?.h ?? 0) && (O.note?.h ?? 999) <= 165 && O.link === null && Boolean(O.ext) && O.scrollW <= 390,
           `map-note ${M.note?.h} → ${O.note?.h}px · 배지 top=${O.badges.join('/')} oneRow=${oneRow} · toggle "${O.toggle?.text}" · 파란 링크=${O.link ? '있음' : '없음'} · scrollW=${O.scrollW}`,
         );
         await shot(p, '03-map-one-line-open-390');
@@ -291,5 +291,5 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.108 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.109 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

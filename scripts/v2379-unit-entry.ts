@@ -39,8 +39,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.108', BUILD_TAG);
-  ok(pkg.version === '0.8.108', pkg.version);
+  ok(BUILD_TAG === 'v23.109', BUILD_TAG);
+  ok(pkg.version === '0.8.109', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -50,10 +50,10 @@ check('② 지도 폴백 카드 한 줄 스트립 — 고지 왼쪽 + 구글맵 
   const blockAt = rm.indexOf('data-testid="map-fallback-block"');
   ok(blockAt > 0, 'map-fallback-block 이 없다');
   const block = rm.slice(Math.max(0, blockAt - 700), blockAt + 2600);
-  ok(/flex flex-wrap items-center justify-between gap-x-1\.5 gap-y-0\.5 rounded-lg border border-\[#DCE9FF\] bg-\[#F7FAFF\] py-1 pl-2\.5 pr-1 max-\[380px\]:gap-x-1/.test(block), '폴백 스트립이 한 줄 flex-wrap 가 아니다(v23.108 ③)');
+  ok(/flex flex-wrap items-center justify-between gap-x-1\.5 gap-y-0\.5 rounded-lg border border-\[#DCE9FF\] bg-\[#F7FAFF\] py-1 pl-2\.5 pr-1 max-\[380px\]:gap-x-1/.test(block), '폴백 스트립이 한 줄 flex-wrap 가 아니다(v23.109 ③)');
   const noticeAt = block.indexOf('data-testid="map-route-fallback-notice"');
   const slotAt = block.indexOf('{mapMetaHead}', noticeAt);
-  ok(noticeAt > 0 && slotAt > noticeAt, '고지 → 지도 안내·출처 한 줄 순서가 아니다(v23.108 ③)');
+  ok(noticeAt > 0 && slotAt > noticeAt, '고지 → 지도 안내·출처 한 줄 순서가 아니다(v23.109 ③)');
   ok(/text-\[13px\] font-bold leading-snug text-ink/.test(block), '고지 글자가 13px 굵은 글씨가 아니다');
   ok(/trText\('기본 지도로 보는 중', 'Basic map'\)/.test(block), "짧은 고지 문구('기본 지도로 보는 중')가 없다");
   ok(/MAP_TEXT\.fallbackNotice/.test(block) && /MAP_TEXT\.fallbackWhy/.test(block), '전체 안내·이유가 MAP_TEXT 한 곳을 쓰지 않는다');
@@ -122,7 +122,7 @@ check("⑤ 백업 후 로그인·복원 안내 일관성 — 시트 step2 = 마�
   const me = code('src/components/SettingsScreen.tsx');
   ok(/data-testid="me-guest-restore-hint"/.test(me), '마이 게스트 복원 힌트가 없다');
   ok(/게스트 때 백업해 두었다면 '백업 파일에서 복원'으로 이 계정에 불러와요\./.test(me), '마이 힌트 문구가 시트·홈과 어긋난다(v23.84 ① 상단 카드)');
-  ok(/!user\.is_guest && readLastBackupAt\(\) && !restoreNotice/.test(me), '마이 힌트 노출 조건이 로그인 사용자·백업 존재로 한정되지 않는다');
+  ok(/\{!user\.is_guest && loginRestoreHint && !lastBackupAt && !restoreNotice && \(/.test(me), '마이 힌트 노출 조건이 로그인 사용자·백업 존재로 한정되지 않는다');
   ok(!/자동으로 옮|자동 이관/.test(g + hs + me), '자동 이관을 약속하고 있다(보류 항목)');
   return "시트·홈·마이 모두 '마이 › 고급 › 백업 파일에서 복원' · 홈 복원 완료 '복원 완료 · …' · 마이 게스트 힌트 · 자동 이관 0";
 });

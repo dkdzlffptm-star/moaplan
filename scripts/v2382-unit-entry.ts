@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.108', BUILD_TAG);
-  ok(pkg.version === '0.8.108', pkg.version);
+  ok(BUILD_TAG === 'v23.109', BUILD_TAG);
+  ok(pkg.version === '0.8.109', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -96,7 +96,7 @@ check('④ 페이월 베타 고지 다이어트 — 기준 줄 + CTA 2곳으로 
   ok(!/출시 후 유료 · 30일/.test(pro), "비교표 '출시 후 유료' 반복이 남았다");
   ok(!/베타에서는 지금 쓰는 기기에서 세요/.test(pro), '무료 한도 줄에 베타 반복이 남았다');
   ok(/지금은 베타 기간 · 이 기기 1대에서 30일 체험/.test(pro) && /출시 후 1명 결제로 최대 10명 · 유료 전환 예정/.test(pro), '기준 줄(첫 번째 고지)이 사라졌다(v23.99 상태 두 줄 정리)');
-  ok(/지금 무료 · 실결제 없음/.test(pro) && /누르면 30일 기능이 바로 켜져요/.test(pro) && /30일 체험 켜기/.test(pro), 'CTA 주변 고지(두 번째 고지)가 사라졌다');
+  ok(/지금 무료 · 실결제 없음/.test(pro) && /누르면 바로 켜져요/.test(pro) && /30일 체험 켜기/.test(pro), 'CTA 주변 고지(두 번째 고지)가 사라졌다');
   const repeats = ['베타 · 결제 없이 체험', '정식 출시 후 유료 ·', '출시 후 유료 ·', '베타에서는 지금 쓰는 기기에서 세요'].filter((t) => pro.includes(t));
   ok(repeats.length === 0, `반복 고지가 남았다: ${repeats.join(', ')}`);
   ok((pro.match(/지금은 베타 기간/g) ?? []).length === 1, "'지금은 베타 기간'이 한 곳(기준 줄)이 아니다");

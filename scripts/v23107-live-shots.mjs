@@ -1,5 +1,5 @@
 /**
- * v23.108 라이브 검사 (Vercel 390×844) — 배포본이 0.8.108 (v23.108) 인지 실측하고, 평가용 화면을 촬영한다.
+ * v23.109 라이브 검사 (Vercel 390×844) — 배포본이 0.8.109 (v23.109) 인지 실측하고, 평가용 화면을 촬영한다.
  *   ① 번들·SW 버전(Vercel · Pages) · 구글맵 데모 키 한도 실측(콘솔·data-map-active)
  *   ② 지도 — 구글맵 회복 시 실화면(03-map-google) · 폴백 시 카드(고지+36px 링크) · 길찾기 한계 한 줄
  *   ③ 배지 근거 전체 이름(Google Maps / OpenStreetMap — 지금 그려진 지도)
@@ -20,7 +20,7 @@
  *   v23.86 — ⑥⑦ 컷 구분(05b = '자세한 이용 안내' 펼침) · ⑧ 06a-me-top(마이 상단 백업·복원 카드) 추가
  *   v23.76 — 빈 일정 Day 탭 마이크로 안내 · 샘플 모달 CTA '무료로 써 보기' · 게스트 시트 통합 안내(하단 kakao 상자 0) · 페이월 CTA '30일 체험 켜기'
  *
- *   v23.108 회차 신규 실측 — ① 05c 견본 하단 무료 반복 정리('베타 기간 중 팀 패스를 켜면 내 일정으로 이 모양을 만들 수 있어요.' · '지금은 전부 무료예요' 0, ⑥b)
+ *   v23.109 회차 신규 실측 — ① 05c 견본 하단 무료 반복 정리('베타 기간 중 팀 패스를 켜면 내 일정으로 이 모양을 만들 수 있어요.' · '지금은 전부 무료예요' 0, ⑥b)
  *     · ② 모달 딤 대비(오버레이 50→60% + blur 2px · ⑥b-0 페이월 · ⑦-e 게스트 시트) · ③ 360×800 오사카 카드 배지 정렬('투표 0'·'일행 0' 한 줄 · '예시' 메타 첫 줄, ⑮-3)
  *
  *   npm run v23107-live-shots
@@ -223,7 +223,7 @@ try {
     homeExamples.ai ? `hero ${homeExamples.hero?.top}~${homeExamples.hero?.bottom} · ai ${homeExamples.ai.top} · examples ${homeExamples.exampleCards}장 top=${homeExamples.exampleCard?.top} · group open=${homeExamples.group?.open} top=${homeExamples.group?.top} · toggle "${homeExamples.toggle?.text}" h=${homeExamples.toggle?.h} · scrollW=${homeExamples.scrollW}` : '홈 구조 없음',
   );
   await shot(p, '00-home');
-  /* v23.108 ⑥ — 360×800 대표 컷: 같은 게스트 홈 화면을 360 에서도 촬영해 평가 세트에 포함한다. */
+  /* v23.109 ⑥ — 360×800 대표 컷: 같은 게스트 홈 화면을 360 에서도 촬영해 평가 세트에 포함한다. */
   {
     const beforeVp = p.viewportSize();
     await p.setViewportSize({ width: 360, height: 800 });
@@ -232,7 +232,7 @@ try {
       const box = (sel) => { const el = document.querySelector(sel); if (!el) return null; const r = el.getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom), h: Math.round(r.height), left: Math.round(r.left), right: Math.round(r.right) }; };
       return { dateRow: box('[data-testid="home-date-row"]'), purpose: box('[data-testid="home-purpose"]'), hero: box('[data-testid="home-hero"]'), scrollW: document.documentElement.scrollWidth, w: window.innerWidth };
     });
-    /* v23.108 ① — 360 하단 여백: 스크롤 끝에서 마지막 줄(`백업 내보내기`/`홈 화면에 추가`)이 `+ 새 일정` FAB 위로 24px+ 떨어지는지 실측하고,
+    /* v23.109 ① — 360 하단 여백: 스크롤 끝에서 마지막 줄(`백업 내보내기`/`홈 화면에 추가`)이 `+ 새 일정` FAB 위로 24px+ 떨어지는지 실측하고,
        평가용 360 대표 컷은 그 상태(겹침 0)로 촬영한다. 헤더 다이어트 컷은 00-home-360-top 으로 따로 남긴다. */
     await p.evaluate(() => window.scrollTo(0, 99999));
     await p.waitForTimeout(500);
@@ -256,7 +256,7 @@ try {
       Boolean(h360.dateRow && h360.hero) && (h360.hero?.top ?? 9999) <= 300 && (h360.purpose?.h ?? 99) <= 16 && (h360.scrollW ?? 999) <= 360,
       `dateRow top=${h360.dateRow?.top} · purpose h=${h360.purpose?.h} · hero top=${h360.hero?.top} · scrollW=${h360.scrollW}`,
     );
-    /* v23.108 ③ — 360×800 오사카 카드 배지 정렬: '투표 0'·'일행 0' 이 한 줄(같은 top) · '예시' 알약이 메타 줄 첫 줄(같은 t) · 카드 h ≤ 130(2줄 갈라짐이면 163) */
+    /* v23.109 ③ — 360×800 오사카 카드 배지 정렬: '투표 0'·'일행 0' 이 한 줄(같은 top) · '예시' 알약이 메타 줄 첫 줄(같은 t) · 카드 h ≤ 130(2줄 갈라짐이면 163) */
     const h360c = await p.evaluate(() => {
       const cards = [...document.querySelectorAll('[data-testid="plan-card"]')];
       const card = cards.find((c) => /오사카/.test(c.querySelector('h3')?.innerText ?? '')) ?? cards[0];
@@ -521,7 +521,7 @@ try {
     `map-note ${metaClosed.noteH} → ${metaOpen.noteH}px (증가 ${metaOpen.noteH - metaClosed.noteH}px) · 배지 4개 한 줄=${metaOneRow} · scrollW=${metaOpen.scrollW}`,
   );
 
-  /* v23.108 ①-b — 펼침 직후 자동 스크롤: 구간 칩 목록 아래 끝이 하단 탭바 위로 */
+  /* v23.109 ①-b — 펼침 직후 자동 스크롤: 구간 칩 목록 아래 끝이 하단 탭바 위로 */
   const autoScrollLive = await p.evaluate(() => {
     const segs = document.querySelector('[data-testid="route-map-segments"]');
     const nav = document.querySelector('nav.fixed.inset-x-0.bottom-0') ?? document.querySelector('nav.fixed');
@@ -690,7 +690,7 @@ try {
     await p.locator('[data-testid^="empty-landmark-chip-"]').first().click().catch(() => undefined);
     /* v23.98 ④ — 완료 토스트가 뜬 동안은 후속 안내 배너를 미룬다(동시 노출 완화).
        먼저 토스트가 뜬 순간의 화면(토스트·힌트·자리 확보·배너 없음)을 실측하고, 토스트가 사라진 뒤 배너를 다시 실측한다. */
-    /* v23.108 — 실서버 응답이 느린 회차(랜드마크 addItem+load 가 3.5초를 넘김)에 토스트를 놓치지 않도록 대기를 3초→6초로 늘린다. */
+    /* v23.109 — 실서버 응답이 느린 회차(랜드마크 addItem+load 가 3.5초를 넘김)에 토스트를 놓치지 않도록 대기를 3초→6초로 늘린다. */
     for (let i = 0; i < 40; i += 1) {
       if (await p.getByTestId('toast').count()) break;
       await p.waitForTimeout(150);
@@ -795,7 +795,7 @@ try {
       Boolean(followLive.chip) && followLive.chip?.text === '이 기기에만 저장' && followLive.chip?.fs === 12 && (followLive.chip?.h ?? 99) <= 22 && followLive.chip?.right <= 390 && followLive.chip?.bottom <= (followLive.strip?.top ?? 0) && followLive.overlapChipFollow === false && followLive.overlapChipMap === false && /이 기기에만 저장/.test(followLive.chip?.aria ?? '') && beforeFollow.deviceChip === false && duringToast.deviceChip?.text === '이 기기에만 저장',
       followLive.chip ? `chip "${followLive.chip.text}" ${followLive.chip.w}×${followLive.chip.h}@${followLive.chip.top}~${followLive.chip.bottom} · follow top=${followLive.strip?.top} · before=${beforeFollow.deviceChip}` : '미니 칩 없음',
     );
-    /* v23.108 ④-b — 후속 안내 중 요약 카드 숨김 · 첫 장소 카드가 첫 화면 안 */
+    /* v23.109 ④-b — 후속 안내 중 요약 카드 숨김 · 첫 장소 카드가 첫 화면 안 */
     const compactLive = await p.evaluate(() => {
       const item = document.querySelector('[data-item-id]');
       const ir = item?.getBoundingClientRect();
@@ -806,7 +806,7 @@ try {
       compactLive.follow === true && compactLive.summary === false && compactLive.chip === true && Boolean(compactLive.item) && compactLive.item.top < 844 && compactLive.item.bottom <= 844 && compactLive.scrollW <= 390,
       `summary=${compactLive.summary} follow=${compactLive.follow} chip=${compactLive.chip} item ${compactLive.item?.top}~${compactLive.item?.bottom} · scrollW=${compactLive.scrollW}`,
     );
-    /* v23.108 ③ — 장소 카드 데이터 출처 줄 1줄 축약: 'OSM 기반 · 평점·영업시간 없음 · 직선거리 추정' 12px · 390·360 모두 1줄(h≤18) */
+    /* v23.109 ③ — 장소 카드 데이터 출처 줄 1줄 축약: 'OSM 기반 · 평점·영업시간 없음 · 직선거리 추정' 12px · 390·360 모두 1줄(h≤18) */
     const readSrcLive = () => p.evaluate(() => {
       const el = document.querySelector('[data-testid="item-data-source"]');
       if (!el) return null;
@@ -874,7 +874,7 @@ try {
       Boolean(stripAfter) && stripAfter.status === '이 기기에만 있어요' && stripAfter.action === '백업 받기' && stripAfter.fs === 12 && stripAfter.actionFs === 12 && !/로그인 전 백업 파일을 받아 두세요/.test(stripAfter.text) && stripAfter.scrollW <= stripAfter.clientW + 1 && stripAfter.h <= 32 && stripAfter.pageScrollW <= 390,
       stripAfter ? `"${stripAfter.text}" status="${stripAfter.status}"(${stripAfter.fs}) · action="${stripAfter.action}"(${stripAfter.actionFs}) · h=${stripAfter.h} ${stripAfter.scrollW}/${stripAfter.clientW}` : '띠 없음',
     );
-    /* v23.108 ③ — 상단 띠 2겹 정리: 게스트 띠를 접으면 미뤄 둔 '위치 공유' 말풍선이 돌아온다(닫지 않음) */
+    /* v23.109 ③ — 상단 띠 2겹 정리: 게스트 띠를 접으면 미뤄 둔 '위치 공유' 말풍선이 돌아온다(닫지 않음) */
     await p.getByTestId('guest-first-save-strip-close').click().catch(() => undefined);
     await p.waitForTimeout(450);
     const afterStripCloseLive = await p.evaluate(() => { const h = document.querySelector('[data-testid="live-hint"]'); return { liveHint: Boolean(h), guestStrip: Boolean(document.querySelector('[data-testid="guest-first-save-strip"]')), hintTop: h ? Math.round(h.getBoundingClientRect().top) : null, hintH: h ? Math.round(h.getBoundingClientRect().height) : null, scrollW: document.documentElement.scrollWidth }; });
@@ -1074,10 +1074,10 @@ try {
   );
   rec(
     "⑥d 라이브 페이월 CTA — '30일 체험 켜기' · 아래 칩 '지금 무료 · 실결제 없음' · 실결제 없이 기능이 켜진다는 한 줄",
-    /30일 체험 켜기/.test(pro?.ctaText ?? '') && /지금 무료 · 실결제 없음/.test(pro?.chip ?? '') && /누르면 30일 기능이 바로 켜져요/.test(pro?.ctaNote ?? ''),
+    /30일 체험 켜기/.test(pro?.ctaText ?? '') && /지금 무료 · 실결제 없음/.test(pro?.chip ?? '') && /누르면 바로 켜져요/.test(pro?.ctaNote ?? ''),
     `CTA "${pro?.ctaText ?? ''}" · 칩 "${pro?.chip ?? ''}"`,
   );
-  /* v23.108 ① — 페이월 무료 문구 다이어트: 약관 접힘 밖 '지금 무료' 2곳(가격 박스 + CTA 칩)만 · 기준 줄·CTA 버튼에 무료/결제 없이 0 */
+  /* v23.109 ① — 페이월 무료 문구 다이어트: 약관 접힘 밖 '지금 무료' 2곳(가격 박스 + CTA 칩)만 · 기준 줄·CTA 버튼에 무료/결제 없이 0 */
   const freeDiet = await p.evaluate(() => {
     const dlg = document.querySelector('[role="dialog"]');
     if (!dlg) return null;
@@ -1104,8 +1104,8 @@ try {
     return { row: one('pro-cta-note-row'), chip: one('pro-cta-beta-chip'), note: one('pro-beta-note') };
   });
   rec(
-    "⑥d-1 라이브 페이월 CTA 한 문장 — 한 상자(rgb(255,249,236)) 안 칩 '지금 무료 · 실결제 없음' + '누르면 30일 기능이 바로 켜져요'(12.5px bold rgb(107,74,8)) · 출시 후 조건은 기준 줄 한 곳(상·하단 중복 0)",
-    Boolean(ctaNoteLive.row && ctaNoteLive.chip && ctaNoteLive.note) && ctaNoteLive.chip?.text === '지금 무료 · 실결제 없음' && ctaNoteLive.note?.text === '누르면 30일 기능이 바로 켜져요' && !/출시 후/.test(ctaNoteLive.note?.text ?? '') && (ctaNoteLive.note?.h ?? 999) <= 24 && ctaNoteLive.note?.fs === 12.5 && ctaNoteLive.note?.weight === '700' && /rgb\(107, 74, 8\)/.test(ctaNoteLive.note?.color ?? '') && ctaNoteLive.row?.bg === 'rgb(255, 249, 236)' && /출시 후 1명 결제로 최대 10명 · 유료 전환 예정/.test(pro?.baseline ?? ''),
+    "⑥d-1 라이브 페이월 CTA 한 문장 — 한 상자(rgb(255,249,236)) 안 칩 '지금 무료 · 실결제 없음' + '누르면 바로 켜져요'(12.5px bold rgb(107,74,8)) · 출시 후 조건은 기준 줄 한 곳(상·하단 중복 0)",
+    Boolean(ctaNoteLive.row && ctaNoteLive.chip && ctaNoteLive.note) && ctaNoteLive.chip?.text === '지금 무료 · 실결제 없음' && ctaNoteLive.note?.text === '누르면 바로 켜져요' && !/출시 후/.test(ctaNoteLive.note?.text ?? '') && (ctaNoteLive.note?.h ?? 999) <= 24 && ctaNoteLive.note?.fs === 12.5 && ctaNoteLive.note?.weight === '700' && /rgb\(107, 74, 8\)/.test(ctaNoteLive.note?.color ?? '') && ctaNoteLive.row?.bg === 'rgb(255, 249, 236)' && /출시 후 1명 결제로 최대 10명 · 유료 전환 예정/.test(pro?.baseline ?? ''),
     ctaNoteLive.note ? `row bg=${ctaNoteLive.row?.bg} h=${ctaNoteLive.row?.h} · chip "${ctaNoteLive.chip?.text}" · note "${ctaNoteLive.note?.text}" fs=${ctaNoteLive.note?.fs} w=${ctaNoteLive.note?.weight} ${ctaNoteLive.note?.color}` : '없음',
   );
   /* v23.98 ③ — '베타'는 기준 줄 한 곳에만(약관 접힘 제외). 칩·CTA 에서 뺐다. */
@@ -1131,7 +1131,7 @@ try {
     passItems.length === 5 && [/^AI 코스\s*2회↑ 무제한$/, /^영수증\s*3장↑ 무제한$/, /^정산 리포트\s*CSV·PDF$/, /^오프라인팩\s*저장·열람$/, /^포토북 사진 담기\s*30장↑ 무제한$/].every((re) => passItems.some((t) => re.test(t))) && (pro?.glanceBottom ?? 9999) <= (pro?.ctaTop ?? 0),
     `항목 ${passItems.length}개 · 카드 아래 ${pro?.glanceBottom} ≤ CTA ${pro?.ctaTop} · ${passItems.join(' / ').slice(0, 100)}`,
   );
-  /* v23.108 ④ — 무료 → 팀 패스 범례 + 무료 한도 회색/패스 파랑 분리 */
+  /* v23.109 ④ — 무료 → 팀 패스 범례 + 무료 한도 회색/패스 파랑 분리 */
   const legendLive = await p.evaluate(() => {
     const leg = document.querySelector('[data-testid="pro-unlock-legend"]');
     const li = document.querySelector('[data-testid="pro-pass-unlocks"] li');
@@ -1226,7 +1226,7 @@ try {
     termsOpen ? `open=${termsOpen.open} h=${termsOpen.h} groups=${termsOpen.groups?.map((g) => g.id.replace('pro-terms-group-', '') + ' ' + g.h + 'px/' + g.fs).join(' ')} · 끝까지 스크롤 뒤 ${termsAfter?.top}~${termsAfter?.bottom} ≤ CTA ${termsAfter?.ctaTop} · ${termsOpen.text.length}자` : '아코디언 없음',
   );
   await shot(p, '05b-paywall-example');
-  /* v23.108 ② — 모달 딤 대비 강화: 오버레이 배경 rgba(11,18,32,0.6)(50%→60%) + 약한 블러 2px */
+  /* v23.109 ② — 모달 딤 대비 강화: 오버레이 배경 rgba(11,18,32,0.6)(50%→60%) + 약한 블러 2px */
   const payOverlay = await p.evaluate(() => {
     const dlg = document.querySelector('[role="dialog"]');
     if (!dlg) return null;
@@ -1238,12 +1238,12 @@ try {
     Boolean(payOverlay) && /rgba\(11, 18, 32, 0\.6\)/.test(payOverlay.bg ?? '') && /blur\(2px\)/.test(payOverlay.blur ?? ''),
     payOverlay ? `bg=${payOverlay.bg} · blur=${payOverlay.blur}` : '오버레이 없음',
   );
-  /* v23.108 ⑥ — 360×800 대표 컷: 페이월(체험 문구 CTA · 무료 한도 안내 통합 · 지금/출시 후 두 띠) */
+  /* v23.109 ⑥ — 360×800 대표 컷: 페이월(체험 문구 CTA · 무료 한도 안내 통합 · 지금/출시 후 두 띠) */
   {
     const beforeVp = p.viewportSize();
     await p.setViewportSize({ width: 360, height: 800 });
     await p.waitForTimeout(550);
-    /* v23.108 ① — 360 에서 아코디언을 펼친 상태 그대로 끝까지 스크롤: 약관 마지막 줄과 고정 CTA 사이 여유(≥12px) · CTA pt/pb 확인 후 촬영 */
+    /* v23.109 ① — 360 에서 아코디언을 펼친 상태 그대로 끝까지 스크롤: 약관 마지막 줄과 고정 CTA 사이 여유(≥12px) · CTA pt/pb 확인 후 촬영 */
     await p.evaluate(() => { const d = document.querySelector('[role="dialog"]'); if (d) d.scrollTop = d.scrollHeight; });
     await p.waitForTimeout(450);
     const pay360 = await p.evaluate(() => {
@@ -1378,7 +1378,7 @@ try {
     Boolean(meBannerLive.backup && meBannerLive.google) && /^1\/2\s*백업 저장$/.test(meBannerLive.backup?.text ?? '') && meBannerLive.backup?.emphasis === 'primary' && meBannerLive.backup?.bg === 'rgb(49, 134, 255)' && /255, 255, 255/.test(meBannerLive.backup?.color ?? '') && (meBannerLive.backup?.h ?? 0) >= 44 && /^2\/2\s*Google로 로그인$/.test(meBannerLive.google?.text ?? '') && meBannerLive.google?.emphasis === 'secondary' && meBannerLive.google?.bg === 'rgb(255, 255, 255)' && (meBannerLive.google?.h ?? 0) >= 44 && (meBannerLive.backup?.top ?? 9999) < (meBannerLive.google?.top ?? 0) && meBannerLive.scrollW <= 390,
     meBannerLive.backup ? `백업 "${meBannerLive.backup.text}" ${meBannerLive.backup.h}px bg=${meBannerLive.backup.bg} emphasis=${meBannerLive.backup.emphasis} top=${meBannerLive.backup.top} · Google "${meBannerLive.google?.text}" ${meBannerLive.google?.h}px bg=${meBannerLive.google?.bg} color=${meBannerLive.google?.color} emphasis=${meBannerLive.google?.emphasis} top=${meBannerLive.google?.top} · scrollW=${meBannerLive.scrollW}` : '경고 카드 버튼 없음',
   );
-  /* v23.108 ④ — 마이 게스트 경고 카드의 로그인 직전 안내에 '기존 일정은 백업 파일로 옮길 수 있어요' 상시 포함 */
+  /* v23.109 ④ — 마이 게스트 경고 카드의 로그인 직전 안내에 '기존 일정은 백업 파일로 옮길 수 있어요' 상시 포함 */
   rec(
     "⑧-2d 라이브 마이 경고 카드 로그인 전환 안내 — '로그인 전에 1/2 백업 저장을 먼저 — 기존 일정은 백업 파일로 옮길 수 있어요'(12px) · 백업 버튼·Google 버튼 위 · 넘침 0",
     Boolean(meBannerLive.loginNote) && /로그인 전에 1\/2 백업 저장을 먼저/.test(meBannerLive.loginNote?.text ?? '') && /기존 일정은 백업 파일로 옮길 수 있어요/.test(meBannerLive.loginNote?.text ?? '') && (meBannerLive.loginNote?.bottom ?? 9999) <= (meBannerLive.backup?.top ?? 0) + 1 && (meBannerLive.loginNote?.bottom ?? 9999) <= (meBannerLive.google?.top ?? 0) && meBannerLive.scrollW <= 390,
@@ -1475,7 +1475,7 @@ try {
       const nr = note.getBoundingClientRect(); const gr = google.getBoundingClientRect(); const cs = getComputedStyle(google);
       return { note: (note.innerText ?? '').replace(/\s+/g, ' ').trim(), noteH: Math.round(nr.height), noteBottom: Math.round(nr.bottom), googleTop: Math.round(gr.top), googleH: Math.round(gr.height), googleBg: cs.backgroundColor, emphasis: google.getAttribute('data-emphasis'), text: (google.innerText ?? '').replace(/\s+/g, ' ').trim() };
     });
-    /* v23.108 ② — 로그인 아코디언을 펼친 상태를 대표 라이브 캡처 세트에 남긴다(05i-guest-sheet-login-open, 보조 컷). */
+    /* v23.109 ② — 로그인 아코디언을 펼친 상태를 대표 라이브 캡처 세트에 남긴다(05i-guest-sheet-login-open, 보조 컷). */
     await shot(p, '05i-guest-sheet-login-open');
     await p.locator('[data-testid="guest-sheet-login-fold"] summary').click().catch(() => undefined);
     await p.waitForTimeout(350);
@@ -1508,7 +1508,7 @@ try {
     Boolean(slim) && slim.fs === 13 && /임시 게스트 계정에만 저장돼요/.test(slim.sumText) && /사라져요/.test(slim.sumText) && slim.open === false && slim.hasWhere === false && slim.hasRisk === false && slim.hasMore === true && (slim.dlgH ?? 9999) <= 743,
     slim ? `h=${slim.dlgH} · summary fs=${slim.fs} h=${slim.sumH} "${slim.sumText}" · open=${slim.open} · 본문 어디에=${slim.hasWhere} 사라질때=${slim.hasRisk} · 자세히=${slim.hasMore} · bodyLen=${slim.bodyLen}` : '슬림 블록 없음',
   );
-  /* v23.108 ② — 녹색 카드 안 상자 중첩 축소(다음 할 일·경로 배경/그림자 없음) */
+  /* v23.109 ② — 녹색 카드 안 상자 중첩 축소(다음 할 일·경로 배경/그림자 없음) */
   const flatLive = await p.evaluate(() => {
     const next = document.querySelector('[data-testid="guest-sheet-next-step"]');
     const pathEl = document.querySelector('[data-testid="guest-sheet-backup-path"]');
@@ -1523,7 +1523,7 @@ try {
     flatLive ? `next bg=${flatLive.nextBg} shadow=${flatLive.nextShadow} fs=${flatLive.nextFs} · path bg=${flatLive.pathBg} shadow=${flatLive.pathShadow} fs=${flatLive.pathFs} · inSafe=${flatLive.inSafe}` : '요소 없음',
   );
   await shot(p, '05-guest-save-sheet');
-  /* v23.108 ② — 게스트 저장 시트(모달) 뒤 딤·블러 실측 — 05i(로그인 펼침)·05 와 같은 Modal 오버레이 */
+  /* v23.109 ② — 게스트 저장 시트(모달) 뒤 딤·블러 실측 — 05i(로그인 펼침)·05 와 같은 Modal 오버레이 */
   const sheetOverlay = await p.evaluate(() => {
     const dlg = document.querySelector('[role="dialog"]');
     if (!dlg) return null;
@@ -1560,7 +1560,7 @@ try {
     Boolean(emphAfter.google && emphAfter.backup) && emphAfter.google?.emphasis === 'primary' && emphAfter.google?.bg === 'rgb(49, 134, 255)' && /255, 255, 255/.test(emphAfter.google?.color ?? '') && (emphAfter.google?.h ?? 0) >= 46 && emphAfter.backup?.emphasis === 'secondary' && emphAfter.backup?.bg === 'rgb(255, 255, 255)' && (emphAfter.backup?.h ?? 99) <= 44 && /백업 파일 다시 저장/.test(emphAfter.backup?.text ?? '') && emphAfter.groupOpen === true && emphAfter.foldLeft === false && emphAfter.status === null && Boolean(sheet2.dlg) && sheet2.next?.step === '2' && /^2단계 — Google로 로그인 → 마이 › '백업 파일에서 복원'$/.test(sheet2.next?.text ?? '') && /Google로 로그인/.test(emphAfter.google?.text ?? '') && (sheet2.scrollH ?? 9999) <= (sheet2.clientH ?? 0) + 1 && (sheet2.h ?? 9999) <= 743 && sheet2.scrollW <= 390,
     emphAfter.google ? `Google "${emphAfter.google.text.slice(0, 26)}" ${emphAfter.google.w}×${emphAfter.google.h} bg=${emphAfter.google.bg} color=${emphAfter.google.color} emphasis=${emphAfter.google.emphasis} · 백업 "${emphAfter.backup?.text}" ${emphAfter.backup?.w}×${emphAfter.backup?.h} bg=${emphAfter.backup?.bg} emphasis=${emphAfter.backup?.emphasis} · 상태 "${emphAfter.status?.text}"(${emphAfter.status?.state}) groupOpen=${emphAfter.groupOpen} foldLeft=${emphAfter.foldLeft} · 시트 h=${sheet2.h} scrollH=${sheet2.scrollH}/${sheet2.clientH}` : 'Google 버튼 없음(데모/미노출)',
   );
-  /* v23.108 ④ — 로그인 버튼 바로 위 전환 안내 상시화: '기존 일정은 백업 파일로 옮길 수 있어요' + 자동 이관 아님·카카오 새 계정 */
+  /* v23.109 ④ — 로그인 버튼 바로 위 전환 안내 상시화: '기존 일정은 백업 파일로 옮길 수 있어요' + 자동 이관 아님·카카오 새 계정 */
   const loginNoteLive = await p.evaluate(() => {
     const el = document.querySelector('[data-testid="guest-sheet-login-note"]');
     const google = document.querySelector('[data-testid="guest-sheet-link-google"]');
@@ -1916,7 +1916,7 @@ try {
   await p.keyboard.press('Escape').catch(() => undefined);
   await p.waitForTimeout(400);
 
-  /* v23.108 ⑤ — 정상 상태 장면: Open-Meteo 가 회차 시점에 정상(200)이면 실제 날씨 장면(준비물 탭)을 대표 세트에 포함하고,
+  /* v23.109 ⑤ — 정상 상태 장면: Open-Meteo 가 회차 시점에 정상(200)이면 실제 날씨 장면(준비물 탭)을 대표 세트에 포함하고,
      한도 소진(429)이면 mock 폴백 컷(11-weather-fallback)만 남기고 정직하게 기록한다. Google Maps 데모 키는 ②b 에서 실측. */
   {
     let omStatus = 0;
@@ -1949,7 +1949,7 @@ try {
         if (wn?.has && !wn?.fb) break;
         await p.waitForTimeout(350);
       }
-      /* v23.108 ⑤ — 정상 목록이 비는 날씨(예: 11° 맑음 → 추위·더위·비 기준 모두 밖)는 추천 묶음이 0이라 카드가 숨어 정상이다.
+      /* v23.109 ⑤ — 정상 목록이 비는 날씨(예: 11° 맑음 → 추위·더위·비 기준 모두 밖)는 추천 묶음이 0이라 카드가 숨어 정상이다.
          Open-Meteo 200 + 폴백 0 + 상단 날씨 칩(기온°)이면 '정상 수신 · 추천 묶음 0 → 카드 숨김'을 정상으로 인정하고 정직하게 기록한다. */
       const weatherOk = (wn?.has && wn?.fb === false && (wn?.text ?? '').length > 0 && (wn?.scrollW ?? 999) <= 390)
         || (!wn?.has && wn?.fb === false && omStatus === 200 && /\d+°/.test(wn?.dest ?? '') && (wn?.scrollW ?? 999) <= 390);
@@ -2130,11 +2130,11 @@ try {
       scrollW: document.documentElement.scrollWidth,
     }));
     rec(
-      "⑬-2 라이브 '다시 시도' 실패 피드백 — 폴백 아래 '잠시 뒤 다시 시도해 주세요.' 한 줄(v23.108 ②) + 오류 토스트 · 넘침 0(보조 컷 14-weather-retry-failed)",
+      "⑬-2 라이브 '다시 시도' 실패 피드백 — 폴백 아래 '잠시 뒤 다시 시도해 주세요.' 한 줄(v23.109 ②) + 오류 토스트 · 넘침 0(보조 컷 14-weather-retry-failed)",
       /잠시 뒤 다시 시도해 주세요\./.test(retryFailLive.result ?? '') && !/다시 시도했지만/.test(retryFailLive.result ?? '') && /다시 시도했지만 아직 못 불러왔어요/.test(retryFailLive.toast ?? '') && !/잠시 뒤/.test(retryFailLive.toast ?? '') && (retryFailLive.scrollW ?? 999) <= 390,
       `result "${retryFailLive.result}" · toast "${retryFailLive.toast.slice(0, 64)}"`,
     );
-    /* v23.108 ① — 재시도 실패 토스트 상단 배치: 하단 CTA('해외여행 기본팩 7개 한 번에 담기') 가림 0 */
+    /* v23.109 ① — 재시도 실패 토스트 상단 배치: 하단 CTA('해외여행 기본팩 7개 한 번에 담기') 가림 0 */
     const retryTopLive = await p.evaluate(() => {
       const toast = document.querySelector('[data-testid="toast"]');
       const tr = toast?.getBoundingClientRect();
@@ -2155,7 +2155,7 @@ try {
     await p.unroute('**/api.open-meteo.com/**').catch(() => undefined);
   }
 
-  /* v23.108 ② — 로그인 전환 직후 마이 화면(me-login-restore-steps 체크리스트 · 중복 한 줄 0) 시각 캡처 — 보조 컷 06b-me-login-restore-hint.
+  /* v23.109 ② — 로그인 전환 직후 마이 화면(me-login-restore-steps 체크리스트 · 중복 한 줄 0) 시각 캡처 — 보조 컷 06b-me-login-restore-hint.
      라이브(Vercel)에는 익명 게스트 세션뿐이라, 같은 브라우저 안에서 /auth/v1/user 응답만 '로그인한 계정'으로 바꿔
      전환 직후 상태(기기에 남은 게스트 기록 + 다른 계정 id)를 그대로 재현한다. DB 권한은 그대로 게스트 세션이다. */
   {
@@ -2191,7 +2191,7 @@ try {
     await p.evaluate(() => window.scrollTo(0, 0)).catch(() => undefined);
     await p.waitForTimeout(450);
     const switchHint = await p.evaluate(() => {
-      /* v23.108 ② — 중복 한 줄(me-login-restore-hint)은 걷어내고 3단계 체크리스트(me-login-restore-steps)만 남긴다. */
+      /* v23.109 ② — 중복 한 줄(me-login-restore-hint)은 걷어내고 3단계 체크리스트(me-login-restore-steps)만 남긴다. */
       const el = document.querySelector('[data-testid="me-login-restore-steps"]');
       const dup = document.querySelector('[data-testid="me-login-restore-hint"]');
       const card = document.querySelector('[data-testid="me-backup-card"]');
@@ -2229,6 +2229,6 @@ try {
   await browser.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.108 라이브 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} · 게스트 정리 ${cleanup} ====`);
+console.log(`\n==== v23.109 라이브 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} · 게스트 정리 ${cleanup} ====`);
 console.log(`원본(2x): ${SRC}`);
 if (failed.length) process.exitCode = 1;
