@@ -142,7 +142,7 @@ function PlanCard({
           )}
         </div>
         <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1.5 max-[380px]:gap-1">
             <DdayBadge plan={plan} />
             <span
               className={`chip ${
@@ -160,8 +160,10 @@ function PlanCard({
               v23.84 ② — 홈 카드 레이아웃 통일: 히어로와 같은 자리(상단 줄 오른쪽)에 협업 상태를 모은다.
               v23.76 ④·v23.78 ③·v23.81 03 — 0 이면 흐린 보조 힌트('투표 0'·'일행 0', 12px ink-soft ink-soft 고대비),
               있으면 같은 자리에서 브랜드 색으로 강조한다(메타 줄은 항목 수·예시 알약만).
+              v23.107 ③ — 360px 에서 오사카 카드의 '투표 0'·'일행 0' 이 2줄로 갈라지던 것: ≤380px 에서만
+              칩 사이 간격을 gap-1(4px)·gap-x-1 로 좁혀 한 줄에 유지한다(390px 이상은 그대로).
             */}
-            <span className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-x-1.5 gap-y-0.5 text-[12px]">
+            <span className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-x-1.5 gap-y-0.5 text-[12px] max-[380px]:gap-x-1">
               {openPolls > 0 && (
                 <span className="inline-flex shrink-0 items-center gap-0.5 font-semibold text-brand-700" data-testid="plan-card-poll-badge">
                   <Vote size={12} /> {tr(`투표 ${openPolls}`, `Vote ${openPolls}`)}
@@ -195,7 +197,8 @@ function PlanCard({
           <h3 className="mt-1.5 truncate text-[16px] font-bold tracking-tight text-ink">{plan.title}</h3>
           <p className="mt-0.5 truncate text-[12.5px] text-ink-mute">{formatRange(plan.start_date, plan.end_date)}</p>
           {/* v23.86 ② — 메타 줄 간격 정돈: 줄 간격 gap-y-1(4px)·line-height 16px·아이콘과 글자 사이 gap-1 로 목록 카드 기준을 통일. */}
-          <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 pr-[48px] text-[12px] font-medium leading-4 text-ink-mute">
+          {/* v23.107 ③ — 360px 에서 메타 줄의 '예시' 알약이 아래 줄로 떨어지던 것: ≤380px 에서만 gap-x-1 로 좁혀 한 줄(오사카 목적지 45 + 항목 6개 56 + 예시 32 + 간격 8 = 141 ≤ 146)로 유지. */}
+          <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 pr-[48px] text-[12px] font-medium leading-4 text-ink-mute max-[380px]:gap-x-1">
             {plan.destination && (
               <span className="inline-flex min-w-0 items-center gap-1">
                 <MapPin size={11} className="shrink-0" />

@@ -91,6 +91,9 @@ const openPlan = async (p, nameRe) => {
 try {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'ko-KR', timezoneId: 'Asia/Seoul' });
   await ctx.addInitScript(initScript);
+  /* v23.107 — 구글맵 데모 키가 회복된 시간대에는 실제 Google 지도가 떠서 'OSM 폴백 스트립'이 나오지 않는다.
+     v2375·v2380 처럼 구글 지도 스크립트 요청을 끊어 폴백 경로를 결정적으로 검증한다(키 소진 회차에는 영향 0). */
+  await ctx.route(/maps\.googleapis\.com|maps\.gstatic\.com/, (route) => route.abort());
   const p = await ctx.newPage();
   p.on('pageerror', (e) => errors.push(String(e?.message ?? e).slice(0, 180)));
   await enterGuest(p);

@@ -43,8 +43,8 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.106', BUILD_TAG);
-  ok(pkg.version === '0.8.106', pkg.version);
+  ok(BUILD_TAG === 'v23.107', BUILD_TAG);
+  ok(pkg.version === '0.8.107', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -105,7 +105,7 @@ check('④ 홈 — 인사말 아래 12px급 앱 목적 한 줄(home.purpose ko/e
   ok(h1At > 0 && purposeAt > h1At, '목적 한 줄이 인사말(h1) 뒤가 아니다');
   ok(cardAt === -1 || purposeAt < cardAt, '목적 한 줄이 첫 카드 뒤에 있다');
   /* 섹션 위 여백으로 자리를 마련했다 — 목적 줄이 카드를 16px 넘게 밀지 않는다. */
-  /* v23.106 ③ 계약 갱신 — 헤더 다이어트로 섹션 여백이 pt-2 · home-head 가 됐다. */
+  /* v23.107 ③ 계약 갱신 — 헤더 다이어트로 섹션 여백이 pt-2 · home-head 가 됐다. */
   ok(/<section className="pt-2" data-testid="home-head">/.test(hs), '섹션 위 여백(pt-2 · home-head)이 아니다');
   ok(/text-\[12px\]/.test(hs.slice(purposeAt - 200, purposeAt + 200)), '글자 크기가 12px 가 아니다(v23.82 ③)');
   return '인사말 → 목적 한 줄 → (예정·통계) → 첫 카드';

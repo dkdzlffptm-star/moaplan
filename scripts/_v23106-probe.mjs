@@ -1,4 +1,4 @@
-/** v23.106 문구 축약 실측 프로브 — 페이월 기준 줄·CTA·칩, 게스트 시트 요약 줄 수, 공유 시트 상단 설명 줄 수 (390/360) */
+/** v23.107 문구 축약 실측 프로브 — 페이월 기준 줄·CTA·칩, 게스트 시트 요약 줄 수, 공유 시트 상단 설명 줄 수 (390/360) */
 import { preview } from 'vite';
 import { chromium } from 'playwright';
 import { existsSync } from 'node:fs';

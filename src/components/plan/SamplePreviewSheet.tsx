@@ -225,11 +225,13 @@ export function SamplePreviewSheet({
         )}
 
         {/* v23.99 ③ — 하단 안내가 10px ink-faint 로 옅어 묻히던 것(Gemini Pro 05c 지적) → 11px ink-soft 로 대비 상향.
-            v23.100 ④ — Haiku 5.5 '11px도 작다, 최소 12px' 의견 반영 → 12px ink-soft. */}
+            v23.100 ④ — Haiku 5.5 '11px도 작다, 최소 12px' 의견 반영 → 12px ink-soft.
+            v23.107 ① — '무료' 반복 정리(Gemini Pro 05c 지적): '지금은 전부 무료예요 · 팀 패스(지금 무료 · 베타)…'의
+            무료 표기를 걷어 내고 페이월 기준 줄('지금은 베타 기간 · 이 기기 1대에서 30일 체험')과 같은 톤으로 맞춘다. */}
         <p className="mt-2.5 text-center text-[12px] leading-relaxed text-ink-soft" data-testid="sample-preview-footer">
           {tr(
-            '지금은 전부 무료예요 · 팀 패스(지금 무료 · 베타)에서 내 일정으로 이 모양을 만들 수 있어요.',
-            'Everything is free now · Team Pass (free now · beta) makes this from your own plan.',
+            '베타 기간 중 팀 패스를 켜면 내 일정으로 이 모양을 만들 수 있어요.',
+            'During the beta, turn on Team Pass to make this from your own plan.',
           )}
         </p>
         {/*

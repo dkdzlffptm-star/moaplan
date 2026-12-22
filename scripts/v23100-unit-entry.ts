@@ -43,8 +43,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.106', BUILD_TAG);
-  ok(pkg.version === '0.8.106', pkg.version);
+  ok(BUILD_TAG === 'v23.107', BUILD_TAG);
+  ok(pkg.version === '0.8.107', pkg.version);
   for (const name of ['verify:v23100:unit', 'verify:v23100', 'v23100-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -136,7 +136,7 @@ check("⑤ 08-restore-preview 복원 일정 목록 — 가운뎃점 나열 대�
 check("⑥ 05c 견본 리포트 하단 안내 12px — sample-preview-footer 12px ink-soft · 문구 유지", () => {
   const sp = code('src/components/plan/SamplePreviewSheet.tsx');
   ok(/className="mt-2\.5 text-center text-\[12px\] leading-relaxed text-ink-soft" data-testid="sample-preview-footer"/.test(sp), '하단 안내가 12px ink-soft 가 아니다');
-  ok(/'지금은 전부 무료예요 · 팀 패스\(지금 무료 · 베타\)에서 내 일정으로 이 모양을 만들 수 있어요\.'/.test(sp), '하단 문구가 바뀌었다');
+  ok(/'베타 기간 중 팀 패스를 켜면 내 일정으로 이 모양을 만들 수 있어요\.'/.test(sp), '하단 문구가 바뀌었다');
   ok(!/text-center text-\[11px\] leading-relaxed text-ink-soft/.test(sp), '옛 11px 안내가 남았다');
   const live = read('scripts/v23100-live-shots.mjs');
   ok(/sample-preview-footer/.test(live), '라이브 검사가 견본 하단 안내를 확인하지 않는다');

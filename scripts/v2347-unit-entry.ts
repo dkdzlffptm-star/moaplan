@@ -111,7 +111,7 @@ check('⑤ 페이월 — 옵션 카드 먼저 · 경계 격자 5칸(접힘 없�
   const noteAt = pro.indexOf('data-testid="pro-free-note"');
   const unlocksAt = pro.indexOf('data-testid="pro-pass-unlocks"');
   ok(cardAt > 0 && baselineAt > 0 && noteAt > 0 && unlocksAt > 0, '핵심 요소가 빠졌다');
-  /* v23.106 ② — 무료 한도 기준 줄을 '패스에서 열려요' 격자 안으로 옮겼다. */
+  /* v23.107 ② — 무료 한도 기준 줄을 '패스에서 열려요' 격자 안으로 옮겼다. */
   ok(cardAt < noteAt, '무료 한도 줄이 카드보다 앞에 있다');
   ok(cardAt < baselineAt && baselineAt < unlocksAt, '옵션 카드가 경계 격자보다 먼저 오지 않는다');
   ok(!/pro-compare-toggle/.test(pro), '중복 비교표(v23.84 ④ 제거)가 남았다');

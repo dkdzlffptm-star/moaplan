@@ -37,9 +37,10 @@ export function Modal({ open, onClose, children, label, dismissable = true }: Mo
 
   if (!open) return null;
 
+  /* v23.107 ② — 딤을 소폭 올리고(50% → 60%) 약한 블러(2px)를 더해 뒤 화면(예: 마이의 노란 경고 배너)이 모달 내용과 겹쳐 읽히지 않게 한다. */
   return createPortal(
     <div
-      className="fixed inset-0 z-[940] flex items-center justify-center bg-[#0B1220]/50 px-5 animate-fade-in"
+      className="fixed inset-0 z-[940] flex items-center justify-center bg-[#0B1220]/60 px-5 backdrop-blur-[2px] animate-fade-in"
       onClick={() => dismissable && onClose()}
     >
       <div

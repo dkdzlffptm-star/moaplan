@@ -1094,8 +1094,8 @@ try {
     return { open: Boolean(sheet), page: Boolean(page), badge: Boolean(badge), text, footer, footerStyle };
   });
   rec(
-    "⑥b 라이브 페이월 — 샘플 미리보기(정산 리포트 PDF 견본 · 예시 데이터 · 민지/도윤 · 최소 이체) · 하단 '팀 패스(지금 무료 · 베타)' 용어 통일",
-    sample.open && sample.page && sample.badge && /오사카 2박 3일 정산 리포트/.test(sample.text) && /최소 이체로 정산/.test(sample.text) && /민지/.test(sample.text) && /도윤/.test(sample.text) && /팀 패스\(지금 무료 · 베타\)/.test(sample.footer ?? '') && !/팀 패스\(베타 무료\)/.test(sample.footer ?? ''),
+    "⑥b 라이브 페이월 — 샘플 미리보기(정산 리포트 PDF 견본 · 예시 데이터 · 민지/도윤 · 최소 이체) · 하단 '베타 기간 중 팀 패스를 켜면 내 일정으로 이 모양을 만들 수 있어요.' 무료 반복 정리",
+    sample.open && sample.page && sample.badge && /오사카 2박 3일 정산 리포트/.test(sample.text) && /최소 이체로 정산/.test(sample.text) && /민지/.test(sample.text) && /도윤/.test(sample.text) && /베타 기간 중 팀 패스를 켜면 내 일정으로 이 모양을 만들 수 있어요\./.test(sample.footer ?? '') && !/팀 패스\(베타 무료\)/.test(sample.footer ?? ''),
     sample.page ? `${sample.text.slice(0, 60)} · footer "${sample.footer ?? '없음'}"` : '열리지 않음',
   );
   rec(

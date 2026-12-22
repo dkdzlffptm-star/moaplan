@@ -429,7 +429,7 @@ try {
     const footer = await readFooter();
     record(
       '⑥-1 390px — 05c 견본 리포트 하단 안내 12px ink-soft(rgb(78,89,104)) · 문구 유지 · 넘침 0',
-      Boolean(footer) && footer?.fs === 12 && /rgb\(78, 89, 104\)/.test(footer?.color ?? '') && footer?.text === '지금은 전부 무료예요 · 팀 패스(지금 무료 · 베타)에서 내 일정으로 이 모양을 만들 수 있어요.' && (footer?.right ?? 999) <= 390 && footer?.scrollW <= 390,
+      Boolean(footer) && footer?.fs === 12 && /rgb\(78, 89, 104\)/.test(footer?.color ?? '') && footer?.text === '베타 기간 중 팀 패스를 켜면 내 일정으로 이 모양을 만들 수 있어요.' && (footer?.right ?? 999) <= 390 && footer?.scrollW <= 390,
       footer ? `"${footer.text}" fs=${footer.fs} ${footer.color} h=${footer.h} right=${footer.right} · scrollW=${footer.scrollW}` : '견본 하단 안내 없음',
     );
     await shot(p, '05-sample-report-footer-390');
@@ -1014,7 +1014,7 @@ try {
     if (await p.getByTestId('profile-save').count()) { await p.getByTestId('profile-save').click().catch(() => undefined); await p.waitForTimeout(1400); }
     await p.waitForTimeout(500);
     const readHint = () => p.evaluate(() => {
-      /* v23.106 ② 구계약 갱신 — 중복 한 줄(me-login-restore-hint)은 3단계 체크리스트(me-login-restore-steps)로 흡수했다. */
+      /* v23.107 ② 구계약 갱신 — 중복 한 줄(me-login-restore-hint)은 3단계 체크리스트(me-login-restore-steps)로 흡수했다. */
       const el = document.querySelector('[data-testid="me-login-restore-steps"]');
       const dup = document.querySelector('[data-testid="me-login-restore-hint"]');
       const card = document.querySelector('[data-testid="me-backup-card"]');

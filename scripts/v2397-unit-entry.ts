@@ -53,8 +53,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.106', BUILD_TAG);
-  ok(pkg.version === '0.8.106', pkg.version);
+  ok(BUILD_TAG === 'v23.107', BUILD_TAG);
+  ok(pkg.version === '0.8.107', pkg.version);
   for (const name of ['verify:v2397:unit', 'verify:v2397', 'v2397-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -171,7 +171,7 @@ check("⑥ 페이월 문구 명료화 — '지금 무료'·'출시 후 3,900원'
   ok(/\{tr\('30일 체험 켜기', 'Start the 30-day trial'\)\}/.test(pro), 'CTA 라벨이 바뀌었다');
   const outsideTerms = pro.replace(/<details[\s\S]*?<\/details>/g, '');
   ok((outsideTerms.match(/3,900원/g) ?? []).length === 1, `약관 밖 3,900원 표기가 ${(outsideTerms.match(/3,900원/g) ?? []).length}곳이다(1곳이어야 함)`);
-  /* v23.106 ① 계약 갱신 — 페이월 무료 문구 다이어트로 기준 줄이 '무료' 대신 기간(30일 체험)을 말한다(약관 밖 '30일' 4→5곳). */
+  /* v23.107 ① 계약 갱신 — 페이월 무료 문구 다이어트로 기준 줄이 '무료' 대신 기간(30일 체험)을 말한다(약관 밖 '30일' 4→5곳). */
   ok((outsideTerms.match(/30일/g) ?? []).length <= 5, `약관 밖 '30일' 반복이 ${(outsideTerms.match(/30일/g) ?? []).length}곳으로 많다`);
   ok(/data-testid=\{`pro-option-\$\{opt\.id\}`\}/.test(pro), 'pro-option-${opt.id} 가 사라졌다');
   for (const id of ['pro-option-price-sub', 'pro-status-now', 'pro-status-launch', 'pro-free-baseline', 'pro-free-forever', 'pro-pass-example', 'pro-compare-glance', 'pro-pass-unlocks', 'pro-sample-previews', 'pro-terms-accordion', 'pro-trial-start', 'pro-cta-beta-chip', 'pro-beta-note']) {

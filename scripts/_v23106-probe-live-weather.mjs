@@ -1,4 +1,4 @@
-/** v23.106 라이브 날씨 실측 프로브 — Open-Meteo 응답·checklist-weather 유무 (게스트 1 생성 → 정리 204) */
+/** v23.107 라이브 날씨 실측 프로브 — Open-Meteo 응답·checklist-weather 유무 (게스트 1 생성 → 정리 204) */
 import { chromium } from 'playwright';
 import { readFileSync, existsSync } from 'node:fs';
 import path from 'node:path';

@@ -48,8 +48,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.106', BUILD_TAG);
-  ok(pkg.version === '0.8.106', pkg.version);
+  ok(BUILD_TAG === 'v23.107', BUILD_TAG);
+  ok(pkg.version === '0.8.107', pkg.version);
   for (const name of ['verify:v2399:unit', 'verify:v2399', 'v2399-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -83,7 +83,7 @@ check("③ 외부 API(날씨) 실패 상태 UI — failed 표시 · ChecklistTab
   ok(/failed\?: boolean;/.test(w), 'ForecastInfo 에 failed 가 없다');
   ok(/failed: true,/.test(w), '실패 fallback 에 failed: true 가 없다');
   ok(/fetchForecast\(destination: string, force = false\)/.test(w), 'force 재조회 시그니처가 없다');
-  ok(/return parsed;/.test(w) && /memory\.set\(key, parsed\);/.test(w), '실패 fallback 을 캐시에 저장하지 않는 구조가 아니다'); /* v23.106 교차검증 [하] — 이미 계산한 key 재사용 */
+  ok(/return parsed;/.test(w) && /memory\.set\(key, parsed\);/.test(w), '실패 fallback 을 캐시에 저장하지 않는 구조가 아니다'); /* v23.107 교차검증 [하] — 이미 계산한 key 재사용 */
   const cl = code('src/components/plan/ChecklistTab.tsx');
   ok(/if \(!forecast \|\| forecast\.failed \|\| !plan\.destination\?\.trim\(\)\) return null;/.test(cl), '실패 시 추정 준비물 추천을 막지 않는다');
   ok(/data-testid="checklist-weather-fallback"/.test(cl) && /tr\('날씨를 잠시 불러올 수 없어요', 'Weather is temporarily unavailable'\)/.test(cl), '날씨 실패 폴백 줄이 없다');
@@ -104,7 +104,7 @@ check("③ 외부 API(날씨) 실패 상태 UI — failed 표시 · ChecklistTab
 check("④ 05c 견본 리포트 하단 안내 대비 상향 — 12px ink-soft(v23.100 계약 갱신) · sample-preview-footer · 문구 유지", () => {
   const sp = code('src/components/plan/SamplePreviewSheet.tsx');
   ok(/className="mt-2\.5 text-center text-\[12px\] leading-relaxed text-ink-soft" data-testid="sample-preview-footer"/.test(sp), '하단 안내가 12px ink-soft 로 바뀌지 않았다');
-  ok(/'지금은 전부 무료예요 · 팀 패스\(지금 무료 · 베타\)에서 내 일정으로 이 모양을 만들 수 있어요\.'/.test(sp), '하단 문구가 바뀌었다');
+  ok(/'베타 기간 중 팀 패스를 켜면 내 일정으로 이 모양을 만들 수 있어요\.'/.test(sp), '하단 문구가 바뀌었다');
   ok(!/text-center text-\[10px\] leading-relaxed text-ink-faint/.test(sp), '옛 10px ink-faint 안내가 남았다');
   const live = read('scripts/v2399-live-shots.mjs');
   ok(/sample-preview-footer/.test(live), '라이브 검사가 견본 하단 안내 대비를 확인하지 않는다');

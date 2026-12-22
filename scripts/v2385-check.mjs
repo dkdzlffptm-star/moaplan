@@ -79,6 +79,8 @@ const enterGuest = async (p) => {
 try {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'ko-KR', timezoneId: 'Asia/Seoul' });
   await ctx.addInitScript(initScript);
+  /* v23.107 — 구글맵 데모 키가 회복된 시간대에도 OSM 폴백 각주(높이 ≥140)를 결정적으로 검증하도록 구글 지도 요청을 끊는다(v2375·v2380 과 같은 방식). */
+  await ctx.route(/maps\.googleapis\.com|maps\.gstatic\.com/, (route) => route.abort());
   const p = await ctx.newPage();
   p.on('pageerror', (e) => errors.push(String(e?.message ?? e).slice(0, 180)));
   await enterGuest(p);
@@ -222,10 +224,10 @@ try {
         body: Boolean(body),
         text: (body?.innerText ?? '').replace(/\s+/g, ' ').trim(),
         restore: Boolean(body?.querySelector('[data-testid="me-restore-file"]')),
-        version: /0\.8\.106 \(v23\.106\)/.test(body?.innerText ?? ''),
+        version: /0\.8\.107 \(v23\.107\)/.test(body?.innerText ?? ''),
       };
     });
-    record('②-c 고급 펼침 — 저장소·앱 버전만(복원 버튼 0) · 버전 표기 0.8.106 (v23.106)', adv.body && !adv.restore && /데이터 저장 방식|저장소/.test(adv.text) && adv.version, adv.text.slice(0, 90));
+    record('②-c 고급 펼침 — 저장소·앱 버전만(복원 버튼 0) · 버전 표기 0.8.107 (v23.107)', adv.body && !adv.restore && /데이터 저장 방식|저장소/.test(adv.text) && adv.version, adv.text.slice(0, 90));
   }
 
   /* ③ 중요 고지 13px — 마이 게스트 경고 본문 */
