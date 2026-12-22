@@ -313,3 +313,18 @@
 | 라이브·화면 | `v23109-live-shots` **104/104**(게스트 204 · quotaHit=true · ⑤f 토스트 대기 12s) · 1x 30장 · 단위 76종 실패 0 · 화면 73종(v2334 prod 별도 13/13) · directions 26/26 · directions:live 17/17 · invite 47/47 · ui 42/0 · qa 49/49 · pages 44/44 · v23109 단위 6/6·화면 10/10 |
 | 외부 평가 | Gemini Pro 이미지 17장 **8.4**(8.4/8.6/8.6/8.0/8.3/8.4) · GPT-6 Luna 8.0 · Haiku 5.5 8.1 · **3자 평균 8.2**(▲0.2 · 목표 8.5까지 −0.3) — `qa-results/external_ai_evaluation_v23109.md` |
 | DB | `auth.users` **7계정 유지**(보호 7/7 · A10 16r4 게스트 3 → cleanup 204×3 · 라이브 검사 게스트 204) |
+
+## 12라운드 실행 기록 (2026-12-23 · v23.110 — 6차 / A10 16라운드 5차)
+
+| 항목 | 값 |
+| --- | --- |
+| 풀 | 12라운드 1~5차(r12b1~r12b5 합 10,600) 제외 잔여 11,837건 (A01~A09·A11~A13) |
+| 표본 | `scripts/_pick-round12b6-unit.mjs` (seed 0x12b6) → 1,900건 비례 층화 (A01 303·A02 125·A03 114·A04 18·A05 568·A06 166·A07 101·A08 64·A09 81·A11 36·A12 39·A13 285 · 1~5차 겹침 0) |
+| 단위 배치 | `v23.110-r12b6` — 475×4 청크(`--only`, 순차) · **1,900/1,900 통과 · 0 실패** |
+| 누적 | **23,441 / 23,441 (100%)** — 11라운드 완주 유지, 12라운드 6차 1,900 |
+| A10 실서버 | 16라운드 5차 **180/180**(rls 150·rpc 30 · seed 0x16b5 · 16라운드 1~4차 제외 잔여 284 · 90×2) → 16라운드 누적 **900/1,004**(잔여 104) |
+| 결과 파일 | `qa-results/round12b6-c1~c4.json` · `qa-results/a10-r16b5-c1~c2.json` · `qa-results/round12b6-ids.json` · `qa-results/a10-r16b5-ids.json` |
+| UX·배포 | v23.110(0.8.110) — ① 페이월 중복 문구·띠 압축('실결제 없음' 칩 · '계속 무료' 2열+목록 1곳 · pro-free-forever 제거 · 초록 띠 '이 기기 1대에서만' · 390px −28px) ② 05i 로그인 아코디언 2줄(51자) ③ '구글맵 대체' 탭 직하단 이유 힌트(map-switch-fallback-hint 12px · 하단 이유 줄 제거) ④ 00-home-360 최상단 잘림 판별(캡처 스크롤 위치 탓 · scrollTo(0,0) 보정 · 00-home-360-bottom 분리 · 앱 CSS 변경 없음) · Gemini 교차검증 [상]0/[중]0/[하]1(영문 힌트 축약 반영) · main 7d267ee · Vercel index-Czc2og6t.js · Pages index-CCl0kEaq.js · SW moaplan-v23.110 |
+| 라이브·화면 | `v23110-live-shots` **105/105**(게스트 204 · quotaHit=true · ②b 펼침 하한 110 보정) · 1x 31장 · 단위 77종 실패 0 · 화면 76종 중 75 통과(v2334 prod 별도 13/13) · directions 26/26 · directions:live 17/17 · invite 47/47 · ui 42/0 · qa 49/49 · pages 44/44 · v23110 단위 6/6·화면 12/12 |
+| 외부 평가 | Gemini Pro 이미지 18장 **8.4**(8.5/8.5/8.4/8.4/8.2/8.4) · GPT-6 Luna 8.2 · Haiku 5.5 8.0 · **3자 평균 8.2**(─0.0 · 목표 8.5까지 −0.3) — `qa-results/external_ai_evaluation_v23110.md` |
+| DB | `auth.users` **7계정 유지**(보호 7/7 · A10 16r5 게스트 3 → cleanup 204×3 · 라이브 검사 게스트 204) |

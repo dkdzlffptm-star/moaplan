@@ -13,7 +13,7 @@ mkdirSync(ONE, { recursive: true });
    버전 화면(06-me-version)·빈 일정(01-plan-empty)은 1x 로만 남겨 둔다(평가 전송 세트에는 넣지 않음). */
 const SET = ['00-home', '05h-landmark-followup', '03-map-basic', '03c-map-badges-open', '04b-home-density', '05-paywall-boundary', '05b-paywall-example', '06a-me-top', '05-guest-save-sheet', '05c-sample-report'];
 const EXTRA = ['07-place-search', '07b-place-manual', '08-restore-preview', '09-place-detail', '02-guest-strip', '08-faq-toast', '06-me-version', '01-plan-empty', '10-share-guest-transfer', '10b-share-summary', '11-weather-fallback', '12-estimate-meaning', '13-weather-stale-fallback', '14-weather-retry-failed', '06b-me-login-restore-hint', '11b-weather-normal', '05i-guest-sheet-login-open'];
-const S360 = ['00-home-360', '05b-paywall-example-360', '11b-weather-normal-360'];
+const S360 = ['00-home-360', '00-home-360-bottom', '05b-paywall-example-360', '11b-weather-normal-360'];
 for (const name of [...SET, ...EXTRA]) {
   let src = path.join(RAW, `${name}.png`);
   if (!existsSync(src) && name === '03-map-basic') src = path.join(RAW, '03-map-google.png');
