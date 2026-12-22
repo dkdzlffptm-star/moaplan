@@ -1,0 +1,6 @@
+모아플랜(MoaPlan) — 독립 제3자 AI 객관 평가 요청 (2026-12-22, v23.108)
+
+너는 이 앱과 아무 관계없는 독립 평가자다. 첨부한 화면 10장(390×844 캡처, 순서 ①00-home ②05h-landmark-followup ③03-map-basic ④03c-map-badges-open ⑤04b-home-density ⑥05-paywall-boundary ⑦05b-paywall-example ⑧06a-me-top ⑨05-guest-save-sheet ⑩05c-sample-report), 보조 컷 5장(09-place-detail · 06b-me-login-restore-hint · 05i-guest-sheet-login-open(게스트 저장 시트 로그인 아코디언 펼침) · 01-plan-empty · 10-share-guest-transfer), 360×800 대표 컷 2장(00-home-360 · 05b-paywall-example-360) — 총 17장을 실제로 보고 냉정하게 평가해 달라. 화면에 보이는 글자·간격·대비를 근거로 적어라(그 밖의 보조 컷: 02-guest-strip · 07-place-search · 07b-place-manual · 08-restore-preview · 08-faq-toast · 06-me-version · 10b-share-summary · 11-weather-fallback · 12-estimate-meaning · 13-weather-stale-fallback · 14-weather-retry-failed 는 이번에 첨부하지 않았다 — 팩트 시트와 직전 회차 맥락으로만 다루고 사진 근거는 '첨부 없음'으로 적어라).
+
+[팩트 시트]
+- 앱: 모아플랜 — "링크 하나로 일행과 함께 짜는 여행·모임 일정". 모바일 퍼스
