@@ -40,8 +40,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.105', BUILD_TAG);
-  ok(pkg.version === '0.8.105', pkg.version);
+  ok(BUILD_TAG === 'v23.106', BUILD_TAG);
+  ok(pkg.version === '0.8.106', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -59,7 +59,7 @@ check('② 게스트 시트 단계 대비 — 단계 칩(활성=색) · 지금 �
   ok(nextAt > 0, 'guest-sheet-next-step 이 없다');
   const next = g.slice(nextAt - 300, nextAt + 500);
   ok(/data-step=\{nextStep\}/.test(next), 'next-step 이 단계 값을 싣지 않는다');
-  ok(/text-\[13px\]/.test(next) && /text-brand-700/.test(next) && !/bg-\[#EEF5FF\]/.test(next), 'next-step 스타일이 아니다(v23.105 ② — 상자 없이 13px 한 줄)');
+  ok(/text-\[13px\]/.test(next) && /text-brand-700/.test(next) && !/bg-\[#EEF5FF\]/.test(next), 'next-step 스타일이 아니다(v23.106 ② — 상자 없이 13px 한 줄)');
   ok(/1단계 — 백업 파일을 먼저 저장해 두세요/.test(g), 'v23.91 — 다음 단계 1단계 문구가 없다');
   ok(/const nextStep = dataMode === 'supabase' && backupConfirmed \? 2 : 1;/.test(g), 'nextStep 계산이 다르다');
   /* 버튼 순서: 1 백업(브랜드) → 로그인 안내 → 2 Google(흰 테두리) → 카카오 */

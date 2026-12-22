@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.105', BUILD_TAG);
-  ok(pkg.version === '0.8.105', pkg.version);
+  ok(BUILD_TAG === 'v23.106', BUILD_TAG);
+  ok(pkg.version === '0.8.106', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -53,7 +53,7 @@ check("② 게스트 시트 슬림 — 핵심 경고 한 블록(guest-save-summa
   const sumAt = g.indexOf('data-testid="guest-save-summary"');
   const sumBlock = g.slice(sumAt - 200, sumAt + 900);
   ok(/text-\[13px\] font-extrabold leading-snug text-\[#7A5A12\]/.test(sumBlock), '핵심 경고 제목이 13px 강조가 아니다');
-  ok(/임시 게스트 계정에만 저장돼요/.test(sumBlock) && /브라우저 기록·사이트 데이터를 지우거나 기기를 바꾸면 사라져요/.test(sumBlock), '핵심 경고 사실(저장 위치·유실 조건)이 없다');
+  ok(/임시 게스트 계정에만 저장돼요/.test(sumBlock) && /기록을 지우거나 기기를 바꾸면 사라져요/.test(sumBlock), '핵심 경고 사실(저장 위치·유실 조건)이 없다');
   /* 3단 설명은 details 안 — 닫힌 첫 화면에서 차지하지 않는다 */
   ok(/<details className="group rounded-2xl bg-\[#F7F8FA\] px-3 py-1" data-testid="guest-sheet-more">/.test(g), '자세히 보기 details 가 없다');
   const moreAt = g.indexOf('data-testid="guest-sheet-more"');
@@ -92,7 +92,7 @@ check('③ 페이월·지도 수식어 감축 — 의미·금액·필수 계약 
   const pro = code('src/components/ProModal.tsx');
   ok(/링크 하나로 일행과 함께 짜는 일정 — 팀 패스는 한도 없이 리포트 CSV·PDF·오프라인 팩까지 열어요\./.test(pro), '페이월 소개 문장이 축약형이 아니다');
   ok(!/일정이에요 —/.test(pro), '옛 군더더기 문장이 남았다');
-  ok(/지금은 베타 기간 · 이 기기 1대에서 무료/.test(pro) && /출시 후 1명 결제로 최대 10명 · 유료 전환 예정/.test(pro), '상태 두 줄이 사라졌다');
+  ok(/지금은 베타 기간 · 이 기기 1대에서 30일 체험/.test(pro) && /출시 후 1명 결제로 최대 10명 · 유료 전환 예정/.test(pro), '상태 두 줄이 사라졌다');
   ok(/표시 가격은 정식 출시 예정가이며 VAT가 포함된 금액이에요\./.test(pro), '가격 표시 문구가 없다');
   for (const line of ['Google Play에서 결제·해지·환불', '청약철회', '아이폰(사파리 홈 화면 앱)', '패스 복원']) {
     ok(pro.includes(line), `${line} 문구가 사라졌다`);

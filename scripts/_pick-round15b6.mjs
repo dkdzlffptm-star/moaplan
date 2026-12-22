@@ -34,7 +34,7 @@ for (const family of Object.keys(per)) {
 const perCounts = Object.fromEntries(Object.entries(per).map(([k, v]) => [k, v.length]));
 const meta = {
   size: ids.length,
-  batch: 'v23.105-a10-r15b6',
+  batch: 'v23.106-a10-r15b6',
   at: new Date().toISOString(),
   pool_total: allCases.length,
   pool_remaining: remaining.length,

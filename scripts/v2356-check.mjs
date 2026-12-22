@@ -118,7 +118,7 @@ try {
         scrollW: document.documentElement.scrollWidth,
       };
     });
-  /* v23.105 ③ 계약 갱신 — 게스트 백업 띠가 먼저(상단 띠 1겹) · 접으면 '위치 공유' 말풍선이 보인다 */
+  /* v23.106 ③ 계약 갱신 — 게스트 백업 띠가 먼저(상단 띠 1겹) · 접으면 '위치 공유' 말풍선이 보인다 */
   const stripFirst103 = await p.evaluate(() => ({ strip: Boolean(document.querySelector('[data-testid="guest-first-save-strip"]')), hint: Boolean(document.querySelector('[data-testid="live-hint"]')) }));
   if (stripFirst103.strip && !stripFirst103.hint) {
     await p.getByTestId('guest-first-save-strip-close').click().catch(() => undefined);
@@ -299,7 +299,7 @@ try {
   );
   record(
     '④ 기준 줄(지금은 전부 무료 · 정식 출시 후 3,900원)이 접히지 않고 보인다(v23.84 ④ 비교표 제거)',
-    /지금은 베타 기간 · 이 기기 1대에서 무료/.test(paywall.baseline) && /출시 후 1명 결제로 최대 10명 · 유료 전환 예정/.test(paywall.baseline) && paywall.compareOpen === null,
+    /지금은 베타 기간 · 이 기기 1대에서 30일 체험/.test(paywall.baseline) && /출시 후 1명 결제로 최대 10명 · 유료 전환 예정/.test(paywall.baseline) && paywall.compareOpen === null,
     `baseline="${paywall.baseline.slice(0, 50)}" 5행펼침=${paywall.compareOpen}`,
   );
   record(
@@ -309,7 +309,7 @@ try {
   );
   record(
     '④ 옵션 카드 힌트가 고정 CTA에 가리지 않는다(첫 화면)',
-    /지금 무료/.test(paywall.hint) && /출시 후 3,900원/.test(paywall.hint) && !/1명 결제/.test(paywall.hint) && /지금은 베타 기간 · 이 기기 1대에서 무료/.test(paywall.baseline) && /출시 후 1명 결제로 최대 10명/.test(paywall.baseline) && (paywall.cta?.top ?? 0) > (paywall.glance?.top ?? 0),
+    /지금 무료/.test(paywall.hint) && /출시 후 3,900원/.test(paywall.hint) && !/1명 결제/.test(paywall.hint) && /지금은 베타 기간 · 이 기기 1대에서 30일 체험/.test(paywall.baseline) && /출시 후 1명 결제로 최대 10명/.test(paywall.baseline) && (paywall.cta?.top ?? 0) > (paywall.glance?.top ?? 0),
     `hint=${paywall.hint.slice(0, 40)} ctaTop=${paywall.cta?.top} glanceTop=${paywall.glance?.top}`,
   );
   await shot(p, '06-paywall-glance');

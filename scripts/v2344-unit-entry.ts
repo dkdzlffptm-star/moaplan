@@ -101,8 +101,8 @@ check('③ 타임라인 예산 요약은 접이식 1줄', () => {
 check('④ 페이월 — "지금은 전부 무료 · 정식 출시 후 3,900원" 기준 줄', () => {
   const pro = code('src/components/ProModal.tsx');
   ok(/data-testid="pro-free-baseline"/.test(pro), '기준 줄이 없다');
-  ok(/지금은 베타 기간 · 이 기기 1대에서 무료/.test(pro) && /출시 후 1명 결제로 최대 10명 · 유료 전환 예정/.test(pro), '기준 줄 한국어 문구 불일치(v23.99 상태 두 줄 정리)');
-  ok(/Beta period now · free on this device/.test(pro) && /After launch: one payer, up to 10 people · paid plan/.test(pro), '기준 줄 영문 문구 불일치(v23.99 상태 두 줄 정리)');
+  ok(/지금은 베타 기간 · 이 기기 1대에서 30일 체험/.test(pro) && /출시 후 1명 결제로 최대 10명 · 유료 전환 예정/.test(pro), '기준 줄 한국어 문구 불일치(v23.99 상태 두 줄 정리)');
+  ok(/Beta period now · 30-day trial on this device/.test(pro) && /After launch: one payer, up to 10 people · paid plan/.test(pro), '기준 줄 영문 문구 불일치(v23.99 상태 두 줄 정리)');
   const baseAt = pro.indexOf('pro-free-baseline');
   /* v23.84 ④ — 접힌 비교표가 사라져 기준 줄은 '패스에서 열려요' 격자 위에 있다. */
   const headAt = pro.indexOf('data-testid="pro-pass-unlocks"');
@@ -120,7 +120,7 @@ check('⑤ 마이 — 백업·복원 카드가 상단(고급 밖)에 · 복원 �
   const me = read('src/components/SettingsScreen.tsx');
   const i = me.indexOf('data-testid="me-backup-card"');
   ok(i > 0, 'me-backup-card 없음');
-  const block = me.slice(i, i + 5600); /* v23.105 ④ 3단계 체크리스트가 카드 안에 더해져 창을 넓힌다 */
+  const block = me.slice(i, i + 5600); /* v23.106 ④ 3단계 체크리스트가 카드 안에 더해져 창을 넓힌다 */
   ok(/백업 파일에서 복원/.test(block) && /백업 파일 저장/.test(block), '저장·복원 두 버튼을 말하지 않는다');
   ok(/data-testid="me-backup-export"/.test(block) && /data-testid="me-restore-file"/.test(block), '저장·복원 버튼 testid 없음');
   const advAt = me.indexOf('data-testid="me-advanced"');

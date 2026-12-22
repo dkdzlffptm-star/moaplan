@@ -63,8 +63,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.105', BUILD_TAG);
-  ok(pkg.version === '0.8.105', pkg.version);
+  ok(BUILD_TAG === 'v23.106', BUILD_TAG);
+  ok(pkg.version === '0.8.106', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -128,7 +128,7 @@ check('③ GuestSaveSheet 슬림화 — 경로 한 줄(다운로드 → 마이 �
   ok(/임시 게스트 계정에 저장돼요/.test(where) && /로그인 계정과는 별개/.test(where), '저장 위치 사실이 사라졌다');
   ok(/브라우저 기록·사이트 데이터/.test(risk), '유실 조건 사실이 사라졌다');
   ok(/백업 파일을 한 번 받아 두고, 로그인 뒤 마이 › '백업 파일에서 복원'으로/.test(keep), '안전 조치 문구가 1/2 → 2/2 로 바뀌지 않았다');
-  ok(/text-\[13px\][^"`]*data-testid="guest-sheet-next-step"|data-testid="guest-sheet-next-step"[^>]*text-\[13px\]/s.test(g) || /className="flex items-center gap-1\.5 text-\[13px\][^"]*text-brand-700"\s*\n?\s*data-testid="guest-sheet-next-step"/.test(g), '지금 할 일 줄이 13px 가 아니다(v23.84 ③ · v23.105 ② 상자 없이)');
+  ok(/text-\[13px\][^"`]*data-testid="guest-sheet-next-step"|data-testid="guest-sheet-next-step"[^>]*text-\[13px\]/s.test(g) || /className="flex items-center gap-1\.5 text-\[13px\][^"]*text-brand-700"\s*\n?\s*data-testid="guest-sheet-next-step"/.test(g), '지금 할 일 줄이 13px 가 아니다(v23.84 ③ · v23.106 ② 상자 없이)');
   /* v23.83 ② — 복원 문장은 초록 카드 한 곳, 로그인 고지는 이관 없음·카카오 새 계정만. */
   ok(/로그인해도 이 일정은 계정으로 넘어가지 않아요/.test(g) && /카카오 로그인은 새 계정으로 시작돼요/.test(g) && (g.match(/로그인 → 복원까지 해야 이 계정에 남아요/g) ?? []).length === 1, '로그인 고지 요소가 사라졌다');
   ok(!/자동으로 옮|자동 이관 시작/.test(g), '자동 이관을 약속한다');
@@ -196,11 +196,11 @@ check('⑥ 팀 패스 가치 명분·베타 신뢰 — 정산 탭 3,900원(1인�
   ok(/members\.length >= 2/.test(sp), '1명일 때 감추는 조건이 바뀌었다');
 
   const pro = code('src/components/ProModal.tsx');
-  ok(/지금은 베타 기간 · 이 기기 1대에서 무료/.test(pro) && /출시 후 1명 결제로 최대 10명 · 유료 전환 예정/.test(pro), '페이월 기준 줄이 바뀌었다(v23.99 상태 두 줄 정리)');
+  ok(/지금은 베타 기간 · 이 기기 1대에서 30일 체험/.test(pro) && /출시 후 1명 결제로 최대 10명 · 유료 전환 예정/.test(pro), '페이월 기준 줄이 바뀌었다(v23.99 상태 두 줄 정리)');
   ok(/지금 무료 · 실결제 없음/.test(pro) && /누르면 30일 기능이 바로 켜져요/.test(pro), '지금 무료 칩·고지가 사라졌다');
   ok(/총무 리포트 PDF·CSV·오프라인팩/.test(pro), '페이월 예시 칸의 가치 명분이 없다');
   ok(/한도 없이 리포트 CSV·PDF·오프라인 팩까지 열어요/.test(pro), '페이월 소개 문단의 가치 명분이 바뀌었다');
-  ok(/결제 없이 30일 무료 체험 켜기/.test(pro), '무료 체험 CTA 가 사라졌다');
+  ok(/30일 체험 켜기/.test(pro), '무료 체험 CTA 가 사라졌다');
   const all = `${sp}\n${pro}`;
   ok(!/결제하기|카드 등록|purchase\(|checkout/i.test(all), '결제·카드 등록 흐름이 생겼다(무료 베타 원칙 위반)');
   ok(!/service_role|VITE_GOOGLE_MAPS_API_KEY/.test(all), '비밀키·유료 지도 키가 들어갔다');

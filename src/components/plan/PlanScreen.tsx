@@ -3246,7 +3246,8 @@ export function PlanScreen({
         onClose={() => setShareOpen(false)}
         title={tr('일정 공유', 'Share this plan')}
         subtitle={tr(
-          '링크를 아는 사람은 이 일정을 보고 장소에 좋아요를 남길 수 있어요.',
+          /* v23.106 ③ — 공유 시트 상단 설명 한 줄 축소: 36자 → 27자, 390px에서 1줄로 '링크로 초대' 버튼이 더 빨리 보인다. */
+          '링크를 아는 사람은 일정을 보고 좋아요를 남겨요.',
           'Anyone with the link can view the plan and like places.',
         )}
       >
@@ -3286,9 +3287,11 @@ export function PlanScreen({
           <div className="rounded-2xl border border-brand-100 bg-brand-50/40 p-3" data-testid="share-link-panel">
             <p className="text-[12.5px] font-extrabold text-ink">{tr('링크로 초대', 'Invite with a link')}</p>
             <p className="mt-0.5 text-[10.5px] leading-relaxed text-ink-mute">
+              {/* v23.106 ③ — 공유 시트 설명 한 줄 축소(2줄 → 1줄): 같은 뜻을 짧게 담아 버튼이 첫 화면에 더 빨리 들어온다.
+                  (Gemini 교차검증 [하] 반영 — 조건 '추가하려면'을 살려 인과가 자연스럽게 읽히게 한다.) */}
               {tr(
-                '이름을 미리 적지 않아도 돼요. 링크로 열면 일정을 바로 볼 수 있고, 함께 장소를 추가하려면 받은 사람이 자기 닉네임으로 참여하면 돼요.',
-                'No name to fill in — the link shows the plan as-is, and whoever wants to add places joins with the nickname they set themselves.',
+                '링크로 바로 보고, 함께 장소를 추가하려면 닉네임으로 참여해요.',
+                'Opens right away — to add places together, join with a nickname.',
               )}
             </p>
             <button

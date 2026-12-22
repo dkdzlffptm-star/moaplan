@@ -1,6 +1,6 @@
 /**
- * v23.105 단위 검증 — v23.101 제3자 외부 평가 후보(무료 범위)를 실제 코드로 확인한다.
- *   ① 버전·서비스워커 일치(package.json · version.ts · sw.js = 0.8.105 / v23.105) · 검사 3종 등록
+ * v23.106 단위 검증 — v23.101 제3자 외부 평가 후보(무료 범위)를 실제 코드로 확인한다.
+ *   ① 버전·서비스워커 일치(package.json · version.ts · sw.js = 0.8.106 / v23.106) · 검사 3종 등록
  *   ② 14-weather-retry-failed — 날씨 재시도 결과 토스트를 상단 배치(placement: 'top')로 올려 하단 CTA 를 가리지 않는다
  *      (인라인 실패 안내 checklist-weather-retry-result 는 그대로)
  *   ③ 03c 지도 메타 펼침 — 구간 칩 목록이 하단 탭바에 가리지 않게 펼침 직후 자동 스크롤 보정(RouteMap useEffect)
@@ -50,15 +50,15 @@ const fakeLocalStorage = {
 Object.defineProperty(globalThis, 'localStorage', { value: fakeLocalStorage, configurable: true, writable: true });
 
 /* ① */
-check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.105 검사 3종 등록', () => {
+check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.106 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
   ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.105', BUILD_TAG);
-  ok(pkg.version === '0.8.105', pkg.version);
+  ok(BUILD_TAG === 'v23.106', BUILD_TAG);
+  ok(pkg.version === '0.8.106', pkg.version);
   for (const name of ['verify:v23102:unit', 'verify:v23102', 'v23102-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -140,7 +140,7 @@ check("⑤ 로그인 직후 복원 안내 한 줄 — 마이 백업·복원 카�
   const me = code('src/components/SettingsScreen.tsx');
   ok(/import \{ clearGuestImportHint, readGuestImportHint, shouldOfferGuestImport \} from '\.\.\/lib\/guestImport';/.test(me), 'SettingsScreen 이 전환 힌트를 읽지 않는다');
   ok(/const loginRestoreHint = shouldOfferGuestImport\(user, !user\.is_guest \? readGuestImportHint\(\) : null\);/.test(me), 'loginRestoreHint 계산이 없다');
-  /* v23.105 ② 구계약 갱신 — 한 줄(me-login-restore-hint)은 체크리스트(me-login-restore-steps)와 같은 말을 되풀이해 걷어냈다. */
+  /* v23.106 ② 구계약 갱신 — 한 줄(me-login-restore-hint)은 체크리스트(me-login-restore-steps)와 같은 말을 되풀이해 걷어냈다. */
   ok(/data-testid="me-login-restore-steps"/.test(me) && /게스트로 쓰던 기기에서[\s\S]{0,120}백업 파일 저장/.test(me) && /백업 파일에서 복원/.test(me), 'me-login-restore-steps 3단계 안내가 없다');
   ok(!/data-testid="me-login-restore-hint"/.test(me), '중복 한 줄(me-login-restore-hint)이 남았다');
   ok(/!user\.is_guest && loginRestoreHint && !restoreNotice && !readLastBackupAt\(\) &&/.test(me), '노출 조건(비게스트 · 전환 힌트 · 복원 완료 배너 없음 · 기존 백업 힌트와 중복 방지)이 다르다');
@@ -223,5 +223,5 @@ check('⑧ 무료 원칙·보류 항목 불변 · animate-spin motion-reduce 동
 });
 
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.105 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.106 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

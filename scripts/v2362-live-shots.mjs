@@ -715,7 +715,7 @@ try {
     .catch(() => null);
   rec(
     "④ 페이월 CTA — 라벨 '베타 기간 무료로 써 보기' · 아래 한 줄 '지금 결제 없음 · 정식 요금은 출시 때 따로 안내'",
-    /(결제 없이 30일 무료 체험 켜기|베타 기간 무료로 써 보기)/.test(ctaState?.cta ?? '') && /지금 결제 없음/.test(ctaState?.note ?? '') && /출시 때 따로 안내/.test(ctaState?.note ?? ''),
+    /(30일 체험 켜기|베타 기간 무료로 써 보기)/.test(ctaState?.cta ?? '') && /지금 결제 없음/.test(ctaState?.note ?? '') && /출시 때 따로 안내/.test(ctaState?.note ?? ''),
     `CTA="${ctaState?.cta}" · 고지="${ctaState?.note}"`,
   );
   rec(
@@ -785,7 +785,7 @@ try {
     .catch(() => null);
   rec(
     '④ 페이월 — 시트를 맨 위로 되돌린 컷에서 헤더가 잘리지 않고 CTA 도 함께 보인다(오독 방지)',
-    Boolean(payHead?.title) && /이 일정 하나/.test(payHead?.title ?? '') && (payHead?.headTop ?? 0) >= (payHead?.dlgTop ?? 0) && /(결제 없이 30일 무료 체험 켜기|베타 기간 무료로 써 보기)/.test(payHead?.cta ?? ''),
+    Boolean(payHead?.title) && /이 일정 하나/.test(payHead?.title ?? '') && (payHead?.headTop ?? 0) >= (payHead?.dlgTop ?? 0) && /(30일 체험 켜기|베타 기간 무료로 써 보기)/.test(payHead?.cta ?? ''),
     payHead ? `header="${payHead.title}"@${payHead.headTop}(시트 ${payHead.dlgTop}) · CTA="${payHead.cta}"` : '없음',
   );
   await shot('05-paywall-boundary');

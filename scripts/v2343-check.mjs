@@ -194,7 +194,7 @@ try {
         koMoney: (dlg.innerText.match(/3,900원/g) ?? []).length,
       };
     });
-    record('④ CTA가 "베타 기간 무료로 써 보기" 한 뜻', /(베타 무료 체험 30일 켜기|베타 기간 무료로 써 보기|결제 없이 30일 무료 체험 켜기)/.test(pay?.cta ?? ''), pay?.cta ?? '없음');
+    record('④ CTA가 "베타 기간 무료로 써 보기" 한 뜻', /(베타 무료 체험 30일 켜기|베타 기간 무료로 써 보기|30일 체험 켜기)/.test(pay?.cta ?? ''), pay?.cta ?? '없음');
     record('④ 헤드라인이 팀 패스를 이름으로 말한다(v23.82 ④ 무료 반복 제거)', /팀\s*패스/.test(pay?.headline ?? '') && !/3,900/.test(pay?.headline ?? ''), pay?.headline ?? '없음');
     record('④ 카드 가격이 무료(v23.82 ④ 옵션 부제 제거 · 금액은 위 기준 줄 한 곳)', /무료/.test(pay?.card ?? '') && !/정식 출시 후 유료(?! 전환 예정)/.test(pay?.card ?? '') && /출시 후 3,900원/.test(pay?.card ?? ''), (pay?.card ?? '없음').slice(0, 80));
     record('④ 화면에 3,900원 표기 1회', pay?.koMoney === 1, `${pay?.koMoney}회`);

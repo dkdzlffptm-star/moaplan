@@ -16,7 +16,7 @@
  *   v23.91 — ⑤f 상단 토스트 13px·3.8초를 헤더 안 자리 확보(38+2=40px)로 올려 여행 정보 카드 겹침 0 · 미니 칩 11.5px · ⑦ 게스트 시트 상태 줄 0·다음 단계 띠 role=status '1단계 / 2단계' · ⑦-2 페이월 이용 안내 '지금 (베타) / 정식 출시 후 / 데이터·복원' · ⑤i 장소 출처 한 줄
  *   v23.90 — ⑤f 랜드마크 1탭 완료 토스트 상단 컴팩트 알약 · 후속 안내 중 미니 칩 · ⑧-2 마이 배너 3줄 · ②b 외부 길찾기 36px · ⑤j 07b 해외 안내 줄 잘림 0
  *   v23.86 — ⑥⑦ 컷 구분(05b = '자세한 이용 안내' 펼침) · ⑧ 06a-me-top(마이 상단 백업·복원 카드) 추가
- *   v23.76 — 빈 일정 Day 탭 마이크로 안내 · 샘플 모달 CTA '무료로 써 보기' · 게스트 시트 통합 안내(하단 kakao 상자 0) · 페이월 CTA '결제 없이 30일 무료 체험 켜기'
+ *   v23.76 — 빈 일정 Day 탭 마이크로 안내 · 샘플 모달 CTA '무료로 써 보기' · 게스트 시트 통합 안내(하단 kakao 상자 0) · 페이월 CTA '30일 체험 켜기'
  *
  *   npm run v2389-live-shots
  */
@@ -692,8 +692,8 @@ try {
     pro ? `l${pro.lines} "${pro.text.slice(0, 64)}" · 칩 "${pro.chip}" · 기준줄 fs=${pro.baselineFs} · topChip=${pro.topChip} optSub=${pro.optSub} · 경계카드 아래 ${pro.glanceBottom} / CTA 위 ${pro.ctaTop}` : '없음',
   );
   rec(
-    "⑥d 라이브 페이월 CTA — '결제 없이 30일 무료 체험 켜기' · 아래 칩 '지금 무료 · 실결제 없음'",
-    /결제 없이 30일 무료 체험 켜기/.test(pro?.ctaText ?? '') && /지금 무료 · 실결제 없음/.test(pro?.chip ?? ''),
+    "⑥d 라이브 페이월 CTA — '30일 체험 켜기' · 아래 칩 '지금 무료 · 실결제 없음'",
+    /30일 체험 켜기/.test(pro?.ctaText ?? '') && /지금 무료 · 실결제 없음/.test(pro?.chip ?? ''),
     `CTA "${pro?.ctaText ?? ''}" · 칩 "${pro?.chip ?? ''}"`,
   );
   const passItems = await p.evaluate(() => {

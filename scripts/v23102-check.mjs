@@ -720,8 +720,8 @@ try {
       await p.waitForTimeout(350);
       const s = await readSheet();
       record(
-        (w === 390 ? '⑫-1 390px' : '⑫-2 360px') + " — 게스트 시트 층위 단순화: 요약 13px 한 문장(1개 p · '임시 게스트 계정에만 저장돼요 — 브라우저 기록·사이트 데이터를 지우거나 기기를 바꾸면 사라져요') · '자세히 보기' 짧은 토글(닫힘) · 다음 할 일이 녹색 카드 안(role=status) · 경로 12px 유지 · 스크롤 0 · h ≤ 743 · 넘침 0",
-        Boolean(s.dlg) && s.sumCount === 1 && s.sumFs === 13 && /임시 게스트 계정에만 저장돼요 — 브라우저 기록·사이트 데이터를 지우거나 기기를 바꾸면 사라져요/.test(s.sumText ?? '') && s.moreText === '자세히 보기' && s.moreOpen === false && s.nextInsideSafe === true && s.nextRole === 'status' && /^1단계 — 백업 파일을 먼저 저장해 두세요$/.test(s.nextText ?? '') && /백업 저장 → 다운로드/.test(s.path ?? '') && s.pathFs === 12 && (s.scrollH ?? 9999) <= (s.clientH ?? 0) + 1 && (s.h ?? 9999) <= 743 && (s.scrollW ?? 999) <= w,
+        (w === 390 ? '⑫-1 390px' : '⑫-2 360px') + " — 게스트 시트 층위 단순화: 요약 13px 한 문장(1개 p · '임시 게스트 계정에만 저장돼요 — 기록을 지우거나 기기를 바꾸면 사라져요') · '자세히 보기' 짧은 토글(닫힘) · 다음 할 일이 녹색 카드 안(role=status) · 경로 12px 유지 · 스크롤 0 · h ≤ 743 · 넘침 0",
+        Boolean(s.dlg) && s.sumCount === 1 && s.sumFs === 13 && /임시 게스트 계정에만 저장돼요 — 기록을 지우거나 기기를 바꾸면 사라져요/.test(s.sumText ?? '') && s.moreText === '자세히 보기' && s.moreOpen === false && s.nextInsideSafe === true && s.nextRole === 'status' && /^1단계 — 백업 파일을 먼저 저장해 두세요$/.test(s.nextText ?? '') && /백업 저장 → 다운로드/.test(s.path ?? '') && s.pathFs === 12 && (s.scrollH ?? 9999) <= (s.clientH ?? 0) + 1 && (s.h ?? 9999) <= 743 && (s.scrollW ?? 999) <= w,
         s.dlg ? `h=${s.h} scroll=${s.scrollH}/${s.clientH} · sum p=${s.sumCount} fs=${s.sumFs} "${(s.sumText ?? '').slice(0, 44)}" · more "${s.moreText}" open=${s.moreOpen} · nextInSafe=${s.nextInsideSafe} role=${s.nextRole} "${s.nextText}" · path fs=${s.pathFs} · scrollW=${s.scrollW}` : '시트 없음',
       );
       if (w === 390) {
@@ -1014,7 +1014,7 @@ try {
     if (await p.getByTestId('profile-save').count()) { await p.getByTestId('profile-save').click().catch(() => undefined); await p.waitForTimeout(1400); }
     await p.waitForTimeout(500);
     const readHint = () => p.evaluate(() => {
-      /* v23.105 ② 구계약 갱신 — 중복 한 줄(me-login-restore-hint)은 3단계 체크리스트(me-login-restore-steps)로 흡수했다. */
+      /* v23.106 ② 구계약 갱신 — 중복 한 줄(me-login-restore-hint)은 3단계 체크리스트(me-login-restore-steps)로 흡수했다. */
       const el = document.querySelector('[data-testid="me-login-restore-steps"]');
       const dup = document.querySelector('[data-testid="me-login-restore-hint"]');
       const card = document.querySelector('[data-testid="me-backup-card"]');

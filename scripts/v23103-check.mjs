@@ -1,5 +1,5 @@
 /**
- * v23.105 화면 검증 (데모, 390×844 · 360×800) — v23.101 화면 회귀 + v23.105 신규 6항목
+ * v23.106 화면 검증 (데모, 390×844 · 360×800) — v23.101 화면 회귀 + v23.106 신규 6항목
  *   ① 홈 예시 일정 정렬 — 첫 방문(예시만): 히어로(성수동 예시) → AI 코스 → 예시 묶음 2장 펼침(토글 '예시 일정 2개 접기')
  *      · 내 일정을 만들면 **내 일정이 최고 히어로**(ex-own-hero · 예시 배지 0 · 성수동 아님)이고
  *      예시(히어로 포함)는 모두 AI 코스 아래 접힘('예시 일정 3개 더 보기' · 예시 카드 0) · 펼치면 3장 복귀
@@ -17,13 +17,13 @@
  *   ⑫ v23.101 ③ 05-guest-save-sheet 정보 층위 단순화 — 13px 한 문장 요약 · '자세히 보기' · 다음 할 일이 녹색 카드 안 · 390/360
  *   ⑬ v23.101 ④ 이동 추정치 의미 — 구간 배지 '4km/h 추정'(12px) · title '실제 이동시간 아님' · RouteMap 구간 배지 · 390/360
  *   ⑭ v23.101 ⑤ 05-paywall-boundary 베타 결제 고지 한 상자 유지 회귀
- *   ⑮ v23.105 ① 날씨 재시도 실패 토스트 상단 배치 — 하단 CTA('해외여행 기본팩 7개 한 번에 담기') 가림 0 · 인라인 안내 유지 · 390/360
- *   ⑯ v23.105 ①-b 03c 지도 메타 펼침 자동 스크롤 — 구간 칩 목록이 하단 탭바 위로 · 390
- *   ⑰ v23.105 ② 05-guest-save-sheet 상자 중첩 축소 — 녹색 카드 안 다음 할 일·경로 배경/테두리 상자 0 · 문구·12px/13px 유지 · 390/360
- *   ⑱ v23.105 ③ 로그인 직후 복원 안내 한 줄(me-login-restore-hint) — 데모 전환 시나리오 · 390
- *   ⑲ v23.105 ④ 페이월 무료 → 팀 패스 범례·색 분리 — pro-unlock-legend · 문구 계약 유지 · 카드 ≤ CTA 위 · 390/360
- *   ⑳ v23.105 ④-b 05h 상단 고지 압축 — 랜드마크 후속 안내 중 요약 카드 숨김(첫 장소 카드가 첫 화면 안) · 닫으면 복귀 · 390
- *   ⑧ 버전 0.8.105 (v23.105) · ⑨ pageerror 0
+ *   ⑮ v23.106 ① 날씨 재시도 실패 토스트 상단 배치 — 하단 CTA('해외여행 기본팩 7개 한 번에 담기') 가림 0 · 인라인 안내 유지 · 390/360
+ *   ⑯ v23.106 ①-b 03c 지도 메타 펼침 자동 스크롤 — 구간 칩 목록이 하단 탭바 위로 · 390
+ *   ⑰ v23.106 ② 05-guest-save-sheet 상자 중첩 축소 — 녹색 카드 안 다음 할 일·경로 배경/테두리 상자 0 · 문구·12px/13px 유지 · 390/360
+ *   ⑱ v23.106 ③ 로그인 직후 복원 안내 한 줄(me-login-restore-hint) — 데모 전환 시나리오 · 390
+ *   ⑲ v23.106 ④ 페이월 무료 → 팀 패스 범례·색 분리 — pro-unlock-legend · 문구 계약 유지 · 카드 ≤ CTA 위 · 390/360
+ *   ⑳ v23.106 ④-b 05h 상단 고지 압축 — 랜드마크 후속 안내 중 요약 카드 숨김(첫 장소 카드가 첫 화면 안) · 닫으면 복귀 · 390
+ *   ⑧ 버전 0.8.106 (v23.106) · ⑨ pageerror 0
  *
  *   npm run build:demo && npm run verify:v23103
  */
@@ -720,8 +720,8 @@ try {
       await p.waitForTimeout(350);
       const s = await readSheet();
       record(
-        (w === 390 ? '⑫-1 390px' : '⑫-2 360px') + " — 게스트 시트 층위 단순화: 요약 13px 한 문장(1개 p · '임시 게스트 계정에만 저장돼요 — 브라우저 기록·사이트 데이터를 지우거나 기기를 바꾸면 사라져요') · '자세히 보기' 짧은 토글(닫힘) · 다음 할 일이 녹색 카드 안(role=status) · 경로 12px 유지 · 스크롤 0 · h ≤ 743 · 넘침 0",
-        Boolean(s.dlg) && s.sumCount === 1 && s.sumFs === 13 && /임시 게스트 계정에만 저장돼요 — 브라우저 기록·사이트 데이터를 지우거나 기기를 바꾸면 사라져요/.test(s.sumText ?? '') && s.moreText === '자세히 보기' && s.moreOpen === false && s.nextInsideSafe === true && s.nextRole === 'status' && /^1단계 — 백업 파일을 먼저 저장해 두세요$/.test(s.nextText ?? '') && /백업 저장 → 다운로드/.test(s.path ?? '') && s.pathFs === 12 && (s.scrollH ?? 9999) <= (s.clientH ?? 0) + 1 && (s.h ?? 9999) <= 743 && (s.scrollW ?? 999) <= w,
+        (w === 390 ? '⑫-1 390px' : '⑫-2 360px') + " — 게스트 시트 층위 단순화: 요약 13px 한 문장(1개 p · '임시 게스트 계정에만 저장돼요 — 기록을 지우거나 기기를 바꾸면 사라져요') · '자세히 보기' 짧은 토글(닫힘) · 다음 할 일이 녹색 카드 안(role=status) · 경로 12px 유지 · 스크롤 0 · h ≤ 743 · 넘침 0",
+        Boolean(s.dlg) && s.sumCount === 1 && s.sumFs === 13 && /임시 게스트 계정에만 저장돼요 — 기록을 지우거나 기기를 바꾸면 사라져요/.test(s.sumText ?? '') && s.moreText === '자세히 보기' && s.moreOpen === false && s.nextInsideSafe === true && s.nextRole === 'status' && /^1단계 — 백업 파일을 먼저 저장해 두세요$/.test(s.nextText ?? '') && /백업 저장 → 다운로드/.test(s.path ?? '') && s.pathFs === 12 && (s.scrollH ?? 9999) <= (s.clientH ?? 0) + 1 && (s.h ?? 9999) <= 743 && (s.scrollW ?? 999) <= w,
         s.dlg ? `h=${s.h} scroll=${s.scrollH}/${s.clientH} · sum p=${s.sumCount} fs=${s.sumFs} "${(s.sumText ?? '').slice(0, 44)}" · more "${s.moreText}" open=${s.moreOpen} · nextInSafe=${s.nextInsideSafe} role=${s.nextRole} "${s.nextText}" · path fs=${s.pathFs} · scrollW=${s.scrollW}` : '시트 없음',
       );
       if (w === 390) {
@@ -838,7 +838,7 @@ try {
   }
 
 
-  /* ⑮ v23.105 ① — 날씨 재시도 실패 토스트 상단 배치: 하단 CTA('해외여행 기본팩 7개 한 번에 담기') 가림 0 */
+  /* ⑮ v23.106 ① — 날씨 재시도 실패 토스트 상단 배치: 하단 CTA('해외여행 기본팩 7개 한 번에 담기') 가림 0 */
   {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'ko-KR', timezoneId: 'Asia/Seoul' });
     await ctx.addInitScript(initScript);
@@ -903,7 +903,7 @@ try {
     await ctx.close();
   }
 
-  /* ⑯ v23.105 ①-b — 03c 지도 메타 펼침 자동 스크롤: 구간 칩 목록이 하단 탭바 위로 */
+  /* ⑯ v23.106 ①-b — 03c 지도 메타 펼침 자동 스크롤: 구간 칩 목록이 하단 탭바 위로 */
   {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'ko-KR', timezoneId: 'Asia/Seoul' });
     await ctx.addInitScript(initScript);
@@ -942,7 +942,7 @@ try {
       Boolean(pre.segs && pre.navTop != null && post.body && post.segs) && post.segs.bottom <= post.navTop && post.chips.length >= 1 && post.chips.every((c) => c.right <= 390) && post.scrollW <= 390 && post.y >= pre.y,
       `pre segs ${pre.segs?.top}~${pre.segs?.bottom} nav ${pre.navTop} y=${pre.y} → post segs ${post.segs?.top}~${post.segs?.bottom} nav ${post.navTop} y=${post.y} · chips=${post.chips.length} · scrollW=${post.scrollW}`,
     );
-    /* v23.105 보강 — 펼친 뒤 배지 근거를 열어도 마지막 구간 칩이 탭바 위에 남는다 */
+    /* v23.106 보강 — 펼친 뒤 배지 근거를 열어도 마지막 구간 칩이 탭바 위에 남는다 */
     await p.getByTestId('map-badge-source').click().catch(() => undefined);
     await p.waitForTimeout(600);
     const afterDetail = await readSegs();
@@ -955,7 +955,7 @@ try {
     await ctx.close();
   }
 
-  /* ⑰ v23.105 ② — 05-guest-save-sheet 남은 상자 중첩 축소(녹색 카드 안 다음 할 일·경로) */
+  /* ⑰ v23.106 ② — 05-guest-save-sheet 남은 상자 중첩 축소(녹색 카드 안 다음 할 일·경로) */
   {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'ko-KR', timezoneId: 'Asia/Seoul' });
     await ctx.addInitScript(initScript);
@@ -999,7 +999,7 @@ try {
     await ctx.close();
   }
 
-  /* ⑱ v23.105 ③ — 로그인 직후 복원 안내 한 줄(마이 · 데모 전환 시나리오) */
+  /* ⑱ v23.106 ③ — 로그인 직후 복원 안내 한 줄(마이 · 데모 전환 시나리오) */
   {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'ko-KR', timezoneId: 'Asia/Seoul' });
     await ctx.addInitScript(initScript);
@@ -1022,7 +1022,7 @@ try {
     if (await p.getByTestId('profile-save').count()) { await p.getByTestId('profile-save').click().catch(() => undefined); await p.waitForTimeout(1400); }
     await p.waitForTimeout(500);
     const readHint = () => p.evaluate(() => {
-      /* v23.105 ② 구계약 갱신 — 중복 한 줄(me-login-restore-hint)은 3단계 체크리스트(me-login-restore-steps)로 흡수했다. */
+      /* v23.106 ② 구계약 갱신 — 중복 한 줄(me-login-restore-hint)은 3단계 체크리스트(me-login-restore-steps)로 흡수했다. */
       const el = document.querySelector('[data-testid="me-login-restore-steps"]');
       const dup = document.querySelector('[data-testid="me-login-restore-hint"]');
       const card = document.querySelector('[data-testid="me-backup-card"]');
@@ -1052,7 +1052,7 @@ try {
     await ctx.close();
   }
 
-  /* ⑲ v23.105 ④ — 페이월 무료 vs 팀 패스 비교 명확화(범례·색 분리 · 문구 계약 유지 · 카드 ≤ CTA 위) */
+  /* ⑲ v23.106 ④ — 페이월 무료 vs 팀 패스 비교 명확화(범례·색 분리 · 문구 계약 유지 · 카드 ≤ CTA 위) */
   {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'ko-KR', timezoneId: 'Asia/Seoul' });
     await ctx.addInitScript(initScript);
@@ -1100,7 +1100,7 @@ try {
     await ctx.close();
   }
 
-  /* ⑳ v23.105 ④-b — 05h 상단 고지 압축: 랜드마크 후속 안내 중 요약 카드 숨김(첫 장소 카드 첫 화면 안) */
+  /* ⑳ v23.106 ④-b — 05h 상단 고지 압축: 랜드마크 후속 안내 중 요약 카드 숨김(첫 장소 카드 첫 화면 안) */
   {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'ko-KR', timezoneId: 'Asia/Seoul' });
     await ctx.addInitScript(initScript);
@@ -1153,7 +1153,7 @@ try {
     await ctx.close();
   }
 
-  /* ㉑ v23.105 ② — 05b 페이월 상·하단 중복 고지 축약 + 포토북 행 정렬 통일 (390/360) */
+  /* ㉑ v23.106 ② — 05b 페이월 상·하단 중복 고지 축약 + 포토북 행 정렬 통일 (390/360) */
   {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'ko-KR', timezoneId: 'Asia/Seoul' });
     await ctx.addInitScript(initScript);
@@ -1195,7 +1195,7 @@ try {
       const P = await readPay103();
       const c0 = P.cells[0];
       const ok = Boolean(P.now && P.launch && P.note && P.chip && P.liCount === 5 && c0) &&
-        P.now?.text === '지금은 베타 기간 · 이 기기 1대에서 무료' && P.launch?.text === '출시 후 1명 결제로 최대 10명 · 유료 전환 예정' &&
+        P.now?.text === '지금은 베타 기간 · 이 기기 1대에서 30일 체험' && P.launch?.text === '출시 후 1명 결제로 최대 10명 · 유료 전환 예정' &&
         P.note?.text === '누르면 30일 기능이 바로 켜져요' && !/출시 후/.test(P.note?.text ?? '') && (P.note?.h ?? 99) <= 24 && P.note?.fs === 12.5 &&
         P.countLaunchOne === 1 && P.hasDupNote === false &&
         P.chip?.text === '지금 무료 · 실결제 없음' && (P.chip?.top ?? -1) >= (P.cta?.bottom ?? 9999) - 1 && (P.chip?.top ?? 9999) - (P.cta?.bottom ?? 0) <= 24 &&
@@ -1212,7 +1212,7 @@ try {
     await ctx.close();
   }
 
-  /* ㉒ v23.105 ③ — 상단 띠 2겹 정리: 게스트 백업 띠가 뜨면 '위치 공유' 말풍선은 미룸(동시 2겹 0) · 띠를 접으면 복귀 */
+  /* ㉒ v23.106 ③ — 상단 띠 2겹 정리: 게스트 백업 띠가 뜨면 '위치 공유' 말풍선은 미룸(동시 2겹 0) · 띠를 접으면 복귀 */
   {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'ko-KR', timezoneId: 'Asia/Seoul' });
     await ctx.addInitScript(initScript);
@@ -1283,5 +1283,5 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.105 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.106 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

@@ -280,7 +280,9 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
             <div className="bg-[#F1F8F3] px-2.5 py-[1px]" data-testid="pro-status-now-row">
               <p className="flex flex-wrap items-center justify-center gap-x-1 text-[12px] font-extrabold leading-4 text-[#12724B]" data-testid="pro-status-now">
                 <span className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[#12724B]" aria-hidden="true" />
-                {tr('지금은 베타 기간 · 이 기기 1대에서 무료', 'Beta period now · free on this device')}
+                {/* v23.106 ① — 페이월 무료 문구 다이어트: '지금 무료·실결제 없음' 반복 4곳 → 2곳(가격 박스 '지금 무료' + CTA 칩).
+                    이 기준 줄은 '무료'를 빼고 기간·기기만 말한다(Gemini Pro: 4회 반복이 CTA 집중도를 깎음). */}
+                {tr('지금은 베타 기간 · 이 기기 1대에서 30일 체험', 'Beta period now · 30-day trial on this device')}
               </p>
             </div>
             <div className="border-t border-[#FDE8C8] bg-[#FFFBF2] px-2.5 py-[1px]" data-testid="pro-status-launch-row">
@@ -457,7 +459,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
       </details>
 
       {/* CTA는 스크롤과 무관하게 항상 보이도록 모달 하단에 고정한다.
-          v23.105 ① — 360px 아코디언 펼침에서 답답하다는 지적: 스크롤 본문 아래 여유를 mt-3→mt-4 로 넓히고,
+          v23.106 ① — 360px 아코디언 펼침에서 답답하다는 지적: 스크롤 본문 아래 여유를 mt-3→mt-4 로 넓히고,
           고정 CTA 띠의 상하 패딩을 pt-3→pt-2.5 · pb-6→pb-4 로 소폭 줄여 본문이 가려지는 높이를 낮춘다. */}
       <div className="sticky -bottom-5 -mx-5 mt-4 border-t border-[#EEF1F5] bg-white px-5 pb-4 pt-2.5">
         {!pro && (
@@ -473,7 +475,8 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
                 지금 하는 일(무료로 켜기)만 말하고, 결제 여부는 버튼 아래 한 줄이 맡는다.
                 v23.98 ③ — '베타'가 기준 줄·칩·CTA 세 곳에 겹쳐 보이던 것을 기준 줄(pro-status-now) 한 곳으로 모은다
                 (Claude Haiku 5.5: 세 번 반복). CTA 는 하는 일만 '30일 무료 체험 켜기'로 짧게 말한다. */}
-            {tr('결제 없이 30일 무료 체험 켜기', 'Start 30-day free trial — no payment')}
+            {/* v23.106 ① — CTA 는 하는 일만. 지금 조건은 아래 칩 한 곳이 말한다. */}
+            {tr('30일 체험 켜기', 'Start the 30-day trial')}
           </button>
         )}
         {!pro && (

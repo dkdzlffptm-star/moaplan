@@ -226,10 +226,12 @@ export function GuestSaveSheet({
             <AlertTriangle size={16} className="mt-0.5 shrink-0 text-[#B4780A]" />
             <div className="min-w-0">
               {/* v23.101 ③ — 12px 두 번째 줄을 13px 한 문장으로 합쳤다(같은 사실을 두 층으로 쌓지 않는다). */}
+              {/* v23.106 ② — 상단 설명 20~30% 축약(60자 → 47자): '브라우저 기록·사이트 데이터' 같은 열거를 '기록'으로 줄이고
+                  같은 사실은 '자세히 보기'(guest-save-risk) 안에 그대로 둔다. */}
               <p className="text-[13px] font-extrabold leading-snug text-[#7A5A12]">
                 {tr(
-                  '이 휴대폰의 임시 게스트 계정에만 저장돼요 — 브라우저 기록·사이트 데이터를 지우거나 기기를 바꾸면 사라져요',
-                  'Saved only in a temporary guest account on this phone — clearing browser history/site data or switching devices erases it',
+                  '이 휴대폰의 임시 게스트 계정에만 저장돼요 — 기록을 지우거나 기기를 바꾸면 사라져요',
+                  'Saved only in a temporary guest account on this phone — clearing history or switching devices erases it',
                 )}
               </p>
             </div>

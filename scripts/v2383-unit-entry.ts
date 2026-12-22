@@ -38,8 +38,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.105', BUILD_TAG);
-  ok(pkg.version === '0.8.105', pkg.version);
+  ok(BUILD_TAG === 'v23.106', BUILD_TAG);
+  ok(pkg.version === '0.8.106', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -86,7 +86,7 @@ check("④ 페이월 — '패스에서 열려요' 2열 칸(높이 동일) · 중
   const pro = code('src/components/ProModal.tsx');
   const at = pro.indexOf('data-testid="pro-pass-unlocks"');
   ok(at > 0, 'pro-pass-unlocks 가 없다');
-  const block = pro.slice(at, at + 5200); /* v23.105 ② 무료 한도 기준 줄이 격자 안으로 들어와 창을 넓힌다 */
+  const block = pro.slice(at, at + 5200); /* v23.106 ② 무료 한도 기준 줄이 격자 안으로 들어와 창을 넓힌다 */
   ok(/grid-cols-2/.test(block), '2열 격자가 아니다');
   ok(/패스에서 열려요/.test(block), "'패스에서 열려요' 제목 한 줄이 없다");
   const cells = (block.match(/flex h-6 items-center justify-between/g) ?? []).length;
@@ -102,8 +102,8 @@ check("④ 페이월 — '패스에서 열려요' 2열 칸(높이 동일) · 중
   ok(/data-testid="pro-sample-report"/.test(previews) && /data-testid="pro-sample-offline"/.test(previews), '미리보기 알약 2개가 견본 줄에 없다');
   ok(!/pro-glance-row/.test(pro), "중복 '한눈에' 3행 표가 남았다");
   ok(/data-testid="pro-compare-glance"/.test(pro) && /data-testid="pro-free-baseline"/.test(pro) && /data-testid="pro-free-forever"/.test(pro), '경계 카드 구조(기준 줄·계속 무료)가 사라졌다');
-  ok(/지금은 베타 기간 · 이 기기 1대에서 무료/.test(pro) && /출시 후 1명 결제로 최대 10명 · 유료 전환 예정/.test(pro), '기준 줄 문구가 바뀌었다(v23.99 상태 두 줄 정리)');
-  ok(/지금 무료 · 실결제 없음/.test(pro) && /누르면 30일 기능이 바로 켜져요/.test(pro) && /결제 없이 30일 무료 체험 켜기/.test(pro), 'CTA 주변 고지 2곳이 사라졌다');
+  ok(/지금은 베타 기간 · 이 기기 1대에서 30일 체험/.test(pro) && /출시 후 1명 결제로 최대 10명 · 유료 전환 예정/.test(pro), '기준 줄 문구가 바뀌었다(v23.99 상태 두 줄 정리)');
+  ok(/지금 무료 · 실결제 없음/.test(pro) && /누르면 30일 기능이 바로 켜져요/.test(pro) && /30일 체험 켜기/.test(pro), 'CTA 주변 고지 2곳이 사라졌다');
   const outsideTerms = pro.replace(/<details[\s\S]*?<\/details>/g, '');
   ok((outsideTerms.match(/3,900원/g) ?? []).length === 1, '3,900원 표기가 한 곳(기준 줄)이 아니다');
   return '2열 5칸(28px 동일) · 미리보기 알약 26px · 한눈에 표 제거 · 기준 줄·계속 무료·3,900원 1회';

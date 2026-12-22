@@ -67,11 +67,11 @@ check('② 페이월 힌트가 CTA에 가리지 않는다(소개 3줄·무료 �
   const paras = (note.match(/<p[\s>]/g) ?? []).length;
   ok(paras === 1, `무료 한도 구역의 문단이 ${paras}개 — 1개여야 한다`);
   ok(/data-testid="pro-free-basis"/.test(note), 'pro-free-basis 없음');
-  ok(/무료 한도는 지금 쓰는 기기에서 세요/.test(note), '기기 기준 문장이 사라졌다(v23.82 ④ 베타 반복 제거 · v23.105 ② 표로 통합)');
+  ok(/무료 한도는 지금 쓰는 기기에서 세요/.test(note), '기기 기준 문장이 사라졌다(v23.82 ④ 베타 반복 제거 · v23.106 ② 표로 통합)');
   ok(/아래 표에 모았어요/.test(note), '무료 한도 숫자를 표로 모은다는 안내가 사라졌다');
   /* 옵션 카드 힌트는 한 줄 그대로 */
   /* v23.92 ② 계약 갱신 — 옵션 카드 힌트는 베타 기간 / 출시 후 두 줄. */
-  ok(!/ko: '베타 기간/.test(pro) && /tr\('지금은 베타 기간 · 이 기기 1대에서 무료', 'Beta period now · free on this device'\)/.test(pro) && /tr\('출시 후 1명 결제로 최대 10명 · 유료 전환 예정', 'After launch: one payer, up to 10 people · paid plan'\)/.test(pro), '기준 줄 문구가 바뀌었다');
+  ok(!/ko: '베타 기간/.test(pro) && /tr\('지금은 베타 기간 · 이 기기 1대에서 30일 체험', 'Beta period now · 30-day trial on this device'\)/.test(pro) && /tr\('출시 후 1명 결제로 최대 10명 · 유료 전환 예정', 'After launch: one payer, up to 10 people · paid plan'\)/.test(pro), '기준 줄 문구가 바뀌었다');
   /* v23.84 ④ — 접힌 비교표는 2열 경계 격자로 통합(5칸 · 포토북 포함) */
   const gridStart = pro.indexOf('data-testid="pro-pass-unlocks"');
   const grid = pro.slice(gridStart, pro.indexOf('data-testid="pro-sample-previews"'));

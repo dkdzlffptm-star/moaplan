@@ -369,7 +369,7 @@ try {
   await openPlan(p, /오사카/);
   await p.evaluate(() => window.scrollTo(0, 0));
   await p.waitForTimeout(600);
-  /* v23.105 ③ — 게스트 백업 띠가 먼저 뜨면 접어 말풍선을 돌아오게 한 뒤 접힘을 잰다 */
+  /* v23.106 ③ — 게스트 백업 띠가 먼저 뜨면 접어 말풍선을 돌아오게 한 뒤 접힘을 잰다 */
   if ((await p.getByTestId('guest-first-save-strip').count()) && !(await p.getByTestId('live-hint').count())) {
     await p.getByTestId('guest-first-save-strip-close').click().catch(() => undefined);
     await p.waitForTimeout(450);

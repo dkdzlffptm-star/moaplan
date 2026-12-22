@@ -349,7 +349,7 @@ try {
   record(
     "④ 페이월 CTA 아래 — 칩 '지금 무료 · 실결제 없음' + 고지 한 문장이 한 상자(버튼 바로 아래 · v23.99 한 문장 고정)",
     Boolean(pay.chip) && /지금 무료 · 실결제 없음/.test(pay.chip?.text ?? '') && Boolean(pay.note) && /누르면 30일 기능이 바로 켜져요/.test(pay.note?.text ?? '') &&
-      /* v23.105 ② — 고지가 한 줄로 줄어 칩과 같은 줄에 나란히 설 수 있다 */
+      /* v23.106 ② — 고지가 한 줄로 줄어 칩과 같은 줄에 나란히 설 수 있다 */
       ((pay.chip?.bottom ?? 0) <= (pay.note?.top ?? 9999) + 4 || Math.abs((pay.chip?.top ?? 0) - (pay.note?.top ?? 0)) <= 6) && (pay.chip?.top ?? 0) >= (pay.cta?.bottom ?? 0) - 2 && (pay.row?.right ?? 999) <= 390,
     `칩 "${pay.chip?.text}" ${pay.chip?.w}×${pay.chip?.h} · 고지 "${pay.note?.text}" · CTA 아래 ${pay.cta?.bottom} ≤ ${pay.chip?.top}`,
   );

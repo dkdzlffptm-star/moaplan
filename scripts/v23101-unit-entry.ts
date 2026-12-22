@@ -58,8 +58,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.105', BUILD_TAG);
-  ok(pkg.version === '0.8.105', pkg.version);
+  ok(BUILD_TAG === 'v23.106', BUILD_TAG);
+  ok(pkg.version === '0.8.106', pkg.version);
   for (const name of ['verify:v23101:unit', 'verify:v23101', 'v23101-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -156,7 +156,7 @@ check('④ 05-guest-save-sheet 정보 층위 단순화 — 13px 한 문장 요�
   const sumAt = g.indexOf('data-testid="guest-save-summary"');
   const sumBlock = g.slice(sumAt, g.indexOf('</li>', sumAt));
   ok((sumBlock.match(/<p/g) ?? []).length === 1, '요약 상자가 아직 여러 문단이다');
-  ok(/text-\[13px\] font-extrabold/.test(sumBlock) && /이 휴대폰의 임시 게스트 계정에만 저장돼요 — 브라우저 기록·사이트 데이터를 지우거나 기기를 바꾸면 사라져요/.test(sumBlock), '13px 한 문장 요약이 아니다');
+  ok(/text-\[13px\] font-extrabold/.test(sumBlock) && /이 휴대폰의 임시 게스트 계정에만 저장돼요 — 기록을 지우거나 기기를 바꾸면 사라져요/.test(sumBlock), '13px 한 문장 요약이 아니다');
   ok(!/text-\[12px\]/.test(sumBlock), '요약 상자에 12px 두 번째 줄이 남았다');
   ok(/<Info size=\{12\} \/> \{tr\('자세히 보기', 'More'\)\}/.test(g), "'자세히 보기' 짧은 토글이 아니다");
   ok(!/자세히 보기 — 저장 위치/.test(g), '긴 목차형 자세히 보기가 남았다');

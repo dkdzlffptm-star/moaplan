@@ -6,7 +6,7 @@
  *      하단 별도 상자(guest-sheet-kakao)는 제거 · 자동 이관 약속 0
  *   ④ 빈 일정 Day 탭 마이크로 안내(day-tab-empty-guide) — 항목 0일 때만 · 날짜별 타임라인 안내
  *   ⑤ 해외 장소 메모 예시 형식 — placeholder '예) 영업시간 10:00–22:00 · 평점 4.5' · 힌트에 예시 병기
- *   ⑥ 페이월 CTA '결제 없이 30일 무료 체험 켜기' · '지금 무료 · 실결제 없음' 칩·'정식 요금은 출시 때 따로 안내' 유지
+ *   ⑥ 페이월 CTA '30일 체험 켜기' · '지금 무료 · 실결제 없음' 칩·'정식 요금은 출시 때 따로 안내' 유지
  *   ⑦ 무료 원칙·보류 항목 불변 · v23.74 검사 3종 등록
  *
  *   npm run verify:v2374:unit
@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.105', BUILD_TAG);
-  ok(pkg.version === '0.8.105', pkg.version);
+  ok(BUILD_TAG === 'v23.106', BUILD_TAG);
+  ok(pkg.version === '0.8.106', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -106,16 +106,16 @@ check("⑤ 해외 장소 메모 예시 형식 — placeholder '예) 영업시간
 });
 
 /* ⑥ */
-check("⑥ 페이월 CTA '결제 없이 30일 무료 체험 켜기' · '지금 무료 · 실결제 없음' 칩·'정식 요금은 출시 때 따로 안내' 유지", () => {
+check("⑥ 페이월 CTA '30일 체험 켜기' · '지금 무료 · 실결제 없음' 칩·'정식 요금은 출시 때 따로 안내' 유지", () => {
   const pro = code('src/components/ProModal.tsx');
-  ok(/tr\('(결제 없이 30일 무료 체험 켜기|결제 없이 30일 무료 체험 켜기)'/.test(pro), "CTA 라벨이 '결제 없이 30일 무료 체험 켜기'가 아니다");
+  ok(/tr\('(30일 체험 켜기|30일 체험 켜기)'/.test(pro), "CTA 라벨이 '30일 체험 켜기'가 아니다");
   ok(!/베타 기간 무료로 써 보기/.test(pro), '옛 CTA 라벨이 남았다');
   ok(/data-testid="pro-trial-start"/.test(pro) && /onClick=\{startTrial\}/.test(pro), 'CTA 가 체험 시작에 연결되지 않았다');
   ok(/지금 무료 · 실결제 없음/.test(pro), "'실결제 없음' 칩이 사라졌다");
   ok(/누르면 30일 기능이 바로 켜져요/.test(pro), '고지가 누른 뒤 동작을 말하지 않는다(v23.99)');
   ok(/const startTrial = \(\) => \{/.test(pro), '무료 체험 시작 동작이 없다');
   ok(!/purchase\(|결제하기|카드 등록/.test(pro), '실결제·카드 흐름이 생겼다');
-  return "CTA = 결제 없이 30일 무료 체험 켜기 · 칩 유지 · 고지 유지 · 실결제 0";
+  return "CTA = 30일 체험 켜기 · 칩 유지 · 고지 유지 · 실결제 0";
 });
 
 /* ⑦ */

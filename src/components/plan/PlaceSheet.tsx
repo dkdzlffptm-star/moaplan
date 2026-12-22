@@ -1756,7 +1756,7 @@ export function PlaceSheet({
             {/*
              * v23.104 ⑤ — 장소 상세에도 데이터 출처 한 줄(카드와 같은 문구 · 12px).
              * 해외는 OpenStreetMap 기반, 국내는 이름·좌표만 저장한다는 사실과 평점·영업시간이 없는 한계를 밝힌다.
-             * v23.105 ③ — 카드와 같이 'OSM 기반 · 평점·영업시간 없음 · 직선거리 추정'으로 줄여 390·360에서 한 줄.
+             * v23.106 ③ — 카드와 같이 'OSM 기반 · 평점·영업시간 없음 · 직선거리 추정'으로 줄여 390·360에서 한 줄.
              */}
             <p className="mt-1.5 text-[12px] leading-snug text-ink-mute" data-testid="place-data-source">
               {overseas

@@ -18,7 +18,7 @@
  *   v23.92 — ⑦ 게스트 시트 녹색 박스 축약('1/2 백업 저장' · '아직 없어요' 0 · 마지막 백업 줄은 백업 후에만) · ⑥-2 페이월 옵션 카드 두 줄('베타 기간: 이 기기 1대 무료 체험' / '출시 후: 1명 결제·최대 10명') · ⑤k 지도 링크 설명 말줄임 0 · ⑧-3 복원 전 미리보기 모달 보조 컷(08-restore-preview)
  *   v23.90 — ⑤f 랜드마크 1탭 완료 토스트 상단 컴팩트 알약 · 후속 안내 중 미니 칩 · ⑧-2 마이 배너 3줄 · ②b 외부 길찾기 36px · ⑤j 07b 해외 안내 줄 잘림 0
  *   v23.86 — ⑥⑦ 컷 구분(05b = '자세한 이용 안내' 펼침) · ⑧ 06a-me-top(마이 상단 백업·복원 카드) 추가
- *   v23.76 — 빈 일정 Day 탭 마이크로 안내 · 샘플 모달 CTA '무료로 써 보기' · 게스트 시트 통합 안내(하단 kakao 상자 0) · 페이월 CTA '결제 없이 30일 무료 체험 켜기'
+ *   v23.76 — 빈 일정 Day 탭 마이크로 안내 · 샘플 모달 CTA '무료로 써 보기' · 게스트 시트 통합 안내(하단 kakao 상자 0) · 페이월 CTA '30일 체험 켜기'
  *
  *   npm run v2389-live-shots
  */
@@ -851,12 +851,12 @@ try {
   );
   rec(
     "⑥-2 라이브 페이월 옵션 카드 정돈 — 반복되던 힌트 두 줄 제거(기기 1대·최대 10명은 기준 줄 한 곳) · 경계 카드 아래 ≤ CTA 위",
-    pro?.hint === null && pro?.hintSub === null && /지금은 베타 기간 · 이 기기 1대에서 무료/.test(pro?.baseline ?? '') && /출시 후 1명 결제로 최대 10명 · 유료 전환 예정/.test(pro?.baseline ?? '') && (pro?.glanceBottom ?? 9999) <= (pro?.ctaTop ?? 0),
+    pro?.hint === null && pro?.hintSub === null && /지금은 베타 기간 · 이 기기 1대에서 30일 체험/.test(pro?.baseline ?? '') && /출시 후 1명 결제로 최대 10명 · 유료 전환 예정/.test(pro?.baseline ?? '') && (pro?.glanceBottom ?? 9999) <= (pro?.ctaTop ?? 0),
     pro ? `hint=${pro.hint ?? '없음'} sub=${pro.hintSub ?? '없음'} · baseline "${pro.baseline}" · 경계 카드 아래 ${pro.glanceBottom} ≤ CTA 위 ${pro.ctaTop}` : '없음',
   );
   rec(
-    "⑥d 라이브 페이월 CTA — '결제 없이 30일 무료 체험 켜기' · 아래 칩 '지금 무료 · 실결제 없음' · 실결제 없이 기능이 켜진다는 한 줄",
-    /결제 없이 30일 무료 체험 켜기/.test(pro?.ctaText ?? '') && /지금 무료 · 실결제 없음/.test(pro?.chip ?? '') && /누르면 30일 기능이 바로 켜져요/.test(pro?.ctaNote ?? ''),
+    "⑥d 라이브 페이월 CTA — '30일 체험 켜기' · 아래 칩 '지금 무료 · 실결제 없음' · 실결제 없이 기능이 켜진다는 한 줄",
+    /30일 체험 켜기/.test(pro?.ctaText ?? '') && /지금 무료 · 실결제 없음/.test(pro?.chip ?? '') && /누르면 30일 기능이 바로 켜져요/.test(pro?.ctaNote ?? ''),
     `CTA "${pro?.ctaText ?? ''}" · 칩 "${pro?.chip ?? ''}"`,
   );
   const passItems = await p.evaluate(() => {

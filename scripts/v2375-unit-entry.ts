@@ -42,8 +42,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.105', BUILD_TAG);
-  ok(pkg.version === '0.8.105', pkg.version);
+  ok(BUILD_TAG === 'v23.106', BUILD_TAG);
+  ok(pkg.version === '0.8.106', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -62,7 +62,7 @@ check('② 홈 게스트 백업 조건부 — 예시 일정만 있으면 가벼�
   ok(/onClick=\{\(\) => setSaveSheetOpen\(true\)\}/.test(light), 'light 가 같은 저장·백업 시트를 열지 않는다');
   ok(/예시 일정으로 둘러보는 중이에요/.test(light) && /내 일정을 만들면/.test(light), 'light 문구가 예시 일정 안내가 아니다');
   ok(!/유실|잃어버|사라져요/.test(light), 'light 문구가 유실 불안을 조성한다');
-  /* v23.105 ③ 계약 갱신 — 헤더 다이어트로 light 한 줄 여백을 py-1 → py-0.5 로 좁혔다. */
+  /* v23.106 ③ 계약 갱신 — 헤더 다이어트로 light 한 줄 여백을 py-1 → py-0.5 로 좁혔다. */
   ok(/text-\[12px\]/.test(light) && /px-1 py-0\.5/.test(light), 'light 한 줄 타이포·여백이 아니다');
   ok(!/home-guest-backup-progress|home-guest-backup-state|home-guest-backup-status/.test(light), 'light 안에 본격 카드의 막대·상태가 남았다');
   /* 본격 카드는 hasOwnPlan 분기 안에 그대로 */

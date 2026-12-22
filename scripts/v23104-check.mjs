@@ -1,8 +1,8 @@
 /**
- * v23.105 화면 검증 (데모, 390×844 · 360×800) — v23.103 평가 후보 6항목의 실제 화면 동작
+ * v23.106 화면 검증 (데모, 390×844 · 360×800) — v23.103 평가 후보 6항목의 실제 화면 동작
  *   ① 00-home 상단 헤더 다이어트 — 날짜·일정 수 한 줄(home-date-row) + 제목·부제 + 예시 안내 + 필터(4덩어리) ·
  *      히어로 카드가 첫 화면 위쪽(≤300) · purpose h ≤ 16 · 390/360 넘침 0
- *   ② 05 페이월 — CTA '결제 없이 30일 무료 체험 켜기' · 칩 '지금 무료 · 실결제 없음' · 고지 '누르면 30일 기능이 바로 켜져요' ·
+ *   ② 05 페이월 — CTA '30일 체험 켜기' · 칩 '지금 무료 · 실결제 없음' · 고지 '누르면 30일 기능이 바로 켜져요' ·
  *      무료 한도 기준 줄(pro-free-basis)이 '패스에서 열려요' 격자 안(상단 회색 상자 0) · 숫자(2회·30장) 되풀이 0 ·
  *      지금(초록 띠)/출시 후(호박 띠) 분리 · 카드 ≤ CTA 위 − 20 · 3,900원 1곳 · 보이는 '베타' 1곳 · 390/360
  *   ③ 14 날씨 재시도 실패 — 폴백 아래 주황 줄 '잠시 뒤 다시 시도해 주세요.' 한 줄(12px · 중복 문구 0) + 상단 토스트 유지 · 390
@@ -10,7 +10,7 @@
  *      전환 기록 지우면 사라짐 · 390
  *   ⑤ 장소 카드 데이터 출처 한 줄 — 일정 카드 item-data-source(해외: OpenStreetMap 기반 · 평점·영업시간 없음 · 직선거리 추정 · 12px) ·
  *      장소 상세 시트 place-data-source · 390
- *   ⑧ 버전 0.8.105 (v23.105) · ⑨ pageerror 0
+ *   ⑧ 버전 0.8.106 (v23.106) · ⑨ pageerror 0
  *
  *   npm run build:demo && npm run verify:v23104
  */
@@ -192,10 +192,10 @@ try {
       const P = await readPay();
       const basisText = P.basis?.text ?? '';
       record(
-        (w === 390 ? '②-1 390px' : '②-2 360px') + " — 05 페이월: CTA '결제 없이 30일 무료 체험 켜기' · 칩 '지금 무료 · 실결제 없음' · 고지 한 줄 · 무료 한도 기준 줄이 '패스에서 열려요' 격자 안(상단 회색 상자 0 · 숫자 2회/30장 되풀이 0) · 지금(초록)/출시 후(호박) 띠 분리 · 카드 ≤ CTA 위 − 20 · 3,900원 1곳 · 베타 1곳 · 넘침 0",
+        (w === 390 ? '②-1 390px' : '②-2 360px') + " — 05 페이월: CTA '30일 체험 켜기' · 칩 '지금 무료 · 실결제 없음' · 고지 한 줄 · 무료 한도 기준 줄이 '패스에서 열려요' 격자 안(상단 회색 상자 0 · 숫자 2회/30장 되풀이 0) · 지금(초록)/출시 후(호박) 띠 분리 · 카드 ≤ CTA 위 − 20 · 3,900원 1곳 · 베타 1곳 · 넘침 0",
         Boolean(P.cta && P.chip && P.betaNote && P.now && P.launch && P.basis && P.freeNote) &&
-          P.title === '패스에서 열려요' && P.cta?.text === '결제 없이 30일 무료 체험 켜기' && P.chip?.text === '지금 무료 · 실결제 없음' && P.betaNote?.text === '누르면 30일 기능이 바로 켜져요' &&
-          P.now?.text === '지금은 베타 기간 · 이 기기 1대에서 무료' && P.launch?.text === '출시 후 1명 결제로 최대 10명 · 유료 전환 예정' &&
+          P.title === '패스에서 열려요' && P.cta?.text === '30일 체험 켜기' && P.chip?.text === '지금 무료 · 실결제 없음' && P.betaNote?.text === '누르면 30일 기능이 바로 켜져요' &&
+          P.now?.text === '지금은 베타 기간 · 이 기기 1대에서 30일 체험' && P.launch?.text === '출시 후 1명 결제로 최대 10명 · 유료 전환 예정' &&
           P.freeNote?.inUnlocks === true && /지금 쓰는 기기에서 세요/.test(basisText) && /아래 표에 모았어요/.test(basisText) && !/2회|3장|30장/.test(basisText) && P.basis?.fs === 12 &&
           P.nowRow && P.launchRow && P.nowRow.bg !== P.launchRow.bg && /rgb\(241, 248, 243\)/.test(P.nowRow.bg ?? '') && /rgb\(255, 251, 242\)/.test(P.launchRow.bg ?? '') &&
           (P.baseline?.h ?? 99) <= 56 && P.money === 1 && P.betaVisible === 1 &&
@@ -376,5 +376,5 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.105 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.106 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

@@ -1,13 +1,13 @@
 /**
- * v23.105 화면 검증 (데모, 390×844 · 360×800) — v23.104 평가 후보 5항목의 실제 화면 동작
+ * v23.106 화면 검증 (데모, 390×844 · 360×800) — v23.104 평가 후보 5항목의 실제 화면 동작
  *   ① 360px 하단 여백 — 00-home 리스트 하단 pb 190px(계산값) · 끝까지 스크롤하면 마지막 줄(`백업 내보내기`/`홈 화면에 추가`)이
  *      `+ 새 일정` FAB 위로 24px 이상 떨어진다 · 390/360 넘침 0 · 360 대표 컷(하단·상단)
  *   ② 00-home 부제 다이어트 — '장소 투표 · 지도 · N빵 정산을 일정 한곳에' 한 줄(h≤16) · 제목과 겹치는 '링크로 함께 짜…' 0
  *   ③ 05b 페이월 360 아코디언 펼침 — 끝까지 스크롤 시 약관 마지막 줄이 고정 CTA 위로 12px+ 여유 · CTA pt 10px/pb 16px ·
- *      CTA '결제 없이 30일 무료 체험 켜기' 유지 · 390/360 넘침 0
+ *      CTA '30일 체험 켜기' 유지 · 390/360 넘침 0
  *   ④ 06b 로그인 직후 마이 — 3단계 체크리스트 유지 · 중복 파란 한 줄(me-login-restore-hint) 0 · 390
  *   ⑤ 장소 카드·상세 출처 줄 — 'OSM 기반 · 평점·영업시간 없음 · 직선거리 추정' 12px · 390·360 모두 1줄(h≤18) · 넘침 0
- *   ⑥ 버전 0.8.105 (v23.105) · ⑦ pageerror 0
+ *   ⑥ 버전 0.8.106 (v23.106) · ⑦ pageerror 0
  *
  *   npm run build:demo && npm run verify:v23105
  */
@@ -202,8 +202,8 @@ try {
       });
       const gap = P.tail && P.sticky ? P.sticky.top - P.tail.bottom : null;
       record(
-        `③ ${w}px — 05b 페이월 아코디언 펼침: 끝까지 스크롤 시 약관 마지막 줄 아래 여유 ≥12px · 고정 CTA pt 10px · pb 16px · CTA '결제 없이 30일 무료 체험 켜기' · 넘침 0`,
-        Boolean(P.terms && P.tail && P.sticky && P.cta) && P.dlgScroll?.top === P.dlgScroll?.max && (gap ?? -1) >= 12 && P.pt === '10px' && P.pb === '16px' && P.ctaText === '결제 없이 30일 무료 체험 켜기' && (P.scrollW ?? 999) <= w,
+        `③ ${w}px — 05b 페이월 아코디언 펼침: 끝까지 스크롤 시 약관 마지막 줄 아래 여유 ≥12px · 고정 CTA pt 10px · pb 16px · CTA '30일 체험 켜기' · 넘침 0`,
+        Boolean(P.terms && P.tail && P.sticky && P.cta) && P.dlgScroll?.top === P.dlgScroll?.max && (gap ?? -1) >= 12 && P.pt === '10px' && P.pb === '16px' && P.ctaText === '30일 체험 켜기' && (P.scrollW ?? 999) <= w,
         P.sticky ? `dlg ${P.dlg?.top}~${P.dlg?.bottom} · scroll ${P.dlgScroll?.top}/${P.dlgScroll?.max} · tail bottom=${P.tail?.bottom} ≤ sticky top=${P.sticky?.top} (여유 ${gap}px) · sticky h=${P.sticky?.h} pt=${P.pt} pb=${P.pb} · cta "${P.ctaText.slice(0, 24)}" · scrollW=${P.scrollW}` : '페이월 없음',
       );
       if (w === 360) await shot(p, '02-paywall-example-360');
@@ -332,5 +332,5 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.105 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.106 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

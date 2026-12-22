@@ -46,7 +46,7 @@ check('② 토스트가 홈 FAB(아래 70~120px) 위로 올라간다 — 화면�
   const toast = read('src/components/ui/Toast.tsx');
   ok(toast.includes('var(--toast-bottom,88px)'), '토스트가 화면별 오프셋 변수를 쓰지 않는다');
   const app = read('src/App.tsx');
-  /* v23.105 ⑤ 계약 갱신 — 아래 여백 숫자는 layout.ts 공통 상수(LAYOUT.toastBottomHome/Default)에서 읽는다 */
+  /* v23.106 ⑤ 계약 갱신 — 아래 여백 숫자는 layout.ts 공통 상수(LAYOUT.toastBottomHome/Default)에서 읽는다 */
   ok(/route\.name === 'home' \? LAYOUT\.toastBottomHome : LAYOUT\.toastBottomDefault/.test(app) && /import \{ LAYOUT \} from '\.\/lib\/layout';/.test(app), 'App 이 홈에서만 토스트를 올리지 않는다');
   /* FAB: bottom 58px + pb-3(12) = 아래에서 70px, 높이 50px → 위 끝이 아래에서 120px */
   const layoutSrc = read('src/lib/layout.ts');
@@ -64,7 +64,7 @@ check('③ 페이월 — 같은 베타 문장이 카드·버튼에 겹치지 않
   /* v23.99 ② 계약 갱신 — 옵션 카드의 힌트 두 줄을 걷고 기기·인원 기준은 기준 줄 한 곳으로 모은다. */
   ok(!/hint: \{ ko: '베타 기간/.test(pro) && !/hintSub: \{ ko/.test(pro), '옵션 카드 힌트 문장이 남아 있다');
   ok(!pro.includes("data-testid=\"pro-option-hint\""), '옵션 카드 힌트 줄이 남아 있다');
-  ok(/tr\('지금은 베타 기간 · 이 기기 1대에서 무료'/.test(pro), '기준 줄이 기기 1대 기준을 잃었다');
+  ok(/tr\('지금은 베타 기간 · 이 기기 1대에서 30일 체험'/.test(pro), '기준 줄이 기기 1대 기준을 잃었다');
   ok(/tr\('출시 후 1명 결제로 최대 10명 · 유료 전환 예정'/.test(pro), '기준 줄이 1명 결제·최대 10명 기준을 잃었다');
   ok(!pro.includes('(베타 · 결제 없음)'), 'CTA 버튼 라벨이 베타·결제 없음을 되풀이한다(바로 위 고지와 중복)');
   ok(pro.includes('data-testid="pro-free-basis"'), '무료 한도 기준 줄이 사라졌다');
