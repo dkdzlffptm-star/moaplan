@@ -690,7 +690,7 @@ export function HomeScreen({
            */}
           {!hasOwnPlan && (
             <p
-              className="mt-1 flex flex-wrap items-center gap-x-1 text-[12px] font-semibold leading-[15px] text-ink-soft"
+              className="mt-0.5 flex flex-wrap items-center gap-x-1 text-[12px] font-semibold leading-[15px] text-ink-soft"
               data-testid="home-flow-guide"
             >
               <span className="font-extrabold text-brand-700">{tr('일정 만들기', 'Make a plan')}</span>
