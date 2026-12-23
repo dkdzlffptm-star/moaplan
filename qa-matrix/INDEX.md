@@ -403,3 +403,20 @@
 | 라이브·화면 | `v23115-live-shots` **113/113**(게스트 204 · quotaHit=true → 03-map-basic OSM 폴백 · ⑦-115 색상 다이어트 · ⑤-b 정상 날씨 카드 실측 · ⑤f 랜드마크 토스트 흐름) · 1x 32장(`qa-results/v23115-live-1x/`, 날씨 정상 2장 포함) · 화면 80/80(기존 계약 갱신: v2371·v2372 진행 막대 brand · v2388·v2389 단계 칩 white) · 단위 82종 실패 0 · 회귀 directions 26/26 · ui 42/0 · qa 49/0 · pages 44/0 · v2334 13/13 · directions:live 17/17 · invite 47/47 |
 | 외부 평가 | Gemini Pro 이미지 18장 **8.4**(8.4/8.6/8.5/8.3/8.3/8.4 · 1차 10장 8.4) · GPT-6 Luna 8.4(8.3/8.7/8.2/8.5/8.0/8.4) · Haiku 5.5 8.1(8.0/8.3/7.9/8.4/7.6/8.1) · **3자 평균 8.3**(▲0.2 · 목표 8.5까지 −0.2) — `qa-results/external_ai_evaluation_v23115.md` |
 | DB | `auth.users` **7계정 유지**(보호 7/7 · A10 17r4 게스트 3 → cleanup 204×3 · 라이브 검사 게스트 204) |
+
+## 12라운드 실행 기록 (2026-12-24 · v23.116 — 12차 완주 + 13라운드 1차 / A10 17라운드 5차 완주)
+
+| 항목 | 값 |
+| --- | --- |
+| 풀 | 12라운드 1~11차(r12b1~r12b11 합 22,437) 잔여 **437 전량** + 13라운드 1차 **2,563**(새 순환 · 잔여 437 제외 풀 22,000) |
+| 표본 | `scripts/_pick-round12b12-unit.mjs` (seed 0x13b1 · 잔여 437 제외 중복 0) → **3,000건** 고유 |
+| 단위 배치 | `v23.116-r12b12` — 750×4 청크(`--only`, 순차) · **3,000/3,000 통과 · 0 실패** |
+| 누적 | **23,441 / 23,441 (100%)** — 12라운드 22,437/22,437 **완주**, 13라운드 1차 2,563 |
+| A10 실서버 | 17라운드 5차 **284/284 전량**(rls 198·limit 45·rpc 41 · seed 0x17b5 · 17r1~4 720건 제외 잔여 284 · 95+95+94) → **17라운드 1,004/1,004 완주**(잔여 0) |
+| 결과 파일 | `qa-results/round12b12-c1~c4.json` · `qa-results/a10-r17b5-c1~c3.json` · `qa-results/round12b12-ids.json` · `qa-results/a10-r17b5-accounts.json` |
+| UX·배포 | v23.116(0.8.116) — ① 06a-me-top '보관 기간' 노트(me-storage-note) 12px→**13px**(#191F28 · 390/360 2줄 h=36) ② PlaceFullMap **13px 폴백 힌트**(role=status · 폴백 시 전환 탭 top-30px 아래로) ③ 국내 지도 카드 **'지도 앱으로 [네이버][카카오][구글]' 무료 딥링크**(28px 한 줄 · 국내·좌표 2곳 이상 · 유료 API 0) ④ 홈 첫 진입 **흐름 한 줄**(home-flow-guide '일정 만들기 → 링크 공유 → 일행 참여' 12px · mt-0.5 · !hasOwnPlan) ⑤ 게스트 이관 **문구 통일**(홈 칩 '이 기기에만 저장' · GuestRestorePrompt '2/2 복원 남음') ⑥ ReceiptScanSheet **무료 스캔 한도 도달 안내**(receipt-limit-reached · role=status)+버튼→페이월 직행 — 커밋 `56f7505` + `9f59907`(mt-0.5) · Vercel `assets/index-vPJLAuTN.js` · gh-pages `assets/index-BKgXoXhS.js` · SW `moaplan-v23.116` |
+| 라이브·화면 | `v23116-live-shots` **115/115**(게스트 204 · quotaHit=true → 03-map-basic OSM 폴백 · ④-b 흐름 한 줄 라이브 · ②c '지도 앱으로' 라이브 · ⑧-0b me-storage-note 13px · ⑮-3 360 기본 뷰포트 간격 11px) · 1x 32장(`qa-results/v23116-live-1x/`) · 단위 **83종 실패 0** · 화면 **81종 81/81**(`qa-results/_v23116_screen_status.json` · 신규 `verify:v23116` 20/20 포함) · directions 26/26 · directions:live 17/17 · invite 47/47 · ui 42/0 · qa 49/0 · pages 44/0 · v2334 13/13 |
+| 구계약 갱신 | v23103/v23109/v23110/v23111-check map-note h ≤ 135(앱 링크 줄 +30) · v2363-check 보관 노트 h ≤ 40(13px 2줄) · v2381/v2382-check '2/2 복원 남음' |
+| 교차검증 | Gemini 코드 리뷰(`.v231116_gemini_review_raw.md` · 503 → `gemini-3.5-flash-lite` 대체) **[상]0 [중]0 [하]0** — 제안 1(routeAppLinks useMemo 의존성 `googleRoute` 확인 — 의도된 의존성) |
+| 외부 평가 | Gemini Pro 이미지 18장 **8.5**(8.7/8.7/8.5/8.3/8.5/8.5 · 1차 10장 8.5) · GPT-6 Luna 8.4(8.4/8.6/8.3/8.4/8.0/8.4) · Haiku 5.5 8.1(7.9/8.2/8.3/8.4/7.8/8.1) · **3자 평균 8.3**(─0.0 · 목표 8.5까지 −0.2 · Gemini +0.1) — `qa-results/external_ai_evaluation_v231116.md` |
+| DB | `auth.users` **7계정 유지**(보호 7/7 · A10 17r5 게스트 3 → cleanup 204×3 · 라이브 검사 게스트 204) |
