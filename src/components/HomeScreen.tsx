@@ -685,12 +685,13 @@ export function HomeScreen({
           </p>
           {/*
            * v23.116 ④ — 첫 진입(내 일정이 아직 없는 상태)에서 이 앱을 쓰는 순서를 한 줄로 보여 준다.
-           * GPT-6 Luna 1순위 제안('일정 만들기 → 링크 공유 → 일행 참여'). 상자·배경 없이 12px 한 줄이라
+           * GPT-6 Luna 1순위 제안('일정 만들기 → 링크 공유 → 일행 참여'). 상자·배경 없이 한 줄이라
            * 아래 게스트 안내 줄·필터 바와 겹치지 않고 390·360 모두 한 줄이다. 내 일정이 생기면 사라진다.
+           * v23.117 ② — Claude Haiku 5.5: 새로 넣은 12px 이 직전 회차의 13px 기준과 모순 → 13px 로 올린다.
            */}
           {!hasOwnPlan && (
             <p
-              className="mt-0.5 flex flex-wrap items-center gap-x-1 text-[12px] font-semibold leading-[15px] text-ink-soft"
+              className="mt-0.5 flex flex-wrap items-center gap-x-1 text-[13px] font-semibold leading-[17px] text-ink-soft"
               data-testid="home-flow-guide"
             >
               <span className="font-extrabold text-brand-700">{tr('일정 만들기', 'Make a plan')}</span>
@@ -1353,12 +1354,14 @@ export function HomeScreen({
              380px 이하에서는 두 버튼을 왼쪽 정렬 세로 배치(우측 112px 비움)로 바꿔 FAB 왼쪽 경계(약 240px) 안에 들어오게 한다.
              391px 이상(390 포함)은 기존처럼 가운데 한 줄. */
           /* v23.112 ③ — 360×800 기본 뷰포트(scroll 0)에서 '홈 화면에 추가' 아래가 탭바에 4px 까지 붙던 것: 380px 이하만 위 여백 mt-5→mt-1(20→4px)으로 줄여 두 버튼을 16px 위로 올린다(실측 탭바 top 734 · 버튼 bottom 722 → 여유 12px · FAB 겹침 0 유지). */
-          <div className="mt-5 flex flex-wrap items-center justify-center gap-2 max-[380px]:mt-1 max-[380px]:flex-col max-[380px]:items-start max-[380px]:pr-[112px]" data-testid="home-footer-row">
+          /* v23.117 ⑤ — Gemini: 360px 홈 하단 '백업 내보내기 / 홈 화면에 추가'가 두 줄로 쌓인다 → 380px 이하도 한 줄(start 정렬).
+             한 줄이 되면 높이가 40px 줄어 scroll 0 에서도 FAB 띠(y≈682~730) 위에 머문다 — 상세 겹침은 화면 회귀에서 실측한다. */
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-2 max-[380px]:mt-1 max-[380px]:justify-start max-[380px]:gap-1.5 max-[380px]:pr-[104px]" data-testid="home-footer-row">
             {/* v23.82 ④ — 홈 본문의 '공동보관함' 알약 버튼 제거(하단 탭과 중복 — Gemini). */}
             <button
               type="button"
               onClick={() => navigate('/me')}
-              className="flex min-h-[32px] items-center gap-1.5 rounded-full border border-[#E5E8EB] bg-white px-3 text-[12px] font-semibold text-ink-soft shadow-card active:bg-[#F7F8FA]"
+              className="flex min-h-[32px] items-center gap-1.5 rounded-full border border-[#E5E8EB] bg-white px-3 text-[12px] font-semibold text-ink-soft shadow-card active:bg-[#F7F8FA] max-[380px]:px-2"
               aria-label={tr('백업 파일로 내보내기 — 마이페이지에서', 'Export a backup file — in My page')}
               data-testid="home-store-footer"
             >
@@ -1372,7 +1375,7 @@ export function HomeScreen({
               <button
                 type="button"
                 onClick={() => navigate('/me')}
-                className="flex min-h-[32px] shrink-0 items-center gap-1 rounded-full border border-[#E5E8EB] bg-white px-2.5 text-[12px] font-semibold text-ink-soft shadow-card active:bg-[#F7F8FA]"
+                className="flex min-h-[32px] shrink-0 items-center gap-1 rounded-full border border-[#E5E8EB] bg-white px-2.5 text-[12px] font-semibold text-ink-soft shadow-card active:bg-[#F7F8FA] max-[380px]:px-2"
                 aria-label={tr('폰 홈 화면에 추가 — 마이에서 방법 보기', 'Add to your home screen — see how in My page')}
                 data-testid="home-pwa-hint"
               >

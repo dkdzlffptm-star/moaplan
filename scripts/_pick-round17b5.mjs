@@ -36,7 +36,7 @@ for (const f of families) for (const id of byFamily[f]) { chunks[k % CHUNKS].pus
 
 const meta = {
   size: ids.length,
-  batch: 'v23.116-a10-r17b5',
+  batch: 'v23.117-a10-r17b5',
   at: new Date().toISOString(),
   pool_total: 1004,
   excluded: '17라운드 1~4차(a10-r17b1~b4 합 720건) 제외 잔여 284건 전량 — 17라운드 완주',

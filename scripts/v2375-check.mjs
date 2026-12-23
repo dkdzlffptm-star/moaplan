@@ -194,7 +194,7 @@ try {
     });
     const five = [empty.memo, empty.map, empty.course, empty.invite, empty.poll].filter(Boolean);
     record(
-      `② ${w}px — 빈 일정 보조 칩 5개 한 줄(메모·지도·코스 투명 글자 + 일행 초대·장소 투표 브랜드 틴트 알약 · v23.116 ①) · 32px · 12px`,
+      `② ${w}px — 빈 일정 보조 칩 5개 한 줄(메모·지도·코스 투명 글자 + 일행 초대·장소 투표 브랜드 틴트 알약 · v23.117 ①) · 32px · 12px`,
       Boolean(empty.quick && empty.chips) && five.length === 5 && ['memo', 'map', 'course', 'invite', 'poll'].every((k) => Math.abs(empty[k].top - empty.memo.top) <= 1) &&
         five.every((b) => b.h >= 30 && b.h <= 36 && b.fs === 12 && b.right <= w && ((b === empty.invite || b === empty.poll) ? b.bg !== 'rgba(0, 0, 0, 0)' : b.bg === 'rgba(0, 0, 0, 0)')) &&
         empty.memo?.text === '메모' && empty.map?.text === '지도 선택' && /공개 코스/.test(empty.course?.text ?? '') && /일행 초대/.test(empty.invite?.text ?? '') && /장소 투표/.test(empty.poll?.text ?? '') &&
@@ -258,7 +258,7 @@ try {
     /* v23.110 ③ — 국내 OSM 폴백은 고지 + 메타 헤더(지도 안내 토글·출처 배지) 한 줄 상자로 압축하고, 동선 링크는 아래 '외부 지도 길찾기' 알약이 맡는다. */
     record(
       '④ 지도 하단 한 줄 압축(v23.110 ③) — 카드 h ≤ 44 · 고지 13px 왼쪽(title 이유) + 지도 안내 토글·출처 배지 오른쪽 · 한계 줄 12px ink-soft · 외부 지도 길찾기 알약',
-      /* v23.116 ② 계약 갱신 — 보이는 고지는 sr-only 로 가고 '지도 안내' 토글 + '지도 · OSM' 배지만 가운데 한 줄. */
+      /* v23.117 ② 계약 갱신 — 보이는 고지는 sr-only 로 가고 '지도 안내' 토글 + '지도 · OSM' 배지만 가운데 한 줄. */
       map.active === 'basic' && Boolean(map.block && map.notice && map.toggle && map.source) && (map.block?.h ?? 999) <= 40 && (map.notice?.w ?? 99) <= 1 && (map.notice?.h ?? 99) <= 1 && Math.abs(((map.block?.left ?? 0) + (map.block?.right ?? 0)) / 2 - ((map.toggle?.left ?? 0) + (map.source?.right ?? 0)) / 2) <= 8 && (map.toggle?.text ?? '') === '지도 안내' && (map.source?.text ?? '') === '지도 · OSM' && map.link === null && Boolean(map.ext) && /외부 지도 길찾기/.test(map.ext?.text ?? '') && /구글맵이 지금 안 떠서예요/.test(map.notice?.title ?? '') &&
         Boolean(map.limit) && map.limit?.text === '구간 탭 시 길찾기' && (map.limit?.fs ?? 0) === 12 && map.limit?.color === 'rgb(78, 89, 104)' && (map.limit?.h ?? 99) <= 40 && (map.limit?.right ?? 999) <= 390 && map.scrollW <= 390,
       map.block ? `active=${map.active} · 카드 ${map.block.h}px · 고지 ${map.notice?.h}px fs=${map.notice?.fs} · 토글 "${map.toggle?.text}" · 배지 "${map.source?.text}" · 파란 링크=${map.link ? '있음' : '없음'} · 외부 길찾기 ${map.ext?.h}px · 한계 ${map.limit?.fs}px ${map.limit?.color} h=${map.limit?.h} · map-note ${map.note?.h}px` : `폴백 카드 없음(active=${map.active})`,

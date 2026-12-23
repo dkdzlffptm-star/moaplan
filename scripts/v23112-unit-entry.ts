@@ -1,5 +1,5 @@
 /**
- * v23.116 단위 검증 — v23.111 제3자 외부 평가 후보(무료·웹 범위)를 실제 코드로 확인한다.
+ * v23.117 단위 검증 — v23.111 제3자 외부 평가 후보(무료·웹 범위)를 실제 코드로 확인한다.
  *   ① 05b-paywall-example 아코디언 문단 불릿화 — 3묶음(지금 (베타) / 정식 출시 후 / 데이터·복원)을
  *      짧은 불릿 목록으로 나눔(ul > li · list-disc) · 법적·환불·조건 문장 그대로 유지 · 12px/18px ·
  *      아코디언 높이 실측 398 → 화면 계약 410 이하
@@ -11,7 +11,7 @@
  *      카카오 대응 문구 · 13px·360px 한 줄 계약 유지
  *   ⑤ 게스트 이전 실수 방지·상태 문구 일관성 — GuestRestorePrompt 복원 완료 확인 줄(guest-restore-check) ·
  *      날씨 폴백 '날씨 연결이 안 돼요' 로 지도 폴백과 원칙 통일(ChecklistTab·TravelBar)
- *   ⑥ 버전·서비스워커 일치(0.8.116 / v23.116) · 검사 3종 등록
+ *   ⑥ 버전·서비스워커 일치(0.8.117 / v23.117) · 검사 3종 등록
  *   ⑦ 무료 원칙·보류 항목 불변 · animate-spin motion-reduce 동반
  *
  *   npm run verify:v23112:unit
@@ -75,9 +75,9 @@ check('① 05b-paywall-example 아코디언 불릿화 — 3묶음 ul>li(list-dis
 });
 
 /* ② */
-check('② 00-home 예시 카드 협업 수치(v23.116 ① 회귀) — 실제 수치 그대로(운영 DB 시드 0/0 → 투표 0 · 일행 0 · 예시 수치 조작 0) · 예시 배지·0 힌트 유지', () => {
+check('② 00-home 예시 카드 협업 수치(v23.117 ① 회귀) — 실제 수치 그대로(운영 DB 시드 0/0 → 투표 0 · 일행 0 · 예시 수치 조작 0) · 예시 배지·0 힌트 유지', () => {
   const home = code('src/components/HomeScreen.tsx');
-  ok(!/exampleCollab/.test(home), 'v23.116 의 표시 전용 예시 수치(exampleCollab)가 남아 있다');
+  ok(!/exampleCollab/.test(home), 'v23.117 의 표시 전용 예시 수치(exampleCollab)가 남아 있다');
   ok(!/EXAMPLE_POLL_COUNT|EXAMPLE_GUEST_COUNT/.test(home), '예시 수치 상수가 남아 있다');
   ok(!/data-example/.test(home), 'data-example 표식이 남아 있다');
   ok(/const shownPolls = openPolls;/.test(home) && /const shownGuests = guests;/.test(home), '카드 협업 수치가 실제 값(openPolls·guests)이 아니다');
@@ -96,11 +96,11 @@ check('③ 00-home-360 기본 뷰포트 하단 버튼 여백 — 380px 이하만
   ok(at > 0, 'home-footer-row 가 없다');
   const row = home.slice(at - 500, at + 120);
   ok(/max-\[380px\]:mt-1/.test(row) && /mt-5/.test(row), '380px 이하 mt-1 / 기본 mt-5 가 없다');
-  ok(/max-\[380px\]:flex-col/.test(row) && /max-\[380px\]:items-start/.test(row) && /max-\[380px\]:pr-\[112px\]/.test(row), '기존 FAB 회피 배치가 바뀌었다');
+  ok(/max-\[380px\]:justify-start/.test(row) && /max-\[380px\]:pr-\[104px\]/.test(row) && /max-\[380px\]:gap-1\.5/.test(row), 'FAB 회피 한 줄 배치(v23.117 ⑤)가 바뀌었다');
   ok(/justify-center/.test(row), '390px 이상 가운데 정렬이 사라졌다');
   const chk = read('scripts/v23112-check.mjs');
   ok(chk.includes('nav') && chk.includes('gap'), '화면 검사가 탭바와의 간격을 측정하지 않는다');
-  return 'mt-5 + max-[380px]:mt-1 · flex-col·items-start·pr-[112px] 유지 · ≥381px 가운데';
+  return 'mt-5 + max-[380px]:mt-1 · 한 줄(justify-start·gap-1.5·pr-[104px]·px-2) 유지 · ≥381px 가운데';
 });
 
 /* ④ */
@@ -125,7 +125,7 @@ check("⑤ 게스트 이전 실수 방지·상태 문구 일관성 — guest-res
   const g = code('src/components/GuestRestorePrompt.tsx');
   ok(/data-testid="guest-restore-check"/.test(g), '복원 완료 확인 줄(guest-restore-check)이 없다');
   ok(/복원 뒤 확인: 홈에 새 일정이 보이면 완료예요/.test(g), '복원 완료 확인 문구가 없다');
-  ok(/data-testid="guest-restore-steps"/.test(g) && /1\/2 백업 저장 완료/.test(g) && /2\/2 복원 남음/.test(g), '기존 단계 표시가 사라졌다(v23.116 ⑤ 통일)');
+  ok(/data-testid="guest-restore-steps"/.test(g) && /1\/2 백업 저장 완료/.test(g) && /2\/2 복원 남음/.test(g), '기존 단계 표시가 사라졌다(v23.117 ⑤ 통일)');
   ok(/자동으로 넘어오지 않아요/.test(g), '자동 이관 아님 고지가 사라졌다');
   const cl = code('src/components/plan/ChecklistTab.tsx');
   ok(/tr\('날씨 연결이 안 돼요', 'Weather connection is down'\)/.test(cl), '날씨 폴백 문구가 통일 문구가 아니다');
@@ -138,15 +138,15 @@ check("⑤ 게스트 이전 실수 방지·상태 문구 일관성 — guest-res
 });
 
 /* ⑥ */
-check('⑥ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.116 검사 3종 등록', () => {
+check('⑥ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.117 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.116' && BUILD_TAG === 'v23.116', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.117' && BUILD_TAG === 'v23.117', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.116', BUILD_TAG);
-  ok(pkg.version === '0.8.116', pkg.version);
+  ok(BUILD_TAG === 'v23.117', BUILD_TAG);
+  ok(pkg.version === '0.8.117', pkg.version);
   for (const name of ['verify:v23112:unit', 'verify:v23112', 'v23112-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -186,5 +186,5 @@ check('⑦ 무료 원칙·보류 항목 불변 · animate-spin motion-reduce 동
 });
 
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.116 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.117 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

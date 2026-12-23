@@ -1,15 +1,15 @@
 /**
- * v23.116 화면 검증 (데모, 390×844 · 360×800) — v23.110 제3자 외부 평가 후보 4항목의 실제 화면
+ * v23.117 화면 검증 (데모, 390×844 · 360×800) — v23.110 제3자 외부 평가 후보 4항목의 실제 화면
  *   ① 00-home-360 FAB 겹침 해소 — 360×800 기본 뷰포트(scroll 0)에서 하단 두 버튼이 왼쪽 세로 배치
  *      (row paddingRight 112px · flex-col · items-start)로 '+ 새 일정' FAB(오른쪽 고정) 왼쪽에 머문다 ·
  *      390×844 는 가운데 한 줄 그대로 · 두 폭 모두 가로 넘침 0
  *   ② 03-map-basic 하단 폴백 상자 — 보이는 '기본 지도로 보는 중' 0(고지는 sr-only 1×1) ·
- *      '지도 안내 ▾' + '지도 · OSM' 이 상자 가운데 한 줄 · 상자 h ≤ 32 · map-note h ≤ 135(v23.116 ③ 앱 링크 줄 +30) ·
+ *      '지도 안내 ▾' + '지도 · OSM' 이 상자 가운데 한 줄 · 상자 h ≤ 32 · map-note h ≤ 135(v23.117 ③ 앱 링크 줄 +30) ·
  *      탭 직하단 힌트 13px · 360px 에서 잘림 0(span scrollWidth ≤ clientWidth) · 03c 펼침 중복 정리 유지
  *   ③ 페이월 초록·호박 띠 — '지금 베타 · 이 기기만' · 배경 rgb(244,249,246)/rgb(253,250,243) ·
  *      글자 rgb(58,123,100) 700 / rgb(138,106,36) 600 · 한 줄(h ≤ 16) · CTA '결제 없이 30일 체험 켜기'
  *   ④ 게스트 백업 안내 새 문구 — guest-restore-body(복원 안내 본문 13px) 390·360 2줄 이하 / 홈 가져오기 본문(12px) 2줄 이하
- *   ⑤ 버전 0.8.116 (v23.116) · ⑥ pageerror 0
+ *   ⑤ 버전 0.8.117 (v23.117) · ⑥ pageerror 0
  *
  *   npm run build:demo && npm run verify:v23111
  */
@@ -112,11 +112,11 @@ try {
       });
       const small = w <= 380;
       record(
-        `①-${w} 홈 하단 버튼 ↔ FAB 겹침 0 — ${small ? '380px 이하 왼쪽 세로 배치(pr 112px · flex-col · items-start)' : '390px 가운데 한 줄(row · pr 0)'} · 기본 뷰포트에서 겹침 0 · 넘침 0`,
+        `①-${w} 홈 하단 버튼 ↔ FAB 겹침 0 — ${small ? '380px 이하 한 줄(start 정렬 · gap 6px · pr 104px · px-2)' : '390px 가운데 한 줄(row · pr 0)'} · 기본 뷰포트에서 겹침 0 · 넘침 0 (v23.117 ⑤)`,
         Boolean(T.fab && T.ft && T.row) &&
           T.overlapFt === 0 &&
           (small
-            ? T.row?.dir === 'column' && ['flex-start', 'flow-start', 'start'].includes(String(T.row?.align)) && T.row?.pr === '112px' && (T.ft?.r ?? 999) <= (T.fab?.l ?? 0)
+            ? T.row?.dir === 'row' && ['flex-start', 'flow-start', 'start'].includes(String(T.row?.jc)) && T.row?.pr === '104px' && (T.ft?.r ?? 999) <= (T.fab?.l ?? 0)
             : T.row?.dir === 'row' && T.row?.pr === '0px' && T.row?.jc === 'center') &&
           T.scrollW <= w,
         T.row ? `row dir=${T.row.dir} align=${T.row.align} pr=${T.row.pr} ${T.row.l}~${T.row.r} · ft ${T.ft?.l}~${T.ft?.r}@${T.ft?.t} · fab ${T.fab?.l}~${T.fab?.r}@${T.fab?.t} · 겹침 ${T.overlapFt}px · scrollW=${T.scrollW}` : '하단 줄 없음',
@@ -182,7 +182,7 @@ try {
       const midBlock = M.block ? (M.block.l + M.block.r) / 2 : 0;
       const midHead = M.toggle && M.source ? (M.toggle.l + M.source.r) / 2 : 0;
       record(
-        `②-${w} 지도 하단 폴백 상자 — 보이는 '기본 지도로 보는 중' 0(sr-only 1×1) · '지도 안내 ▾'+'지도 · OSM' 가운데 한 줄 · 상자 h ≤ 32 · 힌트 13px 잘림 0 · map-note h ≤ 135(v23.116 ③ 앱 링크 줄 +30) · 넘침 0`,
+        `②-${w} 지도 하단 폴백 상자 — 보이는 '기본 지도로 보는 중' 0(sr-only 1×1) · '지도 안내 ▾'+'지도 · OSM' 가운데 한 줄 · 상자 h ≤ 32 · 힌트 13px 잘림 0 · map-note h ≤ 135(v23.117 ③ 앱 링크 줄 +30) · 넘침 0`,
         M.active === 'basic' && Boolean(M.hint && M.block && M.toggle && M.source) &&
           M.hint?.text === HINT && (M.hint?.fs ?? 0) === 13 && (M.hintSpanSW ?? 999) <= (M.hintSpanCW ?? 0) + 1 && (M.hint?.r ?? 9999) <= w &&
           (M.block?.h ?? 999) <= 32 && Math.abs(midBlock - midHead) <= 6 &&
@@ -244,7 +244,7 @@ try {
         return { now: one('pro-status-now'), launch: one('pro-status-launch'), nowRow: one('pro-status-now-row'), launchRow: one('pro-status-launch-row'), baseline: one('pro-free-baseline'), cta: one('pro-trial-start'), option: one('pro-option-team'), scrollW: document.documentElement.scrollWidth, overflowX: dlg ? dlg.scrollWidth > dlg.clientWidth + 1 : null };
       });
       record(
-        `③-${w} 페이월 띠 톤 다운(v23.116 한 줄 통합) — '${NOW}' 12px 700 rgb(58,123,100) · 출시 후 600 rgb(138,106,36) · 한 줄 띠(rgb(244,249,246))에 나란히(같은 줄) · 각 h ≤ 16 · CTA '결제 없이 30일 체험 켜기' · 넘침 0`,
+        `③-${w} 페이월 띠 톤 다운(v23.117 한 줄 통합) — '${NOW}' 12px 700 rgb(58,123,100) · 출시 후 600 rgb(138,106,36) · 한 줄 띠(rgb(244,249,246))에 나란히(같은 줄) · 각 h ≤ 16 · CTA '결제 없이 30일 체험 켜기' · 넘침 0`,
         Boolean(T.now && T.launch && T.nowRow && !T.launchRow && T.cta) &&
           T.now?.text === NOW && T.now?.weight === '700' && T.now?.color === 'rgb(58, 123, 100)' && T.nowRow?.bg === 'rgb(244, 249, 246)' && (T.now?.h ?? 99) <= 16 &&
           T.launch?.weight === '600' && T.launch?.color === 'rgb(138, 106, 36)' && T.nowRow?.bg === 'rgb(244, 249, 246)' && (T.launch?.h ?? 99) <= 16 &&
@@ -324,5 +324,5 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.116 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.117 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

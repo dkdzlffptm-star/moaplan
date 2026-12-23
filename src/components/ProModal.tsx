@@ -527,6 +527,19 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
             </p>
           </div>
         )}
+        {/* v23.117 ⑥ — Gemini: 아이폰(사파리 홈 화면 앱)은 스토어 결제 전까지 베타 체험만 켜진다는 조건이
+            접힌 아코디언 안에만 있었다. CTA 바로 아래 12px 한 줄로 꺼내 지금 켜도 되는지 먼저 보이게 한다. */}
+        {!pro && (
+          <p
+            className="mt-1.5 text-center text-[12px] font-semibold leading-snug text-ink-soft"
+            data-testid="pro-iphone-webapp-hint"
+          >
+            {tr(
+              '아이폰은 스토어 결제 전까지 웹앱 체험으로 켜져요',
+              'On iPhone the pass runs as a web-app trial until store billing',
+            )}
+          </p>
+        )}
         <div className="mt-2 flex items-center justify-center gap-2">
           <button
             type="button"

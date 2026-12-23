@@ -223,7 +223,7 @@ export function ReceiptScanSheet({
     >
       <div className="space-y-3 pb-2">
         {!pro && (
-          <p className="flex items-center justify-between gap-2 rounded-xl bg-[#FFF9EC] px-3 py-2 text-[10.5px] font-semibold text-[#7A5A12]" data-testid="receipt-free-limit">
+          <p className="flex items-center justify-between gap-2 rounded-xl bg-[#FFF9EC] px-3 py-2 text-[12px] font-semibold text-[#7A5A12]" data-testid="receipt-free-limit">
             <span>
               {tr(
                 // 기준은 '이 일정 3장'. 베타에서는 기기에 남겨 세므로 기기 기준임을 함께 적는다(v23.29).
@@ -235,7 +235,7 @@ export function ReceiptScanSheet({
             <button
               type="button"
               onClick={() => setPaywallOpen(true)}
-              className="shrink-0 rounded-lg bg-white px-2 py-1 text-[10.5px] font-bold text-[#8A5A12]"
+              className="shrink-0 rounded-lg bg-white px-2 py-1 text-[12px] font-bold text-[#8A5A12]"
               data-testid="receipt-limit-paywall"
             >
               {tr('팀 패스 보기', 'Team Pass')}
@@ -247,7 +247,7 @@ export function ReceiptScanSheet({
          * 사진을 골라 인식이 **끝나면** 1장(성공·실패 모두), 파일 선택을 취소하면 줄지 않는다.
          */}
         {!pro && (
-          <p className="text-[10px] leading-snug text-ink-faint" data-testid="receipt-free-limit-when">
+          <p className="text-[12px] leading-snug text-ink-faint" data-testid="receipt-free-limit-when">
             {tr(
               '차감 시점: 사진을 골라 인식이 끝나면 1장 · 읽지 못해도 1장',
               'Counts one scan when reading finishes — even if the photo could not be read',
@@ -255,10 +255,12 @@ export function ReceiptScanSheet({
           </p>
         )}
         {/* v23.116 ⑥ — 무료 한도 도달 상태의 다음 행동을 AI 코스 모달(ai-limit-reached)과 같은 톤·문장 구조로 분명히 한다.
-             전에는 사진을 고른 뒤에야 조용히 페이월이 떠서 왜 열렸는지 알 수 없었다. */}
+             전에는 사진을 고른 뒤에야 조용히 페이월이 떠서 왜 열렸는지 알 수 없었다.
+             v23.117 ④ — Claude Haiku 5.5: 한도 도달 안내에 '베타 · 실결제 없음 · 30일 체험' 한 줄을 병기해
+             페이월과 같은 조건(실결제 없음 · 30일 체험 · 지금 베타)을 이 자리에서도 분명히 한다. */}
         {scanLimitReached && (
           <p
-            className="rounded-xl bg-[#FFF9EC] px-3 py-2 text-[11px] font-semibold leading-relaxed text-[#7A5A12]"
+            className="rounded-xl bg-[#FFF9EC] px-3 py-2 text-[12px] font-semibold leading-relaxed text-[#7A5A12]"
             data-testid="receipt-limit-reached"
             role="status"
           >
@@ -266,6 +268,12 @@ export function ReceiptScanSheet({
               '이 일정 무료 스캔 3장을 다 썼어요. 팀 패스를 켜면 이 일정에서 횟수 제한 없이 더 스캔할 수 있어요.',
               'You used all 3 free scans for this plan. With Team Pass you can scan more on this plan without a limit.',
             )}
+            <span
+              className="mt-1 block rounded-lg bg-white/70 px-2 py-[3px] text-[12px] font-bold text-[#6B4A08]"
+              data-testid="receipt-limit-beta"
+            >
+              {tr('베타 · 실결제 없음 · 30일 체험', 'Beta · no real payment · 30-day trial')}
+            </span>
           </p>
         )}
         <div className="rounded-2xl border-2 border-dashed border-brand/25 bg-brand-50/50 p-4 text-center">
@@ -300,7 +308,7 @@ export function ReceiptScanSheet({
                 ? tr('무료 스캔을 다 썼어요 · 팀 패스 보기', 'Free scans used · see Team Pass')
                 : tr('영수증 사진 선택하기', 'Choose a receipt photo')}
           </button>
-          <p className="text-[11px] text-ink-mute">
+          <p className="text-[12px] text-ink-mute">
             {live ? tr('결제 금액이 크게 보이는 사진일수록 정확해요', 'The clearer the total, the more accurate it is') : tr('또는 아래 버튼으로 샘플 영수증 인식을 체험해 보세요', 'Or try a sample receipt with the button below')}
           </p>
           <button
@@ -309,7 +317,7 @@ export function ReceiptScanSheet({
               show(tr('도톤보리 야키니쿠 저녁', 'Dotonbori yakiniku dinner'), 96000);
               toast.show(tr('샘플 영수증(96,000원)을 불러왔어요.', 'Loaded a sample receipt (₩96,000).'));
             }}
-            className="mt-2 text-[11.5px] font-bold text-brand underline"
+            className="mt-2 text-[12px] font-bold text-brand underline"
           >
             {tr('샘플 영수증(도톤보리 야키니쿠 96,000원) 스캔 테스트', 'Try the sample receipt (Dotonbori yakiniku, ₩96,000)')}
           </button>
@@ -317,7 +325,7 @@ export function ReceiptScanSheet({
 
         {detected && (
           <div className="space-y-2 rounded-2xl bg-[#F7F8FA] p-3.5">
-            <p className="flex items-center gap-1 text-[11.5px] font-extrabold text-brand">
+            <p className="flex items-center gap-1 text-[12px] font-extrabold text-brand">
               <ScanLine size={13} /> {live ? tr('인식 결과 — 금액을 확인·수정하세요', 'Read result — check and fix the amount') : tr('샘플 인식 결과 — 금액을 확인·수정하세요', 'Sample result — check and fix the amount')}
             </p>
             <input className="input py-2.5 font-bold" value={title} onChange={(e) => setTitle(e.target.value)} aria-label={tr('상호명', 'Merchant')} />
@@ -359,7 +367,7 @@ export function ReceiptScanSheet({
                 ))}
               </select>
               <span
-                className={`flex items-center justify-center rounded-lg px-2 py-2 text-[11.5px] font-extrabold ${
+                className={`flex items-center justify-center rounded-lg px-2 py-2 text-[12px] font-extrabold ${
                   currency === 'KRW' ? 'bg-[#F2F4F6] text-ink-soft' : 'bg-brand text-white'
                 }`}
                 data-testid="scan-currency-badge"
@@ -408,7 +416,7 @@ export function ReceiptScanSheet({
                 {tr('참여자·나누는 방식까지 조정하기', 'Adjust people and how it splits')}
               </button>
             )}
-            <p className="text-[10.5px] text-ink-faint">
+            <p className="text-[12px] text-ink-faint">
               {currency !== 'KRW'
                 ? tr(
                     `정산에는 원화 ${won(krwValue)}으로 담기고, 현지 통화(${currency}) 기록도 함께 남아요.`,

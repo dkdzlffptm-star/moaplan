@@ -709,7 +709,7 @@ export function TimelineTab({
        */}
       {(local.length > 0 || budget > 0 || editing) && !(landmarkFollowUp && budget === 0 && !editing) && (
       <div className="rounded-box border border-hairline bg-white px-3 py-2" data-testid="timeline-summary">
-        <div className="flex items-baseline justify-between gap-2 text-[11.5px] text-ink-mute">
+        <div className="flex items-baseline justify-between gap-2 text-[12px] text-ink-mute">
           <span className="min-w-0 truncate">
             <strong className="font-bold text-ink">
               {tr(`장소 ${placeCount}곳`, placeCount === 1 ? '1 place' : `${placeCount} places`)}
@@ -725,7 +725,7 @@ export function TimelineTab({
           </span>
           <span className="flex shrink-0 items-center gap-1.5">
             {placeCount > 0 && (
-              <span className="text-[11px] font-bold text-ink-soft" data-testid="timeline-estimate">
+              <span className="text-[12px] font-bold text-ink-soft" data-testid="timeline-estimate">
                 {tr('예상 지출', 'Est.')} {wonCompact(total)}
               </span>
             )}
@@ -746,7 +746,7 @@ export function TimelineTab({
                 <button
                   type="button"
                   onClick={onOpenBudget}
-                  className={`inline-flex min-h-[32px] shrink-0 items-center rounded-full px-2 py-0.5 text-[10.5px] font-bold tabular-nums ${
+                  className={`inline-flex min-h-[32px] shrink-0 items-center rounded-full px-2 py-0.5 text-[12px] font-bold tabular-nums ${
                     chipLeft < 0 ? 'bg-[#FFF1F2] text-[#D14343]' : 'bg-brand-50 text-brand'
                   }`}
                   data-testid="budget-chip"
@@ -786,7 +786,7 @@ export function TimelineTab({
         </div>
         {/* 펼쳤을 때만 — 총 예산과 기록된 지출의 기준을 밝힌다(기본은 칩 한 줄). */}
         {budget > 0 && budgetOpen && (
-          <p className="mt-1 text-[10.5px] leading-relaxed text-ink-soft" data-testid="timeline-budget-total">
+          <p className="mt-1 text-[12px] leading-relaxed text-ink-soft" data-testid="timeline-budget-total">
             <span className="font-semibold text-ink-soft">{tr('총 예산', 'Budget')} {wonCompact(budget)}</span>
             <span className="ml-1">{tr(`· 기록된 지출 ${wonCompact(spent)}`, `· spent ${wonCompact(spent)}`)}</span>
             {plannedMore && (
@@ -801,14 +801,14 @@ export function TimelineTab({
 
       {editing && (
         <div
-          className="flex items-center justify-between gap-2 rounded-box border border-brand/20 bg-brand-50 px-3 py-1.5 text-[10.5px] font-semibold text-brand"
+          className="flex items-center justify-between gap-2 rounded-box border border-brand/20 bg-brand-50 px-3 py-1.5 text-[12px] font-semibold text-brand"
           data-testid="timeline-edit-hint"
         >
           <span className="min-w-0 truncate">{tr('⋮⋮ 끌어서 순서 변경 · 🗑 삭제', 'Drag ⋮⋮ to reorder · 🗑 delete')}</span>
           <button
             type="button"
             onClick={actions.onOpenBulk}
-            className="shrink-0 rounded-lg bg-white px-2 py-1 text-[10.5px] font-bold text-brand"
+            className="shrink-0 rounded-lg bg-white px-2 py-1 text-[12px] font-bold text-brand"
             data-testid="timeline-bulk-open"
           >
             {tr('전체 순서', 'Reorder all')}

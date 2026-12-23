@@ -75,7 +75,7 @@ for (const family of families) {
 
 const meta = {
   size: ids.length,
-  batch: 'v23.116-a10-r17b2',
+  batch: 'v23.117-a10-r17b2',
   at: new Date().toISOString(),
   pool_total: total,
   excluded: '17라운드 1차(a10-r17b1 180건) 제외 잔여 824건',

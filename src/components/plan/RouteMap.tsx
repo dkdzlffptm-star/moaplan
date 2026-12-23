@@ -115,14 +115,18 @@ export function RouteMap({
    * 다른 상태 변화에 반응해 스크롤이 튀지 않게 metaWasOpen 으로 상승 에지를 가둔다).
    */
   const metaWasOpen = useRef(false);
-  /* 구간 칩 목록의 아래 끝이 하단 탭바에 걸리면 그만큼 즉시 내려 준다(애니메이션 없음). */
+  /* 구간 칩 목록과 그 아래 하단 '장소 추가' 바의 아래 끝이 하단 탭바에 걸리면 그만큼 즉시 내려 준다(애니메이션 없음).
+     v23.117 ③ — Gemini(1·2차 공통): 펼친 03c 에서 맨 아래 '장소 추가' 버튼이 화면 밖·탭바에 잘렸다 →
+     구간 칩 목록만이 아니라 하단 액션 바(timeline-action-bar)까지 탭바 위로 올라오게 스크롤 목표를 넓힌다. */
   const scrollSegmentsAboveNav = () => {
     const segs = rootRef.current?.querySelector('[data-testid="route-map-segments"]') ?? null;
     if (!segs) return;
+    const action = document.querySelector('.timeline-action-bar');
+    const bottom = Math.max(segs.getBoundingClientRect().bottom, action ? action.getBoundingClientRect().bottom : 0);
     const nav = document.querySelector('nav.fixed.inset-x-0.bottom-0');
     const navTop = nav ? nav.getBoundingClientRect().top : window.innerHeight;
     /* v23.103 ⑤ — 탭바 위 여유(10px)·보정 지연(60ms)은 layout.ts 공통 상수. */
-    const overlapPx = segs.getBoundingClientRect().bottom - (navTop - LAYOUT.navTopGap);
+    const overlapPx = bottom - (navTop - LAYOUT.navTopGap);
     if (overlapPx > 0) window.scrollBy(0, Math.ceil(overlapPx));
   };
   useEffect(() => {
@@ -197,19 +201,22 @@ export function RouteMap({
    * v23.116 ③ — 국내 일정: Day 동선의 첫 장소 → 마지막 장소를 네이버·카카오·구글 지도 앱에서 바로 열 수 있게
    * 무료 URL 딥링크 3종을 만든다(유료 API 없음). 구글은 경유지까지 넘기는 googleRoute 를 그대로 쓰고,
    * 카카오·네이버는 첫→마지막 두 지점 경로 주소(directionUrlForApp)를 쓴다 — 경유지는 앱에서 추가한다.
+   * v23.117 ① — 해외 일정도 같은 규격으로 통일한다(3자 공통 1순위). 해외에서는 구글맵 공개 URL(경유지 포함
+   * googleRoute) 하나만 둔다 — 네이버·카카오는 해외 길찾기를 제공하지 않아 링크를 만들지 않는다.
    */
   const routeAppLinks = useMemo(() => {
-    if (overseas || located.length < 2) return [];
+    if (located.length < 2) return [];
     const first = located[0];
     const last = located[located.length - 1];
     const fromT = { title: first.item.title, address: first.item.address, lat: first.coord[0], lng: first.coord[1] };
     const toT = { title: last.item.title, address: last.item.address, lat: last.coord[0], lng: last.coord[1] };
     const href: Record<MapApp, string | null> = {
       google: googleRoute,
-      kakao: directionUrlForApp('kakao', toT, { from: fromT, km: totalKm }),
-      naver: directionUrlForApp('naver', toT, { from: fromT, km: totalKm }),
+      kakao: overseas ? null : directionUrlForApp('kakao', toT, { from: fromT, km: totalKm }),
+      naver: overseas ? null : directionUrlForApp('naver', toT, { from: fromT, km: totalKm }),
     };
-    return (['naver', 'kakao', 'google'] as MapApp[]).map((app) => ({
+    const apps: MapApp[] = overseas ? ['google'] : ['naver', 'kakao', 'google'];
+    return apps.map((app) => ({
       app,
       href: href[app],
       short: mapAppText(app).short,
@@ -681,7 +688,7 @@ export function RouteMap({
             {!fallbackNoticeActive && mapMetaHead}
             {metaOpen && (
               /* v23.99 ④ — 펼침 높이를 조금 더 컴팩트하게(여백·간격 소폭 축소 · 문구·배지·계약 그대로). */
-              <div id="map-meta-body" className="mt-1" data-testid="map-meta-body">
+              <div id="map-meta-body" className="mt-0.5" data-testid="map-meta-body">
                 {/*
                  * v23.51 ① — 기능별 별 '데모·추정·미지원' 배지.
                  * v23.52 ① — 배지를 **누를 수 있게** 바꿔 근거를 화면에 꺼낸다.
@@ -756,7 +763,7 @@ export function RouteMap({
                  */}
               </div>
             )}
-            <div className="mt-0.5">
+            <div className="mt-0">
               <div className="space-y-0.5 text-[12px] leading-snug text-ink-soft" data-testid="map-note-footnotes">
                 {!badgeDetail && (
                   metaOpen ? (
@@ -801,9 +808,9 @@ export function RouteMap({
                     </a>
                   )}
                 </div>
-                {/* v23.116 ③ — 국내 일정: 외부 지도 앱을 고르는 선택지(네이버·카카오·구글) — 무료 URL 딥링크만 쓴다.
-                    기존 '외부 지도 길찾기' 알약(구글맵 · 경유지 포함)은 그대로 두고, 국내에서는 앱을 골라 바로 열 수 있게 한 줄 덧붙인다.
-                    해외 일정은 구글맵 자동 안내가 맡으므로 이 줄을 그리지 않는다. */}
+                {/* v23.116 ③ — 외부 지도 앱을 고르는 선택지(네이버·카카오·구글) — 무료 URL 딥링크만 쓴다.
+                    기존 '외부 지도 길찾기' 알약(구글맵 · 경유지 포함)은 그대로 두고, 앱을 골라 바로 열 수 있게 한 줄 덧붙인다.
+                    v23.117 ① — 해외 일정에도 같은 줄을 두되 구글 하나만 보여 준다(네이버·카카오는 해외 길찾기 없음). */}
                 {routeAppLinks.length > 0 && (
                   <div className="mt-1 flex items-center gap-1 leading-none" data-testid="map-directions-apps">
                     <span className="shrink-0 text-[12px] leading-snug text-ink-soft">{trText('지도 앱으로', 'Open in')}</span>

@@ -691,18 +691,18 @@ export function SettingsScreen({
               {/* v23.43: 게스트는 이름·배지가 이미 '게스트'라 아래 '게스트 (둘러보기)' 줄이 같은 말을 세 번 만들었다 —
                   계정 사용자에게만 제공자를 보여 준다. */}
               {!user.is_guest && (
-                <p className="mt-0.5 text-[10.5px] text-ink-faint">{PROVIDER_LABEL[user.provider][getLang()]}</p>
+                <p className="mt-0.5 text-[12px] text-ink-faint">{PROVIDER_LABEL[user.provider][getLang()]}</p>
               )}
             </div>
           </div>
 
           <div className="mt-4 grid grid-cols-2 gap-2">
             <div className="rounded-xl bg-[#F7F8FA] px-3 py-2.5">
-              <p className="text-[10.5px] font-semibold text-ink-mute">{t('me.myPlans')}</p>
+              <p className="text-[12px] font-semibold text-ink-mute">{t('me.myPlans')}</p>
               <p className="mt-0.5 text-[17px] font-extrabold text-ink">{t('me.planCount', { n: stats.plans })}</p>
             </div>
             <div className="rounded-xl bg-[#F7F8FA] px-3 py-2.5">
-              <p className="text-[10.5px] font-semibold text-ink-mute">{t('me.savedPlaces')}</p>
+              <p className="text-[12px] font-semibold text-ink-mute">{t('me.savedPlaces')}</p>
               <p className="mt-0.5 text-[17px] font-extrabold text-ink">{t('me.placeCount', { n: stats.items })}</p>
             </div>
           </div>

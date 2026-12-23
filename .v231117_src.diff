@@ -1,0 +1,392 @@
+diff --git a/package.json b/package.json
+index 0b07dbc..373701c 100644
+--- a/package.json
++++ b/package.json
+@@ -1,7 +1,7 @@
+ {
+   "name": "moaplan",
+   "private": true,
+-  "version": "0.8.116",
++  "version": "0.8.117",
+   "type": "module",
+   "description": "모아플랜 - 일상과 여행 일정을 한곳에 모아 관리하는 모바일 퍼스트 플래너",
+   "scripts": {
+@@ -328,7 +328,10 @@
+     "v23115-live-shots": "node scripts/v23115-live-shots.mjs",
+     "verify:v23116:unit": "node_modules/.bin/esbuild scripts/v23116-unit-entry.ts --bundle --format=esm --platform=node --outfile=qa-results/v23116-unit.mjs --define:import.meta.env='{\"BASE_URL\":\"/\",\"PROD\":false,\"VITE_SUPABASE_URL\":\"\",\"VITE_SUPABASE_ANON_KEY\":\"\",\"VITE_GOOGLE_MAPS_API_KEY\":\"\",\"VITE_KAKAO_MAPS_API_KEY\":\"\",\"VITE_SOCIAL_LOGIN_ENABLED\":\"\"}' && node qa-results/v23116-unit.mjs qa-results/v23116-unit.json",
+     "verify:v23116": "node scripts/v23116-check.mjs",
+-    "v23116-live-shots": "node scripts/v23116-live-shots.mjs"
++    "v23116-live-shots": "node scripts/v23116-live-shots.mjs",
++    "verify:v23117:unit": "node_modules/.bin/esbuild scripts/v23117-unit-entry.ts --bundle --format=esm --platform=node --outfile=qa-results/v23117-unit.mjs --define:import.meta.env='{\"BASE_URL\":\"/\",\"PROD\":false,\"VITE_SUPABASE_URL\":\"\",\"VITE_SUPABASE_ANON_KEY\":\"\",\"VITE_GOOGLE_MAPS_API_KEY\":\"\",\"VITE_KAKAO_MAPS_API_KEY\":\"\",\"VITE_SOCIAL_LOGIN_ENABLED\":\"\"}' && node qa-results/v23117-unit.mjs qa-results/v23117-unit.json",
++    "verify:v23117": "node scripts/v23117-check.mjs",
++    "v23117-live-shots": "node scripts/v23117-live-shots.mjs"
+   },
+   "dependencies": {
+     "@capacitor/android": "^8.6.3",
+diff --git a/public/sw.js b/public/sw.js
+index 9c177ab..5a07873 100644
+--- a/public/sw.js
++++ b/public/sw.js
+@@ -5,7 +5,7 @@
+  * - 지도 타일 같은 외부 요청은 건드리지 않는다(오프라인 안내는 앱이 직접 표시).
+  * - 새 버전이 설치되면 바로 활성화하고, 열려 있는 화면은 앱이 '새로고침' 배너로 알린다.
+  */
+-const VERSION = 'moaplan-v23.116';
++const VERSION = 'moaplan-v23.117';
+ const SHELL = new URL('./', self.registration.scope).toString();
+ const SHELL_INDEX = new URL('index.html', self.registration.scope).toString();
+ 
+diff --git a/src/components/HomeScreen.tsx b/src/components/HomeScreen.tsx
+index efa65f5..92a52ff 100644
+--- a/src/components/HomeScreen.tsx
++++ b/src/components/HomeScreen.tsx
+@@ -685,12 +685,13 @@ export function HomeScreen({
+           </p>
+           {/*
+            * v23.116 ④ — 첫 진입(내 일정이 아직 없는 상태)에서 이 앱을 쓰는 순서를 한 줄로 보여 준다.
+-           * GPT-6 Luna 1순위 제안('일정 만들기 → 링크 공유 → 일행 참여'). 상자·배경 없이 12px 한 줄이라
++           * GPT-6 Luna 1순위 제안('일정 만들기 → 링크 공유 → 일행 참여'). 상자·배경 없이 한 줄이라
+            * 아래 게스트 안내 줄·필터 바와 겹치지 않고 390·360 모두 한 줄이다. 내 일정이 생기면 사라진다.
++           * v23.117 ② — Claude Haiku 5.5: 새로 넣은 12px 이 직전 회차의 13px 기준과 모순 → 13px 로 올린다.
+            */}
+           {!hasOwnPlan && (
+             <p
+-              className="mt-0.5 flex flex-wrap items-center gap-x-1 text-[12px] font-semibold leading-[15px] text-ink-soft"
++              className="mt-0.5 flex flex-wrap items-center gap-x-1 text-[13px] font-semibold leading-[17px] text-ink-soft"
+               data-testid="home-flow-guide"
+             >
+               <span className="font-extrabold text-brand-700">{tr('일정 만들기', 'Make a plan')}</span>
+@@ -1353,12 +1354,14 @@ export function HomeScreen({
+              380px 이하에서는 두 버튼을 왼쪽 정렬 세로 배치(우측 112px 비움)로 바꿔 FAB 왼쪽 경계(약 240px) 안에 들어오게 한다.
+              391px 이상(390 포함)은 기존처럼 가운데 한 줄. */
+           /* v23.112 ③ — 360×800 기본 뷰포트(scroll 0)에서 '홈 화면에 추가' 아래가 탭바에 4px 까지 붙던 것: 380px 이하만 위 여백 mt-5→mt-1(20→4px)으로 줄여 두 버튼을 16px 위로 올린다(실측 탭바 top 734 · 버튼 bottom 722 → 여유 12px · FAB 겹침 0 유지). */
+-          <div className="mt-5 flex flex-wrap items-center justify-center gap-2 max-[380px]:mt-1 max-[380px]:flex-col max-[380px]:items-start max-[380px]:pr-[112px]" data-testid="home-footer-row">
++          /* v23.117 ⑤ — Gemini: 360px 홈 하단 '백업 내보내기 / 홈 화면에 추가'가 두 줄로 쌓인다 → 380px 이하도 한 줄(start 정렬).
++             한 줄이 되면 높이가 40px 줄어 scroll 0 에서도 FAB 띠(y≈682~730) 위에 머문다 — 상세 겹침은 화면 회귀에서 실측한다. */
++          <div className="mt-5 flex flex-wrap items-center justify-center gap-2 max-[380px]:mt-1 max-[380px]:justify-start max-[380px]:gap-1.5 max-[380px]:pr-[104px]" data-testid="home-footer-row">
+             {/* v23.82 ④ — 홈 본문의 '공동보관함' 알약 버튼 제거(하단 탭과 중복 — Gemini). */}
+             <button
+               type="button"
+               onClick={() => navigate('/me')}
+-              className="flex min-h-[32px] items-center gap-1.5 rounded-full border border-[#E5E8EB] bg-white px-3 text-[12px] font-semibold text-ink-soft shadow-card active:bg-[#F7F8FA]"
++              className="flex min-h-[32px] items-center gap-1.5 rounded-full border border-[#E5E8EB] bg-white px-3 text-[12px] font-semibold text-ink-soft shadow-card active:bg-[#F7F8FA] max-[380px]:px-2"
+               aria-label={tr('백업 파일로 내보내기 — 마이페이지에서', 'Export a backup file — in My page')}
+               data-testid="home-store-footer"
+             >
+@@ -1372,7 +1375,7 @@ export function HomeScreen({
+               <button
+                 type="button"
+                 onClick={() => navigate('/me')}
+-                className="flex min-h-[32px] shrink-0 items-center gap-1 rounded-full border border-[#E5E8EB] bg-white px-2.5 text-[12px] font-semibold text-ink-soft shadow-card active:bg-[#F7F8FA]"
++                className="flex min-h-[32px] shrink-0 items-center gap-1 rounded-full border border-[#E5E8EB] bg-white px-2.5 text-[12px] font-semibold text-ink-soft shadow-card active:bg-[#F7F8FA] max-[380px]:px-2"
+                 aria-label={tr('폰 홈 화면에 추가 — 마이에서 방법 보기', 'Add to your home screen — see how in My page')}
+                 data-testid="home-pwa-hint"
+               >
+diff --git a/src/components/ProModal.tsx b/src/components/ProModal.tsx
+index f68c7fd..ae12b0d 100644
+--- a/src/components/ProModal.tsx
++++ b/src/components/ProModal.tsx
+@@ -527,6 +527,19 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose:
+             </p>
+           </div>
+         )}
++        {/* v23.117 ⑥ — Gemini: 아이폰(사파리 홈 화면 앱)은 스토어 결제 전까지 베타 체험만 켜진다는 조건이
++            접힌 아코디언 안에만 있었다. CTA 바로 아래 12px 한 줄로 꺼내 지금 켜도 되는지 먼저 보이게 한다. */}
++        {!pro && (
++          <p
++            className="mt-1.5 text-center text-[12px] font-semibold leading-snug text-ink-soft"
++            data-testid="pro-iphone-webapp-hint"
++          >
++            {tr(
++              '아이폰은 스토어 결제 전까지 웹앱 체험으로 켜져요',
++              'On iPhone the pass runs as a web-app trial until store billing',
++            )}
++          </p>
++        )}
+         <div className="mt-2 flex items-center justify-center gap-2">
+           <button
+             type="button"
+diff --git a/src/components/SettingsScreen.tsx b/src/components/SettingsScreen.tsx
+index 1dd9c78..f68b07c 100644
+--- a/src/components/SettingsScreen.tsx
++++ b/src/components/SettingsScreen.tsx
+@@ -691,18 +691,18 @@ export function SettingsScreen({
+               {/* v23.43: 게스트는 이름·배지가 이미 '게스트'라 아래 '게스트 (둘러보기)' 줄이 같은 말을 세 번 만들었다 —
+                   계정 사용자에게만 제공자를 보여 준다. */}
+               {!user.is_guest && (
+-                <p className="mt-0.5 text-[10.5px] text-ink-faint">{PROVIDER_LABEL[user.provider][getLang()]}</p>
++                <p className="mt-0.5 text-[12px] text-ink-faint">{PROVIDER_LABEL[user.provider][getLang()]}</p>
+               )}
+             </div>
+           </div>
+ 
+           <div className="mt-4 grid grid-cols-2 gap-2">
+             <div className="rounded-xl bg-[#F7F8FA] px-3 py-2.5">
+-              <p className="text-[10.5px] font-semibold text-ink-mute">{t('me.myPlans')}</p>
++              <p className="text-[12px] font-semibold text-ink-mute">{t('me.myPlans')}</p>
+               <p className="mt-0.5 text-[17px] font-extrabold text-ink">{t('me.planCount', { n: stats.plans })}</p>
+             </div>
+             <div className="rounded-xl bg-[#F7F8FA] px-3 py-2.5">
+-              <p className="text-[10.5px] font-semibold text-ink-mute">{t('me.savedPlaces')}</p>
++              <p className="text-[12px] font-semibold text-ink-mute">{t('me.savedPlaces')}</p>
+               <p className="mt-0.5 text-[17px] font-extrabold text-ink">{t('me.placeCount', { n: stats.items })}</p>
+             </div>
+           </div>
+diff --git a/src/components/plan/ReceiptScanSheet.tsx b/src/components/plan/ReceiptScanSheet.tsx
+index db8b737..c6ee02b 100644
+--- a/src/components/plan/ReceiptScanSheet.tsx
++++ b/src/components/plan/ReceiptScanSheet.tsx
+@@ -223,7 +223,7 @@ export function ReceiptScanSheet({
+     >
+       <div className="space-y-3 pb-2">
+         {!pro && (
+-          <p className="flex items-center justify-between gap-2 rounded-xl bg-[#FFF9EC] px-3 py-2 text-[10.5px] font-semibold text-[#7A5A12]" data-testid="receipt-free-limit">
++          <p className="flex items-center justify-between gap-2 rounded-xl bg-[#FFF9EC] px-3 py-2 text-[12px] font-semibold text-[#7A5A12]" data-testid="receipt-free-limit">
+             <span>
+               {tr(
+                 // 기준은 '이 일정 3장'. 베타에서는 기기에 남겨 세므로 기기 기준임을 함께 적는다(v23.29).
+@@ -235,7 +235,7 @@ export function ReceiptScanSheet({
+             <button
+               type="button"
+               onClick={() => setPaywallOpen(true)}
+-              className="shrink-0 rounded-lg bg-white px-2 py-1 text-[10.5px] font-bold text-[#8A5A12]"
++              className="shrink-0 rounded-lg bg-white px-2 py-1 text-[12px] font-bold text-[#8A5A12]"
+               data-testid="receipt-limit-paywall"
+             >
+               {tr('팀 패스 보기', 'Team Pass')}
+@@ -247,7 +247,7 @@ export function ReceiptScanSheet({
+          * 사진을 골라 인식이 **끝나면** 1장(성공·실패 모두), 파일 선택을 취소하면 줄지 않는다.
+          */}
+         {!pro && (
+-          <p className="text-[10px] leading-snug text-ink-faint" data-testid="receipt-free-limit-when">
++          <p className="text-[12px] leading-snug text-ink-faint" data-testid="receipt-free-limit-when">
+             {tr(
+               '차감 시점: 사진을 골라 인식이 끝나면 1장 · 읽지 못해도 1장',
+               'Counts one scan when reading finishes — even if the photo could not be read',
+@@ -255,10 +255,12 @@ export function ReceiptScanSheet({
+           </p>
+         )}
+         {/* v23.116 ⑥ — 무료 한도 도달 상태의 다음 행동을 AI 코스 모달(ai-limit-reached)과 같은 톤·문장 구조로 분명히 한다.
+-             전에는 사진을 고른 뒤에야 조용히 페이월이 떠서 왜 열렸는지 알 수 없었다. */}
++             전에는 사진을 고른 뒤에야 조용히 페이월이 떠서 왜 열렸는지 알 수 없었다.
++             v23.117 ④ — Claude Haiku 5.5: 한도 도달 안내에 '베타 · 실결제 없음 · 30일 체험' 한 줄을 병기해
++             페이월과 같은 조건(실결제 없음 · 30일 체험 · 지금 베타)을 이 자리에서도 분명히 한다. */}
+         {scanLimitReached && (
+           <p
+-            className="rounded-xl bg-[#FFF9EC] px-3 py-2 text-[11px] font-semibold leading-relaxed text-[#7A5A12]"
++            className="rounded-xl bg-[#FFF9EC] px-3 py-2 text-[12px] font-semibold leading-relaxed text-[#7A5A12]"
+             data-testid="receipt-limit-reached"
+             role="status"
+           >
+@@ -266,6 +268,12 @@ export function ReceiptScanSheet({
+               '이 일정 무료 스캔 3장을 다 썼어요. 팀 패스를 켜면 이 일정에서 횟수 제한 없이 더 스캔할 수 있어요.',
+               'You used all 3 free scans for this plan. With Team Pass you can scan more on this plan without a limit.',
+             )}
++            <span
++              className="mt-1 block rounded-lg bg-white/70 px-2 py-[3px] text-[12px] font-bold text-[#6B4A08]"
++              data-testid="receipt-limit-beta"
++            >
++              {tr('베타 · 실결제 없음 · 30일 체험', 'Beta · no real payment · 30-day trial')}
++            </span>
+           </p>
+         )}
+         <div className="rounded-2xl border-2 border-dashed border-brand/25 bg-brand-50/50 p-4 text-center">
+@@ -300,7 +308,7 @@ export function ReceiptScanSheet({
+                 ? tr('무료 스캔을 다 썼어요 · 팀 패스 보기', 'Free scans used · see Team Pass')
+                 : tr('영수증 사진 선택하기', 'Choose a receipt photo')}
+           </button>
+-          <p className="text-[11px] text-ink-mute">
++          <p className="text-[12px] text-ink-mute">
+             {live ? tr('결제 금액이 크게 보이는 사진일수록 정확해요', 'The clearer the total, the more accurate it is') : tr('또는 아래 버튼으로 샘플 영수증 인식을 체험해 보세요', 'Or try a sample receipt with the button below')}
+           </p>
+           <button
+@@ -309,7 +317,7 @@ export function ReceiptScanSheet({
+               show(tr('도톤보리 야키니쿠 저녁', 'Dotonbori yakiniku dinner'), 96000);
+               toast.show(tr('샘플 영수증(96,000원)을 불러왔어요.', 'Loaded a sample receipt (₩96,000).'));
+             }}
+-            className="mt-2 text-[11.5px] font-bold text-brand underline"
++            className="mt-2 text-[12px] font-bold text-brand underline"
+           >
+             {tr('샘플 영수증(도톤보리 야키니쿠 96,000원) 스캔 테스트', 'Try the sample receipt (Dotonbori yakiniku, ₩96,000)')}
+           </button>
+@@ -317,7 +325,7 @@ export function ReceiptScanSheet({
+ 
+         {detected && (
+           <div className="space-y-2 rounded-2xl bg-[#F7F8FA] p-3.5">
+-            <p className="flex items-center gap-1 text-[11.5px] font-extrabold text-brand">
++            <p className="flex items-center gap-1 text-[12px] font-extrabold text-brand">
+               <ScanLine size={13} /> {live ? tr('인식 결과 — 금액을 확인·수정하세요', 'Read result — check and fix the amount') : tr('샘플 인식 결과 — 금액을 확인·수정하세요', 'Sample result — check and fix the amount')}
+             </p>
+             <input className="input py-2.5 font-bold" value={title} onChange={(e) => setTitle(e.target.value)} aria-label={tr('상호명', 'Merchant')} />
+@@ -359,7 +367,7 @@ export function ReceiptScanSheet({
+                 ))}
+               </select>
+               <span
+-                className={`flex items-center justify-center rounded-lg px-2 py-2 text-[11.5px] font-extrabold ${
++                className={`flex items-center justify-center rounded-lg px-2 py-2 text-[12px] font-extrabold ${
+                   currency === 'KRW' ? 'bg-[#F2F4F6] text-ink-soft' : 'bg-brand text-white'
+                 }`}
+                 data-testid="scan-currency-badge"
+@@ -408,7 +416,7 @@ export function ReceiptScanSheet({
+                 {tr('참여자·나누는 방식까지 조정하기', 'Adjust people and how it splits')}
+               </button>
+             )}
+-            <p className="text-[10.5px] text-ink-faint">
++            <p className="text-[12px] text-ink-faint">
+               {currency !== 'KRW'
+                 ? tr(
+                     `정산에는 원화 ${won(krwValue)}으로 담기고, 현지 통화(${currency}) 기록도 함께 남아요.`,
+diff --git a/src/components/plan/RouteMap.tsx b/src/components/plan/RouteMap.tsx
+index 135d463..30d98da 100644
+--- a/src/components/plan/RouteMap.tsx
++++ b/src/components/plan/RouteMap.tsx
+@@ -115,14 +115,18 @@ export function RouteMap({
+    * 다른 상태 변화에 반응해 스크롤이 튀지 않게 metaWasOpen 으로 상승 에지를 가둔다).
+    */
+   const metaWasOpen = useRef(false);
+-  /* 구간 칩 목록의 아래 끝이 하단 탭바에 걸리면 그만큼 즉시 내려 준다(애니메이션 없음). */
++  /* 구간 칩 목록과 그 아래 하단 '장소 추가' 바의 아래 끝이 하단 탭바에 걸리면 그만큼 즉시 내려 준다(애니메이션 없음).
++     v23.117 ③ — Gemini(1·2차 공통): 펼친 03c 에서 맨 아래 '장소 추가' 버튼이 화면 밖·탭바에 잘렸다 →
++     구간 칩 목록만이 아니라 하단 액션 바(timeline-action-bar)까지 탭바 위로 올라오게 스크롤 목표를 넓힌다. */
+   const scrollSegmentsAboveNav = () => {
+     const segs = rootRef.current?.querySelector('[data-testid="route-map-segments"]') ?? null;
+     if (!segs) return;
++    const action = document.querySelector('.timeline-action-bar');
++    const bottom = Math.max(segs.getBoundingClientRect().bottom, action ? action.getBoundingClientRect().bottom : 0);
+     const nav = document.querySelector('nav.fixed.inset-x-0.bottom-0');
+     const navTop = nav ? nav.getBoundingClientRect().top : window.innerHeight;
+     /* v23.103 ⑤ — 탭바 위 여유(10px)·보정 지연(60ms)은 layout.ts 공통 상수. */
+-    const overlapPx = segs.getBoundingClientRect().bottom - (navTop - LAYOUT.navTopGap);
++    const overlapPx = bottom - (navTop - LAYOUT.navTopGap);
+     if (overlapPx > 0) window.scrollBy(0, Math.ceil(overlapPx));
+   };
+   useEffect(() => {
+@@ -197,19 +201,22 @@ export function RouteMap({
+    * v23.116 ③ — 국내 일정: Day 동선의 첫 장소 → 마지막 장소를 네이버·카카오·구글 지도 앱에서 바로 열 수 있게
+    * 무료 URL 딥링크 3종을 만든다(유료 API 없음). 구글은 경유지까지 넘기는 googleRoute 를 그대로 쓰고,
+    * 카카오·네이버는 첫→마지막 두 지점 경로 주소(directionUrlForApp)를 쓴다 — 경유지는 앱에서 추가한다.
++   * v23.117 ① — 해외 일정도 같은 규격으로 통일한다(3자 공통 1순위). 해외에서는 구글맵 공개 URL(경유지 포함
++   * googleRoute) 하나만 둔다 — 네이버·카카오는 해외 길찾기를 제공하지 않아 링크를 만들지 않는다.
+    */
+   const routeAppLinks = useMemo(() => {
+-    if (overseas || located.length < 2) return [];
++    if (located.length < 2) return [];
+     const first = located[0];
+     const last = located[located.length - 1];
+     const fromT = { title: first.item.title, address: first.item.address, lat: first.coord[0], lng: first.coord[1] };
+     const toT = { title: last.item.title, address: last.item.address, lat: last.coord[0], lng: last.coord[1] };
+     const href: Record<MapApp, string | null> = {
+       google: googleRoute,
+-      kakao: directionUrlForApp('kakao', toT, { from: fromT, km: totalKm }),
+-      naver: directionUrlForApp('naver', toT, { from: fromT, km: totalKm }),
++      kakao: overseas ? null : directionUrlForApp('kakao', toT, { from: fromT, km: totalKm }),
++      naver: overseas ? null : directionUrlForApp('naver', toT, { from: fromT, km: totalKm }),
+     };
+-    return (['naver', 'kakao', 'google'] as MapApp[]).map((app) => ({
++    const apps: MapApp[] = overseas ? ['google'] : ['naver', 'kakao', 'google'];
++    return apps.map((app) => ({
+       app,
+       href: href[app],
+       short: mapAppText(app).short,
+@@ -681,7 +688,7 @@ export function RouteMap({
+             {!fallbackNoticeActive && mapMetaHead}
+             {metaOpen && (
+               /* v23.99 ④ — 펼침 높이를 조금 더 컴팩트하게(여백·간격 소폭 축소 · 문구·배지·계약 그대로). */
+-              <div id="map-meta-body" className="mt-1" data-testid="map-meta-body">
++              <div id="map-meta-body" className="mt-0.5" data-testid="map-meta-body">
+                 {/*
+                  * v23.51 ① — 기능별 별 '데모·추정·미지원' 배지.
+                  * v23.52 ① — 배지를 **누를 수 있게** 바꿔 근거를 화면에 꺼낸다.
+@@ -756,7 +763,7 @@ export function RouteMap({
+                  */}
+               </div>
+             )}
+-            <div className="mt-0.5">
++            <div className="mt-0">
+               <div className="space-y-0.5 text-[12px] leading-snug text-ink-soft" data-testid="map-note-footnotes">
+                 {!badgeDetail && (
+                   metaOpen ? (
+@@ -801,9 +808,9 @@ export function RouteMap({
+                     </a>
+                   )}
+                 </div>
+-                {/* v23.116 ③ — 국내 일정: 외부 지도 앱을 고르는 선택지(네이버·카카오·구글) — 무료 URL 딥링크만 쓴다.
+-                    기존 '외부 지도 길찾기' 알약(구글맵 · 경유지 포함)은 그대로 두고, 국내에서는 앱을 골라 바로 열 수 있게 한 줄 덧붙인다.
+-                    해외 일정은 구글맵 자동 안내가 맡으므로 이 줄을 그리지 않는다. */}
++                {/* v23.116 ③ — 외부 지도 앱을 고르는 선택지(네이버·카카오·구글) — 무료 URL 딥링크만 쓴다.
++                    기존 '외부 지도 길찾기' 알약(구글맵 · 경유지 포함)은 그대로 두고, 앱을 골라 바로 열 수 있게 한 줄 덧붙인다.
++                    v23.117 ① — 해외 일정에도 같은 줄을 두되 구글 하나만 보여 준다(네이버·카카오는 해외 길찾기 없음). */}
+                 {routeAppLinks.length > 0 && (
+                   <div className="mt-1 flex items-center gap-1 leading-none" data-testid="map-directions-apps">
+                     <span className="shrink-0 text-[12px] leading-snug text-ink-soft">{trText('지도 앱으로', 'Open in')}</span>
+diff --git a/src/components/plan/TimelineTab.tsx b/src/components/plan/TimelineTab.tsx
+index 89e08cf..785813c 100644
+--- a/src/components/plan/TimelineTab.tsx
++++ b/src/components/plan/TimelineTab.tsx
+@@ -709,7 +709,7 @@ export function TimelineTab({
+        */}
+       {(local.length > 0 || budget > 0 || editing) && !(landmarkFollowUp && budget === 0 && !editing) && (
+       <div className="rounded-box border border-hairline bg-white px-3 py-2" data-testid="timeline-summary">
+-        <div className="flex items-baseline justify-between gap-2 text-[11.5px] text-ink-mute">
++        <div className="flex items-baseline justify-between gap-2 text-[12px] text-ink-mute">
+           <span className="min-w-0 truncate">
+             <strong className="font-bold text-ink">
+               {tr(`장소 ${placeCount}곳`, placeCount === 1 ? '1 place' : `${placeCount} places`)}
+@@ -725,7 +725,7 @@ export function TimelineTab({
+           </span>
+           <span className="flex shrink-0 items-center gap-1.5">
+             {placeCount > 0 && (
+-              <span className="text-[11px] font-bold text-ink-soft" data-testid="timeline-estimate">
++              <span className="text-[12px] font-bold text-ink-soft" data-testid="timeline-estimate">
+                 {tr('예상 지출', 'Est.')} {wonCompact(total)}
+               </span>
+             )}
+@@ -746,7 +746,7 @@ export function TimelineTab({
+                 <button
+                   type="button"
+                   onClick={onOpenBudget}
+-                  className={`inline-flex min-h-[32px] shrink-0 items-center rounded-full px-2 py-0.5 text-[10.5px] font-bold tabular-nums ${
++                  className={`inline-flex min-h-[32px] shrink-0 items-center rounded-full px-2 py-0.5 text-[12px] font-bold tabular-nums ${
+                     chipLeft < 0 ? 'bg-[#FFF1F2] text-[#D14343]' : 'bg-brand-50 text-brand'
+                   }`}
+                   data-testid="budget-chip"
+@@ -786,7 +786,7 @@ export function TimelineTab({
+         </div>
+         {/* 펼쳤을 때만 — 총 예산과 기록된 지출의 기준을 밝힌다(기본은 칩 한 줄). */}
+         {budget > 0 && budgetOpen && (
+-          <p className="mt-1 text-[10.5px] leading-relaxed text-ink-soft" data-testid="timeline-budget-total">
++          <p className="mt-1 text-[12px] leading-relaxed text-ink-soft" data-testid="timeline-budget-total">
+             <span className="font-semibold text-ink-soft">{tr('총 예산', 'Budget')} {wonCompact(budget)}</span>
+             <span className="ml-1">{tr(`· 기록된 지출 ${wonCompact(spent)}`, `· spent ${wonCompact(spent)}`)}</span>
+             {plannedMore && (
+@@ -801,14 +801,14 @@ export function TimelineTab({
+ 
+       {editing && (
+         <div
+-          className="flex items-center justify-between gap-2 rounded-box border border-brand/20 bg-brand-50 px-3 py-1.5 text-[10.5px] font-semibold text-brand"
++          className="flex items-center justify-between gap-2 rounded-box border border-brand/20 bg-brand-50 px-3 py-1.5 text-[12px] font-semibold text-brand"
+           data-testid="timeline-edit-hint"
+         >
+           <span className="min-w-0 truncate">{tr('⋮⋮ 끌어서 순서 변경 · 🗑 삭제', 'Drag ⋮⋮ to reorder · 🗑 delete')}</span>
+           <button
+             type="button"
+             onClick={actions.onOpenBulk}
+-            className="shrink-0 rounded-lg bg-white px-2 py-1 text-[10.5px] font-bold text-brand"
++            className="shrink-0 rounded-lg bg-white px-2 py-1 text-[12px] font-bold text-brand"
+             data-testid="timeline-bulk-open"
+           >
+             {tr('전체 순서', 'Reorder all')}
+diff --git a/src/lib/version.ts b/src/lib/version.ts
+index 1b2c4f4..22e3fb6 100644
+--- a/src/lib/version.ts
++++ b/src/lib/version.ts
+@@ -7,7 +7,7 @@
+  *
+  * `scripts/v239-unit-entry.ts` 가 `package.json`·`public/sw.js` 와 이 값을 대조한다.
+  */
+-export const APP_VERSION = '0.8.116';
+-export const BUILD_TAG = 'v23.116';
++export const APP_VERSION = '0.8.117';
++export const BUILD_TAG = 'v23.117';
+ export const APP_VERSION_LABEL = `${APP_VERSION} (${BUILD_TAG})`;
+ export const SW_CACHE_VERSION = `moaplan-${BUILD_TAG}`;
