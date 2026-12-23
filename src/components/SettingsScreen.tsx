@@ -774,6 +774,20 @@ export function SettingsScreen({
                   </span>
                 </li>
               </ol>
+              {/* v23.113 ⑤ — 06b 마이 화면 캡처에서도 '복원 뒤 확인' 줄이 보이게 한다(GuestRestorePrompt 의 guest-restore-check 와 같은 문장).
+                  v23.112 평가에서 이 줄이 06b 캡처에 안 보여 '부분 확인'으로 남았던 것에 대한 보완 — 복원 후 홈에서 새 일정을 확인하는 방법. */}
+              <p
+                className="mt-1.5 flex items-start gap-1.5 rounded-xl bg-[#F4F9FF] px-2.5 py-1.5 text-[12px] font-semibold leading-snug text-ink-soft"
+                data-testid="me-login-restore-check"
+              >
+                <CheckCircle2 size={13} className="mt-[1px] shrink-0 text-brand" aria-hidden="true" />
+                <span className="min-w-0 break-keep">
+                  {tr(
+                    '복원 뒤 확인: 홈 일정 목록에 새 일정이 보이면 완료예요. 안 보이면 같은 자리에서 한 번 더 눌러요.',
+                    'After restoring: a new plan on Home means it worked. If not, tap it once more in the same place.',
+                  )}
+                </span>
+              </p>
               {/*
                * v23.106 ② — 체크리스트 바로 아래 파란 한 줄("예전 게스트 일정이 있다면 마이 › '백업 파일에서 복원'…")은
                * 위 3단계(① 백업 파일 저장 → ② 로그인 → ③ 이 화면의 백업 파일에서 복원)와 같은 말을 되풀이해 걷어냈다.
@@ -815,12 +829,15 @@ export function SettingsScreen({
           />
           {/* v23.85 ② — 복원이 처음이라도 부담 없이 시험해 볼 수 있다는 한 줄 안내(GPT 지적).
               저장 버튼으로 받은 파일을 그대로 다시 복원해 볼 수 있고, 복원은 기존 일정을 지우거나 덮어쓰지 않는다. */}
-          <p className="mt-1.5 break-keep text-[12px] leading-snug text-ink-soft" data-testid="me-backup-trial-hint">
-            {tr(
-              "복원 전에 저장한 파일로 바로 시험해 볼 수 있어요 — 복원해도 지금 일정은 그대로 남아요. 파일을 고르면 담긴 일정 수와 저장 날짜를 먼저 보여 줘요.",
-              "You can try restore right away with a file you saved — your current plans stay as they are. Pick a file and you'll see its plan count and saved date first.",
-            )}
-          </p>
+          {/* v23.113 ③ — 06a·06b 백업 카드 하단 3줄 줄글을 짧은 불릿 3개로 나눠 스캔 가능하게 한다(사실 그대로). */}
+          <ul
+            className="mt-1.5 list-disc space-y-0.5 break-keep pl-4 text-[12px] leading-snug text-ink-soft marker:text-ink-faint"
+            data-testid="me-backup-trial-hint"
+          >
+            <li>{tr('복원 전에 저장한 파일로 바로 시험해 볼 수 있어요', 'Try restore right away with a file you saved')}</li>
+            <li>{tr('복원해도 지금 일정은 그대로 남아요', 'Your current plans stay as they are')}</li>
+            <li>{tr('파일을 고르면 담긴 일정 수와 저장 날짜를 먼저 보여 줘요', "Pick a file and you'll see its plan count and saved date first")}</li>
+          </ul>
         </section>
 
         <button

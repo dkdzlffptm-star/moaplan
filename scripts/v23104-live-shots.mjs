@@ -997,7 +997,7 @@ try {
   });
   rec(
     "⑥ 라이브 팀 패스 — 한 줄에 '한도 없이 · 리포트 CSV·PDF · 오프라인 팩' · 1~3줄 · 기준 줄 12px · 반복 베타 고지 다이어트(상단 칩·옵션 부제 0) · 칩 '실결제 없음'",
-    Boolean(pro) && /한도 없이/.test(pro?.text ?? '') && /CSV·PDF/.test(pro?.text ?? '') && /오프라인 팩/.test(pro?.text ?? '') && /링크 하나로/.test(pro?.text ?? '') && /일행과 함께/.test(pro?.text ?? '') && (pro?.lines ?? 0) >= 1 && (pro?.lines ?? 9) <= 3 && /실결제 없음/.test(pro?.chip ?? '') && /3,900원/.test(pro?.priceSub?.text ?? '') && /출시 후 1명 결제로 최대 10명 · 유료 전환 예정/.test(pro?.baseline ?? '') && pro?.baselineFs === 12 && pro?.topChip === false && pro?.optSub === false,
+    Boolean(pro) && /한도 없이/.test(pro?.text ?? '') && /CSV·PDF/.test(pro?.text ?? '') && /오프라인 팩/.test(pro?.text ?? '') && /링크 하나로/.test(pro?.text ?? '') && /일행과 함께/.test(pro?.text ?? '') && (pro?.lines ?? 0) >= 1 && (pro?.lines ?? 9) <= 3 && /실결제 없음/.test(pro?.chip ?? '') && /3,900원/.test(pro?.priceSub?.text ?? '') && /출시 후 1명 결제 · 최대 10명/.test(pro?.baseline ?? '') && pro?.baselineFs === 12 && pro?.topChip === false && pro?.optSub === false,
     pro ? `l${pro.lines} "${pro.text.slice(0, 64)}" · 칩 "${pro.chip}" · 기준줄 fs=${pro.baselineFs} · topChip=${pro.topChip} optSub=${pro.optSub} · 경계카드 아래 ${pro.glanceBottom} / CTA 위 ${pro.ctaTop}` : '없음',
   );
   rec(
@@ -1007,7 +1007,7 @@ try {
   );
   rec(
     "⑥-2 라이브 페이월 옵션 카드 정돈 — 반복되던 힌트 두 줄 제거(기기 1대·최대 10명은 기준 줄 한 곳) · 경계 카드 아래 ≤ CTA 위",
-    pro?.hint === null && pro?.hintSub === null && /지금은 베타 기간 · 이 기기에서만 체험/.test(pro?.baseline ?? '') && /출시 후 1명 결제로 최대 10명 · 유료 전환 예정/.test(pro?.baseline ?? '') && (pro?.glanceBottom ?? 9999) <= (pro?.ctaTop ?? 0),
+    pro?.hint === null && pro?.hintSub === null && /지금 베타 · 이 기기만/.test(pro?.baseline ?? '') && /출시 후 1명 결제 · 최대 10명/.test(pro?.baseline ?? '') && (pro?.glanceBottom ?? 9999) <= (pro?.ctaTop ?? 0),
     pro ? `hint=${pro.hint ?? '없음'} sub=${pro.hintSub ?? '없음'} · baseline "${pro.baseline}" · 경계 카드 아래 ${pro.glanceBottom} ≤ CTA 위 ${pro.ctaTop}` : '없음',
   );
   rec(
@@ -1028,7 +1028,7 @@ try {
   });
   rec(
     "⑥d-1 라이브 페이월 CTA 한 문장 — 한 상자(rgb(255,249,236)) 안 칩 '실결제 없음' + '누르면 바로 켜져요'(12.5px bold rgb(107,74,8)) · 출시 후 조건은 기준 줄 한 곳(상·하단 중복 0)",
-    Boolean(ctaNoteLive.row && ctaNoteLive.chip && ctaNoteLive.note) && ctaNoteLive.chip?.text === '실결제 없음' && ctaNoteLive.note?.text === '누르면 바로 켜져요' && !/출시 후/.test(ctaNoteLive.note?.text ?? '') && (ctaNoteLive.note?.h ?? 999) <= 24 && ctaNoteLive.note?.fs === 12.5 && ctaNoteLive.note?.weight === '700' && /rgb\(107, 74, 8\)/.test(ctaNoteLive.note?.color ?? '') && ctaNoteLive.row?.bg === 'rgb(255, 249, 236)' && /출시 후 1명 결제로 최대 10명 · 유료 전환 예정/.test(pro?.baseline ?? ''),
+    Boolean(ctaNoteLive.row && ctaNoteLive.chip && ctaNoteLive.note) && ctaNoteLive.chip?.text === '실결제 없음' && ctaNoteLive.note?.text === '누르면 바로 켜져요' && !/출시 후/.test(ctaNoteLive.note?.text ?? '') && (ctaNoteLive.note?.h ?? 999) <= 24 && ctaNoteLive.note?.fs === 12.5 && ctaNoteLive.note?.weight === '700' && /rgb\(107, 74, 8\)/.test(ctaNoteLive.note?.color ?? '') && ctaNoteLive.row?.bg === 'rgb(255, 249, 236)' && /출시 후 1명 결제 · 최대 10명/.test(pro?.baseline ?? ''),
     ctaNoteLive.note ? `row bg=${ctaNoteLive.row?.bg} h=${ctaNoteLive.row?.h} · chip "${ctaNoteLive.chip?.text}" · note "${ctaNoteLive.note?.text}" fs=${ctaNoteLive.note?.fs} w=${ctaNoteLive.note?.weight} ${ctaNoteLive.note?.color}` : '없음',
   );
   /* v23.98 ③ — '베타'는 기준 줄 한 곳에만(약관 접힘 제외). 칩·CTA 에서 뺐다. */
@@ -1038,7 +1038,7 @@ try {
     const clone = dlg.cloneNode(true);
     clone.querySelectorAll('details').forEach((d) => d.remove());
     const txt = (clone.textContent ?? '').replace(/\s+/g, ' ');
-    return { n: (txt.match(/베타/g) ?? []).length, hasBaseline: /지금은 베타 기간 · 이 기기에서만 체험/.test(txt), chip: /베타/.test(document.querySelector('[data-testid="pro-cta-beta-chip"]')?.textContent ?? ''), cta: /베타/.test(document.querySelector('[data-testid="pro-trial-start"]')?.textContent ?? '') };
+    return { n: (txt.match(/베타/g) ?? []).length, hasBaseline: /지금 베타 · 이 기기만/.test(txt), chip: /베타/.test(document.querySelector('[data-testid="pro-cta-beta-chip"]')?.textContent ?? ''), cta: /베타/.test(document.querySelector('[data-testid="pro-trial-start"]')?.textContent ?? '') };
   });
   rec(
     "⑥e 라이브 페이월 '베타' 표시 한 곳 — 약관 접힘 밖 보이는 '베타' 1곳(기준 줄) · 칩·CTA 에 '베타' 0",

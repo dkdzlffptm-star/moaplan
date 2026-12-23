@@ -42,8 +42,8 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(/^v23\.112$/.test(BUILD_TAG), BUILD_TAG);
-  ok(pkg.version === '0.8.112', pkg.version);
+  ok(/^v23\.113$/.test(BUILD_TAG), BUILD_TAG);
+  ok(pkg.version === '0.8.113', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -116,7 +116,7 @@ check('⑤ ProModal — 무료 한도와 팀 패스(3,900원/30일/최대 10명)
   ok(!/pro-glance-row/.test(glance), '중복 3행 표가 남았다');
   ok((glance.match(/grid-cols-2/g) ?? []).length >= 1, '2열 칸이 아니다');
   /* v2344 ④·v2347 ⑤ 계약 유지 — 기준 줄은 접히지 않고 표 머리 위, 3,900원 표기는 3곳 이하 + '출시 후/일정 1건' 맥락. */
-  ok(/data-testid="pro-free-baseline"/.test(pro) && /지금은 베타 기간 · 이 기기에서만 체험/.test(pro) && /출시 후 1명 결제로 최대 10명 · 유료 전환 예정/.test(pro), '기준 줄이 사라졌다(v23.85 상태 두 줄 분리)');
+  ok(/data-testid="pro-free-baseline"/.test(pro) && /지금 베타 · 이 기기만/.test(pro) && /출시 후 1명 결제 · 최대 10명/.test(pro), '기준 줄이 사라졌다(v23.85 상태 두 줄 분리)');
   const cardAt = pro.indexOf('data-testid={`pro-option-${opt.id}`}');
   /* v23.84 ④ — 접힌 비교표를 걷어내고 2열 경계 격자가 비교를 맡는다. */
   const termsAt = pro.indexOf('data-testid="pro-terms-accordion"');
@@ -147,7 +147,7 @@ check('⑥ HomeScreen — 게스트 백업 유도는 경고가 아니라 권유 
   const at = hs.indexOf('data-testid="home-guest-backup-nudge"');
   const block = hs.slice(Math.max(0, at - 900), at + 900);
   ok(/onClick=\{\(\) => setSaveSheetOpen\(true\)\}/.test(block), '누르면 저장·백업 시트를 열지 않는다');
-  ok(/aria-label=\{tr\('게스트 일정 백업 저장 안내 열기'/.test(block), '읽기 도구 이름이 없다');
+  ok(/aria-label=\{tr\(`게스트 일정, 백업해 두면 안심이에요/.test(block), '읽기 도구 이름이 없다');
   ok(/data-testid="home-store-chip"/.test(hs) && /data-testid="home-guest-import"/.test(hs), '기존 저장 칩·게스트 가져오기 카드 계약이 사라졌다');
   return '권유 톤 2줄 · GuestSaveSheet · 기존 칩/카드 유지';
 });

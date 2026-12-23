@@ -5,7 +5,7 @@
  *      'OpenStreetMap(오픈스트리트맵) · 무료 공개 지도예요. 거리·도보는 어림값이고 영업시간·평점은 담기지 않아요.'
  *      · 출처 배지 title·근거 상자 모두 sourceDetail · fallbackNotice 첫 줄·fallbackWhy(46자) 계약 유지
  *   ③ 05c 견본 리포트 무료 반복 정리 — '베타 기간 중 팀 패스를 켜면 내 일정으로 이 모양을 만들 수 있어요.' (v23.110 계약 갱신 · 옛 '팀 패스(지금 무료 · 베타)' 0)
- *   ④ 페이월 '베타' 표시 한 곳 — 기준 줄 '지금은 베타 기간 · 이 기기에서만 체험' 만 · CTA '30일 체험 켜기' ·
+ *   ④ 페이월 '베타' 표시 한 곳 — 기준 줄 '지금 베타 · 이 기기만' 만 · CTA '30일 체험 켜기' ·
  *      칩 '실결제 없음' · 약관 밖 '베타' 1회 · 고지에 베타 0
  *   ⑤ 05h 랜드마크 후속 배너 지연 — Toast topActive · PlanScreen landmarkFollowUpReady + 4200ms 안전 타이머 ·
  *      TimelineTab 에는 준비된 뒤에만 전달 · 라이브 스크립트가 토스트 동안(배너 0)과 토스트 뒤(배너 1)를 각각 실측
@@ -47,8 +47,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.112', BUILD_TAG);
-  ok(pkg.version === '0.8.112', pkg.version);
+  ok(BUILD_TAG === 'v23.113', BUILD_TAG);
+  ok(pkg.version === '0.8.113', pkg.version);
   for (const name of ['verify:v2398:unit', 'verify:v2398', 'v2398-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -91,19 +91,19 @@ check("④ 페이월 '베타' 표시 한 곳 — 기준 줄만 · CTA '30일 체
   ok(/tr\('실결제 없음', 'No real payment'\)/.test(pro), "칩이 '실결제 없음' 이 아니다");
   ok(!/베타 30일 무료 체험/.test(pro), "옛 CTA '베타 30일 무료 체험' 이 남았다");
   ok(!/베타 · 실결제 없음/.test(pro), "옛 칩 '베타 · 실결제 없음' 이 남았다");
-  ok(/tr\('지금은 베타 기간 · 이 기기에서만 체험', 'Beta period now · trial on this device only'\)/.test(pro), '기준 줄(지금)이 바뀌었다');
-  ok(/tr\('출시 후 1명 결제로 최대 10명 · 유료 전환 예정', 'After launch: one payer, up to 10 people · paid plan'\)/.test(pro), '기준 줄(출시 후)이 바뀌었다');
+  ok(/tr\('지금 베타 · 이 기기만', 'Beta now · this device only'\)/.test(pro), '기준 줄(지금)이 바뀌었다');
+  ok(/tr\('출시 후 1명 결제 · 최대 10명', 'After launch: 1 payer · up to 10'\)/.test(pro), '기준 줄(출시 후)이 바뀌었다');
   ok(/tr\(\s*'누르면 바로 켜져요',\s*'Turns on right away',\s*\)/.test(pro), 'CTA 아래 한 줄이 바뀌었다(v23.99 한 문장 고정)');
   const outsideTerms = pro.replace(/<details[\s\S]*?<\/details>/g, '');
   const betaStrings = [...outsideTerms.matchAll(/tr\('([^']*)'[^)]*\)/g)].map((m) => m[1]).filter((t) => t.includes('베타'));
-  ok(betaStrings.length === 4 && betaStrings.filter((t) => /팀 패스 체험 중|체험을 껐어요|체험 끄기/.test(t)).length === 3 && betaStrings.some((t) => t === '지금은 베타 기간 · 이 기기에서만 체험'), `약관 밖 '베타' 문구가 예상과 다르다: ${JSON.stringify(betaStrings)}`);
+  ok(betaStrings.length === 4 && betaStrings.filter((t) => /팀 패스 체험 중|체험을 껐어요|체험 끄기/.test(t)).length === 3 && betaStrings.some((t) => t === '지금 베타 · 이 기기만'), `약관 밖 '베타' 문구가 예상과 다르다: ${JSON.stringify(betaStrings)}`);
   /* 무료 사용자 페이월 화면(pro 체험 중 상태 3곳 제외)에서 보이는 '베타' 는 기준 줄 한 곳뿐이다. */
   const paywallBeta = betaStrings.filter((t) => !/팀 패스 체험 중|체험을 껐어요|체험 끄기/.test(t));
-  ok(paywallBeta.length === 1 && paywallBeta[0] === '지금은 베타 기간 · 이 기기에서만 체험', `페이월 화면 '베타' 표시가 1곳이 아니다: ${JSON.stringify(paywallBeta)}`);
+  ok(paywallBeta.length === 1 && paywallBeta[0] === '지금 베타 · 이 기기만', `페이월 화면 '베타' 표시가 1곳이 아니다: ${JSON.stringify(paywallBeta)}`);
   ok(/3,900원/.test(outsideTerms) && (outsideTerms.match(/3,900원/g) ?? []).length === 1, '약관 밖 3,900원 표기가 1곳이 아니다');
   const live = read('scripts/v2398-live-shots.mjs');
   ok(/⑥e 라이브 페이월 '베타' 표시 한 곳/.test(live), '라이브 검사가 보이는 베타 1곳을 확인하지 않는다');
-  return "기준 줄 '지금은 베타 기간 · 이 기기에서만 체험'(베타 1곳) · CTA '30일 체험 켜기' · 칩 '실결제 없음' · 약관 밖 3,900원 1곳";
+  return "기준 줄 '지금 베타 · 이 기기만'(베타 1곳) · CTA '30일 체험 켜기' · 칩 '실결제 없음' · 약관 밖 3,900원 1곳";
 });
 
 /* ⑤ */

@@ -1,7 +1,7 @@
 /**
  * v23.110 단위 검증 — v23.109 제3자 외부 평가 후보 4건(무료 범위)을 실제 코드로 확인한다.
  *   ① 페이월 중복 문구·띠 압축 — '지금 무료' 는 옵션 카드 한 곳만 · 2열 무료 칸이 '계속 무료' 목록을 맡고
- *      경계 카드의 중복 '계속 무료' 줄은 걷어냈다 · 초록 띠 '지금은 베타 기간 · 이 기기에서만 체험' ·
+ *      경계 카드의 중복 '계속 무료' 줄은 걷어냈다 · 초록 띠 '지금 베타 · 이 기기만' ·
  *      하단 칩 '실결제 없음' + '누르면 바로 켜져요'
  *   ② 05i 로그인 아코디언 문구 압축 — '로그인해도 이 일정은 계정으로 안 넘어가요 — 백업 파일로 옮기고 · 카카오는 새 계정이에요'
  *      (두 곳) · 390·360 에서 2줄(3줄→2줄) · 옛 3줄 문장 0
@@ -47,9 +47,9 @@ check("① 페이월 중복 문구·띠 압축 — '지금 무료' 1곳(옵션 �
   ok(pro.includes("tr('실결제 없음', 'No real payment')"), "하단 칩이 '실결제 없음'이 아니다");
   ok(!pro.includes('지금 무료 · 실결제 없음'), "옛 칩 '지금 무료 · 실결제 없음'이 남았다");
   ok(/tr\(\s*'누르면 바로 켜져요',\s*'Turns on right away',?\s*\)/.test(pro), 'CTA 고지가 바뀌었다');
-  ok(pro.includes("tr('지금은 베타 기간 · 이 기기에서만 체험', 'Beta period now · trial on this device only')"), '초록 띠(지금) 문구가 바뀌었다');
+  ok(pro.includes("tr('지금 베타 · 이 기기만', 'Beta now · this device only')"), '초록 띠(지금) 문구가 바뀌었다');
   ok(!pro.includes('이 기기 1대에서 30일 체험'), "초록 띠의 '30일 체험' 중복이 남았다");
-  ok(pro.includes("tr('출시 후 1명 결제로 최대 10명 · 유료 전환 예정', 'After launch: one payer, up to 10 people · paid plan')"), '호박 띠(출시 후)가 바뀌었다');
+  ok(pro.includes("tr('출시 후 1명 결제 · 최대 10명', 'After launch: 1 payer · up to 10')"), '호박 띠(출시 후)가 바뀌었다');
   ok(!/data-testid="pro-free-forever"/.test(pro), "'계속 무료' 중복 줄(pro-free-forever)이 남았다");
   const freeAt = pro.indexOf('data-testid="pro-pass-free-box"');
   ok(freeAt > 0, '2열 무료 칸이 없다');
@@ -96,7 +96,7 @@ check("③ '구글맵 대체' 탭 직하단 이유 힌트 — map-switch-fallbac
   const hintBlock = rm.slice(hintAt - 500, hintAt + 600);
   ok(/switchFallbackHint\.ko, switchFallbackHint\.en/.test(hintBlock), '힌트가 MAP_TEXT.switchFallbackHint 를 쓰지 않는다');
   ok(/border-t border-\[#F2F4F6\] bg-\[#F7FAFF\]/.test(hintBlock), '힌트 줄 배경·구분선이 다르다');
-  ok(/text-\[13px\] font-semibold leading-\[18px\] text-ink-soft/.test(hintBlock), '힌트 줄이 13px ink-soft 가 아니다(v23.112 ②)');
+  ok(/text-\[13px\] font-semibold leading-\[18px\] text-ink-soft/.test(hintBlock), '힌트 줄이 13px ink-soft 가 아니다(v23.113 ②)');
   ok(!/data-testid="map-fallback-reason"/.test(rm), '하단 이유 줄(map-fallback-reason)이 남았다');
   ok(/data-testid="map-route-fallback-notice"/.test(rm) && /data-testid="map-fallback-block"/.test(rm), '하단 폴백 상자(고지)가 사라졌다');
   ok(/data-testid="map-route-fallback-why"/.test(rm), 'sr-only 이유가 사라졌다');
@@ -131,8 +131,8 @@ check('⑤ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.112', BUILD_TAG);
-  ok(pkg.version === '0.8.112', pkg.version);
+  ok(BUILD_TAG === 'v23.113', BUILD_TAG);
+  ok(pkg.version === '0.8.113', pkg.version);
   for (const name of ['verify:v23110:unit', 'verify:v23110', 'v23110-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }

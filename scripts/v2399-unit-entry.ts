@@ -48,8 +48,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.112', BUILD_TAG);
-  ok(pkg.version === '0.8.112', pkg.version);
+  ok(BUILD_TAG === 'v23.113', BUILD_TAG);
+  ok(pkg.version === '0.8.113', pkg.version);
   for (const name of ['verify:v2399:unit', 'verify:v2399', 'v2399-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -64,14 +64,14 @@ check("② 페이월 CTA 아래 고지·칩 한 문장 고정 — 칩 '실결제
   ok(/data-testid="pro-cta-note-row"[^>]*>/.test(pro) && /rounded-xl bg-\[#FFF9EC\] px-2 py-1 ring-1 ring-\[#FBE7B5\]/.test(pro), 'CTA 고지 상자가 한 상자로 묶이지 않았다');
   ok(/text-\[12\.5px\] font-bold leading-relaxed text-\[#6B4A08\]" data-testid="pro-beta-note"/.test(pro), '고지 줄이 더 또렷해지지 않았다');
   ok(/tr\('30일 체험 켜기', 'Start the 30-day trial'\)/.test(pro), 'CTA 라벨이 바뀌었다');
-  ok(/tr\('지금은 베타 기간 · 이 기기에서만 체험', 'Beta period now · trial on this device only'\)/.test(pro), '기준 줄이 바뀌었다');
+  ok(/tr\('지금 베타 · 이 기기만', 'Beta now · this device only'\)/.test(pro), '기준 줄이 바뀌었다');
   const outsideTerms = pro.replace(/<details[\s\S]*?<\/details>/g, '');
   ok((outsideTerms.match(/3,900원/g) ?? []).length === 1, `약관 밖 3,900원 표기가 1곳이 아니다`);
   ok(/priceSub: \{ ko: '출시 후 3,900원', en: '₩3,900 after launch' \}/.test(pro), '옵션 카드 보조 줄이 바뀌었다');
   const paywallBeta = [...outsideTerms.matchAll(/tr\('([^']*)'[^)]*\)/g)]
     .map((m) => m[1])
     .filter((t) => t.includes('베타') && !/팀 패스 체험 중|체험을 껐어요|체험 끄기/.test(t));
-  ok(paywallBeta.length === 1 && paywallBeta[0] === '지금은 베타 기간 · 이 기기에서만 체험', `페이월 '베타' 표시가 1곳이 아니다: ${JSON.stringify(paywallBeta)}`);
+  ok(paywallBeta.length === 1 && paywallBeta[0] === '지금 베타 · 이 기기만', `페이월 '베타' 표시가 1곳이 아니다: ${JSON.stringify(paywallBeta)}`);
   const live = read('scripts/v2399-live-shots.mjs');
   ok(/⑥d 라이브 페이월 CTA/.test(live) && /출시 후에만 1명이 결제해요/.test(live), '라이브 검사가 새 CTA 고지 문장을 확인하지 않는다');
   return "칩 '실결제 없음' + 고지 '누르면 바로 켜져요' · 한 상자 · 베타 1곳 · 3,900원 1곳";

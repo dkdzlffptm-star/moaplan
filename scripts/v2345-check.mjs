@@ -201,7 +201,7 @@ try {
     };
   });
   record('③ 표 하단이 CTA 위에서 잘리지 않는다(끝까지 스크롤)', Boolean(clip) && (clip.tableBottom ?? 9e9) <= (clip.ctaTop ?? 0), `표 ${clip?.tableBottom} ≤ CTA ${clip?.ctaTop}`);
-  record('③ 기준 줄은 그대로', /지금은 베타 기간 · 이 기기에서만 체험/.test(pay?.baseline ?? '') && /출시 후 1명 결제로 최대 10명 · 유료 전환 예정/.test(pay?.baseline ?? ''), pay?.baseline ?? '없음');
+  record('③ 기준 줄은 그대로', /지금 베타 · 이 기기만/.test(pay?.baseline ?? '') && /출시 후 1명 결제 · 최대 10명/.test(pay?.baseline ?? ''), pay?.baseline ?? '없음');
   await shot(p, 'c04-paywall');
 
   /* ④ 마이 — 버전 */

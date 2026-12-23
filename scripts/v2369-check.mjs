@@ -297,8 +297,8 @@ try {
     };
   });
   record(
-    "⑤ 팀 패스 한 줄 — '한도 없이 · 정산 리포트 CSV·PDF · 오프라인 팩'까지 말한다 · 2~3줄 · 베타 칩 유지",
-    Boolean(pro) && /한도 없이/.test(pro?.text ?? '') && /CSV·PDF/.test(pro?.text ?? '') && /오프라인 팩/.test(pro?.text ?? '') && /링크 하나로/.test(pro?.text ?? '') && /일행과 함께/.test(pro?.text ?? '') && (pro?.lines ?? 0) >= 1 && (pro?.lines ?? 9) <= 3 && /실결제 없음/.test(pro?.chip ?? '') && /3,900원/.test(pro?.baseline ?? ''),
+    "⑤ 팀 패스 한 줄(v23.113 1줄 압축) — '링크 하나로 일행과 함께 — 팀 패스는 한도 없이' 1줄 · 혜택(CSV·PDF·오프라인 팩)은 아래 경계 상자 · 베타 칩 유지",
+    Boolean(pro) && /한도 없이/.test(pro?.text ?? '') && /링크 하나로/.test(pro?.text ?? '') && /일행과 함께/.test(pro?.text ?? '') && (pro?.lines ?? 0) === 1 && /실결제 없음/.test(pro?.chip ?? '') && /3,900원/.test(pro?.baseline ?? ''),
     pro ? `l${pro.lines} "${pro.text.slice(0, 70)}" · 칩 "${pro.chip}"` : '없음',
   );
   await shot(p, '05-paywall-positioning');

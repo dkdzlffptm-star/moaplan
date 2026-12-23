@@ -71,7 +71,7 @@ check('② 페이월 힌트가 CTA에 가리지 않는다(소개 3줄·무료 �
   ok(/아래 표에 모았어요/.test(note), '무료 한도 숫자를 표로 모은다는 안내가 사라졌다');
   /* 옵션 카드 힌트는 한 줄 그대로 */
   /* v23.92 ② 계약 갱신 — 옵션 카드 힌트는 베타 기간 / 출시 후 두 줄. */
-  ok(!/ko: '베타 기간/.test(pro) && /tr\('지금은 베타 기간 · 이 기기에서만 체험', 'Beta period now · trial on this device only'\)/.test(pro) && /tr\('출시 후 1명 결제로 최대 10명 · 유료 전환 예정', 'After launch: one payer, up to 10 people · paid plan'\)/.test(pro), '기준 줄 문구가 바뀌었다');
+  ok(!/ko: '베타 기간/.test(pro) && /tr\('지금 베타 · 이 기기만', 'Beta now · this device only'\)/.test(pro) && /tr\('출시 후 1명 결제 · 최대 10명', 'After launch: 1 payer · up to 10'\)/.test(pro), '기준 줄 문구가 바뀌었다');
   /* v23.84 ④ — 접힌 비교표는 2열 경계 격자로 통합(5칸 · 포토북 포함) */
   const gridStart = pro.indexOf('data-testid="pro-pass-unlocks"');
   const grid = pro.slice(gridStart, pro.indexOf('data-testid="pro-sample-previews"'));

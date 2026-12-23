@@ -424,7 +424,7 @@ try {
     const okHint =
       payView.hint === null && payView.hintSub === null &&
       /팀 패스\s*지금 무료\s*출시 후 3,900원/.test((payView.dlgText ?? '').replace(/\s+/g, ' ')) &&
-      /지금은 베타 기간 · 이 기기에서만 체험/.test(payView.dlgText ?? '') && /출시 후 1명 결제로 최대 10명 · 유료 전환 예정/.test(payView.dlgText ?? '') &&
+      /지금 베타 · 이 기기만/.test(payView.dlgText ?? '') && /출시 후 1명 결제 · 최대 10명/.test(payView.dlgText ?? '') &&
       (payView.optionBottom ?? 9999) <= (payView.ctaTop ?? 0) &&
       (w !== 390 || (payView.glanceBottom ?? 9999) <= (payView.ctaTop ?? 0)) && payView.scrollW <= w;
     record(
@@ -455,7 +455,7 @@ try {
       pay.groups.map((g) => g.id).join(',') === 'pro-terms-group-now,pro-terms-group-after,pro-terms-group-data' &&
       /^지금 \(베타\)/.test(pay.groups[0].text) && /^정식 출시 후/.test(pay.groups[1].text) && /^데이터 · 복원/.test(pay.groups[2].text) &&
       pay.groups.every((g) => g.fs === 12 && g.lh === 18) && facts.every((f) => pay.text.includes(f)) &&
-      pay.money === 1 && (pay.h ?? 999) <= 410 /* v23.112 ① 불릿화로 문단 줄 수 증가(실측 398) — 410 이하 유지 */ && pay.scrollW <= w; /* v23.95 ④ */
+      pay.money === 1 && (pay.h ?? 999) <= 410 /* v23.113 ① 불릿화로 문단 줄 수 증가(실측 398) — 410 이하 유지 */ && pay.scrollW <= w; /* v23.95 ④ */
     record(
       `④-2 ${w}px — 페이월 이용 안내 시간 기준 3묶음(지금 (베타) / 정식 출시 후 / 데이터 · 복원 · 12px/18px) · 약관 사실 유지 · h ≤ ${w === 390 ? 280 : 320} · 3,900원 1곳 · 넘침 0`,
       okPay,

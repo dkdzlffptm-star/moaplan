@@ -468,8 +468,8 @@ try {
   });
   const pay = await readPay();
   record(
-    "②-1 390px — 페이월 문구 명료화: 옵션 카드 '팀 패스 / 지금 무료 / 출시 후 3,900원' h≤104 · 힌트 두 줄 0 · 기준 줄 '지금은 베타 기간 · 이 기기에서만 체험' / '출시 후 1명 결제로 최대 10명 · 유료 전환 예정' · CTA '30일 체험 켜기' · 칩 '실결제 없음' · 보이는 '베타' 1곳 · 무료 한도 한 문단에 포토북 일정당 30장 · 약관 '지금 (베타)' 에 베타 기간 문장 · 3,900원 1곳 · 경계 카드 아래 ≤ CTA 위 · 넘침 0",
-    Boolean(pay.priceSub && pay.launch && pay.now && pay.basis) && /^팀 패스 지금 무료 출시 후 3,900원 일정 1건 · 30일$/.test(pay.optionText) && (pay.optionH ?? 999) <= 104 && pay.hint === null && pay.hintSub === null && pay.priceSub?.text === '출시 후 3,900원' && pay.now?.text === '지금은 베타 기간 · 이 기기에서만 체험' && pay.launch?.text === '출시 후 1명 결제로 최대 10명 · 유료 전환 예정' && pay.basisParas === 1 && /지금 쓰는 기기에서 세요/.test(pay.basis?.text ?? '') && /항목별 무료 한도는 아래 표에 모았어요/.test(pay.basis?.text ?? '') && /베타 기간은 정식 출시 전까지이고, 출시 일정은 아직 정해지지 않았어요/.test(pay.termsNow ?? '') && pay.money === 1 && (pay.glanceBottom ?? 9999) <= (pay.ctaTop ?? 0) - 20 && pay.ctaText === '30일 체험 켜기' && pay.chip === '실결제 없음' && pay.betaVisible === 1 && pay.scrollW <= 390,
+    "②-1 390px — 페이월 문구 명료화: 옵션 카드 '팀 패스 / 지금 무료 / 출시 후 3,900원' h≤104 · 힌트 두 줄 0 · 기준 줄 '지금 베타 · 이 기기만' / '출시 후 1명 결제 · 최대 10명' · CTA '30일 체험 켜기' · 칩 '실결제 없음' · 보이는 '베타' 1곳 · 무료 한도 한 문단에 포토북 일정당 30장 · 약관 '지금 (베타)' 에 베타 기간 문장 · 3,900원 1곳 · 경계 카드 아래 ≤ CTA 위 · 넘침 0",
+    Boolean(pay.priceSub && pay.launch && pay.now && pay.basis) && /^팀 패스 지금 무료 출시 후 3,900원 일정 1건 · 30일$/.test(pay.optionText) && (pay.optionH ?? 999) <= 104 && pay.hint === null && pay.hintSub === null && pay.priceSub?.text === '출시 후 3,900원' && pay.now?.text === '지금 베타 · 이 기기만' && pay.launch?.text === '출시 후 1명 결제 · 최대 10명' && pay.basisParas === 1 && /지금 쓰는 기기에서 세요/.test(pay.basis?.text ?? '') && /항목별 무료 한도는 아래 표에 모았어요/.test(pay.basis?.text ?? '') && /베타 기간은 정식 출시 전까지이고, 출시 일정은 아직 정해지지 않았어요/.test(pay.termsNow ?? '') && pay.money === 1 && (pay.glanceBottom ?? 9999) <= (pay.ctaTop ?? 0) - 20 && pay.ctaText === '30일 체험 켜기' && pay.chip === '실결제 없음' && pay.betaVisible === 1 && pay.scrollW <= 390,
     pay.priceSub ? `option "${pay.optionText}" h=${pay.optionH} · now "${pay.now?.text}" · launch "${pay.launch?.text}" · basis lines=${pay.basis?.lines} "${(pay.basis?.text ?? '').slice(0, 70)}" · money=${pay.money} · glanceBottom ${pay.glanceBottom} ≤ CTA ${pay.ctaTop} · scrollW=${pay.scrollW}` : '페이월 없음',
   );
   await shot(p, '07-paywall-390');
@@ -478,7 +478,7 @@ try {
   const pay360 = await readPay();
   record(
     "②-2 360px — 옵션 카드 '지금 무료 / 출시 후 3,900원' · 기준 줄 새 문구 · 3,900원 1곳 · 가로 넘침 0",
-    Boolean(pay360.priceSub) && pay360.priceSub?.text === '출시 후 3,900원' && pay360.now?.text === '지금은 베타 기간 · 이 기기에서만 체험' && pay360.launch?.text === '출시 후 1명 결제로 최대 10명 · 유료 전환 예정' && pay360.money === 1 && pay360.scrollW <= 360,
+    Boolean(pay360.priceSub) && pay360.priceSub?.text === '출시 후 3,900원' && pay360.now?.text === '지금 베타 · 이 기기만' && pay360.launch?.text === '출시 후 1명 결제 · 최대 10명' && pay360.money === 1 && pay360.scrollW <= 360,
     pay360.priceSub ? `now "${pay360.now?.text}" · launch "${pay360.launch?.text}" · money=${pay360.money} · scrollW=${pay360.scrollW}` : '페이월 없음',
   );
   /* v23.98 ④ — '패스에서 열려요' 마지막 포토북 행이 2열 규격(같은 높이 두 칸)으로 앉았는지 390/360 실측 */

@@ -1,14 +1,14 @@
 /**
  * v23.110 화면 검증 (데모, 390×844 · 360×800) — v23.109 제3자 외부 평가 후보 4항목의 실제 화면
  *   ① 05b 페이월 중복 문구·띠 압축 — '지금 무료' 1곳(옵션 카드) · 2열 무료 칸 '계속 무료' + 4가지(같은 높이)
- *      · 중복 '계속 무료' 줄(pro-free-forever) 0 · 초록 띠 '지금은 베타 기간 · 이 기기에서만 체험'
+ *      · 중복 '계속 무료' 줄(pro-free-forever) 0 · 초록 띠 '지금 베타 · 이 기기만'
  *      · 하단 칩 '실결제 없음' + 고지 '누르면 바로 켜져요' 같은 행(sameRow) · 상자 h ≤ 32 · 넘침 0
  *   ② 05i 로그인 아코디언 문구 2줄 — 새 문장(46자 이하) · 390·360 모두 2줄(옛 3줄 문장 0)
  *   ③ '구글맵 대체' 탭 직하단 이유 힌트 — map-controls-bar 바로 아래 map-switch-fallback-hint
  *      ('구글맵 연결이 안 돼 기본 지도로 보여요' 12px) · 폴백 상자 h ≤ 40(한 줄) · 하단 map-fallback-reason 0
  *      · map-note h ≤ 110 · 03c 펼침 OSM 중복 정리 유지(map-note ≤ 165)
  *   ④ 00-home-360 클리핑 판별 — 스크롤 0에서 상단 안내 띠(게스트) 헤더 아래 온전히 보임(앱 결함 0) · 360 넘침 0
- *   ⑤ 버전 0.8.112 (v23.112) · ⑥ pageerror 0
+ *   ⑤ 버전 0.8.113 (v23.113) · ⑥ pageerror 0
  *
  *   npm run build:demo && npm run verify:v23110
  */
@@ -118,10 +118,10 @@ try {
         };
       });
       record(
-        `①-${w} 05b 페이월 압축 — 2열 무료 칸 '계속 무료' + 4가지(유료 칸과 같은 높이) · 중복 줄 0 · '지금 무료' 1곳 · 띠 '지금은 베타 기간 · 이 기기에서만 체험' · 넘침 0`,
+        `①-${w} 05b 페이월 압축 — 2열 무료 칸 '계속 무료' + 4가지(유료 칸과 같은 높이) · 중복 줄 0 · '지금 무료' 1곳 · 띠 '지금 베타 · 이 기기만' · 넘침 0`,
         Boolean(T.free && T.paid && T.option && T.now) && T.forever === null && /^계속 무료 실시간 위치 공유 · 일정 공유 · 기본 지도 · N빵 정산$/.test(T.free?.text ?? '') &&
           Math.abs((T.free?.h ?? 0) - (T.paid?.h ?? 0)) <= 1 && (T.free?.t ?? 0) === (T.paid?.t ?? 0) &&
-          T.freeNowCount === 1 && T.hasOldEnough === false && T.now?.text === '지금은 베타 기간 · 이 기기에서만 체험' &&
+          T.freeNowCount === 1 && T.hasOldEnough === false && T.now?.text === '지금 베타 · 이 기기만' &&
           /^팀 패스 지금 무료 출시 후 3,900원 일정 1건 · 30일$/.test(T.option?.text ?? '') && (T.option?.h ?? 99) <= 104 &&
           T.overflowX === false && (T.scrollW ?? 999) <= w,
         T.free ? `free ${T.free.w}×${T.free.h} "${T.free.text}" · paid h=${T.paid?.h} · forever=${T.forever ? '있음' : '0'} · 지금 무료 ${T.freeNowCount}곳 · 띠 "${T.now?.text}" · option h=${T.option?.h} · scrollW=${T.scrollW}` : '무료 칸 없음',
@@ -244,7 +244,7 @@ try {
       await p.setViewportSize({ width: w, height: h });
       await p.waitForTimeout(500);
       const M = await readNote();
-      /* v23.112 ② 계약 갱신 — 하단 상자의 보이는 고지는 걷어내고(sr-only) '지도 안내' 토글 + '지도 · OSM' 배지만 가운데 한 줄. */
+      /* v23.113 ② 계약 갱신 — 하단 상자의 보이는 고지는 걷어내고(sr-only) '지도 안내' 토글 + '지도 · OSM' 배지만 가운데 한 줄. */
       const centered = Boolean(M.block && M.toggle && M.source) &&
         Math.abs((M.block.l + M.block.r) / 2 - (M.toggle.l + M.source.r) / 2) <= 8 &&
         (M.toggle.r ?? 9999) <= (M.source.l ?? 0) + 1;

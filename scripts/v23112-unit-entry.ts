@@ -1,5 +1,5 @@
 /**
- * v23.112 단위 검증 — v23.111 제3자 외부 평가 후보(무료·웹 범위)를 실제 코드로 확인한다.
+ * v23.113 단위 검증 — v23.111 제3자 외부 평가 후보(무료·웹 범위)를 실제 코드로 확인한다.
  *   ① 05b-paywall-example 아코디언 문단 불릿화 — 3묶음(지금 (베타) / 정식 출시 후 / 데이터·복원)을
  *      짧은 불릿 목록으로 나눔(ul > li · list-disc) · 법적·환불·조건 문장 그대로 유지 · 12px/18px ·
  *      아코디언 높이 실측 398 → 화면 계약 410 이하
@@ -11,7 +11,7 @@
  *      카카오 대응 문구 · 13px·360px 한 줄 계약 유지
  *   ⑤ 게스트 이전 실수 방지·상태 문구 일관성 — GuestRestorePrompt 복원 완료 확인 줄(guest-restore-check) ·
  *      날씨 폴백 '날씨 연결이 안 돼요' 로 지도 폴백과 원칙 통일(ChecklistTab·TravelBar)
- *   ⑥ 버전·서비스워커 일치(0.8.112 / v23.112) · 검사 3종 등록
+ *   ⑥ 버전·서비스워커 일치(0.8.113 / v23.113) · 검사 3종 등록
  *   ⑦ 무료 원칙·보류 항목 불변 · animate-spin motion-reduce 동반
  *
  *   npm run verify:v23112:unit
@@ -20,7 +20,6 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { APP_VERSION, APP_VERSION_LABEL, BUILD_TAG, SW_CACHE_VERSION } from '../src/lib/version';
 import { MAP_TEXT } from '../src/lib/mapCopy';
-import { EXAMPLE_GUEST_COUNT, EXAMPLE_POLL_COUNT, exampleCollab } from '../src/lib/exampleCollab';
 
 const results: { name: string; ok: boolean; detail: string }[] = [];
 function check(name: string, fn: () => string) {
@@ -76,30 +75,18 @@ check('① 05b-paywall-example 아코디언 불릿화 — 3묶음 ul>li(list-dis
 });
 
 /* ② */
-check('② 00-home 예시 카드 협업 수치 — 시드 0/0 예시만 투표 3·일행 2(data-example) · 실제 활동·내 일정은 실제 수치', () => {
-  ok(EXAMPLE_POLL_COUNT === 3 && EXAMPLE_GUEST_COUNT === 2, '예시 수치 상수가 바뀌었다');
-  const seed = { id: 'seongsu-date-abcde', share_slug: 'seongsu-date-abcde' };
-  const bare = exampleCollab(seed, 0, 0);
-  ok(bare.example === true && bare.polls === 3 && bare.guests === 2, '0/0 예시 일정에 예시 수치가 적용되지 않는다');
-  ok(exampleCollab({ id: 'plan_seongsu', share_slug: 'seongsu-saturday' }, 0, 0).example === true, '데모 예시 id 도 예시로 인정해야 한다');
-  const actual = exampleCollab({ id: 'plan_jeju', share_slug: null }, 0, 1);
-  ok(actual.example === false && actual.polls === 0 && actual.guests === 1, '활동이 있는 예시(제주 0/1)는 실제 수치여야 한다');
-  const own = exampleCollab({ id: 'plan_custom_1', share_slug: 'jeju-trip' }, 0, 0);
-  ok(own.example === false && own.polls === 0 && own.guests === 0, '내 일정 0/0 에 예시 수치가 붙으면 안 된다');
-  const osaka = exampleCollab({ id: 'plan_osaka', share_slug: 'osaka-2n3d' }, 1, 2);
-  ok(osaka.example === false && osaka.polls === 1 && osaka.guests === 2, '데모 오사카(1/2)는 실제 수치여야 한다');
-  ok(exampleCollab(null, 0, 0).example === false, 'plan 이 없을 때 예시가 붙으면 안 된다');
-
+check('② 00-home 예시 카드 협업 수치(v23.113 ① 회귀) — 실제 수치 그대로(운영 DB 시드 0/0 → 투표 0 · 일행 0 · 예시 수치 조작 0) · 예시 배지·0 힌트 유지', () => {
   const home = code('src/components/HomeScreen.tsx');
-  ok(/import \{ exampleCollab \} from '\.\.\/lib\/exampleCollab'/.test(home), 'HomeScreen 이 exampleCollab 을 쓰지 않는다');
-  ok(/const collab = exampleCollab\(plan, openPolls, guests\)/.test(home) && /const heroCollab = exampleCollab\(hero, heroOpenPolls, heroGuests\)/.test(home), '카드·히어로에 exampleCollab 연결이 없다');
-  ok(/data-example=\{collab\.example \? '1' : undefined\}/.test(home) && /data-example=\{heroCollab\.example \? '1' : undefined\}/.test(home), '예시 수치 표식(data-example)이 없다');
+  ok(!/exampleCollab/.test(home), 'v23.113 의 표시 전용 예시 수치(exampleCollab)가 남아 있다');
+  ok(!/EXAMPLE_POLL_COUNT|EXAMPLE_GUEST_COUNT/.test(home), '예시 수치 상수가 남아 있다');
+  ok(!/data-example/.test(home), 'data-example 표식이 남아 있다');
+  ok(/const shownPolls = openPolls;/.test(home) && /const shownGuests = guests;/.test(home), '카드 협업 수치가 실제 값(openPolls·guests)이 아니다');
+  ok(/const heroShownPolls = heroOpenPolls;/.test(home) && /const heroShownGuests = heroGuests;/.test(home), '히어로 협업 수치가 실제 값(heroOpenPolls·heroGuests)이 아니다');
   ok(/data-testid="plan-example-badge"/.test(home) && /data-testid="plan-card-poll-zero"/.test(home) && /data-testid="plan-card-people-zero"/.test(home), "'예시' 배지·0 상태 힌트 계약이 사라졌다");
   ok(/tr\('투표 0', 'Vote 0'\)/.test(home) && /tr\('일행 0', 'Crew 0'\)/.test(home), '0 상태 문구가 사라졌다');
-  /* 표시 전용 — 저장 데이터·DB 를 건드리지 않는다 */
-  const lib = code('src/lib/exampleCollab.ts');
-  ok(!/supabase|localStorage|fetch\(|insert|update/i.test(lib), 'exampleCollab 이 저장·네트워크를 건드린다');
-  return 'exampleCollab: 시드 0/0 → 3/2(example) · 실제·내 일정 불변 · data-example · 예시 배지·0힌트 유지';
+  ok(/data-state=\{heroShownPolls > 0 \? 'active' : 'zero'\}/.test(home) && /data-state=\{heroShownGuests > 0 \? 'active' : 'zero'\}/.test(home), '히어로 data-state 가 실제 수치 기준이 아니다');
+  ok(!/src\/lib\/exampleCollab/.test(home), 'exampleCollab import 가 남았다');
+  return '실제 수치 그대로(0/0 → 투표 0 · 일행 0) · data-example 0 · 예시 배지·0힌트 유지';
 });
 
 /* ③ */
@@ -151,15 +138,15 @@ check("⑤ 게스트 이전 실수 방지·상태 문구 일관성 — guest-res
 });
 
 /* ⑥ */
-check('⑥ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.112 검사 3종 등록', () => {
+check('⑥ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.113 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.112' && BUILD_TAG === 'v23.112', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.113' && BUILD_TAG === 'v23.113', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.112', BUILD_TAG);
-  ok(pkg.version === '0.8.112', pkg.version);
+  ok(BUILD_TAG === 'v23.113', BUILD_TAG);
+  ok(pkg.version === '0.8.113', pkg.version);
   for (const name of ['verify:v23112:unit', 'verify:v23112', 'v23112-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -173,7 +160,6 @@ check('⑦ 무료 원칙·보류 항목 불변 · animate-spin motion-reduce 동
     code('src/components/GuestSaveSheet.tsx'),
     code('src/components/GuestRestorePrompt.tsx'),
     code('src/components/HomeScreen.tsx'),
-    code('src/lib/exampleCollab.ts'),
   ].join('\n');
   ok(!/service_role/.test(all), 'service_role 키가 들어갔다');
   ok(!/결제하기|카드 등록|purchase\(/.test(all), '결제·카드 흐름이 생겼다');
@@ -200,5 +186,5 @@ check('⑦ 무료 원칙·보류 항목 불변 · animate-spin motion-reduce 동
 });
 
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.112 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.113 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

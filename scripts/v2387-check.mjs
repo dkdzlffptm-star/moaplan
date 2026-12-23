@@ -177,7 +177,7 @@ try {
       pay.groups.every((g) => g.fs === 12 && g.lh === 18) &&
       facts.every((f) => pay.text.includes(f)) && pay.hasBullet === false &&
       pay.money === 1 &&
-      (pay.h ?? 999) <= 410 /* v23.112 ① 불릿화로 문단 줄 수 증가(실측 398) — 410 이하 유지 */ && pay.scrollW <= w; /* v23.95 ④ 베타 기간 문장 +18px */
+      (pay.h ?? 999) <= 410 /* v23.113 ① 불릿화로 문단 줄 수 증가(실측 398) — 410 이하 유지 */ && pay.scrollW <= w; /* v23.95 ④ 베타 기간 문장 +18px */
     record(
       `① ${w}px — 페이월 이용 안내 3묶음(지금 (베타) / 정식 출시 후 / 데이터·복원 · 12px/18px) · 불릿 7줄 제거 · 약관 사실 유지 · h ≤ ${w === 390 ? 280 : 320} · 3,900원 1곳 · 넘침 0`,
       okPay,

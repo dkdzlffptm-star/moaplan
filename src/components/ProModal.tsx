@@ -101,15 +101,19 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
            * 아래 경계 카드가 한 줄로 갖고 있으므로 여기서 두 번 말하지 않는다
            * (3자 공통 지적: "무료/유료 경계가 문단·카드·접힌 표로 흩어져 있어 한 화면에서 안 읽힌다").
            */}
-          <p className="mt-0 text-[12.5px] leading-snug text-ink-soft" data-testid="pro-positioning">
+          <p className="mt-0 text-[12px] leading-snug text-ink-soft" data-testid="pro-positioning">
             {/*
              * v23.69 ③ — '무료 대비 팀 패스만의 실질적 차이'를 한 줄로 분명히(GPT·Gemini: "혜택이 CSV·PDF에 집중").
              * 무료 한도(AI 2회·영수증 3장)와의 차이를 문장 안에 직접 대비하고, 리포트·오프라인 팩을 함께 말한다.
              * 두 축('링크 하나로'·'일행과 함께')과 2~3줄 계약(v2346 ②)은 유지.
              */}
+            {/*
+             * v23.113 ② — 상단 보조문 1줄 압축(3자 공통: 접힌 페이월 밀도 높음). 혜택 목록은 바로 아래
+             * 경계 상자·격자가 맡고, 여기서는 위치 한 줄(링크 하나로 일행과 함께)과 차이 한 단어(한도 없이)만 말한다.
+             */}
             {tr(
-              '링크 하나로 일행과 함께 짜는 일정 — 팀 패스는 한도 없이 리포트 CSV·PDF·오프라인 팩까지 열어요.',
-              'One link, one shared plan for your crew — Team Pass unlocks reports (CSV·PDF) and the offline pack, no limits.',
+              '링크 하나로 일행과 함께 — 팀 패스는 한도 없이',
+              'One link for your crew — Team Pass has no limits',
             )}
           </p>
         </div>
@@ -278,22 +282,21 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
            * 한 상자 안 두 줄이던 기준 줄을 왼쪽 초록(지금) 띠 · 아래 호박(출시 후) 띠로 갈라 두 상태가 섞여 읽히지 않게 한다.
            * 문구·testid(pro-free-baseline / pro-status-now / pro-status-launch)는 그대로다.
            */}
-          <div className="border-b border-[#F3E6CE] text-center text-[12px]" data-testid="pro-free-baseline">
-            {/* v23.111 ③ — 초록·호박 띠의 배경·글자 대비·굵기를 한 단계 차분하게 낮춰 CTA('30일 체험 켜기')로 시선이 가게.
-                (초록 #12724B/F1F8F3 5.51:1 → #3A7B64/F4F9F6 4.70:1 · 호박 #8A5A08/FFFBF2 5.73:1 → #8A6A24/FDFAF3 4.83:1 — 둘 다 4.5:1 이상)
-                문구도 '이 기기 1대에서만' → '이 기기에서만 체험'(자연스러운 말로). */}
-            <div className="bg-[#F4F9F6] px-2.5 py-[1px]" data-testid="pro-status-now-row">
-              <p className="flex flex-wrap items-center justify-center gap-x-1 text-[12px] font-bold leading-4 text-[#3A7B64]" data-testid="pro-status-now">
+          <div className="border-b border-[#EEF1F5] text-center text-[12px]" data-testid="pro-free-baseline">
+            {/* v23.113 ② — v23.104 ② 이래 초록·호박 두 띠로 나눠 두었던 상태 줄을 **한 줄 띠**로 합친다(Gemini·GPT·Haiku 공통 지적:
+                접힌 페이월의 띠·박스·칩 밀도). 요지는 그대로 — 지금은 베타(이 기기만) → 출시 후 1명 결제로 최대 10명.
+                '유료 전환 예정'은 바로 위 옵션 카드 '출시 후 3,900원'과 같은 말이라 걷어내고,
+                가격 3,900원 표기 1곳(v23.43 ④)·두 사실·testid(pro-status-now / pro-status-launch)는 유지한다.
+                초록·호박 글자색 대비는 4.5:1 이상(4.70·4.83) 그대로다. */}
+            <div className="flex items-center justify-center gap-1 bg-[#F4F9F6] px-1 py-[1px]" data-testid="pro-status-now-row">
+              <p className="flex min-w-0 items-center gap-1 whitespace-nowrap text-[12px] font-bold leading-4 text-[#3A7B64]" data-testid="pro-status-now">
                 <span className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[#3A7B64]" aria-hidden="true" />
-                {/* v23.106 ① — 페이월 무료 문구 다이어트: '지금 무료·실결제 없음' 반복 4곳 → 2곳(가격 박스 '지금 무료' + CTA 칩).
-                    이 기준 줄은 '무료'를 빼고 기간·기기만 말한다(Gemini Pro: 4회 반복이 CTA 집중도를 깎음). */}
-                {tr('지금은 베타 기간 · 이 기기에서만 체험', 'Beta period now · trial on this device only')}
+                {tr('지금 베타 · 이 기기만', 'Beta now · this device only')}
               </p>
-            </div>
-            <div className="border-t border-[#F3E6CE] bg-[#FDFAF3] px-2.5 py-[1px]" data-testid="pro-status-launch-row">
-              <p className="mt-0 flex flex-wrap items-center justify-center gap-x-1 text-[12px] font-semibold leading-4 text-[#8A6A24]" data-testid="pro-status-launch">
+              <span aria-hidden="true" className="shrink-0 text-[12px] font-bold leading-4 text-ink-faint">→</span>
+              <p className="flex min-w-0 items-center gap-1 whitespace-nowrap text-[12px] font-semibold leading-4 text-[#8A6A24]" data-testid="pro-status-launch">
                 <span className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[#B08A3E]" aria-hidden="true" />
-                {tr('출시 후 1명 결제로 최대 10명 · 유료 전환 예정', 'After launch: one payer, up to 10 people · paid plan')}
+                {tr('출시 후 1명 결제 · 최대 10명', 'After launch: 1 payer · up to 10')}
               </p>
             </div>
           </div>

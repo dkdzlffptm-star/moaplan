@@ -1,15 +1,15 @@
 /**
- * v23.112 화면 검증 (데모, 390×844 · 360×800) — v23.110 제3자 외부 평가 후보 4항목의 실제 화면
+ * v23.113 화면 검증 (데모, 390×844 · 360×800) — v23.110 제3자 외부 평가 후보 4항목의 실제 화면
  *   ① 00-home-360 FAB 겹침 해소 — 360×800 기본 뷰포트(scroll 0)에서 하단 두 버튼이 왼쪽 세로 배치
  *      (row paddingRight 112px · flex-col · items-start)로 '+ 새 일정' FAB(오른쪽 고정) 왼쪽에 머문다 ·
  *      390×844 는 가운데 한 줄 그대로 · 두 폭 모두 가로 넘침 0
  *   ② 03-map-basic 하단 폴백 상자 — 보이는 '기본 지도로 보는 중' 0(고지는 sr-only 1×1) ·
  *      '지도 안내 ▾' + '지도 · OSM' 이 상자 가운데 한 줄 · 상자 h ≤ 32 · map-note h ≤ 110 ·
  *      탭 직하단 힌트 13px · 360px 에서 잘림 0(span scrollWidth ≤ clientWidth) · 03c 펼침 중복 정리 유지
- *   ③ 페이월 초록·호박 띠 — '지금은 베타 기간 · 이 기기에서만 체험' · 배경 rgb(244,249,246)/rgb(253,250,243) ·
+ *   ③ 페이월 초록·호박 띠 — '지금 베타 · 이 기기만' · 배경 rgb(244,249,246)/rgb(253,250,243) ·
  *      글자 rgb(58,123,100) 700 / rgb(138,106,36) 600 · 한 줄(h ≤ 16) · CTA '30일 체험 켜기'
  *   ④ 게스트 백업 안내 새 문구 — guest-restore-body(복원 안내 본문 13px) 390·360 2줄 이하 / 홈 가져오기 본문(12px) 2줄 이하
- *   ⑤ 버전 0.8.112 (v23.112) · ⑥ pageerror 0
+ *   ⑤ 버전 0.8.113 (v23.113) · ⑥ pageerror 0
  *
  *   npm run build:demo && npm run verify:v23111
  */
@@ -78,7 +78,7 @@ const enterGuest = async (p) => {
   }
 };
 const HINT = '구글맵 연결이 안 돼 기본 지도로 보여요';
-const NOW = '지금은 베타 기간 · 이 기기에서만 체험';
+const NOW = '지금 베타 · 이 기기만';
 const RESTORE_BODY = "게스트 때 받은 백업 파일을 이 계정으로 옮겨요 — 마이 › '백업 파일에서 복원'을 누르면 새 일정으로 불러와요.";
 const IMPORT_BODY = "백업 파일을 이 계정으로 옮겨요 — 마이 › '백업 파일에서 복원'을 누르면 새 일정으로 불러와요.";
 
@@ -244,13 +244,14 @@ try {
         return { now: one('pro-status-now'), launch: one('pro-status-launch'), nowRow: one('pro-status-now-row'), launchRow: one('pro-status-launch-row'), baseline: one('pro-free-baseline'), cta: one('pro-trial-start'), option: one('pro-option-team'), scrollW: document.documentElement.scrollWidth, overflowX: dlg ? dlg.scrollWidth > dlg.clientWidth + 1 : null };
       });
       record(
-        `③-${w} 페이월 띠 톤 다운 — '${NOW}' 12px 700 rgb(58,123,100) on rgb(244,249,246) · 출시 후 띠 600 rgb(138,106,36) on rgb(253,250,243) · 각 한 줄(h ≤ 16) · CTA '30일 체험 켜기' · 넘침 0`,
-        Boolean(T.now && T.launch && T.nowRow && T.launchRow && T.cta) &&
+        `③-${w} 페이월 띠 톤 다운(v23.113 한 줄 통합) — '${NOW}' 12px 700 rgb(58,123,100) · 출시 후 600 rgb(138,106,36) · 한 줄 띠(rgb(244,249,246))에 나란히(같은 줄) · 각 h ≤ 16 · CTA '30일 체험 켜기' · 넘침 0`,
+        Boolean(T.now && T.launch && T.nowRow && !T.launchRow && T.cta) &&
           T.now?.text === NOW && T.now?.weight === '700' && T.now?.color === 'rgb(58, 123, 100)' && T.nowRow?.bg === 'rgb(244, 249, 246)' && (T.now?.h ?? 99) <= 16 &&
-          T.launch?.weight === '600' && T.launch?.color === 'rgb(138, 106, 36)' && T.launchRow?.bg === 'rgb(253, 250, 243)' && (T.launch?.h ?? 99) <= 16 &&
-          /^출시 후 1명 결제로 최대 10명 · 유료 전환 예정$/.test(T.launch?.text ?? '') &&
-          T.cta?.text === '30일 체험 켜기' && (T.baseline?.h ?? 99) <= 40 && T.overflowX === false && (T.scrollW ?? 999) <= w,
-        T.now ? `now h=${T.now.h} ${T.now.weight} ${T.now.color} on ${T.nowRow?.bg} · launch h=${T.launch?.h} ${T.launch?.weight} ${T.launch?.color} on ${T.launchRow?.bg} · baseline h=${T.baseline?.h} · CTA "${T.cta?.text}" · scrollW=${T.scrollW}` : '페이월 없음',
+          T.launch?.weight === '600' && T.launch?.color === 'rgb(138, 106, 36)' && T.nowRow?.bg === 'rgb(244, 249, 246)' && (T.launch?.h ?? 99) <= 16 &&
+          Math.abs((T.now?.t ?? 0) - (T.launch?.t ?? 99)) <= 2 &&
+          /^출시 후 1명 결제 · 최대 10명$/.test(T.launch?.text ?? '') &&
+          T.cta?.text === '30일 체험 켜기' && (T.baseline?.h ?? 99) <= 24 && T.overflowX === false && (T.scrollW ?? 999) <= w,
+        T.now ? `now h=${T.now.h}@${T.now.t} ${T.now.weight} ${T.now.color} on ${T.nowRow?.bg} · launch h=${T.launch?.h}@${T.launch?.t} ${T.launch?.weight} ${T.launch?.color} · launchRow=${T.launchRow ? '있음' : '없음'} · baseline h=${T.baseline?.h} · CTA "${T.cta?.text}" · scrollW=${T.scrollW}` : '페이월 없음',
       );
       await shot(p, `03-paywall-bands-${w}`);
     }
@@ -323,5 +324,5 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.112 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.113 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

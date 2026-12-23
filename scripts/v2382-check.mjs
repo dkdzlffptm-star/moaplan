@@ -281,7 +281,7 @@ try {
     });
     const okPay =
       Boolean(pay.baseline && pay.card && pay.example && pay.paid) &&
-      /지금은 베타 기간 · 이 기기에서만 체험/.test(pay.baseline?.text ?? '') && /출시 후 1명 결제로 최대 10명 · 유료 전환 예정/.test(pay.baseline?.text ?? '') &&
+      /지금 베타 · 이 기기만/.test(pay.baseline?.text ?? '') && /출시 후 1명 결제 · 최대 10명/.test(pay.baseline?.text ?? '') &&
       pay.baselineFs === 12 && pay.basisFs === 12 &&
       (pay.baseline?.h ?? 99) <= 56 &&
       pay.money === 1 &&

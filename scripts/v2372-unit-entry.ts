@@ -42,8 +42,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.112', BUILD_TAG);
-  ok(pkg.version === '0.8.112', pkg.version);
+  ok(BUILD_TAG === 'v23.113', BUILD_TAG);
+  ok(pkg.version === '0.8.113', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -137,27 +137,27 @@ check('④ 지도 한계 줄 — 9.5px → 11px · 한 줄 전체 폭(자세히 
 });
 
 /* ⑤ */
-check('⑤ 홈 게스트 백업 카드 밀도 — 제목 옆 CTA · 막대+3단계 한 줄 · 상태 한 줄 · 긴 경로는 시트로', () => {
+check('⑤ 홈 게스트 백업 띠(v23.113 ④ 1줄 슬림) — 아이콘·게스트 · 막대(w-4)+3단계 한 줄 · 백업 저장 CTA · 상태 문구는 sr-only/aria · 긴 경로는 시트로', () => {
   const hs = code('src/components/HomeScreen.tsx');
   const at = hs.indexOf('data-testid="home-guest-backup-nudge"');
   ok(at > 0, 'home-guest-backup-nudge 가 없다');
   const block = hs.slice(at - 500, at + 4200);
-  /* 제목 옆에 CTA(백업 저장) — 제목 줄이 flex justify-between */
-  const titleAt = block.indexOf('게스트 일정, 백업해 두면 안심이에요');
+  /* v23.113 ④ — 한 줄 인라인 띠(3줄 카드 → 1줄): flex items-center · py-1 */
+  ok(/flex w-full items-center gap-1 rounded-xl[^"]*px-2\.5 py-1 /.test(block.slice(0, 900)), '한 줄 인라인 띠(flex items-center · py-1)가 아니다');
+  ok(/aria-label=\{tr\(`게스트 일정, 백업해 두면 안심이에요/.test(block), '접근성 이름(아직 백업·마지막 백업)이 없다');
   const ctaAt = block.indexOf("tr('백업 저장', 'Back up')");
-  ok(titleAt > 0 && ctaAt > titleAt && ctaAt - titleAt < 400, "제목 옆에 '백업 저장' CTA 가 없다");
-  ok(/flex items-center justify-between gap-1\.5/.test(block.slice(titleAt - 400, titleAt)), '제목·CTA 가 한 줄 양끝 정렬이 아니다');
+  ok(ctaAt > 0, "한 줄 오른쪽 '백업 저장' CTA 가 없다");
   /* 진행 막대 + 3단계가 한 줄(부모 flex items-center) 안에 나란히 */
   const progAt = block.indexOf('data-testid="home-guest-backup-progress"');
   const barAt = block.indexOf('data-testid="home-guest-backup-bar"');
   const statAt = block.indexOf('data-testid="home-guest-backup-status"');
   ok(progAt > 0 && barAt > progAt && statAt > barAt, '진행 막대·상태 줄 구조가 아니다');
-  ok(/mt-1 flex items-center gap-1\.5/.test(block.slice(progAt - 200, progAt)), '진행 막대와 상태가 한 줄 flex 가 아니다');
-  ok(/flex w-10 shrink-0 items-center gap-0\.5/.test(block.slice(barAt - 200, barAt)), '막대가 상태 옆 고정 폭(w-10)이 아니다');
+  ok(/flex min-w-0 flex-1 items-center gap-1/.test(block.slice(progAt - 200, progAt)), '진행 막대와 상태가 한 줄 flex 가 아니다');
+  ok(/flex w-3 shrink-0 items-center gap-0\.5/.test(block.slice(barAt - 200, barAt)), '막대가 상태 옆 고정 폭(w-3)이 아니다');
   for (const word of ['1/2 백업 저장 완료', '1/2 백업 저장 확인 전', '1/2 백업 저장', '2/2 로그인 → 복원']) {
     ok(block.includes(word), `홈 게스트 상태 줄에 '${word}' 가 없다`);
   }
-  ok(/data-testid="home-guest-backup-state"/.test(block) && /아직 백업한 적 없어요/.test(block) && /기기를 바꿔도 이어가요/.test(block), '상태 한 줄 문구가 없다');
+  ok(/<span className="sr-only" data-testid="home-guest-backup-state">\{guestBackupStateText\}<\/span>/.test(block) && /아직 백업한 적 없어요/.test(hs) && /기기를 바꿔도 이어가요/.test(hs), '접근성용 상태 문구(sr-only)가 없다');
   /* 홈 카드에서는 긴 경로 줄을 거두고 시트에 집중 */
   ok(!/data-testid="home-guest-backup-path"/.test(hs), '홈 카드에 긴 경로 줄(home-guest-backup-path)이 남았다');
   const g = code('src/components/GuestSaveSheet.tsx');

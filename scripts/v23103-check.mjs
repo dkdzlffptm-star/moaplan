@@ -23,7 +23,7 @@
  *   ⑱ v23.110 ③ 로그인 직후 복원 안내 한 줄(me-login-restore-hint) — 데모 전환 시나리오 · 390
  *   ⑲ v23.110 ④ 페이월 무료 → 팀 패스 범례·색 분리 — pro-unlock-legend · 문구 계약 유지 · 카드 ≤ CTA 위 · 390/360
  *   ⑳ v23.110 ④-b 05h 상단 고지 압축 — 랜드마크 후속 안내 중 요약 카드 숨김(첫 장소 카드가 첫 화면 안) · 닫으면 복귀 · 390
- *   ⑧ 버전 0.8.112 (v23.112) · ⑨ pageerror 0
+ *   ⑧ 버전 0.8.113 (v23.113) · ⑨ pageerror 0
  *
  *   npm run build:demo && npm run verify:v23103
  */
@@ -1195,7 +1195,7 @@ try {
       const P = await readPay103();
       const c0 = P.cells[0];
       const ok = Boolean(P.now && P.launch && P.note && P.chip && P.liCount === 5 && c0) &&
-        P.now?.text === '지금은 베타 기간 · 이 기기에서만 체험' && P.launch?.text === '출시 후 1명 결제로 최대 10명 · 유료 전환 예정' &&
+        P.now?.text === '지금 베타 · 이 기기만' && P.launch?.text === '출시 후 1명 결제 · 최대 10명' &&
         P.note?.text === '누르면 바로 켜져요' && !/출시 후/.test(P.note?.text ?? '') && (P.note?.h ?? 99) <= 24 && P.note?.fs === 12.5 &&
         P.countLaunchOne === 1 && P.hasDupNote === false &&
         P.chip?.text === '실결제 없음' && (P.chip?.top ?? -1) >= (P.cta?.bottom ?? 9999) - 1 && (P.chip?.top ?? 9999) - (P.cta?.bottom ?? 0) <= 24 &&

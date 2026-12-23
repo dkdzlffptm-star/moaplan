@@ -1,15 +1,15 @@
 /**
- * v23.112 단위 검증 — v23.110 제3자 외부 평가 후보 4건(무료 범위)을 실제 코드로 확인한다.
+ * v23.113 단위 검증 — v23.110 제3자 외부 평가 후보 4건(무료 범위)을 실제 코드로 확인한다.
  *   ① 00-home-360 기본 뷰포트 FAB 겹침 — 380px 이하에서 하단 두 버튼을 왼쪽 정렬 세로 배치(우측 112px 비움)
  *      → '+ 새 일정' FAB(오른쪽 고정)와 겹치지 않는다 · 390px 이상은 가운데 한 줄 그대로
  *   ② 03-map-basic 하단 폴백 상자 이중 고지 해소 — 하단 상자의 보이는 '기본 지도로 보는 중' 문구 제거 ·
  *      sr-only 고지는 유지 · '지도 안내 ▾' + '지도 · OSM' 칩만 가운데 한 줄 ·
  *      탭 직하단 힌트(map-switch-fallback-hint) 12→13px · 영문 힌트 360px 한 줄
  *   ③ 페이월 초록·호박 띠 톤 다운 — 초록 #3A7B64/#F4F9F6 (4.70:1) font-bold · 호박 #8A6A24/#FDFAF3 (4.83:1) font-semibold ·
- *      문구 '지금은 베타 기간 · 이 기기에서만 체험' · CTA '30일 체험 켜기' 불변
+ *      문구 '지금 베타 · 이 기기만' · CTA '30일 체험 켜기' 불변
  *   ④ 게스트 백업 안내 행동 동사 중심 통일 — GuestRestorePrompt 본문/안내 · 홈 게스트 가져오기 본문을
  *      '옮겨요 → 누르면 불러와요' 문구 체계로 정리(자동 이관 약속 0)
- *   ⑤ 버전·서비스워커 일치(0.8.112 / v23.112) · 검사 3종 등록
+ *   ⑤ 버전·서비스워커 일치(0.8.113 / v23.113) · 검사 3종 등록
  *   ⑥ 무료 원칙·보류 항목 불변 · animate-spin motion-reduce 동반
  *
  *   npm run verify:v23111:unit
@@ -85,16 +85,16 @@ check("② 03-map-basic 하단 폴백 상자 이중 고지 해소 — 보이는 
 });
 
 /* ③ */
-check("③ 페이월 초록·호박 띠 톤 다운 — 초록 #3A7B64/#F4F9F6(4.70:1) font-bold · 호박 #8A6A24/#FDFAF3(4.83:1) font-semibold · '지금은 베타 기간 · 이 기기에서만 체험'", () => {
+check("③ 페이월 초록·호박 띠 톤 다운 — 초록 #3A7B64/#F4F9F6(4.70:1) font-bold · 호박 #8A6A24/#FDFAF3(4.83:1) font-semibold · '지금 베타 · 이 기기만'", () => {
   const pro = code('src/components/ProModal.tsx');
-  ok(pro.includes("tr('지금은 베타 기간 · 이 기기에서만 체험', 'Beta period now · trial on this device only')"), '초록 띠 문구가 바뀌었다');
+  ok(pro.includes("tr('지금 베타 · 이 기기만', 'Beta now · this device only')"), '초록 띠 문구가 바뀌었다');
   ok(!pro.includes('이 기기 1대에서만'), "'이 기기 1대에서만' 이 남았다");
   ok(!/bg-\[#F1F8F3\] px-2\.5 py-\[1px\]/.test(pro) && !/text-\[#12724B\][\s\S]{0,80}pro-status-now/.test(pro), '뜬 밴드에 옛 초록 톤(#12724B/#F1F8F3)이 남았다');
-  ok(/bg-\[#F4F9F6\][\s\S]{0,200}data-testid="pro-status-now"/.test(pro), '초록 띠 배경이 바뀌지 않았다');
-  ok(/text-\[12px\] font-bold leading-4 text-\[#3A7B64\][\s\S]{0,120}data-testid="pro-status-now"/.test(pro), '초록 띠 글자 톤/굵기가 바뀌지 않았다');
-  ok(/bg-\[#FDFAF3\][\s\S]{0,200}data-testid="pro-status-launch"/.test(pro), '호박 띠 배경이 바뀌지 않았다');
-  ok(/text-\[12px\] font-semibold leading-4 text-\[#8A6A24\][\s\S]{0,120}data-testid="pro-status-launch"/.test(pro), '호박 띠 글자 톤/굵기가 바뀌지 않았다');
-  ok(pro.includes("tr('출시 후 1명 결제로 최대 10명 · 유료 전환 예정', 'After launch: one payer, up to 10 people · paid plan')"), '호박 띠 문구가 바뀌었다');
+  ok(/bg-\[#F4F9F6\][\s\S]{0,200}data-testid="pro-status-now"/.test(pro), '한 줄 상태 띠 배경(#F4F9F6)이 바뀌지 않았다');
+  ok(/text-\[12px\] font-bold leading-4 text-\[#3A7B64\][\s\S]{0,120}data-testid="pro-status-now"/.test(pro), '지금 상태 글자 톤/굵기가 바뀌지 않았다');
+  ok(/data-testid="pro-status-launch"/.test(pro) && !/pro-status-launch-row/.test(pro), 'v23.113 한 줄 띠(출시 후 상태가 같은 줄)가 아니다');
+  ok(/text-\[12px\] font-semibold leading-4 text-\[#8A6A24\][\s\S]{0,120}data-testid="pro-status-launch"/.test(pro), '호박 글자 톤/굵기가 바뀌지 않았다');
+  ok(pro.includes("tr('출시 후 1명 결제 · 최대 10명', 'After launch: 1 payer · up to 10')"), '호박 띠 문구가 바뀌었다');
   ok(pro.includes("tr('30일 체험 켜기', 'Start the 30-day trial')"), 'CTA 가 바뀌었다');
   /* 대비 계산(상대 휘도) */
   const lum = (hex: string) => {
@@ -110,7 +110,7 @@ check("③ 페이월 초록·호박 띠 톤 다운 — 초록 #3A7B64/#F4F9F6(4.
   const a = ratio('#8A6A24', '#FDFAF3');
   ok(g >= 4.5 && g < 5.2, `초록 띠 대비 ${g.toFixed(2)} 가 차분한 범위(4.5~5.2)가 아니다`);
   ok(a >= 4.5 && a < 5.2, `호박 띠 대비 ${a.toFixed(2)} 가 차분한 범위(4.5~5.2)가 아니다`);
-  return `초록 ${g.toFixed(2)}:1 font-bold · 호박 ${a.toFixed(2)}:1 font-semibold · 문구 '이 기기에서만 체험'`;
+  return `초록 ${g.toFixed(2)}:1 font-bold · 호박 ${a.toFixed(2)}:1 font-semibold · 한 줄 상태 띠(v23.113) '지금 베타 · 이 기기만 → 출시 후 1명 결제 · 최대 10명'`;
 });
 
 /* ④ */
@@ -131,15 +131,15 @@ check("④ 게스트 백업 안내 행동 동사 중심 통일 — GuestRestoreP
 });
 
 /* ⑤ */
-check('⑤ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.112 검사 3종 등록', () => {
+check('⑤ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.113 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
   ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.112', BUILD_TAG);
-  ok(pkg.version === '0.8.112', pkg.version);
+  ok(BUILD_TAG === 'v23.113', BUILD_TAG);
+  ok(pkg.version === '0.8.113', pkg.version);
   for (const name of ['verify:v23111:unit', 'verify:v23111', 'v23111-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -179,5 +179,5 @@ check('⑥ 무료 원칙·보류 항목 불변 · animate-spin motion-reduce 동
 });
 
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.112 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.113 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

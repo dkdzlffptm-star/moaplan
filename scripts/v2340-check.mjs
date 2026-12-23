@@ -153,7 +153,7 @@ try {
       };
     });
     /* v23.98 ③ — '베타'는 기준 줄(pro-status-now) 한 곳으로 모았다(CTA·칩에는 없다). */
-    const ctaHasBeta = /지금은 베타 기간/.test(pay?.now ?? '');
+    const ctaHasBeta = /지금 베타/.test(pay?.now ?? '');
     /* v23.43 ②: CTA 가 '베타 무료 체험 30일 켜기'로 바뀌었다(가격·무료가 한 화면에 섞이던 것을 한 뜻으로).
        중복 금지 규칙도 그에 맞춘다 — 베타는 CTA 한 곳, 고지는 '지금 조건(결제·갱신·해지)', 힌트는 '기기·인원'. */
     record('③ 페이월 — 보이는 베타 문장 3곳 이하', Boolean(pay) && (pay.visible <= 3), `${pay?.visible ?? '?'}곳 · ${JSON.stringify(pay?.unique ?? [])}`);

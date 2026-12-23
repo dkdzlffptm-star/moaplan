@@ -40,8 +40,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.112', BUILD_TAG);
-  ok(pkg.version === '0.8.112', pkg.version);
+  ok(BUILD_TAG === 'v23.113', BUILD_TAG);
+  ok(pkg.version === '0.8.113', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -119,7 +119,8 @@ check("④ 홈 협업 상시 인지 — 카드 0 상태는 상단 줄 흐린 힌
   ok(/heroShownPolls > 0 \? 'text-brand-700' : 'text-ink-soft'/.test(hs), '히어로 투표 0 흐림이 없다');
   ok(/heroShownGuests > 0 \? 'text-brand-700' : 'text-ink-soft'/.test(hs), '히어로 일행 0 흐림이 없다(v23.84 ② 활성=brand-700)');
   ok(/heroShownPolls > 0 \? tr\(`투표 \$\{heroShownPolls\}`, `Vote \$\{heroShownPolls\}`\) : tr\('투표 0', 'Vote 0'\)/.test(hs), '히어로 0 문구가 투표 0 이 아니다');
-  ok(/data-state=\{heroCollab\.example \? 'example' : heroShownPolls > 0 \? 'active' : 'zero'\}/.test(hs) && /data-state=\{heroCollab\.example \? 'example' : heroShownGuests > 0 \? 'active' : 'zero'\}/.test(hs), '히어로 0 상태 표시가 없다');
+  ok(/data-state=\{heroShownPolls > 0 \? 'active' : 'zero'\}/.test(hs) && /data-state=\{heroShownGuests > 0 \? 'active' : 'zero'\}/.test(hs), '히어로 0 상태 표시가 없다(v23.113 ① 예시 수치 제거 후 실제 상태)');
+  ok(!/data-example/.test(hs) && !/exampleCollab/.test(hs), 'v23.112 표시 전용 예시 수치가 남았다(v23.113 ①)');
   return "카드: 상단 줄 ml-auto 흐린 힌트('투표 0'·'일행 0') + 메타 줄 활성 배지 유지 · 히어로: 0 도 흐린 상태";
 });
 

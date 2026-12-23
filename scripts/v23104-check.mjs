@@ -10,7 +10,7 @@
  *      전환 기록 지우면 사라짐 · 390
  *   ⑤ 장소 카드 데이터 출처 한 줄 — 일정 카드 item-data-source(해외: OpenStreetMap 기반 · 평점·영업시간 없음 · 직선거리 추정 · 12px) ·
  *      장소 상세 시트 place-data-source · 390
- *   ⑧ 버전 0.8.112 (v23.112) · ⑨ pageerror 0
+ *   ⑧ 버전 0.8.113 (v23.113) · ⑨ pageerror 0
  *
  *   npm run build:demo && npm run verify:v23104
  */
@@ -192,13 +192,13 @@ try {
       const P = await readPay();
       const basisText = P.basis?.text ?? '';
       record(
-        (w === 390 ? '②-1 390px' : '②-2 360px') + " — 05 페이월: CTA '30일 체험 켜기' · 칩 '실결제 없음' · 고지 한 줄 · 무료 한도 기준 줄이 '패스에서 열려요' 격자 안(상단 회색 상자 0 · 숫자 2회/30장 되풀이 0) · 지금(초록)/출시 후(호박) 띠 분리 · 카드 ≤ CTA 위 − 20 · 3,900원 1곳 · 베타 1곳 · 넘침 0",
+        (w === 390 ? '②-1 390px' : '②-2 360px') + " — 05 페이월: CTA '30일 체험 켜기' · 칩 '실결제 없음' · 고지 한 줄 · 무료 한도 기준 줄이 '패스에서 열려요' 격자 안(상단 회색 상자 0 · 숫자 2회/30장 되풀이 0) · v23.113 지금→출시 후 한 줄 상태 띠 · 카드 ≤ CTA 위 − 20 · 3,900원 1곳 · 베타 1곳 · 넘침 0",
         Boolean(P.cta && P.chip && P.betaNote && P.now && P.launch && P.basis && P.freeNote) &&
           P.title === '패스에서 열려요' && P.cta?.text === '30일 체험 켜기' && P.chip?.text === '실결제 없음' && P.betaNote?.text === '누르면 바로 켜져요' &&
-          P.now?.text === '지금은 베타 기간 · 이 기기에서만 체험' && P.launch?.text === '출시 후 1명 결제로 최대 10명 · 유료 전환 예정' &&
+          P.now?.text === '지금 베타 · 이 기기만' && P.launch?.text === '출시 후 1명 결제 · 최대 10명' && Math.abs((P.now?.top ?? 0) - (P.launch?.top ?? 99)) <= 2 &&
           P.freeNote?.inUnlocks === true && /지금 쓰는 기기에서 세요/.test(basisText) && /아래 표에 모았어요/.test(basisText) && !/2회|3장|30장/.test(basisText) && P.basis?.fs === 12 &&
-          P.nowRow && P.launchRow && P.nowRow.bg !== P.launchRow.bg && /rgb\(244, 249, 246\)/.test(P.nowRow.bg ?? '') && /rgb\(253, 250, 243\)/.test(P.launchRow.bg ?? '') &&
-          (P.baseline?.h ?? 99) <= 56 && P.money === 1 && P.betaVisible === 1 &&
+          P.nowRow && !P.launchRow && /rgb\(244, 249, 246\)/.test(P.nowRow.bg ?? '') &&
+          (P.baseline?.h ?? 99) <= 24 && P.money === 1 && P.betaVisible === 1 &&
           (w === 360 || (P.glanceBottom ?? 9999) <= (P.ctaWrapTop ?? 0) - 20) && (P.scrollW ?? 999) <= w,
         P.cta ? `cta "${P.cta.text}" · chip "${P.chip?.text}" · note "${P.betaNote?.text}" · basis "${basisText.slice(0, 46)}" fs=${P.basis?.fs} inUnlocks=${P.freeNote?.inUnlocks} · rowBg now=${P.nowRow?.bg} launch=${P.launchRow?.bg} · baseline h=${P.baseline?.h} · money=${P.money} beta=${P.betaVisible} · glanceBottom ${P.glanceBottom} ≤ CTA ${P.ctaWrapTop} · scrollW=${P.scrollW}` : '페이월 없음',
       );

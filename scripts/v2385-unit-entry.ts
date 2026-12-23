@@ -5,8 +5,8 @@
  *      화면 맨 아래 구간 칩(`1→2 직선 약 1.2km`) 잘림 완화(글자 크기 13px·문구 계약 유지)
  *   ③ 마이 '백업·복원' 카드에 복원 시험 한 줄(me-backup-trial-hint 12px) — 저장한 파일로 먼저 시험,
  *      복원해도 기존 일정 유지(자동 이관 보류 불변)
- *   ④ 페이월 베타 상태 분리 — '지금은 베타 기간 · 이 기기에서만 체험'(pro-status-now)과
- *      '출시 후 1명 결제로 최대 10명 · 유료 전환 예정'(pro-status-launch)을 두 줄로 분리, 3,900원은 화면 1회 유지,
+ *   ④ 페이월 베타 상태 분리 — '지금 베타 · 이 기기만'(pro-status-now)과
+ *      '출시 후 1명 결제 · 최대 10명'(pro-status-launch)을 두 줄로 분리, 3,900원은 화면 1회 유지,
  *      CTA 아래 한 줄은 '누르면 바로 켜져요'로 누른 뒤 동작을 말한다
  *   ⑤ 평가 10장 세트 촬영 개선 — 06a-me-top(마이 상단 백업·복원 카드) · 05b 는 '자세한 이용 안내' 펼침
  *   ⑥ 무료 원칙·보류 항목 불변 · v23.85 검사 3종 등록
@@ -42,8 +42,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.112', BUILD_TAG);
-  ok(pkg.version === '0.8.112', pkg.version);
+  ok(BUILD_TAG === 'v23.113', BUILD_TAG);
+  ok(pkg.version === '0.8.113', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -84,25 +84,26 @@ check("③ 마이 백업·복원 카드 — 복원 시험 한 줄(me-backup-tria
 });
 
 /* ④ */
-check("④ 페이월 베타 상태 분리 — '지금은 베타 기간 · 이 기기에서만 체험' · '출시 후 1명 결제로 최대 10명 · 유료 전환 예정' 두 줄 · 3,900원 1회 · CTA 아래 '누르면 바로 켜져요'", () => {
+check("④ 페이월 상태 띠(v23.113 ② 한 줄) — '지금 베타 · 이 기기만' → '출시 후 1명 결제 · 최대 10명' 한 줄 · 3,900원 1회 · CTA 아래 '누르면 바로 켜져요'", () => {
   const pro = code('src/components/ProModal.tsx');
   ok(/data-testid="pro-free-baseline"/.test(pro), '기준 줄(pro-free-baseline)이 없다');
   const baseAt = pro.indexOf('data-testid="pro-free-baseline"');
   const baseEnd = pro.indexOf('data-testid="pro-free-forever"');
   const base = pro.slice(baseAt, baseEnd);
-  ok(/data-testid="pro-status-now"/.test(base) && /지금은 베타 기간 · 이 기기에서만 체험/.test(base), "'지금은 베타 기간 · 이 기기에서만 체험' 상태 줄이 없다");
-  ok(/data-testid="pro-status-launch"/.test(base) && /출시 후 1명 결제로 최대 10명 · 유료 전환 예정/.test(base), "'출시 후 1명 결제로 최대 10명 · 유료 전환 예정' 상태 줄이 없다");
+  ok(/data-testid="pro-status-now"/.test(base) && /지금 베타 · 이 기기만/.test(base), "'지금 베타 · 이 기기만' 상태 줄이 없다");
+  ok(/data-testid="pro-status-launch"/.test(base) && /출시 후 1명 결제 · 최대 10명/.test(base), "'출시 후 1명 결제 · 최대 10명' 상태 줄이 없다");
   const nowAt = base.indexOf('data-testid="pro-status-now"');
   const launchAt = base.indexOf('data-testid="pro-status-launch"');
-  ok(nowAt > 0 && launchAt > nowAt, '지금 상태 줄이 출시 후 줄보다 위에 있지 않다');
-  ok((base.slice(nowAt).match(/<\/p>/g) ?? []).length >= 1 && base.slice(nowAt, base.indexOf('data-testid="pro-status-launch"')).includes('</p>'), '두 상태가 서로 다른 줄(<p>)로 분리되지 않았다');
+  ok(nowAt > 0 && launchAt > nowAt, '지금 상태 줄이 출시 후 줄보다 앞이 아니다');
+  ok(base.slice(nowAt, base.indexOf('data-testid="pro-status-launch"')).includes('</p>'), '지금 상태 문단이 닫히지 않았다');
   /* v23.85 교차검증 반영 — '지금'·'출시 후' 알약 라벨이 본문 문구와 같은 말을 두 번 말하던 것을 색 점 표시로 바꿨다(중복 0). */
   ok(/h-1\.5 w-1\.5 shrink-0 rounded-full bg-\[#3A7B64\]/.test(base.slice(nowAt, launchAt)), "'지금' 상태 색 점이 없다");
   ok(/h-1\.5 w-1\.5 shrink-0 rounded-full bg-\[#B08A3E\]/.test(base.slice(launchAt)), "'출시 후' 상태 색 점이 없다");
   ok(!/tr\('지금', 'Now'\)|tr\('출시 후', 'After launch'\)/.test(base), '상태 문구와 겹치는 알약 라벨이 남았다');
   const nowStart = base.lastIndexOf('<p', nowAt);
   const launchStart = base.lastIndexOf('<p', launchAt);
-  ok(nowStart >= 0 && launchStart > nowStart && /flex flex-wrap items-center justify-center/.test(base.slice(nowStart, launchAt)) && /flex flex-wrap items-center justify-center/.test(base.slice(launchStart)), '상태 줄에 flex-wrap 줄바꿈 방어가 없다');
+  ok(nowStart >= 0 && launchStart > nowStart && /flex items-center justify-center gap-1/.test(base.slice(Math.max(0, nowStart - 200), nowStart)) && /whitespace-nowrap/.test(base.slice(nowStart, launchAt)), 'v23.113 한 줄 상태 띠(flex 한 줄 · nowrap)가 아니다');
+  ok(!/pro-status-launch-row/.test(pro), '옛 두 띠(launch-row) 분리가 남았다');
   ok(!/지금은 전부 무료/.test(pro), "옛 한 줄 문구('지금은 전부 무료')가 남았다");
   const outsideTerms = pro.replace(/<details[\s\S]*?<\/details>/g, '');
   ok((outsideTerms.match(/3,900원/g) ?? []).length === 1, '3,900원 표기가 한 곳(기준 줄)이 아니다');
@@ -110,7 +111,7 @@ check("④ 페이월 베타 상태 분리 — '지금은 베타 기간 · 이 �
   ok(/data-testid="pro-beta-note"/.test(pro) && /누르면 바로 켜져요/.test(pro), 'CTA 아래 한 줄이 누른 뒤 동작을 말하지 않는다');
   ok(!/정식 요금은 출시 때 따로 안내/.test(outsideTerms), "옛 고지('정식 요금은 출시 때 따로 안내')가 남아 출시 후 상태와 중복된다");
   ok(/pro-pass-unlocks/.test(pro) && /pro-sample-previews/.test(pro) && /pro-terms-accordion/.test(pro), '경계 격자·견본 줄·이용 안내 구조가 사라졌다');
-  return "pro-status-now '지금은 베타 기간 · 이 기기에서만 체험' + pro-status-launch '출시 후 1명 결제로 최대 10명 · 유료 전환 예정' · 3,900원 1회 · CTA '누르면 바로 켜져요'";
+  return "pro-status-now '지금 베타 · 이 기기만' + pro-status-launch '출시 후 1명 결제 · 최대 10명' · 3,900원 1회 · CTA '누르면 바로 켜져요'";
 });
 
 /* ⑤ */

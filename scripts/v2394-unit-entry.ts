@@ -4,7 +4,7 @@
  *   ② 지도 하단 안내 1줄 통합 — map-note-detail 한 줄('도보 4km/h 추정' + '구간 탭 시 외부 지도 길찾기') ·
  *      map-transit-limit 은 그 안의 조각 · 옛 13px 별도 <p> 한계 줄 0 · '대중교통·운전은 미계산' 은 title 로 보존
  *   ③ 페이월 — 옵션 카드 '베타 무료' + 바로 아래 보조 줄 '출시 후 3,900원'(pro-option-price-sub) ·
- *      기준 줄 둘째 줄 '출시 후 1명 결제로 최대 10명 · 유료 전환 예정' · 금액 3,900원 화면 1곳(약관 밖)
+ *      기준 줄 둘째 줄 '출시 후 1명 결제 · 최대 10명' · 금액 3,900원 화면 1곳(약관 밖)
  *   ④ 08 복원 미리보기 라벨·목록 분리(라벨 11px 캡션 줄 + 목록 12.5px text-ink) · 07b 원화 안내 11px ink-soft(10px 제거)
  *   ⑤ 상단 토스트 조작법 첫 1~2회 노출 — toast-first-hint(토스트 밖 형제 · aria-hidden) · localStorage 2회 제한 ·
  *      data-top-toast='hint' → 자리 확보 60px · sr-only 안내·aria-describedby 유지
@@ -43,8 +43,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.112', BUILD_TAG);
-  ok(pkg.version === '0.8.112', pkg.version);
+  ok(BUILD_TAG === 'v23.113', BUILD_TAG);
+  ok(pkg.version === '0.8.113', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -69,19 +69,19 @@ check("② 지도 하단 안내 1줄 통합 — '도보 4km/h 추정' + '구간 
 });
 
 /* ③ */
-check("③ 페이월 — 옵션 카드 '베타 무료' + 보조 줄 '출시 후 3,900원' · 기준 줄 '출시 후 1명 결제로 최대 10명 · 유료 전환 예정' · 3,900원 1곳", () => {
+check("③ 페이월 — 옵션 카드 '베타 무료' + 보조 줄 '출시 후 3,900원' · 기준 줄 '출시 후 1명 결제 · 최대 10명' · 3,900원 1곳", () => {
   const pro = code('src/components/ProModal.tsx');
   ok(/price: \{ ko: '지금 무료', en: 'Free now' \}/.test(pro), "옵션 카드 가격이 '지금 무료' 가 아니다");
   ok(/priceSub: \{ ko: '출시 후 3,900원', en: '₩3,900 after launch' \}/.test(pro), "보조 줄이 '출시 후 3,900원' 이 아니다");
   ok(/data-testid="pro-option-price-sub"/.test(pro), 'pro-option-price-sub 가 없다');
   ok(/text-\[12px\] font-semibold leading-tight text-ink-mute" data-testid="pro-option-price-sub"/.test(pro), '보조 줄이 12px 보조 톤이 아니다');
-  ok(/data-testid="pro-status-now"/.test(pro) && /지금은 베타 기간 · 이 기기에서만 체험/.test(pro), "'지금은 베타 기간 · 이 기기에서만 체험' 상태 줄이 없다");
-  ok(/data-testid="pro-status-launch"/.test(pro) && /출시 후 1명 결제로 최대 10명 · 유료 전환 예정/.test(pro), "'출시 후 1명 결제로 최대 10명 · 유료 전환 예정' 상태 줄이 없다");
+  ok(/data-testid="pro-status-now"/.test(pro) && /지금 베타 · 이 기기만/.test(pro), "'지금 베타 · 이 기기만' 상태 줄이 없다");
+  ok(/data-testid="pro-status-launch"/.test(pro) && /출시 후 1명 결제 · 최대 10명/.test(pro), "'출시 후 1명 결제 · 최대 10명' 상태 줄이 없다");
   ok(!/정식 출시 후 팀 패스 3,900원 예정/.test(pro), '기준 줄에 옛 금액 문구가 남아 금액이 두 곳이 된다');
   const outsideTerms = pro.replace(/<details[\s\S]*?<\/details>/g, '');
   ok((outsideTerms.match(/3,900원/g) ?? []).length === 1, `약관 밖 3,900원 표기가 ${(outsideTerms.match(/3,900원/g) ?? []).length}곳이다(1곳이어야 함)`);
   ok(!/data-testid="pro-option-hint"/.test(pro) && !/data-testid="pro-option-hint-sub"/.test(pro), '옵션 카드 힌트 두 줄이 남았다(v23.99 제거)');
-  return "옵션 카드 '베타 무료' + '출시 후 3,900원'(12px) · 기준 줄 '출시 후 1명 결제로 최대 10명 · 유료 전환 예정' · 3,900원 1곳";
+  return "옵션 카드 '베타 무료' + '출시 후 3,900원'(12px) · 기준 줄 '출시 후 1명 결제 · 최대 10명' · 3,900원 1곳";
 });
 
 /* ④ */
