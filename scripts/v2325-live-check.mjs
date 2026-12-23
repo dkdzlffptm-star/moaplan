@@ -184,7 +184,7 @@ try {
   const passBody = await page.locator('body').innerText();
   record(
     '10 팀 패스 3,900원·일정 1건·10명·무료 한도',
-    /3,900원/.test(passBody) && /일정 1건/.test(passBody) && /10명/.test(passBody) && /계정당 2회/.test(passBody) && /일정당 3장/.test(passBody) && /베타에서는 지금 쓰는 기기에서 세요/.test(passBody) && !/4,900/.test(passBody),
+    /3,900원/.test(passBody) && /일정 1건/.test(passBody) && /10명/.test(passBody) && /계정당 2회/.test(passBody) && /일정당 3장/.test(passBody) && /베타에서는 이 기기 기준/.test(passBody) && !/4,900/.test(passBody),
   );
   await shot('live-10-team-pass');
   await page.keyboard.press('Escape');

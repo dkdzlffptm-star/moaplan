@@ -108,7 +108,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
              * 두 축('링크 하나로'·'일행과 함께')과 2~3줄 계약(v2346 ②)은 유지.
              */}
             {/*
-             * v23.113 ② — 상단 보조문 1줄 압축(3자 공통: 접힌 페이월 밀도 높음). 혜택 목록은 바로 아래
+             * v23.114 ② — 상단 보조문 1줄 압축(3자 공통: 접힌 페이월 밀도 높음). 혜택 목록은 바로 아래
              * 경계 상자·격자가 맡고, 여기서는 위치 한 줄(링크 하나로 일행과 함께)과 차이 한 단어(한도 없이)만 말한다.
              */}
             {tr(
@@ -283,7 +283,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
            * 문구·testid(pro-free-baseline / pro-status-now / pro-status-launch)는 그대로다.
            */}
           <div className="border-b border-[#EEF1F5] text-center text-[12px]" data-testid="pro-free-baseline">
-            {/* v23.113 ② — v23.104 ② 이래 초록·호박 두 띠로 나눠 두었던 상태 줄을 **한 줄 띠**로 합친다(Gemini·GPT·Haiku 공통 지적:
+            {/* v23.114 ② — v23.104 ② 이래 초록·호박 두 띠로 나눠 두었던 상태 줄을 **한 줄 띠**로 합친다(Gemini·GPT·Haiku 공통 지적:
                 접힌 페이월의 띠·박스·칩 밀도). 요지는 그대로 — 지금은 베타(이 기기만) → 출시 후 1명 결제로 최대 10명.
                 '유료 전환 예정'은 바로 위 옵션 카드 '출시 후 3,900원'과 같은 말이라 걷어내고,
                 가격 3,900원 표기 1곳(v23.43 ④)·두 사실·testid(pro-status-now / pro-status-launch)는 유지한다.
@@ -334,10 +334,12 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
              * 기준(누가 세는지)만 짧게 밝힌다(v23.31 '한 곳에서만' 계약 유지) — 숫자를 두 번 적지 않는다.
              */}
             <div className="mt-0.5" data-testid="pro-free-note">
+              {/* v23.114 ④ — Gemini(1차): 접힌 페이월의 수직 층수가 많아 '패스에서 열려요' 설명문이 한 줄을 더 차지했다.
+                  360px 에서 두 줄로 넘어가던 문장을 한 줄로 압축한다(기준은 그대로 '이 기기'). 항목별 한도는 바로 아래 표가 말한다. */}
               <p className="text-[12px] leading-snug text-ink-soft" data-testid="pro-free-basis">
                 {tr(
-                  '무료 한도는 지금 쓰는 기기에서 세요 · 항목별 무료 한도는 아래 표에 모았어요.',
-                  'Free caps count on this device · per-item limits are in the table below.',
+                  '무료 한도는 이 기기 기준 · 항목별 한도는 아래 표',
+                  'Free caps count on this device · per-item limits below.',
                 )}
               </p>
             </div>

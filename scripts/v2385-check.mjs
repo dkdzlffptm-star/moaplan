@@ -224,10 +224,10 @@ try {
         body: Boolean(body),
         text: (body?.innerText ?? '').replace(/\s+/g, ' ').trim(),
         restore: Boolean(body?.querySelector('[data-testid="me-restore-file"]')),
-        version: /0\.8\.113 \(v23\.113\)/.test(body?.innerText ?? ''),
+        version: /0\.8\.114 \(v23\.114\)/.test(body?.innerText ?? ''),
       };
     });
-    record('②-c 고급 펼침 — 저장소·앱 버전만(복원 버튼 0) · 버전 표기 0.8.113 (v23.113)', adv.body && !adv.restore && /데이터 저장 방식|저장소/.test(adv.text) && adv.version, adv.text.slice(0, 90));
+    record('②-c 고급 펼침 — 저장소·앱 버전만(복원 버튼 0) · 버전 표기 0.8.114 (v23.114)', adv.body && !adv.restore && /데이터 저장 방식|저장소/.test(adv.text) && adv.version, adv.text.slice(0, 90));
   }
 
   /* ③ 중요 고지 13px — 마이 게스트 경고 본문 */
@@ -373,7 +373,7 @@ try {
       /실결제 없음/.test(pay.chip?.text ?? '') && /누르면 바로 켜져요/.test(pay.note?.text ?? '') &&
       pay.scrollW <= w;
     record(
-      `④ ${w}px — 페이월: v23.113 한 줄 상태 띠(지금 베타 · 이 기기만 → 출시 후 1명 결제 · 최대 10명) · 접힌 5행 비교표 0 · 2열 5칸 · 미리보기 한 줄(28px) · 카드 ≤ 260 · 카드 아래 ≤ CTA 위 · 금액 1회 · 넘침 0`,
+      `④ ${w}px — 페이월: v23.114 한 줄 상태 띠(지금 베타 · 이 기기만 → 출시 후 1명 결제 · 최대 10명) · 접힌 5행 비교표 0 · 2열 5칸 · 미리보기 한 줄(28px) · 카드 ≤ 260 · 카드 아래 ≤ CTA 위 · 금액 1회 · 넘침 0`,
       okPay,
       pay.unlocks
         ? `칸 ${pay.lis.length} · 상태 "${pay.statusNow?.text} / ${pay.statusLaunch?.text}" @${pay.statusNow?.top}/${pay.statusLaunch?.top} · 비교표=${pay.toggle ? '있음' : '없음'} · 카드 ${pay.card?.top}~${pay.card?.bottom} h=${pay.card?.h} ≤ CTA ${pay.ctaTop} · 금액 ${pay.money}회 · scrollW=${pay.scrollW}`

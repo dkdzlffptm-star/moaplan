@@ -7,7 +7,7 @@
  *   ③ 지도 폴백 이유 한 줄 — 폴백 상자 안 map-fallback-reason(11px · '구글맵이 지금 안 떠서예요') ·
  *      고지 13px 왼쪽 + 토글·출처 배지 오른쪽 같은 줄 · 상자 h ≤ 56 · map-note h ≤ 125(390)/135(360)
  *   ④ 06b 백업 안내 노출 조건 — 전환+백업기록 → 3단계 체크리스트(①✓②✓③) · 전환+백업없음 → 한 줄 · 일반 계정 → 둘 다 0
- *   ⑤ 버전 0.8.113 (v23.113) · ⑥ pageerror 0
+ *   ⑤ 버전 0.8.114 (v23.114) · ⑥ pageerror 0
  *
  *   npm run build:demo && npm run verify:v23109
  */
@@ -179,7 +179,7 @@ try {
       await p.setViewportSize({ width: w, height: h });
       await p.waitForTimeout(500);
       const M = await readNote();
-      /* v23.113 ② 계약 갱신 — 보이는 고지는 sr-only 로 가고 토글 + 출처 배지만 가운데 한 줄. */
+      /* v23.114 ② 계약 갱신 — 보이는 고지는 sr-only 로 가고 토글 + 출처 배지만 가운데 한 줄. */
       const centered = Boolean(M.block && M.toggle && M.source) &&
         Math.abs((M.block.l + M.block.r) / 2 - (M.toggle.l + M.source.r) / 2) <= 8 &&
         (M.toggle.r ?? 9999) <= (M.source.l ?? 0) + 1;

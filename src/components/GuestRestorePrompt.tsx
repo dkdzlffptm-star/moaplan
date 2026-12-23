@@ -62,11 +62,11 @@ export function GuestRestorePrompt({
         </div>
 
         <p className="mt-2 break-keep text-[13px] leading-relaxed text-ink-soft" data-testid="guest-restore-body">
-          {/* v23.111 ④ — GPT-6 제안: 게스트·로그인 전환 안내를 행동 동사 중심으로 통일.
-              '옮겨요 → 누르면 불러와요'로 다음 행동을 먼저 말하고, 토큰(1/2 · 2/2)과 같은 순서(백업 저장 → 로그인 → 복원)를 유지한다. */}
+          {/* v23.114 ⑤ — Gemini: 단계 카드·확인 줄·날짜 카드·경고문·버튼이 쌓여 시트 글이 많다.
+              본문은 '무엇을 하나 + 자동으로 넘어오지 않음'만 말하고, 경로 안내는 아래 노트 한 줄로 내린다. */}
           {tr(
-            "게스트 때 받은 백업 파일을 이 계정으로 옮겨요 — 마이 › '백업 파일에서 복원'을 누르면 새 일정으로 불러와요.",
-            "Move the guest backup file into this account — use My › 'Restore from backup file' to bring it in as new plans.",
+            '게스트 백업 파일을 이 계정에 불러와요 — 자동으로 넘어오지 않아요.',
+            'Bring the guest backup file into this account — it does not move by itself.',
           )}
         </p>
 
@@ -91,8 +91,8 @@ export function GuestRestorePrompt({
           <CheckCircle2 size={13} className="mt-[1px] shrink-0 text-brand" aria-hidden="true" />
           <span className="min-w-0 break-keep">
             {tr(
-              '복원 뒤 확인: 홈 일정 목록에 새 일정이 보이면 완료예요. 안 보이면 같은 자리에서 한 번 더 눌러요.',
-              'After restoring: a new plan on Home means it worked. If not, tap it once more in the same place.',
+              '복원 뒤 확인: 홈에 새 일정이 보이면 완료예요. 안 보이면 한 번 더 눌러요.',
+              'After restoring: a new plan on Home means it worked. If not, tap it once more.',
             )}
           </span>
         </p>
@@ -114,8 +114,8 @@ export function GuestRestorePrompt({
 
         <p className="mt-1.5 px-1 text-[13px] font-semibold leading-snug text-[#7A5A12]" data-testid="guest-restore-note">
           {tr(
-            "자동으로 넘어오지 않아요 — '복원하러 가기'를 누르면 마이 맨 위 복원 버튼으로 가요.",
-            "It does not move by itself — tap 'Go to restore' to jump to the restore button at the top of My.",
+            "누르면 마이 맨 위 '백업 파일에서 복원'으로 가요.",
+            "Tap to jump to 'Restore from backup file' at the top of My.",
           )}
         </p>
 

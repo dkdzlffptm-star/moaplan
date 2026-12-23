@@ -393,14 +393,14 @@ try {
       const cs = getComputedStyle(x);
       return { text: (x.innerText ?? '').replace(/\s+/g, ' ').trim(), h: Math.round(r.height), w: Math.round(r.width), right: Math.round(r.right), fs: parseFloat(cs.fontSize), bg: cs.backgroundColor };
     };
-    return { dlgH: dlg ? Math.round(dlg.getBoundingClientRect().height) : null, body: one('guest-restore-body'), steps: one('guest-restore-steps'), file: one('guest-restore-file'), go: one('guest-restore-go'), later: one('guest-restore-later'), seen: localStorage.getItem('moaplan.guestRestorePrompt.v1'), homeCard: Boolean(document.querySelector('[data-testid="home-guest-import"]')), scrollW: document.documentElement.scrollWidth };
+    return { dlgH: dlg ? Math.round(dlg.getBoundingClientRect().height) : null, body: one('guest-restore-body'), note: one('guest-restore-note'), steps: one('guest-restore-steps'), file: one('guest-restore-file'), go: one('guest-restore-go'), later: one('guest-restore-later'), seen: localStorage.getItem('moaplan.guestRestorePrompt.v1'), homeCard: Boolean(document.querySelector('[data-testid="home-guest-import"]')), scrollW: document.documentElement.scrollWidth };
   });
   const okPrompt =
     Boolean(prompt) &&
     prompt.seen === '1' &&
     /1\/2 백업 저장 완료/.test(prompt.steps?.text ?? '') && /2\/2 로그인 완료 · 복원 남음/.test(prompt.steps?.text ?? '') &&
     /moaplan-backup-날짜\.json/.test(prompt.file?.text ?? '') &&
-    /백업 파일에서 복원/.test(prompt.body?.text ?? '') &&
+    /백업 파일에서 복원/.test((prompt.body?.text ?? '') + ' ' + (prompt.note?.text ?? '')) &&
     (prompt.go?.h ?? 0) >= 44 &&
     /복원하러 가기/.test(prompt.go?.text ?? '') &&
     /나중에/.test(prompt.later?.text ?? '') &&

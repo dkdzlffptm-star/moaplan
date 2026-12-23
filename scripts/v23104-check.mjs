@@ -10,7 +10,7 @@
  *      전환 기록 지우면 사라짐 · 390
  *   ⑤ 장소 카드 데이터 출처 한 줄 — 일정 카드 item-data-source(해외: OpenStreetMap 기반 · 평점·영업시간 없음 · 직선거리 추정 · 12px) ·
  *      장소 상세 시트 place-data-source · 390
- *   ⑧ 버전 0.8.113 (v23.113) · ⑨ pageerror 0
+ *   ⑧ 버전 0.8.114 (v23.114) · ⑨ pageerror 0
  *
  *   npm run build:demo && npm run verify:v23104
  */
@@ -140,7 +140,7 @@ try {
         (w === 390 ? '①-1 390px' : '①-2 360px') + " — 00-home 헤더 다이어트: 날짜·일정 수 한 줄(같은 줄) → 제목 → 부제(h≤16) → (라이브)예시 안내 → 필터, 히어로 카드가 첫 화면 위쪽(top≤300) · 넘침 0",
         Boolean(H.dateText && H.stats && H.h1 && H.purpose && H.hero) && sameRow && /월|일/.test(H.dateText?.text ?? '') && /다가오는/.test(H.stats?.text ?? '') && /전체/.test(H.stats?.text ?? '') &&
           (H.purpose?.top ?? 0) >= (H.h1?.bottom ?? 0) - 1 && (H.purpose?.h ?? 99) <= 16 && stripOk && (H.filter?.bottom ?? 9999) <= (H.hero?.top ?? 0) + 8 &&
-          (H.hero?.top ?? 9999) <= 300 && (!H.strip || /예시 일정으로 둘러보는 중이에요/.test(H.strip?.text ?? '')) && (H.scrollW ?? 999) <= w &&
+          (H.hero?.top ?? 9999) <= 300 && (!H.strip || /예시 일정 둘러보는 중/.test(H.strip?.text ?? '')) && (H.scrollW ?? 999) <= w &&
           (H.statsClip?.sw ?? 0) <= (H.statsClip?.cw ?? 0) + 1,
         H.dateText ? `date "${H.dateText.text}"@${H.dateText.top} · stats "${H.stats?.text}"@${H.stats?.top} · h1 ${H.h1?.top}~${H.h1?.bottom} · purpose h=${H.purpose?.h}@${H.purpose?.top} · strip ${H.strip ? `${H.strip.top}~${H.strip.bottom}` : '(데모 없음)'} · filter ${H.filter?.top}~${H.filter?.bottom} · statsScroll ${H.statsClip?.sw}/${H.statsClip?.cw} · hero top=${H.hero?.top} · scrollW=${H.scrollW}` : '홈 없음',
       );
@@ -192,11 +192,11 @@ try {
       const P = await readPay();
       const basisText = P.basis?.text ?? '';
       record(
-        (w === 390 ? '②-1 390px' : '②-2 360px') + " — 05 페이월: CTA '30일 체험 켜기' · 칩 '실결제 없음' · 고지 한 줄 · 무료 한도 기준 줄이 '패스에서 열려요' 격자 안(상단 회색 상자 0 · 숫자 2회/30장 되풀이 0) · v23.113 지금→출시 후 한 줄 상태 띠 · 카드 ≤ CTA 위 − 20 · 3,900원 1곳 · 베타 1곳 · 넘침 0",
+        (w === 390 ? '②-1 390px' : '②-2 360px') + " — 05 페이월: CTA '30일 체험 켜기' · 칩 '실결제 없음' · 고지 한 줄 · 무료 한도 기준 줄이 '패스에서 열려요' 격자 안(상단 회색 상자 0 · 숫자 2회/30장 되풀이 0) · v23.114 지금→출시 후 한 줄 상태 띠 · 카드 ≤ CTA 위 − 20 · 3,900원 1곳 · 베타 1곳 · 넘침 0",
         Boolean(P.cta && P.chip && P.betaNote && P.now && P.launch && P.basis && P.freeNote) &&
           P.title === '패스에서 열려요' && P.cta?.text === '30일 체험 켜기' && P.chip?.text === '실결제 없음' && P.betaNote?.text === '누르면 바로 켜져요' &&
           P.now?.text === '지금 베타 · 이 기기만' && P.launch?.text === '출시 후 1명 결제 · 최대 10명' && Math.abs((P.now?.top ?? 0) - (P.launch?.top ?? 99)) <= 2 &&
-          P.freeNote?.inUnlocks === true && /지금 쓰는 기기에서 세요/.test(basisText) && /아래 표에 모았어요/.test(basisText) && !/2회|3장|30장/.test(basisText) && P.basis?.fs === 12 &&
+          P.freeNote?.inUnlocks === true && /이 기기 기준/.test(basisText) && /아래 표/.test(basisText) && !/2회|3장|30장/.test(basisText) && P.basis?.fs === 12 &&
           P.nowRow && !P.launchRow && /rgb\(244, 249, 246\)/.test(P.nowRow.bg ?? '') &&
           (P.baseline?.h ?? 99) <= 24 && P.money === 1 && P.betaVisible === 1 &&
           (w === 360 || (P.glanceBottom ?? 9999) <= (P.ctaWrapTop ?? 0) - 20) && (P.scrollW ?? 999) <= w,

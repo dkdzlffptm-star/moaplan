@@ -42,8 +42,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.113', BUILD_TAG);
-  ok(pkg.version === '0.8.113', pkg.version);
+  ok(BUILD_TAG === 'v23.114', BUILD_TAG);
+  ok(pkg.version === '0.8.114', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -120,7 +120,7 @@ check('④ 중요 고지 13px 상향 + 게스트 시트 하단 밀도 — 로그
   const rm = code('src/components/plan/RouteMap.tsx');
   ok(/text-\[12px\] leading-snug text-ink-soft" data-testid="map-transit-limit"/.test(rm), '지도 한계 줄이 13px 이 아니다');
   ok(/className="mt-0\.5 text-\[12px\] leading-snug text-ink-soft" data-testid="map-note-detail" role="note"/.test(rm), '지도 상세 안내(map-note-detail)가 12px 각주로 통일됐다(v23.88 ④)');
-  /* v23.113 ② 계약 갱신 — 하단 고지는 sr-only 로, 보이는 이유는 탭 직하단 13px 힌트. */
+  /* v23.114 ② 계약 갱신 — 하단 고지는 sr-only 로, 보이는 이유는 탭 직하단 13px 힌트. */
   ok(/text-\[13px\] font-semibold leading-\[18px\] text-ink-soft/.test(rm.slice(rm.indexOf('data-testid="map-switch-fallback-hint"') - 400, rm.indexOf('data-testid="map-switch-fallback-hint"') + 400)) && /className="sr-only"[\s\S]{0,200}data-testid="map-route-fallback-notice"/.test(rm), '지도 폴백 고지가 13px 이 아니다');
   const ss = code('src/components/SettingsScreen.tsx');
   ok(/text-\[13px\] leading-relaxed text-\[#7A5A12\]\/90/.test(ss), '마이 게스트 경고 본문이 13px 이 아니다');

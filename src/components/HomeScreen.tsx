@@ -109,7 +109,7 @@ function PlanCard({
   /* v23.75 ⑤ — 홈 카드에서도 협업 흐름을 알아보게: 열린 장소 투표·초대한 일행 수(있을 때만). */
   const openPolls = (plan.polls ?? []).filter((p) => !p.closed).length;
   const guests = (plan.share_guests ?? []).length;
-  /* v23.113 ① — 예시(시드) 일정도 실제 수치 그대로 보여 준다. v23.112 의 표시 전용 예시 수치(투표 3 · 일행 2)는
+  /* v23.114 ① — 예시(시드) 일정도 실제 수치 그대로 보여 준다. v23.112 의 표시 전용 예시 수치(투표 3 · 일행 2)는
      실제 활동이 없는데 협업 수치를 지어낸 것처럼 읽혀 '허위 사회적 증거' 지적을 받았다 → 진짜 값(0 · 0)으로 되돌린다.
      '예시' 배지와 0 상태 힌트가 예시 일정임을 그대로 알린다. */
   const shownPolls = openPolls;
@@ -370,7 +370,7 @@ export function HomeScreen({
    * 데모 모드(환경변수 없는 미리보기 빌드)는 실제 사용자가 아니므로 '데모' 표시 한 줄을 그대로 둔다.
    */
   const guestLive = dataMode !== 'demo' && user.is_guest;
-  /* v23.113 ④ — 슬림 1줄 띠에서도 상태 문구의 의미를 잃지 않도록 접근성 이름(sr-only·aria-label·title)에 담는다. */
+  /* v23.114 ④ — 슬림 1줄 띠에서도 상태 문구의 의미를 잃지 않도록 접근성 이름(sr-only·aria-label·title)에 담는다. */
   const guestBackupStateText = lastBackupAt
     ? tr(
         `마지막 백업 ${formatBackupDay(lastBackupAt)}(${backupAgeLabel(lastBackupAt)}) · 기기를 바꿔도 이어가요`,
@@ -597,7 +597,7 @@ export function HomeScreen({
   /** v23.75 ⑤ — 히어로 카드의 협업 신호(열린 투표·초대한 일행). */
   const heroOpenPolls = hero ? (hero.polls ?? []).filter((p) => !p.closed).length : 0;
   const heroGuests = hero ? (hero.share_guests ?? []).length : 0;
-  /* v23.113 ① — 히어로도 실제 수치 그대로(예시 수치 조작 0). */
+  /* v23.114 ① — 히어로도 실제 수치 그대로(예시 수치 조작 0). */
   const heroShownPolls = heroOpenPolls;
   const heroShownGuests = heroGuests;
   /**
@@ -728,7 +728,7 @@ export function HomeScreen({
              * v23.66 교차검증 보강 — 임의색(#FBFCFD·#F2F4F6)은 `html.dark` 자동 반전이 없어 다크 테마에서
              * 밝은 카드 위에 밝은 글자가 된다. dark: 짝을 반드시 함께 둔다.
              */
-            /* v23.113 ④ — 04b 홈 밀도: 3줄(제목+CTA / 상태 / 막대+3단계)이던 백업 카드를 1줄 인라인 띠로 슬림화.
+            /* v23.114 ④ — 04b 홈 밀도: 3줄(제목+CTA / 상태 / 막대+3단계)이던 백업 카드를 1줄 인라인 띠로 슬림화.
                보이는 문구는 '게스트 일정 · 1/2 백업 저장 → 2/2 로그인 → 복원 · 백업 저장'으로 줄이고,
                자세한 상태 문구(아직 백업·마지막 백업)는 접근성 이름(aria-label·title)과 sr-only 로 그대로 유지한다. */
             className="mt-2 flex w-full items-center gap-1 rounded-xl border border-[#EEF1F4] bg-[#FBFCFD] px-2.5 py-1 text-left active:bg-[#F4F6F8] dark:border-white/10 dark:bg-white/5 dark:active:bg-white/10"
@@ -773,13 +773,18 @@ export function HomeScreen({
               type="button"
               onClick={() => setSaveSheetOpen(true)}
               className="mt-1 flex w-full items-center gap-1.5 px-1 py-0.5 text-left text-[12px] font-semibold leading-snug text-ink-soft active:opacity-70 dark:text-white/70"
-              aria-label={tr('게스트 일정 백업 저장 안내 열기', 'Open guest backup guidance')}
+              aria-label={tr('게스트 일정 백업 저장 안내 열기 — 예시 일정으로 둘러보는 중이에요 · 내 일정을 만들면 백업을 안내해요', 'Open guest backup guidance — browsing sample plans, backup guidance once you make your own')}
               data-testid="home-guest-backup-nudge"
               data-variant="light"
             >
               <Info size={12} className="shrink-0 text-ink-mute" aria-hidden="true" />
-              <span className="min-w-0 flex-1 break-keep">
-                {tr('예시 일정으로 둘러보는 중이에요 · 내 일정을 만들면 백업을 안내해요', 'Browsing sample plans · we will show backup guidance once you make your own')}
+              {/* v23.114 ② — Gemini: 360px 에서 두 줄로 넘어가던 게스트 안내문을 자연스러운 한 줄로 압축한다.
+                  뜻(예시 일정 둘러보는 중 · 내 일정 만들면 백업 안내)은 그대로 두고, 전체 문장은 title·aria-label 에 남긴다. */}
+              <span
+                className="min-w-0 flex-1 break-keep whitespace-nowrap"
+                title={tr('예시 일정으로 둘러보는 중이에요 · 내 일정을 만들면 백업을 안내해요', 'Browsing sample plans · we will show backup guidance once you make your own')}
+              >
+                {tr('예시 일정 둘러보는 중 · 내 일정 만들면 백업 안내', 'Sample plans · backup guide after your first plan')}
               </span>
               <ChevronRight size={12} className="shrink-0 text-ink-mute" aria-hidden="true" />
             </button>

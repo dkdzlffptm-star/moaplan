@@ -147,7 +147,7 @@ function main() {
     const pro = read('src/components/ProModal.tsx');
     ok(pro.includes('계정당 2회') && pro.includes('일정당 3장'), '비교표 기준 미정리');
     ok(!pro.includes('기기당 2회') && !pro.includes('기기당 3장'), '비교표에 기기당 잔존');
-    ok(pro.includes('베타에서는 지금 쓰는 기기에서 세요'), '베타 기기 기준 안내 없음');
+    ok(pro.includes('베타에서는 이 기기 기준'), '베타 기기 기준 안내 없음');
     ok(pro.includes('data-testid="pro-free-basis"'), '무료 한도 기준 한 곳');
     // v23.37: 카드의 혜택 4줄은 바로 위 비교표와 같은 말이라 없앴다 — 표에 남아 있는지로 본다.
     ok(/영수증 AI 스캔[\s\S]{0,200}무제한/.test(pro), '혜택 문구 미정리');

@@ -83,14 +83,16 @@ export function MapProviderSwitch({
               shown
                 ? 'bg-brand-700 text-white shadow-sm'
                 : replaced
-                  ? 'text-ink-soft ring-1 ring-inset ring-brand/25'
+                  ? 'bg-white/50 text-ink-faint opacity-80 ring-1 ring-inset ring-[#D5DDE6]'
                   : 'text-ink-soft active:bg-white/70'
             }`}
           >
+            {/* v23.114 ③ — Gemini: '구글맵 대체' 탭이 활성 탭처럼 보여 눌러 볼 가능성이 남는다.
+                라벨 명도를 ink-faint 로 낮추고, '대체' 표시를 회색 알약으로 분명히 해 폴백 상태를 읽게 한다. */}
             {tab.label}
             {replaced && (
               <span
-                className="shrink-0 text-[8.5px] font-extrabold leading-none text-brand-700"
+                className="shrink-0 rounded-full bg-[#E3E8EF] px-1 py-[1px] text-[8.5px] font-extrabold leading-none text-ink-mute"
                 data-testid={`${testIdPrefix}-fallback-tag`}
               >
                 {tr('대체', 'alt')}

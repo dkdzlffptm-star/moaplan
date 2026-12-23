@@ -42,8 +42,8 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.113', BUILD_TAG);
-  ok(pkg.version === '0.8.113', pkg.version);
+  ok(BUILD_TAG === 'v23.114', BUILD_TAG);
+  ok(pkg.version === '0.8.114', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -73,9 +73,9 @@ check('③ HomeScreen — 저장 칩은 일정이 없을 때만 · 백업 둘째
   ok(/guestLive && \(plans\?\.length \?\? 0\) === 0/.test(chipBlock), '저장 칩이 백업 한 줄과 함께 뜬다(밀도 계약 위반)');
   const stateAt = home.indexOf('data-testid="home-guest-backup-state"');
   ok(stateAt > 0, 'home-guest-backup-state 가 없다');
-  /* v23.113 ④ 계약 갱신 — 슬림 1줄 띠: 상태 문구는 sr-only(접근성 이름)로 전문을 두어 잘림 없이 남는다. */
+  /* v23.114 ④ 계약 갱신 — 슬림 1줄 띠: 상태 문구는 sr-only(접근성 이름)로 전문을 두어 잘림 없이 남는다. */
   const stateTag = home.slice(stateAt - 200, stateAt);
-  ok(/sr-only/.test(stateTag), 'v23.113 슬림 띠의 상태 문구가 sr-only 접근성 이름이 아니다');
+  ok(/sr-only/.test(stateTag), 'v23.114 슬림 띠의 상태 문구가 sr-only 접근성 이름이 아니다');
   ok(!/truncate/.test(stateTag), '상태 문구가 truncate 로 잘린다');
   ok(/기기를 바꿔도 이어가요/.test(home), '백업 상태 문장이 계약과 다르다');
   ok(/새 기기에서도 이어가요/.test(home), "'아직 백업한 적 없어요' 쪽 문장이 계약과 다르다");

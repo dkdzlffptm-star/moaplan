@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.113', BUILD_TAG);
-  ok(pkg.version === '0.8.113', pkg.version);
+  ok(BUILD_TAG === 'v23.114', BUILD_TAG);
+  ok(pkg.version === '0.8.114', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -90,7 +90,7 @@ check("② 게스트 시트 슬림 — 핵심 경고 한 블록(guest-save-summa
 /* ③ */
 check('③ 페이월·지도 수식어 감축 — 의미·금액·필수 계약 유지(상태 두 줄·3,900원 1회·약관 문구·배지 근거 사실)', () => {
   const pro = code('src/components/ProModal.tsx');
-  ok(/링크 하나로 일행과 함께 — 팀 패스는 한도 없이/.test(pro), '페이월 소개 문장이 v23.113 1줄 축약형이 아니다');
+  ok(/링크 하나로 일행과 함께 — 팀 패스는 한도 없이/.test(pro), '페이월 소개 문장이 v23.114 1줄 축약형이 아니다');
   ok(!/일정이에요 —/.test(pro), '옛 군더더기 문장이 남았다');
   ok(/지금 베타 · 이 기기만/.test(pro) && /출시 후 1명 결제 · 최대 10명/.test(pro), '상태 두 줄이 사라졌다');
   ok(/표시 가격은 정식 출시 예정가이며 VAT가 포함된 금액이에요\./.test(pro), '가격 표시 문구가 없다');

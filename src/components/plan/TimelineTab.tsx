@@ -988,6 +988,9 @@ export function TimelineTab({
              * 두 줄(보조 3 + 협업 2)의 테두리·배경 알약과 이모지를 걷어내고, 한 줄에 흐르는 가벼운 글자 버튼으로
              * 통일한다(보조 3은 ink-soft 글자, 협업 2는 브랜드 글자+작은 아이콘으로 구분은 유지).
              * 누르는 영역은 32px 보이는 높이 + after ±6px = 44px. testid·동작 배선은 그대로다.
+             * v23.114 ① — Gemini: 보조(회색 글자)와 협업(파랑 글자)의 활성 구분이 약해 두 묶음이 한 줄의 글자로 뭉쳐 보인다.
+             *   두 묶음 사이에 세로 구분점(empty-quick-divider)을 두고, 협업 2개는 브랜드 틴트 알약(bg-brand-50 · ring-brand-200 · px-2)으로
+             *   감싸 '지금 눌러 협업을 시작하는 버튼'으로 읽히게 한다. 보조 3개는 투명 배경 글자 링크 그대로다.
              */}
             <div className="flex w-[340px] max-w-[calc(100vw-32px)] flex-wrap items-center justify-center gap-x-0.5 gap-y-1" data-testid="empty-quick-fill">
               <button
@@ -1021,10 +1024,15 @@ export function TimelineTab({
                * 별도 알약 줄을 없애 두 줄의 3:2 빈틈과 시각 소음이 사라진다.
                */}
               <span className="contents" data-testid="empty-collab-chips">
+                <span
+                  aria-hidden="true"
+                  className="mx-0.5 inline-block h-3 w-px self-center bg-[#D5DDE6]"
+                  data-testid="empty-quick-divider"
+                />
                 <button
                   type="button"
                   onClick={actions.onOpenShare}
-                  className="relative inline-flex min-h-[32px] items-center justify-center gap-1 rounded-full px-1 text-[12px] font-bold text-brand-700 after:absolute after:-bottom-[6px] after:-top-[6px] after:left-0 after:right-0 after:content-[''] active:bg-brand-50"
+                  className="relative inline-flex min-h-[32px] items-center justify-center gap-1 rounded-full bg-brand-50 px-2 text-[12px] font-bold text-brand-700 ring-1 ring-inset ring-brand-200 after:absolute after:-bottom-[6px] after:-top-[6px] after:left-0 after:right-0 after:content-[''] active:bg-brand-100"
                   data-testid="empty-invite-chip"
                 >
                   <UserPlus size={11} /> {tr('일행 초대', 'Invite friends')}
@@ -1032,7 +1040,7 @@ export function TimelineTab({
                 <button
                   type="button"
                   onClick={actions.onCreatePoll}
-                  className="relative inline-flex min-h-[32px] items-center justify-center gap-1 rounded-full px-1 text-[12px] font-bold text-brand-700 after:absolute after:-bottom-[6px] after:-top-[6px] after:left-0 after:right-0 after:content-[''] active:bg-brand-50"
+                  className="relative inline-flex min-h-[32px] items-center justify-center gap-1 rounded-full bg-brand-50 px-2 text-[12px] font-bold text-brand-700 ring-1 ring-inset ring-brand-200 after:absolute after:-bottom-[6px] after:-top-[6px] after:left-0 after:right-0 after:content-[''] active:bg-brand-100"
                   data-testid="empty-poll-chip"
                 >
                   <Vote size={11} /> {tr('장소 투표', 'Vote on places')}

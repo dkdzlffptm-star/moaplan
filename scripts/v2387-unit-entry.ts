@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.113', BUILD_TAG);
-  ok(pkg.version === '0.8.113', pkg.version);
+  ok(BUILD_TAG === 'v23.114', BUILD_TAG);
+  ok(pkg.version === '0.8.114', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -63,7 +63,7 @@ check("② 페이월 '자세한 이용 안내' — 불릿 7줄 → 가격·자�
   ok(/지금 \(베타\)/.test(block) && /정식 출시 후/.test(block) && /데이터 · 복원/.test(block), '3묶음 라벨이 없다');
   /* 옛 불릿 나열('· ')이 남지 않는다 */
   ok(!/<p>· /.test(block), '옛 불릿 7줄 나열이 남았다');
-  /* v23.113 ① — 문단 3개 → 3묶음 각각 <div> 안의 불릿 목록(<ul><li>). */
+  /* v23.114 ① — 문단 3개 → 3묶음 각각 <div> 안의 불릿 목록(<ul><li>). */
   ok((block.match(/<div data-testid="pro-terms-group-/g) ?? []).length === 3 && (block.match(/<ul /g) ?? []).length === 3, '묶음 3개가 불릿 목록(ul)으로 바뀌지 않았다');
   /* 약관 사실 유지 */
   for (const fact of ['일정 1건 3,900원', '30일', '자동 갱신 없음', '정식 출시 예정가이며 VAT가 포함된 금액', 'Google Play에서 결제·해지·환불', '청약철회는 결제 후 7일 이내', '아이폰(사파리 홈 화면 앱)', '오프라인 팩은 계속 열려요', '패스 복원']) {

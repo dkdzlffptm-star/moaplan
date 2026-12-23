@@ -47,8 +47,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.113', BUILD_TAG);
-  ok(pkg.version === '0.8.113', pkg.version);
+  ok(BUILD_TAG === 'v23.114', BUILD_TAG);
+  ok(pkg.version === '0.8.114', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -86,7 +86,7 @@ check('③ 페이월 상단 요약부 압축 — 여백·격자 축소(3,900원 
   ok(/<div className="mt-0\.5 grid grid-cols-\[1fr_1\.18fr\] gap-1\.5" data-testid="pro-pass-example">/.test(pro), '2열 예시 카드 여백이 mt-0.5 가 아니다');
   ok(/<div className="mt-0\.5 overflow-hidden rounded-xl border border-\[#E5E8EB\]" data-testid="pro-compare-glance">/.test(pro), '경계 카드 여백이 mt-0.5 가 아니다');
   ok(/<div className="border-b border-\[#EEF1F5\] text-center text-\[12px\]" data-testid="pro-free-baseline">/.test(pro), '기준 줄 상자 컨테이너가 아니다');
-  ok(/<div className="flex items-center justify-center gap-1 bg-\[#F4F9F6\] px-1 py-\[1px\]" data-testid="pro-status-now-row">/.test(pro) && /data-testid="pro-status-launch"/.test(pro) && !/pro-status-launch-row/.test(pro), 'v23.113 ② 한 줄 상태 띠(지금 → 출시 후)가 없다');
+  ok(/<div className="flex items-center justify-center gap-1 bg-\[#F4F9F6\] px-1 py-\[1px\]" data-testid="pro-status-now-row">/.test(pro) && /data-testid="pro-status-launch"/.test(pro) && !/pro-status-launch-row/.test(pro), 'v23.114 ② 한 줄 상태 띠(지금 → 출시 후)가 없다');
   ok(/<ul className="mt-0\.5 grid grid-cols-2 gap-x-1 gap-y-\[3px\] text-\[12px\]">/.test(pro), "'패스에서 열려요' 격자 간격이 축소되지 않았다");
   /* v23.99 ④ 계약 갱신 — 포토북 단독 가로 행이 col-span-2 grid 두 칸(h-6)으로 바뀌었다
      v23.110 ② 계약 갱신 — 빈 반쪽 칸을 없애고 다른 칸과 같은 한 칸(col-span-2 · flex justify-between · h-6 24px)으로 정렬을 통일했다 */
@@ -106,8 +106,8 @@ check("④ 베타 종료/전환 기준 명확화 · 무료 한도 일관성 — 
   ok(/지금 베타 · 이 기기만/.test(pro) && /Beta now · this device only/.test(pro), "'지금 베타 · 이 기기만' 가 없다");
   ok(/출시 후 1명 결제 · 최대 10명/.test(pro) && /After launch: 1 payer · up to 10/.test(pro), "'출시 후 1명 결제 · 최대 10명' 이 없다");
   ok(/베타 기간은 정식 출시 전까지이고, 출시 일정은 아직 정해지지 않았어요\./.test(pro), '약관 지금 (베타) 묶음에 베타 기간 문장이 없다');
-  ok(/무료 한도는 지금 쓰는 기기에서 세요 · 항목별 무료 한도는 아래 표에 모았어요\./.test(pro), '무료 한도 기준 문단(v23.110 표 통합)이 없다');
-  ok(/Free caps count on this device · per-item limits are in the table below\./.test(pro), '영문 무료 한도 문단이 없다');
+  ok(/무료 한도는 이 기기 기준 · 항목별 한도는 아래 표/.test(pro), '무료 한도 기준 문단(v23.110 표 통합)이 없다');
+  ok(/Free caps count on this device · per-item limits below\./.test(pro), '영문 무료 한도 문단이 없다');
   const me = code('src/components/SettingsScreen.tsx');
   ok(/베타 기간은 정식 출시 전까지이고, 출시 일정은 아직 정해지지 않았어요\./.test(me), 'FAQ 팀 패스 답변에 베타 기간이 없다');
   return "기준 줄 '지금 베타 · 이 기기만' / '출시 후 1명 결제 · 최대 10명' · 약관·FAQ 베타 기간 문장 · 무료 한도에 포토북 일정당 30장";
