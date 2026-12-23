@@ -1350,8 +1350,8 @@ export function HomeScreen({
           /* v23.111 ① — 360×800 기본 뷰포트에서 `+ 새 일정` FAB(오른쪽 고정)가 '홈 화면에 추가' 버튼의 오른쪽을 가리던 겹침.
              380px 이하에서는 두 버튼을 왼쪽 정렬 세로 배치(우측 112px 비움)로 바꿔 FAB 왼쪽 경계(약 240px) 안에 들어오게 한다.
              391px 이상(390 포함)은 기존처럼 가운데 한 줄. */
-          /* v23.112 ③ — 360×800 기본 뷰포트(scroll 0)에서 '홈 화면에 추가' 아래가 탭바에 4px 까지 붙던 것: 380px 이하만 위 여백 mt-5→mt-3(20→12px)으로 줄여 두 버튼을 8px 위로 올린다(탭바와 여유 ≥12px · FAB 겹침 0 유지). */
-          <div className="mt-5 flex flex-wrap items-center justify-center gap-2 max-[380px]:mt-3 max-[380px]:flex-col max-[380px]:items-start max-[380px]:pr-[112px]" data-testid="home-footer-row">
+          /* v23.112 ③ — 360×800 기본 뷰포트(scroll 0)에서 '홈 화면에 추가' 아래가 탭바에 4px 까지 붙던 것: 380px 이하만 위 여백 mt-5→mt-1(20→4px)으로 줄여 두 버튼을 16px 위로 올린다(실측 탭바 top 734 · 버튼 bottom 722 → 여유 12px · FAB 겹침 0 유지). */
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-2 max-[380px]:mt-1 max-[380px]:flex-col max-[380px]:items-start max-[380px]:pr-[112px]" data-testid="home-footer-row">
             {/* v23.82 ④ — 홈 본문의 '공동보관함' 알약 버튼 제거(하단 탭과 중복 — Gemini). */}
             <button
               type="button"

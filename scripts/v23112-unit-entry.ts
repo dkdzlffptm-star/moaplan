@@ -5,7 +5,7 @@
  *      아코디언 높이 실측 398 → 화면 계약 410 이하
  *   ② 00-home 예시 카드 협업 수치 보강 — lib/exampleCollab: 예시(시드) 일정이면서 투표·일행이 모두 0 일 때만
  *      투표 3 · 일행 2 예시 수치(표시 전용 · '예시' 배지 유지 · data-example) · 실제 활동/내 일정은 실제 수치
- *   ③ 00-home-360 기본 뷰포트 하단 버튼 여백 — 380px 이하 home-footer-row mt-5→mt-3(8px 위로) ·
+ *   ③ 00-home-360 기본 뷰포트 하단 버튼 여백 — 380px 이하 home-footer-row mt-5→mt-1(16px 위로) ·
  *      FAB 겹침 0 유지 · 390px 이상 여백 그대로
  *   ④ 03-map-basic 폴백 힌트 담백화 — '구글맵 연결이 안 돼 기본 지도로 보여요'(en 'Google Maps unavailable — basic map') ·
  *      카카오 대응 문구 · 13px·360px 한 줄 계약 유지
@@ -103,17 +103,17 @@ check('② 00-home 예시 카드 협업 수치 — 시드 0/0 예시만 투표 3
 });
 
 /* ③ */
-check('③ 00-home-360 기본 뷰포트 하단 버튼 여백 — 380px 이하만 mt-3(8px 위로) · FAB 겹침 0 · 390px 이상 그대로', () => {
+check('③ 00-home-360 기본 뷰포트 하단 버튼 여백 — 380px 이하만 mt-1(16px 위로) · FAB 겹침 0 · 390px 이상 그대로', () => {
   const home = code('src/components/HomeScreen.tsx');
   const at = home.indexOf('data-testid="home-footer-row"');
   ok(at > 0, 'home-footer-row 가 없다');
   const row = home.slice(at - 500, at + 120);
-  ok(/max-\[380px\]:mt-3/.test(row) && /mt-5/.test(row), '380px 이하 mt-3 / 기본 mt-5 가 없다');
+  ok(/max-\[380px\]:mt-1/.test(row) && /mt-5/.test(row), '380px 이하 mt-1 / 기본 mt-5 가 없다');
   ok(/max-\[380px\]:flex-col/.test(row) && /max-\[380px\]:items-start/.test(row) && /max-\[380px\]:pr-\[112px\]/.test(row), '기존 FAB 회피 배치가 바뀌었다');
   ok(/justify-center/.test(row), '390px 이상 가운데 정렬이 사라졌다');
   const chk = read('scripts/v23112-check.mjs');
   ok(chk.includes('nav') && chk.includes('gap'), '화면 검사가 탭바와의 간격을 측정하지 않는다');
-  return 'mt-5 + max-[380px]:mt-3 · flex-col·items-start·pr-[112px] 유지 · ≥381px 가운데';
+  return 'mt-5 + max-[380px]:mt-1 · flex-col·items-start·pr-[112px] 유지 · ≥381px 가운데';
 });
 
 /* ④ */

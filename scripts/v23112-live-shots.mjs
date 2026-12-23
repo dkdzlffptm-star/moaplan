@@ -273,8 +273,8 @@ try {
       return { fab, pwa, ft, overlapPwa: overlap(fab, pwa), overlapFt: overlap(fab, ft), dir: row ? getComputedStyle(row).flexDirection : null, pr: row ? getComputedStyle(row).paddingRight : null, mt: row ? getComputedStyle(row).marginTop : null, navTop: navR ? Math.round(navR.top) : null, gap: pwa && navR ? Math.round(navR.top) - pwa.bottom : null, scrollY: Math.round(window.scrollY), scrollW: document.documentElement.scrollWidth };
     });
     rec(
-      '⑮-3 라이브 360×800 기본 뷰포트(scroll 0) — 하단 두 버튼 왼쪽 세로 배치(flex-col · pr 112px · mt 12px)로 `+ 새 일정` FAB 와 겹침 0 · 홈 화면에 추가 아래 → 탭바 위 간격 ≥ 10px(v23.112 ③)',
-      Boolean(h360fab.fab && h360fab.pwa && h360fab.ft) && h360fab.scrollY === 0 && h360fab.dir === 'column' && h360fab.pr === '112px' && h360fab.mt === '12px' && (h360fab.gap ?? -1) >= 10 && h360fab.overlapPwa === 0 && h360fab.overlapFt === 0 && (h360fab.pwa?.right ?? 999) <= (h360fab.fab?.left ?? 0) && h360fab.scrollW <= 360,
+      '⑮-3 라이브 360×800 기본 뷰포트(scroll 0) — 하단 두 버튼 왼쪽 세로 배치(flex-col · pr 112px · mt 4px)로 `+ 새 일정` FAB 와 겹침 0 · 홈 화면에 추가 아래 → 탭바 위 간격 ≥ 10px(v23.112 ③)',
+      Boolean(h360fab.fab && h360fab.pwa && h360fab.ft) && h360fab.scrollY === 0 && h360fab.dir === 'column' && h360fab.pr === '112px' && h360fab.mt === '4px' && (h360fab.gap ?? -1) >= 10 && h360fab.overlapPwa === 0 && h360fab.overlapFt === 0 && (h360fab.pwa?.right ?? 999) <= (h360fab.fab?.left ?? 0) && h360fab.scrollW <= 360,
       `scrollY=${h360fab.scrollY} · fab ${h360fab.fab?.left}~${h360fab.fab?.right}@${h360fab.fab?.top} · pwa ${h360fab.pwa?.left}~${h360fab.pwa?.right}@${h360fab.pwa?.top} · ft ${h360fab.ft?.left}~${h360fab.ft?.right}@${h360fab.ft?.top} · 탭바 top=${h360fab.navTop} 간격=${h360fab.gap}px · mt=${h360fab.mt} · 겹침 ${h360fab.overlapPwa}/${h360fab.overlapFt}px · dir=${h360fab.dir} pr=${h360fab.pr} · scrollW=${h360fab.scrollW}`,
     );
     /* v23.110 ④ — 00-home-360-top 은 이제 00-home-360 과 같은 맨 위 컷이다(평가 세트 이름 유지용으로 한 장 더). */
@@ -604,7 +604,7 @@ try {
   if (!googleActive) {
     rec(
       "③-a 라이브 03c — 폴백 중 OSM 근거 상자는 한계만('무료 공개 지도예요' · '거리·도보는 어림값' · '영업시간·평점은 담기지 않아요' · '기본 지도로 보는 중이에요' 반복 0) · 이유는 탭 직하단 힌트가 말한다",
-      /^OpenStreetMap\(오픈스트리트맵\) · 무료 공개 지도예요\. 거리·도보는 어림값이고 영업시간·평점은 담기지 않아요\.$/.test(detail ?? '') && !/기본 지도로 보는 중이에요/.test(detail ?? '') && /구글맵이 지금 안 떠서/.test(liveCard.hint?.text ?? ''),
+      /^OpenStreetMap\(오픈스트리트맵\) · 무료 공개 지도예요\. 거리·도보는 어림값이고 영업시간·평점은 담기지 않아요\.$/.test(detail ?? '') && !/기본 지도로 보는 중이에요/.test(detail ?? '') && /구글맵 연결이 안 돼/.test(liveCard.hint?.text ?? ''),
       detail ? `"${detail.slice(0, 96)}…"` : '없음',
     );
   }

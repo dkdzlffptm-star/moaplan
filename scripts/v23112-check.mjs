@@ -242,9 +242,9 @@ try {
       const small = w <= 380;
       /* 데모 빌드는 guestLive=false 라 '홈 화면에 추가'(home-pwa-hint)가 없다 — 있는 버튼 중 맨 아래(ft) 기준으로 탭바와의 간격을 잰다. */
       record(
-        `③-${w} 홈 하단 버튼 여백(기본 뷰포트 scroll 0 · 데모) — ${small ? 'mt 12px(8px 위로) · 왼쪽 세로 배치' : 'mt 20px · 가운데 한 줄'} · FAB 겹침 0 · 넘침 0 (탭바 간격은 라이브 ⑮-3 에서 실측)`,
+        `③-${w} 홈 하단 버튼 여백(기본 뷰포트 scroll 0 · 데모) — ${small ? 'mt 4px(16px 위로) · 왼쪽 세로 배치' : 'mt 20px · 가운데 한 줄'} · FAB 겹침 0 · 넘침 0 (탭바 간격은 라이브 ⑮-3 에서 실측)`,
         Boolean(F.ft && F.fab) && F.scrollY === 0 && F.overlapPwa === 0 && F.overlapFt === 0 &&
-          (small ? F.mt === '12px' && F.dir === 'column' : F.mt === '20px' && F.dir === 'row') &&
+          (small ? F.mt === '4px' && F.dir === 'column' : F.mt === '20px' && F.dir === 'row') &&
           F.scrollW <= w,
         `맨 아래 버튼 bottom=${F.lastBottom} · nav top=${F.navTop} (간격 ${F.gap}px) · mt=${F.mt} dir=${F.dir} · fab ${F.fab?.l}~${F.fab?.r}@${F.fab?.t} · 겹침 ${F.overlapPwa}/${F.overlapFt} · scrollW=${F.scrollW}`,
       );
