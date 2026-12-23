@@ -270,7 +270,7 @@ export function TravelBar({
                   {forecast === undefined
                     ? tr('날씨 불러오는 중…', 'Loading weather…')
                     : weatherFailed
-                      ? tr('날씨를 잠시 불러올 수 없어요', 'Weather is temporarily unavailable')
+                      ? tr('날씨 연결이 안 돼요', 'Weather connection is down')
                       : planDestinationLabel(plan) || tr('목적지 미설정', 'No destination')}
                 </span>
               </>

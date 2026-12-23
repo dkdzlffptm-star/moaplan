@@ -430,28 +430,38 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
          * 이제 첫 묶음은 **지금 (베타)**, 둘째 묶음은 **정식 출시 후**로 시간 기준을 갈라 적는다
          * (가격·결제·환불·아이폰 조건은 모두 출시 후 묶음 한 곳에 모은다). 약관 사실은 그대로다.
          */}
-        <div className="mt-1.5 space-y-1 text-[12px] leading-[18px] text-ink-soft" data-testid="pro-terms-groups">
-          <p data-testid="pro-terms-group-now">
-            <strong className="font-extrabold text-ink">{tr('지금 (베타)', 'Now (beta)')}</strong>{' '}
-            {tr(
-              '실결제 없이 이 기기에서만 30일 체험이 켜져요. 베타 기간은 정식 출시 전까지이고, 출시 일정은 아직 정해지지 않았어요. 웹앱이라 스토어 결제가 아직 없어요.',
-              'No real payment — a 30-day trial turns on for this device only. Beta runs until the official launch, whose date is not set yet. It is a web app, so there is no store billing yet.',
-            )}
-          </p>
-          <p data-testid="pro-terms-group-after">
-            <strong className="font-extrabold text-ink">{tr('정식 출시 후', 'After launch')}</strong>{' '}
-            {tr(
-              '일정 1건 3,900원 · 30일 · 자동 갱신 없음. 표시 가격은 정식 출시 예정가이며 VAT가 포함된 금액이에요. 총무 1명 결제로 일행 최대 10명이 함께 써요. 안드로이드는 Google Play에서 결제·해지·환불이 처리되고, 청약철회는 결제 후 7일 이내에 요청할 수 있어요. 아이폰(사파리 홈 화면 앱)은 스토어 결제 전까지 베타 체험으로만 켜져요.',
-              '₩3,900 for one plan · 30 days · never auto-renews. Prices are the planned launch prices with VAT included. One treasurer pays and up to 10 people share it. On Android, Google Play handles payment, cancellation and refunds; you can withdraw within 7 days of purchase. On iPhone (Safari home-screen app) the pass stays in beta trial until store billing is added.',
-            )}
-          </p>
-          <p data-testid="pro-terms-group-data">
-            <strong className="font-extrabold text-ink">{tr('데이터 · 복원', 'Data · restore')}</strong>{' '}
-            {tr(
-              '패스가 끝나도 저장한 오프라인 팩은 계속 열려요(새 저장·내보내기만 패스 필요). 패스는 계정에도 저장돼 기기를 바꾸거나 앱을 다시 설치해도 \'패스 복원\'으로 되살릴 수 있어요.',
-              'Saved offline packs keep opening after the pass ends (only new saves and exports need a pass). The pass is saved on your account, so “Restore pass” brings it back on a new device.',
-            )}
-          </p>
+        {/*
+         * v23.112 ① — 360px·390px 에서 긴 문단 3개가 한 덩어리로 보여 스캔이 어렵다는 3자 공통 지적(Gemini·GPT·Haiku).
+         * 문장을 짧은 불릿으로 나눠 한 줄에 한 사실만 읽게 한다. 법적·환불·조건 사실은 하나도 줄이지 않는다
+         * (문단으로 묶였던 문장을 그대로 불릿으로 옮기고, 기존에 있던 필수 문장은 글자 그대로 유지).
+         */}
+        <div className="mt-1.5 space-y-1.5 text-[12px] leading-[18px] text-ink-soft" data-testid="pro-terms-groups">
+          <div data-testid="pro-terms-group-now">
+            <p className="font-extrabold leading-[18px] text-ink">{tr('지금 (베타)', 'Now (beta)')}</p>
+            <ul className="mt-0.5 list-disc space-y-0 pl-4 marker:text-ink-faint">
+              <li>{tr('실결제 없이 이 기기에서만 30일 체험', 'No real payment — a 30-day trial on this device only')}</li>
+              <li>{tr('베타 기간은 정식 출시 전까지이고, 출시 일정은 아직 정해지지 않았어요.', 'Beta runs until the official launch, whose date is not set yet.')}</li>
+              <li>{tr('웹앱이라 스토어 결제가 아직 없어요.', 'It is a web app, so there is no store billing yet.')}</li>
+            </ul>
+          </div>
+          <div data-testid="pro-terms-group-after">
+            <p className="font-extrabold leading-[18px] text-ink">{tr('정식 출시 후', 'After launch')}</p>
+            <ul className="mt-0.5 list-disc space-y-0 pl-4 marker:text-ink-faint">
+              <li>{tr('일정 1건 3,900원 · 30일 · 자동 갱신 없음.', '₩3,900 for one plan · 30 days · never auto-renews.')}</li>
+              <li>{tr('표시 가격은 정식 출시 예정가이며 VAT가 포함된 금액이에요.', 'Prices are the planned launch prices with VAT included.')}</li>
+              <li>{tr('총무 1명 결제로 일행 최대 10명이 함께 써요.', 'One treasurer pays and up to 10 people share it.')}</li>
+              <li>{tr('안드로이드: Google Play에서 결제·해지·환불 처리', 'Android: Google Play handles payment, cancellation and refunds')}</li>
+              <li>{tr('청약철회는 결제 후 7일 이내에 요청할 수 있어요.', 'You can withdraw within 7 days of purchase.')}</li>
+              <li>{tr('아이폰(사파리 홈 화면 앱)은 스토어 결제 전까지 베타 체험으로만 켜져요.', 'On iPhone (Safari home-screen app) the pass stays in beta trial until store billing is added.')}</li>
+            </ul>
+          </div>
+          <div data-testid="pro-terms-group-data">
+            <p className="font-extrabold leading-[18px] text-ink">{tr('데이터 · 복원', 'Data · restore')}</p>
+            <ul className="mt-0.5 list-disc space-y-0 pl-4 marker:text-ink-faint">
+              <li>{tr('패스가 끝나도 저장한 오프라인 팩은 계속 열려요(새 저장·내보내기만 패스 필요).', 'Saved offline packs keep opening after the pass ends (only new saves and exports need a pass).')}</li>
+              <li>{tr('패스는 계정에도 저장돼 기기를 바꾸거나 앱을 다시 설치해도 \'패스 복원\'으로 되살릴 수 있어요.', 'The pass is saved on your account, so “Restore pass” brings it back on a new device.')}</li>
+            </ul>
+          </div>
         </div>
       </details>
 

@@ -58,8 +58,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.111', BUILD_TAG);
-  ok(pkg.version === '0.8.111', pkg.version);
+  ok(BUILD_TAG === 'v23.112', BUILD_TAG);
+  ok(pkg.version === '0.8.112', pkg.version);
   for (const name of ['verify:v23101:unit', 'verify:v23101', 'v23101-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -143,7 +143,7 @@ check("③ 날씨 폴백 연속성 — 마지막 성공 값·갱신 시각('N시
   ok(/const \[weatherRetryFailed, setWeatherRetryFailed\] = useState\(false\);/.test(ps), 'weatherRetryFailed 상태가 없다');
   ok(/다시 시도했지만 아직 못 불러왔어요/.test(ps) && /날씨를 다시 불러왔어요/.test(ps), '재시도 결과 토스트 피드백이 없다');
   ok(/onRetryWeather=\{retryWeather\}[\s\S]{0,200}weatherRetrying=\{weatherRetrying\}[\s\S]{0,200}weatherRetryFailed=\{weatherRetryFailed\}/.test(ps), 'ChecklistTab 에 재시도 결과 prop 을 넘기지 않는다');
-  ok(/tr\('날씨를 잠시 불러올 수 없어요', 'Weather is temporarily unavailable'\)/.test(cl), '기존 폴백 문구 계약이 바뀌었다');
+  ok(/tr\('날씨 연결이 안 돼요', 'Weather connection is down'\)/.test(cl), '기존 폴백 문구 계약이 바뀌었다');
 
   const chk = read('scripts/v23101-check.mjs');
   ok(/checklist-weather-stale/.test(chk) && /checklist-weather-retry-result/.test(chk) && /travelbar-weather-stale/.test(chk), '화면 검사가 날씨 연속성·재시도 피드백을 확인하지 않는다');

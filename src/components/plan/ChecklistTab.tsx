@@ -250,7 +250,8 @@ export function ChecklistTab({
         >
           <div className="flex items-center justify-between gap-2">
             <p className="min-w-0 text-[12px] font-semibold leading-snug text-ink-soft">
-              🌤 {tr('날씨를 잠시 불러올 수 없어요', 'Weather is temporarily unavailable')}
+              {/* v23.112 ⑤ — 폴백 상태 문구 원칙 통일: 지도('구글맵 연결이 안 돼 …')와 같은 '… 연결이 안 돼요' 톤으로 담백하게. */}
+              🌤 {tr('날씨 연결이 안 돼요', 'Weather connection is down')}
             </p>
             {onRetryWeather && (
               <button

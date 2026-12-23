@@ -373,8 +373,8 @@ try {
       };
     });
     record(
-      "⑤-1 390px — Open-Meteo 429 실패: 폴백 줄 '날씨를 잠시 불러올 수 없어요' + '다시 시도' 버튼(≥32px) · 추정 날씨 카드 0 · 넘침 0",
-      Boolean(fb) && /^🌤\s*날씨를 잠시 불러올 수 없어요\s*다시 시도$/.test(fb?.text ?? '') && fb?.retry?.text === '다시 시도' && (fb?.retry?.h ?? 0) >= 32 && fb?.card === false && fb?.scrollW <= 390,
+      "⑤-1 390px — Open-Meteo 429 실패: 폴백 줄 '날씨 연결이 안 돼요' + '다시 시도' 버튼(≥32px) · 추정 날씨 카드 0 · 넘침 0",
+      Boolean(fb) && /^🌤\s*날씨 연결이 안 돼요\s*다시 시도$/.test(fb?.text ?? '') && fb?.retry?.text === '다시 시도' && (fb?.retry?.h ?? 0) >= 32 && fb?.card === false && fb?.scrollW <= 390,
       fb ? `"${fb.text}" h=${fb.h} · retry "${fb.retry?.text}" ${fb.retry?.w}×${fb.retry?.h} · card=${fb.card} · scrollW=${fb.scrollW}` : '폴백 줄 없음',
     );
     await shot(p, '07-weather-fallback-390');
@@ -622,8 +622,8 @@ try {
       return { text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), stale: (stale?.innerText ?? '').replace(/\s+/g, ' ').trim(), staleFs: stale ? parseFloat(getComputedStyle(stale).fontSize) : null, h: Math.round(r.height), scrollW: document.documentElement.scrollWidth };
     });
     record(
-      "⑪-2 390px — ChecklistTab 폴백에 마지막 성공 값 줄: '☀️ 2시간 전 기준 · 맑음 18° · 마지막 성공 값'(12px) + '날씨를 잠시 불러올 수 없어요' + '다시 시도' · 넘침 0",
-      Boolean(fb) && /날씨를 잠시 불러올 수 없어요/.test(fb?.text ?? '') && /2시간 전 기준 · 맑음 18°/.test(fb?.stale ?? '') && /마지막 성공 값/.test(fb?.stale ?? '') && fb?.staleFs === 12 && (fb?.scrollW ?? 999) <= 390,
+      "⑪-2 390px — ChecklistTab 폴백에 마지막 성공 값 줄: '☀️ 2시간 전 기준 · 맑음 18° · 마지막 성공 값'(12px) + '날씨 연결이 안 돼요' + '다시 시도' · 넘침 0",
+      Boolean(fb) && /날씨 연결이 안 돼요/.test(fb?.text ?? '') && /2시간 전 기준 · 맑음 18°/.test(fb?.stale ?? '') && /마지막 성공 값/.test(fb?.stale ?? '') && fb?.staleFs === 12 && (fb?.scrollW ?? 999) <= 390,
       fb ? `fallback "${fb.text.slice(0, 80)}" · stale "${fb.stale}" fs=${fb.staleFs} h=${fb.h} scrollW=${fb.scrollW}` : '폴백 없음',
     );
     await shot(p, '12-weather-stale-fallback-390');

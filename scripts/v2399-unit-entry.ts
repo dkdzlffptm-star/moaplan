@@ -5,7 +5,7 @@
  *      고지 '누르면 바로 켜져요' · 한 상자(pro-cta-note-row) 안 ·
  *      '베타' 기준 줄 1곳 · 3,900원 약관 밖 1곳 계약 유지
  *   ③ 외부 API(날씨) 실패 상태 UI — ForecastInfo.failed · fetchForecast 실패 fallback failed:true(캐시 저장 0) ·
- *      ChecklistTab 폴백 줄('날씨를 잠시 불러올 수 없어요' · checklist-weather-retry · '다시 시도') ·
+ *      ChecklistTab 폴백 줄('날씨 연결이 안 돼요' · checklist-weather-retry · '다시 시도') ·
  *      PlanScreen retryWeather(force=true) · TravelBar 실패 시 추정값 대신 안내 문구
  *   ④ 05c 견본 리포트 하단 안내 대비 상향 — 11px ink-soft · sample-preview-footer · 문구 유지
  *   ⑤ 04b 홈 예시 일정 접기·하단 이동 — exampleOverride · examplesOpen = exampleOverride ?? !hasOwnPlan ·
@@ -48,8 +48,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.111', BUILD_TAG);
-  ok(pkg.version === '0.8.111', pkg.version);
+  ok(BUILD_TAG === 'v23.112', BUILD_TAG);
+  ok(pkg.version === '0.8.112', pkg.version);
   for (const name of ['verify:v2399:unit', 'verify:v2399', 'v2399-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -78,7 +78,7 @@ check("② 페이월 CTA 아래 고지·칩 한 문장 고정 — 칩 '실결제
 });
 
 /* ③ */
-check("③ 외부 API(날씨) 실패 상태 UI — failed 표시 · ChecklistTab 폴백 줄('날씨를 잠시 불러올 수 없어요' + '다시 시도') · force 재조회 · TravelBar 안내", () => {
+check("③ 외부 API(날씨) 실패 상태 UI — failed 표시 · ChecklistTab 폴백 줄('날씨 연결이 안 돼요' + '다시 시도') · force 재조회 · TravelBar 안내", () => {
   const w = code('src/lib/weather.ts');
   ok(/failed\?: boolean;/.test(w), 'ForecastInfo 에 failed 가 없다');
   ok(/failed: true,/.test(w), '실패 fallback 에 failed: true 가 없다');
@@ -86,7 +86,7 @@ check("③ 외부 API(날씨) 실패 상태 UI — failed 표시 · ChecklistTab
   ok(/return parsed;/.test(w) && /memory\.set\(key, parsed\);/.test(w), '실패 fallback 을 캐시에 저장하지 않는 구조가 아니다'); /* v23.110 교차검증 [하] — 이미 계산한 key 재사용 */
   const cl = code('src/components/plan/ChecklistTab.tsx');
   ok(/if \(!forecast \|\| forecast\.failed \|\| !plan\.destination\?\.trim\(\)\) return null;/.test(cl), '실패 시 추정 준비물 추천을 막지 않는다');
-  ok(/data-testid="checklist-weather-fallback"/.test(cl) && /tr\('날씨를 잠시 불러올 수 없어요', 'Weather is temporarily unavailable'\)/.test(cl), '날씨 실패 폴백 줄이 없다');
+  ok(/data-testid="checklist-weather-fallback"/.test(cl) && /tr\('날씨 연결이 안 돼요', 'Weather connection is down'\)/.test(cl), '날씨 실패 폴백 줄이 없다');
   ok(/data-testid="checklist-weather-retry"/.test(cl) && /tr\('다시 시도', 'Retry'\)/.test(cl), '다시 시도 버튼이 없다');
   ok(/animate-spin motion-reduce:animate-none/.test(cl), '재시도 스피너에 motion-reduce 가 없다');
   const ps = code('src/components/plan/PlanScreen.tsx');
@@ -94,10 +94,10 @@ check("③ 외부 API(날씨) 실패 상태 UI — failed 표시 · ChecklistTab
   ok(/<ChecklistTab[\s\S]*?onRetryWeather=\{retryWeather\}[\s\S]*?weatherRetrying=\{weatherRetrying\}/.test(ps), 'ChecklistTab 에 재시도 핸들러를 넘기지 않는다');
   const tb = code('src/components/plan/TravelBar.tsx');
   ok(/const weatherFailed = Boolean\(forecast\?\.failed\);/.test(tb) && /const weather = weatherFailed \? null : forecast\?\.current \?\? null;/.test(tb), 'TravelBar 가 실패 추정값을 숨기지 않는다');
-  ok(/tr\('날씨를 잠시 불러올 수 없어요', 'Weather is temporarily unavailable'\)/.test(tb), 'TravelBar 실패 안내 문구가 없다');
+  ok(/tr\('날씨 연결이 안 돼요', 'Weather connection is down'\)/.test(tb), 'TravelBar 실패 안내 문구가 없다');
   const chk = read('scripts/v2399-check.mjs');
   ok(/checklist-weather-fallback/.test(chk) && /checklist-weather-retry/.test(chk), '화면 검사가 날씨 폴백·재시도를 확인하지 않는다');
-  return "ForecastInfo.failed · 폴백 줄 '날씨를 잠시 불러올 수 없어요' + '다시 시도'(checklist-weather-retry) · fetchForecast(destination, true) · TravelBar 안내";
+  return "ForecastInfo.failed · 폴백 줄 '날씨 연결이 안 돼요' + '다시 시도'(checklist-weather-retry) · fetchForecast(destination, true) · TravelBar 안내";
 });
 
 /* ④ */

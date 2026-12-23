@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.111', BUILD_TAG);
-  ok(pkg.version === '0.8.111', pkg.version);
+  ok(BUILD_TAG === 'v23.112', BUILD_TAG);
+  ok(pkg.version === '0.8.112', pkg.version);
   for (const name of ['verify:v23104:unit', 'verify:v23104', 'v23104-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -88,7 +88,7 @@ check("③ 05 페이월 — CTA '30일 체험 켜기' · 무료 한도 기준 �
   ok(!/포토북은 일정당 30장까지 무료예요/.test(pm), '상단 안내에 포토북 30장 숫자가 아직 있다');
   /* 지금(초록 띠) / 출시 후(호박 띠) 분리 */
   ok(/<div className="border-b border-\[#F3E6CE\] text-center text-\[12px\]" data-testid="pro-free-baseline">/.test(pm), '기준 줄 상자가 두 띠 컨테이너가 아니다');
-  ok(/<div className="bg-\[#F4F9F6\] px-2\.5 py-\[1px\]" data-testid="pro-status-now-row">/.test(pm) && /<div className="border-t border-\[#F3E6CE\] bg-\[#FDFAF3\] px-2\.5 py-\[1px\]" data-testid="pro-status-launch-row">/.test(pm), '지금(초록)·출시 후(호박) 두 띠가 없다(v23.111 ③)');
+  ok(/<div className="bg-\[#F4F9F6\] px-2\.5 py-\[1px\]" data-testid="pro-status-now-row">/.test(pm) && /<div className="border-t border-\[#F3E6CE\] bg-\[#FDFAF3\] px-2\.5 py-\[1px\]" data-testid="pro-status-launch-row">/.test(pm), '지금(초록)·출시 후(호박) 두 띠가 없다(v23.112 ③)');
   ok(/tr\('지금은 베타 기간 · 이 기기에서만 체험', 'Beta period now · trial on this device only'\)/.test(pm), '기준 줄(지금) 문구가 바뀌었다');
   ok(/tr\('출시 후 1명 결제로 최대 10명 · 유료 전환 예정', 'After launch: one payer, up to 10 people · paid plan'\)/.test(pm), '기준 줄(출시 후) 문구가 바뀌었다');
   const outsideTerms = pm.replace(/<details[\s\S]*?<\/details>/g, '');

@@ -449,8 +449,8 @@ try {
   } else {
     /* v23.110 ③ — 국내 OSM 폴백: 이유는 '구글맵 대체' 탭 직하단(map-switch-fallback-hint)이 말하고, 아래 상자는 고지·지도 안내·출처 배지 한 줄(32px)로 돌아왔다. */
     rec(
-      '② 라이브 — 지도 폴백 안내(v23.110 ③): 탭 직하단 힌트(map-switch-fallback-hint · 12px · "구글맵이 지금 안 떠서 기본 지도로 보여요")가 bar 바로 아래·지도 top 위 · 폴백 상자 h ≤ 40(고지 13px + 지도 안내·출처 배지 같은 줄) · 하단 이유 옛 자리 0 · 파란 구글맵 버튼 0 · 외부 지도 길찾기 알약 36px',
-      Boolean(liveCard.bar && liveCard.hint && liveCard.block && liveCard.notice && liveCard.toggle && liveCard.source && liveCard.ext) && liveCard.reason === null && (liveCard.hint?.text ?? '') === '구글맵이 지금 안 떠서 기본 지도로 보여요' && (liveCard.hint?.fs ?? 0) === 12 && Math.abs((liveCard.hint?.top ?? 0) - (liveCard.bar?.bottom ?? 0)) <= 1 && (liveCard.hint?.bottom ?? 9999) <= (liveCard.mapTop ?? 0) + 1 && (liveCard.block?.h ?? 999) <= 40 && Math.abs((liveCard.notice?.top ?? 0) + (liveCard.notice?.h ?? 0) / 2 - (liveCard.toggle?.top ?? 0) - (liveCard.toggle?.h ?? 0) / 2) <= 16 && (liveCard.notice?.right ?? 9999) <= (liveCard.toggle?.left ?? 0) + 1 && (liveCard.toggle?.right ?? 9999) <= (liveCard.source?.left ?? 0) + 1 && (liveCard.notice?.h ?? 999) <= 24 && (liveCard.notice?.fs ?? 0) === 13 && (liveCard.toggle?.text ?? '') === '지도 안내' && (liveCard.source?.text ?? '') === '지도 · OSM' && liveCard.link === null && (liveCard.ext?.h ?? 0) === 36 && liveCard.ext?.text === '외부 지도 길찾기' && /구글맵이 지금 안 떠서예요/.test(liveCard.notice?.title ?? '') && liveCard.scrollW <= 390,
+      '② 라이브 — 지도 폴백 안내(v23.110 ③): 탭 직하단 힌트(map-switch-fallback-hint · 12px · "구글맵 연결이 안 돼 기본 지도로 보여요")가 bar 바로 아래·지도 top 위 · 폴백 상자 h ≤ 40(고지 13px + 지도 안내·출처 배지 같은 줄) · 하단 이유 옛 자리 0 · 파란 구글맵 버튼 0 · 외부 지도 길찾기 알약 36px',
+      Boolean(liveCard.bar && liveCard.hint && liveCard.block && liveCard.notice && liveCard.toggle && liveCard.source && liveCard.ext) && liveCard.reason === null && (liveCard.hint?.text ?? '') === '구글맵 연결이 안 돼 기본 지도로 보여요' && (liveCard.hint?.fs ?? 0) === 12 && Math.abs((liveCard.hint?.top ?? 0) - (liveCard.bar?.bottom ?? 0)) <= 1 && (liveCard.hint?.bottom ?? 9999) <= (liveCard.mapTop ?? 0) + 1 && (liveCard.block?.h ?? 999) <= 40 && Math.abs((liveCard.notice?.top ?? 0) + (liveCard.notice?.h ?? 0) / 2 - (liveCard.toggle?.top ?? 0) - (liveCard.toggle?.h ?? 0) / 2) <= 16 && (liveCard.notice?.right ?? 9999) <= (liveCard.toggle?.left ?? 0) + 1 && (liveCard.toggle?.right ?? 9999) <= (liveCard.source?.left ?? 0) + 1 && (liveCard.notice?.h ?? 999) <= 24 && (liveCard.notice?.fs ?? 0) === 13 && (liveCard.toggle?.text ?? '') === '지도 안내' && (liveCard.source?.text ?? '') === '지도 · OSM' && liveCard.link === null && (liveCard.ext?.h ?? 0) === 36 && liveCard.ext?.text === '외부 지도 길찾기' && /구글맵이 지금 안 떠서예요/.test(liveCard.notice?.title ?? '') && liveCard.scrollW <= 390,
       `map-active=${liveCard.mapActive} · bar bottom=${liveCard.bar?.bottom} → hint "${liveCard.hint?.text}" fs=${liveCard.hint?.fs} ${liveCard.hint?.top}~${liveCard.hint?.bottom} ≤ 지도 top=${liveCard.mapTop} · 상자 ${liveCard.block?.h ?? '-'}px · 고지 ${liveCard.notice?.w ?? '-'}×${liveCard.notice?.h ?? '-'}px fs=${liveCard.notice?.fs} · 토글 "${liveCard.toggle?.text}" · 배지 "${liveCard.source?.text}" · 옛 이유 자리=${liveCard.reason ? '있음' : '0'} · 파란 링크=${liveCard.link ? '있음' : '없음'} · 외부 길찾기 ${liveCard.ext?.w ?? '-'}×${liveCard.ext?.h ?? '-'}`,
     );
     rec('② 라이브 — 지도 위 오버레이 요소 ≤ 4 · 동선 링크 1개(외부 지도 길찾기 알약)', (liveCard.overlays ?? 9) <= 4 && liveCard.linkCount === 0 && liveCard.extCount === 1, `overlay=${liveCard.overlays} · map-google-route=${liveCard.linkCount} · map-external-directions=${liveCard.extCount}`);
@@ -2047,8 +2047,8 @@ try {
     await p.waitForTimeout(400);
   }
   rec(
-    "⑧-7 라이브 날씨 실패 폴백(보조 컷 11-weather-fallback) — Open-Meteo 429 mock: '날씨를 잠시 불러올 수 없어요' 폴백 줄 + '다시 시도'(≥32px) · 추정 날씨 카드 0 · 넘침 0",
-    Boolean(weatherFb?.has) && /^🌤\s*날씨를 잠시 불러올 수 없어요\s*다시 시도$/.test(weatherFb?.text ?? '') && weatherFb?.retry?.text === '다시 시도' && (weatherFb?.retry?.h ?? 0) >= 32 && weatherFb?.card === false && (weatherFb?.scrollW ?? 999) <= 390,
+    "⑧-7 라이브 날씨 실패 폴백(보조 컷 11-weather-fallback) — Open-Meteo 429 mock: '날씨 연결이 안 돼요' 폴백 줄 + '다시 시도'(≥32px) · 추정 날씨 카드 0 · 넘침 0",
+    Boolean(weatherFb?.has) && /^🌤\s*날씨 연결이 안 돼요\s*다시 시도$/.test(weatherFb?.text ?? '') && weatherFb?.retry?.text === '다시 시도' && (weatherFb?.retry?.h ?? 0) >= 32 && weatherFb?.card === false && (weatherFb?.scrollW ?? 999) <= 390,
     weatherFb?.has ? `"${weatherFb.text}" · retry ${weatherFb.retry?.w}×${weatherFb.retry?.h} · card=${weatherFb.card} · scrollW=${weatherFb.scrollW}` : '폴백 줄 없음',
   );
   if (weatherFb?.has) await shot(p, '11-weather-fallback');
@@ -2155,8 +2155,8 @@ try {
       await p.waitForTimeout(350);
     }
     rec(
-      "⑬-1 라이브 날씨 폴백 연속성 — 2시간 전 성공 캐시: '☀️ 2시간 전 기준 · 맑음 18° · 마지막 성공 값' + '날씨를 잠시 불러올 수 없어요' + '다시 시도' · 넘침 0(보조 컷 13-weather-stale-fallback)",
-      Boolean(staleLive) && /2시간 전 기준 · 맑음 18°/.test(staleLive?.stale ?? '') && /날씨를 잠시 불러올 수 없어요/.test(staleLive?.fbText ?? '') && (staleLive?.scrollW ?? 999) <= 390,
+      "⑬-1 라이브 날씨 폴백 연속성 — 2시간 전 성공 캐시: '☀️ 2시간 전 기준 · 맑음 18° · 마지막 성공 값' + '날씨 연결이 안 돼요' + '다시 시도' · 넘침 0(보조 컷 13-weather-stale-fallback)",
+      Boolean(staleLive) && /2시간 전 기준 · 맑음 18°/.test(staleLive?.stale ?? '') && /날씨 연결이 안 돼요/.test(staleLive?.fbText ?? '') && (staleLive?.scrollW ?? 999) <= 390,
       staleLive ? `stale "${staleLive.stale}" · fb "${staleLive.fbText.slice(0, 60)}" · scrollW=${staleLive.scrollW}` : '폴백 없음',
     );
     if (staleLive) await shot(p, '13-weather-stale-fallback');

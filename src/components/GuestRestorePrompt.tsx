@@ -82,6 +82,21 @@ export function GuestRestorePrompt({
           <span className="rounded-full bg-brand px-2 py-[1px] text-white">{tr('2/2 로그인 완료 · 복원 남음', '2/2 Signed in · restore pending')}</span>
         </p>
 
+        {/* v23.112 ⑤ — GPT-6: '복원 완료' 를 무엇으로 확인하는지 알려 주지 않아 실수하기 쉬웠다.
+            복원 후 보일 결과(홈 목록의 새 일정)를 단계 바로 아래 한 줄로 적어 끝났는지 스스로 확인하게 한다. */}
+        <p
+          className="mt-1.5 flex items-start gap-1.5 rounded-xl bg-[#F4F9FF] px-2.5 py-1.5 text-[12px] font-semibold leading-snug text-ink-soft"
+          data-testid="guest-restore-check"
+        >
+          <CheckCircle2 size={13} className="mt-[1px] shrink-0 text-brand" aria-hidden="true" />
+          <span className="min-w-0 break-keep">
+            {tr(
+              '복원 뒤 확인: 홈 일정 목록에 새 일정이 보이면 완료예요. 안 보이면 같은 자리에서 한 번 더 눌러요.',
+              'After restoring: a new plan on Home means it worked. If not, tap it once more in the same place.',
+            )}
+          </span>
+        </p>
+
         <p
           className="mt-1.5 flex items-center gap-1.5 rounded-xl bg-[#F7F8FA] px-2.5 py-1.5 text-[12px] font-semibold leading-snug text-ink-soft"
           data-testid="guest-restore-file"

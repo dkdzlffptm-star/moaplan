@@ -7,7 +7,7 @@
  *      · 12.5px bold #6B4A08 한 상자(배경) · 보이는 '베타' 1곳 · 3,900원 1곳 · 경계 카드 아래 ≤ CTA 위 · 390/360
  *   ③ 05c 견본 리포트 하단 안내 — 11px ink-soft(rgb(78,89,104)) · sample-preview-footer · 문구 유지 · 390/360
  *   ④ 03c 지도 메타 아코디언 펼침 높이 절감 — 접힘 대비 펼침 증가 ≤ 92px · 펼침 전체 ≤ 196px · 배지 4개 한 줄 · 390
- *   ⑤ 외부 API(날씨) 실패 상태 UI — Open-Meteo 429 → checklist-weather-fallback('날씨를 잠시 불러올 수 없어요') +
+ *   ⑤ 외부 API(날씨) 실패 상태 UI — Open-Meteo 429 → checklist-weather-fallback('날씨 연결이 안 돼요') +
  *      checklist-weather-retry('다시 시도' ≥32px) · 정상 응답 뒤 '다시 시도' → 기존 checklist-weather 카드 복귀
  *   ⑥ 공유 시트 게스트 이전 안내 — share-guest-transfer('아직 이 기기에만 있어요 · 공유 전에 백업 저장 → 로그인 → 복원') +
  *      32px '백업·복원 안내'(share-store-reopen) 탭 → guest-save-sheet · share-store-note 12px ink-soft
@@ -367,8 +367,8 @@ try {
       };
     });
     record(
-      "⑤-1 390px — Open-Meteo 429 실패: 카드 숨김 대신 가벼운 폴백 줄 '날씨를 잠시 불러올 수 없어요' + '다시 시도' 버튼(≥32px · checklist-weather-retry) · 추정 날씨 카드 0 · 넘침 0",
-      Boolean(fb) && /^🌤\s*날씨를 잠시 불러올 수 없어요\s*다시 시도$/.test(fb?.text ?? '') && fb?.retry?.text === '다시 시도' && (fb?.retry?.h ?? 0) >= 32 && fb?.card === false && fb?.scrollW <= 390,
+      "⑤-1 390px — Open-Meteo 429 실패: 카드 숨김 대신 가벼운 폴백 줄 '날씨 연결이 안 돼요' + '다시 시도' 버튼(≥32px · checklist-weather-retry) · 추정 날씨 카드 0 · 넘침 0",
+      Boolean(fb) && /^🌤\s*날씨 연결이 안 돼요\s*다시 시도$/.test(fb?.text ?? '') && fb?.retry?.text === '다시 시도' && (fb?.retry?.h ?? 0) >= 32 && fb?.card === false && fb?.scrollW <= 390,
       fb ? `"${fb.text}" h=${fb.h} · retry "${fb.retry?.text}" ${fb.retry?.w}×${fb.retry?.h} · card=${fb.card} · scrollW=${fb.scrollW}` : '폴백 줄 없음',
     );
     await shot(p, '07-weather-fallback-390');

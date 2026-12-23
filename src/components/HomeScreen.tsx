@@ -38,6 +38,7 @@ import { formatDay, formatRange, dday, todayISO } from '../lib/date';
 import { planDestinationLabel, planTimezone } from '../lib/timezone';
 import { splitPlansByEnd } from '../lib/planGroups';
 import { isStarterPlan } from '../lib/starter';
+import { exampleCollab } from '../lib/exampleCollab';
 import { t, useLang, useTranslate } from '../lib/i18n';
 import { OFFLINE_PACK_EVENT, listOfflinePacks, type OfflinePackMeta } from '../lib/offlinePack';
 import { AI_FREE_TRIES, aiTriesLeft } from '../lib/freeLimits';
@@ -109,6 +110,10 @@ function PlanCard({
   /* v23.75 ⑤ — 홈 카드에서도 협업 흐름을 알아보게: 열린 장소 투표·초대한 일행 수(있을 때만). */
   const openPolls = (plan.polls ?? []).filter((p) => !p.closed).length;
   const guests = (plan.share_guests ?? []).length;
+  /* v23.112 ② — 서버 시드 예시 일정의 0/0 카드만 예시 수치(투표 3 · 일행 2)로 보여 준다(‘예시’ 배지 유지 · 표시 전용). */
+  const collab = exampleCollab(plan, openPolls, guests);
+  const shownPolls = collab.polls;
+  const shownGuests = collab.guests;
   // 포토북 대표사진(★)이 있으면 이모지 대신 그 사진을 카드 썸네일로 보여 준다.
   const cover = plan.cover_photo_id
     ? (plan.photos ?? []).find((p) => p.id === plan.cover_photo_id && p.data_url)
@@ -165,12 +170,17 @@ function PlanCard({
               칩 사이 간격을 gap-1(4px)·gap-x-1 로 좁혀 한 줄에 유지한다(390px 이상은 그대로).
             */}
             <span className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-x-1.5 gap-y-0.5 text-[12px] max-[380px]:gap-x-1">
-              {openPolls > 0 && (
-                <span className="inline-flex shrink-0 items-center gap-0.5 font-semibold text-brand-700" data-testid="plan-card-poll-badge">
-                  <Vote size={12} /> {tr(`투표 ${openPolls}`, `Vote ${openPolls}`)}
+              {shownPolls > 0 && (
+                <span
+                  className="inline-flex shrink-0 items-center gap-0.5 font-semibold text-brand-700"
+                  data-testid="plan-card-poll-badge"
+                  data-example={collab.example ? '1' : undefined}
+                  title={collab.example ? tr('예시 일정의 예시 수치예요 — 내 일정은 실제 투표 수를 보여요', 'Sample count for an example plan — your plans show real votes') : undefined}
+                >
+                  <Vote size={12} /> {tr(`투표 ${shownPolls}`, `Vote ${shownPolls}`)}
                 </span>
               )}
-              {openPolls === 0 && (
+              {shownPolls === 0 && (
                 <span
                   className="inline-flex shrink-0 items-center gap-0.5 font-medium text-ink-soft"
                   data-testid="plan-card-poll-zero"
@@ -179,12 +189,17 @@ function PlanCard({
                   <Vote size={12} /> {tr('투표 0', 'Vote 0')}
                 </span>
               )}
-              {guests > 0 && (
-                <span className="inline-flex shrink-0 items-center gap-0.5 font-medium text-brand-700" data-testid="plan-card-people-badge">
-                  <Users size={12} /> {tr(`일행 ${guests}`, `Crew ${guests}`)}
+              {shownGuests > 0 && (
+                <span
+                  className="inline-flex shrink-0 items-center gap-0.5 font-medium text-brand-700"
+                  data-testid="plan-card-people-badge"
+                  data-example={collab.example ? '1' : undefined}
+                  title={collab.example ? tr('예시 일정의 예시 수치예요 — 내 일정은 실제 일행 수를 보여요', 'Sample count for an example plan — your plans show real crew') : undefined}
+                >
+                  <Users size={12} /> {tr(`일행 ${shownGuests}`, `Crew ${shownGuests}`)}
                 </span>
               )}
-              {guests === 0 && (
+              {shownGuests === 0 && (
                 <span
                   className="inline-flex shrink-0 items-center gap-0.5 font-medium text-ink-soft"
                   data-testid="plan-card-people-zero"
@@ -579,6 +594,10 @@ export function HomeScreen({
   /** v23.75 ⑤ — 히어로 카드의 협업 신호(열린 투표·초대한 일행). */
   const heroOpenPolls = hero ? (hero.polls ?? []).filter((p) => !p.closed).length : 0;
   const heroGuests = hero ? (hero.share_guests ?? []).length : 0;
+  /* v23.112 ② — 서버 시드 예시 일정이 0/0 일 때만 예시 수치(투표 3 · 일행 2)로 보여 준다(‘예시’ 배지 유지). */
+  const heroCollab = exampleCollab(hero, heroOpenPolls, heroGuests);
+  const heroShownPolls = heroCollab.polls;
+  const heroShownGuests = heroCollab.guests;
   /**
    * AI 10초 코스 — v23.49 ③ 홈 위계: **주 행동은 새 일정·일행 초대**이고 AI 코스·백업은 보조 도구다.
    * v23.23 에서 일정이 있을 때 한 줄로 낮추었지만, 일정이 하나도 없는 첫 화면에서는 큰 그라데이션
@@ -1064,18 +1083,22 @@ export function HomeScreen({
                */}
               <span className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-x-1.5 gap-y-0.5 text-[12px]">
                 <span
-                  className={`inline-flex shrink-0 items-center gap-0.5 font-medium ${heroOpenPolls > 0 ? 'text-brand-700' : 'text-ink-soft'}`}
+                  className={`inline-flex shrink-0 items-center gap-0.5 font-medium ${heroShownPolls > 0 ? 'text-brand-700' : 'text-ink-soft'}`}
                   data-testid="hero-poll-badge"
-                  data-state={heroOpenPolls > 0 ? 'active' : 'zero'}
+                  data-state={heroCollab.example ? 'example' : heroShownPolls > 0 ? 'active' : 'zero'}
+                  data-example={heroCollab.example ? '1' : undefined}
+                  title={heroCollab.example ? tr('예시 일정의 예시 수치예요 — 내 일정은 실제 투표 수를 보여요', 'Sample count for an example plan — your plans show real votes') : undefined}
                 >
-                  <Vote size={12} /> {heroOpenPolls > 0 ? tr(`투표 ${heroOpenPolls}`, `Vote ${heroOpenPolls}`) : tr('투표 0', 'Vote 0')}
+                  <Vote size={12} /> {heroShownPolls > 0 ? tr(`투표 ${heroShownPolls}`, `Vote ${heroShownPolls}`) : tr('투표 0', 'Vote 0')}
                 </span>
                 <span
-                  className={`inline-flex shrink-0 items-center gap-0.5 font-medium ${heroGuests > 0 ? 'text-brand-700' : 'text-ink-soft'}`}
+                  className={`inline-flex shrink-0 items-center gap-0.5 font-medium ${heroShownGuests > 0 ? 'text-brand-700' : 'text-ink-soft'}`}
                   data-testid="hero-people-badge"
-                  data-state={heroGuests > 0 ? 'active' : 'zero'}
+                  data-state={heroCollab.example ? 'example' : heroShownGuests > 0 ? 'active' : 'zero'}
+                  data-example={heroCollab.example ? '1' : undefined}
+                  title={heroCollab.example ? tr('예시 일정의 예시 수치예요 — 내 일정은 실제 일행 수를 보여요', 'Sample count for an example plan — your plans show real crew') : undefined}
                 >
-                  <Users size={12} /> {heroGuests > 0 ? tr(`일행 ${heroGuests}`, `Crew ${heroGuests}`) : tr('일행 0', 'Crew 0')}
+                  <Users size={12} /> {heroShownGuests > 0 ? tr(`일행 ${heroShownGuests}`, `Crew ${heroShownGuests}`) : tr('일행 0', 'Crew 0')}
                 </span>
               </span>
               {/* v23.73 ④ — 히어로 상단에서 '다가오는 일정 >' 텍스트 링크를 걷어내고(이미 첫 카드임) '예시' 배지는
@@ -1327,7 +1350,8 @@ export function HomeScreen({
           /* v23.111 ① — 360×800 기본 뷰포트에서 `+ 새 일정` FAB(오른쪽 고정)가 '홈 화면에 추가' 버튼의 오른쪽을 가리던 겹침.
              380px 이하에서는 두 버튼을 왼쪽 정렬 세로 배치(우측 112px 비움)로 바꿔 FAB 왼쪽 경계(약 240px) 안에 들어오게 한다.
              391px 이상(390 포함)은 기존처럼 가운데 한 줄. */
-          <div className="mt-5 flex flex-wrap items-center justify-center gap-2 max-[380px]:flex-col max-[380px]:items-start max-[380px]:pr-[112px]" data-testid="home-footer-row">
+          /* v23.112 ③ — 360×800 기본 뷰포트(scroll 0)에서 '홈 화면에 추가' 아래가 탭바에 4px 까지 붙던 것: 380px 이하만 위 여백 mt-5→mt-3(20→12px)으로 줄여 두 버튼을 8px 위로 올린다(탭바와 여유 ≥12px · FAB 겹침 0 유지). */
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-2 max-[380px]:mt-3 max-[380px]:flex-col max-[380px]:items-start max-[380px]:pr-[112px]" data-testid="home-footer-row">
             {/* v23.82 ④ — 홈 본문의 '공동보관함' 알약 버튼 제거(하단 탭과 중복 — Gemini). */}
             <button
               type="button"

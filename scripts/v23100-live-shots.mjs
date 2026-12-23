@@ -1716,8 +1716,8 @@ try {
     await p.waitForTimeout(400);
   }
   rec(
-    "⑧-7 라이브 날씨 실패 폴백(보조 컷 11-weather-fallback) — Open-Meteo 429 mock: '날씨를 잠시 불러올 수 없어요' 폴백 줄 + '다시 시도'(≥32px) · 추정 날씨 카드 0 · 넘침 0",
-    Boolean(weatherFb?.has) && /^🌤\s*날씨를 잠시 불러올 수 없어요\s*다시 시도$/.test(weatherFb?.text ?? '') && weatherFb?.retry?.text === '다시 시도' && (weatherFb?.retry?.h ?? 0) >= 32 && weatherFb?.card === false && (weatherFb?.scrollW ?? 999) <= 390,
+    "⑧-7 라이브 날씨 실패 폴백(보조 컷 11-weather-fallback) — Open-Meteo 429 mock: '날씨 연결이 안 돼요' 폴백 줄 + '다시 시도'(≥32px) · 추정 날씨 카드 0 · 넘침 0",
+    Boolean(weatherFb?.has) && /^🌤\s*날씨 연결이 안 돼요\s*다시 시도$/.test(weatherFb?.text ?? '') && weatherFb?.retry?.text === '다시 시도' && (weatherFb?.retry?.h ?? 0) >= 32 && weatherFb?.card === false && (weatherFb?.scrollW ?? 999) <= 390,
     weatherFb?.has ? `"${weatherFb.text}" · retry ${weatherFb.retry?.w}×${weatherFb.retry?.h} · card=${weatherFb.card} · scrollW=${weatherFb.scrollW}` : '폴백 줄 없음',
   );
   if (weatherFb?.has) await shot(p, '11-weather-fallback');

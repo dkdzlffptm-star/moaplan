@@ -46,8 +46,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.111', BUILD_TAG);
-  ok(pkg.version === '0.8.111', pkg.version);
+  ok(BUILD_TAG === 'v23.112', BUILD_TAG);
+  ok(pkg.version === '0.8.112', pkg.version);
   for (const name of ['verify:v23109:unit', 'verify:v23109', 'v23109-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -95,13 +95,13 @@ check("④ 지도 폴백 이유 한 줄 — v23.110 ③ 에서 탭 직하단 map
   ok(barAt > 0 && hintAt > barAt && hintAt < mapAt, '탭 직하단 이유 힌트가 바 차단 지도 상자 사이에 없다');
   const around = rm.slice(hintAt - 400, hintAt + 400);
   ok(/switchFallbackHint\.ko, switchFallbackHint\.en/.test(around), '힌트가 switchFallbackHint 를 쓰지 않는다');
-  ok(/text-\[13px\] font-semibold leading-\[18px\] text-ink-soft/.test(around), '힌트 줄이 13px ink-soft 가 아니다(v23.111 ②)');
-  ok(MAP_TEXT.switchFallbackHintGoogle.ko === '구글맵이 지금 안 떠서 기본 지도로 보여요', 'switchFallbackHintGoogle 계약이 바뀌었다');
+  ok(/text-\[13px\] font-semibold leading-\[18px\] text-ink-soft/.test(around), '힌트 줄이 13px ink-soft 가 아니다(v23.112 ②)');
+  ok(MAP_TEXT.switchFallbackHintGoogle.ko === '구글맵 연결이 안 돼 기본 지도로 보여요', 'switchFallbackHintGoogle 계약이 바뀌었다');
   const metaAt = rm.indexOf('{mapMetaHead}', rm.indexOf('data-testid="map-fallback-block"'));
   ok(metaAt > 0, '하단 폴백 상자의 메타 헤더가 사라졌다');
   const chk = read('scripts/v23109-check.mjs');
   ok(chk.includes('map-switch-fallback-hint'), '화면 검사가 탭 직하단 힌트를 확인하지 않는다');
-  return "v23.110 ③ — map-switch-fallback-hint = switchFallbackHint('구글맵이 지금 안 떠서 기본 지도로 보여요') · 12px · bar 직하단 · 하단 이유 줄 0";
+  return "v23.110 ③ — map-switch-fallback-hint = switchFallbackHint('구글맵 연결이 안 돼 기본 지도로 보여요') · 12px · bar 직하단 · 하단 이유 줄 0";
 });
 
 /* ⑤ */

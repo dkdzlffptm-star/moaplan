@@ -1,5 +1,5 @@
 /**
- * v23.111 단위 검증 — v23.110 제3자 외부 평가 후보 4건(무료 범위)을 실제 코드로 확인한다.
+ * v23.112 단위 검증 — v23.110 제3자 외부 평가 후보 4건(무료 범위)을 실제 코드로 확인한다.
  *   ① 00-home-360 기본 뷰포트 FAB 겹침 — 380px 이하에서 하단 두 버튼을 왼쪽 정렬 세로 배치(우측 112px 비움)
  *      → '+ 새 일정' FAB(오른쪽 고정)와 겹치지 않는다 · 390px 이상은 가운데 한 줄 그대로
  *   ② 03-map-basic 하단 폴백 상자 이중 고지 해소 — 하단 상자의 보이는 '기본 지도로 보는 중' 문구 제거 ·
@@ -9,7 +9,7 @@
  *      문구 '지금은 베타 기간 · 이 기기에서만 체험' · CTA '30일 체험 켜기' 불변
  *   ④ 게스트 백업 안내 행동 동사 중심 통일 — GuestRestorePrompt 본문/안내 · 홈 게스트 가져오기 본문을
  *      '옮겨요 → 누르면 불러와요' 문구 체계로 정리(자동 이관 약속 0)
- *   ⑤ 버전·서비스워커 일치(0.8.111 / v23.111) · 검사 3종 등록
+ *   ⑤ 버전·서비스워커 일치(0.8.112 / v23.112) · 검사 3종 등록
  *   ⑥ 무료 원칙·보류 항목 불변 · animate-spin motion-reduce 동반
  *
  *   npm run verify:v23111:unit
@@ -70,9 +70,9 @@ check("② 03-map-basic 하단 폴백 상자 이중 고지 해소 — 보이는 
   ok(/\{mapMetaHead\}/.test(block), 'mapMetaHead 가 없다');
   ok(/data-testid="map-meta-toggle"/.test(rm) && /data-testid="map-source-badge"/.test(rm), '지도 안내 토글/출처 배지가 없다');
   /* 힌트 13px · 360px 한 줄 */
-  ok(MAP_TEXT.switchFallbackHintGoogle.ko === '구글맵이 지금 안 떠서 기본 지도로 보여요', 'switchFallbackHintGoogle.ko 계약이 바뀌었다');
-  ok(MAP_TEXT.switchFallbackHintGoogle.en === 'Google Maps not loading — basic map', 'switchFallbackHintGoogle.en 이 바뀌었다');
-  ok(MAP_TEXT.switchFallbackHintKakao.en === 'Kakao Map not loading — basic map', 'switchFallbackHintKakao.en 이 바뀌었다');
+  ok(MAP_TEXT.switchFallbackHintGoogle.ko === '구글맵 연결이 안 돼 기본 지도로 보여요', 'switchFallbackHintGoogle.ko 계약이 바뀌었다');
+  ok(MAP_TEXT.switchFallbackHintGoogle.en === 'Google Maps unavailable — basic map', 'switchFallbackHintGoogle.en 이 바뀌었다');
+  ok(MAP_TEXT.switchFallbackHintKakao.en === 'Kakao Map unavailable — basic map', 'switchFallbackHintKakao.en 이 바뀌었다');
   ok(!/className="sr-only"[\s\S]{0,120}role="status"/.test(rm), 'sr-only 고지에 role=status 가 남아 이중 낭독된다(교차검증 반영)');
   ok(/data-testid="map-switch-fallback-hint"\s*\n?\s*role="status"/.test(rm), '탭 직하단 힌트가 상태(role=status)로 읽히지 않는다');
   const hintAt = rm.indexOf('data-testid="map-switch-fallback-hint"');
@@ -131,15 +131,15 @@ check("④ 게스트 백업 안내 행동 동사 중심 통일 — GuestRestoreP
 });
 
 /* ⑤ */
-check('⑤ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.111 검사 3종 등록', () => {
+check('⑤ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.112 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
   ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.111', BUILD_TAG);
-  ok(pkg.version === '0.8.111', pkg.version);
+  ok(BUILD_TAG === 'v23.112', BUILD_TAG);
+  ok(pkg.version === '0.8.112', pkg.version);
   for (const name of ['verify:v23111:unit', 'verify:v23111', 'v23111-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -179,5 +179,5 @@ check('⑥ 무료 원칙·보류 항목 불변 · animate-spin motion-reduce 동
 });
 
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.111 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.112 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

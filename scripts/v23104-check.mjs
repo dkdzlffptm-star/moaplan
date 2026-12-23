@@ -10,7 +10,7 @@
  *      전환 기록 지우면 사라짐 · 390
  *   ⑤ 장소 카드 데이터 출처 한 줄 — 일정 카드 item-data-source(해외: OpenStreetMap 기반 · 평점·영업시간 없음 · 직선거리 추정 · 12px) ·
  *      장소 상세 시트 place-data-source · 390
- *   ⑧ 버전 0.8.111 (v23.111) · ⑨ pageerror 0
+ *   ⑧ 버전 0.8.112 (v23.112) · ⑨ pageerror 0
  *
  *   npm run build:demo && npm run verify:v23104
  */

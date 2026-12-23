@@ -42,8 +42,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.111', BUILD_TAG);
-  ok(pkg.version === '0.8.111', pkg.version);
+  ok(BUILD_TAG === 'v23.112', BUILD_TAG);
+  ok(pkg.version === '0.8.112', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -95,8 +95,8 @@ check("③ 홈 카드 통일 — 두 카드 같은 INVITE_PILL_CLASS('일행 초
   ok(/ml-auto flex min-w-0 flex-wrap items-center justify-end/.test(heroTop), '히어로 협업 상태가 상단 줄 오른쪽 정렬이 아니다');
   const heroBottom = heroBlock.slice(heroTopEnd);
   ok(!/hero-poll-badge|hero-people-badge/.test(heroBottom), '히어로 아래 상자에 협업 상태가 남았다');
-  ok(/items-center gap-0\.5 font-medium \$\{heroOpenPolls > 0 \? 'text-brand-700' : 'text-ink-soft'\}/.test(hs), '히어로 투표 상태 색 규칙이 바뀌었다');
-  ok(/items-center gap-0\.5 font-medium \$\{heroGuests > 0 \? 'text-brand-700' : 'text-ink-soft'\}/.test(hs), '히어로 일행 상태 색 규칙이 바뀌었다');
+  ok(/items-center gap-0\.5 font-medium \$\{heroShownPolls > 0 \? 'text-brand-700' : 'text-ink-soft'\}/.test(hs), '히어로 투표 상태 색 규칙이 바뀌었다');
+  ok(/items-center gap-0\.5 font-medium \$\{heroShownGuests > 0 \? 'text-brand-700' : 'text-ink-soft'\}/.test(hs), '히어로 일행 상태 색 규칙이 바뀌었다');
   /* 목록 카드: 활성 배지·0 힌트가 모두 상단 줄 클러스터 안(같은 12px) */
   const pollZeroAt = hs.indexOf('data-testid="plan-card-poll-zero"');
   ok(pollZeroAt > 0, 'plan-card-poll-zero 가 없다');
@@ -120,7 +120,7 @@ check('④ 중요 고지 13px 상향 + 게스트 시트 하단 밀도 — 로그
   const rm = code('src/components/plan/RouteMap.tsx');
   ok(/text-\[12px\] leading-snug text-ink-soft" data-testid="map-transit-limit"/.test(rm), '지도 한계 줄이 13px 이 아니다');
   ok(/className="mt-0\.5 text-\[12px\] leading-snug text-ink-soft" data-testid="map-note-detail" role="note"/.test(rm), '지도 상세 안내(map-note-detail)가 12px 각주로 통일됐다(v23.88 ④)');
-  /* v23.111 ② 계약 갱신 — 하단 고지는 sr-only 로, 보이는 이유는 탭 직하단 13px 힌트. */
+  /* v23.112 ② 계약 갱신 — 하단 고지는 sr-only 로, 보이는 이유는 탭 직하단 13px 힌트. */
   ok(/text-\[13px\] font-semibold leading-\[18px\] text-ink-soft/.test(rm.slice(rm.indexOf('data-testid="map-switch-fallback-hint"') - 400, rm.indexOf('data-testid="map-switch-fallback-hint"') + 400)) && /className="sr-only"[\s\S]{0,200}data-testid="map-route-fallback-notice"/.test(rm), '지도 폴백 고지가 13px 이 아니다');
   const ss = code('src/components/SettingsScreen.tsx');
   ok(/text-\[13px\] leading-relaxed text-\[#7A5A12\]\/90/.test(ss), '마이 게스트 경고 본문이 13px 이 아니다');

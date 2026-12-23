@@ -5,10 +5,10 @@
  *      · 하단 칩 '실결제 없음' + 고지 '누르면 바로 켜져요' 같은 행(sameRow) · 상자 h ≤ 32 · 넘침 0
  *   ② 05i 로그인 아코디언 문구 2줄 — 새 문장(46자 이하) · 390·360 모두 2줄(옛 3줄 문장 0)
  *   ③ '구글맵 대체' 탭 직하단 이유 힌트 — map-controls-bar 바로 아래 map-switch-fallback-hint
- *      ('구글맵이 지금 안 떠서 기본 지도로 보여요' 12px) · 폴백 상자 h ≤ 40(한 줄) · 하단 map-fallback-reason 0
+ *      ('구글맵 연결이 안 돼 기본 지도로 보여요' 12px) · 폴백 상자 h ≤ 40(한 줄) · 하단 map-fallback-reason 0
  *      · map-note h ≤ 110 · 03c 펼침 OSM 중복 정리 유지(map-note ≤ 165)
  *   ④ 00-home-360 클리핑 판별 — 스크롤 0에서 상단 안내 띠(게스트) 헤더 아래 온전히 보임(앱 결함 0) · 360 넘침 0
- *   ⑤ 버전 0.8.111 (v23.111) · ⑥ pageerror 0
+ *   ⑤ 버전 0.8.112 (v23.112) · ⑥ pageerror 0
  *
  *   npm run build:demo && npm run verify:v23110
  */
@@ -79,7 +79,7 @@ const enterGuest = async (p) => {
 const CHIP = '실결제 없음';
 const NOTE = '누르면 바로 켜져요';
 const LOGIN_NOTE = '로그인해도 이 일정은 계정으로 안 넘어가요 — 백업 파일로 옮기고 · 카카오는 새 계정이에요';
-const HINT = '구글맵이 지금 안 떠서 기본 지도로 보여요';
+const HINT = '구글맵 연결이 안 돼 기본 지도로 보여요';
 
 try {
   /* ① 05b 페이월 중복 문구·띠 압축 (390 / 360) */
@@ -244,7 +244,7 @@ try {
       await p.setViewportSize({ width: w, height: h });
       await p.waitForTimeout(500);
       const M = await readNote();
-      /* v23.111 ② 계약 갱신 — 하단 상자의 보이는 고지는 걷어내고(sr-only) '지도 안내' 토글 + '지도 · OSM' 배지만 가운데 한 줄. */
+      /* v23.112 ② 계약 갱신 — 하단 상자의 보이는 고지는 걷어내고(sr-only) '지도 안내' 토글 + '지도 · OSM' 배지만 가운데 한 줄. */
       const centered = Boolean(M.block && M.toggle && M.source) &&
         Math.abs((M.block.l + M.block.r) / 2 - (M.toggle.l + M.source.r) / 2) <= 8 &&
         (M.toggle.r ?? 9999) <= (M.source.l ?? 0) + 1;

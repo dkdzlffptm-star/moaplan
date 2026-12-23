@@ -40,8 +40,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.111', BUILD_TAG);
-  ok(pkg.version === '0.8.111', pkg.version);
+  ok(BUILD_TAG === 'v23.112', BUILD_TAG);
+  ok(pkg.version === '0.8.112', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -80,8 +80,8 @@ check('③ 접근성 대비 — 홈 0 상태 힌트 ink-soft(#4E5968, 약 7:1) �
   const hs = code('src/components/HomeScreen.tsx');
   ok(/gap-y-0\.5 text-\[12px\]/.test(hs) && /font-medium text-ink-soft/.test(hs), '카드 0 상태 힌트 컨테이너가 12px ink-soft 가 아니다(v23.84 ② 클러스터 규칙)');
   ok(!/gap-y-0\.5 text-\[11\.5px\] font-medium text-ink-mute/.test(hs), '카드 0 힌트에 ink-mute 가 남았다');
-  ok(/heroOpenPolls > 0 \? 'text-brand-700' : 'text-ink-soft'/.test(hs), '히어로 투표 0 배지가 ink-soft 가 아니다');
-  ok(/heroGuests > 0 \? 'text-brand-700' : 'text-ink-soft'/.test(hs), '히어로 일행 0 배지가 ink-soft 가 아니다(v23.84 ② 활성=brand-700)');
+  ok(/heroShownPolls > 0 \? 'text-brand-700' : 'text-ink-soft'/.test(hs), '히어로 투표 0 배지가 ink-soft 가 아니다');
+  ok(/heroShownGuests > 0 \? 'text-brand-700' : 'text-ink-soft'/.test(hs), '히어로 일행 0 배지가 ink-soft 가 아니다(v23.84 ② 활성=brand-700)');
   ok(/tr\('투표 0', 'Vote 0'\)/.test(hs) && /tr\('일행 0', 'Crew 0'\)/.test(hs), '0 상태 문구가 사라졌다(색만으로 구분 금지)');
   const tl = code('src/components/plan/TimelineTab.tsx');
   ok(/text-\[12px\] font-semibold leading-snug text-ink-soft" data-testid="empty-flow"/.test(tl), '빈 일정 흐름 캡션이 ink-soft 가 아니다');
