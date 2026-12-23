@@ -1687,12 +1687,14 @@ try {
     const fg = (el) => (el ? getComputedStyle(el).color : null);
     const sum = q('guest-save-summary'); const safe = q('guest-sheet-safe-card'); const step1 = q('guest-sheet-steps')?.querySelector('[data-step="1"]'); const pill = dlg.querySelector('p.rounded-full');
     const oldTints = ['rgb(255, 249, 236)', 'rgb(242, 248, 244)', 'rgb(255, 243, 214)', 'rgb(232, 247, 239)', 'rgb(238, 245, 255)'];
-    return { sumBg: bg(sum), sumColor: fg(sum?.querySelector('p')), safeBg: bg(safe), step1Bg: bg(step1), pillBg: bg(pill), tinted: [...dlg.querySelectorAll('*')].filter((el) => oldTints.includes(getComputedStyle(el).backgroundColor)).length, noteColor: fg(q('guest-sheet-steps-note')), pathColor: fg(q('guest-sheet-backup-path')), nextColor: fg(q('guest-sheet-next-step')), backupBg: bg(q('guest-sheet-backup')), scrollW: document.documentElement.scrollWidth };
+    /* brand-50(#EEF5FF) 은 브랜드 포인트 색과 같은 값이라 제외(2/2 배지 등 브랜드 강조). 옛 회색/노랑/초록 틴트만 본다. */
+    const tintedEls = [...dlg.querySelectorAll('*')].filter((el) => oldTints.includes(getComputedStyle(el).backgroundColor) && !/bg-brand-50/.test(String(el.className)));
+    return { sumBg: bg(sum), sumColor: fg(sum?.querySelector('p')), safeBg: bg(safe), step1Bg: bg(step1), pillBg: bg(pill), tinted: tintedEls.length, tintedEl: tintedEls[0] ? `${tintedEls[0].tagName}.${String(tintedEls[0].className).slice(0, 60)}|${getComputedStyle(tintedEls[0]).backgroundColor}` : null, noteColor: fg(q('guest-sheet-steps-note')), pathColor: fg(q('guest-sheet-backup-path')), nextColor: fg(q('guest-sheet-next-step')), backupBg: bg(q('guest-sheet-backup')), scrollW: document.documentElement.scrollWidth };
   });
   rec(
     '⑦-115 라이브 05 게스트 시트 색상 다이어트(v23.115 ①) — 중립 회색 통일(요약 #F1F3F5 · 안전 카드 #F4F6F9 · 알약 #EEF1F5 · 단계 칩 white) · 옛 노랑/초록/파랑 틴트 0 · 본문 ink/ink-soft · 포인트 CTA brand · 넘침 0',
     Boolean(colorDietLive) && colorDietLive.sumBg === 'rgb(241, 243, 245)' && colorDietLive.sumColor === 'rgb(25, 31, 40)' && colorDietLive.safeBg === 'rgb(244, 246, 249)' && colorDietLive.step1Bg === 'rgb(255, 255, 255)' && colorDietLive.pillBg === 'rgb(238, 241, 245)' && colorDietLive.tinted === 0 && colorDietLive.noteColor === 'rgb(78, 89, 104)' && colorDietLive.pathColor === 'rgb(78, 89, 104)' && colorDietLive.nextColor === 'rgb(22, 85, 186)' && colorDietLive.backupBg === 'rgb(49, 134, 255)' && (colorDietLive.scrollW ?? 999) <= 390,
-    colorDietLive ? `sum ${colorDietLive.sumBg}/${colorDietLive.sumColor} · safe ${colorDietLive.safeBg} · step1 ${colorDietLive.step1Bg} · pill ${colorDietLive.pillBg} · tinted=${colorDietLive.tinted} · note=${colorDietLive.noteColor} path=${colorDietLive.pathColor} next=${colorDietLive.nextColor} · backup=${colorDietLive.backupBg} · scrollW=${colorDietLive.scrollW}` : '시트 없음',
+    colorDietLive ? `tintedEl=${colorDietLive.tintedEl ?? '-'} · sum ${colorDietLive.sumBg}/${colorDietLive.sumColor} · safe ${colorDietLive.safeBg} · step1 ${colorDietLive.step1Bg} · pill ${colorDietLive.pillBg} · tinted=${colorDietLive.tinted} · note=${colorDietLive.noteColor} path=${colorDietLive.pathColor} next=${colorDietLive.nextColor} · backup=${colorDietLive.backupBg} · scrollW=${colorDietLive.scrollW}` : '시트 없음',
   );
   await shot(p, '05-guest-save-sheet');
   /* v23.110 ② — 게스트 저장 시트(모달) 뒤 딤·블러 실측 — 05i(로그인 펼침)·05 와 같은 Modal 오버레이 */
@@ -2149,10 +2151,10 @@ try {
       /* v23.110 ⑤ — 정상 목록이 비는 날씨(예: 11° 맑음 → 추위·더위·비 기준 모두 밖)는 추천 묶음이 0이라 카드가 숨어 정상이다.
          Open-Meteo 200 + 폴백 0 + 상단 날씨 칩(기온°)이면 '정상 수신 · 추천 묶음 0 → 카드 숨김'을 정상으로 인정하고 정직하게 기록한다. */
       /* v23.115 ⑥ — 성수동 예시(서울 · 다음 토요일 = 예보 범위 안)에서 '추위' 추천 묶음이 걸려 정상 날씨 카드가 보이는지 확인한다. */
-      const weatherOk = (wn?.has && wn?.fb === false && (wn?.text ?? '').length > 0 && /날씨 맞춤 준비물/.test(wn?.text ?? '') && /서울/.test(wn?.text ?? '') && /예보 기준/.test(wn?.text ?? '') && /최저/.test(wn?.text ?? '') && (wn?.scrollW ?? 999) <= 390)
+      const weatherOk = (wn?.has && wn?.fb === false && (wn?.text ?? '').length > 0 && /날씨 맞춤 준비물/.test(wn?.text ?? '') && /서울/.test(wn?.text ?? '') && /예보 기준/.test(wn?.text ?? '') && /추위/.test(wn?.text ?? '') && (wn?.scrollW ?? 999) <= 390)
         || (!wn?.has && wn?.fb === false && omStatus === 200 && /\d+°/.test(wn?.dest ?? '') && (wn?.scrollW ?? 999) <= 390);
       rec(
-        '⑤-b 정상 상태(날씨) 라이브 — Open-Meteo 실측 HTTP 200 · 성수동 예시(서울 · 예보 범위 안) 준비물 탭 실제 날씨 카드(checklist-weather: 날씨 맞춤 준비물 · 서울 · 예보 기준 · 최저) 표시 · 폴백 0 · 넘침 0(보조 컷 11b-weather-normal)',
+        '⑤-b 정상 상태(날씨) 라이브 — Open-Meteo 실측 HTTP 200 · 성수동 예시(서울 · 예보 범위 안) 준비물 탭 실제 날씨 카드(checklist-weather: 날씨 맞춤 준비물 · 서울 · 약속 날짜 예보 기준 · 추위 대비) 표시 · 폴백 0 · 넘침 0(보조 컷 11b-weather-normal)',
         Boolean(weatherOk),
         wn?.has ? `Open-Meteo ${omStatus} · card "${String(wn.text).slice(0, 70)}" h=${wn.h} fb=${wn.fb} bar="${wn.bar ?? ''}" · scrollW=${wn.scrollW}` : `Open-Meteo ${omStatus} · 카드 없음 · 상단 날씨 "${wn?.dest ?? ''}" fb=${wn?.fb} · scrollW=${wn?.scrollW}`,
       );
