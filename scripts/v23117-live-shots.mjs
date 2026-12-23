@@ -274,8 +274,8 @@ try {
       return { fab, pwa, ft, overlapPwa: overlap(fab, pwa), overlapFt: overlap(fab, ft), dir: row ? getComputedStyle(row).flexDirection : null, pr: row ? getComputedStyle(row).paddingRight : null, mt: row ? getComputedStyle(row).marginTop : null, navTop: navR ? Math.round(navR.top) : null, gap: pwa && navR ? Math.round(navR.top) - pwa.bottom : null, scrollY: Math.round(window.scrollY), scrollW: document.documentElement.scrollWidth };
     });
     rec(
-      '⑮-3 라이브 360×800 기본 뷰포트(scroll 0) — 하단 두 버튼 왼쪽 세로 배치(flex-col · pr 112px · mt 4px)로 `+ 새 일정` FAB 와 겹침 0 · 홈 화면에 추가 아래 → 탭바 위 간격 ≥ 10px(v23.117 ③)',
-      Boolean(h360fab.fab && h360fab.pwa && h360fab.ft) && h360fab.scrollY === 0 && h360fab.dir === 'column' && h360fab.pr === '112px' && h360fab.mt === '4px' && (h360fab.gap ?? -1) >= 10 && h360fab.overlapPwa === 0 && h360fab.overlapFt === 0 && (h360fab.pwa?.right ?? 999) <= (h360fab.fab?.left ?? 0) && h360fab.scrollW <= 360,
+      '⑮-3 라이브 360×800 기본 뷰포트(scroll 0) — 하단 두 버튼 한 줄(row · start · gap 6px · pr 104px · px-2 · mt 4px · v23.117 ⑤)로 `+ 새 일정` FAB 와 겹침 0 · 홈 화면에 추가 아래 → 탭바 위 간격 ≥ 10px',
+      Boolean(h360fab.fab && h360fab.pwa && h360fab.ft) && h360fab.scrollY === 0 && h360fab.dir === 'row' && h360fab.pr === '104px' && h360fab.mt === '4px' && Math.abs((h360fab.pwa?.top ?? 0) - (h360fab.ft?.top ?? 99)) <= 2 && (h360fab.gap ?? -1) >= 10 && h360fab.overlapPwa === 0 && h360fab.overlapFt === 0 && (h360fab.pwa?.right ?? 999) <= (h360fab.fab?.left ?? 0) && h360fab.scrollW <= 360,
       `scrollY=${h360fab.scrollY} · fab ${h360fab.fab?.left}~${h360fab.fab?.right}@${h360fab.fab?.top} · pwa ${h360fab.pwa?.left}~${h360fab.pwa?.right}@${h360fab.pwa?.top} · ft ${h360fab.ft?.left}~${h360fab.ft?.right}@${h360fab.ft?.top} · 탭바 top=${h360fab.navTop} 간격=${h360fab.gap}px · mt=${h360fab.mt} · 겹침 ${h360fab.overlapPwa}/${h360fab.overlapFt}px · dir=${h360fab.dir} pr=${h360fab.pr} · scrollW=${h360fab.scrollW}`,
     );
     /* v23.110 ④ — 00-home-360-top 은 이제 00-home-360 과 같은 맨 위 컷이다(평가 세트 이름 유지용으로 한 장 더). */
@@ -362,8 +362,8 @@ try {
     return { present: true, text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), fs: parseFloat(cs.fontSize), h: Math.round(r.height), top: Math.round(r.top), bottom: Math.round(r.bottom), purBottom: pur ? Math.round(pur.getBoundingClientRect().bottom) : null, bg: cs.backgroundColor, right: Math.round(r.right), heroTop: hero ? Math.round(hero.getBoundingClientRect().top) : null, scrollW: document.documentElement.scrollWidth };
   });
   rec(
-    "④-b 라이브 홈 첫 진입 흐름 한 줄(v23.117 ④) — home-flow-guide '일정 만들기 → 링크 공유 → 일행 참여' 12px · 한 줄 h≤16 · 목적 줄 아래 · 상자 배경 없음 · 히어로 top ≤ 300 · 넘침 0",
-    flowLive.present === true && flowLive.text === '일정 만들기 → 링크 공유 → 일행 참여' && flowLive.fs === 12 && (flowLive.h ?? 99) <= 16 && (flowLive.top ?? 0) >= (flowLive.purBottom ?? 0) && flowLive.bg === 'rgba(0, 0, 0, 0)' && (flowLive.heroTop ?? 9999) <= 300 && (flowLive.right ?? 9999) <= 390 && (flowLive.scrollW ?? 999) <= 390,
+    "④-b 라이브 홈 첫 진입 흐름 한 줄(v23.117 ② 13px) — home-flow-guide '일정 만들기 → 링크 공유 → 일행 참여' 13px · 한 줄 h≤18 · 목적 줄 아래 · 상자 배경 없음 · 히어로 top ≤ 300 · 넘침 0",
+    flowLive.present === true && flowLive.text === '일정 만들기 → 링크 공유 → 일행 참여' && flowLive.fs === 13 && (flowLive.h ?? 99) <= 18 && (flowLive.top ?? 0) >= (flowLive.purBottom ?? 0) && flowLive.bg === 'rgba(0, 0, 0, 0)' && (flowLive.heroTop ?? 9999) <= 300 && (flowLive.right ?? 9999) <= 390 && (flowLive.scrollW ?? 999) <= 390,
     flowLive.present ? `flow "${flowLive.text}" fs=${flowLive.fs} ${flowLive.top}~${flowLive.bottom} h=${flowLive.h} bg=${flowLive.bg} · purpose bottom=${flowLive.purBottom} · hero top=${flowLive.heroTop} · scrollW=${flowLive.scrollW}` : `흐름 줄 없음(hero top=${flowLive.heroTop})`,
   );
 
@@ -630,15 +630,19 @@ try {
   /* v23.110 ①-b — 펼침 직후 자동 스크롤: 구간 칩 목록 아래 끝이 하단 탭바 위로 */
   const autoScrollLive = await p.evaluate(() => {
     const segs = document.querySelector('[data-testid="route-map-segments"]');
+    const action = document.querySelector('.timeline-action-bar');
+    const addBtn = document.querySelector('[data-testid="timeline-add-place"]');
     const nav = document.querySelector('nav.fixed.inset-x-0.bottom-0') ?? document.querySelector('nav.fixed');
     const sr = segs?.getBoundingClientRect();
+    const ar = action?.getBoundingClientRect();
+    const br = addBtn?.getBoundingClientRect();
     const chips = [...document.querySelectorAll('[data-testid="route-map-seg"]')];
-    return { bottom: sr ? Math.round(sr.bottom) : null, navTop: nav ? Math.round(nav.getBoundingClientRect().top) : null, chips: chips.length, scrollW: document.documentElement.scrollWidth };
+    return { bottom: sr ? Math.round(sr.bottom) : null, actionBottom: ar ? Math.round(ar.bottom) : null, addBottom: br ? Math.round(br.bottom) : null, navTop: nav ? Math.round(nav.getBoundingClientRect().top) : null, chips: chips.length, scrollW: document.documentElement.scrollWidth };
   });
   rec(
-    '②b-2 라이브 03c 펼침 자동 스크롤 — 구간 칩 목록 마지막 줄까지 하단 탭바 위(가림 0) · 칩 ≥ 1 · 넘침 0',
-    Boolean(autoScrollLive.bottom != null && autoScrollLive.navTop != null) && autoScrollLive.bottom <= autoScrollLive.navTop && autoScrollLive.chips >= 1 && autoScrollLive.scrollW <= 390,
-    `segs bottom ${autoScrollLive.bottom} ≤ nav ${autoScrollLive.navTop} · chips=${autoScrollLive.chips} · scrollW=${autoScrollLive.scrollW}`,
+    '②b-2 라이브 03c 펼침 자동 스크롤(v23.117 ③) — 구간 칩 목록과 하단 \'장소 추가\' 바(timeline-action-bar)까지 탭바 위(가림 0) · 칩 ≥ 1 · 넘침 0',
+    Boolean(autoScrollLive.bottom != null && autoScrollLive.navTop != null && autoScrollLive.actionBottom != null && autoScrollLive.addBottom != null) && autoScrollLive.bottom <= autoScrollLive.navTop && autoScrollLive.actionBottom <= autoScrollLive.navTop - 8 && autoScrollLive.addBottom <= autoScrollLive.navTop - 8 && autoScrollLive.chips >= 1 && autoScrollLive.scrollW <= 390,
+    `segs bottom ${autoScrollLive.bottom} ≤ nav ${autoScrollLive.navTop} · action bottom ${autoScrollLive.actionBottom} ≤ nav−8 ${autoScrollLive.navTop - 8} · addBtn bottom ${autoScrollLive.addBottom} · chips=${autoScrollLive.chips} · scrollW=${autoScrollLive.scrollW}`,
   );
   /* ③ 배지 근거 — 전체 이름(지금 그려진 지도에 맞게) */
   await p.getByTestId('map-badge-source').click().catch(() => undefined);

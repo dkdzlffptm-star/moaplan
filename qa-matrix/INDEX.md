@@ -420,3 +420,20 @@
 | 교차검증 | Gemini 코드 리뷰(`.v231116_gemini_review_raw.md` · 503 → `gemini-3.5-flash-lite` 대체) **[상]0 [중]0 [하]0** — 제안 1(routeAppLinks useMemo 의존성 `googleRoute` 확인 — 의도된 의존성) |
 | 외부 평가 | Gemini Pro 이미지 18장 **8.5**(8.7/8.7/8.5/8.3/8.5/8.5 · 1차 10장 8.5) · GPT-6 Luna 8.4(8.4/8.6/8.3/8.4/8.0/8.4) · Haiku 5.5 8.1(7.9/8.2/8.3/8.4/7.8/8.1) · **3자 평균 8.3**(─0.0 · 목표 8.5까지 −0.2 · Gemini +0.1) — `qa-results/external_ai_evaluation_v231116.md` |
 | DB | `auth.users` **7계정 유지**(보호 7/7 · A10 17r5 게스트 3 → cleanup 204×3 · 라이브 검사 게스트 204) |
+
+## 13라운드 실행 기록 (2026-12-24 · v23.117 — 13라운드 2차 / A10 18라운드 1차)
+
+| 항목 | 값 |
+| --- | --- |
+| 풀 | 13라운드 1차(r12b12 new_ids 2,563) 제외 풀 **19,874** (A01~A09·A11~A13 · 전체 22,437 − 2,563) |
+| 표본 | `scripts/_pick-round13b2-unit.mjs` (seed 0x13b2 · 13라운드 1차 겹침 0) → **1,900건** 비례 층화 (A01 304·A02 124·A03 113·A04 18·A05 569·A06 167·A07 99·A08 64·A09 81·A11 36·A12 39·A13 286) |
+| 단위 배치 | `v23.117-r13b2` — 475×4 청크(`--only`, 순차) · **1,900/1,900 통과 · 0 실패** |
+| 누적 | **23,441 / 23,441 (100%)** 유지 — 12라운드 완주, 13라운드 1차 2,563 + 2차 1,900 |
+| A10 실서버 | 18라운드 1차 **180/180**(새 순환 · rls 125·limit 29·rpc 26 · seed 0x18b1 · 전체 1,004 풀 비례 층화 · 91+89) → 18라운드 누적 **180/1,004** |
+| 결과 파일 | `qa-results/round13b2-c1~c4.json` · `qa-results/a10-r18b1-c1~c2.json` · `qa-results/round13b2-ids.json` · `qa-results/a10-r18b1-accounts.json` |
+| UX·배포 | v23.117(0.8.117) — ① 해외 동선 지도 카드 **'지도 앱으로 구글'** 무료 딥링크(구글 하나만 · 공개 URL · 경유지 포함) ② **12px 최소 글자 기준**(home-flow-guide 12→13px · 영수증 시트 9곳·마이 라벨·타임라인 요약 12px) ③ **03c 지도 안내 펼침 시 하단 '장소 추가' 바까지 자동 스크롤**+펼침 여백 −4px ④ 영수증 한도 도달 안내에 **'베타 · 실결제 없음 · 30일 체험'** 한 줄 병기 ⑤ 360px 홈 하단 **두 버튼 한 줄 배치**(justify-start · gap 6px · pr 104px · px-2 · FAB 겹침 0) ⑥ 페이월 CTA 아래 **아이폰 웹앱 체험 1줄 힌트** — 커밋 `c1d313a` · Vercel `assets/index-CCuIrDy3.js` · gh-pages `assets/index-q_h2m1Xa.js` · SW `moaplan-v23.117` |
+| 라이브·화면 | `v23117-live-shots` **115/115**(게스트 204 · quotaHit=true → 03-map-basic OSM 폴백 · ④-b 흐름 한 줄 13px · ②b-2 펼침 자동 스크롤 액션 바 ≤ 탭바−8 · ⑮-3 360 두 버튼 한 줄·간격 49px) · 1x 32장 + 해외 확인 1장(`qa-results/v23117-live-1x/` · `overseas-map-google-link_390x844.png`) · 단위 **84종 실패 0** · 화면 **82종 82/82**(`qa-results/_v23117_screen_status.json` · 신규 `verify:v23117` 15/15 포함) · directions 26/26 · directions:live 17/17 · invite 47/47 · ui 42/0 · qa 49/0 · pages 44/0 · v2334 13/13 |
+| 구계약 갱신 | v23116-unit ③·④ · v23116-check ②·③-d · v23116-live ②b-2·⑮-3·④-b · v23111/v23112 unit·check(360 하단 한 줄) · v2385/v2399-unit(map-meta-body mt-0.5) · v2388-unit(각주 wrapper mt-0) · v23103-unit(스크롤 목표 bottom) |
+| 교차검증 | Gemini 코드 리뷰(`.v231117_gemini_review_raw.md` · gemini-3.8-flash 503 → `gemini-3.5-flash-lite`) **[상]0 [중]0 [하]0** — [제안] 1(timeline-action-bar querySelector → 추후 ref, 기존 패턴 확장이라 문제없음) |
+| 외부 평가 | Gemini Pro 이미지 18장+해외 확인 1장 **8.5**(8.7/8.7/8.6/8.3/8.4/8.5 · 1차 10장 8.5 → 최종 8.5) · GPT-6 Luna 8.3(8.4/8.7/8.4/8.2/7.8/8.3) · Haiku 5.5 8.3(8.4/8.6/8.2/8.7/7.6/8.3) · **3자 평균 8.4**(▲0.1 · 목표 8.5까지 −0.1) — `qa-results/external_ai_evaluation_v23117.md` |
+| DB | `auth.users` **7계정 유지**(보호 7/7 · 중단 라이브 시도 게스트 1 sweep · A10 18r1 게스트 3 → cleanup 204×3 · 라이브 검사 게스트 204) |
