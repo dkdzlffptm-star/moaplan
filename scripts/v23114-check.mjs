@@ -170,12 +170,13 @@ try {
       const cs = getComputedStyle(g);
       const ts = tag ? getComputedStyle(tag) : null;
       const bs = basic ? getComputedStyle(basic) : null;
-      return { active: document.querySelector('[data-map-scope]')?.getAttribute('data-map-active') ?? null, state: g.getAttribute('data-map-tab-state'), color: cs.color, opacity: cs.opacity, bg: cs.backgroundColor, tagText: tag ? (tag.innerText ?? '').trim() : null, tagBg: ts?.backgroundColor ?? null, tagColor: ts?.color ?? null, tagRadius: ts ? parseFloat(ts.borderTopLeftRadius) : null, basicBg: bs?.backgroundColor ?? null, aria: g.getAttribute('aria-label') ?? '', scrollW: document.documentElement.scrollWidth };
+      const lock = document.querySelector('[data-testid="map-drag-toggle"]')?.getBoundingClientRect(); const bar = document.querySelector('[data-testid="map-controls-bar"]')?.getBoundingClientRect();
+      return { active: document.querySelector('[data-map-scope]')?.getAttribute('data-map-active') ?? null, state: g.getAttribute('data-map-tab-state'), color: cs.color, opacity: cs.opacity, bg: cs.backgroundColor, tagText: tag ? (tag.innerText ?? '').trim() : null, tagBg: ts?.backgroundColor ?? null, tagColor: ts?.color ?? null, tagRadius: ts ? parseFloat(ts.borderTopLeftRadius) : null, basicBg: bs?.backgroundColor ?? null, aria: g.getAttribute('aria-label') ?? '', lockRight: lock ? Math.round(lock.right) : null, barRight: bar ? Math.round(bar.right) : null, scrollW: document.documentElement.scrollWidth };
     });
     record(
-      "③-390 03-map-basic '구글맵 대체' 탭 비활성 시각 — 대체 탭 text-ink-faint(rgb 176,184,193)·opacity 0.8·회색 배경/테두리 · '대체' 회색 알약 · 기본 지도 탭 활성(브랜드 채움) · 접근 이름 유지",
-      Boolean(T && T.state) && T.state === 'fallback' && T.color === 'rgb(176, 184, 193)' && Number(T.opacity) <= 0.85 && T.bg === 'rgba(255, 255, 255, 0.5)' && T.tagText === '대체' && T.tagBg === 'rgb(227, 232, 239)' && T.tagColor === 'rgb(139, 149, 161)' && (T.tagRadius ?? 0) >= 4 && T.basicBg === 'rgb(22, 85, 186)' && /기본 지도로 보여 주고 있어요/.test(T.aria ?? '') && (T.scrollW ?? 999) <= 390,
-      T && T.state ? `active=${T.active} state=${T.state} · color=${T.color} opacity=${T.opacity} bg=${T.bg} · tag "${T.tagText}" bg=${T.tagBg} color=${T.tagColor} r=${T.tagRadius} · basic bg=${T.basicBg} · aria="${(T.aria ?? '').slice(0, 34)}"` : `대체 탭 없음(active=${T?.active}, tabs=${T?.tabs})`,
+      "③-390 03-map-basic '구글맵 대체' 탭 비활성 시각 — 대체 탭 #606B78(rgb 96,107,120 · 대비 5.0:1)·회색 배경/테두리 · '대체' 회색 알약(ink-soft) · 기본 지도 탭 활성(브랜드 채움) · 상단 바 넘침 0(지도 조작 버튼 bar 안) · 접근 이름 유지",
+      Boolean(T && T.state) && T.state === 'fallback' && T.color === 'rgb(96, 107, 120)' && Number(T.opacity) === 1 && T.bg === 'rgba(255, 255, 255, 0.5)' && T.tagText === '대체' && T.tagBg === 'rgb(220, 226, 234)' && T.tagColor === 'rgb(78, 89, 104)' && (T.tagRadius ?? 0) >= 4 && T.basicBg === 'rgb(22, 85, 186)' && /기본 지도로 보여 주고 있어요/.test(T.aria ?? '') && (T.lockRight ?? 999) <= (T.barRight ?? 0) + 1 && (T.scrollW ?? 999) <= 390,
+      T && T.state ? `active=${T.active} state=${T.state} · color=${T.color} opacity=${T.opacity} bg=${T.bg} · tag "${T.tagText}" bg=${T.tagBg} color=${T.tagColor} r=${T.tagRadius} · basic bg=${T.basicBg} · lockRight=${T.lockRight} ≤ barRight=${T.barRight} · aria="${(T.aria ?? '').slice(0, 34)}"` : `대체 탭 없음(active=${T?.active}, tabs=${T?.tabs})`,
     );
     await shot(p, '03-map-fallback-tab-dimmed-390');
     await ctx.close();

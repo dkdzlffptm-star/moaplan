@@ -169,7 +169,7 @@ try {
         (empty.hint === null || (empty.hint?.fs === 12 && empty.hint?.bg === 'rgba(0, 0, 0, 0)')) &&
         Boolean(empty.ai) && empty.ai?.text === '✨ AI 코스' && (empty.ai?.h ?? 0) >= 44 && empty.ai?.bg === 'rgb(255, 255, 255)' &&
         five.length === 5 && empty.memo?.text === '메모' && empty.map?.text === '지도 선택' && empty.course?.text === '공개 코스' && empty.invite?.text === '일행 초대' && empty.poll?.text === '장소 투표' &&
-        five.every((b) => Math.abs(b.top - five[0].top) <= 1 && b.h >= 30 && b.h <= 36 && b.right <= w && b.bg === 'rgba(0, 0, 0, 0)') && empty.scrollW <= w,
+        five.every((b) => Math.abs(b.top - five[0].top) <= 1 && b.h >= 30 && b.h <= 36 && b.right <= w && ((b === empty.invite || b === empty.poll) ? b.bg !== 'rgba(0, 0, 0, 0)' : b.bg === 'rgba(0, 0, 0, 0)')) && empty.scrollW <= w,
       `flow fs=${empty.flow?.fs} h=${empty.flow?.h} · note fs=${empty.note?.fs} h=${empty.note?.h} · hint fs=${empty.hint?.fs ?? '숨김'} · ai "${empty.ai?.text}" h=${empty.ai?.h} · 칩 ${five.map((b) => b.text + '@' + b.top).join(' / ')} · scrollW=${empty.scrollW}`,
     );
     if (w === 390) await shot(p, '02-empty-12px');

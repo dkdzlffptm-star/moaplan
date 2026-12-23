@@ -93,16 +93,17 @@ check("② 00-home-360 게스트 안내문 1줄 압축 — '예시 일정 둘러
 });
 
 /* ③ */
-check("③ 03-map-basic '구글맵 대체' 탭 비활성 시각 — 대체 탭 text-ink-faint·opacity-80·회색 ring · '대체' 회색 알약 · 상태 속성 유지", () => {
+check("③ 03-map-basic '구글맵 대체' 탭 비활성 시각 — 대체 탭 #606B78(대비 5.0:1)·회색 ring · '대체' 회색 알약 · 상태 속성 유지", () => {
   const mp = code('src/components/map/MapProviderSwitch.tsx');
   ok(/data-map-tab-state=\{shown \? 'active' : replaced \? 'fallback' : 'idle'\}/.test(mp), '탭 상태 속성이 바뀌었다');
-  ok(/replaced\s*\?\s*'bg-white\/50 text-ink-faint opacity-80 ring-1 ring-inset ring-\[#D5DDE6\]'/.test(mp.replace(/\?\s*\n\s*/g, '? ')), '대체 탭 비활성 스타일(text-ink-faint · opacity-80 · 회색 ring)이 다르다');
+  ok(/replaced\s*\?\s*'bg-white\/50 text-\[#606B78\] ring-1 ring-inset ring-\[#C5CED9\]'/.test(mp.replace(/\?\s*\n\s*/g, '? ')), '대체 탭 비활성 스타일(#606B78 · 회색 ring)이 다르다');
   ok(!/ring-brand\/25/.test(mp), '옛 대체 탭 스타일(ring-brand/25)이 남았다');
-  ok(/rounded-full bg-\[#E3E8EF\] px-1 py-\[1px\] text-\[8\.5px\] font-extrabold leading-none text-ink-mute/.test(mp), "'대체' 회색 알약 스타일이 다르다");
+  ok(/rounded-full bg-\[#DCE2EA\] px-\[3px\] py-\[1px\] text-\[8\.5px\] font-extrabold leading-none text-ink-soft/.test(mp), "'대체' 회색 알약 스타일이 다르다");
+  ok(/px-1\.5 py-1\.5 text-\[10px\] font-bold transition-colors/.test(mp), '탭 좌우 여백 px-1.5(상단 바 넘침 방지)가 아니다');
   ok(/tr\('대체', 'alt'\)/.test(mp), "'대체' 표시 문구가 사라졌다");
   ok(/data-testid=\{`\$\{testIdPrefix\}-fallback-tag`\}/.test(mp), 'fallback-tag testid 가 사라졌다');
   ok(/aria-label=\{[\s\S]*?지금은 기본 지도로 보여 주고 있어요/.test(mp), '대체 탭 접근 이름이 사라졌다');
-  return "대체 탭 text-ink-faint·opacity-80·ring #D5DDE6 · '대체' 회색 알약 · data-map-tab-state 유지";
+  return "대체 탭 #606B78(5.0:1)·ring #C5CED9 · '대체' 회색 알약 · data-map-tab-state 유지";
 });
 
 /* ④ */

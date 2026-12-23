@@ -79,20 +79,21 @@ export function MapProviderSwitch({
              * 선택 탭은 진한 파랑(brand-700, 흰 글자 4.9:1)으로 채워 **한 눈에** 구분되게 한다.
              * v23.57 ① — 대체된 탭은 채우지 않고 점선 테두리 + 작은 '대체' 표시로 남긴다.
              */
-            className={`inline-flex min-h-[32px] shrink-0 items-center justify-center gap-0.5 whitespace-nowrap rounded-full px-2.5 py-1.5 text-[10px] font-bold transition-colors ${
+            className={`inline-flex min-h-[32px] shrink-0 items-center justify-center gap-0.5 whitespace-nowrap rounded-full px-1.5 py-1.5 text-[10px] font-bold transition-colors ${
               shown
                 ? 'bg-brand-700 text-white shadow-sm'
                 : replaced
-                  ? 'bg-white/50 text-ink-faint opacity-80 ring-1 ring-inset ring-[#D5DDE6]'
+                  ? 'bg-white/50 text-[#606B78] ring-1 ring-inset ring-[#C5CED9]'
                   : 'text-ink-soft active:bg-white/70'
             }`}
           >
             {/* v23.114 ③ — Gemini: '구글맵 대체' 탭이 활성 탭처럼 보여 눌러 볼 가능성이 남는다.
-                라벨 명도를 ink-faint 로 낮추고, '대체' 표시를 회색 알약으로 분명히 해 폴백 상태를 읽게 한다. */}
+                라벨 명도를 ink-soft(6.6:1)보다 한 단계 낮은 #606B78(5.0:1, 4.5:1 이상 유지)로 낮추고, '대체' 표시를 회색 알약으로 분명히 해 폴백 상태를 읽게 한다.
+                 폴백 탭 폭 증가(+8px)가 상단 바(탭+크게+지도 조작)를 넘치지 않도록 탭 좌우 여백을 px-2.5→px-1.5 로 줄여 24px 확보한다(v23.114 ③). */}
             {tab.label}
             {replaced && (
               <span
-                className="shrink-0 rounded-full bg-[#E3E8EF] px-1 py-[1px] text-[8.5px] font-extrabold leading-none text-ink-mute"
+                className="shrink-0 rounded-full bg-[#DCE2EA] px-[3px] py-[1px] text-[8.5px] font-extrabold leading-none text-ink-soft"
                 data-testid={`${testIdPrefix}-fallback-tag`}
               >
                 {tr('대체', 'alt')}

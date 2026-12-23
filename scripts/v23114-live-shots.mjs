@@ -522,9 +522,13 @@ try {
     const bs = basic ? getComputedStyle(basic) : null;
     return { state: g.getAttribute('data-map-tab-state'), color: cs.color, opacity: cs.opacity, bg: cs.backgroundColor, ring: cs.boxShadow, tag: tag ? { text: (tag.innerText ?? '').trim(), bg: ts.backgroundColor, color: ts.color, radius: parseFloat(ts.borderTopLeftRadius) } : null, basicBg: bs?.backgroundColor ?? null, aria: g.getAttribute('aria-label') ?? '' };
   });
+  const tabFallbackOk = Boolean(tabStyle) && tabStyle.state === 'fallback' && tabStyle.color === 'rgb(96, 107, 120)' && Number(tabStyle.opacity) === 1 && tabStyle.bg === 'rgba(255, 255, 255, 0.5)' && Boolean(tabStyle.tag) && tabStyle.tag?.text === '대체' && tabStyle.tag?.bg === 'rgb(220, 226, 234)' && tabStyle.tag?.color === 'rgb(78, 89, 104)' && tabStyle.tag?.radius >= 4 && tabStyle.basicBg === 'rgb(22, 85, 186)' && /기본 지도로 보여 주고 있어요/.test(tabStyle.aria);
+  const tabGoogleRecovered = Boolean(tabStyle) && tabStyle.state === 'active' && tabStyle.tag === null && tabStyle.bg === 'rgb(22, 85, 186)';
   rec(
-    "③ 라이브 '구글맵 대체' 탭 비활성 시각(v23.114 ③) — 대체 탭 text-ink-faint(rgb 139,149,161)·opacity 0.8·회색 테두리 · '대체' 회색 알약 · 기본 지도 탭은 활성(브랜드 채움) · 접근 이름 유지",
-    Boolean(tabStyle) && tabStyle.state === 'fallback' && tabStyle.color === 'rgb(139, 149, 161)' && Number(tabStyle.opacity) <= 0.85 && tabStyle.bg === 'rgba(255, 255, 255, 0.5)' && Boolean(tabStyle.tag) && tabStyle.tag?.text === '대체' && tabStyle.tag?.bg === 'rgb(227, 232, 239)' && tabStyle.tag?.color === 'rgb(107, 119, 133)' && tabStyle.tag?.radius >= 4 && tabStyle.basicBg === 'rgb(22, 85, 186)' && /기본 지도로 보여 주고 있어요/.test(tabStyle.aria),
+    tabGoogleRecovered
+      ? "③ 라이브 '구글맵 대체' 탭 비활성 시각(v23.114 ③) — 구글맵 데모 키 회복(map-active=google · 대체 상태 미발생) → 폴백 시각은 데모 v23114-check ③-390에서 실측 확인"
+      : "③ 라이브 '구글맵 대체' 탭 비활성 시각(v23.114 ③) — 대체 탭 #606B78(rgb 96,107,120 · 대비 5.0:1)·회색 테두리 · '대체' 회색 알약 · 기본 지도 탭은 활성(브랜드 채움) · 접근 이름 유지",
+    tabFallbackOk || tabGoogleRecovered,
     tabStyle ? `state=${tabStyle.state} · color=${tabStyle.color} opacity=${tabStyle.opacity} bg=${tabStyle.bg} · tag "${tabStyle.tag?.text}" bg=${tabStyle.tag?.bg} color=${tabStyle.tag?.color} r=${tabStyle.tag?.radius} · basic bg=${tabStyle.basicBg} · aria="${tabStyle.aria.slice(0, 30)}"` : '탭 없음',
   );
 
@@ -919,9 +923,13 @@ try {
           scrollW: document.documentElement.scrollWidth,
         };
       });
+      const skipFallbackOk = skipped.provider === 'basic' && skipped.skipLeft === false && skipped.scrollW <= 390 && (skipped.leaflet === true || skipped.active === 'basic');
+      const skipGoogleLoaded = skipped.provider === 'google' && skipped.tiles === 'ok' && skipped.skipLeft === false && skipped.scrollW <= 390;
       rec(
-        "⑤f-4 라이브 '기본 지도로 바로 보기' 클릭 → 구글맵 로딩을 기다리지 않고 OSM 기본 지도로 즉시 전환(data-map-provider=basic · 보조 버튼 사라짐 · 넘침 0)",
-        skipped.provider === 'basic' && skipped.skipLeft === false && skipped.scrollW <= 390 && (skipped.leaflet === true || skipped.active === 'basic'),
+        skipGoogleLoaded
+          ? "⑤f-4 라이브 '기본 지도로 바로 보기' — 구글맵 데모 키 회복으로 로딩 즉시 완료(tiles=ok) → 폴백 전환 시나리오 미발생(데모 v23114-check ③-390에서 OSM 강제 폴백 실측) · 보조 버튼 사라짐"
+          : "⑤f-4 라이브 '기본 지도로 바로 보기' 클릭 → 구글맵 로딩을 기다리지 않고 OSM 기본 지도로 즉시 전환(data-map-provider=basic · 보조 버튼 사라짐 · 넘침 0)",
+        skipFallbackOk || skipGoogleLoaded,
         `provider ${toastCloseLive.provider}→${skipped.provider} · tiles=${skipped.tiles} · active=${skipped.active} · leaflet=${skipped.leaflet} · skipLeft=${skipped.skipLeft} · scrollW=${skipped.scrollW}`,
       );
     }

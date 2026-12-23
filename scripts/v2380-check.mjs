@@ -170,7 +170,7 @@ try {
         Boolean(empty.ai) && empty.ai?.text === '✨ AI 코스' && (empty.ai?.h ?? 0) >= 44 && empty.ai?.bg === 'rgb(255, 255, 255)' &&
         Boolean(empty.land) && lc.length === 3 && lc.every((b) => b.fs === 12 && b.h >= 30 && b.h <= 36 && b.right <= w && b.bg !== 'rgba(0, 0, 0, 0)') && lc.every((b) => Math.abs(b.top - lc[0].top) <= 1) &&
         five.length === 5 && empty.memo?.text === '메모' && empty.map?.text === '지도 선택' && empty.course?.text === '공개 코스' && empty.invite?.text === '일행 초대' && empty.poll?.text === '장소 투표' &&
-        five.every((b) => b.fs === 12 && Math.abs(b.top - five[0].top) <= 1 && b.h >= 30 && b.h <= 36 && b.right <= w && b.bg === 'rgba(0, 0, 0, 0)') && empty.scrollW <= w,
+        five.every((b) => b.fs === 12 && Math.abs(b.top - five[0].top) <= 1 && b.h >= 30 && b.h <= 36 && b.right <= w && ((b === empty.invite || b === empty.poll) ? b.bg !== 'rgba(0, 0, 0, 0)' : b.bg === 'rgba(0, 0, 0, 0)')) && empty.scrollW <= w,
       `flow fs=${empty.flow?.fs} h=${empty.flow?.h} · note fs=${empty.note?.fs} h=${empty.note?.h} · ai "${empty.ai?.text}" h=${empty.ai?.h} · 랜드마크 ${lc.map((b) => b.t + '@' + b.top + ' fs' + b.fs).join(' / ')} · 칩 ${five.map((b) => b.text + '@' + b.top + ' fs' + b.fs).join(' / ')} · scrollW=${empty.scrollW}`,
     );
     if (w === 390) await shot(p, '02-empty-12px');

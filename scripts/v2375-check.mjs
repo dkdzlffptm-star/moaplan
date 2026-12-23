@@ -194,9 +194,9 @@ try {
     });
     const five = [empty.memo, empty.map, empty.course, empty.invite, empty.poll].filter(Boolean);
     record(
-      `② ${w}px — 빈 일정 보조 칩 5개 한 줄(메모·지도·코스 + 일행 초대·장소 투표) · 32px · 11.5px · 투명 배경 · 협업 2개 brand-700`,
+      `② ${w}px — 빈 일정 보조 칩 5개 한 줄(메모·지도·코스 투명 글자 + 일행 초대·장소 투표 브랜드 틴트 알약 · v23.114 ①) · 32px · 12px`,
       Boolean(empty.quick && empty.chips) && five.length === 5 && ['memo', 'map', 'course', 'invite', 'poll'].every((k) => Math.abs(empty[k].top - empty.memo.top) <= 1) &&
-        five.every((b) => b.h >= 30 && b.h <= 36 && b.fs === 12 && b.bg === 'rgba(0, 0, 0, 0)' && b.right <= w) &&
+        five.every((b) => b.h >= 30 && b.h <= 36 && b.fs === 12 && b.right <= w && ((b === empty.invite || b === empty.poll) ? b.bg !== 'rgba(0, 0, 0, 0)' : b.bg === 'rgba(0, 0, 0, 0)')) &&
         empty.memo?.text === '메모' && empty.map?.text === '지도 선택' && /공개 코스/.test(empty.course?.text ?? '') && /일행 초대/.test(empty.invite?.text ?? '') && /장소 투표/.test(empty.poll?.text ?? '') &&
         empty.memo.color === 'rgb(78, 89, 104)' && empty.invite.color !== 'rgb(78, 89, 104)' && empty.quick.h <= 36 && empty.scrollW <= w,
       empty.quick ? `top=${five.map((b) => b.top).join('/')} · w=${five.map((b) => b.w).join('/')} · h=${five.map((b) => b.h).join('/')} · fs=${five.map((b) => b.fs).join('/')} · memo ${empty.memo?.color} · invite ${empty.invite?.color} · quick h=${empty.quick.h} · scrollW=${empty.scrollW}` : '없음',
