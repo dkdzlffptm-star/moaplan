@@ -1,0 +1,381 @@
+diff --git a/package.json b/package.json
+index b7728d4..b935ff4 100644
+--- a/package.json
++++ b/package.json
+@@ -1,7 +1,7 @@
+ {
+   "name": "moaplan",
+   "private": true,
+-  "version": "0.8.112",
++  "version": "0.8.113",
+   "type": "module",
+   "description": "모아플랜 - 일상과 여행 일정을 한곳에 모아 관리하는 모바일 퍼스트 플래너",
+   "scripts": {
+@@ -316,7 +316,10 @@
+     "v23111-live-shots": "node scripts/v23111-live-shots.mjs",
+     "verify:v23112:unit": "node_modules/.bin/esbuild scripts/v23112-unit-entry.ts --bundle --format=esm --platform=node --outfile=qa-results/v23112-unit.mjs --define:import.meta.env='{\"BASE_URL\": \"/\", \"PROD\": false, \"VITE_SUPABASE_URL\": \"\", \"VITE_SUPABASE_ANON_KEY\": \"\", \"VITE_GOOGLE_MAPS_API_KEY\": \"\", \"VITE_KAKAO_MAPS_API_KEY\": \"\", \"VITE_SOCIAL_LOGIN_ENABLED\": \"\"}' && node qa-results/v23112-unit.mjs",
+     "verify:v23112": "node scripts/v23112-check.mjs",
+-    "v23112-live-shots": "node scripts/v23112-live-shots.mjs"
++    "v23112-live-shots": "node scripts/v23112-live-shots.mjs",
++    "verify:v23113:unit": "node_modules/.bin/esbuild scripts/v23113-unit-entry.ts --bundle --format=esm --platform=node --outfile=qa-results/v23113-unit.mjs --define:import.meta.env='{\"BASE_URL\": \"/\", \"PROD\": false, \"VITE_SUPABASE_URL\": \"\", \"VITE_SUPABASE_ANON_KEY\": \"\", \"VITE_GOOGLE_MAPS_API_KEY\": \"\", \"VITE_KAKAO_MAPS_API_KEY\": \"\", \"VITE_SOCIAL_LOGIN_ENABLED\": \"\"}' && node qa-results/v23113-unit.mjs",
++    "verify:v23113": "node scripts/v23113-check.mjs",
++    "v23113-live-shots": "node scripts/v23113-live-shots.mjs"
+   },
+   "dependencies": {
+     "@capacitor/android": "^8.6.3",
+diff --git a/public/sw.js b/public/sw.js
+index 4413f86..f69bfab 100644
+--- a/public/sw.js
++++ b/public/sw.js
+@@ -5,7 +5,7 @@
+  * - 지도 타일 같은 외부 요청은 건드리지 않는다(오프라인 안내는 앱이 직접 표시).
+  * - 새 버전이 설치되면 바로 활성화하고, 열려 있는 화면은 앱이 '새로고침' 배너로 알린다.
+  */
+-const VERSION = 'moaplan-v23.112';
++const VERSION = 'moaplan-v23.113';
+ const SHELL = new URL('./', self.registration.scope).toString();
+ const SHELL_INDEX = new URL('index.html', self.registration.scope).toString();
+ 
+diff --git a/src/components/HomeScreen.tsx b/src/components/HomeScreen.tsx
+index 1309fb1..64b3f9a 100644
+--- a/src/components/HomeScreen.tsx
++++ b/src/components/HomeScreen.tsx
+@@ -38,7 +38,6 @@ import { formatDay, formatRange, dday, todayISO } from '../lib/date';
+ import { planDestinationLabel, planTimezone } from '../lib/timezone';
+ import { splitPlansByEnd } from '../lib/planGroups';
+ import { isStarterPlan } from '../lib/starter';
+-import { exampleCollab } from '../lib/exampleCollab';
+ import { t, useLang, useTranslate } from '../lib/i18n';
+ import { OFFLINE_PACK_EVENT, listOfflinePacks, type OfflinePackMeta } from '../lib/offlinePack';
+ import { AI_FREE_TRIES, aiTriesLeft } from '../lib/freeLimits';
+@@ -110,10 +109,11 @@ function PlanCard({
+   /* v23.75 ⑤ — 홈 카드에서도 협업 흐름을 알아보게: 열린 장소 투표·초대한 일행 수(있을 때만). */
+   const openPolls = (plan.polls ?? []).filter((p) => !p.closed).length;
+   const guests = (plan.share_guests ?? []).length;
+-  /* v23.112 ② — 서버 시드 예시 일정의 0/0 카드만 예시 수치(투표 3 · 일행 2)로 보여 준다(‘예시’ 배지 유지 · 표시 전용). */
+-  const collab = exampleCollab(plan, openPolls, guests);
+-  const shownPolls = collab.polls;
+-  const shownGuests = collab.guests;
++  /* v23.113 ① — 예시(시드) 일정도 실제 수치 그대로 보여 준다. v23.112 의 표시 전용 예시 수치(투표 3 · 일행 2)는
++     실제 활동이 없는데 협업 수치를 지어낸 것처럼 읽혀 '허위 사회적 증거' 지적을 받았다 → 진짜 값(0 · 0)으로 되돌린다.
++     '예시' 배지와 0 상태 힌트가 예시 일정임을 그대로 알린다. */
++  const shownPolls = openPolls;
++  const shownGuests = guests;
+   // 포토북 대표사진(★)이 있으면 이모지 대신 그 사진을 카드 썸네일로 보여 준다.
+   const cover = plan.cover_photo_id
+     ? (plan.photos ?? []).find((p) => p.id === plan.cover_photo_id && p.data_url)
+@@ -174,8 +174,6 @@ function PlanCard({
+                 <span
+                   className="inline-flex shrink-0 items-center gap-0.5 font-semibold text-brand-700"
+                   data-testid="plan-card-poll-badge"
+-                  data-example={collab.example ? '1' : undefined}
+-                  title={collab.example ? tr('예시 일정의 예시 수치예요 — 내 일정은 실제 투표 수를 보여요', 'Sample count for an example plan — your plans show real votes') : undefined}
+                 >
+                   <Vote size={12} /> {tr(`투표 ${shownPolls}`, `Vote ${shownPolls}`)}
+                 </span>
+@@ -193,8 +191,6 @@ function PlanCard({
+                 <span
+                   className="inline-flex shrink-0 items-center gap-0.5 font-medium text-brand-700"
+                   data-testid="plan-card-people-badge"
+-                  data-example={collab.example ? '1' : undefined}
+-                  title={collab.example ? tr('예시 일정의 예시 수치예요 — 내 일정은 실제 일행 수를 보여요', 'Sample count for an example plan — your plans show real crew') : undefined}
+                 >
+                   <Users size={12} /> {tr(`일행 ${shownGuests}`, `Crew ${shownGuests}`)}
+                 </span>
+@@ -374,6 +370,13 @@ export function HomeScreen({
+    * 데모 모드(환경변수 없는 미리보기 빌드)는 실제 사용자가 아니므로 '데모' 표시 한 줄을 그대로 둔다.
+    */
+   const guestLive = dataMode !== 'demo' && user.is_guest;
++  /* v23.113 ④ — 슬림 1줄 띠에서도 상태 문구의 의미를 잃지 않도록 접근성 이름(sr-only·aria-label·title)에 담는다. */
++  const guestBackupStateText = lastBackupAt
++    ? tr(
++        `마지막 백업 ${formatBackupDay(lastBackupAt)}(${backupAgeLabel(lastBackupAt)}) · 기기를 바꿔도 이어가요`,
++        `Last backup ${formatBackupDay(lastBackupAt)} (${backupAgeLabel(lastBackupAt)}) · restores on a new device`,
++      )
++    : tr('아직 백업한 적 없어요 · 한 번 받아 두면 새 기기에서도 이어가요', 'No backup yet · one file carries it to a new device');
+ 
+   const dismissGuide = () => {
+     setGuideOpen(false);
+@@ -594,10 +597,9 @@ export function HomeScreen({
+   /** v23.75 ⑤ — 히어로 카드의 협업 신호(열린 투표·초대한 일행). */
+   const heroOpenPolls = hero ? (hero.polls ?? []).filter((p) => !p.closed).length : 0;
+   const heroGuests = hero ? (hero.share_guests ?? []).length : 0;
+-  /* v23.112 ② — 서버 시드 예시 일정이 0/0 일 때만 예시 수치(투표 3 · 일행 2)로 보여 준다(‘예시’ 배지 유지). */
+-  const heroCollab = exampleCollab(hero, heroOpenPolls, heroGuests);
+-  const heroShownPolls = heroCollab.polls;
+-  const heroShownGuests = heroCollab.guests;
++  /* v23.113 ① — 히어로도 실제 수치 그대로(예시 수치 조작 0). */
++  const heroShownPolls = heroOpenPolls;
++  const heroShownGuests = heroGuests;
+   /**
+    * AI 10초 코스 — v23.49 ③ 홈 위계: **주 행동은 새 일정·일행 초대**이고 AI 코스·백업은 보조 도구다.
+    * v23.23 에서 일정이 있을 때 한 줄로 낮추었지만, 일정이 하나도 없는 첫 화면에서는 큰 그라데이션
+@@ -726,59 +728,40 @@ export function HomeScreen({
+              * v23.66 교차검증 보강 — 임의색(#FBFCFD·#F2F4F6)은 `html.dark` 자동 반전이 없어 다크 테마에서
+              * 밝은 카드 위에 밝은 글자가 된다. dark: 짝을 반드시 함께 둔다.
+              */
+-            className="mt-2 flex w-full items-start gap-2 rounded-xl border border-[#EEF1F4] bg-[#FBFCFD] px-2.5 py-1.5 text-left active:bg-[#F4F6F8] dark:border-white/10 dark:bg-white/5 dark:active:bg-white/10"
+-            aria-label={tr('게스트 일정 백업 저장 안내 열기', 'Open guest backup guidance')}
++            /* v23.113 ④ — 04b 홈 밀도: 3줄(제목+CTA / 상태 / 막대+3단계)이던 백업 카드를 1줄 인라인 띠로 슬림화.
++               보이는 문구는 '게스트 일정 · 1/2 백업 저장 → 2/2 로그인 → 복원 · 백업 저장'으로 줄이고,
++               자세한 상태 문구(아직 백업·마지막 백업)는 접근성 이름(aria-label·title)과 sr-only 로 그대로 유지한다. */
++            className="mt-2 flex w-full items-center gap-1 rounded-xl border border-[#EEF1F4] bg-[#FBFCFD] px-2.5 py-1 text-left active:bg-[#F4F6F8] dark:border-white/10 dark:bg-white/5 dark:active:bg-white/10"
+             data-testid="home-guest-backup-nudge"
++            aria-label={tr(`게스트 일정, 백업해 두면 안심이에요 — ${guestBackupStateText} · 1/2 백업 저장 → 2/2 로그인 → 복원`, `Guest plans — a backup keeps them safe — ${guestBackupStateText} · 1/2 save backup → 2/2 sign in → restore`)}
++            title={guestBackupStateText}
+           >
+-            <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#F2F4F6] text-ink-soft dark:bg-white/10 dark:text-white/80">
+-              <CloudDownload size={13} />
++            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-[#F2F4F6] text-ink-soft dark:bg-white/10 dark:text-white/80">
++              <CloudDownload size={12} />
+             </span>
+-            <span className="min-w-0 flex-1">
+-              {/*
+-               * v23.72 ③ — 홈 상단 밀도 정리(Gemini: "첫 화면에서 백업 안내 박스가 지나치게 크다 — 1줄 배너로 축소").
+-               * v23.71 까지 다섯 줄(제목·상태·막대·3단계·경로)이 115px 남짓을 차지해 일정 카드가 밀렸다.
+-               * 제목 옆에 '백업 저장'을 올리고, 막대와 3단계를 한 줄에 나란히, 상태는 그 아래 한 줄만 남겼다.
+-               * 긴 저장 위치·파일명·복원 경로는 이 카드에서 거두어 시트(GuestSaveSheet) 안에 집중한다.
+-               */}
+-              <span className="flex items-center justify-between gap-1.5">
+-                <span className="text-[12px] font-semibold leading-snug text-ink-soft">
+-                  {tr('게스트 일정, 백업해 두면 안심이에요', 'Guest plans — a backup keeps them safe')}
+-                </span>
+-                <span className="shrink-0 text-[12px] font-bold text-brand">{tr('백업 저장', 'Back up')}</span>
+-              </span>
+-              <span className="mt-0.5 block break-keep text-[12px] leading-snug text-ink-mute" data-testid="home-guest-backup-state">
+-                {/*
+-                 * v23.59 ③ — 막연한 권유 대신 **지금 내 상태**를 말한다(GPT·Claude: "백업하면 뭐가 안전해지는지
+-                 * 모르겠다"). 마이 › 고급에서 백업 파일을 받은 적이 있으면 그 날짜와 지난 날짜를, 없으면
+-                 * '아직 없음'을 그대로 적는다. 서버 조회 없이 기기 기억만 읽는다(무료·개인정보 경계 불변).
+-                 */}
+-                {lastBackupAt
+-                  ? tr(
+-                      `마지막 백업 ${formatBackupDay(lastBackupAt)}(${backupAgeLabel(lastBackupAt)}) · 기기를 바꿔도 이어가요`,
+-                      `Last backup ${formatBackupDay(lastBackupAt)} (${backupAgeLabel(lastBackupAt)}) · restores on a new device`,
+-                    )
+-                  : tr('아직 백업한 적 없어요 · 한 번 받아 두면 새 기기에서도 이어가요', 'No backup yet · one file carries it to a new device')}
++            <span className="shrink-0 text-[12px] font-semibold leading-4 text-ink-soft">
++              {tr('게스트', 'Guest')}
++            </span>
++            {/* v23.88 ③ — 3단계(1→2→3)를 2단계 흐름 '1/2 백업 저장 → 2/2 로그인·복원'으로 정리. */}
++            <span className="flex min-w-0 flex-1 items-center gap-1" data-testid="home-guest-backup-progress">
++              <span className="flex w-3 shrink-0 items-center gap-0.5" aria-hidden="true" data-testid="home-guest-backup-bar">
++                <span className={`h-1 flex-1 rounded-full ${lastBackupAt ? (lastBackupConfirmed ? 'bg-[#2E9E6B]' : 'bg-[#E2B14A]') : 'bg-[#D5DDE6] dark:bg-white/15'}`} />
++                <span className={`h-1 flex-1 rounded-full ${lastBackupConfirmed ? 'bg-brand/60' : 'bg-[#D5DDE6] dark:bg-white/15'}`} />
+               </span>
+-              {/* v23.71 ④ 칩 3개 → 진행 막대 + 한 줄 상태. v23.72 ③ 막대와 상태를 한 줄에 나란히 둔다.
+-                  v23.88 ③ — 3단계(1→2→3)를 2단계 흐름 '1/2 백업 저장 → 2/2 로그인·복원'으로 정리(3자 공통 지적: 흐름이 길다). */}
+-              <span className="mt-1 flex items-center gap-1.5" data-testid="home-guest-backup-progress">
+-                <span className="flex w-10 shrink-0 items-center gap-0.5" aria-hidden="true" data-testid="home-guest-backup-bar">
+-                  <span className={`h-1 flex-1 rounded-full ${lastBackupAt ? (lastBackupConfirmed ? 'bg-[#2E9E6B]' : 'bg-[#E2B14A]') : 'bg-[#D5DDE6] dark:bg-white/15'}`} />
+-                  <span className={`h-1 flex-1 rounded-full ${lastBackupConfirmed ? 'bg-brand/60' : 'bg-[#D5DDE6] dark:bg-white/15'}`} />
+-                </span>
+-                <span className="flex min-w-0 flex-wrap items-center gap-x-1 text-[12px] font-bold leading-4" data-testid="home-guest-backup-status">
+-                  <span className={lastBackupAt ? (lastBackupConfirmed ? 'text-[#0B6B4F] dark:text-emerald-300' : 'text-[#9A6A00] dark:text-amber-300') : 'text-ink-soft'}>
+-                    {lastBackupAt
+-                      ? lastBackupConfirmed
+-                        ? tr('1/2 백업 저장 완료', '1/2 Backup saved')
+-                        : tr('1/2 백업 저장 확인 전', '1/2 Backup unconfirmed')
+-                      : tr('1/2 백업 저장 전', '1/2 Save backup')}
+-                  </span>
+-                  <span aria-hidden="true" className="text-ink-faint">→</span>
+-                  <span className={lastBackupConfirmed ? 'text-brand' : 'text-ink-mute'}>{tr('2/2 로그인 → 복원', '2/2 Sign in → restore')}</span>
++              <span className="min-w-0 truncate text-[12px] font-bold leading-4" data-testid="home-guest-backup-status">
++                <span className={lastBackupAt ? (lastBackupConfirmed ? 'text-[#0B6B4F] dark:text-emerald-300' : 'text-[#9A6A00] dark:text-amber-300') : 'text-ink-soft'}>
++                  {lastBackupAt
++                    ? lastBackupConfirmed
++                      ? tr('1/2 백업 저장 완료', '1/2 Backup saved')
++                      : tr('1/2 백업 저장 확인 전', '1/2 Backup unconfirmed')
++                    : tr('1/2 백업 저장 전', '1/2 Save backup')}
+                 </span>
++                <span aria-hidden="true" className="text-ink-faint"> → </span>
++                <span className={lastBackupConfirmed ? 'text-brand' : 'text-ink-mute'}>{tr('2/2 로그인 → 복원', '2/2 Sign in → restore')}</span>
+               </span>
+             </span>
++            <span className="shrink-0 text-[12px] font-bold text-brand">{tr('백업 저장', 'Back up')}</span>
++            <span className="sr-only" data-testid="home-guest-backup-state">{guestBackupStateText}</span>
+           </button>
+           ) : (
+             /*
+@@ -1085,18 +1068,14 @@ export function HomeScreen({
+                 <span
+                   className={`inline-flex shrink-0 items-center gap-0.5 font-medium ${heroShownPolls > 0 ? 'text-brand-700' : 'text-ink-soft'}`}
+                   data-testid="hero-poll-badge"
+-                  data-state={heroCollab.example ? 'example' : heroShownPolls > 0 ? 'active' : 'zero'}
+-                  data-example={heroCollab.example ? '1' : undefined}
+-                  title={heroCollab.example ? tr('예시 일정의 예시 수치예요 — 내 일정은 실제 투표 수를 보여요', 'Sample count for an example plan — your plans show real votes') : undefined}
++                  data-state={heroShownPolls > 0 ? 'active' : 'zero'}
+                 >
+                   <Vote size={12} /> {heroShownPolls > 0 ? tr(`투표 ${heroShownPolls}`, `Vote ${heroShownPolls}`) : tr('투표 0', 'Vote 0')}
+                 </span>
+                 <span
+                   className={`inline-flex shrink-0 items-center gap-0.5 font-medium ${heroShownGuests > 0 ? 'text-brand-700' : 'text-ink-soft'}`}
+                   data-testid="hero-people-badge"
+-                  data-state={heroCollab.example ? 'example' : heroShownGuests > 0 ? 'active' : 'zero'}
+-                  data-example={heroCollab.example ? '1' : undefined}
+-                  title={heroCollab.example ? tr('예시 일정의 예시 수치예요 — 내 일정은 실제 일행 수를 보여요', 'Sample count for an example plan — your plans show real crew') : undefined}
++                  data-state={heroShownGuests > 0 ? 'active' : 'zero'}
+                 >
+                   <Users size={12} /> {heroShownGuests > 0 ? tr(`일행 ${heroShownGuests}`, `Crew ${heroShownGuests}`) : tr('일행 0', 'Crew 0')}
+                 </span>
+diff --git a/src/components/ProModal.tsx b/src/components/ProModal.tsx
+index 11384ab..c5556dd 100644
+--- a/src/components/ProModal.tsx
++++ b/src/components/ProModal.tsx
+@@ -101,15 +101,19 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose:
+            * 아래 경계 카드가 한 줄로 갖고 있으므로 여기서 두 번 말하지 않는다
+            * (3자 공통 지적: "무료/유료 경계가 문단·카드·접힌 표로 흩어져 있어 한 화면에서 안 읽힌다").
+            */}
+-          <p className="mt-0 text-[12.5px] leading-snug text-ink-soft" data-testid="pro-positioning">
++          <p className="mt-0 text-[12px] leading-snug text-ink-soft" data-testid="pro-positioning">
+             {/*
+              * v23.69 ③ — '무료 대비 팀 패스만의 실질적 차이'를 한 줄로 분명히(GPT·Gemini: "혜택이 CSV·PDF에 집중").
+              * 무료 한도(AI 2회·영수증 3장)와의 차이를 문장 안에 직접 대비하고, 리포트·오프라인 팩을 함께 말한다.
+              * 두 축('링크 하나로'·'일행과 함께')과 2~3줄 계약(v2346 ②)은 유지.
+              */}
++            {/*
++             * v23.113 ② — 상단 보조문 1줄 압축(3자 공통: 접힌 페이월 밀도 높음). 혜택 목록은 바로 아래
++             * 경계 상자·격자가 맡고, 여기서는 위치 한 줄(링크 하나로 일행과 함께)과 차이 한 단어(한도 없이)만 말한다.
++             */}
+             {tr(
+-              '링크 하나로 일행과 함께 짜는 일정 — 팀 패스는 한도 없이 리포트 CSV·PDF·오프라인 팩까지 열어요.',
+-              'One link, one shared plan for your crew — Team Pass unlocks reports (CSV·PDF) and the offline pack, no limits.',
++              '링크 하나로 일행과 함께 — 팀 패스는 한도 없이',
++              'One link for your crew — Team Pass has no limits',
+             )}
+           </p>
+         </div>
+@@ -278,22 +282,21 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose:
+            * 한 상자 안 두 줄이던 기준 줄을 왼쪽 초록(지금) 띠 · 아래 호박(출시 후) 띠로 갈라 두 상태가 섞여 읽히지 않게 한다.
+            * 문구·testid(pro-free-baseline / pro-status-now / pro-status-launch)는 그대로다.
+            */}
+-          <div className="border-b border-[#F3E6CE] text-center text-[12px]" data-testid="pro-free-baseline">
+-            {/* v23.111 ③ — 초록·호박 띠의 배경·글자 대비·굵기를 한 단계 차분하게 낮춰 CTA('30일 체험 켜기')로 시선이 가게.
+-                (초록 #12724B/F1F8F3 5.51:1 → #3A7B64/F4F9F6 4.70:1 · 호박 #8A5A08/FFFBF2 5.73:1 → #8A6A24/FDFAF3 4.83:1 — 둘 다 4.5:1 이상)
+-                문구도 '이 기기 1대에서만' → '이 기기에서만 체험'(자연스러운 말로). */}
+-            <div className="bg-[#F4F9F6] px-2.5 py-[1px]" data-testid="pro-status-now-row">
+-              <p className="flex flex-wrap items-center justify-center gap-x-1 text-[12px] font-bold leading-4 text-[#3A7B64]" data-testid="pro-status-now">
++          <div className="border-b border-[#EEF1F5] text-center text-[12px]" data-testid="pro-free-baseline">
++            {/* v23.113 ② — v23.104 ② 이래 초록·호박 두 띠로 나눠 두었던 상태 줄을 **한 줄 띠**로 합친다(Gemini·GPT·Haiku 공통 지적:
++                접힌 페이월의 띠·박스·칩 밀도). 요지는 그대로 — 지금은 베타(이 기기만) → 출시 후 1명 결제로 최대 10명.
++                '유료 전환 예정'은 바로 위 옵션 카드 '출시 후 3,900원'과 같은 말이라 걷어내고,
++                가격 3,900원 표기 1곳(v23.43 ④)·두 사실·testid(pro-status-now / pro-status-launch)는 유지한다.
++                초록·호박 글자색 대비는 4.5:1 이상(4.70·4.83) 그대로다. */}
++            <div className="flex items-center justify-center gap-1 bg-[#F4F9F6] px-1 py-[1px]" data-testid="pro-status-now-row">
++              <p className="flex min-w-0 items-center gap-1 whitespace-nowrap text-[12px] font-bold leading-4 text-[#3A7B64]" data-testid="pro-status-now">
+                 <span className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[#3A7B64]" aria-hidden="true" />
+-                {/* v23.106 ① — 페이월 무료 문구 다이어트: '지금 무료·실결제 없음' 반복 4곳 → 2곳(가격 박스 '지금 무료' + CTA 칩).
+-                    이 기준 줄은 '무료'를 빼고 기간·기기만 말한다(Gemini Pro: 4회 반복이 CTA 집중도를 깎음). */}
+-                {tr('지금은 베타 기간 · 이 기기에서만 체험', 'Beta period now · trial on this device only')}
++                {tr('지금 베타 · 이 기기만', 'Beta now · this device only')}
+               </p>
+-            </div>
+-            <div className="border-t border-[#F3E6CE] bg-[#FDFAF3] px-2.5 py-[1px]" data-testid="pro-status-launch-row">
+-              <p className="mt-0 flex flex-wrap items-center justify-center gap-x-1 text-[12px] font-semibold leading-4 text-[#8A6A24]" data-testid="pro-status-launch">
++              <span aria-hidden="true" className="shrink-0 text-[12px] font-bold leading-4 text-ink-faint">→</span>
++              <p className="flex min-w-0 items-center gap-1 whitespace-nowrap text-[12px] font-semibold leading-4 text-[#8A6A24]" data-testid="pro-status-launch">
+                 <span className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[#B08A3E]" aria-hidden="true" />
+-                {tr('출시 후 1명 결제로 최대 10명 · 유료 전환 예정', 'After launch: one payer, up to 10 people · paid plan')}
++                {tr('출시 후 1명 결제 · 최대 10명', 'After launch: 1 payer · up to 10')}
+               </p>
+             </div>
+           </div>
+diff --git a/src/components/SettingsScreen.tsx b/src/components/SettingsScreen.tsx
+index e726733..12d467c 100644
+--- a/src/components/SettingsScreen.tsx
++++ b/src/components/SettingsScreen.tsx
+@@ -774,6 +774,20 @@ export function SettingsScreen({
+                   </span>
+                 </li>
+               </ol>
++              {/* v23.113 ⑤ — 06b 마이 화면 캡처에서도 '복원 뒤 확인' 줄이 보이게 한다(GuestRestorePrompt 의 guest-restore-check 와 같은 문장).
++                  v23.112 평가에서 이 줄이 06b 캡처에 안 보여 '부분 확인'으로 남았던 것에 대한 보완 — 복원 후 홈에서 새 일정을 확인하는 방법. */}
++              <p
++                className="mt-1.5 flex items-start gap-1.5 rounded-xl bg-[#F4F9FF] px-2.5 py-1.5 text-[12px] font-semibold leading-snug text-ink-soft"
++                data-testid="me-login-restore-check"
++              >
++                <CheckCircle2 size={13} className="mt-[1px] shrink-0 text-brand" aria-hidden="true" />
++                <span className="min-w-0 break-keep">
++                  {tr(
++                    '복원 뒤 확인: 홈 일정 목록에 새 일정이 보이면 완료예요. 안 보이면 같은 자리에서 한 번 더 눌러요.',
++                    'After restoring: a new plan on Home means it worked. If not, tap it once more in the same place.',
++                  )}
++                </span>
++              </p>
+               {/*
+                * v23.106 ② — 체크리스트 바로 아래 파란 한 줄("예전 게스트 일정이 있다면 마이 › '백업 파일에서 복원'…")은
+                * 위 3단계(① 백업 파일 저장 → ② 로그인 → ③ 이 화면의 백업 파일에서 복원)와 같은 말을 되풀이해 걷어냈다.
+@@ -815,12 +829,15 @@ export function SettingsScreen({
+           />
+           {/* v23.85 ② — 복원이 처음이라도 부담 없이 시험해 볼 수 있다는 한 줄 안내(GPT 지적).
+               저장 버튼으로 받은 파일을 그대로 다시 복원해 볼 수 있고, 복원은 기존 일정을 지우거나 덮어쓰지 않는다. */}
+-          <p className="mt-1.5 break-keep text-[12px] leading-snug text-ink-soft" data-testid="me-backup-trial-hint">
+-            {tr(
+-              "복원 전에 저장한 파일로 바로 시험해 볼 수 있어요 — 복원해도 지금 일정은 그대로 남아요. 파일을 고르면 담긴 일정 수와 저장 날짜를 먼저 보여 줘요.",
+-              "You can try restore right away with a file you saved — your current plans stay as they are. Pick a file and you'll see its plan count and saved date first.",
+-            )}
+-          </p>
++          {/* v23.113 ③ — 06a·06b 백업 카드 하단 3줄 줄글을 짧은 불릿 3개로 나눠 스캔 가능하게 한다(사실 그대로). */}
++          <ul
++            className="mt-1.5 list-disc space-y-0.5 break-keep pl-4 text-[12px] leading-snug text-ink-soft marker:text-ink-faint"
++            data-testid="me-backup-trial-hint"
++          >
++            <li>{tr('복원 전에 저장한 파일로 바로 시험해 볼 수 있어요', 'Try restore right away with a file you saved')}</li>
++            <li>{tr('복원해도 지금 일정은 그대로 남아요', 'Your current plans stay as they are')}</li>
++            <li>{tr('파일을 고르면 담긴 일정 수와 저장 날짜를 먼저 보여 줘요', "Pick a file and you'll see its plan count and saved date first")}</li>
++          </ul>
+         </section>
+ 
+         <button
+diff --git a/src/lib/exampleCollab.ts b/src/lib/exampleCollab.ts
+deleted file mode 100644
+index 65cb210..0000000
+--- a/src/lib/exampleCollab.ts
++++ /dev/null
+@@ -1,32 +0,0 @@
+-import { isStarterPlan } from './starter';
+-
+-/**
+- * v23.112 ② — 예시(시드) 일정 카드의 협업 수치 보강.
+- *
+- * 왜 필요한가
+- *   서버 RPC `seed_starter_plans` 가 만들어 주는 예시 일정에는 투표·일행이 비어 있어,
+- *   라이브 홈의 예시 카드 두 장이 모두 '투표 0 · 일행 0' 으로 보였다(3자 외부 평가: Gemini Pro 신규 지적).
+- *   협업(투표·일행)이 핵심 가치인 앱의 첫인상에서 예시 카드가 비어 보이면 그 가치가 전달되지 않는다.
+- *   데모 시드는 이미 현실적인 투표·일행 수가 있어(오사카 투표 1·일행 2, 성수동 투표 2·일행 2),
+- *   서버 시드처럼 **예시 일정이면서 투표·일행이 모두 0인 경우에만** 예시 수치를 보여 준다.
+- *
+- * 원칙
+- *   · 표시 전용 — 저장 데이터·DB·복원에는 아무것도 쓰지 않는다.
+- *   · '예시' 배지(plan-example-badge)는 그대로 둔다(예시 일정임을 숨기지 않는다).
+- *   · 실제 활동이 있는 예시(데모 오사카·성수동, 제주는 일행 1)나 내 일정은 실제 수치를 그대로 보여 준다.
+- */
+-export const EXAMPLE_POLL_COUNT = 3;
+-export const EXAMPLE_GUEST_COUNT = 2;
+-
+-export type CollabCounts = { polls: number; guests: number; example: boolean };
+-
+-export function exampleCollab(
+-  plan: { id?: string; share_slug?: string | null } | null | undefined,
+-  openPolls: number,
+-  guests: number,
+-): CollabCounts {
+-  if (isStarterPlan(plan) && openPolls === 0 && guests === 0) {
+-    return { polls: EXAMPLE_POLL_COUNT, guests: EXAMPLE_GUEST_COUNT, example: true };
+-  }
+-  return { polls: openPolls, guests, example: false };
+-}
+diff --git a/src/lib/version.ts b/src/lib/version.ts
+index dee4612..3172ab4 100644
+--- a/src/lib/version.ts
++++ b/src/lib/version.ts
+@@ -7,7 +7,7 @@
+  *
+  * `scripts/v239-unit-entry.ts` 가 `package.json`·`public/sw.js` 와 이 값을 대조한다.
+  */
+-export const APP_VERSION = '0.8.112';
+-export const BUILD_TAG = 'v23.112';
++export const APP_VERSION = '0.8.113';
++export const BUILD_TAG = 'v23.113';
+ export const APP_VERSION_LABEL = `${APP_VERSION} (${BUILD_TAG})`;
+ export const SW_CACHE_VERSION = `moaplan-${BUILD_TAG}`;

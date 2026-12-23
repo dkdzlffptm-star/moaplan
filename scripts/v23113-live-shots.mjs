@@ -2305,7 +2305,9 @@ try {
       } catch { /* ignore */ }
     }).catch(() => undefined);
     await p.reload({ waitUntil: 'networkidle' }).catch(() => undefined);
-    await p.waitForTimeout(2000);
+    /* 1회성 복원 안내 시트는 홈에서만 뜬다 — 홈으로 가서 기다린다. */
+    await p.goto(`${BASE}/#/`, { waitUntil: 'networkidle' }).catch(() => undefined);
+    await p.waitForTimeout(2400);
     await p.evaluate(() => window.scrollTo(0, 0)).catch(() => undefined);
     await p.waitForTimeout(400);
     const restorePromptLive = await p.evaluate(() => {
