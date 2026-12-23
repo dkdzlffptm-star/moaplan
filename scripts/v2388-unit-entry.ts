@@ -40,8 +40,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.115', BUILD_TAG);
-  ok(pkg.version === '0.8.115', pkg.version);
+  ok(BUILD_TAG === 'v23.116', BUILD_TAG);
+  ok(pkg.version === '0.8.116', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -118,7 +118,7 @@ check("④ 게스트 시트·복원 안내 '1/2 → 2/2' 2단계 — 진행 막�
   ok((g.match(/>\s*\n\s*(1\/2|2\/2)\s*\n\s*<\/span>/g) ?? []).length >= 4, '버튼·요약의 단계 배지가 보이는 이름으로 남지 않았다');
 
   const rp = code('src/components/GuestRestorePrompt.tsx');
-  ok(/1\/2 백업 저장 완료/.test(rp) && /2\/2 로그인 완료 · 복원 남음/.test(rp), '복원 안내 시트가 1/2 → 2/2 가 아니다');
+  ok(/1\/2 백업 저장 완료/.test(rp) && /2\/2 복원 남음/.test(rp), '복원 안내 시트가 1/2 → 2/2 가 아니다');
   ok(!/3 복원 남음/.test(rp) && !/1 백업 저장 완료/.test(rp), '복원 안내 시트에 옛 3단계 토큰이 남았다');
 
   const hs = code('src/components/HomeScreen.tsx');

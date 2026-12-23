@@ -7,7 +7,7 @@
  *   ③ 지도 폴백 이유 한 줄 — 폴백 상자 안 map-fallback-reason(11px · '구글맵이 지금 안 떠서예요') ·
  *      고지 13px 왼쪽 + 토글·출처 배지 오른쪽 같은 줄 · 상자 h ≤ 56 · map-note h ≤ 125(390)/135(360)
  *   ④ 06b 백업 안내 노출 조건 — 전환+백업기록 → 3단계 체크리스트(①✓②✓③) · 전환+백업없음 → 한 줄 · 일반 계정 → 둘 다 0
- *   ⑤ 버전 0.8.115 (v23.115) · ⑥ pageerror 0
+ *   ⑤ 버전 0.8.116 (v23.116) · ⑥ pageerror 0
  *
  *   npm run build:demo && npm run verify:v23109
  */
@@ -179,16 +179,16 @@ try {
       await p.setViewportSize({ width: w, height: h });
       await p.waitForTimeout(500);
       const M = await readNote();
-      /* v23.115 ② 계약 갱신 — 보이는 고지는 sr-only 로 가고 토글 + 출처 배지만 가운데 한 줄. */
+      /* v23.116 ② 계약 갱신 — 보이는 고지는 sr-only 로 가고 토글 + 출처 배지만 가운데 한 줄. */
       const centered = Boolean(M.block && M.toggle && M.source) &&
         Math.abs((M.block.l + M.block.r) / 2 - (M.toggle.l + M.source.r) / 2) <= 8 &&
         (M.toggle.r ?? 9999) <= (M.source.l ?? 0) + 1;
       record(
-        `③-${w} 지도 폴백 이유 한 줄(v23.110 ③ — 탭 직하단으로 이동) — bar 바로 아래 map-switch-fallback-hint('구글맵 연결이 안 돼 기본 지도로 보여요' 12px) · 힌트 ≤ 지도 top · 폴백 상자 h ≤ 40(한 줄) · 고지 13px + 토글·출처 배지 같은 행 · 하단 이유 옛 자리 0 · map-note h ≤ 110 · 넘침 0`,
+        `③-${w} 지도 폴백 이유 한 줄(v23.110 ③ — 탭 직하단으로 이동) — bar 바로 아래 map-switch-fallback-hint('구글맵 연결이 안 돼 기본 지도로 보여요' 12px) · 힌트 ≤ 지도 top · 폴백 상자 h ≤ 40(한 줄) · 고지 13px + 토글·출처 배지 같은 행 · 하단 이유 옛 자리 0 · map-note h ≤ 135(v23.116 ③ 앱 링크 줄 +30) · 넘침 0`,
         M.active === 'basic' && Boolean(M.bar && M.hint && M.block && M.notice && M.toggle && M.source) && M.reason === null && (M.block?.h ?? 999) <= 40 && centered &&
           (M.hint?.text ?? '') === '구글맵 연결이 안 돼 기본 지도로 보여요' && (M.hint?.fs ?? 0) === 13 && (M.hint?.t ?? 0) >= (M.bar?.b ?? 9999) - 1 && (M.hint?.b ?? 9999) <= (M.mapTop ?? 0) + 1 &&
           (M.notice?.w ?? 99) <= 1 && /기본 지도로 보는 중/.test(M.notice?.text ?? '') &&
-          M.source?.text === '지도 · OSM' && M.body === false && (M.note?.h ?? 999) <= 110 && (M.osmInNote ?? 9) === 1 && M.oldDetail === false && M.scrollW <= w,
+          M.source?.text === '지도 · OSM' && M.body === false && (M.note?.h ?? 999) <= 135 && (M.osmInNote ?? 9) === 1 && M.oldDetail === false && M.scrollW <= w,
         M.block ? `active=${M.active} · bar b=${M.bar?.b} → hint "${M.hint?.text}" fs=${M.hint?.fs} ${M.hint?.t}~${M.hint?.b} ≤ 지도 top=${M.mapTop} · 상자 ${M.block.w}×${M.block.h}@${M.block.t} · 이유 옛 자리=${M.reason ? '있음' : '0'} · notice fs=${M.notice?.fs} r=${M.notice?.r} · toggle l=${M.toggle?.l} · source "${M.source?.text}" l=${M.source?.l} r=${M.source?.r} · map-note h=${M.note?.h} · '지도 · OSM' ${M.osmInNote}회 · scrollW=${M.scrollW}` : `폴백 상자 없음(active=${M.active})`,
       );
       await shot(p, `02-map-fallback-${w}`);

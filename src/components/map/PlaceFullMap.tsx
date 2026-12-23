@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { MapPin, X } from 'lucide-react';
+import { Info, MapPin, X } from 'lucide-react';
 import { MapView } from './MapView';
 import { MapProviderSwitch } from './MapProviderSwitch';
 import { MapAutoNotice } from './MapAutoNotice';
@@ -8,7 +8,7 @@ import { registerOverlay } from '../../lib/overlay';
 import { useTranslate } from '../../lib/i18n';
 import { areaCenter } from '../../data/places';
 import { destinationOverseas, isKoreaPoint } from '../../lib/mapScope';
-import { googleMapsAvailable, kakaoMapsAvailable, type MapChoice } from '../../lib/mapProvider';
+import { googleMapsAvailable, kakaoMapsAvailable, useMapChoice, type MapChoice } from '../../lib/mapProvider';
 
 /**
  * 장소 설명 시트의 작은 지도(또는 `지도 크게 보기` 버튼)를 눌렀을 때 여는 **전체 화면 지도**.
@@ -42,6 +42,9 @@ export function PlaceFullMap({
     typeof window === 'undefined' ? 600 : Math.max(240, window.innerHeight - 96),
   );
   const [activeMap, setActiveMap] = useState<MapChoice | null>(null);
+  /** v23.116 ② — 기기에 저장된 지도 선택. 구글·카카오가 안 떠서 기본 지도로 폴백하면 탭은 '대체'만 보이므로,
+   *  RouteMap 의 map-switch-fallback-hint 와 같은 13px 한 줄을 이 화면에도 둔다(터치에서는 탭의 title 이 안 보인다). */
+  const [mapChoice] = useMapChoice();
 
   const hasCoords = typeof lat === 'number' && typeof lng === 'number' && Number.isFinite(lat) && Number.isFinite(lng);
   const coords = hasCoords ? { lat: lat as number, lng: lng as number } : null;
@@ -58,6 +61,8 @@ export function PlaceFullMap({
   /** 해외 장소면 카카오맵(국내 전용) 대신 구글맵으로 자동 전환한다 — 다른 지도 화면과 같은 규칙. */
   const overseas = coords ? !isKoreaPoint(coords) : destinationOverseas(address || name);
   const canSwitchMap = googleMapsAvailable() || kakaoMapsAvailable();
+  /** 국내 지도에서 고른 지도가 안 떠 기본 지도로 그려지는 중 — 탭의 '대체' 표시만으로는 이유가 전해지지 않는다. */
+  const fallbackActive = Boolean(canSwitchMap) && !overseas && activeMap === 'basic' && mapChoice !== 'basic';
 
   // 닫기(X) · Escape · 안드로이드 뒤로가기 → 이 지도만 닫는다.
   useEffect(() => {
@@ -119,6 +124,20 @@ export function PlaceFullMap({
       </div>
 
       <div ref={bodyRef} className="relative min-h-0 flex-1 overflow-hidden bg-[#E8EEF4]">
+        {fallbackActive && (
+          <p
+            className="pointer-events-none absolute inset-x-0 top-0 z-[600] flex items-center gap-1 border-b border-[#F2F4F6] bg-[#F7FAFF] px-3 py-1 text-[13px] font-semibold leading-[18px] text-ink-soft"
+            data-testid={`${testIdPrefix}-fallback-hint`}
+            role="status"
+          >
+            <Info size={12} className="shrink-0 text-brand" aria-hidden="true" />
+            <span className="min-w-0 truncate">
+              {mapChoice === 'kakao'
+                ? tr(MAP_TEXT.switchFallbackHintKakao.ko, MAP_TEXT.switchFallbackHintKakao.en)
+                : tr(MAP_TEXT.switchFallbackHintGoogle.ko, MAP_TEXT.switchFallbackHintGoogle.en)}
+            </span>
+          </p>
+        )}
         <MapView
           center={center}
           // 카카오맵은 너무 가까운 배율(레벨 5 = 앱 16)에서 타일이 비어 보이는 지역이 있어
@@ -135,7 +154,8 @@ export function PlaceFullMap({
         {canSwitchMap && !overseas && (
           <MapProviderSwitch
             testIdPrefix={`${testIdPrefix}-provider`}
-            className="absolute left-2 top-2 z-[500]"
+            /* v23.116 ② — 폴백 힌트 줄(30px)이 생기면 그 아래로 내려 지도 조작을 가리지 않는다. */
+            className={`absolute left-2 z-[500] ${fallbackActive ? 'top-[30px]' : 'top-2'}`}
             overseas={overseas}
             /* v23.57 ① — 폴백이면 탭의 활성 표시도 실제 지도로 돌린다. */
             active={activeMap}

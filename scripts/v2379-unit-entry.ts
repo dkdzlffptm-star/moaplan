@@ -39,8 +39,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.115', BUILD_TAG);
-  ok(pkg.version === '0.8.115', pkg.version);
+  ok(BUILD_TAG === 'v23.116', BUILD_TAG);
+  ok(pkg.version === '0.8.116', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -50,15 +50,15 @@ check('② 지도 폴백 카드 한 줄 스트립 — 고지 왼쪽 + 구글맵 
   const blockAt = rm.indexOf('data-testid="map-fallback-block"');
   ok(blockAt > 0, 'map-fallback-block 이 없다');
   const block = rm.slice(Math.max(0, blockAt - 700), blockAt + 2600);
-  ok(/flex items-center justify-center gap-1 rounded-lg border border-\[#DCE9FF\] bg-\[#F7FAFF\] px-2 py-0\.5/.test(block), '폴백 스트립이 한 줄 가운데 정렬이 아니다(v23.115 ②)');
+  ok(/flex items-center justify-center gap-1 rounded-lg border border-\[#DCE9FF\] bg-\[#F7FAFF\] px-2 py-0\.5/.test(block), '폴백 스트립이 한 줄 가운데 정렬이 아니다(v23.116 ②)');
   const noticeAt = block.indexOf('data-testid="map-route-fallback-notice"');
   const slotAt = block.indexOf('{mapMetaHead}', noticeAt);
   ok(noticeAt > 0 && slotAt > noticeAt, '고지 → 지도 안내·출처 한 줄 순서가 아니다(v23.110 ③)');
-  ok(/className="sr-only"/.test(block) && !/trText\('기본 지도로 보는 중'/.test(block), '보이는 고지는 걷어내고 sr-only 로만 둔다(v23.115 ②)');
+  ok(/className="sr-only"/.test(block) && !/trText\('기본 지도로 보는 중'/.test(block), '보이는 고지는 걷어내고 sr-only 로만 둔다(v23.116 ②)');
   ok(/MAP_TEXT\.fallbackNotice/.test(block) && /MAP_TEXT\.fallbackWhy/.test(block), '전체 안내·이유가 MAP_TEXT 한 곳을 쓰지 않는다');
   ok(/data-testid="map-route-fallback-why"/.test(block), 'sr-only 이유가 없다');
   ok(/title=\{trText\(MAP_TEXT\.fallbackWhy\.ko, MAP_TEXT\.fallbackWhy\.en\)\}/.test(block), '이유 title 툴팁이 없다');
-  ok(/data-testid="map-switch-fallback-hint"[\s\S]{0,160}role="status"/.test(rm), 'role=status 가 없다(v23.115 — 힌트가 맡는다)');
+  ok(/data-testid="map-switch-fallback-hint"[\s\S]{0,160}role="status"/.test(rm), 'role=status 가 없다(v23.116 — 힌트가 맡는다)');
   /* 링크 — 짧은 라벨 + 무료·새 창은 aria/title 로. */
   const linkAt = rm.indexOf('data-testid="map-google-route"');
   const link = rm.slice(linkAt - 700, linkAt + 700);
@@ -115,7 +115,7 @@ check("⑤ 백업 후 로그인·복원 안내 일관성 — 시트 step2 = 마�
     ok(/마이 › '백업 파일에서 복원'/.test(g), '시트 2단계 다음 행동이 새 경로(마이 › 백업 파일에서 복원)와 다르다(v23.84 ①)');
   ok(/로그인 → 복원까지 해야 이 계정에 남아요/.test(g), '복원 안내 한 줄이 사라졌다');
   const hs = code('src/components/HomeScreen.tsx');
-  ok(/백업 파일을 이 계정으로 옮겨요 — 마이 › '백업 파일에서 복원'을 누르면 새 일정으로 불러와요\./.test(hs), '홈 가져오기 카드 설명이 새 경로를 말하지 않는다(v23.115 ④)');
+  ok(/백업 파일을 이 계정으로 옮겨요 — 마이 › '백업 파일에서 복원'을 누르면 새 일정으로 불러와요\./.test(hs), '홈 가져오기 카드 설명이 새 경로를 말하지 않는다(v23.116 ④)');
   ok(/복원 완료 · 일정 \$\{restoreComplete\.plans\}개를 이 계정에 불러왔어요/.test(hs), '홈 복원 완료 문구가 마이와 같은 말(복원 완료)로 시작하지 않는다');
   ok(/백업 파일에서 복원/.test(hs), '홈 가져오기 경로에 메뉴 이름이 없다');
   const me = code('src/components/SettingsScreen.tsx');

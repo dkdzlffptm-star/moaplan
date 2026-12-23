@@ -79,7 +79,8 @@ export function GuestRestorePrompt({
             <CheckCircle2 size={12} /> {tr('1/2 백업 저장 완료', '1/2 Backup saved')}
           </span>
           <span aria-hidden="true" className="text-ink-faint">→</span>
-          <span className="rounded-full bg-brand px-2 py-[1px] text-white">{tr('2/2 로그인 완료 · 복원 남음', '2/2 Signed in · restore pending')}</span>
+          {/* v23.116 ⑤ — 로그인 뒤 단계 이름을 홈 가져오기 카드('1/2 백업 저장 완료 → 2/2 복원 남음')와 같은 말로 통일한다. */}
+          <span className="rounded-full bg-brand px-2 py-[1px] text-white">{tr('2/2 복원 남음', '2/2 Restore pending')}</span>
         </p>
 
         {/* v23.112 ⑤ — GPT-6: '복원 완료' 를 무엇으로 확인하는지 알려 주지 않아 실수하기 쉬웠다.

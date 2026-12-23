@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.115', BUILD_TAG);
-  ok(pkg.version === '0.8.115', pkg.version);
+  ok(BUILD_TAG === 'v23.116', BUILD_TAG);
+  ok(pkg.version === '0.8.116', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -81,7 +81,7 @@ check("③ 폴백 카드 — 고지와 '구글맵 앱에서 이 동선 보기'�
   const noticeAt = card.indexOf('data-testid="map-route-fallback-notice"');
   const slotAt = card.indexOf('{mapMetaHead}', noticeAt);
   ok(noticeAt > 0 && slotAt > noticeAt, '카드 안 순서가 고지 → 메타 헤더(한 줄)가 아니다');
-  ok(/mb-2 flex items-center justify-center gap-1 rounded-lg border border-\[#DCE9FF\] bg-\[#F7FAFF\] px-2 py-0\.5/.test(card), '폴백 카드가 한 줄 flex-wrap 상자가 아니다(v23.115 ② 가운데 한 줄)');
+  ok(/mb-2 flex items-center justify-center gap-1 rounded-lg border border-\[#DCE9FF\] bg-\[#F7FAFF\] px-2 py-0\.5/.test(card), '폴백 카드가 한 줄 flex-wrap 상자가 아니다(v23.116 ② 가운데 한 줄)');
   ok(!/\{mapGoogleRouteLink\}/.test(card.slice(0, card.indexOf(') : fallbackRouteOnly ? (') + 1)), '국내 폴백 상자에 파란 동선 버튼이 남았다');
   /* 링크 본체 — 어느 쪽(카드 안·해외 단독)에서도 같은 모양. */
   const linkAt = map.indexOf('data-testid="map-google-route"');

@@ -684,6 +684,23 @@ export function HomeScreen({
             {t('home.purpose')}
           </p>
           {/*
+           * v23.116 ④ — 첫 진입(내 일정이 아직 없는 상태)에서 이 앱을 쓰는 순서를 한 줄로 보여 준다.
+           * GPT-6 Luna 1순위 제안('일정 만들기 → 링크 공유 → 일행 참여'). 상자·배경 없이 12px 한 줄이라
+           * 아래 게스트 안내 줄·필터 바와 겹치지 않고 390·360 모두 한 줄이다. 내 일정이 생기면 사라진다.
+           */}
+          {!hasOwnPlan && (
+            <p
+              className="mt-1 flex flex-wrap items-center gap-x-1 text-[12px] font-semibold leading-[15px] text-ink-soft"
+              data-testid="home-flow-guide"
+            >
+              <span className="font-extrabold text-brand-700">{tr('일정 만들기', 'Make a plan')}</span>
+              <span aria-hidden="true" className="text-ink-faint">→</span>
+              <span>{tr('링크 공유', 'Share a link')}</span>
+              <span aria-hidden="true" className="text-ink-faint">→</span>
+              <span>{tr('일행 참여', 'Friends join')}</span>
+            </p>
+          )}
+          {/*
            * v23.45 ① — 게스트 저장 안내를 **상시 24px 칩**으로(안내할 일정이 없을 때만 — v23.60 ②).
            * v23.48 ② — 보이는 칩은 24px, 누르는 띠는 위아래 10px씩 넓힌 44px(after).
            * v23.104 ③ — 일정 수 줄이 날짜 줄과 합쳐지며 칩 자리를 잃어, 이 경우에만 제목 아래 오른쪽 한 줄로 둔다
@@ -704,7 +721,8 @@ export function HomeScreen({
                 data-testid="home-store-chip"
               >
                 <Info size={10} className="text-brand" />
-                {tr('이 기기에 저장 중', 'On this device')}
+                {/* v23.116 ⑤ — 문구 통일: 마이 배너('지금은 이 기기에만 저장돼요')·일정 화면 미니 칩('이 기기에만 저장')과 같은 말로 맞춘다. */}
+                {tr('이 기기에만 저장', 'This device only')}
               </button>
             </div>
           )}

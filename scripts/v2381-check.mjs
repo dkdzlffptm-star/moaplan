@@ -398,7 +398,7 @@ try {
   const okPrompt =
     Boolean(prompt) &&
     prompt.seen === '1' &&
-    /1\/2 백업 저장 완료/.test(prompt.steps?.text ?? '') && /2\/2 로그인 완료 · 복원 남음/.test(prompt.steps?.text ?? '') &&
+    /1\/2 백업 저장 완료/.test(prompt.steps?.text ?? '') && /2\/2 복원 남음/.test(prompt.steps?.text ?? '') &&
     /moaplan-backup-날짜\.json/.test(prompt.file?.text ?? '') &&
     /백업 파일에서 복원/.test((prompt.body?.text ?? '') + ' ' + (prompt.note?.text ?? '')) &&
     (prompt.go?.h ?? 0) >= 44 &&

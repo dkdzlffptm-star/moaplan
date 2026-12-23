@@ -6,9 +6,9 @@
  *   ② 05i 로그인 아코디언 문구 2줄 — 새 문장(46자 이하) · 390·360 모두 2줄(옛 3줄 문장 0)
  *   ③ '구글맵 대체' 탭 직하단 이유 힌트 — map-controls-bar 바로 아래 map-switch-fallback-hint
  *      ('구글맵 연결이 안 돼 기본 지도로 보여요' 12px) · 폴백 상자 h ≤ 40(한 줄) · 하단 map-fallback-reason 0
- *      · map-note h ≤ 110 · 03c 펼침 OSM 중복 정리 유지(map-note ≤ 165)
+ *      · map-note h ≤ 135(v23.116 ③ 앱 링크 줄 +30) · 03c 펼침 OSM 중복 정리 유지(map-note ≤ 165)
  *   ④ 00-home-360 클리핑 판별 — 스크롤 0에서 상단 안내 띠(게스트) 헤더 아래 온전히 보임(앱 결함 0) · 360 넘침 0
- *   ⑤ 버전 0.8.115 (v23.115) · ⑥ pageerror 0
+ *   ⑤ 버전 0.8.116 (v23.116) · ⑥ pageerror 0
  *
  *   npm run build:demo && npm run verify:v23110
  */
@@ -244,16 +244,16 @@ try {
       await p.setViewportSize({ width: w, height: h });
       await p.waitForTimeout(500);
       const M = await readNote();
-      /* v23.115 ② 계약 갱신 — 하단 상자의 보이는 고지는 걷어내고(sr-only) '지도 안내' 토글 + '지도 · OSM' 배지만 가운데 한 줄. */
+      /* v23.116 ② 계약 갱신 — 하단 상자의 보이는 고지는 걷어내고(sr-only) '지도 안내' 토글 + '지도 · OSM' 배지만 가운데 한 줄. */
       const centered = Boolean(M.block && M.toggle && M.source) &&
         Math.abs((M.block.l + M.block.r) / 2 - (M.toggle.l + M.source.r) / 2) <= 8 &&
         (M.toggle.r ?? 9999) <= (M.source.l ?? 0) + 1;
       record(
-        `③-${w} 지도 탭 직하단 이유 힌트 — bar 바로 아래 map-switch-fallback-hint('${HINT}' 12px) · 힌트 ≤ 지도 top · 폴백 상자 h ≤ 40(한 줄) · 이유 옛 자리 0 · map-note h ≤ 110 · 넘침 0`,
+        `③-${w} 지도 탭 직하단 이유 힌트 — bar 바로 아래 map-switch-fallback-hint('${HINT}' 12px) · 힌트 ≤ 지도 top · 폴백 상자 h ≤ 40(한 줄) · 이유 옛 자리 0 · map-note h ≤ 135(v23.116 ③ 앱 링크 줄 +30) · 넘침 0`,
         M.active === 'basic' && Boolean(M.bar && M.hint && M.block && M.notice && M.toggle && M.source) && M.reasonOld === null &&
           M.hint?.text === HINT && (M.hint?.fs ?? 0) === 13 && Math.abs((M.hint?.t ?? 0) - (M.bar?.b ?? 0)) <= 1 && (M.hint?.b ?? 9999) <= (M.mapTop ?? 0) + 1 &&
           (M.block?.h ?? 999) <= 40 && centered && (M.notice?.w ?? 99) <= 1 && /기본 지도로 보는 중/.test(M.notice?.text ?? '') &&
-          M.source?.text === '지도 · OSM' && M.body === false && (M.note?.h ?? 999) <= 110 && (M.osmInNote ?? 9) === 1 && M.oldDetail === false && M.scrollW <= w && (M.hint?.r ?? 9999) <= w,
+          M.source?.text === '지도 · OSM' && M.body === false && (M.note?.h ?? 999) <= 135 && (M.osmInNote ?? 9) === 1 && M.oldDetail === false && M.scrollW <= w && (M.hint?.r ?? 9999) <= w,
         M.block ? `active=${M.active} · bar b=${M.bar?.b} → hint "${M.hint?.text}" fs=${M.hint?.fs} ${M.hint?.t}~${M.hint?.b} ≤ 지도 top=${M.mapTop} · 상자 ${M.block.w}×${M.block.h} · notice fs=${M.notice?.fs} · map-note h=${M.note?.h} · '지도 · OSM' ${M.osmInNote}회 · scrollW=${M.scrollW}` : `폴백 상자 없음(active=${M.active})`,
       );
       await shot(p, `02-map-fallback-${w}`);

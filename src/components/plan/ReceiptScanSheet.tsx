@@ -254,6 +254,20 @@ export function ReceiptScanSheet({
             )}
           </p>
         )}
+        {/* v23.116 ⑥ — 무료 한도 도달 상태의 다음 행동을 AI 코스 모달(ai-limit-reached)과 같은 톤·문장 구조로 분명히 한다.
+             전에는 사진을 고른 뒤에야 조용히 페이월이 떠서 왜 열렸는지 알 수 없었다. */}
+        {scanLimitReached && (
+          <p
+            className="rounded-xl bg-[#FFF9EC] px-3 py-2 text-[11px] font-semibold leading-relaxed text-[#7A5A12]"
+            data-testid="receipt-limit-reached"
+            role="status"
+          >
+            {tr(
+              '이 일정 무료 스캔 3장을 다 썼어요. 팀 패스를 켜면 이 일정에서 횟수 제한 없이 더 스캔할 수 있어요.',
+              'You used all 3 free scans for this plan. With Team Pass you can scan more on this plan without a limit.',
+            )}
+          </p>
+        )}
         <div className="rounded-2xl border-2 border-dashed border-brand/25 bg-brand-50/50 p-4 text-center">
           <input
             ref={fileRef}
@@ -269,10 +283,22 @@ export function ReceiptScanSheet({
           <button
             type="button"
             disabled={reading}
-            onClick={() => fileRef.current?.click()}
+            onClick={() => {
+              /* v23.116 ⑥ — 한도 도달 시에는 사진 선택창을 띄우지 않고 바로 페이월을 연다(고른 뒤에야 열리던 흐름 제거). */
+              if (scanLimitReached) {
+                setPaywallOpen(true);
+                return;
+              }
+              fileRef.current?.click();
+            }}
             className="mb-2 min-h-[36px] rounded-xl bg-brand px-4 py-2 text-[12px] font-bold text-white disabled:opacity-60"
+            data-testid="receipt-photo-button"
           >
-            {reading ? tr('사진에서 금액을 읽는 중…', 'Reading the amount…') : tr('영수증 사진 선택하기', 'Choose a receipt photo')}
+            {reading
+              ? tr('사진에서 금액을 읽는 중…', 'Reading the amount…')
+              : scanLimitReached
+                ? tr('무료 스캔을 다 썼어요 · 팀 패스 보기', 'Free scans used · see Team Pass')
+                : tr('영수증 사진 선택하기', 'Choose a receipt photo')}
           </button>
           <p className="text-[11px] text-ink-mute">
             {live ? tr('결제 금액이 크게 보이는 사진일수록 정확해요', 'The clearer the total, the more accurate it is') : tr('또는 아래 버튼으로 샘플 영수증 인식을 체험해 보세요', 'Or try a sample receipt with the button below')}

@@ -144,7 +144,7 @@ try {
         overflow: el.scrollWidth > el.clientWidth + 1,
       };
     });
-    rec('①e 게스트 저장 안내가 상시 24px 칩으로 남는다', Boolean(chip) && chip.h === 24 && /이 기기에 저장 중/.test(chip.text ?? '') && chip.overflow === false, chip ?? '없음');
+    rec('①e 게스트 저장 안내가 상시 24px 칩으로 남는다', Boolean(chip) && chip.h === 24 && /이 기기에만 저장/.test(chip.text ?? '') && chip.overflow === false, chip ?? '없음');
     rec('①f 칩의 설명이 저장 위치·백업 안내를 말한다', Boolean(chip) && chip.hit === true && /저장 위치/.test(chip.label ?? '') && /백업/.test(chip.label ?? ''), chip?.label ?? '없음');
     /* v23.47 ① — 칩을 누르면 저장·백업 안내 시트가 열린다(마이로 바로 가지 않는다) */
     if (chip) {

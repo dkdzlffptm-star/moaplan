@@ -88,7 +88,7 @@ try {
     };
   });
   record('① 데모 저장 표시는 그대로', Boolean(home.guide) && /데모/.test(home.noteText ?? ''), `${home.guide?.h}px · ${home.noteText ?? '없음'}`);
-  record('① 데모에는 게스트 저장 칩이 없다', home.chip === null && !/이 기기에 저장 중/.test(home.body), home.chip ? `칩 ${home.chip.w}×${home.chip.h}` : '칩 없음');
+  record('① 데모에는 게스트 저장 칩이 없다', home.chip === null && !/이 기기에만 저장/.test(home.body), home.chip ? `칩 ${home.chip.w}×${home.chip.h}` : '칩 없음');
   record('① 첫 카드가 밀리지 않는다(y300 이내)', Boolean(home.hero) && home.hero.top <= 300, `y${home.hero?.top}`);
   await shot(p, 'c01-home');
 

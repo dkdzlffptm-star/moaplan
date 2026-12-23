@@ -143,7 +143,7 @@ try {
         overflow: el.scrollWidth > el.clientWidth + 1,
       };
     });
-    rec('①e 게스트 저장 안내가 상시 24px 칩으로 남는다', Boolean(chip) && chip.h === 24 && /이 기기에 저장 중/.test(chip.text ?? '') && chip.overflow === false, chip ?? '없음');
+    rec('①e 게스트 저장 안내가 상시 24px 칩으로 남는다', Boolean(chip) && chip.h === 24 && /이 기기에만 저장/.test(chip.text ?? '') && chip.overflow === false, chip ?? '없음');
     rec('①f 칩을 누르면 마이로 간다(히트 확인)', Boolean(chip) && chip.hit === true && /백업·Google 연결/.test(chip.label ?? ''), chip?.label ?? '없음');
     await pageA.waitForFunction(() => !document.querySelector('[data-testid="start-guide"]') && document.querySelector('[data-testid="home-hero"], [data-testid="plan-card"]'), { timeout: 15000 }).catch(() => undefined);
     const home = await pageA.evaluate(() => {

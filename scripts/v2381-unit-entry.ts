@@ -63,8 +63,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.115', BUILD_TAG);
-  ok(pkg.version === '0.8.115', pkg.version);
+  ok(BUILD_TAG === 'v23.116', BUILD_TAG);
+  ok(pkg.version === '0.8.116', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -92,7 +92,7 @@ check('② 로그인 직후 1회성 복원 안내 — 전환 + 기기 백업 + �
   ok(/data-testid="guest-restore-go"/.test(comp), "'복원하러 가기' 버튼이 없다");
   ok(/data-testid="guest-restore-later"/.test(comp), "'나중에' 버튼이 없다");
   ok(/data-testid="guest-restore-steps"/.test(comp), '3단계 표시가 없다');
-  ok(/1\/2 백업 저장 완료/.test(comp) && /2\/2 로그인 완료 · 복원 남음/.test(comp), '2단계 문구(1/2 → 2/2)가 아니다');
+  ok(/1\/2 백업 저장 완료/.test(comp) && /2\/2 복원 남음/.test(comp), '2단계 문구(1/2 → 2/2)가 아니다');
   ok(/data-testid="guest-restore-file"/.test(comp) && /moaplan-backup-날짜\.json/.test(comp), '백업 파일 위치 안내가 없다');
   ok(/백업 파일에서 복원/.test(comp), "기존 '백업 파일에서 복원' 경로 안내가 없다");
   ok(!/자동으로 옮|자동 이관 시작|저절로 넘어온다/.test(comp), '자동 이관을 약속한다(보류 항목 위반)');

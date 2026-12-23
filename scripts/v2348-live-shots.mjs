@@ -151,7 +151,7 @@ try {
         overflow: el.scrollWidth > el.clientWidth + 1,
       };
     });
-    rec('①e 게스트 저장 안내가 상시 24px 칩으로 남는다', Boolean(chip) && chip.h === 24 && /이 기기에 저장 중/.test(chip.text ?? '') && chip.overflow === false, chip ?? '없음');
+    rec('①e 게스트 저장 안내가 상시 24px 칩으로 남는다', Boolean(chip) && chip.h === 24 && /이 기기에만 저장/.test(chip.text ?? '') && chip.overflow === false, chip ?? '없음');
     /* v23.48 ② — 보이는 24px 그대로, 누르는 띠는 44px · 시트가 열리면 aria-expanded=true */
     rec('①e2 칩의 누르는 띠가 44px 이상', Boolean(chip) && (chip.band ?? 0) >= 44, `띠 ${chip?.band}px(보임 ${chip?.h}px)`);
     rec('①e3 칩이 대화상자를 열린다고 알린다(aria-haspopup/expanded)', Boolean(chip) && chip.haspopup === 'dialog' && chip.expanded === 'false', `${chip?.haspopup} / expanded ${chip?.expanded}`);

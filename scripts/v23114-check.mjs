@@ -1,11 +1,11 @@
 /**
- * v23.115 화면 검증 (데모, 390×844 · 360×800) — v23.113 3자 평가 후보 5건(무료·웹 범위)의 실제 화면.
- *   ① 01-plan-empty 하단 링크 5종 시각 위계(v23.115 ①) — 보조 3 투명 글자 · 구분점(empty-quick-divider) · 협업 2 브랜드 틴트 알약 · 한 줄 · 넘침 0
- *   ② 00-home-360 게스트 안내문 1줄 압축(v23.115 ②) — '예시 일정 둘러보는 중 · 내 일정 만들면 백업 안내' · h ≤ 22(한 줄) · title/aria 전체 문장 · 넘침 0
- *   ③ 03-map-basic '구글맵 대체' 탭 비활성 시각(v23.115 ③) — 대체 탭 ink-faint·opacity 0.8·회색 테두리 · '대체' 회색 알약 · 기본 지도 활성
- *   ④ 05-paywall-boundary '패스에서 열려요' 설명문 1줄 축약(v23.115 ④) — 390·360 모두 1줄 · fs 12 · 3,900원 1곳 · 넘침 0
- *   ⑤ 06b-guest-restore-prompt 텍스트 다이어트(v23.115 ⑤) — 축약 본문·확인·노트 문구 · 시트 높이 감소 · 넘침 0
- *   ⑥ 버전 0.8.115 (v23.115) · ⑦ pageerror 0
+ * v23.116 화면 검증 (데모, 390×844 · 360×800) — v23.113 3자 평가 후보 5건(무료·웹 범위)의 실제 화면.
+ *   ① 01-plan-empty 하단 링크 5종 시각 위계(v23.116 ①) — 보조 3 투명 글자 · 구분점(empty-quick-divider) · 협업 2 브랜드 틴트 알약 · 한 줄 · 넘침 0
+ *   ② 00-home-360 게스트 안내문 1줄 압축(v23.116 ②) — '예시 일정 둘러보는 중 · 내 일정 만들면 백업 안내' · h ≤ 22(한 줄) · title/aria 전체 문장 · 넘침 0
+ *   ③ 03-map-basic '구글맵 대체' 탭 비활성 시각(v23.116 ③) — 대체 탭 ink-faint·opacity 0.8·회색 테두리 · '대체' 회색 알약 · 기본 지도 활성
+ *   ④ 05-paywall-boundary '패스에서 열려요' 설명문 1줄 축약(v23.116 ④) — 390·360 모두 1줄 · fs 12 · 3,900원 1곳 · 넘침 0
+ *   ⑤ 06b-guest-restore-prompt 텍스트 다이어트(v23.116 ⑤) — 축약 본문·확인·노트 문구 · 시트 높이 감소 · 넘침 0
+ *   ⑥ 버전 0.8.116 (v23.116) · ⑦ pageerror 0
  *
  *   npm run build:demo && npm run verify:v23114
  */
@@ -255,7 +255,7 @@ try {
     record(
       `⑤-390 06b-guest-restore-prompt 텍스트 다이어트 — 본문·확인·노트 축약 문구 · 시트 h=${G?.dlgH} ≤ 640 · 요소 순서(단계→확인→파일→노트) · 넘침 0`,
       Boolean(G) && G.body?.text === '게스트 백업 파일을 이 계정에 불러와요 — 자동으로 넘어오지 않아요.' && G.check?.text === '복원 뒤 확인: 홈에 새 일정이 보이면 완료예요. 안 보이면 한 번 더 눌러요.' && G.note?.text === "누르면 마이 맨 위 '백업 파일에서 복원'으로 가요." &&
-        /1\/2 백업 저장 완료/.test(G.steps?.text ?? '') && /2\/2 로그인 완료 · 복원 남음/.test(G.steps?.text ?? '') && /moaplan-backup-날짜\.json/.test(G.file?.text ?? '') &&
+        /1\/2 백업 저장 완료/.test(G.steps?.text ?? '') && /2\/2 복원 남음/.test(G.steps?.text ?? '') && /moaplan-backup-날짜\.json/.test(G.file?.text ?? '') &&
         G.body?.fs === 13 && G.check?.fs === 12 && G.note?.fs === 13 && (G.dlgH ?? 999) <= 640 && (G.check?.top ?? 0) >= (G.steps?.bottom ?? 0) - 1 && (G.file?.top ?? 0) >= (G.check?.bottom ?? 0) - 1 && (G.note?.top ?? 0) >= (G.file?.bottom ?? 0) - 1 &&
         (G.go?.h ?? 0) >= 44 && /복원하러 가기/.test(G.go?.text ?? '') && /나중에/.test(G.later?.text ?? '') && (G.scrollW ?? 999) <= 390,
       G?.body ? `dlg h=${G.dlgH} · body ${G.body.h}px "${G.body.text.slice(0, 24)}…" · check ${G.check?.h}px "${G.check?.text.slice(0, 22)}…" · note "${G.note?.text}" · file "${G.file?.text.slice(0, 30)}…" · scrollW=${G.scrollW}` : '복원 안내 시트 없음',
@@ -291,5 +291,5 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.115 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.116 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

@@ -13,7 +13,7 @@ import { MAP_TEXT } from '../../lib/mapCopy';
 import { googleMapsAvailable, kakaoMapsAvailable, useMapChoice, type MapChoice } from '../../lib/mapProvider';
 import { dayMapOverseas } from '../../lib/mapScope';
 import { spreadOverlapping } from '../../lib/pinSpread';
-import { directionsUrl, googleRouteUrl } from '../../lib/mapLinks';
+import { directionUrlForApp, directionsUrl, googleRouteUrl, mapAppText, type MapApp } from '../../lib/mapLinks';
 import { timeText } from '../../lib/itemOrder';
 import { LAYOUT } from '../../lib/layout';
 
@@ -193,6 +193,29 @@ export function RouteMap({
     [located],
   );
   const totalKm = useMemo(() => dayDistanceKm(plan, items), [plan, items]);
+  /**
+   * v23.116 ③ — 국내 일정: Day 동선의 첫 장소 → 마지막 장소를 네이버·카카오·구글 지도 앱에서 바로 열 수 있게
+   * 무료 URL 딥링크 3종을 만든다(유료 API 없음). 구글은 경유지까지 넘기는 googleRoute 를 그대로 쓰고,
+   * 카카오·네이버는 첫→마지막 두 지점 경로 주소(directionUrlForApp)를 쓴다 — 경유지는 앱에서 추가한다.
+   */
+  const routeAppLinks = useMemo(() => {
+    if (overseas || located.length < 2) return [];
+    const first = located[0];
+    const last = located[located.length - 1];
+    const fromT = { title: first.item.title, address: first.item.address, lat: first.coord[0], lng: first.coord[1] };
+    const toT = { title: last.item.title, address: last.item.address, lat: last.coord[0], lng: last.coord[1] };
+    const href: Record<MapApp, string | null> = {
+      google: googleRoute,
+      kakao: directionUrlForApp('kakao', toT, { from: fromT, km: totalKm }),
+      naver: directionUrlForApp('naver', toT, { from: fromT, km: totalKm }),
+    };
+    return (['naver', 'kakao', 'google'] as MapApp[]).map((app) => ({
+      app,
+      href: href[app],
+      short: mapAppText(app).short,
+      label: mapAppText(app).label,
+    }));
+  }, [overseas, located, googleRoute, totalKm]);
   const [locked, setLocked] = useState(true);
   /** 손가락·마우스로 조절한 지도 높이 — 기기에 저장돼 다음에도 그대로다. */
   /**
@@ -778,6 +801,30 @@ export function RouteMap({
                     </a>
                   )}
                 </div>
+                {/* v23.116 ③ — 국내 일정: 외부 지도 앱을 고르는 선택지(네이버·카카오·구글) — 무료 URL 딥링크만 쓴다.
+                    기존 '외부 지도 길찾기' 알약(구글맵 · 경유지 포함)은 그대로 두고, 국내에서는 앱을 골라 바로 열 수 있게 한 줄 덧붙인다.
+                    해외 일정은 구글맵 자동 안내가 맡으므로 이 줄을 그리지 않는다. */}
+                {routeAppLinks.length > 0 && (
+                  <div className="mt-1 flex items-center gap-1 leading-none" data-testid="map-directions-apps">
+                    <span className="shrink-0 text-[12px] leading-snug text-ink-soft">{trText('지도 앱으로', 'Open in')}</span>
+                    {routeAppLinks.map((link) =>
+                      link.href ? (
+                        <a
+                          key={link.app}
+                          href={link.href}
+                          target="_blank"
+                          rel="noreferrer"
+                          data-testid={`map-directions-app-${link.app}`}
+                          aria-label={trText(`${link.label} 앱에서 이 동선 길찾기 — 무료 · 새 창`, `Open this route in ${link.label} — free · new tab`)}
+                          title={trText(`${link.label} 앱에서 첫 장소 → 마지막 장소 길찾기(무료 · 새 창)`, `${link.label}: first → last stop directions (free · new tab)`)}
+                          className="relative inline-flex min-h-[28px] items-center rounded-full border border-[#DCE2EA] bg-white px-2 py-[2px] text-[12px] font-bold leading-none text-ink-soft after:absolute after:-bottom-[8px] after:-top-[8px] after:left-0 after:right-0 after:content-[''] active:bg-[#F2F4F6]"
+                        >
+                          {link.short}
+                        </a>
+                      ) : null,
+                    )}
+                  </div>
+                )}
               </div>
             </div>
             {(overlapped > 0 || missingCount > 0 || offMap.length > 0) && (

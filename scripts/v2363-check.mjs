@@ -259,8 +259,8 @@ try {
     return { text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), h: Math.round(el.getBoundingClientRect().height), scrollW: document.documentElement.scrollWidth };
   });
   record(
-    '⑦ 마이 — 임시 저장 안내에 보관 기간과 삭제 경로가 한 줄로 있다',
-    Boolean(storageNote) && /보관 기간/.test(storageNote?.text ?? '') && /지우기|삭제/.test(storageNote?.text ?? '') && (storageNote?.h ?? 99) <= 34 && (storageNote?.scrollW ?? 999) <= 390,
+    '⑦ 마이 — 임시 저장 안내에 보관 기간과 삭제 경로가 있다(v23.116 ① 13px · 2줄 h ≤ 40)',
+    Boolean(storageNote) && /보관 기간/.test(storageNote?.text ?? '') && /지우기|삭제/.test(storageNote?.text ?? '') && (storageNote?.h ?? 99) <= 40 && (storageNote?.scrollW ?? 999) <= 390,
     storageNote ? `"${storageNote.text.slice(0, 90)}" · h=${storageNote.h}` : '없음',
   );
   await shot(p, '05-me-storage-note');
