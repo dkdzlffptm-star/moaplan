@@ -23,7 +23,7 @@
  *   ⑱ v23.110 ③ 로그인 직후 복원 안내 한 줄(me-login-restore-hint) — 데모 전환 시나리오 · 390
  *   ⑲ v23.110 ④ 페이월 무료 → 팀 패스 범례·색 분리 — pro-unlock-legend · 문구 계약 유지 · 카드 ≤ CTA 위 · 390/360
  *   ⑳ v23.110 ④-b 05h 상단 고지 압축 — 랜드마크 후속 안내 중 요약 카드 숨김(첫 장소 카드가 첫 화면 안) · 닫으면 복귀 · 390
- *   ⑧ 버전 0.8.114 (v23.114) · ⑨ pageerror 0
+ *   ⑧ 버전 0.8.115 (v23.115) · ⑨ pageerror 0
  *
  *   npm run build:demo && npm run verify:v23103
  */
@@ -990,8 +990,8 @@ try {
         };
       });
       record(
-        (w === 390 ? '⑰-1 390px' : '⑰-2 360px') + " — 게스트 시트 녹색 카드 안 상자 중첩 축소: 다음 할 일·경로 모두 투명 배경 · 그림자 0 · 다음 할 일 13px/경로 12px · '1단계 — 백업 파일을 먼저 저장해 두세요' · role=status · 녹색 카드(#F2F8F4) 안 · 스크롤 0 · h ≤ 743 · 넘침 0",
-        Boolean(flat) && flat.nextBg === 'rgba(0, 0, 0, 0)' && flat.nextShadow === 'none' && flat.pathBg === 'rgba(0, 0, 0, 0)' && flat.pathShadow === 'none' && flat.nextFs === 13 && flat.pathFs === 12 && flat.nextRole === 'status' && /^1단계 — 백업 파일을 먼저 저장해 두세요$/.test(flat.nextText) && /백업 저장 → 다운로드 › moaplan-backup-날짜\.json/.test(flat.pathText) && /로그인 → 마이 › '백업 파일에서 복원'/.test(flat.pathText) && flat.safeBg === 'rgb(242, 248, 244)' && flat.nextInSafe === true && (flat.scrollH ?? 9999) <= (flat.clientH ?? 0) + 1 && (flat.h ?? 9999) <= 743 && (flat.scrollW ?? 999) <= w,
+        (w === 390 ? '⑰-1 390px' : '⑰-2 360px') + " — 게스트 시트 녹색 카드 안 상자 중첩 축소: 다음 할 일·경로 모두 투명 배경 · 그림자 0 · 다음 할 일 13px/경로 12px · '1단계 — 백업 파일을 먼저 저장해 두세요' · role=status · 중립 카드(#F4F6F9) 안 · 스크롤 0 · h ≤ 743 · 넘침 0",
+        Boolean(flat) && flat.nextBg === 'rgba(0, 0, 0, 0)' && flat.nextShadow === 'none' && flat.pathBg === 'rgba(0, 0, 0, 0)' && flat.pathShadow === 'none' && flat.nextFs === 13 && flat.pathFs === 12 && flat.nextRole === 'status' && /^1단계 — 백업 파일을 먼저 저장해 두세요$/.test(flat.nextText) && /백업 저장 → 다운로드 › moaplan-backup-날짜\.json/.test(flat.pathText) && /로그인 → 마이 › '백업 파일에서 복원'/.test(flat.pathText) && flat.safeBg === 'rgb(244, 246, 249)' && flat.nextInSafe === true && (flat.scrollH ?? 9999) <= (flat.clientH ?? 0) + 1 && (flat.h ?? 9999) <= 743 && (flat.scrollW ?? 999) <= w,
         flat ? `next bg=${flat.nextBg} shadow=${flat.nextShadow} fs=${flat.nextFs} · path bg=${flat.pathBg} fs=${flat.pathFs} · safe=${flat.safeBg} · h=${flat.h} scroll=${flat.scrollH}/${flat.clientH} · scrollW=${flat.scrollW}` : '시트 없음',
       );
       if (w === 390) await shot(p, '09-guest-sheet-flat-390');

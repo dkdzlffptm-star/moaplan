@@ -53,8 +53,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.114', BUILD_TAG);
-  ok(pkg.version === '0.8.114', pkg.version);
+  ok(BUILD_TAG === 'v23.115', BUILD_TAG);
+  ok(pkg.version === '0.8.115', pkg.version);
   for (const name of ['verify:v2397:unit', 'verify:v2397', 'v2397-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -148,7 +148,7 @@ check('⑤ 지도 폴백 안내 — fallbackNotice 계약 유지 · fallbackWhy 
   const block = rm.slice(noticeAt - 500, noticeAt + 1400);
   ok(/title=\{trText\(MAP_TEXT\.fallbackWhy\.ko, MAP_TEXT\.fallbackWhy\.en\)\}/.test(block), '이유 title 이 fallbackWhy 를 쓰지 않는다');
   ok(/data-testid="map-route-fallback-why"/.test(block) && /MAP_TEXT\.fallbackWhy\.ko/.test(block), 'sr-only 이유 줄이 없다');
-  ok(/className="sr-only"/.test(block) && /MAP_TEXT\.fallbackNotice/.test(block), "고지가 sr-only 로 남아 있지 않다(v23.114 ②)");
+  ok(/className="sr-only"/.test(block) && /MAP_TEXT\.fallbackNotice/.test(block), "고지가 sr-only 로 남아 있지 않다(v23.115 ②)");
   ok(/data-testid="map-google-route"/.test(rm) && /구글맵 동선 보기/.test(rm), '구글맵 동선 보기 버튼이 사라졌다');
   const picker = code('src/components/map/MapPickerSheet.tsx');
   ok(/MAP_TEXT\.fallbackNotice\.ko/.test(picker) && /MAP_TEXT\.fallbackWhy\.ko/.test(picker), '장소 고르기 지도가 공용 폴백 문구를 쓰지 않는다');
@@ -168,7 +168,7 @@ check("⑥ 페이월 문구 명료화 — '지금 무료'·'출시 후 3,900원'
   ok(/\{tr\('출시 후 1명 결제 · 최대 10명', 'After launch: 1 payer · up to 10'\)\}/.test(pro), '기준 줄(출시 후)이 바뀌었다');
   ok(/\{tr\('실결제 없음', 'No real payment'\)\}/.test(pro), "칩이 '실결제 없음' 이 아니다");
   ok(/\{tr\(\s*'누르면 바로 켜져요',\s*'Turns on right away',\s*\)\}/.test(pro), 'CTA 아래 한 줄이 바뀌었다(v23.99 한 문장 고정)');
-  ok(/\{tr\('30일 체험 켜기', 'Start the 30-day trial'\)\}/.test(pro), 'CTA 라벨이 바뀌었다');
+  ok(/\{tr\('결제 없이 30일 체험 켜기', 'Start the 30-day trial'\)\}/.test(pro), 'CTA 라벨이 바뀌었다');
   const outsideTerms = pro.replace(/<details[\s\S]*?<\/details>/g, '');
   ok((outsideTerms.match(/3,900원/g) ?? []).length === 1, `약관 밖 3,900원 표기가 ${(outsideTerms.match(/3,900원/g) ?? []).length}곳이다(1곳이어야 함)`);
   /* v23.110 ① 계약 갱신 — 페이월 무료 문구 다이어트로 기준 줄이 '무료' 대신 기간(30일 체험)을 말한다(약관 밖 '30일' 4→5곳). */

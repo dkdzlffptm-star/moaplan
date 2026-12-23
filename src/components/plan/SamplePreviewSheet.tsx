@@ -238,6 +238,7 @@ export function SamplePreviewSheet({
          * v23.73 ② — 견본을 본 뒤 자연스럽게 이어지게(Gemini): '닫기' 옆에 CTA를 나란히 둔다.
          * v23.74 ① — 문구를 '무료로 써 보기'로 줄여 390px/360px에서 버튼 안 여백·균형을 확보(무료 체험임은 위 안내 줄이 말한다).
          * v23.108 ① — CTA 문구를 페이월 CTA('30일 체험 켜기')와 같은 용어로 통일한다(Gemini Pro 05c 지적:
+         * v23.115 ⑤ — CTA 가 '결제 없이 30일 체험 켜기'로 길어져 360px 에서 오른쪽 여백이 14px 로 줄었다 → flex 1.5→1.7 로 CTA 몫을 넓혀 여백 ≥16px 확보.
          *   바로 위 안내 줄은 '팀 패스'라 말하는데 버튼만 '무료로 써 보기'라 다른 동작처럼 읽혔다).
          * 100% 무료 범위(베타 체험·페이월 열기) — 실결제·카드 등록 없음. 페이월에서는 체험을 바로 켜고,
          * 정산 탭·오프라인 팩 시트에서는 페이월을 연다. '닫기'(sample-preview-done) 동작은 그대로다.
@@ -258,10 +259,10 @@ export function SamplePreviewSheet({
                 onClose();
                 onTryPass();
               }}
-              className="flex min-h-[40px] flex-[1.5] items-center justify-center gap-1 rounded-xl bg-brand py-2.5 text-[12px] font-extrabold text-white active:bg-brand-600"
+              className="flex min-h-[40px] flex-[1.7] items-center justify-center gap-1 rounded-xl bg-brand py-2.5 text-[12px] font-extrabold text-white active:bg-brand-600"
               data-testid="sample-preview-try-pass"
             >
-              <Sparkles size={14} /> {tr('30일 체험 켜기', 'Start the 30-day trial')}
+              <Sparkles size={14} /> {tr('결제 없이 30일 체험 켜기', 'Start the 30-day trial')}
             </button>
           )}
         </div>

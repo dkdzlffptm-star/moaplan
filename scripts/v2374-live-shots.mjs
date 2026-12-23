@@ -12,7 +12,7 @@
  *   ⑧ 마이 버전 · ⑨ pageerror 0 · ⑩ 게스트 정리 204
  *   v23.74 — ②b 지도 메타 아코디언(접힘: 토글+한계 줄 · 펼침: 배지 4개) · ③b 히어로 정보 계층 · ⑥c 샘플 모달 CTA · ⑦b 로그인 버튼 위 한 줄
  *   평가용 10장(고정): 00-home · 01-plan-empty · 03-map-basic · 03c-map-badges-open · 04b-home-density · 05-paywall-boundary · 05b-paywall-example · 06-me-version · 05-guest-save-sheet · 05c-sample-report
- *   v23.74 — 빈 일정 Day 탭 마이크로 안내 · 샘플 모달 CTA '무료로 써 보기' · 게스트 시트 통합 안내(하단 kakao 상자 0) · 페이월 CTA '30일 체험 켜기'
+ *   v23.74 — 빈 일정 Day 탭 마이크로 안내 · 샘플 모달 CTA '무료로 써 보기' · 게스트 시트 통합 안내(하단 kakao 상자 0) · 페이월 CTA '결제 없이 30일 체험 켜기'
  *
  *   npm run v2374-live-shots
  */
@@ -467,8 +467,8 @@ try {
     pro ? `l${pro.lines} "${pro.text.slice(0, 64)}" · 칩 "${pro.chip}" · 경계카드 아래 ${pro.glanceBottom} / CTA 위 ${pro.ctaTop}` : '없음',
   );
   rec(
-    "⑥d 라이브 페이월 CTA — '30일 체험 켜기' · 아래 칩 '실결제 없음'",
-    /30일 체험 켜기/.test(pro?.ctaText ?? '') && /실결제 없음/.test(pro?.chip ?? ''),
+    "⑥d 라이브 페이월 CTA — '결제 없이 30일 체험 켜기' · 아래 칩 '실결제 없음'",
+    /결제 없이 30일 체험 켜기/.test(pro?.ctaText ?? '') && /실결제 없음/.test(pro?.chip ?? ''),
     `CTA "${pro?.ctaText ?? ''}" · 칩 "${pro?.chip ?? ''}"`,
   );
   const passItems = await p.evaluate(() => {

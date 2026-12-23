@@ -8,7 +8,7 @@
  *      ('구글맵 연결이 안 돼 기본 지도로 보여요' 12px) · 폴백 상자 h ≤ 40(한 줄) · 하단 map-fallback-reason 0
  *      · map-note h ≤ 110 · 03c 펼침 OSM 중복 정리 유지(map-note ≤ 165)
  *   ④ 00-home-360 클리핑 판별 — 스크롤 0에서 상단 안내 띠(게스트) 헤더 아래 온전히 보임(앱 결함 0) · 360 넘침 0
- *   ⑤ 버전 0.8.114 (v23.114) · ⑥ pageerror 0
+ *   ⑤ 버전 0.8.115 (v23.115) · ⑥ pageerror 0
  *
  *   npm run build:demo && npm run verify:v23110
  */
@@ -244,7 +244,7 @@ try {
       await p.setViewportSize({ width: w, height: h });
       await p.waitForTimeout(500);
       const M = await readNote();
-      /* v23.114 ② 계약 갱신 — 하단 상자의 보이는 고지는 걷어내고(sr-only) '지도 안내' 토글 + '지도 · OSM' 배지만 가운데 한 줄. */
+      /* v23.115 ② 계약 갱신 — 하단 상자의 보이는 고지는 걷어내고(sr-only) '지도 안내' 토글 + '지도 · OSM' 배지만 가운데 한 줄. */
       const centered = Boolean(M.block && M.toggle && M.source) &&
         Math.abs((M.block.l + M.block.r) / 2 - (M.toggle.l + M.source.r) / 2) <= 8 &&
         (M.toggle.r ?? 9999) <= (M.source.l ?? 0) + 1;

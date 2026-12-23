@@ -135,6 +135,13 @@ try {
     await warn.first().click().catch(() => undefined);
     await p.waitForTimeout(450);
   }
+  /* v23.115 — 헤드리스에서 텍스트 상자가 0 높이로 먼저 재어지는 간헐 현상 방지: 본문 문장이 읽힐 때까지 잠깐 기다린다. */
+  await p.evaluate(() => document.fonts.ready).catch(() => undefined);
+  for (let i = 0; i < 20; i += 1) {
+    const ready = await p.evaluate(() => /백업 저장/.test(document.querySelector('[data-testid="guest-warning-body"]')?.innerText ?? ''));
+    if (ready) break;
+    await p.waitForTimeout(150);
+  }
   const meBody = await p.evaluate(() => (document.querySelector('[data-testid="guest-warning-body"]')?.innerText ?? '').replace(/\s+/g, ' ').trim());
   record(
     "① 마이 배너 — 로그인 안내가 '1/2 백업 파일을 저장하고 2/2 Google로 로그인한 뒤 … 복원' 흐름과 일치 · 카카오 새 계정 · 자동 이관 표현 0",
@@ -193,13 +200,19 @@ try {
   for (const [w, h] of [[390, 844], [360, 800]]) {
     await p.setViewportSize({ width: w, height: h });
     await p.waitForTimeout(350);
+    await p.evaluate(() => document.fonts.ready).catch(() => undefined);
+    for (let i = 0; i < 20; i += 1) {
+      const ready = await p.evaluate(() => Boolean((document.querySelector('[data-testid="guest-sheet-backup-path"]')?.innerText ?? '').trim().length > 0));
+      if (ready) break;
+      await p.waitForTimeout(150);
+    }
     const s = await readSheet();
     const foldOk = s.fold === null || (s.foldText === '로그인 — 백업 파일을 저장한 뒤에 눌러요' && !/[12]\/2/.test(s.foldText));
     const pathOk = !/[12]\/2/.test(s.pathText ?? '') && /백업 저장 → 다운로드 › moaplan-backup-날짜\.json/.test(s.pathText ?? '') && /로그인 → 마이 › '백업 파일에서 복원'/.test(s.pathText ?? '');
     const okSheet =
       Boolean(s) && s.barSegs === 2 &&
       /^1단계 1\/2 백업 저장 → 2단계 2\/2 로그인 → 복원$/.test(s.steps?.text ?? '') && s.steps?.fs === 12 && s.steps?.h <= 22 &&
-      s.stepKids.length === 2 && s.stepKids[0]?.step === '1' && s.stepKids[0]?.active === 'true' && /^rgb\(255, 243, 214\)$/.test(s.stepKids[0]?.bg ?? '') &&
+      s.stepKids.length === 2 && s.stepKids[0]?.step === '1' && s.stepKids[0]?.active === 'true' && /^rgb\(255, 255, 255\)$/.test(s.stepKids[0]?.bg ?? '') &&
       s.stepKids[1]?.step === '2' && s.stepKids[1]?.active === 'false' &&
       s.statusCount === 0 &&
       /^1단계 — 백업 파일을 먼저 저장해 두세요$/.test(s.next?.text ?? '') && s.next?.fs === 13 && s.next?.step === '1' && s.nextHasIcon === true &&

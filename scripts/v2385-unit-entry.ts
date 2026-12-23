@@ -42,8 +42,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.114', BUILD_TAG);
-  ok(pkg.version === '0.8.114', pkg.version);
+  ok(BUILD_TAG === 'v23.115', BUILD_TAG);
+  ok(pkg.version === '0.8.115', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -84,7 +84,7 @@ check("③ 마이 백업·복원 카드 — 복원 시험 한 줄(me-backup-tria
 });
 
 /* ④ */
-check("④ 페이월 상태 띠(v23.114 ② 한 줄) — '지금 베타 · 이 기기만' → '출시 후 1명 결제 · 최대 10명' 한 줄 · 3,900원 1회 · CTA 아래 '누르면 바로 켜져요'", () => {
+check("④ 페이월 상태 띠(v23.115 ② 한 줄) — '지금 베타 · 이 기기만' → '출시 후 1명 결제 · 최대 10명' 한 줄 · 3,900원 1회 · CTA 아래 '누르면 바로 켜져요'", () => {
   const pro = code('src/components/ProModal.tsx');
   ok(/data-testid="pro-free-baseline"/.test(pro), '기준 줄(pro-free-baseline)이 없다');
   const baseAt = pro.indexOf('data-testid="pro-free-baseline"');
@@ -102,7 +102,7 @@ check("④ 페이월 상태 띠(v23.114 ② 한 줄) — '지금 베타 · 이 �
   ok(!/tr\('지금', 'Now'\)|tr\('출시 후', 'After launch'\)/.test(base), '상태 문구와 겹치는 알약 라벨이 남았다');
   const nowStart = base.lastIndexOf('<p', nowAt);
   const launchStart = base.lastIndexOf('<p', launchAt);
-  ok(nowStart >= 0 && launchStart > nowStart && /flex items-center justify-center gap-1/.test(base.slice(Math.max(0, nowStart - 200), nowStart)) && /whitespace-nowrap/.test(base.slice(nowStart, launchAt)), 'v23.114 한 줄 상태 띠(flex 한 줄 · nowrap)가 아니다');
+  ok(nowStart >= 0 && launchStart > nowStart && /flex items-center justify-center gap-1/.test(base.slice(Math.max(0, nowStart - 200), nowStart)) && /whitespace-nowrap/.test(base.slice(nowStart, launchAt)), 'v23.115 한 줄 상태 띠(flex 한 줄 · nowrap)가 아니다');
   ok(!/pro-status-launch-row/.test(pro), '옛 두 띠(launch-row) 분리가 남았다');
   ok(!/지금은 전부 무료/.test(pro), "옛 한 줄 문구('지금은 전부 무료')가 남았다");
   const outsideTerms = pro.replace(/<details[\s\S]*?<\/details>/g, '');

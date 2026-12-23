@@ -80,8 +80,7 @@ interface TimelineActions {
   /** 공유 시트 열기(일행 초대) — 빈 일정 협업 트리거 칩 (v23.71 ⑤) */
   onOpenShare: () => void;
   onOpenMapPicker: () => void;
-  /** v23.87 ③ — 랜드마크 1탭 뒤 다음 행동 안내: 지도로 스크롤 · 안내 닫기 */
-  onShowRouteMap?: () => void;
+  /** v23.87 ③ — 랜드마크 1탭 뒤 다음 행동 안내: 안내 닫기(v23.115 ② — 상단 '지도 보기' 동선 제거) */
   onDismissLandmarkFollowUp?: () => void;
   /** 지도·주소 없이 시간+내용만으로 넣는 단순 메모 */
   onAddMemo: () => void;
@@ -1071,21 +1070,15 @@ export function TimelineTab({
                 </span>
               </p>
               <span className="flex shrink-0 items-center gap-1">
-                <button
-                  type="button"
-                  onClick={() => actions.onShowRouteMap?.()}
-                  className="inline-flex min-h-[30px] items-center rounded-lg bg-brand px-2 text-[12px] font-extrabold text-white active:bg-brand-600"
-                  data-testid="landmark-next-map"
-                >
-                  {tr('지도 보기', 'View map')}
-                </button>
+                {/* v23.115 ② — 상단 띠의 '지도 보기'는 바로 아래 지도 카드(핀 1 · '지도 크게 보기')와 같은 동선이라 덜어낸다.
+                    핀이 지도에 찍혔다는 사실은 문구가 말하고, 남는 다음 행동 '다음 장소 추가' 하나에 집중한다(브랜드 채움). */}
                 <button
                   type="button"
                   onClick={() => {
                     actions.onDismissLandmarkFollowUp?.();
                     onAdd();
                   }}
-                  className="inline-flex min-h-[30px] items-center rounded-lg bg-white px-2 text-[12px] font-bold text-brand-700 ring-1 ring-brand-200 active:bg-brand-100"
+                  className="inline-flex min-h-[30px] items-center rounded-lg bg-brand px-2 text-[12px] font-extrabold text-white active:bg-brand-600"
                   data-testid="landmark-next-add"
                 >
                   {tr('다음 장소 추가', 'Add next place')}

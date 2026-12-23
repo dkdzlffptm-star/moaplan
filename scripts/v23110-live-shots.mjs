@@ -18,12 +18,12 @@
  *   v23.92 — ⑦ 게스트 시트 녹색 박스 축약('1/2 백업 저장' · '아직 없어요' 0 · 마지막 백업 줄은 백업 후에만) · ⑥-2 페이월 옵션 카드 두 줄('베타 기간: 이 기기 1대 무료 체험' / '출시 후: 1명 결제·최대 10명') · ⑤k 지도 링크 설명 말줄임 0 · ⑧-3 복원 전 미리보기 모달 보조 컷(08-restore-preview)
  *   v23.90 — ⑤f 랜드마크 1탭 완료 토스트 상단 컴팩트 알약 · 후속 안내 중 미니 칩 · ⑧-2 마이 배너 3줄 · ②b 외부 길찾기 36px · ⑤j 07b 해외 안내 줄 잘림 0
  *   v23.86 — ⑥⑦ 컷 구분(05b = '자세한 이용 안내' 펼침) · ⑧ 06a-me-top(마이 상단 백업·복원 카드) 추가
- *   v23.76 — 빈 일정 Day 탭 마이크로 안내 · 샘플 모달 CTA '무료로 써 보기' · 게스트 시트 통합 안내(하단 kakao 상자 0) · 페이월 CTA '30일 체험 켜기'
+ *   v23.76 — 빈 일정 Day 탭 마이크로 안내 · 샘플 모달 CTA '무료로 써 보기' · 게스트 시트 통합 안내(하단 kakao 상자 0) · 페이월 CTA '결제 없이 30일 체험 켜기'
  *
  *   v23.110 회차 신규 실측 — ① 05c 견본 하단 무료 반복 정리('베타 기간 중 팀 패스를 켜면 내 일정으로 이 모양을 만들 수 있어요.' · '지금은 전부 무료예요' 0, ⑥b)
  *     · ② 모달 딤 대비(오버레이 50→60% + blur 2px · ⑥b-0 페이월 · ⑦-e 게스트 시트) · ③ 360×800 오사카 카드 배지 정렬('투표 0'·'일행 0' 한 줄 · '예시' 메타 첫 줄, ⑮-3)
  *
- *   v23.110 회차 변경 — ⑥c 견본 모달 CTA '30일 체험 켜기' · 모달 딤 0.7 + blur 4px(시트 0.65 + blur 4px) · 국내 OSM 폴백 하단 안내 1줄 압축
+ *   v23.110 회차 변경 — ⑥c 견본 모달 CTA '결제 없이 30일 체험 켜기' · 모달 딤 0.7 + blur 4px(시트 0.65 + blur 4px) · 국내 OSM 폴백 하단 안내 1줄 압축
  *     (고지 + 지도 안내 토글·출처 배지 한 상자 · 파란 구글맵 동선 버튼 0 · 외부 지도 길찾기 알약만 · map-note 119→91px)
  *
  *   npm run v23110-live-shots
@@ -1087,8 +1087,8 @@ try {
     pro ? `hint=${pro.hint ?? '없음'} sub=${pro.hintSub ?? '없음'} · baseline "${pro.baseline}" · 경계 카드 아래 ${pro.glanceBottom} ≤ CTA 위 ${pro.ctaTop}` : '없음',
   );
   rec(
-    "⑥d 라이브 페이월 CTA — '30일 체험 켜기' · 아래 칩 '실결제 없음' · 실결제 없이 기능이 켜진다는 한 줄",
-    /30일 체험 켜기/.test(pro?.ctaText ?? '') && /실결제 없음/.test(pro?.chip ?? '') && /누르면 바로 켜져요/.test(pro?.ctaNote ?? ''),
+    "⑥d 라이브 페이월 CTA — '결제 없이 30일 체험 켜기' · 아래 칩 '실결제 없음' · 실결제 없이 기능이 켜진다는 한 줄",
+    /결제 없이 30일 체험 켜기/.test(pro?.ctaText ?? '') && /실결제 없음/.test(pro?.chip ?? '') && /누르면 바로 켜져요/.test(pro?.ctaNote ?? ''),
     `CTA "${pro?.ctaText ?? ''}" · 칩 "${pro?.chip ?? ''}"`,
   );
   /* v23.110 ① — 페이월 무료 문구 다이어트: 약관 접힘 밖 '지금 무료' 2곳(가격 박스 + CTA 칩)만 · 기준 줄·CTA 버튼에 무료/결제 없이 0 */
@@ -1102,8 +1102,8 @@ try {
     return { nowFree: (txt.match(/지금 무료/g) ?? []).length, now: one('[data-testid="pro-status-now"]'), cta: one('[data-testid="pro-trial-start"]'), chip: one('[data-testid="pro-cta-beta-chip"]') };
   });
   rec(
-    "⑥d-2 라이브 페이월 무료 문구 다이어트(v23.110 ①) — 약관 밖 '지금 무료' 1곳(가격 박스)만 · 칩 '실결제 없음' · 기준 줄 '지금 베타 · 이 기기만'(무료 0) · CTA '30일 체험 켜기'(무료·결제 0)",
-    Boolean(freeDiet) && freeDiet?.nowFree === 1 && freeDiet?.now === '지금 베타 · 이 기기만' && !/무료/.test(freeDiet?.now ?? '') && freeDiet?.cta === '30일 체험 켜기' && !/무료|결제/.test(freeDiet?.cta ?? '') && freeDiet?.chip === '실결제 없음',
+    "⑥d-2 라이브 페이월 무료 문구 다이어트(v23.110 ①) — 약관 밖 '지금 무료' 1곳(가격 박스)만 · 칩 '실결제 없음' · 기준 줄 '지금 베타 · 이 기기만'(무료 0) · CTA '결제 없이 30일 체험 켜기'(무료·결제 0)",
+    Boolean(freeDiet) && freeDiet?.nowFree === 1 && freeDiet?.now === '지금 베타 · 이 기기만' && !/무료/.test(freeDiet?.now ?? '') && freeDiet?.cta === '결제 없이 30일 체험 켜기' && !/무료|결제/.test(freeDiet?.cta ?? '') && freeDiet?.chip === '실결제 없음',
     freeDiet ? `'지금 무료' ${freeDiet.nowFree}곳 · now "${freeDiet.now}" · cta "${freeDiet.cta}" · chip "${freeDiet.chip}"` : '페이월 없음',
   );
   /* v23.110 ① — 페이월 2열 무료 칸이 '계속 무료' 목록을 맡고 경계 카드의 중복 '계속 무료' 줄(pro-free-forever)은 걷어냈다. */
@@ -1287,8 +1287,8 @@ try {
     const payGap = pay360.ctaTop !== null && pay360.tailBottom !== null ? pay360.ctaTop - pay360.tailBottom : null;
     await shot(p, '05b-paywall-example-360');
     rec(
-      "⑯ 라이브 360×800 — 05b 페이월: CTA '30일 체험 켜기' · 무료 한도 기준 줄이 '패스에서 열려요' 격자 안 · 지금(초록)/출시 후(호박) 띠 분리 · 아코디언 끝 여유 ≥12px · CTA pt 10px/pb 16px · 가로 넘침 0",
-      pay360.cta?.text === '30일 체험 켜기' && pay360.inUnlocks === true && /지금 쓰는 기기에서 세요/.test(pay360.basis?.text ?? '') && pay360.nowRow && pay360.launchRow && pay360.nowRow.bg !== pay360.launchRow.bg && (payGap ?? -1) >= 12 && pay360.pt === '10px' && pay360.pb === '16px' && (pay360.scrollW ?? 999) <= 360,
+      "⑯ 라이브 360×800 — 05b 페이월: CTA '결제 없이 30일 체험 켜기' · 무료 한도 기준 줄이 '패스에서 열려요' 격자 안 · 지금(초록)/출시 후(호박) 띠 분리 · 아코디언 끝 여유 ≥12px · CTA pt 10px/pb 16px · 가로 넘침 0",
+      pay360.cta?.text === '결제 없이 30일 체험 켜기' && pay360.inUnlocks === true && /지금 쓰는 기기에서 세요/.test(pay360.basis?.text ?? '') && pay360.nowRow && pay360.launchRow && pay360.nowRow.bg !== pay360.launchRow.bg && (payGap ?? -1) >= 12 && pay360.pt === '10px' && pay360.pb === '16px' && (pay360.scrollW ?? 999) <= 360,
       `cta "${pay360.cta?.text}" · basis "${(pay360.basis?.text ?? '').slice(0, 40)}" inUnlocks=${pay360.inUnlocks} · rowBg ${pay360.nowRow?.bg} / ${pay360.launchRow?.bg} · tail ${pay360.tailBottom} ≤ cta ${pay360.ctaTop} (여유 ${payGap}px) · pt=${pay360.pt} pb=${pay360.pb} · scroll ${pay360.scrollTop}/${pay360.scrollMax} · scrollW=${pay360.scrollW}`,
     );
     const payPill360 = await p.evaluate(() => {
@@ -1346,8 +1346,8 @@ try {
     return { done: one('sample-preview-done'), tryPass: one('sample-preview-try-pass'), scrollW: document.documentElement.scrollWidth };
   });
   rec(
-    "⑥c 라이브 샘플 모달 CTA — '닫기' 와 '30일 체험 켜기' 나란히(같은 행 · 40px 이상 · 브랜드 채움 · v23.110 ①)",
-    Boolean(sampleCta.done && sampleCta.tryPass) && /닫기/.test(sampleCta.done?.text ?? '') && /30일 체험 켜기/.test(sampleCta.tryPass?.text ?? '') && !/무료로 써 보기/.test(sampleCta.tryPass?.text ?? '') && Math.abs((sampleCta.done?.top ?? 0) - (sampleCta.tryPass?.top ?? 99)) <= 2 && (sampleCta.done?.h ?? 0) >= 40 && (sampleCta.tryPass?.h ?? 0) >= 40 && sampleCta.tryPass?.bg === 'rgb(49, 134, 255)' && (sampleCta.tryPass?.right ?? 999) <= 390 && sampleCta.scrollW <= 390,
+    "⑥c 라이브 샘플 모달 CTA — '닫기' 와 '결제 없이 30일 체험 켜기' 나란히(같은 행 · 40px 이상 · 브랜드 채움 · v23.110 ①)",
+    Boolean(sampleCta.done && sampleCta.tryPass) && /닫기/.test(sampleCta.done?.text ?? '') && /결제 없이 30일 체험 켜기/.test(sampleCta.tryPass?.text ?? '') && !/무료로 써 보기/.test(sampleCta.tryPass?.text ?? '') && Math.abs((sampleCta.done?.top ?? 0) - (sampleCta.tryPass?.top ?? 99)) <= 2 && (sampleCta.done?.h ?? 0) >= 40 && (sampleCta.tryPass?.h ?? 0) >= 40 && sampleCta.tryPass?.bg === 'rgb(49, 134, 255)' && (sampleCta.tryPass?.right ?? 999) <= 390 && sampleCta.scrollW <= 390,
     sampleCta.tryPass ? `닫기 ${sampleCta.done?.w}×${sampleCta.done?.h} · CTA ${sampleCta.tryPass?.w}×${sampleCta.tryPass?.h} "${sampleCta.tryPass?.text}" bg=${sampleCta.tryPass?.bg}` : 'CTA 없음',
   );
   await p.waitForTimeout(300);

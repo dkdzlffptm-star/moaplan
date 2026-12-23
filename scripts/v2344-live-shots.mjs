@@ -316,7 +316,7 @@ try {
     rec('② 기준 줄이 비교표 머리 바로 위', Boolean(pay?.baseline?.text) && pay.baseline.bottom <= (pay?.head?.top ?? 0) + 2, `기준 ${pay?.baseline?.bottom} → 머리 ${pay?.head?.top}`);
     rec('② 기준 줄 문구 = 지금은 전부 무료 · 출시 후 3,900원', /지금은 전부 무료/.test(pay?.baseline?.text ?? '') && /정식 출시 후/.test(pay?.baseline?.text ?? ''), pay?.baseline?.text ?? '없음');
     rec('② 화면의 3,900원은 1회(중복 없음)', pay?.money === 1, `${pay?.money}회`);
-    rec('② CTA 는 베타 무료 체험 30일', /(베타 무료 체험 30일 켜기|베타 기간 무료로 써 보기|30일 체험 켜기)/.test(pay?.cta ?? ''), pay?.cta ?? '없음');
+    rec('② CTA 는 베타 무료 체험 30일', /(베타 무료 체험 30일 켜기|베타 기간 무료로 써 보기|결제 없이 30일 체험 켜기)/.test(pay?.cta ?? ''), pay?.cta ?? '없음');
     await shot('03-paywall');
     await page.keyboard.press('Escape').catch(() => undefined);
     await page.waitForTimeout(400);

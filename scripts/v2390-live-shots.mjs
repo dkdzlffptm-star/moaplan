@@ -15,7 +15,7 @@
  *   평가용 10장(고정 v23.89 = v23.88 과 같은 10장): 00-home · 05h-landmark-followup · 03-map-basic · 03c-map-badges-open · 04b-home-density · 05-paywall-boundary · 05b-paywall-example · 06a-me-top · 05-guest-save-sheet · 05c-sample-report
  *   v23.90 — ⑤f 랜드마크 1탭 완료 토스트를 상단 컴팩트 알약(헤더 아래 104px · 지도 겹침 0 · 눌러 닫기)으로 + 후속 안내 중 미니 칩 '이 기기에만 저장'(guest-device-chip 20px) 유지 · ⑧-2 마이 배너 3줄 슬림화 · ②b 외부 길찾기 보이는 36px(누름 44px) · ⑤j 07b 해외 안내 줄 잘림 0
  *   v23.86 — ⑥⑦ 컷 구분(05b = '자세한 이용 안내' 펼침) · ⑧ 06a-me-top(마이 상단 백업·복원 카드) 추가
- *   v23.76 — 빈 일정 Day 탭 마이크로 안내 · 샘플 모달 CTA '무료로 써 보기' · 게스트 시트 통합 안내(하단 kakao 상자 0) · 페이월 CTA '30일 체험 켜기'
+ *   v23.76 — 빈 일정 Day 탭 마이크로 안내 · 샘플 모달 CTA '무료로 써 보기' · 게스트 시트 통합 안내(하단 kakao 상자 0) · 페이월 CTA '결제 없이 30일 체험 켜기'
  *
  *   npm run v2389-live-shots
  */
@@ -690,8 +690,8 @@ try {
     pro ? `l${pro.lines} "${pro.text.slice(0, 64)}" · 칩 "${pro.chip}" · 기준줄 fs=${pro.baselineFs} · topChip=${pro.topChip} optSub=${pro.optSub} · 경계카드 아래 ${pro.glanceBottom} / CTA 위 ${pro.ctaTop}` : '없음',
   );
   rec(
-    "⑥d 라이브 페이월 CTA — '30일 체험 켜기' · 아래 칩 '실결제 없음'",
-    /30일 체험 켜기/.test(pro?.ctaText ?? '') && /실결제 없음/.test(pro?.chip ?? ''),
+    "⑥d 라이브 페이월 CTA — '결제 없이 30일 체험 켜기' · 아래 칩 '실결제 없음'",
+    /결제 없이 30일 체험 켜기/.test(pro?.ctaText ?? '') && /실결제 없음/.test(pro?.chip ?? ''),
     `CTA "${pro?.ctaText ?? ''}" · 칩 "${pro?.chip ?? ''}"`,
   );
   const passItems = await p.evaluate(() => {

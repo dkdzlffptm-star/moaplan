@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.114', BUILD_TAG);
-  ok(pkg.version === '0.8.114', pkg.version);
+  ok(BUILD_TAG === 'v23.115', BUILD_TAG);
+  ok(pkg.version === '0.8.115', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -136,7 +136,7 @@ check("⑤ 팀 패스 상태 문구 — '실결제 없음' 한 곳 + 고지는 �
   ok(!/결제 없/.test(noteBlock), '고지가 칩의 결제 없음 문구를 되풀이한다');
   ok(!/베타/.test(noteBlock), "고지 문장 안에 '베타'가 들어갔다(v2340 계약)");
   ok((row.match(/결제 없|실결제 없/g) ?? []).length === 1, '결제 없음 문구가 CTA 근처에서 한 곳 이상이다');
-  ok(/data-testid="pro-trial-start"/.test(pro) && /(30일 체험 켜기|30일 체험 켜기|베타 기간 무료로 써 보기)/.test(pro), 'CTA 라벨 회귀');
+  ok(/data-testid="pro-trial-start"/.test(pro) && /(결제 없이 30일 체험 켜기|결제 없이 30일 체험 켜기|베타 기간 무료로 써 보기)/.test(pro), 'CTA 라벨 회귀');
   return '칩 = 실결제 없음 · 고지 = 누르면 바로 켜져요 · 결제 없음 1곳';
 });
 

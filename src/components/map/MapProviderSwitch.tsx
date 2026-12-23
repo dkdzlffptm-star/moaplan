@@ -66,6 +66,15 @@ export function MapProviderSwitch({
             type="button"
             onClick={() => setChoice(tab.key)}
             aria-pressed={shown}
+            aria-disabled={replaced || undefined}
+            title={
+              replaced
+                ? tr(
+                    '지금은 지도 연결이 안 돼 기본 지도로 보여 주고 있어요 — 연결이 돌아오면 구글맵으로 바뀌어요',
+                    'Showing the basic map for now — Google map returns when it reconnects',
+                  )
+                : undefined
+            }
             aria-label={
               replaced
                 ? tr(`${tab.label} — 지금은 기본 지도로 보여 주고 있어요`, `${tab.label} — showing the basic map for now`)
@@ -89,7 +98,10 @@ export function MapProviderSwitch({
           >
             {/* v23.114 ③ — Gemini: '구글맵 대체' 탭이 활성 탭처럼 보여 눌러 볼 가능성이 남는다.
                 라벨 명도를 ink-soft(6.6:1)보다 한 단계 낮은 #606B78(5.0:1, 4.5:1 이상 유지)로 낮추고, '대체' 표시를 회색 알약으로 분명히 해 폴백 상태를 읽게 한다.
-                 폴백 탭 폭 증가(+8px)가 상단 바(탭+크게+지도 조작)를 넘치지 않도록 탭 좌우 여백을 px-2.5→px-1.5 로 줄여 24px 확보한다(v23.114 ③). */}
+                v23.115 ④ — 대비 실측 근거(Haiku 5.5 오해 해소): 라벨 #606B78 은 흰색 50% 배경이 컨테이너 #E9EDF3 위에 얹힌 실효 배경(#F4F6F9)에서 5.01:1,
+                '대체' 알약 글자 ink-soft(#4E5968)는 #DCE2EA 위에서 5.46:1 — 둘 다 WCAG AA(4.5:1) 이상.
+                폴백 탭 폭 증가(+8px)가 상단 바(탭+크게+지도 조작)를 넘치지 않도록 탭 좌우 여백을 px-2.5→px-1.5 로 줄여 24px 확보한다(v23.114 ③).
+                폴백으로 대체된 탭에는 aria-disabled 와 title(이유·복귀 안내)을 붙여 '지금 누를 수 없는 상태'임을 보조기술·롱프레스에도 알린다(v23.115 ④). */}
             {tab.label}
             {replaced && (
               <span

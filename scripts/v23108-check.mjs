@@ -1,10 +1,10 @@
 /**
  * v23.110 화면 검증 (데모, 390×844 · 360×800) — v23.107 제3자 외부 평가 후보 3항목의 실제 화면
- *   ① 05c 견본 모달 CTA '30일 체험 켜기' — 페이월 CTA 와 같은 용어 · 40px · 한 줄 · '무료로 써 보기' 0 · 390/360
+ *   ① 05c 견본 모달 CTA '결제 없이 30일 체험 켜기' — 페이월 CTA 와 같은 용어 · 40px · 한 줄 · '무료로 써 보기' 0 · 390/360
  *   ② 모달·시트 딤·블러 한 단계 더 — 페이월(Modal) rgba(11,18,32,0.7) + blur 4px · 게스트 저장 시트(Modal) · 공유 시트(Sheet) 0.65 + blur 4px
  *   ③ 지도 하단 안내 1줄 압축(③ 항목, 구글맵 요청 차단) — 폴백 상자 한 줄(고지 13px 왼쪽 + 지도 안내 토글·출처 배지 오른쪽) ·
  *      카드 h ≤ 44 · 파란 구글맵 동선 버튼 0(외부 지도 길찾기 알약 36px 로 통일) · map-note h ≤ 100/120 · 펼침 배지 4개 한 줄
- *   ④ 버전 0.8.114 (v23.114) · ⑤ pageerror 0
+ *   ④ 버전 0.8.115 (v23.115) · ⑤ pageerror 0
  *
  *   npm run build:demo && npm run verify:v23108
  */
@@ -72,7 +72,7 @@ const enterGuest = async (p) => {
     await p.waitForTimeout(2200);
   }
 };
-const NEW_CTA = '30일 체험 켜기';
+const NEW_CTA = '결제 없이 30일 체험 켜기';
 const overlayOf = () => {
   const dlg = document.querySelector('[role="dialog"]');
   if (!dlg) return null;
@@ -82,7 +82,7 @@ const overlayOf = () => {
 };
 
 try {
-  /* ① 05c 견본 모달 CTA '30일 체험 켜기' (390 / 360) */
+  /* ① 05c 견본 모달 CTA '결제 없이 30일 체험 켜기' (390 / 360) */
   {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'ko-KR', timezoneId: 'Asia/Seoul' });
     await ctx.addInitScript(initScript);
@@ -232,7 +232,7 @@ try {
       await p.setViewportSize({ width: w, height: h });
       await p.waitForTimeout(500);
       const M = await readNote();
-      /* v23.114 ② 계약 갱신 — 보이는 고지는 sr-only 로 가고 토글 + 출처 배지만 가운데 한 줄. */
+      /* v23.115 ② 계약 갱신 — 보이는 고지는 sr-only 로 가고 토글 + 출처 배지만 가운데 한 줄. */
       const centered = Boolean(M.block && M.toggle && M.source) &&
         Math.abs((M.block.l + M.block.r) / 2 - (M.toggle.l + M.source.r) / 2) <= 8 &&
         (M.toggle.r ?? 9999) <= (M.source.l ?? 0) + 1;

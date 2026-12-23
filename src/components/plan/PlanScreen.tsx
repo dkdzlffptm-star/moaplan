@@ -2212,19 +2212,8 @@ export function PlanScreen({
     /* v23.71 ⑤ — 빈 일정 협업 트리거 칩 '일행 초대'가 헤더 공유 버튼과 같은 흐름을 연다. */
     onOpenShare: openShareFlow,
     onOpenMapPicker: () => setMapPickerOpen(true),
-    /* v23.87 33 — 랜드마크 1탭 뒤 다음 행동 안내: 지도 보기(지도로 스크롤) · 안내 닫기 */
-    onShowRouteMap: () => {
-      setShowMap(true);
-      /* v23.87 교차검증 제안 — 고정 80ms 대신 두 프레임 뒤로 미뤄 지도 마운트를 기다린다. */
-      const jump = () => {
-        requestAnimationFrame(() => {
-          requestAnimationFrame(() => {
-            document.querySelector('[data-map-scope]')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          });
-        });
-      };
-      jump();
-    },
+    /* v23.87 33 — 랜드마크 1탭 뒤 다음 행동 안내: 안내 닫기.
+       v23.115 ② — 상단 띠의 '지도 보기'(지도로 스크롤)는 바로 아래 지도 카드와 중복 동선이라 덜어냈다(핸들러·prop 제거). */
     onDismissLandmarkFollowUp: () => {
       clearLandmarkFollowTimer();
       setLandmarkFollowUp(null);

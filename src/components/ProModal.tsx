@@ -487,8 +487,9 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
                 지금 하는 일(무료로 켜기)만 말하고, 결제 여부는 버튼 아래 한 줄이 맡는다.
                 v23.98 ③ — '베타'가 기준 줄·칩·CTA 세 곳에 겹쳐 보이던 것을 기준 줄(pro-status-now) 한 곳으로 모은다
                 (Claude Haiku 5.5: 세 번 반복). CTA 는 하는 일만 '30일 무료 체험 켜기'로 짧게 말한다. */}
-            {/* v23.106 ① — CTA 는 하는 일만. 지금 조건은 아래 칩 한 곳이 말한다. */}
-            {tr('30일 체험 켜기', 'Start the 30-day trial')}
+            {/* v23.106 ① — CTA 는 하는 일만. 지금 조건은 아래 칩 한 곳이 말한다.
+                v23.115 ⑤ — Haiku: CTA 에 '결제 없이' 추가(한 곳 계약 그대로). */}
+            {tr('결제 없이 30일 체험 켜기', 'Start the 30-day trial')}
           </button>
         )}
         {!pro && (

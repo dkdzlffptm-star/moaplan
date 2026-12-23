@@ -132,7 +132,7 @@ check('⑤ 지도 +/− 버튼과 저작권 표기 사이 여백 ≥ 16px', () =
 // ⑥ 페이월 대비
 check('⑥ 페이월 — 베타 배지·비교표 머리·옵션 힌트 대비 4.5:1 이상', () => {
   const pro = read('src/components/ProModal.tsx');
-  ok(pro.includes('text-[#8A6A24]'), '베타 배지 색이 바뀌지 않았다(v23.114 ③ 톤 다운)');
+  ok(pro.includes('text-[#8A6A24]'), '베타 배지 색이 바뀌지 않았다(v23.115 ③ 톤 다운)');
   ok(!pro.includes('text-[#B3760A]'), '옛 베타 배지 색(#B3760A)이 남아 있다');
   /* v23.84 ④ — 접힌 비교표를 걷어내고 '패스에서 열려요' 격자가 무료→패스 대비를 맡는다(값은 brand-700). */
   ok(!/text-center text-brand"/.test(pro), '패스 값이 text-brand 그대로다');

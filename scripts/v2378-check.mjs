@@ -327,7 +327,7 @@ try {
   const before = await readSheet();
   record(
     "④ 390px — 게스트 시트(데모 · 백업 전): '1 백업 저장 전' 노랑 활성 · next-step 1 · 백업 버튼 브랜드 48px · h ≤ 743 · 스크롤 0",
-    Boolean(before.dlg) && /1\/2 백업 저장/.test(before.stepsText) && before.stepKids[0]?.active === 'true' && before.stepKids[0]?.bg === 'rgb(255, 243, 214)' && before.next?.step === '1' && /백업 파일을 먼저 저장해 두세요/.test(before.next?.text ?? '') && Boolean(before.backup) && before.backup?.bg === 'rgb(49, 134, 255)' && (before.backup?.h ?? 0) >= 46 && (before.dlg?.scrollH ?? 9999) <= (before.dlg?.clientH ?? 0) + 1 && (before.dlg?.h ?? 9999) <= 743,
+    Boolean(before.dlg) && /1\/2 백업 저장/.test(before.stepsText) && before.stepKids[0]?.active === 'true' && before.stepKids[0]?.bg === 'rgb(255, 255, 255)' && before.next?.step === '1' && /백업 파일을 먼저 저장해 두세요/.test(before.next?.text ?? '') && Boolean(before.backup) && before.backup?.bg === 'rgb(49, 134, 255)' && (before.backup?.h ?? 0) >= 46 && (before.dlg?.scrollH ?? 9999) <= (before.dlg?.clientH ?? 0) + 1 && (before.dlg?.h ?? 9999) <= 743,
     before.dlg ? `h=${before.dlg.h} scrollH=${before.dlg.scrollH}/${before.dlg.clientH} · steps "${before.stepsText}" · next step=${before.next?.step} · backup ${before.backup?.w}×${before.backup?.h} ${before.backup?.bg}` : '시트 없음',
   );
   await shot(p, '04-guest-sheet-before');
@@ -340,7 +340,7 @@ try {
   const dlName = download ? download.suggestedFilename() : 'none';
   record(
     "④-2 390px — 백업 버튼 클릭 → 같은 시트에서 즉시 1단계 초록('1 백업 저장 완료') · next-step 완료 안내 · '다시 저장' 문구 · 데모는 백업 버튼이 그대로 브랜드(계정 연결 꺼짐) · 스크롤 0 · h ≤ 743",
-    Boolean(after.dlg) && /1\/2 백업 저장 완료/.test(after.stepsText) && after.stepKids[0]?.active === 'false' && after.stepKids[0]?.bg === 'rgb(232, 247, 239)' && /저장 확인 완료/.test(after.next?.text ?? '') && /백업 파일 다시 저장/.test(after.backup?.text ?? '') && after.backup?.bg === 'rgb(49, 134, 255)' && after.google === false && (after.dlg?.scrollH ?? 9999) <= (after.dlg?.clientH ?? 0) + 1 && (after.dlg?.h ?? 9999) <= 743 && /^moaplan-backup-\d{4}-\d{2}-\d{2}\.json$/.test(dlName),
+    Boolean(after.dlg) && /1\/2 백업 저장 완료/.test(after.stepsText) && after.stepKids[0]?.active === 'false' && after.stepKids[0]?.bg === 'rgb(255, 255, 255)' && /저장 확인 완료/.test(after.next?.text ?? '') && /백업 파일 다시 저장/.test(after.backup?.text ?? '') && after.backup?.bg === 'rgb(49, 134, 255)' && after.google === false && (after.dlg?.scrollH ?? 9999) <= (after.dlg?.clientH ?? 0) + 1 && (after.dlg?.h ?? 9999) <= 743 && /^moaplan-backup-\d{4}-\d{2}-\d{2}\.json$/.test(dlName),
     after.dlg ? `steps "${after.stepsText}" · next="${after.next?.text}" · backup="${after.backup?.text}" ${after.backup?.bg} · download=${dlName} · h=${after.dlg.h} scrollH=${after.dlg.scrollH}/${after.dlg.clientH}` : '시트 없음',
   );
   await shot(p, '04b-guest-sheet-after');

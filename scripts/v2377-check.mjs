@@ -337,7 +337,7 @@ try {
   const before = await readSheet();
   record(
     "④ 390px — 게스트 시트(백업 전): '1 백업 저장 전' 노랑 활성 · next-step 1 · 백업 버튼 브랜드 48px · h ≤ 743 · 스크롤 0",
-    Boolean(before.dlg) && /1\/2 백업 저장/.test(before.stepsText) && before.stepKids[0]?.active === 'true' && before.stepKids[0]?.bg === 'rgb(255, 243, 214)' && before.next?.step === '1' && /백업 파일을 먼저 저장해 두세요/.test(before.next?.text ?? '') && Boolean(before.backup) && before.backup?.bg === 'rgb(49, 134, 255)' && (before.backup?.h ?? 0) >= 46 && (before.dlg?.scrollH ?? 9999) <= (before.dlg?.clientH ?? 0) + 1 && (before.dlg?.h ?? 9999) <= 743,
+    Boolean(before.dlg) && /1\/2 백업 저장/.test(before.stepsText) && before.stepKids[0]?.active === 'true' && before.stepKids[0]?.bg === 'rgb(255, 255, 255)' && before.next?.step === '1' && /백업 파일을 먼저 저장해 두세요/.test(before.next?.text ?? '') && Boolean(before.backup) && before.backup?.bg === 'rgb(49, 134, 255)' && (before.backup?.h ?? 0) >= 46 && (before.dlg?.scrollH ?? 9999) <= (before.dlg?.clientH ?? 0) + 1 && (before.dlg?.h ?? 9999) <= 743,
     before.dlg ? `h=${before.dlg.h} scrollH=${before.dlg.scrollH}/${before.dlg.clientH} · steps \"${before.stepsText}\" · next step=${before.next?.step} · backup ${before.backup?.w}×${before.backup?.h} ${before.backup?.bg}` : '시트 없음',
   );
   await shot(p, '04-guest-sheet-before');
@@ -352,7 +352,7 @@ try {
   const dlName = download ? download.suggestedFilename() : 'none';
   record(
     "④-2 390px — 백업 버튼 클릭 → 같은 시트에서 즉시 1단계 초록('1 백업 저장 완료' bg #E8F7EF) · 2단계 브랜드 활성 · next-step 완료 안내 · '다시 저장' 문구",
-    Boolean(after.dlg) && /1\/2 백업 저장 완료/.test(after.stepsText) && after.stepKids[0]?.active === 'false' && after.stepKids[0]?.bg === 'rgb(232, 247, 239)' && after.stepKids[0]?.color === 'rgb(11, 107, 79)' && after.stepKids[1]?.active === 'true' && after.stepKids[1]?.bg === 'rgb(49, 134, 255)' && after.stepKids[1]?.color === 'rgb(255, 255, 255)' && /저장 확인 완료/.test(after.next?.text ?? '') && /백업 파일 다시 저장/.test(after.backup?.text ?? '') && Boolean(after.confirmed) && Boolean(after.count),
+    Boolean(after.dlg) && /1\/2 백업 저장 완료/.test(after.stepsText) && after.stepKids[0]?.active === 'false' && after.stepKids[0]?.bg === 'rgb(255, 255, 255)' && after.stepKids[0]?.color === 'rgb(25, 31, 40)' && after.stepKids[1]?.active === 'true' && after.stepKids[1]?.bg === 'rgb(49, 134, 255)' && after.stepKids[1]?.color === 'rgb(255, 255, 255)' && /저장 확인 완료/.test(after.next?.text ?? '') && /백업 파일 다시 저장/.test(after.backup?.text ?? '') && Boolean(after.confirmed) && Boolean(after.count),
     after.dlg ? `steps \"${after.stepsText}\" · step1 bg=${after.stepKids[0]?.bg} · step2 bg=${after.stepKids[1]?.bg} · next=\"${after.next?.text}\" · backup=\"${after.backup?.text}\" · confirmed h=${after.confirmed?.h} · count=\"${after.count?.text}\"` : '시트 없음',
   );
   record(

@@ -2,7 +2,7 @@
  * v23.110 단위 검증 — v23.103 제3자 외부 평가 후보(무료 범위)를 실제 코드로 확인한다.
  *   ① 버전·서비스워커 일치(package.json · version.ts · sw.js = 0.8.110 / v23.110) · 검사 3종 등록
  *   ② 00-home 상단 헤더 다이어트 — 날짜·일정 수 한 줄(home-date-row · home-stats) · pt-2 · 필터 mt-2 py-1.5 · 예시 안내 mt-1 py-0.5
- *   ③ 05 페이월 — CTA '30일 체험 켜기' · 칩 '실결제 없음' · 고지 '누르면 바로 켜져요' ·
+ *   ③ 05 페이월 — CTA '결제 없이 30일 체험 켜기' · 칩 '실결제 없음' · 고지 '누르면 바로 켜져요' ·
  *      무료 한도 기준 줄(pro-free-basis)이 '패스에서 열려요' 격자 안 · 숫자 되풀이 0 · 지금(초록 띠)/출시 후(호박 띠) 분리
  *   ④ 14 날씨 재시도 실패 — 인라인 '잠시 뒤 다시 시도해 주세요.' 한 줄(실패 사실은 상단 토스트가 말함)
  *   ⑤ 06b 로그인 직후 마이 — 3단계 체크리스트(me-login-restore-steps) + 기존 한 줄 유지 · 노출 조건 그대로
@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.114', BUILD_TAG);
-  ok(pkg.version === '0.8.114', pkg.version);
+  ok(BUILD_TAG === 'v23.115', BUILD_TAG);
+  ok(pkg.version === '0.8.115', pkg.version);
   for (const name of ['verify:v23104:unit', 'verify:v23104', 'v23104-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -69,9 +69,9 @@ check('② 00-home 상단 헤더 다이어트 — 날짜·일정 수 한 줄(hom
 });
 
 /* ③ */
-check("③ 05 페이월 — CTA '30일 체험 켜기' · 무료 한도 기준 줄을 '패스에서 열려요' 격자 안으로 통합 · 지금/출시 후 두 띠 분리", () => {
+check("③ 05 페이월 — CTA '결제 없이 30일 체험 켜기' · 무료 한도 기준 줄을 '패스에서 열려요' 격자 안으로 통합 · 지금/출시 후 두 띠 분리", () => {
   const pm = code('src/components/ProModal.tsx');
-  ok(/tr\('30일 체험 켜기', 'Start the 30-day trial'\)/.test(pm), 'CTA 라벨이 체험·결제 없음 문구가 아니다');
+  ok(/tr\('결제 없이 30일 체험 켜기', 'Start the 30-day trial'\)/.test(pm), 'CTA 라벨이 체험·결제 없음 문구가 아니다');
   ok(/tr\('실결제 없음', 'No real payment'\)/.test(pm), 'CTA 칩이 바뀌었다');
   ok(/'누르면 바로 켜져요',\s*'Turns on right away',?\s*\)/.test(pm), 'CTA 고지가 바뀌었다');
   /* 무료 한도 기준 줄은 상단 회색 상자가 아니라 '패스에서 열려요' 격자 안에 있다 */
@@ -88,7 +88,7 @@ check("③ 05 페이월 — CTA '30일 체험 켜기' · 무료 한도 기준 �
   ok(!/포토북은 일정당 30장까지 무료예요/.test(pm), '상단 안내에 포토북 30장 숫자가 아직 있다');
   /* 지금(초록 띠) / 출시 후(호박 띠) 분리 */
   ok(/<div className="border-b border-\[#EEF1F5\] text-center text-\[12px\]" data-testid="pro-free-baseline">/.test(pm), '기준 줄 상자 컨테이너가 아니다');
-  ok(/<div className="flex items-center justify-center gap-1 bg-\[#F4F9F6\] px-1 py-\[1px\]" data-testid="pro-status-now-row">/.test(pm) && !/pro-status-launch-row/.test(pm), 'v23.114 ② 한 줄 상태 띠(초록 배경 한 줄 · 두 띠 분리 없음)가 아니다');
+  ok(/<div className="flex items-center justify-center gap-1 bg-\[#F4F9F6\] px-1 py-\[1px\]" data-testid="pro-status-now-row">/.test(pm) && !/pro-status-launch-row/.test(pm), 'v23.115 ② 한 줄 상태 띠(초록 배경 한 줄 · 두 띠 분리 없음)가 아니다');
   ok(/tr\('지금 베타 · 이 기기만', 'Beta now · this device only'\)/.test(pm), '기준 줄(지금) 문구가 바뀌었다');
   ok(/tr\('출시 후 1명 결제 · 최대 10명', 'After launch: 1 payer · up to 10'\)/.test(pm), '기준 줄(출시 후) 문구가 바뀌었다');
   const outsideTerms = pm.replace(/<details[\s\S]*?<\/details>/g, '');
@@ -97,7 +97,7 @@ check("③ 05 페이월 — CTA '30일 체험 켜기' · 무료 한도 기준 �
   ok(!/베타/.test(pm.slice(pm.indexOf('data-testid="pro-trial-start"') - 200, pm.indexOf('data-testid="pro-trial-start"') + 1200)), 'CTA·칩·고지에 베타가 들어갔다(기준 줄 한 곳 계약)');
   const chk = read('scripts/v23104-check.mjs');
   ok(/pro-status-now-row/.test(chk) && /pro-status-launch/.test(chk) && /inUnlocks/.test(chk), '화면 검사가 무료 한도 통합·한 줄 상태 띠를 확인하지 않는다');
-  return "CTA '30일 체험 켜기' · pro-free-note 가 pro-pass-unlocks 안 · 기준 문단 '무료 한도는 이 기기 기준 · 항목별 한도는 아래 표' · 지금(초록)/출시 후(호박) 띠 분리";
+  return "CTA '결제 없이 30일 체험 켜기' · pro-free-note 가 pro-pass-unlocks 안 · 기준 문단 '무료 한도는 이 기기 기준 · 항목별 한도는 아래 표' · 지금(초록)/출시 후(호박) 띠 분리";
 });
 
 /* ④ */

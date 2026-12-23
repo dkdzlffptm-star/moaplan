@@ -177,7 +177,7 @@ try {
       pay.groups.every((g) => g.fs === 12 && g.lh === 18) &&
       facts.every((f) => pay.text.includes(f)) && pay.hasBullet === false &&
       pay.money === 1 &&
-      (pay.h ?? 999) <= 410 /* v23.114 ① 불릿화로 문단 줄 수 증가(실측 398) — 410 이하 유지 */ && pay.scrollW <= w; /* v23.95 ④ 베타 기간 문장 +18px */
+      (pay.h ?? 999) <= 410 /* v23.115 ① 불릿화로 문단 줄 수 증가(실측 398) — 410 이하 유지 */ && pay.scrollW <= w; /* v23.95 ④ 베타 기간 문장 +18px */
     record(
       `① ${w}px — 페이월 이용 안내 3묶음(지금 (베타) / 정식 출시 후 / 데이터·복원 · 12px/18px) · 불릿 7줄 제거 · 약관 사실 유지 · h ≤ ${w === 390 ? 280 : 320} · 3,900원 1곳 · 넘침 0`,
       okPay,
@@ -318,29 +318,29 @@ try {
   const okFollow =
     Boolean(chipName) && Boolean(follow.strip) &&
     follow.text?.text === '지도에 1번 핀이 찍혔어요' && follow.text?.fs === 12 &&
-    follow.map?.text === '지도 보기' && follow.map?.bg === 'rgb(49, 134, 255)' && (follow.map?.h ?? 0) >= 30 &&
-    follow.add?.text === '다음 장소 추가' && follow.add?.bg === 'rgb(255, 255, 255)' &&
+    follow.map === null &&
+    follow.add?.text === '다음 장소 추가' && follow.add?.bg === 'rgb(49, 134, 255)' && (follow.add?.h ?? 0) >= 30 &&
     Boolean(follow.close) && /닫기/.test(follow.close?.aria ?? '') &&
     (toastSeen ?? '') === `Day 1에 추가했어요 · ${chipName}` &&
-    Math.abs((follow.map?.top ?? 0) - (follow.add?.top ?? 9)) <= 1 &&
     (follow.strip?.h ?? 999) <= 48 &&
     follow.strip?.left >= 0 && (follow.strip?.right ?? 9999) <= follow.vw && follow.scrollW <= 390;
   record(
-    "③ 390px — 랜드마크 1탭 뒤 '지도에 1번 핀이 찍혔어요' 안내 + [지도 보기](브랜드)·[다음 장소 추가]·닫기 · 토스트 'Day 1에 추가했어요 · 장소' · 한 줄 h ≤ 48 · 넘침 0",
+    "③ 390px — 랜드마크 1탭 뒤 '지도에 1번 핀이 찍혔어요' 안내 + [다음 장소 추가](브랜드 주 버튼)·닫기(상단 [지도 보기] 0 · v23.115 ②) · 토스트 'Day 1에 추가했어요 · 장소' · 한 줄 h ≤ 48 · 넘침 0",
     okFollow,
     follow.strip ? `strip ${follow.strip.w}×${follow.strip.h}@${follow.strip.left}~${follow.strip.right} · text \"${follow.text?.text}\" fs=${follow.text?.fs} · map ${follow.map?.w}×${follow.map?.h} ${follow.map?.bg} · add ${follow.add?.w}×${follow.add?.h} · close aria=\"${follow.close?.aria}\" · toast \"${toastSeen}\" → 토스트 사라진 뒤 배너 · scrollW=${follow.scrollW}` : `안내 없음(chip=${chipName || '없음'})`,
   );
   await shot(p, '03-landmark-followup');
-  await p.getByTestId('landmark-next-map').click().catch(() => undefined);
-  await p.waitForTimeout(1000);
+  await p.waitForTimeout(600);
   const afterMap = await p.evaluate(() => {
     const m = document.querySelector('[data-map-scope]')?.getBoundingClientRect();
-    return { mapTop: m ? Math.round(m.top) : null, vh: window.innerHeight, strip: Boolean(document.querySelector('[data-testid="landmark-next-action"]')) };
+    const strip = document.querySelector('[data-testid="landmark-next-action"]');
+    const add = strip?.querySelector('[data-testid="landmark-next-add"]');
+    return { mapTop: m ? Math.round(m.top) : null, vh: window.innerHeight, strip: Boolean(strip), mapBtn: Boolean(strip?.querySelector('[data-testid="landmark-next-map"]')), addBg: add ? getComputedStyle(add).backgroundColor : null };
   });
   record(
-    '③-b [지도 보기] 클릭 — 지도 동선 카드로 스크롤되어 지도 상단이 화면 안(0 ≤ top ≤ 400)에 들어옴',
-    afterMap.mapTop !== null && afterMap.mapTop >= 0 && afterMap.mapTop <= 400,
-    `mapTop=${afterMap.mapTop} (vh=${afterMap.vh})`,
+    '③-b 상단 띠 [지도 보기] 없음(v23.115 ② — 지도 카드와 중복 동선 정리) · 지도 카드는 바로 아래 화면 안(0 ≤ top ≤ 600) · [다음 장소 추가]가 브랜드 주 버튼',
+    afterMap.strip === true && afterMap.mapBtn === false && afterMap.addBg === 'rgb(49, 134, 255)' && afterMap.mapTop !== null && afterMap.mapTop >= 0 && afterMap.mapTop <= 600,
+    `mapTop=${afterMap.mapTop} (vh=${afterMap.vh}) · mapBtn=${afterMap.mapBtn} · addBg=${afterMap.addBg}`,
   );
   await p.getByTestId('landmark-next-add').click().catch(() => undefined);
   await p.waitForTimeout(900);
@@ -369,14 +369,14 @@ try {
   for (let i = 0; i < 30; i += 1) { if (await p.getByTestId('landmark-next-action').count()) break; await p.waitForTimeout(200); }
   await p.waitForTimeout(350);
   const follow360 = await readFollow();
-  const fit360 = Boolean(follow360.strip) && follow360.strip?.left >= 0 && (follow360.strip?.right ?? 9999) <= follow360.vw && follow360.scrollW <= 360 && (follow360.strip?.h ?? 999) <= 76 && (follow360.map?.right ?? 9999) <= follow360.vw && (follow360.add?.right ?? 9999) <= follow360.vw;
+  const fit360 = Boolean(follow360.strip) && follow360.strip?.left >= 0 && (follow360.strip?.right ?? 9999) <= follow360.vw && follow360.scrollW <= 360 && (follow360.strip?.h ?? 999) <= 76 && follow360.map === null && (follow360.add?.right ?? 9999) <= follow360.vw;
   await p.getByTestId('landmark-next-close').click().catch(() => undefined);
   await p.waitForTimeout(350);
   const closedStrip = await p.evaluate(() => Boolean(document.querySelector('[data-testid="landmark-next-action"]')));
   record(
     '③-d 360px — 다음 행동 안내 넘침 0(한 줄 또는 자연 줄바꿈 h ≤ 76) · 닫기 클릭 시 안내 사라짐',
     fit360 && closedStrip === false,
-    follow360.strip ? `strip ${follow360.strip.w}×${follow360.strip.h}@${follow360.strip.left}~${follow360.strip.right} (vw=${follow360.vw}) · map right=${follow360.map?.right} add right=${follow360.add?.right} · scrollW=${follow360.scrollW} · 닫힘=${!closedStrip}` : '안내 없음',
+    follow360.strip ? `strip ${follow360.strip.w}×${follow360.strip.h}@${follow360.strip.left}~${follow360.strip.right} (vw=${follow360.vw}) · mapBtn=${follow360.map ? '있음' : '없음'} add right=${follow360.add?.right} · scrollW=${follow360.scrollW} · 닫힘=${!closedStrip}` : '안내 없음',
   );
   if (follow360.strip) await shot(p, '03c-landmark-360');
   await p.setViewportSize({ width: 390, height: 844 });

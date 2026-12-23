@@ -55,7 +55,7 @@ d['rounds'].append({
         },
     },
     'guests': 'auth.users 7계정 유지 — 회차 시작 7 · A10 16r3 게스트 3 생성·재로그인 → _a10-cleanup 204×3 → verify:accounts → 7 · v23108 라이브 검사(게스트 1→delete_my_account 204) → 잔존 1(8600af9d · 23:25 생성) → verify:accounts --sweep → 7 · directions:live 17/17(204) → 7 · verify:invite 47/47 → 7 · 최종 verify:accounts 7.',
-    'ux': 'v23.108 — v23.107 3자 평가 후보 반영(무료 범위): ① 05c 견본 모달 CTA 용어 통일 — "무료로 써 보기" → "30일 체험 켜기"(en "Start the 30-day trial" · 페이월 CTA 와 같은 용어 · 390/360 한 줄 h=40) ② 모달·시트 backdrop 딤·블러 한 상향 — Modal /60→/70 · Sheet /55→/65 · backdrop-blur 2px→4px (실측 rgba(11,18,32,0.7/0.65) + blur(4px)) ③ 국내 OSM 폴백 지도 하단 안내 1줄 압축 — 고지(13px)+지도 안내 토글+출처 배지를 한 상자 한 줄로(mapMetaHead 상수 · flex-wrap · max-[380px] 간격 보정), 파란 구글맵 동선 버튼은 해외 폴백 전용(fallbackRouteOnly), 길찾기는 외부 지도 길찾기 알약 36px · map-note 119→91px(펼침 124px) · 390/360 동일 · 누름 띠 mb-2.5 로 분리(겹침 0). 교차검증(gemini-ask · diff 7파일 +126/−116 · 3.8-flash 503×3 → 3.5-flash-lite 대체) [상]0/[중]0/[하]0. 구계약 갱신(버전 리터럴 109스크립트 · CTA 4파일 · 딤 3파일 · 지도 폴백 화면 4파일·단위 8파일).',
+    'ux': 'v23.108 — v23.107 3자 평가 후보 반영(무료 범위): ① 05c 견본 모달 CTA 용어 통일 — "무료로 써 보기" → "결제 없이 30일 체험 켜기"(en "Start the 30-day trial" · 페이월 CTA 와 같은 용어 · 390/360 한 줄 h=40) ② 모달·시트 backdrop 딤·블러 한 상향 — Modal /60→/70 · Sheet /55→/65 · backdrop-blur 2px→4px (실측 rgba(11,18,32,0.7/0.65) + blur(4px)) ③ 국내 OSM 폴백 지도 하단 안내 1줄 압축 — 고지(13px)+지도 안내 토글+출처 배지를 한 상자 한 줄로(mapMetaHead 상수 · flex-wrap · max-[380px] 간격 보정), 파란 구글맵 동선 버튼은 해외 폴백 전용(fallbackRouteOnly), 길찾기는 외부 지도 길찾기 알약 36px · map-note 119→91px(펼침 124px) · 390/360 동일 · 누름 띠 mb-2.5 로 분리(겹침 0). 교차검증(gemini-ask · diff 7파일 +126/−116 · 3.8-flash 503×3 → 3.5-flash-lite 대체) [상]0/[중]0/[하]0. 구계약 갱신(버전 리터럴 109스크립트 · CTA 4파일 · 딤 3파일 · 지도 폴백 화면 4파일·단위 8파일).',
     'evals': {
         'gemini': 8.3,
         'gemini_model': 'Google AI Pro 계정 · 브라우저 gemini.google.com · 헬륨 모드 · 이미지 17장(고정 10 + 보조 5 + 360×800 2) — 10장 8.3 → 17장 최종 8.3 (대화 98bc792648c4b550 · 8.4/8.6/8.4/8.1/8.1/8.3).',
@@ -69,7 +69,7 @@ d['rounds'].append({
 })
 
 d['note_v231108'] = (
-    'v23.108 (0.8.108) — v23.107 평가 후보 무료 범위 UX + 교차검증 반영: ① 05c 견본 모달 CTA 용어 통일("무료로 써 보기" → "30일 체험 켜기" · en 동기화 · 390/360 한 줄 h=40) · '
+    'v23.108 (0.8.108) — v23.107 평가 후보 무료 범위 UX + 교차검증 반영: ① 05c 견본 모달 CTA 용어 통일("무료로 써 보기" → "결제 없이 30일 체험 켜기" · en 동기화 · 390/360 한 줄 h=40) · '
     '② 모달·시트 딤·블러 한 상향(Modal 60→70% · Sheet 55→65% + backdrop-blur 2→4px) · '
     '③ 국내 OSM 폴백 지도 하단 안내 1줄 압축(고지+지도 안내 토글+출처 배지 한 상자 · mapMetaHead 상수 · flex-wrap+max-[380px] · 파란 구글맵 버튼은 해외 폴백 전용 · map-note 119→91px · 펼침 124px · 누름 띠 겹침 0). '
     '교차검증(gemini-ask · diff 7파일 +126/−116 · gemini-3.5-flash-lite 대체) [상]0/[중]0/[하]0. '
