@@ -1002,8 +1002,11 @@ try {
     /* v23.98 ④ — 완료 토스트가 뜬 동안은 후속 안내 배너를 미룬다(동시 노출 완화).
        먼저 토스트가 뜬 순간의 화면(토스트·힌트·자리 확보·배너 없음)을 실측하고, 토스트가 사라진 뒤 배너를 다시 실측한다. */
     /* v23.110 — 실서버 응답이 느린 회차(랜드마크 addItem+load 가 6초를 넘김)에 토스트를 놓치지 않도록 대기를 6초→12초로 늘린다. */
+    /* v23.124 — 직전 일정 생성 토스트(둘째 일정 백업 권유 4600ms 등)가 아직 떠 있을 수 있어 '아무 토스트'가 아니라
+       이 클릭의 완료 토스트('… 추가했어요')가 뜬 순간을 기다린다(옛 토스트로 루프가 일찍 끝나면 실서버 응답 전에 측정). */
     for (let i = 0; i < 80; i += 1) {
-      if (await p.getByTestId('toast').count()) break;
+      const seen = await p.evaluate(() => [...document.querySelectorAll('[data-testid="toast"]')].some((el) => /추가했어요/.test(el.innerText ?? '')));
+      if (seen) break;
       await p.waitForTimeout(150);
     }
     await p.waitForTimeout(350);

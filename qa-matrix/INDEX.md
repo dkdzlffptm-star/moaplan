@@ -540,3 +540,21 @@
 | 외부 평가 | Gemini Pro 이미지 20장 **8.7**(8.7/8.9/8.8/8.6/8.5/8.7 · 1차 10장 8.6 → 2차 20장 8.7 · 후보 ①③⑤⑥ PASS · ② PASS · ④ 로그인 화면 캡처 없어 확인 불가) · GPT-6 Luna 8.2(8.2/8.6/8.1/8.3/7.6/8.2 · 텍스트) · Haiku 5.5 8.0(8.2/8.4/8.0/8.5/7.3/8.0 · 텍스트 · ▲0.8) · **3자 평균 8.3**(▲0.3 · 목표 8.5까지 −0.2) — `qa-results/external_ai_evaluation_v23123.md` |
 | DB | `auth.users` **7계정 유지**(보호 7/7 · A10 19r2 게스트 3+3 → cleanup 204×3 + sweep · 라이브 검사 게스트 204 · directions:live·invite 게스트 204 → sweep) |
 | 배포 | main `e7f510c` → Vercel `assets/index-JLonwX9j.js` · gh-pages `assets/index-COXMn9DX.js` · 둘 다 0.8.123 (v23.123) · SW `moaplan-v23.123` |
+
+## 13라운드 실행 기록 (2026-12-25 · v23.124 — 13라운드 9차 / A10 19라운드 3차)
+
+| 항목 | 값 |
+| --- | --- |
+| 풀 | 13라운드 1~8차(2,563 + 1,900×7 = 15,863) 제외 풀 **6,574** (A01~A09·A11~A13 · 전체 22,437 − 15,863) |
+| 표본 | `scripts/_pick-round13b9-unit.mjs` (seed 0x13b9 · 1~8차 겹침 0) → **3,000건** 비례 층화 (A01 479·A02 196·A03 178·A04 30·A05 897·A06 262·A07 157·A08 102·A09 129·A11 57·A12 63·A13 450) |
+| 단위 배치 | `v23.124-r13b9` — 750×4 청크(`--only`, 순차) · **3,000/3,000 통과 · 0 실패** |
+| 누적 | **23,441 / 23,441 (100%)** 유지 — 13라운드 9차 누적 18,863건 소진(잔여 풀 3,574) |
+| A10 실서버 | 19라운드 3차 **180/180**(19r1·19r2 360건 제외 잔여 풀 644 · rls 126·limit 28·rpc 26 · seed 0x19b3 · `scripts/_pick-round19b3.mjs` · 90+90 · 141s·155s) → 19라운드 누적 **540/1,004** · 게스트 204 정리 + `verify:accounts --sweep` → 7 |
+| 결과 파일 | `qa-results/round13b9-c1~c4.json` · `qa-results/a10-r19b3-c1~c2.json` · `qa-results/round13b9-ids.json` · `qa-results/a10-r19b3-ids.json` |
+| UX·배포 | v23.124(0.8.124) — ① 로그인 화면 게스트 백업 한 줄 3단계 문구(`… — 백업 저장 → 로그인 → 마이에서 복원` · 2줄 h 41) + 라이브 캡처 `login-guest-backup-note` 평가 세트 포함 ② 마이 힌트 3단계 순서 정렬 ③ 지도 폴백 상자 안 '이동시간은 추정' 칩(`map-fallback-estimate` · 상자 h 28 · 칩 85×16) ④ 무료 vs 팀 패스 한 카드 비교(코드 변경 없음) ⑤ 게스트 둘째 일정 백업 권유(`takeSecondPlanNudge` · 4600ms · 첫 일정 토스트와 배타) |
+| 라이브·화면 | `v23124-live-shots` **138/138**(게스트 204 · 1x 43장 · 원본 48장 · quotaHit true OSM 폴백 · Open-Meteo 200) · 화면 88/88(신규 verify:v23124 16/16 · conc 2) · 단위 91종 실패 0(신규 v23124:unit 8/8) · directions 26/26 · ui 42/0 · qa 49/0 · pages 44/44 · v2334 13/13 · directions:live 17/17(게스트 204) · invite 47/47 |
+| 구계약 갱신 | `verify:qa` 목록 삭제→실행취소 커밋 경합 대기(MutationObserver 40ms vs 53ms · 구버전 재현) · v23123 unit/check(로그인 3단계 문구) · v2379 unit(마이 힌트) · v2373/v2388 unit(헤더 슬라이스 창) · v2353~2357 버전 리터럴 · v23124-live-shots(완료 토스트 '추가했어요' 대기) |
+| 교차검증 | Gemini 코드 리뷰(`.v23124_gemini_review_raw.md` · gemini-3.8-flash 정상 · 211.3s · tokens 14,160 · diff 213줄) **[상]0 [중]1 [하]2 — 승인** · 중1 반영(개수 무관 문구 '일정이 쌓였어요') · 하1 반영(영문 구두점) · 하2 수용 |
+| 외부 평가 | Gemini Pro 이미지 20장 **8.6**(8.8/8.7/8.6/8.7/8.4/8.6 · 1차 10장 8.5 → 2차 20장 8.6 · login-guest-backup-note 포함 · 후보 ①③④ PASS · ② 부분 · ⑤ 확인 불가) · GPT-6 Luna 8.3(8.4/8.6/8.1/8.4/7.8/8.3 · 텍스트) · Haiku 5.5 8.1(8.1/8.5/8.0/8.3/7.4/8.1 · 텍스트 · ▲0.1) · **3자 평균 8.3**(0.0 · 목표 8.5까지 −0.2) — `qa-results/external_ai_evaluation_v23124.md` |
+| DB | `auth.users` **7계정 유지**(보호 7/7 · A10 19r3 게스트 3×2 → 각 회차 204 정리 · 라이브 검사 게스트 204 · directions:live·invite 게스트 204 → sweep) |
+| 배포 | main `c05b88a` → Vercel `assets/index-URjkNLIh.js` · gh-pages `assets/index-C-AQB7pX.js` · 둘 다 0.8.124 (v23.124) · SW `moaplan-v23.124` |
