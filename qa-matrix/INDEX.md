@@ -472,6 +472,23 @@
 | 외부 평가 | Gemini Pro 이미지 18장 **8.5**(8.5/8.6/8.5/8.5/8.3/8.5 · 1차 10장 8.4 → 보조·360 8장 후 8.5) · GPT-6 Luna 8.3(8.4/8.6/8.3/8.2/7.7/8.3) · Haiku 5.5 7.9(7.6/8.2/8.0/8.3/6.8/7.9) · **3자 평균 8.2**(▼0.1 · 목표 8.5까지 −0.3) — `qa-results/external_ai_evaluation_v23119.md` |
 | DB | `auth.users` **7계정 유지**(보호 7/7 · A10 18r3 게스트 3 → cleanup 204×3 · 라이브 검사 게스트 204 · directions:live·invite 게스트 204 → sweep) |
 
+## 13라운드 실행 기록 (2026-12-24 · v23.121 — 13라운드 6차 / A10 18라운드 5차 완주)
+
+| 항목 | 값 |
+| --- | --- |
+| 풀 | 13라운드 1~5차(2,563 + 1,900×4 = 10,163) 제외 풀 **12,274** (A01~A09·A11~A13 · 전체 22,437 − 10,163) |
+| 표본 | `scripts/_pick-round13b6-unit.mjs` (seed 0x13b6 · 1~5차 겹침 0) → **1,900건** 비례 층화 (A01 303·A02 125·A03 113·A04 18·A05 568·A06 166·A07 100·A08 65·A09 82·A11 36·A12 39·A13 285) |
+| 단위 배치 | `v23.121-r13b6` — 475×4 청크(`--only`, 순차) · **1,900/1,900 통과 · 0 실패** |
+| 누적 | **23,441 / 23,441 (100%)** 유지 — 13라운드 6차 누적 12,063건 소진 |
+| A10 실서버 | 18라운드 5차 **284/284**(18r1~18r4 720 제외 **잔여 전량** · rls 198·limit 45·rpc 41 · seed 0x18b5 · `scripts/_pick-round18b5.mjs` · 95+95+94 · 155s·168s·141s) → 18라운드 **1,004/1,004 완주** |
+| 결과 파일 | `qa-results/round13b6-c1~c4.json` · `qa-results/a10-r18b5-c1~c3.json` · `qa-results/round13b6-ids.json` · `qa-results/a10-r18b5-accounts.json` |
+| UX·배포 | v23.121(0.8.121) — ① 05h '위치 공유' 토글 여백 정리(회색 점 제거 · px-1.5 6px · gap 4px · '상태만'/꺼짐 ink-soft 7.4:1 · 목적지 241≥240 · h 32) ② 페이월 체험 CTA 바로 아래 '실제 결제 없음 — 30일 뒤 자동으로 무료 플랜으로 돌아가요'(pro-cta-nopay 12px bold #0B6B4F · 390/360 한 줄 · dlg 633≤743) ③ 회귀 캡처 보강 3컷(05b-paywall-360-top · 03c-map-eta-open · 06b-restore-complete-me) ④ 04b 홈 게스트 배너 상태 명사화('백업 전/백업 확인 전/백업 완료 (1/2)') ⑤ 첫 사용 시 '상태만' 1회 토스트(moaplan.liveStatusNote.v1) ⑥ 게스트 이전 한 화면 진행 상태(05·06b '계정으로 옮기기 1/2 · 2/2' 알약 + 완료 조건 한 줄) · google 활성 시 배지 줄 gap-0.5·px-1 조임(341→319≤332) |
+| 라이브·화면 | `v23121-live-shots` **127/127**(게스트 204 · 1x 38장 · 원본 43장) · 화면 86/86(신규 verify:v23121 11/11 · conc 2) · 단위 88종 실패 0(신규 v23121:unit 8/8) · directions:live 17/17 · invite 47/47 · directions 26/26 · ui 42 · qa 49 · pages 44 · v2334 13/13 · Vercel `assets/index-JleBdnSU.js` · gh-pages `assets/index-DNJa0X11.js` · SW `moaplan-v23.121` |
+| 구계약 갱신 | v23120-unit ②③ · v23113 · v2370/2371/2372/2388(홈 배너 명사화) · v23103-check chip-top ≤40 · v2389-unit/check(count12=3) · v2337-unit note<3600 · v2340-unit travel label · v2354-unit ⑦(점 제거 · px-1.5 · gap) · v2353~57 버전 정규식 |
+| 교차검증 | Gemini 코드 리뷰(`.v231121_gemini_review_raw.md` · gemini-3.8-flash 429 → `gemini-3.5-flash-lite` · 34.4s) **[상]0 [중]1 [하]2 — 승인** · [중]1 기각(헤더 버튼 dismissLiveHint 는 2391-2394 에 실재 · diff 문맥 절단 오탐) · 리뷰 뒤 Google 활성 배지 줄바꿈 수정 1파일 추가 |
+| 외부 평가 | Gemini Pro 이미지 20장 **8.5**(8.4/8.6/8.5/8.5/8.4/8.5 · 1차 10장 8.4 → 2차 10장 후 8.5 · 보강 3컷 포함) · GPT-6 Luna 8.3(8.3/8.6/8.2/8.4/7.6/8.3) · Haiku 5.5 7.5(7.6/8.2/7.8/7.4/6.3/7.5) · **3자 평균 8.1**(−0.1 · 목표 8.5까지 −0.4) — `qa-results/external_ai_evaluation_v23121.md` |
+| DB | `auth.users` **7계정 유지**(보호 7/7 · A10 18r5 게스트 3 → cleanup 204×3 · 라이브 검사 게스트 204 · directions:live·invite 게스트 204 · 타임아웃 잔존 5 sweep 삭제 → 7) |
+
 ## 13라운드 실행 기록 (2026-12-24 · v23.120 — 13라운드 5차 / A10 18라운드 4차)
 
 | 항목 | 값 |

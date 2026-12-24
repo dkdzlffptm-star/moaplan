@@ -114,6 +114,9 @@ try {
     }
   });
   const p = await ctx.newPage();
+  /* v23.121 — 라이브 실측이 도구 300초 한도를 넘길 때만 WAIT_SCALE<1 로 대기 시간을 비례 단축한다(기본 1 = 변화 없음). */
+  const WAIT_SCALE = Number(process.env.WAIT_SCALE ?? '1') || 1;
+  if (WAIT_SCALE < 1) { const _wt = p.waitForTimeout.bind(p); p.waitForTimeout = (ms) => _wt(Math.max(90, Math.round(ms * WAIT_SCALE))); }
   p.on('pageerror', (e) => errors.push(String(e?.message ?? e).slice(0, 160)));
   p.on('console', (m) => {
     const t = m.text();
@@ -331,31 +334,6 @@ try {
         h360ex.cardPollZero?.text === '투표 0' && h360ex.cardPeopleZero?.text === '일행 0' && h360ex.cardPollBadge === false && h360ex.cardPeopleBadge === false && h360ex.cardBadge === true && h360ex.exampleAttrs === 0 &&
         (h360ex.cardH ?? 999) <= 130 && h360ex.scrollW <= 360,
       `히어로 "${h360ex.heroPoll?.text}/${h360ex.heroPeople?.text}" state=${h360ex.heroPoll?.state} ex=${h360ex.heroPoll?.ex}/${h360ex.heroPeople?.ex} 배지=${h360ex.heroBadge} · 카드 "${h360ex.cardPollZero?.text}/${h360ex.cardPeopleZero?.text}" badge=${h360ex.cardBadge} exampleAttrs=${h360ex.exampleAttrs} h=${h360ex.cardH} · scrollW=${h360ex.scrollW}`,
-    );
-    /* v23.121 ③ — Gemini: 360px 페이월 2열 카드 노출 컷(아코디언 접힘 · 맨 위부터) — 05b-paywall-360-top */
-    await p.evaluate(() => {
-      const d = document.querySelector('[data-testid="pro-terms-accordion"]');
-      if (d && d.tagName === 'DETAILS' && d.open) d.querySelector('summary')?.click();
-      const dlg = document.querySelector('[role="dialog"]');
-      if (dlg) dlg.scrollTop = 0;
-    });
-    await p.waitForTimeout(500);
-    const pay360Top = await p.evaluate(() => {
-      const one = (id) => { const el = document.querySelector(`[data-testid="${id}"]`); if (!el) return null; const r = el.getBoundingClientRect(); return { t: Math.round(r.top), b: Math.round(r.bottom), h: Math.round(r.height), w: Math.round(r.width), text: (el.innerText ?? '').replace(/\s+/g, ' ').trim() }; };
-      const dlg = document.querySelector('[role="dialog"]');
-      const dr = dlg?.getBoundingClientRect();
-      const ex = document.querySelector('[data-testid="pro-pass-example"]');
-      const er = ex?.getBoundingClientRect();
-      const free = document.querySelector('[data-testid="pro-pass-free-box"]');
-      const paid = document.querySelector('[data-testid="pro-pass-paid-box"]');
-      const fr = free?.getBoundingClientRect(); const pr = paid?.getBoundingClientRect();
-      return { dlg: dr ? { t: Math.round(dr.top), b: Math.round(dr.bottom), h: Math.round(dr.height) } : null, example: one('pro-pass-example'), free: one('pro-pass-free-box'), paid: one('pro-pass-paid-box'), sameRow: Boolean(fr && pr) && Math.abs(fr.top - pr.top) <= 1 && Math.abs(fr.height - pr.height) <= 1, visible: Boolean(dr && er) && er.top >= dr.top && er.bottom <= dr.bottom, open: Boolean(document.querySelector('[data-testid="pro-terms-accordion"]')?.open), scrollTop: dlg ? Math.round(dlg.scrollTop) : null, scrollW: document.documentElement.scrollWidth };
-    });
-    await shot(p, '05b-paywall-360-top');
-    rec(
-      "⑯-c 라이브 360×800 — 05b 페이월 2열 예시 카드 노출 컷(v23.121 ③ 캡처 보강): 아코디언 접힘 · 대화상자 안에 예시 카드 온전히(t ≥ dlg top · b ≤ dlg bottom) · 무료/유료 같은 높이 51px 두 줄 · 넘침 0",
-      pay360Top.open === false && (pay360Top.example?.h ?? 99) <= 52 && pay360Top.sameRow === true && pay360Top.visible === true && pay360Top.example?.text === '계속 무료 약속 라이브·일정 공유·기본 지도·N빵 정산 마지막 날 정산 총무 리포트 PDF·CSV·오프라인팩' && (pay360Top.scrollW ?? 999) <= 360,
-      pay360Top.example ? `dlg ${pay360Top.dlg?.t}~${pay360Top.dlg?.b} (h=${pay360Top.dlg?.h}) · example ${pay360Top.example.t}~${pay360Top.example.b} h=${pay360Top.example.h} (free ${pay360Top.free?.h}/paid ${pay360Top.paid?.h}) sameRow=${pay360Top.sameRow} visible=${pay360Top.visible} open=${pay360Top.open} scrollTop=${pay360Top.scrollTop} · scrollW=${pay360Top.scrollW}` : '예시 카드 없음',
     );
     await p.setViewportSize(beforeVp ?? { width: 390, height: 844 });
     await p.waitForTimeout(450);
@@ -1643,6 +1621,31 @@ try {
       "⑯-b 라이브 360×800 — 05b 하단 노란 알약 1줄(v23.110 ①): 칩 '실결제 없음' + 고지 '누르면 바로 켜져요' 같은 행 · 상자 h ≤ 32 · 넘침 0",
       Boolean(payPill360.row && payPill360.chip && payPill360.note) && payPill360.chip?.text === '실결제 없음' && payPill360.note?.text === '누르면 바로 켜져요' && payPill360.sameRow === true && (payPill360.row?.h ?? 99) <= 32 && (payPill360.note?.r ?? 999) <= 360 && payPill360.scrollW <= 360,
       payPill360.row ? `row h=${payPill360.row.h} · chip ${payPill360.chip?.l}~${payPill360.chip?.r} · note ${payPill360.note?.l}~${payPill360.note?.r} "${payPill360.note?.text}" sameRow=${payPill360.sameRow}` : '노란 상자 없음',
+    );
+    /* v23.121 ③ — Gemini: 360px 페이월 2열 카드 노출 컷(아코디언 접힘 · 맨 위부터) — 05b-paywall-360-top */
+    await p.evaluate(() => {
+      const d = document.querySelector('[data-testid="pro-terms-accordion"]');
+      if (d && d.tagName === 'DETAILS' && d.open) d.querySelector('summary')?.click();
+      const dlg = document.querySelector('[role="dialog"]');
+      if (dlg) dlg.scrollTop = 0;
+    });
+    await p.waitForTimeout(500);
+    const pay360Top = await p.evaluate(() => {
+      const one = (id) => { const el = document.querySelector(`[data-testid="${id}"]`); if (!el) return null; const r = el.getBoundingClientRect(); return { t: Math.round(r.top), b: Math.round(r.bottom), h: Math.round(r.height), w: Math.round(r.width), text: (el.innerText ?? '').replace(/\s+/g, ' ').trim() }; };
+      const dlg = document.querySelector('[role="dialog"]');
+      const dr = dlg?.getBoundingClientRect();
+      const ex = document.querySelector('[data-testid="pro-pass-example"]');
+      const er = ex?.getBoundingClientRect();
+      const free = document.querySelector('[data-testid="pro-pass-free-box"]');
+      const paid = document.querySelector('[data-testid="pro-pass-paid-box"]');
+      const fr = free?.getBoundingClientRect(); const pr = paid?.getBoundingClientRect();
+      return { dlg: dr ? { t: Math.round(dr.top), b: Math.round(dr.bottom), h: Math.round(dr.height) } : null, example: one('pro-pass-example'), free: one('pro-pass-free-box'), paid: one('pro-pass-paid-box'), sameRow: Boolean(fr && pr) && Math.abs(fr.top - pr.top) <= 1 && Math.abs(fr.height - pr.height) <= 1, visible: Boolean(dr && er) && er.top >= dr.top && er.bottom <= dr.bottom, open: Boolean(document.querySelector('[data-testid="pro-terms-accordion"]')?.open), scrollTop: dlg ? Math.round(dlg.scrollTop) : null, scrollW: document.documentElement.scrollWidth };
+    });
+    await shot(p, '05b-paywall-360-top');
+    rec(
+      "⑯-c 라이브 360×800 — 05b 페이월 2열 예시 카드 노출 컷(v23.121 ③ 캡처 보강): 아코디언 접힘 · 대화상자 안에 예시 카드 온전히(t ≥ dlg top · b ≤ dlg bottom) · 무료/유료 같은 높이 51px 두 줄 · 넘침 0",
+      pay360Top.open === false && (pay360Top.example?.h ?? 99) <= 52 && pay360Top.sameRow === true && pay360Top.visible === true && pay360Top.example?.text === '계속 무료 약속 라이브·일정 공유·기본 지도·N빵 정산 마지막 날 정산 총무 리포트 PDF·CSV·오프라인팩' && (pay360Top.scrollW ?? 999) <= 360,
+      pay360Top.example ? `dlg ${pay360Top.dlg?.t}~${pay360Top.dlg?.b} (h=${pay360Top.dlg?.h}) · example ${pay360Top.example.t}~${pay360Top.example.b} h=${pay360Top.example.h} (free ${pay360Top.free?.h}/paid ${pay360Top.paid?.h}) sameRow=${pay360Top.sameRow} visible=${pay360Top.visible} open=${pay360Top.open} scrollTop=${pay360Top.scrollTop} · scrollW=${pay360Top.scrollW}` : '예시 카드 없음',
     );
     await p.setViewportSize(beforeVp ?? { width: 390, height: 844 });
     await p.waitForTimeout(450);
