@@ -759,9 +759,10 @@ export function SettingsScreen({
           </div>
           {!user.is_guest && loginRestoreHint && !lastBackupAt && !restoreNotice && (
             <p className="mt-1 text-[12px] font-semibold leading-snug text-brand-700" data-testid="me-guest-restore-hint">
+              {/* v23.124 ② — 로그인 화면·게스트 시트와 같은 순서 말('백업 저장 → 로그인 → 복원')로 맞춘다(자동 이관 아님). */}
               {tr(
-                "게스트 때 백업해 두었다면 '백업 파일에서 복원'으로 이 계정에 불러와요.",
-                "Backed up as a guest? Use 'Restore from a backup file' to bring it into this account.",
+                "게스트 때 백업해 두었다면 — 백업 저장 → 로그인 → 여기서 '백업 파일에서 복원'으로 불러와요.",
+                "Backed up as a guest? Save backup → sign in → 'Restore from a backup file' here.",
               )}
             </p>
           )}

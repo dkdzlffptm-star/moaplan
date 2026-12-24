@@ -39,8 +39,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.123', BUILD_TAG); /* v23.90 회차 — 버전 리터럴 갱신 */
-  ok(pkg.version === '0.8.123', pkg.version);
+  ok(BUILD_TAG === 'v23.124', BUILD_TAG); /* v23.90 회차 — 버전 리터럴 갱신 */
+  ok(pkg.version === '0.8.124', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -84,7 +84,7 @@ check('③ 게스트 시트 단계 토큰 압축 — 1/2·2/2 는 진행 막대�
   ok(/data-step="1"/.test(g) && /data-step="2"/.test(g) && !/data-step="3"/.test(g), '단계 칩 data-step 이 1·2 만이 아니다');
   /* 버튼 배지: 1/2 백업 버튼(실서버·데모 2곳) · 2/2 로그인 버튼(열림·접힘 본문 2곳)만 남긴다. */
   ok((g.match(/\n\s*1\/2\s*\n\s*<\/span>/g) ?? []).length === 2, '1/2 버튼 배지가 백업 버튼(실서버·데모) 두 곳만이 아니다');
-  /* v23.123 ④ — 카카오 버튼에도 같은 2/2 배지(열림·접힘)를 달아 4곳(Google 열림·접힘 + 카카오 열림·접힘)이다. */
+  /* v23.124 ④ — 카카오 버튼에도 같은 2/2 배지(열림·접힘)를 달아 4곳(Google 열림·접힘 + 카카오 열림·접힘)이다. */
   ok((g.match(/\n\s*2\/2\s*\n\s*<\/span>/g) ?? []).length === 4, '2/2 버튼 배지가 로그인 버튼 네 곳(Google·카카오 열림/접힘)만이 아니다');
   for (const banned of ['{nextStep}/2', "'1/2 지금 할 일", '1/2 백업 저장 → 다운로드', '2/2 로그인 → 마이', '"1/2 백업 저장 → 다운로드', "1/2 Save backup → Downloads", '2/2 Sign in → My', '1/2 백업 파일을 한 번', '2/2 로그인 뒤 마이', '이제 2/2 로그인·복원', "'저장했어요'를 누르면 1/2 완료", "2/2로 넘어가요", '2/2 Sign in — restore']) {
     ok(!g.includes(banned), `게스트 시트에 압축 전 토큰이 남았다: ${banned}`);
@@ -109,7 +109,7 @@ check('③ 게스트 시트 단계 토큰 압축 — 1/2·2/2 는 진행 막대�
   ok(/백업 파일을 한 번 받아 두고, 로그인 뒤 마이 › '백업 파일에서 복원'으로 불러오면 다른 기기에서도 이어져요\./.test(g), '자세히 보기 안전 조치 문구가 없다');
   /* 1/2·2/2 토큰이 화면에 보이는 곳은 칩 + 버튼 배지뿐 — 남은 1/2·2/2 문자열은 전부 그 둘 안이어야 한다. */
   const tokenHits = (g.match(/[12]\/2/g) ?? []).length;
-  /* v23.123 ⑥ — 진행 알약 문구('계정으로 옮기기 1/2 — 백업 저장' / '2/2 — 로그인·복원', ko·en)가 +4. 상한 14→18. */
+  /* v23.124 ⑥ — 진행 알약 문구('계정으로 옮기기 1/2 — 백업 저장' / '2/2 — 로그인·복원', ko·en)가 +4. 상한 14→18. */
   ok(tokenHits >= 8 && tokenHits <= 18, `1/2·2/2 토큰이 너무 많거나 적다: ${tokenHits}`);
   ok(!/aria-hidden="true"\s*>\s*\n\s*(1\/2|2\/2)\s*\n\s*<\/span>/.test(g), '버튼 배지(1/2·2/2)를 aria-hidden 으로 숨기면 스크린리더가 숫자를 못 읽는다');
   return '진행 막대·칩 + 백업/로그인 버튼 배지에만 1/2·2/2 · 다음 할 일·경로·상태·접기·자세히 토큰 0';

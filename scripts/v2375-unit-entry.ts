@@ -42,8 +42,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.123', BUILD_TAG);
-  ok(pkg.version === '0.8.123', pkg.version);
+  ok(BUILD_TAG === 'v23.124', BUILD_TAG);
+  ok(pkg.version === '0.8.124', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -71,7 +71,7 @@ check('② 홈 게스트 백업 조건부 — 예시 일정만 있으면 가벼�
   ok(fullAt > 0 && fullAt < lightAt, '본격 백업 카드가 light 보다 앞(hasOwnPlan 분기)에 있지 않다');
   ok(/게스트 일정, 백업해 두면 안심이에요/.test(full) && /home-guest-backup-progress/.test(full) && /home-guest-backup-status/.test(full), '본격 백업 카드 구조가 사라졌다');
   ok(!/자동으로 옮|자동 이관/.test(hs), '홈이 자동 이관을 약속한다(보류 항목)');
-  return 'hasOwnPlan ? 본격 1줄 띠(v23.123 ④) : light 한 줄(12px · 같은 testid·시트) · 자동 이관 0';
+  return 'hasOwnPlan ? 본격 1줄 띠(v23.124 ④) : light 한 줄(12px · 같은 testid·시트) · 자동 이관 0';
 });
 
 /* ③ */
@@ -80,9 +80,9 @@ check('③ 지도 폴백 카드 컴팩트 — 고지 11.5px 한 줄(py-1) + 32px
   const noticeAt = rm.indexOf('data-testid="map-route-fallback-notice"');
   ok(noticeAt > 0, '폴백 고지가 없다');
   const notice = rm.slice(noticeAt - 500, noticeAt + 1300);
-  /* v23.123 ② 계약 갱신 — 보이는 고지는 탭 직하단 13px 힌트로, 하단 상자의 고지는 sr-only 로. */
+  /* v23.124 ② 계약 갱신 — 보이는 고지는 탭 직하단 13px 힌트로, 하단 상자의 고지는 sr-only 로. */
   const hintSlice = rm.slice(rm.indexOf('data-testid="map-switch-fallback-hint"') - 400, rm.indexOf('data-testid="map-switch-fallback-hint"') + 400);
-  ok(/text-\[13px\] font-semibold leading-\[18px\] text-ink-soft/.test(hintSlice) && /<Info size=\{12\}/.test(hintSlice), '탭 직하단 힌트가 13px 계약이 아니다(v23.123 ②)');
+  ok(/text-\[13px\] font-semibold leading-\[18px\] text-ink-soft/.test(hintSlice) && /<Info size=\{12\}/.test(hintSlice), '탭 직하단 힌트가 13px 계약이 아니다(v23.124 ②)');
   ok(/className="sr-only"/.test(notice), '하단 고지가 sr-only 가 아니다');
   ok(/title=\{trText\(MAP_TEXT\.fallbackWhy\.ko, MAP_TEXT\.fallbackWhy\.en\)\}/.test(notice), '폴백 이유 title 툴팁이 사라졌다');
   ok(/data-testid="map-route-fallback-why"/.test(notice), 'sr-only 이유가 사라졌다');
@@ -92,7 +92,7 @@ check('③ 지도 폴백 카드 컴팩트 — 고지 11.5px 한 줄(py-1) + 32px
   ok(/min-h-\[32px\]/.test(link), '동선 버튼이 32px 컴팩트가 아니다');
   ok(/bg-brand/.test(link) && /text-white/.test(link) && /text-\[12px\]/.test(link), '동선 버튼이 브랜드 채움 12px 이 아니다');
   ok(/trText\('구글맵 동선 보기'/.test(link) && /구글맵 앱에서 이 동선 보기 — 무료 · 새 창/.test(link), '동선 버튼 문구가 바뀌었다');
-  ok(/rounded-lg border border-\[#DCE9FF\] bg-\[#F7FAFF\] px-2 py-0\.5/.test(rm), '폴백 카드 여백·테두리가 아니다(v23.123 ② 가운데 한 줄)');
+  ok(/rounded-lg border border-\[#DCE9FF\] bg-\[#F7FAFF\] px-2 py-0\.5/.test(rm), '폴백 카드 여백·테두리가 아니다(v23.124 ② 가운데 한 줄)');
   ok(/\{mapMetaHead\}/.test(rm), '폴백 카드 안에 메타 헤더(지도 안내·출처)가 없다');
   ok(!/fetch\(|apiKey|key=/.test(notice + link), '유료 API·외부 호출이 붙었다');
   return '고지 11.5px 한 줄(py-1 · 아이콘 14px 틀) + 32px 브랜드 버튼 + 카드 mb-1 · title/sr-only 이유 유지';
@@ -108,7 +108,7 @@ check('④ 마이크로 텍스트 11.5~12px — 지도 한계 줄 ink-soft · �
   ok(toggleAt > 0 && /text-\[12px\] font-bold text-ink-soft/.test(rm.slice(toggleAt - 500, toggleAt)), '메타 토글 12px 가 아니다');
   ok(!/data-testid="map-note-more"/.test(rm), "v23.80 ② '자세히' 별도 버튼이 남았다");
   ok(/<p className="mt-0\.5 text-\[12px\] leading-snug text-ink-soft" data-testid="map-note-default-line">/.test(rm), '기본 안내 줄이 12px·mt-1 이 아니다(v23.85 압축)');
-  ok(/text-\[12px\] leading-\[17px\] text-ink-soft"\s*data-testid="map-badge-detail"/.test(rm), '배지 근거가 12px 가 아니다(v23.123 ③ 행간 17px)');
+  ok(/text-\[12px\] leading-\[17px\] text-ink-soft"\s*data-testid="map-badge-detail"/.test(rm), '배지 근거가 12px 가 아니다(v23.124 ③ 행간 17px)');
   ok(/className="mt-0\.5 text-\[12px\] leading-snug text-ink-soft" data-testid="map-note-detail" role="note"/.test(rm), "상세 안내가 12px ink-mute 각주로 통일됐다(v23.88 ④)");
   const ps = code('src/components/plan/PlanScreen.tsx');
   /* v23.80 ① — 빈 일정 Day 탭 안내 줄 제거(빈 카드 설명으로 흡수). */
@@ -133,7 +133,7 @@ check('⑤ 빈 일정 보조 칩 5개 — 알약 배경·테두리·이모지 �
     ok(row.includes(`data-testid="${id}"`), `${id} 가 보조 칩 줄에 없다`);
   }
   ok(/data-testid="empty-collab-chips"/.test(row) && /className="contents"/.test(row.slice(row.indexOf('empty-collab-chips') - 160, row.indexOf('empty-collab-chips'))), '협업 칩이 같은 줄(contents 래퍼)에 없다');
-  ok(/data-testid="empty-quick-divider"/.test(row), '보조·협업 묶음 사이 구분점(empty-quick-divider)이 없다(v23.123 ①)');
+  ok(/data-testid="empty-quick-divider"/.test(row), '보조·협업 묶음 사이 구분점(empty-quick-divider)이 없다(v23.124 ①)');
   const chip = (id: string) => {
     const i = tl.indexOf(`data-testid="${id}"`);
     return tl.slice(tl.lastIndexOf('<button', i), tl.indexOf('</button>', i));
@@ -148,8 +148,8 @@ check('⑤ 빈 일정 보조 칩 5개 — 알약 배경·테두리·이모지 �
   for (const id of ['empty-invite-chip', 'empty-poll-chip']) {
     const b = chip(id);
     ok(/text-\[12px\] font-bold text-brand-700/.test(b), `${id} 가 브랜드 글자 칩(12px)이 아니다`);
-    /* v23.123 ① 계약 갱신 — 협업 칩은 브랜드 틴트 알약(bg-brand-50 · ring-brand-200)으로 보조 링크와 구분한다. */
-    ok(/bg-brand-50/.test(b) && /ring-1 ring-inset ring-brand-200/.test(b), `${id} 가 브랜드 틴트 알약(v23.123)이 아니다`);
+    /* v23.124 ① 계약 갱신 — 협업 칩은 브랜드 틴트 알약(bg-brand-50 · ring-brand-200)으로 보조 링크와 구분한다. */
+    ok(/bg-brand-50/.test(b) && /ring-1 ring-inset ring-brand-200/.test(b), `${id} 가 브랜드 틴트 알약(v23.124)이 아니다`);
     ok(/<UserPlus size=\{11\} \/>|<Vote size=\{11\} \/>/.test(b), `${id} 아이콘이 없다`);
     ok(/after:absolute/.test(b), `${id} 에 44px 누르는 띠가 없다`);
   }

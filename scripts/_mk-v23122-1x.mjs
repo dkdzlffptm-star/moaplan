@@ -13,7 +13,7 @@ mkdirSync(ONE, { recursive: true });
    버전 화면(06-me-version)·빈 일정(01-plan-empty)은 1x 로만 남겨 둔다(평가 전송 세트에는 넣지 않음). */
 const SET = ['00-home', '05h-landmark-followup', '03-map-basic', '03c-map-badges-open', '04b-home-density', '05-paywall-boundary', '05b-paywall-example', '06a-me-top', '05-guest-save-sheet', '05c-sample-report'];
 const EXTRA = ['07-place-search', '07b-place-manual', '08-restore-preview', '09-place-detail', '02-guest-strip', '08-faq-toast', '06-me-version', '01-plan-empty', '10-share-guest-transfer', '10b-share-summary', '11-weather-fallback', '12-estimate-meaning', '13-weather-stale-fallback', '14-weather-retry-failed', '06b-me-login-restore-hint', '06b-guest-restore-prompt', '11b-weather-normal', '05i-guest-sheet-login-open', '06-receipt-limit', '06-receipt-limit-soon', '07-ai-limit-soon', '03c-map-eta-open', '06b-restore-complete-me', '02f-live-status-toast', '06c-me-guest-logout-note'];
-/* v23.123 ④ — '상태만' 첫 토스트 순간 캡처(02f-live-status-toast)와 게스트 로그아웃 안내(06c-me-guest-logout-note)를 보조 컷에 넣는다. */
+/* v23.124 ④ — '상태만' 첫 토스트 순간 캡처(02f-live-status-toast)와 게스트 로그아웃 안내(06c-me-guest-logout-note)를 보조 컷에 넣는다. */
 const S360 = ['00-home-360', '00-home-360-bottom', '05b-paywall-example-360', '05b-paywall-360-top', '11b-weather-normal-360'];
 for (const name of [...SET, ...EXTRA]) {
   let src = path.join(RAW, `${name}.png`);

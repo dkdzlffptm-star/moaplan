@@ -214,9 +214,11 @@ export function LoginScreen({ onLogin, errorMessage }: { onLogin: (user: AppUser
               data-testid="login-guest-backup-note"
               className="mt-5 max-w-[330px] rounded-xl bg-brand-50 px-2.5 py-1 text-center text-[12px] font-semibold leading-snug text-brand-700"
             >
+              {/* v23.124 ② — GPT·Haiku: 옮기는 순서를 다른 안내(게스트 시트·마이 단계)와 같은 말로 맞춘다.
+                  '백업 저장 → 로그인 → 마이에서 복원' 세 단계가 한 줄에 이어지고, 자동 이관은 아니다. */}
               {tr(
-                '게스트 일정은 계정으로 안 넘어가요 — 백업 파일로 옮겨요',
-                'Guest plans do not move to an account — carry them with a backup file',
+                '게스트 일정은 계정으로 안 넘어가요 — 백업 저장 → 로그인 → 마이에서 복원',
+                'Guest plans stay separate — save backup → sign in → restore in My',
               )}
             </p>
           )}

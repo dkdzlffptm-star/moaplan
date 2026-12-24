@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.123', BUILD_TAG);
-  ok(pkg.version === '0.8.123', pkg.version);
+  ok(BUILD_TAG === 'v23.124', BUILD_TAG);
+  ok(pkg.version === '0.8.124', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -58,7 +58,7 @@ check('② 지도 — 폴백 고지가 지도 위를 떠나 안내문 첫 줄로
   ok(!/absolute/.test(block), '폴백 고지에 absolute 가 남아 지도 위를 덮는다');
   /* v23.68 ③ 계약 갱신 — 고지가 '폴백 카드'(테두리·bg-[#F7FAFF]) 안 첫 줄로 들어가 배경은 카드가 맡는다. */
   ok(/bg-white\b/.test(block) || /map-fallback-block|bg-\[#F7FAFF\]/.test(block), '폴백 고지 배경이 사라졌다');
-  ok(/data-testid="map-switch-fallback-hint"[\s\S]{0,160}role="status"/.test(map), '폴백 안내 role=status 회귀(v23.123 — 힌트가 맡는다)');
+  ok(/data-testid="map-switch-fallback-hint"[\s\S]{0,160}role="status"/.test(map), '폴백 안내 role=status 회귀(v23.124 — 힌트가 맡는다)');
   ok(/data-testid="map-route-fallback-why"/.test(block), '폴백 이유(sr-only) 회귀');
   /* 지도 위에 남는 오버레이: 해외 자동 안내 + 오른쪽 조작 기둥뿐. */
   /* v23.72 ② 계약 갱신 — 오른쪽 조작 기둥은 지도 밖 상단 바(map-controls-bar)로 옮겼다. 해외 자동 안내는 지도 위에 남는다. */
@@ -120,7 +120,7 @@ check('⑤ 홈 백업 안내 — 문구·testid·aria 유지, 색·굵기만 차
   const block = hs.slice(at - 900, at + 1200);
   ok(!/shadow-card/.test(block), '홈 백업 안내에 카드 그림자가 남아 알림처럼 보인다');
   ok(/bg-\[#FBFCFD\]/.test(block), '차분한 배경으로 바뀌지 않았다');
-  ok(/bg-\[#EEF1F5\] px-1\.5[^"]*text-ink-soft/.test(block), '게스트 배지 알약이 중립 회색이 아니다(v23.123 ③)');
+  ok(/bg-\[#EEF1F5\] px-1\.5[^"]*text-ink-soft/.test(block), '게스트 배지 알약이 중립 회색이 아니다(v23.124 ③)');
   ok(/font-semibold/.test(block), '제목 굵기가 그대로다');
   ok(/bg-\[#FBFCFD\][^"]*dark:bg-white\/5/.test(block), '홈 백업 안내 배경에 다크 테마 짝이 없다');
   ok(/bg-\[#EEF1F5\][^"]*dark:bg-white\/10/.test(block), '게스트 배지에 다크 테마 짝이 없다');

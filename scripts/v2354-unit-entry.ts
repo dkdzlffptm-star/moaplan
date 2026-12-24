@@ -50,7 +50,7 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
   /* v23.56 계약 갱신 — 버전 리터럴 */
   /* v23.58 · v23.59 계약 갱신 — 버전 리터럴 */
-  ok(/^v23\.123$/.test(BUILD_TAG), BUILD_TAG);
+  ok(/^v23\.124$/.test(BUILD_TAG), BUILD_TAG);
   return APP_VERSION_LABEL;
 });
 
@@ -157,14 +157,14 @@ check("⑦ PlanScreen — 상단 밀도 3차('도착' 축약·간격 축소) + v
   /* v23.56 ② 계약 갱신 — 2자 '도착' → 4자 '위치 공유'(목적지 ≥240px 유지) */
   ok(/aria-label=\{`\$\{tr\('위치 공유', 'Share location'\)\} \(\$\{t\('plan\.livePromise'\)\}\)`\}/.test(p), '읽기 도구 이름(위치 공유 + 약속 라이브)이 바뀌었다');
   ok(/\{tr\('위치 공유', 'Share loc\.'\)\}/.test(p) && !/\{tr\('도착 현황', 'Live'\)\}/.test(p), "보이는 글자가 '위치 공유'(4자)가 아니다");
-  /* v23.123 ① 계약 갱신 — Gemini: 점(•)·비행기·스위치가 바짝 붙어 답답 → 회색 점을 걷고 좌우 여백(px-1.5)·간격(gap-1)으로 대체. */
+  /* v23.124 ① 계약 갱신 — Gemini: 점(•)·비행기·스위치가 바짝 붙어 답답 → 회색 점을 걷고 좌우 여백(px-1.5)·간격(gap-1)으로 대체. */
   ok(!/h-1\.5 w-1\.5 shrink-0 rounded-full/.test(p), '회색 상태 점이 남아 있다');
   ok(/items-center rounded-full px-1\.5 text-\[10px\] font-bold/.test(p), '토글 좌우 여백(px-1.5)이 없다');
   ok(/min-h-\[32px\] items-center rounded-full px-1\.5 text-\[10px\] font-bold/.test(p) && !/gap-0\.5 rounded-full px-1 /.test(p), '도착 토글의 간격·높이 계약이 바뀌었다');
   ok(/<Switch checked=\{plan\.travel_mode\} onChange=\{toggleTravel\} label=\{t\('plan\.travelMode'\)\} \/>/.test(p), '여행 모드 스위치 계약이 바뀌었다');
   ok(/<span className="sr-only">\{t\('plan\.travelMode'\)\}<\/span>/.test(p), '읽기 도구용 라벨이 없다');
   ok(/<Plane size=\{12\} aria-hidden/.test(p), '여행 모드 아이콘이 없다');
-  /* v23.123 ① 계약 갱신 — 비행기↔스위치 4px(gap-1) · 좌우 4px(pl-1 pr-1) */
+  /* v23.124 ① 계약 갱신 — 비행기↔스위치 4px(gap-1) · 좌우 4px(pl-1 pr-1) */
   ok(/flex min-h-\[32px\] shrink-0 items-center gap-1 whitespace-nowrap pl-0\.5 pr-1 text-\[10px\]/.test(p), '여행 모드 라벨 간격이 줄지 않았다');
   const anchor = p.indexOf('data-testid="plan-top-controls"');
   const block = p.slice(Math.max(0, anchor - 300), anchor + 3600);

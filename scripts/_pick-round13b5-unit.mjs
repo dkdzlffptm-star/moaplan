@@ -94,7 +94,7 @@ writeFileSync(
   JSON.stringify(
     {
       size: ids.length,
-      batch: 'v23.123-r13b3',
+      batch: 'v23.124-r13b3',
       at: new Date().toISOString(),
       pool_total: total,
       excluded: `13라운드 1차(${r13b1.size}) + 2차(${r13b2.size}) + 3차(${r13b3.size}) + 4차(${r13b4.size}) 제외 풀 ${totalPool} · 새 seed 0x13b5`,

@@ -1,0 +1,213 @@
+diff --git a/package.json b/package.json
+index cf0fb6c..8fdbfe0 100644
+--- a/package.json
++++ b/package.json
+@@ -1,7 +1,7 @@
+ {
+   "name": "moaplan",
+   "private": true,
+-  "version": "0.8.123",
++  "version": "0.8.124",
+   "type": "module",
+   "description": "모아플랜 - 일상과 여행 일정을 한곳에 모아 관리하는 모바일 퍼스트 플래너",
+   "scripts": {
+@@ -349,7 +349,10 @@
+     "v23122-live-shots": "node scripts/v23122-live-shots.mjs",
+     "verify:v23123:unit": "node_modules/.bin/esbuild scripts/v23123-unit-entry.ts --bundle --format=esm --platform=node --outfile=qa-results/v23123-unit.mjs --define:import.meta.env='{\"BASE_URL\":\"/\",\"PROD\":false,\"VITE_SUPABASE_URL\":\"\",\"VITE_SUPABASE_ANON_KEY\":\"\",\"VITE_GOOGLE_MAPS_API_KEY\":\"\",\"VITE_KAKAO_MAPS_API_KEY\":\"\",\"VITE_SOCIAL_LOGIN_ENABLED\":\"\"}' && node qa-results/v23123-unit.mjs qa-results/v23123-unit.json",
+     "verify:v23123": "node scripts/v23123-check.mjs",
+-    "v23123-live-shots": "node scripts/v23123-live-shots.mjs"
++    "v23123-live-shots": "node scripts/v23123-live-shots.mjs",
++    "verify:v23124:unit": "node_modules/.bin/esbuild scripts/v23124-unit-entry.ts --bundle --format=esm --platform=node --outfile=qa-results/v23124-unit.mjs --define:import.meta.env='{\"BASE_URL\":\"/\",\"PROD\":false,\"VITE_SUPABASE_URL\":\"\",\"VITE_SUPABASE_ANON_KEY\":\"\",\"VITE_GOOGLE_MAPS_API_KEY\":\"\",\"VITE_KAKAO_MAPS_API_KEY\":\"\",\"VITE_SOCIAL_LOGIN_ENABLED\":\"\"}' && node qa-results/v23124-unit.mjs qa-results/v23124-unit.json",
++    "verify:v23124": "node scripts/v23124-check.mjs",
++    "v23124-live-shots": "node scripts/v23124-live-shots.mjs"
+   },
+   "dependencies": {
+     "@capacitor/android": "^8.6.3",
+diff --git a/public/sw.js b/public/sw.js
+index 352f695..61d5a05 100644
+--- a/public/sw.js
++++ b/public/sw.js
+@@ -5,7 +5,7 @@
+  * - 지도 타일 같은 외부 요청은 건드리지 않는다(오프라인 안내는 앱이 직접 표시).
+  * - 새 버전이 설치되면 바로 활성화하고, 열려 있는 화면은 앱이 '새로고침' 배너로 알린다.
+  */
+-const VERSION = 'moaplan-v23.123';
++const VERSION = 'moaplan-v23.124';
+ const SHELL = new URL('./', self.registration.scope).toString();
+ const SHELL_INDEX = new URL('index.html', self.registration.scope).toString();
+ 
+diff --git a/src/components/LoginScreen.tsx b/src/components/LoginScreen.tsx
+index 494cae5..305c742 100644
+--- a/src/components/LoginScreen.tsx
++++ b/src/components/LoginScreen.tsx
+@@ -214,9 +214,11 @@ export function LoginScreen({ onLogin, errorMessage }: { onLogin: (user: AppUser
+               data-testid="login-guest-backup-note"
+               className="mt-5 max-w-[330px] rounded-xl bg-brand-50 px-2.5 py-1 text-center text-[12px] font-semibold leading-snug text-brand-700"
+             >
++              {/* v23.124 ② — GPT·Haiku: 옮기는 순서를 다른 안내(게스트 시트·마이 단계)와 같은 말로 맞춘다.
++                  '백업 저장 → 로그인 → 마이에서 복원' 세 단계가 한 줄에 이어지고, 자동 이관은 아니다. */}
+               {tr(
+-                '게스트 일정은 계정으로 안 넘어가요 — 백업 파일로 옮겨요',
+-                'Guest plans do not move to an account — carry them with a backup file',
++                '게스트 일정은 계정으로 안 넘어가요 — 백업 저장 → 로그인 → 마이에서 복원',
++                'Guest plans stay separate — save backup → sign in → restore in My',
+               )}
+             </p>
+           )}
+diff --git a/src/components/NewPlanSheet.tsx b/src/components/NewPlanSheet.tsx
+index 0a84da9..417b12b 100644
+--- a/src/components/NewPlanSheet.tsx
++++ b/src/components/NewPlanSheet.tsx
+@@ -26,6 +26,7 @@ import { isKoreanAirport } from '../lib/flightSearchCore';
+ import type { LiveFlight } from '../lib/flightSearch';
+ import { currencyForDestination } from '../lib/planCurrency';
+ import { takeFirstPlanNudge } from '../lib/guestNudge';
++import { takeSecondPlanNudge } from '../lib/guestNudge';
+ import { uid } from '../lib/format';
+ 
+ function defaultDates(kind: PlanKind): { start: string; end: string } {
+@@ -340,6 +341,15 @@ export function NewPlanSheet({
+     }
+     setSaving(true);
+     try {
++      /* v23.124 ⑤ — 게스트 일정이 둘째가 되는 순간을 세려고 만들기 전 일정 수를 센다(게스트만). */
++      let plansBefore = 0;
++      if (isGuest) {
++        try {
++          plansBefore = (await db.listPlans()).length;
++        } catch {
++          plansBefore = 0;
++        }
++      }
+       const plan = await db.createPlan({
+         title: planTitle,
+         kind,
+@@ -412,6 +422,13 @@ export function NewPlanSheet({
+        */
+       if (takeFirstPlanNudge(isGuest)) {
+         toast.show(tr('이 기기에만 저장돼요 · 1/2 백업 저장', 'Saved on this device only · 1/2 Save a backup'), 'success', { duration: 4200 });
++      } else if (takeSecondPlanNudge(isGuest, plansBefore + 1)) {
++        /* v23.124 ⑤ — 게스트 일정이 둘째가 된 순간 1회만 부드럽게 권한다(첫 일정 토스트와 배타). */
++        toast.show(
++          tr('일정이 2개가 됐어요 — 백업 저장 → 로그인 → 복원으로 계정에 옮겨 두세요', 'Two plans now — save backup → sign in → restore to move them to an account'),
++          'success',
++          { duration: 4600 },
++        );
+       } else {
+         toast.show(
+           airportCount > 0
+@@ -435,6 +452,15 @@ export function NewPlanSheet({
+     setSaving(true);
+     try {
+       const { start, end } = preset.dates();
++      /* v23.124 ⑤ — 게스트 일정이 둘째가 되는 순간을 세려고 만들기 전 일정 수를 센다(게스트만). */
++      let quickPlansBefore = 0;
++      if (isGuest) {
++        try {
++          quickPlansBefore = (await db.listPlans()).length;
++        } catch {
++          quickPlansBefore = 0;
++        }
++      }
+       const plan = await db.createPlan({
+         title: preset.title(),
+         kind: preset.kind,
+@@ -447,6 +473,13 @@ export function NewPlanSheet({
+       /* v23.101 ① — 빠른 시작도 같은 첫 저장 순간(한 번만, 생성 토스트 대신 백업 안내). */
+       if (takeFirstPlanNudge(isGuest)) {
+         toast.show(tr('이 기기에만 저장돼요 · 1/2 백업 저장', 'Saved on this device only · 1/2 Save a backup'), 'success', { duration: 4200 });
++      } else if (takeSecondPlanNudge(isGuest, quickPlansBefore + 1)) {
++        /* v23.124 ⑤ — 게스트 일정이 둘째가 된 순간 1회만 부드럽게 권한다(첫 일정 토스트와 배타). */
++        toast.show(
++          tr('일정이 2개가 됐어요 — 백업 저장 → 로그인 → 복원으로 계정에 옮겨 두세요', 'Two plans now — save backup → sign in → restore to move them to an account'),
++          'success',
++          { duration: 4600 },
++        );
+       } else {
+         toast.show(
+           tr('일정을 만들었어요 · 제목은 도구에서 바꿀 수 있어요.', 'Plan created · rename it from Tools.'),
+diff --git a/src/components/SettingsScreen.tsx b/src/components/SettingsScreen.tsx
+index 19d7469..fc5c717 100644
+--- a/src/components/SettingsScreen.tsx
++++ b/src/components/SettingsScreen.tsx
+@@ -759,9 +759,10 @@ export function SettingsScreen({
+           </div>
+           {!user.is_guest && loginRestoreHint && !lastBackupAt && !restoreNotice && (
+             <p className="mt-1 text-[12px] font-semibold leading-snug text-brand-700" data-testid="me-guest-restore-hint">
++              {/* v23.124 ② — 로그인 화면·게스트 시트와 같은 순서 말('백업 저장 → 로그인 → 복원')로 맞춘다(자동 이관 아님). */}
+               {tr(
+-                "게스트 때 백업해 두었다면 '백업 파일에서 복원'으로 이 계정에 불러와요.",
+-                "Backed up as a guest? Use 'Restore from a backup file' to bring it into this account.",
++                "게스트 때 백업해 두었다면 — 백업 저장 → 로그인 → 여기서 '백업 파일에서 복원'으로 불러와요.",
++                "Backed up as a guest? save backup → sign in → 'Restore from a backup file' here.",
+               )}
+             </p>
+           )}
+diff --git a/src/components/plan/RouteMap.tsx b/src/components/plan/RouteMap.tsx
+index 16cf1d0..d4f4f2e 100644
+--- a/src/components/plan/RouteMap.tsx
++++ b/src/components/plan/RouteMap.tsx
+@@ -446,6 +446,17 @@ export function RouteMap({
+         {metaOpen ? trText('안내 접기', 'Hide guide') : trText('지도 안내', 'Map guide')}
+         <ChevronDown size={11} className={`transition-transform ${metaOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
+       </button>
++      {fallbackNoticeActive && (
++        /* v23.124 ③ — Claude Haiku·GPT: OSM 폴백 안내 옆에 '이동시간은 추정' 한계를 바로 붙인다.
++           폴백 상자 안(map-meta-head 가운데)에 두어 접힌 상태에서도 390·360 모두 같은 한 줄(h ≤ 32)에 읽힌다. */
++        <span
++          className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full bg-white px-1.5 py-0 text-[12px] font-bold leading-4 text-ink-soft ring-1 ring-[#DCE9FF]"
++          data-testid="map-fallback-estimate"
++          title={trText('직선거리와 도보 시속 4km로 계산한 어림값이에요 — 실제 시간은 지도 앱 길찾기로 확인해요', 'Estimated from straight-line distance at 4 km/h walking — check real times in a map app')}
++        >
++          {trText('이동시간은 추정', 'Walk time is estimated')}
++        </span>
++      )}
+       {/*
+        * v23.88 ② — 접힌 기본 상태에서도 지금 그려진 지도 자료의 출처를 배지로 늘 보이게(Claude:
+        * "OSM 폴백 중임을 작은 라벨로 밝히고, 출처 배지를 상시 표시"). 토글 라벨은 '지도 안내'로 짧게 두고
+diff --git a/src/lib/guestNudge.ts b/src/lib/guestNudge.ts
+index a9da5cf..071bc32 100644
+--- a/src/lib/guestNudge.ts
++++ b/src/lib/guestNudge.ts
+@@ -129,3 +129,27 @@ export function takeFirstPlanNudge(isGuest: boolean): boolean {
+     return false;
+   }
+ }
++
++/**
++ * v23.124 ⑤ — 게스트 일정이 **두 개 이상이 된 순간** 한 번만 띄우는 가벼운 백업 권유.
++ *
++ * Claude Haiku 5.5 제안(게스트 백업 안내 시점 최적화): 첫 일정 토스트(1회)와 장소 3곳 안내(게스트 시트 모달)는
++ * 이미 있지만, 일정이 둘째로 늘어난 순간은 '이 기기에만 쌓이고 있다'는 사실이 가장 자연스럽게 와닿는 때다.
++ * 첫 저장 토스트와 겹치지 않게 일정 생성 결과에 따라 한 번만(브라우저당 1회) 띄우고,
++ * 옮기는 순서는 다른 안내와 같은 말('백업 저장 → 로그인 → 복원')로 적는다 — 자동 이관 아님.
++ */
++export const SECOND_PLAN_NUDGE_KEY = 'moaplan.secondPlanNudge.v1';
++
++/** 게스트 일정이 2개 이상이 된 순간의 백업 권유를 지금 띄울지 — 게스트·2개 이상·이 기기에서 처음일 때만 true(그리고 '봤음' 기록). */
++export function takeSecondPlanNudge(isGuest: boolean, planCount: number): boolean {
++  if (!isGuest) return false;
++  if (!Number.isFinite(planCount) || planCount < 2) return false;
++  try {
++    if (localStorage.getItem(SECOND_PLAN_NUDGE_KEY) === 'done') return false;
++    localStorage.setItem(SECOND_PLAN_NUDGE_KEY, 'done');
++    return true;
++  } catch {
++    /* 저장소를 못 읽으면 반복 노출이 되므로 띄우지 않는다 */
++    return false;
++  }
++}
+diff --git a/src/lib/version.ts b/src/lib/version.ts
+index 9b70299..095bc5f 100644
+--- a/src/lib/version.ts
++++ b/src/lib/version.ts
+@@ -7,7 +7,7 @@
+  *
+  * `scripts/v239-unit-entry.ts` 가 `package.json`·`public/sw.js` 와 이 값을 대조한다.
+  */
+-export const APP_VERSION = '0.8.123';
+-export const BUILD_TAG = 'v23.123';
++export const APP_VERSION = '0.8.124';
++export const BUILD_TAG = 'v23.124';
+ export const APP_VERSION_LABEL = `${APP_VERSION} (${BUILD_TAG})`;
+ export const SW_CACHE_VERSION = `moaplan-${BUILD_TAG}`;

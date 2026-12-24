@@ -23,7 +23,7 @@
  *   ⑱ v23.110 ③ 로그인 직후 복원 안내 한 줄(me-login-restore-hint) — 데모 전환 시나리오 · 390
  *   ⑲ v23.110 ④ 페이월 무료 → 팀 패스 범례·색 분리 — pro-unlock-legend · 문구 계약 유지 · 카드 ≤ CTA 위 · 390/360
  *   ⑳ v23.110 ④-b 05h 상단 고지 압축 — 랜드마크 후속 안내 중 요약 카드 숨김(첫 장소 카드가 첫 화면 안) · 닫으면 복귀 · 390
- *   ⑧ 버전 0.8.123 (v23.123) · ⑨ pageerror 0
+ *   ⑧ 버전 0.8.124 (v23.124) · ⑨ pageerror 0
  *
  *   npm run build:demo && npm run verify:v23103
  */
@@ -1198,7 +1198,7 @@ try {
         P.now?.text === '지금 베타 · 이 기기만' && P.launch?.text === '출시 후 1명 결제 · 최대 10명' &&
         P.note?.text === '누르면 바로 켜져요' && !/출시 후/.test(P.note?.text ?? '') && (P.note?.h ?? 99) <= 24 && P.note?.fs === 12.5 &&
         P.countLaunchOne === 1 && P.hasDupNote === false &&
-        P.chip?.text === '실결제 없음' && (P.chip?.top ?? -1) >= (P.cta?.bottom ?? 9999) - 1 && (P.chip?.top ?? 9999) - (P.cta?.bottom ?? 0) <= 40 && /* v23.123 ② — CTA 바로 아래 '실제 결제 없음 — 30일 뒤 …' 한 줄(+17px)이 칩 위에 들어가 24→40 */
+        P.chip?.text === '실결제 없음' && (P.chip?.top ?? -1) >= (P.cta?.bottom ?? 9999) - 1 && (P.chip?.top ?? 9999) - (P.cta?.bottom ?? 0) <= 40 && /* v23.124 ② — CTA 바로 아래 '실제 결제 없음 — 30일 뒤 …' 한 줄(+17px)이 칩 위에 들어가 24→40 */
         P.cells.length === 1 && c0.justify === 'space-between' && c0.h === 24 && c0.radius >= 4 && c0.bg === 'rgb(255, 255, 255)' && c0.left === P.col[0]?.left && c0.right === P.col[1]?.right && c0.text === '포토북 사진 담기 30장↑ 무제한' &&
         P.lastText === '포토북 사진 담기 30장↑ 무제한' && P.inner.length === 3 && P.inner[0].t === '포토북 사진 담기' && Math.abs(P.inner[0].left - (P.col[0]?.left ?? 0)) <= 8 && P.inner[1].t === '30장↑' && P.inner[2].t === '무제한' && Math.abs(P.inner[2].right - (P.col[1]?.right ?? 0)) <= 8 &&
         (P.scrollW ?? 999) <= w;

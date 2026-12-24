@@ -1,11 +1,11 @@
 /**
- * v23.123 화면 검증 (데모, 390×844 · 360×800) — v23.119 3자 평가(평균 8.2) 후보 6건의 실제 화면.
- *   ① 05-paywall 2열 예시 축약 — 360px 에서도 예시 카드 h ≤ 52(2줄) · 무료 '약속 라이브·일정 공유·기본 지도·N빵 정산' · 유료 제목 '마지막 날 정산' 한 줄 · 금액 1곳 · 카드 ≤ CTA 위 − 20 (v23.123 ①)
- *   ② 05h '위치 공유' 토글 아래 '상태만' 라벨 — 두 줄 스택 · 토글 폭 ≤ 57 · 목적지 ≥ 240(390) · title 자동 전송 아님 · 넘침 0 (v23.123 ②)
- *   ③ 06b 복원 완료 배너 — 복원된 일정 제목 · 확인 안내 · [홈에서 확인하기] → 홈 이동 · 배너 정리 (v23.123 ④)
- *   ④ 05-paywall 체험 종료 후 동작 한 줄(pro-active-end-note · 약관 '지금 (베타)') (v23.123 ⑤)
- *   ⑤ 03c 이동시간(직선·도보 4km/h) 배지 근거 — 상태 + 다음 행동(지도 앱 길찾기) · strong 유지 · map-note ≤ 235 · 넘침 0 (v23.123 ⑥)
- *   ⑥ 버전 0.8.123 (v23.123) · ⑦ pageerror 0
+ * v23.124 화면 검증 (데모, 390×844 · 360×800) — v23.119 3자 평가(평균 8.2) 후보 6건의 실제 화면.
+ *   ① 05-paywall 2열 예시 축약 — 360px 에서도 예시 카드 h ≤ 52(2줄) · 무료 '약속 라이브·일정 공유·기본 지도·N빵 정산' · 유료 제목 '마지막 날 정산' 한 줄 · 금액 1곳 · 카드 ≤ CTA 위 − 20 (v23.124 ①)
+ *   ② 05h '위치 공유' 토글 아래 '상태만' 라벨 — 두 줄 스택 · 토글 폭 ≤ 57 · 목적지 ≥ 240(390) · title 자동 전송 아님 · 넘침 0 (v23.124 ②)
+ *   ③ 06b 복원 완료 배너 — 복원된 일정 제목 · 확인 안내 · [홈에서 확인하기] → 홈 이동 · 배너 정리 (v23.124 ④)
+ *   ④ 05-paywall 체험 종료 후 동작 한 줄(pro-active-end-note · 약관 '지금 (베타)') (v23.124 ⑤)
+ *   ⑤ 03c 이동시간(직선·도보 4km/h) 배지 근거 — 상태 + 다음 행동(지도 앱 길찾기) · strong 유지 · map-note ≤ 235 · 넘침 0 (v23.124 ⑥)
+ *   ⑥ 버전 0.8.124 (v23.124) · ⑦ pageerror 0
  *
  *   npm run build:demo && npm run verify:v23120
  */
@@ -120,7 +120,7 @@ try {
         };
       });
       record(
-        `①-${w} 05-paywall 2열 예시 축약(v23.123 ①) — 예시 카드 h ≤ 52 · 무료/유료 같은 높이·같은 줄 · 무료 '계속 무료 약속 라이브·일정 공유·기본 지도·N빵 정산' · 유료 제목 '마지막 날 정산' 한 줄 · 본문 '총무 리포트 PDF·CSV·오프라인팩' · 금액 1곳 · 경계 카드 ≤ CTA 위 − 20 · 넘침 0`,
+        `①-${w} 05-paywall 2열 예시 축약(v23.124 ①) — 예시 카드 h ≤ 52 · 무료/유료 같은 높이·같은 줄 · 무료 '계속 무료 약속 라이브·일정 공유·기본 지도·N빵 정산' · 유료 제목 '마지막 날 정산' 한 줄 · 본문 '총무 리포트 PDF·CSV·오프라인팩' · 금액 1곳 · 경계 카드 ≤ CTA 위 − 20 · 넘침 0`,
         Boolean(P.option && P.example && P.free && P.paid && P.glance && P.terms && P.ctaWrap) &&
           (P.example?.h ?? 99) <= 52 && (P.free?.h ?? 0) === (P.paid?.h ?? -1) && (P.free?.t ?? 0) === (P.paid?.t ?? -1) &&
           P.freeLines.length === 2 && P.freeLines[0].text === '계속 무료' && P.freeLines[0].h <= 16 && P.freeLines[1].text === '약속 라이브·일정 공유·기본 지도·N빵 정산' && P.freeLines[1].h <= 31 &&
@@ -197,7 +197,7 @@ try {
         };
       });
       record(
-        `②-${w} 05h '위치 공유' 토글 아래 '상태만' 라벨(v23.123 ① 12px) — 두 줄 스택 · '상태만' 12px ink-soft · 토글 h ≥ 32 · 폭 ≤ 57(390 목적지 ≥ 240) · title 자동 전송 아님 · aria-label 유지 · 넘침 0`,
+        `②-${w} 05h '위치 공유' 토글 아래 '상태만' 라벨(v23.124 ① 12px) — 두 줄 스택 · '상태만' 12px ink-soft · 토글 h ≥ 32 · 폭 ≤ 57(390 목적지 ≥ 240) · title 자동 전송 아님 · aria-label 유지 · 넘침 0`,
         Boolean(H.live && H.state && H.dest) && H.state?.text === '상태만' && H.state?.fs === 12 && /^위치 공유\s*상태만$/.test(H.text ?? '') &&
           /^위치 공유 \(/.test(H.aria ?? '') && /위치를 자동으로 보내지 않아요/.test(H.title ?? '') && (H.live?.h ?? 0) >= 32 && (H.live?.w ?? 99) <= 57 &&
           (w !== 390 || ((H.dest?.w ?? 0) >= 240 && (H.live?.right ?? 9999) <= 376)) && (H.scrollW ?? 999) <= w && (H.pressed === 'true' || H.pressed === 'false'),
@@ -232,7 +232,7 @@ try {
         return { notice: one('restore-complete-notice'), count: one('restore-complete-count'), titles: one('restore-complete-titles'), check: one('restore-complete-check'), home: one('restore-complete-home'), dismiss: one('restore-complete-dismiss'), scrollW: document.documentElement.scrollWidth };
       });
       record(
-        `③-${w} 06b 복원 완료 배너 확인 보강(v23.123 ④) — 복원된 일정 제목 '오사카 2박 3일 · 성수동 저녁'(12px) · 확인 안내 '홈에 새 일정이 보이면 완료예요' · [홈에서 확인하기] 버튼 · 기존 개수 알약·확인 버튼 · 넘침 0`,
+        `③-${w} 06b 복원 완료 배너 확인 보강(v23.124 ④) — 복원된 일정 제목 '오사카 2박 3일 · 성수동 저녁'(12px) · 확인 안내 '홈에 새 일정이 보이면 완료예요' · [홈에서 확인하기] 버튼 · 기존 개수 알약·확인 버튼 · 넘침 0`,
         Boolean(N.notice && N.count && N.titles && N.check && N.home && N.dismiss) &&
           /복원된 일정 2개 — 계정에 저장됨/.test(N.count?.text ?? '') && /복원된 일정 · 오사카 2박 3일 · 성수동 저녁/.test(N.titles?.text ?? '') && N.titles?.fs === 12 &&
           /홈에 새 일정이 보이면 완료예요/.test(N.check?.text ?? '') && N.check?.fs === 12 && /홈에서 확인하기/.test(N.home?.text ?? '') && (N.home?.h ?? 0) >= 32 &&
@@ -287,7 +287,7 @@ try {
         };
       });
       record(
-        `⑤-${w} 03c 이동시간 배지 근거(v23.123 ⑥) — 상태(직선거리와 도보 시속 4km로 어림한 값이에요) + 다음 행동(실제 경로·시간은 지도 앱 길찾기로 확인해요.) · strong 유지(600) · 12px · map-note ≤ 235 · 넘침 0`,
+        `⑤-${w} 03c 이동시간 배지 근거(v23.124 ⑥) — 상태(직선거리와 도보 시속 4km로 어림한 값이에요) + 다음 행동(실제 경로·시간은 지도 앱 길찾기로 확인해요.) · strong 유지(600) · 12px · map-note ≤ 235 · 넘침 0`,
         Boolean(E) && E?.badge === 'eta' && /^직선거리와 도보 시속 4km로 어림한 값이에요 — 실제 경로와 다를 수 있어요\. 실제 경로·시간은 지도 앱 길찾기로 확인해요\.$/.test(E?.text ?? '') &&
           E?.strong?.text === '직선거리와 도보 시속 4km로 어림한 값이에요' && E?.strong?.sw === '600' && E?.fs === 12 && (E?.noteH ?? 999) <= 235 && (E?.right ?? 9999) <= w && (E?.scrollW ?? 999) <= w,
         E ? `"${E.text.slice(0, 74)}…" h=${E.h} fs=${E.fs} strong="${E.strong?.text}"(${E.strong?.sw}) · note h=${E.noteH} · scrollW=${E.scrollW}` : '이동시간 근거 상자 없음',
@@ -325,5 +325,5 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.123 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.124 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

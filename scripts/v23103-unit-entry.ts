@@ -70,8 +70,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.123', BUILD_TAG);
-  ok(pkg.version === '0.8.123', pkg.version);
+  ok(BUILD_TAG === 'v23.124', BUILD_TAG);
+  ok(pkg.version === '0.8.124', pkg.version);
   for (const name of ['verify:v23103:unit', 'verify:v23103', 'v23103-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -186,7 +186,7 @@ check('⑦ 레이아웃 공통 상수(layout.ts) — 토스트·고정 CTA·탭�
   ok(/top-\[calc\(env\(safe-area-inset-top,0px\)\+104px\)\]/.test(toast), '상단 토스트 클래스 계약이 바뀌었다');
   ok(/bottom-\[calc\(env\(safe-area-inset-bottom,0px\)\+var\(--toast-bottom,88px\)\)\]/.test(toast), '하단 토스트 클래스 계약이 바뀌었다');
   const rm = code('src/components/plan/RouteMap.tsx');
-  ok(/const overlapPx = bottom - \(navTop - LAYOUT\.navTopGap\);/.test(rm) && /Math\.max\(segs\.getBoundingClientRect\(\)\.bottom, action \? action\.getBoundingClientRect\(\)\.bottom : 0\)/.test(rm), 'RouteMap 이 navTopGap 상수를 쓰지 않는다(v23.123 ③ 스크롤 목표 확대)');
+  ok(/const overlapPx = bottom - \(navTop - LAYOUT\.navTopGap\);/.test(rm) && /Math\.max\(segs\.getBoundingClientRect\(\)\.bottom, action \? action\.getBoundingClientRect\(\)\.bottom : 0\)/.test(rm), 'RouteMap 이 navTopGap 상수를 쓰지 않는다(v23.124 ③ 스크롤 목표 확대)');
   ok(/window\.setTimeout\(scrollSegmentsAboveNav, LAYOUT\.scrollCorrectionDelay\)/.test(rm), 'RouteMap 이 보정 지연 상수를 쓰지 않는다');
   /* 390·360 겹침 회귀 기준: 상단 토스트 ↔ 띠 간격 · 하단 CTA ↔ 토스트 여백(88px) */
   ok(LAYOUT.toastBottomDefault >= 88 && LAYOUT.bottomNavClearance >= 92, '하단 여백 기준이 약해졌다');

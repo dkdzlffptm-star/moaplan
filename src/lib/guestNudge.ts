@@ -129,3 +129,27 @@ export function takeFirstPlanNudge(isGuest: boolean): boolean {
     return false;
   }
 }
+
+/**
+ * v23.124 ⑤ — 게스트 일정이 **두 개 이상이 된 순간** 한 번만 띄우는 가벼운 백업 권유.
+ *
+ * Claude Haiku 5.5 제안(게스트 백업 안내 시점 최적화): 첫 일정 토스트(1회)와 장소 3곳 안내(게스트 시트 모달)는
+ * 이미 있지만, 일정이 둘째로 늘어난 순간은 '이 기기에만 쌓이고 있다'는 사실이 가장 자연스럽게 와닿는 때다.
+ * 첫 저장 토스트와 겹치지 않게 일정 생성 결과에 따라 한 번만(브라우저당 1회) 띄우고,
+ * 옮기는 순서는 다른 안내와 같은 말('백업 저장 → 로그인 → 복원')로 적는다 — 자동 이관 아님.
+ */
+export const SECOND_PLAN_NUDGE_KEY = 'moaplan.secondPlanNudge.v1';
+
+/** 게스트 일정이 2개 이상이 된 순간의 백업 권유를 지금 띄울지 — 게스트·2개 이상·이 기기에서 처음일 때만 true(그리고 '봤음' 기록). */
+export function takeSecondPlanNudge(isGuest: boolean, planCount: number): boolean {
+  if (!isGuest) return false;
+  if (!Number.isFinite(planCount) || planCount < 2) return false;
+  try {
+    if (localStorage.getItem(SECOND_PLAN_NUDGE_KEY) === 'done') return false;
+    localStorage.setItem(SECOND_PLAN_NUDGE_KEY, 'done');
+    return true;
+  } catch {
+    /* 저장소를 못 읽으면 반복 노출이 되므로 띄우지 않는다 */
+    return false;
+  }
+}

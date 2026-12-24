@@ -446,6 +446,17 @@ export function RouteMap({
         {metaOpen ? trText('안내 접기', 'Hide guide') : trText('지도 안내', 'Map guide')}
         <ChevronDown size={11} className={`transition-transform ${metaOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
       </button>
+      {fallbackNoticeActive && (
+        /* v23.124 ③ — Claude Haiku·GPT: OSM 폴백 안내 옆에 '이동시간은 추정' 한계를 바로 붙인다.
+           폴백 상자 안(map-meta-head 가운데)에 두어 접힌 상태에서도 390·360 모두 같은 한 줄(h ≤ 32)에 읽힌다. */
+        <span
+          className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full bg-white px-1.5 py-0 text-[12px] font-bold leading-4 text-ink-soft ring-1 ring-[#DCE9FF]"
+          data-testid="map-fallback-estimate"
+          title={trText('직선거리와 도보 시속 4km로 계산한 어림값이에요 — 실제 시간은 지도 앱 길찾기로 확인해요', 'Estimated from straight-line distance at 4 km/h walking — check real times in a map app')}
+        >
+          {trText('이동시간은 추정', 'Walk time is estimated')}
+        </span>
+      )}
       {/*
        * v23.88 ② — 접힌 기본 상태에서도 지금 그려진 지도 자료의 출처를 배지로 늘 보이게(Claude:
        * "OSM 폴백 중임을 작은 라벨로 밝히고, 출처 배지를 상시 표시"). 토글 라벨은 '지도 안내'로 짧게 두고

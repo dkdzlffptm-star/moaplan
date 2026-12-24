@@ -1,5 +1,5 @@
 /**
- * v23.123 단위 검증 — v23.114 3자 외부 평가(평균 8.1) 후보 6건을 무료·웹 범위에서 해소.
+ * v23.124 단위 검증 — v23.114 3자 외부 평가(평균 8.1) 후보 6건을 무료·웹 범위에서 해소.
  *   ① 05-guest-save-sheet·05i 색상 다이어트 — 배경 틴트 중립 회색 통일(#F1F3F5 경고 · #F4F6F9 안전 카드 · #F4F5F7 데모 고지) ·
  *      노란/초록/파랑 틴트(#FFF9EC · #F2F8F4 · #0B6B4F · #7A5A12 · #EEF5FF) 0 in GuestSaveSheet ·
  *      색 포인트는 메인 CTA(btn-primary)·카카오(#FEE500)와 '다음 할 일'(brand-700)만
@@ -9,7 +9,7 @@
  *   ④ '구글맵 대체' 탭 — aria-disabled · title(이유·복귀) · 대비 실측 근거(라벨 5.01:1 · 알약 5.46:1) 주석
  *   ⑤ 결제 CTA 명확화 — '결제 없이 30일 체험 켜기' / 'Start the 30-day trial — no payment' · 실결제 없음 칩·누르면 바로 켜져요 유지 ·
  *      '지금 무료' 1곳 · 3,900원 1곳 계약 유지
- *   ⑥ 버전·서비스워커 일치(0.8.123 / v23.123) · 검사 3종 등록 · ⑦ 무료 원칙·보류 항목 불변
+ *   ⑥ 버전·서비스워커 일치(0.8.124 / v23.124) · 검사 3종 등록 · ⑦ 무료 원칙·보류 항목 불변
  *
  *   npm run verify:v23115:unit
  */
@@ -45,8 +45,8 @@ check('① 05-guest-save-sheet·05i 색상 다이어트 — 중립 회색 통일
   ok(/<li className="flex gap-2\.5 rounded-2xl bg-\[#F1F3F5\] px-3 py-1\.5" data-testid="guest-save-summary">/.test(g), '경고 요약 상자가 중립 회색(#F1F3F5)이 아니다');
   ok(/<p className="text-\[13px\] font-extrabold leading-snug text-ink">/.test(g), '경고 요약 제목이 ink 가 아니다');
   ok(/<div className="mt-1\.5 rounded-2xl bg-\[#F4F6F9\] px-3 py-2" data-testid="guest-sheet-safe-card">/.test(g), '안전 카드가 중립 회색(#F4F6F9)이 아니다');
-  /* v23.123 ⑤ — 중립 흰 배경은 유지하고 현재/완료 단계의 링·글자 대비만 강화(현재=브랜드 링 2px, 완료=회색 링+체크). */
-  ok(/backupConfirmed\s*\n?\s*\? 'bg-white text-ink ring-1 ring-\[#8B95A1\]'\s*\n?\s*: 'bg-white text-brand ring-2 ring-brand'/.test(g), '단계 칩이 흰 배경 + 현재/완료 대비 규칙(v23.123 ⑤)이 아니다');
+  /* v23.124 ⑤ — 중립 흰 배경은 유지하고 현재/완료 단계의 링·글자 대비만 강화(현재=브랜드 링 2px, 완료=회색 링+체크). */
+  ok(/backupConfirmed\s*\n?\s*\? 'bg-white text-ink ring-1 ring-\[#8B95A1\]'\s*\n?\s*: 'bg-white text-brand ring-2 ring-brand'/.test(g), '단계 칩이 흰 배경 + 현재/완료 대비 규칙(v23.124 ⑤)이 아니다');
   ok(/text-\[13px\] leading-snug text-ink-soft" data-testid="guest-sheet-steps-note"/.test(g), '복원 안내가 ink-soft 가 아니다');
   ok(/text-\[12px\] leading-\[15px\] text-ink-soft" data-testid="guest-sheet-backup-path"/.test(g), '경로가 ink-soft 가 아니다');
   ok(/px-1 text-\[13px\] font-semibold leading-snug text-ink-soft"\s*\n?\s*data-testid="guest-sheet-login-note"/.test(g.replace(/\n\s*/g, '\n')), '로그인 고지가 ink-soft 가 아니다');
@@ -78,12 +78,12 @@ check("② 05h-landmark-followup 중복 '지도 보기' 동선 정리 — 상단
 });
 
 /* ③ */
-check('③ 06a-me-top 보관 기간 노트 대비 상향 — ink-soft(#4E5968 6.6:1) → ink(#191F28 15.9:1) · v23.123 ① 12px→13px 로 상향 유지', () => {
+check('③ 06a-me-top 보관 기간 노트 대비 상향 — ink-soft(#4E5968 6.6:1) → ink(#191F28 15.9:1) · v23.124 ① 12px→13px 로 상향 유지', () => {
   const ss = code('src/components/SettingsScreen.tsx');
-  ok(/text-\[13px\] leading-snug text-ink" data-testid="me-storage-note"/.test(ss), '보관 기간 노트가 13px ink 가 아니다(v23.123 ① 상향)');
+  ok(/text-\[13px\] leading-snug text-ink" data-testid="me-storage-note"/.test(ss), '보관 기간 노트가 13px ink 가 아니다(v23.124 ① 상향)');
   ok(!/text-\[12px\] leading-snug text-ink-soft" data-testid="me-storage-note"/.test(ss), '옛 ink-soft 노트가 남았다');
   ok(/보관 기간: 앱을 지우기 전까지/.test(ss), '보관 기간 문구가 바뀌었다');
-  return 'me-storage-note 13px · text-ink(#191F28) — 6.6:1 → 15.9:1 (v23.123 ① 13px)';
+  return 'me-storage-note 13px · text-ink(#191F28) — 6.6:1 → 15.9:1 (v23.124 ① 13px)';
 });
 
 /* ④ */
@@ -115,14 +115,14 @@ check("⑤ 결제 CTA 명확화 — '결제 없이 30일 체험 켜기' / 'Start
 });
 
 /* ⑥ */
-check('⑥ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.123 검사 3종 등록', () => {
+check('⑥ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.124 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.123' && BUILD_TAG === 'v23.123', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.124' && BUILD_TAG === 'v23.124', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.123', pkg.version);
+  ok(pkg.version === '0.8.124', pkg.version);
   for (const name of ['verify:v23115:unit', 'verify:v23115', 'v23115-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -165,5 +165,5 @@ check('⑦ 무료 원칙·보류 항목 불변 · animate-spin motion-reduce 동
 });
 
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.123 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.124 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;
