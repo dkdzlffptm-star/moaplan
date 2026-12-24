@@ -527,7 +527,19 @@ try {
     `scroll-mb=${collapsedBottomLive.scrollMb} · main pb=${collapsedBottomLive.mainPb} · action ${collapsedBottomLive.action?.t}~${collapsedBottomLive.action?.b} ≤ navTop ${collapsedBottomLive.navTop}−8=${(collapsedBottomLive.navTop ?? 0) - 8} · addBtn h=${collapsedBottomLive.addBtn?.h} · scope top=${collapsedBottomLive.scope?.t} ≥ header ${collapsedBottomLive.headerB} · segs bottom=${collapsedBottomLive.segs?.b} · scrollY=${collapsedBottomLive.scrollY}`,
   );
   await shot(p, googleActive ? '03-map-google' : '03-map-basic');
-  /* v23.118 ⑥ — 약속 라이브 제약 줄(위치는 자동으로 보내지 않아요 — 각자 고른 상태만 보여요) · 위치 공유 안내 문구 */
+  /* v23.118 ⑥ — 약속 라이브 제약 줄(위치는 자동으로 보내지 않아요 — 각자 고른 상태만 보여요) · 위치 공유 안내 문구
+     LiveBar 는 일정(타임라인) 탭에만 있다 — 지도 탭에서 잠깐 일정 탭으로 왔다가 돌아온다. */
+  {
+    const tlTab = p.getByTestId('plan-subtab-timeline').first();
+    if (await tlTab.count()) { await tlTab.click().catch(() => undefined); await p.waitForTimeout(900); }
+    /* 1인 일정이면 약속 라이브가 기본 접힘(solo) — '위치 공유' 스위치를 켜서 카드를 연다(게스트 일정 · 정리 대상). */
+    if (await p.getByTestId('plan-live-toggle').count() && !(await p.evaluate(() => Boolean(document.querySelector('[data-testid="live-status-note"]'))))) {
+      /* 스위치를 켜면 1회성 '위치 공유' 말풍선이 봤음 처리된다 — 뒤 검사(⑤h-2)를 위해 저장값을 되돌린다. */
+      await p.evaluate(() => { window.__liveHintSaved = localStorage.getItem('moaplan.liveHint.v1'); }).catch(() => undefined);
+      await p.getByTestId('plan-live-toggle').first().click().catch(() => undefined);
+      await p.waitForTimeout(900);
+    }
+  }
   const liveNoteLive = await p.evaluate(() => {
     const one = (sel) => { const el = document.querySelector(sel); if (!el) return null; const r = el.getBoundingClientRect(); const cs = getComputedStyle(el); return { text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), fs: parseFloat(cs.fontSize), color: cs.color, h: Math.round(r.height), right: Math.round(r.right) }; };
     const live = document.querySelector('[aria-label="약속 라이브"]');
@@ -537,7 +549,25 @@ try {
     "②d 라이브 약속 라이브 제약 줄(v23.118 ⑥) — live-status-note '위치는 자동으로 보내지 않아요 — 각자 고른 상태만 보여요' 12px · 카드 h ≤ 176 · (뜰 때) live-hint '일행 상태(출발·도착)가 함께 보여요' · 넘침 0",
     Boolean(liveNoteLive.note) && liveNoteLive.note?.text === '위치는 자동으로 보내지 않아요 — 각자 고른 상태만 보여요' && liveNoteLive.note?.fs === 12 && (liveNoteLive.note?.right ?? 9999) <= 390 && (liveNoteLive.liveH ?? 999) <= 176 && (liveNoteLive.hint === null || /'위치 공유'를 켜면 일행 상태\(출발·도착\)가 함께 보여요/.test(liveNoteLive.hint?.text ?? '')) && (liveNoteLive.scrollW ?? 999) <= 390,
     liveNoteLive.note ? `note "${liveNoteLive.note.text}" fs=${liveNoteLive.note.fs} h=${liveNoteLive.note.h} · liveH=${liveNoteLive.liveH} · hint=${liveNoteLive.hint ? `"${liveNoteLive.hint.text}"` : '없음(게스트 띠/이미 닫힘)'} · scrollW=${liveNoteLive.scrollW}` : '제약 줄 없음',
-  );
+  );  {
+    /* 확인용으로 켰던 '위치 공유' 스위치는 다시 끈다 — 뒤 검사(⑤h-2 말풍선 · ⑬-2b 띠)가 solo 상태를 기대한다. */
+    const liveToggleBack = p.getByTestId('plan-live-toggle').first();
+    if (await liveToggleBack.count() && (await liveToggleBack.getAttribute('aria-pressed').catch(() => null)) === 'true') {
+      await liveToggleBack.click().catch(() => undefined);
+      await p.waitForTimeout(600);
+      await p.evaluate(() => {
+        try {
+          if (window.__liveHintSaved === null || window.__liveHintSaved === undefined) localStorage.removeItem('moaplan.liveHint.v1');
+          else localStorage.setItem('moaplan.liveHint.v1', window.__liveHintSaved);
+        } catch { /* ignore */ }
+      }).catch(() => undefined);
+    }
+    const mapTabBack = p.getByTestId('plan-subtab-map').first();
+    if (await mapTabBack.count()) { await mapTabBack.click().catch(() => undefined); await p.waitForTimeout(1200); }
+    await p.evaluate(() => document.querySelector('[data-map-scope]')?.scrollIntoView({ block: 'center' })).catch(() => undefined);
+    await p.waitForTimeout(500);
+  }
+
   rec(
     "② 라이브 — 지도 카드 하단 1줄 각주: '도보 4km/h 추정 · 구간 탭 시 길찾기' 12px ink-mute · h≤20 · 옛 13px 한계 줄 0",
     Boolean(liveCard.detail && liveCard.limit) && liveCard.detail?.text === '도보 4km/h 추정 · 구간 탭 시 길찾기' && (liveCard.detail?.h ?? 99) <= 20 && liveCard.detail?.fs === 12 && liveCard.limit?.text === '구간 탭 시 길찾기' && /78, 89, 104/.test(liveCard.limit?.color ?? '') && liveCard.scrollW <= 390,
@@ -2133,22 +2163,36 @@ try {
     await p.goto(`${BASE}/#/`, { waitUntil: 'networkidle' }).catch(() => undefined);
     await p.waitForTimeout(1400);
     await waitHome(p);
-    let rcard = p.getByRole('button', { name: /성수동/ }).first();
-    if ((await rcard.count()) === 0) {
-      const endedToggle = p.getByTestId('home-ended-toggle').first();
-      if (await endedToggle.count()) { await endedToggle.click().catch(() => undefined); await p.waitForTimeout(800); }
-      rcard = p.getByRole('button', { name: /성수동/ }).first();
+    /* 어느 일정이든 좋다 — 홈에 보이는 첫 일정 카드(내 일정 → 예시 순)를 연다. */
+    let rcard = p.locator('[data-testid="home-hero"]').first();
+    if ((await rcard.count()) === 0) rcard = p.locator('[data-testid="plan-card"]').first();
+    if ((await rcard.count()) === 0) rcard = p.getByRole('button', { name: /성수동/ }).first();
+    if (await rcard.count()) { await rcard.scrollIntoViewIfNeeded().catch(() => undefined); await rcard.click().catch(() => undefined); await p.waitForTimeout(2600); }
+    if (!/plan\//.test(await p.evaluate(() => location.hash))) {
+      const alt = p.getByRole('button', { name: /성수동|오사카|제주|새 일정/ }).first();
+      if (await alt.count()) { await alt.click().catch(() => undefined); await p.waitForTimeout(2600); }
     }
-    if ((await rcard.count()) === 0) rcard = p.getByTestId('plan-card').first();
-    if (await rcard.count()) { await rcard.click().catch(() => undefined); await p.waitForTimeout(2600); }
-    const rPlanId = await p.evaluate(() => (location.hash.match(/plan\/([^/?]+)/) ?? [])[1] ?? '');
+    let rPlanId = await p.evaluate(() => (location.hash.match(/plan\/([^/?]+)/) ?? [])[1] ?? '');
+    if (!rPlanId) {
+      /* 해시에 planId 가 없으면 서버 저장소에서 첫 일정 id 를 찾는다. */
+      rPlanId = await p.evaluate(() => {
+        try {
+          const keys = Object.keys(localStorage);
+          for (const k of keys) { const m = k.match(/moaplan\.plans\.v1\.([0-9a-f-]{36})/); if (m) return m[1]; }
+        } catch { /* ignore */ }
+        return '';
+      });
+    }
+    console.log('  receipt probe planId=' + rPlanId + ' hash=' + (await p.evaluate(() => location.hash)));
     await p.evaluate((id) => { try { localStorage.setItem(`moaplan.free.receipt.v1.${id}`, '3'); } catch { /* ignore */ } }, rPlanId);
     await p.reload({ waitUntil: 'networkidle' }).catch(() => undefined);
     await p.waitForTimeout(2000);
+    for (let i = 0; i < 10; i += 1) { if (await p.getByTestId('plan-subtab-split').count()) break; await p.waitForTimeout(600); }
     const rSplit = p.getByTestId('plan-subtab-split');
     if (await rSplit.count()) { await rSplit.click().catch(() => undefined); await p.waitForTimeout(1400); }
+    await p.waitForTimeout(800);
     const rCta = p.getByTestId('receipt-scan-cta').first();
-    if (await rCta.count()) { await rCta.click().catch(() => undefined); await p.waitForTimeout(1100); }
+    if (await rCta.count()) { await rCta.scrollIntoViewIfNeeded().catch(() => undefined); await rCta.click().catch(() => undefined); await p.waitForTimeout(1400); }
     receiptLimitLive = await p.evaluate(() => {
       const box = (id) => { const el = document.querySelector(`[data-testid="${id}"]`); if (!el) return null; const r = el.getBoundingClientRect(); const cs = getComputedStyle(el); return { text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), fs: parseFloat(cs.fontSize), h: Math.round(r.height), right: Math.round(r.right) }; };
       return { limit: box('receipt-limit-reached'), beta: box('receipt-limit-beta'), btn: box('receipt-photo-button'), scrollW: document.documentElement.scrollWidth };
