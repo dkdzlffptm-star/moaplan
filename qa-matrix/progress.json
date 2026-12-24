@@ -1,6 +1,6 @@
 {
- "updated_at": "2026-12-24T03:50:01.000Z",
- "version": "0.8.119 (v23.119)",
+ "updated_at": "2026-12-24T06:22:01.000Z",
+ "version": "0.8.120 (v23.120)",
  "total": 23441,
  "completed": 23441,
  "passed": 23365,
@@ -1122,6 +1122,14 @@
      "failed": 0,
      "at": "2026-12-24T03:50:01.000Z",
      "note": "A10 실서버 18라운드 3차 — 18라운드 1·2차(a10-r18b1·r18b2 360건) 제외 잔여 644건 풀에서 가족별 비례 층화 180(live.rls 126·live.limit 28·live.rpc 26 · seed 0x18b3 · qa-results/a10-r18b3-ids.json) · 90+90 두 회차(195s·156s · --accounts a10-r18b3-accounts.json --no-cleanup → _a10-cleanup 204×3 + verify:accounts --sweep → 7). 18라운드 누적 540/1,004."
+    },
+    {
+     "batch": "v23.120-a10-r18b4",
+     "count": 180,
+     "passed": 180,
+     "failed": 0,
+     "at": "2026-12-24T06:22:01.000Z",
+     "note": "A10 실서버 18라운드 4차 — 18라운드 1~3차(a10-r18b1~r18b3 540건) 제외 잔여 464건 풀에서 가족별 비례 층화 180(live.rls 126·live.limit 29·live.rpc 25 · seed 0x18b4 · qa-results/a10-r18b4-ids.json) · 91+89 두 회차(178s·142s · --accounts a10-r18b4-accounts.json --no-cleanup → verify:accounts --sweep 잔존 3 삭제 → 7). 18라운드 누적 720/1,004."
     }
    ],
    "families": [
@@ -6662,6 +6670,38 @@
     "failed": 0,
     "selection": "18라운드 3차 — 18라운드 1·2차(360) 제외 잔여 644 풀에서 가족 비례 층화 180건(seed 0x18b3 · rls 126·limit 28·rpc 26 · scripts/_pick-round18b3.mjs) → 90+90 두 청크 · 게스트 3 cleanup 204×3"
    }
+  },
+  {
+   "round": 77,
+   "batch": "v23.120-r13b5 / a10-r18b4",
+   "at": "2026-12-24T06:22:01.000Z",
+   "version": "0.8.120 (v23.120)",
+   "unit": {
+    "executed": 1900,
+    "passed": 1900,
+    "failed": 0,
+    "per_axis": {
+     "A01": 303,
+     "A02": 125,
+     "A03": 114,
+     "A04": 18,
+     "A05": 568,
+     "A06": 166,
+     "A07": 100,
+     "A08": 64,
+     "A09": 82,
+     "A11": 36,
+     "A12": 39,
+     "A13": 285
+    },
+    "selection": "13라운드 5차 — 13라운드 1~4차(2,563+1,900+1,900+1,900) 제외 풀 14,174(A01~A09·A11~A13)에서 축별 비례 층화 1,900건(seed 0x13b5 · qa-results/round13b5-ids.json · scripts/_pick-round13b5-unit.mjs · 1~4차 겹침 0) → 475×4 청크(round13b5-c1~c4.json · 모두 475/475 · 누적 23,441/23,441 유지)"
+   },
+   "a10": {
+    "executed": 180,
+    "passed": 180,
+    "failed": 0,
+    "selection": "18라운드 4차 — 18라운드 1~3차(540) 제외 잔여 464 풀에서 가족 비례 층화 180건(seed 0x18b4 · rls 126·limit 29·rpc 25 · scripts/_pick-round18b4.mjs) → 91+89 두 청크 · 게스트 3 sweep 삭제 204"
+   }
   }
  ],
  "note_v2322": "v23.22(0.8.22) UX 불편·부족 일괄 개선 회차 — 마스터 풀 재실행 없음(신규 단위 11건·로컬 UI 25건·길찾기 26건). 변경: AI 코스 진행률·취소·Day 지정·행위 좌표 차단, 검색 결과 상단 배치·오염 억제·해외 카테고리, 수정 시트 좌표 지정, 환율 반올림, 초대 재발급 경고, 터치 타깃·용어.",
@@ -7217,5 +7257,6 @@
  "note_v23116": "v23.116 — v23.115 3자 평가(평균 8.3) 후보 6건을 무료·웹 범위에서 보완: ① 06a-me-top 보관 기간 노트(me-storage-note) 12px→13px(#191F28 · 390/360 2줄 h=36) ② PlaceFullMap 13px 폴백 힌트(role=status, 폴백 시 전환 탭 top-30px 아래로) ③ 국내 지도 카드 '지도 앱으로 [네이버][카카오][구글]' 무료 딥링크 28px 한 줄(국내·좌표 2곳 이상) ④ 홈 첫 진입 흐름 한 줄(home-flow-guide, 일정 만들기→링크 공유→일행 참여, mt-0.5, !hasOwnPlan에서만) ⑤ 게스트 이관 문구 통일(홈 칩 '이 기기에만 저장' · GuestRestorePrompt '2/2 복원 남음') ⑥ ReceiptScanSheet 무료 스캔 한도 도달 안내(receipt-limit-reached)+버튼→페이월 직행. 신규 검사 verify:v23116:unit 8/8 · verify:v23116 20/20 · v23116-live-shots 115/115(게스트 204). 단위 83종 실패 0 · 화면 81종 81/81 · 3자 외부 평가 8.3(Gemini 8.5·GPT-6 Luna 8.4·Haiku 8.1).",
  "note_v231117": "v23.117 — v23.116 3자 평가(평균 8.3) 후보 6건을 무료·웹 범위에서 보완: ① 해외 동선 지도 카드 '지도 앱으로 구글' 무료 딥링크 통일(공개 URL · 경유지 포함 · 구글 하나만) ② 12px 최소 글자 기준(home-flow-guide 12→13px · 영수증 시트 9곳·마이 라벨·타임라인 요약 12px) ③ 03c 지도 안내 펼침 시 하단 '장소 추가' 바까지 자동 스크롤 목표 확대+여백 −4px ④ 영수증 한도 도달 안내에 '베타 · 실결제 없음 · 30일 체험' 한 줄 병기 ⑤ 360px 홈 하단 '백업 내보내기/홈 화면에 추가' 한 줄 배치(pr 104px · px-2) ⑥ 페이월 CTA 아래 아이폰 웹앱 체험 1줄 힌트. 신규 검사 verify:v23117:unit 8/8 · verify:v23117 15/15 · v23117-live-shots 115/115(게스트 204). 단위 84종 실패 0 · 화면 82종 82/82 · 3자 외부 평가 8.4(Gemini 8.5·GPT-6 Luna 8.3·Haiku 8.3).",
  "note_v231118": "v23.118 — v23.117 3자 평가(평균 8.4) 후보 6건을 무료·웹 범위에서 보완: ① 09-place-detail 빈 회색 썸네일 해소(조회 중에도 미니맵/카테고리 아이콘 · 사진 바탕 아이콘 · 가운데 점은 타일 로드 뒤에만) ② 지도 안내 접힘 상태 하단 여백([data-map-scope] scroll-mb-16 64px · main pb 100px · 라이브 action bottom 768 ≤ 탭바 777) ③ 05h 핀 1곳 일정 다음 행동 힌트('장소를 1곳 더 추가하면 도보 추정과 지도 앱 길찾기가 열려요' 12px brand-700 role=note) ④ 05i 카카오 버튼에도 Google 과 같은 규격 2/2 배지(열림·접힘 두 곳) ⑤ 05-guest-save-sheet 1/2·2/2 단계 시각 대비(현재=흰 배경+브랜드 글자+브랜드 링 2px · 완료=흰 배경+회색 링+초록 체크 · 다음=투명+옅은 링 · 막대 첫 칸 브랜드) ⑥ 핵심 제약을 기능 옆에(약속 라이브 live-status-note '위치는 자동으로 보내지 않아요 — 각자 고른 상태만 보여요' · '위치 공유' 안내 문구 사실에 맞춤 · 페이월 무료 목록 '약속 라이브') · (추가) 06-receipt-limit 라이브 캡처. 신규 검사 verify:v23118:unit 8/8 · verify:v23118 13/13 · v23118-live-shots 121/121(게스트 204). 단위 85종 실패 0 · 화면 83종 83/83 · 분할 단위 13라운드 3차 1,900/1,900(누적 23,441) · A10 18라운드 2차 180/180 · Gemini 코드 교차검증(gemini-3.8-flash) [상]0[중]1[하]2(중 반영) · 3자 외부 평가 8.3(Gemini 8.5·GPT-6 Luna 8.4·Haiku 5.5 8.1).",
- "note_v231119": "v23.119 (0.8.119) — v23.118 3자 평가(평균 8.3) 후보 6건을 무료·웹 범위에서 보완: ① 05h 핀 1곳 다음 행동 힌트를 지도 카드 헤더 바로 아래(조작 바 위 · 첫 뷰포트 안 · 390 522~547px · 360 476~501px · map-note 밖) ② 05-paywall-boundary 상단 요약 다이어트(배지 py-0.5 · 옵션 px-3 py-1 h62 · 예시 leading-15px h51/66 · 격자 gap-y-[2px] · pro-free-note mt-0 · 약관 py-1 · CTA mt-2.5 · dlgs h 630→611(390)/626(360) · 문구·금액·testid 유지) ③ 03c 배지 간격(gap-1 px-1.5 · ≤380 gap-0.5 px-1) · 근거 상자 mt-1 px-2.5 py-0.5 leading-[17px] · BadgeDetailText 핵심 제약만 strong(600 · innerText 원문 유지 · 배지 4종 ko/en 매칭 검사) ④ 게스트 수동 이관 단계별 안내(GuestSaveSheet 경로 2줄 앞 CSS ::before 번호 원 16px 1·2 + guest-sheet-path-help 한 줄 · GuestRestorePrompt guest-restore-howto 2단계 상자 · 시트 h 458/473 · 복원 안내 h 522) ⑤ 무료 한도 임박 경고(receipt-limit-soon 2/3 · ai-limit-soon 1/2 · role=status 12px · 백업 권유 · reached 전에만) ⑥ 지도 폴백 힌트 '기본 지도(OSM)'(ko/en · switchFallbackHintGoogle/Kakao · 13px 한 줄). 검증: 단위 86종 실패 0(신규 verify:v23119:unit 8/8) · 화면 84/84(신규 verify:v23119 18/18 · conc 2 로 실행, v2349 1회 크래시 재시도 후 통과) · 라이브 121/121(게스트 204) · verify:directions:live 17/17 · verify:invite 47/47 · build:demo·verify:directions 26/26·verify:ui 42·verify:qa 49·verify:pages 44·v2334 13/13(프로덕션 빌드) · 13라운드 4차 1,900/1,900(누적 23,441 유지) · A10 18라운드 3차 180/180(cleanup 204×3 · DB 7/7) · Gemini 코드 교차검증(gemini-3.8-flash 503 → gemini-3.5-flash-lite) [상]0[중]1[하]2 판정 승인 — [중] BadgeDetailText indexOf 매칭 보강: v23119-check ② 가 배지 4종 strong-in-text·weight 600 검증 + en 프로브. 배포: Vercel assets/index-woc5-H5c.js · gh-pages assets/index-Cv0CXFNK.js · SW moaplan-v23.119 양쪽 확인 · auth.users 7(보호 7/7). 3자 외부 평가: Gemini Pro(이미지 18장) 8.5(1차 10장 8.4 → 2차 8장 8.5) · Duck.ai GPT-6 Luna(텍스트) 8.3 · Duck.ai Claude Haiku 5.5(텍스트) 7.9 → 평균 8.2(직전 8.3 · 목표 8.5 미달 · 화면 실증 Gemini 는 목표 도달, 텍스트 2자 하락은 보류 항목 위주). 신규 병목: 페이월 상단 시각 밀도(Gemini 1순위). qa-results/external_ai_evaluation_v23119.md · qa-results/v23119-live-1x/ 33장."
+ "note_v231119": "v23.119 (0.8.119) — v23.118 3자 평가(평균 8.3) 후보 6건을 무료·웹 범위에서 보완: ① 05h 핀 1곳 다음 행동 힌트를 지도 카드 헤더 바로 아래(조작 바 위 · 첫 뷰포트 안 · 390 522~547px · 360 476~501px · map-note 밖) ② 05-paywall-boundary 상단 요약 다이어트(배지 py-0.5 · 옵션 px-3 py-1 h62 · 예시 leading-15px h51/66 · 격자 gap-y-[2px] · pro-free-note mt-0 · 약관 py-1 · CTA mt-2.5 · dlgs h 630→611(390)/626(360) · 문구·금액·testid 유지) ③ 03c 배지 간격(gap-1 px-1.5 · ≤380 gap-0.5 px-1) · 근거 상자 mt-1 px-2.5 py-0.5 leading-[17px] · BadgeDetailText 핵심 제약만 strong(600 · innerText 원문 유지 · 배지 4종 ko/en 매칭 검사) ④ 게스트 수동 이관 단계별 안내(GuestSaveSheet 경로 2줄 앞 CSS ::before 번호 원 16px 1·2 + guest-sheet-path-help 한 줄 · GuestRestorePrompt guest-restore-howto 2단계 상자 · 시트 h 458/473 · 복원 안내 h 522) ⑤ 무료 한도 임박 경고(receipt-limit-soon 2/3 · ai-limit-soon 1/2 · role=status 12px · 백업 권유 · reached 전에만) ⑥ 지도 폴백 힌트 '기본 지도(OSM)'(ko/en · switchFallbackHintGoogle/Kakao · 13px 한 줄). 검증: 단위 86종 실패 0(신규 verify:v23119:unit 8/8) · 화면 84/84(신규 verify:v23119 18/18 · conc 2 로 실행, v2349 1회 크래시 재시도 후 통과) · 라이브 121/121(게스트 204) · verify:directions:live 17/17 · verify:invite 47/47 · build:demo·verify:directions 26/26·verify:ui 42·verify:qa 49·verify:pages 44·v2334 13/13(프로덕션 빌드) · 13라운드 4차 1,900/1,900(누적 23,441 유지) · A10 18라운드 3차 180/180(cleanup 204×3 · DB 7/7) · Gemini 코드 교차검증(gemini-3.8-flash 503 → gemini-3.5-flash-lite) [상]0[중]1[하]2 판정 승인 — [중] BadgeDetailText indexOf 매칭 보강: v23119-check ② 가 배지 4종 strong-in-text·weight 600 검증 + en 프로브. 배포: Vercel assets/index-woc5-H5c.js · gh-pages assets/index-Cv0CXFNK.js · SW moaplan-v23.119 양쪽 확인 · auth.users 7(보호 7/7). 3자 외부 평가: Gemini Pro(이미지 18장) 8.5(1차 10장 8.4 → 2차 8장 8.5) · Duck.ai GPT-6 Luna(텍스트) 8.3 · Duck.ai Claude Haiku 5.5(텍스트) 7.9 → 평균 8.2(직전 8.3 · 목표 8.5 미달 · 화면 실증 Gemini 는 목표 도달, 텍스트 2자 하락은 보류 항목 위주). 신규 병목: 페이월 상단 시각 밀도(Gemini 1순위). qa-results/external_ai_evaluation_v23119.md · qa-results/v23119-live-1x/ 33장.",
+ "note_v231120": "v23.120 (0.8.120) — v23.119 3자 평가(평균 8.2) 후보 6건을 무료·웹 범위에서 보완: ① 페이월 2열 예시 카드 축약(무료 목록 '약속 라이브·일정 공유·기본 지도·N빵 정산' 공백 제거 · 유료 제목 '마지막 날 정산' · 360 3줄→2줄 h 66→51 · 390/360 동일 51 · 금액·testid 유지) ② 05h '위치 공유' 토글 아래 '상태만' 2줄 스택(10px · 폭 증가 0 토글 54 · 목적지 243≥240 · h 32 · title '위치를 자동으로 보내지 않아요 — 출발·도착 상태만 공유해요') ③ 04b 홈 게스트 배너 위계([☁ 게스트] 배지 알약 + '백업 저장' 브랜드 알약 · 보이는 2/2 단계 제거·aria-label 유지 · h 32 · 한 줄) ④ 게스트 이관 완료 확인 보강(복원 완료 배너에 복원된 일정 제목 최대 3 · '홈에 새 일정이 보이면 완료예요' 확인 안내 · [홈에서 확인하기] 버튼 · 자동 이관 아님) ⑤ 결제 상태 문구 통일(활성 카드 '기간이 지나면 무료 플랜으로 돌아가요 — 결제·자동 갱신은 없어요.' · 약관 '지금 (베타)' 불릿 +1 → h 430 · 포토북·오프라인팩·정산리포트 '베타 · 실결제 없음 · 30일 체험' 통일) ⑥ 이동시간 추정 근거에 다음 행동('실제 경로·시간은 지도 앱 길찾기로 확인해요.'). 검증: 단위 87종 실패 0(신규 verify:v23120:unit 8/8) · 화면 85/85(신규 verify:v23120 13/13 · conc 2 · 초기 FAIL 은 구계약 갱신으로 해소: v2384/85 버전 정규식 · v2387/91/92·v23112/13 약관 h ≤450·now li4) · 라이브 124/124(게스트 204 · 06-receipt-limit-soon·07-ai-limit-soon 실화면 포함) · verify:directions 26/26 · verify:ui 42 · verify:qa 49 · verify:pages 44 · verify:v2334 13/13(프로덕션 빌드) · directions:live 17/17 · invite 47/47 · 13라운드 5차 1,900/1,900(누적 23,441 유지) · A10 18라운드 4차 180/180(DB 7/7) · Gemini 코드 교차검증(gemini-3.8-flash 429/503 → gemini-3.5-flash-lite) [상]0[중]0[하]2 판정 승인([하]1 불필요 괄호 정리 반영). 배포: Vercel assets/index-Bv5cunYk.js · gh-pages assets/index-DeXkA8jY.js · SW moaplan-v23.120 양쪽 확인 · auth.users 7(보호 7/7). 3자 외부 평가: Gemini Pro(이미지 20장 = 1차 10장 + 2차 보조 7 + 360 3 · 한도 임박 경고 2장 포함) 8.4(1차 8.3 → 2차 8.4) · Duck.ai GPT-6 Luna(텍스트) 8.4 · Duck.ai Claude Haiku 5.5(텍스트) 7.9 → 평균 8.2(직전 8.2 · 목표 8.5 미달). 후보 6건 중 Gemini 화면 PASS ②③⑤⑥ · 부분 ①④(360 페이월 캡처 스크롤 위치 · 복원 완료 배너 캡처 없음) · 한도 경고 PASS. 신규 병목: 상단 토글 주변 점·비행기 간격(Gemini) · 베타 CTA 오해 여지(Haiku 6.8). qa-results/external_ai_evaluation_v23120.md · qa-results/v23120-live-1x/ 35장."
 }
