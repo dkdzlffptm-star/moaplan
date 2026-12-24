@@ -27,16 +27,16 @@
  *   v23.110 회차 변경 — ⑥c 견본 모달 CTA '결제 없이 30일 체험 켜기' · 모달 딤 0.7 + blur 4px(시트 0.65 + blur 4px) · 국내 OSM 폴백 하단 안내 1줄 압축
  *     (고지 + 지도 안내 토글·출처 배지 한 상자 · 파란 구글맵 동선 버튼 0 · 외부 지도 길찾기 알약만 · map-note 119→91px)
  *
- *   npm run v23121-live-shots
+ *   npm run v23122-live-shots
  */
 import { chromium } from 'playwright';
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
 
 const ROOT = process.cwd();
-const OUT = path.join(ROOT, 'qa-results', 'v23121-live');
+const OUT = path.join(ROOT, 'qa-results', 'v23122-live');
 mkdirSync(OUT, { recursive: true });
-const ONE = path.join(ROOT, 'qa-results', 'v23121-live-1x');
+const ONE = path.join(ROOT, 'qa-results', 'v23122-live-1x');
 mkdirSync(ONE, { recursive: true });
 {
   const sysroot = '/workspace/tmp/debs/sysroot/usr/lib/x86_64-linux-gnu';
