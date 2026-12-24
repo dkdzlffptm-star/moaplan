@@ -2376,14 +2376,27 @@ export function PlanScreen({
                 setShowLive((v) => !v);
               }}
               aria-label={`${tr('위치 공유', 'Share location')} (${t('plan.livePromise')})`}
+              title={tr(
+                '위치를 자동으로 보내지 않아요 — 출발·도착 상태만 공유해요',
+                'Does not send your location — shares status only (leaving, arrived)',
+              )}
               aria-pressed={liveOn}
               data-testid="plan-live-toggle"
               className={`flex min-h-[32px] items-center gap-0.5 rounded-full px-1 text-[10px] font-bold ${
                 liveOn ? 'bg-brand-50 text-brand-700' : 'text-ink-mute'
               }`}
             >
-              <span className={`h-1.5 w-1.5 rounded-full ${liveOn ? 'bg-brand' : 'bg-[#C7CDD4]'}`} />
-              {tr('위치 공유', 'Share loc.')}
+              <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${liveOn ? 'bg-brand' : 'bg-[#C7CDD4]'}`} />
+              {/*
+               * v23.120 ② — Gemini: '위치 공유' 토글만 보면 GPS 자동 추적으로 오해할 여지가 있다. 라벨 아래에
+               * '상태만'을 두 줄로 붙여(가로 폭 증가 0 — 목적지 ≥ 240px 계약 유지) 처음 보는 사람도 바로 읽게 한다.
+               */}
+              <span className="flex flex-col items-start leading-[11px]">
+                <span>{tr('위치 공유', 'Share loc.')}</span>
+                <span className="text-[10px] font-semibold leading-[11px] text-ink-faint" data-testid="plan-live-toggle-state">
+                  {tr('상태만', 'status')}
+                </span>
+              </span>
             </button>
             <span className="h-3 w-px shrink-0 bg-[#EDF0F3]" aria-hidden />
             <label

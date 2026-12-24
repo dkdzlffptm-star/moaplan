@@ -159,6 +159,13 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
                 : tr(`켠 날부터 ${PRO_TRIAL_DAYS}일 체험`, `${PRO_TRIAL_DAYS}-day trial`)}
             </span>
           </div>
+          {/* v23.120 ⑤ — Haiku: 체험 기간이 끝난 뒤 어떻게 되는지 한 줄로 분명히 한다(결제 상태 문구 통일). */}
+          <p className="mt-1 text-[12px] leading-relaxed text-ink-soft" data-testid="pro-active-end-note">
+            {tr(
+              '기간이 지나면 무료 플랜으로 돌아가요 — 결제·자동 갱신은 없어요.',
+              'When it ends you return to the free plan — no charge, no auto-renewal.',
+            )}
+          </p>
           <button
             type="button"
             onClick={() => {
@@ -241,13 +248,16 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
               {tr('계속 무료', 'Always free')}
             </p>
             <p className="mt-0.5 break-keep text-[12px] font-semibold leading-[15px] text-ink-soft">
-              {/* v23.118 ⑥ — '실시간 위치 공유'는 실제 좌표 전송이 아니다 — 기능 이름(약속 라이브)대로 적는다. */}
-              {tr('약속 라이브 · 일정 공유 · 기본 지도 · N빵 정산', 'Live status · sharing plans · basic map · splitting')}
+              {/* v23.118 ⑥ — '실시간 위치 공유'는 실제 좌표 전송이 아니다 — 기능 이름(약속 라이브)대로 적는다.
+                  v23.120 ① — Gemini: 2열 예시 카드가 360px 에서 3줄로 넘쳐 밀도가 높았다. 가운뎃점 앞뒤 공백을 걷어
+                  네 가지 뜻은 그대로 두고 360px 2줄 이내로 맞춘다. */}
+              {tr('약속 라이브·일정 공유·기본 지도·N빵 정산', 'Live status·sharing·basic map·splitting')}
             </p>
           </div>
           <div className="rounded-lg bg-brand-50 px-1.5 py-[2px]" data-testid="pro-pass-paid-box">
             <p className="text-[12px] font-extrabold leading-tight text-brand-700">
-              {tr('여행 마지막 날 정산에 필요한 것', 'Needed on the last day')}
+              {/* v23.120 ① — 360px 에서 제목이 두 줄로 넘쳐 예시 카드가 66px 로 자라던 것을 한 줄(7자)로 줄인다. */}
+              {tr('마지막 날 정산', 'Last-day settlement')}
             </p>
             {/* v23.81 ④ — '가치 명분'을 결과물 이름으로 또렷하게: 총무가 마지막 날 만들게 되는 정산 리포트 PDF·CSV·오프라인 팩. */}
             <p className="mt-0.5 break-keep text-[12px] font-semibold leading-[15px] text-ink-soft">
@@ -446,6 +456,8 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
             <p className="font-extrabold leading-[18px] text-ink">{tr('지금 (베타)', 'Now (beta)')}</p>
             <ul className="mt-0.5 list-disc space-y-0 pl-4 marker:text-ink-faint">
               <li>{tr('실결제 없이 이 기기에서만 30일 체험', 'No real payment — a 30-day trial on this device only')}</li>
+              {/* v23.120 ⑤ — 체험 기간 종료 후 동작 한 줄(Haiku: 결제 상태 문구 통일). */}
+              <li>{tr('30일이 지나면 무료 플랜으로 돌아가요 — 결제·자동 갱신 없음', 'After 30 days you return to the free plan — no charge, no auto-renewal')}</li>
               <li>{tr('베타 기간은 정식 출시 전까지이고, 출시 일정은 아직 정해지지 않았어요.', 'Beta runs until the official launch, whose date is not set yet.')}</li>
               <li>{tr('웹앱이라 스토어 결제가 아직 없어요.', 'It is a web app, so there is no store billing yet.')}</li>
             </ul>

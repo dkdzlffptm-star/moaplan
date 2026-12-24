@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.119', BUILD_TAG);
-  ok(pkg.version === '0.8.119', pkg.version);
+  ok(BUILD_TAG === 'v23.120', BUILD_TAG);
+  ok(pkg.version === '0.8.120', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -63,7 +63,7 @@ check("② 페이월 '자세한 이용 안내' — 불릿 7줄 → 가격·자�
   ok(/지금 \(베타\)/.test(block) && /정식 출시 후/.test(block) && /데이터 · 복원/.test(block), '3묶음 라벨이 없다');
   /* 옛 불릿 나열('· ')이 남지 않는다 */
   ok(!/<p>· /.test(block), '옛 불릿 7줄 나열이 남았다');
-  /* v23.119 ① — 문단 3개 → 3묶음 각각 <div> 안의 불릿 목록(<ul><li>). */
+  /* v23.120 ① — 문단 3개 → 3묶음 각각 <div> 안의 불릿 목록(<ul><li>). */
   ok((block.match(/<div data-testid="pro-terms-group-/g) ?? []).length === 3 && (block.match(/<ul /g) ?? []).length === 3, '묶음 3개가 불릿 목록(ul)으로 바뀌지 않았다');
   /* 약관 사실 유지 */
   for (const fact of ['일정 1건 3,900원', '30일', '자동 갱신 없음', '정식 출시 예정가이며 VAT가 포함된 금액', 'Google Play에서 결제·해지·환불', '청약철회는 결제 후 7일 이내', '아이폰(사파리 홈 화면 앱)', '오프라인 팩은 계속 열려요', '패스 복원']) {
@@ -106,20 +106,20 @@ check('③ 게스트 시트 첫 화면 단일 액션 — 백업 확인 전 로�
 });
 
 /* ④ */
-check("④ 빈 일정 추천 랜드마크 1탭 뒤 다음 행동 — '지도에 1번 핀이 찍혔어요' + [다음 장소 추가](브랜드)·[닫기] (v23.119 ② — 상단 [지도 보기] 덜어냄)", () => {
+check("④ 빈 일정 추천 랜드마크 1탭 뒤 다음 행동 — '지도에 1번 핀이 찍혔어요' + [다음 장소 추가](브랜드)·[닫기] (v23.120 ② — 상단 [지도 보기] 덜어냄)", () => {
   const ps = code('src/components/plan/PlanScreen.tsx');
   const tl = code('src/components/plan/TimelineTab.tsx');
   ok(/const \[landmarkFollowUp, setLandmarkFollowUp\] = useState<\{ title: string; planId: string; day: number \} \| null>\(null\)/.test(ps), '랜드마크 다음 행동 상태가 없다');
   ok(/setLandmarkFollowUp\(\{ title, planId: plan\.id, day \}\)/.test(ps), '랜드마크 추가 뒤 다음 행동을 켜지 않는다');
-  ok(!/onShowRouteMap/.test(ps) && !/onShowRouteMap/.test(tl), 'v23.119 ② — 상단 지도 보기 핸들러(onShowRouteMap)가 남아 있다');
+  ok(!/onShowRouteMap/.test(ps) && !/onShowRouteMap/.test(tl), 'v23.120 ② — 상단 지도 보기 핸들러(onShowRouteMap)가 남아 있다');
   ok(/useEffect\(\(\) => \{[\s\S]{0,120}setLandmarkFollowUp\(null\);[\s\S]{0,80}\}, \[day, plan\?\.id, clearLandmarkFollowTimer\]\);/.test(ps), 'Day 변경·다른 일정 이동 시 다음 행동 안내를 지우지 않는다(교차검증 [중])');
   ok(/onDismissLandmarkFollowUp: \(\) => \{[\s\S]{0,160}setLandmarkFollowUp\(null\);[\s\S]{0,80}\}/.test(ps), '안내 닫기 액션이 없다');
   ok(/landmarkFollowUp=\{landmarkFollowUp && landmarkFollowUpReady \? landmarkFollowUp : null\}/.test(ps), 'TimelineTab 에 다음 행동 상태를 넘기지 않는다');
   ok(/data-testid="landmark-next-action"/.test(tl) && /data-testid="landmark-next-text"/.test(tl), '다음 행동 안내 줄이 없다');
   ok(/지도에 \$\{firstPlaceNo\}번 핀이 찍혔어요/.test(tl), '핀 안내 문구가 없다');
-  ok(!/data-testid="landmark-next-map"/.test(tl), '상단 [지도 보기] 버튼이 남았다(v23.119 ② — 지도 카드와 중복 동선 제거)');
+  ok(!/data-testid="landmark-next-map"/.test(tl), '상단 [지도 보기] 버튼이 남았다(v23.120 ② — 지도 카드와 중복 동선 제거)');
   ok(/data-testid="landmark-next-add"/.test(tl) && /data-testid="landmark-next-close"/.test(tl), '[다음 장소 추가]·[닫기] 버튼이 없다');
-  { const ia = tl.indexOf('data-testid="landmark-next-add"'); const ab = tl.slice(tl.lastIndexOf('<button', ia), ia); ok(/bg-brand px-2 text-\[12px\] font-extrabold text-white/.test(ab), '다음 장소 추가가 브랜드 주 버튼이 아니다(v23.119 ②)'); }
+  { const ia = tl.indexOf('data-testid="landmark-next-add"'); const ab = tl.slice(tl.lastIndexOf('<button', ia), ia); ok(/bg-brand px-2 text-\[12px\] font-extrabold text-white/.test(ab), '다음 장소 추가가 브랜드 주 버튼이 아니다(v23.120 ②)'); }
   ok(/local\.length > 0 && landmarkFollowUp &&/.test(tl), '항목이 생긴 뒤에만 안내가 보이는 조건이 아니다');
   ok(/const firstPlaceNo = placeNumbers\.values\(\)\.next\(\)\.value \?\? 1/.test(tl), '첫 장소 번호(보통 1) 계산이 없다');
   /* 기존 토스트·자동 시드 계약 유지 */

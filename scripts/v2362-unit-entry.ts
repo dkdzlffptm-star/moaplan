@@ -2,7 +2,7 @@
  * v23.62 단위 검증 — v23.61 3자 외부 평가의 지적 5건을 무료 범위에서 처리
  *   ① 버전·서비스워커 일치(package.json · version.ts · sw.js = 0.8.62 / v23.62)
  *   ② ProModal — 팀 패스 효용을 **경계 카드 위** 한 줄로 가른다
- *      (`계속 무료 … / 여행 마지막 날 정산에 필요한 것 …`) · 카드 아래 장면 줄은 걷어 중복 없음 ·
+ *      (`계속 무료 … / 마지막 날 정산 …`) · 카드 아래 장면 줄은 걷어 중복 없음 ·
  *      3,900원 화면 1회 · 5행 상세 접힘 계약 불변
  *   ③ RouteMap — **지도 크게 보기**(몰입) 버튼: 지도 안 오른쪽 컨트롤, aria-pressed, 화면 62%(360~560px),
  *      저장된 높이·조절 핸들 계약 불변(몰입은 이번 화면에서만)
@@ -45,8 +45,8 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.119', BUILD_TAG);
-  ok(pkg.version === '0.8.119', pkg.version);
+  ok(BUILD_TAG === 'v23.120', BUILD_TAG);
+  ok(pkg.version === '0.8.120', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -59,7 +59,7 @@ check("② ProModal — 팀 패스 효용 한 줄이 경계 카드 **위**에서
   ok(exAt > 0 && exAt < glanceAt, '효용 한 줄이 경계 카드 위에 없다');
   const line = pro.slice(exAt, glanceAt);
   ok(/계속 무료/.test(line), "'계속 무료'이 없다");
-  ok(/여행 마지막 날 정산에 필요한 것/.test(line), "'여행 마지막 날 정산에 필요한 것'이 없다");
+  ok(/마지막 날 정산/.test(line), "'마지막 날 정산'이 없다");
   ok(/총무/.test(line), "장면('총무')이 없다");
   ok(!/3,900원/.test(line), '효용 줄에 금액이 들어갔다(3,900원 1회 계약)');
   /* 카드 아래에 같은 장면을 되풀이하지 않는다 — 옮겼으므로 pro-pass-example 은 파일에 1회만. */

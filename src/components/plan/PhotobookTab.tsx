@@ -204,7 +204,8 @@ export function PhotobookTab({
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[11.5px] font-extrabold text-ink">{tr('사진을 담으면 이렇게 남아요', 'When you add photos')}</span>
                 <span className="rounded-full bg-brand-50 px-1.5 py-0.5 text-[9.5px] font-bold text-brand">
-                  {tr('베타 체험 · 결제 없음', 'Beta trial · no charge')}
+                  {/* v23.120 ⑤ — 결제 상태 문구 통일: 한도 도달 안내와 같은 말('실결제 없음 · 30일 체험'). */}
+                  {tr('실결제 없음 · 30일 체험', 'No real payment · 30-day trial')}
                 </span>
               </div>
               <div className="mt-2 grid grid-cols-2 gap-1.5">

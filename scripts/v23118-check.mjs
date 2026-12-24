@@ -1,11 +1,11 @@
 /**
- * v23.119 화면 검증 (데모, 390×844 · 360×800) — v23.117 3자 평가(평균 8.4) 후보 6건의 실제 화면.
- *   ① 09-place-detail 빈 회색 썸네일 해소 — 사진 소스가 막혀도 미니맵/카테고리 아이콘(빈 상자 0) · data-thumb="loading" 0 (v23.119 ①)
- *   ② 03-map 접힘 상태 하단 여백 — scroll-margin-bottom 64px · main pb 100px · 맨 아래 스크롤에서 장소 추가 바 bottom ≤ 탭바 − 8 (v23.119 ②)
- *   ③ 05h 핀 1곳 일정 다음 행동 힌트 — '장소를 1곳 더 추가하면 도보 추정과 지도 앱 길찾기가 열려요' 12px · brand-700 · 390/360 한 화면 안 (v23.119 ③)
- *   ④ 05-guest-save-sheet 단계 시각 대비 — 현재 1단계(브랜드 링2·브랜드 글자·막대 첫 칸 브랜드) · 완료(체크 아이콘) · 다음 2단계(옅은 링) (v23.119 ⑤)
- *   ⑤ 약속 라이브 제약 줄 + 위치 공유 안내 문구 — live-status-note 12px · live-hint '일행 상태(출발·도착)가 함께 보여요' (v23.119 ⑥)
- *   ⑥ 버전 0.8.119 (v23.119) · ⑦ pageerror 0
+ * v23.120 화면 검증 (데모, 390×844 · 360×800) — v23.117 3자 평가(평균 8.4) 후보 6건의 실제 화면.
+ *   ① 09-place-detail 빈 회색 썸네일 해소 — 사진 소스가 막혀도 미니맵/카테고리 아이콘(빈 상자 0) · data-thumb="loading" 0 (v23.120 ①)
+ *   ② 03-map 접힘 상태 하단 여백 — scroll-margin-bottom 64px · main pb 100px · 맨 아래 스크롤에서 장소 추가 바 bottom ≤ 탭바 − 8 (v23.120 ②)
+ *   ③ 05h 핀 1곳 일정 다음 행동 힌트 — '장소를 1곳 더 추가하면 도보 추정과 지도 앱 길찾기가 열려요' 12px · brand-700 · 390/360 한 화면 안 (v23.120 ③)
+ *   ④ 05-guest-save-sheet 단계 시각 대비 — 현재 1단계(브랜드 링2·브랜드 글자·막대 첫 칸 브랜드) · 완료(체크 아이콘) · 다음 2단계(옅은 링) (v23.120 ⑤)
+ *   ⑤ 약속 라이브 제약 줄 + 위치 공유 안내 문구 — live-status-note 12px · live-hint '일행 상태(출발·도착)가 함께 보여요' (v23.120 ⑥)
+ *   ⑥ 버전 0.8.120 (v23.120) · ⑦ pageerror 0
  *
  *   npm run build:demo && npm run verify:v23118
  */
@@ -129,7 +129,7 @@ try {
         };
       });
       record(
-        `①-${w} 09-place-detail 빈 썸네일 해소(v23.119 ①) — 사진 소스 차단 시에도 미니맵/카테고리 아이콘(빈 상자 0) · data-thumb="loading" 0 · 96px · 넘침 0`,
+        `①-${w} 09-place-detail 빈 썸네일 해소(v23.120 ①) — 사진 소스 차단 시에도 미니맵/카테고리 아이콘(빈 상자 0) · data-thumb="loading" 0 · 96px · 넘침 0`,
         Boolean(T) && T.kind !== 'loading' && T.loadingThumb === 0 && ['minimap', 'category'].includes(T.kind) && T.text.length > 0 && T.w === 96 && T.h === 96 && (T.scrollW ?? 999) <= w,
         T ? `"${T.name}" kind=${T.kind} loadingThumb=${T.loadingThumb} text="${T.text.slice(0, 20)}" ${T.w}×${T.h} bg=${T.bg} · scrollW=${T.scrollW}` : '장소 상세 시트 없음',
       );
@@ -169,7 +169,7 @@ try {
       });
       const gap = (G.navTop ?? 0) - (G.action?.b ?? 9999);
       record(
-        `②-${w} 지도 접힘 상태 하단 여백(v23.119 ②) — scroll-margin-bottom 64px · main pb 100px · 맨 아래 스크롤에서 '장소 추가' 바 탭바 위(여유 ≥ 24px) · 넘침 0`,
+        `②-${w} 지도 접힘 상태 하단 여백(v23.120 ②) — scroll-margin-bottom 64px · main pb 100px · 맨 아래 스크롤에서 '장소 추가' 바 탭바 위(여유 ≥ 24px) · 넘침 0`,
         G.scrollMb === '64px' && G.mainPb === '100px' && Boolean(G.action && G.addBtn) && (G.action?.b ?? 9999) <= (G.navTop ?? 0) - 8 && gap >= 24 && (G.addBtn?.b ?? 9999) <= (G.navTop ?? 0) - 8 && (G.scrollW ?? 999) <= w,
         `scroll-mb=${G.scrollMb} · main pb=${G.mainPb} · action bottom=${G.action?.b} ≤ navTop ${G.navTop}−8=${(G.navTop ?? 0) - 8} (여유 ${gap}px) · addBtn h=${G.addBtn?.h} · segs bottom=${G.segs?.b} · scrollW=${G.scrollW}`,
       );
@@ -218,7 +218,7 @@ try {
         return { text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), fs: parseFloat(cs.fontSize), color: cs.color, role: el.getAttribute('role'), h: Math.round(r.height), right: Math.round(r.right), chip: title, scrollW: document.documentElement.scrollWidth };
       });
       record(
-        `③-${w} 05h 핀 1곳 다음 행동 힌트(v23.119 ③) — '장소를 1곳 더 추가하면 도보 추정과 지도 앱 길찾기가 열려요' 12px · brand-700 · role=note · 지도에 1곳 · 넘침 0`,
+        `③-${w} 05h 핀 1곳 다음 행동 힌트(v23.120 ③) — '장소를 1곳 더 추가하면 도보 추정과 지도 앱 길찾기가 열려요' 12px · brand-700 · role=note · 지도에 1곳 · 넘침 0`,
         Boolean(H) && H?.text === '장소를 1곳 더 추가하면 도보 추정과 지도 앱 길찾기가 열려요' && H?.fs === 12 && H?.color === 'rgb(22, 85, 186)' && H?.role === 'note' && /지도에 1곳/.test(H?.chip ?? '') && (H?.right ?? 9999) <= w && (H?.scrollW ?? 999) <= w,
         H ? `"${H.text}" fs=${H.fs} color=${H.color} role=${H.role} h=${H.h} right=${H.right} · chip "${H.chip}" · scrollW=${H.scrollW}` : '1곳 힌트 없음',
       );
@@ -258,7 +258,7 @@ try {
       await p.waitForTimeout(450);
       const S = await readSteps();
       record(
-        `④-${w} 게스트 시트 단계 시각 대비(백업 전 · v23.119 ⑤) — 현재 1단계(흰 배경 + 브랜드 글자 + 브랜드 링 2px) · 다음 2단계(투명 + 옅은 링 + 흐린 글자) · 막대 첫 칸 브랜드 · 스크롤 0 · h ≤ 743`,
+        `④-${w} 게스트 시트 단계 시각 대비(백업 전 · v23.120 ⑤) — 현재 1단계(흰 배경 + 브랜드 글자 + 브랜드 링 2px) · 다음 2단계(투명 + 옅은 링 + 흐린 글자) · 막대 첫 칸 브랜드 · 스크롤 0 · h ≤ 743`,
         Boolean(S) && S.kids.length === 2 && S.kids[0].active === 'true' && S.kids[0].bg === 'rgb(255, 255, 255)' && S.kids[0].color === 'rgb(49, 134, 255)' && /rgb\(49, 134, 255\)/.test(S.kids[0].shadow) && S.kids[1].active === 'false' && S.kids[1].bg === 'rgba(0, 0, 0, 0)' && /rgb\(213, 219, 227\)/.test(S.kids[1].shadow) && S.bar1 === 'rgb(49, 134, 255)' && S.bar2 === 'rgb(213, 219, 227)' && S.scrollH <= S.clientH + 1 && S.h <= 743 && S.scrollW <= w,
         S ? `step1 active=${S.kids[0].active} bg=${S.kids[0].bg} color=${S.kids[0].color} shadow=${S.kids[0].shadow.slice(0, 44)} · step2 active=${S.kids[1].active} bg=${S.kids[1].bg} color=${S.kids[1].color} shadow=${S.kids[1].shadow.slice(0, 44)} · bar=${S.bar1}/${S.bar2} · h=${S.h} scroll=${S.scrollH}/${S.clientH} · scrollW=${S.scrollW}` : '시트 없음',
       );
@@ -282,7 +282,7 @@ try {
     if (await info2.count()) { await info2.first().click().catch(() => undefined); await p.waitForTimeout(900); }
     const S2 = await readSteps();
     record(
-      '④-b 게스트 시트 단계 시각 대비(확인 후 · v23.119 ⑤) — 완료 1단계(흰 배경 + 회색 링 + 초록 체크 아이콘) · 현재 2단계(브랜드 채움) · 막대 두 칸 모두 브랜드',
+      '④-b 게스트 시트 단계 시각 대비(확인 후 · v23.120 ⑤) — 완료 1단계(흰 배경 + 회색 링 + 초록 체크 아이콘) · 현재 2단계(브랜드 채움) · 막대 두 칸 모두 브랜드',
       Boolean(S2) && S2.kids[0].active === 'false' && S2.kids[0].bg === 'rgb(255, 255, 255)' && S2.kids[0].color === 'rgb(25, 31, 40)' && S2.kids[0].check === true && S2.kids[1].active === 'true' && S2.kids[1].bg === 'rgb(49, 134, 255)' && S2.kids[1].color === 'rgb(255, 255, 255)' && S2.bar1 === 'rgb(49, 134, 255)' && String(S2.bar2).startsWith('rgba(49, 134, 255'),
       S2 ? `step1 active=${S2.kids[0].active} bg=${S2.kids[0].bg} color=${S2.kids[0].color} check=${S2.kids[0].check} shadow=${S2.kids[0].shadow.slice(0, 44)} · step2 active=${S2.kids[1].active} bg=${S2.kids[1].bg} · bar=${S2.bar1}/${S2.bar2}` : '시트 없음',
     );
@@ -314,7 +314,7 @@ try {
         return { hint: one('[data-testid="live-hint"]'), note: one('[data-testid="live-status-note"]'), liveH: live ? Math.round(live.getBoundingClientRect().height) : null, scrollW: document.documentElement.scrollWidth };
       });
       record(
-        `⑤-${w} 약속 라이브 제약 줄(v23.119 ⑥) — live-status-note '위치는 자동으로 보내지 않아요 — 각자 고른 상태만 보여요' 12px · live-hint '일행 상태(출발·도착)가 함께 보여요' 한 줄(h≤32) · 카드 h ≤ 176 · 넘침 0`,
+        `⑤-${w} 약속 라이브 제약 줄(v23.120 ⑥) — live-status-note '위치는 자동으로 보내지 않아요 — 각자 고른 상태만 보여요' 12px · live-hint '일행 상태(출발·도착)가 함께 보여요' 한 줄(h≤32) · 카드 h ≤ 176 · 넘침 0`,
         Boolean(L.note) && L.note?.text === '위치는 자동으로 보내지 않아요 — 각자 고른 상태만 보여요' && L.note?.fs === 12 && (L.note?.right ?? 9999) <= w && Boolean(L.hint) && /'위치 공유'를 켜면 일행 상태\(출발·도착\)가 함께 보여요\./.test(L.hint?.text ?? '') && (L.hint?.h ?? 99) <= 32 && (L.liveH ?? 999) <= 176 && (L.scrollW ?? 999) <= w,
         L.note ? `note "${L.note.text}" fs=${L.note.fs} h=${L.note.h} · hint "${L.hint?.text}" h=${L.hint?.h} · liveH=${L.liveH} · scrollW=${L.scrollW}` : '제약 줄 없음',
       );
@@ -351,5 +351,5 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.119 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.120 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

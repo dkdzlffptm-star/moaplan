@@ -33,8 +33,9 @@ const BADGE_DETAIL: Record<BadgeKey, { ko: string; en: string }> = {
     en: 'OpenStreetMap · pins and routes are drawn on this map. Hours and ratings are not included.',
   },
   eta: {
-    ko: '직선거리와 도보 시속 4km로 어림한 값이에요 — 실제 경로와 다를 수 있어요.',
-    en: 'Straight-line distance at 4 km/h walking — real routes may differ.',
+    /* v23.120 ⑥ — 추정 정보는 상태(어림값)에서 끝내지 않고 다음 행동(지도 앱 길찾기로 실제 경로·시간 확인)을 바로 이어 말한다(GPT 제안). */
+    ko: '직선거리와 도보 시속 4km로 어림한 값이에요 — 실제 경로와 다를 수 있어요. 실제 경로·시간은 지도 앱 길찾기로 확인해요.',
+    en: 'Straight-line distance at 4 km/h walking — real routes may differ. Check the real route and time in a map app.',
   },
   place: {
     ko: '이름·주소·좌표로 저장해요 — 핀을 누르면 방문 순서·카테고리·직선거리를 보여 주고, 영업시간·평점·사진은 담기지 않아요.',

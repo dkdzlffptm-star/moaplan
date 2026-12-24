@@ -1,7 +1,7 @@
 /**
  * v23.41 화면 검증 (데모, 390×844)
  *   ① 마이 버전 표기(0.8.x / v23.x — package.json 과 같은 값)
- *   ② 일정 상단 — 약속 라이브 카드 176px 이하(v23.119 ⑥ 제약 한 줄 포함) · 타임라인 첫 항목이 첫 화면 위쪽 절반(y ≤ 480)
+ *   ② 일정 상단 — 약속 라이브 카드 176px 이하(v23.120 ⑥ 제약 한 줄 포함) · 타임라인 첫 항목이 첫 화면 위쪽 절반(y ≤ 480)
  *      · 내 상태 칩이 멤버 줄(live-guests) 안에 있다
  *   ③ 지도 번호 핀 — 보이는 원 30px · 터치 상자 36px · 흰 번호 대비 4.5:1 이상 · 번호 간격 26px 이상
  *   ④ 홈 카드별 초대 — 카드·히어로마다 32×32 초대 버튼, 누르면 일정+공유 시트, 카드 본문은 시트 없이 열린다
@@ -113,8 +113,8 @@ try {
         viewport: window.innerHeight,
       };
     });
-    /* v23.119 ⑥ — 약속 라이브 카드에 '위치는 자동으로 보내지 않아요 — 각자 고른 상태만 보여요' 제약 한 줄(12px · +23px)을 더해 160→176px 로 여유를 맞춘다(실측 173). */
-    record('② 약속 라이브 카드 176px 이하(v23.119 ⑥ 제약 한 줄 포함)', Boolean(top.liveH) && top.liveH <= 176, `카드 ${top.liveH}px`);
+    /* v23.120 ⑥ — 약속 라이브 카드에 '위치는 자동으로 보내지 않아요 — 각자 고른 상태만 보여요' 제약 한 줄(12px · +23px)을 더해 160→176px 로 여유를 맞춘다(실측 173). */
+    record('② 약속 라이브 카드 176px 이하(v23.120 ⑥ 제약 한 줄 포함)', Boolean(top.liveH) && top.liveH <= 176, `카드 ${top.liveH}px`);
     record('② 타임라인 첫 항목이 첫 화면 위쪽 절반(y ≤ 480)', Boolean(top.firstTop) && top.firstTop <= 480, `첫 항목 y${top.firstTop} / 화면 ${top.viewport}`);
     record('② 내 상태 칩이 멤버 줄 안에 있다', top.selfInsideMembers, top.selfInsideMembers ? 'live-guests 안' : '밖');
     await shot(p, 'c03-plan-top');

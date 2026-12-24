@@ -755,13 +755,13 @@ export function HomeScreen({
             aria-label={tr(`게스트 일정, 백업해 두면 안심이에요 — ${guestBackupStateText} · 1/2 백업 저장 → 2/2 로그인 → 복원`, `Guest plans — a backup keeps them safe — ${guestBackupStateText} · 1/2 save backup → 2/2 sign in → restore`)}
             title={guestBackupStateText}
           >
-            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-[#F2F4F6] text-ink-soft dark:bg-white/10 dark:text-white/80">
-              <CloudDownload size={12} />
-            </span>
-            <span className="shrink-0 text-[12px] font-semibold leading-4 text-ink-soft">
+            <span className="flex shrink-0 items-center gap-1 rounded-full bg-[#EEF1F5] px-1.5 py-[1px] text-[12px] font-semibold leading-4 text-ink-soft dark:bg-white/10 dark:text-white/80">
+              <CloudDownload size={12} className="shrink-0" />
               {tr('게스트', 'Guest')}
             </span>
-            {/* v23.88 ③ — 3단계(1→2→3)를 2단계 흐름 '1/2 백업 저장 → 2/2 로그인·복원'으로 정리. */}
+            {/* v23.88 ③ — 3단계(1→2→3)를 2단계 흐름 '1/2 백업 저장 → 2/2 로그인·복원'으로 정리.
+                v23.120 ③ — Gemini: 04b 홈 게스트 띄가 한 줄에 정보 과다 — 보이는 글자는 배지 + 지금 단계 + [백업 저장] 알약 버튼만 남기고,
+                다음 단계(2/2 로그인 → 복원)는 접근성 이름(aria-label)과 게스트 시트 안에서 말한다. */}
             <span className="flex min-w-0 flex-1 items-center gap-1" data-testid="home-guest-backup-progress">
               <span className="flex w-3 shrink-0 items-center gap-0.5" aria-hidden="true" data-testid="home-guest-backup-bar">
                 <span className={`h-1 flex-1 rounded-full ${lastBackupAt ? (lastBackupConfirmed ? 'bg-[#2E9E6B]' : 'bg-[#E2B14A]') : 'bg-[#D5DDE6] dark:bg-white/15'}`} />
@@ -775,11 +775,14 @@ export function HomeScreen({
                       : tr('1/2 백업 저장 확인 전', '1/2 Backup unconfirmed')
                     : tr('1/2 백업 저장 전', '1/2 Save backup')}
                 </span>
-                <span aria-hidden="true" className="text-ink-faint"> → </span>
-                <span className={lastBackupConfirmed ? 'text-brand' : 'text-ink-mute'}>{tr('2/2 로그인 → 복원', '2/2 Sign in → restore')}</span>
               </span>
             </span>
-            <span className="shrink-0 text-[12px] font-bold text-brand">{tr('백업 저장', 'Back up')}</span>
+            <span
+              className="shrink-0 rounded-full bg-brand px-2 py-[3px] text-[12px] font-bold leading-4 text-white"
+              data-testid="home-guest-backup-cta"
+            >
+              {tr('백업 저장', 'Back up')}
+            </span>
             <span className="sr-only" data-testid="home-guest-backup-state">{guestBackupStateText}</span>
           </button>
           ) : (

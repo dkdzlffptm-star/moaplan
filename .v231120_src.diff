@@ -1,0 +1,322 @@
+diff --git a/package.json b/package.json
+index cb85d3d..e5db322 100644
+--- a/package.json
++++ b/package.json
+@@ -1,7 +1,7 @@
+ {
+   "name": "moaplan",
+   "private": true,
+-  "version": "0.8.119",
++  "version": "0.8.120",
+   "type": "module",
+   "description": "모아플랜 - 일상과 여행 일정을 한곳에 모아 관리하는 모바일 퍼스트 플래너",
+   "scripts": {
+@@ -337,7 +337,10 @@
+     "v23117-live-shots": "node scripts/v23117-live-shots.mjs",
+     "verify:v23119:unit": "node_modules/.bin/esbuild scripts/v23119-unit-entry.ts --bundle --format=esm --platform=node --outfile=qa-results/v23119-unit.mjs --define:import.meta.env='{\"BASE_URL\":\"/\",\"PROD\":false,\"VITE_SUPABASE_URL\":\"\",\"VITE_SUPABASE_ANON_KEY\":\"\",\"VITE_GOOGLE_MAPS_API_KEY\":\"\",\"VITE_KAKAO_MAPS_API_KEY\":\"\",\"VITE_SOCIAL_LOGIN_ENABLED\":\"\"}' && node qa-results/v23119-unit.mjs qa-results/v23119-unit.json",
+     "verify:v23119": "node scripts/v23119-check.mjs",
+-    "v23119-live-shots": "node scripts/v23119-live-shots.mjs"
++    "v23119-live-shots": "node scripts/v23119-live-shots.mjs",
++    "verify:v23120:unit": "node_modules/.bin/esbuild scripts/v23120-unit-entry.ts --bundle --format=esm --platform=node --outfile=qa-results/v23120-unit.mjs --define:import.meta.env='{\"BASE_URL\":\"/\",\"PROD\":false,\"VITE_SUPABASE_URL\":\"\",\"VITE_SUPABASE_ANON_KEY\":\"\",\"VITE_GOOGLE_MAPS_API_KEY\":\"\",\"VITE_KAKAO_MAPS_API_KEY\":\"\",\"VITE_SOCIAL_LOGIN_ENABLED\":\"\"}' && node qa-results/v23120-unit.mjs qa-results/v23120-unit.json",
++    "verify:v23120": "node scripts/v23120-check.mjs",
++    "v23120-live-shots": "node scripts/v23120-live-shots.mjs"
+   },
+   "dependencies": {
+     "@capacitor/android": "^8.6.3",
+diff --git a/public/sw.js b/public/sw.js
+index d0162c4..498a9fb 100644
+--- a/public/sw.js
++++ b/public/sw.js
+@@ -5,7 +5,7 @@
+  * - 지도 타일 같은 외부 요청은 건드리지 않는다(오프라인 안내는 앱이 직접 표시).
+  * - 새 버전이 설치되면 바로 활성화하고, 열려 있는 화면은 앱이 '새로고침' 배너로 알린다.
+  */
+-const VERSION = 'moaplan-v23.119';
++const VERSION = 'moaplan-v23.120';
+ const SHELL = new URL('./', self.registration.scope).toString();
+ const SHELL_INDEX = new URL('index.html', self.registration.scope).toString();
+ 
+diff --git a/src/components/HomeScreen.tsx b/src/components/HomeScreen.tsx
+index 92a52ff..63a4407 100644
+--- a/src/components/HomeScreen.tsx
++++ b/src/components/HomeScreen.tsx
+@@ -755,13 +755,13 @@ export function HomeScreen({
+             aria-label={tr(`게스트 일정, 백업해 두면 안심이에요 — ${guestBackupStateText} · 1/2 백업 저장 → 2/2 로그인 → 복원`, `Guest plans — a backup keeps them safe — ${guestBackupStateText} · 1/2 save backup → 2/2 sign in → restore`)}
+             title={guestBackupStateText}
+           >
+-            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-[#F2F4F6] text-ink-soft dark:bg-white/10 dark:text-white/80">
+-              <CloudDownload size={12} />
+-            </span>
+-            <span className="shrink-0 text-[12px] font-semibold leading-4 text-ink-soft">
++            <span className="flex shrink-0 items-center gap-1 rounded-full bg-[#EEF1F5] px-1.5 py-[1px] text-[12px] font-semibold leading-4 text-ink-soft dark:bg-white/10 dark:text-white/80">
++              <CloudDownload size={12} className="shrink-0" />
+               {tr('게스트', 'Guest')}
+             </span>
+-            {/* v23.88 ③ — 3단계(1→2→3)를 2단계 흐름 '1/2 백업 저장 → 2/2 로그인·복원'으로 정리. */}
++            {/* v23.88 ③ — 3단계(1→2→3)를 2단계 흐름 '1/2 백업 저장 → 2/2 로그인·복원'으로 정리.
++                v23.120 ③ — Gemini: 04b 홈 게스트 띄가 한 줄에 정보 과다 — 보이는 글자는 배지 + 지금 단계 + [백업 저장] 알약 버튼만 남기고,
++                다음 단계(2/2 로그인 → 복원)는 접근성 이름(aria-label)과 게스트 시트 안에서 말한다. */}
+             <span className="flex min-w-0 flex-1 items-center gap-1" data-testid="home-guest-backup-progress">
+               <span className="flex w-3 shrink-0 items-center gap-0.5" aria-hidden="true" data-testid="home-guest-backup-bar">
+                 <span className={`h-1 flex-1 rounded-full ${lastBackupAt ? (lastBackupConfirmed ? 'bg-[#2E9E6B]' : 'bg-[#E2B14A]') : 'bg-[#D5DDE6] dark:bg-white/15'}`} />
+@@ -775,11 +775,14 @@ export function HomeScreen({
+                       : tr('1/2 백업 저장 확인 전', '1/2 Backup unconfirmed')
+                     : tr('1/2 백업 저장 전', '1/2 Save backup')}
+                 </span>
+-                <span aria-hidden="true" className="text-ink-faint"> → </span>
+-                <span className={lastBackupConfirmed ? 'text-brand' : 'text-ink-mute'}>{tr('2/2 로그인 → 복원', '2/2 Sign in → restore')}</span>
+               </span>
+             </span>
+-            <span className="shrink-0 text-[12px] font-bold text-brand">{tr('백업 저장', 'Back up')}</span>
++            <span
++              className="shrink-0 rounded-full bg-brand px-2 py-[3px] text-[12px] font-bold leading-4 text-white"
++              data-testid="home-guest-backup-cta"
++            >
++              {tr('백업 저장', 'Back up')}
++            </span>
+             <span className="sr-only" data-testid="home-guest-backup-state">{guestBackupStateText}</span>
+           </button>
+           ) : (
+diff --git a/src/components/ProModal.tsx b/src/components/ProModal.tsx
+index 0f5203f..4e56139 100644
+--- a/src/components/ProModal.tsx
++++ b/src/components/ProModal.tsx
+@@ -159,6 +159,13 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose:
+                 : tr(`켠 날부터 ${PRO_TRIAL_DAYS}일 체험`, `${PRO_TRIAL_DAYS}-day trial`)}
+             </span>
+           </div>
++          {/* v23.120 ⑤ — Haiku: 체험 기간이 끝난 뒤 어떻게 되는지 한 줄로 분명히 한다(결제 상태 문구 통일). */}
++          <p className="mt-1 text-[12px] leading-relaxed text-ink-soft" data-testid="pro-active-end-note">
++            {tr(
++              '기간이 지나면 무료 플랜으로 돌아가요 — 결제·자동 갱신은 없어요.',
++              'When it ends you return to the free plan — no charge, no auto-renewal.',
++            )}
++          </p>
+           <button
+             type="button"
+             onClick={() => {
+@@ -241,13 +248,16 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose:
+               {tr('계속 무료', 'Always free')}
+             </p>
+             <p className="mt-0.5 break-keep text-[12px] font-semibold leading-[15px] text-ink-soft">
+-              {/* v23.118 ⑥ — '실시간 위치 공유'는 실제 좌표 전송이 아니다 — 기능 이름(약속 라이브)대로 적는다. */}
+-              {tr('약속 라이브 · 일정 공유 · 기본 지도 · N빵 정산', 'Live status · sharing plans · basic map · splitting')}
++              {/* v23.118 ⑥ — '실시간 위치 공유'는 실제 좌표 전송이 아니다 — 기능 이름(약속 라이브)대로 적는다.
++                  v23.120 ① — Gemini: 2열 예시 카드가 360px 에서 3줄로 넘쳐 밀도가 높았다. 가운뎃점 앞뒤 공백을 걷어
++                  네 가지 뜻은 그대로 두고 360px 2줄 이내로 맞춘다. */}
++              {tr('약속 라이브·일정 공유·기본 지도·N빵 정산', 'Live status·sharing·basic map·splitting')}
+             </p>
+           </div>
+           <div className="rounded-lg bg-brand-50 px-1.5 py-[2px]" data-testid="pro-pass-paid-box">
+             <p className="text-[12px] font-extrabold leading-tight text-brand-700">
+-              {tr('여행 마지막 날 정산에 필요한 것', 'Needed on the last day')}
++              {/* v23.120 ① — 360px 에서 제목이 두 줄로 넘쳐 예시 카드가 66px 로 자라던 것을 한 줄(7자)로 줄인다. */}
++              {tr('마지막 날 정산', 'Last-day settlement')}
+             </p>
+             {/* v23.81 ④ — '가치 명분'을 결과물 이름으로 또렷하게: 총무가 마지막 날 만들게 되는 정산 리포트 PDF·CSV·오프라인 팩. */}
+             <p className="mt-0.5 break-keep text-[12px] font-semibold leading-[15px] text-ink-soft">
+@@ -446,6 +456,8 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose:
+             <p className="font-extrabold leading-[18px] text-ink">{tr('지금 (베타)', 'Now (beta)')}</p>
+             <ul className="mt-0.5 list-disc space-y-0 pl-4 marker:text-ink-faint">
+               <li>{tr('실결제 없이 이 기기에서만 30일 체험', 'No real payment — a 30-day trial on this device only')}</li>
++              {/* v23.120 ⑤ — 체험 기간 종료 후 동작 한 줄(Haiku: 결제 상태 문구 통일). */}
++              <li>{tr('30일이 지나면 무료 플랜으로 돌아가요 — 결제·자동 갱신 없음', 'After 30 days you return to the free plan — no charge, no auto-renewal')}</li>
+               <li>{tr('베타 기간은 정식 출시 전까지이고, 출시 일정은 아직 정해지지 않았어요.', 'Beta runs until the official launch, whose date is not set yet.')}</li>
+               <li>{tr('웹앱이라 스토어 결제가 아직 없어요.', 'It is a web app, so there is no store billing yet.')}</li>
+             </ul>
+diff --git a/src/components/SettingsScreen.tsx b/src/components/SettingsScreen.tsx
+index f68b07c..8650b5d 100644
+--- a/src/components/SettingsScreen.tsx
++++ b/src/components/SettingsScreen.tsx
+@@ -340,8 +340,10 @@ export function SettingsScreen({
+           );
+         } else {
+           /* v23.69 ② — 복원 성공을 기기에 남겨, 새로 고침 뒤 마이 맨 위 배너로 이어 보여 준다.
+-             v23.73 ③ — 복원된 일정 개수(summary.plans)도 함께 남긴다. */
+-          markRestoreComplete(parts.join(' · '), summary.plans);
++             v23.73 ③ — 복원된 일정 개수(summary.plans)도 함께 남긴다.
++             v23.120 ④ — 복원된 일정 제목(최대 3개)도 함께 남겨, 배너에서 '내가 옮긴 그 일정'을 눈으로 확인하게 한다. */
++          const restoredTitles = (data.plans ?? []).map((b) => b.plan?.title ?? '').filter((t) => t.trim().length > 0);
++          markRestoreComplete(parts.join(' · '), summary.plans, restoredTitles);
+           /* v23.109 ④ — 복원을 마쳤으면 전환(게스트→계정) 안내 기록도 거둔다. 복원 완료 배너를 닫은 뒤
+              백업·복원 카드에 '게스트 때 백업해 두었다면…' 안내가 다시 떠오르지 않게 한다. */
+           if (!user.is_guest) {
+@@ -520,6 +522,33 @@ export function SettingsScreen({
+                     {tr(`복원된 일정 ${restoreNotice.plans}개 — 계정에 저장됨`, `Restored ${restoreNotice.plans} ${restoreNotice.plans === 1 ? 'plan' : 'plans'} — saved to your account`)}
+                   </p>
+                 )}
++                {/* v23.120 ④ — 이관 완료 확인 보강(GPT): 복원된 일정 제목을 보여 주고, 홈에서 다시 확인하는 버튼을 둔다. */}
++                {restoreNotice.titles && restoreNotice.titles.length > 0 && (
++                  <p
++                    className="mt-1.5 rounded-lg bg-white/70 px-2 py-1 text-[12px] font-semibold leading-snug text-[#0B6B4F]"
++                    data-testid="restore-complete-titles"
++                  >
++                    <span className="font-extrabold">{tr('복원된 일정', 'Restored plans')}</span>
++                    {' · '}
++                    {restoreNotice.titles.join(' · ')}
++                    {restoreNotice.plans > restoreNotice.titles.length ? tr(` 외 ${restoreNotice.plans - restoreNotice.titles.length}건`, ` +${restoreNotice.plans - restoreNotice.titles.length} more`) : ''}
++                  </p>
++                )}
++                <p className="mt-1 text-[12px] leading-snug text-[#0B6B4F]/90" data-testid="restore-complete-check">
++                  {tr('홈에 새 일정이 보이면 완료예요 — 안 보이면 홈을 한 번 새로 고쳐 주세요.', 'A new plan on Home means it worked — if not, refresh Home once.')}
++                </p>
++                <button
++                  type="button"
++                  onClick={() => {
++                    clearRestoreComplete();
++                    setRestoreNotice(null);
++                    onBack();
++                  }}
++                  className="mt-1.5 inline-flex min-h-[32px] items-center rounded-full bg-brand px-2.5 text-[10.5px] font-bold text-white active:opacity-90"
++                  data-testid="restore-complete-home"
++                >
++                  {tr('홈에서 확인하기', 'Check on Home')}
++                </button>
+                 <button
+                   type="button"
+                   onClick={() => {
+diff --git a/src/components/plan/OfflinePackSheet.tsx b/src/components/plan/OfflinePackSheet.tsx
+index d02d575..d3f9e6b 100644
+--- a/src/components/plan/OfflinePackSheet.tsx
++++ b/src/components/plan/OfflinePackSheet.tsx
+@@ -302,7 +302,7 @@ export function OfflinePackSheet({
+               {trText('샘플 견본 보기 (예시 데이터)', 'See a sample (example data)')}
+             </button>
+             <p className="text-center text-[10px] text-ink-faint">
+-              {trText('베타 기간에는 결제 없이 체험할 수 있어요.', 'During beta you can try it with no payment.')}
++              {trText('베타 · 실결제 없음 · 30일 체험', 'Beta · no real payment · 30-day trial')}
+             </p>
+           </div>
+         )}
+diff --git a/src/components/plan/PhotobookTab.tsx b/src/components/plan/PhotobookTab.tsx
+index 2318dd5..60d2fdc 100644
+--- a/src/components/plan/PhotobookTab.tsx
++++ b/src/components/plan/PhotobookTab.tsx
+@@ -204,7 +204,8 @@ export function PhotobookTab({
+               <div className="flex items-center justify-between gap-2">
+                 <span className="text-[11.5px] font-extrabold text-ink">{tr('사진을 담으면 이렇게 남아요', 'When you add photos')}</span>
+                 <span className="rounded-full bg-brand-50 px-1.5 py-0.5 text-[9.5px] font-bold text-brand">
+-                  {tr('베타 체험 · 결제 없음', 'Beta trial · no charge')}
++                  {/* v23.120 ⑤ — 결제 상태 문구 통일: 한도 도달 안내와 같은 말('실결제 없음 · 30일 체험'). */}
++                  {tr('실결제 없음 · 30일 체험', 'No real payment · 30-day trial')}
+                 </span>
+               </div>
+               <div className="mt-2 grid grid-cols-2 gap-1.5">
+diff --git a/src/components/plan/PlanScreen.tsx b/src/components/plan/PlanScreen.tsx
+index 89e554d..6b20749 100644
+--- a/src/components/plan/PlanScreen.tsx
++++ b/src/components/plan/PlanScreen.tsx
+@@ -2376,14 +2376,27 @@ export function PlanScreen({
+                 setShowLive((v) => !v);
+               }}
+               aria-label={`${tr('위치 공유', 'Share location')} (${t('plan.livePromise')})`}
++              title={tr(
++                '위치를 자동으로 보내지 않아요 — 출발·도착 상태만 공유해요',
++                'Does not send your location — shares status only (leaving, arrived)',
++              )}
+               aria-pressed={liveOn}
+               data-testid="plan-live-toggle"
+               className={`flex min-h-[32px] items-center gap-0.5 rounded-full px-1 text-[10px] font-bold ${
+                 liveOn ? 'bg-brand-50 text-brand-700' : 'text-ink-mute'
+               }`}
+             >
+-              <span className={`h-1.5 w-1.5 rounded-full ${liveOn ? 'bg-brand' : 'bg-[#C7CDD4]'}`} />
+-              {tr('위치 공유', 'Share loc.')}
++              <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${liveOn ? 'bg-brand' : 'bg-[#C7CDD4]'}`} />
++              {/*
++               * v23.120 ② — Gemini: '위치 공유' 토글만 보면 GPS 자동 추적으로 오해할 여지가 있다. 라벨 아래에
++               * '상태만'을 두 줄로 붙여(가로 폭 증가 0 — 목적지 ≥ 240px 계약 유지) 처음 보는 사람도 바로 읽게 한다.
++               */}
++              <span className="flex flex-col items-start leading-[11px]">
++                <span>{tr('위치 공유', 'Share loc.')}</span>
++                <span className="text-[10px] font-semibold leading-[11px] text-ink-faint" data-testid="plan-live-toggle-state">
++                  {tr('상태만', 'status')}
++                </span>
++              </span>
+             </button>
+             <span className="h-3 w-px shrink-0 bg-[#EDF0F3]" aria-hidden />
+             <label
+diff --git a/src/components/plan/RouteMap.tsx b/src/components/plan/RouteMap.tsx
+index 4822bda..0a225e4 100644
+--- a/src/components/plan/RouteMap.tsx
++++ b/src/components/plan/RouteMap.tsx
+@@ -33,8 +33,9 @@ const BADGE_DETAIL: Record<BadgeKey, { ko: string; en: string }> = {
+     en: 'OpenStreetMap · pins and routes are drawn on this map. Hours and ratings are not included.',
+   },
+   eta: {
+-    ko: '직선거리와 도보 시속 4km로 어림한 값이에요 — 실제 경로와 다를 수 있어요.',
+-    en: 'Straight-line distance at 4 km/h walking — real routes may differ.',
++    /* v23.120 ⑥ — 추정 정보는 상태(어림값)에서 끝내지 않고 다음 행동(지도 앱 길찾기로 실제 경로·시간 확인)을 바로 이어 말한다(GPT 제안). */
++    ko: '직선거리와 도보 시속 4km로 어림한 값이에요 — 실제 경로와 다를 수 있어요. 실제 경로·시간은 지도 앱 길찾기로 확인해요.',
++    en: 'Straight-line distance at 4 km/h walking — real routes may differ. Check the real route and time in a map app.',
+   },
+   place: {
+     ko: '이름·주소·좌표로 저장해요 — 핀을 누르면 방문 순서·카테고리·직선거리를 보여 주고, 영업시간·평점·사진은 담기지 않아요.',
+diff --git a/src/components/plan/SettlementReportSheet.tsx b/src/components/plan/SettlementReportSheet.tsx
+index efe7443..24c1649 100644
+--- a/src/components/plan/SettlementReportSheet.tsx
++++ b/src/components/plan/SettlementReportSheet.tsx
+@@ -133,7 +133,7 @@ export function SettlementReportSheet({
+             </button>
+           </div>
+           <p className="text-center text-[10px] leading-relaxed text-ink-faint">
+-            {tr('미리보기는 무료예요. 내보내기만 팀 패스에 포함돼요 · 베타 기간에는 결제 없이 체험할 수 있어요.', 'Preview is free. Only export needs the pass · no payment during beta.')}
++            {tr('미리보기는 무료예요. 내보내기만 팀 패스에 포함돼요 · 베타 · 실결제 없음 · 30일 체험', 'Preview is free. Only export needs the pass · beta · no real payment · 30-day trial')}
+           </p>
+         </div>
+       )}
+diff --git a/src/lib/backupMemory.ts b/src/lib/backupMemory.ts
+index 732dfa3..30d53a5 100644
+--- a/src/lib/backupMemory.ts
++++ b/src/lib/backupMemory.ts
+@@ -133,11 +133,17 @@ export interface RestoreCompleteNotice {
+    * 이 필드가 없는 예전 기억값은 summary('일정 2개 · 장소 5곳')에서 읽어 낸다.
+    */
+   plans: number;
++  /**
++   * v23.120 ④ — 복원된 일정 제목(최대 3개). 마이 복원 완료 배너에서 '내가 옮긴 그 일정'을 눈으로 확인하게 한다(GPT 제안).
++   * 예전 기억값에는 없을 수 있어 선택 필드로 둔다.
++   */
++  titles?: string[];
+ }
+ 
+-export function markRestoreComplete(summary: string, plans = 0, at: Date = new Date()) {
++export function markRestoreComplete(summary: string, plans = 0, titles: string[] = [], at: Date = new Date()) {
+   try {
+-    localStorage.setItem(RESTORE_KEY, JSON.stringify({ at: at.getTime(), summary, plans } satisfies RestoreCompleteNotice));
++    const cleanTitles = titles.map((t) => t.trim()).filter(Boolean).slice(0, 3);
++    localStorage.setItem(RESTORE_KEY, JSON.stringify({ at: at.getTime(), summary, plans, titles: cleanTitles } satisfies RestoreCompleteNotice));
+   } catch {
+     /* 저장소를 못 쓰면 배너만 못 띄운다 — 복원 자체는 이미 끝났다. */
+   }
+@@ -149,11 +155,15 @@ export function readRestoreComplete(): RestoreCompleteNotice | null {
+     if (!raw) return null;
+     const parsed = JSON.parse(raw) as Partial<RestoreCompleteNotice> | null;
+     if (!parsed || typeof parsed.summary !== 'string') return null;
+-    const fromSummary = Number((/일정\s*(\d+)/.exec(parsed.summary) ?? [])[1] ?? 0) || 0;
++    const fromSummary = Number(((/일정\s*(\d+)/.exec(parsed.summary) ?? [])[1] ?? 0)) || 0;
++    const titles = Array.isArray(parsed.titles)
++      ? parsed.titles.filter((t): t is string => typeof t === 'string' && t.trim().length > 0).slice(0, 3)
++      : [];
+     return {
+       at: typeof parsed.at === 'number' ? parsed.at : 0,
+       summary: parsed.summary,
+       plans: typeof parsed.plans === 'number' ? parsed.plans : fromSummary,
++      ...(titles.length > 0 ? { titles } : {}),
+     };
+   } catch {
+     return null;
+diff --git a/src/lib/version.ts b/src/lib/version.ts
+index aef2248..4d44f49 100644
+--- a/src/lib/version.ts
++++ b/src/lib/version.ts
+@@ -7,7 +7,7 @@
+  *
+  * `scripts/v239-unit-entry.ts` 가 `package.json`·`public/sw.js` 와 이 값을 대조한다.
+  */
+-export const APP_VERSION = '0.8.119';
+-export const BUILD_TAG = 'v23.119';
++export const APP_VERSION = '0.8.120';
++export const BUILD_TAG = 'v23.120';
+ export const APP_VERSION_LABEL = `${APP_VERSION} (${BUILD_TAG})`;
+ export const SW_CACHE_VERSION = `moaplan-${BUILD_TAG}`;

@@ -133,11 +133,17 @@ export interface RestoreCompleteNotice {
    * 이 필드가 없는 예전 기억값은 summary('일정 2개 · 장소 5곳')에서 읽어 낸다.
    */
   plans: number;
+  /**
+   * v23.120 ④ — 복원된 일정 제목(최대 3개). 마이 복원 완료 배너에서 '내가 옮긴 그 일정'을 눈으로 확인하게 한다(GPT 제안).
+   * 예전 기억값에는 없을 수 있어 선택 필드로 둔다.
+   */
+  titles?: string[];
 }
 
-export function markRestoreComplete(summary: string, plans = 0, at: Date = new Date()) {
+export function markRestoreComplete(summary: string, plans = 0, titles: string[] = [], at: Date = new Date()) {
   try {
-    localStorage.setItem(RESTORE_KEY, JSON.stringify({ at: at.getTime(), summary, plans } satisfies RestoreCompleteNotice));
+    const cleanTitles = titles.map((t) => t.trim()).filter(Boolean).slice(0, 3);
+    localStorage.setItem(RESTORE_KEY, JSON.stringify({ at: at.getTime(), summary, plans, titles: cleanTitles } satisfies RestoreCompleteNotice));
   } catch {
     /* 저장소를 못 쓰면 배너만 못 띄운다 — 복원 자체는 이미 끝났다. */
   }
@@ -150,10 +156,14 @@ export function readRestoreComplete(): RestoreCompleteNotice | null {
     const parsed = JSON.parse(raw) as Partial<RestoreCompleteNotice> | null;
     if (!parsed || typeof parsed.summary !== 'string') return null;
     const fromSummary = Number((/일정\s*(\d+)/.exec(parsed.summary) ?? [])[1] ?? 0) || 0;
+    const titles = Array.isArray(parsed.titles)
+      ? parsed.titles.filter((t): t is string => typeof t === 'string' && t.trim().length > 0).slice(0, 3)
+      : [];
     return {
       at: typeof parsed.at === 'number' ? parsed.at : 0,
       summary: parsed.summary,
       plans: typeof parsed.plans === 'number' ? parsed.plans : fromSummary,
+      ...(titles.length > 0 ? { titles } : {}),
     };
   } catch {
     return null;

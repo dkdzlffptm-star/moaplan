@@ -129,7 +129,7 @@ try {
     await p.waitForTimeout(450);
   }
   const head0 = await measureHead();
-  record('① 헤더 계약 유지 — 한 띠 안에 위치 공유·여행 모드, 보이는 글자 위치 공유(4자)', head0.hasGroup && Boolean(head0.live) && Boolean(head0.sw) && head0.liveText === '위치 공유' && /^위치 공유 \(/.test(head0.liveAria), `dest=${head0.dest?.w}px live=${head0.live?.w}×${head0.live?.h}px switch=${head0.sw?.w}px`);
+  record('① 헤더 계약 유지 — 한 띠 안에 위치 공유·여행 모드, 보이는 글자 위치 공유(4자)', head0.hasGroup && Boolean(head0.live) && Boolean(head0.sw) && /^위치 공유\s*상태만$/.test(head0.liveText) && /^위치 공유 \(/.test(head0.liveAria), `dest=${head0.dest?.w}px live=${head0.live?.w}×${head0.live?.h}px switch=${head0.sw?.w}px`);
   record('① 목적지 폭 ≥ 240px(v2354 계약) · 390 가로 넘침 0', (head0.dest?.w ?? 0) >= 240 && head0.scrollW <= 390, `dest=${head0.dest?.w}px scrollW=${head0.scrollW}`);
   record("① 처음 열면 '도착' 뜻 말풍선이 한 번 보인다(일행과 약속 라이브)", Boolean(head0.hint) && /일행 상태\(출발·도착\)가 함께 보여요/.test(head0.hint?.text ?? '') && head0.hintCount === 1, head0.hint ? `h=${head0.hint.h} w=${head0.hint.w} · ${head0.hint.text.slice(0, 60)}` : '없음');
   record('① 말풍선이 390 안에 있고 헤더 아래에 붙는다(넘침 0)', Boolean(head0.hint) && (head0.hint?.w ?? 999) <= 390 && (head0.hint?.bottom ?? 0) > (head0.sw?.bottom ?? 0) - 40 && head0.scrollW <= 390, `w=${head0.hint?.w} bottom=${head0.hint?.bottom} scrollW=${head0.scrollW}`);

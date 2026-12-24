@@ -42,13 +42,13 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.119', BUILD_TAG);
-  ok(pkg.version === '0.8.119', pkg.version);
+  ok(BUILD_TAG === 'v23.120', BUILD_TAG);
+  ok(pkg.version === '0.8.120', pkg.version);
   return APP_VERSION_LABEL;
 });
 
 /* ② */
-check("② ProModal — 팀 패스 효용 한 줄('계속 무료 / 여행 마지막 날 정산에 필요한 것')이 경계 카드 **위**에 있다", () => {
+check("② ProModal — 팀 패스 효용 한 줄('계속 무료 / 마지막 날 정산')이 경계 카드 **위**에 있다", () => {
   const pro = code('src/components/ProModal.tsx');
   const glanceAt = pro.indexOf('data-testid="pro-compare-glance"');
   ok(glanceAt > 0, '경계 카드(pro-compare-glance)가 없다');
@@ -57,7 +57,7 @@ check("② ProModal — 팀 패스 효용 한 줄('계속 무료 / 여행 마지
   ok(exAt > 0 && exAt < glanceAt, '효용 한 줄(pro-pass-example)이 경계 카드 위에 없다');
   const example = pro.slice(exAt, glanceAt);
   ok(/계속 무료/.test(example), "'계속 무료'이 없다");
-  ok(/여행 마지막 날 정산에 필요한 것/.test(example), "'여행 마지막 날 정산에 필요한 것'이 없다");
+  ok(/마지막 날 정산/.test(example), "'마지막 날 정산'이 없다");
   ok(/총무/.test(example), `예시가 실제 장면을 말하지 않는다('총무' 없음)`);
   ok(!/3,900원/.test(example), '효용 줄에 금액이 들어가 3,900원 표기가 두 번이 된다(v23.43 ④ 계약)');
   const glance = pro.slice(glanceAt, pro.indexOf('data-testid="pro-terms-accordion"', glanceAt));

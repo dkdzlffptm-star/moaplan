@@ -260,7 +260,7 @@ try {
   const mapFooter = await readMapFooter();
   record(
     "①-1 390px — 지도 하단 각주 대비 상향 — '도보 4km/h 추정 · 구간 탭 시 길찾기'(12px ink-soft rgb(78,89,104) · h≤20) · 구간 조각이 그 줄 안 · 옛 문단 0 · 외부 지도 길찾기 36px 같은 줄 · 넘침 0",
-    Boolean(mapFooter.detail && mapFooter.limit && mapFooter.ext && mapFooter.toggle && mapFooter.source) && mapFooter.detail?.text === '도보 4km/h 추정 · 구간 탭 시 길찾기' && mapFooter.detail?.fs === 12 && (mapFooter.detail?.h ?? 99) <= 20 && /rgb\(78, 89, 104\)/.test(mapFooter.detail?.color ?? '') && /rgb\(78, 89, 104\)/.test(mapFooter.limit?.color ?? '') && /rgb\(78, 89, 104\)/.test(mapFooter.foot?.color ?? '') && mapFooter.limit?.text === '구간 탭 시 길찾기' && mapFooter.limitInsideDetail === true && mapFooter.oldParagraph === false && /대중교통·운전은 미계산/.test(mapFooter.limit?.title ?? '') && mapFooter.ext?.text === '외부 지도 길찾기' && mapFooter.ext?.h === 36 && mapFooter.ext?.top <= mapFooter.detail?.bottom && mapFooter.ext?.bottom >= mapFooter.detail?.top && (mapFooter.foot?.h ?? 999) <= 60 /* v23.119 ③ — 핀 1곳 새 일정에 다음 행동 힌트 한 줄(15px)이 더해져 36+17≈55 */ && mapFooter.pageScrollW <= 390,
+    Boolean(mapFooter.detail && mapFooter.limit && mapFooter.ext && mapFooter.toggle && mapFooter.source) && mapFooter.detail?.text === '도보 4km/h 추정 · 구간 탭 시 길찾기' && mapFooter.detail?.fs === 12 && (mapFooter.detail?.h ?? 99) <= 20 && /rgb\(78, 89, 104\)/.test(mapFooter.detail?.color ?? '') && /rgb\(78, 89, 104\)/.test(mapFooter.limit?.color ?? '') && /rgb\(78, 89, 104\)/.test(mapFooter.foot?.color ?? '') && mapFooter.limit?.text === '구간 탭 시 길찾기' && mapFooter.limitInsideDetail === true && mapFooter.oldParagraph === false && /대중교통·운전은 미계산/.test(mapFooter.limit?.title ?? '') && mapFooter.ext?.text === '외부 지도 길찾기' && mapFooter.ext?.h === 36 && mapFooter.ext?.top <= mapFooter.detail?.bottom && mapFooter.ext?.bottom >= mapFooter.detail?.top && (mapFooter.foot?.h ?? 999) <= 60 /* v23.120 ③ — 핀 1곳 새 일정에 다음 행동 힌트 한 줄(15px)이 더해져 36+17≈55 */ && mapFooter.pageScrollW <= 390,
     mapFooter.detail ? `detail "${mapFooter.detail.text}" fs=${mapFooter.detail.fs} ${mapFooter.detail.color} · limit ${mapFooter.limit?.color} · foot ${mapFooter.foot?.color} h=${mapFooter.foot?.h} · ext ${mapFooter.ext?.h}px · note h=${mapFooter.note?.h} · scrollW=${mapFooter.pageScrollW}` : 'map-note-detail 없음',
   );
   await shot(p, '03-map-footer-390');
@@ -275,7 +275,7 @@ try {
   });
   record(
     '①-2 360px — 한 줄 각주·외부 길찾기 알약 같은 줄 · 잘림 0 · note 묶음 h≤60 (1곳 힌트 포함) · 가로 넘침 0',
-    Boolean(mapFooter360.detail && mapFooter360.ext) && (mapFooter360.detail?.h ?? 99) <= 20 && (mapFooter360.detail?.scrollW ?? 999) <= (mapFooter360.detail?.clientW ?? 0) + 1 && (mapFooter360.ext?.h ?? 0) === 36 && (mapFooter360.foot?.h ?? 999) <= 60 /* v23.119 ③ — 핀 1곳 새 일정에 다음 행동 힌트 한 줄(15px)이 더해져 36+17≈55 */ && mapFooter360.pageScrollW <= 360,
+    Boolean(mapFooter360.detail && mapFooter360.ext) && (mapFooter360.detail?.h ?? 99) <= 20 && (mapFooter360.detail?.scrollW ?? 999) <= (mapFooter360.detail?.clientW ?? 0) + 1 && (mapFooter360.ext?.h ?? 0) === 36 && (mapFooter360.foot?.h ?? 999) <= 60 /* v23.120 ③ — 핀 1곳 새 일정에 다음 행동 힌트 한 줄(15px)이 더해져 36+17≈55 */ && mapFooter360.pageScrollW <= 360,
     `detail h=${mapFooter360.detail?.h} ${mapFooter360.detail?.scrollW}/${mapFooter360.detail?.clientW} · ext h=${mapFooter360.ext?.h} · foot h=${mapFooter360.foot?.h} · scrollW=${mapFooter360.pageScrollW}`,
   );
   await p.setViewportSize({ width: 390, height: 844 });

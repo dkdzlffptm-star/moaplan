@@ -40,8 +40,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.119', BUILD_TAG);
-  ok(pkg.version === '0.8.119', pkg.version);
+  ok(BUILD_TAG === 'v23.120', BUILD_TAG);
+  ok(pkg.version === '0.8.120', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -89,7 +89,7 @@ check("③ 샘플 견본 모달 CTA — '닫기' 옆 '결제 없이 30일 체험
   ok(/tr\('결제 없이 30일 체험 켜기'/.test(sp.slice(tryAt - 800, tryAt + 500)) && !/무료로 써 보기/.test(sp.replace(/\/\*[\s\S]*?\*\//g, '')), "CTA 문구가 '결제 없이 30일 체험 켜기'(v23.110 ①)로 통일되지 않았다");
   ok(/<div className="mt-2 flex gap-1\.5">/.test(sp.slice(doneAt - 900, doneAt)), "닫기와 CTA 가 나란히(flex) 있지 않다");
   ok(/onClose\(\);\s*onTryPass\(\);/.test(sp), 'CTA 가 모달을 닫고 onTryPass 를 부르지 않는다');
-  ok(/flex min-h-\[40px\] flex-1/.test(sp.slice(doneAt - 400, doneAt)) && /min-h-\[40px\] flex-\[1\.7\]/.test(sp.slice(tryAt - 400, tryAt)), '두 버튼이 40px 높이로 나란히 있지 않다(v23.115 견본 flex 1.5→1.7 · v23.119 구계약 갱신)');
+  ok(/flex min-h-\[40px\] flex-1/.test(sp.slice(doneAt - 400, doneAt)) && /min-h-\[40px\] flex-\[1\.7\]/.test(sp.slice(tryAt - 400, tryAt)), '두 버튼이 40px 높이로 나란히 있지 않다(v23.115 견본 flex 1.5→1.7 · v23.120 구계약 갱신)');
   ok(!/purchase\(|결제하기|카드 등록/.test(sp), '실결제·카드 흐름이 생겼다');
   /* 3개 진입점 */
   const split = code('src/components/plan/SplitTab.tsx');
@@ -118,7 +118,7 @@ check('④ 게스트 로그인 버튼 위 한 줄(로그인만으로는 안 넘�
   ok(/plans: number;/.test(mem) && /export function markRestoreComplete\(summary: string, plans = 0/.test(mem), 'restoreComplete 에 일정 개수(plans)가 없다');
   ok(/plans: typeof parsed\.plans === 'number' \? parsed\.plans : fromSummary/.test(mem), '예전 기억값의 일정 개수 해석이 없다');
   const me = code('src/components/SettingsScreen.tsx');
-  ok(/markRestoreComplete\(parts\.join\(' · '\), summary\.plans\)/.test(me), '복원 성공 때 일정 개수를 남기지 않는다');
+  ok(/markRestoreComplete\(parts\.join\(' · '\), summary\.plans, restoredTitles\)/.test(me), '복원 성공 때 일정 개수를 남기지 않는다');
   ok(/data-testid="restore-complete-count"/.test(me) && /복원된 일정 \$\{restoreNotice\.plans\}개/.test(me), '마이 배너에 복원된 일정 개수가 없다');
   const hs = code('src/components/HomeScreen.tsx');
   ok(/data-testid="home-guest-import-restored"/.test(hs) && /일정 \$\{restoreComplete\.plans\}개를 이 계정에 불러왔어요/.test(hs), '홈 가져오기 카드에 복원된 일정 개수가 없다');

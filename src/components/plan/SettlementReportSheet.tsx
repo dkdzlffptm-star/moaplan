@@ -133,7 +133,7 @@ export function SettlementReportSheet({
             </button>
           </div>
           <p className="text-center text-[10px] leading-relaxed text-ink-faint">
-            {tr('미리보기는 무료예요. 내보내기만 팀 패스에 포함돼요 · 베타 기간에는 결제 없이 체험할 수 있어요.', 'Preview is free. Only export needs the pass · no payment during beta.')}
+            {tr('미리보기는 무료예요. 내보내기만 팀 패스에 포함돼요 · 베타 · 실결제 없음 · 30일 체험', 'Preview is free. Only export needs the pass · beta · no real payment · 30-day trial')}
           </p>
         </div>
       )}

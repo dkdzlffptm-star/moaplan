@@ -302,7 +302,7 @@ export function OfflinePackSheet({
               {trText('샘플 견본 보기 (예시 데이터)', 'See a sample (example data)')}
             </button>
             <p className="text-center text-[10px] text-ink-faint">
-              {trText('베타 기간에는 결제 없이 체험할 수 있어요.', 'During beta you can try it with no payment.')}
+              {trText('베타 · 실결제 없음 · 30일 체험', 'Beta · no real payment · 30-day trial')}
             </p>
           </div>
         )}

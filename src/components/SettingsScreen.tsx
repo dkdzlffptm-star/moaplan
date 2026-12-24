@@ -340,8 +340,10 @@ export function SettingsScreen({
           );
         } else {
           /* v23.69 ② — 복원 성공을 기기에 남겨, 새로 고침 뒤 마이 맨 위 배너로 이어 보여 준다.
-             v23.73 ③ — 복원된 일정 개수(summary.plans)도 함께 남긴다. */
-          markRestoreComplete(parts.join(' · '), summary.plans);
+             v23.73 ③ — 복원된 일정 개수(summary.plans)도 함께 남긴다.
+             v23.120 ④ — 복원된 일정 제목(최대 3개)도 함께 남겨, 배너에서 '내가 옮긴 그 일정'을 눈으로 확인하게 한다. */
+          const restoredTitles = (data.plans ?? []).map((b) => b.plan?.title ?? '').filter((t) => t.trim().length > 0);
+          markRestoreComplete(parts.join(' · '), summary.plans, restoredTitles);
           /* v23.109 ④ — 복원을 마쳤으면 전환(게스트→계정) 안내 기록도 거둔다. 복원 완료 배너를 닫은 뒤
              백업·복원 카드에 '게스트 때 백업해 두었다면…' 안내가 다시 떠오르지 않게 한다. */
           if (!user.is_guest) {
@@ -520,6 +522,33 @@ export function SettingsScreen({
                     {tr(`복원된 일정 ${restoreNotice.plans}개 — 계정에 저장됨`, `Restored ${restoreNotice.plans} ${restoreNotice.plans === 1 ? 'plan' : 'plans'} — saved to your account`)}
                   </p>
                 )}
+                {/* v23.120 ④ — 이관 완료 확인 보강(GPT): 복원된 일정 제목을 보여 주고, 홈에서 다시 확인하는 버튼을 둔다. */}
+                {restoreNotice.titles && restoreNotice.titles.length > 0 && (
+                  <p
+                    className="mt-1.5 rounded-lg bg-white/70 px-2 py-1 text-[12px] font-semibold leading-snug text-[#0B6B4F]"
+                    data-testid="restore-complete-titles"
+                  >
+                    <span className="font-extrabold">{tr('복원된 일정', 'Restored plans')}</span>
+                    {' · '}
+                    {restoreNotice.titles.join(' · ')}
+                    {restoreNotice.plans > restoreNotice.titles.length ? tr(` 외 ${restoreNotice.plans - restoreNotice.titles.length}건`, ` +${restoreNotice.plans - restoreNotice.titles.length} more`) : ''}
+                  </p>
+                )}
+                <p className="mt-1 text-[12px] leading-snug text-[#0B6B4F]/90" data-testid="restore-complete-check">
+                  {tr('홈에 새 일정이 보이면 완료예요 — 안 보이면 홈을 한 번 새로 고쳐 주세요.', 'A new plan on Home means it worked — if not, refresh Home once.')}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    clearRestoreComplete();
+                    setRestoreNotice(null);
+                    onBack();
+                  }}
+                  className="mt-1.5 inline-flex min-h-[32px] items-center rounded-full bg-brand px-2.5 text-[10.5px] font-bold text-white active:opacity-90"
+                  data-testid="restore-complete-home"
+                >
+                  {tr('홈에서 확인하기', 'Check on Home')}
+                </button>
                 <button
                   type="button"
                   onClick={() => {

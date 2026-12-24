@@ -1,12 +1,12 @@
 /**
- * v23.119 단위 검증 — v23.116 3자 외부 평가(평균 8.3 · 목표 8.5) 후보를 무료·웹 범위에서 해소.
+ * v23.120 단위 검증 — v23.116 3자 외부 평가(평균 8.3 · 목표 8.5) 후보를 무료·웹 범위에서 해소.
  *   ① 해외 동선 지도 카드에도 '지도 앱으로 [구글]' 무료 딥링크 줄 통일 (구글 하나만 · 공개 URL)
  *   ② 12px 최소 글자 기준 — home-flow-guide 13px · 영수증 시트 12px · 마이 라벨 12px · 타임라인 요약 12px
  *   ③ 03c 지도 안내 펼침 시 하단 '장소 추가' 바까지 스크롤 목표 확대 + 펼침 내부 여백 4px 축소
  *   ④ 영수증 한도 도달 안내(receipt-limit-reached)에 '베타 · 실결제 없음 · 30일 체험' 한 줄 병기
  *   ⑤ 360px 홈 하단 '백업 내보내기 / 홈 화면에 추가' 한 줄 배치 (pr 104px · px-2 · gap 6px)
  *   ⑥ 페이월 CTA 아래 아이폰 웹앱 체험 1줄 힌트 (pro-iphone-webapp-hint · 아코디언 밖)
- *   ⑦ 버전·서비스워커 일치(0.8.119 / v23.119) · 검사 3종 등록
+ *   ⑦ 버전·서비스워커 일치(0.8.120 / v23.120) · 검사 3종 등록
  *   ⑧ 무료 원칙·보류 항목 불변 · animate-spin motion-reduce 동반
  *
  *   npm run verify:v23117:unit
@@ -107,14 +107,14 @@ check('⑥ 페이월 CTA 아래 아이폰 웹앱 체험 1줄 힌트 — 아코�
 });
 
 /* ⑦ */
-check('⑦ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.119 검사 3종 등록', () => {
+check('⑦ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.120 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.119' && BUILD_TAG === 'v23.119', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.120' && BUILD_TAG === 'v23.120', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.119', pkg.version);
+  ok(pkg.version === '0.8.120', pkg.version);
   for (const name of ['verify:v23117:unit', 'verify:v23117', 'v23117-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -159,5 +159,5 @@ check('⑧ 무료 원칙·보류 항목 불변 · animate-spin motion-reduce 동
 });
 
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.119 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.120 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

@@ -1,5 +1,5 @@
 /**
- * v23.119 단위 검증 — v23.113 3자 외부 평가(평균 8.1) 후보 5건을 무료·웹 범위에서 해소.
+ * v23.120 단위 검증 — v23.113 3자 외부 평가(평균 8.1) 후보 5건을 무료·웹 범위에서 해소.
  *   ① 01-plan-empty 하단 링크 5종 시각 위계 — 보조 3(회색 글자) ↔ 협업 2(브랜드 틴트 알약) 사이 구분점(empty-quick-divider) ·
  *      협업 칩 bg-brand-50 · ring-brand-200 · px-2 · 12px bold brand-700 · 44px 히트 유지
  *   ② 00-home-360 상단 게스트 안내문 1줄 압축 — '예시 일정 둘러보는 중 · 내 일정 만들면 백업 안내' (whitespace-nowrap) ·
@@ -9,7 +9,7 @@
  *      법적·환불 문장 아코디언 그대로 · 3,900원 1곳 그대로
  *   ⑤ 06b-guest-restore-prompt 안내 텍스트 다이어트 — 본문·확인 줄·노트 축약 · '자동으로 넘어오지 않아요'·'백업 파일에서 복원' 유지 ·
  *      마이 me-login-restore-check 도 같은 문장
- *   ⑥ 버전·서비스워커 일치(0.8.119 / v23.119) · 검사 3종 등록
+ *   ⑥ 버전·서비스워커 일치(0.8.120 / v23.120) · 검사 3종 등록
  *   ⑦ 무료 원칙·보류 항목 불변 · animate-spin motion-reduce 동반
  *
  *   npm run verify:v23114:unit
@@ -61,7 +61,7 @@ check('① 01-plan-empty 하단 링크 5종 시각 위계 — 보조 3(투명 �
   for (const id of ['empty-invite-chip', 'empty-poll-chip']) {
     const b = chip(id);
     ok(/text-\[12px\] font-bold text-brand-700/.test(b), `${id} 가 브랜드 글자 칩(12px)이 아니다`);
-    ok(/rounded-full bg-brand-50 px-2 /.test(b) && /ring-1 ring-inset ring-brand-200/.test(b), `${id} 가 브랜드 틴트 알약(v23.119 ①)이 아니다`);
+    ok(/rounded-full bg-brand-50 px-2 /.test(b) && /ring-1 ring-inset ring-brand-200/.test(b), `${id} 가 브랜드 틴트 알약(v23.120 ①)이 아니다`);
     ok(/<UserPlus size=\{11\} \/>|<Vote size=\{11\} \/>/.test(b), `${id} 아이콘이 없다`);
     ok(/after:absolute/.test(b), `${id} 에 44px 누르는 띠가 없다`);
   }
@@ -146,14 +146,14 @@ check("⑤ 06b-guest-restore-prompt 텍스트 다이어트 — 본문·확인·�
 });
 
 /* ⑥ */
-check('⑥ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.119 검사 3종 등록', () => {
+check('⑥ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.120 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.119' && BUILD_TAG === 'v23.119', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.120' && BUILD_TAG === 'v23.120', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.119', pkg.version);
+  ok(pkg.version === '0.8.120', pkg.version);
   for (const name of ['verify:v23114:unit', 'verify:v23114', 'v23114-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -196,5 +196,5 @@ check('⑦ 무료 원칙·보류 항목 불변 · animate-spin motion-reduce 동
 });
 
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.119 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.120 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

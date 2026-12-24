@@ -40,8 +40,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.119', BUILD_TAG);
-  ok(pkg.version === '0.8.119', pkg.version);
+  ok(BUILD_TAG === 'v23.120', BUILD_TAG);
+  ok(pkg.version === '0.8.120', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -123,9 +123,11 @@ check("④ 게스트 시트·복원 안내 '1/2 → 2/2' 2단계 — 진행 막�
 
   const hs = code('src/components/HomeScreen.tsx');
   const nudge = hs.slice(hs.indexOf('data-testid="home-guest-backup-status"') - 200, hs.indexOf('data-testid="home-guest-backup-status"') + 1400);
-  for (const word of ['1/2 백업 저장 완료', '1/2 백업 저장 확인 전', '1/2 백업 저장', '2/2 로그인 → 복원']) {
+  /* v23.120 ③ — 보이는 줄은 지금 단계(1/2)만, 다음 단계(2/2 로그인 → 복원)는 aria-label 이 맡는다. */
+  for (const word of ['1/2 백업 저장 완료', '1/2 백업 저장 확인 전', '1/2 백업 저장']) {
     ok(nudge.includes(word), `홈 백업 상태 줄에 '${word}' 가 없다`);
   }
+  ok(/aria-label=\{tr\(`게스트 일정, 백업해 두면 안심이에요 — \$\{guestBackupStateText\} · 1\/2 백업 저장 → 2\/2 로그인 → 복원`/.test(hs), '홈 백업 다음 단계(2/2) 안내가 사라졌다');
   const imp = hs.slice(hs.indexOf('data-testid="home-guest-import-steps"') - 200, hs.indexOf('data-testid="home-guest-import-steps"') + 1300);
   for (const word of ['1/2 백업 저장 완료', '1/2 백업 저장', '2/2 복원 완료', '2/2 복원 남음']) {
     ok(imp.includes(word), `홈 가져오기 카드에 '${word}' 가 없다`);

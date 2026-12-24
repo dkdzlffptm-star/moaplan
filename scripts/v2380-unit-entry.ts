@@ -40,8 +40,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.119', BUILD_TAG);
-  ok(pkg.version === '0.8.119', pkg.version);
+  ok(BUILD_TAG === 'v23.120', BUILD_TAG);
+  ok(pkg.version === '0.8.120', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -98,7 +98,7 @@ check("③ 지도 아코디언 깊이 단순화 — '자세히' 별도 단계 �
   ok(/id="map-note-detail"/.test(body) && /4km\/h 추정/.test(body), '상세 안내 문구가 본문에 없다');
   ok(/OpenStreetMap\(오픈스트리트맵\)/.test(rm) && /MAP_TEXT\.fallbackWhy/.test(rm), '출처 전체 이름·폴백 이유가 사라졌다(v23.81 — 배지 근거·폴백 title)');
   /* 배지·칩 크기 상향 */
-  ok((rm.match(/px-1\.5 py-0 text-\[12px\] font-bold tracking-tight/g) ?? []).length === 4, '배지 4개가 12px 가 아니다(v23.119 ③ px-1.5)');
+  ok((rm.match(/px-1\.5 py-0 text-\[12px\] font-bold tracking-tight/g) ?? []).length === 4, '배지 4개가 12px 가 아니다(v23.120 ③ px-1.5)');
   ok((rm.match(/px-2 py-0\.5 text-\[12px\] font-bold/g) ?? []).length >= 3, '겹침·누락·범위밖 칩이 12px 가 아니다(v23.81 ③)');
   ok(/px-2 py-0\.5 text-\[12px\] font-semibold text-brand-700/.test(rm), '구간 칩이 12px 가 아니다(v23.82 ③)');
   ok(/px-1\.5 py-\[1px\] text-\[12px\] font-bold/.test(rm), "구간 '추정' 표기가 12px 가 아니다(v23.82 ③)");
@@ -110,7 +110,7 @@ check("③ 지도 아코디언 깊이 단순화 — '자세히' 별도 단계 �
 check('④ 남은 12px 미만 캡션·확대 글자 대응 — 빈 일정 보조 칩 12px · 해외 빠른 입력 12px · viewport 확대 허용 · text-size-adjust 100%', () => {
   const tl = code('src/components/plan/TimelineTab.tsx');
   ok((tl.match(/rounded-full px-1 text-\[12px\] font-semibold text-ink-soft after:absolute/g) ?? []).length === 3, '빈 일정 보조 칩 3개가 12px 가 아니다');
-  ok((tl.match(/rounded-full bg-brand-50 px-2 text-\[12px\] font-bold text-brand-700 ring-1 ring-inset ring-brand-200 after:absolute/g) ?? []).length === 2, '빈 일정 협업 칩 2개가 12px 가 아니다(v23.119 ① 틴트 알약)');
+  ok((tl.match(/rounded-full bg-brand-50 px-2 text-\[12px\] font-bold text-brand-700 ring-1 ring-inset ring-brand-200 after:absolute/g) ?? []).length === 2, '빈 일정 협업 칩 2개가 12px 가 아니다(v23.120 ① 틴트 알약)');
   ok(!/rounded-full px-1 text-\[11\.5px\]/.test(tl), '빈 일정 보조 칩에 11.5px 가 남았다');
   const pl = code('src/components/plan/PlaceSheet.tsx');
   ok(/text-\[12px\] font-semibold text-ink-soft">\{tr\('빠른 입력'/.test(pl), "'빠른 입력' 라벨이 12px 가 아니다");

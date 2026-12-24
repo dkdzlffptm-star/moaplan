@@ -127,7 +127,7 @@ try {
   const head0 = await measureHead();
   record(
     "① 한 띠 안에 '위치 공유'(4자) + 여행 모드 스위치 — 읽기 이름도 '위치 공유 (약속 라이브)'",
-    head0.hasGroup && Boolean(head0.live) && Boolean(head0.sw) && head0.liveText === '위치 공유' && /^위치 공유 \(/.test(head0.liveAria),
+    head0.hasGroup && Boolean(head0.live) && Boolean(head0.sw) && /^위치 공유\s*상태만$/.test(head0.liveText) && /^위치 공유 \(/.test(head0.liveAria),
     `dest=${head0.dest?.w}px live=${head0.live?.w}×${head0.live?.h}px switch=${head0.sw?.w}px text="${head0.liveText}"`,
   );
   record(
@@ -148,7 +148,7 @@ try {
   const afterClose = await measureHead();
   record(
     "① 말풍선을 닫아도 라벨만으로 뜻이 읽힌다('위치 공유' 유지 · 다시 안 뜸)",
-    afterClose.liveText === '위치 공유' && afterClose.hintCount === 0 && afterClose.seen === 'done',
+    /^위치 공유\s*상태만$/.test(afterClose.liveText) && afterClose.hintCount === 0 && afterClose.seen === 'done',
     `text="${afterClose.liveText}" hint=${afterClose.hintCount} seen=${afterClose.seen}`,
   );
   await shot(p, '02-plan-after-close');

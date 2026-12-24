@@ -749,7 +749,7 @@ try {
     .catch(() => null);
   rec(
     "④ 페이월 — 팀 패스 효용 한 줄이 경계 카드 **위**에서 '무료로 충분 / 정산에 필요'를 가른다",
-    Boolean(example) && (example?.h ?? 0) > 0 && /계속 무료/.test(example?.text ?? '') && /여행 마지막 날 정산에 필요한 것/.test(example?.text ?? '') && /총무/.test(example?.text ?? '') && example?.inDetails === false && (example?.bottom ?? 9999) <= (example?.cardTop ?? 0) + 1,
+    Boolean(example) && (example?.h ?? 0) > 0 && /계속 무료/.test(example?.text ?? '') && /마지막 날 정산/.test(example?.text ?? '') && /총무/.test(example?.text ?? '') && example?.inDetails === false && (example?.bottom ?? 9999) <= (example?.cardTop ?? 0) + 1,
     example ? `h=${example.h} 줄끝=${example.bottom} < 카드 ${example.cardTop} · ${example.text.slice(0, 70)}` : '없음',
   );
   /* v23.62 촬영 함정(v23.60 Gemini 오독) 대비 — 페이월 컷은 **시트를 맨 위로 되돌린 뒤** 찍는다.

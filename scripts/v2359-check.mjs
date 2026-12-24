@@ -122,7 +122,7 @@ try {
     const pay = await readPaywall(p);
     record(
       `① ${w}px — 팀 패스 효용 한 줄(무료로 충분 / 정산에 필요)이 경계 카드 위에 보인다`,
-      Boolean(pay.example) && (pay.example?.h ?? 0) > 0 && /계속 무료/.test(pay.example?.text ?? '') && /여행 마지막 날 정산에 필요한 것/.test(pay.example?.text ?? '') && /총무/.test(pay.example?.text ?? '') && pay.exampleInDetails === false && (pay.free?.bottom ?? 9999) <= (pay.example?.bottom ?? 9999) + 1,
+      Boolean(pay.example) && (pay.example?.h ?? 0) > 0 && /계속 무료/.test(pay.example?.text ?? '') && /마지막 날 정산/.test(pay.example?.text ?? '') && /총무/.test(pay.example?.text ?? '') && pay.exampleInDetails === false && (pay.free?.bottom ?? 9999) <= (pay.example?.bottom ?? 9999) + 1,
       pay.example ? `h=${pay.example.h} fs=${pay.example.fs} · ${pay.example.text.slice(0, 80)}` : '없음',
     );
     record(

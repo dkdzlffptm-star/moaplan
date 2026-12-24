@@ -126,7 +126,7 @@ try {
   const head390 = await measureHead();
   record('① 상단 컨트롤 한 띠 안에 도착·여행 모드(계약 testid 유지)', head390.hasGroup && head390.inHeader && Boolean(head390.liveAria) && Boolean(head390.sw), `group=${head390.group?.w}px live=${head390.live?.w}px switch=${head390.sw?.w}px`);
   /* v23.56 ② 계약 갱신 — 2자 '도착' → 4자 '위치 공유'(목적지 ≥ 240px 유지, 390 실측) */
-  record("① 보이는 글자는 '위치 공유'(4자) — 읽기 이름도 '위치 공유'", head390.liveText === '위치 공유' && /^위치 공유 \(/.test(head390.liveAria), `text=\"${head390.liveText}\" aria=\"${head390.liveAria}\"`);
+  record("① 보이는 글자는 '위치 공유'(4자) — 읽기 이름도 '위치 공유'", /^위치 공유\s*상태만$/.test(head390.liveText) && /^위치 공유 \(/.test(head390.liveAria), `text=\"${head390.liveText}\" aria=\"${head390.liveAria}\"`);
   record('① 목적지 폭 ≥ 240px(v23.53 222px에서 더 넓어짐)', (head390.dest?.w ?? 0) >= 240, `dest ${head390.dest?.w}px`);
   record('① 도착 토글·여행 모드 라벨 높이 ≥ 32px(터치 타깃 계약)', (head390.live?.h ?? 0) >= 32 && (head390.sw?.h ?? 0) >= 26, `live ${head390.live?.h}px · switch ${head390.sw?.h}px`);
   record('① 여행 모드 라벨이 읽기 도구에 남아 있다(sr-only)', /여행 모드/.test(head390.labelText), `label=\"${head390.labelText}\"`);

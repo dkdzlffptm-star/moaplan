@@ -1,11 +1,11 @@
 /**
- * v23.119 화면 검증 (데모, 390×844 · 360×800) — v23.114 3자 평가 후보 6건(무료·웹 범위)의 실제 화면.
- *   ① 05-guest-save-sheet 색상 다이어트(v23.119 ①) — 배경 틴트 중립 회색(요약 #F1F3F5 · 안전 카드 #F4F6F9 · 데모 #F4F5F7) · 옛 노랑/초록/파랑 틴트 0 · 단계 칩 white/ink · 포인트 CTA·카카오
- *   ② 05h 랜드마크 후속 안내(v23.119 ②) — 상단 '지도 보기' 0 · [다음 장소 추가] 브랜드 주 버튼 · 닫기
- *   ③ 06a-me-top 보관 기간 노트(v23.119 ③) — text-ink(rgb 25,31,40) · 12px · 대비 ≥ 12:1
- *   ④ 03-map '구글맵 대체' 탭(v23.119 ④) — aria-disabled · title · 라벨 5.01:1 · 알약 5.46:1 (실측 계산)
- *   ⑤ 05-paywall CTA(v23.119 ⑤) — '결제 없이 30일 체험 켜기' 1줄 · 칩 '실결제 없음' · 노트 '누르면 바로 켜져요' · 3,900원 1곳 · 390/360 넘침 0
- *   ⑥ 버전 0.8.119 (v23.119) · ⑦ pageerror 0
+ * v23.120 화면 검증 (데모, 390×844 · 360×800) — v23.114 3자 평가 후보 6건(무료·웹 범위)의 실제 화면.
+ *   ① 05-guest-save-sheet 색상 다이어트(v23.120 ①) — 배경 틴트 중립 회색(요약 #F1F3F5 · 안전 카드 #F4F6F9 · 데모 #F4F5F7) · 옛 노랑/초록/파랑 틴트 0 · 단계 칩 white/ink · 포인트 CTA·카카오
+ *   ② 05h 랜드마크 후속 안내(v23.120 ②) — 상단 '지도 보기' 0 · [다음 장소 추가] 브랜드 주 버튼 · 닫기
+ *   ③ 06a-me-top 보관 기간 노트(v23.120 ③) — text-ink(rgb 25,31,40) · 12px · 대비 ≥ 12:1
+ *   ④ 03-map '구글맵 대체' 탭(v23.120 ④) — aria-disabled · title · 라벨 5.01:1 · 알약 5.46:1 (실측 계산)
+ *   ⑤ 05-paywall CTA(v23.120 ⑤) — '결제 없이 30일 체험 켜기' 1줄 · 칩 '실결제 없음' · 노트 '누르면 바로 켜져요' · 3,900원 1곳 · 390/360 넘침 0
+ *   ⑥ 버전 0.8.120 (v23.120) · ⑦ pageerror 0
  *
  *   npm run build:demo && npm run verify:v23115
  */
@@ -209,7 +209,7 @@ try {
       return { text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), color: cs.color, fs: parseFloat(cs.fontSize), ratio, h: Math.round(r.height), screenBg, body, scrollW: document.documentElement.scrollWidth };
     });
     record(
-      '③-390 06a-me-top 보관 기간 노트 — 13px(v23.119 ①) · text-ink(rgb 25,31,40) · 페이지 배경 대비 ≥ 12:1(종전 ink-soft 6.57:1) · 문구 유지 · 넘침 0',
+      '③-390 06a-me-top 보관 기간 노트 — 13px(v23.120 ①) · text-ink(rgb 25,31,40) · 페이지 배경 대비 ≥ 12:1(종전 ink-soft 6.57:1) · 문구 유지 · 넘침 0',
       Boolean(N) && N.color === 'rgb(25, 31, 40)' && N.fs === 13 && (N.ratio ?? 0) >= 12 && /보관 기간: 앱을 지우기 전까지/.test(N.text ?? '') && /지우기: 브라우저 설정/.test(N.text ?? '') && (N.scrollW ?? 999) <= 390,
       N ? `"${N.text.slice(0, 46)}…" fs=${N.fs} color=${N.color} 대비=${N.ratio}:1 h=${N.h} scrollW=${N.scrollW}` : '보관 기간 노트 없음',
     );
@@ -338,5 +338,5 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.119 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.120 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;
