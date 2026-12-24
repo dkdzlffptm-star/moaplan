@@ -846,9 +846,7 @@ try {
     etaOpenLive ? `badge=${etaOpenLive.badge} "${etaOpenLive.text.slice(0, 82)}…" strong="${etaOpenLive.strong}"(${etaOpenLive.strongW}) fs=${etaOpenLive.fs} @${etaOpenLive.top}~${etaOpenLive.bottom} · map-note h=${etaOpenLive.noteH} · scrollW=${etaOpenLive.scrollW}` : '이동시간 근거 상자 없음',
   );
   await shot(p, '03c-map-eta-open');
-  await p.getByTestId('map-badge-eta').click().catch(() => undefined);
-  await p.waitForTimeout(400);
-  await p.getByTestId('map-badge-source').click().catch(() => undefined);
+  await p.getByTestId('map-badge-eta').click().catch(() => undefined); /* 근거 상자 닫기(원래 03c 뒤 source 클릭이 하던 일) */
   await p.waitForTimeout(400);
   await p.getByTestId('map-meta-toggle').click().catch(() => undefined);
   await p.waitForTimeout(400);
