@@ -578,6 +578,13 @@ export function AiPlanModal({
                 '무료 AI 코스 2회를 다 썼어요. 팀 패스를 켜면 이 일정에서 횟수 제한 없이 다시 짤 수 있어요.',
                 'You used both free AI courses. With Team Pass you can rebuild this plan as often as you like.',
               )}
+              {/* v23.122 ⑤ — 영수증 한도 도달(receipt-limit-beta)에는 있는 '베타 · 실결제 없음 · 30일 체험' 줄이 AI 쪽에만 없었다. 같은 모양·문구로 병기한다. */}
+              <span
+                className="mt-1 block rounded-lg bg-white/70 px-2 py-[3px] text-[12px] font-bold text-[#6B4A08]"
+                data-testid="ai-limit-beta"
+              >
+                {tr('베타 · 실결제 없음 · 30일 체험', 'Beta · no real payment · 30-day trial')}
+              </span>
             </p>
           )}
           </>

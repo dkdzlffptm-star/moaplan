@@ -1,15 +1,15 @@
 /**
- * v23.121 화면 검증 (데모, 390×844 · 360×800) — v23.115 3자 평가(평균 8.3) 후보 6건의 실제 화면.
- *   ① 06a-me-top '보관 기간' 노트 12px → 13px (v23.121 ①) — ink 15.9:1 · 2줄 h≤40 · 넘침 0 (390·360)
+ * v23.122 화면 검증 (데모, 390×844 · 360×800) — v23.115 3자 평가(평균 8.3) 후보 6건의 실제 화면.
+ *   ① 06a-me-top '보관 기간' 노트 12px → 13px (v23.122 ①) — ink 15.9:1 · 2줄 h≤40 · 넘침 0 (390·360)
  *   ② 00-home 첫 진입 핵심 흐름 한 줄 home-flow-guide '일정 만들기 → 링크 공유 → 일행 참여' ·
- *      내 일정을 만들면 사라짐 · hero top ≤ 300 · 390/360 한 줄 (v23.121 ④)
+ *      내 일정을 만들면 사라짐 · hero top ≤ 300 · 390/360 한 줄 (v23.122 ④)
  *   ③ 03-map-basic '지도 앱으로' 무료 딥링크 줄 — 네이버·카카오·구글 href·target·rel·28px · 360 넘침 0 ·
- *      해외 일정(오사카)에는 없음 (v23.121 ③)
- *   ④ 장소 전체 화면 지도 PlaceFullMap 폴백 힌트 — 13px · role=status · 탭 state fallback · 탭이 힌트 아래 (v23.121 ②)
- *   ⑤ 06b 복원 안내 단계 '2/2 복원 남음' 통일 · 페이월 3,900원 1곳 + '실결제 없음'·'지금 베타' 조건 근접 (v23.121 ⑤)
+ *      해외 일정(오사카)에는 없음 (v23.122 ③)
+ *   ④ 장소 전체 화면 지도 PlaceFullMap 폴백 힌트 — 13px · role=status · 탭 state fallback · 탭이 힌트 아래 (v23.122 ②)
+ *   ⑤ 06b 복원 안내 단계 '2/2 복원 남음' 통일 · 페이월 3,900원 1곳 + '실결제 없음'·'지금 베타' 조건 근접 (v23.122 ⑤)
  *   ⑥ 영수증 무료 한도 도달 — receipt-limit-reached · 버튼 '무료 스캔을 다 썼어요 · 팀 패스 보기' → 페이월 직행 ·
- *      키보드 Tab 으로 주요 버튼 포커스 outline 보임 (v23.121 ⑥)
- *   ⑦ 버전 0.8.121 (v23.121) · ⑧ pageerror 0
+ *      키보드 Tab 으로 주요 버튼 포커스 outline 보임 (v23.122 ⑥)
+ *   ⑦ 버전 0.8.122 (v23.122) · ⑧ pageerror 0
  *
  *   npm run build:demo && npm run verify:v23116
  */
@@ -122,7 +122,7 @@ try {
         return { text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), color: cs.color, fs: parseFloat(cs.fontSize), lh: cs.lineHeight, ratio, h: Math.round(r.height), w: Math.round(r.width), right: Math.round(r.right), scrollW: document.documentElement.scrollWidth };
       });
       record(
-        `①-${w} 06a-me-top 보관 기간 노트 13px(v23.121 ①) — text-ink(rgb 25,31,40) · 대비 ≥ 12:1 · 2줄 h≤40 · 문구 유지 · 넘침 0`,
+        `①-${w} 06a-me-top 보관 기간 노트 13px(v23.122 ①) — text-ink(rgb 25,31,40) · 대비 ≥ 12:1 · 2줄 h≤40 · 문구 유지 · 넘침 0`,
         Boolean(N) && N.color === 'rgb(25, 31, 40)' && N.fs === 13 && (N.ratio ?? 0) >= 12 && N.h >= 30 && N.h <= 40 && /보관 기간: 앱을 지우기 전까지/.test(N.text ?? '') && /지우기: 브라우저 설정/.test(N.text ?? '') && (N.right ?? 9999) <= w && (N.scrollW ?? 999) <= w,
         N ? `"${N.text.slice(0, 40)}…" fs=${N.fs} lh=${N.lh} color=${N.color} 대비=${N.ratio}:1 h=${N.h} right=${N.right} scrollW=${N.scrollW}` : '보관 기간 노트 없음',
       );
@@ -152,7 +152,7 @@ try {
         return { purpose: one('home-purpose'), flow: one('home-flow-guide'), hero: one('home-hero'), filterTop: fr ? Math.round(fr.top) : null, scrollW: document.documentElement.scrollWidth };
       });
       record(
-        `②-${w} 00-home 첫 진입 흐름 한 줄(v23.121 ② 13px) — '일정 만들기 → 링크 공유 → 일행 참여' 13px 한 줄(h≤18) · 목적 줄 아래·필터 위 · 상자 배경 없음 · hero top ≤ 300 · 넘침 0`,
+        `②-${w} 00-home 첫 진입 흐름 한 줄(v23.122 ② 13px) — '일정 만들기 → 링크 공유 → 일행 참여' 13px 한 줄(h≤18) · 목적 줄 아래·필터 위 · 상자 배경 없음 · hero top ≤ 300 · 넘침 0`,
         Boolean(H.flow && H.purpose && H.hero) && H.flow?.text === '일정 만들기 → 링크 공유 → 일행 참여' && H.flow?.fs === 13 && (H.flow?.h ?? 99) <= 18 && H.flow?.bg === 'rgba(0, 0, 0, 0)' && (H.flow?.top ?? 0) >= (H.purpose?.bottom ?? 0) && (H.flow?.bottom ?? 9999) <= (H.filterTop ?? 0) && (H.hero?.top ?? 9999) <= 300 && (H.flow?.right ?? 9999) <= w && (H.scrollW ?? 999) <= w,
         H.flow ? `flow "${H.flow.text}" fs=${H.flow.fs} ${H.flow.top}~${H.flow.bottom} h=${H.flow.h} bg=${H.flow.bg} color=${H.flow.color} · purpose ${H.purpose?.bottom} ≤ flow · filter ${H.filterTop} · hero ${H.hero?.top} · scrollW=${H.scrollW}` : '흐름 줄 없음',
       );
@@ -203,7 +203,7 @@ try {
       const A = await readApps();
       const hrefOk = /^https:\/\/map\.naver\.com\/p\/directions\//.test(A.naver?.href ?? '') && /^https:\/\/map\.kakao\.com\/link\/by\/(walk|traffic)\//.test(A.kakao?.href ?? '') && /^https:\/\/www\.google\.com\/maps\/dir\/\?api=1/.test(A.google?.href ?? '') && /waypoints=/.test(A.google?.href ?? '');
       record(
-        `③-${w} 03-map 국내 '지도 앱으로' 무료 딥링크(v23.121 ③) — 네이버·카카오·구글(경유지 포함) · 새 창+noreferrer · 28px · 링크 오른쪽 ≤ ${w} · map-note h ≤ 130 · 넘침 0`,
+        `③-${w} 03-map 국내 '지도 앱으로' 무료 딥링크(v23.122 ③) — 네이버·카카오·구글(경유지 포함) · 새 창+noreferrer · 28px · 링크 오른쪽 ≤ ${w} · map-note h ≤ 130 · 넘침 0`,
         Boolean(A.row && A.naver && A.kakao && A.google && A.ext) && A.row?.text === '지도 앱으로 네이버 카카오 구글' && hrefOk && A.naver?.target === '_blank' && A.kakao?.target === '_blank' && A.google?.target === '_blank' && A.naver?.rel === 'noreferrer' && A.naver?.h === 28 && A.kakao?.h === 28 && A.google?.h === 28 && A.ext?.h === 36 && A.ext?.text === '외부 지도 길찾기' && (A.google?.right ?? 9999) <= w && (A.row?.right ?? 9999) <= w && (A.noteH ?? 999) <= 130 && (A.scrollW ?? 999) <= w,
         A.row ? `row "${A.row.text}" h=${A.row.h} right=${A.row.right} · naver ${A.naver?.href.slice(0, 52)}… · kakao ${A.kakao?.href.slice(0, 52)}… · google waypoints=${/waypoints=/.test(A.google?.href ?? '')} · ext h=${A.ext?.h} · noteH=${A.noteH} · scrollW=${A.scrollW}` : '앱 링크 줄 없음',
       );
@@ -225,7 +225,7 @@ try {
       const box = (id) => { const el = document.querySelector(`[data-testid="${id}"]`); if (!el) return null; const r = el.getBoundingClientRect(); return { text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), h: Math.round(r.height), right: Math.round(r.right), href: el.getAttribute('href') ?? '' }; };
       return { row: document.querySelectorAll('[data-testid="map-directions-apps"]').length, rowText: document.querySelector('[data-testid="map-directions-apps"]')?.innerText?.replace(/\s+/g, ' ').trim() ?? '', naver: box('map-directions-app-naver'), google: box('map-directions-app-google'), scope: document.querySelector('[data-map-scope]')?.getAttribute('data-map-scope') ?? null, scrollW: document.documentElement.scrollWidth };
     });
-    record('③-d 해외 일정(오사카) — v23.121 ① 같은 \'지도 앱으로\' 줄 · 구글 하나만(네이버·카카오 0) · 28px · 공개 URL', ov.row === 1 && ov.rowText === '지도 앱으로 구글' && ov.naver === null && Boolean(ov.google) && ov.google?.h === 28 && /^https:\/\/www\.google\.com\/maps\/dir\/\?api=1/.test(ov.google?.href ?? '') && ov.scope === 'overseas' && (ov.scrollW ?? 999) <= 390, `scope=${ov.scope} · row="${ov.rowText}" · google h=${ov.google?.h} ${String(ov.google?.href).slice(0, 46)} · naver=${ov.naver} · scrollW=${ov.scrollW}`);
+    record('③-d 해외 일정(오사카) — v23.122 ① 같은 \'지도 앱으로\' 줄 · 구글 하나만(네이버·카카오 0) · 28px · 공개 URL', ov.row === 1 && ov.rowText === '지도 앱으로 구글' && ov.naver === null && Boolean(ov.google) && ov.google?.h === 28 && /^https:\/\/www\.google\.com\/maps\/dir\/\?api=1/.test(ov.google?.href ?? '') && ov.scope === 'overseas' && (ov.scrollW ?? 999) <= 390, `scope=${ov.scope} · row="${ov.rowText}" · google h=${ov.google?.h} ${String(ov.google?.href).slice(0, 46)} · naver=${ov.naver} · scrollW=${ov.scrollW}`);
     await ctx.close();
   }
 
@@ -263,7 +263,7 @@ try {
           return { full: Boolean(fm), hint: hint ? { text: (hint.innerText ?? '').replace(/\s+/g, ' ').trim(), top: Math.round(hr.top), bottom: Math.round(hr.bottom), h: Math.round(hr.height), fs: parseFloat(hc.fontSize), color: hc.color, role: hint.getAttribute('role') } : null, tab: tab ? { state: tab.getAttribute('data-map-tab-state'), title: tab.getAttribute('title') } : null, swTop: sr ? Math.round(sr.top) : null, scrollW: document.documentElement.scrollWidth };
         });
         record(
-          `④-${w} PlaceFullMap 폴백 힌트(v23.121 ②) — '구글맵 연결이 안 돼 기본 지도(OSM)로 보여요' 13px · role=status · 탭 state=fallback · 탭이 힌트 아래(탭 top ≥ 힌트 bottom) · 넘침 0`,
+          `④-${w} PlaceFullMap 폴백 힌트(v23.122 ②) — '구글맵 연결이 안 돼 기본 지도(OSM)로 보여요' 13px · role=status · 탭 state=fallback · 탭이 힌트 아래(탭 top ≥ 힌트 bottom) · 넘침 0`,
           Boolean(F.full && F.hint && F.tab) && F.hint?.text === '구글맵 연결이 안 돼 기본 지도(OSM)로 보여요' && F.hint?.fs === 13 && F.hint?.role === 'status' && F.tab?.state === 'fallback' && /기본 지도로 보여 주고 있어요/.test(F.tab?.title ?? '') && (F.swTop ?? 0) >= (F.hint?.bottom ?? 9999) - 1 && (F.scrollW ?? 999) <= w,
           F.hint ? `hint "${F.hint.text}" fs=${F.hint.fs} ${F.hint.top}~${F.hint.bottom} role=${F.hint.role} · tab=${F.tab?.state} · switch top=${F.swTop} · scrollW=${F.scrollW}` : '폴백 힌트 없음',
         );
@@ -303,7 +303,7 @@ try {
       return { steps: (steps?.innerText ?? '').replace(/\s+/g, ' ').trim(), body: (document.querySelector('[data-testid="guest-restore-body"]')?.innerText ?? '').trim(), scrollW: document.documentElement.scrollWidth };
     });
     record(
-      '⑤-390 06b 복원 안내 단계 통일(v23.121 ⑤) — 1/2 백업 저장 완료 → 2/2 복원 남음(홈 가져오기 카드와 같은 말) · 본문 유지 · 넘침 0',
+      '⑤-390 06b 복원 안내 단계 통일(v23.122 ⑤) — 1/2 백업 저장 완료 → 2/2 복원 남음(홈 가져오기 카드와 같은 말) · 본문 유지 · 넘침 0',
       Boolean(G) && /1\/2 백업 저장 완료/.test(G.steps ?? '') && /2\/2 복원 남음/.test(G.steps ?? '') && !/로그인 완료/.test(G.steps ?? '') && /게스트 백업 파일을 이 계정에 불러와요 — 자동으로 넘어오지 않아요\./.test(G.body ?? '') && (G.scrollW ?? 999) <= 390,
       G ? `steps "${G.steps}" · body "${(G.body ?? '').slice(0, 30)}…" · scrollW=${G.scrollW}` : '복원 안내 시트 없음',
     );
@@ -330,7 +330,7 @@ try {
         return { money: (txt.match(/3,900원/g) ?? []).length, now: box('pro-status-now'), chip: box('pro-cta-beta-chip'), cta: box('pro-trial-start'), price: price ? { text: (price.textContent ?? '').trim(), top: Math.round(pr.top), bottom: Math.round(pr.bottom) } : null, vh: window.innerHeight, scrollW: document.documentElement.scrollWidth };
       });
       record(
-        `⑤-${w} 05-paywall 가격·조건 근접(v23.121 ⑤) — '출시 후 3,900원' 1곳 · '지금 베타 · 이 기기만' · '실결제 없음' · '결제 없이 30일 체험 켜기' 모두 같은 화면(스크롤 전) 안 · 넘침 0`,
+        `⑤-${w} 05-paywall 가격·조건 근접(v23.122 ⑤) — '출시 후 3,900원' 1곳 · '지금 베타 · 이 기기만' · '실결제 없음' · '결제 없이 30일 체험 켜기' 모두 같은 화면(스크롤 전) 안 · 넘침 0`,
         Boolean(P.now && P.chip && P.cta && P.price) && P.money === 1 && P.price?.text === '출시 후 3,900원' && (P.price?.top ?? 9999) >= 0 && (P.price?.bottom ?? 9999) <= (P.vh ?? 844) && (P.now?.bottom ?? 9999) <= (P.vh ?? 844) && (P.chip?.bottom ?? 9999) <= (P.vh ?? 844) && (P.cta?.bottom ?? 9999) <= (P.vh ?? 844) && P.now?.text === '지금 베타 · 이 기기만' && P.chip?.text === '실결제 없음' && P.cta?.text === '결제 없이 30일 체험 켜기' && (P.scrollW ?? 999) <= w,
         P.price ? `price "${P.price.text}"@${P.price.top}~${P.price.bottom} · now "${P.now?.text}"@${P.now?.bottom} · chip "${P.chip?.text}"@${P.chip?.bottom} · cta@${P.cta?.bottom} ≤ vh ${P.vh} · money=${P.money} · scrollW=${P.scrollW}` : '가격 표기 없음',
       );
@@ -367,7 +367,7 @@ try {
         return { limit: one('receipt-limit-reached'), btn: one('receipt-photo-button'), freeRow: one('receipt-free-limit'), dlgText: (dlg?.innerText ?? '').replace(/\s+/g, ' ').slice(0, 80), scrollW: document.documentElement.scrollWidth };
       });
       record(
-        `⑥-${w} 06 영수증 무료 한도 도달(v23.121 ⑥) — receipt-limit-reached(#FFF9EC · role=status · '3장을 다 썼어요…팀 패스를 켜면') · 버튼 '무료 스캔을 다 썼어요 · 팀 패스 보기' · 넘침 0`,
+        `⑥-${w} 06 영수증 무료 한도 도달(v23.122 ⑥) — receipt-limit-reached(#FFF9EC · role=status · '3장을 다 썼어요…팀 패스를 켜면') · 버튼 '무료 스캔을 다 썼어요 · 팀 패스 보기' · 넘침 0`,
         Boolean(R.limit && R.btn && R.freeRow) && /이 일정 무료 스캔 3장을 다 썼어요\. 팀 패스를 켜면/.test(R.limit?.text ?? '') && R.limit?.role === 'status' && R.limit?.bg === 'rgb(255, 249, 236)' && R.btn?.text === '무료 스캔을 다 썼어요 · 팀 패스 보기' && /남은 0장/.test(R.freeRow?.text ?? '') && (R.btn?.right ?? 9999) <= w && (R.limit?.right ?? 9999) <= w && (R.scrollW ?? 999) <= w,
         R.limit ? `limit "${(R.limit.text ?? '').slice(0, 40)}…" h=${R.limit.h} bg=${R.limit.bg} role=${R.limit.role} · btn "${R.btn?.text}" · row "${(R.freeRow?.text ?? '').slice(0, 34)}…" · scrollW=${R.scrollW}` : '한도 도달 안내 없음',
       );
@@ -429,5 +429,5 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.121 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.122 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

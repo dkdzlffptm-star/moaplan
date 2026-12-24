@@ -104,7 +104,7 @@ writeFileSync(
   JSON.stringify(
     {
       size: ids.length,
-      batch: 'v23.121-r12b7',
+      batch: 'v23.122-r12b7',
       at: new Date().toISOString(),
       pool_total: total,
       excluded: `12라운드 1차 v23.105-r12b1 + 2차 v23.110-r12b2 ${prevInPool}건 제외`,

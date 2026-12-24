@@ -1,5 +1,5 @@
 /**
- * v23.121 화면 검증 (데모, 390×844 · 360×800) — v23.111 제3자 외부 평가 후보(무료·웹 범위)의 실제 화면
+ * v23.122 화면 검증 (데모, 390×844 · 360×800) — v23.111 제3자 외부 평가 후보(무료·웹 범위)의 실제 화면
  *   ① 00-home 예시 카드 협업 수치 보강 — 데모 시드의 예시(성수동·오사카)는 실제 수치 그대로(투표 2/일행 2 ·
  *      투표 1/일행 2 · data-example 0) · 제주(투표 0·일행 1)는 실제 0 그대로 · '예시' 배지 유지.
  *      (서버 시드 0/0 예시의 예시 수치 3/2 표시는 라이브 검사 ⑮-4 와 단위 ②에서 확인)
@@ -9,7 +9,7 @@
  *      '홈 화면에 추가' 아래 → 탭바 위 간격 ≥ 10px · FAB 겹침 0 · 390px 가운데 한 줄 유지
  *   ④ 03-map-basic 폴백 힌트 담백화 — '구글맵 연결이 안 돼 기본 지도(OSM)로 보여요' · 13px · 360px 한 줄 ·
  *      하단 상자 한 줄(≤32px) 유지
- *   ⑤ 버전 0.8.121 (v23.121) · ⑥ pageerror 0
+ *   ⑤ 버전 0.8.122 (v23.122) · ⑥ pageerror 0
  *
  *   npm run build:demo && npm run verify:v23112
  */
@@ -192,7 +192,7 @@ try {
         facts.every((f) => T?.text.includes(f)) &&
         (T?.h ?? 9999) <= 450 && (T?.scrollW ?? 9999) <= w;
       record(
-        `②-${w} 페이월 아코디언 불릿화 — 3묶음 ul>li(4/6/2 · list-disc) · 문장 9사실 유지 · 12px/18px · h=${T?.h} ≤ 450(v23.121 ⑤ +18) · 넘침 0`,
+        `②-${w} 페이월 아코디언 불릿화 — 3묶음 ul>li(4/6/2 · list-disc) · 문장 9사실 유지 · 12px/18px · h=${T?.h} ≤ 450(v23.122 ⑤ +18) · 넘침 0`,
         okT,
         T ? `open=${T.open} h=${T.h} groups=${g.map((x) => x.id.replace('pro-terms-group-', '') + ' li' + x.liCount + ' ' + x.h + 'px/' + x.fs + '/' + x.lh + ' ' + x.ulStyle).join(' · ')} · 누락 facts=${facts.filter((f) => !T.text.includes(f)).join(',') || '없음'} · scrollW=${T.scrollW}` : '아코디언 없음',
       );
@@ -242,7 +242,7 @@ try {
       const small = w <= 380;
       /* 데모 빌드는 guestLive=false 라 '홈 화면에 추가'(home-pwa-hint)가 없다 — 있는 버튼 중 맨 아래(ft) 기준으로 탭바와의 간격을 잰다. */
       record(
-        `③-${w} 홈 하단 버튼 여백(기본 뷰포트 scroll 0 · 데모) — ${small ? 'mt 4px · 한 줄(start 정렬)' : 'mt 20px · 가운데 한 줄'} · FAB 겹침 0 · 넘침 0 (v23.121 ⑤ · 탭바 간격은 라이브 ⑮-3 에서 실측)`,
+        `③-${w} 홈 하단 버튼 여백(기본 뷰포트 scroll 0 · 데모) — ${small ? 'mt 4px · 한 줄(start 정렬)' : 'mt 20px · 가운데 한 줄'} · FAB 겹침 0 · 넘침 0 (v23.122 ⑤ · 탭바 간격은 라이브 ⑮-3 에서 실측)`,
         Boolean(F.ft && F.fab) && F.scrollY === 0 && F.overlapPwa === 0 && F.overlapFt === 0 &&
           (small ? F.mt === '4px' && F.dir === 'row' : F.mt === '20px' && F.dir === 'row') &&
           F.scrollW <= w,
@@ -333,5 +333,5 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.121 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.122 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

@@ -7,7 +7,7 @@
  *   ③ 지도 폴백 이유 한 줄 — 폴백 상자 안 map-fallback-reason(11px · '구글맵이 지금 안 떠서예요') ·
  *      고지 13px 왼쪽 + 토글·출처 배지 오른쪽 같은 줄 · 상자 h ≤ 56 · map-note h ≤ 125(390)/135(360)
  *   ④ 06b 백업 안내 노출 조건 — 전환+백업기록 → 3단계 체크리스트(①✓②✓③) · 전환+백업없음 → 한 줄 · 일반 계정 → 둘 다 0
- *   ⑤ 버전 0.8.121 (v23.121) · ⑥ pageerror 0
+ *   ⑤ 버전 0.8.122 (v23.122) · ⑥ pageerror 0
  *
  *   npm run build:demo && npm run verify:v23109
  */
@@ -179,12 +179,12 @@ try {
       await p.setViewportSize({ width: w, height: h });
       await p.waitForTimeout(500);
       const M = await readNote();
-      /* v23.121 ② 계약 갱신 — 보이는 고지는 sr-only 로 가고 토글 + 출처 배지만 가운데 한 줄. */
+      /* v23.122 ② 계약 갱신 — 보이는 고지는 sr-only 로 가고 토글 + 출처 배지만 가운데 한 줄. */
       const centered = Boolean(M.block && M.toggle && M.source) &&
         Math.abs((M.block.l + M.block.r) / 2 - (M.toggle.l + M.source.r) / 2) <= 8 &&
         (M.toggle.r ?? 9999) <= (M.source.l ?? 0) + 1;
       record(
-        `③-${w} 지도 폴백 이유 한 줄(v23.110 ③ — 탭 직하단으로 이동) — bar 바로 아래 map-switch-fallback-hint('구글맵 연결이 안 돼 기본 지도(OSM)로 보여요' 12px) · 힌트 ≤ 지도 top · 폴백 상자 h ≤ 40(한 줄) · 고지 13px + 토글·출처 배지 같은 행 · 하단 이유 옛 자리 0 · map-note h ≤ 135(v23.121 ③ 앱 링크 줄 +30) · 넘침 0`,
+        `③-${w} 지도 폴백 이유 한 줄(v23.110 ③ — 탭 직하단으로 이동) — bar 바로 아래 map-switch-fallback-hint('구글맵 연결이 안 돼 기본 지도(OSM)로 보여요' 12px) · 힌트 ≤ 지도 top · 폴백 상자 h ≤ 40(한 줄) · 고지 13px + 토글·출처 배지 같은 행 · 하단 이유 옛 자리 0 · map-note h ≤ 135(v23.122 ③ 앱 링크 줄 +30) · 넘침 0`,
         M.active === 'basic' && Boolean(M.bar && M.hint && M.block && M.notice && M.toggle && M.source) && M.reason === null && (M.block?.h ?? 999) <= 40 && centered &&
           (M.hint?.text ?? '') === '구글맵 연결이 안 돼 기본 지도(OSM)로 보여요' && (M.hint?.fs ?? 0) === 13 && (M.hint?.t ?? 0) >= (M.bar?.b ?? 9999) - 1 && (M.hint?.b ?? 9999) <= (M.mapTop ?? 0) + 1 &&
           (M.notice?.w ?? 99) <= 1 && /기본 지도로 보는 중/.test(M.notice?.text ?? '') &&
@@ -201,7 +201,7 @@ try {
         const Od = await readNote();
         const oneRow = Od.badges.length === 4 && Od.badges.every((t) => Math.abs(t - Od.badges[0]) <= 8);
         record(
-          '②-390 03c 펼침 OSM 중복 정리 — 헤더 출처 배지 숨김(map-source-badge 0) · 배지 줄 출처 배지 1개 · 안내 영역 "지도 · OSM" 1회 · 근거 상자 "OpenStreetMap(오픈스트리트맵) · 무료 공개 지도예요…" · "기본 지도로 보는 중이에요" 0 · 배지 4개 한 줄 · map-note h ≤ 185(v23.121 ③ 간격 +8px) · 넘침 0',
+          '②-390 03c 펼침 OSM 중복 정리 — 헤더 출처 배지 숨김(map-source-badge 0) · 배지 줄 출처 배지 1개 · 안내 영역 "지도 · OSM" 1회 · 근거 상자 "OpenStreetMap(오픈스트리트맵) · 무료 공개 지도예요…" · "기본 지도로 보는 중이에요" 0 · 배지 4개 한 줄 · map-note h ≤ 185(v23.122 ③ 간격 +8px) · 넘침 0',
           O.body === true && O.source === null && Boolean(O.badgeSource) && O.badgeSource?.text === '지도 · OSM' && oneRow && (Od.osmInNote ?? 9) === 1 && Od.oldDetail === false &&
             /^OpenStreetMap\(오픈스트리트맵\) · 무료 공개 지도예요\. 거리·도보는 어림값이고 영업시간·평점은 담기지 않아요\.$/.test(Od.detail?.text ?? '') && (Od.detail?.fs ?? 0) === 12 &&
             (Od.note?.h ?? 999) <= 185 && (Od.note?.h ?? 0) > (M.note?.h ?? 0) && Od.scrollW <= 390,

@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.121', BUILD_TAG);
-  ok(pkg.version === '0.8.121', pkg.version);
+  ok(BUILD_TAG === 'v23.122', BUILD_TAG);
+  ok(pkg.version === '0.8.122', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -75,7 +75,7 @@ check('③ 남은 12px 미만 정리 — 지도 배지·페이월 기준 줄·�
   const badgesAt = rm.indexOf('data-testid="map-badges"');
   const badgeBlock = rm.slice(badgesAt, rm.indexOf('data-testid="map-badge-detail"'));
   ok((badgeBlock.match(/text-\[12px\]/g) ?? []).length >= 4, '지도 배지 4개가 12px 가 아니다');
-  ok(/px-1\.5 py-0 text-\[12px\] font-bold tracking-tight/.test(badgeBlock) && /max-\[380px\]:px-1/.test(badgeBlock), '지도 배지가 한 줄에 들어가는 여백이 아니다(v23.121 ③ px-1.5 · 360 이하 px-1)');
+  ok(/shrink-0 whitespace-nowrap rounded-full/.test(badgeBlock) && (badgeBlock.match(/px-1 py-0 text-\[12px\] font-bold tracking-tight/g) ?? []).length >= 4, '지도 배지가 한 줄에 들어가는 여백이 아니다(v23.122 ② px-1 · shrink-0 · nowrap)');
   const pro = code('src/components/ProModal.tsx');
   ok(!/text-\[(9|9\.5|10|10\.5|11|11\.5)px\]/.test(pro), '페이월에 12px 미만 글자가 남았다');
   ok(/text-\[12px\] leading-snug text-ink-soft" data-testid="pro-free-basis"/.test(pro), '페이월 기준 줄이 12px 가 아니다');

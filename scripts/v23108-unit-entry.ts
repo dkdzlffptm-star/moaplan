@@ -39,8 +39,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.121', BUILD_TAG);
-  ok(pkg.version === '0.8.121', pkg.version);
+  ok(BUILD_TAG === 'v23.122', BUILD_TAG);
+  ok(pkg.version === '0.8.122', pkg.version);
   for (const name of ['verify:v23108:unit', 'verify:v23108', 'v23108-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -89,7 +89,7 @@ check('④ 지도 하단 안내 1줄 압축 — 국내 OSM 폴백: 고지 + 메�
   const blockSlice = rm.slice(blockAt - 200, routeAt);
   ok(/\{mapMetaHead\}/.test(blockSlice), '폴백 상자 안에 메타 헤더가 없다');
   ok(!/\{mapGoogleRouteLink\}/.test(blockSlice), '국내 폴백 상자에 파란 동선 버튼이 남았다');
-  ok(rm.includes('mb-2 flex items-center justify-center gap-1 rounded-lg border border-[#DCE9FF] bg-[#F7FAFF] px-2 py-0.5'), '폴백 상자 한 줄(flex-wrap) 클래스가 아니다(v23.121 ② 가운데 한 줄)');
+  ok(rm.includes('mb-2 flex items-center justify-center gap-1 rounded-lg border border-[#DCE9FF] bg-[#F7FAFF] px-2 py-0.5'), '폴백 상자 한 줄(flex-wrap) 클래스가 아니다(v23.122 ② 가운데 한 줄)');
   ok(rm.includes('max-[380px]:px-1"'), '360px 토글 여백 보정이 없다');
   ok(rm.includes('max-[380px]:px-1.5"'), '360px 출처 배지 여백 보정이 없다');
   ok(rm.includes('{!fallbackNoticeActive && mapMetaHead}'), '비폴백 상태의 메타 헤더 줄이 없다');

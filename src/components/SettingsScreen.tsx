@@ -914,7 +914,8 @@ export function SettingsScreen({
               <div>
                 <p className="text-[12.5px] font-extrabold text-ink">
                   {proInfo.kind === 'pass' ? tr('팀 패스 사용 중', 'Team Pass active') : t('me.proStatusTitle')} ·{' '}
-                  <span className="font-semibold text-ink-mute">{tr('결제 없음', 'no charge')}</span>
+                  {/* v23.122 ⑤ — 결제 상태 문구 통일: 페이월·한도 시트와 같은 '실결제 없음'으로 맞춘다. */}
+                  <span className="font-semibold text-ink-mute">{tr('실결제 없음', 'no real payment')}</span>
                 </p>
                 <p className="mt-0.5 text-[11px] leading-relaxed text-ink-mute" data-testid="me-pro-until">
                   {proInfo.until
@@ -941,16 +942,17 @@ export function SettingsScreen({
                 {proInfo.kind === 'pass' ? tr('패스 끄기', 'Turn off pass') : t('me.proTrialOff')}
               </button>
             </div>
-            <div className="mt-1.5 flex flex-wrap items-center gap-3">
-              <a
-                href="https://play.google.com/store/account/subscriptions"
-                target="_blank"
-                rel="noreferrer"
-                className="inline-block text-[10.5px] font-semibold text-brand underline underline-offset-2"
-              >
-                {t('me.proManage')}
-              </a>
-            </div>
+            {/*
+             * v23.122 ⑤ — 페이월에서는 v23.28 PAY-1 로 걷어낸 'Google Play 구독 관리' 링크가 마이의 패스 상태 카드에만
+             * 남아 있었다(실결제 없는 베타인데 스토어 구독이 있는 것처럼 읽힘). 링크를 걷고 페이월·한도 시트와 같은
+             * 결제 상태 한 줄('베타 · 실결제 없음 · 30일 체험')과 종료 후 동작으로 바꾼다(스토어 결제·플로우 0).
+             */}
+            <p className="mt-1.5 text-[12px] font-semibold leading-snug text-ink-soft" data-testid="me-pro-beta-note">
+              {tr(
+                '베타 · 실결제 없음 · 30일 체험 — 30일이 지나면 무료 플랜으로 돌아가요',
+                'Beta · no real payment · 30-day trial — returns to the free plan after 30 days',
+              )}
+            </p>
           </section>
         )}
 
@@ -1038,7 +1040,7 @@ export function SettingsScreen({
             onClick={() =>
               toast.show(
                 pro
-                  ? '지금은 결제 없는 베타 체험이에요. 가격·기간·혜택은 위 팀 패스 화면에서 한눈에 볼 수 있어요.'
+                  ? '지금은 베타 · 실결제 없음 · 30일 체험이에요. 가격·기간·혜택은 위 팀 패스 화면에서 한눈에 볼 수 있어요.'
                   : '무료로 쓰고 있어요. 한도와 팀 패스의 차이는 위 팀 패스 화면에서 한눈에 볼 수 있어요.',
               )
             }
@@ -1180,8 +1182,24 @@ export function SettingsScreen({
           <MenuRow icon={<ShieldCheck size={17} />} label={t('me.privacy')} onClick={() => setLegal('privacy')} />
         </section>
 
-        <section className="card overflow-hidden">
-          <MenuRow icon={<UserRound size={17} />} label={t('me.logout')} onClick={logout} />
+        <section className="card overflow-hidden" data-testid="me-account-actions">
+          {/*
+           * v23.122 ③ — Claude Haiku 5.5: 로그인 버튼 옆 데이터 손실 예방.
+           * 게스트가 '로그아웃'을 누르면 로그인 화면으로 가고, 그 익명 게스트 계정은 다시 열 수 없다(자동 이관은 보류).
+           * 로그인 진입(로그아웃) 바로 위에서, 게스트일 때만 백업을 먼저 권하는 한 줄을 보여 준다.
+           */}
+          {user.is_guest && (
+            <p
+              className="border-b border-[#F2F4F6] px-4 py-2 text-[12px] font-semibold leading-snug text-ink-soft"
+              data-testid="me-guest-logout-note"
+            >
+              {tr(
+                '게스트 일정이 있으면 먼저 백업하세요 — 로그아웃하면 이 계정은 다시 열 수 없어요',
+                'Back up first if you have guest plans — signing out closes this account',
+              )}
+            </p>
+          )}
+          <MenuRow icon={<UserRound size={17} />} label={t('me.logout')} onClick={logout} testId="me-logout-row" />
           <Divider />
           <MenuRow icon={<Trash2 size={17} />} label={t('me.deleteAccount')} danger onClick={openDelete} />
         </section>
@@ -1300,7 +1318,7 @@ export function SettingsScreen({
                 },
                 {
                   q: '팀 패스는 결제되나요?',
-                  a: '지금은 결제 없는 무료 베타 체험이에요. 베타 기간은 정식 출시 전까지이고, 출시 일정은 아직 정해지지 않았어요. 정식 출시 후 팀 패스는 일정 1건에 3,900원(30일)이고 자동 갱신되지 않아요. 총무 1명이 결제하면 그 일정의 일행 최대 10명이 모두 해제됩니다. 가격·해지·환불 조건은 결제 화면에 표시됩니다.',
+                  a: '지금은 베타 · 실결제 없음 · 30일 체험이에요. 베타 기간은 정식 출시 전까지이고, 출시 일정은 아직 정해지지 않았어요. 정식 출시 후 팀 패스는 일정 1건에 3,900원(30일)이고 자동 갱신되지 않아요. 총무 1명이 결제하면 그 일정의 일행 최대 10명이 모두 해제됩니다. 가격·해지·환불 조건은 결제 화면에 표시됩니다.',
                 },
                 {
                   q: '알림(토스트)이 금방 사라져요 — 다시 보거나 유지하려면?',

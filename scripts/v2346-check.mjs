@@ -117,8 +117,8 @@ try {
   });
   const overlap = pay?.hint && pay?.ctaBar ? Math.max(0, pay.hint.bottom - pay.ctaBar.top) : null;
   record('① 옵션 카드·기준 줄이 고정 CTA에 가리지 않는다', overlap === 0, `힌트 아래 ${pay?.hint?.bottom} · CTA 위 ${pay?.ctaBar?.top} · 겹침 ${overlap}px`);
-  record('① 기준 줄에 기기 1대 / 출시 후 1명 결제·최대 10명 (v23.121 한 줄 띠)', /이 기기만/.test(pay?.baseline ?? '') && /출시 후 1명 결제 · 최대 10명/.test(pay?.baseline ?? '') && pay?.hintSubText === '', `${pay?.baseline ?? '없음'} / hintSub "${pay?.hintSubText ?? ''}"`);
-  /* v23.121 ② 계약 갱신 — 접힌 페이월 요약 다이어트로 소개 문단이 1줄로 줄었다. */
+  record('① 기준 줄에 기기 1대 / 출시 후 1명 결제·최대 10명 (v23.122 한 줄 띠)', /이 기기만/.test(pay?.baseline ?? '') && /출시 후 1명 결제 · 최대 10명/.test(pay?.baseline ?? '') && pay?.hintSubText === '', `${pay?.baseline ?? '없음'} / hintSub "${pay?.hintSubText ?? ''}"`);
+  /* v23.122 ② 계약 갱신 — 접힌 페이월 요약 다이어트로 소개 문단이 1줄로 줄었다. */
   record('① 소개 문단 1줄', (pay?.positioningLines ?? 0) === 1, `${pay?.positioningLines}줄`);
   record('① 소개 문단 두 축 유지', /링크 하나로/.test(pay?.positioningText ?? '') && /일행과 함께/.test(pay?.positioningText ?? ''), pay?.positioningText?.slice(0, 60) ?? '없음');
   record('① 무료 한도 기준은 한 문단(1~2줄)', pay?.basisParas === 1 && (pay?.basisLines ?? 0) >= 1 && (pay?.basisLines ?? 0) <= 2, `문단 ${pay?.basisParas} · ${pay?.basisLines}줄`);

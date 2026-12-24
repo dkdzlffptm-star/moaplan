@@ -2414,7 +2414,10 @@ export function PlanScreen({
                */}
               <span className="flex flex-col items-start leading-[11px]">
                 <span>{tr('위치 공유', 'Share loc.')}</span>
-                <span className="text-[10px] font-semibold leading-[11px] text-ink-soft" data-testid="plan-live-toggle-state">
+                {/* v23.122 ① — Claude Haiku 5.5: '상태만'이 10px 이라 작은 글자 기준(12px)에 못 미쳤다.
+                    두 줄 스택의 둘째 줄만 12px(행간 13px)로 올린다 — 첫 줄(38px)보다 짧은 '상태만'(3자 ≈ 29px)이라
+                    토글 폭은 그대로(50px)이고 목적지 ≥ 240px 계약도 지킨다(실측 유지). */}
+                <span className="text-[12px] font-semibold leading-[13px] text-ink-soft" data-testid="plan-live-toggle-state">
                   {tr('상태만', 'status')}
                 </span>
               </span>

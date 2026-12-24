@@ -740,13 +740,18 @@ export function RouteMap({
                  * 숨기지 않고 기능 옆에 붙이고, 누르면 그 자리에서 근거를 읽게 한다.
                  */}
                 {/* v23.121 ③ — Google Maps 실지도일 때 출처 배지('지도 · Google')가 OSM('지도 · OSM')보다 넓어 390px에서 4번째 배지가
-                    둘째 줄로 밀렸다(실측 341 > 332px). 구글일 때만 간격 2px·좌우 여백 1px 로 조여 네 배지를 한 줄에 둔다(높이 −22px). */}
-                <div className={`mb-1 flex flex-wrap items-center ${activeMap === 'google' ? 'gap-0.5' : 'gap-1 max-[380px]:gap-0.5'}`} data-testid="map-badges">
+                    둘째 줄로 밀렸다(실측 341 > 332px). 구글일 때만 간격 2px·좌우 여백 1px 로 조여 네 배지를 한 줄에 둔다(높이 −22px).
+                    v23.122 ② — Claude Haiku 5.5: ''한계선에 붙은 px 규칙''(OSM 327/332 · Google 341→319/332)을 걷어내고 규칙으로 바꾼다.
+                    ① 간격 2px(gap-x-0.5)·좌우 4px(px-1)을 지도 제공자와 무관하게 한 가지로 통일하고,
+                    ② 줄은 좌우 −4px(−mx-1 · 360px 이하 mx-0) 넓혀 390px 줄 폭 332→340px. 실측 OSM 299/340(여유 41px) · Google 319/340(여유 21px).
+                    ③ 배지마다 shrink-0·whitespace-nowrap 으로 고유 폭(min-width)을 지키고, 들어가지 않으면 flex-wrap + gap-y-1(4px)로
+                       통째로 다음 줄에 내려간다(글자 중간 잘림 0 · 360px 은 지금처럼 3+1 두 줄). */}
+                <div className="mb-1 -mx-1 flex flex-wrap items-center gap-x-0.5 gap-y-1 max-[380px]:mx-0" data-testid="map-badges">
                   <button
                     type="button"
                     aria-expanded={badgeDetail === 'source'}
                     onClick={() => toggleBadge('source')}
-                    className={`relative rounded-full bg-[#F2F4F6] ${activeMap === 'google' ? 'px-1' : 'px-1.5 max-[380px]:px-1'} py-0 text-[12px] font-bold tracking-tight text-ink-soft after:absolute after:-bottom-[13px] after:-top-[13px] after:left-0 after:right-0 after:content-[''] ${badgeDetail === 'source' ? 'ring-1 ring-brand/40' : ''}`}
+                    className={`relative shrink-0 whitespace-nowrap rounded-full bg-[#F2F4F6] px-1 py-0 text-[12px] font-bold tracking-tight text-ink-soft after:absolute after:-bottom-[13px] after:-top-[13px] after:left-0 after:right-0 after:content-[''] ${badgeDetail === 'source' ? 'ring-1 ring-brand/40' : ''}`}
                     title={trText(sourceDetail.ko, sourceDetail.en)}
                     data-testid="map-badge-source"
                   >
@@ -758,7 +763,7 @@ export function RouteMap({
                     type="button"
                     aria-expanded={badgeDetail === 'eta'}
                     onClick={() => toggleBadge('eta')}
-                    className={`relative rounded-full bg-[#F2F4F6] ${activeMap === 'google' ? 'px-1' : 'px-1.5 max-[380px]:px-1'} py-0 text-[12px] font-bold tracking-tight text-ink-soft after:absolute after:-bottom-[13px] after:-top-[13px] after:left-0 after:right-0 after:content-[''] ${badgeDetail === 'eta' ? 'ring-1 ring-brand/40' : ''}`}
+                    className={`relative shrink-0 whitespace-nowrap rounded-full bg-[#F2F4F6] px-1 py-0 text-[12px] font-bold tracking-tight text-ink-soft after:absolute after:-bottom-[13px] after:-top-[13px] after:left-0 after:right-0 after:content-[''] ${badgeDetail === 'eta' ? 'ring-1 ring-brand/40' : ''}`}
                     title={trText(BADGE_DETAIL.eta.ko, BADGE_DETAIL.eta.en)}
                     data-testid="map-badge-eta"
                   >
@@ -768,7 +773,7 @@ export function RouteMap({
                     type="button"
                     aria-expanded={badgeDetail === 'place'}
                     onClick={() => toggleBadge('place')}
-                    className={`relative rounded-full bg-[#F2F4F6] ${activeMap === 'google' ? 'px-1' : 'px-1.5 max-[380px]:px-1'} py-0 text-[12px] font-bold tracking-tight text-ink-soft after:absolute after:-bottom-[13px] after:-top-[13px] after:left-0 after:right-0 after:content-[''] ${badgeDetail === 'place' ? 'ring-1 ring-brand/40' : ''}`}
+                    className={`relative shrink-0 whitespace-nowrap rounded-full bg-[#F2F4F6] px-1 py-0 text-[12px] font-bold tracking-tight text-ink-soft after:absolute after:-bottom-[13px] after:-top-[13px] after:left-0 after:right-0 after:content-[''] ${badgeDetail === 'place' ? 'ring-1 ring-brand/40' : ''}`}
                     title={trText(BADGE_DETAIL.place.ko, BADGE_DETAIL.place.en)}
                     data-testid="map-badge-place"
                   >
@@ -778,7 +783,7 @@ export function RouteMap({
                     type="button"
                     aria-expanded={badgeDetail === 'transit'}
                     onClick={() => toggleBadge('transit')}
-                    className={`relative rounded-full bg-[#FFF7E8] ${activeMap === 'google' ? 'px-1' : 'px-1.5 max-[380px]:px-1'} py-0 text-[12px] font-bold tracking-tight text-[#9A6A00] after:absolute after:-bottom-[13px] after:-top-[13px] after:left-0 after:right-0 after:content-[''] ${badgeDetail === 'transit' ? 'ring-1 ring-[#B4780A]/40' : ''}`}
+                    className={`relative shrink-0 whitespace-nowrap rounded-full bg-[#FFF7E8] px-1 py-0 text-[12px] font-bold tracking-tight text-[#9A6A00] after:absolute after:-bottom-[13px] after:-top-[13px] after:left-0 after:right-0 after:content-[''] ${badgeDetail === 'transit' ? 'ring-1 ring-[#B4780A]/40' : ''}`}
                     title={trText(BADGE_DETAIL.transit.ko, BADGE_DETAIL.transit.en)}
                     data-testid="map-badge-transit"
                   >

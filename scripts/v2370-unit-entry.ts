@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.121', BUILD_TAG);
-  ok(pkg.version === '0.8.121', pkg.version);
+  ok(BUILD_TAG === 'v23.122', BUILD_TAG);
+  ok(pkg.version === '0.8.122', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -80,7 +80,7 @@ check("③ 백업·로그인·복원 상태 구분 — 게스트 시트·홈 상
   for (const word of ['백업 완료 (1/2)', '백업 확인 전 (1/2)', '백업 전 (1/2)']) {
     ok(status.includes(word), `홈 게스트 상태 줄에 '${word}' 가 없다`);
   }
-  /* v23.121 ③ — 다음 단계(2/2 로그인 → 복원)는 보이는 줄에서 빼고 접근성 이름(aria-label)이 맡는다. */
+  /* v23.122 ③ — 다음 단계(2/2 로그인 → 복원)는 보이는 줄에서 빼고 접근성 이름(aria-label)이 맡는다. */
   ok(/aria-label=\{tr\(`게스트 일정, 백업해 두면 안심이에요 — \$\{guestBackupStateText\} · 1\/2 백업 저장 → 2\/2 로그인 → 복원`/.test(hs), '다음 단계(2/2) 안내가 접근성 이름에서도 사라졌다');
   const impAt = hs.indexOf('data-testid="home-guest-import-steps"');
   ok(impAt > 0, '홈 게스트 가져오기 3단계가 없다');

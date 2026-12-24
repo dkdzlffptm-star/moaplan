@@ -40,8 +40,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.121', BUILD_TAG);
-  ok(pkg.version === '0.8.121', pkg.version);
+  ok(BUILD_TAG === 'v23.122', BUILD_TAG);
+  ok(pkg.version === '0.8.122', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -64,7 +64,7 @@ check('② 지도 카드 하단 메타 아코디언 — 기본 접힘(토글 + 1
     ok(body.includes(`data-testid="${id}"`), `${id} 가 메타 본문에 없다`);
   }
   ok(!/map-badges-more/.test(body), "안쪽 '근거 더 보기' 토글이 남았다");
-  ok(/mb-1 flex flex-wrap items-center gap-1 max-\[380px\]:gap-0\.5/.test(body), '배지 4개가 한 줄 flex-wrap 이 아니다(v23.99 mb-0.5)');
+  ok(/mb-1 -mx-1 flex flex-wrap items-center gap-x-0\.5 gap-y-1 max-\[380px\]:mx-0/.test(body), '배지 4개가 한 줄 flex-wrap 이 아니다(v23.99 mb-0.5)');
   ok(/data-testid="map-note-default-line"/.test(body) && /번호 핀을 누르면 장소 정보 · 배지를 누르면 근거/.test(body), '기본 안내 줄이 메타 본문에 없다');
   ok(/\{!badgeDetail && \(/.test(body), '배지 근거가 열린 동안 기본 줄을 거두는 계약이 깨졌다');
   ok(/if \(!next\) setBadgeDetail\(null\)/.test(rm), '접을 때 열린 배지 근거를 닫지 않는다');
@@ -89,7 +89,7 @@ check("③ 샘플 견본 모달 CTA — '닫기' 옆 '결제 없이 30일 체험
   ok(/tr\('결제 없이 30일 체험 켜기'/.test(sp.slice(tryAt - 800, tryAt + 500)) && !/무료로 써 보기/.test(sp.replace(/\/\*[\s\S]*?\*\//g, '')), "CTA 문구가 '결제 없이 30일 체험 켜기'(v23.110 ①)로 통일되지 않았다");
   ok(/<div className="mt-2 flex gap-1\.5">/.test(sp.slice(doneAt - 900, doneAt)), "닫기와 CTA 가 나란히(flex) 있지 않다");
   ok(/onClose\(\);\s*onTryPass\(\);/.test(sp), 'CTA 가 모달을 닫고 onTryPass 를 부르지 않는다');
-  ok(/flex min-h-\[40px\] flex-1/.test(sp.slice(doneAt - 400, doneAt)) && /min-h-\[40px\] flex-\[1\.7\]/.test(sp.slice(tryAt - 400, tryAt)), '두 버튼이 40px 높이로 나란히 있지 않다(v23.115 견본 flex 1.5→1.7 · v23.121 구계약 갱신)');
+  ok(/flex min-h-\[40px\] flex-1/.test(sp.slice(doneAt - 400, doneAt)) && /min-h-\[40px\] flex-\[1\.7\]/.test(sp.slice(tryAt - 400, tryAt)), '두 버튼이 40px 높이로 나란히 있지 않다(v23.115 견본 flex 1.5→1.7 · v23.122 구계약 갱신)');
   ok(!/purchase\(|결제하기|카드 등록/.test(sp), '실결제·카드 흐름이 생겼다');
   /* 3개 진입점 */
   const split = code('src/components/plan/SplitTab.tsx');
