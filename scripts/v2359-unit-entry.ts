@@ -42,8 +42,8 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.117', BUILD_TAG);
-  ok(pkg.version === '0.8.117', pkg.version);
+  ok(BUILD_TAG === 'v23.118', BUILD_TAG);
+  ok(pkg.version === '0.8.118', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -66,7 +66,7 @@ check("② ProModal — 팀 패스 효용 한 줄('계속 무료 / 여행 마지
   const freeAt = pro.indexOf('data-testid="pro-pass-free-box"');
   const freeBox = pro.slice(freeAt, pro.indexOf('data-testid="pro-pass-paid-box"', freeAt));
   ok(freeAt > 0 && freeAt < glanceAt && /계속 무료/.test(freeBox), "'계속 무료'가 2열 무료 칸에 없다");
-  for (const word of ['실시간 위치 공유', '일정 공유', '기본 지도', 'N빵 정산']) ok(freeBox.includes(word), `계속 무료 '${word}' 없음`);
+  for (const word of ['약속 라이브', '일정 공유', '기본 지도', 'N빵 정산']) ok(freeBox.includes(word), `계속 무료 '${word}' 없음`);
   ok(/data-testid="pro-pass-unlocks"/.test(glance), "'패스에서 열려요' 줄이 사라졌다");
   /* 효용 줄은 5행 상세(details) 밖에 있어야 한다 — 접으면 사라지면 명분이 안 보인다. */
   /* v23.84 04 — 접힌 비교표가 사라져 효용 줄은 격자 밖(약관 앞)에 있으면 된다. */

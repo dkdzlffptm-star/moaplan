@@ -910,7 +910,8 @@ export function TimelineTab({
               className="mt-1 text-[12px] font-semibold leading-snug text-brand-700"
               data-testid="live-hint-empty"
             >
-              {tr("'위치 공유'를 켜면 일행과 실시간 위치를 함께 볼 수 있어요", "'Share loc.' shows where everyone is, in real time")}
+              {/* v23.118 ⑥ — '위치 공유'는 실제 좌표가 아니라 각자 고른 상태(출발·도착)를 나누는 약속 라이브 — 문구를 사실에 맞춘다. */}
+              {tr("'위치 공유'를 켜면 일행 상태(출발·도착)를 함께 볼 수 있어요", "'Share loc.' shows everyone's status (leaving, arrived)")}
             </p>
           )}
           {/*

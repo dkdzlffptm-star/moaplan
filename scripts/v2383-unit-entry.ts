@@ -38,8 +38,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.117', BUILD_TAG);
-  ok(pkg.version === '0.8.117', pkg.version);
+  ok(BUILD_TAG === 'v23.118', BUILD_TAG);
+  ok(pkg.version === '0.8.118', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -118,7 +118,7 @@ check('⑤ 빈 일정 집중 — 빈 날 요약 카드 숨김 · 상단 위치 �
   /* v23.83 ④ 보정(교차검증 [상]) — 항목이 없어도 예산·편집 상태면 요약을 남긴다. */
   ok(/\(local\.length > 0 \|\| budget > 0 \|\| editing\) && (?:!\(landmarkFollowUp && budget === 0 && !editing\) && )?\(/.test(sumBefore), '빈 날에 요약 카드를 숨기는 조건이 없다');
   const plan = code('src/components/plan/PlanScreen.tsx');
-  ok(/'위치 공유'를 켜면 일행과 실시간 위치가 함께 보여요\./.test(plan), '상단 위치 공유 안내가 한 문장으로 줄지 않았다');
+  ok(/'위치 공유'를 켜면 일행 상태\(출발·도착\)가 함께 보여요\./.test(plan), '상단 위치 공유 안내가 한 문장으로 줄지 않았다');
   ok(!/서로 어디쯤인지 함께 볼 수 있어요/.test(plan), '되풀이하던 두 번째 문장이 남았다');
   ok(/px-2\.5 py-1 text-\[12px\] font-semibold leading-snug text-brand-700"\s*\n?\s*data-testid="live-hint"/.test(plan) || /py-1 text-\[12px\] font-semibold leading-snug text-brand-700/.test(plan), '안내 배너 여백이 줄지 않았다');
   const css = read('src/index.css');

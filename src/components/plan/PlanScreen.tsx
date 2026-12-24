@@ -2437,8 +2437,8 @@ export function PlanScreen({
             <span aria-hidden className="shrink-0 text-[12px]">📍</span>
             <span className="min-w-0 flex-1 break-keep">
               {tr(
-                "'위치 공유'를 켜면 일행과 실시간 위치가 함께 보여요.",
-                "'Share loc.' shows where everyone is, in real time.",
+                "'위치 공유'를 켜면 일행 상태(출발·도착)가 함께 보여요.",
+                "'Share loc.' shows everyone's status (leaving, arrived).",
               )}
             </span>
             <button
@@ -2609,7 +2609,8 @@ export function PlanScreen({
        * 타임라인이 만들어져요.')으로 한 줄에 흡수했다 — 별도 안내 요소 없음.
        */}
 
-      <main className="flex-1 px-4 pb-[calc(env(safe-area-inset-bottom,0px)+92px)] pt-1.5">
+      {/* v23.118 ② — 하단 탭바(약 67px) 위로 마지막 카드·하단 액션 바가 숨 쉴 수 있게 아래 여백을 92→100px 로 소폭 늘렸다(지도 안내 접힘 상태 하단 바 여백). */}
+      <main className="flex-1 px-4 pb-[calc(env(safe-area-inset-bottom,0px)+100px)] pt-1.5">
         {/*
          * v23.65 ① — 게스트가 **처음 하나를 담은 순간**부터 보이는 한 줄 상주 안내.
          * 모달을 하나 더 띄우지 않는다(v23.49 의 자동 1회 안내는 그대로) — 대신 일정을 보는 동안

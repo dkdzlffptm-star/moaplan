@@ -96,9 +96,16 @@ export function PlaceThumb({
     return (
       <span
         style={boxStyle}
-        className={`relative inline-flex shrink-0 overflow-hidden rounded-box bg-subtle dark:bg-white/5 ${className}`}
+        className={`relative inline-flex shrink-0 overflow-hidden rounded-box ${CATEGORY_TINT[category] ?? CATEGORY_TINT.etc} ${className}`}
         data-thumb="photo"
       >
+        {/*
+         * v23.118 ① — 사진을 받아 오는 동안·깨진 사진이 남는 순간에도 빈 회색 상자가 보이지 않게
+         * 카테고리 아이콘을 바탕에 깔고 그 위에 사진을 얹는다(실패하면 onError → 미니맵/카테고리로 폴백).
+         */}
+        <span className="pointer-events-none absolute inset-0 flex items-center justify-center text-[18px] leading-none" aria-hidden="true">
+          {meta.emoji}
+        </span>
         <img
           src={photo.url}
           alt={alt}
@@ -106,23 +113,17 @@ export function PlaceThumb({
           decoding="async"
           referrerPolicy="no-referrer"
           onError={() => setImgFailed(true)}
-          className="h-full w-full object-cover object-center"
+          className="relative h-full w-full object-cover object-center"
         />
       </span>
     );
   }
 
-  // 사진을 찾는 동안: 같은 크기의 스켈레톤(레이아웃 고정)
-  if (loading) {
-    return (
-      <span
-        style={boxStyle}
-        aria-hidden="true"
-        className={`inline-flex shrink-0 animate-pulse overflow-hidden rounded-box bg-subtle dark:bg-white/10 ${className}`}
-        data-thumb="loading"
-      />
-    );
-  }
+  /*
+   * v23.118 ① — 사진을 찾는 동안(loading)에도 빈 회색 스켈레톤 대신 미니맵/카테고리 비주얼을 그대로 보여 준다
+   * (Gemini 1순위: 09-place-detail 의 빈 회색 썸네일 — 사진 조회가 늦게 끝나면 그 사이가 빈 상자로 남았다).
+   * 사진이 확인되면 위 1순위 분기가 그 자리에서 사진으로 바뀐다 — 레이아웃 크기는 그대로다.
+   */
 
   // 2순위: 실제 위치 미니맵 타일 프리뷰 + 가운데 점
   const point = hasCoord(lat, lng);
@@ -134,10 +135,12 @@ export function PlaceThumb({
         className={`relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-box border border-hairline bg-no-repeat dark:border-white/10 ${CATEGORY_TINT[category] ?? CATEGORY_TINT.etc} ${className}`}
         data-thumb="minimap"
         data-map-loaded={mapLoaded ? '1' : '0'}
+        data-thumb-pending={loading ? '1' : undefined}
       >
         {/* 타일이 오기 전에는 카테고리 아이콘이 보인다 — 빈 회색 상자로 남지 않게(v23.37). */}
-        {!mapLoaded && <span className="pointer-events-none text-[18px] leading-none">{meta.emoji}</span>}
-        <span className="pointer-events-none absolute left-1/2 top-1/2 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-brand shadow-sm" />
+        {!mapLoaded && <span className={`pointer-events-none text-[18px] leading-none ${loading ? 'opacity-80' : ''}`}>{meta.emoji}</span>}
+        {/* 가운데 점은 타일이 그려진 뒤에만 — 아이콘 위에 점이 겹치면 이모지 한가운데가 가려진다(v23.118 Gemini 교차검증 [중]). */}
+        {mapLoaded && <span className="pointer-events-none absolute left-1/2 top-1/2 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-brand shadow-sm" />}
         {/* '지도 위치' 라벨은 실제로 지도가 그려진 뒤에만 — 아이콘만 떠 있는데 '지도 위치'라고 적히면
             미완성 화면처럼 읽힌다(v23.37 제미나이 교차검증). */}
         {badge && mapLoaded && (
@@ -156,6 +159,7 @@ export function PlaceThumb({
       aria-hidden="true"
       className={`relative inline-flex shrink-0 items-center justify-center rounded-box text-[18px] ${CATEGORY_TINT[category] ?? CATEGORY_TINT.etc} ${className}`}
       data-thumb="category"
+      data-thumb-pending={loading ? '1' : undefined}
     >
       {meta.emoji}
       {badge && (

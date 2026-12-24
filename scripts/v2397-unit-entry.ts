@@ -53,8 +53,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.117', BUILD_TAG);
-  ok(pkg.version === '0.8.117', pkg.version);
+  ok(BUILD_TAG === 'v23.118', BUILD_TAG);
+  ok(pkg.version === '0.8.118', pkg.version);
   for (const name of ['verify:v2397:unit', 'verify:v2397', 'v2397-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -148,7 +148,7 @@ check('⑤ 지도 폴백 안내 — fallbackNotice 계약 유지 · fallbackWhy 
   const block = rm.slice(noticeAt - 500, noticeAt + 1400);
   ok(/title=\{trText\(MAP_TEXT\.fallbackWhy\.ko, MAP_TEXT\.fallbackWhy\.en\)\}/.test(block), '이유 title 이 fallbackWhy 를 쓰지 않는다');
   ok(/data-testid="map-route-fallback-why"/.test(block) && /MAP_TEXT\.fallbackWhy\.ko/.test(block), 'sr-only 이유 줄이 없다');
-  ok(/className="sr-only"/.test(block) && /MAP_TEXT\.fallbackNotice/.test(block), "고지가 sr-only 로 남아 있지 않다(v23.117 ②)");
+  ok(/className="sr-only"/.test(block) && /MAP_TEXT\.fallbackNotice/.test(block), "고지가 sr-only 로 남아 있지 않다(v23.118 ②)");
   ok(/data-testid="map-google-route"/.test(rm) && /구글맵 동선 보기/.test(rm), '구글맵 동선 보기 버튼이 사라졌다');
   const picker = code('src/components/map/MapPickerSheet.tsx');
   ok(/MAP_TEXT\.fallbackNotice\.ko/.test(picker) && /MAP_TEXT\.fallbackWhy\.ko/.test(picker), '장소 고르기 지도가 공용 폴백 문구를 쓰지 않는다');

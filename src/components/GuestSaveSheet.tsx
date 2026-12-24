@@ -295,17 +295,24 @@ export function GuestSaveSheet({
              * 진행 막대도 2칸으로 줄이고, 첫 칸은 백업 상태에 따라 색이 바뀐다(전=연회색 · 확인 전=노랑 · 완료=초록).
              */}
           <div data-testid="guest-sheet-steps-wrap">
+            {/*
+             * v23.118 ⑤ — 1/2·2/2 단계 시각 대비 강화: 완료·현재·다음 세 상태가 한눈에 갈리도록
+             *  · 현재 단계 = 흰 배경 + 브랜드 링(2px) + 브랜드 글자
+             *  · 완료한 1단계 = 흰 배경 + 회색 링 + 초록 체크
+             *  · 다음 2단계 = 투명 배경 + 옅은 링 + 흐린 글자
+             * 진행 막대 첫 칸도 지금 단계(1단계)에 맞춰 브랜드 색을 살린다(완료 = 브랜드 · 확인 전 = 55%).
+             */}
             <span className="flex items-center gap-1" aria-hidden="true" data-testid="guest-sheet-steps-bar">
-              <span className={`h-1.5 flex-1 rounded-full ${lastBackupAt ? (backupConfirmed ? 'bg-brand' : 'bg-[#8B95A1]') : 'bg-[#D5DBE3]'}`} />
+              <span className={`h-1.5 flex-1 rounded-full ${backupConfirmed ? 'bg-brand' : lastBackupAt ? 'bg-brand/55' : 'bg-brand'}`} />
               <span className={`h-1.5 flex-1 rounded-full ${backupConfirmed ? 'bg-brand/70' : 'bg-[#D5DBE3]'}`} />
             </span>
-            {/* v23.76 ① — 단계마다 칩을 입혀 지금 단계를 색으로 대비시킨다(백업 전/확인 전 = 노랑, 완료 = 초록, 2/2 차례 = 브랜드 채움). */}
+            {/* v23.76 ① — 단계마다 칩을 입혀 지금 단계를 색으로 대비시킨다(백업 전/확인 전 = 현재, 완료 = 체크, 2/2 차례 = 브랜드 채움). */}
             <p className="mt-1 flex flex-wrap items-center gap-1 text-[12px] font-bold leading-4 text-ink-soft" data-testid="guest-sheet-steps">
               <span
                 className={`rounded-full px-1.5 py-[1px] ${
                   backupConfirmed
-                    ? 'bg-white text-ink ring-1 ring-[#D5DBE3]'
-                    : 'bg-white text-ink ring-1 ring-[#8B95A1]'
+                    ? 'bg-white text-ink ring-1 ring-[#8B95A1]'
+                    : 'bg-white text-brand ring-2 ring-brand'
                 }`}
                 data-step="1"
                 data-active={backupConfirmed ? 'false' : 'true'}
@@ -317,10 +324,11 @@ export function GuestSaveSheet({
                     ? tr('1/2 백업 저장 완료', '1/2 Backup saved')
                     : tr('1/2 백업 저장 확인 전', '1/2 Backup unconfirmed')
                   : tr('1/2 백업 저장', '1/2 Save backup')}
+                {backupConfirmed && <CheckCircle2 size={11} className="ml-0.5 inline-block align-[-1px] text-[#0F8A4B]" aria-hidden="true" />}
               </span>
               <span aria-hidden="true" className="text-ink-faint">→</span>
               <span
-                className={`rounded-full px-1.5 py-[1px] ${backupConfirmed ? 'bg-brand text-white' : 'text-ink-mute'}`}
+                className={`rounded-full px-1.5 py-[1px] ${backupConfirmed ? 'bg-brand text-white' : 'text-ink-mute ring-1 ring-[#D5DBE3]'}`}
                 data-step="2"
                 data-active={backupConfirmed ? 'true' : 'false'}
               >
@@ -548,6 +556,10 @@ export function GuestSaveSheet({
                       className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#FEE500] py-2.5 text-[13px] font-bold text-[#191919] active:scale-[0.99] disabled:opacity-60"
                       data-testid="guest-sheet-signin-kakao"
                     >
+                      {/* v23.118 ④ — Google의 2/2 배지와 같은 모양·크기·자리(맨 앞)로 맞춰 로그인 버튼 두 개의 시각 규칙을 통일한다. */}
+                      <span className="flex h-4 min-w-[22px] shrink-0 items-center justify-center rounded-full bg-[#191919]/10 px-1 text-[12px] font-black leading-none text-[#191919]">
+                        2/2
+                      </span>
                       <LogIn size={15} /> {tr('카카오로 로그인 (새 계정으로 시작)', 'Sign in with Kakao (new account)')}
                     </button>
                   )}
@@ -611,6 +623,9 @@ export function GuestSaveSheet({
                         className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#FEE500] py-2.5 text-[13px] font-bold text-[#191919] active:scale-[0.99] disabled:opacity-60"
                         data-testid="guest-sheet-signin-kakao"
                       >
+                        <span className="flex h-4 min-w-[22px] shrink-0 items-center justify-center rounded-full bg-[#191919]/10 px-1 text-[12px] font-black leading-none text-[#191919]">
+                          2/2
+                        </span>
                         <LogIn size={15} /> {tr('카카오로 로그인 (새 계정으로 시작)', 'Sign in with Kakao (new account)')}
                       </button>
                     )}

@@ -42,8 +42,8 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(/^v23\.117$/.test(BUILD_TAG), BUILD_TAG);
-  ok(pkg.version === '0.8.117', pkg.version);
+  ok(/^v23\.118$/.test(BUILD_TAG), BUILD_TAG);
+  ok(pkg.version === '0.8.118', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -74,9 +74,9 @@ check("③ PlanScreen — '위치 공유'(4자) 라벨 · 읽기 이름 · 띠 �
   /* 4자를 넣고 목적지 240px 를 지키려고 띠의 좌우 여백 2px×2 를 회수했다(실측 239 → 243). */
   ok(/flex shrink-0 items-center gap-0 rounded-full border border-\[#E5E8EB\] bg-white pl-0 pr-0/.test(p), '띠 안쪽 여백을 회수하지 않아 목적지가 240px 아래로 내려간다');
   /* v23.83 ④ — 말풍선을 한 문장으로 줄였다. */
-  ok(/'위치 공유'를 켜면 일행과 실시간 위치가 함께 보여요/.test(p), '말풍선이 새 라벨을 부르지 않는다');
+  ok(/'위치 공유'를 켜면 일행 상태\(출발·도착\)가 함께 보여요/.test(p), '말풍선이 새 라벨을 부르지 않는다');
   const tl = code('src/components/plan/TimelineTab.tsx');
-  ok(/'위치 공유'를 켜면 일행과 실시간 위치를 함께 볼 수 있어요/.test(tl), '빈 화면 안내가 새 라벨을 쓰지 않는다');
+  ok(/'위치 공유'를 켜면 일행 상태\(출발·도착\)를 함께 볼 수 있어요/.test(tl), '빈 화면 안내가 새 라벨을 쓰지 않는다');
   return "'위치 공유'(4자) · aria '위치 공유 (약속 라이브)' · pl-0 pr-0 · 말풍선/빈 화면 낱말 일치";
 });
 

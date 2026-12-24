@@ -1,11 +1,11 @@
 /**
- * v23.117 화면 검증 (데모, 390×844 · 360×800) — v23.116 3자 평가(평균 8.3) 후보 6건의 실제 화면.
- *   ① 03-map 국내 '지도 앱으로' 줄(네이버·카카오·구글) 유지 + 해외(오사카) '지도 앱으로 구글' 하나 (v23.117 ①)
- *   ② 00-home 흐름 줄 13px 한 줄(h≤18) · hero top ≤ 300 · 360 하단 버튼 한 줄(start · pr 104px · px-2) · FAB 겹침 0 (v23.117 ②⑤)
- *   ③ 03c 지도 안내 펼침 — 자동 스크롤이 하단 '장소 추가' 바까지 탭바 위(actions bottom ≤ navTop − 8) · map-note h ≤ 200 · 넘침 0 (v23.117 ③)
- *   ④ 06 영수증 한도 도달 — receipt-limit-reached + '베타 · 실결제 없음 · 30일 체험' 줄 · 12px 미만 글자 0 · 버튼 → 페이월 (v23.117 ④)
- *   ⑤ 05-paywall — CTA 아래 '아이폰은 스토어 결제 전까지 웹앱 체험으로 켜져요' 12px 1줄 · 가격·조건 한 화면(스크롤 전) · 넘침 0 (v23.117 ⑥)
- *   ⑥ 버전 0.8.117 (v23.117) · ⑦ pageerror 0
+ * v23.118 화면 검증 (데모, 390×844 · 360×800) — v23.116 3자 평가(평균 8.3) 후보 6건의 실제 화면.
+ *   ① 03-map 국내 '지도 앱으로' 줄(네이버·카카오·구글) 유지 + 해외(오사카) '지도 앱으로 구글' 하나 (v23.118 ①)
+ *   ② 00-home 흐름 줄 13px 한 줄(h≤18) · hero top ≤ 300 · 360 하단 버튼 한 줄(start · pr 104px · px-2) · FAB 겹침 0 (v23.118 ②⑤)
+ *   ③ 03c 지도 안내 펼침 — 자동 스크롤이 하단 '장소 추가' 바까지 탭바 위(actions bottom ≤ navTop − 8) · map-note h ≤ 200 · 넘침 0 (v23.118 ③)
+ *   ④ 06 영수증 한도 도달 — receipt-limit-reached + '베타 · 실결제 없음 · 30일 체험' 줄 · 12px 미만 글자 0 · 버튼 → 페이월 (v23.118 ④)
+ *   ⑤ 05-paywall — CTA 아래 '아이폰은 스토어 결제 전까지 웹앱 체험으로 켜져요' 12px 1줄 · 가격·조건 한 화면(스크롤 전) · 넘침 0 (v23.118 ⑥)
+ *   ⑥ 버전 0.8.118 (v23.118) · ⑦ pageerror 0
  *
  *   npm run build:demo && npm run verify:v23117
  */
@@ -109,7 +109,7 @@ try {
     });
     const A = await read();
     record(
-      '①-a 03-map 국내(v23.117 ① 유지) — \'지도 앱으로 네이버 카카오 구글\' · 28px · 넘침 0',
+      '①-a 03-map 국내(v23.118 ① 유지) — \'지도 앱으로 네이버 카카오 구글\' · 28px · 넘침 0',
       A.scope === 'domestic' && A.row === 1 && A.rowText === '지도 앱으로 네이버 카카오 구글' && Boolean(A.naver && A.kakao && A.google) && A.google?.h === 28 && (A.google?.right ?? 9999) <= 390 && (A.scrollW ?? 999) <= 390,
       `scope=${A.scope} · \"${A.rowText}\" · google h=${A.google?.h} r=${A.google?.right} · scrollW=${A.scrollW}`,
     );
@@ -118,7 +118,7 @@ try {
     await openPlanMap(p, /오사카/);
     const O = await read();
     record(
-      '①-b 03-map 해외 오사카(v23.117 ①) — \'지도 앱으로 구글\' 하나만 · 네이버·카카오 0 · 28px · 공개 URL · 넘침 0',
+      '①-b 03-map 해외 오사카(v23.118 ①) — \'지도 앱으로 구글\' 하나만 · 네이버·카카오 0 · 28px · 공개 URL · 넘침 0',
       O.scope === 'overseas' && O.row === 1 && O.rowText === '지도 앱으로 구글' && O.naver === null && O.kakao === null && Boolean(O.google) && O.google?.h === 28 && /^https:\/\/www\.google\.com\/maps\/dir\/\?api=1/.test(O.google?.href ?? '') && /waypoints=|origin=/.test(O.google?.href ?? '') && (O.google?.right ?? 9999) <= 390 && (O.scrollW ?? 999) <= 390,
       `scope=${O.scope} · \"${O.rowText}\" · google h=${O.google?.h} ${String(O.google?.href).slice(0, 62)}… · scrollW=${O.scrollW}`,
     );
@@ -151,13 +151,13 @@ try {
         return { purpose: one('home-purpose'), flow: one('home-flow-guide'), hero: one('home-hero'), ft: one('home-store-footer'), row: one('home-footer-row'), fab: one('home-new-plan'), filterTop: document.querySelector('.seg')?.getBoundingClientRect().top ?? null, scrollW: document.documentElement.scrollWidth };
       });
       record(
-        `②-${w} 00-home 흐름 줄 13px(v23.117 ②) — 13px 한 줄(h≤18) · 상자 배경 없음 · hero top ≤ 300 · 넘침 0`,
+        `②-${w} 00-home 흐름 줄 13px(v23.118 ②) — 13px 한 줄(h≤18) · 상자 배경 없음 · hero top ≤ 300 · 넘침 0`,
         Boolean(H.flow && H.purpose && H.hero) && H.flow?.fs === 13 && (H.flow?.h ?? 99) <= 18 && H.flow?.bg === 'rgba(0, 0, 0, 0)' && (H.flow?.top ?? 0) >= (H.purpose?.bottom ?? 0) && (H.flow?.bottom ?? 9999) <= (H.filterTop ?? 0) && (H.hero?.top ?? 9999) <= 300 && (H.flow?.right ?? 9999) <= w && (H.scrollW ?? 999) <= w,
         H.flow ? `flow \"${H.flow.text}\" fs=${H.flow.fs} h=${H.flow.h} · hero top=${H.hero?.top} · scrollW=${H.scrollW}` : '흐름 줄 없음',
       );
       if (w === 360) {
         record(
-          '②-360 00-home 하단 버튼 한 줄(v23.117 ⑤) — row · justify-start · pr 104px · 버튼 px-2 · FAB 겹침 0 · 넘침 0',
+          '②-360 00-home 하단 버튼 한 줄(v23.118 ⑤) — row · justify-start · pr 104px · 버튼 px-2 · FAB 겹침 0 · 넘침 0',
           Boolean(H.row && H.ft && H.fab) && H.row?.dir === 'row' && ['flex-start', 'flow-start', 'start'].includes(String(H.row?.jc)) && H.row?.pr === '104px' && (H.ft?.right ?? 9999) <= (H.fab?.l ?? 0) && (H.scrollW ?? 999) <= 360,
           H.row ? `row dir=${H.row.dir} jc=${H.row.jc} pr=${H.row.pr} · ft ${H.ft?.l}~${H.ft?.r}@${H.ft?.top} · fab ${H.fab?.l}~${H.fab?.r}@${H.fab?.top} · scrollW=${H.scrollW}` : '하단 줄 없음',
         );
@@ -191,7 +191,7 @@ try {
       if (await t.count()) { await t.click().catch(() => undefined); await p.waitForTimeout(900); }
       const G = await geom();
       record(
-        `③-${w} 03c 지도 안내 펼침(v23.117 ③) — 자동 스크롤로 하단 '장소 추가' 바까지 탭바 위(action.bottom ≤ navTop − 8) · map-note h ≤ 205 · 구간 칩 유지 · 넘침 0`,
+        `③-${w} 03c 지도 안내 펼침(v23.118 ③) — 자동 스크롤로 하단 '장소 추가' 바까지 탭바 위(action.bottom ≤ navTop − 8) · map-note h ≤ 205 · 구간 칩 유지 · 넘침 0`,
         Boolean(G.segs && G.action && G.addBtn && G.navTop != null) && (G.action?.b ?? 9999) <= (G.navTop ?? 0) - 8 && (G.addBtn?.b ?? 9999) <= (G.navTop ?? 0) - 8 && (G.segs?.b ?? 9999) <= (G.navTop ?? 0) && (G.noteH ?? 999) <= 205 && (G.noteH ?? 0) >= 100 && (G.scrollW ?? 999) <= w,
         `action ${G.action?.t}~${G.action?.b} ≤ navTop ${G.navTop}−8=${(G.navTop ?? 0) - 8} · addBtn h=${G.addBtn?.h} · segs bottom=${G.segs?.b} · map-note h=${G.noteH} · mapTop=${G.mapTop} · scrollW=${G.scrollW}`,
       );
@@ -229,7 +229,7 @@ try {
         return { limit: one('receipt-limit-reached'), beta: one('receipt-limit-beta'), btn: one('receipt-photo-button'), free: one('receipt-free-limit'), when: one('receipt-free-limit-when'), tiny, scrollW: document.documentElement.scrollWidth };
       });
       record(
-        `④-${w} 06 영수증 한도 도달(v23.117 ④) — '베타 · 실결제 없음 · 30일 체험' 줄 · 12px · 버튼 '무료 스캔을 다 썼어요 · 팀 패스 보기' · 시트 12px 미만 글자 0 · 넘침 0`,
+        `④-${w} 06 영수증 한도 도달(v23.118 ④) — '베타 · 실결제 없음 · 30일 체험' 줄 · 12px · 버튼 '무료 스캔을 다 썼어요 · 팀 패스 보기' · 시트 12px 미만 글자 0 · 넘침 0`,
         Boolean(R.limit && R.beta && R.btn && R.free && R.when) && R.beta?.text === '베타 · 실결제 없음 · 30일 체험' && R.beta?.fs === 12 && R.limit?.fs === 12 && R.btn?.text === '무료 스캔을 다 썼어요 · 팀 패스 보기' && R.tiny.length === 0 && (R.limit?.right ?? 9999) <= w && (R.scrollW ?? 999) <= w,
         R.limit ? `beta \"${R.beta?.text}\" fs=${R.beta?.fs} h=${R.beta?.h} · limit h=${R.limit.h} · btn \"${R.btn?.text}\" · free fs=${R.free?.fs} h=${R.free?.h} · tiny=${R.tiny.join(',') || '0'} · scrollW=${R.scrollW}` : '한도 도달 안내 없음',
       );
@@ -271,7 +271,7 @@ try {
         return { price: price ? { t: Math.round(pr.top), b: Math.round(pr.bottom) } : null, now: box('pro-status-now'), chip: box('pro-cta-beta-chip'), cta: box('pro-trial-start'), hint: box('pro-iphone-webapp-hint'), restore: box('pro-restore'), vh: window.innerHeight, scrollW: document.documentElement.scrollWidth };
       });
       record(
-        `⑤-${w} 05-paywall 아이폰 웹앱 힌트(v23.117 ⑥) — '아이폰은 스토어 결제 전까지 웹앱 체험으로 켜져요' 12px 한 줄 · CTA 노트 아래·복원 위 · 가격·조건 모두 첫 화면 안 · 넘침 0`,
+        `⑤-${w} 05-paywall 아이폰 웹앱 힌트(v23.118 ⑥) — '아이폰은 스토어 결제 전까지 웹앱 체험으로 켜져요' 12px 한 줄 · CTA 노트 아래·복원 위 · 가격·조건 모두 첫 화면 안 · 넘침 0`,
         Boolean(P.hint && P.cta && P.now && P.chip && P.price) && P.hint?.text === '아이폰은 스토어 결제 전까지 웹앱 체험으로 켜져요' && P.hint?.fs === 12 && (P.hint?.h ?? 99) <= 20 && (P.hint?.top ?? 0) >= (P.cta?.bottom ?? 9999) && (P.hint?.bottom ?? 9999) <= (P.restore?.top ?? 0) && (P.price?.b ?? 9999) <= (P.vh ?? 844) && (P.now?.bottom ?? 9999) <= (P.vh ?? 844) && (P.chip?.bottom ?? 9999) <= (P.vh ?? 844) && (P.cta?.bottom ?? 9999) <= (P.vh ?? 844) && (P.hint?.right ?? 9999) <= w && (P.scrollW ?? 999) <= w,
         P.hint ? `hint \"${P.hint.text}\" fs=${P.hint.fs} ${P.hint.top}~${P.hint.bottom} · cta ${P.cta?.top}~${P.cta?.bottom} · restore top=${P.restore?.top} · price bottom=${P.price?.b} · vh=${P.vh} · scrollW=${P.scrollW}` : '아이폰 힌트 없음',
       );
@@ -309,5 +309,5 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.117 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.118 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

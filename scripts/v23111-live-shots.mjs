@@ -1,5 +1,5 @@
 /**
- * v23.117 라이브 검사 (Vercel 390×844) — 배포본이 0.8.117 (v23.117) 인지 실측하고, 평가용 화면을 촬영한다.
+ * v23.118 라이브 검사 (Vercel 390×844) — 배포본이 0.8.118 (v23.118) 인지 실측하고, 평가용 화면을 촬영한다.
  *   ① 번들·SW 버전(Vercel · Pages) · 구글맵 데모 키 한도 실측(콘솔·data-map-active)
  *   ② 지도 — 구글맵 회복 시 실화면(03-map-google) · 폴백 시 카드(고지+36px 링크) · 길찾기 한계 한 줄
  *   ③ 배지 근거 전체 이름(Google Maps / OpenStreetMap — 지금 그려진 지도)
@@ -261,7 +261,7 @@ try {
       Boolean(h360.dateRow && h360.hero && h360.header && h360.nudge) && (h360.hero?.top ?? 9999) <= 300 && (h360.purpose?.h ?? 99) <= 16 && (h360.nudge?.top ?? 0) >= (h360.header?.bottom ?? 9999) - 1 && (h360.nudge?.bottom ?? 0) > (h360.header?.bottom ?? 0) && /예시 일정으로 둘러보는 중이에요/.test(h360.nudgeText ?? '') && (h360.scrollW ?? 999) <= 360,
       `dateRow top=${h360.dateRow?.top} · purpose h=${h360.purpose?.h} · header ${h360.header?.top}~${h360.header?.bottom} · nudge ${h360.nudge?.top}~${h360.nudge?.bottom} "${(h360.nudgeText ?? '').slice(0, 30)}" · hero top=${h360.hero?.top} · scrollW=${h360.scrollW}`,
     );
-    /* v23.117 ① — 기본 뷰포트(scroll 0)에서 '+ 새 일정' FAB 와 하단 두 버튼이 겹치지 않는다(380px 이하 왼쪽 세로 배치). */
+    /* v23.118 ① — 기본 뷰포트(scroll 0)에서 '+ 새 일정' FAB 와 하단 두 버튼이 겹치지 않는다(380px 이하 왼쪽 세로 배치). */
     const h360fab = await p.evaluate(() => {
       const box = (sel) => { const el = document.querySelector(sel); if (!el) return null; const r = el.getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom), left: Math.round(r.left), right: Math.round(r.right) }; };
       const fab = box('[data-testid="home-new-plan"]');
@@ -463,9 +463,9 @@ try {
     );
   } else {
     /* v23.110 ③ — 국내 OSM 폴백: 이유는 '구글맵 대체' 탭 직하단(map-switch-fallback-hint)이 말하고, 아래 상자는 고지·지도 안내·출처 배지 한 줄(32px)로 돌아왔다. */
-    /* v23.117 ② — 하단 폴백 상자: 보이는 고지('기본 지도로 보는 중')는 걷고(sr-only) '지도 안내 ▾' + '지도 · OSM' 만 가운데 한 줄 · 힌트 13px. */
+    /* v23.118 ② — 하단 폴백 상자: 보이는 고지('기본 지도로 보는 중')는 걷고(sr-only) '지도 안내 ▾' + '지도 · OSM' 만 가운데 한 줄 · 힌트 13px. */
     rec(
-      '② 라이브 — 지도 폴백 안내(v23.117 ②): 탭 직하단 힌트(map-switch-fallback-hint · 13px · "구글맵 연결이 안 돼 기본 지도로 보여요")가 bar 바로 아래·지도 top 위 · 하단 상자 h ≤ 32(고지 sr-only 1×1 + 지도 안내·지도 · OSM 가운데 한 줄) · 하단 이유 옛 자리 0 · 파란 구글맵 버튼 0 · 외부 지도 길찾기 알약 36px',
+      '② 라이브 — 지도 폴백 안내(v23.118 ②): 탭 직하단 힌트(map-switch-fallback-hint · 13px · "구글맵 연결이 안 돼 기본 지도로 보여요")가 bar 바로 아래·지도 top 위 · 하단 상자 h ≤ 32(고지 sr-only 1×1 + 지도 안내·지도 · OSM 가운데 한 줄) · 하단 이유 옛 자리 0 · 파란 구글맵 버튼 0 · 외부 지도 길찾기 알약 36px',
       Boolean(liveCard.bar && liveCard.hint && liveCard.block && liveCard.notice && liveCard.toggle && liveCard.source && liveCard.ext) && liveCard.reason === null && (liveCard.hint?.text ?? '') === '구글맵 연결이 안 돼 기본 지도로 보여요' && (liveCard.hint?.fs ?? 0) === 13 && Math.abs((liveCard.hint?.top ?? 0) - (liveCard.bar?.bottom ?? 0)) <= 1 && (liveCard.hint?.bottom ?? 9999) <= (liveCard.mapTop ?? 0) + 1 && (liveCard.block?.h ?? 999) <= 32 && (liveCard.notice?.w ?? 99) <= 1 && (liveCard.notice?.h ?? 99) <= 1 && Math.abs(((liveCard.block?.left ?? 0) + (liveCard.block?.right ?? 0)) / 2 - ((liveCard.toggle?.left ?? 0) + (liveCard.source?.right ?? 0)) / 2) <= 8 && (liveCard.toggle?.right ?? 9999) <= (liveCard.source?.left ?? 0) + 1 && (liveCard.toggle?.text ?? '') === '지도 안내' && (liveCard.source?.text ?? '') === '지도 · OSM' && liveCard.link === null && (liveCard.ext?.h ?? 0) === 36 && liveCard.ext?.text === '외부 지도 길찾기' && /구글맵이 지금 안 떠서예요/.test(liveCard.notice?.title ?? '') && liveCard.scrollW <= 390,
       `map-active=${liveCard.mapActive} · bar bottom=${liveCard.bar?.bottom} → hint "${liveCard.hint?.text}" fs=${liveCard.hint?.fs} ${liveCard.hint?.top}~${liveCard.hint?.bottom} ≤ 지도 top=${liveCard.mapTop} · 상자 ${liveCard.block?.h ?? '-'}px · 고지 ${liveCard.notice?.w ?? '-'}×${liveCard.notice?.h ?? '-'}px · 토글 "${liveCard.toggle?.text}" · 배지 "${liveCard.source?.text}" · 옛 이유 자리=${liveCard.reason ? '있음' : '0'} · 파란 링크=${liveCard.link ? '있음' : '없음'} · 외부 길찾기 ${liveCard.ext?.w ?? '-'}×${liveCard.ext?.h ?? '-'}`,
     );
@@ -2283,6 +2283,6 @@ try {
   await browser.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.117 라이브 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} · 게스트 정리 ${cleanup} ====`);
+console.log(`\n==== v23.118 라이브 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} · 게스트 정리 ${cleanup} ====`);
 console.log(`원본(2x): ${SRC}`);
 if (failed.length) process.exitCode = 1;

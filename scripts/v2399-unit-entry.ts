@@ -48,8 +48,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.117', BUILD_TAG);
-  ok(pkg.version === '0.8.117', pkg.version);
+  ok(BUILD_TAG === 'v23.118', BUILD_TAG);
+  ok(pkg.version === '0.8.118', pkg.version);
   for (const name of ['verify:v2399:unit', 'verify:v2399', 'v2399-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -131,7 +131,7 @@ check("⑤ 04b 홈 예시 일정 접기·하단 이동 — AI 코스 뒤 예시 
 /* ⑥ */
 check('⑥ 03c 지도 메타 아코디언 펼침 높이 절감 — map-meta-body mt-1 · 배지 gap-0.5 px-1.5 py-0 · 근거 상자 py-[1px] leading-[15px]', () => {
   const rm = code('src/components/plan/RouteMap.tsx');
-  ok(/<div id="map-meta-body" className="mt-0\.5" data-testid="map-meta-body">/.test(rm), 'map-meta-body 여백이 줄지 않았다(v23.117 ③ mt-0.5)');
+  ok(/<div id="map-meta-body" className="mt-0\.5" data-testid="map-meta-body">/.test(rm), 'map-meta-body 여백이 줄지 않았다(v23.118 ③ mt-0.5)');
   ok(/className="mb-0\.5 flex flex-wrap items-center gap-0\.5" data-testid="map-badges"/.test(rm), '배지 줄 간격이 줄지 않았다');
   ok((rm.match(/rounded-full bg-\[#F2F4F6\] px-1 py-0 text-\[12px\]/g) ?? []).length >= 3 && /bg-\[#FFF7E8\] px-1 py-0 text-\[12px\]/.test(rm), '배지 패딩이 줄지 않았다');
   ok(/className="mt-0\.5 rounded-lg bg-\[#F7F8FA\] px-2 py-\[1px\] text-\[12px\] leading-\[15px\] text-ink-soft"/.test(rm), '근거 상자 패딩이 줄지 않았다');

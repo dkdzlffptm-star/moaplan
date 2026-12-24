@@ -345,6 +345,14 @@ export function LiveBar({
         </div>
       )}
 
+      {/*
+       * v23.118 ⑥ — 핵심 제약을 기능 옆에: '위치 공유'는 실제 좌표를 자동 전송하는 기능이 아니라
+       * 각자 고른 3단계 상태(준비중·출발함·도착완료)만 나누는 약속 라이브다 — 그 사실을 카드 안에 담백하게 밝힌다.
+       */}
+      <p className="mt-1.5 text-[12px] leading-snug text-ink-mute" data-testid="live-status-note">
+        {tr('위치는 자동으로 보내지 않아요 — 각자 고른 상태만 보여요', 'Location is not sent automatically — only the status each person picks')}
+      </p>
+
       {isGroup && counts.total >= GROUP_MIN && (
         <p className="mt-1.5 text-[10px] text-ink-faint">
           {tr(

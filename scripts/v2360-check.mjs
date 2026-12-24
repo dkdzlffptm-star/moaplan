@@ -167,7 +167,7 @@ try {
     await shot(p, w === 390 ? '03-paywall-5row' : '04-paywall-5row-360');
     record(
       `② ${w}px — 3,900원 화면 1회 · 경계 4+5 · 장면 예시 유지`,
-      pay.money === 1 && /실시간 위치 공유/.test(pay.free?.text ?? '') && /N빵 정산/.test(pay.free?.text ?? '') &&
+      pay.money === 1 && /약속 라이브/.test(pay.free?.text ?? '') && /N빵 정산/.test(pay.free?.text ?? '') &&
         /포토북/.test(pay.unlocks?.text ?? '') && /30장↑ 무제한/.test(pay.unlocks?.text ?? '') && /계속 무료/.test(pay.example?.text ?? ''),
       `금액 ${pay.money}곳 · 예시 h=${pay.example?.h}`,
     );

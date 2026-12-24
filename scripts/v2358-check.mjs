@@ -1,6 +1,6 @@
 /**
  * v23.58 화면 검증 (데모, 390×844 · 360×800)
- *   ① 페이월 — '계속 무료'(실시간 위치 공유·일정 공유·기본 지도·N빵 정산)와 '패스에서 열려요'(다섯 경계)가
+ *   ① 페이월 — '계속 무료'(약속 라이브·일정 공유·기본 지도·N빵 정산)와 '패스에서 열려요'(다섯 경계)가
  *      접지 않은 한 카드에서 바로 읽힌다(390·360) · 가로 넘침 0 · 옵션 힌트가 고정 CTA에 가리지 않는다
  *   ② 페이월 — 3,900원 표기 1회 · 5행 상세는 기본 접힘(v23.47 ② 계약)
  *   ③ 지도 카드 하단 — 닫힌 상태는 한 줄(≤58px)이고 '자세히'를 누르면 4km 기준이 그 자리에서 열린다(390·360)
@@ -130,7 +130,7 @@ try {
     const pay = await readPaywall(p);
     record(
       `① ${w}px — '계속 무료' 네 가지가 접히지 않고 한 카드에 보인다`,
-      Boolean(pay.free) && (pay.free?.h ?? 0) > 0 && /실시간 위치 공유/.test(pay.free?.text ?? '') && /일정 공유/.test(pay.free?.text ?? '') && /기본 지도/.test(pay.free?.text ?? '') && /N빵 정산/.test(pay.free?.text ?? '') && pay.insideDetails === false,
+      Boolean(pay.free) && (pay.free?.h ?? 0) > 0 && /약속 라이브/.test(pay.free?.text ?? '') && /일정 공유/.test(pay.free?.text ?? '') && /기본 지도/.test(pay.free?.text ?? '') && /N빵 정산/.test(pay.free?.text ?? '') && pay.insideDetails === false,
       pay.free ? `h=${pay.free.h} fs=${pay.free.fs} · ${pay.free.text.slice(0, 70)}` : '없음',
     );
     record(
@@ -369,7 +369,7 @@ try {
     record(
       '⑥ 폴백 고지 — 10.5~13px 굵은 글자·role=status 로 지도 위에서 눈에 띈다',
       /* v23.75 ②·v23.84 ③ — RouteMap 고지는 13px 한 줄 스트립 · MapPickerSheet 배지는 10.5px. */
-      /* v23.117 ② 계약 갱신 — RouteMap 폴백 고지는 sr-only(w ≤ 1) 로 가고 보이는 이유는 탭 직하단 힌트(13px)가 맡는다. MapPickerSheet 배지는 종전 그대로. */
+      /* v23.118 ② 계약 갱신 — RouteMap 폴백 고지는 sr-only(w ≤ 1) 로 가고 보이는 이유는 탭 직하단 힌트(13px)가 맡는다. MapPickerSheet 배지는 종전 그대로. */
       ((fallback.w <= 1 && fallback.h <= 1 && fallback.role !== 'status') || (['10.5px', '11.5px', '12px', '13px'].includes(fallback.fs) && Number(fallback.weight) >= 700 && fallback.role === 'status')) && /구글맵이 지금 안 떠서/.test(fallback.why ?? '') && fallback.scrollW <= 390,
       `fs=${fallback.fs} weight=${fallback.weight} w=${fallback.w} h=${fallback.h} · ${fallback.lines?.slice(0, 70)}`,
     );

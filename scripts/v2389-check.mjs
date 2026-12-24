@@ -135,7 +135,7 @@ try {
     await warn.first().click().catch(() => undefined);
     await p.waitForTimeout(450);
   }
-  /* v23.117 — 헤드리스에서 텍스트 상자가 0 높이로 먼저 재어지는 간헐 현상 방지: 본문 문장이 읽힐 때까지 잠깐 기다린다. */
+  /* v23.118 — 헤드리스에서 텍스트 상자가 0 높이로 먼저 재어지는 간헐 현상 방지: 본문 문장이 읽힐 때까지 잠깐 기다린다. */
   await p.evaluate(() => document.fonts.ready).catch(() => undefined);
   for (let i = 0; i < 20; i += 1) {
     const ready = await p.evaluate(() => /백업 저장/.test(document.querySelector('[data-testid="guest-warning-body"]')?.innerText ?? ''));

@@ -137,7 +137,7 @@ try {
   );
   record(
     "① 처음 열면 '위치 공유' 뜻 말풍선이 한 번 보인다",
-    Boolean(head0.hint) && /'위치 공유'를 켜면 일행과 실시간 위치가 함께 보여요/.test(head0.hint?.text ?? '') && head0.hintCount === 1,
+    Boolean(head0.hint) && /'위치 공유'를 켜면 일행 상태\(출발·도착\)가 함께 보여요/.test(head0.hint?.text ?? '') && head0.hintCount === 1,
     head0.hint ? `h=${head0.hint.h} w=${head0.hint.w} · ${head0.hint.text.slice(0, 60)}` : '없음',
   );
   await shot(p, '01-plan-header');
@@ -189,7 +189,7 @@ try {
   });
   record(
     "② 빈 일정 화면 한 줄도 '위치 공유'를 쓴다",
-    Boolean(emptyHint) && /'위치 공유'를 켜면 일행과 실시간 위치를 함께 볼 수 있어요/.test(emptyHint?.text ?? '') && (emptyHint?.w ?? 999) <= 390,
+    Boolean(emptyHint) && /'위치 공유'를 켜면 일행 상태\(출발·도착\)를 함께 볼 수 있어요/.test(emptyHint?.text ?? '') && (emptyHint?.w ?? 999) <= 390,
     emptyHint ? `w=${emptyHint.w} · ${emptyHint.text}` : '없음',
   );
   await shot(p, '04-empty-hint');

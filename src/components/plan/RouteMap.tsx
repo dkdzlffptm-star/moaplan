@@ -518,7 +518,12 @@ export function RouteMap({
 
       {show && (
         <div
-          className="relative"
+          /*
+           * v23.118 ② — 지도 안내를 접은 상태에서 지도 카드를 화면 가운데로 불러올 때, 카드 바로 아래
+           * 하단 액션 바('장소 추가')가 탭바에 살짝 걸리던 인상을 줄이도록 아래쪽 스크롤 여유(64px)를 둔다
+           * (Gemini 2순위: 03-map-basic·해외 지도 접힘 상태 하단 바 여백).
+           */
+          className="relative scroll-mb-16"
           data-map-scope={overseas ? 'overseas' : 'domestic'}
           data-map-active={activeMap ?? ''}
           data-pin-overlap={overlapped}
@@ -765,6 +770,18 @@ export function RouteMap({
             )}
             <div className="mt-0">
               <div className="space-y-0.5 text-[12px] leading-snug text-ink-soft" data-testid="map-note-footnotes">
+                {/*
+                 * v23.118 ③ — 핀이 1곳뿐인 날(05h 랜드마크 1탭 직후 등)에는 도보 추정·지도 앱 길찾기가
+                 * 아직 열리지 않는다. 왜 비어 있는지 대신 **다음 행동**을 한 줄로 알려 준다(Gemini 제안).
+                 */}
+                {located.length === 1 && (
+                  <p className="mt-0.5 text-[12px] font-semibold leading-snug text-brand-700" data-testid="map-single-place-hint" role="note">
+                    {trText(
+                      '장소를 1곳 더 추가하면 도보 추정과 지도 앱 길찾기가 열려요',
+                      'Add one more place to unlock walk estimates and map-app directions',
+                    )}
+                  </p>
+                )}
                 {!badgeDetail && (
                   metaOpen ? (
                     <p className="mt-0.5 text-[12px] leading-snug text-ink-soft" data-testid="map-note-default-line">

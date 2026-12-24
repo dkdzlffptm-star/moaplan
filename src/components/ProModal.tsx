@@ -236,12 +236,13 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
         <div className="mt-0.5 grid grid-cols-[1fr_1.18fr] gap-1.5" data-testid="pro-pass-example">
           <div className="rounded-lg bg-[#F1F8F3] px-1.5 py-0.5" data-testid="pro-pass-free-box">
             {/* v23.110 ① — '무료로 충분한 것'과 경계 카드의 '계속 무료' 줄이 같은 네 가지를 두 번 적던 중복을 합친다.
-                무료 목록은 여기 한 곳(계속 무료 · 실시간 위치 공유·일정 공유·기본 지도·N빵 정산)만 말한다. */}
+                무료 목록은 여기 한 곳(계속 무료 · 약속 라이브·일정 공유·기본 지도·N빵 정산)만 말한다. */}
             <p className="text-[12px] font-extrabold leading-tight text-[#12724B]">
               {tr('계속 무료', 'Always free')}
             </p>
             <p className="mt-0.5 break-keep text-[12px] font-semibold leading-4 text-ink-soft">
-              {tr('실시간 위치 공유 · 일정 공유 · 기본 지도 · N빵 정산', 'Live location · sharing plans · basic map · splitting')}
+              {/* v23.118 ⑥ — '실시간 위치 공유'는 실제 좌표 전송이 아니다 — 기능 이름(약속 라이브)대로 적는다. */}
+              {tr('약속 라이브 · 일정 공유 · 기본 지도 · N빵 정산', 'Live status · sharing plans · basic map · splitting')}
             </p>
           </div>
           <div className="rounded-lg bg-brand-50 px-1.5 py-0.5" data-testid="pro-pass-paid-box">

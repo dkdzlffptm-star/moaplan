@@ -138,7 +138,7 @@ try {
     record(
       `① ${w}px — 효용이 무료/팀 패스 2열 칩으로 나란히 선다(왼쪽 무료 · 오른쪽 팀 패스)`,
       Boolean(pay.free) && Boolean(pay.paid) && pay.free.left < pay.paid.left && Math.abs((pay.free.top ?? 0) - (pay.paid.top ?? 0)) <= 2 &&
-        /계속 무료/.test(pay.free?.text ?? '') && /실시간 위치 공유/.test(pay.free?.text ?? '') && /N빵 정산/.test(pay.free?.text ?? '') &&
+        /계속 무료/.test(pay.free?.text ?? '') && /약속 라이브/.test(pay.free?.text ?? '') && /N빵 정산/.test(pay.free?.text ?? '') &&
         /여행 마지막 날 정산에 필요한 것/.test(pay.paid?.text ?? '') && /총무/.test(pay.paid?.text ?? ''),
       `무료 ${pay.free?.left}~${pay.free?.w}px · 팀 패스 ${pay.paid?.left}~${pay.paid?.w}px`,
     );
@@ -259,7 +259,7 @@ try {
     return { text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), h: Math.round(el.getBoundingClientRect().height), scrollW: document.documentElement.scrollWidth };
   });
   record(
-    '⑦ 마이 — 임시 저장 안내에 보관 기간과 삭제 경로가 있다(v23.117 ① 13px · 2줄 h ≤ 40)',
+    '⑦ 마이 — 임시 저장 안내에 보관 기간과 삭제 경로가 있다(v23.118 ① 13px · 2줄 h ≤ 40)',
     Boolean(storageNote) && /보관 기간/.test(storageNote?.text ?? '') && /지우기|삭제/.test(storageNote?.text ?? '') && (storageNote?.h ?? 99) <= 40 && (storageNote?.scrollW ?? 999) <= 390,
     storageNote ? `"${storageNote.text.slice(0, 90)}" · h=${storageNote.h}` : '없음',
   );

@@ -42,8 +42,8 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
   /* v23.56 계약 갱신 — 버전 리터럴 */
-  ok(/^v23\.117$/.test(BUILD_TAG), BUILD_TAG);
-  ok(pkg.version === '0.8.117', pkg.version);
+  ok(/^v23\.118$/.test(BUILD_TAG), BUILD_TAG);
+  ok(pkg.version === '0.8.118', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -73,7 +73,7 @@ check("② liveHint — '위치 공유' 안내는 처음 한 번만: 닫기/도�
   ok(/data-testid="live-hint"/.test(p), '말풍선 testid 가 없다');
   ok(/data-testid="live-hint-close"/.test(p), '닫기 버튼이 없다');
   /* v23.83 ④ — 두 문장을 한 문장으로 줄였다(의미는 그대로: 켜면 함께 보인다). */
-  ok(/일행과 실시간 위치가 함께 보여요/.test(p), '뜻을 풀어 주는 문구가 없다');
+  ok(/일행 상태\(출발·도착\)가 함께 보여요/.test(p), '뜻을 풀어 주는 문구가 없다');
   ok(/if \(liveHintOpen\) dismissLiveHint\(\);/.test(p), "도착 버튼을 누를 때도 안내를 닫지 않는다");
   ok(/data-testid="plan-top-controls"/.test(p) && /data-testid="plan-live-toggle"/.test(p), 'v2351/v2353 헤더 계약이 사라졌다');
   ok(/<Switch checked=\{plan\.travel_mode\} onChange=\{toggleTravel\} label=\{t\('plan\.travelMode'\)\} \/>/.test(p), '여행 모드 스위치 계약이 바뀌었다');
@@ -82,7 +82,7 @@ check("② liveHint — '위치 공유' 안내는 처음 한 번만: 닫기/도�
 
   const tl = code('src/components/plan/TimelineTab.tsx');
   ok(/data-testid="live-hint-empty"/.test(tl), '빈 화면의 도착 안내 한 줄이 없다');
-  ok(/'위치 공유'를 켜면 일행과 실시간 위치를 함께 볼 수 있어요/.test(tl), '빈 화면 안내 문구가 없다');
+  ok(/'위치 공유'를 켜면 일행 상태\(출발·도착\)를 함께 볼 수 있어요/.test(tl), '빈 화면 안내 문구가 없다');
   return '1회 기억(open→dismiss→seen) · 헤더 계약 유지 · 빈 화면 한 줄';
 });
 
@@ -139,7 +139,7 @@ check("⑤ HomeScreen — 게스트가 일정을 가진 동안 조용한 한 줄
   const at = hs.indexOf('data-testid="home-guest-backup-nudge"');
   const block = hs.slice(Math.max(0, at - 800), at + 900);
   ok(/onClick=\{\(\) => setSaveSheetOpen\(true\)\}/.test(block), '누르면 저장·백업 안내 시트를 열지 않는다');
-  ok(/aria-label=\{tr\(`게스트 일정, 백업해 두면 안심이에요/.test(block), '읽기 도구 이름이 없다(v23.117 한 줄 띠 — 상태까지 aria-label)');
+  ok(/aria-label=\{tr\(`게스트 일정, 백업해 두면 안심이에요/.test(block), '읽기 도구 이름이 없다(v23.118 한 줄 띠 — 상태까지 aria-label)');
   ok(/data-testid="home-store-chip"/.test(hs) && /data-testid="home-guest-import"/.test(hs), '기존 저장 칩·게스트 가져오기 카드 계약이 사라졌다');
   /* v23.60 ② 계약 갱신 — 밀도: 카드 안쪽 여백을 py-2 → py-1.5 로 줄였다(높이는 실측 44px 이하). */
   ok(/min-h-\[32px\]|py-1\.5 |py-2 |py-1 /.test(block), '한 줄 높이가 지나치게 커졌다');

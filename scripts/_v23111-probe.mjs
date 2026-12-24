@@ -1,4 +1,4 @@
-/** v23.117 사전 실측 — ① 360 홈 하단 버튼과 FAB 겹침 · ② 지도 하단 폴백 상자(간결) + 힌트 13px · ③ 페이월 띠 톤 */
+/** v23.118 사전 실측 — ① 360 홈 하단 버튼과 FAB 겹침 · ② 지도 하단 폴백 상자(간결) + 힌트 13px · ③ 페이월 띠 톤 */
 import { preview } from 'vite';
 import { chromium } from 'playwright';
 import { existsSync } from 'node:fs';
