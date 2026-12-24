@@ -455,7 +455,7 @@ try {
       pay.groups.map((g) => g.id).join(',') === 'pro-terms-group-now,pro-terms-group-after,pro-terms-group-data' &&
       /^지금 \(베타\)/.test(pay.groups[0].text) && /^정식 출시 후/.test(pay.groups[1].text) && /^데이터 · 복원/.test(pay.groups[2].text) &&
       pay.groups.every((g) => g.fs === 12 && g.lh === 18) && facts.every((f) => pay.text.includes(f)) &&
-      pay.money === 1 && (pay.h ?? 999) <= 450 /* v23.122 ① 불릿화로 문단 줄 수 증가(실측 398) — 410 이하 유지 */ && pay.scrollW <= w; /* v23.95 ④ */
+      pay.money === 1 && (pay.h ?? 999) <= 450 /* v23.123 ① 불릿화로 문단 줄 수 증가(실측 398) — 410 이하 유지 */ && pay.scrollW <= w; /* v23.95 ④ */
     record(
       `④-2 ${w}px — 페이월 이용 안내 시간 기준 3묶음(지금 (베타) / 정식 출시 후 / 데이터 · 복원 · 12px/18px) · 약관 사실 유지 · h ≤ ${w === 390 ? 280 : 320} · 3,900원 1곳 · 넘침 0`,
       okPay,

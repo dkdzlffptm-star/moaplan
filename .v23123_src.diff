@@ -1,0 +1,365 @@
+diff --git a/package.json b/package.json
+index baa70d4..cf0fb6c 100644
+--- a/package.json
++++ b/package.json
+@@ -1,7 +1,7 @@
+ {
+   "name": "moaplan",
+   "private": true,
+-  "version": "0.8.122",
++  "version": "0.8.123",
+   "type": "module",
+   "description": "모아플랜 - 일상과 여행 일정을 한곳에 모아 관리하는 모바일 퍼스트 플래너",
+   "scripts": {
+@@ -346,7 +346,10 @@
+     "v23121-live-shots": "node scripts/v23121-live-shots.mjs",
+     "verify:v23122:unit": "node_modules/.bin/esbuild scripts/v23122-unit-entry.ts --bundle --format=esm --platform=node --outfile=qa-results/v23122-unit.mjs --define:import.meta.env='{\"BASE_URL\":\"/\",\"PROD\":false,\"VITE_SUPABASE_URL\":\"\",\"VITE_SUPABASE_ANON_KEY\":\"\",\"VITE_GOOGLE_MAPS_API_KEY\":\"\",\"VITE_KAKAO_MAPS_API_KEY\":\"\",\"VITE_SOCIAL_LOGIN_ENABLED\":\"\"}' && node qa-results/v23122-unit.mjs qa-results/v23122-unit.json",
+     "verify:v23122": "node scripts/v23122-check.mjs",
+-    "v23122-live-shots": "node scripts/v23122-live-shots.mjs"
++    "v23122-live-shots": "node scripts/v23122-live-shots.mjs",
++    "verify:v23123:unit": "node_modules/.bin/esbuild scripts/v23123-unit-entry.ts --bundle --format=esm --platform=node --outfile=qa-results/v23123-unit.mjs --define:import.meta.env='{\"BASE_URL\":\"/\",\"PROD\":false,\"VITE_SUPABASE_URL\":\"\",\"VITE_SUPABASE_ANON_KEY\":\"\",\"VITE_GOOGLE_MAPS_API_KEY\":\"\",\"VITE_KAKAO_MAPS_API_KEY\":\"\",\"VITE_SOCIAL_LOGIN_ENABLED\":\"\"}' && node qa-results/v23123-unit.mjs qa-results/v23123-unit.json",
++    "verify:v23123": "node scripts/v23123-check.mjs",
++    "v23123-live-shots": "node scripts/v23123-live-shots.mjs"
+   },
+   "dependencies": {
+     "@capacitor/android": "^8.6.3",
+diff --git a/public/sw.js b/public/sw.js
+index 05584e2..352f695 100644
+--- a/public/sw.js
++++ b/public/sw.js
+@@ -5,7 +5,7 @@
+  * - 지도 타일 같은 외부 요청은 건드리지 않는다(오프라인 안내는 앱이 직접 표시).
+  * - 새 버전이 설치되면 바로 활성화하고, 열려 있는 화면은 앱이 '새로고침' 배너로 알린다.
+  */
+-const VERSION = 'moaplan-v23.122';
++const VERSION = 'moaplan-v23.123';
+ const SHELL = new URL('./', self.registration.scope).toString();
+ const SHELL_INDEX = new URL('index.html', self.registration.scope).toString();
+ 
+diff --git a/src/components/LoginScreen.tsx b/src/components/LoginScreen.tsx
+index 7f795de..494cae5 100644
+--- a/src/components/LoginScreen.tsx
++++ b/src/components/LoginScreen.tsx
+@@ -5,6 +5,7 @@ import { LegalModal } from './LegalModal';
+ import { useToast } from './ui/Toast';
+ import { isGuestRateLimitError } from '../lib/authErrors';
+ import { kakaoLoginAvailable, startKakaoLogin } from '../lib/kakaoLogin';
++import { readGuestImportHint } from '../lib/guestImport';
+ import { db, dataMode } from '../services/db';
+ import { t, setLang, useLang, useTranslate, type Lang } from '../lib/i18n';
+ import type { AppUser } from '../types';
+@@ -94,6 +95,12 @@ export function LoginScreen({ onLogin, errorMessage }: { onLogin: (user: AppUser
+   const toast = useToast();
+   const tr = useTranslate();
+   useLang();
++  /**
++   * v23.123 ④ — Claude Haiku·GPT: 게스트 백업 안내가 마이의 로그아웃 직전(me-guest-logout-note)에만 있어,
++   * 로그인 화면으로 넘어오는 순간에는 보이지 않았다. 이 기기에 게스트로 쓴 기록(moaplan.guestImport.v1)이
++   * 있으면 로그인·둘러보기 버튼 위에 짧은 한 줄로 백업 경로를 함께 알린다(자동 이관 구현 아님 — 복원은 사용자가 직접).
++   */
++  const [hadGuestSession] = useState(() => Boolean(readGuestImportHint()));
+ 
+   // 카카오 콜백이 실패해 돌아온 경우(코드 만료·교환 실패 등) 이유를 알려 준다.
+   useEffect(() => {
+@@ -201,6 +208,19 @@ export function LoginScreen({ onLogin, errorMessage }: { onLogin: (user: AppUser
+             ))}
+           </div>
+ 
++          {hadGuestSession && (
++            <p
++              role="note"
++              data-testid="login-guest-backup-note"
++              className="mt-5 max-w-[330px] rounded-xl bg-brand-50 px-2.5 py-1 text-center text-[12px] font-semibold leading-snug text-brand-700"
++            >
++              {tr(
++                '게스트 일정은 계정으로 안 넘어가요 — 백업 파일로 옮겨요',
++                'Guest plans do not move to an account — carry them with a backup file',
++              )}
++            </p>
++          )}
++
+           <div className="mt-8 w-full max-w-[330px] space-y-2">
+             <button
+               type="button"
+diff --git a/src/components/ProModal.tsx b/src/components/ProModal.tsx
+index 63311be..19c5833 100644
+--- a/src/components/ProModal.tsx
++++ b/src/components/ProModal.tsx
+@@ -506,51 +506,34 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose:
+           </button>
+         )}
+         {!pro && (
+-          /* v23.121 ② — Claude Haiku 5.5 1순위: CTA('결제 없이 30일 체험 켜기')와 옵션 카드의 '출시 후 3,900원'이
+-             한 화면에 있어 "누르면 결제되나"로 읽힐 여지가 남았다. CTA **바로 아래**에 지금 일어나는 일과
+-             30일 뒤를 녹색 한 줄로 못 박는다 — 실제 결제 없음 · 30일 뒤 자동으로 무료 플랜으로 돌아감.
+-             금액은 옵션 카드 한 곳(3,900원 1회)·'베타'는 기준 줄 한 곳 계약 그대로(둘 다 여기 쓰지 않는다). */
+-          <p
+-            className="mt-1.5 text-center text-[12px] font-bold leading-snug text-[#0B6B4F]"
+-            data-testid="pro-cta-nopay"
+-          >
+-            {tr(
+-              '실제 결제 없음 — 30일 뒤 자동으로 무료 플랜으로 돌아가요',
+-              'No real payment — returns to the free plan after 30 days',
+-            )}
+-          </p>
+-        )}
+-        {!pro && (
+-          /* v23.61 ② — 결제 오해 제거용 한 줄. 예전에는 이 줄이 버튼 **위**에 있었고 문장이
+-             '결제 없이 30일이 켜져요 · 갱신·해지 없음' 이었다. 버튼 아래로 내리고 "지금은 결제 없음,
+-             정식 요금은 출시 때 따로"를 한 문장으로 합쳐 자동 결제로 읽히지 않게 한다.
+-             v23.67 ④ — 베타 칩을 현재 상태를 완전히 말하는 **한 곳**으로 정리한다(Claude 2순위):
+-             '베타 · 실결제 없이 30일'(기간까지 말한다) + 고지는 금액 안내만('정식 요금은 출시 때 따로 안내').
+-             '결제 없음'이 칩·고지 두 곳에 겹치지 않게 고지에서 걸었고, 고지 문장 안에 '베타' 금지(v2340 계약)는 유지.
+-             무료·금액 1회 계약(v2344 ④)은 그대로 — 금액은 위 기준 줄 한 곳에만 있다. */
++          /* v23.123 ② — Claude Haiku 5.5: 체험 CTA 아래 녹색 줄('실제 결제 없음 — 30일 뒤 자동으로 무료 플랜으로 돌아가요')과
++             노란 칩('실결제 없음')이 같은 말을 두 번 했다. 두 고지를 노란 상자 하나로 합친다 —
++             첫 줄 [실결제 없음] 누르면 바로 켜져요 · 둘째 줄 30일 뒤 자동으로 무료 플랜으로 돌아가요.
++             '실결제' 표현은 칩 한 곳에만, 금액은 옵션 카드 한 곳(3,900원 1회)·'베타'는 기준 줄 한 곳 계약 그대로(둘 다 여기 쓰지 않는다). */
+           <div
+-            className="mt-1.5 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 rounded-xl bg-[#FFF9EC] px-2 py-1 ring-1 ring-[#FBE7B5]"
++            className="mt-1.5 rounded-xl bg-[#FFF9EC] px-2 py-1 ring-1 ring-[#FBE7B5] text-center"
+             data-testid="pro-cta-note-row"
+           >
+-            <span
+-              className="shrink-0 rounded-full bg-[#FBE7B5] px-1.5 py-[1px] text-[12px] font-extrabold tracking-wide text-[#7A5A12]"
+-              data-testid="pro-cta-beta-chip"
+-            >
+-              {/* v23.98 ③ — '베타'는 위 기준 줄 한 곳에만. 칩은 지금 조건(무료·실결제 없음)만 짧게 말한다. */}
+-              {tr('실결제 없음', 'No real payment')}
+-            </span>
+-            {/*
+-             * v23.99 ① — CTA 아래 고지와 칩을 **한 문장으로 고정**한다(Claude Haiku 5.5 5 수익 7.0 · 공통 병목:
+-             * '지금은 베타 기간'과 '출시 후 3,900원'을 함께 읽어야 과금 여부가 분명해지던 문제).
+-             * 칩이 지금 조건(무료·실결제 없음)을, 오른쪽 문장이 누르는 동작을 이어 말한다.
+-             * v23.103 ② — '출시 후' 조건은 기준 줄 한 곳이 맡고, 고지는 누른 뒤 일어나는 일만 말한다.
+-             * 금액은 옵션 카드 '출시 후 3,900원' 한 곳(v23.43 ④)·'베타'는 기준 줄 한 곳(v23.98 ③) 계약도 그대로다.
+-             */}
+-            {/* v23.109 ① — 360 한 줄: 고지는 동작만. */}
+-            <p className="whitespace-nowrap text-center text-[12.5px] font-bold leading-relaxed text-[#6B4A08]" data-testid="pro-beta-note">
++            <div className="flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1">
++              <span
++                className="shrink-0 rounded-full bg-[#FBE7B5] px-1.5 py-[1px] text-[12px] font-extrabold tracking-wide text-[#7A5A12]"
++                data-testid="pro-cta-beta-chip"
++              >
++                {/* v23.98 ③ — '베타'는 위 기준 줄 한 곳에만. 칩은 지금 조건(무료·실결제 없음)만 짧게 말한다. */}
++                {tr('실결제 없음', 'No real payment')}
++              </span>
++              <p className="whitespace-nowrap text-center text-[12.5px] font-bold leading-relaxed text-[#6B4A08]" data-testid="pro-beta-note">
++                {tr(
++                  '누르면 바로 켜져요',
++                  'Turns on right away',
++                )}
++              </p>
++            </div>
++            {/* v23.123 02 — 30일 뒤 동작은 같은 상자 둘째 줄로 합친다(녹색 강조 유지 · 12px · 390/360 한 줄). */}
++            <p className="whitespace-nowrap text-center text-[12px] font-bold leading-[17px] text-[#0B6B4F]" data-testid="pro-cta-after">
+               {tr(
+-                '누르면 바로 켜져요',
+-                'Turns on right away',
++                '30일 뒤 자동으로 무료 플랜으로 돌아가요',
++                'After 30 days it returns to the free plan',
+               )}
+             </p>
+           </div>
+diff --git a/src/components/plan/PlanScreen.tsx b/src/components/plan/PlanScreen.tsx
+index 90c6cdf..27a1a7a 100644
+--- a/src/components/plan/PlanScreen.tsx
++++ b/src/components/plan/PlanScreen.tsx
+@@ -81,6 +81,7 @@ import {
+ /* v23.65 ① — 첫 항목을 담은 순간부터 두는 상주 안내(백업 확인되면 사라짐) */
+ import { isBackupConfirmed, readLastBackupAt } from '../../lib/backupMemory';
+ import { liveHintSeen, markLiveHintSeen, liveStatusNoteSeen, markLiveStatusNoteSeen } from '../../lib/liveHint';
++import { toastLiftAboveActionBar } from '../../lib/layout';
+ import { MAP_TEXT } from '../../lib/mapCopy';
+ import { buildScheduleSummary } from '../../lib/scheduleSummary';
+ import type { TripDestination } from '../../data/destinations';
+@@ -349,7 +350,15 @@ export function PlanScreen({
+           'Status only — your location is not sent automatically; the group sees only leaving or arrived.',
+         ),
+         'default',
+-        { duration: 5200 },
++        /* v23.123 ① — 하단 고정 액션 바('+ 장소 추가'·메모)를 덮지 않게 바 위 16px 로 올려 띄운다.
++           바는 흐름 끝에 있어 스크롤 따라 위치가 달라지므로 누르는 순간의 바 윗변으로 lift 를 계산한다(화면 밖이면 0). */
++        {
++          duration: 5200,
++          lift: toastLiftAboveActionBar(
++            document.querySelector('.timeline-action-bar')?.getBoundingClientRect().top ?? null,
++            window.innerHeight,
++          ),
++        },
+       );
+     }
+   }, [showLive, toast, tr]);
+@@ -2326,7 +2335,7 @@ export function PlanScreen({
+           </button>
+         </div>
+ 
+-        <div className="mt-1 flex items-center justify-between gap-1 px-1" data-plan-destination={plan.destination} data-plan-currency={plan.currency}>
++        <div className="mt-1 flex items-center justify-between gap-0.5 px-0.5" data-plan-destination={plan.destination} data-plan-currency={plan.currency}>
+           <span className="flex min-w-0 flex-1 items-center gap-1 text-[11px] font-medium text-ink-mute">
+             {/* 목적지 줄을 누르면 언제든 도시를 고르고 바꾼다 — 현지 시간·통화도 함께 맞춰진다. */}
+             <button
+@@ -2412,8 +2421,14 @@ export function PlanScreen({
+                * 좌우 여백(px-1.5 = 6px)과 비행기·스위치 사이 간격(gap-1 = 4px)에 쓴다. '상태만'은 ink-faint(2.2:1)
+                * → ink-soft(7.4:1)로 올려 10px 작은 글자의 가독성을 보강한다(GPT: 10px 실제 기기 가독성).
+                */}
+-              <span className="flex flex-col items-start leading-[11px]">
+-                <span>{tr('위치 공유', 'Share loc.')}</span>
++              <span className="flex flex-col items-start leading-[13px]">
++                {/* v23.123 ⑤ — Gemini Pro: 첫 줄 '위치 공유'(10px)가 둘째 줄 '상태만'(12px)보다 작아 위계가 뒤집혀 보였다.
++                    첫 줄을 12px bold 로 올려 두 줄 모두 12px 로 맞추고 위계는 굵기·색으로 가른다(켜짐 brand-700 · 꺼짐 ink-soft).
++                    늘어난 폭(≈8px)은 목적지 줄 좌우 여백(px-1→px-0.5, 2px×2)·줄 간격(gap-1→gap-0.5, 2px)·
++                    여행 모드 라벨 왼쪽 여백(pl-1→pl-0.5, 2px)에서 되찾아 목적지 ≥ 240px 계약을 그대로 지킨다. */}
++                <span className="text-[12px] font-bold leading-[13px]" data-testid="plan-live-toggle-label">
++                  {tr('위치 공유', 'Share loc.')}
++                </span>
+                 {/* v23.122 ① — Claude Haiku 5.5: '상태만'이 10px 이라 작은 글자 기준(12px)에 못 미쳤다.
+                     두 줄 스택의 둘째 줄만 12px(행간 13px)로 올린다 — 첫 줄(38px)보다 짧은 '상태만'(3자 ≈ 29px)이라
+                     토글 폭은 그대로(50px)이고 목적지 ≥ 240px 계약도 지킨다(실측 유지). */}
+@@ -2424,7 +2439,7 @@ export function PlanScreen({
+             </button>
+             <span className="h-3 w-px shrink-0 bg-[#EDF0F3]" aria-hidden />
+             <label
+-              className="flex min-h-[32px] shrink-0 items-center gap-1 whitespace-nowrap pl-1 pr-1 text-[10px] font-semibold text-ink-soft"
++              className="flex min-h-[32px] shrink-0 items-center gap-1 whitespace-nowrap pl-0.5 pr-1 text-[10px] font-semibold text-ink-soft"
+               title={tr('여행 모드 — 켜면 현지 시각·환율·날씨·항공편을 함께 보여 줘요', 'Travel mode · turns on local time, rates, weather and flights')}
+             >
+               {/*
+diff --git a/src/components/plan/RouteMap.tsx b/src/components/plan/RouteMap.tsx
+index 1b3dafe..16cf1d0 100644
+--- a/src/components/plan/RouteMap.tsx
++++ b/src/components/plan/RouteMap.tsx
+@@ -638,7 +638,7 @@ export function RouteMap({
+           {switchFallbackHint && (
+             /* v23.111 ② — 12px → 13px (Haiku 5.5: 모바일 가독성 우려). 360px 에서도 한국어·영어 모두 한 줄(잘림 0)을 실측 확인한다. */
+             <p
+-              className="flex items-center gap-1 border-t border-[#F2F4F6] bg-[#F7FAFF] px-2.5 py-1 text-[13px] font-semibold leading-[18px] text-ink-soft"
++              className="flex items-center gap-1 border-t border-[#F2F4F6] bg-[#F7FAFF] px-2.5 py-1 text-[13px] font-semibold leading-[18px] text-ink-soft max-[380px]:gap-0.5 max-[380px]:px-2"
+               data-testid="map-switch-fallback-hint"
+               role="status"
+             >
+diff --git a/src/components/ui/Toast.tsx b/src/components/ui/Toast.tsx
+index eacfd02..13b5369 100644
+--- a/src/components/ui/Toast.tsx
++++ b/src/components/ui/Toast.tsx
+@@ -22,6 +22,11 @@ export interface ToastOptions {
+    * 자리 확보 상자(`data-plan-toast-spacer`)가 같은 높이만큼 비어 현지 시각·환율 카드를 밀어 준다(겹침 0).
+    */
+   placement?: 'top' | 'bottom';
++  /**
++   * v23.123 ① — 하단 토스트를 기본 위치(--toast-bottom)보다 이만큼(px) 더 위로 올린다.
++   * 일정 화면의 '상태만' 첫 안내가 하단 고정 액션 바('+ 장소 추가'·메모)를 덮던 것을 바 위 16px 로 피한다.
++   */
++  lift?: number;
+ }
+ 
+ interface ToastItem {
+@@ -32,6 +37,7 @@ interface ToastItem {
+   /** 표시 시간 — 되돌림 버튼이 사라지기까지의 남은 시간을 막대로 보여 준다. */
+   duration: number;
+   placement: 'top' | 'bottom';
++  lift?: number;
+ }
+ 
+ interface ToastContextValue {
+@@ -106,7 +112,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
+     remainingMs.current = duration;
+     startedMs.current = Date.now();
+     pressAt.current = 0;
+-    setToast({ id: Date.now(), message, tone, action: options.action, duration, placement: options.placement ?? 'bottom' });
++    setToast({ id: Date.now(), message, tone, action: options.action, duration, placement: options.placement ?? 'bottom', lift: options.lift });
+     timer.current = window.setTimeout(() => setToast(null), duration);
+   }, [clearSuppress]);
+ 
+@@ -195,7 +201,14 @@ export function ToastProvider({ children }: { children: ReactNode }) {
+         data-placement={toast?.placement ?? 'bottom'}
+         /* v23.103 ⑤ — 상단 알약 위치는 layout.ts 공통 상수(LAYOUT.toastTopOffset = 104)로도 건다.
+            Tailwind 클래스(정적 스캔)는 그대로 두고, 같은 값을 한 곳에서 읽는다. */
+-        style={toast?.placement === 'top' ? { top: `calc(env(safe-area-inset-top, 0px) + ${LAYOUT.toastTopOffset}px)` } : undefined}
++        /* v23.123 ① — lift 가 있으면 하단 기본 위치에 그만큼 더해 액션 바 위로 올린다(하단 고정 바와 겹침 0). */
++        style={
++          toast?.placement === 'top'
++            ? { top: `calc(env(safe-area-inset-top, 0px) + ${LAYOUT.toastTopOffset}px)` }
++            : toast?.lift
++              ? { bottom: `calc(env(safe-area-inset-bottom, 0px) + var(--toast-bottom, 88px) + ${toast.lift}px)` }
++              : undefined
++        }
+         className={`pointer-events-none fixed inset-x-0 z-[1000] flex justify-center ${
+           toast?.placement === 'top'
+             ? 'top-[calc(env(safe-area-inset-top,0px)+104px)] px-4'
+diff --git a/src/lib/layout.ts b/src/lib/layout.ts
+index 77e039f..1506a91 100644
+--- a/src/lib/layout.ts
++++ b/src/lib/layout.ts
+@@ -16,6 +16,14 @@ export const LAYOUT = {
+   toastBottomDefault: 88,
+   /** 홈의 '+ 새 일정' FAB(70~120px)을 피하는 아래 여백(px) */
+   toastBottomHome: 140,
++  /**
++   * v23.123 ① — 일정 화면 하단 고정 액션 바('+ 장소 추가'·'메모') 위로 토스트를 올리는 높이(px).
++   * 기본 88px + 이 값(58) = 146px → 액션 바(높이 54px · 탭바 위 9px) 윗변에서 16px 위에 뜬다.
++   * 액션 바가 화면 아래에 닿아 있을 때의 실측(390×844: 바 714~768 · 768 + 9 + 54 + 16 = 847−844 … 146px)이다.
++   */
++  toastLiftActionBar: 58,
++  /** 액션 바 위 토스트 ↔ 액션 바 윗변 사이 간격(px) */
++  toastActionBarGap: 16,
+   /** 상단 토스트가 떠 있는 동안 일정 헤더 안에서 비워 주는 높이(px) */
+   toastTopSpacer: 38,
+   /** 첫 조작 안내 줄('누르면 닫기 · 길게 누르면 유지')까지 함께 뜰 때의 자리 확보(px) */
+@@ -30,6 +38,22 @@ export const LAYOUT = {
+   scrollCorrectionDelay: 60,
+ } as const;
+ 
++/**
++ * v23.123 ① — 하단 고정 액션 바('+ 장소 추가'·메모) 윗변에서 16px 위에 토스트를 띄우기 위한 lift(px).
++ * 액션 바는 본문 흐름의 끝에 있어 스크롤 위치에 따라 화면에서의 높이가 달라진다 —
++ * 그래서 고정 숫자가 아니라 **누르는 순간의 바 위치**로 계산한다(바가 화면 밖이면 0 = 기본 88px 위치).
++ *   예) 390×844 · 바 윗변 714 → 844 − 714 + 16 − 88 = 58 (= LAYOUT.toastLiftActionBar)
++ *       844 · 바 윗변 674(맨 아래까지 스크롤) → 98 → 토스트 아랫변 658 = 바 윗변 − 16
++ */
++export function toastLiftAboveActionBar(
++  barTop: number | null | undefined,
++  viewportHeight: number,
++  toastBottom: number = LAYOUT.toastBottomDefault,
++): number {
++  if (barTop == null || !Number.isFinite(barTop) || !Number.isFinite(viewportHeight) || barTop >= viewportHeight) return 0;
++  return Math.max(0, Math.round(viewportHeight - barTop + LAYOUT.toastActionBarGap - toastBottom));
++}
++
+ /**
+  * 상단 토스트와 그 아래 띠가 겹치지 않고 최소 간격을 지키는지 — 화면 검사·회귀 체크의 기준.
+  * 두 값은 뷰포트 기준 top/bottom(px).
+diff --git a/src/lib/mapCopy.ts b/src/lib/mapCopy.ts
+index 738ecab..67d5ace 100644
+--- a/src/lib/mapCopy.ts
++++ b/src/lib/mapCopy.ts
+@@ -58,11 +58,13 @@ export const MAP_TEXT = {
+     /* v23.112 ④ — '지금 안 떠서' 구어를 걷고 원인·상태 중심의 담백한 한 줄로('연결이 안 돼 … 기본 지도로 보여요').
+        날씨 폴백 줄('날씨 연결이 안 돼요')과 같은 '… 연결이 안 돼' 원칙을 쓰고, 360px 한 줄 폭은 그대로 유지한다. */
+     /* v23.119 ⑥ — 지금 보는 지도가 무엇인지 헷갈리지 않게 '기본 지도(OSM)'로 밝힌다(Haiku 5.5 제안). */
+-    ko: '구글맵 연결이 안 돼 기본 지도(OSM)로 보여요',
++    /* v23.123 ⑥ — Haiku 5.5: 폴백이 계속되는 이유만 있고 언제 구글맵으로 돌아오는지가 없다. 한 줄 계약(360px 잘림 0)을
++       지키도록 '연결되면 자동 전환'을 뒤에 붙이고 '로 보여요'를 줄여 담는다(실측 360 한 줄). */
++    ko: '구글맵 연결이 안 돼 기본 지도(OSM) · 연결 시 자동 전환',
+     en: 'Google Maps unavailable — basic map (OSM)',
+   },
+   switchFallbackHintKakao: {
+-    ko: '카카오맵 연결이 안 돼 기본 지도(OSM)로 보여요',
++    ko: '카카오맵 연결이 안 돼 기본 지도(OSM) · 연결 시 자동 전환',
+     en: 'Kakao Map unavailable — basic map (OSM)',
+   },
+ 
+diff --git a/src/lib/version.ts b/src/lib/version.ts
+index 220988e..9b70299 100644
+--- a/src/lib/version.ts
++++ b/src/lib/version.ts
+@@ -7,7 +7,7 @@
+  *
+  * `scripts/v239-unit-entry.ts` 가 `package.json`·`public/sw.js` 와 이 값을 대조한다.
+  */
+-export const APP_VERSION = '0.8.122';
+-export const BUILD_TAG = 'v23.122';
++export const APP_VERSION = '0.8.123';
++export const BUILD_TAG = 'v23.123';
+ export const APP_VERSION_LABEL = `${APP_VERSION} (${BUILD_TAG})`;
+ export const SW_CACHE_VERSION = `moaplan-${BUILD_TAG}`;

@@ -1,12 +1,12 @@
 /**
- * v23.122 단위 검증 — v23.118 3자 외부 평가(평균 8.3 · 목표 8.5) 후보 6건을 무료·웹 범위에서 해소.
+ * v23.123 단위 검증 — v23.118 3자 외부 평가(평균 8.3 · 목표 8.5) 후보 6건을 무료·웹 범위에서 해소.
  *   ① 05h 핀 1곳 다음 행동 힌트를 카드 헤더 바로 아래로 — 지도 조작 바 위 · map-note 각주 밖(첫 뷰포트 안)
  *   ② 05-paywall-boundary 상단 요약 다이어트 — 배지 22px · 옵션 카드 py-1 · 예시 2열 leading-[15px] · 격자 gap-y 2px · 약관·CTA 여백 축소(문구·testid 그대로)
  *   ③ 03c 배지 줄 간격(gap-1 · px-1.5 · ≤380 은 종전 값) · 근거 상자 여백 · 핵심 제약 strong(BadgeDetailText · innerText 원문 유지)
  *   ④ 게스트 수동 이관 단계별 안내 — 경로 두 줄 앞 그림 번호(::before 1·2) · guest-sheet-path-help · guest-restore-howto 2단계
  *   ⑤ 무료 한도 임박 경고·백업 권유 — receipt-limit-soon(남은 1장) · ai-limit-soon(남은 1회)
  *   ⑥ 지도 폴백 힌트에 '기본 지도(OSM)' 표기 — MAP_TEXT switchFallbackHintGoogle/Kakao
- *   ⑦ 버전·서비스워커 일치(0.8.122 / v23.122) · 검사 3종 등록
+ *   ⑦ 버전·서비스워커 일치(0.8.123 / v23.123) · 검사 3종 등록
  *   ⑧ 무료 원칙·보류 항목 불변 · animate-spin motion-reduce 동반
  *
  *   npm run verify:v23119:unit
@@ -83,7 +83,7 @@ check("② 05-paywall-boundary 상단 요약 다이어트 — 배지 py-0.5 · �
 /* ③ */
 check("③ 03c 배지·설명 간격 + 핵심 제약 굵게 — gap-1 px-1.5(≤380 은 gap-0.5 px-1) · 근거 상자 mt-1 px-2.5 py-0.5 leading-[17px] · BadgeDetailText strong", () => {
   const rm = code('src/components/plan/RouteMap.tsx');
-  ok(/<div className=\"mb-1 -mx-1 flex flex-wrap items-center gap-x-0\.5 gap-y-1 max-\[380px\]:mx-0\" data-testid=\"map-badges\">/.test(rm), '배지 줄 간격이 v23.122 ② 규칙(gap-x-0.5 · gap-y-1 · -mx-1) 이 아니다');
+  ok(/<div className=\"mb-1 -mx-1 flex flex-wrap items-center gap-x-0\.5 gap-y-1 max-\[380px\]:mx-0\" data-testid=\"map-badges\">/.test(rm), '배지 줄 간격이 v23.123 ② 규칙(gap-x-0.5 · gap-y-1 · -mx-1) 이 아니다');
   for (const tone of ['bg-[#F2F4F6] px-1 py-0 text-[12px] font-bold tracking-tight text-ink-soft', 'bg-[#FFF7E8] px-1 py-0 text-[12px] font-bold tracking-tight text-[#9A6A00]']) {
     const n = rm.split(tone).length - 1;
     ok(n === 3 || n === 1, `배지 좌우 여백 규칙(${tone.slice(0, 14)}) 수가 다르다: ${n}`);
@@ -142,9 +142,9 @@ check("⑤ 무료 한도 임박 경고·백업 권유 — receipt-limit-soon(남
 
 /* ⑥ */
 check("⑥ 지도 폴백 힌트 '기본 지도(OSM)' 표기 — MAP_TEXT switchFallbackHintGoogle/Kakao · 13px 한 줄 유지", () => {
-  ok(MAP_TEXT.switchFallbackHintGoogle.ko === '구글맵 연결이 안 돼 기본 지도(OSM)로 보여요', MAP_TEXT.switchFallbackHintGoogle.ko);
+  ok(MAP_TEXT.switchFallbackHintGoogle.ko === '구글맵 연결이 안 돼 기본 지도(OSM) · 연결 시 자동 전환', MAP_TEXT.switchFallbackHintGoogle.ko);
   ok(MAP_TEXT.switchFallbackHintGoogle.en === 'Google Maps unavailable — basic map (OSM)', MAP_TEXT.switchFallbackHintGoogle.en);
-  ok(MAP_TEXT.switchFallbackHintKakao.ko === '카카오맵 연결이 안 돼 기본 지도(OSM)로 보여요', MAP_TEXT.switchFallbackHintKakao.ko);
+  ok(MAP_TEXT.switchFallbackHintKakao.ko === '카카오맵 연결이 안 돼 기본 지도(OSM) · 연결 시 자동 전환', MAP_TEXT.switchFallbackHintKakao.ko);
   ok(MAP_TEXT.switchFallbackHintKakao.en === 'Kakao Map unavailable — basic map (OSM)', MAP_TEXT.switchFallbackHintKakao.en);
   ok(MAP_TEXT.fallbackWhyShort.ko === '구글맵이 지금 안 떠서예요', 'fallbackWhyShort 계약이 바뀌었다(해외 배지)');
   const rm = code('src/components/plan/RouteMap.tsx');
@@ -152,18 +152,18 @@ check("⑥ 지도 폴백 힌트 '기본 지도(OSM)' 표기 — MAP_TEXT switchF
   ok(hintAt > 0 && /text-\[13px\] font-semibold leading-\[18px\] text-ink-soft/.test(rm.slice(hintAt - 500, hintAt + 600)), '폴백 힌트 13px 규칙이 바뀌었다');
   const pf = code('src/components/map/PlaceFullMap.tsx');
   ok(pf.includes('switchFallbackHintGoogle'), 'PlaceFullMap 이 같은 문구를 쓰지 않는다');
-  return "switchFallbackHintGoogle '구글맵 연결이 안 돼 기본 지도(OSM)로 보여요' · Kakao 도 (OSM) · en 'basic map (OSM)'";
+  return "switchFallbackHintGoogle '구글맵 연결이 안 돼 기본 지도(OSM) · 연결 시 자동 전환' · Kakao 도 (OSM) · en 'basic map (OSM)'";
 });
 
 /* ⑦ */
-check('⑦ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.122 검사 3종 등록', () => {
+check('⑦ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.123 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.122' && BUILD_TAG === 'v23.122', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.123' && BUILD_TAG === 'v23.123', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.122', pkg.version);
+  ok(pkg.version === '0.8.123', pkg.version);
   for (const name of ['verify:v23119:unit', 'verify:v23119', 'v23119-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -212,5 +212,5 @@ check('⑧ 무료 원칙·보류 항목 불변 · animate-spin motion-reduce 동
 });
 
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.122 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.123 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

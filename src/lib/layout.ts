@@ -16,6 +16,14 @@ export const LAYOUT = {
   toastBottomDefault: 88,
   /** 홈의 '+ 새 일정' FAB(70~120px)을 피하는 아래 여백(px) */
   toastBottomHome: 140,
+  /**
+   * v23.123 ① — 일정 화면 하단 고정 액션 바('+ 장소 추가'·'메모') 위로 토스트를 올리는 높이(px).
+   * 기본 88px + 이 값(58) = 146px → 액션 바(높이 54px · 탭바 위 9px) 윗변에서 16px 위에 뜬다.
+   * 액션 바가 화면 아래에 닿아 있을 때의 실측(390×844: 바 714~768 · 768 + 9 + 54 + 16 = 847−844 … 146px)이다.
+   */
+  toastLiftActionBar: 58,
+  /** 액션 바 위 토스트 ↔ 액션 바 윗변 사이 간격(px) */
+  toastActionBarGap: 16,
   /** 상단 토스트가 떠 있는 동안 일정 헤더 안에서 비워 주는 높이(px) */
   toastTopSpacer: 38,
   /** 첫 조작 안내 줄('누르면 닫기 · 길게 누르면 유지')까지 함께 뜰 때의 자리 확보(px) */
@@ -29,6 +37,22 @@ export const LAYOUT = {
   /** 펼침 직후 자동 스크롤 보정을 재는 지연(ms) */
   scrollCorrectionDelay: 60,
 } as const;
+
+/**
+ * v23.123 ① — 하단 고정 액션 바('+ 장소 추가'·메모) 윗변에서 16px 위에 토스트를 띄우기 위한 lift(px).
+ * 액션 바는 본문 흐름의 끝에 있어 스크롤 위치에 따라 화면에서의 높이가 달라진다 —
+ * 그래서 고정 숫자가 아니라 **누르는 순간의 바 위치**로 계산한다(바가 화면 밖이면 0 = 기본 88px 위치).
+ *   예) 390×844 · 바 윗변 714 → 844 − 714 + 16 − 88 = 58 (= LAYOUT.toastLiftActionBar)
+ *       844 · 바 윗변 674(맨 아래까지 스크롤) → 98 → 토스트 아랫변 658 = 바 윗변 − 16
+ */
+export function toastLiftAboveActionBar(
+  barTop: number | null | undefined,
+  viewportHeight: number,
+  toastBottom: number = LAYOUT.toastBottomDefault,
+): number {
+  if (barTop == null || !Number.isFinite(barTop) || !Number.isFinite(viewportHeight) || barTop >= viewportHeight) return 0;
+  return Math.max(0, Math.round(viewportHeight - barTop + LAYOUT.toastActionBarGap - toastBottom));
+}
 
 /**
  * 상단 토스트와 그 아래 띠가 겹치지 않고 최소 간격을 지키는지 — 화면 검사·회귀 체크의 기준.

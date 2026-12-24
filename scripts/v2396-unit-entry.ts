@@ -45,8 +45,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.122', BUILD_TAG);
-  ok(pkg.version === '0.8.122', pkg.version);
+  ok(BUILD_TAG === 'v23.123', BUILD_TAG);
+  ok(pkg.version === '0.8.123', pkg.version);
   for (const name of ['verify:v2397:unit', 'verify:v2397', 'v2397-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -132,7 +132,7 @@ check("④ 지도 로딩 보조 버튼 — GoogleMapView '기본 지도로 바�
 /* ⑤ */
 check("⑤ 페이월 '패스에서 열려요' 포토북 행 정렬 통일 — 다른 칸과 같은 한 칸(col-span-2 · flex justify-between · 24px) · 문구·격자·3,900원 1곳 유지", () => {
   const pro = code('src/components/ProModal.tsx');
-  ok(/<ul className="mt-0\.5 grid grid-cols-2 gap-x-1 gap-y-\[2px\] text-\[12px\]">/.test(pro), '격자 간격이 바뀌었다(v23.122 ② gap-y 2px)');
+  ok(/<ul className="mt-0\.5 grid grid-cols-2 gap-x-1 gap-y-\[2px\] text-\[12px\]">/.test(pro), '격자 간격이 바뀌었다(v23.123 ② gap-y 2px)');
   ok(!/col-span-2 grid grid-cols-2 gap-x-1/.test(pro), '빈 반쪽 칸을 남기던 두 칸 포토북 행이 남았다');
   const liAt = pro.indexOf('<li className="col-span-2" title={tr(');
   ok(liAt > 0, '포토북 한 칸 li 가 없다');

@@ -40,8 +40,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.122', BUILD_TAG);
-  ok(pkg.version === '0.8.122', pkg.version);
+  ok(BUILD_TAG === 'v23.123', BUILD_TAG);
+  ok(pkg.version === '0.8.123', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -123,7 +123,7 @@ check("④ 게스트 시트·복원 안내 '1/2 → 2/2' 2단계 — 진행 막�
 
   const hs = code('src/components/HomeScreen.tsx');
   const nudge = hs.slice(hs.indexOf('data-testid="home-guest-backup-status"') - 200, hs.indexOf('data-testid="home-guest-backup-status"') + 1400);
-  /* v23.122 ③ — 보이는 줄은 지금 단계(1/2)만, 다음 단계(2/2 로그인 → 복원)는 aria-label 이 맡는다. */
+  /* v23.123 ③ — 보이는 줄은 지금 단계(1/2)만, 다음 단계(2/2 로그인 → 복원)는 aria-label 이 맡는다. */
   for (const word of ['백업 완료 (1/2)', '백업 확인 전 (1/2)', '백업 전 (1/2)']) {
     ok(nudge.includes(word), `홈 백업 상태 줄에 '${word}' 가 없다`);
   }

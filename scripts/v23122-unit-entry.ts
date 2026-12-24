@@ -1,11 +1,11 @@
 /**
- * v23.122 단위 검증 — v23.121 3자 외부 평가(평균 8.1 · Gemini 8.5 / GPT 8.3 / Haiku 7.5) 후보 5건을 무료·웹 범위에서 해소.
+ * v23.123 단위 검증 — v23.121 3자 외부 평가(평균 8.1 · Gemini 8.5 / GPT 8.3 / Haiku 7.5) 후보 5건을 무료·웹 범위에서 해소.
  *   ① 05h '상태만' 라벨 10→12px 상향(목적지 ≥240 · 두 줄 스택 · 토글 폭 유지)
  *   ② 배지 줄 여유 — 제공자 무관 gap-x-0.5(2px)·px-1(4px) 통일 · 390 줄 −mx-1 확장(332→340) · shrink-0 whitespace-nowrap · gap-y-1 래핑
  *   ③ 로그인 진입(게스트 로그아웃) 직전 한 줄 — me-guest-logout-note '게스트 일정이 있으면 먼저 백업하세요 — …'
  *   ④ '상태만' 첫 토스트 순간 캡처 1컷 등록 — v23122-live-shots 02f-live-status-toast · _mk-v23122-1x EXTRA
  *   ⑤ 무료 vs 팀 패스 결제 상태 문구 일관성 — 포토북 '베타 · 실결제 없음 · 30일 체험' · 마이 패스 카드 실결제 없음·스토어 구독 링크 0 · AI 한도 도달 베타 줄
- *   ⑥ 버전·서비스워커 일치(0.8.122 / v23.122) · 검사 3종 등록
+ *   ⑥ 버전·서비스워커 일치(0.8.123 / v23.123) · 검사 3종 등록
  *   ⑦ 무료 원칙·보류 항목 불변 · animate-spin motion-reduce 동반
  *
  *   npm run verify:v23122:unit
@@ -42,7 +42,7 @@ check("① 05h '상태만' 라벨 10→12px 상향 — text-[12px] font-semibold
   ok(/text-\[12px\] font-semibold leading-\[13px\] text-ink-soft/.test(block), "'상태만' 라벨이 12px(행간 13px · ink-soft)로 올라가지 않았다");
   ok(!/text-\[10px\] font-semibold leading-\[11px\] text-ink-soft/.test(block), '옛 10px 라벨이 남아 있다');
   ok(/items-center rounded-full px-1\.5 text-\[10px\] font-bold/.test(block), '토글 버튼 계약(px-1.5 · 10px bold · 알약)이 바뀌었다');
-  ok(/flex flex-col items-start leading-\[11px\]/.test(block), '두 줄 스택이 아니다');
+  ok(/flex flex-col items-start leading-\[13px\]/.test(block), '두 줄 스택이 아니다');
   ok(block.includes("tr('상태만', 'status')"), "'상태만' 문구가 없다");
   ok(/aria-label=\{`\$\{tr\('위치 공유', 'Share location'\)\} \(\$\{t\('plan\.livePromise'\)\}\)`\}/.test(block), 'aria-label 계약이 바뀌었다');
   ok(/title=\{tr\(\s*'위치를 자동으로 보내지 않아요 — 출발·도착 상태만 공유해요'/.test(block), 'title 계약이 바뀌었다');
@@ -120,14 +120,14 @@ check("⑤ 무료 vs 팀 패스 결제 상태 문구 일관성 — 포토북 '�
 });
 
 /* ⑥ */
-check('⑥ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.122 검사 3종 등록', () => {
+check('⑥ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.123 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.122' && BUILD_TAG === 'v23.122', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.123' && BUILD_TAG === 'v23.123', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.122', pkg.version);
+  ok(pkg.version === '0.8.123', pkg.version);
   for (const name of ['verify:v23122:unit', 'verify:v23122', 'v23122-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -180,5 +180,5 @@ check('⑦ 무료 원칙·보류 항목 불변 · animate-spin motion-reduce 동
 });
 
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.122 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.123 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

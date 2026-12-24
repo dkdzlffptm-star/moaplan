@@ -1,11 +1,11 @@
 /**
- * v23.122 화면 검증 (데모, 390×844 · 360×800) — v23.113 3자 평가 후보 5건(무료·웹 범위)의 실제 화면.
- *   ① 01-plan-empty 하단 링크 5종 시각 위계(v23.122 ①) — 보조 3 투명 글자 · 구분점(empty-quick-divider) · 협업 2 브랜드 틴트 알약 · 한 줄 · 넘침 0
- *   ② 00-home-360 게스트 안내문 1줄 압축(v23.122 ②) — '예시 일정 둘러보는 중 · 내 일정 만들면 백업 안내' · h ≤ 22(한 줄) · title/aria 전체 문장 · 넘침 0
- *   ③ 03-map-basic '구글맵 대체' 탭 비활성 시각(v23.122 ③) — 대체 탭 ink-faint·opacity 0.8·회색 테두리 · '대체' 회색 알약 · 기본 지도 활성
- *   ④ 05-paywall-boundary '패스에서 열려요' 설명문 1줄 축약(v23.122 ④) — 390·360 모두 1줄 · fs 12 · 3,900원 1곳 · 넘침 0
- *   ⑤ 06b-guest-restore-prompt 텍스트 다이어트(v23.122 ⑤) — 축약 본문·확인·노트 문구 · 시트 높이 감소 · 넘침 0
- *   ⑥ 버전 0.8.122 (v23.122) · ⑦ pageerror 0
+ * v23.123 화면 검증 (데모, 390×844 · 360×800) — v23.113 3자 평가 후보 5건(무료·웹 범위)의 실제 화면.
+ *   ① 01-plan-empty 하단 링크 5종 시각 위계(v23.123 ①) — 보조 3 투명 글자 · 구분점(empty-quick-divider) · 협업 2 브랜드 틴트 알약 · 한 줄 · 넘침 0
+ *   ② 00-home-360 게스트 안내문 1줄 압축(v23.123 ②) — '예시 일정 둘러보는 중 · 내 일정 만들면 백업 안내' · h ≤ 22(한 줄) · title/aria 전체 문장 · 넘침 0
+ *   ③ 03-map-basic '구글맵 대체' 탭 비활성 시각(v23.123 ③) — 대체 탭 ink-faint·opacity 0.8·회색 테두리 · '대체' 회색 알약 · 기본 지도 활성
+ *   ④ 05-paywall-boundary '패스에서 열려요' 설명문 1줄 축약(v23.123 ④) — 390·360 모두 1줄 · fs 12 · 3,900원 1곳 · 넘침 0
+ *   ⑤ 06b-guest-restore-prompt 텍스트 다이어트(v23.123 ⑤) — 축약 본문·확인·노트 문구 · 시트 높이 감소 · 넘침 0
+ *   ⑥ 버전 0.8.123 (v23.123) · ⑦ pageerror 0
  *
  *   npm run build:demo && npm run verify:v23114
  */
@@ -291,5 +291,5 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.122 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.123 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

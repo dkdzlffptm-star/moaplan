@@ -1,5 +1,5 @@
 /**
- * v23.122 화면 회귀 재개형 병렬 실행기 — 데모 빌드(dist)를 vite preview(4173)로 띄우고
+ * v23.123 화면 회귀 재개형 병렬 실행기 — 데모 빌드(dist)를 vite preview(4173)로 띄우고
  * 넘겨받은 npm 스크립트를 동시 실행한다. 결과를 qa-results/_v23121_screen_status.json 에 즉시 기록해
  * 도구 제한 시간(300s)에 끊겨도 다음 호출에서 남은 것만 이어 돌린다.
  *
@@ -61,7 +61,7 @@ const runOne = (name) => new Promise((resolve) => {
 let workerSeq = 0;
 const worker = async () => {
   const mySeq = workerSeq++;
-  /* v23.122 — 여러 chromium 을 같은 순간에 띄우면 간헐적으로 'Target crashed' 가 나와 시작만 시차를 둔다. */
+  /* v23.123 — 여러 chromium 을 같은 순간에 띄우면 간헐적으로 'Target crashed' 가 나와 시작만 시차를 둔다. */
   if (mySeq > 0) await new Promise((r) => setTimeout(r, mySeq * 7000));
   while (!stopped && idx < todo.length) {
     if (Date.now() - startedAll > budgetSec * 1000) { stopped = true; break; }

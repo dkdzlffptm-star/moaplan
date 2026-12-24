@@ -81,6 +81,7 @@ import {
 /* v23.65 ① — 첫 항목을 담은 순간부터 두는 상주 안내(백업 확인되면 사라짐) */
 import { isBackupConfirmed, readLastBackupAt } from '../../lib/backupMemory';
 import { liveHintSeen, markLiveHintSeen, liveStatusNoteSeen, markLiveStatusNoteSeen } from '../../lib/liveHint';
+import { toastLiftAboveActionBar } from '../../lib/layout';
 import { MAP_TEXT } from '../../lib/mapCopy';
 import { buildScheduleSummary } from '../../lib/scheduleSummary';
 import type { TripDestination } from '../../data/destinations';
@@ -349,7 +350,15 @@ export function PlanScreen({
           'Status only — your location is not sent automatically; the group sees only leaving or arrived.',
         ),
         'default',
-        { duration: 5200 },
+        /* v23.123 ① — 하단 고정 액션 바('+ 장소 추가'·메모)를 덮지 않게 바 위 16px 로 올려 띄운다.
+           바는 흐름 끝에 있어 스크롤 따라 위치가 달라지므로 누르는 순간의 바 윗변으로 lift 를 계산한다(화면 밖이면 0). */
+        {
+          duration: 5200,
+          lift: toastLiftAboveActionBar(
+            document.querySelector('.timeline-action-bar')?.getBoundingClientRect().top ?? null,
+            window.innerHeight,
+          ),
+        },
       );
     }
   }, [showLive, toast, tr]);
@@ -2326,7 +2335,7 @@ export function PlanScreen({
           </button>
         </div>
 
-        <div className="mt-1 flex items-center justify-between gap-1 px-1" data-plan-destination={plan.destination} data-plan-currency={plan.currency}>
+        <div className="mt-1 flex items-center justify-between gap-0.5 px-0.5" data-plan-destination={plan.destination} data-plan-currency={plan.currency}>
           <span className="flex min-w-0 flex-1 items-center gap-1 text-[11px] font-medium text-ink-mute">
             {/* 목적지 줄을 누르면 언제든 도시를 고르고 바꾼다 — 현지 시간·통화도 함께 맞춰진다. */}
             <button
@@ -2412,8 +2421,14 @@ export function PlanScreen({
                * 좌우 여백(px-1.5 = 6px)과 비행기·스위치 사이 간격(gap-1 = 4px)에 쓴다. '상태만'은 ink-faint(2.2:1)
                * → ink-soft(7.4:1)로 올려 10px 작은 글자의 가독성을 보강한다(GPT: 10px 실제 기기 가독성).
                */}
-              <span className="flex flex-col items-start leading-[11px]">
-                <span>{tr('위치 공유', 'Share loc.')}</span>
+              <span className="flex flex-col items-start leading-[13px]">
+                {/* v23.123 ⑤ — Gemini Pro: 첫 줄 '위치 공유'(10px)가 둘째 줄 '상태만'(12px)보다 작아 위계가 뒤집혀 보였다.
+                    첫 줄을 12px bold 로 올려 두 줄 모두 12px 로 맞추고 위계는 굵기·색으로 가른다(켜짐 brand-700 · 꺼짐 ink-soft).
+                    늘어난 폭(≈8px)은 목적지 줄 좌우 여백(px-1→px-0.5, 2px×2)·줄 간격(gap-1→gap-0.5, 2px)·
+                    여행 모드 라벨 왼쪽 여백(pl-1→pl-0.5, 2px)에서 되찾아 목적지 ≥ 240px 계약을 그대로 지킨다. */}
+                <span className="text-[12px] font-bold leading-[13px]" data-testid="plan-live-toggle-label">
+                  {tr('위치 공유', 'Share loc.')}
+                </span>
                 {/* v23.122 ① — Claude Haiku 5.5: '상태만'이 10px 이라 작은 글자 기준(12px)에 못 미쳤다.
                     두 줄 스택의 둘째 줄만 12px(행간 13px)로 올린다 — 첫 줄(38px)보다 짧은 '상태만'(3자 ≈ 29px)이라
                     토글 폭은 그대로(50px)이고 목적지 ≥ 240px 계약도 지킨다(실측 유지). */}
@@ -2424,7 +2439,7 @@ export function PlanScreen({
             </button>
             <span className="h-3 w-px shrink-0 bg-[#EDF0F3]" aria-hidden />
             <label
-              className="flex min-h-[32px] shrink-0 items-center gap-1 whitespace-nowrap pl-1 pr-1 text-[10px] font-semibold text-ink-soft"
+              className="flex min-h-[32px] shrink-0 items-center gap-1 whitespace-nowrap pl-0.5 pr-1 text-[10px] font-semibold text-ink-soft"
               title={tr('여행 모드 — 켜면 현지 시각·환율·날씨·항공편을 함께 보여 줘요', 'Travel mode · turns on local time, rates, weather and flights')}
             >
               {/*

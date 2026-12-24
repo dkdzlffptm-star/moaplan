@@ -22,6 +22,11 @@ export interface ToastOptions {
    * 자리 확보 상자(`data-plan-toast-spacer`)가 같은 높이만큼 비어 현지 시각·환율 카드를 밀어 준다(겹침 0).
    */
   placement?: 'top' | 'bottom';
+  /**
+   * v23.123 ① — 하단 토스트를 기본 위치(--toast-bottom)보다 이만큼(px) 더 위로 올린다.
+   * 일정 화면의 '상태만' 첫 안내가 하단 고정 액션 바('+ 장소 추가'·메모)를 덮던 것을 바 위 16px 로 피한다.
+   */
+  lift?: number;
 }
 
 interface ToastItem {
@@ -32,6 +37,7 @@ interface ToastItem {
   /** 표시 시간 — 되돌림 버튼이 사라지기까지의 남은 시간을 막대로 보여 준다. */
   duration: number;
   placement: 'top' | 'bottom';
+  lift?: number;
 }
 
 interface ToastContextValue {
@@ -106,7 +112,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     remainingMs.current = duration;
     startedMs.current = Date.now();
     pressAt.current = 0;
-    setToast({ id: Date.now(), message, tone, action: options.action, duration, placement: options.placement ?? 'bottom' });
+    setToast({ id: Date.now(), message, tone, action: options.action, duration, placement: options.placement ?? 'bottom', lift: options.lift });
     timer.current = window.setTimeout(() => setToast(null), duration);
   }, [clearSuppress]);
 
@@ -195,7 +201,14 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         data-placement={toast?.placement ?? 'bottom'}
         /* v23.103 ⑤ — 상단 알약 위치는 layout.ts 공통 상수(LAYOUT.toastTopOffset = 104)로도 건다.
            Tailwind 클래스(정적 스캔)는 그대로 두고, 같은 값을 한 곳에서 읽는다. */
-        style={toast?.placement === 'top' ? { top: `calc(env(safe-area-inset-top, 0px) + ${LAYOUT.toastTopOffset}px)` } : undefined}
+        /* v23.123 ① — lift 가 있으면 하단 기본 위치에 그만큼 더해 액션 바 위로 올린다(하단 고정 바와 겹침 0). */
+        style={
+          toast?.placement === 'top'
+            ? { top: `calc(env(safe-area-inset-top, 0px) + ${LAYOUT.toastTopOffset}px)` }
+            : toast?.lift
+              ? { bottom: `calc(env(safe-area-inset-bottom, 0px) + var(--toast-bottom, 88px) + ${toast.lift}px)` }
+              : undefined
+        }
         className={`pointer-events-none fixed inset-x-0 z-[1000] flex justify-center ${
           toast?.placement === 'top'
             ? 'top-[calc(env(safe-area-inset-top,0px)+104px)] px-4'

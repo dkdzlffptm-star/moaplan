@@ -506,51 +506,34 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
           </button>
         )}
         {!pro && (
-          /* v23.121 ② — Claude Haiku 5.5 1순위: CTA('결제 없이 30일 체험 켜기')와 옵션 카드의 '출시 후 3,900원'이
-             한 화면에 있어 "누르면 결제되나"로 읽힐 여지가 남았다. CTA **바로 아래**에 지금 일어나는 일과
-             30일 뒤를 녹색 한 줄로 못 박는다 — 실제 결제 없음 · 30일 뒤 자동으로 무료 플랜으로 돌아감.
-             금액은 옵션 카드 한 곳(3,900원 1회)·'베타'는 기준 줄 한 곳 계약 그대로(둘 다 여기 쓰지 않는다). */
-          <p
-            className="mt-1.5 text-center text-[12px] font-bold leading-snug text-[#0B6B4F]"
-            data-testid="pro-cta-nopay"
-          >
-            {tr(
-              '실제 결제 없음 — 30일 뒤 자동으로 무료 플랜으로 돌아가요',
-              'No real payment — returns to the free plan after 30 days',
-            )}
-          </p>
-        )}
-        {!pro && (
-          /* v23.61 ② — 결제 오해 제거용 한 줄. 예전에는 이 줄이 버튼 **위**에 있었고 문장이
-             '결제 없이 30일이 켜져요 · 갱신·해지 없음' 이었다. 버튼 아래로 내리고 "지금은 결제 없음,
-             정식 요금은 출시 때 따로"를 한 문장으로 합쳐 자동 결제로 읽히지 않게 한다.
-             v23.67 ④ — 베타 칩을 현재 상태를 완전히 말하는 **한 곳**으로 정리한다(Claude 2순위):
-             '베타 · 실결제 없이 30일'(기간까지 말한다) + 고지는 금액 안내만('정식 요금은 출시 때 따로 안내').
-             '결제 없음'이 칩·고지 두 곳에 겹치지 않게 고지에서 걸었고, 고지 문장 안에 '베타' 금지(v2340 계약)는 유지.
-             무료·금액 1회 계약(v2344 ④)은 그대로 — 금액은 위 기준 줄 한 곳에만 있다. */
+          /* v23.123 ② — Claude Haiku 5.5: 체험 CTA 아래 녹색 줄('실제 결제 없음 — 30일 뒤 자동으로 무료 플랜으로 돌아가요')과
+             노란 칩('실결제 없음')이 같은 말을 두 번 했다. 두 고지를 노란 상자 하나로 합친다 —
+             첫 줄 [실결제 없음] 누르면 바로 켜져요 · 둘째 줄 30일 뒤 자동으로 무료 플랜으로 돌아가요.
+             '실결제' 표현은 칩 한 곳에만, 금액은 옵션 카드 한 곳(3,900원 1회)·'베타'는 기준 줄 한 곳 계약 그대로(둘 다 여기 쓰지 않는다). */
           <div
-            className="mt-1.5 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 rounded-xl bg-[#FFF9EC] px-2 py-1 ring-1 ring-[#FBE7B5]"
+            className="mt-1.5 rounded-xl bg-[#FFF9EC] px-2 py-1 ring-1 ring-[#FBE7B5] text-center"
             data-testid="pro-cta-note-row"
           >
-            <span
-              className="shrink-0 rounded-full bg-[#FBE7B5] px-1.5 py-[1px] text-[12px] font-extrabold tracking-wide text-[#7A5A12]"
-              data-testid="pro-cta-beta-chip"
-            >
-              {/* v23.98 ③ — '베타'는 위 기준 줄 한 곳에만. 칩은 지금 조건(무료·실결제 없음)만 짧게 말한다. */}
-              {tr('실결제 없음', 'No real payment')}
-            </span>
-            {/*
-             * v23.99 ① — CTA 아래 고지와 칩을 **한 문장으로 고정**한다(Claude Haiku 5.5 5 수익 7.0 · 공통 병목:
-             * '지금은 베타 기간'과 '출시 후 3,900원'을 함께 읽어야 과금 여부가 분명해지던 문제).
-             * 칩이 지금 조건(무료·실결제 없음)을, 오른쪽 문장이 누르는 동작을 이어 말한다.
-             * v23.103 ② — '출시 후' 조건은 기준 줄 한 곳이 맡고, 고지는 누른 뒤 일어나는 일만 말한다.
-             * 금액은 옵션 카드 '출시 후 3,900원' 한 곳(v23.43 ④)·'베타'는 기준 줄 한 곳(v23.98 ③) 계약도 그대로다.
-             */}
-            {/* v23.109 ① — 360 한 줄: 고지는 동작만. */}
-            <p className="whitespace-nowrap text-center text-[12.5px] font-bold leading-relaxed text-[#6B4A08]" data-testid="pro-beta-note">
+            <div className="flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1">
+              <span
+                className="shrink-0 rounded-full bg-[#FBE7B5] px-1.5 py-[1px] text-[12px] font-extrabold tracking-wide text-[#7A5A12]"
+                data-testid="pro-cta-beta-chip"
+              >
+                {/* v23.98 ③ — '베타'는 위 기준 줄 한 곳에만. 칩은 지금 조건(무료·실결제 없음)만 짧게 말한다. */}
+                {tr('실결제 없음', 'No real payment')}
+              </span>
+              <p className="whitespace-nowrap text-center text-[12.5px] font-bold leading-relaxed text-[#6B4A08]" data-testid="pro-beta-note">
+                {tr(
+                  '누르면 바로 켜져요',
+                  'Turns on right away',
+                )}
+              </p>
+            </div>
+            {/* v23.123 02 — 30일 뒤 동작은 같은 상자 둘째 줄로 합친다(녹색 강조 유지 · 12px · 390/360 한 줄). */}
+            <p className="whitespace-nowrap text-center text-[12px] font-bold leading-[17px] text-[#0B6B4F]" data-testid="pro-cta-after">
               {tr(
-                '누르면 바로 켜져요',
-                'Turns on right away',
+                '30일 뒤 자동으로 무료 플랜으로 돌아가요',
+                'After 30 days it returns to the free plan',
               )}
             </p>
           </div>

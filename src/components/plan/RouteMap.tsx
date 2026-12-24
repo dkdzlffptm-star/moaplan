@@ -638,7 +638,7 @@ export function RouteMap({
           {switchFallbackHint && (
             /* v23.111 ② — 12px → 13px (Haiku 5.5: 모바일 가독성 우려). 360px 에서도 한국어·영어 모두 한 줄(잘림 0)을 실측 확인한다. */
             <p
-              className="flex items-center gap-1 border-t border-[#F2F4F6] bg-[#F7FAFF] px-2.5 py-1 text-[13px] font-semibold leading-[18px] text-ink-soft"
+              className="flex items-center gap-1 border-t border-[#F2F4F6] bg-[#F7FAFF] px-2.5 py-1 text-[13px] font-semibold leading-[18px] text-ink-soft max-[380px]:gap-0.5 max-[380px]:px-2"
               data-testid="map-switch-fallback-hint"
               role="status"
             >

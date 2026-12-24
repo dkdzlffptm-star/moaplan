@@ -177,7 +177,7 @@ try {
       pay.groups.every((g) => g.fs === 12 && g.lh === 18) &&
       facts.every((f) => pay.text.includes(f)) && pay.hasBullet === false &&
       pay.money === 1 &&
-      (pay.h ?? 999) <= 450 /* v23.122 ① 불릿화로 문단 줄 수 증가(실측 398) — 410 이하 유지 */ && pay.scrollW <= w; /* v23.95 ④ 베타 기간 문장 +18px */
+      (pay.h ?? 999) <= 450 /* v23.123 ① 불릿화로 문단 줄 수 증가(실측 398) — 410 이하 유지 */ && pay.scrollW <= w; /* v23.95 ④ 베타 기간 문장 +18px */
     record(
       `① ${w}px — 페이월 이용 안내 3묶음(지금 (베타) / 정식 출시 후 / 데이터·복원 · 12px/18px) · 불릿 7줄 제거 · 약관 사실 유지 · h ≤ ${w === 390 ? 280 : 320} · 3,900원 1곳 · 넘침 0`,
       okPay,
@@ -325,7 +325,7 @@ try {
     (follow.strip?.h ?? 999) <= 48 &&
     follow.strip?.left >= 0 && (follow.strip?.right ?? 9999) <= follow.vw && follow.scrollW <= 390;
   record(
-    "③ 390px — 랜드마크 1탭 뒤 '지도에 1번 핀이 찍혔어요' 안내 + [다음 장소 추가](브랜드 주 버튼)·닫기(상단 [지도 보기] 0 · v23.122 ②) · 토스트 'Day 1에 추가했어요 · 장소' · 한 줄 h ≤ 48 · 넘침 0",
+    "③ 390px — 랜드마크 1탭 뒤 '지도에 1번 핀이 찍혔어요' 안내 + [다음 장소 추가](브랜드 주 버튼)·닫기(상단 [지도 보기] 0 · v23.123 ②) · 토스트 'Day 1에 추가했어요 · 장소' · 한 줄 h ≤ 48 · 넘침 0",
     okFollow,
     follow.strip ? `strip ${follow.strip.w}×${follow.strip.h}@${follow.strip.left}~${follow.strip.right} · text \"${follow.text?.text}\" fs=${follow.text?.fs} · map ${follow.map?.w}×${follow.map?.h} ${follow.map?.bg} · add ${follow.add?.w}×${follow.add?.h} · close aria=\"${follow.close?.aria}\" · toast \"${toastSeen}\" → 토스트 사라진 뒤 배너 · scrollW=${follow.scrollW}` : `안내 없음(chip=${chipName || '없음'})`,
   );
@@ -338,7 +338,7 @@ try {
     return { mapTop: m ? Math.round(m.top) : null, vh: window.innerHeight, strip: Boolean(strip), mapBtn: Boolean(strip?.querySelector('[data-testid="landmark-next-map"]')), addBg: add ? getComputedStyle(add).backgroundColor : null };
   });
   record(
-    '③-b 상단 띠 [지도 보기] 없음(v23.122 ② — 지도 카드와 중복 동선 정리) · 지도 카드는 바로 아래 화면 안(0 ≤ top ≤ 600) · [다음 장소 추가]가 브랜드 주 버튼',
+    '③-b 상단 띠 [지도 보기] 없음(v23.123 ② — 지도 카드와 중복 동선 정리) · 지도 카드는 바로 아래 화면 안(0 ≤ top ≤ 600) · [다음 장소 추가]가 브랜드 주 버튼',
     afterMap.strip === true && afterMap.mapBtn === false && afterMap.addBg === 'rgb(49, 134, 255)' && afterMap.mapTop !== null && afterMap.mapTop >= 0 && afterMap.mapTop <= 600,
     `mapTop=${afterMap.mapTop} (vh=${afterMap.vh}) · mapBtn=${afterMap.mapBtn} · addBg=${afterMap.addBg}`,
   );

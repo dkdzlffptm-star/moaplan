@@ -10,7 +10,7 @@
  *      전환 기록 지우면 사라짐 · 390
  *   ⑤ 장소 카드 데이터 출처 한 줄 — 일정 카드 item-data-source(해외: OpenStreetMap 기반 · 평점·영업시간 없음 · 직선거리 추정 · 12px) ·
  *      장소 상세 시트 place-data-source · 390
- *   ⑧ 버전 0.8.122 (v23.122) · ⑨ pageerror 0
+ *   ⑧ 버전 0.8.123 (v23.123) · ⑨ pageerror 0
  *
  *   npm run build:demo && npm run verify:v23104
  */
@@ -192,7 +192,7 @@ try {
       const P = await readPay();
       const basisText = P.basis?.text ?? '';
       record(
-        (w === 390 ? '②-1 390px' : '②-2 360px') + " — 05 페이월: CTA '결제 없이 30일 체험 켜기' · 칩 '실결제 없음' · 고지 한 줄 · 무료 한도 기준 줄이 '패스에서 열려요' 격자 안(상단 회색 상자 0 · 숫자 2회/30장 되풀이 0) · v23.122 지금→출시 후 한 줄 상태 띠 · 카드 ≤ CTA 위 − 20 · 3,900원 1곳 · 베타 1곳 · 넘침 0",
+        (w === 390 ? '②-1 390px' : '②-2 360px') + " — 05 페이월: CTA '결제 없이 30일 체험 켜기' · 칩 '실결제 없음' · 고지 한 줄 · 무료 한도 기준 줄이 '패스에서 열려요' 격자 안(상단 회색 상자 0 · 숫자 2회/30장 되풀이 0) · v23.123 지금→출시 후 한 줄 상태 띠 · 카드 ≤ CTA 위 − 20 · 3,900원 1곳 · 베타 1곳 · 넘침 0",
         Boolean(P.cta && P.chip && P.betaNote && P.now && P.launch && P.basis && P.freeNote) &&
           P.title === '패스에서 열려요' && P.cta?.text === '결제 없이 30일 체험 켜기' && P.chip?.text === '실결제 없음' && P.betaNote?.text === '누르면 바로 켜져요' &&
           P.now?.text === '지금 베타 · 이 기기만' && P.launch?.text === '출시 후 1명 결제 · 최대 10명' && Math.abs((P.now?.top ?? 0) - (P.launch?.top ?? 99)) <= 2 &&

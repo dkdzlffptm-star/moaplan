@@ -6,7 +6,7 @@
  *   ② 05i 로그인 아코디언 문구 압축 — '로그인해도 이 일정은 계정으로 안 넘어가요 — 백업 파일로 옮기고 · 카카오는 새 계정이에요'
  *      (두 곳) · 390·360 에서 2줄(3줄→2줄) · 옛 3줄 문장 0
  *   ③ '구글맵 대체' 탭 직하단 이유 힌트 — map-controls-bar 바로 아래 map-switch-fallback-hint
- *      MAP_TEXT.switchFallbackHintGoogle '구글맵 연결이 안 돼 기본 지도(OSM)로 보여요' · 하단 map-fallback-reason 제거(과한 중복 정리)
+ *      MAP_TEXT.switchFallbackHintGoogle '구글맵 연결이 안 돼 기본 지도(OSM) · 연결 시 자동 전환' · 하단 map-fallback-reason 제거(과한 중복 정리)
  *   ④ 00-home-360 클리핑은 앱 결함이 아니라 캡처 스크롤 위치 탓 → live-shots 가 스크롤 끝(00-home-360-bottom)과
  *      맨 위(00-home-360)를 구분해 촬영(맨 위 컷은 scrollTo(0,0) 뒤)
  *   ⑤ 버전·서비스워커 일치(0.8.110 / v23.110) · 검사 3종 등록
@@ -82,10 +82,10 @@ check("② 05i 로그인 아코디언 문구 압축 — '로그인해도 이 일
 });
 
 /* ③ */
-check("③ '구글맵 대체' 탭 직하단 이유 힌트 — map-switch-fallback-hint(MAP_TEXT.switchFallbackHintGoogle '구글맵 연결이 안 돼 기본 지도(OSM)로 보여요') · 하단 map-fallback-reason 제거", () => {
-  ok(MAP_TEXT.switchFallbackHintGoogle.ko === '구글맵 연결이 안 돼 기본 지도(OSM)로 보여요', 'switchFallbackHintGoogle.ko 계약이 바뀌었다');
+check("③ '구글맵 대체' 탭 직하단 이유 힌트 — map-switch-fallback-hint(MAP_TEXT.switchFallbackHintGoogle '구글맵 연결이 안 돼 기본 지도(OSM) · 연결 시 자동 전환') · 하단 map-fallback-reason 제거", () => {
+  ok(MAP_TEXT.switchFallbackHintGoogle.ko === '구글맵 연결이 안 돼 기본 지도(OSM) · 연결 시 자동 전환', 'switchFallbackHintGoogle.ko 계약이 바뀌었다');
   ok(MAP_TEXT.switchFallbackHintGoogle.en === 'Google Maps unavailable — basic map (OSM)', 'switchFallbackHintGoogle.en 이 바뀌었다');
-  ok(MAP_TEXT.switchFallbackHintKakao.ko === '카카오맵 연결이 안 돼 기본 지도(OSM)로 보여요', 'switchFallbackHintKakao.ko 계약이 바뀌었다');
+  ok(MAP_TEXT.switchFallbackHintKakao.ko === '카카오맵 연결이 안 돼 기본 지도(OSM) · 연결 시 자동 전환', 'switchFallbackHintKakao.ko 계약이 바뀌었다');
   ok(MAP_TEXT.fallbackWhyShort.ko === '구글맵이 지금 안 떠서예요', 'fallbackWhyShort 계약이 바뀌었다(해외 배지·sr-only 가 쓴다)');
   const rm = code('src/components/plan/RouteMap.tsx');
   ok(/const switchFallbackHint = fallbackNoticeActive/.test(rm), 'switchFallbackHint 조건이 없다');
@@ -96,14 +96,14 @@ check("③ '구글맵 대체' 탭 직하단 이유 힌트 — map-switch-fallbac
   const hintBlock = rm.slice(hintAt - 500, hintAt + 600);
   ok(/switchFallbackHint\.ko, switchFallbackHint\.en/.test(hintBlock), '힌트가 MAP_TEXT.switchFallbackHint 를 쓰지 않는다');
   ok(/border-t border-\[#F2F4F6\] bg-\[#F7FAFF\]/.test(hintBlock), '힌트 줄 배경·구분선이 다르다');
-  ok(/text-\[13px\] font-semibold leading-\[18px\] text-ink-soft/.test(hintBlock), '힌트 줄이 13px ink-soft 가 아니다(v23.122 ②)');
+  ok(/text-\[13px\] font-semibold leading-\[18px\] text-ink-soft/.test(hintBlock), '힌트 줄이 13px ink-soft 가 아니다(v23.123 ②)');
   ok(!/data-testid="map-fallback-reason"/.test(rm), '하단 이유 줄(map-fallback-reason)이 남았다');
   ok(/data-testid="map-route-fallback-notice"/.test(rm) && /data-testid="map-fallback-block"/.test(rm), '하단 폴백 상자(고지)가 사라졌다');
   ok(/data-testid="map-route-fallback-why"/.test(rm), 'sr-only 이유가 사라졌다');
   ok(rm.includes('MAP_TEXT.switchFallbackHintKakao'), '카카오 폴백 문구 분기가 없다');
   const chk = read('scripts/v23110-check.mjs');
   ok(chk.includes('map-switch-fallback-hint') && chk.includes('map-controls-bar'), '화면 검사가 탭 직하단 힌트를 확인하지 않는다');
-  return "map-controls-bar 바로 아래 map-switch-fallback-hint · '구글맵 연결이 안 돼 기본 지도(OSM)로 보여요' 12px · 하단 map-fallback-reason 0 · fallbackWhyShort 불변";
+  return "map-controls-bar 바로 아래 map-switch-fallback-hint · '구글맵 연결이 안 돼 기본 지도(OSM) · 연결 시 자동 전환' 12px · 하단 map-fallback-reason 0 · fallbackWhyShort 불변";
 });
 
 /* ④ */
@@ -131,8 +131,8 @@ check('⑤ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.122', BUILD_TAG);
-  ok(pkg.version === '0.8.122', pkg.version);
+  ok(BUILD_TAG === 'v23.123', BUILD_TAG);
+  ok(pkg.version === '0.8.123', pkg.version);
   for (const name of ['verify:v23110:unit', 'verify:v23110', 'v23110-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }

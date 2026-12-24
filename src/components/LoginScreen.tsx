@@ -5,6 +5,7 @@ import { LegalModal } from './LegalModal';
 import { useToast } from './ui/Toast';
 import { isGuestRateLimitError } from '../lib/authErrors';
 import { kakaoLoginAvailable, startKakaoLogin } from '../lib/kakaoLogin';
+import { readGuestImportHint } from '../lib/guestImport';
 import { db, dataMode } from '../services/db';
 import { t, setLang, useLang, useTranslate, type Lang } from '../lib/i18n';
 import type { AppUser } from '../types';
@@ -94,6 +95,12 @@ export function LoginScreen({ onLogin, errorMessage }: { onLogin: (user: AppUser
   const toast = useToast();
   const tr = useTranslate();
   useLang();
+  /**
+   * v23.123 ④ — Claude Haiku·GPT: 게스트 백업 안내가 마이의 로그아웃 직전(me-guest-logout-note)에만 있어,
+   * 로그인 화면으로 넘어오는 순간에는 보이지 않았다. 이 기기에 게스트로 쓴 기록(moaplan.guestImport.v1)이
+   * 있으면 로그인·둘러보기 버튼 위에 짧은 한 줄로 백업 경로를 함께 알린다(자동 이관 구현 아님 — 복원은 사용자가 직접).
+   */
+  const [hadGuestSession] = useState(() => Boolean(readGuestImportHint()));
 
   // 카카오 콜백이 실패해 돌아온 경우(코드 만료·교환 실패 등) 이유를 알려 준다.
   useEffect(() => {
@@ -200,6 +207,19 @@ export function LoginScreen({ onLogin, errorMessage }: { onLogin: (user: AppUser
               </span>
             ))}
           </div>
+
+          {hadGuestSession && (
+            <p
+              role="note"
+              data-testid="login-guest-backup-note"
+              className="mt-5 max-w-[330px] rounded-xl bg-brand-50 px-2.5 py-1 text-center text-[12px] font-semibold leading-snug text-brand-700"
+            >
+              {tr(
+                '게스트 일정은 계정으로 안 넘어가요 — 백업 파일로 옮겨요',
+                'Guest plans do not move to an account — carry them with a backup file',
+              )}
+            </p>
+          )}
 
           <div className="mt-8 w-full max-w-[330px] space-y-2">
             <button
