@@ -1,12 +1,12 @@
 /**
- * v23.124 화면 검증 (데모, 390×844 · 360×800) — v23.122 3자 평가(평균 8.0) 후보 6건의 실제 화면.
- *   ① 05h 두 줄 라벨 위계 — '위치 공유' 12px bold + '상태만' 12px semibold · 토글 ≤ 57 · 목적지 ≥ 240(390) · 여백 회수(px-0.5·gap-0.5·pl-0.5) · 넘침 0 (v23.124 ⑤)
- *   ② 05-paywall CTA 고지 통합 — 녹색 pro-cta-nopay 0 · 노란 상자 한 곳에 [실결제 없음] 누르면 바로 켜져요 + 30일 뒤 자동으로 무료 플랜으로 돌아가요 · '결제 없음' 1곳 · 금액 1곳 · 베타 1곳 · 대화상자 ≤ 743 (v23.124 ②)
- *   ③ 로그인 화면 게스트 백업 한 줄 — moaplan.guestImport.v1 있으면 login-guest-backup-note · 없으면 0 · 12px brand-700 · 한 줄 · 넘침 0 (v23.124 ④)
+ * v23.125 화면 검증 (데모, 390×844 · 360×800) — v23.122 3자 평가(평균 8.0) 후보 6건의 실제 화면.
+ *   ① 05h 두 줄 라벨 위계 — '위치 공유' 12px bold + '상태만' 12px semibold · 토글 ≤ 57 · 목적지 ≥ 240(390) · 여백 회수(px-0.5·gap-0.5·pl-0.5) · 넘침 0 (v23.125 ⑤)
+ *   ② 05-paywall CTA 고지 통합 — 녹색 pro-cta-nopay 0 · 노란 상자 한 곳에 [실결제 없음] 누르면 바로 켜져요 + 30일 뒤 자동으로 무료 플랜으로 돌아가요 · '결제 없음' 1곳 · 금액 1곳 · 베타 1곳 · 대화상자 ≤ 743 (v23.125 ②)
+ *   ③ 로그인 화면 게스트 백업 한 줄 — moaplan.guestImport.v1 있으면 login-guest-backup-note · 없으면 0 · 12px brand-700 · 한 줄 · 넘침 0 (v23.125 ④)
  *   ④ 마이 패스 카드 결제 상태 문구 통일 — 실결제 없음 + me-pro-beta-note · Google Play 구독 링크 0 (유지)
  *   ⑤ AI 무료 한도 도달 — ai-limit-beta '베타 · 실결제 없음 · 30일 체험' 12px 병기 (유지)
- *   ⑥ '상태만' 첫 토스트가 하단 액션 바('+ 장소 추가'·메모)를 덮지 않는다 — 바 위 16px(토스트 bottom 146px) · 겹침 0 (v23.124 ①)
- *   ⑦ 버전 0.8.124 (v23.124) · ⑧ pageerror 0
+ *   ⑥ '상태만' 첫 토스트가 하단 액션 바('+ 장소 추가'·메모)를 덮지 않는다 — 바 위 16px(토스트 bottom 146px) · 겹침 0 (v23.125 ①)
+ *   ⑦ 버전 0.8.125 (v23.125) · ⑧ pageerror 0
  *
  *   npm run build:demo && npm run verify:v23124
  */
@@ -132,7 +132,7 @@ try {
         };
       });
       record(
-        `①-${w} 05h 두 줄 라벨 위계(v23.124 ⑤) — '위치 공유' 12px bold(700) · '상태만' 12px semibold(600) 행간 13px ink-soft · 토글 ≤ 57 · h ≥ 32 · 목적지 ≥ 240(390) · 여백 px-1.5 · 비행기↔스위치 4px · title·aria 유지 · 넘침 0`,
+        `①-${w} 05h 두 줄 라벨 위계(v23.125 ⑤) — '위치 공유' 12px bold(700) · '상태만' 12px semibold(600) 행간 13px ink-soft · 토글 ≤ 57 · h ≥ 32 · 목적지 ≥ 240(390) · 여백 px-1.5 · 비행기↔스위치 4px · title·aria 유지 · 넘침 0`,
         Boolean(H.live && H.state && H.label && H.dest) && H.label?.text === '위치 공유' && H.label?.fs === 12 && H.label?.weight === '700' && H.label?.lh === '13px' &&
           H.state?.text === '상태만' && H.state?.fs === 12 && H.state?.lh === '13px' && H.state?.weight === '600' && H.state?.color === 'rgb(78, 89, 104)' && H.liveKids === 1 &&
           /^위치 공유\s*상태만$/.test(H.text ?? '') && /^위치 공유 \(/.test(H.aria ?? '') && /위치를 자동으로 보내지 않아요/.test(H.title ?? '') &&
@@ -179,7 +179,7 @@ try {
         };
       });
       record(
-        `②-${w} 05-paywall CTA 고지 통합(v23.124 ②) — 녹색 pro-cta-nopay 0 · 노란 상자(pro-cta-note-row) 안 [실결제 없음] 누르면 바로 켜져요 + 30일 뒤 자동으로 무료 플랜으로 돌아가요(12px bold rgb(11,107,79) · 한 줄 h ≤ 20) · '결제 없음' 1곳 · 금액 1곳 · 베타 1곳 · 대화상자 ≤ 743 · 넘침 0`,
+        `②-${w} 05-paywall CTA 고지 통합(v23.125 ②) — 녹색 pro-cta-nopay 0 · 노란 상자(pro-cta-note-row) 안 [실결제 없음] 누르면 바로 켜져요 + 30일 뒤 자동으로 무료 플랜으로 돌아가요(12px bold rgb(11,107,79) · 한 줄 h ≤ 20) · '결제 없음' 1곳 · 금액 1곳 · 베타 1곳 · 대화상자 ≤ 743 · 넘침 0`,
         Boolean(P.cta && P.row && P.chip && P.note && P.after && P.glance) && P.nopay === null &&
           P.chip?.text === '실결제 없음' && P.note?.text === '누르면 바로 켜져요' && P.after?.text === '30일 뒤 자동으로 무료 플랜으로 돌아가요' &&
           P.after?.fs === 12 && P.after?.weight === '700' && /rgb\(11, 107, 79\)/.test(P.after?.color ?? '') && (P.after?.h ?? 99) <= 20 &&
@@ -216,7 +216,7 @@ try {
         return { text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), fs: parseFloat(cs.fontSize), weight: cs.fontWeight, color: cs.color, bg: cs.backgroundColor, h: Math.round(r.height), l: Math.round(r.left), r: Math.round(r.right), lines: Math.round(r.height / lh), role: el.getAttribute('role'), nextTop: cr ? Math.round(cr.top) : null, bottom: Math.round(r.bottom), scrollW: document.documentElement.scrollWidth };
       });
       record(
-        `③-${w} 로그인 화면 게스트 백업 한 줄(v23.124 ④) — moaplan.guestImport.v1 있으면 login-guest-backup-note '게스트 일정은 계정으로 안 넘어가요 — 백업 저장 → 로그인 → 마이에서 복원' 12px semibold brand-700 · 두 줄 이내 · role=note · 로그인 버튼 위 · 넘침 0`,
+        `③-${w} 로그인 화면 게스트 백업 한 줄(v23.125 ④) — moaplan.guestImport.v1 있으면 login-guest-backup-note '게스트 일정은 계정으로 안 넘어가요 — 백업 저장 → 로그인 → 마이에서 복원' 12px semibold brand-700 · 두 줄 이내 · role=note · 로그인 버튼 위 · 넘침 0`,
         Boolean(L) && L?.text === '게스트 일정은 계정으로 안 넘어가요 — 백업 저장 → 로그인 → 마이에서 복원' && L?.fs === 12 && L?.weight === '600' && (L?.lines ?? 99) <= 2 && L?.role === 'note' && (L?.h ?? 99) <= 44 &&
           (L?.l ?? 0) >= 16 && (L?.r ?? 9999) <= w - 16 && (L?.bottom ?? 9999) <= (L?.nextTop ?? 0) + 1 && (L?.scrollW ?? 999) <= w,
         `note "${L?.text}" ${L?.fs}px w${L?.weight} ${L?.color} bg=${L?.bg} h=${L?.h} lines=${L?.lines} (${L?.l}~${L?.r}) ≤ 버튼 top ${L?.nextTop} · role=${L?.role} · scrollW=${L?.scrollW}`,
@@ -232,7 +232,7 @@ try {
     await p2.goto(`${BASE}/`, { waitUntil: 'networkidle' });
     await p2.waitForTimeout(1200);
     const none = await p2.evaluate(() => document.querySelector('[data-testid="login-guest-backup-note"]') === null);
-    record('③-c 게스트 기록 없는 첫 방문에는 로그인 백업 안내 0(v23.124 ④)', none === true, `login-guest-backup-note=${none ? '없음' : '있음'}`);
+    record('③-c 게스트 기록 없는 첫 방문에는 로그인 백업 안내 0(v23.125 ④)', none === true, `login-guest-backup-note=${none ? '없음' : '있음'}`);
     await ctx2.close();
   }
 
@@ -269,7 +269,7 @@ try {
         };
       });
       record(
-        `④-${w} 마이 패스 카드 결제 상태 문구 통일(v23.124 ⑤) — '실결제 없음' + me-pro-beta-note '베타 · 실결제 없음 · 30일 체험 — 30일이 지나면 무료 플랜으로 돌아가요'(12px semibold ink-soft) · Google Play 구독 링크 0 · 넘침 0`,
+        `④-${w} 마이 패스 카드 결제 상태 문구 통일(v23.125 ⑤) — '실결제 없음' + me-pro-beta-note '베타 · 실결제 없음 · 30일 체험 — 30일이 지나면 무료 플랜으로 돌아가요'(12px semibold ink-soft) · Google Play 구독 링크 0 · 넘침 0`,
         Boolean(P.status && P.betaNote) && /실결제 없음/.test(P.statusText ?? '') && !/· 결제 없음/.test(P.statusText ?? '') &&
           P.betaNote?.text === '베타 · 실결제 없음 · 30일 체험 — 30일이 지나면 무료 플랜으로 돌아가요' && P.betaNote?.fs === 12 && P.betaNote?.weight === '600' && /78, 89, 104/.test(P.betaNote?.color ?? '') &&
           P.playLinks === 0 && P.playText === false && (P.betaNote?.r ?? 9999) <= w && (P.scrollW ?? 999) <= w,
@@ -306,7 +306,7 @@ try {
       return { reached: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), beta: beta ? (beta.innerText ?? '').replace(/\s+/g, ' ').trim() : null, fs: cs ? parseFloat(cs.fontSize) : null, weight: cs?.fontWeight ?? null, inReached: beta ? el.contains(beta) : false, right: b ? Math.round(b.right) : null, scrollW: document.documentElement.scrollWidth };
     });
     record(
-      '⑤ AI 무료 한도 도달 베타 줄(v23.124 ⑤) — ai-limit-reached 안 ai-limit-beta "베타 · 실결제 없음 · 30일 체험" 12px bold · 영수증 한도 도달(receipt-limit-beta)과 같은 문구 · 넘침 0',
+      '⑤ AI 무료 한도 도달 베타 줄(v23.125 ⑤) — ai-limit-reached 안 ai-limit-beta "베타 · 실결제 없음 · 30일 체험" 12px bold · 영수증 한도 도달(receipt-limit-beta)과 같은 문구 · 넘침 0',
       Boolean(A) && /무료 AI 코스 2회를 다 썼어요\. 팀 패스를 켜면/.test(A?.reached ?? '') && A?.beta === '베타 · 실결제 없음 · 30일 체험' && A?.fs === 12 && A?.weight === '700' && A?.inReached === true && (A?.right ?? 9999) <= 390 && (A?.scrollW ?? 999) <= 390,
       A ? `"${A.beta}" ${A.fs}px w${A.weight} inReached=${A.inReached} right=${A.right} · scrollW=${A.scrollW}` : 'ai-limit-reached 없음',
     );
@@ -352,7 +352,7 @@ try {
       };
     });
     record(
-      "⑥ 390 '상태만' 첫 토스트 lift(v23.124 ①) — 하단 액션 바('+ 장소 추가'·메모) 윗변 바로 위 16px(누르는 순간의 바 위치로 lift 계산 · calc 88+lift) · 겹침 0 · 문구 유지 · data-placement=bottom",
+      "⑥ 390 '상태만' 첫 토스트 lift(v23.125 ①) — 하단 액션 바('+ 장소 추가'·메모) 윗변 바로 위 16px(누르는 순간의 바 위치로 lift 계산 · calc 88+lift) · 겹침 0 · 문구 유지 · data-placement=bottom",
       Boolean(T.toast && T.bar) && /^상태만 공유해요 — 위치를 자동으로 보내지 않고, 출발·도착 상태만 일행에게 보여요\.$/.test(T.text ?? '') && T.place === 'bottom' &&
         (T.overlap ?? 9) <= 0 && (T.gap ?? 0) >= 14 && (T.gap ?? 0) <= 18 && (T.toast?.bottom ?? 9999) <= (T.bar?.top ?? 0),
       `toast "${T.text}" ${T.toast?.top}~${T.toast?.bottom} h=${T.toast?.h} · bar ${T.bar?.top}~${T.bar?.bottom} h=${T.bar?.h} · gap=${T.gap} · overlap=${T.overlap} · wrapBottom=${T.wrapBottom}`,
@@ -362,7 +362,7 @@ try {
   }
 
 
-  /* ⑨ 지도 폴백 한계 근접 배치 — 폴백 상자 안 '이동시간은 추정' 칩 (v23.124 ③) */
+  /* ⑨ 지도 폴백 한계 근접 배치 — 폴백 상자 안 '이동시간은 추정' 칩 (v23.125 ③) */
   {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'ko-KR', timezoneId: 'Asia/Seoul' });
     await ctx.addInitScript(initScript);
@@ -391,7 +391,7 @@ try {
         };
       });
       record(
-        `⑨-${w} 지도 폴백 한계 근접 배치(v23.124 ③) — 폴백 상자 안 '이동시간은 추정' 칩(12px bold ink-soft · whitespace-nowrap · 잘림 0)이 지도 안내 토글·출처 배지와 같은 줄 · 상자 h ≤ 32 · 넘침 0`,
+        `⑨-${w} 지도 폴백 한계 근접 배치(v23.125 ③) — 폴백 상자 안 '이동시간은 추정' 칩(12px bold ink-soft · whitespace-nowrap · 잘림 0)이 지도 안내 토글·출처 배지와 같은 줄 · 상자 h ≤ 32 · 넘침 0`,
         E.active === 'basic' && Boolean(E.est && E.block && E.toggle && E.source) && E.inBlock === true && E.est?.text === '이동시간은 추정' && E.est?.fs === 12 && E.est?.weight === '700' && /78, 89, 104/.test(E.est?.color ?? '') &&
           E.est?.ws === 'nowrap' && (E.est?.sw ?? 999) <= (E.est?.cw ?? 0) + 1 && (E.block?.h ?? 999) <= 32 && (E.est?.r ?? 9999) <= w && (E.scrollW ?? 999) <= w &&
           Math.abs(((E.est?.t ?? 0) + (E.est?.b ?? 0)) / 2 - ((E.toggle?.t ?? 0) + (E.toggle?.b ?? 0)) / 2) <= 2 && (E.est?.t ?? 0) >= (E.toggle?.r ?? 0) - 1 && (E.est?.r ?? 9999) <= (E.source?.l ?? 0) + 1,
@@ -403,7 +403,7 @@ try {
     await ctx.close();
   }
 
-  /* ⑩ 게스트 둘째 일정 백업 권유 — 일정이 2개가 된 순간 1회 (v23.124 ⑤) */
+  /* ⑩ 게스트 둘째 일정 백업 권유 — 일정이 2개가 된 순간 1회 (v23.125 ⑤) */
   {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'ko-KR', timezoneId: 'Asia/Seoul' });
     await ctx.addInitScript(initScript);
@@ -434,7 +434,7 @@ try {
     await p.waitForTimeout(4900);
     const third = await makePlan();
     record(
-      "⑩ 390 게스트 둘째 일정 백업 권유(v23.124 ⑤) — 1번째 '이 기기에만 저장돼요 · 1/2 백업 저장'(firstPlanNudge) → 2번째 '일정이 쌓였어요 — 백업 저장 → 로그인 → 복원으로 계정에 옮겨 두세요'(4600ms · secondPlanNudge=done) → 3번째는 일반 생성 토스트(재노출 0) · 넘침 0",
+      "⑩ 390 게스트 둘째 일정 백업 권유(v23.125 ⑤) — 1번째 '이 기기에만 저장돼요 · 1/2 백업 저장'(firstPlanNudge) → 2번째 '일정이 쌓였어요 — 백업 저장 → 로그인 → 복원으로 계정에 옮겨 두세요'(4600ms · secondPlanNudge=done) → 3번째는 일반 생성 토스트(재노출 0) · 넘침 0",
       /이 기기에만 저장돼요 · 1\/2 백업 저장/.test(first.text) && first.second === null &&
         second.text === '일정이 쌓였어요 — 백업 저장 → 로그인 → 복원으로 계정에 옮겨 두세요' && second.second === 'done' && /#\/plan\//.test(second.hash) && (second.scrollW ?? 999) <= 390 &&
         !/일정이 쌓였어요/.test(third.text) && third.second === 'done',
@@ -471,5 +471,5 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.124 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.125 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

@@ -86,7 +86,7 @@ const half2 = chunks[1];
 
 const meta = {
   size: ids.length,
-  batch: 'v23.124-a10-r18b5',
+  batch: 'v23.125-a10-r18b5',
   at: new Date().toISOString(),
   pool_total: total,
   excluded_prev: prev.size,

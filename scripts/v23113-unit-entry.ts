@@ -1,5 +1,5 @@
 /**
- * v23.124 단위 검증 — v23.112 3자 외부 평가(평균 8.2, Haiku 7.9)의 공통 병목과 Haiku 감점을 무료·웹 범위에서 정면 해소.
+ * v23.125 단위 검증 — v23.112 3자 외부 평가(평균 8.2, Haiku 7.9)의 공통 병목과 Haiku 감점을 무료·웹 범위에서 정면 해소.
  *   ① 00-home 예시 카드 협업 수치 진정성 회복 — v23.112 의 표시 전용 예시 수치(투표 3 · 일행 2)를 걷어내고
  *      실제 값 그대로(서버 시드 0/0 → 투표 0 · 일행 0) · '예시' 배지·0 상태 힌트·data-state 계약 유지 · DB·저장 무관
  *   ② 05-paywall-boundary 접힌 상태 요약 다이어트 — 초록·호박 두 띠 → 한 줄 상태 띠(지금 베타 · 이 기기만 → 출시 후 1명 결제 · 최대 10명) ·
@@ -9,7 +9,7 @@
  *   ④ 04b 홈 게스트 백업 배너 슬림화 — 3줄 카드 → 1줄 인라인 띠(flex items-center · py-1) ·
  *      상태 문구는 sr-only + aria-label + title 로 유지(접근성·의미 보존) · light 변형 그대로
  *   ⑤ 06b '복원 뒤 확인' 줄 노출 — 마이 체크리스트 아래 me-login-restore-check 줄(guest-restore-check 와 같은 문장) 추가
- *   ⑥ 버전·서비스워커 일치(0.8.124 / v23.124) · 검사 3종 등록
+ *   ⑥ 버전·서비스워커 일치(0.8.125 / v23.125) · 검사 3종 등록
  *   ⑦ 무료 원칙·보류 항목 불변 · animate-spin motion-reduce 동반
  *
  *   npm run verify:v23113:unit
@@ -166,14 +166,14 @@ check("⑤ 06b '복원 뒤 확인' 줄 노출 — 마이 체크리스트 아래 
 });
 
 /* ⑥ */
-check('⑥ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.124 검사 3종 등록', () => {
+check('⑥ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.125 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.124' && BUILD_TAG === 'v23.124', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.125' && BUILD_TAG === 'v23.125', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.124', pkg.version);
+  ok(pkg.version === '0.8.125', pkg.version);
   for (const name of ['verify:v23113:unit', 'verify:v23113', 'v23113-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -214,5 +214,5 @@ check('⑦ 무료 원칙·보류 항목 불변 · animate-spin motion-reduce 동
 });
 
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.124 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.125 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

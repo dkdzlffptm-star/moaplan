@@ -153,6 +153,13 @@ export function SettingsScreen({
    */
   const guestTransition = loginRestoreHint || readRestorePromptSeen();
   const lastBackupAt = readLastBackupAt();
+  /*
+   * v23.125 ① — 마이 백업·복원 카드 첫 줄에 3단계 순서를 **상시** 노출한다(Gemini: 백업 기록 유무와 무관하게
+   * 카드 본문에 '백업 저장 → 로그인 → 복원' 순서가 보이지 않았다). 아래 조건부 두 안내(한 줄 힌트 · 3단계
+   * 체크리스트)가 보이는 순간에는 같은 말을 겹치지 않게 이 줄만 접는다.
+   */
+  const restoreGuideVisible = !user.is_guest && !restoreNotice && ((loginRestoreHint && !lastBackupAt) || (guestTransition && Boolean(lastBackupAt)));
+  const backupGuestLine = !restoreGuideVisible;
 
   useEffect(() => {
     setInstallable(canPromptInstall());
@@ -499,23 +506,24 @@ export function SettingsScreen({
          * "3번 복원까지 마쳤는지"를 화면에서 확인해 준다. 확인을 누르면 지운다(자동 이관 아님).
          */}
         {restoreNotice && (
-          <section className="rounded-2xl border border-[#BFE3D2] bg-[#F2F8F4] p-3.5" data-testid="restore-complete-notice">
+          <section className="rounded-2xl border border-[#BFE3D2] bg-[#F2F8F4] p-2.5" data-testid="restore-complete-notice">
             <div className="flex items-start gap-2">
               <CheckCircle2 size={16} className="mt-0.5 shrink-0 text-[#0F8A65]" />
               <div className="min-w-0 flex-1">
-                <p className="text-[12.5px] font-extrabold text-[#0B6B4F]">
+                <p className="text-[12px] font-extrabold text-[#0B6B4F]">
                   {tr('백업 복원 완료 — 이제 계정에 저장돼요', 'Backup restored — now saved in your account')}
                 </p>
-                <p className="mt-0.5 text-[11px] leading-relaxed text-[#0B6B4F]/90">
+                {/* v23.125 ③ — 두 문장(일정 요약 + 기기 변경 안내)을 한 줄로 줄인다(제목이 이미 '계정에 저장됨'을 말한다 · Gemini: 배너 높이 25~30% 축소). */}
+                <p className="mt-0.5 text-[11px] leading-snug text-[#0B6B4F]/90">
                   {tr(
-                    `${restoreNotice.summary}을(를) 새 일정으로 불러왔어요. 이제 기기를 바꾸거나 브라우저 데이터를 지워도 계정에서 다시 열 수 있어요.`,
-                    `Loaded ${restoreNotice.summary} as new plans. They now stay in your account even if you change devices or clear browser data.`,
+                    `${restoreNotice.summary} — 새 일정으로 불러왔어요.`,
+                    `${restoreNotice.summary} — loaded as new plans.`,
                   )}
                 </p>
                 {/* v23.73 ③ — 복원 완료 확인 강화(GPT·Claude): 복원된 **일정 개수**를 굵은 알약으로 분명히 보여 준다. */}
                 {restoreNotice.plans > 0 && (
                   <p
-                    className="mt-1.5 inline-flex min-h-[24px] items-center gap-1 rounded-full bg-white px-2 py-0.5 text-[11px] font-extrabold text-[#0B6B4F] ring-1 ring-[#BFE3D2]"
+                    className="mt-0.5 inline-flex min-h-[24px] items-center gap-1 rounded-full bg-white px-2 py-0.5 text-[11px] font-extrabold text-[#0B6B4F] ring-1 ring-[#BFE3D2]"
                     data-testid="restore-complete-count"
                   >
                     <CheckCircle2 size={12} />
@@ -525,7 +533,7 @@ export function SettingsScreen({
                 {/* v23.120 ④ — 이관 완료 확인 보강(GPT): 복원된 일정 제목을 보여 주고, 홈에서 다시 확인하는 버튼을 둔다. */}
                 {restoreNotice.titles && restoreNotice.titles.length > 0 && (
                   <p
-                    className="mt-1.5 rounded-lg bg-white/70 px-2 py-1 text-[12px] font-semibold leading-snug text-[#0B6B4F]"
+                    className="mt-0.5 rounded-lg bg-white/70 px-2 py-0.5 text-[12px] font-semibold leading-snug text-[#0B6B4F]"
                     data-testid="restore-complete-titles"
                   >
                     <span className="font-extrabold">{tr('복원된 일정', 'Restored plans')}</span>
@@ -534,32 +542,35 @@ export function SettingsScreen({
                     {restoreNotice.plans > restoreNotice.titles.length ? tr(` 외 ${restoreNotice.plans - restoreNotice.titles.length}건`, ` +${restoreNotice.plans - restoreNotice.titles.length} more`) : ''}
                   </p>
                 )}
-                <p className="mt-1 text-[12px] leading-snug text-[#0B6B4F]/90" data-testid="restore-complete-check">
-                  {tr('홈에 새 일정이 보이면 완료예요 — 안 보이면 홈을 한 번 새로 고쳐 주세요.', 'A new plan on Home means it worked — if not, refresh Home once.')}
+                <p className="mt-0.5 text-[12px] leading-snug text-[#0B6B4F]/90" data-testid="restore-complete-check">
+                  {tr('홈에 새 일정이 보이면 완료예요 — 안 보이면 홈 새로 고침', 'A new plan on Home means it worked — if not, refresh Home')}
                 </p>
-                <button
-                  type="button"
-                  onClick={() => {
-                    clearRestoreComplete();
-                    setRestoreNotice(null);
-                    onBack();
-                  }}
-                  className="mt-1.5 inline-flex min-h-[32px] items-center rounded-full bg-brand px-2.5 text-[10.5px] font-bold text-white active:opacity-90"
-                  data-testid="restore-complete-home"
-                >
-                  {tr('홈에서 확인하기', 'Check on Home')}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    clearRestoreComplete();
-                    setRestoreNotice(null);
-                  }}
-                  className="mt-1.5 inline-flex min-h-[32px] items-center rounded-full bg-white px-2.5 text-[10.5px] font-bold text-[#0B6B4F] ring-1 ring-[#BFE3D2] active:bg-[#E8F4EE]"
-                  data-testid="restore-complete-dismiss"
-                >
-                  {tr('확인', 'Got it')}
-                </button>
+                {/* v23.125 ③ — 두 버튼을 한 줄에 나란히 둔다(세로로 쌓던 두 줄이 배너를 키웠다). */}
+                <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      clearRestoreComplete();
+                      setRestoreNotice(null);
+                      onBack();
+                    }}
+                    className="inline-flex min-h-[32px] items-center rounded-full bg-brand px-2.5 text-[10.5px] font-bold text-white active:opacity-90"
+                    data-testid="restore-complete-home"
+                  >
+                    {tr('홈에서 확인하기', 'Check on Home')}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      clearRestoreComplete();
+                      setRestoreNotice(null);
+                    }}
+                    className="inline-flex min-h-[32px] items-center rounded-full bg-white px-2.5 text-[10.5px] font-bold text-[#0B6B4F] ring-1 ring-[#BFE3D2] active:bg-[#E8F4EE]"
+                    data-testid="restore-complete-dismiss"
+                  >
+                    {tr('확인', 'Got it')}
+                  </button>
+                </div>
               </div>
             </div>
           </section>
@@ -749,6 +760,12 @@ export function SettingsScreen({
             </span>
             <div className="min-w-0 flex-1">
               <h2 className="text-[13.5px] font-extrabold text-ink">{tr('백업·복원', 'Backup & restore')}</h2>
+              {/* v23.125 ① — 카드 첫 줄: 게스트 일정을 옮기는 순서를 백업 기록과 무관하게 늘 같은 말로 보여 준다. */}
+              {backupGuestLine && (
+                <p className="mt-0.5 break-keep text-[12px] font-semibold leading-snug text-brand-700" data-testid="me-backup-guest-line">
+                  {tr('게스트 일정: 백업 저장 → 로그인 → 여기서 복원', 'Guest plans: save backup → sign in → restore here')}
+                </p>
+              )}
               <p className="mt-0.5 break-keep text-[12px] leading-snug text-ink-soft">
                 {tr(
                   '백업 파일(JSON)을 받아 두면 기기를 바꾸거나 데이터를 지워도 일정을 새 일정으로 다시 불러올 수 있어요.',

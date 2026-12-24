@@ -259,9 +259,10 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
               {/* v23.120 ① — 360px 에서 제목이 두 줄로 넘쳐 예시 카드가 66px 로 자라던 것을 한 줄(7자)로 줄인다. */}
               {tr('마지막 날 정산', 'Last-day settlement')}
             </p>
-            {/* v23.81 ④ — '가치 명분'을 결과물 이름으로 또렷하게: 총무가 마지막 날 만들게 되는 정산 리포트 PDF·CSV·오프라인 팩. */}
+            {/* v23.81 ④ — '가치 명분'을 결과물 이름으로 또렷하게: 총무가 마지막 날 만들게 되는 정산 리포트 PDF·CSV·오프라인 팩.
+                v23.125 ⑤ — 항목 이름(PDF·CSV·오프라인팩)은 바로 아래 '무료 → 팀 패스' 격자가 이미 말한다. 이 칸은 장면 한 줄만 남긴다(중복 다이어트). */}
             <p className="mt-0.5 break-keep text-[12px] font-semibold leading-[15px] text-ink-soft">
-              {tr('총무 리포트 PDF·CSV·오프라인팩', 'Treasurer report PDF·CSV + offline pack')}
+              {tr('총무 정산을 파일로 남겨요', 'Save the treasurer\'s settlement as files')}
             </p>
           </div>
         </div>

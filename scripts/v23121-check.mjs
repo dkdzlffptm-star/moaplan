@@ -1,11 +1,11 @@
 /**
- * v23.124 화면 검증 (데모, 390×844 · 360×800) — v23.120 3자 평가(평균 8.2) 후보 6건의 실제 화면.
- *   ① 05h 상단 토글 여백 정리 — 회색 점 제거 · 좌우 여백(px-1.5) · 비행기↔스위치 4px · '상태만' 대비(ink-mute) · 목적지 ≥ 240(390) · 넘침 0 (v23.124 ①)
- *   ② '위치 공유' 토글을 처음 켤 때 1회 '상태만' 안내 토스트 · 꺼는 동작 0 · 다시 켜면 0 (v23.124 ⑤)
- *   ③ 05-paywall CTA 바로 아래 '실제 결제 없음 — 30일 뒤 자동으로 무료 플랜으로 돌아가요' 한 줄(12px · 1줄) · 기존 칩·고지·금액 1곳·베타 1곳 유지 · 대화상자 ≤ 743 (v23.124 ②)
- *   ④ 05-guest-save-sheet 상단 진행 알약('계정으로 옮기기 1/2 — 백업 저장') + 완료 조건 한 줄('홈에 새 일정이 보여요') · h ≤ 743 · 스크롤 0 (v23.124 ⑥)
- *   ⑤ 06b-guest-restore-prompt 상단 진행 알약('계정으로 옮기기 2/2 — 복원') · dlg h ≤ 640 · 기존 단계·안내 유지 (v23.124 ⑥)
- *   ⑥ 버전 0.8.124 (v23.124) · ⑦ pageerror 0
+ * v23.125 화면 검증 (데모, 390×844 · 360×800) — v23.120 3자 평가(평균 8.2) 후보 6건의 실제 화면.
+ *   ① 05h 상단 토글 여백 정리 — 회색 점 제거 · 좌우 여백(px-1.5) · 비행기↔스위치 4px · '상태만' 대비(ink-mute) · 목적지 ≥ 240(390) · 넘침 0 (v23.125 ①)
+ *   ② '위치 공유' 토글을 처음 켤 때 1회 '상태만' 안내 토스트 · 꺼는 동작 0 · 다시 켜면 0 (v23.125 ⑤)
+ *   ③ 05-paywall CTA 바로 아래 '실제 결제 없음 — 30일 뒤 자동으로 무료 플랜으로 돌아가요' 한 줄(12px · 1줄) · 기존 칩·고지·금액 1곳·베타 1곳 유지 · 대화상자 ≤ 743 (v23.125 ②)
+ *   ④ 05-guest-save-sheet 상단 진행 알약('계정으로 옮기기 1/2 — 백업 저장') + 완료 조건 한 줄('홈에 새 일정이 보여요') · h ≤ 743 · 스크롤 0 (v23.125 ⑥)
+ *   ⑤ 06b-guest-restore-prompt 상단 진행 알약('계정으로 옮기기 2/2 — 복원') · dlg h ≤ 640 · 기존 단계·안내 유지 (v23.125 ⑥)
+ *   ⑥ 버전 0.8.125 (v23.125) · ⑦ pageerror 0
  *
  *   npm run build:demo && npm run verify:v23121
  */
@@ -116,7 +116,7 @@ try {
         };
       });
       record(
-        `①-${w} 05h 상단 토글 여백 정리(v23.124 ①) — 회색 점 제거(kids 1 · dot 0) · 좌우 여백 ≥ 5px · 비행기↔스위치 4px · '상태만' 12px ink-soft(rgb(78, 89, 104)) · 토글 h ≥ 32 · 폭 ≤ 57 · 목적지 ≥ 240(390) · title·aria 유지 · 넘침 0`,
+        `①-${w} 05h 상단 토글 여백 정리(v23.125 ①) — 회색 점 제거(kids 1 · dot 0) · 좌우 여백 ≥ 5px · 비행기↔스위치 4px · '상태만' 12px ink-soft(rgb(78, 89, 104)) · 토글 h ≥ 32 · 폭 ≤ 57 · 목적지 ≥ 240(390) · title·aria 유지 · 넘침 0`,
         Boolean(H.live && H.state && H.dest) && H.state?.text === '상태만' && H.state?.fs === 12 && H.state?.color === 'rgb(78, 89, 104)' && H.dot === 0 && H.liveKids === 1 &&
           /^위치 공유\s*상태만$/.test(H.text ?? '') && /^위치 공유 \(/.test(H.aria ?? '') && /위치를 자동으로 보내지 않아요/.test(H.title ?? '') &&
           (H.live?.h ?? 0) >= 32 && (H.live?.w ?? 99) <= 57 && (H.stateLeftGap ?? 0) >= 5 && (H.planeToSwitch ?? 0) >= 4 && (H.groupRightPad ?? 0) >= 4 &&
@@ -147,7 +147,7 @@ try {
     await p.waitForTimeout(800);
     const again = await p.evaluate(() => ({ toast: (document.querySelector('[data-testid="toast"]')?.innerText ?? '').replace(/\s+/g, ' ').trim() || null, pressed: document.querySelector('[data-testid="plan-live-toggle"]')?.getAttribute('aria-pressed') }));
     record(
-      "② '위치 공유' 토글 첫 사용 1회 안내(v23.124 ⑤) — 끄기는 토스트 0 · 처음 켜면 토스트 1개 '상태만 공유해요 — 위치를 자동으로 보내지 않고, 출발·도착 상태만 일행에게 보여요.' · 기기 기억 moaplan.liveStatusNote.v1=done · 다시 켜면 토스트 0",
+      "② '위치 공유' 토글 첫 사용 1회 안내(v23.125 ⑤) — 끄기는 토스트 0 · 처음 켜면 토스트 1개 '상태만 공유해요 — 위치를 자동으로 보내지 않고, 출발·도착 상태만 일행에게 보여요.' · 기기 기억 moaplan.liveStatusNote.v1=done · 다시 켜면 토스트 0",
       off.pressed === 'false' && off.toast === null && off.flag === null && on.pressed === 'true' && on.toasts === 1 && on.flag === 'done' && /^상태만 공유해요 — 위치를 자동으로 보내지 않고, 출발·도착 상태만 일행에게 보여요\.$/.test(on.toast ?? '') && again.pressed === 'true' && again.toast === null,
       `끄기 toast=${off.toast ? '있음' : '없음'} flag=${off.flag} → 켜기 toast="${on.toast}" toasts=${on.toasts} flag=${on.flag} → 다시 켜기 toast=${again.toast ? '있음' : '없음'}`,
     );
@@ -187,7 +187,7 @@ try {
         };
       });
       record(
-        `③-${w} 05-paywall CTA 고지 통합(v23.124 ②) — 녹색 pro-cta-nopay 0 · 노란 상자 안 [실결제 없음] 누르면 바로 켜져요 + 30일 뒤 자동으로 무료 플랜으로 돌아가요(12px bold · h ≤ 20 한 줄 · 녹색) · CTA 아래 4~12px · 금액 1곳·베타 1곳 · 대화상자 ≤ 743 · 넘침 0`,
+        `③-${w} 05-paywall CTA 고지 통합(v23.125 ②) — 녹색 pro-cta-nopay 0 · 노란 상자 안 [실결제 없음] 누르면 바로 켜져요 + 30일 뒤 자동으로 무료 플랜으로 돌아가요(12px bold · h ≤ 20 한 줄 · 녹색) · CTA 아래 4~12px · 금액 1곳·베타 1곳 · 대화상자 ≤ 743 · 넘침 0`,
         Boolean(P.cta && P.row && P.chip && P.note && P.after && P.glance) && P.nopay === null &&
           P.chip?.text === '실결제 없음' && P.note?.text === '누르면 바로 켜져요' && P.after?.text === '30일 뒤 자동으로 무료 플랜으로 돌아가요' && P.after?.fs === 12 && P.after?.weight === '700' && (P.after?.h ?? 99) <= 20 && /rgb\(11, 107, 79\)/.test(P.after?.color ?? '') &&
           (P.row?.t ?? 0) >= (P.cta?.b ?? 9999) - 1 && (P.row?.t ?? 9999) - (P.cta?.b ?? 0) <= 12 && (P.row?.h ?? 99) <= 50 &&
@@ -232,7 +232,7 @@ try {
         };
       });
       record(
-        `④-${w} 05-guest-save-sheet 한 화면 진행 상태(v23.124 ⑥) — 제목 아래 진행 알약 '계정으로 옮기기 1/2 — 백업 저장'(data-progress=1 · 12px · 제목 바로 아래·요약보다 위) · 완료 조건 '복원을 마치면 홈에 새 일정이 보여요 — 그게 계정으로 다 옮겨진 거예요.'(12px brand-700 · 다음 할 일 위) · 시트 h ≤ 743 · 스크롤 0 · 넘침 0`,
+        `④-${w} 05-guest-save-sheet 한 화면 진행 상태(v23.125 ⑥) — 제목 아래 진행 알약 '계정으로 옮기기 1/2 — 백업 저장'(data-progress=1 · 12px · 제목 바로 아래·요약보다 위) · 완료 조건 '복원을 마치면 홈에 새 일정이 보여요 — 그게 계정으로 다 옮겨진 거예요.'(12px brand-700 · 다음 할 일 위) · 시트 h ≤ 743 · 스크롤 0 · 넘침 0`,
         Boolean(S.progress && S.finish && S.note && S.next && S.steps && S.path && S.help && S.backup) && S.progress?.text === '계정으로 옮기기 1/2 — 백업 저장' && S.progress?.step === '1' && S.progress?.fs === 12 &&
           (S.progress?.t ?? 9999) > (S.headline ? 0 : 9999) && (S.progress?.b ?? 9999) <= (S.note?.t ?? 0) &&
           /^복원을 마치면 홈에 새 일정이 보여요 — 그게 계정으로 다 옮겨진 거예요\.$/.test(S.finish?.text ?? '') && S.finish?.fs === 12 && S.finish?.color === 'rgb(22, 85, 186)' &&
@@ -278,7 +278,7 @@ try {
         return { dlgH: dlg ? Math.round(dlg.getBoundingClientRect().height) : null, progress: one('guest-restore-progress'), body: one('guest-restore-body'), steps: one('guest-restore-steps'), check: one('guest-restore-check'), howto: one('guest-restore-howto'), go: one('guest-restore-go'), scrollW: document.documentElement.scrollWidth };
       });
       record(
-        `⑤-${w} 06b-guest-restore-prompt 진행 상태(v23.124 ⑥) — 제목 아래 알약 '계정으로 옮기기 2/2 — 복원'(12px · 본문보다 위) · 기존 단계 칩(1/2 백업 저장 완료 → 2/2 복원 남음)·확인·안내 유지 · 대화상자 ≤ 640 · 넘침 0`,
+        `⑤-${w} 06b-guest-restore-prompt 진행 상태(v23.125 ⑥) — 제목 아래 알약 '계정으로 옮기기 2/2 — 복원'(12px · 본문보다 위) · 기존 단계 칩(1/2 백업 저장 완료 → 2/2 복원 남음)·확인·안내 유지 · 대화상자 ≤ 640 · 넘침 0`,
         Boolean(G && G.progress && G.body && G.steps && G.check && G.howto && G.go) && G.progress?.text === '계정으로 옮기기 2/2 — 복원' && G.progress?.fs === 12 && (G.progress?.b ?? 9999) <= (G.body?.t ?? 0) &&
           /1\/2 백업 저장 완료 → 2\/2 복원 남음/.test(G.steps?.text ?? '') && /홈에 새 일정이 보이면 완료예요/.test(G.check?.text ?? '') && (G.go?.t ?? 0) >= (G.howto?.b ?? 9999) - 1 &&
           (G.dlgH ?? 9999) <= 640 && (G.scrollW ?? 999) <= w,
@@ -317,5 +317,5 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.124 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.125 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

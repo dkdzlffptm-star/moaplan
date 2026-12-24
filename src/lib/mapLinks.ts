@@ -181,9 +181,19 @@ export function googleRouteUrl(points: MapTarget[]): string | null {
   if (located.length === 0) return null;
   const params = new URLSearchParams({ api: '1' });
   const at = (t: MapTarget & { lat: number; lng: number }) => `${coordText(t.lat)},${coordText(t.lng)}`;
+  /* v23.125 ④ — 출발지·도착지 칸은 장소명·주소가 있으면 **글자로 미리 채운다**.
+     좌표만 넘기면 구글맵이 플러스코드로만 보여 어떤 곳인지 알 수 없다(googleDirUrl 과 같은 규칙).
+     경유지(waypoints)는 구글맵이 좌표로 받으므로 그대로 좌표를 넘긴다. */
+  const placeText = (t: MapTarget) => {
+    const text = [t.title?.trim(), t.address?.trim()].filter(Boolean).join(' ');
+    return text.length >= 2 ? text : '';
+  };
   const last = located[located.length - 1];
-  params.set('destination', at(last));
-  if (located.length > 1) params.set('origin', at(located[0]));
+  params.set('destination', placeText(last) || at(last));
+  if (located.length > 1) {
+    const first = located[0];
+    params.set('origin', placeText(first) || at(first));
+  }
   const waypoints = located.slice(1, Math.min(located.length - 1, 9));
   if (waypoints.length) params.set('waypoints', waypoints.map(at).join('|'));
   params.set('travelmode', 'transit');
@@ -232,7 +242,7 @@ export function directionUrlForApp(app: MapApp, to: MapTarget, opts: { from?: Ma
     return `https://map.naver.com/p/search/${q}`;
   }
 
-  return googleDirUrl(from, to, walk);
+  return googleDirUrl(from ?? ((opts.from?.title?.trim().length ?? 0) >= 2 ? opts.from : undefined), to, walk);
 }
 
 /** 장소 카드에 길 찾기를 붙일 수 있는가 — 이름이 있으면 검색으로라도 안내할 수 있다. */

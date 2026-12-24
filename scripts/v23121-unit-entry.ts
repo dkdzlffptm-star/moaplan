@@ -1,12 +1,12 @@
 /**
- * v23.124 단위 검증 — v23.120 3자 외부 평가(평균 8.2 · Gemini 8.4 / GPT 8.4 / Haiku 7.9) 후보 6건을 무료·웹 범위에서 해소.
+ * v23.125 단위 검증 — v23.120 3자 외부 평가(평균 8.2 · Gemini 8.4 / GPT 8.4 / Haiku 7.9) 후보 6건을 무료·웹 범위에서 해소.
  *   ① 상단 '위치 공유' 토글 여백 정리 — 회색 점 제거 · px-1.5 좌우 여백 · 비행기↔스위치 gap-1(4px) · '상태만' ink-soft 대비
  *   ② 체험 CTA 바로 아래 '실제 결제 없음 — 30일 뒤 자동으로 무료 플랜으로 돌아가요' 한 줄(pro-cta-nopay)
  *   ③ 04b 홈 게스트 배너 상태 명사화 — '백업 전 (1/2)' · '백업 확인 전 (1/2)' · '백업 완료 (1/2)'
  *   ④ 첫 사용 시 '상태만' 1회 안내 — moaplan.liveStatusNote.v1 · 토글을 처음 켤 때만 토스트
  *   ⑤ 게스트 이전 절차 한 화면 진행 상태 — guest-sheet-progress('계정으로 옮기기 1/2 — 백업 저장') · guest-sheet-finish(완료 조건) · guest-restore-progress('2/2 — 복원')
  *   ⑥ 회귀 캡처 보강 3컷 등록 — 360 페이월 2열 카드 노출 · '이동시간 · 추정' 배지 열림 · 복원 완료 후 마이 배너
- *   ⑦ 버전·서비스워커 일치(0.8.124 / v23.124) · 검사 3종 등록
+ *   ⑦ 버전·서비스워커 일치(0.8.125 / v23.125) · 검사 3종 등록
  *   ⑧ 무료 원칙·보류 항목 불변 · animate-spin motion-reduce 동반
  *
  *   npm run verify:v23121:unit
@@ -43,7 +43,7 @@ check("① 05h 상단 토글 여백 정리 — 회색 점 제거 · 좌우 px-1.
   ok(!/h-1\.5 w-1\.5 shrink-0 rounded-full/.test(block), '상태 점(6px 원)이 남아 있다');
   ok(/items-center rounded-full px-1\.5 text-\[10px\] font-bold/.test(block), '토글 버튼 좌우 여백(px-1.5)이 아니다');
   ok(/flex flex-col items-start leading-\[13px\]/.test(block), '두 줄 스택이 아니다');
-  ok(/text-\[12px\] font-semibold leading-\[13px\] text-ink-soft/.test(block), "'상태만' 라벨이 12px ink-soft 로 바뀌지 않았다(v23.124 ①)");
+  ok(/text-\[12px\] font-semibold leading-\[13px\] text-ink-soft/.test(block), "'상태만' 라벨이 12px ink-soft 로 바뀌지 않았다(v23.125 ①)");
   ok(!/text-\[10px\] font-semibold leading-\[11px\] text-ink-faint/.test(block), '옛 ink-faint 라벨이 남아 있다');
   ok(/liveOn \? 'bg-brand-50 text-brand-700' : 'text-ink-soft'/.test(block), '꺼짐 글자색이 ink-soft 가 아니다');
   ok(/aria-label=\{`\$\{tr\('위치 공유', 'Share location'\)\} \(\$\{t\('plan\.livePromise'\)\}\)`\}/.test(block), 'aria-label 계약이 바뀌었다');
@@ -52,15 +52,15 @@ check("① 05h 상단 토글 여백 정리 — 회색 점 제거 · 좌우 px-1.
   const lblAt = ps.indexOf('title={tr(\'여행 모드 — 켜면 현지 시각·환율·날씨·항공편을 함께 보여 줘요\'');
   ok(lblAt > 0, '여행 모드 라벨이 없다');
   const lbl = ps.slice(lblAt - 400, lblAt + 460);
-  ok(/items-center gap-1 whitespace-nowrap pl-0\.5 pr-1 text-\[10px\]/.test(lbl), '비행기↔스위치 간격 4px(gap-1 · pl-0.5 pr-1)이 아니다(v23.124 ⑤)');
+  ok(/items-center gap-1 whitespace-nowrap pl-0\.5 pr-1 text-\[10px\]/.test(lbl), '비행기↔스위치 간격 4px(gap-1 · pl-0.5 pr-1)이 아니다(v23.125 ⑤)');
   ok(/<Plane size=\{12\}/.test(lbl) && /<Switch checked=\{plan\.travel_mode\}/.test(lbl), '비행기 아이콘·스위치가 없다');
   const destAt = ps.indexOf('data-plan-destination={plan.destination}');
-  ok(/justify-between gap-0\.5 px-0\.5"/.test(ps.slice(destAt - 120, destAt + 40)), '목적지 줄 좌우 여백(gap-0.5 px-0.5)이 아니다(v23.124 ⑤)');
+  ok(/justify-between gap-0\.5 px-0\.5"/.test(ps.slice(destAt - 120, destAt + 40)), '목적지 줄 좌우 여백(gap-0.5 px-0.5)이 아니다(v23.125 ⑤)');
   return '점 제거 · px-1.5 · 비행기↔스위치 4px · pl-1 pr-1 · 상태만 ink-mute · aria/title·두 줄 스택 유지';
 });
 
 /* ② */
-check("② 05-paywall CTA 아래 고지 통합(v23.124 ②) — 녹색 pro-cta-nopay 0 · 노란 상자 안 [실결제 없음] 누르면 바로 켜져요 + pro-cta-after '30일 뒤 자동으로 무료 플랜으로 돌아가요' · 금액·베타 없음", () => {
+check("② 05-paywall CTA 아래 고지 통합(v23.125 ②) — 녹색 pro-cta-nopay 0 · 노란 상자 안 [실결제 없음] 누르면 바로 켜져요 + pro-cta-after '30일 뒤 자동으로 무료 플랜으로 돌아가요' · 금액·베타 없음", () => {
   const pro = code('src/components/ProModal.tsx');
   ok(!pro.includes('pro-cta-nopay'), '옛 녹색 줄 pro-cta-nopay 가 남아 있다');
   ok(!pro.includes("'실제 결제 없음 — 30일 뒤 자동으로 무료 플랜으로 돌아가요'"), '옛 중복 문구가 남아 있다');
@@ -147,14 +147,14 @@ check('⑥ 회귀 캡처 보강 3컷 등록 — 360 페이월 2열 카드 노출
 });
 
 /* ⑦ */
-check('⑦ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.124 검사 3종 등록', () => {
+check('⑦ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.125 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.124' && BUILD_TAG === 'v23.124', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.125' && BUILD_TAG === 'v23.125', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.124', pkg.version);
+  ok(pkg.version === '0.8.125', pkg.version);
   for (const name of ['verify:v23121:unit', 'verify:v23121', 'v23121-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -207,5 +207,5 @@ check('⑧ 무료 원칙·보류 항목 불변 · animate-spin motion-reduce 동
 });
 
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.124 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.125 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

@@ -135,7 +135,7 @@ try {
     await warn.first().click().catch(() => undefined);
     await p.waitForTimeout(450);
   }
-  /* v23.124 — 헤드리스에서 텍스트 상자가 0 높이로 먼저 재어지는 간헐 현상 방지: 본문 문장이 읽힐 때까지 잠깐 기다린다. */
+  /* v23.125 — 헤드리스에서 텍스트 상자가 0 높이로 먼저 재어지는 간헐 현상 방지: 본문 문장이 읽힐 때까지 잠깐 기다린다. */
   await p.evaluate(() => document.fonts.ready).catch(() => undefined);
   for (let i = 0; i < 20; i += 1) {
     const ready = await p.evaluate(() => /백업 저장/.test(document.querySelector('[data-testid="guest-warning-body"]')?.innerText ?? ''));
@@ -219,10 +219,10 @@ try {
       /^1\/2\s*백업 파일로 저장하러 가기$/.test(s.backup?.text ?? '') &&
       foldOk && pathOk &&
       /로그인 → 복원까지 해야 이 계정에 남아요\./.test(s.bodyText) &&
-      s.count12 === 3 && s.count22 === 1 && /* v23.124 ⑥ — 제목 아래 '계정으로 옮기기 1/2 — 백업 저장' 진행 알약(+1) */
+      s.count12 === 3 && s.count22 === 1 && /* v23.125 ⑥ — 제목 아래 '계정으로 옮기기 1/2 — 백업 저장' 진행 알약(+1) */
       s.scrollH <= s.clientH + 1 && s.h <= 743 && s.scrollW <= w;
     record(
-      `② ${w}px — 게스트 시트 토큰 압축: 보이는 1/2 3곳(진행 알약·칩·백업 버튼 · v23.124 ⑥) · 2/2 1곳(칩) · 다음 할 일 숫자 배지 0(아이콘) · 경로·접기 요약 토큰 0 · h ≤ 743 · 스크롤 0 · 넘침 0`,
+      `② ${w}px — 게스트 시트 토큰 압축: 보이는 1/2 3곳(진행 알약·칩·백업 버튼 · v23.125 ⑥) · 2/2 1곳(칩) · 다음 할 일 숫자 배지 0(아이콘) · 경로·접기 요약 토큰 0 · h ≤ 743 · 스크롤 0 · 넘침 0`,
       okSheet,
       s ? `h=${s.h} scroll=${s.scrollH}/${s.clientH} · 1/2×${s.count12} · 2/2×${s.count22} · steps "${s.steps?.text}" · next "${s.next?.text}" (step=${s.next?.step} icon=${s.nextHasIcon}) · fold "${s.foldText}" · path "${s.pathText}" · scrollW=${s.scrollW}` : '시트 없음',
     );

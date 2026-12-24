@@ -63,8 +63,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.124', BUILD_TAG);
-  ok(pkg.version === '0.8.124', pkg.version);
+  ok(BUILD_TAG === 'v23.125', BUILD_TAG);
+  ok(pkg.version === '0.8.125', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -198,7 +198,7 @@ check('⑥ 팀 패스 가치 명분·베타 신뢰 — 정산 탭 3,900원(1인�
   const pro = code('src/components/ProModal.tsx');
   ok(/지금 베타 · 이 기기만/.test(pro) && /출시 후 1명 결제 · 최대 10명/.test(pro), '페이월 기준 줄이 바뀌었다(v23.99 상태 두 줄 정리)');
   ok(/실결제 없음/.test(pro) && /누르면 바로 켜져요/.test(pro), '지금 무료 칩·고지가 사라졌다');
-  ok(/총무 리포트 PDF·CSV·오프라인팩/.test(pro), '페이월 예시 칸의 가치 명분이 없다');
+  ok(/총무 정산을 파일로 남겨요/.test(pro), '페이월 예시 칸의 가치 명분이 없다');
   ok(/팀 패스는 한도 없이/.test(pro), '페이월 소개 문단의 가치 명분(한도 없이)이 바뀌었다');
   ok(/결제 없이 30일 체험 켜기/.test(pro), '무료 체험 CTA 가 사라졌다');
   const all = `${sp}\n${pro}`;

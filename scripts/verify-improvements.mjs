@@ -156,7 +156,7 @@ try {
   await page.waitForTimeout(300);
   await deleteBtn.click();
   await page.getByTestId('toast-action').waitFor({ timeout: 3000 });
-  /* v23.124 — 토스트 DOM 이 항목 목록 커밋보다 한 프레임 먼저 그려지는 경합이 있다(MutationObserver 실측: 토스트 40ms · 목록 53ms · 구버전 빌드에서도 재현). 목록이 실제로 줄 때까지 기다린 뒤 센다. */
+  /* v23.125 — 토스트 DOM 이 항목 목록 커밋보다 한 프레임 먼저 그려지는 경합이 있다(MutationObserver 실측: 토스트 40ms · 목록 53ms · 구버전 빌드에서도 재현). 목록이 실제로 줄 때까지 기다린 뒤 센다. */
   await page.waitForFunction((n) => document.querySelectorAll('[data-item-id]').length === n, beforeCount - 1, { timeout: 2000 }).catch(() => undefined);
   const afterDelete = await page.locator('[data-item-id]').count();
   await page.getByTestId('toast-action').click();

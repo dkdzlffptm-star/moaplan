@@ -1,0 +1,235 @@
+diff --git a/package.json b/package.json
+index 8fdbfe0..436afe1 100644
+--- a/package.json
++++ b/package.json
+@@ -1,7 +1,7 @@
+ {
+   "name": "moaplan",
+   "private": true,
+-  "version": "0.8.124",
++  "version": "0.8.125",
+   "type": "module",
+   "description": "모아플랜 - 일상과 여행 일정을 한곳에 모아 관리하는 모바일 퍼스트 플래너",
+   "scripts": {
+@@ -352,7 +352,10 @@
+     "v23123-live-shots": "node scripts/v23123-live-shots.mjs",
+     "verify:v23124:unit": "node_modules/.bin/esbuild scripts/v23124-unit-entry.ts --bundle --format=esm --platform=node --outfile=qa-results/v23124-unit.mjs --define:import.meta.env='{\"BASE_URL\":\"/\",\"PROD\":false,\"VITE_SUPABASE_URL\":\"\",\"VITE_SUPABASE_ANON_KEY\":\"\",\"VITE_GOOGLE_MAPS_API_KEY\":\"\",\"VITE_KAKAO_MAPS_API_KEY\":\"\",\"VITE_SOCIAL_LOGIN_ENABLED\":\"\"}' && node qa-results/v23124-unit.mjs qa-results/v23124-unit.json",
+     "verify:v23124": "node scripts/v23124-check.mjs",
+-    "v23124-live-shots": "node scripts/v23124-live-shots.mjs"
++    "v23124-live-shots": "node scripts/v23124-live-shots.mjs",
++    "verify:v23125:unit": "node_modules/.bin/esbuild scripts/v23125-unit-entry.ts --bundle --format=esm --platform=node --outfile=qa-results/v23125-unit.mjs --define:import.meta.env='{\"BASE_URL\":\"/\",\"PROD\":false,\"VITE_SUPABASE_URL\":\"\",\"VITE_SUPABASE_ANON_KEY\":\"\",\"VITE_GOOGLE_MAPS_API_KEY\":\"\",\"VITE_KAKAO_MAPS_API_KEY\":\"\",\"VITE_SOCIAL_LOGIN_ENABLED\":\"\"}' && node qa-results/v23125-unit.mjs qa-results/v23125-unit.json",
++    "verify:v23125": "node scripts/v23125-check.mjs",
++    "v23125-live-shots": "node scripts/v23125-live-shots.mjs"
+   },
+   "dependencies": {
+     "@capacitor/android": "^8.6.3",
+diff --git a/public/sw.js b/public/sw.js
+index 61d5a05..2ae89c9 100644
+--- a/public/sw.js
++++ b/public/sw.js
+@@ -5,7 +5,7 @@
+  * - 지도 타일 같은 외부 요청은 건드리지 않는다(오프라인 안내는 앱이 직접 표시).
+  * - 새 버전이 설치되면 바로 활성화하고, 열려 있는 화면은 앱이 '새로고침' 배너로 알린다.
+  */
+-const VERSION = 'moaplan-v23.124';
++const VERSION = 'moaplan-v23.125';
+ const SHELL = new URL('./', self.registration.scope).toString();
+ const SHELL_INDEX = new URL('index.html', self.registration.scope).toString();
+ 
+diff --git a/src/components/ProModal.tsx b/src/components/ProModal.tsx
+index 19c5833..95e9abd 100644
+--- a/src/components/ProModal.tsx
++++ b/src/components/ProModal.tsx
+@@ -259,9 +259,10 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose:
+               {/* v23.120 ① — 360px 에서 제목이 두 줄로 넘쳐 예시 카드가 66px 로 자라던 것을 한 줄(7자)로 줄인다. */}
+               {tr('마지막 날 정산', 'Last-day settlement')}
+             </p>
+-            {/* v23.81 ④ — '가치 명분'을 결과물 이름으로 또렷하게: 총무가 마지막 날 만들게 되는 정산 리포트 PDF·CSV·오프라인 팩. */}
++            {/* v23.81 ④ — '가치 명분'을 결과물 이름으로 또렷하게: 총무가 마지막 날 만들게 되는 정산 리포트 PDF·CSV·오프라인 팩.
++                v23.125 ⑤ — 항목 이름(PDF·CSV·오프라인팩)은 바로 아래 '무료 → 팀 패스' 격자가 이미 말한다. 이 칸은 장면 한 줄만 남긴다(중복 다이어트). */}
+             <p className="mt-0.5 break-keep text-[12px] font-semibold leading-[15px] text-ink-soft">
+-              {tr('총무 리포트 PDF·CSV·오프라인팩', 'Treasurer report PDF·CSV + offline pack')}
++              {tr('총무 정산을 파일로 남겨요', 'Save the treasurer\'s settlement as files')}
+             </p>
+           </div>
+         </div>
+diff --git a/src/components/SettingsScreen.tsx b/src/components/SettingsScreen.tsx
+index ced1e27..4137827 100644
+--- a/src/components/SettingsScreen.tsx
++++ b/src/components/SettingsScreen.tsx
+@@ -153,6 +153,12 @@ export function SettingsScreen({
+    */
+   const guestTransition = loginRestoreHint || readRestorePromptSeen();
+   const lastBackupAt = readLastBackupAt();
++  /*
++   * v23.125 ① — 마이 백업·복원 카드 첫 줄에 3단계 순서를 **상시** 노출한다(Gemini: 백업 기록 유무와 무관하게
++   * 카드 본문에 '백업 저장 → 로그인 → 복원' 순서가 보이지 않았다). 아래 조건부 두 안내(한 줄 힌트 · 3단계
++   * 체크리스트)가 보이는 순간에는 같은 말을 겹치지 않게 이 줄만 접는다.
++   */
++  const backupGuestLine = !(!user.is_guest && loginRestoreHint && !lastBackupAt && !restoreNotice) && !(!user.is_guest && guestTransition && Boolean(lastBackupAt) && !restoreNotice);
+ 
+   useEffect(() => {
+     setInstallable(canPromptInstall());
+@@ -499,23 +505,24 @@ export function SettingsScreen({
+          * "3번 복원까지 마쳤는지"를 화면에서 확인해 준다. 확인을 누르면 지운다(자동 이관 아님).
+          */}
+         {restoreNotice && (
+-          <section className="rounded-2xl border border-[#BFE3D2] bg-[#F2F8F4] p-3.5" data-testid="restore-complete-notice">
++          <section className="rounded-2xl border border-[#BFE3D2] bg-[#F2F8F4] p-2.5" data-testid="restore-complete-notice">
+             <div className="flex items-start gap-2">
+               <CheckCircle2 size={16} className="mt-0.5 shrink-0 text-[#0F8A65]" />
+               <div className="min-w-0 flex-1">
+-                <p className="text-[12.5px] font-extrabold text-[#0B6B4F]">
++                <p className="text-[12px] font-extrabold text-[#0B6B4F]">
+                   {tr('백업 복원 완료 — 이제 계정에 저장돼요', 'Backup restored — now saved in your account')}
+                 </p>
+-                <p className="mt-0.5 text-[11px] leading-relaxed text-[#0B6B4F]/90">
++                {/* v23.125 ③ — 두 문장(일정 요약 + 기기 변경 안내)을 한 줄로 줄인다(제목이 이미 '계정에 저장됨'을 말한다 · Gemini: 배너 높이 25~30% 축소). */}
++                <p className="mt-0.5 text-[11px] leading-snug text-[#0B6B4F]/90">
+                   {tr(
+-                    `${restoreNotice.summary}을(를) 새 일정으로 불러왔어요. 이제 기기를 바꾸거나 브라우저 데이터를 지워도 계정에서 다시 열 수 있어요.`,
+-                    `Loaded ${restoreNotice.summary} as new plans. They now stay in your account even if you change devices or clear browser data.`,
++                    `${restoreNotice.summary} — 새 일정으로 불러왔어요.`,
++                    `${restoreNotice.summary} — loaded as new plans.`,
+                   )}
+                 </p>
+                 {/* v23.73 ③ — 복원 완료 확인 강화(GPT·Claude): 복원된 **일정 개수**를 굵은 알약으로 분명히 보여 준다. */}
+                 {restoreNotice.plans > 0 && (
+                   <p
+-                    className="mt-1.5 inline-flex min-h-[24px] items-center gap-1 rounded-full bg-white px-2 py-0.5 text-[11px] font-extrabold text-[#0B6B4F] ring-1 ring-[#BFE3D2]"
++                    className="mt-0.5 inline-flex min-h-[24px] items-center gap-1 rounded-full bg-white px-2 py-0.5 text-[11px] font-extrabold text-[#0B6B4F] ring-1 ring-[#BFE3D2]"
+                     data-testid="restore-complete-count"
+                   >
+                     <CheckCircle2 size={12} />
+@@ -525,7 +532,7 @@ export function SettingsScreen({
+                 {/* v23.120 ④ — 이관 완료 확인 보강(GPT): 복원된 일정 제목을 보여 주고, 홈에서 다시 확인하는 버튼을 둔다. */}
+                 {restoreNotice.titles && restoreNotice.titles.length > 0 && (
+                   <p
+-                    className="mt-1.5 rounded-lg bg-white/70 px-2 py-1 text-[12px] font-semibold leading-snug text-[#0B6B4F]"
++                    className="mt-0.5 rounded-lg bg-white/70 px-2 py-0.5 text-[12px] font-semibold leading-snug text-[#0B6B4F]"
+                     data-testid="restore-complete-titles"
+                   >
+                     <span className="font-extrabold">{tr('복원된 일정', 'Restored plans')}</span>
+@@ -534,32 +541,35 @@ export function SettingsScreen({
+                     {restoreNotice.plans > restoreNotice.titles.length ? tr(` 외 ${restoreNotice.plans - restoreNotice.titles.length}건`, ` +${restoreNotice.plans - restoreNotice.titles.length} more`) : ''}
+                   </p>
+                 )}
+-                <p className="mt-1 text-[12px] leading-snug text-[#0B6B4F]/90" data-testid="restore-complete-check">
+-                  {tr('홈에 새 일정이 보이면 완료예요 — 안 보이면 홈을 한 번 새로 고쳐 주세요.', 'A new plan on Home means it worked — if not, refresh Home once.')}
++                <p className="mt-0.5 text-[12px] leading-snug text-[#0B6B4F]/90" data-testid="restore-complete-check">
++                  {tr('홈에 새 일정이 보이면 완료예요 — 안 보이면 홈 새로 고침', 'A new plan on Home means it worked — if not, refresh Home')}
+                 </p>
+-                <button
+-                  type="button"
+-                  onClick={() => {
+-                    clearRestoreComplete();
+-                    setRestoreNotice(null);
+-                    onBack();
+-                  }}
+-                  className="mt-1.5 inline-flex min-h-[32px] items-center rounded-full bg-brand px-2.5 text-[10.5px] font-bold text-white active:opacity-90"
+-                  data-testid="restore-complete-home"
+-                >
+-                  {tr('홈에서 확인하기', 'Check on Home')}
+-                </button>
+-                <button
+-                  type="button"
+-                  onClick={() => {
+-                    clearRestoreComplete();
+-                    setRestoreNotice(null);
+-                  }}
+-                  className="mt-1.5 inline-flex min-h-[32px] items-center rounded-full bg-white px-2.5 text-[10.5px] font-bold text-[#0B6B4F] ring-1 ring-[#BFE3D2] active:bg-[#E8F4EE]"
+-                  data-testid="restore-complete-dismiss"
+-                >
+-                  {tr('확인', 'Got it')}
+-                </button>
++                {/* v23.125 ③ — 두 버튼을 한 줄에 나란히 둔다(세로로 쌓던 두 줄이 배너를 키웠다). */}
++                <div className="mt-1 flex items-center gap-1.5">
++                  <button
++                    type="button"
++                    onClick={() => {
++                      clearRestoreComplete();
++                      setRestoreNotice(null);
++                      onBack();
++                    }}
++                    className="inline-flex min-h-[32px] items-center rounded-full bg-brand px-2.5 text-[10.5px] font-bold text-white active:opacity-90"
++                    data-testid="restore-complete-home"
++                  >
++                    {tr('홈에서 확인하기', 'Check on Home')}
++                  </button>
++                  <button
++                    type="button"
++                    onClick={() => {
++                      clearRestoreComplete();
++                      setRestoreNotice(null);
++                    }}
++                    className="inline-flex min-h-[32px] items-center rounded-full bg-white px-2.5 text-[10.5px] font-bold text-[#0B6B4F] ring-1 ring-[#BFE3D2] active:bg-[#E8F4EE]"
++                    data-testid="restore-complete-dismiss"
++                  >
++                    {tr('확인', 'Got it')}
++                  </button>
++                </div>
+               </div>
+             </div>
+           </section>
+@@ -749,6 +759,12 @@ export function SettingsScreen({
+             </span>
+             <div className="min-w-0 flex-1">
+               <h2 className="text-[13.5px] font-extrabold text-ink">{tr('백업·복원', 'Backup & restore')}</h2>
++              {/* v23.125 ① — 카드 첫 줄: 게스트 일정을 옮기는 순서를 백업 기록과 무관하게 늘 같은 말로 보여 준다. */}
++              {backupGuestLine && (
++                <p className="mt-0.5 break-keep text-[12px] font-semibold leading-snug text-brand-700" data-testid="me-backup-guest-line">
++                  {tr('게스트 일정: 백업 저장 → 로그인 → 여기서 복원', 'Guest plans: save backup → sign in → restore here')}
++                </p>
++              )}
+               <p className="mt-0.5 break-keep text-[12px] leading-snug text-ink-soft">
+                 {tr(
+                   '백업 파일(JSON)을 받아 두면 기기를 바꾸거나 데이터를 지워도 일정을 새 일정으로 다시 불러올 수 있어요.',
+diff --git a/src/lib/mapLinks.ts b/src/lib/mapLinks.ts
+index 3238c7e..43b3db1 100644
+--- a/src/lib/mapLinks.ts
++++ b/src/lib/mapLinks.ts
+@@ -181,9 +181,19 @@ export function googleRouteUrl(points: MapTarget[]): string | null {
+   if (located.length === 0) return null;
+   const params = new URLSearchParams({ api: '1' });
+   const at = (t: MapTarget & { lat: number; lng: number }) => `${coordText(t.lat)},${coordText(t.lng)}`;
++  /* v23.125 ④ — 출발지·도착지 칸은 장소명·주소가 있으면 **글자로 미리 채운다**.
++     좌표만 넘기면 구글맵이 플러스코드로만 보여 어떤 곳인지 알 수 없다(googleDirUrl 과 같은 규칙).
++     경유지(waypoints)는 구글맵이 좌표로 받으므로 그대로 좌표를 넘긴다. */
++  const placeText = (t: MapTarget) => {
++    const text = [t.title?.trim(), t.address?.trim()].filter(Boolean).join(' ');
++    return text.length >= 2 ? text : '';
++  };
+   const last = located[located.length - 1];
+-  params.set('destination', at(last));
+-  if (located.length > 1) params.set('origin', at(located[0]));
++  params.set('destination', placeText(last) || at(last));
++  if (located.length > 1) {
++    const first = located[0];
++    params.set('origin', placeText(first) || at(first));
++  }
+   const waypoints = located.slice(1, Math.min(located.length - 1, 9));
+   if (waypoints.length) params.set('waypoints', waypoints.map(at).join('|'));
+   params.set('travelmode', 'transit');
+@@ -232,7 +242,7 @@ export function directionUrlForApp(app: MapApp, to: MapTarget, opts: { from?: Ma
+     return `https://map.naver.com/p/search/${q}`;
+   }
+ 
+-  return googleDirUrl(from, to, walk);
++  return googleDirUrl(from ?? (opts.from?.title?.trim() ? opts.from : undefined), to, walk);
+ }
+ 
+ /** 장소 카드에 길 찾기를 붙일 수 있는가 — 이름이 있으면 검색으로라도 안내할 수 있다. */
+diff --git a/src/lib/version.ts b/src/lib/version.ts
+index 095bc5f..ada91e4 100644
+--- a/src/lib/version.ts
++++ b/src/lib/version.ts
+@@ -7,7 +7,7 @@
+  *
+  * `scripts/v239-unit-entry.ts` 가 `package.json`·`public/sw.js` 와 이 값을 대조한다.
+  */
+-export const APP_VERSION = '0.8.124';
+-export const BUILD_TAG = 'v23.124';
++export const APP_VERSION = '0.8.125';
++export const BUILD_TAG = 'v23.125';
+ export const APP_VERSION_LABEL = `${APP_VERSION} (${BUILD_TAG})`;
+ export const SW_CACHE_VERSION = `moaplan-${BUILD_TAG}`;

@@ -43,8 +43,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.124', BUILD_TAG);
-  ok(pkg.version === '0.8.124', pkg.version);
+  ok(BUILD_TAG === 'v23.125', BUILD_TAG);
+  ok(pkg.version === '0.8.125', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -136,7 +136,7 @@ check('⑤ 게스트 백업 3단계 단순화 + 경로 — 진행 막대·한 �
   ok(/data-testid="home-guest-backup-bar"/.test(hs) && /data-testid="home-guest-import-bar"/.test(hs), '홈 진행 막대(백업 안내·가져오기 카드)가 없다');
   const statusAt = hs.indexOf('data-testid="home-guest-backup-status"');
   const status = hs.slice(statusAt, statusAt + 1400);
-  /* v23.124 ③ — 보이는 상태 줄은 지금 단계(1/2)만 말하고, 다음 단계(2/2 로그인 → 복원)는 접근성 이름(aria-label)이 맡는다. */
+  /* v23.125 ③ — 보이는 상태 줄은 지금 단계(1/2)만 말하고, 다음 단계(2/2 로그인 → 복원)는 접근성 이름(aria-label)이 맡는다. */
   for (const word of ['백업 완료 (1/2)', '백업 확인 전 (1/2)', '백업 전 (1/2)']) {
     ok(status.includes(word), `홈 게스트 상태 줄에 '${word}' 가 없다`);
   }

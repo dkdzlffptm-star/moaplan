@@ -369,7 +369,7 @@ try {
     record(
       '⑥ 폴백 고지 — 10.5~13px 굵은 글자·role=status 로 지도 위에서 눈에 띈다',
       /* v23.75 ②·v23.84 ③ — RouteMap 고지는 13px 한 줄 스트립 · MapPickerSheet 배지는 10.5px. */
-      /* v23.124 ② 계약 갱신 — RouteMap 폴백 고지는 sr-only(w ≤ 1) 로 가고 보이는 이유는 탭 직하단 힌트(13px)가 맡는다. MapPickerSheet 배지는 종전 그대로. */
+      /* v23.125 ② 계약 갱신 — RouteMap 폴백 고지는 sr-only(w ≤ 1) 로 가고 보이는 이유는 탭 직하단 힌트(13px)가 맡는다. MapPickerSheet 배지는 종전 그대로. */
       ((fallback.w <= 1 && fallback.h <= 1 && fallback.role !== 'status') || (['10.5px', '11.5px', '12px', '13px'].includes(fallback.fs) && Number(fallback.weight) >= 700 && fallback.role === 'status')) && /구글맵이 지금 안 떠서/.test(fallback.why ?? '') && fallback.scrollW <= 390,
       `fs=${fallback.fs} weight=${fallback.weight} w=${fallback.w} h=${fallback.h} · ${fallback.lines?.slice(0, 70)}`,
     );

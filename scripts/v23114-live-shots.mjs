@@ -1,6 +1,6 @@
 /**
- * v23.124 라이브 검사 (Vercel 390×844) — 배포본이 0.8.124 (v23.124) 인지 실측하고, 평가용 화면을 촬영한다.
- *   v23.124 — ① 예시 카드 실제 수치(투표 0 · 일행 0 · data-example 0 · '예시' 배지 유지) ② 05 페이월 접힌 요약 다이어트(보조문 1줄 · 한 줄 상태 띠) ③ 06a 백업 카드 설명 불릿 3개 ④ 04b 홈 게스트 백업 띠 1줄 슬림 ⑤ 06b 복원 안내 시트 guest-restore-check + 마이 me-login-restore-check 노출
+ * v23.125 라이브 검사 (Vercel 390×844) — 배포본이 0.8.125 (v23.125) 인지 실측하고, 평가용 화면을 촬영한다.
+ *   v23.125 — ① 예시 카드 실제 수치(투표 0 · 일행 0 · data-example 0 · '예시' 배지 유지) ② 05 페이월 접힌 요약 다이어트(보조문 1줄 · 한 줄 상태 띠) ③ 06a 백업 카드 설명 불릿 3개 ④ 04b 홈 게스트 백업 띠 1줄 슬림 ⑤ 06b 복원 안내 시트 guest-restore-check + 마이 me-login-restore-check 노출
  *   ① 번들·SW 버전(Vercel · Pages) · 구글맵 데모 키 한도 실측(콘솔·data-map-active)
  *   ② 지도 — 구글맵 회복 시 실화면(03-map-google) · 폴백 시 카드(고지+36px 링크) · 길찾기 한계 한 줄
  *   ③ 배지 근거 전체 이름(Google Maps / OpenStreetMap — 지금 그려진 지도)
@@ -262,7 +262,7 @@ try {
       Boolean(h360.dateRow && h360.hero && h360.header && h360.nudge) && (h360.hero?.top ?? 9999) <= 300 && (h360.purpose?.h ?? 99) <= 16 && (h360.nudge?.top ?? 0) >= (h360.header?.bottom ?? 9999) - 1 && (h360.nudge?.bottom ?? 0) > (h360.header?.bottom ?? 0) && /예시 일정 둘러보는 중/.test(h360.nudgeText ?? '') && (h360.scrollW ?? 999) <= 360,
       `dateRow top=${h360.dateRow?.top} · purpose h=${h360.purpose?.h} · header ${h360.header?.top}~${h360.header?.bottom} · nudge ${h360.nudge?.top}~${h360.nudge?.bottom} "${(h360.nudgeText ?? '').slice(0, 30)}" · hero top=${h360.hero?.top} · scrollW=${h360.scrollW}`,
     );
-    /* v23.124 ① — 기본 뷰포트(scroll 0)에서 '+ 새 일정' FAB 와 하단 두 버튼이 겹치지 않는다(380px 이하 왼쪽 세로 배치). */
+    /* v23.125 ① — 기본 뷰포트(scroll 0)에서 '+ 새 일정' FAB 와 하단 두 버튼이 겹치지 않는다(380px 이하 왼쪽 세로 배치). */
     const h360fab = await p.evaluate(() => {
       const box = (sel) => { const el = document.querySelector(sel); if (!el) return null; const r = el.getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom), left: Math.round(r.left), right: Math.round(r.right) }; };
       const fab = box('[data-testid="home-new-plan"]');
@@ -274,7 +274,7 @@ try {
       return { fab, pwa, ft, overlapPwa: overlap(fab, pwa), overlapFt: overlap(fab, ft), dir: row ? getComputedStyle(row).flexDirection : null, pr: row ? getComputedStyle(row).paddingRight : null, mt: row ? getComputedStyle(row).marginTop : null, navTop: navR ? Math.round(navR.top) : null, gap: pwa && navR ? Math.round(navR.top) - pwa.bottom : null, scrollY: Math.round(window.scrollY), scrollW: document.documentElement.scrollWidth };
     });
     rec(
-      '⑮-3 라이브 360×800 기본 뷰포트(scroll 0) — 하단 두 버튼 왼쪽 세로 배치(flex-col · pr 112px · mt 4px)로 `+ 새 일정` FAB 와 겹침 0 · 홈 화면에 추가 아래 → 탭바 위 간격 ≥ 10px(v23.124 ③)',
+      '⑮-3 라이브 360×800 기본 뷰포트(scroll 0) — 하단 두 버튼 왼쪽 세로 배치(flex-col · pr 112px · mt 4px)로 `+ 새 일정` FAB 와 겹침 0 · 홈 화면에 추가 아래 → 탭바 위 간격 ≥ 10px(v23.125 ③)',
       Boolean(h360fab.fab && h360fab.pwa && h360fab.ft) && h360fab.scrollY === 0 && h360fab.dir === 'column' && h360fab.pr === '112px' && h360fab.mt === '4px' && (h360fab.gap ?? -1) >= 10 && h360fab.overlapPwa === 0 && h360fab.overlapFt === 0 && (h360fab.pwa?.right ?? 999) <= (h360fab.fab?.left ?? 0) && h360fab.scrollW <= 360,
       `scrollY=${h360fab.scrollY} · fab ${h360fab.fab?.left}~${h360fab.fab?.right}@${h360fab.fab?.top} · pwa ${h360fab.pwa?.left}~${h360fab.pwa?.right}@${h360fab.pwa?.top} · ft ${h360fab.ft?.left}~${h360fab.ft?.right}@${h360fab.ft?.top} · 탭바 top=${h360fab.navTop} 간격=${h360fab.gap}px · mt=${h360fab.mt} · 겹침 ${h360fab.overlapPwa}/${h360fab.overlapFt}px · dir=${h360fab.dir} pr=${h360fab.pr} · scrollW=${h360fab.scrollW}`,
     );
@@ -303,7 +303,7 @@ try {
       Boolean(h360c) && h360c.sameRow === true && h360c.exSameLine === true && (h360c.cardH ?? 999) <= 130 && (h360c.ex?.r ?? 999) <= 296 && (h360c.scrollW ?? 999) <= 360,
       h360c ? `"${h360c.title}" card h=${h360c.cardH} r=${h360c.cardR} · poll ${h360c.poll?.l}~${h360c.poll?.r} t=${h360c.poll?.t} · people ${h360c.people?.l}~${h360c.people?.r} t=${h360c.people?.t} sameRow=${h360c.sameRow} · 예시 ${h360c.ex?.l}~${h360c.ex?.r} t=${h360c.ex?.t} meta t=${h360c.meta?.t} exSameLine=${h360c.exSameLine} · scrollW=${h360c.scrollW}` : '오사카 카드 없음',
     );
-    /* v23.124 ① — 라이브 예시 카드(서버 시드 0/0): 실제 수치 그대로(투표 0 · 일행 0) · data-example 0 · '예시' 배지 유지 */
+    /* v23.125 ① — 라이브 예시 카드(서버 시드 0/0): 실제 수치 그대로(투표 0 · 일행 0) · data-example 0 · '예시' 배지 유지 */
     const h360ex = await p.evaluate(() => {
       const info = (el) => { if (!el) return null; const r = el.getBoundingClientRect(); return { text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), state: el.getAttribute('data-state'), ex: el.getAttribute('data-example'), right: Math.round(r.right), h: Math.round(r.height) }; };
       const hero = document.querySelector('[data-testid="home-hero"]');
@@ -324,7 +324,7 @@ try {
       };
     });
     rec(
-      "⑮-4 라이브 360×800 — 예시 카드 실제 수치 진정성 회복(v23.124 ①): 히어로·오사카 카드 '투표 0 · 일행 0' 0 힌트 · data-example 0 · 예시 수치 배지 0 · '예시' 배지 유지 · 카드 h ≤ 130 · 넘침 0",
+      "⑮-4 라이브 360×800 — 예시 카드 실제 수치 진정성 회복(v23.125 ①): 히어로·오사카 카드 '투표 0 · 일행 0' 0 힌트 · data-example 0 · 예시 수치 배지 0 · '예시' 배지 유지 · 카드 h ≤ 130 · 넘침 0",
       Boolean(h360ex.heroPoll && h360ex.heroPeople && h360ex.cardPollZero && h360ex.cardPeopleZero) &&
         h360ex.heroPoll?.text === '투표 0' && h360ex.heroPeople?.text === '일행 0' && h360ex.heroPoll?.state === 'zero' && h360ex.heroPoll?.ex === null && h360ex.heroPeople?.ex === null && h360ex.heroBadge === true &&
         h360ex.cardPollZero?.text === '투표 0' && h360ex.cardPeopleZero?.text === '일행 0' && h360ex.cardPollBadge === false && h360ex.cardPeopleBadge === false && h360ex.cardBadge === true && h360ex.exampleAttrs === 0 &&
@@ -493,9 +493,9 @@ try {
     );
   } else {
     /* v23.110 ③ — 국내 OSM 폴백: 이유는 '구글맵 대체' 탭 직하단(map-switch-fallback-hint)이 말하고, 아래 상자는 고지·지도 안내·출처 배지 한 줄(32px)로 돌아왔다. */
-    /* v23.124 ② — 하단 폴백 상자: 보이는 고지('기본 지도로 보는 중')는 걷고(sr-only) '지도 안내 ▾' + '지도 · OSM' 만 가운데 한 줄 · 힌트 13px. */
+    /* v23.125 ② — 하단 폴백 상자: 보이는 고지('기본 지도로 보는 중')는 걷고(sr-only) '지도 안내 ▾' + '지도 · OSM' 만 가운데 한 줄 · 힌트 13px. */
     rec(
-      '② 라이브 — 지도 폴백 안내(v23.124 ②): 탭 직하단 힌트(map-switch-fallback-hint · 13px · "구글맵 연결이 안 돼 기본 지도로 보여요")가 bar 바로 아래·지도 top 위 · 하단 상자 h ≤ 32(고지 sr-only 1×1 + 지도 안내·지도 · OSM 가운데 한 줄) · 하단 이유 옛 자리 0 · 파란 구글맵 버튼 0 · 외부 지도 길찾기 알약 36px',
+      '② 라이브 — 지도 폴백 안내(v23.125 ②): 탭 직하단 힌트(map-switch-fallback-hint · 13px · "구글맵 연결이 안 돼 기본 지도로 보여요")가 bar 바로 아래·지도 top 위 · 하단 상자 h ≤ 32(고지 sr-only 1×1 + 지도 안내·지도 · OSM 가운데 한 줄) · 하단 이유 옛 자리 0 · 파란 구글맵 버튼 0 · 외부 지도 길찾기 알약 36px',
       Boolean(liveCard.bar && liveCard.hint && liveCard.block && liveCard.notice && liveCard.toggle && liveCard.source && liveCard.ext) && liveCard.reason === null && (liveCard.hint?.text ?? '') === '구글맵 연결이 안 돼 기본 지도로 보여요' && (liveCard.hint?.fs ?? 0) === 13 && Math.abs((liveCard.hint?.top ?? 0) - (liveCard.bar?.bottom ?? 0)) <= 1 && (liveCard.hint?.bottom ?? 9999) <= (liveCard.mapTop ?? 0) + 1 && (liveCard.block?.h ?? 999) <= 32 && (liveCard.notice?.w ?? 99) <= 1 && (liveCard.notice?.h ?? 99) <= 1 && Math.abs(((liveCard.block?.left ?? 0) + (liveCard.block?.right ?? 0)) / 2 - ((liveCard.toggle?.left ?? 0) + (liveCard.source?.right ?? 0)) / 2) <= 8 && (liveCard.toggle?.right ?? 9999) <= (liveCard.source?.left ?? 0) + 1 && (liveCard.toggle?.text ?? '') === '지도 안내' && (liveCard.source?.text ?? '') === '지도 · OSM' && liveCard.link === null && (liveCard.ext?.h ?? 0) === 36 && liveCard.ext?.text === '외부 지도 길찾기' && /구글맵이 지금 안 떠서예요/.test(liveCard.notice?.title ?? '') && liveCard.scrollW <= 390,
       `map-active=${liveCard.mapActive} · bar bottom=${liveCard.bar?.bottom} → hint "${liveCard.hint?.text}" fs=${liveCard.hint?.fs} ${liveCard.hint?.top}~${liveCard.hint?.bottom} ≤ 지도 top=${liveCard.mapTop} · 상자 ${liveCard.block?.h ?? '-'}px · 고지 ${liveCard.notice?.w ?? '-'}×${liveCard.notice?.h ?? '-'}px · 토글 "${liveCard.toggle?.text}" · 배지 "${liveCard.source?.text}" · 옛 이유 자리=${liveCard.reason ? '있음' : '0'} · 파란 링크=${liveCard.link ? '있음' : '없음'} · 외부 길찾기 ${liveCard.ext?.w ?? '-'}×${liveCard.ext?.h ?? '-'}`,
     );
@@ -511,7 +511,7 @@ try {
     Boolean(liveCard.bar && liveCard.lock && liveCard.imm && liveCard.switchRow && liveCard.label) && (liveCard.bar?.h ?? 99) <= 44 && (liveCard.bar?.bottom ?? 9999) <= (liveCard.mapTop ?? 0) + 1 && Math.abs((liveCard.switchRow?.top ?? 0) - (liveCard.bar?.top ?? 999)) <= 6 && (liveCard.label?.right ?? 999) <= (liveCard.imm?.left ?? 0) - 4 && liveCard.floatingInMap === 0 && liveCard.lock.h === 32 && liveCard.imm.w === 32 && liveCard.imm.h === 32 && Math.round((liveCard.lock?.left ?? 0) - (liveCard.imm?.right ?? 0)) === 8 && (liveCard.tabs ?? []).length === 3 && (liveCard.tabs ?? []).every((t) => t.h <= 34 && t.right <= (liveCard.switchRow?.right ?? 0) + 1) && (liveCard.switchRow?.right ?? 999) <= (liveCard.label?.left ?? 0) && liveCard.scrollW <= 390,
     `bar ${liveCard.bar?.w}×${liveCard.bar?.h}@${liveCard.bar?.top}~${liveCard.bar?.bottom} → 지도 ${liveCard.mapTop} · 탭 ${liveCard.switchRow?.w}px right=${liveCard.switchRow?.right} ≤ 라벨 "${liveCard.label?.text}" ${liveCard.label?.left}~${liveCard.label?.right} ≤ 크게 ${liveCard.imm?.left} · 잠금 ${liveCard.lock?.w}×${liveCard.lock?.h} · 간격 ${Math.round((liveCard.lock?.left ?? 0) - (liveCard.imm?.right ?? 0))} · 지도 안 플로팅 ${liveCard.floatingInMap} · tabs=${(liveCard.tabs ?? []).map((t) => t.text + '@h' + t.h).join(' / ')} · scrollW=${liveCard.scrollW}`,
   );
-  /* v23.124 ③ — '구글맵 대체' 탭 비활성 시각 강화: 대체 탭 text-ink-faint·opacity-80·회색 ring·'대체' 회색 알약 */
+  /* v23.125 ③ — '구글맵 대체' 탭 비활성 시각 강화: 대체 탭 text-ink-faint·opacity-80·회색 ring·'대체' 회색 알약 */
   const tabStyle = await p.evaluate(() => {
     const g = document.querySelector('[data-testid="map-provider-google"]');
     const tag = document.querySelector('[data-testid="map-provider-fallback-tag"]');
@@ -526,8 +526,8 @@ try {
   const tabGoogleRecovered = Boolean(tabStyle) && tabStyle.state === 'active' && tabStyle.tag === null && tabStyle.bg === 'rgb(22, 85, 186)';
   rec(
     tabGoogleRecovered
-      ? "③ 라이브 '구글맵 대체' 탭 비활성 시각(v23.124 ③) — 구글맵 데모 키 회복(map-active=google · 대체 상태 미발생) → 폴백 시각은 데모 v23114-check ③-390에서 실측 확인"
-      : "③ 라이브 '구글맵 대체' 탭 비활성 시각(v23.124 ③) — 대체 탭 #606B78(rgb 96,107,120 · 대비 5.0:1)·회색 테두리 · '대체' 회색 알약 · 기본 지도 탭은 활성(브랜드 채움) · 접근 이름 유지",
+      ? "③ 라이브 '구글맵 대체' 탭 비활성 시각(v23.125 ③) — 구글맵 데모 키 회복(map-active=google · 대체 상태 미발생) → 폴백 시각은 데모 v23114-check ③-390에서 실측 확인"
+      : "③ 라이브 '구글맵 대체' 탭 비활성 시각(v23.125 ③) — 대체 탭 #606B78(rgb 96,107,120 · 대비 5.0:1)·회색 테두리 · '대체' 회색 알약 · 기본 지도 탭은 활성(브랜드 채움) · 접근 이름 유지",
     tabFallbackOk || tabGoogleRecovered,
     tabStyle ? `state=${tabStyle.state} · color=${tabStyle.color} opacity=${tabStyle.opacity} bg=${tabStyle.bg} · tag "${tabStyle.tag?.text}" bg=${tabStyle.tag?.bg} color=${tabStyle.tag?.color} r=${tabStyle.tag?.radius} · basic bg=${tabStyle.basicBg} · aria="${tabStyle.aria.slice(0, 30)}"` : '탭 없음',
   );
@@ -1101,7 +1101,7 @@ try {
   );
   await p.evaluate(() => window.scrollTo(0, 0));
   await p.waitForTimeout(400);
-  /* v23.124 ④ — 04b 홈 게스트 백업 배너 1줄 슬림 실측: 큰 3줄 카드 → 1줄 인라인 띠(h ≤ 36) · 상태 문구 sr-only/aria 유지 */
+  /* v23.125 ④ — 04b 홈 게스트 백업 배너 1줄 슬림 실측: 큰 3줄 카드 → 1줄 인라인 띠(h ≤ 36) · 상태 문구 sr-only/aria 유지 */
   const slimNudge = await p.evaluate(() => {
     const el = document.querySelector('[data-testid="home-guest-backup-nudge"]');
     if (!el) return null;
@@ -1129,7 +1129,7 @@ try {
     };
   });
   rec(
-    "④-g 라이브 04b 홈 게스트 백업 배너 1줄 슬림(v23.124 ④) — h ≤ 36(옛 3줄 카드 76) · 한 줄(flex row) · 막대+상태 같은 줄 · 상태 문구 aria/title/sr-only 유지 · 잘림 0 · 경로 줄 0 · 넘침 0",
+    "④-g 라이브 04b 홈 게스트 백업 배너 1줄 슬림(v23.125 ④) — h ≤ 36(옛 3줄 카드 76) · 한 줄(flex row) · 막대+상태 같은 줄 · 상태 문구 aria/title/sr-only 유지 · 잘림 0 · 경로 줄 0 · 넘침 0",
     Boolean(slimNudge) && (slimNudge?.h ?? 999) <= 36 && slimNudge?.dir === 'row' && slimNudge?.sameRow === true && slimNudge?.progress === true && slimNudge?.stateSr === true &&
       /게스트 일정, 백업해 두면 안심이에요/.test(slimNudge?.aria ?? '') && /아직 백업한 적 없어요|마지막 백업/.test(slimNudge?.stateText ?? '') && /아직 백업한 적 없어요|마지막 백업/.test(slimNudge?.title ?? '') &&
       /1\/2 백업 저장/.test(slimNudge?.statusText ?? '') && /2\/2 로그인 → 복원/.test(slimNudge?.statusText ?? '') && (slimNudge?.statusSW ?? 999) <= (slimNudge?.statusCW ?? 0) + 1 &&
@@ -1393,7 +1393,7 @@ try {
     const payGap = pay360.ctaTop !== null && pay360.tailBottom !== null ? pay360.ctaTop - pay360.tailBottom : null;
     await shot(p, '05b-paywall-example-360');
     rec(
-      "⑯ 라이브 360×800 — 05b 페이월: CTA '결제 없이 30일 체험 켜기' · 무료 한도 기준 줄이 '패스에서 열려요' 격자 안 · v23.124 한 줄 상태 띠(초록 배경 한 줄 · launch-row 0) · 아코디언 끝 여유 ≥12px · CTA pt 10px/pb 16px · 가로 넘침 0",
+      "⑯ 라이브 360×800 — 05b 페이월: CTA '결제 없이 30일 체험 켜기' · 무료 한도 기준 줄이 '패스에서 열려요' 격자 안 · v23.125 한 줄 상태 띠(초록 배경 한 줄 · launch-row 0) · 아코디언 끝 여유 ≥12px · CTA pt 10px/pb 16px · 가로 넘침 0",
       pay360.cta?.text === '결제 없이 30일 체험 켜기' && pay360.inUnlocks === true && /이 기기 기준/.test(pay360.basis?.text ?? '') && pay360.nowRow && !pay360.launchRow && pay360.nowRow.bg === 'rgb(244, 249, 246)' && (payGap ?? -1) >= 12 && pay360.pt === '10px' && pay360.pb === '16px' && (pay360.scrollW ?? 999) <= 360,
       `cta "${pay360.cta?.text}" · basis "${(pay360.basis?.text ?? '').slice(0, 40)}" inUnlocks=${pay360.inUnlocks} · rowBg ${pay360.nowRow?.bg} / launchRow=${pay360.launchRow ? '있음' : '없음'} · tail ${pay360.tailBottom} ≤ cta ${pay360.ctaTop} (여유 ${payGap}px) · pt=${pay360.pt} pb=${pay360.pb} · scroll ${pay360.scrollTop}/${pay360.scrollMax} · scrollW=${pay360.scrollW}`,
     );
@@ -2324,7 +2324,7 @@ try {
         localStorage.setItem('moaplan.guestImport.v1', JSON.stringify({ guestUid: 'live-prev-guest', at: Date.now() }));
         localStorage.setItem('moaplan.backup.lastAt', new Date(Date.now() - 86400000).toISOString());
         localStorage.removeItem('moaplan.backup.confirmedAt');
-        /* v23.124 ⑤ — 1회성 복원 안내 시트(guest-restore-check 포함)를 먼저 캡처하기 위해 '이미 봤음' 표식을 지운다. */
+        /* v23.125 ⑤ — 1회성 복원 안내 시트(guest-restore-check 포함)를 먼저 캡처하기 위해 '이미 봤음' 표식을 지운다. */
         localStorage.removeItem('moaplan.guestRestorePrompt.v1');
         localStorage.removeItem('moaplan.restoreComplete.v1');
       } catch { /* ignore */ }
@@ -2382,7 +2382,7 @@ try {
     });
     if (switchHint.hint) await shot(p, '06b-me-login-restore-hint');
     rec(
-      "⑭ 라이브 로그인 전환 직후 마이(보조 컷 06b-me-login-restore-hint) — 전환+백업 기록: 백업·복원 카드 안 3단계 체크리스트(ol · ①②③ · ①·② 완료 ✓ · ③ 복원 남음 · 12px) + v23.124 ⑤ '복원 뒤 확인' 줄(me-login-restore-check · 체크리스트 아래 · 12px · 카드 안) · 같은 말 되풀이하던 파란 한 줄(me-login-restore-hint) 0 · 기존 백업 힌트 0 · 인증 응답만 비게스트로 전환 재현 · 넘침 0",
+      "⑭ 라이브 로그인 전환 직후 마이(보조 컷 06b-me-login-restore-hint) — 전환+백업 기록: 백업·복원 카드 안 3단계 체크리스트(ol · ①②③ · ①·② 완료 ✓ · ③ 복원 남음 · 12px) + v23.125 ⑤ '복원 뒤 확인' 줄(me-login-restore-check · 체크리스트 아래 · 12px · 카드 안) · 같은 말 되풀이하던 파란 한 줄(me-login-restore-hint) 0 · 기존 백업 힌트 0 · 인증 응답만 비게스트로 전환 재현 · 넘침 0",
       Boolean(switchHint.hint) && switchHint.hint?.lis === 3 && switchHint.hint?.steps?.[0]?.step === '1' && switchHint.hint?.steps?.[0]?.done === '1' && /백업 파일 저장/.test(switchHint.hint?.steps?.[0]?.text ?? '') && switchHint.hint?.steps?.[1]?.done === '1' && /로그인/.test(switchHint.hint?.steps?.[1]?.text ?? '') && switchHint.hint?.steps?.[2]?.step === '3' && !switchHint.hint?.steps?.[2]?.done && /백업 파일에서 복원/.test(switchHint.hint?.steps?.[2]?.text ?? '') && switchHint.hint?.fs === 12 && switchHint.dup === false && switchHint.inCard === true && switchHint.old === false && (switchHint.scrollW ?? 999) <= 390 &&
         Boolean(switchHint.chk) && switchHint.chk?.h > 0 && switchHint.chk?.fs === 12 && switchHint.chk?.inCard === true && switchHint.chk?.afterSteps === true && /^복원 뒤 확인: 홈에 새 일정이 보이면 완료예요\. 안 보이면 한 번 더 눌러요\.$/.test(switchHint.chk?.text ?? '') && (switchHint.chk?.right ?? 9999) <= 390,
       switchHint.hint ? `steps [${switchHint.hint.steps.map((l) => `${l.step}:${l.text.slice(0, 18)}${l.done ? '(done)' : ''}`).join(' | ')}] fs=${switchHint.hint.fs} dup=${switchHint.dup} inCard=${switchHint.inCard} old=${switchHint.old} top=${switchHint.hint.top} h=${switchHint.hint.h} · check ${switchHint.chk ? `"${switchHint.chk.text.slice(0, 30)}…" h=${switchHint.chk.h} fs=${switchHint.chk.fs} top=${switchHint.chk.top} inCard=${switchHint.chk.inCard} afterSteps=${switchHint.chk.afterSteps}` : '없음'} · /auth user 요청 ${sawUserReq}회` : '체크리스트 없음',
@@ -2410,6 +2410,6 @@ try {
   await browser.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.124 라이브 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} · 게스트 정리 ${cleanup} ====`);
+console.log(`\n==== v23.125 라이브 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} · 게스트 정리 ${cleanup} ====`);
 console.log(`원본(2x): ${SRC}`);
 if (failed.length) process.exitCode = 1;

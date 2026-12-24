@@ -2,13 +2,13 @@
  * v23.110 화면 검증 (데모, 390×844 · 360×800) — v23.109 제3자 외부 평가 후보 4항목의 실제 화면
  *   ① 05b 페이월 중복 문구·띠 압축 — '지금 무료' 1곳(옵션 카드) · 2열 무료 칸 '계속 무료' + 4가지(같은 높이)
  *      · 중복 '계속 무료' 줄(pro-free-forever) 0 · 초록 띠 '지금 베타 · 이 기기만'
- *      · 하단 칩 '실결제 없음' + 고지 '누르면 바로 켜져요' 같은 행(sameRow) · 상자 h ≤ 50(v23.124 ②) · 넘침 0
+ *      · 하단 칩 '실결제 없음' + 고지 '누르면 바로 켜져요' 같은 행(sameRow) · 상자 h ≤ 50(v23.125 ②) · 넘침 0
  *   ② 05i 로그인 아코디언 문구 2줄 — 새 문장(46자 이하) · 390·360 모두 2줄(옛 3줄 문장 0)
  *   ③ '구글맵 대체' 탭 직하단 이유 힌트 — map-controls-bar 바로 아래 map-switch-fallback-hint
  *      ('구글맵 연결이 안 돼 기본 지도(OSM) · 연결 시 자동 전환' 12px) · 폴백 상자 h ≤ 40(한 줄) · 하단 map-fallback-reason 0
- *      · map-note h ≤ 135(v23.124 ③ 앱 링크 줄 +30) · 03c 펼침 OSM 중복 정리 유지(map-note ≤ 165)
+ *      · map-note h ≤ 135(v23.125 ③ 앱 링크 줄 +30) · 03c 펼침 OSM 중복 정리 유지(map-note ≤ 165)
  *   ④ 00-home-360 클리핑 판별 — 스크롤 0에서 상단 안내 띠(게스트) 헤더 아래 온전히 보임(앱 결함 0) · 360 넘침 0
- *   ⑤ 버전 0.8.124 (v23.124) · ⑥ pageerror 0
+ *   ⑤ 버전 0.8.125 (v23.125) · ⑥ pageerror 0
  *
  *   npm run build:demo && npm run verify:v23110
  */
@@ -150,7 +150,7 @@ try {
         };
       });
       record(
-        `①-${w} 05b 페이월 하단 알약 — 칩 '${CHIP}' + 고지 '${NOTE}' 같은 행(sameRow) · 상자 h ≤ 50(둘째 줄 30일 뒤 무료 전환 포함 · v23.124 ②) · 고지 12.5px · 넘침 0`,
+        `①-${w} 05b 페이월 하단 알약 — 칩 '${CHIP}' + 고지 '${NOTE}' 같은 행(sameRow) · 상자 h ≤ 50(둘째 줄 30일 뒤 무료 전환 포함 · v23.125 ②) · 고지 12.5px · 넘침 0`,
         Boolean(B.row && B.chip && B.note) && B.chip?.text === CHIP && B.note?.text === NOTE && B.sameRow === true && (B.row?.h ?? 99) <= 50 && (B.note?.fs ?? 0) === 12.5 && (B.note?.r ?? 999) <= w && (B.chip?.l ?? 0) >= 0 && B.overflowX === false && (B.scrollW ?? 999) <= w,
         B.row ? `row ${B.row.w}×${B.row.h}@${B.row.t} · chip ${B.chip?.w}px "${B.chip?.text}" · note ${B.note?.w}px "${B.note?.text}" · sameRow=${B.sameRow} · scrollW=${B.scrollW}` : '노란 상자 없음',
       );
@@ -244,12 +244,12 @@ try {
       await p.setViewportSize({ width: w, height: h });
       await p.waitForTimeout(500);
       const M = await readNote();
-      /* v23.124 ② 계약 갱신 — 하단 상자의 보이는 고지는 걷어내고(sr-only) '지도 안내' 토글 + '지도 · OSM' 배지만 가운데 한 줄. */
+      /* v23.125 ② 계약 갱신 — 하단 상자의 보이는 고지는 걷어내고(sr-only) '지도 안내' 토글 + '지도 · OSM' 배지만 가운데 한 줄. */
       const centered = Boolean(M.block && M.toggle && M.source) &&
         Math.abs((M.block.l + M.block.r) / 2 - (M.toggle.l + M.source.r) / 2) <= 8 &&
         (M.toggle.r ?? 9999) <= (M.source.l ?? 0) + 1;
       record(
-        `③-${w} 지도 탭 직하단 이유 힌트 — bar 바로 아래 map-switch-fallback-hint('${HINT}' 12px) · 힌트 ≤ 지도 top · 폴백 상자 h ≤ 40(한 줄) · 이유 옛 자리 0 · map-note h ≤ 135(v23.124 ③ 앱 링크 줄 +30) · 넘침 0`,
+        `③-${w} 지도 탭 직하단 이유 힌트 — bar 바로 아래 map-switch-fallback-hint('${HINT}' 12px) · 힌트 ≤ 지도 top · 폴백 상자 h ≤ 40(한 줄) · 이유 옛 자리 0 · map-note h ≤ 135(v23.125 ③ 앱 링크 줄 +30) · 넘침 0`,
         M.active === 'basic' && Boolean(M.bar && M.hint && M.block && M.notice && M.toggle && M.source) && M.reasonOld === null &&
           M.hint?.text === HINT && (M.hint?.fs ?? 0) === 13 && Math.abs((M.hint?.t ?? 0) - (M.bar?.b ?? 0)) <= 1 && (M.hint?.b ?? 9999) <= (M.mapTop ?? 0) + 1 &&
           (M.block?.h ?? 999) <= 40 && centered && (M.notice?.w ?? 99) <= 1 && /기본 지도로 보는 중/.test(M.notice?.text ?? '') &&
@@ -266,7 +266,7 @@ try {
         const Od = await readNote();
         const oneRow = Od.badges.length === 4 && Od.badges.every((t) => Math.abs(t - Od.badges[0]) <= 8);
         record(
-          '③-390 03c 펼침 OSM 중복 정리 유지 — 헤더 출처 배지 숨김(map-source-badge 0) · 배지 줄 출처 배지 1개 · 안내 영역 "지도 · OSM" 1회 · 근거 상자 "OpenStreetMap(오픈스트리트맵) · 무료 공개 지도예요…" · map-note h ≤ 185(v23.124 ③ 간격 +8px) · 넘침 0',
+          '③-390 03c 펼침 OSM 중복 정리 유지 — 헤더 출처 배지 숨김(map-source-badge 0) · 배지 줄 출처 배지 1개 · 안내 영역 "지도 · OSM" 1회 · 근거 상자 "OpenStreetMap(오픈스트리트맵) · 무료 공개 지도예요…" · map-note h ≤ 185(v23.125 ③ 간격 +8px) · 넘침 0',
           O.body === true && O.source === null && Boolean(O.badgeSource) && O.badgeSource?.text === '지도 · OSM' && oneRow && (Od.osmInNote ?? 9) === 1 && Od.oldDetail === false &&
             /^OpenStreetMap\(오픈스트리트맵\) · 무료 공개 지도예요\. 거리·도보는 어림값이고 영업시간·평점은 담기지 않아요\.$/.test(Od.detail?.text ?? '') && (Od.detail?.fs ?? 0) === 12 &&
             (Od.note?.h ?? 999) <= 185 && Od.scrollW <= 390,
