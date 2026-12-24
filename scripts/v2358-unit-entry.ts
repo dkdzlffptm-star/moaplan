@@ -43,8 +43,8 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.118', BUILD_TAG);
-  ok(pkg.version === '0.8.118', pkg.version);
+  ok(BUILD_TAG === 'v23.119', BUILD_TAG);
+  ok(pkg.version === '0.8.119', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -150,7 +150,7 @@ check('⑤ 지도 폴백 고지 — 두 화면 같은 모양(10.5px·아이콘·
     ok(at > 0, `${file}: 폴백 배지가 없다`);
     const block = src.slice(Math.max(0, at - 700), at + 1400);
     /* v23.75 ② — RouteMap 폴백 고지는 11.5px·작은 아이콘(10)으로 컴팩트하게, MapPickerSheet 배지는 10.5px 유지. */
-    /* v23.118 ② 계약 갱신 — RouteMap 보이는 고지는 탭 직하단 13px 힌트가 맡고(notice 는 sr-only) MapPickerSheet 만 배지 글씨. */
+    /* v23.119 ② 계약 갱신 — RouteMap 보이는 고지는 탭 직하단 13px 힌트가 맡고(notice 는 sr-only) MapPickerSheet 만 배지 글씨. */
     ok(file === 'RouteMap' ? /text-\[13px\] font-semibold leading-\[18px\]/.test(src.slice(src.indexOf('data-testid="map-switch-fallback-hint"') - 300, src.indexOf('data-testid="map-switch-fallback-hint"') + 300)) : /text-\[(10\.5|11\.5|12|13)px\] font-bold/.test(block), `${file}: 배지 글자가 시인성 크기(10.5/11.5/12/13px)가 아니다`);
     ok(file === 'RouteMap' ? /<Info size=\{12\}/.test(src.slice(src.indexOf('data-testid="map-switch-fallback-hint"') - 300, src.indexOf('data-testid="map-switch-fallback-hint"') + 300)) : /<Info size=\{1[01]\}/.test(block), `${file}: 안내 아이콘이 없다`);
     /* v23.68 ③ 계약 갱신 — RouteMap 고지는 '폴백 카드'(map-fallback-block) 안 첫 줄로 들어가

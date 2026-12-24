@@ -243,6 +243,23 @@ export function ReceiptScanSheet({
           </p>
         )}
         {/*
+         * v23.119 ⑤ — 무료 스캔이 1장 남았을 때 미리 알린다(Claude Haiku 5.5: "한도 임박 경고·나가기 전 백업 권유").
+         * 한도에 닿은 뒤(receipt-limit-reached)에야 알리던 것을 한 장 남은 시점으로 앞당겨, 남은 한 장을 쓰기 전에
+         * 팀 패스(무제한)나 백업 파일을 고를 수 있게 한다. 숫자·기준은 receipt-free-limit과 같은 '이 일정 3장'.
+         */}
+        {!pro && !scanLimitReached && RECEIPT_FREE_PER_PLAN - scansUsed === 1 && (
+          <p
+            className="rounded-xl bg-[#FFF9EC] px-3 py-1.5 text-[12px] font-semibold leading-snug text-[#7A5A12]"
+            data-testid="receipt-limit-soon"
+            role="status"
+          >
+            {tr(
+              '무료 스캔이 1장 남았어요 — 다음 한 장으로 이 일정의 무료 스캔이 끝나요. 지금까지 내역은 마이 › 백업 파일로 받아 둘 수 있어요.',
+              'One free scan left — the next one uses up this plan’s free scans. Save a backup file from My to keep what you have so far.',
+            )}
+          </p>
+        )}
+        {/*
          * v23.66 ③ — **차감 시점** 한 줄. 실제 코드(`readFile` 의 finally → `consumeScan`)와 같은 사실만 적는다:
          * 사진을 골라 인식이 **끝나면** 1장(성공·실패 모두), 파일 선택을 취소하면 줄지 않는다.
          */}

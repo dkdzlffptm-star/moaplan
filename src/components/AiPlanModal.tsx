@@ -556,6 +556,22 @@ export function AiPlanModal({
               )}
             </p>
           )}
+          {/*
+           * v23.119 ⑤ — 무료 AI 코스가 1회 남았을 때 미리 알린다(한도 임박 경고·백업 권유).
+           * 한도에 닿은 뒤(ai-limit-reached)에야 알리던 것을 한 번 남은 시점으로 앞당겼다. 숫자는 AI_FREE_TRIES(2).
+           */}
+          {!pro && !aiLimitReached && AI_FREE_TRIES - aiUsed === 1 && (
+            <p
+              className="mt-1.5 rounded-xl bg-[#FFF9EC] px-3 py-1.5 text-[12px] font-semibold leading-snug text-[#7A5A12]"
+              data-testid="ai-limit-soon"
+              role="status"
+            >
+              {tr(
+                '무료 AI 코스가 1회 남았어요 — 다음 한 번으로 이 기기의 무료 코스가 끝나요. 만든 일정은 마이 › 백업 파일로 받아 둘 수 있어요.',
+                'One free AI course left — the next one uses up the free courses on this device. Save a backup file from My to keep what you make.',
+              )}
+            </p>
+          )}
           {aiLimitReached && (
             <p className="mt-1.5 rounded-xl bg-[#FFF9EC] px-3 py-2 text-[11px] font-semibold leading-relaxed text-[#7A5A12]" data-testid="ai-limit-reached">
               {tr(

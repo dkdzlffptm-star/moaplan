@@ -1,0 +1,14 @@
+import { chromium } from 'playwright';
+import { existsSync } from 'node:fs';
+const extra = ['/workspace/tmp/debs/sysroot/usr/lib/x86_64-linux-gnu','/workspace/.tools/chromedeps/usr/lib/x86_64-linux-gnu','/workspace/.tools/chromedeps/lib/x86_64-linux-gnu','/workspace/.tools/libs/usr/lib/x86_64-linux-gnu','/workspace/.tools/libs/lib/x86_64-linux-gnu'].filter(existsSync);
+process.env.LD_LIBRARY_PATH = [...extra, String(process.env.LD_LIBRARY_PATH ?? '')].join(':');
+const browser = await chromium.launch({ args: ['--no-sandbox', '--disable-dev-shm-usage'] });
+const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, locale: 'ko-KR' });
+const p = await ctx.newPage();
+p.on('response', (r) => { if (/woff|font/i.test(r.url())) console.log('FONTRES', r.status(), r.url().slice(0, 100)); });
+await p.goto('https://moaplan-app.vercel.app/', { waitUntil: 'networkidle' });
+await p.waitForTimeout(2500);
+console.log(await p.evaluate(() => ({ fonts: document.fonts.status, check400: document.fonts.check('400 12px Pretendard'), check600: document.fonts.check('600 12px Pretendard'), faces: [...document.fonts].map((f) => f.family + ':' + f.status + ':' + f.weight) })));
+const r = await p.evaluate(() => { const el = document.querySelector('p'); const rr = el.getBoundingClientRect(); return { text: el.innerText.slice(0, 40), h: Math.round(rr.height), fw: getComputedStyle(el).fontWeight }; });
+console.log(r);
+await browser.close();

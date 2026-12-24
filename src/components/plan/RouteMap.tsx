@@ -47,6 +47,23 @@ const BADGE_DETAIL: Record<BadgeKey, { ko: string; en: string }> = {
 };
 
 /**
+ * v23.119 ③ — 근거 문장 안에서 '핵심 제약' 부분만 굵게 보여 준다.
+ * 자식 span/strong 사이에 공백을 넣지 않고 원문을 그대로 이어 붙이므로 innerText 는 바뀌지 않는다.
+ */
+function BadgeDetailText({ text, strong }: { text: string; strong?: string }) {
+  if (!strong) return <>{text}</>;
+  const at = text.indexOf(strong);
+  if (at < 0) return <>{text}</>;
+  return (
+    <>
+      {text.slice(0, at)}
+      <strong className="font-semibold text-ink">{strong}</strong>
+      {text.slice(at + strong.length)}
+    </>
+  );
+}
+
+/**
  * 실제 도로·강·지명이 보이는 동선 지도.
  * 일정 장소를 번호 핀으로, 이동 순서를 점선 동선으로 올리고,
  * 핀을 누르면 장소 정보 팝업이 뜬다. 지도에서 바로 장소를 추가할 수도 있다.
@@ -516,6 +533,27 @@ export function RouteMap({
         </div>
       </div>
 
+      {/*
+       * v23.119 ① — 핀 1곳 다음 행동 힌트를 지도 카드 헤더 **바로 아래**(지도 위)로 올린다.
+       * v23.118 까지는 하단 각주(map-note-footnotes)에 있어 05h 첫 화면(390×844)에서 스크롤 밖이었다
+       * (Gemini Pro 1순위 지적). 이제 같은 문구·testid 그대로 지도 바로 위에서 첫 화면에 보인다.
+       */}
+      {show && located.length === 1 && (
+        <p
+          className="flex items-center gap-1 border-b border-[#F2F4F6] bg-[#F7FAFF] px-3.5 py-1 text-[12px] font-semibold leading-4 text-brand-700"
+          data-testid="map-single-place-hint"
+          role="note"
+        >
+          <Info size={12} className="shrink-0" aria-hidden="true" />
+          <span className="min-w-0">
+            {trText(
+              '장소를 1곳 더 추가하면 도보 추정과 지도 앱 길찾기가 열려요',
+              'Add one more place to unlock walk estimates and map-app directions',
+            )}
+          </span>
+        </p>
+      )}
+
       {show && (
         <div
           /*
@@ -700,12 +738,12 @@ export function RouteMap({
                  * 지도 데이터(OSM)와 걸음 시간(직선·도보 4km/h)은 무료 범위에서 바뀌지 않으므로,
                  * 숨기지 않고 기능 옆에 붙이고, 누르면 그 자리에서 근거를 읽게 한다.
                  */}
-                <div className="mb-0.5 flex flex-wrap items-center gap-0.5" data-testid="map-badges">
+                <div className="mb-1 flex flex-wrap items-center gap-1 max-[380px]:gap-0.5" data-testid="map-badges">
                   <button
                     type="button"
                     aria-expanded={badgeDetail === 'source'}
                     onClick={() => toggleBadge('source')}
-                    className={`relative rounded-full bg-[#F2F4F6] px-1 py-0 text-[12px] font-bold tracking-tight text-ink-soft after:absolute after:-bottom-[13px] after:-top-[13px] after:left-0 after:right-0 after:content-[''] ${badgeDetail === 'source' ? 'ring-1 ring-brand/40' : ''}`}
+                    className={`relative rounded-full bg-[#F2F4F6] px-1.5 py-0 text-[12px] font-bold tracking-tight text-ink-soft max-[380px]:px-1 after:absolute after:-bottom-[13px] after:-top-[13px] after:left-0 after:right-0 after:content-[''] ${badgeDetail === 'source' ? 'ring-1 ring-brand/40' : ''}`}
                     title={trText(sourceDetail.ko, sourceDetail.en)}
                     data-testid="map-badge-source"
                   >
@@ -717,7 +755,7 @@ export function RouteMap({
                     type="button"
                     aria-expanded={badgeDetail === 'eta'}
                     onClick={() => toggleBadge('eta')}
-                    className={`relative rounded-full bg-[#F2F4F6] px-1 py-0 text-[12px] font-bold tracking-tight text-ink-soft after:absolute after:-bottom-[13px] after:-top-[13px] after:left-0 after:right-0 after:content-[''] ${badgeDetail === 'eta' ? 'ring-1 ring-brand/40' : ''}`}
+                    className={`relative rounded-full bg-[#F2F4F6] px-1.5 py-0 text-[12px] font-bold tracking-tight text-ink-soft max-[380px]:px-1 after:absolute after:-bottom-[13px] after:-top-[13px] after:left-0 after:right-0 after:content-[''] ${badgeDetail === 'eta' ? 'ring-1 ring-brand/40' : ''}`}
                     title={trText(BADGE_DETAIL.eta.ko, BADGE_DETAIL.eta.en)}
                     data-testid="map-badge-eta"
                   >
@@ -727,7 +765,7 @@ export function RouteMap({
                     type="button"
                     aria-expanded={badgeDetail === 'place'}
                     onClick={() => toggleBadge('place')}
-                    className={`relative rounded-full bg-[#F2F4F6] px-1 py-0 text-[12px] font-bold tracking-tight text-ink-soft after:absolute after:-bottom-[13px] after:-top-[13px] after:left-0 after:right-0 after:content-[''] ${badgeDetail === 'place' ? 'ring-1 ring-brand/40' : ''}`}
+                    className={`relative rounded-full bg-[#F2F4F6] px-1.5 py-0 text-[12px] font-bold tracking-tight text-ink-soft max-[380px]:px-1 after:absolute after:-bottom-[13px] after:-top-[13px] after:left-0 after:right-0 after:content-[''] ${badgeDetail === 'place' ? 'ring-1 ring-brand/40' : ''}`}
                     title={trText(BADGE_DETAIL.place.ko, BADGE_DETAIL.place.en)}
                     data-testid="map-badge-place"
                   >
@@ -737,7 +775,7 @@ export function RouteMap({
                     type="button"
                     aria-expanded={badgeDetail === 'transit'}
                     onClick={() => toggleBadge('transit')}
-                    className={`relative rounded-full bg-[#FFF7E8] px-1 py-0 text-[12px] font-bold tracking-tight text-[#9A6A00] after:absolute after:-bottom-[13px] after:-top-[13px] after:left-0 after:right-0 after:content-[''] ${badgeDetail === 'transit' ? 'ring-1 ring-[#B4780A]/40' : ''}`}
+                    className={`relative rounded-full bg-[#FFF7E8] px-1.5 py-0 text-[12px] font-bold tracking-tight text-[#9A6A00] max-[380px]:px-1 after:absolute after:-bottom-[13px] after:-top-[13px] after:left-0 after:right-0 after:content-[''] ${badgeDetail === 'transit' ? 'ring-1 ring-[#B4780A]/40' : ''}`}
                     title={trText(BADGE_DETAIL.transit.ko, BADGE_DETAIL.transit.en)}
                     data-testid="map-badge-transit"
                   >
@@ -746,14 +784,31 @@ export function RouteMap({
                 </div>
                 {badgeDetail && (
                   <p
-                    className="mt-0.5 rounded-lg bg-[#F7F8FA] px-2 py-[1px] text-[12px] leading-[15px] text-ink-soft"
+                    className="mt-1 rounded-lg bg-[#F7F8FA] px-2.5 py-0.5 text-[12px] leading-[17px] text-ink-soft"
                     data-testid="map-badge-detail"
                     data-badge={badgeDetail}
                     role="status"
                   >
-                    {badgeDetail === 'source'
-                      ? trText(sourceDetail.ko, sourceDetail.en)
-                      : trText(BADGE_DETAIL[badgeDetail].ko, BADGE_DETAIL[badgeDetail].en)}
+                    {/* v23.119 ③ — 근거 상자 간격을 넓히고 핵심 제약 문장만 굵게(innerText 는 원문 그대로). */}
+                    <BadgeDetailText
+                      text={badgeDetail === 'source' ? trText(sourceDetail.ko, sourceDetail.en) : trText(BADGE_DETAIL[badgeDetail].ko, BADGE_DETAIL[badgeDetail].en)}
+                      strong={
+                        badgeDetail === 'source'
+                          ? trText(
+                              activeMap === 'basic' && storedChoice !== 'basic'
+                                ? '거리·도보는 어림값이고 영업시간·평점은 담기지 않아요.'
+                                : '영업시간·평점은 담기지 않아요.',
+                              activeMap === 'basic' && storedChoice !== 'basic'
+                                ? 'Distances and walk times are estimates, and hours and ratings are not included.'
+                                : 'Hours and ratings are not included.',
+                            )
+                          : badgeDetail === 'eta'
+                            ? trText('직선거리와 도보 시속 4km로 어림한 값이에요', 'Straight-line distance at 4 km/h walking')
+                            : badgeDetail === 'place'
+                              ? trText('영업시간·평점·사진은 담기지 않아요.', 'hours, ratings and photos are not included.')
+                              : trText('대중교통 경로는 계산하지 않아요', 'Transit routes are not computed')
+                      }
+                    />
                   </p>
                 )}
                 {/*
@@ -770,18 +825,7 @@ export function RouteMap({
             )}
             <div className="mt-0">
               <div className="space-y-0.5 text-[12px] leading-snug text-ink-soft" data-testid="map-note-footnotes">
-                {/*
-                 * v23.118 ③ — 핀이 1곳뿐인 날(05h 랜드마크 1탭 직후 등)에는 도보 추정·지도 앱 길찾기가
-                 * 아직 열리지 않는다. 왜 비어 있는지 대신 **다음 행동**을 한 줄로 알려 준다(Gemini 제안).
-                 */}
-                {located.length === 1 && (
-                  <p className="mt-0.5 text-[12px] font-semibold leading-snug text-brand-700" data-testid="map-single-place-hint" role="note">
-                    {trText(
-                      '장소를 1곳 더 추가하면 도보 추정과 지도 앱 길찾기가 열려요',
-                      'Add one more place to unlock walk estimates and map-app directions',
-                    )}
-                  </p>
-                )}
+                {/* v23.119 ① — 핀 1곳 힌트는 카드 헤더 바로 아래(map-single-place-hint)로 옮겼다. */}
                 {!badgeDetail && (
                   metaOpen ? (
                     <p className="mt-0.5 text-[12px] leading-snug text-ink-soft" data-testid="map-note-default-line">

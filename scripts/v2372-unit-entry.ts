@@ -42,8 +42,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.118', BUILD_TAG);
-  ok(pkg.version === '0.8.118', pkg.version);
+  ok(BUILD_TAG === 'v23.119', BUILD_TAG);
+  ok(pkg.version === '0.8.119', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -137,12 +137,12 @@ check('④ 지도 한계 줄 — 9.5px → 11px · 한 줄 전체 폭(자세히 
 });
 
 /* ⑤ */
-check('⑤ 홈 게스트 백업 띠(v23.118 ④ 1줄 슬림) — 아이콘·게스트 · 막대(w-4)+3단계 한 줄 · 백업 저장 CTA · 상태 문구는 sr-only/aria · 긴 경로는 시트로', () => {
+check('⑤ 홈 게스트 백업 띠(v23.119 ④ 1줄 슬림) — 아이콘·게스트 · 막대(w-4)+3단계 한 줄 · 백업 저장 CTA · 상태 문구는 sr-only/aria · 긴 경로는 시트로', () => {
   const hs = code('src/components/HomeScreen.tsx');
   const at = hs.indexOf('data-testid="home-guest-backup-nudge"');
   ok(at > 0, 'home-guest-backup-nudge 가 없다');
   const block = hs.slice(at - 500, at + 4200);
-  /* v23.118 ④ — 한 줄 인라인 띠(3줄 카드 → 1줄): flex items-center · py-1 */
+  /* v23.119 ④ — 한 줄 인라인 띠(3줄 카드 → 1줄): flex items-center · py-1 */
   ok(/flex w-full items-center gap-1 rounded-xl[^"]*px-2\.5 py-1 /.test(block.slice(0, 900)), '한 줄 인라인 띠(flex items-center · py-1)가 아니다');
   ok(/aria-label=\{tr\(`게스트 일정, 백업해 두면 안심이에요/.test(block), '접근성 이름(아직 백업·마지막 백업)이 없다');
   const ctaAt = block.indexOf("tr('백업 저장', 'Back up')");
@@ -163,7 +163,7 @@ check('⑤ 홈 게스트 백업 띠(v23.118 ④ 1줄 슬림) — 아이콘·게�
   const g = code('src/components/GuestSaveSheet.tsx');
   const gPathAt = g.indexOf('data-testid="guest-sheet-backup-path"');
   ok(gPathAt > 0, '시트에 저장 경로가 없다');
-  const gPath = g.slice(gPathAt, gPathAt + 700);
+  const gPath = g.slice(gPathAt, gPathAt + 1400);
   ok(/다운로드/.test(gPath) && /moaplan-backup/.test(gPath) && /백업 파일에서 복원/.test(gPath), '시트 경로 문구가 사라졌다');
   ok(!/자동으로 옮|자동 이관/.test(hs), '홈이 자동 이관을 약속한다(보류 항목)');
   return '제목+CTA 한 줄 · 상태 한 줄 · 막대+3단계 한 줄 · 경로는 시트에만';

@@ -42,8 +42,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.118', BUILD_TAG);
-  ok(pkg.version === '0.8.118', pkg.version);
+  ok(BUILD_TAG === 'v23.119', BUILD_TAG);
+  ok(pkg.version === '0.8.119', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -96,7 +96,7 @@ check('④ 게스트 시트 — 3단계 진행 막대·경로 한 줄로 단순�
   ok(g.indexOf('data-testid="guest-sheet-login-steps"') === -1, '중복 3단계 띠(guest-sheet-login-steps)가 남아 있다');
   const stepsBlock = g.slice(stepsAt - 200, noteAt + 200);
   ok(/1\/2 백업 저장/.test(stepsBlock) && /2\/2 로그인/.test(stepsBlock), '2단계 토큰(1/2 → 2/2)이 사라졌다');
-  const pathBlock = g.slice(pathAt, pathAt + 700);
+  const pathBlock = g.slice(pathAt, pathAt + 1400);
   /* v23.84 ① — 복원은 마이 상단 카드로 나가 '마이 › 백업 파일에서 복원' 1탭이다. */
   ok(/다운로드/.test(pathBlock) && /moaplan-backup/.test(pathBlock) && /마이/.test(pathBlock) && /백업 파일에서 복원/.test(pathBlock), '저장 위치·파일명·진입 경로가 한 줄에 없다');
   const linkAt = g.indexOf('data-testid="guest-sheet-link-google"');
@@ -127,7 +127,7 @@ check("⑤ 복원 완료 안내 — 성공 때 기기에 남겨 새로 고침 �
 });
 
 /* ⑥ */
-check("⑥ 팀 패스 한 줄(v23.118 1줄 압축) — '한도 없이' · 혜택(리포트 CSV·PDF · 오프라인 팩)은 경계 상자 · 실결제 없음 유지", () => {
+check("⑥ 팀 패스 한 줄(v23.119 1줄 압축) — '한도 없이' · 혜택(리포트 CSV·PDF · 오프라인 팩)은 경계 상자 · 실결제 없음 유지", () => {
   const pro = code('src/components/ProModal.tsx');
   const at = pro.indexOf('data-testid="pro-positioning"');
   ok(at > 0, 'pro-positioning 이 없다');

@@ -57,12 +57,13 @@ export const MAP_TEXT = {
   switchFallbackHintGoogle: {
     /* v23.112 ④ — '지금 안 떠서' 구어를 걷고 원인·상태 중심의 담백한 한 줄로('연결이 안 돼 … 기본 지도로 보여요').
        날씨 폴백 줄('날씨 연결이 안 돼요')과 같은 '… 연결이 안 돼' 원칙을 쓰고, 360px 한 줄 폭은 그대로 유지한다. */
-    ko: '구글맵 연결이 안 돼 기본 지도로 보여요',
-    en: 'Google Maps unavailable — basic map',
+    /* v23.119 ⑥ — 지금 보는 지도가 무엇인지 헷갈리지 않게 '기본 지도(OSM)'로 밝힌다(Haiku 5.5 제안). */
+    ko: '구글맵 연결이 안 돼 기본 지도(OSM)로 보여요',
+    en: 'Google Maps unavailable — basic map (OSM)',
   },
   switchFallbackHintKakao: {
-    ko: '카카오맵 연결이 안 돼 기본 지도로 보여요',
-    en: 'Kakao Map unavailable — basic map',
+    ko: '카카오맵 연결이 안 돼 기본 지도(OSM)로 보여요',
+    en: 'Kakao Map unavailable — basic map (OSM)',
   },
 
   /* ---------- 해외 일정 자동 전환 배지 ---------- */

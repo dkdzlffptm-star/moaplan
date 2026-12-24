@@ -120,6 +120,36 @@ export function GuestRestorePrompt({
           )}
         </p>
 
+        {/* v23.119 ④ — 수동 이관을 처음 해 보는 사람도 순서대로 따라가게 두 단계를 번호로 적는다(자동 이관 아님).
+            위 노트(어디로 가나)에 이어, 그 다음에 무엇을 누르고 고르는지를 말한다. */}
+        <ol
+          className="mt-1.5 space-y-1 rounded-xl bg-white px-2.5 py-1.5 text-[12px] font-semibold leading-snug text-ink-soft ring-1 ring-[#E8EDF3]"
+          data-testid="guest-restore-howto"
+        >
+          <li className="flex items-start gap-1.5">
+            <span className="mt-[1px] flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-brand text-[12px] font-extrabold leading-none text-white" aria-hidden="true">
+              1
+            </span>
+            <span className="min-w-0 break-keep">
+              {tr(
+                "마이 맨 위의 '백업 파일에서 복원' 버튼을 누르면 파일 선택 창이 열려요.",
+                "Tap the 'Restore from backup' button at the top of My to open the file picker.",
+              )}
+            </span>
+          </li>
+          <li className="flex items-start gap-1.5">
+            <span className="mt-[1px] flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#8B95A1] text-[12px] font-extrabold leading-none text-white" aria-hidden="true">
+              2
+            </span>
+            <span className="min-w-0 break-keep">
+              {tr(
+                '위 백업 파일(moaplan-backup-날짜.json)을 고르면 이 계정으로 불러와요.',
+                'Pick the backup file above (moaplan-backup-date.json) and it loads into this account.',
+              )}
+            </span>
+          </li>
+        </ol>
+
         <div className="mt-2.5 space-y-1.5">
           <button type="button" onClick={onGoRestore} className="btn-primary w-full" data-testid="guest-restore-go">
             <FolderInput size={16} /> {tr('복원하러 가기', 'Go to restore')}

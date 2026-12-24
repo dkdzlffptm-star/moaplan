@@ -40,8 +40,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.118', BUILD_TAG);
-  ok(pkg.version === '0.8.118', pkg.version);
+  ok(BUILD_TAG === 'v23.119', BUILD_TAG);
+  ok(pkg.version === '0.8.119', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -51,9 +51,9 @@ check('② 게스트 시트 단계 대비 — 단계 칩(활성=색) · 지금 �
   /* 단계 칩: 지금 단계만 색으로 강조(data-active) */
   ok(/data-testid="guest-sheet-steps"/.test(g), '단계 줄이 없다');
   ok(/data-step="1"\s*\n?\s*data-active=\{backupConfirmed \? 'false' : 'true'\}/.test(g), '1단계 활성 표시가 없다');
-  ok(/className=\{`rounded-full px-1\.5 py-\[1px\] \$\{backupConfirmed \? 'bg-brand text-white' : 'text-ink-mute ring-1 ring-\[#D5DBE3\]'\}`\}/.test(g), '2단계 활성 칩 스타일이 아니다(v23.118 ⑤ 다음 단계 옅은 링)');
-  /* v23.118 ⑤ — 완료 1단계는 흰 배경·ink·회색 링, 현재 1단계는 흰 배경·브랜드 글자·브랜드 링 2px(대비 강화). */
-  ok(/backupConfirmed\s*\n?\s*\? 'bg-white text-ink ring-1 ring-\[#8B95A1\]'\s*\n?\s*: 'bg-white text-brand ring-2 ring-brand'/.test(g), '1단계 완료/현재 칩 대비가 아니다(v23.118 ⑤)');
+  ok(/className=\{`rounded-full px-1\.5 py-\[1px\] \$\{backupConfirmed \? 'bg-brand text-white' : 'text-ink-mute ring-1 ring-\[#D5DBE3\]'\}`\}/.test(g), '2단계 활성 칩 스타일이 아니다(v23.119 ⑤ 다음 단계 옅은 링)');
+  /* v23.119 ⑤ — 완료 1단계는 흰 배경·ink·회색 링, 현재 1단계는 흰 배경·브랜드 글자·브랜드 링 2px(대비 강화). */
+  ok(/backupConfirmed\s*\n?\s*\? 'bg-white text-ink ring-1 ring-\[#8B95A1\]'\s*\n?\s*: 'bg-white text-brand ring-2 ring-brand'/.test(g), '1단계 완료/현재 칩 대비가 아니다(v23.119 ⑤)');
   ok(/bg-brand\/70/.test(g), '2번째 진행 막대가 완료 시 브랜드로 바뀌지 않는다');
   /* 지금 할 일 한 줄 */
   const nextAt = g.indexOf("data-testid=\"guest-sheet-next-step\"");
@@ -120,8 +120,8 @@ check("④ 홈 협업 상시 인지 — 카드 0 상태는 상단 줄 흐린 힌
   ok(/heroShownPolls > 0 \? 'text-brand-700' : 'text-ink-soft'/.test(hs), '히어로 투표 0 흐림이 없다');
   ok(/heroShownGuests > 0 \? 'text-brand-700' : 'text-ink-soft'/.test(hs), '히어로 일행 0 흐림이 없다(v23.84 ② 활성=brand-700)');
   ok(/heroShownPolls > 0 \? tr\(`투표 \$\{heroShownPolls\}`, `Vote \$\{heroShownPolls\}`\) : tr\('투표 0', 'Vote 0'\)/.test(hs), '히어로 0 문구가 투표 0 이 아니다');
-  ok(/data-state=\{heroShownPolls > 0 \? 'active' : 'zero'\}/.test(hs) && /data-state=\{heroShownGuests > 0 \? 'active' : 'zero'\}/.test(hs), '히어로 0 상태 표시가 없다(v23.118 ① 예시 수치 제거 후 실제 상태)');
-  ok(!/data-example/.test(hs) && !/exampleCollab/.test(hs), 'v23.112 표시 전용 예시 수치가 남았다(v23.118 ①)');
+  ok(/data-state=\{heroShownPolls > 0 \? 'active' : 'zero'\}/.test(hs) && /data-state=\{heroShownGuests > 0 \? 'active' : 'zero'\}/.test(hs), '히어로 0 상태 표시가 없다(v23.119 ① 예시 수치 제거 후 실제 상태)');
+  ok(!/data-example/.test(hs) && !/exampleCollab/.test(hs), 'v23.112 표시 전용 예시 수치가 남았다(v23.119 ①)');
   return "카드: 상단 줄 ml-auto 흐린 힌트('투표 0'·'일행 0') + 메타 줄 활성 배지 유지 · 히어로: 0 도 흐린 상태";
 });
 

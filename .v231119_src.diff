@@ -1,0 +1,472 @@
+diff --git a/package.json b/package.json
+index 0910625..cb85d3d 100644
+--- a/package.json
++++ b/package.json
+@@ -1,7 +1,7 @@
+ {
+   "name": "moaplan",
+   "private": true,
+-  "version": "0.8.118",
++  "version": "0.8.119",
+   "type": "module",
+   "description": "모아플랜 - 일상과 여행 일정을 한곳에 모아 관리하는 모바일 퍼스트 플래너",
+   "scripts": {
+@@ -334,7 +334,10 @@
+     "verify:v23118:unit": "node_modules/.bin/esbuild scripts/v23118-unit-entry.ts --bundle --format=esm --platform=node --outfile=qa-results/v23118-unit.mjs --define:import.meta.env='{\"BASE_URL\":\"/\",\"PROD\":false,\"VITE_SUPABASE_URL\":\"\",\"VITE_SUPABASE_ANON_KEY\":\"\",\"VITE_GOOGLE_MAPS_API_KEY\":\"\",\"VITE_KAKAO_MAPS_API_KEY\":\"\",\"VITE_SOCIAL_LOGIN_ENABLED\":\"\"}' && node qa-results/v23118-unit.mjs qa-results/v23118-unit.json",
+     "verify:v23118": "node scripts/v23118-check.mjs",
+     "v23118-live-shots": "node scripts/v23118-live-shots.mjs",
+-    "v23117-live-shots": "node scripts/v23117-live-shots.mjs"
++    "v23117-live-shots": "node scripts/v23117-live-shots.mjs",
++    "verify:v23119:unit": "node_modules/.bin/esbuild scripts/v23119-unit-entry.ts --bundle --format=esm --platform=node --outfile=qa-results/v23119-unit.mjs --define:import.meta.env='{\"BASE_URL\":\"/\",\"PROD\":false,\"VITE_SUPABASE_URL\":\"\",\"VITE_SUPABASE_ANON_KEY\":\"\",\"VITE_GOOGLE_MAPS_API_KEY\":\"\",\"VITE_KAKAO_MAPS_API_KEY\":\"\",\"VITE_SOCIAL_LOGIN_ENABLED\":\"\"}' && node qa-results/v23119-unit.mjs qa-results/v23119-unit.json",
++    "verify:v23119": "node scripts/v23119-check.mjs",
++    "v23119-live-shots": "node scripts/v23119-live-shots.mjs"
+   },
+   "dependencies": {
+     "@capacitor/android": "^8.6.3",
+diff --git a/public/sw.js b/public/sw.js
+index 1a3df82..d0162c4 100644
+--- a/public/sw.js
++++ b/public/sw.js
+@@ -5,7 +5,7 @@
+  * - 지도 타일 같은 외부 요청은 건드리지 않는다(오프라인 안내는 앱이 직접 표시).
+  * - 새 버전이 설치되면 바로 활성화하고, 열려 있는 화면은 앱이 '새로고침' 배너로 알린다.
+  */
+-const VERSION = 'moaplan-v23.118';
++const VERSION = 'moaplan-v23.119';
+ const SHELL = new URL('./', self.registration.scope).toString();
+ const SHELL_INDEX = new URL('index.html', self.registration.scope).toString();
+ 
+diff --git a/src/components/AiPlanModal.tsx b/src/components/AiPlanModal.tsx
+index 5e88107..2ed8c2a 100644
+--- a/src/components/AiPlanModal.tsx
++++ b/src/components/AiPlanModal.tsx
+@@ -556,6 +556,22 @@ export function AiPlanModal({
+               )}
+             </p>
+           )}
++          {/*
++           * v23.119 ⑤ — 무료 AI 코스가 1회 남았을 때 미리 알린다(한도 임박 경고·백업 권유).
++           * 한도에 닿은 뒤(ai-limit-reached)에야 알리던 것을 한 번 남은 시점으로 앞당겼다. 숫자는 AI_FREE_TRIES(2).
++           */}
++          {!pro && !aiLimitReached && AI_FREE_TRIES - aiUsed === 1 && (
++            <p
++              className="mt-1.5 rounded-xl bg-[#FFF9EC] px-3 py-1.5 text-[12px] font-semibold leading-snug text-[#7A5A12]"
++              data-testid="ai-limit-soon"
++              role="status"
++            >
++              {tr(
++                '무료 AI 코스가 1회 남았어요 — 다음 한 번으로 이 기기의 무료 코스가 끝나요. 만든 일정은 마이 › 백업 파일로 받아 둘 수 있어요.',
++                'One free AI course left — the next one uses up the free courses on this device. Save a backup file from My to keep what you make.',
++              )}
++            </p>
++          )}
+           {aiLimitReached && (
+             <p className="mt-1.5 rounded-xl bg-[#FFF9EC] px-3 py-2 text-[11px] font-semibold leading-relaxed text-[#7A5A12]" data-testid="ai-limit-reached">
+               {tr(
+diff --git a/src/components/GuestRestorePrompt.tsx b/src/components/GuestRestorePrompt.tsx
+index 6ba1ef1..148ebf8 100644
+--- a/src/components/GuestRestorePrompt.tsx
++++ b/src/components/GuestRestorePrompt.tsx
+@@ -120,6 +120,36 @@ export function GuestRestorePrompt({
+           )}
+         </p>
+ 
++        {/* v23.119 ④ — 수동 이관을 처음 해 보는 사람도 순서대로 따라가게 두 단계를 번호로 적는다(자동 이관 아님).
++            위 노트(어디로 가나)에 이어, 그 다음에 무엇을 누르고 고르는지를 말한다. */}
++        <ol
++          className="mt-1.5 space-y-1 rounded-xl bg-white px-2.5 py-1.5 text-[12px] font-semibold leading-snug text-ink-soft ring-1 ring-[#E8EDF3]"
++          data-testid="guest-restore-howto"
++        >
++          <li className="flex items-start gap-1.5">
++            <span className="mt-[1px] flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-brand text-[12px] font-extrabold leading-none text-white" aria-hidden="true">
++              1
++            </span>
++            <span className="min-w-0 break-keep">
++              {tr(
++                "마이 맨 위의 '백업 파일에서 복원' 버튼을 누르면 파일 선택 창이 열려요.",
++                "Tap the 'Restore from backup' button at the top of My to open the file picker.",
++              )}
++            </span>
++          </li>
++          <li className="flex items-start gap-1.5">
++            <span className="mt-[1px] flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#8B95A1] text-[12px] font-extrabold leading-none text-white" aria-hidden="true">
++              2
++            </span>
++            <span className="min-w-0 break-keep">
++              {tr(
++                '위 백업 파일(moaplan-backup-날짜.json)을 고르면 이 계정으로 불러와요.',
++                'Pick the backup file above (moaplan-backup-date.json) and it loads into this account.',
++              )}
++            </span>
++          </li>
++        </ol>
++
+         <div className="mt-2.5 space-y-1.5">
+           <button type="button" onClick={onGoRestore} className="btn-primary w-full" data-testid="guest-restore-go">
+             <FolderInput size={16} /> {tr('복원하러 가기', 'Go to restore')}
+diff --git a/src/components/GuestSaveSheet.tsx b/src/components/GuestSaveSheet.tsx
+index 1c0c832..831051b 100644
+--- a/src/components/GuestSaveSheet.tsx
++++ b/src/components/GuestSaveSheet.tsx
+@@ -368,13 +368,24 @@ export function GuestSaveSheet({
+            * v23.81 ① — 두 줄로 늘어나던 경로를 한 줄 상자로 압축(중복 설명 제거)하고 12px 로 읽기 쉽게.
+            */}
+           <p className="mt-0.5 text-[12px] leading-[15px] text-ink-soft" data-testid="guest-sheet-backup-path">
+-            <span className="block">
++            {/* v23.119 ④ — 처음 보는 사람도 1/2·2/2 단계와 같은 번호로 바로 따라가게: 줄 앞에 원 번호(1·2)를 그림으로 붙인다
++                (CSS ::before — innerText 는 그대로라 기존 문구·계약 불변). */}
++            <span className="block before:mr-1 before:inline-flex before:h-4 before:w-4 before:items-center before:justify-center before:rounded-full before:bg-brand before:text-[12px] before:font-extrabold before:leading-none before:text-white before:align-[-2px] before:content-['1']">
+               {tr('백업 저장 → 다운로드 › moaplan-backup-날짜.json', 'Save backup → Downloads › moaplan-backup-date.json')}
+             </span>
+-            <span className="block">
++            <span className="block before:mr-1 before:inline-flex before:h-4 before:w-4 before:items-center before:justify-center before:rounded-full before:bg-[#8B95A1] before:text-[12px] before:font-extrabold before:leading-none before:text-white before:align-[-2px] before:content-['2']">
+               {tr("로그인 → 마이 › '백업 파일에서 복원'", "Sign in → My › 'Restore from backup file'")}
+             </span>
+           </p>
++          {/* v23.119 ④ — 단계별 안내: 파일이 어디에 남고 복원할 때 어떻게 고르는지 한 줄 덧붙인다(자동 이관 아님). */}
++          {!backupConfirmed && (
++            <p className="mt-0.5 text-[12px] leading-[16px] text-ink-soft" data-testid="guest-sheet-path-help">
++              {tr(
++                '받은 파일은 폰 다운로드 폴더에 남고, 복원할 때 파일 선택 창에서 그 파일을 골라요.',
++                'The file stays in your phone’s Downloads folder — pick it in the file picker when restoring.',
++              )}
++            </p>
++          )}
+           {/* v23.92 ① — 백업 전에는 '아직 백업 파일을 받은 적이 없어요'를 띄우지 않는다. 1/2 칩과 다음 단계 띠가
+               이미 '저장 전'을 말하므로 같은 말이 세 번 겹쳤다(Gemini Pro). 마지막 백업 시각이 있을 때만 사실을 보여 준다. */}
+           {typeof lastBackupAt === 'string' && lastBackupAt && (
+diff --git a/src/components/ProModal.tsx b/src/components/ProModal.tsx
+index 32d0ec5..0f5203f 100644
+--- a/src/components/ProModal.tsx
++++ b/src/components/ProModal.tsx
+@@ -76,8 +76,8 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose:
+     <Modal open={open} onClose={onClose} label={tr('모아플랜 팀 패스 요금제', 'MoaPlan Team Pass pricing')}>
+       <div className="flex items-start justify-between">
+         <div>
+-          <div className="mb-1 flex flex-wrap items-center gap-1.5">
+-            <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#3186FF] to-[#7B61FF] px-2.5 py-1 text-[12px] font-extrabold tracking-wide text-white">
++          <div className="mb-0.5 flex flex-wrap items-center gap-1.5">
++            <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#3186FF] to-[#7B61FF] px-2.5 py-0.5 text-[12px] font-extrabold tracking-wide text-white">
+               <Crown size={12} /> MOAPLAN TEAM PASS
+             </span>
+           </div>
+@@ -172,7 +172,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose:
+           </button>
+         </section>
+       ) : (
+-        <div className="mt-1.5 space-y-1.5">
++        <div className="mt-1 space-y-1">
+           {OPTIONS.map((opt) => {
+             const active = selected === opt.id;
+             return (
+@@ -180,7 +180,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose:
+                 key={opt.id}
+                 type="button"
+                 onClick={() => setSelected(opt.id)}
+-                className={`w-full rounded-2xl border px-3.5 py-1.5 text-left transition-all ${
++                className={`w-full rounded-2xl border px-3 py-1 text-left transition-all ${
+                   active ? 'border-brand bg-brand-50/70 ring-2 ring-brand/15' : 'border-[#E5E8EB] bg-white'
+                 }`}
+                 data-testid={`pro-option-${opt.id}`}
+@@ -233,24 +233,24 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose:
+        * 위 한 줄이 들어왔다), 금액은 여기에 쓰지 않는다(3,900원 화면 1회 · v23.43 ④ 계약).
+        */}
+       {!pro && (
+-        <div className="mt-0.5 grid grid-cols-[1fr_1.18fr] gap-1.5" data-testid="pro-pass-example">
+-          <div className="rounded-lg bg-[#F1F8F3] px-1.5 py-0.5" data-testid="pro-pass-free-box">
++        <div className="mt-1 grid grid-cols-[1fr_1.18fr] gap-1.5" data-testid="pro-pass-example">
++          <div className="rounded-lg bg-[#F1F8F3] px-1.5 py-[2px]" data-testid="pro-pass-free-box">
+             {/* v23.110 ① — '무료로 충분한 것'과 경계 카드의 '계속 무료' 줄이 같은 네 가지를 두 번 적던 중복을 합친다.
+                 무료 목록은 여기 한 곳(계속 무료 · 약속 라이브·일정 공유·기본 지도·N빵 정산)만 말한다. */}
+             <p className="text-[12px] font-extrabold leading-tight text-[#12724B]">
+               {tr('계속 무료', 'Always free')}
+             </p>
+-            <p className="mt-0.5 break-keep text-[12px] font-semibold leading-4 text-ink-soft">
++            <p className="mt-0.5 break-keep text-[12px] font-semibold leading-[15px] text-ink-soft">
+               {/* v23.118 ⑥ — '실시간 위치 공유'는 실제 좌표 전송이 아니다 — 기능 이름(약속 라이브)대로 적는다. */}
+               {tr('약속 라이브 · 일정 공유 · 기본 지도 · N빵 정산', 'Live status · sharing plans · basic map · splitting')}
+             </p>
+           </div>
+-          <div className="rounded-lg bg-brand-50 px-1.5 py-0.5" data-testid="pro-pass-paid-box">
++          <div className="rounded-lg bg-brand-50 px-1.5 py-[2px]" data-testid="pro-pass-paid-box">
+             <p className="text-[12px] font-extrabold leading-tight text-brand-700">
+               {tr('여행 마지막 날 정산에 필요한 것', 'Needed on the last day')}
+             </p>
+             {/* v23.81 ④ — '가치 명분'을 결과물 이름으로 또렷하게: 총무가 마지막 날 만들게 되는 정산 리포트 PDF·CSV·오프라인 팩. */}
+-            <p className="mt-0.5 break-keep text-[12px] font-semibold leading-4 text-ink-soft">
++            <p className="mt-0.5 break-keep text-[12px] font-semibold leading-[15px] text-ink-soft">
+               {tr('총무 리포트 PDF·CSV·오프라인팩', 'Treasurer report PDF·CSV + offline pack')}
+             </p>
+           </div>
+@@ -334,7 +334,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose:
+              * 항목별 한도는 바로 아래 '무료 → 팀 패스' 격자 한 곳이 말하고, 이 줄은 '이 기기에서 세요'라는
+              * 기준(누가 세는지)만 짧게 밝힌다(v23.31 '한 곳에서만' 계약 유지) — 숫자를 두 번 적지 않는다.
+              */}
+-            <div className="mt-0.5" data-testid="pro-free-note">
++            <div className="mt-0" data-testid="pro-free-note">
+               {/* v23.114 ④ — Gemini(1차): 접힌 페이월의 수직 층수가 많아 '패스에서 열려요' 설명문이 한 줄을 더 차지했다.
+                   360px 에서 두 줄로 넘어가던 문장을 한 줄로 압축한다(기준은 그대로 '이 기기'). 항목별 한도는 바로 아래 표가 말한다. */}
+               <p className="text-[12px] leading-snug text-ink-soft" data-testid="pro-free-basis">
+@@ -344,7 +344,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose:
+                 )}
+               </p>
+             </div>
+-            <ul className="mt-0.5 grid grid-cols-2 gap-x-1 gap-y-[3px] text-[12px]">
++            <ul className="mt-0.5 grid grid-cols-2 gap-x-1 gap-y-[2px] text-[12px]">
+               <li className="flex h-6 items-center justify-between gap-1 rounded-md bg-white px-1.5 ring-1 ring-[#EAF0F7]">
+                 <span className="truncate font-semibold text-ink-soft">{tr('AI 코스', 'AI course')}</span>
+                 <span className="shrink-0">
+@@ -422,7 +422,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose:
+        * 결제 조건 8줄을 그대로 펼쳐 두면 구매 모달이 아니라 법무 고지서처럼 읽힌다(v23.30 평가).
+        * 지금 알아야 하는 한 줄만 남기고, 나머지는 접어 둔 '자세한 이용 안내'로 옮겼다(v23.31).
+        */}
+-      <details className="group mt-1 rounded-xl border border-[#EEF1F5] px-2.5 py-1.5" data-testid="pro-terms-accordion">
++      <details className="group mt-0.5 rounded-xl border border-[#EEF1F5] px-2.5 py-1" data-testid="pro-terms-accordion">
+         <summary className="cursor-pointer list-none text-[12px] font-bold text-ink-soft">
+           <span className="inline-flex items-center gap-1">
+             {tr('자세한 이용 안내 (가격·결제·환불·체험 조건)', 'Details (price, billing, refunds, trial)')}
+@@ -474,7 +474,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose:
+       {/* CTA는 스크롤과 무관하게 항상 보이도록 모달 하단에 고정한다.
+           v23.106 ① — 360px 아코디언 펼침에서 답답하다는 지적: 스크롤 본문 아래 여유를 mt-3→mt-4 로 넓히고,
+           고정 CTA 띠의 상하 패딩을 pt-3→pt-2.5 · pb-6→pb-4 로 소폭 줄여 본문이 가려지는 높이를 낮춘다. */}
+-      <div className="sticky -bottom-5 -mx-5 mt-4 border-t border-[#EEF1F5] bg-white px-5 pb-4 pt-2.5">
++      <div className="sticky -bottom-5 -mx-5 mt-2.5 border-t border-[#EEF1F5] bg-white px-5 pb-4 pt-2.5">
+         {!pro && (
+           <button
+             type="button"
+@@ -532,7 +532,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose:
+             접힌 아코디언 안에만 있었다. CTA 바로 아래 12px 한 줄로 꺼내 지금 켜도 되는지 먼저 보이게 한다. */}
+         {!pro && (
+           <p
+-            className="mt-1.5 text-center text-[12px] font-semibold leading-snug text-ink-soft"
++            className="mt-1 text-center text-[12px] font-semibold leading-snug text-ink-soft"
+             data-testid="pro-iphone-webapp-hint"
+           >
+             {tr(
+@@ -541,7 +541,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose:
+             )}
+           </p>
+         )}
+-        <div className="mt-2 flex items-center justify-center gap-2">
++        <div className="mt-1.5 flex items-center justify-center gap-2">
+           <button
+             type="button"
+             onClick={async () => {
+diff --git a/src/components/plan/ReceiptScanSheet.tsx b/src/components/plan/ReceiptScanSheet.tsx
+index c6ee02b..e806c18 100644
+--- a/src/components/plan/ReceiptScanSheet.tsx
++++ b/src/components/plan/ReceiptScanSheet.tsx
+@@ -242,6 +242,23 @@ export function ReceiptScanSheet({
+             </button>
+           </p>
+         )}
++        {/*
++         * v23.119 ⑤ — 무료 스캔이 1장 남았을 때 미리 알린다(Claude Haiku 5.5: "한도 임박 경고·나가기 전 백업 권유").
++         * 한도에 닿은 뒤(receipt-limit-reached)에야 알리던 것을 한 장 남은 시점으로 앞당겨, 남은 한 장을 쓰기 전에
++         * 팀 패스(무제한)나 백업 파일을 고를 수 있게 한다. 숫자·기준은 receipt-free-limit과 같은 '이 일정 3장'.
++         */}
++        {!pro && !scanLimitReached && RECEIPT_FREE_PER_PLAN - scansUsed === 1 && (
++          <p
++            className="rounded-xl bg-[#FFF9EC] px-3 py-1.5 text-[12px] font-semibold leading-snug text-[#7A5A12]"
++            data-testid="receipt-limit-soon"
++            role="status"
++          >
++            {tr(
++              '무료 스캔이 1장 남았어요 — 다음 한 장으로 이 일정의 무료 스캔이 끝나요. 지금까지 내역은 마이 › 백업 파일로 받아 둘 수 있어요.',
++              'One free scan left — the next one uses up this plan’s free scans. Save a backup file from My to keep what you have so far.',
++            )}
++          </p>
++        )}
+         {/*
+          * v23.66 ③ — **차감 시점** 한 줄. 실제 코드(`readFile` 의 finally → `consumeScan`)와 같은 사실만 적는다:
+          * 사진을 골라 인식이 **끝나면** 1장(성공·실패 모두), 파일 선택을 취소하면 줄지 않는다.
+diff --git a/src/components/plan/RouteMap.tsx b/src/components/plan/RouteMap.tsx
+index 2743c9d..4822bda 100644
+--- a/src/components/plan/RouteMap.tsx
++++ b/src/components/plan/RouteMap.tsx
+@@ -46,6 +46,23 @@ const BADGE_DETAIL: Record<BadgeKey, { ko: string; en: string }> = {
+   },
+ };
+ 
++/**
++ * v23.119 ③ — 근거 문장 안에서 '핵심 제약' 부분만 굵게 보여 준다.
++ * 자식 span/strong 사이에 공백을 넣지 않고 원문을 그대로 이어 붙이므로 innerText 는 바뀌지 않는다.
++ */
++function BadgeDetailText({ text, strong }: { text: string; strong?: string }) {
++  if (!strong) return <>{text}</>;
++  const at = text.indexOf(strong);
++  if (at < 0) return <>{text}</>;
++  return (
++    <>
++      {text.slice(0, at)}
++      <strong className="font-semibold text-ink">{strong}</strong>
++      {text.slice(at + strong.length)}
++    </>
++  );
++}
++
+ /**
+  * 실제 도로·강·지명이 보이는 동선 지도.
+  * 일정 장소를 번호 핀으로, 이동 순서를 점선 동선으로 올리고,
+@@ -516,6 +533,27 @@ export function RouteMap({
+         </div>
+       </div>
+ 
++      {/*
++       * v23.119 ① — 핀 1곳 다음 행동 힌트를 지도 카드 헤더 **바로 아래**(지도 위)로 올린다.
++       * v23.118 까지는 하단 각주(map-note-footnotes)에 있어 05h 첫 화면(390×844)에서 스크롤 밖이었다
++       * (Gemini Pro 1순위 지적). 이제 같은 문구·testid 그대로 지도 바로 위에서 첫 화면에 보인다.
++       */}
++      {show && located.length === 1 && (
++        <p
++          className="flex items-center gap-1 border-b border-[#F2F4F6] bg-[#F7FAFF] px-3.5 py-1 text-[12px] font-semibold leading-4 text-brand-700"
++          data-testid="map-single-place-hint"
++          role="note"
++        >
++          <Info size={12} className="shrink-0" aria-hidden="true" />
++          <span className="min-w-0">
++            {trText(
++              '장소를 1곳 더 추가하면 도보 추정과 지도 앱 길찾기가 열려요',
++              'Add one more place to unlock walk estimates and map-app directions',
++            )}
++          </span>
++        </p>
++      )}
++
+       {show && (
+         <div
+           /*
+@@ -700,12 +738,12 @@ export function RouteMap({
+                  * 지도 데이터(OSM)와 걸음 시간(직선·도보 4km/h)은 무료 범위에서 바뀌지 않으므로,
+                  * 숨기지 않고 기능 옆에 붙이고, 누르면 그 자리에서 근거를 읽게 한다.
+                  */}
+-                <div className="mb-0.5 flex flex-wrap items-center gap-0.5" data-testid="map-badges">
++                <div className="mb-1 flex flex-wrap items-center gap-1 max-[380px]:gap-0.5" data-testid="map-badges">
+                   <button
+                     type="button"
+                     aria-expanded={badgeDetail === 'source'}
+                     onClick={() => toggleBadge('source')}
+-                    className={`relative rounded-full bg-[#F2F4F6] px-1 py-0 text-[12px] font-bold tracking-tight text-ink-soft after:absolute after:-bottom-[13px] after:-top-[13px] after:left-0 after:right-0 after:content-[''] ${badgeDetail === 'source' ? 'ring-1 ring-brand/40' : ''}`}
++                    className={`relative rounded-full bg-[#F2F4F6] px-1.5 py-0 text-[12px] font-bold tracking-tight text-ink-soft max-[380px]:px-1 after:absolute after:-bottom-[13px] after:-top-[13px] after:left-0 after:right-0 after:content-[''] ${badgeDetail === 'source' ? 'ring-1 ring-brand/40' : ''}`}
+                     title={trText(sourceDetail.ko, sourceDetail.en)}
+                     data-testid="map-badge-source"
+                   >
+@@ -717,7 +755,7 @@ export function RouteMap({
+                     type="button"
+                     aria-expanded={badgeDetail === 'eta'}
+                     onClick={() => toggleBadge('eta')}
+-                    className={`relative rounded-full bg-[#F2F4F6] px-1 py-0 text-[12px] font-bold tracking-tight text-ink-soft after:absolute after:-bottom-[13px] after:-top-[13px] after:left-0 after:right-0 after:content-[''] ${badgeDetail === 'eta' ? 'ring-1 ring-brand/40' : ''}`}
++                    className={`relative rounded-full bg-[#F2F4F6] px-1.5 py-0 text-[12px] font-bold tracking-tight text-ink-soft max-[380px]:px-1 after:absolute after:-bottom-[13px] after:-top-[13px] after:left-0 after:right-0 after:content-[''] ${badgeDetail === 'eta' ? 'ring-1 ring-brand/40' : ''}`}
+                     title={trText(BADGE_DETAIL.eta.ko, BADGE_DETAIL.eta.en)}
+                     data-testid="map-badge-eta"
+                   >
+@@ -727,7 +765,7 @@ export function RouteMap({
+                     type="button"
+                     aria-expanded={badgeDetail === 'place'}
+                     onClick={() => toggleBadge('place')}
+-                    className={`relative rounded-full bg-[#F2F4F6] px-1 py-0 text-[12px] font-bold tracking-tight text-ink-soft after:absolute after:-bottom-[13px] after:-top-[13px] after:left-0 after:right-0 after:content-[''] ${badgeDetail === 'place' ? 'ring-1 ring-brand/40' : ''}`}
++                    className={`relative rounded-full bg-[#F2F4F6] px-1.5 py-0 text-[12px] font-bold tracking-tight text-ink-soft max-[380px]:px-1 after:absolute after:-bottom-[13px] after:-top-[13px] after:left-0 after:right-0 after:content-[''] ${badgeDetail === 'place' ? 'ring-1 ring-brand/40' : ''}`}
+                     title={trText(BADGE_DETAIL.place.ko, BADGE_DETAIL.place.en)}
+                     data-testid="map-badge-place"
+                   >
+@@ -737,7 +775,7 @@ export function RouteMap({
+                     type="button"
+                     aria-expanded={badgeDetail === 'transit'}
+                     onClick={() => toggleBadge('transit')}
+-                    className={`relative rounded-full bg-[#FFF7E8] px-1 py-0 text-[12px] font-bold tracking-tight text-[#9A6A00] after:absolute after:-bottom-[13px] after:-top-[13px] after:left-0 after:right-0 after:content-[''] ${badgeDetail === 'transit' ? 'ring-1 ring-[#B4780A]/40' : ''}`}
++                    className={`relative rounded-full bg-[#FFF7E8] px-1.5 py-0 text-[12px] font-bold tracking-tight text-[#9A6A00] max-[380px]:px-1 after:absolute after:-bottom-[13px] after:-top-[13px] after:left-0 after:right-0 after:content-[''] ${badgeDetail === 'transit' ? 'ring-1 ring-[#B4780A]/40' : ''}`}
+                     title={trText(BADGE_DETAIL.transit.ko, BADGE_DETAIL.transit.en)}
+                     data-testid="map-badge-transit"
+                   >
+@@ -746,14 +784,31 @@ export function RouteMap({
+                 </div>
+                 {badgeDetail && (
+                   <p
+-                    className="mt-0.5 rounded-lg bg-[#F7F8FA] px-2 py-[1px] text-[12px] leading-[15px] text-ink-soft"
++                    className="mt-1 rounded-lg bg-[#F7F8FA] px-2.5 py-0.5 text-[12px] leading-[17px] text-ink-soft"
+                     data-testid="map-badge-detail"
+                     data-badge={badgeDetail}
+                     role="status"
+                   >
+-                    {badgeDetail === 'source'
+-                      ? trText(sourceDetail.ko, sourceDetail.en)
+-                      : trText(BADGE_DETAIL[badgeDetail].ko, BADGE_DETAIL[badgeDetail].en)}
++                    {/* v23.119 ③ — 근거 상자 간격을 넓히고 핵심 제약 문장만 굵게(innerText 는 원문 그대로). */}
++                    <BadgeDetailText
++                      text={badgeDetail === 'source' ? trText(sourceDetail.ko, sourceDetail.en) : trText(BADGE_DETAIL[badgeDetail].ko, BADGE_DETAIL[badgeDetail].en)}
++                      strong={
++                        badgeDetail === 'source'
++                          ? trText(
++                              activeMap === 'basic' && storedChoice !== 'basic'
++                                ? '거리·도보는 어림값이고 영업시간·평점은 담기지 않아요.'
++                                : '영업시간·평점은 담기지 않아요.',
++                              activeMap === 'basic' && storedChoice !== 'basic'
++                                ? 'Distances and walk times are estimates, and hours and ratings are not included.'
++                                : 'Hours and ratings are not included.',
++                            )
++                          : badgeDetail === 'eta'
++                            ? trText('직선거리와 도보 시속 4km로 어림한 값이에요', 'Straight-line distance at 4 km/h walking')
++                            : badgeDetail === 'place'
++                              ? trText('영업시간·평점·사진은 담기지 않아요.', 'hours, ratings and photos are not included.')
++                              : trText('대중교통 경로는 계산하지 않아요', 'Transit routes are not computed')
++                      }
++                    />
+                   </p>
+                 )}
+                 {/*
+@@ -770,18 +825,7 @@ export function RouteMap({
+             )}
+             <div className="mt-0">
+               <div className="space-y-0.5 text-[12px] leading-snug text-ink-soft" data-testid="map-note-footnotes">
+-                {/*
+-                 * v23.118 ③ — 핀이 1곳뿐인 날(05h 랜드마크 1탭 직후 등)에는 도보 추정·지도 앱 길찾기가
+-                 * 아직 열리지 않는다. 왜 비어 있는지 대신 **다음 행동**을 한 줄로 알려 준다(Gemini 제안).
+-                 */}
+-                {located.length === 1 && (
+-                  <p className="mt-0.5 text-[12px] font-semibold leading-snug text-brand-700" data-testid="map-single-place-hint" role="note">
+-                    {trText(
+-                      '장소를 1곳 더 추가하면 도보 추정과 지도 앱 길찾기가 열려요',
+-                      'Add one more place to unlock walk estimates and map-app directions',
+-                    )}
+-                  </p>
+-                )}
++                {/* v23.119 ① — 핀 1곳 힌트는 카드 헤더 바로 아래(map-single-place-hint)로 옮겼다. */}
+                 {!badgeDetail && (
+                   metaOpen ? (
+                     <p className="mt-0.5 text-[12px] leading-snug text-ink-soft" data-testid="map-note-default-line">
+diff --git a/src/lib/mapCopy.ts b/src/lib/mapCopy.ts
+index 439b606..738ecab 100644
+--- a/src/lib/mapCopy.ts
++++ b/src/lib/mapCopy.ts
+@@ -57,12 +57,13 @@ export const MAP_TEXT = {
+   switchFallbackHintGoogle: {
+     /* v23.112 ④ — '지금 안 떠서' 구어를 걷고 원인·상태 중심의 담백한 한 줄로('연결이 안 돼 … 기본 지도로 보여요').
+        날씨 폴백 줄('날씨 연결이 안 돼요')과 같은 '… 연결이 안 돼' 원칙을 쓰고, 360px 한 줄 폭은 그대로 유지한다. */
+-    ko: '구글맵 연결이 안 돼 기본 지도로 보여요',
+-    en: 'Google Maps unavailable — basic map',
++    /* v23.119 ⑥ — 지금 보는 지도가 무엇인지 헷갈리지 않게 '기본 지도(OSM)'로 밝힌다(Haiku 5.5 제안). */
++    ko: '구글맵 연결이 안 돼 기본 지도(OSM)로 보여요',
++    en: 'Google Maps unavailable — basic map (OSM)',
+   },
+   switchFallbackHintKakao: {
+-    ko: '카카오맵 연결이 안 돼 기본 지도로 보여요',
+-    en: 'Kakao Map unavailable — basic map',
++    ko: '카카오맵 연결이 안 돼 기본 지도(OSM)로 보여요',
++    en: 'Kakao Map unavailable — basic map (OSM)',
+   },
+ 
+   /* ---------- 해외 일정 자동 전환 배지 ---------- */
+diff --git a/src/lib/version.ts b/src/lib/version.ts
+index cb32369..aef2248 100644
+--- a/src/lib/version.ts
++++ b/src/lib/version.ts
+@@ -7,7 +7,7 @@
+  *
+  * `scripts/v239-unit-entry.ts` 가 `package.json`·`public/sw.js` 와 이 값을 대조한다.
+  */
+-export const APP_VERSION = '0.8.118';
+-export const BUILD_TAG = 'v23.118';
++export const APP_VERSION = '0.8.119';
++export const BUILD_TAG = 'v23.119';
+ export const APP_VERSION_LABEL = `${APP_VERSION} (${BUILD_TAG})`;
+ export const SW_CACHE_VERSION = `moaplan-${BUILD_TAG}`;

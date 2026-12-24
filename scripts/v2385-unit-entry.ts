@@ -42,8 +42,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.118', BUILD_TAG);
-  ok(pkg.version === '0.8.118', pkg.version);
+  ok(BUILD_TAG === 'v23.119', BUILD_TAG);
+  ok(pkg.version === '0.8.119', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -53,9 +53,9 @@ check('② 지도 안내 펼침 높이 압축 — map-note py-1.5 · badges mb-1
   const noteAt = rm.indexOf('data-testid="map-note"');
   ok(noteAt > 0, 'map-note 가 없다');
   ok(/border-t border-\[#F2F4F6\] px-3 py-1\.5" data-testid="map-note"/.test(rm), 'map-note 세로 여백이 6px(py-1.5) 가 아니다');
-  ok(/id="map-meta-body" className="mt-0\.5"/.test(rm), '메타 본문 위 간격이 2px(mt-0.5) 이 아니다(v23.118 ③ 여백 −4px)');
-  ok(/mb-0\.5 flex flex-wrap items-center gap-0\.5" data-testid="map-badges"/.test(rm), '배지 줄 아래 간격이 4px(mb-1) 이 아니다');
-  ok(/className="mt-0\.5 rounded-lg bg-\[#F7F8FA\] px-2 py-\[1px\] text-\[12px\] leading-\[15px\] text-ink-soft"\s*\n?\s*data-testid="map-badge-detail"/.test(rm), '배지 근거 상자 여백이 2px(py-0.5) 가 아니다');
+  ok(/id="map-meta-body" className="mt-0\.5"/.test(rm), '메타 본문 위 간격이 2px(mt-0.5) 이 아니다(v23.119 ③ 여백 −4px)');
+  ok(/mb-1 flex flex-wrap items-center gap-1 max-\[380px\]:gap-0\.5" data-testid="map-badges"/.test(rm), '배지 줄 아래 간격이 4px(mb-1) 이 아니다');
+  ok(/className="mt-1 rounded-lg bg-\[#F7F8FA\] px-2\.5 py-0\.5 text-\[12px\] leading-\[17px\] text-ink-soft"\s*\n?\s*data-testid="map-badge-detail"/.test(rm), '배지 근거 상자 여백이 v23.119 ③ 규칙(mt-1 py-0.5 leading-17px)과 다르다');
   ok(/<p className="mt-0\.5 text-\[12px\] leading-snug text-ink-soft" data-testid="map-note-default-line">/.test(rm), '기본 안내 줄 위 간격이 4px(mt-1) 가 아니다');
   ok(/className="mt-0\.5 text-\[12px\] leading-snug text-ink-soft" data-testid="map-note-detail" role="note"/.test(rm), '상세 안내 12px 각주 계약이 아니다(v23.88 ④)');
   ok(/border-t border-\[#F2F4F6\] px-3 py-1\.5" data-testid="route-map-segments"/.test(rm), '구간 줄 위 여백이 6px(py-1.5) 가 아니다');
@@ -84,7 +84,7 @@ check("③ 마이 백업·복원 카드 — 복원 시험 한 줄(me-backup-tria
 });
 
 /* ④ */
-check("④ 페이월 상태 띠(v23.118 ② 한 줄) — '지금 베타 · 이 기기만' → '출시 후 1명 결제 · 최대 10명' 한 줄 · 3,900원 1회 · CTA 아래 '누르면 바로 켜져요'", () => {
+check("④ 페이월 상태 띠(v23.119 ② 한 줄) — '지금 베타 · 이 기기만' → '출시 후 1명 결제 · 최대 10명' 한 줄 · 3,900원 1회 · CTA 아래 '누르면 바로 켜져요'", () => {
   const pro = code('src/components/ProModal.tsx');
   ok(/data-testid="pro-free-baseline"/.test(pro), '기준 줄(pro-free-baseline)이 없다');
   const baseAt = pro.indexOf('data-testid="pro-free-baseline"');
@@ -102,7 +102,7 @@ check("④ 페이월 상태 띠(v23.118 ② 한 줄) — '지금 베타 · 이 �
   ok(!/tr\('지금', 'Now'\)|tr\('출시 후', 'After launch'\)/.test(base), '상태 문구와 겹치는 알약 라벨이 남았다');
   const nowStart = base.lastIndexOf('<p', nowAt);
   const launchStart = base.lastIndexOf('<p', launchAt);
-  ok(nowStart >= 0 && launchStart > nowStart && /flex items-center justify-center gap-1/.test(base.slice(Math.max(0, nowStart - 200), nowStart)) && /whitespace-nowrap/.test(base.slice(nowStart, launchAt)), 'v23.118 한 줄 상태 띠(flex 한 줄 · nowrap)가 아니다');
+  ok(nowStart >= 0 && launchStart > nowStart && /flex items-center justify-center gap-1/.test(base.slice(Math.max(0, nowStart - 200), nowStart)) && /whitespace-nowrap/.test(base.slice(nowStart, launchAt)), 'v23.119 한 줄 상태 띠(flex 한 줄 · nowrap)가 아니다');
   ok(!/pro-status-launch-row/.test(pro), '옛 두 띠(launch-row) 분리가 남았다');
   ok(!/지금은 전부 무료/.test(pro), "옛 한 줄 문구('지금은 전부 무료')가 남았다");
   const outsideTerms = pro.replace(/<details[\s\S]*?<\/details>/g, '');

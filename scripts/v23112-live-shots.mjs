@@ -1,5 +1,5 @@
 /**
- * v23.118 라이브 검사 (Vercel 390×844) — 배포본이 0.8.118 (v23.118) 인지 실측하고, 평가용 화면을 촬영한다.
+ * v23.119 라이브 검사 (Vercel 390×844) — 배포본이 0.8.119 (v23.119) 인지 실측하고, 평가용 화면을 촬영한다.
  *   ① 번들·SW 버전(Vercel · Pages) · 구글맵 데모 키 한도 실측(콘솔·data-map-active)
  *   ② 지도 — 구글맵 회복 시 실화면(03-map-google) · 폴백 시 카드(고지+36px 링크) · 길찾기 한계 한 줄
  *   ③ 배지 근거 전체 이름(Google Maps / OpenStreetMap — 지금 그려진 지도)
@@ -261,7 +261,7 @@ try {
       Boolean(h360.dateRow && h360.hero && h360.header && h360.nudge) && (h360.hero?.top ?? 9999) <= 300 && (h360.purpose?.h ?? 99) <= 16 && (h360.nudge?.top ?? 0) >= (h360.header?.bottom ?? 9999) - 1 && (h360.nudge?.bottom ?? 0) > (h360.header?.bottom ?? 0) && /예시 일정으로 둘러보는 중이에요/.test(h360.nudgeText ?? '') && (h360.scrollW ?? 999) <= 360,
       `dateRow top=${h360.dateRow?.top} · purpose h=${h360.purpose?.h} · header ${h360.header?.top}~${h360.header?.bottom} · nudge ${h360.nudge?.top}~${h360.nudge?.bottom} "${(h360.nudgeText ?? '').slice(0, 30)}" · hero top=${h360.hero?.top} · scrollW=${h360.scrollW}`,
     );
-    /* v23.118 ① — 기본 뷰포트(scroll 0)에서 '+ 새 일정' FAB 와 하단 두 버튼이 겹치지 않는다(380px 이하 왼쪽 세로 배치). */
+    /* v23.119 ① — 기본 뷰포트(scroll 0)에서 '+ 새 일정' FAB 와 하단 두 버튼이 겹치지 않는다(380px 이하 왼쪽 세로 배치). */
     const h360fab = await p.evaluate(() => {
       const box = (sel) => { const el = document.querySelector(sel); if (!el) return null; const r = el.getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom), left: Math.round(r.left), right: Math.round(r.right) }; };
       const fab = box('[data-testid="home-new-plan"]');
@@ -273,7 +273,7 @@ try {
       return { fab, pwa, ft, overlapPwa: overlap(fab, pwa), overlapFt: overlap(fab, ft), dir: row ? getComputedStyle(row).flexDirection : null, pr: row ? getComputedStyle(row).paddingRight : null, mt: row ? getComputedStyle(row).marginTop : null, navTop: navR ? Math.round(navR.top) : null, gap: pwa && navR ? Math.round(navR.top) - pwa.bottom : null, scrollY: Math.round(window.scrollY), scrollW: document.documentElement.scrollWidth };
     });
     rec(
-      '⑮-3 라이브 360×800 기본 뷰포트(scroll 0) — 하단 두 버튼 왼쪽 세로 배치(flex-col · pr 112px · mt 4px)로 `+ 새 일정` FAB 와 겹침 0 · 홈 화면에 추가 아래 → 탭바 위 간격 ≥ 10px(v23.118 ③)',
+      '⑮-3 라이브 360×800 기본 뷰포트(scroll 0) — 하단 두 버튼 왼쪽 세로 배치(flex-col · pr 112px · mt 4px)로 `+ 새 일정` FAB 와 겹침 0 · 홈 화면에 추가 아래 → 탭바 위 간격 ≥ 10px(v23.119 ③)',
       Boolean(h360fab.fab && h360fab.pwa && h360fab.ft) && h360fab.scrollY === 0 && h360fab.dir === 'column' && h360fab.pr === '112px' && h360fab.mt === '4px' && (h360fab.gap ?? -1) >= 10 && h360fab.overlapPwa === 0 && h360fab.overlapFt === 0 && (h360fab.pwa?.right ?? 999) <= (h360fab.fab?.left ?? 0) && h360fab.scrollW <= 360,
       `scrollY=${h360fab.scrollY} · fab ${h360fab.fab?.left}~${h360fab.fab?.right}@${h360fab.fab?.top} · pwa ${h360fab.pwa?.left}~${h360fab.pwa?.right}@${h360fab.pwa?.top} · ft ${h360fab.ft?.left}~${h360fab.ft?.right}@${h360fab.ft?.top} · 탭바 top=${h360fab.navTop} 간격=${h360fab.gap}px · mt=${h360fab.mt} · 겹침 ${h360fab.overlapPwa}/${h360fab.overlapFt}px · dir=${h360fab.dir} pr=${h360fab.pr} · scrollW=${h360fab.scrollW}`,
     );
@@ -302,7 +302,7 @@ try {
       Boolean(h360c) && h360c.sameRow === true && h360c.exSameLine === true && (h360c.cardH ?? 999) <= 130 && (h360c.ex?.r ?? 999) <= 296 && (h360c.scrollW ?? 999) <= 360,
       h360c ? `"${h360c.title}" card h=${h360c.cardH} r=${h360c.cardR} · poll ${h360c.poll?.l}~${h360c.poll?.r} t=${h360c.poll?.t} · people ${h360c.people?.l}~${h360c.people?.r} t=${h360c.people?.t} sameRow=${h360c.sameRow} · 예시 ${h360c.ex?.l}~${h360c.ex?.r} t=${h360c.ex?.t} meta t=${h360c.meta?.t} exSameLine=${h360c.exSameLine} · scrollW=${h360c.scrollW}` : '오사카 카드 없음',
     );
-    /* v23.118 ② — 라이브 예시 카드(서버 시드 0/0) 협업 수치 보강: 투표 3 · 일행 2 예시 수치 + data-example='1' + '예시' 배지 유지 */
+    /* v23.119 ② — 라이브 예시 카드(서버 시드 0/0) 협업 수치 보강: 투표 3 · 일행 2 예시 수치 + data-example='1' + '예시' 배지 유지 */
     const h360ex = await p.evaluate(() => {
       const info = (el) => { if (!el) return null; const r = el.getBoundingClientRect(); return { text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), state: el.getAttribute('data-state'), ex: el.getAttribute('data-example'), right: Math.round(r.right), h: Math.round(r.height) }; };
       const hero = document.querySelector('[data-testid="home-hero"]');
@@ -490,9 +490,9 @@ try {
     );
   } else {
     /* v23.110 ③ — 국내 OSM 폴백: 이유는 '구글맵 대체' 탭 직하단(map-switch-fallback-hint)이 말하고, 아래 상자는 고지·지도 안내·출처 배지 한 줄(32px)로 돌아왔다. */
-    /* v23.118 ② — 하단 폴백 상자: 보이는 고지('기본 지도로 보는 중')는 걷고(sr-only) '지도 안내 ▾' + '지도 · OSM' 만 가운데 한 줄 · 힌트 13px. */
+    /* v23.119 ② — 하단 폴백 상자: 보이는 고지('기본 지도로 보는 중')는 걷고(sr-only) '지도 안내 ▾' + '지도 · OSM' 만 가운데 한 줄 · 힌트 13px. */
     rec(
-      '② 라이브 — 지도 폴백 안내(v23.118 ②): 탭 직하단 힌트(map-switch-fallback-hint · 13px · "구글맵 연결이 안 돼 기본 지도로 보여요")가 bar 바로 아래·지도 top 위 · 하단 상자 h ≤ 32(고지 sr-only 1×1 + 지도 안내·지도 · OSM 가운데 한 줄) · 하단 이유 옛 자리 0 · 파란 구글맵 버튼 0 · 외부 지도 길찾기 알약 36px',
+      '② 라이브 — 지도 폴백 안내(v23.119 ②): 탭 직하단 힌트(map-switch-fallback-hint · 13px · "구글맵 연결이 안 돼 기본 지도로 보여요")가 bar 바로 아래·지도 top 위 · 하단 상자 h ≤ 32(고지 sr-only 1×1 + 지도 안내·지도 · OSM 가운데 한 줄) · 하단 이유 옛 자리 0 · 파란 구글맵 버튼 0 · 외부 지도 길찾기 알약 36px',
       Boolean(liveCard.bar && liveCard.hint && liveCard.block && liveCard.notice && liveCard.toggle && liveCard.source && liveCard.ext) && liveCard.reason === null && (liveCard.hint?.text ?? '') === '구글맵 연결이 안 돼 기본 지도로 보여요' && (liveCard.hint?.fs ?? 0) === 13 && Math.abs((liveCard.hint?.top ?? 0) - (liveCard.bar?.bottom ?? 0)) <= 1 && (liveCard.hint?.bottom ?? 9999) <= (liveCard.mapTop ?? 0) + 1 && (liveCard.block?.h ?? 999) <= 32 && (liveCard.notice?.w ?? 99) <= 1 && (liveCard.notice?.h ?? 99) <= 1 && Math.abs(((liveCard.block?.left ?? 0) + (liveCard.block?.right ?? 0)) / 2 - ((liveCard.toggle?.left ?? 0) + (liveCard.source?.right ?? 0)) / 2) <= 8 && (liveCard.toggle?.right ?? 9999) <= (liveCard.source?.left ?? 0) + 1 && (liveCard.toggle?.text ?? '') === '지도 안내' && (liveCard.source?.text ?? '') === '지도 · OSM' && liveCard.link === null && (liveCard.ext?.h ?? 0) === 36 && liveCard.ext?.text === '외부 지도 길찾기' && /구글맵이 지금 안 떠서예요/.test(liveCard.notice?.title ?? '') && liveCard.scrollW <= 390,
       `map-active=${liveCard.mapActive} · bar bottom=${liveCard.bar?.bottom} → hint "${liveCard.hint?.text}" fs=${liveCard.hint?.fs} ${liveCard.hint?.top}~${liveCard.hint?.bottom} ≤ 지도 top=${liveCard.mapTop} · 상자 ${liveCard.block?.h ?? '-'}px · 고지 ${liveCard.notice?.w ?? '-'}×${liveCard.notice?.h ?? '-'}px · 토글 "${liveCard.toggle?.text}" · 배지 "${liveCard.source?.text}" · 옛 이유 자리=${liveCard.reason ? '있음' : '0'} · 파란 링크=${liveCard.link ? '있음' : '없음'} · 외부 길찾기 ${liveCard.ext?.w ?? '-'}×${liveCard.ext?.h ?? '-'}`,
     );
@@ -2310,6 +2310,6 @@ try {
   await browser.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.118 라이브 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} · 게스트 정리 ${cleanup} ====`);
+console.log(`\n==== v23.119 라이브 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} · 게스트 정리 ${cleanup} ====`);
 console.log(`원본(2x): ${SRC}`);
 if (failed.length) process.exitCode = 1;

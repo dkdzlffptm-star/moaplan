@@ -1,0 +1,32 @@
+import { preview } from 'vite';
+import { chromium } from 'playwright';
+import { existsSync } from 'node:fs';
+const extra = ['/workspace/tmp/debs/sysroot/usr/lib/x86_64-linux-gnu','/workspace/.tools/chromedeps/usr/lib/x86_64-linux-gnu','/workspace/.tools/chromedeps/lib/x86_64-linux-gnu','/workspace/.tools/libs/usr/lib/x86_64-linux-gnu','/workspace/.tools/libs/lib/x86_64-linux-gnu'].filter(existsSync);
+process.env.LD_LIBRARY_PATH = [...extra, String(process.env.LD_LIBRARY_PATH ?? '')].join(':');
+const server = await preview({ root: process.cwd(), preview: { host: '127.0.0.1', port: 4173, strictPort: true }, logLevel: 'warn' });
+const url = 'http://127.0.0.1:4173';
+const browser = await chromium.launch({ args: ['--no-sandbox', '--disable-dev-shm-usage'] });
+const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'ko-KR', timezoneId: 'Asia/Seoul' });
+await ctx.addInitScript(() => { try { for (const [k, v] of Object.entries({ 'moaplan.profile.skip': '1', 'moaplan.guide.v1': 'done', 'moaplan:tour:optout': '1', 'moaplan.storeNotice.v1': 'done', 'moaplan.lang.v1': 'ko', 'moaplan.guestSaveNudge.v1': 'done', 'moaplan.toastHint.v1': '2' })) localStorage.setItem(k, v); } catch {} });
+await ctx.route(/maps\.googleapis\.com/, (r) => r.abort());
+const p = await ctx.newPage();
+p.on('requestfailed', (r) => { if (/font|woff/i.test(r.url())) console.log('FONTFAIL', r.url(), r.failure()?.errorText); });
+p.on('response', (r) => { if (/woff|font/i.test(r.url())) console.log('FONTRES', r.status(), r.url(), r.headers()['content-length']); });
+await p.goto(`${url}/`, { waitUntil: 'networkidle' });
+await p.waitForTimeout(900);
+const enter = p.getByRole('button', { name: /둘러보기|게스트로 시작|체험/ }).first();
+if (await enter.count()) { await enter.click().catch(() => {}); await p.waitForTimeout(1500); }
+if (await p.getByTestId('profile-save').count()) { await p.getByTestId('profile-save').click().catch(() => {}); await p.waitForTimeout(2200); }
+await p.goto(`${url}/#/`, { waitUntil: 'networkidle' }).catch(() => {});
+await p.waitForTimeout(1300);
+const m = () => p.evaluate(() => { const el = document.querySelector('[data-testid="home-purpose"]'); const r = el.getBoundingClientRect(); const cs = getComputedStyle(el); return { text: el.innerText, h: Math.round(r.height), fw: cs.fontWeight, ff: cs.fontFamily.slice(0, 60), fontsStatus: document.fonts.status, check400: document.fonts.check('400 12px Pretendard'), check700: document.fonts.check('700 12px Pretendard') }; });
+console.log('T0', JSON.stringify(await m()));
+await p.evaluate(() => document.fonts.ready).catch(() => {});
+console.log('T-ready', JSON.stringify(await m()));
+await p.evaluate(() => { const el = document.querySelector('[data-testid="home-purpose"]'); el.style.fontFamily = 'sans-serif'; });
+await p.waitForTimeout(200);
+console.log('T-sans', JSON.stringify(await m()));
+await p.evaluate(() => { const el = document.querySelector('[data-testid="home-purpose"]'); el.style.fontFamily = ''; el.style.fontWeight = '600'; });
+await p.waitForTimeout(200);
+console.log('T-600', JSON.stringify(await m()));
+await browser.close(); await server.close().catch(() => {});

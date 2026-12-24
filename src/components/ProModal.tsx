@@ -76,8 +76,8 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
     <Modal open={open} onClose={onClose} label={tr('모아플랜 팀 패스 요금제', 'MoaPlan Team Pass pricing')}>
       <div className="flex items-start justify-between">
         <div>
-          <div className="mb-1 flex flex-wrap items-center gap-1.5">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#3186FF] to-[#7B61FF] px-2.5 py-1 text-[12px] font-extrabold tracking-wide text-white">
+          <div className="mb-0.5 flex flex-wrap items-center gap-1.5">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#3186FF] to-[#7B61FF] px-2.5 py-0.5 text-[12px] font-extrabold tracking-wide text-white">
               <Crown size={12} /> MOAPLAN TEAM PASS
             </span>
           </div>
@@ -172,7 +172,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
           </button>
         </section>
       ) : (
-        <div className="mt-1.5 space-y-1.5">
+        <div className="mt-1 space-y-1">
           {OPTIONS.map((opt) => {
             const active = selected === opt.id;
             return (
@@ -180,7 +180,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
                 key={opt.id}
                 type="button"
                 onClick={() => setSelected(opt.id)}
-                className={`w-full rounded-2xl border px-3.5 py-1.5 text-left transition-all ${
+                className={`w-full rounded-2xl border px-3 py-1 text-left transition-all ${
                   active ? 'border-brand bg-brand-50/70 ring-2 ring-brand/15' : 'border-[#E5E8EB] bg-white'
                 }`}
                 data-testid={`pro-option-${opt.id}`}
@@ -233,24 +233,24 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
        * 위 한 줄이 들어왔다), 금액은 여기에 쓰지 않는다(3,900원 화면 1회 · v23.43 ④ 계약).
        */}
       {!pro && (
-        <div className="mt-0.5 grid grid-cols-[1fr_1.18fr] gap-1.5" data-testid="pro-pass-example">
-          <div className="rounded-lg bg-[#F1F8F3] px-1.5 py-0.5" data-testid="pro-pass-free-box">
+        <div className="mt-1 grid grid-cols-[1fr_1.18fr] gap-1.5" data-testid="pro-pass-example">
+          <div className="rounded-lg bg-[#F1F8F3] px-1.5 py-[2px]" data-testid="pro-pass-free-box">
             {/* v23.110 ① — '무료로 충분한 것'과 경계 카드의 '계속 무료' 줄이 같은 네 가지를 두 번 적던 중복을 합친다.
                 무료 목록은 여기 한 곳(계속 무료 · 약속 라이브·일정 공유·기본 지도·N빵 정산)만 말한다. */}
             <p className="text-[12px] font-extrabold leading-tight text-[#12724B]">
               {tr('계속 무료', 'Always free')}
             </p>
-            <p className="mt-0.5 break-keep text-[12px] font-semibold leading-4 text-ink-soft">
+            <p className="mt-0.5 break-keep text-[12px] font-semibold leading-[15px] text-ink-soft">
               {/* v23.118 ⑥ — '실시간 위치 공유'는 실제 좌표 전송이 아니다 — 기능 이름(약속 라이브)대로 적는다. */}
               {tr('약속 라이브 · 일정 공유 · 기본 지도 · N빵 정산', 'Live status · sharing plans · basic map · splitting')}
             </p>
           </div>
-          <div className="rounded-lg bg-brand-50 px-1.5 py-0.5" data-testid="pro-pass-paid-box">
+          <div className="rounded-lg bg-brand-50 px-1.5 py-[2px]" data-testid="pro-pass-paid-box">
             <p className="text-[12px] font-extrabold leading-tight text-brand-700">
               {tr('여행 마지막 날 정산에 필요한 것', 'Needed on the last day')}
             </p>
             {/* v23.81 ④ — '가치 명분'을 결과물 이름으로 또렷하게: 총무가 마지막 날 만들게 되는 정산 리포트 PDF·CSV·오프라인 팩. */}
-            <p className="mt-0.5 break-keep text-[12px] font-semibold leading-4 text-ink-soft">
+            <p className="mt-0.5 break-keep text-[12px] font-semibold leading-[15px] text-ink-soft">
               {tr('총무 리포트 PDF·CSV·오프라인팩', 'Treasurer report PDF·CSV + offline pack')}
             </p>
           </div>
@@ -334,7 +334,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
              * 항목별 한도는 바로 아래 '무료 → 팀 패스' 격자 한 곳이 말하고, 이 줄은 '이 기기에서 세요'라는
              * 기준(누가 세는지)만 짧게 밝힌다(v23.31 '한 곳에서만' 계약 유지) — 숫자를 두 번 적지 않는다.
              */}
-            <div className="mt-0.5" data-testid="pro-free-note">
+            <div className="mt-0" data-testid="pro-free-note">
               {/* v23.114 ④ — Gemini(1차): 접힌 페이월의 수직 층수가 많아 '패스에서 열려요' 설명문이 한 줄을 더 차지했다.
                   360px 에서 두 줄로 넘어가던 문장을 한 줄로 압축한다(기준은 그대로 '이 기기'). 항목별 한도는 바로 아래 표가 말한다. */}
               <p className="text-[12px] leading-snug text-ink-soft" data-testid="pro-free-basis">
@@ -344,7 +344,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
                 )}
               </p>
             </div>
-            <ul className="mt-0.5 grid grid-cols-2 gap-x-1 gap-y-[3px] text-[12px]">
+            <ul className="mt-0.5 grid grid-cols-2 gap-x-1 gap-y-[2px] text-[12px]">
               <li className="flex h-6 items-center justify-between gap-1 rounded-md bg-white px-1.5 ring-1 ring-[#EAF0F7]">
                 <span className="truncate font-semibold text-ink-soft">{tr('AI 코스', 'AI course')}</span>
                 <span className="shrink-0">
@@ -422,7 +422,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
        * 결제 조건 8줄을 그대로 펼쳐 두면 구매 모달이 아니라 법무 고지서처럼 읽힌다(v23.30 평가).
        * 지금 알아야 하는 한 줄만 남기고, 나머지는 접어 둔 '자세한 이용 안내'로 옮겼다(v23.31).
        */}
-      <details className="group mt-1 rounded-xl border border-[#EEF1F5] px-2.5 py-1.5" data-testid="pro-terms-accordion">
+      <details className="group mt-0.5 rounded-xl border border-[#EEF1F5] px-2.5 py-1" data-testid="pro-terms-accordion">
         <summary className="cursor-pointer list-none text-[12px] font-bold text-ink-soft">
           <span className="inline-flex items-center gap-1">
             {tr('자세한 이용 안내 (가격·결제·환불·체험 조건)', 'Details (price, billing, refunds, trial)')}
@@ -474,7 +474,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
       {/* CTA는 스크롤과 무관하게 항상 보이도록 모달 하단에 고정한다.
           v23.106 ① — 360px 아코디언 펼침에서 답답하다는 지적: 스크롤 본문 아래 여유를 mt-3→mt-4 로 넓히고,
           고정 CTA 띠의 상하 패딩을 pt-3→pt-2.5 · pb-6→pb-4 로 소폭 줄여 본문이 가려지는 높이를 낮춘다. */}
-      <div className="sticky -bottom-5 -mx-5 mt-4 border-t border-[#EEF1F5] bg-white px-5 pb-4 pt-2.5">
+      <div className="sticky -bottom-5 -mx-5 mt-2.5 border-t border-[#EEF1F5] bg-white px-5 pb-4 pt-2.5">
         {!pro && (
           <button
             type="button"
@@ -532,7 +532,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
             접힌 아코디언 안에만 있었다. CTA 바로 아래 12px 한 줄로 꺼내 지금 켜도 되는지 먼저 보이게 한다. */}
         {!pro && (
           <p
-            className="mt-1.5 text-center text-[12px] font-semibold leading-snug text-ink-soft"
+            className="mt-1 text-center text-[12px] font-semibold leading-snug text-ink-soft"
             data-testid="pro-iphone-webapp-hint"
           >
             {tr(
@@ -541,7 +541,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
             )}
           </p>
         )}
-        <div className="mt-2 flex items-center justify-center gap-2">
+        <div className="mt-1.5 flex items-center justify-center gap-2">
           <button
             type="button"
             onClick={async () => {

@@ -63,8 +63,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.118', BUILD_TAG);
-  ok(pkg.version === '0.8.118', pkg.version);
+  ok(BUILD_TAG === 'v23.119', BUILD_TAG);
+  ok(pkg.version === '0.8.119', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -115,7 +115,7 @@ check('③ GuestSaveSheet 슬림화 — 경로 한 줄(다운로드 → 마이 �
   const g = code('src/components/GuestSaveSheet.tsx');
   ok(/data-testid="guest-sheet-backup-path"/.test(g), '경로 줄이 없다');
   const pathAt = g.indexOf('data-testid="guest-sheet-backup-path"');
-  const path = g.slice(pathAt - 260, pathAt + 500);
+  const path = g.slice(pathAt - 900, pathAt + 1500);
   ok(/백업 저장 → 다운로드 › moaplan-backup-날짜\.json/.test(path) && /로그인 → 마이 › '백업 파일에서 복원'/.test(path), '경로가 1/2 → 2/2 순서가 아니다');
   ok(!/저장: 휴대폰 '다운로드' 폴더 ›/.test(g), '옛 두 줄 경로 문구가 남았다');
   ok(/text-\[12px\]/.test(path), '경로 줄이 12px 가 아니다(v23.82 ③)');

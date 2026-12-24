@@ -368,13 +368,24 @@ export function GuestSaveSheet({
            * v23.81 ① — 두 줄로 늘어나던 경로를 한 줄 상자로 압축(중복 설명 제거)하고 12px 로 읽기 쉽게.
            */}
           <p className="mt-0.5 text-[12px] leading-[15px] text-ink-soft" data-testid="guest-sheet-backup-path">
-            <span className="block">
+            {/* v23.119 ④ — 처음 보는 사람도 1/2·2/2 단계와 같은 번호로 바로 따라가게: 줄 앞에 원 번호(1·2)를 그림으로 붙인다
+                (CSS ::before — innerText 는 그대로라 기존 문구·계약 불변). */}
+            <span className="block before:mr-1 before:inline-flex before:h-4 before:w-4 before:items-center before:justify-center before:rounded-full before:bg-brand before:text-[12px] before:font-extrabold before:leading-none before:text-white before:align-[-2px] before:content-['1']">
               {tr('백업 저장 → 다운로드 › moaplan-backup-날짜.json', 'Save backup → Downloads › moaplan-backup-date.json')}
             </span>
-            <span className="block">
+            <span className="block before:mr-1 before:inline-flex before:h-4 before:w-4 before:items-center before:justify-center before:rounded-full before:bg-[#8B95A1] before:text-[12px] before:font-extrabold before:leading-none before:text-white before:align-[-2px] before:content-['2']">
               {tr("로그인 → 마이 › '백업 파일에서 복원'", "Sign in → My › 'Restore from backup file'")}
             </span>
           </p>
+          {/* v23.119 ④ — 단계별 안내: 파일이 어디에 남고 복원할 때 어떻게 고르는지 한 줄 덧붙인다(자동 이관 아님). */}
+          {!backupConfirmed && (
+            <p className="mt-0.5 text-[12px] leading-[16px] text-ink-soft" data-testid="guest-sheet-path-help">
+              {tr(
+                '받은 파일은 폰 다운로드 폴더에 남고, 복원할 때 파일 선택 창에서 그 파일을 골라요.',
+                'The file stays in your phone’s Downloads folder — pick it in the file picker when restoring.',
+              )}
+            </p>
+          )}
           {/* v23.92 ① — 백업 전에는 '아직 백업 파일을 받은 적이 없어요'를 띄우지 않는다. 1/2 칩과 다음 단계 띠가
               이미 '저장 전'을 말하므로 같은 말이 세 번 겹쳤다(Gemini Pro). 마지막 백업 시각이 있을 때만 사실을 보여 준다. */}
           {typeof lastBackupAt === 'string' && lastBackupAt && (
