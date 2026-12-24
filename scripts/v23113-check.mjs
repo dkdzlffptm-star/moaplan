@@ -1,14 +1,14 @@
 /**
- * v23.120 화면 검증 (데모, 390×844 · 360×800) — v23.112 3자 평가 공통 병목(무료·웹 범위)의 실제 화면.
- *   ① 00-home 예시 카드 협업 수치 진정성 회복(v23.120 ①) — 데모 시드는 실제 수치 그대로(히어로 2/2 active ·
+ * v23.121 화면 검증 (데모, 390×844 · 360×800) — v23.112 3자 평가 공통 병목(무료·웹 범위)의 실제 화면.
+ *   ① 00-home 예시 카드 협업 수치 진정성 회복(v23.121 ①) — 데모 시드는 실제 수치 그대로(히어로 2/2 active ·
  *      오사카 1/2 · 제주 0/1) · data-example 0 · '예시' 배지 유지 · 넘침 0
- *   ② 05-paywall-boundary 접힌 상태 요약 다이어트(v23.120 ②) — 상단 보조문 1줄('링크 하나로 일행과 함께 — 팀 패스는 한도 없이' 12px) ·
+ *   ② 05-paywall-boundary 접힌 상태 요약 다이어트(v23.121 ②) — 상단 보조문 1줄('링크 하나로 일행과 함께 — 팀 패스는 한도 없이' 12px) ·
  *      초록·호박 두 띠 → 한 줄 상태 띠('지금 베타 · 이 기기만' → '출시 후 1명 결제 · 최대 10명' 같은 줄 · bg rgb(244,249,246) ·
  *      launch-row 0 · 잘림 0) · baseline h ≤ 24 · '유료 전환 예정' 0 · 3,900원 1곳 · 경계 카드 ≤ CTA 위 − 20 · 넘침 0
  *   ③ 05b-paywall-example 아코디언 불릿화 유지(v23.112 ① 회귀) — 3묶음 ul>li(3/6/2) · 사실 9문장 · h ≤ 410
- *   ④ 06a 백업 카드 하단 설명 불릿화(v23.120 ③) — me-backup-trial-hint UL · LI 3개(list-disc · 12px) · 복원 버튼 아래 · 넘침 0
- *   ⑤ 06b 로그인 전환 직후 마이(v23.120 ⑤) — 3단계 체크리스트 + '복원 뒤 확인' 줄(me-login-restore-check)이 06b 화면에 보임 · 12px · 카드 안 · 넘침 0
- *   ⑥ 버전 0.8.120 (v23.120) · ⑦ pageerror 0
+ *   ④ 06a 백업 카드 하단 설명 불릿화(v23.121 ③) — me-backup-trial-hint UL · LI 3개(list-disc · 12px) · 복원 버튼 아래 · 넘침 0
+ *   ⑤ 06b 로그인 전환 직후 마이(v23.121 ⑤) — 3단계 체크리스트 + '복원 뒤 확인' 줄(me-login-restore-check)이 06b 화면에 보임 · 12px · 카드 안 · 넘침 0
+ *   ⑥ 버전 0.8.121 (v23.121) · ⑦ pageerror 0
  *
  *   npm run build:demo && npm run verify:v23113
  */
@@ -204,7 +204,7 @@ try {
     });
     const facts = ['일정 1건 3,900원', '30일', '자동 갱신 없음', '정식 출시 예정가이며 VAT가 포함된 금액', 'Google Play에서 결제·해지·환불', '청약철회는 결제 후 7일 이내', '아이폰(사파리 홈 화면 앱)', '오프라인 팩은 계속 열려요', '패스 복원'];
     record(
-      `③-390 05b 약관 아코디언 불릿화 유지(v23.112 ① 회귀) — 3묶음 ul>li(${T?.groups?.map((g) => g.li).join('/')}) · 사실 9문장 · h=${T?.h} ≤ 450(v23.120 ⑤ +18) · 넘침 0`,
+      `③-390 05b 약관 아코디언 불릿화 유지(v23.112 ① 회귀) — 3묶음 ul>li(${T?.groups?.map((g) => g.li).join('/')}) · 사실 9문장 · h=${T?.h} ≤ 450(v23.121 ⑤ +18) · 넘침 0`,
       Boolean(T) && T?.open === true && T.groups.length === 3 && T.groups.map((g) => g.id).join(',') === 'pro-terms-group-now,pro-terms-group-after,pro-terms-group-data' &&
         T.groups[0]?.li === 4 && T.groups[1]?.li === 6 && T.groups[2]?.li === 2 &&
         facts.every((f) => T.text.includes(f)) && (T.h ?? 9999) <= 450 && (T.scrollW ?? 9999) <= 390,
@@ -332,5 +332,5 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.120 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.121 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

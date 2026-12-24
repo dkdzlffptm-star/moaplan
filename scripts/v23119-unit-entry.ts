@@ -1,12 +1,12 @@
 /**
- * v23.120 단위 검증 — v23.118 3자 외부 평가(평균 8.3 · 목표 8.5) 후보 6건을 무료·웹 범위에서 해소.
+ * v23.121 단위 검증 — v23.118 3자 외부 평가(평균 8.3 · 목표 8.5) 후보 6건을 무료·웹 범위에서 해소.
  *   ① 05h 핀 1곳 다음 행동 힌트를 카드 헤더 바로 아래로 — 지도 조작 바 위 · map-note 각주 밖(첫 뷰포트 안)
  *   ② 05-paywall-boundary 상단 요약 다이어트 — 배지 22px · 옵션 카드 py-1 · 예시 2열 leading-[15px] · 격자 gap-y 2px · 약관·CTA 여백 축소(문구·testid 그대로)
  *   ③ 03c 배지 줄 간격(gap-1 · px-1.5 · ≤380 은 종전 값) · 근거 상자 여백 · 핵심 제약 strong(BadgeDetailText · innerText 원문 유지)
  *   ④ 게스트 수동 이관 단계별 안내 — 경로 두 줄 앞 그림 번호(::before 1·2) · guest-sheet-path-help · guest-restore-howto 2단계
  *   ⑤ 무료 한도 임박 경고·백업 권유 — receipt-limit-soon(남은 1장) · ai-limit-soon(남은 1회)
  *   ⑥ 지도 폴백 힌트에 '기본 지도(OSM)' 표기 — MAP_TEXT switchFallbackHintGoogle/Kakao
- *   ⑦ 버전·서비스워커 일치(0.8.120 / v23.120) · 검사 3종 등록
+ *   ⑦ 버전·서비스워커 일치(0.8.121 / v23.121) · 검사 3종 등록
  *   ⑧ 무료 원칙·보류 항목 불변 · animate-spin motion-reduce 동반
  *
  *   npm run verify:v23119:unit
@@ -156,14 +156,14 @@ check("⑥ 지도 폴백 힌트 '기본 지도(OSM)' 표기 — MAP_TEXT switchF
 });
 
 /* ⑦ */
-check('⑦ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.120 검사 3종 등록', () => {
+check('⑦ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.121 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.120' && BUILD_TAG === 'v23.120', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.121' && BUILD_TAG === 'v23.121', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.120', pkg.version);
+  ok(pkg.version === '0.8.121', pkg.version);
   for (const name of ['verify:v23119:unit', 'verify:v23119', 'v23119-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -212,5 +212,5 @@ check('⑧ 무료 원칙·보류 항목 불변 · animate-spin motion-reduce 동
 });
 
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.120 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.121 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

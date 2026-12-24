@@ -210,7 +210,7 @@ try {
       const scope = document.querySelector('[data-map-scope]');
       return { active: scope?.getAttribute('data-map-active') ?? null, block: one('map-fallback-block'), notice: one('map-route-fallback-notice'), link: one('map-google-route'), limit: one('map-transit-limit'), note: one('map-note'), toggle: one('map-meta-toggle'), more: one('map-note-more'), source: one('map-source-badge'), ext: one('map-external-directions'), scrollW: document.documentElement.scrollWidth };
     });
-    /* v23.120 ② 계약 갱신 — 보이는 고지(sr-only 1×1)는 걷어내고 '지도 안내' 토글 + 출처 배지만 가운데 한 줄. */
+    /* v23.121 ② 계약 갱신 — 보이는 고지(sr-only 1×1)는 걷어내고 '지도 안내' 토글 + 출처 배지만 가운데 한 줄. */
     const centered = Boolean(map.block && map.toggle && map.source) && Math.abs(((map.block?.left ?? 0) + (map.block?.right ?? 0)) / 2 - ((map.toggle?.left ?? 0) + (map.source?.right ?? 0)) / 2) <= 8 && (map.toggle?.right ?? 9999) <= (map.source?.left ?? 0) + 1;
     record(
       `① ${w}px — 지도 하단 한 줄 압축(v23.110 ③): 폴백 상자 안 고지(13px 왼쪽) + '지도 안내' 토글·출처 배지(오른쪽) · 카드 h ≤ 44 · 한계 줄 fs 12 · 넘침 0`,

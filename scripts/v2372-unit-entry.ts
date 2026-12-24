@@ -42,8 +42,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.120', BUILD_TAG);
-  ok(pkg.version === '0.8.120', pkg.version);
+  ok(BUILD_TAG === 'v23.121', BUILD_TAG);
+  ok(pkg.version === '0.8.121', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -137,12 +137,12 @@ check('④ 지도 한계 줄 — 9.5px → 11px · 한 줄 전체 폭(자세히 
 });
 
 /* ⑤ */
-check('⑤ 홈 게스트 백업 띠(v23.120 ④ 1줄 슬림) — 아이콘·게스트 · 막대(w-4)+3단계 한 줄 · 백업 저장 CTA · 상태 문구는 sr-only/aria · 긴 경로는 시트로', () => {
+check('⑤ 홈 게스트 백업 띠(v23.121 ④ 1줄 슬림) — 아이콘·게스트 · 막대(w-4)+3단계 한 줄 · 백업 저장 CTA · 상태 문구는 sr-only/aria · 긴 경로는 시트로', () => {
   const hs = code('src/components/HomeScreen.tsx');
   const at = hs.indexOf('data-testid="home-guest-backup-nudge"');
   ok(at > 0, 'home-guest-backup-nudge 가 없다');
   const block = hs.slice(at - 500, at + 4200);
-  /* v23.120 ④ — 한 줄 인라인 띠(3줄 카드 → 1줄): flex items-center · py-1 */
+  /* v23.121 ④ — 한 줄 인라인 띠(3줄 카드 → 1줄): flex items-center · py-1 */
   ok(/flex w-full items-center gap-1 rounded-xl[^"]*px-2\.5 py-1 /.test(block.slice(0, 900)), '한 줄 인라인 띠(flex items-center · py-1)가 아니다');
   ok(/aria-label=\{tr\(`게스트 일정, 백업해 두면 안심이에요/.test(block), '접근성 이름(아직 백업·마지막 백업)이 없다');
   const ctaAt = block.indexOf("tr('백업 저장', 'Back up')");
@@ -154,7 +154,7 @@ check('⑤ 홈 게스트 백업 띠(v23.120 ④ 1줄 슬림) — 아이콘·게�
   ok(progAt > 0 && barAt > progAt && statAt > barAt, '진행 막대·상태 줄 구조가 아니다');
   ok(/flex min-w-0 flex-1 items-center gap-1/.test(block.slice(progAt - 200, progAt)), '진행 막대와 상태가 한 줄 flex 가 아니다');
   ok(/flex w-3 shrink-0 items-center gap-0\.5/.test(block.slice(barAt - 200, barAt)), '막대가 상태 옆 고정 폭(w-3)이 아니다');
-  for (const word of ['1/2 백업 저장 완료', '1/2 백업 저장 확인 전', '1/2 백업 저장', '2/2 로그인 → 복원']) {
+  for (const word of ['백업 완료 (1/2)', '백업 확인 전 (1/2)', '백업 전 (1/2)', '2/2 로그인 → 복원']) {
     ok(block.includes(word), `홈 게스트 상태 줄에 '${word}' 가 없다`);
   }
   ok(/<span className="sr-only" data-testid="home-guest-backup-state">\{guestBackupStateText\}<\/span>/.test(block) && /아직 백업한 적 없어요/.test(hs) && /기기를 바꿔도 이어가요/.test(hs), '접근성용 상태 문구(sr-only)가 없다');

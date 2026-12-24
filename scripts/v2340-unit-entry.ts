@@ -94,7 +94,8 @@ check('⑤ 터치 타깃 32px — 탐색 메뉴·정렬 / 준비물 날씨 / 명
   const plan = read('src/components/plan/PlanScreen.tsx');
   /* v23.54 — 상단 밀도 3차에서 여행 모드 라벨의 간격을 줄였다(gap-0.5→gap-0, pl-1 pr-0.5→pl-0.5 pr-0).
      계약은 '누를 수 있는 높이'이므로 높이·한 줄 표시만 본다(회차마다 여백·글자 크기를 고치지 않게). */
-  ok(/flex min-h-\[32px\] shrink-0 items-center gap-0 whitespace-nowrap pl-0\.5 pr-0 text-\[10px\] font-semibold text-ink-soft/.test(plan), '여행 모드 라벨이 32px 가 아니다');
+  /* v23.121 ① — 비행기↔스위치 4px 여백(gap-1 · pl-1 · pr-1)으로 넓어졌다. 계약은 여전히 '누를 수 있는 높이(32px)'다. */
+  ok(/flex min-h-\[32px\] shrink-0 items-center gap-1 whitespace-nowrap pl-1 pr-1 text-\[10px\] font-semibold text-ink-soft/.test(plan), '여행 모드 라벨이 32px 가 아니다');
   return '5곳 32px';
 });
 

@@ -49,6 +49,14 @@ export function GuestRestorePrompt({
             <h2 className="mt-2 break-keep text-[18px] font-extrabold leading-snug tracking-tight text-ink">
               {tr('백업 파일이 있어요 — 이 계정에 불러올까요?', 'Your backup file is here — bring it into this account?')}
             </h2>
+            {/* v23.121 ⑥ — 같은 '계정으로 옮기기' 2단계 중 지금 2/2(복원) 차례임을 제목 아래 알약으로 보여 준다. */}
+            <p
+              className="mt-1 inline-flex items-center gap-1 rounded-full bg-white px-2 py-[2px] text-[12px] font-extrabold leading-4 text-brand-700 ring-1 ring-[#B9D6FF]"
+              data-testid="guest-restore-progress"
+              data-step="2"
+            >
+              {tr('계정으로 옮기기 2/2 — 복원', 'Move to account 2/2 — restore')}
+            </p>
           </div>
           <button
             type="button"

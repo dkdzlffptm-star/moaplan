@@ -769,11 +769,14 @@ export function HomeScreen({
               </span>
               <span className="min-w-0 truncate text-[12px] font-bold leading-4" data-testid="home-guest-backup-status">
                 <span className={lastBackupAt ? (lastBackupConfirmed ? 'text-[#0B6B4F] dark:text-emerald-300' : 'text-[#9A6A00] dark:text-amber-300') : 'text-ink-soft'}>
+                  {/* v23.121 ④ — Gemini: '•• 1/2 백업 저장 전' 처럼 동작 이름이 앞서 현재 상태가 한눈에 안 읽혔다.
+                      상태를 명사로 먼저 말하고 단계(1/2)를 괄호로 붙인다 — '백업 전 (1/2)' · '백업 확인 전 (1/2)' · '백업 완료 (1/2)'.
+                      칩·가져오기 카드의 '1/2 백업 저장' 흐름 토큰은 그대로 둔다(이 띠만 상태 중심). */}
                   {lastBackupAt
                     ? lastBackupConfirmed
-                      ? tr('1/2 백업 저장 완료', '1/2 Backup saved')
-                      : tr('1/2 백업 저장 확인 전', '1/2 Backup unconfirmed')
-                    : tr('1/2 백업 저장 전', '1/2 Save backup')}
+                      ? tr('백업 완료 (1/2)', 'Backed up (1/2)')
+                      : tr('백업 확인 전 (1/2)', 'Backup unconfirmed (1/2)')
+                    : tr('백업 전 (1/2)', 'Backup due (1/2)')}
                 </span>
               </span>
             </span>

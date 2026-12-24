@@ -38,8 +38,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.120', BUILD_TAG);
-  ok(pkg.version === '0.8.120', pkg.version);
+  ok(BUILD_TAG === 'v23.121', BUILD_TAG);
+  ok(pkg.version === '0.8.121', pkg.version);
   return APP_VERSION_LABEL;
 });
 

@@ -96,7 +96,7 @@ check("③ '구글맵 대체' 탭 직하단 이유 힌트 — map-switch-fallbac
   const hintBlock = rm.slice(hintAt - 500, hintAt + 600);
   ok(/switchFallbackHint\.ko, switchFallbackHint\.en/.test(hintBlock), '힌트가 MAP_TEXT.switchFallbackHint 를 쓰지 않는다');
   ok(/border-t border-\[#F2F4F6\] bg-\[#F7FAFF\]/.test(hintBlock), '힌트 줄 배경·구분선이 다르다');
-  ok(/text-\[13px\] font-semibold leading-\[18px\] text-ink-soft/.test(hintBlock), '힌트 줄이 13px ink-soft 가 아니다(v23.120 ②)');
+  ok(/text-\[13px\] font-semibold leading-\[18px\] text-ink-soft/.test(hintBlock), '힌트 줄이 13px ink-soft 가 아니다(v23.121 ②)');
   ok(!/data-testid="map-fallback-reason"/.test(rm), '하단 이유 줄(map-fallback-reason)이 남았다');
   ok(/data-testid="map-route-fallback-notice"/.test(rm) && /data-testid="map-fallback-block"/.test(rm), '하단 폴백 상자(고지)가 사라졌다');
   ok(/data-testid="map-route-fallback-why"/.test(rm), 'sr-only 이유가 사라졌다');
@@ -131,8 +131,8 @@ check('⑤ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.120', BUILD_TAG);
-  ok(pkg.version === '0.8.120', pkg.version);
+  ok(BUILD_TAG === 'v23.121', BUILD_TAG);
+  ok(pkg.version === '0.8.121', pkg.version);
   for (const name of ['verify:v23110:unit', 'verify:v23110', 'v23110-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }

@@ -27,3 +27,29 @@ export function markLiveHintSeen(): void {
     /* 저장을 못 하면 이번 화면에서만 닫힌다 */
   }
 }
+
+/**
+ * v23.121 ⑤ — '상태만' 토글이 무슨 뜻인지 **처음 켤 때 한 번만** 짧게 알려 주는 안내.
+ *
+ * 헤더 라벨 아래 '상태만' 두 글자만으로는 왜 '위치 공유'가 GPS 자동 추적이 아닌지 처음 보는
+ * 사람이 알기 어렵다(Claude Haiku 5.5 2순위). 토글을 처음 켜는 순간 토스트 한 줄로
+ * "위치를 자동으로 보내지 않고 출발·도착 상태만 보여요"를 말하고, 그 뒤로는 조용히 둔다
+ * (`moaplan.liveStatusNote.v1` = 'done'). 이미 켜져 있는 일정을 열기만 한 경우에는 띄우지 않는다.
+ */
+const STATUS_SEEN_KEY = 'moaplan.liveStatusNote.v1';
+
+export function liveStatusNoteSeen(): boolean {
+  try {
+    return localStorage.getItem(STATUS_SEEN_KEY) === 'done';
+  } catch {
+    return true;
+  }
+}
+
+export function markLiveStatusNoteSeen(): void {
+  try {
+    localStorage.setItem(STATUS_SEEN_KEY, 'done');
+  } catch {
+    /* 저장을 못 하면 이번 화면에서만 띄운다 */
+  }
+}

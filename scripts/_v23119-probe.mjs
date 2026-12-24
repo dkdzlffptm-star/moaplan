@@ -1,4 +1,4 @@
-/** v23.120 probe — 변경 화면 실측(개발용). */
+/** v23.121 probe — 변경 화면 실측(개발용). */
 import { preview } from 'vite';
 import { chromium } from 'playwright';
 import { mkdirSync, existsSync } from 'node:fs';

@@ -506,6 +506,21 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
           </button>
         )}
         {!pro && (
+          /* v23.121 ② — Claude Haiku 5.5 1순위: CTA('결제 없이 30일 체험 켜기')와 옵션 카드의 '출시 후 3,900원'이
+             한 화면에 있어 "누르면 결제되나"로 읽힐 여지가 남았다. CTA **바로 아래**에 지금 일어나는 일과
+             30일 뒤를 녹색 한 줄로 못 박는다 — 실제 결제 없음 · 30일 뒤 자동으로 무료 플랜으로 돌아감.
+             금액은 옵션 카드 한 곳(3,900원 1회)·'베타'는 기준 줄 한 곳 계약 그대로(둘 다 여기 쓰지 않는다). */
+          <p
+            className="mt-1.5 text-center text-[12px] font-bold leading-snug text-[#0B6B4F]"
+            data-testid="pro-cta-nopay"
+          >
+            {tr(
+              '실제 결제 없음 — 30일 뒤 자동으로 무료 플랜으로 돌아가요',
+              'No real payment — returns to the free plan after 30 days',
+            )}
+          </p>
+        )}
+        {!pro && (
           /* v23.61 ② — 결제 오해 제거용 한 줄. 예전에는 이 줄이 버튼 **위**에 있었고 문장이
              '결제 없이 30일이 켜져요 · 갱신·해지 없음' 이었다. 버튼 아래로 내리고 "지금은 결제 없음,
              정식 요금은 출시 때 따로"를 한 문장으로 합쳐 자동 결제로 읽히지 않게 한다.

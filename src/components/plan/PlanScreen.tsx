@@ -80,7 +80,7 @@ import {
 } from '../../lib/guestNudge';
 /* v23.65 ① — 첫 항목을 담은 순간부터 두는 상주 안내(백업 확인되면 사라짐) */
 import { isBackupConfirmed, readLastBackupAt } from '../../lib/backupMemory';
-import { liveHintSeen, markLiveHintSeen } from '../../lib/liveHint';
+import { liveHintSeen, markLiveHintSeen, liveStatusNoteSeen, markLiveStatusNoteSeen } from '../../lib/liveHint';
 import { MAP_TEXT } from '../../lib/mapCopy';
 import { buildScheduleSummary } from '../../lib/scheduleSummary';
 import type { TripDestination } from '../../data/destinations';
@@ -332,6 +332,27 @@ export function PlanScreen({
     setLandmarkFollowUpReady(false);
   }, [day, plan?.id, clearLandmarkFollowTimer]);
   const [showLive, setShowLive] = useState(true);
+  /**
+   * v23.121 ⑤ — '위치 공유' 토글을 **처음 켜는 순간** 한 번만: 위치를 자동으로 보내지 않고
+   * 출발·도착 상태만 공유한다는 사실을 토스트 한 줄로 알려 준다(Haiku 5.2순위). 꺼는 동작에는
+   * 띄우지 않고, 한 번 띄운 뒤에는 `moaplan.liveStatusNote.v1` 로 기억해 다시 말하지 않는다.
+   */
+  const toggleLive = useCallback(() => {
+    liveTouched.current = true;
+    const next = !showLive;
+    setShowLive(next);
+    if (next && !liveStatusNoteSeen()) {
+      markLiveStatusNoteSeen();
+      toast.show(
+        tr(
+          "상태만 공유해요 — 위치를 자동으로 보내지 않고, 출발·도착 상태만 일행에게 보여요.",
+          'Status only — your location is not sent automatically; the group sees only leaving or arrived.',
+        ),
+        'default',
+        { duration: 5200 },
+      );
+    }
+  }, [showLive, toast, tr]);
   /** v23.55 ① — '도착' 2자 축약의 뜻(일행과 실시간 위치 공유)을 처음 한 번만 알려 주는 말풍선. */
   const [liveHintOpen, setLiveHintOpen] = useState(() => !liveHintSeen());
   const dismissLiveHint = useCallback(() => {
@@ -2239,10 +2260,7 @@ export function PlanScreen({
     onCycleOther: (person: LivePerson) => cycleLive(person),
     canEditOthers: isOwner,
     onCycleGuest: cycleGuest,
-    onToggleLive: () => {
-      liveTouched.current = true;
-      setShowLive((v) => !v);
-    },
+    onToggleLive: toggleLive,
     onToggleMap: () => setShowMap((v) => !v),
     onOpenOfflinePack: () => setOfflineSheetOpen(true),
     offlineSavedAt: savedPack?.savedAt ?? null,
@@ -2308,7 +2326,7 @@ export function PlanScreen({
           </button>
         </div>
 
-        <div className="mt-1 flex items-center justify-between gap-1 px-1.5" data-plan-destination={plan.destination} data-plan-currency={plan.currency}>
+        <div className="mt-1 flex items-center justify-between gap-1 px-1" data-plan-destination={plan.destination} data-plan-currency={plan.currency}>
           <span className="flex min-w-0 flex-1 items-center gap-1 text-[11px] font-medium text-ink-mute">
             {/* 목적지 줄을 누르면 언제든 도시를 고르고 바꾼다 — 현지 시간·통화도 함께 맞춰진다. */}
             <button
@@ -2371,9 +2389,8 @@ export function PlanScreen({
             <button
               type="button"
               onClick={() => {
-                liveTouched.current = true;
                 if (liveHintOpen) dismissLiveHint();
-                setShowLive((v) => !v);
+                toggleLive();
               }}
               aria-label={`${tr('위치 공유', 'Share location')} (${t('plan.livePromise')})`}
               title={tr(
@@ -2382,25 +2399,29 @@ export function PlanScreen({
               )}
               aria-pressed={liveOn}
               data-testid="plan-live-toggle"
-              className={`flex min-h-[32px] items-center gap-0.5 rounded-full px-1 text-[10px] font-bold ${
-                liveOn ? 'bg-brand-50 text-brand-700' : 'text-ink-mute'
+              className={`flex min-h-[32px] items-center rounded-full px-1.5 text-[10px] font-bold ${
+                liveOn ? 'bg-brand-50 text-brand-700' : 'text-ink-soft'
               }`}
             >
-              <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${liveOn ? 'bg-brand' : 'bg-[#C7CDD4]'}`} />
               {/*
                * v23.120 ② — Gemini: '위치 공유' 토글만 보면 GPS 자동 추적으로 오해할 여지가 있다. 라벨 아래에
                * '상태만'을 두 줄로 붙여(가로 폭 증가 0 — 목적지 ≥ 240px 계약 유지) 처음 보는 사람도 바로 읽게 한다.
+               *
+               * v23.121 ① — Gemini Pro: 라벨 왼쪽 회색 점(•)과 오른쪽 비행기 아이콘·스위치가 바짝 붙어 답답했다.
+               * 켜짐/꺼짐은 알약 배경과 글자색이 이미 말하므로 점을 걷고(회색 점 제거), 남는 폭을
+               * 좌우 여백(px-1.5 = 6px)과 비행기·스위치 사이 간격(gap-1 = 4px)에 쓴다. '상태만'은 ink-faint(2.2:1)
+               * → ink-soft(7.4:1)로 올려 10px 작은 글자의 가독성을 보강한다(GPT: 10px 실제 기기 가독성).
                */}
               <span className="flex flex-col items-start leading-[11px]">
                 <span>{tr('위치 공유', 'Share loc.')}</span>
-                <span className="text-[10px] font-semibold leading-[11px] text-ink-faint" data-testid="plan-live-toggle-state">
+                <span className="text-[10px] font-semibold leading-[11px] text-ink-soft" data-testid="plan-live-toggle-state">
                   {tr('상태만', 'status')}
                 </span>
               </span>
             </button>
             <span className="h-3 w-px shrink-0 bg-[#EDF0F3]" aria-hidden />
             <label
-              className="flex min-h-[32px] shrink-0 items-center gap-0 whitespace-nowrap pl-0.5 pr-0 text-[10px] font-semibold text-ink-soft"
+              className="flex min-h-[32px] shrink-0 items-center gap-1 whitespace-nowrap pl-1 pr-1 text-[10px] font-semibold text-ink-soft"
               title={tr('여행 모드 — 켜면 현지 시각·환율·날씨·항공편을 함께 보여 줘요', 'Travel mode · turns on local time, rates, weather and flights')}
             >
               {/*

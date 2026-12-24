@@ -182,6 +182,11 @@ export function GuestSaveSheet({
           ? tr("1단계 — 파일을 확인하고 '저장했어요'를 눌러 주세요", "Step 1 — tap 'I saved it' once you've checked the file")
           : tr("2단계 — Google로 로그인 → 마이 › '백업 파일에서 복원'", "Step 2 — sign in with Google → My › 'Restore from backup'")
 
+  /* v23.121 ⑥ — 제목 아래 진행 알약 문구(1/2 백업 저장 · 2/2 로그인·복원). 다음 할 일 줄의 옛 '{nextStep}/2' 토큰을 되살리지
+     않도록 두 상태를 리터럴로 둔다(v23.89·v23.82 계약). */
+  const moveProgressKo = nextStep === 2 ? '계정으로 옮기기 2/2 — 로그인·복원' : '계정으로 옮기기 1/2 — 백업 저장';
+  const moveProgressEn = nextStep === 2 ? 'Move to account 2/2 — sign in, restore' : 'Move to account 1/2 — save backup';
+
   /** 마이 화면으로 보낸다 — v23.84 ① 부터 백업·복원 카드가 마이 맨 위에 있어 고급을 펼칠 필요가 없다(기존 호환 신호는 남겨 둔다). */
   const goBackup = () => {
     try {
@@ -204,6 +209,16 @@ export function GuestSaveSheet({
             <h2 className="mt-1.5 break-keep text-[18px] font-extrabold leading-snug tracking-tight text-ink">
               {headline}
             </h2>
+            {/* v23.121 ⑥ — GPT-6 Luna: 수동 이관이 지금 몇 단계인지 한 화면에서 먼저 보이게.
+                시트를 열자마자 제목 아래에 현재 단계를 알약으로 적는다(1/2 백업 저장 · 2/2 로그인·복원 —
+                백업 확인을 마치면 2/2 로 바뀐다). 자동 이관은 여전히 보류 — 직접 누르는 단계만 말한다. */}
+            <p
+              className="mt-1 inline-flex items-center gap-1 rounded-full bg-white px-2 py-[2px] text-[12px] font-extrabold leading-4 text-brand-700 ring-1 ring-[#B9D6FF]"
+              data-testid="guest-sheet-progress"
+              data-progress={nextStep}
+            >
+              {tr(moveProgressKo, moveProgressEn)}
+            </p>
           </div>
           <button
             type="button"
@@ -343,6 +358,13 @@ export function GuestSaveSheet({
            */}
           <p className="mt-0.5 text-[13px] leading-snug text-ink-soft" data-testid="guest-sheet-steps-note">
             {tr('로그인 → 복원까지 해야 이 계정에 남아요.', 'Only after sign-in → restore does it live in this account.')}
+          </p>
+          {/* v23.121 ⑥ — 옮기기의 끝(완료 조건)을 같은 화면에 적어 둔다: 복원 뒤 홈에 새 일정이 보이면 끝. */}
+          <p className="mt-0.5 text-[12px] font-semibold leading-snug text-brand-700" data-testid="guest-sheet-finish">
+            {tr(
+              '복원을 마치면 홈에 새 일정이 보여요 — 그게 계정으로 다 옮겨진 거예요.',
+              'After restoring, a new plan appears on Home — that means it moved into your account.',
+            )}
           </p>
           {/*
            * v23.101 ③ — 별도 파란 상자로 떠 있던 '지금 할 일 한 줄'(guest-sheet-next-step)을 녹색 카드 안으로 합쳐

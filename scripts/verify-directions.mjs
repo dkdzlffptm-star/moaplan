@@ -133,7 +133,7 @@ async function addPlaceBySearch(keyword) {
   await page.getByPlaceholder(/장소명, 지역으로 검색/).fill(keyword);
   const first = page.getByTestId('place-remote-result').first();
   await first.waitFor({ timeout: 20000 });
-  /* v23.120 ① — 검색 결과 썸네일이 빈 스켈레톤이 아니라 미니맵 배지('지도 위치')/카테고리 아이콘을 담게 되면서
+  /* v23.121 ① — 검색 결과 썸네일이 빈 스켈레톤이 아니라 미니맵 배지('지도 위치')/카테고리 아이콘을 담게 되면서
      innerText 첫 줄이 장소명이 아닐 수 있다. 장소명 줄(span.block.truncate)을 직접 읽는다. */
   const name = (await first.locator('span.block.truncate').first().innerText().catch(() => '')).trim() || (await first.innerText()).split('\n')[0].trim();
   await first.click();

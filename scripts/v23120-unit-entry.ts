@@ -1,12 +1,12 @@
 /**
- * v23.120 단위 검증 — v23.119 3자 외부 평가(평균 8.2 · Gemini 8.5 / GPT 8.3 / Haiku 7.9) 후보 6건을 무료·웹 범위에서 해소.
+ * v23.121 단위 검증 — v23.119 3자 외부 평가(평균 8.2 · Gemini 8.5 / GPT 8.3 / Haiku 7.9) 후보 6건을 무료·웹 범위에서 해소.
  *   ① 페이월 2열 예시 카드 문구 축약 — 360px 3줄 → 2줄(무료 목록 공백 걷기 · 유료 제목 '마지막 날 정산')
  *   ② 05h '위치 공유' 토글 아래 '상태만' 상태 라벨(두 줄 · 폭 증가 0 · title 로 자동 전송 아님 안내)
  *   ③ 04b 홈 게스트 배너 위계 — '게스트' 배지 알약 + '백업 저장' 브랜드 알약 버튼 · 다음 단계(2/2)는 흐린 색
  *   ④ 게스트 이관 완료 확인 보강 — 복원 완료 배너에 복원된 일정 제목(최대 3개) · 홈 확인 버튼 · 확인 안내
  *   ⑤ 결제 상태 문구 통일 — '베타 · 실결제 없음 · 30일 체험' 문구 통일 + 체험 종료 후 동작 한 줄
  *   ⑥ 폴백·추정 정보 상태 + 다음 행동 병기 — 이동시간(직선·도보 4km/h) 근거에 지도 앱 길찾기 안내
- *   ⑦ 버전·서비스워커 일치(0.8.120 / v23.120) · 검사 3종 등록
+ *   ⑦ 버전·서비스워커 일치(0.8.121 / v23.121) · 검사 3종 등록
  *   ⑧ 무료 원칙·보류 항목 불변 · animate-spin motion-reduce 동반
  *
  *   npm run verify:v23120:unit
@@ -59,7 +59,7 @@ check("② 05h '위치 공유' 토글 아래 '상태만' 상태 라벨 — 두 �
   ok(/flex flex-col items-start leading-\[11px\]/.test(block), '두 줄 스택(flex-col)이 아니다');
   ok(/aria-label=\{`\$\{tr\('위치 공유', 'Share location'\)\} \(\$\{t\('plan\.livePromise'\)\}\)`\}/.test(block), 'aria-label 계약이 바뀌었다');
   ok(/title=\{tr\(\s*'위치를 자동으로 보내지 않아요 — 출발·도착 상태만 공유해요'/.test(block), '자동 전송 아님 title 안내가 없다');
-  ok(/text-\[10px\] font-semibold leading-\[11px\] text-ink-faint/.test(block), '상태 라벨 스타일이 다르다');
+  ok(/text-\[10px\] font-semibold leading-\[11px\] text-ink-soft/.test(block), '상태 라벨 스타일이 다르다');
   ok(!/실시간 위치|GPS 위치를 보내/.test(block), '과장 문구가 생겼다');
   for (const f of ['scripts/v2354-check.mjs', 'scripts/v2355-check.mjs', 'scripts/v2356-check.mjs']) {
     ok(read(f).includes('상태만'), `${f} 구계약이 갱신되지 않았다`);
@@ -80,7 +80,7 @@ check("③ 04b 홈 게스트 배너 위계 — [☁ 게스트] 배지 알약 + '
   ok(block.includes("tr('백업 저장', 'Back up')"), '백업 저장 CTA 문구가 없다');
   ok(!block.includes('aria-hidden="true" className="text-ink-faint"> → '), '보이는 2단계 흐름(→ 2/2 로그인 → 복원)이 남아 한 줄이 빽빽하다');
   ok(/aria-label=\{tr\(`게스트 일정, 백업해 두면 안심이에요 — \$\{guestBackupStateText\} · 1\/2 백업 저장 → 2\/2 로그인 → 복원`/.test(block), '다음 단계(2/2) 안내가 접근성 이름에 없다');
-  for (const word of ['1/2 백업 저장 완료', '1/2 백업 저장 확인 전', '1/2 백업 저장']) ok(block.includes(word), `상태 토큰 '${word}' 가 없다`);
+  for (const word of ['백업 완료 (1/2)', '백업 확인 전 (1/2)', '백업 전 (1/2)']) ok(block.includes(word), `상태 토큰 '${word}' 가 없다`);
   ok(/<span className="sr-only" data-testid="home-guest-backup-state">\{guestBackupStateText\}<\/span>/.test(block), 'sr-only 상태 문구가 없다');
   ok(!/자동으로 옮|자동 이관/.test(block), '자동 이관을 약속하는 문구가 생겼다');
   return "[☁ 게스트] 배지 알약 · '백업 저장' bg-brand 알약 · 보이는 2/2 단계 제거(aria 유지) · 상태 토큰 3·aria·sr-only 유지";
@@ -139,14 +139,14 @@ check("⑥ 폴백·추정 정보 상태 + 다음 행동 — 이동시간 근거(
 });
 
 /* ⑦ */
-check('⑦ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.120 검사 3종 등록', () => {
+check('⑦ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.121 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.120' && BUILD_TAG === 'v23.120', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.121' && BUILD_TAG === 'v23.121', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.120', pkg.version);
+  ok(pkg.version === '0.8.121', pkg.version);
   for (const name of ['verify:v23120:unit', 'verify:v23120', 'v23120-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -198,5 +198,5 @@ check('⑧ 무료 원칙·보류 항목 불변 · animate-spin motion-reduce 동
 });
 
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.120 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.121 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

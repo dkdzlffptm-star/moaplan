@@ -54,7 +54,7 @@ function main() {
   check('POS-2 페이월 머리말이 같은 포지셔닝 문장을 쓴다', () => {
     const pro = read('src/components/ProModal.tsx');
     ok(pro.includes('data-testid="pro-positioning"'), 'pro-positioning 없음');
-    ok(pro.includes('링크 하나로 일행과 함께 — 팀 패스는 한도 없이'), '페이월 포지셔닝 문장 없음(v23.120 1줄)');
+    ok(pro.includes('링크 하나로 일행과 함께 — 팀 패스는 한도 없이'), '페이월 포지셔닝 문장 없음(v23.121 1줄)');
     ok(pro.includes('One link for your crew — Team Pass has no limits'), 'EN 포지셔닝 문장 없음');
     return 'pro-positioning · KO/EN 동일 문장';
   });

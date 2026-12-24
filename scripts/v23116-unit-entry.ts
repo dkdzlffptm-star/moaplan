@@ -1,5 +1,5 @@
 /**
- * v23.120 단위 검증 — v23.120 3자 외부 평가(평균 8.3 · 목표 8.5) 후보를 무료·웹 범위에서 해소.
+ * v23.121 단위 검증 — v23.121 3자 외부 평가(평균 8.3 · 목표 8.5) 후보를 무료·웹 범위에서 해소.
  *   ① 06a-me-top '보관 기간' 노트 12px → 13px (Haiku 5.5: 크기가 문제) · text-ink 15.9:1 유지
  *   ② 툴팁(title)만 의존하던 폴백 안내 보완 — PlaceFullMap(장소 전체 화면 지도)에 13px 한 줄 폴백 힌트
  *      (RouteMap 의 map-switch-fallback-hint · MapPickerSheet 의 map-picker-fallback-notice 와 같은 말)
@@ -9,7 +9,7 @@
  *   ⑤ 게스트 이관 문구 통일 — 홈 저장 칩 '이 기기에만 저장' · GuestRestorePrompt '2/2 복원 남음' ·
  *      페이월 3,900원 표기 1곳 + '실결제 없음'·'지금 베타' 조건 근접 유지
  *   ⑥ 무료 한도 도달 상태 다음 행동 — ReceiptScanSheet receipt-limit-reached + 한도 시 버튼이 페이월로 바로
- *   ⑦ 버전·서비스워커 일치(0.8.120 / v23.120) · 검사 3종 등록
+ *   ⑦ 버전·서비스워커 일치(0.8.121 / v23.121) · 검사 3종 등록
  *   ⑧ 무료 원칙·보류 항목 불변 · animate-spin motion-reduce 동반
  *
  *   npm run verify:v23116:unit
@@ -67,7 +67,7 @@ check('② PlaceFullMap 폴백 힌트 — title 툴팁 대신 화면 13px 한 �
 check("③ 지도 앱 무료 딥링크 — '지도 앱으로' 줄(국내 네이버·카카오·구글 · 해외 구글만) · 공개 URL 만", () => {
   const rm = code('src/components/plan/RouteMap.tsx');
   ok(/import \{ directionUrlForApp, directionsUrl, googleRouteUrl, mapAppText, type MapApp \}/.test(rm), 'mapLinks 공개 URL 도우미를 쓰지 않는다');
-  ok(/if \(located\.length < 2\) return \[\];/.test(rm), '2곳 이상 조건이 없다(v23.120 ① 해외도 같은 줄)');
+  ok(/if \(located\.length < 2\) return \[\];/.test(rm), '2곳 이상 조건이 없다(v23.121 ① 해외도 같은 줄)');
   ok(/const apps: MapApp\[\] = overseas \? \['google'\] : \['naver', 'kakao', 'google'\];/.test(rm), '해외는 구글 하나만 두는 조건이 없다');
   ok(/kakao: overseas \? null : directionUrlForApp\('kakao', toT, \{ from: fromT, km: totalKm \}\)/.test(rm), '카카오 길찾기 주소가 없다');
   ok(/naver: overseas \? null : directionUrlForApp\('naver', toT, \{ from: fromT, km: totalKm \}\)/.test(rm), '네이버 길찾기 주소가 없다');
@@ -92,7 +92,7 @@ check("④ 홈 첫 진입 핵심 흐름 한 줄 — home-flow-guide '일정 만�
   const scope = h.slice(at - 500, open);
   ok(/\{!hasOwnPlan && \(/.test(scope), '내 일정이 없을 때만 보이는 조건이 아니다');
   ok(/tr\('일정 만들기', 'Make a plan'\)/.test(block) && /tr\('링크 공유', 'Share a link'\)/.test(block) && /tr\('일행 참여', 'Friends join'\)/.test(block), '흐름 3단계 문구가 다르다');
-  ok(/text-\[13px\] font-semibold leading-\[17px\]/.test(block), '흐름 줄이 13px 한 줄이 아니다(v23.120 ②)');
+  ok(/text-\[13px\] font-semibold leading-\[17px\]/.test(block), '흐름 줄이 13px 한 줄이 아니다(v23.121 ②)');
   ok(!/bg-\[|rounded-|border-/.test(block), '흐름 줄에 상자 배경·테두리가 생겼다');
   ok(h.indexOf('data-testid="home-purpose"') < at, '흐름 줄이 목적 줄보다 위에 있다');
   return "'일정 만들기 → 링크 공유 → 일행 참여' · !hasOwnPlan · 12px · 상자 없음";
@@ -136,14 +136,14 @@ check('⑥ 무료 한도 도달 다음 행동 — ReceiptScanSheet receipt-limit
 });
 
 /* ⑦ */
-check('⑦ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.120 검사 3종 등록', () => {
+check('⑦ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.121 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.120' && BUILD_TAG === 'v23.120', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.121' && BUILD_TAG === 'v23.121', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.120', pkg.version);
+  ok(pkg.version === '0.8.121', pkg.version);
   for (const name of ['verify:v23116:unit', 'verify:v23116', 'v23116-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -187,5 +187,5 @@ check('⑧ 무료 원칙·보류 항목 불변 · animate-spin motion-reduce 동
 });
 
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.120 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.121 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;
