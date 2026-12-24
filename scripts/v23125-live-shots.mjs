@@ -3101,7 +3101,10 @@ try {
       if (await np.getByTestId('newplan-quickcity-osaka').count()) { await np.getByTestId('newplan-quickcity-osaka').click().catch(() => undefined); await np.waitForTimeout(1000); }
       else if (await np.getByTestId('newplan-manual').count()) { await np.getByTestId('newplan-manual').click().catch(() => undefined); await np.waitForTimeout(900); }
       if (await np.getByTestId('newplan-submit').count()) await np.getByTestId('newplan-submit').click().catch(() => undefined);
-      await np.waitForTimeout(700);
+      /* v23.125 ② — 만들기가 끝나면 '#/plan/<id>' 로 넘어가고 그 순간 토스트가 뜬다(실서버는 생성이 비동기라 700ms 로는 이르다). */
+      await np.waitForFunction(() => location.hash.startsWith('#/plan/'), { timeout: 9000 }).catch(() => undefined);
+      /* v23.125 ② — 토스트(4.6초)가 떠 있는 동안 일정 화면이 그려질 때까지 잠깐 기다렸다가 찍는다(빈 스켈레톤 방지). */
+      await np.waitForTimeout(900);
       return np.evaluate(() => {
         const t = document.querySelector('[data-testid="toast"]');
         const r = t?.getBoundingClientRect();
