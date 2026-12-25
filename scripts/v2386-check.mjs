@@ -193,7 +193,7 @@ try {
       next: box('[data-testid="guest-sheet-next-step"]'),
       backup: box('[data-testid="guest-sheet-backup"]'),
       safeCard: box('[data-testid="guest-sheet-safe-card"]'),
-      restoreNoteCount: (dlg.innerText.match(/로그인 → 복원까지 해야 이 계정에 남아요/g) ?? []).length,
+      restoreNoteCount: (dlg.innerText.match(/복원하면 계정에 남아요/g) ?? []).length,
       scrollW: document.documentElement.scrollWidth,
     };
   });
@@ -208,7 +208,7 @@ try {
       /자세히 보기/.test(closed.bodyText) &&
       !/어디에 저장되나요/.test(closed.bodyText) && !/이럴 때 사라져요/.test(closed.bodyText) &&
       closed.restoreNoteCount === 1 &&
-      /백업 저장 → 다운로드/.test(closed.path?.text ?? '') && /로그인 → 마이 › '백업 파일에서 복원'/.test(closed.path?.text ?? '') &&
+      /다운로드/.test(closed.path?.text ?? '') && /마이 › '백업 파일에서 복원'/.test(closed.path?.text ?? '') &&
       Boolean(closed.next) && Boolean(closed.backup) &&
       (closed.scrollH ?? 9999) <= (closed.clientH ?? 0) + 1 && (closed.h ?? 9999) <= 743 && closed.scrollW <= w;
     record(

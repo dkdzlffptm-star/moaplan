@@ -721,7 +721,7 @@ try {
       const s = await readSheet();
       record(
         (w === 390 ? '⑫-1 390px' : '⑫-2 360px') + " — 게스트 시트 층위 단순화: 요약 13px 한 문장(1개 p · '임시 게스트 계정에만 저장돼요 — 기록을 지우거나 기기를 바꾸면 사라져요') · '자세히 보기' 짧은 토글(닫힘) · 다음 할 일이 녹색 카드 안(role=status) · 경로 12px 유지 · 스크롤 0 · h ≤ 743 · 넘침 0",
-        Boolean(s.dlg) && s.sumCount === 1 && s.sumFs === 13 && /임시 게스트 계정에만 저장돼요 — 기록을 지우거나 기기를 바꾸면 사라져요/.test(s.sumText ?? '') && s.moreText === '자세히 보기' && s.moreOpen === false && s.nextInsideSafe === true && s.nextRole === 'status' && /^1단계 — 백업 파일을 먼저 저장해 두세요$/.test(s.nextText ?? '') && /백업 저장 → 다운로드/.test(s.path ?? '') && s.pathFs === 12 && (s.scrollH ?? 9999) <= (s.clientH ?? 0) + 1 && (s.h ?? 9999) <= 743 && (s.scrollW ?? 999) <= w,
+        Boolean(s.dlg) && s.sumCount === 1 && s.sumFs === 13 && /임시 게스트 계정에만 저장돼요 — 기록을 지우거나 기기를 바꾸면 사라져요/.test(s.sumText ?? '') && s.moreText === '자세히 보기' && s.moreOpen === false && s.nextInsideSafe === true && s.nextRole === 'status' && /^1단계 — 백업 파일을 먼저 저장해 두세요$/.test(s.nextText ?? '') && /다운로드/.test(s.path ?? '') && s.pathFs === 12 && (s.scrollH ?? 9999) <= (s.clientH ?? 0) + 1 && (s.h ?? 9999) <= 743 && (s.scrollW ?? 999) <= w,
         s.dlg ? `h=${s.h} scroll=${s.scrollH}/${s.clientH} · sum p=${s.sumCount} fs=${s.sumFs} "${(s.sumText ?? '').slice(0, 44)}" · more "${s.moreText}" open=${s.moreOpen} · nextInSafe=${s.nextInsideSafe} role=${s.nextRole} "${s.nextText}" · path fs=${s.pathFs} · scrollW=${s.scrollW}` : '시트 없음',
       );
       if (w === 390) {
@@ -983,7 +983,7 @@ try {
       });
       record(
         (w === 390 ? '⑰-1 390px' : '⑰-2 360px') + " — 게스트 시트 녹색 카드 안 상자 중첩 축소: 다음 할 일·경로 모두 투명 배경 · 그림자 0 · 다음 할 일 13px/경로 12px · '1단계 — 백업 파일을 먼저 저장해 두세요' · role=status · 중립 카드(#F4F6F9) 안 · 스크롤 0 · h ≤ 743 · 넘침 0",
-        Boolean(flat) && flat.nextBg === 'rgba(0, 0, 0, 0)' && flat.nextShadow === 'none' && flat.pathBg === 'rgba(0, 0, 0, 0)' && flat.pathShadow === 'none' && flat.nextFs === 13 && flat.pathFs === 12 && flat.nextRole === 'status' && /^1단계 — 백업 파일을 먼저 저장해 두세요$/.test(flat.nextText) && /백업 저장 → 다운로드 › moaplan-backup-날짜\.json/.test(flat.pathText) && /로그인 → 마이 › '백업 파일에서 복원'/.test(flat.pathText) && flat.safeBg === 'rgb(244, 246, 249)' && flat.nextInSafe === true && (flat.scrollH ?? 9999) <= (flat.clientH ?? 0) + 1 && (flat.h ?? 9999) <= 743 && (flat.scrollW ?? 999) <= w,
+        Boolean(flat) && flat.nextBg === 'rgba(0, 0, 0, 0)' && flat.nextShadow === 'none' && flat.pathBg === 'rgba(0, 0, 0, 0)' && flat.pathShadow === 'none' && flat.nextFs === 13 && flat.pathFs === 12 && flat.nextRole === 'status' && /^1단계 — 백업 파일을 먼저 저장해 두세요$/.test(flat.nextText) && /다운로드 › moaplan-backup-날짜\.json/.test(flat.pathText) && /마이 › '백업 파일에서 복원'/.test(flat.pathText) && flat.safeBg === 'rgb(244, 246, 249)' && flat.nextInSafe === true && (flat.scrollH ?? 9999) <= (flat.clientH ?? 0) + 1 && (flat.h ?? 9999) <= 743 && (flat.scrollW ?? 999) <= w,
         flat ? `next bg=${flat.nextBg} shadow=${flat.nextShadow} fs=${flat.nextFs} · path bg=${flat.pathBg} fs=${flat.pathFs} · safe=${flat.safeBg} · h=${flat.h} scroll=${flat.scrollH}/${flat.clientH} · scrollW=${flat.scrollW}` : '시트 없음',
       );
       if (w === 390) await shot(p, '09-guest-sheet-flat-390');

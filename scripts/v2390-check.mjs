@@ -1,7 +1,7 @@
 /**
  * v23.90 화면 검증 (데모, 390×844 · 360×800)
  *   ① 마이 배너 슬림화 — 3줄(≤66px) · '1/2 백업 저장 → 2/2 Google 로그인 → 복원' · 카카오 한 줄 ·
- *      '저장·백업 안내 다시 보기' 시트에 복원 경로('로그인 → 마이 › 백업 파일에서 복원') 유지 · 접힘 ≤ 80px
+ *      '저장·백업 안내 다시 보기' 시트에 복원 경로('마이 › 백업 파일에서 복원') 유지 · 접힘 ≤ 80px
  *   ② 랜드마크 1탭 직후 — 완료 토스트가 상단(헤더 아래 104px) 컴팩트 알약(≤40px) · 헤더·후속 안내·지도와 겹침 0 · 눌러서 닫기
  *      · 후속 안내 중 '이 기기에만 저장' 미니 칩(guest-device-chip ≤22px) 유지 · 위치 공유 말풍선은 비켜남 · 닫으면 복귀
  *   ③ 지도 안내(성수동) — 외부 지도 길찾기 보이는 36px · after ±4px = 누름 44px · 메타 토글과 겹침 0 ·
@@ -181,8 +181,8 @@ try {
     return { open: true, text, path: (path?.innerText ?? '').replace(/\s+/g, ' ').trim(), scrollW: document.documentElement.scrollWidth };
   });
   record(
-    "①-2 390px — '저장·백업 안내 다시 보기' 시트에 상세 절차 유지 — 백업 저장 경로(다운로드 › moaplan-backup-날짜.json) · 로그인 → 마이 › '백업 파일에서 복원' · 넘침 0",
-    Boolean(infoSheet) && /백업 저장 → 다운로드 › moaplan-backup-날짜\.json/.test(infoSheet.path ?? '') && /로그인 → 마이 › '백업 파일에서 복원'/.test(infoSheet.path ?? '') && infoSheet.scrollW <= 390,
+    "①-2 390px — '저장·백업 안내 다시 보기' 시트에 상세 절차 유지 — 백업 저장 경로(다운로드 › moaplan-backup-날짜.json) · 마이 › '백업 파일에서 복원' · 넘침 0",
+    Boolean(infoSheet) && /다운로드 › moaplan-backup-날짜\.json/.test(infoSheet.path ?? '') && /마이 › '백업 파일에서 복원'/.test(infoSheet.path ?? '') && infoSheet.scrollW <= 390,
     infoSheet ? `시트 열림 · 경로 "${infoSheet.path?.slice(0, 70)}"` : '시트가 열리지 않음',
   );
   await p.keyboard.press('Escape').catch(() => undefined);

@@ -40,8 +40,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.128', BUILD_TAG);
-  ok(pkg.version === '0.8.128', pkg.version);
+  ok(BUILD_TAG === 'v23.129', BUILD_TAG);
+  ok(pkg.version === '0.8.129', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -77,7 +77,7 @@ check('② 게스트 시트 단계 대비 — 단계 칩(활성=색) · 지금 �
   ok(!/guest-sheet-kakao/.test(g), '하단 카카오 상자가 남았다');
   ok(/로그인해도 이 일정은 계정으로 안 넘어가요/.test(g), '자동 이관 아님 안내가 없다');
   ok(!/자동으로 옮|자동 이관/.test(g), '자동 이관을 약속하고 있다(보류 항목)');
-  ok(/로그인 → 복원까지 해야 이 계정에 남아요/.test(g) && /moaplan-backup/.test(g), '복원 안내·경로 줄이 사라졌다');
+  ok(/복원하면 계정에 남아요/.test(g) && /moaplan-backup/.test(g), '복원 안내·경로 줄이 사라졌다');
   return '단계 칩(1 노랑/완료 초록 → 2 브랜드) · next-step 한 줄(11.5px) · 버튼 1 백업(btn-primary) → 2 Google(흰 테두리) · 자동 이관 0';
 });
 

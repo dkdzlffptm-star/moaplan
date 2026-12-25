@@ -235,7 +235,7 @@ try {
         `④-${w} 05-guest-save-sheet 한 화면 진행 상태(v23.126 ① — 완료 조건을 복원 안내에 합침) — 제목 아래 진행 알약 '계정으로 옮기기 1/2 — 백업 저장'(data-progress=1 · 12px) · 복원 안내 13px 한 줄에 완료 조건 포함 · finish 별도 줄 0 · help 0 · 시트 h ≤ 743 · 스크롤 0 · 넘침 0`,
         Boolean(S.progress && !S.finish && S.note && S.next && S.steps && S.path && !S.help && S.backup) && S.progress?.text === '계정으로 옮기기 1/2 — 백업 저장' && S.progress?.step === '1' && S.progress?.fs === 12 &&
           (S.progress?.t ?? 9999) > (S.headline ? 0 : 9999) && (S.progress?.b ?? 9999) <= (S.note?.t ?? 0) &&
-          /^로그인 → 복원까지 해야 이 계정에 남아요 — 복원 뒤 홈에 새 일정이 보이면 완료예요\.$/.test(S.note?.text ?? '') && S.note?.fs === 13 &&
+          /^복원하면 계정에 남아요 — 홈에 새 일정이 보이면 완료$/.test(S.note?.text ?? '') && S.note?.fs === 13 &&
           (S.next?.t ?? 0) >= (S.note?.b ?? 9999) - 1 && (S.path?.t ?? 0) >= (S.next?.b ?? 9999) - 1 && (S.backup?.t ?? 0) >= (S.path?.b ?? 9999) - 1 &&
           S.count12 === 3 && (S.h ?? 9999) <= 743 && (S.scrollH ?? 9999) <= (S.clientH ?? 0) + 1 && (S.scrollW ?? 999) <= w,
         `h=${S.h} scroll=${S.scrollH}/${S.clientH} · progress "${S.progress?.text}" step=${S.progress?.step} ${S.progress?.fs}px @${S.progress?.t}~${S.progress?.b} · note "${S.note?.text}" ${S.note?.fs}px @${S.note?.t} · next @${S.next?.t} · path @${S.path?.t} · backup @${S.backup?.t} · 1/2×${S.count12} · scrollW=${S.scrollW}`,

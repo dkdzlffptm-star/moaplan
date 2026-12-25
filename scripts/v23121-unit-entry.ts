@@ -125,8 +125,8 @@ check("⑤ 게스트 이전 절차 한 화면 진행 상태 — guest-sheet-prog
   const progAt = g.indexOf('data-testid="guest-sheet-progress"');
   const sumAt = g.indexOf('data-testid="guest-save-summary"');
   ok(headAt > 0 && progAt > headAt && sumAt > progAt, '진행 알약이 제목과 요약 사이에 있지 않다');
-  ok(g.includes("'로그인 → 복원까지 해야 이 계정에 남아요 — 복원 뒤 홈에 새 일정이 보이면 완료예요.'"), '완료 조건 한 줄이 없다(v23.126 ① — 복원 안내에 합침)');
-  ok(g.includes("'로그인 → 복원까지 해야 이 계정에 남아요 — 복원 뒤 홈에 새 일정이 보이면 완료예요.'"), '기존 단계 안내가 바뀌었다');
+  ok(g.includes("'복원하면 계정에 남아요 — 홈에 새 일정이 보이면 완료'"), '완료 조건 한 줄이 없다(v23.126 ① — 복원 안내에 합침)');
+  ok(g.includes("'복원하면 계정에 남아요 — 홈에 새 일정이 보이면 완료'"), '기존 단계 안내가 바뀌었다');
   const r = code('src/components/GuestRestorePrompt.tsx');
   ok(r.includes('data-testid="guest-restore-progress"') && r.includes("tr('계정으로 옮기기 2/2 — 복원', 'Move to account 2/2 — restore')"), '복원 안내 시트 진행 알약이 없다');
   ok(!/자동으로 옮|자동 이관/.test(g + r), '자동 이관을 약속하는 문구가 생겼다');
@@ -150,11 +150,11 @@ check('⑥ 회귀 캡처 보강 3컷 등록 — 360 페이월 2열 카드 노출
 check('⑦ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.126 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.128' && BUILD_TAG === 'v23.128', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.129' && BUILD_TAG === 'v23.129', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.128', pkg.version);
+  ok(pkg.version === '0.8.129', pkg.version);
   for (const name of ['verify:v23121:unit', 'verify:v23121', 'v23121-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }

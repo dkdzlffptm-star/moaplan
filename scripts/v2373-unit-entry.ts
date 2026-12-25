@@ -40,8 +40,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.128', BUILD_TAG);
-  ok(pkg.version === '0.8.128', pkg.version);
+  ok(BUILD_TAG === 'v23.129', BUILD_TAG);
+  ok(pkg.version === '0.8.129', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -111,7 +111,7 @@ check('④ 게스트 로그인 버튼 위 한 줄(로그인만으로는 안 넘�
   ok(googleAt > noteAt && googleAt - noteAt < 1600, '로그인 안내가 Google 로그인 버튼 바로 위가 아니다');
   ok(/로그인해도 이 일정은 계정으로 안 넘어가요/.test(g.slice(noteAt - 400, noteAt + 800)), '안내 문구가 없다');
   /* v23.83 ② — 복원 필요 문장은 초록 카드(steps-note) 한 곳이 맡는다. */
-  ok(/로그인 → 복원까지 해야 이 계정에 남아요/.test(g), '복원이 필요하다는 사실이 없다');
+  ok(/복원하면 계정에 남아요/.test(g), '복원이 필요하다는 사실이 없다');
   ok(!/자동으로 옮|자동 이관/.test(g), '자동 이관을 약속하고 있다(보류 항목)');
   /* 복원 완료 개수 */
   const mem = code('src/lib/backupMemory.ts');

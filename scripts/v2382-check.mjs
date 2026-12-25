@@ -335,8 +335,8 @@ try {
     });
     const okSheet =
       Boolean(sheet) &&
-      /백업 저장 → 다운로드 › moaplan-backup-날짜\.json/.test(sheet.path?.text ?? '') &&
-      /로그인 → 마이 › '백업 파일에서 복원'/.test(sheet.path?.text ?? '') &&
+      /다운로드 › moaplan-backup-날짜\.json/.test(sheet.path?.text ?? '') &&
+      /마이 › '백업 파일에서 복원'/.test(sheet.path?.text ?? '') &&
       sheet.path?.fs === 12 &&
       (sheet.path?.h ?? 99) <= (w === 390 ? 62 : 80) &&
       sheet.bodyFs === 12 &&

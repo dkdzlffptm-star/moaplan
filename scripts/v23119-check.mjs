@@ -305,8 +305,8 @@ try {
         `④-${w} 05-guest-save-sheet 단계별 안내(v23.126 ① — 경로 도움 줄 제거) — 경로 두 줄 앞 그림 번호(1·2)·16px 원 · innerText 원문 그대로 · help 줄 0(자세히 보기로 이동) · 다음 단계 아래 · 시트 h ≤ 743 · 스크롤 0 · 넘침 0`,
         Boolean(S.path && !S.help && S.next && S.backup) && S.spans.length === 2 &&
           S.spans[0].content === '"1"' && S.spans[1].content === '"2"' && S.spans[0].w === '16px' && S.spans[1].w === '16px' &&
-          S.spans[0].text === '백업 저장 → 다운로드 › moaplan-backup-날짜.json' && S.spans[1].text === "로그인 → 마이 › '백업 파일에서 복원'" &&
-          S.path?.text === "백업 저장 → 다운로드 › moaplan-backup-날짜.json 로그인 → 마이 › '백업 파일에서 복원'" &&
+          S.spans[0].text === '다운로드 › moaplan-backup-날짜.json' && S.spans[1].text === "마이 › '백업 파일에서 복원'" &&
+          S.path?.text === "다운로드 › moaplan-backup-날짜.json 마이 › '백업 파일에서 복원'" &&
           (S.backup?.t ?? 0) >= (S.path?.b ?? 9999) - 1 &&
           (S.path?.t ?? 0) >= (S.next?.b ?? 9999) - 1 &&
           (S.h ?? 9999) <= 743 && (S.scrollH ?? 9999) <= (S.clientH ?? 0) + 1 && (S.scrollW ?? 999) <= w,

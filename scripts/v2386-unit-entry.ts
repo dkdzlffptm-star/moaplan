@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.128', BUILD_TAG);
-  ok(pkg.version === '0.8.128', pkg.version);
+  ok(BUILD_TAG === 'v23.129', BUILD_TAG);
+  ok(pkg.version === '0.8.129', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -76,12 +76,12 @@ check("② 게스트 시트 슬림 — 핵심 경고 한 블록(guest-save-summa
   ok(safeAt > moreEnd, '초록 카드가 자세히 보기 뒤에 따로 없다');
   const safe = g.slice(safeAt);
   ok(/data-testid="guest-sheet-steps-wrap"/.test(safe) && /data-testid="guest-sheet-steps"/.test(safe) && /data-testid="guest-sheet-steps-bar"/.test(safe), '진행 막대·단계 칩이 초록 카드에 없다');
-  ok(/data-testid="guest-sheet-steps-note"/.test(safe) && /로그인 → 복원까지 해야 이 계정에 남아요/.test(safe), '복원 안내 한 줄이 없다');
-  ok(/data-testid="guest-sheet-backup-path"/.test(safe) && /백업 저장 → 다운로드 › moaplan-backup-날짜\.json/.test(safe) && /로그인 → 마이 › '백업 파일에서 복원'/.test(safe), '경로 상자가 없다');
+  ok(/data-testid="guest-sheet-steps-note"/.test(safe) && /복원하면 계정에 남아요/.test(safe), '복원 안내 한 줄이 없다');
+  ok(/data-testid="guest-sheet-backup-path"/.test(safe) && /다운로드 › moaplan-backup-날짜\.json/.test(safe) && /마이 › '백업 파일에서 복원'/.test(safe), '경로 상자가 없다');
   ok(/data-testid="guest-sheet-last-backup"/.test(safe) && /data-testid="guest-sheet-backup-confirm"/.test(safe), '마지막 백업·확인 버튼이 없다');
   /* 첫 화면 반복 문장 제거 — 옛 3단 li 카드가 다시 늘어놓지 않는다 */
   ok(!/data-testid="guest-save-where"[^>]*className="flex gap-2\.5 rounded-2xl/.test(g), '옛 3단 카드가 첫 화면에 남았다');
-  ok((g.match(/로그인 → 복원까지 해야 이 계정에 남아요/g) ?? []).length === 1, '복원 문장이 한 곳이 아니다');
+  ok((g.match(/복원하면 계정에 남아요/g) ?? []).length === 1, '복원 문장이 한 곳이 아니다');
   ok(/로그인해도 이 일정은 계정으로 안 넘어가요/.test(g) && /카카오는 새 계정이에요/.test(g), '로그인 고지가 사라졌다');
   ok(!/자동으로 옮|자동 이관 시작/.test(g), '자동 이관을 약속한다');
   return "guest-save-summary 13px + details(자세히 보기) · 3단 설명 12px/details · 초록 카드 steps·path·confirm 유지";

@@ -63,8 +63,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.128', BUILD_TAG);
-  ok(pkg.version === '0.8.128', pkg.version);
+  ok(BUILD_TAG === 'v23.129', BUILD_TAG);
+  ok(pkg.version === '0.8.129', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -116,7 +116,7 @@ check('③ GuestSaveSheet 슬림화 — 경로 한 줄(다운로드 → 마이 �
   ok(/data-testid="guest-sheet-backup-path"/.test(g), '경로 줄이 없다');
   const pathAt = g.indexOf('data-testid="guest-sheet-backup-path"');
   const path = g.slice(pathAt - 900, pathAt + 1500);
-  ok(/백업 저장 → 다운로드 › moaplan-backup-날짜\.json/.test(path) && /로그인 → 마이 › '백업 파일에서 복원'/.test(path), '경로가 1/2 → 2/2 순서가 아니다');
+  ok(/다운로드 › moaplan-backup-날짜\.json/.test(path) && /마이 › '백업 파일에서 복원'/.test(path), '경로가 1/2 → 2/2 순서가 아니다');
   ok(!/저장: 휴대폰 '다운로드' 폴더 ›/.test(g), '옛 두 줄 경로 문구가 남았다');
   ok(/text-\[12px\]/.test(path), '경로 줄이 12px 가 아니다(v23.82 ③)');
   /* 카드 본문 12px · 중복 축약 */
@@ -130,7 +130,7 @@ check('③ GuestSaveSheet 슬림화 — 경로 한 줄(다운로드 → 마이 �
   ok(/백업 파일을 한 번 받아 두고, 로그인 뒤 마이 › '백업 파일에서 복원'으로/.test(keep), '안전 조치 문구가 1/2 → 2/2 로 바뀌지 않았다');
   ok(/text-\[13px\][^"`]*data-testid="guest-sheet-next-step"|data-testid="guest-sheet-next-step"[^>]*text-\[13px\]/s.test(g) || /className="flex items-center gap-1\.5 text-\[13px\][^"]*text-brand-700"\s*\n?\s*data-testid="guest-sheet-next-step"/.test(g), '지금 할 일 줄이 13px 가 아니다(v23.84 ③ · v23.110 ② 상자 없이)');
   /* v23.83 ② — 복원 문장은 초록 카드 한 곳, 로그인 고지는 이관 없음·카카오 새 계정만. */
-  ok(/로그인해도 이 일정은 계정으로 안 넘어가요/.test(g) && /카카오는 새 계정이에요/.test(g) && (g.match(/로그인 → 복원까지 해야 이 계정에 남아요/g) ?? []).length === 1, '로그인 고지 요소가 사라졌다');
+  ok(/로그인해도 이 일정은 계정으로 안 넘어가요/.test(g) && /카카오는 새 계정이에요/.test(g) && (g.match(/복원하면 계정에 남아요/g) ?? []).length === 1, '로그인 고지 요소가 사라졌다');
   ok(!/자동으로 옮|자동 이관 시작/.test(g), '자동 이관을 약속한다');
   return "경로 '다운로드 › moaplan-backup-날짜.json → 마이 › 고급 › 복원' 한 줄 · 본문 12px · next-step 12px · 중복 경로 제거";
 });

@@ -210,10 +210,10 @@ try {
         body: Boolean(body),
         text: (body?.innerText ?? '').replace(/\s+/g, ' ').trim(),
         restore: Boolean(body?.querySelector('[data-testid="me-restore-file"]')),
-        version: /0\.8\.128 \(v23\.128\)/.test(body?.innerText ?? ''),
+        version: /0\.8\.129 \(v23\.129\)/.test(body?.innerText ?? ''),
       };
     });
-    record('②-c 고급 펼침 — 저장소·앱 버전만(복원 버튼 0) · 버전 표기 0.8.128 (v23.128)', adv.body && !adv.restore && /데이터 저장 방식|저장소/.test(adv.text) && adv.version, adv.text.slice(0, 90));
+    record('②-c 고급 펼침 — 저장소·앱 버전만(복원 버튼 0) · 버전 표기 0.8.129 (v23.129)', adv.body && !adv.restore && /데이터 저장 방식|저장소/.test(adv.text) && adv.version, adv.text.slice(0, 90));
   }
 
   /* ③ 중요 고지 13px — 마이 게스트 경고 본문 */
@@ -265,7 +265,7 @@ try {
           demoNote: one('guest-sheet-demo-note'),
           backup: one('guest-sheet-backup'),
           path: one('guest-sheet-backup-path'),
-          count: (dlg.innerText.match(/로그인 → 복원까지 해야 이 계정에 남아요/g) ?? []).length,
+          count: (dlg.innerText.match(/복원하면 계정에 남아요/g) ?? []).length,
           scrollW: document.documentElement.scrollWidth,
         };
       });

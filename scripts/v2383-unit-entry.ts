@@ -38,8 +38,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.128', BUILD_TAG);
-  ok(pkg.version === '0.8.128', pkg.version);
+  ok(BUILD_TAG === 'v23.129', BUILD_TAG);
+  ok(pkg.version === '0.8.129', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -67,16 +67,16 @@ check("② TravelBar — 칩 줄이 줄바꿈(flex-wrap) · 가로 스크롤 제
 /* ③ */
 check("③ 게스트 시트 — '③ 복원까지 해야 이 계정에 남아요'가 한 곳(초록 카드)에만 · 로그인 고지는 이관 없음만", () => {
   const g = code('src/components/GuestSaveSheet.tsx');
-  const hits = (g.match(/로그인 → 복원까지 해야 이 계정에 남아요/g) ?? []).length;
+  const hits = (g.match(/복원하면 계정에 남아요/g) ?? []).length;
   ok(hits === 1, `복원 안내 문장이 ${hits}곳에 있다(1곳이어야 한다)`);
   const noteAt = g.indexOf('data-testid="guest-sheet-steps-note"');
-  ok(noteAt > 0 && /로그인 → 복원까지 해야 이 계정에 남아요/.test(g.slice(noteAt - 120, noteAt + 300)), '복원 안내가 초록 카드(2/2 단계 아래)에 없다');
+  ok(noteAt > 0 && /복원하면 계정에 남아요/.test(g.slice(noteAt - 120, noteAt + 300)), '복원 안내가 초록 카드(2/2 단계 아래)에 없다');
   const loginAt = g.indexOf('data-testid="guest-sheet-login-note"');
   const login = g.slice(loginAt - 200, loginAt + 500);
   ok(/로그인해도 이 일정은 계정으로 안 넘어가요/.test(login), '로그인 고지에 이관 없음이 없다');
   ok(/카카오는 새 계정이에요/.test(login), '카카오 새 계정 고지가 없다');
   ok(!/복원해야 이 계정에 남아요/.test(login), '로그인 고지가 복원 문장을 또 반복한다');
-  ok(/백업 저장 → 다운로드 › moaplan-backup-날짜\.json/.test(g) && /로그인 → 마이 › '백업 파일에서 복원'/.test(g), '경로 상자가 1/2 → 2/2 순서가 아니다');
+  ok(/다운로드 › moaplan-backup-날짜\.json/.test(g) && /마이 › '백업 파일에서 복원'/.test(g), '경로 상자가 1/2 → 2/2 순서가 아니다');
   ok(!/자동으로 옮|자동 이관 시작/.test(g), '자동 이관을 약속한다(보류 항목 위반)');
   return '복원 문장 1곳(초록 카드) · 로그인 고지 = 이관 없음 + 카카오 새 계정 · 경로 유지 · 자동 이관 0';
 });

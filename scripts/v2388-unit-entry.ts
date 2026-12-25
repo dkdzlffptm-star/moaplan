@@ -40,8 +40,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.128', BUILD_TAG);
-  ok(pkg.version === '0.8.128', pkg.version);
+  ok(BUILD_TAG === 'v23.129', BUILD_TAG);
+  ok(pkg.version === '0.8.129', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -112,7 +112,7 @@ check("④ 게스트 시트·복원 안내 '1/2 → 2/2' 2단계 — 진행 막�
   ok(/data-step="1"/.test(g) && /data-step="2"/.test(g) && !/data-step="3"/.test(g), '단계 칩 data-step 이 1·2 만이 아니다');
   ok(/1\/2 로그인 또는|1\/2/.test(g) && /data-step=\{nextStep\}/.test(g), '다음 할 일 표시가 단계 값(data-step)을 싣지 않는다(v23.89 ① 숫자 배지 제거)');
   ok(/2단계 — Google로 로그인 → 마이 › '백업 파일에서 복원'/.test(g) && !/guest-sheet-backup-status/.test(g), '완료 상태 문구가 2/2 와 어긋난다(v23.91: 다음 단계 띠가 맡는다)');
-  ok(/백업 저장 → 다운로드 › moaplan-backup-날짜\.json/.test(g) && /로그인 → 마이 › '백업 파일에서 복원'/.test(g), '경로 줄이 1/2 → 2/2 가 아니다');
+  ok(/다운로드 › moaplan-backup-날짜\.json/.test(g) && /마이 › '백업 파일에서 복원'/.test(g), '경로 줄이 1/2 → 2/2 가 아니다');
   /* Gemini Pro 교차검증 [하] — 단계 배지 1/2·2/2 를 aria-hidden 으로 숨기면 스크린리더가 단계 숫자를 못 읽는다. */
   ok(!/aria-hidden="true"\s*>\s*\n\s*(1\/2|2\/2)\s*\n\s*<\/span>/.test(g), '단계 배지(1/2·2/2)가 aria-hidden 이라 스크린리더가 숫자를 읽지 못한다');
   ok((g.match(/>\s*\n\s*(1\/2|2\/2)\s*\n\s*<\/span>/g) ?? []).length >= 4, '버튼·요약의 단계 배지가 보이는 이름으로 남지 않았다');

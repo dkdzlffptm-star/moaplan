@@ -39,8 +39,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.128', BUILD_TAG);
-  ok(pkg.version === '0.8.128', pkg.version);
+  ok(BUILD_TAG === 'v23.129', BUILD_TAG);
+  ok(pkg.version === '0.8.129', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -87,7 +87,7 @@ check("③ 마이 배너 슬림화 — 128자 → 87자(3줄) · 복원 경로�
   ok(/data-testid="me-guest-save-info"/.test(me) && /저장·백업 안내 다시 보기/.test(me), '상세 절차를 여는 "저장·백업 안내 다시 보기" 버튼이 없다');
   ok(/setSaveInfoOpen\(true\)/.test(me), '저장·백업 안내 다시 보기가 시트를 열지 않는다');
   const sheet = code('src/components/GuestSaveSheet.tsx');
-  ok(/로그인 → 마이 › '백업 파일에서 복원'/.test(sheet), '시트에 복원 경로가 없다');
+  ok(/마이 › '백업 파일에서 복원'/.test(sheet), '시트에 복원 경로가 없다');
   return `KO ${ko.length}자(이전 128자) · "${ko}"`;
 });
 

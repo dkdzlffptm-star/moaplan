@@ -198,7 +198,7 @@ try {
       record(
         `③-${w} 05-guest-save-sheet 기준선 유지(v23.126 ① 경량화 뒤) — steps-note 13px 한 줄에 완료 조건 포함 · next-step 13px · finish 별도 줄 0 · path-help 0 · 진행 알약 유지 · h ≤ 743 · 스크롤 0 · 1/2×3 · 넘침 0`,
         Boolean(!S.finish && !S.help && S.note && S.next && S.steps && S.path && S.safe) && S.note?.fs === 13 && S.next?.fs === 13 &&
-          /^로그인 → 복원까지 해야 이 계정에 남아요 — 복원 뒤 홈에 새 일정이 보이면 완료예요\.$/.test(S.note?.text ?? '') && S.progress === '계정으로 옮기기 1/2 — 백업 저장' &&
+          /^복원하면 계정에 남아요 — 홈에 새 일정이 보이면 완료$/.test(S.note?.text ?? '') && S.progress === '계정으로 옮기기 1/2 — 백업 저장' &&
           (S.next?.t ?? 0) >= (S.note?.b ?? 9999) - 1 && (S.path?.t ?? 0) >= (S.next?.b ?? 9999) - 1 &&
           S.count12 === 3 && (S.h ?? 9999) <= 743 && (S.scrollH ?? 9999) <= (S.clientH ?? 0) + 1 && (S.scrollW ?? 999) <= w,
         `h=${S.h} scroll=${S.scrollH}/${S.clientH} · note ${S.note?.fs}px · next ${S.next?.fs}px · finish ${S.finish?.fs}px @${S.finish?.t} · 1/2×${S.count12} · scrollW=${S.scrollW}`,

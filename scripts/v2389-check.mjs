@@ -208,7 +208,7 @@ try {
     }
     const s = await readSheet();
     const foldOk = s.fold === null || (s.foldText === '로그인 — 백업 파일을 저장한 뒤에 눌러요' && !/[12]\/2/.test(s.foldText));
-    const pathOk = !/[12]\/2/.test(s.pathText ?? '') && /백업 저장 → 다운로드 › moaplan-backup-날짜\.json/.test(s.pathText ?? '') && /로그인 → 마이 › '백업 파일에서 복원'/.test(s.pathText ?? '');
+    const pathOk = !/[12]\/2/.test(s.pathText ?? '') && /다운로드 › moaplan-backup-날짜\.json/.test(s.pathText ?? '') && /마이 › '백업 파일에서 복원'/.test(s.pathText ?? '');
     const okSheet =
       Boolean(s) && s.barSegs === 2 &&
       /^1단계 1\/2 백업 저장 → 2단계 2\/2 로그인 → 복원$/.test(s.steps?.text ?? '') && s.steps?.fs === 12 && s.steps?.h <= 22 &&
@@ -218,7 +218,7 @@ try {
       /^1단계 — 백업 파일을 먼저 저장해 두세요$/.test(s.next?.text ?? '') && s.next?.fs === 13 && s.next?.step === '1' && s.nextHasIcon === true &&
       /^1\/2\s*백업 파일로 저장하러 가기$/.test(s.backup?.text ?? '') &&
       foldOk && pathOk &&
-      /로그인 → 복원까지 해야 이 계정에 남아요 — 복원 뒤 홈에 새 일정이 보이면 완료예요\./.test(s.bodyText) &&
+      /복원하면 계정에 남아요 — 홈에 새 일정이 보이면 완료/.test(s.bodyText) &&
       s.count12 === 3 && s.count22 === 1 && /* v23.126 ⑥ — 제목 아래 '계정으로 옮기기 1/2 — 백업 저장' 진행 알약(+1) */
       s.scrollH <= s.clientH + 1 && s.h <= 743 && s.scrollW <= w;
     record(

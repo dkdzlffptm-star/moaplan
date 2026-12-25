@@ -320,7 +320,7 @@ try {
   });
   record(
     "⑤ 게스트 시트 — 3단계 아래 '복원까지 해야 계정에 남아요' 한 줄",
-    Boolean(sheet.note) && /로그인 → 복원까지 해야 이 계정에 남아요/.test(sheet.note?.text ?? '') && (sheet.note?.right ?? 999) <= 390,
+    Boolean(sheet.note) && /복원하면 계정에 남아요/.test(sheet.note?.text ?? '') && (sheet.note?.right ?? 999) <= 390,
     sheet.note ? `"${sheet.note.text.slice(0, 60)}" ${sheet.note.w}×${sheet.note.h}` : '없음',
   );
   record(

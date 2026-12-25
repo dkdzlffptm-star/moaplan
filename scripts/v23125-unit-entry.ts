@@ -83,7 +83,7 @@ check('③ 복원 완료 배너 경량화 — 요약 한 문장 · 버튼 한 �
   const me = code('src/components/SettingsScreen.tsx');
   ok(me.includes('`${restoreNotice.summary} — 새 일정으로 불러왔어요.`'), '요약 한 문장이 아니다');
   ok(!me.includes('기기를 바꾸거나 브라우저 데이터를 지워도 계정에서 다시 열 수 있어요'), '옛 두 문장 요약이 남았다');
-  ok(/className="rounded-2xl border border-\[#BFE3D2\] bg-\[#F2F8F4\] px-2\.5 py-2"/.test(me), '배너 여백(px-2.5 py-2 · v23.128 ②)이 아니다');
+  ok(/className="rounded-2xl border border-\[#BFE3D2\] bg-\[#F2F8F4\] px-2\.5 py-2"/.test(me), '배너 여백(px-2.5 py-2 · v23.129 ②)이 아니다');
   const homeAt = me.indexOf('data-testid="restore-complete-home"');
   const dismissAt = me.indexOf('data-testid="restore-complete-dismiss"');
   const rowAt = me.lastIndexOf('mt-0.5 flex flex-wrap items-center gap-1.5', homeAt);
@@ -94,7 +94,7 @@ check('③ 복원 완료 배너 경량화 — 요약 한 문장 · 버튼 한 �
   ok(me.includes("tr('홈에 새 일정이 보이면 완료예요 — 안 보이면 홈 새로 고침', 'A new plan on Home means it worked — if not, refresh Home')"), '확인 안내 문구가 바뀌었다');
   ok(me.includes("tr('백업 복원 완료 — 이제 계정에 저장돼요', 'Backup restored — now saved in your account')"), '배너 제목 문구가 바뀌었다');
   const g = code('src/components/GuestSaveSheet.tsx');
-  ok(g.includes("'로그인 → 복원까지 해야 이 계정에 남아요 — 복원 뒤 홈에 새 일정이 보이면 완료예요.'"), '완료 조건 문구가 바뀌었다(v23.126 ①)');
+  ok(g.includes("'복원하면 계정에 남아요 — 홈에 새 일정이 보이면 완료'"), '완료 조건 문구가 바뀌었다(v23.126 ①)');
   ok(/text-\[13px\] leading-snug text-ink-soft" data-testid="guest-sheet-steps-note"/.test(g) && /text-\[13px\] font-bold leading-snug text-brand-700"/.test(g), '게스트 시트 13px 계약이 깨졌다(기존 회귀 보호)');
   const live = read('scripts/v23125-live-shots.mjs');
   ok(live.includes('(restoreDoneLive.notice?.h ?? 999) <= 170') && live.includes('Math.abs((restoreDoneLive.home?.t ?? 0) - (restoreDoneLive.dismiss?.t ?? 999)) <= 1'), '라이브가 배너 높이·버튼 한 줄을 확인하지 않는다');
@@ -180,11 +180,11 @@ check('⑥ v23.126 라이브·1x 등록 — v23125-live 경로 · _mk-v23125-1x 
 check('⑦ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.126 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.128' && BUILD_TAG === 'v23.128', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.129' && BUILD_TAG === 'v23.129', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.128', pkg.version);
+  ok(pkg.version === '0.8.129', pkg.version);
   return `${pkg.version} (${BUILD_TAG}) · SW ${SW_CACHE_VERSION} · 검사 3종`;
 });
 

@@ -86,8 +86,8 @@ check("② 게스트 이관 안내 3단계 행동 순서 정렬 — 로그인 �
   ok(/게스트 때 백업해 두었다면/.test(me) && /백업 파일에서 복원/.test(me), '기존 검사 앵커(게스트 때 백업해 두었다면 / 백업 파일에서 복원)가 깨졌다');
   ok(!me.includes("게스트 때 백업해 두었다면 '백업 파일에서 복원'으로 이 계정에 불러와요."), '옛 마이 힌트 문구가 남았다');
   const g = code('src/components/GuestSaveSheet.tsx');
-  ok(g.includes("백업 저장 → 다운로드 › moaplan-backup-날짜.json"), '게스트 시트 1단계 경로 문구가 바뀌었다');
-  ok(g.includes("로그인 → 마이 › '백업 파일에서 복원'"), '게스트 시트 2단계 경로 문구가 바뀌었다');
+  ok(g.includes("다운로드 › moaplan-backup-날짜.json"), '게스트 시트 1단계 경로 문구가 바뀌었다');
+  ok(g.includes("마이 › '백업 파일에서 복원'"), '게스트 시트 2단계 경로 문구가 바뀌었다');
   ok(g.includes('계정으로 옮기기 1/2 — 백업 저장') && g.includes('계정으로 옮기기 2/2 — 로그인·복원'), '게스트 시트 진행 알약이 바뀌었다');
   const gr = code('src/components/GuestRestorePrompt.tsx');
   ok(gr.includes('계정으로 옮기기 2/2 — 복원'), '복원 안내 시트 진행 알약이 바뀌었다');
@@ -180,11 +180,11 @@ check('⑥ v23.126 라이브·1x 등록 — v23124-live-shots(로그인 캡처 �
 check('⑦ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.126 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.128' && BUILD_TAG === 'v23.128', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.129' && BUILD_TAG === 'v23.129', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.128', pkg.version);
+  ok(pkg.version === '0.8.129', pkg.version);
   return `${pkg.version} (${BUILD_TAG}) · SW ${SW_CACHE_VERSION} · 검사 3종`;
 });
 

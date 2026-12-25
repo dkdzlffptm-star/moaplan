@@ -33,8 +33,8 @@ function ok(cond: boolean, message: string) {
 const read = (file: string) => readFileSync(file, 'utf8');
 const code = (file: string) => read(file).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 
-const NOTE_KO = '로그인 → 복원까지 해야 이 계정에 남아요 — 복원 뒤 홈에 새 일정이 보이면 완료예요.';
-const NOTE_EN = 'Only after sign-in → restore does it live in this account — a new plan on Home means you are done.';
+const NOTE_KO = '복원하면 계정에 남아요 — 홈에 새 일정이 보이면 완료';
+const NOTE_EN = 'Restoring keeps it in your account — a new plan on Home means you are done';
 const HINT_KO = '지도는 기본 지도로 보여요 · 연결되면 자동으로 바뀌어요';
 
 /* ① */
@@ -135,11 +135,11 @@ check('⑤ v23.126 라이브·1x 등록 — v23126-live 경로 · _mk-v23126-1x 
 check('⑥ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.126 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.128' && BUILD_TAG === 'v23.128', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.129' && BUILD_TAG === 'v23.129', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.128', pkg.version);
+  ok(pkg.version === '0.8.129', pkg.version);
   return `${pkg.version} (${BUILD_TAG}) · SW ${SW_CACHE_VERSION} · 검사 3종`;
 });
 

@@ -35,10 +35,10 @@ const read = (file: string) => readFileSync(file, 'utf8');
 const code = (file: string) => read(file).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 
 /* ① */
-check('① 07-second-plan-nudge 토스트 위치 — v23.128 ① 1줄 문구 + 상단 컴팩트 알약(placement top) ×2 경로(만들기·빠른 시작) · 4600ms · Toast lift 스타일 불변', () => {
+check('① 07-second-plan-nudge 토스트 위치 — v23.129 ① 1줄 문구 + 상단 컴팩트 알약(placement top) ×2 경로(만들기·빠른 시작) · 4600ms · Toast lift 스타일 불변', () => {
   ok(LAYOUT.toastLiftSecondPlanNudge === 96, `lift 상수가 ${LAYOUT.toastLiftSecondPlanNudge} 이다`);
   const n = code('src/components/NewPlanSheet.tsx');
-  ok((n.match(/일정이 쌓였어요 — 백업 저장 → 로그인 → 복원'/g) ?? []).length === 2, '둘째 일정 토스트 문구(1줄 · v23.128 ①)가 2곳 그대로가 아니다');
+  ok((n.match(/일정이 쌓였어요 — 백업 저장 → 로그인 → 복원'/g) ?? []).length === 2, '둘째 일정 토스트 문구(1줄 · v23.129 ①)가 2곳 그대로가 아니다');
   ok(!n.includes('복원으로 계정에 옮겨 두세요'), '옛 두 줄 문구가 남았다');
   ok((n.match(/duration: 4600, placement: 'top', hint: false/g) ?? []).length === 2, "duration 4600 · placement 'top'·hint false 가 두 경로에 없다");
   const t = code('src/components/ui/Toast.tsx');
@@ -55,7 +55,7 @@ check('② 05-guest-save-sheet 진행 박스 숨통 — 칩 mt-1.5 · 안내 mt-
   const nextAt = g.indexOf('data-testid="guest-sheet-next-step"');
   ok(nextAt > 0 && /<div className="mt-2">\s*<p\s*className="flex items-center gap-1\.5 text-\[13px\] font-bold leading-snug text-brand-700"/.test(g.slice(nextAt - 260, nextAt + 120)), '1단계 소제목 위 여백(mt-2)이 아니다');
   ok(/mt-1\.5 text-\[12px\] leading-\[18px\] text-ink-soft" data-testid="guest-sheet-backup-path"/.test(g), '경로 위 여백·행간(leading-[18px])이 아니다');
-  ok(g.includes('로그인 → 복원까지 해야 이 계정에 남아요 — 복원 뒤 홈에 새 일정이 보이면 완료예요.'), '복원 안내 문구가 바뀌었다');
+  ok(g.includes('복원하면 계정에 남아요 — 홈에 새 일정이 보이면 완료'), '복원 안내 문구가 바뀌었다');
   ok(!g.includes('data-testid="guest-sheet-finish"') && !g.includes('data-testid="guest-sheet-path-help"'), '제거한 줄이 다시 생겼다');
   return 'steps mt-1.5 · note mt-1 · next mt-2 · path mt-1.5/leading-[18px] · 문구 유지';
 });
@@ -105,11 +105,11 @@ check('⑤ v23.127 라이브·1x 등록 — v23127-live 경로 · _mk-v23127-1x(
 check('⑥ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.127 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.128' && BUILD_TAG === 'v23.128', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.129' && BUILD_TAG === 'v23.129', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.128', pkg.version);
+  ok(pkg.version === '0.8.129', pkg.version);
   return `${pkg.version} (${BUILD_TAG}) · SW ${SW_CACHE_VERSION} · 검사 3종`;
 });
 

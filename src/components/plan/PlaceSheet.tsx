@@ -16,7 +16,7 @@ import { useSubmitLock } from '../../hooks/useSubmitLock';
 import { PlaceThumb } from '../place/PlaceThumb';
 import { PlacePhotoViewer } from '../place/PlacePhotoViewer';
 import type { PlacePhoto } from '../../lib/placePhoto';
-import { isShortMapLink } from '../../lib/mapLinks';
+import { isShortMapLink, mapAppUrl } from '../../lib/mapLinks';
 import { searchOverseasPlaces } from '../../lib/overseasSearch';
 import { resolvePlaceSearchContext } from '../../lib/placeSearchContext';
 import { suggestLandmarks } from '../../lib/landmarkSuggest';
@@ -1758,16 +1758,31 @@ export function PlaceSheet({
              * 해외는 OpenStreetMap 기반, 국내는 이름·좌표만 저장한다는 사실과 평점·영업시간이 없는 한계를 밝힌다.
              * v23.106 ③ — 카드와 같이 'OSM 기반 · 평점·영업시간 없음 · 직선거리 추정'으로 줄여 390·360에서 한 줄.
              */}
-            <p className="mt-1.5 text-[12px] leading-snug text-ink-mute" data-testid="place-data-source">
-              {overseas
-                ? tr(
-                    'OSM · 평점 없음 · 구글맵에서 확인 · 직선거리 추정',
-                    'from OSM · no ratings · check Google Maps · straight-line',
-                  )
-                : tr(
-                    '이름·좌표만 저장 · 평점·영업시간 없음 · 직선거리 추정',
-                    'name and coordinates only · no ratings or hours · straight-line estimate',
-                  )}
+            {/* v23.129 ② — 해외 출처 줄 명도 대비 상향(ink-mute → ink-soft) + '구글맵에서 확인'을 실제 구글맵 검색 딥링크로. */}
+            <p className="mt-1.5 text-[12px] leading-snug text-ink-soft" data-testid="place-data-source">
+              {overseas ? (
+                <>
+                  {tr('OSM · 평점 없음 · ', 'from OSM · no ratings · ')}
+                  <a
+                    href={mapAppUrl('google', {
+                      title: title.trim(),
+                      address: address.trim(),
+                      lat: coords?.lat ?? null,
+                      lng: coords?.lng ?? null,
+                    })}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="font-bold text-brand underline decoration-brand/40 underline-offset-2"
+                    data-testid="place-data-source-google"
+                    aria-label={tr(`${title.trim() || '장소'} 구글맵에서 확인`, 'Check on Google Maps')}
+                  >
+                    {tr('구글맵에서 확인', 'check Google Maps')}
+                  </a>
+                  {tr(' · 직선거리 추정', ' · straight-line')}
+                </>
+              ) : (
+                tr('이름·좌표만 저장 · 평점·영업시간 없음 · 직선거리 추정', 'name and coordinates only · no ratings or hours · straight-line estimate')
+              )}
             </p>
             {coordOpen && (
               <div className="mt-2" data-testid="place-coord-map">

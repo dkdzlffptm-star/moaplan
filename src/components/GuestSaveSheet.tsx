@@ -358,10 +358,12 @@ export function GuestSaveSheet({
            */}
           {/* v23.126 ① — 문장 경량화: 복원 안내와 완료 조건(finish)이 같은 말을 두 줄로 되풀이하던 것을
               한 문장으로 합친다(Gemini: 05-guest-save-sheet 문장 밀도). 단계·경로·버튼은 그대로다. */}
+          {/* v23.129 ③ — '로그인 → 복원'은 바로 위 칩(2/2 로그인 → 복원)이 이미 말하므로 중복을 걷고
+              390px 한 줄(290px ≤ 310)로 줄인다(Gemini: 05-guest-save-sheet 잔여 밀도). */}
           <p className="mt-1 text-[13px] leading-snug text-ink-soft" data-testid="guest-sheet-steps-note">
             {tr(
-              '로그인 → 복원까지 해야 이 계정에 남아요 — 복원 뒤 홈에 새 일정이 보이면 완료예요.',
-              'Only after sign-in → restore does it live in this account — a new plan on Home means you are done.',
+              '복원하면 계정에 남아요 — 홈에 새 일정이 보이면 완료',
+              'Restoring keeps it in your account — a new plan on Home means you are done',
             )}
           </p>
           {/*
@@ -393,10 +395,10 @@ export function GuestSaveSheet({
             {/* v23.119 ④ — 처음 보는 사람도 1/2·2/2 단계와 같은 번호로 바로 따라가게: 줄 앞에 원 번호(1·2)를 그림으로 붙인다
                 (CSS ::before — innerText 는 그대로라 기존 문구·계약 불변). */}
             <span className="block before:mr-1 before:inline-flex before:h-4 before:w-4 before:items-center before:justify-center before:rounded-full before:bg-brand before:text-[12px] before:font-extrabold before:leading-none before:text-white before:align-[-2px] before:content-['1']">
-              {tr('백업 저장 → 다운로드 › moaplan-backup-날짜.json', 'Save backup → Downloads › moaplan-backup-date.json')}
+              {tr('다운로드 › moaplan-backup-날짜.json', 'Downloads › moaplan-backup-date.json')}
             </span>
             <span className="block before:mr-1 before:inline-flex before:h-4 before:w-4 before:items-center before:justify-center before:rounded-full before:bg-[#8B95A1] before:text-[12px] before:font-extrabold before:leading-none before:text-white before:align-[-2px] before:content-['2']">
-              {tr("로그인 → 마이 › '백업 파일에서 복원'", "Sign in → My › 'Restore from backup file'")}
+              {tr("마이 › '백업 파일에서 복원'", "My › 'Restore from backup file'")}
             </span>
           </p>
           {/* v23.126 ① — 경로 도움 줄(guest-sheet-path-help)을 걷었다. '다운로드 폴더·파일 선택 창' 사실은

@@ -57,8 +57,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.128', BUILD_TAG);
-  ok(pkg.version === '0.8.128', pkg.version);
+  ok(BUILD_TAG === 'v23.129', BUILD_TAG);
+  ok(pkg.version === '0.8.129', pkg.version);
   for (const name of ['verify:v23102:unit', 'verify:v23102', 'v23102-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -118,7 +118,7 @@ check('④ 05-guest-save-sheet 남은 박스 중첩 축소 — 녹색 카드 안
   const pathTag = g.slice(g.indexOf('<p', pathAt - 400), pathAt + 80);
   ok(!/bg-\[#FBFDFC\]/.test(pathTag) && !/ring-1/.test(pathTag) && !/rounded-lg/.test(pathTag), '경로 줄이 아직 흰 상자다');
   ok(/text-\[12px\] leading-\[18px\] text-ink-soft/.test(pathTag), '경로 12px 계약이 바뀌었다(v23.126 ① 중립 회색)');
-  ok(/백업 저장 → 다운로드 › moaplan-backup-날짜\.json/.test(g) && /로그인 → 마이 › '백업 파일에서 복원'/.test(g), '경로 문구가 사라졌다');
+  ok(/다운로드 › moaplan-backup-날짜\.json/.test(g) && /마이 › '백업 파일에서 복원'/.test(g), '경로 문구가 사라졌다');
   const chk = read('scripts/v23102-check.mjs');
   ok(/guest-sheet-safe-card/.test(chk) && /guest-sheet-backup-path/.test(chk), '화면 검사가 녹색 카드 안 상자 중첩을 확인하지 않는다');
   return 'next-step·path 배경/테두리 상자 제거(문구·12px·13px·role=status·testid 유지)';

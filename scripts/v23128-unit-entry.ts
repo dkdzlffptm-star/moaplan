@@ -1,5 +1,5 @@
 /**
- * v23.128 단위 검증 — v23.127 3자 외부 평가(가중 8.4 · Gemini 9.0 / GPT 8.5 / Haiku 8.1 · 목표 9.5) 후보 5건을 무료·웹 범위에서 보완.
+ * v23.129 단위 검증 — v23.127 3자 외부 평가(가중 8.4 · Gemini 9.0 / GPT 8.5 / Haiku 8.1 · 목표 9.5) 후보 5건을 무료·웹 범위에서 보완.
  *   ① 07-second-plan-nudge 토스트 — 두 줄(65px)을 1줄로 줄이고 anchorAbove('empty-quick-fill')로 하단 칩 줄 바로 위에 동적 고정 → AI 코스 버튼·하단 칩 모두 겹침 0 (390/360)
  *   ② 06b 복원 완료 배너 — '다운로드 폴더에 남은 임시 .json 파일은 지워도 돼요' 팁 한 줄(restore-complete-file-tip · 12px · leading-[15px]) + 배너 h ≤ 170 계약 유지(py-2·mt-0)
  *   ③ 해외 장소 평점 없음 다음 행동 — item-data-source · place-data-source 해외 문구 'OSM · 평점 없음 · 구글맵에서 확인 · 직선거리 추정' (360 248px 안 1줄)
@@ -7,7 +7,7 @@
  *   ⑤ Google 배지 여유 — 출처 표기 '지도 · 구글 / 카카오' 한글화(trText) → 390px 배지 한 줄 여유 7→30px대
  *   ⑥ (GPT 제안) 첫 일정 완료 안내 단순화·운영 지표 수집 — 기존 3단계 흐름 안내·빈 일정 흐름·첫 일정 토스트로 이미 단순화되어 중복·새 수집 0 (근거 기록)
  *   ⑦ 라이브·1x 등록(v23128-live 경로) · 검사 3종 등록
- *   ⑧ 버전·서비스워커 일치(0.8.128 / v23.128)
+ *   ⑧ 버전·서비스워커 일치(0.8.129 / v23.129)
  *   ⑨ 무료 원칙·보류 항목 불변 · animate-spin motion-reduce 동반
  *
  *   npm run verify:v23128:unit
@@ -73,14 +73,14 @@ check("② 06b 복원 완료 배너 — 임시 .json 정리 팁 한 줄(restore-
 /* ③ */
 check("③ 해외 장소 평점 없음 안내 — item-data-source·place-data-source 해외 문구 'OSM · 평점 없음 · 구글맵에서 확인 · 직선거리 추정' · 국내 문구 불변 · 360(248px) 1줄", () => {
   const tl = code('src/components/plan/TimelineTab.tsx');
-  ok(tl.includes("'OSM · 평점 없음 · 구글맵에서 확인 · 직선거리 추정'"), '타임라인 해외 문구가 다르다');
+  ok(tl.includes("'OSM · 평점 없음 · '") && tl.includes("'구글맵에서 확인'") && tl.includes("' · 직선거리 추정'"), '타임라인 해외 문구가 다르다');
   ok(tl.includes("'이름·좌표만 저장 · 평점·영업시간 없음 · 직선거리 추정'"), '국내 문구가 바뀌었다');
   ok(tl.includes("tr('장소 정보 · OSM 기반 · 평점 없음 · 구글맵에서 확인 · 직선거리 추정'"), 'title 전체 문구가 다르다');
   ok(!tl.includes("'OSM 기반 · 평점·영업시간 없음 · 직선거리 추정'"), '옛 해외 문구가 남았다');
   const pl = code('src/components/plan/PlaceSheet.tsx');
-  ok(pl.includes("'OSM · 평점 없음 · 구글맵에서 확인 · 직선거리 추정'"), '장소 상세 해외 문구가 다르다');
+  ok(pl.includes("'OSM · 평점 없음 · '") && pl.includes("'구글맵에서 확인'") && pl.includes("' · 직선거리 추정'"), '장소 상세 해외 문구가 다르다');
   ok(pl.includes("'이름·좌표만 저장 · 평점·영업시간 없음 · 직선거리 추정'"), '장소 상세 국내 문구가 바뀌었다');
-  ok(/mt-0\.5 truncate text-\[12px\] leading-snug text-ink-mute" data-testid="item-data-source"/.test(tl), 'item-data-source 12px 한 줄 클래스가 다르다');
+  ok(/mt-0\.5 truncate text-\[12px\] leading-snug text-ink-soft" data-testid="item-data-source"/.test(tl), 'item-data-source 12px 한 줄 클래스가 다르다');
   return "카드·상세 해외 'OSM · 평점 없음 · 구글맵에서 확인 · 직선거리 추정' · 국내 불변 · 12px truncate 유지";
 });
 
@@ -99,7 +99,7 @@ check("⑤ Google 배지 한 줄 여유 — 출처 표기 trText('구글','Googl
   ok(/\{trText\('지도', 'Map'\)\} · \{activeMap === 'google' \? trText\('구글', 'Google'\) : activeMap === 'kakao' \? trText\('카카오', 'Kakao'\) : 'OSM'\}/.test(rm), '배지 출처 표기가 다르다');
   ok(rm.includes('data-testid="map-badge-source"') && rm.includes('data-testid="map-source-badge"'), '출처 배지 testid 가 바뀌었다');
   ok(!/activeMap === 'google' \? 'Google'/.test(rm), '영문 Google 표기가 남았다');
-  /* v23.128 보강 — 펼침에서 토글 가운데가 배지 히트 영역에 가려 접기가 안 되던 것(Google 활성 상태 실측): 토글 -my-1 제거 · 배지 위쪽 히트 확장 13→9px */
+  /* v23.129 보강 — 펼침에서 토글 가운데가 배지 히트 영역에 가려 접기가 안 되던 것(Google 활성 상태 실측): 토글 -my-1 제거 · 배지 위쪽 히트 확장 13→9px */
   ok((rm.match(/after:-bottom-\[13px\] after:-top-\[4px\]/g) ?? []).length === 4, '배지 위쪽 히트 확장(4px)이 4개가 아니다');
   ok(!/after:-bottom-\[13px\] after:-top-\[13px\]/.test(rm), '옛 배지 히트 확장(13px)이 남았다');
   return "mapSourceLabel '구글/카카오/OSM'(trText) · 배지 4개 규칙(-mx-2 · px-1.5) 불변 · 배지 위쪽 히트 확장 4px(토글 가운데 겹침 0)";
@@ -120,7 +120,7 @@ check('⑥ (GPT 제안) 첫 일정 완료 안내 단순화·운영 지표 수집
 });
 
 /* ⑦ */
-check('⑦ v23.128 라이브·1x 등록 — v23128-live 경로 · _mk-v23128-1x · 검사 3종 등록 · 라이브에 새 겹침·팁 실측', () => {
+check('⑦ v23.129 라이브·1x 등록 — v23128-live 경로 · _mk-v23128-1x · 검사 3종 등록 · 라이브에 새 겹침·팁 실측', () => {
   const live = read('scripts/v23128-live-shots.mjs');
   ok(live.includes("'qa-results', 'v23128-live'") && live.includes("'qa-results', 'v23128-live-1x'"), '라이브 출력 경로가 v23128-live 가 아니다');
   ok(!live.includes("'qa-results', 'v23127-live'"), '옛 v23127-live 출력 경로가 남았다');
@@ -139,14 +139,14 @@ check('⑦ v23.128 라이브·1x 등록 — v23128-live 경로 · _mk-v23128-1x 
 });
 
 /* ⑧ */
-check('⑧ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.128 검사 3종 등록', () => {
+check('⑧ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.129 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.128' && BUILD_TAG === 'v23.128', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.129' && BUILD_TAG === 'v23.129', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.128', pkg.version);
+  ok(pkg.version === '0.8.129', pkg.version);
   return `${pkg.version} (${BUILD_TAG}) · SW ${SW_CACHE_VERSION} · 검사 3종`;
 });
 
@@ -202,5 +202,5 @@ check('⑨ 무료 원칙·보류 항목 불변 · animate-spin motion-reduce 동
 });
 
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.128 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.129 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

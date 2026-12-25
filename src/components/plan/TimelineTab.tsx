@@ -50,7 +50,7 @@ import type { Voter } from '../../lib/polls';
 import { won, wonCompact } from '../../lib/format';
 import { hasTime } from '../../lib/itemOrder';
 import { haversineKm, isClosedOnDay, realCoordsOf, routeGapLabel, weekdayKo } from '../../lib/geo';
-import { directionsUrl } from '../../lib/mapLinks';
+import { directionsUrl, mapAppUrl } from '../../lib/mapLinks';
 import { MAP_TEXT } from '../../lib/mapCopy';
 import { destinationOverseas, isKoreaPoint } from '../../lib/mapScope';
 import type { LandmarkSuggestion } from '../../lib/landmarkSuggest';
@@ -383,21 +383,35 @@ function SortableItem({
            * 사실과 평점·영업시간이 없다는 한계, 거리가 직선거리 추정이라는 말을 12px 한 줄로 밝힌다.
            * v23.106 ③ — 390px 에서 두 줄로 꺾이지 않도록 '장소 정보 · OpenStreetMap'을 'OSM'으로 줄여 한 줄로 유지한다.
            */}
-          {!simpleMemo && cardCoords && (
-            <p className="mt-0.5 truncate text-[12px] leading-snug text-ink-mute" data-testid="item-data-source" title={abroadTarget ? tr('장소 정보 · OSM 기반 · 평점 없음 · 구글맵에서 확인 · 직선거리 추정', 'Place data · from OSM · no ratings · check Google Maps · straight-line estimate') : tr('장소 정보 · 이름·좌표만 저장 · 평점·영업시간 없음 · 직선거리 추정', 'Place data · name and coordinates only · no ratings or hours · straight-line estimate')}>
-              {abroadTarget
-                ? tr(
-                    'OSM · 평점 없음 · 구글맵에서 확인 · 직선거리 추정',
-                    'from OSM · no ratings · check Google Maps · straight-line',
-                  )
-                : tr(
-                    '이름·좌표만 저장 · 평점·영업시간 없음 · 직선거리 추정',
-                    'name and coordinates only · no ratings or hours · straight-line estimate',
-                  )}
-            </p>
-          )}
           {item.memo && <p className="mt-0.5 line-clamp-1 text-[11px] leading-relaxed text-ink-mute">{item.memo}</p>}
         </button>
+        {/*
+         * v23.129 ② — 데이터 출처 한 줄을 카드 버튼 밖으로 옮긴다(버튼 안에는 링크를 넣을 수 없다).
+         * 해외는 '구글맵에서 확인'을 실제 구글맵 검색 딥링크로 열어 평점 공백의 다음 행동을 누를 수 있게 하고,
+         * 명도 대비도 text-ink-mute → text-ink-soft(≈6.6:1)로 한 단계 올린다(문구·12px·한 줄 유지).
+         */}
+        {!simpleMemo && cardCoords && (
+          <p className="mt-0.5 truncate text-[12px] leading-snug text-ink-soft" data-testid="item-data-source" title={abroadTarget ? tr('장소 정보 · OSM 기반 · 평점 없음 · 구글맵에서 확인 · 직선거리 추정', 'Place data · from OSM · no ratings · check Google Maps · straight-line estimate') : tr('장소 정보 · 이름·좌표만 저장 · 평점·영업시간 없음 · 직선거리 추정', 'Place data · name and coordinates only · no ratings or hours · straight-line estimate')}>
+            {abroadTarget ? (
+              <>
+                {tr('OSM · 평점 없음 · ', 'from OSM · no ratings · ')}
+                <a
+                  href={mapAppUrl('google', { title: item.title, address: item.address, lat: cardCoords[0], lng: cardCoords[1] })}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="font-bold text-brand underline decoration-brand/40 underline-offset-2"
+                  data-testid="item-data-source-google"
+                  aria-label={tr(`${item.title} 구글맵에서 확인`, `Check ${item.title} on Google Maps`)}
+                >
+                  {tr('구글맵에서 확인', 'check Google Maps')}
+                </a>
+                {tr(' · 직선거리 추정', ' · straight-line')}
+              </>
+            ) : (
+              tr('이름·좌표만 저장 · 평점·영업시간 없음 · 직선거리 추정', 'name and coordinates only · no ratings or hours · straight-line estimate')
+            )}
+          </p>
+        )}
 
         {/* 카드 액션 — 390px 폭에서도 한 줄에 들어오도록 칩을 낮추고, 색은 한 가지만 강조한다.
             (예전에는 대안=남색·지도=회색·길찾기=파랑이 같은 무게로 나란해 눈이 분산됐다 · v23.23)

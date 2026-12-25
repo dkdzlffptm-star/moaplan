@@ -39,8 +39,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.128', BUILD_TAG); /* v23.90 회차 — 버전 리터럴 갱신 */
-  ok(pkg.version === '0.8.128', pkg.version);
+  ok(BUILD_TAG === 'v23.129', BUILD_TAG); /* v23.90 회차 — 버전 리터럴 갱신 */
+  ok(pkg.version === '0.8.129', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -66,10 +66,10 @@ check("② 마이↔홈↔시트 문구 일원화 — '1/2 백업 저장 → 2/2
   ok(!/로그인하면 기기를 바꿔도 이어지고/.test(ps), '공유 시트에 옛 로그인 표현이 남았다');
 
   const g = code('src/components/GuestSaveSheet.tsx');
-  ok(/로그인 → 복원까지 해야 이 계정에 남아요 — 복원 뒤 홈에 새 일정이 보이면 완료예요\./.test(g), '시트 복원 안내가 없다');
+  ok(/복원하면 계정에 남아요 — 홈에 새 일정이 보이면 완료/.test(g), '시트 복원 안내가 없다');
   ok(/로그인해도 이 일정은 계정으로 안 넘어가요/.test(g) && /카카오는 새 계정이에요/.test(g), '시트 로그인 고지가 없다');
-  ok(/로그인 → 마이 › '백업 파일에서 복원'/.test(g), '시트 경로 안내가 로그인→복원 흐름이 아니다');
-  ok(/백업 저장 → 다운로드 › moaplan-backup-날짜\.json/.test(g), '시트 백업 경로 안내가 없다');
+  ok(/마이 › '백업 파일에서 복원'/.test(g), '시트 경로 안내가 로그인→복원 흐름이 아니다');
+  ok(/다운로드 › moaplan-backup-날짜\.json/.test(g), '시트 백업 경로 안내가 없다');
   ok(!/자동으로 옮|자동 이관 시작/.test(g + hs + ps), '자동 이관을 약속한다(보류 항목)');
   return "마이·홈·공유 시트·게스트 시트 모두 1/2 백업 저장 → 2/2 Google 로그인 → 복원 · 자동 이관 표현 0";
 });
@@ -86,7 +86,7 @@ check('③ 게스트 시트 단계 토큰 압축 — 1/2·2/2 는 진행 막대�
   ok((g.match(/\n\s*1\/2\s*\n\s*<\/span>/g) ?? []).length === 2, '1/2 버튼 배지가 백업 버튼(실서버·데모) 두 곳만이 아니다');
   /* v23.126 ④ — 카카오 버튼에도 같은 2/2 배지(열림·접힘)를 달아 4곳(Google 열림·접힘 + 카카오 열림·접힘)이다. */
   ok((g.match(/\n\s*2\/2\s*\n\s*<\/span>/g) ?? []).length === 4, '2/2 버튼 배지가 로그인 버튼 네 곳(Google·카카오 열림/접힘)만이 아니다');
-  for (const banned of ['{nextStep}/2', "'1/2 지금 할 일", '1/2 백업 저장 → 다운로드', '2/2 로그인 → 마이', '"1/2 백업 저장 → 다운로드', "1/2 Save backup → Downloads", '2/2 Sign in → My', '1/2 백업 파일을 한 번', '2/2 로그인 뒤 마이', '이제 2/2 로그인·복원', "'저장했어요'를 누르면 1/2 완료", "2/2로 넘어가요", '2/2 Sign in — restore']) {
+  for (const banned of ['{nextStep}/2', "'1/2 지금 할 일", '1/2 다운로드', '2/2 로그인 → 마이', '"1/2 다운로드', "1/2 Save backup → Downloads", '2/2 Sign in → My', '1/2 백업 파일을 한 번', '2/2 로그인 뒤 마이', '이제 2/2 로그인·복원', "'저장했어요'를 누르면 1/2 완료", "2/2로 넘어가요", '2/2 Sign in — restore']) {
     ok(!g.includes(banned), `게스트 시트에 압축 전 토큰이 남았다: ${banned}`);
   }
   /* 다음 할 일 줄 — 숫자 배지 대신 아이콘, data-step 은 유지(단계 사실은 칩·버튼이 말한다). */

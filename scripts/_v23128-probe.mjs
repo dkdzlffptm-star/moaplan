@@ -1,4 +1,4 @@
-/** v23.128 사전 측정 — 둘째 일정 토스트 ↔ AI 코스 버튼·하단 칩 / 360 준비물 탭 제목 / 배지 줄 실측(데모). */
+/** v23.129 사전 측정 — 둘째 일정 토스트 ↔ AI 코스 버튼·하단 칩 / 360 준비물 탭 제목 / 배지 줄 실측(데모). */
 import { preview } from 'vite';
 import { chromium } from 'playwright';
 import { existsSync, mkdirSync } from 'node:fs';

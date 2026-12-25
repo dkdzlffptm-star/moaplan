@@ -281,7 +281,7 @@ try {
         demoNote: Boolean(document.querySelector('[data-testid="guest-sheet-demo-note"]')),
         path: one('guest-sheet-backup-path'),
         next: one('guest-sheet-next-step'),
-        count: (dlg.innerText.match(/로그인 → 복원까지 해야 이 계정에 남아요/g) ?? []).length,
+        count: (dlg.innerText.match(/복원하면 계정에 남아요/g) ?? []).length,
         countAll: (dlg.innerText.match(/복원/g) ?? []).length,
         scrollW: document.documentElement.scrollWidth,
       };
@@ -289,9 +289,9 @@ try {
     const okSheet =
       Boolean(sheet) &&
       sheet.count === 1 &&
-      /로그인 → 복원까지 해야 이 계정에 남아요/.test(sheet.stepsNote?.text ?? '') &&
+      /복원하면 계정에 남아요/.test(sheet.stepsNote?.text ?? '') &&
       (sheet.loginNote ? !/복원해야 이 계정에 남아요/.test(sheet.loginNote?.text ?? '') : sheet.demoNote) &&
-      /백업 저장 → 다운로드 › moaplan-backup-날짜\.json/.test(sheet.path?.text ?? '') &&
+      /다운로드 › moaplan-backup-날짜\.json/.test(sheet.path?.text ?? '') &&
       (sheet.path?.fs ?? 0) === 12 &&
       (sheet.scrollH ?? 9999) <= (sheet.clientH ?? 0) + 1 &&
       (sheet.h ?? 9999) <= 743 &&

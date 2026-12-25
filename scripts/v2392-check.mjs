@@ -183,8 +183,8 @@ try {
       s.next?.role === 'status' && s.next?.step === '1' && s.next?.fs === 13 &&
       /^1단계 — 백업 파일을 먼저 저장해 두세요$/.test(s.next?.text ?? '') &&
       /^1\/2\s*백업 파일로 저장하러 가기$/.test(s.backup?.text ?? '') &&
-      /로그인 → 복원까지 해야 이 계정에 남아요/.test(s.bodyText) &&
-      /백업 저장 → 다운로드 › moaplan-backup-날짜\.json/.test(s.bodyText) && /로그인 → 마이 › '백업 파일에서 복원'/.test(s.bodyText) &&
+      /복원하면 계정에 남아요/.test(s.bodyText) &&
+      /다운로드 › moaplan-backup-날짜\.json/.test(s.bodyText) && /마이 › '백업 파일에서 복원'/.test(s.bodyText) &&
       s.scrollH <= s.clientH + 1 && s.h <= 743 && s.scrollW <= w;
     record(
       `③ ${w}px — 게스트 시트 녹색 박스 축약: 칩 '1/2 백업 저장'(전 없음) · '아직 백업 파일을 받은 적이 없어요' 0 · 마지막 백업 줄 0(백업 전) · 경로·복원 안내·다음 단계 띠 role=status 유지 · h ≤ 743 · 스크롤 0`,
