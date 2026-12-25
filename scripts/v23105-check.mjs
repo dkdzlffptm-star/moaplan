@@ -144,8 +144,8 @@ try {
       const clearance = end.fab ? end.fab.top - lastBottom : null;
       const lines = top.purpose ? Math.round(top.purpose.h / top.purpose.lh) : null;
       record(
-        `① ${w}px — 00-home 하단 여백: main pb 190px · 끝까지 스크롤 시 마지막 줄이 FAB 위로 ≥24px · 부제 '${'장소 투표 · 지도 · N빵 정산을 일정 한곳에'}' 1줄 · 제목과 겹치는 단어 0 · 넘침 0`,
-        top.mainPb === '190px' &&
+        `① ${w}px — 00-home 하단 여백: main pb 150px(v23.131 ① · 190→150) · 끝까지 스크롤 시 마지막 줄이 FAB 위로 24px+ · 부제 '${'장소 투표 · 지도 · N빵 정산을 일정 한곳에'}' 1줄 · 제목과 겹치는 단어 0 · 넘침 0`,
+        top.mainPb === '150px' &&
           Boolean(end.fab) && lastBottom + 24 <= (end.fab?.top ?? 0) && (end.pwa ? (end.pwa.right ?? 999) <= w : true) &&
           top.purpose?.text === '장소 투표 · 지도 · N빵 정산을 일정 한곳에' && top.purpose?.fs === 12 && lines === 1 && (top.purpose?.h ?? 99) <= 16 &&
           !/링크로/.test(top.purpose?.text ?? '') && !/여행·모임/.test(top.purpose?.text ?? '') && /링크로 함께 짜는 모임·여행 일정/.test(top.h1) &&

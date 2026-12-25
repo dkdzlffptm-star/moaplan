@@ -1,4 +1,4 @@
-/** v23.130 후보 측정 프로브 — ① 03-map 저작권 표기↔+/− 간격 · ② 05h 비행기 아이콘/필 폭 · ③ 06a-me-top 보관 기간 줄 나눔·후보 폭 */
+/** v23.131 후보 측정 프로브 — ① 03-map 저작권 표기↔+/− 간격 · ② 05h 비행기 아이콘/필 폭 · ③ 06a-me-top 보관 기간 줄 나눔·후보 폭 */
 import { preview } from 'vite';
 import { chromium } from 'playwright';
 import { mkdirSync } from 'node:fs';

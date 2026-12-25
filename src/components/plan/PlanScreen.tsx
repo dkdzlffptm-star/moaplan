@@ -2446,14 +2446,17 @@ export function PlanScreen({
                 {/* v23.127 ③ — Gemini: 라벨과 비행기 아이콘·스위치 사이가 좁다. 라벨 왼쪽 여백 2px→6px(pl-1.5) · 비행기↔스위치 4px→6px(gap-1.5).
                     늘어난 6px 은 목적지 줄 좌우 px-0.5→px-0(4px)·줄 간격 gap-0.5→gap-0(2px)에서 되찾아 목적지 ≥ 240px 계약을 그대로 지킨다. */}
                 {/* v23.130 ② — '상태만' 옆 10px 사람 체크 아이콘. '상태만'(30px)+간격 2px+아이콘 10px=42px ≤ '위치 공유' 줄 43px 이라
-                    토글 폭이 늘지 않는다. 읽기 이름은 그대로(아이콘 aria-hidden). */}
-                <span className="flex items-center gap-0.5 leading-[13px]">
+                    토글 폭이 늘지 않는다. 읽기 이름은 그대로(아이콘 aria-hidden).
+                    v23.131 ② — Gemini Pro: 글자와 아이콘이 촘촘하고 아이콘이 우측 테두리 곡선에 바짝 붙었다.
+                    아이콘 10 → 8px · 글자↔아이콘 2 → 3px → 줄 폭 30+3+8=41px(컨텐츠 43 안). 아이콘 오른쪽 여유 7 → 8px ·
+                    아래 여유 4.5 → 5.5px. 토글 55×32 · 목적지 ≥ 240 · 헤더 34px 계약은 그대로다. */}
+                <span className="flex items-center gap-[3px] leading-[13px]">
                   <span className="text-[12px] font-semibold leading-[13px] text-ink-soft" data-testid="plan-live-toggle-state">
                     {tr('상태만', 'status')}
                   </span>
                   <UserCheck
-                    size={10}
-                    strokeWidth={2.5}
+                    size={8}
+                    strokeWidth={2.25}
                     aria-hidden
                     data-testid="plan-live-state-icon"
                     className={liveOn ? 'shrink-0 text-brand-700' : 'shrink-0 text-ink-soft'}

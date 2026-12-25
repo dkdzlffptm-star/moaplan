@@ -894,7 +894,7 @@ try {
       await p.waitForTimeout(900);
       const r = await readRetry();
       record(
-        (w === 390 ? '⑮-1 390px' : '⑮-2 360px') + " — 날씨 '다시 시도' 실패: 토스트가 상단 알약(placement=top) · 문구 한 줄 끝까지(말줄임 0: '다시 시도했지만 아직 못 불러왔어요') · 상단 토스트 동안 '위치 공유' 띠 숨김(v23.130 ①) 또는 보이면 간격 ≥ 16px · 폴백 아래 인라인 '다시 시도했지만 아직 불러오지 못했어요…' · '해외여행 기본팩 7개 한 번에 담기' CTA 와 겹침 0 · 넘침 0",
+        (w === 390 ? '⑮-1 390px' : '⑮-2 360px') + " — 날씨 '다시 시도' 실패: 토스트가 상단 알약(placement=top) · 문구 한 줄 끝까지(말줄임 0: '다시 시도했지만 아직 못 불러왔어요') · 상단 토스트 동안 '위치 공유' 띠 숨김(v23.131 ①) 또는 보이면 간격 ≥ 16px · 폴백 아래 인라인 '다시 시도했지만 아직 불러오지 못했어요…' · '해외여행 기본팩 7개 한 번에 담기' CTA 와 겹침 0 · 넘침 0",
         wave?.fb === true && r.placement === 'top' && /^다시 시도했지만 아직 못 불러왔어요$/.test(r.spanText ?? '') && !/잠시 뒤/.test(r.toastText ?? '') && r.trunc === false && (r.toastH ?? 99) <= 40 && /잠시 뒤 다시 시도해 주세요/.test(r.inline) && Boolean(r.pack) && r.overlap === false && Boolean(r.hint) && ((r.hint?.display === 'none' || r.hint?.h === 0) || (r.gap ?? -1) >= 16) && (r.scrollW ?? 999) <= w,
         r.placement ? `toast ${r.placement} ${r.toastTop}~${r.toastBottom}(h=${r.toastH}) span ${r.spanScrollW}/${r.spanClientW} trunc=${r.trunc} "${r.spanText}" · hint ${r.hint?.top}~${r.hint?.bottom} gap=${r.gap} · pack ${r.pack?.top}~${r.pack?.bottom} overlap=${r.overlap} · inline "${r.inline.slice(0, 40)}" · scrollW=${r.scrollW}` : `폴백=${wave?.fb} pack=${wave?.pack} 토스트 없음`,
       );

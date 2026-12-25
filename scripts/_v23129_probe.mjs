@@ -1,4 +1,4 @@
-/** v23.130 후보 측정 프로브 — ① 상단 토스트 동안 live-hint 숨김 · ③ 게스트 시트 문구 후보 폭 · ② 출처 줄 링크 폭 · ⑤ 보관 기간 여백 */
+/** v23.131 후보 측정 프로브 — ① 상단 토스트 동안 live-hint 숨김 · ③ 게스트 시트 문구 후보 폭 · ② 출처 줄 링크 폭 · ⑤ 보관 기간 여백 */
 import { preview } from 'vite';
 import { chromium } from 'playwright';
 import { mkdirSync } from 'node:fs';

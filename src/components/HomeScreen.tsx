@@ -655,8 +655,11 @@ export function HomeScreen({
       </header>
 
       {/* v23.106 ① — 360px 하단 여백 보강: `+ 새 일정` 플로팅 버튼(아래에서 70~120px)과 `홈 화면에 추가` 줄이 겹치지 않도록
-          리스트 하단 여유를 150 → 190px(+40px)로 늘렸다. 스크롤 끝에서 마지막 줄이 FAB 위로 24px 이상 떨어진다. */}
-      <main className="flex-1 px-4 pb-[calc(env(safe-area-inset-bottom,0px)+190px)]">
+          리스트 하단 여유를 150 → 190px(+40px)로 늘렸다. 스크롤 끝에서 마지막 줄이 FAB 위로 24px 이상 떨어진다.
+          v23.131 ① — Gemini Pro: 스크롤 끝에서 링크 줄과 `+ 새 일정` FAB 사이 빈 공간이 70px 로 넓어 시선이 분산된다.
+          하단 여유를 190 → 150px(-40px)로 되돌려 스크롤 끝 간격을 30px(≥24 유지)로 단단하게 잡는다. 390px 에서는
+          남던 42px 스크롤 여유도 사라져 첫 화면과 끝 화면이 같아진다(링크 줄·FAB 위치 불변). */}
+      <main className="flex-1 px-4 pb-[calc(env(safe-area-inset-bottom,0px)+150px)]">
         <section className="pt-2" data-testid="home-head">
           {/*
             v23.104 ③ — 00-home 상단 헤더 다이어트(Gemini·GPT·Claude 공통 지적: 6단 밀도).

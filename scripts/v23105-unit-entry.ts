@@ -40,8 +40,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.130', BUILD_TAG);
-  ok(pkg.version === '0.8.130', pkg.version);
+  ok(BUILD_TAG === 'v23.131', BUILD_TAG);
+  ok(pkg.version === '0.8.131', pkg.version);
   for (const name of ['verify:v23105:unit', 'verify:v23105', 'v23105-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -49,17 +49,17 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
 });
 
 /* ② */
-check('② 360px 하단 여백 — 00-home 리스트 하단 pb 190px(+40) · ProModal 고정 CTA pt-2.5/pb-4 · mt-4', () => {
+check('② 360px 하단 여백 — 00-home 리스트 하단 pb 150px(v23.131 ① 에서 190 → 150 · 스크롤 끝 간격 70 → 30px) · ProModal 고정 CTA pt-2.5/pb-4 · mt-4', () => {
   const hs = code('src/components/HomeScreen.tsx');
-  ok(/<main className="flex-1 px-4 pb-\[calc\(env\(safe-area-inset-bottom,0px\)\+190px\)\]">/.test(hs), '홈 리스트 하단 padding-bottom 이 190px 가 아니다');
-  ok(!/pb-\[calc\(env\(safe-area-inset-bottom,0px\)\+150px\)\]/.test(hs), '예전 150px 여백이 남았다');
+  ok(/<main className="flex-1 px-4 pb-\[calc\(env\(safe-area-inset-bottom,0px\)\+150px\)\]">/.test(hs), '홈 리스트 하단 padding-bottom 이 150px 가 아니다');
+  ok(!/pb-\[calc\(env\(safe-area-inset-bottom,0px\)\+190px\)\]/.test(hs), '옛 190px 여백이 남았다(v23.131 ① 에서 150 으로 회귀)');
   const pm = code('src/components/ProModal.tsx');
   ok(/<div className="sticky -bottom-5 -mx-5 mt-2\.5 border-t border-\[#EEF1F5\] bg-white px-5 pb-4 pt-2\.5">/.test(pm), '고정 CTA 띠 패딩(mt-2.5 · pt-2.5 · pb-4)이 다르다');
   ok(!/pb-6 pt-3/.test(pm), '예전 CTA 패딩(pb-6 pt-3)이 남았다');
   ok(/data-testid="pro-terms-accordion"/.test(pm), '자세한 이용 안내 아코디언이 없다');
   const chk = read('scripts/v23105-check.mjs');
   ok(/home-360-bottom/.test(chk) && /pro-terms-accordion/.test(chk), '화면 검사가 360 하단 여백·아코디언 펼침을 확인하지 않는다');
-  return 'home main pb 190px(+40) · ProModal CTA mt-4 pt-2.5 pb-4';
+  return 'home main pb 150px(v23.131 ① · 190→150) · ProModal CTA mt-4 pt-2.5 pb-4';
 });
 
 /* ③ */

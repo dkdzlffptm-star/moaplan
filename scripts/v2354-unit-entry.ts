@@ -50,7 +50,7 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
   /* v23.56 계약 갱신 — 버전 리터럴 */
   /* v23.58 · v23.59 계약 갱신 — 버전 리터럴 */
-  ok(/^v23\.130$/.test(BUILD_TAG), BUILD_TAG);
+  ok(/^v23\.131$/.test(BUILD_TAG), BUILD_TAG);
   return APP_VERSION_LABEL;
 });
 
@@ -168,9 +168,9 @@ check("⑦ PlanScreen — 상단 밀도 3차('도착' 축약·간격 축소) + v
   ok(/flex min-h-\[32px\] shrink-0 items-center gap-1\.5 whitespace-nowrap pl-1\.5 pr-1 text-\[10px\]/.test(p), '여행 모드 라벨 간격이 줄지 않았다');
   const anchor = p.indexOf('data-testid="plan-top-controls"');
   const block = p.slice(Math.max(0, anchor - 300), anchor + 3600);
-  /* v23.130 ② 계약 갱신 — 두 컨트롤을 각자 ring 테두리 알약으로 분리(구분선 대신 gap-1.5) */
-  ok((block.match(/ring-1/g) ?? []).length >= 2, '두 컨트롤이 각자 ring 테두리를 가지지 않았다(v23.130 ②)');
-  ok(/gap-1\.5 rounded-full py-\[1px\] pl-0 pr-0/.test(block), '두 알약 사이 간격(gap-1.5)이 없다(v23.130 ②)');
+  /* v23.131 ② 계약 갱신 — 두 컨트롤을 각자 ring 테두리 알약으로 분리(구분선 대신 gap-1.5) */
+  ok((block.match(/ring-1/g) ?? []).length >= 2, '두 컨트롤이 각자 ring 테두리를 가지지 않았다(v23.131 ②)');
+  ok(/gap-1\.5 rounded-full py-\[1px\] pl-0 pr-0/.test(block), '두 알약 사이 간격(gap-1.5)이 없다(v23.131 ②)');
   ok(/flex min-w-0 flex-1 items-center gap-1/.test(p), '목적지 버튼이 남는 폭을 쓰지 않는다');
   return "'도착' 2자 · gap-0.5/px-1 · 여행 모드 라벨 gap-0 · live/switch 계약 유지";
 });

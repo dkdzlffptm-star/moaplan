@@ -455,7 +455,10 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
         {/* v23.126 ④ — 3개 섹션 사이에 얇은 구분선(#EEF1F5)과 위 여백(pt-1.5)을 두어
             불릿이 길게 이어져도 '지금 (베타) / 정식 출시 후 / 데이터 · 복원' 경계가 한눈에 보이게 한다(Gemini).
             불릿·문구·줄간(12px/18px)은 그대로, 아코디언 높이는 450px 계약 안. */}
-        <div className="mt-1.5 space-y-1.5 text-[12px] leading-[18px] text-ink-soft" data-testid="pro-terms-groups">
+        {/* v23.131 ③ — Gemini Pro(05b-paywall-example·360): 아코디언 본문 12px 보조 글자가 연해 읽기 힘들다.
+            본문을 한 단계 진하게(text-ink-soft #4E5968 → text-ink #191F28 · 흰 배경 대비 7.1 → 16:1) 올린다.
+            묶음 제목은 그대로 extrabold ink 라 무게로 위계를 가른다(12px/18px·불릿 사실·높이 계약 불변). */}
+        <div className="mt-1.5 space-y-1.5 text-[12px] leading-[18px] text-ink" data-testid="pro-terms-groups">
           <div data-testid="pro-terms-group-now">
             <p className="font-extrabold leading-[18px] text-ink">{tr('지금 (베타)', 'Now (beta)')}</p>
             <ul className="mt-0.5 list-disc space-y-0 pl-4 marker:text-ink-faint">

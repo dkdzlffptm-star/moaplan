@@ -83,7 +83,7 @@ check('③ 복원 완료 배너 경량화 — 요약 한 문장 · 버튼 한 �
   const me = code('src/components/SettingsScreen.tsx');
   ok(me.includes('`${restoreNotice.summary} — 새 일정으로 불러왔어요.`'), '요약 한 문장이 아니다');
   ok(!me.includes('기기를 바꾸거나 브라우저 데이터를 지워도 계정에서 다시 열 수 있어요'), '옛 두 문장 요약이 남았다');
-  ok(/className="rounded-2xl border border-\[#BFE3D2\] bg-\[#F2F8F4\] px-2\.5 py-2"/.test(me), '배너 여백(px-2.5 py-2 · v23.130 ②)이 아니다');
+  ok(/className="rounded-2xl border border-\[#BFE3D2\] bg-\[#F2F8F4\] px-2\.5 py-2"/.test(me), '배너 여백(px-2.5 py-2 · v23.131 ②)이 아니다');
   const homeAt = me.indexOf('data-testid="restore-complete-home"');
   const dismissAt = me.indexOf('data-testid="restore-complete-dismiss"');
   const rowAt = me.lastIndexOf('mt-0.5 flex flex-wrap items-center gap-1.5', homeAt);
@@ -180,11 +180,11 @@ check('⑥ v23.126 라이브·1x 등록 — v23125-live 경로 · _mk-v23125-1x 
 check('⑦ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.126 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.130' && BUILD_TAG === 'v23.130', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.131' && BUILD_TAG === 'v23.131', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.130', pkg.version);
+  ok(pkg.version === '0.8.131', pkg.version);
   return `${pkg.version} (${BUILD_TAG}) · SW ${SW_CACHE_VERSION} · 검사 3종`;
 });
 

@@ -1,11 +1,11 @@
 /**
- * v23.130 화면 검증 (데모, 390×844 · 360×800) — v23.128 3자 평가(가중 8.5 · 목표 9.5) 후보 5건의 실제 화면.
+ * v23.131 화면 검증 (데모, 390×844 · 360×800) — v23.128 3자 평가(가중 8.5 · 목표 9.5) 후보 5건의 실제 화면.
  *   ① 07-second-plan-nudge 상단 알약 토스트 동안 '위치 공유' 말풍선(live-hint) 숨김 → 두 겹 인상 0 · 토스트 끝나면 다시 보임 (390/360)
  *   ② 해외 장소 출처 줄 — text-ink-soft(#4E5968) · '구글맵에서 확인' 실제 구글맵 검색 딥링크(카드는 버튼 밖 <a>) · 1줄 · 잘림 0 (390/360)
  *   ③ 05-guest-save-sheet 문구 압축 — 13px 안내 1줄(390) · 번호 목록 '다운로드 › …' / \"마이 › '백업 파일에서 복원'\" · 시트 h ≤ 743 · 스크롤 0 (390/360)
  *   ④ 공유 링크 OG·Twitter 메타(head) 14종
  *   05 지도 저작권 표기 대비 — 배경 rgba(255,255,255,0.94) · 글자 rgb(47,57,71) · +/− 와 ≥16px
- *   ⑥ 버전 0.8.130 (v23.130) · ⑦ pageerror 0
+ *   ⑥ 버전 0.8.131 (v23.131) · ⑦ pageerror 0
  *
  *   npm run build:demo && npm run verify:v23129
  */
@@ -131,7 +131,7 @@ try {
     const second = await makePlan();
     await shot(p, `01-second-nudge-no-double-${w}`);
     record(
-      `①-${w} 상단 토스트(v23.130 ①) — 둘째 일정 알약이 뜬 동안 '위치 공유' 말풍선(live-hint)은 숨김(display none · h=0 · state 유지) · AI 코스·랜드마크·하단 칩 겹침 0 · 헤더 자리 확보 ≥ 38 · toast bottom ≤ header bottom · 넘침 0`,
+      `①-${w} 상단 토스트(v23.131 ①) — 둘째 일정 알약이 뜬 동안 '위치 공유' 말풍선(live-hint)은 숨김(display none · h=0 · state 유지) · AI 코스·랜드마크·하단 칩 겹침 0 · 헤더 자리 확보 ≥ 38 · toast bottom ≤ header bottom · 넘침 0`,
       first.second === null && second.text === '일정이 쌓였어요 — 백업 저장 → 로그인 → 복원' && second.second === 'done' && Boolean(second.toast) &&
         second.placement === 'top' && second.topAttr === '1' && (second.toast?.top ?? 0) >= 104 && (second.toast?.top ?? 0) <= 112 && (second.toast?.bottom ?? 999) <= (second.headerB ?? 0) && (second.spacerH ?? 0) >= 38 &&
         second.trunc === false && second.overlapQuick === false && second.overlapAi === false && second.overlapLm === false && (second.toast?.h ?? 99) <= 40 &&
@@ -148,7 +148,7 @@ try {
       return { topAttr: document.documentElement.getAttribute('data-top-toast'), hint: hint ? { display: getComputedStyle(hint).display, h: Math.round(hr.height), top: Math.round(hr.top) } : null, scrollW: document.documentElement.scrollWidth };
     });
     record(
-      `①-${w} 토스트가 사라진 뒤 '위치 공유' 말풍선 복귀(v23.130 ①) — display flex · h ≥ 20 · topAttr 해제 · 넘침 0`,
+      `①-${w} 토스트가 사라진 뒤 '위치 공유' 말풍선 복귀(v23.131 ①) — display flex · h ≥ 20 · topAttr 해제 · 넘침 0`,
       afterToast.topAttr === null && afterToast.hint?.display !== 'none' && (afterToast.hint?.h ?? 0) >= 20 && (afterToast.scrollW ?? 999) <= w,
       JSON.stringify(afterToast),
     );
@@ -197,7 +197,7 @@ try {
       await p.waitForTimeout(450);
       const s = await readSrc('item-data-source', 'item-data-source-google');
       record(
-        `②-1 ${w}px 해외 장소 카드 출처 줄(v23.130 ②) — text-ink-soft rgb(78,89,104) · '구글맵에서 확인' <a> 구글맵 검색 딥링크(target _blank · noreferrer · 버튼 밖) · 12px 1줄 · 잘림 0 · 넘침 0`,
+        `②-1 ${w}px 해외 장소 카드 출처 줄(v23.131 ②) — text-ink-soft rgb(78,89,104) · '구글맵에서 확인' <a> 구글맵 검색 딥링크(target _blank · noreferrer · 버튼 밖) · 12px 1줄 · 잘림 0 · 넘침 0`,
         Boolean(s) && s?.text === 'OSM · 평점 없음 · 구글맵에서 확인 · 직선거리 추정' && s?.fs === 12 && s?.color === 'rgb(78, 89, 104)' && s?.lines === 1 && (s?.h ?? 99) <= 18 && (s?.sw ?? 9999) <= (s?.cw ?? 0) + 1 &&
           s?.link?.tag === 'A' && /^https:\/\/www\.google\.com\/maps\/search\/\?api=1&query=/.test(s?.link?.href ?? '') && s?.link?.target === '_blank' && /noreferrer/.test(s?.link?.rel ?? '') && s?.link?.text === '구글맵에서 확인' && s?.link?.inButton === false &&
           (s?.scrollW ?? 999) <= w,
@@ -216,7 +216,7 @@ try {
       await p.waitForTimeout(450);
       const s = await readSrc('place-data-source', 'place-data-source-google');
       record(
-        `②-2 ${w}px 해외 장소 상세 출처 줄(v23.130 ②) — text-ink-soft · '구글맵에서 확인' 구글맵 검색 딥링크 · 12px 1줄 · 잘림 0 · 넘침 0`,
+        `②-2 ${w}px 해외 장소 상세 출처 줄(v23.131 ②) — text-ink-soft · '구글맵에서 확인' 구글맵 검색 딥링크 · 12px 1줄 · 잘림 0 · 넘침 0`,
         Boolean(s) && s?.text === 'OSM · 평점 없음 · 구글맵에서 확인 · 직선거리 추정' && s?.fs === 12 && s?.color === 'rgb(78, 89, 104)' && s?.lines === 1 && (s?.h ?? 99) <= 18 && (s?.sw ?? 9999) <= (s?.cw ?? 0) + 1 &&
           s?.link?.tag === 'A' && /^https:\/\/www\.google\.com\/maps\/search\/\?api=1&query=/.test(s?.link?.href ?? '') && s?.link?.target === '_blank' && s?.link?.text === '구글맵에서 확인' && (s?.scrollW ?? 999) <= w,
         s ? `"${s.text}" fs=${s.fs} color=${s.color} h=${s.h} lines=${s.lines} sw/cw=${s.sw}/${s.cw} · href=${(s.link?.href ?? '').slice(0, 70)}…` : '상세 출처 줄 없음',
@@ -255,7 +255,7 @@ try {
       });
       const noteLines = S.note ? Math.round(S.note.h / 17) : 0;
       record(
-        `③-${w} 05-guest-save-sheet 문구 압축(v23.130 ③) — 13px 안내 '복원하면 계정에 남아요 — 홈에 새 일정이 보이면 완료'(390 1줄 h ≤ 18) · 경로 '다운로드 › moaplan-backup-날짜.json' / \"마이 › '백업 파일에서 복원'\" · 진행 박스(칩·알약) 유지 · 시트 h ≤ 743 · 스크롤 0 · 1/2×3 · 넘침 0`,
+        `③-${w} 05-guest-save-sheet 문구 압축(v23.131 ③) — 13px 안내 '복원하면 계정에 남아요 — 홈에 새 일정이 보이면 완료'(390 1줄 h ≤ 18) · 경로 '다운로드 › moaplan-backup-날짜.json' / \"마이 › '백업 파일에서 복원'\" · 진행 박스(칩·알약) 유지 · 시트 h ≤ 743 · 스크롤 0 · 1/2×3 · 넘침 0`,
         Boolean(S.note && S.steps && S.next && S.path && S.backup && S.prog) && S.note?.text === '복원하면 계정에 남아요 — 홈에 새 일정이 보이면 완료' && S.note?.fs === 13 &&
           (w === 360 ? S.note.h <= 36 : S.note.h <= 18) &&
           /^다운로드 › moaplan-backup-날짜\.json\s?마이 › '백업 파일에서 복원'$/.test(S.path?.text ?? '') && !/백업 저장 →/.test(S.path?.text ?? '') && !/로그인 →/.test(S.path?.text ?? '') &&
@@ -326,7 +326,7 @@ try {
       return { bg: cs.backgroundColor, color: cs.color, fs: parseFloat(cs.fontSize), lh: cs.lineHeight, shadow: cs.boxShadow, linkColor: link ? getComputedStyle(link).color : null, gap: zr ? Math.round(ar.top - zr.bottom) : null };
     });
     record(
-      '⑤ 지도 저작권 표기 대비(v23.130 ⑤) — 배경 rgba(255,255,255,0.94) · 글자 rgb(47,57,71) · 9px/12px · 그림자 · +/− 와 간격 ≥ 16px',
+      '⑤ 지도 저작권 표기 대비(v23.131 ⑤) — 배경 rgba(255,255,255,0.94) · 글자 rgb(47,57,71) · 9px/12px · 그림자 · +/− 와 간격 ≥ 16px',
       Boolean(A) && A?.bg === 'rgba(255, 255, 255, 0.94)' && A?.color === 'rgb(47, 57, 71)' && A?.fs === 9 && A?.lh === '12px' && A?.shadow !== 'none' && A?.linkColor === 'rgb(47, 57, 71)' && (A?.gap ?? -1) >= 16,
       A ? `bg=${A.bg} color=${A.color} link=${A.linkColor} fs=${A.fs}/${A.lh} gap=${A.gap} shadow=${A.shadow.slice(0, 28)}` : '저작권 표기 없음',
     );
@@ -361,5 +361,5 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.130 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.131 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;
