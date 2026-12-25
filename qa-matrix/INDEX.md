@@ -686,3 +686,23 @@
 | DB | `auth.users` **7계정 유지**(보호 7/7 · A10 20r5 게스트 204×3 + 잔존 익명 1 sweep · 라이브 148 검사 게스트 204 · directions:live·invite 게스트 204 → sweep) |
 | 배포 | main `b0ec47e` → Vercel `assets/index-f94qs5Lf.js`(CSS `index-BlHfeemn.css`) · gh-pages `assets/index-DZYdiiYi.js`(CSS `index-D1EI_Ctq.css`) · 둘 다 0.8.131 (v23.131) · SW `moaplan-v23.131` |
 | 다음 후보 | v23.132: ① (Gemini 1순위) 03c 지도 안내·배지 영역 기본 축약·자동 접힘 ② '상태만' 알약 첫 탭 마이크로 가이드 ③ 00-home 예시 일정 기본 접힘 밀도 ④ 게스트 데이터 구조 첫 진입 안내(중복 검토) ⑤ 메신저 공유 미리보기 캡처 검증 ⑥ 구글맵 한도 회복 시 정상 캡처 |
+
+## v23.132 (0.8.132) — 2026-12-26 04:32 정기 회차 (1시간 주기 · 완료)
+
+| 항목 | 내용 |
+| --- | --- |
+| 회차 연원 | 2026-12-26 04:32 정기 회차(`scheduled-actions/🧪-모아플랜-정기-테스트/runs/20261225T183241Z`) · 사용자 12-25 12:26 목표 9.5·1시간 주기 · 14:31 가중치(Gemini 20% · GPT 40% · Haiku 40%) · 12-22 19:50 무료·웹 범위 |
+| 기준선 | v23.131(0.8.131) 3자 가중 8.42(8.4) · Gemini 8.9 / GPT-6 Luna 8.4 / Haiku 5.5 8.2 · 목표 9.5까지 −1.08 |
+| 표본 | `scripts/_pick-round14b6-unit.mjs` (seed 0x14b6 · 축별 비례 층화 · 1,900건 · 14r1~5 10,600 제외 잔여 11,837) → A01 303·A02 125·A03 113·A04 19·A05 568·A06 166·A07 99·A08 64·A09 81·A11 36·A12 40·A13 286 (겹침 0) · `scripts/_pick-round21b1.mjs` (seed 0x21b1 · 21라운드 새 순환 전체 1,004 풀 · rls 125·rpc 26·limit 29) |
+| 단위 배치 | `v23.132-r14b6` — 475×4 청크(`--only`, 순차 c1~c4) · **1,900/1,900 통과 · 0 실패** |
+| 누적 | **14라운드 12,500 / 22,437** (1~6차 1,900 추가 · 겹침 0 · 잔여 9,937) |
+| A10 실서버 | 21라운드 1차 **180/180**(chunk1 91(157s) + chunk2 89(138s) · `--accounts qa-results/a10-r21b1-accounts.json --no-cleanup` → `_a10-cleanup 204×3` → `verify:accounts --sweep` → 7) → **21라운드 180/1,004(잔여 824)** · 새 라운드 시작 |
+| 결과 파일 | `qa-results/round14b6-c1~c4.json` · `qa-results/round14b6-ids.json` · `qa-results/a10-r21b1-c1~c2.json` · `qa-results/a10-r21b1-ids.json` |
+| UX·배포 | v23.132(0.8.132) — ① 03c 지도 안내 '닫힘 우선화': 지도 조작(잠금 해제)·크게 보기·번호 핀 탭 시 펼친 안내+배지 근거 자동 접힘(closeGuide · LeafletMap onMarkerClick · 390 173→115px −58px · 360 195→115px −80px · 기본 접힘 유지) ② 펼침(metaOpen)에서 헤더 '이동시간은 추정' 칩 거둠(배지 줄 '이동시간 · 추정'이 담당 · 접힘 유지) ③ 보조 후보 3건 기각('상태만' 첫 토스트 기존 · 00-home 예시 1개만 펼치면 30→181px 계약 충돌 · 게스트 데이터 안내 4곳 기존) ④ OG 메타 정적 실측(head 14종 · og:image 200) |
+| 라이브·화면 | `v23132-live-shots` **151/151**(WAIT_SCALE=0.85 · 게스트 204 · 1x 46장 · quotaHit true OSM 폴백 · Open-Meteo HTTP 200 정상 · 429 mock 폴백 정상) · 화면 96/96(신규 verify:v23132 10/10 · conc 2) · 단위 98종 실패 0(신규 verify:v23132:unit 6/6) · directions 26/26 · directions:live 17/17 · invite 47/47 · ui 42/0 · qa 49/0 · pages 44/44 · v2334 13/13 |
+| 구계약 갱신 | 버전 리터럴(0.8.132 / v23.132 · 이스케이프 정규식 포함) · v23124-unit estimate `fallbackNoticeActive && !metaOpen` · v23102-unit RouteMap useEffect import 허용 · v23131-unit 주석 리터럴 v23.131 유지 |
+| 교차검증 | Gemini 코드 리뷰(`.v23132_gemini_review_raw.md` · gemini-3.8-flash · 139.0s · tokens 5,651 · diff 165줄) **[상]0 [중]0 [하]0 — 실결함 없음 승인(LGTM)** |
+| 외부 평가 | Gemini Pro 이미지 20장 **8.9**(8.8/9.1/8.8/8.7/8.9/8.9 · Helium · 1차 10장 8.8 → 2차 20장 8.9 · 후보 ① PASS) · GPT-6 Luna **8.4**(8.4/8.8/8.4/8.5/7.5/8.4 · ① PASS) · Haiku 5.5 **8.6**(8.5/9.0/8.5/8.8/7.9/8.6 · ① 부분 PASS) → **공식 가중 8.58 → 8.6(직전 8.42 ▲0.16) · 단순 8.63(8.6) · 목표 9.5까지 가중 −0.92 / 단순 −0.87** |
+| DB | `auth.users` **7계정 유지**(보호 7/7 · A10 21r1 게스트 204×3 + 라이브 151 검사 게스트 204 · directions:live·invite 게스트 204 → sweep(잔존 익명 1 삭제)) |
+| 배포 | main `9ea5c1c` → Vercel `assets/index-B56QNqPr.js`(CSS `index-BlHfeemn.css`) · gh-pages `assets/index-UIFENLoz.js`(CSS `index-D1EI_Ctq.css`) · 둘 다 0.8.132 (v23.132) · SW `moaplan-v23.132` |
+| 다음 후보 | v23.133: ① (Haiku 1순위) 외부 지도 길찾기 딥링크 좌표 자동 채우기 — 이미 좌표 포함 딥링크(v23.116 ③)로 중복 확인 ② (Haiku 3) 무료↔팀 패스 비교 한 장 — `pro-compare-glance` 기존 중복 확인 · 페이월 정보 밀도 ③ (Gemini) 지도 하단 컨트롤 밀도 추가 축소 — '외부 지도 길찾기'(googleRoute) ↔ '지도 앱으로 구글' 동일 목적지 중복 실측 ④ (GPT) 추정 시간·직선거리 의미 문장 일관성·계정 이전 확인 요약 ⑤ (Haiku 2) 로그인 없는 공유 데모 링크 — 공개 코스·읽기 전용 공유 범위 확인 ⑥ 구글맵 데모 키 한도 회복 시 정상 캡처 |

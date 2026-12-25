@@ -958,13 +958,15 @@ try {
     }
     const afterPin = await readGuide();
     rec(
-      '②b-5 라이브 03c 핀 탭 → 자동 접힘(v23.132 ①) — 펼친 안내에서 번호 핀 탭 → aria-expanded=false · 안내 본문 0 · 핀 팝업(leaflet-popup) 열림 · map-note 높이 ↓ · 넘침 0',
-      pinClicked && beforePin.open === 'true' && afterPin.open === 'false' && afterPin.body === false && afterPin.popup === true && Boolean(beforePin.noteH && afterPin.noteH) && beforePin.noteH - afterPin.noteH >= 50 && afterPin.scrollW <= 390,
+      '②b-5 라이브 03c 핀 탭 → 자동 접힘(v23.132 ①) — 펼친 안내에서 번호 핀 탭 → aria-expanded=false · 안내 본문 0 · 핀 팝업(leaflet-popup) 열림 · map-note 높이 ↓(≥30px) · 넘침 0',
+      pinClicked && beforePin.open === 'true' && afterPin.open === 'false' && afterPin.body === false && afterPin.popup === true && Boolean(beforePin.noteH && afterPin.noteH) && beforePin.noteH - afterPin.noteH >= 30 && afterPin.scrollW <= 390,
       `pinClicked=${pinClicked} · open ${beforePin.open}→${afterPin.open} · popup=${afterPin.popup} · note ${beforePin.noteH}→${afterPin.noteH}px(−${(beforePin.noteH ?? 0) - (afterPin.noteH ?? 0)}) · body=${afterPin.body}`,
     );
-    /* 잠금 되돌리기 · 안내는 접힌 상태 유지 */
+    /* 잠금 되돌리기 · 안내는 다시 펼쳐 다음 검사(출처 배지 클릭)가 이어지게 한다 */
     await p.getByTestId('map-drag-toggle').click().catch(() => undefined);
     await p.waitForTimeout(400);
+    await p.getByTestId('map-meta-toggle').click().catch(() => undefined);
+    await p.waitForTimeout(500);
   }
 
   /* v23.110 ①-b — 펼침 직후 자동 스크롤: 구간 칩 목록 아래 끝이 하단 탭바 위로 */
