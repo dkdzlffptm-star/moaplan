@@ -1,11 +1,11 @@
 /**
- * v23.129 화면 검증 (데모, 390×844 · 360×800) — v23.127 3자 평가(가중 8.4 · 목표 9.5) 후보 5건의 실제 화면.
- *   ① 07-second-plan-nudge 토스트 — 1줄 + 하단 칩 줄 바로 위 앵커(anchorAbove) → AI 코스 버튼·하단 칩 모두 겹침 0 · 390/360 (v23.129 ①)
- *   ② 06b 복원 완료 배너 — 임시 .json 정리 팁 한 줄(restore-complete-file-tip · 12px · leading 15px) · 배너 h ≤ 170 유지 (v23.129 ②)
- *   ③ 해외 장소 평점 없음 안내 — item-data-source · place-data-source 'OSM · 평점 없음 · 구글맵에서 확인 · 직선거리 추정' · 1줄 · 잘림 0 · 390/360 (v23.129 ③)
- *   ④ 360 대역 상단 제목 한 줄 — h1 ≤380px 15px · 390 16px · '성수동 토요일 데이트 코스' 1줄(h ≤ 22) (v23.129 ④)
- *   ⑤ Google 배지 한 줄 여유 — '지도 · 구글' mock 시 390 줄 여유 ≥ 16px · 한 줄(rows 1) · 카카오도 동일 (v23.129 ⑤)
- *   ⑥ 버전 0.8.129 (v23.129) · ⑦ pageerror 0
+ * v23.130 화면 검증 (데모, 390×844 · 360×800) — v23.127 3자 평가(가중 8.4 · 목표 9.5) 후보 5건의 실제 화면.
+ *   ① 07-second-plan-nudge 토스트 — 1줄 + 하단 칩 줄 바로 위 앵커(anchorAbove) → AI 코스 버튼·하단 칩 모두 겹침 0 · 390/360 (v23.130 ①)
+ *   ② 06b 복원 완료 배너 — 임시 .json 정리 팁 한 줄(restore-complete-file-tip · 12px · leading 15px) · 배너 h ≤ 170 유지 (v23.130 ②)
+ *   ③ 해외 장소 평점 없음 안내 — item-data-source · place-data-source 'OSM · 평점 없음 · 구글맵에서 확인 · 직선거리 추정' · 1줄 · 잘림 0 · 390/360 (v23.130 ③)
+ *   ④ 360 대역 상단 제목 한 줄 — h1 ≤380px 15px · 390 16px · '성수동 토요일 데이트 코스' 1줄(h ≤ 22) (v23.130 ④)
+ *   ⑤ Google 배지 한 줄 여유 — '지도 · 구글' mock 시 390 줄 여유 ≥ 16px · 한 줄(rows 1) · 카카오도 동일 (v23.130 ⑤)
+ *   ⑥ 버전 0.8.130 (v23.130) · ⑦ pageerror 0
  *
  *   npm run build:demo && npm run verify:v23128
  */
@@ -128,7 +128,7 @@ try {
     const second = await makePlan();
     await shot(p, `01-second-plan-nudge-${w}`);
     record(
-      `①-${w} 07-second-plan-nudge 토스트가 상단 컴팩트 알약 1줄로(v23.129 ① · placement top) — '일정이 쌓였어요 — 백업 저장 → 로그인 → 복원'(4600ms · secondPlanNudge=done) · data-placement=top · top 104~112 · 헤더 자리 확보(spacer ≥ 38) · AI 코스 버튼·추천 랜드마크·하단 칩 모두 겹침 0 · 1줄(h ≤ 40 · 말줄임 0) · 넘침 0`,
+      `①-${w} 07-second-plan-nudge 토스트가 상단 컴팩트 알약 1줄로(v23.130 ① · placement top) — '일정이 쌓였어요 — 백업 저장 → 로그인 → 복원'(4600ms · secondPlanNudge=done) · data-placement=top · top 104~112 · 헤더 자리 확보(spacer ≥ 38) · AI 코스 버튼·추천 랜드마크·하단 칩 모두 겹침 0 · 1줄(h ≤ 40 · 말줄임 0) · 넘침 0`,
       /이 기기에만 저장돼요 · 1\/2 백업 저장/.test(first.text) && first.second === null &&
         second.text === '일정이 쌓였어요 — 백업 저장 → 로그인 → 복원' && second.second === 'done' && Boolean(second.toast) && Boolean(second.quick) && Boolean(second.ai) &&
         second.placement === 'top' && second.topAttr === '1' && (second.toast?.top ?? 0) >= 104 && (second.toast?.top ?? 0) <= 112 && (second.toast?.bottom ?? 999) <= (second.headerB ?? 0) && (second.spacerH ?? 0) >= 38 && (second.trunc ?? true) === false &&
@@ -165,7 +165,7 @@ try {
         return { notice: one('restore-complete-notice'), count: one('restore-complete-count'), titles: one('restore-complete-titles'), check: one('restore-complete-check'), tip: one('restore-complete-file-tip'), home: one('restore-complete-home'), dismiss: one('restore-complete-dismiss'), scrollW: document.documentElement.scrollWidth };
       });
       record(
-        `②-${w} 06b 복원 완료 배너 — 임시 .json 정리 팁 한 줄(v23.129 ②) — restore-complete-file-tip '다운로드 폴더에 남은 임시 .json 파일은 지워도 돼요' · 12px · leading 15px · 확인 줄 아래·버튼 위 · 배너 h ≤ 170 · 버튼 한 줄 · 넘침 0`,
+        `②-${w} 06b 복원 완료 배너 — 임시 .json 정리 팁 한 줄(v23.130 ②) — restore-complete-file-tip '다운로드 폴더에 남은 임시 .json 파일은 지워도 돼요' · 12px · leading 15px · 확인 줄 아래·버튼 위 · 배너 h ≤ 170 · 버튼 한 줄 · 넘침 0`,
         Boolean(N.notice && N.count && N.titles && N.check && N.tip && N.home && N.dismiss) &&
           N.tip?.text === '다운로드 폴더에 남은 임시 .json 파일은 지워도 돼요' && N.tip?.fs === 12 && N.tip?.lh === '15px' &&
           (N.tip?.t ?? 0) >= (N.check?.b ?? 9999) - 1 && (N.home?.t ?? 0) >= (N.tip?.b ?? 9999) - 1 &&
@@ -214,7 +214,7 @@ try {
       await p.waitForTimeout(450);
       const s = await readSrc('item-data-source');
       record(
-        `③-1 ${w}px — 해외 장소 카드 평점 안내(v23.129 ③): 'OSM · 평점 없음 · 구글맵에서 확인 · 직선거리 추정' 12px · 1줄(h ≤ 18) · 잘림 0(sw ≤ cw) · title 전체 문구 · 넘침 0`,
+        `③-1 ${w}px — 해외 장소 카드 평점 안내(v23.130 ③): 'OSM · 평점 없음 · 구글맵에서 확인 · 직선거리 추정' 12px · 1줄(h ≤ 18) · 잘림 0(sw ≤ cw) · title 전체 문구 · 넘침 0`,
         Boolean(s) && s?.text === 'OSM · 평점 없음 · 구글맵에서 확인 · 직선거리 추정' && s?.fs === 12 && s?.lines === 1 && (s?.h ?? 99) <= 18 && (s?.sw ?? 9999) <= (s?.cw ?? 0) + 1 && /구글맵에서 확인/.test(s?.title ?? '') && (s?.scrollW ?? 999) <= w,
         s ? `"${s.text}" fs=${s.fs} h=${s.h} lines=${s.lines} sw/cw=${s.sw}/${s.cw} · title "${s.title.slice(0, 44)}" · scrollW=${s.scrollW}` : '출처 줄 없음',
       );
@@ -265,7 +265,7 @@ try {
         return { text: h1.innerText.trim(), h: Math.round(r.height), w: Math.round(r.width), fs: parseFloat(cs.fontSize), lh, lines: Math.max(1, Math.round(r.height / lh)), sw: h1.scrollWidth, cw: h1.clientWidth, scrollW: document.documentElement.scrollWidth };
       });
       record(
-        `④-${w} 360 대역 상단 제목 한 줄(v23.129 ④) — '성수동 토요일 데이트 코스' ${w === 360 ? '15px·1줄(h ≤ 22)' : '16px·1줄'} · line-clamp-2 유지 · 가로 넘침 0`,
+        `④-${w} 360 대역 상단 제목 한 줄(v23.130 ④) — '성수동 토요일 데이트 코스' ${w === 360 ? '15px·1줄(h ≤ 22)' : '16px·1줄'} · line-clamp-2 유지 · 가로 넘침 0`,
         Boolean(T) && T?.text === '성수동 토요일 데이트 코스' && T?.lines === 1 && (T?.h ?? 99) <= (w === 360 ? 22 : 22) && T?.fs === (w === 360 ? 15 : 16) && (T?.scrollW ?? 999) <= w,
         T ? `"${T.text}" fs=${T.fs} lh=${T.lh} h=${T.h} lines=${T.lines} box w=${T.w} · scrollW=${T.scrollW}` : '제목 없음',
       );
@@ -322,12 +322,12 @@ try {
       return { rowW: +rr.width.toFixed(1), osmSum: +sum.toFixed(1), google, kakao };
     });
     record(
-      '⑤-390 Google 배지 한 줄 여유(v23.129 ⑤) — 출처 표기 한글화로 "지도 · 구글" mock 시 390 줄 348px 안 한 줄(rows 1) · 여유 ≥ 16px · 카카오도 한 줄·여유 ≥ 16px · OSM 여유 유지',
+      '⑤-390 Google 배지 한 줄 여유(v23.130 ⑤) — 출처 표기 한글화로 "지도 · 구글" mock 시 390 줄 348px 안 한 줄(rows 1) · 여유 ≥ 16px · 카카오도 한 줄·여유 ≥ 16px · OSM 여유 유지',
       Boolean(M) && M?.rowW >= 346 && M?.google?.rows === 1 && (M?.google?.slack ?? -1) >= 16 && M?.kakao?.rows === 1 && (M?.kakao?.slack ?? -1) >= 16,
       M ? `row ${M.rowW}px · Google slack=${M.google.slack} rows=${M.google.rows} (${M.google.w.join('/')}) · Kakao slack=${M.kakao.slack} rows=${M.kakao.rows} · OSM sum=${M.osmSum}` : '배지 줄 없음',
     );
     await shot(p, '05-map-badges-google-mock-390');
-    /* v23.129 보강 — 펼침에서 토글 가운데를 눌러 접기(배지 히트 영역이 토글 가운데를 가리던 것 해소) */
+    /* v23.130 보강 — 펼침에서 토글 가운데를 눌러 접기(배지 히트 영역이 토글 가운데를 가리던 것 해소) */
     await p.getByTestId('map-meta-toggle').first().click().catch(() => undefined);
     await p.waitForTimeout(500);
     const collapsed = await p.evaluate(() => ({ exp: document.querySelector('[data-testid="map-meta-toggle"]')?.getAttribute('aria-expanded'), body: Boolean(document.querySelector('[data-testid="map-meta-body"]')) }));
@@ -362,5 +362,5 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.129 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.130 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

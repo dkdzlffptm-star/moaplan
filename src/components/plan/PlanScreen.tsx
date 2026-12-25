@@ -30,6 +30,7 @@ import {
   Sparkles,
   Ticket,
   Trash2,
+  UserCheck,
   Vote,
   Wallet,
   X,
@@ -2392,8 +2393,17 @@ export function PlanScreen({
            * ('실시간' 250px · '위치 공유'/'도착 공유'/'도착 현황' 239px → 띠 안쪽 여백을 2px×2 줄여
            * 243px 로 계약(목적지 ≥ 240px)을 지켰다). 읽기 이름은 '위치 공유 (약속 라이브)'.
            */}
+          {/*
+           * v23.130 ② — Gemini Pro(v23.129 3자 평가): 05h 헤더에서 '위치 공유 / 상태만' 옆에 바로 붙은
+           * 비행기 아이콘을 '위치 공유' 토글의 아이콘으로 읽어 '상태만(GPS 미전송)'의 뜻이 직관적이지 않다는
+           * 지적이 있었다. 실제로 그 비행기는 **여행 모드 스위치**(현지 시각·환율·날씨·항공편)의 아이콘인데,
+           * 한 띠(테두리 1개) 안에 두 컨트롤이 붙어 있어 '위치 공유' 쪽으로 읽혔다.
+           * 그래서 두 컨트롤을 **각자 테두리(ring)를 가진 두 알약**으로 나눈다(6px 간격 · 레이아웃 폭 영향 0 인 ring).
+           * 또 '상태만' 옆에 10px **사람 체크(UserCheck)** 아이콘을 둔다 — '위치 공유' 줄(43px)보다 짧은
+           * '상태만' 줄의 남는 폭(13px)을 쓰므로 토글 폭(55px)·목적지 ≥ 240px 계약은 그대로다(실측 241).
+           */}
           <div
-            className="flex shrink-0 items-center gap-0 rounded-full border border-[#E5E8EB] bg-white pl-0 pr-0"
+            className="flex shrink-0 items-center gap-1.5 rounded-full py-[1px] pl-0 pr-0"
             data-testid="plan-top-controls"
           >
             <button
@@ -2409,8 +2419,8 @@ export function PlanScreen({
               )}
               aria-pressed={liveOn}
               data-testid="plan-live-toggle"
-              className={`flex min-h-[32px] items-center rounded-full px-1.5 text-[10px] font-bold ${
-                liveOn ? 'bg-brand-50 text-brand-700' : 'text-ink-soft'
+              className={`flex min-h-[32px] items-center rounded-full px-1.5 text-[10px] font-bold ring-1 ${
+                liveOn ? 'bg-brand-50 text-brand-700 ring-brand-200' : 'bg-white text-ink-soft ring-[#E5E8EB]'
               }`}
             >
               {/*
@@ -2435,14 +2445,25 @@ export function PlanScreen({
                     토글 폭은 그대로(50px)이고 목적지 ≥ 240px 계약도 지킨다(실측 유지). */}
                 {/* v23.127 ③ — Gemini: 라벨과 비행기 아이콘·스위치 사이가 좁다. 라벨 왼쪽 여백 2px→6px(pl-1.5) · 비행기↔스위치 4px→6px(gap-1.5).
                     늘어난 6px 은 목적지 줄 좌우 px-0.5→px-0(4px)·줄 간격 gap-0.5→gap-0(2px)에서 되찾아 목적지 ≥ 240px 계약을 그대로 지킨다. */}
-                <span className="text-[12px] font-semibold leading-[13px] text-ink-soft" data-testid="plan-live-toggle-state">
-                  {tr('상태만', 'status')}
+                {/* v23.130 ② — '상태만' 옆 10px 사람 체크 아이콘. '상태만'(30px)+간격 2px+아이콘 10px=42px ≤ '위치 공유' 줄 43px 이라
+                    토글 폭이 늘지 않는다. 읽기 이름은 그대로(아이콘 aria-hidden). */}
+                <span className="flex items-center gap-0.5 leading-[13px]">
+                  <span className="text-[12px] font-semibold leading-[13px] text-ink-soft" data-testid="plan-live-toggle-state">
+                    {tr('상태만', 'status')}
+                  </span>
+                  <UserCheck
+                    size={10}
+                    strokeWidth={2.5}
+                    aria-hidden
+                    data-testid="plan-live-state-icon"
+                    className={liveOn ? 'shrink-0 text-brand-700' : 'shrink-0 text-ink-soft'}
+                  />
                 </span>
               </span>
             </button>
-            <span className="h-3 w-px shrink-0 bg-[#EDF0F3]" aria-hidden />
             <label
-              className="flex min-h-[32px] shrink-0 items-center gap-1.5 whitespace-nowrap pl-1.5 pr-1 text-[10px] font-semibold text-ink-soft"
+              className="flex min-h-[32px] shrink-0 items-center gap-1.5 whitespace-nowrap pl-1.5 pr-1 text-[10px] font-semibold text-ink-soft rounded-full bg-white ring-1 ring-[#E5E8EB]"
+              data-testid="plan-travel-toggle"
               title={tr('여행 모드 — 켜면 현지 시각·환율·날씨·항공편을 함께 보여 줘요', 'Travel mode · turns on local time, rates, weather and flights')}
             >
               {/*

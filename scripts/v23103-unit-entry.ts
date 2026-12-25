@@ -70,8 +70,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.129', BUILD_TAG);
-  ok(pkg.version === '0.8.129', pkg.version);
+  ok(BUILD_TAG === 'v23.130', BUILD_TAG);
+  ok(pkg.version === '0.8.130', pkg.version);
   for (const name of ['verify:v23103:unit', 'verify:v23103', 'v23103-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -99,9 +99,9 @@ check("② 14 상단 토스트 문구 축약 — '다시 시도했지만 아직 
 });
 
 /* ③ */
-check('③ 상단 토스트 ↔ 위치 공유 띠 — 상단 토스트 동안 live-hint 잠시 숨김(display:none · v23.129 ①) · LAYOUT.toastStripGap ≥ 16', () => {
+check('③ 상단 토스트 ↔ 위치 공유 띠 — 상단 토스트 동안 live-hint 잠시 숨김(display:none · v23.130 ①) · LAYOUT.toastStripGap ≥ 16', () => {
   const css = read('src/index.css');
-  /* v23.129 ① — 상단 토스트 동안에는 띠를 간격으로 띄우는 대신 잠시 숨긴다(display:none · 토스트가 사라지면 state 그대로 복귀) */
+  /* v23.130 ① — 상단 토스트 동안에는 띠를 간격으로 띄우는 대신 잠시 숨긴다(display:none · 토스트가 사라지면 state 그대로 복귀) */
   ok(/html\[data-top-toast\] \[data-testid='live-hint'\] \{\s*display: none;\s*\}/.test(css), '상단 토스트 동안 위치 공유 띠 숨김 규칙이 없다');
   ok(!/html\[data-top-toast\] \[data-testid='live-hint'\] \{\s*margin-top: 12px;/.test(css), '옛 margin-top 12px 규칙이 남았다');
   ok(/html\[data-top-toast='1'\] \.plan-toast-spacer \{\s*height: 38px;\s*margin-top: 2px;\s*\}/.test(css), '자리 확보 38px 계약이 바뀌었다');

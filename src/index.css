@@ -301,8 +301,10 @@ body.modal-open {
 .mp-leaflet .leaflet-bar {
   border: 0;
   box-shadow: 0 2px 8px rgba(17, 24, 39, 0.16);
-  /* v23.42 ④ — 저작권 표기와 10px 로 붙어 오터치가 났다. 버튼 묶음을 위로 더 띄운다(실측 18px 이상). */
-  margin-bottom: 18px;
+  /* v23.42 ④ — 저작권 표기와 10px 로 붙어 오터치가 났다. 버튼 묶음을 위로 더 띄운다(실측 18px 이상).
+     v23.130 ① — Gemini Pro(v23.129): 18px 갭도 저작권 표기와 바짝 붙어 보여 +6px 더 띄운다(실측 24px).
+     9px/12px 글자 규칙·18px 이상 계약 유지. */
+  margin-bottom: 24px;
 }
 
 .mp-leaflet .leaflet-bar a {

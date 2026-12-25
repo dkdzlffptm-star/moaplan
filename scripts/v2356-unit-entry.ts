@@ -42,8 +42,8 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(/^v23\.129$/.test(BUILD_TAG), BUILD_TAG);
-  ok(pkg.version === '0.8.129', pkg.version);
+  ok(/^v23\.130$/.test(BUILD_TAG), BUILD_TAG);
+  ok(pkg.version === '0.8.130', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -72,12 +72,13 @@ check("③ PlanScreen — '위치 공유'(4자) 라벨 · 읽기 이름 · 띠 �
   ok(/data-testid="plan-top-controls"/.test(p), '한 띠 계약이 사라졌다');
   ok(/<Switch checked=\{plan\.travel_mode\} onChange=\{toggleTravel\} label=\{t\('plan\.travelMode'\)\} \/>/.test(p), '여행 모드 스위치 계약이 바뀌었다');
   /* 4자를 넣고 목적지 240px 를 지키려고 띠의 좌우 여백 2px×2 를 회수했다(실측 239 → 243). */
-  ok(/flex shrink-0 items-center gap-0 rounded-full border border-\[#E5E8EB\] bg-white pl-0 pr-0/.test(p), '띠 안쪽 여백을 회수하지 않아 목적지가 240px 아래로 내려간다');
+  /* v23.130 ② 계약 갱신 — 한 띠(테두리 1개) → 두 알약(각자 ring-1) · 사이 간격 gap-1.5 · 컨테이너 여백 pl-0 pr-0 유지 */
+  ok(/flex shrink-0 items-center gap-1\.5 rounded-full py-\[1px\] pl-0 pr-0/.test(p), '두 알약 묶음의 간격·여백이 바뀌어 목적지가 240px 아래로 내려간다(v23.130 ②)');
   /* v23.83 ④ — 말풍선을 한 문장으로 줄였다. */
   ok(/'위치 공유'를 켜면 일행 상태\(출발·도착\)가 함께 보여요/.test(p), '말풍선이 새 라벨을 부르지 않는다');
   const tl = code('src/components/plan/TimelineTab.tsx');
   ok(/'위치 공유'를 켜면 일행 상태\(출발·도착\)를 함께 볼 수 있어요/.test(tl), '빈 화면 안내가 새 라벨을 쓰지 않는다');
-  return "'위치 공유'(4자) · aria '위치 공유 (약속 라이브)' · pl-0 pr-0 · 말풍선/빈 화면 낱말 일치";
+  return "'위치 공유'(4자) · aria '위치 공유 (약속 라이브)' · 두 알약 gap-1.5 · pl-0 pr-0 · 말풍선/빈 화면 낱말 일치(v23.130 ②)";
 });
 
 /* ④ */

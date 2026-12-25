@@ -700,12 +700,20 @@ export function SettingsScreen({
          */}
         {/* v23.115 ③ — Gemini(06a-me-top): 노란 띠 아래 회색 보조 문구가 흐리게 읽혔다. ink-soft(#4E5968 · 6.6:1) → ink(#191F28 · 15.9:1)로 한 단계 올려 AA(4.5:1)를 넉넉히 넘긴다. */}
         {/* v23.116 ① — Haiku 5.5: 대비보다 크기(12px)가 문제라고 짚었다. 본문 13px 로 올리고 390·360 에서 줄바꿈·높이를 재실측한다(ink 15.9:1 유지). */}
+        {/* v23.130 ③ — Gemini·Haiku: 두 줄로 내려가며 '사이트 데이터 / 삭제' 가 문장 중간에서 끊기고 의미 단위가 섞였다.
+            한 줄(390)은 최소 문구 폭이 495px > 가용 358px 라 불가하고 h30~40 계약(v23115/v23116)도 깨진다.
+            대신 두 줄을 의미 단위로 나눈다 — 1줄: 보관 기간 + 백업 경로 · 2줄: 지우기 경로(둘 다 360 가용 328 안). */}
         {user.is_guest && (
           <p className="-mt-1 px-1 text-[13px] leading-snug text-ink" data-testid="me-storage-note">
-            {tr(
-              '보관 기간: 앱을 지우기 전까지 · 지우기: 브라우저 설정 › 사이트 데이터 삭제 (백업 파일은 파일 관리자 › 다운로드)',
-              'Kept until the app is gone · Delete: browser settings › site data (backup: Files › Downloads)',
-            )}
+            <span className="block">
+              {tr(
+                '보관 기간: 앱을 지우기 전까지 · 백업: 파일 관리자 › 다운로드',
+                'Kept until the app is gone · Backup: Files › Downloads',
+              )}
+            </span>
+            <span className="block">
+              {tr('지우기: 브라우저 설정 › 사이트 데이터 삭제', 'Delete: browser settings › site data')}
+            </span>
           </p>
         )}
 
