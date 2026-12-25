@@ -27,7 +27,6 @@ import type { LiveFlight } from '../lib/flightSearch';
 import { currencyForDestination } from '../lib/planCurrency';
 import { takeFirstPlanNudge } from '../lib/guestNudge';
 import { takeSecondPlanNudge } from '../lib/guestNudge';
-import { LAYOUT } from '../lib/layout';
 import { uid } from '../lib/format';
 
 function defaultDates(kind: PlanKind): { start: string; end: string } {
@@ -425,11 +424,13 @@ export function NewPlanSheet({
         toast.show(tr('이 기기에만 저장돼요 · 1/2 백업 저장', 'Saved on this device only · 1/2 Save a backup'), 'success', { duration: 4200 });
       } else if (takeSecondPlanNudge(isGuest, plansBefore + 1)) {
         /* v23.124 ⑤ — 게스트 일정이 둘째가 된 순간 1회만 부드럽게 권한다(첫 일정 토스트와 배타).
-           v23.127 ① — 두 줄 토스트가 빈 일정 하단 칩(일행 초대·장소 투표)을 덮지 않게 위로 올린다(Gemini 1순위). */
+           v23.127 ① — 두 줄 토스트가 빈 일정 하단 칩(일행 초대·장소 투표)을 덮지 않게 위로 올린다(Gemini 1순위).
+           v23.128 ① — 1줄로 줄이고, 아래 영역(첫 장소 추가·AI 코스·추천 랜드마크·하단 칩)을 하나도 가리지 않도록
+           일정 화면의 상단 컴팩트 알약(placement 'top' · 헤더 자리 확보)으로 띄운다. */
         toast.show(
-          tr('일정이 쌓였어요 — 백업 저장 → 로그인 → 복원으로 계정에 옮겨 두세요', 'Plans are piling up — save backup → sign in → restore to move them to an account'),
+          tr('일정이 쌓였어요 — 백업 저장 → 로그인 → 복원', 'Plans are piling up — backup → sign in → restore'),
           'success',
-          { duration: 4600, lift: LAYOUT.toastLiftSecondPlanNudge },
+          { duration: 4600, placement: 'top', hint: false },
         );
       } else {
         toast.show(
@@ -477,11 +478,12 @@ export function NewPlanSheet({
         toast.show(tr('이 기기에만 저장돼요 · 1/2 백업 저장', 'Saved on this device only · 1/2 Save a backup'), 'success', { duration: 4200 });
       } else if (takeSecondPlanNudge(isGuest, quickPlansBefore + 1)) {
         /* v23.124 ⑤ — 게스트 일정이 둘째가 된 순간 1회만 부드럽게 권한다(첫 일정 토스트와 배타).
-           v23.127 ① — 빠른 시작 경로도 같은 lift(하단 칩 위로). */
+           v23.127 ① — 빠른 시작 경로도 같은 위치.
+           v23.128 ① — 빠른 시작 경로도 같은 1줄 문구 + 상단 알약(두 경로 동일). */
         toast.show(
-          tr('일정이 쌓였어요 — 백업 저장 → 로그인 → 복원으로 계정에 옮겨 두세요', 'Plans are piling up — save backup → sign in → restore to move them to an account'),
+          tr('일정이 쌓였어요 — 백업 저장 → 로그인 → 복원', 'Plans are piling up — backup → sign in → restore'),
           'success',
-          { duration: 4600, lift: LAYOUT.toastLiftSecondPlanNudge },
+          { duration: 4600, placement: 'top', hint: false },
         );
       } else {
         toast.show(

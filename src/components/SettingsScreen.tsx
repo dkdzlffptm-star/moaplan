@@ -506,7 +506,7 @@ export function SettingsScreen({
          * "3번 복원까지 마쳤는지"를 화면에서 확인해 준다. 확인을 누르면 지운다(자동 이관 아님).
          */}
         {restoreNotice && (
-          <section className="rounded-2xl border border-[#BFE3D2] bg-[#F2F8F4] p-2.5" data-testid="restore-complete-notice">
+          <section className="rounded-2xl border border-[#BFE3D2] bg-[#F2F8F4] px-2.5 py-2" data-testid="restore-complete-notice">
             <div className="flex items-start gap-2">
               <CheckCircle2 size={16} className="mt-0.5 shrink-0 text-[#0F8A65]" />
               <div className="min-w-0 flex-1">
@@ -523,7 +523,7 @@ export function SettingsScreen({
                 {/* v23.73 ③ — 복원 완료 확인 강화(GPT·Claude): 복원된 **일정 개수**를 굵은 알약으로 분명히 보여 준다. */}
                 {restoreNotice.plans > 0 && (
                   <p
-                    className="mt-0.5 inline-flex min-h-[24px] items-center gap-1 rounded-full bg-white px-2 py-0.5 text-[11px] font-extrabold text-[#0B6B4F] ring-1 ring-[#BFE3D2]"
+                    className="mt-0 inline-flex min-h-[24px] items-center gap-1 rounded-full bg-white px-2 py-0.5 text-[11px] font-extrabold text-[#0B6B4F] ring-1 ring-[#BFE3D2]"
                     data-testid="restore-complete-count"
                   >
                     <CheckCircle2 size={12} />
@@ -533,7 +533,7 @@ export function SettingsScreen({
                 {/* v23.120 ④ — 이관 완료 확인 보강(GPT): 복원된 일정 제목을 보여 주고, 홈에서 다시 확인하는 버튼을 둔다. */}
                 {restoreNotice.titles && restoreNotice.titles.length > 0 && (
                   <p
-                    className="mt-0.5 rounded-lg bg-white/70 px-2 py-0.5 text-[12px] font-semibold leading-snug text-[#0B6B4F]"
+                    className="mt-0 rounded-lg bg-white/70 px-2 py-0.5 text-[12px] font-semibold leading-snug text-[#0B6B4F]"
                     data-testid="restore-complete-titles"
                   >
                     <span className="font-extrabold">{tr('복원된 일정', 'Restored plans')}</span>
@@ -545,8 +545,12 @@ export function SettingsScreen({
                 <p className="mt-0.5 text-[12px] leading-snug text-[#0B6B4F]/90" data-testid="restore-complete-check">
                   {tr('홈에 새 일정이 보이면 완료예요 — 안 보이면 홈 새로 고침', 'A new plan on Home means it worked — if not, refresh Home')}
                 </p>
+                {/* v23.128 ② — 복원 확정 직후 기기 정리 팁 한 줄(Gemini). 배너 높이 계약(≤170) 안에 들도록 위 여백을 조금 모았다. */}
+                <p className="mt-0.5 text-[12px] leading-[15px] text-[#0B6B4F]/75" data-testid="restore-complete-file-tip">
+                  {tr('다운로드 폴더에 남은 임시 .json 파일은 지워도 돼요', 'The temporary .json left in Downloads can be deleted now')}
+                </p>
                 {/* v23.125 ③ — 두 버튼을 한 줄에 나란히 둔다(세로로 쌓던 두 줄이 배너를 키웠다). */}
-                <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                <div className="mt-0.5 flex flex-wrap items-center gap-1.5">
                   <button
                     type="button"
                     onClick={() => {

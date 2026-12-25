@@ -272,8 +272,10 @@ async function openOsaka({ blockGoogle }) {
     await popup?.close().catch(() => undefined);
     await wait(500);
     const toast = await page.evaluate(() => {
-      const el = document.querySelector('[data-testid="toast"], .toast, [role="status"]');
-      return document.body.innerText.includes('구글맵에서') ? document.body.innerText.match(/구글맵에서[^\n]*/)?.[0] ?? '' : (el?.textContent ?? '');
+      const el = document.querySelector('[data-testid="toast"]') ?? document.querySelector('.toast, [role="status"]');
+      const elText = (el?.textContent ?? '').replace(/\s+/g, ' ').trim();
+      if (elText) return elText;
+      return document.body.innerText.includes('구글맵에서') ? document.body.innerText.match(/구글맵에서[^\n]*/)?.[0] ?? '' : '';
     });
     record('C7 카드 길 찾기가 구글맵 길안내 주소로 열린다', /google\.com\/maps\/dir/.test(url), url || 'no popup');
     record('C8 해외 길찾기 토스트가 실제로 열린 화면을 말한다', /구글맵에서 길 안내를 열었어요/.test(toast), toast || 'no toast');

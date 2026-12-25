@@ -35,17 +35,16 @@ const read = (file: string) => readFileSync(file, 'utf8');
 const code = (file: string) => read(file).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 
 /* ① */
-check('① 07-second-plan-nudge 토스트 lift — LAYOUT.toastLiftSecondPlanNudge 96 · NewPlanSheet 만들기·빠른 시작 두 경로 모두 lift · 문구·4600ms 유지 · Toast lift 스타일', () => {
+check('① 07-second-plan-nudge 토스트 위치 — v23.128 ① 1줄 문구 + 상단 컴팩트 알약(placement top) ×2 경로(만들기·빠른 시작) · 4600ms · Toast lift 스타일 불변', () => {
   ok(LAYOUT.toastLiftSecondPlanNudge === 96, `lift 상수가 ${LAYOUT.toastLiftSecondPlanNudge} 이다`);
   const n = code('src/components/NewPlanSheet.tsx');
-  const uses = (n.match(/lift: LAYOUT\.toastLiftSecondPlanNudge/g) ?? []).length;
-  ok(uses === 2, `lift 를 쓰는 토스트 호출이 ${uses}곳이다(2곳이어야)`);
-  ok((n.match(/일정이 쌓였어요 — 백업 저장 → 로그인 → 복원으로 계정에 옮겨 두세요/g) ?? []).length === 2, '둘째 일정 토스트 문구가 2곳 그대로가 아니다');
-  ok((n.match(/duration: 4600, lift: LAYOUT\.toastLiftSecondPlanNudge/g) ?? []).length === 2, 'duration 4600 유지가 아니다');
-  ok(n.includes("import { LAYOUT } from '../lib/layout';"), 'LAYOUT import 가 없다');
+  ok((n.match(/일정이 쌓였어요 — 백업 저장 → 로그인 → 복원'/g) ?? []).length === 2, '둘째 일정 토스트 문구(1줄 · v23.128 ①)가 2곳 그대로가 아니다');
+  ok(!n.includes('복원으로 계정에 옮겨 두세요'), '옛 두 줄 문구가 남았다');
+  ok((n.match(/duration: 4600, placement: 'top', hint: false/g) ?? []).length === 2, "duration 4600 · placement 'top'·hint false 가 두 경로에 없다");
   const t = code('src/components/ui/Toast.tsx');
   ok(/toast\?\.lift[\s\S]{0,120}--toast-bottom, 88px\) \+ \$\{toast\.lift\}px/.test(t), 'Toast 가 lift 를 bottom 계산에 쓰지 않는다');
-  return `lift ${LAYOUT.toastLiftSecondPlanNudge}px ×2 경로(만들기·빠른 시작) · 문구·4600ms 유지`;
+  ok(t.includes("toast.placement === 'top'") && t.includes('data-top-toast'), 'Toast 상단 알약 배치가 없다');
+  return "1줄 문구 ×2 경로 · placement top ×2 · 4600ms · Toast lift/상단 알약 불변";
 });
 
 /* ② */
@@ -106,11 +105,11 @@ check('⑤ v23.127 라이브·1x 등록 — v23127-live 경로 · _mk-v23127-1x(
 check('⑥ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.127 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.127' && BUILD_TAG === 'v23.127', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.128' && BUILD_TAG === 'v23.128', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.127', pkg.version);
+  ok(pkg.version === '0.8.128', pkg.version);
   return `${pkg.version} (${BUILD_TAG}) · SW ${SW_CACHE_VERSION} · 검사 3종`;
 });
 

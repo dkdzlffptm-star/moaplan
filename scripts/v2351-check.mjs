@@ -274,7 +274,7 @@ try {
      계약은 '지금 그려진 지도'와 배지가 일치하는 것이므로, data-map-active 와 대조한다. */
   const active = await pB.evaluate(() => document.querySelector('[data-map-active]')?.getAttribute('data-map-active') ?? '');
   /* v23.67 ② — 펼짐 배지가 한 줄에 들어가도록 출처 배지 표기를 'OSM' 으로 줄였다(전체 이름은 title·근거 상자). */
-  const expectSource = active === 'google' ? 'Google' : active === 'kakao' ? 'Kakao' : 'OSM';
+  const expectSource = active === 'google' ? '구글' : active === 'kakao' ? '카카오' : 'OSM';
   record('⑧ 지도 출처 배지(지금 그려진 지도와 일치)', Boolean(badges?.source) && badges.source.text.includes(expectSource), `${badges?.source?.text ?? '없음'} · data-map-active="${active}"`);
   record('⑧ 이동시간 추정 배지 + 근거 title', Boolean(badges?.eta) && /추정/.test(badges.eta.text) && /4km/.test(badges.eta.title), `${badges?.eta?.text} · ${badges?.eta?.title?.slice(0, 40)}`);
   record('⑧ 장소 데이터 한계 배지', Boolean(badges?.place) && /이름·좌표/.test(badges.place.text) && /영업시간/.test(badges.place.title), badges?.place?.text ?? '없음');

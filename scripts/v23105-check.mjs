@@ -6,7 +6,7 @@
  *   ③ 05b 페이월 360 아코디언 펼침 — 끝까지 스크롤 시 약관 마지막 줄이 고정 CTA 위로 12px+ 여유 · CTA pt 10px/pb 16px ·
  *      CTA '결제 없이 30일 체험 켜기' 유지 · 390/360 넘침 0
  *   ④ 06b 로그인 직후 마이 — 3단계 체크리스트 유지 · 중복 파란 한 줄(me-login-restore-hint) 0 · 390
- *   ⑤ 장소 카드·상세 출처 줄 — 'OSM 기반 · 평점·영업시간 없음 · 직선거리 추정' 12px · 390·360 모두 1줄(h≤18) · 넘침 0
+ *   ⑤ 장소 카드·상세 출처 줄 — 'OSM · 평점 없음 · 구글맵에서 확인 · 직선거리 추정' 12px · 390·360 모두 1줄(h≤18) · 넘침 0
  *   ⑥ 버전 0.8.126 (v23.126) · ⑦ pageerror 0
  *
  *   npm run build:demo && npm run verify:v23105
@@ -278,8 +278,8 @@ try {
       await p.waitForTimeout(450);
       const s = await readSrc('item-data-source');
       record(
-        `⑤-1 ${w}px — 장소 카드 출처 줄: 'OSM 기반 · 평점·영업시간 없음 · 직선거리 추정' 12px · 1줄(h≤18) · 넘침 0`,
-        Boolean(s) && s?.text === 'OSM 기반 · 평점·영업시간 없음 · 직선거리 추정' && s?.fs === 12 && s?.lines === 1 && (s?.h ?? 99) <= 18 && (s?.scrollW ?? 999) <= w,
+        `⑤-1 ${w}px — 장소 카드 출처 줄: 'OSM · 평점 없음 · 구글맵에서 확인 · 직선거리 추정' 12px · 1줄(h≤18) · 넘침 0`,
+        Boolean(s) && s?.text === 'OSM · 평점 없음 · 구글맵에서 확인 · 직선거리 추정' && s?.fs === 12 && s?.lines === 1 && (s?.h ?? 99) <= 18 && (s?.scrollW ?? 999) <= w,
         s ? `"${s.text}" fs=${s.fs} h=${s.h} lines=${s.lines} sw/cw=${s.sw}/${s.cw} · scrollW=${s.scrollW}` : '출처 줄 없음',
       );
       if (w === 390) await shot(p, '05-item-data-source-390');
@@ -296,7 +296,7 @@ try {
       const s = await readSrc('place-data-source');
       record(
         `⑤-2 ${w}px — 장소 상세 출처 줄: 같은 문구 12px · 1줄(h≤18) · 넘침 0`,
-        Boolean(s) && s?.text === 'OSM 기반 · 평점·영업시간 없음 · 직선거리 추정' && s?.fs === 12 && s?.lines === 1 && (s?.h ?? 99) <= 18 && (s?.scrollW ?? 999) <= w,
+        Boolean(s) && s?.text === 'OSM · 평점 없음 · 구글맵에서 확인 · 직선거리 추정' && s?.fs === 12 && s?.lines === 1 && (s?.h ?? 99) <= 18 && (s?.scrollW ?? 999) <= w,
         s ? `"${s.text}" fs=${s.fs} h=${s.h} lines=${s.lines} · scrollW=${s.scrollW}` : '상세 출처 줄 없음',
       );
       if (w === 390) await shot(p, '05c-place-data-source-390');

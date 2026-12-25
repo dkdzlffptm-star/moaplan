@@ -4,7 +4,7 @@
  *   ② 360px 하단 여백 — 00-home 리스트 하단 pb 150→190px(+40) · ProModal 고정 CTA pt-2.5/pb-4 · mt-4
  *   ③ 중복 문구 2곳 다이어트 — 06b 파란 한 줄(me-login-restore-hint) 제거(체크리스트에 흡수) ·
  *      00-home 부제(home.purpose)에서 제목과 겹치는 '링크로 함께 짜…여행·모임 일정' 제거
- *   ④ 타임라인 출처 줄 1줄 축약 — 'OSM 기반 · 평점·영업시간 없음 · 직선거리 추정'(item-data-source truncate · place-data-source)
+ *   ④ 타임라인 출처 줄 1줄 축약 — 'OSM · 평점 없음 · 구글맵에서 확인 · 직선거리 추정'(item-data-source truncate · place-data-source)
  *   ⑤ 게스트 이관 안내 로그인 직전 1회 — guest-sheet-login-note 문장 정리(긍정 경로 + 자동 이관 아님 + 카카오 새 계정)
  *   ⑥ 무료 원칙·보류 항목 불변 · animate-spin motion-reduce 동반
  *
@@ -40,8 +40,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.127', BUILD_TAG);
-  ok(pkg.version === '0.8.127', pkg.version);
+  ok(BUILD_TAG === 'v23.128', BUILD_TAG);
+  ok(pkg.version === '0.8.128', pkg.version);
   for (const name of ['verify:v23105:unit', 'verify:v23105', 'v23105-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -82,12 +82,12 @@ check("③ 중복 문구 다이어트 — 06b 파란 한 줄(me-login-restore-hi
 });
 
 /* ④ */
-check("④ 타임라인 출처 줄 1줄 축약 — 'OSM 기반 · 평점·영업시간 없음 · 직선거리 추정' (item-data-source truncate · place-data-source 12px)", () => {
+check("④ 타임라인 출처 줄 1줄 축약 — 'OSM · 평점 없음 · 구글맵에서 확인 · 직선거리 추정' (item-data-source truncate · place-data-source 12px)", () => {
   const tl = code('src/components/plan/TimelineTab.tsx');
   ok(/data-testid="item-data-source"/.test(tl), 'item-data-source 가 없다');
   const tlAt = tl.indexOf('data-testid="item-data-source"');
   const tlBlock = tl.slice(tlAt - 900, tlAt + 700);
-  ok(/OSM 기반 · 평점·영업시간 없음 · 직선거리 추정/.test(tlBlock), '해외 문구가 다르다');
+  ok(/OSM · 평점 없음 · 구글맵에서 확인 · 직선거리 추정/.test(tlBlock), '해외 문구가 다르다');
   ok(/이름·좌표만 저장 · 평점·영업시간 없음 · 직선거리 추정/.test(tlBlock), '국내 문구가 다르다');
   ok(!/장소 정보 · OpenStreetMap 기반/.test(tl), '긴 출처 문구가 남았다');
   ok(/className="mt-0\.5 truncate text-\[12px\] leading-snug text-ink-mute" data-testid="item-data-source"/.test(tl), 'item-data-source 가 12px 한 줄(truncate) 클래스가 아니다');
@@ -96,12 +96,12 @@ check("④ 타임라인 출처 줄 1줄 축약 — 'OSM 기반 · 평점·영업
   ok(/data-testid="place-data-source"/.test(pl), 'place-data-source 가 없다');
   const plAt = pl.indexOf('data-testid="place-data-source"');
   const plBlock = pl.slice(plAt - 700, plAt + 600);
-  ok(/OSM 기반 · 평점·영업시간 없음 · 직선거리 추정/.test(plBlock) && /이름·좌표만 저장 · 평점·영업시간 없음 · 직선거리 추정/.test(plBlock), '장소 상세 출처 문구가 다르다');
+  ok(/OSM · 평점 없음 · 구글맵에서 확인 · 직선거리 추정/.test(plBlock) && /이름·좌표만 저장 · 평점·영업시간 없음 · 직선거리 추정/.test(plBlock), '장소 상세 출처 문구가 다르다');
   ok(/mt-1\.5 text-\[12px\] leading-snug text-ink-mute" data-testid="place-data-source"/.test(pl), 'place-data-source 가 12px 가 아니다');
   ok(!/장소 정보 · OpenStreetMap 기반/.test(pl), '장소 상세에 긴 출처 문구가 남았다');
   const chk = read('scripts/v23105-check.mjs');
   ok(/item-data-source/.test(chk) && /place-data-source/.test(chk) && /1줄|lines === 1|h <= 18/.test(chk), '화면 검사가 출처 줄 1줄 유지를 확인하지 않는다');
-  return "카드 = truncate 12px · 상세 = 12px · 'OSM 기반 · 평점·영업시간 없음 · 직선거리 추정' / 국내 '이름·좌표만 저장 …'";
+  return "카드 = truncate 12px · 상세 = 12px · 'OSM · 평점 없음 · 구글맵에서 확인 · 직선거리 추정' / 국내 '이름·좌표만 저장 …'";
 });
 
 /* ⑤ */

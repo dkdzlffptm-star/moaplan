@@ -102,8 +102,9 @@ export function RouteMap({
    */
   const fitTopPadding = canSwitchMap && overseas ? 64 : undefined;
   const [activeMap, setActiveMap] = useState<MapChoice | null>(null);
-  /** v23.77 ② — 지금 그려진 지도의 출처 한 단어(배지·접힌 메타 토글·자세히가 같은 값을 쓴다). */
-  const mapSourceLabel = activeMap === 'google' ? 'Google' : activeMap === 'kakao' ? 'Kakao' : 'OSM';
+  /** v23.77 ② — 지금 그려진 지도의 출처 한 단어(배지·접힘 메타 토글·자세히가 같은 값을 쓴다).
+   *  v23.128 ⑤ — Google/Kakao 를 한글 '구글'·'카카오'로 줄여 390px 배지 한 줄 여유를 7→30px대로 넓힌다(탭 라벨 '구글맵'·'카카오맵'과도 통일). */
+  const mapSourceLabel = activeMap === 'google' ? trText('구글', 'Google') : activeMap === 'kakao' ? trText('카카오', 'Kakao') : 'OSM';
   /**
    * v23.52 ① — 배지의 '근거'를 폰에서 읽을 수 있게.
    * v23.51 은 근거를 `title`(툴팁)에만 두었는데, 3자 평가(Claude·Gemini)가 "툴팁은 폰에서 안 보인다"고
@@ -764,19 +765,19 @@ export function RouteMap({
                     type="button"
                     aria-expanded={badgeDetail === 'source'}
                     onClick={() => toggleBadge('source')}
-                    className={`relative shrink-0 whitespace-nowrap rounded-full bg-[#F2F4F6] px-1.5 py-0 text-[12px] font-bold tracking-tight text-ink-soft after:absolute after:-bottom-[13px] after:-top-[13px] after:left-0 after:right-0 after:content-[''] max-[380px]:px-1 ${badgeDetail === 'source' ? 'ring-1 ring-brand/40' : ''}`}
+                    className={`relative shrink-0 whitespace-nowrap rounded-full bg-[#F2F4F6] px-1.5 py-0 text-[12px] font-bold tracking-tight text-ink-soft after:absolute after:-bottom-[13px] after:-top-[4px] after:left-0 after:right-0 after:content-[''] max-[380px]:px-1 ${badgeDetail === 'source' ? 'ring-1 ring-brand/40' : ''}`}
                     title={trText(sourceDetail.ko, sourceDetail.en)}
                     data-testid="map-badge-source"
                   >
                     {/* v23.67 ② — 펼침 배지가 한 줄에 들어가도록 출처 표기를 'OSM' 으로 줄인다.
                         전체 이름(OpenStreetMap)과 근거는 title·누르면 열리는 근거 상자에 그대로 있다. */}
-                    {trText('지도', 'Map')} · {activeMap === 'google' ? 'Google' : activeMap === 'kakao' ? 'Kakao' : 'OSM'}
+                    {trText('지도', 'Map')} · {activeMap === 'google' ? trText('구글', 'Google') : activeMap === 'kakao' ? trText('카카오', 'Kakao') : 'OSM'}
                   </button>
                   <button
                     type="button"
                     aria-expanded={badgeDetail === 'eta'}
                     onClick={() => toggleBadge('eta')}
-                    className={`relative shrink-0 whitespace-nowrap rounded-full bg-[#F2F4F6] px-1.5 py-0 text-[12px] font-bold tracking-tight text-ink-soft after:absolute after:-bottom-[13px] after:-top-[13px] after:left-0 after:right-0 after:content-[''] max-[380px]:px-1 ${badgeDetail === 'eta' ? 'ring-1 ring-brand/40' : ''}`}
+                    className={`relative shrink-0 whitespace-nowrap rounded-full bg-[#F2F4F6] px-1.5 py-0 text-[12px] font-bold tracking-tight text-ink-soft after:absolute after:-bottom-[13px] after:-top-[4px] after:left-0 after:right-0 after:content-[''] max-[380px]:px-1 ${badgeDetail === 'eta' ? 'ring-1 ring-brand/40' : ''}`}
                     title={trText(BADGE_DETAIL.eta.ko, BADGE_DETAIL.eta.en)}
                     data-testid="map-badge-eta"
                   >
@@ -786,7 +787,7 @@ export function RouteMap({
                     type="button"
                     aria-expanded={badgeDetail === 'place'}
                     onClick={() => toggleBadge('place')}
-                    className={`relative shrink-0 whitespace-nowrap rounded-full bg-[#F2F4F6] px-1.5 py-0 text-[12px] font-bold tracking-tight text-ink-soft after:absolute after:-bottom-[13px] after:-top-[13px] after:left-0 after:right-0 after:content-[''] max-[380px]:px-1 ${badgeDetail === 'place' ? 'ring-1 ring-brand/40' : ''}`}
+                    className={`relative shrink-0 whitespace-nowrap rounded-full bg-[#F2F4F6] px-1.5 py-0 text-[12px] font-bold tracking-tight text-ink-soft after:absolute after:-bottom-[13px] after:-top-[4px] after:left-0 after:right-0 after:content-[''] max-[380px]:px-1 ${badgeDetail === 'place' ? 'ring-1 ring-brand/40' : ''}`}
                     title={trText(BADGE_DETAIL.place.ko, BADGE_DETAIL.place.en)}
                     data-testid="map-badge-place"
                   >
@@ -796,7 +797,7 @@ export function RouteMap({
                     type="button"
                     aria-expanded={badgeDetail === 'transit'}
                     onClick={() => toggleBadge('transit')}
-                    className={`relative shrink-0 whitespace-nowrap rounded-full bg-[#FFF7E8] px-1.5 py-0 text-[12px] font-bold tracking-tight text-[#9A6A00] after:absolute after:-bottom-[13px] after:-top-[13px] after:left-0 after:right-0 after:content-[''] max-[380px]:px-1 ${badgeDetail === 'transit' ? 'ring-1 ring-[#B4780A]/40' : ''}`}
+                    className={`relative shrink-0 whitespace-nowrap rounded-full bg-[#FFF7E8] px-1.5 py-0 text-[12px] font-bold tracking-tight text-[#9A6A00] after:absolute after:-bottom-[13px] after:-top-[4px] after:left-0 after:right-0 after:content-[''] max-[380px]:px-1 ${badgeDetail === 'transit' ? 'ring-1 ring-[#B4780A]/40' : ''}`}
                     title={trText(BADGE_DETAIL.transit.ko, BADGE_DETAIL.transit.en)}
                     data-testid="map-badge-transit"
                   >

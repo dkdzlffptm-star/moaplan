@@ -384,11 +384,11 @@ function SortableItem({
            * v23.106 ③ — 390px 에서 두 줄로 꺾이지 않도록 '장소 정보 · OpenStreetMap'을 'OSM'으로 줄여 한 줄로 유지한다.
            */}
           {!simpleMemo && cardCoords && (
-            <p className="mt-0.5 truncate text-[12px] leading-snug text-ink-mute" data-testid="item-data-source" title={abroadTarget ? tr('장소 정보 · OSM 기반 · 평점·영업시간 없음 · 직선거리 추정', 'Place data · from OSM · no ratings or hours · straight-line estimate') : tr('장소 정보 · 이름·좌표만 저장 · 평점·영업시간 없음 · 직선거리 추정', 'Place data · name and coordinates only · no ratings or hours · straight-line estimate')}>
+            <p className="mt-0.5 truncate text-[12px] leading-snug text-ink-mute" data-testid="item-data-source" title={abroadTarget ? tr('장소 정보 · OSM 기반 · 평점 없음 · 구글맵에서 확인 · 직선거리 추정', 'Place data · from OSM · no ratings · check Google Maps · straight-line estimate') : tr('장소 정보 · 이름·좌표만 저장 · 평점·영업시간 없음 · 직선거리 추정', 'Place data · name and coordinates only · no ratings or hours · straight-line estimate')}>
               {abroadTarget
                 ? tr(
-                    'OSM 기반 · 평점·영업시간 없음 · 직선거리 추정',
-                    'from OSM · no ratings or hours · straight-line estimate',
+                    'OSM · 평점 없음 · 구글맵에서 확인 · 직선거리 추정',
+                    'from OSM · no ratings · check Google Maps · straight-line',
                   )
                 : tr(
                     '이름·좌표만 저장 · 평점·영업시간 없음 · 직선거리 추정',

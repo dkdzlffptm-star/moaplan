@@ -152,8 +152,8 @@ check("⑤ 게스트 백업 안내 시점 최적화 — takeSecondPlanNudge: 게
   ok(/import \{ takeFirstPlanNudge \} from '\.\.\/lib\/guestNudge';/.test(np), '첫 일정 import 계약이 깨졌다');
   ok((np.match(/takeFirstPlanNudge\(isGuest\)/g) ?? []).length === 2, '첫 일정 안내가 두 경로에 그대로 있어야 한다');
   ok((np.match(/takeSecondPlanNudge\(isGuest, (plansBefore|quickPlansBefore) \+ 1\)/g) ?? []).length === 2, '두 생성 경로에 둘째 일정 안내가 없다');
-  ok((np.match(/일정이 쌓였어요 — 백업 저장 → 로그인 → 복원으로 계정에 옮겨 두세요/g) ?? []).length === 2, '둘째 일정 토스트 문구가 두 경로에 없다');
-  ok(np.includes('Plans are piling up — save backup → sign in → restore to move them to an account'), '영문 문구가 없다');
+  ok((np.match(/일정이 쌓였어요 — 백업 저장 → 로그인 → 복원'/g) ?? []).length === 2, '둘째 일정 토스트 문구가 두 경로에 없다');
+  ok(np.includes('Plans are piling up — backup → sign in → restore'), '영문 문구가 없다');
   ok((np.match(/duration: 4600/g) ?? []).length === 2, '토스트 표시 시간(4600ms)이 두 경로에 없다');
   ok((np.match(/else if \(takeSecondPlanNudge\(/g) ?? []).length === 2, '첫 일정 토스트와 배타(else if)가 아니다 — 단일 토스트 슬롯을 덮는다');
   ok((np.match(/= \(await db\.listPlans\(\)\)\.length/g) ?? []).length === 2, '만들기 전 일정 수를 세지 않는다');
@@ -180,11 +180,11 @@ check('⑥ v23.126 라이브·1x 등록 — v23124-live-shots(로그인 캡처 �
 check('⑦ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.126 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.127' && BUILD_TAG === 'v23.127', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.128' && BUILD_TAG === 'v23.128', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.127', pkg.version);
+  ok(pkg.version === '0.8.128', pkg.version);
   return `${pkg.version} (${BUILD_TAG}) · SW ${SW_CACHE_VERSION} · 검사 3종`;
 });
 

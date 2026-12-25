@@ -43,8 +43,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.127', BUILD_TAG);
-  ok(pkg.version === '0.8.127', pkg.version);
+  ok(BUILD_TAG === 'v23.128', BUILD_TAG);
+  ok(pkg.version === '0.8.128', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -114,7 +114,7 @@ check("⑤ 상단 토스트 조작법 첫 1~2회 노출 — toast-first-hint(토
   const css = read('src/index.css');
   ok(/const TOAST_HINT_KEY = 'moaplan\.toastHint\.v1';/.test(toast) && /const TOAST_HINT_LIMIT = 2;/.test(toast), '안내 횟수 키·상한(2)이 없다');
   ok(/const \[firstHint, setFirstHint\] = useState\(false\);/.test(toast), 'firstHint 상태가 없다');
-  ok(/if \(options\.placement === 'top' && !options\.action\)/.test(toast), '상단 알약만 첫 안내 대상으로 거르지 않는다');
+  ok(/if \(options\.placement === 'top' && !options\.action && options\.hint !== false\)/.test(toast), '상단 알약만 첫 안내 대상으로 거르지 않는다(v23.128 ① hint:false 예외 포함)');
   ok(/seen < TOAST_HINT_LIMIT/.test(toast) && /localStorage\.setItem\(TOAST_HINT_KEY, String\(seen \+ 1\)\)/.test(toast), '보여 준 횟수를 세어 2회로 제한하지 않는다');
   ok(/data-testid="toast-first-hint"/.test(toast) && /누르면 닫기 · 길게 누르면 유지/.test(toast), '첫 안내 줄이 없다');
   const hintAt = toast.indexOf('data-testid="toast-first-hint"');

@@ -1761,8 +1761,8 @@ export function PlaceSheet({
             <p className="mt-1.5 text-[12px] leading-snug text-ink-mute" data-testid="place-data-source">
               {overseas
                 ? tr(
-                    'OSM 기반 · 평점·영업시간 없음 · 직선거리 추정',
-                    'from OSM · no ratings or hours · straight-line estimate',
+                    'OSM · 평점 없음 · 구글맵에서 확인 · 직선거리 추정',
+                    'from OSM · no ratings · check Google Maps · straight-line',
                   )
                 : tr(
                     '이름·좌표만 저장 · 평점·영업시간 없음 · 직선거리 추정',

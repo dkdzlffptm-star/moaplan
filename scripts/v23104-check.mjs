@@ -324,8 +324,8 @@ try {
       return { text: (src.innerText ?? '').replace(/\s+/g, ' ').trim(), fs: parseFloat(cs.fontSize), h: Math.round(r.height), itemH: Math.round(itemR.height), scrollW: document.documentElement.scrollWidth };
     });
     record(
-      "⑤-1 390px — 장소 카드 데이터 출처 한 줄(item-data-source): 'OSM 기반 · 평점·영업시간 없음 · 직선거리 추정' 12px · 카드 안 · 넘침 0",
-      Boolean(srcRead) && /OSM 기반/.test(srcRead?.text ?? '') && /평점·영업시간 없음/.test(srcRead?.text ?? '') && /직선거리 추정/.test(srcRead?.text ?? '') && srcRead?.fs === 12 && (srcRead?.scrollW ?? 999) <= 390,
+      "⑤-1 390px — 장소 카드 데이터 출처 한 줄(item-data-source): 'OSM · 평점 없음 · 구글맵에서 확인 · 직선거리 추정' 12px · 카드 안 · 넘침 0",
+      Boolean(srcRead) && /OSM ·/.test(srcRead?.text ?? '') && /평점 없음/.test(srcRead?.text ?? '') && /구글맵에서 확인/.test(srcRead?.text ?? '') && /직선거리 추정/.test(srcRead?.text ?? '') && srcRead?.fs === 12 && (srcRead?.scrollW ?? 999) <= 390,
       srcRead ? `"${srcRead.text}" fs=${srcRead.fs} h=${srcRead.h} itemH=${srcRead.itemH} · scrollW=${srcRead.scrollW}` : '출처 줄 없음',
     );
     await shot(p, '05-item-data-source-390');
@@ -342,7 +342,7 @@ try {
     });
     record(
       "⑤-2 390px — 장소 상세 시트에도 데이터 출처 한 줄(place-data-source · 12px · 같은 문구) · 넘침 0",
-      Boolean(placeSrc) && /OSM 기반/.test(placeSrc?.text ?? '') && /평점·영업시간 없음/.test(placeSrc?.text ?? '') && /직선거리 추정/.test(placeSrc?.text ?? '') && placeSrc?.fs === 12 && (placeSrc?.scrollW ?? 999) <= 390,
+      Boolean(placeSrc) && /OSM ·/.test(placeSrc?.text ?? '') && /평점 없음/.test(placeSrc?.text ?? '') && /구글맵에서 확인/.test(placeSrc?.text ?? '') && /직선거리 추정/.test(placeSrc?.text ?? '') && placeSrc?.fs === 12 && (placeSrc?.scrollW ?? 999) <= 390,
       placeSrc ? `"${placeSrc.text}" fs=${placeSrc.fs} h=${placeSrc.h} · scrollW=${placeSrc.scrollW}` : '상세 출처 줄 없음',
     );
     if (placeSrc) await shot(p, '05b-place-data-source-390');

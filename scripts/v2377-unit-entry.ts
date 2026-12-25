@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.127', BUILD_TAG);
-  ok(pkg.version === '0.8.127', pkg.version);
+  ok(BUILD_TAG === 'v23.128', BUILD_TAG);
+  ok(pkg.version === '0.8.128', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -82,7 +82,7 @@ check('② 지도 상단 바 한 줄 통합 — 제공자 탭 + 조작 버튼 �
 /* ③ */
 check('③ 지도 메타 접힘 상태 출처 한 단어 — `지도 안내 · 출처(${mapSourceLabel})` · activeMap 으로 OSM/Google/Kakao', () => {
   const rm = code('src/components/plan/RouteMap.tsx');
-  ok(/const mapSourceLabel = activeMap === 'google' \? 'Google' : activeMap === 'kakao' \? 'Kakao' : 'OSM';/.test(rm), 'mapSourceLabel 계산이 없다');
+  ok(/const mapSourceLabel = activeMap === 'google' \? trText\('구글', 'Google'\) : activeMap === 'kakao' \? trText\('카카오', 'Kakao'\) : 'OSM';/.test(rm), 'mapSourceLabel 계산이 없다');
   const toggleAt = rm.indexOf('data-testid="map-meta-toggle"');
   ok(toggleAt > 0, 'map-meta-toggle 이 없다');
   const block = rm.slice(toggleAt - 900, toggleAt + 500);
@@ -90,7 +90,7 @@ check('③ 지도 메타 접힘 상태 출처 한 단어 — `지도 안내 · �
   ok(/aria-expanded=\{metaOpen\}/.test(block) && /aria-controls="map-meta-body"/.test(block), 'aria 계약이 바뀌었다');
   ok(/지도 안내 · 데이터 출처/.test(rm) === false, '옛 문구(지도 안내 · 데이터 출처)가 남았다');
   /* 배지 출처 표기와 같은 값(OSM/Google/Kakao) — '자세히' 안내는 그대로 */
-  ok(/\{trText\('지도', 'Map'\)\} · \{activeMap === 'google' \? 'Google' : activeMap === 'kakao' \? 'Kakao' : 'OSM'\}/.test(rm), '배지 출처 표기가 바뀌었다');
+  ok(/\{trText\('지도', 'Map'\)\} · \{activeMap === 'google' \? trText\('구글', 'Google'\) : activeMap === 'kakao' \? trText\('카카오', 'Kakao'\) : 'OSM'\}/.test(rm), '배지 출처 표기가 바뀌었다');
   ok(!/map-note-more/.test(rm) && /map-meta-body/.test(rm) && /data-testid="map-note-detail"/.test(rm), "v23.80 ② 단일 메타 본문·상세 안내 계약이 사라졌다");
   return '접힘 토글 `지도 안내 · 출처(${mapSourceLabel})` ↔ 펼침 안내 접기 · OSM/Google/Kakao · aria 유지';
 });

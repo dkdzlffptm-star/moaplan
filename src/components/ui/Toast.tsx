@@ -23,6 +23,11 @@ export interface ToastOptions {
    */
   placement?: 'top' | 'bottom';
   /**
+   * v23.128 ① — 'top' 알약의 첫 사용 조작법 안내('누르면 닫기 · 길게 누르면 유지')를 이번 토스트에서 건너뛴다.
+   * 둘째 일정 백업 권유처럼 안내 튜토리얼 대상이 아닌 알약이 안내 횟수를 소모하지 않게 한다(기본 = 보여 줌).
+   */
+  hint?: boolean;
+  /**
    * v23.123 ① — 하단 토스트를 기본 위치(--toast-bottom)보다 이만큼(px) 더 위로 올린다.
    * 일정 화면의 '상태만' 첫 안내가 하단 고정 액션 바('+ 장소 추가'·메모)를 덮던 것을 바 위 16px 로 피한다.
    */
@@ -87,7 +92,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     if (timer.current) window.clearTimeout(timer.current);
     clearSuppress();
     /* v23.94 ④ — 상단 알약(닫을 수 있는 것)만 조작법을 처음 1~2회 보여 준다. */
-    if (options.placement === 'top' && !options.action) {
+    if (options.placement === 'top' && !options.action && options.hint !== false) {
       let seen = TOAST_HINT_LIMIT;
       try {
         const raw = localStorage.getItem(TOAST_HINT_KEY);
