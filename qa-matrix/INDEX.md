@@ -706,3 +706,24 @@
 | DB | `auth.users` **7계정 유지**(보호 7/7 · A10 21r1 게스트 204×3 + 라이브 151 검사 게스트 204 · directions:live·invite 게스트 204 → sweep(잔존 익명 1 삭제)) |
 | 배포 | main `9ea5c1c` → Vercel `assets/index-B56QNqPr.js`(CSS `index-BlHfeemn.css`) · gh-pages `assets/index-UIFENLoz.js`(CSS `index-D1EI_Ctq.css`) · 둘 다 0.8.132 (v23.132) · SW `moaplan-v23.132` |
 | 다음 후보 | v23.133: ① (Haiku 1순위) 외부 지도 길찾기 딥링크 좌표 자동 채우기 — 이미 좌표 포함 딥링크(v23.116 ③)로 중복 확인 ② (Haiku 3) 무료↔팀 패스 비교 한 장 — `pro-compare-glance` 기존 중복 확인 · 페이월 정보 밀도 ③ (Gemini) 지도 하단 컨트롤 밀도 추가 축소 — '외부 지도 길찾기'(googleRoute) ↔ '지도 앱으로 구글' 동일 목적지 중복 실측 ④ (GPT) 추정 시간·직선거리 의미 문장 일관성·계정 이전 확인 요약 ⑤ (Haiku 2) 로그인 없는 공유 데모 링크 — 공개 코스·읽기 전용 공유 범위 확인 ⑥ 구글맵 데모 키 한도 회복 시 정상 캡처 |
+
+## v23.133 (0.8.133) — 2026-12-26 05:32 정기 회차 · **디자인·UI 전면 개편** (1시간 주기 · 완료)
+
+| 항목 | 내용 |
+| --- | --- |
+| 회차 연원 | 2026-12-26 05:32 정기 회차(`scheduled-actions/🧪-모아플랜-정기-테스트/runs/20261225T183241Z`) · **사용자 12-26 05:28 "디자인 및 사용자ui를 사용자 친화적이게 대폭 개선해줘"** · 12-25 12:26 목표 9.5·1시간 주기 · 14:31 가중치(Gemini 20% · GPT 40% · Haiku 40%) · 12-22 19:50 무료·웹 범위 유지 |
+| 기준선 | v23.132(0.8.132) 3자 가중 8.58(8.6) · Gemini 8.9 / GPT-6 Luna 8.4 / Haiku 5.5 8.6 · 목표 9.5까지 −0.92 |
+| 표본 | `scripts/_pick-round14b7-unit.mjs` (seed 0x14b7 · 축별 비례 층화 · 1,900건 · 14r1~6 12,500 제외 잔여 9,937) → A01 303·A02 124·A03 113·A04 18·A05 569·A06 166·A07 100·A08 65·A09 82·A11 36·A12 39·A13 285 · 겹침 0 |
+| 단위 배치 | `v23.133-r14b7` — 475×4 청크(`--only`, 순차 c1~c4) · **1,900/1,900 통과 · 0 실패** |
+| 누적 | **14라운드 14,400 / 22,437** (7차 1,900 추가 · 겹침 0 · 잔여 8,037) |
+| A10 실서버 | 21라운드 2차 **180/180**(21r1 180 제외 824 풀 · seed 0x21b2 · rls 125·rpc 26·limit 29 · chunk1 91(169s) + chunk2 89(148s) · `--accounts qa-results/a10-r21b2-accounts.json --no-cleanup` → `_a10-cleanup 204×3` → `verify:accounts --sweep` → 7) → **21라운드 360/1,004 · 잔여 644** |
+| 결과 파일 | `qa-results/round14b7-c1~c4.json` · `round14b7-ids.json` · `a10-r21b2-c1~c2.json` · `a10-r21b2-ids.json` |
+| UX·배포 | v23.133(0.8.133) — **전면 디자인·UI 대개편**: ① 토큰(카드 22·히어로 26·박스/버튼 16px · 히어로 그라데이션 워시 · 알약 세그먼트 · 그라데이션 CTA · 하단 탭 선택 알약) ② 00-home(h1 24 · 히어로 56px 흰 타일/제목 19px · 목록 54px 타일/17px · 일행 초대 흰 바탕 브랜드 테두리 34px · AI 코스 블루→퍼플 그라데이션) ③ 03-map 길찾기 도크(map-directions-dock · 외부 지도 길찾기 brand-600 채움 흰 글씨 36px · 앱 링크 흰 알약 · 접힘 123px/펼침 390 160·360 182px) ④ 05h 장소 카드 20px 곡률·테두리·제목 15px·길 찾기 brand-600 채움 알약·지도 회색 알약 ⑤ 06a 브랜드 그라데이션 프로필 헤더 + 흰 통계 타일 ⑥ TravelBar 18px 카드 ⑦ BottomNav 선택 알약 |
+| 라이브·화면 | `v23133-live-shots` **151/151**(WAIT_SCALE=0.85 · 게스트 204 · 1x 46장 · quotaHit true OSM 폴백 · Open-Meteo HTTP 200 정상) · 화면 96/96(신규 `verify:v23133` 13/13 · `conc 2`) · 단위 98종 + 신규 `verify:v23133:unit` 8/8 · `verify:directions` 26/26 · `verify:ui` 42/0 · `verify:qa` 49/0 · `verify:pages` 44/44 · `verify:v2334` 13/13 · `verify:directions:live` 17/17 · `verify:invite` 47/47 |
+| 구계약 갱신 | 버전 리터럴(0.8.133 / v23.133) · v23119-check 360 펼침 map-note 200→215 · v2368-check 외부 길찾기 알약 brand-600 허용 · v2384/2385-check 버전 정규식 · v2373-unit 히어로 행 마커 · v2384-unit INVITE_PILL_CLASS · v2386-unit 히어로 메타 클래스 · v23104-unit h1 24px · v23117/2388-unit 각주→도크 · v23133-live-shots ⑤g mapTop ≤620 |
+| 교차검증 | Gemini 코드 리뷰(`.v23133_gemini_review_raw.md` · gemini-3.5-flash-lite · 49.3s · tokens 13,259 · diff 532줄) **[상]0 [중]0 [하]0 — 실결함 없음 승인(LGTM)** |
+| 외부 평가 | Gemini Pro 이미지 20장 **8.9**(9.0/9.2/9.1/8.8/8.6/8.9 · Helium · 1차 8.9 → 2차 20장 8.9 · "뚜렷한 상향(성공적 개편)") · GPT-6 Luna **8.3**(8.4/8.8/8.3/8.1/7.4/8.3 · 텍스트) · Haiku 5.5 **7.6**(7.5/8.0/8.0/8.5/6.0/7.6 · 텍스트) → **공식 가중 8.14 → 8.1 (−0.44) · 단순 8.27 → 8.3 · 목표 9.5까지 −1.36** |
+| DB | `auth.users` **7계정 유지**(보호 7/7 · A10 21r2 게스트 204×3 · 라이브 151 검사 게스트 204 · directions:live·invite 게스트 204 → sweep) |
+| 배포 | main `00173b2` → Vercel `assets/index-BoScur8t.js`(CSS `index-BpYGiClk.css`) · gh-pages `assets/index-Oc3K-Nrs.js`(CSS `index-C0fofKMA.css`) · 둘 다 0.8.133 (v23.133) · SW `moaplan-v23.133` |
+| 다음 후보 | v23.134: ① (Gemini 1순위) 03c 지도 펼침 밀도 다이어트(배지·기본 줄·근거·도크·구간 칩 한 상자) ② 0값 메타 표현 다듬기(대비 4.5:1 유지) ③ 게스트 이전 흐름 매끄럽게 ④ 대표 과업 실사용 점검 기록(무료·웹) ⑤ 이동 정보 한계 한곳 안내 점검 ⑥ 구글맵 한도 회복 시 정상 캡처 |
+| 산출물 | `qa-results/external_ai_evaluation_v23133.md` · `.v23133_eval_prompt_b1/b2/text.md` · `.v23133_eval_gemini_img.md` / `_gpt_text.md` / `_haiku_text.md` · `.v23133_gemini_review_raw.md` · `.v23133_src.diff` · `qa-results/v23133-live-1x/` |

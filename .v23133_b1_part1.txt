@@ -1,0 +1,7 @@
+모아플랜(MoaPlan) — 독립 제3자 AI 객관 평가 요청 (2026-12-26, v23.133) · 1차(메인 10장, 390×844)
+너는 이 앱과 아무 관계없는 독립 평가자다. 첨부한 화면 10장(순서: ①00-home ②05h-landmark-followup ③03-map-basic ④03c-map-badges-open ⑤04b-home-density ⑥05-paywall-boundary ⑦05b-paywall-example ⑧06a-me-top ⑨05-guest-save-sheet ⑩05c-sample-report)을 근거로 냉정하게 평가해 달라. 화면에 보이는 글자·간격·대비를 근거로 적어라.
+이번 회차는 사용자 지시(2026-12-26 05:28) "디자인 및 사용자ui를 사용자 친화적이게 대폭 개선해줘"에 따른 **전면 디자인·UI 대개편**이다. 화면에서 눈여겨볼 점: ①00-home — 히어로 카드가 옅은 블루·라벤더 그라데이션 워시(26px 곡률)이고 흰 56px 타일에 제목 19px, 목록 카드는 54px 타일·제목 17px·'일행 초대'가 흰 바탕 브랜드 테두리 알약, 필터 탭이 알약 세그먼트, 'AI 10초 코스'가 블루→퍼플 그라데이션 배너. ②05h — 장소 카드가 20px 곡률·연한 테두리, 제목 15px, 하단 '지도'는 회색 알약·'길 찾기'는 브랜드 채움 흰 글씨 알약. ③03-map-basic — 지도 아래 각주·외부 길찾기·앱 링크가 하나의 옅은 파랑 '길찾기 도크' 상자로 묶이고 '외부 지도 길찾기'가 브랜드 채움 흰 글씨 36px 알약. ④03c — 지도 안내를 펼쳐 배지 4개와 근거 상자가 열린 화면. ⑧06a-me-top — 프로필 카드가 브랜드 그라데이션 헤더 + 흰 글씨, 통계는 흰 타일.
+이 메시지에는 10장만 첨부했다. 이어지는 2차 메시지에서 보조 컷 10장(00-home-390-bottom · 00-home-360-bottom · 05b-paywall-example-360 · 00-home-360 · 11b-weather-normal-360 · 07-second-plan-nudge · 03c-map-eta-open · 03c-map-guide-autoclose · 06b-restore-complete-me · 06c-me-pro-beta-note)을 더 보내니, 먼저 1차 10장 기준 점수표를 내고 2차가 오면 확인해 최종 점수를 확정해 달라.
+
+[팩트 시트]
+- 앱: 모아플랜 — "링크 하나로 일행과 함께 짜는 여행·모임 일정". 모바일 퍼스트 웹앱(PWA). 앱스토어 미출시, 무료 호스팅(moaplan-app.vercel.app · dkdzlffptm-star.github.io/moaplan). 이번 평가 대상
