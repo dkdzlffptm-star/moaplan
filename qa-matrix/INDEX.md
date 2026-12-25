@@ -630,3 +630,21 @@
 | 외부 평가 | Gemini Pro 이미지 20장 **8.9**(8.9/9.1/8.9/9.0/8.8/8.9 · Helium · 후보 ①~④ PASS · ⑤ 부분) · GPT-6 Luna **8.7**(8.8/9.0/8.8/8.7/7.8/8.7 · +0.2) · Haiku 5.5 **8.1**(7.8/8.6/8.2/8.3/7.2/8.1 · ±0.0) → **공식 가중 평균(Gemini 20%·GPT 40%·Haiku 40%) 8.50 → 8.5**(+0.06 · 전회 8.44) · 단순 8.57 → 8.6 · 목표 9.5까지 가중 −1.00 |
 | DB | `auth.users` **7계정 유지**(보호 7/7 · A10 20r2 게스트 204×3 → sweep · 라이브 143 검사 게스트 204×2 · directions:live·invite 게스트 204×4 → sweep) |
 | 배포 | main `5564250` → Vercel `assets/index-4AHyTyLI.js` · gh-pages `assets/index-4XSLWsRD.js` · 둘 다 0.8.128 (v23.128) · SW `moaplan-v23.128` |
+
+## 14라운드 3차 / A10 20라운드 3차 실행 기록 (2026-12-25 · v23.129)
+
+| 항목 | 값 |
+| --- | --- |
+| 풀 | **14라운드 3차** — 14라운드 1·2차(round14b1+round14b2 3,800) 제외 잔여 18,637 (전체 비A10 22,437 풀) · **A10 20라운드 3차** — 20라운드 1·2차(a10-r20b1+r20b2 360) 제외 잔여 644 풀 |
+| 표본 | `scripts/_pick-round14b3-unit.mjs` (seed 0x14b3 · 축별 비례 층화 · 1,900건) → A01 303·A02 124·A03 113·A04 19·A05 568·A06 166·A07 100·A08 64·A09 82·A11 36·A12 40·A13 285 (1·2차 겹침 0) · `scripts/_pick-round20b3.mjs` (seed 0x20b3 · rls 125·rpc 26·limit 29 · 180건, 91+89) |
+| 단위 배치 | `v23.129-r14b3` — 475×4 청크(`--only`, 순차: c1~c4) · **1,900/1,900 통과 · 0 실패** |
+| 누적 | **14라운드 5,700 / 22,437** (1차 1,900 + 2차 1,900 + 3차 1,900 · 겹침 0 · 잔여 16,737) |
+| A10 실서버 | 20라운드 3차 **180/180**(rls 125·rpc 26·limit 29 · chunk1 91(143s) + chunk2 89(149s) · `--accounts qa-results/a10-r20b3-accounts.json --no-cleanup` → `_a10-cleanup 204×3` → `verify:accounts --sweep`) → **20라운드 누적 540/1,004 (잔여 464)** |
+| 결과 파일 | `qa-results/round14b3-c1~c4.json` · `qa-results/round14b3-ids.json` · `qa-results/a10-r20b3-c1~c2.json` · `qa-results/a10-r20b3-ids.json` |
+| UX·배포 | v23.129(0.8.129) — ① 상단 토스트 동안 `live-hint` display:none(토스트 종료 후 복귀 · spacer 38/56 불변) ② 해외 장소 출처 줄 ink-soft + '구글맵에서 확인' 구글맵 검색 딥링크(카드는 버튼 밖 `<a>` · 상세 place-data-source) ③ 05-guest-save-sheet 문구 압축(13px 안내 1줄 '복원하면 계정에 남아요 — 홈에 새 일정이 보이면 완료' · 번호 목록 단계 이름 제거 · 시트 485→467) ④ index.html OG·Twitter 메타 14종 ⑤ 지도 저작권 표기 대비(배경 0.94 · #2f3947 · 600) · 06a-me-top 보관 기간은 계약 유지로 기각 |
+| 라이브·화면 | `v23129-live-shots` **143/143**(게스트 204 · 1x 42장 · quotaHit true OSM 폴백 · Open-Meteo 429 정상 캡처 없음 · 429 mock 폴백 정상) · 화면 93/93(신규 verify:v23129 14/14) · 단위 96종 실패 0(신규 v23129:unit 8/8) · directions 26/26 · directions:live 17/17 · invite 47/47 · ui 42/0 · qa 49/0 · pages 44/44 · v2334 13/13 |
+| 구계약 갱신 | 버전 리터럴(0.8.129 / v23.129) · 게스트 시트 안내·경로 문구(단위 20여 파일 + v23121/v23125/v23126/v23127/v2389 check) · 해외 출처 줄 소스 리터럴(v23104/v23105/v23128 unit) · 상단 토스트 hint 간격(v23103 unit ③ · v23103-check ⑮ · v23129-live ⑬-2b) · v23129 신규 검사 3종 |
+| 교차검증 | Gemini 코드 리뷰(`.v23129_gemini_review_raw.md` · gemini-3.8-flash 503×2 → **gemini-3.5-flash-lite 대체** · 4.0s · tokens 7,741 · diff 268줄) **[상]0 [중]0 [하]0(의견 2) — 실결함 없음 승인(LGTM)** |
+| 외부 평가 | Gemini Pro 이미지 20장 **8.9**(9.0/9.1/8.9/8.6/8.7/8.9 · Helium · 1차 10장 8.7 → 2차 20장 8.9 · 후보 ①②③ PASS · ⑤ 조건부 PASS · ④ 확인 불가) · GPT-6 Luna **8.7**(8.8/9.0/8.7/8.5/8.0/8.7 · ±0.0) · Haiku 5.5 **8.2**(8.0/8.8/8.3/8.6/7.5/8.2 · +0.1) → **공식 가중 평균(Gemini 20%·GPT 40%·Haiku 40%) 8.54 → 8.5 (+0.04) · 단순 8.60 · 목표 9.5까지 −0.96** |
+| DB | `auth.users` **7계정 유지**(보호 7/7 · A10 20r3 게스트 204×3 → sweep · 라이브 143 검사 게스트 204 · directions:live·invite 게스트 204 → sweep) |
+| 배포 | main `7e82991` → Vercel `assets/index-U941qBEi.js` · gh-pages `assets/index-DmvuyD9G.js` · 둘 다 0.8.129 (v23.129) · SW `moaplan-v23.129` |
