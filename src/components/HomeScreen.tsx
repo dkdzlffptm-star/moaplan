@@ -64,7 +64,7 @@ type Filter = 'all' | 'daily' | 'travel';
  *   · 오른쪽 아래: '일행 초대' 라벨 알약(두 카드 같은 클래스)
  */
 const INVITE_PILL_CLASS =
-  "absolute bottom-3 right-3 flex min-h-[32px] items-center gap-1 rounded-full border border-brand-200 bg-brand-50 px-2.5 text-[12px] font-bold text-brand shadow-sm after:absolute after:-bottom-[6px] after:-top-[6px] after:left-0 after:right-0 after:content-[''] active:bg-white";
+  "absolute bottom-3 right-3 flex min-h-[34px] items-center gap-1 rounded-full border border-brand-200/70 bg-white px-3 text-[12px] font-bold text-brand-700 shadow-[0_2px_8px_rgba(49,134,255,0.14)] after:absolute after:-bottom-[5px] after:-top-[5px] after:left-0 after:right-0 after:content-[''] active:bg-brand-50";
 const EXAMPLE_BADGE_CLASS =
   'shrink-0 rounded-full bg-white px-1.5 py-[1px] text-[12px] font-bold text-ink-soft ring-1 ring-[#DDE1E6]';
 
@@ -131,7 +131,7 @@ function PlanCard({
     >
       <div className="flex items-start gap-3.5">
         <div
-          className={`flex h-[54px] w-[54px] shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-[#EEF5FF] to-[#F4F0FF] text-[26px] ${
+          className={`flex h-[54px] w-[54px] shrink-0 items-center justify-center overflow-hidden rounded-[18px] bg-gradient-to-br from-white via-[#F0F7FF] to-[#EFEAFF] text-[27px] ring-1 ring-[#E1EBFB] ${
             ended ? 'saturate-[0.55]' : ''
           }`}
         >
@@ -206,14 +206,14 @@ function PlanCard({
               )}
             </span>
           </div>
-          <h3 className="mt-1.5 truncate text-[16px] font-bold tracking-tight text-ink">{plan.title}</h3>
-          <p className="mt-0.5 truncate text-[12.5px] text-ink-mute">{formatRange(plan.start_date, plan.end_date)}</p>
+          <h3 className="mt-1.5 truncate text-[17px] font-bold leading-snug tracking-[-0.02em] text-ink">{plan.title}</h3>
+          <p className="mt-0.5 truncate text-[13px] font-medium leading-[18px] text-ink-soft">{formatRange(plan.start_date, plan.end_date)}</p>
           {/* v23.86 ② — 메타 줄 간격 정돈: 줄 간격 gap-y-1(4px)·line-height 16px·아이콘과 글자 사이 gap-1 로 목록 카드 기준을 통일. */}
           {/* v23.107 ③ — 360px 에서 메타 줄의 '예시' 알약이 아래 줄로 떨어지던 것: ≤380px 에서만 gap-x-1 로 좁혀 한 줄(오사카 목적지 45 + 항목 6개 56 + 예시 32 + 간격 8 = 141 ≤ 146)로 유지. */}
           <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 pr-[48px] text-[12px] font-medium leading-4 text-ink-mute max-[380px]:gap-x-1">
             {plan.destination && (
               <span className="inline-flex min-w-0 items-center gap-1">
-                <MapPin size={11} className="shrink-0" />
+                <MapPin size={11} className="shrink-0 text-brand" />
                 <span className="truncate">{planDestinationLabel(plan)}</span>
               </span>
             )}
@@ -610,18 +610,18 @@ export function HomeScreen({
     <button
       type="button"
       onClick={onOpenAi}
-      className="press mt-2.5 flex w-full items-center gap-2.5 rounded-2xl border border-[#E9EDF2] bg-white px-3 py-2.5 text-left shadow-card"
+      className="press mt-2.5 flex w-full items-center gap-2.5 rounded-card border border-brand-100 bg-gradient-to-r from-[#EEF5FF] via-[#F4F2FF] to-white px-3 py-2.5 text-left shadow-card"
       data-testid="home-quick-ai"
     >
-      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand">
-        <Sparkles size={15} />
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[13px] bg-gradient-to-br from-brand to-[#7B61FF] text-white shadow-[0_4px_10px_rgba(49,134,255,0.30)]">
+        <Sparkles size={16} />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="flex items-center gap-1.5 text-[12.5px] font-extrabold text-ink">
+        <span className="flex items-center gap-1.5 text-[13px] font-extrabold text-ink">
           {t('home.aiTitle')}
           {/* v23.49 ④ — '무료'라는 말 대신 **한도 숫자**를 적는다(계정당 2회). 남은 횟수까지 보여 준다. */}
           <span
-            className="rounded-full bg-surface px-1.5 py-0.5 text-[12px] font-extrabold text-brand"
+            className="rounded-full bg-white px-2 py-[2px] text-[12px] font-extrabold text-brand ring-1 ring-brand-100"
             data-testid="home-ai-free-badge"
             title={pro ? tr('팀 패스 — 횟수 제한 없음', 'Team Pass — no limit') : tr(`무료 AI 코스 ${AI_FREE_TRIES}회 중 ${aiFreeLeft}회 남음`, `${aiFreeLeft} of ${AI_FREE_TRIES} free AI courses left`)}
           >
@@ -641,7 +641,7 @@ export function HomeScreen({
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Logo size={30} />
-            <span className="text-[19px] font-extrabold tracking-tight text-ink">{t('app.name')}</span>
+            <span className="text-[19px] font-extrabold tracking-[-0.02em] text-ink">{t('app.name')}</span>
             <button
               type="button"
               onClick={() => setProOpen(true)}
@@ -675,7 +675,7 @@ export function HomeScreen({
               {t('home.statsSuffix', { total: plans?.length ?? 0 })}
             </p>
           </div>
-          <h1 className="mt-0.5 text-[22px] font-extrabold leading-tight tracking-tight text-ink">
+          <h1 className="mt-1 text-[24px] font-extrabold leading-[32px] tracking-[-0.03em] text-ink">
             {user.is_guest ? t('home.greetingGuest') : t('home.greeting', { name: user.name })}
           </h1>
           {/*
@@ -1116,21 +1116,21 @@ export function HomeScreen({
               {/* v23.73 ④ — 히어로 상단에서 '다가오는 일정 >' 텍스트 링크를 걷어내고(이미 첫 카드임) '예시' 배지는
                   아래 장소 수 줄 끝으로 내려, 제목이 먼저 읽히게 한다(Gemini: 상단 칩 4개가 빽빽). */}
             </span>
-            <div className="mt-2.5 flex items-center gap-2.5">
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-box bg-gradient-to-br from-brand-50 to-[#F4F0FF] text-[24px]">
+            <div className="mt-2.5 flex items-center gap-3">
+              <span className="flex h-[56px] w-[56px] shrink-0 items-center justify-center overflow-hidden rounded-[20px] bg-white text-[30px] shadow-[0_4px_14px_rgba(49,134,255,0.14)] ring-1 ring-white">
                 {hero.emoji}
               </span>
               <span className="min-w-0 flex-1">
-                <h3 className="truncate text-[18px] font-extrabold leading-snug tracking-[-0.02em] text-ink">
+                <h3 className="truncate text-[19px] font-extrabold leading-snug tracking-[-0.025em] text-ink">
                   {hero.title}
                 </h3>
-                <span className="mt-0.5 block truncate text-[12px] font-medium text-ink-mute">
+                <span className="mt-0.5 block truncate text-[13px] font-medium text-ink-soft">
                   {formatRange(hero.start_date, hero.end_date)}
                   {hero.destination ? ` · ${planDestinationLabel(hero)}` : ''}
                 </span>
               </span>
             </div>
-            <span className="mt-3 mr-[100px] flex items-center gap-1.5 rounded-box bg-subtle px-3 py-2 text-[12px] font-semibold leading-4 text-ink-soft">
+            <span className="mt-3 mr-[100px] flex items-center gap-1.5 rounded-box bg-white/80 px-3 py-2 text-[12px] font-semibold leading-4 text-ink-soft ring-1 ring-white">
               <MapPin size={12} className="shrink-0 text-brand" />
               <span className="truncate">{t('home.itemCount', { count: counts[hero.id] ?? 0 })}</span>
               {/* v23.84 ② — '예시' 알약을 목록 카드와 같은 모양으로(아래 줄 끝). 협업 상태는 위 상단 줄로 올렸다. */}

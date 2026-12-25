@@ -237,9 +237,9 @@ function SortableItem({
         )}
       </div>
       <div
-        className={`ml-1 min-w-0 flex-1 rounded-2xl px-2.5 py-2 shadow-card transition-shadow ${
+        className={`ml-1 min-w-0 flex-1 rounded-[20px] border border-[#EAEEF4] px-3 py-2.5 shadow-card transition-shadow ${
           simpleMemo
-            ? 'border border-[#F0E6D2] border-l-[3px] border-l-[#D9B979] bg-[#FFFDF6]'
+            ? 'border-[#F0E6D2] border-l-[3px] border-l-[#D9B979] bg-[#FFFDF6]'
             : 'bg-white'
         } ${nowState === 'now' ? 'ring-2 ring-brand/60 shadow-md' : nowState === 'past' ? 'opacity-55' : ''} ${isDragging ? 'ring-2 ring-brand/40 shadow-lg' : ''}`}
         data-memo={simpleMemo ? 'true' : undefined}
@@ -355,7 +355,7 @@ function SortableItem({
         </div>
 
         <button type="button" onClick={() => onEdit(item)} className="mt-0.5 block w-full text-left">
-          <h4 className="break-words text-[14px] font-bold leading-snug tracking-tight text-ink [overflow-wrap:anywhere]">{item.title}</h4>
+          <h4 className="break-words text-[15px] font-bold leading-snug tracking-[-0.02em] text-ink [overflow-wrap:anywhere]">{item.title}</h4>
           {(item.open_hours || closed || item.cost > 0) && (
             <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10.5px] text-ink-soft">
               {item.open_hours && (
@@ -418,22 +418,22 @@ function SortableItem({
             v23.33: 카드마다 버튼이 4개(대안·지도·길찾기·⋯)라 눈이 분산된다는 외부 평가에 따라
             '대안'은 ⋯ 메뉴로 옮겨 기본 줄을 3개(지도·길찾기·⋯)로 줄였다. 여행 준비 단계에서 낮은 빈도다. */}
         {!simpleMemo && (
-          <div className="mt-1.5 flex flex-wrap items-center gap-1 border-t border-[#F7F8FA] pt-1.5">
+          <div className="mt-2 flex flex-wrap items-center gap-1 border-t border-[#F1F4F8] pt-2">
             <button
               type="button"
               onClick={() => actions.onOpenItemMap(item)}
-              className="flex min-h-[36px] shrink-0 items-center gap-1 whitespace-nowrap rounded-lg border border-[#E5E8EB] bg-white px-2 text-[10.5px] font-bold text-ink-soft active:bg-[#F2F4F6]"
+              className="flex min-h-[36px] shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-[#F2F5F9] px-3 text-[12px] font-bold text-ink-soft active:bg-[#E6EBF2]"
               data-testid="item-map-open"
               aria-label={tr(`${item.title} 지도로 보기`, `View ${item.title} on a map`)}
             >
-              <MapPin size={11} className="shrink-0" /> {tr('지도', 'Map')}
+              <MapPin size={12} className="shrink-0" /> {tr('지도', 'Map')}
             </button>
             {/* 상세 시트를 거치지 않고 바로 길 안내 — 장소명·좌표가 있는 카드에만 */}
             {((item.title ?? '').trim() || (item.address ?? '').trim()) && (
               <button
                 type="button"
                 onClick={() => actions.onOpenDirections(item)}
-                className="flex min-h-[36px] shrink-0 items-center gap-1 whitespace-nowrap rounded-lg bg-[#EAF3FF] px-2 text-[10.5px] font-bold text-brand active:bg-[#DCEAFF]"
+                className="flex min-h-[36px] shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-brand-600 px-3 text-[12px] font-bold text-white shadow-[0_3px_8px_rgba(27,107,232,0.22)] active:bg-brand-700"
                 data-testid="item-directions"
                 aria-label={
                   abroadTarget
@@ -442,7 +442,7 @@ function SortableItem({
                 }
                 title={abroadTarget ? tr('구글맵으로 열려요', 'Opens in Google Maps') : undefined}
               >
-                <Compass size={11} className="shrink-0" /> {tr('길 찾기', 'Go')}
+                <Compass size={12} className="shrink-0" /> {tr('길 찾기', 'Go')}
               </button>
             )}
             <button

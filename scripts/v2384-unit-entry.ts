@@ -42,8 +42,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.132', BUILD_TAG);
-  ok(pkg.version === '0.8.132', pkg.version);
+  ok(BUILD_TAG === 'v23.133', BUILD_TAG);
+  ok(pkg.version === '0.8.133', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -80,7 +80,7 @@ check("② 복원 경로 1탭 — 마이 상단 me-backup-card(저장·복원 �
 /* ③ */
 check("③ 홈 카드 통일 — 두 카드 같은 INVITE_PILL_CLASS('일행 초대') · 같은 EXAMPLE_BADGE_CLASS('예시') · 협업 상태는 상단 줄 오른쪽", () => {
   const hs = code('src/components/HomeScreen.tsx');
-  ok(/const INVITE_PILL_CLASS =\s*"absolute bottom-3 right-3 flex min-h-\[32px\] items-center gap-1 rounded-full border border-brand-200 bg-brand-50 px-2\.5 text-\[12px\] font-bold text-brand shadow-sm/.test(hs), 'INVITE_PILL_CLASS 정의가 바뀌었다');
+  ok(/const INVITE_PILL_CLASS =\s*"absolute bottom-3 right-3 flex min-h-\[34px\] items-center gap-1 rounded-full border border-brand-200\/70 bg-white px-3 text-\[12px\] font-bold text-brand-700 shadow-\[0_2px_8px_rgba\(49,134,255,0\.14\)\]/.test(hs), 'INVITE_PILL_CLASS 정의가 바뀌었다');
   ok(/const EXAMPLE_BADGE_CLASS =\s*'shrink-0 rounded-full bg-white px-1\.5 py-\[1px\] text-\[12px\] font-bold text-ink-soft ring-1 ring-\[#DDE1E6\]'/.test(hs), 'EXAMPLE_BADGE_CLASS 정의가 바뀌었다');
   ok((hs.match(/className=\{INVITE_PILL_CLASS\}/g) ?? []).length === 2, '일행 초대 알약이 두 카드에 같은 클래스로 있지 않다');
   ok(!/flex h-8 w-8 items-center justify-center rounded-full border border-brand-200/.test(hs), '목록 카드의 아이콘 원형 초대 버튼이 남았다');

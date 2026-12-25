@@ -70,7 +70,7 @@ check("③ 03c 지도 안내 펼침 — 하단 '장소 추가'(timeline-action-b
   ok(/const bottom = Math\.max\(segs\.getBoundingClientRect\(\)\.bottom, action \? action\.getBoundingClientRect\(\)\.bottom : 0\);/.test(rm), '구간 목록·액션 바 중 아래 끝을 쓰지 않는다');
   ok(/const overlapPx = bottom - \(navTop - LAYOUT\.navTopGap\);/.test(rm), '탭바 위 여유 계산이 바뀌었다');
   ok(/id="map-meta-body" className="mt-0\.5"/.test(rm), '펼침 본문 위 여백이 2px 가 아니다');
-  ok(/<div className="mt-0">\s*<div className="space-y-0\.5 text-\[12px\] leading-snug text-ink-soft" data-testid="map-note-footnotes">/.test(rm), '각주 묶음 위 여백이 0 이 아니다');
+  ok(/<div className="mt-0">\s*<div className="[^"]*" data-testid="map-directions-dock">\s*<div className="space-y-0\.5 text-\[12px\] leading-snug text-ink-soft" data-testid="map-note-footnotes">/.test(rm), '각주 묶음 위 여백이 0 이 아니다');
   return '스크롤 목표 = max(구간 칩, 하단 장소 추가 바) · 여백 −4px(2+2)';
 });
 
@@ -110,11 +110,11 @@ check('⑥ 페이월 CTA 아래 아이폰 웹앱 체험 1줄 힌트 — 아코�
 check('⑦ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.126 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.132' && BUILD_TAG === 'v23.132', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.133' && BUILD_TAG === 'v23.133', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.132', pkg.version);
+  ok(pkg.version === '0.8.133', pkg.version);
   for (const name of ['verify:v23117:unit', 'verify:v23117', 'v23117-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }

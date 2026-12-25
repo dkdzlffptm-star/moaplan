@@ -198,7 +198,7 @@ export function TravelBar({
     <>
       {/* 현지 시각 · 날씨 · 환율 · 예보를 한 줄 가로 스크롤 칩으로 모은다 — 타임라인 카드가 첫 화면에 더 들어온다.
           v23.28: 오른쪽이 잘린 것처럼 보이지 않게, 더 볼 칩이 있을 때만 가장자리에 흐림(fade)을 준다. */}
-      <div className="mx-4 mb-1.5 rounded-2xl bg-white px-2 py-1 shadow-card" data-testid="travelbar">
+      <div className="mx-4 mb-2 rounded-[18px] border border-[#E9EDF2] bg-white px-2 py-1.5 shadow-card" data-testid="travelbar">
         <div className="relative">
         {/*
          * v23.83 ① — 칩 줄을 가로 스크롤에서 **줄바꿈**으로 바꾼다(외부 평가 실측: 오른쪽 '참고' 배지가 컨테이너 밖에서
@@ -211,7 +211,7 @@ export function TravelBar({
         >
           {showLocalTime && (
             <span
-              className="flex shrink-0 items-center gap-1 rounded-full bg-[#F2F7FF] px-2 py-1 text-[12px] text-ink-soft"
+              className="flex shrink-0 items-center gap-1 rounded-full bg-[#EEF5FF] px-2.5 py-1 text-[12px] text-ink-soft"
               data-testid="plan-local-time"
               title={`${planTz} · ${cityLabel} · ${offsetDiffLabel(planTz, getLang(), clock)}`}
             >
@@ -278,7 +278,7 @@ export function TravelBar({
           </button>
 
           {/* 환율 칩 — 본문을 누르면 1초 계산기, 톱니바퀴를 누르면 기존 환율 설정. */}
-          <span className="flex shrink-0 items-center rounded-full bg-[#F7F8FA] pl-1.5" data-testid="travelbar-fx">
+          <span className="flex shrink-0 items-center rounded-full bg-[#F2F5F9] pl-1.5" data-testid="travelbar-fx">
             <button
               type="button"
               onClick={() => (plan.currency === 'KRW' ? setOpen(true) : setFxOpen(true))}

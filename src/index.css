@@ -82,18 +82,24 @@
     @apply rounded-card border border-hairline bg-white shadow-card;
   }
 
-  /* 다가오는 일정 히어로 · 강조 카드 (v15) */
+  /*
+   * v23.133 — 전면 디자인 개편(사용자 지시 2026-12-26 05:28 "디자인 및 사용자ui를 사용자 친화적이게 대폭 개선해줘").
+   * 히어로(가장 임박한 일정) 카드: 옅은 블루→라벤더 워시 배경 + 넉넉한 곡률(26px)로 '여행 앱 첫 카드'의 주인공으로 만든다.
+   * list-card(일반 일정 카드)는 흰 바탕 + 부드러운 그림자로 위계를 한 단계 낮춘다.
+   */
   .hero-card {
-    @apply rounded-hero border border-[#DDE8FA] bg-white p-5 shadow-hero transition-transform duration-150 ease-out active:scale-[0.985];
+    @apply rounded-hero border border-[#D6E4FB] p-5 shadow-hero transition-transform duration-150 ease-out active:scale-[0.985];
+    background: linear-gradient(158deg, #e9f3ff 0%, #f4f0ff 30%, #ffffff 68%);
   }
 
   html.dark .hero-card {
     border-color: #243b5e;
+    background: #161c24;
     box-shadow: none;
   }
 
   .list-card {
-    @apply rounded-card border border-hairline bg-white shadow-card transition-transform duration-150 ease-out active:scale-[0.985];
+    @apply rounded-card border border-[#E9EDF2] bg-white shadow-card transition-transform duration-150 ease-out active:scale-[0.985];
   }
 
   .press {
@@ -109,11 +115,12 @@
   }
 
   .btn-primary {
-    @apply flex min-h-[46px] w-full items-center justify-center gap-2 rounded-btn bg-brand px-4 py-3 text-[16px] font-bold text-white shadow-[0_6px_16px_rgba(49,134,255,0.22)] transition-all duration-150 active:scale-[0.98] active:bg-brand-600 disabled:opacity-40;
+    @apply flex min-h-[48px] w-full items-center justify-center gap-2 rounded-btn bg-brand px-4 py-3 text-[16px] font-bold text-white shadow-[0_8px_20px_rgba(49,134,255,0.26)] transition-all duration-150 active:scale-[0.98] active:bg-brand-600 disabled:opacity-40;
+    background-image: linear-gradient(180deg, #3d8eff 0%, #2a7bf5 100%);
   }
 
   .btn-ghost {
-    @apply flex min-h-[44px] items-center justify-center gap-2 rounded-btn border border-hairline bg-subtle px-4 py-2.5 text-[15px] font-semibold text-ink-soft transition-all duration-150 active:scale-[0.98] active:bg-[#E4E8EE];
+    @apply flex min-h-[46px] items-center justify-center gap-2 rounded-btn border border-hairline bg-white px-4 py-2.5 text-[15px] font-semibold text-ink-soft shadow-card transition-all duration-150 active:scale-[0.98] active:bg-[#E4E8EE];
   }
 
   .btn-secondary {
@@ -130,17 +137,17 @@
     padding-bottom: max(0.25rem, env(safe-area-inset-bottom, 0px));
   }
 
-  /* 세그먼트 컨트롤 — 버튼에 data-active 를 넣는다 */
+  /* 세그먼트 컨트롤 — 버튼에 data-active 를 넣는다. v23.133: 알약(pill) 세그먼트 + 선택 항목은 흰 캡슐에 그림자 */
   .seg {
-    @apply grid rounded-btn border border-hairline/60 bg-subtle p-1;
+    @apply grid rounded-full border border-transparent bg-[#E9EDF3] p-1;
   }
 
   .seg-item {
-    @apply flex min-h-[38px] items-center justify-center gap-1.5 rounded-[10px] text-t5 font-semibold text-ink-mute transition-all duration-150;
+    @apply flex min-h-[36px] items-center justify-center gap-1.5 rounded-full text-t5 font-semibold text-ink-mute transition-all duration-150;
   }
 
   .seg-item[data-active='true'] {
-    @apply bg-white text-ink shadow-[0_1px_4px_rgba(25,31,40,0.08)];
+    @apply bg-white font-bold text-ink shadow-[0_2px_6px_rgba(25,31,40,0.10)];
   }
 
   html.dark .seg-item[data-active='true'] {
@@ -159,8 +166,10 @@
 
   /* 빈 상태 (v15) — 이모지 대신 원형 틴트 + 라인 아이콘 */
   /* v23.83 ④ — 빈 일정 카드 여백·아이콘을 한 단계 줄여 첫 행동이 화면 위쪽에 오게 한다(390/360 실측). */
+  /* v23.133 — 빈 상태도 히어로와 같은 옅은 블루 워시로 통일 */
   .empty-art {
-    @apply flex flex-col items-center justify-center rounded-card border border-hairline bg-white px-5 py-6 text-center;
+    @apply flex flex-col items-center justify-center rounded-hero border border-[#DCE8FB] px-5 py-6 text-center;
+    background: linear-gradient(165deg, #edf5ff 0%, #f7f4ff 32%, #ffffff 70%);
   }
 
   .empty-art-icon {
@@ -173,7 +182,7 @@
   }
 
   .chip {
-    @apply inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-semibold leading-none;
+    @apply inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-[3px] text-[11px] font-semibold leading-none;
   }
 
   .no-scrollbar {

@@ -59,10 +59,11 @@ export default {
         t7: ['11px', { lineHeight: '15px', letterSpacing: '0em', fontWeight: '600' }],
       },
       borderRadius: {
-        hero: '24px',
-        card: '20px',
-        box: '14px',
-        btn: '14px',
+        /* v23.133 — 전면 디자인 개편: 카드·시트 곡률을 한 단계 키워 부드러운 여행 앱 톤으로 통일 */
+        hero: '26px',
+        card: '22px',
+        box: '16px',
+        btn: '16px',
         /* 기존 키 유지 */
         '2xl': '1rem',
         '3xl': '1.25rem',
@@ -80,11 +81,12 @@ export default {
         ],
       },
       boxShadow: {
-        card: '0 1px 2px rgba(17, 24, 39, 0.03), 0 4px 14px rgba(17, 24, 39, 0.05)',
+        /* v23.133 — 그림자를 얇고 넓게: 카드가 배경 위에 떠 보이게(이전보다 2배 부드럽게) */
+        card: '0 1px 2px rgba(17, 24, 39, 0.03), 0 6px 18px rgba(17, 24, 39, 0.06)',
         float: '0 8px 24px rgba(49, 134, 255, 0.28)',
         sheet: '0 -8px 32px rgba(17, 24, 39, 0.12)',
-        hero: '0 6px 20px rgba(49, 134, 255, 0.09)',
-        fab: '0 6px 18px rgba(49, 134, 255, 0.28)',
+        hero: '0 10px 28px rgba(49, 134, 255, 0.13)',
+        fab: '0 8px 22px rgba(49, 134, 255, 0.34)',
       },
       keyframes: {
         'fade-up': {

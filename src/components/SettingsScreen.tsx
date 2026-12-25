@@ -717,45 +717,45 @@ export function SettingsScreen({
           </p>
         )}
 
-        <section className="card p-4">
-          <div className="flex items-center gap-3">
-            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#3186FF] to-[#7B61FF] text-[22px] font-extrabold text-white">
+        <section className="card overflow-hidden" data-testid="me-profile-card">
+          <div className="flex items-center gap-3 bg-gradient-to-br from-[#2F82FF] via-[#4C7BFF] to-[#6D5BFF] px-4 pb-5 pt-4">
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-white/20 text-[22px] font-extrabold text-white ring-2 ring-white/40">
               {user.name.slice(0, 1) || '나'}
             </div>
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-1.5">
-                <h2 className="truncate text-[17px] font-extrabold text-ink">{user.name}</h2>
+                <h2 className="truncate text-[18px] font-extrabold tracking-[-0.02em] text-white">{user.name}</h2>
                 {user.is_guest ? (
-                  <span className="chip bg-[#F2F4F6] text-ink-mute">{t('me.guest')}</span>
+                  <span className="chip bg-white/20 text-white">{t('me.guest')}</span>
                 ) : (
-                  <ShieldCheck size={14} className="text-brand" />
+                  <ShieldCheck size={14} className="text-white/90" />
                 )}
               </div>
               {user.handle ? (
-                <p className="mt-0.5 truncate text-[12px] font-semibold text-brand" data-testid="me-handle">
+                <p className="mt-0.5 truncate text-[12px] font-semibold text-white/90" data-testid="me-handle">
                   @{user.handle}
                 </p>
               ) : null}
               {/* 카카오는 비즈 앱 전까지 이메일을 받지 않는다 — '이메일 없이 둘러보는 중'은 게스트에게만 맞는 말이다(v23.34). */}
-              <p className="mt-0.5 truncate text-[12px] text-ink-mute">
+              <p className="mt-0.5 truncate text-[12px] text-white/75">
                 {user.email || (user.is_guest ? t('me.noEmail') : t('me.noEmailLinked'))}
               </p>
-              {/* v23.43: 게스트는 이름·배지가 이미 '게스트'라 아래 '게스트 (둘러보기)' 줄이 같은 말을 세 번 만들었다 —
+              {/* v23.43: 게스트는 이름·버지가 이미 '게스트'라 아래 '게스트 (둘러보기)' 줄이 같은 말을 세 번 만들었다 —
                   계정 사용자에게만 제공자를 보여 준다. */}
               {!user.is_guest && (
-                <p className="mt-0.5 text-[12px] text-ink-faint">{PROVIDER_LABEL[user.provider][getLang()]}</p>
+                <p className="mt-0.5 text-[12px] text-white/60">{PROVIDER_LABEL[user.provider][getLang()]}</p>
               )}
             </div>
           </div>
 
-          <div className="mt-4 grid grid-cols-2 gap-2">
-            <div className="rounded-xl bg-[#F7F8FA] px-3 py-2.5">
+          <div className="grid grid-cols-2 gap-2 bg-white p-3">
+            <div className="rounded-[16px] bg-[#F4F7FB] px-3 py-2.5">
               <p className="text-[12px] font-semibold text-ink-mute">{t('me.myPlans')}</p>
-              <p className="mt-0.5 text-[17px] font-extrabold text-ink">{t('me.planCount', { n: stats.plans })}</p>
+              <p className="mt-0.5 text-[18px] font-extrabold text-brand">{t('me.planCount', { n: stats.plans })}</p>
             </div>
-            <div className="rounded-xl bg-[#F7F8FA] px-3 py-2.5">
+            <div className="rounded-[16px] bg-[#F4F7FB] px-3 py-2.5">
               <p className="text-[12px] font-semibold text-ink-mute">{t('me.savedPlaces')}</p>
-              <p className="mt-0.5 text-[17px] font-extrabold text-ink">{t('me.placeCount', { n: stats.items })}</p>
+              <p className="mt-0.5 text-[18px] font-extrabold text-brand">{t('me.placeCount', { n: stats.items })}</p>
             </div>
           </div>
         </section>

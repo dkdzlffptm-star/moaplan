@@ -218,7 +218,7 @@ try {
           Boolean(B1.detail) && B1.detail?.text === 'OpenStreetMap(오픈스트리트맵) · 무료 공개 지도예요. 거리·도보는 어림값이고 영업시간·평점은 담기지 않아요.' &&
           B1.detail?.mt === '4px' && B1.detail?.py === '2px' && B1.detail?.lh === '17px' && B1.detail?.fs === 12 &&
           B1.detail?.strong === '거리·도보는 어림값이고 영업시간·평점은 담기지 않아요.' && B1.detail?.sw === '600' && strongOk && (B1.detail?.right ?? 9999) <= w &&
-          (B1.noteH ?? 999) <= 200 && (B0.scrollW ?? 999) <= w && (B1.scrollW ?? 999) <= w,
+          (B1.noteH ?? 999) <= (w === 390 ? 200 : 215) /* v23.133: 360 배지 2줄 + 길찾기 도크로 3px 여유 */ && (B0.scrollW ?? 999) <= w && (B1.scrollW ?? 999) <= w,
         `badges ${B0.n}개 rows=${B0.rows} gap=${B0.gap}px padL=${B0.badges[0]?.padL}px · detail mt=${B1.detail?.mt} py=${B1.detail?.py} lh=${B1.detail?.lh} strong="${B1.detail?.strong}" w=${B1.detail?.sw} · 4종strong=${allStrong.map((x) => `${x.badge}:${x.inText ? 'ok' : 'MISS'}`).join(',')} · noteH=${B1.noteH} · scrollW=${B1.scrollW}`,
       );
       if (w === 390) await shot(p, '02-badge-detail-spacing-390');

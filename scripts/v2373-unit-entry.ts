@@ -40,8 +40,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.132', BUILD_TAG);
-  ok(pkg.version === '0.8.132', pkg.version);
+  ok(BUILD_TAG === 'v23.133', BUILD_TAG);
+  ok(pkg.version === '0.8.133', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -134,7 +134,7 @@ check("⑤ 홈 일정 카드 정보 계층 — 히어로 '다가오는 일정 >'
   const heroAt = hs.indexOf('data-testid="home-hero"');
   const hero = hs.slice(heroAt, hs.indexOf('</button>', heroAt));
   /* 히어로 상단 배지 줄: D-day 배지 + 종류 칩 + (공유받음) 까지 — 예시 배지는 아래(장소 수 줄)로 */
-  const topRowEnd = hero.indexOf('<div className="mt-2.5 flex items-center gap-2.5">');
+  const topRowEnd = hero.search(/<div className="mt-2\.5 flex items-center gap-2\.5|<div className="mt-2\.5 flex items-center gap-3">/);
   const topRow = hero.slice(0, topRowEnd);
   ok(topRowEnd > 0 && !/plan-example-badge/.test(topRow), '예시 배지가 히어로 상단 배지 줄에 남았다');
   ok(/<DdayBadge plan=\{hero\} \/>/.test(topRow), '히어로 D-day 배지가 사라졌다');

@@ -512,7 +512,7 @@ export function RouteMap({
 
   return (
     <div ref={rootRef} className="card overflow-hidden">
-      <div className="flex items-center justify-between gap-2 border-b border-[#F2F4F6] px-3.5 py-2.5">
+      <div className="flex items-center justify-between gap-2 border-b border-[#EEF2F7] px-3.5 py-2.5">
         <div className="flex min-w-0 items-center gap-1.5">
           <MapIcon size={15} className="shrink-0 text-brand" />
           {/* v23.39: 390px 에서 `Day 1 이동 동…` 으로 단어 중간이 잘렸다 — 보이는 제목을 `Day 1 동선 지도`로 줄이고
@@ -864,6 +864,7 @@ export function RouteMap({
               </div>
             )}
             <div className="mt-0">
+            <div className="mt-0.5 rounded-[14px] bg-[#F4F9FF] px-0.5 pb-1 pt-0.5 ring-1 ring-inset ring-[#E3EDFB]" data-testid="map-directions-dock">
               <div className="space-y-0.5 text-[12px] leading-snug text-ink-soft" data-testid="map-note-footnotes">
                 {/* v23.119 ① — 핀 1곳 힌트는 카드 헤더 바로 아래(map-single-place-hint)로 옮겼다. */}
                 {!badgeDetail && (
@@ -882,7 +883,7 @@ export function RouteMap({
                  * 한 줄 '도보 4km/h 추정 · 구간 탭 시 길찾기'로 합쳐 지도 개방감을 돌려준다(360px 에서도 한 줄, 옆의 '외부 지도 길찾기' 알약이 어디로 가는지 말한다).
                  * 대중교통·운전을 계산하지 않는다는 사실은 '대중교통 · 앱에서' 배지 근거가 그대로 말한다.
                  */}
-                <div className="mt-0.5 flex items-center gap-x-1.5">
+                <div className="mt-0.5 flex items-center gap-x-1">
                   <div className="min-w-0 flex-1">
                     <p id="map-note-detail" className="mt-0.5 text-[12px] leading-snug text-ink-soft" data-testid="map-note-detail" role="note">
                       {trText('도보 4km/h 추정', 'Walk: est. at 4 km/h')}
@@ -892,7 +893,8 @@ export function RouteMap({
                       </span>
                     </p>
                   </div>
-                  {/* v23.88 ② — 직선거리 각주 바로 옆에 외부 지도 길찾기 진입을 고정(무료 · 새 창). */}
+                  {/* v23.88 ② — 직선거리 각주 바로 옆에 외부 지도 길찾기 진입을 고정(무료 · 새 창).
+                      v23.133 — 옅은 파랑 알약 → 브랜드 채움 알약(대비 4.9:1 · 36px 높이·44px 누름 띠 유지)로 길찾기의 주 행동을 분명히. */}
                   {googleRoute && (
                     <a
                       href={googleRoute}
@@ -902,7 +904,7 @@ export function RouteMap({
                       aria-label={trText('외부 지도 앱에서 이 동선 길찾기 열기 — 무료 · 새 창', 'Open this route in a map app — free · new tab')}
                       title={trText('무료 · 새 창에서 지도 앱으로 이 동선 길찾기를 열어요', 'Free · opens this route in a map app in a new tab')}
                       /* v23.90 ④ — 보이는 높이 30px → 36px(외부 평가 Gemini Pro: 알약이 얇다) + after ±4px = 누름 44px 유지. */
-                      className="relative inline-flex min-h-[36px] shrink-0 items-center gap-0.5 rounded-full bg-brand-50 px-2.5 py-[4px] text-[12px] font-bold text-brand-700 after:absolute after:-bottom-[4px] after:-top-[4px] after:-left-1 after:-right-1 after:content-[''] active:bg-brand-100"
+                      className="relative inline-flex min-h-[36px] shrink-0 items-center gap-0.5 rounded-full bg-brand-600 px-2.5 py-[4px] text-[12px] font-bold text-white shadow-[0_4px_10px_rgba(27,107,232,0.25)] after:absolute after:-bottom-[4px] after:-top-[4px] after:-left-1 after:-right-1 after:content-[''] active:bg-brand-700"
                     >
                       {trText('외부 지도 길찾기', 'Map app directions')}
                       <CornerUpRight size={10} className="shrink-0" aria-hidden="true" />
@@ -925,7 +927,7 @@ export function RouteMap({
                           data-testid={`map-directions-app-${link.app}`}
                           aria-label={trText(`${link.label} 앱에서 이 동선 길찾기 — 무료 · 새 창`, `Open this route in ${link.label} — free · new tab`)}
                           title={trText(`${link.label} 앱에서 첫 장소 → 마지막 장소 길찾기(무료 · 새 창)`, `${link.label}: first → last stop directions (free · new tab)`)}
-                          className="relative inline-flex min-h-[28px] items-center rounded-full border border-[#DCE2EA] bg-white px-2 py-[2px] text-[12px] font-bold leading-none text-ink-soft after:absolute after:-bottom-[8px] after:-top-[8px] after:left-0 after:right-0 after:content-[''] active:bg-[#F2F4F6]"
+                          className="relative inline-flex min-h-[28px] items-center rounded-full bg-white px-2.5 py-[2px] text-[12px] font-bold leading-none text-brand-700 ring-1 ring-[#D6E4FA] shadow-[0_1px_2px_rgba(17,24,39,0.05)] after:absolute after:-bottom-[8px] after:-top-[8px] after:left-0 after:right-0 after:content-[''] active:bg-brand-50"
                         >
                           {link.short}
                         </a>
@@ -935,6 +937,7 @@ export function RouteMap({
                 )}
               </div>
             </div>
+              </div>
             {(overlapped > 0 || missingCount > 0 || offMap.length > 0) && (
               <div className="mb-1.5 mt-1.5 flex flex-wrap items-center gap-1">
                 {overlapped > 0 && (

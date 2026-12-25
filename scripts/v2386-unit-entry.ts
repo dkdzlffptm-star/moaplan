@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.132', BUILD_TAG);
-  ok(pkg.version === '0.8.132', pkg.version);
+  ok(BUILD_TAG === 'v23.133', BUILD_TAG);
+  ok(pkg.version === '0.8.133', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -131,7 +131,7 @@ check('⑤ 홈 카드 메타 줄 간격 정돈 — 목록 카드 gap-y-1 · lead
   ok(metaAt > 0, '목록 카드 메타 줄 간격(gap-y-1 · leading-4)이 아니다');
   const meta = hs.slice(metaAt - 100, metaAt + 900);
   ok(/inline-flex min-w-0 items-center gap-1/.test(meta) && /inline-flex items-center gap-1/.test(meta), '메타 줄 아이콘·글자 사이 간격(gap-1)이 아니다');
-  const heroAt = hs.indexOf('rounded-box bg-subtle px-3 py-2 text-[12px] font-semibold leading-4 text-ink-soft');
+  const heroAt = hs.indexOf('rounded-box bg-white/80 px-3 py-2 text-[12px] font-semibold leading-4 text-ink-soft ring-1 ring-white');
   ok(heroAt > 0, '히어로 메타 줄 line-height 가 16px 가 아니다');
   return '목록 카드 gap-y-1 · leading-4 · gap-1 / 히어로 leading-4';
 });

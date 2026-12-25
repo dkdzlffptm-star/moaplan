@@ -27,8 +27,8 @@ export function BottomNav({ active }: { active: Tab }) {
                 key={tab.key}
                 type="button"
                 onClick={() => navigate(tab.path)}
-                className={`flex min-h-[48px] flex-1 flex-col items-center justify-center gap-0.5 rounded-lg py-1.5 text-[10px] font-bold transition-colors ${
-                  on ? 'text-brand' : 'text-ink-faint'
+                className={`mx-1 flex min-h-[48px] flex-1 flex-col items-center justify-center gap-0.5 rounded-[16px] py-1.5 text-[11px] font-bold transition-colors ${
+                  on ? 'bg-brand-50 text-brand' : 'text-ink-faint'
                 }`}
                 aria-current={on ? 'page' : undefined}
               >
