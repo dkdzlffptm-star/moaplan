@@ -3117,6 +3117,12 @@ try {
       await np.waitForFunction(() => location.hash.startsWith('#/plan/'), { timeout: 9000 }).catch(() => undefined);
       /* v23.126 ② — 토스트(4.6초)가 떠 있는 동안 일정 화면이 그려질 때까지 잠깐 기다렸다가 찍는다(빈 스켈레톤 방지). */
       await np.waitForTimeout(900);
+      /* v23.127 ① — 실서버는 빈 일정 카드(하단 칩 줄)가 조금 늦게 그려질 수 있어 토스트(4.6초)가 떠 있는 동안 칩 줄을 기다린다. */
+      for (let wi = 0; wi < 12; wi += 1) {
+        const hasQuick = await np.evaluate(() => Boolean(document.querySelector('[data-testid="empty-quick-fill"]')));
+        if (hasQuick) break;
+        await np.waitForTimeout(250);
+      }
       return np.evaluate(() => {
         const t = document.querySelector('[data-testid="toast"]');
         const r = t?.getBoundingClientRect();
@@ -3172,6 +3178,6 @@ try {
   await browser.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.126 라이브 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} · 게스트 정리 ${cleanup} ====`);
+console.log(`\n==== v23.127 라이브 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} · 게스트 정리 ${cleanup} ====`);
 console.log(`원본(2x): ${SRC}`);
 if (failed.length) process.exitCode = 1;
