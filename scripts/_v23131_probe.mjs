@@ -1,4 +1,4 @@
-/** v23.131 후보 측정 프로브 — ① 홈 하단 여백(링크 줄↔FAB↔탭바) · ② 05h '상태만' 알약 내부 여백/아이콘 · ③ 페이월 아코디언 본문 색 */
+/** v23.132 후보 측정 프로브 — ① 홈 하단 여백(링크 줄↔FAB↔탭바) · ② 05h '상태만' 알약 내부 여백/아이콘 · ③ 페이월 아코디언 본문 색 */
 import { preview } from 'vite';
 import { chromium } from 'playwright';
 import { mkdirSync } from 'node:fs';

@@ -1,9 +1,9 @@
 /**
- * v23.131 화면 검증 (데모, 390×844 · 360×800) — v23.129 3자 평가(공식 가중 8.54 · Gemini Pro 8.9 / GPT-6 Luna 8.7 / Haiku 5.5 8.2 · 목표 9.5) 후보의 실제 화면.
+ * v23.132 화면 검증 (데모, 390×844 · 360×800) — v23.129 3자 평가(공식 가중 8.54 · Gemini Pro 8.9 / GPT-6 Luna 8.7 / Haiku 5.5 8.2 · 목표 9.5) 후보의 실제 화면.
  *   ① 03-map 저작권 표기 ↔ +/− 줌 버튼 간격 24px(18→24) · 9/12px · 대비 유지 · 텍스트 잘림 0 (390/360)
  *   ② 05h '위치 공유 / 상태만' — 두 알약(각자 ring · gap 6px · 구분선 0) + 10px 사람 체크 아이콘 · 토글 55px · 목적지 ≥ 240(390) · 한 줄 · 넘침 0 (390/360)
  *   ③ 06a-me-top 보관 기간 노트 — 두 줄 의미 단위(보관+백업 / 지우기) · 각 1줄 · h 30~40 · 13px · 대비 ≥ 12:1 (390/360)
- *   ④ 버전 0.8.131 (v23.131) · ⑤ pageerror 0
+ *   ④ 버전 0.8.132 (v23.132) · ⑤ pageerror 0
  *
  *   npm run build:demo && npm run verify:v23130
  */
@@ -120,7 +120,7 @@ try {
         };
       });
       record(
-        `②-${w} 05h '위치 공유 / 상태만' 두 알약 + 10px 사람 체크 아이콘(v23.131 ②) — 알약 사이 6px · 각자 ring(테두리 0·그림자) · 구분선 0 · 토글 55×32 · '상태만' 12px ink-soft · 사람 체크 10px(aria-hidden) · 목적지 ≥ 240(390) · 한 줄 · 넘침 0`,
+        `②-${w} 05h '위치 공유 / 상태만' 두 알약 + 10px 사람 체크 아이콘(v23.132 ②) — 알약 사이 6px · 각자 ring(테두리 0·그림자) · 구분선 0 · 토글 55×32 · '상태만' 12px ink-soft · 사람 체크 10px(aria-hidden) · 목적지 ≥ 240(390) · 한 줄 · 넘침 0`,
         Boolean(H.live && H.state && H.label && H.dest && H.travel && H.icon && H.plane && H.sw) &&
           H.label?.text === '위치 공유' && H.label?.fs === 12 && H.label?.weight === '700' &&
           H.state?.text === '상태만' && H.state?.fs === 12 && H.state?.lh === '13px' && H.state?.weight === '600' && H.state?.color === 'rgb(78, 89, 104)' &&
@@ -164,7 +164,7 @@ try {
         return { text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), color: cs.color, fs: parseFloat(cs.fontSize), ratio, h: Math.round(r.height), right: Math.round(r.right), lines, scrollW: document.documentElement.scrollWidth };
       });
       record(
-        `③-${w} 06a-me-top 보관 기간 노트 의미 단위 두 줄(v23.131 ③) — 1줄 '보관 기간: 앱을 지우기 전까지 · 백업: 파일 관리자 › 다운로드' / 2줄 '지우기: 브라우저 설정 › 사이트 데이터 삭제' · 각 1줄 · 전체 h 30~40 · 13px text-ink · 대비 ≥ 12:1 · 넘침 0`,
+        `③-${w} 06a-me-top 보관 기간 노트 의미 단위 두 줄(v23.132 ③) — 1줄 '보관 기간: 앱을 지우기 전까지 · 백업: 파일 관리자 › 다운로드' / 2줄 '지우기: 브라우저 설정 › 사이트 데이터 삭제' · 각 1줄 · 전체 h 30~40 · 13px text-ink · 대비 ≥ 12:1 · 넘침 0`,
         Boolean(N) && N.fs === 13 && N.color === 'rgb(25, 31, 40)' && (N.ratio ?? 0) >= 12 && (N.h ?? 0) >= 30 && (N.h ?? 99) <= 40 &&
           N.lines.length === 2 && N.lines[0]?.text === '보관 기간: 앱을 지우기 전까지 · 백업: 파일 관리자 › 다운로드' && N.lines[1]?.text === '지우기: 브라우저 설정 › 사이트 데이터 삭제' &&
           N.lines.every((l) => l.h >= 15 && l.h <= 20 && l.sw <= l.cw + 1 && l.w <= (w === 390 ? 358 : 328)) &&
@@ -212,7 +212,7 @@ try {
         return { map: m, attr: a, zoom: z, gap: Math.round(a.t - z.b), attrText: attr.innerText, sw: attr.scrollWidth, cw: attr.clientWidth, fs: parseFloat(cs.fontSize), lh: cs.lineHeight, bg: cs.backgroundColor, color: cs.color, linkColor: getComputedStyle(attr.querySelector('a')).color, inside: a.r <= m.r + 1 && a.t >= m.t && z.b <= m.b + 1, scrollW: document.documentElement.scrollWidth };
       });
       record(
-        `①-${w} 03-map 저작권 표기 ↔ +/− 간격 24px(v23.131 ①) — 18→24(+6) · 9px/12px · 배경 0.94 · 글자 rgb(47,57,71) · 텍스트 잘림 0(sw ≤ cw) · 지도 안 · 넘침 0`,
+        `①-${w} 03-map 저작권 표기 ↔ +/− 간격 24px(v23.132 ①) — 18→24(+6) · 9px/12px · 배경 0.94 · 글자 rgb(47,57,71) · 텍스트 잘림 0(sw ≤ cw) · 지도 안 · 넘침 0`,
         Boolean(A) && A.gap === 24 && A.fs === 9 && A.lh === '12px' && A.bg === 'rgba(255, 255, 255, 0.94)' && A.color === 'rgb(47, 57, 71)' && A.linkColor === 'rgb(47, 57, 71)' &&
           /Leaflet \| © OpenStreetMap contributors/.test(A.attrText ?? '') && A.sw <= A.cw + 1 && A.inside && (A.scrollW ?? 999) <= w,
         A ? `gap=${A.gap}px · attr ${A.attr.w}×${A.attr.h} sw/cw=${A.sw}/${A.cw} fs=${A.fs}/${A.lh} bg=${A.bg} color=${A.color} · zoom ${A.zoom.t}~${A.zoom.b} · attr ${A.attr.t}~${A.attr.b} · scrollW=${A.scrollW}` : '저작권 표기/줌 컨트롤 없음',
@@ -249,5 +249,5 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.131 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.132 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

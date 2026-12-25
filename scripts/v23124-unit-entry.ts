@@ -103,7 +103,7 @@ check("③ 지도 폴백 한계 근접 배치 — 폴백 상자 안(map-meta-hea
   const at = rm.indexOf('data-testid="map-fallback-estimate"');
   ok(at > 0, 'map-fallback-estimate 칩이 없다');
   const block = rm.slice(at - 900, at + 700);
-  ok(block.includes('{fallbackNoticeActive && ('), 'fallbackNoticeActive 일 때만 보이지 않는다');
+  ok(block.includes('{fallbackNoticeActive && !metaOpen && ('), 'fallbackNoticeActive && !metaOpen 일 때만 보이지 않는다(v23.132 ①: 펼침에서는 배지가 같은 말을 한다)');
   ok(rm.indexOf('data-testid="map-meta-toggle"') < at && at < rm.indexOf('data-testid="map-source-badge"'), '칩이 지도 안내 토글과 출처 배지 사이(map-meta-head 안)에 있지 않다');
   ok(block.includes("trText('이동시간은 추정', 'Walk time is estimated')"), '칩 문구가 다르다');
   ok(/whitespace-nowrap/.test(block) && /shrink-0/.test(block), '한 줄 고정(whitespace-nowrap · shrink-0)이 없다');
@@ -180,11 +180,11 @@ check('⑥ v23.126 라이브·1x 등록 — v23124-live-shots(로그인 캡처 �
 check('⑦ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.126 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.131' && BUILD_TAG === 'v23.131', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.132' && BUILD_TAG === 'v23.132', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.131', pkg.version);
+  ok(pkg.version === '0.8.132', pkg.version);
   return `${pkg.version} (${BUILD_TAG}) · SW ${SW_CACHE_VERSION} · 검사 3종`;
 });
 

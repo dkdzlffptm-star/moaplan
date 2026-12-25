@@ -71,6 +71,12 @@ export interface LeafletMapProps {
   onPlacePick?: (pick: MapPlacePick) => void;
   /** 지도 중심이 바뀌었을 때(드래그·줌 후) 알림 — zoom 은 지도 제공자가 알려 주는 현재 배율 */
   onMove?: (lat: number, lng: number, zoom?: number) => void;
+  /**
+   * v23.132 ① — 지도 위 번호 핀을 눌렀을 때(팝업이 열리는 순간).
+   * 일정 동선 지도(RouteMap)가 이 신호로 펼쳐 둔 '지도 안내'를 자동으로 접는다 —
+   * 핀을 누른 사람은 지금 지도를 보고 있으므로 설명 UI가 그 위를 차지하지 않게.
+   */
+  onMarkerClick?: () => void;
   interactive?: boolean;
   /** 드래그·핀치 줌 허용 여부. false면 페이지 스크롤이 지도에 갇히지 않는다. */
   draggable?: boolean;
@@ -99,6 +105,7 @@ export function LeafletMap({
   picked = null,
   onPick,
   onMove,
+  onMarkerClick,
   interactive = true,
   draggable,
   fit = 'markers',
@@ -117,6 +124,8 @@ export function LeafletMap({
   const lastFitKey = useRef('');
   const pickRef = useRef(onPick);
   const moveRef = useRef(onMove);
+  const markerClickRef = useRef(onMarkerClick);
+  markerClickRef.current = onMarkerClick;
   /**
    * 줌 유지 장치.
    * - appliedViewRef: 우리가 프로그램으로 맞춘 마지막 뷰. 이 값과 지도의 현재 뷰가 다르면 '사용자가 직접 움직였다'로 본다.
@@ -360,6 +369,8 @@ export function LeafletMap({
         popupAnchor: [-dx, -18 - dy],
       });
       const m = L.marker([marker.lat, marker.lng], { icon, title: marker.title ?? marker.label });
+      /* v23.132 ① — 핀 탭 신호(기본 동작인 팝업 열기는 그대로). */
+      m.on('click', () => markerClickRef.current?.());
       pinEntriesRef.current.push({ marker: m, data: marker, base: marker.offset ?? [0, 0], applied: marker.offset ? [0, 0] : null });
       if (marker.title || marker.sub) {
         m.bindPopup(

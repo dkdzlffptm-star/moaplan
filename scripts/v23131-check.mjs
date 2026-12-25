@@ -1,9 +1,9 @@
 /**
- * v23.131 화면 검증 (데모, 390×844 · 360×800) — v23.130 3자 평가(공식 가중 8.48→8.5 · Gemini Pro 8.8 / GPT-6 Luna 8.7 / Haiku 5.5 8.1 · 목표 9.5) 후보의 실제 화면.
+ * v23.132 화면 검증 (데모, 390×844 · 360×800) — v23.130 3자 평가(공식 가중 8.48→8.5 · Gemini Pro 8.8 / GPT-6 Luna 8.7 / Haiku 5.5 8.1 · 목표 9.5) 후보의 실제 화면.
  *   ① 00-home 하단 여백 — main pb 190→150px · 스크롤 끝에서 링크 줄 ↔ `+ 새 일정` FAB 간격 70→30px(≥24 유지) · 390/360 모두 30px · 첫 화면 360 FAB 겹침 0 (390/360)
- *   ② 05h '위치 공유 / 상태만' — 두 알약(각자 ring · gap 6px · 구분선 0) + 8px 사람 체크 아이콘(v23.131 ②: 10→8 · 글자↔아이콘 2→3px · 오른쪽 여유 7→8px) · 토글 55×32 · 헤더 34 · 목적지 ≥ 240(390) · 넘침 0 (390/360)
- *   ③ 05b-paywall-example 아코디언 본문 대비 상향(v23.131 ③) — 12px 본문 text-ink rgb(25,31,40) · 흰 배경 대비 ≥ 12:1 · 3묶음 · 12px/18px · h ≤ 450 · 360 잘림 0 (390/360)
- *   ④ 버전 0.8.131 (v23.131) · ⑤ pageerror 0
+ *   ② 05h '위치 공유 / 상태만' — 두 알약(각자 ring · gap 6px · 구분선 0) + 8px 사람 체크 아이콘(v23.132 ②: 10→8 · 글자↔아이콘 2→3px · 오른쪽 여유 7→8px) · 토글 55×32 · 헤더 34 · 목적지 ≥ 240(390) · 넘침 0 (390/360)
+ *   ③ 05b-paywall-example 아코디언 본문 대비 상향(v23.132 ③) — 12px 본문 text-ink rgb(25,31,40) · 흰 배경 대비 ≥ 12:1 · 3묶음 · 12px/18px · h ≤ 450 · 360 잘림 0 (390/360)
+ *   ④ 버전 0.8.132 (v23.132) · ⑤ pageerror 0
  *
  *   npm run build:demo && npm run verify:v23131
  */
@@ -109,7 +109,7 @@ try {
       const clearance = end.fab ? end.fab.t - lastBottom : null;
       const overlap = top.fab && top.row ? Math.max(0, Math.min(top.fab.r, top.row.r) - Math.max(top.fab.l, top.row.l)) * Math.max(0, Math.min(top.fab.b, top.row.b) - Math.max(top.fab.t, top.row.t)) : 0;
       record(
-        `①-${w} 00-home 하단 여백(v23.131 ①) — main pb 150px(190→150) · 스크롤 끝 링크 줄 ↔ '+ 새 일정' FAB 간격 30px(70→30 · ≥24) · 첫 화면 FAB 겹침 0 · 넘침 0`,
+        `①-${w} 00-home 하단 여백(v23.132 ①) — main pb 150px(190→150) · 스크롤 끝 링크 줄 ↔ '+ 새 일정' FAB 간격 30px(70→30 · ≥24) · 첫 화면 FAB 겹침 0 · 넘침 0`,
         top.mainPb === '150px' && Boolean(end.fab) && clearance === 30 && clearance >= 24 && overlap === 0 && (top.scrollW ?? 999) <= w && (end.scrollW ?? 999) <= w &&
           (w !== 360 || (top.dir === 'row' && top.pr === '104px' && top.mt === '4px')),
         `pb=${top.mainPb} · scroll ${top.scrollH}/${top.vh} → end y=${end.scrollY} · scrollEnd 링크 bottom=${lastBottom} ↔ FAB top=${end.fab?.t} (간격 ${clearance}px) · scroll0 row ${top.row?.t}~${top.row?.b} · FAB ${top.fab?.t}~${top.fab?.b} · 겹침 ${overlap}px · dir=${top.dir} pr=${top.pr} mt=${top.mt} · scrollW=${top.scrollW}`,
@@ -172,7 +172,7 @@ try {
         };
       });
       record(
-        `②-${w} 05h '위치 공유 / 상태만' 두 알약 + 8px 사람 체크(v23.131 ②) — 알약 사이 6px · 각자 ring · 토글 55×32 · 헤더 34 · '상태만' 12px ink-soft · 아이콘 8px(aria-hidden · stroke 2.25) · 글자↔아이콘 3px · 오른쪽 여유 8px · 아래 여유 5.5px · 목적지 ≥ 240(390) · 넘침 0`,
+        `②-${w} 05h '위치 공유 / 상태만' 두 알약 + 8px 사람 체크(v23.132 ②) — 알약 사이 6px · 각자 ring · 토글 55×32 · 헤더 34 · '상태만' 12px ink-soft · 아이콘 8px(aria-hidden · stroke 2.25) · 글자↔아이콘 3px · 오른쪽 여유 8px · 아래 여유 5.5px · 목적지 ≥ 240(390) · 넘침 0`,
         Boolean(H.live && H.state && H.label && H.dest && H.travel && H.icon && H.plane && H.sw) &&
           H.label?.text === '위치 공유' && H.label?.fs === 12 && H.label?.weight === '700' &&
           H.state?.text === '상태만' && H.state?.fs === 12 && H.state?.lh === '13px' && H.state?.weight === '600' && H.state?.color === 'rgb(78, 89, 104)' &&
@@ -230,7 +230,7 @@ try {
       });
       if (w === 360) { await p.evaluate(() => { const d = document.querySelector('[role="dialog"]'); if (d) d.scrollTop = d.scrollHeight; }); await p.waitForTimeout(400); }
       record(
-        `③-${w} 05b-paywall-example 아코디언 본문 대비 상향(v23.131 ③) — 본문 12px text-ink rgb(25,31,40) · 흰 배경 대비 ≥ 12:1 · 18px 줄간 · 제목 extrabold ink · 3묶음 12불릿 · h ≤ 450 · 사실 유지 · 넘침 0`,
+        `③-${w} 05b-paywall-example 아코디언 본문 대비 상향(v23.132 ③) — 본문 12px text-ink rgb(25,31,40) · 흰 배경 대비 ≥ 12:1 · 18px 줄간 · 제목 extrabold ink · 3묶음 12불릿 · h ≤ 450 · 사실 유지 · 넘침 0`,
         Boolean(T) && T.open === true && T.liColor === 'rgb(25, 31, 40)' && T.groupColor === 'rgb(25, 31, 40)' && (T.ratio ?? 0) >= 12 &&
           T.liFs === 12 && T.liLh === '18px' && T.liWeight === '400' && T.headColor === 'rgb(25, 31, 40)' && T.headWeight === '800' && T.sumColor === 'rgb(78, 89, 104)' &&
           T.groups === 3 && T.liCount === 12 && (T.h ?? 999) <= 450 &&
@@ -270,5 +270,5 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.131 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.132 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

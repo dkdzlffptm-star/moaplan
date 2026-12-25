@@ -1,11 +1,11 @@
 /**
- * v23.131 단위 검증 — v23.128 3자 외부 평가(가중 8.5 · Gemini 8.9 / GPT 8.7 / Haiku 8.1 · 목표 9.5) 후보 5건을 무료·웹 범위에서 반영.
+ * v23.132 단위 검증 — v23.128 3자 외부 평가(가중 8.5 · Gemini 8.9 / GPT 8.7 / Haiku 8.1 · 목표 9.5) 후보 5건을 무료·웹 범위에서 반영.
  *   ① 상단 토스트가 떠 있는 동안 '위치 공유' 말풍선(live-hint)은 잠시 숨김(display:none · 닫지 않음 — 토스트가 사라지면 다시 보임)
  *   ② 해외 장소 출처 줄(text-ink-mute→text-ink-soft) + '구글맵에서 확인' 실제 구글맵 검색 딥링크(타임라인 카드·장소 상세)
  *   ③ 05-guest-save-sheet 문구 압축 — 13px 안내 한 줄(복원하면 계정에 남아요…) + 번호 목록에서 단계 이름 중복 제거
  *   ④ index.html 공유 링크 Open Graph · Twitter 메타 태그(정적 · 외부 API 불요)
  *   ⑤ 지도 저작권 표기 대비 상향(배경 0.94 · 글자 #2f3947) · 06a-me-top 보관 기간 두 줄은 계약 유지(기각 사유 기록)
- *   ⑥ 라이브·1x 등록(v23129-live 경로) · 검사 3종 등록 · ⑦ 버전·SW 일치(0.8.131 / v23.131) · ⑧ 무료 원칙·보류 항목 불변
+ *   ⑥ 라이브·1x 등록(v23129-live 경로) · 검사 3종 등록 · ⑦ 버전·SW 일치(0.8.132 / v23.132) · ⑧ 무료 원칙·보류 항목 불변
  *
  *   npm run verify:v23129:unit
  */
@@ -126,16 +126,16 @@ check("⑤ 지도 저작권 표기 대비 상향 — 배경 rgba(255,255,255,0.9
   const aRule = css.split('.mp-leaflet .leaflet-control-attribution a {')[1]?.split('}')[0] ?? '';
   ok(/font-weight:\s*600/.test(aRule) && /color:\s*#2f3947/.test(aRule), '링크 글자 규칙이 다르다');
   const bar = css.split('.mp-leaflet .leaflet-bar {')[1]?.split('}')[0] ?? '';
-  ok(/margin-bottom:\s*24px/.test(bar), '+/− 아래 여백 24px(v23.131 ① 18→24 확대 · ≥18 계약 유지)이 아니다');
+  ok(/margin-bottom:\s*24px/.test(bar), '+/− 아래 여백 24px(v23.132 ① 18→24 확대 · ≥18 계약 유지)이 아니다');
   /* 기각(기록) — 06a-me-top 보관 기간 한 줄 압축은 360 폭에서 2줄로 넘어가고 v23115/v23116 계약(h 30~40)을 깨서 생략 */
   const ss = code('src/components/SettingsScreen.tsx');
   ok(/text-\[13px\] leading-snug text-ink" data-testid="me-storage-note"/.test(ss), '보관 기간 노트 13px 계약이 바뀌었다');
   ok(/보관 기간: 앱을 지우기 전까지/.test(ss) && /지우기: 브라우저 설정/.test(ss), '보관 기간 문구가 바뀌었다');
-  return 'attribution bg 0.94 · #2f3947 · link 600 · 9/12px · bar 24px(v23.131 ① 18→24) / 보관 기간 노트는 계약 유지(기각 근거 notes)';
+  return 'attribution bg 0.94 · #2f3947 · link 600 · 9/12px · bar 24px(v23.132 ① 18→24) / 보관 기간 노트는 계약 유지(기각 근거 notes)';
 });
 
 /* ⑥ */
-check('⑥ v23.131 라이브·1x 등록 — v23129-live 경로 · _mk-v23129-1x · 검사 3종 등록 · 라이브에 새 실측(토스트↔안내줄·출처 링크·게스트 시트·OG)', () => {
+check('⑥ v23.132 라이브·1x 등록 — v23129-live 경로 · _mk-v23129-1x · 검사 3종 등록 · 라이브에 새 실측(토스트↔안내줄·출처 링크·게스트 시트·OG)', () => {
   const live = read('scripts/v23129-live-shots.mjs');
   ok(live.includes("'qa-results', 'v23129-live'") && live.includes("'qa-results', 'v23129-live-1x'"), '라이브 출력 경로가 v23129-live 가 아니다');
   ok(!live.includes("'qa-results', 'v23128-live'"), '옛 v23128-live 출력 경로가 남았다');
@@ -153,14 +153,14 @@ check('⑥ v23.131 라이브·1x 등록 — v23129-live 경로 · _mk-v23129-1x 
 });
 
 /* ⑦ */
-check('⑦ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · 0.8.131 (v23.131)', () => {
+check('⑦ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · 0.8.132 (v23.132)', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.131' && BUILD_TAG === 'v23.131', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.132' && BUILD_TAG === 'v23.132', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.131', pkg.version);
+  ok(pkg.version === '0.8.132', pkg.version);
   return `${pkg.version} (${BUILD_TAG}) · SW ${SW_CACHE_VERSION}`;
 });
 
@@ -206,5 +206,5 @@ check('⑧ 무료 원칙·보류 항목 불변 · animate-spin motion-reduce 동
 });
 
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.131 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.132 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

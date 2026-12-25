@@ -1,10 +1,10 @@
 /**
- * v23.131 단위 검증 — v23.130 3자 외부 평가(공식 가중 8.48→8.5 · Gemini Pro 8.8 / GPT-6 Luna 8.7 / Haiku 5.5 8.1 · 목표 9.5) 후보를 무료·웹 범위에서 반영.
+ * v23.132 단위 검증 — v23.130 3자 외부 평가(공식 가중 8.48→8.5 · Gemini Pro 8.8 / GPT-6 Luna 8.7 / Haiku 5.5 8.1 · 목표 9.5) 후보를 무료·웹 범위에서 반영.
  *   ① 00-home 하단 여백 — main pb 190→150px · 스크롤 끝 링크 줄 ↔ '+ 새 일정' FAB 간격 70→30px(≥24 유지)
  *   ② 05h '위치 공유 / 상태만' — 사람 체크 아이콘 10→8px(stroke 2.25) · 글자↔아이콘 2→3px(gap-[3px]) · 오른쪽 여유 7→8px · 토글 55·목적지 ≥ 240·헤더 34 유지
  *   ③ 05b-paywall-example 아코디언 본문 대비 상향 — text-ink-soft(#4E5968) → text-ink(#191F28 · 7.1→16:1) · 12px/18px·3묶음·불릿 사실 유지
  *   ④ 보조 후보(게스트 수동 이전 흐름 · 한도·폴백 안내) 기존 구현 확인 → 중복/기각 기록
- *   ⑤ 라이브·1x 등록(v23131-live 경로) · 검사 3종 등록 · ⑥ 버전·SW 일치(0.8.131 / v23.131) · ⑦ 무료 원칙·보류 항목 불변
+ *   ⑤ 라이브·1x 등록(v23131-live 경로) · 검사 3종 등록 · ⑥ 버전·SW 일치(0.8.132 / v23.132) · ⑦ 무료 원칙·보류 항목 불변
  *
  *   npm run verify:v23131:unit
  */
@@ -130,7 +130,7 @@ check('④ 보조 후보 2건(게스트 수동 이전 흐름 · 한도·폴백 �
 });
 
 /* ⑤ */
-check('⑤ v23.131 라이브·1x 등록 — v23131-live 경로 · _mk-v23131-1x · 검사 3종 등록 · 라이브에 새 실측(pb 150·아이콘 8px·아코디언 본문 ink)', () => {
+check('⑤ v23.132 라이브·1x 등록 — v23131-live 경로 · _mk-v23131-1x · 검사 3종 등록 · 라이브에 새 실측(pb 150·아이콘 8px·아코디언 본문 ink)', () => {
   const live = read('scripts/v23131-live-shots.mjs');
   ok(live.includes("'qa-results', 'v23131-live'") && live.includes("'qa-results', 'v23131-live-1x'"), '라이브 출력 경로가 v23131-live 가 아니다');
   ok(!live.includes("'qa-results', 'v23130-live'"), '옛 v23130-live 출력 경로가 남았다');
@@ -151,14 +151,14 @@ check('⑤ v23.131 라이브·1x 등록 — v23131-live 경로 · _mk-v23131-1x 
 });
 
 /* ⑥ */
-check('⑥ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · 0.8.131 (v23.131)', () => {
+check('⑥ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · 0.8.132 (v23.132)', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.131' && BUILD_TAG === 'v23.131', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.132' && BUILD_TAG === 'v23.132', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.131', pkg.version);
+  ok(pkg.version === '0.8.132', pkg.version);
   return `${pkg.version} (${BUILD_TAG}) · SW ${SW_CACHE_VERSION}`;
 });
 
@@ -204,5 +204,5 @@ check('⑦ 무료 원칙·보류 항목 불변 · animate-spin motion-reduce 동
 });
 
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.131 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.132 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

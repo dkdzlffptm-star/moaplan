@@ -1,0 +1,165 @@
+diff --git a/public/sw.js b/public/sw.js
+index 28d838f..b8aad99 100644
+--- a/public/sw.js
++++ b/public/sw.js
+@@ -5,7 +5,7 @@
+  * - 지도 타일 같은 외부 요청은 건드리지 않는다(오프라인 안내는 앱이 직접 표시).
+  * - 새 버전이 설치되면 바로 활성화하고, 열려 있는 화면은 앱이 '새로고침' 배너로 알린다.
+  */
+-const VERSION = 'moaplan-v23.131';
++const VERSION = 'moaplan-v23.132';
+ const SHELL = new URL('./', self.registration.scope).toString();
+ const SHELL_INDEX = new URL('index.html', self.registration.scope).toString();
+ 
+diff --git a/src/components/map/LeafletMap.tsx b/src/components/map/LeafletMap.tsx
+index 4867ac4..ecaaa40 100644
+--- a/src/components/map/LeafletMap.tsx
++++ b/src/components/map/LeafletMap.tsx
+@@ -71,6 +71,12 @@ export interface LeafletMapProps {
+   onPlacePick?: (pick: MapPlacePick) => void;
+   /** 지도 중심이 바뀌었을 때(드래그·줌 후) 알림 — zoom 은 지도 제공자가 알려 주는 현재 배율 */
+   onMove?: (lat: number, lng: number, zoom?: number) => void;
++  /**
++   * v23.132 ① — 지도 위 번호 핀을 눌렀을 때(팝업이 열리는 순간).
++   * 일정 동선 지도(RouteMap)가 이 신호로 펼쳐 둔 '지도 안내'를 자동으로 접는다 —
++   * 핀을 누른 사람은 지금 지도를 보고 있으므로 설명 UI가 그 위를 차지하지 않게.
++   */
++  onMarkerClick?: () => void;
+   interactive?: boolean;
+   /** 드래그·핀치 줌 허용 여부. false면 페이지 스크롤이 지도에 갇히지 않는다. */
+   draggable?: boolean;
+@@ -99,6 +105,7 @@ export function LeafletMap({
+   picked = null,
+   onPick,
+   onMove,
++  onMarkerClick,
+   interactive = true,
+   draggable,
+   fit = 'markers',
+@@ -117,6 +124,8 @@ export function LeafletMap({
+   const lastFitKey = useRef('');
+   const pickRef = useRef(onPick);
+   const moveRef = useRef(onMove);
++  const markerClickRef = useRef(onMarkerClick);
++  markerClickRef.current = onMarkerClick;
+   /**
+    * 줌 유지 장치.
+    * - appliedViewRef: 우리가 프로그램으로 맞춘 마지막 뷰. 이 값과 지도의 현재 뷰가 다르면 '사용자가 직접 움직였다'로 본다.
+@@ -360,6 +369,8 @@ export function LeafletMap({
+         popupAnchor: [-dx, -18 - dy],
+       });
+       const m = L.marker([marker.lat, marker.lng], { icon, title: marker.title ?? marker.label });
++      /* v23.132 ① — 핀 탭 신호(기본 동작인 팝업 열기는 그대로). */
++      m.on('click', () => markerClickRef.current?.());
+       pinEntriesRef.current.push({ marker: m, data: marker, base: marker.offset ?? [0, 0], applied: marker.offset ? [0, 0] : null });
+       if (marker.title || marker.sub) {
+         m.bindPopup(
+diff --git a/src/components/plan/RouteMap.tsx b/src/components/plan/RouteMap.tsx
+index 823cd10..ce9f73a 100644
+--- a/src/components/plan/RouteMap.tsx
++++ b/src/components/plan/RouteMap.tsx
+@@ -1,4 +1,4 @@
+-import { useEffect, useMemo, useRef, useState } from 'react';
++import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+ import { ChevronDown, ChevronUp, CornerUpRight, Hand, Info, Lock, Map as MapIcon, Maximize2, Minimize2, Plus } from 'lucide-react';
+ import type { Plan, PlanItem } from '../../types';
+ import { dayDistanceKm, haversineKm, realCoordsOf, routeGapLabel } from '../../lib/geo';
+@@ -124,6 +124,14 @@ export function RouteMap({
+    * 각 배지를 누르면 근거가 열리는 v23.52 ① 계약과, 근거가 열린 동안 기본 줄을 거두는 v23.53 ② 계약은 그대로다.
+    */
+   const [metaOpen, setMetaOpen] = useState(false);
++  /**
++   * v23.132 ① — '닫힘 우선화'(Gemini 1순위): 지도를 직접 만지기 시작하면(지도 조작 해제·크게 보기·핀 탭)
++   * 펼쳐 둔 지도 안내와 배지 근거를 자동으로 닫아 지도·핀 팝업을 설명 UI가 가리지 않게 한다.
++   * 기본은 접힘 그대로이고, 접었을 때 열려 있던 배지 근거도 함께 닫는다. */
++  const closeGuide = useCallback(() => {
++    setMetaOpen(false);
++    setBadgeDetail(null);
++  }, []);
+   /* v23.102 ①-b — 카드 안으로 조회를 한정하기 위한 루트 ref(교차검증 [중] — 전역 선택자 의존 축소). */
+   const rootRef = useRef<HTMLDivElement | null>(null);
+   /*
+@@ -289,6 +297,8 @@ export function RouteMap({
+     setImmersive(next);
+     dismissImmersiveHint();
+     if (next) {
++      /* v23.132 ① — 지도를 키우는 순간에도 펼친 안내는 거둔다. */
++      closeGuide();
+       requestAnimationFrame(() => {
+         try {
+           mapBoxRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+@@ -447,9 +457,11 @@ export function RouteMap({
+         {metaOpen ? trText('안내 접기', 'Hide guide') : trText('지도 안내', 'Map guide')}
+         <ChevronDown size={11} className={`transition-transform ${metaOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
+       </button>
+-      {fallbackNoticeActive && (
++      {fallbackNoticeActive && !metaOpen && (
+         /* v23.124 ③ — Claude Haiku·GPT: OSM 폴백 안내 옆에 '이동시간은 추정' 한계를 바로 붙인다.
+-           폴백 상자 안(map-meta-head 가운데)에 두어 접힌 상태에서도 390·360 모두 같은 한 줄(h ≤ 32)에 읽힌다. */
++           폴백 상자 안(map-meta-head 가운데)에 두어 접힌 상태에서도 390·360 모두 같은 한 줄(h ≤ 32)에 읽힌다.
++           v23.132 ① — 펼침(metaOpen)에서는 배지 줄의 '이동시간 · 추정'(map-badge-eta)이 같은 말을 하므로 거둔다
++           (v23.109 ② 폴백에서 헤더 출처 배지를 거둔 것과 같은 문법). */
+         <span
+           className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full bg-white px-1.5 py-0 text-[12px] font-bold leading-4 text-ink-soft ring-1 ring-[#DCE9FF]"
+           data-testid="map-fallback-estimate"
+@@ -636,7 +648,12 @@ export function RouteMap({
+                */}
+               <button
+                 type="button"
+-                onClick={() => setLocked((prev) => !prev)}
++                onClick={() => {
++                  const next = !locked;
++                  setLocked(next);
++                  /* v23.132 ① — '지도 조작'을 눌러 끌기 시작하면 펼친 안내를 접는다(닫힘 우선화). */
++                  if (!next) closeGuide();
++                }}
+                 className={`relative flex min-h-[32px] items-center gap-1 rounded-full px-2.5 py-1.5 text-[12px] font-bold shadow-sm after:absolute after:-bottom-[7px] after:-top-[7px] after:left-0 after:right-0 after:content-[''] ${
+                   locked ? 'bg-[#F2F4F6] text-ink-soft dark:bg-white/10 dark:text-white/80' : 'bg-ink text-white'
+                 }`}
+@@ -671,6 +688,7 @@ export function RouteMap({
+             fitPaddingTop={fitTopPadding}
+             viewResetKey={`day-${day}`}
+             draggable={!locked}
++            onMarkerClick={closeGuide}
+             className="rounded-none"
+             overseas={overseas}
+             onProvider={setActiveMap}
+diff --git a/src/lib/version.ts b/src/lib/version.ts
+index c6b091d..f3c7be2 100644
+--- a/src/lib/version.ts
++++ b/src/lib/version.ts
+@@ -7,7 +7,7 @@
+  *
+  * `scripts/v239-unit-entry.ts` 가 `package.json`·`public/sw.js` 와 이 값을 대조한다.
+  */
+-export const APP_VERSION = '0.8.131';
+-export const BUILD_TAG = 'v23.131';
++export const APP_VERSION = '0.8.132';
++export const BUILD_TAG = 'v23.132';
+ export const APP_VERSION_LABEL = `${APP_VERSION} (${BUILD_TAG})`;
+ export const SW_CACHE_VERSION = `moaplan-${BUILD_TAG}`;
+diff --git a/package.json b/package.json
+index 7e50ad8..e822291 100644
+--- a/package.json
++++ b/package.json
+@@ -1,7 +1,7 @@
+ {
+   "name": "moaplan",
+   "private": true,
+-  "version": "0.8.131",
++  "version": "0.8.132",
+   "type": "module",
+   "description": "모아플랜 - 일상과 여행 일정을 한곳에 모아 관리하는 모바일 퍼스트 플래너",
+   "scripts": {
+@@ -373,7 +373,10 @@
+     "v23130-live-shots": "node scripts/v23130-live-shots.mjs",
+     "verify:v23131:unit": "node_modules/.bin/esbuild scripts/v23131-unit-entry.ts --bundle --format=esm --platform=node --outfile=qa-results/v23131-unit.mjs --define:import.meta.env='{\"BASE_URL\":\"/\",\"PROD\":false,\"VITE_SUPABASE_URL\":\"\",\"VITE_SUPABASE_ANON_KEY\":\"\",\"VITE_GOOGLE_MAPS_API_KEY\":\"\",\"VITE_KAKAO_MAPS_API_KEY\":\"\",\"VITE_SOCIAL_LOGIN_ENABLED\":\"\"}' && node qa-results/v23131-unit.mjs qa-results/v23131-unit.json",
+     "verify:v23131": "node scripts/v23131-check.mjs",
+-    "v23131-live-shots": "node scripts/v23131-live-shots.mjs"
++    "v23131-live-shots": "node scripts/v23131-live-shots.mjs",
++    "verify:v23132:unit": "node_modules/.bin/esbuild scripts/v23132-unit-entry.ts --bundle --format=esm --platform=node --outfile=qa-results/v23132-unit.mjs --define:import.meta.env='{\"BASE_URL\":\"/\",\"PROD\":false,\"VITE_SUPABASE_URL\":\"\",\"VITE_SUPABASE_ANON_KEY\":\"\",\"VITE_GOOGLE_MAPS_API_KEY\":\"\",\"VITE_KAKAO_MAPS_API_KEY\":\"\",\"VITE_SOCIAL_LOGIN_ENABLED\":\"\"}' && node qa-results/v23132-unit.mjs qa-results/v23132-unit.json",
++    "verify:v23132": "node scripts/v23132-check.mjs",
++    "v23132-live-shots": "node scripts/v23132-live-shots.mjs"
+   },
+   "dependencies": {
+     "@capacitor/android": "^8.6.3",

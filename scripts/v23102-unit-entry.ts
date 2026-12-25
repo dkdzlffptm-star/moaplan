@@ -57,8 +57,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.131', BUILD_TAG);
-  ok(pkg.version === '0.8.131', pkg.version);
+  ok(BUILD_TAG === 'v23.132', BUILD_TAG);
+  ok(pkg.version === '0.8.132', pkg.version);
   for (const name of ['verify:v23102:unit', 'verify:v23102', 'v23102-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -88,7 +88,7 @@ check("② 날씨 재시도 결과 토스트는 상단 배치(placement: 'top') 
 /* ③ */
 check('③ 03c 지도 메타 펼침 자동 스크롤 — 구간 칩 목록이 하단 탭바 위로 올라오게 보정(RouteMap effect)', () => {
   const rm = code('src/components/plan/RouteMap.tsx');
-  ok(/import \{ useEffect, useMemo, useRef, useState \} from 'react';/.test(rm), 'RouteMap 이 useEffect 를 쓰지 않는다');
+  ok(/import \{[^}]*useEffect[^}]*\} from 'react';/.test(rm), 'RouteMap 이 useEffect 를 쓰지 않는다');
   const at = rm.indexOf('route-map-segments');
   ok(at > 0, 'route-map-segments 가 없다');
   const eff = rm.slice(0, rm.indexOf('const badges'));

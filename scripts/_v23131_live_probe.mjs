@@ -1,4 +1,4 @@
-/** v23.131 라이브 기준선 프로브 — 홈 하단(390/360 scroll 0·끝) · 05h 알약 · 페이월 본문 색 · 외부 API 상태 */
+/** v23.132 라이브 기준선 프로브 — 홈 하단(390/360 scroll 0·끝) · 05h 알약 · 페이월 본문 색 · 외부 API 상태 */
 import { chromium } from 'playwright';
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';

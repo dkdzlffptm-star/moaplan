@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronDown, ChevronUp, CornerUpRight, Hand, Info, Lock, Map as MapIcon, Maximize2, Minimize2, Plus } from 'lucide-react';
 import type { Plan, PlanItem } from '../../types';
 import { dayDistanceKm, haversineKm, realCoordsOf, routeGapLabel } from '../../lib/geo';
@@ -124,6 +124,14 @@ export function RouteMap({
    * 각 배지를 누르면 근거가 열리는 v23.52 ① 계약과, 근거가 열린 동안 기본 줄을 거두는 v23.53 ② 계약은 그대로다.
    */
   const [metaOpen, setMetaOpen] = useState(false);
+  /**
+   * v23.132 ① — '닫힘 우선화'(Gemini 1순위): 지도를 직접 만지기 시작하면(지도 조작 해제·크게 보기·핀 탭)
+   * 펼쳐 둔 지도 안내와 배지 근거를 자동으로 닫아 지도·핀 팝업을 설명 UI가 가리지 않게 한다.
+   * 기본은 접힘 그대로이고, 접었을 때 열려 있던 배지 근거도 함께 닫는다. */
+  const closeGuide = useCallback(() => {
+    setMetaOpen(false);
+    setBadgeDetail(null);
+  }, []);
   /* v23.102 ①-b — 카드 안으로 조회를 한정하기 위한 루트 ref(교차검증 [중] — 전역 선택자 의존 축소). */
   const rootRef = useRef<HTMLDivElement | null>(null);
   /*
@@ -289,6 +297,8 @@ export function RouteMap({
     setImmersive(next);
     dismissImmersiveHint();
     if (next) {
+      /* v23.132 ① — 지도를 키우는 순간에도 펼친 안내는 거둔다. */
+      closeGuide();
       requestAnimationFrame(() => {
         try {
           mapBoxRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' });
@@ -447,9 +457,11 @@ export function RouteMap({
         {metaOpen ? trText('안내 접기', 'Hide guide') : trText('지도 안내', 'Map guide')}
         <ChevronDown size={11} className={`transition-transform ${metaOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
       </button>
-      {fallbackNoticeActive && (
+      {fallbackNoticeActive && !metaOpen && (
         /* v23.124 ③ — Claude Haiku·GPT: OSM 폴백 안내 옆에 '이동시간은 추정' 한계를 바로 붙인다.
-           폴백 상자 안(map-meta-head 가운데)에 두어 접힌 상태에서도 390·360 모두 같은 한 줄(h ≤ 32)에 읽힌다. */
+           폴백 상자 안(map-meta-head 가운데)에 두어 접힌 상태에서도 390·360 모두 같은 한 줄(h ≤ 32)에 읽힌다.
+           v23.132 ① — 펼침(metaOpen)에서는 배지 줄의 '이동시간 · 추정'(map-badge-eta)이 같은 말을 하므로 거둔다
+           (v23.109 ② 폴백에서 헤더 출처 배지를 거둔 것과 같은 문법). */
         <span
           className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full bg-white px-1.5 py-0 text-[12px] font-bold leading-4 text-ink-soft ring-1 ring-[#DCE9FF]"
           data-testid="map-fallback-estimate"
@@ -636,7 +648,12 @@ export function RouteMap({
                */}
               <button
                 type="button"
-                onClick={() => setLocked((prev) => !prev)}
+                onClick={() => {
+                  const next = !locked;
+                  setLocked(next);
+                  /* v23.132 ① — '지도 조작'을 눌러 끌기 시작하면 펼친 안내를 접는다(닫힘 우선화). */
+                  if (!next) closeGuide();
+                }}
                 className={`relative flex min-h-[32px] items-center gap-1 rounded-full px-2.5 py-1.5 text-[12px] font-bold shadow-sm after:absolute after:-bottom-[7px] after:-top-[7px] after:left-0 after:right-0 after:content-[''] ${
                   locked ? 'bg-[#F2F4F6] text-ink-soft dark:bg-white/10 dark:text-white/80' : 'bg-ink text-white'
                 }`}
@@ -671,6 +688,7 @@ export function RouteMap({
             fitPaddingTop={fitTopPadding}
             viewResetKey={`day-${day}`}
             draggable={!locked}
+            onMarkerClick={closeGuide}
             className="rounded-none"
             overseas={overseas}
             onProvider={setActiveMap}

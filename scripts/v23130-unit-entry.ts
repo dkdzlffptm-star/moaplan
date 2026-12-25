@@ -1,10 +1,10 @@
 /**
- * v23.131 단위 검증 — v23.129 3자 외부 평가(공식 가중 8.54→8.5 · Gemini Pro 8.9 / GPT-6 Luna 8.7 / Haiku 5.5 8.2 · 목표 9.5) 후보를 무료·웹 범위에서 반영.
+ * v23.132 단위 검증 — v23.129 3자 외부 평가(공식 가중 8.54→8.5 · Gemini Pro 8.9 / GPT-6 Luna 8.7 / Haiku 5.5 8.2 · 목표 9.5) 후보를 무료·웹 범위에서 반영.
  *   ① 03-map 저작권 표기 ↔ +/− 줌 버튼 사이 여백 18→24px(+6px · 9/12px 글자·≥18 계약 유지)
  *   ② 05h '위치 공유 / 상태만' — 상단 컨트롤을 각자 ring 테두리 두 알약으로 분리(구분선 제거 · gap-1.5) + '상태만' 옆 10px 사람 체크(UserCheck) 아이콘
  *   ③ 06a-me-top '보관 기간' 노트 — 두 줄을 의미 단위로 분리(1줄 보관+백업 · 2줄 지우기 · 13px·AA·h 30~40 계약 유지 · 390 한 줄은 불가로 기각 기록)
  *   ④ 보조 후보(지도·날씨 안내 일관성 · 게스트 이전 시나리오 · 첫 진입 동선 · 길찾기 첫 행동) 기존 구현 확인 → 중복/기각 기록
- *   ⑤ 라이브·1x 등록(v23130-live 경로) · 검사 3종 등록 · ⑥ 버전·SW 일치(0.8.131 / v23.131) · ⑦ 무료 원칙·보류 항목 불변
+ *   ⑤ 라이브·1x 등록(v23130-live 경로) · 검사 3종 등록 · ⑥ 버전·SW 일치(0.8.132 / v23.132) · ⑦ 무료 원칙·보류 항목 불변
  *
  *   npm run verify:v23130:unit
  */
@@ -59,17 +59,17 @@ check("② 05h '위치 공유 / 상태만' — 두 알약(각자 ring-1 · gap-1
   ok((block.match(/ring-1/g) ?? []).length >= 2, '두 컨트롤이 각자 ring-1 테두리를 가지지 않았다');
   ok(/bg-brand-50 text-brand-700 ring-brand-200/.test(block) && /bg-white text-ink-soft ring-\[#E5E8EB\]/.test(block), '위치 공유 알약의 켜짐/꺼짐 ring 색이 없다');
   ok(/data-testid="plan-live-state-icon"/.test(block), '상태만 줄 아이콘(testid)이 없다');
-  ok(/<UserCheck\s+size=\{8\}/.test(block), 'UserCheck 크기가 8 이 아니다(v23.131 ② 에서 10 → 8)');
+  ok(/<UserCheck\s+size=\{8\}/.test(block), 'UserCheck 크기가 8 이 아니다(v23.132 ② 에서 10 → 8)');
   ok(/aria-hidden\s+data-testid="plan-live-state-icon"/.test(block), '상태 아이콘이 aria-hidden 이 아니다(읽기 이름 오염)');
   ok(/data-testid="plan-live-toggle-state"/.test(block) && /\{tr\('상태만', 'status'\)\}/.test(block), "상태만 문구 testid 가 바뀌었다");
   ok(/data-testid="plan-live-toggle-state"/.test(block) && /text-\[12px\] font-semibold leading-\[13px\] text-ink-soft/.test(block), "상태만 12px semibold ink-soft 규격이 바뀌었다");
   ok(/data-testid="plan-live-toggle-label"/.test(block) && /text-\[12px\] font-bold leading-\[13px\]/.test(block), "위치 공유 12px bold 규격이 바뀌었다");
-  ok(/gap-\[3px\] leading-\[13px\]/.test(block) && /flex items-center/.test(block), '상태만 줄이 아이콘과 한 줄(gap-[3px])이 아니다(v23.131 ② 에서 gap-0.5 → gap-[3px])');
+  ok(/gap-\[3px\] leading-\[13px\]/.test(block) && /flex items-center/.test(block), '상태만 줄이 아이콘과 한 줄(gap-[3px])이 아니다(v23.132 ② 에서 gap-0.5 → gap-[3px])');
   ok(/data-testid="plan-travel-toggle"/.test(block) && /rounded-full bg-white ring-1 ring-\[#E5E8EB\]/.test(block), '여행 모드 알약의 ring 테두리가 없다');
   ok(/<Plane size=\{12\} aria-hidden/.test(block), '여행 모드 비행기 아이콘 계약이 바뀌었다');
   ok(/<Switch checked=\{plan\.travel_mode\} onChange=\{toggleTravel\} label=\{t\('plan\.travelMode'\)\} \/>/.test(block), '여행 모드 스위치 계약이 바뀌었다');
   ok(/aria-label=\{`\$\{tr\('위치 공유', 'Share location'\)\} \(\$\{t\('plan\.livePromise'\)\}\)`\}/.test(block), '위치 공유 읽기 이름이 바뀌었다');
-  return '두 알약(ring×2 · gap-1.5 · 구분선 0) · UserCheck 8px(aria-hidden · v23.131 ②) · 문구·32px·aria 계약 유지';
+  return '두 알약(ring×2 · gap-1.5 · 구분선 0) · UserCheck 8px(aria-hidden · v23.132 ②) · 문구·32px·aria 계약 유지';
 });
 
 /* ③ */
@@ -114,7 +114,7 @@ check('④ 보조 후보 4건 — 기존 구현 확인(중복) → 이번 회차
 });
 
 /* ⑤ */
-check('⑤ v23.131 라이브·1x 등록 — v23130-live 경로 · _mk-v23130-1x · 검사 3종 등록 · 라이브에 새 실측(저작권 간격·두 알약+사람 체크·보관 기간 두 줄)', () => {
+check('⑤ v23.132 라이브·1x 등록 — v23130-live 경로 · _mk-v23130-1x · 검사 3종 등록 · 라이브에 새 실측(저작권 간격·두 알약+사람 체크·보관 기간 두 줄)', () => {
   const live = read('scripts/v23130-live-shots.mjs');
   ok(live.includes("'qa-results', 'v23130-live'") && live.includes("'qa-results', 'v23130-live-1x'"), '라이브 출력 경로가 v23130-live 가 아니다');
   ok(!live.includes("'qa-results', 'v23129-live'"), '옛 v23129-live 출력 경로가 남았다');
@@ -133,14 +133,14 @@ check('⑤ v23.131 라이브·1x 등록 — v23130-live 경로 · _mk-v23130-1x 
 });
 
 /* ⑥ */
-check('⑥ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · 0.8.131 (v23.131)', () => {
+check('⑥ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · 0.8.132 (v23.132)', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.131' && BUILD_TAG === 'v23.131', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.132' && BUILD_TAG === 'v23.132', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.131', pkg.version);
+  ok(pkg.version === '0.8.132', pkg.version);
   return `${pkg.version} (${BUILD_TAG}) · SW ${SW_CACHE_VERSION}`;
 });
 
@@ -186,5 +186,5 @@ check('⑦ 무료 원칙·보류 항목 불변 · animate-spin motion-reduce 동
 });
 
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.131 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.132 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;
