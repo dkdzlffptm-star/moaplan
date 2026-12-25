@@ -666,3 +666,23 @@
 | 외부 평가 | Gemini Pro 이미지 20장 **8.8**(8.9/9.1/9.0/8.7/8.8/8.8 · Helium · 1차 10장 8.8 → 2차 20장 8.8 · 후보 ①②③ 모두 PASS) · GPT-6 Luna **8.7**(8.5/8.9/8.6/8.8/7.9/8.7 · ①②③ PASS) · Haiku 5.5 **8.1**(7.8/8.4/8.0/8.7/7.2/8.1 · ① 부분·② 확인 불가·③ 부분) → **공식 가중 8.48 → 8.5(직전 8.54 −0.06) · 단순 8.60(8.6) · 목표 9.5까지 가중 −1.02** |
 | DB | `auth.users` **7계정 유지**(보호 7/7 · A10 20r4 게스트 204×3 + 추가 익명 3 sweep · 라이브 146 검사 게스트 204 · directions:live·invite 게스트 204 → sweep) |
 | 배포 | main `08b2144` → Vercel `assets/index-Cg-6YsJh.js`(CSS `index-L0ep4Me2.css`) · gh-pages `assets/index-CsO32D08.js`(CSS `index-sNGDL_Pi.css`) · 둘 다 0.8.130 (v23.130) · SW `moaplan-v23.130` |
+
+## v23.131 (0.8.131) — 2026-12-26 01:00 새벽 집중 회차 (03:00 완료)
+
+| 항목 | 내용 |
+| --- | --- |
+| 회차 연원 | 2026-12-26 01:00 새벽 집중 테스트(매일 01:00) · 사용자 12-25 12:26 목표 9.5·1시간 주기 · 14:31 가중치(Gemini 20% · GPT 40% · Haiku 40%) · 12-22 19:50 무료·웹 범위 |
+| 기준선 | v23.130(0.8.130) 3자 가중 8.48(8.5) · Gemini 8.8 / GPT-6 Luna 8.7 / Haiku 5.5 8.1 · 목표 9.5까지 −1.02 |
+| 표본 | `scripts/_pick-round14b5-unit.mjs` (seed 0x14b5 · 축별 비례 층화 · 3,000건 · 14r1~4 7,600 제외 잔여 14,837) → A01 479·A02 196·A03 179·A04 29·A05 897·A06 263·A07 157·A08 102·A09 128·A11 57·A12 62·A13 451 (겹침 0) · `scripts/_pick-round20b5.mjs` (seed 0x20b5 · 20r1~4 720 제외 잔여 전량 284 · rls 198·limit 46·rpc 40) |
+| 단위 배치 | `v23.131-r14b5` — 500×6 청크(`--only`, 순차: c1~c6) · **3,000/3,000 통과 · 0 실패** |
+| 누적 | **14라운드 10,600 / 22,437** (1~5차 3,000 추가 · 겹침 0 · 잔여 11,837) |
+| A10 실서버 | 20라운드 5차 **284/284**(잔여 전량 · chunk1 96(199s) + chunk2 94(153s) + chunk3 94(133s) · `--accounts qa-results/a10-r20b5-accounts.json --no-cleanup` → `_a10-cleanup 204×3` → `verify:accounts --sweep`(잔존 익명 1 b7dc2857 삭제) → 7) → **20라운드 1,004/1,004 100% 완주** |
+| 결과 파일 | `qa-results/round14b5-c1~c6.json` · `qa-results/round14b5-ids.json` · `qa-results/a10-r20b5-c1~c3.json` · `qa-results/a10-r20b5-ids.json` |
+| UX·배포 | v23.131(0.8.131) — ① 00-home 하단 여백: main pb 190→150px · 스크롤 끝 링크 줄↔`+ 새 일정` FAB 70→30px(≥24 · 390·360 실측 30px) ② 05h '상태만' 사람 체크 10→8px(stroke 2.25) · 글자↔아이콘 2→3px · 우측 여유 7→8px(줄 폭 41≤43 → 토글 55×32·헤더 34·목적지 241 유지) ③ 05b 페이월 아코디언 본문 text-ink-soft→text-ink(대비 7.1→16.1:1 · 12px/18px·3묶음 12불릿·h 444 유지) ④ 보조 후보 2건(게스트 수동 이전·한도·폴백 안내) 기존 구현 확인 → 기각 |
+| 라이브·화면 | `v23131-live-shots` **148/148**(게스트 204 · 1x 45장 · quotaHit true OSM 폴백 · **Open-Meteo HTTP 200 정상 회복** 11b-weather-normal·360 캡처 · 429 mock 폴백 정상) · 화면 95/95(신규 verify:v23131 8/8 · conc 2) · 단위 98종 실패 0(신규 verify:v23131:unit 7/7) · directions 26/26 · directions:live 17/17 · invite 47/47 · ui 42/0 · qa 49/0 · pages 44/44 · v2334 13/13 |
+| 구계약 갱신 | 버전 리터럴(0.8.131 / v23.131 · 이스케이프 정규식 포함 7파일) · v23105-unit/check home pb 190→150px · v23130-unit/check UserCheck 10→8 · gap-[3px] · v23126-unit 아코디언 본문 text-ink |
+| 교차검증 | Gemini 코드 리뷰(`.v23131_gemini_review_raw.md` · gemini-3.8-flash · 119.8s · tokens 5,619 · diff 112줄) **[상]0 [중]0 [하]0 — 실결함 없음 승인(LGTM)** |
+| 외부 평가 | Gemini Pro 이미지 20장 **8.9**(9.0/9.1/9.0/8.7/8.7/8.9 · Helium · 1차 10장 8.9 → 2차 20장 8.9 · 후보 ①②③ 모두 PASS) · GPT-6 Luna **8.4**(8.5/8.8/8.2/8.5/7.4/8.4 · ①②③ PASS) · Haiku 5.5 **8.2**(8.2/8.7/8.4/8.6/7.4/8.2 · ① 부분·②③ PASS) → **공식 가중 8.42 → 8.4(직전 8.48 −0.06) · 단순 8.50(8.5) · 목표 9.5까지 가중 −1.08 / 단순 −1.00** |
+| DB | `auth.users` **7계정 유지**(보호 7/7 · A10 20r5 게스트 204×3 + 잔존 익명 1 sweep · 라이브 148 검사 게스트 204 · directions:live·invite 게스트 204 → sweep) |
+| 배포 | main `b0ec47e` → Vercel `assets/index-f94qs5Lf.js`(CSS `index-BlHfeemn.css`) · gh-pages `assets/index-DZYdiiYi.js`(CSS `index-D1EI_Ctq.css`) · 둘 다 0.8.131 (v23.131) · SW `moaplan-v23.131` |
+| 다음 후보 | v23.132: ① (Gemini 1순위) 03c 지도 안내·배지 영역 기본 축약·자동 접힘 ② '상태만' 알약 첫 탭 마이크로 가이드 ③ 00-home 예시 일정 기본 접힘 밀도 ④ 게스트 데이터 구조 첫 진입 안내(중복 검토) ⑤ 메신저 공유 미리보기 캡처 검증 ⑥ 구글맵 한도 회복 시 정상 캡처 |
