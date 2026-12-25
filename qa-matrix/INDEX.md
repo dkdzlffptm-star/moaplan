@@ -612,3 +612,21 @@
 | 외부 평가 | Gemini Pro 이미지 20장 **9.0**(9.0/9.2/9.2/8.8/8.9/9.0 · 1차 10장 9.0 → 2차 20장 9.0 · 후보 ①②③④ PASS) · GPT-6 Luna **8.5**(8.5/8.8/8.3/8.7/7.8/8.5 · +0.1) · Haiku 5.5 **8.1**(7.8/8.6/8.4/8.5/7.2/8.1 · −0.1) → **공식 가중 평균(Gemini 20%·GPT 40%·Haiku 40%) 8.44 → 8.4(±0.00)** · 단순 평균 8.53(8.5) · 목표 9.5까지 가중 −1.06 |
 | DB | `auth.users` **7계정 유지**(보호 7/7 · A10 20r1 게스트 204×3 → sweep · 라이브 검사 게스트 204 · directions:live·invite 게스트 204 → sweep) |
 | 배포 | main `5cc4e7c` → Vercel `assets/index-BBFiQ2Hw.js` · gh-pages `assets/index-C_eH2TBf.js` · 둘 다 0.8.127 (v23.127) · SW `moaplan-v23.127` |
+
+## 14라운드 2차 / A10 20라운드 2차 실행 기록 (2026-12-25 · v23.128)
+
+| 항목 | 값 |
+| --- | --- |
+| 풀 | **14라운드 2차** — 14라운드 1차(round14b1 1,900) 제외 잔여 20,537 (전체 비A10 22,437 풀) · **A10 20라운드 2차** — 20라운드 1차(a10-r20b1 180) 제외 잔여 824 풀 |
+| 표본 | `scripts/_pick-round14b2-unit.mjs` (seed 0x14b2 · 축별 비례 층화 · 1,900건) → A01 303·A02 125·A03 113·A04 19·A05 568·A06 166·A07 100·A08 64·A09 82·A11 36·A12 39·A13 285 · `scripts/_pick-round20b2.mjs` (seed 0x20b2 · rls 125·rpc 26·limit 29 · 180건, 91+89) |
+| 단위 배치 | `v23.128-r14b2` — 475×4 청크(`--only`, 순차: c1~c4) · **1,900/1,900 통과 · 0 실패** |
+| 누적 | **14라운드 3,800 / 22,437** (1차 1,900 + 2차 1,900 · 겹침 0) |
+| A10 실서버 | 20라운드 2차 **180/180**(rls 125·rpc 26·limit 29 · chunk1 91 + chunk2 89 · `--accounts qa-results/a10-r20b2-accounts.json --no-cleanup` → `_a10-cleanup 204×3` → `verify:accounts --sweep`) → **20라운드 누적 360/1,004** |
+| 결과 파일 | `qa-results/round14b2-c1~c4.json` · `qa-results/round14b2-ids.json` · `qa-results/a10-r20b2-c1~c2.json` · `qa-results/a10-r20b2-ids.json` |
+| UX·배포 | v23.128(0.8.128) — ① 07-second-plan-nudge 토스트 1줄('일정이 쌓였어요 — 백업 저장 → 로그인 → 복원' 253px) + 상단 컴팩트 알약(placement 'top' · `ToastOptions.hint=false` · 헤더 자리 확보 38px · top 104~140 ×2 경로 → AI 코스·추천 랜드마크·하단 칩 겹침 0, 390·360) ② 06b 복원 완료 배너 임시 .json 정리 팁('다운로드 폴더에 남은 임시 .json 파일은 지워도 돼요' · 12px·lh 15px · h 161→168 ≤170) ③ 해외 장소 출처 줄 'OSM · 평점 없음 · 구글맵에서 확인 · 직선거리 추정'(item·place·title · 360 232px 1줄) ④ 360 대역 상단 제목 `max-[380px]:text-[15px]` 한 줄 ⑤ 배지 출처 한글화 '구글/카카오'(mock 여유 35.8/26px) ⑥ 보강: 배지 위쪽 히트 확장 13→4px('안내 접기' 토글 가운데 겹침 해소 · 터치 높이 35px 유지) |
+| 라이브·화면 | `v23128-live-shots` **143/143**(게스트 204 · 1x 44장 · quotaHit true OSM 폴백 · Open-Meteo 200) · 화면 92/92(신규 verify:v23128 14/14) · 단위 94종 실패 0(신규 v23128:unit 9/9) · directions 26/26 · directions:live 17/17 · invite 47/47 · ui 42/0 · qa 49/0 · pages 44/44 · v2334 13/13 |
+| 구계약 갱신 | 버전 리터럴(72 unit-entry + v2384/v2385 check) · 해외 소스 문구(v23104/v23105 unit·check · v2351-check · v2377-unit) · nudge(v23124-unit ⑤ · v23124-check ⑩ · v23125-unit ③ · v23127 ① unit·check) · 상단 토스트 hint 예외(v2394-unit ⑤) · v2335 C8 토스트 추출 · v23128 신규 검사 3종 |
+| 교차검증 | Gemini 코드 리뷰(`.v23128_gemini_review_raw.md` · gemini-3.8-flash 503 재시도 후 정상 · 190.8s · tokens 11,151 · diff 274줄) **[상]0 [중]0 [하]0 — 실결함 없음 승인(LGTM)** |
+| 외부 평가 | Gemini Pro 이미지 20장 **8.9**(8.9/9.1/8.9/9.0/8.8/8.9 · Helium · 후보 ①~④ PASS · ⑤ 부분) · GPT-6 Luna **8.7**(8.8/9.0/8.8/8.7/7.8/8.7 · +0.2) · Haiku 5.5 **8.1**(7.8/8.6/8.2/8.3/7.2/8.1 · ±0.0) → **공식 가중 평균(Gemini 20%·GPT 40%·Haiku 40%) 8.50 → 8.5**(+0.06 · 전회 8.44) · 단순 8.57 → 8.6 · 목표 9.5까지 가중 −1.00 |
+| DB | `auth.users` **7계정 유지**(보호 7/7 · A10 20r2 게스트 204×3 → sweep · 라이브 143 검사 게스트 204×2 · directions:live·invite 게스트 204×4 → sweep) |
+| 배포 | main `5564250` → Vercel `assets/index-4AHyTyLI.js` · gh-pages `assets/index-4XSLWsRD.js` · 둘 다 0.8.128 (v23.128) · SW `moaplan-v23.128` |
