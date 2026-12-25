@@ -1,0 +1,208 @@
+diff --git a/package.json b/package.json
+index 436afe1..aebcca8 100644
+--- a/package.json
++++ b/package.json
+@@ -1,7 +1,7 @@
+ {
+   "name": "moaplan",
+   "private": true,
+-  "version": "0.8.125",
++  "version": "0.8.126",
+   "type": "module",
+   "description": "모아플랜 - 일상과 여행 일정을 한곳에 모아 관리하는 모바일 퍼스트 플래너",
+   "scripts": {
+@@ -355,7 +355,10 @@
+     "v23124-live-shots": "node scripts/v23124-live-shots.mjs",
+     "verify:v23125:unit": "node_modules/.bin/esbuild scripts/v23125-unit-entry.ts --bundle --format=esm --platform=node --outfile=qa-results/v23125-unit.mjs --define:import.meta.env='{\"BASE_URL\":\"/\",\"PROD\":false,\"VITE_SUPABASE_URL\":\"\",\"VITE_SUPABASE_ANON_KEY\":\"\",\"VITE_GOOGLE_MAPS_API_KEY\":\"\",\"VITE_KAKAO_MAPS_API_KEY\":\"\",\"VITE_SOCIAL_LOGIN_ENABLED\":\"\"}' && node qa-results/v23125-unit.mjs qa-results/v23125-unit.json",
+     "verify:v23125": "node scripts/v23125-check.mjs",
+-    "v23125-live-shots": "node scripts/v23125-live-shots.mjs"
++    "v23125-live-shots": "node scripts/v23125-live-shots.mjs",
++    "verify:v23126:unit": "node_modules/.bin/esbuild scripts/v23126-unit-entry.ts --bundle --format=esm --platform=node --outfile=qa-results/v23126-unit.mjs --define:import.meta.env='{\"BASE_URL\":\"/\",\"PROD\":false,\"VITE_SUPABASE_URL\":\"\",\"VITE_SUPABASE_ANON_KEY\":\"\",\"VITE_GOOGLE_MAPS_API_KEY\":\"\",\"VITE_KAKAO_MAPS_API_KEY\":\"\",\"VITE_SOCIAL_LOGIN_ENABLED\":\"\"}' && node qa-results/v23126-unit.mjs qa-results/v23126-unit.json",
++    "verify:v23126": "node scripts/v23126-check.mjs",
++    "v23126-live-shots": "node scripts/v23126-live-shots.mjs"
+   },
+   "dependencies": {
+     "@capacitor/android": "^8.6.3",
+diff --git a/public/sw.js b/public/sw.js
+index 2ae89c9..f5cd945 100644
+--- a/public/sw.js
++++ b/public/sw.js
+@@ -5,7 +5,7 @@
+  * - 지도 타일 같은 외부 요청은 건드리지 않는다(오프라인 안내는 앱이 직접 표시).
+  * - 새 버전이 설치되면 바로 활성화하고, 열려 있는 화면은 앱이 '새로고침' 배너로 알린다.
+  */
+-const VERSION = 'moaplan-v23.125';
++const VERSION = 'moaplan-v23.126';
+ const SHELL = new URL('./', self.registration.scope).toString();
+ const SHELL_INDEX = new URL('index.html', self.registration.scope).toString();
+ 
+diff --git a/src/components/GuestSaveSheet.tsx b/src/components/GuestSaveSheet.tsx
+index 316593b..3138156 100644
+--- a/src/components/GuestSaveSheet.tsx
++++ b/src/components/GuestSaveSheet.tsx
+@@ -287,8 +287,8 @@ export function GuestSaveSheet({
+                   <p className="text-[12.5px] font-extrabold text-ink">{tr('지금 해 두면 안전해요', 'Safe to do now')}</p>
+                   <p className="mt-0.5 text-[12px] leading-snug text-ink-soft">
+                     {tr(
+-                      "백업 파일을 한 번 받아 두고, 로그인 뒤 마이 › '백업 파일에서 복원'으로 불러오면 다른 기기에서도 이어져요.",
+-                      "Save a backup file once, sign in, then restore from My › 'Restore from backup' to keep it on other devices.",
++                      "백업 파일을 한 번 받아 두고, 로그인 뒤 마이 › '백업 파일에서 복원'으로 불러오면 다른 기기에서도 이어져요. 받은 파일은 폰 다운로드 폴더에 남고, 복원할 때 파일 선택 창에서 그 파일을 골라요.",
++                      "Save a backup file once, sign in, then restore from My › 'Restore from backup' to keep it on other devices. The file stays in your phone’s Downloads folder — pick it in the file picker when restoring.",
+                     )}
+                   </p>
+                 </div>
+@@ -356,14 +356,12 @@ export function GuestSaveSheet({
+            * v23.68 ⑥ — 로그인만으로는 이 기기의 게스트 일정이 옮겨지지 않고, *복원*까지 해야 새 계정에 들어간다
+            * (자동 이관은 여전히 보류 — 직접 누르는 길만 안내). v23.73 ③ — 로그인 버튼 위 한 줄이 같은 사실을 말하므로 짧게.
+            */}
++          {/* v23.126 ① — 문장 경량화: 복원 안내와 완료 조건(finish)이 같은 말을 두 줄로 되풀이하던 것을
++              한 문장으로 합친다(Gemini: 05-guest-save-sheet 문장 밀도). 단계·경로·버튼은 그대로다. */}
+           <p className="mt-0.5 text-[13px] leading-snug text-ink-soft" data-testid="guest-sheet-steps-note">
+-            {tr('로그인 → 복원까지 해야 이 계정에 남아요.', 'Only after sign-in → restore does it live in this account.')}
+-          </p>
+-          {/* v23.121 ⑥ — 옮기기의 끝(완료 조건)을 같은 화면에 적어 둔다: 복원 뒤 홈에 새 일정이 보이면 끝. */}
+-          <p className="mt-0.5 text-[12px] font-semibold leading-snug text-brand-700" data-testid="guest-sheet-finish">
+             {tr(
+-              '복원을 마치면 홈에 새 일정이 보여요 — 그게 계정으로 다 옮겨진 거예요.',
+-              'After restoring, a new plan appears on Home — that means it moved into your account.',
++              '로그인 → 복원까지 해야 이 계정에 남아요 — 복원 뒤 홈에 새 일정이 보이면 완료예요.',
++              'Only after sign-in → restore does it live in this account — a new plan on Home means you are done.',
+             )}
+           </p>
+           {/*
+@@ -399,15 +397,8 @@ export function GuestSaveSheet({
+               {tr("로그인 → 마이 › '백업 파일에서 복원'", "Sign in → My › 'Restore from backup file'")}
+             </span>
+           </p>
+-          {/* v23.119 ④ — 단계별 안내: 파일이 어디에 남고 복원할 때 어떻게 고르는지 한 줄 덧붙인다(자동 이관 아님). */}
+-          {!backupConfirmed && (
+-            <p className="mt-0.5 text-[12px] leading-[16px] text-ink-soft" data-testid="guest-sheet-path-help">
+-              {tr(
+-                '받은 파일은 폰 다운로드 폴더에 남고, 복원할 때 파일 선택 창에서 그 파일을 골라요.',
+-                'The file stays in your phone’s Downloads folder — pick it in the file picker when restoring.',
+-              )}
+-            </p>
+-          )}
++          {/* v23.126 ① — 경로 도움 줄(guest-sheet-path-help)을 걷었다. '다운로드 폴더·파일 선택 창' 사실은
++              위 '자세히 보기'의 안전 조치 문장 끝에 그대로 남겼다(같은 말을 첫 화면에 두 번 쌓지 않는다). */}
+           {/* v23.92 ① — 백업 전에는 '아직 백업 파일을 받은 적이 없어요'를 띄우지 않는다. 1/2 칩과 다음 단계 띠가
+               이미 '저장 전'을 말하므로 같은 말이 세 번 겹쳤다(Gemini Pro). 마지막 백업 시각이 있을 때만 사실을 보여 준다. */}
+           {typeof lastBackupAt === 'string' && lastBackupAt && (
+diff --git a/src/components/HomeScreen.tsx b/src/components/HomeScreen.tsx
+index 5bce8ca..e254886 100644
+--- a/src/components/HomeScreen.tsx
++++ b/src/components/HomeScreen.tsx
+@@ -1286,7 +1286,7 @@ export function HomeScreen({
+                 onClick={() => setExampleOverride(!examplesOpen)}
+                 aria-expanded={examplesOpen}
+                 aria-controls={examplesOpen ? 'home-example-list' : undefined}
+-                className="flex min-h-[36px] w-full items-center justify-center gap-1 rounded-xl border border-[#E7EAF0] bg-white px-3 py-2 text-[12px] font-bold text-ink-soft shadow-card active:bg-[#F7F8FA]"
++                className="flex min-h-[36px] w-full items-center justify-center gap-1 rounded-xl bg-transparent px-3 py-2 text-[12px] font-semibold text-ink-soft underline decoration-[#C5CED9] underline-offset-2 active:bg-[#F2F4F6]"
+                 data-testid="home-example-toggle"
+               >
+                 {examplesOpen
+@@ -1362,16 +1362,18 @@ export function HomeScreen({
+           /* v23.112 ③ — 360×800 기본 뷰포트(scroll 0)에서 '홈 화면에 추가' 아래가 탭바에 4px 까지 붙던 것: 380px 이하만 위 여백 mt-5→mt-1(20→4px)으로 줄여 두 버튼을 16px 위로 올린다(실측 탭바 top 734 · 버튼 bottom 722 → 여유 12px · FAB 겹침 0 유지). */
+           /* v23.117 ⑤ — Gemini: 360px 홈 하단 '백업 내보내기 / 홈 화면에 추가'가 두 줄로 쌓인다 → 380px 이하도 한 줄(start 정렬).
+              한 줄이 되면 높이가 40px 줄어 scroll 0 에서도 FAB 띠(y≈682~730) 위에 머문다 — 상세 겹침은 화면 회귀에서 실측한다. */
+-          <div className="mt-5 flex flex-wrap items-center justify-center gap-2 max-[380px]:mt-1 max-[380px]:justify-start max-[380px]:gap-1.5 max-[380px]:pr-[104px]" data-testid="home-footer-row">
++          <div className="mt-5 flex flex-wrap items-center justify-center gap-x-3 gap-y-0.5 max-[380px]:mt-1 max-[380px]:justify-start max-[380px]:gap-1.5 max-[380px]:pr-[104px]" data-testid="home-footer-row">
++            {/* v23.126 ② — 홈 하단 보조 동작(백업 내보내기·홈 화면 추가)을 카드형 알약에서 보조 텍스트 링크 한 줄로 낮춰
++                '+ 새 일정' FAB 가 홈의 유일한 주 행동으로 보이게 한다(Gemini 첫인상). 터치 높이 32px·testid·문구는 그대로. */}
+             {/* v23.82 ④ — 홈 본문의 '공동보관함' 알약 버튼 제거(하단 탭과 중복 — Gemini). */}
+             <button
+               type="button"
+               onClick={() => navigate('/me')}
+-              className="flex min-h-[32px] items-center gap-1.5 rounded-full border border-[#E5E8EB] bg-white px-3 text-[12px] font-semibold text-ink-soft shadow-card active:bg-[#F7F8FA] max-[380px]:px-2"
++              className="inline-flex min-h-[32px] items-center gap-1 rounded-lg px-1.5 text-[12px] font-semibold text-ink-soft underline decoration-[#C5CED9] underline-offset-2 active:bg-[#F2F4F6] max-[380px]:px-2"
+               aria-label={tr('백업 파일로 내보내기 — 마이페이지에서', 'Export a backup file — in My page')}
+               data-testid="home-store-footer"
+             >
+-              <CloudDownload size={13} /> {tr('백업 내보내기', 'Export backup')}
++              <CloudDownload size={12} /> {tr('백업 내보내기', 'Export backup')}
+             </button>
+             {/*
+              * v23.45 ② — 게스트 PWA 안내는 v23.44 에서 이 줄로 옮겼지만 **32px 아이콘만**이라
+@@ -1381,11 +1383,11 @@ export function HomeScreen({
+               <button
+                 type="button"
+                 onClick={() => navigate('/me')}
+-                className="flex min-h-[32px] shrink-0 items-center gap-1 rounded-full border border-[#E5E8EB] bg-white px-2.5 text-[12px] font-semibold text-ink-soft shadow-card active:bg-[#F7F8FA] max-[380px]:px-2"
++                className="inline-flex min-h-[32px] shrink-0 items-center gap-1 rounded-lg px-1.5 text-[12px] font-semibold text-ink-soft underline decoration-[#C5CED9] underline-offset-2 active:bg-[#F2F4F6] max-[380px]:px-2"
+                 aria-label={tr('폰 홈 화면에 추가 — 마이에서 방법 보기', 'Add to your home screen — see how in My page')}
+                 data-testid="home-pwa-hint"
+               >
+-                <Smartphone size={13} className="text-brand" />
++                <Smartphone size={12} className="text-brand" />
+                 {tr('홈 화면에 추가', 'Add to home')}
+               </button>
+             )}
+diff --git a/src/components/ProModal.tsx b/src/components/ProModal.tsx
+index 95e9abd..a41b3d8 100644
+--- a/src/components/ProModal.tsx
++++ b/src/components/ProModal.tsx
+@@ -452,6 +452,9 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose:
+          * 문장을 짧은 불릿으로 나눠 한 줄에 한 사실만 읽게 한다. 법적·환불·조건 사실은 하나도 줄이지 않는다
+          * (문단으로 묶였던 문장을 그대로 불릿으로 옮기고, 기존에 있던 필수 문장은 글자 그대로 유지).
+          */}
++        {/* v23.126 ④ — 3개 섹션 사이에 얇은 구분선(#EEF1F5)과 위 여백(pt-1.5)을 두어
++            불릿이 길게 이어져도 '지금 (베타) / 정식 출시 후 / 데이터 · 복원' 경계가 한눈에 보이게 한다(Gemini).
++            불릿·문구·줄간(12px/18px)은 그대로, 아코디언 높이는 450px 계약 안. */}
+         <div className="mt-1.5 space-y-1.5 text-[12px] leading-[18px] text-ink-soft" data-testid="pro-terms-groups">
+           <div data-testid="pro-terms-group-now">
+             <p className="font-extrabold leading-[18px] text-ink">{tr('지금 (베타)', 'Now (beta)')}</p>
+@@ -463,7 +466,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose:
+               <li>{tr('웹앱이라 스토어 결제가 아직 없어요.', 'It is a web app, so there is no store billing yet.')}</li>
+             </ul>
+           </div>
+-          <div data-testid="pro-terms-group-after">
++          <div data-testid="pro-terms-group-after" className="border-t border-[#EEF1F5] pt-1.5">
+             <p className="font-extrabold leading-[18px] text-ink">{tr('정식 출시 후', 'After launch')}</p>
+             <ul className="mt-0.5 list-disc space-y-0 pl-4 marker:text-ink-faint">
+               <li>{tr('일정 1건 3,900원 · 30일 · 자동 갱신 없음.', '₩3,900 for one plan · 30 days · never auto-renews.')}</li>
+@@ -474,7 +477,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose:
+               <li>{tr('아이폰(사파리 홈 화면 앱)은 스토어 결제 전까지 베타 체험으로만 켜져요.', 'On iPhone (Safari home-screen app) the pass stays in beta trial until store billing is added.')}</li>
+             </ul>
+           </div>
+-          <div data-testid="pro-terms-group-data">
++          <div data-testid="pro-terms-group-data" className="border-t border-[#EEF1F5] pt-1.5">
+             <p className="font-extrabold leading-[18px] text-ink">{tr('데이터 · 복원', 'Data · restore')}</p>
+             <ul className="mt-0.5 list-disc space-y-0 pl-4 marker:text-ink-faint">
+               <li>{tr('패스가 끝나도 저장한 오프라인 팩은 계속 열려요(새 저장·내보내기만 패스 필요).', 'Saved offline packs keep opening after the pass ends (only new saves and exports need a pass).')}</li>
+diff --git a/src/lib/mapCopy.ts b/src/lib/mapCopy.ts
+index 67d5ace..cfcaa28 100644
+--- a/src/lib/mapCopy.ts
++++ b/src/lib/mapCopy.ts
+@@ -60,12 +60,14 @@ export const MAP_TEXT = {
+     /* v23.119 ⑥ — 지금 보는 지도가 무엇인지 헷갈리지 않게 '기본 지도(OSM)'로 밝힌다(Haiku 5.5 제안). */
+     /* v23.123 ⑥ — Haiku 5.5: 폴백이 계속되는 이유만 있고 언제 구글맵으로 돌아오는지가 없다. 한 줄 계약(360px 잘림 0)을
+        지키도록 '연결되면 자동 전환'을 뒤에 붙이고 '로 보여요'를 줄여 담는다(실측 360 한 줄). */
+-    ko: '구글맵 연결이 안 돼 기본 지도(OSM) · 연결 시 자동 전환',
+-    en: 'Google Maps unavailable — basic map (OSM)',
++    /* v23.126 ③ — 사용자 언어로 축약: 원인(구글맵 연결 실패)·약어(OSM) 대신 지금 보이는 것과 다음 변화만 말한다
++       (Haiku: 언제 돌아오는지 · Gemini: 문장을 줄여 한눈에). 360px 한 줄 계약(296px 이하) 유지. */
++    ko: '지도는 기본 지도로 보여요 · 연결되면 자동으로 바뀌어요',
++    en: 'Showing the basic map · switches automatically once connected',
+   },
+   switchFallbackHintKakao: {
+-    ko: '카카오맵 연결이 안 돼 기본 지도(OSM) · 연결 시 자동 전환',
+-    en: 'Kakao Map unavailable — basic map (OSM)',
++    ko: '지도는 기본 지도로 보여요 · 연결되면 자동으로 바뀌어요',
++    en: 'Showing the basic map · switches automatically once connected',
+   },
+ 
+   /* ---------- 해외 일정 자동 전환 배지 ---------- */
+diff --git a/src/lib/version.ts b/src/lib/version.ts
+index ada91e4..581aafe 100644
+--- a/src/lib/version.ts
++++ b/src/lib/version.ts
+@@ -7,7 +7,7 @@
+  *
+  * `scripts/v239-unit-entry.ts` 가 `package.json`·`public/sw.js` 와 이 값을 대조한다.
+  */
+-export const APP_VERSION = '0.8.125';
+-export const BUILD_TAG = 'v23.125';
++export const APP_VERSION = '0.8.126';
++export const BUILD_TAG = 'v23.126';
+ export const APP_VERSION_LABEL = `${APP_VERSION} (${BUILD_TAG})`;
+ export const SW_CACHE_VERSION = `moaplan-${BUILD_TAG}`;
