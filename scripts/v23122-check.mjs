@@ -1,7 +1,7 @@
 /**
  * v23.126 화면 검증 (데모, 390×844 · 360×800) — v23.121 3자 평가(평균 8.1) 후보 5건의 실제 화면.
  *   ① 05h '상태만' 라벨 12px 상향 — 12px semibold leading 13px ink-soft · 토글 폭 ≤ 57 · h ≥ 32 · 목적지 ≥ 240(390) · 두 줄 스택 · 넘침 0 (v23.126 ①)
- *   ② 03c 배지 줄 여유 — 390 줄 340px(-mx-1) · 간격 2px(가로)/4px(세로) · 좌우 4px 제공자 무관 · 배지 shrink-0·nowrap·한 줄 · 여유 ≥ 16px · 360 은 두 줄 래핑 (v23.126 ②)
+ *   ② 03c 배지 줄 여유 — 390 줄 348px(-mx-2 · v23.127 ④) · 간격 2px(가로)/4px(세로) · 좌우 6px(390)/4px(360) 제공자 무관 · 배지 shrink-0·nowrap·한 줄 · 여유 ≥ 16px · 360 은 두 줄 래핑 (v23.126 ②)
  *   ③ 마이 게스트 로그아웃 안내 — '게스트 일정이 있으면 먼저 백업하세요 — 로그아웃하면 이 계정은 다시 열 수 없어요' 12px · 로그아웃 행 바로 위 · 390/360 넘침 0 (v23.126 ③)
  *   ④ 무료 vs 팀 패스 문구 일관성 — 체험 켜면 마이 패스 카드 '실결제 없음' + '베타 · 실결제 없음 · 30일 체험 — 30일이 지나면 무료 플랜으로 돌아가요' · Google Play 구독 링크 0 (v23.126 ⑤)
  *   ⑤ AI 무료 한도 도달 — ai-limit-beta '베타 · 실결제 없음 · 30일 체험' 12px 병기 (v23.126 ⑤)
@@ -178,10 +178,10 @@ try {
       const sum = B ? B.badges.reduce((a, b) => a + b.w, 0) : 0;
       const slack = B ? +(B.rowW - sum - 2 * (B.badges.length - 1)).toFixed(1) : null;
       record(
-        `②-${w} 03c 배지 줄 여유(v23.126 ②) — 줄 ${w === 390 ? '340px(-mx-1)' : '302px(mx-0)'} · 간격 가로 2px/세로 4px · 좌우 4px(px-1) 제공자 무관 · 배지 4개 nowrap·shrink 0·12px·높이 ≤ 24 · ${w === 390 ? '한 줄(rows 1) · 여유 ≥ 16px' : '두 줄 래핑(rows 2) · 글자 중간 잘림 0'} · note 안 · 넘침 0`,
+        `②-${w} 03c 배지 줄 여유(v23.126 ②) — 줄 ${w === 390 ? '348px(-mx-2)' : '302px(mx-0)'} · 간격 가로 2px/세로 4px · 좌우 ${w === 390 ? '6px(px-1.5)' : '4px(px-1)'} 제공자 무관 · 배지 4개 nowrap·shrink 0·12px·높이 ≤ 24 · ${w === 390 ? '한 줄(rows 1) · 여유 ≥ 16px' : '두 줄 래핑(rows 2) · 글자 중간 잘림 0'} · note 안 · 넘침 0`,
         Boolean(B) && B?.badges.length === 4 && B?.colGap === '2px' && B?.rowGap === '4px' && B?.wrap === 'wrap' &&
-          B?.badges.every((b) => b.padL === '4px' && b.ws === 'nowrap' && b.shrink === '0' && b.fs === 12 && b.h <= 24) &&
-          (B?.rowW ?? 0) === (w === 390 ? 340 : 302) && B?.rows === (w === 390 ? 1 : 2) &&
+          B?.badges.every((b) => b.padL === (w === 390 ? '6px' : '4px') && b.ws === 'nowrap' && b.shrink === '0' && b.fs === 12 && b.h <= 24) &&
+          (B?.rowW ?? 0) === (w === 390 ? 348 : 302) && B?.rows === (w === 390 ? 1 : 2) &&
           (w !== 390 || (slack != null && slack >= 16)) &&
           (B?.rowL ?? 0) >= (B?.noteL ?? 0) && (B?.rowR ?? 9999) <= (B?.noteR ?? 0) && (B?.scrollW ?? 999) <= w,
         B ? `row ${B.rowW}px (${B.rowL}~${B.rowR}) · badges ${sum.toFixed(1)} + gap 6 → 여유 ${slack}px · rows=${B.rows} · colGap=${B.colGap} rowGap=${B.rowGap} wrap=${B.wrap} · padL=${B.badges.map((b) => b.padL).join('/')} · ws=${B.badges.map((b) => b.ws).join('/')} · shrink=${B.badges.map((b) => b.shrink).join('/')} · h=${B.badges.map((b) => b.h).join('/')} · note ${B.noteL}~${B.noteR} · scrollW=${B.scrollW}` : '배지 줄 없음',

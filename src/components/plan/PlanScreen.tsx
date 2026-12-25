@@ -2335,7 +2335,7 @@ export function PlanScreen({
           </button>
         </div>
 
-        <div className="mt-1 flex items-center justify-between gap-0.5 px-0.5" data-plan-destination={plan.destination} data-plan-currency={plan.currency}>
+        <div className="mt-1 flex items-center justify-between gap-0 px-0" data-plan-destination={plan.destination} data-plan-currency={plan.currency}>
           <span className="flex min-w-0 flex-1 items-center gap-1 text-[11px] font-medium text-ink-mute">
             {/* 목적지 줄을 누르면 언제든 도시를 고르고 바꾼다 — 현지 시간·통화도 함께 맞춰진다. */}
             <button
@@ -2432,6 +2432,8 @@ export function PlanScreen({
                 {/* v23.122 ① — Claude Haiku 5.5: '상태만'이 10px 이라 작은 글자 기준(12px)에 못 미쳤다.
                     두 줄 스택의 둘째 줄만 12px(행간 13px)로 올린다 — 첫 줄(38px)보다 짧은 '상태만'(3자 ≈ 29px)이라
                     토글 폭은 그대로(50px)이고 목적지 ≥ 240px 계약도 지킨다(실측 유지). */}
+                {/* v23.127 ③ — Gemini: 라벨과 비행기 아이콘·스위치 사이가 좁다. 라벨 왼쪽 여백 2px→6px(pl-1.5) · 비행기↔스위치 4px→6px(gap-1.5).
+                    늘어난 6px 은 목적지 줄 좌우 px-0.5→px-0(4px)·줄 간격 gap-0.5→gap-0(2px)에서 되찾아 목적지 ≥ 240px 계약을 그대로 지킨다. */}
                 <span className="text-[12px] font-semibold leading-[13px] text-ink-soft" data-testid="plan-live-toggle-state">
                   {tr('상태만', 'status')}
                 </span>
@@ -2439,7 +2441,7 @@ export function PlanScreen({
             </button>
             <span className="h-3 w-px shrink-0 bg-[#EDF0F3]" aria-hidden />
             <label
-              className="flex min-h-[32px] shrink-0 items-center gap-1 whitespace-nowrap pl-0.5 pr-1 text-[10px] font-semibold text-ink-soft"
+              className="flex min-h-[32px] shrink-0 items-center gap-1.5 whitespace-nowrap pl-1.5 pr-1 text-[10px] font-semibold text-ink-soft"
               title={tr('여행 모드 — 켜면 현지 시각·환율·날씨·항공편을 함께 보여 줘요', 'Travel mode · turns on local time, rates, weather and flights')}
             >
               {/*

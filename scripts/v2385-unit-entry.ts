@@ -42,8 +42,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.126', BUILD_TAG);
-  ok(pkg.version === '0.8.126', pkg.version);
+  ok(BUILD_TAG === 'v23.127', BUILD_TAG);
+  ok(pkg.version === '0.8.127', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -54,7 +54,7 @@ check('② 지도 안내 펼침 높이 압축 — map-note py-1.5 · badges mb-1
   ok(noteAt > 0, 'map-note 가 없다');
   ok(/border-t border-\[#F2F4F6\] px-3 py-1\.5" data-testid="map-note"/.test(rm), 'map-note 세로 여백이 6px(py-1.5) 가 아니다');
   ok(/id="map-meta-body" className="mt-0\.5"/.test(rm), '메타 본문 위 간격이 2px(mt-0.5) 이 아니다(v23.126 ③ 여백 −4px)');
-  ok(/mb-1 -mx-1 flex flex-wrap items-center gap-x-0\.5 gap-y-1 max-\[380px\]:mx-0" data-testid="map-badges"/.test(rm), '배지 줄 아래 간격이 4px(mb-1) 이 아니다');
+  ok(/mb-1 -mx-2 flex flex-wrap items-center gap-x-0\.5 gap-y-1 max-\[380px\]:mx-0" data-testid="map-badges"/.test(rm), '배지 줄 아래 간격이 4px(mb-1) 이 아니다');
   ok(/className="mt-1 rounded-lg bg-\[#F7F8FA\] px-2\.5 py-0\.5 text-\[12px\] leading-\[17px\] text-ink-soft"\s*\n?\s*data-testid="map-badge-detail"/.test(rm), '배지 근거 상자 여백이 v23.126 ③ 규칙(mt-1 py-0.5 leading-17px)과 다르다');
   ok(/<p className="mt-0\.5 text-\[12px\] leading-snug text-ink-soft" data-testid="map-note-default-line">/.test(rm), '기본 안내 줄 위 간격이 4px(mt-1) 가 아니다');
   ok(/className="mt-0\.5 text-\[12px\] leading-snug text-ink-soft" data-testid="map-note-detail" role="note"/.test(rm), '상세 안내 12px 각주 계약이 아니다(v23.88 ④)');

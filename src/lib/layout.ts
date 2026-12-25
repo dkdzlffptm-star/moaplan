@@ -24,6 +24,12 @@ export const LAYOUT = {
   toastLiftActionBar: 58,
   /** 액션 바 위 토스트 ↔ 액션 바 윗변 사이 간격(px) */
   toastActionBarGap: 16,
+  /**
+   * v23.127 ① — 게스트 둘째 일정 백업 권유 토스트(2줄 · h 65)를 빈 일정 하단 칩 줄('일행 초대'·'장소 투표') 위로 올리는 lift(px).
+   * 실측(390×844): 토스트 bottom 756·top 692, 칩 줄 670~702 — 기본 88px 로는 10px 넘게 겹쳤다.
+   * 96px 올리면 390 은 bottom 660(칩 윗변과 10px 숨), 360×800 은 bottom 616(칩 670)으로 두 폭 모두 겹침 0.
+   */
+  toastLiftSecondPlanNudge: 96,
   /** 상단 토스트가 떠 있는 동안 일정 헤더 안에서 비워 주는 높이(px) */
   toastTopSpacer: 38,
   /** 첫 조작 안내 줄('누르면 닫기 · 길게 누르면 유지')까지 함께 뜰 때의 자리 확보(px) */

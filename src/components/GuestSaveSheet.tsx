@@ -322,7 +322,7 @@ export function GuestSaveSheet({
               <span className={`h-1.5 flex-1 rounded-full ${backupConfirmed ? 'bg-brand/70' : 'bg-[#D5DBE3]'}`} />
             </span>
             {/* v23.76 ① — 단계마다 칩을 입혀 지금 단계를 색으로 대비시킨다(백업 전/확인 전 = 현재, 완료 = 체크, 2/2 차례 = 브랜드 채움). */}
-            <p className="mt-1 flex flex-wrap items-center gap-1 text-[12px] font-bold leading-4 text-ink-soft" data-testid="guest-sheet-steps">
+            <p className="mt-1.5 flex flex-wrap items-center gap-1 text-[12px] font-bold leading-4 text-ink-soft" data-testid="guest-sheet-steps">
               <span
                 className={`rounded-full px-1.5 py-[1px] ${
                   backupConfirmed
@@ -358,7 +358,7 @@ export function GuestSaveSheet({
            */}
           {/* v23.126 ① — 문장 경량화: 복원 안내와 완료 조건(finish)이 같은 말을 두 줄로 되풀이하던 것을
               한 문장으로 합친다(Gemini: 05-guest-save-sheet 문장 밀도). 단계·경로·버튼은 그대로다. */}
-          <p className="mt-0.5 text-[13px] leading-snug text-ink-soft" data-testid="guest-sheet-steps-note">
+          <p className="mt-1 text-[13px] leading-snug text-ink-soft" data-testid="guest-sheet-steps-note">
             {tr(
               '로그인 → 복원까지 해야 이 계정에 남아요 — 복원 뒤 홈에 새 일정이 보이면 완료예요.',
               'Only after sign-in → restore does it live in this account — a new plan on Home means you are done.',
@@ -370,7 +370,9 @@ export function GuestSaveSheet({
            */}
           {/* v23.102 ② — 녹색 안전 카드 안에 파란 상자·흰 경로 상자가 겹쳐 '상자 속 상자'로 읽히던 것을 줄인다(Gemini).
               다음 할 일은 상자 없이 브랜드 글자 한 줄로, 경로는 상자 없이 12px 두 줄로 둔다(문구·testid·role 그대로). */}
-          <div className="mt-1">
+          {/* v23.127 ② — Gemini: 진행 박스(칩·안내·1단계 소제목·경로 2줄)가 텍스트 덩어리처럼 밀집. 문구는 그대로 두고
+              단계 칩 위 2px·안내 위 2px·1단계 위 4px·경로 위 4px·경로 행간 15→18px 로 숨통을 준다(+≈14px · 시트 h ≤ 743 유지). */}
+          <div className="mt-2">
             <p
               className="flex items-center gap-1.5 text-[13px] font-bold leading-snug text-brand-700"
               data-testid="guest-sheet-next-step"
@@ -387,7 +389,7 @@ export function GuestSaveSheet({
            * 마이 › 고급의 내보내기가 `moaplan-backup-<날짜>.json` 으로 만든다.
            * v23.81 ① — 두 줄로 늘어나던 경로를 한 줄 상자로 압축(중복 설명 제거)하고 12px 로 읽기 쉽게.
            */}
-          <p className="mt-0.5 text-[12px] leading-[15px] text-ink-soft" data-testid="guest-sheet-backup-path">
+          <p className="mt-1.5 text-[12px] leading-[18px] text-ink-soft" data-testid="guest-sheet-backup-path">
             {/* v23.119 ④ — 처음 보는 사람도 1/2·2/2 단계와 같은 번호로 바로 따라가게: 줄 앞에 원 번호(1·2)를 그림으로 붙인다
                 (CSS ::before — innerText 는 그대로라 기존 문구·계약 불변). */}
             <span className="block before:mr-1 before:inline-flex before:h-4 before:w-4 before:items-center before:justify-center before:rounded-full before:bg-brand before:text-[12px] before:font-extrabold before:leading-none before:text-white before:align-[-2px] before:content-['1']">

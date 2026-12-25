@@ -125,9 +125,9 @@ check("⑤ 05h 두 줄 라벨 위계 — '위치 공유' 12px bold(plan-live-tog
   ok(/items-center rounded-full px-1\.5 text-\[10px\] font-bold/.test(block), '토글 버튼 알약 계약(px-1.5)이 바뀌었다');
   ok(/aria-label=\{`\$\{tr\('위치 공유', 'Share location'\)\} \(\$\{t\('plan\.livePromise'\)\}\)`\}/.test(block), 'aria-label 계약이 바뀌었다');
   ok(/title=\{tr\(\s*'위치를 자동으로 보내지 않아요 — 출발·도착 상태만 공유해요'/.test(block), 'title 계약이 바뀌었다');
-  ok(ps.includes('className="mt-1 flex items-center justify-between gap-0.5 px-0.5" data-plan-destination='), '목적지 줄 여백 회수(px-0.5 · gap-0.5)가 없다');
-  ok(/items-center gap-1 whitespace-nowrap pl-0\.5 pr-1 text-\[10px\] font-semibold text-ink-soft/.test(ps), '여행 모드 라벨 pl-0.5 가 없다');
-  ok(/items-center gap-1 whitespace-nowrap pl-0\.5 pr-1/.test(ps), '비행기↔스위치 gap-1 유지');
+  ok(ps.includes('className="mt-1 flex items-center justify-between gap-0 px-0" data-plan-destination='), '목적지 줄 여백 회수(px-0.5 · gap-0.5)가 없다');
+  ok(/items-center gap-1\.5 whitespace-nowrap pl-1\.5 pr-1 text-\[10px\] font-semibold text-ink-soft/.test(ps), '여행 모드 라벨 pl-0.5 가 없다');
+  ok(/items-center gap-1\.5 whitespace-nowrap pl-1\.5 pr-1/.test(ps), '비행기↔스위치 gap-1 유지');
   return "label 12px bold + state 12px semibold(위계=굵기·색) · px-1.5 유지 · 목적지 줄 px-0.5 gap-0.5 · 여행 라벨 pl-0.5";
 });
 
@@ -149,11 +149,11 @@ check("⑥ 지도 폴백 한 줄 안내 — '지도는 기본 지도로 보여�
 check('⑦ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.126 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.126' && BUILD_TAG === 'v23.126', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.127' && BUILD_TAG === 'v23.127', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.126', pkg.version);
+  ok(pkg.version === '0.8.127', pkg.version);
   for (const name of ['verify:v23123:unit', 'verify:v23123', 'v23123-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }

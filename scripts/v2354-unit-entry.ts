@@ -50,7 +50,7 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
   /* v23.56 계약 갱신 — 버전 리터럴 */
   /* v23.58 · v23.59 계약 갱신 — 버전 리터럴 */
-  ok(/^v23\.126$/.test(BUILD_TAG), BUILD_TAG);
+  ok(/^v23\.127$/.test(BUILD_TAG), BUILD_TAG);
   return APP_VERSION_LABEL;
 });
 
@@ -165,7 +165,7 @@ check("⑦ PlanScreen — 상단 밀도 3차('도착' 축약·간격 축소) + v
   ok(/<span className="sr-only">\{t\('plan\.travelMode'\)\}<\/span>/.test(p), '읽기 도구용 라벨이 없다');
   ok(/<Plane size=\{12\} aria-hidden/.test(p), '여행 모드 아이콘이 없다');
   /* v23.126 ① 계약 갱신 — 비행기↔스위치 4px(gap-1) · 좌우 4px(pl-1 pr-1) */
-  ok(/flex min-h-\[32px\] shrink-0 items-center gap-1 whitespace-nowrap pl-0\.5 pr-1 text-\[10px\]/.test(p), '여행 모드 라벨 간격이 줄지 않았다');
+  ok(/flex min-h-\[32px\] shrink-0 items-center gap-1\.5 whitespace-nowrap pl-1\.5 pr-1 text-\[10px\]/.test(p), '여행 모드 라벨 간격이 줄지 않았다');
   const anchor = p.indexOf('data-testid="plan-top-controls"');
   const block = p.slice(Math.max(0, anchor - 300), anchor + 3600);
   ok((block.match(/rounded-full border border-\[#E5E8EB\]/g) ?? []).length === 1, '테두리가 한 개가 아니다');

@@ -83,8 +83,8 @@ check("② 05-paywall-boundary 상단 요약 다이어트 — 배지 py-0.5 · �
 /* ③ */
 check("③ 03c 배지·설명 간격 + 핵심 제약 굵게 — gap-1 px-1.5(≤380 은 gap-0.5 px-1) · 근거 상자 mt-1 px-2.5 py-0.5 leading-[17px] · BadgeDetailText strong", () => {
   const rm = code('src/components/plan/RouteMap.tsx');
-  ok(/<div className=\"mb-1 -mx-1 flex flex-wrap items-center gap-x-0\.5 gap-y-1 max-\[380px\]:mx-0\" data-testid=\"map-badges\">/.test(rm), '배지 줄 간격이 v23.126 ② 규칙(gap-x-0.5 · gap-y-1 · -mx-1) 이 아니다');
-  for (const tone of ['bg-[#F2F4F6] px-1 py-0 text-[12px] font-bold tracking-tight text-ink-soft', 'bg-[#FFF7E8] px-1 py-0 text-[12px] font-bold tracking-tight text-[#9A6A00]']) {
+  ok(/<div className=\"mb-1 -mx-2 flex flex-wrap items-center gap-x-0\.5 gap-y-1 max-\[380px\]:mx-0\" data-testid=\"map-badges\">/.test(rm), '배지 줄 간격이 v23.126 ② 규칙(gap-x-0.5 · gap-y-1 · -mx-1) 이 아니다');
+  for (const tone of ['bg-[#F2F4F6] px-1.5 py-0 text-[12px] font-bold tracking-tight text-ink-soft', 'bg-[#FFF7E8] px-1.5 py-0 text-[12px] font-bold tracking-tight text-[#9A6A00]']) {
     const n = rm.split(tone).length - 1;
     ok(n === 3 || n === 1, `배지 좌우 여백 규칙(${tone.slice(0, 14)}) 수가 다르다: ${n}`);
   }
@@ -159,11 +159,11 @@ check("⑥ 지도 폴백 힌트 '기본 지도(OSM)' 표기 — MAP_TEXT switchF
 check('⑦ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.126 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.126' && BUILD_TAG === 'v23.126', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.127' && BUILD_TAG === 'v23.127', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.126', pkg.version);
+  ok(pkg.version === '0.8.127', pkg.version);
   for (const name of ['verify:v23119:unit', 'verify:v23119', 'v23119-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
