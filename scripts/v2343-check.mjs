@@ -130,7 +130,7 @@ try {
     const me = await p.evaluate(() => {
       const warn = document.querySelector('[data-testid="guest-save-warning"]');
       const body = document.body.innerText;
-      /* v23.125 ① 계약 갱신 — 마이 백업·복원 카드 첫 줄 '게스트 일정: 백업 저장 → 로그인 → 여기서 복원'은
+      /* v23.126 ① 계약 갱신 — 마이 백업·복원 카드 첫 줄 '게스트 일정: 백업 저장 → 로그인 → 여기서 복원'은
          반복 라벨이 아니라 옮기는 순서 안내다. 이 줄을 뺀 나머지 게스트 표기만 센다(중복 라벨 ≤3 유지). */
       const clone = document.body.cloneNode(true);
       clone.querySelector('[data-testid="me-backup-guest-line"]')?.remove();

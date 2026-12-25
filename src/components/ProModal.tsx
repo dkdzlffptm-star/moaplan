@@ -452,6 +452,9 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
          * 문장을 짧은 불릿으로 나눠 한 줄에 한 사실만 읽게 한다. 법적·환불·조건 사실은 하나도 줄이지 않는다
          * (문단으로 묶였던 문장을 그대로 불릿으로 옮기고, 기존에 있던 필수 문장은 글자 그대로 유지).
          */}
+        {/* v23.126 ④ — 3개 섹션 사이에 얇은 구분선(#EEF1F5)과 위 여백(pt-1.5)을 두어
+            불릿이 길게 이어져도 '지금 (베타) / 정식 출시 후 / 데이터 · 복원' 경계가 한눈에 보이게 한다(Gemini).
+            불릿·문구·줄간(12px/18px)은 그대로, 아코디언 높이는 450px 계약 안. */}
         <div className="mt-1.5 space-y-1.5 text-[12px] leading-[18px] text-ink-soft" data-testid="pro-terms-groups">
           <div data-testid="pro-terms-group-now">
             <p className="font-extrabold leading-[18px] text-ink">{tr('지금 (베타)', 'Now (beta)')}</p>
@@ -463,7 +466,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
               <li>{tr('웹앱이라 스토어 결제가 아직 없어요.', 'It is a web app, so there is no store billing yet.')}</li>
             </ul>
           </div>
-          <div data-testid="pro-terms-group-after">
+          <div data-testid="pro-terms-group-after" className="border-t border-[#EEF1F5] pt-1.5">
             <p className="font-extrabold leading-[18px] text-ink">{tr('정식 출시 후', 'After launch')}</p>
             <ul className="mt-0.5 list-disc space-y-0 pl-4 marker:text-ink-faint">
               <li>{tr('일정 1건 3,900원 · 30일 · 자동 갱신 없음.', '₩3,900 for one plan · 30 days · never auto-renews.')}</li>
@@ -474,7 +477,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
               <li>{tr('아이폰(사파리 홈 화면 앱)은 스토어 결제 전까지 베타 체험으로만 켜져요.', 'On iPhone (Safari home-screen app) the pass stays in beta trial until store billing is added.')}</li>
             </ul>
           </div>
-          <div data-testid="pro-terms-group-data">
+          <div data-testid="pro-terms-group-data" className="border-t border-[#EEF1F5] pt-1.5">
             <p className="font-extrabold leading-[18px] text-ink">{tr('데이터 · 복원', 'Data · restore')}</p>
             <ul className="mt-0.5 list-disc space-y-0 pl-4 marker:text-ink-faint">
               <li>{tr('패스가 끝나도 저장한 오프라인 팩은 계속 열려요(새 저장·내보내기만 패스 필요).', 'Saved offline packs keep opening after the pass ends (only new saves and exports need a pass).')}</li>

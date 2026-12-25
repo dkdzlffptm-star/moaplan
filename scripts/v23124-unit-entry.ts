@@ -1,12 +1,12 @@
 /**
- * v23.125 단위 검증 — v23.123 3자 외부 평가(평균 8.3 · Gemini 8.7 / GPT 8.2 / Haiku 8.0) 후보 5건을 무료·웹 범위에서 보완.
+ * v23.126 단위 검증 — v23.123 3자 외부 평가(평균 8.3 · Gemini 8.7 / GPT 8.2 / Haiku 8.0) 후보 5건을 무료·웹 범위에서 보완.
  *   ① 로그인 화면 login-guest-backup-note 라이브 캡처 + 3단계 문구('백업 저장 → 로그인 → 마이에서 복원')
  *   ② 게스트 이관 안내 3단계 행동 순서 정렬(로그인 화면·마이 힌트·게스트 시트가 같은 말)
  *   ③ 지도 폴백 한계 근접 배치 — 폴백 상자 안 '이동시간은 추정'(map-fallback-estimate) 칩
  *   ④ 무료 한도 vs 팀 패스 가치 비교 한 카드(코드 변경 없음 확인 — 이미 한 카드에 숫자·CSV/PDF·최대 10명)
  *   ⑤ 게스트 백업 안내 시점 최적화 — 일정이 2개 이상이 된 순간 1회 takeSecondPlanNudge(첫 일정 토스트와 배타)
  *   ⑥ 라이브 캡처·1x 등록(login-guest-backup-note EXTRA) · 검사 3종 등록
- *   ⑦ 버전·서비스워커 일치(0.8.125 / v23.125)
+ *   ⑦ 버전·서비스워커 일치(0.8.126 / v23.126)
  *   ⑧ 무료 원칙·보류 항목 불변 · animate-spin motion-reduce 동반
  *
  *   npm run verify:v23124:unit
@@ -109,8 +109,8 @@ check("③ 지도 폴백 한계 근접 배치 — 폴백 상자 안(map-meta-hea
   ok(/whitespace-nowrap/.test(block) && /shrink-0/.test(block), '한 줄 고정(whitespace-nowrap · shrink-0)이 없다');
   ok(/text-\[12px\] font-bold/.test(block) && /text-ink-soft/.test(block), '칩 글꼴(12px bold ink-soft)이 다르다');
   ok(/title=\{trText\('직선거리와 도보 시속 4km로 계산한 어림값이에요/.test(block), '칩 title(어림값 근거)이 없다');
-  ok(MAP_TEXT.switchFallbackHintGoogle.ko === '구글맵 연결이 안 돼 기본 지도(OSM) · 연결 시 자동 전환', '폴백 힌트 문구가 바뀌었다');
-  ok(MAP_TEXT.switchFallbackHintKakao.ko === '카카오맵 연결이 안 돼 기본 지도(OSM) · 연결 시 자동 전환', '카카오 폴백 힌트 문구가 바뀌었다');
+  ok(MAP_TEXT.switchFallbackHintGoogle.ko === '지도는 기본 지도로 보여요 · 연결되면 자동으로 바뀌어요', '폴백 힌트 문구가 바뀌었다');
+  ok(MAP_TEXT.switchFallbackHintKakao.ko === '지도는 기본 지도로 보여요 · 연결되면 자동으로 바뀌어요', '카카오 폴백 힌트 문구가 바뀌었다');
   const live = read('scripts/v23124-live-shots.mjs');
   ok(live.includes('map-fallback-estimate') && live.includes('②d 라이브 지도 폴백 한계 근접 배치'), 'v23124 라이브 검사에 폴백 한계 칩 실측이 없다');
   ok(live.includes('liveCard.estInBlock') && live.includes('(liveCard.block?.h ?? 999) <= 32'), 'v23124 라이브 검사가 상자 높이(≤32)/안쪽 배치를 확인하지 않는다');
@@ -162,7 +162,7 @@ check("⑤ 게스트 백업 안내 시점 최적화 — takeSecondPlanNudge: 게
 });
 
 /* ⑥ */
-check('⑥ v23.125 라이브·1x 등록 — v23124-live-shots(로그인 캡처 · 폴백 한계 칩) · _mk-v23124-1x EXTRA login-guest-backup-note · 검사 3종', () => {
+check('⑥ v23.126 라이브·1x 등록 — v23124-live-shots(로그인 캡처 · 폴백 한계 칩) · _mk-v23124-1x EXTRA login-guest-backup-note · 검사 3종', () => {
   const mk = read('scripts/_mk-v23124-1x.mjs');
   ok(mk.includes("'login-guest-backup-note'"), '1x EXTRA 에 login-guest-backup-note 가 없다');
   ok(mk.includes('v23124-live/raw') && mk.includes('v23124-live-1x'), '1x 경로가 v23124-live 로 바뀌지 않았다');
@@ -177,14 +177,14 @@ check('⑥ v23.125 라이브·1x 등록 — v23124-live-shots(로그인 캡처 �
 });
 
 /* ⑦ */
-check('⑦ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.125 검사 3종 등록', () => {
+check('⑦ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.126 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.125' && BUILD_TAG === 'v23.125', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.126' && BUILD_TAG === 'v23.126', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.125', pkg.version);
+  ok(pkg.version === '0.8.126', pkg.version);
   return `${pkg.version} (${BUILD_TAG}) · SW ${SW_CACHE_VERSION} · 검사 3종`;
 });
 
@@ -237,5 +237,5 @@ check('⑧ 무료 원칙·보류 항목 불변 · animate-spin motion-reduce 동
 });
 
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.125 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.126 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

@@ -22,15 +22,15 @@ const out = await p.evaluate(() => {
   const c = document.createElement('canvas').getContext('2d');
   c.font = `600 13px ${ff}`;
   const arr = [
-    'Google Maps unavailable — basic map (OSM)',
+    'Showing the basic map · switches automatically once connected',
     'Basic map (OSM) · Google Maps auto when back',
     'Basic map (OSM) · auto-switch when Google Maps returns',
     'Google Maps off — basic map (OSM) · auto when back',
     'Google Maps unavailable — basic (OSM) · auto when back',
-    'Kakao Map unavailable — basic map (OSM)',
-    'Kakao Map unavailable — basic map (OSM) · auto switch',
-    '구글맵 연결이 안 돼 기본 지도(OSM) · 연결 시 자동 전환',
-    '카카오맵 연결이 안 돼 기본 지도(OSM) · 연결 시 자동 전환',
+    'Showing the basic map · switches automatically once connected',
+    'Showing the basic map · switches automatically once connected · auto switch',
+    '지도는 기본 지도로 보여요 · 연결되면 자동으로 바뀌어요',
+    '지도는 기본 지도로 보여요 · 연결되면 자동으로 바뀌어요',
   ];
   return arr.map((t) => ({ t, w: +c.measureText(t).width.toFixed(1), n: t.length }));
 });

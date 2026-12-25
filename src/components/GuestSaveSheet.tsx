@@ -287,8 +287,8 @@ export function GuestSaveSheet({
                   <p className="text-[12.5px] font-extrabold text-ink">{tr('지금 해 두면 안전해요', 'Safe to do now')}</p>
                   <p className="mt-0.5 text-[12px] leading-snug text-ink-soft">
                     {tr(
-                      "백업 파일을 한 번 받아 두고, 로그인 뒤 마이 › '백업 파일에서 복원'으로 불러오면 다른 기기에서도 이어져요.",
-                      "Save a backup file once, sign in, then restore from My › 'Restore from backup' to keep it on other devices.",
+                      "백업 파일을 한 번 받아 두고, 로그인 뒤 마이 › '백업 파일에서 복원'으로 불러오면 다른 기기에서도 이어져요. 받은 파일은 폰 다운로드 폴더에 남고, 복원할 때 파일 선택 창에서 그 파일을 골라요.",
+                      "Save a backup file once, sign in, then restore from My › 'Restore from backup' to keep it on other devices. The file stays in your phone’s Downloads folder — pick it in the file picker when restoring.",
                     )}
                   </p>
                 </div>
@@ -356,14 +356,12 @@ export function GuestSaveSheet({
            * v23.68 ⑥ — 로그인만으로는 이 기기의 게스트 일정이 옮겨지지 않고, *복원*까지 해야 새 계정에 들어간다
            * (자동 이관은 여전히 보류 — 직접 누르는 길만 안내). v23.73 ③ — 로그인 버튼 위 한 줄이 같은 사실을 말하므로 짧게.
            */}
+          {/* v23.126 ① — 문장 경량화: 복원 안내와 완료 조건(finish)이 같은 말을 두 줄로 되풀이하던 것을
+              한 문장으로 합친다(Gemini: 05-guest-save-sheet 문장 밀도). 단계·경로·버튼은 그대로다. */}
           <p className="mt-0.5 text-[13px] leading-snug text-ink-soft" data-testid="guest-sheet-steps-note">
-            {tr('로그인 → 복원까지 해야 이 계정에 남아요.', 'Only after sign-in → restore does it live in this account.')}
-          </p>
-          {/* v23.121 ⑥ — 옮기기의 끝(완료 조건)을 같은 화면에 적어 둔다: 복원 뒤 홈에 새 일정이 보이면 끝. */}
-          <p className="mt-0.5 text-[12px] font-semibold leading-snug text-brand-700" data-testid="guest-sheet-finish">
             {tr(
-              '복원을 마치면 홈에 새 일정이 보여요 — 그게 계정으로 다 옮겨진 거예요.',
-              'After restoring, a new plan appears on Home — that means it moved into your account.',
+              '로그인 → 복원까지 해야 이 계정에 남아요 — 복원 뒤 홈에 새 일정이 보이면 완료예요.',
+              'Only after sign-in → restore does it live in this account — a new plan on Home means you are done.',
             )}
           </p>
           {/*
@@ -399,15 +397,8 @@ export function GuestSaveSheet({
               {tr("로그인 → 마이 › '백업 파일에서 복원'", "Sign in → My › 'Restore from backup file'")}
             </span>
           </p>
-          {/* v23.119 ④ — 단계별 안내: 파일이 어디에 남고 복원할 때 어떻게 고르는지 한 줄 덧붙인다(자동 이관 아님). */}
-          {!backupConfirmed && (
-            <p className="mt-0.5 text-[12px] leading-[16px] text-ink-soft" data-testid="guest-sheet-path-help">
-              {tr(
-                '받은 파일은 폰 다운로드 폴더에 남고, 복원할 때 파일 선택 창에서 그 파일을 골라요.',
-                'The file stays in your phone’s Downloads folder — pick it in the file picker when restoring.',
-              )}
-            </p>
-          )}
+          {/* v23.126 ① — 경로 도움 줄(guest-sheet-path-help)을 걷었다. '다운로드 폴더·파일 선택 창' 사실은
+              위 '자세히 보기'의 안전 조치 문장 끝에 그대로 남겼다(같은 말을 첫 화면에 두 번 쌓지 않는다). */}
           {/* v23.92 ① — 백업 전에는 '아직 백업 파일을 받은 적이 없어요'를 띄우지 않는다. 1/2 칩과 다음 단계 띠가
               이미 '저장 전'을 말하므로 같은 말이 세 번 겹쳤다(Gemini Pro). 마지막 백업 시각이 있을 때만 사실을 보여 준다. */}
           {typeof lastBackupAt === 'string' && lastBackupAt && (

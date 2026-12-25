@@ -106,7 +106,7 @@ writeFileSync(
   JSON.stringify(
     {
       size: ids.length,
-      batch: 'v23.125-r12b8',
+      batch: 'v23.126-r12b8',
       at: new Date().toISOString(),
       pool_total: total,
       excluded: `12라운드 1~8차(r12b1~r12b8) 합 16,300건 중 잔여 풀에서 제외 ${prevInPool}건`, 

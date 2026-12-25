@@ -1,12 +1,12 @@
 /**
- * v23.125 단위 검증 — v23.124 3자 외부 평가(평균 8.3 · Gemini 8.6 / GPT 8.3 / Haiku 8.1) 후보 5건을 무료·웹 범위에서 보완.
+ * v23.126 단위 검증 — v23.124 3자 외부 평가(평균 8.3 · Gemini 8.6 / GPT 8.3 / Haiku 8.1) 후보 5건을 무료·웹 범위에서 보완.
  *   ① 마이 백업·복원 카드 첫 줄에 3단계 순서 상시 노출 — '게스트 일정: 백업 저장 → 로그인 → 여기서 복원'(me-backup-guest-line)
  *   ② 게스트 둘째 일정 백업 권유 토스트 실화면 캡처를 라이브 세트·1x EXTRA 에 포함(07-second-plan-nudge)
  *   ③ 복원 완료 배너 경량화(한 문장 요약 · 버튼 한 줄 · p-3) + 게스트 시트 문장 밀도 완화(12px · px-2.5 py-1.5)
  *   ④ 외부 지도 길찾기 링크 출발지·도착지 미리 채우기 — googleRouteUrl 장소명·주소 텍스트(주소 없으면 좌표) · directionUrlForApp google 이름만 있는 출발지 허용
  *   ⑤ 페이월 유료 칸 문구 다이어트 — 항목 이름(PDF·CSV·오프라인팩)은 아래 격자 한 곳에만 · 유료 칸은 장면 한 줄
  *   ⑥ 라이브·1x 등록(v23125-live 경로 · EXTRA 07-second-plan-nudge) · 검사 3종 등록
- *   ⑦ 버전·서비스워커 일치(0.8.125 / v23.125)
+ *   ⑦ 버전·서비스워커 일치(0.8.126 / v23.126)
  *   ⑧ 무료 원칙·보류 항목 불변 · animate-spin motion-reduce 동반
  *
  *   npm run verify:v23125:unit
@@ -94,7 +94,7 @@ check('③ 복원 완료 배너 경량화 — 요약 한 문장 · 버튼 한 �
   ok(me.includes("tr('홈에 새 일정이 보이면 완료예요 — 안 보이면 홈 새로 고침', 'A new plan on Home means it worked — if not, refresh Home')"), '확인 안내 문구가 바뀌었다');
   ok(me.includes("tr('백업 복원 완료 — 이제 계정에 저장돼요', 'Backup restored — now saved in your account')"), '배너 제목 문구가 바뀌었다');
   const g = code('src/components/GuestSaveSheet.tsx');
-  ok(g.includes("'복원을 마치면 홈에 새 일정이 보여요 — 그게 계정으로 다 옮겨진 거예요.'"), '완료 조건 문구가 바뀌었다');
+  ok(g.includes("'로그인 → 복원까지 해야 이 계정에 남아요 — 복원 뒤 홈에 새 일정이 보이면 완료예요.'"), '완료 조건 문구가 바뀌었다(v23.126 ①)');
   ok(/text-\[13px\] leading-snug text-ink-soft" data-testid="guest-sheet-steps-note"/.test(g) && /text-\[13px\] font-bold leading-snug text-brand-700"/.test(g), '게스트 시트 13px 계약이 깨졌다(기존 회귀 보호)');
   const live = read('scripts/v23125-live-shots.mjs');
   ok(live.includes('(restoreDoneLive.notice?.h ?? 999) <= 170') && live.includes('Math.abs((restoreDoneLive.home?.t ?? 0) - (restoreDoneLive.dismiss?.t ?? 999)) <= 1'), '라이브가 배너 높이·버튼 한 줄을 확인하지 않는다');
@@ -164,7 +164,7 @@ check("⑤ 페이월 유료 칸 문구 다이어트 — 항목 이름(PDF·CSV·
 });
 
 /* ⑥ */
-check('⑥ v23.125 라이브·1x 등록 — v23125-live 경로 · _mk-v23125-1x EXTRA 07-second-plan-nudge · 검사 3종 등록', () => {
+check('⑥ v23.126 라이브·1x 등록 — v23125-live 경로 · _mk-v23125-1x EXTRA 07-second-plan-nudge · 검사 3종 등록', () => {
   const live = read('scripts/v23125-live-shots.mjs');
   ok(live.includes("'qa-results', 'v23125-live'") && live.includes("'qa-results', 'v23125-live-1x'"), '라이브 출력 경로가 v23125-live 가 아니다');
   ok(!live.includes("'qa-results', 'v23124-live'"), '옛 v23124-live 출력 경로가 남았다');
@@ -177,14 +177,14 @@ check('⑥ v23.125 라이브·1x 등록 — v23125-live 경로 · _mk-v23125-1x 
 });
 
 /* ⑦ */
-check('⑦ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.125 검사 3종 등록', () => {
+check('⑦ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.126 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.125' && BUILD_TAG === 'v23.125', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.126' && BUILD_TAG === 'v23.126', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.125', pkg.version);
+  ok(pkg.version === '0.8.126', pkg.version);
   return `${pkg.version} (${BUILD_TAG}) · SW ${SW_CACHE_VERSION} · 검사 3종`;
 });
 
@@ -238,5 +238,5 @@ check('⑧ 무료 원칙·보류 항목 불변 · animate-spin motion-reduce 동
 });
 
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.125 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.126 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

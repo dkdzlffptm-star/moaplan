@@ -1286,7 +1286,7 @@ export function HomeScreen({
                 onClick={() => setExampleOverride(!examplesOpen)}
                 aria-expanded={examplesOpen}
                 aria-controls={examplesOpen ? 'home-example-list' : undefined}
-                className="flex min-h-[36px] w-full items-center justify-center gap-1 rounded-xl border border-[#E7EAF0] bg-white px-3 py-2 text-[12px] font-bold text-ink-soft shadow-card active:bg-[#F7F8FA]"
+                className="flex min-h-[36px] w-full items-center justify-center gap-1 rounded-xl bg-transparent px-3 py-2 text-[12px] font-semibold text-ink-soft underline decoration-[#C5CED9] underline-offset-2 active:bg-[#F2F4F6]"
                 data-testid="home-example-toggle"
               >
                 {examplesOpen
@@ -1362,16 +1362,18 @@ export function HomeScreen({
           /* v23.112 ③ — 360×800 기본 뷰포트(scroll 0)에서 '홈 화면에 추가' 아래가 탭바에 4px 까지 붙던 것: 380px 이하만 위 여백 mt-5→mt-1(20→4px)으로 줄여 두 버튼을 16px 위로 올린다(실측 탭바 top 734 · 버튼 bottom 722 → 여유 12px · FAB 겹침 0 유지). */
           /* v23.117 ⑤ — Gemini: 360px 홈 하단 '백업 내보내기 / 홈 화면에 추가'가 두 줄로 쌓인다 → 380px 이하도 한 줄(start 정렬).
              한 줄이 되면 높이가 40px 줄어 scroll 0 에서도 FAB 띠(y≈682~730) 위에 머문다 — 상세 겹침은 화면 회귀에서 실측한다. */
-          <div className="mt-5 flex flex-wrap items-center justify-center gap-2 max-[380px]:mt-1 max-[380px]:justify-start max-[380px]:gap-1.5 max-[380px]:pr-[104px]" data-testid="home-footer-row">
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-x-3 gap-y-0.5 max-[380px]:mt-1 max-[380px]:justify-start max-[380px]:gap-1.5 max-[380px]:pr-[104px]" data-testid="home-footer-row">
+            {/* v23.126 ② — 홈 하단 보조 동작(백업 내보내기·홈 화면 추가)을 카드형 알약에서 보조 텍스트 링크 한 줄로 낮춰
+                '+ 새 일정' FAB 가 홈의 유일한 주 행동으로 보이게 한다(Gemini 첫인상). 터치 높이 32px·testid·문구는 그대로. */}
             {/* v23.82 ④ — 홈 본문의 '공동보관함' 알약 버튼 제거(하단 탭과 중복 — Gemini). */}
             <button
               type="button"
               onClick={() => navigate('/me')}
-              className="flex min-h-[32px] items-center gap-1.5 rounded-full border border-[#E5E8EB] bg-white px-3 text-[12px] font-semibold text-ink-soft shadow-card active:bg-[#F7F8FA] max-[380px]:px-2"
+              className="inline-flex min-h-[32px] items-center gap-1 rounded-lg px-1.5 text-[12px] font-semibold text-ink-soft underline decoration-[#C5CED9] underline-offset-2 active:bg-[#F2F4F6] max-[380px]:px-2"
               aria-label={tr('백업 파일로 내보내기 — 마이페이지에서', 'Export a backup file — in My page')}
               data-testid="home-store-footer"
             >
-              <CloudDownload size={13} /> {tr('백업 내보내기', 'Export backup')}
+              <CloudDownload size={12} /> {tr('백업 내보내기', 'Export backup')}
             </button>
             {/*
              * v23.45 ② — 게스트 PWA 안내는 v23.44 에서 이 줄로 옮겼지만 **32px 아이콘만**이라
@@ -1381,11 +1383,11 @@ export function HomeScreen({
               <button
                 type="button"
                 onClick={() => navigate('/me')}
-                className="flex min-h-[32px] shrink-0 items-center gap-1 rounded-full border border-[#E5E8EB] bg-white px-2.5 text-[12px] font-semibold text-ink-soft shadow-card active:bg-[#F7F8FA] max-[380px]:px-2"
+                className="inline-flex min-h-[32px] shrink-0 items-center gap-1 rounded-lg px-1.5 text-[12px] font-semibold text-ink-soft underline decoration-[#C5CED9] underline-offset-2 active:bg-[#F2F4F6] max-[380px]:px-2"
                 aria-label={tr('폰 홈 화면에 추가 — 마이에서 방법 보기', 'Add to your home screen — see how in My page')}
                 data-testid="home-pwa-hint"
               >
-                <Smartphone size={13} className="text-brand" />
+                <Smartphone size={12} className="text-brand" />
                 {tr('홈 화면에 추가', 'Add to home')}
               </button>
             )}

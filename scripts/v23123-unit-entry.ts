@@ -1,12 +1,12 @@
 /**
- * v23.125 단위 검증 — v23.122 3자 외부 평가(평균 8.0 · Gemini 8.6 / GPT 8.2 / Haiku 7.2) 후보 6건을 무료·웹 범위에서 해소.
+ * v23.126 단위 검증 — v23.122 3자 외부 평가(평균 8.0 · Gemini 8.6 / GPT 8.2 / Haiku 7.2) 후보 6건을 무료·웹 범위에서 해소.
  *   ① '상태만' 첫 토스트 위치 — 하단 액션 바('+ 장소 추가'·메모) 위 16px (LAYOUT.toastLiftActionBar 58 → 88+58=146 · Toast lift)
  *   ② 페이월 CTA 아래 중복 고지 통합 — 녹색 pro-cta-nopay 줄 제거 · 노란 상자 한 곳에 [실결제 없음] 누르면 바로 켜져요 + 30일 뒤 자동으로 무료 플랜으로 돌아가요(pro-cta-after)
  *   ③ 잔여 결제 상태 화면 증거 보강 — v23123-live-shots me-pro-beta-note(06c) · ai-limit-beta(07b) 캡처 · 1x EXTRA
  *   ④ 로그인 화면 진입 시 게스트 백업 한 줄 — login-guest-backup-note(readGuestImportHint · 짧게 · 자동 이관 아님)
  *   ⑤ 05h 두 줄 라벨 위계 — '위치 공유' 12px bold(plan-live-toggle-label) + '상태만' 12px semibold · 목적지 ≥240 되찾기(px-0.5 · gap-0.5 · pl-0.5)
- *   ⑥ 지도 폴백 한 줄 안내 보강 — '구글맵 연결이 안 돼 기본 지도(OSM) · 연결 시 자동 전환' · 360 한 줄(px-2·gap-0.5)
- *   ⑦ 버전·서비스워커 일치(0.8.125 / v23.125) · 검사 3종 등록
+ *   ⑥ 지도 폴백 한 줄 안내 보강 — '지도는 기본 지도로 보여요 · 연결되면 자동으로 바뀌어요' · 360 한 줄(px-2·gap-0.5)
+ *   ⑦ 버전·서비스워커 일치(0.8.126 / v23.126) · 검사 3종 등록
  *   ⑧ 무료 원칙·보류 항목 불변 · animate-spin motion-reduce 동반
  *
  *   npm run verify:v23123:unit
@@ -102,8 +102,8 @@ check("④ 로그인 화면 게스트 백업 한 줄 — login-guest-backup-note
   ok(/const \[hadGuestSession\] = useState\(\(\) => Boolean\(readGuestImportHint\(\)\)\)/.test(ls), '게스트 기록 조건이 없다');
   const block = ls.slice(at - 500, at + 800);
   ok(block.includes('{hadGuestSession && ('), '게스트 기록이 있을 때만 보이지 않는다');
-  ok(ls.includes("'게스트 일정은 계정으로 안 넘어가요 — 백업 저장 → 로그인 → 마이에서 복원'"), '안내 문구(ko · v23.125 3단계 순서)가 없다');
-  ok(ls.includes("'Guest plans stay separate — save backup → sign in → restore in My'"), '안내 문구(en · v23.125)가 없다');
+  ok(ls.includes("'게스트 일정은 계정으로 안 넘어가요 — 백업 저장 → 로그인 → 마이에서 복원'"), '안내 문구(ko · v23.126 3단계 순서)가 없다');
+  ok(ls.includes("'Guest plans stay separate — save backup → sign in → restore in My'"), '안내 문구(en · v23.126)가 없다');
   ok(/text-\[12px\] font-semibold leading-snug text-brand-700/.test(block), '안내 줄 스타일(12px semibold brand-700)이 다르다');
   ok(/role="note"/.test(block), 'role=note 가 없다');
   ok(!/자동으로 옮|자동 이관/.test(block), '자동 이관을 약속하는 문구가 생겼다');
@@ -132,12 +132,12 @@ check("⑤ 05h 두 줄 라벨 위계 — '위치 공유' 12px bold(plan-live-tog
 });
 
 /* ⑥ */
-check("⑥ 지도 폴백 한 줄 안내 — '구글맵 연결이 안 돼 기본 지도(OSM) · 연결 시 자동 전환' · 카카오 동일 · 360 한 줄(힌트 max-[380px]:px-2 gap-0.5) · en 유지", () => {
-  ok(MAP_TEXT.switchFallbackHintGoogle.ko === '구글맵 연결이 안 돼 기본 지도(OSM) · 연결 시 자동 전환', MAP_TEXT.switchFallbackHintGoogle.ko);
-  ok(MAP_TEXT.switchFallbackHintKakao.ko === '카카오맵 연결이 안 돼 기본 지도(OSM) · 연결 시 자동 전환', MAP_TEXT.switchFallbackHintKakao.ko);
-  ok(/자동 전환/.test(MAP_TEXT.switchFallbackHintGoogle.ko) && /자동 전환/.test(MAP_TEXT.switchFallbackHintKakao.ko), '자동 전환 안내가 없다');
+check("⑥ 지도 폴백 한 줄 안내 — '지도는 기본 지도로 보여요 · 연결되면 자동으로 바뀌어요' · 카카오 동일 · 360 한 줄(힌트 max-[380px]:px-2 gap-0.5) · en 유지", () => {
+  ok(MAP_TEXT.switchFallbackHintGoogle.ko === '지도는 기본 지도로 보여요 · 연결되면 자동으로 바뀌어요', MAP_TEXT.switchFallbackHintGoogle.ko);
+  ok(MAP_TEXT.switchFallbackHintKakao.ko === '지도는 기본 지도로 보여요 · 연결되면 자동으로 바뀌어요', MAP_TEXT.switchFallbackHintKakao.ko);
+  ok(/자동으로 바뀌어요/.test(MAP_TEXT.switchFallbackHintGoogle.ko) && /자동으로 바뀌어요/.test(MAP_TEXT.switchFallbackHintKakao.ko), '자동 전환 안내가 없다');
   ok(MAP_TEXT.switchFallbackHintGoogle.ko.length <= 35, `ko 길이 ${MAP_TEXT.switchFallbackHintGoogle.ko.length}`);
-  ok(MAP_TEXT.switchFallbackHintGoogle.en === 'Google Maps unavailable — basic map (OSM)', MAP_TEXT.switchFallbackHintGoogle.en);
+  ok(MAP_TEXT.switchFallbackHintGoogle.en === 'Showing the basic map · switches automatically once connected', MAP_TEXT.switchFallbackHintGoogle.en);
   const rm = code('src/components/plan/RouteMap.tsx');
   ok(rm.includes('data-testid="map-switch-fallback-hint"'), '힌트 요소가 없다');
   ok(/max-\[380px\]:gap-0\.5 max-\[380px\]:px-2/.test(rm), '360 폭 여유(px-2 · gap-0.5)가 없다');
@@ -146,14 +146,14 @@ check("⑥ 지도 폴백 한 줄 안내 — '구글맵 연결이 안 돼 기본 
 });
 
 /* ⑦ */
-check('⑦ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.125 검사 3종 등록', () => {
+check('⑦ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.126 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.125' && BUILD_TAG === 'v23.125', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.126' && BUILD_TAG === 'v23.126', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.125', pkg.version);
+  ok(pkg.version === '0.8.126', pkg.version);
   for (const name of ['verify:v23123:unit', 'verify:v23123', 'v23123-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -207,5 +207,5 @@ check('⑧ 무료 원칙·보류 항목 불변 · animate-spin motion-reduce 동
 });
 
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.125 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.126 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

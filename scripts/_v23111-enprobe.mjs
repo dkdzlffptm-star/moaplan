@@ -10,11 +10,11 @@ await p.waitForTimeout(500);
 const m = await p.evaluate(() => {
   const res = {};
   for (const [name, text] of [
-    ['a', 'Google Maps unavailable — basic map (OSM)'],
-    ['b', 'Google Maps unavailable — basic map (OSM) shown'],
+    ['a', 'Showing the basic map · switches automatically once connected'],
+    ['b', 'Showing the basic map · switches automatically once connected shown'],
     ['c', 'Google Maps not loading — showing basic map'],
-    ['d', 'Kakao Map unavailable — basic map (OSM)'],
-    ['e', 'Kakao Map unavailable — basic map (OSM) shown'],
+    ['d', 'Showing the basic map · switches automatically once connected'],
+    ['e', 'Showing the basic map · switches automatically once connected shown'],
   ]) {
     const d = document.createElement('div');
     d.className = 'flex items-center gap-1 px-2.5 text-[13px] font-semibold leading-[18px]';

@@ -1,5 +1,5 @@
 /**
- * v23.125 실측 프로브 — ① 05h 두 줄 라벨(12px) 폭/목적지 · ② 페이월 CTA 고지 상자 · ③ 토스트 lift ·
+ * v23.126 실측 프로브 — ① 05h 두 줄 라벨(12px) 폭/목적지 · ② 페이월 CTA 고지 상자 · ③ 토스트 lift ·
  * ④ 로그인 화면 게스트 백업 한 줄 · ⑥ 지도 폴백 힌트 폭(후보 문구 measureText).
  *   node scripts/_v23123-probe.mjs
  */
@@ -186,9 +186,9 @@ try {
         const c = canvas.getContext('2d');
         c.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
         const cands = [
-          '구글맵 연결이 안 돼 기본 지도(OSM) · 연결 시 자동 전환',
-          'Google Maps unavailable — basic map (OSM)',
-          'Google Maps unavailable — basic map (OSM) · auto switch',
+          '지도는 기본 지도로 보여요 · 연결되면 자동으로 바뀌어요',
+          'Showing the basic map · switches automatically once connected',
+          'Showing the basic map · switches automatically once connected · auto switch',
           'Google Maps unavailable — basic (OSM) · auto-switch when back',
           'Google Maps off — basic (OSM) · auto-switch when back',
         ].map((t) => ({ t, w: +c.measureText(t).width.toFixed(1) }));

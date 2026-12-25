@@ -60,12 +60,14 @@ export const MAP_TEXT = {
     /* v23.119 ⑥ — 지금 보는 지도가 무엇인지 헷갈리지 않게 '기본 지도(OSM)'로 밝힌다(Haiku 5.5 제안). */
     /* v23.123 ⑥ — Haiku 5.5: 폴백이 계속되는 이유만 있고 언제 구글맵으로 돌아오는지가 없다. 한 줄 계약(360px 잘림 0)을
        지키도록 '연결되면 자동 전환'을 뒤에 붙이고 '로 보여요'를 줄여 담는다(실측 360 한 줄). */
-    ko: '구글맵 연결이 안 돼 기본 지도(OSM) · 연결 시 자동 전환',
-    en: 'Google Maps unavailable — basic map (OSM)',
+    /* v23.126 ③ — 사용자 언어로 축약: 원인(구글맵 연결 실패)·약어(OSM) 대신 지금 보이는 것과 다음 변화만 말한다
+       (Haiku: 언제 돌아오는지 · Gemini: 문장을 줄여 한눈에). 360px 한 줄 계약(296px 이하) 유지. */
+    ko: '지도는 기본 지도로 보여요 · 연결되면 자동으로 바뀌어요',
+    en: 'Showing the basic map · switches automatically once connected',
   },
   switchFallbackHintKakao: {
-    ko: '카카오맵 연결이 안 돼 기본 지도(OSM) · 연결 시 자동 전환',
-    en: 'Kakao Map unavailable — basic map (OSM)',
+    ko: '지도는 기본 지도로 보여요 · 연결되면 자동으로 바뀌어요',
+    en: 'Showing the basic map · switches automatically once connected',
   },
 
   /* ---------- 해외 일정 자동 전환 배지 ---------- */
