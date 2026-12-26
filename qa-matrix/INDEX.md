@@ -769,3 +769,24 @@
 | 배포 | main `67c71d8` → Vercel `assets/index-aET3l4I0.js`(CSS `index-Dpk189N4.css`) · gh-pages `assets/index-9CK9wECV.js`(CSS `index-D3QS7KPD.css`) · 둘 다 0.8.135 (v23.135) · SW `moaplan-v23.135` |
 | 다음 후보 | v23.136: ① (3자 공통) 게스트 백업·저장 안내 행동 시점 연결 ② (Gemini) 03c 지도 펼침 수직 밀집 다이어트 ③ (Gemini) 05b 모달 하단 3중 적층 정리 ④ (GPT) 이동 시간 한계 안내를 길찾기 행동 옆에 배치 ⑤ (Haiku) '위치 공유/상태만' 첫 사용 힌트 ⑥ 구글맵 데모 키 한도 회복 시 실지도 캡처 |
 | 산출물 | `qa-results/external_ai_evaluation_v23135.md` · `.v23135_eval_prompt_b1/b2/text.md` · `.v23135_eval_gemini_img.md` / `_gpt_text.md` / `_haiku_text.md` · `.v23135_gemini_review_raw.md` · `.v23135_src.diff` · `qa-results/v23135-live-1x/`(46장) · `qa-results/round14b9-ids.json` · `qa-results/a10-r21b4-ids.json` |
+
+
+## v23.136 (0.8.136) — 2026-12-26 13:32 정기 회차 · **디자인·UI 개편 4탄** (1시간 주기 · 완료)
+
+| 항목 | 내용 |
+| --- | --- |
+| 회차 연원 | 2026-12-26 13:32 정기 회차(`scheduled-actions/🧪-모아플랜-정기-테스트/runs/20261226T043241Z`) · 사용자 12-26 05:28 "디자인 및 사용자ui를 사용자 친화적이게 대폭 개선해줘" 4탄 · 12-25 12:26 목표 9.5 · 14:31 가중치 20/40/40 · 12-22 19:50 무료·웹 범위 |
+| 기준선 | v23.135(0.8.135) 3자 가중 7.98(8.0) · 단순 8.17 · Gemini 9.1 / GPT-6 Luna 8.2 / Haiku 5.5 7.2 · 목표 9.5까지 −1.52 |
+| ① 05b 페이월 모달 하단 3중 적층 정리 | **ProModal.tsx** — `pro-iphone-webapp-hint` + `pro-restore`를 `pro-footer-meta` 한 행으로 묶어 하단 3층→2층(390 한 줄 · 힌트 12px · 복원 32px/44px 누름 띠 · 구분 점 aria-hidden `max-[380px]:hidden` · 360 두 줄). sticky 174→160 · dlgH 601 · 문구·사실 불변 |
+| ② 03c 지도 펼침 추가 다이어트 | **RouteMap.tsx** — map-note py-0.5 · map-badges mb-0.5 · map-badge-detail mt-0.5 · 도크 pb-0 pt-0 · 앱 줄 mt-0. 390 접힘 113→**105** · 펼침 144→**134** · 근거 포함 165→**155** · 360 펼침 156 |
+| ③ 게스트 로그아웃 확인 | **SettingsScreen.tsx** — 게스트 + 일정 있음 + 미백업일 때만 `guest-logout-guard` 모달(제목·백업 경로 한 줄·[백업 파일 저장]·[그냥 로그아웃 w-full]·[취소]). 이미 백업/계정이면 즉시 로그아웃. dlgH 332 · 아이콘 #7A5200(6.34:1) |
+| ④ 보조 후보 | '위치 공유/상태만' 첫 사용 힌트 · 이동 시간 한계 안내 — 기존 구현과 중복이라 **기각**(사유 notes.md). |
+| 구계약 갱신 | 버전 리터럴 90개 스크립트 · v23100/101/102/103-check `delta>20` · v23117-check footer 한 행(390)/360 두 줄 · v23134·v2385·v23119·v23127 unit 클래스 · v2354-check `guest-logout-anyway` · v2360-check pt/pb 2px · v23119-check detail mt 2px |
+| 검증 | build:demo · verify:directions **26/26** · 단위 **103종 실패 0**(신규 verify:v23136:unit 4/4 · verify:v23136 13/13) · 화면 회귀 **101종 101/101** · verify:ui 42/0 · verify:qa 49/0 · verify:pages 44/44 · verify:v2334 13/13 · directions:live 17/17 · invite 47/47 · 라이브 `v23136-live-shots` **157/157**(게스트 204 · 1x 47장) |
+| 분할 누적 | 단위 14라운드 10차 **1,900/1,900**(seed 0x14ba · 잔여 풀 4,237 · 475×4 → 14라운드 누적 20,100/22,437 · 잔여 2,337) · A10 실서버 21라운드 5차 **332/332**(rls 229·limit 58·rpc 45 · seed 0x21b5 · 83+84+82+83 → 21라운드 **1,004/1,004 100% 완주**) |
+| 교차검증 | Gemini 코드 리뷰(`.v23136_gemini_review_raw.md` · 3.8-flash 503 → gemini-3.5-flash-lite · 5.5s · diff 232줄) — **[중] 채택**(#FFF4DC 위 #9A6A00 4.33:1 → #7A5200 6.34:1) · [하] 임의 값 빌드 CSS 생성 확인 |
+| 외부 평가 | Gemini Pro 이미지 20장 **8.8**(8.8/9.0/8.8/8.8/8.4/8.8 · 1차 8.7→최종 8.8 · 9.1→−0.3) · GPT-6 Luna **8.3**(8.2/8.8/8.4/8.4/7.4/8.3 · 8.2→+0.1) · Haiku 5.5 **7.5**(7.5/8.5/7.5/8.0/5.5/7.5 · 7.2→+0.3) → **공식 가중 7.98→8.08(+0.10)(8.1)** · 단순 8.20 · 9.5까지 가중 −1.42 · 단순 −1.30 |
+| DB | `auth.users` **7계정 유지**(보호 7/7 · 보호 외 0 · A10 21r5 게스트 204×3 · 라이브 157 검사 게스트 204 → sweep) |
+| 배포 | main `0c24309`(후속 `844e31d`) → Vercel `assets/index-Bi8Td9Dd.js`(CSS `index-DXcU3w4w.css`) · gh-pages `assets/index-llKtQ7c9.js`(CSS `index-Blb8EZDR.css`) · 둘 다 0.8.136 (v23.136) · SW `moaplan-v23.136` |
+| 다음 후보 | v23.137: ① (Gemini) 03c 지도 펼침 정보 개수 다이어트 ② (Gemini) ↻ 패스 복원 링크 시각 구분 강화 ③ (Gemini·GPT) 05-guest-save-sheet 첫인상 슬림화 ④ (GPT) 선택형 첫 사용 온보딩 3단계 ⑤ (Haiku) 지도 폴백 상태 한 줄 안내 ⑥ 구글맵 데모 키 회복 시 실지도 캡처 |
+| 산출물 | `qa-results/external_ai_evaluation_v23136.md` · `.v23136_eval_prompt_b1/b2/text.md` · `.v23136_eval_gemini_img.md` / `_gpt_text.md` / `_haiku_text.md` · `.v23136_gemini_review_raw.md` · `.v23136_src.diff` · `qa-results/v23136-live-1x/`(47장) · `scripts/v23136-*.{ts,mjs}` · `scripts/_pick-round14b10-unit.mjs` · `scripts/_pick-round21b5.mjs` |
