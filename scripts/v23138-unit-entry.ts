@@ -1,10 +1,10 @@
 /**
- * v23.139 단위 검증 — 디자인·UI 개편 6탄 (직전 v23.137 평가 후보 반영 · 무료·웹 범위).
+ * v23.140 단위 검증 — 디자인·UI 개편 6탄 (직전 v23.137 평가 후보 반영 · 무료·웹 범위).
  *   ① 03c 지도 핀 팝업이 다른 번호 핀을 가리지 않게 — 위/아래 자동 방향 · ±44px 비킴 · data-mp-popup-pos/overlap · 꼬리 뒤집기(.mp-popup-below)
  *   ② 03c 팝업 닫기 편의성 — closeButton true · 28px 닫기 버튼(+6px 히트 확장) · aria-label '장소 정보 닫기' · autoPan 대신 최소 팬
  *   ③ 03c 배지 근거 상자 줄바꿈 — '·' 로 이어진 어절을 whitespace-nowrap 한 덩어리로(innerText 원문 유지)
  *   ④ 05b 390px 하단 메타 간격 — 구분 점의 -mx-1 음수 여백 제거(힌트↔점↔알약 4px씩) · 390 한 줄 / 360 두 줄 · 32px·44px 유지
- *   ⑤ 버전·서비스 워커 표기 일치(0.8.139 / v23.139) · 검사 3종 등록
+ *   ⑤ 버전·서비스 워커 표기 일치(0.8.140 / v23.140) · 검사 3종 등록
  *
  *   npm run verify:v23138:unit
  */
@@ -90,15 +90,15 @@ check('④ 05b 390px 하단 메타 간격 — 구분 점 -mx-1 음수 여백 제
 });
 
 /* ⑤ */
-check('⑤ 버전·서비스 워커 표기 일치 · 0.8.139 (v23.139) · 검사 3종 등록 · 중복 안내 없음', () => {
+check('⑤ 버전·서비스 워커 표기 일치 · 0.8.140 (v23.140) · 검사 3종 등록 · 중복 안내 없음', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
   ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(/^v23\.139$/.test(BUILD_TAG), BUILD_TAG);
-  ok(pkg.version === '0.8.139', pkg.version);
+  ok(/^v23\.140$/.test(BUILD_TAG), BUILD_TAG);
+  ok(pkg.version === '0.8.140', pkg.version);
   const scripts = JSON.stringify(pkg.scripts);
   ok(/"verify:v23138"/.test(scripts) && /"verify:v23138:unit"/.test(scripts) && /"v23138-live-shots"/.test(scripts), '검사 3종 등록이 없다');
   ok(existsSync('scripts/v23138-live-shots.mjs'), 'v23138-live-shots 스크립트 파일이 없다');
@@ -110,5 +110,5 @@ check('⑤ 버전·서비스 워커 표기 일치 · 0.8.139 (v23.139) · 검사
 });
 
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.139 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.140 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

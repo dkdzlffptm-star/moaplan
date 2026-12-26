@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.139', BUILD_TAG);
-  ok(pkg.version === '0.8.139', pkg.version);
+  ok(BUILD_TAG === 'v23.140', BUILD_TAG);
+  ok(pkg.version === '0.8.140', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -72,7 +72,7 @@ check("② 게스트 시트 슬림 — 핵심 경고 한 블록(guest-save-summa
   ok(/백업 파일을 한 번 받아 두고, 로그인 뒤 마이 › '백업 파일에서 복원'으로/.test(keep), '1/2 → 2/2 안전 조치 문구가 사라졌다');
   ok(/자세히 보기/.test(more), "'자세히 보기' 요약 라벨이 없다");
   /* 슬림 초록 카드는 details 밖 · 단계·경로·마지막 백업·확인 그대로 */
-  /* v23.139 ② — 자세히 보기는 맨 아래로 내려가고, 안전 섹션(구분선)이 그 앞에 따로 남는다. */
+  /* v23.140 ② — 자세히 보기는 맨 아래로 내려가고, 안전 섹션(구분선)이 그 앞에 따로 남는다. */
   const safeAt = g.indexOf('data-testid="guest-sheet-safe-card"');
   ok(safeAt > 0 && safeAt < moreAt, '초록 카드가 자세히 보기 앞에 따로 없다');
   const safe = g.slice(safeAt, moreAt);

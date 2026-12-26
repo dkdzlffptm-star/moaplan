@@ -1,10 +1,10 @@
 /**
- * v23.139 단위 검증 — 디자인·UI 개편 7탄 (직전 v23.138 평가 후보 반영 · 무료·웹 범위).
+ * v23.140 단위 검증 — 디자인·UI 개편 7탄 (직전 v23.138 평가 후보 반영 · 무료·웹 범위).
  *   ① 03c 핀 팝업 하단 inset — 지도 저작권 바(Leaflet | © OpenStreetMap contributors) 위로 하단 경계를 올린다(가로 겹칠 때만 · 4px 여유 · data-mp-popup-bottom-inset)
  *   ② 05-guest-save-sheet 인지 부하 다이어트 — 헤더 워시·회색 알약·요약/자세히/안전 박스 걷기(박스 4 → CTA 1) · '자세히 보기' 맨 아래로 · 3단계 사실·경로·testid 유지
  *   ③ 첫 사용 흐름 안내 + 게스트 수동 이전 1줄 — 기존 home-flow-guide · SuperappTour · login-guest-backup-note · GuestRestorePrompt · 06b 와 중복(새 코드 없음) 확인
  *   ④ 외부 지도 길찾기 링크 출발·도착 좌표 — 카카오 link/by·네이버 directions·구글 origin/destination+waypoints 에 이미 좌표가 들어 있음(변경 없음) 확인
- *   ⑤ 버전·서비스 워커 표기 일치(0.8.139 / v23.139) · 검사 3종 등록
+ *   ⑤ 버전·서비스 워커 표기 일치(0.8.140 / v23.140) · 검사 3종 등록
  *
  *   npm run verify:v23139:unit
  */
@@ -121,15 +121,15 @@ check('④ 외부 지도 길찾기 링크 출발·도착 좌표 — 카카오 li
 });
 
 /* ⑤ */
-check('⑤ 버전·서비스 워커 표기 일치 · 0.8.139 (v23.139) · 검사 3종 등록 · 기존 확인 장치 유지', () => {
+check('⑤ 버전·서비스 워커 표기 일치 · 0.8.140 (v23.140) · 검사 3종 등록 · 기존 확인 장치 유지', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
   ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(/^v23\.139$/.test(BUILD_TAG), BUILD_TAG);
-  ok(pkg.version === '0.8.139', pkg.version);
+  ok(/^v23\.140$/.test(BUILD_TAG), BUILD_TAG);
+  ok(pkg.version === '0.8.140', pkg.version);
   const scripts = JSON.stringify(pkg.scripts);
   ok(/"verify:v23139"/.test(scripts) && /"verify:v23139:unit"/.test(scripts) && /"v23139-live-shots"/.test(scripts), '검사 3종 등록이 없다');
   ok(existsSync('scripts/v23139-check.mjs') && existsSync('scripts/v23139-live-shots.mjs') && existsSync('scripts/v23139-unit-entry.ts'), 'v23139 검사 파일이 없다');
@@ -137,5 +137,5 @@ check('⑤ 버전·서비스 워커 표기 일치 · 0.8.139 (v23.139) · 검사
 });
 
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.139 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.140 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

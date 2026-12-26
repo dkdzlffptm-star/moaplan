@@ -112,12 +112,12 @@ try {
       });
       const small = w <= 380;
       record(
-        `①-${w} 홈 하단 버튼 ↔ FAB 겹침 0 — ${small ? '380px 이하 한 줄(start 정렬 · gap 6px · pr 104px · px-2)' : '390px 가운데 한 줄(row · pr 0)'} · 기본 뷰포트에서 겹침 0 · 넘침 0 (v23.126 ⑤)`,
+        `①-${w} 홈 하단 버튼 ↔ FAB 겹침 0 — ${small ? '380px 이하 한 줄(start 정렬 · gap 6px · pr 104px · px-2)' : '390px 가운데 한 줄(row · pr 104px · v23.140 ①)'} · 기본 뷰포트에서 겹침 0 · 넘침 0 (v23.126 ⑤)`,
         Boolean(T.fab && T.ft && T.row) &&
           T.overlapFt === 0 &&
           (small
             ? T.row?.dir === 'row' && ['flex-start', 'flow-start', 'start'].includes(String(T.row?.jc)) && T.row?.pr === '104px' && (T.ft?.r ?? 999) <= (T.fab?.l ?? 0)
-            : T.row?.dir === 'row' && T.row?.pr === '0px' && T.row?.jc === 'center') &&
+            : T.row?.dir === 'row' && T.row?.pr === '104px' && T.row?.jc === 'center') &&
           T.scrollW <= w,
         T.row ? `row dir=${T.row.dir} align=${T.row.align} pr=${T.row.pr} ${T.row.l}~${T.row.r} · ft ${T.ft?.l}~${T.ft?.r}@${T.ft?.t} · fab ${T.fab?.l}~${T.fab?.r}@${T.fab?.t} · 겹침 ${T.overlapFt}px · scrollW=${T.scrollW}` : '하단 줄 없음',
       );
