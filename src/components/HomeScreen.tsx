@@ -1103,14 +1103,14 @@ export function HomeScreen({
                   data-testid="hero-poll-badge"
                   data-state={heroShownPolls > 0 ? 'active' : 'zero'}
                 >
-                  <Vote size={12} className={heroShownPolls > 0 ? '' : 'shrink-0 text-ink-faint'} aria-hidden={heroShownPolls > 0 ? undefined : 'true'} /> {heroShownPolls > 0 ? tr(`투표 ${heroShownPolls}`, `Vote ${heroShownPolls}`) : tr('투표 전', 'No vote yet')}
+                  <Vote size={12} className={heroShownPolls > 0 ? '' : 'shrink-0 text-ink-faint'} aria-hidden="true" /> {heroShownPolls > 0 ? tr(`투표 ${heroShownPolls}`, `Vote ${heroShownPolls}`) : tr('투표 전', 'No vote yet')}
                 </span>
                 <span
                   className={`inline-flex shrink-0 items-center gap-1 font-medium ${heroShownGuests > 0 ? 'text-brand-700' : 'rounded-full border border-dashed border-[#C9D2DC] bg-white/80 px-1.5 text-[12px] leading-4 text-ink-soft'}`}
                   data-testid="hero-people-badge"
                   data-state={heroShownGuests > 0 ? 'active' : 'zero'}
                 >
-                  <Users size={12} className={heroShownGuests > 0 ? '' : 'shrink-0 text-ink-faint'} aria-hidden={heroShownGuests > 0 ? undefined : 'true'} /> {heroShownGuests > 0 ? tr(`일행 ${heroShownGuests}`, `Crew ${heroShownGuests}`) : tr('일행 초대 전', 'No crew yet')}
+                  <Users size={12} className={heroShownGuests > 0 ? '' : 'shrink-0 text-ink-faint'} aria-hidden="true" /> {heroShownGuests > 0 ? tr(`일행 ${heroShownGuests}`, `Crew ${heroShownGuests}`) : tr('일행 초대 전', 'No crew yet')}
                 </span>
               </span>
               {/* v23.73 ④ — 히어로 상단에서 '다가오는 일정 >' 텍스트 링크를 걷어내고(이미 첫 카드임) '예시' 배지는

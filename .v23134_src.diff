@@ -1,3 +1,41 @@
+diff --git a/package.json b/package.json
+index 6ed1b02..537a9da 100644
+--- a/package.json
++++ b/package.json
+@@ -1,7 +1,7 @@
+ {
+   "name": "moaplan",
+   "private": true,
+-  "version": "0.8.133",
++  "version": "0.8.134",
+   "type": "module",
+   "description": "모아플랜 - 일상과 여행 일정을 한곳에 모아 관리하는 모바일 퍼스트 플래너",
+   "scripts": {
+@@ -379,7 +379,10 @@
+     "v23132-live-shots": "node scripts/v23132-live-shots.mjs",
+     "verify:v23133:unit": "node_modules/.bin/esbuild scripts/v23133-unit-entry.ts --bundle --format=esm --platform=node --outfile=qa-results/v23133-unit.mjs --define:import.meta.env='{\"BASE_URL\":\"/\",\"PROD\":false,\"VITE_SUPABASE_URL\":\"\",\"VITE_SUPABASE_ANON_KEY\":\"\",\"VITE_GOOGLE_MAPS_API_KEY\":\"\",\"VITE_KAKAO_MAPS_API_KEY\":\"\",\"VITE_SOCIAL_LOGIN_ENABLED\":\"\"}' && node qa-results/v23133-unit.mjs qa-results/v23133-unit.json",
+     "verify:v23133": "node scripts/v23133-check.mjs",
+-    "v23133-live-shots": "node scripts/v23133-live-shots.mjs"
++    "v23133-live-shots": "node scripts/v23133-live-shots.mjs",
++    "verify:v23134:unit": "node_modules/.bin/esbuild scripts/v23134-unit-entry.ts --bundle --format=esm --platform=node --outfile=qa-results/v23134-unit.mjs --define:import.meta.env='{\"BASE_URL\":\"/\",\"PROD\":false,\"VITE_SUPABASE_URL\":\"\",\"VITE_SUPABASE_ANON_KEY\":\"\",\"VITE_GOOGLE_MAPS_API_KEY\":\"\",\"VITE_KAKAO_MAPS_API_KEY\":\"\",\"VITE_SOCIAL_LOGIN_ENABLED\":\"\"}' && node qa-results/v23134-unit.mjs qa-results/v23134-unit.json",
++    "verify:v23134": "node scripts/v23134-check.mjs",
++    "v23134-live-shots": "node scripts/v23134-live-shots.mjs"
+   },
+   "dependencies": {
+     "@capacitor/android": "^8.6.3",
+diff --git a/public/sw.js b/public/sw.js
+index 5045064..76b15c3 100644
+--- a/public/sw.js
++++ b/public/sw.js
+@@ -5,7 +5,7 @@
+  * - 지도 타일 같은 외부 요청은 건드리지 않는다(오프라인 안내는 앱이 직접 표시).
+  * - 새 버전이 설치되면 바로 활성화하고, 열려 있는 화면은 앱이 '새로고침' 배너로 알린다.
+  */
+-const VERSION = 'moaplan-v23.133';
++const VERSION = 'moaplan-v23.134';
+ const SHELL = new URL('./', self.registration.scope).toString();
+ const SHELL_INDEX = new URL('index.html', self.registration.scope).toString();
+ 
 diff --git a/src/components/GuestSaveSheet.tsx b/src/components/GuestSaveSheet.tsx
 index 2b84c9b..3b83689 100644
 --- a/src/components/GuestSaveSheet.tsx
