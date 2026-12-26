@@ -709,7 +709,10 @@ export function RouteMap({
               지금은 (1) 실제로 문제가 있을 때만 작은 칩으로 알리고 (2) 공통 안내는 한 줄로 줄인다.
               v23.60 ④ — 세로 간격: 배지 줄·근거 상자·기본 줄이 4px 간격으로 붙어 '밀집'으로 읽혔다(Gemini).
               컨테이너 py 6→8px, 줄 사이 4→6px, 기본 줄에 2px 숨을 더 준다(총 4px 증가, 카드 높이 영향 小). */}
-          <div className="border-t border-[#F2F4F6] px-3 py-1" data-testid="map-note">
+          {/* v23.136 ② — 디자인·UI 개편 4탄(03c 수직 밀도 추가 다이어트): map-note 세로 여백 4→2px,
+              배지 줄↔근거 상자 간격 4→2px, 도크 위아래 여백 2→0px, 앱 링크 줄 위 여백 2→0px.
+              문구·testid·배지 4개·근거·도크·구간 칩 계약은 그대로다. */}
+          <div className="border-t border-[#F2F4F6] px-3 py-0.5" data-testid="map-note">
             {/*
              * v23.66 ① — 폴백 고지를 지도 위(absolute)에서 **안내문 첫 줄(흐름)** 로 옮겼다.
              * 배경은 실제로 생성되는 `bg-white/95` — v23.65 까지 쓰던 `bg-white/97` 은 Tailwind 3.4 가
@@ -779,7 +782,7 @@ export function RouteMap({
                        통째로 다음 줄에 내려간다(글자 중간 잘림 0 · 360px 은 지금처럼 3+1 두 줄).
                     v23.127 ④ — Gemini: '배지 4개 좌우 여백이 빡빡하다'. 좌우 패딩 4px → 6px(px-1.5) · 줄 좌우도 −mx-2 로 4px 더 넓혀(390 348px)
                     Google 배지(319px)까지 한 줄에 여유 있게 들어가게 한다. 360px 이하(max-[380px])는 기존 px-1·mx-0 그대로(3+1 두 줄). */}
-                <div className="mb-1 -mx-2 flex flex-wrap items-center gap-x-0.5 gap-y-1 max-[380px]:mx-0" data-testid="map-badges">
+                <div className="mb-0.5 -mx-2 flex flex-wrap items-center gap-x-0.5 gap-y-1 max-[380px]:mx-0" data-testid="map-badges">
                   <button
                     type="button"
                     aria-expanded={badgeDetail === 'source'}
@@ -825,7 +828,7 @@ export function RouteMap({
                 </div>
                 {badgeDetail && (
                   <p
-                    className="mt-1 rounded-lg bg-[#F7F8FA] px-2.5 py-0.5 text-[12px] leading-[17px] text-ink-soft"
+                    className="mt-0.5 rounded-lg bg-[#F7F8FA] px-2.5 py-0.5 text-[12px] leading-[17px] text-ink-soft"
                     data-testid="map-badge-detail"
                     data-badge={badgeDetail}
                     role="status"
@@ -865,7 +868,7 @@ export function RouteMap({
               </div>
             )}
             <div className="mt-0">
-            <div className="mt-0 rounded-[14px] bg-[#F4F9FF] px-1 pb-0.5 pt-0.5 ring-1 ring-inset ring-[#E3EDFB]" data-testid="map-directions-dock">
+            <div className="mt-0 rounded-[14px] bg-[#F4F9FF] px-1 pb-0 pt-0 ring-1 ring-inset ring-[#E3EDFB]" data-testid="map-directions-dock">
               <div className="space-y-0 text-[12px] leading-snug text-ink-soft" data-testid="map-note-footnotes">
                 {/* v23.119 ① — 핀 1곳 힌트는 카드 헤더 바로 아래(map-single-place-hint)로 옮겼다. */}
                 {!badgeDetail && (
@@ -916,7 +919,7 @@ export function RouteMap({
                     기존 '외부 지도 길찾기' 알약(구글맵 · 경유지 포함)은 그대로 두고, 앱을 골라 바로 열 수 있게 한 줄 덧붙인다.
                     v23.117 ① — 해외 일정에도 같은 줄을 두되 구글 하나만 보여 준다(네이버·카카오는 해외 길찾기 없음). */}
                 {routeAppLinks.length > 0 && (
-                  <div className="mt-0.5 flex items-center gap-1 leading-none" data-testid="map-directions-apps">
+                  <div className="mt-0 flex items-center gap-1 leading-none" data-testid="map-directions-apps">
                     <span className="shrink-0 text-[12px] leading-snug text-ink-soft">{trText('지도 앱으로', 'Open in')}</span>
                     {routeAppLinks.map((link) =>
                       link.href ? (

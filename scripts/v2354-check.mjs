@@ -265,7 +265,15 @@ try {
   if (await logout.count()) {
     await logout.scrollIntoViewIfNeeded().catch(() => undefined);
     await logout.click().catch(() => undefined);
-    await p.waitForTimeout(1800);
+    await p.waitForTimeout(900);
+    /* v23.136 ③ — 게스트 + 일정 있음 + 백업 전이면 확인 모달(guest-logout-guard)이 먼저 뜬다 → '그냥 로그아웃'을 눌러 계속한다. */
+    const anyway = p.getByTestId('guest-logout-anyway');
+    if (await anyway.count()) {
+      await anyway.click().catch(() => undefined);
+      await p.waitForTimeout(1800);
+    } else {
+      await p.waitForTimeout(900);
+    }
   }
   const onLogin = (await p.getByRole('button', { name: /Google로 계속하기/ }).count()) > 0;
   record('⑥ 게스트 로그아웃 → 로그인 화면', onLogin, `onLogin=${onLogin}`);

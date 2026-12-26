@@ -264,15 +264,15 @@ try {
       await p.evaluate(() => { const d = document.querySelector('[role="dialog"]'); if (d) d.scrollTop = 0; });
       await p.waitForTimeout(300);
       const P = await p.evaluate(() => {
-        const box = (id) => { const el = document.querySelector(`[data-testid="${id}"]`); if (!el) return null; const r = el.getBoundingClientRect(); const cs = getComputedStyle(el); return { text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), top: Math.round(r.top), bottom: Math.round(r.bottom), h: Math.round(r.height), fs: parseFloat(cs.fontSize), right: Math.round(r.right) }; };
+        const box = (id) => { const el = document.querySelector(`[data-testid="${id}"]`); if (!el) return null; const r = el.getBoundingClientRect(); const cs = getComputedStyle(el); return { text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), top: Math.round(r.top), bottom: Math.round(r.bottom), h: Math.round(r.height), fs: parseFloat(cs.fontSize), left: Math.round(r.left), right: Math.round(r.right) }; };
         const dlg = document.querySelector('[role="dialog"]');
         const price = [...(dlg?.querySelectorAll('*') ?? [])].find((el) => (el.textContent ?? '').trim() === '출시 후 3,900원');
         const pr = price?.getBoundingClientRect();
         return { price: price ? { t: Math.round(pr.top), b: Math.round(pr.bottom) } : null, now: box('pro-status-now'), chip: box('pro-cta-beta-chip'), cta: box('pro-trial-start'), hint: box('pro-iphone-webapp-hint'), restore: box('pro-restore'), vh: window.innerHeight, scrollW: document.documentElement.scrollWidth };
       });
       record(
-        `⑤-${w} 05-paywall 아이폰 웹앱 힌트(v23.126 ⑥) — '아이폰은 스토어 결제 전까지 웹앱 체험으로 켜져요' 12px 한 줄 · CTA 노트 아래·복원 위 · 가격·조건 모두 첫 화면 안 · 넘침 0`,
-        Boolean(P.hint && P.cta && P.now && P.chip && P.price) && P.hint?.text === '아이폰은 스토어 결제 전까지 웹앱 체험으로 켜져요' && P.hint?.fs === 12 && (P.hint?.h ?? 99) <= 20 && (P.hint?.top ?? 0) >= (P.cta?.bottom ?? 9999) && (P.hint?.bottom ?? 9999) <= (P.restore?.top ?? 0) && (P.price?.b ?? 9999) <= (P.vh ?? 844) && (P.now?.bottom ?? 9999) <= (P.vh ?? 844) && (P.chip?.bottom ?? 9999) <= (P.vh ?? 844) && (P.cta?.bottom ?? 9999) <= (P.vh ?? 844) && (P.hint?.right ?? 9999) <= w && (P.scrollW ?? 999) <= w,
+        `⑤-${w} 05-paywall 아이폰 웹앱 힌트(v23.136 ① 하단 한 줄 메타 통합) — '아이폰은 스토어 결제 전까지 웹앱 체험으로 켜져요' 12px 한 줄 · 390 은 복원과 같은 행(hint.right ≤ restore.left) · 360 은 다음 줄(복원 위) · CTA 노트 아래 · 가격·조건 모두 첫 화면 안 · 넘침 0`,
+        Boolean(P.hint && P.cta && P.now && P.chip && P.price) && P.hint?.text === '아이폰은 스토어 결제 전까지 웹앱 체험으로 켜져요' && P.hint?.fs === 12 && (P.hint?.h ?? 99) <= 20 && (P.hint?.top ?? 0) >= (P.cta?.bottom ?? 9999) && ((w <= 380 ? (P.restore?.top ?? 0) >= (P.hint?.bottom ?? 9999) - 1 : Math.abs(((P.hint?.top ?? 0) + (P.hint?.bottom ?? 0)) / 2 - ((P.restore?.top ?? 0) + (P.restore?.bottom ?? 0)) / 2) <= 4 && (P.hint?.right ?? 9999) <= (P.restore?.left ?? 0))) && (P.price?.b ?? 9999) <= (P.vh ?? 844) && (P.now?.bottom ?? 9999) <= (P.vh ?? 844) && (P.chip?.bottom ?? 9999) <= (P.vh ?? 844) && (P.cta?.bottom ?? 9999) <= (P.vh ?? 844) && (P.hint?.right ?? 9999) <= w && (P.scrollW ?? 999) <= w,
         P.hint ? `hint \"${P.hint.text}\" fs=${P.hint.fs} ${P.hint.top}~${P.hint.bottom} · cta ${P.cta?.top}~${P.cta?.bottom} · restore top=${P.restore?.top} · price bottom=${P.price?.b} · vh=${P.vh} · scrollW=${P.scrollW}` : '아이폰 힌트 없음',
       );
       if (w === 390) await shot(p, '05-paywall-iphone-hint-390');

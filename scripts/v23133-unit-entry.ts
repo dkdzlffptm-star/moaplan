@@ -73,7 +73,7 @@ check('③ 03-map 길찾기 도크 — map-directions-dock 안 각주·앱 링�
   const footAt = rm.indexOf('data-testid="map-note-footnotes"');
   const appsAt = rm.indexOf('data-testid="map-directions-apps"');
   ok(dockAt > 0 && footAt > dockAt && appsAt > footAt, '도크 안에 각주·앱 링크가 함께 있지 않다');
-  ok(/mt-0 rounded-\[14px\] bg-\[#F4F9FF\] px-1 pb-0\.5 pt-0\.5 ring-1 ring-inset ring-\[#E3EDFB\]/.test(rm), '도크 스타일이 다르다');
+  ok(/mt-0 rounded-\[14px\] bg-\[#F4F9FF\] px-1 pb-0 pt-0 ring-1 ring-inset ring-\[#E3EDFB\]/.test(rm), '도크 스타일이 다르다');
   return 'dock + ext brand-600/white 36px + apps white pill';
 });
 
@@ -127,8 +127,8 @@ check('⑧ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(/^v23\.135$/.test(BUILD_TAG), BUILD_TAG);
-  ok(pkg.version === '0.8.135', pkg.version);
+  ok(/^v23\.136$/.test(BUILD_TAG), BUILD_TAG);
+  ok(pkg.version === '0.8.136', pkg.version);
   const scripts = JSON.stringify(pkg.scripts);
   ok(/"verify:v23133"/.test(scripts) && /"verify:v23133:unit"/.test(scripts) && /"v23133-live-shots"/.test(scripts), '검사 3종 등록이 없다');
   ok(existsSync('scripts/v23133-live-shots.mjs'), 'v23133-live-shots 스크립트 파일이 없다');

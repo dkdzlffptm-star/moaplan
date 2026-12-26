@@ -75,7 +75,7 @@ check("③ 05h '위치 공유 / 상태만' 토글 여백 — 라벨 gap-1.5·pl-
 /* ④ */
 check('④ 03c 배지 4개 좌우 여백 — 줄 -mx-2(max-[380px]:mx-0) · 배지 px-1.5(max-[380px]:px-1) 4개 · gap-x-0.5·gap-y-1 유지', () => {
   const rm = code('src/components/plan/RouteMap.tsx');
-  ok(/<div className="mb-1 -mx-2 flex flex-wrap items-center gap-x-0\.5 gap-y-1 max-\[380px\]:mx-0" data-testid="map-badges">/.test(rm), '배지 줄 클래스(-mx-2 · max-[380px]:mx-0)가 아니다');
+  ok(/<div className="mb-0\.5 -mx-2 flex flex-wrap items-center gap-x-0\.5 gap-y-1 max-\[380px\]:mx-0" data-testid="map-badges">/.test(rm), '배지 줄 클래스(-mx-2 · max-[380px]:mx-0)가 아니다');
   const pads = (rm.match(/px-1\.5 py-0 text-\[12px\] font-bold tracking-tight/g) ?? []).length;
   ok(pads === 4, `px-1.5 배지가 ${pads}개다(4개여야)`);
   const narrow = (rm.match(/max-\[380px\]:px-1 /g) ?? []).length;
@@ -106,11 +106,11 @@ check('⑤ v23.127 라이브·1x 등록 — v23127-live 경로 · _mk-v23127-1x(
 check('⑥ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.127 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.135' && BUILD_TAG === 'v23.135', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.136' && BUILD_TAG === 'v23.136', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.135', pkg.version);
+  ok(pkg.version === '0.8.136', pkg.version);
   return `${pkg.version} (${BUILD_TAG}) · SW ${SW_CACHE_VERSION} · 검사 3종`;
 });
 

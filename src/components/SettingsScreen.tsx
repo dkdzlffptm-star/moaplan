@@ -86,6 +86,8 @@ export function SettingsScreen({
   const [legal, setLegal] = useState<'privacy' | 'terms' | null>(null);
   const [proOpen, setProOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
+  /** v23.136 ③ — 게스트가 로그아웃을 누른 순간(데이터를 잃을 수 있는 전환 시점)에만 띄우는 확인 모달. */
+  const [logoutGuardOpen, setLogoutGuardOpen] = useState(false);
   const [step, setStep] = useState<1 | 2>(1);
   const [agreed, setAgreed] = useState(false);
   const [confirmText, setConfirmText] = useState('');
@@ -258,7 +260,7 @@ export function SettingsScreen({
     }
   };
 
-  const logout = async () => {
+  const doLogout = async () => {
     try {
       await db.signOut();
       toast.show(tr('로그아웃했어요.', 'Signed out.'));
@@ -266,6 +268,22 @@ export function SettingsScreen({
     } catch (error) {
       toast.show(error instanceof Error ? error.message : '로그아웃에 실패했어요.', 'error');
     }
+  };
+
+  /**
+   * v23.136 ③ — 디자인·UI 개편 4탄: 게스트 백업 안내를 **행동 시점**에 연결한다.
+   *
+   * 마이의 한 줄 안내(me-guest-logout-note)는 읽지 않고 지나치기 쉽고, 게스트가 '로그아웃'을 누르는
+   * 순간 이 익명 계정은 다시 열 수 없어 일정을 잃게 된다. 그래서 **게스트 + 내 일정 있음 + 아직 백업 파일을
+   * 한 번도 받지 않음**일 때만 확인 모달(guest-logout-guard)을 띄워 그 자리에서 [백업 파일 저장]을
+   * 고를 수 있게 한다. 이미 백업을 받았거나 계정 사용자면 전과 같이 바로 로그아웃한다(반복 방해 0).
+   */
+  const logout = async () => {
+    if (user.is_guest && stats.plans > 0 && !readLastBackupAt()) {
+      setLogoutGuardOpen(true);
+      return;
+    }
+    await doLogout();
   };
 
   /**
@@ -1558,6 +1576,63 @@ export function SettingsScreen({
             </div>
           </div>
         )}
+      </Modal>
+
+      {/* v23.136 ③ — 게스트 로그아웃 확인(행동 시점 백업 연결): 게스트 + 일정 있음 + 백업 전일 때만 뜬다. */}
+      <Modal
+        open={logoutGuardOpen}
+        onClose={() => setLogoutGuardOpen(false)}
+        label={tr('게스트 로그아웃 확인', 'Confirm guest sign-out')}
+      >
+        <div data-testid="guest-logout-guard">
+          <div className="flex items-center gap-2">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#FFF4DC] text-[#7A5200]">
+              <AlertTriangle size={20} />
+            </span>
+            <h2 className="text-[17px] font-bold leading-snug text-ink">
+              {tr('로그아웃하면 이 게스트 계정은 다시 열 수 없어요', 'Signing out closes this guest account for good')}
+            </h2>
+          </div>
+          <p className="mt-3 rounded-xl bg-[#F6F8FB] px-3 py-2 text-[12.5px] leading-relaxed text-ink-soft" data-testid="guest-logout-guard-body">
+            {tr(
+              '일정은 이 기기에만 저장돼 있어요. 지금 백업 파일을 받아 두면 로그인 뒤 마이 › ‘백업 파일에서 복원’으로 옮길 수 있어요.',
+              'Your plans live on this device only. Save a backup file now, then sign in and restore it from My page › Restore from backup file.',
+            )}
+          </p>
+          <div className="mt-3 space-y-2">
+            <button
+              type="button"
+              onClick={async () => {
+                await exportBackup();
+                setLogoutGuardOpen(false);
+              }}
+              disabled={backupBusy !== null}
+              className="btn-primary disabled:opacity-50"
+              data-testid="guest-logout-backup"
+            >
+              <Download size={15} /> {tr('백업 파일 저장', 'Save a backup file')}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setLogoutGuardOpen(false);
+                void doLogout();
+              }}
+              className="btn-secondary"
+              data-testid="guest-logout-anyway"
+            >
+              {tr('그냥 로그아웃', 'Sign out anyway')}
+            </button>
+          </div>
+          <button
+            type="button"
+            onClick={() => setLogoutGuardOpen(false)}
+            className="mt-2 w-full py-2 text-center text-[12px] font-semibold text-ink-soft underline underline-offset-2"
+            data-testid="guest-logout-cancel"
+          >
+            {tr('취소', 'Cancel')}
+          </button>
+        </div>
       </Modal>
 
       <Modal

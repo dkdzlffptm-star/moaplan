@@ -192,7 +192,7 @@ try {
         facts.every((f) => T?.text.includes(f)) &&
         (T?.h ?? 9999) <= 450 && (T?.scrollW ?? 9999) <= w;
       record(
-        `②-${w} 페이월 아코디언 불릿화 — 3묶음 ul>li(4/6/2 · list-disc) · 문장 9사실 유지 · 12px/17px(v23.135 구분 카드) · h=${T?.h} ≤ 450 · 넘침 0`,
+        `②-${w} 페이월 아코디언 불릿화 — 3묶음 ul>li(4/6/2 · list-disc) · 문장 9사실 유지 · 12px/17px(v23.136 구분 카드) · h=${T?.h} ≤ 450 · 넘침 0`,
         okT,
         T ? `open=${T.open} h=${T.h} groups=${g.map((x) => x.id.replace('pro-terms-group-', '') + ' li' + x.liCount + ' ' + x.h + 'px/' + x.fs + '/' + x.lh + ' ' + x.ulStyle).join(' · ')} · 누락 facts=${facts.filter((f) => !T.text.includes(f)).join(',') || '없음'} · scrollW=${T.scrollW}` : '아코디언 없음',
       );

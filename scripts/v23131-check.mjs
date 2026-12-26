@@ -230,7 +230,7 @@ try {
       });
       if (w === 360) { await p.evaluate(() => { const d = document.querySelector('[role="dialog"]'); if (d) d.scrollTop = d.scrollHeight; }); await p.waitForTimeout(400); }
       record(
-        `③-${w} 05b-paywall-example 아코디언 본문 대비 상향(v23.132 ③ · v23.135 구분 카드 17px) — 본문 12px text-ink rgb(25,31,40) · 흰 배경 대비 ≥ 12:1 · 17px 줄간 · 제목 extrabold ink · 3묶음 12불릿 · h ≤ 450 · 사실 유지 · 넘침 0`,
+        `③-${w} 05b-paywall-example 아코디언 본문 대비 상향(v23.132 ③ · v23.136 구분 카드 17px) — 본문 12px text-ink rgb(25,31,40) · 흰 배경 대비 ≥ 12:1 · 17px 줄간 · 제목 extrabold ink · 3묶음 12불릿 · h ≤ 450 · 사실 유지 · 넘침 0`,
         Boolean(T) && T.open === true && T.liColor === 'rgb(25, 31, 40)' && T.groupColor === 'rgb(25, 31, 40)' && (T.ratio ?? 0) >= 12 &&
           T.liFs === 12 && T.liLh === '17px' && T.liWeight === '400' && T.headColor === 'rgb(25, 31, 40)' && T.headWeight === '800' && T.sumColor === 'rgb(78, 89, 104)' &&
           T.groups === 3 && T.liCount === 12 && (T.h ?? 999) <= 450 &&

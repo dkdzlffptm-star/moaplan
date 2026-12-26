@@ -573,20 +573,29 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
             </p>
           </div>
         )}
-        {/* v23.117 ⑥ — Gemini: 아이폰(사파리 홈 화면 앱)은 스토어 결제 전까지 베타 체험만 켜진다는 조건이
-            접힌 아코디언 안에만 있었다. CTA 바로 아래 12px 한 줄로 꺼내 지금 켜도 되는지 먼저 보이게 한다. */}
-        {!pro && (
-          <p
-            className="mt-1 text-center text-[12px] font-semibold leading-snug text-ink-soft"
-            data-testid="pro-iphone-webapp-hint"
-          >
-            {tr(
-              '아이폰은 스토어 결제 전까지 웹앱 체험으로 켜져요',
-              'On iPhone the pass runs as a web-app trial until store billing',
-            )}
-          </p>
-        )}
-        <div className="mt-1.5 flex items-center justify-center gap-2">
+        {/*
+         * v23.136 ① — 디자인·UI 개편 4탄(Gemini Pro: '하단 3중 적층'): CTA 아래 고지 상자(2줄)는 그대로 두고,
+         * 아이폰 힌트와 '패스 복원'을 **한 줄 메타 행**(pro-footer-meta)으로 묶어 모달 하단 층수를 3→2로 줄인다.
+         * 두 사실(아이폰 웹앱 체험 · 패스 복원)과 testid·문구·복원 32px 터치 타깃(44px 누름 띠)은 그대로다.
+         */}
+        <div className="mt-0.5 flex flex-wrap items-center justify-center gap-x-1 gap-y-0" data-testid="pro-footer-meta">
+          {!pro && (
+            <p
+              className="whitespace-nowrap text-[12px] font-semibold leading-4 text-ink-soft"
+              data-testid="pro-iphone-webapp-hint"
+            >
+              {tr(
+                '아이폰은 스토어 결제 전까지 웹앱 체험으로 켜져요',
+                'On iPhone the pass runs as a web-app trial until store billing',
+              )}
+            </p>
+          )}
+          {!pro && (
+            /* 360px 이하에서는 두 번째 줄로 내려간 복원 링크 앞에 점이 홀로 남지 않게 구분 점을 거둔다. */
+            <span aria-hidden="true" className="text-[12px] leading-4 text-ink-faint max-[380px]:hidden">
+              ·
+            </span>
+          )}
           <button
             type="button"
             onClick={async () => {
@@ -604,7 +613,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
               }
             }}
             data-testid="pro-restore"
-            className="flex min-h-[32px] items-center gap-1 px-2 py-1.5 text-[12px] font-semibold text-ink-soft underline underline-offset-2"
+            className="relative flex min-h-[32px] items-center gap-0.5 px-1 py-1 text-[12px] font-semibold text-ink-soft underline underline-offset-2 after:absolute after:-inset-y-1.5 after:inset-x-0 after:content-['']"
           >
             <RefreshCw size={11} /> {tr('패스 복원', 'Restore pass')}
           </button>

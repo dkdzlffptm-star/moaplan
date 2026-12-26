@@ -69,7 +69,7 @@ check("② 05-paywall-boundary 상단 요약 다이어트 — 배지 py-0.5 · �
   ok((pro.match(/leading-\[15px\] text-ink-soft/g) ?? []).length >= 2, '예시 2열 본문 행간이 15px 이 아니다');
   ok(/gap-x-1 gap-y-\[2px\] text-\[12px\]/.test(pro), '격자 행 간격이 gap-y 2px 가 아니다');
   ok(/<div className="mt-0" data-testid="pro-free-note">/.test(pro), 'pro-free-note 위 여백이 mt-0 이 아니다');
-  ok(/<details className="group mt-1 overflow-hidden rounded-\[16px\] border border-\[#E6ECF3\] bg-white px-1\.5 py-0\.5"/.test(pro), '약관 아코디언 여백이 v23.135 구분 카드 상자로 바뀌지 않았다');
+  ok(/<details className="group mt-1 overflow-hidden rounded-\[16px\] border border-\[#E6ECF3\] bg-white px-1\.5 py-0\.5"/.test(pro), '약관 아코디언 여백이 v23.136 구분 카드 상자로 바뀌지 않았다');
   ok(/<div className="sticky -bottom-5 -mx-5 mt-2\.5 border-t/.test(pro), 'CTA 띠 위 여백이 mt-2.5 가 아니다');
   /* 문구·testid 계약 불변 */
   for (const id of ['pro-option-team', 'pro-option-price-sub', 'pro-pass-example', 'pro-pass-free-box', 'pro-pass-paid-box', 'pro-compare-glance', 'pro-free-baseline', 'pro-pass-unlocks', 'pro-sample-previews', 'pro-terms-accordion', 'pro-trial-start']) {
@@ -83,12 +83,12 @@ check("② 05-paywall-boundary 상단 요약 다이어트 — 배지 py-0.5 · �
 /* ③ */
 check("③ 03c 배지·설명 간격 + 핵심 제약 굵게 — gap-1 px-1.5(≤380 은 gap-0.5 px-1) · 근거 상자 mt-1 px-2.5 py-0.5 leading-[17px] · BadgeDetailText strong", () => {
   const rm = code('src/components/plan/RouteMap.tsx');
-  ok(/<div className=\"mb-1 -mx-2 flex flex-wrap items-center gap-x-0\.5 gap-y-1 max-\[380px\]:mx-0\" data-testid=\"map-badges\">/.test(rm), '배지 줄 간격이 v23.126 ② 규칙(gap-x-0.5 · gap-y-1 · -mx-1) 이 아니다');
+  ok(/<div className=\"mb-0\.5 -mx-2 flex flex-wrap items-center gap-x-0\.5 gap-y-1 max-\[380px\]:mx-0\" data-testid=\"map-badges\">/.test(rm), '배지 줄 간격이 v23.126 ② 규칙(gap-x-0.5 · gap-y-1 · -mx-1) 이 아니다');
   for (const tone of ['bg-[#F2F4F6] px-1.5 py-0 text-[12px] font-bold tracking-tight text-ink-soft', 'bg-[#FFF7E8] px-1.5 py-0 text-[12px] font-bold tracking-tight text-[#9A6A00]']) {
     const n = rm.split(tone).length - 1;
     ok(n === 3 || n === 1, `배지 좌우 여백 규칙(${tone.slice(0, 14)}) 수가 다르다: ${n}`);
   }
-  ok(/className="mt-1 rounded-lg bg-\[#F7F8FA\] px-2\.5 py-0\.5 text-\[12px\] leading-\[17px\] text-ink-soft"/.test(rm), '근거 상자 여백·행간이 규칙과 다르다');
+  ok(/className="mt-0\.5 rounded-lg bg-\[#F7F8FA\] px-2\.5 py-0\.5 text-\[12px\] leading-\[17px\] text-ink-soft"/.test(rm), '근거 상자 여백·행간이 규칙과 다르다');
   ok(rm.includes('<BadgeDetailText'), 'BadgeDetailText(굵게 표시)가 없다');
   ok(/<strong className="font-semibold text-ink">\{strong\}<\/strong>/.test(rm), 'strong 스타일이 font-semibold text-ink 가 아니다');
   ok(rm.includes("trText('거리·도보는 어림값이고 영업시간·평점은 담기지 않아요.'") || rm.includes("? '거리·도보는 어림값이고 영업시간·평점은 담기지 않아요.'"), 'OSM 폴백 핵심 제약 굵게 문구가 없다');
@@ -159,11 +159,11 @@ check("⑥ 지도 폴백 힌트 '기본 지도(OSM)' 표기 — MAP_TEXT switchF
 check('⑦ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.126 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.135' && BUILD_TAG === 'v23.135', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.136' && BUILD_TAG === 'v23.136', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.135', pkg.version);
+  ok(pkg.version === '0.8.136', pkg.version);
   for (const name of ['verify:v23119:unit', 'verify:v23119', 'v23119-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }

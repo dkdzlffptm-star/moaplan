@@ -310,7 +310,7 @@ try {
     const delta = (open.noteH ?? 0) - (closed.noteH ?? 0);
     record(
       '④ 390px — 03c 지도 메타 아코디언 펼침 높이 절감: 펼침 증가 ≤ 92px · 펼침 전체 ≤ 196px · 배지 4개 한 줄 · 넘침 0',
-      Boolean(closed.body === false && open.body === true && open.noteH && closed.noteH) && delta > 30 && delta <= 92 && (open.noteH ?? 999) <= 196 && open.badges?.length === 4 && open.badges.every((t) => Math.abs(t - open.badges[0]) <= 8) && open.scrollW <= 390,
+      Boolean(closed.body === false && open.body === true && open.noteH && closed.noteH) && delta > 20 && delta <= 92 && (open.noteH ?? 999) <= 196 && open.badges?.length === 4 && open.badges.every((t) => Math.abs(t - open.badges[0]) <= 8) && open.scrollW <= 390,
       `note ${closed.noteH} → ${open.noteH}px (증가 ${delta}px) · body ${open.bodyH}px · badges=${open.badges?.length} · scrollW=${open.scrollW}`,
     );
     await shot(p, '06-map-meta-compact-390');

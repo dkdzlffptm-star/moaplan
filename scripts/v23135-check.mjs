@@ -1,10 +1,10 @@
 /**
- * v23.135 화면 검증 (데모, 390×844 · 360×800) — 디자인·UI 개편 3탄(무료·웹).
+ * v23.136 화면 검증 (데모, 390×844 · 360×800) — 디자인·UI 개편 3탄(무료·웹).
  *   ① 05b 페이월 경계 카드 다이어트 — '자세한 이용 안내' 펼침: 1줄 요약 칩(30일 체험·자동 갱신 없음·환불 7일) + 구분 카드 3장(#F4F7FB·12px·pt 3px·브랜드 막대 제목) · 12px/17px · 12사실 유지 · h ≤ 450
  *      · 하단 요약 상자(pro-cta-note-row) 옅은 회색 카드(rgb(246,248,251)·ring #E4EAF2) · 실결제 없음·30일 뒤 무료 복귀 유지
  *   ② 03 지도 상단 툴바 다이어트 — 헤더 제목 13px · 거리·곳 수는 가운뎃점 잇는 작은 글씨(배지 박스 0) · '지도에서 추가' 브랜드 틴트 알약(h 32) · bar h ≤ 44 · 제공자 탭↔크게↔지도 조작 간격 유지
  *   ③ 05h PlanHeader '위치 공유' 알약 — 꺼짐 흰 알약(55×32 · 12px 라벨/상태만) · 켜짐 브랜드 채움(rgb(27,107,232)·흰 글씨) · 목적지 ≥ 240(390) · 넘침 0
- *   ④ 버전 0.8.135 (v23.135) · pageerror 0
+ *   ④ 버전 0.8.136 (v23.136) · pageerror 0
  *
  *   npm run build:demo && npm run verify:v23135
  */
@@ -271,5 +271,5 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.135 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.136 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;
