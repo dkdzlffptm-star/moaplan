@@ -1,10 +1,10 @@
 /**
- * v23.133 화면 검증 (데모, 390×844 · 360×800) — 사용자 지시(2026-12-26 05:28) "디자인 및 사용자ui를 사용자 친화적이게 대폭 개선해줘".
+ * v23.134 화면 검증 (데모, 390×844 · 360×800) — 사용자 지시(2026-12-26 05:28) "디자인 및 사용자ui를 사용자 친화적이게 대폭 개선해줘".
  *   ① 00-home — 히어로 카드 옅은 블루·라벤더 워시 그라데이션 + 26px 곡률 · 필터 세그먼트 알약 · AI 코스 그라데이션 배너 · 일정 카드 타일 54px/제목 17px · 초대 알약 흰 바탕 브랜드 테두리 34px
  *   ② 03-map — 길찾기 도크(map-directions-dock) 안에 각주 + 브랜드 채움 '외부 지도 길찾기'(36px·흰 글씨) + 흰 알약 앱 링크 · 지도 안내 높이 한도 유지(접힘 ≤125/135 · 펼침 ≤185/215) · 넘침 0
  *   ③ 05h 타임라인 — 장소 카드 20px 곡률·연한 테두리 · 제목 15px · '지도' 회색 알약·'길 찾기' 브랜드 채움 알약 36px
  *   ④ 06a 마이 — 프로필 카드 브랜드 그라데이션 헤더(흰 글씨) + 흰 통계 타일
- *   ⑤ 공통 — 하단 탭 선택 알약(bg brand-50 · 11px) · 버전 0.8.133 (v23.133) · pageerror 0
+ *   ⑤ 공통 — 하단 탭 선택 알약(bg brand-50 · 11px) · 버전 0.8.134 (v23.134) · pageerror 0
  *
  *   npm run build:demo && npm run verify:v23133
  */
@@ -289,5 +289,5 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.133 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.134 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

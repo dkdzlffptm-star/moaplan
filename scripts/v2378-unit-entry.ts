@@ -3,7 +3,7 @@
  *   ① 버전·서비스워커 일치(package.json · version.ts · sw.js = 0.8.80 / v23.80)
  *   ② 빈 일정 화면 정보 밀도 정리 — Day 탭 안내 줄 제거(빈 카드 설명으로 흡수) · 흐름 알약 → 한 줄 캡션 ·
  *      위치 공유 안내 알약 → 캡션 · 게스트 안내 한 줄 · 첫 CTA 48px 브랜드 불변
- *   ③ 접근성 대비 — 홈 0 상태 힌트('투표 0'·'일행 0') ink-soft(#4E5968) · 11.5px 유지 · 색이 아닌 문구로도 구분
+ *   ③ 접근성 대비 — 홈 0 상태 힌트('투표 전'·'일행 초대 전') ink-soft(#4E5968) · 11.5px 유지 · 색이 아닌 문구로도 구분
  *   ④ 게스트 시트 — 백업 완료 뒤 2단계(Google) 주 버튼(btn-primary) 전환 · 백업 버튼 보조로 물러남 · 스크롤 0 유지
  *   ⑤ 해외 장소 메모 입력 보조 — 원탭 템플릿 칩(영업시간·평점) · 스키마 무변경(memo 문자열만) · 기존 placeholder/hint 유지
  *   ⑥ 무료 원칙·보류 항목 불변 · v23.80 검사 3종 등록
@@ -40,8 +40,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.133', BUILD_TAG);
-  ok(pkg.version === '0.8.133', pkg.version);
+  ok(BUILD_TAG === 'v23.134', BUILD_TAG);
+  ok(pkg.version === '0.8.134', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -76,17 +76,17 @@ check('② 빈 일정 화면 정보 밀도 정리 — Day 탭 안내 줄 제거 
 });
 
 /* ③ */
-check('③ 접근성 대비 — 홈 0 상태 힌트 ink-soft(#4E5968, 약 7:1) · 11.5px 유지 · 색 아닌 문구(투표 0/일행 0)로도 구분', () => {
+check('③ 접근성 대비 — 홈 0 상태 힌트 ink-soft(#4E5968, 약 7:1) · 11.5px 유지 · 색 아닌 문구(투표 전/일행 초대 전)로도 구분', () => {
   const hs = code('src/components/HomeScreen.tsx');
   ok(/gap-y-0\.5 text-\[12px\]/.test(hs) && /font-medium text-ink-soft/.test(hs), '카드 0 상태 힌트 컨테이너가 12px ink-soft 가 아니다(v23.84 ② 클러스터 규칙)');
   ok(!/gap-y-0\.5 text-\[11\.5px\] font-medium text-ink-mute/.test(hs), '카드 0 힌트에 ink-mute 가 남았다');
-  ok(/heroShownPolls > 0 \? 'text-brand-700' : 'text-ink-soft'/.test(hs), '히어로 투표 0 배지가 ink-soft 가 아니다');
-  ok(/heroShownGuests > 0 \? 'text-brand-700' : 'text-ink-soft'/.test(hs), '히어로 일행 0 배지가 ink-soft 가 아니다(v23.84 ② 활성=brand-700)');
-  ok(/tr\('투표 0', 'Vote 0'\)/.test(hs) && /tr\('일행 0', 'Crew 0'\)/.test(hs), '0 상태 문구가 사라졌다(색만으로 구분 금지)');
+  ok(/heroShownPolls > 0 \? 'text-brand-700' : 'rounded-full[^']*text-ink-soft'/.test(hs), '히어로 투표 0 배지가 ink-soft 가 아니다');
+  ok(/heroShownGuests > 0 \? 'text-brand-700' : 'rounded-full[^']*text-ink-soft'/.test(hs), '히어로 일행 0 배지가 ink-soft 가 아니다(v23.84 ② 활성=brand-700)');
+  ok(/tr\('투표 전', 'No vote yet'\)/.test(hs) && /tr\('일행 초대 전', 'No crew yet'\)/.test(hs), '0 상태 문구가 사라졌다(색만으로 구분 금지)');
   const tl = code('src/components/plan/TimelineTab.tsx');
   ok(/text-\[12px\] font-semibold leading-snug text-ink-soft" data-testid="empty-flow"/.test(tl), '빈 일정 흐름 캡션이 ink-soft 가 아니다');
   ok(!/text-\[11\.5px\][^"`]*text-ink-faint/.test(hs.slice(hs.indexOf('plan-card-poll-zero') - 600, hs.indexOf('plan-card-poll-zero') + 600)), '카드 0 힌트에 ink-faint 가 남았다');
-  return "카드·히어로 0 힌트 text-ink-soft(#4E5968) · 11.5px · 문구 '투표 0'·'일행 0'";
+  return "카드·히어로 0 힌트 text-ink-soft(#4E5968) · 11.5px · 문구 '투표 전'·'일행 초대 전'";
 });
 
 /* ④ */
@@ -97,7 +97,7 @@ check('④ 게스트 시트 — 백업 완료 뒤 2단계(Google) 주 버튼(btn
   ok(backupAt > 0 && googleAt > 0, '게스트 시트 버튼이 없다');
   const backupBtn = g.slice(g.lastIndexOf('<button', backupAt), g.indexOf('</button>', backupAt));
   const googleBtn = g.slice(g.lastIndexOf('<button', googleAt), g.indexOf('</button>', googleAt));
-  ok(/backupConfirmed\s*\n?\s*\?\s*'flex w-full items-center justify-center gap-1\.5 rounded-xl bg-white py-2\.5 text-\[13px\] font-bold text-ink-soft ring-1 ring-\[#E5E8EB\][^']*'\s*\n?\s*:\s*'btn-primary disabled:opacity-70'/.test(backupBtn), '백업 버튼이 완료 시 보조(흰 테두리)로 물러나지 않는다');
+  ok(/backupConfirmed\s*\n?\s*\?\s*'flex w-full items-center justify-center gap-1\.5 rounded-box bg-white py-2\.5 text-\[13px\] font-bold text-ink-soft ring-1 ring-\[#E5E8EB\][^']*'\s*\n?\s*:\s*'btn-primary disabled:opacity-70'/.test(backupBtn), '백업 버튼이 완료 시 보조(흰 테두리)로 물러나지 않는다');
   ok(/data-emphasis=\{backupConfirmed \? 'secondary' : 'primary'\}/.test(backupBtn), '백업 버튼 data-emphasis 가 없다');
   ok(/className="btn-primary disabled:opacity-60"/.test(googleBtn), 'Google 버튼이 완료 시 주 버튼(btn-primary)이 되지 않는다');
   ok(/data-emphasis="primary"/.test(googleBtn), 'Google 버튼 data-emphasis=primary 가 없다');

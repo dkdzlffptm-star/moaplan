@@ -201,7 +201,7 @@ export function GuestSaveSheet({
   return (
     <Modal open={open} onClose={onClose} label={tr('저장·백업 안내', 'Where your plans are saved')}>
       <div data-testid="guest-save-sheet" data-nudge={reason ?? ''}>
-        <div className="flex items-start justify-between">
+        <div className="-mx-5 -mt-5 mb-1 flex items-start justify-between rounded-t-[24px] bg-gradient-to-b from-[#EDF4FF] via-[#F6F3FF] to-white px-5 pb-2 pt-5">
           <div>
             <p className="inline-flex items-center gap-1.5 rounded-full bg-[#EEF1F5] px-2.5 py-0.5 text-[12px] font-extrabold text-ink-soft">
               <Info size={12} /> {tr('게스트로 둘러보는 중', 'Browsing as a guest')}
@@ -237,7 +237,7 @@ export function GuestSaveSheet({
          * details 안에 그대로 있고, 진행 막대·단계 칩·경로·마지막 백업·확인 버튼은 아래 초록 카드에 그대로 있다.
          */}
         <ul className="mt-1.5 space-y-1">
-          <li className="flex gap-2.5 rounded-2xl bg-[#F1F3F5] px-3 py-1.5" data-testid="guest-save-summary">
+          <li className="flex gap-2.5 rounded-[20px] bg-white px-3 py-2 ring-1 ring-[#E3E8EF] shadow-[0_2px_10px_rgba(17,24,39,0.04)]" data-testid="guest-save-summary">
             <AlertTriangle size={16} className="mt-0.5 shrink-0 text-ink-soft" />
             <div className="min-w-0">
               {/* v23.101 ③ — 12px 두 번째 줄을 13px 한 문장으로 합쳤다(같은 사실을 두 층으로 쌓지 않는다). */}
@@ -252,7 +252,7 @@ export function GuestSaveSheet({
             </div>
           </li>
           <li>
-            <details className="group rounded-2xl bg-[#F7F8FA] px-3 py-1" data-testid="guest-sheet-more">
+            <details className="group rounded-[18px] bg-[#F6F8FB] px-3 py-1" data-testid="guest-sheet-more">
               <summary className="flex min-h-[32px] cursor-pointer list-none items-center justify-between gap-1 text-[12px] font-bold text-ink-soft">
                 <span className="inline-flex items-center gap-1">
                   <Info size={12} /> {tr('자세히 보기', 'More')}
@@ -298,7 +298,7 @@ export function GuestSaveSheet({
         </ul>
 
         {/* 지금 해 두면 안전해요 — 슬림 카드: 진행 막대 · 단계 칩 · 경로 · 마지막 백업 · 확인 */}
-        <div className="mt-1.5 rounded-2xl bg-[#F4F6F9] px-3 py-2" data-testid="guest-sheet-safe-card">
+        <div className="mt-1.5 rounded-[22px] bg-[#F3F8FF] px-3 py-2 ring-1 ring-inset ring-[#E1ECFB]" data-testid="guest-sheet-safe-card">
           {/*
            * v23.67 ⑤ — '백업 저장 → 로그인 → 복원' 3단계를 **한 줄**로(Claude 3순위).
            * v23.71 ④ — 3단계를 칩 3개 대신 **진행 막대 하나 + 한 줄 상태**로 단순화한다(Claude:
@@ -503,7 +503,7 @@ export function GuestSaveSheet({
                 onClick={() => void runBackup()}
                 className={
                   backupConfirmed
-                    ? 'flex w-full items-center justify-center gap-1.5 rounded-xl bg-white py-2.5 text-[13px] font-bold text-ink-soft ring-1 ring-[#E5E8EB] active:bg-[#F7F8FA] disabled:opacity-60'
+                    ? 'flex w-full items-center justify-center gap-1.5 rounded-box bg-white py-2.5 text-[13px] font-bold text-ink-soft ring-1 ring-[#E5E8EB] active:bg-[#F7F8FA] disabled:opacity-60'
                     : 'btn-primary disabled:opacity-70'
                 }
                 data-testid="guest-sheet-backup"
@@ -581,7 +581,7 @@ export function GuestSaveSheet({
                       type="button"
                       disabled={linking}
                       onClick={signInKakao}
-                      className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#FEE500] py-2.5 text-[13px] font-bold text-[#191919] active:scale-[0.99] disabled:opacity-60"
+                      className="flex w-full items-center justify-center gap-1.5 rounded-box bg-[#FEE500] py-2.5 text-[13px] font-bold text-[#191919] active:scale-[0.99] disabled:opacity-60"
                       data-testid="guest-sheet-signin-kakao"
                     >
                       {/* v23.118 ④ — Google의 2/2 배지와 같은 모양·크기·자리(맨 앞)로 맞춰 로그인 버튼 두 개의 시각 규칙을 통일한다. */}
@@ -594,7 +594,7 @@ export function GuestSaveSheet({
                 </div>
               ) : (
                 <details
-                  className="group !mt-2 rounded-xl border border-[#EEF1F5] bg-[#FBFCFD] px-2.5"
+                  className="group !mt-2 rounded-box border border-[#EEF1F5] bg-[#FBFCFD] px-2.5"
                   data-testid="guest-sheet-login-fold"
                 >
                   <summary
@@ -632,7 +632,7 @@ export function GuestSaveSheet({
                       type="button"
                       disabled={linking}
                       onClick={() => void linkGoogle()}
-                      className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-white py-2.5 text-[13px] font-bold text-ink-soft ring-1 ring-[#E5E8EB] active:bg-[#F7F8FA] disabled:opacity-60"
+                      className="flex w-full items-center justify-center gap-1.5 rounded-box bg-white py-2.5 text-[13px] font-bold text-ink-soft ring-1 ring-[#E5E8EB] active:bg-[#F7F8FA] disabled:opacity-60"
                       data-testid="guest-sheet-link-google"
                       data-emphasis="outline"
                     >
@@ -648,7 +648,7 @@ export function GuestSaveSheet({
                         type="button"
                         disabled={linking}
                         onClick={signInKakao}
-                        className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#FEE500] py-2.5 text-[13px] font-bold text-[#191919] active:scale-[0.99] disabled:opacity-60"
+                        className="flex w-full items-center justify-center gap-1.5 rounded-box bg-[#FEE500] py-2.5 text-[13px] font-bold text-[#191919] active:scale-[0.99] disabled:opacity-60"
                         data-testid="guest-sheet-signin-kakao"
                       >
                         <span className="flex h-4 min-w-[22px] shrink-0 items-center justify-center rounded-full bg-[#191919]/10 px-1 text-[12px] font-black leading-none text-[#191919]">
@@ -663,7 +663,7 @@ export function GuestSaveSheet({
             </>
           ) : (
             <>
-              <p className="rounded-xl bg-[#F4F5F7] px-3 py-1.5 text-[13px] font-semibold leading-snug text-ink-soft" data-testid="guest-sheet-demo-note">
+              <p className="rounded-box bg-[#F4F5F7] px-3 py-1.5 text-[13px] font-semibold leading-snug text-ink-soft" data-testid="guest-sheet-demo-note">
                 {tr(
                   '데모에서는 계정 연결이 꺼져 있어요 — 아래 백업 파일이 지금 쓸 수 있는 방법이에요.',
                   'Linking is off in this demo — the backup file below is the way to keep it.',

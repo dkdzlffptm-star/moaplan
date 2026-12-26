@@ -47,8 +47,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.133', BUILD_TAG);
-  ok(pkg.version === '0.8.133', pkg.version);
+  ok(BUILD_TAG === 'v23.134', BUILD_TAG);
+  ok(pkg.version === '0.8.134', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -123,10 +123,10 @@ check('⑤ 최소 글자 12px 상향 · 대비 보강 — 07b 원화 안내 12px
   ok(footAt > 0, 'map-note-footnotes 가 없다');
   const footBlock = rm.slice(footAt, rm.indexOf('map-external-directions', footAt));
   ok(!/text-ink-mute/.test(footBlock), '지도 각주 묶음 안에 옅은 ink-mute 가 남았다');
-  ok(/space-y-0\.5 text-\[12px\] leading-snug text-ink-soft" data-testid="map-note-footnotes"/.test(rm), '지도 각주 묶음이 ink-soft 가 아니다');
+  ok(/space-y-0 text-\[12px\] leading-snug text-ink-soft" data-testid="map-note-footnotes"/.test(rm), '지도 각주 묶음이 ink-soft 가 아니다');
   ok(/text-\[12px\] leading-snug text-ink-soft" data-testid="map-note-detail"/.test(rm), 'map-note-detail 이 ink-soft 가 아니다');
   ok(/text-\[12px\] leading-snug text-ink-soft" data-testid="map-transit-limit"/.test(rm), 'map-transit-limit 이 ink-soft 가 아니다');
-  ok(/mt-0\.5 text-\[12px\] leading-snug text-ink-soft" data-testid="map-note-default-line"/.test(rm), 'map-note-default-line 이 ink-soft 가 아니다');
+  ok(/mt-0 text-\[12px\] leading-snug text-ink-soft" data-testid="map-note-default-line"/.test(rm), 'map-note-default-line 이 ink-soft 가 아니다');
   const me = code('src/components/SettingsScreen.tsx');
   ok(/text-\[12px\] font-bold tracking-tight text-ink-soft" data-testid="restore-preview-titles-label"/.test(me), '복원 미리보기 라벨이 12px ink-soft 가 아니다');
   ok(/<p className="mt-1\.5 text-\[12px\] leading-relaxed text-ink-soft">\{item\.a\}<\/p>/.test(me), 'FAQ 답변이 12px ink-soft 가 아니다');

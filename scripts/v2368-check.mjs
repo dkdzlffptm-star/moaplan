@@ -230,7 +230,7 @@ try {
     `map-google-route ${card.linkCount}개 · map-external-directions ${card.extCount}개`,
   );
   record(
-    "② '외부 지도 길찾기' 알약 — 36px·브랜드 채움(v23.133 brand-600·흰 글씨 4.9:1)·굵은 글씨·390 안",
+    "② '외부 지도 길찾기' 알약 — 36px·브랜드 채움(v23.134 brand-600·흰 글씨 4.9:1)·굵은 글씨·390 안",
     (card.ext?.h ?? 0) === 36 && /rgb\((238, 245, 255|27, 107, 232)\)/.test(card.ext?.bg ?? '') && Number(card.ext?.weight) >= 700 && /외부 지도 길찾기/.test(card.extText ?? '') && (card.ext?.right ?? 999) <= 390 && card.scrollW <= 390,
     card.ext ? `h=${card.ext.h} bg=${card.ext.bg} weight=${card.ext.weight} text="${card.extText}" 우끝 ${card.ext.right}` : '알약 없음',
   );

@@ -1,4 +1,4 @@
-/** v23.133 디자인 개편 로컬 확인 프로브 — 홈·지도·마이·페이월 스크린샷 + 주요 박스 실측 */
+/** v23.134 디자인 개편 로컬 확인 프로브 — 홈·지도·마이·페이월 스크린샷 + 주요 박스 실측 */
 import { preview } from 'vite';
 import { chromium } from 'playwright';
 import { mkdirSync, existsSync } from 'node:fs';

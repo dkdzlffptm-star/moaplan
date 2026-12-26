@@ -43,8 +43,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.133', BUILD_TAG);
-  ok(pkg.version === '0.8.133', pkg.version);
+  ok(BUILD_TAG === 'v23.134', BUILD_TAG);
+  ok(pkg.version === '0.8.134', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -54,7 +54,7 @@ check("② 지도 하단 안내 1줄 통합 — '도보 4km/h 추정' + '구간 
   ok(/data-testid="map-note-footnotes"/.test(rm), 'map-note-footnotes 묶음이 없다');
   const detailAt = rm.indexOf('data-testid="map-note-detail"');
   ok(detailAt > 0, 'map-note-detail 이 없다');
-  ok(/className="mt-0\.5 text-\[12px\] leading-snug text-ink-soft" data-testid="map-note-detail" role="note"/.test(rm), 'map-note-detail 이 12px ink-soft 각주가 아니다');
+  ok(/className="mt-0 text-\[12px\] leading-snug text-ink-soft" data-testid="map-note-detail" role="note"/.test(rm), 'map-note-detail 이 12px ink-soft 각주가 아니다');
   const detailBlock = rm.slice(detailAt, rm.indexOf('</p>', detailAt));
   ok(/도보 4km\/h 추정/.test(detailBlock), "한 줄 각주에 '도보 4km/h 추정' 이 없다");
   ok(/<span className="text-\[12px\] leading-snug text-ink-soft" data-testid="map-transit-limit" title=\{trText\('구간 탭 시 외부 지도 길찾기 · 대중교통·운전은 미계산'/.test(detailBlock), "구간 탭 안내·미계산 title 이 한 줄 안에 없다");

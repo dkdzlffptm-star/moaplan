@@ -42,8 +42,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.133', BUILD_TAG);
-  ok(pkg.version === '0.8.133', pkg.version);
+  ok(BUILD_TAG === 'v23.134', BUILD_TAG);
+  ok(pkg.version === '0.8.134', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -92,7 +92,7 @@ check('③ 지도 폴백 카드 컴팩트 — 고지 11.5px 한 줄(py-1) + 32px
   ok(/min-h-\[32px\]/.test(link), '동선 버튼이 32px 컴팩트가 아니다');
   ok(/bg-brand/.test(link) && /text-white/.test(link) && /text-\[12px\]/.test(link), '동선 버튼이 브랜드 채움 12px 이 아니다');
   ok(/trText\('구글맵 동선 보기'/.test(link) && /구글맵 앱에서 이 동선 보기 — 무료 · 새 창/.test(link), '동선 버튼 문구가 바뀌었다');
-  ok(/rounded-lg border border-\[#DCE9FF\] bg-\[#F7FAFF\] px-2 py-0\.5/.test(rm), '폴백 카드 여백·테두리가 아니다(v23.126 ② 가운데 한 줄)');
+  ok(/rounded-\[14px\] border border-\[#DCE9FF\] bg-\[#F7FAFF\] px-2 py-0\.5/.test(rm), '폴백 카드 여백·테두리가 아니다(v23.134 14px 한 줄)');
   ok(/\{mapMetaHead\}/.test(rm), '폴백 카드 안에 메타 헤더(지도 안내·출처)가 없다');
   ok(!/fetch\(|apiKey|key=/.test(notice + link), '유료 API·외부 호출이 붙었다');
   return '고지 11.5px 한 줄(py-1 · 아이콘 14px 틀) + 32px 브랜드 버튼 + 카드 mb-1 · title/sr-only 이유 유지';
@@ -107,9 +107,9 @@ check('④ 마이크로 텍스트 11.5~12px — 지도 한계 줄 ink-soft · �
   const toggleAt = rm.indexOf('data-testid="map-meta-toggle"');
   ok(toggleAt > 0 && /text-\[12px\] font-bold text-ink-soft/.test(rm.slice(toggleAt - 500, toggleAt)), '메타 토글 12px 가 아니다');
   ok(!/data-testid="map-note-more"/.test(rm), "v23.80 ② '자세히' 별도 버튼이 남았다");
-  ok(/<p className="mt-0\.5 text-\[12px\] leading-snug text-ink-soft" data-testid="map-note-default-line">/.test(rm), '기본 안내 줄이 12px·mt-1 이 아니다(v23.85 압축)');
+  ok(/<p className="mt-0 text-\[12px\] leading-snug text-ink-soft" data-testid="map-note-default-line">/.test(rm), '기본 안내 줄이 12px·mt-1 이 아니다(v23.85 압축)');
   ok(/text-\[12px\] leading-\[17px\] text-ink-soft"\s*data-testid="map-badge-detail"/.test(rm), '배지 근거가 12px 가 아니다(v23.126 ③ 행간 17px)');
-  ok(/className="mt-0\.5 text-\[12px\] leading-snug text-ink-soft" data-testid="map-note-detail" role="note"/.test(rm), "상세 안내가 12px ink-mute 각주로 통일됐다(v23.88 ④)");
+  ok(/className="mt-0 text-\[12px\] leading-snug text-ink-soft" data-testid="map-note-detail" role="note"/.test(rm), "상세 안내가 12px ink-mute 각주로 통일됐다(v23.88 ④)");
   const ps = code('src/components/plan/PlanScreen.tsx');
   /* v23.80 ① — 빈 일정 Day 탭 안내 줄 제거(빈 카드 설명으로 흡수). */
   ok(!ps.includes('day-tab-empty-guide'), 'Day 탭 안내 줄이 아직 있다(v23.80 제거)');
@@ -171,8 +171,8 @@ check('⑥ 홈 카드 협업 인지 — 열린 투표·초대한 일행 배지(�
   /* v23.77 ④ — 0일 때도 흐린 보조 상태: 카드는 상단 줄(밀림 방지), 히어로는 가운데 줄에 '투표 없음'·'일행 없음' */
   ok(/data-testid="plan-card-poll-zero"/.test(hs) && /data-testid="plan-card-people-zero"/.test(hs), '카드 0 상태 힌트(plan-card-*-zero)가 없다');
   /* v23.77 ④ — 0 상태 힌트 대비를 ink-faint → ink-mute 로 올렸다(접근성). */
-  ok(/text-ink-(faint|mute)/.test(hs) && /tr\('투표 0', 'Vote 0'\)/.test(hs) && /tr\('일행 0', 'Crew 0'\)/.test(hs), '0 상태 흐린 문구가 없다');
-  ok(/heroShownPolls > 0 \? 'text-brand-700' : 'text-ink-soft'/.test(hs) && /heroShownGuests > 0 \? 'text-brand-700' : 'text-ink-soft'/.test(hs), '히어로 0 상태 흐림 처리가 아니다(v23.84 ② 활성=brand-700)');
+  ok(/text-ink-(faint|mute)/.test(hs) && /tr\('투표 전', 'No vote yet'\)/.test(hs) && /tr\('일행 초대 전', 'No crew yet'\)/.test(hs), '0 상태 흐린 문구가 없다');
+  ok(/heroShownPolls > 0 \? 'text-brand-700' : 'rounded-full[^']*text-ink-soft'/.test(hs) && /heroShownGuests > 0 \? 'text-brand-700' : 'rounded-full[^']*text-ink-soft'/.test(hs), '히어로 0 상태 흐림 처리가 아니다(v23.84 ② 활성=brand-700)');
   ok(!/data-testid="home-stash-link"/.test(hs), '홈 공동보관함 알약이 남았다(v23.82 ④ 하단 탭과 중복 제거)');
   ok(/data-testid="home-store-footer"/.test(hs), '홈 백업 내보내기 버튼이 사라졌다');
   ok(!/자동으로 옮|자동 이관/.test(hs), '홈이 자동 이관을 약속한다(보류 항목)');

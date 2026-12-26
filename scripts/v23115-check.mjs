@@ -125,8 +125,8 @@ try {
         };
       });
       record(
-        `①-${w} 05-guest-save-sheet 색상 다이어트 — 경고 #F1F3F5 · 안전 카드 #F4F6F9 · 단계 칩 white · 상단 알약 #EEF1F5 · 옛 노랑/초록/파랑 틴트 0 · 본문 ink/ink-soft · CTA brand · 스크롤 0 · h ≤ 743`,
-        Boolean(C) && C.sumBg === 'rgb(241, 243, 245)' && C.safeBg === 'rgb(244, 246, 249)' && C.step1Bg === 'rgb(255, 255, 255)' && C.pillBg === 'rgb(238, 241, 245)' &&
+        `①-${w} 05-guest-save-sheet 색상 다이어트 — 경고 흰 카드(#FFFFFF·ring) · 안전 카드 브랜드 틴트 #F3F8FF · 단계 칩 white · 상단 알약 #EEF1F5 · 옛 노랑/초록/파랑 틴트 0 · 본문 ink/ink-soft · CTA brand · 스크롤 0 · h ≤ 743`,
+        Boolean(C) && C.sumBg === 'rgb(255, 255, 255)' && C.safeBg === 'rgb(243, 248, 255)' && C.step1Bg === 'rgb(255, 255, 255)' && C.pillBg === 'rgb(238, 241, 245)' &&
           C.tinted === 0 && C.sumColor === 'rgb(25, 31, 40)' && C.noteColor === 'rgb(78, 89, 104)' && C.pathColor === 'rgb(78, 89, 104)' &&
           /데모에서는 계정 연결이 꺼져 있어요/.test(C.demoText ?? '') && C.demoBg === 'rgb(244, 245, 247)' && C.demoColor === 'rgb(78, 89, 104)' &&
           C.nextColor === 'rgb(22, 85, 186)' && C.backupBg === 'rgb(49, 134, 255)' && /백업 파일로 저장하러 가기/.test(C.backupText ?? '') &&

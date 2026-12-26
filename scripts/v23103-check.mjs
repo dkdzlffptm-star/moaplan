@@ -990,8 +990,8 @@ try {
         };
       });
       record(
-        (w === 390 ? '⑰-1 390px' : '⑰-2 360px') + " — 게스트 시트 녹색 카드 안 상자 중첩 축소: 다음 할 일·경로 모두 투명 배경 · 그림자 0 · 다음 할 일 13px/경로 12px · '1단계 — 백업 파일을 먼저 저장해 두세요' · role=status · 중립 카드(#F4F6F9) 안 · 스크롤 0 · h ≤ 743 · 넘침 0",
-        Boolean(flat) && flat.nextBg === 'rgba(0, 0, 0, 0)' && flat.nextShadow === 'none' && flat.pathBg === 'rgba(0, 0, 0, 0)' && flat.pathShadow === 'none' && flat.nextFs === 13 && flat.pathFs === 12 && flat.nextRole === 'status' && /^1단계 — 백업 파일을 먼저 저장해 두세요$/.test(flat.nextText) && /다운로드 › moaplan-backup-날짜\.json/.test(flat.pathText) && /마이 › '백업 파일에서 복원'/.test(flat.pathText) && flat.safeBg === 'rgb(244, 246, 249)' && flat.nextInSafe === true && (flat.scrollH ?? 9999) <= (flat.clientH ?? 0) + 1 && (flat.h ?? 9999) <= 743 && (flat.scrollW ?? 999) <= w,
+        (w === 390 ? '⑰-1 390px' : '⑰-2 360px') + " — 게스트 시트 녹색 카드 안 상자 중첩 축소: 다음 할 일·경로 모두 투명 배경 · 그림자 0 · 다음 할 일 13px/경로 12px · '1단계 — 백업 파일을 먼저 저장해 두세요' · role=status · 브랜드 틴트 카드(#F3F8FF) 안 · 스크롤 0 · h ≤ 743 · 넘침 0",
+        Boolean(flat) && flat.nextBg === 'rgba(0, 0, 0, 0)' && flat.nextShadow === 'none' && flat.pathBg === 'rgba(0, 0, 0, 0)' && flat.pathShadow === 'none' && flat.nextFs === 13 && flat.pathFs === 12 && flat.nextRole === 'status' && /^1단계 — 백업 파일을 먼저 저장해 두세요$/.test(flat.nextText) && /다운로드 › moaplan-backup-날짜\.json/.test(flat.pathText) && /마이 › '백업 파일에서 복원'/.test(flat.pathText) && flat.safeBg === 'rgb(243, 248, 255)' && flat.nextInSafe === true && (flat.scrollH ?? 9999) <= (flat.clientH ?? 0) + 1 && (flat.h ?? 9999) <= 743 && (flat.scrollW ?? 999) <= w,
         flat ? `next bg=${flat.nextBg} shadow=${flat.nextShadow} fs=${flat.nextFs} · path bg=${flat.pathBg} fs=${flat.pathFs} · safe=${flat.safeBg} · h=${flat.h} scroll=${flat.scrollH}/${flat.clientH} · scrollW=${flat.scrollW}` : '시트 없음',
       );
       if (w === 390) await shot(p, '09-guest-sheet-flat-390');

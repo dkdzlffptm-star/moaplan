@@ -63,8 +63,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.133', BUILD_TAG);
-  ok(pkg.version === '0.8.133', pkg.version);
+  ok(BUILD_TAG === 'v23.134', BUILD_TAG);
+  ok(pkg.version === '0.8.134', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -158,8 +158,8 @@ check('④ 지도 펼침 아코디언 축약 — 기본 줄 + 상세 안내 2줄
   ok(/OpenStreetMap\(오픈스트리트맵\)/.test(rm), '출처 전체 이름이 배지 근거에서 사라졌다');
   ok(/title=\{trText\(MAP_TEXT\.fallbackWhy\.ko, MAP_TEXT\.fallbackWhy\.en\)\}/.test(rm), '폴백 이유 title 이 사라졌다');
   ok((rm.match(/px-2 py-0\.5 text-\[12px\] font-bold/g) ?? []).length >= 3, '겹침·누락·범위밖 칩이 12px 가 아니다');
-  ok(/className="mt-0\.5 text-\[12px\] leading-snug text-ink-soft"/.test(detailBlock), '상세 안내 12px 스타일이 바뀌었다(v23.88 ④)');
-  ok(/className="mt-0\.5 text-\[12px\] leading-snug text-ink-soft"/.test(lineBlock), '기본 줄 12px 스타일이 바뀌었다(v23.88 ④)');
+  ok(/className="mt-0 text-\[12px\] leading-snug text-ink-soft"/.test(detailBlock), '상세 안내 12px 스타일이 바뀌었다(v23.88 ④)');
+  ok(/className="mt-0 text-\[12px\] leading-snug text-ink-soft"/.test(lineBlock), '기본 줄 12px 스타일이 바뀌었다(v23.88 ④)');
   return '기본 줄 1줄 + 상세 1줄(390px) · 번호 핀/어림값 각 1회 · 출처는 배지 근거 · 겹침/누락 칩 12px';
 });
 
@@ -168,7 +168,7 @@ check('⑤ 남은 12px 미만 정리 — 홈 0 상태 힌트 12px · 정산 틴�
   const hs = code('src/components/HomeScreen.tsx');
   ok(/gap-y-0\.5 text-\[12px\]/.test(hs) && /font-medium text-ink-soft/.test(hs), '홈 0 상태 힌트가 12px ink-soft 가 아니다(v23.84 ② 클러스터 규칙)');
   ok(!/gap-y-0\.5 text-\[11\.5px\] font-medium text-ink-soft/.test(hs), '홈 0 상태 힌트에 11.5px 가 남았다');
-  ok(/<Vote size=\{12\} \/> \{tr\('투표 0'/.test(hs) && /<Users size=\{12\} \/> \{tr\('일행 0'/.test(hs), '0 상태 아이콘이 12px 가 아니다');
+  ok(/<Vote size=\{12\}[^>]*\/> \{tr\('투표 전'/.test(hs) && /<Users size=\{12\}[^>]*\/> \{tr\('일행 초대 전'/.test(hs), '0 상태 아이콘이 12px 가 아니다');
   const sp = code('src/components/plan/SplitTab.tsx');
   const connAt = sp.indexOf('data-testid="split-report-connect"');
   const conn = sp.slice(connAt - 500, connAt + 700);

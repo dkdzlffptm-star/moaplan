@@ -42,8 +42,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.133', BUILD_TAG);
-  ok(pkg.version === '0.8.133', pkg.version);
+  ok(BUILD_TAG === 'v23.134', BUILD_TAG);
+  ok(pkg.version === '0.8.134', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -95,14 +95,14 @@ check("③ 홈 카드 통일 — 두 카드 같은 INVITE_PILL_CLASS('일행 초
   ok(/ml-auto flex min-w-0 flex-wrap items-center justify-end/.test(heroTop), '히어로 협업 상태가 상단 줄 오른쪽 정렬이 아니다');
   const heroBottom = heroBlock.slice(heroTopEnd);
   ok(!/hero-poll-badge|hero-people-badge/.test(heroBottom), '히어로 아래 상자에 협업 상태가 남았다');
-  ok(/items-center gap-0\.5 font-medium \$\{heroShownPolls > 0 \? 'text-brand-700' : 'text-ink-soft'\}/.test(hs), '히어로 투표 상태 색 규칙이 바뀌었다');
-  ok(/items-center gap-0\.5 font-medium \$\{heroShownGuests > 0 \? 'text-brand-700' : 'text-ink-soft'\}/.test(hs), '히어로 일행 상태 색 규칙이 바뀌었다');
+  ok(/items-center gap-1 font-medium \$\{heroShownPolls > 0 \? 'text-brand-700' : 'rounded-full[^']*text-ink-soft'\}/.test(hs), '히어로 투표 상태 색 규칙이 바뀌었다');
+  ok(/items-center gap-1 font-medium \$\{heroShownGuests > 0 \? 'text-brand-700' : 'rounded-full[^']*text-ink-soft'\}/.test(hs), '히어로 일행 상태 색 규칙이 바뀌었다');
   /* 목록 카드: 활성 배지·0 힌트가 모두 상단 줄 클러스터 안(같은 12px) */
   const pollZeroAt = hs.indexOf('data-testid="plan-card-poll-zero"');
   ok(pollZeroAt > 0, 'plan-card-poll-zero 가 없다');
   const cluster = hs.slice(hs.indexOf('plan-card-poll-badge') - 300, pollZeroAt + 600);
   ok(/ml-auto flex min-w-0 flex-wrap items-center justify-end gap-x-1\.5 gap-y-0\.5 text-\[12px\]/.test(cluster), '목록 카드 협업 상태 클러스터가 아니다');
-  ok(/font-semibold text-brand-700/.test(cluster) && /font-medium text-ink-soft/.test(cluster), '활성/0 상태 색 구분이 없다');
+  ok(/font-semibold text-brand-700/.test(cluster) && /font-medium[\s\S]{0,60}text-ink-soft/.test(cluster), '활성/0 상태 색 구분이 없다');
   ok(!/plan-card-poll-badge/.test(hs.slice(hs.indexOf('data-testid="plan-card-poll-zero"') + 600, hs.indexOf('plan-example-badge'))), '활성 배지가 메타 줄에 남았다');
   return 'INVITE_PILL_CLASS×2 · EXAMPLE_BADGE_CLASS×2 · 협업 상태 상단 줄 오른쪽 · 히어로 아래 상자=항목 수+예시';
 });
@@ -113,13 +113,13 @@ check('④ 중요 고지 13px 상향 + 게스트 시트 하단 밀도 — 로그
   ok(/text-\[13px\] font-semibold leading-snug text-ink-soft"\s*\n?\s*data-testid="guest-sheet-login-note"/.test(g.replace(/\n\s*/g, '\n')) || /px-1 text-\[13px\] font-semibold leading-snug text-ink-soft/.test(g), '로그인 고지가 13px 이 아니다(v23.126 ① 중립 회색)');
   ok(/text-\[13px\] leading-snug text-ink-soft" data-testid="guest-sheet-steps-note"/.test(g), '복원 안내(steps-note)가 13px 이 아니다(v23.126 ① 중립 회색)');
   ok(/className="flex items-center gap-1\.5 text-\[13px\] font-bold leading-snug text-brand-700"\s*\n?\s*data-testid="guest-sheet-next-step"/.test(g), '다음 할 일(next-step)이 13px 이 아니다(v23.110 ② 상자 없이)');
-  ok(/rounded-xl bg-\[#F4F5F7\] px-3 py-1\.5 text-\[13px\] font-semibold leading-snug text-ink-soft" data-testid="guest-sheet-demo-note"/.test(g), '데모 고지가 13px 이 아니다(v23.126 ① 중립 회색)');
+  ok(/rounded-box bg-\[#F4F5F7\] px-3 py-1\.5 text-\[13px\] font-semibold leading-snug text-ink-soft" data-testid="guest-sheet-demo-note"/.test(g), '데모 고지가 13px 이 아니다(v23.126 ① 중립 회색)');
   ok(/data-testid="guest-sheet-login-group"/.test(g) && /border-t border-\[#EEF1F5\] pt-2/.test(g), '1단계/2단계 구분선 그룹이 없다');
   ok(/data-testid="guest-sheet-login-note"/.test(g) && /복원하면 계정에 남아요/.test(g), '복원 문장이 사라졌다');
   ok((g.match(/복원하면 계정에 남아요/g) ?? []).length === 1, '복원 문장이 한 곳이 아니다');
   const rm = code('src/components/plan/RouteMap.tsx');
   ok(/text-\[12px\] leading-snug text-ink-soft" data-testid="map-transit-limit"/.test(rm), '지도 한계 줄이 13px 이 아니다');
-  ok(/className="mt-0\.5 text-\[12px\] leading-snug text-ink-soft" data-testid="map-note-detail" role="note"/.test(rm), '지도 상세 안내(map-note-detail)가 12px 각주로 통일됐다(v23.88 ④)');
+  ok(/className="mt-0 text-\[12px\] leading-snug text-ink-soft" data-testid="map-note-detail" role="note"/.test(rm), '지도 상세 안내(map-note-detail)가 12px 각주로 통일됐다(v23.88 ④)');
   /* v23.126 ② 계약 갱신 — 하단 고지는 sr-only 로, 보이는 이유는 탭 직하단 13px 힌트. */
   ok(/text-\[13px\] font-semibold leading-\[18px\] text-ink-soft/.test(rm.slice(rm.indexOf('data-testid="map-switch-fallback-hint"') - 400, rm.indexOf('data-testid="map-switch-fallback-hint"') + 400)) && /className="sr-only"[\s\S]{0,200}data-testid="map-route-fallback-notice"/.test(rm), '지도 폴백 고지가 13px 이 아니다');
   const ss = code('src/components/SettingsScreen.tsx');

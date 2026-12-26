@@ -708,7 +708,7 @@ export function RouteMap({
               지금은 (1) 실제로 문제가 있을 때만 작은 칩으로 알리고 (2) 공통 안내는 한 줄로 줄인다.
               v23.60 ④ — 세로 간격: 배지 줄·근거 상자·기본 줄이 4px 간격으로 붙어 '밀집'으로 읽혔다(Gemini).
               컨테이너 py 6→8px, 줄 사이 4→6px, 기본 줄에 2px 숨을 더 준다(총 4px 증가, 카드 높이 영향 小). */}
-          <div className="border-t border-[#F2F4F6] px-3 py-1.5" data-testid="map-note">
+          <div className="border-t border-[#F2F4F6] px-3 py-1" data-testid="map-note">
             {/*
              * v23.66 ① — 폴백 고지를 지도 위(absolute)에서 **안내문 첫 줄(흐름)** 로 옮겼다.
              * 배경은 실제로 생성되는 `bg-white/95` — v23.65 까지 쓰던 `bg-white/97` 은 Tailwind 3.4 가
@@ -735,7 +735,7 @@ export function RouteMap({
                  자리에는 '지도 안내 ▾' 토글과 '지도 · OSM' 출처 배지만 가운데 한 줄로 남긴다.
                  스크린리더용 폴백 고지는 sr-only 로 유지한다. */
               <div
-                className="mb-2 flex items-center justify-center gap-1 rounded-lg border border-[#DCE9FF] bg-[#F7FAFF] px-2 py-0.5"
+                className={`${metaOpen ? 'mb-1 flex items-center justify-between' : 'mb-2 flex items-center justify-center'} gap-1 rounded-[14px] border border-[#DCE9FF] bg-[#F7FAFF] px-2 py-0.5`}
                 data-testid="map-fallback-block"
               >
                 {/* v23.111 교차검증 반영 — 상단 힌트(role=status)가 상태를 알리므로 sr-only 고지의 role=status 는 걷어 이중 낭독을 막는다. */}
@@ -762,7 +762,7 @@ export function RouteMap({
             {!fallbackNoticeActive && mapMetaHead}
             {metaOpen && (
               /* v23.99 ④ — 펼침 높이를 조금 더 컴팩트하게(여백·간격 소폭 축소 · 문구·배지·계약 그대로). */
-              <div id="map-meta-body" className="mt-0.5" data-testid="map-meta-body">
+              <div id="map-meta-body" className="mt-0" data-testid="map-meta-body">
                 {/*
                  * v23.51 ① — 기능별 별 '데모·추정·미지원' 배지.
                  * v23.52 ① — 배지를 **누를 수 있게** 바꿔 근거를 화면에 꺼낸다.
@@ -864,12 +864,12 @@ export function RouteMap({
               </div>
             )}
             <div className="mt-0">
-            <div className="mt-0.5 rounded-[14px] bg-[#F4F9FF] px-0.5 pb-1 pt-0.5 ring-1 ring-inset ring-[#E3EDFB]" data-testid="map-directions-dock">
-              <div className="space-y-0.5 text-[12px] leading-snug text-ink-soft" data-testid="map-note-footnotes">
+            <div className="mt-0 rounded-[14px] bg-[#F4F9FF] px-1 pb-0.5 pt-0.5 ring-1 ring-inset ring-[#E3EDFB]" data-testid="map-directions-dock">
+              <div className="space-y-0 text-[12px] leading-snug text-ink-soft" data-testid="map-note-footnotes">
                 {/* v23.119 ① — 핀 1곳 힌트는 카드 헤더 바로 아래(map-single-place-hint)로 옮겼다. */}
                 {!badgeDetail && (
                   metaOpen ? (
-                    <p className="mt-0.5 text-[12px] leading-snug text-ink-soft" data-testid="map-note-default-line">
+                    <p className="mt-0 text-[12px] leading-snug text-ink-soft" data-testid="map-note-default-line">
                       {trText(
                         '번호 핀을 누르면 장소 정보 · 배지를 누르면 근거 · 📝는 메모 핀',
                         'Tap a pin for details · tap a badge for its basis · 📝 marks a memo pin',
@@ -883,9 +883,9 @@ export function RouteMap({
                  * 한 줄 '도보 4km/h 추정 · 구간 탭 시 길찾기'로 합쳐 지도 개방감을 돌려준다(360px 에서도 한 줄, 옆의 '외부 지도 길찾기' 알약이 어디로 가는지 말한다).
                  * 대중교통·운전을 계산하지 않는다는 사실은 '대중교통 · 앱에서' 배지 근거가 그대로 말한다.
                  */}
-                <div className="mt-0.5 flex items-center gap-x-1">
+                <div className="mt-0 flex items-center gap-x-1">
                   <div className="min-w-0 flex-1">
-                    <p id="map-note-detail" className="mt-0.5 text-[12px] leading-snug text-ink-soft" data-testid="map-note-detail" role="note">
+                    <p id="map-note-detail" className="mt-0 text-[12px] leading-snug text-ink-soft" data-testid="map-note-detail" role="note">
                       {trText('도보 4km/h 추정', 'Walk: est. at 4 km/h')}
                       <span aria-hidden="true"> · </span>
                       <span className="text-[12px] leading-snug text-ink-soft" data-testid="map-transit-limit" title={trText('구간 탭 시 외부 지도 길찾기 · 대중교통·운전은 미계산', 'Tap a leg for map-app directions · transit and driving not estimated')}>
@@ -915,7 +915,7 @@ export function RouteMap({
                     기존 '외부 지도 길찾기' 알약(구글맵 · 경유지 포함)은 그대로 두고, 앱을 골라 바로 열 수 있게 한 줄 덧붙인다.
                     v23.117 ① — 해외 일정에도 같은 줄을 두되 구글 하나만 보여 준다(네이버·카카오는 해외 길찾기 없음). */}
                 {routeAppLinks.length > 0 && (
-                  <div className="mt-1 flex items-center gap-1 leading-none" data-testid="map-directions-apps">
+                  <div className="mt-0.5 flex items-center gap-1 leading-none" data-testid="map-directions-apps">
                     <span className="shrink-0 text-[12px] leading-snug text-ink-soft">{trText('지도 앱으로', 'Open in')}</span>
                     {routeAppLinks.map((link) =>
                       link.href ? (
@@ -985,7 +985,7 @@ export function RouteMap({
       {show && segments.length > 0 && (
         /* v23.48 ① (교차검증 반영) — 칩이 여러 줄로 접힐 때 위아래 누르는 띠가 겹치지 않도록
            줄 간격을 gap-y-3(12px)으로 벌리고, 보이는 높이를 32px·띠를 ±6px(44px)로 맞춘다. */
-        <div className="flex flex-wrap gap-x-1 gap-y-3 border-t border-[#F2F4F6] px-3 py-1.5" data-testid="route-map-segments">
+        <div className="flex flex-wrap gap-x-1 gap-y-3 border-t border-[#F2F4F6] px-3 py-1" data-testid="route-map-segments">
           {segments.map((seg) => (
             <a
               key={`${seg.from}-${seg.to}`}

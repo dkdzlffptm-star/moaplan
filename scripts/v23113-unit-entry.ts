@@ -1,7 +1,7 @@
 /**
  * v23.126 단위 검증 — v23.112 3자 외부 평가(평균 8.2, Haiku 7.9)의 공통 병목과 Haiku 감점을 무료·웹 범위에서 정면 해소.
  *   ① 00-home 예시 카드 협업 수치 진정성 회복 — v23.112 의 표시 전용 예시 수치(투표 3 · 일행 2)를 걷어내고
- *      실제 값 그대로(서버 시드 0/0 → 투표 0 · 일행 0) · '예시' 배지·0 상태 힌트·data-state 계약 유지 · DB·저장 무관
+ *      실제 값 그대로(서버 시드 0/0 → 투표 전 · 일행 초대 전) · '예시' 배지·0 상태 힌트·data-state 계약 유지 · DB·저장 무관
  *   ② 05-paywall-boundary 접힌 상태 요약 다이어트 — 초록·호박 두 띠 → 한 줄 상태 띠(지금 베타 · 이 기기만 → 출시 후 1명 결제 · 최대 10명) ·
  *      상단 보조문 1줄('링크 하나로 일행과 함께 — 팀 패스는 한도 없이', 12px) · 겹치던 '유료 전환 예정' 정리 ·
  *      법적·환불·조건 문장은 아코디언에 글자 그대로 유지 · 3,900원 표기 1곳 유지
@@ -37,7 +37,7 @@ const read = (file: string) => readFileSync(file, 'utf8');
 const code = (file: string) => read(file).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 
 /* ① */
-check("① 00-home 예시 카드 협업 수치 진정성 회복 — 실제 값 그대로(0/0 → 투표 0 · 일행 0) · 표시 전용 예시 수치·data-example 0 · 예시 배지 유지", () => {
+check("① 00-home 예시 카드 협업 수치 진정성 회복 — 실제 값 그대로(0/0 → 투표 전 · 일행 초대 전) · 표시 전용 예시 수치·data-example 0 · 예시 배지 유지", () => {
   const home = code('src/components/HomeScreen.tsx');
   ok(!/exampleCollab/.test(home), 'exampleCollab(표시 전용 예시 수치)이 남아 있다');
   ok(!/EXAMPLE_POLL_COUNT|EXAMPLE_GUEST_COUNT/.test(home), '예시 수치 상수가 남아 있다');
@@ -47,12 +47,12 @@ check("① 00-home 예시 카드 협업 수치 진정성 회복 — 실제 값 �
   ok(/const heroShownPolls = heroOpenPolls;/.test(home) && /const heroShownGuests = heroGuests;/.test(home), '히어로 수치가 실제 값(heroOpenPolls·heroGuests)이 아니다');
   ok(/data-state=\{heroShownPolls > 0 \? 'active' : 'zero'\}/.test(home) && /data-state=\{heroShownGuests > 0 \? 'active' : 'zero'\}/.test(home), '히어로 data-state 가 실제 수치 기준이 아니다');
   ok(/data-testid="plan-example-badge"/.test(home) && /data-testid="plan-card-poll-zero"/.test(home) && /data-testid="plan-card-people-zero"/.test(home), "'예시' 배지·0 상태 힌트 계약이 사라졌다");
-  ok(/tr\('투표 0', 'Vote 0'\)/.test(home) && /tr\('일행 0', 'Crew 0'\)/.test(home), '0 상태 문구가 사라졌다');
+  ok(/tr\('투표 전', 'No vote yet'\)/.test(home) && /tr\('일행 초대 전', 'No crew yet'\)/.test(home), '0 상태 문구가 사라졌다');
   /* 표시 전용 수치의 원천 파일이 없어야 한다 */
   let exists = false;
   try { statSync('src/lib/exampleCollab.ts'); exists = true; } catch { /* 없음 */ }
   ok(!exists, 'src/lib/exampleCollab.ts 가 남아 있다');
-  return '실제 수치 그대로(0/0 → 투표 0 · 일행 0) · data-example/예시 수치 툴팁 0 · 예시 배지·0힌트 유지';
+  return '실제 수치 그대로(0/0 → 투표 전 · 일행 초대 전) · data-example/예시 수치 툴팁 0 · 예시 배지·0힌트 유지';
 });
 
 /* ② */
@@ -169,11 +169,11 @@ check("⑤ 06b '복원 뒤 확인' 줄 노출 — 마이 체크리스트 아래 
 check('⑥ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.126 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.133' && BUILD_TAG === 'v23.133', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.134' && BUILD_TAG === 'v23.134', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.133', pkg.version);
+  ok(pkg.version === '0.8.134', pkg.version);
   for (const name of ['verify:v23113:unit', 'verify:v23113', 'v23113-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }

@@ -122,7 +122,7 @@ try {
         `①-${w} 홈 예시 카드(데모) — 실제 수치 그대로: 히어로 '${H.heroPoll?.text}/${H.heroPeople?.text}'(${H.heroState}) · 오사카 '${osaka?.pollBadge?.text}/${osaka?.peopleBadge?.text}' · 제주 '${jeju?.pollZero?.text}/${jeju?.peopleBadge?.text}' · '예시' 배지 ${H.exampleBadges} · data-example ${H.exampleAttrs} · 넘침 0`,
         Boolean(jeju && osaka) && H.heroPoll?.text === '투표 2' && H.heroPeople?.text === '일행 2' && H.heroState === 'active' &&
           osaka?.pollBadge?.text === '투표 1' && osaka?.peopleBadge?.text === '일행 2' && osaka?.badge === true &&
-          jeju?.pollZero?.text === '투표 0' && jeju?.peopleBadge?.text === '일행 1' && jeju?.badge === true &&
+          jeju?.pollZero?.text === '투표 전' && jeju?.peopleBadge?.text === '일행 1' && jeju?.badge === true &&
           H.exampleAttrs === 0 && H.exampleBadges >= 2 && H.scrollW <= w,
         `hero "${H.heroPoll?.text}/${H.heroPeople?.text}" state=${H.heroState} · 오사카 "${osaka?.pollBadge?.text}/${osaka?.peopleBadge?.text}" badge=${osaka?.badge} · 제주 "${jeju?.pollZero?.text}/${jeju?.peopleBadge?.text}" badge=${jeju?.badge} · 예시배지 ${H.exampleBadges} · data-example ${H.exampleAttrs} · scrollW=${H.scrollW}`,
       );

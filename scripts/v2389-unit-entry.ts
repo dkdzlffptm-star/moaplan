@@ -39,8 +39,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.133', BUILD_TAG); /* v23.90 회차 — 버전 리터럴 갱신 */
-  ok(pkg.version === '0.8.133', pkg.version);
+  ok(BUILD_TAG === 'v23.134', BUILD_TAG); /* v23.90 회차 — 버전 리터럴 갱신 */
+  ok(pkg.version === '0.8.134', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -152,7 +152,7 @@ check("⑤ 지도 각주 한 줄·중복 해소 + 외부 지도 길찾기 터치
   ok(/px-2\.5/.test(ext), '외부 지도 길찾기 좌우 여백이 보강되지 않았다');
   const detailAt = rm.indexOf('data-testid="map-note-detail"');
   const detailBlock = rm.slice(detailAt - 200, detailAt + 300);
-  ok(/mt-0\.5 text-\[12px\] leading-snug text-ink-soft/.test(detailBlock), '각주 12px·ink-mute 톤이 바뀌었다');
+  ok(/mt-0 text-\[12px\] leading-snug text-ink-soft/.test(detailBlock), '각주 12px·ink-mute 톤이 바뀌었다');
   return '각주 1줄(도보 4km/h 추정) · 한계 1줄(미계산) · 외부 길찾기 30px 보임 + after ±7px = 44px';
 });
 

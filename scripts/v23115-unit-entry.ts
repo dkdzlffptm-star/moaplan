@@ -42,15 +42,15 @@ check('① 05-guest-save-sheet·05i 색상 다이어트 — 중립 회색 통일
     ok(!g.includes(hex), `옛 틴트 색(${hex})이 남았다`);
   }
   ok(/rounded-full bg-\[#EEF1F5\] px-2\.5 py-0\.5 text-\[12px\] font-extrabold text-ink-soft/.test(g), '상단 게스트 알약이 중립 회색이 아니다');
-  ok(/<li className="flex gap-2\.5 rounded-2xl bg-\[#F1F3F5\] px-3 py-1\.5" data-testid="guest-save-summary">/.test(g), '경고 요약 상자가 중립 회색(#F1F3F5)이 아니다');
+  ok(/<li className="flex gap-2\.5 rounded-\[20px\] bg-white px-3 py-2 ring-1 ring-\[#E3E8EF\] shadow-\[0_2px_10px_rgba\(17,24,39,0\.04\)\]" data-testid="guest-save-summary">/.test(g), '경고 요약 상자가 중립 회색(#F1F3F5)이 아니다');
   ok(/<p className="text-\[13px\] font-extrabold leading-snug text-ink">/.test(g), '경고 요약 제목이 ink 가 아니다');
-  ok(/<div className="mt-1\.5 rounded-2xl bg-\[#F4F6F9\] px-3 py-2" data-testid="guest-sheet-safe-card">/.test(g), '안전 카드가 중립 회색(#F4F6F9)이 아니다');
+  ok(/<div className="mt-1\.5 rounded-\[22px\] bg-\[#F3F8FF\] px-3 py-2 ring-1 ring-inset ring-\[#E1ECFB\]" data-testid="guest-sheet-safe-card">/.test(g), '안전 카드가 중립 회색(#F4F6F9)이 아니다');
   /* v23.126 ⑤ — 중립 흰 배경은 유지하고 현재/완료 단계의 링·글자 대비만 강화(현재=브랜드 링 2px, 완료=회색 링+체크). */
   ok(/backupConfirmed\s*\n?\s*\? 'bg-white text-ink ring-1 ring-\[#8B95A1\]'\s*\n?\s*: 'bg-white text-brand ring-2 ring-brand'/.test(g), '단계 칩이 흰 배경 + 현재/완료 대비 규칙(v23.126 ⑤)이 아니다');
   ok(/text-\[13px\] leading-snug text-ink-soft" data-testid="guest-sheet-steps-note"/.test(g), '복원 안내가 ink-soft 가 아니다');
   ok(/text-\[12px\] leading-\[18px\] text-ink-soft" data-testid="guest-sheet-backup-path"/.test(g), '경로가 ink-soft 가 아니다');
   ok(/px-1 text-\[13px\] font-semibold leading-snug text-ink-soft"\s*\n?\s*data-testid="guest-sheet-login-note"/.test(g.replace(/\n\s*/g, '\n')), '로그인 고지가 ink-soft 가 아니다');
-  ok(/rounded-xl bg-\[#F4F5F7\] px-3 py-1\.5 text-\[13px\] font-semibold leading-snug text-ink-soft" data-testid="guest-sheet-demo-note"/.test(g), '데모 고지가 중립 회색이 아니다');
+  ok(/rounded-box bg-\[#F4F5F7\] px-3 py-1\.5 text-\[13px\] font-semibold leading-snug text-ink-soft" data-testid="guest-sheet-demo-note"/.test(g), '데모 고지가 중립 회색이 아니다');
   /* 색 포인트 — 메인 CTA(brand) · 카카오(#FEE500) · 다음 할 일(brand-700)만 */
   ok(/data-testid="guest-sheet-next-step"[\s\S]{0,120}text-brand-700|text-\[13px\] font-bold leading-snug text-brand-700"/.test(g), '다음 할 일 브랜드 강조가 없다');
   ok(/bg-\[#FEE500\] py-2\.5 text-\[13px\] font-bold text-\[#191919\]/.test(g), '카카오 버튼 노랑이 바뀌었다');
@@ -118,11 +118,11 @@ check("⑤ 결제 CTA 명확화 — '결제 없이 30일 체험 켜기' / 'Start
 check('⑥ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.126 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.133' && BUILD_TAG === 'v23.133', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.134' && BUILD_TAG === 'v23.134', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.133', pkg.version);
+  ok(pkg.version === '0.8.134', pkg.version);
   for (const name of ['verify:v23115:unit', 'verify:v23115', 'v23115-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }

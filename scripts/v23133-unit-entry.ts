@@ -1,5 +1,5 @@
 /**
- * v23.133 단위 검증 — 사용자 지시(2026-12-26 05:28) "디자인 및 사용자ui를 사용자 친화적이게 대폭 개선해줘" 전면 디자인·UI 개편.
+ * v23.134 단위 검증 — 사용자 지시(2026-12-26 05:28) "디자인 및 사용자ui를 사용자 친화적이게 대폭 개선해줘" 전면 디자인·UI 개편.
  *   ① 디자인 토큰 — 카드 22px · 히어로 26px · 박스/버튼 16px · 히어로 그라데이션 워시 · 세그먼트 알약 · btn-primary 그라데이션
  *   ② 00-home — 히어로·타일·제목 17px·h1 24px · AI 코스 그라데이션 · 초대 알약 흰 바탕 브랜드 · 하단 탭 선택 알약
  *   ③ 03-map — 길찾기 도크(map-directions-dock) · 외부 지도 길찾기 brand-600 채움(흰 글씨) · 앱 링크 흰 알약
@@ -7,7 +7,7 @@
  *   ⑤ 06a 마이 — 브랜드 그라데이션 프로필 헤더 · card 클래스 유지 · 흰 통계 타일
  *   ⑥ TravelBar — 둥근 18px 카드 + 테두리 · 현지 시각 칩 #EEF5FF
  *   ⑦ 기능·안전 계약 불변 — verify:directions(directionsUrl 등) · 무료 원칙 · 보류 항목
- *   ⑧ 버전·SW 일치(0.8.133 / v23.133) · 라이브·1x 등록(v23133-live 경로)
+ *   ⑧ 버전·SW 일치(0.8.134 / v23.134) · 라이브·1x 등록(v23133-live 경로)
  *
  *   npm run verify:v23133:unit
  */
@@ -73,7 +73,7 @@ check('③ 03-map 길찾기 도크 — map-directions-dock 안 각주·앱 링�
   const footAt = rm.indexOf('data-testid="map-note-footnotes"');
   const appsAt = rm.indexOf('data-testid="map-directions-apps"');
   ok(dockAt > 0 && footAt > dockAt && appsAt > footAt, '도크 안에 각주·앱 링크가 함께 있지 않다');
-  ok(/mt-0\.5 rounded-\[14px\] bg-\[#F4F9FF\] px-0\.5 pb-1 pt-0\.5 ring-1 ring-inset ring-\[#E3EDFB\]/.test(rm), '도크 스타일이 다르다');
+  ok(/mt-0 rounded-\[14px\] bg-\[#F4F9FF\] px-1 pb-0\.5 pt-0\.5 ring-1 ring-inset ring-\[#E3EDFB\]/.test(rm), '도크 스타일이 다르다');
   return 'dock + ext brand-600/white 36px + apps white pill';
 });
 
@@ -120,15 +120,15 @@ check('⑦ 기능·안전 계약 불변 — 길찾기 딥링크 함수 유지 ·
 });
 
 /* ⑧ */
-check('⑧ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · 0.8.133 (v23.133)', () => {
+check('⑧ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · 0.8.134 (v23.134)', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
   ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(/^v23\.133$/.test(BUILD_TAG), BUILD_TAG);
-  ok(pkg.version === '0.8.133', pkg.version);
+  ok(/^v23\.134$/.test(BUILD_TAG), BUILD_TAG);
+  ok(pkg.version === '0.8.134', pkg.version);
   const scripts = JSON.stringify(pkg.scripts);
   ok(/"verify:v23133"/.test(scripts) && /"verify:v23133:unit"/.test(scripts) && /"v23133-live-shots"/.test(scripts), '검사 3종 등록이 없다');
   ok(existsSync('scripts/v23133-live-shots.mjs'), 'v23133-live-shots 스크립트 파일이 없다');
@@ -136,5 +136,5 @@ check('⑧ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
 });
 
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.133 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.134 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

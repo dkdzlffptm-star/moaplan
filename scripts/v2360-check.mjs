@@ -268,8 +268,8 @@ try {
     };
   });
   record(
-    '④ 지도 하단 — 컨테이너 위아래 6px · 배지 줄과 기본 줄 사이 2px 이상(v23.99 펼침 높이 압축)',
-    note.box?.pt === '6px' && note.box?.pb === '6px' && (note.gap ?? 0) >= 2 && note.scrollW <= 390,
+    '④ 지도 하단 — 컨테이너 위아래 4px(v23.134 밀도 다이어트) · 배지 줄과 기본 줄 사이 2px 이상(v23.99 펼침 높이 압축)',
+    note.box?.pt === '4px' && note.box?.pb === '4px' && (note.gap ?? 0) >= 2 && note.scrollW <= 390,
     `pt=${note.box?.pt} pb=${note.box?.pb} 배지↔줄=${note.gap}px scrollW=${note.scrollW}`,
   );
   record(

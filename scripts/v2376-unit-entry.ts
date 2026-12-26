@@ -40,8 +40,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.133', BUILD_TAG);
-  ok(pkg.version === '0.8.133', pkg.version);
+  ok(BUILD_TAG === 'v23.134', BUILD_TAG);
+  ok(pkg.version === '0.8.134', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -71,7 +71,7 @@ check('② 게스트 시트 단계 대비 — 단계 칩(활성=색) · 지금 �
   const googleAt = g.indexOf('data-testid="guest-sheet-link-google"', foldStart);
   ok(backupAt > 0 && noteAt > backupAt && googleAt > noteAt && googleAt - noteAt < 1400, '버튼 순서가 1 백업 → 2 로그인이 아니다');
   const backupBtn = g.slice(g.lastIndexOf('<button', backupAt), g.indexOf('</button>', backupAt));
-  ok(/backupConfirmed\s*\n?\s*\?\s*'flex w-full items-center justify-center gap-1\.5 rounded-xl bg-white[^']*'\s*\n?\s*:\s*'btn-primary disabled:opacity-70'/.test(backupBtn) && />\s*1\/2\s*</.test(backupBtn), '백업 버튼이 1단계 브랜드 버튼(완료 시 보조) 이 아니다');
+  ok(/backupConfirmed\s*\n?\s*\?\s*'flex w-full items-center justify-center gap-1\.5 rounded-box bg-white[^']*'\s*\n?\s*:\s*'btn-primary disabled:opacity-70'/.test(backupBtn) && />\s*1\/2\s*</.test(backupBtn), '백업 버튼이 1단계 브랜드 버튼(완료 시 보조) 이 아니다');
   const googleBtn = g.slice(g.lastIndexOf('<button', googleAt), g.indexOf('</button>', googleAt));
   ok(/bg-white/.test(googleBtn) && /ring-1 ring-\[#E5E8EB\]/.test(googleBtn) && />\s*2\/2\s*</.test(googleBtn), 'Google 버튼이 2단계 보조 버튼이 아니다');
   ok(!/guest-sheet-kakao/.test(g), '하단 카카오 상자가 남았다');
@@ -84,7 +84,7 @@ check('② 게스트 시트 단계 대비 — 단계 칩(활성=색) · 지금 �
 /* ③ */
 check('③ 남은 11px → 11.5px 통일 — 지도 자세히 · 장소 누락 안내 · empty-flow · 홈 0 힌트', () => {
   const rm = code('src/components/plan/RouteMap.tsx');
-  ok(!/data-testid="map-note-more"/.test(rm) && /className="mt-0\.5 text-\[12px\] leading-snug text-ink-soft" data-testid="map-note-detail" role="note"/.test(rm), "v23.88 ④ '자세히' 별도 버튼은 없고 상세 안내가 12px 각주로 펼침 본문에 있다");
+  ok(!/data-testid="map-note-more"/.test(rm) && /className="mt-0 text-\[12px\] leading-snug text-ink-soft" data-testid="map-note-detail" role="note"/.test(rm), "v23.88 ④ '자세히' 별도 버튼은 없고 상세 안내가 12px 각주로 펼침 본문에 있다");
   const missAt = rm.indexOf('장소를 눌러 지도 위치를 지정하면');
   ok(missAt > 0 && /text-\[12px\] leading-snug text-ink-soft/.test(rm.slice(missAt - 200, missAt)), '장소 누락 안내가 12px 가 아니다');
   const tl = code('src/components/plan/TimelineTab.tsx');
@@ -100,7 +100,7 @@ check('③ 남은 11px → 11.5px 통일 — 지도 자세히 · 장소 누락 �
 });
 
 /* ④ */
-check("④ 홈 협업 상시 인지 — 카드 0 상태는 상단 줄 흐린 힌트('투표 0'·'일행 0', 메타 줄 밀림 방지) · 히어로는 흐린 상태(잘림 방지)", () => {
+check("④ 홈 협업 상시 인지 — 카드 0 상태는 상단 줄 흐린 힌트('투표 전'·'일행 초대 전', 메타 줄 밀림 방지) · 히어로는 흐린 상태(잘림 방지)", () => {
   const hs = code('src/components/HomeScreen.tsx');
   /* 카드: 활성 배지는 메타 줄(있을 때만), 0 상태는 상단 줄에 흐린 힌트 */
   ok(/shownPolls > 0 && \(/.test(hs) && /shownGuests > 0 && \(/.test(hs), '활성 배지 조건이 바뀌었다');
@@ -110,19 +110,19 @@ check("④ 홈 협업 상시 인지 — 카드 0 상태는 상단 줄 흐린 힌
   ok(/shownPolls === 0 && \(/.test(top) && /shownGuests === 0 && \(/.test(top), '0 상태 힌트 조건이 아니다(v23.84 ② 항목별 조건)');
   ok(/ml-auto flex min-w-0 flex-wrap items-center justify-end/.test(top), '0 상태 힌트가 상단 줄 오른쪽 정렬이 아니다');
   ok(/data-testid="plan-card-poll-zero"/.test(top) && /data-testid="plan-card-people-zero"/.test(top), '0 상태 힌트 testid 가 없다');
-  ok(/tr\('투표 0', 'Vote 0'\)/.test(top) && /tr\('일행 0', 'Crew 0'\)/.test(top), '0 상태 문구가 없다');
+  ok(/tr\('투표 전', 'No vote yet'\)/.test(top) && /tr\('일행 초대 전', 'No crew yet'\)/.test(top), '0 상태 문구가 없다');
   ok(/title=\{tr\('아직 장소 투표가 없어요/.test(top) && /title=\{tr\('아직 초대한 일행이 없어요/.test(top), '0 상태 툴팁 안내가 없다');
   /* v23.84 ② — 활성 배지·0 힌트 모두 상단 줄 클러스터(같은 규칙) — 메타 줄(<h3> 아래)에는 없다 */
   const listAt = hs.indexOf("data-testid={ended ? 'plan-card-ended' : 'plan-card'}");
   const listH3 = hs.indexOf('<h3', listAt);
   ok(hs.indexOf('plan-card-poll-zero') < listH3 && hs.indexOf('plan-card-poll-badge') < listH3 && hs.indexOf('plan-card-poll-badge') > listAt, '협업 상태가 상단 줄 클러스터 밖(메타 줄)에 있다');
   /* 히어로: 0 이어도 자리 유지(가운데 줄), 흐린 색 */
-  ok(/heroShownPolls > 0 \? 'text-brand-700' : 'text-ink-soft'/.test(hs), '히어로 투표 0 흐림이 없다');
-  ok(/heroShownGuests > 0 \? 'text-brand-700' : 'text-ink-soft'/.test(hs), '히어로 일행 0 흐림이 없다(v23.84 ② 활성=brand-700)');
-  ok(/heroShownPolls > 0 \? tr\(`투표 \$\{heroShownPolls\}`, `Vote \$\{heroShownPolls\}`\) : tr\('투표 0', 'Vote 0'\)/.test(hs), '히어로 0 문구가 투표 0 이 아니다');
+  ok(/heroShownPolls > 0 \? 'text-brand-700' : 'rounded-full[^']*text-ink-soft'/.test(hs), '히어로 투표 0 흐림이 없다');
+  ok(/heroShownGuests > 0 \? 'text-brand-700' : 'rounded-full[^']*text-ink-soft'/.test(hs), '히어로 일행 0 흐림이 없다(v23.84 ② 활성=brand-700)');
+  ok(/heroShownPolls > 0 \? tr\(`투표 \$\{heroShownPolls\}`, `Vote \$\{heroShownPolls\}`\) : tr\('투표 전', 'No vote yet'\)/.test(hs), '히어로 0 문구가 투표 0 이 아니다');
   ok(/data-state=\{heroShownPolls > 0 \? 'active' : 'zero'\}/.test(hs) && /data-state=\{heroShownGuests > 0 \? 'active' : 'zero'\}/.test(hs), '히어로 0 상태 표시가 없다(v23.126 ① 예시 수치 제거 후 실제 상태)');
   ok(!/data-example/.test(hs) && !/exampleCollab/.test(hs), 'v23.112 표시 전용 예시 수치가 남았다(v23.126 ①)');
-  return "카드: 상단 줄 ml-auto 흐린 힌트('투표 0'·'일행 0') + 메타 줄 활성 배지 유지 · 히어로: 0 도 흐린 상태";
+  return "카드: 상단 줄 ml-auto 흐린 힌트('투표 전'·'일행 초대 전') + 메타 줄 활성 배지 유지 · 히어로: 0 도 흐린 상태";
 });
 
 /* ⑤ */
