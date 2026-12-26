@@ -1618,7 +1618,7 @@ export function SettingsScreen({
                 setLogoutGuardOpen(false);
                 void doLogout();
               }}
-              className="btn-secondary"
+              className="btn-secondary w-full"
               data-testid="guest-logout-anyway"
             >
               {tr('그냥 로그아웃', 'Sign out anyway')}
