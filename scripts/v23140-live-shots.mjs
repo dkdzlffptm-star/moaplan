@@ -1215,6 +1215,16 @@ try {
       await p.waitForTimeout(400);
     }
   }
+  /* v23.140 ② — 생성 직후 홈으로 돌아오거나 목록을 다시 불러오는 중일 수 있다(플레이크): 빈 타임라인(첫 장소 추가)이
+     보일 때까지 기다리고, 아직 홈이면 새 일정(히어로/카드)을 눌러 연다. */
+  for (let i = 0; i < 24; i += 1) {
+    if (await p.getByTestId('timeline-add-first').count()) break;
+    await p.waitForTimeout(500);
+  }
+  if ((await p.getByTestId('timeline-add-first').count()) === 0 && !/#\/plan\//.test(p.url())) {
+    const firstPlan = (await p.getByTestId('home-hero').count()) ? p.getByTestId('home-hero').first() : p.getByTestId('plan-card').first();
+    if (await firstPlan.count()) { await firstPlan.click().catch(() => undefined); await p.waitForTimeout(2400); }
+  }
   await p.waitForTimeout(800);
   await p.evaluate(() => window.scrollTo(0, 0));
   await shot(p, '01-plan-empty');
@@ -1681,7 +1691,7 @@ try {
       else await shot(p, '04c-home-ended-fab-360');
       rec(
         `⑯-${w} 라이브 04b 홈 '종료된 일정' 펼침 — '+ 새 일정' FAB ↔ 하단 링크 줄(백업 내보내기·홈 화면에 추가) 겹침 0(맨 위·스크롤 끝) · 링크 줄 우 104px 비움 · 390 가운데/360 좌측 정렬 · pwa 오른쪽 ≤ FAB 왼쪽 · 넘침 0`,
-        Boolean(top.fab && top.pwa && top.ft) && top.endedOpen === 'true' && top.ovPwa === 0 && top.ovFt === 0 && bot.ovPwa === 0 && bot.ovFt === 0 && top.pr === '104px' && (w === 390 ? top.jc === 'center' : top.jc === 'flex-start') && (top.pwa?.r ?? 999) <= (top.fab?.l ?? 0) && (bot.pwa?.r ?? 999) <= (bot.fab?.l ?? 0) && top.scrollW <= w,
+        Boolean(top.fab && top.pwa && top.ft) && top.endedOpen === 'true' && top.ovPwa === 0 && top.ovFt === 0 && bot.ovPwa === 0 && bot.ovFt === 0 && top.pr === '104px' && (w === 390 ? top.jc === 'center' : /^(flex|flow)-start$/.test(top.jc ?? '')) && (top.pwa?.r ?? 999) <= (top.fab?.l ?? 0) && (bot.pwa?.r ?? 999) <= (bot.fab?.l ?? 0) && top.scrollW <= w,
         `ended=${top.endedOpen} · 맨위 fab ${top.fab?.l}~${top.fab?.r}@${top.fab?.t} pwa ${top.pwa?.l}~${top.pwa?.r}@${top.pwa?.t} ft ${top.ft?.l}~${top.ft?.r}@${top.ft?.t} 겹침 ${top.ovPwa}/${top.ovFt} · 끝(scrollY ${bot.scrollY}) 겹침 ${bot.ovPwa}/${bot.ovFt} pwa.r ${bot.pwa?.r} ≤ fab.l ${bot.fab?.l} · pr=${top.pr} jc=${top.jc} · scrollW=${top.scrollW}`,
       );
     }
@@ -3299,7 +3309,19 @@ try {
     await p.reload({ waitUntil: 'networkidle' }).catch(() => undefined);
     await p.waitForTimeout(1700);
     await waitHome(p);
-    const weatherPlan2 = (await p.getByTestId('home-hero').count()) ? p.getByTestId('home-hero').first() : p.getByTestId('plan-card').first();
+    /* v23.140 ② — 서울 일정(⑤-b 에서 새로 만든 일상 일정)이 히어로가 되면 해외여행 기본팩 CTA 가 없다 → 오사카(여행) 일정을 연다. */
+    let weatherPlan2 = p.getByRole('button', { name: /오사카/ }).first();
+    if ((await weatherPlan2.count()) === 0) {
+      const exT = p.getByTestId('home-example-toggle').first();
+      if (await exT.count()) { await exT.click().catch(() => undefined); await p.waitForTimeout(600); }
+      weatherPlan2 = p.getByRole('button', { name: /오사카/ }).first();
+    }
+    if ((await weatherPlan2.count()) === 0) {
+      const endT = p.getByTestId('home-ended-toggle').first();
+      if (await endT.count()) { await endT.click().catch(() => undefined); await p.waitForTimeout(600); }
+      weatherPlan2 = p.getByRole('button', { name: /오사카/ }).first();
+    }
+    if ((await weatherPlan2.count()) === 0) weatherPlan2 = (await p.getByTestId('home-hero').count()) ? p.getByTestId('home-hero').first() : p.getByTestId('plan-card').first();
     if (await weatherPlan2.count()) { await weatherPlan2.click().catch(() => undefined); await p.waitForTimeout(2400); }
     await p.getByRole('button', { name: /^준비물$/ }).first().click().catch(() => undefined);
     await p.waitForTimeout(1400);

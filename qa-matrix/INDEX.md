@@ -853,3 +853,25 @@
 | 배포 | main `d50e820` → Vercel `assets/index-bmB0wp33.js`(CSS `index-BQPzzBqY.css`) · gh-pages `assets/index-CHZG0kwX.js`(CSS `index-zCHRmTmR.css`) · 둘 다 0.8.139 (v23.139) · SW `moaplan-v23.139` |
 | 다음 후보 | v23.140: ① (Gemini 신규 화면 결함) 종료된 일정 펼침 상태에서 `+ 새 일정` FAB 이 '홈 화면에 추가' 링크 우측 끝을 가림 ② (Gemini·Haiku) 날짜 전환에 견고한 라이브 스크립트·예시 날짜 ③ (GPT·Haiku) 게스트 이전 흐름 한 곳으로 묶기 ④ (Haiku) 해외 장소 카드 빈 정보 상태 문구 ⑤ (GPT) 접근성·실기기 점검 테스트 ⑥ (Haiku) 핵심 퍼널 익명 측정 |
 | 산출물 | `qa-results/external_ai_evaluation_v23139.md` · `.v23139_eval_prompt_b1/b2/text.md` · `.v23139_eval_gemini_img.md` / `_gpt_text.md` / `_haiku_text.md` · `.v23139_gemini_review_raw.md` · `.v23139_src.diff` · `qa-results/v23139-live-1x/`(49장) · `scripts/v23139-*.{ts,mjs}` · `scripts/_mk-v23139-1x.mjs` · `scripts/_run-v23139-*.{sh,mjs}` · `scripts/_pick-round15b1-unit.mjs` · `scripts/_pick-round22b3.mjs` |
+
+## v23.140 (0.8.140) — 2026-12-27 03:43 정기 회차 · **디자인·UI 개편 8탄** (1시간 주기 · 완료)
+
+| 항목 | 내용 |
+| --- | --- |
+| 회차 연원 | 2026-12-26 22:32 정기 회차(`scheduled-actions/🧪-모아플랜-정기-테스트/runs/20261226T133241Z`) · 사용자 12-26 05:28 "디자인 및 사용자ui를 사용자 친화적이게 대폭 개선해줘" 8탄 · 12-25 12:26 목표 9.5 · 14:31 가중치 20/40/40 · 12-22 19:50 무료·웹 범위 |
+| 기준선 | v23.139(0.8.139) 3자 가중 8.10 · 단순 8.27 · Gemini 9.1 / GPT-6 Luna 8.2 / Haiku 5.5 7.5 · 목표 9.5까지 −1.40 |
+| ① 홈 하단 링크 줄 ↔ FAB 겹침 해소 | **HomeScreen.tsx** `home-footer-row` 공통 `pr-[104px]`(390 포함 우측 104px 비움 · 390 가운데 정렬 유지 · 380 이하 좌측 유지) · 두 링크 `after:h-11` 44px 누름 띠(보이는 32px 유지) · 줄바꿈 `gap-y 2→14px`. 라이브 390 링크 45~136·148~242 ↔ FAB 276~374 **겹침 0**(전 약 60px) · 360 16~111·117~215 ↔ FAB 246~344 0 · 신규 ⑯-390/⑯-360 · 보조 컷 04c-home-ended-fab-390/360 |
+| ② 날짜 전환 무관 라이브 계약 | `v23140-live-shots.mjs` — ④-e 종료 섹션 대체 · ⑮-0/1 비스크롤 날 간격 ≥24px · ⑮-3/4 히어로/카드 공통 · ⑤-b 고정 예시 대신 새 '서울' 일정(퀵칩 서울 · 다음 주 토요일). 라이브 **166/166**(전 158/164) |
+| ③ 후보 이미 충족 | 해외 장소 빈 정보 문구 — 타임라인 'OSM · 평점 없음 · 구글맵에서 확인 · 직선거리 추정' · 장소 상세 '영업시간·평점은 장소 정보에 없어요…' + 지도 앱 행 · 검색 결과 '영업시간·평점은 담기지 않아요' 3곳 일관 → 코드 없음 |
+| ④ 접근성 | **index.css** `:is(a, button, summary, input, select, textarea, [role='button'], [tabindex]:not([tabindex='-1'])):focus-visible { outline: 2px solid #1b6be8; outline-offset: 2px }` · 실측 Tab → 팀 패스 보기 outline solid 2px rgb(27,107,232) offset 2px · 누름 띠 45px |
+| ⑤ 후보 통합 없음 | 게스트 이전 안내 5곳(home-flow-guide · SuperappTour · login-guest-backup-note · GuestRestorePrompt · 06b) 서로 다른 순간에 하나씩 · 같은 말 → 기록만 |
+| ⑥ 외부 API | 구글맵 데모 키 **일일 한도 소진 지속**(Maps Demo Key limit reached · data-map-active=basic → OSM 폴백) · Open-Meteo HTTP 200 정상 |
+| 구계약 갱신 | 버전 리터럴(0.8.140/v23.140) · v23111/v23126 check pr 0→104px · v2384/85 check `0\.8\.140` regex · v23140-unit 갱신 |
+| 검증 | build:demo · verify:directions **26/26** · 단위 **107종 실패 0**(신규 verify:v23140:unit 6/6 · verify:v23140 6/6) · 화면 회귀 **105종 105/105** · verify:ui 42/0 · verify:qa 49/0 · verify:pages 44/44 · verify:v2334 13/13 · directions:live 17/17 · invite 47/47 · 라이브 **166/166** · 1x 51장 |
+| 분할 누적 | 단위 **15라운드 2차 3,000/3,000**(seed 0x15b2 · 500×6 · 15b1 제외 풀 20,537 · 앱 결함 0) · A10 실서버 **22라운드 4차 180/180**(r22b4 c1 91 · c2 89 → 22라운드 720/1,004 · 잔여 284) |
+| 교차검증 | Gemini 코드 리뷰(`.v23140_gemini_review_raw.md` · gemini-3.8-flash 57.2s) — **[중]2 반영 · [하]1 보존**(focus-visible 입력 포함·tabindex=-1 제외 · gap-y 14px) |
+| 외부 평가 | Gemini Pro 이미지 20장 **9.1**(9.0/9.3/9.3/8.8/8.9/9.1 · 9.1→±0) · GPT-6 Luna **8.5**(8.2/9.0/8.7/8.6/7.5/8.5 · +0.3) · Haiku 5.5 **6.8**(7.0/7.8/7.5/7.0/4.5/6.8 · −0.7) → **공식 가중 8.10→7.94(−0.16)** · 단순 8.13(−0.14) · 목표 9.5까지 −1.56 |
+| DB | `auth.users` **7계정 유지**(보호 7/7 · 보호 외 0 · A10 22r4 게스트 204×3 · 라이브 2회·directions:live·invite 게스트 204 → sweep) |
+| 배포 | main `6d9bc80` → Vercel `assets/index-BxxNmmeU.js`(CSS `index-C56PTXKS.css`) · gh-pages `assets/index-IfHSBmPO.js`(CSS `index-BmtKCFRn.css`) · 둘 다 0.8.140 (v23.140) · SW `moaplan-v23.140` |
+| 다음 후보 | v23.141: ① (Gemini) 홈 하단 링크 줄 무게중심 ② (Gemini) 지도 화면 세로 밀도 ③ (GPT·Haiku) 실사용자 5명 과제 테스트·퍼널 완료율 ④ (Haiku) 접근성 자동 감사 ⑤ (Haiku) 첫 일정 저장 3단계 체크리스트 ⑥ (GPT) 팀 패스 지불 의향 근거 |
+| 산출물 | `qa-results/external_ai_evaluation_v23140.md` · `.v23140_eval_prompt_b1/b2/text.md` · `.v23140_eval_gemini_img.md` / `_gpt_text.md` / `_haiku_text.md` · `.v23140_gemini_review_raw.md` · `.v23140_src.diff` · `qa-results/v23140-live-1x/`(51장) · `scripts/v23140-*.{ts,mjs}` · `scripts/_mk-v23140-1x.mjs` |
