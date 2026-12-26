@@ -319,6 +319,26 @@ export function LeafletMap({
         else if (fit.top - fixY >= mapRect.top + 4) panY += fixY;
       }
     }
+    /* v23.139 ① — 지도 하단 저작권 바(Leaflet | © OpenStreetMap contributors) 회피:
+       확대/축소 버튼 회피까지 끝난 **최종 팬**(rect−pan) 기준으로 말풍선이 저작권 바와 가로로
+       겹치고 하단이 바 위 4px 보다 아래면, 위 경계를 해치지 않는 만큼만 같은 팬에 더한다
+       (panBy 한 번 유지 — 교차검증 [중]: 뒤에서 panX 가 바뀔 수 있어 최종 값으로 판정한다).
+       바는 오른쪽 아래에만 있으므로 가로로 겹칠 때만 반영한다. */
+    const attrEl = map.getContainer().querySelector('.leaflet-control-attribution') as HTMLElement | null;
+    const attrRect = attrEl?.getBoundingClientRect();
+    let bottomInset = 0;
+    if (attrRect && attrRect.height > 0) {
+      const fit = { left: rect.left - panX, right: rect.right - panX, top: rect.top - panY, bottom: rect.bottom - panY };
+      if (fit.right > attrRect.left - 4 && fit.left < attrRect.right + 4) {
+        bottomInset = Math.max(0, Math.round(mapRect.bottom - 2 - (attrRect.top - 4)));
+        if (fit.bottom > attrRect.top - 4) {
+          const fixY = Math.round(fit.bottom - (attrRect.top - 4));
+          if (fit.top - fixY >= mapRect.top + 2) panY += fixY;
+        }
+      }
+    }
+    /* 실측용: 저작권 바 때문에 하단 경계를 얼마나 올렸는지(0 = 바와 가로로 안 겹침). */
+    el.setAttribute('data-mp-popup-bottom-inset', String(bottomInset));
     /* 양수 panX·panY 는 지도 내용을 왼쪽·위로 민다(Leaflet panBy 규약) — 핀·팝업이 함께 움직여 겹침 결과는 그대로다. */
     if (panX || panY) map.panBy([panX, panY], { animate: false });
   };

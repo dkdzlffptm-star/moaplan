@@ -201,10 +201,12 @@ export function GuestSaveSheet({
   return (
     <Modal open={open} onClose={onClose} label={tr('저장·백업 안내', 'Where your plans are saved')}>
       <div data-testid="guest-save-sheet" data-nudge={reason ?? ''}>
-        <div className="-mx-5 -mt-5 mb-0.5 flex items-start justify-between rounded-t-[24px] bg-gradient-to-b from-[#EDF4FF] via-[#F6F3FF] to-white px-5 pb-1.5 pt-4">
-          <div>
-            <p className="inline-flex items-center gap-1.5 rounded-full bg-[#EEF1F5] px-2.5 py-0.5 text-[12px] font-extrabold text-ink-soft">
-              <Info size={12} /> {tr('게스트로 둘러보는 중', 'Browsing as a guest')}
+        {/* v23.139 ② — 인지 부하 다이어트: 헤더 워시·회색 게스트 알약을 걷어 평문 한 줄로 두고
+            (첫눈에 제목 → 지금 단계 알약 → 해야 할 일 하나로 읽히게), 박스 층을 4개에서 CTA 하나로 줄인다. */}
+        <div className="flex items-start justify-between gap-2">
+          <div className="min-w-0">
+            <p className="flex items-center gap-1 text-[12px] font-bold leading-4 text-ink-soft">
+              <Info size={12} aria-hidden="true" /> {tr('게스트로 둘러보는 중', 'Browsing as a guest')}
             </p>
             <h2 className="mt-1 break-keep text-[18px] font-extrabold leading-snug tracking-tight text-ink">
               {headline}
@@ -213,7 +215,7 @@ export function GuestSaveSheet({
                 시트를 열자마자 제목 아래에 현재 단계를 알약으로 적는다(1/2 백업 저장 · 2/2 로그인·복원 —
                 백업 확인을 마치면 2/2 로 바뀐다). 자동 이관은 여전히 보류 — 직접 누르는 단계만 말한다. */}
             <p
-              className="mt-0.5 inline-flex items-center gap-1 rounded-full bg-white px-2 py-[2px] text-[12px] font-extrabold leading-4 text-brand-700 ring-1 ring-[#B9D6FF]"
+              className="mt-1 inline-flex items-center gap-1 rounded-full bg-white px-2 py-[2px] text-[12px] font-extrabold leading-4 text-brand-700 ring-1 ring-[#B9D6FF]"
               data-testid="guest-sheet-progress"
               data-progress={nextStep}
             >
@@ -236,69 +238,21 @@ export function GuestSaveSheet({
          * 사실은 하나도 줄이지 않는다 — 임시 게스트 계정·사실과 맞춘 문구·① 백업 → ② 로그인 → ③ 복원 안내는
          * details 안에 그대로 있고, 진행 막대·단계 칩·경로·마지막 백업·확인 버튼은 아래 초록 카드에 그대로 있다.
          */}
-        <ul className="mt-1 space-y-1">
-          <li className="flex gap-2.5 rounded-[20px] bg-white px-3 py-1.5 ring-1 ring-[#E3E8EF] shadow-[0_2px_10px_rgba(17,24,39,0.04)]" data-testid="guest-save-summary">
-            <AlertTriangle size={16} className="mt-0.5 shrink-0 text-ink-soft" />
-            <div className="min-w-0">
-              {/* v23.101 ③ — 12px 두 번째 줄을 13px 한 문장으로 합쳤다(같은 사실을 두 층으로 쌓지 않는다). */}
-              {/* v23.106 ② — 상단 설명 20~30% 축약(60자 → 47자): '브라우저 기록·사이트 데이터' 같은 열거를 '기록'으로 줄이고
-                  같은 사실은 '자세히 보기'(guest-save-risk) 안에 그대로 둔다. */}
-              <p className="text-[13px] font-extrabold leading-snug text-ink">
-                {tr(
-                  '이 휴대폰의 임시 게스트 계정에만 저장돼요 — 기록을 지우거나 기기를 바꾸면 사라져요',
-                  'Saved only in a temporary guest account on this phone — clearing history or switching devices erases it',
-                )}
-              </p>
-            </div>
-          </li>
-          <li>
-            <details className="group rounded-[18px] bg-[#F6F8FB] px-3 py-0.5" data-testid="guest-sheet-more">
-              <summary className="flex min-h-[32px] cursor-pointer list-none items-center justify-between gap-1 text-[12px] font-bold text-ink-soft">
-                <span className="inline-flex items-center gap-1">
-                  <Info size={12} /> {tr('자세히 보기', 'More')}
-                </span>
-                <ChevronDown size={12} className="shrink-0 transition-transform group-open:rotate-180" aria-hidden="true" />
-              </summary>
-              <div className="space-y-1.5 pb-1.5">
-                <div data-testid="guest-save-where">
-                  <p className="text-[12.5px] font-extrabold text-ink">{tr('어디에 저장되나요', 'Where it is saved')}</p>
-                  <p className="mt-0.5 text-[12px] leading-snug text-ink-soft">
-                    {/*
-                      * v23.52 ② — 사실과 맞춘다. 실서버에서 게스트는 '익명 게스트 계정'을 갖고 그 계정에 저장된다
-                      * (계정에 안 올라갔다고 적으면, 아래 카카오 로그인 고지와 앞뒤가 맞지 않는다).
-                      * 사용자에게 중요한 사실은 **그 계정이 이 기기에서만 열린다**는 것이다.
-                      */}
-                    {tr(
-                      '이 기기에서만 열리는 임시 게스트 계정에 저장돼요 · 로그인 계정과는 별개예요.',
-                      'Saved in a temporary guest account only this device can open — separate from a signed-in account.',
-                    )}
-                  </p>
-                </div>
-                <div data-testid="guest-save-risk">
-                  <p className="text-[12.5px] font-extrabold text-ink">{tr('이럴 때 사라져요', 'When it can disappear')}</p>
-                  <p className="mt-0.5 text-[12px] leading-snug text-ink-soft">
-                    {tr(
-                      '브라우저 기록·사이트 데이터 삭제, 기기 변경, 시크릿 창을 닫으면 사라져요.',
-                      'Clearing browser history/site data, switching devices, or closing a private window erases it.',
-                    )}
-                  </p>
-                </div>
-                <div data-testid="guest-save-keep">
-                  <p className="text-[12.5px] font-extrabold text-ink">{tr('지금 해 두면 안전해요', 'Safe to do now')}</p>
-                  <p className="mt-0.5 text-[12px] leading-snug text-ink-soft">
-                    {tr(
-                      "백업 파일을 한 번 받아 두고, 로그인 뒤 마이 › '백업 파일에서 복원'으로 불러오면 다른 기기에서도 이어져요. 받은 파일은 폰 다운로드 폴더에 남고, 복원할 때 파일 선택 창에서 그 파일을 골라요.",
-                      "Save a backup file once, sign in, then restore from My › 'Restore from backup' to keep it on other devices. The file stays in your phone’s Downloads folder — pick it in the file picker when restoring.",
-                    )}
-                  </p>
-                </div>
-              </div>
-            </details>
-          </li>
-        </ul>
+        {/* v23.139 ② — 경고 요약은 박스(테두리·그림자·곡률)를 걷어 평평한 한 줄로. 사실 문구·13px·testid 그대로. */}
+        <div className="mt-2 flex gap-2 bg-white" data-testid="guest-save-summary">
+          <AlertTriangle size={16} className="mt-0.5 shrink-0 text-ink-soft" />
+          <div className="min-w-0">
+            <p className="text-[13px] font-extrabold leading-snug text-ink">
+              {tr(
+                '이 휴대폰의 임시 게스트 계정에만 저장돼요 — 기록을 지우거나 기기를 바꾸면 사라져요',
+                'Saved only in a temporary guest account on this phone — clearing history or switching devices erases it',
+              )}
+            </p>
+          </div>
+        </div>
 
         {/* 지금 해 두면 안전해요 — 슬림 카드: 진행 막대 · 단계 칩 · 경로 · 마지막 백업 · 확인 */}
-        <div className="mt-1 rounded-[22px] bg-[#F3F8FF] px-3 py-1.5 ring-1 ring-inset ring-[#E1ECFB]" data-testid="guest-sheet-safe-card">
+        <div className="mt-2 border-t border-[#EEF1F5] pt-2" data-testid="guest-sheet-safe-card">
           {/*
            * v23.67 ⑤ — '백업 저장 → 로그인 → 복원' 3단계를 **한 줄**로(Claude 3순위).
            * v23.71 ④ — 3단계를 칩 3개 대신 **진행 막대 하나 + 한 줄 상태**로 단순화한다(Claude:
@@ -593,8 +547,10 @@ export function GuestSaveSheet({
                   )}
                 </div>
               ) : (
+                /* 교차검증 [하] — 바로 아래 '자세히 보기'의 상단 구분선과 이중으로 겹치지 않게 로그인 접기에는
+                   윗선을 두지 않는다(주 버튼이 이미 구분). */
                 <details
-                  className="group !mt-2 rounded-box border border-[#EEF1F5] bg-[#FBFCFD] px-2.5"
+                  className="group !mt-2"
                   data-testid="guest-sheet-login-fold"
                 >
                   <summary
@@ -690,6 +646,50 @@ export function GuestSaveSheet({
             </>
           )}
         </div>
+
+        {/* v23.139 ② — '자세히 보기'는 첫눈의 행동(단계 → 버튼)을 가리지 않게 맨 아래 평평한 접기 줄로 내린다. */}
+        <details className="group mt-1.5 border-t border-[#F0F2F5] pt-0.5" data-testid="guest-sheet-more">
+              <summary className="flex min-h-[32px] cursor-pointer list-none items-center justify-between gap-1 text-[12px] font-bold text-ink-soft">
+                <span className="inline-flex items-center gap-1">
+                  <Info size={12} /> {tr('자세히 보기', 'More')}
+                </span>
+                <ChevronDown size={12} className="shrink-0 transition-transform group-open:rotate-180" aria-hidden="true" />
+              </summary>
+              <div className="space-y-1.5 pb-1.5">
+                <div data-testid="guest-save-where">
+                  <p className="text-[12.5px] font-extrabold text-ink">{tr('어디에 저장되나요', 'Where it is saved')}</p>
+                  <p className="mt-0.5 text-[12px] leading-snug text-ink-soft">
+                    {/*
+                      * v23.52 ② — 사실과 맞춘다. 실서버에서 게스트는 '익명 게스트 계정'을 갖고 그 계정에 저장된다
+                      * (계정에 안 올라갔다고 적으면, 아래 카카오 로그인 고지와 앞뒤가 맞지 않는다).
+                      * 사용자에게 중요한 사실은 **그 계정이 이 기기에서만 열린다**는 것이다.
+                      */}
+                    {tr(
+                      '이 기기에서만 열리는 임시 게스트 계정에 저장돼요 · 로그인 계정과는 별개예요.',
+                      'Saved in a temporary guest account only this device can open — separate from a signed-in account.',
+                    )}
+                  </p>
+                </div>
+                <div data-testid="guest-save-risk">
+                  <p className="text-[12.5px] font-extrabold text-ink">{tr('이럴 때 사라져요', 'When it can disappear')}</p>
+                  <p className="mt-0.5 text-[12px] leading-snug text-ink-soft">
+                    {tr(
+                      '브라우저 기록·사이트 데이터 삭제, 기기 변경, 시크릿 창을 닫으면 사라져요.',
+                      'Clearing browser history/site data, switching devices, or closing a private window erases it.',
+                    )}
+                  </p>
+                </div>
+                <div data-testid="guest-save-keep">
+                  <p className="text-[12.5px] font-extrabold text-ink">{tr('지금 해 두면 안전해요', 'Safe to do now')}</p>
+                  <p className="mt-0.5 text-[12px] leading-snug text-ink-soft">
+                    {tr(
+                      "백업 파일을 한 번 받아 두고, 로그인 뒤 마이 › '백업 파일에서 복원'으로 불러오면 다른 기기에서도 이어져요. 받은 파일은 폰 다운로드 폴더에 남고, 복원할 때 파일 선택 창에서 그 파일을 골라요.",
+                      "Save a backup file once, sign in, then restore from My › 'Restore from backup' to keep it on other devices. The file stays in your phone’s Downloads folder — pick it in the file picker when restoring.",
+                    )}
+                  </p>
+                </div>
+              </div>
+        </details>
       </div>
     </Modal>
   );

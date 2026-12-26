@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.138', BUILD_TAG);
-  ok(pkg.version === '0.8.138', pkg.version);
+  ok(BUILD_TAG === 'v23.139', BUILD_TAG);
+  ok(pkg.version === '0.8.139', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -55,7 +55,7 @@ check("② 게스트 시트 슬림 — 핵심 경고 한 블록(guest-save-summa
   ok(/text-\[13px\] font-extrabold leading-snug text-ink/.test(sumBlock), '핵심 경고 제목이 13px 강조가 아니다(v23.126 ① 중립 회색)');
   ok(/임시 게스트 계정에만 저장돼요/.test(sumBlock) && /기록을 지우거나 기기를 바꾸면 사라져요/.test(sumBlock), '핵심 경고 사실(저장 위치·유실 조건)이 없다');
   /* 3단 설명은 details 안 — 닫힌 첫 화면에서 차지하지 않는다 */
-  ok(/<details className="group rounded-\[18px\] bg-\[#F6F8FB\] px-3 py-0.5" data-testid="guest-sheet-more">/.test(g), '자세히 보기 details 가 없다');
+  ok(/<details className="group mt-1\.5 border-t border-\[#F0F2F5\] pt-0\.5" data-testid="guest-sheet-more">/.test(g), '자세히 보기 details 가 없다');
   const moreAt = g.indexOf('data-testid="guest-sheet-more"');
   const moreEnd = g.indexOf('</details>', moreAt);
   const more = g.slice(moreAt, moreEnd);
@@ -72,9 +72,10 @@ check("② 게스트 시트 슬림 — 핵심 경고 한 블록(guest-save-summa
   ok(/백업 파일을 한 번 받아 두고, 로그인 뒤 마이 › '백업 파일에서 복원'으로/.test(keep), '1/2 → 2/2 안전 조치 문구가 사라졌다');
   ok(/자세히 보기/.test(more), "'자세히 보기' 요약 라벨이 없다");
   /* 슬림 초록 카드는 details 밖 · 단계·경로·마지막 백업·확인 그대로 */
+  /* v23.139 ② — 자세히 보기는 맨 아래로 내려가고, 안전 섹션(구분선)이 그 앞에 따로 남는다. */
   const safeAt = g.indexOf('data-testid="guest-sheet-safe-card"');
-  ok(safeAt > moreEnd, '초록 카드가 자세히 보기 뒤에 따로 없다');
-  const safe = g.slice(safeAt);
+  ok(safeAt > 0 && safeAt < moreAt, '초록 카드가 자세히 보기 앞에 따로 없다');
+  const safe = g.slice(safeAt, moreAt);
   ok(/data-testid="guest-sheet-steps-wrap"/.test(safe) && /data-testid="guest-sheet-steps"/.test(safe) && /data-testid="guest-sheet-steps-bar"/.test(safe), '진행 막대·단계 칩이 초록 카드에 없다');
   ok(/data-testid="guest-sheet-steps-note"/.test(safe) && /복원하면 계정에 남아요/.test(safe), '복원 안내 한 줄이 없다');
   ok(/data-testid="guest-sheet-backup-path"/.test(safe) && /다운로드 › moaplan-backup-날짜\.json/.test(safe) && /마이 › '백업 파일에서 복원'/.test(safe), '경로 상자가 없다');
