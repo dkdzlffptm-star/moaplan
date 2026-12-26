@@ -335,6 +335,54 @@ body.modal-open {
   margin: 8px 11px;
 }
 
+/*
+ * v23.138 ① — 핀 팝업이 다른 번호 핀을 가리지 않게 자동으로 자리를 옮긴다(LeafletMap).
+ * 핀 아래로 내려간 팝업(.mp-popup-below)은 꼬리를 위로 뒤집어 핀을 향하게 한다.
+ */
+.mp-leaflet .leaflet-popup.mp-popup-below .leaflet-popup-tip-container {
+  position: absolute;
+  top: -20px;
+  bottom: auto;
+  transform: rotate(180deg);
+}
+
+/*
+ * v23.138 ① — 말풍선 닫기 버튼(닫기 편의성). 28px 보임 + 6px 히트 확장(누름 40px).
+ * 본문 오른쪽에 20px 여백을 두어 제목·설명이 버튼 밑으로 들어가지 않게 한다.
+ */
+.mp-leaflet .mp-popup-close {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: transparent;
+  color: #4e5968;
+  font-size: 19px;
+  line-height: 1;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mp-leaflet .mp-popup-close::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+}
+
+.mp-leaflet .mp-popup-close:active {
+  background: #f2f4f6;
+}
+
+.mp-leaflet .mp-popup {
+  position: relative;
+  padding-right: 20px;
+}
+
 .mp-popup {
   display: flex;
   flex-direction: column;
@@ -347,7 +395,7 @@ body.modal-open {
   font-weight: 800;
 }
 
-.mp-popup span {
+.mp-popup > span {
   font-size: 10.5px;
   color: #8b95a1;
 }
@@ -580,6 +628,10 @@ html.dark .leaflet-popup-content-wrapper,
 html.dark .leaflet-popup-tip {
   background: #1b222c;
   color: #e7eaee;
+}
+
+html.dark .mp-leaflet .mp-popup-close {
+  color: #d1d5db;
 }
 
 html.dark .mp-popup strong {

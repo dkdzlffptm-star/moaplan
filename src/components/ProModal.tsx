@@ -591,8 +591,10 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
             </p>
           )}
           {!pro && (
-            /* 360px 이하에서는 두 번째 줄로 내려간 복원 링크 앞에 점이 홀로 남지 않게 구분 점을 거둔다. */
-            <span aria-hidden="true" className="-mx-1 text-[12px] leading-4 text-ink-faint max-[380px]:hidden">
+            /* 360px 이하에서는 두 번째 줄로 내려간 복원 링크 앞에 점이 홀로 남지 않게 구분 점을 거둔다.
+               v23.138 ③ — 390px 에서 점과 '↻ 패스 복원' 알약 테두리가 맞닿아 보였던 것을 4px 간격으로 띄운다
+               (점의 좌우 -4px 음수 여백을 걷어냄 → 힌트 ↔ 점 ↔ 알약 사이 4px 씩 · 그래도 390 한 줄 유지). */
+            <span aria-hidden="true" className="text-[12px] leading-4 text-ink-faint max-[380px]:hidden">
               ·
             </span>
           )}

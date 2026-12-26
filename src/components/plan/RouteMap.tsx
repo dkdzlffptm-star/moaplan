@@ -48,18 +48,35 @@ const BADGE_DETAIL: Record<BadgeKey, { ko: string; en: string }> = {
 };
 
 /**
+ * v23.138 ② — 가운뎃점('·')으로 이어진 어절('거리·도보는', '영업시간·평점은', '경로·시간은')이
+ * '거리· / 도보는'처럼 점 뒤에서 두 줄로 끊기던 것을 막는다. 그 어절만 한 덩어리(whitespace-nowrap)로 묶고,
+ * 사이 공백과 원문 순서는 그대로 두어 innerText 계약은 바뀌지 않는다.
+ */
+function withNowrapTerms(text: string, prefix = 'term') {
+  return text.split(/(\s+)/).map((part, index) =>
+    part && part.length > 1 && !/^\s+$/.test(part) && part.includes('·') ? (
+      <span key={`${prefix}-${index}`} className="whitespace-nowrap">
+        {part}
+      </span>
+    ) : (
+      part
+    ),
+  );
+}
+
+/**
  * v23.119 ③ — 근거 문장 안에서 '핵심 제약' 부분만 굵게 보여 준다.
  * 자식 span/strong 사이에 공백을 넣지 않고 원문을 그대로 이어 붙이므로 innerText 는 바뀌지 않는다.
  */
 function BadgeDetailText({ text, strong }: { text: string; strong?: string }) {
-  if (!strong) return <>{text}</>;
+  if (!strong) return <>{withNowrapTerms(text)}</>;
   const at = text.indexOf(strong);
-  if (at < 0) return <>{text}</>;
+  if (at < 0) return <>{withNowrapTerms(text)}</>;
   return (
     <>
-      {text.slice(0, at)}
-      <strong className="font-semibold text-ink">{strong}</strong>
-      {text.slice(at + strong.length)}
+      {withNowrapTerms(text.slice(0, at), 'pre')}
+      <strong className="font-semibold text-ink">{withNowrapTerms(strong, 'strong')}</strong>
+      {withNowrapTerms(text.slice(at + strong.length), 'post')}
     </>
   );
 }

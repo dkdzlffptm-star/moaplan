@@ -1,10 +1,10 @@
 /**
- * v23.137 화면 검증 (데모, 390×844 · 360×800) — 디자인·UI 개편 5탄(무료·웹).
+ * v23.138 화면 검증 (데모, 390×844 · 360×800) — 디자인·UI 개편 5탄(무료·웹).
  *   ① 05b '패스 복원' 링크 시각 구분 강화 — 브랜드 글자·틴트 알약·밑줄·700 · 32px · 390 한 줄/360 두 줄 · dot 숨김(360)
  *   ② 03c 지도 펼침 정보 묶기 — 안내 한 줄이 근거 묶음(map-meta-body) 안 · 도크 h 64(추정·길찾기만) · 근거 열림 시 안내 숨김 · 높이 유지
  *   ③ 05-guest-save-sheet 첫인상 슬림화 — 390 ≤ 465px · 360 ≤ 485px(전 479/497) · 간격 계약(≥3/≥6/≥5) · 사실 문구 유지
  *   ④ 지도 폴백 한 줄 — '지금은 기본 지도로 보여요 · 연결되면 자동으로 바뀌어요' · 13px · 360/390 한 줄 잘림 0
- *   ⑤ 버전 0.8.137 (v23.137) · pageerror 0
+ *   ⑤ 버전 0.8.138 (v23.138) · pageerror 0
  *
  *   npm run build:demo && npm run verify:v23137
  */
@@ -295,5 +295,5 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.137 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.138 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

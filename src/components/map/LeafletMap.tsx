@@ -126,6 +126,9 @@ export function LeafletMap({
   const moveRef = useRef(onMove);
   const markerClickRef = useRef(onMarkerClick);
   markerClickRef.current = onMarkerClick;
+  /** 지도 생성 effect(1회) 안에서도 최신 언어의 tr 을 쓸 수 있게. */
+  const trRef = useRef(tr);
+  trRef.current = tr;
   /**
    * 줌 유지 장치.
    * - appliedViewRef: 우리가 프로그램으로 맞춘 마지막 뷰. 이 값과 지도의 현재 뷰가 다르면 '사용자가 직접 움직였다'로 본다.
@@ -217,6 +220,108 @@ export function LeafletMap({
     });
   };
   const canDrag = draggable ?? interactive;
+
+  /**
+   * v23.138 ① — 핀 팝업 자동 자리(겹침 완화).
+   * 03c 성수 샘플처럼 핀 1·2·3 이 세로로 붙어 있으면 기본(핀 위) 말풍선이 위쪽 핀(3번)을 덮었다(Gemini 1순위).
+   * 팝업을 여는 순간 다른 핀 상자와의 겹침을 재고 ① 기본 위 자리 → ② 핀 아래 자리 → ③ 위에서 좌/우로 비킨 자리
+   * 순으로 **겹침 0 + 지도 안**인 첫 자리를 고른다(모두 안 되면 겹침이 가장 적은 자리).
+   * 아래 자리는 꼬리 방향을 CSS(.mp-popup-below)로 뒤집는다. 고른 자리는 data-mp-popup-pos 로 남긴다.
+   */
+  const POPUP_BASE_OFFSET_X = 0;
+  const POPUP_BASE_OFFSET_Y = -4;
+  const POPUP_PIN_HALF = 17;
+  const avoidPopupOverlap = (popup: L.Popup) => {
+    const map = mapRef.current;
+    const el = popup.getElement() as HTMLElement | undefined;
+    const source = (popup as unknown as { _source?: L.Marker })._source;
+    const wrapper = el?.querySelector('.leaflet-popup-content-wrapper') as HTMLElement | null | undefined;
+    if (!map || !el || !wrapper || !source) return;
+    const mapRect = map.getContainer().getBoundingClientRect();
+    const entries = pinEntriesRef.current;
+    const srcEntry = entries.find((entry) => entry.marker === source);
+    const srcPoint = map.latLngToContainerPoint(source.getLatLng());
+    const srcShift = srcEntry?.applied ?? srcEntry?.base ?? [0, 0];
+    const srcY = mapRect.top + srcPoint.y + srcShift[1];
+    const boxes = entries
+      .filter((entry) => entry.marker !== source)
+      .map((entry) => {
+        const p = map.latLngToContainerPoint(entry.marker.getLatLng());
+        const d = entry.applied ?? entry.base ?? [0, 0];
+        const cx = mapRect.left + p.x + d[0];
+        const cy = mapRect.top + p.y + d[1];
+        return { l: cx - POPUP_PIN_HALF, r: cx + POPUP_PIN_HALF, t: cy - POPUP_PIN_HALF, b: cy + POPUP_PIN_HALF };
+      });
+    const hits = (r: DOMRect, b: { l: number; r: number; t: number; b: number }) =>
+      r.right > b.l + 2 && r.left < b.r - 2 && r.bottom > b.t + 2 && r.top < b.b - 2;
+    const overlapCount = (r: DOMRect) => boxes.reduce((n, b) => n + (hits(r, b) ? 1 : 0), 0);
+    const apply = (dx: number, dy: number, below: boolean) => {
+      el.classList.toggle('mp-popup-below', below);
+      popup.options.offset = L.point(POPUP_BASE_OFFSET_X + dx, POPUP_BASE_OFFSET_Y + dy);
+      (popup as unknown as { _updatePosition: () => void })._updatePosition();
+      return wrapper.getBoundingClientRect();
+    };
+
+    const base = apply(0, 0, false);
+    /* 꼬리(20px 상자) 끝이 핀 상자 아래 4px 에 닿도록: 말풍선 위 끝 = 핀 중심 + 17 + 4 + 20 */
+    const belowDy = Math.round(srcY + POPUP_PIN_HALF + 4 + 20 - base.top);
+    const belowBase = { left: base.left, right: base.right, top: base.top + belowDy, bottom: base.bottom + belowDy } as DOMRect;
+    type Cand = { pos: string; dx: number; dy: number; below: boolean };
+    const candidates: Cand[] = [
+      { pos: 'above', dx: 0, dy: 0, below: false },
+      { pos: 'below', dx: 0, dy: belowDy, below: true },
+    ];
+    /* 꼬리가 핀 곁을 벗어나지 않는 선(±44px) 안에서만 좌/우로 비켜 본다 — 크게 밀면 설명이 엉뚱한 곳을 가리킨다. */
+    const MAX_NUDGE = 44;
+    boxes.forEach((b) => {
+      if (hits(base, b)) {
+        const left = Math.round(b.l - 4 - base.right);
+        const right = Math.round(b.r + 4 - base.left);
+        if (Math.abs(left) <= MAX_NUDGE) candidates.push({ pos: 'above-left', dx: left, dy: 0, below: false });
+        if (Math.abs(right) <= MAX_NUDGE) candidates.push({ pos: 'above-right', dx: right, dy: 0, below: false });
+      }
+      if (hits(belowBase, b)) {
+        const left = Math.round(b.l - 4 - belowBase.right);
+        const right = Math.round(b.r + 4 - belowBase.left);
+        if (Math.abs(left) <= MAX_NUDGE) candidates.push({ pos: 'below-left', dx: left, dy: belowDy, below: true });
+        if (Math.abs(right) <= MAX_NUDGE) candidates.push({ pos: 'below-right', dx: right, dy: belowDy, below: true });
+      }
+    });
+    let best: (Cand & { count: number }) | null = null;
+    for (const cand of candidates) {
+      const count = overlapCount(apply(cand.dx, cand.dy, cand.below));
+      if (!best || count < best.count) best = { ...cand, count };
+      if (count === 0) break;
+    }
+    if (!best) return;
+    apply(best.dx, best.dy, best.below);
+    el.setAttribute('data-mp-popup-pos', best.pos);
+    el.setAttribute('data-mp-popup-overlap', String(best.count));
+    /* 지도 밖으로 나간 부분만큼만 지도를 밀어 보인다 — 핀·팝업이 함께 움직여 겹침 결과는 그대로다(애니메이션 없음). */
+    const rect = wrapper.getBoundingClientRect();
+    let panX = 0;
+    let panY = 0;
+    if (rect.right > mapRect.right - 4) panX = rect.right - (mapRect.right - 4);
+    if (rect.left - panX < mapRect.left + 4) panX = rect.left - (mapRect.left + 4);
+    if (rect.bottom > mapRect.bottom - 2) panY = rect.bottom - (mapRect.bottom - 2);
+    if (rect.top - panY < mapRect.top + 2) panY = rect.top - (mapRect.top + 2);
+    /* v23.138 ① — 말풍선이 지도 확대/축소 버튼(z 800) 밑에 들어가 닫기 버튼을 가리지 않게,
+       버튼과 겹치면 말풍선이 버튼 왼쪽(또는 위)으로 빠질 만큼 같은 팬에 더한다(popupopen 당 panBy 한 번 —
+       교차검증 [중]: 두 번 부르면 moveend·핀 흔들기가 두 번 돈다). 교차검증 [중] 반영. */
+    const zoomCtrl = map.getContainer().querySelector('.leaflet-control-zoom') as HTMLElement | null;
+    const cr = zoomCtrl?.getBoundingClientRect();
+    if (cr) {
+      const fit = { left: rect.left - panX, right: rect.right - panX, top: rect.top - panY, bottom: rect.bottom - panY };
+      if (fit.right > cr.left - 4 && fit.left < cr.right + 4 && fit.bottom > cr.top - 4 && fit.top < cr.bottom + 4) {
+        const fixX = Math.round(fit.right - (cr.left - 4));
+        const fixY = Math.round(fit.bottom - (cr.top - 4));
+        if (fit.left - fixX >= mapRect.left + 4) panX += fixX;
+        else if (fit.top - fixY >= mapRect.top + 4) panY += fixY;
+      }
+    }
+    /* 양수 panX·panY 는 지도 내용을 왼쪽·위로 민다(Leaflet panBy 규약) — 핀·팝업이 함께 움직여 겹침 결과는 그대로다. */
+    if (panX || panY) map.panBy([panX, panY], { animate: false });
+  };
 
   // 지도 생성 (한 번만)
   useEffect(() => {
@@ -316,6 +421,28 @@ export function LeafletMap({
     };
     map.on('moveend', syncView);
     map.on('zoomend', syncView);
+    /* v23.138 ① — 팝업이 열리면 다른 핀을 가리지 않는 자리로 자동 배치하고, 닫기 버튼 라벨을 언어에 맞춘다. */
+    map.on('popupopen', (event: L.PopupEvent) => {
+      const popup = event.popup;
+      const closeBtn = popup.getElement()?.querySelector('.mp-popup-close') as HTMLElement | null;
+      if (closeBtn) {
+        const label = trRef.current('장소 정보 닫기', 'Close place info');
+        closeBtn.setAttribute('aria-label', label);
+        closeBtn.setAttribute('title', label);
+        /* 교차검증 [중] 반영 — 같은 팝업 DOM 을 다시 열 때 click 리스너가 누적되지 않게 한 번만 붙인다. */
+        if (closeBtn.dataset.mpCloseBound !== '1') {
+          closeBtn.dataset.mpCloseBound = '1';
+          closeBtn.addEventListener('click', (ev) => {
+            ev.preventDefault();
+            ev.stopPropagation();
+            popup.close();
+          });
+        }
+      }
+      window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(() => avoidPopupOverlap(popup));
+      });
+    });
 
     appliedViewRef.current = { lat: center.lat, lng: center.lng, zoom };
     zoomPropRef.current = zoom;
@@ -374,10 +501,12 @@ export function LeafletMap({
       pinEntriesRef.current.push({ marker: m, data: marker, base: marker.offset ?? [0, 0], applied: marker.offset ? [0, 0] : null });
       if (marker.title || marker.sub) {
         m.bindPopup(
-          `<div class="mp-popup"><strong>${esc(marker.title ?? '')}</strong>${
+          /* v23.138 ① — 닫기 편의성: 말풍선 오른쪽 위에 28px × 버튼(mp-popup-close)을 직접 그린다
+             (Leaflet 기본 닫기 버튼은 모양·라벨을 통제하기 어려워 쓰지 않는다). */
+          `<div class="mp-popup"><button type="button" class="mp-popup-close" aria-label=""><span aria-hidden="true">×</span></button><strong>${esc(marker.title ?? '')}</strong>${
             marker.sub ? `<span>${esc(marker.sub)}</span>` : ''
           }</div>`,
-          { closeButton: false, offset: [0, -4] },
+          { closeButton: false, offset: [0, -4], autoPan: false },
         );
       }
       m.addTo(layer);
