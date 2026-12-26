@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Archive,
   CalendarPlus,
@@ -353,6 +353,48 @@ export function HomeScreen({
    * 예시 일정은 AI 코스 아래로 내려 첫 화면 밀도를 낮춘다(04b Gemini Pro 지적: 3개 카드 누적).
    */
   const [exampleOverride, setExampleOverride] = useState<boolean | null>(null);
+  /**
+   * v23.141 ② — 홈 하단 링크 줄 무게중심: 우측 104px(FAB 자리) 비움을 'FAB 와 실제로 겹칠 수 있는 순간'에만 적용한다.
+   * v23.140 까지는 항상 비워, 00-home 처럼 링크 줄이 FAB 띠 밖에 있을 때도 왼쪽으로 약 51px 쏠려 보였다.
+   * 링크 줄과 `+ 새 일정` FAB 의 세로 띠가 24px 안으로 들어오면(스크롤 중 FAB 아래를 지날 때 등) pr-[104px] 를 켜고,
+   * 그 밖에는 화면 가운데 정렬로 둔다. 세로 띠가 닿기 24px 전에 먼저 켜므로 스크롤 중에도 겹침 0 .
+   */
+  const footerRowRef = useRef<HTMLDivElement | null>(null);
+  const fabRef = useRef<HTMLButtonElement | null>(null);
+  const [footerNearFab, setFooterNearFab] = useState(false);
+  const measureFooterNearFab = useCallback(() => {
+    const row = footerRowRef.current;
+    const fab = fabRef.current;
+    if (!row || !fab) {
+      setFooterNearFab(false);
+      return;
+    }
+    const r = row.getBoundingClientRect();
+    const f = fab.getBoundingClientRect();
+    const near = r.top < f.bottom + 24 && r.bottom > f.top - 24;
+    setFooterNearFab((prev) => (prev === near ? prev : near));
+  }, []);
+  useEffect(() => {
+    measureFooterNearFab();
+    window.addEventListener('scroll', measureFooterNearFab, { passive: true });
+    window.addEventListener('resize', measureFooterNearFab);
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => measureFooterNearFab()) : null;
+    if (ro) {
+      /* html·body 는 뷰포트 높이(844)로 고정돼 내용 변화에 반응하지 않는다 — 실제 내용 상자(main)를 지켜본다.
+         일정 목록·펼침·필터·안내 띠 변화로 main 높이가 바뀌면 그 자리에서 다시 잰다(교차검증 [중] 반영: 렌더마다 재는 효과를 걷어냄). */
+      ro.observe(document.documentElement);
+      ro.observe(document.body);
+      const mainEl = footerRowRef.current?.closest('main') ?? document.querySelector('main');
+      if (mainEl) ro.observe(mainEl);
+    }
+    return () => {
+      window.removeEventListener('scroll', measureFooterNearFab);
+      window.removeEventListener('resize', measureFooterNearFab);
+      ro?.disconnect();
+    };
+  }, [measureFooterNearFab]);
+  /* 렌더마다 다시 재던 useEffect 는 Gemini 교차검증 [중] 반영으로 걷어냈다 —
+     일정 목록·펼침·필터 변화는 document.body ResizeObserver 가, 스크롤은 scroll 리스너가 맡는다. */
   const toast = useToast();
   const pro = usePro();
   const tr = useTranslate();
@@ -1370,7 +1412,14 @@ export function HomeScreen({
              들어가던 겹침(Gemini 04b-home-density 지적). 안전 영역(화면 폭 − 우 104px) 안에서 가운데 정렬을 유지한다.
              v23.140 Gemini 교차검증 [중] 반영: 혹시 두 줄로 꺾여도 44px 누름 띠(after h-11 = 위아래 6px)가 서로 겹치지 않게 gap-y 2→14px.
              (390 실측 두 링크 합계 197px < 안전 폭 254px → 한 줄 유지 · max-[380px]:pr-[104px] 는 기존 계약 리터럴 보존용, 실효는 공통 pr 과 같다) */
-          <div className="mt-5 flex flex-wrap items-center justify-center gap-x-3 gap-y-3.5 pr-[104px] max-[380px]:mt-1 max-[380px]:justify-start max-[380px]:gap-1.5 max-[380px]:pr-[104px]" data-testid="home-footer-row">
+          /* v23.141 ② — 우측 104px 비움은 FAB 세로 띠가 가까울 때만(`${footerNearFab ? 'pr-[104px]' : ''}`).
+             그 밖에는 가운데 정렬(390 실측 링크 중심 143→195) · 380px 이하 좌측 정렬은 두 링크 합계 203px < 안전 폭 224px 라 항상 FAB 왼쪽(246) 안에 들어와 그대로 둔다. */
+          <div
+            ref={footerRowRef}
+            className={`mt-5 flex flex-wrap items-center justify-center gap-x-3 gap-y-3.5 max-[380px]:mt-1 max-[380px]:justify-start max-[380px]:gap-1.5 max-[380px]:pr-[104px] ${footerNearFab ? 'pr-[104px]' : ''}`}
+            data-testid="home-footer-row"
+            data-footer-near-fab={footerNearFab ? 'true' : 'false'}
+          >
             {/* v23.126 ② — 홈 하단 보조 동작(백업 내보내기·홈 화면 추가)을 카드형 알약에서 보조 텍스트 링크 한 줄로 낮춰
                 '+ 새 일정' FAB 가 홈의 유일한 주 행동으로 보이게 한다(Gemini 첫인상). 터치 높이 32px·testid·문구는 그대로. */}
             {/* v23.82 ④ — 홈 본문의 '공동보관함' 알약 버튼 제거(하단 탭과 중복 — Gemini). */}
@@ -1406,6 +1455,7 @@ export function HomeScreen({
       <div className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom,0px)+58px)] z-40 flex justify-center">
         <div className="flex w-full max-w-[480px] justify-end px-4 pb-3">
           <button
+            ref={fabRef}
             type="button"
             onClick={onNewPlan}
             className="pointer-events-auto flex items-center gap-1.5 rounded-full bg-brand px-4 py-3.5 text-[14.5px] font-bold text-white shadow-fab transition-transform active:scale-[0.97]"

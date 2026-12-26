@@ -229,7 +229,7 @@ try {
       scrollW: document.documentElement.scrollWidth,
     };
   });
-  /* v23.140 ② — 날짜 전환 무관: 예정 예시가 남아 있으면 '묶음'(펼침·토글), 12.26 처럼 과거로 내려갔으면 '종료된 일정' 섹션으로 확인한다. */
+  /* v23.141 ② — 날짜 전환 무관: 예정 예시가 남아 있으면 '묶음'(펼침·토글), 12.26 처럼 과거로 내려갔으면 '종료된 일정' 섹션으로 확인한다. */
   const exGroupOk = Boolean(homeExamples.group && homeExamples.toggle) && homeExamples.group?.open === '1' && /^예시 일정 \d+개 접기$/.test(homeExamples.toggle?.text ?? '') && homeExamples.toggle?.expanded === 'true' && (homeExamples.toggle?.h ?? 0) >= 36 && homeExamples.exampleCards >= 1 && homeExamples.ai.top < (homeExamples.exampleCard?.top ?? 0) && homeExamples.group.top > homeExamples.ai.top;
   const exEndedOk = !homeExamples.group && homeExamples.exampleCards === 0 && Boolean(homeExamples.ended) && homeExamples.ended.count >= 1 && homeExamples.ended.top > homeExamples.ai.top && (homeExamples.hero === null || homeExamples.heroExample === true);
   rec(
@@ -248,7 +248,7 @@ try {
   });
   const lastBottom390 = Math.max(h390b.pwa?.bottom ?? 0, h390b.footer?.bottom ?? 0, h390b.row?.bottom ?? 0);
   const gap390 = h390b.fab ? h390b.fab.top - lastBottom390 : null;
-  /* v23.140 ② — 날짜 전환으로 예시가 종료로 내려가면 홈이 스크롤되지 않아(scrollH ≤ vh) 간격이 30 보다 커진다.
+  /* v23.141 ② — 날짜 전환으로 예시가 종료로 내려가면 홈이 스크롤되지 않아(scrollH ≤ vh) 간격이 30 보다 커진다.
      스크롤이 있으면 끝에서 30(≥24·≤36), 스크롤이 없으면 FAB 띠 밖이므로 ≥24 이면 충분하다. */
   const maxScroll390 = h390b.scrollH - h390b.vh;
   const gapOk390 = gap390 >= 24 && (maxScroll390 <= 0 || gap390 <= 36);
@@ -316,7 +316,7 @@ try {
     );
     /* v23.110 ④ — 00-home-360-top 은 이제 00-home-360 과 같은 맨 위 컷이다(평가 세트 이름 유지용으로 한 장 더). */
     await shot(p, '00-home-360-top');
-    /* v23.140 ② — 날짜 전환 무관: 예시가 '예정 카드'로 남아 있으면 카드, 과거가 되어 히어로만 남으면 히어로로 잰다. */
+    /* v23.141 ② — 날짜 전환 무관: 예시가 '예정 카드'로 남아 있으면 카드, 과거가 되어 히어로만 남으면 히어로로 잰다. */
     const h360c = await p.evaluate(() => {
       const R = (el) => { if (!el) return null; const r = el.getBoundingClientRect(); return { l: Math.round(r.left), r: Math.round(r.right), t: Math.round(r.top), b: Math.round(r.bottom), w: Math.round(r.width), h: Math.round(r.height) }; };
       const cards = [...document.querySelectorAll('[data-testid="plan-card"]')];
@@ -345,7 +345,7 @@ try {
       Boolean(h360c) && h360c.sameRow === true && h360c.exSameLine === true && (h360c.kind === 'hero' || (h360c.cardH ?? 999) <= 130) && Boolean(h360c.ex) && (h360c.kind === 'card' ? (h360c.ex?.r ?? 999) <= 296 : true) && (h360c.scrollW ?? 999) <= 360,
       h360c ? `[${h360c.kind}] "${h360c.title}" h=${h360c.cardH} r=${h360c.cardR} · poll ${h360c.poll?.l}~${h360c.poll?.r} t=${h360c.poll?.t} · people ${h360c.people?.l}~${h360c.people?.r} t=${h360c.people?.t} sameRow=${h360c.sameRow} · 예시 ${h360c.ex?.l}~${h360c.ex?.r} t=${h360c.ex?.t} meta t=${h360c.meta?.t} exSameLine=${h360c.exSameLine} · scrollW=${h360c.scrollW}` : '예시 카드/히어로 없음',
     );
-    /* v23.126 ① — 라이브 예시(서버 시드 0/0): 실제 수치 그대로(투표 전 · 초대 전) · data-example 0 · '예시' 배지 유지 — 예시가 히어로/카드 어디에 있든 보이는 예시 전부를 잰다(v23.140 ②) */
+    /* v23.126 ① — 라이브 예시(서버 시드 0/0): 실제 수치 그대로(투표 전 · 초대 전) · data-example 0 · '예시' 배지 유지 — 예시가 히어로/카드 어디에 있든 보이는 예시 전부를 잰다(v23.141 ②) */
     const h360ex = await p.evaluate(() => {
       const info = (el) => { if (!el) return null; const r = el.getBoundingClientRect(); return { text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), state: el.getAttribute('data-state'), ex: el.getAttribute('data-example'), right: Math.round(r.right), h: Math.round(r.height) }; };
       const hero = document.querySelector('[data-testid="home-hero"]');
@@ -634,7 +634,7 @@ try {
       );
       rec(
         "②f-2 라이브 '상태만' 첫 토스트 lift(v23.126 ①) — 하단 액션 바('+ 장소 추가'·메모) 위 16px(토스트 bottom 146px · calc 88+58) · 겹침 0 · data-placement=bottom · (바가 화면 밖이면 고정 위치만)",
-        liveFirstNote.place === 'bottom' && (liveFirstNote.fromBottom ?? 0) >= 145 && (liveFirstNote.fromBottom ?? 0) <= 148 && ['146px', '147px', '148px'].includes(liveFirstNote.wrapBottom ?? '') && /* v23.140: 액션 바 실측 top 이 반올림으로 713.5 가 될 수 있어 16±1px 허용(gap 14~18 계약은 그대로) */ (liveFirstNote.barInView ? ((liveFirstNote.overlap ?? 9) <= 0 && (liveFirstNote.gap ?? 0) >= 14 && (liveFirstNote.gap ?? 0) <= 18) : true),
+        liveFirstNote.place === 'bottom' && (liveFirstNote.fromBottom ?? 0) >= 145 && (liveFirstNote.fromBottom ?? 0) <= 148 && ['146px', '147px', '148px'].includes(liveFirstNote.wrapBottom ?? '') && /* v23.141: 액션 바 실측 top 이 반올림으로 713.5 가 될 수 있어 16±1px 허용(gap 14~18 계약은 그대로) */ (liveFirstNote.barInView ? ((liveFirstNote.overlap ?? 9) <= 0 && (liveFirstNote.gap ?? 0) >= 14 && (liveFirstNote.gap ?? 0) <= 18) : true),
         `toast ${liveFirstNote.toastTop}~${liveFirstNote.toastBottom} (fromBottom=${liveFirstNote.fromBottom} · vh=${liveFirstNote.vh}) · wrapBottom=${liveFirstNote.wrapBottom} · bar ${liveFirstNote.barInView ? `top=${liveFirstNote.barTop} gap=${liveFirstNote.gap} overlap=${liveFirstNote.overlap}` : '화면 밖'}`,
       );
       /* v23.126 ④ — Gemini 가 v23.121 에서 유일하게 '확인 불가'로 남긴 '상태만' 첫 토스트를 화면 증거로 닫는다.
@@ -883,13 +883,13 @@ try {
     metaOpen.body && metaOneRow && metaOpen.noteH > metaClosed.noteH && metaOpen.noteH - metaClosed.noteH <= 60 && metaOpen.noteH <= 170 && metaOpen.scrollW <= 390,
     `map-note ${metaClosed.noteH} → ${metaOpen.noteH}px (증가 ${metaOpen.noteH - metaClosed.noteH}px) · 배지 4개 한 줄=${metaOneRow} · scrollW=${metaOpen.scrollW}`,
   );
-  /* v23.140 ② — 03c 지도 펼침 수직 밀도 추가 다이어트: map-note 여백·배지↔근거 간격·도크 여백·앱 링크 줄 위 여백 축소 */
+  /* v23.141 ② — 03c 지도 펼침 수직 밀도 추가 다이어트: map-note 여백·배지↔근거 간격·도크 여백·앱 링크 줄 위 여백 축소 */
   rec(
-    '②b-6 라이브 03c 지도 펼침 추가 다이어트(v23.140 ②) — 접힘 map-note ≤ 115px · 펼침 ≤ 145px · 펼침 증가 20~60px · 배지 4개 한 줄 · 넘침 0',
+    '②b-6 라이브 03c 지도 펼침 추가 다이어트(v23.141 ②) — 접힘 map-note ≤ 115px · 펼침 ≤ 145px · 펼침 증가 20~60px · 배지 4개 한 줄 · 넘침 0',
     metaOpen.body && metaOneRow && metaClosed.noteH <= 115 && metaOpen.noteH > metaClosed.noteH && metaOpen.noteH - metaClosed.noteH >= 20 && metaOpen.noteH <= 145 && metaOpen.scrollW <= 390,
     `map-note ${metaClosed.noteH} → ${metaOpen.noteH}px (증가 ${metaOpen.noteH - metaClosed.noteH}px) · 배지 4개 한 줄=${metaOneRow} · scrollW=${metaOpen.scrollW}`,
   );
-  /* v23.140 ② — 03c 펼침 정보 묶기: 안내 한 줄이 근거 묶음(map-meta-body) 안으로, 파란 도크에는 추정·길찾기만 */
+  /* v23.141 ② — 03c 펼침 정보 묶기: 안내 한 줄이 근거 묶음(map-meta-body) 안으로, 파란 도크에는 추정·길찾기만 */
   {
     const grouping = await p.evaluate(() => {
       const inBody = Boolean(document.querySelector('[data-testid="map-meta-body"] [data-testid="map-note-default-line"]'));
@@ -901,7 +901,7 @@ try {
       return { inBody, inFoot, lineText: (line?.innerText ?? '').replace(/\s+/g, ' ').trim(), lineInBody: Boolean(rb && rl && rl.top >= rb.top - 1 && rl.bottom <= rb.bottom + 1), dockHasLine: /번호 핀을 누르면/.test(dock?.innerText ?? ''), dockH: rk ? Math.round(rk.height) : null, bodyH: rb ? Math.round(rb.height) : null, scrollW: document.documentElement.scrollWidth };
     });
     rec(
-      '②b-7 라이브 03c 펼침 정보 묶기(v23.140 ②) — 안내 한 줄이 근거 묶음(map-meta-body) 안(배지·근거 아래) · 도크 안 0(파란 도크에는 도보 추정·길찾기만 · h 64) · map-note 펼침 ≤ 145px · 넘침 0',
+      '②b-7 라이브 03c 펼침 정보 묶기(v23.141 ②) — 안내 한 줄이 근거 묶음(map-meta-body) 안(배지·근거 아래) · 도크 안 0(파란 도크에는 도보 추정·길찾기만 · h 64) · map-note 펼침 ≤ 145px · 넘침 0',
       grouping.inBody && !grouping.inFoot && grouping.lineInBody && grouping.lineText === '번호 핀을 누르면 장소 정보 · 배지를 누르면 근거 · 📝는 메모 핀' && grouping.dockHasLine === false && grouping.dockH === 64 && metaOpen.noteH <= 145 && grouping.scrollW <= 390,
       `inBody=${grouping.inBody} inFoot=${grouping.inFoot} lineInBody=${grouping.lineInBody} dockHasLine=${grouping.dockHasLine} dockH=${grouping.dockH} bodyH=${grouping.bodyH} noteH=${metaOpen.noteH} · scrollW=${grouping.scrollW}`,
     );
@@ -998,7 +998,7 @@ try {
       pinClicked && beforePin.open === 'true' && afterPin.open === 'false' && afterPin.body === false && afterPin.popup === true && Boolean(beforePin.noteH && afterPin.noteH) && beforePin.noteH - afterPin.noteH >= 20 && afterPin.scrollW <= 390,
       `pinClicked=${pinClicked} · open ${beforePin.open}→${afterPin.open} · popup=${afterPin.popup} · note ${beforePin.noteH}→${afterPin.noteH}px(−${(beforePin.noteH ?? 0) - (afterPin.noteH ?? 0)}) · body=${afterPin.body}`,
     );
-    /* v23.140 ① — 핀 팝업 자동 자리: 다른 번호 핀을 가리지 않게 위/아래(±44px 비킴)로 옮기고 닫기 버튼을 단다. */
+    /* v23.141 ① — 핀 팝업 자동 자리: 다른 번호 핀을 가리지 않게 위/아래(±44px 비킴)로 옮기고 닫기 버튼을 단다. */
     const popupLive = await p.evaluate(() => {
       const el = document.querySelector('.leaflet-popup');
       if (!el) return null;
@@ -1015,7 +1015,7 @@ try {
       return { pos: el.getAttribute('data-mp-popup-pos'), overlap: el.getAttribute('data-mp-popup-overlap'), below: el.classList.contains('mp-popup-below'), inset: el.getAttribute('data-mp-popup-bottom-inset'), wrap: { l: Math.round(wr.left), t: Math.round(wr.top), r: Math.round(wr.right), b: Math.round(wr.bottom) }, map: mr ? { l: Math.round(mr.left), t: Math.round(mr.top), r: Math.round(mr.right), b: Math.round(mr.bottom) } : null, attr: ar ? { l: Math.round(ar.left), t: Math.round(ar.top), r: Math.round(ar.right), b: Math.round(ar.bottom) } : null, attrGap: ar ? Math.round(ar.top - wr.bottom) : null, attrHit: ar ? !(wr.right <= ar.left || wr.left >= ar.right || wr.bottom <= ar.top || wr.top >= ar.bottom) : null, pinHits: hits.length, pins: pins.length, close: btn ? { w: Math.round(br.width), h: Math.round(br.height), aria: btn.getAttribute('aria-label') } : null, text: (el.innerText ?? '').replace(/\s+/g, ' ').trim() };
     });
     rec(
-      '②b-6 라이브 03c 핀 팝업 자동 자리 + 저작권 바 회피(v23.140 ①) — 위 자리가 다른 핀과 겹치면 핀 아래/좌우로 자동 이동 · 겹침 0(data-mp-popup-overlap) · 저작권 바(Leaflet | © OSM) 교차 0·간격 ≥ 4px(data-mp-popup-bottom-inset ≥ 16) · 지도 안 · 꼬리 뒤집기(below) 일치 · 닫기 버튼 28×28 aria-label "장소 정보 닫기"',
+      '②b-6 라이브 03c 핀 팝업 자동 자리 + 저작권 바 회피(v23.141 ①) — 위 자리가 다른 핀과 겹치면 핀 아래/좌우로 자동 이동 · 겹침 0(data-mp-popup-overlap) · 저작권 바(Leaflet | © OSM) 교차 0·간격 ≥ 4px(data-mp-popup-bottom-inset ≥ 16) · 지도 안 · 꼬리 뒤집기(below) 일치 · 닫기 버튼 28×28 aria-label "장소 정보 닫기"',
       Boolean(popupLive) && Boolean(popupLive.pos) && popupLive.overlap === '0' && popupLive.pinHits === 0 && Boolean(popupLive.map) && popupLive.wrap.l >= (popupLive.map?.l ?? 0) + 2 && popupLive.wrap.r <= (popupLive.map?.r ?? 9999) - 2 && popupLive.wrap.b <= (popupLive.map?.b ?? 9999) - 2 && popupLive.below === popupLive.pos.startsWith('below') && popupLive.close?.w === 28 && popupLive.close?.h === 28 && popupLive.close?.aria === '장소 정보 닫기' && popupLive.attrHit === false && (popupLive.attrGap ?? -99) >= 4 && Number(popupLive.inset) >= 16,
       popupLive ? `pos=${popupLive.pos} overlap=${popupLive.overlap} below=${popupLive.below} inset=${popupLive.inset} wrap ${popupLive.wrap.l},${popupLive.wrap.t}~${popupLive.wrap.r},${popupLive.wrap.b} map ${popupLive.map?.l},${popupLive.map?.t}~${popupLive.map?.r},${popupLive.map?.b} attr t=${popupLive.attr?.t} gap=${popupLive.attrGap} attrHit=${popupLive.attrHit} pinHits=${popupLive.pinHits}/${popupLive.pins} close=${popupLive.close?.w}×${popupLive.close?.h} "${popupLive.close?.aria}" "${popupLive.text.slice(0, 36)}"` : '핀 팝업 없음',
     );
@@ -1027,8 +1027,8 @@ try {
       await new Promise((r) => setTimeout(r, 400));
       return document.querySelector('.leaflet-popup') ? 'still-open' : 'closed';
     });
-    rec('②b-7 라이브 03c 팝업 닫기 버튼(v23.140 ①) — 말풍선 × 버튼 누르면 바로 닫힘', popupClosedLive === 'closed', `close=${popupClosedLive}`);
-    /* v23.140 ① — 360×800 에서도 핀 팝업이 저작권 바·지도 하단 경계와 겹치지 않는지 실측한다. */
+    rec('②b-7 라이브 03c 팝업 닫기 버튼(v23.141 ①) — 말풍선 × 버튼 누르면 바로 닫힘', popupClosedLive === 'closed', `close=${popupClosedLive}`);
+    /* v23.141 ① — 360×800 에서도 핀 팝업이 저작권 바·지도 하단 경계와 겹치지 않는지 실측한다. */
     await p.setViewportSize({ width: 360, height: 800 });
     await p.waitForTimeout(500);
     await p.evaluate(() => document.querySelector('[data-map-scope]')?.scrollIntoView({ block: 'center' })).catch(() => undefined);
@@ -1048,7 +1048,7 @@ try {
       return { pos: el.getAttribute('data-mp-popup-pos'), overlap: el.getAttribute('data-mp-popup-overlap'), below: el.classList.contains('mp-popup-below'), inset: el.getAttribute('data-mp-popup-bottom-inset'), wrap: { l: Math.round(wr.left), t: Math.round(wr.top), r: Math.round(wr.right), b: Math.round(wr.bottom) }, map: mr ? { l: Math.round(mr.left), t: Math.round(mr.top), r: Math.round(mr.right), b: Math.round(mr.bottom) } : null, attr: ar ? { t: Math.round(ar.top), l: Math.round(ar.left), r: Math.round(ar.right) } : null, attrGap: ar ? Math.round(ar.top - wr.bottom) : null, attrHit: ar ? !(wr.right <= ar.left || wr.left >= ar.right || wr.bottom <= ar.top || wr.top >= ar.bottom) : null, scrollW: document.documentElement.scrollWidth };
     });
     rec(
-      '②b-8 라이브 360×800 03c 핀 팝업 저작권 바 회피(v23.140 ①) — 말풍선 하단이 저작권 바 위(간격 ≥ 4px · inset ≥ 16) · 지도 안 · 겹침 0 · 넘침 0',
+      '②b-8 라이브 360×800 03c 핀 팝업 저작권 바 회피(v23.141 ①) — 말풍선 하단이 저작권 바 위(간격 ≥ 4px · inset ≥ 16) · 지도 안 · 겹침 0 · 넘침 0',
       Boolean(popup360) && popup360.overlap === '0' && popup360.attrHit === false && (popup360.attrGap ?? -99) >= 4 && Number(popup360.inset) >= 16 && Boolean(popup360.map) && popup360.wrap.t >= (popup360.map?.t ?? 0) - 1 && popup360.wrap.b <= (popup360.map?.b ?? 9999) - 2 && popup360.wrap.l >= (popup360.map?.l ?? 0) + 1 && popup360.wrap.r <= (popup360.map?.r ?? 9999) - 1 && popup360.scrollW <= 360,
       popup360 ? `pos=${popup360.pos} below=${popup360.below} inset=${popup360.inset} wrap ${popup360.wrap.l},${popup360.wrap.t}~${popup360.wrap.r},${popup360.wrap.b} attr t=${popup360.attr?.t} gap=${popup360.attrGap} attrHit=${popup360.attrHit} map ${popup360.map?.t}~${popup360.map?.b} scrollW=${popup360.scrollW}` : '팝업 없음',
     );
@@ -1099,7 +1099,7 @@ try {
       detail ? `"${detail.slice(0, 96)}…"` : '없음',
     );
   }
-  /* v23.140 ② — 배지 근거 줄바꿈: '거리·도보는'·'영업시간·평점은' 어절이 가운뎃점 뒤에서 끊기지 않게 nowrap 한 덩어리 */
+  /* v23.141 ② — 배지 근거 줄바꿈: '거리·도보는'·'영업시간·평점은' 어절이 가운뎃점 뒤에서 끊기지 않게 nowrap 한 덩어리 */
   const detailWrapLive = await p.evaluate(() => {
     const el = document.querySelector('[data-testid="map-badge-detail"]');
     if (!el) return null;
@@ -1107,7 +1107,7 @@ try {
     return { text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), h: Math.round(el.getBoundingClientRect().height), spans, strong: (el.querySelector('strong')?.innerText ?? '').trim() };
   });
   rec(
-    "③-b 라이브 03c 배지 근거 줄바꿈(v23.140 ②) — '거리·도보는'·'영업시간·평점은' nowrap 한 덩어리(높이 ≤ 18) · 같은 줄 · 내부 원문·strong 유지",
+    "③-b 라이브 03c 배지 근거 줄바꿈(v23.141 ②) — '거리·도보는'·'영업시간·평점은' nowrap 한 덩어리(높이 ≤ 18) · 같은 줄 · 내부 원문·strong 유지",
     Boolean(detailWrapLive) && detailWrapLive.spans.some((s) => s.text === '거리·도보는' && s.ws === 'nowrap' && s.h <= 18) && detailWrapLive.spans.some((s) => s.text === '영업시간·평점은' && s.ws === 'nowrap' && s.h <= 18) && /^OpenStreetMap\(오픈스트리트맵\) · 무료 공개 지도예요\. 거리·도보는 어림값이고 영업시간·평점은 담기지 않아요\.$/.test(detailWrapLive.text) && detailWrapLive.strong === '거리·도보는 어림값이고 영업시간·평점은 담기지 않아요.',
     detailWrapLive ? `h=${detailWrapLive.h} spans=${detailWrapLive.spans.map((x) => `${x.text}(${x.h}@${x.t})`).join(' / ')}` : '근거 상자 없음',
   );
@@ -1215,7 +1215,7 @@ try {
       await p.waitForTimeout(400);
     }
   }
-  /* v23.140 ② — 생성 직후 홈으로 돌아오거나 목록을 다시 불러오는 중일 수 있다(플레이크): 빈 타임라인(첫 장소 추가)이
+  /* v23.141 ② — 생성 직후 홈으로 돌아오거나 목록을 다시 불러오는 중일 수 있다(플레이크): 빈 타임라인(첫 장소 추가)이
      보일 때까지 기다리고, 아직 홈이면 새 일정(히어로/카드)을 눌러 연다. */
   for (let i = 0; i < 24; i += 1) {
     if (await p.getByTestId('timeline-add-first').count()) break;
@@ -1664,7 +1664,7 @@ try {
     slimNudge ? `h=${slimNudge.h} dir=${slimNudge.dir} sameRow=${slimNudge.sameRow} · "${slimNudge.text.slice(0, 50)}" · cta=${slimNudge.cta?.text}/${slimNudge.cta?.bg} · status ${slimNudge.statusSW}/${slimNudge.statusCW} · 경로줄=${slimNudge.hasPath} · scrollW=${slimNudge.scrollW}` : '슬림 배너 없음',
   );
   await shot(p, '04b-home-density');
-  /* v23.140 ① — 04b 홈('종료된 일정' 펼침)에서 `+ 새 일정` FAB ↔ 하단 링크 줄(백업 내보내기·홈 화면에 추가) 겹침 0.
+  /* v23.141 ① — 04b 홈('종료된 일정' 펼침)에서 `+ 새 일정` FAB ↔ 하단 링크 줄(백업 내보내기·홈 화면에 추가) 겹침 0.
      자정이 지나 12.26 예시가 '종료된 일정'으로 내려간 뒤 펼치면 링크 줄이 화면 맨 아래 FAB 띠(724~774)에 걸려
      '홈 화면에 추가' 오른쪽 끝이 FAB 아래로 들어갔다(Gemini). 링크 줄이 우 104px 을 비워(FAB 자리) 겹침을 없앤다. */
   {
@@ -1775,7 +1775,7 @@ try {
       ctaNoPayLive.nopayPhrase === 0 && ctaNoPayLive.chipPhrase === 1 && ctaNoPayLive.dlgH <= 743 && (ctaNoPayLive.scrollW ?? 999) <= 390,
     `row h=${ctaNoPayLive.row?.h} @${ctaNoPayLive.row?.t} · cta b=${ctaNoPayLive.cta?.b} · chip "${ctaNoPayLive.chip?.text}" · note "${ctaNoPayLive.note?.text}" · after "${ctaNoPayLive.after?.text}" ${ctaNoPayLive.after?.fs}px w${ctaNoPayLive.after?.weight} ${ctaNoPayLive.after?.color} h=${ctaNoPayLive.after?.h} · nopayPhrase=${ctaNoPayLive.nopayPhrase} chipPhrase=${ctaNoPayLive.chipPhrase} · dlgH=${ctaNoPayLive.dlgH} · scrollW=${ctaNoPayLive.scrollW}`,
   );
-  /* v23.140 ① — 05b 하단 3중 적층 → 2층(고지 상자 + 한 줄 메타 행): 아이폰 힌트와 '패스 복원'을 한 줄로 묶는다. */
+  /* v23.141 ① — 05b 하단 3중 적층 → 2층(고지 상자 + 한 줄 메타 행): 아이폰 힌트와 '패스 복원'을 한 줄로 묶는다. */
   const footerMetaLive = await p.evaluate(() => {
     const one = (id) => { const el = document.querySelector(`[data-testid="${id}"]`); if (!el) return null; const r = el.getBoundingClientRect(); const cs = getComputedStyle(el); return { text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), t: Math.round(r.top), b: Math.round(r.bottom), l: Math.round(r.left), r: Math.round(r.right), h: Math.round(r.height), fs: parseFloat(cs.fontSize) }; };
     const sticky = document.querySelector('[data-testid="pro-trial-start"]')?.closest('.sticky');
@@ -1783,7 +1783,7 @@ try {
     return { cta: one('pro-trial-start'), row: one('pro-cta-note-row'), meta: one('pro-footer-meta'), hint: one('pro-iphone-webapp-hint'), restore: one('pro-restore'), kids, stickyH: sticky ? Math.round(sticky.getBoundingClientRect().height) : null, scrollW: document.documentElement.scrollWidth };
   });
   rec(
-    "⑥d-7 라이브 05b 하단 3중 적층 정리(v23.140 ①) — 스티키 영역 3층(CTA·고지 상자·메타 행) · 390 한 줄: '아이폰은 스토어 결제 전까지 웹앱 체험으로 켜져요 · 패스 복원'(같은 행 · hint.right ≤ restore.left) · 실결제 없음·30일 자동 무료 복귀 문구 유지 · 복원 32px · 넘침 0",
+    "⑥d-7 라이브 05b 하단 3중 적층 정리(v23.141 ①) — 스티키 영역 3층(CTA·고지 상자·메타 행) · 390 한 줄: '아이폰은 스토어 결제 전까지 웹앱 체험으로 켜져요 · 패스 복원'(같은 행 · hint.right ≤ restore.left) · 실결제 없음·30일 자동 무료 복귀 문구 유지 · 복원 32px · 넘침 0",
     Boolean(footerMetaLive.meta && footerMetaLive.hint && footerMetaLive.restore && footerMetaLive.row && footerMetaLive.cta) &&
       footerMetaLive.kids.join(',') === 'pro-trial-start,pro-cta-note-row,pro-footer-meta' &&
       footerMetaLive.meta?.text === '아이폰은 스토어 결제 전까지 웹앱 체험으로 켜져요 · 패스 복원' &&
@@ -1795,7 +1795,7 @@ try {
       (footerMetaLive.stickyH ?? 999) <= 170 && (footerMetaLive.scrollW ?? 999) <= 390,
     footerMetaLive.meta ? `sticky ${footerMetaLive.stickyH} · kids=${footerMetaLive.kids.join('/')} · meta "\${footerMetaLive.meta.text}" h=\${footerMetaLive.meta.h} · hint \${footerMetaLive.hint?.l}~\${footerMetaLive.hint?.r}@\${footerMetaLive.hint?.t}~\${footerMetaLive.hint?.b} · restore \${footerMetaLive.restore?.l}~\${footerMetaLive.restore?.r}@\${footerMetaLive.restore?.t}~\${footerMetaLive.restore?.b} h=\${footerMetaLive.restore?.h} · row b=\${footerMetaLive.row?.b}` : '메타 행 없음',
   );
-  /* v23.140 ② — '패스 복원' 링크 시각 구분 강화(브랜드 글자·틴트 알약·밑줄·굵게) */
+  /* v23.141 ② — '패스 복원' 링크 시각 구분 강화(브랜드 글자·틴트 알약·밑줄·굵게) */
   const restoreLive = await p.evaluate(() => {
     const el = document.querySelector('[data-testid="pro-restore"]');
     if (!el) return null;
@@ -1803,7 +1803,7 @@ try {
     return { text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), w: Math.round(r.width), h: Math.round(r.height), color: cs.color, bg: cs.backgroundColor, fw: cs.fontWeight, deco: cs.textDecorationLine, radius: parseFloat(cs.borderTopLeftRadius), ring: cs.boxShadow };
   });
   rec(
-    "⑥d-8 라이브 '패스 복원' 링크 시각 구분(v23.140 ②) — 브랜드 글자 rgb(22,85,186) · 틴트 알약 bg rgb(238,244,255) · 700 굵기 · 밑줄 · 32px · 폭 ≤ 72(390 한 줄 유지) · 문구 '패스 복원'",
+    "⑥d-8 라이브 '패스 복원' 링크 시각 구분(v23.141 ②) — 브랜드 글자 rgb(22,85,186) · 틴트 알약 bg rgb(238,244,255) · 700 굵기 · 밑줄 · 32px · 폭 ≤ 72(390 한 줄 유지) · 문구 '패스 복원'",
     Boolean(restoreLive) && restoreLive.text === '패스 복원' && restoreLive.h === 32 && restoreLive.w <= 72 && restoreLive.color === 'rgb(22, 85, 186)' && restoreLive.bg === 'rgb(238, 244, 255)' && restoreLive.fw === '700' && restoreLive.deco === 'underline' && restoreLive.radius >= 16,
     restoreLive ? `"${restoreLive.text}" ${restoreLive.w}×${restoreLive.h} ${restoreLive.color} bg=${restoreLive.bg} fw=${restoreLive.fw} ${restoreLive.deco} r=${restoreLive.radius}` : '복원 링크 없음',
   );
@@ -2047,7 +2047,7 @@ try {
       Boolean(payPill360.row && payPill360.chip && payPill360.note && payPill360.after) && payPill360.chip?.text === '실결제 없음' && payPill360.note?.text === '누르면 바로 켜져요' && payPill360.sameRow === true && payPill360.after?.text === '30일 뒤 자동으로 무료 플랜으로 돌아가요' && payPill360.afterBelow === true && (payPill360.row?.h ?? 99) <= 50 && (payPill360.note?.r ?? 999) <= 360 && (payPill360.after?.r ?? 999) <= 360 && payPill360.scrollW <= 360,
       payPill360.row ? `row h=${payPill360.row.h} · chip ${payPill360.chip?.l}~${payPill360.chip?.r} · note ${payPill360.note?.l}~${payPill360.note?.r} "${payPill360.note?.text}" sameRow=${payPill360.sameRow} · after ${payPill360.after?.l}~${payPill360.after?.r} h=${payPill360.after?.h} "${payPill360.after?.text}"` : '노란 상자 없음',
     );
-    /* v23.140 ① — 360px에서는 아이폰 힌트와 복원이 두 줄로 자연스럽게 접히고 구분 점은 숨는다. */
+    /* v23.141 ① — 360px에서는 아이폰 힌트와 복원이 두 줄로 자연스럽게 접히고 구분 점은 숨는다. */
     const foot360 = await p.evaluate(() => {
       const one = (id) => { const el = document.querySelector(`[data-testid="${id}"]`); if (!el) return null; const r = el.getBoundingClientRect(); return { text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), t: Math.round(r.top), b: Math.round(r.bottom), l: Math.round(r.left), r: Math.round(r.right), h: Math.round(r.height) }; };
       const meta = document.querySelector('[data-testid="pro-footer-meta"]');
@@ -2055,7 +2055,7 @@ try {
       return { meta: one('pro-footer-meta'), hint: one('pro-iphone-webapp-hint'), restore: one('pro-restore'), dot: dot ? getComputedStyle(dot).display : null, scrollW: document.documentElement.scrollWidth };
     });
     rec(
-      "⑯-d 라이브 360×800 — 05b 하단 메타 행(v23.140 ①): 힌트·복원이 한 블록(힌트 → 복원 두 줄) · 구분 점 숨김 · 복원 32px · 넘침 0",
+      "⑯-d 라이브 360×800 — 05b 하단 메타 행(v23.141 ①): 힌트·복원이 한 블록(힌트 → 복원 두 줄) · 구분 점 숨김 · 복원 32px · 넘침 0",
       Boolean(foot360.meta && foot360.hint && foot360.restore) && foot360.hint?.text === '아이폰은 스토어 결제 전까지 웹앱 체험으로 켜져요' && foot360.restore?.text === '패스 복원' &&
         (foot360.restore?.t ?? 0) >= (foot360.hint?.b ?? 9999) - 1 && (foot360.hint?.r ?? 9999) <= 360 && (foot360.restore?.r ?? 9999) <= 360 && (foot360.meta?.h ?? 99) <= 50 && foot360.restore?.h === 32 && foot360.dot === 'none' && (foot360.scrollW ?? 999) <= 360,
       foot360.meta ? `meta h=\${foot360.meta.h} · hint \${foot360.hint?.l}~\${foot360.hint?.r}@\${foot360.hint?.t}~\${foot360.hint?.b} · restore \${foot360.restore?.l}~\${foot360.restore?.r}@\${foot360.restore?.t}~\${foot360.restore?.b} h=\${foot360.restore?.h} · dot=\${foot360.dot}` : '메타 행 없음',
@@ -2393,7 +2393,7 @@ try {
     return { sumBg: bg(sum), sumColor: fg(sum?.querySelector('p')), safeBg: bg(safe), step1Bg: bg(step1), pillBg: bg(pill), tinted: tintedEls.length, tintedEl: tintedEls[0] ? `${tintedEls[0].tagName}.${String(tintedEls[0].className).slice(0, 60)}|${getComputedStyle(tintedEls[0]).backgroundColor}` : null, noteColor: fg(q('guest-sheet-steps-note')), pathColor: fg(q('guest-sheet-backup-path')), nextColor: fg(q('guest-sheet-next-step')), backupBg: bg(q('guest-sheet-backup')), scrollW: document.documentElement.scrollWidth };
   });
   rec(
-    '⑦-115 라이브 05 게스트 시트 디자인 토큰(v23.140 ② — 요약 평평한 흰 줄 #FFFFFF · 안전 섹션 배경 투명(구분선) · 진행 알약 white · 단계 칩 white) · 옛 노랑/초록/파랑 틴트 0 · 본문 ink/ink-soft · 포인트 CTA brand · 넘침 0',
+    '⑦-115 라이브 05 게스트 시트 디자인 토큰(v23.141 ② — 요약 평평한 흰 줄 #FFFFFF · 안전 섹션 배경 투명(구분선) · 진행 알약 white · 단계 칩 white) · 옛 노랑/초록/파랑 틴트 0 · 본문 ink/ink-soft · 포인트 CTA brand · 넘침 0',
     Boolean(colorDietLive) && colorDietLive.sumBg === 'rgb(255, 255, 255)' && colorDietLive.sumColor === 'rgb(25, 31, 40)' && colorDietLive.safeBg === 'rgba(0, 0, 0, 0)' && colorDietLive.step1Bg === 'rgb(255, 255, 255)' && colorDietLive.pillBg === 'rgb(255, 255, 255)' && colorDietLive.tinted === 0 && colorDietLive.noteColor === 'rgb(78, 89, 104)' && colorDietLive.pathColor === 'rgb(78, 89, 104)' && colorDietLive.nextColor === 'rgb(22, 85, 186)' && colorDietLive.backupBg === 'rgb(49, 134, 255)' && (colorDietLive.scrollW ?? 999) <= 390,
     colorDietLive ? `tintedEl=${colorDietLive.tintedEl ?? '-'} · sum ${colorDietLive.sumBg}/${colorDietLive.sumColor} · safe ${colorDietLive.safeBg} · step1 ${colorDietLive.step1Bg} · pill ${colorDietLive.pillBg} · tinted=${colorDietLive.tinted} · note=${colorDietLive.noteColor} path=${colorDietLive.pathColor} next=${colorDietLive.nextColor} · backup=${colorDietLive.backupBg} · scrollW=${colorDietLive.scrollW}` : '시트 없음',
   );
@@ -2423,7 +2423,7 @@ try {
     Boolean(sheetProgressLive.bodyText) && (sheetProgressLive.bodyText.match(/\. /g) ?? []).length <= 6 && sheetProgressLive.bodyText.length <= 480 && !/자동으로 옮|자동 이관/.test(sheetProgressLive.bodyText ?? ''),
     sheetProgressLive.bodyText ? `문장 종결 ${(sheetProgressLive.bodyText.match(/\. /g) ?? []).length}곳 · ${sheetProgressLive.bodyText.length}자 · "…${sheetProgressLive.bodyText.slice(0, 80)}…"` : '없음',
   );
-  /* v23.140 ② — 라이브 05 게스트 시트 인지 부하 다이어트: 박스 4 → CTA 1 · 자세히 보기 맨 아래 · h ≤ 445 */
+  /* v23.141 ② — 라이브 05 게스트 시트 인지 부하 다이어트: 박스 4 → CTA 1 · 자세히 보기 맨 아래 · h ≤ 445 */
   const dietLive = await p.evaluate(() => {
     const dlg = document.querySelector('[role="dialog"]');
     const root = document.querySelector('[data-testid="guest-save-sheet"]');
@@ -2445,7 +2445,7 @@ try {
     return { h: Math.round(dlg.getBoundingClientRect().height), scrollH: dlg.scrollHeight, clientH: dlg.clientHeight, boxes, more, backup, safe, summary, moreOpen: document.querySelector('[data-testid="guest-sheet-more"]')?.hasAttribute('open') ?? null, scrollW: document.documentElement.scrollWidth };
   });
   rec(
-    '⑦-117 라이브 05 게스트 시트 인지 부하 다이어트(v23.140 ②) — 시각적 박스 1개(주 CTA)만 · 대화상자 h ≤ 445 · 요약 평평(그림자 0·테두리 0) · 안전 섹션 배경 투명·구분선 1px · 자세히 보기 접힘·주 버튼 아래 · 스크롤 0 · 넘침 0',
+    '⑦-117 라이브 05 게스트 시트 인지 부하 다이어트(v23.141 ②) — 시각적 박스 1개(주 CTA)만 · 대화상자 h ≤ 445 · 요약 평평(그림자 0·테두리 0) · 안전 섹션 배경 투명·구분선 1px · 자세히 보기 접힘·주 버튼 아래 · 스크롤 0 · 넘침 0',
     Boolean(dietLive) && dietLive?.boxes?.length === 1 && dietLive.boxes[0] === 'guest-sheet-backup' && (dietLive?.h ?? 9999) <= 445 && (dietLive?.scrollH ?? 9999) <= (dietLive?.clientH ?? 0) + 1 && dietLive?.moreOpen === false && (dietLive?.more?.t ?? 0) > (dietLive?.backup?.b ?? 9999) && dietLive?.summary?.shadow === 'none' && dietLive?.summary?.borderTop === 0 && dietLive?.safe?.bg === 'rgba(0, 0, 0, 0)' && dietLive?.safe?.borderTop === 1 && (dietLive?.scrollW ?? 999) <= 390,
     dietLive ? `h=${dietLive.h} scroll=${dietLive.scrollH}/${dietLive.clientH} · boxes=${dietLive.boxes.length}[${dietLive.boxes.join(',')}] · more t=${dietLive.more?.t} > backup b=${dietLive.backup?.b} · summary shadow=${dietLive.summary?.shadow} border=${dietLive.summary?.borderTop} · safe bg=${dietLive.safe?.bg} borderTop=${dietLive.safe?.borderTop} · scrollW=${dietLive.scrollW}` : '시트 없음',
   );
@@ -3119,7 +3119,7 @@ try {
       await p.reload({ waitUntil: 'networkidle' }).catch(() => undefined);
       await p.waitForTimeout(1600);
       await waitHome(p);
-      /* v23.140 ② — 날짜 전환에 견고한 정상 날씨 컷: 고정 날짜 예시(성수동 12.26)가 과거가 되면 '예보 범위 밖' 카드가 된다.
+      /* v23.141 ② — 날짜 전환에 견고한 정상 날씨 컷: 고정 날짜 예시(성수동 12.26)가 과거가 되면 '예보 범위 밖' 카드가 된다.
          새 일정 → 도시 퀵칩 '서울'(일상 일정 · 기본 날짜 = 다음 주 토요일)로 판을 새로 만들어, 언제 돌려도 예보 범위 안인
          '서울 · 약속 날짜 예보 기준' 실제 날씨 카드를 잰다. */
       const mkSeoul = p.getByTestId('home-new-plan').first();
@@ -3157,7 +3157,7 @@ try {
       }
       /* v23.110 ⑤ — 정상 목록이 비는 날씨(예: 11° 맑음 → 추위·더위·비 기준 모두 밖)는 추천 묶음이 0이라 카드가 숨어 정상이다.
          Open-Meteo 200 + 폴백 0 + 상단 날씨 칩(기온°)이면 '정상 수신 · 추천 묶음 0 → 카드 숨김'을 정상으로 인정하고 정직하게 기록한다. */
-      /* v23.140 ② — 서울 새 일정(다음 주 토요일 · 예보 범위 안): '날씨 맞춤 준비물' + '서울' + '예보 기준'(범위 밖 아님). 추천 묶음 이름은 계절에 따라 달라질 수 있어 '추위'를 고정으로 요구하지 않는다. */
+      /* v23.141 ② — 서울 새 일정(다음 주 토요일 · 예보 범위 안): '날씨 맞춤 준비물' + '서울' + '예보 기준'(범위 밖 아님). 추천 묶음 이름은 계절에 따라 달라질 수 있어 '추위'를 고정으로 요구하지 않는다. */
       const weatherOk = (wn?.has && wn?.fb === false && (wn?.text ?? '').length > 0 && /날씨 맞춤 준비물/.test(wn?.text ?? '') && /서울/.test(wn?.text ?? '') && /예보 기준/.test(wn?.text ?? '') && !/범위 밖/.test(wn?.text ?? '') && (wn?.scrollW ?? 999) <= 390)
         || (!wn?.has && wn?.fb === false && omStatus === 200 && /\d+°/.test(wn?.dest ?? '') && (wn?.scrollW ?? 999) <= 390);
       rec(
@@ -3309,7 +3309,7 @@ try {
     await p.reload({ waitUntil: 'networkidle' }).catch(() => undefined);
     await p.waitForTimeout(1700);
     await waitHome(p);
-    /* v23.140 ② — 서울 일정(⑤-b 에서 새로 만든 일상 일정)이 히어로가 되면 해외여행 기본팩 CTA 가 없다 → 오사카(여행) 일정을 연다. */
+    /* v23.141 ② — 서울 일정(⑤-b 에서 새로 만든 일상 일정)이 히어로가 되면 해외여행 기본팩 CTA 가 없다 → 오사카(여행) 일정을 연다. */
     let weatherPlan2 = p.getByRole('button', { name: /오사카/ }).first();
     if ((await weatherPlan2.count()) === 0) {
       const exT = p.getByTestId('home-example-toggle').first();
@@ -3604,7 +3604,7 @@ try {
         secondNudge.overlapQuick === false && secondNudge.overlapAi === false && secondNudge.overlapLm === false && (secondNudge.rect?.h ?? 99) <= 40 && (secondNudge.rect?.right ?? 9999) <= 390 && (secondNudge.scrollW ?? 999) <= 390 && secondNudge.hintDisplay === 'none' && secondNudge.hintH === 0,
       `1st "${firstNudge.text.slice(0, 40)}" second=${firstNudge.second} · 2nd "${secondNudge.text}" second=${secondNudge.second} rect=${JSON.stringify(secondNudge.rect)} placement=${secondNudge.placement} topAttr=${secondNudge.topAttr} spacer=${secondNudge.spacerH} headerB=${secondNudge.headerB} hint=${secondNudge.hintDisplay}/${secondNudge.hintH} trunc=${secondNudge.trunc} · overlap quick/ai/lm=${secondNudge.overlapQuick}/${secondNudge.overlapAi}/${secondNudge.overlapLm} · ai=${JSON.stringify(secondNudge.ai)} · quick=${JSON.stringify(secondNudge.quick)} · scrollW=${secondNudge.scrollW}`,
     );
-    /* v23.140 ③ — 게스트 로그아웃 확인(행동 시점 백업 연결): 일정이 있는 게스트가 로그아웃을 누르면 그 자리에서 확인 모달이 뜬다. */
+    /* v23.141 ③ — 게스트 로그아웃 확인(행동 시점 백업 연결): 일정이 있는 게스트가 로그아웃을 누르면 그 자리에서 확인 모달이 뜬다. */
     await np.goto(`${BASE}/#/me`, { waitUntil: 'networkidle' }).catch(() => undefined);
     await np.waitForTimeout(1600);
     const logoutRow = np.getByRole('button', { name: /^로그아웃$/ }).first();
@@ -3622,7 +3622,7 @@ try {
     });
     if (guardLive) await shot(np, '06d-guest-logout-guard');
     rec(
-      "⑬ 라이브 게스트 로그아웃 확인(v23.140 ③ 행동 시점 백업 연결) — 게스트 + 일정 있음 + 백업 전일 때만 확인 모달: '로그아웃하면 이 게스트 계정은 다시 열 수 없어요' · 백업 경로 한 줄 · [백업 파일 저장]·[그냥 로그아웃]·취소 · h ≤ 360 · 넘침 0",
+      "⑬ 라이브 게스트 로그아웃 확인(v23.141 ③ 행동 시점 백업 연결) — 게스트 + 일정 있음 + 백업 전일 때만 확인 모달: '로그아웃하면 이 게스트 계정은 다시 열 수 없어요' · 백업 경로 한 줄 · [백업 파일 저장]·[그냥 로그아웃]·취소 · h ≤ 360 · 넘침 0",
       Boolean(guardLive) && guardLive?.title === '로그아웃하면 이 게스트 계정은 다시 열 수 없어요' && /백업 파일을 받아 두면/.test(guardLive?.body?.text ?? '') && guardLive?.backup?.text === '백업 파일 저장' && guardLive?.anyway?.text === '그냥 로그아웃' && guardLive?.cancel?.text === '취소' && (guardLive?.backup?.h ?? 0) >= 44 && (guardLive?.anyway?.h ?? 0) >= 44 && (guardLive?.dlgH ?? 999) <= 420 && (guardLive?.scrollW ?? 999) <= 390,
       guardLive ? `title "${guardLive.title}" · body "${(guardLive.body?.text ?? '').slice(0, 40)}…" h=${guardLive.body?.h} · backup ${guardLive.backup?.h}px · anyway ${guardLive.anyway?.h}px · cancel ${guardLive.cancel?.h}px · dlgH=${guardLive.dlgH}` : '확인 모달 없음',
     );
@@ -3665,6 +3665,6 @@ try {
   await browser.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.140 라이브 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} · 게스트 정리 ${cleanup} ====`);
+console.log(`\n==== v23.141 라이브 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} · 게스트 정리 ${cleanup} ====`);
 console.log(`원본(2x): ${SRC}`);
 if (failed.length) process.exitCode = 1;

@@ -206,8 +206,8 @@ try {
     btnBox ? `${btnBox.w}×${btnBox.h} · ${btnBox.label}` : '버튼 없음',
   );
   record(
-    '② 누르면 지도가 화면의 62%(≥480px)로 커진다 — 기본 248px 에서 실제 조작 면적이 두 배',
-    (before ?? 0) >= 240 && (before ?? 0) <= 260 && (after ?? 0) >= 480 && (after ?? 0) <= 560 && pressed === 'true',
+    '② 누르면 지도가 화면의 62%(≥480px)로 커진다 — 기본 300px(v23.141 ①) 에서 실제 조작 면적이 커진다',
+    (before ?? 0) >= 290 && (before ?? 0) <= 310 && (after ?? 0) >= 480 && (after ?? 0) <= 560 && pressed === 'true',
     `기본 ${before}px → 몰입 ${after}px · aria-pressed=${pressed}`,
   );
   record('② 몰입 상태에서도 가로 넘침 0', overflowAfter <= 390, `scrollW=${overflowAfter}`);
@@ -216,8 +216,8 @@ try {
   const back = await readMapHeight(p);
   const pressedBack = await btn.evaluate((el) => el.getAttribute('aria-pressed')).catch(() => null);
   record(
-    '② 다시 누르면 원래 높이로 돌아온다(저장된 높이 계약 불변)',
-    (back ?? 0) >= 240 && (back ?? 0) <= 260 && pressedBack === 'false',
+    '② 다시 누르면 원래 높이로 돌아온다(저장된 높이 계약 불변 · 기본 300px)',
+    (back ?? 0) >= 290 && (back ?? 0) <= 310 && pressedBack === 'false',
     `복귀 ${back}px · aria-pressed=${pressedBack}`,
   );
 

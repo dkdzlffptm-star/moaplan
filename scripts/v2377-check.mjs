@@ -229,8 +229,8 @@ try {
     });
     const m = await readMap();
     record(
-      '② 390px — 지도 상단 2단 바 → 한 줄 통합: bar h ≤ 44 · 제공자 탭+조작 같은 줄(탭 아래 여분 줄 0) · 지도 상자가 바 바로 아래 · 지도 248px',
-      Boolean(m.barRect && m.switchRow && m.lock && m.imm && m.label) && (m.barRect?.h ?? 99) <= 44 && Math.abs((m.switchRow?.top ?? 0) - (m.barRect?.top ?? 999)) <= 6 && (m.hintRow ? (m.hintRow.top === m.barRect?.bottom && m.boxTop === m.hintRow.bottom) : m.boxTop === m.barRect?.bottom) && (m.boxH ?? 0) === 248 && m.hint === null && m.label?.text === '크게' &&
+      '② 390px — 지도 상단 2단 바 → 한 줄 통합: bar h ≤ 44 · 제공자 탭+조작 같은 줄(탭 아래 여분 줄 0) · 지도 상자가 바 바로 아래 · 지도 300px(v23.141 ①)',
+      Boolean(m.barRect && m.switchRow && m.lock && m.imm && m.label) && (m.barRect?.h ?? 99) <= 44 && Math.abs((m.switchRow?.top ?? 0) - (m.barRect?.top ?? 999)) <= 6 && (m.hintRow ? (m.hintRow.top === m.barRect?.bottom && m.boxTop === m.hintRow.bottom) : m.boxTop === m.barRect?.bottom) && (m.boxH ?? 0) === 300 && m.hint === null && m.label?.text === '크게' &&
         m.bar?.right <= 390 && m.switchRow?.left >= m.bar?.left && m.switchRow?.right <= m.label?.left && m.label?.right <= m.imm.left - 4 && Math.abs(Math.round(m.imm.left - m.label.right) - 8) <= 2 && Math.round(m.lock.left - m.imm.right) === 8 && m.scrollW <= 390,
       `bar ${m.bar?.w}×${m.barRect?.h}@${m.barRect?.top}~${m.barRect?.bottom} → 지도 ${m.boxTop} (h=${m.boxH}) · 탭 ${m.switchRow?.w}px right=${m.switchRow?.right} ≤ 라벨 ${m.label?.left}~${m.label?.right} ≤ 크게 ${m.imm?.left} · 잠금 ${m.lock?.w}×${m.lock?.h} · 간격 ${Math.round((m.lock?.left ?? 0) - (m.imm?.right ?? 0))} · hint=${m.hint ? '있음' : '없음(탭 줄)'} · scrollW=${m.scrollW}`,
     );

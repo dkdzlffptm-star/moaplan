@@ -125,7 +125,7 @@ try {
         };
       });
       record(
-        `①-${w} 05-guest-save-sheet 색상 다이어트(v23.140 ② — 경고 평평한 흰 줄 #FFFFFF · 안전 섹션 배경 투명(구분선) · 진행 알약 white · 단계 칩 white) · 옛 노랑/초록/파랑 틴트 0 · 본문 ink/ink-soft · CTA brand · 스크롤 0 · h ≤ 743`,
+        `①-${w} 05-guest-save-sheet 색상 다이어트(v23.141 ② — 경고 평평한 흰 줄 #FFFFFF · 안전 섹션 배경 투명(구분선) · 진행 알약 white · 단계 칩 white) · 옛 노랑/초록/파랑 틴트 0 · 본문 ink/ink-soft · CTA brand · 스크롤 0 · h ≤ 743`,
         Boolean(C) && C.sumBg === 'rgb(255, 255, 255)' && C.safeBg === 'rgba(0, 0, 0, 0)' && C.step1Bg === 'rgb(255, 255, 255)' && C.pillBg === 'rgb(255, 255, 255)' &&
           C.tinted === 0 && C.sumColor === 'rgb(25, 31, 40)' && C.noteColor === 'rgb(78, 89, 104)' && C.pathColor === 'rgb(78, 89, 104)' &&
           /데모에서는 계정 연결이 꺼져 있어요/.test(C.demoText ?? '') && C.demoBg === 'rgb(244, 245, 247)' && C.demoColor === 'rgb(78, 89, 104)' &&
@@ -255,7 +255,7 @@ try {
       return { state: g.getAttribute('data-map-tab-state'), ariaDisabled: g.getAttribute('aria-disabled'), title: g.getAttribute('title') ?? '', labelContrast: ratio(gcol, gbg), tagContrast: tcol && tbg ? ratio(tcol, tbg) : null, labelColor: cs.color, tagColor: ts?.color ?? null, tagBg: ts?.backgroundColor ?? null, visualBg: `rgb(${Math.round(gbg.r)}, ${Math.round(gbg.g)}, ${Math.round(gbg.b)})` };
     }, contrastFn);
     record(
-      "④-390 03-map-basic '구글맵 대체' 탭 — aria-disabled=true · title(기본 지도로 보여 주고 있음·복귀 안내) · 라벨 #606B78 실효 배경 대비 5.12:1(v23.140 탭 컨테이너 #EEF2F7) · '대체' 알약 ink-soft/#DCE2EA 5.46:1 (둘 다 AA ≥ 4.5:1)",
+      "④-390 03-map-basic '구글맵 대체' 탭 — aria-disabled=true · title(기본 지도로 보여 주고 있음·복귀 안내) · 라벨 #606B78 실효 배경 대비 5.12:1(v23.141 탭 컨테이너 #EEF2F7) · '대체' 알약 ink-soft/#DCE2EA 5.46:1 (둘 다 AA ≥ 4.5:1)",
       Boolean(T) && T.state === 'fallback' && T.ariaDisabled === 'true' && /기본 지도로 보여 주고 있어요/.test(T.title) && T.visualBg === 'rgb(247, 249, 251)' && Math.abs((T.labelContrast ?? 0) - 5.12) <= 0.03 && Math.abs((T.tagContrast ?? 0) - 5.46) <= 0.03 && (T.labelContrast ?? 0) >= 4.5 && (T.tagContrast ?? 0) >= 4.5,
       T ? `state=${T.state} aria-disabled=${T.ariaDisabled} title="${T.title.slice(0, 34)}…" · 라벨 ${T.labelColor} on ${T.visualBg} = ${T.labelContrast}:1 · 알약 ${T.tagColor} on ${T.tagBg} = ${T.tagContrast}:1` : '대체 탭 없음',
     );

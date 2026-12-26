@@ -3025,7 +3025,7 @@ export function PlanScreen({
                   onClick={() => setSubTab(tab.value)}
                   data-testid={`plan-subtab-${tab.value}`}
                   className={`flex flex-1 flex-col items-center gap-0.5 rounded-lg py-1.5 text-[10.5px] font-bold transition-colors ${
-                    active ? 'text-brand' : 'text-ink-faint'
+                    active ? 'text-brand' : 'text-tab-idle'
                   }`}
                 >
                   <Icon size={20} strokeWidth={active ? 2.4 : 1.8} />

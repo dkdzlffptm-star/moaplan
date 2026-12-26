@@ -13,11 +13,67 @@ interface ModalProps {
 export function Modal({ open, onClose, children, label, dismissable = true }: ModalProps) {
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+
+  /*
+   * v23.141 ③ — 접근성 감사에서 드러난 모달 포커스 결함 수정:
+   * 열면 대화상자 안으로 포커스를 옮기고(내용에 autoFocus 가 있으면 그대로 둔다),
+   * 닫으면 열기 전에 포커스가 있던 요소로 돌려보낸다. Tab 은 대화상자 안에서만 돈다(포커스 가둠).
+   * 대화상자 자신은 tabIndex=-1 이라 :focus-visible 테두리가 그리지 않는다(index.css 예외).
+   */
+  useEffect(() => {
+    if (!open) return;
+    const prev = document.activeElement as HTMLElement | null;
+    const dlg = dialogRef.current;
+    if (dlg && !dlg.contains(document.activeElement)) {
+      try {
+        dlg.focus({ preventScroll: true });
+      } catch {
+        dlg.focus();
+      }
+    }
+    return () => {
+      if (prev && typeof prev.focus === 'function' && document.contains(prev)) {
+        try {
+          prev.focus({ preventScroll: true });
+        } catch {
+          prev.focus();
+        }
+      }
+    };
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && dismissable) closeRef.current();
+      if (e.key === 'Escape' && dismissable) {
+        closeRef.current();
+        return;
+      }
+      if (e.key !== 'Tab') return;
+      const dlg = dialogRef.current;
+      if (!dlg) return;
+      const items = (Array.from(dlg.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')) as HTMLElement[]).filter((el) => {
+        const r = el.getBoundingClientRect();
+        return r.width > 0 || r.height > 0;
+      });
+      if (items.length === 0) {
+        e.preventDefault();
+        dlg.focus();
+        return;
+      }
+      const first = items[0];
+      const last = items[items.length - 1];
+      const active = document.activeElement as HTMLElement | null;
+      if (e.shiftKey) {
+        if (active === first || active === dlg || !dlg.contains(active)) {
+          e.preventDefault();
+          last.focus();
+        }
+      } else if (active === last) {
+        e.preventDefault();
+        first.focus();
+      }
     };
     document.addEventListener('keydown', onKey);
     document.body.classList.add('modal-open');
@@ -45,10 +101,12 @@ export function Modal({ open, onClose, children, label, dismissable = true }: Mo
       onClick={() => dismissable && onClose()}
     >
       <div
+        ref={dialogRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-label={label}
-        className="max-h-[88dvh] w-full max-w-[420px] overflow-y-auto rounded-[24px] bg-white p-5 shadow-2xl animate-pop"
+        className="max-h-[88dvh] w-full max-w-[420px] overflow-y-auto rounded-[24px] bg-white p-5 shadow-2xl animate-pop outline-none"
         onClick={(e) => e.stopPropagation()}
       >
         {children}

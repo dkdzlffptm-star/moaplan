@@ -1,10 +1,10 @@
 /**
- * v23.140 단위 검증 — 디자인·UI 개편 8탄 (직전 v23.139 평가 후보 반영 · 무료·웹 범위).
+ * v23.141 단위 검증 — 디자인·UI 개편 8탄 (직전 v23.139 평가 후보 반영 · 무료·웹 범위).
  *   ① 04b 홈 '종료된 일정' 펼침 — 홈 하단 링크 줄이 FAB 자리(우 104px)를 항상 비운다(390 포함) · 44px 누름 띠
  *   ② 날짜 전환에 견고한 라이브 검증 — v23140-live-shots 가 12.26 고정 예시 대신 상태 무관 계약(종료/예정 · 스크롤 가능/불가 · 서울 새 일정 날씨)을 쓴다
  *   ③ 해외 장소 빈 정보 문구 일관 — 타임라인 카드 'OSM · 평점 없음 · 구글맵에서 확인 · 직선거리 추정'(링크) · 장소 상세 메모 안내 · 검색 결과 안내
  *   ④ 접근성 — 키보드 :focus-visible 2px 브랜드 테두리(index.css) · 홈 하단 링크 44px 누름 띠(보이는 32px 유지)
- *   ⑤ 게스트 이전 안내 5곳 중복 점검 기록(문구 통합 없음) · 버전·서비스 워커 표기 일치(0.8.140 / v23.140) · 검사 3종 등록
+ *   ⑤ 게스트 이전 안내 5곳 중복 점검 기록(문구 통합 없음) · 버전·서비스 워커 표기 일치(0.8.141 / v23.141) · 검사 3종 등록
  *
  *   npm run verify:v23140:unit
  */
@@ -30,14 +30,18 @@ const read = (file: string) => readFileSync(file, 'utf8');
 const code = (file: string) => read(file).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 
 /* ① */
-check('① 04b 홈 하단 링크 줄 — FAB 자리(우 104px)를 390 포함 모든 폭에서 비운다 · 390 가운데 정렬 유지 · 380 이하 좌측 정렬 · 두 링크 44px 누름 띠(after h-11) · 32px 보이는 높이 유지', () => {
+/* v23.141 ② — 우측 104px 비움을 FAB 세로 띠가 가까울 때만(동적) 켜는 계약으로 갱신. */
+check('① 04b 홈 하단 링크 줄 — FAB 자리(우 104px)는 FAB 세로 띠가 가까울 때만 켜고 그 밖엔 가운데 정렬(v23.141 ② · 380 이하 좌측 정렬 유지 · data-footer-near-fab · 두 링크 44px 누름 띠 after h-11 · 32px 보이는 높이 유지)', () => {
   const h = code('src/components/HomeScreen.tsx');
   const rowAt = h.indexOf('data-testid="home-footer-row"');
   ok(rowAt > 0, 'home-footer-row 가 없다');
-  const row = h.slice(rowAt - 520, rowAt + 60);
-  ok(/justify-center gap-x-3 gap-y-3\.5 pr-\[104px\] max-\[380px\]:mt-1 max-\[380px\]:justify-start max-\[380px\]:gap-1\.5 max-\[380px\]:pr-\[104px\]/.test(row), '행 클래스가 390 우측 104px 비움 + 380 이하 좌측 정렬이 아니다');
+  const row = h.slice(rowAt - 620, rowAt + 80);
+  ok(/justify-center gap-x-3 gap-y-3\.5 max-\[380px\]:mt-1 max-\[380px\]:justify-start max-\[380px\]:gap-1\.5 max-\[380px\]:pr-\[104px\] \$\{footerNearFab \? 'pr-\[104px\]' : ''\}/.test(row), '행 클래스가 동적 pr-[104px](가까울 때만) + 380 이하 좌측 정렬이 아니다');
+  ok(/data-footer-near-fab=\{footerNearFab \? 'true' : 'false'\}/.test(h), 'data-footer-near-fab 표식이 없다');
+  ok(/r\.top < f\.bottom \+ 24 && r\.bottom > f\.top - 24/.test(h), 'FAB 세로 띠±24px 근접 판정이 아니다');
+  ok(/window\.addEventListener\('scroll', measureFooterNearFab/.test(h) && /ResizeObserver/.test(h), '스크롤·리사이즈 측정이 없다');
   ok(/gap-y-3\.5/.test(row), '줄바꿈 시 44px 누름 띠가 겹치지 않게 gap-y 14px 가 아니다');
-  ok(row.indexOf('pr-[104px]') < row.indexOf('max-[380px]:pr-[104px]'), '공통 pr-[104px] 가 380 이하 규칙 앞에 없다');
+  ok(row.indexOf('max-[380px]:pr-[104px]') < row.indexOf("${footerNearFab ? 'pr-[104px]'"), '380 이하 정적 규칙이 동적 pr 규칙 앞에 있어야 한다');
   const ft = h.slice(h.indexOf('data-testid="home-store-footer"') - 700, h.indexOf('data-testid="home-store-footer"'));
   const pwaAt = h.lastIndexOf('data-testid="home-pwa-hint"');
   const pwa = h.slice(pwaAt - 800, pwaAt);
@@ -47,7 +51,8 @@ check('① 04b 홈 하단 링크 줄 — FAB 자리(우 104px)를 390 포함 모
     ok(/text-\[12px\] font-semibold text-ink-soft underline decoration-\[#C5CED9\] underline-offset-2 active:bg-\[#F2F4F6\] max-\[380px\]:px-2"/.test(block), `${label} — 기존 링크 스타일 계약이 깨졌다`);
   }
   ok(read('src/components/HomeScreen.tsx').includes('v23.140 ①'), 'v23.140 ① 근거 주석이 없다');
-  return 'row: justify-center + pr-[104px](390 포함) · 380 이하 start · 두 링크 after h-11(44px) + min-h 32px';
+  ok(read('src/components/HomeScreen.tsx').includes('v23.141 ②'), 'v23.141 ② 근거 주석이 없다');
+  return 'row: justify-center · FAB ±24px 가까울 때만 pr-[104px](v23.141 ②) · 380 이하 start · 두 링크 after h-11(44px) + min-h 32px';
 });
 
 /* ② */
@@ -60,7 +65,7 @@ check('② 날짜 전환에 견고한 라이브 검증(v23140-live-shots) — 12
   ok(/const ok360 = gap360 >= 24 && \(maxScroll360 <= 0 \|\| gap360 <= 36\);/.test(ls), '⑮-1 계약이 스크롤 가능/불가 무관이 아니다');
   ok(/newplan-quickcity-seoul/.test(ls), '⑤-b 가 서울 새 일정(다음 주 토요일)으로 날씨 카드를 확인하지 않는다');
   ok(/surfaces/.test(ls) && /heroExample/.test(ls) && /exSurf\.length/.test(ls), '④-e/⑮-3/⑮-4 가 예시의 히어로/카드 두 상태를 다루지 않는다');
-  ok(ls.includes('v23.140 ①'), '04b FAB 겹침 실측(v23.140 ①)이 라이브 스크립트에 없다');
+  ok(ls.includes('v23.141 ①'), '04b FAB 겹침 실측(v23.141 ①)이 라이브 스크립트에 없다');
   return 'v23140-live-shots: ④-e 상태 분기 · ⑮-0/1 scrollH 기반 · ⑮-3/4 히어로 겸용 · ⑤-b 서울 새 일정 · 04b FAB 겹침 신규';
 });
 
@@ -107,21 +112,21 @@ check("⑤ 게스트 이전 안내 5곳 중복 점검 기록 — 서로 다른 �
 });
 
 /* ⑥ */
-check('⑥ 버전·서비스 워커 표기 일치 · 0.8.140 (v23.140) · 검사 3종 등록 · v23140 스크립트 등록', () => {
+check('⑥ 버전·서비스 워커 표기 일치 · 0.8.141 (v23.141) · 검사 3종 등록 · v23140 스크립트 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
   ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(/^v23\.140$/.test(BUILD_TAG), BUILD_TAG);
-  ok(pkg.version === '0.8.140', pkg.version);
+  ok(/^v23\.141$/.test(BUILD_TAG), BUILD_TAG);
+  ok(pkg.version === '0.8.141', pkg.version);
   const scripts = JSON.stringify(pkg.scripts);
   ok(scripts.includes('verify:v23140:unit') && scripts.includes('verify:v23140') && scripts.includes('v23140-live-shots'), 'v23140 검사 스크립트 등록이 없다');
   ok(scripts.includes('verify:v23140:unit') && pkg.scripts['verify:v23140:unit'].includes('v23140-unit-entry.ts'), 'unit 엔트리가 다르다');
-  return `0.8.140 (v23.140) · sw ${SW_CACHE_VERSION} · verify:v23140:unit / verify:v23140 / v23140-live-shots 등록`;
+  return `0.8.141 (v23.141) · sw ${SW_CACHE_VERSION} · verify:v23140:unit / verify:v23140 / v23140-live-shots 등록`;
 });
 
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.140 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.141 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

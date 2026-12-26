@@ -692,3 +692,13 @@ html[data-top-toast='hint'] .plan-toast-spacer {
 html[data-top-toast] [data-testid='live-hint'] {
   display: none;
 }
+
+/* v23.141 ③ — 하단 탭(내 일정·공동보관함·마이 / 일정·준비물·N빵 정산) 비활성 라벨 대비.
+   v23.140 까지 text-ink-faint(#B0B8C1)는 흰 바탕 2.01:1 · #F4F6F9 1.85:1 로 WCAG AA 4.5:1 미달이었다.
+   #5F6B7A 는 #F4F6F9 5.04:1 · 흰 바탕 5.58:1. 다크 모드는 #9aa4b0. */
+.text-tab-idle {
+  color: #5f6b7a;
+}
+html.dark .text-tab-idle {
+  color: #9aa4b0;
+}

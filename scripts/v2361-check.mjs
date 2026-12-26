@@ -250,8 +250,8 @@ try {
     `토글 h=${closed.toggle?.h} · "${closed.toggle?.text}" · 배지=${closed.source ? '있음' : '없음'}`,
   );
   record(
-    '③ 기본 지도 높이 248px — 지도 가시 면적이 v23.60(226)보다 넓다',
-    (closed.mapH ?? 0) >= 240 && (closed.mapH ?? 0) <= 260,
+    '③ 기본 지도 높이 300px(v23.141 ① · 248→300) — 지도 가시 면적이 v23.60(226)·v23.141(248)보다 넓다',
+    (closed.mapH ?? 0) >= 290 && (closed.mapH ?? 0) <= 310,
     `지도 h=${closed.mapH}px`,
   );
   await p.getByTestId('map-note').scrollIntoViewIfNeeded().catch(() => undefined);

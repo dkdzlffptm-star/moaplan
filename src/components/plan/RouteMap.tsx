@@ -275,7 +275,12 @@ export function RouteMap({
    * 높이를 늘려도 위 내용이 밀리지 않고, 핀·동선을 볼 수 있는 면적만 22px(약 10%) 넓어진다.
    * 손가락 6px 오차·조절 핸들·저장값("moaplan.mapHeight.route") 계약은 그대로.
    */
-  const [mapHeight, setMapHeight, resetMapHeight] = useMapHeight('moaplan.mapHeight.route', 248);
+  /*
+   * v23.141 ① — 지도 화면 세로 밀도 다이어트: 구간 칩 4줄(173px)을 가로 스크롤 한 줄(44px)로 접어
+   * 129px 를 돌려받고, 그 몫을 지도 캔버스에 준다 — 기본 높이 248→300 (+52px · +21%).
+   * 카드 전체 높이는 671→594px 로 줄고 지도 비율은 37→약 50% 로 올라간다. 저장 키·조절 핸들 계약은 그대로다.
+   */
+  const [mapHeight, setMapHeight, resetMapHeight] = useMapHeight('moaplan.mapHeight.route', 300);
   /**
    * v23.62 ② — **지도 크게 보기(몰입)** 동선.
    * v23.61 은 기본 높이를 22px 늘렸지만 3자 평가는 "여전히 손으로 만질 자리가 좁다"였다(Gemini 3순위).
@@ -1008,9 +1013,20 @@ export function RouteMap({
       )}
 
       {show && segments.length > 0 && (
-        /* v23.48 ① (교차검증 반영) — 칩이 여러 줄로 접힐 때 위아래 누르는 띠가 겹치지 않도록
-           줄 간격을 gap-y-3(12px)으로 벌리고, 보이는 높이를 32px·띠를 ±6px(44px)로 맞춘다. */
-        <div className="flex flex-wrap gap-x-1 gap-y-3 border-t border-[#F2F4F6] px-3 py-1" data-testid="route-map-segments">
+        /*
+         * v23.141 ① — 구간 칩 4줄(173px) → 가로 스크롤 한 줄(44px · 129px 절감).
+         * 한 줄에 보이는 건 첫 구간뿐이고 오른쪽 끝에 다음 칩이 살짝 걸쳐 '옆으로 넘길 수 있다'는 신호를 준다.
+         * 보이는 높이 32px·누름 띠 ±6px(44px)는 그대로 — 컨테이너 위아래 여백을 6px(py-1.5)로 맞춰
+         * 가로 스크롤 컨테이너(overflow-x-auto)가 누름 띠를 위아래로 자르지 않게 한다(32+6+6=44).
+         * 스크롤바는 숨기고(firefox·webkit) 칩마다 snap-start 로 한 칸씩 멈춘다. overscroll-x-contain 으로
+         * 끝에서 브라우저 뒤로가기 제스처를 막는다(touch-pan-x 는 세로 스크롤을 막으므로 쓰지 않는다 — Gemini [하] 부분 반영 ·
+         * 칩 줄은 지도 위가 아니라 아래라 지도 팬과도 겹치지 않는다).
+         */
+        <div
+          className="flex snap-x snap-proximity gap-1.5 overflow-x-auto overscroll-x-contain border-t border-[#F2F4F6] px-3 py-1.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          data-testid="route-map-segments"
+          aria-label={trText('구간별 거리와 길찾기 — 옆으로 넘겨 보기', 'Leg distances and directions — swipe sideways')}
+        >
           {segments.map((seg) => (
             <a
               key={`${seg.from}-${seg.to}`}
@@ -1021,7 +1037,7 @@ export function RouteMap({
               )}
               target="_blank"
               rel="noreferrer"
-              className="relative inline-flex min-h-[32px] items-center gap-1 rounded-full bg-brand-50/70 px-2 py-0.5 text-[12px] font-semibold text-brand-700 after:absolute after:-bottom-[6px] after:-top-[6px] after:left-0 after:right-0 after:content-['']"
+              className="relative inline-flex min-h-[32px] shrink-0 snap-start items-center gap-1 whitespace-nowrap rounded-full bg-brand-50/70 px-2 py-0.5 text-[12px] font-semibold text-brand-700 after:absolute after:-bottom-[6px] after:-top-[6px] after:left-0 after:right-0 after:content-['']"
               data-testid="route-map-seg"
               aria-label={trText(
                 `${seg.fromTitle}에서 ${seg.toTitle}까지 추정 ${routeGapLabel(seg.km, seg.fromTitle, seg.toTitle)} · 실제 길찾기 열기`,

@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.140', BUILD_TAG);
-  ok(pkg.version === '0.8.140', pkg.version);
+  ok(BUILD_TAG === 'v23.141', BUILD_TAG);
+  ok(pkg.version === '0.8.141', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -149,7 +149,7 @@ check("⑥ 게스트 백업 3단계 — '백업 저장 → 로그인 → 복원'
   for (const word of ['백업 저장', '로그인', '복원']) ok(line.includes(word), `3단계에 '${word}' 가 없다`);
   ok(/→/.test(line), '단계 사이 화살표가 없다');
   ok(/flex flex-wrap items-center/.test(line), '3단계가 한 줄 흐름으로 배치되지 않았다');
-  /* v23.140 ② — '자세히 보기'(3단 설명)가 맨 아래로 내려가 steps 앞에 있지는 않다. 단계 줄은 안전 섹션 안·마지막 백업·확인 버튼 앞에 그대로. */
+  /* v23.141 ② — '자세히 보기'(3단 설명)가 맨 아래로 내려가 steps 앞에 있지는 않다. 단계 줄은 안전 섹션 안·마지막 백업·확인 버튼 앞에 그대로. */
   ok(sheet.indexOf('data-testid="guest-sheet-steps"') > sheet.indexOf('data-testid="guest-sheet-safe-card"') && sheet.indexOf('data-testid="guest-sheet-steps"') < sheet.indexOf('data-testid="guest-sheet-last-backup"'),
     '3단계 줄이 안전 섹션 안(마지막 백업·확인 앞) 제자리가 아니다');
   for (const keep of ['data-testid="guest-sheet-backup-confirm"', 'data-testid="guest-sheet-backup-confirmed"', 'data-testid="guest-sheet-last-backup"', 'data-testid="guest-sheet-login-note"', 'data-testid="guest-sheet-backup"', 'data-testid="guest-save-sheet"']) {

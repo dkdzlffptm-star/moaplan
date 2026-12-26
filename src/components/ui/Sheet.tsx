@@ -30,13 +30,67 @@ export function Sheet({ open, onClose, title, subtitle, children, footer, escape
   closeRef.current = onClose;
   const escapeRef = useRef(escapeDisabled);
   escapeRef.current = escapeDisabled;
+  const dialogRef = useRef<HTMLDivElement | null>(null);
   /** 키보드가 올라오면 visual viewport 가 줄어든다 — 시트 바닥을 그 위로 올린다. */
   const [viewport, setViewport] = useState<{ height: number; bottom: number } | null>(null);
+
+  /*
+   * v23.141 ③ — 모달과 같은 포커스 계약: 열면 시트 안으로 포커스를 옮기고(내용의 autoFocus 가 있으면 그대로),
+   * 닫으면 열기 전 요소로 돌려보낸다. Tab 은 시트 안에서만 돈다.
+   */
+  useEffect(() => {
+    if (!open) return;
+    const prev = document.activeElement as HTMLElement | null;
+    const dlg = dialogRef.current;
+    if (dlg && !dlg.contains(document.activeElement)) {
+      try {
+        dlg.focus({ preventScroll: true });
+      } catch {
+        dlg.focus();
+      }
+    }
+    return () => {
+      if (prev && typeof prev.focus === 'function' && document.contains(prev)) {
+        try {
+          prev.focus({ preventScroll: true });
+        } catch {
+          prev.focus();
+        }
+      }
+    };
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !escapeRef.current) closeRef.current();
+      if (e.key === 'Escape' && !escapeRef.current) {
+        closeRef.current();
+        return;
+      }
+      if (e.key !== 'Tab') return;
+      const dlg = dialogRef.current;
+      if (!dlg) return;
+      const items = (Array.from(dlg.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')) as HTMLElement[]).filter((el) => {
+        const r = el.getBoundingClientRect();
+        return r.width > 0 || r.height > 0;
+      });
+      if (items.length === 0) {
+        e.preventDefault();
+        dlg.focus();
+        return;
+      }
+      const first = items[0];
+      const last = items[items.length - 1];
+      const active = document.activeElement as HTMLElement | null;
+      if (e.shiftKey) {
+        if (active === first || active === dlg || !dlg.contains(active)) {
+          e.preventDefault();
+          last.focus();
+        }
+      } else if (active === last) {
+        e.preventDefault();
+        first.focus();
+      }
     };
     document.addEventListener('keydown', onKey);
     openSheetCount += 1;
@@ -79,7 +133,9 @@ export function Sheet({ open, onClose, title, subtitle, children, footer, escape
   return createPortal(
     <div className="fixed inset-0 z-[900] flex justify-center bg-[#0B1220]/65 backdrop-blur-[4px] animate-fade-in" onClick={onClose}>
       <div
-        className={`absolute flex w-full max-w-[480px] flex-col overflow-hidden rounded-t-[24px] bg-white shadow-sheet animate-sheet-up ${
+        ref={dialogRef}
+        tabIndex={-1}
+        className={`absolute flex w-full max-w-[480px] flex-col overflow-hidden rounded-t-[24px] bg-white shadow-sheet animate-sheet-up outline-none ${
           size === 'tall' ? 'h-[92dvh]' : 'max-h-[92dvh]'
         }`}
         style={{

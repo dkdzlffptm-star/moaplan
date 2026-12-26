@@ -1,10 +1,10 @@
 /**
- * v23.140 화면 검증 (데모, 390×844 · 360×800) — 디자인·UI 개편 6탄(무료·웹).
+ * v23.141 화면 검증 (데모, 390×844 · 360×800) — 디자인·UI 개편 6탄(무료·웹).
  *   ① 05b 390px 하단 메타 간격 — 구분 점(·)과 '↻ 패스 복원' 알약 사이 4px+ · 390 한 줄 / 360 두 줄 · 32px 알약
  *   ② 03c 핀 팝업 자동 자리 — 다른 핀을 가리면 핀 아래(또는 좌우 ±44px)로 · 겹침 0 · 꼬리 뒤집기 · 지도 안 · 넘침 0
  *   ③ 03c 팝업 닫기 버튼 — 28×28 · aria-label '장소 정보 닫기' · 누르면 바로 닫힘
  *   ④ 03c 배지 근거 줄바꿈 — '거리·도보는'·'영업시간·평점은' 어절이 한 줄(nowrap span) · innerText 원문 유지
- *   ⑤ 버전 0.8.140 (v23.140) · pageerror 0
+ *   ⑤ 버전 0.8.141 (v23.141) · pageerror 0
  *
  *   npm run build:demo && npm run verify:v23138
  */
@@ -156,7 +156,7 @@ try {
         ? Boolean(F.dot) && F.dot.display !== 'none' && F.dot.w >= 2 && F.dot.l - F.hint.r >= 3 && F.restore.l - F.dot.r >= 3 && Math.abs(center(F.hint) - center(F.restore)) <= 4 && (F.meta?.h ?? 99) <= 34
         : F.dot?.display === 'none' && Math.abs(center(F.hint) - center(F.restore)) > 4 && (F.restore?.t ?? 0) >= (F.hint?.b ?? 9999) - 1 && (F.meta?.h ?? 99) <= 50;
       record(
-        `①-${w} 05b 하단 메타 간격(v23.140 ③) — ${w === 390 ? '힌트↔점 ≥3 · 점↔알약 ≥3 (4px씩) · 한 줄' : '점 숨김 · 두 줄 접힘'} · 알약 68×32 · sticky ≤ ${w === 390 ? 170 : 185} · 넘침 0`,
+        `①-${w} 05b 하단 메타 간격(v23.141 ③) — ${w === 390 ? '힌트↔점 ≥3 · 점↔알약 ≥3 (4px씩) · 한 줄' : '점 숨김 · 두 줄 접힘'} · 알약 68×32 · sticky ≤ ${w === 390 ? 170 : 185} · 넘침 0`,
         baseOk && okRow,
         F.hint ? `hint ${F.hint.l}~${F.hint.r} · dot ${F.dot?.l}~${F.dot?.r}(${F.dot?.w}px, ${F.dot?.display}) · restore ${F.restore?.l}~${F.restore?.r} ${F.restore?.w}×${F.restore?.h} · gaps ${F.dot ? `${(F.dot.l - F.hint.r)}/${(F.restore.l - F.dot.r)}` : 'n/a'} · meta h=${F.meta?.h} · sticky=${F.stickyH} · dlgH=${F.dlgH}` : '없음',
       );
@@ -264,7 +264,7 @@ try {
       const found = need.every((t) => B?.spans.some((s) => s.text === t && s.ws === 'nowrap' && s.h <= 18));
       const sameLine = Boolean(B && need.every((t) => { const hit = B.spans.filter((s) => s.text === t); return hit.length > 0 && hit.every((s) => Math.abs(s.t - hit[0].t) <= 1); }) && B.spans.filter((s) => need.includes(s.text)).every((s) => Math.abs(s.t - B.spans.find((x) => need.includes(x.text)).t) <= 1));
       record(
-        `④-${w} 03c 배지 근거 줄바꿈(v23.140 ②) — '거리·도보는'·'영업시간·평점은' nowrap 한 덩어리(한 줄 높이 ≤18) · 근거 상자 2줄(h ≤ 42) · innerText 원문 유지 · 넘침 0`,
+        `④-${w} 03c 배지 근거 줄바꿈(v23.141 ②) — '거리·도보는'·'영업시간·평점은' nowrap 한 덩어리(한 줄 높이 ≤18) · 근거 상자 2줄(h ≤ 42) · innerText 원문 유지 · 넘침 0`,
         Boolean(B) && B?.text === 'OpenStreetMap(오픈스트리트맵) · 무료 공개 지도예요. 거리·도보는 어림값이고 영업시간·평점은 담기지 않아요.' && B?.strong === '거리·도보는 어림값이고 영업시간·평점은 담기지 않아요.' && found && sameLine && (B?.h ?? 999) <= 42 && (B?.scrollW ?? 999) <= w && (B?.right ?? 9999) <= w,
         B ? `h=${B.h} spans=${B.spans.map((s) => `${s.text}(${s.w}×${s.h}@${s.t},${s.ws})`).join(' / ')} sameLine=${sameLine} scrollW=${B.scrollW}` : '근거 상자 없음',
       );
@@ -304,5 +304,5 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.140 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.141 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;
