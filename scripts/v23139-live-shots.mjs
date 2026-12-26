@@ -2370,7 +2370,10 @@ try {
     const root = document.querySelector('[data-testid="guest-save-sheet"]');
     if (!dlg || !root) return null;
     const one = (id) => { const el = document.querySelector(`[data-testid="${id}"]`); if (!el) return null; const r = el.getBoundingClientRect(); const cs = getComputedStyle(el); return { t: Math.round(r.top), b: Math.round(r.bottom), bg: cs.backgroundColor, shadow: cs.boxShadow, borderTop: parseFloat(cs.borderTopWidth) || 0 }; };
+    /* 닫힌 details(로그인 접기) 안의 버튼은 content-visibility:hidden 이라 레이아웃 상자가 남는다 → 제외한다. */
+    const inClosedDetails = (el) => { let p2 = el.parentElement; while (p2) { if (p2.tagName === 'DETAILS' && !p2.hasAttribute('open')) return true; p2 = p2.parentElement; } return false; };
     const boxes = [...root.querySelectorAll('*')].filter((el) => {
+      if (inClosedDetails(el)) return false;
       const cs = getComputedStyle(el); const r = el.getBoundingClientRect();
       if (r.height < 24 || r.width < 60 || el.children.length === 0) return false;
       const rad = parseFloat(cs.borderTopLeftRadius) || 0;

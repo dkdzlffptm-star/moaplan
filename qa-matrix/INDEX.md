@@ -832,3 +832,24 @@
 | 배포 | main `5856e9a` → Vercel `assets/index-Bkq701VQ.js`(CSS `index-DlRVHD7f.css`) · gh-pages `assets/index-CfOvgTnS.js`(CSS `index-BE1qYk7k.css`) · 둘 다 0.8.138 (v23.138) · SW `moaplan-v23.138` |
 | 다음 후보 | v23.139: ① (Gemini 신규) 03c 팝업 하단 ↔ OSM 저작권 바 미세 겹침 inset 보정 ② (Gemini 2회 연속) 05-guest-save-sheet 7개 레이어 인지 부하 다이어트 ③ (GPT·Haiku) 첫 사용 흐름 + 게스트 수동 이전 1줄 안내(중복 점검 후) ④ (Haiku) 실사용자 5~10명 과제 테스트 스크립트 ⑤ (Haiku) 외부 지도 길찾기 링크 출발·도착 좌표 채우기 ⑥ 구글맵 데모 키 회복 시 실지도 캡처 |
 | 산출물 | `qa-results/external_ai_evaluation_v23138.md` · `.v23138_eval_prompt_b1/b2/text.md` · `.v23138_eval_gemini_img.md` / `_gpt_text.md` / `_haiku_text.md` · `.v23138_gemini_review_raw.md` · `.v23138_src.diff` · `qa-results/v23138-live-1x/`(48장) · `scripts/v23138-*.{ts,mjs}` · `scripts/_pick-round14b12-unit.mjs` · `scripts/_pick-round22b2.mjs` |
+
+## v23.139 (0.8.139) — 2026-12-27 00:32 정기 회차 · **디자인·UI 개편 7탄** (1시간 주기 · 완료)
+
+| 항목 | 내용 |
+| --- | --- |
+| 회차 연원 | 2026-12-26 22:32 정기 회차(`scheduled-actions/🧪-모아플랜-정기-테스트/runs/20261226T133241Z`) · 사용자 12-26 05:28 "디자인 및 사용자ui를 사용자 친화적이게 대폭 개선해줘" 7탄 · 12-25 12:26 목표 9.5 · 14:31 가중치 20/40/40 · 12-22 19:50 무료·웹 범위 |
+| 기준선 | v23.138(0.8.138) 3자 가중 8.04(8.0) · 단순 8.23 · Gemini 9.2 / GPT-6 Luna 8.4 / Haiku 5.5 7.1 · 목표 9.5까지 −1.46 |
+| ① 03c 핀 팝업 하단 inset | **LeafletMap.tsx** — 확대/축소 버튼 회피까지 끝난 최종 팬(rect−panX/panY) 기준으로 `.leaflet-control-attribution` 과 가로 겹침이면 `bottomInset = max(0, round(map.bottom−2−(attr.top−4)))` · 하단이 바 위 4px 보다 아래면 `fixY` 를 위 경계(map.top+2) 지키는 선에서 같은 `panBy` 1회에 합산 · `data-mp-popup-bottom-inset`. 실측 390 wrap 96,416~327,464 · attr 468 · **4px**(전 −6) · 360 66,393~297,442 · attr 446 · **4px**(전 −6) · 다른 핀 0 · 확대 버튼 0 · 지도 안 |
+| ② 05-guest-save-sheet 인지 부하 다이어트 | **GuestSaveSheet.tsx** — 헤더 워시·회색 알약 → 평문 12px 줄 · 요약 평평한 흰 한 줄(13px extrabold) · 안전 카드 #F3F8FF 박스 → 1px hairline 구분선(배경 투명) · 로그인 접기 평평한 줄(윗선 제거) · '자세히 보기'(details) 버튼 묶음 아래 맨 아래로 · 시각 박스 4 → 주 CTA 1. 실측 390 448→**433** · 360 466→**433** · 스크롤 0 · 사실·경로·단계 칩/막대·testid 유지 |
+| ③ 후보 기각 | '첫 사용 흐름 안내 + 게스트 수동 이전 1줄' — 기존 5곳(home-flow-guide · SuperappTour 3단계 · login-guest-backup-note · GuestRestorePrompt · 06b me-guest-restore-hint/me-backup-guest-line)과 중복 → 코드 없음 |
+| ④ 후보 이미 충족 | '외부 지도 길찾기 링크 출발·도착 좌표' — mapLinks.ts 카카오 link/by(이름,lat,lng/…) · 네이버 directions(출발·도착 lng,lat,이름) · 구글 origin/destination/waypoints 로 이미 충족, verify:directions 26/26 |
+| ⑤ 외부 API | 구글맵 데모 키 **일일 한도 소진 지속**(Maps Demo Key limit reached · data-map-active=basic → OSM 폴백) · Open-Meteo HTTP 200 정상(자정 전환으로 12.26 예보는 '예보 범위 밖' 카드 · 이번 이미지 세트에서 제외) |
+| 구계약 갱신 | 버전 리터럴(0.8.139/v23.139) · v23101/23115/23134/23137 unit(평평한 시트) · v2367/2381/2386/2387 unit(자세히 맨 아래·접기 윗선) · v23102/23103/23115 check safeBg 투명·pill white |
+| 검증 | build:demo · verify:directions **26/26** · 단위 **106종 실패 0**(신규 verify:v23139:unit 5/5 · verify:v23139 8/8) · 화면 회귀 **104종 104/104**(신규 verify:v23139 8/8 · 폰트 Pretendard 일시 로드 실패 플레이크 8건은 재실행 통과) · verify:ui 42/0 · verify:qa 49/0 · verify:pages 44/44 · verify:v2334 13/13 · directions:live 17/17 · invite 47/47 · 라이브 **v23139-live-shots 158/164**(실패 6건 = KST 자정 전환으로 12.26 예시 '성수동'이 '종료된 일정'으로 접힌 날짜 전환 효과 · v23.138 회차는 162/162) |
+| 분할 누적 | 단위 **15라운드 1차 1,900/1,900**(새 순환 · seed 0x15b1 · 475×4 · 잔여 풀 22,437 · 앱 결함 0) · A10 실서버 **22라운드 3차 180/180**(r22b3 rls 126·limit 28·rpc 26 · c1 90 168s · c2 90 166s → 22라운드 540/1,004 · 잔여 464) |
+| 교차검증 | Gemini 코드 리뷰(`.v23139_gemini_review_raw.md` · gemini-3.5-flash-lite 503 재시도 뒤 · diff 225줄) — **[상]0 [중]1 [하]1 전부 반영**(최종 panX 기준 재판정 · 접기 윗선 중복 제거) |
+| 외부 평가 | Gemini Pro 이미지 20장 **9.1**(9.0/9.2/9.2/9.1/9.0/9.1 · 1차 9.1→2차 교차 9.1 · UI/UX 9.0→9.2 · 9.2→−0.1) · GPT-6 Luna **8.2**(8.2/8.8/8.4/8.0/7.4/8.2 · 8.4→−0.2) · Haiku 5.5 **7.5**(7.5/8.0/7.8/7.5/6.5/7.5 · 7.1→+0.4) → **공식 가중 8.04→8.10(+0.06)** · 단순 8.23→8.27(+0.04) · 목표 9.5까지 가중 **−1.40** |
+| DB | `auth.users` **7계정 유지**(보호 7/7 · 보호 외 0 · A10 22r3 게스트 204×3 · 라이브 164 검사 게스트 204 → sweep) |
+| 배포 | main `d50e820` → Vercel `assets/index-bmB0wp33.js`(CSS `index-BQPzzBqY.css`) · gh-pages `assets/index-CHZG0kwX.js`(CSS `index-zCHRmTmR.css`) · 둘 다 0.8.139 (v23.139) · SW `moaplan-v23.139` |
+| 다음 후보 | v23.140: ① (Gemini 신규 화면 결함) 종료된 일정 펼침 상태에서 `+ 새 일정` FAB 이 '홈 화면에 추가' 링크 우측 끝을 가림 ② (Gemini·Haiku) 날짜 전환에 견고한 라이브 스크립트·예시 날짜 ③ (GPT·Haiku) 게스트 이전 흐름 한 곳으로 묶기 ④ (Haiku) 해외 장소 카드 빈 정보 상태 문구 ⑤ (GPT) 접근성·실기기 점검 테스트 ⑥ (Haiku) 핵심 퍼널 익명 측정 |
+| 산출물 | `qa-results/external_ai_evaluation_v23139.md` · `.v23139_eval_prompt_b1/b2/text.md` · `.v23139_eval_gemini_img.md` / `_gpt_text.md` / `_haiku_text.md` · `.v23139_gemini_review_raw.md` · `.v23139_src.diff` · `qa-results/v23139-live-1x/`(49장) · `scripts/v23139-*.{ts,mjs}` · `scripts/_mk-v23139-1x.mjs` · `scripts/_run-v23139-*.{sh,mjs}` · `scripts/_pick-round15b1-unit.mjs` · `scripts/_pick-round22b3.mjs` |
