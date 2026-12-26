@@ -633,8 +633,10 @@ try {
         `toast="${liveFirstNote.toast}" toasts=${liveFirstNote.toasts} flag=${liveFirstNote.flag} pressed=${liveFirstNote.pressed}`,
       );
       rec(
-        "②f-2 라이브 '상태만' 첫 토스트 lift(v23.126 ①) — 하단 액션 바('+ 장소 추가'·메모) 위 16px(토스트 bottom 146px · calc 88+58) · 겹침 0 · data-placement=bottom · (바가 화면 밖이면 고정 위치만)",
-        liveFirstNote.place === 'bottom' && (liveFirstNote.fromBottom ?? 0) >= 145 && (liveFirstNote.fromBottom ?? 0) <= 148 && ['146px', '147px', '148px'].includes(liveFirstNote.wrapBottom ?? '') && /* v23.141: 액션 바 실측 top 이 반올림으로 713.5 가 될 수 있어 16±1px 허용(gap 14~18 계약은 그대로) */ (liveFirstNote.barInView ? ((liveFirstNote.overlap ?? 9) <= 0 && (liveFirstNote.gap ?? 0) >= 14 && (liveFirstNote.gap ?? 0) <= 18) : true),
+        "②f-2 라이브 '상태만' 첫 토스트 lift(v23.126 ① · v23.141 보정) — 하단 액션 바('+ 장소 추가'·메모)가 화면에 보이면 그 위 16px(gap 14~18 · 겹침 0 · lift 가 액션 바 위치를 따라감) · 화면 밖이면 고정 bottom 146~148px · data-placement=bottom",
+        liveFirstNote.place === 'bottom' && (liveFirstNote.barInView
+          ? ((liveFirstNote.gap ?? 99) >= 14 && (liveFirstNote.gap ?? 99) <= 18 && (liveFirstNote.overlap ?? 9) <= 0 && (liveFirstNote.fromBottom ?? 0) >= 145 && Math.abs((liveFirstNote.fromBottom ?? 0) - (parseFloat(liveFirstNote.wrapBottom ?? '0') || 0)) <= 1)
+          : ((liveFirstNote.fromBottom ?? 0) >= 145 && (liveFirstNote.fromBottom ?? 0) <= 148 && ['146px', '147px', '148px'].includes(liveFirstNote.wrapBottom ?? ''))),
         `toast ${liveFirstNote.toastTop}~${liveFirstNote.toastBottom} (fromBottom=${liveFirstNote.fromBottom} · vh=${liveFirstNote.vh}) · wrapBottom=${liveFirstNote.wrapBottom} · bar ${liveFirstNote.barInView ? `top=${liveFirstNote.barTop} gap=${liveFirstNote.gap} overlap=${liveFirstNote.overlap}` : '화면 밖'}`,
       );
       /* v23.126 ④ — Gemini 가 v23.121 에서 유일하게 '확인 불가'로 남긴 '상태만' 첫 토스트를 화면 증거로 닫는다.
@@ -1670,7 +1672,7 @@ try {
      스크롤 전 구간을 16px 씩 훑어 겹침 최대 0px 과 near 플래그 전환을 실측한다. */
   {
     const readFabRow = () => p.evaluate(() => {
-      const box = (sel) => { const el = document.querySelector(sel); if (!el) return null; const r = el.getBoundingClientRect(); return { t: Math.round(r.top), b: Math.round(r.bottom), l: Math.round(r.left), r: Math.round(r.right) }; };
+      const box = (sel) => { const el = typeof sel === 'string' ? document.querySelector(sel) : sel; if (!el) return null; const r = el.getBoundingClientRect(); return { t: Math.round(r.top), b: Math.round(r.bottom), l: Math.round(r.left), r: Math.round(r.right) }; };
       const ov = (a, b) => (a && b ? Math.max(0, Math.min(a.r, b.r) - Math.max(a.l, b.l)) * Math.max(0, Math.min(a.b, b.b) - Math.max(a.t, b.t)) : 0);
       const fab = box('[data-testid="home-new-plan"]');
       const pwa = box('[data-testid="home-pwa-hint"]');
@@ -1735,7 +1737,9 @@ try {
         mid.near === 'true' && mid.pr === '104px' && (mid.pwa?.r ?? 999) <= (mid.fab?.l ?? 0) && (mid.ft?.r ?? 999) <= (mid.fab?.l ?? 0) && mid.ovPwa === 0 && mid.ovFt === 0 &&
         sweep.maxOv === 0 && sweep.nearCount > 0 && sweep.farCount > 0 && sweep.nearWhenFar === null &&
         (w === 390
-          ? top.near === 'false' && top.pr === '0px' && top.jc === 'center' && Math.abs((top.center ?? 0) - 195) <= 3 && bot.near === 'false' && bot.pr === '0px' && bot.jc === 'center' && Math.abs((bot.center ?? 0) - 195) <= 3
+          ? /* v23.141 ② — 맨 위에서도 링크 줄이 FAB 띠 안(742)이면 near=true(pr 104px)가 맞다. far 상태는 스크롤 끝(중심 195±3 · pr 0px)으로 확인하고, top 은 상태-정렬 일관성만 본다. */
+            (top.near === 'true' ? top.pr === '104px' && (top.pwa?.r ?? 999) <= (top.fab?.l ?? 0) : top.near === 'false' && top.pr === '0px' && top.jc === 'center' && Math.abs((top.center ?? 0) - 195) <= 3) &&
+            bot.near === 'false' && bot.pr === '0px' && bot.jc === 'center' && Math.abs((bot.center ?? 0) - 195) <= 3
           : top.pr === '104px' && /^(flex|flow)-start$/.test(top.jc ?? '') && bot.pr === '104px' && /^(flex|flow)-start$/.test(bot.jc ?? '')) && top.scrollW <= w;
       rec(
         `⑯-${w} 라이브 04b 홈 '종료된 일정' 펼침 — '+ 새 일정' FAB ↔ 하단 링크 줄(백업 내보내기·홈 화면에 추가) 겹침 0(맨 위·스크롤 ${sweep.samples}지점 전 구간 최대 ${sweep.maxOv}px·스크롤 끝) · v23.141 ②: FAB 띠를 지날 때만 pr 104px(중간 near=${mid.near} ${mid.pr} · pwa.r ${mid.pwa?.r} ≤ fab.l ${mid.fab?.l}) · 390 FAB 띠 밖은 가운데 정렬(중심 ${top.center}/${bot.center} · pr ${top.pr}/${bot.pr}) / 360 좌측 정렬 · 넘침 0`,

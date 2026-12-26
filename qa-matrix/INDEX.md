@@ -854,6 +854,26 @@
 | 다음 후보 | v23.140: ① (Gemini 신규 화면 결함) 종료된 일정 펼침 상태에서 `+ 새 일정` FAB 이 '홈 화면에 추가' 링크 우측 끝을 가림 ② (Gemini·Haiku) 날짜 전환에 견고한 라이브 스크립트·예시 날짜 ③ (GPT·Haiku) 게스트 이전 흐름 한 곳으로 묶기 ④ (Haiku) 해외 장소 카드 빈 정보 상태 문구 ⑤ (GPT) 접근성·실기기 점검 테스트 ⑥ (Haiku) 핵심 퍼널 익명 측정 |
 | 산출물 | `qa-results/external_ai_evaluation_v23139.md` · `.v23139_eval_prompt_b1/b2/text.md` · `.v23139_eval_gemini_img.md` / `_gpt_text.md` / `_haiku_text.md` · `.v23139_gemini_review_raw.md` · `.v23139_src.diff` · `qa-results/v23139-live-1x/`(49장) · `scripts/v23139-*.{ts,mjs}` · `scripts/_mk-v23139-1x.mjs` · `scripts/_run-v23139-*.{sh,mjs}` · `scripts/_pick-round15b1-unit.mjs` · `scripts/_pick-round22b3.mjs` |
 
+## v23.141 (0.8.141) — 2026-12-27 06:55 정기 회차 · **디자인·UI 개편 9탄** (1시간 주기 · 완료)
+
+| 항목 | 내용 |
+| --- | --- |
+| 회차 연원 | 2026-12-26 19:32 정기 회차(`scheduled-actions/🧪-모아플랜-정기-테스트/runs/20261226T193241Z`) · 사용자 12-26 05:28 "디자인 및 사용자ui를 사용자 친화적이게 대폭 개선해줘" 9탄 · 12-25 12:26 목표 9.5 · 14:31 가중치 20/40/40 · 12-22 19:50 무료·웹 범위 |
+| 기준선 | v23.140(0.8.140) 3자 가중 7.94 · 단순 8.13 · Gemini 9.1 / GPT-6 Luna 8.5 / Haiku 5.5 6.8 · 목표 9.5까지 −1.56 |
+| ① 지도 세로 밀도 다이어트 | **RouteMap.tsx** 구간 칩 4줄(173px) → 가로 스크롤 한 줄(**45px** · snap · 스크롤바 숨김 · overscroll-x-contain · py-1.5 로 44px 누름 띠 보존 · aria-label) · 지도 캔버스 **248→300px**(+21%) · 카드 **671→595px** · 비율 **37→50.4%** · map-note 105 · 도크 64 그대로 · 첫 칩 뷰포트 안 + 다음 칩 살짝 걸침 · 넘침 0 |
+| ② 홈 하단 링크 무게중심 | **HomeScreen.tsx** FAB 세로 띠 ±24px 안일 때만 `pr-[104px]`(`data-footer-near-fab` · main/html/body ResizeObserver · scroll · resize) · 라이브 390 스크롤 끝·00-home 링크 중심 **143→196px**(화면 중심 195) · 16px 간격 65지점 겹침 **최대 0px** · FAB 띠 지날 때만 pr 104px(링크 우 242 ≤ FAB 좌 276) · 360 좌측 정렬 유지 |
+| ③ 접근성 자동 감사 | `_v23141_a11y_audit.mjs` — 이름 없는 아이콘 버튼 **0건** · **Modal·Sheet 포커스 이동·Tab 가둠·Escape 복귀**(실측 페이월 Tab 8회·시트 → FAB 복귀) · 하단 탭/서브탭 비활성 라벨 대비 **1.85→5.04:1**(`.text-tab-idle` #5F6B7A · 다크 #9aa4b0) · 남은 저대비 캡션(2.01~3.04:1)은 **기록만** |
+| ④ 팀 패스 가치 점검 | **이미 충분(코드 보강 없음)** — 접힘 화면에 3,900원 · 30일 · 최대 10명 · 자동 갱신 없음(30일 뒤 무료 복귀) 4사실 모두 존재(실측) |
+| ⑥ 외부 API | 구글맵 데모 키 **일일 한도 소진 지속**(Maps Demo Key limit reached · data-map-active=basic → OSM 폴백) · Open-Meteo HTTP 200 정상 |
+| 구계약 갱신 | 버전 리터럴(0.8.141/v23.141) · v2348·v23134·v2385 unit(구간 칩 한 줄) · v2361/62/77 check(지도 300) · v23102/03 check(첫 칩 우 ≤ 폭) · v23140 unit/check · v23126 check(동적 pr) · v23141-unit/check 신규 |
+| 검증 | build:demo · verify:directions **26/26** · 단위 **108종 실패 0**(신규 verify:v23141:unit 5/5) · 화면 회귀 **106종 106/106**(신규 verify:v23141 12/12 · conc 2 · 리뷰 반영 뒤 영향 12종 재실행) · verify:ui 42/0 · verify:qa 49/0 · verify:pages 44/44 · verify:v2334 13/13 · directions:live 17/17 · invite 47/47 · 라이브 **166/166**(신규 ⑯ 동적 · 04c-home-ended-fab-mid-390/360) · 1x 53장 |
+| 분할 누적 | 단위 **15라운드 3차 1,900/1,900**(seed 0x15b3 · 475×4 · 15b1·15b2 제외 풀 17,537 · 앱 결함 0 · 15r 누적 6,800/22,437) · A10 실서버 **22라운드 5차 284/284 → 22라운드 1,004/1,004 완주**(c1 95 · c2 95 · c3 94 · seed 0x22b5 · rls 198·rpc 41·limit 45) |
+| 교차검증 | Gemini 코드 리뷰(`.v23141_gemini_review_raw.md` · gemini-3.5-flash-lite 71.4s) — **[중]1 반영**(무의존성 useEffect 제거 → main ResizeObserver) · **[하]1 부분 반영**(overscroll-x-contain) · **[하]1 미채택**(touch-pan-x · rect 검사) |
+| 외부 평가 | Gemini Pro 이미지 20장 **9.1**(9.2/9.3/9.1/8.8/9.0/9.1 · 9.1→±0) · GPT-6 Luna **8.3**(8.2/8.8/8.5/8.2/7.3/8.3 · −0.2) · Haiku 5.5 **7.1**(6.8/7.8/7.4/7.6/5.8/7.1 · +0.3) → **공식 가중 7.94→7.98(+0.04)** · 단순 8.13→8.17 · 목표 9.5까지 −1.52 |
+| 배포 | main `068198d` → Vercel `assets/index-DrtGABfD.js`(CSS `index-DFyV2ehy.css`) · gh-pages `assets/index-BbrrX7JQ.js`(CSS `index-BVabuYQT.css`) · 둘 다 0.8.141 (v23.141) · SW `moaplan-v23.141` |
+| DB | `auth.users` **7계정(보호 7/7 · 보호 외 0)** — A10 22r5 게스트 204×3 · 라이브·directions:live·invite 게스트 204 → `verify:accounts --sweep` |
+| 다음 후보 | v23.142: ① (3자 공통 · Haiku) 잔여 저대비 캡션 색 토큰 정비(ink-faint 2.01 · ink-mute 3.04 → 정보 캡션부터 4.5:1) ② (Haiku) 구간 칩 가로 스크롤 발견성(오른쪽 페이드 마스크·첫 방문 힌트) ③ (Gemini) 지도 300px 절대 높이·높이 핸들 저장값 점검 ④ (GPT) 게스트 전환 안내 보강 ⑤ (3자 공통) 실사용 근거(과제 테스트·퍼널 완료율·지불 의향) ⑥ 구글맵 데모 키 한도 회복 시 실지도 재시도 |
+
 ## v23.140 (0.8.140) — 2026-12-27 03:43 정기 회차 · **디자인·UI 개편 8탄** (1시간 주기 · 완료)
 
 | 항목 | 내용 |
