@@ -811,3 +811,24 @@
 | 배포 | main `7cecbf3` → Vercel `assets/index-DMAxDegD.js`(CSS `index-DOLTHbje.css`) · gh-pages `assets/index-cPCyKlBJ.js`(CSS `index-DzXskvY-.css`) · 둘 다 0.8.137 (v23.137) · SW `moaplan-v23.137` |
 | 다음 후보 | v23.138: ① (Gemini) 03c 지도 말풍선–핀 겹침 완화 ② (Gemini) 03c 배지 근거 상자 줄바꿈 다듬기 ③ (Gemini) 05b 390px 메타 간격(· ↔ 복원 알약) ④ (Haiku) 실사용자 5명 테스트 스크립트 ⑤ (Haiku) 로그인 직후 '백업 파일로 복원' 안내 자동 노출 ⑥ (Haiku·GPT) 지도 폴백 시 장소 목록 기본 뷰·안내 일관성 ⑦ 구글맵 데모 키 회복 시 실지도 캡처 |
 | 산출물 | `qa-results/external_ai_evaluation_v23137.md` · `.v23137_eval_prompt_b1/b2/text.md` · `.v23137_eval_gemini_img.md` / `_gpt_text.md` / `_haiku_text.md` · `.v23137_gemini_review_raw.md` · `.v23137_src.diff` · `qa-results/v23137-live-1x/`(47장) · `scripts/v23137-*.{ts,mjs}` · `scripts/_pick-round14b11-unit.mjs` · `scripts/_pick-round22b1.mjs` |
+
+## v23.138 (0.8.138) — 2026-12-26 19:32 정기 회차 · **디자인·UI 개편 6탄** (1시간 주기 · 완료)
+
+| 항목 | 내용 |
+| --- | --- |
+| 회차 연원 | 2026-12-26 19:32 정기 회차(`scheduled-actions/🧪-모아플랜-정기-테스트/runs/20261226T103241Z`) · 사용자 12-26 05:28 "디자인 및 사용자ui를 사용자 친화적이게 대폭 개선해줘" 6탄 · 12-25 12:26 목표 9.5 · 14:31 가중치 20/40/40 · 12-22 19:50 무료·웹 범위 |
+| 기준선 | v23.137(0.8.137) 3자 가중 7.86(7.9) · 단순 8.10 · Gemini 9.3 / GPT-6 Luna 8.0 / Haiku 5.5 7.0 · 목표 9.5까지 −1.64 |
+| ① 03c 핀 팝업 자동 자리 | **LeafletMap.tsx + index.css** — popupopen 후 rAF×2 → 다른 핀 상자(반경 17+여유 2) 겹침 계산 → `above` → `below`(꼬리 뒤집기 `.mp-popup-below`) → `above/below ±44px`(MAX_NUDGE) 중 겹침 0 첫 자리 → `data-mp-popup-pos/overlap` · 지도 밖·확대/축소 컨트롤 겹침분만 `map.panBy` 1회 · popup `{closeButton:false, offset:[0,-4], autoPan:false}`. 실측 390 3핀 1번 → **below · pinHits 0/3 · 지도 안** · 데모 5핀 5번 below(겹침 0) |
+| ② 03c 말풍선 × 닫기 버튼 | **LeafletMap.tsx + index.css** — `.mp-popup-close` 28×28(::after inset -6px · 누름 40px) · aria-label '장소 정보 닫기' · × aria-hidden · `popup.close()` · 본문 padding-right 20px · `.mp-popup > span`(× 글자 덮임 해결) · `dataset.mpCloseBound` 1회 등록 가드 |
+| ③ 03c 배지 근거 줄바꿈 | **RouteMap.tsx** — `withNowrapTerms(text, prefix)` 로 '·' 이어진 어절(길이>1) `whitespace-nowrap` 한 덩어리(pre/strong/post 3구간). 실측 390·360 근거 상자 2줄(38px) · innerText 원문 유지 |
+| ④ 05b 390px 메타 간격 | **ProModal.tsx** — 구분 점 `-mx-1` 제거 + `max-[380px]:hidden` → 390 hint 42~270·dot 274~277·restore 281~349 **간격 4/4px** · meta 32px 한 줄 · sticky 160 · dlgH 601 / 360 점 숨김 두 줄 meta 48 · sticky 176 · dlgH 617 · 알약 68×32 유지 |
+| ⑤ 보조 후보 | '로그인 직후 백업 파일로 복원 안내 자동 노출'(Haiku) — 기존 `GuestRestorePrompt` 1회성 시트(v23.81)와 중복이라 **기각**(사유 notes.md). 구글맵 데모 키 한도 소진 지속 → OSM 폴백 · Open-Meteo 200 정상 |
+| 구계약 갱신 | 버전 리터럴(0.8.138/v23.138) · v23137-unit 구분 점 `-mx-1` → 새 간격 계약 · v23119-unit strong `withNowrapTerms` span 허용 |
+| 검증 | build:demo · verify:directions **26/26** · 단위 **105종 실패 0**(신규 verify:v23138:unit 5/5 · verify:v23138 10/10) · 화면 회귀 **103종 103/103** · verify:ui 42/0 · verify:qa 49/0 · verify:pages 44/44 · verify:v2334 13/13 · directions:live 17/17 · invite 47/47 · 라이브 `v23138-live-shots` **162/162**(게스트 204 · 1x 48장 · 03c-popup-below 추가) |
+| 분할 누적 | 단위 14라운드 12차 **437/437**(seed 0x14b12 · 110+110+110+107 → 14라운드 **22,437/22,437 100% 완주**) · A10 실서버 22라운드 2차 **180/180**(r22b2 c1 91 191s · c2 89 133s → 22라운드 360/1,004) |
+| 교차검증 | Gemini 코드 리뷰(`.v23138_gemini_review_raw.md` · gemini-3.8-flash · 87.4s · tokens 8,753) — **[상]0 [중]2 [하]2 전부 반영**(panBy 1회 통합 · 닫기 리스너 1회 가드 · span key prefix · CSS 주석 오타) |
+| 외부 평가 | Gemini Pro 이미지 20장 **9.2**(1차 9.1/9.4/9.2/9.0/9.0/9.1 → 2차 교차 최종 9.1/9.4/9.3/9.0/9.0/9.2 · 9.3→−0.1) · GPT-6 Luna **8.4**(8.2/8.8/8.4/8.5/7.2/8.4 · 8.0→+0.4) · Haiku 5.5 **7.1**(7.0/8.0/7.5/7.5/5.5/7.1 · 7.0→+0.1) → **공식 가중 7.86→8.04→8.0(+0.18)** · 단순 8.10→8.23(+0.13) · 9.5까지 가중 −1.46 · 단순 −1.27 |
+| DB | `auth.users` **7계정 유지**(보호 7/7 · 보호 외 0 · A10 22r2 게스트 204 → sweep · 라이브 162 검사 게스트 204 → sweep) |
+| 배포 | main `5856e9a` → Vercel `assets/index-Bkq701VQ.js`(CSS `index-DlRVHD7f.css`) · gh-pages `assets/index-CfOvgTnS.js`(CSS `index-BE1qYk7k.css`) · 둘 다 0.8.138 (v23.138) · SW `moaplan-v23.138` |
+| 다음 후보 | v23.139: ① (Gemini 신규) 03c 팝업 하단 ↔ OSM 저작권 바 미세 겹침 inset 보정 ② (Gemini 2회 연속) 05-guest-save-sheet 7개 레이어 인지 부하 다이어트 ③ (GPT·Haiku) 첫 사용 흐름 + 게스트 수동 이전 1줄 안내(중복 점검 후) ④ (Haiku) 실사용자 5~10명 과제 테스트 스크립트 ⑤ (Haiku) 외부 지도 길찾기 링크 출발·도착 좌표 채우기 ⑥ 구글맵 데모 키 회복 시 실지도 캡처 |
+| 산출물 | `qa-results/external_ai_evaluation_v23138.md` · `.v23138_eval_prompt_b1/b2/text.md` · `.v23138_eval_gemini_img.md` / `_gpt_text.md` / `_haiku_text.md` · `.v23138_gemini_review_raw.md` · `.v23138_src.diff` · `qa-results/v23138-live-1x/`(48장) · `scripts/v23138-*.{ts,mjs}` · `scripts/_pick-round14b12-unit.mjs` · `scripts/_pick-round22b2.mjs` |
