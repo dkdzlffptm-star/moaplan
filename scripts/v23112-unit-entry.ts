@@ -7,7 +7,7 @@
  *      투표 3 · 일행 2 예시 수치(표시 전용 · '예시' 배지 유지 · data-example) · 실제 활동/내 일정은 실제 수치
  *   ③ 00-home-360 기본 뷰포트 하단 버튼 여백 — 380px 이하 home-footer-row mt-5→mt-1(16px 위로) ·
  *      FAB 겹침 0 유지 · 390px 이상 여백 그대로
- *   ④ 03-map-basic 폴백 힌트 담백화 — '지도는 기본 지도로 보여요 · 연결되면 자동으로 바뀌어요'(en 'Showing the basic map · switches automatically once connected') ·
+ *   ④ 03-map-basic 폴백 힌트 담백화 — '지금은 기본 지도로 보여요 · 연결되면 자동으로 바뀌어요'(en 'Showing the basic map · switches automatically once connected') ·
  *      카카오 대응 문구 · 13px·360px 한 줄 계약 유지
  *   ⑤ 게스트 이전 실수 방지·상태 문구 일관성 — GuestRestorePrompt 복원 완료 확인 줄(guest-restore-check) ·
  *      날씨 폴백 '날씨 연결이 안 돼요' 로 지도 폴백과 원칙 통일(ChecklistTab·TravelBar)
@@ -104,15 +104,15 @@ check('③ 00-home-360 기본 뷰포트 하단 버튼 여백 — 380px 이하만
 });
 
 /* ④ */
-check("④ 03-map-basic 폴백 힌트 담백화 — '지도는 기본 지도로 보여요 · 연결되면 자동으로 바뀌어요' · 카카오 대응 · 13px 유지", () => {
-  ok(MAP_TEXT.switchFallbackHintGoogle.ko === '지도는 기본 지도로 보여요 · 연결되면 자동으로 바뀌어요', 'switchFallbackHintGoogle.ko 가 아니다');
+check("④ 03-map-basic 폴백 힌트 담백화 — '지금은 기본 지도로 보여요 · 연결되면 자동으로 바뀌어요' · 카카오 대응 · 13px 유지", () => {
+  ok(MAP_TEXT.switchFallbackHintGoogle.ko === '지금은 기본 지도로 보여요 · 연결되면 자동으로 바뀌어요', 'switchFallbackHintGoogle.ko 가 아니다');
   ok(MAP_TEXT.switchFallbackHintGoogle.en === 'Showing the basic map · switches automatically once connected', 'switchFallbackHintGoogle.en 이 아니다');
-  ok(MAP_TEXT.switchFallbackHintKakao.ko === '지도는 기본 지도로 보여요 · 연결되면 자동으로 바뀌어요', 'switchFallbackHintKakao.ko 가 아니다');
+  ok(MAP_TEXT.switchFallbackHintKakao.ko === '지금은 기본 지도로 보여요 · 연결되면 자동으로 바뀌어요', 'switchFallbackHintKakao.ko 가 아니다');
   ok(MAP_TEXT.switchFallbackHintKakao.en === 'Showing the basic map · switches automatically once connected', 'switchFallbackHintKakao.en 이 아니다');
   ok(!/지금 안 떠서/.test(MAP_TEXT.switchFallbackHintGoogle.ko + MAP_TEXT.switchFallbackHintKakao.ko), '구어체가 남았다');
   /* 360px 한 줄 여유: 예전 22자 문구보다 길지 않다 */
   /* v23.126 ⑥ — '연결 시 자동 전환' 안내가 붙어 35자가 됐다(≤ 35 · 실측 283px ≤ 360 가용 290px). 360px 한 줄 잘림 0 은 화면 검사(v23119 ⑧-360)가 실측한다. */
-  ok('지도는 기본 지도로 보여요 · 연결되면 자동으로 바뀌어요'.length <= 35, '힌트가 길어져 360px 한 줄이 깨질 수 있다');
+  ok('지금은 기본 지도로 보여요 · 연결되면 자동으로 바뀌어요'.length <= 35, '힌트가 길어져 360px 한 줄이 깨질 수 있다');
   const rm = code('src/components/plan/RouteMap.tsx');
   const hintAt = rm.indexOf('data-testid="map-switch-fallback-hint"');
   ok(hintAt > 0, 'map-switch-fallback-hint 가 없다');
@@ -142,12 +142,12 @@ check("⑤ 게스트 이전 실수 방지·상태 문구 일관성 — guest-res
 check('⑥ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.126 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.136' && BUILD_TAG === 'v23.136', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.137' && BUILD_TAG === 'v23.137', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.136', BUILD_TAG);
-  ok(pkg.version === '0.8.136', pkg.version);
+  ok(BUILD_TAG === 'v23.137', BUILD_TAG);
+  ok(pkg.version === '0.8.137', pkg.version);
   for (const name of ['verify:v23112:unit', 'verify:v23112', 'v23112-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }

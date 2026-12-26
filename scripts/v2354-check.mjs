@@ -266,7 +266,7 @@ try {
     await logout.scrollIntoViewIfNeeded().catch(() => undefined);
     await logout.click().catch(() => undefined);
     await p.waitForTimeout(900);
-    /* v23.136 ③ — 게스트 + 일정 있음 + 백업 전이면 확인 모달(guest-logout-guard)이 먼저 뜬다 → '그냥 로그아웃'을 눌러 계속한다. */
+    /* v23.137 ③ — 게스트 + 일정 있음 + 백업 전이면 확인 모달(guest-logout-guard)이 먼저 뜬다 → '그냥 로그아웃'을 눌러 계속한다. */
     const anyway = p.getByTestId('guest-logout-anyway');
     if (await anyway.count()) {
       await anyway.click().catch(() => undefined);

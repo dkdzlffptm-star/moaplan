@@ -109,8 +109,8 @@ check("③ 지도 폴백 한계 근접 배치 — 폴백 상자 안(map-meta-hea
   ok(/whitespace-nowrap/.test(block) && /shrink-0/.test(block), '한 줄 고정(whitespace-nowrap · shrink-0)이 없다');
   ok(/text-\[12px\] font-bold/.test(block) && /text-ink-soft/.test(block), '칩 글꼴(12px bold ink-soft)이 다르다');
   ok(/title=\{trText\('직선거리와 도보 시속 4km로 계산한 어림값이에요/.test(block), '칩 title(어림값 근거)이 없다');
-  ok(MAP_TEXT.switchFallbackHintGoogle.ko === '지도는 기본 지도로 보여요 · 연결되면 자동으로 바뀌어요', '폴백 힌트 문구가 바뀌었다');
-  ok(MAP_TEXT.switchFallbackHintKakao.ko === '지도는 기본 지도로 보여요 · 연결되면 자동으로 바뀌어요', '카카오 폴백 힌트 문구가 바뀌었다');
+  ok(MAP_TEXT.switchFallbackHintGoogle.ko === '지금은 기본 지도로 보여요 · 연결되면 자동으로 바뀌어요', '폴백 힌트 문구가 바뀌었다');
+  ok(MAP_TEXT.switchFallbackHintKakao.ko === '지금은 기본 지도로 보여요 · 연결되면 자동으로 바뀌어요', '카카오 폴백 힌트 문구가 바뀌었다');
   const live = read('scripts/v23124-live-shots.mjs');
   ok(live.includes('map-fallback-estimate') && live.includes('②d 라이브 지도 폴백 한계 근접 배치'), 'v23124 라이브 검사에 폴백 한계 칩 실측이 없다');
   ok(live.includes('liveCard.estInBlock') && live.includes('(liveCard.block?.h ?? 999) <= 32'), 'v23124 라이브 검사가 상자 높이(≤32)/안쪽 배치를 확인하지 않는다');
@@ -180,11 +180,11 @@ check('⑥ v23.126 라이브·1x 등록 — v23124-live-shots(로그인 캡처 �
 check('⑦ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.126 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.136' && BUILD_TAG === 'v23.136', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.137' && BUILD_TAG === 'v23.137', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.136', pkg.version);
+  ok(pkg.version === '0.8.137', pkg.version);
   return `${pkg.version} (${BUILD_TAG}) · SW ${SW_CACHE_VERSION} · 검사 3종`;
 });
 

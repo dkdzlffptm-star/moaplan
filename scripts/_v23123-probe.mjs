@@ -186,7 +186,7 @@ try {
         const c = canvas.getContext('2d');
         c.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
         const cands = [
-          '지도는 기본 지도로 보여요 · 연결되면 자동으로 바뀌어요',
+          '지금은 기본 지도로 보여요 · 연결되면 자동으로 바뀌어요',
           'Showing the basic map · switches automatically once connected',
           'Showing the basic map · switches automatically once connected · auto switch',
           'Google Maps unavailable — basic (OSM) · auto-switch when back',

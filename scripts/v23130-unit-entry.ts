@@ -103,7 +103,7 @@ check('④ 보조 후보 4건 — 기존 구현 확인(중복) → 이번 회차
   ok(cl.includes('data-testid="checklist-weather-fallback"') && cl.includes('data-testid="checklist-weather-stale"') && cl.includes('data-testid="checklist-weather-retry"') && cl.includes('data-testid="checklist-weather-retry-result"'), '날씨 정상/장애 안내 계약이 없다');
   ok(tb.includes('data-testid="travelbar-weather-stale"') && tb.includes("tr('날씨 연결이 안 돼요'"), '여행 바 날씨 장애 안내가 없다');
   const mc = code('src/lib/mapCopy.ts');
-  ok(mc.includes('지도는 기본 지도로 보여요') && mc.includes('연결되면 자동으로 바뀌어요'), '지도 폴백 안내 일관 문구가 없다');
+  ok(mc.includes('지금은 기본 지도로 보여요') && mc.includes('연결되면 자동으로 바뀌어요'), '지도 폴백 안내 일관 문구가 없다');
   const gr = code('src/components/GuestRestorePrompt.tsx');
   ok(gr.includes('data-testid="guest-restore-prompt"') && gr.includes('data-testid="guest-restore-steps"') && gr.includes('data-testid="guest-restore-file"'), '게스트 이전(복원) 안내가 없다');
   const tl = code('src/components/plan/TimelineTab.tsx');
@@ -136,11 +136,11 @@ check('⑤ v23.132 라이브·1x 등록 — v23130-live 경로 · _mk-v23130-1x 
 check('⑥ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · 0.8.132 (v23.132)', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.136' && BUILD_TAG === 'v23.136', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.137' && BUILD_TAG === 'v23.137', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.136', pkg.version);
+  ok(pkg.version === '0.8.137', pkg.version);
   return `${pkg.version} (${BUILD_TAG}) · SW ${SW_CACHE_VERSION}`;
 });
 

@@ -268,7 +268,7 @@ try {
     };
   });
   record(
-    '④ 지도 하단 — 컨테이너 위아래 2px(v23.136 ② 추가 다이어트) · 배지 줄과 기본 줄 사이 2px 이상(v23.99 펼침 높이 압축)',
+    '④ 지도 하단 — 컨테이너 위아래 2px(v23.137 ② 추가 다이어트) · 배지 줄과 기본 줄 사이 2px 이상(v23.99 펼침 높이 압축)',
     note.box?.pt === '2px' && note.box?.pb === '2px' && (note.gap ?? 0) >= 2 && note.scrollW <= 390,
     `pt=${note.box?.pt} pb=${note.box?.pb} 배지↔줄=${note.gap}px scrollW=${note.scrollW}`,
   );

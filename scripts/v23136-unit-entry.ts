@@ -1,9 +1,9 @@
 /**
- * v23.136 단위 검증 — 디자인·UI 개편 4탄 (직전 v23.135 평가 후보 반영 · 무료·웹 범위).
+ * v23.137 단위 검증 — 디자인·UI 개편 4탄 (직전 v23.135 평가 후보 반영 · 무료·웹 범위).
  *   ① 05b 페이월 하단 3중 적층 정리 — 고지 상자(2줄) + '아이폰 힌트 · 패스 복원' 한 줄 메타 행(pro-footer-meta) · 360 이하 구분 점 숨김 · 사실·testid·복원 32px 유지
  *   ② 03c 지도 펼침 수직 밀도 추가 다이어트 — map-note py-0.5 · 배지 줄 mb-0.5 · 근거 상자 mt-0.5 · 도크 여백 0 · 앱 링크 줄 mt-0 · 문구·배지 4·근거·구간 칩 유지
  *   ③ 게스트 로그아웃 확인(행동 시점 백업 연결) — 게스트 + 일정 있음 + 백업 파일 전일 때만 guest-logout-guard 모달 · [백업 파일 저장]·[그냥 로그아웃]·취소 · 이미 백업/계정은 바로 로그아웃
- *   ④ 버전·서비스 워커 표기 일치(0.8.136 / v23.136) · 검사 3종 등록
+ *   ④ 버전·서비스 워커 표기 일치(0.8.137 / v23.137) · 검사 3종 등록
  *
  *   npm run verify:v23136:unit
  */
@@ -80,15 +80,15 @@ check('③ 게스트 로그아웃 확인(행동 시점 백업 연결) — 게스
 });
 
 /* ④ */
-check('④ 버전·서비스 워커 표기 일치 · 0.8.136 (v23.136) · 검사 3종 등록', () => {
+check('④ 버전·서비스 워커 표기 일치 · 0.8.137 (v23.137) · 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
   ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(/^v23\.136$/.test(BUILD_TAG), BUILD_TAG);
-  ok(pkg.version === '0.8.136', pkg.version);
+  ok(/^v23\.137$/.test(BUILD_TAG), BUILD_TAG);
+  ok(pkg.version === '0.8.137', pkg.version);
   const scripts = JSON.stringify(pkg.scripts);
   ok(/"verify:v23136"/.test(scripts) && /"verify:v23136:unit"/.test(scripts) && /"v23136-live-shots"/.test(scripts), '검사 3종 등록이 없다');
   ok(existsSync('scripts/v23136-live-shots.mjs'), 'v23136-live-shots 스크립트 파일이 없다');
@@ -96,5 +96,5 @@ check('④ 버전·서비스 워커 표기 일치 · 0.8.136 (v23.136) · 검사
 });
 
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.136 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.137 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

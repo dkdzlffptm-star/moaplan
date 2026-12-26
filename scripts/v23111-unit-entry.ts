@@ -72,7 +72,7 @@ check("② 03-map-basic 하단 폴백 상자 이중 고지 해소 — 보이는 
   ok(/\{mapMetaHead\}/.test(block), 'mapMetaHead 가 없다');
   ok(/data-testid="map-meta-toggle"/.test(rm) && /data-testid="map-source-badge"/.test(rm), '지도 안내 토글/출처 배지가 없다');
   /* 힌트 13px · 360px 한 줄 */
-  ok(MAP_TEXT.switchFallbackHintGoogle.ko === '지도는 기본 지도로 보여요 · 연결되면 자동으로 바뀌어요', 'switchFallbackHintGoogle.ko 계약이 바뀌었다');
+  ok(MAP_TEXT.switchFallbackHintGoogle.ko === '지금은 기본 지도로 보여요 · 연결되면 자동으로 바뀌어요', 'switchFallbackHintGoogle.ko 계약이 바뀌었다');
   ok(MAP_TEXT.switchFallbackHintGoogle.en === 'Showing the basic map · switches automatically once connected', 'switchFallbackHintGoogle.en 이 바뀌었다');
   ok(MAP_TEXT.switchFallbackHintKakao.en === 'Showing the basic map · switches automatically once connected', 'switchFallbackHintKakao.en 이 바뀌었다');
   ok(!/className="sr-only"[\s\S]{0,120}role="status"/.test(rm), 'sr-only 고지에 role=status 가 남아 이중 낭독된다(교차검증 반영)');
@@ -142,8 +142,8 @@ check('⑤ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.136', BUILD_TAG);
-  ok(pkg.version === '0.8.136', pkg.version);
+  ok(BUILD_TAG === 'v23.137', BUILD_TAG);
+  ok(pkg.version === '0.8.137', pkg.version);
   for (const name of ['verify:v23111:unit', 'verify:v23111', 'v23111-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }

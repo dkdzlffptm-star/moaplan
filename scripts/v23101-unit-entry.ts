@@ -58,8 +58,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.136', BUILD_TAG);
-  ok(pkg.version === '0.8.136', pkg.version);
+  ok(BUILD_TAG === 'v23.137', BUILD_TAG);
+  ok(pkg.version === '0.8.137', pkg.version);
   for (const name of ['verify:v23101:unit', 'verify:v23101', 'v23101-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -164,7 +164,7 @@ check('④ 05-guest-save-sheet 정보 층위 단순화 — 13px 한 문장 요�
   const safeAt = g.indexOf('data-testid="guest-sheet-safe-card"');
   const nextAt = g.indexOf('data-testid="guest-sheet-next-step"');
   const backupAt = g.indexOf('data-testid="guest-sheet-backup"', safeAt);
-  ok(safeAt > 0 && nextAt > safeAt && nextAt < g.indexOf('</div>\n\n        <div className="mt-1.5 space-y-1">', safeAt), '다음 할 일 줄이 녹색 카드 밖에 있다');
+  ok(safeAt > 0 && nextAt > safeAt && nextAt < g.indexOf('</div>\n\n        <div className="mt-1 space-y-1">', safeAt), '다음 할 일 줄이 녹색 카드 밖에 있다');
   ok(safeAt < nextAt && nextAt < backupAt, '다음 할 일이 백업 버튼보다 뒤에 있다');
   const noteIdx = g.indexOf('data-testid="guest-sheet-steps-note"');
   ok(noteIdx > 0 && noteIdx < nextAt, '복원 안내가 다음 할 일 앞에 있지 않다');

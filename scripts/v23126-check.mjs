@@ -2,7 +2,7 @@
  * v23.126 화면 검증 (데모, 390×844 · 360×800) — v23.125 3자 평가(평균 8.4) 후보 4건의 실제 화면.
  *   ① 05 게스트 저장 시트 문장 경량화 — 완료 조건을 복원 안내(13px) 한 줄에 합침 · finish 별도 줄 0 · path-help 0 · 첫 화면 문장 종결 ≤ 6 · h ≤ 743 · 스크롤 0 (v23.126 ①)
  *   ② 홈 하단 컨트롤 시각적 무게 정리 — 백업 내보내기·홈 화면 추가가 보조 텍스트 링크(그림자·테두리·흰 배경 0 · underline · 32px 터치) · 예시 토글 껍데기 제거 · FAB 겹침 0 (v23.126 ②)
- *   ③ 지도 폴백 힌트 — '지도는 기본 지도로 보여요 · 연결되면 자동으로 바뀌어요' · 13px · 360 한 줄(잘림 0) (v23.126 ③)
+ *   ③ 지도 폴백 힌트 — '지금은 기본 지도로 보여요 · 연결되면 자동으로 바뀌어요' · 13px · 360 한 줄(잘림 0) (v23.126 ③)
  *   ④ 페이월 '자세한 이용 안내' 3묶음 — 2·3묶음 위 구분선(1px) + 여백 · 첫 묶음 0 · 12px/18px · h ≤ 450 (v23.126 ④)
  *   ⑤ 버전 0.8.126 (v23.126) · ⑥ pageerror 0
  *
@@ -72,7 +72,7 @@ const enterGuest = async (p) => {
     await p.waitForTimeout(2200);
   }
 };
-const HINT = '지도는 기본 지도로 보여요 · 연결되면 자동으로 바뀌어요';
+const HINT = '지금은 기본 지도로 보여요 · 연결되면 자동으로 바뀌어요';
 const NOTE = '복원하면 계정에 남아요 — 홈에 새 일정이 보이면 완료';
 
 try {
@@ -238,7 +238,7 @@ try {
         return { open: d.hasAttribute('open'), h: Math.round(d.getBoundingClientRect().height), text: (d.innerText ?? '').replace(/\s+/g, ' ').trim(), g, scrollW: document.documentElement.scrollWidth };
       });
       record(
-        `④-${w} 05b '자세한 이용 안내' 3묶음 스캔성(v23.136 ① 구분 카드) — 3장 각각 옅은 카드(rgb(244,247,251)·12px 곡률·pt 3px·구분선 0) · 12px/17px · 묶음 사이 여백 · 아코디언 h ≤ 450 · 약관 사실 유지 · 넘침 0`,
+        `④-${w} 05b '자세한 이용 안내' 3묶음 스캔성(v23.137 ① 구분 카드) — 3장 각각 옅은 카드(rgb(244,247,251)·12px 곡률·pt 3px·구분선 0) · 12px/17px · 묶음 사이 여백 · 아코디언 h ≤ 450 · 약관 사실 유지 · 넘침 0`,
         Boolean(T) && T.open === true && T.g.length === 3 && T.g.map((x) => x.id).join(',') === 'pro-terms-group-now,pro-terms-group-after,pro-terms-group-data' &&
           T.g.every((x) => x.bg === 'rgb(244, 247, 251)' && x.radius === 12 && x.borderTop === '0px' && x.pt === '3px' && x.fs === 12 && x.lh === 17) && T.g[1].t > T.g[0].b && T.g[2].t > T.g[1].b &&
           /일정 1건 3,900원/.test(T.text) && /청약철회는 결제 후 7일 이내/.test(T.text) && /패스 복원/.test(T.text) && (T.h ?? 999) <= 450 && T.scrollW <= w,

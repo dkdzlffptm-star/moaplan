@@ -2,7 +2,7 @@
  * v23.126 단위 검증 — v23.125 3자 외부 평가(평균 8.4 · Gemini 8.6 / GPT 8.3 / Haiku 8.2) 후보 4건을 무료·웹 범위에서 보완.
  *   ① 게스트 저장 시트 문장 경량화 — 완료 조건(finish)을 복원 안내(steps-note 13px) 한 줄에 합침 · 경로 도움 줄(path-help) 제거(사실은 자세히 보기 안) · 자동 이관 약속 0
  *   ② 홈 하단 컨트롤 시각적 무게 정리 — 백업 내보내기·홈 화면 추가를 보조 텍스트 링크 한 줄로(테두리·그림자 0 · 32px 터치 유지) · 예시 일정 토글도 카드 껍데기 제거 · '+ 새 일정' FAB 부각
- *   ③ 지도 폴백 힌트 사용자 언어로 축약 — '지도는 기본 지도로 보여요 · 연결되면 자동으로 바뀌어요' (en 포함 · 35자 이하)
+ *   ③ 지도 폴백 힌트 사용자 언어로 축약 — '지금은 기본 지도로 보여요 · 연결되면 자동으로 바뀌어요' (en 포함 · 35자 이하)
  *   ④ 페이월 '자세한 이용 안내' 3개 섹션 스캔성 — 2·3묶음 위 얇은 구분선(border-t #EEF1F5) + pt-1.5 · 12px/18px 유지
  *   ⑤ 라이브·1x 등록(v23126-live 경로) · 검사 3종 등록
  *   ⑥ 버전·서비스워커 일치(0.8.126 / v23.126)
@@ -35,7 +35,7 @@ const code = (file: string) => read(file).replace(/\/\*[\s\S]*?\*\//g, '').repla
 
 const NOTE_KO = '복원하면 계정에 남아요 — 홈에 새 일정이 보이면 완료';
 const NOTE_EN = 'Restoring keeps it in your account — a new plan on Home means you are done';
-const HINT_KO = '지도는 기본 지도로 보여요 · 연결되면 자동으로 바뀌어요';
+const HINT_KO = '지금은 기본 지도로 보여요 · 연결되면 자동으로 바뀌어요';
 
 /* ① */
 check('① 게스트 저장 시트 문장 경량화 — 완료 조건을 복원 안내(13px) 한 줄에 합침 · finish 별도 줄 0 · path-help 0(사실은 자세히 보기 안) · 자동 이관 약속 0', () => {
@@ -81,7 +81,7 @@ check("② 홈 하단 컨트롤 시각적 무게 정리 — 백업 내보내기�
 });
 
 /* ③ */
-check("③ 지도 폴백 힌트 사용자 언어로 축약 — '지도는 기본 지도로 보여요 · 연결되면 자동으로 바뀌어요' (구글·카카오 동일 · en 포함 · 35자 이하)", () => {
+check("③ 지도 폴백 힌트 사용자 언어로 축약 — '지금은 기본 지도로 보여요 · 연결되면 자동으로 바뀌어요' (구글·카카오 동일 · en 포함 · 35자 이하)", () => {
   ok(MAP_TEXT.switchFallbackHintGoogle.ko === HINT_KO, `google ko: ${MAP_TEXT.switchFallbackHintGoogle.ko}`);
   ok(MAP_TEXT.switchFallbackHintKakao.ko === HINT_KO, `kakao ko: ${MAP_TEXT.switchFallbackHintKakao.ko}`);
   ok(MAP_TEXT.switchFallbackHintGoogle.en === 'Showing the basic map · switches automatically once connected', MAP_TEXT.switchFallbackHintGoogle.en);
@@ -136,11 +136,11 @@ check('⑤ v23.126 라이브·1x 등록 — v23126-live 경로 · _mk-v23126-1x 
 check('⑥ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.126 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.136' && BUILD_TAG === 'v23.136', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.137' && BUILD_TAG === 'v23.137', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.136', pkg.version);
+  ok(pkg.version === '0.8.137', pkg.version);
   return `${pkg.version} (${BUILD_TAG}) · SW ${SW_CACHE_VERSION} · 검사 3종`;
 });
 

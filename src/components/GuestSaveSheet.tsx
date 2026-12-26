@@ -201,19 +201,19 @@ export function GuestSaveSheet({
   return (
     <Modal open={open} onClose={onClose} label={tr('저장·백업 안내', 'Where your plans are saved')}>
       <div data-testid="guest-save-sheet" data-nudge={reason ?? ''}>
-        <div className="-mx-5 -mt-5 mb-1 flex items-start justify-between rounded-t-[24px] bg-gradient-to-b from-[#EDF4FF] via-[#F6F3FF] to-white px-5 pb-2 pt-5">
+        <div className="-mx-5 -mt-5 mb-0.5 flex items-start justify-between rounded-t-[24px] bg-gradient-to-b from-[#EDF4FF] via-[#F6F3FF] to-white px-5 pb-1.5 pt-4">
           <div>
             <p className="inline-flex items-center gap-1.5 rounded-full bg-[#EEF1F5] px-2.5 py-0.5 text-[12px] font-extrabold text-ink-soft">
               <Info size={12} /> {tr('게스트로 둘러보는 중', 'Browsing as a guest')}
             </p>
-            <h2 className="mt-1.5 break-keep text-[18px] font-extrabold leading-snug tracking-tight text-ink">
+            <h2 className="mt-1 break-keep text-[18px] font-extrabold leading-snug tracking-tight text-ink">
               {headline}
             </h2>
             {/* v23.121 ⑥ — GPT-6 Luna: 수동 이관이 지금 몇 단계인지 한 화면에서 먼저 보이게.
                 시트를 열자마자 제목 아래에 현재 단계를 알약으로 적는다(1/2 백업 저장 · 2/2 로그인·복원 —
                 백업 확인을 마치면 2/2 로 바뀐다). 자동 이관은 여전히 보류 — 직접 누르는 단계만 말한다. */}
             <p
-              className="mt-1 inline-flex items-center gap-1 rounded-full bg-white px-2 py-[2px] text-[12px] font-extrabold leading-4 text-brand-700 ring-1 ring-[#B9D6FF]"
+              className="mt-0.5 inline-flex items-center gap-1 rounded-full bg-white px-2 py-[2px] text-[12px] font-extrabold leading-4 text-brand-700 ring-1 ring-[#B9D6FF]"
               data-testid="guest-sheet-progress"
               data-progress={nextStep}
             >
@@ -236,8 +236,8 @@ export function GuestSaveSheet({
          * 사실은 하나도 줄이지 않는다 — 임시 게스트 계정·사실과 맞춘 문구·① 백업 → ② 로그인 → ③ 복원 안내는
          * details 안에 그대로 있고, 진행 막대·단계 칩·경로·마지막 백업·확인 버튼은 아래 초록 카드에 그대로 있다.
          */}
-        <ul className="mt-1.5 space-y-1">
-          <li className="flex gap-2.5 rounded-[20px] bg-white px-3 py-2 ring-1 ring-[#E3E8EF] shadow-[0_2px_10px_rgba(17,24,39,0.04)]" data-testid="guest-save-summary">
+        <ul className="mt-1 space-y-1">
+          <li className="flex gap-2.5 rounded-[20px] bg-white px-3 py-1.5 ring-1 ring-[#E3E8EF] shadow-[0_2px_10px_rgba(17,24,39,0.04)]" data-testid="guest-save-summary">
             <AlertTriangle size={16} className="mt-0.5 shrink-0 text-ink-soft" />
             <div className="min-w-0">
               {/* v23.101 ③ — 12px 두 번째 줄을 13px 한 문장으로 합쳤다(같은 사실을 두 층으로 쌓지 않는다). */}
@@ -252,7 +252,7 @@ export function GuestSaveSheet({
             </div>
           </li>
           <li>
-            <details className="group rounded-[18px] bg-[#F6F8FB] px-3 py-1" data-testid="guest-sheet-more">
+            <details className="group rounded-[18px] bg-[#F6F8FB] px-3 py-0.5" data-testid="guest-sheet-more">
               <summary className="flex min-h-[32px] cursor-pointer list-none items-center justify-between gap-1 text-[12px] font-bold text-ink-soft">
                 <span className="inline-flex items-center gap-1">
                   <Info size={12} /> {tr('자세히 보기', 'More')}
@@ -298,7 +298,7 @@ export function GuestSaveSheet({
         </ul>
 
         {/* 지금 해 두면 안전해요 — 슬림 카드: 진행 막대 · 단계 칩 · 경로 · 마지막 백업 · 확인 */}
-        <div className="mt-1.5 rounded-[22px] bg-[#F3F8FF] px-3 py-2 ring-1 ring-inset ring-[#E1ECFB]" data-testid="guest-sheet-safe-card">
+        <div className="mt-1 rounded-[22px] bg-[#F3F8FF] px-3 py-1.5 ring-1 ring-inset ring-[#E1ECFB]" data-testid="guest-sheet-safe-card">
           {/*
            * v23.67 ⑤ — '백업 저장 → 로그인 → 복원' 3단계를 **한 줄**로(Claude 3순위).
            * v23.71 ④ — 3단계를 칩 3개 대신 **진행 막대 하나 + 한 줄 상태**로 단순화한다(Claude:
@@ -322,7 +322,7 @@ export function GuestSaveSheet({
               <span className={`h-1.5 flex-1 rounded-full ${backupConfirmed ? 'bg-brand/70' : 'bg-[#D5DBE3]'}`} />
             </span>
             {/* v23.76 ① — 단계마다 칩을 입혀 지금 단계를 색으로 대비시킨다(백업 전/확인 전 = 현재, 완료 = 체크, 2/2 차례 = 브랜드 채움). */}
-            <p className="mt-1.5 flex flex-wrap items-center gap-1 text-[12px] font-bold leading-4 text-ink-soft" data-testid="guest-sheet-steps">
+            <p className="mt-1 flex flex-wrap items-center gap-1 text-[12px] font-bold leading-4 text-ink-soft" data-testid="guest-sheet-steps">
               <span
                 className={`rounded-full px-1.5 py-[1px] ${
                   backupConfirmed
@@ -374,7 +374,7 @@ export function GuestSaveSheet({
               다음 할 일은 상자 없이 브랜드 글자 한 줄로, 경로는 상자 없이 12px 두 줄로 둔다(문구·testid·role 그대로). */}
           {/* v23.127 ② — Gemini: 진행 박스(칩·안내·1단계 소제목·경로 2줄)가 텍스트 덩어리처럼 밀집. 문구는 그대로 두고
               단계 칩 위 2px·안내 위 2px·1단계 위 4px·경로 위 4px·경로 행간 15→18px 로 숨통을 준다(+≈14px · 시트 h ≤ 743 유지). */}
-          <div className="mt-2">
+          <div className="mt-1.5">
             <p
               className="flex items-center gap-1.5 text-[13px] font-bold leading-snug text-brand-700"
               data-testid="guest-sheet-next-step"
@@ -470,7 +470,7 @@ export function GuestSaveSheet({
             ))}
         </div>
 
-        <div className="mt-1.5 space-y-1">
+        <div className="mt-1 space-y-1">
           {/*
            * v23.71 ④ — v23.69 ②의 로그인 버튼 직전 3단계 파란 띠는 바로 위 안내 카드의 진행 막대와
            * 같은 말을 두 번 하고 있어 걷어냈다(Claude·GPT: "3단계 표시가 복잡 / 단순화"). 이제 시트에는

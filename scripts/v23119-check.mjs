@@ -213,7 +213,7 @@ try {
         };
       });
       record(
-        `②-${w} 03c 배지·설명 간격과 핵심 제약 굵게(v23.126 ② 통일) — 배지 4개(390 한 줄 · 360 두 줄 유지) · 간격 2px(제공자 무관) · 좌우 여백 6px(390 · v23.127 ④)/4px(360) · 근거 상자 mt 2px(v23.136 ②)·py 2px·행간 17px · strong 600 '거리·도보는 어림값이고 영업시간·평점은 담기지 않아요.' · 배지 4종 모두 strong 이 원문 안(en 포함) · innerText 원문 유지 · map-note ≤ 200 · 넘침 0`,
+        `②-${w} 03c 배지·설명 간격과 핵심 제약 굵게(v23.126 ② 통일) — 배지 4개(390 한 줄 · 360 두 줄 유지) · 간격 2px(제공자 무관) · 좌우 여백 6px(390 · v23.127 ④)/4px(360) · 근거 상자 mt 2px(v23.137 ②)·py 2px·행간 17px · strong 600 '거리·도보는 어림값이고 영업시간·평점은 담기지 않아요.' · 배지 4종 모두 strong 이 원문 안(en 포함) · innerText 원문 유지 · map-note ≤ 200 · 넘침 0`,
         B0.n === 4 && B0.rows === (w === 390 ? 1 : 2) && B0.gap === 2 && B0.badges.every((b) => b.fs === 12 && b.padL === (w === 390 ? 6 : 4)) &&
           Boolean(B1.detail) && B1.detail?.text === 'OpenStreetMap(오픈스트리트맵) · 무료 공개 지도예요. 거리·도보는 어림값이고 영업시간·평점은 담기지 않아요.' &&
           B1.detail?.mt === '2px' && B1.detail?.py === '2px' && B1.detail?.lh === '17px' && B1.detail?.fs === 12 &&
@@ -471,8 +471,8 @@ try {
         return { text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), fs: parseFloat(cs.fontSize), h: Math.round(r.height), right: Math.round(r.right), sw: sp?.scrollWidth ?? null, cw: sp?.clientWidth ?? null, truncated: sp ? sp.scrollWidth > sp.clientWidth + 1 : null, role: el.getAttribute('role'), active: document.querySelector('[data-map-scope]')?.getAttribute('data-map-active') ?? null, scrollW: document.documentElement.scrollWidth };
       });
       record(
-        `⑧-${w} 지도 폴백 힌트 '기본 지도(OSM)' 표기(v23.126 ⑥) — "지도는 기본 지도로 보여요 · 연결되면 자동으로 바뀌어요" · 13px · role=status · 잘림 0(한 줄) · 넘침 0`,
-        Boolean(M) && M?.text === '지도는 기본 지도로 보여요 · 연결되면 자동으로 바뀌어요' && M?.fs === 13 && M?.role === 'status' && M?.truncated === false && (M?.h ?? 99) <= 28 && (M?.right ?? 9999) <= w && (M?.scrollW ?? 999) <= w,
+        `⑧-${w} 지도 폴백 힌트 '기본 지도(OSM)' 표기(v23.126 ⑥) — "지금은 기본 지도로 보여요 · 연결되면 자동으로 바뀌어요" · 13px · role=status · 잘림 0(한 줄) · 넘침 0`,
+        Boolean(M) && M?.text === '지금은 기본 지도로 보여요 · 연결되면 자동으로 바뀌어요' && M?.fs === 13 && M?.role === 'status' && M?.truncated === false && (M?.h ?? 99) <= 28 && (M?.right ?? 9999) <= w && (M?.scrollW ?? 999) <= w,
         M ? `"${M.text}" fs=${M.fs} h=${M.h} sw/cw=${M.sw}/${M.cw} truncated=${M.truncated} active=${M.active} · scrollW=${M.scrollW}` : '폴백 힌트 없음(지도 연결 가능 상태)',
       );
       if (w === 390) await shot(p, '08-fallback-osm-hint-390');

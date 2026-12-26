@@ -77,7 +77,7 @@ const enterGuest = async (p) => {
     await p.waitForTimeout(2200);
   }
 };
-const HINT = '지도는 기본 지도로 보여요 · 연결되면 자동으로 바뀌어요';
+const HINT = '지금은 기본 지도로 보여요 · 연결되면 자동으로 바뀌어요';
 const NOW = '지금 베타 · 이 기기만';
 const RESTORE_BODY = '게스트 백업 파일을 이 계정에 불러와요 — 자동으로 넘어오지 않아요.';
 const IMPORT_BODY = "백업 파일을 이 계정으로 옮겨요 — 마이 › '백업 파일에서 복원'을 누르면 새 일정으로 불러와요.";

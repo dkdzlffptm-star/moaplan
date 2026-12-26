@@ -40,8 +40,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.136', BUILD_TAG);
-  ok(pkg.version === '0.8.136', pkg.version);
+  ok(BUILD_TAG === 'v23.137', BUILD_TAG);
+  ok(pkg.version === '0.8.137', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -91,7 +91,8 @@ check('③ 지도 안내 — 출처 배지 상시(map-source-badge) · 4km/h 각
   const extPos = footBlock.indexOf('data-testid="map-external-directions"');
   const limitPos = footBlock.indexOf('data-testid="map-transit-limit"');
   ok(detailPos < limitPos && limitPos < extPos, '4km/h 각주(안에 구간 탭 안내) → 외부 길찾기 순서가 아니다(v23.94 ① 한 줄 통합)');
-  ok(/data-testid="map-note-default-line"/.test(footBlock) && /metaOpen \? \(/.test(footBlock), '기본 줄은 펼침에서만 보이는 조건이 아니다');
+  const metaBlock3 = rm.slice(rm.indexOf('id="map-meta-body"'), footAt);
+  ok(/data-testid="map-note-default-line"/.test(metaBlock3) && /\{!badgeDetail && \(/.test(metaBlock3), '기본 줄이 펼침 근거 묶음에(근거 상자 열림 시 감춤) 없다(v23.137 ①)');
   return '지도 안내 토글 + 지도 · OSM 배지 상시 · 4km/h 각주 + 외부 지도 길찾기 + 대중교통 미계산 한 묶음';
 });
 

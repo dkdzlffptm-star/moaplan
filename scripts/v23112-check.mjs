@@ -7,7 +7,7 @@
  *      각 묶음 ul>li(list-disc) · 불릿 3/6/2개 · 사실 문장 유지 · 12px/18px · 아코디언 h ≤ 410 · 넘침 0
  *   ③ 00-home-360 기본 뷰포트(scroll 0) 하단 버튼 ↔ 탭바 간격 — 380px 이하 home-footer-row mt 12px ·
  *      '홈 화면에 추가' 아래 → 탭바 위 간격 ≥ 10px · FAB 겹침 0 · 390px 가운데 한 줄 유지
- *   ④ 03-map-basic 폴백 힌트 담백화 — '지도는 기본 지도로 보여요 · 연결되면 자동으로 바뀌어요' · 13px · 360px 한 줄 ·
+ *   ④ 03-map-basic 폴백 힌트 담백화 — '지금은 기본 지도로 보여요 · 연결되면 자동으로 바뀌어요' · 13px · 360px 한 줄 ·
  *      하단 상자 한 줄(≤32px) 유지
  *   ⑤ 버전 0.8.126 (v23.126) · ⑥ pageerror 0
  *
@@ -77,7 +77,7 @@ const enterGuest = async (p) => {
     await p.waitForTimeout(2200);
   }
 };
-const HINT = '지도는 기본 지도로 보여요 · 연결되면 자동으로 바뀌어요';
+const HINT = '지금은 기본 지도로 보여요 · 연결되면 자동으로 바뀌어요';
 
 try {
   /* ① 홈 예시 카드 — 데모는 실제 수치 그대로 · '예시' 배지 유지 · data-example 0 */
@@ -192,7 +192,7 @@ try {
         facts.every((f) => T?.text.includes(f)) &&
         (T?.h ?? 9999) <= 450 && (T?.scrollW ?? 9999) <= w;
       record(
-        `②-${w} 페이월 아코디언 불릿화 — 3묶음 ul>li(4/6/2 · list-disc) · 문장 9사실 유지 · 12px/17px(v23.136 구분 카드) · h=${T?.h} ≤ 450 · 넘침 0`,
+        `②-${w} 페이월 아코디언 불릿화 — 3묶음 ul>li(4/6/2 · list-disc) · 문장 9사실 유지 · 12px/17px(v23.137 구분 카드) · h=${T?.h} ≤ 450 · 넘침 0`,
         okT,
         T ? `open=${T.open} h=${T.h} groups=${g.map((x) => x.id.replace('pro-terms-group-', '') + ' li' + x.liCount + ' ' + x.h + 'px/' + x.fs + '/' + x.lh + ' ' + x.ulStyle).join(' · ')} · 누락 facts=${facts.filter((f) => !T.text.includes(f)).join(',') || '없음'} · scrollW=${T.scrollW}` : '아코디언 없음',
       );

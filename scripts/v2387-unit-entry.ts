@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.136', BUILD_TAG);
-  ok(pkg.version === '0.8.136', pkg.version);
+  ok(BUILD_TAG === 'v23.137', BUILD_TAG);
+  ok(pkg.version === '0.8.137', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -69,7 +69,7 @@ check("② 페이월 '자세한 이용 안내' — 불릿 7줄 → 가격·자�
   for (const fact of ['일정 1건 3,900원', '30일', '자동 갱신 없음', '정식 출시 예정가이며 VAT가 포함된 금액', 'Google Play에서 결제·해지·환불', '청약철회는 결제 후 7일 이내', '아이폰(사파리 홈 화면 앱)', '오프라인 팩은 계속 열려요', '패스 복원']) {
     ok(block.includes(fact), `약관 사실 누락: ${fact}`);
   }
-  ok(/text-\[12px\]/.test(block) && /leading-\[17px\]/.test(block), '본문 12px·17px 줄간격이 아니다(v23.136)');
+  ok(/text-\[12px\]/.test(block) && /leading-\[17px\]/.test(block), '본문 12px·17px 줄간격이 아니다(v23.137)');
   /* 3,900원 표시는 접힌 이용 안내 밖에서 한 곳 */
   const outside = pro.replace(/<details[\s\S]*?<\/details>/g, '');
   ok((outside.match(/3,900원/g) ?? []).length === 1, '3,900원 표기가 한 곳이 아니다');
@@ -134,9 +134,12 @@ check('⑤ 지도 안내 펼침 각주 톤·밀도 통일 — 기본 줄·4km/h 
   ok(/data-testid="map-note-footnotes"/.test(rm), 'map-note-footnotes 묶음이 없다');
   const at = rm.indexOf('data-testid="map-note-footnotes"');
   const block = rm.slice(at - 200, at + 1400);
-  ok(/className="space-y-0 text-\[12px\] leading-snug text-ink-soft"/.test(block) && /className="mt-0 text-\[12px\] leading-snug text-ink-soft" data-testid="map-note-default-line"/.test(block) && /className="mt-0 text-\[12px\] leading-snug text-ink-soft" data-testid="map-note-detail"/.test(block), '각주 묶음·두 줄이 12px ink-mute 가 아니다');
-  ok(/data-testid="map-note-default-line"/.test(block) && /data-testid="map-note-detail"/.test(block), '기본 줄·상세 줄이 묶음 안에 없다');
-  ok(/번호 핀을 누르면 장소 정보 · 배지를 누르면 근거 · 📝는 메모 핀/.test(block), '기본 줄 문구가 사라졌다');
+  const metaBlock = rm.slice(rm.indexOf('id="map-meta-body"'), at);
+  ok(/className="space-y-0 text-\[12px\] leading-snug text-ink-soft"/.test(block) && /className="mt-0 text-\[12px\] leading-snug text-ink-soft" data-testid="map-note-detail"/.test(block), '각주 묶음·4km/h 줄이 12px ink-mute 가 아니다');
+  /* v23.137 ① — 기본 안내 줄은 길찾기 도크에서 근거 묶음(map-meta-body) 바로 아래로 올라갔다(같은 12px ink-soft 톤). */
+  ok(/className="mt-0 text-\[12px\] leading-snug text-ink-soft" data-testid="map-note-default-line"/.test(metaBlock), '기본 줄이 근거 묶음에 12px ink-mute 로 없다(v23.137 ①)');
+  ok(/data-testid="map-note-default-line"/.test(metaBlock) && /data-testid="map-note-detail"/.test(block), '기본 줄(근거 묶음)·4km/h 줄(도크)이 각자 자리에 없다');
+  ok(/번호 핀을 누르면 장소 정보 · 배지를 누르면 근거 · 📝는 메모 핀/.test(metaBlock), '기본 줄 문구가 사라졌다');
   ok(/도보 4km\/h 추정/.test(block), '4km/h 어림값 문구가 사라졌다');
   ok(!/rounded-lg bg-\[#F7F8FA\] px-2 py-0\.5 text-\[13px\]/.test(rm), '옛 13px 회색 상자 상세 줄이 남았다');
   /* 배지 근거 4종·한계 줄 계약 유지 */

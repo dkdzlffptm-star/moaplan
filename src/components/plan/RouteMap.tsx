@@ -856,6 +856,20 @@ export function RouteMap({
                   </p>
                 )}
                 {/*
+                 * v23.137 ① — 디자인·UI 개편 5탄(03c 펼침 정보 묶기): 안내 문구 한 줄(map-note-default-line)을
+                 * 길찾기 도크(파란 상자) 안에서 빼내 **근거 묶음(배지·근거 상자) 바로 아래**로 올린다.
+                 * 이제 펼침은 두 묶음으로만 읽힌다 — ① 지도 자료·근거(배지 4개 + 근거/도움 한 줄) ② 길찾기 도크
+                 * (도보 추정 + 외부 지도 길찾기 · 지도 앱으로). 파란 도크에는 행동만 남고, 설명 글은 근거 곁에 선다.
+                 * 문구·testid·배지 4개·도크·구간 칩 계약은 그대로다(안내 문구는 근거 상자가 열리면 예전처럼 거둔다). */}
+                {!badgeDetail && (
+                  <p className="mt-0 text-[12px] leading-snug text-ink-soft" data-testid="map-note-default-line">
+                    {trText(
+                      '번호 핀을 누르면 장소 정보 · 배지를 누르면 근거 · 📝는 메모 핀',
+                      'Tap a pin for details · tap a badge for its basis · 📝 marks a memo pin',
+                    )}
+                  </p>
+                )}
+                {/*
                  * v23.53 ② — 근거 박스가 열렸을 때는 기본 안내 줄을 거둔다(문장 중복 방지).
                  * v23.73 ① — 기본 안내 줄은 이제 접힌 메타 본문 안에만 있다(접힌 상태의 기본 화면을 가볍게).
                  * v23.87 ④ — 기본 안내 줄과 4km/h 어림값 줄을 **같은 톤·같은 밀도**(12px · ink-mute ·
@@ -871,16 +885,6 @@ export function RouteMap({
             <div className="mt-0 rounded-[14px] bg-[#F4F9FF] px-1 pb-0 pt-0 ring-1 ring-inset ring-[#E3EDFB]" data-testid="map-directions-dock">
               <div className="space-y-0 text-[12px] leading-snug text-ink-soft" data-testid="map-note-footnotes">
                 {/* v23.119 ① — 핀 1곳 힌트는 카드 헤더 바로 아래(map-single-place-hint)로 옮겼다. */}
-                {!badgeDetail && (
-                  metaOpen ? (
-                    <p className="mt-0 text-[12px] leading-snug text-ink-soft" data-testid="map-note-default-line">
-                      {trText(
-                        '번호 핀을 누르면 장소 정보 · 배지를 누르면 근거 · 📝는 메모 핀',
-                        'Tap a pin for details · tap a badge for its basis · 📝 marks a memo pin',
-                      )}
-                    </p>
-                  ) : null
-                )}
                 {/*
                  * v23.94 ① — 지도 하단 안내 4단(폴백 스트립 · 지도 안내 토글 · 4km/h 각주 · 한계 줄)을 줄인다(외부 평가 Gemini Pro).
                  * v23.89 의 두 줄 각주(도보 4km/h 어림값 / 구간을 누르면 지도 앱 길찾기 · 대중교통·운전 미계산)를

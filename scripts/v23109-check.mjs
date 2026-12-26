@@ -184,9 +184,9 @@ try {
         Math.abs((M.block.l + M.block.r) / 2 - (M.toggle.l + M.source.r) / 2) <= 8 &&
         (M.toggle.r ?? 9999) <= (M.source.l ?? 0) + 1;
       record(
-        `③-${w} 지도 폴백 이유 한 줄(v23.110 ③ — 탭 직하단으로 이동) — bar 바로 아래 map-switch-fallback-hint('지도는 기본 지도로 보여요 · 연결되면 자동으로 바뀌어요' 12px) · 힌트 ≤ 지도 top · 폴백 상자 h ≤ 40(한 줄) · 고지 13px + 토글·출처 배지 같은 행 · 하단 이유 옛 자리 0 · map-note h ≤ 135(v23.126 ③ 앱 링크 줄 +30) · 넘침 0`,
+        `③-${w} 지도 폴백 이유 한 줄(v23.110 ③ — 탭 직하단으로 이동) — bar 바로 아래 map-switch-fallback-hint('지금은 기본 지도로 보여요 · 연결되면 자동으로 바뀌어요' 12px) · 힌트 ≤ 지도 top · 폴백 상자 h ≤ 40(한 줄) · 고지 13px + 토글·출처 배지 같은 행 · 하단 이유 옛 자리 0 · map-note h ≤ 135(v23.126 ③ 앱 링크 줄 +30) · 넘침 0`,
         M.active === 'basic' && Boolean(M.bar && M.hint && M.block && M.notice && M.toggle && M.source) && M.reason === null && (M.block?.h ?? 999) <= 40 && centered &&
-          (M.hint?.text ?? '') === '지도는 기본 지도로 보여요 · 연결되면 자동으로 바뀌어요' && (M.hint?.fs ?? 0) === 13 && (M.hint?.t ?? 0) >= (M.bar?.b ?? 9999) - 1 && (M.hint?.b ?? 9999) <= (M.mapTop ?? 0) + 1 &&
+          (M.hint?.text ?? '') === '지금은 기본 지도로 보여요 · 연결되면 자동으로 바뀌어요' && (M.hint?.fs ?? 0) === 13 && (M.hint?.t ?? 0) >= (M.bar?.b ?? 9999) - 1 && (M.hint?.b ?? 9999) <= (M.mapTop ?? 0) + 1 &&
           (M.notice?.w ?? 99) <= 1 && /기본 지도로 보는 중/.test(M.notice?.text ?? '') &&
           M.source?.text === '지도 · OSM' && M.body === false && (M.note?.h ?? 999) <= 135 && (M.osmInNote ?? 9) === 1 && M.oldDetail === false && M.scrollW <= w,
         M.block ? `active=${M.active} · bar b=${M.bar?.b} → hint "${M.hint?.text}" fs=${M.hint?.fs} ${M.hint?.t}~${M.hint?.b} ≤ 지도 top=${M.mapTop} · 상자 ${M.block.w}×${M.block.h}@${M.block.t} · 이유 옛 자리=${M.reason ? '있음' : '0'} · notice fs=${M.notice?.fs} r=${M.notice?.r} · toggle l=${M.toggle?.l} · source "${M.source?.text}" l=${M.source?.l} r=${M.source?.r} · map-note h=${M.note?.h} · '지도 · OSM' ${M.osmInNote}회 · scrollW=${M.scrollW}` : `폴백 상자 없음(active=${M.active})`,

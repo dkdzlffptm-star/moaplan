@@ -263,8 +263,8 @@ try {
           return { full: Boolean(fm), hint: hint ? { text: (hint.innerText ?? '').replace(/\s+/g, ' ').trim(), top: Math.round(hr.top), bottom: Math.round(hr.bottom), h: Math.round(hr.height), fs: parseFloat(hc.fontSize), color: hc.color, role: hint.getAttribute('role') } : null, tab: tab ? { state: tab.getAttribute('data-map-tab-state'), title: tab.getAttribute('title') } : null, swTop: sr ? Math.round(sr.top) : null, scrollW: document.documentElement.scrollWidth };
         });
         record(
-          `④-${w} PlaceFullMap 폴백 힌트(v23.126 ②) — '지도는 기본 지도로 보여요 · 연결되면 자동으로 바뀌어요' 13px · role=status · 탭 state=fallback · 탭이 힌트 아래(탭 top ≥ 힌트 bottom) · 넘침 0`,
-          Boolean(F.full && F.hint && F.tab) && F.hint?.text === '지도는 기본 지도로 보여요 · 연결되면 자동으로 바뀌어요' && F.hint?.fs === 13 && F.hint?.role === 'status' && F.tab?.state === 'fallback' && /기본 지도로 보여 주고 있어요/.test(F.tab?.title ?? '') && (F.swTop ?? 0) >= (F.hint?.bottom ?? 9999) - 1 && (F.scrollW ?? 999) <= w,
+          `④-${w} PlaceFullMap 폴백 힌트(v23.126 ②) — '지금은 기본 지도로 보여요 · 연결되면 자동으로 바뀌어요' 13px · role=status · 탭 state=fallback · 탭이 힌트 아래(탭 top ≥ 힌트 bottom) · 넘침 0`,
+          Boolean(F.full && F.hint && F.tab) && F.hint?.text === '지금은 기본 지도로 보여요 · 연결되면 자동으로 바뀌어요' && F.hint?.fs === 13 && F.hint?.role === 'status' && F.tab?.state === 'fallback' && /기본 지도로 보여 주고 있어요/.test(F.tab?.title ?? '') && (F.swTop ?? 0) >= (F.hint?.bottom ?? 9999) - 1 && (F.scrollW ?? 999) <= w,
           F.hint ? `hint "${F.hint.text}" fs=${F.hint.fs} ${F.hint.top}~${F.hint.bottom} role=${F.hint.role} · tab=${F.tab?.state} · switch top=${F.swTop} · scrollW=${F.scrollW}` : '폴백 힌트 없음',
         );
         if (w === 390) await shot(p, '04-place-fullmap-fallback-hint-390');

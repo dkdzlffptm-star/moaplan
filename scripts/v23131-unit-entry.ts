@@ -121,7 +121,7 @@ check('④ 보조 후보 2건(게스트 수동 이전 흐름 · 한도·폴백 �
   ok(cl.includes('data-testid="checklist-weather-fallback"') && cl.includes('data-testid="checklist-weather-stale"') && cl.includes('data-testid="checklist-weather-retry"') && cl.includes('data-testid="checklist-weather-retry-result"'), '날씨 정상/장애 안내 계약이 없다');
   ok(cl.includes('data-testid="checklist-weather-normal"') || cl.includes('checklist-weather'), '날씨 정상 상태 계약이 없다');
   ok(tb.includes('data-testid="travelbar-weather-stale"'), '여행 바 날씨 오래됨 안내가 없다');
-  ok(mc.includes('지도는 기본 지도로 보여요') && mc.includes('연결되면 자동으로 바뀌어요'), '지도 폴백 안내 일관 문구가 없다');
+  ok(mc.includes('지금은 기본 지도로 보여요') && mc.includes('연결되면 자동으로 바뀌어요'), '지도 폴백 안내 일관 문구가 없다');
   ok(mc.includes('mapCopy') || mc.includes('MAP_TEXT'), '지도 문구 모음이 없다');
   const live = read('scripts/v23130-live-shots.mjs');
   ok(live.includes('guest-restore-prompt') && live.includes('restore-preview') && live.includes('restoreComplete'), '게스트 이전 경로 라이브 시나리오 실측이 없다');
@@ -154,11 +154,11 @@ check('⑤ v23.132 라이브·1x 등록 — v23131-live 경로 · _mk-v23131-1x 
 check('⑥ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · 0.8.132 (v23.132)', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.136' && BUILD_TAG === 'v23.136', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.137' && BUILD_TAG === 'v23.137', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.136', pkg.version);
+  ok(pkg.version === '0.8.137', pkg.version);
   return `${pkg.version} (${BUILD_TAG}) · SW ${SW_CACHE_VERSION}`;
 });
 

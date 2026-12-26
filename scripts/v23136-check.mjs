@@ -1,9 +1,9 @@
 /**
- * v23.136 화면 검증 (데모, 390×844 · 360×800) — 디자인·UI 개편 4탄(무료·웹).
+ * v23.137 화면 검증 (데모, 390×844 · 360×800) — 디자인·UI 개편 4탄(무료·웹).
  *   ① 05b 페이월 하단 3중 적층 정리 — pro-footer-meta 한 줄(아이폰 힌트 · 패스 복원) · 390 같은 행 · 360 두 줄(구분 점 숨김) · 고지 상자(2줄) 유지 · 복원 32px · 넘침 0
  *   ② 03c 지도 펼침 추가 다이어트 — 접힘 map-note ≤ 115px(390·360) · 펼침 ≤ 145px(390)/170px(360) · 증가 ≥ 20px · 배지 4개 한 줄(390) · 근거 상자 · 넘침 0
  *   ③ 게스트 로그아웃 확인(행동 시점 백업 연결) — guest-logout-guard 모달(제목·백업 경로·버튼 3) · 취소 → 유지 · 그냥 로그아웃 → 로그인 화면 · 백업 후엔 모달 없이 로그아웃
- *   ④ 버전 0.8.136 (v23.136) · pageerror 0
+ *   ④ 버전 0.8.137 (v23.137) · pageerror 0
  *
  *   npm run build:demo && npm run verify:v23136
  */
@@ -276,5 +276,5 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.136 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.137 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

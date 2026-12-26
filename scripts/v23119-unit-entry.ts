@@ -69,7 +69,7 @@ check("② 05-paywall-boundary 상단 요약 다이어트 — 배지 py-0.5 · �
   ok((pro.match(/leading-\[15px\] text-ink-soft/g) ?? []).length >= 2, '예시 2열 본문 행간이 15px 이 아니다');
   ok(/gap-x-1 gap-y-\[2px\] text-\[12px\]/.test(pro), '격자 행 간격이 gap-y 2px 가 아니다');
   ok(/<div className="mt-0" data-testid="pro-free-note">/.test(pro), 'pro-free-note 위 여백이 mt-0 이 아니다');
-  ok(/<details className="group mt-1 overflow-hidden rounded-\[16px\] border border-\[#E6ECF3\] bg-white px-1\.5 py-0\.5"/.test(pro), '약관 아코디언 여백이 v23.136 구분 카드 상자로 바뀌지 않았다');
+  ok(/<details className="group mt-1 overflow-hidden rounded-\[16px\] border border-\[#E6ECF3\] bg-white px-1\.5 py-0\.5"/.test(pro), '약관 아코디언 여백이 v23.137 구분 카드 상자로 바뀌지 않았다');
   ok(/<div className="sticky -bottom-5 -mx-5 mt-2\.5 border-t/.test(pro), 'CTA 띠 위 여백이 mt-2.5 가 아니다');
   /* 문구·testid 계약 불변 */
   for (const id of ['pro-option-team', 'pro-option-price-sub', 'pro-pass-example', 'pro-pass-free-box', 'pro-pass-paid-box', 'pro-compare-glance', 'pro-free-baseline', 'pro-pass-unlocks', 'pro-sample-previews', 'pro-terms-accordion', 'pro-trial-start']) {
@@ -142,9 +142,9 @@ check("⑤ 무료 한도 임박 경고·백업 권유 — receipt-limit-soon(남
 
 /* ⑥ */
 check("⑥ 지도 폴백 힌트 '기본 지도(OSM)' 표기 — MAP_TEXT switchFallbackHintGoogle/Kakao · 13px 한 줄 유지", () => {
-  ok(MAP_TEXT.switchFallbackHintGoogle.ko === '지도는 기본 지도로 보여요 · 연결되면 자동으로 바뀌어요', MAP_TEXT.switchFallbackHintGoogle.ko);
+  ok(MAP_TEXT.switchFallbackHintGoogle.ko === '지금은 기본 지도로 보여요 · 연결되면 자동으로 바뀌어요', MAP_TEXT.switchFallbackHintGoogle.ko);
   ok(MAP_TEXT.switchFallbackHintGoogle.en === 'Showing the basic map · switches automatically once connected', MAP_TEXT.switchFallbackHintGoogle.en);
-  ok(MAP_TEXT.switchFallbackHintKakao.ko === '지도는 기본 지도로 보여요 · 연결되면 자동으로 바뀌어요', MAP_TEXT.switchFallbackHintKakao.ko);
+  ok(MAP_TEXT.switchFallbackHintKakao.ko === '지금은 기본 지도로 보여요 · 연결되면 자동으로 바뀌어요', MAP_TEXT.switchFallbackHintKakao.ko);
   ok(MAP_TEXT.switchFallbackHintKakao.en === 'Showing the basic map · switches automatically once connected', MAP_TEXT.switchFallbackHintKakao.en);
   ok(MAP_TEXT.fallbackWhyShort.ko === '구글맵이 지금 안 떠서예요', 'fallbackWhyShort 계약이 바뀌었다(해외 배지)');
   const rm = code('src/components/plan/RouteMap.tsx');
@@ -152,18 +152,18 @@ check("⑥ 지도 폴백 힌트 '기본 지도(OSM)' 표기 — MAP_TEXT switchF
   ok(hintAt > 0 && /text-\[13px\] font-semibold leading-\[18px\] text-ink-soft/.test(rm.slice(hintAt - 500, hintAt + 600)), '폴백 힌트 13px 규칙이 바뀌었다');
   const pf = code('src/components/map/PlaceFullMap.tsx');
   ok(pf.includes('switchFallbackHintGoogle'), 'PlaceFullMap 이 같은 문구를 쓰지 않는다');
-  return "switchFallbackHintGoogle '지도는 기본 지도로 보여요 · 연결되면 자동으로 바뀌어요' · Kakao 도 (OSM) · en 'basic map (OSM)'";
+  return "switchFallbackHintGoogle '지금은 기본 지도로 보여요 · 연결되면 자동으로 바뀌어요' · Kakao 도 (OSM) · en 'basic map (OSM)'";
 });
 
 /* ⑦ */
 check('⑦ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.126 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.136' && BUILD_TAG === 'v23.136', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.137' && BUILD_TAG === 'v23.137', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.136', pkg.version);
+  ok(pkg.version === '0.8.137', pkg.version);
   for (const name of ['verify:v23119:unit', 'verify:v23119', 'v23119-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }

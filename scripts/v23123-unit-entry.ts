@@ -5,7 +5,7 @@
  *   ③ 잔여 결제 상태 화면 증거 보강 — v23123-live-shots me-pro-beta-note(06c) · ai-limit-beta(07b) 캡처 · 1x EXTRA
  *   ④ 로그인 화면 진입 시 게스트 백업 한 줄 — login-guest-backup-note(readGuestImportHint · 짧게 · 자동 이관 아님)
  *   ⑤ 05h 두 줄 라벨 위계 — '위치 공유' 12px bold(plan-live-toggle-label) + '상태만' 12px semibold · 목적지 ≥240 되찾기(px-0.5 · gap-0.5 · pl-0.5)
- *   ⑥ 지도 폴백 한 줄 안내 보강 — '지도는 기본 지도로 보여요 · 연결되면 자동으로 바뀌어요' · 360 한 줄(px-2·gap-0.5)
+ *   ⑥ 지도 폴백 한 줄 안내 보강 — '지금은 기본 지도로 보여요 · 연결되면 자동으로 바뀌어요' · 360 한 줄(px-2·gap-0.5)
  *   ⑦ 버전·서비스워커 일치(0.8.126 / v23.126) · 검사 3종 등록
  *   ⑧ 무료 원칙·보류 항목 불변 · animate-spin motion-reduce 동반
  *
@@ -132,9 +132,9 @@ check("⑤ 05h 두 줄 라벨 위계 — '위치 공유' 12px bold(plan-live-tog
 });
 
 /* ⑥ */
-check("⑥ 지도 폴백 한 줄 안내 — '지도는 기본 지도로 보여요 · 연결되면 자동으로 바뀌어요' · 카카오 동일 · 360 한 줄(힌트 max-[380px]:px-2 gap-0.5) · en 유지", () => {
-  ok(MAP_TEXT.switchFallbackHintGoogle.ko === '지도는 기본 지도로 보여요 · 연결되면 자동으로 바뀌어요', MAP_TEXT.switchFallbackHintGoogle.ko);
-  ok(MAP_TEXT.switchFallbackHintKakao.ko === '지도는 기본 지도로 보여요 · 연결되면 자동으로 바뀌어요', MAP_TEXT.switchFallbackHintKakao.ko);
+check("⑥ 지도 폴백 한 줄 안내 — '지금은 기본 지도로 보여요 · 연결되면 자동으로 바뀌어요' · 카카오 동일 · 360 한 줄(힌트 max-[380px]:px-2 gap-0.5) · en 유지", () => {
+  ok(MAP_TEXT.switchFallbackHintGoogle.ko === '지금은 기본 지도로 보여요 · 연결되면 자동으로 바뀌어요', MAP_TEXT.switchFallbackHintGoogle.ko);
+  ok(MAP_TEXT.switchFallbackHintKakao.ko === '지금은 기본 지도로 보여요 · 연결되면 자동으로 바뀌어요', MAP_TEXT.switchFallbackHintKakao.ko);
   ok(/자동으로 바뀌어요/.test(MAP_TEXT.switchFallbackHintGoogle.ko) && /자동으로 바뀌어요/.test(MAP_TEXT.switchFallbackHintKakao.ko), '자동 전환 안내가 없다');
   ok(MAP_TEXT.switchFallbackHintGoogle.ko.length <= 35, `ko 길이 ${MAP_TEXT.switchFallbackHintGoogle.ko.length}`);
   ok(MAP_TEXT.switchFallbackHintGoogle.en === 'Showing the basic map · switches automatically once connected', MAP_TEXT.switchFallbackHintGoogle.en);
@@ -149,11 +149,11 @@ check("⑥ 지도 폴백 한 줄 안내 — '지도는 기본 지도로 보여�
 check('⑦ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.126 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.136' && BUILD_TAG === 'v23.136', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.137' && BUILD_TAG === 'v23.137', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.136', pkg.version);
+  ok(pkg.version === '0.8.137', pkg.version);
   for (const name of ['verify:v23123:unit', 'verify:v23123', 'v23123-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }

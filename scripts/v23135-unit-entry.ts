@@ -1,10 +1,10 @@
 /**
- * v23.136 단위 검증 — 디자인·UI 개편 3탄 (직전 v23.134 평가 후보 반영 · 무료·웹 범위).
+ * v23.137 단위 검증 — 디자인·UI 개편 3탄 (직전 v23.134 평가 후보 반영 · 무료·웹 범위).
  *   ① 05b 페이월 구분 카드 다이어트 — 요약 칩 행(pro-terms-chips) · 구분 카드 3장(#F4F7FB·12px 곡률·py-[3px]·브랜드 막대) · 12px/17px 본문 · 12사실 유지
  *   ② 05 하단 요약 상자 — 옅은 회색 카드(#F6F8FB·ring #E4EAF2) · 실결제 없음·30일 자동 복귀 문구 유지
  *   ③ 03 지도 상단 툴바 다이어트 — 헤더 제목 13px · 거리/곳 수 배지 박스 제거(가운뎃점 글씨) · '지도에서 추가' 브랜드 틴트 알약 · controls bar pt-1
  *   ④ 05h 위치 공유 알약 — 켜짐 브랜드 채움(bg-brand-600·흰 글씨) / 꺼짐 흰 알약 계약 유지 · 기능·안전 계약 불변
- *   ⑤ 버전·SW 일치(0.8.136 / v23.136) · 검사 3종 등록
+ *   ⑤ 버전·SW 일치(0.8.137 / v23.137) · 검사 3종 등록
  *
  *   npm run verify:v23135:unit
  */
@@ -102,15 +102,15 @@ check('④ 05h 위치 공유 알약 — 켜짐 브랜드 채움(bg-brand-600·�
 });
 
 /* ⑤ */
-check('⑤ 버전·서비스 워커 표기 일치 · 0.8.136 (v23.136) · 검사 3종 등록', () => {
+check('⑤ 버전·서비스 워커 표기 일치 · 0.8.137 (v23.137) · 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
   ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(/^v23\.136$/.test(BUILD_TAG), BUILD_TAG);
-  ok(pkg.version === '0.8.136', pkg.version);
+  ok(/^v23\.137$/.test(BUILD_TAG), BUILD_TAG);
+  ok(pkg.version === '0.8.137', pkg.version);
   const scripts = JSON.stringify(pkg.scripts);
   ok(/"verify:v23135"/.test(scripts) && /"verify:v23135:unit"/.test(scripts) && /"v23135-live-shots"/.test(scripts), '검사 3종 등록이 없다');
   ok(existsSync('scripts/v23135-live-shots.mjs'), 'v23135-live-shots 스크립트 파일이 없다');
@@ -118,5 +118,5 @@ check('⑤ 버전·서비스 워커 표기 일치 · 0.8.136 (v23.136) · 검사
 });
 
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.136 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.137 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

@@ -62,11 +62,11 @@ export const MAP_TEXT = {
        지키도록 '연결되면 자동 전환'을 뒤에 붙이고 '로 보여요'를 줄여 담는다(실측 360 한 줄). */
     /* v23.126 ③ — 사용자 언어로 축약: 원인(구글맵 연결 실패)·약어(OSM) 대신 지금 보이는 것과 다음 변화만 말한다
        (Haiku: 언제 돌아오는지 · Gemini: 문장을 줄여 한눈에). 360px 한 줄 계약(296px 이하) 유지. */
-    ko: '지도는 기본 지도로 보여요 · 연결되면 자동으로 바뀌어요',
+    ko: '지금은 기본 지도로 보여요 · 연결되면 자동으로 바뀌어요',
     en: 'Showing the basic map · switches automatically once connected',
   },
   switchFallbackHintKakao: {
-    ko: '지도는 기본 지도로 보여요 · 연결되면 자동으로 바뀌어요',
+    ko: '지금은 기본 지도로 보여요 · 연결되면 자동으로 바뀌어요',
     en: 'Showing the basic map · switches automatically once connected',
   },
 

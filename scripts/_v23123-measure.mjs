@@ -29,8 +29,8 @@ const out = await p.evaluate(() => {
     'Google Maps unavailable — basic (OSM) · auto when back',
     'Showing the basic map · switches automatically once connected',
     'Showing the basic map · switches automatically once connected · auto switch',
-    '지도는 기본 지도로 보여요 · 연결되면 자동으로 바뀌어요',
-    '지도는 기본 지도로 보여요 · 연결되면 자동으로 바뀌어요',
+    '지금은 기본 지도로 보여요 · 연결되면 자동으로 바뀌어요',
+    '지금은 기본 지도로 보여요 · 연결되면 자동으로 바뀌어요',
   ];
   return arr.map((t) => ({ t, w: +c.measureText(t).width.toFixed(1), n: t.length }));
 });

@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.136', BUILD_TAG);
-  ok(pkg.version === '0.8.136', pkg.version);
+  ok(BUILD_TAG === 'v23.137', BUILD_TAG);
+  ok(pkg.version === '0.8.137', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -57,7 +57,7 @@ check('② 지도 상단 바 한 줄 통합 — 제공자 탭 + 조작 버튼 �
   const switchAt = bar.indexOf('data-testid="map-switch-row"');
   ok(switchAt > 0 && switchAt < bar.indexOf('data-testid="map-immersive"'), '제공자 탭(map-switch-row)이 상단 바 안 왼쪽에 없다');
   ok(!/pb-1 pt-1\.5/.test(rm), '옛 제공자 전용 줄(pb-1 pt-1.5)이 남았다');
-  ok(/justify-between gap-2 border-t border-\[#F2F4F6\] px-2\.5 pb-1\.5 pt-1"/.test(rm), '상단 바 세로 여백(px-2.5 pt-1 pb-1.5 · v23.136)이 아니다');
+  ok(/justify-between gap-2 border-t border-\[#F2F4F6\] px-2\.5 pb-1\.5 pt-1"/.test(rm), '상단 바 세로 여백(px-2.5 pt-1 pb-1.5 · v23.137)이 아니다');
   ok((rm.match(/border-t border-\[#F2F4F6\] px-2/g) ?? []).length === 1, '지도 위에 border-t 줄이 두 겹이다');
   /* 순서: 탭 → (힌트/라벨) → 크게 → 잠금 · 힌트/라벨 either-or(탭 있는 줄에서는 힌트 칩 억제) */
   const hintAt = bar.indexOf('data-testid="map-immersive-hint"');

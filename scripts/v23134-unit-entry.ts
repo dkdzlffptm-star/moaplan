@@ -32,14 +32,14 @@ const code = (file: string) => read(file).replace(/\/\*[\s\S]*?\*\//g, '').repla
 /* ① */
 check('① 03c 지도 펼침 밀도 다이어트 — map-note py-1 · 펼침 안내 상자 좌측 정렬 · mt-0 흐름 · 도크 px-1 pb-0.5 · 구간 줄 py-1', () => {
   const rm = code('src/components/plan/RouteMap.tsx');
-  ok(/border-t border-\[#F2F4F6\] px-3 py-0\.5" data-testid="map-note"/.test(rm), 'map-note 세로 여백이 py-0.5 가 아니다(v23.136 ②)');
+  ok(/border-t border-\[#F2F4F6\] px-3 py-0\.5" data-testid="map-note"/.test(rm), 'map-note 세로 여백이 py-0.5 가 아니다(v23.137 ②)');
   ok(/\$\{metaOpen \? 'mb-1 flex items-center justify-between' : 'mb-2 flex items-center justify-center'\} gap-1 rounded-\[14px\] border border-\[#DCE9FF\] bg-\[#F7FAFF\] px-2 py-0\.5/.test(rm), '펼침 안내 상자(한 상자)가 좌측 정렬·mb-1 로 바뀌지 않았다');
   ok(/<div id="map-meta-body" className="mt-0" data-testid="map-meta-body">/.test(rm), 'map-meta-body mt-0 이 아니다');
   ok(/mt-0 rounded-\[14px\] bg-\[#F4F9FF\] px-1 pb-0 pt-0 ring-1 ring-inset ring-\[#E3EDFB\]/.test(rm), '도크 스타일이 다르다');
   ok(/className="space-y-0 text-\[12px\] leading-snug text-ink-soft" data-testid="map-note-footnotes"/.test(rm), '각주 묶음 space-y-0 이 아니다');
   ok(/className="mt-0 text-\[12px\] leading-snug text-ink-soft" data-testid="map-note-default-line"/.test(rm), '기본 줄 mt-0 이 아니다');
   ok(/className="mt-0 flex items-center gap-x-1"/.test(rm), '각주 행 mt-0 이 아니다');
-  ok(/className="mt-0 flex items-center gap-1 leading-none" data-testid="map-directions-apps"/.test(rm), '앱 줄 mt-0 가 아니다(v23.136 ②)');
+  ok(/className="mt-0 flex items-center gap-1 leading-none" data-testid="map-directions-apps"/.test(rm), '앱 줄 mt-0 가 아니다(v23.137 ②)');
   ok(/flex flex-wrap gap-x-1 gap-y-3 border-t border-\[#F2F4F6\] px-3 py-1" data-testid="route-map-segments"/.test(rm), '구간 줄 py-1 이 아니다');
   ok(/gap-y-3/.test(rm), '구간 칩 줄 간격(≥12px) 계약이 사라졌다');
   return 'note py-1 · block justify-between/mb-1 · dock mt-0 px-1 pb-0.5 · lines mt-0 · apps mt-0.5 · segs py-1';
@@ -62,10 +62,10 @@ check('② 00-home 0값 메타 — 점선 테두리 알약(rounded-full·border-
 /* ③ */
 check('③ 05-guest-save-sheet 디자인 토큰 통일 — 브랜드 워시 헤더 · 흰 경고 카드(20px·ring) · 브랜드 틴트 안전 카드(22px·#F3F8FF) · 자세히 18px · rounded-box 버튼', () => {
   const g = code('src/components/GuestSaveSheet.tsx');
-  ok(/-mx-5 -mt-5 mb-1 flex items-start justify-between rounded-t-\[24px\] bg-gradient-to-b from-\[#EDF4FF\] via-\[#F6F3FF\] to-white px-5 pb-2 pt-5/.test(g), '시트 헤더 브랜드 워시가 없다');
-  ok(/rounded-\[20px\] bg-white px-3 py-2 ring-1 ring-\[#E3E8EF\] shadow-\[0_2px_10px_rgba\(17,24,39,0\.04\)\]" data-testid="guest-save-summary"/.test(g), '경고 요약 카드가 흰 20px ring 카드가 아니다');
-  ok(/rounded-\[22px\] bg-\[#F3F8FF\] px-3 py-2 ring-1 ring-inset ring-\[#E1ECFB\]" data-testid="guest-sheet-safe-card"/.test(g), '안전 카드가 브랜드 틴트 22px 가 아니다');
-  ok(/rounded-\[18px\] bg-\[#F6F8FB\] px-3 py-1" data-testid="guest-sheet-more"/.test(g), '자세히 보기 상자가 18px 가 아니다');
+  ok(/-mx-5 -mt-5 mb-0\.5 flex items-start justify-between rounded-t-\[24px\] bg-gradient-to-b from-\[#EDF4FF\] via-\[#F6F3FF\] to-white px-5 pb-1\.5 pt-4/.test(g), '시트 헤더 브랜드 워시가 없다');
+  ok(/rounded-\[20px\] bg-white px-3 py-1.5 ring-1 ring-\[#E3E8EF\] shadow-\[0_2px_10px_rgba\(17,24,39,0\.04\)\]" data-testid="guest-save-summary"/.test(g), '경고 요약 카드가 흰 20px ring 카드가 아니다');
+  ok(/rounded-\[22px\] bg-\[#F3F8FF\] px-3 py-1.5 ring-1 ring-inset ring-\[#E1ECFB\]" data-testid="guest-sheet-safe-card"/.test(g), '안전 카드가 브랜드 틴트 22px 가 아니다');
+  ok(/rounded-\[18px\] bg-\[#F6F8FB\] px-3 py-0.5" data-testid="guest-sheet-more"/.test(g), '자세히 보기 상자가 18px 가 아니다');
   ok(!/rounded-2xl/.test(g) && !/rounded-xl/.test(g), '옛 곡률(rounded-2xl/xl)이 남았다');
   ok(/rounded-box bg-\[#FEE500\]/.test(g) && /rounded-box bg-\[#F4F5F7\]/.test(g), '버튼·데모 고지가 rounded-box 가 아니다');
   return 'wash header · summary white 20 ring · safe #F3F8FF 22 · more 18 · rounded-box';
@@ -91,8 +91,8 @@ check('⑤ 버전·서비스 워커 표기 일치 · 0.8.134 (v23.134) · 검사
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(/^v23\.136$/.test(BUILD_TAG), BUILD_TAG);
-  ok(pkg.version === '0.8.136', pkg.version);
+  ok(/^v23\.137$/.test(BUILD_TAG), BUILD_TAG);
+  ok(pkg.version === '0.8.137', pkg.version);
   const scripts = JSON.stringify(pkg.scripts);
   ok(/"verify:v23134"/.test(scripts) && /"verify:v23134:unit"/.test(scripts) && /"v23134-live-shots"/.test(scripts), '검사 3종 등록이 없다');
   ok(existsSync('scripts/v23134-live-shots.mjs'), 'v23134-live-shots 스크립트 파일이 없다');

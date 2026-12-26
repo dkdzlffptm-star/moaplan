@@ -592,7 +592,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
           )}
           {!pro && (
             /* 360px 이하에서는 두 번째 줄로 내려간 복원 링크 앞에 점이 홀로 남지 않게 구분 점을 거둔다. */
-            <span aria-hidden="true" className="text-[12px] leading-4 text-ink-faint max-[380px]:hidden">
+            <span aria-hidden="true" className="-mx-1 text-[12px] leading-4 text-ink-faint max-[380px]:hidden">
               ·
             </span>
           )}
@@ -613,9 +613,11 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
               }
             }}
             data-testid="pro-restore"
-            className="relative flex min-h-[32px] items-center gap-0.5 px-1 py-1 text-[12px] font-semibold text-ink-soft underline underline-offset-2 after:absolute after:-inset-y-1.5 after:inset-x-0 after:content-['']"
+            /* v23.137 ② — '패스 복원'을 평문 힌트와 확실히 구분되는 링크 버튼으로: 브랜드 글자(brand-700 #1655BA · 밑줄) ·
+               옅은 브랜드 틴트 알약(bg #EEF4FF · ring #CFE0FF) · 굵은 글씨. 32px 높이·44px 누름 띠·390 한 줄/360 두 줄 접힘은 그대로다. */
+            className="relative inline-flex min-h-[32px] items-center gap-0.5 rounded-full bg-[#EEF4FF] px-1.5 py-1 text-[12px] font-bold text-brand-700 underline decoration-[#7FB0F5] decoration-1 underline-offset-2 ring-1 ring-[#CFE0FF] shadow-[0_1px_2px_rgba(17,24,39,0.04)] after:absolute after:-inset-y-1.5 after:inset-x-0 after:content-[''] active:bg-brand-100"
           >
-            <RefreshCw size={11} /> {tr('패스 복원', 'Restore pass')}
+            <RefreshCw size={11} className="shrink-0" aria-hidden="true" /> {tr('패스 복원', 'Restore pass')}
           </button>
         </div>
       </div>

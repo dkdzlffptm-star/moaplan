@@ -50,10 +50,10 @@ check('① 07-second-plan-nudge 토스트 위치 — v23.132 ① 1줄 문구 + �
 /* ② */
 check('② 05-guest-save-sheet 진행 박스 숨통 — 칩 mt-1.5 · 안내 mt-1(13px 유지) · 1단계 mt-2 · 경로 mt-1.5·leading-[18px] · 문구·testid 유지', () => {
   const g = code('src/components/GuestSaveSheet.tsx');
-  ok(/mt-1\.5 flex flex-wrap items-center gap-1 text-\[12px\] font-bold leading-4 text-ink-soft" data-testid="guest-sheet-steps"/.test(g), '단계 칩 줄 안쪽 위 여백(mt-1.5)이 아니다');
+  ok(/mt-1 flex flex-wrap items-center gap-1 text-\[12px\] font-bold leading-4 text-ink-soft" data-testid="guest-sheet-steps"/.test(g), '단계 칩 줄 안쪽 위 여백(mt-1)이 아니다(v23.137 슬림화)');
   ok(/mt-1 text-\[13px\] leading-snug text-ink-soft" data-testid="guest-sheet-steps-note"/.test(g), '복원 안내 위 여백(mt-1) · 13px 계약이 아니다');
   const nextAt = g.indexOf('data-testid="guest-sheet-next-step"');
-  ok(nextAt > 0 && /<div className="mt-2">\s*<p\s*className="flex items-center gap-1\.5 text-\[13px\] font-bold leading-snug text-brand-700"/.test(g.slice(nextAt - 260, nextAt + 120)), '1단계 소제목 위 여백(mt-2)이 아니다');
+  ok(nextAt > 0 && /<div className="mt-1.5">\s*<p\s*className="flex items-center gap-1\.5 text-\[13px\] font-bold leading-snug text-brand-700"/.test(g.slice(nextAt - 260, nextAt + 120)), '1단계 소제목 위 여백(mt-1.5)이 아니다(v23.137)');
   ok(/mt-1\.5 text-\[12px\] leading-\[18px\] text-ink-soft" data-testid="guest-sheet-backup-path"/.test(g), '경로 위 여백·행간(leading-[18px])이 아니다');
   ok(g.includes('복원하면 계정에 남아요 — 홈에 새 일정이 보이면 완료'), '복원 안내 문구가 바뀌었다');
   ok(!g.includes('data-testid="guest-sheet-finish"') && !g.includes('data-testid="guest-sheet-path-help"'), '제거한 줄이 다시 생겼다');
@@ -106,11 +106,11 @@ check('⑤ v23.127 라이브·1x 등록 — v23127-live 경로 · _mk-v23127-1x(
 check('⑥ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.127 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.136' && BUILD_TAG === 'v23.136', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.137' && BUILD_TAG === 'v23.137', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.136', pkg.version);
+  ok(pkg.version === '0.8.137', pkg.version);
   return `${pkg.version} (${BUILD_TAG}) · SW ${SW_CACHE_VERSION} · 검사 3종`;
 });
 

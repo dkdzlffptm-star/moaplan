@@ -48,8 +48,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.136', BUILD_TAG);
-  ok(pkg.version === '0.8.136', pkg.version);
+  ok(BUILD_TAG === 'v23.137', BUILD_TAG);
+  ok(pkg.version === '0.8.137', pkg.version);
   for (const name of ['verify:v2399:unit', 'verify:v2399', 'v2399-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -134,7 +134,7 @@ check('⑥ 03c 지도 메타 아코디언 펼침 높이 절감 — map-meta-body
   ok(/<div id="map-meta-body" className="mt-0" data-testid="map-meta-body">/.test(rm), 'map-meta-body 여백이 줄지 않았다(v23.126 ③ mt-0.5)');
   ok(/className=\"mb-0\.5 -mx-2 flex flex-wrap items-center gap-x-0\.5 gap-y-1 max-\[380px\]:mx-0\" data-testid=\"map-badges\"/.test(rm), '배지 줄 간격이 v23.126 ② 규칙과 다르다');
   ok((rm.match(/rounded-full bg-\[#F2F4F6\] px-1\.5 py-0 text-\[12px\]/g) ?? []).length >= 3 && /bg-\[#FFF7E8\] px-1\.5 py-0 text-\[12px\]/.test(rm), '배지 패딩이 v23.126 ② 규칙(px-1)과 다르다');
-  ok(/className="mt-0\.5 rounded-lg bg-\[#F7F8FA\] px-2\.5 py-0\.5 text-\[12px\] leading-\[17px\] text-ink-soft"/.test(rm), '근거 상자 패딩이 v23.136 ② 규칙과 다르다');
+  ok(/className="mt-0\.5 rounded-lg bg-\[#F7F8FA\] px-2\.5 py-0\.5 text-\[12px\] leading-\[17px\] text-ink-soft"/.test(rm), '근거 상자 패딩이 v23.137 ② 규칙과 다르다');
   ok(/<p className="mt-0 text-\[12px\] leading-snug text-ink-soft" data-testid="map-note-default-line">/.test(rm), '기본 줄 여백이 줄지 않았다');
   return 'map-meta-body mt-1 · badges gap-0.5 px-1.5 py-0 · detail py-[1px] leading-[15px] · default line mt-0.5';
 });
