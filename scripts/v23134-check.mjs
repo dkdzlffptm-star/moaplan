@@ -1,6 +1,6 @@
 /**
  * v23.134 화면 검증 (데모, 390×844 · 360×800) — v23.133 3자 평가 후보의 디자인·UI 개편 2탄(무료·웹).
- *   ① 00-home 0값 메타 — 점선 테두리 알약(rounded-full·1px dashed·bg white) '투표 전'·'일행 초대 전' 12px ink-soft · h ≤ 20 · 한 줄 정렬 · 넘침 0 (기존 v23.133 개편 토큰 유지)
+ *   ① 00-home 0값 메타 — 점선 테두리 알약(rounded-full·1px dashed·bg white) '투표 전'·'초대 전' 12px ink-soft · h ≤ 20 · 한 줄 정렬 · 넘침 0 (기존 v23.133 개편 토큰 유지)
  *   ② 03-map 펼침 다이어트 — 접힘 map-note ≤125/135 · 펼침 ≤175/205(이전 185/215) · 배지 근거 펼침 ≤200/215 · 펼침>접힘 · 도크 스타일 유지
  *   ③ 05h 타임라인 · ④ 06a 마이 · ⑤ 하단 탭 알약 · 홈 토큰(v23.133 유지) · ⑥ 버전 0.8.134 (v23.134) · pageerror 0
  *   ① 00-home — 히어로 카드 옅은 블루·라벤더 워시 그라데이션 + 26px 곡률 · 필터 세그먼트 알약 · AI 코스 그라데이션 배너 · 일정 카드 타일 54px/제목 17px · 초대 알약 흰 바탕 브랜드 테두리 34px
@@ -141,9 +141,9 @@ try {
         };
       });
       const z = home.zeros;
-      const zeroOk = z.length >= 1 && z.every((x) => /^(투표 전|일행 초대 전)$/.test(x.text) && x.fs === 12 && x.color === 'rgb(78, 89, 104)' && x.bg === 'rgb(255, 255, 255)' && x.radius === 9999 && x.bw === '1px' && x.bs === 'dashed' && x.h <= 20 && x.right <= w) && new Set(z.map((x) => x.top)).size <= 1;
+      const zeroOk = z.length >= 1 && z.every((x) => /^(투표 전|초대 전)$/.test(x.text) && x.fs === 12 && x.color === 'rgb(78, 89, 104)' && x.bg === 'rgb(255, 255, 255)' && x.radius === 9999 && x.bw === '1px' && x.bs === 'dashed' && x.h <= 20 && x.right <= w) && new Set(z.map((x) => x.top)).size <= 1;
       record(
-        `①z-${w} 00-home 0값 메타 — 점선 알약 '투표 전'·'일행 초대 전' · 12px ink-soft(rgb 78,89,104) · bg white · 1px dashed · r 9999 · h ≤ 20 · 같은 줄 · 넘침 0`,
+        `①z-${w} 00-home 0값 메타 — 점선 알약 '투표 전'·'초대 전' · 12px ink-soft(rgb 78,89,104) · bg white · 1px dashed · r 9999 · h ≤ 20 · 같은 줄 · 넘침 0`,
         zeroOk && home.scrollW <= w,
         z.length ? z.map((x) => `"${x.text}" ${x.fs}px ${x.color} bg=${x.bg} ${x.bw}/${x.bs} r=${x.radius} h=${x.h} @${x.top} right=${x.right}`).join(' · ') + ` · scrollW=${home.scrollW}` : '0값 알약 없음',
       );

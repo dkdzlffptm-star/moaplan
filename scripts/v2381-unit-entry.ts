@@ -168,7 +168,7 @@ check('⑤ 남은 12px 미만 정리 — 홈 0 상태 힌트 12px · 정산 틴�
   const hs = code('src/components/HomeScreen.tsx');
   ok(/gap-y-0\.5 text-\[12px\]/.test(hs) && /font-medium text-ink-soft/.test(hs), '홈 0 상태 힌트가 12px ink-soft 가 아니다(v23.84 ② 클러스터 규칙)');
   ok(!/gap-y-0\.5 text-\[11\.5px\] font-medium text-ink-soft/.test(hs), '홈 0 상태 힌트에 11.5px 가 남았다');
-  ok(/<Vote size=\{12\}[^>]*\/> \{tr\('투표 전'/.test(hs) && /<Users size=\{12\}[^>]*\/> \{tr\('일행 초대 전'/.test(hs), '0 상태 아이콘이 12px 가 아니다');
+  ok(/tr\('투표 전', 'No vote'\)/.test(hs) && /tr\('초대 전', 'No crew'\)/.test(hs), '0 상태 문구(투표 전·초대 전)가 없다');
   const sp = code('src/components/plan/SplitTab.tsx');
   const connAt = sp.indexOf('data-testid="split-report-connect"');
   const conn = sp.slice(connAt - 500, connAt + 700);

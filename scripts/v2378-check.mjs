@@ -1,6 +1,6 @@
 /**
  * v23.80 화면 검증 (데모, 390×844·360×800)
- *   ① 홈 0 상태 힌트 대비 상향 — '투표 전'·'일행 초대 전' ink-soft(rgb(78,89,104)) · 11.5px · 넘침 0
+ *   ① 홈 0 상태 힌트 대비 상향 — '투표 전'·'초대 전' ink-soft(rgb(78,89,104)) · 11.5px · 넘침 0
  *   ①b 새 일정(0/0) 카드 — 두 힌트 같은 줄 · ink-soft
  *   ② 빈 일정 화면 밀도 정리 — Day 탭 안내 줄 0 · 흐름 11.5px ink-soft 캡션(배경 0) · 게스트 안내 한 줄 ·
  *      말풍선을 닫으면 위치 공유 안내도 캡션(배경 0) · 첫 CTA 48px 불변 · 보조 칩 5개 유지 · 넘침 0
@@ -157,7 +157,7 @@ try {
   const newCard = await p.evaluate(() => ({ cards: [...document.querySelectorAll('[data-testid="home-hero"], [data-testid="plan-card"]')].map((el) => ({ title: el.querySelector('h3')?.innerText ?? '', hero: el.getAttribute('data-testid') === 'home-hero', h: Math.round(el.getBoundingClientRect().height), zero: [...el.querySelectorAll('[data-testid$="-zero"], [data-testid="hero-poll-badge"][data-state="zero"], [data-testid="hero-people-badge"][data-state="zero"]')].map((z) => { const r = z.getBoundingClientRect(); const cs = getComputedStyle(z); return { text: (z.innerText ?? '').trim(), top: Math.round(r.top), right: Math.round(r.right), color: cs.color, fs: parseFloat(cs.fontSize) }; }) })), scrollW: document.documentElement.scrollWidth }));
   const fresh = newCard.cards.find((c) => c.zero.length === 2);
   record(
-    "①b 390px — 새 일정(0/0) 카드: '투표 전' + '일행 초대 전' 같은 줄 · ink-soft · 11.5px · 넘침 0",
+    "①b 390px — 새 일정(0/0) 카드: '투표 전' + '초대 전' 같은 줄 · ink-soft · 11.5px · 넘침 0",
     Boolean(fresh) && fresh.zero.length === 2 && Math.abs(fresh.zero[0].top - fresh.zero[1].top) <= 1 && ((fresh.hero ? (fresh.h ?? 999) <= 190 : (fresh.h ?? 999) <= 132)) && fresh.zero.every((z) => /78, 89, 104/.test(z.color) && z.fs === 12 && z.right <= 360) && newCard.scrollW <= 390,
     fresh ? `"${fresh.title}"${fresh.hero ? '(hero)' : ''} h=${fresh.h} zero=[${fresh.zero.map((z) => `${z.text}@${z.top} ${z.color} fs${z.fs}`).join(', ')}]` : `0/0 카드 없음(${newCard.cards.map((c) => c.title + ':' + c.zero.length).join(' / ')})`,
   );

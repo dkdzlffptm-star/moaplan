@@ -4,7 +4,7 @@
  *      12px ink-soft(rgb(78,89,104)) · '지금은 전부 무료예요' 0 · 390 한 줄(h≤24) · 360 ≤2줄(h≤40) · 넘침 0
  *   ② 모달 딤 대비 강화 — 페이월(Modal)·게스트 저장 시트(Modal) 오버레이 rgba(11,18,32,0.7)(v23.110 ②: 60→70%) + blur 4px ·
  *      공유 시트(Sheet) 오버레이 rgba(11,18,32,0.65)(v23.110 ②: 55→65%) + blur 4px
- *   ③ 00-home 360×800 오사카 카드 상단 배지 정렬 — '투표 전'·'일행 초대 전' 한 줄(같은 top) · '예시' 알약 메타 첫 줄 · 카드 h ≤ 130 ·
+ *   ③ 00-home 360×800 오사카 카드 상단 배지 정렬 — '투표 전'·'초대 전' 한 줄(같은 top) · '예시' 알약 메타 첫 줄 · 카드 h ≤ 130 ·
  *      390px 에서는 기본 간격(gap-x 6/8px) 그대로(회귀 0)
  *   ④ 버전 0.8.126 (v23.126) · ⑤ pageerror 0
  *
@@ -227,7 +227,7 @@ try {
         };
       });
       record(
-        `③-${w} 00-home 오사카 카드 배지 정렬 — '투표 전'·'일행 초대 전' 한 줄(같은 top) · '예시' 알약 메타 첫 줄 · 카드 h ≤ 130 · ${w === 360 ? '간격 gap-x 4px로 축소' : '390 기본 간격(6/8px) 유지'} · 넘침 0`,
+        `③-${w} 00-home 오사카 카드 배지 정렬 — '투표 전'·'초대 전' 한 줄(같은 top) · '예시' 알약 메타 첫 줄 · 카드 h ≤ 130 · ${w === 360 ? '간격 gap-x 4px로 축소' : '390 기본 간격(6/8px) 유지'} · 넘침 0`,
         Boolean(C) && C.sameRow === true && C.exSameLine === true && (C.cardH ?? 999) <= 130 && (C.scrollW ?? 999) <= w &&
           (w === 360 ? C.clusterGap === '4px' && C.metaGap === '4px' : C.clusterGap === '6px' && C.metaGap === '8px'),
         C ? `"${C.title}" card h=${C.cardH} · poll t=${C.poll?.t} l=${C.poll?.l}~${C.poll?.r} · people t=${C.people?.t} l=${C.people?.l}~${C.people?.r} sameRow=${C.sameRow} · 예시 t=${C.ex?.t} l=${C.ex?.l}~${C.ex?.r} meta t=${C.meta?.t} exSameLine=${C.exSameLine} · gap cluster=${C.clusterGap} meta=${C.metaGap} · scrollW=${C.scrollW}` : '오사카 카드 없음',

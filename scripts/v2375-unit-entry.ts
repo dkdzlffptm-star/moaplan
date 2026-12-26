@@ -171,7 +171,7 @@ check('⑥ 홈 카드 협업 인지 — 열린 투표·초대한 일행 배지(�
   /* v23.77 ④ — 0일 때도 흐린 보조 상태: 카드는 상단 줄(밀림 방지), 히어로는 가운데 줄에 '투표 없음'·'일행 없음' */
   ok(/data-testid="plan-card-poll-zero"/.test(hs) && /data-testid="plan-card-people-zero"/.test(hs), '카드 0 상태 힌트(plan-card-*-zero)가 없다');
   /* v23.77 ④ — 0 상태 힌트 대비를 ink-faint → ink-mute 로 올렸다(접근성). */
-  ok(/text-ink-(faint|mute)/.test(hs) && /tr\('투표 전', 'No vote yet'\)/.test(hs) && /tr\('일행 초대 전', 'No crew yet'\)/.test(hs), '0 상태 흐린 문구가 없다');
+  ok(/text-ink-(faint|mute)/.test(hs) && /tr\('투표 전', 'No vote'\)/.test(hs) && /tr\('초대 전', 'No crew'\)/.test(hs), '0 상태 흐린 문구가 없다');
   ok(/heroShownPolls > 0 \? 'text-brand-700' : 'rounded-full[^']*text-ink-soft'/.test(hs) && /heroShownGuests > 0 \? 'text-brand-700' : 'rounded-full[^']*text-ink-soft'/.test(hs), '히어로 0 상태 흐림 처리가 아니다(v23.84 ② 활성=brand-700)');
   ok(!/data-testid="home-stash-link"/.test(hs), '홈 공동보관함 알약이 남았다(v23.82 ④ 하단 탭과 중복 제거)');
   ok(/data-testid="home-store-footer"/.test(hs), '홈 백업 내보내기 버튼이 사라졌다');

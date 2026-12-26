@@ -95,8 +95,8 @@ check("③ 홈 카드 통일 — 두 카드 같은 INVITE_PILL_CLASS('일행 초
   ok(/ml-auto flex min-w-0 flex-wrap items-center justify-end/.test(heroTop), '히어로 협업 상태가 상단 줄 오른쪽 정렬이 아니다');
   const heroBottom = heroBlock.slice(heroTopEnd);
   ok(!/hero-poll-badge|hero-people-badge/.test(heroBottom), '히어로 아래 상자에 협업 상태가 남았다');
-  ok(/items-center gap-1 font-medium \$\{heroShownPolls > 0 \? 'text-brand-700' : 'rounded-full[^']*text-ink-soft'\}/.test(hs), '히어로 투표 상태 색 규칙이 바뀌었다');
-  ok(/items-center gap-1 font-medium \$\{heroShownGuests > 0 \? 'text-brand-700' : 'rounded-full[^']*text-ink-soft'\}/.test(hs), '히어로 일행 상태 색 규칙이 바뀌었다');
+  ok(/items-center gap-0\.5 font-medium \$\{heroShownPolls > 0 \? 'text-brand-700' : 'rounded-full[^']*text-ink-soft'\}/.test(hs), '히어로 투표 상태 색 규칙이 바뀌었다');
+  ok(/items-center gap-0\.5 font-medium \$\{heroShownGuests > 0 \? 'text-brand-700' : 'rounded-full[^']*text-ink-soft'\}/.test(hs), '히어로 일행 상태 색 규칙이 바뀌었다');
   /* 목록 카드: 활성 배지·0 힌트가 모두 상단 줄 클러스터 안(같은 12px) */
   const pollZeroAt = hs.indexOf('data-testid="plan-card-poll-zero"');
   ok(pollZeroAt > 0, 'plan-card-poll-zero 가 없다');

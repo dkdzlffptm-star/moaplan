@@ -1,7 +1,7 @@
 /**
  * v23.134 단위 검증 — 디자인·UI 개편 2탄 (직전 v23.133 평가 후보 반영 · 무료·웹 범위).
  *   ① 03c 지도 펼침 밀도 다이어트 — map-note py-1 · 펼침 안내 상자 좌측 정렬(justify-between) · 배지 줄 mt-0 · 도크 mt-0/px-1/pb-0.5 · 기본 줄·각주 mt-0 · 앱 줄 mt-0.5 · 구간 줄 py-1
- *   ② 00-home 0값 메타 다듬기 — '투표 0'·'일행 0' → 점선 테두리 알약 '투표 전' / '일행 초대 전' (ink-soft 12px 유지 · 히어로 zero 도 같은 알약)
+ *   ② 00-home 0값 메타 다듬기 — '투표 0'·'일행 0' → 점선 테두리 알약 '투표 전' / '초대 전' (ink-soft 12px 유지 · 히어로 zero 도 같은 알약)
  *   ③ 시트 디자인 토큰 통일 — 05-guest-save-sheet 브랜드 워시 헤더 · 흰 경고 카드(20px·ring) · 브랜드 틴트 안전 카드(22px) · rounded-box 버튼
  *   ④ 기능·안전 계약 불변 — 길찾기 딥링크·무료 원칙·자동 이관 0
  *   ⑤ 버전·SW 일치(0.8.134 / v23.134) · 검사 3종 등록
@@ -46,17 +46,17 @@ check('① 03c 지도 펼침 밀도 다이어트 — map-note py-1 · 펼침 안
 });
 
 /* ② */
-check('② 00-home 0값 메타 — 점선 테두리 알약(rounded-full·border-dashed·bg-white) · 문구 투표 전 / 일행 초대 전 · hero zero 도 같은 알약 · ink-soft 12px 유지', () => {
+check('② 00-home 0값 메타 — 점선 테두리 알약(rounded-full·border-dashed·bg-white·px-1) · 문구 투표 전 / 초대 전(아이콘 없이 3자) · hero zero 도 같은 알약 · ink-soft 12px 유지', () => {
   const hs = code('src/components/HomeScreen.tsx');
-  ok(/inline-flex shrink-0 items-center gap-1 rounded-full border border-dashed border-\[#C9D2DC\] bg-white px-1\.5 text-\[12px\] font-medium leading-4 text-ink-soft/.test(hs), '카드 0값 점선 알약 스타일이 아니다');
+  ok(/inline-flex shrink-0 items-center rounded-full border border-dashed border-\[#C9D2DC\] bg-white px-1 text-\[12px\] font-medium leading-4 text-ink-soft/.test(hs), '카드 0값 점선 알약 스타일이 아니다');
   ok(hs.includes("data-testid=\"plan-card-poll-zero\"") && hs.includes("data-testid=\"plan-card-people-zero\""), '카드 0값 testid 가 없다');
-  ok(/tr\('투표 전', 'No vote yet'\)/.test(hs) && /tr\('일행 초대 전', 'No crew yet'\)/.test(hs), '0값 문구가 투표 전 / 일행 초대 전 이 아니다');
+  ok(/tr\('투표 전', 'No vote'\)/.test(hs) && /tr\('초대 전', 'No crew'\)/.test(hs), '0값 문구가 투표 전 / 초대 전 이 아니다');
   ok(!/tr\('투표 0', 'Vote 0'\)/.test(hs) && !/tr\('일행 0', 'Crew 0'\)/.test(hs), '옛 0값 문구가 남았다');
-  ok(/heroShownPolls > 0 \? 'text-brand-700' : 'rounded-full border border-dashed border-\[#C9D2DC\] bg-white\/80 px-1\.5 text-\[12px\] leading-4 text-ink-soft'/.test(hs), '히어로 투표 0 알약이 아니다');
-  ok(/heroShownGuests > 0 \? 'text-brand-700' : 'rounded-full border border-dashed border-\[#C9D2DC\] bg-white\/80 px-1\.5 text-\[12px\] leading-4 text-ink-soft'/.test(hs), '히어로 일행 0 알약이 아니다');
+  ok(/heroShownPolls > 0 \? 'text-brand-700' : 'rounded-full border border-dashed border-\[#C9D2DC\] bg-white\/80 px-1 text-\[12px\] leading-4 text-ink-soft'/.test(hs), '히어로 투표 0 알약이 아니다');
+  ok(/heroShownGuests > 0 \? 'text-brand-700' : 'rounded-full border border-dashed border-\[#C9D2DC\] bg-white\/80 px-1 text-\[12px\] leading-4 text-ink-soft'/.test(hs), '히어로 일행 0 알약이 아니다');
   ok(/data-state=\{heroShownPolls > 0 \? 'active' : 'zero'\}/.test(hs) && /data-state=\{heroShownGuests > 0 \? 'active' : 'zero'\}/.test(hs), '히어로 data-state 계약이 사라졌다');
   ok(!/text-\[11\.5px\][^"`]*text-ink-faint/.test(hs.slice(hs.indexOf('plan-card-poll-zero') - 600, hs.indexOf('plan-card-poll-zero') + 600)), '카드 0 힌트에 11.5px ink-faint 가 남았다');
-  return 'dashed pill 투표 전/일행 초대 전 · hero zero 동일 알약 · ink-soft 12px · data-state 유지';
+  return 'dashed pill 투표 전/초대 전 · hero zero 동일 알약 · ink-soft 12px · data-state 유지';
 });
 
 /* ③ */

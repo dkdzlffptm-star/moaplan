@@ -113,12 +113,12 @@ try {
     const okHome =
       home.cards.some((c) => /제주/.test(c.title)) &&
       zeroes.length > 0 &&
-      zeroes.every((z) => /^(투표 전|일행 초대 전)$/.test(z.text) && z.fs === 12 && z.wrapFs === 12 && /78, 89, 104/.test(z.color) && z.right <= w && z.h <= 20) &&
+      zeroes.every((z) => /^(투표 전|초대 전)$/.test(z.text) && z.fs === 12 && z.wrapFs === 12 && /78, 89, 104/.test(z.color) && z.right <= w && z.h <= 20) &&
       home.cards.every((c) => c.h <= 150) &&
       home.stash === false && home.footer === true &&
       home.scrollW <= w;
     record(
-      `① ${w}px — 홈 0 상태 힌트('투표 전'·'일행 초대 전') 12px ink-soft · '공동보관함' 중복 알약 0(하단 탭만) · 카드 h ≤ 150 · 넘침 0`,
+      `① ${w}px — 홈 0 상태 힌트('투표 전'·'초대 전') 12px ink-soft · '공동보관함' 중복 알약 0(하단 탭만) · 카드 h ≤ 150 · 넘침 0`,
       okHome,
       zeroes.length ? zeroes.map((z) => `"${z.text}" fs=${z.fs} wrap=${z.wrapFs} ${z.color} right=${z.right} h=${z.h}`).join(' · ') + ` · 카드 h=${home.cards.map((c) => c.h).join('/')} · stash=${home.stash} footer=${home.footer} pwa=${home.pwa} · scrollW=${home.scrollW}` : '0 상태 힌트 없음',
     );

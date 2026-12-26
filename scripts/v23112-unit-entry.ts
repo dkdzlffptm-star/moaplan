@@ -75,7 +75,7 @@ check('① 05b-paywall-example 아코디언 불릿화 — 3묶음 ul>li(list-dis
 });
 
 /* ② */
-check('② 00-home 예시 카드 협업 수치(v23.126 ① 회귀) — 실제 수치 그대로(운영 DB 시드 0/0 → 투표 전 · 일행 초대 전 · 예시 수치 조작 0) · 예시 배지·0 힌트 유지', () => {
+check('② 00-home 예시 카드 협업 수치(v23.126 ① 회귀) — 실제 수치 그대로(운영 DB 시드 0/0 → 투표 전 · 초대 전 · 예시 수치 조작 0) · 예시 배지·0 힌트 유지', () => {
   const home = code('src/components/HomeScreen.tsx');
   ok(!/exampleCollab/.test(home), 'v23.126 의 표시 전용 예시 수치(exampleCollab)가 남아 있다');
   ok(!/EXAMPLE_POLL_COUNT|EXAMPLE_GUEST_COUNT/.test(home), '예시 수치 상수가 남아 있다');
@@ -83,10 +83,10 @@ check('② 00-home 예시 카드 협업 수치(v23.126 ① 회귀) — 실제 �
   ok(/const shownPolls = openPolls;/.test(home) && /const shownGuests = guests;/.test(home), '카드 협업 수치가 실제 값(openPolls·guests)이 아니다');
   ok(/const heroShownPolls = heroOpenPolls;/.test(home) && /const heroShownGuests = heroGuests;/.test(home), '히어로 협업 수치가 실제 값(heroOpenPolls·heroGuests)이 아니다');
   ok(/data-testid="plan-example-badge"/.test(home) && /data-testid="plan-card-poll-zero"/.test(home) && /data-testid="plan-card-people-zero"/.test(home), "'예시' 배지·0 상태 힌트 계약이 사라졌다");
-  ok(/tr\('투표 전', 'No vote yet'\)/.test(home) && /tr\('일행 초대 전', 'No crew yet'\)/.test(home), '0 상태 문구가 사라졌다');
+  ok(/tr\('투표 전', 'No vote'\)/.test(home) && /tr\('초대 전', 'No crew'\)/.test(home), '0 상태 문구가 사라졌다');
   ok(/data-state=\{heroShownPolls > 0 \? 'active' : 'zero'\}/.test(home) && /data-state=\{heroShownGuests > 0 \? 'active' : 'zero'\}/.test(home), '히어로 data-state 가 실제 수치 기준이 아니다');
   ok(!/src\/lib\/exampleCollab/.test(home), 'exampleCollab import 가 남았다');
-  return '실제 수치 그대로(0/0 → 투표 전 · 일행 초대 전) · data-example 0 · 예시 배지·0힌트 유지';
+  return '실제 수치 그대로(0/0 → 투표 전 · 초대 전) · data-example 0 · 예시 배지·0힌트 유지';
 });
 
 /* ③ */

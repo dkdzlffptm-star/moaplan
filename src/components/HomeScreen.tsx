@@ -180,11 +180,11 @@ function PlanCard({
               )}
               {shownPolls === 0 && (
                 <span
-                  className="inline-flex shrink-0 items-center gap-1 rounded-full border border-dashed border-[#C9D2DC] bg-white px-1.5 text-[12px] font-medium leading-4 text-ink-soft"
+                  className="inline-flex shrink-0 items-center rounded-full border border-dashed border-[#C9D2DC] bg-white px-1 text-[12px] font-medium leading-4 text-ink-soft"
                   data-testid="plan-card-poll-zero"
                   title={tr('아직 장소 투표가 없어요 — 일정에서 장소 투표를 만들어 보세요', 'No place vote yet — create one in the plan')}
                 >
-                  <Vote size={12} className="shrink-0 text-ink-faint" aria-hidden="true" /> {tr('투표 전', 'No vote yet')}
+                  {tr('투표 전', 'No vote')}
                 </span>
               )}
               {shownGuests > 0 && (
@@ -197,11 +197,11 @@ function PlanCard({
               )}
               {shownGuests === 0 && (
                 <span
-                  className="inline-flex shrink-0 items-center gap-1 rounded-full border border-dashed border-[#C9D2DC] bg-white px-1.5 text-[12px] font-medium leading-4 text-ink-soft"
+                  className="inline-flex shrink-0 items-center rounded-full border border-dashed border-[#C9D2DC] bg-white px-1 text-[12px] font-medium leading-4 text-ink-soft"
                   data-testid="plan-card-people-zero"
                   title={tr('아직 초대한 일행이 없어요 — 일행 초대 버튼으로 함께 짜 보세요', 'No crew invited yet — invite people to plan together')}
                 >
-                  <Users size={12} className="shrink-0 text-ink-faint" aria-hidden="true" /> {tr('일행 초대 전', 'No crew yet')}
+                  {tr('초대 전', 'No crew')}
                 </span>
               )}
             </span>
@@ -1099,18 +1099,18 @@ export function HomeScreen({
                */}
               <span className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-x-1.5 gap-y-0.5 text-[12px]">
                 <span
-                  className={`inline-flex shrink-0 items-center gap-1 font-medium ${heroShownPolls > 0 ? 'text-brand-700' : 'rounded-full border border-dashed border-[#C9D2DC] bg-white/80 px-1.5 text-[12px] leading-4 text-ink-soft'}`}
+                  className={`inline-flex shrink-0 items-center gap-0.5 font-medium ${heroShownPolls > 0 ? 'text-brand-700' : 'rounded-full border border-dashed border-[#C9D2DC] bg-white/80 px-1 text-[12px] leading-4 text-ink-soft'}`}
                   data-testid="hero-poll-badge"
                   data-state={heroShownPolls > 0 ? 'active' : 'zero'}
                 >
-                  <Vote size={12} className={heroShownPolls > 0 ? '' : 'shrink-0 text-ink-faint'} aria-hidden="true" /> {heroShownPolls > 0 ? tr(`투표 ${heroShownPolls}`, `Vote ${heroShownPolls}`) : tr('투표 전', 'No vote yet')}
+                  {heroShownPolls > 0 ? (<><Vote size={12} /> {tr(`투표 ${heroShownPolls}`, `Vote ${heroShownPolls}`)}</>) : tr('투표 전', 'No vote')}
                 </span>
                 <span
-                  className={`inline-flex shrink-0 items-center gap-1 font-medium ${heroShownGuests > 0 ? 'text-brand-700' : 'rounded-full border border-dashed border-[#C9D2DC] bg-white/80 px-1.5 text-[12px] leading-4 text-ink-soft'}`}
+                  className={`inline-flex shrink-0 items-center gap-0.5 font-medium ${heroShownGuests > 0 ? 'text-brand-700' : 'rounded-full border border-dashed border-[#C9D2DC] bg-white/80 px-1 text-[12px] leading-4 text-ink-soft'}`}
                   data-testid="hero-people-badge"
                   data-state={heroShownGuests > 0 ? 'active' : 'zero'}
                 >
-                  <Users size={12} className={heroShownGuests > 0 ? '' : 'shrink-0 text-ink-faint'} aria-hidden="true" /> {heroShownGuests > 0 ? tr(`일행 ${heroShownGuests}`, `Crew ${heroShownGuests}`) : tr('일행 초대 전', 'No crew yet')}
+                  {heroShownGuests > 0 ? (<><Users size={12} /> {tr(`일행 ${heroShownGuests}`, `Crew ${heroShownGuests}`)}</>) : tr('초대 전', 'No crew')}
                 </span>
               </span>
               {/* v23.73 ④ — 히어로 상단에서 '다가오는 일정 >' 텍스트 링크를 걷어내고(이미 첫 카드임) '예시' 배지는

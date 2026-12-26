@@ -23,7 +23,7 @@
  *   v23.76 — 빈 일정 Day 탭 마이크로 안내 · 샘플 모달 CTA '무료로 써 보기' · 게스트 시트 통합 안내(하단 kakao 상자 0) · 페이월 CTA '결제 없이 30일 체험 켜기'
  *
  *   v23.110 회차 신규 실측 — ① 05c 견본 하단 무료 반복 정리('베타 기간 중 팀 패스를 켜면 내 일정으로 이 모양을 만들 수 있어요.' · '지금은 전부 무료예요' 0, ⑥b)
- *     · ② 모달 딤 대비(오버레이 50→60% + blur 2px · ⑥b-0 페이월 · ⑦-e 게스트 시트) · ③ 360×800 오사카 카드 배지 정렬('투표 전'·'일행 초대 전' 한 줄 · '예시' 메타 첫 줄, ⑮-3)
+ *     · ② 모달 딤 대비(오버레이 50→60% + blur 2px · ⑥b-0 페이월 · ⑦-e 게스트 시트) · ③ 360×800 오사카 카드 배지 정렬('투표 전'·'초대 전' 한 줄 · '예시' 메타 첫 줄, ⑮-3)
  *
  *   v23.110 회차 변경 — ⑥c 견본 모달 CTA '결제 없이 30일 체험 켜기' · 모달 딤 0.7 + blur 4px(시트 0.65 + blur 4px) · 국내 OSM 폴백 하단 안내 1줄 압축
  *     (고지 + 지도 안내 토글·출처 배지 한 상자 · 파란 구글맵 동선 버튼 0 · 외부 지도 길찾기 알약만 · map-note 119→91px)
@@ -304,7 +304,7 @@ try {
     );
     /* v23.110 ④ — 00-home-360-top 은 이제 00-home-360 과 같은 맨 위 컷이다(평가 세트 이름 유지용으로 한 장 더). */
     await shot(p, '00-home-360-top');
-    /* v23.110 ③ — 360×800 오사카 카드 배지 정렬: '투표 전'·'일행 초대 전' 이 한 줄(같은 top) · '예시' 알약이 메타 줄 첫 줄(같은 t) · 카드 h ≤ 130(2줄 갈라짐이면 163) */
+    /* v23.110 ③ — 360×800 오사카 카드 배지 정렬: '투표 전'·'초대 전' 이 한 줄(같은 top) · '예시' 알약이 메타 줄 첫 줄(같은 t) · 카드 h ≤ 130(2줄 갈라짐이면 163) */
     const h360c = await p.evaluate(() => {
       const cards = [...document.querySelectorAll('[data-testid="plan-card"]')];
       const card = cards.find((c) => /오사카/.test(c.querySelector('h3')?.innerText ?? '')) ?? cards[0];
@@ -323,11 +323,11 @@ try {
       };
     });
     rec(
-      "⑮-3 라이브 360×800 — 00-home 오사카 카드 배지 정렬: '투표 전'·'일행 초대 전' 한 줄(같은 top) · '예시' 알약 메타 첫 줄(같은 t) · 카드 h ≤ 130 · 가로 넘침 0",
+      "⑮-3 라이브 360×800 — 00-home 오사카 카드 배지 정렬: '투표 전'·'초대 전' 한 줄(같은 top) · '예시' 알약 메타 첫 줄(같은 t) · 카드 h ≤ 130 · 가로 넘침 0",
       Boolean(h360c) && h360c.sameRow === true && h360c.exSameLine === true && (h360c.cardH ?? 999) <= 130 && (h360c.ex?.r ?? 999) <= 296 && (h360c.scrollW ?? 999) <= 360,
       h360c ? `"${h360c.title}" card h=${h360c.cardH} r=${h360c.cardR} · poll ${h360c.poll?.l}~${h360c.poll?.r} t=${h360c.poll?.t} · people ${h360c.people?.l}~${h360c.people?.r} t=${h360c.people?.t} sameRow=${h360c.sameRow} · 예시 ${h360c.ex?.l}~${h360c.ex?.r} t=${h360c.ex?.t} meta t=${h360c.meta?.t} exSameLine=${h360c.exSameLine} · scrollW=${h360c.scrollW}` : '오사카 카드 없음',
     );
-    /* v23.126 ① — 라이브 예시 카드(서버 시드 0/0): 실제 수치 그대로(투표 전 · 일행 초대 전) · data-example 0 · '예시' 배지 유지 */
+    /* v23.126 ① — 라이브 예시 카드(서버 시드 0/0): 실제 수치 그대로(투표 전 · 초대 전) · data-example 0 · '예시' 배지 유지 */
     const h360ex = await p.evaluate(() => {
       const info = (el) => { if (!el) return null; const r = el.getBoundingClientRect(); return { text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), state: el.getAttribute('data-state'), ex: el.getAttribute('data-example'), right: Math.round(r.right), h: Math.round(r.height) }; };
       const hero = document.querySelector('[data-testid="home-hero"]');
@@ -348,10 +348,10 @@ try {
       };
     });
     rec(
-      "⑮-4 라이브 360×800 — 예시 카드 실제 수치 진정성 회복(v23.126 ①): 히어로·오사카 카드 '투표 전 · 일행 초대 전' 0 힌트 · data-example 0 · 예시 수치 배지 0 · '예시' 배지 유지 · 카드 h ≤ 130 · 넘침 0",
+      "⑮-4 라이브 360×800 — 예시 카드 실제 수치 진정성 회복(v23.126 ①): 히어로·오사카 카드 '투표 전 · 초대 전' 0 힌트 · data-example 0 · 예시 수치 배지 0 · '예시' 배지 유지 · 카드 h ≤ 130 · 넘침 0",
       Boolean(h360ex.heroPoll && h360ex.heroPeople && h360ex.cardPollZero && h360ex.cardPeopleZero) &&
-        h360ex.heroPoll?.text === '투표 전' && h360ex.heroPeople?.text === '일행 초대 전' && h360ex.heroPoll?.state === 'zero' && h360ex.heroPoll?.ex === null && h360ex.heroPeople?.ex === null && h360ex.heroBadge === true &&
-        h360ex.cardPollZero?.text === '투표 전' && h360ex.cardPeopleZero?.text === '일행 초대 전' && h360ex.cardPollBadge === false && h360ex.cardPeopleBadge === false && h360ex.cardBadge === true && h360ex.exampleAttrs === 0 &&
+        h360ex.heroPoll?.text === '투표 전' && h360ex.heroPeople?.text === '초대 전' && h360ex.heroPoll?.state === 'zero' && h360ex.heroPoll?.ex === null && h360ex.heroPeople?.ex === null && h360ex.heroBadge === true &&
+        h360ex.cardPollZero?.text === '투표 전' && h360ex.cardPeopleZero?.text === '초대 전' && h360ex.cardPollBadge === false && h360ex.cardPeopleBadge === false && h360ex.cardBadge === true && h360ex.exampleAttrs === 0 &&
         (h360ex.cardH ?? 999) <= 130 && h360ex.scrollW <= 360,
       `히어로 "${h360ex.heroPoll?.text}/${h360ex.heroPeople?.text}" state=${h360ex.heroPoll?.state} ex=${h360ex.heroPoll?.ex}/${h360ex.heroPeople?.ex} 배지=${h360ex.heroBadge} · 카드 "${h360ex.cardPollZero?.text}/${h360ex.cardPeopleZero?.text}" badge=${h360ex.cardBadge} exampleAttrs=${h360ex.exampleAttrs} h=${h360ex.cardH} · scrollW=${h360ex.scrollW}`,
     );
@@ -430,15 +430,15 @@ try {
   const collabPeopleText = `${homeCollab.heroPeople?.text ?? ''} ${homeCollab.people?.text ?? ''}`.trim();
   rec(
     '④-c 라이브 홈 — 협업 신호(투표·일행 배지 · 히어로 항목 수 잘림 0) + 공동보관함 중복 알약 0(하단 탭만 · v23.82 ④) · 백업 내보내기 유지 · 넘침 0',
-    homeCollab.stash === null && Boolean(homeCollab.footer) && /백업 내보내기/.test(homeCollab.footer?.text ?? '') && (homeCollab.footer?.right ?? 999) <= 390 && (collabPollText === '' || /투표 \d/.test(collabPollText)) && (collabPeopleText === '' || /일행 \d/.test(collabPeopleText)) && (homeCollab.trunc ?? []).every((t) => t.sw <= t.cw + 1) && homeCollab.scrollW <= 390,
+    homeCollab.stash === null && Boolean(homeCollab.footer) && /백업 내보내기/.test(homeCollab.footer?.text ?? '') && (homeCollab.footer?.right ?? 999) <= 390 && (collabPollText === '' || /투표 \d|투표 전/.test(collabPollText)) && (collabPeopleText === '' || /일행 \d|초대 전/.test(collabPeopleText)) && (homeCollab.trunc ?? []).every((t) => t.sw <= t.cw + 1) && homeCollab.scrollW <= 390,
     `투표배지="${collabPollText || '없음'}" · 일행배지="${collabPeopleText || '없음'}" · 히어로 항목수 "${(homeCollab.trunc ?? []).map((t) => t.text + (t.sw > t.cw + 1 ? ' [잘림]' : '')).join(' / ')}" · 공동보관함 알약=${homeCollab.stash ? '있음' : '없음'} · 백업내보내기 ${homeCollab.footer?.w}×${homeCollab.footer?.h} · scrollW=${homeCollab.scrollW}`,
   );
   /* ④-d v23.76 — 0 상태 흐린 보조 힌트(투표 없음·일행 없음) */
   {
     const zeroes = [homeCollab.pollZero, homeCollab.peopleZero].filter(Boolean);
-    const zeroOk = zeroes.length === 0 || zeroes.every((zb) => /^(투표 전|일행 초대 전)$/.test(zb.text) && zb.fs === 12 && /78, 89, 104/.test(zb.color) && zb.bg === 'rgb(255, 255, 255)' && zb.radius === 9999 && zb.bw === '1px' && zb.bs === 'dashed' && zb.h <= 20 && zb.right <= 390);
+    const zeroOk = zeroes.length === 0 || zeroes.every((zb) => /^(투표 전|초대 전)$/.test(zb.text) && zb.fs === 12 && /78, 89, 104/.test(zb.color) && zb.bg === 'rgb(255, 255, 255)' && zb.radius === 9999 && zb.bw === '1px' && zb.bs === 'dashed' && zb.h <= 20 && zb.right <= 390);
     rec(
-      '④-d 라이브 홈 — 0 상태 점선 알약(투표 전·일행 초대 전 · 12px ink-soft · bg white · 1px dashed · h≤20 · v23.134) · 넘침 0',
+      '④-d 라이브 홈 — 0 상태 점선 알약(투표 전·초대 전 · 12px ink-soft · bg white · 1px dashed · h≤20 · v23.134) · 넘침 0',
       zeroOk && homeCollab.scrollW <= 390,
       zeroes.length ? zeroes.map((zb) => `"${zb.text}" fs=${zb.fs} ${zb.color} bg=${zb.bg} ${zb.bw}/${zb.bs} r=${zb.radius} h=${zb.h} right=${zb.right}`).join(' · ') : '0 상태 힌트 없음(모든 샘플 일정에 활동 있음)',
     );
