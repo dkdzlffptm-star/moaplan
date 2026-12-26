@@ -669,13 +669,13 @@ try {
       planeToSwitch: pr && sr ? Math.round(sr.left - pr.right) : null,
       liveToPlane: lr && pr ? Math.round(pr.left - lr.right) : null,
       groupRightPad: sr && gr ? Math.round(gr.right - sr.right) : null,
-      text: (live?.innerText ?? '').replace(/\s+/g, ' ').trim(), aria: live?.getAttribute('aria-label') ?? '', title: live?.getAttribute('title') ?? '',
+      text: (live?.innerText ?? '').replace(/\s+/g, ' ').trim(), aria: live?.getAttribute('aria-label') ?? '', title: live?.getAttribute('title') ?? '', pressed: live?.getAttribute('aria-pressed'),
       scrollW: document.documentElement.scrollWidth,
     };
   });
   rec(
     "②e 라이브 '위치 공유' 토글 아래 '상태만' 라벨 + 여백 정리(v23.127 ③ — 라벨↔비행기 7px · 비행기↔스위치 6px) — 회색 점 제거(kids 1 · dot 0) · 좌우 여백 ≥ 5px · 비행기↔스위치 ≥ 5px · '상태만' 12px ink-soft(rgb(78, 89, 104)) · 토글 w ≤ 57 · h ≥ 32 · 목적지 ≥ 240(390) · title '위치를 자동으로 보내지 않아요 — …' · aria '위치 공유 (…)' · 넘침 0",
-    Boolean(toggleStateLive.live && toggleStateLive.state && toggleStateLive.label && toggleStateLive.dest) && toggleStateLive.label?.text === '위치 공유' && toggleStateLive.label?.fs === 12 && toggleStateLive.label?.weight === '700' && toggleStateLive.state?.text === '상태만' && toggleStateLive.state?.fs === 12 && toggleStateLive.state?.color === 'rgb(78, 89, 104)' && toggleStateLive.dot === 0 && toggleStateLive.kids === 1 && /^위치 공유\s*상태만$/.test(toggleStateLive.text ?? '') &&
+    Boolean(toggleStateLive.live && toggleStateLive.state && toggleStateLive.label && toggleStateLive.dest) && toggleStateLive.label?.text === '위치 공유' && toggleStateLive.label?.fs === 12 && toggleStateLive.label?.weight === '700' && toggleStateLive.state?.text === '상태만' && toggleStateLive.state?.fs === 12 && (toggleStateLive.pressed === 'true' ? toggleStateLive.state?.color === 'rgb(255, 255, 255)' : toggleStateLive.state?.color === 'rgb(78, 89, 104)') && toggleStateLive.dot === 0 && toggleStateLive.kids === 1 && /^위치 공유\s*상태만$/.test(toggleStateLive.text ?? '') &&
       (toggleStateLive.live?.w ?? 99) <= 57 && (toggleStateLive.live?.h ?? 0) >= 32 && (toggleStateLive.stateLeftGap ?? 0) >= 5 && (toggleStateLive.planeToSwitch ?? 0) >= 5 && (toggleStateLive.liveToPlane ?? 0) >= 6 && (toggleStateLive.groupRightPad ?? 0) >= 4 && (toggleStateLive.dest?.w ?? 0) >= 240 && /^위치 공유 \(/.test(toggleStateLive.aria ?? '') && /위치를 자동으로 보내지 않아요/.test(toggleStateLive.title ?? '') && (toggleStateLive.scrollW ?? 999) <= 390,
     `live ${toggleStateLive.live?.w}×${toggleStateLive.live?.h}@${toggleStateLive.live?.left}~${toggleStateLive.live?.right} · kids=${toggleStateLive.kids} dot=${toggleStateLive.dot} · state "${toggleStateLive.state?.text}" fs=${toggleStateLive.state?.fs} ${toggleStateLive.state?.color} gap=${toggleStateLive.stateLeftGap} · label↔plane=${toggleStateLive.liveToPlane} · plane↔switch=${toggleStateLive.planeToSwitch} · rightPad=${toggleStateLive.groupRightPad} · dest=${toggleStateLive.dest?.w} · text="${toggleStateLive.text}" · title="${(toggleStateLive.title ?? '').slice(0, 22)}…" · scrollW=${toggleStateLive.scrollW}`,
   );
@@ -3393,6 +3393,6 @@ try {
   await browser.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.134 라이브 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} · 게스트 정리 ${cleanup} ====`);
+console.log(`\n==== v23.135 라이브 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} · 게스트 정리 ${cleanup} ====`);
 console.log(`원본(2x): ${SRC}`);
 if (failed.length) process.exitCode = 1;
