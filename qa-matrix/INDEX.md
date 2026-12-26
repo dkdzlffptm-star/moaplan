@@ -790,3 +790,24 @@
 | 배포 | main `0c24309`(후속 `844e31d`) → Vercel `assets/index-Bi8Td9Dd.js`(CSS `index-DXcU3w4w.css`) · gh-pages `assets/index-llKtQ7c9.js`(CSS `index-Blb8EZDR.css`) · 둘 다 0.8.136 (v23.136) · SW `moaplan-v23.136` |
 | 다음 후보 | v23.137: ① (Gemini) 03c 지도 펼침 정보 개수 다이어트 ② (Gemini) ↻ 패스 복원 링크 시각 구분 강화 ③ (Gemini·GPT) 05-guest-save-sheet 첫인상 슬림화 ④ (GPT) 선택형 첫 사용 온보딩 3단계 ⑤ (Haiku) 지도 폴백 상태 한 줄 안내 ⑥ 구글맵 데모 키 회복 시 실지도 캡처 |
 | 산출물 | `qa-results/external_ai_evaluation_v23136.md` · `.v23136_eval_prompt_b1/b2/text.md` · `.v23136_eval_gemini_img.md` / `_gpt_text.md` / `_haiku_text.md` · `.v23136_gemini_review_raw.md` · `.v23136_src.diff` · `qa-results/v23136-live-1x/`(47장) · `scripts/v23136-*.{ts,mjs}` · `scripts/_pick-round14b10-unit.mjs` · `scripts/_pick-round21b5.mjs` |
+
+## v23.137 (0.8.137) — 2026-12-26 16:32 정기 회차 · **디자인·UI 개편 5탄** (1시간 주기 · 완료)
+
+| 항목 | 내용 |
+| --- | --- |
+| 회차 연원 | 2026-12-26 16:32 정기 회차(`scheduled-actions/🧪-모아플랜-정기-테스트/runs/20261226T073241Z`) · 사용자 12-26 05:28 "디자인 및 사용자ui를 사용자 친화적이게 대폭 개선해줘" 5탄 · 12-25 12:26 목표 9.5 · 14:31 가중치 20/40/40 · 12-22 19:50 무료·웹 범위 |
+| 기준선 | v23.136(0.8.136) 3자 가중 8.08(8.1) · 단순 8.20 · Gemini 8.8 / GPT-6 Luna 8.3 / Haiku 5.5 7.5 · 목표 9.5까지 −1.42 |
+| ① 03c 지도 펼침 정보 묶기 | **RouteMap.tsx** — 안내 한 줄(`map-note-default-line`)을 길찾기 도크에서 근거 묶음(`map-meta-body`) 배지·근거 뒤로. 도크 81→**64px** · 펼침 390 134/360 156 · 근거 열림 155/177 · 접힘 105 그대로 · testid·배지 4·구간 칩 불변 |
+| ② ↻ 패스 복원 링크 시각 구분 | **ProModal.tsx** — brand-700 #1655BA · bg #EEF4FF 틴트 알약 · ring #CFE0FF · 700 · 밑줄 · rounded-full · px-1.5 · dot `-mx-1`. 폭 64→68px · 32px · 390 한 줄/360 두 줄 그대로 |
+| ③ 05-guest-save-sheet 슬림화 | **GuestSaveSheet.tsx** — 헤더 pt-4/pb-1.5/mb-0.5 · h2 mt-1 · 알약 mt-0.5 · 목록 mt-1 · 요약·안전 카드 py-1.5 · details py-0.5 · 안전 카드 mt-1 · 칩 mt-1 · 1단계 mt-1.5 · 하단 mt-1. 390 **479→448px** · 360 **497→466px** |
+| ④ 지도 폴백 한 줄 문구 | **mapCopy.ts** — '지도는 기본 지도로 보여요…' → **'지금은 기본 지도로 보여요 · 연결되면 자동으로 바뀌어요'** (구글·카카오, en 동일, 360 한 줄) |
+| ⑤ 보조 후보 | 선택형 첫 사용 온보딩 3단계 — 기존 SuperappTour 3단계 투어 + 홈 흐름 안내와 중복이라 **기각**(사유 notes.md). 구글맵 데모 키 한도 소진 지속으로 실지도 캡처 미시도 |
+| 구계약 갱신 | 버전 리터럴(0.8.137/v23.137) · 폴백 문구 17개 스크립트 · v23115/23127/23134/2386 unit 슬림 리터럴 · v27101 unit 하단 mt-1 · v23121 unit h2 mt-1 · v2358/2387/2388 unit 기본 줄 위치(근거 묶음) |
+| 검증 | build:demo · verify:directions **26/26** · 단위 **104종 실패 0**(신규 verify:v23137:unit 5/5 · verify:v23137 14/14) · 화면 회귀 **102종 102/102** · verify:ui 42/0 · verify:qa 49/0 · verify:pages 44/44 · verify:v2334 13/13 · directions:live 17/17 · invite 47/47 · 라이브 `v23137-live-shots` **159/159**(게스트 204 · 1x 47장) |
+| 분할 누적 | 단위 14라운드 11차 **1,900/1,900**(seed 0x14b11 · 잔여 풀 2,337 · 475×4 → 14라운드 누적 22,000/22,437 · 잔여 437) · A10 실서버 22라운드 1차 **180/180**(rls 125·limit 29·rpc 26 · seed 0x22b1 · 91+89 → 22라운드 180/1,004) |
+| 교차검증 | Gemini 코드 리뷰(`.v23137_gemini_review_raw.md` · gemini-3.8-flash · 219.7s · diff 197줄) — **[상]0 [중]0 [하]0 LGTM** |
+| 외부 평가 | Gemini Pro 이미지 20장 **9.3**(9.4/9.5/9.3/9.3/9.1/9.3 · 1차 9.4→2차 최종 9.3 · 8.8→+0.5 역대 최고) · GPT-6 Luna **8.0**(7.8/8.6/8.1/8.0/6.8/8.0 · 8.3→−0.3) · Haiku 5.5 **7.0**(7.0/8.0/7.5/7.5/5.0/7.0 · 7.5→−0.5) → **공식 가중 8.08→7.86→7.9(−0.22)** · 단순 8.10 · 9.5까지 가중 −1.64 · 단순 −1.40 |
+| DB | `auth.users` **7계정 유지**(보호 7/7 · 보호 외 0 · A10 22r1 게스트 204×3 · 라이브 159 검사 게스트 204 → sweep) |
+| 배포 | main `7cecbf3` → Vercel `assets/index-DMAxDegD.js`(CSS `index-DOLTHbje.css`) · gh-pages `assets/index-cPCyKlBJ.js`(CSS `index-DzXskvY-.css`) · 둘 다 0.8.137 (v23.137) · SW `moaplan-v23.137` |
+| 다음 후보 | v23.138: ① (Gemini) 03c 지도 말풍선–핀 겹침 완화 ② (Gemini) 03c 배지 근거 상자 줄바꿈 다듬기 ③ (Gemini) 05b 390px 메타 간격(· ↔ 복원 알약) ④ (Haiku) 실사용자 5명 테스트 스크립트 ⑤ (Haiku) 로그인 직후 '백업 파일로 복원' 안내 자동 노출 ⑥ (Haiku·GPT) 지도 폴백 시 장소 목록 기본 뷰·안내 일관성 ⑦ 구글맵 데모 키 회복 시 실지도 캡처 |
+| 산출물 | `qa-results/external_ai_evaluation_v23137.md` · `.v23137_eval_prompt_b1/b2/text.md` · `.v23137_eval_gemini_img.md` / `_gpt_text.md` / `_haiku_text.md` · `.v23137_gemini_review_raw.md` · `.v23137_src.diff` · `qa-results/v23137-live-1x/`(47장) · `scripts/v23137-*.{ts,mjs}` · `scripts/_pick-round14b11-unit.mjs` · `scripts/_pick-round22b1.mjs` |
