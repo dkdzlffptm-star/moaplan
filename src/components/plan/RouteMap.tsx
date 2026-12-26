@@ -512,20 +512,21 @@ export function RouteMap({
 
   return (
     <div ref={rootRef} className="card overflow-hidden">
-      <div className="flex items-center justify-between gap-2 border-b border-[#EEF2F7] px-3.5 py-2.5">
+      <div className="flex items-center justify-between gap-2 border-b border-[#EEF2F7] px-3 py-2">
         <div className="flex min-w-0 items-center gap-1.5">
           <MapIcon size={15} className="shrink-0 text-brand" />
           {/* v23.39: 390px 에서 `Day 1 이동 동…` 으로 단어 중간이 잘렸다 — 보이는 제목을 `Day 1 동선 지도`로 줄이고
               전체 문구는 title·aria-label 로 남긴다(지도 자체 라벨은 그대로 '이동 동선 지도'). */}
           <span
-            className="truncate text-[12px] font-extrabold text-ink"
+            className="truncate text-[13px] font-extrabold tracking-tight text-ink"
             data-testid="route-map-title"
             title={trText('Day {n} 이동 동선 지도', 'Day {n} route map', { n: day })}
             aria-label={trText('Day {n} 이동 동선 지도', 'Day {n} route map', { n: day })}
           >
             {trText('Day {n} 동선 지도', 'Day {n} route map', { n: day })}
           </span>
-          <span className="shrink-0 rounded-full bg-brand-50 px-2 py-0.5 text-[12px] font-bold text-brand">
+          {/* v23.135 ② — 상단 툴바 다이어트: 파란 알약 배지·테두리 박스를 걷어내고 가운뎃점으로 이어지는 작은 수치로 낮췄다. */}
+          <span className="shrink-0 whitespace-nowrap text-[12px] font-bold text-ink-soft before:mr-1 before:text-ink-faint before:content-['·']">
             {located.length < 2
               ? trText(`지도에 ${located.length}곳`, located.length === 1 ? '1 on map' : `${located.length} on map`)
               : `${trText('총', 'Total')} ${totalKm < 1 ? `${Math.round(totalKm * 1000)}m` : `${totalKm.toFixed(1)}km`}`}
@@ -536,7 +537,7 @@ export function RouteMap({
             <button
               type="button"
               onClick={onAddPlace}
-              className="inline-flex h-8 shrink-0 items-center gap-1 whitespace-nowrap rounded-btn bg-brand px-2.5 text-[12px] font-bold leading-none text-white active:bg-brand-600"
+              className="inline-flex h-8 shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-brand-50 px-2.5 text-[12px] font-bold leading-none text-brand-700 ring-1 ring-[#CFE0FF] active:bg-brand-100"
               data-testid="map-add-place"
               aria-label={trText('지도에서 장소 고르기', 'Pick a place on the map')}
             >
@@ -548,7 +549,7 @@ export function RouteMap({
           <button
             type="button"
             onClick={onToggle}
-            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-btn border border-hairline bg-white text-ink-soft active:bg-subtle dark:border-white/15 dark:bg-white/5 dark:text-white/80"
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-hairline bg-white text-ink-soft active:bg-subtle dark:border-white/15 dark:bg-white/5 dark:text-white/80"
             aria-label={show ? trText('지도 접기', 'Hide map') : trText('지도 열기', 'Show map')}
             aria-expanded={show}
             title={show ? trText('지도 접기', 'Hide map') : trText('지도 열기', 'Show map')}
@@ -600,7 +601,7 @@ export function RouteMap({
            * 지도 상자(mapBoxRef)는 이 바의 바로 다음 형제다(테스트가 nextElementSibling 으로 지도 top 을 읽는다).
            */}
           <div
-            className="flex items-center justify-between gap-2 border-t border-[#F2F4F6] px-2 pb-1.5 pt-0.5"
+            className="flex items-center justify-between gap-2 border-t border-[#F2F4F6] px-2.5 pb-1.5 pt-1"
             data-testid="map-controls-bar"
           >
             {canSwitchMap && !overseas ? (
@@ -655,7 +656,7 @@ export function RouteMap({
                   if (!next) closeGuide();
                 }}
                 className={`relative flex min-h-[32px] items-center gap-1 rounded-full px-2.5 py-1.5 text-[12px] font-bold shadow-sm after:absolute after:-bottom-[7px] after:-top-[7px] after:left-0 after:right-0 after:content-[''] ${
-                  locked ? 'bg-[#F2F4F6] text-ink-soft dark:bg-white/10 dark:text-white/80' : 'bg-ink text-white'
+                  locked ? 'bg-[#EEF2F7] text-ink-soft dark:bg-white/10 dark:text-white/80' : 'bg-ink text-white'
                 }`}
                 data-testid="map-drag-toggle"
               >

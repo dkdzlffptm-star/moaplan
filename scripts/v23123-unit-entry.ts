@@ -149,11 +149,11 @@ check("⑥ 지도 폴백 한 줄 안내 — '지도는 기본 지도로 보여�
 check('⑦ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.126 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.134' && BUILD_TAG === 'v23.134', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.135' && BUILD_TAG === 'v23.135', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.134', pkg.version);
+  ok(pkg.version === '0.8.135', pkg.version);
   for (const name of ['verify:v23123:unit', 'verify:v23123', 'v23123-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }

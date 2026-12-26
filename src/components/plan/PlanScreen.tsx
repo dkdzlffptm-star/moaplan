@@ -2420,7 +2420,9 @@ export function PlanScreen({
               aria-pressed={liveOn}
               data-testid="plan-live-toggle"
               className={`flex min-h-[32px] items-center rounded-full px-1.5 text-[10px] font-bold ring-1 ${
-                liveOn ? 'bg-brand-50 text-brand-700 ring-brand-200' : 'bg-white text-ink-soft ring-[#E5E8EB]'
+                liveOn
+                  ? 'bg-brand-600 text-white ring-brand-600 [&_[data-testid=plan-live-toggle-state]]:text-white [&_[data-testid=plan-live-state-icon]]:text-white'
+                  : 'bg-white text-ink-soft ring-[#E5E8EB]'
               }`}
             >
               {/*

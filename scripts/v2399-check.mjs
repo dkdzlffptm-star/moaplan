@@ -222,7 +222,7 @@ try {
     const note = await readNote();
     record(
       "②-1 390px — 페이월 CTA 고지 한 문장: 한 상자 안에 칩 '실결제 없음' + '누르면 바로 켜져요'(12.5px bold #6B4A08) · 보이는 '베타' 1곳 · 3,900원 1곳 · 경계 카드 아래 ≤ CTA 위",
-      Boolean(note.row && note.chip && note.note) && note.chip?.text === '실결제 없음' && note.note?.text === '누르면 바로 켜져요' && note.note?.fs === 12.5 && note.note?.weight === '700' && /rgb\(107, 74, 8\)/.test(note.note?.color ?? '') && note.row?.bg === 'rgb(255, 249, 236)' && note.beta === 1 && note.money === 1 && (note.glanceBottom ?? 9999) <= (note.ctaTop ?? 0) - 20 && note.scrollW <= 390,
+      Boolean(note.row && note.chip && note.note) && note.chip?.text === '실결제 없음' && note.note?.text === '누르면 바로 켜져요' && note.note?.fs === 12.5 && note.note?.weight === '700' && /rgb\(107, 74, 8\)/.test(note.note?.color ?? '') && note.row?.bg === 'rgb(246, 248, 251)' && note.beta === 1 && note.money === 1 && (note.glanceBottom ?? 9999) <= (note.ctaTop ?? 0) - 20 && note.scrollW <= 390,
       note.note ? `row "${note.row?.text}" bg=${note.row?.bg} h=${note.row?.h} · chip "${note.chip?.text}" · note "${note.note?.text}" fs=${note.note?.fs} w=${note.note?.weight} ${note.note?.color} · beta=${note.beta} money=${note.money} · glanceBottom ${note.glanceBottom} ≤ CTA ${note.ctaTop} · scrollW=${note.scrollW}` : '페이월 없음',
     );
     await shot(p, '04-paywall-cta-note-390');

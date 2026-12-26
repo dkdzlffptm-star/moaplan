@@ -41,8 +41,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.134', BUILD_TAG);
-  ok(pkg.version === '0.8.134', pkg.version);
+  ok(BUILD_TAG === 'v23.135', BUILD_TAG);
+  ok(pkg.version === '0.8.135', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -69,7 +69,7 @@ check("② 페이월 '자세한 이용 안내' — 불릿 7줄 → 가격·자�
   for (const fact of ['일정 1건 3,900원', '30일', '자동 갱신 없음', '정식 출시 예정가이며 VAT가 포함된 금액', 'Google Play에서 결제·해지·환불', '청약철회는 결제 후 7일 이내', '아이폰(사파리 홈 화면 앱)', '오프라인 팩은 계속 열려요', '패스 복원']) {
     ok(block.includes(fact), `약관 사실 누락: ${fact}`);
   }
-  ok(/text-\[12px\]/.test(block) && /leading-\[18px\]/.test(block), '본문 12px·18px 줄간격이 아니다');
+  ok(/text-\[12px\]/.test(block) && /leading-\[17px\]/.test(block), '본문 12px·17px 줄간격이 아니다(v23.135)');
   /* 3,900원 표시는 접힌 이용 안내 밖에서 한 곳 */
   const outside = pro.replace(/<details[\s\S]*?<\/details>/g, '');
   ok((outside.match(/3,900원/g) ?? []).length === 1, '3,900원 표기가 한 곳이 아니다');

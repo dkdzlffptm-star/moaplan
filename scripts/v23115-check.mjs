@@ -255,8 +255,8 @@ try {
       return { state: g.getAttribute('data-map-tab-state'), ariaDisabled: g.getAttribute('aria-disabled'), title: g.getAttribute('title') ?? '', labelContrast: ratio(gcol, gbg), tagContrast: tcol && tbg ? ratio(tcol, tbg) : null, labelColor: cs.color, tagColor: ts?.color ?? null, tagBg: ts?.backgroundColor ?? null, visualBg: `rgb(${Math.round(gbg.r)}, ${Math.round(gbg.g)}, ${Math.round(gbg.b)})` };
     }, contrastFn);
     record(
-      "④-390 03-map-basic '구글맵 대체' 탭 — aria-disabled=true · title(기본 지도로 보여 주고 있음·복귀 안내) · 라벨 #606B78 실효 배경 대비 5.01:1 · '대체' 알약 ink-soft/#DCE2EA 5.46:1 (둘 다 AA ≥ 4.5:1)",
-      Boolean(T) && T.state === 'fallback' && T.ariaDisabled === 'true' && /기본 지도로 보여 주고 있어요/.test(T.title) && T.visualBg === 'rgb(244, 246, 249)' && Math.abs((T.labelContrast ?? 0) - 5.01) <= 0.03 && Math.abs((T.tagContrast ?? 0) - 5.46) <= 0.03 && (T.labelContrast ?? 0) >= 4.5 && (T.tagContrast ?? 0) >= 4.5,
+      "④-390 03-map-basic '구글맵 대체' 탭 — aria-disabled=true · title(기본 지도로 보여 주고 있음·복귀 안내) · 라벨 #606B78 실효 배경 대비 5.12:1(v23.135 탭 컨테이너 #EEF2F7) · '대체' 알약 ink-soft/#DCE2EA 5.46:1 (둘 다 AA ≥ 4.5:1)",
+      Boolean(T) && T.state === 'fallback' && T.ariaDisabled === 'true' && /기본 지도로 보여 주고 있어요/.test(T.title) && T.visualBg === 'rgb(247, 249, 251)' && Math.abs((T.labelContrast ?? 0) - 5.12) <= 0.03 && Math.abs((T.tagContrast ?? 0) - 5.46) <= 0.03 && (T.labelContrast ?? 0) >= 4.5 && (T.tagContrast ?? 0) >= 4.5,
       T ? `state=${T.state} aria-disabled=${T.ariaDisabled} title="${T.title.slice(0, 34)}…" · 라벨 ${T.labelColor} on ${T.visualBg} = ${T.labelContrast}:1 · 알약 ${T.tagColor} on ${T.tagBg} = ${T.tagContrast}:1` : '대체 탭 없음',
     );
     await shot(p, '04-map-fallback-tab-aria-390');

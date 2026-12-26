@@ -51,7 +51,7 @@ check('① 05b-paywall-example 아코디언 불릿화 — 3묶음 ul>li(list-dis
   ok((block.match(/<ul /g) ?? []).length === 3, '3묶음이 모두 ul 목록이 아니다');
   ok((block.match(/<li>/g) ?? []).length >= 11, '불릿 개수가 부족하다');
   ok(/list-disc/.test(block) && /marker:text-ink-faint/.test(block), '불릿 표식(list-disc)이 없다');
-  ok(/leading-\[18px\]/.test(block), '줄 높이 계약(18px)이 사라졌다');
+  ok(/leading-\[17px\]/.test(block), '줄 높이 계약(17px)이 사라졌다');
   /* 법적·환불·조건 사실 — 글자 그대로 유지 */
   for (const fact of [
     '실결제 없이 이 기기에서만 30일 체험',
@@ -142,12 +142,12 @@ check("⑤ 게스트 이전 실수 방지·상태 문구 일관성 — guest-res
 check('⑥ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.126 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.134' && BUILD_TAG === 'v23.134', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.135' && BUILD_TAG === 'v23.135', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.134', BUILD_TAG);
-  ok(pkg.version === '0.8.134', pkg.version);
+  ok(BUILD_TAG === 'v23.135', BUILD_TAG);
+  ok(pkg.version === '0.8.135', pkg.version);
   for (const name of ['verify:v23112:unit', 'verify:v23112', 'v23112-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }

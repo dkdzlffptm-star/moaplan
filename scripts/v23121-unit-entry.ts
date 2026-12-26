@@ -45,8 +45,8 @@ check("① 05h 상단 토글 여백 정리 — 회색 점 제거 · 좌우 px-1.
   ok(/flex flex-col items-start leading-\[13px\]/.test(block), '두 줄 스택이 아니다');
   ok(/text-\[12px\] font-semibold leading-\[13px\] text-ink-soft/.test(block), "'상태만' 라벨이 12px ink-soft 로 바뀌지 않았다(v23.126 ①)");
   ok(!/text-\[10px\] font-semibold leading-\[11px\] text-ink-faint/.test(block), '옛 ink-faint 라벨이 남아 있다');
-  /* v23.132 ② 계약 갱신 — 두 알약(ring) 분리: 켜짐 bg-brand-50 text-brand-700 ring-brand-200 / 꺼짐 bg-white text-ink-soft ring-[#E5E8EB] */
-  ok(/liveOn \? 'bg-brand-50 text-brand-700 ring-brand-200' : 'bg-white text-ink-soft ring-\[#E5E8EB\]'/.test(block), '꺼짐 글자색이 ink-soft(ring 알약) 가 아니다');
+  /* v23.135 ③ 계약 갱신 — 두 알약(ring) 분리: 켜짐 bg-brand-600 text-white ring-brand-600(흰 글씨) / 꺼짐 bg-white text-ink-soft ring-[#E5E8EB] */
+  ok(/liveOn\s*\?\s*'bg-brand-600 text-white ring-brand-600[^']*'\s*:\s*'bg-white text-ink-soft ring-\[#E5E8EB\]'/.test(block), '꺼짐 글자색이 ink-soft(ring 알약) 가 아니다');
   ok(/aria-label=\{`\$\{tr\('위치 공유', 'Share location'\)\} \(\$\{t\('plan\.livePromise'\)\}\)`\}/.test(block), 'aria-label 계약이 바뀌었다');
   ok(/title=\{tr\(\s*'위치를 자동으로 보내지 않아요 — 출발·도착 상태만 공유해요'/.test(block), 'title 계약이 바뀌었다');
   ok(/data-testid="plan-live-toggle-state"/.test(block), 'plan-live-toggle-state 가 없다');
@@ -151,11 +151,11 @@ check('⑥ 회귀 캡처 보강 3컷 등록 — 360 페이월 2열 카드 노출
 check('⑦ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.126 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.134' && BUILD_TAG === 'v23.134', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.135' && BUILD_TAG === 'v23.135', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.134', pkg.version);
+  ok(pkg.version === '0.8.135', pkg.version);
   for (const name of ['verify:v23121:unit', 'verify:v23121', 'v23121-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }

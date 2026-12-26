@@ -830,7 +830,7 @@ try {
     });
     record(
       "⑭ 390px — 05-paywall-boundary 베타 결제 고지 유지: CTA 아래 한 상자(pro-cta-note-row #FFF9EC) 안에 칩 '실결제 없음' + '누르면 바로 켜져요'(12.5px bold #6B4A08) · 넘침 0",
-      Boolean(note.row && note.chip && note.note) && note.chip?.text === '실결제 없음' && note.note?.text === '누르면 바로 켜져요' && note.note?.fs === 12.5 && note.note?.weight === '700' && /rgb\(107, 74, 8\)/.test(note.note?.color ?? '') && note.row?.bg === 'rgb(255, 249, 236)' && (note.scrollW ?? 999) <= 390,
+      Boolean(note.row && note.chip && note.note) && note.chip?.text === '실결제 없음' && note.note?.text === '누르면 바로 켜져요' && note.note?.fs === 12.5 && note.note?.weight === '700' && /rgb\(107, 74, 8\)/.test(note.note?.color ?? '') && note.row?.bg === 'rgb(246, 248, 251)' && (note.scrollW ?? 999) <= 390,
       note.note ? `row "${note.row?.text}" bg=${note.row?.bg} h=${note.row?.h} · chip "${note.chip?.text}" · note "${note.note?.text}" fs=${note.note?.fs} w=${note.note?.weight} ${note.note?.color} · scrollW=${note.scrollW}` : '페이월 고지 없음',
     );
     await shot(p, '06-paywall-boundary-390');

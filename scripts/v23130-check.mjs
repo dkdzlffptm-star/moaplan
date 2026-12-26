@@ -123,7 +123,7 @@ try {
         `②-${w} 05h '위치 공유 / 상태만' 두 알약 + 10px 사람 체크 아이콘(v23.132 ②) — 알약 사이 6px · 각자 ring(테두리 0·그림자) · 구분선 0 · 토글 55×32 · '상태만' 12px ink-soft · 사람 체크 10px(aria-hidden) · 목적지 ≥ 240(390) · 한 줄 · 넘침 0`,
         Boolean(H.live && H.state && H.label && H.dest && H.travel && H.icon && H.plane && H.sw) &&
           H.label?.text === '위치 공유' && H.label?.fs === 12 && H.label?.weight === '700' &&
-          H.state?.text === '상태만' && H.state?.fs === 12 && H.state?.lh === '13px' && H.state?.weight === '600' && H.state?.color === 'rgb(78, 89, 104)' &&
+          H.state?.text === '상태만' && H.state?.fs === 12 && H.state?.lh === '13px' && H.state?.weight === '600' && (H.pressed === 'true' ? H.state?.color === 'rgb(255, 255, 255)' : H.state?.color === 'rgb(78, 89, 104)') &&
           /^위치 공유\s*상태만$/.test(H.text ?? '') && /^위치 공유 \(/.test(H.aria ?? '') && /위치를 자동으로 보내지 않아요/.test(H.title ?? '') &&
           H.liveKids === 1 && H.dot === 0 && H.divider === false &&
           H.grid.liveBorder === '0px' && H.grid.travelBorder === '0px' && H.grid.groupBorder === '0px' && H.grid.liveShadow !== 'none' && H.grid.travelShadow !== 'none' &&

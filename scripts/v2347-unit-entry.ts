@@ -131,7 +131,7 @@ check('⑤ 페이월 — 옵션 카드 먼저 · 경계 격자 5칸(접힘 없�
 check('⑥ 지도 종류 탭 — 선택 상태를 채움색으로 강조', () => {
   const sw = code('src/components/map/MapProviderSwitch.tsx');
   ok(/bg-brand-700 text-white/.test(sw), '선택 탭이 채움색이 아니다');
-  ok(/bg-\[#E9EDF3\]/.test(sw), '컨테이너가 비활성 탭과 구분되지 않는다');
+  ok(/bg-\[#EEF2F7\]/.test(sw), '컨테이너가 비활성 탭과 구분되지 않는다');
   /* v23.57 계약 갱신 — aria-pressed 는 '저장된 선택'이 아니라 **지금 그려진 지도**(shown)를 따른다. */
   ok(/aria-pressed=\{shown\}/.test(sw), 'aria-pressed 없음(v23.57: 실제 지도를 따르는 shown)');
   ok(/const shown = drawn === tab\.key;/.test(sw), '활성 판별(shown)이 그려진 지도를 따르지 않는다');

@@ -188,11 +188,11 @@ try {
         g.map((x) => x.id).join(',') === 'pro-terms-group-now,pro-terms-group-after,pro-terms-group-data' &&
         /^지금 \(베타\)/.test(g[0]?.text ?? '') && /^정식 출시 후/.test(g[1]?.text ?? '') && /^데이터 · 복원/.test(g[2]?.text ?? '') &&
         g[0]?.liCount === 4 && g[1]?.liCount === 6 && g[2]?.liCount === 2 &&
-        g.every((x) => x.fs === 12 && x.lh === 18 && x.ulStyle === 'disc' && x.lis.every((li) => li.listStyle === 'disc' && li.fs === 12 && li.h <= 54)) &&
+        g.every((x) => x.fs === 12 && x.lh === 17 && x.ulStyle === 'disc' && x.lis.every((li) => li.listStyle === 'disc' && li.fs === 12 && li.h <= 54)) &&
         facts.every((f) => T?.text.includes(f)) &&
         (T?.h ?? 9999) <= 450 && (T?.scrollW ?? 9999) <= w;
       record(
-        `②-${w} 페이월 아코디언 불릿화 — 3묶음 ul>li(4/6/2 · list-disc) · 문장 9사실 유지 · 12px/18px · h=${T?.h} ≤ 450(v23.126 ⑤ +18) · 넘침 0`,
+        `②-${w} 페이월 아코디언 불릿화 — 3묶음 ul>li(4/6/2 · list-disc) · 문장 9사실 유지 · 12px/17px(v23.135 구분 카드) · h=${T?.h} ≤ 450 · 넘침 0`,
         okT,
         T ? `open=${T.open} h=${T.h} groups=${g.map((x) => x.id.replace('pro-terms-group-', '') + ' li' + x.liCount + ' ' + x.h + 'px/' + x.fs + '/' + x.lh + ' ' + x.ulStyle).join(' · ')} · 누락 facts=${facts.filter((f) => !T.text.includes(f)).join(',') || '없음'} · scrollW=${T.scrollW}` : '아코디언 없음',
       );

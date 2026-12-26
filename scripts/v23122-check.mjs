@@ -129,7 +129,7 @@ try {
       });
       record(
         `①-${w} 05h '상태만' 라벨 12px 상향(v23.126 ①) — 12px semibold(600) 행간 13px ink-soft(rgb(78, 89, 104)) · 두 줄 스택(kids 1) · 토글 h ≥ 32 · 폭 ≤ 57 · 비행기↔스위치 4px · 목적지 ≥ 240(390) · title·aria 유지 · 넘침 0`,
-        Boolean(H.live && H.state && H.dest) && H.state?.text === '상태만' && H.state?.fs === 12 && H.state?.lh === '13px' && H.state?.weight === '600' && H.state?.color === 'rgb(78, 89, 104)' && H.liveKids === 1 &&
+        Boolean(H.live && H.state && H.dest) && H.state?.text === '상태만' && H.state?.fs === 12 && H.state?.lh === '13px' && H.state?.weight === '600' && (H.pressed === 'true' ? H.state?.color === 'rgb(255, 255, 255)' : H.state?.color === 'rgb(78, 89, 104)') && H.liveKids === 1 &&
           /^위치 공유\s*상태만$/.test(H.text ?? '') && /^위치 공유 \(/.test(H.aria ?? '') && /위치를 자동으로 보내지 않아요/.test(H.title ?? '') &&
           (H.live?.h ?? 0) >= 32 && (H.live?.w ?? 99) <= 57 && (H.state?.w ?? 99) <= 40 && (H.stateLeftGap ?? 0) >= 5 && (H.planeToSwitch ?? 0) >= 4 && (H.groupRightPad ?? 0) >= 4 &&
           (w !== 390 || ((H.dest?.w ?? 0) >= 240 && (H.live?.right ?? 9999) <= 376)) && (H.scrollW ?? 999) <= w && (H.pressed === 'true' || H.pressed === 'false'),

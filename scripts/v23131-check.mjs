@@ -175,7 +175,7 @@ try {
         `②-${w} 05h '위치 공유 / 상태만' 두 알약 + 8px 사람 체크(v23.132 ②) — 알약 사이 6px · 각자 ring · 토글 55×32 · 헤더 34 · '상태만' 12px ink-soft · 아이콘 8px(aria-hidden · stroke 2.25) · 글자↔아이콘 3px · 오른쪽 여유 8px · 아래 여유 5.5px · 목적지 ≥ 240(390) · 넘침 0`,
         Boolean(H.live && H.state && H.label && H.dest && H.travel && H.icon && H.plane && H.sw) &&
           H.label?.text === '위치 공유' && H.label?.fs === 12 && H.label?.weight === '700' &&
-          H.state?.text === '상태만' && H.state?.fs === 12 && H.state?.lh === '13px' && H.state?.weight === '600' && H.state?.color === 'rgb(78, 89, 104)' &&
+          H.state?.text === '상태만' && H.state?.fs === 12 && H.state?.lh === '13px' && H.state?.weight === '600' && (H.pressed === 'true' ? H.state?.color === 'rgb(255, 255, 255)' : H.state?.color === 'rgb(78, 89, 104)') &&
           /^위치 공유\s*상태만$/.test(H.text ?? '') && /^위치 공유 \(/.test(H.aria ?? '') && /위치를 자동으로 보내지 않아요/.test(H.title ?? '') &&
           H.liveKids === 1 && H.dot === 0 && H.divider === false &&
           H.grid.liveBorder === '0px' && H.grid.travelBorder === '0px' && H.grid.groupBorder === '0px' && H.grid.liveShadow !== 'none' && H.grid.travelShadow !== 'none' &&
@@ -230,9 +230,9 @@ try {
       });
       if (w === 360) { await p.evaluate(() => { const d = document.querySelector('[role="dialog"]'); if (d) d.scrollTop = d.scrollHeight; }); await p.waitForTimeout(400); }
       record(
-        `③-${w} 05b-paywall-example 아코디언 본문 대비 상향(v23.132 ③) — 본문 12px text-ink rgb(25,31,40) · 흰 배경 대비 ≥ 12:1 · 18px 줄간 · 제목 extrabold ink · 3묶음 12불릿 · h ≤ 450 · 사실 유지 · 넘침 0`,
+        `③-${w} 05b-paywall-example 아코디언 본문 대비 상향(v23.132 ③ · v23.135 구분 카드 17px) — 본문 12px text-ink rgb(25,31,40) · 흰 배경 대비 ≥ 12:1 · 17px 줄간 · 제목 extrabold ink · 3묶음 12불릿 · h ≤ 450 · 사실 유지 · 넘침 0`,
         Boolean(T) && T.open === true && T.liColor === 'rgb(25, 31, 40)' && T.groupColor === 'rgb(25, 31, 40)' && (T.ratio ?? 0) >= 12 &&
-          T.liFs === 12 && T.liLh === '18px' && T.liWeight === '400' && T.headColor === 'rgb(25, 31, 40)' && T.headWeight === '800' && T.sumColor === 'rgb(78, 89, 104)' &&
+          T.liFs === 12 && T.liLh === '17px' && T.liWeight === '400' && T.headColor === 'rgb(25, 31, 40)' && T.headWeight === '800' && T.sumColor === 'rgb(78, 89, 104)' &&
           T.groups === 3 && T.liCount === 12 && (T.h ?? 999) <= 450 &&
           /일정 1건 3,900원/.test(T.text ?? '') && /VAT가 포함된 금액/.test(T.text ?? '') && /Google Play에서 결제·해지·환불/.test(T.text ?? '') && /청약철회는 결제 후 7일 이내/.test(T.text ?? '') && /아이폰\(사파리 홈 화면 앱\)/.test(T.text ?? '') && /패스 복원/.test(T.text ?? '') &&
           (T.scrollW ?? 999) <= w,

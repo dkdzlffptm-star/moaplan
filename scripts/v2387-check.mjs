@@ -1,6 +1,6 @@
 /**
  * v23.87 화면 검증 (데모, 390×844·360×800)
- *   ① 페이월 '자세한 이용 안내' 3묶음 압축 — 가격·자동 갱신 없음 / 환불·플랫폼 / 데이터·복원 · 12px/18px · 불릿 7줄 제거 ·
+ *   ① 페이월 '자세한 이용 안내' 3묶음 압축 — 가격·자동 갱신 없음 / 환불·플랫폼 / 데이터·복원 · 12px/17px · 불릿 7줄 제거 ·
  *      약관 사실 유지 · 펼침 높이 ≤ 260(이전 304) · 3,900원 1곳 · 끝까지 스크롤하면 고정 CTA 위에 온전히 보임 · 넘침 0
  *   ② 게스트 시트 첫 화면 — 백업 상태 표시(guest-sheet-backup-status · data-state=none) · 핵심 경고 13px + '자세히 보기' 접힘 ·
  *      h ≤ 743 · 내부 스크롤 0 · 자세히 보기 펼침(390·360) 사실 유지 · 넘침 0
@@ -174,12 +174,12 @@ try {
       pay.groups.length === 3 &&
       pay.groups.map((g) => g.id).join(',') === 'pro-terms-group-now,pro-terms-group-after,pro-terms-group-data' &&
       /^지금 \(베타\)/.test(pay.groups[0].text) && /^정식 출시 후/.test(pay.groups[1].text) && /^데이터 · 복원/.test(pay.groups[2].text) &&
-      pay.groups.every((g) => g.fs === 12 && g.lh === 18) &&
+      pay.groups.every((g) => g.fs === 12 && g.lh === 17) &&
       facts.every((f) => pay.text.includes(f)) && pay.hasBullet === false &&
       pay.money === 1 &&
       (pay.h ?? 999) <= 450 /* v23.126 ① 불릿화로 문단 줄 수 증가(실측 398) — 410 이하 유지 */ && pay.scrollW <= w; /* v23.95 ④ 베타 기간 문장 +18px */
     record(
-      `① ${w}px — 페이월 이용 안내 3묶음(지금 (베타) / 정식 출시 후 / 데이터·복원 · 12px/18px) · 불릿 7줄 제거 · 약관 사실 유지 · h ≤ ${w === 390 ? 280 : 320} · 3,900원 1곳 · 넘침 0`,
+      `① ${w}px — 페이월 이용 안내 3묶음(지금 (베타) / 정식 출시 후 / 데이터·복원 · 12px/17px) · 불릿 7줄 제거 · 약관 사실 유지 · h ≤ ${w === 390 ? 280 : 320} · 3,900원 1곳 · 넘침 0`,
       okPay,
       pay ? `open=${pay.open} h=${pay.h} groups=${pay.groups.map((g) => g.id.replace('pro-terms-group-', '') + ' ' + g.h + 'px/' + g.fs + '·' + g.lh).join(' ')} · facts=${facts.filter((f) => !pay.text.includes(f)).join(',') || '전부'} · money=${pay.money} · scrollW=${pay.scrollW}` : '페이월 없음',
     );

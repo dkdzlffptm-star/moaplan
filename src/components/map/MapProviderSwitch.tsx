@@ -48,7 +48,7 @@ export function MapProviderSwitch({
 
   return (
     <div
-      className={`flex overflow-hidden rounded-full bg-[#E9EDF3] ring-1 ring-[#DCE2EA] ${className}`}
+      className={`flex overflow-hidden rounded-full bg-[#EEF2F7] ring-1 ring-[#E1E7EF] ${className}`}
       role="group"
       aria-label={label ?? tr('지도 종류 선택', 'Choose map type')}
       data-testid={`${testIdPrefix}-switch`}

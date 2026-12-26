@@ -58,8 +58,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.134', BUILD_TAG);
-  ok(pkg.version === '0.8.134', pkg.version);
+  ok(BUILD_TAG === 'v23.135', BUILD_TAG);
+  ok(pkg.version === '0.8.135', pkg.version);
   for (const name of ['verify:v23101:unit', 'verify:v23101', 'v23101-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -198,7 +198,7 @@ check('⑥ 05-paywall-boundary 베타 결제 고지 — CTA 바로 아래 한 �
   const pm = code('src/components/ProModal.tsx');
   ok(/data-testid="pro-cta-note-row"/.test(pm) && /data-testid="pro-beta-note"/.test(pm), 'CTA 아래 고지 상자가 없다');
   ok(/누르면 바로 켜져요/.test(pm), '베타 결제 고지 문구가 바뀌었다');
-  ok(/rounded-xl bg-\[#FFF9EC\]/.test(pm), '한 상자 배경 계약이 바뀌었다');
+  ok(/rounded-\[14px\] bg-\[#F6F8FB\]/.test(pm), '한 상자 배경 계약이 바뀌었다');
   const chk = read('scripts/v23101-check.mjs');
   ok(/05-paywall-boundary/.test(chk) && /pro-beta-note/.test(chk), '화면 검사가 베타 결제 고지를 회귀 확인하지 않는다');
   return 'pro-cta-note-row 한 상자 · pro-beta-note 한 문장 유지 · 회귀 검사 포함';

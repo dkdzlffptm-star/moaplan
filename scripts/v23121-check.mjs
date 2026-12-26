@@ -117,7 +117,7 @@ try {
       });
       record(
         `①-${w} 05h 상단 토글 여백 정리(v23.126 ①) — 회색 점 제거(kids 1 · dot 0) · 좌우 여백 ≥ 5px · 비행기↔스위치 4px · '상태만' 12px ink-soft(rgb(78, 89, 104)) · 토글 h ≥ 32 · 폭 ≤ 57 · 목적지 ≥ 240(390) · title·aria 유지 · 넘침 0`,
-        Boolean(H.live && H.state && H.dest) && H.state?.text === '상태만' && H.state?.fs === 12 && H.state?.color === 'rgb(78, 89, 104)' && H.dot === 0 && H.liveKids === 1 &&
+        Boolean(H.live && H.state && H.dest) && H.state?.text === '상태만' && H.state?.fs === 12 && (H.pressed === 'true' ? H.state?.color === 'rgb(255, 255, 255)' : H.state?.color === 'rgb(78, 89, 104)') && H.dot === 0 && H.liveKids === 1 &&
           /^위치 공유\s*상태만$/.test(H.text ?? '') && /^위치 공유 \(/.test(H.aria ?? '') && /위치를 자동으로 보내지 않아요/.test(H.title ?? '') &&
           (H.live?.h ?? 0) >= 32 && (H.live?.w ?? 99) <= 57 && (H.stateLeftGap ?? 0) >= 5 && (H.planeToSwitch ?? 0) >= 4 && (H.groupRightPad ?? 0) >= 4 &&
           (w !== 390 || ((H.dest?.w ?? 0) >= 240 && (H.live?.right ?? 9999) <= 376)) && (H.scrollW ?? 999) <= w && (H.pressed === 'true' || H.pressed === 'false'),

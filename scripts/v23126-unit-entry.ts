@@ -101,15 +101,15 @@ check("④ 페이월 '자세한 이용 안내' 3개 섹션 스캔성 — 2·3묶
   const dataAt = pro.indexOf('data-testid="pro-terms-group-data"');
   const nowAt = pro.indexOf('data-testid="pro-terms-group-now"');
   ok(nowAt > 0 && afterAt > nowAt && dataAt > afterAt, '3묶음 순서가 바뀌었다');
-  const after = pro.slice(afterAt - 100, afterAt + 80);
-  const data = pro.slice(dataAt - 100, dataAt + 80);
-  ok(/border-t border-\[#EEF1F5\] pt-1\.5/.test(after), '정식 출시 후 묶음 구분선이 없다');
-  ok(/border-t border-\[#EEF1F5\] pt-1\.5/.test(data), '데이터·복원 묶음 구분선이 없다');
+  const after = pro.slice(afterAt - 100, afterAt + 140);
+  const data = pro.slice(dataAt - 100, dataAt + 140);
+  ok(/rounded-\[12px\] bg-\[#F4F7FB\] px-2 py-\[3px\]/.test(after), '정식 출시 후 묶음이 구분 카드가 아니다');
+  ok(/rounded-\[12px\] bg-\[#F4F7FB\] px-2 py-\[3px\]/.test(data), '데이터·복원 묶음이 구분 카드가 아니다');
   const now = pro.slice(nowAt - 100, nowAt + 60);
   ok(!/border-t/.test(now), '첫 묶음 위에 구분선이 생겼다');
   /* v23.132 ③ — Gemini Pro: 360 아코디언 본문 보조 글자가 연하다 → 본문을 한 단계 진하게(text-ink-soft → text-ink #191F28 · 대비 16:1) */
-  ok(/text-\[12px\] leading-\[18px\] text-ink/.test(pro), '본문 12px/18px 규격이 바뀌었다');
-  ok((pro.match(/<ul className="mt-0\.5 list-disc/g) ?? []).length === 3, '불릿 목록 3개가 아니다');
+  ok(/text-\[12px\] leading-\[17px\] text-ink/.test(pro), '본문 12px/17px 규격이 바뀌었다');
+  ok((pro.match(/<ul className="mt-0 list-disc/g) ?? []).length === 3, '불릿 목록 3개가 아니다');
   for (const s of ['일정 1건 3,900원 · 30일 · 자동 갱신 없음.', '청약철회는 결제 후 7일 이내에 요청할 수 있어요.', '패스는 계정에도 저장돼']) ok(pro.includes(s), `약관 문장이 사라졌다: ${s}`);
   return '2·3묶음 border-t(#EEF1F5)+pt-1.5 · 첫 묶음 0 · 12px/18px·불릿 3묶음·사실 유지';
 });
@@ -136,11 +136,11 @@ check('⑤ v23.126 라이브·1x 등록 — v23126-live 경로 · _mk-v23126-1x 
 check('⑥ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.126 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.134' && BUILD_TAG === 'v23.134', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.135' && BUILD_TAG === 'v23.135', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.134', pkg.version);
+  ok(pkg.version === '0.8.135', pkg.version);
   return `${pkg.version} (${BUILD_TAG}) · SW ${SW_CACHE_VERSION} · 검사 3종`;
 });
 

@@ -433,13 +433,32 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
        * 결제 조건 8줄을 그대로 펼쳐 두면 구매 모달이 아니라 법무 고지서처럼 읽힌다(v23.30 평가).
        * 지금 알아야 하는 한 줄만 남기고, 나머지는 접어 둔 '자세한 이용 안내'로 옮겼다(v23.31).
        */}
-      <details className="group mt-0.5 rounded-xl border border-[#EEF1F5] px-2.5 py-1" data-testid="pro-terms-accordion">
+      {/*
+       * v23.135 ① — 디자인·UI 개편 3탄: '자세한 이용 안내'를 **구분 카드 3장 + 1줄 요약 칩**으로 다이어트한다.
+       * 펼치면 12불릿이 한 덩어리 흰 상자에 빽빽하게 이어져 읽기 어렵다는 3자 공통 지적(05b-paywall-example).
+       *   · 펼침 맨 위: 핵심 3사실을 한 줄 칩으로 — 30일 체험 · 자동 갱신 없음 · 환불 7일.
+       *   · 펼침 본문: 지금 (베타) / 정식 출시 후 / 데이터 · 복원을 각각 옅은 카드(#F4F7FB · 12px 곡률)로 분리하고
+       *     제목 앞에 브랜드 세로 막대를 두어 묶음 경계를 색이 아닌 '카드'로 읽게 한다.
+       * 법적·환불·가격·무료·복원 사실 12문장과 testid·12px/18px 본문 계약은 글자 그대로 유지한다.
+       */}
+      <details className="group mt-1 overflow-hidden rounded-[16px] border border-[#E6ECF3] bg-white px-1.5 py-0.5" data-testid="pro-terms-accordion">
         <summary className="cursor-pointer list-none text-[12px] font-bold text-ink-soft">
           <span className="inline-flex items-center gap-1">
             {tr('자세한 이용 안내 (가격·결제·환불·체험 조건)', 'Details (price, billing, refunds, trial)')}
             <span className="text-ink-mute transition-transform group-open:rotate-180">▾</span>
           </span>
         </summary>
+        <div className="mb-0.5 mt-1 flex flex-wrap items-center gap-1" data-testid="pro-terms-chips">
+          <span className="rounded-full bg-[#EEF4FF] px-1.5 py-[1px] text-[12px] font-bold leading-4 text-brand-700">
+            {tr('30일 체험', '30-day trial')}
+          </span>
+          <span className="rounded-full bg-[#EEF4FF] px-1.5 py-[1px] text-[12px] font-bold leading-4 text-brand-700">
+            {tr('자동 갱신 없음', 'Never auto-renews')}
+          </span>
+          <span className="rounded-full bg-[#EEF4FF] px-1.5 py-[1px] text-[12px] font-bold leading-4 text-brand-700">
+            {tr('환불 7일', '7-day withdrawal')}
+          </span>
+        </div>
         {/*
          * v23.87 ① — 불릿 7줄이 길게 이어져 펼치면 스크롤 피로가 남았다(3자 공통 지적 · Gemini 제안).
          * 같은 사실을 하나도 줄이지 않고 '가격·자동 갱신 없음 / 환불·플랫폼 / 데이터·복원' 3묶음으로 묶는다.
@@ -458,10 +477,13 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
         {/* v23.131 ③ — Gemini Pro(05b-paywall-example·360): 아코디언 본문 12px 보조 글자가 연해 읽기 힘들다.
             본문을 한 단계 진하게(text-ink-soft #4E5968 → text-ink #191F28 · 흰 배경 대비 7.1 → 16:1) 올린다.
             묶음 제목은 그대로 extrabold ink 라 무게로 위계를 가른다(12px/18px·불릿 사실·높이 계약 불변). */}
-        <div className="mt-1.5 space-y-1.5 text-[12px] leading-[18px] text-ink" data-testid="pro-terms-groups">
-          <div data-testid="pro-terms-group-now">
-            <p className="font-extrabold leading-[18px] text-ink">{tr('지금 (베타)', 'Now (beta)')}</p>
-            <ul className="mt-0.5 list-disc space-y-0 pl-4 marker:text-ink-faint">
+        <div className="mt-1 space-y-0.5 text-[12px] leading-[17px] text-ink" data-testid="pro-terms-groups">
+          <div data-testid="pro-terms-group-now" className="rounded-[12px] bg-[#F4F7FB] px-2 py-[3px]">
+            <p className="flex items-center gap-1.5 font-extrabold leading-[17px] text-ink">
+              <span aria-hidden className="h-3 w-[3px] shrink-0 rounded-full bg-brand" />
+              {tr('지금 (베타)', 'Now (beta)')}
+            </p>
+            <ul className="mt-0 list-disc space-y-0 pl-3 marker:text-ink-faint">
               <li>{tr('실결제 없이 이 기기에서만 30일 체험', 'No real payment — a 30-day trial on this device only')}</li>
               {/* v23.120 ⑤ — 체험 기간 종료 후 동작 한 줄(Haiku: 결제 상태 문구 통일). */}
               <li>{tr('30일이 지나면 무료 플랜으로 돌아가요 — 결제·자동 갱신 없음', 'After 30 days you return to the free plan — no charge, no auto-renewal')}</li>
@@ -469,9 +491,12 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
               <li>{tr('웹앱이라 스토어 결제가 아직 없어요.', 'It is a web app, so there is no store billing yet.')}</li>
             </ul>
           </div>
-          <div data-testid="pro-terms-group-after" className="border-t border-[#EEF1F5] pt-1.5">
-            <p className="font-extrabold leading-[18px] text-ink">{tr('정식 출시 후', 'After launch')}</p>
-            <ul className="mt-0.5 list-disc space-y-0 pl-4 marker:text-ink-faint">
+          <div data-testid="pro-terms-group-after" className="rounded-[12px] bg-[#F4F7FB] px-2 py-[3px]">
+            <p className="flex items-center gap-1.5 font-extrabold leading-[17px] text-ink">
+              <span aria-hidden className="h-3 w-[3px] shrink-0 rounded-full bg-brand" />
+              {tr('정식 출시 후', 'After launch')}
+            </p>
+            <ul className="mt-0 list-disc space-y-0 pl-3 marker:text-ink-faint">
               <li>{tr('일정 1건 3,900원 · 30일 · 자동 갱신 없음.', '₩3,900 for one plan · 30 days · never auto-renews.')}</li>
               <li>{tr('표시 가격은 정식 출시 예정가이며 VAT가 포함된 금액이에요.', 'Prices are the planned launch prices with VAT included.')}</li>
               <li>{tr('총무 1명 결제로 일행 최대 10명이 함께 써요.', 'One treasurer pays and up to 10 people share it.')}</li>
@@ -480,9 +505,12 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
               <li>{tr('아이폰(사파리 홈 화면 앱)은 스토어 결제 전까지 베타 체험으로만 켜져요.', 'On iPhone (Safari home-screen app) the pass stays in beta trial until store billing is added.')}</li>
             </ul>
           </div>
-          <div data-testid="pro-terms-group-data" className="border-t border-[#EEF1F5] pt-1.5">
-            <p className="font-extrabold leading-[18px] text-ink">{tr('데이터 · 복원', 'Data · restore')}</p>
-            <ul className="mt-0.5 list-disc space-y-0 pl-4 marker:text-ink-faint">
+          <div data-testid="pro-terms-group-data" className="rounded-[12px] bg-[#F4F7FB] px-2 py-[3px]">
+            <p className="flex items-center gap-1.5 font-extrabold leading-[17px] text-ink">
+              <span aria-hidden className="h-3 w-[3px] shrink-0 rounded-full bg-brand" />
+              {tr('데이터 · 복원', 'Data · restore')}
+            </p>
+            <ul className="mt-0 list-disc space-y-0 pl-3 marker:text-ink-faint">
               <li>{tr('패스가 끝나도 저장한 오프라인 팩은 계속 열려요(새 저장·내보내기만 패스 필요).', 'Saved offline packs keep opening after the pass ends (only new saves and exports need a pass).')}</li>
               <li>{tr('패스는 계정에도 저장돼 기기를 바꾸거나 앱을 다시 설치해도 \'패스 복원\'으로 되살릴 수 있어요.', 'The pass is saved on your account, so “Restore pass” brings it back on a new device.')}</li>
             </ul>
@@ -518,7 +546,7 @@ export function ProModal({ open, onClose, headline }: { open: boolean; onClose: 
              첫 줄 [실결제 없음] 누르면 바로 켜져요 · 둘째 줄 30일 뒤 자동으로 무료 플랜으로 돌아가요.
              '실결제' 표현은 칩 한 곳에만, 금액은 옵션 카드 한 곳(3,900원 1회)·'베타'는 기준 줄 한 곳 계약 그대로(둘 다 여기 쓰지 않는다). */
           <div
-            className="mt-1.5 rounded-xl bg-[#FFF9EC] px-2 py-1 ring-1 ring-[#FBE7B5] text-center"
+            className="mt-1.5 rounded-[14px] bg-[#F6F8FB] px-2 py-1 ring-1 ring-[#E4EAF2] text-center"
             data-testid="pro-cta-note-row"
           >
             <div className="flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1">

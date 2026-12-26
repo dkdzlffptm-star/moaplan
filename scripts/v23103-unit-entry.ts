@@ -70,8 +70,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.134', BUILD_TAG);
-  ok(pkg.version === '0.8.134', pkg.version);
+  ok(BUILD_TAG === 'v23.135', BUILD_TAG);
+  ok(pkg.version === '0.8.135', pkg.version);
   for (const name of ['verify:v23103:unit', 'verify:v23103', 'v23103-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -126,7 +126,7 @@ check("④ 05b 페이월 상·하단 중복 고지 축약 + 포토북 행 정렬
   ok(/tr\('지금 베타 · 이 기기만', 'Beta now · this device only'\)/.test(pm), '기준 줄(지금)이 바뀌었다');
   ok(/tr\('출시 후 1명 결제 · 최대 10명', 'After launch: 1 payer · up to 10'\)/.test(pm), '기준 줄(출시 후)이 바뀌었다');
   ok(/tr\('실결제 없음', 'No real payment'\)/.test(pm), 'CTA 칩이 바뀌었다');
-  ok(/data-testid="pro-cta-note-row"/.test(pm) && /rounded-xl bg-\[#FFF9EC\] px-2 py-1 ring-1 ring-\[#FBE7B5\]/.test(pm), 'CTA 고지 한 상자가 바뀌었다');
+  ok(/data-testid="pro-cta-note-row"/.test(pm) && /rounded-\[14px\] bg-\[#F6F8FB\] px-2 py-1 ring-1 ring-\[#E4EAF2\]/.test(pm), 'CTA 고지 한 상자가 바뀌었다');
   /* 포토북 행 — 빈 반쪽 칸(2열 분할)을 없애고 다른 칸과 같은 한 칸 */
   ok(!/col-span-2 grid grid-cols-2 gap-x-1/.test(pm), '포토북 행이 아직 빈 반쪽 칸을 가진 두 칸이다');
   const liAt = pm.indexOf('<li className="col-span-2" title={tr(');

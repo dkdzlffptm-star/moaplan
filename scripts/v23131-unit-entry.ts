@@ -60,7 +60,7 @@ check("② 05h '위치 공유 / 상태만' — 사람 체크 아이콘 10→8px(
   const block = ps.slice(Math.max(0, anchor - 1200), anchor + 4200);
   ok(/flex shrink-0 items-center gap-1\.5 rounded-full py-\[1px\] pl-0 pr-0/.test(block), '컨테이너가 gap-1.5 두 알약 묶음이 아니다');
   ok((block.match(/ring-1/g) ?? []).length >= 2, '두 컨트롤이 각자 ring-1 테두리를 가지지 않았다');
-  ok(/bg-brand-50 text-brand-700 ring-brand-200/.test(block) && /bg-white text-ink-soft ring-\[#E5E8EB\]/.test(block), '위치 공유 알약의 켜짐/꺼짐 ring 색이 없다');
+  ok(/bg-brand-600 text-white ring-brand-600/.test(block) && /bg-white text-ink-soft ring-\[#E5E8EB\]/.test(block), '위치 공유 알약의 켜짐/꺼짐 ring 색이 없다');
   ok(/<UserCheck\s+size=\{8\}\s+strokeWidth=\{2\.25\}/.test(block), 'UserCheck 가 8px · stroke 2.25 가 아니다');
   ok(/aria-hidden\s+data-testid="plan-live-state-icon"/.test(block), '상태 아이콘이 aria-hidden 이 아니다(읽기 이름 오염)');
   ok(/data-testid="plan-live-toggle-state"/.test(block) && /\{tr\('상태만', 'status'\)\}/.test(block), '상태만 문구 testid 가 바뀌었다');
@@ -85,11 +85,11 @@ check('③ 05b-paywall-example 아코디언 본문 대비 상향 — 본문 text
   const openTag = pro.slice(tagStart, pro.indexOf('>', at) + 1);
   ok(/text-ink\b(?!-)/.test(openTag), `아코디언 본문이 text-ink 가 아니다(${openTag.slice(0, 160)})`);
   ok(!/text-ink-soft/.test(openTag), '아코디언 본문에 옛 text-ink-soft 가 남았다');
-  ok(/text-\[12px\]/.test(openTag) && /leading-\[18px\]/.test(openTag), '본문 12px/18px 줄간격이 바뀌었다');
+  ok(/text-\[12px\]/.test(openTag) && /leading-\[17px\]/.test(openTag), '본문 12px/17px 줄간격이 바뀌었다');
   const block = pro.slice(at - 200, pro.indexOf('</details>', at));
   ok((block.match(/data-testid="pro-terms-group-/g) ?? []).length === 3, '3묶음이 아니다');
   ok((block.match(/<li>/g) ?? []).length === 12, '불릿 12개가 아니다');
-  ok(/font-extrabold leading-\[18px\] text-ink/.test(block), '묶음 제목 extrabold ink 계약이 바뀌었다');
+  ok(/font-extrabold leading-\[17px\] text-ink/.test(block), '묶음 제목 extrabold ink 계약이 바뀌었다');
   ok(/list-disc/.test(block) && /marker:text-ink-faint/.test(block), '불릿 표식이 바뀌었다');
   for (const fact of ['실결제 없이 이 기기에서만 30일 체험', '일정 1건 3,900원 · 30일 · 자동 갱신 없음.', 'VAT가 포함된 금액이에요.', 'Google Play에서 결제·해지·환불 처리', '청약철회는 결제 후 7일 이내에 요청할 수 있어요.', '아이폰(사파리 홈 화면 앱)은 스토어 결제 전까지 베타 체험으로만 켜져요.', '패스 복원']) {
     ok(block.includes(fact), `약관 사실 누락: ${fact}`);
@@ -154,11 +154,11 @@ check('⑤ v23.132 라이브·1x 등록 — v23131-live 경로 · _mk-v23131-1x 
 check('⑥ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · 0.8.132 (v23.132)', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.134' && BUILD_TAG === 'v23.134', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.135' && BUILD_TAG === 'v23.135', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.134', pkg.version);
+  ok(pkg.version === '0.8.135', pkg.version);
   return `${pkg.version} (${BUILD_TAG}) · SW ${SW_CACHE_VERSION}`;
 });
 

@@ -233,17 +233,16 @@ try {
         const g = [...d.querySelectorAll('[data-testid^="pro-terms-group-"]')].map((el) => {
           const cs = getComputedStyle(el);
           const r = el.getBoundingClientRect();
-          return { id: el.getAttribute('data-testid'), fs: parseFloat(cs.fontSize), lh: parseFloat(cs.lineHeight), borderTop: cs.borderTopWidth, borderColor: cs.borderTopColor, pt: cs.paddingTop, h: Math.round(r.height), t: Math.round(r.top), b: Math.round(r.bottom) };
+          return { id: el.getAttribute('data-testid'), fs: parseFloat(cs.fontSize), lh: parseFloat(cs.lineHeight), bg: cs.backgroundColor, radius: parseFloat(cs.borderTopLeftRadius), borderTop: cs.borderTopWidth, pt: cs.paddingTop, h: Math.round(r.height), t: Math.round(r.top), b: Math.round(r.bottom) };
         });
         return { open: d.hasAttribute('open'), h: Math.round(d.getBoundingClientRect().height), text: (d.innerText ?? '').replace(/\s+/g, ' ').trim(), g, scrollW: document.documentElement.scrollWidth };
       });
       record(
-        `④-${w} 05b '자세한 이용 안내' 3묶음 스캔성(v23.126 ④) — 2·3묶음 위 구분선 1px(rgb(238,241,245)) + pt 6px · 첫 묶음 구분선 0pt 0px · 12px/18px · 묶음 간 여백 · 아코디언 h ≤ 450 · 약관 사실 유지 · 넘침 0`,
+        `④-${w} 05b '자세한 이용 안내' 3묶음 스캔성(v23.135 ① 구분 카드) — 3장 각각 옅은 카드(rgb(244,247,251)·12px 곡률·pt 3px·구분선 0) · 12px/17px · 묶음 사이 여백 · 아코디언 h ≤ 450 · 약관 사실 유지 · 넘침 0`,
         Boolean(T) && T.open === true && T.g.length === 3 && T.g.map((x) => x.id).join(',') === 'pro-terms-group-now,pro-terms-group-after,pro-terms-group-data' &&
-          T.g[0].borderTop === '0px' && T.g[1].borderTop === '1px' && T.g[2].borderTop === '1px' && /238, 241, 245/.test(T.g[1].borderColor) && /238, 241, 245/.test(T.g[2].borderColor) && T.g[1].pt === '6px' && T.g[2].pt === '6px' &&
-          T.g.every((x) => x.fs === 12 && x.lh === 18) && T.g[1].t > T.g[0].b && T.g[2].t > T.g[1].b &&
+          T.g.every((x) => x.bg === 'rgb(244, 247, 251)' && x.radius === 12 && x.borderTop === '0px' && x.pt === '3px' && x.fs === 12 && x.lh === 17) && T.g[1].t > T.g[0].b && T.g[2].t > T.g[1].b &&
           /일정 1건 3,900원/.test(T.text) && /청약철회는 결제 후 7일 이내/.test(T.text) && /패스 복원/.test(T.text) && (T.h ?? 999) <= 450 && T.scrollW <= w,
-        T ? `open=${T.open} h=${T.h} · ${T.g.map((x) => `${x.id.replace('pro-terms-group-', '')} ${x.h}px bt=${x.borderTop} pt=${x.pt} ${x.fs}/${x.lh}`).join(' · ')} · scrollW=${T.scrollW}` : '아코디언 없음',
+        T ? `open=${T.open} h=${T.h} · ${T.g.map((x) => `${x.id.replace('pro-terms-group-', '')} ${x.h}px bg=${x.bg} r=${x.radius} pt=${x.pt} ${x.fs}/${x.lh}`).join(' · ')} · scrollW=${T.scrollW}` : '아코디언 없음',
       );
       if (w === 390) await shot(p, '04-paywall-terms-dividers-390');
       if (w === 360) await shot(p, '04b-paywall-terms-dividers-360');

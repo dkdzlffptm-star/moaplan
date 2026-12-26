@@ -57,7 +57,7 @@ check("② 05h '위치 공유 / 상태만' — 두 알약(각자 ring-1 · gap-1
   ok(!/border border-\[#E5E8EB\] bg-white pl-0 pr-0/.test(block), '옛 한 띠(테두리 1개·흰 배경) 컨테이너가 남았다');
   ok(!/h-3 w-px shrink-0 bg-\[#EDF0F3\]/.test(block), '옛 1px 구분선이 남았다');
   ok((block.match(/ring-1/g) ?? []).length >= 2, '두 컨트롤이 각자 ring-1 테두리를 가지지 않았다');
-  ok(/bg-brand-50 text-brand-700 ring-brand-200/.test(block) && /bg-white text-ink-soft ring-\[#E5E8EB\]/.test(block), '위치 공유 알약의 켜짐/꺼짐 ring 색이 없다');
+  ok(/bg-brand-600 text-white ring-brand-600/.test(block) && /bg-white text-ink-soft ring-\[#E5E8EB\]/.test(block), '위치 공유 알약의 켜짐/꺼짐 ring 색이 없다');
   ok(/data-testid="plan-live-state-icon"/.test(block), '상태만 줄 아이콘(testid)이 없다');
   ok(/<UserCheck\s+size=\{8\}/.test(block), 'UserCheck 크기가 8 이 아니다(v23.132 ② 에서 10 → 8)');
   ok(/aria-hidden\s+data-testid="plan-live-state-icon"/.test(block), '상태 아이콘이 aria-hidden 이 아니다(읽기 이름 오염)');
@@ -136,11 +136,11 @@ check('⑤ v23.132 라이브·1x 등록 — v23130-live 경로 · _mk-v23130-1x 
 check('⑥ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · 0.8.132 (v23.132)', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.134' && BUILD_TAG === 'v23.134', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.135' && BUILD_TAG === 'v23.135', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.134', pkg.version);
+  ok(pkg.version === '0.8.135', pkg.version);
   return `${pkg.version} (${BUILD_TAG}) · SW ${SW_CACHE_VERSION}`;
 });
 
