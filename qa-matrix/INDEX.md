@@ -727,3 +727,25 @@
 | 배포 | main `00173b2` → Vercel `assets/index-BoScur8t.js`(CSS `index-BpYGiClk.css`) · gh-pages `assets/index-Oc3K-Nrs.js`(CSS `index-C0fofKMA.css`) · 둘 다 0.8.133 (v23.133) · SW `moaplan-v23.133` |
 | 다음 후보 | v23.134: ① (Gemini 1순위) 03c 지도 펼침 밀도 다이어트(배지·기본 줄·근거·도크·구간 칩 한 상자) ② 0값 메타 표현 다듬기(대비 4.5:1 유지) ③ 게스트 이전 흐름 매끄럽게 ④ 대표 과업 실사용 점검 기록(무료·웹) ⑤ 이동 정보 한계 한곳 안내 점검 ⑥ 구글맵 한도 회복 시 정상 캡처 |
 | 산출물 | `qa-results/external_ai_evaluation_v23133.md` · `.v23133_eval_prompt_b1/b2/text.md` · `.v23133_eval_gemini_img.md` / `_gpt_text.md` / `_haiku_text.md` · `.v23133_gemini_review_raw.md` · `.v23133_src.diff` · `qa-results/v23133-live-1x/` |
+
+## v23.134 (0.8.134) — 2026-12-26 07:32 정기 회차 · **디자인·UI 개편 2탄** (1시간 주기 · 완료)
+
+| 항목 | 내용 |
+| --- | --- |
+| 회차 연원 | 2026-12-26 07:32 정기 회차(`scheduled-actions/🧪-모아플랜-정기-테스트/runs/20261225T223241Z`) · 사용자 12-26 05:28 "디자인 및 사용자ui를 사용자 친화적이게 대폭 개선해줘" 2탄 · 직전 v23.133 3자 평가 후보 |
+| 기준선 | v23.133(0.8.133) 3자 가중 8.14(8.1) · 단순 8.27 · Gemini 8.9 / GPT-6 Luna 8.3 / Haiku 5.5 7.6 · 목표 9.5까지 −1.36 |
+| 표본 | `scripts/_pick-round14b8-unit.mjs` (seed 0x14b8 · 축별 비례 층화 · 1,900건 · 14r1~7 14,400 제외 잔여 8,037) → A01 303·A02 125·A03 114·A04 19·A05 568·A06 166·A07 99·A08 64·A09 81·A11 36·A12 40·A13 285 |
+| 단위 배치 | `v23.134-r14b8` — 475×4 청크(`--only`, 순차 c1~c4) · **1,900/1,900 통과 · 0 실패** |
+| 누적 | **14라운드 16,300 / 22,437** (8차 1,900 추가 · 겹침 0 · 잔여 6,137) |
+| A10 실서버 | 21라운드 3차 **180/180**(21r1~2 360 제외 644 풀 · seed 0x21b3 · rls 126·limit 28·rpc 26 · chunk1 90(169s) + chunk2 90(160s) · `--accounts qa-results/a10-r21b3-accounts.json --no-cleanup` → `_a10-cleanup.mjs` 204×3 → `verify:accounts --sweep` **auth.users 7** · 21라운드 누적 540/1,004 · 잔여 464) |
+| 결과 파일 | `qa-results/round14b8-c1~c4.json` · `round14b8-ids.json` · `a10-r21b3-c1~c2.json` · `a10-r21b3-ids.json` |
+| UX·배포 | v23.134(0.8.134) — **디자인·UI 개편 2탄**: ① **03c 지도 펼침 밀도 다이어트** — map-note py-1(6→4px)·펼침 폴백 안내 상자 14px 좌측 정렬·mt-0·도크 px-1 pb-0.5·구간 줄 py-1 → 라이브 390 접힘 123→113 · 펼침 160→144 · 근거 포함 181→165, 360 펼침 182→166(근거 포함 203→189) ② **00-home 0값 점선 알약** — '투표 전'·'초대 전'(1px dashed #C9D2DC · bg white · 12px ink-soft · px-1 · 아이콘 없음, 360/390 카드 상단 한 줄 유지 · 대비 7.0:1 · 활성 brand-700 유지) ③ **05-guest-save-sheet 토큰** — 워시 그라데이션 헤더(24px)·흰 20px 경고 카드·#F3F8FF 22px 안전 카드·18px 자세히·rounded-box 버튼 ④ 미채택: 05b 페이월 경계 카드·PlanHeader '위치 공유/상태만' 알약(차기 후보) |
+| 라이브·화면 | `v23134-live-shots` **151/151**(WAIT_SCALE=0.85 · 게스트 204 · 1x 46장 · quotaHit true OSM 폴백 · Open-Meteo HTTP 200 정상) · 대표 과업 4종×390/360 **9/9**(`_v23134_tasks.mjs` · 첫 일정·초대 링크·순서 바꾸기·길찾기 시트) · 화면 회귀 **98종 98/98**(신규 `verify:v23134` 15/15) · 단위 **101종 실패 0**(신규 `verify:v23134:unit` 5/5) · directions 26/26 · ui 42/0 · qa 49/0 · pages 44/44 · v2334 13/13 · directions:live 17/17 · invite 47/47 |
+| 구계약 갱신 | 버전 리터럴(0.8.134 / v23.134 / SW moaplan-v23.134) · 0값 문구('투표 0'→'투표 전' · '일행 0'→'초대 전' — 검사 14종·단위 18종) · map-note/meta-body/도크/구간 줄/폴백 상자 리터럴(단위 16종·검사 3종) · v23102/23103-check 안전 카드 배경 #F3F8FF · v2360-check map-note pt/pb 4px · v23134-live-shots ④-c 0값 문구 허용 |
+| 교차검증 | Gemini 코드 리뷰(`.v23134_gemini_review_raw.md` · 3.8-flash 503 → gemini-3.5-flash-lite · 42.2s · tokens 8,142 · diff 278줄) — **[하] 1건 반영**(히어로 협업 배지 아이콘 aria-hidden 상시 → `5e12155`) · **[중] 1건 기각**(게스트 시트 워시 위 ink-soft 대비 실측 6.3:1 · 알약 자체 배경 7:1) |
+| 외부 평가 | Gemini Pro 이미지 20장 **8.9**(9.0/9.1/8.9/9.0/8.6/8.9 · Helium · 1차 8.9 → 2차 20장 8.9 · 360 반응형·자동 접힘·복원 배너 검증) · GPT-6 Luna **8.3**(8.2/8.8/8.5/8.2/7.3/8.3) · Haiku 5.5 **8.0**(7.8/8.3/8.4/8.5/7.0/8.0 · 7.6→+0.4) → **공식 가중 8.14→8.30(+0.16) · 단순 8.40** · 9.5까지 가중 −1.20 · 단순 −1.10 |
+| DB | `auth.users` **7계정 유지**(보호 7/7 · A10 21r3 게스트 204×3 · 라이브 151 검사 게스트 204 · 과업 점검 게스트 204 · directions:live·invite 게스트 204 → sweep) |
+| 배포 | main `65436f3` (소스 `ce0e9e7` → 리뷰 `5e12155` → 0값 폭 보정 `65436f3`) → Vercel `assets/index-BTOPnhan.js`(CSS `index-ES36Xdfx.css`) · gh-pages `assets/index-CmtIziIQ.js`(CSS `index-qlWjhNll.css`) · 둘 다 0.8.134 (v23.134) · SW `moaplan-v23.134` |
+| 다음 후보 | v23.135: ① (Gemini·Haiku 1순위) 05b 페이월 경계 카드 정보 밀도 정리 ② (Gemini) 03 지도 상단 툴바 다이어트 ③ (Gemini·Haiku) PlanHeader '위치 공유/상태만' 두 줄 알약 정리 ④ (GPT) 이동 시간 한계 안내 보강 ⑤ (Haiku) 게스트 저장·백업 안내 행동 시점 연결 ⑥ 구글맵 데모 키 한도 회복 시 실지도 캡처 |
+| 산출물 | `qa-results/external_ai_evaluation_v23134.md` · `.v23134_eval_prompt_b1/b2/text.md` · `.v23134_eval_gemini_img.md` / `_gpt_text.md` / `_haiku_text.md` · `.v23134_gemini_review_raw.md` · `qa-results/v23134-live-1x/`(46장) · `qa-results/v23134-tasks/` · `qa-results/round14b8-ids.json` · `qa-results/a10-r21b3-ids.json` |
+
