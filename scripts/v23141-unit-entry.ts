@@ -1,10 +1,10 @@
 /**
- * v23.141 단위 검증 — 디자인·UI 개편 9탄 (직전 v23.141 평가 후보 반영 · 무료·웹 범위).
+ * v23.142 단위 검증 — 디자인·UI 개편 9탄 (직전 v23.142 평가 후보 반영 · 무료·웹 범위).
  *   ① 지도 화면 세로 밀도 다이어트 — 구간 칩 4줄(173px) → 가로 스크롤 한 줄(45px · 129px 절감) · 기본 지도 높이 248→300(+52px · +21%)
  *   ② 홈 하단 링크 줄 무게중심 — 우측 104px(FAB 자리) 비움을 FAB 세로 띠±24px 일 때만 · 그 밖엔 가운데 정렬 · 380 이하 좌측 정렬 유지
  *   ③ 접근성 감사 반영 — 모달·시트 포커스 이동·가둠·복귀(Modal·Sheet) · 하단 탭 비활성 라벨 대비(text-tab-idle 5.04:1)
  *   ④ 팀 패스 가치 설명 점검 — 3,900원 · 30일 · 최대 10명 · 자동 갱신 없음 4사실이 페이월 한 화면에 있는지(이미 충족 기록)
- *   ⑤ 버전·서비스 워커 표기 일치(0.8.141 / v23.141) · 검사 3종 등록
+ *   ⑤ 버전·서비스 워커 표기 일치(0.8.142 / v23.142) · 검사 3종 등록
  *
  *   npm run verify:v23141:unit
  */
@@ -112,21 +112,21 @@ check('④ 팀 패스 가치 설명 점검(ProModal) — 3,900원 · 30일 · �
 });
 
 /* ⑤ */
-check('⑤ 버전·서비스 워커 표기 일치 · 0.8.141 (v23.141) · 검사 3종 등록 · v23141 스크립트 등록', () => {
+check('⑤ 버전·서비스 워커 표기 일치 · 0.8.142 (v23.142) · 검사 3종 등록 · v23141 스크립트 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
   ok(APP_VERSION === pkg.version, `${APP_VERSION} ≠ ${pkg.version}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(/^v23\.141$/.test(BUILD_TAG), BUILD_TAG);
-  ok(pkg.version === '0.8.141', pkg.version);
+  ok(/^v23\.142$/.test(BUILD_TAG), BUILD_TAG);
+  ok(pkg.version === '0.8.142', pkg.version);
   const scripts = JSON.stringify(pkg.scripts);
   ok(scripts.includes('verify:v23141:unit') && scripts.includes('verify:v23141') && scripts.includes('v23141-live-shots'), 'v23141 검사 스크립트 등록이 없다');
   ok(pkg.scripts['verify:v23141:unit'].includes('v23141-unit-entry.ts'), 'unit 엔트리가 다르다');
-  return `0.8.141 (v23.141) · sw ${SW_CACHE_VERSION} · verify:v23141:unit / verify:v23141 / v23141-live-shots 등록`;
+  return `0.8.142 (v23.142) · sw ${SW_CACHE_VERSION} · verify:v23141:unit / verify:v23141 / v23141-live-shots 등록`;
 });
 
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.141 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.142 단위 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

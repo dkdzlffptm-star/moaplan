@@ -1432,7 +1432,7 @@ try {
   );
   rec(
     "⑥-1b 라이브 페이월 옵션 카드 가격 — '팀 패스 지금 무료' + 바로 아래 보조 줄 '출시 후 3,900원'(12px ink-mute) · 3,900원 1곳",
-    Boolean(pro?.priceSub) && pro?.priceSub?.text === '출시 후 3,900원' && pro?.priceSub?.fs === 12 && /rgb\(139, 149, 161\)/.test(pro?.priceSub?.color ?? '') && /^팀 패스 지금 무료 출시 후 3,900원/.test(pro?.optionText ?? ''),
+    Boolean(pro?.priceSub) && pro?.priceSub?.text === '출시 후 3,900원' && pro?.priceSub?.fs === 12 && /rgb\(87, 99, 114\)/.test(pro?.priceSub?.color ?? '') && /^팀 패스 지금 무료 출시 후 3,900원/.test(pro?.optionText ?? ''),
     pro?.priceSub ? `sub \"${pro.priceSub.text}\" fs=${pro.priceSub.fs} ${pro.priceSub.color} · option \"${pro.optionText.slice(0, 52)}\"` : '보조 줄 없음',
   );
   rec(

@@ -570,7 +570,7 @@ export function buildOfflinePackHtml(pack: OfflinePack): string {
   .card, .day { background: #fff; border-radius: 16px; padding: 14px; margin-top: 12px; box-shadow: 0 1px 2px rgba(17,24,39,.05); }
   h2 { margin: 0 0 8px; font-size: 13px; letter-spacing: -0.01em; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
   .daytag { background: #EEF5FF; color: #1B6BE8; border-radius: 7px; padding: 2px 6px; font-size: 11px; }
-  .dist { margin-left: auto; color: #8B95A1; font-weight: 600; font-size: 10.5px; }
+  .dist { margin-left: auto; color: #576372; font-weight: 600; font-size: 10.5px; }
   ul { list-style: none; margin: 0; padding: 0; }
   .stop { display: flex; gap: 9px; padding: 8px 0; border-top: 1px solid #F2F4F6; }
   .stop:first-child { border-top: 0; }
@@ -580,11 +580,11 @@ export function buildOfflinePackHtml(pack: OfflinePack): string {
   .time { color: #3186FF; margin-right: 4px; }
   .addr { margin: 1px 0 0; color: #6B7684; font-size: 11.5px; }
   .addr.local { color: #1B6BE8; font-weight: 600; }
-  .meta { margin: 2px 0 0; color: #8B95A1; font-size: 10.5px; }
+  .meta { margin: 2px 0 0; color: #576372; font-size: 10.5px; }
   .tz { margin: 2px 0 0; color: #1B6BE8; font-size: 11px; font-weight: 700; }
   .memo { margin: 3px 0 0; color: #4E5968; font-size: 11.5px; white-space: pre-wrap; }
   .voucher { margin: 3px 0 0; font-size: 11px; color: #7A5A12; background: #FFF9EC; border-radius: 8px; padding: 3px 7px; display: inline-block; }
-  .empty { color: #8B95A1; font-size: 12px; }
+  .empty { color: #576372; font-size: 12px; }
   .pins { background: #FFF9EC; }
   .pins h2 { color: #7A5A12; }
   .pins p { margin: 3px 0; font-size: 12.5px; display: flex; gap: 8px; }
@@ -593,7 +593,7 @@ export function buildOfflinePackHtml(pack: OfflinePack): string {
   .flight .meta { display: block; }
   .check li { font-size: 12.5px; color: #4E5968; padding: 2px 0; }
   svg { width: 100%; height: auto; display: block; border-radius: 12px; }
-  footer { margin-top: 18px; color: #8B95A1; font-size: 10.5px; text-align: center; line-height: 1.7; }
+  footer { margin-top: 18px; color: #576372; font-size: 10.5px; text-align: center; line-height: 1.7; }
   @media print { body { background: #fff; } .wrap { max-width: none; padding: 0; } header, .card, .day { box-shadow: none; border: 1px solid #E5E8EB; } .offline { display: none; } }
 </style>
 </head>

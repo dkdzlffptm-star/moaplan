@@ -422,7 +422,7 @@ try {
     '②b 라이브 지도 메타 1탭 펼침 — 배지 4개(12px) 한 줄 · 기본 줄·4km 각주 모두 12px ink-mute(같은 톤 · 상자 없음) · 자세히 버튼 없음 · 토글 "안내 접기" · map-note h ≤ 212 · 넘침 0',
     metaOpen.body && metaOpen.rows.length === 4 && metaOneRow && metaOpen.rows.every((b) => b.fs === 12) && /번호 핀을 누르면 장소 정보/.test(metaOpen.line ?? '') && /안내 접기/.test(metaOpen.toggle ?? '') && metaOpen.noteH > metaClosed.noteH && metaOpen.more === false &&
       Boolean(metaOpen.detail) && metaOpen.detail?.fs === 12 && /도보 4km\/h 직선거리 어림값/.test(metaOpen.detail?.text ?? '') &&
-      toneOpen.line?.fs === 12 && toneOpen.detail?.fs === 12 && toneOpen.line?.color === toneOpen.detail?.color && /139, 149, 161/.test(toneOpen.detail?.color ?? '') && toneOpen.detail?.bg === 'rgba(0, 0, 0, 0)' && toneOpen.detail?.radius === 0 &&
+      toneOpen.line?.fs === 12 && toneOpen.detail?.fs === 12 && toneOpen.line?.color === toneOpen.detail?.color && /87, 99, 114/.test(toneOpen.detail?.color ?? '') && toneOpen.detail?.bg === 'rgba(0, 0, 0, 0)' && toneOpen.detail?.radius === 0 &&
       metaOpen.noteH <= 212 && metaOpen.noteH >= 130 && metaOpen.scrollW <= 390, /* v23.91 — Google 지도일 때 근거 문구가 짧아 펼침 141px */
     `배지 ${metaOpen.rows.map((b) => (b.id ?? '').replace('map-badge-', '') + '@' + b.top + ' fs' + b.fs).join(' ')} · line ${toneOpen.line?.fs}px ${toneOpen.line?.color} · detail ${toneOpen.detail?.fs}px ${toneOpen.detail?.color} bg=${toneOpen.detail?.bg} r=${toneOpen.detail?.radius} · map-note ${metaClosed.noteH}→${metaOpen.noteH}px`,
   );

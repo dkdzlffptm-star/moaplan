@@ -32,16 +32,16 @@ const code = (file: string) => read(file).replace(/\/\*[\s\S]*?\*\//g, '').repla
 /* ① */
 check('① 03c 지도 펼침 밀도 다이어트 — map-note py-1 · 펼침 안내 상자 좌측 정렬 · mt-0 흐름 · 도크 px-1 pb-0.5 · 구간 줄 py-1', () => {
   const rm = code('src/components/plan/RouteMap.tsx');
-  ok(/border-t border-\[#F2F4F6\] px-3 py-0\.5" data-testid="map-note"/.test(rm), 'map-note 세로 여백이 py-0.5 가 아니다(v23.141 ②)');
+  ok(/border-t border-\[#F2F4F6\] px-3 py-0\.5" data-testid="map-note"/.test(rm), 'map-note 세로 여백이 py-0.5 가 아니다(v23.142 ②)');
   ok(/\$\{metaOpen \? 'mb-1 flex items-center justify-between' : 'mb-2 flex items-center justify-center'\} gap-1 rounded-\[14px\] border border-\[#DCE9FF\] bg-\[#F7FAFF\] px-2 py-0\.5/.test(rm), '펼침 안내 상자(한 상자)가 좌측 정렬·mb-1 로 바뀌지 않았다');
-  /* v23.141 ① — 구간 칩 가로 스크롤 한 줄로 리터럴 갱신 */
+  /* v23.142 ① — 구간 칩 가로 스크롤 한 줄로 리터럴 갱신 */
   ok(/<div id="map-meta-body" className="mt-0" data-testid="map-meta-body">/.test(rm), 'map-meta-body mt-0 이 아니다');
   ok(/mt-0 rounded-\[14px\] bg-\[#F4F9FF\] px-1 pb-0 pt-0 ring-1 ring-inset ring-\[#E3EDFB\]/.test(rm), '도크 스타일이 다르다');
   ok(/className="space-y-0 text-\[12px\] leading-snug text-ink-soft" data-testid="map-note-footnotes"/.test(rm), '각주 묶음 space-y-0 이 아니다');
   ok(/className="mt-0 text-\[12px\] leading-snug text-ink-soft" data-testid="map-note-default-line"/.test(rm), '기본 줄 mt-0 이 아니다');
   ok(/className="mt-0 flex items-center gap-x-1"/.test(rm), '각주 행 mt-0 이 아니다');
-  ok(/className="mt-0 flex items-center gap-1 leading-none" data-testid="map-directions-apps"/.test(rm), '앱 줄 mt-0 가 아니다(v23.141 ②)');
-  /* v23.141 ① — 구간 칩 4줄 → 가로 스크롤 한 줄(py-1.5 · 44px · 129px 절감)로 갱신. */
+  ok(/className="mt-0 flex items-center gap-1 leading-none" data-testid="map-directions-apps"/.test(rm), '앱 줄 mt-0 가 아니다(v23.142 ②)');
+  /* v23.142 ① — 구간 칩 4줄 → 가로 스크롤 한 줄(py-1.5 · 44px · 129px 절감)로 갱신. */
   ok(/flex snap-x snap-proximity gap-1\.5 overflow-x-auto overscroll-x-contain border-t border-\[#F2F4F6\] px-3 py-1\.5 /.test(rm) && /data-testid="route-map-segments"/.test(rm), '구간 줄이 가로 스크롤 한 줄(py-1.5)이 아니다');
   ok(/shrink-0 snap-start items-center gap-1 whitespace-nowrap/.test(rm), '구간 칩 한 줄 계약(shrink-0·snap-start·nowrap)이 사라졌다');
   return 'note py-0.5 · block justify-between/mb-1 · dock mt-0 px-1 pb-0 · lines mt-0 · apps mt-0 · segs 가로 스크롤 한 줄 py-1.5';
@@ -64,7 +64,7 @@ check('② 00-home 0값 메타 — 점선 테두리 알약(rounded-full·border-
 /* ③ */
 check('③ 05-guest-save-sheet 디자인 토큰 통일 — 브랜드 워시 헤더 · 흰 경고 카드(20px·ring) · 브랜드 틴트 안전 카드(22px·#F3F8FF) · 자세히 18px · rounded-box 버튼', () => {
   const g = code('src/components/GuestSaveSheet.tsx');
-  /* v23.141 ② — 헤더 워시·회색 알약을 걷어 평문 헤더 + 구분선 섹션으로 인지 부하를 줄였다(박스 4 → CTA 1). */
+  /* v23.142 ② — 헤더 워시·회색 알약을 걷어 평문 헤더 + 구분선 섹션으로 인지 부하를 줄였다(박스 4 → CTA 1). */
   ok(/className="flex items-start justify-between gap-2"/.test(g) && /rounded-full bg-white px-2 py-\[2px\] text-\[12px\] font-extrabold leading-4 text-brand-700 ring-1 ring-\[#B9D6FF\]"/.test(g), '시트 헤더(평문 + 진행 알약)가 아니다');
   ok(/className="mt-2 flex gap-2 bg-white" data-testid="guest-save-summary"/.test(g), '경고 요약 줄이 평평한 흰 한 줄이 아니다');
   ok(/className="mt-2 border-t border-\[#EEF1F5\] pt-2" data-testid="guest-sheet-safe-card"/.test(g), '안전 섹션이 구분선 섹션이 아니다');
@@ -94,8 +94,8 @@ check('⑤ 버전·서비스 워커 표기 일치 · 0.8.134 (v23.134) · 검사
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(/^v23\.141$/.test(BUILD_TAG), BUILD_TAG);
-  ok(pkg.version === '0.8.141', pkg.version);
+  ok(/^v23\.142$/.test(BUILD_TAG), BUILD_TAG);
+  ok(pkg.version === '0.8.142', pkg.version);
   const scripts = JSON.stringify(pkg.scripts);
   ok(/"verify:v23134"/.test(scripts) && /"verify:v23134:unit"/.test(scripts) && /"v23134-live-shots"/.test(scripts), '검사 3종 등록이 없다');
   ok(existsSync('scripts/v23134-live-shots.mjs'), 'v23134-live-shots 스크립트 파일이 없다');

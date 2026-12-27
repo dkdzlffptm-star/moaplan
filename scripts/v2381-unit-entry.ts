@@ -63,8 +63,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.141', BUILD_TAG);
-  ok(pkg.version === '0.8.141', pkg.version);
+  ok(BUILD_TAG === 'v23.142', BUILD_TAG);
+  ok(pkg.version === '0.8.142', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -122,7 +122,7 @@ check('③ GuestSaveSheet 슬림화 — 경로 한 줄(다운로드 → 마이 �
   /* 카드 본문 12px · 중복 축약 */
   const where = g.slice(g.indexOf('data-testid="guest-save-where"'), g.indexOf('data-testid="guest-save-risk"'));
   const risk = g.slice(g.indexOf('data-testid="guest-save-risk"'), g.indexOf('data-testid="guest-save-keep"'));
-  /* v23.141 ② — '자세히 보기'가 맨 아래로 내려가 keep 뒤에 steps-wrap 이 없다 → details 끝까지로 자른다. */
+  /* v23.142 ② — '자세히 보기'가 맨 아래로 내려가 keep 뒤에 steps-wrap 이 없다 → details 끝까지로 자른다. */
   const keep = g.slice(g.indexOf('data-testid="guest-save-keep"'), g.indexOf('</details>', g.indexOf('data-testid="guest-save-keep"')));
   ok(/text-\[12px\]/.test(where) && /text-\[12px\]/.test(risk) && /text-\[12px\]/.test(keep), '카드 본문이 12px 가 아니다');
   ok(!/text-\[11\.5px\] leading-relaxed/.test(g), '옛 11.5px 본문이 남았다');

@@ -14,7 +14,7 @@ rep(' *   npm run v2377-live-shots', ' *   npm run v2378-live-shots');
 rep('console.log(`\\n==== v23.76 라이브', 'console.log(`\\n==== v23.78 라이브');
 
 /* ④-d 0 상태 힌트 색 */
-rep("    const zeroOk = zeroes.length === 0 || zeroes.every((zb) => /^(투표 0|일행 0)$/.test(zb.text) && zb.fs === 11.5 && /139, 149, 161/.test(zb.color) && zb.right <= 390);\n    rec(\n      '④-d 라이브 홈 — 0 상태 흐린 보조 힌트(투표 0·일행 0 · 11.5px ink-mute) · 넘침 0',",
+rep("    const zeroOk = zeroes.length === 0 || zeroes.every((zb) => /^(투표 0|일행 0)$/.test(zb.text) && zb.fs === 11.5 && /87, 99, 114/.test(zb.color) && zb.right <= 390);\n    rec(\n      '④-d 라이브 홈 — 0 상태 흐린 보조 힌트(투표 0·일행 0 · 11.5px ink-mute) · 넘침 0',",
     "    const zeroOk = zeroes.length === 0 || zeroes.every((zb) => /^(투표 0|일행 0)$/.test(zb.text) && zb.fs === 11.5 && /78, 89, 104/.test(zb.color) && zb.right <= 390);\n    rec(\n      '④-d 라이브 홈 — 0 상태 흐린 보조 힌트(투표 0·일행 0 · 11.5px ink-soft) · 넘침 0',");
 
 /* ⑤c Day 탭 안내 줄 제거 → 빈 카드 설명 흡수 */

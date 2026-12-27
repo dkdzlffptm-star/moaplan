@@ -939,7 +939,7 @@ try {
     const post = await readSegs();
     record(
       '⑯ 390px — 03c 지도 메타 펼침: 구간 칩 목록 아래 끝이 하단 탭바 위(가림 0) · 탭바에 걸릴 때만 펼침 직후 자동 스크롤',
-      Boolean(pre.segs && pre.navTop != null && post.body && post.segs) && post.segs.bottom <= post.navTop && post.chips.length >= 1 && post.chips[0]?.right <= 390 && post.scrollW <= 390 && post.y >= pre.y /* v23.141 ① 가로 스크롤 한 줄: 첫 칩만 뷰포트 안 */ ,
+      Boolean(pre.segs && pre.navTop != null && post.body && post.segs) && post.segs.bottom <= post.navTop && post.chips.length >= 1 && post.chips[0]?.right <= 390 && post.scrollW <= 390 && post.y >= pre.y /* v23.142 ① 가로 스크롤 한 줄: 첫 칩만 뷰포트 안 */ ,
       `pre segs ${pre.segs?.top}~${pre.segs?.bottom} nav ${pre.navTop} y=${pre.y} → post segs ${post.segs?.top}~${post.segs?.bottom} nav ${post.navTop} y=${post.y} · chips=${post.chips.length} · scrollW=${post.scrollW}`,
     );
     /* v23.110 보강 — 펼친 뒤 배지 근거를 열어도 마지막 구간 칩이 탭바 위에 남는다 */
@@ -990,7 +990,7 @@ try {
         };
       });
       record(
-        (w === 390 ? '⑰-1 390px' : '⑰-2 360px') + " — 게스트 시트 녹색 카드 안 상자 중첩 축소: 다음 할 일·경로 모두 투명 배경 · 그림자 0 · 다음 할 일 13px/경로 12px · '1단계 — 백업 파일을 먼저 저장해 두세요' · role=status · 구분선 안전 섹션(배경 투명 · v23.141 ②) 안 · 스크롤 0 · h ≤ 743 · 넘침 0",
+        (w === 390 ? '⑰-1 390px' : '⑰-2 360px') + " — 게스트 시트 녹색 카드 안 상자 중첩 축소: 다음 할 일·경로 모두 투명 배경 · 그림자 0 · 다음 할 일 13px/경로 12px · '1단계 — 백업 파일을 먼저 저장해 두세요' · role=status · 구분선 안전 섹션(배경 투명 · v23.142 ②) 안 · 스크롤 0 · h ≤ 743 · 넘침 0",
         Boolean(flat) && flat.nextBg === 'rgba(0, 0, 0, 0)' && flat.nextShadow === 'none' && flat.pathBg === 'rgba(0, 0, 0, 0)' && flat.pathShadow === 'none' && flat.nextFs === 13 && flat.pathFs === 12 && flat.nextRole === 'status' && /^1단계 — 백업 파일을 먼저 저장해 두세요$/.test(flat.nextText) && /다운로드 › moaplan-backup-날짜\.json/.test(flat.pathText) && /마이 › '백업 파일에서 복원'/.test(flat.pathText) && flat.safeBg === 'rgba(0, 0, 0, 0)' && flat.nextInSafe === true && (flat.scrollH ?? 9999) <= (flat.clientH ?? 0) + 1 && (flat.h ?? 9999) <= 743 && (flat.scrollW ?? 999) <= w,
         flat ? `next bg=${flat.nextBg} shadow=${flat.nextShadow} fs=${flat.nextFs} · path bg=${flat.pathBg} fs=${flat.pathFs} · safe=${flat.safeBg} · h=${flat.h} scroll=${flat.scrollH}/${flat.clientH} · scrollW=${flat.scrollW}` : '시트 없음',
       );

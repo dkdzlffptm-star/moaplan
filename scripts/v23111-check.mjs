@@ -112,7 +112,7 @@ try {
       });
       const small = w <= 380;
       record(
-        `①-${w} 홈 하단 버튼 ↔ FAB 겹침 0 — ${small ? '380px 이하 한 줄(start 정렬 · gap 6px · pr 104px · px-2)' : '390px 가운데 한 줄(row · pr 104px · v23.141 ①)'} · 기본 뷰포트에서 겹침 0 · 넘침 0 (v23.126 ⑤)`,
+        `①-${w} 홈 하단 버튼 ↔ FAB 겹침 0 — ${small ? '380px 이하 한 줄(start 정렬 · gap 6px · pr 104px · px-2)' : '390px 가운데 한 줄(row · pr 104px · v23.142 ①)'} · 기본 뷰포트에서 겹침 0 · 넘침 0 (v23.126 ⑤)`,
         Boolean(T.fab && T.ft && T.row) &&
           T.overlapFt === 0 &&
           (small

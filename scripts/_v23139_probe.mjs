@@ -1,4 +1,4 @@
-/** v23.141 디자인 7탄 프로브 — 03c 팝업 ↔ 저작권 바(Leaflet|OSM) 겹침 · 05-guest-save-sheet 레이어 수/높이 */
+/** v23.142 디자인 7탄 프로브 — 03c 팝업 ↔ 저작권 바(Leaflet|OSM) 겹침 · 05-guest-save-sheet 레이어 수/높이 */
 import { preview } from 'vite';
 import { chromium } from 'playwright';
 import { mkdirSync, existsSync } from 'node:fs';

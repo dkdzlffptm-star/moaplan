@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronDown, ChevronUp, CornerUpRight, Hand, Info, Lock, Map as MapIcon, Maximize2, Minimize2, Plus } from 'lucide-react';
+import { ChevronDown, ChevronRight, ChevronUp, CornerUpRight, Hand, Info, Lock, Map as MapIcon, Maximize2, Minimize2, Plus } from 'lucide-react';
 import type { Plan, PlanItem } from '../../types';
 import { dayDistanceKm, haversineKm, realCoordsOf, routeGapLabel } from '../../lib/geo';
 import { destinationCenter } from '../../data/destinations';
@@ -440,6 +440,72 @@ export function RouteMap({
     return rows;
   }, [located]);
 
+  /*
+   * v23.142 ② — 구간 칩 가로 스크롤 발견성(Haiku 1순위 후속): 한 줄 가로 스크롤(v23.141)은 발견성 리스크가 있다는 지적에
+   * (1) 오른쪽 페이드 마스크 — 더 넘길 구간이 있을 때만(맨 끝에 닿으면 사라진다), (2) 첫 방문 1회 '옆으로 넘겨 보기' 힌트 칩 —
+   * 을 같은 줄 안에 얹는다(행 높이 45px·누름 띠 계약 그대로 · 가로 넘침 0). 힌트는 누르면 오른쪽으로 70% 넘겨 주고,
+   * 스크롤하거나 누르면 기기에 'done' 으로 남아 다시 뜨지 않는다(immersiveHint 와 같은 1회 안내 문법).
+   */
+  const segsRef = useRef<HTMLDivElement | null>(null);
+  const [segMore, setSegMore] = useState(false);
+  const [segHint, setSegHint] = useState(() => {
+    try {
+      return localStorage.getItem('moaplan.routeSegHint.v1') !== 'done';
+    } catch {
+      return false;
+    }
+  });
+  /* 스크롤 리스너는 한 번만 등록하므로(의존성에 segHint 없음) 최신값은 ref 로 읽는다 — Gemini [중] 반영. */
+  const segHintRef = useRef(segHint);
+  segHintRef.current = segHint;
+  const dismissSegHint = useCallback(() => {
+    setSegHint(false);
+    try {
+      localStorage.setItem('moaplan.routeSegHint.v1', 'done');
+    } catch {
+      /* 저장소를 못 쓰면 이번 화면에서만 감춰진다 */
+    }
+  }, []);
+  const measureSegs = useCallback(() => {
+    const el = segsRef.current;
+    if (!el) return;
+    setSegMore(el.scrollLeft + el.clientWidth < el.scrollWidth - 2);
+  }, []);
+  useEffect(() => {
+    const el = segsRef.current;
+    measureSegs();
+    if (!el) return;
+    /* 맨 처음 snap-x 가 첫 칩을 시작선에 맞추며 scrollLeft 를 px-3(12px)만큼 옮긴다 — 그 값은 '사용자가 넘긴 것'이 아니다. */
+    const baseScroll = el.scrollLeft;
+    const onScroll = () => {
+      measureSegs();
+      /* Gemini [중] 반영 — 스크롤 이벤트마다 dismissSegHint(setState+localStorage)를 부르지 않고, 힌트가 살아 있을 때 한 번만 거둔다. */
+      if (segHintRef.current && el.scrollLeft > baseScroll + 16) dismissSegHint();
+    };
+    el.addEventListener('scroll', onScroll, { passive: true });
+    let ro: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      ro = new ResizeObserver(measureSegs);
+      ro.observe(el);
+    }
+    window.addEventListener('resize', measureSegs);
+    return () => {
+      el.removeEventListener('scroll', onScroll);
+      ro?.disconnect();
+      window.removeEventListener('resize', measureSegs);
+    };
+  }, [measureSegs, dismissSegHint, segments.length, show]);
+  const scrollSegsNext = () => {
+    dismissSegHint();
+    const el = segsRef.current;
+    if (!el) return;
+    try {
+      el.scrollBy({ left: Math.round(el.clientWidth * 0.7), behavior: 'smooth' });
+    } catch {
+      el.scrollLeft += Math.round(el.clientWidth * 0.7);
+    }
+  };
+
   /** v23.108 ③ — 국내 OSM 폴백(구글맵 데모 키 소진 등): 지도 아래 안내를 한 줄로 압축한다. */
   const fallbackNoticeActive = canSwitchMap && !overseas && activeMap === 'basic' && storedChoice !== 'basic';
   const fallbackRouteOnly = activeMap === 'basic' && (overseas || storedChoice !== 'basic') && Boolean(googleRoute);
@@ -644,7 +710,8 @@ export function RouteMap({
                 </button>
               ) : (
                 <span
-                  className="pointer-events-none hidden min-[380px]:flex items-center text-[12px] font-bold leading-4 text-ink-soft"
+                  /* v23.142 ③ — '크게 보기' 진입 강조: 흐린 회색 글자(ink-soft) → 브랜드 라벨(대비 6.9:1)로 올려 조작 버튼과 함께 주 행동으로 읽히게. */
+                  className="pointer-events-none hidden min-[380px]:flex items-center text-[12px] font-bold leading-4 text-brand-700 dark:text-brand-200"
                   aria-hidden="true"
                   data-testid="map-immersive-label"
                 >
@@ -657,8 +724,11 @@ export function RouteMap({
                 aria-pressed={immersive}
                 aria-label={immersive ? trText('지도 원래 크기로', 'Back to normal map size') : trText('지도 크게 보기', 'Expand map')}
                 title={immersive ? trText('지도 원래 크기로', 'Back to normal map size') : trText('지도 크게 보기', 'Expand map')}
-                className={`relative flex h-8 w-8 items-center justify-center rounded-full border border-[#E5E8EB] bg-white shadow-sm after:absolute after:-bottom-[7px] after:-top-[7px] after:-left-[7px] after:-right-[7px] after:content-[''] dark:border-white/15 dark:bg-white/10 ${
-                  immersive ? 'text-brand' : 'text-ink-soft'
+                /* v23.142 ③ — 보통 때도 브랜드 테두리·글자로 '지도를 키울 수 있다'는 행동을 드러내고, 몰입 중에는 브랜드 채움으로 켜짐을 분명히 한다. */
+                className={`relative flex h-8 w-8 items-center justify-center rounded-full border shadow-sm after:absolute after:-bottom-[7px] after:-top-[7px] after:-left-[7px] after:-right-[7px] after:content-[''] ${
+                  immersive
+                    ? 'border-brand-600 bg-brand-600 text-white shadow-[0_4px_10px_rgba(27,107,232,0.25)]'
+                    : 'border-brand-200 bg-white text-brand-700 dark:border-white/15 dark:bg-white/10 dark:text-brand-200'
                 }`}
                 data-testid="map-immersive"
               >
@@ -1022,12 +1092,15 @@ export function RouteMap({
          * 끝에서 브라우저 뒤로가기 제스처를 막는다(touch-pan-x 는 세로 스크롤을 막으므로 쓰지 않는다 — Gemini [하] 부분 반영 ·
          * 칩 줄은 지도 위가 아니라 아래라 지도 팬과도 겹치지 않는다).
          */
-        <div
-          className="flex snap-x snap-proximity gap-1.5 overflow-x-auto overscroll-x-contain border-t border-[#F2F4F6] px-3 py-1.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-          data-testid="route-map-segments"
-          aria-label={trText('구간별 거리와 길찾기 — 옆으로 넘겨 보기', 'Leg distances and directions — swipe sideways')}
-        >
-          {segments.map((seg) => (
+        <div className="relative" data-testid="route-map-segments-wrap">
+          <div
+            ref={segsRef}
+            className="flex snap-x snap-proximity gap-1.5 overflow-x-auto overscroll-x-contain border-t border-[#F2F4F6] px-3 py-1.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            data-testid="route-map-segments"
+            data-seg-more={segMore ? 'true' : 'false'}
+            aria-label={trText('구간별 거리와 길찾기 — 옆으로 넘겨 보기', 'Leg distances and directions — swipe sideways')}
+          >
+            {segments.map((seg) => (
             <a
               key={`${seg.from}-${seg.to}`}
               href={directionsUrl(
@@ -1054,7 +1127,30 @@ export function RouteMap({
               </span>
               <CornerUpRight size={10} aria-hidden />
             </a>
-          ))}
+            ))}
+          </div>
+          {/* v23.142 ② — 오른쪽 페이드 마스크(더 넘길 구간이 있을 때만 · 지도 조작을 가로채지 않는다). */}
+          <span
+            aria-hidden="true"
+            data-testid="route-map-segments-fade"
+            data-visible={segMore ? 'true' : 'false'}
+            className={`pointer-events-none absolute inset-y-0 right-0 w-9 rounded-r-[6px] bg-gradient-to-l from-white via-white/80 to-transparent transition-opacity duration-150 dark:from-[#242C37] dark:via-[#242C37]/80 ${
+              segMore ? 'opacity-100' : 'opacity-0'
+            }`}
+          />
+          {/* v23.142 ② — 첫 방문 1회 '옆으로 넘겨 보기' 힌트 칩(행 높이 45px 안 · 누르면 오른쪽으로 넘겨 준다). */}
+          {segMore && segHint && (
+            <button
+              type="button"
+              onClick={scrollSegsNext}
+              className="absolute right-1.5 top-1/2 inline-flex min-h-[28px] -translate-y-1/2 items-center gap-0.5 rounded-full bg-white pl-2 pr-1.5 text-[12px] font-bold leading-none text-brand-700 shadow-[0_2px_8px_rgba(17,24,39,0.12)] ring-1 ring-[#DCE9FF] after:absolute after:-bottom-[8px] after:-top-[8px] after:inset-x-0 after:content-[''] dark:bg-[#242C37] dark:text-brand-200 dark:ring-white/20"
+              data-testid="route-map-segments-hint"
+              aria-label={trText('구간 더 보기 — 옆으로 넘겨 보기', 'More legs — swipe sideways')}
+            >
+              {trText('옆으로 넘겨 보기', 'Swipe')}
+              <ChevronRight size={12} aria-hidden="true" />
+            </button>
+          )}
         </div>
       )}
     </div>

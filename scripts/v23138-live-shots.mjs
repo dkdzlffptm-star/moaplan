@@ -621,7 +621,7 @@ try {
       );
       rec(
         "②f-2 라이브 '상태만' 첫 토스트 lift(v23.126 ①) — 하단 액션 바('+ 장소 추가'·메모) 위 16px(토스트 bottom 146px · calc 88+58) · 겹침 0 · data-placement=bottom · (바가 화면 밖이면 고정 위치만)",
-        liveFirstNote.place === 'bottom' && (liveFirstNote.fromBottom ?? 0) >= 145 && (liveFirstNote.fromBottom ?? 0) <= 148 && ['146px', '147px', '148px'].includes(liveFirstNote.wrapBottom ?? '') && /* v23.141: 액션 바 실측 top 이 반올림으로 713.5 가 될 수 있어 16±1px 허용(gap 14~18 계약은 그대로) */ (liveFirstNote.barInView ? ((liveFirstNote.overlap ?? 9) <= 0 && (liveFirstNote.gap ?? 0) >= 14 && (liveFirstNote.gap ?? 0) <= 18) : true),
+        liveFirstNote.place === 'bottom' && (liveFirstNote.fromBottom ?? 0) >= 145 && (liveFirstNote.fromBottom ?? 0) <= 148 && ['146px', '147px', '148px'].includes(liveFirstNote.wrapBottom ?? '') && /* v23.142: 액션 바 실측 top 이 반올림으로 713.5 가 될 수 있어 16±1px 허용(gap 14~18 계약은 그대로) */ (liveFirstNote.barInView ? ((liveFirstNote.overlap ?? 9) <= 0 && (liveFirstNote.gap ?? 0) >= 14 && (liveFirstNote.gap ?? 0) <= 18) : true),
         `toast ${liveFirstNote.toastTop}~${liveFirstNote.toastBottom} (fromBottom=${liveFirstNote.fromBottom} · vh=${liveFirstNote.vh}) · wrapBottom=${liveFirstNote.wrapBottom} · bar ${liveFirstNote.barInView ? `top=${liveFirstNote.barTop} gap=${liveFirstNote.gap} overlap=${liveFirstNote.overlap}` : '화면 밖'}`,
       );
       /* v23.126 ④ — Gemini 가 v23.121 에서 유일하게 '확인 불가'로 남긴 '상태만' 첫 토스트를 화면 증거로 닫는다.
@@ -870,13 +870,13 @@ try {
     metaOpen.body && metaOneRow && metaOpen.noteH > metaClosed.noteH && metaOpen.noteH - metaClosed.noteH <= 60 && metaOpen.noteH <= 170 && metaOpen.scrollW <= 390,
     `map-note ${metaClosed.noteH} → ${metaOpen.noteH}px (증가 ${metaOpen.noteH - metaClosed.noteH}px) · 배지 4개 한 줄=${metaOneRow} · scrollW=${metaOpen.scrollW}`,
   );
-  /* v23.141 ② — 03c 지도 펼침 수직 밀도 추가 다이어트: map-note 여백·배지↔근거 간격·도크 여백·앱 링크 줄 위 여백 축소 */
+  /* v23.142 ② — 03c 지도 펼침 수직 밀도 추가 다이어트: map-note 여백·배지↔근거 간격·도크 여백·앱 링크 줄 위 여백 축소 */
   rec(
-    '②b-6 라이브 03c 지도 펼침 추가 다이어트(v23.141 ②) — 접힘 map-note ≤ 115px · 펼침 ≤ 145px · 펼침 증가 20~60px · 배지 4개 한 줄 · 넘침 0',
+    '②b-6 라이브 03c 지도 펼침 추가 다이어트(v23.142 ②) — 접힘 map-note ≤ 115px · 펼침 ≤ 145px · 펼침 증가 20~60px · 배지 4개 한 줄 · 넘침 0',
     metaOpen.body && metaOneRow && metaClosed.noteH <= 115 && metaOpen.noteH > metaClosed.noteH && metaOpen.noteH - metaClosed.noteH >= 20 && metaOpen.noteH <= 145 && metaOpen.scrollW <= 390,
     `map-note ${metaClosed.noteH} → ${metaOpen.noteH}px (증가 ${metaOpen.noteH - metaClosed.noteH}px) · 배지 4개 한 줄=${metaOneRow} · scrollW=${metaOpen.scrollW}`,
   );
-  /* v23.141 ② — 03c 펼침 정보 묶기: 안내 한 줄이 근거 묶음(map-meta-body) 안으로, 파란 도크에는 추정·길찾기만 */
+  /* v23.142 ② — 03c 펼침 정보 묶기: 안내 한 줄이 근거 묶음(map-meta-body) 안으로, 파란 도크에는 추정·길찾기만 */
   {
     const grouping = await p.evaluate(() => {
       const inBody = Boolean(document.querySelector('[data-testid="map-meta-body"] [data-testid="map-note-default-line"]'));
@@ -888,7 +888,7 @@ try {
       return { inBody, inFoot, lineText: (line?.innerText ?? '').replace(/\s+/g, ' ').trim(), lineInBody: Boolean(rb && rl && rl.top >= rb.top - 1 && rl.bottom <= rb.bottom + 1), dockHasLine: /번호 핀을 누르면/.test(dock?.innerText ?? ''), dockH: rk ? Math.round(rk.height) : null, bodyH: rb ? Math.round(rb.height) : null, scrollW: document.documentElement.scrollWidth };
     });
     rec(
-      '②b-7 라이브 03c 펼침 정보 묶기(v23.141 ②) — 안내 한 줄이 근거 묶음(map-meta-body) 안(배지·근거 아래) · 도크 안 0(파란 도크에는 도보 추정·길찾기만 · h 64) · map-note 펼침 ≤ 145px · 넘침 0',
+      '②b-7 라이브 03c 펼침 정보 묶기(v23.142 ②) — 안내 한 줄이 근거 묶음(map-meta-body) 안(배지·근거 아래) · 도크 안 0(파란 도크에는 도보 추정·길찾기만 · h 64) · map-note 펼침 ≤ 145px · 넘침 0',
       grouping.inBody && !grouping.inFoot && grouping.lineInBody && grouping.lineText === '번호 핀을 누르면 장소 정보 · 배지를 누르면 근거 · 📝는 메모 핀' && grouping.dockHasLine === false && grouping.dockH === 64 && metaOpen.noteH <= 145 && grouping.scrollW <= 390,
       `inBody=${grouping.inBody} inFoot=${grouping.inFoot} lineInBody=${grouping.lineInBody} dockHasLine=${grouping.dockHasLine} dockH=${grouping.dockH} bodyH=${grouping.bodyH} noteH=${metaOpen.noteH} · scrollW=${grouping.scrollW}`,
     );
@@ -985,7 +985,7 @@ try {
       pinClicked && beforePin.open === 'true' && afterPin.open === 'false' && afterPin.body === false && afterPin.popup === true && Boolean(beforePin.noteH && afterPin.noteH) && beforePin.noteH - afterPin.noteH >= 20 && afterPin.scrollW <= 390,
       `pinClicked=${pinClicked} · open ${beforePin.open}→${afterPin.open} · popup=${afterPin.popup} · note ${beforePin.noteH}→${afterPin.noteH}px(−${(beforePin.noteH ?? 0) - (afterPin.noteH ?? 0)}) · body=${afterPin.body}`,
     );
-    /* v23.141 ① — 핀 팝업 자동 자리: 다른 번호 핀을 가리지 않게 위/아래(±44px 비킴)로 옮기고 닫기 버튼을 단다. */
+    /* v23.142 ① — 핀 팝업 자동 자리: 다른 번호 핀을 가리지 않게 위/아래(±44px 비킴)로 옮기고 닫기 버튼을 단다. */
     const popupLive = await p.evaluate(() => {
       const el = document.querySelector('.leaflet-popup');
       if (!el) return null;
@@ -1000,7 +1000,7 @@ try {
       return { pos: el.getAttribute('data-mp-popup-pos'), overlap: el.getAttribute('data-mp-popup-overlap'), below: el.classList.contains('mp-popup-below'), wrap: { l: Math.round(wr.left), t: Math.round(wr.top), r: Math.round(wr.right), b: Math.round(wr.bottom) }, map: mr ? { l: Math.round(mr.left), t: Math.round(mr.top), r: Math.round(mr.right), b: Math.round(mr.bottom) } : null, pinHits: hits.length, pins: pins.length, close: btn ? { w: Math.round(br.width), h: Math.round(br.height), aria: btn.getAttribute('aria-label') } : null, text: (el.innerText ?? '').replace(/\s+/g, ' ').trim() };
     });
     rec(
-      '②b-6 라이브 03c 핀 팝업 자동 자리(v23.141 ①) — 위 자리가 다른 핀과 겹치면 핀 아래/좌우로 자동 이동 · 겹침 0(data-mp-popup-overlap) · 지도 안 · 꼬리 뒤집기(below) 일치 · 닫기 버튼 28×28 aria-label "장소 정보 닫기"',
+      '②b-6 라이브 03c 핀 팝업 자동 자리(v23.142 ①) — 위 자리가 다른 핀과 겹치면 핀 아래/좌우로 자동 이동 · 겹침 0(data-mp-popup-overlap) · 지도 안 · 꼬리 뒤집기(below) 일치 · 닫기 버튼 28×28 aria-label "장소 정보 닫기"',
       Boolean(popupLive) && Boolean(popupLive.pos) && popupLive.overlap === '0' && popupLive.pinHits === 0 && Boolean(popupLive.map) && popupLive.wrap.l >= (popupLive.map?.l ?? 0) + 2 && popupLive.wrap.r <= (popupLive.map?.r ?? 9999) - 2 && popupLive.below === popupLive.pos.startsWith('below') && popupLive.close?.w === 28 && popupLive.close?.h === 28 && popupLive.close?.aria === '장소 정보 닫기',
       popupLive ? `pos=${popupLive.pos} overlap=${popupLive.overlap} below=${popupLive.below} wrap ${popupLive.wrap.l},${popupLive.wrap.t}~${popupLive.wrap.r},${popupLive.wrap.b} map ${popupLive.map?.l},${popupLive.map?.t}~${popupLive.map?.r},${popupLive.map?.b} pinHits=${popupLive.pinHits}/${popupLive.pins} close=${popupLive.close?.w}×${popupLive.close?.h} "${popupLive.close?.aria}" "${popupLive.text.slice(0, 36)}"` : '핀 팝업 없음',
     );
@@ -1012,7 +1012,7 @@ try {
       await new Promise((r) => setTimeout(r, 400));
       return document.querySelector('.leaflet-popup') ? 'still-open' : 'closed';
     });
-    rec('②b-7 라이브 03c 팝업 닫기 버튼(v23.141 ①) — 말풍선 × 버튼 누르면 바로 닫힘', popupClosedLive === 'closed', `close=${popupClosedLive}`);
+    rec('②b-7 라이브 03c 팝업 닫기 버튼(v23.142 ①) — 말풍선 × 버튼 누르면 바로 닫힘', popupClosedLive === 'closed', `close=${popupClosedLive}`);
     /* 잠금 되돌리기 · 안내는 다시 펼쳐 다음 검사(출처 배지 클릭)가 이어지게 한다 */
     await p.getByTestId('map-drag-toggle').click().catch(() => undefined);
     await p.waitForTimeout(400);
@@ -1054,7 +1054,7 @@ try {
       detail ? `"${detail.slice(0, 96)}…"` : '없음',
     );
   }
-  /* v23.141 ② — 배지 근거 줄바꿈: '거리·도보는'·'영업시간·평점은' 어절이 가운뎃점 뒤에서 끊기지 않게 nowrap 한 덩어리 */
+  /* v23.142 ② — 배지 근거 줄바꿈: '거리·도보는'·'영업시간·평점은' 어절이 가운뎃점 뒤에서 끊기지 않게 nowrap 한 덩어리 */
   const detailWrapLive = await p.evaluate(() => {
     const el = document.querySelector('[data-testid="map-badge-detail"]');
     if (!el) return null;
@@ -1062,7 +1062,7 @@ try {
     return { text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), h: Math.round(el.getBoundingClientRect().height), spans, strong: (el.querySelector('strong')?.innerText ?? '').trim() };
   });
   rec(
-    "③-b 라이브 03c 배지 근거 줄바꿈(v23.141 ②) — '거리·도보는'·'영업시간·평점은' nowrap 한 덩어리(높이 ≤ 18) · 같은 줄 · 내부 원문·strong 유지",
+    "③-b 라이브 03c 배지 근거 줄바꿈(v23.142 ②) — '거리·도보는'·'영업시간·평점은' nowrap 한 덩어리(높이 ≤ 18) · 같은 줄 · 내부 원문·strong 유지",
     Boolean(detailWrapLive) && detailWrapLive.spans.some((s) => s.text === '거리·도보는' && s.ws === 'nowrap' && s.h <= 18) && detailWrapLive.spans.some((s) => s.text === '영업시간·평점은' && s.ws === 'nowrap' && s.h <= 18) && /^OpenStreetMap\(오픈스트리트맵\) · 무료 공개 지도예요\. 거리·도보는 어림값이고 영업시간·평점은 담기지 않아요\.$/.test(detailWrapLive.text) && detailWrapLive.strong === '거리·도보는 어림값이고 영업시간·평점은 담기지 않아요.',
     detailWrapLive ? `h=${detailWrapLive.h} spans=${detailWrapLive.spans.map((x) => `${x.text}(${x.h}@${x.t})`).join(' / ')}` : '근거 상자 없음',
   );
@@ -1656,7 +1656,7 @@ try {
   );
   rec(
     "⑥-1b 라이브 페이월 옵션 카드 가격 — '팀 패스 지금 무료' + 바로 아래 보조 줄 '출시 후 3,900원'(12px ink-mute) · 3,900원 1곳",
-    Boolean(pro?.priceSub) && pro?.priceSub?.text === '출시 후 3,900원' && pro?.priceSub?.fs === 12 && /rgb\(139, 149, 161\)/.test(pro?.priceSub?.color ?? '') && /^팀 패스 지금 무료 출시 후 3,900원/.test(pro?.optionText ?? ''),
+    Boolean(pro?.priceSub) && pro?.priceSub?.text === '출시 후 3,900원' && pro?.priceSub?.fs === 12 && /rgb\(87, 99, 114\)/.test(pro?.priceSub?.color ?? '') && /^팀 패스 지금 무료 출시 후 3,900원/.test(pro?.optionText ?? ''),
     pro?.priceSub ? `sub \"${pro.priceSub.text}\" fs=${pro.priceSub.fs} ${pro.priceSub.color} · option \"${pro.optionText.slice(0, 52)}\"` : '보조 줄 없음',
   );
   rec(
@@ -1684,7 +1684,7 @@ try {
       ctaNoPayLive.nopayPhrase === 0 && ctaNoPayLive.chipPhrase === 1 && ctaNoPayLive.dlgH <= 743 && (ctaNoPayLive.scrollW ?? 999) <= 390,
     `row h=${ctaNoPayLive.row?.h} @${ctaNoPayLive.row?.t} · cta b=${ctaNoPayLive.cta?.b} · chip "${ctaNoPayLive.chip?.text}" · note "${ctaNoPayLive.note?.text}" · after "${ctaNoPayLive.after?.text}" ${ctaNoPayLive.after?.fs}px w${ctaNoPayLive.after?.weight} ${ctaNoPayLive.after?.color} h=${ctaNoPayLive.after?.h} · nopayPhrase=${ctaNoPayLive.nopayPhrase} chipPhrase=${ctaNoPayLive.chipPhrase} · dlgH=${ctaNoPayLive.dlgH} · scrollW=${ctaNoPayLive.scrollW}`,
   );
-  /* v23.141 ① — 05b 하단 3중 적층 → 2층(고지 상자 + 한 줄 메타 행): 아이폰 힌트와 '패스 복원'을 한 줄로 묶는다. */
+  /* v23.142 ① — 05b 하단 3중 적층 → 2층(고지 상자 + 한 줄 메타 행): 아이폰 힌트와 '패스 복원'을 한 줄로 묶는다. */
   const footerMetaLive = await p.evaluate(() => {
     const one = (id) => { const el = document.querySelector(`[data-testid="${id}"]`); if (!el) return null; const r = el.getBoundingClientRect(); const cs = getComputedStyle(el); return { text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), t: Math.round(r.top), b: Math.round(r.bottom), l: Math.round(r.left), r: Math.round(r.right), h: Math.round(r.height), fs: parseFloat(cs.fontSize) }; };
     const sticky = document.querySelector('[data-testid="pro-trial-start"]')?.closest('.sticky');
@@ -1692,7 +1692,7 @@ try {
     return { cta: one('pro-trial-start'), row: one('pro-cta-note-row'), meta: one('pro-footer-meta'), hint: one('pro-iphone-webapp-hint'), restore: one('pro-restore'), kids, stickyH: sticky ? Math.round(sticky.getBoundingClientRect().height) : null, scrollW: document.documentElement.scrollWidth };
   });
   rec(
-    "⑥d-7 라이브 05b 하단 3중 적층 정리(v23.141 ①) — 스티키 영역 3층(CTA·고지 상자·메타 행) · 390 한 줄: '아이폰은 스토어 결제 전까지 웹앱 체험으로 켜져요 · 패스 복원'(같은 행 · hint.right ≤ restore.left) · 실결제 없음·30일 자동 무료 복귀 문구 유지 · 복원 32px · 넘침 0",
+    "⑥d-7 라이브 05b 하단 3중 적층 정리(v23.142 ①) — 스티키 영역 3층(CTA·고지 상자·메타 행) · 390 한 줄: '아이폰은 스토어 결제 전까지 웹앱 체험으로 켜져요 · 패스 복원'(같은 행 · hint.right ≤ restore.left) · 실결제 없음·30일 자동 무료 복귀 문구 유지 · 복원 32px · 넘침 0",
     Boolean(footerMetaLive.meta && footerMetaLive.hint && footerMetaLive.restore && footerMetaLive.row && footerMetaLive.cta) &&
       footerMetaLive.kids.join(',') === 'pro-trial-start,pro-cta-note-row,pro-footer-meta' &&
       footerMetaLive.meta?.text === '아이폰은 스토어 결제 전까지 웹앱 체험으로 켜져요 · 패스 복원' &&
@@ -1704,7 +1704,7 @@ try {
       (footerMetaLive.stickyH ?? 999) <= 170 && (footerMetaLive.scrollW ?? 999) <= 390,
     footerMetaLive.meta ? `sticky ${footerMetaLive.stickyH} · kids=${footerMetaLive.kids.join('/')} · meta "\${footerMetaLive.meta.text}" h=\${footerMetaLive.meta.h} · hint \${footerMetaLive.hint?.l}~\${footerMetaLive.hint?.r}@\${footerMetaLive.hint?.t}~\${footerMetaLive.hint?.b} · restore \${footerMetaLive.restore?.l}~\${footerMetaLive.restore?.r}@\${footerMetaLive.restore?.t}~\${footerMetaLive.restore?.b} h=\${footerMetaLive.restore?.h} · row b=\${footerMetaLive.row?.b}` : '메타 행 없음',
   );
-  /* v23.141 ② — '패스 복원' 링크 시각 구분 강화(브랜드 글자·틴트 알약·밑줄·굵게) */
+  /* v23.142 ② — '패스 복원' 링크 시각 구분 강화(브랜드 글자·틴트 알약·밑줄·굵게) */
   const restoreLive = await p.evaluate(() => {
     const el = document.querySelector('[data-testid="pro-restore"]');
     if (!el) return null;
@@ -1712,7 +1712,7 @@ try {
     return { text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), w: Math.round(r.width), h: Math.round(r.height), color: cs.color, bg: cs.backgroundColor, fw: cs.fontWeight, deco: cs.textDecorationLine, radius: parseFloat(cs.borderTopLeftRadius), ring: cs.boxShadow };
   });
   rec(
-    "⑥d-8 라이브 '패스 복원' 링크 시각 구분(v23.141 ②) — 브랜드 글자 rgb(22,85,186) · 틴트 알약 bg rgb(238,244,255) · 700 굵기 · 밑줄 · 32px · 폭 ≤ 72(390 한 줄 유지) · 문구 '패스 복원'",
+    "⑥d-8 라이브 '패스 복원' 링크 시각 구분(v23.142 ②) — 브랜드 글자 rgb(22,85,186) · 틴트 알약 bg rgb(238,244,255) · 700 굵기 · 밑줄 · 32px · 폭 ≤ 72(390 한 줄 유지) · 문구 '패스 복원'",
     Boolean(restoreLive) && restoreLive.text === '패스 복원' && restoreLive.h === 32 && restoreLive.w <= 72 && restoreLive.color === 'rgb(22, 85, 186)' && restoreLive.bg === 'rgb(238, 244, 255)' && restoreLive.fw === '700' && restoreLive.deco === 'underline' && restoreLive.radius >= 16,
     restoreLive ? `"${restoreLive.text}" ${restoreLive.w}×${restoreLive.h} ${restoreLive.color} bg=${restoreLive.bg} fw=${restoreLive.fw} ${restoreLive.deco} r=${restoreLive.radius}` : '복원 링크 없음',
   );
@@ -1956,7 +1956,7 @@ try {
       Boolean(payPill360.row && payPill360.chip && payPill360.note && payPill360.after) && payPill360.chip?.text === '실결제 없음' && payPill360.note?.text === '누르면 바로 켜져요' && payPill360.sameRow === true && payPill360.after?.text === '30일 뒤 자동으로 무료 플랜으로 돌아가요' && payPill360.afterBelow === true && (payPill360.row?.h ?? 99) <= 50 && (payPill360.note?.r ?? 999) <= 360 && (payPill360.after?.r ?? 999) <= 360 && payPill360.scrollW <= 360,
       payPill360.row ? `row h=${payPill360.row.h} · chip ${payPill360.chip?.l}~${payPill360.chip?.r} · note ${payPill360.note?.l}~${payPill360.note?.r} "${payPill360.note?.text}" sameRow=${payPill360.sameRow} · after ${payPill360.after?.l}~${payPill360.after?.r} h=${payPill360.after?.h} "${payPill360.after?.text}"` : '노란 상자 없음',
     );
-    /* v23.141 ① — 360px에서는 아이폰 힌트와 복원이 두 줄로 자연스럽게 접히고 구분 점은 숨는다. */
+    /* v23.142 ① — 360px에서는 아이폰 힌트와 복원이 두 줄로 자연스럽게 접히고 구분 점은 숨는다. */
     const foot360 = await p.evaluate(() => {
       const one = (id) => { const el = document.querySelector(`[data-testid="${id}"]`); if (!el) return null; const r = el.getBoundingClientRect(); return { text: (el.innerText ?? '').replace(/\s+/g, ' ').trim(), t: Math.round(r.top), b: Math.round(r.bottom), l: Math.round(r.left), r: Math.round(r.right), h: Math.round(r.height) }; };
       const meta = document.querySelector('[data-testid="pro-footer-meta"]');
@@ -1964,7 +1964,7 @@ try {
       return { meta: one('pro-footer-meta'), hint: one('pro-iphone-webapp-hint'), restore: one('pro-restore'), dot: dot ? getComputedStyle(dot).display : null, scrollW: document.documentElement.scrollWidth };
     });
     rec(
-      "⑯-d 라이브 360×800 — 05b 하단 메타 행(v23.141 ①): 힌트·복원이 한 블록(힌트 → 복원 두 줄) · 구분 점 숨김 · 복원 32px · 넘침 0",
+      "⑯-d 라이브 360×800 — 05b 하단 메타 행(v23.142 ①): 힌트·복원이 한 블록(힌트 → 복원 두 줄) · 구분 점 숨김 · 복원 32px · 넘침 0",
       Boolean(foot360.meta && foot360.hint && foot360.restore) && foot360.hint?.text === '아이폰은 스토어 결제 전까지 웹앱 체험으로 켜져요' && foot360.restore?.text === '패스 복원' &&
         (foot360.restore?.t ?? 0) >= (foot360.hint?.b ?? 9999) - 1 && (foot360.hint?.r ?? 9999) <= 360 && (foot360.restore?.r ?? 9999) <= 360 && (foot360.meta?.h ?? 99) <= 50 && foot360.restore?.h === 32 && foot360.dot === 'none' && (foot360.scrollW ?? 999) <= 360,
       foot360.meta ? `meta h=\${foot360.meta.h} · hint \${foot360.hint?.l}~\${foot360.hint?.r}@\${foot360.hint?.t}~\${foot360.hint?.b} · restore \${foot360.restore?.l}~\${foot360.restore?.r}@\${foot360.restore?.t}~\${foot360.restore?.b} h=\${foot360.restore?.h} · dot=\${foot360.dot}` : '메타 행 없음',
@@ -3466,7 +3466,7 @@ try {
         secondNudge.overlapQuick === false && secondNudge.overlapAi === false && secondNudge.overlapLm === false && (secondNudge.rect?.h ?? 99) <= 40 && (secondNudge.rect?.right ?? 9999) <= 390 && (secondNudge.scrollW ?? 999) <= 390 && secondNudge.hintDisplay === 'none' && secondNudge.hintH === 0,
       `1st "${firstNudge.text.slice(0, 40)}" second=${firstNudge.second} · 2nd "${secondNudge.text}" second=${secondNudge.second} rect=${JSON.stringify(secondNudge.rect)} placement=${secondNudge.placement} topAttr=${secondNudge.topAttr} spacer=${secondNudge.spacerH} headerB=${secondNudge.headerB} hint=${secondNudge.hintDisplay}/${secondNudge.hintH} trunc=${secondNudge.trunc} · overlap quick/ai/lm=${secondNudge.overlapQuick}/${secondNudge.overlapAi}/${secondNudge.overlapLm} · ai=${JSON.stringify(secondNudge.ai)} · quick=${JSON.stringify(secondNudge.quick)} · scrollW=${secondNudge.scrollW}`,
     );
-    /* v23.141 ③ — 게스트 로그아웃 확인(행동 시점 백업 연결): 일정이 있는 게스트가 로그아웃을 누르면 그 자리에서 확인 모달이 뜬다. */
+    /* v23.142 ③ — 게스트 로그아웃 확인(행동 시점 백업 연결): 일정이 있는 게스트가 로그아웃을 누르면 그 자리에서 확인 모달이 뜬다. */
     await np.goto(`${BASE}/#/me`, { waitUntil: 'networkidle' }).catch(() => undefined);
     await np.waitForTimeout(1600);
     const logoutRow = np.getByRole('button', { name: /^로그아웃$/ }).first();
@@ -3484,7 +3484,7 @@ try {
     });
     if (guardLive) await shot(np, '06d-guest-logout-guard');
     rec(
-      "⑬ 라이브 게스트 로그아웃 확인(v23.141 ③ 행동 시점 백업 연결) — 게스트 + 일정 있음 + 백업 전일 때만 확인 모달: '로그아웃하면 이 게스트 계정은 다시 열 수 없어요' · 백업 경로 한 줄 · [백업 파일 저장]·[그냥 로그아웃]·취소 · h ≤ 360 · 넘침 0",
+      "⑬ 라이브 게스트 로그아웃 확인(v23.142 ③ 행동 시점 백업 연결) — 게스트 + 일정 있음 + 백업 전일 때만 확인 모달: '로그아웃하면 이 게스트 계정은 다시 열 수 없어요' · 백업 경로 한 줄 · [백업 파일 저장]·[그냥 로그아웃]·취소 · h ≤ 360 · 넘침 0",
       Boolean(guardLive) && guardLive?.title === '로그아웃하면 이 게스트 계정은 다시 열 수 없어요' && /백업 파일을 받아 두면/.test(guardLive?.body?.text ?? '') && guardLive?.backup?.text === '백업 파일 저장' && guardLive?.anyway?.text === '그냥 로그아웃' && guardLive?.cancel?.text === '취소' && (guardLive?.backup?.h ?? 0) >= 44 && (guardLive?.anyway?.h ?? 0) >= 44 && (guardLive?.dlgH ?? 999) <= 420 && (guardLive?.scrollW ?? 999) <= 390,
       guardLive ? `title "${guardLive.title}" · body "${(guardLive.body?.text ?? '').slice(0, 40)}…" h=${guardLive.body?.h} · backup ${guardLive.backup?.h}px · anyway ${guardLive.anyway?.h}px · cancel ${guardLive.cancel?.h}px · dlgH=${guardLive.dlgH}` : '확인 모달 없음',
     );
@@ -3527,6 +3527,6 @@ try {
   await browser.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.141 라이브 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} · 게스트 정리 ${cleanup} ====`);
+console.log(`\n==== v23.142 라이브 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} · 게스트 정리 ${cleanup} ====`);
 console.log(`원본(2x): ${SRC}`);
 if (failed.length) process.exitCode = 1;

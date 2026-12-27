@@ -1,4 +1,4 @@
-/** v23.141 디자인 6탄 프로브 — 03c 팝업 겹침 자동 자리 · 배지 근거 줄바꿈 · 05b 하단 메타 점 간격 */
+/** v23.142 디자인 6탄 프로브 — 03c 팝업 겹침 자동 자리 · 배지 근거 줄바꿈 · 05b 하단 메타 점 간격 */
 import { preview } from 'vite';
 import { chromium } from 'playwright';
 import { mkdirSync, existsSync } from 'node:fs';

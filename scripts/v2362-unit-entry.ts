@@ -45,8 +45,8 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.141', BUILD_TAG);
-  ok(pkg.version === '0.8.141', pkg.version);
+  ok(BUILD_TAG === 'v23.142', BUILD_TAG);
+  ok(pkg.version === '0.8.142', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -86,7 +86,7 @@ check('③ RouteMap — 지도 크게 보기(몰입) 버튼과 동선', () => {
   ok(/Math\.min\(560/.test(rm) && /Math\.max\(360/.test(rm), '높이 상·하한이 없다');
   ok(/scrollIntoView/.test(rm), '몰입으로 들어갈 때 지도를 화면에 맞추지 않는다');
   ok(/height=\{mapHeightNow\}/.test(rm), '지도 높이가 몰입 값으로 바뀌지 않는다');
-  ok(/useMapHeight\('moaplan\.mapHeight\.route', 300\)/.test(rm), '저장된 높이 계약이 바뀌었다(v23.141 ① 300)');
+  ok(/useMapHeight\('moaplan\.mapHeight\.route', 300\)/.test(rm), '저장된 높이 계약이 바뀌었다(v23.142 ① 300)');
   ok(/<MapResizeHandle/.test(rm), '조절 핸들이 사라졌다');
   return '크게 보기 버튼(aria-pressed) · 62%·360~560px · 저장 높이/핸들 불변';
 });

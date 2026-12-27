@@ -117,7 +117,7 @@ check('⑤ 구간 링크 누르는 띠 44px — 보이는 32px + 위아래 6px',
 /* ⑥ */
 check('⑥ 지도 카드 구간 목록도 외부 지도 길찾기 링크', () => {
   const map = code('src/components/plan/RouteMap.tsx');
-  /* v23.141 ① — 구간 칩이 가로 스크롤 한 줄이 되어 여러 줄 사이 띠 겹침 자체가 사라졌다(줄 간격 대신 한 줄 + 위아래 6px 여백). */
+  /* v23.142 ① — 구간 칩이 가로 스크롤 한 줄이 되어 여러 줄 사이 띠 겹침 자체가 사라졌다(줄 간격 대신 한 줄 + 위아래 6px 여백). */
   ok(/gap-1\.5 overflow-x-auto/.test(map) && /px-3 py-1\.5/.test(map) && /shrink-0 snap-start/.test(map), '구간 칩 가로 스크롤 한 줄(overflow-x-auto · gap-1.5 · py-1.5 · shrink-0)이 아니다');
   ok(/min-h-\[32px\][^"]*after:-bottom-\[6px\]/.test(map), '구간 칩 32px + ±6px(44px) 구성이 아니다');
   const at = map.indexOf('data-testid="route-map-seg"');

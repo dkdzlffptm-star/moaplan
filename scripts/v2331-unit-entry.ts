@@ -142,19 +142,28 @@ function main() {
   });
 
   // ── ③ 명도 대비 ─────────────────────────────────────────────
-  check('A11Y-1 옅은 회색(2.01:1)을 AA(4.5:1) 위로 올렸다', () => {
-    const faint = contrast('#B0B8C1', '#FFFFFF');
-    const mute = contrast('#8B95A1', '#FFFFFF');
+  /* v23.142 ① — 토큰 자체를 AA 위로 올렸다: ink-faint #B0B8C1(2.01:1)→#5F6B7A(5.43:1) · ink-mute #8B95A1(3.04:1)→#576372(6.12:1).
+     v23.31 은 '캡션을 ink-soft 로 옮긴다'는 우회였고, 이번에는 토큰이 기준을 넘는다. */
+  check('A11Y-1 옅은 회색 토큰(faint 2.01:1 · mute 3.04:1)을 AA(4.5:1) 위로 올렸다(v23.142 ①)', () => {
+    const faint = contrast('#5F6B7A', '#FFFFFF');
+    const mute = contrast('#576372', '#FFFFFF');
     const soft = contrast('#4E5968', '#FFFFFF');
-    ok(faint < 2.1 && mute < 3.1 && soft > 7, `${faint.toFixed(2)} / ${mute.toFixed(2)} / ${soft.toFixed(2)}`);
+    const faintCanvas = contrast('#5F6B7A', '#F4F6F9');
+    const muteCanvas = contrast('#576372', '#F4F6F9');
+    ok(faint >= 4.5 && mute >= 4.5 && soft > 7, `${faint.toFixed(2)} / ${mute.toFixed(2)} / ${soft.toFixed(2)}`);
+    ok(faintCanvas >= 4.5 && muteCanvas >= 4.5, `canvas ${faintCanvas.toFixed(2)} / ${muteCanvas.toFixed(2)}`);
+    ok(faint < mute && mute < soft, `위계가 뒤집혔다 ${faint.toFixed(2)} / ${mute.toFixed(2)} / ${soft.toFixed(2)}`);
+    const tw = read('tailwind.config.js');
+    ok(/mute: '#576372'/.test(tw) && /faint: '#5F6B7A'/.test(tw), 'tailwind ink 토큰이 새 값이 아니다');
+    ok(!/8B95A1/i.test(tw) && !/B0B8C1/i.test(tw), '옛 저대비 토큰 값이 남아 있다');
     const login = read('src/components/LoginScreen.tsx');
     ok(/text-\[10px\] leading-relaxed text-ink-soft/.test(login), '첫 화면 하단 안내문이 아직 faint');
     ok(/text-\[9px\] font-bold text-ink-soft ring-1/.test(login), '출시 예정 배지가 아직 faint');
     ok(!/text-\[10px\] leading-relaxed text-ink-faint/.test(login), '안내문 faint 잔존');
     const pro = read('src/components/ProModal.tsx');
-    ok(!/text-\[10\.5px\] leading-relaxed text-ink-mute/.test(pro), '페이월 안내문이 아직 mute(3.04:1)');
+    ok(!/text-\[10\.5px\] leading-relaxed text-ink-mute/.test(pro), '페이월 안내문이 아직 mute');
     ok(pro.includes('data-testid="pro-free-basis"'), '무료 한도 기준 줄 없음');
-    return `ink-faint ${faint.toFixed(2)}:1 → ink-soft ${soft.toFixed(2)}:1 (mute ${mute.toFixed(2)}:1)`;
+    return `ink-faint ${faint.toFixed(2)}:1 (canvas ${faintCanvas.toFixed(2)}) · ink-mute ${mute.toFixed(2)}:1 (canvas ${muteCanvas.toFixed(2)}) · ink-soft ${soft.toFixed(2)}:1`;
   });
 
   // ── ④ 홈 카운터·예시 배지 ────────────────────────────────────

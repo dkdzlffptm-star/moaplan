@@ -1,10 +1,10 @@
 /**
- * v23.141 화면 검증 (데모, 390×844 · 360×800) — 디자인·UI 개편 9탄(무료·웹).
+ * v23.142 화면 검증 (데모, 390×844 · 360×800) — 디자인·UI 개편 9탄(무료·웹).
  *   ① 지도 화면 세로 밀도 다이어트 — 지도 캔버스 300px(전 248) · 구간 칩 가로 스크롤 한 줄(≤50px · 전 173px) · 카드 ≤ 620px(전 671) · 지도 비율 ≥ 0.48(전 0.37) · 칩 누름 띠 안 잘림 · 스크롤바 숨김 · 한 줄 · 넘침 0
  *   ② 홈 하단 링크 줄 무게중심 — FAB 띠 밖은 가운데 정렬(390 링크 중심 195±3 · pr 0px) · FAB 띠를 지날 때만 pr 104px · 스크롤 전 구간 FAB 겹침 0(20px 간격 훑기) · data-footer-near-fab
  *   ③ 접근성 — 모달·시트 열면 포커스가 대화상자 안 · Tab 이 안에서 돌고 · Escape 닫으면 원래 버튼으로 복귀 · 하단 탭 비활성 라벨 rgb(95,107,122) 대비 ≥ 4.5
  *   ④ 팀 패스 가치 4사실(3,900원 · 30일 · 최대 10명 · 자동 갱신 없음/30일 뒤 무료 복귀)이 페이월 화면에 있다
- *   ⑤ 버전 0.8.141 (v23.141) · pageerror 0
+ *   ⑤ 버전 0.8.142 (v23.142) · pageerror 0
  *
  *   npm run build:demo && npm run verify:v23141
  */
@@ -232,7 +232,7 @@ try {
     const bot = await read();
     const centerOk = w === 390 ? Math.abs((top.center ?? 0) - 195) <= 3 && Math.abs((bot.center ?? 0) - 195) <= 3 && top.pr === '0px' && bot.pr === '0px' && top.jc === 'center' && bot.jc === 'center' : top.jc === 'flow-start' || top.jc === 'flex-start';
     record(
-      `②-${w} 홈 하단 링크 줄 무게중심(v23.141 ②) — FAB 띠 밖(맨 위·스크롤 끝)은 가운데 정렬(${w === 390 ? '링크 중심 195±3 · pr 0px' : '360 좌측 정렬 유지'}) · 스크롤 전 구간(16px 간격 ${sweep.samples}지점) FAB 겹침 최대 ${sweep.maxOv}px · FAB 띠를 지날 때만 near=true(pr 104px) · 넘침 0`,
+      `②-${w} 홈 하단 링크 줄 무게중심(v23.142 ②) — FAB 띠 밖(맨 위·스크롤 끝)은 가운데 정렬(${w === 390 ? '링크 중심 195±3 · pr 0px' : '360 좌측 정렬 유지'}) · 스크롤 전 구간(16px 간격 ${sweep.samples}지점) FAB 겹침 최대 ${sweep.maxOv}px · FAB 띠를 지날 때만 near=true(pr 104px) · 넘침 0`,
       Boolean(top.fab && top.links?.length === 2) && centerOk && sweep.maxOv === 0 && sweep.nearCount > 0 && sweep.farCount > 0 && sweep.nearWhenFar === null && top.scrollW <= w,
       `top: near=${top.near} pr=${top.pr} jc=${top.jc} center=${top.center} ov=${top.ovAll} · bot: near=${bot.near} pr=${bot.pr} jc=${bot.jc} center=${bot.center} ov=${bot.ovAll} · sweep maxOv=${sweep.maxOv} near/far=${sweep.nearCount}/${sweep.farCount} worst=${JSON.stringify(sweep.worst)} nearWhenFar=${JSON.stringify(sweep.nearWhenFar)} · scrollW=${top.scrollW}`,
     );
@@ -268,7 +268,7 @@ try {
     };
     const nc = ratioOf(navContrast?.color);
     record(
-      '③-a 하단 탭 비활성 라벨 대비(v23.141 ③) — rgb(95,107,122) #5F6B7A · #F4F6F9 대비 ≥ 4.5:1(전 ink-faint 1.85:1) · text-tab-idle',
+      '③-a 하단 탭 비활성 라벨 대비(v23.142 ③) — rgb(95,107,122) #5F6B7A · #F4F6F9 대비 ≥ 4.5:1(전 ink-faint 1.85:1) · text-tab-idle',
       Boolean(navContrast) && navContrast.color === 'rgb(95, 107, 122)' && nc >= 4.5 && /text-tab-idle/.test(navContrast.cls ?? ''),
       navContrast ? `"${navContrast.text}" ${navContrast.color} 대비 ${nc.toFixed(2)}:1` : '비활성 탭 없음',
     );
@@ -302,7 +302,7 @@ try {
       return { closed: !dlg, tag: a?.tagName?.toLowerCase() ?? null, text: (a?.innerText ?? '').replace(/\s+/g, ' ').trim().slice(0, 24), inMe: Boolean(a?.closest('main')) };
     });
     record(
-      '③-b 모달 포커스(v23.141 ③ — Modal) — 열면 포커스가 대화상자 안(tabIndex=-1 또는 내용) · Tab 8회 모두 대화상자 안(가둠) · Escape 닫으면 열기 전 버튼으로 복귀',
+      '③-b 모달 포커스(v23.142 ③ — Modal) — 열면 포커스가 대화상자 안(tabIndex=-1 또는 내용) · Tab 8회 모두 대화상자 안(가둠) · Escape 닫으면 열기 전 버튼으로 복귀',
       focus1.open && focus1.inside && allInside && focus2.closed && /팀 패스/.test(focus2.text ?? ''),
       `열림: inside=${focus1.inside} ${focus1.tag}/${focus1.role}/${focus1.testid} · Tab 8회 inside=${tabs.map((t) => (t.inside ? 'Y' : 'N')).join('')} ids=${tabs.map((t) => t.id).join(',')} · 닫힘=${focus2.closed} 복귀 "${focus2.text}" ${focus2.tag}`,
     );
@@ -326,7 +326,7 @@ try {
       return { closed: !dlg, testid: a?.getAttribute('data-testid') ?? null };
     });
     record(
-      '③-c 시트 포커스(v23.141 ③ — Sheet) — 열면 포커스가 시트 안 · Escape 닫으면 \'+ 새 일정\' 버튼으로 복귀',
+      '③-c 시트 포커스(v23.142 ③ — Sheet) — 열면 포커스가 시트 안 · Escape 닫으면 \'+ 새 일정\' 버튼으로 복귀',
       s1.open && s1.inside && s2.closed && s2.testid === 'home-new-plan',
       `열림: open=${s1.open} inside=${s1.inside} ${s1.tag} · 닫힘=${s2.closed} 복귀 testid=${s2.testid}`,
     );
@@ -351,7 +351,7 @@ try {
     const chipsText = await p.evaluate(() => (document.querySelector('[data-testid="pro-terms-chips"]')?.innerText ?? '').replace(/\s+/g, ' ').trim());
     const termsText = await p.evaluate(() => (document.querySelector('[data-testid="pro-terms-groups"]')?.innerText ?? '').replace(/\s+/g, ' '));
     record(
-      '④ 팀 패스 가치 설명(v23.141 후보 ④) — 접힘 화면에 3,900원 · 30일 · 최대 10명 · 자동 갱신 없음(30일 뒤 무료 복귀) 4사실 · 아코디언 칩 30일 체험·자동 갱신 없음·환불 7일 · 약관 4사실 줄',
+      '④ 팀 패스 가치 설명(v23.142 후보 ④) — 접힘 화면에 3,900원 · 30일 · 최대 10명 · 자동 갱신 없음(30일 뒤 무료 복귀) 4사실 · 아코디언 칩 30일 체험·자동 갱신 없음·환불 7일 · 약관 4사실 줄',
       has.price && has.days && has.ten && has.noRenew && /30일 체험/.test(chipsText) && /자동 갱신 없음/.test(chipsText) && /3,900원 · 30일 · 자동 갱신 없음/.test(termsText) && /최대 10명/.test(termsText),
       `price=${has.price} days=${has.days} ten=${has.ten} noRenew=${has.noRenew} · chips "${chipsText}" · terms 4사실=${/3,900원 · 30일 · 자동 갱신 없음/.test(termsText)} 최대10명=${/최대 10명/.test(termsText)}`,
     );
@@ -386,5 +386,5 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.141 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.142 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

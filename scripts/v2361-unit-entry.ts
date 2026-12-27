@@ -43,8 +43,8 @@ check('① 버전·서비스워커 표기 일치(세 곳 · package.json 대조)
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.141', BUILD_TAG);
-  ok(pkg.version === '0.8.141', pkg.version);
+  ok(BUILD_TAG === 'v23.142', BUILD_TAG);
+  ok(pkg.version === '0.8.142', pkg.version);
   return APP_VERSION_LABEL;
 });
 
@@ -126,8 +126,8 @@ check("⑤ 마이 저장 방식 — 게스트는 '이 기기와 서버에 임시
 });
 
 /* ⑥ */
-/* v23.141 ① — 구간 칩 가로 스크롤(129px 절감) 몫을 지도 캔버스로: 기본 높이 248→300(+21%) */
-check('⑥ RouteMap — 일정 화면 지도 기본 높이 300px(v23.141 ① · 248→300 +21%) · 조절 핸들·저장 키 불변', () => {
+/* v23.142 ① — 구간 칩 가로 스크롤(129px 절감) 몫을 지도 캔버스로: 기본 높이 248→300(+21%) */
+check('⑥ RouteMap — 일정 화면 지도 기본 높이 300px(v23.142 ① · 248→300 +21%) · 조절 핸들·저장 키 불변', () => {
   const rm = code('src/components/plan/RouteMap.tsx');
   ok(/useMapHeight\('moaplan\.mapHeight\.route', 300\)/.test(rm), '기본 높이가 300 이 아니거나 저장 키가 바뀌었다');
   ok(/mapHeight/.test(rm) && /MapResizeHandle/.test(rm), '높이 조절 핸들이 사라졌다');

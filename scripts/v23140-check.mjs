@@ -1,9 +1,9 @@
 /**
- * v23.141 화면 검증 (데모, 390×844 · 360×800) — 디자인·UI 개편 8탄(무료·웹).
+ * v23.142 화면 검증 (데모, 390×844 · 360×800) — 디자인·UI 개편 8탄(무료·웹).
  *   ① 04b 홈 '종료된 일정' 펼침 — '+ 새 일정' FAB ↔ 하단 링크 줄(백업 내보내기·홈 화면에 추가) 겹침 0 (맨 위·스크롤 끝) · 링크 줄 우 104px 비움 · 390 가운데 / 360 좌측
  *   ② 접근성 — 키보드 Tab 으로 닿은 버튼에 :focus-visible 2px 브랜드 테두리(outline solid 2px rgb(27,107,232))
  *   ③ 접근성 — 홈 하단 링크 44px 누름 띠(after h-11 · 보이는 32px 유지) · 위아래 6px 지점이 그 버튼
- *   ④ 버전 0.8.141 (v23.141) · pageerror 0
+ *   ④ 버전 0.8.142 (v23.142) · pageerror 0
  *
  *   npm run build:demo && npm run verify:v23140
  */
@@ -124,7 +124,7 @@ try {
       return { l: Math.round(pr.left), r: Math.round(pr.right), t: Math.round(pr.top), b: Math.round(pr.bottom), fabL: Math.round(fab?.left ?? 0), ov: Math.round(ov) };
     });
     await shot(p, `04c-home-ended-fab-${w}`);
-    /* v23.141 ② — 스크롤 중 링크 줄이 FAB 세로 띠를 지나는 위치: 그 순간에만 pr 104px 로 링크를 FAB 앞으로 옮긴다. */
+    /* v23.142 ② — 스크롤 중 링크 줄이 FAB 세로 띠를 지나는 위치: 그 순간에만 pr 104px 로 링크를 FAB 앞으로 옮긴다. */
     await p.evaluate(() => {
       const row = document.querySelector('[data-testid="home-footer-row"]');
       const fab = document.querySelector('[data-testid="home-new-plan"]');
@@ -156,7 +156,7 @@ try {
       ? top.pr === '0px' && top.jc === 'center' && top.near === 'false' && mid.near === 'true' && mid.pr === '104px' && mid.jc === 'center' && midSim.r <= (mid.fab?.l ?? 0) && bot.near === 'false' && bot.pr === '0px' && bot.jc === 'center'
       : top.pr === '104px' && /^(flex|flow)-start$/.test(top.jc ?? '') && mid.near === 'true' && mid.pr === '104px' && midSim.r <= (mid.fab?.l ?? 0) && bot.near === 'false' && bot.pr === '104px' && /^(flex|flow)-start$/.test(bot.jc ?? '');
     record(
-      `①-${w} 04b 홈 '종료된 일정' 펼침 — '+ 새 일정' FAB ↔ 하단 링크 줄 겹침 0(맨 위·스크롤 중 FAB 띠·스크롤 끝 · 두 링크 폭 모의 포함) · v23.141 ②: FAB 띠 밖은 가운데 정렬(pr 0px) / FAB 띠를 지날 때만 pr 104px · ${w === 390 ? '390 가운데 · FAB 띠 밖 pr 0px' : '360 좌측 정렬 · pr 104px'} · pwa 오른쪽 ≤ FAB 왼쪽`,
+      `①-${w} 04b 홈 '종료된 일정' 펼침 — '+ 새 일정' FAB ↔ 하단 링크 줄 겹침 0(맨 위·스크롤 중 FAB 띠·스크롤 끝 · 두 링크 폭 모의 포함) · v23.142 ②: FAB 띠 밖은 가운데 정렬(pr 0px) / FAB 띠를 지날 때만 pr 104px · ${w === 390 ? '390 가운데 · FAB 띠 밖 pr 0px' : '360 좌측 정렬 · pr 104px'} · pwa 오른쪽 ≤ FAB 왼쪽`,
       patched === 'patched 1' && Boolean(top.fab && top.ft && pwaSim && midSim) && top.endedOpen === 'true' &&
         top.ovFt === 0 && bot.ovFt === 0 && pwaSim.ov === 0 && botSim.ov === 0 && midSim.ov === 0 && midSim.vertical && midSim.r <= (mid.fab?.l ?? 0) && nearOk && top.scrollW <= w,
       `patched=${patched} ended=${top.endedOpen} · 맨위 pr=${top.pr} jc=${top.jc} near=${top.near} · 중간(FAB 띠 ${midSim?.vertical}) row ${midSim?.rowT}~${midSim?.rowB} ↔ fab ${midSim?.fabT}~${midSim?.fabB} pr=${mid.pr} jc=${mid.jc} near=${mid.near} 모의 pwa r=${midSim?.r} ≤ fab.l ${mid.fab?.l} 겹침 ${midSim?.ov} · 끝(scrollY ${bot.scrollY}) pr=${bot.pr} jc=${bot.jc} near=${bot.near} 겹침 ${bot.ovFt} 모의 ${botSim.ov} · 모의 pwa ${pwaSim?.l}~${pwaSim?.r}@${pwaSim?.t} 겹침 ${pwaSim?.ov} · scrollW=${top.scrollW}`,
@@ -250,5 +250,5 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.141 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.142 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

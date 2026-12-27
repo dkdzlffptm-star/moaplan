@@ -58,8 +58,8 @@ check('① 버전·서비스 워커 표기 일치(세 곳 · package.json 대조
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(BUILD_TAG === 'v23.141', BUILD_TAG);
-  ok(pkg.version === '0.8.141', pkg.version);
+  ok(BUILD_TAG === 'v23.142', BUILD_TAG);
+  ok(pkg.version === '0.8.142', pkg.version);
   for (const name of ['verify:v23101:unit', 'verify:v23101', 'v23101-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }
@@ -154,7 +154,7 @@ check("③ 날씨 폴백 연속성 — 마지막 성공 값·갱신 시각('N시
 check('④ 05-guest-save-sheet 정보 층위 단순화 — 13px 한 문장 요약 · 짧은 자세히 보기 · 다음 할 일을 녹색 카드 안으로', () => {
   const g = code('src/components/GuestSaveSheet.tsx');
   const sumAt = g.indexOf('data-testid="guest-save-summary"');
-  /* v23.141 ② — 요약은 박스(li) 대신 평평한 div 한 줄로 바뀌었다(같은 testid·1문단 유지). */
+  /* v23.142 ② — 요약은 박스(li) 대신 평평한 div 한 줄로 바뀌었다(같은 testid·1문단 유지). */
   const sumBlock = g.slice(sumAt, g.indexOf('data-testid="guest-sheet-safe-card"', sumAt));
   ok((sumBlock.match(/<p/g) ?? []).length === 1, '요약 상자가 아직 여러 문단이다');
   ok(/text-\[13px\] font-extrabold/.test(sumBlock) && /이 휴대폰의 임시 게스트 계정에만 저장돼요 — 기록을 지우거나 기기를 바꾸면 사라져요/.test(sumBlock), '13px 한 문장 요약이 아니다');

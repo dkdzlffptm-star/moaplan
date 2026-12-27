@@ -747,7 +747,7 @@ export function NewPlanSheet({
           <div data-testid="newplan-quick">
             <p className="mb-1.5 flex items-baseline gap-1 text-[11px] font-bold text-ink-faint">
               {tr('빠른 시작', 'Quick start')}
-              <span className="text-[10px] font-medium text-ink-faint/80">
+              <span className="text-[10px] font-medium text-ink-faint">
                 {tr('누르면 바로 만들어져요', 'One tap to create')}
               </span>
             </p>

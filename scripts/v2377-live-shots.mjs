@@ -253,7 +253,7 @@ try {
   /* ④-d v23.76 — 0 상태 흐린 보조 힌트(투표 없음·일행 없음) */
   {
     const zeroes = [homeCollab.pollZero, homeCollab.peopleZero].filter(Boolean);
-    const zeroOk = zeroes.length === 0 || zeroes.every((zb) => /^(투표 0|일행 0)$/.test(zb.text) && zb.fs === 11.5 && /139, 149, 161/.test(zb.color) && zb.right <= 390);
+    const zeroOk = zeroes.length === 0 || zeroes.every((zb) => /^(투표 0|일행 0)$/.test(zb.text) && zb.fs === 11.5 && /87, 99, 114/.test(zb.color) && zb.right <= 390);
     rec(
       '④-d 라이브 홈 — 0 상태 흐린 보조 힌트(투표 0·일행 0 · 11.5px ink-mute) · 넘침 0',
       zeroOk && homeCollab.scrollW <= 390,

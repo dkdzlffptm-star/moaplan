@@ -41,12 +41,12 @@ check('① 05-guest-save-sheet·05i 색상 다이어트 — 중립 회색 통일
   for (const hex of ['#FFF9EC', '#F2F8F4', '#0B6B4F', '#7A5A12', '#EEF5FF', '#B4780A', '#BFE3D2', '#E8F7EF', '#FFF3D6', '#DDE8E1', '#E2B14A', '#E8F4EE']) {
     ok(!g.includes(hex), `옛 틴트 색(${hex})이 남았다`);
   }
-  /* v23.141 ② — 회색 게스트 알약을 걷어 평문 12px ink-soft 한 줄(시선 분산 감소). */
+  /* v23.142 ② — 회색 게스트 알약을 걷어 평문 12px ink-soft 한 줄(시선 분산 감소). */
   ok(/className="flex items-center gap-1 text-\[12px\] font-bold leading-4 text-ink-soft">\s*<Info size=\{12\} aria-hidden="true" \/> \{tr\('게스트로 둘러보는 중', 'Browsing as a guest'\)\}/.test(g), '상단 게스트 줄이 평문 12px ink-soft 가 아니다');
-  /* v23.141 ② — 경고 요약은 박스(테두리·그림자·곡률)를 걷어 흰 바탕의 평평한 한 줄. */
+  /* v23.142 ② — 경고 요약은 박스(테두리·그림자·곡률)를 걷어 흰 바탕의 평평한 한 줄. */
   ok(/className="mt-2 flex gap-2 bg-white" data-testid="guest-save-summary">/.test(g), '경고 요약 줄이 평평한 흰 한 줄이 아니다');
   ok(/<p className="text-\[13px\] font-extrabold leading-snug text-ink">/.test(g), '경고 요약 제목이 ink 가 아니다');
-  /* v23.141 ② — 안전 카드는 배경·링 박스를 걷어 구분선(hairline) 섹션으로. */
+  /* v23.142 ② — 안전 카드는 배경·링 박스를 걷어 구분선(hairline) 섹션으로. */
   ok(/className="mt-2 border-t border-\[#EEF1F5\] pt-2" data-testid="guest-sheet-safe-card">/.test(g), '안전 섹션이 구분선 섹션이 아니다');
   /* v23.126 ⑤ — 중립 흰 배경은 유지하고 현재/완료 단계의 링·글자 대비만 강화(현재=브랜드 링 2px, 완료=회색 링+체크). */
   ok(/backupConfirmed\s*\n?\s*\? 'bg-white text-ink ring-1 ring-\[#8B95A1\]'\s*\n?\s*: 'bg-white text-brand ring-2 ring-brand'/.test(g), '단계 칩이 흰 배경 + 현재/완료 대비 규칙(v23.126 ⑤)이 아니다');
@@ -121,11 +121,11 @@ check("⑤ 결제 CTA 명확화 — '결제 없이 30일 체험 켜기' / 'Start
 check('⑥ 버전·서비스 워커 표기 일치(세 곳 · package.json 대조) · v23.126 검사 3종 등록', () => {
   const pkg = JSON.parse(read('package.json'));
   const sw = read('public/sw.js');
-  ok(APP_VERSION === '0.8.141' && BUILD_TAG === 'v23.141', `${APP_VERSION} / ${BUILD_TAG}`);
+  ok(APP_VERSION === '0.8.142' && BUILD_TAG === 'v23.142', `${APP_VERSION} / ${BUILD_TAG}`);
   ok(APP_VERSION_LABEL === `${pkg.version} (${BUILD_TAG})`, APP_VERSION_LABEL);
   ok(SW_CACHE_VERSION === `moaplan-${BUILD_TAG}`, SW_CACHE_VERSION);
   ok(sw.includes(`const VERSION = '${SW_CACHE_VERSION}'`), 'sw.js VERSION 불일치');
-  ok(pkg.version === '0.8.141', pkg.version);
+  ok(pkg.version === '0.8.142', pkg.version);
   for (const name of ['verify:v23115:unit', 'verify:v23115', 'v23115-live-shots']) {
     ok(Boolean(pkg.scripts?.[name]), `${name} 스크립트가 없다`);
   }

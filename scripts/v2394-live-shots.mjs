@@ -336,7 +336,7 @@ try {
   await shot(p, googleActive ? '03-map-google' : '03-map-basic');
   rec(
     "② 라이브 — 지도 카드 하단 1줄 각주: '도보 4km/h 추정 · 구간 탭 시 길찾기' 12px ink-mute · h≤20 · 옛 13px 한계 줄 0",
-    Boolean(liveCard.detail && liveCard.limit) && liveCard.detail?.text === '도보 4km/h 추정 · 구간 탭 시 길찾기' && (liveCard.detail?.h ?? 99) <= 20 && liveCard.detail?.fs === 12 && liveCard.limit?.text === '구간 탭 시 길찾기' && /139, 149, 161/.test(liveCard.limit?.color ?? '') && liveCard.scrollW <= 390,
+    Boolean(liveCard.detail && liveCard.limit) && liveCard.detail?.text === '도보 4km/h 추정 · 구간 탭 시 길찾기' && (liveCard.detail?.h ?? 99) <= 20 && liveCard.detail?.fs === 12 && liveCard.limit?.text === '구간 탭 시 길찾기' && /87, 99, 114/.test(liveCard.limit?.color ?? '') && liveCard.scrollW <= 390,
     liveCard.limit ? `"${liveCard.limit.text}" h=${liveCard.limit.h} fs=${liveCard.limit.fs} · map-active=${liveCard.mapActive}` : `없음(map-active=${liveCard.mapActive})`,
   );
   if (googleActive) {
@@ -423,7 +423,7 @@ try {
     '②b 라이브 지도 메타 1탭 펼침 — 배지 4개(12px) 한 줄 · 기본 줄·4km 각주 모두 12px ink-mute(같은 톤 · 상자 없음) · 자세히 버튼 없음 · 토글 "안내 접기" · map-note h ≤ 212 · 넘침 0',
     metaOpen.body && metaOpen.rows.length === 4 && metaOneRow && metaOpen.rows.every((b) => b.fs === 12) && /번호 핀을 누르면 장소 정보/.test(metaOpen.line ?? '') && /안내 접기/.test(metaOpen.toggle ?? '') && metaOpen.noteH > metaClosed.noteH && metaOpen.more === false &&
       Boolean(metaOpen.detail) && metaOpen.detail?.fs === 12 && /^도보 4km\/h 추정 · 구간 탭 시 길찾기$/.test(metaOpen.detail?.text ?? '') &&
-      toneOpen.line?.fs === 12 && toneOpen.detail?.fs === 12 && toneOpen.line?.color === toneOpen.detail?.color && /139, 149, 161/.test(toneOpen.detail?.color ?? '') && toneOpen.detail?.bg === 'rgba(0, 0, 0, 0)' && toneOpen.detail?.radius === 0 &&
+      toneOpen.line?.fs === 12 && toneOpen.detail?.fs === 12 && toneOpen.line?.color === toneOpen.detail?.color && /87, 99, 114/.test(toneOpen.detail?.color ?? '') && toneOpen.detail?.bg === 'rgba(0, 0, 0, 0)' && toneOpen.detail?.radius === 0 &&
       metaOpen.noteH <= 212 && metaOpen.noteH >= 130 && metaOpen.scrollW <= 390, /* v23.91 — Google 지도일 때 근거 문구가 짧아 펼침 141px */
     `배지 ${metaOpen.rows.map((b) => (b.id ?? '').replace('map-badge-', '') + '@' + b.top + ' fs' + b.fs).join(' ')} · line ${toneOpen.line?.fs}px ${toneOpen.line?.color} · detail ${toneOpen.detail?.fs}px ${toneOpen.detail?.color} bg=${toneOpen.detail?.bg} r=${toneOpen.detail?.radius} · map-note ${metaClosed.noteH}→${metaOpen.noteH}px`,
   );
@@ -797,7 +797,7 @@ try {
   );
   rec(
     "⑥-1b 라이브 페이월 옵션 카드 가격 — '팀 패스 베타 무료' + 바로 아래 보조 줄 '출시 후 3,900원'(12px ink-mute) · 3,900원 1곳",
-    Boolean(pro?.priceSub) && pro?.priceSub?.text === '출시 후 3,900원' && pro?.priceSub?.fs === 12 && /rgb\(139, 149, 161\)/.test(pro?.priceSub?.color ?? '') && /^팀 패스 베타 무료 출시 후 3,900원/.test(pro?.optionText ?? ''),
+    Boolean(pro?.priceSub) && pro?.priceSub?.text === '출시 후 3,900원' && pro?.priceSub?.fs === 12 && /rgb\(87, 99, 114\)/.test(pro?.priceSub?.color ?? '') && /^팀 패스 베타 무료 출시 후 3,900원/.test(pro?.optionText ?? ''),
     pro?.priceSub ? `sub \"${pro.priceSub.text}\" fs=${pro.priceSub.fs} ${pro.priceSub.color} · option \"${pro.optionText.slice(0, 52)}\"` : '보조 줄 없음',
   );
   rec(
@@ -1193,7 +1193,7 @@ try {
     "⑧-3 라이브 복원 전 미리보기 모달(보조 컷 08-restore-preview) — '저장 날짜 YYYY-MM-DD' · '일정 N건' · '복원될 일정' 라벨 11px 캡션 + 제목 목록 12.5px text-ink 별도 줄(최대 3개 + '+ N건') · 취소/복원하기 · 취소하면 닫히고 복원 0",
     Boolean(previewLive) && /^저장 날짜 \d{4}-\d{2}-\d{2}$/.test(previewLive?.date ?? '') && /일정 \d+건/.test(previewLive?.count ?? '') &&
       liveBackupTitles.length > 0 && previewLive?.titles?.text === `복원될 일정 ${liveExpectedTitles}` &&
-      previewLive?.label?.text === '복원될 일정' && previewLive?.label?.fs === 11 && /rgb\(139, 149, 161\)/.test(previewLive?.label?.color ?? '') && previewLive?.list?.text === liveExpectedTitles && previewLive?.list?.fs === 12.5 && /rgb\(25, 31, 40\)/.test(previewLive?.list?.color ?? '') && (previewLive?.label?.bottom ?? 0) <= (previewLive?.list?.top ?? 0) + 1 &&
+      previewLive?.label?.text === '복원될 일정' && previewLive?.label?.fs === 11 && /rgb\(87, 99, 114\)/.test(previewLive?.label?.color ?? '') && previewLive?.list?.text === liveExpectedTitles && previewLive?.list?.fs === 12.5 && /rgb\(25, 31, 40\)/.test(previewLive?.list?.color ?? '') && (previewLive?.label?.bottom ?? 0) <= (previewLive?.list?.top ?? 0) + 1 &&
       (liveBackupTitles.length <= 3 || /\+ \d+건$/.test(previewLive?.titles?.text ?? '')) && (previewLive?.titles?.scrollW ?? 999) <= (previewLive?.titles?.clientW ?? 0) + 1 &&
       /복원하면 아래 내용이 새 일정으로 추가돼요\. 지금 일정은 그대로 남아요\./.test(previewLive?.text ?? '') &&
       previewLive?.cancel === true && previewLive?.confirm === true && (previewLive?.scrollW ?? 999) <= 390 &&

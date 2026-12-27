@@ -1,8 +1,8 @@
 /**
- * v23.141 화면 검증 (데모, 390×844 · 360×800) — 디자인·UI 개편 7탄(무료·웹).
+ * v23.142 화면 검증 (데모, 390×844 · 360×800) — 디자인·UI 개편 7탄(무료·웹).
  *   ① 03c 핀 팝업 하단 inset — 핀 아래(below) 팝업이 지도 저작권 바(Leaflet | © OSM)와 겹치지 않는다(간격 ≥ 4px · data-mp-popup-bottom-inset ≥ 16) · 다른 핀 교차 0 · 확대 버튼 교차 0 · 지도 안 · 위(above) 자리는 그대로
  *   ② 05-guest-save-sheet 인지 부하 다이어트 — 대화상자 ≤ 445(390·360) · 시각적 박스 1개(CTA)만 · 요약 줄 평평(그림자·테두리 0) · 안전 섹션 구분선(배경 투명) · '자세히 보기' 맨 아래(주 버튼 뒤) · 단계·경로·사실 유지 · 스크롤 0
- *   ③ 버전 0.8.141 (v23.141) · pageerror 0
+ *   ③ 버전 0.8.142 (v23.142) · pageerror 0
  *
  *   npm run build:demo && npm run verify:v23139
  */
@@ -257,5 +257,5 @@ try {
   if (server) await server.close().catch(() => undefined);
 }
 const failed = results.filter((r) => !r.ok);
-console.log(`\n==== v23.141 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
+console.log(`\n==== v23.142 화면 ${results.length}건 · 통과 ${results.length - failed.length} · 실패 ${failed.length} ====`);
 if (failed.length) process.exitCode = 1;

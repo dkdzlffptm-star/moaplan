@@ -14,6 +14,18 @@ import { useTranslate } from '../../lib/i18n';
 const MIN_HEIGHT = 140;
 const MAX_HEIGHT = 640;
 
+/**
+ * v23.142 ③ — 화면 높이의 82%（예 390×844 → 640 · 360×800 → 640）와 MAX_HEIGHT 중 작은 값.
+ * v23.141 까지는 저장값 로드는 640 으로만 자르고 드래그는 viewport×0.82（692）를 허용해,
+ * 같은 기기에서 저장값（692）이 다음 로드에 640 으로 줄어드는 불일치가 있었다.
+ * 이제 로드·드래그·키보드 모두 이 한 상한을 쓴다.
+ */
+export function mapHeightLimit(max = MAX_HEIGHT, min = MIN_HEIGHT): number {
+  const vh = typeof window === 'undefined' || !window.innerHeight ? 0 : window.innerHeight;
+  if (!vh) return max;
+  return Math.max(min, Math.min(max, Math.round(vh * 0.82)));
+}
+
 export function clampMapHeight(value: number, max = MAX_HEIGHT): number {
   return Math.max(MIN_HEIGHT, Math.min(max, Math.round(value)));
 }
@@ -23,7 +35,8 @@ export function useMapHeight(storageKey: string, initial: number) {
     try {
       const raw = window.localStorage.getItem(storageKey);
       const saved = raw ? Number(raw) : NaN;
-      if (Number.isFinite(saved)) return clampMapHeight(saved, Math.max(MAX_HEIGHT, initial));
+      /* v23.142 ③ — 저장값도 화면 상한을 넘지 않게 불러온다（작은 화면에서 640 저장값이 화면을 덮던 경우 방지）. */
+      if (Number.isFinite(saved)) return clampMapHeight(saved, mapHeightLimit(Math.max(MAX_HEIGHT, initial)));
     } catch {
       /* 저장값이 없거나 막혀 있으면 기본 높이 */
     }
@@ -32,7 +45,8 @@ export function useMapHeight(storageKey: string, initial: number) {
 
   const update = useCallback(
     (next: number) => {
-      const clamped = clampMapHeight(next, typeof window === 'undefined' ? MAX_HEIGHT : window.innerHeight * 0.82);
+      /* v23.142 ③ — 드래그 상한도 MAX_HEIGHT·화면 높이 82% 중 작은 값으로 통일（전에는 viewport×0.82 만 봤다）. */
+      const clamped = clampMapHeight(next, mapHeightLimit(MAX_HEIGHT));
       setHeight(clamped);
       try {
         window.localStorage.setItem(storageKey, String(clamped));
@@ -92,7 +106,7 @@ export function MapResizeHandle({
     const current = drag.current;
     if (!current || current.id !== event.pointerId) return;
     event.preventDefault();
-    const maxForViewport = Math.min(limit.current, Math.max(min, window.innerHeight * 0.82));
+    const maxForViewport = mapHeightLimit(limit.current, min);
     onHeight(Math.max(min, Math.min(maxForViewport, current.startHeight + (event.clientY - current.startY))));
   };
 
@@ -126,7 +140,8 @@ export function MapResizeHandle({
         if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
           event.preventDefault();
           const delta = event.key === 'ArrowUp' ? -24 : 24;
-          onHeight(Math.max(min, Math.min(limit.current, height + delta)));
+          /* v23.142 ③ — 키보드 ↑/↓ 도 드래그와 같은 화면 상한(mapHeightLimit)을 넘지 않는다. */
+          onHeight(Math.max(min, Math.min(mapHeightLimit(limit.current, min), height + delta)));
         }
         if (event.key === 'Home' && onReset) {
           event.preventDefault();

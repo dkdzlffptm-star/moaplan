@@ -406,7 +406,8 @@ body.modal-open {
 
 .mp-popup > span {
   font-size: 10.5px;
-  color: #8b95a1;
+  /* v23.142 ① — #8b95a1(흰 바탕 3.04:1) → #576372(6.12:1). */
+  color: #576372;
 }
 
 /* 바깥 상자는 36px(터치 영역) · 안의 원은 30px(보이는 크기) — v23.41 */
@@ -592,7 +593,8 @@ html.dark textarea {
 }
 
 html.dark .input::placeholder {
-  color: #6f7a88;
+  /* v23.142 ① — #6f7a88(다크 입력 바탕 #1b222c 3.67:1) → #8792a1(5.07:1). */
+  color: #8792a1;
 }
 
 html.dark .text-ink {
@@ -608,7 +610,8 @@ html.dark .text-ink-mute {
 }
 
 html.dark .text-ink-faint {
-  color: #7c8794;
+  /* v23.142 ① — #7c8794(다크 카드 #1b222c 4.38:1 · #242C37 3.86:1) → #8b96a4(5.33:1 · 4.69:1). */
+  color: #8b96a4;
 }
 
 html.dark .border-\[\#EEF1F5\],
