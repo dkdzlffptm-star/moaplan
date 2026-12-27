@@ -837,8 +837,9 @@ export function TimelineTab({
       </div>
       )}
 
-      {/* v23.146 ① — 장소 카드마다 반복하던 방어 문구를 맨 위 한 곳으로: 이 날 좌표 있는 장소가 있을 때만 한 줄. */}
-      {coordKinds.total > 0 && (
+      {/* v23.146 ① — 장소 카드마다 반복하던 방어 문구를 맨 위 한 곳으로: 이 날 좌표 있는 장소가 있을 때만 한 줄.
+          랜드마크 후속 안내 중에는 summary 와 같은 이유로 잠시 숨긴다(첫 장소·지도 카드가 첫 화면 안에 오도록 — v23.102 ④-b). */}
+      {coordKinds.total > 0 && !(landmarkFollowUp && budget === 0 && !editing) && (
         <p
           className="-mt-2 flex items-start gap-1 px-1 text-[12px] leading-snug text-ink-mute"
           data-testid="timeline-data-note"

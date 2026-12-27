@@ -56,7 +56,7 @@ check('①-b 한계 문구는 타임라인 맨 위 1곳(timeline-data-note) — 
   const noteAt = tl.indexOf('data-testid="timeline-data-note"');
   ok(noteAt > 0, 'timeline-data-note 가 없다');
   const noteBlock = tl.slice(Math.max(0, noteAt - 400), noteAt + 1500);
-  ok(/coordKinds\.total > 0/.test(noteBlock.slice(0, 300)), '좌표 있는 장소가 있을 때만 보이는 조건이 아니다');
+  ok(/coordKinds\.total > 0 && !\(landmarkFollowUp && budget === 0 && !editing\)/.test(noteBlock.slice(0, 400)), '좌표 있는 장소가 있을 때만 보이는 조건·랜드마크 후속 안내 중 숨김이 아니다');
   ok(/text-\[12px\] leading-snug text-ink-mute/.test(noteBlock) && /<Info size=\{12\}/.test(noteBlock), '12px ink-mute · Info 아이콘이 아니다');
   ok(tl.includes("'장소 정보는 이름·좌표만 저장 · 평점·영업시간 없음 · 거리는 직선거리 추정'"), '국내 안내 문구가 없다');
   ok(tl.includes("'해외 장소는 OSM 기반 · 평점·영업시간 없음 · 거리는 직선거리 추정'"), '해외 안내 문구가 없다');
