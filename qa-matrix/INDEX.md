@@ -854,6 +854,27 @@
 | 다음 후보 | v23.140: ① (Gemini 신규 화면 결함) 종료된 일정 펼침 상태에서 `+ 새 일정` FAB 이 '홈 화면에 추가' 링크 우측 끝을 가림 ② (Gemini·Haiku) 날짜 전환에 견고한 라이브 스크립트·예시 날짜 ③ (GPT·Haiku) 게스트 이전 흐름 한 곳으로 묶기 ④ (Haiku) 해외 장소 카드 빈 정보 상태 문구 ⑤ (GPT) 접근성·실기기 점검 테스트 ⑥ (Haiku) 핵심 퍼널 익명 측정 |
 | 산출물 | `qa-results/external_ai_evaluation_v23139.md` · `.v23139_eval_prompt_b1/b2/text.md` · `.v23139_eval_gemini_img.md` / `_gpt_text.md` / `_haiku_text.md` · `.v23139_gemini_review_raw.md` · `.v23139_src.diff` · `qa-results/v23139-live-1x/`(49장) · `scripts/v23139-*.{ts,mjs}` · `scripts/_mk-v23139-1x.mjs` · `scripts/_run-v23139-*.{sh,mjs}` · `scripts/_pick-round15b1-unit.mjs` · `scripts/_pick-round22b3.mjs` |
 
+## v23.149 (0.8.149) — 2026-12-28 08:40 정기 회차 · **디자인·UI 개편 17탄** (1시간 주기 · 완료)
+
+| 항목 | 내용 |
+| --- | --- |
+| 회차 연원 | 2026-12-27 21:32 UTC(12-28 06:32 KST) 정기 회차 `runs/20261227T213241Z` · handoff `🎨-모아플랜-디자인-ui-개편-17탄-v23-149` · 사용자 12-26 05:28 "디자인 및 사용자ui를 사용자 친화적이게 대폭 개선해줘" · 12-25 12:26 목표 9.5·1시간 주기 · 14:31 가중치 20/40/40 · 12-22 19:50 무료·웹 범위 |
+| 기준선 | v23.148(0.8.148) 3자 가중 8.36 · 단순 8.47 · Gemini 9.0 / GPT-6 Luna 8.3 / Haiku 5.5 8.1 · 목표 9.5까지 −1.14 |
+| ① 상세 상단 5단→4단 완화 1단계 | **TimelineTab.tsx** `timeline-data-note` 줄을 요약 카드 안 접이식 ⓘ `timeline-data-note-toggle`(24px·누름 32px·aria-expanded·aria-controls 열림일 때만)로 · 기본 접힘 · 펼침 카드 안 구분선 아래 같은 3문구 12px ink-mute Info 2줄 · **PlanScreen.tsx** `miniChipShown` prop 으로 랜드마크 직후 미니 칩 동안 토글·안내 함께 숨김(겹침 0·고립 0) · 실측 390/360 요약 카드 바닥 **257→230px(−27px · 30.7%→27.3%)** · 헤더 101px·Day 탭 44px 유지 |
+| ② 05b 페이월 텍스트 과밀 다이어트 | **ProModal.tsx** 중복 요약 칩 행 `pro-terms-chips` 3개 제거 · 라벨 '자세한 이용 안내 (가격·결제·환불)' · 그룹 여백 0.5 · 12개 불릿 문장 그대로 · `<strong>` 강조는 리터럴 계약 충돌로 철회 · 실측 펼침 **429→407px** · chips 0 · li 12(4/6/2) |
+| ③ 홈 카드 스트레스 캡처 | 평가 세트 2차 ③ `04d-home-stress-demo`(데모 빌드 상태 주입 컷 · 정직 명시) + 라이브 실측 `04d-home-badges-v23149-390` · 라이브 검사 ⑰-j |
+| ④ 점검 2건 | 첫 저장 3단계 안내는 이미 GuestSaveSheet '1/2 백업 저장 → 2/2 로그인·복원' 진행 막대 1곳(변경 없음) · '외부 지도 길찾기' 익명 클릭 카운트는 서버 카운터/RPC 없음 → 보류 |
+| ⑥ 외부 API | 구글맵 데모 키 **일일 한도 소진 지속**(07:00 KST 프로브 `Maps Demo Key limit reached` · data-map-active=basic · OSM 폴백) · **Open-Meteo HTTP 200 정상** |
+| 구계약 갱신 | 버전 0.8.149/v23.149 · SW moaplan-v23.149 · 신규 `v23149-unit-entry.ts`(5) · `v23149-check.mjs`(12) · `v23149-live-shots.mjs`(⑰-c/⑰-c2/⑰-j · ⑰-h 5단→4단) · v23135(칩 0·h≤420)·v23135-unit①·v23141-unit④·v23146-check①·v23148-check②·v23141-check④·v2384/85-check 0.8.149 |
+| 검증 | typecheck · build:demo · verify:directions **26/26** · 단위 **116종 실패 0**(신규 verify:v23149:unit 5/5) · 화면 회귀 **114종 114/114**(신규 verify:v23149 12/12) · verify:ui 42/0 · verify:qa 49/0 · verify:pages 44/44 · verify:v2334 13/13 · 라이브 **211건 전부 통과**(A 182 + B 29 · 신규 ⑰-c/⑰-c2/⑰-j) · directions:live 17/17 · invite 47/47 |
+| 분할 누적 | 단위 **16라운드 새 표본 1차 1,900/1,900**(475×4 · seed 0x16a1 · `scripts/_pick-round16b1-unit.mjs`) · A10 실서버 **24라운드 3차 180/180**(c1 91(163s)·c2 89(151s) · rls 127·limit 28·rpc 25 · `scripts/_pick-round24b3.mjs` · 24r1∪24r2 329 제외 · 24r 540/1,004) |
+| 교차검증 | Gemini 코드 리뷰(`.v23149_gemini_review_raw.md` · gemini-3.8-flash 503 1회 → 97.0s · 10,567 tokens · diff 278줄) **[중]1·[하]1 반영**(예산 시 안내 고립 · aria-controls 조건부) → 재검증 LGTM |
+| 외부 평가 | Gemini Pro 이미지 **20장 전부** **9.0**(9.1/9.3/9.2/8.6/8.4/9.0 · 0.00 · 1차 9.1/9.3/9.0/8.6/8.4/8.9 → 2차 UI/UX +0.2·종합 +0.1) · GPT-6 Luna **8.2**(8.1/8.7/8.2/8.5/7.2/8.2 · −0.1) · Haiku 5.5 **6.1**(5.5/7.5/6.0/7.5/5.0/6.1 · **−2.0** · 더 엄격한 판단 · 재시도 없음) → **공식 가중 8.36→7.52 (−0.84)** · 단순 8.47→7.77 (−0.70) · 목표 9.5까지 **−1.98** |
+| 배포 | 소스 `13b4970` → Vercel `assets/index-DshnxD3B.js`(CSS `index-ByDmCPQH.css`) · gh-pages `assets/index-Dd9U895x.js`(CSS `index-BYinFdOE.css`) · 둘 다 0.8.149 (v23.149) · SW `moaplan-v23.149` |
+| DB | `auth.users` **7계정(보호 7/7 · 보호 외 0)** — A10 24r3 게스트 204 · 라이브 211건 게스트 204 · directions:live·invite 게스트 204 |
+| 다음 후보 | v23.150: ① (Gemini) 페이월 기본 모달(접힘) 정보 과밀 다이어트 ② (Gemini·Haiku) 해외 상세(05h) 상단 적재 높이(배너·날씨·환율 카드) ③ (Haiku) 상세 상단 정보 계층 재설계 시안(4→3단) ④ (GPT·Haiku) 게스트→계정 이관 안내 점검 ⑤ 단위 16r2 ~1,900 + A10 24r4 180건 ⑥ 구글맵 키·Open-Meteo |
+| 산출물 | `qa-results/external_ai_evaluation_v23149.md` · `.v23149_eval_prompt_b1/b2/text.md` · `.v23149_eval_fact.md` · `.v23149_eval_gemini_img.md`(+`_turn1/_turn2`) / `_gpt_text.md` / `_haiku_text.md` · `.v23149_gemini_review_raw.md` · `.v23149_gemini_review.md` · `.v23149_src.diff` · `qa-results/v23149-live-1x/`(66장) · `qa-results/v23149-live/raw/`(76장) · `scripts/v23149-{unit-entry.ts,check.mjs,live-shots.mjs}` · `scripts/_pick-round16b1-unit.mjs` · `scripts/_pick-round24b3.mjs` · `scripts/_mk-v23149-1x.mjs` |
+
 ## v23.148 (0.8.148) — 2026-12-28 05:30 정기 회차 · **디자인·UI 개편 16탄** (1시간 주기 · 완료)
 
 | 항목 | 내용 |
